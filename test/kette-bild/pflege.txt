@@ -97,8 +97,8 @@
 +         div
 +           label
 +             "Pflegegrad laut Bescheid"
-+           select#pf-pgb.pp-erkannt data-erk-hoert="1" ="2"
-+         label.check.pp-erkannt data-erk-hoert="1"
++           select#pf-pgb.pp-erkannt ="2"
++         label.check.pp-erkannt
 +           input#pf-harn [x]
 +           "Harn: überwiegend oder vollständig inkontinent, oder Katheter/Urostoma"
 +         label.check
@@ -121,31 +121,31 @@
 +               "1.1 Sich im Bett drehen und aufsetzen"
 +               span.amt
 +                 "Positionswechsel im Bett"
-+             select#pf-1.1.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-1.1.pp-erkannt ="0"
 +           div.row
 +             label
 +               "1.2 Aufrecht sitzen bleiben, ohne umzukippen"
 +               span.amt
 +                 "Halten einer stabilen Sitzposition"
-+             select#pf-1.2.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-1.2.pp-erkannt ="0"
 +           div.row
 +             label
 +               "1.3 Vom Bett auf einen Stuhl wechseln und zurück"
 +               span.amt
 +                 "Umsetzen"
-+             select#pf-1.3.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-1.3.pp-erkannt ="1"
 +           div.row
 +             label
 +               "1.4 In der Wohnung von Raum zu Raum gehen"
 +               span.amt
 +                 "Fortbewegen innerhalb des Wohnbereichs"
-+             select#pf-1.4.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-1.4.pp-erkannt ="1"
 +           div.row
 +             label
 +               "1.5 Eine Treppe zwischen zwei Stockwerken gehen"
 +               span.amt
 +                 "Treppensteigen"
-+             select#pf-1.5.pp-erkannt data-erk-hoert="1" ="3"
++             select#pf-1.5.pp-erkannt ="3"
 +       details#pf-bereich-2.pf-b-pruefen.pf-bereich data-m="2" [auf]
 +         summary
 +           span
@@ -162,67 +162,67 @@
 +               "2.1 Familie, Nachbarn und Pflegekräfte erkennen"
 +               span.amt
 +                 "Erkennen von Personen aus dem näheren Umfeld"
-+             select#pf-2.1.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-2.1.pp-erkannt ="0"
 +           div.row
 +             label
 +               "2.2 Wissen, wo man ist, und sich in der Wohnung zurechtfinden"
 +               span.amt
 +                 "Örtliche Orientierung"
-+             select#pf-2.2.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-2.2.pp-erkannt ="1"
 +           div.row
 +             label
 +               "2.3 Tageszeit, Wochentag und Jahreszeit kennen"
 +               span.amt
 +                 "Zeitliche Orientierung"
-+             select#pf-2.3.pp-erkannt data-erk-hoert="1" ="2"
++             select#pf-2.3.pp-erkannt ="2"
 +           div.row
 +             label
 +               "2.4 Sich an Wichtiges von heute oder früher erinnern"
 +               span.amt
 +                 "Erinnern an wesentliche Ereignisse oder Beobachtungen"
-+             select#pf-2.4.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-2.4.pp-erkannt ="1"
 +           div.row
 +             label
 +               "2.5 Abläufe wie Ankleiden oder Kaffeekochen in der richtigen Reihenfolge schaffen"
 +               span.amt
 +                 "Steuern von mehrschrittigen Alltagshandlungen"
-+             select#pf-2.5.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-2.5.pp-erkannt ="1"
 +           div.row
 +             label
 +               "2.6 Selbst entscheiden, z. B. welche Kleidung zum Wetter passt"
 +               span.amt
 +                 "Treffen von Entscheidungen im Alltag"
-+             select#pf-2.6.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-2.6.pp-erkannt ="1"
 +           div.row
 +             label
 +               "2.7 Verstehen, was passiert und was einem gesagt wird"
 +               span.amt
 +                 "Verstehen von Sachverhalten und Informationen"
-+             select#pf-2.7.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-2.7.pp-erkannt ="1"
 +           div.row
 +             label
 +               "2.8 Gefahren erkennen, z. B. heiße Herdplatte oder Straßenverkehr"
 +               span.amt
 +                 "Erkennen von Risiken und Gefahren"
-+             select#pf-2.8.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-2.8.pp-erkannt ="1"
 +           div.row
 +             label
 +               "2.9 Sagen oder zeigen können, wenn man Hunger, Durst oder Schmerzen hat"
 +               span.amt
 +                 "Mitteilen von elementaren Bedürfnissen"
-+             select#pf-2.9.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-2.9.pp-erkannt ="0"
 +           div.row
 +             label
 +               "2.10 Einfache Bitten verstehen, z. B. „Bitte setz dich“"
 +               span.amt
 +                 "Verstehen von Aufforderungen"
-+             select#pf-2.10.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-2.10.pp-erkannt ="0"
 +           div.row
 +             label
 +               "2.11 Einem Gespräch folgen und mitreden"
 +               span.amt
 +                 "Beteiligen an einem Gespräch"
-+             select#pf-2.11.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-2.11.pp-erkannt ="0"
 +       details#pf-bereich-3.pf-b-pruefen.pf-bereich data-m="3" [auf]
 +         summary
 +           span
@@ -239,79 +239,79 @@
 +               "3.1 Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen"
 +               span.amt
 +                 "Motorisch geprägte Verhaltensauffälligkeiten"
-+             select#pf-3.1.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.1.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.2 Nachts wach und unruhig, Tag und Nacht verwechselt"
 +               span.amt
 +                 "Nächtliche Unruhe"
-+             select#pf-3.2.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-3.2.pp-erkannt ="1"
 +           div.row
 +             label
 +               "3.3 Sich selbst verletzen"
 +               span.amt
 +                 "Selbstschädigendes und autoaggressives Verhalten"
-+             select#pf-3.3.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.3.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.4 Dinge kaputt machen oder wegwerfen"
 +               span.amt
 +                 "Beschädigen von Gegenständen"
-+             select#pf-3.4.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.4.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.5 Andere schlagen, kratzen oder stoßen"
 +               span.amt
 +                 "Physisch aggressives Verhalten gegenüber anderen Personen"
-+             select#pf-3.5.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.5.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.6 Andere beschimpfen oder bedrohen"
 +               span.amt
 +                 "Verbale Aggression"
-+             select#pf-3.6.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.6.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.7 Lautes Rufen, Schreien, ständiges Wiederholen"
 +               span.amt
 +                 "Andere pflegerelevante vokale Auffälligkeiten"
-+             select#pf-3.7.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.7.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.8 Hilfe abwehren, z. B. beim Waschen oder bei Medikamenten"
 +               span.amt
 +                 "Abwehr pflegerischer und anderer unterstützender Maßnahmen"
-+             select#pf-3.8.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.8.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.9 Dinge sehen oder glauben, die nicht wirklich sind"
 +               span.amt
 +                 "Wahnvorstellungen"
-+             select#pf-3.9.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.9.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.10 Starke Ängste, die Beruhigung brauchen"
 +               span.amt
 +                 "Ängste"
-+             select#pf-3.10.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-3.10.pp-erkannt ="1"
 +           div.row
 +             label
 +               "3.11 Antriebslos und niedergeschlagen, muss zu allem aufgefordert werden"
 +               span.amt
 +                 "Antriebslosigkeit bei depressiver Stimmungslage"
-+             select#pf-3.11.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.11.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.12 Unpassendes Verhalten, z. B. sich in der Öffentlichkeit ausziehen"
 +               span.amt
 +                 "Sozial inadäquate Verhaltensweisen"
-+             select#pf-3.12.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.12.pp-erkannt ="0"
 +           div.row
 +             label
 +               "3.13 Andere unpassende Handlungen, z. B. Dinge verstecken oder horten"
 +               span.amt
 +                 "Sonstige pflegerelevante inadäquate Handlungen"
-+             select#pf-3.13.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-3.13.pp-erkannt ="0"
 +       details#pf-bereich-4.pf-b-pruefen.pf-bereich data-m="4" [auf]
 +         summary
 +           span
@@ -328,73 +328,73 @@
 +               "4.1 Hände, Gesicht, Hals, Arme, Brust und Bauch waschen"
 +               span.amt
 +                 "Waschen des vorderen Oberkörpers"
-+             select#pf-4.1.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-4.1.pp-erkannt ="0"
 +           div.row
 +             label
 +               "4.2 Kämmen, Zähne putzen oder Prothese reinigen, rasieren"
 +               span.amt
 +                 "Körperpflege im Bereich des Kopfes"
-+             select#pf-4.2.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-4.2.pp-erkannt ="0"
 +           div.row
 +             label
 +               "4.3 Den Intimbereich waschen"
 +               span.amt
 +                 "Waschen des Intimbereichs"
-+             select#pf-4.3.pp-erkannt data-erk-hoert="1" ="2"
++             select#pf-4.3.pp-erkannt ="2"
 +           div.row
 +             label
 +               "4.4 Duschen oder baden und die Haare waschen"
 +               span.amt
 +                 "Duschen und Baden einschließlich Waschen der Haare"
-+             select#pf-4.4.pp-erkannt data-erk-hoert="1" ="3"
++             select#pf-4.4.pp-erkannt ="3"
 +           div.row
 +             label
 +               "4.5 Hemd, Pullover oder BH an- und ausziehen"
 +               span.amt
 +                 "An- und Auskleiden des Oberkörpers"
-+             select#pf-4.5.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-4.5.pp-erkannt ="1"
 +           div.row
 +             label
 +               "4.6 Hose, Unterwäsche, Strümpfe und Schuhe an- und ausziehen"
 +               span.amt
 +                 "An- und Auskleiden des Unterkörpers"
-+             select#pf-4.6.pp-erkannt data-erk-hoert="1" ="2"
++             select#pf-4.6.pp-erkannt ="2"
 +           div.row
 +             label
 +               "4.7 Essen klein schneiden, Brot schmieren, Getränke eingießen"
 +               span.amt
 +                 "Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken"
-+             select#pf-4.7.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-4.7.pp-erkannt ="1"
 +           div.row
 +             label
 +               "4.8 Das Essen zum Mund führen und essen"
 +               span.amt
 +                 "Essen (zählt 3-fach)"
-+             select#pf-4.8.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-4.8.pp-erkannt ="0"
 +           div.row
 +             label
 +               "4.9 Genug trinken und das Glas zum Mund führen"
 +               span.amt
 +                 "Trinken (zählt 2-fach)"
-+             select#pf-4.9.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-4.9.pp-erkannt ="0"
 +           div.row
 +             label
 +               "4.10 Zur Toilette gehen, sich hinsetzen, sauber machen, Kleidung richten"
 +               span.amt
 +                 "Benutzen einer Toilette oder eines Toilettenstuhls (zählt 2-fach)"
-+             select#pf-4.10.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-4.10.pp-erkannt ="1"
 +           div.row
 +             label
 +               "4.11 Einlagen wechseln, Katheter oder Urostoma versorgen"
 +               span.amt
 +                 "Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma"
-+             select#pf-4.11.pp-erkannt data-erk-hoert="1" ="2"
++             select#pf-4.11.pp-erkannt ="2"
 +           div.row
 +             label
 +               "4.12 Bei Stuhlinkontinenz sauber machen, Stoma versorgen"
 +               span.amt
 +                 "Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma"
-+             select#pf-4.12.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-4.12.pp-erkannt ="0"
 +           div.row
 +             label
 +               "4.13 Ernährung über eine Sonde oder Infusion"
@@ -428,7 +428,7 @@
 +               "5.1 Medikamente richten und geben"
 +               span.amt
 +                 "Medikation"
-+             input#pf-5.1-tag.pp-erkannt aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
++             input#pf-5.1-tag.pp-erkannt aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
 +             input#pf-5.1-woche aria-label="5.1 Medikamente richten und geben: Anzahl pro Woche" =""
 +             input#pf-5.1-monat aria-label="5.1 Medikamente richten und geben: Anzahl pro Monat" =""
 +           div.freq
@@ -568,37 +568,37 @@
 +               "6.1 Den Tag einteilen und mit Änderungen zurechtkommen"
 +               span.amt
 +                 "Gestaltung des Tagesablaufs und Anpassung an Veränderungen"
-+             select#pf-6.1.pp-erkannt data-erk-hoert="1" ="2"
++             select#pf-6.1.pp-erkannt ="2"
 +           div.row
 +             label
 +               "6.2 Zur Ruhe kommen, ins Bett gehen, durchschlafen"
 +               span.amt
 +                 "Ruhen und Schlafen"
-+             select#pf-6.2.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-6.2.pp-erkannt ="0"
 +           div.row
 +             label
 +               "6.3 Sich sinnvoll beschäftigen, z. B. lesen, fernsehen, Hobbys"
 +               span.amt
 +                 "Sichbeschäftigen"
-+             select#pf-6.3.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-6.3.pp-erkannt ="1"
 +           div.row
 +             label
 +               "6.4 Etwas für morgen oder nächste Woche planen"
 +               span.amt
 +                 "Vornehmen von in die Zukunft gerichteten Planungen"
-+             select#pf-6.4.pp-erkannt data-erk-hoert="1" ="2"
++             select#pf-6.4.pp-erkannt ="2"
 +           div.row
 +             label
 +               "6.5 Mit Menschen in der Nähe umgehen, z. B. mit Besuch"
 +               span.amt
 +                 "Interaktion mit Personen im direkten Kontakt"
-+             select#pf-6.5.pp-erkannt data-erk-hoert="1" ="0"
++             select#pf-6.5.pp-erkannt ="0"
 +           div.row
 +             label
 +               "6.6 Kontakt zu Freunden und Verwandten halten, z. B. telefonieren"
 +               span.amt
 +                 "Kontaktpflege zu Personen außerhalb des direkten Umfelds"
-+             select#pf-6.6.pp-erkannt data-erk-hoert="1" ="1"
++             select#pf-6.6.pp-erkannt ="1"
 +   div#pf-erk-unten.btns.pp-erk-unten
 +     button#pf-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
@@ -1243,10 +1243,10 @@
 -     div#pf-erk-fehlt.pp-erk-fehlt [versteckt]
 +   div#pf-erk.pp-erk-hinweis [versteckt]
 @@ 98 -2 +2
--           select#pf-pgb.pp-erkannt data-erk-hoert="1" ="2"
--         label.check.pp-erkannt data-erk-hoert="1"
-+           select#pf-pgb data-erk-hoert="1" ="2"
-+         label.check data-erk-hoert="1"
+-           select#pf-pgb.pp-erkannt ="2"
+-         label.check.pp-erkannt
++           select#pf-pgb ="2"
++         label.check
 @@ 106 -1 +1
 -       details#pf-bereich-1.pf-b-pruefen.pf-bereich data-m="1" [auf]
 +       details#pf-bereich-1.pf-bereich data-m="1" [auf]
@@ -1254,143 +1254,143 @@
 -             "· 5 von 5 eingetragen · bitte prüfen"
 +             "· 5 von 5 eingetragen"
 @@ 122 -1 +1
--             select#pf-1.1.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-1.1 data-erk-hoert="1" ="0"
+-             select#pf-1.1.pp-erkannt ="0"
++             select#pf-1.1 ="0"
 @@ 128 -1 +1
--             select#pf-1.2.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-1.2 data-erk-hoert="1" ="0"
+-             select#pf-1.2.pp-erkannt ="0"
++             select#pf-1.2 ="0"
 @@ 134 -1 +1
--             select#pf-1.3.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-1.3 data-erk-hoert="1" ="1"
+-             select#pf-1.3.pp-erkannt ="1"
++             select#pf-1.3 ="1"
 @@ 140 -1 +1
--             select#pf-1.4.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-1.4 data-erk-hoert="1" ="1"
+-             select#pf-1.4.pp-erkannt ="1"
++             select#pf-1.4 ="1"
 @@ 146 -2 +2
--             select#pf-1.5.pp-erkannt data-erk-hoert="1" ="3"
+-             select#pf-1.5.pp-erkannt ="3"
 -       details#pf-bereich-2.pf-b-pruefen.pf-bereich data-m="2" [auf]
-+             select#pf-1.5 data-erk-hoert="1" ="3"
++             select#pf-1.5 ="3"
 +       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 @@ 152 -1 +1
 -             "· 11 von 11 eingetragen · bitte prüfen"
 +             "· 11 von 11 eingetragen"
 @@ 163 -1 +1
--             select#pf-2.1.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-2.1 data-erk-hoert="1" ="0"
+-             select#pf-2.1.pp-erkannt ="0"
++             select#pf-2.1 ="0"
 @@ 169 -1 +1
--             select#pf-2.2.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-2.2 data-erk-hoert="1" ="1"
+-             select#pf-2.2.pp-erkannt ="1"
++             select#pf-2.2 ="1"
 @@ 175 -1 +1
--             select#pf-2.3.pp-erkannt data-erk-hoert="1" ="2"
-+             select#pf-2.3 data-erk-hoert="1" ="2"
+-             select#pf-2.3.pp-erkannt ="2"
++             select#pf-2.3 ="2"
 @@ 181 -1 +1
--             select#pf-2.4.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-2.4 data-erk-hoert="1" ="1"
+-             select#pf-2.4.pp-erkannt ="1"
++             select#pf-2.4 ="1"
 @@ 187 -1 +1
--             select#pf-2.5.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-2.5 data-erk-hoert="1" ="1"
+-             select#pf-2.5.pp-erkannt ="1"
++             select#pf-2.5 ="1"
 @@ 193 -1 +1
--             select#pf-2.6.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-2.6 data-erk-hoert="1" ="1"
+-             select#pf-2.6.pp-erkannt ="1"
++             select#pf-2.6 ="1"
 @@ 199 -1 +1
--             select#pf-2.7.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-2.7 data-erk-hoert="1" ="1"
+-             select#pf-2.7.pp-erkannt ="1"
++             select#pf-2.7 ="1"
 @@ 205 -1 +1
--             select#pf-2.8.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-2.8 data-erk-hoert="1" ="1"
+-             select#pf-2.8.pp-erkannt ="1"
++             select#pf-2.8 ="1"
 @@ 211 -1 +1
--             select#pf-2.9.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-2.9 data-erk-hoert="1" ="0"
+-             select#pf-2.9.pp-erkannt ="0"
++             select#pf-2.9 ="0"
 @@ 217 -1 +1
--             select#pf-2.10.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-2.10 data-erk-hoert="1" ="0"
+-             select#pf-2.10.pp-erkannt ="0"
++             select#pf-2.10 ="0"
 @@ 223 -2 +2
--             select#pf-2.11.pp-erkannt data-erk-hoert="1" ="0"
+-             select#pf-2.11.pp-erkannt ="0"
 -       details#pf-bereich-3.pf-b-pruefen.pf-bereich data-m="3" [auf]
-+             select#pf-2.11 data-erk-hoert="1" ="0"
++             select#pf-2.11 ="0"
 +       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 @@ 229 -1 +1
 -             "· 13 von 13 eingetragen · bitte prüfen"
 +             "· 13 von 13 eingetragen"
 @@ 240 -1 +1
--             select#pf-3.1.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.1 data-erk-hoert="1" ="0"
+-             select#pf-3.1.pp-erkannt ="0"
++             select#pf-3.1 ="0"
 @@ 246 -1 +1
--             select#pf-3.2.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-3.2 data-erk-hoert="1" ="1"
+-             select#pf-3.2.pp-erkannt ="1"
++             select#pf-3.2 ="1"
 @@ 252 -1 +1
--             select#pf-3.3.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.3 data-erk-hoert="1" ="0"
+-             select#pf-3.3.pp-erkannt ="0"
++             select#pf-3.3 ="0"
 @@ 258 -1 +1
--             select#pf-3.4.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.4 data-erk-hoert="1" ="0"
+-             select#pf-3.4.pp-erkannt ="0"
++             select#pf-3.4 ="0"
 @@ 264 -1 +1
--             select#pf-3.5.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.5 data-erk-hoert="1" ="0"
+-             select#pf-3.5.pp-erkannt ="0"
++             select#pf-3.5 ="0"
 @@ 270 -1 +1
--             select#pf-3.6.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.6 data-erk-hoert="1" ="0"
+-             select#pf-3.6.pp-erkannt ="0"
++             select#pf-3.6 ="0"
 @@ 276 -1 +1
--             select#pf-3.7.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.7 data-erk-hoert="1" ="0"
+-             select#pf-3.7.pp-erkannt ="0"
++             select#pf-3.7 ="0"
 @@ 282 -1 +1
--             select#pf-3.8.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.8 data-erk-hoert="1" ="0"
+-             select#pf-3.8.pp-erkannt ="0"
++             select#pf-3.8 ="0"
 @@ 288 -1 +1
--             select#pf-3.9.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.9 data-erk-hoert="1" ="0"
+-             select#pf-3.9.pp-erkannt ="0"
++             select#pf-3.9 ="0"
 @@ 294 -1 +1
--             select#pf-3.10.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-3.10 data-erk-hoert="1" ="1"
+-             select#pf-3.10.pp-erkannt ="1"
++             select#pf-3.10 ="1"
 @@ 300 -1 +1
--             select#pf-3.11.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.11 data-erk-hoert="1" ="0"
+-             select#pf-3.11.pp-erkannt ="0"
++             select#pf-3.11 ="0"
 @@ 306 -1 +1
--             select#pf-3.12.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-3.12 data-erk-hoert="1" ="0"
+-             select#pf-3.12.pp-erkannt ="0"
++             select#pf-3.12 ="0"
 @@ 312 -2 +2
--             select#pf-3.13.pp-erkannt data-erk-hoert="1" ="0"
+-             select#pf-3.13.pp-erkannt ="0"
 -       details#pf-bereich-4.pf-b-pruefen.pf-bereich data-m="4" [auf]
-+             select#pf-3.13 data-erk-hoert="1" ="0"
++             select#pf-3.13 ="0"
 +       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 @@ 318 -1 +1
 -             "· 12 von 13 eingetragen · bitte prüfen"
 +             "· 12 von 13 eingetragen"
 @@ 329 -1 +1
--             select#pf-4.1.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-4.1 data-erk-hoert="1" ="0"
+-             select#pf-4.1.pp-erkannt ="0"
++             select#pf-4.1 ="0"
 @@ 335 -1 +1
--             select#pf-4.2.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-4.2 data-erk-hoert="1" ="0"
+-             select#pf-4.2.pp-erkannt ="0"
++             select#pf-4.2 ="0"
 @@ 341 -1 +1
--             select#pf-4.3.pp-erkannt data-erk-hoert="1" ="2"
-+             select#pf-4.3 data-erk-hoert="1" ="2"
+-             select#pf-4.3.pp-erkannt ="2"
++             select#pf-4.3 ="2"
 @@ 347 -1 +1
--             select#pf-4.4.pp-erkannt data-erk-hoert="1" ="3"
-+             select#pf-4.4 data-erk-hoert="1" ="3"
+-             select#pf-4.4.pp-erkannt ="3"
++             select#pf-4.4 ="3"
 @@ 353 -1 +1
--             select#pf-4.5.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-4.5 data-erk-hoert="1" ="1"
+-             select#pf-4.5.pp-erkannt ="1"
++             select#pf-4.5 ="1"
 @@ 359 -1 +1
--             select#pf-4.6.pp-erkannt data-erk-hoert="1" ="2"
-+             select#pf-4.6 data-erk-hoert="1" ="2"
+-             select#pf-4.6.pp-erkannt ="2"
++             select#pf-4.6 ="2"
 @@ 365 -1 +1
--             select#pf-4.7.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-4.7 data-erk-hoert="1" ="1"
+-             select#pf-4.7.pp-erkannt ="1"
++             select#pf-4.7 ="1"
 @@ 371 -1 +1
--             select#pf-4.8.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-4.8 data-erk-hoert="1" ="0"
+-             select#pf-4.8.pp-erkannt ="0"
++             select#pf-4.8 ="0"
 @@ 377 -1 +1
--             select#pf-4.9.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-4.9 data-erk-hoert="1" ="0"
+-             select#pf-4.9.pp-erkannt ="0"
++             select#pf-4.9 ="0"
 @@ 383 -1 +1
--             select#pf-4.10.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-4.10 data-erk-hoert="1" ="1"
+-             select#pf-4.10.pp-erkannt ="1"
++             select#pf-4.10 ="1"
 @@ 389 -1 +1
--             select#pf-4.11.pp-erkannt data-erk-hoert="1" ="2"
-+             select#pf-4.11 data-erk-hoert="1" ="2"
+-             select#pf-4.11.pp-erkannt ="2"
++             select#pf-4.11 ="2"
 @@ 395 -1 +1
--             select#pf-4.12.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-4.12 data-erk-hoert="1" ="0"
+-             select#pf-4.12.pp-erkannt ="0"
++             select#pf-4.12 ="0"
 @@ 402 -1 +1
 -       details#pf-bereich-5.pf-b-pruefen.pf-bereich data-m="5" [auf]
 +       details#pf-bereich-5.pf-bereich data-m="5" [auf]
@@ -1398,8 +1398,8 @@
 -             "· 1 von 15 eingetragen · bitte prüfen"
 +             "· 1 von 15 eingetragen"
 @@ 429 -1 +1
--             input#pf-5.1-tag.pp-erkannt aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
+-             input#pf-5.1-tag.pp-erkannt aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
 @@ 553 -1 +1
 -       details#pf-bereich-6.pf-b-pruefen.pf-bereich data-m="6" [auf]
 +       details#pf-bereich-6.pf-bereich data-m="6" [auf]
@@ -1407,26 +1407,26 @@
 -             "· 6 von 6 eingetragen · bitte prüfen"
 +             "· 6 von 6 eingetragen"
 @@ 569 -1 +1
--             select#pf-6.1.pp-erkannt data-erk-hoert="1" ="2"
-+             select#pf-6.1 data-erk-hoert="1" ="2"
+-             select#pf-6.1.pp-erkannt ="2"
++             select#pf-6.1 ="2"
 @@ 575 -1 +1
--             select#pf-6.2.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-6.2 data-erk-hoert="1" ="0"
+-             select#pf-6.2.pp-erkannt ="0"
++             select#pf-6.2 ="0"
 @@ 581 -1 +1
--             select#pf-6.3.pp-erkannt data-erk-hoert="1" ="1"
-+             select#pf-6.3 data-erk-hoert="1" ="1"
+-             select#pf-6.3.pp-erkannt ="1"
++             select#pf-6.3 ="1"
 @@ 587 -1 +1
--             select#pf-6.4.pp-erkannt data-erk-hoert="1" ="2"
-+             select#pf-6.4 data-erk-hoert="1" ="2"
+-             select#pf-6.4.pp-erkannt ="2"
++             select#pf-6.4 ="2"
 @@ 593 -1 +1
--             select#pf-6.5.pp-erkannt data-erk-hoert="1" ="0"
-+             select#pf-6.5 data-erk-hoert="1" ="0"
+-             select#pf-6.5.pp-erkannt ="0"
++             select#pf-6.5 ="0"
 @@ 599 -4 +2
--             select#pf-6.6.pp-erkannt data-erk-hoert="1" ="1"
+-             select#pf-6.6.pp-erkannt ="1"
 -   div#pf-erk-unten.btns.pp-erk-unten
 -     button#pf-erk-ok.btn.primary data-t="bp.erk.ok"
 -       "Werte stimmen"
-+             select#pf-6.6 data-erk-hoert="1" ="1"
++             select#pf-6.6 ="1"
 +   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 @@ 604 -4 +0
 -     h2
@@ -1539,46 +1539,46 @@
 +                 "Punkte"
 +           tbody
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich bewegen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 10"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verstehen, Erinnern, Sprechen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verhalten und Gefühle"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "zählt nicht"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich selbst versorgen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "20 / 40"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Umgang mit Krankheit und Behandlung"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 20"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Tagesablauf und Kontakte"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +     h3
 +       "Was für Pflegegrad 3 fehlt"
@@ -1665,8 +1665,8 @@
 +             "Pflegegrad selbst einschätzen"
 === privat 3b: Medikamente 8-mal am Tag
 @@ 431 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="8"
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="8"
 @@ 608 -1 +1
 -         "Pflegegrad 2"
 +         "Pflegegrad 3"
@@ -2030,14 +2030,14 @@
 -           input#pf-stuhl [ ]
 +           input#pf-stuhl [x]
 @@ 402 -1 +1
--             select#pf-4.12 data-erk-hoert="1" ="0"
-+             select#pf-4.12 data-erk-hoert="1" ="3"
+-             select#pf-4.12 ="0"
++             select#pf-4.12 ="3"
 @@ 414 -1 +1
 -             "· 1 von 16 eingetragen"
 +             "· 3 von 15 eingetragen"
 @@ 436 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="8"
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="3"
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="8"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="3"
 @@ 461 -1 +1
 -             input#pf-5.4-woche aria-label="5.4 Absaugen, Sauerstoff geben: Anzahl pro Woche" =""
 +             input#pf-5.4-woche aria-label="5.4 Absaugen, Sauerstoff geben: Anzahl pro Woche" ="2"
@@ -2146,8 +2146,8 @@
 +               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
 === privat 12: Pflegegrad im Bescheid 4 (großer Abstand)
 @@ 100 -1 +1
--           select#pf-pgb data-erk-hoert="1" ="2"
-+           select#pf-pgb data-erk-hoert="1" ="4"
+-           select#pf-pgb ="2"
++           select#pf-pgb ="4"
 @@ 633 -1 +1
 -       "Im Bescheid steht aber nur Pflegegrad 2. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor."
 +       "Im Bescheid steht Pflegegrad 4. Vermutlich fehlt hier noch eine Bewertung aus dem Gutachten."
@@ -2168,8 +2168,8 @@
 -           input#pf-alter ="84"
 +           input#pf-alter =""
 @@ 100 -1 +1
--           select#pf-pgb data-erk-hoert="1" ="4"
-+           select#pf-pgb data-erk-hoert="1" =""
+-           select#pf-pgb ="4"
++           select#pf-pgb =""
 @@ 102 -1 +1
 -           input#pf-harn [x]
 +           input#pf-harn [ ]
@@ -2180,137 +2180,137 @@
 -             "· 5 von 5 eingetragen"
 +             "· 0 von 5 eingetragen"
 @@ 124 -1 +1
--             select#pf-1.1 data-erk-hoert="1" ="0"
-+             select#pf-1.1 data-erk-hoert="1" =""
+-             select#pf-1.1 ="0"
++             select#pf-1.1 =""
 @@ 130 -1 +1
--             select#pf-1.2 data-erk-hoert="1" ="0"
-+             select#pf-1.2 data-erk-hoert="1" =""
+-             select#pf-1.2 ="0"
++             select#pf-1.2 =""
 @@ 136 -1 +1
--             select#pf-1.3 data-erk-hoert="1" ="1"
-+             select#pf-1.3 data-erk-hoert="1" =""
+-             select#pf-1.3 ="1"
++             select#pf-1.3 =""
 @@ 142 -1 +1
--             select#pf-1.4 data-erk-hoert="1" ="1"
-+             select#pf-1.4 data-erk-hoert="1" =""
+-             select#pf-1.4 ="1"
++             select#pf-1.4 =""
 @@ 148 -1 +1
--             select#pf-1.5 data-erk-hoert="1" ="3"
-+             select#pf-1.5 data-erk-hoert="1" =""
+-             select#pf-1.5 ="3"
++             select#pf-1.5 =""
 @@ 154 -1 +1
 -             "· 11 von 11 eingetragen"
 +             "· 0 von 11 eingetragen"
 @@ 165 -1 +1
--             select#pf-2.1 data-erk-hoert="1" ="0"
-+             select#pf-2.1 data-erk-hoert="1" =""
+-             select#pf-2.1 ="0"
++             select#pf-2.1 =""
 @@ 171 -1 +1
--             select#pf-2.2 data-erk-hoert="1" ="1"
-+             select#pf-2.2 data-erk-hoert="1" =""
+-             select#pf-2.2 ="1"
++             select#pf-2.2 =""
 @@ 177 -1 +1
--             select#pf-2.3 data-erk-hoert="1" ="2"
-+             select#pf-2.3 data-erk-hoert="1" =""
+-             select#pf-2.3 ="2"
++             select#pf-2.3 =""
 @@ 183 -1 +1
--             select#pf-2.4 data-erk-hoert="1" ="1"
-+             select#pf-2.4 data-erk-hoert="1" =""
+-             select#pf-2.4 ="1"
++             select#pf-2.4 =""
 @@ 189 -1 +1
--             select#pf-2.5 data-erk-hoert="1" ="1"
-+             select#pf-2.5 data-erk-hoert="1" =""
+-             select#pf-2.5 ="1"
++             select#pf-2.5 =""
 @@ 195 -1 +1
--             select#pf-2.6 data-erk-hoert="1" ="1"
-+             select#pf-2.6 data-erk-hoert="1" =""
+-             select#pf-2.6 ="1"
++             select#pf-2.6 =""
 @@ 201 -1 +1
--             select#pf-2.7 data-erk-hoert="1" ="1"
-+             select#pf-2.7 data-erk-hoert="1" =""
+-             select#pf-2.7 ="1"
++             select#pf-2.7 =""
 @@ 207 -1 +1
--             select#pf-2.8 data-erk-hoert="1" ="1"
-+             select#pf-2.8 data-erk-hoert="1" =""
+-             select#pf-2.8 ="1"
++             select#pf-2.8 =""
 @@ 213 -1 +1
--             select#pf-2.9 data-erk-hoert="1" ="0"
-+             select#pf-2.9 data-erk-hoert="1" =""
+-             select#pf-2.9 ="0"
++             select#pf-2.9 =""
 @@ 219 -1 +1
--             select#pf-2.10 data-erk-hoert="1" ="0"
-+             select#pf-2.10 data-erk-hoert="1" =""
+-             select#pf-2.10 ="0"
++             select#pf-2.10 =""
 @@ 225 -1 +1
--             select#pf-2.11 data-erk-hoert="1" ="0"
-+             select#pf-2.11 data-erk-hoert="1" =""
+-             select#pf-2.11 ="0"
++             select#pf-2.11 =""
 @@ 231 -1 +1
 -             "· 13 von 13 eingetragen"
 +             "· 0 von 13 eingetragen"
 @@ 242 -1 +1
--             select#pf-3.1 data-erk-hoert="1" ="0"
-+             select#pf-3.1 data-erk-hoert="1" =""
+-             select#pf-3.1 ="0"
++             select#pf-3.1 =""
 @@ 248 -1 +1
--             select#pf-3.2 data-erk-hoert="1" ="1"
-+             select#pf-3.2 data-erk-hoert="1" =""
+-             select#pf-3.2 ="1"
++             select#pf-3.2 =""
 @@ 254 -1 +1
--             select#pf-3.3 data-erk-hoert="1" ="0"
-+             select#pf-3.3 data-erk-hoert="1" =""
+-             select#pf-3.3 ="0"
++             select#pf-3.3 =""
 @@ 260 -1 +1
--             select#pf-3.4 data-erk-hoert="1" ="0"
-+             select#pf-3.4 data-erk-hoert="1" =""
+-             select#pf-3.4 ="0"
++             select#pf-3.4 =""
 @@ 266 -1 +1
--             select#pf-3.5 data-erk-hoert="1" ="0"
-+             select#pf-3.5 data-erk-hoert="1" =""
+-             select#pf-3.5 ="0"
++             select#pf-3.5 =""
 @@ 272 -1 +1
--             select#pf-3.6 data-erk-hoert="1" ="0"
-+             select#pf-3.6 data-erk-hoert="1" =""
+-             select#pf-3.6 ="0"
++             select#pf-3.6 =""
 @@ 278 -1 +1
--             select#pf-3.7 data-erk-hoert="1" ="0"
-+             select#pf-3.7 data-erk-hoert="1" =""
+-             select#pf-3.7 ="0"
++             select#pf-3.7 =""
 @@ 284 -1 +1
--             select#pf-3.8 data-erk-hoert="1" ="0"
-+             select#pf-3.8 data-erk-hoert="1" =""
+-             select#pf-3.8 ="0"
++             select#pf-3.8 =""
 @@ 290 -1 +1
--             select#pf-3.9 data-erk-hoert="1" ="0"
-+             select#pf-3.9 data-erk-hoert="1" =""
+-             select#pf-3.9 ="0"
++             select#pf-3.9 =""
 @@ 296 -1 +1
--             select#pf-3.10 data-erk-hoert="1" ="1"
-+             select#pf-3.10 data-erk-hoert="1" =""
+-             select#pf-3.10 ="1"
++             select#pf-3.10 =""
 @@ 302 -1 +1
--             select#pf-3.11 data-erk-hoert="1" ="0"
-+             select#pf-3.11 data-erk-hoert="1" =""
+-             select#pf-3.11 ="0"
++             select#pf-3.11 =""
 @@ 308 -1 +1
--             select#pf-3.12 data-erk-hoert="1" ="0"
-+             select#pf-3.12 data-erk-hoert="1" =""
+-             select#pf-3.12 ="0"
++             select#pf-3.12 =""
 @@ 314 -1 +1
--             select#pf-3.13 data-erk-hoert="1" ="0"
-+             select#pf-3.13 data-erk-hoert="1" =""
+-             select#pf-3.13 ="0"
++             select#pf-3.13 =""
 @@ 320 -1 +1
 -             "· 13 von 13 eingetragen"
 +             "· 0 von 13 eingetragen"
 @@ 331 -1 +1
--             select#pf-4.1 data-erk-hoert="1" ="0"
-+             select#pf-4.1 data-erk-hoert="1" =""
+-             select#pf-4.1 ="0"
++             select#pf-4.1 =""
 @@ 337 -1 +1
--             select#pf-4.2 data-erk-hoert="1" ="0"
-+             select#pf-4.2 data-erk-hoert="1" =""
+-             select#pf-4.2 ="0"
++             select#pf-4.2 =""
 @@ 343 -1 +1
--             select#pf-4.3 data-erk-hoert="1" ="2"
-+             select#pf-4.3 data-erk-hoert="1" =""
+-             select#pf-4.3 ="2"
++             select#pf-4.3 =""
 @@ 349 -1 +1
--             select#pf-4.4 data-erk-hoert="1" ="3"
-+             select#pf-4.4 data-erk-hoert="1" =""
+-             select#pf-4.4 ="3"
++             select#pf-4.4 =""
 @@ 355 -1 +1
--             select#pf-4.5 data-erk-hoert="1" ="1"
-+             select#pf-4.5 data-erk-hoert="1" =""
+-             select#pf-4.5 ="1"
++             select#pf-4.5 =""
 @@ 361 -1 +1
--             select#pf-4.6 data-erk-hoert="1" ="2"
-+             select#pf-4.6 data-erk-hoert="1" =""
+-             select#pf-4.6 ="2"
++             select#pf-4.6 =""
 @@ 367 -1 +1
--             select#pf-4.7 data-erk-hoert="1" ="1"
-+             select#pf-4.7 data-erk-hoert="1" =""
+-             select#pf-4.7 ="1"
++             select#pf-4.7 =""
 @@ 373 -1 +1
--             select#pf-4.8 data-erk-hoert="1" ="0"
-+             select#pf-4.8 data-erk-hoert="1" =""
+-             select#pf-4.8 ="0"
++             select#pf-4.8 =""
 @@ 379 -1 +1
--             select#pf-4.9 data-erk-hoert="1" ="0"
-+             select#pf-4.9 data-erk-hoert="1" =""
+-             select#pf-4.9 ="0"
++             select#pf-4.9 =""
 @@ 385 -1 +1
--             select#pf-4.10 data-erk-hoert="1" ="1"
-+             select#pf-4.10 data-erk-hoert="1" =""
+-             select#pf-4.10 ="1"
++             select#pf-4.10 =""
 @@ 391 -1 +1
--             select#pf-4.11 data-erk-hoert="1" ="2"
-+             select#pf-4.11 data-erk-hoert="1" =""
+-             select#pf-4.11 ="2"
++             select#pf-4.11 =""
 @@ 397 -1 +1
--             select#pf-4.12 data-erk-hoert="1" ="3"
-+             select#pf-4.12 data-erk-hoert="1" =""
+-             select#pf-4.12 ="3"
++             select#pf-4.12 =""
 @@ 403 -1 +1
 -             select#pf-4.13 ="0"
 +             select#pf-4.13 =""
@@ -2318,8 +2318,8 @@
 -             "· 3 von 15 eingetragen"
 +             "· 0 von 15 eingetragen"
 @@ 431 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="3"
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" =""
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="3"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
 @@ 456 -1 +1
 -             input#pf-5.4-woche aria-label="5.4 Absaugen, Sauerstoff geben: Anzahl pro Woche" ="2"
 +             input#pf-5.4-woche aria-label="5.4 Absaugen, Sauerstoff geben: Anzahl pro Woche" =""
@@ -2333,23 +2333,23 @@
 -             "· 6 von 6 eingetragen"
 +             "· 0 von 6 eingetragen"
 @@ 571 -1 +1
--             select#pf-6.1 data-erk-hoert="1" ="2"
-+             select#pf-6.1 data-erk-hoert="1" =""
+-             select#pf-6.1 ="2"
++             select#pf-6.1 =""
 @@ 577 -1 +1
--             select#pf-6.2 data-erk-hoert="1" ="0"
-+             select#pf-6.2 data-erk-hoert="1" =""
+-             select#pf-6.2 ="0"
++             select#pf-6.2 =""
 @@ 583 -1 +1
--             select#pf-6.3 data-erk-hoert="1" ="1"
-+             select#pf-6.3 data-erk-hoert="1" =""
+-             select#pf-6.3 ="1"
++             select#pf-6.3 =""
 @@ 589 -1 +1
--             select#pf-6.4 data-erk-hoert="1" ="2"
-+             select#pf-6.4 data-erk-hoert="1" =""
+-             select#pf-6.4 ="2"
++             select#pf-6.4 =""
 @@ 595 -1 +1
--             select#pf-6.5 data-erk-hoert="1" ="0"
-+             select#pf-6.5 data-erk-hoert="1" =""
+-             select#pf-6.5 ="0"
++             select#pf-6.5 =""
 @@ 601 -1 +1
--             select#pf-6.6 data-erk-hoert="1" ="1"
-+             select#pf-6.6 data-erk-hoert="1" =""
+-             select#pf-6.6 ="1"
++             select#pf-6.6 =""
 @@ 605 -1 +3
 -       "Ergebnis: das sagt das Gutachten"
 +       "Noch kein Ergebnis"
@@ -2402,46 +2402,46 @@
 -                 "Punkte"
 -           tbody
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Sich bewegen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "5 / 10"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Verstehen, Erinnern, Sprechen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 15"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Verhalten und Gefühle"
--               td data-l="Einstufung"
+-               td
 -                 "geringe"
--               td.z data-l="Punkte"
+-               td.z
 -                 "zählt nicht"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Sich selbst versorgen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "20 / 40"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Umgang mit Krankheit und Behandlung"
--               td data-l="Einstufung"
+-               td
 -                 "schwere"
--               td.z data-l="Punkte"
+-               td.z
 -                 "15 / 20"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Tagesablauf und Kontakte"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 15"
 -     h3
 -       "Was für Pflegegrad 4 fehlt"
@@ -3151,8 +3151,8 @@
 +       p
 +         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
 @@ 93 -1 +1
--           select#pf-pgb data-erk-hoert="1" =""
-+           select#pf-pgb data-erk-hoert="1" ="2"
+-           select#pf-pgb =""
++           select#pf-pgb ="2"
 @@ 95 -1 +1
 -           input#pf-harn [ ]
 +           input#pf-harn [x]
@@ -3160,137 +3160,137 @@
 -             "· 0 von 5 eingetragen"
 +             "· 5 von 5 eingetragen"
 @@ 117 -1 +1
--             select#pf-1.1 data-erk-hoert="1" =""
-+             select#pf-1.1 data-erk-hoert="1" ="0"
+-             select#pf-1.1 =""
++             select#pf-1.1 ="0"
 @@ 123 -1 +1
--             select#pf-1.2 data-erk-hoert="1" =""
-+             select#pf-1.2 data-erk-hoert="1" ="0"
+-             select#pf-1.2 =""
++             select#pf-1.2 ="0"
 @@ 129 -1 +1
--             select#pf-1.3 data-erk-hoert="1" =""
-+             select#pf-1.3 data-erk-hoert="1" ="1"
+-             select#pf-1.3 =""
++             select#pf-1.3 ="1"
 @@ 135 -1 +1
--             select#pf-1.4 data-erk-hoert="1" =""
-+             select#pf-1.4 data-erk-hoert="1" ="1"
+-             select#pf-1.4 =""
++             select#pf-1.4 ="1"
 @@ 141 -1 +1
--             select#pf-1.5 data-erk-hoert="1" =""
-+             select#pf-1.5 data-erk-hoert="1" ="3"
+-             select#pf-1.5 =""
++             select#pf-1.5 ="3"
 @@ 147 -1 +1
 -             "· 0 von 11 eingetragen"
 +             "· 11 von 11 eingetragen"
 @@ 158 -1 +1
--             select#pf-2.1 data-erk-hoert="1" =""
-+             select#pf-2.1 data-erk-hoert="1" ="0"
+-             select#pf-2.1 =""
++             select#pf-2.1 ="0"
 @@ 164 -1 +1
--             select#pf-2.2 data-erk-hoert="1" =""
-+             select#pf-2.2 data-erk-hoert="1" ="1"
+-             select#pf-2.2 =""
++             select#pf-2.2 ="1"
 @@ 170 -1 +1
--             select#pf-2.3 data-erk-hoert="1" =""
-+             select#pf-2.3 data-erk-hoert="1" ="2"
+-             select#pf-2.3 =""
++             select#pf-2.3 ="2"
 @@ 176 -1 +1
--             select#pf-2.4 data-erk-hoert="1" =""
-+             select#pf-2.4 data-erk-hoert="1" ="1"
+-             select#pf-2.4 =""
++             select#pf-2.4 ="1"
 @@ 182 -1 +1
--             select#pf-2.5 data-erk-hoert="1" =""
-+             select#pf-2.5 data-erk-hoert="1" ="1"
+-             select#pf-2.5 =""
++             select#pf-2.5 ="1"
 @@ 188 -1 +1
--             select#pf-2.6 data-erk-hoert="1" =""
-+             select#pf-2.6 data-erk-hoert="1" ="1"
+-             select#pf-2.6 =""
++             select#pf-2.6 ="1"
 @@ 194 -1 +1
--             select#pf-2.7 data-erk-hoert="1" =""
-+             select#pf-2.7 data-erk-hoert="1" ="1"
+-             select#pf-2.7 =""
++             select#pf-2.7 ="1"
 @@ 200 -1 +1
--             select#pf-2.8 data-erk-hoert="1" =""
-+             select#pf-2.8 data-erk-hoert="1" ="1"
+-             select#pf-2.8 =""
++             select#pf-2.8 ="1"
 @@ 206 -1 +1
--             select#pf-2.9 data-erk-hoert="1" =""
-+             select#pf-2.9 data-erk-hoert="1" ="0"
+-             select#pf-2.9 =""
++             select#pf-2.9 ="0"
 @@ 212 -1 +1
--             select#pf-2.10 data-erk-hoert="1" =""
-+             select#pf-2.10 data-erk-hoert="1" ="0"
+-             select#pf-2.10 =""
++             select#pf-2.10 ="0"
 @@ 218 -1 +1
--             select#pf-2.11 data-erk-hoert="1" =""
-+             select#pf-2.11 data-erk-hoert="1" ="0"
+-             select#pf-2.11 =""
++             select#pf-2.11 ="0"
 @@ 224 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
 @@ 235 -1 +1
--             select#pf-3.1 data-erk-hoert="1" =""
-+             select#pf-3.1 data-erk-hoert="1" ="0"
+-             select#pf-3.1 =""
++             select#pf-3.1 ="0"
 @@ 241 -1 +1
--             select#pf-3.2 data-erk-hoert="1" =""
-+             select#pf-3.2 data-erk-hoert="1" ="1"
+-             select#pf-3.2 =""
++             select#pf-3.2 ="1"
 @@ 247 -1 +1
--             select#pf-3.3 data-erk-hoert="1" =""
-+             select#pf-3.3 data-erk-hoert="1" ="0"
+-             select#pf-3.3 =""
++             select#pf-3.3 ="0"
 @@ 253 -1 +1
--             select#pf-3.4 data-erk-hoert="1" =""
-+             select#pf-3.4 data-erk-hoert="1" ="0"
+-             select#pf-3.4 =""
++             select#pf-3.4 ="0"
 @@ 259 -1 +1
--             select#pf-3.5 data-erk-hoert="1" =""
-+             select#pf-3.5 data-erk-hoert="1" ="0"
+-             select#pf-3.5 =""
++             select#pf-3.5 ="0"
 @@ 265 -1 +1
--             select#pf-3.6 data-erk-hoert="1" =""
-+             select#pf-3.6 data-erk-hoert="1" ="0"
+-             select#pf-3.6 =""
++             select#pf-3.6 ="0"
 @@ 271 -1 +1
--             select#pf-3.7 data-erk-hoert="1" =""
-+             select#pf-3.7 data-erk-hoert="1" ="0"
+-             select#pf-3.7 =""
++             select#pf-3.7 ="0"
 @@ 277 -1 +1
--             select#pf-3.8 data-erk-hoert="1" =""
-+             select#pf-3.8 data-erk-hoert="1" ="0"
+-             select#pf-3.8 =""
++             select#pf-3.8 ="0"
 @@ 283 -1 +1
--             select#pf-3.9 data-erk-hoert="1" =""
-+             select#pf-3.9 data-erk-hoert="1" ="0"
+-             select#pf-3.9 =""
++             select#pf-3.9 ="0"
 @@ 289 -1 +1
--             select#pf-3.10 data-erk-hoert="1" =""
-+             select#pf-3.10 data-erk-hoert="1" ="1"
+-             select#pf-3.10 =""
++             select#pf-3.10 ="1"
 @@ 295 -1 +1
--             select#pf-3.11 data-erk-hoert="1" =""
-+             select#pf-3.11 data-erk-hoert="1" ="0"
+-             select#pf-3.11 =""
++             select#pf-3.11 ="0"
 @@ 301 -1 +1
--             select#pf-3.12 data-erk-hoert="1" =""
-+             select#pf-3.12 data-erk-hoert="1" ="0"
+-             select#pf-3.12 =""
++             select#pf-3.12 ="0"
 @@ 307 -1 +1
--             select#pf-3.13 data-erk-hoert="1" =""
-+             select#pf-3.13 data-erk-hoert="1" ="0"
+-             select#pf-3.13 =""
++             select#pf-3.13 ="0"
 @@ 313 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
 @@ 324 -1 +1
--             select#pf-4.1 data-erk-hoert="1" =""
-+             select#pf-4.1 data-erk-hoert="1" ="0"
+-             select#pf-4.1 =""
++             select#pf-4.1 ="0"
 @@ 330 -1 +1
--             select#pf-4.2 data-erk-hoert="1" =""
-+             select#pf-4.2 data-erk-hoert="1" ="0"
+-             select#pf-4.2 =""
++             select#pf-4.2 ="0"
 @@ 336 -1 +1
--             select#pf-4.3 data-erk-hoert="1" =""
-+             select#pf-4.3 data-erk-hoert="1" ="2"
+-             select#pf-4.3 =""
++             select#pf-4.3 ="2"
 @@ 342 -1 +1
--             select#pf-4.4 data-erk-hoert="1" =""
-+             select#pf-4.4 data-erk-hoert="1" ="3"
+-             select#pf-4.4 =""
++             select#pf-4.4 ="3"
 @@ 348 -1 +1
--             select#pf-4.5 data-erk-hoert="1" =""
-+             select#pf-4.5 data-erk-hoert="1" ="1"
+-             select#pf-4.5 =""
++             select#pf-4.5 ="1"
 @@ 354 -1 +1
--             select#pf-4.6 data-erk-hoert="1" =""
-+             select#pf-4.6 data-erk-hoert="1" ="2"
+-             select#pf-4.6 =""
++             select#pf-4.6 ="2"
 @@ 360 -1 +1
--             select#pf-4.7 data-erk-hoert="1" =""
-+             select#pf-4.7 data-erk-hoert="1" ="1"
+-             select#pf-4.7 =""
++             select#pf-4.7 ="1"
 @@ 366 -1 +1
--             select#pf-4.8 data-erk-hoert="1" =""
-+             select#pf-4.8 data-erk-hoert="1" ="0"
+-             select#pf-4.8 =""
++             select#pf-4.8 ="0"
 @@ 372 -1 +1
--             select#pf-4.9 data-erk-hoert="1" =""
-+             select#pf-4.9 data-erk-hoert="1" ="0"
+-             select#pf-4.9 =""
++             select#pf-4.9 ="0"
 @@ 378 -1 +1
--             select#pf-4.10 data-erk-hoert="1" =""
-+             select#pf-4.10 data-erk-hoert="1" ="1"
+-             select#pf-4.10 =""
++             select#pf-4.10 ="1"
 @@ 384 -1 +1
--             select#pf-4.11 data-erk-hoert="1" =""
-+             select#pf-4.11 data-erk-hoert="1" ="2"
+-             select#pf-4.11 =""
++             select#pf-4.11 ="2"
 @@ 390 -1 +1
--             select#pf-4.12 data-erk-hoert="1" =""
-+             select#pf-4.12 data-erk-hoert="1" ="0"
+-             select#pf-4.12 =""
++             select#pf-4.12 ="0"
 @@ 396 -1 +1
 -             select#pf-4.13 =""
 +             select#pf-4.13 ="0"
@@ -3298,29 +3298,29 @@
 -             "· 0 von 15 eingetragen"
 +             "· 1 von 15 eingetragen"
 @@ 424 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" =""
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
 @@ 553 -1 +1
 -             "· 0 von 6 eingetragen"
 +             "· 6 von 6 eingetragen"
 @@ 564 -1 +1
--             select#pf-6.1 data-erk-hoert="1" =""
-+             select#pf-6.1 data-erk-hoert="1" ="2"
+-             select#pf-6.1 =""
++             select#pf-6.1 ="2"
 @@ 570 -1 +1
--             select#pf-6.2 data-erk-hoert="1" =""
-+             select#pf-6.2 data-erk-hoert="1" ="0"
+-             select#pf-6.2 =""
++             select#pf-6.2 ="0"
 @@ 576 -1 +1
--             select#pf-6.3 data-erk-hoert="1" =""
-+             select#pf-6.3 data-erk-hoert="1" ="1"
+-             select#pf-6.3 =""
++             select#pf-6.3 ="1"
 @@ 582 -1 +1
--             select#pf-6.4 data-erk-hoert="1" =""
-+             select#pf-6.4 data-erk-hoert="1" ="2"
+-             select#pf-6.4 =""
++             select#pf-6.4 ="2"
 @@ 588 -1 +1
--             select#pf-6.5 data-erk-hoert="1" =""
-+             select#pf-6.5 data-erk-hoert="1" ="0"
+-             select#pf-6.5 =""
++             select#pf-6.5 ="0"
 @@ 594 -1 +1
--             select#pf-6.6 data-erk-hoert="1" =""
-+             select#pf-6.6 data-erk-hoert="1" ="1"
+-             select#pf-6.6 =""
++             select#pf-6.6 ="1"
 @@ 598 -3 +1
 -       "Noch kein Ergebnis"
 -     p.pf-leer
@@ -3379,46 +3379,46 @@
 +                 "Punkte"
 +           tbody
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich bewegen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 10"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verstehen, Erinnern, Sprechen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verhalten und Gefühle"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "zählt nicht"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich selbst versorgen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "20 / 40"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Umgang mit Krankheit und Behandlung"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 20"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Tagesablauf und Kontakte"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +     h3
 +       "Was für Pflegegrad 3 fehlt"
@@ -4148,8 +4148,8 @@
 -       p
 -         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
 @@ 89 -1 +1
--           select#pf-pgb data-erk-hoert="1" ="2"
-+           select#pf-pgb data-erk-hoert="1" =""
+-           select#pf-pgb ="2"
++           select#pf-pgb =""
 @@ 91 -1 +1
 -           input#pf-harn [x]
 +           input#pf-harn [ ]
@@ -4157,164 +4157,164 @@
 -             "· 5 von 5 eingetragen"
 +             "· 0 von 5 eingetragen"
 @@ 113 -1 +1
--             select#pf-1.1 data-erk-hoert="1" ="0"
-+             select#pf-1.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.1 ="0"
++             select#pf-1.1.pp-fehlt =""
 @@ 119 -1 +1
--             select#pf-1.2 data-erk-hoert="1" ="0"
-+             select#pf-1.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.2 ="0"
++             select#pf-1.2.pp-fehlt =""
 @@ 125 -1 +1
--             select#pf-1.3 data-erk-hoert="1" ="1"
-+             select#pf-1.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.3 ="1"
++             select#pf-1.3.pp-fehlt =""
 @@ 131 -1 +1
--             select#pf-1.4 data-erk-hoert="1" ="1"
-+             select#pf-1.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.4 ="1"
++             select#pf-1.4.pp-fehlt =""
 @@ 137 -1 +1
--             select#pf-1.5 data-erk-hoert="1" ="3"
-+             select#pf-1.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.5 ="3"
++             select#pf-1.5.pp-fehlt =""
 @@ 143 -1 +1
 -             "· 11 von 11 eingetragen"
 +             "· 0 von 11 eingetragen"
 @@ 154 -1 +1
--             select#pf-2.1 data-erk-hoert="1" ="0"
-+             select#pf-2.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.1 ="0"
++             select#pf-2.1.pp-fehlt =""
 @@ 160 -1 +1
--             select#pf-2.2 data-erk-hoert="1" ="1"
-+             select#pf-2.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.2 ="1"
++             select#pf-2.2.pp-fehlt =""
 @@ 166 -1 +1
--             select#pf-2.3 data-erk-hoert="1" ="2"
-+             select#pf-2.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.3 ="2"
++             select#pf-2.3.pp-fehlt =""
 @@ 172 -1 +1
--             select#pf-2.4 data-erk-hoert="1" ="1"
-+             select#pf-2.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.4 ="1"
++             select#pf-2.4.pp-fehlt =""
 @@ 178 -1 +1
--             select#pf-2.5 data-erk-hoert="1" ="1"
-+             select#pf-2.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.5 ="1"
++             select#pf-2.5.pp-fehlt =""
 @@ 184 -1 +1
--             select#pf-2.6 data-erk-hoert="1" ="1"
-+             select#pf-2.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.6 ="1"
++             select#pf-2.6.pp-fehlt =""
 @@ 190 -1 +1
--             select#pf-2.7 data-erk-hoert="1" ="1"
-+             select#pf-2.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.7 ="1"
++             select#pf-2.7.pp-fehlt =""
 @@ 196 -1 +1
--             select#pf-2.8 data-erk-hoert="1" ="1"
-+             select#pf-2.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.8 ="1"
++             select#pf-2.8.pp-fehlt =""
 @@ 202 -1 +1
--             select#pf-2.9 data-erk-hoert="1" ="0"
-+             select#pf-2.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.9 ="0"
++             select#pf-2.9.pp-fehlt =""
 @@ 208 -1 +1
--             select#pf-2.10 data-erk-hoert="1" ="0"
-+             select#pf-2.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.10 ="0"
++             select#pf-2.10.pp-fehlt =""
 @@ 214 -1 +1
--             select#pf-2.11 data-erk-hoert="1" ="0"
-+             select#pf-2.11.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.11 ="0"
++             select#pf-2.11.pp-fehlt =""
 @@ 220 -1 +1
 -             "· 13 von 13 eingetragen"
 +             "· 0 von 13 eingetragen"
 @@ 231 -1 +1
--             select#pf-3.1 data-erk-hoert="1" ="0"
-+             select#pf-3.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.1 ="0"
++             select#pf-3.1.pp-fehlt =""
 @@ 237 -1 +1
--             select#pf-3.2 data-erk-hoert="1" ="1"
-+             select#pf-3.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.2 ="1"
++             select#pf-3.2.pp-fehlt =""
 @@ 243 -1 +1
--             select#pf-3.3 data-erk-hoert="1" ="0"
-+             select#pf-3.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.3 ="0"
++             select#pf-3.3.pp-fehlt =""
 @@ 249 -1 +1
--             select#pf-3.4 data-erk-hoert="1" ="0"
-+             select#pf-3.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.4 ="0"
++             select#pf-3.4.pp-fehlt =""
 @@ 255 -1 +1
--             select#pf-3.5 data-erk-hoert="1" ="0"
-+             select#pf-3.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.5 ="0"
++             select#pf-3.5.pp-fehlt =""
 @@ 261 -1 +1
--             select#pf-3.6 data-erk-hoert="1" ="0"
-+             select#pf-3.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.6 ="0"
++             select#pf-3.6.pp-fehlt =""
 @@ 267 -1 +1
--             select#pf-3.7 data-erk-hoert="1" ="0"
-+             select#pf-3.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.7 ="0"
++             select#pf-3.7.pp-fehlt =""
 @@ 273 -1 +1
--             select#pf-3.8 data-erk-hoert="1" ="0"
-+             select#pf-3.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.8 ="0"
++             select#pf-3.8.pp-fehlt =""
 @@ 279 -1 +1
--             select#pf-3.9 data-erk-hoert="1" ="0"
-+             select#pf-3.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.9 ="0"
++             select#pf-3.9.pp-fehlt =""
 @@ 285 -1 +1
--             select#pf-3.10 data-erk-hoert="1" ="1"
-+             select#pf-3.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.10 ="1"
++             select#pf-3.10.pp-fehlt =""
 @@ 291 -1 +1
--             select#pf-3.11 data-erk-hoert="1" ="0"
-+             select#pf-3.11.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.11 ="0"
++             select#pf-3.11.pp-fehlt =""
 @@ 297 -1 +1
--             select#pf-3.12 data-erk-hoert="1" ="0"
-+             select#pf-3.12.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.12 ="0"
++             select#pf-3.12.pp-fehlt =""
 @@ 303 -1 +1
--             select#pf-3.13 data-erk-hoert="1" ="0"
-+             select#pf-3.13.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.13 ="0"
++             select#pf-3.13.pp-fehlt =""
 @@ 309 -1 +1
 -             "· 13 von 13 eingetragen"
 +             "· 1 von 13 eingetragen"
 @@ 320 -1 +1
--             select#pf-4.1 data-erk-hoert="1" ="0"
-+             select#pf-4.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.1 ="0"
++             select#pf-4.1.pp-fehlt =""
 @@ 326 -1 +1
--             select#pf-4.2 data-erk-hoert="1" ="0"
-+             select#pf-4.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.2 ="0"
++             select#pf-4.2.pp-fehlt =""
 @@ 332 -1 +1
--             select#pf-4.3 data-erk-hoert="1" ="2"
-+             select#pf-4.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.3 ="2"
++             select#pf-4.3.pp-fehlt =""
 @@ 338 -1 +1
--             select#pf-4.4 data-erk-hoert="1" ="3"
-+             select#pf-4.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.4 ="3"
++             select#pf-4.4.pp-fehlt =""
 @@ 344 -1 +1
--             select#pf-4.5 data-erk-hoert="1" ="1"
-+             select#pf-4.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.5 ="1"
++             select#pf-4.5.pp-fehlt =""
 @@ 350 -1 +1
--             select#pf-4.6 data-erk-hoert="1" ="2"
-+             select#pf-4.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.6 ="2"
++             select#pf-4.6.pp-fehlt =""
 @@ 356 -1 +1
--             select#pf-4.7 data-erk-hoert="1" ="1"
-+             select#pf-4.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.7 ="1"
++             select#pf-4.7.pp-fehlt =""
 @@ 362 -1 +1
--             select#pf-4.8 data-erk-hoert="1" ="0"
-+             select#pf-4.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.8 ="0"
++             select#pf-4.8.pp-fehlt =""
 @@ 368 -1 +1
--             select#pf-4.9 data-erk-hoert="1" ="0"
-+             select#pf-4.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.9 ="0"
++             select#pf-4.9.pp-fehlt =""
 @@ 374 -1 +1
--             select#pf-4.10 data-erk-hoert="1" ="1"
-+             select#pf-4.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.10 ="1"
++             select#pf-4.10.pp-fehlt =""
 @@ 380 -1 +1
--             select#pf-4.11 data-erk-hoert="1" ="2"
-+             select#pf-4.11 data-erk-hoert="1" =""
+-             select#pf-4.11 ="2"
++             select#pf-4.11 =""
 @@ 386 -1 +1
--             select#pf-4.12 data-erk-hoert="1" ="0"
-+             select#pf-4.12 data-erk-hoert="1" =""
+-             select#pf-4.12 ="0"
++             select#pf-4.12 =""
 @@ 398 -1 +1
 -             "· 1 von 15 eingetragen"
 +             "· 0 von 15 eingetragen"
 @@ 420 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" =""
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
 @@ 549 -1 +1
 -             "· 6 von 6 eingetragen"
 +             "· 0 von 6 eingetragen"
 @@ 560 -1 +1
--             select#pf-6.1 data-erk-hoert="1" ="2"
-+             select#pf-6.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.1 ="2"
++             select#pf-6.1.pp-fehlt =""
 @@ 566 -1 +1
--             select#pf-6.2 data-erk-hoert="1" ="0"
-+             select#pf-6.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.2 ="0"
++             select#pf-6.2.pp-fehlt =""
 @@ 572 -1 +1
--             select#pf-6.3 data-erk-hoert="1" ="1"
-+             select#pf-6.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.3 ="1"
++             select#pf-6.3.pp-fehlt =""
 @@ 578 -1 +1
--             select#pf-6.4 data-erk-hoert="1" ="2"
-+             select#pf-6.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.4 ="2"
++             select#pf-6.4.pp-fehlt =""
 @@ 584 -1 +1
--             select#pf-6.5 data-erk-hoert="1" ="0"
-+             select#pf-6.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.5 ="0"
++             select#pf-6.5.pp-fehlt =""
 @@ 590 -1 +1
--             select#pf-6.6 data-erk-hoert="1" ="1"
-+             select#pf-6.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.6 ="1"
++             select#pf-6.6.pp-fehlt =""
 @@ 593 -101 +5
 -     h2
 -       "Ergebnis: das sagt das Gutachten"
@@ -4367,46 +4367,46 @@
 -                 "Punkte"
 -           tbody
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Sich bewegen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "5 / 10"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Verstehen, Erinnern, Sprechen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 15"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Verhalten und Gefühle"
--               td data-l="Einstufung"
+-               td
 -                 "geringe"
--               td.z data-l="Punkte"
+-               td.z
 -                 "zählt nicht"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Sich selbst versorgen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "20 / 40"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Umgang mit Krankheit und Behandlung"
--               td data-l="Einstufung"
+-               td
 -                 "geringe"
--               td.z data-l="Punkte"
+-               td.z
 -                 "5 / 20"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Tagesablauf und Kontakte"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 15"
 -     h3
 -       "Was für Pflegegrad 3 fehlt"
@@ -5095,8 +5095,8 @@
 -         div
 -           label
 -             "Pflegegrad laut Bescheid"
--           select#pf-pgb data-erk-hoert="1" =""
--         label.check data-erk-hoert="1"
+-           select#pf-pgb =""
+-         label.check
 -           input#pf-harn [ ]
 -           "Harn: überwiegend oder vollständig inkontinent, oder Katheter/Urostoma"
 -         label.check
@@ -5119,31 +5119,31 @@
 -               "1.1 Sich im Bett drehen und aufsetzen"
 -               span.amt
 -                 "Positionswechsel im Bett"
--             select#pf-1.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.1.pp-fehlt =""
 -           div.row
 -             label
 -               "1.2 Aufrecht sitzen bleiben, ohne umzukippen"
 -               span.amt
 -                 "Halten einer stabilen Sitzposition"
--             select#pf-1.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.2.pp-fehlt =""
 -           div.row
 -             label
 -               "1.3 Vom Bett auf einen Stuhl wechseln und zurück"
 -               span.amt
 -                 "Umsetzen"
--             select#pf-1.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.3.pp-fehlt =""
 -           div.row
 -             label
 -               "1.4 In der Wohnung von Raum zu Raum gehen"
 -               span.amt
 -                 "Fortbewegen innerhalb des Wohnbereichs"
--             select#pf-1.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.4.pp-fehlt =""
 -           div.row
 -             label
 -               "1.5 Eine Treppe zwischen zwei Stockwerken gehen"
 -               span.amt
 -                 "Treppensteigen"
--             select#pf-1.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.5.pp-fehlt =""
 -       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 -         summary
 -           span
@@ -5160,67 +5160,67 @@
 -               "2.1 Familie, Nachbarn und Pflegekräfte erkennen"
 -               span.amt
 -                 "Erkennen von Personen aus dem näheren Umfeld"
--             select#pf-2.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.1.pp-fehlt =""
 -           div.row
 -             label
 -               "2.2 Wissen, wo man ist, und sich in der Wohnung zurechtfinden"
 -               span.amt
 -                 "Örtliche Orientierung"
--             select#pf-2.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.2.pp-fehlt =""
 -           div.row
 -             label
 -               "2.3 Tageszeit, Wochentag und Jahreszeit kennen"
 -               span.amt
 -                 "Zeitliche Orientierung"
--             select#pf-2.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.3.pp-fehlt =""
 -           div.row
 -             label
 -               "2.4 Sich an Wichtiges von heute oder früher erinnern"
 -               span.amt
 -                 "Erinnern an wesentliche Ereignisse oder Beobachtungen"
--             select#pf-2.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.4.pp-fehlt =""
 -           div.row
 -             label
 -               "2.5 Abläufe wie Ankleiden oder Kaffeekochen in der richtigen Reihenfolge schaffen"
 -               span.amt
 -                 "Steuern von mehrschrittigen Alltagshandlungen"
--             select#pf-2.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.5.pp-fehlt =""
 -           div.row
 -             label
 -               "2.6 Selbst entscheiden, z. B. welche Kleidung zum Wetter passt"
 -               span.amt
 -                 "Treffen von Entscheidungen im Alltag"
--             select#pf-2.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.6.pp-fehlt =""
 -           div.row
 -             label
 -               "2.7 Verstehen, was passiert und was einem gesagt wird"
 -               span.amt
 -                 "Verstehen von Sachverhalten und Informationen"
--             select#pf-2.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.7.pp-fehlt =""
 -           div.row
 -             label
 -               "2.8 Gefahren erkennen, z. B. heiße Herdplatte oder Straßenverkehr"
 -               span.amt
 -                 "Erkennen von Risiken und Gefahren"
--             select#pf-2.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.8.pp-fehlt =""
 -           div.row
 -             label
 -               "2.9 Sagen oder zeigen können, wenn man Hunger, Durst oder Schmerzen hat"
 -               span.amt
 -                 "Mitteilen von elementaren Bedürfnissen"
--             select#pf-2.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.9.pp-fehlt =""
 -           div.row
 -             label
 -               "2.10 Einfache Bitten verstehen, z. B. „Bitte setz dich“"
 -               span.amt
 -                 "Verstehen von Aufforderungen"
--             select#pf-2.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.10.pp-fehlt =""
 -           div.row
 -             label
 -               "2.11 Einem Gespräch folgen und mitreden"
 -               span.amt
 -                 "Beteiligen an einem Gespräch"
--             select#pf-2.11.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.11.pp-fehlt =""
 -       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 -         summary
 -           span
@@ -5237,79 +5237,79 @@
 -               "3.1 Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen"
 -               span.amt
 -                 "Motorisch geprägte Verhaltensauffälligkeiten"
--             select#pf-3.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.1.pp-fehlt =""
 -           div.row
 -             label
 -               "3.2 Nachts wach und unruhig, Tag und Nacht verwechselt"
 -               span.amt
 -                 "Nächtliche Unruhe"
--             select#pf-3.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.2.pp-fehlt =""
 -           div.row
 -             label
 -               "3.3 Sich selbst verletzen"
 -               span.amt
 -                 "Selbstschädigendes und autoaggressives Verhalten"
--             select#pf-3.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.3.pp-fehlt =""
 -           div.row
 -             label
 -               "3.4 Dinge kaputt machen oder wegwerfen"
 -               span.amt
 -                 "Beschädigen von Gegenständen"
--             select#pf-3.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.4.pp-fehlt =""
 -           div.row
 -             label
 -               "3.5 Andere schlagen, kratzen oder stoßen"
 -               span.amt
 -                 "Physisch aggressives Verhalten gegenüber anderen Personen"
--             select#pf-3.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.5.pp-fehlt =""
 -           div.row
 -             label
 -               "3.6 Andere beschimpfen oder bedrohen"
 -               span.amt
 -                 "Verbale Aggression"
--             select#pf-3.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.6.pp-fehlt =""
 -           div.row
 -             label
 -               "3.7 Lautes Rufen, Schreien, ständiges Wiederholen"
 -               span.amt
 -                 "Andere pflegerelevante vokale Auffälligkeiten"
--             select#pf-3.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.7.pp-fehlt =""
 -           div.row
 -             label
 -               "3.8 Hilfe abwehren, z. B. beim Waschen oder bei Medikamenten"
 -               span.amt
 -                 "Abwehr pflegerischer und anderer unterstützender Maßnahmen"
--             select#pf-3.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.8.pp-fehlt =""
 -           div.row
 -             label
 -               "3.9 Dinge sehen oder glauben, die nicht wirklich sind"
 -               span.amt
 -                 "Wahnvorstellungen"
--             select#pf-3.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.9.pp-fehlt =""
 -           div.row
 -             label
 -               "3.10 Starke Ängste, die Beruhigung brauchen"
 -               span.amt
 -                 "Ängste"
--             select#pf-3.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.10.pp-fehlt =""
 -           div.row
 -             label
 -               "3.11 Antriebslos und niedergeschlagen, muss zu allem aufgefordert werden"
 -               span.amt
 -                 "Antriebslosigkeit bei depressiver Stimmungslage"
--             select#pf-3.11.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.11.pp-fehlt =""
 -           div.row
 -             label
 -               "3.12 Unpassendes Verhalten, z. B. sich in der Öffentlichkeit ausziehen"
 -               span.amt
 -                 "Sozial inadäquate Verhaltensweisen"
--             select#pf-3.12.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.12.pp-fehlt =""
 -           div.row
 -             label
 -               "3.13 Andere unpassende Handlungen, z. B. Dinge verstecken oder horten"
 -               span.amt
 -                 "Sonstige pflegerelevante inadäquate Handlungen"
--             select#pf-3.13.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.13.pp-fehlt =""
 -       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 -         summary
 -           span
@@ -5326,73 +5326,73 @@
 -               "4.1 Hände, Gesicht, Hals, Arme, Brust und Bauch waschen"
 -               span.amt
 -                 "Waschen des vorderen Oberkörpers"
--             select#pf-4.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.1.pp-fehlt =""
 -           div.row
 -             label
 -               "4.2 Kämmen, Zähne putzen oder Prothese reinigen, rasieren"
 -               span.amt
 -                 "Körperpflege im Bereich des Kopfes"
--             select#pf-4.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.2.pp-fehlt =""
 -           div.row
 -             label
 -               "4.3 Den Intimbereich waschen"
 -               span.amt
 -                 "Waschen des Intimbereichs"
--             select#pf-4.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.3.pp-fehlt =""
 -           div.row
 -             label
 -               "4.4 Duschen oder baden und die Haare waschen"
 -               span.amt
 -                 "Duschen und Baden einschließlich Waschen der Haare"
--             select#pf-4.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.4.pp-fehlt =""
 -           div.row
 -             label
 -               "4.5 Hemd, Pullover oder BH an- und ausziehen"
 -               span.amt
 -                 "An- und Auskleiden des Oberkörpers"
--             select#pf-4.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.5.pp-fehlt =""
 -           div.row
 -             label
 -               "4.6 Hose, Unterwäsche, Strümpfe und Schuhe an- und ausziehen"
 -               span.amt
 -                 "An- und Auskleiden des Unterkörpers"
--             select#pf-4.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.6.pp-fehlt =""
 -           div.row
 -             label
 -               "4.7 Essen klein schneiden, Brot schmieren, Getränke eingießen"
 -               span.amt
 -                 "Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken"
--             select#pf-4.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.7.pp-fehlt =""
 -           div.row
 -             label
 -               "4.8 Das Essen zum Mund führen und essen"
 -               span.amt
 -                 "Essen (zählt 3-fach)"
--             select#pf-4.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.8.pp-fehlt =""
 -           div.row
 -             label
 -               "4.9 Genug trinken und das Glas zum Mund führen"
 -               span.amt
 -                 "Trinken (zählt 2-fach)"
--             select#pf-4.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.9.pp-fehlt =""
 -           div.row
 -             label
 -               "4.10 Zur Toilette gehen, sich hinsetzen, sauber machen, Kleidung richten"
 -               span.amt
 -                 "Benutzen einer Toilette oder eines Toilettenstuhls (zählt 2-fach)"
--             select#pf-4.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.10.pp-fehlt =""
 -           div.row
 -             label
 -               "4.11 Einlagen wechseln, Katheter oder Urostoma versorgen"
 -               span.amt
 -                 "Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma"
--             select#pf-4.11 data-erk-hoert="1" =""
+-             select#pf-4.11 =""
 -           div.row
 -             label
 -               "4.12 Bei Stuhlinkontinenz sauber machen, Stoma versorgen"
 -               span.amt
 -                 "Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma"
--             select#pf-4.12 data-erk-hoert="1" =""
+-             select#pf-4.12 =""
 -           div.row
 -             label
 -               "4.13 Ernährung über eine Sonde oder Infusion"
@@ -5426,7 +5426,7 @@
 -               "5.1 Medikamente richten und geben"
 -               span.amt
 -                 "Medikation"
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" =""
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
 -             input#pf-5.1-woche aria-label="5.1 Medikamente richten und geben: Anzahl pro Woche" =""
 -             input#pf-5.1-monat aria-label="5.1 Medikamente richten und geben: Anzahl pro Monat" =""
 -           div.freq
@@ -5566,37 +5566,37 @@
 -               "6.1 Den Tag einteilen und mit Änderungen zurechtkommen"
 -               span.amt
 -                 "Gestaltung des Tagesablaufs und Anpassung an Veränderungen"
--             select#pf-6.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.1.pp-fehlt =""
 -           div.row
 -             label
 -               "6.2 Zur Ruhe kommen, ins Bett gehen, durchschlafen"
 -               span.amt
 -                 "Ruhen und Schlafen"
--             select#pf-6.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.2.pp-fehlt =""
 -           div.row
 -             label
 -               "6.3 Sich sinnvoll beschäftigen, z. B. lesen, fernsehen, Hobbys"
 -               span.amt
 -                 "Sichbeschäftigen"
--             select#pf-6.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.3.pp-fehlt =""
 -           div.row
 -             label
 -               "6.4 Etwas für morgen oder nächste Woche planen"
 -               span.amt
 -                 "Vornehmen von in die Zukunft gerichteten Planungen"
--             select#pf-6.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.4.pp-fehlt =""
 -           div.row
 -             label
 -               "6.5 Mit Menschen in der Nähe umgehen, z. B. mit Besuch"
 -               span.amt
 -                 "Interaktion mit Personen im direkten Kontakt"
--             select#pf-6.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.5.pp-fehlt =""
 -           div.row
 -             label
 -               "6.6 Kontakt zu Freunden und Verwandten halten, z. B. telefonieren"
 -               span.amt
 -                 "Kontaktpflege zu Personen außerhalb des direkten Umfelds"
--             select#pf-6.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.6.pp-fehlt =""
 -   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 -   div#pf-erg.card.ergebnis aria-live="polite"
 -     div.pf-luecke.warn role="note"
@@ -5909,8 +5909,8 @@
 +         div
 +           label
 +             "Pflegegrad laut Bescheid"
-+           select#pf-pgb data-erk-hoert="1" ="2"
-+         label.check data-erk-hoert="1"
++           select#pf-pgb ="2"
++         label.check
 +           input#pf-harn [ ]
 +           "Harn: überwiegend oder vollständig inkontinent, oder Katheter/Urostoma"
 +         label.check
@@ -5933,31 +5933,31 @@
 +               "1.1 Sich im Bett drehen und aufsetzen"
 +               span.amt
 +                 "Positionswechsel im Bett"
-+             select#pf-1.1.pp-fehlt data-erk-hoert="1" =""
++             select#pf-1.1.pp-fehlt =""
 +           div.row
 +             label
 +               "1.2 Aufrecht sitzen bleiben, ohne umzukippen"
 +               span.amt
 +                 "Halten einer stabilen Sitzposition"
-+             select#pf-1.2.pp-fehlt data-erk-hoert="1" =""
++             select#pf-1.2.pp-fehlt =""
 +           div.row
 +             label
 +               "1.3 Vom Bett auf einen Stuhl wechseln und zurück"
 +               span.amt
 +                 "Umsetzen"
-+             select#pf-1.3.pp-fehlt data-erk-hoert="1" =""
++             select#pf-1.3.pp-fehlt =""
 +           div.row
 +             label
 +               "1.4 In der Wohnung von Raum zu Raum gehen"
 +               span.amt
 +                 "Fortbewegen innerhalb des Wohnbereichs"
-+             select#pf-1.4.pp-fehlt data-erk-hoert="1" =""
++             select#pf-1.4.pp-fehlt =""
 +           div.row
 +             label
 +               "1.5 Eine Treppe zwischen zwei Stockwerken gehen"
 +               span.amt
 +                 "Treppensteigen"
-+             select#pf-1.5.pp-fehlt data-erk-hoert="1" =""
++             select#pf-1.5.pp-fehlt =""
 +       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 +         summary
 +           span
@@ -5974,67 +5974,67 @@
 +               "2.1 Familie, Nachbarn und Pflegekräfte erkennen"
 +               span.amt
 +                 "Erkennen von Personen aus dem näheren Umfeld"
-+             select#pf-2.1.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.1.pp-fehlt =""
 +           div.row
 +             label
 +               "2.2 Wissen, wo man ist, und sich in der Wohnung zurechtfinden"
 +               span.amt
 +                 "Örtliche Orientierung"
-+             select#pf-2.2.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.2.pp-fehlt =""
 +           div.row
 +             label
 +               "2.3 Tageszeit, Wochentag und Jahreszeit kennen"
 +               span.amt
 +                 "Zeitliche Orientierung"
-+             select#pf-2.3.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.3.pp-fehlt =""
 +           div.row
 +             label
 +               "2.4 Sich an Wichtiges von heute oder früher erinnern"
 +               span.amt
 +                 "Erinnern an wesentliche Ereignisse oder Beobachtungen"
-+             select#pf-2.4.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.4.pp-fehlt =""
 +           div.row
 +             label
 +               "2.5 Abläufe wie Ankleiden oder Kaffeekochen in der richtigen Reihenfolge schaffen"
 +               span.amt
 +                 "Steuern von mehrschrittigen Alltagshandlungen"
-+             select#pf-2.5.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.5.pp-fehlt =""
 +           div.row
 +             label
 +               "2.6 Selbst entscheiden, z. B. welche Kleidung zum Wetter passt"
 +               span.amt
 +                 "Treffen von Entscheidungen im Alltag"
-+             select#pf-2.6.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.6.pp-fehlt =""
 +           div.row
 +             label
 +               "2.7 Verstehen, was passiert und was einem gesagt wird"
 +               span.amt
 +                 "Verstehen von Sachverhalten und Informationen"
-+             select#pf-2.7.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.7.pp-fehlt =""
 +           div.row
 +             label
 +               "2.8 Gefahren erkennen, z. B. heiße Herdplatte oder Straßenverkehr"
 +               span.amt
 +                 "Erkennen von Risiken und Gefahren"
-+             select#pf-2.8.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.8.pp-fehlt =""
 +           div.row
 +             label
 +               "2.9 Sagen oder zeigen können, wenn man Hunger, Durst oder Schmerzen hat"
 +               span.amt
 +                 "Mitteilen von elementaren Bedürfnissen"
-+             select#pf-2.9.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.9.pp-fehlt =""
 +           div.row
 +             label
 +               "2.10 Einfache Bitten verstehen, z. B. „Bitte setz dich“"
 +               span.amt
 +                 "Verstehen von Aufforderungen"
-+             select#pf-2.10.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.10.pp-fehlt =""
 +           div.row
 +             label
 +               "2.11 Einem Gespräch folgen und mitreden"
 +               span.amt
 +                 "Beteiligen an einem Gespräch"
-+             select#pf-2.11.pp-fehlt data-erk-hoert="1" =""
++             select#pf-2.11.pp-fehlt =""
 +       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 +         summary
 +           span
@@ -6051,79 +6051,79 @@
 +               "3.1 Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen"
 +               span.amt
 +                 "Motorisch geprägte Verhaltensauffälligkeiten"
-+             select#pf-3.1.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.1.pp-fehlt =""
 +           div.row
 +             label
 +               "3.2 Nachts wach und unruhig, Tag und Nacht verwechselt"
 +               span.amt
 +                 "Nächtliche Unruhe"
-+             select#pf-3.2.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.2.pp-fehlt =""
 +           div.row
 +             label
 +               "3.3 Sich selbst verletzen"
 +               span.amt
 +                 "Selbstschädigendes und autoaggressives Verhalten"
-+             select#pf-3.3.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.3.pp-fehlt =""
 +           div.row
 +             label
 +               "3.4 Dinge kaputt machen oder wegwerfen"
 +               span.amt
 +                 "Beschädigen von Gegenständen"
-+             select#pf-3.4.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.4.pp-fehlt =""
 +           div.row
 +             label
 +               "3.5 Andere schlagen, kratzen oder stoßen"
 +               span.amt
 +                 "Physisch aggressives Verhalten gegenüber anderen Personen"
-+             select#pf-3.5.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.5.pp-fehlt =""
 +           div.row
 +             label
 +               "3.6 Andere beschimpfen oder bedrohen"
 +               span.amt
 +                 "Verbale Aggression"
-+             select#pf-3.6.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.6.pp-fehlt =""
 +           div.row
 +             label
 +               "3.7 Lautes Rufen, Schreien, ständiges Wiederholen"
 +               span.amt
 +                 "Andere pflegerelevante vokale Auffälligkeiten"
-+             select#pf-3.7.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.7.pp-fehlt =""
 +           div.row
 +             label
 +               "3.8 Hilfe abwehren, z. B. beim Waschen oder bei Medikamenten"
 +               span.amt
 +                 "Abwehr pflegerischer und anderer unterstützender Maßnahmen"
-+             select#pf-3.8.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.8.pp-fehlt =""
 +           div.row
 +             label
 +               "3.9 Dinge sehen oder glauben, die nicht wirklich sind"
 +               span.amt
 +                 "Wahnvorstellungen"
-+             select#pf-3.9.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.9.pp-fehlt =""
 +           div.row
 +             label
 +               "3.10 Starke Ängste, die Beruhigung brauchen"
 +               span.amt
 +                 "Ängste"
-+             select#pf-3.10.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.10.pp-fehlt =""
 +           div.row
 +             label
 +               "3.11 Antriebslos und niedergeschlagen, muss zu allem aufgefordert werden"
 +               span.amt
 +                 "Antriebslosigkeit bei depressiver Stimmungslage"
-+             select#pf-3.11.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.11.pp-fehlt =""
 +           div.row
 +             label
 +               "3.12 Unpassendes Verhalten, z. B. sich in der Öffentlichkeit ausziehen"
 +               span.amt
 +                 "Sozial inadäquate Verhaltensweisen"
-+             select#pf-3.12.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.12.pp-fehlt =""
 +           div.row
 +             label
 +               "3.13 Andere unpassende Handlungen, z. B. Dinge verstecken oder horten"
 +               span.amt
 +                 "Sonstige pflegerelevante inadäquate Handlungen"
-+             select#pf-3.13.pp-fehlt data-erk-hoert="1" =""
++             select#pf-3.13.pp-fehlt =""
 +       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 +         summary
 +           span
@@ -6140,73 +6140,73 @@
 +               "4.1 Hände, Gesicht, Hals, Arme, Brust und Bauch waschen"
 +               span.amt
 +                 "Waschen des vorderen Oberkörpers"
-+             select#pf-4.1.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.1.pp-fehlt =""
 +           div.row
 +             label
 +               "4.2 Kämmen, Zähne putzen oder Prothese reinigen, rasieren"
 +               span.amt
 +                 "Körperpflege im Bereich des Kopfes"
-+             select#pf-4.2.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.2.pp-fehlt =""
 +           div.row
 +             label
 +               "4.3 Den Intimbereich waschen"
 +               span.amt
 +                 "Waschen des Intimbereichs"
-+             select#pf-4.3.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.3.pp-fehlt =""
 +           div.row
 +             label
 +               "4.4 Duschen oder baden und die Haare waschen"
 +               span.amt
 +                 "Duschen und Baden einschließlich Waschen der Haare"
-+             select#pf-4.4.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.4.pp-fehlt =""
 +           div.row
 +             label
 +               "4.5 Hemd, Pullover oder BH an- und ausziehen"
 +               span.amt
 +                 "An- und Auskleiden des Oberkörpers"
-+             select#pf-4.5.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.5.pp-fehlt =""
 +           div.row
 +             label
 +               "4.6 Hose, Unterwäsche, Strümpfe und Schuhe an- und ausziehen"
 +               span.amt
 +                 "An- und Auskleiden des Unterkörpers"
-+             select#pf-4.6.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.6.pp-fehlt =""
 +           div.row
 +             label
 +               "4.7 Essen klein schneiden, Brot schmieren, Getränke eingießen"
 +               span.amt
 +                 "Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken"
-+             select#pf-4.7.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.7.pp-fehlt =""
 +           div.row
 +             label
 +               "4.8 Das Essen zum Mund führen und essen"
 +               span.amt
 +                 "Essen (zählt 3-fach)"
-+             select#pf-4.8.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.8.pp-fehlt =""
 +           div.row
 +             label
 +               "4.9 Genug trinken und das Glas zum Mund führen"
 +               span.amt
 +                 "Trinken (zählt 2-fach)"
-+             select#pf-4.9.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.9.pp-fehlt =""
 +           div.row
 +             label
 +               "4.10 Zur Toilette gehen, sich hinsetzen, sauber machen, Kleidung richten"
 +               span.amt
 +                 "Benutzen einer Toilette oder eines Toilettenstuhls (zählt 2-fach)"
-+             select#pf-4.10.pp-fehlt data-erk-hoert="1" =""
++             select#pf-4.10.pp-fehlt =""
 +           div.row
 +             label
 +               "4.11 Einlagen wechseln, Katheter oder Urostoma versorgen"
 +               span.amt
 +                 "Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma"
-+             select#pf-4.11 data-erk-hoert="1" =""
++             select#pf-4.11 =""
 +           div.row
 +             label
 +               "4.12 Bei Stuhlinkontinenz sauber machen, Stoma versorgen"
 +               span.amt
 +                 "Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma"
-+             select#pf-4.12 data-erk-hoert="1" =""
++             select#pf-4.12 =""
 +           div.row
 +             label
 +               "4.13 Ernährung über eine Sonde oder Infusion"
@@ -6240,7 +6240,7 @@
 +               "5.1 Medikamente richten und geben"
 +               span.amt
 +                 "Medikation"
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" =""
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
 +             input#pf-5.1-woche aria-label="5.1 Medikamente richten und geben: Anzahl pro Woche" =""
 +             input#pf-5.1-monat aria-label="5.1 Medikamente richten und geben: Anzahl pro Monat" =""
 +           div.freq
@@ -6380,37 +6380,37 @@
 +               "6.1 Den Tag einteilen und mit Änderungen zurechtkommen"
 +               span.amt
 +                 "Gestaltung des Tagesablaufs und Anpassung an Veränderungen"
-+             select#pf-6.1.pp-fehlt data-erk-hoert="1" =""
++             select#pf-6.1.pp-fehlt =""
 +           div.row
 +             label
 +               "6.2 Zur Ruhe kommen, ins Bett gehen, durchschlafen"
 +               span.amt
 +                 "Ruhen und Schlafen"
-+             select#pf-6.2.pp-fehlt data-erk-hoert="1" =""
++             select#pf-6.2.pp-fehlt =""
 +           div.row
 +             label
 +               "6.3 Sich sinnvoll beschäftigen, z. B. lesen, fernsehen, Hobbys"
 +               span.amt
 +                 "Sichbeschäftigen"
-+             select#pf-6.3.pp-fehlt data-erk-hoert="1" =""
++             select#pf-6.3.pp-fehlt =""
 +           div.row
 +             label
 +               "6.4 Etwas für morgen oder nächste Woche planen"
 +               span.amt
 +                 "Vornehmen von in die Zukunft gerichteten Planungen"
-+             select#pf-6.4.pp-fehlt data-erk-hoert="1" =""
++             select#pf-6.4.pp-fehlt =""
 +           div.row
 +             label
 +               "6.5 Mit Menschen in der Nähe umgehen, z. B. mit Besuch"
 +               span.amt
 +                 "Interaktion mit Personen im direkten Kontakt"
-+             select#pf-6.5.pp-fehlt data-erk-hoert="1" =""
++             select#pf-6.5.pp-fehlt =""
 +           div.row
 +             label
 +               "6.6 Kontakt zu Freunden und Verwandten halten, z. B. telefonieren"
 +               span.amt
 +                 "Kontaktpflege zu Personen außerhalb des direkten Umfelds"
-+             select#pf-6.6.pp-fehlt data-erk-hoert="1" =""
++             select#pf-6.6.pp-fehlt =""
 +   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#pf-erg.card.ergebnis aria-live="polite"
 +     div.pf-luecke.warn role="note"
@@ -6680,104 +6680,102 @@
 +         "· 52,5 von 100 Punkten"
 +     p.small
 +       "Trage darunter die Werte aus dem Gutachten ein, Bereich für Bereich. SoLo zeigt dann jede Bewertung, die im Gutachten niedriger ist."
-@@ 93 -2 +2
--           select#pf-pgb data-erk-hoert="1" ="2"
--         label.check data-erk-hoert="1"
+@@ 93 -1 +1
+-           select#pf-pgb ="2"
 +           select#pf-pgb =""
-+         label.check
 @@ 101 -1 +1
 -       details#pf-bereich-1.pf-bereich data-m="1" [auf]
 +       details#pf-bereich-1.pf-bereich data-m="1" [zu]
 @@ 117 -1 +1
--             select#pf-1.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.1.pp-fehlt =""
 +             select#pf-1.1 =""
 @@ 123 -1 +1
--             select#pf-1.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.2.pp-fehlt =""
 +             select#pf-1.2 =""
 @@ 129 -1 +1
--             select#pf-1.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.3.pp-fehlt =""
 +             select#pf-1.3 =""
 @@ 135 -1 +1
--             select#pf-1.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.4.pp-fehlt =""
 +             select#pf-1.4 =""
 @@ 141 -2 +2
--             select#pf-1.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-1.5.pp-fehlt =""
 -       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 +             select#pf-1.5 =""
 +       details#pf-bereich-2.pf-bereich data-m="2" [zu]
 @@ 158 -1 +1
--             select#pf-2.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.1.pp-fehlt =""
 +             select#pf-2.1 =""
 @@ 164 -1 +1
--             select#pf-2.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.2.pp-fehlt =""
 +             select#pf-2.2 =""
 @@ 170 -1 +1
--             select#pf-2.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.3.pp-fehlt =""
 +             select#pf-2.3 =""
 @@ 176 -1 +1
--             select#pf-2.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.4.pp-fehlt =""
 +             select#pf-2.4 =""
 @@ 182 -1 +1
--             select#pf-2.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.5.pp-fehlt =""
 +             select#pf-2.5 =""
 @@ 188 -1 +1
--             select#pf-2.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.6.pp-fehlt =""
 +             select#pf-2.6 =""
 @@ 194 -1 +1
--             select#pf-2.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.7.pp-fehlt =""
 +             select#pf-2.7 =""
 @@ 200 -1 +1
--             select#pf-2.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.8.pp-fehlt =""
 +             select#pf-2.8 =""
 @@ 206 -1 +1
--             select#pf-2.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.9.pp-fehlt =""
 +             select#pf-2.9 =""
 @@ 212 -1 +1
--             select#pf-2.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.10.pp-fehlt =""
 +             select#pf-2.10 =""
 @@ 218 -2 +2
--             select#pf-2.11.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-2.11.pp-fehlt =""
 -       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 +             select#pf-2.11 =""
 +       details#pf-bereich-3.pf-bereich data-m="3" [zu]
 @@ 235 -1 +1
--             select#pf-3.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.1.pp-fehlt =""
 +             select#pf-3.1 =""
 @@ 241 -1 +1
--             select#pf-3.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.2.pp-fehlt =""
 +             select#pf-3.2 =""
 @@ 247 -1 +1
--             select#pf-3.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.3.pp-fehlt =""
 +             select#pf-3.3 =""
 @@ 253 -1 +1
--             select#pf-3.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.4.pp-fehlt =""
 +             select#pf-3.4 =""
 @@ 259 -1 +1
--             select#pf-3.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.5.pp-fehlt =""
 +             select#pf-3.5 =""
 @@ 265 -1 +1
--             select#pf-3.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.6.pp-fehlt =""
 +             select#pf-3.6 =""
 @@ 271 -1 +1
--             select#pf-3.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.7.pp-fehlt =""
 +             select#pf-3.7 =""
 @@ 277 -1 +1
--             select#pf-3.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.8.pp-fehlt =""
 +             select#pf-3.8 =""
 @@ 283 -1 +1
--             select#pf-3.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.9.pp-fehlt =""
 +             select#pf-3.9 =""
 @@ 289 -1 +1
--             select#pf-3.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.10.pp-fehlt =""
 +             select#pf-3.10 =""
 @@ 295 -1 +1
--             select#pf-3.11.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.11.pp-fehlt =""
 +             select#pf-3.11 =""
 @@ 301 -1 +1
--             select#pf-3.12.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.12.pp-fehlt =""
 +             select#pf-3.12 =""
 @@ 307 -2 +2
--             select#pf-3.13.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-3.13.pp-fehlt =""
 -       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 +             select#pf-3.13 =""
 +       details#pf-bereich-4.pf-bereich data-m="4" [zu]
@@ -6785,69 +6783,60 @@
 -             "· 1 von 13 eingetragen"
 +             "· 0 von 13 eingetragen"
 @@ 324 -1 +1
--             select#pf-4.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.1.pp-fehlt =""
 +             select#pf-4.1 =""
 @@ 330 -1 +1
--             select#pf-4.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.2.pp-fehlt =""
 +             select#pf-4.2 =""
 @@ 336 -1 +1
--             select#pf-4.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.3.pp-fehlt =""
 +             select#pf-4.3 =""
 @@ 342 -1 +1
--             select#pf-4.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.4.pp-fehlt =""
 +             select#pf-4.4 =""
 @@ 348 -1 +1
--             select#pf-4.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.5.pp-fehlt =""
 +             select#pf-4.5 =""
 @@ 354 -1 +1
--             select#pf-4.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.6.pp-fehlt =""
 +             select#pf-4.6 =""
 @@ 360 -1 +1
--             select#pf-4.7.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.7.pp-fehlt =""
 +             select#pf-4.7 =""
 @@ 366 -1 +1
--             select#pf-4.8.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.8.pp-fehlt =""
 +             select#pf-4.8 =""
 @@ 372 -1 +1
--             select#pf-4.9.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.9.pp-fehlt =""
 +             select#pf-4.9 =""
 @@ 378 -1 +1
--             select#pf-4.10.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-4.10.pp-fehlt =""
 +             select#pf-4.10 =""
-@@ 384 -1 +1
--             select#pf-4.11 data-erk-hoert="1" =""
-+             select#pf-4.11 =""
-@@ 390 -1 +1
--             select#pf-4.12 data-erk-hoert="1" =""
-+             select#pf-4.12 =""
 @@ 396 -2 +2
 -             select#pf-4.13 ="0"
 -       details#pf-bereich-5.pf-bereich data-m="5" [auf]
 +             select#pf-4.13 =""
 +       details#pf-bereich-5.pf-bereich data-m="5" [zu]
-@@ 424 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" =""
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
 @@ 548 -1 +1
 -       details#pf-bereich-6.pf-bereich data-m="6" [auf]
 +       details#pf-bereich-6.pf-bereich data-m="6" [zu]
 @@ 564 -1 +1
--             select#pf-6.1.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.1.pp-fehlt =""
 +             select#pf-6.1 =""
 @@ 570 -1 +1
--             select#pf-6.2.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.2.pp-fehlt =""
 +             select#pf-6.2 =""
 @@ 576 -1 +1
--             select#pf-6.3.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.3.pp-fehlt =""
 +             select#pf-6.3 =""
 @@ 582 -1 +1
--             select#pf-6.4.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.4.pp-fehlt =""
 +             select#pf-6.4 =""
 @@ 588 -1 +1
--             select#pf-6.5.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.5.pp-fehlt =""
 +             select#pf-6.5 =""
 @@ 594 -2 +1
--             select#pf-6.6.pp-fehlt data-erk-hoert="1" =""
+-             select#pf-6.6.pp-fehlt =""
 -   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 +             select#pf-6.6 =""
 @@ 597 -53 +9
@@ -7043,12 +7032,11 @@
 +       p
 +         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
 +   div#pf-erk.pp-erk-hinweis [versteckt]
-@@ 78 -3 +3
+@@ 78 -1 +1
 -           select#pf-pgb =""
--         label.check
++           select#pf-pgb ="2"
+@@ 80 -1 +1
 -           input#pf-harn [ ]
-+           select#pf-pgb data-erk-hoert="1" ="2"
-+         label.check data-erk-hoert="1"
 +           input#pf-harn [x]
 @@ 86 -1 +1
 -       details#pf-bereich-1.pf-bereich data-m="1" [zu]
@@ -7058,142 +7046,142 @@
 +             "· 5 von 5 eingetragen"
 @@ 102 -1 +1
 -             select#pf-1.1 =""
-+             select#pf-1.1 data-erk-hoert="1" ="0"
++             select#pf-1.1 ="0"
 @@ 108 -1 +1
 -             select#pf-1.2 =""
-+             select#pf-1.2 data-erk-hoert="1" ="0"
++             select#pf-1.2 ="0"
 @@ 114 -1 +1
 -             select#pf-1.3 =""
-+             select#pf-1.3 data-erk-hoert="1" ="1"
++             select#pf-1.3 ="1"
 @@ 120 -1 +1
 -             select#pf-1.4 =""
-+             select#pf-1.4 data-erk-hoert="1" ="1"
++             select#pf-1.4 ="1"
 @@ 126 -2 +2
 -             select#pf-1.5 =""
 -       details#pf-bereich-2.pf-bereich data-m="2" [zu]
-+             select#pf-1.5 data-erk-hoert="1" ="3"
++             select#pf-1.5 ="3"
 +       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 @@ 132 -1 +1
 -             "· 0 von 11 eingetragen"
 +             "· 11 von 11 eingetragen"
 @@ 143 -1 +1
 -             select#pf-2.1 =""
-+             select#pf-2.1 data-erk-hoert="1" ="0"
++             select#pf-2.1 ="0"
 @@ 149 -1 +1
 -             select#pf-2.2 =""
-+             select#pf-2.2 data-erk-hoert="1" ="1"
++             select#pf-2.2 ="1"
 @@ 155 -1 +1
 -             select#pf-2.3 =""
-+             select#pf-2.3 data-erk-hoert="1" ="2"
++             select#pf-2.3 ="2"
 @@ 161 -1 +1
 -             select#pf-2.4 =""
-+             select#pf-2.4 data-erk-hoert="1" ="1"
++             select#pf-2.4 ="1"
 @@ 167 -1 +1
 -             select#pf-2.5 =""
-+             select#pf-2.5 data-erk-hoert="1" ="1"
++             select#pf-2.5 ="1"
 @@ 173 -1 +1
 -             select#pf-2.6 =""
-+             select#pf-2.6 data-erk-hoert="1" ="1"
++             select#pf-2.6 ="1"
 @@ 179 -1 +1
 -             select#pf-2.7 =""
-+             select#pf-2.7 data-erk-hoert="1" ="1"
++             select#pf-2.7 ="1"
 @@ 185 -1 +1
 -             select#pf-2.8 =""
-+             select#pf-2.8 data-erk-hoert="1" ="1"
++             select#pf-2.8 ="1"
 @@ 191 -1 +1
 -             select#pf-2.9 =""
-+             select#pf-2.9 data-erk-hoert="1" ="0"
++             select#pf-2.9 ="0"
 @@ 197 -1 +1
 -             select#pf-2.10 =""
-+             select#pf-2.10 data-erk-hoert="1" ="0"
++             select#pf-2.10 ="0"
 @@ 203 -2 +2
 -             select#pf-2.11 =""
 -       details#pf-bereich-3.pf-bereich data-m="3" [zu]
-+             select#pf-2.11 data-erk-hoert="1" ="0"
++             select#pf-2.11 ="0"
 +       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 @@ 209 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
 @@ 220 -1 +1
 -             select#pf-3.1 =""
-+             select#pf-3.1 data-erk-hoert="1" ="0"
++             select#pf-3.1 ="0"
 @@ 226 -1 +1
 -             select#pf-3.2 =""
-+             select#pf-3.2 data-erk-hoert="1" ="1"
++             select#pf-3.2 ="1"
 @@ 232 -1 +1
 -             select#pf-3.3 =""
-+             select#pf-3.3 data-erk-hoert="1" ="0"
++             select#pf-3.3 ="0"
 @@ 238 -1 +1
 -             select#pf-3.4 =""
-+             select#pf-3.4 data-erk-hoert="1" ="0"
++             select#pf-3.4 ="0"
 @@ 244 -1 +1
 -             select#pf-3.5 =""
-+             select#pf-3.5 data-erk-hoert="1" ="0"
++             select#pf-3.5 ="0"
 @@ 250 -1 +1
 -             select#pf-3.6 =""
-+             select#pf-3.6 data-erk-hoert="1" ="0"
++             select#pf-3.6 ="0"
 @@ 256 -1 +1
 -             select#pf-3.7 =""
-+             select#pf-3.7 data-erk-hoert="1" ="0"
++             select#pf-3.7 ="0"
 @@ 262 -1 +1
 -             select#pf-3.8 =""
-+             select#pf-3.8 data-erk-hoert="1" ="0"
++             select#pf-3.8 ="0"
 @@ 268 -1 +1
 -             select#pf-3.9 =""
-+             select#pf-3.9 data-erk-hoert="1" ="0"
++             select#pf-3.9 ="0"
 @@ 274 -1 +1
 -             select#pf-3.10 =""
-+             select#pf-3.10 data-erk-hoert="1" ="1"
++             select#pf-3.10 ="1"
 @@ 280 -1 +1
 -             select#pf-3.11 =""
-+             select#pf-3.11 data-erk-hoert="1" ="0"
++             select#pf-3.11 ="0"
 @@ 286 -1 +1
 -             select#pf-3.12 =""
-+             select#pf-3.12 data-erk-hoert="1" ="0"
++             select#pf-3.12 ="0"
 @@ 292 -2 +2
 -             select#pf-3.13 =""
 -       details#pf-bereich-4.pf-bereich data-m="4" [zu]
-+             select#pf-3.13 data-erk-hoert="1" ="0"
++             select#pf-3.13 ="0"
 +       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 @@ 298 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
 @@ 309 -1 +1
 -             select#pf-4.1 =""
-+             select#pf-4.1 data-erk-hoert="1" ="0"
++             select#pf-4.1 ="0"
 @@ 315 -1 +1
 -             select#pf-4.2 =""
-+             select#pf-4.2 data-erk-hoert="1" ="0"
++             select#pf-4.2 ="0"
 @@ 321 -1 +1
 -             select#pf-4.3 =""
-+             select#pf-4.3 data-erk-hoert="1" ="2"
++             select#pf-4.3 ="2"
 @@ 327 -1 +1
 -             select#pf-4.4 =""
-+             select#pf-4.4 data-erk-hoert="1" ="3"
++             select#pf-4.4 ="3"
 @@ 333 -1 +1
 -             select#pf-4.5 =""
-+             select#pf-4.5 data-erk-hoert="1" ="1"
++             select#pf-4.5 ="1"
 @@ 339 -1 +1
 -             select#pf-4.6 =""
-+             select#pf-4.6 data-erk-hoert="1" ="2"
++             select#pf-4.6 ="2"
 @@ 345 -1 +1
 -             select#pf-4.7 =""
-+             select#pf-4.7 data-erk-hoert="1" ="1"
++             select#pf-4.7 ="1"
 @@ 351 -1 +1
 -             select#pf-4.8 =""
-+             select#pf-4.8 data-erk-hoert="1" ="0"
++             select#pf-4.8 ="0"
 @@ 357 -1 +1
 -             select#pf-4.9 =""
-+             select#pf-4.9 data-erk-hoert="1" ="0"
++             select#pf-4.9 ="0"
 @@ 363 -1 +1
 -             select#pf-4.10 =""
-+             select#pf-4.10 data-erk-hoert="1" ="1"
++             select#pf-4.10 ="1"
 @@ 369 -1 +1
 -             select#pf-4.11 =""
-+             select#pf-4.11 data-erk-hoert="1" ="2"
++             select#pf-4.11 ="2"
 @@ 375 -1 +1
 -             select#pf-4.12 =""
-+             select#pf-4.12 data-erk-hoert="1" ="0"
++             select#pf-4.12 ="0"
 @@ 381 -2 +2
 -             select#pf-4.13 =""
 -       details#pf-bereich-5.pf-bereich data-m="5" [zu]
@@ -7204,7 +7192,7 @@
 +             "· 1 von 15 eingetragen"
 @@ 409 -1 +1
 -             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
 @@ 533 -1 +1
 -       details#pf-bereich-6.pf-bereich data-m="6" [zu]
 +       details#pf-bereich-6.pf-bereich data-m="6" [auf]
@@ -7213,22 +7201,22 @@
 +             "· 6 von 6 eingetragen"
 @@ 549 -1 +1
 -             select#pf-6.1 =""
-+             select#pf-6.1 data-erk-hoert="1" ="2"
++             select#pf-6.1 ="2"
 @@ 555 -1 +1
 -             select#pf-6.2 =""
-+             select#pf-6.2 data-erk-hoert="1" ="0"
++             select#pf-6.2 ="0"
 @@ 561 -1 +1
 -             select#pf-6.3 =""
-+             select#pf-6.3 data-erk-hoert="1" ="1"
++             select#pf-6.3 ="1"
 @@ 567 -1 +1
 -             select#pf-6.4 =""
-+             select#pf-6.4 data-erk-hoert="1" ="2"
++             select#pf-6.4 ="2"
 @@ 573 -1 +1
 -             select#pf-6.5 =""
-+             select#pf-6.5 data-erk-hoert="1" ="0"
++             select#pf-6.5 ="0"
 @@ 579 -1 +2
 -             select#pf-6.6 =""
-+             select#pf-6.6 data-erk-hoert="1" ="1"
++             select#pf-6.6 ="1"
 +   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 @@ 582 -3 +1
 -       "Noch kein Ergebnis"
@@ -7282,69 +7270,69 @@
 +                 "Unterschied"
 +           tbody
 +             tr.pv-mehr data-m="1"
-+               td data-l="Bereich"
++               td
 +                 "Sich bewegen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "7,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 strong
 +                   "+2,5"
 +             tr data-m="2"
-+               td data-l="Bereich"
++               td
 +                 "Verstehen, Erinnern, Sprechen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "7,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "7,5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr data-m="3"
-+               td data-l="Bereich"
++               td
 +                 "Verhalten und Gefühle"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "zählt nicht"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "zählt nicht"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr.pv-mehr data-m="4"
-+               td data-l="Bereich"
++               td
 +                 "Sich selbst versorgen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "30"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "20"
-+               td.z data-l="Unterschied"
++               td.z
 +                 strong
 +                   "+10"
 +             tr data-m="5"
-+               td data-l="Bereich"
++               td
 +                 "Umgang mit Krankheit und Behandlung"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "0"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "−5"
 +             tr data-m="6"
-+               td data-l="Bereich"
++               td
 +                 "Tagesablauf und Kontakte"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "7,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "7,5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr.pv-mehr.pv-summe
-+               th data-l="Bereich"
++               th
 +                 "Zusammen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "52,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "45"
-+               td.z data-l="Unterschied"
++               td.z
 +                 strong
 +                   "+7,5"
 +       p.muted.small
@@ -7372,46 +7360,46 @@
 +                 "Punkte"
 +           tbody
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich bewegen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 10"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verstehen, Erinnern, Sprechen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verhalten und Gefühle"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "zählt nicht"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich selbst versorgen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "20 / 40"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Umgang mit Krankheit und Behandlung"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 20"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Tagesablauf und Kontakte"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +     h3
 +       "Was für Pflegegrad 3 fehlt"
@@ -8111,8 +8099,8 @@
 +         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 === privat-eigen 4: 1.3 im Gutachten wie eigene Einschätzung
 @@ 143 -1 +1
--             select#pf-1.3 data-erk-hoert="1" ="1"
-+             select#pf-1.3 data-erk-hoert="1" ="2"
+-             select#pf-1.3 ="1"
++             select#pf-1.3 ="2"
 @@ 615 -1 +1
 -         "Pflegegrad 2"
 +         "Pflegegrad 3"
@@ -8288,12 +8276,11 @@
 -       p
 -         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
 -   div#pf-erk.pp-erk-hinweis [versteckt]
-@@ 107 -3 +3
--           select#pf-pgb data-erk-hoert="1" ="2"
--         label.check data-erk-hoert="1"
--           input#pf-harn [x]
+@@ 107 -1 +1
+-           select#pf-pgb ="2"
 +           select#pf-pgb =""
-+         label.check
+@@ 109 -1 +1
+-           input#pf-harn [x]
 +           input#pf-harn [ ]
 @@ 115 -1 +1
 -       details#pf-bereich-1.pf-bereich data-m="1" [auf]
@@ -8302,19 +8289,19 @@
 -             "· 5 von 5 eingetragen"
 +             "· 0 von 5 eingetragen"
 @@ 131 -1 +1
--             select#pf-1.1 data-erk-hoert="1" ="0"
+-             select#pf-1.1 ="0"
 +             select#pf-1.1 =""
 @@ 137 -1 +1
--             select#pf-1.2 data-erk-hoert="1" ="0"
+-             select#pf-1.2 ="0"
 +             select#pf-1.2 =""
 @@ 143 -1 +1
--             select#pf-1.3 data-erk-hoert="1" ="2"
+-             select#pf-1.3 ="2"
 +             select#pf-1.3 =""
 @@ 149 -1 +1
--             select#pf-1.4 data-erk-hoert="1" ="1"
+-             select#pf-1.4 ="1"
 +             select#pf-1.4 =""
 @@ 155 -2 +2
--             select#pf-1.5 data-erk-hoert="1" ="3"
+-             select#pf-1.5 ="3"
 -       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 +             select#pf-1.5 =""
 +       details#pf-bereich-2.pf-bereich data-m="2" [zu]
@@ -8322,37 +8309,37 @@
 -             "· 11 von 11 eingetragen"
 +             "· 0 von 11 eingetragen"
 @@ 172 -1 +1
--             select#pf-2.1 data-erk-hoert="1" ="0"
+-             select#pf-2.1 ="0"
 +             select#pf-2.1 =""
 @@ 178 -1 +1
--             select#pf-2.2 data-erk-hoert="1" ="1"
+-             select#pf-2.2 ="1"
 +             select#pf-2.2 =""
 @@ 184 -1 +1
--             select#pf-2.3 data-erk-hoert="1" ="2"
+-             select#pf-2.3 ="2"
 +             select#pf-2.3 =""
 @@ 190 -1 +1
--             select#pf-2.4 data-erk-hoert="1" ="1"
+-             select#pf-2.4 ="1"
 +             select#pf-2.4 =""
 @@ 196 -1 +1
--             select#pf-2.5 data-erk-hoert="1" ="1"
+-             select#pf-2.5 ="1"
 +             select#pf-2.5 =""
 @@ 202 -1 +1
--             select#pf-2.6 data-erk-hoert="1" ="1"
+-             select#pf-2.6 ="1"
 +             select#pf-2.6 =""
 @@ 208 -1 +1
--             select#pf-2.7 data-erk-hoert="1" ="1"
+-             select#pf-2.7 ="1"
 +             select#pf-2.7 =""
 @@ 214 -1 +1
--             select#pf-2.8 data-erk-hoert="1" ="1"
+-             select#pf-2.8 ="1"
 +             select#pf-2.8 =""
 @@ 220 -1 +1
--             select#pf-2.9 data-erk-hoert="1" ="0"
+-             select#pf-2.9 ="0"
 +             select#pf-2.9 =""
 @@ 226 -1 +1
--             select#pf-2.10 data-erk-hoert="1" ="0"
+-             select#pf-2.10 ="0"
 +             select#pf-2.10 =""
 @@ 232 -2 +2
--             select#pf-2.11 data-erk-hoert="1" ="0"
+-             select#pf-2.11 ="0"
 -       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 +             select#pf-2.11 =""
 +       details#pf-bereich-3.pf-bereich data-m="3" [zu]
@@ -8360,43 +8347,43 @@
 -             "· 13 von 13 eingetragen"
 +             "· 0 von 13 eingetragen"
 @@ 249 -1 +1
--             select#pf-3.1 data-erk-hoert="1" ="0"
+-             select#pf-3.1 ="0"
 +             select#pf-3.1 =""
 @@ 255 -1 +1
--             select#pf-3.2 data-erk-hoert="1" ="1"
+-             select#pf-3.2 ="1"
 +             select#pf-3.2 =""
 @@ 261 -1 +1
--             select#pf-3.3 data-erk-hoert="1" ="0"
+-             select#pf-3.3 ="0"
 +             select#pf-3.3 =""
 @@ 267 -1 +1
--             select#pf-3.4 data-erk-hoert="1" ="0"
+-             select#pf-3.4 ="0"
 +             select#pf-3.4 =""
 @@ 273 -1 +1
--             select#pf-3.5 data-erk-hoert="1" ="0"
+-             select#pf-3.5 ="0"
 +             select#pf-3.5 =""
 @@ 279 -1 +1
--             select#pf-3.6 data-erk-hoert="1" ="0"
+-             select#pf-3.6 ="0"
 +             select#pf-3.6 =""
 @@ 285 -1 +1
--             select#pf-3.7 data-erk-hoert="1" ="0"
+-             select#pf-3.7 ="0"
 +             select#pf-3.7 =""
 @@ 291 -1 +1
--             select#pf-3.8 data-erk-hoert="1" ="0"
+-             select#pf-3.8 ="0"
 +             select#pf-3.8 =""
 @@ 297 -1 +1
--             select#pf-3.9 data-erk-hoert="1" ="0"
+-             select#pf-3.9 ="0"
 +             select#pf-3.9 =""
 @@ 303 -1 +1
--             select#pf-3.10 data-erk-hoert="1" ="1"
+-             select#pf-3.10 ="1"
 +             select#pf-3.10 =""
 @@ 309 -1 +1
--             select#pf-3.11 data-erk-hoert="1" ="0"
+-             select#pf-3.11 ="0"
 +             select#pf-3.11 =""
 @@ 315 -1 +1
--             select#pf-3.12 data-erk-hoert="1" ="0"
+-             select#pf-3.12 ="0"
 +             select#pf-3.12 =""
 @@ 321 -2 +2
--             select#pf-3.13 data-erk-hoert="1" ="0"
+-             select#pf-3.13 ="0"
 -       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 +             select#pf-3.13 =""
 +       details#pf-bereich-4.pf-bereich data-m="4" [zu]
@@ -8404,40 +8391,40 @@
 -             "· 13 von 13 eingetragen"
 +             "· 0 von 13 eingetragen"
 @@ 338 -1 +1
--             select#pf-4.1 data-erk-hoert="1" ="0"
+-             select#pf-4.1 ="0"
 +             select#pf-4.1 =""
 @@ 344 -1 +1
--             select#pf-4.2 data-erk-hoert="1" ="0"
+-             select#pf-4.2 ="0"
 +             select#pf-4.2 =""
 @@ 350 -1 +1
--             select#pf-4.3 data-erk-hoert="1" ="2"
+-             select#pf-4.3 ="2"
 +             select#pf-4.3 =""
 @@ 356 -1 +1
--             select#pf-4.4 data-erk-hoert="1" ="3"
+-             select#pf-4.4 ="3"
 +             select#pf-4.4 =""
 @@ 362 -1 +1
--             select#pf-4.5 data-erk-hoert="1" ="1"
+-             select#pf-4.5 ="1"
 +             select#pf-4.5 =""
 @@ 368 -1 +1
--             select#pf-4.6 data-erk-hoert="1" ="2"
+-             select#pf-4.6 ="2"
 +             select#pf-4.6 =""
 @@ 374 -1 +1
--             select#pf-4.7 data-erk-hoert="1" ="1"
+-             select#pf-4.7 ="1"
 +             select#pf-4.7 =""
 @@ 380 -1 +1
--             select#pf-4.8 data-erk-hoert="1" ="0"
+-             select#pf-4.8 ="0"
 +             select#pf-4.8 =""
 @@ 386 -1 +1
--             select#pf-4.9 data-erk-hoert="1" ="0"
+-             select#pf-4.9 ="0"
 +             select#pf-4.9 =""
 @@ 392 -1 +1
--             select#pf-4.10 data-erk-hoert="1" ="1"
+-             select#pf-4.10 ="1"
 +             select#pf-4.10 =""
 @@ 398 -1 +1
--             select#pf-4.11 data-erk-hoert="1" ="2"
+-             select#pf-4.11 ="2"
 +             select#pf-4.11 =""
 @@ 404 -1 +1
--             select#pf-4.12 data-erk-hoert="1" ="0"
+-             select#pf-4.12 ="0"
 +             select#pf-4.12 =""
 @@ 410 -2 +2
 -             select#pf-4.13 ="0"
@@ -8448,7 +8435,7 @@
 -             "· 1 von 15 eingetragen"
 +             "· 0 von 15 eingetragen"
 @@ 438 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
 +             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
 @@ 562 -1 +1
 -       details#pf-bereich-6.pf-bereich data-m="6" [auf]
@@ -8457,22 +8444,22 @@
 -             "· 6 von 6 eingetragen"
 +             "· 0 von 6 eingetragen"
 @@ 578 -1 +1
--             select#pf-6.1 data-erk-hoert="1" ="2"
+-             select#pf-6.1 ="2"
 +             select#pf-6.1 =""
 @@ 584 -1 +1
--             select#pf-6.2 data-erk-hoert="1" ="0"
+-             select#pf-6.2 ="0"
 +             select#pf-6.2 =""
 @@ 590 -1 +1
--             select#pf-6.3 data-erk-hoert="1" ="1"
+-             select#pf-6.3 ="1"
 +             select#pf-6.3 =""
 @@ 596 -1 +1
--             select#pf-6.4 data-erk-hoert="1" ="2"
+-             select#pf-6.4 ="2"
 +             select#pf-6.4 =""
 @@ 602 -1 +1
--             select#pf-6.5 data-erk-hoert="1" ="0"
+-             select#pf-6.5 ="0"
 +             select#pf-6.5 =""
 @@ 608 -2 +1
--             select#pf-6.6 data-erk-hoert="1" ="1"
+-             select#pf-6.6 ="1"
 -   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 +             select#pf-6.6 =""
 @@ 612 -1 +3
@@ -8523,68 +8510,68 @@
 -                 "Unterschied"
 -           tbody
 -             tr data-m="1"
--               td data-l="Bereich"
+-               td
 -                 "Sich bewegen"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "7,5"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "7,5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "0"
 -             tr data-m="2"
--               td data-l="Bereich"
+-               td
 -                 "Verstehen, Erinnern, Sprechen"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "7,5"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "7,5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "0"
 -             tr data-m="3"
--               td data-l="Bereich"
+-               td
 -                 "Verhalten und Gefühle"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "zählt nicht"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "zählt nicht"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "0"
 -             tr.pv-mehr data-m="4"
--               td data-l="Bereich"
+-               td
 -                 "Sich selbst versorgen"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "30"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "20"
--               td.z data-l="Unterschied"
+-               td.z
 -                 strong
 -                   "+10"
 -             tr data-m="5"
--               td data-l="Bereich"
+-               td
 -                 "Umgang mit Krankheit und Behandlung"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "0"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "−5"
 -             tr data-m="6"
--               td data-l="Bereich"
+-               td
 -                 "Tagesablauf und Kontakte"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "7,5"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "7,5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "0"
 -             tr.pv-mehr.pv-summe
--               th data-l="Bereich"
+-               th
 -                 "Zusammen"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "52,5"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "47,5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 strong
 -                   "+5"
 -       p.muted.small
@@ -8612,46 +8599,46 @@
 -                 "Punkte"
 -           tbody
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Sich bewegen"
--               td data-l="Einstufung"
+-               td
 -                 "schwere"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 10"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Verstehen, Erinnern, Sprechen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 15"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Verhalten und Gefühle"
--               td data-l="Einstufung"
+-               td
 -                 "geringe"
--               td.z data-l="Punkte"
+-               td.z
 -                 "zählt nicht"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Sich selbst versorgen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "20 / 40"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Umgang mit Krankheit und Behandlung"
--               td data-l="Einstufung"
+-               td
 -                 "geringe"
--               td.z data-l="Punkte"
+-               td.z
 -                 "5 / 20"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Tagesablauf und Kontakte"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 15"
 -     h3
 -       "Was für Pflegegrad 4 fehlt"
@@ -9409,12 +9396,11 @@
 +       p
 +         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
 +   div#pf-erk.pp-erk-hinweis [versteckt]
-@@ 78 -3 +3
+@@ 78 -1 +1
 -           select#pf-pgb =""
--         label.check
++           select#pf-pgb ="2"
+@@ 80 -1 +1
 -           input#pf-harn [ ]
-+           select#pf-pgb data-erk-hoert="1" ="2"
-+         label.check data-erk-hoert="1"
 +           input#pf-harn [x]
 @@ 86 -1 +1
 -       details#pf-bereich-1.pf-bereich data-m="1" [zu]
@@ -9424,142 +9410,142 @@
 +             "· 5 von 5 eingetragen"
 @@ 102 -1 +1
 -             select#pf-1.1 =""
-+             select#pf-1.1 data-erk-hoert="1" ="0"
++             select#pf-1.1 ="0"
 @@ 108 -1 +1
 -             select#pf-1.2 =""
-+             select#pf-1.2 data-erk-hoert="1" ="0"
++             select#pf-1.2 ="0"
 @@ 114 -1 +1
 -             select#pf-1.3 =""
-+             select#pf-1.3 data-erk-hoert="1" ="1"
++             select#pf-1.3 ="1"
 @@ 120 -1 +1
 -             select#pf-1.4 =""
-+             select#pf-1.4 data-erk-hoert="1" ="1"
++             select#pf-1.4 ="1"
 @@ 126 -2 +2
 -             select#pf-1.5 =""
 -       details#pf-bereich-2.pf-bereich data-m="2" [zu]
-+             select#pf-1.5 data-erk-hoert="1" ="3"
++             select#pf-1.5 ="3"
 +       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 @@ 132 -1 +1
 -             "· 0 von 11 eingetragen"
 +             "· 11 von 11 eingetragen"
 @@ 143 -1 +1
 -             select#pf-2.1 =""
-+             select#pf-2.1 data-erk-hoert="1" ="0"
++             select#pf-2.1 ="0"
 @@ 149 -1 +1
 -             select#pf-2.2 =""
-+             select#pf-2.2 data-erk-hoert="1" ="1"
++             select#pf-2.2 ="1"
 @@ 155 -1 +1
 -             select#pf-2.3 =""
-+             select#pf-2.3 data-erk-hoert="1" ="2"
++             select#pf-2.3 ="2"
 @@ 161 -1 +1
 -             select#pf-2.4 =""
-+             select#pf-2.4 data-erk-hoert="1" ="1"
++             select#pf-2.4 ="1"
 @@ 167 -1 +1
 -             select#pf-2.5 =""
-+             select#pf-2.5 data-erk-hoert="1" ="1"
++             select#pf-2.5 ="1"
 @@ 173 -1 +1
 -             select#pf-2.6 =""
-+             select#pf-2.6 data-erk-hoert="1" ="1"
++             select#pf-2.6 ="1"
 @@ 179 -1 +1
 -             select#pf-2.7 =""
-+             select#pf-2.7 data-erk-hoert="1" ="1"
++             select#pf-2.7 ="1"
 @@ 185 -1 +1
 -             select#pf-2.8 =""
-+             select#pf-2.8 data-erk-hoert="1" ="1"
++             select#pf-2.8 ="1"
 @@ 191 -1 +1
 -             select#pf-2.9 =""
-+             select#pf-2.9 data-erk-hoert="1" ="0"
++             select#pf-2.9 ="0"
 @@ 197 -1 +1
 -             select#pf-2.10 =""
-+             select#pf-2.10 data-erk-hoert="1" ="0"
++             select#pf-2.10 ="0"
 @@ 203 -2 +2
 -             select#pf-2.11 =""
 -       details#pf-bereich-3.pf-bereich data-m="3" [zu]
-+             select#pf-2.11 data-erk-hoert="1" ="0"
++             select#pf-2.11 ="0"
 +       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 @@ 209 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
 @@ 220 -1 +1
 -             select#pf-3.1 =""
-+             select#pf-3.1 data-erk-hoert="1" ="0"
++             select#pf-3.1 ="0"
 @@ 226 -1 +1
 -             select#pf-3.2 =""
-+             select#pf-3.2 data-erk-hoert="1" ="1"
++             select#pf-3.2 ="1"
 @@ 232 -1 +1
 -             select#pf-3.3 =""
-+             select#pf-3.3 data-erk-hoert="1" ="0"
++             select#pf-3.3 ="0"
 @@ 238 -1 +1
 -             select#pf-3.4 =""
-+             select#pf-3.4 data-erk-hoert="1" ="0"
++             select#pf-3.4 ="0"
 @@ 244 -1 +1
 -             select#pf-3.5 =""
-+             select#pf-3.5 data-erk-hoert="1" ="0"
++             select#pf-3.5 ="0"
 @@ 250 -1 +1
 -             select#pf-3.6 =""
-+             select#pf-3.6 data-erk-hoert="1" ="0"
++             select#pf-3.6 ="0"
 @@ 256 -1 +1
 -             select#pf-3.7 =""
-+             select#pf-3.7 data-erk-hoert="1" ="0"
++             select#pf-3.7 ="0"
 @@ 262 -1 +1
 -             select#pf-3.8 =""
-+             select#pf-3.8 data-erk-hoert="1" ="0"
++             select#pf-3.8 ="0"
 @@ 268 -1 +1
 -             select#pf-3.9 =""
-+             select#pf-3.9 data-erk-hoert="1" ="0"
++             select#pf-3.9 ="0"
 @@ 274 -1 +1
 -             select#pf-3.10 =""
-+             select#pf-3.10 data-erk-hoert="1" ="1"
++             select#pf-3.10 ="1"
 @@ 280 -1 +1
 -             select#pf-3.11 =""
-+             select#pf-3.11 data-erk-hoert="1" ="0"
++             select#pf-3.11 ="0"
 @@ 286 -1 +1
 -             select#pf-3.12 =""
-+             select#pf-3.12 data-erk-hoert="1" ="0"
++             select#pf-3.12 ="0"
 @@ 292 -2 +2
 -             select#pf-3.13 =""
 -       details#pf-bereich-4.pf-bereich data-m="4" [zu]
-+             select#pf-3.13 data-erk-hoert="1" ="0"
++             select#pf-3.13 ="0"
 +       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 @@ 298 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
 @@ 309 -1 +1
 -             select#pf-4.1 =""
-+             select#pf-4.1 data-erk-hoert="1" ="0"
++             select#pf-4.1 ="0"
 @@ 315 -1 +1
 -             select#pf-4.2 =""
-+             select#pf-4.2 data-erk-hoert="1" ="0"
++             select#pf-4.2 ="0"
 @@ 321 -1 +1
 -             select#pf-4.3 =""
-+             select#pf-4.3 data-erk-hoert="1" ="2"
++             select#pf-4.3 ="2"
 @@ 327 -1 +1
 -             select#pf-4.4 =""
-+             select#pf-4.4 data-erk-hoert="1" ="3"
++             select#pf-4.4 ="3"
 @@ 333 -1 +1
 -             select#pf-4.5 =""
-+             select#pf-4.5 data-erk-hoert="1" ="1"
++             select#pf-4.5 ="1"
 @@ 339 -1 +1
 -             select#pf-4.6 =""
-+             select#pf-4.6 data-erk-hoert="1" ="2"
++             select#pf-4.6 ="2"
 @@ 345 -1 +1
 -             select#pf-4.7 =""
-+             select#pf-4.7 data-erk-hoert="1" ="1"
++             select#pf-4.7 ="1"
 @@ 351 -1 +1
 -             select#pf-4.8 =""
-+             select#pf-4.8 data-erk-hoert="1" ="0"
++             select#pf-4.8 ="0"
 @@ 357 -1 +1
 -             select#pf-4.9 =""
-+             select#pf-4.9 data-erk-hoert="1" ="0"
++             select#pf-4.9 ="0"
 @@ 363 -1 +1
 -             select#pf-4.10 =""
-+             select#pf-4.10 data-erk-hoert="1" ="1"
++             select#pf-4.10 ="1"
 @@ 369 -1 +1
 -             select#pf-4.11 =""
-+             select#pf-4.11 data-erk-hoert="1" ="2"
++             select#pf-4.11 ="2"
 @@ 375 -1 +1
 -             select#pf-4.12 =""
-+             select#pf-4.12 data-erk-hoert="1" ="0"
++             select#pf-4.12 ="0"
 @@ 381 -2 +2
 -             select#pf-4.13 =""
 -       details#pf-bereich-5.pf-bereich data-m="5" [zu]
@@ -9570,7 +9556,7 @@
 +             "· 1 von 15 eingetragen"
 @@ 409 -1 +1
 -             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
 @@ 533 -1 +1
 -       details#pf-bereich-6.pf-bereich data-m="6" [zu]
 +       details#pf-bereich-6.pf-bereich data-m="6" [auf]
@@ -9579,22 +9565,22 @@
 +             "· 6 von 6 eingetragen"
 @@ 549 -1 +1
 -             select#pf-6.1 =""
-+             select#pf-6.1 data-erk-hoert="1" ="2"
++             select#pf-6.1 ="2"
 @@ 555 -1 +1
 -             select#pf-6.2 =""
-+             select#pf-6.2 data-erk-hoert="1" ="0"
++             select#pf-6.2 ="0"
 @@ 561 -1 +1
 -             select#pf-6.3 =""
-+             select#pf-6.3 data-erk-hoert="1" ="1"
++             select#pf-6.3 ="1"
 @@ 567 -1 +1
 -             select#pf-6.4 =""
-+             select#pf-6.4 data-erk-hoert="1" ="2"
++             select#pf-6.4 ="2"
 @@ 573 -1 +1
 -             select#pf-6.5 =""
-+             select#pf-6.5 data-erk-hoert="1" ="0"
++             select#pf-6.5 ="0"
 @@ 579 -1 +2
 -             select#pf-6.6 =""
-+             select#pf-6.6 data-erk-hoert="1" ="1"
++             select#pf-6.6 ="1"
 +   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 @@ 582 -3 +1
 -       "Noch kein Ergebnis"
@@ -9648,69 +9634,69 @@
 +                 "Unterschied"
 +           tbody
 +             tr.pv-mehr data-m="1"
-+               td data-l="Bereich"
++               td
 +                 "Sich bewegen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "7,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 strong
 +                   "+2,5"
 +             tr data-m="2"
-+               td data-l="Bereich"
++               td
 +                 "Verstehen, Erinnern, Sprechen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "7,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "7,5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr data-m="3"
-+               td data-l="Bereich"
++               td
 +                 "Verhalten und Gefühle"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "zählt nicht"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "zählt nicht"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr.pv-mehr data-m="4"
-+               td data-l="Bereich"
++               td
 +                 "Sich selbst versorgen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "30"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "20"
-+               td.z data-l="Unterschied"
++               td.z
 +                 strong
 +                   "+10"
 +             tr data-m="5"
-+               td data-l="Bereich"
++               td
 +                 "Umgang mit Krankheit und Behandlung"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "0"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "−5"
 +             tr data-m="6"
-+               td data-l="Bereich"
++               td
 +                 "Tagesablauf und Kontakte"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "7,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "7,5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr.pv-mehr.pv-summe
-+               th data-l="Bereich"
++               th
 +                 "Zusammen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "52,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "45"
-+               td.z data-l="Unterschied"
++               td.z
 +                 strong
 +                   "+7,5"
 +       p.muted.small
@@ -9738,46 +9724,46 @@
 +                 "Punkte"
 +           tbody
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich bewegen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 10"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verstehen, Erinnern, Sprechen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verhalten und Gefühle"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "zählt nicht"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich selbst versorgen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "20 / 40"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Umgang mit Krankheit und Behandlung"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 20"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Tagesablauf und Kontakte"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +     h3
 +       "Was für Pflegegrad 3 fehlt"
@@ -10644,12 +10630,11 @@
 @@ 96 -1 +1
 -         "· 52,5 von 100 Punkten"
 +         "· 40 von 100 Punkten"
-@@ 107 -3 +3
--           select#pf-pgb data-erk-hoert="1" ="2"
--         label.check data-erk-hoert="1"
--           input#pf-harn [x]
+@@ 107 -1 +1
+-           select#pf-pgb ="2"
 +           select#pf-pgb =""
-+         label.check
+@@ 109 -1 +1
+-           input#pf-harn [x]
 +           input#pf-harn [ ]
 @@ 115 -1 +1
 -       details#pf-bereich-1.pf-bereich data-m="1" [auf]
@@ -10658,19 +10643,19 @@
 -             "· 5 von 5 eingetragen"
 +             "· 0 von 5 eingetragen"
 @@ 131 -1 +1
--             select#pf-1.1 data-erk-hoert="1" ="0"
+-             select#pf-1.1 ="0"
 +             select#pf-1.1 =""
 @@ 137 -1 +1
--             select#pf-1.2 data-erk-hoert="1" ="0"
+-             select#pf-1.2 ="0"
 +             select#pf-1.2 =""
 @@ 143 -1 +1
--             select#pf-1.3 data-erk-hoert="1" ="1"
+-             select#pf-1.3 ="1"
 +             select#pf-1.3 =""
 @@ 149 -1 +1
--             select#pf-1.4 data-erk-hoert="1" ="1"
+-             select#pf-1.4 ="1"
 +             select#pf-1.4 =""
 @@ 155 -2 +2
--             select#pf-1.5 data-erk-hoert="1" ="3"
+-             select#pf-1.5 ="3"
 -       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 +             select#pf-1.5 =""
 +       details#pf-bereich-2.pf-bereich data-m="2" [zu]
@@ -10678,37 +10663,37 @@
 -             "· 11 von 11 eingetragen"
 +             "· 0 von 11 eingetragen"
 @@ 172 -1 +1
--             select#pf-2.1 data-erk-hoert="1" ="0"
+-             select#pf-2.1 ="0"
 +             select#pf-2.1 =""
 @@ 178 -1 +1
--             select#pf-2.2 data-erk-hoert="1" ="1"
+-             select#pf-2.2 ="1"
 +             select#pf-2.2 =""
 @@ 184 -1 +1
--             select#pf-2.3 data-erk-hoert="1" ="2"
+-             select#pf-2.3 ="2"
 +             select#pf-2.3 =""
 @@ 190 -1 +1
--             select#pf-2.4 data-erk-hoert="1" ="1"
+-             select#pf-2.4 ="1"
 +             select#pf-2.4 =""
 @@ 196 -1 +1
--             select#pf-2.5 data-erk-hoert="1" ="1"
+-             select#pf-2.5 ="1"
 +             select#pf-2.5 =""
 @@ 202 -1 +1
--             select#pf-2.6 data-erk-hoert="1" ="1"
+-             select#pf-2.6 ="1"
 +             select#pf-2.6 =""
 @@ 208 -1 +1
--             select#pf-2.7 data-erk-hoert="1" ="1"
+-             select#pf-2.7 ="1"
 +             select#pf-2.7 =""
 @@ 214 -1 +1
--             select#pf-2.8 data-erk-hoert="1" ="1"
+-             select#pf-2.8 ="1"
 +             select#pf-2.8 =""
 @@ 220 -1 +1
--             select#pf-2.9 data-erk-hoert="1" ="0"
+-             select#pf-2.9 ="0"
 +             select#pf-2.9 =""
 @@ 226 -1 +1
--             select#pf-2.10 data-erk-hoert="1" ="0"
+-             select#pf-2.10 ="0"
 +             select#pf-2.10 =""
 @@ 232 -2 +2
--             select#pf-2.11 data-erk-hoert="1" ="0"
+-             select#pf-2.11 ="0"
 -       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 +             select#pf-2.11 =""
 +       details#pf-bereich-3.pf-bereich data-m="3" [zu]
@@ -10716,43 +10701,43 @@
 -             "· 13 von 13 eingetragen"
 +             "· 0 von 13 eingetragen"
 @@ 249 -1 +1
--             select#pf-3.1 data-erk-hoert="1" ="0"
+-             select#pf-3.1 ="0"
 +             select#pf-3.1 =""
 @@ 255 -1 +1
--             select#pf-3.2 data-erk-hoert="1" ="1"
+-             select#pf-3.2 ="1"
 +             select#pf-3.2 =""
 @@ 261 -1 +1
--             select#pf-3.3 data-erk-hoert="1" ="0"
+-             select#pf-3.3 ="0"
 +             select#pf-3.3 =""
 @@ 267 -1 +1
--             select#pf-3.4 data-erk-hoert="1" ="0"
+-             select#pf-3.4 ="0"
 +             select#pf-3.4 =""
 @@ 273 -1 +1
--             select#pf-3.5 data-erk-hoert="1" ="0"
+-             select#pf-3.5 ="0"
 +             select#pf-3.5 =""
 @@ 279 -1 +1
--             select#pf-3.6 data-erk-hoert="1" ="0"
+-             select#pf-3.6 ="0"
 +             select#pf-3.6 =""
 @@ 285 -1 +1
--             select#pf-3.7 data-erk-hoert="1" ="0"
+-             select#pf-3.7 ="0"
 +             select#pf-3.7 =""
 @@ 291 -1 +1
--             select#pf-3.8 data-erk-hoert="1" ="0"
+-             select#pf-3.8 ="0"
 +             select#pf-3.8 =""
 @@ 297 -1 +1
--             select#pf-3.9 data-erk-hoert="1" ="0"
+-             select#pf-3.9 ="0"
 +             select#pf-3.9 =""
 @@ 303 -1 +1
--             select#pf-3.10 data-erk-hoert="1" ="1"
+-             select#pf-3.10 ="1"
 +             select#pf-3.10 =""
 @@ 309 -1 +1
--             select#pf-3.11 data-erk-hoert="1" ="0"
+-             select#pf-3.11 ="0"
 +             select#pf-3.11 =""
 @@ 315 -1 +1
--             select#pf-3.12 data-erk-hoert="1" ="0"
+-             select#pf-3.12 ="0"
 +             select#pf-3.12 =""
 @@ 321 -2 +2
--             select#pf-3.13 data-erk-hoert="1" ="0"
+-             select#pf-3.13 ="0"
 -       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 +             select#pf-3.13 =""
 +       details#pf-bereich-4.pf-bereich data-m="4" [zu]
@@ -10760,40 +10745,40 @@
 -             "· 13 von 13 eingetragen"
 +             "· 0 von 13 eingetragen"
 @@ 338 -1 +1
--             select#pf-4.1 data-erk-hoert="1" ="0"
+-             select#pf-4.1 ="0"
 +             select#pf-4.1 =""
 @@ 344 -1 +1
--             select#pf-4.2 data-erk-hoert="1" ="0"
+-             select#pf-4.2 ="0"
 +             select#pf-4.2 =""
 @@ 350 -1 +1
--             select#pf-4.3 data-erk-hoert="1" ="2"
+-             select#pf-4.3 ="2"
 +             select#pf-4.3 =""
 @@ 356 -1 +1
--             select#pf-4.4 data-erk-hoert="1" ="3"
+-             select#pf-4.4 ="3"
 +             select#pf-4.4 =""
 @@ 362 -1 +1
--             select#pf-4.5 data-erk-hoert="1" ="1"
+-             select#pf-4.5 ="1"
 +             select#pf-4.5 =""
 @@ 368 -1 +1
--             select#pf-4.6 data-erk-hoert="1" ="2"
+-             select#pf-4.6 ="2"
 +             select#pf-4.6 =""
 @@ 374 -1 +1
--             select#pf-4.7 data-erk-hoert="1" ="1"
+-             select#pf-4.7 ="1"
 +             select#pf-4.7 =""
 @@ 380 -1 +1
--             select#pf-4.8 data-erk-hoert="1" ="0"
+-             select#pf-4.8 ="0"
 +             select#pf-4.8 =""
 @@ 386 -1 +1
--             select#pf-4.9 data-erk-hoert="1" ="0"
+-             select#pf-4.9 ="0"
 +             select#pf-4.9 =""
 @@ 392 -1 +1
--             select#pf-4.10 data-erk-hoert="1" ="1"
+-             select#pf-4.10 ="1"
 +             select#pf-4.10 =""
 @@ 398 -1 +1
--             select#pf-4.11 data-erk-hoert="1" ="2"
+-             select#pf-4.11 ="2"
 +             select#pf-4.11 =""
 @@ 404 -1 +1
--             select#pf-4.12 data-erk-hoert="1" ="0"
+-             select#pf-4.12 ="0"
 +             select#pf-4.12 =""
 @@ 410 -2 +2
 -             select#pf-4.13 ="0"
@@ -10804,7 +10789,7 @@
 -             "· 1 von 15 eingetragen"
 +             "· 0 von 15 eingetragen"
 @@ 438 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
 +             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
 @@ 562 -1 +1
 -       details#pf-bereich-6.pf-bereich data-m="6" [auf]
@@ -10813,22 +10798,22 @@
 -             "· 6 von 6 eingetragen"
 +             "· 0 von 6 eingetragen"
 @@ 578 -1 +1
--             select#pf-6.1 data-erk-hoert="1" ="2"
+-             select#pf-6.1 ="2"
 +             select#pf-6.1 =""
 @@ 584 -1 +1
--             select#pf-6.2 data-erk-hoert="1" ="0"
+-             select#pf-6.2 ="0"
 +             select#pf-6.2 =""
 @@ 590 -1 +1
--             select#pf-6.3 data-erk-hoert="1" ="1"
+-             select#pf-6.3 ="1"
 +             select#pf-6.3 =""
 @@ 596 -1 +1
--             select#pf-6.4 data-erk-hoert="1" ="2"
+-             select#pf-6.4 ="2"
 +             select#pf-6.4 =""
 @@ 602 -1 +1
--             select#pf-6.5 data-erk-hoert="1" ="0"
+-             select#pf-6.5 ="0"
 +             select#pf-6.5 =""
 @@ 608 -2 +1
--             select#pf-6.6 data-erk-hoert="1" ="1"
+-             select#pf-6.6 ="1"
 -   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 +             select#pf-6.6 =""
 @@ 612 -1 +3
@@ -10879,69 +10864,69 @@
 -                 "Unterschied"
 -           tbody
 -             tr.pv-mehr data-m="1"
--               td data-l="Bereich"
+-               td
 -                 "Sich bewegen"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "7,5"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 strong
 -                   "+2,5"
 -             tr data-m="2"
--               td data-l="Bereich"
+-               td
 -                 "Verstehen, Erinnern, Sprechen"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "7,5"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "7,5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "0"
 -             tr data-m="3"
--               td data-l="Bereich"
+-               td
 -                 "Verhalten und Gefühle"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "zählt nicht"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "zählt nicht"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "0"
 -             tr.pv-mehr data-m="4"
--               td data-l="Bereich"
+-               td
 -                 "Sich selbst versorgen"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "30"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "20"
--               td.z data-l="Unterschied"
+-               td.z
 -                 strong
 -                   "+10"
 -             tr data-m="5"
--               td data-l="Bereich"
+-               td
 -                 "Umgang mit Krankheit und Behandlung"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "0"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "−5"
 -             tr data-m="6"
--               td data-l="Bereich"
+-               td
 -                 "Tagesablauf und Kontakte"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "7,5"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "7,5"
--               td.z data-l="Unterschied"
+-               td.z
 -                 "0"
 -             tr.pv-mehr.pv-summe
--               th data-l="Bereich"
+-               th
 -                 "Zusammen"
--               td.z data-l="Deine Punkte"
+-               td.z
 -                 "52,5"
--               td.z data-l="Gutachten"
+-               td.z
 -                 "45"
--               td.z data-l="Unterschied"
+-               td.z
 -                 strong
 -                   "+7,5"
 -       p.muted.small
@@ -10969,46 +10954,46 @@
 -                 "Punkte"
 -           tbody
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Sich bewegen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "5 / 10"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Verstehen, Erinnern, Sprechen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 15"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Verhalten und Gefühle"
--               td data-l="Einstufung"
+-               td
 -                 "geringe"
--               td.z data-l="Punkte"
+-               td.z
 -                 "zählt nicht"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Sich selbst versorgen"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "20 / 40"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Umgang mit Krankheit und Behandlung"
--               td data-l="Einstufung"
+-               td
 -                 "geringe"
--               td.z data-l="Punkte"
+-               td.z
 -                 "5 / 20"
 -             tr
--               td data-l="Bereich"
+-               td
 -                 "Tagesablauf und Kontakte"
--               td data-l="Einstufung"
+-               td
 -                 "erhebliche"
--               td.z data-l="Punkte"
+-               td.z
 -                 "7,5 / 15"
 -     h3
 -       "Was für Pflegegrad 3 fehlt"
@@ -11776,12 +11761,11 @@
 +       p
 +         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
 +   div#pf-erk.pp-erk-hinweis [versteckt]
-@@ 78 -3 +3
+@@ 78 -1 +1
 -           select#pf-pgb =""
--         label.check
++           select#pf-pgb ="2"
+@@ 80 -1 +1
 -           input#pf-harn [ ]
-+           select#pf-pgb data-erk-hoert="1" ="2"
-+         label.check data-erk-hoert="1"
 +           input#pf-harn [x]
 @@ 86 -1 +1
 -       details#pf-bereich-1.pf-bereich data-m="1" [zu]
@@ -11791,142 +11775,142 @@
 +             "· 5 von 5 eingetragen"
 @@ 102 -1 +1
 -             select#pf-1.1 =""
-+             select#pf-1.1 data-erk-hoert="1" ="0"
++             select#pf-1.1 ="0"
 @@ 108 -1 +1
 -             select#pf-1.2 =""
-+             select#pf-1.2 data-erk-hoert="1" ="0"
++             select#pf-1.2 ="0"
 @@ 114 -1 +1
 -             select#pf-1.3 =""
-+             select#pf-1.3 data-erk-hoert="1" ="1"
++             select#pf-1.3 ="1"
 @@ 120 -1 +1
 -             select#pf-1.4 =""
-+             select#pf-1.4 data-erk-hoert="1" ="1"
++             select#pf-1.4 ="1"
 @@ 126 -2 +2
 -             select#pf-1.5 =""
 -       details#pf-bereich-2.pf-bereich data-m="2" [zu]
-+             select#pf-1.5 data-erk-hoert="1" ="3"
++             select#pf-1.5 ="3"
 +       details#pf-bereich-2.pf-bereich data-m="2" [auf]
 @@ 132 -1 +1
 -             "· 0 von 11 eingetragen"
 +             "· 11 von 11 eingetragen"
 @@ 143 -1 +1
 -             select#pf-2.1 =""
-+             select#pf-2.1 data-erk-hoert="1" ="0"
++             select#pf-2.1 ="0"
 @@ 149 -1 +1
 -             select#pf-2.2 =""
-+             select#pf-2.2 data-erk-hoert="1" ="1"
++             select#pf-2.2 ="1"
 @@ 155 -1 +1
 -             select#pf-2.3 =""
-+             select#pf-2.3 data-erk-hoert="1" ="2"
++             select#pf-2.3 ="2"
 @@ 161 -1 +1
 -             select#pf-2.4 =""
-+             select#pf-2.4 data-erk-hoert="1" ="1"
++             select#pf-2.4 ="1"
 @@ 167 -1 +1
 -             select#pf-2.5 =""
-+             select#pf-2.5 data-erk-hoert="1" ="1"
++             select#pf-2.5 ="1"
 @@ 173 -1 +1
 -             select#pf-2.6 =""
-+             select#pf-2.6 data-erk-hoert="1" ="1"
++             select#pf-2.6 ="1"
 @@ 179 -1 +1
 -             select#pf-2.7 =""
-+             select#pf-2.7 data-erk-hoert="1" ="1"
++             select#pf-2.7 ="1"
 @@ 185 -1 +1
 -             select#pf-2.8 =""
-+             select#pf-2.8 data-erk-hoert="1" ="1"
++             select#pf-2.8 ="1"
 @@ 191 -1 +1
 -             select#pf-2.9 =""
-+             select#pf-2.9 data-erk-hoert="1" ="0"
++             select#pf-2.9 ="0"
 @@ 197 -1 +1
 -             select#pf-2.10 =""
-+             select#pf-2.10 data-erk-hoert="1" ="0"
++             select#pf-2.10 ="0"
 @@ 203 -2 +2
 -             select#pf-2.11 =""
 -       details#pf-bereich-3.pf-bereich data-m="3" [zu]
-+             select#pf-2.11 data-erk-hoert="1" ="0"
++             select#pf-2.11 ="0"
 +       details#pf-bereich-3.pf-bereich data-m="3" [auf]
 @@ 209 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
 @@ 220 -1 +1
 -             select#pf-3.1 =""
-+             select#pf-3.1 data-erk-hoert="1" ="0"
++             select#pf-3.1 ="0"
 @@ 226 -1 +1
 -             select#pf-3.2 =""
-+             select#pf-3.2 data-erk-hoert="1" ="1"
++             select#pf-3.2 ="1"
 @@ 232 -1 +1
 -             select#pf-3.3 =""
-+             select#pf-3.3 data-erk-hoert="1" ="0"
++             select#pf-3.3 ="0"
 @@ 238 -1 +1
 -             select#pf-3.4 =""
-+             select#pf-3.4 data-erk-hoert="1" ="0"
++             select#pf-3.4 ="0"
 @@ 244 -1 +1
 -             select#pf-3.5 =""
-+             select#pf-3.5 data-erk-hoert="1" ="0"
++             select#pf-3.5 ="0"
 @@ 250 -1 +1
 -             select#pf-3.6 =""
-+             select#pf-3.6 data-erk-hoert="1" ="0"
++             select#pf-3.6 ="0"
 @@ 256 -1 +1
 -             select#pf-3.7 =""
-+             select#pf-3.7 data-erk-hoert="1" ="0"
++             select#pf-3.7 ="0"
 @@ 262 -1 +1
 -             select#pf-3.8 =""
-+             select#pf-3.8 data-erk-hoert="1" ="0"
++             select#pf-3.8 ="0"
 @@ 268 -1 +1
 -             select#pf-3.9 =""
-+             select#pf-3.9 data-erk-hoert="1" ="0"
++             select#pf-3.9 ="0"
 @@ 274 -1 +1
 -             select#pf-3.10 =""
-+             select#pf-3.10 data-erk-hoert="1" ="1"
++             select#pf-3.10 ="1"
 @@ 280 -1 +1
 -             select#pf-3.11 =""
-+             select#pf-3.11 data-erk-hoert="1" ="0"
++             select#pf-3.11 ="0"
 @@ 286 -1 +1
 -             select#pf-3.12 =""
-+             select#pf-3.12 data-erk-hoert="1" ="0"
++             select#pf-3.12 ="0"
 @@ 292 -2 +2
 -             select#pf-3.13 =""
 -       details#pf-bereich-4.pf-bereich data-m="4" [zu]
-+             select#pf-3.13 data-erk-hoert="1" ="0"
++             select#pf-3.13 ="0"
 +       details#pf-bereich-4.pf-bereich data-m="4" [auf]
 @@ 298 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
 @@ 309 -1 +1
 -             select#pf-4.1 =""
-+             select#pf-4.1 data-erk-hoert="1" ="0"
++             select#pf-4.1 ="0"
 @@ 315 -1 +1
 -             select#pf-4.2 =""
-+             select#pf-4.2 data-erk-hoert="1" ="0"
++             select#pf-4.2 ="0"
 @@ 321 -1 +1
 -             select#pf-4.3 =""
-+             select#pf-4.3 data-erk-hoert="1" ="2"
++             select#pf-4.3 ="2"
 @@ 327 -1 +1
 -             select#pf-4.4 =""
-+             select#pf-4.4 data-erk-hoert="1" ="3"
++             select#pf-4.4 ="3"
 @@ 333 -1 +1
 -             select#pf-4.5 =""
-+             select#pf-4.5 data-erk-hoert="1" ="1"
++             select#pf-4.5 ="1"
 @@ 339 -1 +1
 -             select#pf-4.6 =""
-+             select#pf-4.6 data-erk-hoert="1" ="2"
++             select#pf-4.6 ="2"
 @@ 345 -1 +1
 -             select#pf-4.7 =""
-+             select#pf-4.7 data-erk-hoert="1" ="1"
++             select#pf-4.7 ="1"
 @@ 351 -1 +1
 -             select#pf-4.8 =""
-+             select#pf-4.8 data-erk-hoert="1" ="0"
++             select#pf-4.8 ="0"
 @@ 357 -1 +1
 -             select#pf-4.9 =""
-+             select#pf-4.9 data-erk-hoert="1" ="0"
++             select#pf-4.9 ="0"
 @@ 363 -1 +1
 -             select#pf-4.10 =""
-+             select#pf-4.10 data-erk-hoert="1" ="1"
++             select#pf-4.10 ="1"
 @@ 369 -1 +1
 -             select#pf-4.11 =""
-+             select#pf-4.11 data-erk-hoert="1" ="2"
++             select#pf-4.11 ="2"
 @@ 375 -1 +1
 -             select#pf-4.12 =""
-+             select#pf-4.12 data-erk-hoert="1" ="0"
++             select#pf-4.12 ="0"
 @@ 381 -2 +2
 -             select#pf-4.13 =""
 -       details#pf-bereich-5.pf-bereich data-m="5" [zu]
@@ -11937,7 +11921,7 @@
 +             "· 1 von 15 eingetragen"
 @@ 409 -1 +1
 -             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" data-erk-hoert="1" ="1"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
 @@ 533 -1 +1
 -       details#pf-bereich-6.pf-bereich data-m="6" [zu]
 +       details#pf-bereich-6.pf-bereich data-m="6" [auf]
@@ -11946,22 +11930,22 @@
 +             "· 6 von 6 eingetragen"
 @@ 549 -1 +1
 -             select#pf-6.1 =""
-+             select#pf-6.1 data-erk-hoert="1" ="2"
++             select#pf-6.1 ="2"
 @@ 555 -1 +1
 -             select#pf-6.2 =""
-+             select#pf-6.2 data-erk-hoert="1" ="0"
++             select#pf-6.2 ="0"
 @@ 561 -1 +1
 -             select#pf-6.3 =""
-+             select#pf-6.3 data-erk-hoert="1" ="1"
++             select#pf-6.3 ="1"
 @@ 567 -1 +1
 -             select#pf-6.4 =""
-+             select#pf-6.4 data-erk-hoert="1" ="2"
++             select#pf-6.4 ="2"
 @@ 573 -1 +1
 -             select#pf-6.5 =""
-+             select#pf-6.5 data-erk-hoert="1" ="0"
++             select#pf-6.5 ="0"
 @@ 579 -1 +2
 -             select#pf-6.6 =""
-+             select#pf-6.6 data-erk-hoert="1" ="1"
++             select#pf-6.6 ="1"
 +   div#pf-erk-unten.btns.pp-erk-unten [versteckt]
 @@ 582 -3 +1
 -       "Noch kein Ergebnis"
@@ -12015,67 +11999,67 @@
 +                 "Unterschied"
 +           tbody
 +             tr data-m="1"
-+               td data-l="Bereich"
++               td
 +                 "Sich bewegen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr data-m="2"
-+               td data-l="Bereich"
++               td
 +                 "Verstehen, Erinnern, Sprechen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "7,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "7,5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr data-m="3"
-+               td data-l="Bereich"
++               td
 +                 "Verhalten und Gefühle"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "zählt nicht"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "zählt nicht"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr data-m="4"
-+               td data-l="Bereich"
++               td
 +                 "Sich selbst versorgen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "20"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "20"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr data-m="5"
-+               td data-l="Bereich"
++               td
 +                 "Umgang mit Krankheit und Behandlung"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "0"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "−5"
 +             tr data-m="6"
-+               td data-l="Bereich"
++               td
 +                 "Tagesablauf und Kontakte"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "7,5"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "7,5"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "0"
 +             tr.pv-summe
-+               th data-l="Bereich"
++               th
 +                 "Zusammen"
-+               td.z data-l="Deine Punkte"
++               td.z
 +                 "40"
-+               td.z data-l="Gutachten"
++               td.z
 +                 "45"
-+               td.z data-l="Unterschied"
++               td.z
 +                 "−5"
 +       p.muted.small
 +         "Punkte nach Gewichtung, wie die Pflegekasse rechnet (§ 15 SGB XI). Plus heißt: Deine Einschätzung gibt dort mehr Punkte. Darunter steht, bei welchen Fragen genau."
@@ -12102,46 +12086,46 @@
 +                 "Punkte"
 +           tbody
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich bewegen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 10"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verstehen, Erinnern, Sprechen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Verhalten und Gefühle"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "zählt nicht"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Sich selbst versorgen"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "20 / 40"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Umgang mit Krankheit und Behandlung"
-+               td data-l="Einstufung"
++               td
 +                 "geringe"
-+               td.z data-l="Punkte"
++               td.z
 +                 "5 / 20"
 +             tr
-+               td data-l="Bereich"
++               td
 +                 "Tagesablauf und Kontakte"
-+               td data-l="Einstufung"
++               td
 +                 "erhebliche"
-+               td.z data-l="Punkte"
++               td.z
 +                 "7,5 / 15"
 +     h3
 +       "Was für Pflegegrad 3 fehlt"

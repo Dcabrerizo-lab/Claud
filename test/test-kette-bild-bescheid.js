@@ -1,0 +1,114 @@
+// [kette-bild-bescheid] Bescheid-Prüfungen (erweiterungen/vorschau.js: Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag)
+// modulweit in SoLo Start (dist/solo-start.html) mit festem Bild je Schritt (test/kette-bild/hilfe.js) und ausdrücklichen Regeln.
+// Qualitätstor Punkt 3, Issue #357. Rollen privat und Beratung (Profi-Testlizenz). Je Art: Gegenprobe ohne Abweichung (kein erfundener Grund),
+// eingebaute Fehler (Miete/Heizung gekürzt, Einkommen zu hoch, Regelbedarf falsch, Mehrbedarf vergessen, Kaltmiete/Wohnkosten zu niedrig),
+// Widerspruch, Liste für die Beratung, Frist vorbei → Überprüfung beantragen, später eingetragener Zugang, Werte von Hand ändern, Leeren.
+// Testbescheide: test/kette-bescheid/briefe.js (erfundene Daten). Aufruf: node test/test-kette-bild-bescheid.js (Referenz neu: BILD_NEU=1)
+'use strict';
+const H = require('./kette-bild/hilfe.js');
+const B = require('./kette-bescheid/briefe.js');
+const T = require('./profi-testlizenz.js');
+const { check, ende } = H.pruefer('[kette-bild-bescheid]');
+const { warte, bis, bild } = H;
+const isoVor = (tage) => new Date(Date.now() - tage * 864e5).toLocaleDateString('sv-SE');
+const deVon = (iso) => iso.split('-').reverse().join('.');
+// Brief mit anderem Datum (Frist vorbei): Datum des Musters ersetzen
+const mitDatum = (text, tage) => text.split(B.DATUM.de).join(deVon(isoVor(tage)));
+
+const JC_STATE = { adults: 1, kids: 2, kidsU6: 1, kids14: 0, kidsAlter: true, ek1Art: 'lohn', ek1Brutto: 1000, ek1Netto: 800, brutto: 1000, netto: 800, miete: 850, heizkosten: 100, mietstufe: '3', vermoegen: 500, gebJahr: 1990, plz: '90419' };
+const JC_OK = { regel: 1310, ae: 202.68, gm: 750, heiz: 100, eink: 472, kg: 518 };
+const SA_STATE = { adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1300, ek1Netto: 1150, brutto: 1300, netto: 1150, miete: 600, heizkosten: 80, mietstufe: '3', vermoegen: 5000, gebJahr: 1944 };
+const WG_STATE = { adults: 2, kids: 1, kidsU6: 0, kids14: 0, kidsAlter: true, ek1Art: 'lohn', ek1Brutto: 2400, ek1Netto: 1800, brutto: 2400, netto: 1800, ek2Art: 'ohne', miete: 900, heizkosten: 120, mietstufe: '3', vermoegen: 2000, gebJahr: 1985 };
+const KZ_STATE = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, kidsAlter: true, ek1Art: 'lohn', ek1Brutto: 2500, ek1Netto: 1900, brutto: 2500, netto: 1900, ek2Art: 'ohne', miete: 1000, heizkosten: 130, mietstufe: '3', vermoegen: 2000, gebJahr: 1988 };
+// Teil: Kürzel, Abschnitt, Zustand im Check, Gegenprobe, Fehlerfälle [Name, Brief, Regel für das Ergebnis (privat, profi)]
+const TEILE = [
+  { p: 'bs', sec: 'p-bescheid', name: 'Grundsicherungsgeld', state: JC_STATE, ok: B.jc(JC_OK), fehler: [
+    ['Miete gekürzt', B.jc(Object.assign({}, JC_OK, { gm: 650 })), /Unterkunft und Heizung/],
+    ['Einkommen zu hoch', B.jc(Object.assign({}, JC_OK, { eink: 552 })), /Angerechnetes Einkommen/],
+    ['Mehrbedarf vergessen und Regelbedarf falsch', B.jc(Object.assign({}, JC_OK, { ae: 0, regel: 1250 })), /Mehrbedarf für Alleinerziehende/]] },
+  { p: 'ga', sec: 'p-gsa', name: 'Grundsicherung im Alter', state: SA_STATE, ok: B.sa({ regel: 563, gm: 520, heiz: 80, eink: 1150 }), fehler: [
+    ['Miete und Heizung gekürzt', B.sa({ regel: 563, gm: 450, heiz: 60, eink: 1150 }), /Unterkunft und Heizung/],
+    ['Regelbedarf zu niedrig', B.sa({ regel: 500, gm: 520, heiz: 80, eink: 1150 }), /Regelbedarf/]] },
+  { p: 'wg', sec: 'p-wg', name: 'Wohngeld', state: WG_STATE, ok: B.wg({ kalt: 780, miete: 856.8, eink: 1608.25, wg: 413 }), fehler: [
+    ['Kaltmiete zu niedrig', B.wg({ kalt: 520, miete: 690.2, eink: 1608.25, wg: 400 }), /Bruttokaltmiete/],
+    ['Einkommen zu hoch', B.wg({ kalt: 780, miete: 856.8, eink: 2100, wg: 250 }), /Einkommen/]] },
+  { p: 'kz', sec: 'p-kiz', name: 'Kinderzuschlag', state: KZ_STATE, ok: B.kz({ wohn: 1000, bedarf: 1722, eink: 1522, kiz: 594 }), fehler: [
+    ['Wohnkosten zu niedrig, Einkommen zu hoch', B.kz({ wohn: 900, bedarf: 1651, eink: 1700, kiz: 200 }), /Wohnkosten \(Miete mit Heizung\)/]] }
+];
+const VERBOTEN = /zu deinen Lasten|falsch berechnet|zu wenig|zu niedrig|zu viel|zu hoch|Vermutlich|rechtswidrig|steht dir zu/i;
+
+async function profiAn(A, lic) {
+  const { $ } = A;
+  await bis(() => $('plCode'), 8000); $('plCode').value = lic.gueltig; A.klick($('plEinlesen'));
+  const ok = await bis(() => /Test-Beratungsstelle/.test(A.txt('plStatus')), 8000);
+  await bis(() => A.w.SoloProfi && A.w.SoloProfi.frei(), 8000); await bis(() => $('beratungBtn'), 8000); A.klick($('beratungBtn'));
+  return ok;
+}
+
+async function lauf(ref, lic, rolle, t) {
+  const A = H.starte('solo-start.html', rolle === 'profi' ? { lizenz: lic, crypto: T.webcrypto } : { crypto: T.webcrypto }); await warte(60);
+  const { $ } = A, p = t.p, tag = `${rolle}/${t.name}`;
+  A.w.__solo.lang('de');
+  if (rolle === 'profi') check(`[kette-bild-bescheid] ${tag}: Testlizenz gültig`, await profiAn(A, lic));
+  A.w.__solo.set(t.state);
+  const sb = () => bild($(t.sec));
+  const erg = () => A.txt(p + '-erg');
+  const wid = () => { A.klick($(p + '-wid-mach')); return $(p + '-wid-text').value; };
+  // Gegenprobe
+  A.lies(t.ok); await warte(20);
+  ref.schritt(`${tag} 1: Gegenprobe eingelesen`, sb());
+  check(`[kette-bild-bescheid] ${tag}: vor „Werte stimmen“ kein Ergebnis`, /erkannten Werte prüfen/.test(erg()), erg().slice(0, 200));
+  A.bestaetige(p); await warte(10);
+  ref.schritt(`${tag} 2: Gegenprobe bestätigt`, sb());
+  check(`[kette-bild-bescheid] ${tag}: Gegenprobe ohne Abweichung, kein Grund`, rolle === 'privat' ? /stimmt mit der allgemeinen Rechnung überein|Keine Abweichung/.test(erg()) && !/Deine Angabe/.test(erg()) : !$(p + '-erg').querySelector('.abw') && !/Deine Angabe/.test(erg()), erg().slice(0, 400));
+  let w0 = wid(); await warte(10);
+  ref.schritt(`${tag} 3: Widerspruch zur Gegenprobe`, sb());
+  check(`[kette-bild-bescheid] ${tag}: Widerspruch zur Gegenprobe ohne erfundenen Grund (fristwahrend)`, /Die Begründung reiche ich nach/.test(w0) && !/Begründung:/.test(w0), w0.slice(0, 600));
+  // eingebaute Fehler
+  for (const [i, [fname, brief, regel]] of t.fehler.entries()) {
+    A.lies(brief, true); await warte(10); A.bestaetige(p); await warte(10);
+    ref.schritt(`${tag} 4.${i}: ${fname}`, sb());
+    check(`[kette-bild-bescheid] ${tag} ${fname}: Abweichung benannt`, regel.test(erg()), erg().slice(0, 600));
+    if (rolle === 'privat') check(`[kette-bild-bescheid] ${tag} ${fname}: privat ohne Bewertung`, !VERBOTEN.test(erg()), (erg().match(VERBOTEN) || [])[0]);
+    w0 = wid(); await warte(10);
+    ref.schritt(`${tag} 5.${i}: Widerspruch ${fname}`, sb());
+    if (rolle === 'profi') check(`[kette-bild-bescheid] ${tag} ${fname}: Profi-Widerspruch mit Begründung`, /Begründung/.test(w0) && !/Die Begründung reiche ich nach/.test(w0), w0.slice(0, 600));
+    else check(`[kette-bild-bescheid] ${tag} ${fname}: privat fristwahrend ohne Begründung`, /Die Begründung reiche ich nach/.test(w0) && !/Begründung:/.test(w0), w0.slice(0, 600));
+    check(`[kette-bild-bescheid] ${tag} ${fname}: Frist genannt`, /Widerspruch bis \d\d\.\d\d\.\d{4}/.test(A.txt(p + '-frist')), A.txt(p + '-frist'));
+    if (rolle === 'privat' && $(p + '-ber-mach') && !$(p + '-ber-mach').hidden) { A.klick($(p + '-ber-mach')); await warte(10); ref.schritt(`${tag} 6.${i}: Liste für die Beratung`, sb()); check(`[kette-bild-bescheid] ${tag} ${fname}: Liste für die Beratung gefüllt`, $(p + '-ber-text').value.length > 40, $(p + '-ber-text').value); }
+  }
+  // Werte von Hand ändern: jedes Zahlenfeld des Bescheids um 1 € erhöhen → Ergebnis rechnet neu (Bild), dann zurück
+  const felder = [...$(t.sec).querySelectorAll(`input[id^="${p}-b-"]`)].filter((x) => x.type !== 'checkbox' && x.type !== 'date' && x.value !== '' && !x.closest('[hidden]'));
+  for (const f of felder.slice(0, 6)) {
+    const alt = f.value; A.setze(f, String(Math.round((+alt + 1) * 100) / 100)); await warte(5);
+    ref.schritt(`${tag} 7: ${f.id} + 1`, bild($(p + '-erg')));
+    A.setze(f, alt); await warte(5);
+  }
+  // Frist vorbei → Überprüfung, Zugang später → Frist läuft
+  A.lies(mitDatum(t.fehler[0][1], 70), true); await warte(10); A.bestaetige(p); await warte(10);
+  const ok = A.d.querySelector(`#${t.sec} .pp-datum-ok`) || A.d.querySelector('#elErg .pp-datum-ok'); if (ok) { A.klick(ok); await warte(10); }
+  ref.schritt(`${tag} 8: Frist vorbei`, sb());
+  check(`[kette-bild-bescheid] ${tag}: Frist vorbei → Kasten „Überprüfung beantragen“`, !!$(p + '-ue-mach'), A.txt(t.sec).slice(0, 300));
+  if ($(p + '-ue-mach')) {
+    A.klick($(p + '-ue-mach')); await warte(10);
+    ref.schritt(`${tag} 9: Überprüfungsantrag`, sb());
+    check(`[kette-bild-bescheid] ${tag}: Überprüfungsantrag nach § 44 SGB X, ohne „hilfsweise“`, /44 SGB X/.test($(p + '-wid-text').value) && !/hilfsweise/.test($(p + '-wid-text').value), $(p + '-wid-text').value.slice(0, 500));
+    w0 = wid();
+    check(`[kette-bild-bescheid] ${tag}: „Trotzdem Widerspruch“ mit hilfsweise Überprüfung`, /hilfsweise/.test(w0), w0.slice(0, 500));
+    if ($(p + '-zugang')) {
+      A.setze(p + '-zugang', isoVor(10)); await warte(10); w0 = wid();
+      ref.schritt(`${tag} 10: Zugang vor 10 Tagen`, sb());
+      check(`[kette-bild-bescheid] ${tag}: späterer Zugang → reiner Widerspruch, Frist läuft`, !/hilfsweise/.test(w0) && /Widerspruch bis/.test(A.txt(p + '-frist')), A.txt(p + '-frist'));
+    }
+  }
+  check(`[kette-bild-bescheid] ${tag}: keine Skriptfehler`, !A.errors.length, A.errors);
+  A.w.close();
+}
+
+(async () => {
+  const lic = await T.testLizenzen();
+  const ref = H.referenz('bescheid');
+  for (const rolle of ['privat', 'profi']) for (const t of TEILE) await lauf(ref, lic, rolle, t);
+  ref.pruefe(check);
+  ende();
+})().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

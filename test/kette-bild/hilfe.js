@@ -64,6 +64,8 @@ function starte(datei, opt) {
 
 // ---------- Bild eines Bereichs ----------
 const ATTR = ['role', 'aria-expanded', 'aria-pressed', 'aria-selected', 'aria-current', 'aria-invalid', 'aria-label', 'aria-live', 'disabled', 'readonly', 'href', 'download', 'lang', 'dir', 'tabindex'];
+// Nicht im Bild: data-l (Spaltenname für schmale Bildschirme, wird zeitversetzt gesetzt) und Merker „Ereignis schon angehängt“
+const DATA_OHNE = new Set(['data-l', 'data-erk-hoert', 'data-hk-hoert']);
 function bild(el, opt) {
   opt = opt || {};
   const zeilen = [];
@@ -75,7 +77,7 @@ function bild(el, opt) {
     if (tag === 'script' || tag === 'style' || tag === 'svg' || tag === 'option' || tag === 'template') return;
     let k = tag + (n.id ? '#' + n.id : '') + [...n.classList].sort().map((c) => '.' + c).join('');
     for (const a of ATTR) if (n.hasAttribute(a)) k += ' ' + a + (n.getAttribute(a) ? '=' + JSON.stringify(n.getAttribute(a)) : '');
-    for (const a of n.getAttributeNames()) if (a.startsWith('data-') && !opt.ohneData) k += ' ' + a + '=' + JSON.stringify(n.getAttribute(a));
+    for (const a of n.getAttributeNames()) if (a.startsWith('data-') && !DATA_OHNE.has(a) && !opt.ohneData) k += ' ' + a + '=' + JSON.stringify(n.getAttribute(a));
     if (n.hidden) { zeilen.push(ein + k + ' [versteckt]'); return; }
     if (tag === 'details') k += n.open ? ' [auf]' : ' [zu]';
     if (tag === 'input' || tag === 'select' || tag === 'textarea') {
