@@ -20911,3 +20911,372 @@
 @@ 480 -1 +1
 -       "Das ist eine erste Einschätzung. Das ist keine Rechts-Beratung. Das Amt entscheidet. Gibt es Streit, entscheidet das Gericht."
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
+=== rechtsbehelf 1: Widerspruchsbescheid (Klage) ⟦rb⟧
+@@ 1 -0 +276
++ section#p-gsa.pp-teil data-offen="1"
++   div.card
++     h2 tabindex="-1" data-t="bp.sa.h"
++       "Bescheid Grundsicherung im Alter prüfen"
++     p data-t="bp.scan.p"
++       "Scanne den Bescheid. SoLo rechnet nach und zeigt Abweichungen."
++     div#einlesen.einlesen
++       p#elMsg.el-banner.msg role="status" aria-live="polite"
++         "Erkannt: Bescheid vom Sozialamt (Grundsicherung im Alter). 2 Werte aus deinem Brief eingetragen (gelb). Bitte mit dem Brief vergleichen und Fehlendes ergänzen."
++         br
++         button#elZuWerten.btn.primary
++           "Werte prüfen"
++       div.btns
++         button#elScan.btn.primary
++           span#elScanT data-t="el.scanHier"
++             "Diesen Brief scannen"
++         button#elPdf.btn.ghost
++           span data-t="el.pdf"
++             "PDF wählen"
++         button#elPaste.btn.ghost aria-expanded="false"
++           span data-t="el.paste"
++             "Text einfügen"
++         button#elSelbst.btn.ghost [versteckt]
++       p#elSeiten.muted.small data-t="el.seiten" [versteckt]
++       p#elBeta.el-beta.small
++         span.el-beta-pill.pill data-t="el.beta"
++           "Beta"
++         span data-t="el.beta.t"
++           "Erkennung kann sich irren – bitte prüfen"
++       details#elMehr.el-mehr.mehr [versteckt]
++       input#elFile [versteckt]
++       input#elPdfFile [versteckt]
++       div#elPasteBox.field [versteckt]
++       p.muted.small data-t="el.privat"
++         "Foto und PDF bleiben auf dem Gerät. Das Foto wird danach gelöscht."
++       div#elErg
++     div#ga-fristbox.pp-frist-box
++       div.pp-art-bescheid
++         div
++           label data-t="bp.datum"
++             "Datum des Bescheids (steht oben rechts im Brief)"
++           input#ga-datum data-aus-brief="1" data-ok="1" ="2026-12-01"
++         div#ga-zugang-box.pp-zugang [versteckt]
++         div.pp-frist-aus aria-live="polite"
++           div.frist role="note"
++             p.frist-wann
++               "Klage bis 05.01.2027"
++             p.pp-wsb
++               "Das ist ein Widerspruchsbescheid: Das Amt hat über einen Widerspruch entschieden. Ein neuer Widerspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Gericht. Welches Gericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen."
++             p
++               "Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später."
++             p.small
++               "Vorsicht: Wurde der Brief förmlich zugestellt (zum Beispiel im gelben Umschlag), zählt der Tag der Zustellung. Dann endet die Frist früher. Auch bei manchen Behörden der Länder kann sie früher enden. Am sichersten: nicht bis zum letzten Tag warten."
++             p.pp-wsb-hilfe
++               "Hilfe bei der Klage gibt es bei einer Beratungsstelle oder bei der Rechtsantragstelle des Gerichts. Dort wird die Klage kostenlos aufgeschrieben. Einen Widerspruch erstellt SoLo für diesen Brief nicht."
++           div.fri-merken
++             button.btn.fri-merken-btn.ghost.klein
++               "Frist merken"
++             p#friMerkenT1.muted.small
++               "Die Frist kommt in „Mein Ordner“."
++             p.msg role="status"
++       div.pp-art-anders [versteckt]
++     details.mehr [zu]
++       summary data-t="bp.was"
++         "Was prüft SoLo genau?"
++       p
++         "Für Grundsicherung im Alter und bei Erwerbsminderung vom Sozialamt. Trage die Beträge für einen Monat ein. SoLo rechnet mit denselben Regeln wie die App nach, dazu mit dem Freibetrag für Betriebs-, Riester- und private Renten."
++     details.begriffe.mehr [zu]
++       summary data-t="bp.begriffe"
++         "Wörter im Bescheid erklärt"
++       dl
++         dt
++           "Berechnungsbogen"
++         dd
++           "Die Seiten im Bescheid mit der Rechnung: was anerkannt und was als Einkommen abgezogen wird. Meist hinten am Bescheid."
++         dt
++           "Regelbedarf (Regelsatz)"
++         dd
++           "Fester Betrag für den Alltag, zum Beispiel Essen, Kleidung und Strom. Die Höhe hängt davon ab, ob man allein oder als Paar lebt (§ 27a SGB XII)."
++         dt
++           "Mehrbedarf"
++         dd
++           "Zusätzlicher Betrag in besonderen Lagen, zum Beispiel mit Merkzeichen G im Schwerbehindertenausweis (§ 30 SGB XII)."
++         dt
++           "KdU (Kosten der Unterkunft und Heizung)"
++         dd
++           "Miete, Nebenkosten und Heizung, soweit das Sozialamt sie als angemessen anerkennt (§ 35 SGB XII)."
++         dt
++           "Zahlbetrag"
++         dd data-t="bp.w.zb"
++           "Der Betrag, der jeden Monat überwiesen wird."
++     div.btns
++       button#ga-beispiel.btn
++         "Beispiel laden"
++   div#ga-erk.pp-erk-hinweis [versteckt]
++   form#ga-form data-kein-senden=""
++     fieldset
++       legend
++         "Haushalt und Miete"
++       p.muted.pp-eigen-hinweis.small
++         "Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin."
++       div.grid2
++         div
++           label
++             "Wer lebt zusammen?"
++           select#ga-zahl ="1"
++         div
++           label
++             "Miete mit Nebenkosten (ohne Heizung)"
++           input#ga-miete ="520"
++         div
++           label
++             "Heizkosten"
++           input#ga-heiz ="80"
++       label.check
++         input#ga-ww [ ]
++         "Warmwasser wird in der Wohnung erzeugt (Durchlauferhitzer, Boiler)"
++     fieldset#ga-p1
++       legend
++         "Person 1"
++       div.grid2
++         div
++           label
++             "Gesetzliche Rente (nach Kranken- und Pflegeversicherung)"
++           input#ga-rente1 ="1150"
++         div
++           label
++             "Gesetzliche Rente brutto (wichtig bei 33 Jahren Grundrentenzeiten)"
++           input#ga-brutto1 ="1300"
++         div
++           label
++             "Betriebsrente, Riester-Rente oder private Rente"
++           input#ga-zus1 =""
++         div
++           label
++             "Lohn netto (z. B. Minijob)"
++           input#ga-lohn1 =""
++         div
++           label data-t="bp.sa.lohnB"
++             "Lohn brutto (falls bekannt)"
++           input#ga-lohnb1 =""
++         div
++           label
++             "Anderes Einkommen"
++           input#ga-sonst1 =""
++         div
++           label
++             "Versicherungsbeiträge (z. B. Haftpflicht, Hausrat)"
++           input#ga-vers1 =""
++       label.check
++         input#ga-gr1 [ ]
++         "Mindestens 33 Jahre Grundrentenzeiten (Grundrentenzuschlag im Rentenbescheid)"
++       label.check
++         input#ga-g1 [ ]
++         "Merkzeichen G im Schwerbehindertenausweis"
++     fieldset#ga-p2 [versteckt]
++     fieldset
++       legend
++         "Das steht in deinem Bescheid (Monat)"
++       div.grid2
++         div
++           label
++             "Regelbedarf zusammen"
++           input#ga-b-regel data-hilfe="1" =""
++           details#ga-b-regel-hilfe.feld-hilfe.mehr [zu]
++             summary
++               "Wo steht das?"
++             p
++               "Im Berechnungsbogen (die Seiten mit der Rechnung, meist hinten am Bescheid) bei „Regelbedarf“ bzw. „Regelsatz“ (fester Betrag für den Alltag), für alle Personen zusammen."
++         div
++           label
++             "Mehrbedarf Merkzeichen G"
++           input#ga-b-g data-hilfe="1" =""
++           details#ga-b-g-hilfe.feld-hilfe.mehr [zu]
++             summary
++               "Wo steht das?"
++             p
++               "Im Berechnungsbogen bei „Mehrbedarf“ wegen Merkzeichen G. Steht dort nichts, leer lassen."
++         div
++           label
++             "Mehrbedarf Warmwasser"
++           input#ga-b-ww data-hilfe="1" =""
++           details#ga-b-ww-hilfe.feld-hilfe.mehr [zu]
++             summary
++               "Wo steht das?"
++             p
++               "Im Berechnungsbogen bei „Mehrbedarf“ für Warmwasser. Steht dort nichts, leer lassen."
++         div
++           label
++             "Unterkunft und Heizung anerkannt"
++           input#ga-b-kdu data-hilfe="1" =""
++           details#ga-b-kdu-hilfe.feld-hilfe.mehr [zu]
++             summary
++               "Wo steht das?"
++             p
++               "Im Berechnungsbogen bei „Kosten der Unterkunft und Heizung“ (KdU, also Miete, Nebenkosten und Heizung): der Betrag, den das Amt übernimmt."
++         div
++           label
++             "davon Miete mit Nebenkosten (ohne Heizung) anerkannt"
++           input#ga-b-miete =""
++         div
++           label
++             "davon Heizkosten anerkannt"
++           input#ga-b-heiz =""
++         div
++           label
++             "Angerechnetes Einkommen"
++           input#ga-b-eink data-hilfe="1" =""
++           details#ga-b-eink-hilfe.feld-hilfe.mehr [zu]
++             summary
++               "Wo steht das?"
++             p
++               "Im Berechnungsbogen bei „anzurechnendes Einkommen“, zum Beispiel die Rente nach Abzügen."
++         div
++           label
++             "Zahlbetrag"
++           input#ga-b-zahl data-hilfe="1" =""
++           details#ga-b-zahl-hilfe.feld-hilfe.mehr [zu]
++             summary
++               "Wo steht das?"
++             p
++               "Auf der ersten Seite: der Betrag, der jeden Monat überwiesen wird."
++   div#ga-erk-unten.btns.pp-erk-unten [versteckt]
++   div#ga-erg.card aria-live="polite"
++     h2
++       "Ergebnis"
++     p.pp-fehlt-liste
++       strong
++         "Es fehlen noch:"
++       "Beträge aus dem Bescheid."
++     p.muted.small
++       "Erst wenn diese Angaben eingetragen sind, vergleicht SoLo den Bescheid. Vorher wäre das Ergebnis oft falsch."
++   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
++     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
++   div#ga-ber.pp-ber [versteckt]
++   div.card
++     h2
++       "Widerspruch vorbereiten"
++     div.grid2
++       div
++         label
++           "Name"
++         input#ga-name =""
++       div
++         label
++           "Straße und Hausnummer"
++         input#ga-anschrift =""
++       div
++         label
++           "PLZ und Ort"
++         input#ga-ort =""
++       div
++         label
++           "Sozialamt"
++         input#ga-stelle data-aus-brief="1" ="Landratsamt Musterkreis"
++       div
++         label
++           "Aktenzeichen"
++         input#ga-az data-hilfe="1" =""
++         details#ga-az-hilfe.feld-hilfe.mehr [zu]
++           summary
++             "Wo steht das?"
++           p
++             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
++     div.btns
++       button#ga-wid-mach.btn.primary [versteckt]
++     p#ga-frist.small role="status"
++     label.vh
++       "Text des Widerspruchs"
++     textarea#ga-wid-text readonly [versteckt]
++     div.btns
++       button#ga-wid-copy.btn [versteckt]
++     div.schreiben-aus [versteckt]
++     p#ga-copy-msg.small role="status"
++     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
++       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
+=== rechtsbehelf 2: neuer Bescheid über „Meine Anträge“ (nur Datum) ⟦rb⟧
+@@ 9 -4 +0
+-         "Erkannt: Bescheid vom Sozialamt (Grundsicherung im Alter). 2 Werte aus deinem Brief eingetragen (gelb). Bitte mit dem Brief vergleichen und Fehlendes ergänzen."
+-         br
+-         button#elZuWerten.btn.primary
+-           "Werte prüfen"
+@@ 42 -1 +1
+-           input#ga-datum data-aus-brief="1" data-ok="1" ="2026-12-01"
++           input#ga-datum data-ok="1" ="2026-12-10"
+@@ 47 -3 +1
+-               "Klage bis 05.01.2027"
+-             p.pp-wsb
+-               "Das ist ein Widerspruchsbescheid: Das Amt hat über einen Widerspruch entschieden. Ein neuer Widerspruch ist dagegen nicht möglich. Möglich ist nur die Klage beim Gericht. Welches Gericht zuständig ist, steht in der Rechtsbehelfsbelehrung am Ende des Briefs. Am besten schnell zu einer Beratungsstelle gehen."
++               "Widerspruch bis 14.01.2027"
+@@ 51 -5 +1
+-               "Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Fällt das Ende auf ein Wochenende oder einen Feiertag, zählt der nächste Werktag. Kam der Brief nachweislich später an, endet die Frist später."
+-             p.small
+-               "Vorsicht: Wurde der Brief förmlich zugestellt (zum Beispiel im gelben Umschlag), zählt der Tag der Zustellung. Dann endet die Frist früher. Auch bei manchen Behörden der Länder kann sie früher enden. Am sichersten: nicht bis zum letzten Tag warten."
+-             p.pp-wsb-hilfe
+-               "Hilfe bei der Klage gibt es bei einer Beratungsstelle oder bei der Rechtsantragstelle des Gerichts. Dort wird die Klage kostenlos aufgeschrieben. Einen Widerspruch erstellt SoLo für diesen Brief nicht."
++               "Bis zu diesem Tag muss der Widerspruch bei der Stelle sein, die den Bescheid geschickt hat. Gerechnet: Datum des Bescheids plus 4 Tage für die Post, dann ein Monat. Kam der Brief später an, kann die Frist später enden."
+@@ 59 -1 +1
+-             p#friMerkenT1.muted.small
++             p#friMerkenT3.muted.small
+@@ 200 -1 +1
+-           input#ga-b-miete =""
++           input#ga-b-miete ="450"
+@@ 204 -1 +1
+-           input#ga-b-heiz =""
++           input#ga-b-heiz ="60"
+@@ 227 -1 +1
+-     p.pp-fehlt-liste
++     p.pb-h
+@@ 229 -2 +23
+-         "Es fehlen noch:"
+-       "Beträge aus dem Bescheid."
++         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++     ul.pb-liste
++       li
++         strong
++           "Miete mit Nebenkosten (ohne Heizung)"
++         br
++         "Im Bescheid: 450,00 €"
++         "·"
++         "Deine Angabe: 520,00 €"
++       li
++         strong
++           "Heizkosten"
++         br
++         "Im Bescheid: 60,00 €"
++         "·"
++         "Deine Angabe: 80,00 €"
++     p.note.pb-eigen data-t="pb.eigen.t"
++       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
++     div.btns
++       button#ga-ber-mach.btn.primary
++         "Liste für die Beratung"
++       a#ga-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
++         "Beratungsstelle finden"
+@@ 232 -1 +3
+-       "Erst wenn diese Angaben eingetragen sind, vergleicht SoLo den Bescheid. Vorher wäre das Ergebnis oft falsch."
++       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++     p.muted.small
++       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+@@ 255 -1 +1
+-         input#ga-stelle data-aus-brief="1" ="Landratsamt Musterkreis"
++         input#ga-stelle =""
+@@ 266 -2 +4
+-       button#ga-wid-mach.btn.primary [versteckt]
+-     p#ga-frist.small role="status"
++       button#ga-wid-mach.btn.primary
++         "Widerspruch erstellen"
++     p#ga-frist.frist.small role="status"
++       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 14.01.2027."
+@@ 270 -1 +1
+-     textarea#ga-wid-text readonly [versteckt]
++     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 10.12.2026\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+@@ 272 -2 +11
+-       button#ga-wid-copy.btn [versteckt]
+-     div.schreiben-aus [versteckt]
++       button#ga-wid-copy.btn
++         "Text kopieren"
++     div.schreiben-aus
++       div.btns
++         button.btn.primary data-t="f.print" data-aus="drucken"
++           "Drucken"
++         button.btn data-t="f.share"
++           "Teilen"
++       p.small role="status"
++       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
++         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."

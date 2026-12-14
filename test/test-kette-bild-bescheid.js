@@ -143,11 +143,36 @@ async function weitere(ref, lic, rolle) {
   A.w.close();
 }
 
+// Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf (Prüfer #364): Bescheid A ist ein Widerspruchsbescheid (Klage) → Vorgang
+// wechseln (die App leert dabei alles: PruefpaketLeeren) → Bescheid B kommt über „Meine Anträge“ nur mit Datum (PruefpaketLesen.datum) →
+// SoLo muss „Widerspruch bis …“ zeigen, nicht die Klage aus Bescheid A.
+async function rechtsbehelf(ref, lic) {
+  const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+  const { $ } = A;
+  A.w.__solo.lang('de'); A.w.__solo.set(SA_STATE);
+  A.lies(muster('feste/sa-widerspruchsbescheid.txt')); await warte(10); A.bestaetige('ga');
+  const ok = A.d.querySelector('#elErg .pp-datum-ok'); if (ok) A.klick(ok);
+  await warte(10);
+  ref.schritt('rechtsbehelf 1: Widerspruchsbescheid (Klage)', bild($('p-gsa')), 'rb');
+  check('[kette-bild-bescheid-rb] Widerspruchsbescheid: kein Knopf „Widerspruch“', !$('ga-wid-mach') || $('ga-wid-mach').hidden, A.txt('p-gsa').slice(0, 200));
+  A.w.PruefpaketLeeren(); await warte(10);
+  A.klick($('goBriefe')); if ($('brief-sa')) A.klick($('brief-sa')); if ($('elSelbst')) A.klick($('elSelbst'));
+  const gesetzt = A.w.PruefpaketLesen.datum('sa', '2026-12-10'); await warte(10);
+  A.setze('ga-b-miete', '450'); A.setze('ga-b-heiz', '60'); await warte(10);
+  if ($('ga-wid-mach')) A.klick($('ga-wid-mach')); await warte(10);
+  ref.schritt('rechtsbehelf 2: neuer Bescheid über „Meine Anträge“ (nur Datum)', bild($('p-gsa')), 'rb');
+  const t = A.txt('p-gsa'), w = $('ga-wid-text') ? $('ga-wid-text').value : '';
+  check('[kette-bild-bescheid-rb] nach dem Wechsel: „Widerspruch bis …“, Knopf da, Schreiben ist ein Widerspruch, keine Klage vom vorigen Brief', gesetzt === true && $('ga-wid-mach') && !$('ga-wid-mach').hidden && /Widerspruch bis \d\d\.\d\d\.\d{4}/.test(t) && /Widerspruch/.test(w) && !/Klage/.test(t + w), [gesetzt, t.slice(0, 400)]);
+  check('[kette-bild-bescheid-rb] keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
 (async () => {
   const lic = await T.testLizenzen();
   const ref = H.referenz('bescheid');
   for (const rolle of ['privat', 'profi']) for (const t of TEILE) await lauf(ref, lic, rolle, t);
   for (const rolle of ['privat', 'profi']) await weitere(ref, lic, rolle);
+  await rechtsbehelf(ref, lic);
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

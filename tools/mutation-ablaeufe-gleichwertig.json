@@ -325,13 +325,6 @@
   },
   {
    "datei": "src/fristen.js",
-   "zeile": "if (e.art === 'eigen' || (e.art === 'frist' && e.titel)) return e.titel;",
-   "art": "Bedingung vertauscht (&& → ||)",
-   "nr": 0,
-   "grund": "titelVon: Titel gibt es nach eintragSauber nur bei „eigen“ und „frist“ (alle Wege laden oder fügen über eintragSauber hinzu); „frist || titel“ ändert nichts."
-  },
-  {
-   "datei": "src/fristen.js",
    "zeile": "if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} }",
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 0,

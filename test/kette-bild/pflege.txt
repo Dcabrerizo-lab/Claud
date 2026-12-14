@@ -4901,6 +4901,18 @@
 -         div.btns
 -           button.btn
 -             "Entfernen"
+@@ 1353 -1 +1
+-         input#pf-wer-s [x]
++         input#pf-wer-s [ ]
+@@ 1357 -1 +1
+-         input#pf-wer-v [ ]
++         input#pf-wer-v [x]
+@@ 1361 -1 +4
+-       div#pf-gepflegt-box [versteckt]
++       div#pf-gepflegt-box
++         label
++           "Gepflegte Person (Name, Geburtsdatum)"
++         input#pf-gepflegt placeholder="z. B. Erika Muster, geb. 01.02.1950" ="Erna Beispiel"
 @@ 1377 -1 +1
 -         input#pf-kasse ="Muster-Pflegekasse"
 +         input#pf-kasse =""
@@ -4940,23 +4952,23 @@
 -       p#pf-ber-msg.small role="status"
 +     div#pf-ber.pp-ber [versteckt]
 === privat 13b: nach dem Leeren von Hand Datum 01.12.2026
-@@ 694 -1 +1
+@@ 697 -1 +1
 -         input#pf-datum =""
 +         input#pf-datum ="2026-12-01"
-@@ 700 -1 +8
+@@ 703 -1 +8
 -     p#pf-frist.small role="status"
 +     p#pf-frist.frist.small role="status"
-+       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 05.01.2027."
++       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 05.01.2027. Leg eine Kopie der Vollmacht oder des Betreuerausweises bei. Hast du die Kopie gerade nicht, schick den Brief trotzdem rechtzeitig ab und reiche sie nach."
 +     div#pf-merken.fri-merken
 +       button.btn.fri-merken-btn.ghost.klein
 +         "Frist merken"
 +       p#friMerkenT5.muted.small
 +         "Die Frist kommt in „Mein Ordner“."
 +       p.msg role="status"
-@@ 703 -1 +1
+@@ 706 -1 +1
 -     textarea#pf-wid-text readonly [versteckt]
-+     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 01.12.2026\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 705 -2 +11
++     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 01.12.2026\nVersicherte Person: Erna Beispiel\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich im Namen von Erna Beispiel Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nAnlage: Kopie der Vollmacht bzw. des Betreuerausweises (Bestellungsurkunde)\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]\nfür Erna Beispiel"
+@@ 708 -2 +11
 -       button#pf-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#pf-wid-copy.btn
@@ -5756,6 +5768,18 @@
 +               "Im Gutachten: „überwiegend unselbständig“"
 +             p
 +               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
+@@ 662 -1 +1
+-         input#pf-wer-s [ ]
++         input#pf-wer-s [x]
+@@ 666 -1 +1
+-         input#pf-wer-v [x]
++         input#pf-wer-v [ ]
+@@ 670 -4 +1
+-       div#pf-gepflegt-box
+-         label
+-           "Gepflegte Person (Name, Geburtsdatum)"
+-         input#pf-gepflegt placeholder="z. B. Erika Muster, geb. 01.02.1950" ="Erna Beispiel"
++       div#pf-gepflegt-box [versteckt]
 === privat 14: Bescheid vor 70 Tagen (Frist vorbei)
 @@ 41 -1 +1
 -             input#pp-mf-datum1 ="2026-12-06"
@@ -6095,7 +6119,7 @@
 -       button#pf-wid-mach.btn.primary
 -         "Schreiben erstellen"
 -     p#pf-frist.frist.small role="status"
--       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 05.01.2027."
+-       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 05.01.2027. Leg eine Kopie der Vollmacht oder des Betreuerausweises bei. Hast du die Kopie gerade nicht, schick den Brief trotzdem rechtzeitig ab und reiche sie nach."
 -     div#pf-merken.fri-merken
 -       button.btn.fri-merken-btn.ghost.klein
 -         "Frist merken"
@@ -6106,7 +6130,7 @@
 +         "Trotzdem Widerspruch schreiben"
 +     p#pf-frist.small role="status"
 @@ 1306 -1 +1
--     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 01.12.2026\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+-     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 01.12.2026\nVersicherte Person: Erna Beispiel\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich im Namen von Erna Beispiel Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nAnlage: Kopie der Vollmacht bzw. des Betreuerausweises (Bestellungsurkunde)\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]\nfür Erna Beispiel"
 +     textarea#pf-wid-text readonly [versteckt]
 @@ 1308 -11 +2
 -       button#pf-wid-copy.btn

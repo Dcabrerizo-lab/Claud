@@ -1481,12 +1481,13 @@ Ergebnis: Pflegegrad 2`;
   // „Alles leeren“ nimmt auch alles vom Brief weg, was unten beim Schreiben steht: Pflegekasse, Bescheiddatum, Versichertennummer, Zugangstag,
   // Karten (auch selbst hinzugefügte mit Alltagstext), fertiges Schreiben, Frist und Liste für die Beratung (Mutationstest Abläufe 14.12.2026,
   // Fehlerart „Rest des vorigen Briefs“: sonst rechnet SoLo bei Handeingabe eines neuen Bescheids die Frist mit dem alten Datum).
-  // Eigene Absenderdaten und die eigene Einschätzung bleiben.
-  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-wer-s').checked = true; $('pf-gepflegt').value = ''; zeigePfWer(); erkFertig('pf', false); $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
+  // Eigene Absenderdaten, „Wer schreibt?“ mit der gepflegten Person (Angaben zum Absender, nicht zum Brief) und die eigene Einschätzung bleiben;
+  // die Art des Schreibens geht auf „Widerspruch“ zurück (Prüfer #364: sonst blieb „Höherstufung“ vom vorigen Brief stehen).
+  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-art-w').checked = true; zeigePfWer(); erkFertig('pf', false); if ($('pf-copy-msg')) $('pf-copy-msg').textContent = ''; $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
     for (const id of ['pf-kasse', 'pf-datum', 'pf-vnr', 'pf-zugang']) if ($(id)) { $(id).value = ''; delete $(id).dataset.ok; }
     $('pf-wid-liste').replaceChildren(); $('pf-wid-text').value = ''; $('pf-wid-text').hidden = true; $('pf-wid-copy').hidden = true;
     $('pf-frist').textContent = ''; $('pf-frist').classList.remove('frist'); berWeg('pf'); merkKnopf('pf', null);
-    zeigePfArt(); zeigePflege(); if (fristNeu.pf) fristNeu.pf(); });
+    zeigePfArt(); zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
@@ -2126,6 +2127,9 @@ Ergebnis: Pflegegrad 2`;
     $('nk-posten').replaceChildren(); nkZeile();
     eigen = null; pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false;
     for (const k of Object.keys(ohneRbbStand)) delete ohneRbbStand[k];
+    // Art des vorigen Briefs (Widerspruchsbescheid → Klage, Aufhebung/Rückforderung) darf nicht am nächsten Brief hängen bleiben (Prüfer #364,
+    // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf)
+    for (const st of [unterartStand, erstattungStand, rfSatz]) for (const k of Object.keys(st)) delete st[k];
     zeigePfArt(); zeigePflege(); zeigeBescheid(); zeigeGSA(); zeigeWG(); zeigeKiZ(); zeigeNK();
     for (const f of Object.values(fristNeu)) f();
   }

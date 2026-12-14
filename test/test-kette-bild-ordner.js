@@ -25,7 +25,8 @@ const E = [
   { id: 's1', art: 'termin', stelle: 'jc', basis: { fest: '2026-12-15' }, quelle: 'brief', neu: 10, spaeter: '2026-12-16' },
   { id: 'g1', art: 'eigen', titel: 'Gestern fällig', basis: { fest: '2026-12-13' }, quelle: 'hand', neu: 11 },
   { id: 'a2', art: 'anh', stelle: 'wg', basis: { datum: '2026-12-01', frist: '2W' }, quelle: 'brief', neu: 12 },
-  { id: 'k2', art: 'klage', stelle: 'wg', basis: { datum: '2026-11-25' }, quelle: 'bescheid', neu: 13 }
+  { id: 'k2', art: 'klage', stelle: 'wg', basis: { datum: '2026-11-25' }, quelle: 'bescheid', neu: 13 },
+  { id: 'f2', art: 'frist', stelle: 'jc', basis: { fest: '2027-02-01' }, quelle: 'brief', neu: 14 }
 ];
 const knopfIn = (root, text) => root && [...root.querySelectorAll('button')].find((b) => b.textContent.trim() === text);
 const eintrag = (A, titelTeil) => [...A.d.querySelectorAll('#friListe .fri-e')].find((x) => x.textContent.includes(titelTeil));
@@ -49,6 +50,8 @@ async function ratsuchende(ref) {
   A.klick(A.$('or-fristen')); await warte(10);
   ref.schritt('rs 4: Liste aller Fristen', ordnerBild(A));
   const ids = [...A.d.querySelectorAll('#friListe .fri-e')].map((x) => A.txt(x.querySelector('h3')));
+  { const f2 = A.d.querySelector('#fri-f2 h3');
+    check('[kette-bild-ordner] Frist ohne Titel und ohne Textschlüssel: allgemeiner Titel, nie leer', f2 && A.txt(f2).length > 3, f2 && A.txt(f2)); }
   check('[kette-bild-ordner] Liste: „gestern“ bei Frist von gestern', /gestern/.test(A.txt(eintrag(A, 'Gestern fällig'))), A.txt(eintrag(A, 'Gestern fällig')));
   // Sortierung offener Fristen (auch für das Klient-Blatt): früheres Ende zuerst, bei gleichem Tag fest → gerechnet → ungefähr, ohne Tag am Ende
   {
@@ -60,7 +63,7 @@ async function ratsuchende(ref) {
     ref.schritt('rs 4b: offene Fristen für das Klient-Blatt', JSON.stringify(o, null, 1));
     gleich('offeneTexte: Reihenfolge', o.map((x) => x.id), ['b1', 'b3', 'b2', 'b4', 'n1', 'n2']);
   }
-  check('[kette-bild-ordner] Liste: offene mit Tag nach Ende sortiert, offene ohne Tag am Ende, erledigte getrennt', ids.length === 13 && /Erledigtes/.test(A.txt('ordnerFristen')), ids);
+  check('[kette-bild-ordner] Liste: offene mit Tag nach Ende sortiert, offene ohne Tag am Ende, erledigte getrennt', ids.length === 14 && /Erledigtes/.test(A.txt('ordnerFristen')), ids);
   // Erledigt + Rückgängig
   const z = eintrag(A, 'Zahlen');
   A.klick(knopfIn(z, 'Erledigt')); await warte(10);

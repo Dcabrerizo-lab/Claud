@@ -149,13 +149,19 @@ async function privat(ref, lic) {
     A.setze('pf-pgb', String(pg + 1), 'change'); await warte(10);
     check('[kette-bild-pflege] privat: keine Warnung bei Abstand 1', !/So ein großer Unterschied/.test(A.txt('pf-erg')));
     A.setze('pf-pgb', '4', 'change'); }
+  // „Wer schreibt?“ gehört zum Absender: eine Angehörige schreibt auch den nächsten Brief im Namen der gepflegten Person (Prüfer #364)
+  A.klick($('pf-wer-v')); fire(A, $('pf-wer-v'), 'change'); A.setze('pf-gepflegt', 'Erna Beispiel');
+  A.klick($('pf-art-h')); fire(A, $('pf-art-h'), 'change');
   A.klick($('pf-leeren')); await warte(20);
   ref.schritt('privat 13: geleert', pflegeBild(A));
+  check('[kette-bild-pflege-rest] „Alles leeren“: „Wer schreibt?“ und gepflegte Person bleiben, Art zurück auf Widerspruch', $('pf-wer-v').checked && $('pf-gepflegt').value === 'Erna Beispiel' && $('pf-art-w').checked && A.txt('pf-copy-msg') === '', [$('pf-wer-v').checked, $('pf-gepflegt').value, $('pf-art-w').checked]);
   check('[kette-bild-pflege-rest] privat: „Alles leeren“ entfernt Werte, Karten, Schreiben, Frist und die Angaben des Briefs (Kasse, Datum, Nummer)', $('pf-wid-liste').children.length === 0 && $('pf-wid-text').hidden && $('pf-wid-text').value === '' && $('pf-1.1').value === '' && $('pf-datum').value === '' && $('pf-kasse').value === '' && $('pf-vnr').value === '' && A.txt('pf-frist') === '' && $('pf-ber').hidden, [$('pf-wid-liste').children.length, $('pf-datum').value, $('pf-kasse').value, A.txt('pf-frist')]);
   // Fehlerart „Rest des vorigen Briefs“: nach dem Leeren von Hand eintragen → das Schreiben enthält nichts vom vorigen Brief
   A.setze('pf-datum', '2026-12-01', 'change'); A.klick($('pf-wid-mach')); await warte(10);
   check('[kette-bild-pflege-rest] privat: nach dem Leeren kein Rest im Schreiben (keine Kasse, keine Nummer, Frist aus dem neuen Datum)', !/Muster-Pflegekasse|X999999999/.test($('pf-wid-text').value) && /Widerspruch bis 05\.01\.2027/.test(A.txt('pf-frist')), [A.txt('pf-frist'), $('pf-wid-text').value.slice(0, 300)]);
   ref.schritt('privat 13b: nach dem Leeren von Hand Datum 01.12.2026', pflegeBild(A));
+  check('[kette-bild-pflege-rest] zweiter Brief der Angehörigen: im Namen der gepflegten Person (nicht Ich-Form der gepflegten Person), Vollmacht-Hinweis', /Erna Beispiel/.test($('pf-wid-text').value) && /Vollmacht/.test(A.txt('pf-frist')), [$('pf-wid-text').value.slice(0, 400), A.txt('pf-frist')]);
+  A.klick($('pf-wer-s')); fire(A, $('pf-wer-s'), 'change'); A.setze('pf-gepflegt', '');
   A.klick($('pf-beispiel')); await warte(20);
   ref.schritt('privat 13c: Beispiel-Gutachten', pflegeBild(A));
   check('[kette-bild-pflege] privat: Beispiel-Gutachten ergibt Pflegegrad 2 (wie im Beispiel)', /Pflegegrad 2/.test(A.txt($('pf-erg').querySelector('.big'))), A.txt('pf-erg').slice(0, 200));
