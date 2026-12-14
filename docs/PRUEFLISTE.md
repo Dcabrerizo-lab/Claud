@@ -1254,6 +1254,7 @@ Betrifft SoLo Start (ausgeliefert). Nur mit gültiger Lizenz im Beratungsmodus, 
 | Gesperrter Fall: kein Name und keine Frist aus seinen Angaben, „erst entsperren“, „Gesperrt“; Antippen öffnet das PIN-Feld | ✓ | `bw-faelle-gesperrt` |
 | Suche (Groß/klein egal, keine Treffer, × und Esc leeren); Schalter „nur Kürzel“ (bleibt nach Neustart, „Alles löschen“ setzt zurück) | ✓ | `bw-faelle-suche`, `bw-faelle-kuerzel` |
 | Kurzzugriffe (Leistungs-Check, Brief einlesen, Pflege, Ausfüllhilfe, Statistik nur wenn an, Lizenz); Menü „Hilfe“; Hinweis „Beratungsmodus · Stelle“ hell im Kopf statt Balken | ✓ | `bw-faelle-werkzeuge`, `bw-faelle-nav` |
+| Fall-Knöpfe: Bildschirmleser-Name beginnt mit dem sichtbaren Text (kein aria-label, „Fall öffnen:“ nur für Bildschirmleser, Leerzeichen vor „geöffnet“; axe label-content-name-mismatch) | ✓ | `bw-faelle-name` |
 | Layout: Handy Leiste unten unverändert, ab 768 px Menüzeile oben, Beratungsmodus ab 1024 px Menü links (Arabisch rechts), Startseite zentriert; kein seitliches Scrollen, Knöpfe ≥ 44 px, Schrift 200 % | ✓ | `layout` |
 | Prüfer-Fund 6 (13.12.2026): Beim Ausschalten wird der laufende Check vorher noch gezählt, danach nichts mehr | ✓ | `stat-aus-abschluss` |
 | Prüfer-Fund 7 (13.12.2026): Leistung zählt je Vorgang und Monat einmal, auch bei ja → nein → ja über Vorgangswechsel und Neustart; Merker nur als Prüfsumme (Gerätekennung + Vorgangs-ID + Code), nur laufender Monat, nie im Export | ✓ | `stat-merker` |
