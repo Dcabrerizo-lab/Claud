@@ -329,6 +329,27 @@
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 0,
    "grund": "neuZeichnen: läuft nur mit gesetztem ctx (bereit()); die App gibt ctx.neu immer mit. „ctx || ctx.neu“ ruft dieselbe Funktion (Fehler würden im try aufgefangen)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (beimStart && meta.tage > 0 && uhrVor() && opt.sprung) {",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Aus „meta.tage > 0“ wird „> 1“: tage kann nur 0, 30 oder 90 sein (api.tage setzt nur diese Werte), beide Fassungen unterscheiden 0 und 30/90 gleich. Rückfrage beim Uhrsprung geprüft in test-kette-vorgaenge-schnittstelle."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!v || !gesp(v)) return Promise.resolve({ ok: false });",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "gOeffnen: Aus „!v || !gesp(v)“ wird „!v && !gesp(v)“. Für einen nicht gesperrten Vorgang läuft dann der Entschlüsselungsversuch, der ohne Sperrdaten scheitert und ebenfalls { ok: false } liefert; unbekannter Vorgang: weiterhin { ok: false } (beides geprüft in test-kette-vorgaenge-schnittstelle)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!key && a === id) klarDatenSchreiben();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "loeschen: Aus „!key && a === id“ wird „!key || a === id“. klarDatenSchreiben prüft selbst klarAktiv() (mit Geräte-PIN: entfernt nur Klartext, schreibt nichts); ohne Geräte-PIN schreibt es dieselben Angaben des geöffneten Vorgangs noch einmal. Kein Unterschied im Gerätespeicher (geprüft in test-kette-vorgaenge-schnittstelle)."
   }
  ]
 }

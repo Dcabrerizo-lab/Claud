@@ -144,18 +144,20 @@ async function weitere(ref, lic, rolle) {
 }
 
 // Elterngeld-Freibetrag (§ 10 Abs. 5 BEEG, vorschau.js mitEgFrei): Einkommen vor der Geburt unbekannt / 0 / 1.200 €, Basis- oder ElterngeldPlus,
-// Bescheid rechnet 0, 150 oder 300 € Elterngeld an. Bild des Ergebnisses je Fall; Regel: unbekannt → nie ein sicherer Grund, Hinweis „möglich“.
+// Bescheid rechnet 0, 120 oder 270 € Elterngeld an (300 € minus 30 € Pauschale; mit vollem Freibetrag 0, mit halbem 120). Bild des Ergebnisses je Fall; Regel: unbekannt → nie ein sicherer Grund, Hinweis „möglich“.
 async function elterngeld(ref) {
   const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
   const { $ } = A;
   A.w.__solo.lang('de');
   for (const [vor, art] of [['', 'basis'], ['0', 'basis'], ['1200', 'basis'], ['1200', 'plus'], ['', 'plus']]) {
     A.w.__solo.set(Object.assign({}, JC_STATE, { ek1Art: 'eg', ek1Netto: 300, ek1Brutto: 300, brutto: 300, netto: 300, egArt1: art, baby: 'da', egKinder: 1, egVor: vor }));
-    for (const eink of [0, 150, 300]) {
+    for (const eink of [0, 120, 270]) {
       A.lies(B.jc(Object.assign({}, JC_OK, { eink, ae: 202.68 }))); await warte(10); A.bestaetige('bs'); await warte(10);
       const erg = A.txt('bs-erg');
       ref.schritt(`elterngeld vor ${vor || 'unbekannt'} ${art}, Bescheid ${eink} €`, bild($('bs-erg')), 'eg');
-      if (vor === '') check(`[kette-bild-bescheid] Elterngeld vor unbekannt (${art}), Bescheid ${eink} €: Hinweis, dass SoLo den Freibetrag nicht sicher weiß`, /Ob das zutrifft, weiß SoLo nicht sicher/.test(erg), erg.slice(0, 300));
+      // vor der Geburt unbekannt: Bescheid mit oder ohne Freibetrag (Basis 0/270, Plus 120/270) passt, mit Hinweis „möglich“; nie „zu wenig“
+      const passend = art === 'basis' ? [0, 270] : [120, 270];
+      if (vor === '' && passend.includes(eink)) check(`[kette-bild-bescheid] Elterngeld vor unbekannt (${art}), Bescheid ${eink} €: Hinweis „Ob das zutrifft, weiß SoLo nicht sicher“, kein „zu wenig“`, /Ob das zutrifft, weiß SoLo nicht sicher/.test(erg) && !/zu wenig/i.test(erg), erg.slice(0, 400));
     }
   }
   check('[kette-bild-bescheid] Elterngeld: keine Skriptfehler', !A.errors.length, A.errors);

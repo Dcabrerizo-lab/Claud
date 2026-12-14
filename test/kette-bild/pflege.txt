@@ -6282,15 +6282,7 @@
 @@ 1339 -1 +1
 -     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 05.10.2026, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 05.10.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-=== privat 18: ohne Gutachten
-@@ 8 -5 +2
--       p#elMsg.el-banner.msg role="status" aria-live="polite"
--         "Erkannt: Pflegegutachten oder Bescheid der Pflegekasse. Die Bewertungen aus dem Text stehen unten; bitte jede mit dem Gutachten vergleichen."
--         br
--         button#elZuWerten.btn.primary
--           "Werte prüfen"
-+       p#elMsg.msg role="status" aria-live="polite"
-+         "Erkannt: Pflegegutachten oder Bescheid der Pflegekasse."
+=== privat 17b: Bereich 5 gelesen, Punkte passen
 @@ 41 -1 +1
 -             input#pp-mf-datum2 ="2026-10-05"
 +             input#pp-mf-datum3 ="2026-12-06"
@@ -6312,186 +6304,56 @@
 +               p.msg role="status"
 @@ 52 -1 +1
 -     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 05.10.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\n4.5.3     Messung und Deutung von Körperzuständen (Blutdruck)   3x wöchentlich   Durchführung durch den Sohn\n4.5.12    Besuche von Ärztinnen/Ärzten oder anderen medizinischen Einrichtungen   1x monatlich (Hausarzt)   Begleitung durch den Sohn\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 5,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
-+     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nIhr Antrag auf Leistungen der Pflegeversicherung vom {VORHER}\n\nSehr geehrte Frau Beispiel,\n\nder Medizinische Dienst hat Sie am {VORHER} begutachtet. Nach dem Gutachten erreichen Sie 10,00 Gesamtpunkte.\nEin Pflegegrad liegt erst ab 12,5 Gesamtpunkten vor (§ 15 SGB XI). Die Voraussetzungen für einen Pflegegrad sind\ndaher nicht erfüllt. Ihren Antrag lehnen wir deshalb ab.\n\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n"
-@@ 59 -1 +1
--       "47 von 48 Bewertungen erkannt, Pflegegrad 2 im Text gefunden. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren."
-+       "In diesem Text hat SoLo keine Bewertungen aus einem Gutachten gefunden."
-@@ 61 -6 +0
--       p
++     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 5,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
+@@ 62 -1 +1
 -         "Bereich 5 (Umgang mit Krankheit und Behandlung): 1 Zeilen gelesen, 2 nicht sicher gelesen. Bitte mit dem Gutachten vergleichen."
--       p
--         "Bitte nachsehen bei Modul 1: Gelesen wurden 5 Einzelpunkte und 2,5 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
--       p
--         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
-@@ 89 -1 +1
--           select#pf-pgb ="2"
-+           select#pf-pgb =""
-@@ 91 -1 +1
--           input#pf-harn [x]
-+           input#pf-harn [ ]
-@@ 102 -1 +1
--             "· 5 von 5 eingetragen"
-+             "· 0 von 5 eingetragen"
-@@ 113 -1 +1
--             select#pf-1.1 ="0"
-+             select#pf-1.1.pp-fehlt =""
-@@ 119 -1 +1
--             select#pf-1.2 ="0"
-+             select#pf-1.2.pp-fehlt =""
-@@ 125 -1 +1
--             select#pf-1.3 ="1"
-+             select#pf-1.3.pp-fehlt =""
-@@ 131 -1 +1
--             select#pf-1.4 ="1"
-+             select#pf-1.4.pp-fehlt =""
-@@ 137 -1 +1
--             select#pf-1.5 ="3"
-+             select#pf-1.5.pp-fehlt =""
-@@ 143 -1 +1
--             "· 11 von 11 eingetragen"
-+             "· 0 von 11 eingetragen"
-@@ 154 -1 +1
--             select#pf-2.1 ="0"
-+             select#pf-2.1.pp-fehlt =""
-@@ 160 -1 +1
--             select#pf-2.2 ="1"
-+             select#pf-2.2.pp-fehlt =""
-@@ 166 -1 +1
--             select#pf-2.3 ="2"
-+             select#pf-2.3.pp-fehlt =""
-@@ 172 -1 +1
--             select#pf-2.4 ="1"
-+             select#pf-2.4.pp-fehlt =""
-@@ 178 -1 +1
--             select#pf-2.5 ="1"
-+             select#pf-2.5.pp-fehlt =""
-@@ 184 -1 +1
--             select#pf-2.6 ="1"
-+             select#pf-2.6.pp-fehlt =""
-@@ 190 -1 +1
--             select#pf-2.7 ="1"
-+             select#pf-2.7.pp-fehlt =""
-@@ 196 -1 +1
--             select#pf-2.8 ="1"
-+             select#pf-2.8.pp-fehlt =""
-@@ 202 -1 +1
--             select#pf-2.9 ="0"
-+             select#pf-2.9.pp-fehlt =""
-@@ 208 -1 +1
--             select#pf-2.10 ="0"
-+             select#pf-2.10.pp-fehlt =""
-@@ 214 -1 +1
--             select#pf-2.11 ="0"
-+             select#pf-2.11.pp-fehlt =""
-@@ 220 -1 +1
--             "· 13 von 13 eingetragen"
-+             "· 0 von 13 eingetragen"
-@@ 231 -1 +1
--             select#pf-3.1 ="0"
-+             select#pf-3.1.pp-fehlt =""
-@@ 237 -1 +1
--             select#pf-3.2 ="1"
-+             select#pf-3.2.pp-fehlt =""
-@@ 243 -1 +1
--             select#pf-3.3 ="0"
-+             select#pf-3.3.pp-fehlt =""
-@@ 249 -1 +1
--             select#pf-3.4 ="0"
-+             select#pf-3.4.pp-fehlt =""
-@@ 255 -1 +1
--             select#pf-3.5 ="0"
-+             select#pf-3.5.pp-fehlt =""
-@@ 261 -1 +1
--             select#pf-3.6 ="0"
-+             select#pf-3.6.pp-fehlt =""
-@@ 267 -1 +1
--             select#pf-3.7 ="0"
-+             select#pf-3.7.pp-fehlt =""
-@@ 273 -1 +1
--             select#pf-3.8 ="0"
-+             select#pf-3.8.pp-fehlt =""
-@@ 279 -1 +1
--             select#pf-3.9 ="0"
-+             select#pf-3.9.pp-fehlt =""
-@@ 285 -1 +1
--             select#pf-3.10 ="1"
-+             select#pf-3.10.pp-fehlt =""
-@@ 291 -1 +1
--             select#pf-3.11 ="0"
-+             select#pf-3.11.pp-fehlt =""
-@@ 297 -1 +1
--             select#pf-3.12 ="0"
-+             select#pf-3.12.pp-fehlt =""
-@@ 303 -1 +1
--             select#pf-3.13 ="0"
-+             select#pf-3.13.pp-fehlt =""
-@@ 309 -1 +1
--             "· 13 von 13 eingetragen"
-+             "· 1 von 13 eingetragen"
-@@ 320 -1 +1
--             select#pf-4.1 ="0"
-+             select#pf-4.1.pp-fehlt =""
-@@ 326 -1 +1
--             select#pf-4.2 ="0"
-+             select#pf-4.2.pp-fehlt =""
-@@ 332 -1 +1
--             select#pf-4.3 ="2"
-+             select#pf-4.3.pp-fehlt =""
-@@ 338 -1 +1
--             select#pf-4.4 ="3"
-+             select#pf-4.4.pp-fehlt =""
-@@ 344 -1 +1
--             select#pf-4.5 ="1"
-+             select#pf-4.5.pp-fehlt =""
-@@ 350 -1 +1
--             select#pf-4.6 ="2"
-+             select#pf-4.6.pp-fehlt =""
-@@ 356 -1 +1
--             select#pf-4.7 ="1"
-+             select#pf-4.7.pp-fehlt =""
-@@ 362 -1 +1
--             select#pf-4.8 ="0"
-+             select#pf-4.8.pp-fehlt =""
-@@ 368 -1 +1
--             select#pf-4.9 ="0"
-+             select#pf-4.9.pp-fehlt =""
-@@ 374 -1 +1
--             select#pf-4.10 ="1"
-+             select#pf-4.10.pp-fehlt =""
-@@ 380 -1 +1
--             select#pf-4.11 ="2"
-+             select#pf-4.11 =""
-@@ 386 -1 +1
--             select#pf-4.12 ="0"
-+             select#pf-4.12 =""
-@@ 398 -1 +1
--             "· 1 von 15 eingetragen"
-+             "· 0 von 15 eingetragen"
-@@ 420 -1 +1
--             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
-+             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
-@@ 549 -1 +1
--             "· 6 von 6 eingetragen"
-+             "· 0 von 6 eingetragen"
-@@ 560 -1 +1
--             select#pf-6.1 ="2"
-+             select#pf-6.1.pp-fehlt =""
-@@ 566 -1 +1
--             select#pf-6.2 ="0"
-+             select#pf-6.2.pp-fehlt =""
-@@ 572 -1 +1
--             select#pf-6.3 ="1"
-+             select#pf-6.3.pp-fehlt =""
-@@ 578 -1 +1
--             select#pf-6.4 ="2"
-+             select#pf-6.4.pp-fehlt =""
-@@ 584 -1 +1
--             select#pf-6.5 ="0"
-+             select#pf-6.5.pp-fehlt =""
-@@ 590 -1 +1
--             select#pf-6.6 ="1"
-+             select#pf-6.6.pp-fehlt =""
-@@ 593 -101 +5
++         "Bereich 5 (Umgang mit Krankheit und Behandlung): 1 Zeilen gelesen, 0 nicht sicher gelesen. Bitte mit dem Gutachten vergleichen."
+@@ 1290 -5 +2
+-         input#pf-datum ="2026-10-05"
+-         div#pf-zugang-box.pp-zugang
+-           label data-t="bp.vb.zugang"
+-             "Tag, an dem der Brief wirklich ankam (falls später)"
+-           input#pf-zugang ="2026-11-24"
++         input#pf-datum ="2026-12-06"
++         div#pf-zugang-box.pp-zugang [versteckt]
+@@ 1299 -8 +1
+-     p#pf-frist.frist.small role="status"
+-       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 24.12.2026."
+-     div#pf-merken.fri-merken
+-       button.btn.fri-merken-btn.ghost.klein
+-         "Frist merken"
+-       p#friMerkenT6.muted.small
+-         "Die Frist kommt in „Mein Ordner“."
+-       p.msg role="status"
++     p#pf-frist.small role="status"
+@@ 1309 -1 +1
+-     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 05.10.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
++     textarea#pf-wid-text readonly [versteckt]
+@@ 1311 -11 +2
+-       button#pf-wid-copy.btn
+-         "Text kopieren"
+-     div.schreiben-aus
+-       div.btns
+-         button.btn.primary data-t="f.print" data-aus="drucken"
+-           "Drucken"
+-         button.btn data-t="f.share"
+-           "Teilen"
+-       p.small role="status"
+-       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
+-         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
++       button#pf-wid-copy.btn [versteckt]
++     div.schreiben-aus [versteckt]
+=== privat 17c: Bereich 5 gelesen, Punkte passen nicht
+@@ 41 -1 +1
+-             input#pp-mf-datum3 ="2026-12-06"
++             input#pp-mf-datum4 ="2026-12-06"
+@@ 53 -1 +1
+-               p#friMerkenT7.muted.small
++               p#friMerkenT8.muted.small
+@@ 63 -1 +1
+-     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 5,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
++     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 10,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
+@@ 604 -132 +16
 -     h2
 -       "Ergebnis: das sagt das Gutachten"
 -     p
@@ -6593,17 +6455,269 @@
 -     div.opt
 -       strong
 -         "Möglichkeit 1: eine Bewertung anders"
-+     div.pf-luecke.warn role="note"
-+       h2
-+         "Es fehlen noch Bewertungen"
-+       p
-+         "Nicht gelesene Bewertungen: 45. Bitte aus dem Gutachten eintragen:"
-@@ 696 -5 +13
+-       ul
+-         li
 -           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
 -     div.opt
 -       strong
 -         "Möglichkeit 2: eine Bewertung anders"
 -       ul
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
+-     div.opt
+-       strong
+-         "Möglichkeit 3: eine Bewertung anders"
+-       ul
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+-     p.muted.small
+-       "Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person."
+-     details [zu]
+-       summary
+-         "So rechnet die Pflegekasse"
+-       ul
+-         li
+-           "Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte."
+-         li
+-           "Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten."
+-         li
+-           "Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere."
+-         li
+-           "Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5."
+-         li
+-           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
++     div.pf-m5-offen.warn role="note"
++       h2
++         "Bereich 5 bitte prüfen"
++       p
++         "Bereich 5 heißt im Gutachten „Modul 5“: Umgang mit Krankheit und Behandlung, zum Beispiel Medikamente, Verbände und Arztbesuche."
++       p
++         "Im Gutachten stehen für Modul 5 10 gewichtete Punkte. Mit den Angaben unten sind es 5."
++       p
++         "Bitte im Gutachten bei Modul 5 nachsehen. Dann unten im Bereich 5 eintragen: Wie oft ist Hilfe nötig? Steht dort nichts, bleibt der Bereich leer."
++       p
++         "Erst danach zeigt SoLo ein Ergebnis. Ohne Bereich 5 wären die Punkte zu niedrig."
++       p
++         "5.16 (Diät oder ärztliche Anweisungen einhalten) liest SoLo nicht. Bitte auch diese Bewertung aus dem Gutachten eintragen."
++       div.btns
++         button#pf-m5-ok.btn.primary
++           "Bereich 5 stimmt jetzt"
+@@ 1253 -6 +2
+-       div.opt
+-         p
+-           "Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist."
+-         div.btns
+-           button#pf-eigen-start.btn.primary
+-             "Pflegegrad selbst einschätzen"
++       p
++         "Bitte zuerst die fehlenden Bewertungen eintragen."
+=== privat 18: ohne Gutachten
+@@ 8 -5 +2
+-       p#elMsg.el-banner.msg role="status" aria-live="polite"
+-         "Erkannt: Pflegegutachten oder Bescheid der Pflegekasse. Die Bewertungen aus dem Text stehen unten; bitte jede mit dem Gutachten vergleichen."
+-         br
+-         button#elZuWerten.btn.primary
+-           "Werte prüfen"
++       p#elMsg.msg role="status" aria-live="polite"
++         "Erkannt: Pflegegutachten oder Bescheid der Pflegekasse."
+@@ 41 -1 +1
+-             input#pp-mf-datum4 ="2026-12-06"
++             input#pp-mf-datum5 ="2026-12-06"
+@@ 53 -1 +1
+-               p#friMerkenT8.muted.small
++               p#friMerkenT9.muted.small
+@@ 63 -1 +1
+-     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 10,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
++     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nIhr Antrag auf Leistungen der Pflegeversicherung vom {VORHER}\n\nSehr geehrte Frau Beispiel,\n\nder Medizinische Dienst hat Sie am {VORHER} begutachtet. Nach dem Gutachten erreichen Sie 10,00 Gesamtpunkte.\nEin Pflegegrad liegt erst ab 12,5 Gesamtpunkten vor (§ 15 SGB XI). Die Voraussetzungen für einen Pflegegrad sind\ndaher nicht erfüllt. Ihren Antrag lehnen wir deshalb ab.\n\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n"
+@@ 70 -1 +1
+-       "47 von 48 Bewertungen erkannt, Pflegegrad 2 im Text gefunden. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren."
++       "In diesem Text hat SoLo keine Bewertungen aus einem Gutachten gefunden."
+@@ 72 -6 +0
+-       p
+-         "Bereich 5 (Umgang mit Krankheit und Behandlung): 1 Zeilen gelesen, 0 nicht sicher gelesen. Bitte mit dem Gutachten vergleichen."
+-       p
+-         "Bitte nachsehen bei Modul 1: Gelesen wurden 5 Einzelpunkte und 2,5 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
+-       p
+-         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
+@@ 100 -1 +1
+-           select#pf-pgb ="2"
++           select#pf-pgb =""
+@@ 102 -1 +1
+-           input#pf-harn [x]
++           input#pf-harn [ ]
+@@ 113 -1 +1
+-             "· 5 von 5 eingetragen"
++             "· 0 von 5 eingetragen"
+@@ 124 -1 +1
+-             select#pf-1.1 ="0"
++             select#pf-1.1.pp-fehlt =""
+@@ 130 -1 +1
+-             select#pf-1.2 ="0"
++             select#pf-1.2.pp-fehlt =""
+@@ 136 -1 +1
+-             select#pf-1.3 ="1"
++             select#pf-1.3.pp-fehlt =""
+@@ 142 -1 +1
+-             select#pf-1.4 ="1"
++             select#pf-1.4.pp-fehlt =""
+@@ 148 -1 +1
+-             select#pf-1.5 ="3"
++             select#pf-1.5.pp-fehlt =""
+@@ 154 -1 +1
+-             "· 11 von 11 eingetragen"
++             "· 0 von 11 eingetragen"
+@@ 165 -1 +1
+-             select#pf-2.1 ="0"
++             select#pf-2.1.pp-fehlt =""
+@@ 171 -1 +1
+-             select#pf-2.2 ="1"
++             select#pf-2.2.pp-fehlt =""
+@@ 177 -1 +1
+-             select#pf-2.3 ="2"
++             select#pf-2.3.pp-fehlt =""
+@@ 183 -1 +1
+-             select#pf-2.4 ="1"
++             select#pf-2.4.pp-fehlt =""
+@@ 189 -1 +1
+-             select#pf-2.5 ="1"
++             select#pf-2.5.pp-fehlt =""
+@@ 195 -1 +1
+-             select#pf-2.6 ="1"
++             select#pf-2.6.pp-fehlt =""
+@@ 201 -1 +1
+-             select#pf-2.7 ="1"
++             select#pf-2.7.pp-fehlt =""
+@@ 207 -1 +1
+-             select#pf-2.8 ="1"
++             select#pf-2.8.pp-fehlt =""
+@@ 213 -1 +1
+-             select#pf-2.9 ="0"
++             select#pf-2.9.pp-fehlt =""
+@@ 219 -1 +1
+-             select#pf-2.10 ="0"
++             select#pf-2.10.pp-fehlt =""
+@@ 225 -1 +1
+-             select#pf-2.11 ="0"
++             select#pf-2.11.pp-fehlt =""
+@@ 231 -1 +1
+-             "· 13 von 13 eingetragen"
++             "· 0 von 13 eingetragen"
+@@ 242 -1 +1
+-             select#pf-3.1 ="0"
++             select#pf-3.1.pp-fehlt =""
+@@ 248 -1 +1
+-             select#pf-3.2 ="1"
++             select#pf-3.2.pp-fehlt =""
+@@ 254 -1 +1
+-             select#pf-3.3 ="0"
++             select#pf-3.3.pp-fehlt =""
+@@ 260 -1 +1
+-             select#pf-3.4 ="0"
++             select#pf-3.4.pp-fehlt =""
+@@ 266 -1 +1
+-             select#pf-3.5 ="0"
++             select#pf-3.5.pp-fehlt =""
+@@ 272 -1 +1
+-             select#pf-3.6 ="0"
++             select#pf-3.6.pp-fehlt =""
+@@ 278 -1 +1
+-             select#pf-3.7 ="0"
++             select#pf-3.7.pp-fehlt =""
+@@ 284 -1 +1
+-             select#pf-3.8 ="0"
++             select#pf-3.8.pp-fehlt =""
+@@ 290 -1 +1
+-             select#pf-3.9 ="0"
++             select#pf-3.9.pp-fehlt =""
+@@ 296 -1 +1
+-             select#pf-3.10 ="1"
++             select#pf-3.10.pp-fehlt =""
+@@ 302 -1 +1
+-             select#pf-3.11 ="0"
++             select#pf-3.11.pp-fehlt =""
+@@ 308 -1 +1
+-             select#pf-3.12 ="0"
++             select#pf-3.12.pp-fehlt =""
+@@ 314 -1 +1
+-             select#pf-3.13 ="0"
++             select#pf-3.13.pp-fehlt =""
+@@ 320 -1 +1
+-             "· 13 von 13 eingetragen"
++             "· 1 von 13 eingetragen"
+@@ 331 -1 +1
+-             select#pf-4.1 ="0"
++             select#pf-4.1.pp-fehlt =""
+@@ 337 -1 +1
+-             select#pf-4.2 ="0"
++             select#pf-4.2.pp-fehlt =""
+@@ 343 -1 +1
+-             select#pf-4.3 ="2"
++             select#pf-4.3.pp-fehlt =""
+@@ 349 -1 +1
+-             select#pf-4.4 ="3"
++             select#pf-4.4.pp-fehlt =""
+@@ 355 -1 +1
+-             select#pf-4.5 ="1"
++             select#pf-4.5.pp-fehlt =""
+@@ 361 -1 +1
+-             select#pf-4.6 ="2"
++             select#pf-4.6.pp-fehlt =""
+@@ 367 -1 +1
+-             select#pf-4.7 ="1"
++             select#pf-4.7.pp-fehlt =""
+@@ 373 -1 +1
+-             select#pf-4.8 ="0"
++             select#pf-4.8.pp-fehlt =""
+@@ 379 -1 +1
+-             select#pf-4.9 ="0"
++             select#pf-4.9.pp-fehlt =""
+@@ 385 -1 +1
+-             select#pf-4.10 ="1"
++             select#pf-4.10.pp-fehlt =""
+@@ 391 -1 +1
+-             select#pf-4.11 ="2"
++             select#pf-4.11 =""
+@@ 397 -1 +1
+-             select#pf-4.12 ="0"
++             select#pf-4.12 =""
+@@ 409 -1 +1
+-             "· 1 von 15 eingetragen"
++             "· 0 von 15 eingetragen"
+@@ 431 -1 +1
+-             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
++             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
+@@ 560 -1 +1
+-             "· 6 von 6 eingetragen"
++             "· 0 von 6 eingetragen"
+@@ 571 -1 +1
+-             select#pf-6.1 ="2"
++             select#pf-6.1.pp-fehlt =""
+@@ 577 -1 +1
+-             select#pf-6.2 ="0"
++             select#pf-6.2.pp-fehlt =""
+@@ 583 -1 +1
+-             select#pf-6.3 ="1"
++             select#pf-6.3.pp-fehlt =""
+@@ 589 -1 +1
+-             select#pf-6.4 ="2"
++             select#pf-6.4.pp-fehlt =""
+@@ 595 -1 +1
+-             select#pf-6.5 ="0"
++             select#pf-6.5.pp-fehlt =""
+@@ 601 -1 +1
+-             select#pf-6.6 ="1"
++             select#pf-6.6.pp-fehlt =""
+@@ 604 -1 +1
+-     div.pf-m5-offen.warn role="note"
++     div.pf-luecke.warn role="note"
+@@ 606 -1 +1
+-         "Bereich 5 bitte prüfen"
++         "Es fehlen noch Bewertungen"
+@@ 608 -1 +47
+-         "Bereich 5 heißt im Gutachten „Modul 5“: Umgang mit Krankheit und Behandlung, zum Beispiel Medikamente, Verbände und Arztbesuche."
++         "Nicht gelesene Bewertungen: 45. Bitte aus dem Gutachten eintragen:"
++       ul
++         li
 +           strong
 +             "Bereich 1: Sich bewegen"
 +           ul
@@ -6617,42 +6731,22 @@
 +               "1.4 In der Wohnung von Raum zu Raum gehen"
 +             li
 +               "1.5 Eine Treppe zwischen zwei Stockwerken gehen"
-@@ 702 -5 +4
--           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
--     div.opt
--       strong
--         "Möglichkeit 3: eine Bewertung anders"
--       ul
++         li
 +           strong
 +             "Bereich 2: Verstehen, Erinnern, Sprechen"
 +           span
 +             "· 11 Bewertungen"
-@@ 708 -7 +4
--           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
--     p.muted.small
--       "Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person."
--     details [zu]
--       summary
--         "So rechnet die Pflegekasse"
--       ul
++         li
 +           strong
 +             "Bereich 3: Verhalten und Gefühle"
 +           span
 +             "· 13 Bewertungen"
-@@ 716 -1 +4
--           "Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte."
++         li
 +           strong
 +             "Bereich 4: Sich selbst versorgen"
 +           span
 +             "· 10 Bewertungen"
-@@ 718 -7 +17
--           "Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten."
--         li
--           "Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere."
--         li
--           "Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5."
--         li
--           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
++         li
 +           strong
 +             "Bereich 6: Tagesablauf und Kontakte"
 +           ul
@@ -6668,9 +6762,19 @@
 +               "6.5 Mit Menschen in der Nähe umgehen, z. B. mit Besuch"
 +             li
 +               "6.6 Kontakt zu Freunden und Verwandten halten, z. B. telefonieren"
-+       p
+@@ 610 -10 +1
+-         "Im Gutachten stehen für Modul 5 10 gewichtete Punkte. Mit den Angaben unten sind es 5."
+-       p
+-         "Bitte im Gutachten bei Modul 5 nachsehen. Dann unten im Bereich 5 eintragen: Wie oft ist Hilfe nötig? Steht dort nichts, bleibt der Bereich leer."
+-       p
+-         "Erst danach zeigt SoLo ein Ergebnis. Ohne Bereich 5 wären die Punkte zu niedrig."
+-       p
+-         "5.16 (Diät oder ärztliche Anweisungen einhalten) liest SoLo nicht. Bitte auch diese Bewertung aus dem Gutachten eintragen."
+-       div.btns
+-         button#pf-m5-ok.btn.primary
+-           "Bereich 5 stimmt jetzt"
 +         "Erst danach zeigt SoLo ein Ergebnis. Mit leeren Bewertungen wären die Punkte zu niedrig."
-@@ 743 -46 +3
+@@ 638 -46 +3
 -             "5 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 5 von 10 möglichen Punkten."
 -           div.krit
 -             span.pkt
@@ -6720,7 +6824,7 @@
 +             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 10 möglichen Punkten."
 +           p.muted.small
 +             "Noch keine Bewertung eingetragen."
-@@ 793 -100 +3
+@@ 688 -100 +3
 -             "8 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten. Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser."
 -           div.krit
 -             span.pkt
@@ -6824,7 +6928,7 @@
 +             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 15 möglichen Punkten. Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser."
 +           p.muted.small
 +             "Noch keine Bewertung eingetragen."
-@@ 897 -118 +3
+@@ 792 -118 +3
 -             "2 Punkte. Das gilt als geringe Beeinträchtigung und bringt 3,75 von 15 möglichen Punkten. Zählt nicht, weil der Bereich „Verstehen, Erinnern, Sprechen“ höher ist. Es zählt nur der höhere von beiden."
 -           div.krit
 -             span.pkt
@@ -6946,10 +7050,10 @@
 +             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 15 möglichen Punkten. Zählt nicht, weil der Bereich „Verstehen, Erinnern, Sprechen“ höher ist. Es zählt nur der höhere von beiden."
 +           p.muted.small
 +             "Noch keine Bewertung eingetragen."
-@@ 1019 -1 +1
+@@ 914 -1 +1
 -             "13 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 20 von 40 möglichen Punkten."
 +             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 40 möglichen Punkten."
-@@ 1024 -108 +0
+@@ 919 -108 +0
 -               "Hände, Gesicht, Hals, Arme, Brust und Bauch waschen"
 -             span.stufe
 -               "Im Gutachten: „selbständig“"
@@ -7058,7 +7162,7 @@
 -             span.pkt
 -               "0 Punkte"
 -             strong
-@@ 1141 -8 +3
+@@ 1036 -8 +3
 -             "1 Punkt. Das gilt als geringe Beeinträchtigung und bringt 5 von 20 möglichen Punkten."
 -           div.krit
 -             span.pkt
@@ -7070,7 +7174,7 @@
 +             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 20 möglichen Punkten."
 +           p.muted.small
 +             "Keine Hilfe eingetragen."
-@@ 1153 -55 +3
+@@ 1048 -55 +3
 -             "6 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten."
 -           div.krit
 -             span.pkt
@@ -7129,56 +7233,12 @@
 +             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 15 möglichen Punkten."
 +           p.muted.small
 +             "Noch keine Bewertung eingetragen."
-@@ 1242 -6 +2
--       div.opt
--         p
--           "Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist."
--         div.btns
--           button#pf-eigen-start.btn.primary
--             "Pflegegrad selbst einschätzen"
-+       p
-+         "Bitte zuerst die fehlenden Bewertungen eintragen."
-@@ 1282 -1 +1
+@@ 1173 -1 +1
 -         input#pf-kasse ="Muster-Pflegekasse"
 +         input#pf-kasse.pp-erkannt ="Muster-Pflegekasse"
-@@ 1286 -1 +1
+@@ 1177 -1 +1
 -         input#pf-vnr ="X999999999"
 +         input#pf-vnr.pp-erkannt ="X999999999"
-@@ 1290 -5 +2
--         input#pf-datum ="2026-10-05"
--         div#pf-zugang-box.pp-zugang
--           label data-t="bp.vb.zugang"
--             "Tag, an dem der Brief wirklich ankam (falls später)"
--           input#pf-zugang ="2026-11-24"
-+         input#pf-datum ="2026-12-06"
-+         div#pf-zugang-box.pp-zugang [versteckt]
-@@ 1299 -8 +1
--     p#pf-frist.frist.small role="status"
--       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 24.12.2026."
--     div#pf-merken.fri-merken
--       button.btn.fri-merken-btn.ghost.klein
--         "Frist merken"
--       p#friMerkenT6.muted.small
--         "Die Frist kommt in „Mein Ordner“."
--       p.msg role="status"
-+     p#pf-frist.small role="status"
-@@ 1309 -1 +1
--     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 05.10.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-+     textarea#pf-wid-text readonly [versteckt]
-@@ 1311 -11 +2
--       button#pf-wid-copy.btn
--         "Text kopieren"
--     div.schreiben-aus
--       div.btns
--         button.btn.primary data-t="f.print" data-aus="drucken"
--           "Drucken"
--         button.btn data-t="f.share"
--           "Teilen"
--       p.small role="status"
--       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
--         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
-+       button#pf-wid-copy.btn [versteckt]
-+     div.schreiben-aus [versteckt]
 === privat 18: Einladung zur Begutachtung
 @@ 1 -808 +1
 - section#p-pflege.pp-teil data-offen="1"
@@ -7218,7 +7278,7 @@
 -           div.field
 -             label
 -               "Datum des Bescheids (steht oben rechts im Brief)"
--             input#pp-mf-datum3 ="2026-12-06"
+-             input#pp-mf-datum5 ="2026-12-06"
 -           div aria-live="polite"
 -             div.frist role="note"
 -               p.frist-wann tabindex="-1"
@@ -7230,7 +7290,7 @@
 -             div.fri-merken
 -               button.btn.fri-merken-btn.ghost.klein
 -                 "Frist merken"
--               p#friMerkenT7.muted.small
+-               p#friMerkenT9.muted.small
 -                 "Die Frist kommt in „Mein Ordner“."
 -               p.msg role="status"
 -     details.mehr [zu]
@@ -8030,7 +8090,7 @@
 +           div.field
 +             label
 +               "Datum des Bescheids (steht oben rechts im Brief)"
-+             input#pp-mf-datum4 ="2026-12-06"
++             input#pp-mf-datum6 ="2026-12-06"
 +           div aria-live="polite"
 +             div.frist role="note"
 +               p.frist-wann tabindex="-1"
@@ -8042,7 +8102,7 @@
 +             div.fri-merken
 +               button.btn.fri-merken-btn.ghost.klein
 +                 "Frist merken"
-+               p#friMerkenT8.muted.small
++               p#friMerkenT10.muted.small
 +                 "Die Frist kommt in „Mein Ordner“."
 +               p.msg role="status"
 +     details.mehr [zu]
@@ -8819,7 +8879,7 @@
 -           div.field
 -             label
 -               "Datum des Bescheids (steht oben rechts im Brief)"
--             input#pp-mf-datum4 ="2026-12-06"
+-             input#pp-mf-datum6 ="2026-12-06"
 -           div aria-live="polite"
 -             div.frist role="note"
 -               p.frist-wann tabindex="-1"
@@ -8831,7 +8891,7 @@
 -             div.fri-merken
 -               button.btn.fri-merken-btn.ghost.klein
 -                 "Frist merken"
--               p#friMerkenT8.muted.small
+-               p#friMerkenT10.muted.small
 -                 "Die Frist kommt in „Mein Ordner“."
 -               p.msg role="status"
 @@ 60 -1 +1
