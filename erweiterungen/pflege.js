@@ -138,6 +138,14 @@ const Pflege = (function () {
     return g;
   }
   const r2 = (x) => Math.round(x * 100) / 100;
+  // Grenzen der Pflegegrade für Skalen und Texte (Fable-Nachprüfung 14.12.2026, Fehlerart „Grad-/Grenzangaben bei Kindern bis 18 Monate“, ERNST):
+  // Für Kinder bis 18 Monate gibt es keinen Pflegegrad 1; ab 12,5 Punkten Pflegegrad 2 … ab 70 Pflegegrad 5 (§ 15 Abs. 7 SGB XI), die 90er-Grenze entfällt.
+  // Ergebnis: [{ ab, pg }] – jede Skala und jeder Grenzen-Text nimmt die Werte von hier, nie fest „PG 1 … PG 5“.
+  function grenzen(saeugling) {
+    const out = [];
+    for (const x of GRAD_AB) { const g = grad(x, !!saeugling); if (!out.length || g > out[out.length - 1].pg) out.push({ ab: x, pg: g }); }
+    return out;
+  }
 
   // ---------------------------------------------------------------
   // Modul 5: Häufigkeiten. Exakt in ganzen Zahlen gerechnet (1 Tag = 210 Einheiten, weil 7 und 30 darin aufgehen)
@@ -440,6 +448,14 @@ const Pflege = (function () {
     'Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5.',
     'Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts.'
   ];
+  // Kinder bis 18 Monate: eigener Satz zu den Grenzen statt Satz 4 (Fable-Nachprüfung 14.12.2026); Satz 2 und 3 betreffen Bereiche, die bei ihnen nicht zählen
+  const SO_GEHTS_SAEUGLING = [
+    SO_GEHTS[0],
+    'Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt.',
+    'Ab 12,5 Punkten gibt es Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4 und ab 70 Pflegegrad 5. Das ist eine Stufe höher als bei älteren Kindern und Erwachsenen (§ 15 Abs. 7 SGB XI).',
+    SO_GEHTS[4]
+  ];
+  const soGehts = (saeugling) => (saeugling ? SO_GEHTS_SAEUGLING : SO_GEHTS);
   function fmt(x) { return String(r2(x)).replace('.', ','); }
 
   // Pflegegeld und Entlastungsbetrag aus den SoLo-Regeln (gleiche Werte wie in der App)
@@ -448,6 +464,6 @@ const Pflege = (function () {
     return { pflegegeld: pg >= 2 ? p.geld[pg] : 0, entlastung: pg >= 1 ? p.entlastung : 0 };
   }
 
-  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus, ALTER_OFFEN };
+  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, SO_GEHTS_SAEUGLING, soGehts, grenzen, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus, ALTER_OFFEN };
 })();
 if (typeof module !== 'undefined') module.exports = Pflege;

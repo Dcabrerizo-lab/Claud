@@ -251,7 +251,8 @@ const PflegeAssistent = (function () {
         h('li', {}, h('button', { type: 'button', class: 'linkbtn pa-aendern', text: T('erg.aendern', 'Antworten ändern ›'), onclick: zurueck }))));
       // Zum Aufklappen: Punkte je Bereich
       const bar = h('div', { class: 'pa-bar', 'aria-hidden': 'true' }, h('div', { class: 'pa-fill', style: `width:${Math.min(100, r.gesamt)}%` }));
-      P.GRAD_AB.forEach((x, i) => bar.append(h('div', { class: 'pa-mark', style: `left:${x}%` }, h('span', { text: `PG ${i + 1}` }))));
+      // Kinder bis 18 Monate: Marken PG 2 … PG 5, keine 90er-Marke (P.grenzen; Fable-Nachprüfung 14.12.2026)
+      P.grenzen(r.saeugling).forEach((x) => bar.append(h('div', { class: 'pa-mark', style: `left:${x.ab}%` }, h('span', { text: `PG ${x.pg}` }))));
       const tb = h('tbody', {}, [1, 2, 3, 4, 5, 6].map((m) => { const mo = r.module[m], zaehlt = !(m === 2 || m === 3) || r.zaehlt23 === m;
         return h('tr', {}, h('td', { text: modulKurz(m) }), h('td', { class: 'z', text: zaehlt ? `${zahl(mo.gewichtet)} / ${zahl(P.ANLAGE2[m].gew[4])}` : T('erg.zaehltNicht', 'zählt nicht') })); }));
       let knapp = null;
@@ -266,7 +267,7 @@ const PflegeAssistent = (function () {
       box.append(h('details', { class: 'pa-info pa-punkte-box' }, h('summary', { text: T('erg.punkteTitel', 'Punkte je Bereich') }),
         h('p', { class: 'pa-punkte', text: T('erg.punkte', '{p} von 100 Punkten.', { p: zahl(r.gesamt) }) }), sonder, bar, knapp,
         h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': T('erg.punkteTitel', 'Punkte je Bereich') }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: T('erg.bereich', 'Bereich') }), h('th', { class: 'z', text: T('erg.punkteSp', 'Punkte') }))), tb)),
-        h('p', { class: 'small', text: T('erg.grenzen', 'Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4, ab 90 Pflegegrad 5. Von den Bereichen 2 und 3 zählt nur der höhere (§ 15 SGB XI).') })));
+        h('p', { class: 'small', text: r.saeugling ? T('erg.grenzenKind', 'Kinder bis 18 Monate: ab 12,5 Punkten Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4, ab 70 Pflegegrad 5. Das ist eine Stufe höher (§ 15 Abs. 7 SGB XI).') : T('erg.grenzen', 'Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4, ab 90 Pflegegrad 5. Von den Bereichen 2 und 3 zählt nur der höhere (§ 15 SGB XI).') })));
       box.append(h('details', { class: 'pa-info' }, h('summary', { text: T('erg.tippTitel', 'Tipp für den Termin mit dem Gutachter') }),
         h('p', { text: T('erg.tipp', 'Führe eine Woche lang ein Pflegetagebuch: Was war nötig, wie oft, wie lange? Lege beim Termin Arztberichte und den Medikamentenplan bereit, und sei dabei, wenn möglich. Zeige keine besseren Seiten als im Alltag.') })));
     }
