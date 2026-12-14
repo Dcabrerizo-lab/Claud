@@ -210,6 +210,13 @@
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 0,
    "grund": "performance.now gibt es in allen unterstützten WebViews und Browsern; beide Bedingungen sind dort wahr."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var liste = id === 'fristliste' && j && Array.isArray(j.e) ? j.e : j;",
+   "art": "Vergleich umgekehrt (=== → !==)",
+   "nr": 0,
+   "grund": "Fristliste: zaehleFremd über das ganze Objekt { v, e } zählt dasselbe wie über e (v ist eine Zahl, fristenOk erlaubt nur v und e); für andere Teile ist j.e nicht vorhanden oder gleichwertig gezählt."
   }
  ]
 }
