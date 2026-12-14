@@ -21280,3 +21280,168 @@
 +       p.small role="status"
 +       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
 +         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
+=== elterngeld vor unbekannt basis, Bescheid 0 € ⟦eg⟧
+@@ 1 -0 +14
++ div#bs-erg.card aria-live="polite"
++   h2
++     "Ergebnis"
++   p.note
++     "Elterngeld: Hast du vor der Geburt gearbeitet, bleiben bis zu 300 € frei (ElterngeldPlus 150 €). Ob das zutrifft, weiß SoLo nicht sicher. Beim Einkommen ist deshalb ein Unterschied von bis zu 300,00 € im Monat möglich. Bitte im Bescheid nachsehen oder bei einer Beratungsstelle prüfen lassen."
++   p.pb-h
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++   div.btns
++     a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
++       "Beratungsstelle finden"
++   p.muted.small
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
++     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Ausbildungsvergütung, Einkommen von Schülern und Studierenden, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+=== elterngeld vor unbekannt basis, Bescheid 150 € ⟦eg⟧
+=== elterngeld vor unbekannt basis, Bescheid 300 € ⟦eg⟧
+@@ 7 -1 +10
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 300,00 €"
++       "·"
++       "Allgemeine Rechnung: 270,00 €"
+@@ 9 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
+=== elterngeld vor 0 basis, Bescheid 0 € ⟦eg⟧
+@@ 7 -10 +1
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 300,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 270,00 €"
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
+@@ 18 -2 +0
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
+=== elterngeld vor 0 basis, Bescheid 150 € ⟦eg⟧
+=== elterngeld vor 0 basis, Bescheid 300 € ⟦eg⟧
+@@ 7 -1 +10
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 300,00 €"
++       "·"
++       "Allgemeine Rechnung: 270,00 €"
+@@ 9 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
+=== elterngeld vor 1200 basis, Bescheid 0 € ⟦eg⟧
+@@ 7 -10 +1
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 300,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 270,00 €"
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
+@@ 18 -2 +0
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
+=== elterngeld vor 1200 basis, Bescheid 150 € ⟦eg⟧
+=== elterngeld vor 1200 basis, Bescheid 300 € ⟦eg⟧
+@@ 7 -1 +10
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 300,00 €"
++       "·"
++       "Allgemeine Rechnung: 270,00 €"
+@@ 9 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
+=== elterngeld vor 1200 plus, Bescheid 0 € ⟦eg⟧
+@@ 7 -10 +1
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 300,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 270,00 €"
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
+@@ 18 -2 +0
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
+=== elterngeld vor 1200 plus, Bescheid 150 € ⟦eg⟧
+=== elterngeld vor 1200 plus, Bescheid 300 € ⟦eg⟧
+@@ 7 -1 +10
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 300,00 €"
++       "·"
++       "Allgemeine Rechnung: 270,00 €"
+@@ 9 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
+=== elterngeld vor unbekannt plus, Bescheid 0 € ⟦eg⟧
+@@ 7 -10 +1
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 300,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 270,00 €"
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
+@@ 18 -2 +0
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
+=== elterngeld vor unbekannt plus, Bescheid 150 € ⟦eg⟧
+=== elterngeld vor unbekannt plus, Bescheid 300 € ⟦eg⟧
+@@ 7 -1 +10
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 300,00 €"
++       "·"
++       "Allgemeine Rechnung: 270,00 €"
+@@ 9 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"

@@ -143,6 +143,25 @@ async function weitere(ref, lic, rolle) {
   A.w.close();
 }
 
+// Elterngeld-Freibetrag (§ 10 Abs. 5 BEEG, vorschau.js mitEgFrei): Einkommen vor der Geburt unbekannt / 0 / 1.200 €, Basis- oder ElterngeldPlus,
+// Bescheid rechnet 0, 150 oder 300 € Elterngeld an. Bild des Ergebnisses je Fall; Regel: unbekannt → nie ein sicherer Grund, Hinweis „möglich“.
+async function elterngeld(ref) {
+  const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+  const { $ } = A;
+  A.w.__solo.lang('de');
+  for (const [vor, art] of [['', 'basis'], ['0', 'basis'], ['1200', 'basis'], ['1200', 'plus'], ['', 'plus']]) {
+    A.w.__solo.set(Object.assign({}, JC_STATE, { ek1Art: 'eg', ek1Netto: 300, ek1Brutto: 300, brutto: 300, netto: 300, egArt1: art, baby: 'da', egKinder: 1, egVor: vor }));
+    for (const eink of [0, 150, 300]) {
+      A.lies(B.jc(Object.assign({}, JC_OK, { eink, ae: 202.68 }))); await warte(10); A.bestaetige('bs'); await warte(10);
+      const erg = A.txt('bs-erg');
+      ref.schritt(`elterngeld vor ${vor || 'unbekannt'} ${art}, Bescheid ${eink} €`, bild($('bs-erg')), 'eg');
+      if (vor === '') check(`[kette-bild-bescheid] Elterngeld vor unbekannt (${art}), Bescheid ${eink} €: Hinweis, dass SoLo den Freibetrag nicht sicher weiß`, /Ob das zutrifft, weiß SoLo nicht sicher/.test(erg), erg.slice(0, 300));
+    }
+  }
+  check('[kette-bild-bescheid] Elterngeld: keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
 // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf (Prüfer #364): Bescheid A ist ein Widerspruchsbescheid (Klage) → Vorgang
 // wechseln (die App leert dabei alles: PruefpaketLeeren) → Bescheid B kommt über „Meine Anträge“ nur mit Datum (PruefpaketLesen.datum) →
 // SoLo muss „Widerspruch bis …“ zeigen, nicht die Klage aus Bescheid A.
@@ -173,6 +192,7 @@ async function rechtsbehelf(ref, lic) {
   for (const rolle of ['privat', 'profi']) for (const t of TEILE) await lauf(ref, lic, rolle, t);
   for (const rolle of ['privat', 'profi']) await weitere(ref, lic, rolle);
   await rechtsbehelf(ref, lic);
+  await elterngeld(ref);
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });
