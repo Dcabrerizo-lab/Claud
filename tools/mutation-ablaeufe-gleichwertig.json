@@ -217,6 +217,13 @@
    "art": "Vergleich umgekehrt (=== → !==)",
    "nr": 0,
    "grund": "Fristliste: zaehleFremd über das ganze Objekt { v, e } zählt dasselbe wie über e (v ist eine Zahl, fristenOk erlaubt nur v und e); für andere Teile ist j.e nicht vorhanden oder gleichwertig gezählt."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var knopfNr = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Zähler nur für eindeutige Kennungen der Knöpfe „Frist merken“; Startwert ohne sichtbaren Unterschied."
   }
  ]
 }
