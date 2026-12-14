@@ -30,5 +30,17 @@
   "hilfe.fehler.technik": "=",
   "hilfe.fehler.technik.t": "SoLo hat auf diesem Gerät technische Fehler bemerkt. Darin stehen keine Angaben aus den Fragen. Sie gehen nur mit, wenn du den Haken setzt.",
   "hilfe.fehler.vorlage": "=",
-  "jump.leiste": "="
+  "jump.leiste": "=",
+  "dw.hallo": "=",
+  "dw.check.h": "=",
+  "dw.check.los": "=",
+  "dw.brief": "=",
+  "dw.brief.t": "Brief vom Amt prüfen. Frist merken.",
+  "dw.pflege": "=",
+  "dw.pflege.t": "Pflegegrad und Hilfen",
+  "dw.antrag": "=",
+  "dw.antrag.t": "Antrags-Mappe und Hilfe beim Ausfüllen",
+  "dw.frist.h": "=",
+  "dw.set.label": "Neues Aussehen testen (Probe)",
+  "dw.set.t": "Nur das Aussehen ändert sich. Die Angaben bleiben gleich."
 }

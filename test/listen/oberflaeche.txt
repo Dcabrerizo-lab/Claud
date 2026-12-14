@@ -108,3 +108,4 @@ SOLO_DATEI=solo-start.html node test/test-kette-kontoauszug.js
 SOLO_DATEI=solo-start.html node test/test-blaetter-vorgang.js
 node test/test-pflege-alter.js
 node test/test-pflege-grenzen-dom.js
+node test/test-design-weich.js

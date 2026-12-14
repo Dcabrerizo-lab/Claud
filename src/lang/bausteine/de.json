@@ -30,5 +30,17 @@
   "hilfe.fehler.technik": "Technische Fehlermeldung mitschicken ({n})",
   "hilfe.fehler.technik.t": "SoLo hat auf diesem Gerät technische Fehler bemerkt. Sie enthalten keine Angaben aus dem Fragebogen und gehen nur mit, wenn du den Haken setzt.",
   "hilfe.fehler.vorlage": "Was ist passiert? Wo in der App?",
-  "jump.leiste": "Leiste mit dem Ergebnis"
+  "jump.leiste": "Leiste mit dem Ergebnis",
+  "dw.hallo": "Hallo",
+  "dw.check.h": "Was steht mir zu?",
+  "dw.check.los": "Check starten",
+  "dw.brief": "Brief verstehen",
+  "dw.brief.t": "Bescheid prüfen, Frist merken",
+  "dw.pflege": "Pflege einschätzen",
+  "dw.pflege.t": "Pflegegrad und Hilfen",
+  "dw.antrag": "Antrag ausfüllen",
+  "dw.antrag.t": "Antragsmappe und Ausfüllhilfe",
+  "dw.frist.h": "Nächste Frist",
+  "dw.set.label": "Neues Design testen (Vorschau)",
+  "dw.set.t": "Ändert nur das Aussehen. Inhalte und Angaben bleiben gleich."
 }

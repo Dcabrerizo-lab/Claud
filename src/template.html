@@ -1917,6 +1917,89 @@
     html.ber-an .app { padding-inline-start: var(--seite); }
     html.ber-an .app > .shell, html.ber-an .app[data-ansicht="start"] > .shell { max-width: 1168px; padding-inline: 24px; }
   }
+  /* ===== Testdesign „Stil 4 – weich und übersichtlich“ (src/design.js; Auftrag David 13.12.2026, NUR Vorschau) =====
+     Wirkt nur mit html.design-weich (Einstellungen → Über die App → „Neues Design testen“ oder ?design=weich); ohne die Klasse bleibt alles wie bisher.
+     Warmer heller Grund, weiße Karten, große Rundungen. Pastellkacheln mit fester Bedeutung: Check/Geld Amber, Brief Lila, Pflege Grün,
+     Antrag Koralle, Rot nur für Fristen. Kontraste (WCAG AA, Text mind. 4,5 : 1) geprüft in test/test-design-weich.js. Beratungsmodus (html.ber-an)
+     übernimmt nur Farben und Rundungen, Aufbau und Menü bleiben. */
+  #dwStart, .appnav .nav-suche, .appnav .dw-marke { display: none; }
+  html.design-weich { --r-card: 24px; --r-item: 22px; --r-ctl: 16px; --r-kachel: 28px;
+    --dw-amber: #FAC775; --dw-amber-ink: #412402; --dw-lila: #CECBF6; --dw-lila-ink: #26215C; --dw-gruen: #9FE1CB; --dw-gruen-ink: #04342C;
+    --dw-koralle: #F5C4B3; --dw-koralle-ink: #4A1B0C; --dw-rot: #FCEBEB; --dw-rot-ink: #791F1F;
+    --sym-zahnrad: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='3'/%3E%3Cpath d='M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z'/%3E%3C/svg%3E"); }
+  @media (prefers-color-scheme: light) { html.design-weich:not([data-theme="dark"]) { --bg: #FBF7F2; --surface: #ffffff; --line: #EDE4D8; --kante: #EDE4D8;
+    --shadow: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); --shadow-s: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); } }
+  html.design-weich[data-theme="light"] { --bg: #FBF7F2; --surface: #ffffff; --line: #EDE4D8; --kante: #EDE4D8;
+    --shadow: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); --shadow-s: 0 1px 2px rgba(65, 36, 2, .05), 0 4px 14px rgba(65, 36, 2, .06); }
+  /* Startseite für Ratsuchende: eigener Kopf und Kacheln (#dwStart); bisherige Kacheln und Kopf ausgeblendet (Kopf bleibt für Vorleseprogramme) */
+  html.design-weich:not(.ber-an) #dwStart { display: block; }
+  html.design-weich:not(.ber-an) #v-start > #h-start, html.design-weich:not(.ber-an) #v-start > .start-raster { display: none; }
+  html.design-weich:not(.ber-an) .app[data-ansicht="start"] .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
+  .dw-kopf { display: flex; align-items: center; gap: 8px; margin: 4px 0 16px; }
+  .dw-hallo { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--fs-xxl); line-height: 1.2; overflow-wrap: anywhere; }
+  .dw-kopf .hilfe-knopf { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; }
+  .dw-zahnrad { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); cursor: pointer; }
+  .dw-zahnrad svg, .dw-sym svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .dw-haupt { display: grid; gap: 6px; justify-items: start; padding: 22px 22px 20px; border-radius: 30px; border-end-start-radius: 10px; background: var(--dw-amber); color: var(--dw-amber-ink); }
+  .dw-haupt-h { margin: 0; font-family: var(--font-display); font-size: var(--fs-xl); line-height: 1.2; color: inherit; overflow-wrap: anywhere; }
+  .dw-haupt-t { margin: 0 0 8px; font-size: var(--fs-s); color: inherit; }
+  .dw-los { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 999px; background: var(--dw-amber-ink); color: #ffffff; font: inherit; font-weight: 700; cursor: pointer; }
+  [dir="rtl"] .dw-los .pfeil { transform: scaleX(-1); }
+  .dw-raster { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0 16px; }
+  .dw-k { display: grid; align-content: start; justify-items: start; gap: 6px; min-width: 0; min-height: 128px; padding: 16px; border: 0; border-radius: 24px; font: inherit; text-align: start; cursor: pointer; overflow-wrap: anywhere; }
+  .dw-k[hidden] { display: none; }
+  .dw-k b { font-size: var(--fs-m); line-height: 1.25; }
+  .dw-k-t { font-size: var(--fs-s); line-height: 1.35; }
+  .dw-k:hover { filter: brightness(.97); }
+  .dw-sym { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: rgba(255, 255, 255, .6); }
+  .dw-brief { background: var(--dw-lila); color: var(--dw-lila-ink); }
+  .dw-pflege { background: var(--dw-gruen); color: var(--dw-gruen-ink); }
+  .dw-antrag { background: var(--dw-koralle); color: var(--dw-koralle-ink); }
+  .dw-frist { background: var(--dw-rot); color: var(--dw-rot-ink); box-shadow: inset 0 0 0 1px #EFC9C9; }
+  .dw-frist-sym { display: block; width: 24px; height: 24px; background: currentColor; -webkit-mask: var(--sym-frist) center / contain no-repeat; mask: var(--sym-frist) center / contain no-repeat; }
+  .dw-frist-h { font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+  /* Handy: Frist als Band über den Kacheln, „Antrag ausfüllen“ als breite Zeile; große Schrift: alles untereinander */
+  @media (max-width: 767px) {
+    .dw-frist { grid-column: 1 / -1; order: -1; min-height: 0; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
+    .dw-frist .dw-sym { grid-row: span 3; }
+    #dwAntrag { grid-column: 1 / -1; min-height: 0; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
+    #dwAntrag .dw-sym { grid-row: span 2; }
+    html.design-weich:not(.ber-an) .appnav { border-top: 0; border-radius: 24px 24px 0 0; box-shadow: 0 -4px 18px rgba(65, 36, 2, .08); }
+    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] { display: none; }
+    html.design-weich:not(.ber-an) .appnav .nav-suche { display: flex; }
+  }
+  html.schrift-gross .dw-raster { grid-template-columns: 1fr; }
+  html.schrift-gross .dw-k { min-height: 0; }
+  /* Tablet und PC: Menü oben (SoLo, Start, Ordner, Suche, Zahnrad rechts), Check als breiter Balken, darunter die Kacheln im Raster */
+  @media (min-width: 768px) {
+    html.design-weich:not(.ber-an) .appnav { align-items: center; }
+    html.design-weich:not(.ber-an) .appnav .dw-marke { display: flex; align-items: center; gap: 10px; margin-inline-end: 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--ink); }
+    .dw-marke svg { width: 36px; height: 36px; border-radius: 11px; }
+    html.design-weich:not(.ber-an) .appnav .nav-suche { display: flex; }
+    /* Einstellungen am PC wie am Handy nur über das Zahnrad oben rechts neben „Hilfe“ (Wunsch David 13.12.2026: überall an derselben Stelle) */
+    html.design-weich:not(.ber-an) .appnav [data-ansicht="einst"] { display: none; }
+    html.design-weich:not(.ber-an) .app[data-ansicht="start"] > .shell, html.design-weich:not(.ber-an) .app[data-ansicht="start"] > .appnav { max-width: 1000px; }
+    .dw-kopf { margin-top: 20px; }
+    .dw-haupt { grid-template-columns: 1fr auto; column-gap: 24px; align-items: center; padding: 28px 32px; }
+    .dw-haupt-h { font-size: var(--fs-xxl); }
+    .dw-haupt-t { margin: 0; }
+    .dw-los { grid-column: 2; grid-row: 1 / span 2; }
+    .dw-raster { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 16px; }
+    .dw-frist { order: 9; }
+  }
+  /* Zahnrad auf jeder Seite oben rechts neben „Hilfe“ (#werkzeuge; Startseite: #dwStart), auch über Antragsmappe und Ausfüllhilfe (.app.pm);
+     die Lupe dort entfällt, Suchen steht in der Leiste */
+  .werkzeuge .dw-zahnrad-w, #dwEinstZurueckZeile[hidden] { display: none; }
+  .werkzeuge .dw-zahnrad-w { width: 44px; height: 44px; }
+  html.design-weich:not(.ber-an) .app:not([data-ansicht="start"]) .werkzeuge .dw-zahnrad-w { display: grid; }
+  html.design-weich:not(.ber-an) .werkzeuge .su-lupe-knopf { display: none !important; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge { display: flex !important; gap: var(--sp-2); position: absolute; top: 0; inset-inline-end: 0; z-index: 2; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge > .hilfe-knopf { display: inline-flex !important; }
+  html.design-weich:not(.ber-an) .app.pm .werkzeuge > .dw-zahnrad-w { display: grid !important; }
+  html.design-weich:not(.ber-an) .werkzeuge .hilfe-knopf { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; }
+  @media print { .werkzeuge { display: none !important; } }
+  html.schrift-gross .dw-haupt { grid-template-columns: 1fr; }
+  html.schrift-gross .dw-los { grid-column: auto; grid-row: auto; }
 /*VAR-STIL*/
 </style>
 
@@ -1941,6 +2024,8 @@
     <div class="werkzeuge" id="werkzeuge">
       <button type="button" class="su-lupe-knopf" id="suLupe" data-t-aria="su.suchen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>
       <button type="button" class="hilfe-knopf" id="hilfeKnopf"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
+      <!-- Testdesign „Stil 4“ (src/design.js): Zahnrad neben Hilfe auf jeder Seite, auch in Antragsmappe und Ausfüllhilfe; nur mit html.design-weich -->
+      <button type="button" class="dw-zahnrad dw-zahnrad-w" id="dwZahnradW" data-t-aria="nav.einst"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“. Nach dem ersten Wechsel der Ansicht auf Unterseiten
          nur noch eine Zeile (Klasse first-kurz, src/app.js firstKurz; Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4) -->
@@ -1954,6 +2039,26 @@
       <!-- Berater-Startseite „Fälle“ (src/faelle.js): nur mit gültiger Lizenz im Beratungsmodus, nie in der Ansicht für Ratsuchende; sonst leer und versteckt -->
       <div id="bwStart" class="bw-start" hidden></div>
       <h2 id="h-start" class="ans-h gruss" data-t="home.gruss"></h2>
+      <!-- Testdesign „Stil 4“ (src/design.js, nur mit html.design-weich sichtbar, nie im Beratungsmodus): Kopf „Hallo“ mit Hilfe und Zahnrad,
+           Hauptkachel Check, nächste Frist (nur wenn es eine gibt), drei Kacheln. Alle öffnen bestehende Ziele. -->
+      <div class="dw-start" id="dwStart">
+        <div class="dw-kopf">
+          <h2 class="dw-hallo" data-t="dw.hallo"></h2>
+          <button type="button" class="hilfe-knopf" id="dwHilfe"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span class="hilfe-t" data-t="hilfe.knopf"></span></button>
+          <button type="button" class="dw-zahnrad" id="dwZahnrad" data-t-aria="nav.einst"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+        </div>
+        <div class="dw-haupt">
+          <h3 class="dw-haupt-h" data-t="dw.check.h"></h3>
+          <p class="dw-haupt-t" data-t="home.hero.meta"></p>
+          <button type="button" class="dw-los" id="dwCheck"><span data-t="dw.check.los"></span><span class="pfeil" aria-hidden="true">→</span></button>
+        </div>
+        <div class="dw-raster">
+          <button type="button" class="dw-k dw-frist" id="dwFrist" hidden><span class="dw-sym" aria-hidden="true"><span class="dw-frist-sym"></span></span><span class="dw-frist-h" data-t="dw.frist.h"></span><b id="dwFristT"></b><span class="dw-k-t" id="dwFristD"></span></button>
+          <button type="button" class="dw-k dw-brief" id="dwBrief"><span class="dw-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><b data-t="dw.brief"></b><span class="dw-k-t" data-t="dw.brief.t"></span></button>
+          <button type="button" class="dw-k dw-pflege" id="dwPflege"><span class="dw-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M9 12h6M12 9v6"/></svg></span><b data-t="dw.pflege"></b><span class="dw-k-t" data-t="dw.pflege.t"></span></button>
+          <button type="button" class="dw-k dw-antrag" id="dwAntrag"><span class="dw-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span><b data-t="dw.antrag"></b><span class="dw-k-t" data-t="dw.antrag.t"></span></button>
+        </div>
+      </div>
 <!--VAR-START-->
       <div class="start-raster">
         <button type="button" class="sk sk-haupt sk-leistungen" id="goLeistungen"><span class="sk-txt"><b data-t="home.leistungen"></b><span class="sk-meta" data-t="home.hero.meta"></span></span><span class="hero-los"><span data-t="home.los"></span><span class="pfeil" aria-hidden="true">→</span></span></button>
@@ -2579,6 +2684,8 @@
     <!-- Einstellungen: kurze Liste von Zeilen; jede öffnet eine Unterseite mit „← Zurück“ -->
     <section id="v-einst" class="ansicht" aria-labelledby="h-einst" hidden>
       <div id="einstListe">
+        <!-- Testdesign „Stil 4“ (src/design.js): über das Zahnrad geöffnet → zurück genau zur vorigen Seite (gleiche Stelle, gleiche Eingaben) -->
+        <div class="pa-zeile nav-kopf" id="dwEinstZurueckZeile" hidden><button type="button" class="linkbtn pa-zur" id="dwEinstZurueck"><span class="nav-pfeil" aria-hidden="true">←</span> <span data-t="nav.zurueck"></span></button></div>
         <h2 id="h-einst" class="ans-h" data-t="nav.einst"></h2>
         <ul class="zeilen">
           <li><button type="button" class="zeile" data-seite="anzeige"><span class="zeile-sym" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><circle cx="18" cy="16" r="3"/></svg></span><span class="zeile-txt"><b data-t="set.anzeige.h"></b><span class="zeile-st" id="stAnzeige"></span></span><span class="zeile-pfeil" aria-hidden="true">›</span></button></li>
@@ -2679,6 +2786,8 @@
           <p><button type="button" class="linkbtn" id="legalBtn2" data-t="legal.open"></button></p>
           <p><a class="info-link" id="infoDatenschutz" href="https://dcabrerizo-lab.github.io/Claud/datenschutz.html" target="_blank" rel="noopener" data-t="info.datenschutz"></a></p>
           <p><a class="info-link" id="infoNutzung" href="https://dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html" target="_blank" rel="noopener" data-t="info.nutzung"></a></p>
+          <!-- Testdesign „Stil 4“ (src/design.js): nur Vorschau, Standard bleibt das bisherige Aussehen -->
+          <p><button type="button" class="schalter" id="designBtn" role="switch" aria-checked="false" aria-describedby="designT"><span class="schalter-t"><span data-t="dw.set.label"></span><span class="schalter-unter" id="designT" data-t="dw.set.t"></span></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
         </div>
         <div class="rules" id="feedback" hidden>
           <details class="mehr mehr-block">
@@ -2958,8 +3067,11 @@
     </section>
   </div>
   <nav class="appnav" id="appnav" aria-label="SoLo">
+    <span class="dw-marke" aria-hidden="true"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><rect width="100" height="100" rx="30" fill="#0f6b5c"/><path d="M30 26h40a12 12 0 0 1 12 12v20a12 12 0 0 1-12 12H50L36 82V70h-6a12 12 0 0 1-12-12V38a12 12 0 0 1 12-12z" fill="#fffaf3"/><path d="M37 48l9 9 18-18" fill="none" stroke="#ff7a59" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>SoLo</span>
     <button type="button" data-ansicht="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg><span data-t="nav.start"></span></button>
     <button type="button" data-ansicht="ordner"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg><span data-t="nav.ordner"></span></button>
+    <!-- Testdesign „Stil 4“ (src/design.js): Suche in der Leiste, Marke links (PC); nur mit html.design-weich sichtbar -->
+    <button type="button" class="nav-suche" id="navSuche"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-t="su.suchen"></span></button>
     <button type="button" data-ansicht="einst"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span data-t="nav.einst"></span></button>
     <!-- Hilfe im Menü links (nur PC im Beratungsmodus, CSS html.ber-an); sonst Hilfe oben rechts -->
     <button type="button" class="nav-hilfe" id="navHilfe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span data-t="hilfe.knopf"></span></button>

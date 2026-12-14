@@ -30,5 +30,17 @@
   "hilfe.fehler.technik": "Include technical error message ({n})",
   "hilfe.fehler.technik.t": "SoLo noticed technical errors on this device. They contain no answers from the questionnaire and are only included if you tick the box.",
   "hilfe.fehler.vorlage": "What happened? Where in the app?",
-  "jump.leiste": "Bar with the result"
+  "jump.leiste": "Bar with the result",
+  "dw.hallo": "Hello",
+  "dw.check.h": "What am I entitled to?",
+  "dw.check.los": "Start check",
+  "dw.brief": "Understand a letter",
+  "dw.brief.t": "Check a decision, note a deadline",
+  "dw.pflege": "Assess care needs",
+  "dw.pflege.t": "Care level and support",
+  "dw.antrag": "Fill in an application",
+  "dw.antrag.t": "Application folder and form-filling help",
+  "dw.frist.h": "Next deadline",
+  "dw.set.label": "Try the new design (preview)",
+  "dw.set.t": "Only changes the look. Content and entries stay the same."
 }
