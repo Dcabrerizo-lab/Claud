@@ -1214,13 +1214,13 @@ Ergebnis: Pflegegrad 2`;
     const egZeigen = () => { const eg = art.value === 'eg'; abz.hidden = eg; egBox.hidden = !eg; };
     art.addEventListener('change', egZeigen); egZeigen();
     // bruttoFehlt: aus dem Check nur der ausgezahlte Betrag (Prüfung wartet auf das Brutto); abzugOffen: Pauschalabzug 0 oder 10 % (Minijob, Befreiung unbekannt)
-    const tr = h('tr', { 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-minijob': w.minijob ? '1' : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
+    const tr = h('tr', { 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-minijob': w.minijob ? '1' : null, 'data-azubi': w.azubi ? '1' : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-b-${n}`, 'aria-label': `Einkommen ${n}: brutto im Monat`, value: w.brutto || '' })),
       h('td', {}, abz, egBox),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-u-${n}`, 'aria-label': `Einkommen ${n}: Unterhalt im Monat`, value: w.unterhalt || '' })),
       h('td', {}, h('button', { type: 'button', class: 'btn', 'aria-label': `Einkommen ${n} entfernen`, onclick: () => { tr.remove(); zeigeWG(); } }, '×')));
     abz.addEventListener('change', () => { delete tr.dataset.abzugOffen; }); // selbst gewählt: gilt als geprüft
-    art.addEventListener('change', () => { delete tr.dataset.abzugOffen; delete tr.dataset.minijob; });
+    art.addEventListener('change', () => { delete tr.dataset.abzugOffen; delete tr.dataset.minijob; delete tr.dataset.azubi; });
     $('wg-mitglieder').append(tr);
   }
   function leseWG() {
@@ -1229,6 +1229,7 @@ Ergebnis: Pflegegrad 2`;
       if (m.art === 'eg') { const a = s[2].value; if (a) m.egPlus = a === 'plus'; m.egKinder = +s[3].value || 1; }
       if (tr.dataset.abzugOffen) m.abzugOffen = true;
       if (tr.dataset.minijob && m.art === 'lohn') m.minijob = true;
+      if (tr.dataset.azubi && m.art === 'lohn') m.azubi = true;
       if (tr.dataset.bruttoFehlt && !(m.brutto > 0)) m.bruttoFehlt = { art: m.art, ausbezahlt: +tr.dataset.ausbezahlt || 0 };
       return m;
     });
@@ -1245,7 +1246,7 @@ Ergebnis: Pflegegrad 2`;
   }
   function zeigeWG() {
     const box = $('wg-erg'); box.replaceChildren();
-    { const ms = leseWG().mitglieder; if ($('wg-kg-hinweis')) $('wg-kg-hinweis').hidden = !ms.some((m) => m.art === 'kg'); if ($('wg-mini-hinweis')) $('wg-mini-hinweis').hidden = !ms.some((m) => m.abzugOffen); }
+    { const ms = leseWG().mitglieder; if ($('wg-kg-hinweis')) $('wg-kg-hinweis').hidden = !ms.some((m) => m.art === 'kg'); if ($('wg-mini-hinweis')) $('wg-mini-hinweis').hidden = !ms.some((m) => m.minijob); if ($('wg-azubi-hinweis')) $('wg-azubi-hinweis').hidden = !ms.some((m) => m.azubi); }
     if (erkOffen.wg) erkFehlt('wg', fehltWG(leseWG())); if (erkSperre('wg', box)) return;
     const e = leseWG();
     if (fehltNoch(box, fehltWG(e))) return;
@@ -1698,7 +1699,7 @@ Ergebnis: Pflegegrad 2`;
         //  - Brutto fehlt im Check (Rente, Krankengeld, Lohn nur mit ausgezahltem Betrag): Zeile ohne Betrag, Prüfung wartet auf den Bruttobetrag.
         // Bis 13.12.2026: Werkstatt 10 %, Lohn immer 30 %, Krankengeld und zweites Einkommen fehlten still.
         const RR = Rules.RULES, mj = new Date().getFullYear() >= 2027 && RR.minijob2027 ? RR.minijob2027 : RR.minijob;
-        const wgEink = (a, brutto, netto) => {
+        const wgEink = (a, brutto, netto, azubi) => {
           const b = num(brutto), n = num(netto), ohneB = !(b > 0) && n > 0;
           if (kein(a) || a === 'eg' || !(b > 0 || n > 0)) return;
           if (a === 'alg') wgZeile({ art: 'alg', brutto: b || n, abzug: 0 });
@@ -1706,12 +1707,16 @@ Ergebnis: Pflegegrad 2`;
           else if (a === 'rente') wgZeile({ art: 'rente', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
           else if (a === 'kg') wgZeile({ art: 'kg', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
           else if (a === 'wfbm') wgZeile({ art: 'lohn', brutto: b || '', abzug: 0, bruttoFehlt: ohneB, ausbezahlt: n });
+          // Ausbildungsvergütung ist kein Minijob, auch unter der Minijob-Grenze (versicherungspflichtig; § 14 Abs. 1 S. 3, § 16 WoGG; WoGVwV 14.108 Abs. 3,
+          // 16.12; Fable-Rechtsprüfung 14.12.2026): 20 % (Kranken-/Pflege- und Rentenversicherung, meist keine Lohnsteuer), 30 % ebenfalls passend (abzugOffen),
+          // mit Werbungskosten-Pauschale wie bei jedem Lohn. Nur Azubi im Betrieb (Check: „Ja, ich selbst“ + Berufsausbildung); Schule/Studium mit Nebenjob bleibt Minijob.
+          else if (b > 0 && b <= mj && azubi) wgZeile({ art: 'lohn', brutto: b, abzug: 20, abzugOffen: true, azubi: true });
           else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, minijob: true }); // ohne Werbungskosten-Pauschale (§ 14 Abs. 1 Satz 3 WoGG)
           else wgZeile({ art: 'lohn', brutto: b || '', abzug: 30, bruttoFehlt: ohneB, ausbezahlt: n });
         };
         if (!$('wg-mitglieder').children.length) erw.forEach((p) => {
           if (p.eg && p.eg.betrag) wgZeile({ art: 'eg', brutto: p.eg.betrag, egPlus: p.eg.plus, egKinder: p.eg.kinder });
-          if (p.art !== 'eg') wgEink(p.art || 'lohn', p.brutto, p.netto);
+          if (p.art !== 'eg') wgEink(p.art || 'lohn', p.brutto, p.netto, p.azubi);
           if (zw(p) && zw(p).art !== 'eg') wgEink(zw(p).art, '', zw(p).betrag);
         });
       }

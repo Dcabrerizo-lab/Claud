@@ -43,6 +43,10 @@ var AusfuellhilfeDaten = (function () {
     baSeite: { titel: 'Downloads: Formulare Grundsicherungsgeld', von: BA, stand: 'Seite ohne Datum, Vordrucke 10/2026', url: 'https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/downloads-arbeitslos-arbeit-finden' },
     sgb2_37: { titel: '§ 37 SGB II (Antragserfordernis)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_2/__37.html' },
     sgb1_16: { titel: '§ 16 SGB I (Antragstellung)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_1/__16.html' },
+    // § 36 SGB I (Handlungsfähigkeit ab 15, kann vom gesetzlichen Vertreter eingeschränkt werden) und § 13 Abs. 1 S. 3 SGB X (Vollmacht auf Verlangen
+    // schriftlich nachweisen): ergänzt nach der Fable-Rechtsprüfung 14.12.2026, Abruf 14.12.2026
+    sgb1_36: { titel: '§ 36 SGB I (Handlungsfähigkeit)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_1/__36.html', abrufEigen: '2026-12-14' },
+    sgb10_13: { titel: '§ 13 SGB X (Bevollmächtigte und Beistände)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_10/__13.html', abrufEigen: '2026-12-14' },
     fkSeite: { titel: 'Formulare Kinderzuschlag', von: FK, stand: 'Seite ohne Datum', url: 'https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder/formulare-kinderzuschlag' },
     fkKiz1: { titel: 'Antrag auf Kinderzuschlag (KiZ 1)', von: FK, stand: 'September 2024 (Vorblatt: Januar 2025)', url: 'https://www.arbeitsagentur.de/datei/kiz1-antrag_ba036540.pdf' },
     fkAnA: { titel: 'Anlage Antragsteller(in) und Partner(in) (KiZ 1-AnA)', von: FK, stand: 'Juli 2026', url: 'https://www.arbeitsagentur.de/datei/kiz1-ana_ba034980.pdf' },
@@ -63,7 +67,7 @@ var AusfuellhilfeDaten = (function () {
     gsBY: { titel: 'Sozialhilfe; Beantragung von Grundsicherung im Alter und bei Erwerbsminderung', von: 'BayernPortal (Freistaat Bayern)', stand: '24.10.2026', url: 'https://www.bayernportal.de/dokumente/leistung/295757274442' },
     sgb12_44: { titel: '§ 44 SGB XII (Antragserfordernis, Bewilligungszeitraum)', von: GII, stand: 'geltende Fassung', url: 'https://www.gesetze-im-internet.de/sgb_12/__44.html' }
   };
-  Object.keys(Q).forEach(function (k) { Q[k].abruf = ABRUF; });
+  Object.keys(Q).forEach(function (k) { Q[k].abruf = Q[k].abrufEigen || ABRUF; delete Q[k].abrufEigen; });
 
   // ===================================================================================================================
   // 1) Grundsicherungsgeld (Jobcenter): Hauptantrag HA 10/2026 und die wichtigsten Anlagen
@@ -180,8 +184,8 @@ var AusfuellhilfeDaten = (function () {
           fehler: ['Kontoauszüge fehlen oder haben Lücken. Auch PayPal und andere Online-Konten zählen.', 'Es fehlen Konto-Auszüge. Auch PayPal ist ein Konto.'],
           q: ['baHA', 'baVM'] },
         { id: 'unterschrift', nr: '82–85', titel: ['Datum und Unterschrift', 'Datum und Unterschrift'],
-          was: ['Mit der Unterschrift bestätigst du, dass alles stimmt. Änderungen (zum Beispiel neue Arbeit, Umzug, Einzug oder Auszug von Personen) musst du dem Jobcenter danach sofort melden. Bei Kindern unter 15 unterschreibt die sorgeberechtigte Person; ab 15 Jahren kann man selbst unterschreiben.', 'Unterschreib den Antrag. Damit sagst du: Alles stimmt. Wenn sich später etwas ändert, sag es sofort dem Amt. Zum Beispiel bei neuer Arbeit oder Umzug. Ist die Person unter 15 Jahre alt, unterschreibt, wer das Sorge-Recht hat. Ab 15 Jahren kann man selbst unterschreiben.'],
-          q: ['baHA'] }
+          was: ['Mit der Unterschrift bestätigst du, dass alles stimmt. Änderungen (zum Beispiel neue Arbeit, Umzug, Einzug oder Auszug von Personen) musst du dem Jobcenter danach sofort melden. Bei Kindern unter 15 unterschreibt die sorgeberechtigte Person; ab 15 Jahren kann man in der Regel selbst unterschreiben.', 'Unterschreib den Antrag. Damit sagst du: Alles stimmt. Wenn sich später etwas ändert, sag es sofort dem Amt. Zum Beispiel bei neuer Arbeit oder Umzug. Ist die Person unter 15 Jahre alt, unterschreibt, wer das Sorge-Recht hat. Ab 15 Jahren kann man meistens selbst unterschreiben.'],
+          q: ['baHA', 'sgb1_36'] }
       ] },
       { id: 'kdu', titel: ['Anlage KDU: Wohnung und Heizung', 'Blatt KDU: Wohnung'], vordruck: 'KDU', nr: 'Nr. 5–36', wenn: 'miete', fragen: [
         { id: 'unterkunft', nr: '5–18', titel: ['Wohnung: Adresse, Personen, Fläche', 'Wohnung: Adresse, Personen, Größe'],
@@ -418,7 +422,7 @@ var AusfuellhilfeDaten = (function () {
         { id: 'vollmacht', nr: '1', titel: ['Für jemand anderen beantragen', 'Für einen anderen Menschen'],
           was: ['Kann die pflegebedürftige Person den Antrag nicht selbst stellen, kann eine bevollmächtigte Person oder die gesetzliche Betreuung ihn stellen. Leg eine Kopie der Vollmacht bei. Fehlt sie, kann die Pflegekasse sie verlangen und bearbeitet den Antrag oft erst danach.', 'Du stellst den Antrag für einen anderen Menschen? Dann leg eine Kopie der Vollmacht bei.'],
           unterlage: ['Kopie der Vollmacht oder der Betreuungsurkunde bzw. des Betreuerausweises', 'Kopie der Vollmacht'],
-          q: ['pfAntrag', 'pfCheck'] }
+          q: ['pfAntrag', 'pfCheck', 'sgb10_13'] }
       ] },
       { id: 'formular', titel: ['Das Formular der Pflegekasse', 'Das Formular der Pflege-Kasse'], vordruck: '', nr: 'Schritt 2', fragen: [
         { id: 'angaben', nr: '2', titel: ['Angaben zur Person', 'Angaben zur Person'],

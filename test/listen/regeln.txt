@@ -110,3 +110,4 @@ node test/test-kontoauszug-sprachen.js
 node test/test-vorschau-sprache.js
 node test/test-ausfuellhilfe-recht.js
 node test/test-alt-webview.js
+node test/test-pflege-naechster.js

@@ -197,7 +197,10 @@ const Pflege = (function () {
       const ab18 = rechne(Object.assign({}, g, { alterJahre: '', alterMonate: 23 })), bis18 = rechne(Object.assign({}, g, { alterJahre: '', alterMonate: 12 }));
       return Object.assign(ab18, { alterBekannt: false, alterMonate: null, alterOffen: { grund: alter.offen, pgAb18: ab18.pg, pgBis18: bis18.pg } });
     }
-    // § 15 Abs. 7 SGB XI „bis zu 18 Monaten“: SoLo rechnet unter 18 vollen Monaten mit der Sonderregel (Grenzfall genau 18 Monate offen für die Fable-Prüfung)
+    // § 15 Abs. 7 SGB XI „bis zu 18 Monaten“: Sonderregel unter 18 vollen Monaten (m < 18). Grenzfall geklärt (Fable-Rechtsprüfung 14.12.2026):
+    // Nach den Begutachtungs-Richtlinien (Kapitel „Sonderregelungen bei pflegebedürftigen Kindern im Alter bis zu 18 Monaten“) zählt nur
+    // der Tag der Vollendung des 18. Lebensmonats noch zur Sonderregel. Die App fragt volle Monate ab: wer „18 Monate“ einträgt, hat den
+    // 18. Lebensmonat schon vollendet und ist (bis auf genau diesen einen Tag) darüber hinaus. Deshalb ist m < 18 richtig.
     const saeugling = alter.saeugling === true;
     const kind = alter.monate != null ? alter.monate < 216 : alter.kind ? true : !!g.kind; // unter 18 Jahren: Vergleich mit gesunden Kindern gleichen Alters (§ 15 Abs. 6)
     const mod = {};
@@ -232,12 +235,16 @@ const Pflege = (function () {
     const besonders = !!g.bedarfskonstellation;
     if (besonders) pg = 5;
     const ab = GRAD_AB.map((x) => x);
-    // Abstand zum nächsten Grad (bei Säuglingen gelten dieselben Punktgrenzen, nur eine Stufe höher)
+    // Abstand zum nächsten Grad (bei Säuglingen gelten dieselben Punktgrenzen, nur eine Stufe höher).
+    // Fehlerart „nächster Pflegegrad bei Kindern bis 18 Monate“ (Fable-Rechtsprüfung 14.12.2026, ERNST): der nächste Grad ergibt sich aus
+    // grad(Grenze, saeugling), nicht aus pg + 1. Für diese Kinder gibt es keinen Pflegegrad 1: ab 12,5 Punkten gilt Pflegegrad 2
+    // (§ 15 Abs. 7 SGB XI). Ab 70 Punkten haben sie schon Pflegegrad 5, dann gibt es keinen nächsten Grad (fehlt = null).
     const stufeOhne = grad(gesamt, false);
     const naechsteGrenze = stufeOhne < 5 ? ab[stufeOhne] : null;
-    const fehlt = naechsteGrenze == null || besonders ? null : r2(naechsteGrenze - gesamt);
+    const naechsterGrad = naechsteGrenze == null ? null : grad(naechsteGrenze, saeugling);
+    const fehlt = naechsteGrenze == null || besonders || !(naechsterGrad > grad(gesamt, saeugling)) ? null : r2(naechsteGrenze - gesamt);
     const ueber = stufeOhne > 0 ? r2(gesamt - ab[stufeOhne - 1]) : null;
-    const res = { module: mod, m23, zaehlt23, gesamt, pg, saeugling, kind, besonders, alterBekannt: alter.monate != null, alterMonate: alter.monate, fehltBisNaechster: fehlt, ueberUntergrenze: ueber, naechsterPg: fehlt == null ? null : Math.min(5, pg + 1) };
+    const res = { module: mod, m23, zaehlt23, gesamt, pg, saeugling, kind, besonders, alterBekannt: alter.monate != null, alterMonate: alter.monate, fehltBisNaechster: fehlt, ueberUntergrenze: ueber, naechsterPg: fehlt == null ? null : naechsterGrad };
     if (g.pgBescheid != null && g.pgBescheid !== '') {
       const b = +g.pgBescheid;
       res.bescheid = { pg: b, passt: b === pg, abweichung: pg - b };

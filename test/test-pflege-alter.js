@@ -5,8 +5,8 @@
 //  [pflege-alter-ui]     Pflege-Einschätzung (Assistent): Widerspruch wird beim Weiter abgefangen; Gutachten-Eingabe (Brief prüfen): Hinweis am Feld,
 //                        Ergebnis „Pflegegrad X oder Pflegegrad Y (möglich)“; „= 1 Jahr und 8 Monate“ bei passender Eingabe
 //  [alter-check]         Leistungs-Check: Kinder unter 6 / ab 14 nie mehr als Kinder insgesamt (Altersgruppen widerspruchsfrei)
-// Grenzfall genau 18 Monate (§ 15 Abs. 7 SGB XI „bis zu 18 Monaten“): Verhalten unverändert (Sonderregel unter 18 vollen Monaten), offen für die
-// Fable-Prüfung. Aufruf: node test/test-pflege-alter.js (vorher Builds: dist/solo-start.html)
+// Grenzfall genau 18 Monate (§ 15 Abs. 7 SGB XI „bis zu 18 Monaten“): Sonderregel unter 18 vollen Monaten; geklärt in der Fable-Rechtsprüfung 14.12.2026
+// (Tag der Vollendung des 18. Lebensmonats zählt noch, volle Monate → m < 18). Aufruf: node test/test-pflege-alter.js (vorher Builds: dist/solo-start.html)
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
