@@ -22386,3 +22386,11 @@
 @@ 1 -1 +1
 - bs-b-regel= | elErg leer=true | Scan-Knopf frei=true
 + bs-b-regel=1310 | elErg leer=true | Scan-Knopf frei=true
+=== ocr-merker mit Vorgangswechsel ⟦ocr⟧
+@@ 1 -1 +1
+- bs-b-regel=1310 | elErg leer=true | Scan-Knopf frei=true
++ bs-b-regel=1310 | unsicher markiert=false | Meldung=„Fall B“ ist geöffnet. Das Einlesen des Briefs wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.
+=== ocr-merker ohne Wechsel ⟦ocr⟧
+@@ 1 -1 +1
+- bs-b-regel=1310 | unsicher markiert=false | Meldung=„Fall B“ ist geöffnet. Das Einlesen des Briefs wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.
++ bs-b-regel=1310 | unsicher markiert=true | Meldung=

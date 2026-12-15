@@ -1154,7 +1154,8 @@ Betrifft SoLo Start. Tests: test/test-kette-bild-*.js mit test/kette-bild/hilfe.
 | Werte aus einem Foto: außerhalb üblicher Spannen, Summe passt nicht (Sofortzuschlag-Vielfache passen), unsicher gelesene Wörter, Datum Zukunft/älter als 3 Jahre, Nebenkosten über 12 Monate → „Schwer zu lesen“; stimmige Werte → nichts markiert | ✓ | `kette-bild-bescheid-plaus` |
 | Nach „Alles leeren“ (Vorgangswechsel) und bei einem neuen Brief keine Markierung und keine Briefzeile („Im Brief gelesen: …“) des vorigen Briefs | ✓ | `kette-bild-bescheid-rest` |
 | Brief für eine Prüfung einlesen bestätigt nie die noch offenen Briefwerte einer anderen Prüfung (kein Ergebnis, Datum nicht „geprüft“ ohne „Werte stimmen“) | ✓ | `kette-bild-bescheid-bestaetigt` |
-| Vorgangswechsel während laufender Texterkennung (Foto, Scan, PDF): Ergebnis wird verworfen, nichts landet im neuen Vorgang, Knöpfe wieder frei; Gegenprobe ohne Wechsel liest ein | ✓ | `kette-bild-bescheid-ocr` |
+| Vorgangswechsel während laufender Texterkennung (Foto, Scan, PDF): Ergebnis wird verworfen, nichts landet im neuen Vorgang, Knöpfe wieder frei; unsicher gelesene Wörter und „Seite als Bild“ gehören nur dem eigenen Lauf; Hinweis „Einlesen abgebrochen“ in der Meldung zum Wechsel (nur wenn gerade eingelesen wurde); Gegenprobe ohne Wechsel liest ein und markiert eigene unsichere Werte | ✓ | `kette-bild-bescheid-ocr` |
+| Dokument-Scanner (App): ein älterer Scan, der nach dem Start eines neueren endet, löscht nur seine eigenen Seiten, nicht den ganzen Scan-Ordner; Gegenprobe: der neueste Scan räumt auf | ✓ | `kette-bild-bescheid-scan` |
 | Fristen-Datenteil: Frist aus dem Brief, Bekanntgabe/Zugang, Prüfen gespeicherter Einträge, Laden (30 Tage, höchstens 50), Dublettenschutz, Auswahl für den Hinweis (§ 37 Abs. 2 SGB X, § 64 SGG, §§ 187, 188 BGB) | ✓ | `kette-fristen-daten` |
 
 ## Prüfvermerk (13.12.2026) – Prozesstest „Leistungs-Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch“

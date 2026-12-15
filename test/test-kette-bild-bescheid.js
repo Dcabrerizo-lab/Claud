@@ -314,6 +314,87 @@ async function ocrWechsel(ref, lic) {
   }
 }
 
+// Fehlerart „Daten anderer Vorgänge sichtbar“, Merker der Texterkennung (Prüfer #372): Lauf 1 (Fall A) liest „1.310,00“ unsicher, die
+// Beratung wechselt zu Fall B und liest dort denselben Bescheid sicher (Lauf 2). Lauf 1 endet nach dem Start von Lauf 2 → seine unsicheren
+// Wörter dürfen nicht an Lauf 2 hängen (früher gemeinsamer Merker ocrUnsicher). Gegenprobe: unsicher im eigenen Lauf → Feld markiert.
+// Zusätzlich: Hinweis „Einlesen abgebrochen“ beim Wechsel; ohne laufendes Einlesen kein Hinweis.
+async function ocrMerker(ref, lic) {
+  for (const wechsel of [true, false]) {
+    const A = H.starte('solo-start.html', { lizenz: lic, crypto: T.webcrypto }); await warte(80);
+    const { $ } = A;
+    A.w.__solo.lang('de');
+    await profiAn(A, lic);
+    const nav = (a) => A.klick(A.d.querySelector('#appnav [data-ansicht="' + a + '"]'));
+    nav('ordner'); await warte(10);
+    const anlegen = (name) => { if (!$('vgNameNeu')) A.klick($('vgPlus')); $('vgNameNeu').value = name; $('vgNeuForm').dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); };
+    anlegen('Fall A'); await warte(30); anlegen('Fall B'); await warte(30);
+    const oeffne = (name) => { const z = A.d.querySelector('#setHaushalte [data-vg-name="' + name + '"]'); if (z) A.klick(z); };
+    oeffne('Fall A'); await warte(30);
+    const meldungVorher = A.txt('vgMsg');
+    const text = B.jc(JC_OK);
+    const ergebnis = (unsicher) => ({ data: { text, words: text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, confidence: unsicher && /^1\.310/.test(t) ? 40 : 95 })) } });
+    let lauf = 1; const wartend = { 1: [], 2: [] }, los = {};
+    const frei = (n) => { los[n] = true; wartend[n].splice(0).forEach((r) => r()); };
+    // Lauf 1 liest unsicher, Lauf 2 sicher (mit Wechsel); ohne Wechsel liest der eine Lauf unsicher (Gegenprobe)
+    A.w.Tesseract = { createWorker: () => { const n = lauf; return Promise.resolve({ recognize: () => (los[n] ? Promise.resolve(ergebnis(n === 1)) : new Promise((res) => { wartend[n].push(() => res(ergebnis(n === 1))); })), terminate: () => Promise.resolve() }); } };
+    A.w.fetch = () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new TextEncoder().encode('/*w*/return"string"==typeof t?t:t.data}/*e*/').buffer) });
+    const foto = () => {
+      $('elFile').click = () => {};
+      Object.defineProperty($('elFile'), 'files', { value: [new A.w.Blob(['jpeg'], { type: 'image/jpeg' })], configurable: true });
+      $('elFile').dispatchEvent(new A.w.Event('change', { bubbles: true }));
+    };
+    nav('start'); A.klick($('goBriefe')); await warte(10);
+    foto(); await H.bis(() => wartend[1].length > 0, 4000);
+    let hinweis = '';
+    if (wechsel) {
+      nav('ordner'); await warte(10); oeffne('Fall B'); await warte(50); hinweis = A.txt('vgMsg');
+      nav('start'); A.klick($('goBriefe')); await warte(10);
+      lauf = 2; foto(); await H.bis(() => wartend[2].length > 0, 4000);
+      frei(1); await warte(100); // alter Lauf endet nach dem Start des neuen
+      frei(2);
+    } else frei(1);
+    await H.bis(() => !!$('elJa'), 8000); await warte(20);
+    if ($('elJa')) A.klick($('elJa')); await warte(50);
+    const markiert = $('bs-b-regel').classList.contains('pp-unsicher');
+    ref.schritt('ocr-merker ' + (wechsel ? 'mit Vorgangswechsel' : 'ohne Wechsel'), 'bs-b-regel=' + $('bs-b-regel').value + ' | unsicher markiert=' + markiert + ' | Meldung=' + hinweis, 'ocr');
+    check('[kette-bild-bescheid-ocr] Merker: Brief eingelesen', $('bs-b-regel').value !== '', [$('bs-b-regel').value, A.txt('elMsg')]);
+    if (wechsel) {
+      check('[kette-bild-bescheid-ocr] Merker: unsichere Wörter des alten Laufs hängen nicht am neuen Brief', !markiert, $('bs-b-regel').className);
+      check('[kette-bild-bescheid-ocr] Wechsel während des Einlesens: Hinweis „Einlesen abgebrochen“ in der Meldung', /Fall B/.test(hinweis) && /Einlesen des Briefs wurde abgebrochen/.test(hinweis), hinweis);
+      nav('ordner'); await warte(10); oeffne('Fall A'); await warte(50);
+      check('[kette-bild-bescheid-ocr] Wechsel ohne laufendes Einlesen: kein Hinweis', /Fall A/.test(A.txt('vgMsg')) && !/abgebrochen/.test(A.txt('vgMsg')), A.txt('vgMsg'));
+    } else {
+      check('[kette-bild-bescheid-ocr] Gegenprobe: unsicher im eigenen Lauf → Feld markiert', markiert, $('bs-b-regel').className);
+      check('[kette-bild-bescheid-ocr] Gegenprobe: vor dem Einlesen kein Hinweis', !/abgebrochen/.test(meldungVorher), meldungVorher);
+    }
+    check('[kette-bild-bescheid-ocr] keine Skriptfehler', !A.errors.length, A.errors);
+    A.w.close();
+  }
+}
+
+// Fehlerart „Leeren des Scan-Ordners“ (Prüfer #372): Ein älterer Scan des Dokument-Scanners (App) liest noch, ein neuerer hat begonnen →
+// der ältere darf den ganzen Scan-Ordner (aufraeumen) nicht leeren; seine eigenen Seiten löscht er. Gegenprobe: einzelner Scan räumt auf.
+async function scanAufraeumen() {
+  const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+  const api = A.w.__solo;
+  if (!A.w.Capacitor) A.w.Capacitor = { Plugins: {} };
+  const plugins = A.w.Capacitor.Plugins;
+  check('[kette-bild-bescheid-scan] Schnittstelle für den Test da', !!(api && api.fotoText), Object.keys(api || {}));
+  if (!api || !api.fotoText) { A.w.close(); return; }
+  const log = []; const recWarten = []; let nr = 0;
+  plugins.DokumentScanner = { scannen: () => Promise.resolve({ seiten: ['s' + (++nr)] }), aufraeumen: () => { log.push('aufraeumen'); return Promise.resolve(); } };
+  plugins.TextRecognition = { recognize: (o) => new Promise((res) => recWarten.push(() => res({ text: 'Seite ' + o.path }))) };
+  plugins.Filesystem = { deleteFile: (o) => { log.push('weg ' + o.path); return Promise.resolve(); } };
+  const p1 = api.fotoText(); await H.bis(() => recWarten.length === 1, 2000);
+  const p2 = api.fotoText(); await H.bis(() => recWarten.length === 2, 2000);
+  recWarten[0](); await p1; await warte(5);
+  check('[kette-bild-bescheid-scan] älterer Scan endet nach Start eines neueren: löscht nur seine Seite, leert den Ordner nicht', log.includes('weg s1') && !log.includes('aufraeumen'), log);
+  recWarten[1](); await p2; await warte(5);
+  check('[kette-bild-bescheid-scan] Gegenprobe: neuester Scan löscht seine Seite und räumt den Ordner auf', log.includes('weg s2') && log.filter((x) => x === 'aufraeumen').length === 1, log);
+  check('[kette-bild-bescheid-scan] keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
 // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf (Prüfer #364): Bescheid A ist ein Widerspruchsbescheid (Klage) → Vorgang
 // wechseln (die App leert dabei alles: PruefpaketLeeren) → Bescheid B kommt über „Meine Anträge“ nur mit Datum (PruefpaketLesen.datum) →
 // SoLo muss „Widerspruch bis …“ zeigen, nicht die Klage aus Bescheid A.
@@ -349,6 +430,8 @@ async function rechtsbehelf(ref, lic) {
   await altersgruppe(ref);
   await bestaetigung(ref);
   await ocrWechsel(ref, lic);
+  await ocrMerker(ref, lic);
+  await scanAufraeumen();
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

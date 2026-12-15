@@ -1289,6 +1289,7 @@
   "el.pdf": "PDF seç",
   "el.pdfSeite": "Sayfa {n} / {m} okunuyor …",
   "el.pdfFehler": "PDF dosyası okunamadı. Şifreyle mi korunuyor? Değilse metni yapıştır veya mektubun fotoğrafını çek.",
+  "el.abgebrochen": "Başka bir dosya açıldığı için mektubun okunması durduruldu.",
   "el.ks.titel": "Konut masraflarını düşürme talebi",
   "el.ks.titelHeiz": "Isınma masraflarını düşürme talebi",
   "el.ks.kern": "Bu genellikle henüz bir kesinti değildir. Kurum, masraflarının yerel sınırdan yüksek olduğunu düşünüyor. Genellikle bunları düşüremediğin sürece ödemeye devam eder, çoğunlukla en fazla 6 ay (§ 22 Abs. 1 SGB II, § 35 Abs. 3 SGB XII). Sonrasında muhtemelen sadece sınıra kadar olan tutarı öder.",

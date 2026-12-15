@@ -5063,7 +5063,7 @@
    "id": "bp-kette-bild",
    "bereich": "Brief/Fristen",
    "pruefung": "Bescheid-Prüfungen (Grundsicherungsgeld, Grundsicherung im Alter, Wohngeld, Kinderzuschlag) modulweit mit festem Bild je Schritt (SoLo Start, privat und Profi): Gegenprobe ohne erfundenen Grund, eingebaute Fehler (Miete/Heizung gekürzt, Einkommen zu hoch, Regelbedarf falsch, Mehrbedarf vergessen, Kaltmiete/Wohnkosten zu niedrig), Widerspruch, Liste für die Beratung, Werte von Hand, Frist vorbei → Überprüfung, später Zugang",
-   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Ergebnisse der Bescheid-Prüfungen wurden ausgeführt, aber nur stichprobenartig geprüft. 15.12.2026: Plausibilität der Fotowerte; Fund „Alles leeren“ ließ Markierungen und die Briefzeile „Im Brief gelesen: …“ des vorigen Briefs stehen (behoben, Test [kette-bild-bescheid-rest]). 15.12.2026 (Prüfer #371): Einlesen bestätigte offene Werte anderer Prüfungen (behoben, [kette-bild-bescheid-bestaetigt]); Hinweis „Datum fehlt“ blieb beim nächsten Brief stehen (behoben); Vorgangswechsel während laufender Texterkennung las den Brief in den neuen Vorgang (behoben in der App, [kette-bild-bescheid-ocr])",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Ergebnisse der Bescheid-Prüfungen wurden ausgeführt, aber nur stichprobenartig geprüft. 15.12.2026: Plausibilität der Fotowerte; Fund „Alles leeren“ ließ Markierungen und die Briefzeile „Im Brief gelesen: …“ des vorigen Briefs stehen (behoben, Test [kette-bild-bescheid-rest]). 15.12.2026 (Prüfer #371): Einlesen bestätigte offene Werte anderer Prüfungen (behoben, [kette-bild-bescheid-bestaetigt]); Hinweis „Datum fehlt“ blieb beim nächsten Brief stehen (behoben); Vorgangswechsel während laufender Texterkennung las den Brief in den neuen Vorgang (behoben in der App, [kette-bild-bescheid-ocr]) Prüfer #372: alter Lauf schrieb nach Vorgangswechsel in gemeinsame Merker (unsichere Wörter, PDF als Bild) und leerte den Scan-Ordner eines neueren Scans (behoben, Tests [kette-bild-bescheid-ocr], [kette-bild-bescheid-scan]).",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -5071,7 +5071,8 @@
     "test/test-kette-bild-bescheid.js#kette-bild-bescheid-plaus",
     "test/test-kette-bild-bescheid.js#kette-bild-bescheid-rest",
     "test/test-kette-bild-bescheid.js#kette-bild-bescheid-bestaetigt",
-    "test/test-kette-bild-bescheid.js#kette-bild-bescheid-ocr"
+    "test/test-kette-bild-bescheid.js#kette-bild-bescheid-ocr",
+    "test/test-kette-bild-bescheid.js#kette-bild-bescheid-scan"
    ],
    "fassungen": [
     "start"
