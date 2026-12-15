@@ -5581,6 +5581,63 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "fr-wort-rechtsbehelf",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „Wort des Rechtsbehelfs geht beim Speichern verloren“ (ernst, falscher Rechtsbehelf): für jeden Brief mit Rechtsbehelf (Widerspruch Jobcenter/Pflegekasse, Einspruch Kindergeld, Klage nach Widerspruchsbescheid, Klage nach Einspruchsentscheidung, Klage ohne Vorverfahren) steht das Wort aus dem Kopf der Brief-Seite nach „Frist merken“ gleich am Anfang in Meldung, Mein Ordner, Kachel „Nächste Frist“, Liste für Klient/Fallliste und auf Englisch; Einspruchsentscheidung statt Widerspruchsbescheid; Gegenprobe abgelaufener Bescheid ohne „Frist merken“",
+   "herkunft": "Prüfrunde 6 (15.12.2026), F1 ernst: Kindergeld „Einspruch bis …“ als „Widerspruch gegen den Bescheid“ gespeichert",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fri-wort.js#fri-wort"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "vg-sperre-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "Sperrbildschirm der App-PIN nach Neustart in der App-Sprache (13 Sprachen: Überschrift, Text, Feld, Entsperren, PIN vergessen, Alles löschen), lang und dir (rtl bei ar, fa, fa-AF, ps); Gegenprobe Deutsch",
+   "herkunft": "Prüfrunde 6 (15.12.2026), F2 klein, vor Pilot: Sperrbildschirm immer Deutsch/LTR",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-sperre-sprache.js#sperre-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "fr-aendern-wirkt",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „stiller Nicht-Effekt“: „Datum ändern“ bietet je Grundlage genau das Datum an, aus dem gerechnet wird (Briefdatum, Zugangstag/„Brief bekommen am“, Erhalt, Zustellung, fester Tag); anderes Datum ändert das Fristende sichtbar, derselbe Tag gibt eine Meldung; Abzeichen nennt die richtige Grundlage",
+   "herkunft": "Prüfrunde 6 (15.12.2026), F3 klein: Änderung des Briefdatums bei Frist mit Zugangstag wirkungslos",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fri-aendern-wirkt.js#fri-aendern-wirkt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

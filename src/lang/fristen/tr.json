@@ -122,5 +122,14 @@
   "fri.push.kanal": "Süreler",
   "fri.feld.datum.pruefen": "Mektubun tarihi (mektuptan okundu, mektupla karşılaştırılmalı)",
   "fri.eigen.vergangen": "Bu gün geçti. Lütfen tarihi kontrol et.",
-  "fri.eigen.vergangenFrage": "{datum} tarihi geçmişte kalıyor. Yine de kaydedilsin mi?"
+  "fri.eigen.vergangenFrage": "{datum} tarihi geçmişte kalıyor. Yine de kaydedilsin mi?",
+  "fri.art.ein": "Karara itiraz (Einspruch) ({stelle})",
+  "fri.art.ein.t": "Tebliğden itibaren bir ay. İtiraz (Einspruch) sürenin sonuna kadar kuruma ulaşmış olmalıdır.",
+  "fri.art.klageein": "İtiraz kararına (Einspruchsentscheidung) karşı dava (Klage) ({stelle})",
+  "fri.art.klageein.t": "İtiraz kararının (Einspruchsentscheidung) tebliğinden itibaren bir ay. Dava (Klage) sürenin sonuna kadar maliye mahkemesine (Finanzgericht) ulaşmış olmalıdır. Resmi tebligatta tebliğ günü sayılır.",
+  "fri.art.klagebe": "Karara karşı dava (Klage) ({stelle})",
+  "fri.art.klagebe.t": "Tebliğden itibaren bir ay. Dava (Klage) sürenin sonuna kadar mahkemeye ulaşmış olmalıdır. Resmi tebligatta tebliğ günü sayılır.",
+  "fri.feld.bekommen": "Mektubun alındığı tarih",
+  "fri.wort.zugang.t": "Mektubun ulaştığı günden hesaplandı. Şüphe halinde mektup geçerlidir.",
+  "fri.aendern.gleich": "Sürenin sonu aynı kalıyor: {datum}."
 }

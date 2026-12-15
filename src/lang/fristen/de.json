@@ -122,5 +122,14 @@
   "fri.push.kanal": "Fristen",
   "fri.feld.datum.pruefen": "Datum des Briefs (aus dem Brief gelesen, bitte mit dem Brief vergleichen)",
   "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüf das Datum.",
-  "fri.eigen.vergangenFrage": "Das Datum {datum} liegt in der Vergangenheit. Trotzdem merken?"
+  "fri.eigen.vergangenFrage": "Das Datum {datum} liegt in der Vergangenheit. Trotzdem merken?",
+  "fri.art.ein": "Einspruch gegen den Bescheid ({stelle})",
+  "fri.art.ein.t": "Ein Monat ab Bekanntgabe. Der Einspruch muss bis zum Ende der Frist bei der Stelle sein.",
+  "fri.art.klageein": "Klage gegen die Einspruchsentscheidung ({stelle})",
+  "fri.art.klageein.t": "Ein Monat ab Bekanntgabe der Einspruchsentscheidung. Die Klage muss bis zum Ende der Frist beim Finanzgericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung.",
+  "fri.art.klagebe": "Klage gegen den Bescheid ({stelle})",
+  "fri.art.klagebe.t": "Ein Monat ab Bekanntgabe. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung.",
+  "fri.feld.bekommen": "Brief bekommen am",
+  "fri.wort.zugang.t": "Aus dem Tag ausgerechnet, an dem der Brief angekommen ist. Im Zweifel gilt der Brief.",
+  "fri.aendern.gleich": "Das Ende der Frist bleibt gleich: {datum}."
 }

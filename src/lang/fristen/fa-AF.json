@@ -122,5 +122,14 @@
   "fri.push.kanal": "مهلت‌ها",
   "fri.feld.datum.pruefen": "تاریخ نامه (از نامه خوانده شد، لطفاً با نامه مقایسه کنید)",
   "fri.eigen.vergangen": "این روز گذشته است. لطفاً تاریخ را بررسی کنید.",
-  "fri.eigen.vergangenFrage": "تاریخ {datum} در گذشته است. با این هم ذخیره شود؟"
+  "fri.eigen.vergangenFrage": "تاریخ {datum} در گذشته است. با این هم ذخیره شود؟",
+  "fri.art.ein": "اعتراض (Einspruch) بر تصمیم رسمی ({stelle})",
+  "fri.art.ein.t": "یک ماه از ابلاغ. اعتراض (Einspruch) باید تا پایان مهلت به اداره رسیده باشد.",
+  "fri.art.klageein": "شکایت (Klage) علیه تصمیم درباره اعتراض (Einspruchsentscheidung) ({stelle})",
+  "fri.art.klageein.t": "یک ماه از ابلاغ تصمیم درباره اعتراض (Einspruchsentscheidung). شکایت (Klage) باید تا پایان مهلت به محکمه مالی (Finanzgericht) رسیده باشد. در ابلاغ رسمی، روز ابلاغ حساب می‌شود.",
+  "fri.art.klagebe": "شکایت (Klage) علیه تصمیم رسمی ({stelle})",
+  "fri.art.klagebe.t": "یک ماه از ابلاغ. شکایت (Klage) باید تا پایان مهلت به محکمه رسیده باشد. در ابلاغ رسمی، روز ابلاغ حساب می‌شود.",
+  "fri.feld.bekommen": "تاریخ دریافت نامه",
+  "fri.wort.zugang.t": "از روزی حساب شده که نامه رسیده است. در صورت شک، نامه معتبر است.",
+  "fri.aendern.gleich": "پایان مهلت تغییر نمی‌کند: {datum}."
 }

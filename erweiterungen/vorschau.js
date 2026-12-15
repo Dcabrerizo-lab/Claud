@@ -2414,6 +2414,7 @@ Ergebnis: Pflegegrad 2`;
       if (d > heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.datum.zukunft', 'Dieses Datum liegt in der Zukunft. Bitte vergleiche es mit dem Brief und trag das richtige Datum ein.') })); return; }
       const f = Fristen.widerspruch({ datum: d });
       if (f.fristende < heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.mf.vorbei', 'Nach dieser Rechnung ist die Frist am {datum} abgelaufen. Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann es noch gehen. Frag schnell eine Beratungsstelle.', { datum: de(f.fristende) }) })); return; }
+      // Das Wort im Kopf wird mit „Frist merken“ gespeichert (Art ein/klageein/klagebe/klage/wid; Prüfrunde 6 F1, Test [fri-wort])
       const kopf = { wid: ['bp.wid.bis', 'Widerspruch bis {datum}'], ein: ['bp.ein.bis', 'Einspruch bis {datum}'], klage: ['bp.klage.bis', 'Klage bis {datum}'] }[wort];
       aus.append(h('div', { class: 'frist', role: 'note' },
         h('p', { class: 'frist-wann', text: tA(kopf[0], kopf[1], { datum: de(f.fristende) }) }),
@@ -2424,7 +2425,7 @@ Ergebnis: Pflegegrad 2`;
         wsb ? h('p', { class: 'pp-wsb-hilfe', text: tA('bp.wsb.hilfe', WSB_HILFE) }) : null,
         esb ? h('p', { class: 'pp-esb-hilfe', text: tA('bp.esb.hilfe', ESB_HILFE) }) : null,
         ohneRb ? rbFehlt() : null));
-      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: wsb || esb ? 'klage' : 'wid', stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
+      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: esb ? 'klageein' : wsb ? 'klage' : wort === 'klage' ? 'klagebe' : wort, stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
     };
     feld.addEventListener('input', () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); });
     const k = h('div', { class: 'pp-mf' },

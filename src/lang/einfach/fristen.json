@@ -83,5 +83,14 @@
   "fri.gemerktKnopf": "=",
   "fri.feld.datum.pruefen": "Datum vom Brief (aus dem Brief gelesen, bitte mit dem Brief vergleichen)",
   "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Schau das Datum noch einmal an.",
-  "fri.eigen.vergangenFrage": "Der Tag {datum} ist schon vorbei. Trotzdem merken?"
+  "fri.eigen.vergangenFrage": "Der Tag {datum} ist schon vorbei. Trotzdem merken?",
+  "fri.art.ein": "Einspruch gegen den Brief vom Amt ({stelle})",
+  "fri.art.ein.t": "Du hast 1 Monat Zeit. Die Zeit beginnt, wenn der Brief als zugestellt gilt. Dein Einspruch muss bis dahin beim Amt sein.",
+  "fri.art.klageein": "Klage gegen die Einspruchsentscheidung ({stelle})",
+  "fri.art.klageein.t": "1 Monat Zeit. Die Zeit beginnt, wenn die Einspruchsentscheidung als zugestellt gilt. Die Klage muss bis dahin beim Finanzgericht sein. Kam der Brief im gelben Umschlag, zählt der Tag, an dem er ankam.",
+  "fri.art.klagebe": "Klage gegen den Brief vom Amt ({stelle})",
+  "fri.art.klagebe.t": "1 Monat Zeit. Die Zeit beginnt, wenn der Brief als zugestellt gilt. Die Klage muss bis dahin beim Gericht sein. Kam der Brief im gelben Umschlag, zählt der Tag, an dem er ankam.",
+  "fri.feld.bekommen": "Wann kam der Brief?",
+  "fri.wort.zugang.t": "Die App hat das Datum ausgerechnet. Dafür zählt der Tag, an dem der Brief ankam. Wichtig ist, was im Brief steht.",
+  "fri.aendern.gleich": "Das Ende der Frist bleibt gleich: {datum}."
 }

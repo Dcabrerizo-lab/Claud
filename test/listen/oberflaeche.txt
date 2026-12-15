@@ -114,3 +114,6 @@ node test/test-leer-einheitlich.js
 node test/test-haushalt-derive.js
 node test/test-alter-pruefung.js
 node test/test-wg-reform27.js
+node test/test-fri-wort.js
+node test/test-sperre-sprache.js
+node test/test-fri-aendern-wirkt.js
