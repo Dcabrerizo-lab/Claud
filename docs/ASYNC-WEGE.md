@@ -22,7 +22,7 @@ Stand: 15.12.2026, ermittelt aus allen `.then(`, `await`, `setTimeout`, `FileRea
 | Formular verstehen: mit Claude auswerten | `async:formular-claude` | `scanNurAktuell` |
 | Kontoauszug: Bild | `async:kontoauszug-bild` | `laufNr` in src/kontoauszug.js |
 | Kontoauszug: PDF | `async:kontoauszug-pdf` | `laufNr` in src/kontoauszug.js |
-| An meine Beratungsstelle geben (Ratsuchende): SoLo-Datei und QR-Code (Verschlüsselung) | `async:weitergabe-rs-datei` | `rs.gen` in src/klient.js (rsNeu beim Wechsel) |
+| An meine Beratungsstelle geben (Ratsuchende): SoLo-Datei und QR-Code (Verschlüsselung) | `async:weitergabe-rs-datei` | `rs.gen` in src/klient.js (zählt bei rsNeu, also beim Wechsel, und beim Zuklappen des Kastens); neuer Weitergabe-Code bei anderem Vorgang |
 
 Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, aber mit demselben Schutz:
 
@@ -49,3 +49,13 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Schrittweise Fragen: nach Antwort weiter (kurze Pause) | src/schritte.js | nur Weiterblättern; die Antwort ist vorher gespeichert; `Schritte.laden` beim Wechsel |
 | Lizenz einlesen, Sprachpakete, Statistik, Design, Navigation | erweiterungen/lizenz.js, erweiterungen/profi.js, src/sprachladen.js, src/statistik.js, src/design.js, src/navigation.js | gerätweit, kein Vorgangsinhalt |
 | Haushaltsbuch: Kassenzettel-Scan | src/haushalt.js | nicht in SoLo Start; gleiche Fehlerart offen für die Vollversion |
+| Web-App-Update (neue Fassung) | src/pwa/registrierung.js, src/pwa/sw.js | sofort neu laden nur beim Start, solange nichts eingegeben ist; sonst nur ein Hinweis (Neuladen auf Knopfdruck); Zwischenspeicher der Dateien, kein Vorgangsinhalt |
+| Deutsche Fachwörter auszeichnen (Zeitgeber 30 ms nach Änderungen der Seite) | src/denetz.js | setzt nur Sprach-Attribute an der gerade sichtbaren Seite, kein Inhalt |
+| „Rückgängig“-Knopf nach dem Löschen einer Frist (verschwindet nach 10 s) | src/fristen.js | Rückgängig nur bei gleichem Ladestand (`nr === ladeNr`, zählt beim Vorgangswechsel) |
+| Ausfüllhilfe und Kontoauszug nachladen (Programmteil beim ersten Öffnen) | src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js | lädt nur Code; der Inhalt entsteht beim Öffnen aus dem dann geöffneten Vorgang |
+| Schlüssel aus der PIN ableiten | src/krypto.js | Teil der PIN-Sperre (siehe oben) |
+| Ältere Browser: Ergänzungen (Promise, FileReader, Zeitgeber) | src/ergaenzung-alt.js | nur Ersatz fehlender Browser-Funktionen |
+| Ich ziehe aus (Notizen speichern), Schuldenliste (Datei teilen) | src/ausziehen.js, src/schulden.js | nicht in SoLo Start (Umfang „start“ ohne „Geld und Schulden“ und „Ich ziehe aus“) |
+
+Der Test `[kette-async-wechsel]` prüft zusätzlich: Jede Quelldatei (src/, src/pwa/, erweiterungen/) mit asynchronem Code (`.then(`, `await`,
+`setTimeout(`, `onload =`, `FileReader`) ist in dieser Liste genannt. Neue Datei mit solchem Code → hier eintragen.

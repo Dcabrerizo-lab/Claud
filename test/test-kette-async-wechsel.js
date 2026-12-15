@@ -89,6 +89,11 @@ const WEGE = [
   // Jeder Weg der Liste docs/ASYNC-WEGE.md (Spalte „Test“ = kette-async-wechsel) kommt hier vor und umgekehrt
   const liste = fs.readFileSync(path.join(__dirname, '..', 'docs', 'ASYNC-WEGE.md'), 'utf8');
   const inListe = [...liste.matchAll(/`async:([a-z-]+)`/g)].map((m) => m[1]);
+  // Jede Quelldatei mit asynchronem Code ist in der Liste genannt (neue Wege fallen auf)
+  const ROOT = path.join(__dirname, '..');
+  const quellen = ['src', 'src/pwa', 'erweiterungen'].flatMap((o) => fs.readdirSync(path.join(ROOT, o)).filter((f) => f.endsWith('.js')).map((f) => o + '/' + f));
+  const ohne = quellen.filter((f) => /\.then\(|await |setTimeout\(|\.onload\s*=|new FileReader/.test(fs.readFileSync(path.join(ROOT, f), 'utf8')) && !liste.includes(f));
+  check('Jede Quelldatei mit asynchronem Code steht in docs/ASYNC-WEGE.md', ohne.length === 0, ohne);
   check('Liste docs/ASYNC-WEGE.md und Test passen zusammen', JSON.stringify([...new Set(inListe)].sort()) === JSON.stringify(WEGE.map((w) => w.id).sort()), [inListe, WEGE.map((w) => w.id)]);
   for (const weg of WEGE) {
     for (const wechsel of [true, false]) {
@@ -119,6 +124,77 @@ const WEGE = [
       check(`${weg.name}: keine Skriptfehler`, !A.errors.length, A.errors);
       A.w.close();
     }
+  }
+  // „Alle Angaben löschen“ während eines Einlesens: das späte Ergebnis erscheint nicht, und „… weil ein anderer Vorgang geöffnet wurde“
+  // hängt auch an keiner späteren Meldung (Prüferfund #376)
+  {
+    const st = steuerung();
+    const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(80);
+    A.w.__solo.lang('de');
+    texterkennung(A.w, st, FORMULAR); datei(A, 'sc-file', 'image/jpeg');
+    await bis(() => st.laeuft(), 4000);
+    A.w.__solo.loeschen(false); await warte(30);
+    st.frei(); await warte(400);
+    check('„Alle Angaben löschen“ während des Einlesens: spätes Ergebnis erscheint nicht', !formularDa(A), A.txt('sc-out').slice(0, 120));
+    A.w.__solo.vgAnlegen('Fall E'); await warte(60);
+    const m = A.txt('vgMsg') + ' ' + A.txt('vgMsgS');
+    check('„Alle Angaben löschen“ während des Einlesens: kein Hinweis „anderer Vorgang geöffnet“ an der nächsten Meldung', !/abgebrochen/.test(m), m);
+    check('„Alle Angaben löschen“: keine Skriptfehler', !A.errors.length, A.errors);
+    A.w.close();
+  }
+  // Kontoauszug: Blatt schließen während des Einlesens → das späte Ergebnis wird verworfen (nicht ins geschlossene Blatt gezeichnet)
+  {
+    const st = steuerung();
+    const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(80);
+    A.w.__solo.lang('de');
+    texterkennung(A.w, st, AUSZUG); A.w.Kontoauszug.oeffnen(); await warte(5); datei(A, 'kaBild', 'image/jpeg');
+    await bis(() => st.laeuft(), 4000);
+    A.w.Kontoauszug.schliessen(); await warte(10);
+    st.frei(); await warte(400);
+    check('Kontoauszug: Blatt während des Einlesens geschlossen → keine Buchungen gezeichnet', A.d.querySelectorAll('#ka .ka-zeile').length === 0 && !A.w.Kontoauszug.beschaeftigt(), A.d.querySelectorAll('#ka .ka-zeile').length);
+    check('Kontoauszug schließen: keine Skriptfehler', !A.errors.length, A.errors);
+    A.w.close();
+  }
+  // „An meine Beratungsstelle geben“: (a) Zuklappen, während der QR-Code entsteht → nach dem Aufklappen kein alter QR mit altem Code;
+  // (b) anderer Vorgang → neuer Weitergabe-Code (Prüferfund #376)
+  {
+    const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(80);
+    A.w.__solo.lang('de');
+    A.w.__solo.set({ adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, miete: 500, heizkosten: 80, bezug: {} }); A.w.__solo.speichern(); await warte(20);
+    A.klick(A.d.querySelector('#appnav [data-ansicht="ordner"]')); await warte(20);
+    const auf = async (an) => { const d = A.$('kwAus'); d.open = an; d.dispatchEvent(new A.w.Event('toggle')); await warte(20); };
+    await auf(true); await bis(() => !!A.$('kwAusCode'), 3000);
+    const qrFrei = () => A.$('kwAusQrBtn') && A.$('kwAusQrBtn').getAttribute('aria-disabled') !== 'true';
+    check('Weitergabe Ratsuchende (Testaufbau): QR-Code passt', await bis(qrFrei, 3000));
+    // Ergebnis des QR-Auftrags: der QR-Code oder (im Test-DOM) die Meldung „zu viel für einen QR-Code“ – beides kommt erst nach dem Verschlüsseln
+    const qrErgebnis = () => !!(A.$('kwAusQr') && A.$('kwAusQr').querySelector('svg')) || /QR-Code/.test(A.txt('kwAusMsg'));
+    // Gegenprobe: ohne Zuklappen erscheint das Ergebnis
+    A.klick('kwAusQrBtn'); await bis(qrErgebnis, 4000);
+    check('Gegenprobe: Ergebnis des QR-Auftrags erscheint ohne Zuklappen', qrErgebnis(), A.txt('kwAusMsg'));
+    await auf(false); await auf(true); await bis(() => !!A.$('kwAusCode'), 3000); await bis(qrFrei, 3000);
+    const code1 = A.txt('kwAusCode');
+    A.klick('kwAusQrBtn'); // QR entsteht (Verschlüsselung läuft); zu- und wieder aufklappen im selben Schritt
+    { const d = A.$('kwAus'); d.open = false; d.dispatchEvent(new A.w.Event('toggle')); d.open = true; d.dispatchEvent(new A.w.Event('toggle')); }
+    await warte(600);
+    const qr = A.$('kwAusQr'), code2 = A.txt('kwAusCode');
+    check('Zuklappen während der QR-Code entsteht: nach dem Aufklappen kein spätes Ergebnis (kein alter QR-Code, keine Meldung dazu)', !qrErgebnis(), [qr && qr.innerHTML.slice(0, 80), A.txt('kwAusMsg')]);
+    check('Zuklappen: neuer Weitergabe-Code', !!code1 && !!code2 && code1 !== code2, [code1, code2]);
+    // zweiter Vorgang mit Angaben, dann zurück zum ersten; Kasten bleibt beim Wechsel aufgeklappt
+    const erster = A.w.__solo.vgListe()[0].id;
+    A.w.__solo.vgAnlegen('Fall F'); await warte(60);
+    A.w.__solo.set({ adults: 2, kids: 0, kidsU6: 0, kids14: 0, young: 0, miete: 700, heizkosten: 90, bezug: {} }); A.w.__solo.speichern(); await warte(20);
+    const zweiter = A.w.__solo.vgListe().find((v) => v.id !== erster).id;
+    A.w.__solo.vgOeffnen(erster); await warte(60);
+    A.klick(A.d.querySelector('#appnav [data-ansicht="ordner"]')); await warte(20);
+    await auf(true); await bis(() => !!A.$('kwAusCode'), 3000);
+    const code2b = A.txt('kwAusCode');
+    A.w.__solo.vgOeffnen(zweiter); await warte(80);
+    await bis(() => !!A.$('kwAusCode'), 3000);
+    const code3 = A.txt('kwAusCode');
+    check('Wechsel bei aufgeklapptem Kasten (Testaufbau): Kasten bleibt offen', A.$('kwAus').open && !!code3, [A.$('kwAus').open, code3]);
+    check('Anderer Vorgang bei aufgeklapptem Kasten: neuer Weitergabe-Code', !!code3 && code3 !== code2b, [code2b, code3]);
+    check('Weitergabe Ratsuchende: keine Skriptfehler', !A.errors.length, A.errors);
+    A.w.close();
   }
   // Ohne laufendes Einlesen: kein Hinweis beim Wechsel
   {

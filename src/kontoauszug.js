@@ -679,7 +679,8 @@ var Kontoauszug = (function () {
   function schliessen(nachUebernahme) {
     if (!sek || sek.hidden) return;
     sek.hidden = true; sek.textContent = ''; // Inhalt (auch erkannte Zeilen) verwerfen
-    ergebnis = null; ausgeblendet = false; meldung = ''; busy = false;
+    // laufNr++: ein noch laufendes Einlesen gehört zum geschlossenen Blatt (sonst erschiene sein Ergebnis beim nächsten Öffnen; Prüferfund #376)
+    ergebnis = null; ausgeblendet = false; meldung = ''; busy = false; laufNr++;
     var app = document.getElementById('app'), m = document.getElementById('mappe');
     if (app && (!m || m.hidden)) app.classList.remove('pm');
     if (ctx && ctx.geschlossen) ctx.geschlossen();

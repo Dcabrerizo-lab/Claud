@@ -4732,6 +4732,9 @@
       fotosErlaubt = false; schutzAnwenden();
     }
     vgNeuLaden();
+    // Ein laufendes Einlesen wurde mit den Angaben verworfen; „… weil ein anderer Vorgang geöffnet wurde“ passt hier nicht und darf auch nicht an
+    // einer späteren Meldung hängen (Prüferfund #376, Test [kette-async-wechsel])
+    elAbbruchHinweis = false;
   }
   // Hinweis „Behalten/Löschen“ für Daten ausgeblendeter Bereiche (Start-Version, bis 13.12.2026) entfällt: In Start und SoLo Pflege & Rente wurde in
   // „Geld und Schulden“ und „Ich ziehe aus“ nie etwas gespeichert (David 13.12.2026, „komplett raus“); die Module fehlen dort im Paket (scripts/build.js).

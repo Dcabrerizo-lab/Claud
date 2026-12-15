@@ -192,7 +192,7 @@ async function egTabelle(ref) {
     ['Basis 375 € mit Geschwisterbonus möglich (2 Kinder unter 6)', eg(375, 1, '', false), 2, { lo: 0, hi: 300, vorFehlt: true }],
     ['Basis 376 € mit Geschwisterbonus möglich', eg(376, 1, '', false), 2, { lo: 300, hi: 300, vorFehlt: true }],
     ['Basis 375 € ohne Geschwisterbonus (1 Kind unter 6)', eg(375, 1, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
-    // § 2a Abs. 2 und 3 BEEG: Kind mit Behinderung bis 14, angenommene Kinder → bei Kind von 6 bis 13 oder ohne bekanntes Alter Bonus möglich
+    // § 2a Abs. 2 BEEG: Kind mit Behinderung bis 14, angenommene Kinder (Alter ab Aufnahme) → bei Kind von 6 bis 13 oder ohne bekanntes Alter Bonus möglich
     ['Basis 375 € mit Geschwisterkind 6 bis 13 (Behinderung/Annahme möglich)', eg(375, 1, '', false), ['u6', '6bis13'], { lo: 0, hi: 300, vorFehlt: true }],
     ['Basis 375 € mit Geschwisterkind ohne bekanntes Alter', eg(375, 1, '', false), ['u6', ''], { lo: 0, hi: 300, vorFehlt: true }],
     ['Basis 375 € mit Geschwisterkind 10 Jahre', eg(375, 1, '', false), [['u6', ''], ['', 10]], { lo: 0, hi: 300, vorFehlt: true }],

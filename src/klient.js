@@ -492,7 +492,7 @@ var Klient = (function () {
     // Nur außerhalb des Beratungsmodus und nur, wenn im geöffneten Vorgang etwas gespeichert ist (sonst weglassen statt ausgrauen)
     det.hidden = !!ctx.beratung() || !teile.some(function (x) { return x.ok; }) || !!(a && a.gesperrt);
     var vgId0 = a ? a.id : null;
-    if (vgId0 !== rs.vg) { rs.vg = vgId0; rs.wahl = {}; }
+    if (vgId0 !== rs.vg) { rs.vg = vgId0; rs.wahl = {}; rs.pin = ''; } // anderer Vorgang: eigene Auswahl und neuer Weitergabe-Code (Prüferfund #376)
     box.textContent = '';
     if (det.hidden || !det.open) { if (det.hidden) det.open = false; rs.pin = ''; return; }
     if (!rs.pin) rs.pin = W().codeVorschlag();
@@ -579,7 +579,9 @@ var Klient = (function () {
   function rsNeu() { rs.gen++; if (ctx) rsZeichnen(); }
   function rsInit() {
     var det = $('kwAus'); if (!det) return;
-    det.addEventListener('toggle', function () { if (!det.open) { rs.pin = ''; rsQrWeg(); } rsZeichnen(); });
+    // Zuklappen: Code vergessen und einen noch laufenden QR-Code/Datei-Auftrag verwerfen (sonst erschiene der alte QR mit altem Code im neu
+    // geöffneten Kasten; Prüferfund #376)
+    det.addEventListener('toggle', function () { if (!det.open) { rs.pin = ''; rs.gen++; rsQrWeg(); } rsZeichnen(); });
     rsZeichnen();
   }
 

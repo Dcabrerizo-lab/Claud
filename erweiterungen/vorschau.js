@@ -1794,7 +1794,8 @@ Ergebnis: Pflegegrad 2`;
       const r2 = (x) => Math.round(x * 100) / 100;
       const zw = (p) => (p.zweit && p.zweit.art && !kein(p.zweit.art) && num(p.zweit.betrag) > 0 ? p.zweit : null);
       const zwErw = (p) => !!zw(p) && erwerb({ art: zw(p).art });
-      // Geschwisterbonus möglich (§ 2a Abs. 1 bis 3 BEEG): weiteres Kind unter 6, aber auch ein Kind mit Behinderung bis 14 und angenommene Kinder
+      // Geschwisterbonus möglich (§ 2a Abs. 1 und 2 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, abgerufen 15.12.2026): weiteres Kind
+      // unter 6 (Abs. 1), aber auch ein Kind mit Behinderung bis 14 und angenommene Kinder (Abs. 2)
       // (Alter ab Aufnahme) – das weiß SoLo nicht. Darum zählt jedes Kind von 6 bis 13 und jedes Kind ohne bekanntes Alter als „Bonus möglich“
       // (vorsichtig: dann ist ein Elterngeld bis Mindestbetrag + 75 € auch ohne Arbeit vor der Geburt möglich; Fable-Fund B3 zu #374)
       const bis13 = (k) => k && k.gruppe !== 'u6' && k.gruppe !== '14plus' && !(kAlter(k) !== '' && kAlter(k) != null && Number.isFinite(+kAlter(k)) && +kAlter(k) >= 14);
