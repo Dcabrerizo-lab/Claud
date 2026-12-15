@@ -4632,6 +4632,8 @@
     ['sc-text', 'sc-file', 'sc-pdf', 'elText', 'elFile', 'elPdfFile'].forEach(function (id) { var e = $(id); if (e) e.value = ''; });
     [['sc-pasteBox', 'sc-pasteBtn'], ['elPasteBox', 'elPaste']].forEach(function (x) { var b = $(x[0]), k = $(x[1]); if (b) b.hidden = true; if (k) k.setAttribute('aria-expanded', 'false'); });
     elGesammelt = ''; if ($('elMsg')) $('elMsg').textContent = ''; if ($('elErg')) $('elErg').textContent = '';
+    // laufende Texterkennung gehört zum vorigen Vorgang: ihr Ergebnis verwerfen (elNurAktuell), Knöpfe wieder frei
+    elLaufNr++; elBusy = false; ['elScan', 'elPdf'].forEach(function (id) { var e = $(id); if (e) e.disabled = false; });
     if (window.PruefpaketLeeren) window.PruefpaketLeeren();
     if (window.PruefpaketPflege) window.PruefpaketPflege.eigene(null);
     if (briefArt) { var y = window.scrollY || 0; briefOeffnen(null); try { window.scrollTo(0, y); } catch (e) {} }
@@ -5734,7 +5736,10 @@
   }
   // ----- Brief einlesen: scannen (Kamera und Texterkennung auf dem Gerät) oder Text einfügen; erweiterungen/brief-lesen.js -----
   // Ohne geöffnete Kachel erkennt die App Absender und Art selbst; in einer Kachel ist die Art bekannt.
-  var elGesammelt = '', elBusy = false;
+  // elLaufNr: Zähler für laufende Texterkennung (Foto, Scan, PDF). Der Vorgangswechsel erhöht ihn (einleseResteLeeren); ein Ergebnis aus einem älteren
+  // Lauf wird verworfen, sonst landete der Brief des vorigen Vorgangs im neuen (Prüfer #371, Fehlerart „Daten anderer Vorgänge sichtbar“).
+  var elGesammelt = '', elBusy = false, elLaufNr = 0;
+  function elNurAktuell(fn) { var nr = elLaufNr; return function (x) { if (nr === elLaufNr) return fn(x); }; }
   // Überschrift oben: ohne Kachel „Von wem ist der Brief?“, in einer Kachel das, was gewählt wurde
   function briefKopf() {
     var x = null; BRIEFE.concat(BRIEFE_UNTER).forEach(function (b) { if (b[0] === briefArt) x = b; });
@@ -6029,7 +6034,7 @@
   function elFehler(e) { elBusy = false; $('elScan').disabled = false; elNachricht(/cancel/i.test(String(e && (e.message || e) || '')) ? '' : t('el.fehler')); }
   $('elScan').addEventListener('click', function () {
     if (elBusy) return;
-    if (NATIVE) { elBusy = true; $('elScan').disabled = true; elNachricht(t('el.lese')); elQuelleNeu(true); fotoText().then(elFertig, elFehler); return; }
+    if (NATIVE) { elBusy = true; $('elScan').disabled = true; elNachricht(t('el.lese')); elQuelleNeu(true); fotoText().then(elNurAktuell(elFertig), elNurAktuell(elFehler)); return; }
     $('elFile').value = ''; $('elFile').click();
   });
   $('elPdf').addEventListener('click', function () { if (elBusy) return; $('elPdfFile').value = ''; $('elPdfFile').click(); });
@@ -6037,14 +6042,15 @@
     var f = $('elPdfFile').files && $('elPdfFile').files[0]; if (!f || elBusy) return;
     elBusy = true; $('elScan').disabled = true; $('elPdf').disabled = true;
     var vorher = elQuelle; elQuelle = { foto: false, unsicher: [] }; ocrUnsicher = []; pdfMitBild = false;
-    pdfLesen(f, function (i, n) { elNachricht(t('el.pdfSeite', { n: String(i), m: String(n) })); }).then(function (text) {
+    var nurAktuell = elNurAktuell(function (fn) { fn(); });
+    pdfLesen(f, function (i, n) { nurAktuell(function () { elNachricht(t('el.pdfSeite', { n: String(i), m: String(n) })); }); }).then(elNurAktuell(function (text) {
       $('elPdf').disabled = false; elGesammelt = ''; if (pdfMitBild) elQuelle.foto = true; elFertig(text);
-    }, function () { elQuelle = vorher; elBusy = false; $('elScan').disabled = false; $('elPdf').disabled = false; elNachricht(t('el.pdfFehler')); });
+    }), elNurAktuell(function () { elQuelle = vorher; elBusy = false; $('elScan').disabled = false; $('elPdf').disabled = false; elNachricht(t('el.pdfFehler')); }));
   });
   $('elFile').addEventListener('change', function () {
     var f = $('elFile').files && $('elFile').files[0]; if (!f) return;
     elBusy = true; $('elScan').disabled = true; elNachricht(t('el.lese')); elQuelleNeu(true);
-    ocr(f).then(elFertig, elFehler);
+    ocr(f).then(elNurAktuell(elFertig), elNurAktuell(elFehler));
   });
   $('elPaste').addEventListener('click', function () { var box = $('elPasteBox'); box.hidden = !box.hidden; $('elPaste').setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) $('elText').focus(); });
   // „Werte selbst eingeben“: Haushalt aus dem Check genauso vorbefüllen wie beim Einlesen (nur leere Felder, nur echte Eingaben)
