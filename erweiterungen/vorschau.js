@@ -1778,7 +1778,11 @@ Ergebnis: Pflegegrad 2`;
       const r2 = (x) => Math.round(x * 100) / 100;
       const zw = (p) => (p.zweit && p.zweit.art && !kein(p.zweit.art) && num(p.zweit.betrag) > 0 ? p.zweit : null);
       const zwErw = (p) => !!zw(p) && erwerb({ art: zw(p).art });
-      const bonusMoegl = kin.filter((k) => k && k.gruppe === 'u6').length > 1; // Geschwisterbonus möglich (wie derive: weitere Kinder unter 6)
+      // Geschwisterbonus möglich (§ 2a Abs. 1 bis 3 BEEG): weiteres Kind unter 6, aber auch ein Kind mit Behinderung bis 14 und angenommene Kinder
+      // (Alter ab Aufnahme) – das weiß SoLo nicht. Darum zählt jedes Kind von 6 bis 13 und jedes Kind ohne bekanntes Alter als „Bonus möglich“
+      // (vorsichtig: dann ist ein Elterngeld bis Mindestbetrag + 75 € auch ohne Arbeit vor der Geburt möglich; Fable-Fund B3 zu #374)
+      const bis13 = (k) => k && k.gruppe !== 'u6' && k.gruppe !== '14plus' && !(kAlter(k) !== '' && kAlter(k) != null && Number.isFinite(+kAlter(k)) && +kAlter(k) >= 14);
+      const bonusMoegl = kin.filter((k) => k && k.gruppe === 'u6').length > 1 || kin.some(bis13);
       const egSp = (p) => (p.eg && p.eg.betrag ? egSpanne(p.eg, bonusMoegl) : null);
       // Zweites Erwerbseinkommen: Summe direkt setzen, wenn das Feld leer ist oder nur den Wert aus dem Check hat (dritte Prüfrunde 13.12.2026,
       // Fund A: fuellen() füllt nur leere Felder, der zweite Lohn fehlte sonst still); sonst bleibt der Hinweis offen.

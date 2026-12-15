@@ -192,6 +192,12 @@ async function egTabelle(ref) {
     ['Basis 375 € mit Geschwisterbonus möglich (2 Kinder unter 6)', eg(375, 1, '', false), 2, { lo: 0, hi: 300, vorFehlt: true }],
     ['Basis 376 € mit Geschwisterbonus möglich', eg(376, 1, '', false), 2, { lo: 300, hi: 300, vorFehlt: true }],
     ['Basis 375 € ohne Geschwisterbonus (1 Kind unter 6)', eg(375, 1, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    // § 2a Abs. 2 und 3 BEEG: Kind mit Behinderung bis 14, angenommene Kinder → bei Kind von 6 bis 13 oder ohne bekanntes Alter Bonus möglich
+    ['Basis 375 € mit Geschwisterkind 6 bis 13 (Behinderung/Annahme möglich)', eg(375, 1, '', false), ['u6', '6bis13'], { lo: 0, hi: 300, vorFehlt: true }],
+    ['Basis 375 € mit Geschwisterkind ohne bekanntes Alter', eg(375, 1, '', false), ['u6', ''], { lo: 0, hi: 300, vorFehlt: true }],
+    ['Basis 375 € mit Geschwisterkind 10 Jahre', eg(375, 1, '', false), [['u6', ''], ['', 10]], { lo: 0, hi: 300, vorFehlt: true }],
+    ['Basis 375 € nur mit Geschwisterkind ab 14', eg(375, 1, '', false), ['u6', '14plus'], { lo: 300, hi: 300, vorFehlt: true }],
+    ['Basis 375 € nur mit Geschwisterkind 15 Jahre (Alter bekannt)', eg(375, 1, '', false), [['u6', ''], ['', 15]], { lo: 300, hi: 300, vorFehlt: true }],
     ['Zwillinge Basis 600 €', eg(600, 2, '', false), 1, { lo: 0, hi: 300, vorFehlt: true }],
     ['Zwillinge Basis 601 €', eg(601, 2, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
     ['Vierlinge zählen wie Drillinge: Basis 900 €', eg(900, 4, '', false), 1, { lo: 0, hi: 300, vorFehlt: true }],
@@ -223,7 +229,7 @@ async function egTabelle(ref) {
     const zeile = [];
     for (const art of ['jc', 'sa', 'fk']) {
       A.w.PruefpaketLeeren(); await warte(2);
-      const hh = { erwachsene: [{ alter: 30, brutto: '', netto: e.betrag, art: 'eg', eg: e }], kinder: [...Array(Math.max(1, u6))].map((_, i) => ({ alter: '', gruppe: i < u6 ? 'u6' : '6bis13' })), weitere: {} };
+      const hh = { erwachsene: [{ alter: 30, brutto: '', netto: e.betrag, art: 'eg', eg: e }], kinder: Array.isArray(u6) ? u6.map((g) => (Array.isArray(g) ? { gruppe: g[0], alter: g[1] } : { alter: '', gruppe: g })) : [...Array(Math.max(1, u6))].map((_, i) => ({ alter: '', gruppe: i < u6 ? 'u6' : '6bis13' })), weitere: {} };
       A.w.PruefpaketLesen.fuelle(art, null, hh); await warte(2);
       const el = ZIEL[art](), ds = (el && el.dataset) || {};
       const ist = ds.egBetrag ? { lo: +ds.egLo, hi: +ds.egHi, vorFehlt: ds.egVorFehlt === '1' } : null;
@@ -433,7 +439,7 @@ async function ocrMerker(ref, lic) {
     check('[kette-bild-bescheid-ocr] Merker: Brief eingelesen', $('bs-b-regel').value !== '', [$('bs-b-regel').value, A.txt('elMsg')]);
     if (wechsel) {
       check('[kette-bild-bescheid-ocr] Merker: unsichere Wörter des alten Laufs hängen nicht am neuen Brief', !markiert, $('bs-b-regel').className);
-      check('[kette-bild-bescheid-ocr] Wechsel während des Einlesens: Hinweis „Einlesen abgebrochen“ in der Meldung', /Fall B/.test(hinweis) && /Einlesen des Briefs wurde abgebrochen/.test(hinweis), hinweis);
+      check('[kette-bild-bescheid-ocr] Wechsel während des Einlesens: Hinweis „Einlesen abgebrochen“ in der Meldung', /Fall B/.test(hinweis) && /Einlesen wurde abgebrochen/.test(hinweis), hinweis);
       nav('ordner'); await warte(10); oeffne('Fall A'); await warte(50);
       check('[kette-bild-bescheid-ocr] Wechsel ohne laufendes Einlesen: kein Hinweis', /Fall A/.test(A.txt('vgMsg')) && !/abgebrochen/.test(A.txt('vgMsg')), A.txt('vgMsg'));
     } else {

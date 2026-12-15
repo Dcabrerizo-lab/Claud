@@ -1,0 +1,51 @@
+# Asynchrone Wege in SoLo (Start) und Vorgangswechsel
+
+Fehlerart „spätes Ergebnis nach Vorgangswechsel“ (Fable-Fund B1 zu #374): Ein Weg startet etwas, das später fertig wird (Texterkennung, PDF,
+Gerät, Netz, Verschlüsselung). Wechselt die Person in der Zwischenzeit den Vorgang (Mein Ordner, Beratungsliste, neuer Vorgang, Löschen,
+Sperre), darf das Ergebnis nicht im neuen Vorgang erscheinen und nicht dort gespeichert werden.
+
+Regel für neue Wege: Lauf merken (Laufzähler wie `elNurAktuell` / `scanNurAktuell` in src/app.js, `laufNr` in src/kontoauszug.js), beim
+Wechsel weiterzählen (`einleseResteLeeren` bzw. `zuruecksetzen` des Moduls), Ergebnis nur bei gleichem Lauf zeigen. Weg hier eintragen und im
+Test `test/test-kette-async-wechsel.js` ergänzen (der Test prüft, dass jeder Eintrag `async:…` dort vorkommt).
+
+Stand: 15.12.2026, ermittelt aus allen `.then(`, `await`, `setTimeout`, `FileReader` und `onload` in `dist/solo-start.html`, je Quelldatei.
+
+## Wege mit Ergebnis im Vorgang (Test: [kette-async-wechsel], Wechsel und Gegenprobe)
+
+| Weg | Kennung | Schutz |
+|---|---|---|
+| Brief prüfen: Foto (Texterkennung im Browser) | `async:brief-foto` | `elNurAktuell`, Merker je Lauf (`elMerker`) |
+| Brief prüfen: PDF | `async:brief-pdf` | `elNurAktuell`, `merk.aktuell` (keine weiteren Seiten) |
+| Formular verstehen: Foto | `async:formular-foto` | `scanNurAktuell` |
+| Formular verstehen: PDF (Text und Vorschaubilder) | `async:formular-pdf` | Laufzähler, `merk.aktuell` |
+| Formular verstehen: Kamera der App | `async:formular-kamera` | `scanNurAktuell` (Vorschaubild und Ergebnis) |
+| Formular verstehen: mit Claude auswerten | `async:formular-claude` | `scanNurAktuell` |
+| Kontoauszug: Bild | `async:kontoauszug-bild` | `laufNr` in src/kontoauszug.js |
+| Kontoauszug: PDF | `async:kontoauszug-pdf` | `laufNr` in src/kontoauszug.js |
+| An meine Beratungsstelle geben (Ratsuchende): SoLo-Datei und QR-Code (Verschlüsselung) | `async:weitergabe-rs-datei` | `rs.gen` in src/klient.js (rsNeu beim Wechsel) |
+
+Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, aber mit demselben Schutz:
+
+| Weg | Schutz | Test |
+|---|---|---|
+| Brief prüfen: Dokument-Scanner bzw. Kamera der App (`fotoText`) | `elNurAktuell`; Scan-Ordner nur vom neuesten Scan geleert (`scanLaufNr` in `fotoText`) | [kette-bild-bescheid-scan] |
+| Kontoauszug: Kamera der App (`ctx.foto`) | `laufNr` in src/kontoauszug.js (gleicher Weg wie Bild/PDF) | – |
+
+## Wege ohne Ergebnis in einem anderen Vorgang (geprüft 15.12.2026)
+
+| Weg | Datei | Warum kein spätes Ergebnis im neuen Vorgang |
+|---|---|---|
+| Von der Beratung bekommen: Datei/QR entschlüsseln | src/weitergabe.js | `Weitergabe.importLeeren` beim Wechsel verwirft ein laufendes Entschlüsseln ([kette-weitergabe-empfang]) |
+| Für die ratsuchende Person zusammenstellen (Beratung): QR-Code, SoLo-Datei, HTML-Blatt | src/klient.js | `schliessen` beim Wechsel leert den Kasten; der QR wird in den alten (entfernten) Kasten geschrieben. Eine schon angestoßene Datei des vorigen Vorgangs kann noch zum Teilen angeboten werden (von der Beratung selbst ausgelöst) |
+| Prüfung „passt in einen QR-Code“ (Beratung und Ratsuchende) | src/klient.js | Laufzähler `qrLauf` / `rs.lauf`, nur Knopfdarstellung |
+| PDF und Teilen: Antragsmappe, Schreiben, Ergebnisblatt | src/app.js | nur Meldung „gespeichert“/Fehler; Inhalt ist der beim Tippen gewählte |
+| Kopieren in die Zwischenablage | src/app.js, erweiterungen/vorschau.js, erweiterungen/kostensenkung.js | nur Meldung „kopiert“ |
+| Frist aus einer Kostensenkungsaufforderung merken | erweiterungen/kostensenkung.js | `FristenOrdner.hinzu` arbeitet sofort im geöffneten Vorgang; danach nur die Meldung |
+| Erinnerungen (Benachrichtigungen) planen | src/fristen.js | gerätweit für alle Vorgänge, kein Inhalt im Vorgang |
+| PIN-Sperre, gesperrte Vorgänge öffnen/sperren/aufheben | src/vorgaenge.js, src/app.js | der Vorgang, dessen PIN eingegeben wurde, wird als Ganzes geöffnet (vgNeuLaden); kein Teilergebnis in einem anderen Vorgang |
+| Verschlüsselter Speicher der App | src/geraet.js | Schreibkette je Schlüssel, geschrieben wird der Stand zum Zeitpunkt des Speicherns |
+| Speichern nach Eingabe (300 ms) | src/app.js `save`/`flush` | `flush` vor jedem Wechsel |
+| Schreiben für die Weitergabe merken (300 ms) | src/app.js `schreibenMerken` | liest die Felder beim Auslösen; der Wechsel leert sie vorher (PruefpaketLeeren) |
+| Schrittweise Fragen: nach Antwort weiter (kurze Pause) | src/schritte.js | nur Weiterblättern; die Antwort ist vorher gespeichert; `Schritte.laden` beim Wechsel |
+| Lizenz einlesen, Sprachpakete, Statistik, Design, Navigation | erweiterungen/lizenz.js, erweiterungen/profi.js, src/sprachladen.js, src/statistik.js, src/design.js, src/navigation.js | gerätweit, kein Vorgangsinhalt |
+| Haushaltsbuch: Kassenzettel-Scan | src/haushalt.js | nicht in SoLo Start; gleiche Fehlerart offen für die Vollversion |

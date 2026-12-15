@@ -720,7 +720,9 @@ var Kontoauszug = (function () {
   }
   function init(c) { ctx = c; }
 
-  return { init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, sprache: neuZeichnen, einstieg: einstieg,
+  // liest: gerade läuft ein Einlesen (für den Hinweis „Einlesen abgebrochen“ beim Vorgangswechsel, src/app.js einleseResteLeeren)
+  function liest() { return busy; }
+  return { init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, liest: liest, sprache: neuZeichnen, einstieg: einstieg,
     lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, maskieren: maskieren, art9: art9, betragIn: betragIn, datumIn: datumIn, aenderungen: aenderungen,
     texte: texte, UI: UI, ARTEN: ARTEN };
 })();

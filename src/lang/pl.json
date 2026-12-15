@@ -1289,7 +1289,7 @@
   "el.pdf": "Wybierz PDF",
   "el.pdfSeite": "Czytanie strony {n} z {m} …",
   "el.pdfFehler": "Nie udało się odczytać pliku PDF. Czy jest chroniony hasłem? W przeciwnym razie wklej tekst lub zrób zdjęcie listu.",
-  "el.abgebrochen": "Odczytywanie pisma zostało przerwane, ponieważ otwarto inną sprawę.",
+  "el.abgebrochen": "Odczytywanie zostało przerwane, ponieważ otwarto inną sprawę.",
   "el.ks.titel": "Wezwanie do obniżenia kosztów mieszkania",
   "el.ks.titelHeiz": "Wezwanie do obniżenia kosztów ogrzewania",
   "el.ks.kern": "Z reguły nie jest to jeszcze obniżenie świadczenia. Urząd uważa, że twoje koszty są wyższe niż lokalny limit. Z reguły nadal je pokrywa tak długo, jak nie możesz ich obniżyć, zwykle najwyżej przez 6 miesięcy (§ 22 Abs. 1 SGB II, § 35 Abs. 3 SGB XII). Potem może płacić już tylko kwotę do limitu.",

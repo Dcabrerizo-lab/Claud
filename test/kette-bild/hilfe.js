@@ -51,6 +51,7 @@ function starte(datei, opt) {
       w.navigator.share = (o) => { aus.geteilt = o; return Promise.resolve(); };
       w.URL.createObjectURL = () => 'blob:test'; w.URL.revokeObjectURL = () => {};
       w.addEventListener('error', (e) => errors.push(String(e.error && e.error.stack || e.message)));
+      if (opt.vorher) opt.vorher(w); // eigene Vorbereitung vor dem Laden (z. B. Schnittstellen, die die App beim Start sucht)
     }
   });
   const w = dom.window, d = w.document, $ = (id) => d.getElementById(id);

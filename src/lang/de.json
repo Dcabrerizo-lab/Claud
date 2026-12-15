@@ -1289,7 +1289,7 @@
   "el.pdf": "PDF wählen",
   "el.pdfSeite": "Seite {n} von {m} wird gelesen …",
   "el.pdfFehler": "Die PDF-Datei ließ sich nicht lesen. Ist sie mit einem Passwort geschützt? Sonst füge den Text ein oder fotografiere den Brief.",
-  "el.abgebrochen": "Das Einlesen des Briefs wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.",
+  "el.abgebrochen": "Das Einlesen wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.",
   "el.ks.titel": "Aufforderung, die Wohnkosten zu senken",
   "el.ks.titelHeiz": "Aufforderung, die Heizkosten zu senken",
   "el.ks.kern": "Das ist in der Regel noch keine Kürzung. Das Amt hält deine Kosten für höher als die örtliche Grenze. Es zahlt sie in der Regel noch so lange weiter, wie du sie nicht senken kannst, meist höchstens 6 Monate (§ 22 Abs. 1 SGB II, § 35 Abs. 3 SGB XII). Danach zahlt es möglicherweise nur noch den Betrag bis zur Grenze.",

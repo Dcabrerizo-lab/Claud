@@ -1289,7 +1289,7 @@
   "el.pdf": "Alege un PDF",
   "el.pdfSeite": "Se citește pagina {n} din {m} …",
   "el.pdfFehler": "Fișierul PDF nu a putut fi citit. Este protejat cu parolă? Altfel lipește textul sau fotografiază scrisoarea.",
-  "el.abgebrochen": "Citirea scrisorii a fost oprită, deoarece a fost deschis un alt dosar.",
+  "el.abgebrochen": "Citirea a fost oprită, deoarece a fost deschis un alt dosar.",
   "el.ks.titel": "Solicitare de a reduce costurile locuinței",
   "el.ks.titelHeiz": "Solicitare de a reduce costurile de încălzire",
   "el.ks.kern": "De regulă, aceasta nu este încă o reducere. Autoritatea consideră că costurile tale sunt mai mari decât limita locală. De regulă, le plătește în continuare cât timp nu le poți reduce, de obicei cel mult 6 luni (§ 22 Abs. 1 SGB II, § 35 Abs. 3 SGB XII). După aceea, este posibil să plătească doar suma până la limită.",

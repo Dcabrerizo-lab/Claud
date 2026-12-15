@@ -472,7 +472,9 @@ var Klient = (function () {
   // Für alle Nutzer außerhalb des Beratungsmodus, in „Mein Ordner“ (#kwAus). Der geöffnete Vorgang geht als ganzer Vorgang (nur Eingabewerte,
   // src/weitergabe.js vorgangBauen) mit von = 'rs' und der Sprache, in der ausgefüllt wurde (l, nur als Hinweis für die Beratung, Entscheidung E1).
   // Immer verschlüsselt mit Weitergabe-Code (neu bei jedem Aufklappen, nur im Speicher). Kein Server. Teile abwählbar (Name und Anschrift einzeln).
-  var rs = { pin: '', wahl: {}, vg: null, lauf: 0, uhr: null };
+  // gen: zählt bei jedem Neuzeichnen von außen (Vorgangswechsel, Sprache, Modus); ein QR-Code oder eine Datei aus einem älteren Stand wird verworfen
+  // (Fehlerart „spätes Ergebnis nach Vorgangswechsel“, Fable-Fund B1 zu #374, Test [kette-async-wechsel])
+  var rs = { pin: '', wahl: {}, vg: null, lauf: 0, uhr: null, gen: 0 };
   function rsAktiv() { var vg = ctx.vorgaenge(), a = vg.filter(function (v) { return v.aktiv; })[0]; return a || null; }
   function rsDaten(nurLesen) { return ctx.vorgangDaten ? ctx.vorgangDaten(nurLesen) || {} : {}; }
   function rsHeute() { var h = new Date(); return h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2); }
@@ -550,7 +552,9 @@ var Klient = (function () {
   function rsFehler(e) { rsMsg(t(e && e.art === 'leer' ? 'kw.imp.nichts' : FEHLER[e && e.art] || 'kw.f.technik')); return false; }
   function rsQr() {
     rsQrWeg();
+    var gen = rs.gen;
     return rsCode().then(function (code) {
+      if (gen !== rs.gen) return false;
       var box = $('kwAusQr'); if (!box) return false;
       var svg = W().qrSvg(document, code, t('kw.qr.label'));
       if (!svg) { rsMsg(t('kw.f.qrGross')); rsPruefen(); return false; }
@@ -563,14 +567,16 @@ var Klient = (function () {
       box.hidden = false; rsMsg('');
       try { h.focus({ preventScroll: false }); } catch (x) {}
       return true;
-    }, rsFehler);
+    }, function (e) { return gen === rs.gen ? rsFehler(e) : false; });
   }
   function rsDatei() {
     rsQrWeg();
-    return rsCode().then(function (code) { rsMsg(''); return dateiAusgeben('SoLo-fuer-Beratung.solo', W().datei(code), 'text/plain', $('kwAusMsg')); }, rsFehler);
+    var gen = rs.gen;
+    return rsCode().then(function (code) { if (gen !== rs.gen) return false; rsMsg(''); return dateiAusgeben('SoLo-fuer-Beratung.solo', W().datei(code), 'text/plain', $('kwAusMsg')); },
+      function (e) { return gen === rs.gen ? rsFehler(e) : false; });
   }
   // Von außen (src/app.js): Vorgang gewechselt, Beratungsmodus umgeschaltet, Sprache gewechselt, Angaben gelöscht
-  function rsNeu() { if (ctx) rsZeichnen(); }
+  function rsNeu() { rs.gen++; if (ctx) rsZeichnen(); }
   function rsInit() {
     var det = $('kwAus'); if (!det) return;
     det.addEventListener('toggle', function () { if (!det.open) { rs.pin = ''; rsQrWeg(); } rsZeichnen(); });
