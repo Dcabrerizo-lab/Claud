@@ -4744,7 +4744,7 @@
    "id": "ko-kette",
    "bereich": "Rechnen/Recht",
    "pruefung": "Prozesskette Kontoauszug → Leistungs-Check → Ergebnis mit eingebauten Fehlern (zwei Mieten, Rücklastschrift, Steuererstattung statt Lohn, zweideutige Agentur-für-Arbeit-Buchung, Rückzahlung, Nachzahlung, Art.-9-Buchungen) und Gegenprobe ohne Fehler (kein Hinweis erfunden, Ergebnis gleich wie bei selbst eingetragenen Werten); danach nichts vom vorigen Auszug sichtbar, nichts gespeichert, Weg zurück",
-   "herkunft": "Vorgabe David 13.12.2026 (Prozessketten)",
+   "herkunft": "Vorgabe David 13.12.2026 (Prozessketten). 15.12.2026 (Mutationstest Abläufe, Prüfung asynchroner Wege): spätes Leseergebnis erschien nach Vorgangswechsel im neu geöffneten Blatt (behoben, Test [kette-kontoauszug-lauf]).",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -4752,7 +4752,8 @@
     "test/test-kette-kontoauszug.js#kette-kontoauszug-zwei",
     "test/test-kette-kontoauszug.js#kette-kontoauszug-rueck",
     "test/test-kette-kontoauszug.js#kette-kontoauszug-falsch",
-    "test/test-kette-kontoauszug.js#kette-kontoauszug-art9"
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-art9",
+    "test/test-kette-kontoauszug.js#kette-kontoauszug-lauf"
    ],
    "fassungen": [
     "start"

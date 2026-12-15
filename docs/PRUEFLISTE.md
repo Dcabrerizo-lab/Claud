@@ -1276,6 +1276,7 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |
 | Kontoauszug, falsche und zweideutige Buchungen: Steuererstattung kein Lohn, „Agentur für Arbeit“ unklar ohne Haken, Rückzahlung (Ausgang) zählt nicht, Nachzahlung kein Monatsbetrag; Nebenkosten-Abschlag = Miete, Nebenkosten-Nachzahlung einmalig | ✓ | `kette-kontoauszug-falsch`, `kto-nk` |
 | Kontoauszug, Art. 9 DSGVO: Buchungen zu Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben nie angezeigt und nie gespeichert; eindeutiges Einkommen (Gehalt vom Klinikum) nur Betrag und Datum; Krankengeld nie mit Text; Straßennamen blenden nichts aus; allgemeiner Hinweis ohne Einzelheiten | ✓ | `kette-kontoauszug-art9`, `kto-art9` |
+| Kontoauszug: Bild/PDF wird noch gelesen, das Blatt wird beim Vorgangswechsel zurückgesetzt und im neuen Vorgang neu geöffnet → das späte Ergebnis (Buchungen des vorigen Vorgangs) wird verworfen, Knöpfe frei; Gegenprobe ohne Wechsel: Vorschläge erscheinen | ✓ | `kette-kontoauszug-lauf` |
 
 ## Prüfvermerk (13.12.2026) – Prüfer-Funde zu Kontoauszug, Ausfüllhilfe, Web-App und Fable-Sätze der Ausfüllhilfe (Zweig claude/port-funde)
 
