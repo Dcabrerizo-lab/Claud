@@ -1,0 +1,109 @@
+name: Mutationstest Abläufe – Vollerhebung
+
+# Qualitätstor (CLAUDE.md) Punkt 3, Freigabe 15.12.2026: Statt einer Stichprobe (mutation-ablaeufe.yml, 128 Fehler) werden ALLE eingebauten
+# Fehler einer Datei geprüft (tools/mutation-ablaeufe.js mit MUT_DATEI, gleiche Fehlerarten, gleiche Ablauf-Tests, gleiche Ausnahmeliste
+# tools/mutation-ablaeufe-gleichwertig.json). Ergebnis: Quote der Datei und die Liste ALLER Überlebenden (Artefakt
+# „mutation-voll-<datei>“: bericht.md und ueberlebende.txt mit „datei:zeile:spalte“, direkt nutzbar für tools/mutation-schnell.js
+# MUT_STELLEN bzw. MUT_NUR). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion). Nur auf Knopfdruck; kostet kein Guthaben.
+# Richtwerte für „teile“ (je Teil etwa 20 Fehler, gut 2 Stunden): vorschau.js 120, weitergabe.js 48, fristen.js 32, klient.js 26, vorgaenge.js 23.
+on:
+  workflow_dispatch:
+    inputs:
+      datei:
+        description: 'Datei'
+        type: choice
+        options: ['src/klient.js', 'erweiterungen/vorschau.js', 'src/weitergabe.js', 'src/vorgaenge.js', 'src/fristen.js', 'erweiterungen/widerspruch.js']
+        default: 'src/klient.js'
+      teile:
+        description: 'Zahl der Teile (Jobs), höchstens 250'
+        default: '26'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-voll-${{ github.ref }}-${{ inputs.datei }}
+  cancel-in-progress: true
+
+jobs:
+  plan:
+    name: Teile planen
+    runs-on: ubuntu-latest
+    outputs:
+      teile: ${{ steps.p.outputs.teile }}
+      kurz: ${{ steps.p.outputs.kurz }}
+    steps:
+      - id: p
+        env:
+          N: ${{ inputs.teile }}
+          DATEI: ${{ inputs.datei }}
+        run: |
+          n=$(( N > 250 ? 250 : (N < 1 ? 1 : N) ))
+          echo "teile=$(seq -s, 1 $n | sed 's/^/[/;s/$/]/')" >> "$GITHUB_OUTPUT"
+          echo "kurz=$(basename "$DATEI" .js)" >> "$GITHUB_OUTPUT"
+
+  teil:
+    name: Teil ${{ matrix.teil }}
+    needs: [plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ${{ fromJSON(needs.plan.outputs.teile) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Alle Fehler dieses Teils
+        env:
+          MUT_DATEI: ${{ inputs.datei }}
+          SHARD: ${{ matrix.teil }}/${{ inputs.teile }}
+          MUT_MINDEST: '0'
+          MUT_PARALLEL: '4'
+          MUT_JSON: mutation-ablaeufe-${{ matrix.teil }}.json
+        run: |
+          set -o pipefail
+          node tools/mutation-ablaeufe.js | tee teil-${{ matrix.teil }}.log
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: voll-teil-${{ matrix.teil }}
+          path: |
+            mutation-ablaeufe-${{ matrix.teil }}.json
+            teil-${{ matrix.teil }}.log
+          if-no-files-found: ignore
+
+  gesamt:
+    name: Ergebnis und Liste der Überlebenden
+    needs: [plan, teil]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { pattern: 'voll-teil-*', merge-multiple: true, path: teile }
+        continue-on-error: true
+      - name: Quote der Datei und Überlebende
+        env:
+          MUT_GESAMT: teile
+          MUT_TEILE: ${{ inputs.teile }}
+          MUT_MINDEST: '0'
+          MUT_BERICHT: bericht.md
+          MUT_UEBER: ueberlebende.txt
+        run: node tools/mutation-ablaeufe.js
+      - name: Zusammenfassung
+        if: always()
+        run: if [ -f bericht.md ]; then cat bericht.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-voll-${{ needs.plan.outputs.kurz }}
+          path: |
+            bericht.md
+            ueberlebende.txt
+          if-no-files-found: ignore

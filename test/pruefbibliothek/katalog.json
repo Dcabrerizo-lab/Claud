@@ -4062,6 +4062,7 @@
    "test": [
     "workflow:mutation-ablaeufe.yml#mutation",
     "workflow:mutation-ablaeufe.yml#gesamt",
+    "workflow:mutation-voll.yml#gesamt",
     "test/test-kette-widerspruch.js",
     "test/test-kette-fristen.js",
     "test/test-weitergabe-schema.js",
