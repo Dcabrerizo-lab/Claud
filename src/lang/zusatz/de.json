@@ -285,5 +285,10 @@
   "pb.wg.waisen.h": "Waisenrente: Bis zu einer Altersgrenze sind daraus keine Beiträge zur Kranken- und Pflegeversicherung zu zahlen (§ 237 SGB V, Altersgrenze nach § 10 Abs. 2 SGB V). SoLo rechnet mit 0 % und sieht 10 % ebenfalls als passend an. Bitte mit dem Bescheid vergleichen.",
   "pb.wg.rente.h": "Rente: Ob du Steuern zahlst, weiß SoLo nicht. SoLo rechnet mit 10 % (Kranken- und Pflegeversicherung) und sieht 20 % ebenfalls als passend an. Bitte mit dem Bescheid vergleichen.",
   "pb.jahr.h": "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“.",
-  "pb.frage.jahr": "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
+  "pb.frage.jahr": "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.",
+  "pb.wg.reform27": "Für 2027 ist eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Unterschiede bei Bescheiden ab Januar 2027 sind darum nur „bitte prüfen“.",
+  "pb.frage.wgreform": "Für 2027 ist eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?",
+  "pf.abw.alter": "Die eigene Einschätzung ist für eine Person mit {eigen}, hier steht {gutachten}. Gehören Einschätzung und Gutachten zur selben Person? Bitte das Alter prüfen.",
+  "pf.abw.jahre": "{n} Jahre",
+  "pf.abw.monate": "{n} Monate"
 }

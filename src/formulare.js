@@ -7,6 +7,13 @@ const Formulare = (function () {
   const ok = (r) => !!r && (r.level === 'ja' || r.level === 'vielleicht' || r.level === 'na');
   const n = (v) => { const x = Number(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x > 0 ? x : 0; };
   const geld = (v) => String(Math.round(n(v)));
+  // Haushaltsgröße wie der Check (Rules.haushaltZahlen = derive: „Baby ist da“ zählt als Kind unter 6; Prüfrunde 5 F3, Test [haushalt-derive])
+  const hz = (s) => {
+    let RR = null; try { RR = typeof Rules !== 'undefined' ? Rules : require('./rules.js'); } catch (e) { RR = null; }
+    if (RR && RR.haushaltZahlen) return RR.haushaltZahlen(s);
+    const erw = s.adults === 2 ? 2 : 1, kids = Math.max(0, s.kids | 0), young = Math.max(0, s.young | 0);
+    return { erw, kids, kidsU6: Math.min(kids, s.kidsU6 | 0), kids14: Math.min(kids, s.kids14 | 0), young, personen: erw + kids + young };
+  };
 
   // „Maria Muster“ -> Vorname „Maria“, Nachname „Muster“; „Muster, Maria“ -> ebenso
   function teileName(s) {
@@ -73,7 +80,7 @@ const Formulare = (function () {
     const link = (id, titel, warum, url, hilfe) => { liste.push({ id, datei: '', titel, warum, werte: {}, art: 'link', url, hilfe: hilfe || null }); };
     const FK = 'https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder';
     const add = (id, datei, titel, warum, werte, art) => liste.push({ id, datei, titel, warum, werte: werte || {}, art: art || 'fuellen' });
-    const a = arten(s), kids = s.kids | 0, young = s.young | 0, erw = s.adults === 2 ? 2 : 1;
+    const a = arten(s), hh = hz(s), kids = hh.kids, young = hh.young, erw = hh.erw;
     const miete = n(s.miete), eigen = s.wohnart === 'eigentum';
     const allein = erw === 1 && kids > 0;
     const selbst = istSelbst(s);
@@ -87,7 +94,7 @@ const Formulare = (function () {
       anl.push('Anlage VM: Vermögen (Konten, Auto, Immobilien)');
       if (erw === 2) anl.push('Anlage WEP und eine eigene Anlage EK für die Partnerin oder den Partner; Anlage VE nur, wenn ihr nicht verheiratet seid');
       // Anlage WEP für jede weitere Person ab 15 (BA-Vordrucke): auch Kinder 15–17; „14 bis 17“ im Check kann ein 15-Jähriges enthalten (Prüfung Schulden 24.11.2026)
-      if (young > 0 || (s.kids14 | 0) > 0) anl.push('Anlage WEP für jedes Kind ab 15 Jahren');
+      if (young > 0 || hh.kids14 > 0) anl.push('Anlage WEP für jedes Kind ab 15 Jahren');
       if (kids > 0) anl.push('Anlage KI für jedes Kind unter 15 Jahren');
       if (allein) anl.push('Anlage UH3: Unterhalt für die Kinder vom anderen Elternteil, je Kind eine');
       if (s.schwanger && erw === 1) anl.push('Anlage UH2: Schwangerschaft, wenn du nicht verheiratet bist');
@@ -193,7 +200,7 @@ const Formulare = (function () {
 
   // Ausfüllhilfe für den WBS-Antrag: was in die Felder gehört, mit SoLos Angaben als Anhaltspunkt (nichts wird eingetragen)
   function wbsHilfe(s, a) {
-    const erw = s.adults === 2 ? 2 : 1, kids = (s.kids | 0) + (s.young | 0), pers = erw + kids;
+    const hh = hz(s), erw = hh.erw, kids = hh.kids + hh.young, pers = hh.personen;
     const h = ['Haushalt: alle Personen, die mit dir einziehen, mit Geburtsdatum (laut deinen Angaben ' + pers + (pers === 1 ? ' Person' : ' Personen') + (kids ? ', davon ' + kids + (kids === 1 ? ' Kind' : ' Kinder') : '') + ')'];
     const tsd = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
     const ek = (art, b) => art && art !== 'ohne' && n(b) > 0 ? tsd(n(b) * 12) + ' € brutto im Jahr' : '';
@@ -214,7 +221,7 @@ const Formulare = (function () {
     const u = ['Personalausweis oder Pass; bei Menschen aus anderen Ländern der Aufenthaltstitel',
       'Kontoauszüge der letzten 3 Monate von allen Konten (auch PayPal)'];
     const a = arten(s), miete = n(s.miete), eigen = s.wohnart === 'eigentum';
-    if ((s.kids | 0) > 0) u.push('Geburtsurkunden oder Kinderausweise der Kinder bis 15 Jahre; Schulbescheinigungen ab 15 Jahren');
+    if (hz(s).kids > 0) u.push('Geburtsurkunden oder Kinderausweise der Kinder bis 15 Jahre; Schulbescheinigungen ab 15 Jahren');
     if (miete > 0 && !eigen) u.push('Mietvertrag oder Mietbescheinigung; Nachweis über Nebenkosten und Heizkosten, wenn nicht im Mietvertrag');
     if (eigen) u.push('Kaufvertrag oder Grundbuchauszug, Darlehensverträge, Nachweis der Schuldzinsen (Zins und Tilgung getrennt), Nachweise über Heizkosten und Nebenkosten (Grundsteuer, Wasser, Müll, Versicherung)');
     if (a.indexOf('lohn') >= 0) u.push('Arbeitsvertrag und Lohnabrechnungen der letzten 6 Monate (oder Einkommensbescheinigung vom Arbeitgeber)');
@@ -223,7 +230,7 @@ const Formulare = (function () {
     if (a.indexOf('alg') >= 0) u.push('Bescheid über Arbeitslosengeld');
     if (a.indexOf('kg') >= 0) u.push('Bescheid über Krankengeld');
     if (a.indexOf('eg') >= 0) u.push('Elterngeldbescheid');
-    if ((s.bezug || {}).kindergeld || (s.kids | 0) > 0) u.push('Kindergeldbescheid' + ((s.bezug || {}).kiz ? ' und Bescheid über Kinderzuschlag' : ''));
+    if ((s.bezug || {}).kindergeld || hz(s).kids > 0) u.push('Kindergeldbescheid' + ((s.bezug || {}).kiz ? ' und Bescheid über Kinderzuschlag' : ''));
     if ((s.bezug || {}).wohngeld) u.push('Wohngeldbescheid');
     if (n(s.unterhalt) > 0 || s.unterhaltFehlt) u.push('Unterhaltstitel oder Nachweis über Unterhalt bzw. Unterhaltsvorschuss');
     if (n(s.uzBetrag) > 0) u.push('Nachweis über den Unterhalt, den du zahlst (Urteil, Jugendamtsurkunde oder Vereinbarung, Kontoauszüge)');

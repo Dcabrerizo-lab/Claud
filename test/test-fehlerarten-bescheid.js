@@ -348,7 +348,20 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
       }
       for (const datum of ['2026-06-15', '2027-03-15', '2027-12-15']) {
         const r = f(datum);
-        check(`[fa-jahreswechsel] ${name}: Bescheid vom ${datum} (bekannter Zeitraum) → Abweichungen sicher erkannt`, !r.jahrUnsicher && r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel'), r.posten.map((p) => [p.key, p.wirkung]));
+        // [wg-reform27] Wohngeldreform 2027 (Prüfrunde 5 O1, 15.12.2026): Wohngeld-Bescheide ab 01/2027 bis zur Umstellung der Werte nie sicher
+        if (name === 'Wohngeld' && datum >= '2027') {
+          check(`[wg-reform27] Wohngeld: Bescheid vom ${datum} → nur „bitte prüfen“ mit Hinweis Wohngeldreform, kein „zu wenig im Monat“`, r.wgReform === true && !r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') && r.posten.some((p) => p.wirkung === 'pruefen' && p.frageRs === 'wgreform') && !r.zuWenigImMonat, r.posten.map((p) => [p.key, p.wirkung]));
+          continue;
+        }
+        check(`[fa-jahreswechsel] ${name}: Bescheid vom ${datum} (bekannter Zeitraum) → Abweichungen sicher erkannt`, !r.jahrUnsicher && !r.wgReform && r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel'), r.posten.map((p) => [p.key, p.wirkung]));
+      }
+      // Gegenprobe Wohngeld Dezember 2026 (alte Werte gelten sicher): weiter sichere Abweichung, kein Reform-Hinweis; passender Bescheid 2027 bleibt „passt“
+      if (name === 'Wohngeld') {
+        const r = f('2026-12-15');
+        check('[wg-reform27] Gegenprobe: Wohngeld-Bescheid vom 2026-12-15 → Abweichung sicher, kein Reform-Hinweis', !r.wgReform && r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel'), r.posten.map((p) => [p.key, p.wirkung]));
+        const soll = W.pruefe({ datum: '2026-12-15', personen: 2, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 1600, abzug: 30 }], bescheid: {} }, RU).rechnung || {};
+        const r2 = W.pruefe({ datum: '2027-02-01', personen: 2, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 1600, abzug: 30 }], bescheid: { wohngeld: soll.wohngeld } }, RU);
+        check('[wg-reform27] Gegenprobe: Wohngeld-Bescheid 2027 mit den alten Werten → kein erfundenes „zu wenig“', soll.wohngeld > 0 && !r2.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') && !r2.zuWenigImMonat, [soll.wohngeld, r2.posten.map((p) => [p.key, p.wirkung])]);
       }
     }
     check('[fa-jahreswechsel] Bescheid Juni 2026 (Monate 2026 und 2027): 603 € und 633 € passen', ein('2026-06-01', 800 - f603, '2027-02-01').wirkung === 'passt' && ein('2026-06-01', 800 - f633, '2026-07-01').wirkung === 'passt');
@@ -458,7 +471,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
   {
     const L = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', f), 'utf8'));
     const vq = fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', 'vorschau.js'), 'utf8') + fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', 'vorschau.html'), 'utf8');
-    const KEYS = [...new Set((vq.match(/'pb\.(?:ug|f|frage|bs\.2b|wg\.(?:lohn|rente|waisen|person)\.h)[\w.]*'|"pb\.(?:wg\.(?:lohn|rente|waisen|person)\.h)"/g) || []).map((k) => k.slice(1, -1)))].filter((k) => !/\.$/.test(k));
+    const KEYS = [...new Set((vq.match(/'(?:pf\.abw|pb\.wg\.reform27|pb\.(?:ug|f|frage|bs\.2b|wg\.(?:lohn|rente|waisen|person)\.h))[\w.]*'|"pb\.(?:wg\.(?:lohn|rente|waisen|person)\.h)"/g) || []).map((k) => k.slice(1, -1)))].filter((k) => !/\.$/.test(k));
     check('[fa-texte-sprachen] Schlüssel gefunden', KEYS.length >= 25, KEYS);
     const de = L('zusatz/de.json'), ein = L('einfach/zusatz.json'), ph = (x) => (String(x).match(/\{\w+\}/g) || []).sort().join();
     KEYS.forEach((k) => check('[fa-texte-sprachen] Deutsch und Einfach: ' + k, typeof de[k] === 'string' && typeof ein[k] === 'string' && ph(de[k]) === ph(ein[k]), [de[k], ein[k]]));

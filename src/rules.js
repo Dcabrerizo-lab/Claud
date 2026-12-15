@@ -454,6 +454,10 @@ const Rules = (function () {
   // Anhörung 4.11.2026) und nicht verkündet; eine Wohngeld-Fortschreibungsverordnung 2027 gibt es nicht. Die Kürzung der Heizkostenkomponente soll laut Koalitionseinigung vom 11.11.2026
   // entfallen (nur Fachmedien, nicht amtlich). Neue Mietenstufen-Zuordnung ab 1.1.2027 nur im Entwurf (Art. 2), Ausgang offen.
   // Bis zu einer Verkündung gelten die Werte unten weiter (keine Umstellung nach Datum).
+  // Stand 15.12.2026 (Gesetzes-Wächter, Prüfrunde 5 O1): Der Bundestag hat BT-Drs. 21/8284 am 11.12.2026 beschlossen (Ausschuss 09.12.2026,
+  // https://www.bundestag.de/1244236), Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027 (Art. 3). Noch nicht verkündet: Werte hier NICHT
+  // umgestellt. Bis die neuen Werte eingepflegt und durch Fable geprüft sind, bewertet die Wohngeld-Bescheid-Prüfung Bescheide ab 01/2027 nur
+  // „bitte prüfen“ (erweiterungen/bescheid-wg.js reform27, Test [wg-reform27]); docs/GESETZES-WAECHTER.md.
   // ---------------------------------------------------------------
   const HOECHST = { 1: [361, 437, 521, 608, 694, 82], 2: [408, 493, 587, 686, 782, 94], 3: [456, 551, 657, 766, 875, 106], 4: [511, 619, 737, 858, 982, 119],
     5: [562, 680, 809, 946, 1080, 129], 6: [615, 745, 887, 1035, 1183, 149], 7: [677, 820, 975, 1139, 1302, 163] };
@@ -3858,7 +3862,13 @@ const Rules = (function () {
     return { h, results: sorted, zusammen: zus, grenzen: vermGrenzen(h), wege };
   }
 
-  return { evaluate, egNettoAmtlich, famversGrenze, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  // Haushaltsgröße für alle Verbraucher außerhalb der Regeln (Ausfüllhilfe, Antragsmappe, Bescheid-Prüfungen, Kontoauszug): genau wie derive
+  // („Baby ist da“ zählt als Kind unter 6). Prüfrunde 5 F3, Fehlerart „Haushaltsgröße aus Eingabe statt aus derive“, Test [haushalt-derive].
+  function haushaltZahlen(inp) {
+    const h = derive(inp || {});
+    return { erw: h.adults, kids: h.kids, kidsU6: h.kidsU6, kids14: h.kids14, young: h.young, personen: h.persons, babyDa: h.babyDa || 0 };
+  }
+  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

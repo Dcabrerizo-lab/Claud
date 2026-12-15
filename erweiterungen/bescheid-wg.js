@@ -119,7 +119,16 @@ const BescheidWG = (function () {
     const d = /^(\d{4})-(\d{2})/.exec(String(datum || '')); if (!d) return false;
     const t = +d[1] + (+d[2] - 1) / 12; return t < 2026 + 1 / 12 - 1e-6 || t >= 2028;
   }
+  // Wohngeldreform 2027 (Gesetzes-Wächter, Prüfrunde 5 O1, Stand 15.12.2026): Bundestag hat den Entwurf BT-Drs. 21/8284 am 11.12.2026
+  // beschlossen, Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027 (neue Mietenstufen, Werbungskosten nur pauschal, Einkommenskatalog).
+  // SoLo kennt die neuen Werte noch nicht (erst nach Verkündung eingepflegt und durch Fable geprüft, docs/GESETZES-WAECHTER.md): Bescheide ab
+  // 01/2027 (Datum des Bescheids; den Bewilligungszeitraum fragt die Prüfung nicht ab) nie als sicher bewerten → „bitte prüfen“. Test [wg-reform27].
+  function reform27(datum) { const d = /^(\d{4})-(\d{2})/.exec(String(datum || '')); return !!d && +d[1] >= 2027; }
   function zeitVorbehalt(res, datum) {
+    if (reform27(datum)) {
+      res.posten.forEach((p) => { if (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'wgreform', fragen: ['Für 2027 ist eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?'] }); });
+      res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.wgReform = true;
+    }
     if (!zeitUnsicher(datum)) return res;
     res.posten.forEach((p) => { if (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'jahr', fragen: ['Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.'] }); });
     res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.jahrUnsicher = true;

@@ -27,3 +27,24 @@ Noch nicht verkündet. **Umstellung erst nach Verkündung im BGBl, mit Fable-Pr�
 
 Beim Umstellen: Stichtag-Schalter wie bei den Werten 2027 (`heute >= …`), alte Werte bis zum Stichtag, jeder Wert mit
 BGBl-Fundstelle und Abrufdatum im Code-Kommentar, Test + Katalogeintrag je geänderter Regel.
+
+## Wohngeldreform 2027 (Stand 15.12.2026)
+
+Quellen: Regierungsentwurf BT-Drs. 21/8284 (https://dserver.bundestag.de/btd/21/082/2108284.pdf); Ausschuss für Wohnen am 09.12.2026
+(hib 1018/2026, https://www.bundestag.de/1244236); Bundestag beschlossen am 11.12.2026; Bundesrat voraussichtlich 18.12.2026;
+Inkrafttreten geplant 01.01.2027 (Art. 3). Abgerufen 15.12.2026. Noch nicht verkündet. **Werte erst nach Verkündung im BGBl
+einpflegen, mit Fable-Prüfung.** Betroffen: `src/rules.js` (Wohngeld-Abschnitt, Kommentar „Stand 15.12.2026“), `erweiterungen/bescheid-wg.js`,
+Mietenstufen-Zuordnung (WoGV-Anlage), Texte und Tests, Abgleich mit dem amtlichen Rechner (`gross-abgleich.yml`).
+
+| Thema | Geplante Änderung (laut Entwurf und Beschluss, vor Verkündung zu bestätigen) |
+|---|---|
+| Fortschreibung zum 01.01.2027 | ausgesetzt (neuer § 43 Abs. 11 WoGG, Art. 1 Nr. 26 g) – Höchstbeträge und Formelwerte bleiben voraussichtlich |
+| Mietenstufen | neue Zuordnung der Gemeinden (WoGV-Anlage, Art. 2) |
+| Werbungskosten | nur noch pauschal (§ 14 WoGG) |
+| Einkommenskatalog | geänderter Katalog der Einnahmen (§ 14 WoGG) |
+| Heizkostenkomponente | Kürzung soll laut Koalitionseinigung entfallen (nur Fachmedien, amtlich prüfen) |
+
+**Übergang in der App (seit 15.12.2026):** Die Wohngeld-Bescheid-Prüfung bewertet Bescheide mit Datum ab 01/2027 nie als sicher
+(`reform27` in `erweiterungen/bescheid-wg.js`: „bitte prüfen“ mit Hinweis „Für 2027 ist eine Wohngeldreform beschlossen; SoLo kennt die
+neuen Werte noch nicht.“, alle Sprachen, Test [wg-reform27]). Die Prüfung kennt nur das Datum des Bescheids, nicht den Bewilligungszeitraum.
+Den Vorbehalt entfernen, wenn die neuen Werte eingepflegt und durch Fable geprüft sind.

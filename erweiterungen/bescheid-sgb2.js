@@ -108,7 +108,10 @@ const BescheidSGB2 = (function () {
     const [mjVon, mjBis] = SPANNE(R.minijob, R.minijob2027 || R.minijob);
     // § 11b Abs. 2b SGB II: p.ausb 'ja' (laut Check), 'nein' (Check: „Nein“ oder Ausbildung nur eines Kindes), '' (unbekannt, z. B. selbst eingetragen)
     const u25 = (p) => p.alter !== '' && p.alter != null && +p.alter < 25;
-    const in2b = (p) => u25(p) && p.ausb === 'ja', offen2b = (p) => u25(p) && p.ausb !== 'ja' && p.ausb !== 'nein';
+    // p.alterOffen: Alter nur aus dem Geburtsjahr (bzw. 25. Geburtstag im Bewilligungszeitraum möglich) – unter oder über 25 ist offen
+    // (Prüfrunde 5 F6, 15.12.2026): dann nie sicher mit/ohne Abs. 2b, sondern „bitte prüfen“ mit beiden Werten. Ein selbst geändertes Alter gilt als genau.
+    const in2b = (p) => u25(p) && p.ausb === 'ja' && !p.alterOffen;
+    const offen2b = (p) => (u25(p) && p.ausb !== 'ja' && p.ausb !== 'nein') || (!!p.alterOffen && p.ausb !== 'nein');
     // Einkommen in einer Variante: Minijob-Grenze m, offene Personen mit (offenAls2b) oder ohne Abs. 2b
     const einkVar = (m, offenAls2b) => {
       let sum = 0; const teile = [];

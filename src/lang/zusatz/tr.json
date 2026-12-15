@@ -285,5 +285,10 @@
   "pb.wg.waisen.h": "Yetim aylığı: Belirli bir yaş sınırına kadar bundan sağlık ve bakım sigortası primi ödenmez (§ 237 SGB V, yaş sınırı § 10 Abs. 2 SGB V). SoLo %0 ile hesaplar ve %10’u da uygun kabul eder. Lütfen kararla karşılaştır.",
   "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğini bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştır.",
   "pb.jahr.h": "SoLo bu karar için tüm tutarları kesin bilmiyor: yalnızca Şubat 2026 ile Aralık 2027 arasındaki kararlar için biliyor. Bu yüzden farklar yalnızca „lütfen kontrol edin“ anlamına gelir.",
-  "pb.frage.jahr": "Kararın dönemi için hangi tutarlar geçerliydi? SoLo bunları kesin olarak yalnızca Şubat 2026 ile Aralık 2027 arasındaki kararlar için biliyor."
+  "pb.frage.jahr": "Kararın dönemi için hangi tutarlar geçerliydi? SoLo bunları kesin olarak yalnızca Şubat 2026 ile Aralık 2027 arasındaki kararlar için biliyor.",
+  "pb.wg.reform27": "2027 için bir konut yardımı (Wohngeld) reformu kabul edildi; SoLo yeni değerleri henüz bilmiyor. Bu yüzden Ocak 2027 ve sonrasındaki kararlarda farklar yalnızca „lütfen kontrol edin“ anlamına gelir.",
+  "pb.frage.wgreform": "2027 için bir konut yardımı (Wohngeld) reformu kabul edildi; SoLo yeni değerleri henüz bilmiyor. Bu karar için hangi değerler geçerli?",
+  "pf.abw.alter": "Kendi değerlendirme {eigen} yaşındaki bir kişi için, burada ise {gutachten} yazıyor. Değerlendirme ve bilirkişi raporu (Gutachten) aynı kişiye mi ait? Yaşın kontrol edilmesi gerekir.",
+  "pf.abw.jahre": "{n} yaş",
+  "pf.abw.monate": "{n} ay"
 }

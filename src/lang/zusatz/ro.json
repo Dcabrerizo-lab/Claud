@@ -285,5 +285,10 @@
   "pb.wg.waisen.h": "Pensie de urmaș: până la o limită de vârstă nu se plătesc din ea contribuții la asigurarea de sănătate și de îngrijire (§ 237 SGB V, limita de vârstă conform § 10 Abs. 2 SGB V). SoLo calculează cu 0 % și consideră și 10 % ca potrivit. Te rugăm să compari cu decizia.",
   "pb.wg.rente.h": "Pensie: SoLo nu știe dacă plătești impozite. SoLo calculează cu 10 % (asigurare de sănătate și de îngrijire) și consideră și 20 % ca potrivit. Te rugăm să compari cu decizia.",
   "pb.jahr.h": "Pentru această decizie SoLo nu cunoaște sigur toate sumele: le cunoaște doar pentru deciziile din februarie 2026 până în decembrie 2027. De aceea diferențele înseamnă doar „te rugăm verifică”.",
-  "pb.frage.jahr": "Ce sume se aplicau în perioada deciziei? SoLo le cunoaște sigur doar pentru deciziile din februarie 2026 până în decembrie 2027."
+  "pb.frage.jahr": "Ce sume se aplicau în perioada deciziei? SoLo le cunoaște sigur doar pentru deciziile din februarie 2026 până în decembrie 2027.",
+  "pb.wg.reform27": "Pentru 2027 a fost adoptată o reformă a alocației pentru locuință (Wohngeld); SoLo nu cunoaște încă noile valori. De aceea, la deciziile din ianuarie 2027 diferențele înseamnă doar „de verificat”.",
+  "pb.frage.wgreform": "Pentru 2027 a fost adoptată o reformă a alocației pentru locuință (Wohngeld); SoLo nu cunoaște încă noile valori. Ce valori se aplică acestei decizii?",
+  "pf.abw.alter": "Evaluarea proprie este pentru o persoană de {eigen}, aici scrie {gutachten}. Evaluarea și expertiza (Gutachten) aparțin aceleiași persoane? Vârsta trebuie verificată.",
+  "pf.abw.jahre": "{n} ani",
+  "pf.abw.monate": "{n} luni"
 }

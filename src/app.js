@@ -580,7 +580,10 @@
   }
   // Jahr wie in den Regeln (schaetzNetto): Jahr + Monat / 12; Kinder im Haushalt als Näherung für Kinder unter 25 (Pflege-Abschlag)
   function heuteJahr() { var d = new Date(); return d.getFullYear() + d.getMonth() / 12; }
-  function kinderZahl() { return (Number(state.kids) || 0) + (Number(state.young) || 0); }
+  // Haushaltsgröße wie im Check (Rules.haushaltZahlen = derive: „Baby ist da“ zählt als Kind unter 6). Alle Verbraucher von Personen-/Kinderzahl
+  // nutzen diese Funktion (Prüfrunde 5 F3, Fehlerart „Haushaltsgröße aus Eingabe statt aus derive“, Test [haushalt-derive])
+  function hhZ() { try { return Rules.haushaltZahlen(state); } catch (e) { var k = Math.max(0, Number(state.kids) || 0), y = Math.max(0, Number(state.young) || 0), a = state.adults === 2 ? 2 : 1; return { erw: a, kids: k, kidsU6: Math.min(k, state.kidsU6 || 0), kids14: Math.min(k, state.kids14 || 0), young: y, personen: a + k + y, babyDa: 0 }; } }
+  function kinderZahl() { var z = hhZ(); return z.kids + z.young; }
   // Netto einer Person schätzen, wenn nur das Brutto da ist: Lohn nach Lohnsteuer und Beiträgen, Rente nach Kranken- und
   // Pflegeversicherung, Gewinn Selbstständiger grob 80 %; andere Arten sind schon ausgezahlte Beträge
   function nettoSchaetzen(p, i) {
@@ -711,7 +714,7 @@
     var zeigen = (hatMiete || stufen.length > 0) && !feldUngueltig('miete');
     p.hidden = d.hidden = !zeigen;
     if (!zeigen) { p.textContent = ''; box.textContent = ''; return; }
-    var n = (Number(state.adults) || 0) + (Number(state.kids) || 0) + (Number(state.young) || 0), eig = state.wohnart === 'eigentum';
+    var n = hhZ().personen, eig = state.wohnart === 'eigentum';
     var w = Rules.wgHoechst({ stufen: stufen, n: n, warm: state.miete, heiz: state.heizkosten, eigentum: eig });
     var istRtl = !!(I18N[lang] && I18N[lang]['meta.dir'] === 'rtl');
     var E = function (v) { return Fmt.euro(Math.round(v * 100) / 100, lang, istRtl); }, pers = w.n === 1 ? t('wgmax.p1') : t('wgmax.pn', { n: w.n });
@@ -1391,7 +1394,7 @@
   // fester Betrag je Kind (§ 66 Abs. 1 EStG, Betrag aus der Regel); nur bei „wahrscheinlich“
   function kgSumme(r) {
     var p = r.id === 'kindergeld' && r.level === 'ja' && r.tx[0] && r.tx[0][0] === 'kindergeld.ja' ? r.tx[0][1] : null;
-    var n = (state.kids || 0) + (state.young || 0);
+    var n = kinderZahl();
     return p && p.kg && n > 0 ? { eur: p.kg.eur * n } : null;
   }
   // Karte „Möglich · Angaben fehlen noch“ (angabeFehlt in src/rules.js): welche Angaben fehlen (fehlt.einkommen, fehlt.vermoegen, fehlt.miete)
@@ -1637,7 +1640,7 @@
       return '<div class="weg-gruppe' + (vor === seite ? ' weg-vor' : '') + '">' + kopf + karten.map(card).join('') + '</div>';
     };
     var reihe = vor === 'b' ? ['b', 'a'] : ['a', 'b'];
-    var kinder = (state.kids || 0) + (state.young || 0) > 0;
+    var kinder = kinderZahl() > 0;
     var beideBetrag = !!(w.aBetrag && w.bBetrag);
     var mitKiz = w.a.indexOf('kiz') >= 0;
     // Lage „wahl“ (erweiterter Zugang zum Kinderzuschlag): Der Not-Hinweis nennt die Folge des Antrags beim Jobcenter. Wer Leistungen nach dem
@@ -1824,10 +1827,10 @@
   function money(v) { var x = parseFloat(String(v == null ? '' : v).replace(',', '.')); return isFinite(x) && x > 0 ? Math.round(x).toLocaleString('de-DE') + ' €' : '0 €'; }
 
   function haushaltZeile() {
-    var s = state;
-    var l = ['Erwachsene: ' + s.adults, 'Kinder unter 18 Jahren: ' + s.kids];
-    if (s.kidsU6) l.push('davon unter 6 Jahre: ' + s.kidsU6);
-    if (s.kids14) l.push('davon 14 bis 17 Jahre: ' + s.kids14);
+    var s = state, z = hhZ(); // wie der Check: „Baby ist da“ zählt als Kind unter 6 (Prüfrunde 5 F3)
+    var l = ['Erwachsene: ' + z.erw, 'Kinder unter 18 Jahren: ' + z.kids];
+    if (z.kidsU6) l.push('davon unter 6 Jahre: ' + z.kidsU6);
+    if (z.kids14) l.push('davon 14 bis 17 Jahre: ' + z.kids14);
     if (s.young) l.push('Kinder von 18 bis 24 Jahren in Ausbildung oder Studium: ' + s.young);
     return l.join(', ');
   }
@@ -3731,7 +3734,7 @@
   };
   // ----- Netto-Helfer: Steuerklasse und Kirchensteuer mit großen Knöpfen wählen, Netto nach Programmablaufplan ausrechnen -----
   function lohnOpts(i) {
-    var o = Rules.lohnAnnahmen({ adults: state.adults, kids: Number(state.kids) || 0, young: Number(state.young) || 0, zweiVerdiener: state.adults === 2 && state.ek1Art === 'lohn' && state.ek2Art === 'lohn', land: state.bundesland, hhAndere: state.hhAndere === 'wg' || state.hhAndere === 'verwandte' ? state.hhAndere : '' }, i);
+    var o = Rules.lohnAnnahmen({ adults: state.adults, kids: hhZ().kids, young: hhZ().young, zweiVerdiener: state.adults === 2 && state.ek1Art === 'lohn' && state.ek2Art === 'lohn', land: state.bundesland, hhAndere: state.hhAndere === 'wg' || state.hhAndere === 'verwandte' ? state.hhAndere : '' }, i);
     if ([1, 2, 3, 4, 5, 6].indexOf(Number(state['stkl' + i])) >= 0) o.stkl = Number(state['stkl' + i]);
     o.kirche = state['kirche' + i] ? (state.bundesland === 'BY' || state.bundesland === 'BW' ? 0.08 : 0.09) : 0;
     return o;
@@ -4642,6 +4645,7 @@
     // importLeeren verwirft auch ein Entschlüsseln, das gerade noch läuft (sonst erschiene die Vorschau erst nach dem Wechsel)
     if (window.Weitergabe && Weitergabe.importLeeren) Weitergabe.importLeeren();
     var vg = $('vgGForm'); if (vg) vg.remove(); // offene PIN-Abfrage eines Vorgangs (getippte PIN, Kurzname)
+    vgPruefEingabe = false; // zuletzt: PruefpaketLeeren löst selbst „change“ aus (Leer-Prüfung vgLeer)
   }
   // Fehlerart „Offene Blätter beim Vorgangswechsel“ (Prüfer-Fund 13.12.2026: Kontoauszug-Blatt blieb offen und übernahm Werte in den
   // anderen Vorgang; Ausfüllhilfe zeigte Werte des vorigen Vorgangs): alle Blätter über den Ansichten schließen und ihren Inhalt verwerfen.
@@ -4715,6 +4719,29 @@
     }
     return n;
   }
+  // Gemeinsame Leer-Prüfung „Hat dieser Vorgang Angaben?“ (Fehlerart „Leer-Erkennung nur am Check“, Prüfrunde 5 F1/F2, 15.12.2026). Alle Stellen,
+  // die das entscheiden (Neuer Fall/Umbenennen, Fallliste, Farbmarke „Check“, Weitergabe), nutzen Weitergabe.vorgangLeer/stateBefuellt.
+  // Geöffneter Vorgang: Check, Person und Pfändung aus dem Arbeitsspeicher, dazu nicht gespeicherte Eingaben in Brief, Bescheid- und
+  // Gutachten-Prüfung (vgPruefEingabe; nach Wechsel/Leeren wieder falsch). Gesperrter, nicht geöffneter Vorgang: nie leer. Test [leer-einheitlich].
+  var vgPruefEingabe = false;
+  ['input', 'change'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) { var z = e.target; if (z && z.closest && (z.closest('section[id^="p-"]') || /^(elText|sc-text)$/.test(z.id || ''))) vgPruefEingabe = true; }, true);
+  });
+  function vgDaten(id) {
+    var d = {}; Vorgaenge.DATEN.forEach(function (k) { tresor.ueberall(k).forEach(function (x) { if (x.id === id && x.wert != null) d[k] = x.wert; }); });
+    return d;
+  }
+  function vgLeer(v) {
+    if (!v || !window.Weitergabe || !Weitergabe.vorgangLeer) return false;
+    var ak = tresor.aktiv() && v.id === tresor.aktiv().id;
+    if (!ak && v.gesperrt && !v.offen) return false;
+    var d = vgDaten(v.id);
+    if (ak) {
+      if (vgPruefEingabe || elGesammelt) return false;
+      d['lotse.state'] = JSON.stringify({ s: state, p: person, e: edited }); d['lotse.pfaendung'] = JSON.stringify(pf);
+    }
+    return Weitergabe.vorgangLeer(d);
+  }
   function vgAnlegen(feld) {
     var n = vgAnlegenKern(feld); if (!n) return;
     vgMsg(t('vg.geoeffnet', { name: n })); var h = $('vgH'); if (h) h.focus();
@@ -4727,8 +4754,9 @@
     if (!n) { Bausteine.feldFehler(feld, t('vg.nameFehlt')); return ''; } // Fehler am Feld (GOV.UK)
     flush();
     var a = tresor.aktiv();
-    // Ein leerer Vorgang ohne Namen (nichts eingegeben) bekommt nur den Namen, statt einen zweiten leeren anzulegen
-    if (!a.name && !started && tresor.liste().length === 1) { tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
+    // Ein leerer Vorgang ohne Namen (in KEINEM Bereich etwas: vgLeer) bekommt nur den Namen, statt einen zweiten leeren anzulegen.
+    // Prüfrunde 5 F1 (ernst): vorher nur am Check gemessen – ein Vorgang mit Frist/Bescheid wurde zum neuen Fall umbenannt [leer-einheitlich]
+    if (!a.name && tresor.liste().length === 1 && vgLeer(a)) { tresor.umbenennen(a.id, n); vgFormAuf = false; vgRender(); }
     else { tresor.neu(n); vgFormAuf = false; vgNeuLaden(); }
     statZaehle('beratung', 'neu'); statZaehle('sprache', lang); // Statistik: eine Beratung mit der App-Sprache
     return n;
@@ -5735,7 +5763,10 @@
   // Nur echte Eingaben, kein erfundenes Alter. Check: Warmmiete; miete = ohne Heizung (nur mit Heizkosten), warm = Warmmiete.
   function haushalt() {
     if (!started) return { erwachsene: [], kinder: [] };
-    var alter = state.gebJahr ? new Date().getFullYear() - (+state.gebJahr) : '';
+    var al = alterP1(), alter = al.alter;
+    // Personen- und Kinderzahl wie der Check aus Rules.derive (Prüfrunde 5 F3, ernst: „Baby ist da“ ohne Kinderzahl zählte hier 0 Kinder;
+    // Fehlerart „Haushaltsgröße aus Eingabe statt aus derive“, Test [haushalt-derive])
+    var dh = null; try { dh = Rules.derive(state); } catch (e) {}
     // Elterngeld je Person (Bescheid-Check Wohngeld): ausgezahlter Betrag, Basiselterngeld (plus false) / ElterngeldPlus (true) / unbekannt (null),
     // Kinder dieser Geburt (nur bei „Baby ist da“, wie in den Regeln)
     var egVon = function (i) {
@@ -5755,10 +5786,11 @@
     // ausb: Person 1 in Schule, Studium oder Ausbildung ('ja') oder nicht ('nein': Antwort „Nein“ = '' oder nur ein Kind in Ausbildung; Fable PR #366);
     // unbekannt ('') nur bei selbst eingetragenen Zeilen und Person 2. Grundsicherungsgeld § 11b Abs. 2b SGB II
     // (Prüfrunde 4, 14.12.2026, F1: der Freibetrag für unter 25-Jährige fehlte in der Bescheid-Prüfung)
-    var erw = [{ alter: alter, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '', zweit: zweitVon(1), azubi: state.ausbildung === 'ich' && !!state.babBetrieb,
+    var erw = [{ alter: alter, alterOffen: al.offen, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '', zweit: zweitVon(1), azubi: state.ausbildung === 'ich' && !!state.babBetrieb,
       ausb: state.ausbildung === 'ich' ? 'ja' : 'nein', grundrente33: !!state.grundrente33, zusatzRente: zahlOderLeer(state.zusatzRente) }];
     if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2), art: state.ek2Art || '', zweit: zweitVon(2) });
-    var kinder = [], u6 = state.kidsU6 || 0, k14 = state.kids14 || 0, rest = Math.max(0, (state.kids || 0) - u6 - k14), i;
+    var nK = dh ? dh.kids : Math.max(0, state.kids | 0), u6 = dh ? dh.kidsU6 : state.kidsU6 || 0, k14 = dh ? dh.kids14 : state.kids14 || 0;
+    var kinder = [], rest = Math.max(0, nK - u6 - k14), i;
     for (i = 0; i < u6; i++) kinder.push({ alter: '', gruppe: 'u6' });
     for (i = 0; i < rest; i++) kinder.push({ alter: '', gruppe: state.kidsAlter ? '6bis13' : '' });
     for (i = 0; i < k14; i++) kinder.push({ alter: '', gruppe: '14plus' });
@@ -5766,10 +5798,23 @@
     var kalt = warm !== '' && heiz !== '' && heiz < warm ? Math.round((warm - heiz) * 100) / 100 : '';
     // weitere: Angaben aus dem Check, die keine Bescheid-Prüfung selbst übernimmt (Einkommen der Kinder, Kapitalerträge, gezahlter Unterhalt,
     // junge Erwachsene im Haushalt). Die Prüfung nennt sie als „nicht geprüft“ statt still damit zu rechnen (Prüfrunde 4, 14.12.2026, F1)
-    var mitKind = (state.kids || 0) + (state.young || 0) > 0;
+    var mitKind = nK + (state.young || 0) > 0;
     var weitere = { unterhaltKind: mitKind ? zahlOderLeer(state.unterhalt) : '', waisen: mitKind ? zahlOderLeer(state.waisen) : '', kindEink: mitKind ? zahlOderLeer(state.kindEink) : '',
       kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0) };
-    return { erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', alleinerziehend: state.adults === 1 && (state.kids || 0) > 0, weitere: weitere };
+    return { erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', alleinerziehend: state.adults === 1 && nK > 0, weitere: weitere };
+  }
+  // Alter von Person 1 für § 11b Abs. 2b SGB II (Prüfrunde 5 F6, 15.12.2026). Mit Geburtsdatum (Angaben zur Person, gleiches Jahr wie im Check) genau
+  // am heutigen Tag; offen, wenn der 25. Geburtstag in den nächsten 12 Monaten liegt (Bewilligungszeitraum). Nur Geburtsjahr: 24 oder 25 Jahre
+  // (Jahr minus Geburtsjahr) ist offen – der Geburtstag kann vor oder nach dem Stichtag liegen. offen → die Prüfung sagt „bitte prüfen“ mit beiden Werten.
+  function alterP1() {
+    var h = new Date(), Y = h.getFullYear(), m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(Fmt.gebDatum(person.geb || ''));
+    if (m && (!state.gebJahr || +state.gebJahr === +m[3])) {
+      var a = Y - (+m[3]) - (h.getMonth() + 1 < +m[2] || (h.getMonth() + 1 === +m[2] && h.getDate() < +m[1]) ? 1 : 0);
+      return { alter: a, offen: a === 24 };
+    }
+    if (!state.gebJahr) return { alter: '', offen: false };
+    var x = Y - (+state.gebJahr);
+    return { alter: x, offen: x === 24 || x === 25 };
   }
   function ppEin(x) { return window.PruefpaketEinfach ? window.PruefpaketEinfach.text(x) : x; } // Brief-Art (brief-lesen.js) in Einfacher Sprache
   // ----- Bestätigungsschritt (Entscheidung David 02.12.2026): Nach Scan oder Text IMMER „Das ist wahrscheinlich: … Stimmt das?“ -----
@@ -6137,7 +6182,7 @@
       haushalt: function () {
         if (!window.Haushalt) return null;
         var r = Haushalt.rest();
-        r.personen = pf.pers !== null ? pf.pers : Math.min(5, (state.adults === 2 ? 1 : 0) + (state.kids | 0) + (state.young | 0));
+        r.personen = pf.pers !== null ? pf.pers : Math.min(5, (state.adults === 2 ? 1 : 0) + kinderZahl());
         return r;
       },
       // Wer hat die Schulden? (nur bei Paaren; gespeichert im Haushaltsplan des Vorgangs, src/haushalt.js)
@@ -6322,7 +6367,6 @@
   StoreRoh.get('lotse.faelleKuerzel', function (v) { bwKuerzel = v === '1'; bwKzZeigen(); if (window.Faelle) Faelle.zeichnen(); });
   if ($('bwKzBtn')) $('bwKzBtn').addEventListener('click', function () { bwKuerzel = !bwKuerzel; StoreRoh.set('lotse.faelleKuerzel', bwKuerzel ? '1' : '0'); bwKzZeigen(); if (window.Faelle) Faelle.zeichnen(); });
   function faelleAn() { return !VAR_PFLEGE && !!beratung && fachFrei() && !rsAnsicht && !!(tresor && tresor.bereit && tresor.bereit()); }
-  function bwListeDa(roh, feld) { try { var d = JSON.parse(roh); return !!(d && d[feld] && (Array.isArray(d[feld]) ? d[feld].length : Object.keys(d[feld]).length)); } catch (e) { return false; } }
   function bwZuOrdner(fokus) { herkunft = {}; usZeigen('ordner', '', false); zeigeAnsicht('ordner', fokus); }
   if (window.Faelle) {
     Faelle.init({
@@ -6333,11 +6377,8 @@
       aktivId: function () { var a = faelleAn() ? tresor.aktiv() : null; return a ? a.id : ''; },
       fristen: function () { return window.FristenOrdner || null; }, antraege: function () { return window.Antraege || null; },
       // Leerer Standard-Vorgang (kein Name, nichts eingegeben, keine Frist, kein Antrag) ist kein Fall
-      leer: function (v) {
-        var w = {}; ['lotse.state', 'lotse.fristliste', 'lotse.antraege'].forEach(function (k) { tresor.ueberall(k).forEach(function (x) { if (x.id === v.id) w[k] = x.wert; }); });
-        var eingabe = v.id === tresor.aktiv().id ? !!edited : (function () { try { return !!JSON.parse(w['lotse.state']).e; } catch (e) { return false; } })();
-        return !eingabe && !bwListeDa(w['lotse.fristliste'], 'e') && !bwListeDa(w['lotse.antraege'], 'a');
-      },
+      leer: vgLeer, // gemeinsame Leer-Prüfung (alle Bereiche), Prüfrunde 5 F1
+      checkDa: function (roh) { return !!(window.Weitergabe && Weitergabe.stateBefuellt) && Weitergabe.stateBefuellt((function () { try { return JSON.parse(roh); } catch (e) { return null; } })()); }, // Farbmarke „Check“ (F2)
       anlegen: function (feld) { return faelleAn() ? vgAnlegenKern(feld) : ''; },
       // Zeile: Fall öffnen und zu „Mein Ordner“; gesperrter Fall: in „Mein Ordner“ das Feld für seine PIN öffnen
       oeffnen: function (id, zu) {

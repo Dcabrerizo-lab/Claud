@@ -428,7 +428,7 @@ var Kontoauszug = (function () {
     s = s || {};
     var w = {}, bezug = {}, nicht = [], n = 0;
     var get = function (k) { return Object.prototype.hasOwnProperty.call(w, k) ? w[k] : s[k]; };
-    var kids = Number(s.kids) || 0, zwei = Number(s.adults) === 2;
+    var kids = (function () { try { if (typeof Rules !== 'undefined' && Rules.haushaltZahlen) return Rules.haushaltZahlen(s).kids; } catch (e) {} return Number(s.kids) || 0; })(), zwei = Number(s.adults) === 2; // wie der Check: „Baby ist da“ zählt als Kind (Prüfrunde 5 F3)
     var ok = zeilen.filter(function (z) {
       if (!z || !z.art || z.art === 'unklar' || z.art === 'strom') return false;
       if (!(Number(z.betrag) > 0) && !BEZUG_VON[z.art] && z.art !== 'uvg') { nicht.push({ art: z.art, grund: 'nBetrag' }); return false; }
