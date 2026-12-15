@@ -149,7 +149,7 @@ const Vorgaenge = (function () {
     function speichernJetzt() {
       if (!bereit) return Promise.resolve(false);
       var vorher = ungesichert;
-      return gAusSichern().then(function (a) {
+      var schritt = function (a) {
         return gAktualisieren().then(function (b) {
           return speichernRoh().then(function (r) {
             var ok = a && b && r !== false;
@@ -160,7 +160,9 @@ const Vorgaenge = (function () {
             });
           });
         });
-      });
+      };
+      // Ohne Ausstehendes gleich weiter (gleicher Ablauf wie bisher: der Gerätespeicher wird im selben Schritt beschrieben)
+      return gAus.length ? gAusSichern().then(schritt) : schritt(true);
     }
     function klarNachholen() {
       var d = aktiv(c).daten || {};
