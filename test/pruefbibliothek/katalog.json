@@ -5093,7 +5093,8 @@
     "test/test-kette-bild-bescheid.js#kette-bild-bescheid-bestaetigt",
     "test/test-kette-bild-bescheid.js#kette-bild-bescheid-ocr",
     "test/test-kette-bild-bescheid.js#kette-bild-bescheid-scan",
-    "test/test-kette-bild-bescheid.js#kette-bild-bescheid-eg"
+    "test/test-kette-bild-bescheid.js#kette-bild-bescheid-eg",
+    "test/test-kette-vorschau-raender.js#kette-vorschau-raender"
    ],
    "fassungen": [
     "start"
