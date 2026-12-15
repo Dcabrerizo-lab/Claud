@@ -78,6 +78,7 @@ node test/test-kette-bescheid.js
 node test/test-kette-bild-bescheid.js
 node test/test-kette-vorschau-raender.js
 node test/test-kette-async-wechsel.js
+node test/test-vorgang-speichern.js
 node test/test-kette-einkommen.js
 node test/test-fehlerarten-bescheid.js
 node test/test-ansicht-ratsuchende.js

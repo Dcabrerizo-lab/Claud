@@ -159,7 +159,7 @@ async function ratsuchende(ref) {
   A.klick(knopfIn(eintrag(A, 'Gestern fällig'), 'Erledigt')); await warte(10);
   await warte(30);
   ref.schritt('rs 17: Speicher voll beim Erledigen', bild(A.$('friMsg')) + '\n' + bild(eintrag(A, 'Gestern fällig')) + '\n' + bild(A.$('vgFehler')));
-  check('[kette-bild-ordner] Speicher voll: sichtbare Warnung „Speichern geht gerade nicht“ (kein stiller Datenverlust)', A.$('vgFehler') && !A.$('vgFehler').hidden && /Speichern geht gerade nicht/.test(A.txt('vgFehler')), A.txt('vgFehler'));
+  check('[kette-bild-ordner] Speicher voll: sichtbare Warnung „nicht gesichert … nicht schließen“ mit „Erneut versuchen“ (kein stiller Datenverlust)', A.$('vgFehler') && !A.$('vgFehler').hidden && /nicht gesichert werden/.test(A.txt('vgFehler')) && !!A.$('vgNochmal'), A.txt('vgFehler'));
   voll = false;
   check('[kette-bild-ordner] keine Skriptfehler', !A.errors.length, A.errors);
   A.w.close();

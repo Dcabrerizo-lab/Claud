@@ -505,7 +505,7 @@
   "uz.label": "Pension alimentaire que vous payez ou devez payer, par mois",
   "va.wahl": "Qu'avez-vous ? Touchez tout ce qui convient.",
   "verm.hint": "Comptes, livrets d’épargne et titres ensemble. Sans votre logement ni votre voiture.",
-  "vg.fehler.speicher": "L’enregistrement est impossible pour le moment (mémoire pleine ou bloquée). Vos données ne sont valables que jusqu’à la fermeture de l’application.",
+  "vg.fehler.speicher": "Vos modifications n’ont pas pu être enregistrées (mémoire pleine ou bloquée). Ne fermez pas l’application et appuyez sur « Réessayer ». Jusque-là, vos données ne sont ouvertes qu’ici.",
   "vg.lesefehler": "Vos données ne peuvent pas être lues pour le moment. Déverrouillez l'appareil et rouvrez SoLo. D'ici là, SoLo n'enregistre rien, pour que rien ne se perde.",
   "vg.neu.t": "Le nouveau dossier commence vide. Vos données précédentes restent enregistrées.",
   "vg.ordner.t": "Ici se trouvent vos informations et vos courriers enregistrés. Tout reste sur cet appareil.",

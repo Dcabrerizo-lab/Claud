@@ -258,7 +258,7 @@
   }
   function tr() {
     if (!tresor) {
-      tresor = Vorgaenge.tresor(StoreRoh, { gesperrt: function () { if (tresor) vgSperreZeigen(); }, fehler: vgSpeicherFehler, bereit: function () { if (tresor) vgBereit(); },
+      tresor = Vorgaenge.tresor(StoreRoh, { gesperrt: function () { if (tresor) vgSperreZeigen(); }, fehler: vgSpeicherFehler, gesichert: vgGesichert, bereit: function () { if (tresor) vgBereit(); },
         geloescht: function (n, am) { vgHinweis(t('vg.auto.gemeldet', { datum: Fmt.datum(new Date(am), lang), n: String(n) })); },
         sprung: function (ja) { if (window.confirm(t('vg.auto.sprung'))) ja(); },
         lesefehler: vgLesefehler });
@@ -4558,7 +4558,22 @@
     if ($('vgFehler')) return;
     var f = vgEl('div', 'notice warn vg-fehler'); f.id = 'vgFehler'; f.setAttribute('role', 'alert'); f.hidden = true; $('inhalt').insertBefore(f, $('inhalt').firstChild);
   }
-  function vgSpeicherFehler() { vgGeruest(); var f = $('vgFehler'); f.removeAttribute('data-t'); f.textContent = t('vg.fehler.speicher'); f.hidden = false; f.setAttribute('data-art', 'speicher'); }
+  // Speichern gescheitert (Gerätespeicher voll/gesperrt, Verschlüsseln gescheitert): deutliche Meldung mit „Erneut versuchen“. Die Angaben
+  // bleiben im Arbeitsspeicher, jedes weitere Speichern versucht es erneut; nach dem Gelingen verschwindet die Meldung (vgGesichert).
+  var vgSperreNachSichern = false;
+  function vgSpeicherFehler() {
+    vgGeruest(); var f = $('vgFehler'); f.removeAttribute('data-t'); f.textContent = t('vg.fehler.speicher'); f.hidden = false; f.setAttribute('data-art', 'speicher');
+    var b = vgEl('button', 'btn klein', t('vg.fehler.nochmal')); b.type = 'button'; b.id = 'vgNochmal';
+    b.addEventListener('click', function () {
+      b.disabled = true;
+      tresor.nochmal().then(function (ok) { if (!ok) { b.disabled = false; b.focus(); } });
+    });
+    f.appendChild(document.createTextNode(' ')); f.appendChild(b);
+  }
+  function vgGesichert() {
+    var f = $('vgFehler'); if (f && f.getAttribute('data-art') === 'speicher') { f.hidden = true; f.textContent = ''; f.setAttribute('data-art', ''); }
+    if (vgSperreNachSichern) { vgSperreNachSichern = false; vgSperrenJetzt(); } // Sperren wurde wegen ungesicherter Angaben aufgeschoben
+  }
   // Angaben gerade nicht lesbar (iOS vor dem ersten Entsperren u. Ä.): Hinweis zeigen, nichts speichern, in Abständen und beim
   // Zurückkehren in die App erneut lesen. Nach erfolgreichem Lesen verschwindet der Hinweis (vgBereit).
   var vgLeseNochmal = null, vgLeseTimer = null;
@@ -4572,7 +4587,15 @@
   function vgHinweis(txt, art) { var go = function () { vgGeruest(); var f = $('vgFehler'); f.removeAttribute('data-t'); f.textContent = txt; f.hidden = false; f.setAttribute('data-art', art || ''); }; if ($('inhalt')) go(); else setTimeout(go, 0); }
   // Neu laden (Sperren); in Tests ersetzbar
   function vgNeuStart() { if (window.__soloNeuStart) window.__soloNeuStart(); else { try { location.reload(); } catch (e) {} } }
-  function vgSperrenJetzt() { flush(); blaetterZu(); tresor.fertig().then(vgNeuStart); }
+  // Nicht gesicherte Änderungen (Speichern gescheitert): nicht neu laden – das würde sie wegwerfen. Stattdessen die Meldung mit „Erneut
+  // versuchen“ zeigen; gesperrt wird nach dem gelungenen Speichern (Fehlerart „stiller Datenverlust beim Speichern“, Test [vorgang-speichern])
+  function vgSperrenJetzt() {
+    flush(); blaetterZu();
+    tresor.fertig().then(function () {
+      if (tresor.ungesichert && tresor.ungesichert()) { vgSperreNachSichern = true; vgSpeicherFehler(); return; }
+      vgNeuStart();
+    });
+  }
   // Bildschirmfoto-Schutz: mit App-PIN Standard an (Android FLAG_SECURE, iOS Abdeckung im App-Wechsler), Einstellung „Bildschirmfotos erlauben“
   // (lotse.fotosErlaubt, nur Einstellung, kein Inhalt). Plugin SoloSchutz nur in der App (MainActivity.java / SoloSpeicherPlugin.swift).
   var fotosErlaubt = false, schutzStand = null;

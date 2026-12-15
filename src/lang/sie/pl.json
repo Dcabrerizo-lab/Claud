@@ -687,5 +687,6 @@
   "pb.f.einkBs": "Dochód osób (proszę wpisać 0, jeśli nikt nie ma dochodu)",
   "pb.f.einkWg": "Dochód gospodarstwa domowego (proszę wybrać „tylko alimenty / brak dochodu”, jeśli nikt nie ma dochodu)",
   "pb.wg.lohn.h": "Wynagrodzenie: SoLo nie wie, czy płaci Pan/Pani podatek od wynagrodzenia. Urząd dodatku mieszkaniowego (Wohngeldstelle) odlicza 10 % na podatki tylko wtedy, gdy prawdopodobnie płaci Pan/Pani podatki (§ 16 WoGG). SoLo liczy z 20 % (ubezpieczenie zdrowotne, pielęgnacyjne i emerytalne) i uznaje również 30 % za pasujące. Proszę porównać z decyzją.",
-  "pb.wg.rente.h": "Emerytura: SoLo nie wie, czy płaci Pan/Pani podatki. SoLo liczy z 10 % (ubezpieczenie zdrowotne i pielęgnacyjne) i uznaje również 20 % za pasujące. Proszę porównać z decyzją."
+  "pb.wg.rente.h": "Emerytura: SoLo nie wie, czy płaci Pan/Pani podatki. SoLo liczy z 10 % (ubezpieczenie zdrowotne i pielęgnacyjne) i uznaje również 20 % za pasujące. Proszę porównać z decyzją.",
+  "vg.fehler.speicher": "Nie udało się zapisać zmian (pamięć pełna lub zablokowana). Proszę nie zamykać aplikacji i nacisnąć „Spróbuj ponownie”. Do tego czasu dane są otwarte tylko tutaj."
 }

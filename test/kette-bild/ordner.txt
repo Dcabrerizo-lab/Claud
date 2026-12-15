@@ -4744,21 +4744,25 @@
 -       "Ansehen"
 + p#friMsg.fri-rueck-box.msg role="status"
 +   "Als erledigt markiert."
-@@ 12 -1 +4
+@@ 12 -1 +6
 -     "und 4 weitere"
 +     "Rückgängig"
 + (fehlt)
 + div#vgFehler.notice.vg-fehler.warn role="alert" data-art="speicher"
-+   "Speichern geht gerade nicht (Speicher voll oder gesperrt). Deine Angaben gelten nur, bis du die App schließt."
++   "Deine Änderungen konnten nicht gesichert werden (Speicher voll oder gesperrt). Bitte die App nicht schließen und „Erneut versuchen“ tippen. Bis dahin sind die Angaben nur hier geöffnet."
++   button#vgNochmal.btn.klein
++     "Erneut versuchen"
 === ber 1: Mein Ordner als Beratung
-@@ 1 -7 +63
+@@ 1 -9 +63
 - p#friMsg.fri-rueck-box.msg role="status"
 -   "Als erledigt markiert."
 -   button.linkbtn
 -     "Rückgängig"
 - (fehlt)
 - div#vgFehler.notice.vg-fehler.warn role="alert" data-art="speicher"
--   "Speichern geht gerade nicht (Speicher voll oder gesperrt). Deine Angaben gelten nur, bis du die App schließt."
+-   "Deine Änderungen konnten nicht gesichert werden (Speicher voll oder gesperrt). Bitte die App nicht schließen und „Erneut versuchen“ tippen. Bis dahin sind die Angaben nur hier geöffnet."
+-   button#vgNochmal.btn.klein
+-     "Erneut versuchen"
 + section#v-ordner.ansicht
 +   div#ordnerHaupt
 +     h2#h-ordner.ans-h tabindex="-1" data-t="nav.ordner"

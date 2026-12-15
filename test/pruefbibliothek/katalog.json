@@ -5164,6 +5164,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "vg-speichern",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Fehlerart „stiller Datenverlust beim Speichern“: scheitert ein Schreibschritt (Verschlüsseln, Gerätespeicher voll/gesperrt) – einzeln gesperrter Vorgang geöffnet und beim Wechsel, Geräte-PIN, ohne PIN –, bleibt der neue Stand erhalten, die App meldet „nicht gesichert … nicht schließen … Erneut versuchen“, Nachholen gelingt, nach Neustart ist der Stand da; Sperren lädt nicht neu, solange etwas ungesichert ist; Gegenprobe ohne Fehler",
+   "herkunft": "Mutationstest Abläufe 15.12.2026 (Fund bei [kette-vorgaenge-raender]): gSchliessen warf den Klartext eines gesperrten Vorgangs vor dem Verschlüsseln weg; Fehlerstufe ernst",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-vorgang-speichern.js#vorgang-speichern"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "vg-schnittstelle",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Vorgänge-Tresor an den Rändern: Löschen unbekannter/geöffneter Vorgänge (Klartext = geöffneter Vorgang, nichts vom gelöschten), PIN-Öffnen nicht gesperrter/unbekannter/schon offener Vorgänge, Sperre aufheben beim geöffneten Vorgang, Geräte-PIN nie Klartext, Uhrsprung beim Start mit „automatisch löschen“ nur mit Rückfrage",
