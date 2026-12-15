@@ -1,0 +1,50 @@
+{
+ "_hinweis": "Wächter [haushalt-derive-quelle] (test/test-haushalt-derive.js): nur diese Zeilen mit direkten Zugriffen auf die eingegebene Kinderzahl (state.kids, s.kids, inp.kids, kidsU6, kids14) je Datei (ohne Kommentar, Leerraum vereinheitlicht). Erlaubt nur: Zähler und ihre Grenzen im Check und im Schritt-Ablauf, Zurücksetzen der Unter-Zähler, Anzeige der Eingabe, Ersatzwege ohne Rules, Pflege-Variante. Alles, was Personen oder Kinder zählt, nimmt Rules.haushaltZahlen (hhZ im App-Code, kz in src/schritte.js). Nachprüfung Fable PR #373, 15.12.2026.",
+ "src/app.js": [
+  "function hhZ() { try { return Rules.haushaltZahlen(state); } catch (e) { var k = Math.max(0, Number(state.kids) || 0), y = Math.max(0, Number(state.young) || 0), a = state.adults === 2 ? 2 : 1; return { erw: a, kids: k, kidsU6: Math.min(k, state.kidsU6 || 0), kids14: Math.min(k, state.kids14 || 0), young: y, personen: a + k + y, babyDa: 0 }; } }",
+  "$('kids').textContent = state.kids;",
+  "$('kidsU6').textContent = state.kidsU6 || 0;",
+  "$('kids14').textContent = state.kids14 || 0;",
+  "if (state.kids === 0) { state.kidsU6 = 0; state.kids14 = 0; }",
+  "while (state.adults + state.kids + state.young > 12) { if (state.young > 0) state.young--; else state.kids--; }",
+  "state.kidsU6 = Math.min(state.kidsU6 || 0, state.kids); state.kids14 = Math.min(state.kids14 || 0, state.kids - state.kidsU6);",
+  "if (state.adults + state.kids + state.young > 12) state[k] -= 1;",
+  "if (k === 'kids') { state.kidsU6 = Math.min(state.kidsU6 || 0, state.kids); state.kids14 = Math.min(state.kids14 || 0, state.kids - state.kidsU6); }",
+  "if (k === 'kidsU6') state.kidsU6 = Math.min(state.kidsU6, state.kids);",
+  "if (k === 'kidsU6' || k === 'kids14') state.kids14 = Math.min(state.kids14 || 0, state.kids - (state.kidsU6 || 0));",
+  "if (k === 'kids14') state.kids14 = Math.min(state.kids14, state.kids - (state.kidsU6 || 0));",
+  "$('kids').textContent = state.kids; $('young').textContent = state.young; $('kidsU6').textContent = state.kidsU6 || 0; $('kids14').textContent = state.kids14 || 0; touched();",
+  "var nK = dh ? dh.kids : Math.max(0, state.kids | 0), u6 = dh ? dh.kidsU6 : state.kidsU6 || 0, k14 = dh ? dh.kids14 : state.kids14 || 0;",
+  "function varMitKindern(s) { return !!s && (Number(s.kids) || 0) + (Number(s.young) || 0) > 0; }",
+  "state.kids = 0; state.kidsU6 = 0; state.kids14 = 0; state.young = 0; state.kidsAlter = false;",
+  "felder: [['kUnterhalt', 'sux.g.kUnterhalt', function (s) { return s.kids > 0; }], ['kWaisen', 'sux.g.kWaisen'], ['kEink', 'sux.g.kEink']],",
+  "bhPerson: kopie('bhPerson', { h: 'sux.h.bhPerson', opts: function (s) { var alt = nach.bhPerson.opts; return (typeof alt === 'function' ? alt(s) : alt).filter(function (o) { return o[0] !== 'minder' || s.kids > 0; }); } }),"
+ ],
+ "src/schritte.js": [
+  "function kz(s) { try { if (typeof Rules !== 'undefined' && Rules.haushaltZahlen) return Rules.haushaltZahlen(s).kids; } catch (e) {} return Number(s.kids) || 0; }",
+  "{ id: 'kidsU6', b: 'haus', art: 'zaehler', q: 'sf.q.kidsU6', wenn: function (s) { return s.kids > 0; }, max: function (s) { return s.kids; } },",
+  "{ id: 'kids14', b: 'haus', art: 'zaehler', q: 'sf.q.kids14', h: 'sf.h.kids14', wenn: function (s) { return s.kids - (s.kidsU6 || 0) > 0; }, max: function (s) { return s.kids - (s.kidsU6 || 0); } },",
+  "{ id: 'young', b: 'haus', art: 'zaehler', q: 'sf.q.young', max: function (s) { return Math.min(8, 12 - s.adults - s.kids); } },",
+  "out.push(Object.assign({ id: 'kinder12', b: 'haus', art: 'wahl', q: 'sf.q.kinder12', opts: JN, wenn: function (s) { return s.kids - (s.kidsU6 || 0) - (s.kids14 || 0) > 0; } }, { pruefen: true }));",
+  "while (s.adults + s.kids + s.young > 12) { if (s.young > 0) s.young--; else s.kids--; }",
+  "s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6);",
+  "if (kurz && f.id === 'kids' && !(s.kids > 0) && Number(v) > 0) delete ja.kurzLage;",
+  "if (f.id === 'kids' || f.id === 'kidsU6') { s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6); }"
+ ],
+ "src/ausfuellhilfe.js": [
+  "function hz(s) { var R = RR(); return R && R.haushaltZahlen ? R.haushaltZahlen(s) : { erw: s.adults === 2 ? 2 : 1, kids: Math.max(0, s.kids | 0), young: Math.max(0, s.young | 0), personen: (s.adults === 2 ? 2 : 1) + Math.max(0, s.kids | 0) + Math.max(0, s.young | 0) }; }",
+  "personen: [['Personen im Haushalt laut Check', 'Personen im Haushalt'], function (s) { if (!s.adults && !s.kids && !s.young) return ''; return String(hz(s).personen); }],",
+  "mitPersonen: function (s) { return !s || !(s.adults || s.kids || s.young) || hz(s).personen > 1; }",
+  "var mitCheck = !!(s && (s.adults || s.kids || s.miete));"
+ ],
+ "src/formulare.js": [
+  "const erw = s.adults === 2 ? 2 : 1, kids = Math.max(0, s.kids | 0), young = Math.max(0, s.young | 0);",
+  "return { erw, kids, kidsU6: Math.min(kids, s.kidsU6 | 0), kids14: Math.min(kids, s.kids14 | 0), young, personen: erw + kids + young };"
+ ],
+ "src/kontoauszug.js": [
+  "var kids = (function () { try { if (typeof Rules !== 'undefined' && Rules.haushaltZahlen) return Rules.haushaltZahlen(s).kids; } catch (e) {} return Number(s.kids) || 0; })(), zwei = Number(s.adults) === 2;"
+ ],
+ "src/mehrarbeit.js": [
+  "var o = R.lohnAnnahmen({ adults: inp.adults === 2 ? 2 : 1, kids: R.haushaltZahlen ? R.haushaltZahlen(inp).kids : zahl(inp.kids), young: zahl(inp.young), zweiVerdiener: zwei, land: inp.bundesland, heute: heute,"
+ ]
+}

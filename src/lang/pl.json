@@ -1797,5 +1797,10 @@
   "t.familie.titel": "Jeśli nie masz obywatelstwa niemieckiego ani kraju UE, Kindergeld, Kinderzuschlag i Elterngeld przysługują tylko z określonymi dokumentami pobytowymi, np. z Niederlassungserlaubnis lub Aufenthaltserlaubnis zezwalającym na pracę (§ 62 EStG, § 1 Abs. 7 BEEG). Sprawdza to właściwy urząd.",
   "t.but.inhaltJung": "Młodzi dorośli do 25 lat dostają pakiet edukacyjny (Bildungspaket) tylko, dopóki chodzą do szkoły (także do szkoły zawodowej bez wynagrodzenia za naukę zawodu), nie na studiach. Obejmuje on {schul} na przybory szkolne rocznie, obiady, wycieczki klasowe i dojazd do szkoły. {teil} miesięcznie na sport, muzykę lub kulturę przysługuje tylko do 18 lat.",
   "t.eg.paar": "Oboje rodzice mogą pobierać Basiselterngeld jednocześnie tylko w jednym z pierwszych 12 miesięcy życia dziecka (wyjątki np. przy porodzie mnogim lub przedwczesnym). ElterngeldPlus można pobierać także jednocześnie. Jeśli oboje pracują od 24 do 32 godzin tygodniowo, każde dostaje dodatkowo od 2 do 4 miesięcy ElterngeldPlus (Partnerschaftsbonus).",
-  "t.eg.anrechnung": "Przy Grundsicherungsgeld i Kinderzuschlag Elterngeld liczy się jako dochód. Wolne pozostaje tylko tyle, ile zarabiałaś/zarabiałeś przed porodem, najwyżej 300 € (przy ElterngeldPlus 150 €)."
+  "t.eg.anrechnung": "Przy Grundsicherungsgeld i Kinderzuschlag Elterngeld liczy się jako dochód. Wolne pozostaje tylko tyle, ile zarabiałaś/zarabiałeś przed porodem, najwyżej 300 € (przy ElterngeldPlus 150 €).",
+  "t.wohngeld.reform27": "Bundestag uchwalił reformę dodatku mieszkaniowego (Wohngeld) na 2027 rok. SoLo nie zna jeszcze nowych wartości. Dlatego od stycznia 2027 widnieje tu tylko „możliwe”, bez kwoty.",
+  "wgmax.reform27": "Od 2027 roku kwoty maksymalne i stopnie czynszu (Mietenstufen) mogą się zmienić w wyniku reformy dodatku mieszkaniowego (Wohngeld); SoLo nie zna jeszcze nowych wartości.",
+  "t.wohngeld.reform27nein": "Bundestag uchwalił reformę dodatku mieszkaniowego (Wohngeld) na 2027 rok; SoLo nie zna jeszcze nowych wartości. Ta ocena opiera się na wartościach z 2026 roku.",
+  "t.wohngeld.stand2026": "Granica i stopień czynszu (Mietenstufe): stan na 2026 rok.",
+  "t.wohngeld.reform27bald": "Jeśli wniosek zostanie rozpatrzony dopiero w 2027 roku, od stycznia 2027 obowiązują nowe wartości (reforma dodatku mieszkaniowego (Wohngeld))."
 }

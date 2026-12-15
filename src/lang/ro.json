@@ -1797,5 +1797,10 @@
   "t.familie.titel": "Dacă nu ai cetățenie germană sau a unei țări UE, Kindergeld, Kinderzuschlag și Elterngeld se acordă doar cu anumite permise de ședere, de exemplu Niederlassungserlaubnis sau o Aufenthaltserlaubnis care permite munca (§ 62 EStG, § 1 Abs. 7 BEEG). Instituția competentă verifică acest lucru.",
   "t.but.inhaltJung": "Tinerii adulți până la 25 de ani primesc pachetul de educație (Bildungspaket) doar cât timp merg la școală (inclusiv școala profesională fără indemnizație de ucenicie), nu în timpul studiilor universitare. Include {schul} pentru rechizite pe an, masa de prânz, excursii școlare și drumul la școală. Cei {teil} pe lună pentru sport, muzică sau cultură se acordă doar până la 18 ani.",
   "t.eg.paar": "Ambii părinți pot primi Basiselterngeld în același timp doar într-una din primele 12 luni de viață (excepții de exemplu la nașteri multiple sau premature). ElterngeldPlus se poate primi și în același timp. Dacă amândoi lucrează între 24 și 32 de ore pe săptămână, fiecare primește în plus 2 până la 4 luni de ElterngeldPlus (Partnerschaftsbonus).",
-  "t.eg.anrechnung": "La Grundsicherungsgeld și la Kinderzuschlag, Elterngeld contează ca venit. Rămâne liber doar cât ai câștigat înainte de naștere, cel mult 300 € (la ElterngeldPlus 150 €)."
+  "t.eg.anrechnung": "La Grundsicherungsgeld și la Kinderzuschlag, Elterngeld contează ca venit. Rămâne liber doar cât ai câștigat înainte de naștere, cel mult 300 € (la ElterngeldPlus 150 €).",
+  "t.wohngeld.reform27": "Bundestagul a adoptat o reformă a alocației pentru locuință (Wohngeld) pentru 2027. SoLo nu cunoaște încă noile valori. De aceea, din ianuarie 2027 aici scrie doar „posibil”, fără sumă.",
+  "wgmax.reform27": "Din 2027, sumele maxime și treptele de chirie (Mietenstufen) se pot schimba prin reforma alocației pentru locuință (Wohngeld); SoLo nu cunoaște încă noile valori.",
+  "t.wohngeld.reform27nein": "Bundestagul a adoptat o reformă a alocației pentru locuință (Wohngeld) pentru 2027; SoLo nu cunoaște încă noile valori. Această estimare se bazează pe valorile din 2026.",
+  "t.wohngeld.stand2026": "Limita și treapta de chirie (Mietenstufe): situația din 2026.",
+  "t.wohngeld.reform27bald": "Dacă o cerere este decisă abia în 2027, din ianuarie 2027 se aplică valori noi (reforma alocației pentru locuință (Wohngeld))."
 }

@@ -1797,5 +1797,10 @@
   "t.familie.titel": "Hast du keine deutsche oder EU-Staatsangehörigkeit, gibt es Kindergeld, Kinderzuschlag und Elterngeld nur mit bestimmten Aufenthaltstiteln, zum Beispiel mit Niederlassungserlaubnis oder einer Aufenthaltserlaubnis, die das Arbeiten erlaubt (§ 62 EStG, § 1 Abs. 7 BEEG). Das prüft die zuständige Stelle.",
   "t.but.inhaltJung": "Junge Erwachsene bis 25 bekommen das Bildungspaket nur, solange sie zur Schule gehen (auch Berufsschule ohne Ausbildungsvergütung), nicht im Studium. Dazu gehören {schul} Schulbedarf im Jahr, Mittagessen, Klassenfahrten und der Schulweg. Die {teil} im Monat für Sport, Musik oder Kultur gibt es nur bis 18.",
   "t.eg.paar": "Gleichzeitig können beide Eltern Basiselterngeld nur in einem der ersten 12 Lebensmonate bekommen (Ausnahmen zum Beispiel bei Mehrlingen oder Frühgeburt). ElterngeldPlus geht auch gleichzeitig. Arbeiten beide 24 bis 32 Stunden in der Woche, gibt es zusätzlich je 2 bis 4 Monate ElterngeldPlus (Partnerschaftsbonus).",
-  "t.eg.anrechnung": "Beim Grundsicherungsgeld und beim Kinderzuschlag zählt das Elterngeld als Einkommen. Frei bleibt nur so viel, wie du vor der Geburt verdient hast, höchstens 300 € (bei ElterngeldPlus 150 €)."
+  "t.eg.anrechnung": "Beim Grundsicherungsgeld und beim Kinderzuschlag zählt das Elterngeld als Einkommen. Frei bleibt nur so viel, wie du vor der Geburt verdient hast, höchstens 300 € (bei ElterngeldPlus 150 €).",
+  "t.wohngeld.reform27": "Der Bundestag hat für 2027 eine Wohngeldreform beschlossen. SoLo kennt die neuen Werte noch nicht. Darum steht hier ab Januar 2027 nur „möglich“ und kein Betrag.",
+  "wgmax.reform27": "Ab 2027 können sich Höchstbeträge und Mietenstufen durch die Wohngeldreform ändern; SoLo kennt die neuen Werte noch nicht.",
+  "t.wohngeld.reform27nein": "Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Diese Einschätzung beruht auf den Werten von 2026.",
+  "t.wohngeld.stand2026": "Grenze und Mietenstufe: Stand 2026.",
+  "t.wohngeld.reform27bald": "Wird ein Antrag erst 2027 entschieden, gelten ab Januar 2027 neue Werte (Wohngeldreform)."
 }

@@ -199,5 +199,10 @@
   "pb.wg.waisen.h": "Waisen-Rente: Bis zu einem bestimmten Alter zahlt man davon keine Beiträge. Das gilt für Kranken- und Pflege-Versicherung (§ 237 SGB V, § 10 Abs. 2 SGB V). SoLo rechnet mit 0 %. 10 % passt auch. Bitte mit dem Bescheid vergleichen.",
   "pb.wg.rente.h": "Rente: SoLo weiß nicht, ob du Steuern zahlst. SoLo rechnet mit 10 % (Kranken- und Pflege-Versicherung). 20 % passt auch. Vergleiche das bitte mit dem Bescheid.",
   "pb.jahr.h": "SoLo kennt nicht alle Beträge für diesen Bescheid. SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Darum heißt ein Unterschied hier nur: bitte prüfen.",
-  "pb.frage.jahr": "Welche Beträge galten in der Zeit vom Bescheid? SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027."
+  "pb.frage.jahr": "Welche Beträge galten in der Zeit vom Bescheid? SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027.",
+  "pb.wg.reform27": "Der Bundestag hat für 2027 ein neues Gesetz zum Wohngeld beschlossen. SoLo kennt die neuen Zahlen noch nicht. Bei Bescheiden ab Januar 2027 heißt ein Unterschied darum nur: bitte prüfen.",
+  "pb.frage.wgreform": "Der Bundestag hat für 2027 ein neues Gesetz zum Wohngeld beschlossen. SoLo kennt die neuen Zahlen noch nicht. Welche Zahlen gelten für diesen Bescheid?",
+  "pf.abw.alter": "Die eigene Einschätzung ist für eine Person mit {eigen}. Hier steht aber {gutachten}. Sind Einschätzung und Gutachten für dieselbe Person? Bitte das Alter prüfen.",
+  "pf.abw.jahre": "{n} Jahre",
+  "pf.abw.monate": "{n} Monate"
 }

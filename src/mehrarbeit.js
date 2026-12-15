@@ -35,7 +35,7 @@ var Mehrarbeit = (function () {
     var zwei = inp.adults === 2 && (Array.isArray(inp.einkommen)
       ? [1, 2].every(function (q) { return inp.einkommen.some(function (x) { return x && x.art === 'lohn' && (Number(x.p) === 2 ? 2 : 1) === q; }); })
       : (inp.art1 || 'lohn') === 'lohn' && (inp.art2 || 'lohn') === 'lohn' && zahl(inp.brutto2) > 0);
-    var o = R.lohnAnnahmen({ adults: inp.adults === 2 ? 2 : 1, kids: zahl(inp.kids), young: zahl(inp.young), zweiVerdiener: zwei, land: inp.bundesland, heute: heute,
+    var o = R.lohnAnnahmen({ adults: inp.adults === 2 ? 2 : 1, kids: R.haushaltZahlen ? R.haushaltZahlen(inp).kids : zahl(inp.kids), young: zahl(inp.young), zweiVerdiener: zwei, land: inp.bundesland, heute: heute, // Kinder wie derive (Prüfrunde 5 F3)
       hhAndere: inp.hhAndere === 'wg' || inp.hhAndere === 'verwandte' ? inp.hhAndere : '' }, p);
     if ([1, 2, 3, 4, 5, 6].indexOf(Number(inp['stkl' + p])) >= 0) o.stkl = Number(inp['stkl' + p]);
     o.kirche = inp['kirche' + p] ? (inp.bundesland === 'BY' || inp.bundesland === 'BW' ? 0.08 : 0.09) : 0;
