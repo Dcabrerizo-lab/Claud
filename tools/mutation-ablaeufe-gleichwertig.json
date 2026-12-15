@@ -392,6 +392,111 @@
    "art": "Wert vertauscht (true → false)",
    "nr": 0,
    "grund": "Pflege-Widerspruch privat: fristwahrend: true → false. Die Punkte sind hier immer leer; Widerspruch.text setzt bei Pflege ohne Punkte fristwahrend selbst auf true (widerspruch.js, Prozesstest 13.12.2026, Fund 3). Das Schreiben bleibt gleich (geprüft in test-kette-bild-pflege: „Die Begründung reiche ich nach“)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "function spaetestens(c, tage) { return tage > 0 ? Math.max.apply(null, c.liste.map(function (v) { return ablauf(v, tage); })) : 0; }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "tage ist nur 0, 30 oder 90 (tage() setzt nichts anderes); > 0 und > 1 sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "function spaetestens(c, tage) { return tage > 0 ? Math.max.apply(null, c.liste.map(function (v) { return ablauf(v, tage); })) : 0; }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Ergebnis bei tage = 0 (automatisch löschen aus): meta.bis wird nur mit meta.tage > 0 gelesen (Start mit PIN), 0 und 1 wirken gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var m = { v: 1, tage: tage, zuletzt: meta.zuletzt || 0, pin: { salt: pin.salt, iter: pin.iter, iv: e.iv, ct: e.ct }, bis: bis };",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "meta.zuletzt ist nach dem Laden immer gesetzt (abgelaufenePruefen); der Ersatzwert 0 bzw. 1 (1 ms nach 1970) bedeutet beides „unbekannt“, uhrSprung behandelt beides gleich. Dass zuletzt erhalten bleibt, prüft [kette-vorgaenge-raender]."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "return verschluesseln(o.key, { name: o.name, daten: v.daten }).then(function (e) { sp.iv = e.iv; sp.ct = e.ct; return true; }, function () { fehler(); return false; });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Rückgabewert von gAktualisieren wird nicht ausgewertet (speichernJetzt: gAktualisieren().then(speichernRoh), speichernRoh ohne Parameter)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "return verschluesseln(o.key, { name: o.name, daten: v.daten }).then(function (e) { sp.iv = e.iv; sp.ct = e.ct; return true; }, function () { fehler(); return false; });",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Rückgabewert von gAktualisieren wird nicht ausgewertet (speichernJetzt: gAktualisieren().then(speichernRoh)); der Fehler wird in beiden Fällen über fehler() gemeldet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "meta.zuletzt = Math.max(meta.zuletzt || 0, jetzt());",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Math.max mit jetzt() (Millisekunden seit 1970): ob der Ersatzwert 0 oder 1 ist, ändert das Ergebnis nie."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "key = null; delete meta.pin; delete meta.bis; meta.fehl = 0; meta.sperreBis = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "sperreBis = 1 (1 ms nach 1970) liegt immer in der Vergangenheit: sperrRest() ergibt 0 wie bei 0. Der Zähler fehl (Nr. 0) ist durch [kette-vorgaenge-raender] geprüft."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "meldung(m, t('fri.erledigt.ok'), function () { setzeZustand(e, 'erledigt', null); sichern(); if (ctx.neu) ctx.neu(); render(); startHinweisZeichnen(true); });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Rückgängig auf der Startseite: der Kasten #friStart (data-art „meldung“) steht noch da, startHinweisZeichnen zeichnet mit neu = false genauso neu (nur ohne vorhandenen Kasten bricht es ab). Prüft [kette-fristen-raender] (Hinweis wieder da)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (el.id && el.tagName !== 'LABEL') herkunftZeigen(el, zeilen[el.id] || null, unsich);",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Zusätzlich erreichte Elemente (ohne Kennung oder Beschriftungen mit Kennung) haben nie eine Herkunftszeile (zeilen ist nach Feld-Kennungen geschlüsselt) und sind nie „unsicher“; herkunftZeigen ohne Zeile und ohne „prüfen“ zeichnet nichts."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "function berWeg(p) { const b = $(p + '-ber'); if (!b || b.hidden) return; b.hidden = true; $(p + '-ber-text').hidden = true; $(p + '-ber-text').value = ''; $(p + '-ber-copy').hidden = true; $(p + '-ber-msg').textContent = ''; }",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Den Kasten p-ber gibt es für jede Prüfung (bs, ga, wg, kz, pf); ist er schon verborgen, setzt der Rest nur denselben Zustand noch einmal (verborgen, leer)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const el = $(id); if (!el || el.dataset.hilfe) continue;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Läuft einmal beim Laden; alle Felder aus FELD_HILFE gibt es in jeder Fassung, und beim Laden hat noch keines data-hilfe. Dass jede Hilfe genau einmal da ist, prüft [kette-vorschau-raender]."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "erstattungStand: mit r ergibt die Änderung r.erstattung statt null, wenn kein Betrag > 0 da ist (0 oder undefined); beides gilt als „kein Betrag“ (rfAnsicht prüft nur auf wahr). Betrag ab dem ersten Cent prüft [kette-vorschau-raender]."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const mo = new MutationObserver(() => { if (!geplant) { geplant = true; setTimeout(() => { geplant = false; beschrifte(); }, 0); } });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "geplant bündelt nur mehrere Änderungen zu einem Durchlauf; ohne Bündelung läuft beschrifte öfter, das Ergebnis (data-l an jeder Zelle) ist gleich. Das Ergebnis prüft [kette-vorschau-raender]."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "h('p', {}, h('span', { class: 'big', text: r.posten.length ? (r.zuWenigImMonat > 0 ? `Vermutlich ${eur(r.zuWenigImMonat)} Kinderzuschlag im Monat zu wenig` : r.gruende.length ? 'Abweichung gefunden, bitte prüfen' : 'Keine Abweichung zu deinen Lasten gefunden') : `Nach SoLo: ${eur(q.kiz)} Kinderzuschlag im Monat` })),",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "zuWenigImMonat ist 0 oder die Abweichung beim Kinderzuschlag, und die zählt erst über der Toleranz von 1 € (erweiterungen/bescheid-kiz.js TOL = 1); > 0 und > 1 sind gleich."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (wurzel) einWurzel = wurzel;",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "einWurzel wird nur in der Sie-Fassung (SIE, SoLo Pflege & Rente, nicht ausgeliefert) ohne neue Wurzel gelesen; in SoLo Start kommt einSetze mit an = wahr immer mit Wurzel."
   }
  ]
 }
