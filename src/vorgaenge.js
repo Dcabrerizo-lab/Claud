@@ -138,7 +138,11 @@ const Vorgaenge = (function () {
     var fehlMem = 0, sperreMono = 0;
     var mono = function () { return opt.mono ? opt.mono() : monoton(); };
     var jetzt = function () { return opt.jetzt ? opt.jetzt() : Date.now(); };
-    var fehler = function () { ungesichert = true; if (opt.fehler) opt.fehler(); };
+    // fehlNr zählt jeden Fehler (auch asynchrone von set() ohne PIN, die erst nach Beginn eines Speicherschritts kommen): „gesichert“ nur, wenn
+    // seit Beginn des letzten vollständigen Schreibens kein neuer Fehler kam (Prüfer-Fund #379, ernst: großer Datenschlüssel scheiterte asynchron,
+    // lotse.vorgaenge gelang → ungesichert wurde zurückgesetzt, Meldung weg, Angabe verloren). Test [vorgang-speichern-async].
+    var fehlNr = 0;
+    var fehler = function () { ungesichert = true; fehlNr++; if (opt.fehler) opt.fehler(); };
     function setzen(k, v) { return new Promise(function (res) { roh.set(k, v, function () { fehler(); res(false); }, function () { res(true); }); }); }
     function parse(v) { try { var m = v ? JSON.parse(v) : null; return m && typeof m === 'object' && m.v === 1 ? m : null; } catch (e) { return null; } }
     // Ohne PIN: geöffneter Vorgang unter den bisherigen Schlüsseln, der Rest (ohne dessen Daten) unter lotse.vorgaenge
@@ -148,14 +152,16 @@ const Vorgaenge = (function () {
     }
     function speichernJetzt() {
       if (!bereit) return Promise.resolve(false);
-      var vorher = ungesichert;
+      var nrStart = fehlNr;
       var schritt = function (a) {
         return gAktualisieren().then(function (b) {
           return speichernRoh().then(function (r) {
             var ok = a && b && r !== false;
-            // nach einem Fehler: auch die Angaben des geöffneten Vorgangs unter den bisherigen Schlüsseln (ohne PIN) noch einmal schreiben
-            return (ok && vorher && klarAktiv() ? klarNachholen() : Promise.resolve(ok)).then(function (k) {
-              if (k && ungesichert && !gAus.length) { ungesichert = false; if (opt.gesichert) opt.gesichert(); }
+            // nach einem Fehler (aktueller Stand, nicht der vom Schrittbeginn): auch die Angaben des geöffneten Vorgangs unter den bisherigen
+            // Schlüsseln (ohne PIN) noch einmal schreiben; gesichert erst, wenn seit Beginn dieses Nachholens kein neuer Fehler kam
+            var nachholen = ok && ungesichert && klarAktiv(), nr = nachholen ? fehlNr : nrStart;
+            return (nachholen ? klarNachholen() : Promise.resolve(ok)).then(function (k) {
+              if (k && ungesichert && !gAus.length && fehlNr === nr) { ungesichert = false; if (opt.gesichert) opt.gesichert(); }
               return k;
             });
           });
@@ -176,7 +182,10 @@ const Vorgaenge = (function () {
         var v = finde(c, x.id);
         if (!v || !gesp(v)) { gAus = gAus.filter(function (y) { return y !== x; }); return true; }
         return verschluesseln(x.key, { name: x.name, daten: x.daten }).then(function (e) {
-          v.sperre.iv = e.iv; v.sperre.ct = e.ct; gAus = gAus.filter(function (y) { return y !== x; }); return true;
+          // Sperre inzwischen aufgehoben oder Vorgang gelöscht (Prüfer-Fund #379): nichts mehr zu verschlüsseln, kein TypeError in der Kette
+          var w = finde(c, x.id); gAus = gAus.filter(function (y) { return y !== x; });
+          if (!w || !gesp(w)) return true;
+          w.sperre.iv = e.iv; w.sperre.ct = e.ct; return true;
         }, function () { fehler(); return false; });
       })).then(function (a) { return a.every(Boolean); });
     }
@@ -199,7 +208,8 @@ const Vorgaenge = (function () {
       gSchliessen();
       if (geplant) return kette;
       geplant = true;
-      kette = kette.then(function () { geplant = false; return speichernJetzt(); });
+      // .catch: ein unerwarteter Fehler in einem Schritt darf die Kette nicht dauerhaft abweisen (sonst würde nie wieder gespeichert)
+      kette = kette.then(function () { geplant = false; return speichernJetzt(); }).catch(function () { geplant = false; fehler(); return false; });
       return kette;
     }
     // ----- Einzeln gesperrte Vorgänge -----
@@ -525,6 +535,7 @@ const Vorgaenge = (function () {
         if (!bereit) return false;
         var a = c.aktiv;
         if (!loeschen(c, id, jetzt())) return false; // auch gesperrte Vorgänge: ohne PIN (die App fragt vorher nach)
+        gAusWeg(id); // ausstehender Klartext des gelöschten Vorgangs sofort weg (Prüfer-Fund #379)
         offenWaehlen();
         if (!key && a === id) klarDatenSchreiben();
         speichern(); return true;
@@ -585,6 +596,18 @@ const Vorgaenge = (function () {
       gSperren: gSperren, gOeffnen: gOeffnen, oeffneGesperrt: oeffneGesperrt, gAufheben: gAufheben, gWarten: function (id) { var v = bereit && finde(c, id); return v && gesp(v) ? gRest(v) : 0; },
       entsperren: entsperren, pinSetzen: pinSetzen, pinAus: pinAus, allesLoeschen: allesLoeschen,
       fertig: function () { return kette; },
+      // Sofort sperren ohne Neuladen, solange ungesichert (Prüfer-Fund #379, ernst, Datenschutz): den mit PIN geöffneten, einzeln gesperrten Vorgang
+      // schließen. Sein Klartext bleibt nur in gAus (Arbeitsspeicher) bis zum gelungenen Verschlüsseln; geöffnet wird ein offener bzw. neuer Vorgang.
+      // leer: einen neuen leeren Vorgang öffnen statt eines anderen (Ansicht für Ratsuchende: nie die Angaben eines fremden Vorgangs zeigen)
+      gZuJetzt: function (leer) {
+        if (!bereit || !offenG) return false;
+        var o = offenG, v = finde(c, o.id);
+        offenG = null;
+        if (v && gesp(v) && v.daten) { gAusWeg(o.id); gAus.push({ id: o.id, key: o.key, name: o.name, daten: v.daten }); v.daten = null; }
+        if (leer && gesp(aktiv(c))) { var n = neu('', {}, jetzt()); c.liste.push(n); c.aktiv = n.id; } else offenWaehlen();
+        if (!key) klarDatenSchreiben();
+        speichern(); return true;
+      },
       // Ist seit dem letzten Fehler noch etwas nicht gesichert? (Die App sperrt dann nicht durch Neuladen, sonst wäre es weg.)
       ungesichert: function () { return !!(ungesichert || gAus.length); },
       // „Erneut versuchen“: alles noch einmal schreiben; Ergebnis true, wenn danach alles gesichert ist

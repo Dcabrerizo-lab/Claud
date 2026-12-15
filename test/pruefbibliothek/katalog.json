@@ -5622,6 +5622,44 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "vg-speichern-async",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Stiller Datenverlust ohne App-PIN: Gerätespeicher schreibt asynchron nacheinander, der große Datenschlüssel scheitert, lotse.vorgaenge gelingt → nie „gesichert“ (Fehlerzähler, Entscheidung mit aktuellem Stand), Angabe bleibt im Arbeitsspeicher, Nachholen schreibt sie",
+   "herkunft": "Prüfer-Fund PR #379 (15.12.2026), ernst",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-vorgang-speichern.js#vorgang-speichern-async"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "vg-sperre-ungesichert",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Sperre auch bei ungesicherten Angaben sofort, ohne Neuladen: mit App-PIN Sperrbildschirm über der Oberfläche (Inhalt verborgen und inert), Entsperren nur mit PIN-Prüfung (gleicher Fehlversuchszähler), Angaben bleiben, danach Nachholen; einzeln gesperrter Vorgang sofort geschlossen (Klartext nur im Arbeitsspeicher), in der Ansicht für Ratsuchende neuer leerer Vorgang statt eines fremden; Sperre-Aufheben während des Nachholens ohne Kettenabbruch; Löschen entfernt ausstehenden Klartext; „Alles löschen“ setzt aufgeschobenes Sperren und Meldung zurück",
+   "herkunft": "Prüfer-Fund PR #379 (15.12.2026), ernst (Datenschutz)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-vorgang-speichern.js#vorgang-sperre-ungesichert"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

@@ -1389,3 +1389,10 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | A2 (ernst, Daten im falschen Fall): laufendes Einlesen (Brief, Antragsformular-Scan, Kontoauszug) und Kürzel im Ergebnisblatt zählen bei der Leer-Prüfung als Angabe; spätes Ergebnis erscheint nicht im neuen Fall; Wahl der Brief-Art allein zählt nicht | ✓ | `leer-einheitlich-felder` |
 | A3: Wohngeld 2027 im Check – „Stand 2026“ an Grenze und Mietenstufe, Hinweis auch bei „eher nicht“ wegen Einkommens, kein „Grenzbereich“-Text bei früherem „wahrscheinlich“, Vorab-Hinweis ab Dezember 2026 für Anträge, die erst 2027 entschieden werden (§ 41 Abs. 1 WoGG), kein Vorrang im Wege-Vergleich aus alten Wohngeldwerten; Texte 13 Sprachen und Einfach | ◐ | `wg-reform27-check` |
 | A4: Quellen – Inkrafttreten Art. 3 (Synopse etwa S. 82), S. 91 Wegfall § 42e WoGG und Landkreis Landsberg am Lech Stufe IV statt V (Stadt bleibt VI), Klimakomponente in Anlage 1 (§ 12 Abs. 7 WoGG gestrichen); Seitenzahlen laut Abruf, am PDF gegenzulesen (`docs/GESETZES-WAECHTER.md`) | ◐ | `wg-reform27-check` |
+
+## Prüfer-Fund PR #379 (15.12.2026): Speichern und Sperren (Marken `vorgang-speichern-async`, `vorgang-sperre-ungesichert`)
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Ernst 1: ohne App-PIN kein „gesichert“, wenn ein Datenschlüssel asynchron scheitert und lotse.vorgaenge gelingt (Fehlerzähler, Entscheidung mit aktuellem Stand); Nachholen schreibt den Stand | ✓ | `vorgang-speichern-async` |
+| Ernst 2 (Datenschutz): Sperren auch bei ungesicherten Angaben sofort ohne Neuladen – Sperrbildschirm über der Oberfläche, Entsperren nur mit PIN-Prüfung, einzeln gesperrter Vorgang sofort geschlossen, Ansicht für Ratsuchende ohne fremden Vorgang; klein: Sperre-Aufheben während des Nachholens, Löschen, „Alles löschen“, Meldung nicht neu gebaut | ✓ | `vorgang-sperre-ungesichert` |

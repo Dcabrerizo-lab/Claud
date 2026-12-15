@@ -131,5 +131,107 @@ const holen = (t, k) => { let r; t.get(k, (v) => { r = v; }); return r; };
     check('Gegenprobe App: Sperren ohne Fehler lädt neu, keine Meldung', neuStart === 1 && (!A.$('vgFehler') || A.$('vgFehler').hidden), neuStart);
     A.w.close();
   }
+  // ===== Prüfer-Fund #379 =====
+  // 9. [vorgang-speichern-async] ernst: Gerätespeicher schreibt asynchron nacheinander; der große Datenschlüssel scheitert, der kleine
+  //    lotse.vorgaenge gelingt danach → nie „gesichert“, Angabe bleibt im Arbeitsspeicher, Nachholen schreibt sie
+  {
+    const mem = {}; let voll = false, schlange = Promise.resolve();
+    const roh = { get: (k, cb) => cb(k in mem ? mem[k] : null), remove: (k) => { delete mem[k]; },
+      set: (k, v, f, ok) => { schlange = schlange.then(() => new Promise((r) => setTimeout(r, 5))).then(() => { if (voll && k !== V.SCHLUESSEL) { if (f) f(); return; } mem[k] = String(v); if (ok) ok(); }); } };
+    const mel = { fehler: 0, gesichert: 0 }, t = V.tresor(roh, { iter: 2000, gesperrt: () => {}, fehler: () => { mel.fehler++; }, gesichert: () => { mel.gesichert++; } });
+    t.neu('A'); t.set('lotse.state', '{"v":1}'); await t.fertig(); await warte(40);
+    voll = true;
+    t.set('lotse.state', '{"v":2,"gross":"' + 'x'.repeat(2000) + '"}'); await t.fertig(); await warte(60); await t.fertig(); await warte(40);
+    check('[vorgang-speichern-async] Datenschlüssel scheitert asynchron, lotse.vorgaenge gelingt: weiter ungesichert, nie „gesichert“', mel.fehler > 0 && t.ungesichert() && mel.gesichert === 0, mel);
+    check('[vorgang-speichern-async] … Gerätespeicher hat noch den alten Stand, Arbeitsspeicher den neuen', mem['lotse.state'] === '{"v":1}' && /"v":2/.test(holen(t, 'lotse.state')));
+    voll = false;
+    const ok = await t.nochmal(); await warte(40);
+    check('[vorgang-speichern-async] Nachholen: gesichert, neuer Stand im Gerätespeicher', ok === true && !t.ungesichert() && /"v":2/.test(mem['lotse.state'] || ''), [ok, (mem['lotse.state'] || '').slice(0, 20)]);
+  }
+  // 10. gZuJetzt: geöffneter einzeln gesperrter Vorgang wird sofort geschlossen, Klartext nur im Arbeitsspeicher, später gesichert
+  {
+    const s = speicher(), mel = { fehler: 0, gesichert: 0 }, t = oeffne(s, mel);
+    t.neu('Offen'); t.set('lotse.state', '{"o":1}'); t.neu('Geheim'); t.set('lotse.state', '{"v":1}'); await t.fertig();
+    const g = t.aktiv().id;
+    await t.gSperren(g, '482913', ''); await t.gOeffnen(g, '482913'); await t.fertig();
+    verschluesselnKaputt(true);
+    t.set('lotse.state', '{"v":2}'); await t.fertig();
+    check('[vorgang-sperre-ungesichert] Vorbedingung: ungesichert', t.ungesichert());
+    check('[vorgang-sperre-ungesichert] gZuJetzt: geschlossen, anderer Vorgang offen, Klartext nicht mehr sichtbar', t.gZuJetzt() === true && t.aktiv().id !== g && holen(t, 'lotse.state') !== '{"v":2}', holen(t, 'lotse.state'));
+    verschluesselnKaputt(false);
+    check('[vorgang-sperre-ungesichert] danach Nachholen gelingt', (await t.nochmal()) === true && !t.ungesichert());
+    const r = await t.gOeffnen(g, '482913'); t.oeffnen(g); await t.fertig();
+    check('[vorgang-sperre-ungesichert] mit PIN wieder geöffnet: neuester Stand {"v":2}', r.ok && holen(t, 'lotse.state') === '{"v":2}', holen(t, 'lotse.state'));
+    // Ansicht für Ratsuchende: gZuJetzt(true) öffnet einen neuen leeren Vorgang, nie einen fremden
+    await t.gOeffnen(g, '482913'); await t.fertig();
+    const vor = t.liste().length; t.gZuJetzt(true); await t.fertig();
+    check('[vorgang-sperre-ungesichert] gZuJetzt(leer): neuer leerer Vorgang statt eines fremden', t.liste().length === vor + 1 && holen(t, 'lotse.state') == null && t.aktiv().name === '', [t.liste().length, holen(t, 'lotse.state')]);
+  }
+  // 11. klein (a): Sperre wird aufgehoben, während der ausstehende Vorgang verschlüsselt wird → kein TypeError, Kette speichert weiter;
+  //     (d) Löschen eines ausstehenden Vorgangs entfernt seinen Klartext sofort
+  {
+    const s = speicher(), mel = { fehler: 0, gesichert: 0 }, t = oeffne(s, mel);
+    t.neu('Offen'); t.neu('Geheim'); t.set('lotse.state', '{"v":1}'); await t.fertig();
+    const g = t.aktiv().id, o = t.liste().find((v) => v.name === 'Offen').id;
+    await t.gSperren(g, '482913', ''); await t.gOeffnen(g, '482913'); await t.fertig();
+    verschluesselnKaputt(true); t.set('lotse.state', '{"v":2}'); t.oeffnen(o); await t.fertig();
+    let frei; sub.encrypt = function () { const a = arguments; return new Promise((r) => { frei = () => r(echtEnc.apply(sub, a)); }); };
+    const n = t.nochmal(); await warte(10);
+    sub.encrypt = echtEnc;
+    const auf = t.gAufheben(g, '482913'); await warte(10); if (frei) frei();
+    await n; await auf; await t.fertig();
+    t.set('lotse.state', '{"o":9}'); await t.fertig();
+    check('(a) Sperre während des Nachholens aufgehoben: Kette speichert weiter', s.mem['lotse.state'] === '{"o":9}' || /"o":9/.test(JSON.stringify(s.mem)), Object.keys(s.mem));
+    const s2 = speicher(), t2 = oeffne(s2, { fehler: 0, gesichert: 0 });
+    t2.neu('Offen'); t2.neu('Geheim'); t2.set('lotse.state', '{"v":1}'); await t2.fertig();
+    const g2 = t2.aktiv().id, o2 = t2.liste().find((v) => v.name === 'Offen').id;
+    await t2.gSperren(g2, '482913', ''); await t2.gOeffnen(g2, '482913'); await t2.fertig();
+    verschluesselnKaputt(true); t2.set('lotse.state', '{"v":2}'); t2.oeffnen(o2); await t2.fertig();
+    t2.loeschen(g2); await t2.fertig();
+    check('(d) ausstehenden gesperrten Vorgang gelöscht: Klartext sofort weg, nichts mehr ungesichert trotz kaputtem Verschlüsseln', (await t2.nochmal()) === true && !t2.ungesichert());
+    verschluesselnKaputt(false);
+  }
+  // 12. App mit App-PIN, Speicher dauerhaft voll: Sperren sperrt SOFORT (ohne Neuladen), Inhalt verborgen; Entsperren prüft nur die PIN,
+  //     Angaben bleiben, Nachholen; (c) „Alles löschen“ setzt aufgeschobenes Sperren und Meldung zurück
+  {
+    let voll = false;
+    const A = H.starte('solo-start.html', { crypto: T.webcrypto, setFehler: () => voll }); await warte(80);
+    const { $ } = A;
+    A.w.__solo.lang('de');
+    let neuStart = 0; A.w.__soloNeuStart = () => { neuStart++; };
+    A.w.location.hash = '#einst'; await warte(80);
+    $('vgPinSchalter').click(); await warte(30);
+    $('vgPin1').value = '482915'; $('vgPin2').value = '482915'; $('vgPin1').closest('form').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
+    for (let i = 0; i < 300 && $('vgPinSchalter').getAttribute('aria-checked') !== 'true'; i++) await warte(50);
+    check('[vorgang-sperre-ungesichert] Vorbedingung App-PIN an', $('vgPinSchalter').getAttribute('aria-checked') === 'true');
+    A.w.__solo.set({ adults: 1, kids: 0, miete: 500, bezug: {} }); A.w.__solo.speichern(); for (let i = 0; i < 100; i++) await warte(20);
+    voll = true;
+    A.w.__solo.set({ adults: 2, kids: 0, miete: 777, bezug: {} }); A.w.__solo.speichern(); for (let i = 0; i < 100; i++) await warte(20);
+    A.w.__solo.sperren(); for (let i = 0; i < 60; i++) await warte(20);
+    const sp = $('vgSperre');
+    check('[vorgang-sperre-ungesichert] ungesichert + Sperren: sofort gesperrt ohne Neuladen, Inhalt verborgen und inert', neuStart === 0 && sp && !sp.hidden && $('inhalt').hidden && $('inhalt').inert && $('app').inert, [neuStart, sp && sp.hidden, $('inhalt').hidden]);
+    $('vgPinEin').value = '111111'; $('vgPinEin').closest('form').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
+    const knopfS = $('vgPinEin').closest('form').querySelector('button');
+    await warte(30); for (let i = 0; i < 300 && knopfS.disabled && !/\d/.test($('vgSperreMsg').textContent); i++) await warte(30);
+    check('[vorgang-sperre-ungesichert] falsche PIN: bleibt gesperrt', !sp.hidden && $('inhalt').hidden);
+    for (let i = 0; i < 400 && knopfS.disabled; i++) await warte(30); // Wartezeit nach einem Fehlversuch abwarten
+    $('vgPinEin').value = '482915'; $('vgPinEin').closest('form').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
+    for (let i = 0; i < 300 && !sp.hidden; i++) await warte(30);
+    check('[vorgang-sperre-ungesichert] richtige PIN: entsperrt ohne Neuladen, Angaben noch da (miete 777)', sp.hidden && !$('inhalt').hidden && !$('app').inert && neuStart === 0 && A.w.__solo.state().miete == 777, [sp.hidden, neuStart, A.w.__solo.state().miete]);
+    check('[vorgang-sperre-ungesichert] Speicher noch voll: Meldung „Erneut versuchen“ bleibt', $('vgFehler') && !$('vgFehler').hidden && !!$('vgNochmal'));
+    voll = false;
+    A.klick('vgNochmal'); for (let i = 0; i < 100 && !$('vgFehler').hidden; i++) await warte(30);
+    check('[vorgang-sperre-ungesichert] Nachholen gelingt: Meldung weg, kein erneutes Sperren nach dem Entsperren', $('vgFehler').hidden && neuStart === 0, neuStart);
+    // (c) Alles löschen während ungesichert: Meldung weg, kein aufgeschobenes Sperren mehr
+    voll = true; A.w.__solo.set({ adults: 1, kids: 1, miete: 600, bezug: {} }); A.w.__solo.speichern(); for (let i = 0; i < 100; i++) await warte(20);
+    A.w.__solo.sperren(); for (let i = 0; i < 60; i++) await warte(20);
+    $('vgPinEin').value = '482915'; $('vgPinEin').closest('form').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
+    for (let i = 0; i < 300 && !$('vgSperre').hidden; i++) await warte(30);
+    A.w.__solo.sperren(); for (let i = 0; i < 40; i++) await warte(20); // erneut aufschieben, dann löschen
+    voll = false; A.w.__solo.loeschen(true); for (let i = 0; i < 100; i++) await warte(20);
+    check('(c) Alles löschen: Speicher-Meldung weg, kein aufgeschobenes Sperren', (!$('vgFehler') || $('vgFehler').hidden || $('vgFehler').getAttribute('data-art') !== 'speicher'), $('vgFehler') && $('vgFehler').textContent.slice(0, 80));
+    check('App mit PIN: keine Skriptfehler', !A.errors.length, A.errors.slice(0, 2));
+    A.w.close();
+  }
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

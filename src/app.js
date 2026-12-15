@@ -4562,7 +4562,10 @@
   // bleiben im Arbeitsspeicher, jedes weitere Speichern versucht es erneut; nach dem Gelingen verschwindet die Meldung (vgGesichert).
   var vgSperreNachSichern = false;
   function vgSpeicherFehler() {
-    vgGeruest(); var f = $('vgFehler'); f.removeAttribute('data-t'); f.textContent = t('vg.fehler.speicher'); f.hidden = false; f.setAttribute('data-art', 'speicher');
+    vgGeruest(); var f = $('vgFehler');
+    // Meldung steht schon (weiterer Fehler beim erneuten Versuch): nicht neu bauen – role=alert nur einmal, Fokus bleibt (Prüfer-Fund #379)
+    var schon = $('vgNochmal');
+    if (schon && !f.hidden && f.getAttribute('data-art') === 'speicher') { schon.disabled = false; return; } f.removeAttribute('data-t'); f.textContent = t('vg.fehler.speicher'); f.hidden = false; f.setAttribute('data-art', 'speicher');
     var b = vgEl('button', 'btn klein', t('vg.fehler.nochmal')); b.type = 'button'; b.id = 'vgNochmal';
     b.addEventListener('click', function () {
       b.disabled = true;
@@ -4592,9 +4595,22 @@
   function vgSperrenJetzt() {
     flush(); blaetterZu();
     tresor.fertig().then(function () {
-      if (tresor.ungesichert && tresor.ungesichert()) { vgSperreNachSichern = true; vgSpeicherFehler(); return; }
-      vgNeuStart();
+      if (!(tresor.ungesichert && tresor.ungesichert())) { vgNeuStart(); return; }
+      // Prüfer-Fund #379 (ernst, Datenschutz): auch ungesichert sofort sperren – ohne Neuladen (das würde die Angaben wegwerfen).
+      // Einzeln gesperrter, geöffneter Vorgang: sofort schließen (Klartext nur noch im Arbeitsspeicher bis zum Verschlüsseln, tresor.gZuJetzt).
+      // App-PIN: Sperrbildschirm über die Oberfläche; Entsperren prüft nur die PIN (tresor.pinPruefen, gleicher Fehlversuchszähler), lädt nichts
+      // neu und versucht danach das Speichern erneut. Gelingt das Speichern vorher, wird wie bisher durch Neuladen gesperrt. Test [vorgang-sperre-ungesichert].
+      vgSperreNachSichern = true; vgSpeicherFehler();
+      var a = tresor.aktiv();
+      if (a && a.gesperrt && tresor.gZuJetzt && tresor.gZuJetzt(!!rsAnsicht)) vgNeuLaden();
+      if (tresor.pinAn()) vgSperreZeigen(true);
     });
+  }
+  function vgSperreUeberWeg() {
+    var s = $('vgSperre'); if (s) { s.hidden = true; s.innerHTML = ''; }
+    $('app').removeAttribute('aria-hidden'); $('app').inert = false;
+    if ($('inhalt')) { $('inhalt').hidden = false; $('inhalt').inert = false; }
+    var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
   // Bildschirmfoto-Schutz: mit App-PIN Standard an (Android FLAG_SECURE, iOS Abdeckung im App-Wechsler), Einstellung „Bildschirmfotos erlauben“
   // (lotse.fotosErlaubt, nur Einstellung, kein Inhalt). Plugin SoloSchutz nur in der App (MainActivity.java / SoloSpeicherPlugin.swift).
@@ -4750,6 +4766,8 @@
     if (alle) {
       ['lotse.fristTag', 'lotse.fristen', 'lotse.ack', 'lotse.umfangHinweis', 'lotse.fotosErlaubt', 'lotse.profiZeit', 'lotse.rsAnsicht', 'lotse.faelleKuerzel'].forEach(function (k) { StoreRoh.remove(k); });
       bwKuerzel = false; bwKzZeigen();
+      // aufgeschobenes Sperren und Speicher-Meldung gehören zu den gelöschten Angaben (Prüfer-Fund #379)
+      vgSperreNachSichern = false; var vfx = $('vgFehler'); if (vfx && vfx.getAttribute('data-art') === 'speicher') { vfx.hidden = true; vfx.textContent = ''; vfx.setAttribute('data-art', ''); }
       if (window.FristenOrdner && FristenOrdner.zuruecksetzen) FristenOrdner.zuruecksetzen(); else ['lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage'].forEach(function (k) { StoreRoh.remove(k); });
       if (window.SoloProfi && window.SoloProfi.entfernen) window.SoloProfi.entfernen(); else StoreRoh.remove('lotse.profi');
       fotosErlaubt = false; schutzAnwenden();
@@ -5333,8 +5351,11 @@
     }
   }
   // Sperrbildschirm: deckt die App ab, bis die PIN stimmt
-  function vgSperreZeigen() {
+  // nurPruefen: Sperre über die laufende Oberfläche (ungesicherte Angaben, vgSperrenJetzt): #inhalt verborgen und inert, Entsperren nur mit PIN-Prüfung
+  function vgSperreZeigen(nurPruefen) {
+    nurPruefen = nurPruefen === true;
     schutzAnwenden();
+    if (nurPruefen && $('inhalt')) { $('inhalt').hidden = true; $('inhalt').inert = true; }
     var s = $('vgSperre');
     if (!s) { s = vgEl('div', 'vg-sperre'); s.id = 'vgSperre'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-modal', 'true'); s.setAttribute('aria-labelledby', 'vgSperreH'); $('app').parentNode.appendChild(s); }
     s.innerHTML = ''; s.hidden = false; s.setAttribute('lang', lang); s.setAttribute('dir', I18N[lang]['meta.dir']);
@@ -5355,6 +5376,16 @@
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (b.disabled) return;
       b.disabled = true; m.textContent = t('vg.bitte');
+      if (nurPruefen) {
+        tresor.pinPruefen(i.value).then(function (ok) {
+          i.value = '';
+          if (ok) { vgSperreNachSichern = false; vgSperreUeberWeg(); tresor.nochmal(); return; }
+          b.disabled = false; m.textContent = t('vg.sperre.falsch');
+          var rr = tresor.sperrRest ? tresor.sperrRest() : 0; if (rr > 0) warte(rr);
+          i.focus();
+        });
+        return;
+      }
       tresor.entsperren(i.value).then(function (r) {
         i.value = '';
         if (r.ok) return;
