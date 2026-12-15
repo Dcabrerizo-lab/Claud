@@ -76,6 +76,7 @@ node test/test-kette-bild-pflege.js
 node test/test-zufallsreisen.js
 node test/test-kette-bescheid.js
 node test/test-kette-bild-bescheid.js
+node test/test-kette-vorschau-raender.js
 node test/test-kette-async-wechsel.js
 node test/test-kette-einkommen.js
 node test/test-fehlerarten-bescheid.js
@@ -85,6 +86,7 @@ node test/test-weitergabe-teile.js
 # Mutationstest Abläufe (Issue #357, 14.12.2026): Schreiben, Fristen, Weitergabe-Prüfung, Klient, Frist-Kasten, Speicher der Vorgänge
 node test/test-kette-widerspruch.js
 node test/test-kette-fristen.js
+node test/test-kette-fristen-raender.js
 node test/test-weitergabe-schema.js
 node test/test-kette-klient.js
 node test/test-kette-bild-klient.js

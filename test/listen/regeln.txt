@@ -36,6 +36,7 @@ node test/test-energie.js
 node test/test-fristen.js
 node test/test-kette-fristen-daten.js
 node test/test-kette-vorgaenge-schnittstelle.js
+node test/test-kette-vorgaenge-raender.js
 node test/test-kette-weitergabe-regeln.js
 node test/test-kette-weitergabe-empfang.js
 node test/test-fristen-sprachneutral.js
