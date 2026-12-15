@@ -1289,7 +1289,7 @@
   "el.pdf": "Choisir un PDF",
   "el.pdfSeite": "Lecture de la page {n} sur {m} …",
   "el.pdfFehler": "Le fichier PDF n'a pas pu être lu. Est-il protégé par un mot de passe ? Sinon, colle le texte ou photographie la lettre.",
-  "el.abgebrochen": "La lecture de la lettre a été interrompue, car un autre dossier a été ouvert.",
+  "el.abgebrochen": "La lecture a été interrompue, car un autre dossier a été ouvert.",
   "el.ks.titel": "Demande de réduire tes frais de logement",
   "el.ks.titelHeiz": "Demande de réduire tes frais de chauffage",
   "el.ks.kern": "En règle générale, ce n'est pas encore une réduction. L'administration estime que tes frais dépassent la limite locale. En règle générale, elle continue à les payer tant que tu ne peux pas les réduire, le plus souvent 6 mois au maximum (§ 22 Abs. 1 SGB II, § 35 Abs. 3 SGB XII). Ensuite, elle ne paiera peut-être plus que le montant jusqu'à la limite.",

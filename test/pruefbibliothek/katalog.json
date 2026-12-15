@@ -4741,6 +4741,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "ab-async-wechsel",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „spätes Ergebnis nach Vorgangswechsel“: jeder asynchrone Weg mit Ergebnis im Vorgang (Brief prüfen Foto/PDF, Formular verstehen Foto/PDF/Kamera/Claude, Kontoauszug Bild/PDF, SoLo-Datei für die Beratung) wird gestartet, der Vorgang gewechselt, dann das Ergebnis geliefert: nichts erscheint im neuen Vorgang, Knöpfe frei, Hinweis „Einlesen abgebrochen“; Gegenprobe ohne Wechsel. Liste aller asynchronen Wege docs/ASYNC-WEGE.md (Test prüft Liste und Test gegeneinander)",
+   "herkunft": "Fable-Fund B1 zu #374 (15.12.2026): Formular-Scan zeigte das späte Ergebnis (Felder und Bildvorschau) im neuen Vorgang; bei der Durchsicht aller Wege zusätzlich die SoLo-Datei für die Beratung (Datei des vorigen Vorgangs wurde nach dem Wechsel angeboten). Hinweis „Einlesen abgebrochen“ auch für Formular-Scan und Kontoauszug (B2).",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-async-wechsel.js#kette-async-wechsel"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ko-kette",
    "bereich": "Rechnen/Recht",
    "pruefung": "Prozesskette Kontoauszug → Leistungs-Check → Ergebnis mit eingebauten Fehlern (zwei Mieten, Rücklastschrift, Steuererstattung statt Lohn, zweideutige Agentur-für-Arbeit-Buchung, Rückzahlung, Nachzahlung, Art.-9-Buchungen) und Gegenprobe ohne Fehler (kein Hinweis erfunden, Ergebnis gleich wie bei selbst eingetragenen Werten); danach nichts vom vorigen Auszug sichtbar, nichts gespeichert, Weg zurück",

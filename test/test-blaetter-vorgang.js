@@ -134,7 +134,8 @@ const AUSLOESER = {
     });
     check('Sperre schließt die Blätter', /function vgSperrenJetzt\(\) \{[^}]*blaetterZu\(\)/.test(src));
     check('Ansicht für Ratsuchende schließt die Blätter', /function rsSetzen\(an\) \{[\s\S]{0,400}blaetterZu\(\)/.test(src));
-    check('Vorgangswechsel/neu/löschen (einleseResteLeeren) schließt die Blätter', /function einleseResteLeeren\(\) \{\s*blaetterZu\(\)/.test(src));
+    // Davor nur das Merken, ob gerade eingelesen wird (Hinweis „Einlesen abgebrochen“; blaetterZu setzt den Kontoauszug zurück)
+    check('Vorgangswechsel/neu/löschen (einleseResteLeeren) schließt die Blätter', /function einleseResteLeeren\(\) \{\s*(?:\/\/[^\n]*\n\s*)*(?:var laeuft = [^\n]*\n\s*)?blaetterZu\(\)/.test(src));
     check('Module bekommen den Vorgang (ctx.vorgang)', (src.match(/vorgang: function \(\) \{ return tresor/g) || []).length >= 2);
   }
 
