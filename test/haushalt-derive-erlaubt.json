@@ -1,0 +1,9 @@
+{
+  "_hinweis": "Wächter [haushalt-derive-quelle] (test/test-haushalt-derive.js): höchstens so viele direkte Zugriffe auf die eingegebene Kinderzahl (state.kids, s.kids, inp.kids, kidsU6, kids14) je Datei, ohne Kommentare. Erlaubt nur: Zähler und ihre Grenzen im Check und im Schritt-Ablauf, Zurücksetzen der Unter-Zähler, Anzeige der Eingabe, Ersatzwege ohne Rules, Pflege-Variante. Alles, was Personen oder Kinder zählt, nimmt Rules.haushaltZahlen (hhZ im App-Code, kz in src/schritte.js). Nachprüfung Fable PR #373, 15.12.2026.",
+  "src/app.js": 49,
+  "src/schritte.js": 28,
+  "src/ausfuellhilfe.js": 5,
+  "src/formulare.js": 3,
+  "src/kontoauszug.js": 1,
+  "src/mehrarbeit.js": 1
+}

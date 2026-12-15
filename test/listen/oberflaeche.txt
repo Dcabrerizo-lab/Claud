@@ -113,3 +113,4 @@ node test/test-design-weich.js
 node test/test-leer-einheitlich.js
 node test/test-haushalt-derive.js
 node test/test-alter-pruefung.js
+node test/test-wg-reform27.js

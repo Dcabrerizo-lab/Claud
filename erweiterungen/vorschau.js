@@ -48,7 +48,7 @@
   const ungeprOk = (teil) => { const c = document.getElementById(teil + '-ungepr-ok'); return !!(c && c.checked); };
   const ungeprListe = (teil) => (ungeprueft[teil].length && !ungeprOk(teil) ? ungeprueft[teil].map((t) => tA('pb.ug.pre', 'nicht geprüft: {text}', { text: t })) : []);
   // Bescheid außerhalb des bekannten Zeitraums (02/2026 bis 12/2027): Hinweis beim Ergebnis (Fable-Nachprüfung PR #366)
-  const jahrHinweis = (box, r) => { if (r && r.wgReform) box.append(h('p', { class: 'note pp-jahr pp-wgreform', 'data-t': 'pb.wg.reform27', text: tA('pb.wg.reform27', 'Für 2027 ist eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Unterschiede bei Bescheiden ab Januar 2027 sind darum nur „bitte prüfen“.') })); if (r && r.jahrUnsicher) box.append(h('p', { class: 'note pp-jahr', 'data-t': 'pb.jahr.h', text: tA('pb.jahr.h', 'Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“.') })); };
+  const jahrHinweis = (box, r) => { if (r && r.wgReform) box.append(h('p', { class: 'note pp-jahr pp-wgreform', 'data-t': 'pb.wg.reform27', text: tA('pb.wg.reform27', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Unterschiede bei Bescheiden ab Januar 2027 sind darum nur „bitte prüfen“.') })); if (r && r.jahrUnsicher) box.append(h('p', { class: 'note pp-jahr', 'data-t': 'pb.jahr.h', text: tA('pb.jahr.h', 'Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“.') })); };
   const ungeprHinweis = (box, teil) => {
     const l = ungeprueft[teil].concat((typeof ungeprHinweisNur !== 'undefined' && ungeprHinweisNur[teil]) || []);
     if (l.length) box.append(h('p', { class: 'note pp-ungeprueft', text: tA('pb.ug.note', 'Nicht geprüft: {liste}.', { liste: l.map((t) => t.replace(/[.。]\s*$/, '')).join('; ') }) }));
@@ -1004,7 +1004,7 @@ Ergebnis: Pflegegrad 2`;
   }
   function personZeile(rolle, werte) {
     pz++; const n = pz; werte = werte || {};
-    const tr = h('tr', { 'data-rolle': rolle, 'data-hh': werte.hh ? '1' : null, 'data-gruppe': rolle === 'kind' && GR_KAND[werte.gruppe] ? werte.gruppe : null, 'data-ausb': werte.ausb || null, 'data-alter-offen': werte.alterOffen && werte.alter != null && werte.alter !== '' ? String(werte.alter) : null },
+    const tr = h('tr', { 'data-rolle': rolle, 'data-hh': werte.hh ? '1' : null, 'data-gruppe': rolle === 'kind' && GR_KAND[werte.gruppe] ? werte.gruppe : null, 'data-ausb': werte.ausb || null, 'data-alter-offen': (werte.alterOffen || werte.geb) && werte.alter != null && werte.alter !== '' ? String(werte.alter) : null, 'data-offen': werte.alterOffen ? '1' : null, 'data-geb': werte.geb || null },
       h('td', { text: rolle === 'erw' ? 'Erwachsen' : 'Kind' }),
       h('td', {}, h('input', { type: 'number', min: '0', max: '99', id: `bp-alter-${n}`, 'aria-label': `Person ${n}: Alter`, value: werte.alter != null ? werte.alter : '', placeholder: GRUPPE[werte.gruppe] || null })),
       ...['brutto', 'netto', 'sonstiges'].map((f) => h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `bp-${f}-${n}`, 'aria-label': `Person ${n}: ${f === 'sonstiges' ? 'anderes Einkommen (z. B. Unterhalt, Rente)' : 'Lohn ' + f}`, value: werte[f] || '' }))),
@@ -1017,7 +1017,7 @@ Ergebnis: Pflegegrad 2`;
   // Partner bzw. Kind mitgerechnet (z. B. Regelbedarfe für zwei statt für eine Person). Fehlendes Alter bleibt leer (kein geratener Wert).
   const zeileLeer = (tr) => !tr.dataset.hh && [...tr.querySelectorAll('input')].every((el) => (el.type === 'checkbox' ? !el.checked : el.value === ''));
   function leseBescheid() {
-    const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', ausb: tr.dataset.ausb || '', alterOffen: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value, einkDa: [1, 2, 3].some((k) => i[k].value !== ''), brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked, eg: egAus(tr.dataset, +i[3].value || 0) }; });
+    const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', ausb: tr.dataset.ausb || '', alterOffen: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value && tr.dataset.offen === '1', geb: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value ? tr.dataset.geb || '' : '', einkDa: [1, 2, 3].some((k) => i[k].value !== ''), brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked, eg: egAus(tr.dataset, +i[3].value || 0) }; });
     const leereZeilen = personen.length ? [...$('bs-personen').children].filter(zeileLeer).length : 0;
     return { personen, leereZeilen, datum: isoGut($('bs-datum').value) ? $('bs-datum').value : '', warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
       bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl') } };
@@ -1091,7 +1091,7 @@ Ergebnis: Pflegegrad 2`;
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
     box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
-  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Für 2027 ist eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
+  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
   function privatErgebnis(box, r, p) {
     berWeg(p);
     const ab = abweichend(r);
@@ -1802,7 +1802,7 @@ Ergebnis: Pflegegrad 2`;
       if (art === 'jc' && erw.length && nurLeer('bs-personen')) {
         $('bs-personen').replaceChildren(); checkOffen.bs = [];
         erw.forEach((p, i) => {
-          const w = Object.assign({ alter: p.alter, alterOffen: !!p.alterOffen, hh: true, ausb: p.ausb || '' }, erwerb(p) ? { brutto: p.brutto, netto: p.netto } : {});
+          const w = Object.assign({ alter: p.alter, alterOffen: !!p.alterOffen, geb: p.geb || '', hh: true, ausb: p.ausb || '' }, erwerb(p) ? { brutto: p.brutto, netto: p.netto } : {});
           const anderes = (erwerb(p) || kein(p.art) ? 0 : num(p.netto)) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
           if (anderes > 0) w.sonstiges = r2(anderes);
           if (zwErw(p)) w.netto = r2(num(erwerb(p) ? p.netto : 0) + num(zw(p).betrag));

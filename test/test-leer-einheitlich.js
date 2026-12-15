@@ -7,6 +7,8 @@
 //  - [leer-einheitlich-privat] / [leer-einheitlich-berater] je Datenart: ein unbenannter Vorgang mit dieser Angabe → „Neuer Vorgang“/„Neuer Fall“ → 2 Vorgänge,
 //    die Angabe bleibt im unbenannten, der neue ist leer. Gegenprobe: ganz leer bzw. nur leerer Check-Stand → nur benannt (1 Vorgang).
 //    Dazu nicht gespeicherte Eingaben in der Bescheid-Prüfung (Feld getippt) → 2 Vorgänge.
+//  - [leer-einheitlich-felder] Nachprüfung Fable PR #373: Leer-Prüfung über die Felder selbst (programmatisch/Foto/„Beispiel laden“ gefüllt,
+//    eingefügter Text, laufende Pflege-Einschätzung) mit Gegenproben (nur geöffnet, Sprachwechsel, leere Dateiauswahl).
 //  - [leer-einheitlich-marke] Farbmarke „Check“ nur bei echten Check-Angaben (F2). [leer-einheitlich-kpi] Kennzahl rot nur bei > 0 (F4).
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-leer-einheitlich.js
 'use strict';
@@ -75,14 +77,15 @@ async function neuerFall(s, rolle, name) {
   else s.w.__solo.vgAnlegen(name);
   await K.warte(40);
 }
-function pruefeZwei(s, rolle, art, wert) {
+function pruefeZwei(s, rolle, art, wert, marke) {
+  const tag = marke || 'leer-einheitlich-' + rolle;
   const l = liste(s), neu = l.find((v) => v.name === 'Familie B'), alt = l.find((v) => v.name === '');
-  ck(`[leer-einheitlich-${rolle}] ${art}: Neuer Fall → 2 Vorgänge (kein Umbenennen)`, l.length === 2 && !!neu && !!alt, l.map((v) => v.name));
+  ck(`[${tag}] ${art}: Neuer Fall → 2 Vorgänge (kein Umbenennen)`, l.length === 2 && !!neu && !!alt, l.map((v) => v.name));
   // lotse.state schreibt die App beim Wechsel neu (mit allen Feldern): inhaltlich vergleichen
   const gleich = (x) => (schl(art) === 'lotse.state' ? !W.vorgangLeer({ 'lotse.state': x }) && (art !== 'lotse.state#person' || JSON.parse(x).p.name === 'Frau X') : x === wert);
-  if (alt && wert != null) ck(`[leer-einheitlich-${rolle}] ${art}: Angabe bleibt im unbenannten Vorgang`, alt.daten && gleich(alt.daten[schl(art)]), alt && alt.daten && alt.daten[schl(art)]);
-  if (neu) ck(`[leer-einheitlich-${rolle}] ${art}: neuer Fall ohne diese Angabe`, W.vorgangLeer(Object.assign({}, neu.daten)), Object.keys(neu.daten || {}));
-  ck(`[leer-einheitlich-${rolle}] ${art}: keine Skriptfehler`, s.errors.length === 0, s.errors.slice(0, 2));
+  if (alt && wert != null) ck(`[${tag}] ${art}: Angabe bleibt im unbenannten Vorgang`, alt.daten && gleich(alt.daten[schl(art)]), alt && alt.daten && alt.daten[schl(art)]);
+  if (neu) ck(`[${tag}] ${art}: neuer Fall ohne diese Angabe`, W.vorgangLeer(Object.assign({}, neu.daten)), Object.keys(neu.daten || {}));
+  ck(`[${tag}] ${art}: keine Skriptfehler`, s.errors.length === 0, s.errors.slice(0, 2));
 }
 
 async function oberflaeche() {
@@ -105,6 +108,39 @@ async function oberflaeche() {
       K.tippe(s, 'wg-b-kalt', '512');
       await neuerFall(s, rolle, 'Familie B');
       pruefeZwei(s, rolle, 'Eingabe Bescheid-Prüfung (nicht gespeichert)', null);
+      s.w.close();
+    }
+    // Nachprüfung Fable PR #373 (ernst): Prüf-Felder OHNE input/change gefüllt (programmatisch, Foto-Ergebnis, „Beispiel laden“), eingefügter Text,
+    // laufende Pflege-Einschätzung (Alter getippt, noch nicht „Weiter“) → zählen als Angaben
+    const klick = (s, el) => el && el.dispatchEvent(new s.w.MouseEvent('click', { bubbles: true, cancelable: true }));
+    const oeffne = (s, art) => { klick(s, s.$('goBriefe')); klick(s, s.$('brief-' + art)); klick(s, s.$('elSelbst')); };
+    const FUELLEN = [
+      ['Bescheid-Feld programmatisch (ohne Ereignis)', (s) => { s.$('wg-b-kalt').value = '512'; }],
+      ['Foto-Ergebnis in der Wohngeld-Prüfung', (s) => { oeffne(s, 'wg'); s.w.PruefpaketLesen.fuelle('wg', { felder: { 'wg-b-wg': '120' } }, null, { foto: true }); }],
+      ['„Beispiel laden“ Wohngeld', (s) => { oeffne(s, 'wg'); klick(s, s.$('wg-beispiel')); }],
+      ['„Beispiel laden“ Gutachten', (s) => { oeffne(s, 'pk'); klick(s, s.$('pf-beispiel')); }],
+      ['Text im Antragsformular eingefügt (ohne Ereignis)', (s) => { s.$('sc-text').value = 'Antrag auf Wohngeld Name Muster'; }],
+      ['laufende Pflege-Einschätzung (Alter getippt)', (s) => { if (rolle === 'berater') K.nav(s, 'start'); klick(s, s.$('goLeistungen')); klick(s, s.$('paStart')); const j = s.$('pa-jahre'); if (j) j.value = '80'; return !!j; }]
+    ];
+    for (const [art, fn] of FUELLEN) {
+      const mem = speicher({});
+      const s = rolle === 'berater' ? await berater(mem) : K.seite(mem, { fassung: 'start' });
+      if (rolle === 'privat') await K.warte(80);
+      const ok = fn(s); await K.warte(20);
+      if (ok === false) { ck(`[leer-einheitlich-felder] ${art} (${rolle}): Vorbedingung (Feld da)`, false); s.w.close(); continue; }
+      await neuerFall(s, rolle, 'Familie B');
+      pruefeZwei(s, rolle, art + ' (' + rolle + ')', null, 'leer-einheitlich-felder');
+      s.w.close();
+    }
+    // Gegenproben: nur geöffnet, nichts eingegeben (alle Brief-Arten), Sprachwechsel, leere Dateiauswahl → weiter nur benennen
+    for (const [art, fn] of [['alle Brief-Arten nur geöffnet', (s) => { for (const a of ['wg', 'jc', 'sa', 'fk', 'pk', 'vm']) oeffne(s, a); }], ['Sprache gewechselt', (s) => K.sprache(s, 'en')], ['leere Dateiauswahl (change)', (s) => K.fire(s, s.$('sc-file'), 'change')]]) {
+      const mem = speicher({});
+      const s = rolle === 'berater' ? await berater(mem) : K.seite(mem, { fassung: 'start' });
+      if (rolle === 'privat') await K.warte(80);
+      fn(s); await K.warte(20);
+      await neuerFall(s, rolle, 'Familie B');
+      const l = liste(s);
+      ck(`[leer-einheitlich-felder] Gegenprobe ${art} (${rolle}): nur benannt (1 Vorgang)`, l.length === 1 && l[0].name === 'Familie B', l.map((v) => v.name));
       s.w.close();
     }
     // Gegenproben: ganz leer und nur leerer Check-Stand → nur benennen

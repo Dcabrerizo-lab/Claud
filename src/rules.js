@@ -24,6 +24,9 @@ const Rules = (function () {
       erweitert: 100,
       wohnAllein: [1, 0.77, 0.63, 0.53, 0.46, 0.40, 0.36, 0.33, 0.30, 0.27, 0.25], wohnPaar: [1, 0.83, 0.71, 0.62, 0.55, 0.50, 0.45, 0.41, 0.38, 0.35, 0.33] },
     wohngeld: {
+      // Wohngeldreform 2027 (BT-Drs. 21/8284, Beschlussempfehlung 21/9694): erst true setzen, wenn die neuen Werte nach Verkündung eingepflegt und
+      // durch Fable geprüft sind. Bis dahin ab Rechendatum 01.01.2027 nur „möglich“ ohne Betrag (wgReform27), Test [wg-reform27-check]
+      werte2027: false,
       // Keine Beträge im Gesetzestext (§ 21 Nr. 3 WoGG: nur "erhebliches Vermögen"); die Beträge sind die Regelvermutung der Verwaltungsvorschrift (nur Sekundärquellen)
       vermoegenErste: 60000,
       vermoegenJeWeitere: 30000,
@@ -452,12 +455,14 @@ const Rules = (function () {
   // Stand 1.12.2026: Die Aussetzung der Fortschreibung zum 1.1.2027 steht im Regierungsentwurf BT-Drs. 21/8284 (Art. 1 Nr. 26 g,
   // neuer § 43 Abs. 11 WoGG), nicht im Haushaltsbegleitgesetz 2027. Der Entwurf ist nicht beschlossen (1. Lesung 8.10.2026,
   // Anhörung 4.11.2026) und nicht verkündet; eine Wohngeld-Fortschreibungsverordnung 2027 gibt es nicht. Die Kürzung der Heizkostenkomponente soll laut Koalitionseinigung vom 11.11.2026
-  // entfallen (nur Fachmedien, nicht amtlich). Neue Mietenstufen-Zuordnung ab 1.1.2027 nur im Entwurf (Art. 2), Ausgang offen.
+  // entfallen – Stand 15.12.2026: im Ausschuss gestrichen (hib 1018/2026 vom 09.12.2026). Neue Mietenstufen-Zuordnung ab 1.1.2027 (Art. 2),
+  // laut Beschlussfassung u. a. Landsberg am Lech Stufe IV.
   // Bis zu einer Verkündung gelten die Werte unten weiter (keine Umstellung nach Datum).
-  // Stand 15.12.2026 (Gesetzes-Wächter, Prüfrunde 5 O1): Der Bundestag hat BT-Drs. 21/8284 am 11.12.2026 beschlossen (Ausschuss 09.12.2026,
-  // https://www.bundestag.de/1244236), Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027 (Art. 3). Noch nicht verkündet: Werte hier NICHT
-  // umgestellt. Bis die neuen Werte eingepflegt und durch Fable geprüft sind, bewertet die Wohngeld-Bescheid-Prüfung Bescheide ab 01/2027 nur
-  // „bitte prüfen“ (erweiterungen/bescheid-wg.js reform27, Test [wg-reform27]); docs/GESETZES-WAECHTER.md.
+  // Stand 15.12.2026 (Gesetzes-Wächter, Prüfrunde 5 O1): Der Bundestag hat BT-Drs. 21/8284 am 11.12.2026 in der Fassung der Beschlussempfehlung
+  // BT-Drs. 21/9694 (09.12.2026, Inkrafttreten S. 91) beschlossen (https://www.bundestag.de/1244236), Bundesrat 18.12.2026, Inkrafttreten geplant
+  // 01.01.2027 (Art. 3). Noch nicht verkündet: Werte hier NICHT umgestellt. Bis die neuen Werte eingepflegt und durch Fable geprüft sind, bewertet
+  // die Wohngeld-Bescheid-Prüfung Bescheide ab 01/2027 nur „bitte prüfen“ (erweiterungen/bescheid-wg.js reform27, Test [wg-reform27]) und der
+  // Check ab Rechendatum 01.01.2027 nur „möglich“ ohne Betrag (wgReform27, R.wohngeld.werte2027, Test [wg-reform27-check]); docs/GESETZES-WAECHTER.md.
   // ---------------------------------------------------------------
   const HOECHST = { 1: [361, 437, 521, 608, 694, 82], 2: [408, 493, 587, 686, 782, 94], 3: [456, 551, 657, 766, 875, 106], 4: [511, 619, 737, 858, 982, 119],
     5: [562, 680, 809, 946, 1080, 129], 6: [615, 745, 887, 1035, 1183, 149], 7: [677, 820, 975, 1139, 1302, 163] };
@@ -790,7 +795,11 @@ const Rules = (function () {
     // Baby ist da (jünger als 14 Monate): Es lebt im Haushalt und zählt als Kind unter 6, auch wenn es bei „Kinder“ nicht mitgezählt wurde
     // (§§ 62, 63 EStG; Vollprüfung familie, Fable Nr. 11). Bis 24.11.2026: ohne Kind gerechnet („Kein Kind im Haushalt“ neben Elterngeld).
     const babyDa = inp.baby === 'da' ? Math.min(3, Math.max(1, Number(inp.egKinder) | 0)) : 0;
-    const kids = Math.max(Math.max(0, inp.kids | 0), babyDa);
+    // Baby da + ältere Kinder (Nachprüfung Fable PR #373): Ist das Alter der Kinder ausdrücklich angegeben (kidsAlter) und stehen bei „davon unter 6“
+    // weniger Kinder als Babys da sind, ist das Baby bei „Kinder“ nicht mitgezählt (es wäre unter 6) → zusätzlich. Ohne Altersangabe bleibt es beim
+    // Höchstwert (das Baby kann unter „Kinder“ schon enthalten sein; nie ein Kind doppelt). Test [haushalt-derive].
+    const babyExtra = inp.kidsAlter && babyDa > (inp.kidsU6 | 0) ? babyDa - Math.max(0, inp.kidsU6 | 0) : 0;
+    const kids = Math.max(Math.max(0, inp.kids | 0) + babyExtra, babyDa);
     const young = Math.max(0, inp.young | 0);
     const persons = adults + kids + young;
     // Einfache Version: Liste der Einkommen einer Person [{ art, b }] (b = ausgezahlter Betrag)
@@ -1368,8 +1377,20 @@ const Rules = (function () {
     if (h.ausreise) return mk('wohngeld', 'nein', 'ausschluss', [['wohngeld.ausreise']]);
     if (h.asylBezug) return mk('wohngeld', 'nein', 'ausschluss', [['wohngeld.asylBezug']]);
     const r0 = wohngeld0(h);
-    const r = sozialamtKind(h) ? ohneKindBetrag(r0, 'wohngeld.kindGsa') : r0;
+    const r1 = sozialamtKind(h) ? ohneKindBetrag(r0, 'wohngeld.kindGsa') : r0;
+    const r = wgReform27(h, r1);
     return h.asyl && (r.level === 'ja' || r.level === 'vielleicht') ? { ...r, tx: [['wohngeld.asyl']].concat(r.tx) } : r;
+  }
+  // Wohngeldreform 2027 (Gesetzes-Wächter, Nachprüfung Fable PR #373, Stand 15.12.2026): Bundestag-Beschluss 11.12.2026 nach der
+  // Beschlussempfehlung BT-Drs. 21/9694 (09.12.2026), Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027 (neue Mietenstufen, Werbungskosten
+  // pauschal, Einkommenskatalog). Bis die neuen Werte nach Verkündung eingepflegt und durch Fable geprüft sind (R.wohngeld.werte2027 === true),
+  // rechnet der Check ab dem Rechendatum 01.01.2027 kein sicheres Ergebnis: „wahrscheinlich“ wird „möglich“, kein geschätzter Betrag, Hinweis
+  // wohngeld.reform27 vorn. „Eher nicht“ und Ausschlüsse bleiben. Test [wg-reform27-check].
+  function wgReform27(h, r) {
+    if (!(Number(h.heute) >= 2027) || R.wohngeld.werte2027 === true) return r;
+    if (r.level !== 'ja' && r.level !== 'vielleicht') return r;
+    const tx = r.tx.filter((x) => !(Array.isArray(x) && /^schaetz\./.test(x[0]))).map((x) => (Array.isArray(x) && x[0] === 'wohngeld.ja' ? ['wohngeld.vielleicht'].concat(x.slice(1)) : x));
+    return { ...r, level: 'vielleicht', hl: r.level === 'ja' ? 'vielleicht' : r.hl, tx: [['wohngeld.reform27']].concat(tx) };
   }
   // Einkommen nach §§ 14-17a WoGG und Grenzwerte (Formel § 19 WoGG) für die Wohngeld-Karte und die Wohngeld-Schätzung beim Kinderzuschlag
   function wgEinkommen(h) {

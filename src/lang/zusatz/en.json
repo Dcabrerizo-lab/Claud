@@ -286,8 +286,8 @@
   "pb.wg.rente.h": "Pension: SoLo does not know whether you pay taxes. SoLo calculates with 10 % (health and long-term care insurance) and also treats 20 % as matching. Please compare with the decision.",
   "pb.jahr.h": "SoLo does not know all amounts for this decision for certain: it knows them only for decisions from February 2026 to December 2027. Differences are therefore only “please check”.",
   "pb.frage.jahr": "Which amounts applied in the period of the decision? SoLo knows them for certain only for decisions from February 2026 to December 2027.",
-  "pb.wg.reform27": "A housing benefit (Wohngeld) reform has been passed for 2027; SoLo does not know the new values yet. Differences for decisions from January 2027 are therefore only “please check”.",
-  "pb.frage.wgreform": "A housing benefit (Wohngeld) reform has been passed for 2027; SoLo does not know the new values yet. Which values apply to this decision?",
+  "pb.wg.reform27": "The Bundestag has passed a housing benefit (Wohngeld) reform for 2027; SoLo does not know the new values yet. Differences for decisions from January 2027 are therefore only “please check”.",
+  "pb.frage.wgreform": "The Bundestag has passed a housing benefit (Wohngeld) reform for 2027; SoLo does not know the new values yet. Which values apply to this decision?",
   "pf.abw.alter": "The own assessment is for a person aged {eigen}; here it says {gutachten}. Do the assessment and the report (Gutachten) belong to the same person? Please check the age.",
   "pf.abw.jahre": "{n} years",
   "pf.abw.monate": "{n} months"

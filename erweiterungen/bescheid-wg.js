@@ -123,10 +123,17 @@ const BescheidWG = (function () {
   // beschlossen, Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027 (neue Mietenstufen, Werbungskosten nur pauschal, Einkommenskatalog).
   // SoLo kennt die neuen Werte noch nicht (erst nach Verkündung eingepflegt und durch Fable geprüft, docs/GESETZES-WAECHTER.md): Bescheide ab
   // 01/2027 (Datum des Bescheids; den Bewilligungszeitraum fragt die Prüfung nicht ab) nie als sicher bewerten → „bitte prüfen“. Test [wg-reform27].
-  function reform27(datum) { const d = /^(\d{4})-(\d{2})/.exec(String(datum || '')); return !!d && +d[1] >= 2027; }
+  // Stichtag nach dem Datum des Bescheids (Nachprüfung Fable PR #373): § 41 Abs. 2 WoGG – über einen Antrag, der vor dem Inkrafttreten einer
+  // Änderung entschieden ist, gilt für die Leistung weiter das bis zur Entscheidung geltende Recht; § 41 Abs. 1 WoGG – ist bei Inkrafttreten noch
+  // nicht entschieden, gilt ab dann das neue Recht (https://www.gesetze-im-internet.de/wogg/__41.html, abgerufen 15.12.2026). Beschlussempfehlung
+  // BT-Drs. 21/9694 vom 09.12.2026 (S. 91: Inkrafttreten). Ohne Datum: heutiges Datum (ab Januar 2027 also Vorbehalt). Datum auch TT.MM.JJJJ.
+  function reform27(datum) {
+    const t = String(datum || '').trim(), d = /^(\d{4})-\d{1,2}/.exec(t) || /^\d{1,2}\.\d{1,2}\.(\d{4})$/.exec(t);
+    return (d ? +d[1] : new Date().getFullYear()) >= 2027;
+  }
   function zeitVorbehalt(res, datum) {
     if (reform27(datum)) {
-      res.posten.forEach((p) => { if (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'wgreform', fragen: ['Für 2027 ist eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?'] }); });
+      res.posten.forEach((p) => { if (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'wgreform', fragen: ['Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?'] }); });
       res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.wgReform = true;
     }
     if (!zeitUnsicher(datum)) return res;

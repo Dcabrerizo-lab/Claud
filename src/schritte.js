@@ -69,14 +69,17 @@ var Schritte = (function () {
 
   // ---------- Die Fragen in fester Reihenfolge (Bereiche: haus, gesund, arbeit, ausb, wohnen, geld, bezug) ----------
   // Unterhalt fehlt laut direkter Antwort (Alleinerziehend, „Nichts“ oder weniger als der Unterhaltsvorschuss); Grenze nur in src/rules.js
+  // Kinder wie im Check (Rules.haushaltZahlen = derive: „Baby ist da“ zählt als Kind; Nachprüfung Fable PR #373, Fehlerart „Haushaltsgröße aus
+  // Eingabe statt aus derive“). Nur die Zähler selbst (kids, kidsU6, kids14) bleiben bei der Eingabe.
+  function kz(s) { try { if (typeof Rules !== 'undefined' && Rules.haushaltZahlen) return Rules.haushaltZahlen(s).kids; } catch (e) {} return Number(s.kids) || 0; }
   function uvgDirekt(s) { try { return typeof Rules !== 'undefined' && !!Rules.derive(s).unterhaltDirekt; } catch (e) { return false; } }
   var FRAGEN = [
     { id: 'adults', b: 'haus', art: 'wahl', q: 'sf.q.adults', h: 'sf.h.adults', opts: [[1, 'sf.a.allein'], [2, 'sf.a.paar']] },
     { id: 'kids', b: 'haus', art: 'zaehler', q: 'sf.q.kids', max: function (s) { return Math.min(8, 12 - s.adults - s.young); } },
     { id: 'kidsU6', b: 'haus', art: 'zaehler', q: 'sf.q.kidsU6', wenn: function (s) { return s.kids > 0; }, max: function (s) { return s.kids; } },
     { id: 'kids14', b: 'haus', art: 'zaehler', q: 'sf.q.kids14', h: 'sf.h.kids14', wenn: function (s) { return s.kids - (s.kidsU6 || 0) > 0; }, max: function (s) { return s.kids - (s.kidsU6 || 0); } },
-    { id: 'kinderMehr', b: 'haus', art: 'mehr', q: 'sf.q.kinderMehr', wenn: function (s) { return s.kids > 0; }, felder: [['kinder12', 'cb.kinder12'], ['kindKrank', 'cb.kindKrank'], ['unterhaltFehlt', 'cb.unterhalt']] },
-    { id: 'uvgPartner', b: 'haus', art: 'wahl', q: 'sf.q.uvgPartner', h: 'sf.h.uvgPartner', wenn: function (s) { return !!s.unterhaltFehlt && s.kids > 0 && s.adults === 2; }, opts: [['neu', 'uvgPartner.neu'], ['ehe', 'uvgPartner.ehe'], ['eltern', 'uvgPartner.eltern']] },
+    { id: 'kinderMehr', b: 'haus', art: 'mehr', q: 'sf.q.kinderMehr', wenn: function (s) { return kz(s) > 0; }, felder: [['kinder12', 'cb.kinder12'], ['kindKrank', 'cb.kindKrank'], ['unterhaltFehlt', 'cb.unterhalt']] },
+    { id: 'uvgPartner', b: 'haus', art: 'wahl', q: 'sf.q.uvgPartner', h: 'sf.h.uvgPartner', wenn: function (s) { return !!s.unterhaltFehlt && kz(s) > 0 && s.adults === 2; }, opts: [['neu', 'uvgPartner.neu'], ['ehe', 'uvgPartner.ehe'], ['eltern', 'uvgPartner.eltern']] },
     { id: 'young', b: 'haus', art: 'zaehler', q: 'sf.q.young', max: function (s) { return Math.min(8, 12 - s.adults - s.kids); } },
     { id: 'gebJahr', b: 'haus', art: 'zahl', ziffern: 4, skip: 'sf.weissNicht', q: 'sf.q.geb', h: 'sf.h.geb' },
     { id: 'schwanger', b: 'haus', art: 'wahl', q: 'sf.q.schwanger', opts: JN },
@@ -90,7 +93,7 @@ var Schritte = (function () {
 
     { id: 'pflegegrad', b: 'gesund', art: 'wahl', q: 'sf.q.pflege', klein: true, opts: [['', 'pflege.0'], ['antrag', 'pflege.antrag'], ['1', nr(1)], ['2', nr(2)], ['3', nr(3)], ['4', nr(4)], ['5', nr(5)]] },
     { id: 'bhPerson', b: 'gesund', art: 'wahl', q: 'sf.q.bhPerson', h: 'sf.h.bhPerson', // Kind-Antworten nur, wenn es im Haushalt Kinder gibt (Reifeprüfung 13.12.2026: allein lebende Person ohne Kinder sah „Ja, ein Kind unter 18“)
-      opts: function (s) { return [['', 'bh.person.0']].concat(s.kids > 0 ? [['minder', 'bh.person.minder']] : [], mitGrossKind(s) ? [['erwVor25', 'bh.person.erwVor25']] : [], [['erwNach25', 'bh.person.erwNach25']]); } },
+      opts: function (s) { return [['', 'bh.person.0']].concat(kz(s) > 0 ? [['minder', 'bh.person.minder']] : [], mitGrossKind(s) ? [['erwVor25', 'bh.person.erwVor25']] : [], [['erwNach25', 'bh.person.erwNach25']]); } },
     { id: 'gdb', b: 'gesund', art: 'wahl', q: 'sf.q.gdb', h: 'sf.h.gdb', klein: true, wenn: function (s) { return !!s.bhPerson; },
       opts: [['', 'bh.gdb.0']].concat([20, 30, 40, 50, 60, 70, 80, 90, 100].map(function (g) { return [String(g), function () { return t('bh.gdb.n', { n: g }); }]; }), [['H', 'bh.gdb.H'], ['antrag', 'bh.gdb.antrag']]) },
     { id: 'blind', b: 'gesund', art: 'wahl', q: 'sf.q.blind', wenn: function (s) { return !!s.bhPerson; }, opts: [['', 'bh.blind.0'], ['blind', 'bh.blind.blind'], ['hoch', 'bh.blind.hoch']] },
@@ -108,7 +111,7 @@ var Schritte = (function () {
     { id: 'krankWochen', b: 'arbeit', art: 'wahl', q: 'sf.q.krankWochen', wenn: function (s) { return s.arbeitSit === 'krank'; }, opts: [['unter6', 'krankW.unter6'], ['laeuft', 'krankW.laeuft'], ['ende', 'krankW.ende']] },
     { id: 'lohnVorher', b: 'arbeit', art: 'zahl', euro: true, skip: 'sf.weissNicht', q: 'sf.q.lohnVorher', h: 'sf.h.lohnVorher', wenn: function (s) { return !!s.arbeitSit; } },
 
-    { id: 'ausbildung', b: 'ausb', art: 'wahl', q: 'sf.q.ausbildung', h: 'sf.h.ausbildung', opts: function (s) { return [['', 'ausb.0']].concat(s.kids > 0 || mitGrossKind(s) ? [['kind', 'ausb.kind'], ['kindBetrieb', 'ausb.kindBetrieb']] : [], [['ich', 'ausb.ich']]); } },
+    { id: 'ausbildung', b: 'ausb', art: 'wahl', q: 'sf.q.ausbildung', h: 'sf.h.ausbildung', opts: function (s) { return [['', 'ausb.0']].concat(kz(s) > 0 || mitGrossKind(s) ? [['kind', 'ausb.kind'], ['kindBetrieb', 'ausb.kindBetrieb']] : [], [['ich', 'ausb.ich']]); } },
     { id: 'babMehr', b: 'ausb', art: 'mehr', q: 'sf.q.babMehr', h: 'sf.h.babMehr', wenn: function (s) { return s.ausbildung === 'ich'; }, felder: [['babBetrieb', 'cb.babBetrieb'], ['babWohnt', 'cb.babWohnt']] },
 
     { id: 'wohnart', b: 'wohnen', art: 'wahl', q: 'sf.q.wohnart', opts: [['', 'wohnart.miete'], ['eigentum', 'wohnart.eigen']] },
@@ -143,10 +146,10 @@ var Schritte = (function () {
     { id: 'wfbmEssen', b: 'geld', art: 'wahl', q: 'sf.q.wfbmEssen', opts: JN, wenn: hatWfbm },
     // „Nichts“ speichert 0 (nicht leer): Bei Alleinerziehenden wirkt 0 oder ein Betrag unter dem Unterhaltsvorschuss wie der Haken „Unterhalt
     // fehlt“ (src/rules.js, unterhaltDirekt; Verkaufsreife-Prüfung 02.12.2026, R2). Danach die Frage zum Wechselmodell (vorher im Haushalt).
-    { id: 'unterhalt', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', skipWert: 0, q: 'sf.q.unterhalt', h: 'sf.h.unterhalt', wenn: function (s) { return s.kids > 0; } },
-    { id: 'uvgWechsel', b: 'geld', art: 'wahl', q: 'sf.q.uvgWechsel', h: 'sf.h.uvgWechsel', opts: JN, wenn: function (s) { return s.kids > 0 && (!!s.unterhaltFehlt || uvgDirekt(s)); } },
-    { id: 'waisen', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.waisen', h: 'sf.h.waisen', wenn: function (s) { return s.kids + s.young > 0; } },
-    { id: 'kindEink', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.kindEink', h: 'sf.h.kindEink', wenn: function (s) { return s.kids + s.young > 0; } },
+    { id: 'unterhalt', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', skipWert: 0, q: 'sf.q.unterhalt', h: 'sf.h.unterhalt', wenn: function (s) { return kz(s) > 0; } },
+    { id: 'uvgWechsel', b: 'geld', art: 'wahl', q: 'sf.q.uvgWechsel', h: 'sf.h.uvgWechsel', opts: JN, wenn: function (s) { return kz(s) > 0 && (!!s.unterhaltFehlt || uvgDirekt(s)); } },
+    { id: 'waisen', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.waisen', h: 'sf.h.waisen', wenn: function (s) { return kz(s) + s.young > 0; } },
+    { id: 'kindEink', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.kindEink', h: 'sf.h.kindEink', wenn: function (s) { return kz(s) + s.young > 0; } },
     { id: 'uzBetrag', b: 'geld', art: 'zahl', euro: true, skip: 'sf.nichts0', q: 'sf.q.uzBetrag', h: 'sf.h.uzBetrag' },
     { id: 'uzAn', b: 'geld', art: 'wahl', q: 'sf.q.uzAn', wenn: function (s) { return num(s.uzBetrag) > 0; }, opts: [['k1', 'uz.an.k1'], ['k2', 'uz.an.k2'], ['k3', 'uz.an.k3'], ['ex', 'uz.an.ex'], ['exk', 'uz.an.exk']] },
     { id: 'uzTitel', b: 'geld', art: 'wahl', q: 'sf.q.uzTitel', opts: JN, wenn: function (s) { return num(s.uzBetrag) > 0; } },
@@ -175,7 +178,7 @@ var Schritte = (function () {
     uz: { uzBetrag: '', uzAn: '', uzTitel: false }, auto: { autoWert: '', autoBraucht: false }
   };
   function merk(k, s) { return !!km[k] || MERK[k](s); }
-  function mitKind(s) { return s.kids > 0; }
+  function mitKind(s) { return kz(s) > 0; }
   // Kinder ab 18 im Haushalt: gezählt (18 bis 24 in Ausbildung) oder Haken „Weitere Erwachsene wohnen bei dir“ (Unterscheidung kommt erst später); außerhalb des kurzen Kerns wie bisher alle Antworten
   function mitGrossKind(s) { return !kurz || s.young > 0 || !!s.hhAndere || !!km.mehrPers; }
   var LAGE = { id: 'kurzLage', b: 'haus', art: 'mehr', q: 'sf.q.lage', h: 'sf.h.lage',
@@ -204,8 +207,8 @@ var Schritte = (function () {
       arbeitSit: mit('arbeitSit', K('arbeit')), ausbildung: mit('ausbildung', K('ausb')),
       // Unterhalt für die Kinder: bei Alleinerziehenden immer (häufig), bei Paaren nur mit Haken
       unterhalt: mit('unterhalt', function (s) { return s.adults !== 2 || merk('kindGeld', s); }),
-      waisen: mit('waisen', function (s) { return merk('kindGeld', s) || (!(s.kids > 0) && s.young > 0); }),
-      kindEink: mit('kindEink', function (s) { return merk('kindGeld', s) || (!(s.kids > 0) && s.young > 0); }),
+      waisen: mit('waisen', function (s) { return merk('kindGeld', s) || (!(kz(s) > 0) && s.young > 0); }),
+      kindEink: mit('kindEink', function (s) { return merk('kindGeld', s) || (!(kz(s) > 0) && s.young > 0); }),
       ek1bArt: mit('ek1bArt', K('zweitEk')), ek2bArt: mit('ek2bArt', K('zweitEk')), uzBetrag: mit('uzBetrag', K('uz')), autoWert: mit('autoWert', K('auto'))
     };
     // erst nach „Genauer rechnen“ (leer = vorsichtige Seite in src/rules.js: ohne Grundrentenzeiten kein Freibetrag, Auto zählt ganz,

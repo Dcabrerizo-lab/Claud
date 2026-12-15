@@ -478,7 +478,8 @@
   function folgefragen() {
     ohneVarAngaben(state);
     var reset = function (keys) { keys.forEach(function (k) { if (typeof state[k] === 'boolean') { state[k] = false; $(k).checked = false; } else { state[k] = ''; $(k).value = ''; } }); };
-    if (VAR_PFLEGE && state.bhPerson === 'minder' && !(state.kids > 0)) reset(['bhPerson']); // Pflege-Variante: „Kind unter 18“ nur mit Kindern unter 18
+    var zk = hhZ(); // Kinder wie im Check (derive: „Baby ist da“ zählt als Kind; Nachprüfung Fable PR #373, Test [haushalt-derive-quelle])
+    if (VAR_PFLEGE && state.bhPerson === 'minder' && !(zk.kids > 0)) reset(['bhPerson']); // Pflege-Variante: „Kind unter 18“ nur mit Kindern unter 18
     if (!state.bhPerson) reset(['gdb', 'blind', 'wfbm', 'bhSelbst']);
     if (state.bhPerson !== 'erwVor25') reset(['bhSelbst']);
     if (VAR_PFLEGE && !varUnter67(state)) reset(['emStd']); // Pflege-Variante: ab 67 keine Frage zur Erwerbsminderung (kurzer Fragepfad)
@@ -491,12 +492,12 @@
     if (state.emStd !== 'unter3' && state.emStd !== '3bis6') reset(['em5']);
     if (!state.bhPerson) reset(['mzG', 'mzGl', 'teilhabe', 'bhWeitere']);
     if (!state.baby) reset(['egVor', 'egKinder', 'egNach']);
-    if (state.kids + state.young === 0) reset(['kindEink']);
+    if (zk.kids + zk.young === 0) reset(['kindEink']);
     // Unterhaltsvorschuss: Folgefragen nur, wenn Unterhalt fehlt; wer die zweite Person ist, nur bei zwei Erwachsenen
     // Unterhalt fehlt auch, wenn Alleinerziehende bei „Wie viel Unterhalt …?“ „Nichts“ oder weniger als den Unterhaltsvorschuss angeben (src/rules.js unterhaltDirekt, R2)
     var uvgFehlt = !!state.unterhaltFehlt || (function () { try { return !!Rules.derive(state).unterhaltDirekt; } catch (e) { return false; } })();
-    if (!uvgFehlt || state.kids === 0) reset(['uvgWechsel']);
-    if (!state.unterhaltFehlt || state.kids === 0 || state.adults !== 2) reset(['uvgPartner']);
+    if (!uvgFehlt || zk.kids === 0) reset(['uvgWechsel']);
+    if (!state.unterhaltFehlt || zk.kids === 0 || state.adults !== 2) reset(['uvgPartner']);
     if (state.arbeitSit !== 'arbeitslos') reset(['algZeit', 'algMonate']);
     // Zweites Einkommen je Person (auch bei Paaren); nur erlaubte Arten (beschädigter Stand -> leer)
     if (!state.ek1Art || state.ek1Art === 'ohne' || EK_ZWEIT.indexOf(state.ek1bArt) < 0) reset(['ek1bArt', 'ek1bBetrag']);
@@ -527,7 +528,7 @@
     show('.cond-bh', !!state.bhPerson);
     show('.cond-bh25', state.bhPerson === 'erwVor25');
     show('.cond-em', state.emStd === 'unter3' || state.emStd === '3bis6');
-    show('.cond-kinder', state.kids + state.young > 0);
+    show('.cond-kinder', zk.kids + zk.young > 0);
     show('.cond-alos', state.arbeitSit === 'arbeitslos');
     show('.cond-baby', !!state.baby);
     show('.cond-ek1b', !!state.ek1Art && state.ek1Art !== 'ohne');
@@ -544,8 +545,8 @@
     show('.cond-uz', !ohneUz);
     show('.cond-eu', state.aufenthalt === 'eu');
     show('.cond-human', state.aufenthalt === 'human'); // Paragrafen sichtbar, sobald die kurze Auswahl „humanitär“ gewählt ist
-    show('.cond-uvg', uvgFehlt && state.kids > 0);
-    show('.cond-uvgPartner', !!state.unterhaltFehlt && state.kids > 0 && state.adults === 2);
+    show('.cond-uvg', uvgFehlt && zk.kids > 0);
+    show('.cond-uvgPartner', !!state.unterhaltFehlt && zk.kids > 0 && state.adults === 2);
     show('.cond-auto', Number(state.autoWert) > 0);
   }
   // Person i (1 oder 2) hat Elterngeld als Einkommen (Hauptfeld oder zweites Einkommen); Person 2 nur bei zwei Erwachsenen
@@ -727,8 +728,12 @@
     if (!eins && w.vergleich === 'drueber') V.drueber = w.geschaetzt ? 'wgmax.moeglichDrueberEtwa' : 'wgmax.moeglichDrueber';
     if (w.vergleich) s.push(t(V[w.vergleich], { kalt: E(w.kalt), betrag: E(w.vergleich === 'drueber' ? w.bis : w.von), von: E(w.von), bis: E(w.bis) }));
     if (state.hhAndere === 'verwandte') s.push(t('wgmax.verwandte'));
+    // Wohngeldreform 2027 (Nachprüfung Fable PR #373): ab dem Rechendatum 01.01.2027 Höchstbeträge und Mietenstufen nur unter Vorbehalt,
+    // bis die neuen Werte eingepflegt sind (Rules.RULES.wohngeld.werte2027). Test [wg-reform27-check]
+    var ab27 = new Date().getFullYear() >= 2027 && !(Rules.RULES && Rules.RULES.wohngeld && Rules.RULES.wohngeld.werte2027 === true);
+    if (ab27) s.push(t('wgmax.reform27'));
     p.textContent = s.join(' ');
-    p.classList.toggle('moeglich', !eins || w.vergleich === 'moeglich' || w.vergleich === 'nah');
+    p.classList.toggle('moeglich', ab27 || !eins || w.vergleich === 'moeglich' || w.vergleich === 'nah');
     var teile = (eig ? [] : ['wgmax.d.kalt']).concat(['wgmax.d.heiz', 'wgmax.d.klima'], eig ? [] : ['wgmax.d.drueber'], ['wgmax.d.personen', 'wgmax.d.ausgeschlossen', 'wgmax.d.stufe']);
     box.innerHTML = teile.map(function (k) { return '<p>' + esc(t(k, { heiz: E(w.heizKomp), klima: E(w.klima), personen: pers })) + '</p>'; }).join('') +
       '<p><strong>' + esc(t('wgmax.d.kdu')) + '</strong></p>';
@@ -1106,7 +1111,10 @@
     started = true; if (undoFn) undoWeg(); // nach neuer Eingabe nichts Altes mehr zurückholen
     if (!edited) { edited = true; $('sampleNotice').hidden = true; }
     // Ausgeblendete Felder zurücksetzen, damit keine alten Werte mitrechnen
-    if (state.kids === 0) { state.kidsAlter = false; state.kinder12 = false; state.kindKrank = false; if ($('kindKrank')) $('kindKrank').checked = false; state.unterhaltFehlt = false; state.kidsU6 = 0; state.kids14 = 0; $('kinder12').checked = false; $('unterhaltFehlt').checked = false; }
+    // Zähler „davon unter 6 / 14 bis 17“ hängen an der eingegebenen Kinderzahl, die Fragen zu Kindern (Unterhalt fehlt, krank, unter 12) an den
+    // Kindern wie im Check (derive: „Baby ist da“ zählt als Kind; Nachprüfung Fable PR #373)
+    if (state.kids === 0) { state.kidsU6 = 0; state.kids14 = 0; }
+    if (hhZ().kids === 0) { state.kidsAlter = false; state.kinder12 = false; state.kindKrank = false; if ($('kindKrank')) $('kindKrank').checked = false; state.unterhaltFehlt = false; $('kinder12').checked = false; $('unterhaltFehlt').checked = false; }
     render(); save();
   }
   var soonTimer = null;
@@ -1724,7 +1732,7 @@
     syncEinkommen(); folgefragen(); ekFelder(); weitereWarnungen();
     if ($('clearLink') && window.Schritte && (!Schritte.weg() || Schritte.kurz())) $('clearLink').hidden = !started; // Startwahl: „Angaben löschen“ erst mit Angaben
     rsAusblenden();
-    document.querySelectorAll('.cond-kids').forEach(function (el) { el.hidden = state.kids === 0; });
+    document.querySelectorAll('.cond-kids').forEach(function (el) { el.hidden = hhZ().kids === 0; }); // wie derive (Baby da)
     document.querySelectorAll('.cond-adults2').forEach(function (el) { el.hidden = state.adults !== 2; });
     var gu = started && gebUngueltig(); // ungültiges Geburtsjahr: nicht rechnen
     if (!started || gu) {
@@ -1780,7 +1788,7 @@
       ? '<div class="together"><h3>' + esc(t('beachten')) + '</h3>' + listItems(rest.map(function (z) { return tL(z[0], z[1]); })) + '</div>'
       : '');
 
-    document.querySelectorAll('.cond-kids').forEach(function (el) { el.hidden = state.kids === 0; });
+    document.querySelectorAll('.cond-kids').forEach(function (el) { el.hidden = hhZ().kids === 0; }); // wie derive (Baby da)
     document.querySelectorAll('.cond-adults2').forEach(function (el) { el.hidden = state.adults !== 2; });
     renderPick(out.results, out.zusammen);
     if (VAR_PFLEGE) varErgebnis(out); // Pflege-Variante: kürzeres Ergebnis (src/app.js, Variantenblock)
@@ -1994,7 +2002,7 @@
     else L.push(ekZeile(1, s.adults === 2 ? 'Einkommen (ich)' : 'Einkommen'));
     if (s.adults === 2) L.push(ekZeile(2, 'Einkommen (Partner/in)'));
     if (Number(s.zusatzRente) > 0) L.push('Davon Betriebsrente, Riester-Rente oder private Rente: ' + money(s.zusatzRente) + ' im Monat (Freibetrag nach § 82 Abs. 4 SGB XII)');
-    if ((s.kids || s.young) && s.unterhalt !== '' && s.unterhalt != null && Number(s.unterhalt) > 0) L.push('Unterhalt für die Kinder im Monat (vom anderen Elternteil): ' + money(s.unterhalt));
+    if (kinderZahl() > 0 && s.unterhalt !== '' /* Kinder wie derive (Baby da), Nachprüfung Fable PR #373 */ && s.unterhalt != null && Number(s.unterhalt) > 0) L.push('Unterhalt für die Kinder im Monat (vom anderen Elternteil): ' + money(s.unterhalt));
     L.push('Erspartes und Geldvermögen: ' + money(s.vermoegen));
     L.push('Besonderheiten: ' + (besond().length ? besond().join('; ') : 'keine'));
     var names = { grundsicherungsgeld: 'Grundsicherungsgeld', sozialamt: 'Grundsicherung oder Sozialhilfe', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', kindergeld: 'Kindergeld' };
@@ -3730,6 +3738,7 @@
     vgOeffnen: function (id) { vgOeffnen(id); },
     vgListe: function () { return tresor && tresor.bereit() ? tresor.liste() : []; },
     loeschen: function (alle) { angabenLoeschen(!!alle); }, // test/test-blaetter-vorgang.js
+    haushaltZeile: function () { return haushaltZeile(); }, // Zeile „Haushalt“ der Briefe/Ausfüllhilfe (test/test-haushalt-derive.js)
     sperren: function () { vgSperrenJetzt(); }
   };
   // ----- Netto-Helfer: Steuerklasse und Kirchensteuer mit großen Knöpfen wählen, Netto nach Programmablaufplan ausrechnen -----
@@ -4645,7 +4654,7 @@
     // importLeeren verwirft auch ein Entschlüsseln, das gerade noch läuft (sonst erschiene die Vorschau erst nach dem Wechsel)
     if (window.Weitergabe && Weitergabe.importLeeren) Weitergabe.importLeeren();
     var vg = $('vgGForm'); if (vg) vg.remove(); // offene PIN-Abfrage eines Vorgangs (getippte PIN, Kurzname)
-    vgPruefEingabe = false; // zuletzt: PruefpaketLeeren löst selbst „change“ aus (Leer-Prüfung vgLeer)
+    vgPruefGrundSetzen(); // zuletzt: Grundstand der Prüf-Felder nach dem Leeren (Leer-Prüfung vgLeer)
   }
   // Fehlerart „Offene Blätter beim Vorgangswechsel“ (Prüfer-Fund 13.12.2026: Kontoauszug-Blatt blieb offen und übernahm Werte in den
   // anderen Vorgang; Ausfüllhilfe zeigte Werte des vorigen Vorgangs): alle Blätter über den Ansichten schließen und ihren Inhalt verwerfen.
@@ -4723,10 +4732,33 @@
   // die das entscheiden (Neuer Fall/Umbenennen, Fallliste, Farbmarke „Check“, Weitergabe), nutzen Weitergabe.vorgangLeer/stateBefuellt.
   // Geöffneter Vorgang: Check, Person und Pfändung aus dem Arbeitsspeicher, dazu nicht gespeicherte Eingaben in Brief, Bescheid- und
   // Gutachten-Prüfung (vgPruefEingabe; nach Wechsel/Leeren wieder falsch). Gesperrter, nicht geöffneter Vorgang: nie leer. Test [leer-einheitlich].
-  var vgPruefEingabe = false;
-  ['input', 'change'].forEach(function (ev) {
-    document.addEventListener(ev, function (e) { var z = e.target; if (z && z.closest && (z.closest('section[id^="p-"]') || /^(elText|sc-text)$/.test(z.id || ''))) vgPruefEingabe = true; }, true);
-  });
+  // Nachprüfung Fable PR #373 (ernst): nicht über input/change (programmatisch, per Foto oder „Beispiel laden“ gefüllte Felder lösen keins aus),
+  // sondern über die Felder selbst: Abdruck aller Felder der Prüfungen (section[id^="p-"]) und der laufenden Pflege-Einschätzung (#pflegeAssist)
+  // gegen den Grundstand nach dem Start bzw. nach dem Leeren (einleseResteLeeren). Dazu Scan-Ergebnis (scanFound), eingefügte/gesammelte Brieftexte.
+  var vgPruefGrund = null;
+  // Ein Feld zählt, wenn es vom Standardwert abweicht (auch ohne Ereignis gesetzt) oder in einer Tabellenzeile einen Wert hat (Zeilen aus dem Foto
+  // oder „Beispiel laden“ tragen ihren Wert als Standardwert). Angaben = Einträge, die es im Grundstand nicht gab (beim Öffnen ersetzte oder neu
+  // gezeichnete Standardzeilen ändern nichts; Zeilennummern werden gleichgesetzt).
+  function vgPruefAbdruck() {
+    var t = [];
+    document.querySelectorAll('section[id^="p-"] input, section[id^="p-"] select, section[id^="p-"] textarea, #pflegeAssist input, #pflegeAssist select, #pflegeAssist textarea').forEach(function (el) {
+      if (/^(button|submit|reset|file|hidden|image)$/.test(el.type)) return;
+      var k = String(el.id || el.name || el.tagName).replace(/\d+/g, '#');
+      if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked !== el.defaultChecked) t.push(k + '=' + el.checked); }
+      else if (el.tagName === 'SELECT') { var dv = [].filter.call(el.options, function (o) { return o.defaultSelected; })[0] || el.options[0]; if (dv && el.value !== dv.value) t.push(k + '=' + el.value); } // Standard: vorgewählte, sonst erste Option
+      else if (el.tagName === 'TEXTAREA' && el.readOnly) return; // fertiges Schreiben: entsteht nur aus den Feldern
+      else if (String(el.value).trim() && (el.value !== el.defaultValue || el.closest('tbody'))) t.push(k + '=' + el.value);
+    });
+    return t;
+  }
+  function vgPruefGrundSetzen() { vgPruefGrund = vgPruefAbdruck(); }
+  setTimeout(vgPruefGrundSetzen, 0); // nach dem Aufbau der Prüfungen (erweiterungen/vorschau.js)
+  function vgPruefEingabe() {
+    if (scanFound.length || (elGesammelt && elGesammelt.trim())) return true;
+    if (['elText', 'sc-text'].some(function (id) { return $(id) && String($(id).value).trim(); })) return true;
+    var g = vgPruefGrund || [];
+    return vgPruefAbdruck().some(function (x) { return g.indexOf(x) < 0; });
+  }
   function vgDaten(id) {
     var d = {}; Vorgaenge.DATEN.forEach(function (k) { tresor.ueberall(k).forEach(function (x) { if (x.id === id && x.wert != null) d[k] = x.wert; }); });
     return d;
@@ -4737,7 +4769,7 @@
     if (!ak && v.gesperrt && !v.offen) return false;
     var d = vgDaten(v.id);
     if (ak) {
-      if (vgPruefEingabe || elGesammelt) return false;
+      if (vgPruefEingabe()) return false;
       d['lotse.state'] = JSON.stringify({ s: state, p: person, e: edited }); d['lotse.pfaendung'] = JSON.stringify(pf);
     }
     return Weitergabe.vorgangLeer(d);
@@ -5786,7 +5818,7 @@
     // ausb: Person 1 in Schule, Studium oder Ausbildung ('ja') oder nicht ('nein': Antwort „Nein“ = '' oder nur ein Kind in Ausbildung; Fable PR #366);
     // unbekannt ('') nur bei selbst eingetragenen Zeilen und Person 2. Grundsicherungsgeld § 11b Abs. 2b SGB II
     // (Prüfrunde 4, 14.12.2026, F1: der Freibetrag für unter 25-Jährige fehlte in der Bescheid-Prüfung)
-    var erw = [{ alter: alter, alterOffen: al.offen, brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '', zweit: zweitVon(1), azubi: state.ausbildung === 'ich' && !!state.babBetrieb,
+    var erw = [{ alter: alter, alterOffen: al.offen, geb: al.geb || '', brutto: zahlOderLeer(state.ek1Brutto), netto: zahlOderLeer(state.ek1Netto), eg: egVon(1), art: state.ek1Art || '', zweit: zweitVon(1), azubi: state.ausbildung === 'ich' && !!state.babBetrieb,
       ausb: state.ausbildung === 'ich' ? 'ja' : 'nein', grundrente33: !!state.grundrente33, zusatzRente: zahlOderLeer(state.zusatzRente) }];
     if (state.adults === 2) erw.push({ alter: '', brutto: zahlOderLeer(state.ek2Brutto), netto: zahlOderLeer(state.ek2Netto), eg: egVon(2), art: state.ek2Art || '', zweit: zweitVon(2) });
     var nK = dh ? dh.kids : Math.max(0, state.kids | 0), u6 = dh ? dh.kidsU6 : state.kidsU6 || 0, k14 = dh ? dh.kids14 : state.kids14 || 0;
@@ -5810,7 +5842,8 @@
     var h = new Date(), Y = h.getFullYear(), m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(Fmt.gebDatum(person.geb || ''));
     if (m && (!state.gebJahr || +state.gebJahr === +m[3])) {
       var a = Y - (+m[3]) - (h.getMonth() + 1 < +m[2] || (h.getMonth() + 1 === +m[2] && h.getDate() < +m[1]) ? 1 : 0);
-      return { alter: a, offen: a === 24 };
+      // geb: genaues Datum für die Jobcenter-Prüfung – sie misst den 25. Geburtstag am Bescheidmonat (Monatsprinzip, Nachprüfung Fable PR #373)
+      return { alter: a, offen: a === 24, geb: m[3] + '-' + m[2] + '-' + m[1] };
     }
     if (!state.gebJahr) return { alter: '', offen: false };
     var x = Y - (+state.gebJahr);

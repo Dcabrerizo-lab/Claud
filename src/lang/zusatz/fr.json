@@ -286,8 +286,8 @@
   "pb.wg.rente.h": "Pension : SoLo ne sait pas si tu paies des impôts. SoLo calcule avec 10 % (assurance maladie et dépendance) et considère aussi 20 % comme correct. Merci de comparer avec la décision.",
   "pb.jahr.h": "Pour cette décision, SoLo ne connaît pas tous les montants avec certitude : il ne les connaît que pour les décisions de février 2026 à décembre 2027. Les différences sont donc seulement « à vérifier ».",
   "pb.frage.jahr": "Quels montants s'appliquaient pendant la période de la décision ? SoLo ne les connaît avec certitude que pour les décisions de février 2026 à décembre 2027.",
-  "pb.wg.reform27": "Une réforme de l’allocation logement (Wohngeld) a été adoptée pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Pour les décisions à partir de janvier 2027, les différences sont donc seulement « à vérifier ».",
-  "pb.frage.wgreform": "Une réforme de l’allocation logement (Wohngeld) a été adoptée pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Quelles valeurs s’appliquent à cette décision ?",
+  "pb.wg.reform27": "Le Bundestag a adopté une réforme de l’allocation logement (Wohngeld) pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Pour les décisions à partir de janvier 2027, les différences sont donc seulement « à vérifier ».",
+  "pb.frage.wgreform": "Le Bundestag a adopté une réforme de l’allocation logement (Wohngeld) pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Quelles valeurs s’appliquent à cette décision ?",
   "pf.abw.alter": "La propre évaluation concerne une personne de {eigen}, ici il est indiqué {gutachten}. L’évaluation et l’expertise (Gutachten) concernent-elles la même personne ? L’âge est à vérifier.",
   "pf.abw.jahre": "{n} ans",
   "pf.abw.monate": "{n} mois"

@@ -5519,6 +5519,63 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "vg-leer-felder",
+   "bereich": "Bedienung",
+   "pruefung": "Leer-Erkennung des geöffneten Vorgangs über die Felder selbst (nicht über Eingabe-Ereignisse): programmatisch, per Foto-Ergebnis und mit „Beispiel laden“ gefüllte Prüf-Felder, eingefügter Text, laufende Pflege-Einschätzung → „Neuer Fall“ legt neuen Fall an (privat und Berater); Gegenproben nur geöffnet (alle Brief-Arten), Sprachwechsel, leere Dateiauswahl → nur benannt",
+   "herkunft": "Fable-Nachprüfung PR #373 (15.12.2026), ernst: Restlücke F1 (Daten im falschen Fall)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-leer-einheitlich.js#leer-einheitlich-felder"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "hh-derive-quelle",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wächter: keine neuen direkten Zugriffe auf die eingegebene Kinderzahl außerhalb erlaubter Stellen (Zähler, Eingabe-Grenzen; Liste test/haushalt-derive-erlaubt.json); Sichtbarkeit der Kinder-Fragen im Check und Schritt-Ablauf, Wohngeld-Höchstbetrag, Kindergeld-Summe, Lohnannahmen/Mehrarbeit, Kontoauszug, WBS-Hilfe, Zeile „Haushalt“ wie derive; Baby da + älteres Kind mit Altersangabe",
+   "herkunft": "Fable-Nachprüfung PR #373 (15.12.2026): Restlücke F3",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-haushalt-derive.js#haushalt-derive-quelle"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-reform-2027-check",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeldreform 2027 im Check: ab Rechendatum 01.01.2027 Karte Wohngeld nur „möglich“ ohne Betrag mit Hinweis, Höchstbetrag-Zeile mit Hinweis (13 Sprachen, Einfach); „eher nicht“ und Ausschlüsse unverändert; Bescheid-Prüfung ohne Datum nach heutigem Datum, Datum TT.MM.JJJJ, Gegenprobe 31.12.2026 (§ 41 Abs. 2 WoGG). Entfernen, wenn R.wohngeld.werte2027 nach Verkündung und Fable-Prüfung gesetzt ist",
+   "herkunft": "Fable-Nachprüfung PR #373 (15.12.2026): O1 vor dem 01.01.2027",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-wg-reform27.js#wg-reform27-check"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

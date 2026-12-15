@@ -30,21 +30,28 @@ BGBl-Fundstelle und Abrufdatum im Code-Kommentar, Test + Katalogeintrag je geän
 
 ## Wohngeldreform 2027 (Stand 15.12.2026)
 
-Quellen: Regierungsentwurf BT-Drs. 21/8284 (https://dserver.bundestag.de/btd/21/082/2108284.pdf); Ausschuss für Wohnen am 09.12.2026
-(hib 1018/2026, https://www.bundestag.de/1244236); Bundestag beschlossen am 11.12.2026; Bundesrat voraussichtlich 18.12.2026;
-Inkrafttreten geplant 01.01.2027 (Art. 3). Abgerufen 15.12.2026. Noch nicht verkündet. **Werte erst nach Verkündung im BGBl
+Quellen: Regierungsentwurf BT-Drs. 21/8284 (https://dserver.bundestag.de/btd/21/082/2108284.pdf); Beschlussempfehlung und Bericht des
+Ausschusses für Wohnen BT-Drs. 21/9694 vom 09.12.2026 (Inkrafttreten S. 91); Ausschuss am 09.12.2026 (hib 1018/2026,
+https://www.bundestag.de/1244236); Bundestag beschlossen am 11.12.2026 in der Fassung der Beschlussempfehlung; Bundesrat voraussichtlich
+18.12.2026; Inkrafttreten geplant 01.01.2027 (Art. 3). Übergang: § 41 Abs. 1 und 2 WoGG (https://www.gesetze-im-internet.de/wogg/__41.html) –
+vor dem Inkrafttreten entschiedene Anträge behalten für die Leistung das bisherige Recht, bei Inkrafttreten noch nicht entschiedene werden
+ab dann nach neuem Recht beschieden. Abgerufen 15.12.2026; BT-Drs. 21/9694 und Landsberg-Hinweis nach Fable-Nachprüfung PR #373. Noch nicht verkündet. **Werte erst nach Verkündung im BGBl
 einpflegen, mit Fable-Prüfung.** Betroffen: `src/rules.js` (Wohngeld-Abschnitt, Kommentar „Stand 15.12.2026“), `erweiterungen/bescheid-wg.js`,
 Mietenstufen-Zuordnung (WoGV-Anlage), Texte und Tests, Abgleich mit dem amtlichen Rechner (`gross-abgleich.yml`).
 
 | Thema | Geplante Änderung (laut Entwurf und Beschluss, vor Verkündung zu bestätigen) |
 |---|---|
 | Fortschreibung zum 01.01.2027 | ausgesetzt (neuer § 43 Abs. 11 WoGG, Art. 1 Nr. 26 g) – Höchstbeträge und Formelwerte bleiben voraussichtlich |
-| Mietenstufen | neue Zuordnung der Gemeinden (WoGV-Anlage, Art. 2) |
+| Mietenstufen | neue Zuordnung der Gemeinden (WoGV-Anlage, Art. 2); laut Beschlussfassung u. a. Landsberg am Lech Stufe IV – beim Umstellen die PLZ-Zuordnung gegen die verkündete Anlage abgleichen |
 | Werbungskosten | nur noch pauschal (§ 14 WoGG) |
 | Einkommenskatalog | geänderter Katalog der Einnahmen (§ 14 WoGG) |
-| Heizkostenkomponente | Kürzung soll laut Koalitionseinigung entfallen (nur Fachmedien, amtlich prüfen) |
+| Heizkostenkomponente | Die im Entwurf geplante Kürzung ist im Ausschuss gestrichen (hib 1018/2026 vom 09.12.2026); Werte bleiben voraussichtlich |
 
-**Übergang in der App (seit 15.12.2026):** Die Wohngeld-Bescheid-Prüfung bewertet Bescheide mit Datum ab 01/2027 nie als sicher
-(`reform27` in `erweiterungen/bescheid-wg.js`: „bitte prüfen“ mit Hinweis „Für 2027 ist eine Wohngeldreform beschlossen; SoLo kennt die
-neuen Werte noch nicht.“, alle Sprachen, Test [wg-reform27]). Die Prüfung kennt nur das Datum des Bescheids, nicht den Bewilligungszeitraum.
-Den Vorbehalt entfernen, wenn die neuen Werte eingepflegt und durch Fable geprüft sind.
+**Übergang in der App (seit 15.12.2026, erweitert nach der Fable-Nachprüfung PR #373):**
+- Wohngeld-Bescheid-Prüfung: Bescheide mit Datum ab 01/2027 nie sicher (`reform27` in `erweiterungen/bescheid-wg.js`: „bitte prüfen“ mit Hinweis
+  „Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht.“, alle Sprachen, Test [wg-reform27]).
+  Stichtag nach dem Datum des Bescheids (= Entscheidung, § 41 Abs. 2 WoGG); ohne Datum zählt das heutige Datum; auch Format TT.MM.JJJJ.
+- Check selbst: ab Rechendatum 01.01.2027 Karte Wohngeld nur „möglich“, ohne geschätzten Betrag, Hinweis `t.wohngeld.reform27`; Zeile zum
+  Wohngeld-Höchstbetrag mit Hinweis `wgmax.reform27` (`wgReform27` in `src/rules.js`, `mietgrenzeZeile` in der App, Test [wg-reform27-check]).
+- Abschalten: `R.wohngeld.werte2027 = true` in `src/rules.js`, sobald die neuen Werte nach Verkündung eingepflegt und durch Fable geprüft sind;
+  dann auch `reform27` in `erweiterungen/bescheid-wg.js` auf die neuen Werte umstellen.

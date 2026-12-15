@@ -25,6 +25,13 @@ function einheit() {
   ck('[2b-alter] Geburtsjahr-Alter 25 (offen), Bescheid OHNE Abs. 2b → „bitte prüfen“ mit beiden Werten, kein „zu wenig“', (() => { const r = fall({ alter: 25, alterOffen: true }, eOhne), p = r.posten.find((x) => x.key === 'einkommen'); return p && p.wirkung === 'pruefen' && p.erwartetAlt != null && !r.zuWenigImMonat; })(), fall({ alter: 25, alterOffen: true }, eOhne).posten);
   ck('[2b-alter] Geburtsjahr-Alter 24 (offen, 25. Geburtstag im Zeitraum möglich), Bescheid ohne Abs. 2b → „bitte prüfen“', wirk(fall({ alter: 24, alterOffen: true }, eOhne)) === 'pruefen');
   ck('[2b-alter] Gegenprobe: Alter 30 sicher, Bescheid mit Abs. 2b → Abweichung bleibt sicher', !['passt', 'pruefen'].includes(wirk(fall({ alter: 30 }, eMit))), wirk(fall({ alter: 30 }, eMit)));
+  // Genaues Geburtsdatum, gemessen am Bescheidmonat (Monatsprinzip; Nachprüfung Fable PR #373). Bescheid vom 15.06. des Jahres Y.
+  const mitGeb = (geb, einkommen) => S.pruefe({ datum: Y + '-06-15', personen: [{ rolle: 'erw', brutto: 900, netto: 700, ausb: 'ja', alter: 24, geb }], miete: { tatsaechlich: 450, heizung: 60 }, bescheid: { einkommen } }, RU);
+  ck('[2b-alter] Geburtsdatum: 25. Geburtstag 3 Monate nach dem Bescheidmonat → offen, Bescheid ohne Abs. 2b nur „bitte prüfen“', wirk(mitGeb((Y - 25) + '-09-10', eOhne)) === 'pruefen');
+  ck('[2b-alter] Geburtsdatum: 25. Geburtstag im Bescheidmonat (15.06.) → Monat zählt noch unter 25, offen', wirk(mitGeb((Y - 25) + '-06-20', eOhne)) === 'pruefen');
+  ck('[2b-alter] Geburtsdatum: 25. Geburtstag erst nach 2 Jahren → sicher unter 25, Bescheid ohne Abs. 2b sichere Abweichung', !['passt', 'pruefen'].includes(wirk(mitGeb((Y - 23) + '-03-10', eOhne))));
+  ck('[2b-alter] Geburtsdatum: 25. Geburtstag vor 2 Jahren → sicher über 25, Bescheid mit Abs. 2b sichere Abweichung', !['passt', 'pruefen'].includes(wirk(mitGeb((Y - 27) + '-03-10', eMit))));
+  ck('[2b-alter] Geburtsdatum am 1.: 25. Geburtstag am 01.06. (Bescheidmonat) → ganzer Monat schon 25, sicher über 25', !['passt', 'pruefen'].includes(wirk(mitGeb((Y - 25) + '-06-01', eMit))));
   ck('[2b-alter] Gegenprobe: Alter 22 sicher, Bescheid ohne Abs. 2b → sichere Abweichung (zu viel angerechnet)', !['passt', 'pruefen'].includes(wirk(fall({ alter: 22 }, eOhne))), wirk(fall({ alter: 22 }, eOhne)));
 }
 
@@ -49,10 +56,10 @@ async function oberflaeche() {
   const d = (mon) => { const t = new Date(); t.setDate(1); t.setMonth(t.getMonth() + mon); return '01.' + String(t.getMonth() + 1).padStart(2, '0') + '.' + (t.getFullYear() - 25); };
   const gj = (g) => +g.slice(6);
   const s1 = await fall(gj(d(6)), d(6)), z1 = zeile(s1);
-  ck('[2b-alter] Geburtsdatum: 25. Geburtstag in 6 Monaten → Alter 24, unscharf (Bewilligungszeitraum)', z1 && z1.querySelector('input').value === '24' && z1.dataset.alterOffen != null, z1 && [z1.querySelector('input').value, z1.dataset.alterOffen]);
+  ck('[2b-alter] Geburtsdatum: 25. Geburtstag in 6 Monaten → Alter 24, unscharf (Bewilligungszeitraum)', z1 && z1.querySelector('input').value === '24' && z1.dataset.offen === '1' && /^\d{4}-\d{2}-01$/.test(z1.dataset.geb || ''), z1 && [z1.querySelector('input').value, z1.dataset.offen, z1.dataset.geb]);
   s1.w.close();
   const s2 = await fall(gj(d(-6)), d(-6)), z2 = zeile(s2);
-  ck('[2b-alter] Geburtsdatum: 25. Geburtstag vor 6 Monaten → genau 25, nicht unscharf', z2 && z2.querySelector('input').value === '25' && z2.dataset.alterOffen == null, z2 && [z2.querySelector('input').value, z2.dataset.alterOffen]);
+  ck('[2b-alter] Geburtsdatum: 25. Geburtstag vor 6 Monaten → genau 25, nicht unscharf', z2 && z2.querySelector('input').value === '25' && z2.dataset.offen !== '1' && !!z2.dataset.geb, z2 && [z2.querySelector('input').value, z2.dataset.offen, z2.dataset.geb]);
   s2.w.close();
   // Selbst geändertes Alter gilt als genau
   const s3 = await fall(Y - 25), z3 = zeile(s3), inp = z3.querySelector('input');
