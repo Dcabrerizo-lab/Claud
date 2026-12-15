@@ -1,0 +1,32 @@
+name: Mutationstest Abläufe – Vollerhebung monatlich
+
+# Fest verankert (Entscheidung David 15.12.2026): Die Vollerhebung aller Ablauf-Dateien läuft einmal im Monat
+# und vor jeder Version (von Hand), nach großen Umbauten einer Datei nur für diese Datei (mutation-voll.yml von Hand).
+# Dieser Ablauf stößt mutation-voll.yml je Datei nacheinander an (mit Abstand, damit die CI der PRs nicht blockiert).
+# Jede Datei mit Überlebenden meldet einen Befund als Issue (Label pruefung-mutation-voll, siehe mutation-voll.yml).
+on:
+  schedule:
+    - cron: '17 1 1 * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  anstossen:
+    name: Vollerhebung je Datei anstoßen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -e
+          for paar in "src/klient.js 26" "src/vorgaenge.js 23" "src/fristen.js 32" "src/weitergabe.js 48" "erweiterungen/vorschau.js 120" "erweiterungen/widerspruch.js 4"; do
+            set -- $paar
+            gh api -X POST "repos/$REPO/actions/workflows/mutation-voll.yml/dispatches" -f ref=main -f "inputs[datei]=$1" -f "inputs[teile]=$2"
+            echo "angestoßen: $1 ($2 Teile)"
+            sleep 300
+          done
