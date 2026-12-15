@@ -111,17 +111,20 @@ const BescheidSGB2 = (function () {
     // p.alterOffen: Alter nur aus dem Geburtsjahr (bzw. 25. Geburtstag im Bewilligungszeitraum möglich) – unter oder über 25 ist offen
     // (Prüfrunde 5 F6, 15.12.2026): dann nie sicher mit/ohne Abs. 2b, sondern „bitte prüfen“ mit beiden Werten. Ein selbst geändertes Alter gilt als genau.
     // Mit genauem Geburtsdatum (p.geb, aus den Angaben zur Person, unverändertes Alter): am Bescheidmonat gemessen, Monatsprinzip (BA-Weisung § 11b
-    // SGB II Rz. 11.153a laut Fable-Nachprüfung PR #373: der Monat zählt, solange die Person darin noch einen Tag unter 25 ist). Bewilligungszeitraum
-    // ab dem Monat des Bescheids, 12 Monate angenommen (§ 41 Abs. 3 SGB II): 25. Geburtstag vor dem Bescheidmonat → sicher nicht unter 25;
-    // nach dem Ende → sicher unter 25; dazwischen offen. Ohne Datum des Bescheids: heutiger Monat.
+    // SGB II Rz. 11.153a laut Fable-Nachprüfung PR #373: der Monat zählt, solange die Person darin noch einen Tag unter 25 ist). Ohne Datum
+    // des Bescheids: heutiger Monat.
     const gebGenau = (p) => {
       const g = /^(\d{4})-(\d{2})-(\d{2})$/.exec(p.geb || ''); if (!g) return p;
       const dm = /^(\d{4})-(\d{2})/.exec(String(e.datum || '')), jetzt = new Date();
       const m0 = dm ? (+dm[1]) * 12 + (+dm[2] - 1) : jetzt.getFullYear() * 12 + jetzt.getMonth();
       const mB = (+g[1] + 25) * 12 + (+g[2] - 1), amErsten = +g[3] === 1; // Monat des 25. Geburtstags; am 1. geboren: der ganze Monat schon 25
       const letzterU25 = amErsten ? mB - 1 : mB; // letzter Monat mit einem Tag unter 25
-      if (letzterU25 < m0) return Object.assign({}, p, { alter: Math.max(25, +p.alter || 25), alterOffen: false });
-      if (letzterU25 >= m0 + 11) return Object.assign({}, p, { alter: Math.min(24, p.alter === '' || p.alter == null ? 24 : +p.alter), alterOffen: false });
+      // Nachprüfung Fable PR #375 (ernst, erfundener Grund): Der Bewilligungszeitraum beginnt nicht immer im Bescheidmonat – Weiterbewilligung im
+      // Vormonat (Bescheid 11/2026 für 01–12/2027), Erstantrag rückwirkend (§ 37 Abs. 2 Satz 2 SGB II), Änderungsbescheid für einen laufenden
+      // Zeitraum, endgültige Festsetzung nach § 41a SGB II. Darum sicher nur mit Abstand: über 25 nur, wenn der letzte Monat unter 25 mehr als
+      // 24 Monate vor dem Bescheidmonat liegt; unter 25 nur, wenn er mindestens 14 Monate danach liegt; sonst offen (beide Werte). Test [2b-alter].
+      if (letzterU25 < m0 - 24) return Object.assign({}, p, { alter: Math.max(25, +p.alter || 25), alterOffen: false });
+      if (letzterU25 >= m0 + 14) return Object.assign({}, p, { alter: Math.min(24, p.alter === '' || p.alter == null ? 24 : +p.alter), alterOffen: false });
       return Object.assign({}, p, { alterOffen: true });
     };
     for (let i = 0; i < ps.length; i++) ps[i] = gebGenau(ps[i]);

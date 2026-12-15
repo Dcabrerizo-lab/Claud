@@ -31,7 +31,22 @@ function einheit() {
   ck('[2b-alter] Geburtsdatum: 25. Geburtstag im Bescheidmonat (15.06.) → Monat zählt noch unter 25, offen', wirk(mitGeb((Y - 25) + '-06-20', eOhne)) === 'pruefen');
   ck('[2b-alter] Geburtsdatum: 25. Geburtstag erst nach 2 Jahren → sicher unter 25, Bescheid ohne Abs. 2b sichere Abweichung', !['passt', 'pruefen'].includes(wirk(mitGeb((Y - 23) + '-03-10', eOhne))));
   ck('[2b-alter] Geburtsdatum: 25. Geburtstag vor 2 Jahren → sicher über 25, Bescheid mit Abs. 2b sichere Abweichung', !['passt', 'pruefen'].includes(wirk(mitGeb((Y - 27) + '-03-10', eMit))));
-  ck('[2b-alter] Geburtsdatum am 1.: 25. Geburtstag am 01.06. (Bescheidmonat) → ganzer Monat schon 25, sicher über 25', !['passt', 'pruefen'].includes(wirk(mitGeb((Y - 25) + '-06-01', eMit))));
+  ck('[2b-alter] Geburtsdatum am 1.: 25. Geburtstag am 01.06. (Bescheidmonat) → nicht sicher (Zeitraum kann früher beginnen), kein erfundener Grund', ['passt', 'pruefen'].includes(wirk(mitGeb((Y - 25) + '-06-01', eMit))));
+  // Nachprüfung Fable PR #375 (ernst, erfundener Grund): Bewilligungszeitraum beginnt nicht immer im Bescheidmonat
+  const fb = (geb, einkommen, datum) => S.pruefe({ datum, personen: [{ rolle: 'erw', brutto: 900, netto: 700, ausb: 'ja', alter: 24, geb }], miete: { tatsaechlich: 450, heizung: 60 }, bescheid: { einkommen } }, RU);
+  const w2 = (r) => (r.posten.find((x) => x.key === 'einkommen') || { wirkung: 'passt' }).wirkung;
+  const D = '2026-11-20';
+  for (const [name, geb, eink] of [
+    ['Weiterbewilligung (Bescheid 20.11.2026 für 01–12/2027), 25. Geburtstag 10.11.2027, Bescheid ohne Abs. 2b', '2002-11-10', eOhne],
+    ['Weiterbewilligung, 25. Geburtstag 10.10.2027, Bescheid ohne Abs. 2b', '2002-10-10', eOhne],
+    ['Erstantrag rückwirkend (§ 37 Abs. 2 Satz 2 SGB II, Zeitraum ab 09/2026), 25. Geburtstag 15.10.2026, Bescheid mit Abs. 2b', '2001-10-15', eMit],
+    ['Änderungsbescheid für 01–12/2026, 25. Geburtstag 15.03.2026, Bescheid mit Abs. 2b', '2001-03-15', eMit],
+    ['endgültige Festsetzung (§ 41a SGB II) für 2025, 25. Geburtstag 15.06.2025, Bescheid mit Abs. 2b', '2000-06-15', eMit]]) {
+    const r = fb(geb, eink, D);
+    ck(`[2b-alter] ${name} → kein sicheres „zu wenig/zu viel“, kein „zu wenig im Monat“`, ['passt', 'pruefen'].includes(w2(r)) && !r.zuWenigImMonat, w2(r));
+  }
+  ck('[2b-alter] Gegenprobe: 25. Geburtstag mehr als 2 Jahre vor dem Bescheidmonat → sicher über 25 (Bescheid mit Abs. 2b weicht ab)', !['passt', 'pruefen'].includes(w2(fb('1998-06-15', eMit, D))));
+  ck('[2b-alter] Gegenprobe: 25. Geburtstag mindestens 14 Monate nach dem Bescheidmonat → sicher unter 25 (Bescheid ohne Abs. 2b weicht ab)', !['passt', 'pruefen'].includes(w2(fb('2003-02-15', eOhne, D))));
   ck('[2b-alter] Gegenprobe: Alter 22 sicher, Bescheid ohne Abs. 2b → sichere Abweichung (zu viel angerechnet)', !['passt', 'pruefen'].includes(wirk(fall({ alter: 22 }, eOhne))), wirk(fall({ alter: 22 }, eOhne)));
 }
 

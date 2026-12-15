@@ -1799,5 +1799,8 @@
   "t.eg.paar": "Gleichzeitig können beide Eltern Basiselterngeld nur in einem der ersten 12 Lebensmonate bekommen (Ausnahmen zum Beispiel bei Mehrlingen oder Frühgeburt). ElterngeldPlus geht auch gleichzeitig. Arbeiten beide 24 bis 32 Stunden in der Woche, gibt es zusätzlich je 2 bis 4 Monate ElterngeldPlus (Partnerschaftsbonus).",
   "t.eg.anrechnung": "Beim Grundsicherungsgeld und beim Kinderzuschlag zählt das Elterngeld als Einkommen. Frei bleibt nur so viel, wie du vor der Geburt verdient hast, höchstens 300 € (bei ElterngeldPlus 150 €).",
   "t.wohngeld.reform27": "Der Bundestag hat für 2027 eine Wohngeldreform beschlossen. SoLo kennt die neuen Werte noch nicht. Darum steht hier ab Januar 2027 nur „möglich“ und kein Betrag.",
-  "wgmax.reform27": "Ab 2027 können sich Höchstbeträge und Mietenstufen durch die Wohngeldreform ändern; SoLo kennt die neuen Werte noch nicht."
+  "wgmax.reform27": "Ab 2027 können sich Höchstbeträge und Mietenstufen durch die Wohngeldreform ändern; SoLo kennt die neuen Werte noch nicht.",
+  "t.wohngeld.reform27nein": "Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Diese Einschätzung beruht auf den Werten von 2026.",
+  "t.wohngeld.stand2026": "Grenze und Mietenstufe: Stand 2026.",
+  "t.wohngeld.reform27bald": "Wird ein Antrag erst 2027 entschieden, gelten ab Januar 2027 neue Werte (Wohngeldreform)."
 }

@@ -720,7 +720,10 @@ var Kontoauszug = (function () {
   }
   function init(c) { ctx = c; }
 
-  return { init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, sprache: neuZeichnen, einstieg: einstieg,
+  // Läuft gerade ein Einlesen oder liegt ein gelesenes, noch nicht übernommenes Ergebnis vor? Für die Leer-Prüfung des Vorgangs (App vgLeer):
+  // dann zählt der Vorgang nicht als leer, sonst landete das Ergebnis nach „Neuer Fall“ im umbenannten Fall (Nachprüfung Fable PR #375, A2)
+  function beschaeftigt() { return !!busy || !!ergebnis; }
+  return { beschaeftigt: beschaeftigt, init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, sprache: neuZeichnen, einstieg: einstieg,
     lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, maskieren: maskieren, art9: art9, betragIn: betragIn, datumIn: datumIn, aenderungen: aenderungen,
     texte: texte, UI: UI, ARTEN: ARTEN };
 })();

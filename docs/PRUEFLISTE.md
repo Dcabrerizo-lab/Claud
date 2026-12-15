@@ -1375,3 +1375,12 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Baby da + älteres Kind: Ist das Alter der Kinder angegeben und stehen bei „davon unter 6“ weniger Kinder als Babys da sind, zählt das Baby zusätzlich (§§ 62, 63 EStG); ohne Altersangabe nie doppelt | ✓ | `haushalt-derive` |
 | O1 (Recht): Check ab Rechendatum 01.01.2027 – Wohngeld nur „möglich“ ohne Betrag mit Hinweis, Höchstbetrag-Zeile mit Hinweis; Bescheid-Prüfung ohne Datum nach heutigem Datum, Datum TT.MM.JJJJ; Stichtag nach Entscheidung (§ 41 Abs. 2 WoGG, https://www.gesetze-im-internet.de/wogg/__41.html, abgerufen 15.12.2026); BT-Drs. 21/9694 vom 09.12.2026 | ◐ | `wg-reform27-check` |
 | § 11b Abs. 2b SGB II mit genauem Geburtsdatum am Bescheidmonat gemessen (Monatsprinzip: Monat zählt, solange ein Tag unter 25; Bewilligungszeitraum 12 Monate, § 41 Abs. 3 SGB II) | ✓ | `2b-alter` |
+
+## Fable-Nachprüfung PR #375 (15.12.2026): A1–A4
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| A1 (ernst, erfundener Grund): § 11b Abs. 2b SGB II mit Geburtsdatum – der Bewilligungszeitraum beginnt nicht immer im Bescheidmonat (Weiterbewilligung im Vormonat, Erstantrag rückwirkend § 37 Abs. 2 Satz 2 SGB II, Änderungsbescheid, endgültige Festsetzung § 41a SGB II): sicher über 25 nur, wenn der letzte Monat unter 25 mehr als 24 Monate vor dem Bescheidmonat liegt; sicher unter 25 nur ab 14 Monaten danach; sonst „bitte prüfen“ mit beiden Werten | ✓ | `2b-alter` |
+| A2 (ernst, Daten im falschen Fall): laufendes Einlesen (Brief, Antragsformular-Scan, Kontoauszug) und Kürzel im Ergebnisblatt zählen bei der Leer-Prüfung als Angabe; spätes Ergebnis erscheint nicht im neuen Fall; Wahl der Brief-Art allein zählt nicht | ✓ | `leer-einheitlich-felder` |
+| A3: Wohngeld 2027 im Check – „Stand 2026“ an Grenze und Mietenstufe, Hinweis auch bei „eher nicht“ wegen Einkommens, kein „Grenzbereich“-Text bei früherem „wahrscheinlich“, Vorab-Hinweis ab Dezember 2026 für Anträge, die erst 2027 entschieden werden (§ 41 Abs. 1 WoGG), kein Vorrang im Wege-Vergleich aus alten Wohngeldwerten; Texte 13 Sprachen und Einfach | ◐ | `wg-reform27-check` |
+| A4: Quellen – Inkrafttreten Art. 3 (Synopse etwa S. 82), S. 91 Wegfall § 42e WoGG und Landkreis Landsberg am Lech Stufe IV statt V (Stadt bleibt VI), Klimakomponente in Anlage 1 (§ 12 Abs. 7 WoGG gestrichen); Seitenzahlen laut Abruf, am PDF gegenzulesen (`docs/GESETZES-WAECHTER.md`) | ◐ | `wg-reform27-check` |

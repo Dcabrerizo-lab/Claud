@@ -4756,7 +4756,8 @@
     document.querySelectorAll('section[id^="p-"] input, section[id^="p-"] select, section[id^="p-"] textarea, #pflegeAssist input, #pflegeAssist select, #pflegeAssist textarea').forEach(function (el) {
       if (/^(button|submit|reset|file|hidden|image)$/.test(el.type)) return;
       var k = String(el.id || el.name || el.tagName).replace(/\d+/g, '#');
-      if (el.type === 'checkbox' || el.type === 'radio') { if (el.checked !== el.defaultChecked) t.push(k + '=' + el.checked); }
+      if (el.type === 'radio') return; // Wahl der Art (z. B. Art des Briefs) ist keine Angabe zur Person (Nachprüfung Fable PR #375)
+      if (el.type === 'checkbox') { if (el.checked !== el.defaultChecked) t.push(k + '=' + el.checked); }
       else if (el.tagName === 'SELECT') { var dv = [].filter.call(el.options, function (o) { return o.defaultSelected; })[0] || el.options[0]; if (dv && el.value !== dv.value) t.push(k + '=' + el.value); } // Standard: vorgewählte, sonst erste Option
       else if (el.tagName === 'TEXTAREA' && el.readOnly) return; // fertiges Schreiben: entsteht nur aus den Feldern
       else if (String(el.value).trim() && (el.value !== el.defaultValue || el.closest('tbody'))) t.push(k + '=' + el.value);
@@ -4767,7 +4768,10 @@
   setTimeout(vgPruefGrundSetzen, 0); // nach dem Aufbau der Prüfungen (erweiterungen/vorschau.js)
   function vgPruefEingabe() {
     if (scanFound.length || (elGesammelt && elGesammelt.trim())) return true;
-    if (['elText', 'sc-text'].some(function (id) { return $(id) && String($(id).value).trim(); })) return true;
+    // Laufendes Einlesen (Brief: Foto, Scan, PDF, Texterkennung; Antragsformular-Scan; Kontoauszug, auch gelesen und noch nicht übernommen):
+    // das Ergebnis gehört zu diesem Vorgang – nicht umbenennen, sonst landete es im neuen Fall (Nachprüfung Fable PR #375, A2, ernst)
+    if (elBusy || scanBusy || (window.Kontoauszug && Kontoauszug.beschaeftigt && Kontoauszug.beschaeftigt())) return true;
+    if (['elText', 'sc-text', 'ebKuerzel'].some(function (id) { return $(id) && String($(id).value).trim(); })) return true;
     var g = vgPruefGrund || [];
     return vgPruefAbdruck().some(function (x) { return g.indexOf(x) < 0; });
   }

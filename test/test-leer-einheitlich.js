@@ -132,8 +132,42 @@ async function oberflaeche() {
       pruefeZwei(s, rolle, art + ' (' + rolle + ')', null, 'leer-einheitlich-felder');
       s.w.close();
     }
-    // Gegenproben: nur geöffnet, nichts eingegeben (alle Brief-Arten), Sprachwechsel, leere Dateiauswahl → weiter nur benennen
-    for (const [art, fn] of [['alle Brief-Arten nur geöffnet', (s) => { for (const a of ['wg', 'jc', 'sa', 'fk', 'pk', 'vm']) oeffne(s, a); }], ['Sprache gewechselt', (s) => K.sprache(s, 'en')], ['leere Dateiauswahl (change)', (s) => K.fire(s, s.$('sc-file'), 'change')]]) {
+    // Nachprüfung Fable PR #375, A2 (ernst, Daten im falschen Fall): laufendes Einlesen gehört zu diesem Vorgang → nicht umbenennen.
+    // Texterkennung wartet (Tesseract-Ersatz), dann „Neuer Fall“; danach kommt das Ergebnis und darf nicht im neuen Fall erscheinen.
+    for (const [art, start] of [
+      ['Kontoauszug wird gelesen', (s) => { klick(s, s.d.querySelector('[data-ka-einstieg]')); const fi = s.$('kaBild'); Object.defineProperty(fi, 'files', { value: [new s.w.Blob(['jpeg'], { type: 'image/jpeg' })], configurable: true }); fi.dispatchEvent(new s.w.Event('change', { bubbles: true })); }],
+      ['Brief wird gelesen (Bild)', (s) => { oeffne(s, 'wg'); const fi = s.$('elFile'); Object.defineProperty(fi, 'files', { value: [new s.w.File(['jpeg'], 'brief.jpg', { type: 'image/jpeg' })], configurable: true }); fi.dispatchEvent(new s.w.Event('change', { bubbles: true })); }]]) {
+      const mem = speicher({});
+      const s = rolle === 'berater' ? await berater(mem) : K.seite(mem, { fassung: 'start' });
+      if (rolle === 'privat') await K.warte(80);
+      const text = '02.01.2026 Gutschrift Muster Logistik GmbH Lohn Dezember 1.850,00';
+      const erg = { data: { text, words: text.split(/\s+/).map((t) => ({ text: t, confidence: 95 })) } }, wartend = [];
+      s.w.Tesseract = { createWorker: () => Promise.resolve({ recognize: () => new Promise((r) => wartend.push(r)), terminate: () => Promise.resolve() }) };
+      const wc = require('crypto').webcrypto; Object.defineProperty(s.w, 'crypto', { value: { subtle: wc.subtle, getRandomValues: (x) => wc.getRandomValues(x) }, configurable: true });
+      s.w.URL.createObjectURL = () => 'blob:test'; s.w.URL.revokeObjectURL = () => {};
+      s.w.fetch = () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new TextEncoder().encode('/*w*/return"string"==typeof t?t:t.data}/*e*/').buffer) });
+      start(s);
+      for (let i = 0; i < 200 && !wartend.length; i++) await K.warte(10);
+      ck(`[leer-einheitlich-felder] ${art} (${rolle}): Vorbedingung Texterkennung läuft`, wartend.length > 0);
+      await neuerFall(s, rolle, 'Familie B');
+      pruefeZwei(s, rolle, art + ' (' + rolle + ')', null, 'leer-einheitlich-felder');
+      wartend.splice(0).forEach((r) => r(erg)); await K.warte(60);
+      ck(`[leer-einheitlich-felder] ${art} (${rolle}): spätes Ergebnis erscheint nicht im neuen Fall`, !/Muster Logistik/.test((s.$('ka') || {}).textContent || '') && !/Muster Logistik/.test(s.$('elText') ? s.$('elText').value : ''));
+      s.w.close();
+    }
+    // Kürzel im Ergebnisblatt getippt → Angabe
+    {
+      const mem = speicher({});
+      const s = rolle === 'berater' ? await berater(mem) : K.seite(mem, { fassung: 'start' });
+      if (rolle === 'privat') await K.warte(80);
+      s.$('ebKuerzel').value = 'A.B.';
+      await neuerFall(s, rolle, 'Familie B');
+      pruefeZwei(s, rolle, 'Kürzel im Ergebnisblatt (' + rolle + ')', null, 'leer-einheitlich-felder');
+      s.w.close();
+    }
+    // Gegenproben: nur geöffnet, nichts eingegeben (alle Brief-Arten), Sprachwechsel, leere Dateiauswahl, nur Art des Briefs gewählt → weiter nur benennen
+    for (const [art, fn] of [['alle Brief-Arten nur geöffnet', (s) => { for (const a of ['wg', 'jc', 'sa', 'fk', 'pk', 'vm']) oeffne(s, a); }], ['Sprache gewechselt', (s) => K.sprache(s, 'en')], ['leere Dateiauswahl (change)', (s) => K.fire(s, s.$('sc-file'), 'change')],
+      ['nur Art des Briefs gewählt (Radio)', (s) => { oeffne(s, 'jc'); const r = [...s.d.querySelectorAll('[name="bs-briefart"]')].find((e) => !e.checked); if (r) r.checked = true; }]]) {
       const mem = speicher({});
       const s = rolle === 'berater' ? await berater(mem) : K.seite(mem, { fassung: 'start' });
       if (rolle === 'privat') await K.warte(80);

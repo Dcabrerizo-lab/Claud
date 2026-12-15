@@ -1799,5 +1799,8 @@
   "t.eg.paar": "Both parents can receive Basiselterngeld at the same time only in one of the first 12 months of life (exceptions for example for multiple births or premature birth). ElterngeldPlus can also be received at the same time. If both work 24 to 32 hours a week, each gets an extra 2 to 4 months of ElterngeldPlus (Partnerschaftsbonus).",
   "t.eg.anrechnung": "For Grundsicherungsgeld and Kinderzuschlag, Elterngeld counts as income. Only as much as you earned before the birth stays free, at most 300 € (with ElterngeldPlus 150 €).",
   "t.wohngeld.reform27": "The Bundestag has passed a housing benefit (Wohngeld) reform for 2027. SoLo does not know the new values yet. From January 2027 this therefore only says “possible” and shows no amount.",
-  "wgmax.reform27": "From 2027, maximum amounts and rent levels (Mietenstufen) may change due to the housing benefit (Wohngeld) reform; SoLo does not know the new values yet."
+  "wgmax.reform27": "From 2027, maximum amounts and rent levels (Mietenstufen) may change due to the housing benefit (Wohngeld) reform; SoLo does not know the new values yet.",
+  "t.wohngeld.reform27nein": "The Bundestag has passed a housing benefit (Wohngeld) reform for 2027; SoLo does not know the new values yet. This assessment is based on the 2026 values.",
+  "t.wohngeld.stand2026": "Limit and rent level (Mietenstufe): as of 2026.",
+  "t.wohngeld.reform27bald": "If an application is only decided in 2027, new values apply from January 2027 (housing benefit (Wohngeld) reform)."
 }

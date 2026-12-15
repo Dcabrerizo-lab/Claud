@@ -87,14 +87,22 @@ async function oberflaeche(name, s0, n, kinder, vorher) {
 // [haushalt-derive-quelle] Wächter: Zugriffe auf die eingegebene Kinderzahl nur an erlaubten Stellen (Zähler im Check und im Schritt-Ablauf,
 // Eingabe-Grenzen, Ersatzwege ohne Rules). Alles, was Personen oder Kinder zählt, nimmt Rules.haushaltZahlen/derive (hhZ im App-Code, kz in schritte.js).
 // Neuer Zugriff → Zahl steigt → rot: dann hhZ()/kz() nehmen oder hier mit Begründung erlauben.
-const ERLAUBT = require('./haushalt-derive-erlaubt.json');
+const ERLAUBT_DATEI = path.join(__dirname, 'haushalt-derive-erlaubt.json');
+const ERLAUBT = require(ERLAUBT_DATEI);
+// Ort statt nur Anzahl (Nachprüfung Fable PR #375): jede Zeile mit einem direkten Zugriff muss (ohne Kommentar, Leerraum vereinheitlicht) in der
+// Liste stehen. Neue Liste schreiben (nach bewusster Prüfung jeder neuen Zeile): HH_WAECHTER_SCHREIBEN=1 node test/test-haushalt-derive.js
 function quelle() {
-  const RE = /\b(?:state|s|inp|hat)\.kids(?:U6|14)?\b/g;
-  for (const [f, max] of Object.entries(ERLAUBT)) {
-    if (f.startsWith('_')) continue;
-    const n = (fs.readFileSync(path.join(__dirname, '..', f), 'utf8').replace(/\/\/.*$/gm, '').match(RE) || []).length;
-    ck(`[haushalt-derive-quelle] ${f}: höchstens ${max} direkte Zugriffe auf die eingegebene Kinderzahl (gefunden ${n})`, n <= max, n);
+  const RE = /\b(?:state|s|inp|hat)\.kids(?:U6|14)?\b/;
+  const neu = { _hinweis: ERLAUBT._hinweis };
+  for (const f of Object.keys(ERLAUBT).filter((k) => !k.startsWith('_'))) {
+    const zeilen = fs.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n').map((z) => z.replace(/\/\/.*$/, '').replace(/\s+/g, ' ').trim()).filter((z) => RE.test(z));
+    neu[f] = zeilen;
+    if (process.env.HH_WAECHTER_SCHREIBEN) continue;
+    const erlaubt = (ERLAUBT[f] || []).slice(), fremd = [];
+    for (const z of zeilen) { const i = erlaubt.indexOf(z); if (i >= 0) erlaubt.splice(i, 1); else fremd.push(z); }
+    ck(`[haushalt-derive-quelle] ${f}: nur erlaubte Stellen greifen direkt auf die eingegebene Kinderzahl zu (${zeilen.length} Zeilen)`, fremd.length === 0, fremd.map((z) => z.slice(0, 160)));
   }
+  if (process.env.HH_WAECHTER_SCHREIBEN) { fs.writeFileSync(ERLAUBT_DATEI, JSON.stringify(neu, null, 1) + '\n'); console.log('Liste geschrieben: ' + ERLAUBT_DATEI); }
 }
 
 (async () => {

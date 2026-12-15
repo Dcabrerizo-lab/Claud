@@ -24,5 +24,8 @@
  "wgmax.d.stufe": "Die Mietenstufe hängt von deinem Wohnort ab. Stufe I heißt: Die Mieten sind dort niedrig. Stufe VII heißt: Die Mieten sind dort hoch. Die Wohngeldstelle entscheidet.",
  "wgmax.d.kdu": "Achtung: Beim Grundsicherungsgeld (früher Bürgergeld) und bei der Sozialhilfe gilt eine andere Grenze. Jede Stadt legt sie selbst fest. Die Heizung prüft das Amt extra. Im ersten Jahr zahlt das Amt die Miete meistens ganz. Aber nur bis zum Eineinhalbfachen von der Grenze. Das heißt: die Grenze und noch einmal die Hälfte dazu. Frag beim Jobcenter oder beim Sozialamt nach der Grenze für deinen Ort.",
  "t.wohngeld.reform27": "Der Bundestag hat für 2027 ein neues Gesetz zum Wohngeld beschlossen. SoLo kennt die neuen Zahlen noch nicht. Darum steht hier ab Januar 2027 nur: möglich. Und kein Betrag.",
- "wgmax.reform27": "Ab 2027 gibt es ein neues Gesetz zum Wohngeld. Die Grenzen und Mietenstufen können sich ändern. SoLo kennt die neuen Zahlen noch nicht."
+ "wgmax.reform27": "Ab 2027 gibt es ein neues Gesetz zum Wohngeld. Die Grenzen und Mietenstufen können sich ändern. SoLo kennt die neuen Zahlen noch nicht.",
+ "t.wohngeld.reform27nein": "Der Bundestag hat für 2027 ein neues Gesetz zum Wohngeld beschlossen. SoLo kennt die neuen Zahlen noch nicht. Diese Einschätzung nutzt die Zahlen von 2026.",
+ "t.wohngeld.stand2026": "Grenze und Mietenstufe: Zahlen von 2026.",
+ "t.wohngeld.reform27bald": "Wird ein Antrag erst 2027 entschieden? Dann gelten ab Januar 2027 neue Zahlen."
 }

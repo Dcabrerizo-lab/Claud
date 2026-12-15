@@ -456,10 +456,12 @@ const Rules = (function () {
   // neuer § 43 Abs. 11 WoGG), nicht im Haushaltsbegleitgesetz 2027. Der Entwurf ist nicht beschlossen (1. Lesung 8.10.2026,
   // Anhörung 4.11.2026) und nicht verkündet; eine Wohngeld-Fortschreibungsverordnung 2027 gibt es nicht. Die Kürzung der Heizkostenkomponente soll laut Koalitionseinigung vom 11.11.2026
   // entfallen – Stand 15.12.2026: im Ausschuss gestrichen (hib 1018/2026 vom 09.12.2026). Neue Mietenstufen-Zuordnung ab 1.1.2027 (Art. 2),
-  // laut Beschlussfassung u. a. Landsberg am Lech Stufe IV.
+  // laut Beschlussfassung u. a. Landkreis Landsberg am Lech Stufe IV statt V (Stadt Landsberg am Lech bleibt VI). Klimakomponente künftig in
+  // Anlage 1 (§ 12 Abs. 7 WoGG gestrichen) – beim Umstellen KLIMA unten prüfen.
   // Bis zu einer Verkündung gelten die Werte unten weiter (keine Umstellung nach Datum).
   // Stand 15.12.2026 (Gesetzes-Wächter, Prüfrunde 5 O1): Der Bundestag hat BT-Drs. 21/8284 am 11.12.2026 in der Fassung der Beschlussempfehlung
-  // BT-Drs. 21/9694 (09.12.2026, Inkrafttreten S. 91) beschlossen (https://www.bundestag.de/1244236), Bundesrat 18.12.2026, Inkrafttreten geplant
+  // BT-Drs. 21/9694 (09.12.2026; Inkrafttreten Art. 3, Synopse etwa S. 82; S. 91 Wegfall § 42e WoGG und Landsberg – Seitenzahlen laut Abruf der
+  // Fable-Nachprüfung PR #375, bitte am PDF gegenlesen) beschlossen (https://www.bundestag.de/1244236), Bundesrat 18.12.2026, Inkrafttreten geplant
   // 01.01.2027 (Art. 3). Noch nicht verkündet: Werte hier NICHT umgestellt. Bis die neuen Werte eingepflegt und durch Fable geprüft sind, bewertet
   // die Wohngeld-Bescheid-Prüfung Bescheide ab 01/2027 nur „bitte prüfen“ (erweiterungen/bescheid-wg.js reform27, Test [wg-reform27]) und der
   // Check ab Rechendatum 01.01.2027 nur „möglich“ ohne Betrag (wgReform27, R.wohngeld.werte2027, Test [wg-reform27-check]); docs/GESETZES-WAECHTER.md.
@@ -1386,10 +1388,18 @@ const Rules = (function () {
   // pauschal, Einkommenskatalog). Bis die neuen Werte nach Verkündung eingepflegt und durch Fable geprüft sind (R.wohngeld.werte2027 === true),
   // rechnet der Check ab dem Rechendatum 01.01.2027 kein sicheres Ergebnis: „wahrscheinlich“ wird „möglich“, kein geschätzter Betrag, Hinweis
   // wohngeld.reform27 vorn. „Eher nicht“ und Ausschlüsse bleiben. Test [wg-reform27-check].
+  // Nachprüfung Fable PR #375 (A3): Grenze/Mietenstufe mit „Stand 2026“; Hinweis auch bei „eher nicht“ wegen Einkommens (wohngeld.reform27nein);
+  // statt „Du liegst im Grenzbereich“ (wohngeld.vielleicht) bei einem früheren „wahrscheinlich“ nur der eigene Hinweis; ab Dezember 2026 Vorab-Hinweis
+  // für Anträge, die erst 2027 entschieden werden (§ 41 Abs. 1 WoGG, https://www.gesetze-im-internet.de/wogg/__41.html, abgerufen 15.12.2026).
+  function wgAb27(h) { return Number(h.heute) >= 2027 && R.wohngeld.werte2027 !== true; }
   function wgReform27(h, r) {
-    if (!(Number(h.heute) >= 2027) || R.wohngeld.werte2027 === true) return r;
-    if (r.level !== 'ja' && r.level !== 'vielleicht') return r;
-    const tx = r.tx.filter((x) => !(Array.isArray(x) && /^schaetz\./.test(x[0]))).map((x) => (Array.isArray(x) && x[0] === 'wohngeld.ja' ? ['wohngeld.vielleicht'].concat(x.slice(1)) : x));
+    if (R.wohngeld.werte2027 === true) return r;
+    const offen = r.level === 'ja' || r.level === 'vielleicht';
+    if (!wgAb27(h)) return offen && Number(h.heute) >= 2026 + 11 / 12 - 1e-9 ? { ...r, tx: r.tx.concat([['wohngeld.reform27bald']]) } : r;
+    const stand = (tx) => tx.reduce((o, x) => o.concat([x], Array.isArray(x) && /^wohngeld\.grenze(Stufe|Ohne)$/.test(x[0]) ? [['wohngeld.stand2026']] : []), []);
+    if (r.level === 'nein' && r.hl === 'einkoHoch') return { ...r, tx: [['wohngeld.reform27nein']].concat(stand(r.tx)) };
+    if (!offen) return r;
+    const tx = stand(r.tx.filter((x) => !(Array.isArray(x) && (/^schaetz\./.test(x[0]) || x[0] === 'wohngeld.ja'))));
     return { ...r, level: 'vielleicht', hl: r.level === 'ja' ? 'vielleicht' : r.hl, tx: [['wohngeld.reform27']].concat(tx) };
   }
   // Einkommen nach §§ 14-17a WoGG und Grenzwerte (Formel § 19 WoGG) für die Wohngeld-Karte und die Wohngeld-Schätzung beim Kinderzuschlag
@@ -1953,6 +1963,9 @@ const Rules = (function () {
     // Wahl nur, wenn auch die Karte Kinderzuschlag den erweiterten Zugang für erreichbar hält (kizRechnung0: nicht „Einkommen eher zu niedrig“)
     else if (a.kzReicht && h.children > 0 && -d <= R.kiz.erweitert + P && haushaltsFreibetrag(h) >= R.kiz.erweitert) lage = 'wahl';
     else lage = 'bUeblich';
+    // Wohngeldreform 2027 (Nachprüfung Fable PR #375, A3): Ab dem Rechendatum 2027 sind die Wohngeldwerte unbekannt – kein Vorrang und kein
+    // „üblicher Weg“ aus alten Wohngeldwerten, beide Wege offen (Lage „unklar“), solange Wohngeld mitzählt. Test [wg-reform27-check].
+    if (wgAb27(h) && (a.wgOffen || a.wg > 0)) lage = 'unklar';
     let out = r;
     if (lage === 'aVor') {
       // Kein Betrag: Laien zählen ihn sonst zu Wohngeld und Kinderzuschlag dazu

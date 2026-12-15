@@ -1799,5 +1799,8 @@
   "t.eg.paar": "Labada waalid waxay isku mar heli karaan Basiselterngeld oo keliya hal ka mid ah 12-ka bilood ee ugu horreeya nolosha ilmaha (marka laga reebo tusaale ahaan mataano ama dhalasho hore). ElterngeldPlus sidoo kale isku mar ayaa la heli karaa. Haddii labaduba shaqeeyaan 24 ilaa 32 saacadood toddobaadkii, mid kastaa wuxuu helayaa 2 ilaa 4 bilood oo dheeraad ah oo ElterngeldPlus ah (Partnerschaftsbonus).",
   "t.eg.anrechnung": "Grundsicherungsgeld iyo Kinderzuschlag, Elterngeld waxaa lagu xisaabiyaa dakhli. Waxaa ka dhaafan oo keliya inta aad kasbanaysay dhalashada ka hor, ugu badnaan 300 € (ElterngeldPlus 150 €).",
   "t.wohngeld.reform27": "Baarlamaanka Federaalka (Bundestag) wuxuu ansixiyay dib-u-habeyn kaalmada guryaha (Wohngeld) ee 2027. SoLo weli ma yaqaan qiimayaasha cusub. Sidaas darteed laga bilaabo Janaayo 2027 halkan waxaa ku qoran oo kaliya “suurtagal” lacagna lama muujiyo.",
-  "wgmax.reform27": "Laga bilaabo 2027 xadka ugu sarreeya iyo heerarka kirada (Mietenstufen) way isbeddeli karaan dib-u-habeynta kaalmada guryaha (Wohngeld) awgeed; SoLo weli ma yaqaan qiimayaasha cusub."
+  "wgmax.reform27": "Laga bilaabo 2027 xadka ugu sarreeya iyo heerarka kirada (Mietenstufen) way isbeddeli karaan dib-u-habeynta kaalmada guryaha (Wohngeld) awgeed; SoLo weli ma yaqaan qiimayaasha cusub.",
+  "t.wohngeld.reform27nein": "Baarlamaanka Federaalka (Bundestag) wuxuu ansixiyay dib-u-habeyn kaalmada guryaha (Wohngeld) ee 2027; SoLo weli ma yaqaan qiimayaasha cusub. Qiimeyntani waxay ku salaysan tahay qiimayaasha 2026.",
+  "t.wohngeld.stand2026": "Xadka iyo heerka kirada (Mietenstufe): xaaladda 2026.",
+  "t.wohngeld.reform27bald": "Haddii codsi go’aan laga gaaro oo kaliya 2027, laga bilaabo Janaayo 2027 qiimayaal cusub ayaa khuseeya (dib-u-habeynta kaalmada guryaha (Wohngeld))."
 }

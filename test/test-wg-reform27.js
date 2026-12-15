@@ -25,7 +25,17 @@ function regeln() {
     ck(`[wg-reform27-check] ${n}: nur „möglich“, Hinweis vorn, kein Betrag, kein „wahrscheinlich“-Text`, r.level === 'vielleicht' && keys(r)[0] === 'wohngeld.reform27' && !keys(r).some((k) => /^schaetz\./.test(k)) && !keys(r).includes('wohngeld.ja'), keys(r));
   }
   const hoch = Object.assign({}, S, { einkommen: [{ art: 'lohn', b: 6000, n: 3800, p: 1 }] });
-  ck('[wg-reform27-check] „eher nicht“ (Einkommen zu hoch) bleibt ab 2027 unverändert', wg(hoch, 2027.0).level === wg(hoch, 2026.9).level && wg(hoch, 2027.0).level === 'nein');
+  ck('[wg-reform27-check] „eher nicht“ (Einkommen zu hoch) bleibt „eher nicht“, aber mit Hinweis auf die Reform und „Stand 2026“', wg(hoch, 2027.0).level === 'nein' && keys(wg(hoch, 2027.0))[0] === 'wohngeld.reform27nein' && keys(wg(hoch, 2027.0)).includes('wohngeld.stand2026') && !keys(wg(hoch, 2026.9)).includes('wohngeld.reform27nein'), keys(wg(hoch, 2027.0)));
+  // Nachprüfung Fable PR #375 (A3)
+  ck('[wg-reform27-check] 2027: Grenze/Mietenstufe direkt danach mit „Stand 2026“', (() => { const k = keys(b); const i = k.findIndex((x) => /^wohngeld\.grenze/.test(x)); return i >= 0 && k[i + 1] === 'wohngeld.stand2026'; })(), keys(b));
+  ck('[wg-reform27-check] 2027: früheres „wahrscheinlich“ ohne „Grenzbereich“-Text (wohngeld.vielleicht)', !keys(b).includes('wohngeld.vielleicht'), keys(b));
+  ck('[wg-reform27-check] Dezember 2026: Vorab-Hinweis für Anträge, die erst 2027 entschieden werden (§ 41 Abs. 1 WoGG); Betrag bleibt', keys(wg(S, 2026 + 11 / 12)).includes('wohngeld.reform27bald') && keys(wg(S, 2026 + 11 / 12)).some((k) => /^schaetz\./.test(k)));
+  ck('[wg-reform27-check] Gegenprobe November 2026: kein Vorab-Hinweis', !keys(wg(S, 2026 + 10 / 12)).includes('wohngeld.reform27bald'));
+  // Wege-Vergleich: ab 2027 kein Vorrang des Wohngelds aus alten Werten
+  const P = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: 2600, ek1Netto: 2000, brutto: 2600, netto: 2000, miete: 900, heizkosten: 80, plz: '90419', mietstufe: '4', gebJahr: 1990, vermoegen: 0, bezug: {} };
+  const gg = (heute) => { const r = R.evaluate(Object.assign({}, P, { heute })); return [r.results.find((x) => x.id === 'ggeld'), r.wege && r.wege.lage]; };
+  ck('[wg-reform27-check] Vorbedingung 2026: Grundsicherungsgeld nachrangig (Vorrang Wohngeld/Kinderzuschlag)', gg(2026.5)[0].hl === 'vorrang', gg(2026.5)[1]);
+  ck('[wg-reform27-check] 2027: kein Vorrang aus alten Wohngeldwerten, beide Wege offen', gg(2027.0)[0].hl !== 'vorrang' && gg(2027.0)[1] === 'unklar', [gg(2027.0)[0].hl, gg(2027.0)[1]]);
   const bezug = Object.assign({}, S, { bezug: { grundsicherungsgeld: true } });
   ck('[wg-reform27-check] Ausschluss (Grundsicherungsgeld) bleibt ab 2027 unverändert', wg(bezug, 2027.0).level === 'nein');
 }
@@ -60,9 +70,9 @@ async function oberflaeche() {
 function texte() {
   const L = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', f), 'utf8'));
   const de = L('de.json'), ein = Object.assign({}, L('einfach/mietgrenze.json'));
-  for (const k of ['t.wohngeld.reform27', 'wgmax.reform27']) {
-    ck(`[wg-reform27-check] ${k}: Deutsch und Einfache Sprache`, typeof de[k] === 'string' && typeof ein[k] === 'string' && /Bundestag|2027/.test(de[k]));
-    for (const l of ['en', 'fr', 'tr', 'ar', 'fa', 'fa-AF', 'pl', 'ro', 'ru', 'uk', 'so', 'ps']) { const o = L(l + '.json'); ck(`[wg-reform27-check] ${k}: ${l} übersetzt, Amtsbegriff Wohngeld`, typeof o[k] === 'string' && o[k] !== de[k] && /Wohngeld/.test(o[k]) && /2027|۲۰۲۷/.test(o[k]), o[k]); }
+  for (const k of ['t.wohngeld.reform27', 'wgmax.reform27', 't.wohngeld.reform27nein', 't.wohngeld.stand2026', 't.wohngeld.reform27bald']) {
+    ck(`[wg-reform27-check] ${k}: Deutsch und Einfache Sprache`, typeof de[k] === 'string' && typeof ein[k] === 'string' && /Bundestag|2027|2026/.test(de[k]));
+    for (const l of ['en', 'fr', 'tr', 'ar', 'fa', 'fa-AF', 'pl', 'ro', 'ru', 'uk', 'so', 'ps']) { const o = L(l + '.json'); ck(`[wg-reform27-check] ${k}: ${l} übersetzt, Amtsbegriff Wohngeld`, typeof o[k] === 'string' && o[k] !== de[k] && (/Wohngeld/.test(o[k]) || k === 't.wohngeld.stand2026') && /202[67]|۲۰۲[۶۷]/.test(o[k]), o[k]); }
   }
 }
 
