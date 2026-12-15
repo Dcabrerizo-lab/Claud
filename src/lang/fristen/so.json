@@ -122,5 +122,15 @@
   "fri.push.kanal": "Muddooyin",
   "fri.feld.datum.pruefen": "Taariikhda warqadda (waxaa laga akhriyay warqadda, fadlan la barbar dhig warqadda)",
   "fri.eigen.vergangen": "Maalintani way dhaaftay. Fadlan hubi taariikhda.",
-  "fri.eigen.vergangenFrage": "Taariikhda {datum} way dhaaftay. Weli ma la kaydiyaa?"
+  "fri.eigen.vergangenFrage": "Taariikhda {datum} way dhaaftay. Weli ma la kaydiyaa?",
+  "fri.art.ein": "Diidmo (Einspruch) ka dhan ah go’aanka ({stelle})",
+  "fri.art.ein.t": "Hal bil laga bilaabo ogeysiinta. Diidmada (Einspruch) waa inay xafiiska gaartaa ka hor dhammaadka muddada.",
+  "fri.art.klageein": "Dacwad (Klage) ka dhan ah go’aanka diidmada (Einspruchsentscheidung) ({stelle})",
+  "fri.art.klageein.t": "Hal bil laga bilaabo ogeysiinta go’aanka diidmada (Einspruchsentscheidung). Dacwadda (Klage) waa inay gaartaa maxkamadda maaliyadda (Finanzgericht) ka hor dhammaadka muddada. Marka si rasmi ah loo gaarsiiyo, maalinta gaarsiinta ayaa la xisaabiyaa.",
+  "fri.art.klagebe": "Dacwad (Klage) ka dhan ah go’aanka ({stelle})",
+  "fri.art.klagebe.t": "Hal bil laga bilaabo ogeysiinta. Dacwadda (Klage) waa inay gaartaa maxkamadda ka hor dhammaadka muddada. Marka si rasmi ah loo gaarsiiyo, maalinta gaarsiinta ayaa la xisaabiyaa.",
+  "fri.feld.bekommen": "Warqadda la helay",
+  "fri.wort.zugang.t": "Waxaa laga xisaabiyay maalinta warqaddu timid. Haddii shaki jiro, warqadda ayaa ansax ah.",
+  "fri.aendern.gleich": "Dhammaadka muddada isma beddelo: {datum}.",
+  "fri.feld.bekommen.h": "Geli oo kaliya haddii warqaddu timid ka dib inta abka xisaabiyay. Kaydi caddayn (tusaale ahaan baqshadda taariikhda leh)."
 }

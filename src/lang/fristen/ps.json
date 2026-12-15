@@ -122,5 +122,15 @@
   "fri.push.kanal": "مودې",
   "fri.feld.datum.pruefen": "د لیک نېټه (له لیک څخه لوستل شوې، مهرباني وکړئ له لیک سره یې پرتله کړئ)",
   "fri.eigen.vergangen": "دا ورځ تېره شوې ده. مهرباني وکړئ نېټه وګورئ.",
-  "fri.eigen.vergangenFrage": "نېټه {datum} تېره شوې ده. بیا هم خوندي شي؟"
+  "fri.eigen.vergangenFrage": "نېټه {datum} تېره شوې ده. بیا هم خوندي شي؟",
+  "fri.art.ein": "پر پریکړې اعتراض (Einspruch) ({stelle})",
+  "fri.art.ein.t": "د خبرتیا څخه یوه میاشت. اعتراض (Einspruch) باید د مودې تر پایه دفتر ته ورسیږي.",
+  "fri.art.klageein": "د اعتراض پر پریکړې (Einspruchsentscheidung) دعوه (Klage) ({stelle})",
+  "fri.art.klageein.t": "د اعتراض د پریکړې (Einspruchsentscheidung) د خبرتیا څخه یوه میاشت. دعوه (Klage) باید د مودې تر پایه مالي محکمې (Finanzgericht) ته ورسیږي. په رسمي سپارلو کې د سپارلو ورځ حسابیږي.",
+  "fri.art.klagebe": "پر پریکړې دعوه (Klage) ({stelle})",
+  "fri.art.klagebe.t": "د خبرتیا څخه یوه میاشت. دعوه (Klage) باید د مودې تر پایه محکمې ته ورسیږي. په رسمي سپارلو کې د سپارلو ورځ حسابیږي.",
+  "fri.feld.bekommen": "لیک ترلاسه شو په",
+  "fri.wort.zugang.t": "د هغې ورځې څخه حساب شوی چې لیک رسیدلی. د شک په صورت کې لیک اعتبار لري.",
+  "fri.aendern.gleich": "د مودې پای همغسې پاتې کیږي: {datum}.",
+  "fri.feld.bekommen.h": "یوازې هغه وخت یې ولیکئ چې لیک تر هغه وروسته رسیدلی وي چې اپ یې حسابوي. یو ثبوت وساتئ (د بېلګې په توګه د نېټې لرونکی لفافه)."
 }

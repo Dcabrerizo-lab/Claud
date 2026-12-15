@@ -2398,12 +2398,22 @@ Ergebnis: Pflegegrad 2`;
     // Widerspruchsbescheid (Überschrift oben im Brief, BriefLesen.unterart): Für jede Stelle gibt es dagegen nur die Klage, keinen neuen Widerspruch
     // (§ 78 Abs. 1, § 87 Abs. 1 und 2 SGG: ein Monat nach Bekanntgabe des Widerspruchsbescheids; Verwaltungsgericht: § 74 VwGO;
     // gesetze-im-internet.de, Abruf 05.12.2026). Verkaufsprüfung Pflege 05.12.2026, Fund 1: Pflegekasse und „Andere Stelle“ zeigten „Widerspruch bis …“.
-    const wsb = !opt.einspruch && (opt.wsb === true || (typeof BriefLesen !== 'undefined' && BriefLesen.unterart && BriefLesen.unterart(opt.text || '') === 'wsb'));
+    // Nachprüfung Fable PR #377 (ernst): Einspruchsentscheidung unabhängig vom Weg erkennen (auch „Anderer Brief“, Finanzamt), sonst wurde sie
+    // über /Einspruch/ als Einspruch gespeichert. Widerspruchsbescheid nur, wenn es keine Einspruchsentscheidung ist.
+    const unterartText = typeof BriefLesen !== 'undefined' && BriefLesen.unterart ? BriefLesen.unterart(opt.text || '') : null;
+    // Kindergeld-Weg (opt.einspruch): meist Einspruch (AO); beim Kindergeld nach dem BKGG Widerspruch und Sozialgericht (§ 15 BKGG) – dann das Wort
+    // aus der Rechtsbehelfsbelehrung des Briefs (Nachprüfung Fable PR #377, Punkt 7). rb: Zeile mit der Frist, sonst der ganze Brieftext.
+    const rb = zeile || (opt.einspruch ? String(opt.text || '') : '');
+    const bkgg = !!opt.einspruch && /Widerspruch/i.test(rb) && !/Einspruch(?!sentscheidung)/i.test(rb);
+    const wsb = (!opt.einspruch || bkgg) && unterartText !== 'esb' && (opt.wsb === true || unterartText === 'wsb');
     // Einspruchsentscheidung der Familienkasse (Kindergeld, Abgabenordnung): kein neuer Einspruch (§ 348 Nr. 1 AO), nur die Klage beim Finanzgericht,
     // ein Monat nach Bekanntgabe (§ 44 Abs. 1, § 47 Abs. 1 FGO; gesetze-im-internet.de, Abruf 05.12.2026). Offener Einzelpunkt Verkaufsreife Pflege 05.12.2026.
-    const esb = !!opt.einspruch && (opt.esb === true || (typeof BriefLesen !== 'undefined' && BriefLesen.unterart && BriefLesen.unterart(opt.text || '') === 'esb'));
+    const esb = (!!opt.einspruch && opt.esb === true) || unterartText === 'esb';
     const ohneRb = typeof BriefLesen !== 'undefined' && BriefLesen.ohneBelehrung ? BriefLesen.ohneBelehrung(opt.text || '') : false;
-    const wort = wsb || esb ? 'klage' : opt.einspruch || /Einspruch/i.test(zeile) ? 'ein' : /Klage/i.test(zeile) && !/Widerspruch(?!s?bescheid)/i.test(zeile) ? 'klage' : 'wid';
+    // „Einspruchsentscheidung“ ist kein Einspruch; „Klage … Ein Widerspruch ist nicht zulässig“ ist Klage (Nachprüfung Fable PR #377, Test [fri-wort])
+    const ohneWid = /Widerspruch (ist )?nicht (zulässig|statthaft)|kein(en)? Widerspruch|Widerspruch findet nicht statt|ohne (ein )?Vorverfahren/i.test(rb);
+    const wort = wsb || esb ? 'klage' : bkgg ? 'wid' : opt.einspruch || /Einspruch(?!sentscheidung)/i.test(rb) ? 'ein'
+      : /Klage/i.test(rb) && (ohneWid || !/Widerspruch(?!s?bescheid)/i.test(rb)) ? 'klage' : 'wid';
     const feld = h('input', { type: 'date', id, class: opt.datum ? 'pp-erkannt' : null });
     if (opt.datum) feld.value = opt.datum;
     const aus = h('div', { 'aria-live': 'polite' });
@@ -2419,6 +2429,7 @@ Ergebnis: Pflegegrad 2`;
       if (d > heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.datum.zukunft', 'Dieses Datum liegt in der Zukunft. Bitte vergleiche es mit dem Brief und trag das richtige Datum ein.') })); return; }
       const f = Fristen.widerspruch({ datum: d });
       if (f.fristende < heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.mf.vorbei', 'Nach dieser Rechnung ist die Frist am {datum} abgelaufen. Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann es noch gehen. Frag schnell eine Beratungsstelle.', { datum: de(f.fristende) }) })); return; }
+      // Das Wort im Kopf wird mit „Frist merken“ gespeichert (Art ein/klageein/klagebe/klage/wid; Prüfrunde 6 F1, Test [fri-wort])
       const kopf = { wid: ['bp.wid.bis', 'Widerspruch bis {datum}'], ein: ['bp.ein.bis', 'Einspruch bis {datum}'], klage: ['bp.klage.bis', 'Klage bis {datum}'] }[wort];
       aus.append(h('div', { class: 'frist', role: 'note' },
         h('p', { class: 'frist-wann', text: tA(kopf[0], kopf[1], { datum: de(f.fristende) }) }),
@@ -2429,7 +2440,7 @@ Ergebnis: Pflegegrad 2`;
         wsb ? h('p', { class: 'pp-wsb-hilfe', text: tA('bp.wsb.hilfe', WSB_HILFE) }) : null,
         esb ? h('p', { class: 'pp-esb-hilfe', text: tA('bp.esb.hilfe', ESB_HILFE) }) : null,
         ohneRb ? rbFehlt() : null));
-      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: wsb || esb ? 'klage' : 'wid', stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
+      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: esb || (wort === 'klage' && /Einspruchsentscheidung/i.test(rb)) ? 'klageein' : wsb || (wort === 'klage' && /Widerspruchsbescheid/i.test(rb)) ? 'klage' : wort === 'klage' ? 'klagebe' : wort, stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
     };
     feld.addEventListener('input', () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); });
     const k = h('div', { class: 'pp-mf' },

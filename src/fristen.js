@@ -26,7 +26,7 @@
 //     tk / nk: Textschlüssel statt titel / notiz (Zweitprüfung 13.12.2026): Texte, die die App selbst erzeugt, werden sprachneutral
 //     gespeichert und erst beim Anzeigen in der aktuellen Sprache beschriftet (sonst sähe eine Beratungsstelle nach der Weitergabe den
 //     Titel z. B. auf Arabisch). Nur Schlüssel aus TK_ERLAUBT / NK_ERLAUBT (Schutz vor fremden Dateien), alles andere wird verworfen.
-//   eintrag = { art: 'wid'|'klage' (Klage gegen Widerspruchsbescheid)|'mit'|'anh'|'zahl'|'mb'|'vb'|'termin'|'frist'|'eigen', stelle: 'jc'|'sa'|'wg'|'fk'|'pk'|'vm'|'gericht'|'andere',
+//   eintrag = { art: 'wid'|'klage' (Klage gegen Widerspruchsbescheid)|'ein' (Einspruch)|'klageein' (Klage gegen Einspruchsentscheidung)|'klagebe' (Klage gegen Bescheid)|'mit'|'anh'|'zahl'|'mb'|'vb'|'termin'|'frist'|'eigen', stelle: 'jc'|'sa'|'wg'|'fk'|'pk'|'vm'|'gericht'|'andere',
 //               titel: (nur bei 'eigen', höchstens 60 Zeichen), bis: 'JJJJ-MM-TT' (fester Tag aus dem Brief, wird nie verschoben),
 //               basis: { datum, erhalten, zugang, frist: '1M'|'2W'|'14T', abBrief: true (Frist läuft ab Briefdatum) } (zum Rechnen), quelle: 'brief'|'bescheid'|… (a–z),
 //               schluessel: eigener Dublettenschlüssel /^[a-z0-9-]{1,40}$/ (z. B. 'ks-2027-05-31') }
@@ -34,9 +34,13 @@
 var FristenOrdner = (function () {
   'use strict';
   var RE_TAG = /^\d{4}-\d\d-\d\d$/;
-  var ARTEN = ['wid', 'klage', 'mit', 'anh', 'zahl', 'mb', 'vb', 'termin', 'frist', 'eigen'];
-  // 'klage': Klage gegen einen Widerspruchsbescheid (§ 87 SGG, § 74 VwGO): gleiche Rechnung wie 'wid' (Bekanntgabe, ein Monat), anderes Wort
-  function wieWid(a) { return a === 'wid' || a === 'klage'; }
+  var ARTEN = ['wid', 'klage', 'ein', 'klageein', 'klagebe', 'mit', 'anh', 'zahl', 'mb', 'vb', 'termin', 'frist', 'eigen'];
+  // 'klage': Klage gegen einen Widerspruchsbescheid (§ 87 SGG, § 74 VwGO): gleiche Rechnung wie 'wid' (Bekanntgabe, ein Monat), anderes Wort.
+  // Prüfrunde 6 F1 (Fehlerart „Wort des Rechtsbehelfs geht beim Speichern verloren“): das Wort aus dem Kopf der Brief-Seite wird mitgespeichert –
+  // 'ein': Einspruch (Kindergeld, Familienkasse; § 347, § 355 Abs. 1 AO); 'klageein': Klage gegen die Einspruchsentscheidung (Finanzgericht,
+  // § 44 Abs. 1, § 47 Abs. 1 FGO); 'klagebe': Klage gegen den Bescheid ohne Vorverfahren (z. B. Wohngeld in Ländern ohne Widerspruch, § 74 Abs. 1
+  // Satz 2 VwGO). Gleiche Rechnung wie 'wid' (4. Tag § 122 Abs. 2 Nr. 1 AO bzw. § 37 Abs. 2 SGB X, ein Monat). Test [fri-wort].
+  function wieWid(a) { return a === 'wid' || a === 'klage' || a === 'ein' || a === 'klageein' || a === 'klagebe'; }
   var STELLEN = ['jc', 'sa', 'wg', 'fk', 'pk', 'vm', 'gericht', 'andere'];
   var WORTE = ['fest', 'gerechnet', 'ungefaehr', 'offen'];
   // Erlaubte Textschlüssel für tk (Titel) und nk (Notiz). Neue Schlüssel hier eintragen (und in ALT_TEXTE, falls es schon
@@ -194,7 +198,14 @@ var FristenOrdner = (function () {
   }
   // Ein Eintrag gegen feste Listen prüfen (aus art, stelle, wort werden Textschlüssel gebildet); Ende neu rechnen
   function eintragSauber(x) {
-    if (!x || typeof x !== 'object' || ARTEN.indexOf(x.art) < 0) return null;
+    if (!x || typeof x !== 'object') return null;
+    // Weitergabe (src/weitergabe.js fristenRueckfall): art2/stelle2 tragen die neue Art, art/stelle den Rückfall für ältere Fassungen
+    if (typeof x.art2 === 'string' && ARTEN.indexOf(x.art2) >= 0) x = Object.assign({}, x, { art: x.art2, stelle: STELLEN.indexOf(x.stelle2) >= 0 ? x.stelle2 : null });
+    // Unbekannte Art (z. B. aus einer neueren Fassung) mit gültigem Ende: als Frist mit festem Tag behalten statt verwerfen (Nachprüfung Fable PR #377)
+    if (typeof x.art === 'string' && ARTEN.indexOf(x.art) < 0 && /^[a-z][a-z0-9-]{0,23}$/.test(x.art) && gueltigerTag(x.bis)) {
+      x = { id: x.id, art: 'frist', titel: x.titel, basis: { fest: x.bis }, quelle: x.quelle, erledigt: x.erledigt, spaeter: x.spaeter, neu: x.neu, notiz: x.notiz, schluessel: x.schluessel };
+    }
+    if (ARTEN.indexOf(x.art) < 0) return null;
     var b = x.basis && typeof x.basis === 'object' ? x.basis : {};
     var e = {
       id: typeof x.id === 'string' && /^[a-z0-9]{1,16}$/.test(x.id) ? x.id : neueId(),
@@ -481,9 +492,11 @@ var FristenOrdner = (function () {
     var art = el('article', 'fri-e'); art.id = 'fri-' + e.id;
     var kopf = el('h3', 'fri-titel', titelVon(e)); kopf.setAttribute('data-eingabe', ''); art.appendChild(kopf); // Name von Nutzern: Notumbruch überlanger Wörter erlaubt (tools/bildvergleich.js)
     var z = el('p', 'fri-bis');
-    var w = el('span', 'pill ' + PILL[e.wort], t('fri.wort.' + e.wort)); w.title = t('fri.wort.' + e.wort + '.t');
+    // Abzeichen „Gerechnet“: aus dem Tag, an dem der Brief kam (Zugang/Erhalt), oder aus dem Datum des Briefs (Prüfrunde 6 F3)
+    var wt = wortErklaerung(e);
+    var w = el('span', 'pill ' + PILL[e.wort], t('fri.wort.' + e.wort)); w.title = t(wt);
     if (e.bis) { var bb = el('b', null, t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) })); z.appendChild(bb); z.appendChild(document.createTextNode(' ')); }
-    z.appendChild(w); z.appendChild(el('span', 'small muted fri-wort-t', ' ' + t('fri.wort.' + e.wort + '.t'))); art.appendChild(z); // Abzeichen gleich erklärt (UX-Audit B)
+    z.appendChild(w); z.appendChild(el('span', 'small muted fri-wort-t', ' ' + t(wt))); art.appendChild(z); // Abzeichen gleich erklärt (UX-Audit B)
     if (e.art !== 'eigen') art.appendChild(el('p', 'small', t(widOffen(e) ? 'fri.wid.offen' : 'fri.art.' + e.art + '.t')));
     if (e.art === 'wid' && e.stelle === 'wg') art.appendChild(el('p', 'small', t('fri.wid.wg')));
     var nz = notizVon(e); if (nz) art.appendChild(el('p', 'small fri-notiz', nz)); // nur als Text
@@ -494,7 +507,7 @@ var FristenOrdner = (function () {
       if (e.wort !== 'fest' && e.wort !== 'offen') d.appendChild(el('p', null, rechnungText(e)));
       else if (e.wort === 'fest') d.appendChild(el('p', null, t('fri.rechnung.fest')));
       if (e.wort === 'gerechnet' || e.wort === 'ungefaehr') d.appendChild(el('p', 'small', t('fri.rechnung.feiertag')));
-      if (['wid', 'mit', 'anh', 'mb', 'vb'].indexOf(e.art) >= 0) d.appendChild(el('p', 'small', t('fri.eingang')));
+      if (['wid', 'ein', 'mit', 'anh', 'mb', 'vb'].indexOf(e.art) >= 0) d.appendChild(el('p', 'small', t('fri.eingang')));
       if (wieWid(e.art)) d.appendChild(el('p', 'small', t('fri.belehrung')));
       art.appendChild(d);
     }
@@ -515,22 +528,35 @@ var FristenOrdner = (function () {
     art.appendChild(btns);
     return art;
   }
+  function wortErklaerung(e) {
+    var b = e.basis || {};
+    var abAnkunft = e.wort === 'gerechnet' && ((wieWid(e.art) && b.zugang) || ((e.art === 'mb' || e.art === 'vb') && b.zugang) || ((e.art === 'mit' || e.art === 'anh') && !b.abBrief && b.erhalten));
+    return abAnkunft ? 'fri.wort.zugang.t' : 'fri.wort.' + e.wort + '.t';
+  }
   // „Datum ändern“: je nach Art das Datum, aus dem gerechnet wird, oder der feste Tag
   function aendernForm(art, e, ausloeser) {
     var alt = art.querySelector('form'); if (alt) { alt.remove(); ausloeser.setAttribute('aria-expanded', 'false'); return; }
     ausloeser.setAttribute('aria-expanded', 'true');
-    var b = e.basis, feld = e.wort === 'fest' || ['zahl', 'termin', 'frist', 'eigen'].indexOf(e.art) >= 0 ? 'fest' : wieWid(e.art) || b.abBrief ? 'datum' : (e.art === 'mb' || e.art === 'vb') ? 'zugang' : 'erhalten';
+    // Prüfrunde 6 F3 (Fehlerart „stiller Nicht-Effekt“): angeboten wird genau das Datum, aus dem gerechnet wird. Bei Bescheiden mit Zugangstag
+    // (bekanntgabe nimmt zugang vor datum) ist das der Tag, an dem der Brief kam – vorher wurde „Datum des Briefs“ geändert und nicht verwendet.
+    var b = e.basis, feld = e.wort === 'fest' || ['zahl', 'termin', 'frist', 'eigen'].indexOf(e.art) >= 0 ? 'fest' : wieWid(e.art) ? (b.zugang ? 'zugang' : 'datum') : b.abBrief ? 'datum' : (e.art === 'mb' || e.art === 'vb') ? 'zugang' : 'erhalten';
     var f = el('form', 'fri-form'); f.setAttribute('novalidate', '');
-    var id = 'friAendern-' + e.id, l = el('label', null, t(feld === 'fest' ? 'fri.eigen.bis' : 'fri.feld.' + feld)); l.htmlFor = id;
+    var id = 'friAendern-' + e.id, l = el('label', null, t(feld === 'fest' ? 'fri.eigen.bis' : wieWid(e.art) && feld === 'zugang' ? 'fri.feld.bekommen' : 'fri.feld.' + feld)); l.htmlFor = id;
     var i = el('input'); i.type = 'date'; i.id = id; i.value = b[feld] || (feld === 'fest' ? e.bis || '' : '');
     var s = el('button', 'btn klein', t('fri.speichern')); s.type = 'submit';
     var m = el('p', 'msg'); m.setAttribute('role', 'status');
-    f.appendChild(l); f.appendChild(i); f.appendChild(s); f.appendChild(m);
+    f.appendChild(l);
+    // „Brief bekommen am“: nur eintragen, wenn der Brief später ankam als vermutet; Beleg aufheben (Nachprüfung Fable PR #377, Punkt 8)
+    if (wieWid(e.art) && feld === 'zugang') { var hz = el('p', 'small hint fri-bekommen-h', t('fri.feld.bekommen.h')); hz.id = id + '-h'; i.setAttribute('aria-describedby', hz.id); f.appendChild(hz); }
+    f.appendChild(i); f.appendChild(s); f.appendChild(m);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!gueltigerTag(i.value)) { if (window.Bausteine) Bausteine.feldFehler(i, t('fri.eigen.fehlt')); else { m.textContent = t('fri.eigen.fehlt'); i.focus(); } return; } // Fehler am Feld (GOV.UK)
       var x = findeId(e.id); if (!x) return;
+      var vorher = x.bis;
       x.basis[feld] = i.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
+      // Ändert sich das Ende nicht (z. B. derselbe Tag), sagt die App es, statt still zu schließen (Prüfrunde 6 F3, Test [fri-aendern-wirkt])
+      if (vorher && r.bis === vorher) { aendern(); var nf = $('fri-' + e.id); if (nf) { var mm = el('p', 'msg fri-gleich', t('fri.aendern.gleich', { datum: datumText(r.bis) })); mm.setAttribute('role', 'status'); nf.appendChild(mm); } return; }
       aendern(); var neu = $('fri-' + e.id); var h3 = neu && neu.querySelector('h3'); if (h3) { h3.setAttribute('tabindex', '-1'); h3.focus(); }
     });
     // Direkt unter die eigene Knopfzeile (Eltern des Auslösers): art.querySelector('.btns') fand auch verschachtelte Knopfzeilen

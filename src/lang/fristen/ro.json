@@ -122,5 +122,15 @@
   "fri.push.kanal": "Termene",
   "fri.feld.datum.pruefen": "Data scrisorii (citită din scrisoare, de comparat cu scrisoarea)",
   "fri.eigen.vergangen": "Această zi a trecut deja. Verifică data.",
-  "fri.eigen.vergangenFrage": "Data {datum} este în trecut. Se salvează totuși?"
+  "fri.eigen.vergangenFrage": "Data {datum} este în trecut. Se salvează totuși?",
+  "fri.art.ein": "Contestație (Einspruch) împotriva deciziei ({stelle})",
+  "fri.art.ein.t": "O lună de la comunicare. Contestația (Einspruch) trebuie să ajungă la instituție până la sfârșitul termenului.",
+  "fri.art.klageein": "Acțiune în instanță (Klage) împotriva deciziei asupra contestației (Einspruchsentscheidung) ({stelle})",
+  "fri.art.klageein.t": "O lună de la comunicarea deciziei asupra contestației (Einspruchsentscheidung). Acțiunea (Klage) trebuie să ajungă la instanța fiscală (Finanzgericht) până la sfârșitul termenului. La comunicarea formală contează ziua comunicării.",
+  "fri.art.klagebe": "Acțiune în instanță (Klage) împotriva deciziei ({stelle})",
+  "fri.art.klagebe.t": "O lună de la comunicare. Acțiunea (Klage) trebuie să ajungă la instanță până la sfârșitul termenului. La comunicarea formală contează ziua comunicării.",
+  "fri.feld.bekommen": "Scrisoare primită la",
+  "fri.wort.zugang.t": "Calculat din ziua în care a sosit scrisoarea. În caz de îndoială, contează scrisoarea.",
+  "fri.aendern.gleich": "Sfârșitul termenului rămâne același: {datum}.",
+  "fri.feld.bekommen.h": "Completează doar dacă scrisoarea a sosit mai târziu decât calculează aplicația. Păstrează o dovadă (de exemplu plicul cu data)."
 }
