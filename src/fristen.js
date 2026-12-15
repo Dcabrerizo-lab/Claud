@@ -198,7 +198,14 @@ var FristenOrdner = (function () {
   }
   // Ein Eintrag gegen feste Listen prüfen (aus art, stelle, wort werden Textschlüssel gebildet); Ende neu rechnen
   function eintragSauber(x) {
-    if (!x || typeof x !== 'object' || ARTEN.indexOf(x.art) < 0) return null;
+    if (!x || typeof x !== 'object') return null;
+    // Weitergabe (src/weitergabe.js fristenRueckfall): art2/stelle2 tragen die neue Art, art/stelle den Rückfall für ältere Fassungen
+    if (typeof x.art2 === 'string' && ARTEN.indexOf(x.art2) >= 0) x = Object.assign({}, x, { art: x.art2, stelle: STELLEN.indexOf(x.stelle2) >= 0 ? x.stelle2 : null });
+    // Unbekannte Art (z. B. aus einer neueren Fassung) mit gültigem Ende: als Frist mit festem Tag behalten statt verwerfen (Nachprüfung Fable PR #377)
+    if (typeof x.art === 'string' && ARTEN.indexOf(x.art) < 0 && /^[a-z][a-z0-9-]{0,23}$/.test(x.art) && gueltigerTag(x.bis)) {
+      x = { id: x.id, art: 'frist', titel: x.titel, basis: { fest: x.bis }, quelle: x.quelle, erledigt: x.erledigt, spaeter: x.spaeter, neu: x.neu, notiz: x.notiz, schluessel: x.schluessel };
+    }
+    if (ARTEN.indexOf(x.art) < 0) return null;
     var b = x.basis && typeof x.basis === 'object' ? x.basis : {};
     var e = {
       id: typeof x.id === 'string' && /^[a-z0-9]{1,16}$/.test(x.id) ? x.id : neueId(),
@@ -538,7 +545,10 @@ var FristenOrdner = (function () {
     var i = el('input'); i.type = 'date'; i.id = id; i.value = b[feld] || (feld === 'fest' ? e.bis || '' : '');
     var s = el('button', 'btn klein', t('fri.speichern')); s.type = 'submit';
     var m = el('p', 'msg'); m.setAttribute('role', 'status');
-    f.appendChild(l); f.appendChild(i); f.appendChild(s); f.appendChild(m);
+    f.appendChild(l);
+    // „Brief bekommen am“: nur eintragen, wenn der Brief später ankam als vermutet; Beleg aufheben (Nachprüfung Fable PR #377, Punkt 8)
+    if (wieWid(e.art) && feld === 'zugang') { var hz = el('p', 'small hint fri-bekommen-h', t('fri.feld.bekommen.h')); hz.id = id + '-h'; i.setAttribute('aria-describedby', hz.id); f.appendChild(hz); }
+    f.appendChild(i); f.appendChild(s); f.appendChild(m);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!gueltigerTag(i.value)) { if (window.Bausteine) Bausteine.feldFehler(i, t('fri.eigen.fehlt')); else { m.textContent = t('fri.eigen.fehlt'); i.focus(); } return; } // Fehler am Feld (GOV.UK)

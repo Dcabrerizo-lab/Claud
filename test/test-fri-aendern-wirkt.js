@@ -35,6 +35,9 @@ const FAELLE = [
     b.click(); await K.warte(30);
     let f = art.querySelector('form'), lab = f.querySelector('label').textContent, inp = f.querySelector('input');
     ck(`[fri-aendern-wirkt] ${name}: Feld ist das Datum, aus dem gerechnet wird (${feldKey})`, lab === DE[feldKey], [lab, DE[feldKey]]);
+    // Nachprüfung Fable PR #377, Punkt 8: Hinweis am Feld „Brief bekommen am“ (nur eintragen, wenn später angekommen; Beleg aufheben)
+    const hz = f.querySelector('.fri-bekommen-h');
+    ck(`[fri-aendern-wirkt] ${name}: Hinweis am Feld nur bei „Brief bekommen am“`, feldKey === 'fri.feld.bekommen' ? !!hz && hz.textContent === DE['fri.feld.bekommen.h'] && f.querySelector('input').getAttribute('aria-describedby') === hz.id : !hz);
     // gleicher Tag → Meldung „bleibt gleich“
     const alt = inp.value;
     if (alt) {

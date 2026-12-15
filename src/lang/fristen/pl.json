@@ -131,5 +131,6 @@
   "fri.art.klagebe.t": "Jeden miesiąc od doręczenia. Skarga (Klage) musi dotrzeć do sądu przed końcem terminu. Przy formalnym doręczeniu liczy się dzień doręczenia.",
   "fri.feld.bekommen": "List otrzymano dnia",
   "fri.wort.zugang.t": "Obliczono od dnia, w którym list dotarł. W razie wątpliwości obowiązuje list.",
-  "fri.aendern.gleich": "Koniec terminu pozostaje bez zmian: {datum}."
+  "fri.aendern.gleich": "Koniec terminu pozostaje bez zmian: {datum}.",
+  "fri.feld.bekommen.h": "Wpisz tylko wtedy, gdy list dotarł później, niż liczy aplikacja. Zachowaj dowód (na przykład kopertę z datą)."
 }

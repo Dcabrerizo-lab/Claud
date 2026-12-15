@@ -131,5 +131,6 @@
   "fri.art.klagebe.t": "Ein Monat ab Bekanntgabe. Die Klage muss bis zum Ende der Frist beim Gericht sein. Bei förmlicher Zustellung zählt der Tag der Zustellung.",
   "fri.feld.bekommen": "Brief bekommen am",
   "fri.wort.zugang.t": "Aus dem Tag ausgerechnet, an dem der Brief angekommen ist. Im Zweifel gilt der Brief.",
-  "fri.aendern.gleich": "Das Ende der Frist bleibt gleich: {datum}."
+  "fri.aendern.gleich": "Das Ende der Frist bleibt gleich: {datum}.",
+  "fri.feld.bekommen.h": "Nur eintragen, wenn der Brief später ankam, als die App rechnet. Einen Beleg aufheben (zum Beispiel den Umschlag mit Datum)."
 }

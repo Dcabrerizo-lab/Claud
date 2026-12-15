@@ -5,6 +5,8 @@
 // Pflegekasse …): Wort im Kopf der Brief-Seite lesen → „Frist merken“ → dasselbe Wort am Anfang in Meldung, Mein Ordner (Fristen), Kachel
 // „Nächste Frist“ (FristenOrdner.stand), Liste für Klient/Fallliste (offeneTexte) und auf Englisch; Klage nach Einspruchsentscheidung nennt die
 // Einspruchsentscheidung, nach Widerspruchsbescheid den Widerspruchsbescheid. Gegenprobe: abgelaufener Bescheid → kein „Frist merken“.
+// Nachprüfung Fable PR #377: Kopf UND Speicher gegen eine erwartete Art je Brief (Finanzamt-/Familienkasse-Einspruchsentscheidung, „Klage … Widerspruch
+// nicht zulässig“, Kindergeld nach dem BKGG, Wohngeld Bayern). [fri-wort-alt]: Weitergabe an ältere Fassungen (Rückfall art 'wid' + art2).
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-fri-wort.js
 'use strict';
 const K = require('./kette-hilfe.js');
@@ -13,12 +15,19 @@ const vis = (e) => { while (e && e.nodeType === 1) { if (e.hidden) return false;
 const tag = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
 const D = tag(-3);
 const BRIEFE = [
-  ['Kindergeld-Ablehnung (Einspruch)', `Bundesagentur für Arbeit\nFamilienkasse Bayern Nord\n\nDatum: ${D}\n\nBescheid über die Ablehnung des Kindergeldes\n\nIhr Antrag auf Kindergeld für Ihr Kind Lena wird abgelehnt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Einspruch eingelegt werden.`, 'Einspruch', /^Einspruch/, /^Objection/],
-  ['Kindergeld-Einspruchsentscheidung (Klage Finanzgericht)', `Bundesagentur für Arbeit\nFamilienkasse Bayern Nord\n\nDatum: ${D}\n\nEinspruchsentscheidung\n\nIhr Einspruch vom 02.11.2026 gegen die Aufhebung der Festsetzung des Kindergeldes wird als unbegründet zurückgewiesen.\n\nRechtsbehelfsbelehrung\nGegen diese Entscheidung kann innerhalb eines Monats nach Bekanntgabe Klage beim Finanzgericht Nürnberg erhoben werden.`, 'Klage', /^Klage gegen die Einspruchsentscheidung/, /^Lawsuit \(Klage\) against the objection decision/],
-  ['Jobcenter-Bescheid (Widerspruch)', `Jobcenter Erlangen-Höchstadt\n\nDatum: ${D}\n\nÄnderungsbescheid\n\nIhre Leistungen werden neu festgesetzt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.`, 'Widerspruch', /^Widerspruch/, /^Objection|^Widerspruch|^Appeal/],
-  ['Jobcenter-Widerspruchsbescheid (Klage Sozialgericht)', `Jobcenter Erlangen-Höchstadt\n\nDatum: ${D}\n\nWiderspruchsbescheid\n\nIhr Widerspruch wird zurückgewiesen.\n\nRechtsbehelfsbelehrung\nGegen diesen Widerspruchsbescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht Nürnberg erhoben werden.`, 'Klage', /^Klage gegen den Widerspruchsbescheid/, /Klage/],
-  ['Pflegekasse-Bescheid (Widerspruch)', `AOK Bayern – Die Gesundheitskasse\nPflegekasse\n\nDatum: ${D}\n\nBescheid über Leistungen der Pflegeversicherung\n\nWir haben den Pflegegrad 2 festgestellt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.`, 'Widerspruch', /^Widerspruch/, /^Objection|^Widerspruch|^Appeal/],
-  ['Brief einer anderen Stelle, nur Klage (ohne Vorverfahren)', `Landratsamt Musterkreis\n\nDatum: ${D}\n\nBescheid\n\nIhr Antrag wird abgelehnt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Bayerischen Verwaltungsgericht Ansbach erhoben werden.`, 'Klage', /^Klage/, /Klage/]
+  ['Kindergeld-Ablehnung (Einspruch)', `Bundesagentur für Arbeit\nFamilienkasse Bayern Nord\n\nDatum: ${D}\n\nBescheid über die Ablehnung des Kindergeldes\n\nIhr Antrag auf Kindergeld für Ihr Kind Lena wird abgelehnt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Einspruch eingelegt werden.`, 'Einspruch', /^Einspruch/, /^Objection/, 'ein'],
+  ['Kindergeld-Einspruchsentscheidung (Klage Finanzgericht)', `Bundesagentur für Arbeit\nFamilienkasse Bayern Nord\n\nDatum: ${D}\n\nEinspruchsentscheidung\n\nIhr Einspruch vom 02.11.2026 gegen die Aufhebung der Festsetzung des Kindergeldes wird als unbegründet zurückgewiesen.\n\nRechtsbehelfsbelehrung\nGegen diese Entscheidung kann innerhalb eines Monats nach Bekanntgabe Klage beim Finanzgericht Nürnberg erhoben werden.`, 'Klage', /^Klage gegen die Einspruchsentscheidung/, /^Lawsuit \(Klage\) against the objection decision/, 'klageein'],
+  ['Jobcenter-Bescheid (Widerspruch)', `Jobcenter Erlangen-Höchstadt\n\nDatum: ${D}\n\nÄnderungsbescheid\n\nIhre Leistungen werden neu festgesetzt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.`, 'Widerspruch', /^Widerspruch/, /^Objection|^Widerspruch|^Appeal/, 'wid'],
+  ['Jobcenter-Widerspruchsbescheid (Klage Sozialgericht)', `Jobcenter Erlangen-Höchstadt\n\nDatum: ${D}\n\nWiderspruchsbescheid\n\nIhr Widerspruch wird zurückgewiesen.\n\nRechtsbehelfsbelehrung\nGegen diesen Widerspruchsbescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Sozialgericht Nürnberg erhoben werden.`, 'Klage', /^Klage gegen den Widerspruchsbescheid/, /Klage/, 'klage'],
+  ['Pflegekasse-Bescheid (Widerspruch)', `AOK Bayern – Die Gesundheitskasse\nPflegekasse\n\nDatum: ${D}\n\nBescheid über Leistungen der Pflegeversicherung\n\nWir haben den Pflegegrad 2 festgestellt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.`, 'Widerspruch', /^Widerspruch/, /^Objection|^Widerspruch|^Appeal/, 'wid'],
+  ['Brief einer anderen Stelle, nur Klage (ohne Vorverfahren)', `Landratsamt Musterkreis\n\nDatum: ${D}\n\nBescheid\n\nIhr Antrag wird abgelehnt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage beim Bayerischen Verwaltungsgericht Ansbach erhoben werden.`, 'Klage', /^Klage/, /Klage/, 'klagebe'],
+  // Nachprüfung Fable PR #377 (ernst): Einspruchsentscheidung über „Anderer Brief“ (Finanzamt) und der Familienkasse mit anderem Wortlaut;
+  // „Klage … Ein Widerspruch ist nicht zulässig“ → Klage; Kindergeld nach dem BKGG mit Widerspruch → Widerspruch (Sozialgericht)
+  ['Finanzamt-Einspruchsentscheidung (Anderer Brief)', `Finanzamt Erlangen\n\nDatum: ${D}\n\nEinspruchsentscheidung\n\nDer Einspruch vom 02.11.2026 gegen den Einkommensteuerbescheid 2025 wird als unbegründet zurückgewiesen.\n\nRechtsbehelfsbelehrung\nGegen diese Einspruchsentscheidung kann innerhalb eines Monats nach Bekanntgabe Klage beim Finanzgericht Nürnberg erhoben werden.`, 'Klage', /^Klage gegen die Einspruchsentscheidung/, /Klage/, 'klageein'],
+  ['Familienkasse-Einspruchsentscheidung (anderer Wortlaut)', `Familienkasse Bayern Nord\n\nDatum: ${D}\n\nEinspruchsentscheidung\n\nDer Einspruch wird als unbegründet zurückgewiesen.\n\nRechtsbehelfsbelehrung\nSie können gegen diese Entscheidung Klage erheben. Die Frist für die Erhebung der Klage beträgt einen Monat. Sie beginnt mit Ablauf des Tages, an dem Ihnen die Einspruchsentscheidung bekannt gegeben worden ist.`, 'Klage', /^Klage gegen die Einspruchsentscheidung/, /Klage/, 'klageein'],
+  ['Rentenversicherung „Klage … Widerspruch nicht zulässig“', `Deutsche Rentenversicherung\n\nDatum: ${D}\n\nBescheid\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Klage erhoben werden. Ein Widerspruch ist nicht zulässig.`, 'Klage', /^Klage gegen den Bescheid/, /Klage/, 'klagebe'],
+  ['Kindergeld nach dem BKGG (Widerspruch, Sozialgericht)', `Bundesagentur für Arbeit\nFamilienkasse Bayern Nord\n\nDatum: ${D}\n\nBescheid über die Ablehnung des Kindergeldes nach dem Bundeskindergeldgesetz\n\nIhr Antrag auf Kindergeld wird abgelehnt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.`, 'Widerspruch', /^Widerspruch/, /^Objection|^Widerspruch|^Appeal/, 'wid'],
+  ['Wohngeld Bayern „entweder Widerspruch oder Klage“', `Landratsamt Erlangen-Höchstadt\nWohngeldstelle\n\nDatum: ${D}\n\nBescheid\n\nIhr Antrag wird abgelehnt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe entweder Widerspruch eingelegt oder unmittelbar Klage erhoben werden.`, 'Widerspruch', /^Widerspruch/, /^Objection|^Widerspruch|^Appeal/, 'wid']
 ];
 
 async function brief(s, text) {
@@ -32,7 +41,7 @@ const kopfWort = (s) => { const k = [...s.d.querySelectorAll('#v-briefe .frist-w
 const merken = (s) => [...s.d.querySelectorAll('#v-briefe button')].filter(vis).find((b) => /^Frist merken$/.test(b.textContent.trim()));
 
 (async () => {
-  for (const [name, text, wort, titelDe, titelEn] of BRIEFE) {
+  for (const [name, text, wort, titelDe, titelEn, artSoll] of BRIEFE) {
     const mem = { 'lotse.ack': '1' };
     const s = K.seite(mem, { fassung: 'start', breite: 1280 }); await K.warte(250);
     await brief(s, text);
@@ -44,6 +53,9 @@ const merken = (s) => [...s.d.querySelectorAll('#v-briefe button')].filter(vis).
     const box = mk.parentElement; mk.click(); await K.warte(150);
     const meldung = (box.textContent || '').replace(/\s+/g, ' ');
     const F = s.w.FristenOrdner, st = F.stand(), of = F.offeneTexte();
+    // Speicher gegen die erwartete Art (nicht nur Kopf = Speicher; Nachprüfung Fable PR #377)
+    const gespeichert = (() => { try { return JSON.parse(mem['lotse.fristliste']).e.map((e) => e.art); } catch (e) { return ['?']; } })();
+    ck(`[fri-wort] ${name}: gespeicherte Art ist „${artSoll}“`, gespeichert.length === 1 && gespeichert[0] === artSoll, gespeichert);
     ck(`[fri-wort] ${name}: Meldung nach „Frist merken“ nennt „${wort}“`, new RegExp(wort).test(meldung) && titelDe.test(st.titel), [meldung.slice(0, 160)]);
     ck(`[fri-wort] ${name}: Kachel „Nächste Frist“ (Titel) beginnt mit dem Wort`, titelDe.test(st.titel), st.titel);
     ck(`[fri-wort] ${name}: Liste für Klient/Fallliste beginnt mit dem Wort`, of.length === 1 && titelDe.test(of[0].text), of.map((x) => x.text));

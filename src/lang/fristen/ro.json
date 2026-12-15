@@ -131,5 +131,6 @@
   "fri.art.klagebe.t": "O lună de la comunicare. Acțiunea (Klage) trebuie să ajungă la instanță până la sfârșitul termenului. La comunicarea formală contează ziua comunicării.",
   "fri.feld.bekommen": "Scrisoare primită la",
   "fri.wort.zugang.t": "Calculat din ziua în care a sosit scrisoarea. În caz de îndoială, contează scrisoarea.",
-  "fri.aendern.gleich": "Sfârșitul termenului rămâne același: {datum}."
+  "fri.aendern.gleich": "Sfârșitul termenului rămâne același: {datum}.",
+  "fri.feld.bekommen.h": "Completați doar dacă scrisoarea a sosit mai târziu decât calculează aplicația. Păstrați o dovadă (de exemplu plicul cu data)."
 }

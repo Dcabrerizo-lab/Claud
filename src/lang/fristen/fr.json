@@ -131,5 +131,6 @@
   "fri.art.klagebe.t": "Un mois à compter de la notification. Le recours (Klage) doit parvenir au tribunal avant la fin du délai. En cas de notification formelle, le jour de la remise compte.",
   "fri.feld.bekommen": "Lettre reçue le",
   "fri.wort.zugang.t": "Calculé à partir du jour où la lettre est arrivée. En cas de doute, la lettre fait foi.",
-  "fri.aendern.gleich": "La fin du délai reste la même : {datum}."
+  "fri.aendern.gleich": "La fin du délai reste la même : {datum}.",
+  "fri.feld.bekommen.h": "À remplir seulement si la lettre est arrivée plus tard que le calcul de l’application. Garder une preuve (par exemple l’enveloppe datée)."
 }

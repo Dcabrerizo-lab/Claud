@@ -2398,12 +2398,22 @@ Ergebnis: Pflegegrad 2`;
     // Widerspruchsbescheid (Überschrift oben im Brief, BriefLesen.unterart): Für jede Stelle gibt es dagegen nur die Klage, keinen neuen Widerspruch
     // (§ 78 Abs. 1, § 87 Abs. 1 und 2 SGG: ein Monat nach Bekanntgabe des Widerspruchsbescheids; Verwaltungsgericht: § 74 VwGO;
     // gesetze-im-internet.de, Abruf 05.12.2026). Verkaufsprüfung Pflege 05.12.2026, Fund 1: Pflegekasse und „Andere Stelle“ zeigten „Widerspruch bis …“.
-    const wsb = !opt.einspruch && (opt.wsb === true || (typeof BriefLesen !== 'undefined' && BriefLesen.unterart && BriefLesen.unterart(opt.text || '') === 'wsb'));
+    // Nachprüfung Fable PR #377 (ernst): Einspruchsentscheidung unabhängig vom Weg erkennen (auch „Anderer Brief“, Finanzamt), sonst wurde sie
+    // über /Einspruch/ als Einspruch gespeichert. Widerspruchsbescheid nur, wenn es keine Einspruchsentscheidung ist.
+    const unterartText = typeof BriefLesen !== 'undefined' && BriefLesen.unterart ? BriefLesen.unterart(opt.text || '') : null;
+    // Kindergeld-Weg (opt.einspruch): meist Einspruch (AO); beim Kindergeld nach dem BKGG Widerspruch und Sozialgericht (§ 15 BKGG) – dann das Wort
+    // aus der Rechtsbehelfsbelehrung des Briefs (Nachprüfung Fable PR #377, Punkt 7). rb: Zeile mit der Frist, sonst der ganze Brieftext.
+    const rb = zeile || (opt.einspruch ? String(opt.text || '') : '');
+    const bkgg = !!opt.einspruch && /Widerspruch/i.test(rb) && !/Einspruch(?!sentscheidung)/i.test(rb);
+    const wsb = (!opt.einspruch || bkgg) && unterartText !== 'esb' && (opt.wsb === true || unterartText === 'wsb');
     // Einspruchsentscheidung der Familienkasse (Kindergeld, Abgabenordnung): kein neuer Einspruch (§ 348 Nr. 1 AO), nur die Klage beim Finanzgericht,
     // ein Monat nach Bekanntgabe (§ 44 Abs. 1, § 47 Abs. 1 FGO; gesetze-im-internet.de, Abruf 05.12.2026). Offener Einzelpunkt Verkaufsreife Pflege 05.12.2026.
-    const esb = !!opt.einspruch && (opt.esb === true || (typeof BriefLesen !== 'undefined' && BriefLesen.unterart && BriefLesen.unterart(opt.text || '') === 'esb'));
+    const esb = (!!opt.einspruch && opt.esb === true) || unterartText === 'esb';
     const ohneRb = typeof BriefLesen !== 'undefined' && BriefLesen.ohneBelehrung ? BriefLesen.ohneBelehrung(opt.text || '') : false;
-    const wort = wsb || esb ? 'klage' : opt.einspruch || /Einspruch/i.test(zeile) ? 'ein' : /Klage/i.test(zeile) && !/Widerspruch(?!s?bescheid)/i.test(zeile) ? 'klage' : 'wid';
+    // „Einspruchsentscheidung“ ist kein Einspruch; „Klage … Ein Widerspruch ist nicht zulässig“ ist Klage (Nachprüfung Fable PR #377, Test [fri-wort])
+    const ohneWid = /Widerspruch (ist )?nicht (zulässig|statthaft)|kein(en)? Widerspruch|Widerspruch findet nicht statt|ohne (ein )?Vorverfahren/i.test(rb);
+    const wort = wsb || esb ? 'klage' : bkgg ? 'wid' : opt.einspruch || /Einspruch(?!sentscheidung)/i.test(rb) ? 'ein'
+      : /Klage/i.test(rb) && (ohneWid || !/Widerspruch(?!s?bescheid)/i.test(rb)) ? 'klage' : 'wid';
     const feld = h('input', { type: 'date', id, class: opt.datum ? 'pp-erkannt' : null });
     if (opt.datum) feld.value = opt.datum;
     const aus = h('div', { 'aria-live': 'polite' });

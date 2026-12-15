@@ -1393,3 +1393,11 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | F1 (ernst, falscher Rechtsbehelf), Fehlerart „Wort des Rechtsbehelfs geht beim Speichern verloren“: „Frist merken“ speichert das Wort aus dem Kopf der Brief-Seite – Einspruch (Kindergeld, Familienkasse; § 347, § 355 Abs. 1 AO), Klage gegen die Einspruchsentscheidung (Finanzgericht; § 44 Abs. 1, § 47 Abs. 1 FGO), Klage gegen den Bescheid ohne Vorverfahren (§ 74 Abs. 1 Satz 2 VwGO), Klage gegen den Widerspruchsbescheid, Widerspruch; gleiche Rechnung (4. Tag § 122 Abs. 2 Nr. 1 AO / § 37 Abs. 2 SGB X, ein Monat). Gleiches Wort in Meldung, Mein Ordner, Kachel, Startseiten-Hinweis, Fallliste, Liste für Klient, Erinnerung (alle über denselben Titel); Texte 13 Sprachen, Einfach, Sie. Quellen: gesetze-im-internet.de/ao_1977/__355.html, __357.html (abgerufen 15.12.2026) | ✓ | `fri-wort` |
 | F2 (klein, vor Pilot): Sperrbildschirm der App-PIN nach Neustart in der App-Sprache, lang/dir (rtl bei ar, fa, fa-AF, ps) | ✓ | `sperre-sprache` |
 | F3 (klein), Fehlerart „stiller Nicht-Effekt“: „Datum ändern“ bietet das Datum an, aus dem gerechnet wird (bei Zugangstag „Brief bekommen am“); derselbe Tag → Meldung; Abzeichen „aus dem Tag, an dem der Brief angekommen ist“ | ✓ | `fri-aendern-wirkt` |
+
+## Fable-Nachprüfung PR #377 (15.12.2026)
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Fund 1 (ernst): Weg „Anderer Brief“ – Einspruchsentscheidung (auch Finanzamt) wird als Klage gegen die Einspruchsentscheidung gespeichert, nicht als Einspruch („Einspruchsentscheidung“ ist kein Einspruch); Familienkasse mit Einspruch ohne das Wort Kindergeld ist Kindergeld nach der AO; „Klage … Ein Widerspruch ist nicht zulässig“ → Klage; Kindergeld nach dem BKGG mit Widerspruch → Widerspruch (§ 15 BKGG); Wohngeld Bayern „entweder Widerspruch oder Klage“ → Widerspruch. Kopf und Speicher je Brief gegen eine erwartete Art | ✓ | `fri-wort` |
+| Weitergabe an ältere Fassungen: Rückfall art 'wid'/stelle 'andere' + art2/stelle2; unbekannte Arten mit gültigem Ende als feste Frist | ✓ | `fri-wort-alt` |
+| Hinweis am Feld „Brief bekommen am“; laufende Wartemeldung des Sperrbildschirms beim Sprachwechsel neu beschriftet | ✓ | `fri-aendern-wirkt`, `sperre-sprache` |

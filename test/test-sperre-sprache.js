@@ -33,6 +33,13 @@ const norm = (x) => String(x || '').replace(/\s+/g, ' ').trim();
       ck(`[sperre-sprache] ${lang}: ${k} in der App-Sprache`, !!T[k] && text.includes(norm(T[k])), [T[k], text.slice(0, 160)]);
     }
     if (lang !== 'de') ck(`[sperre-sprache] ${lang}: kein deutscher Text „Entsperren“/„Alles löschen“`, !/Entsperren|Alles löschen/.test(text) || /Entsperren|Alles löschen/.test(norm(T['vg.sperre.los']) + norm(T['vg.sperre.loeschen'])), text.slice(0, 200));
+    // Nachprüfung Fable PR #377, Punkt 10: laufende Wartemeldung (nach zu vielen Versuchen) wird beim Sprachwechsel mit der Restzeit neu beschriftet
+    if (lang === 'de') {
+      const msg = s.$('vgSperreMsg'); msg.setAttribute('data-warte-bis', String(Date.now() + 60000)); msg.textContent = I18N.de['vg.sperre.warten'].replace('{s}', '60');
+      s.w.__solo.lang('ar'); await K.bis(() => s.$('vgSperre').getAttribute('lang') === 'ar', 8000); await K.warte(100);
+      const soll = I18N.ar['vg.sperre.warten'].split('{s}')[0].trim();
+      ck('[sperre-sprache] Wartemeldung beim Sprachwechsel neu beschriftet (de → ar)', !!soll && msg.textContent.includes(soll) && /\d/.test(msg.textContent), msg.textContent);
+    }
     ck(`[sperre-sprache] ${lang}: keine Skriptfehler`, s.errors.length === 0, s.errors.slice(0, 2));
     s.w.close();
   }

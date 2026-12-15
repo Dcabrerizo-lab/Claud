@@ -5316,6 +5316,8 @@
     var s = $('vgSperre'); if (!s || s.hidden) return;
     s.setAttribute('lang', lang); s.setAttribute('dir', (I18N[lang] && I18N[lang]['meta.dir']) || 'ltr');
     s.querySelectorAll('[data-vgt]').forEach(function (el) { el.textContent = t(el.getAttribute('data-vgt')); });
+    // laufende Wartemeldung nach zu vielen Versuchen mit der Restzeit neu beschriften (Nachprüfung Fable PR #377, Punkt 10)
+    s.querySelectorAll('[data-warte-bis]').forEach(function (el) { var r = +el.getAttribute('data-warte-bis') - Date.now(); if (r > 0) el.textContent = t('vg.sperre.warten', { s: String(Math.ceil(r / 1000)) }); });
   }
   function vgSperreZeigen() {
     schutzAnwenden();
@@ -5333,16 +5335,16 @@
     var m = vgEl('p', 'msg'); m.id = 'vgSperreMsg'; m.setAttribute('role', 'alert');
     f.appendChild(l); f.appendChild(i); f.appendChild(b); f.appendChild(m); box.appendChild(f);
     var warte = function (ms) {
-      b.disabled = true; m.textContent = t('vg.sperre.warten', { s: String(Math.ceil(ms / 1000)) });
-      setTimeout(function () { b.disabled = false; m.textContent = ''; }, ms);
+      b.disabled = true; m.textContent = t('vg.sperre.warten', { s: String(Math.ceil(ms / 1000)) }); m.setAttribute('data-warte-bis', String(Date.now() + ms)); m.removeAttribute('data-vgt');
+      setTimeout(function () { b.disabled = false; m.textContent = ''; m.removeAttribute('data-warte-bis'); }, ms);
     };
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (b.disabled) return;
-      b.disabled = true; m.textContent = t('vg.bitte');
+      b.disabled = true; m.textContent = t('vg.bitte'); m.removeAttribute('data-vgt');
       tresor.entsperren(i.value).then(function (r) {
         i.value = '';
         if (r.ok) return;
-        b.disabled = false; m.textContent = t('vg.sperre.falsch');
+        b.disabled = false; m.textContent = t('vg.sperre.falsch'); m.setAttribute('data-vgt', 'vg.sperre.falsch');
         if (r.warten) warte(r.warten);
         i.focus();
       });

@@ -92,5 +92,6 @@
   "fri.art.klagebe.t": "1 Monat Zeit. Die Zeit beginnt, wenn der Brief als zugestellt gilt. Die Klage muss bis dahin beim Gericht sein. Kam der Brief im gelben Umschlag, zählt der Tag, an dem er ankam.",
   "fri.feld.bekommen": "Wann kam der Brief?",
   "fri.wort.zugang.t": "Die App hat das Datum ausgerechnet. Dafür zählt der Tag, an dem der Brief ankam. Wichtig ist, was im Brief steht.",
-  "fri.aendern.gleich": "Das Ende der Frist bleibt gleich: {datum}."
+  "fri.aendern.gleich": "Das Ende der Frist bleibt gleich: {datum}.",
+  "fri.feld.bekommen.h": "Nur ausfüllen, wenn der Brief später kam, als die App denkt. Heb einen Beweis auf. Zum Beispiel den Umschlag mit dem Datum."
 }
