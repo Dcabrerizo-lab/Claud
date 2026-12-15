@@ -1153,6 +1153,8 @@ Betrifft SoLo Start. Tests: test/test-kette-bild-*.js mit test/kette-bild/hilfe.
 | Weitergabe-Empfang an den Rändern: Teile-Auswahl ohne Absturz, QR-Code nur aus Text, Foto-Scan nur mit Scanner, jede Fehlersituation mit Meldung, echter Code startet das Einlesen, überholte Versuche melden nichts | ✓ | `kette-weitergabe-empfang` |
 | Werte aus einem Foto: außerhalb üblicher Spannen, Summe passt nicht (Sofortzuschlag-Vielfache passen), unsicher gelesene Wörter, Datum Zukunft/älter als 3 Jahre, Nebenkosten über 12 Monate → „Schwer zu lesen“; stimmige Werte → nichts markiert | ✓ | `kette-bild-bescheid-plaus` |
 | Nach „Alles leeren“ (Vorgangswechsel) und bei einem neuen Brief keine Markierung und keine Briefzeile („Im Brief gelesen: …“) des vorigen Briefs | ✓ | `kette-bild-bescheid-rest` |
+| Brief für eine Prüfung einlesen bestätigt nie die noch offenen Briefwerte einer anderen Prüfung (kein Ergebnis, Datum nicht „geprüft“ ohne „Werte stimmen“) | ✓ | `kette-bild-bescheid-bestaetigt` |
+| Vorgangswechsel während laufender Texterkennung (Foto, Scan, PDF): Ergebnis wird verworfen, nichts landet im neuen Vorgang, Knöpfe wieder frei; Gegenprobe ohne Wechsel liest ein | ✓ | `kette-bild-bescheid-ocr` |
 | Fristen-Datenteil: Frist aus dem Brief, Bekanntgabe/Zugang, Prüfen gespeicherter Einträge, Laden (30 Tage, höchstens 50), Dublettenschutz, Auswahl für den Hinweis (§ 37 Abs. 2 SGB X, § 64 SGG, §§ 187, 188 BGB) | ✓ | `kette-fristen-daten` |
 
 ## Prüfvermerk (13.12.2026) – Prozesstest „Leistungs-Check → Antragsmappe → Meine Anträge → Bescheid prüfen → Widerspruch“
