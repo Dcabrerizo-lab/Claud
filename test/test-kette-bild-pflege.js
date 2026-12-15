@@ -149,6 +149,14 @@ async function privat(ref, lic) {
     A.setze('pf-pgb', String(pg + 1), 'change'); await warte(10);
     check('[kette-bild-pflege] privat: keine Warnung bei Abstand 1', !/So ein großer Unterschied/.test(A.txt('pf-erg')));
     A.setze('pf-pgb', '4', 'change'); }
+  // Vorgangswechsel (PruefpaketLeeren): Bereich 5 ganz leer – Haken „täglich“ aus, Häufigkeiten leer (nie Werte der vorigen Person)
+  {
+    const m5 = () => [...$('pf-module').querySelectorAll('input')];
+    check('[kette-bild-pflege-rest] vorher: Haken und Häufigkeiten in Bereich 5 gesetzt', m5().some((x) => x.type === 'checkbox' && x.checked) && m5().some((x) => x.type !== 'checkbox' && x.value !== ''));
+    A.w.PruefpaketLeeren(); await warte(10);
+    check('[kette-bild-pflege-rest] nach dem Vorgangswechsel: alle Haken aus, alle Häufigkeiten leer, kein Ergebnis', m5().every((x) => (x.type === 'checkbox' ? !x.checked : x.value === '')) && !/das sagt das Gutachten/.test(A.txt('pf-erg')), m5().filter((x) => (x.type === 'checkbox' ? x.checked : x.value !== '')).map((x) => x.id));
+    ref.schritt('privat 12b: Vorgangswechsel (alles geleert)', pflegeBild(A));
+  }
   // „Wer schreibt?“ gehört zum Absender: eine Angehörige schreibt auch den nächsten Brief im Namen der gepflegten Person (Prüfer #364)
   A.klick($('pf-wer-v')); fire(A, $('pf-wer-v'), 'change'); A.setze('pf-gepflegt', 'Erna Beispiel');
   A.klick($('pf-art-h')); fire(A, $('pf-art-h'), 'change');
