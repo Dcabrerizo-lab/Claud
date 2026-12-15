@@ -58,7 +58,9 @@ var Faelle = (function () {
     var voll = function (v) { return v != null && v !== '' && v !== false && !(typeof v === 'object' && !Object.keys(v).some(function (k) { return voll(v[k]); })); };
     return voll(o);
   }
-  function checkAngaben(roh) { var o; try { o = typeof roh === 'string' ? JSON.parse(roh) : roh; } catch (x) { return false; } return !!o && mitAngaben(o.s || null); }
+  // Farbmarke „Check“: nur echte Check-Angaben; Standardwerte des leeren Checks (1 Erwachsener, 0 Kinder) zählen nicht (Prüfrunde 5 F2).
+  // Dieselbe Prüfung wie die Leer-Erkennung (ctx.checkDa = Weitergabe.stateBefuellt über die App, Test [leer-einheitlich])
+  function checkAngaben(roh) { if (roh == null || roh === '') return false; return !!(ctx.checkDa && ctx.checkDa(typeof roh === 'string' ? roh : JSON.stringify(roh))); }
   // Zeilen aus den Vorgängen (nur was ctx.liste() liefert: in der Ansicht für Ratsuchende wäre das nur der geöffnete Vorgang)
   function zeilen() {
     var liste = ctx.liste() || [], heute = ctx.heute();
@@ -120,7 +122,7 @@ var Faelle = (function () {
     var kpi = el('ul', 'bw-kpi'); kpi.id = 'bwKpi';
     var kz1 = function (cls, z, txt, id) { var li = el('li', cls); li.id = id; li.appendChild(el('span', 'bw-kpi-z', String(z))); li.appendChild(el('span', 'bw-kpi-t', txt)); kpi.appendChild(li); };
     kz1('', alle.length, t('bw.kpi.faelle'), 'bwKpiFaelle');
-    kz1('bw-kpi-frist', bald, t('bw.kpi.fristen'), 'bwKpiFristen');
+    kz1(bald > 0 ? 'bw-kpi-frist' : '', bald, t('bw.kpi.fristen'), 'bwKpiFristen'); // rot nur, wenn es wirklich Fristen in 7 Tagen gibt (Prüfrunde 5 F4)
     var bm = beratungenMonat(); if (bm != null) kz1('', bm, t('bw.kpi.beratungen'), 'bwKpiBeratungen');
     box.appendChild(kpi);
     if (formAuf) box.appendChild(neuForm());

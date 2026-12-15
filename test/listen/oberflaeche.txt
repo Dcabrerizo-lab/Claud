@@ -111,3 +111,7 @@ SOLO_DATEI=solo-start.html node test/test-blaetter-vorgang.js
 node test/test-pflege-alter.js
 node test/test-pflege-grenzen-dom.js
 node test/test-design-weich.js
+node test/test-leer-einheitlich.js
+node test/test-haushalt-derive.js
+node test/test-alter-pruefung.js
+node test/test-wg-reform27.js

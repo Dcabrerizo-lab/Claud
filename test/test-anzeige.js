@@ -19,7 +19,7 @@ const { testLizenzen, webcrypto } = require('./profi-testlizenz.js');
 let dom, w, d;
 
 // Zufall mit festem Startwert (Fehler sind reproduzierbar)
-let seed = 4711;
+let seed = Number(process.env.ANZEIGE_SEED) || 4711; // andere Zufallsfälle: ANZEIGE_SEED=<Zahl>
 const rnd = () => { seed = lcg(seed); return seed / 2147483648; };
 const pick = (a) => a[Math.floor(rnd() * a.length)];
 const geld = (max, schritt) => Math.round(rnd() * max / schritt) * schritt;
@@ -97,6 +97,7 @@ for (let k = 0; k < 300 && !(w.SoloProfi && w.SoloProfi.frei()); k++) await new 
 for (let i = 0; i < N; i++) {
   const e = haushalt();
   const langs = i % 12 === 0 ? LANGS : [LANGS[i % LANGS.length]];
+  const kinderHH = (x) => { const z = Rules.haushaltZahlen(x); return z.kids + z.young; };
   for (const lang of langs) {
     await luft();
     w.__solo.lang(lang);
@@ -132,7 +133,8 @@ for (let i = 0; i < N; i++) {
         const b = r.tx.find((x) => BK[x[0]]);
         if (b) teile.push(text(lang, BK[b[0]], b[1]));
         // Kindergeld: fester Betrag für alle Kinder (259 € je Kind) in der Kopfzeile (UX-Prüfung 21.11.2026)
-        else if (r.id === 'kindergeld' && r.level === 'ja' && r.tx[0][0] === 'kindergeld.ja' && (e.kids || 0) + (e.young || 0) > 0) teile.push(text(lang, 'karte.betrag.fest', { a: { eur: r.tx[0][1].kg.eur * ((e.kids || 0) + (e.young || 0)) } }));
+        // Kinder wie im Check (Rules.haushaltZahlen = derive: „Baby ist da“ zählt als Kind; Prüfrunde 5 F3, vorher Rohwert e.kids)
+        else if (r.id === 'kindergeld' && r.level === 'ja' && r.tx[0][0] === 'kindergeld.ja' && kinderHH(e) > 0) teile.push(text(lang, 'karte.betrag.fest', { a: { eur: r.tx[0][1].kg.eur * kinderHH(e) } }));
         const zl = Rules.zustLand(r.id, e.bundesland);
         if (zl) teile.push(zl); else if (Object.prototype.hasOwnProperty.call(I18N.de, 'zu.' + r.id)) teile.push(text(lang, 'zu.' + r.id));
         if (teile.length) h2 = teile.join(' · ');

@@ -13,6 +13,9 @@ var Ausfuellhilfe = (function () {
   'use strict';
   var D = typeof AusfuellhilfeDaten !== 'undefined' ? AusfuellhilfeDaten : (typeof require === 'function' ? require('./ausfuellhilfe-daten.js') : null);
   var F = function () { return typeof Formulare !== 'undefined' ? Formulare : (typeof require === 'function' ? require('./formulare.js') : null); };
+  // Haushaltsgröße wie der Check (Rules.haushaltZahlen = derive: „Baby ist da“ zählt als Kind; Prüfrunde 5 F3, Test [haushalt-derive])
+  var RR = function () { return typeof Rules !== 'undefined' ? Rules : (typeof require === 'function' ? require('./rules.js') : null); };
+  function hz(s) { var R = RR(); return R && R.haushaltZahlen ? R.haushaltZahlen(s) : { erw: s.adults === 2 ? 2 : 1, kids: Math.max(0, s.kids | 0), young: Math.max(0, s.young | 0), personen: (s.adults === 2 ? 2 : 1) + Math.max(0, s.kids | 0) + Math.max(0, s.young | 0) }; }
 
   // ---------- Werte aus dem Check (nur eigene Angaben der Person; nichts wird geschätzt) ----------
   var n = function (v) { var t0 = typeof v === 'number' ? v : String(v == null ? '' : v).trim(), x = typeof t0 === 'number' ? t0 : Number(t0.indexOf(',') >= 0 ? t0.replace(/\./g, '').replace(',', '.') : t0); return isFinite(x) && x > 0 ? x : 0; };
@@ -39,7 +42,7 @@ var Ausfuellhilfe = (function () {
     ort: [['Wohnort', 'Wohn-Ort'], function (s, p) { var f = F(); return f ? f.teileOrt(p.ort).ort : ''; }],
     anschrift: [['Anschrift', 'Adresse'], function (s, p) { var a = String(p.strasse || '').trim(), o = String(p.ort || '').trim(); return a && o ? a + ', ' + o : ''; }],
     tel: [['Telefon', 'Telefon'], function (s, p) { return String(p.tel || '').trim(); }],
-    personen: [['Personen im Haushalt laut Check', 'Personen im Haushalt'], function (s) { if (!s.adults && !s.kids && !s.young) return ''; return String((s.adults === 2 ? 2 : 1) + Math.max(0, s.kids | 0) + Math.max(0, s.young | 0)); }],
+    personen: [['Personen im Haushalt laut Check', 'Personen im Haushalt'], function (s) { if (!s.adults && !s.kids && !s.young) return ''; return String(hz(s).personen); }],
     miete: [['Miete im Monat mit Nebenkosten und Heizung', 'Miete im Monat mit allen Kosten'], function (s) { return n(s.miete) ? euro(n(s.miete)) : ''; }, '€'],
     heizkosten: [['Davon Heizkosten im Monat', 'Davon Heiz-Kosten'], function (s) { return n(s.heizkosten) && n(s.heizkosten) < n(s.miete) ? euro(n(s.heizkosten)) : ''; }, '€'],
     warmwasser: [['Warmwasser', 'Warmes Wasser'], function (s) { return s.warmwasser ? 'dezentral (Boiler oder Durchlauferhitzer)' : ''; }],
@@ -57,7 +60,7 @@ var Ausfuellhilfe = (function () {
   // Abschnitte nur zeigen, wenn sie nach den Angaben gebraucht werden (ohne Check: immer)
   var BEDINGUNG = {
     miete: function (s) { return !s || s.miete === '' || s.miete == null || n(s.miete) > 0 || s.wohnart === 'eigentum'; },
-    mitPersonen: function (s) { return !s || !(s.adults || s.kids || s.young) || s.adults === 2 || (s.kids | 0) > 0 || (s.young | 0) > 0; }
+    mitPersonen: function (s) { return !s || !(s.adults || s.kids || s.young) || hz(s).personen > 1; }
   };
 
   // Aufbereitete Hilfe für einen Antrag: Abschnitte gefiltert, Werte eingesetzt, Formularseite je Land

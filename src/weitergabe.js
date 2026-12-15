@@ -376,6 +376,19 @@ var Weitergabe = (function () {
       return v !== '' && v != null && v !== false;
     });
   }
+  // Gemeinsame Leer-Prüfung eines Vorgangs (Fehlerart „Leer-Erkennung nur am Check“, Prüfrunde 5 F1/F2, 15.12.2026): ein Vorgang ist nur leer,
+  // wenn KEIN Bereich echte Angaben hat – Check und Person (Standardwerte wie „1 Erwachsener“ zählen nicht), Fristen, Bescheid/Widerspruch,
+  // Pflege, Anträge, Einfache Fragen, Pfändung, Haken, Haushalt, Schulden, Ausziehen, Blatt der Beratung, Herkunft. Dieselbe Funktion für
+  // „Neuer Fall“ (leeren Standard-Vorgang nur benennen), Fallliste und Farbmarken (src/faelle.js über die App) und die Weitergabe (vorgangTeile).
+  // Kontoauszug-Übernahmen landen im Check (lotse.state). Nicht gespeicherte Eingaben (Bescheid-/Gutachten-Prüfung) prüft die App zusätzlich.
+  var LEER_EXTRA = ['lotse.klient-blatt', 'lotse.beratung-haken', 'lotse.herkunft', 'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt']; // .defekt: gesicherter alter Stand zählt als Angabe
+  function tiefVoll(v) { return v != null && v !== '' && v !== false && !(typeof v === 'object' && !Object.keys(v).some(function (k) { return tiefVoll(v[k]); })); }
+  function vorgangLeer(daten) {
+    daten = daten || {};
+    var teile = vorgangTeile(daten).filter(function (x) { return x.id === 'state' || x.id === 'p' || tiefVoll(jsonOder(daten['lotse.' + x.id])); });
+    if (teile.length) return false;
+    return !LEER_EXTRA.some(function (k) { var j = jsonOder(daten[k]); return j == null ? typeof daten[k] === 'string' && !!daten[k].trim() : tiefVoll(j); });
+  }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
   function vorgangBauen(daten, wahl, meta) {
@@ -784,7 +797,7 @@ var Weitergabe = (function () {
     return start0.then(inboxAufraeumen, inboxAufraeumen);
   }
 
-  return { importModus: importModus, herkunftHinweis: herkunftHinweis, vorgangTeile: vorgangTeile, vorgangBauen: vorgangBauen, qrPasst: qrPasst,
+  return { importModus: importModus, herkunftHinweis: herkunftHinweis, vorgangTeile: vorgangTeile, vorgangLeer: vorgangLeer, stateBefuellt: stateBefuellt, vorgangBauen: vorgangBauen, qrPasst: qrPasst,
     schreibenOk: schreibenOk, SCHREIBEN_ARTEN: SCHREIBEN_ARTEN, fremdStellen: fremdStellen, fremdText: fremdText, ohneRichtung: ohneRichtung, TEIL_IDS: TEIL_IDS, LANGS: LANGS, MAX_LISTE: MAX_LISTE,
     importInit: importInit, importStart: start, importLeeren: importLeeren, ausBild: ausBild, ausDateiEin: ausDateiEin, importSpeichern: speichernImport, scanMoeglich: scanMoeglich,
     nativInit: nativInit, nativOeffnen: nativOeffnen, nativErlaubt: nativErlaubt, nativKopie: nativKopie,

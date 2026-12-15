@@ -285,5 +285,10 @@
   "pb.wg.waisen.h": "Pension d'orphelin : jusqu'à une limite d'âge, elle n'est pas soumise aux cotisations d'assurance maladie et dépendance (§ 237 SGB V, limite d'âge selon § 10 Abs. 2 SGB V). SoLo calcule avec 0 % et considère aussi 10 % comme correct. Merci de comparer avec la décision.",
   "pb.wg.rente.h": "Pension : SoLo ne sait pas si tu paies des impôts. SoLo calcule avec 10 % (assurance maladie et dépendance) et considère aussi 20 % comme correct. Merci de comparer avec la décision.",
   "pb.jahr.h": "Pour cette décision, SoLo ne connaît pas tous les montants avec certitude : il ne les connaît que pour les décisions de février 2026 à décembre 2027. Les différences sont donc seulement « à vérifier ».",
-  "pb.frage.jahr": "Quels montants s'appliquaient pendant la période de la décision ? SoLo ne les connaît avec certitude que pour les décisions de février 2026 à décembre 2027."
+  "pb.frage.jahr": "Quels montants s'appliquaient pendant la période de la décision ? SoLo ne les connaît avec certitude que pour les décisions de février 2026 à décembre 2027.",
+  "pb.wg.reform27": "Le Bundestag a adopté une réforme de l’allocation logement (Wohngeld) pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Pour les décisions à partir de janvier 2027, les différences sont donc seulement « à vérifier ».",
+  "pb.frage.wgreform": "Le Bundestag a adopté une réforme de l’allocation logement (Wohngeld) pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Quelles valeurs s’appliquent à cette décision ?",
+  "pf.abw.alter": "La propre évaluation concerne une personne de {eigen}, ici il est indiqué {gutachten}. L’évaluation et l’expertise (Gutachten) concernent-elles la même personne ? L’âge est à vérifier.",
+  "pf.abw.jahre": "{n} ans",
+  "pf.abw.monate": "{n} mois"
 }

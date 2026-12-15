@@ -5426,6 +5426,180 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "vg-leer-einheitlich",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Leer-Erkennung nur am Check“ (ernst): „Neuer Fall“/„Neuer Vorgang“ benennt den unbenannten Standard-Vorgang nur, wenn KEIN Bereich Angaben hat; eine gemeinsame Leer-Prüfung (Weitergabe.vorgangLeer) für Umbenennen, Fallliste, Farbmarken, Weitergabe; je Speicherschlüssel aus Vorgaenge.DATEN ein Fall mit Angabe und einer mit Standardwerten; Oberfläche privat und Berater je Datenart (Frist, Bescheid/Widerspruch, Pflege, Anträge, Check, Person, Kontoauszug-Übernahme, Einfache Fragen, Haken, Herkunft, Blatt, nicht gespeicherte Eingabe der Bescheid-Prüfung) → 2 Fälle; Gegenproben leer/leerer Check-Stand → nur benannt; Kette Frist ohne Fall → Neuer Fall → 2 Zeilen",
+   "herkunft": "Prüfrunde 5 (15.12.2026), F1 ernst: „Neuer Fall“ benannte den Fall mit Frist des unbekannten Ratsuchenden um",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-leer-einheitlich.js#leer-einheitlich-einheit",
+    "test/test-leer-einheitlich.js#leer-einheitlich-privat",
+    "test/test-leer-einheitlich.js#leer-einheitlich-berater"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "bw-marke-check-leer",
+   "bereich": "Bedienung",
+   "pruefung": "Farbmarke „Check“ in der Fallliste nur bei echten Check-Angaben (leerer Check-Stand mit 1 Erwachsenem zählt nicht, gleiche Prüfung wie die Leer-Erkennung); Kennzahl „Fristen in 7 Tagen“ nur rot bei mehr als 0; Gegenproben",
+   "herkunft": "Prüfrunde 5 (15.12.2026), F2 und F4 klein",
+   "art": "automatisch",
+   "risiko": "niedrig",
+   "test": [
+    "test/test-leer-einheitlich.js#leer-einheitlich-marke",
+    "test/test-leer-einheitlich.js#leer-einheitlich-kpi"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "hh-groesse-derive",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Haushaltsgröße aus Eingabe statt aus derive“ (ernst): Personen- und Kinderzahl überall wie der Check (Rules.haushaltZahlen = derive; „Baby ist da“ zählt als Kind unter 6): Ausfüllhilfe-Wert und PDF-Feld, Antragsmappe (Anlage KI, Geburtsurkunden), Bescheid-Prüfungen Wohngeld (Personen), Grundsicherungsgeld (Zeilen), Kinderzuschlag (Kinder); Haushalte Baby da, Zwillinge, Baby + Kinder, Paar mit Baby, Schwangerschaft (Gegenprobe), volljähriges Kind, Kind zieht aus/ein",
+   "herkunft": "Prüfrunde 5 (15.12.2026), F3 ernst: Baby da, Kinderzahl 0 → Ausfüllhilfe und Bescheid-Prüfungen mit 1 Person",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-haushalt-derive.js#haushalt-derive"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-2b-alter-unscharf",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "§ 11b Abs. 2b SGB II: Alter nur aus dem Geburtsjahr (Differenz 24/25) → „bitte prüfen“ mit beiden Werten, nie sichere Abweichung; Geburtsdatum genau (offen bei 25. Geburtstag in den nächsten 12 Monaten); selbst geändertes Alter genau; Gegenproben 30 und 22 Jahre sicher Fable-Nachprüfung PR #375 (ernst, erfundener Grund): Bewilligungszeitraum beginnt nicht immer im Bescheidmonat (Weiterbewilligung im Vormonat, Erstantrag rückwirkend § 37 Abs. 2 Satz 2 SGB II, Änderungsbescheid, endgültige Festsetzung § 41a SGB II) → mit Geburtsdatum sicher über 25 nur, wenn der letzte Monat unter 25 mehr als 24 Monate vor dem Bescheidmonat liegt, sicher unter 25 nur ab 14 Monaten danach, sonst „bitte prüfen“ mit beiden Werten.",
+   "herkunft": "Prüfrunde 5 (15.12.2026), F6 klein: Geburtsjahr 2001 → „weicht ab, Zahlbetrag zu hoch“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alter-pruefung.js#2b-alter"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-alter-abw",
+   "bereich": "Pflege",
+   "pruefung": "Gutachten-Prüfung: Alter im Gutachten-Feld weicht von der eigenen Einschätzung ab (82 Jahre gegen Kind 15 Monate) → Hinweis am Feld (Deutsch, Englisch), Alter nicht still überschrieben; gleiches Alter → kein Hinweis; Alles leeren → Hinweis weg",
+   "herkunft": "Prüfrunde 5 (15.12.2026), F5 klein: Alter einer früheren Person blieb ohne Hinweis",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-alter-pruefung.js#pf-alter-abw"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-reform-2027",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Gesetzes-Wächter Wohngeldreform 2027 (BT-Drs. 21/8284; Bundestag 11.12.2026, Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027): Wohngeld-Bescheide mit Datum ab 01/2027 nur „bitte prüfen“ mit Hinweis und Frage (alle Sprachen), kein „zu wenig im Monat“; Gegenproben Bescheid 12/2026 sicher, Bescheid 2027 mit alten Werten ohne erfundenes „zu wenig“. Entfernen erst, wenn die neuen Werte verkündet, eingepflegt und durch Fable geprüft sind",
+   "herkunft": "Prüfrunde 5 (15.12.2026), O1 (Recht, vorsorglich)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#wg-reform27"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "vg-leer-felder",
+   "bereich": "Bedienung",
+   "pruefung": "Leer-Erkennung des geöffneten Vorgangs über die Felder selbst (nicht über Eingabe-Ereignisse): programmatisch, per Foto-Ergebnis und mit „Beispiel laden“ gefüllte Prüf-Felder, eingefügter Text, laufende Pflege-Einschätzung → „Neuer Fall“ legt neuen Fall an (privat und Berater); Gegenproben nur geöffnet (alle Brief-Arten), Sprachwechsel, leere Dateiauswahl → nur benannt Fable-Nachprüfung PR #375 (ernst): laufendes Einlesen (Brief per Bild/Foto/Scan/PDF, Antragsformular-Scan, Kontoauszug – auch gelesen und nicht übernommen) zählt als Angabe, spätes Ergebnis nicht im neuen Fall; Kürzel im Ergebnisblatt zählt; nur Art des Briefs gewählt (Radio) zählt nicht.",
+   "herkunft": "Fable-Nachprüfung PR #373 (15.12.2026), ernst: Restlücke F1 (Daten im falschen Fall)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-leer-einheitlich.js#leer-einheitlich-felder"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "hh-derive-quelle",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wächter: keine neuen direkten Zugriffe auf die eingegebene Kinderzahl außerhalb erlaubter Stellen (Zähler, Eingabe-Grenzen; Liste test/haushalt-derive-erlaubt.json); Sichtbarkeit der Kinder-Fragen im Check und Schritt-Ablauf, Wohngeld-Höchstbetrag, Kindergeld-Summe, Lohnannahmen/Mehrarbeit, Kontoauszug, WBS-Hilfe, Zeile „Haushalt“ wie derive; Baby da + älteres Kind mit Altersangabe Fable-Nachprüfung PR #375: Wächter prüft den Ort (erlaubte Zeilen), nicht nur die Anzahl.",
+   "herkunft": "Fable-Nachprüfung PR #373 (15.12.2026): Restlücke F3",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-haushalt-derive.js#haushalt-derive-quelle"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-reform-2027-check",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeldreform 2027 im Check: ab Rechendatum 01.01.2027 Karte Wohngeld nur „möglich“ ohne Betrag mit Hinweis, Höchstbetrag-Zeile mit Hinweis (13 Sprachen, Einfach); „eher nicht“ und Ausschlüsse unverändert; Bescheid-Prüfung ohne Datum nach heutigem Datum, Datum TT.MM.JJJJ, Gegenprobe 31.12.2026 (§ 41 Abs. 2 WoGG). Entfernen, wenn R.wohngeld.werte2027 nach Verkündung und Fable-Prüfung gesetzt ist Fable-Nachprüfung PR #375: „Stand 2026“ an Grenze/Mietenstufe, Hinweis auch bei „eher nicht“ wegen Einkommens, kein „Grenzbereich“-Text bei früherem „wahrscheinlich“, ab Dezember 2026 Vorab-Hinweis (§ 41 Abs. 1 WoGG), ab 2027 im Wege-Vergleich kein Vorrang aus alten Wohngeldwerten (Lage „unklar“).",
+   "herkunft": "Fable-Nachprüfung PR #373 (15.12.2026): O1 vor dem 01.01.2027",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-wg-reform27.js#wg-reform27-check"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

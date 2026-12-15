@@ -428,7 +428,7 @@ var Kontoauszug = (function () {
     s = s || {};
     var w = {}, bezug = {}, nicht = [], n = 0;
     var get = function (k) { return Object.prototype.hasOwnProperty.call(w, k) ? w[k] : s[k]; };
-    var kids = Number(s.kids) || 0, zwei = Number(s.adults) === 2;
+    var kids = (function () { try { if (typeof Rules !== 'undefined' && Rules.haushaltZahlen) return Rules.haushaltZahlen(s).kids; } catch (e) {} return Number(s.kids) || 0; })(), zwei = Number(s.adults) === 2; // wie der Check: „Baby ist da“ zählt als Kind (Prüfrunde 5 F3)
     var ok = zeilen.filter(function (z) {
       if (!z || !z.art || z.art === 'unklar' || z.art === 'strom') return false;
       if (!(Number(z.betrag) > 0) && !BEZUG_VON[z.art] && z.art !== 'uvg') { nicht.push({ art: z.art, grund: 'nBetrag' }); return false; }
@@ -722,7 +722,10 @@ var Kontoauszug = (function () {
 
   // liest: gerade läuft ein Einlesen (für den Hinweis „Einlesen abgebrochen“ beim Vorgangswechsel, src/app.js einleseResteLeeren)
   function liest() { return busy; }
-  return { init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, liest: liest, sprache: neuZeichnen, einstieg: einstieg,
+  // Läuft gerade ein Einlesen oder liegt ein gelesenes, noch nicht übernommenes Ergebnis vor? Für die Leer-Prüfung des Vorgangs (App vgLeer):
+  // dann zählt der Vorgang nicht als leer, sonst landete das Ergebnis nach „Neuer Fall“ im umbenannten Fall (Nachprüfung Fable PR #375, A2)
+  function beschaeftigt() { return !!busy || !!ergebnis; }
+  return { beschaeftigt: beschaeftigt, init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, liest: liest, sprache: neuZeichnen, einstieg: einstieg,
     lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, maskieren: maskieren, art9: art9, betragIn: betragIn, datumIn: datumIn, aenderungen: aenderungen,
     texte: texte, UI: UI, ARTEN: ARTEN };
 })();

@@ -285,5 +285,10 @@
   "pb.wg.waisen.h": "Renta sieroca: do pewnej granicy wieku nie płaci się od niej składek na ubezpieczenie zdrowotne i pielęgnacyjne (§ 237 SGB V, granica wieku wg § 10 Abs. 2 SGB V). SoLo liczy z 0 % i uznaje również 10 % za pasujące. Proszę porównać z decyzją.",
   "pb.wg.rente.h": "Emerytura: SoLo nie wie, czy płacisz podatki. SoLo liczy z 10 % (ubezpieczenie zdrowotne i pielęgnacyjne) i uznaje również 20 % za pasujące. Proszę porównać z decyzją.",
   "pb.jahr.h": "Dla tej decyzji SoLo nie zna na pewno wszystkich kwot: zna je tylko dla decyzji od lutego 2026 do grudnia 2027. Różnice oznaczają więc tylko „proszę sprawdzić”.",
-  "pb.frage.jahr": "Jakie kwoty obowiązywały w okresie decyzji? SoLo zna je na pewno tylko dla decyzji od lutego 2026 do grudnia 2027."
+  "pb.frage.jahr": "Jakie kwoty obowiązywały w okresie decyzji? SoLo zna je na pewno tylko dla decyzji od lutego 2026 do grudnia 2027.",
+  "pb.wg.reform27": "Bundestag uchwalił reformę dodatku mieszkaniowego (Wohngeld) na 2027 rok; SoLo nie zna jeszcze nowych wartości. Dlatego różnice w decyzjach od stycznia 2027 oznaczają tylko „proszę sprawdzić”.",
+  "pb.frage.wgreform": "Bundestag uchwalił reformę dodatku mieszkaniowego (Wohngeld) na 2027 rok; SoLo nie zna jeszcze nowych wartości. Jakie wartości obowiązują dla tej decyzji?",
+  "pf.abw.alter": "Własna ocena dotyczy osoby w wieku {eigen}, a tutaj podano {gutachten}. Czy ocena i ekspertyza (Gutachten) dotyczą tej samej osoby? Proszę sprawdzić wiek.",
+  "pf.abw.jahre": "{n} lat",
+  "pf.abw.monate": "{n} miesięcy"
 }

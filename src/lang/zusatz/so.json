@@ -285,5 +285,10 @@
   "pb.wg.waisen.h": "Hawlgabka agoonta: ilaa xad da’ ah lagama bixiyo lacag caymis caafimaad iyo daryeel (§ 237 SGB V, xadka da’da § 10 Abs. 2 SGB V). SoLo wuxuu ku xisaabiyaa 0 % wuxuuna 10 % sidoo kale u arkaa mid ku habboon. Fadlan la barbardhig go’aanka.",
   "pb.wg.rente.h": "Hawlgab: SoLo ma oga inaad canshuur bixiso. SoLo wuxuu ku xisaabiyaa 10 % (caymiska caafimaadka iyo daryeelka) wuxuuna 20 % sidoo kale u arkaa mid ku habboon. Fadlan la barbardhig go’aanka.",
   "pb.jahr.h": "SoLo ma yaqaan si hubaal ah dhammaan lacagaha go’aankan: wuxuu yaqaan kaliya go’aannada Febraayo 2026 ilaa Diseembar 2027. Sidaas darteed farqiyadu waxay kaliya ka dhigan yihiin “fadlan hubi”.",
-  "pb.frage.jahr": "Lacagahee ayaa khuseeyay muddada go’aanka? SoLo wuxuu si hubaal ah u yaqaan kaliya go’aannada Febraayo 2026 ilaa Diseembar 2027."
+  "pb.frage.jahr": "Lacagahee ayaa khuseeyay muddada go’aanka? SoLo wuxuu si hubaal ah u yaqaan kaliya go’aannada Febraayo 2026 ilaa Diseembar 2027.",
+  "pb.wg.reform27": "Baarlamaanka Federaalka (Bundestag) wuxuu ansixiyay dib-u-habeyn kaalmada guryaha (Wohngeld) ee 2027; SoLo weli ma yaqaan qiimayaasha cusub. Sidaas darteed go’aannada laga bilaabo Janaayo 2027 farqiyadu waxay kaliya ka dhigan yihiin “fadlan hubi”.",
+  "pb.frage.wgreform": "Baarlamaanka Federaalka (Bundestag) wuxuu ansixiyay dib-u-habeyn kaalmada guryaha (Wohngeld) ee 2027; SoLo weli ma yaqaan qiimayaasha cusub. Qiimayaashee ayaa khuseeya go’aankan?",
+  "pf.abw.alter": "Qiimeynta gaarka ah waxay u tahay qof da’diisu tahay {eigen}, halkan waxaa ku qoran {gutachten}. Qiimeynta iyo warbixinta khabiirka (Gutachten) ma isku qof baa? Fadlan hubi da’da.",
+  "pf.abw.jahre": "{n} sano",
+  "pf.abw.monate": "{n} bilood"
 }
