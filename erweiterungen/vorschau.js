@@ -1752,7 +1752,8 @@ Ergebnis: Pflegegrad 2`;
         r = Object.assign({}, r, { felder: Object.fromEntries(Object.entries(r.felder).map(([id, v]) => [um(id), v])), unsicher: (r.unsicher || []).map(um),
           abgeleitet: (r.abgeleitet || []).map(um), herkunft: r.herkunft ? Object.fromEntries(Object.entries(r.herkunft).map(([id, v]) => [um(id), v])) : r.herkunft });
       }
-      for (const q of Object.keys(ERK)) erkFertig(q, q !== { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art]);
+      // Andere Prüfungen nicht anfassen: deren noch nicht bestätigte Briefwerte bleiben unbestätigt (früher erkFertig(q, true) für alle anderen:
+      // Werte galten ohne „Werte stimmen“ als bestätigt, Ergebnis frei, Datum „ok“; Prüfer #371, Fehlerart „ungeprüfter Wert gilt als bestätigt“)
       let n = 0;
       const setze = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; el.value = v; el.classList.add('pp-erkannt'); el.dataset.ausBrief = '1'; n++; };
       // Neuer Brief: Werte eines früher eingelesenen Briefs (gleiche Prüfung) weg, damit nichts Altes stehen bleibt (z. B. Mehrbedarf, den der
@@ -1928,8 +1929,11 @@ Ergebnis: Pflegegrad 2`;
       }
       const datumId = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum' }[art];
       if (datumId && $(datumId)) delete $(datumId).dataset.ok; // neues Datum aus dem Brief: wieder bestätigen
-      if (datumId && r && r.datum) setze(datumId, r.datum);
-      else if (datumId && r && leer(datumId)) datumFehlt(datumId);
+      if (datumId && r && r.datum) {
+        setze(datumId, r.datum);
+        // Datum jetzt gelesen: Hinweis „Bitte eintragen: Das Datum … nicht sicher erkannt“ vom vorigen Brief weg (setze löst kein input aus)
+        $(datumId).classList.remove('pp-fehlt'); if ($(datumId + '-fehlt')) $(datumId + '-fehlt').hidden = true;
+      } else if (datumId && r && leer(datumId)) datumFehlt(datumId);
       const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       // Herkunft je Feld (Datum unter der Feld-ID des Datums); nicht sicher gelesene leere Felder nur beim Foto

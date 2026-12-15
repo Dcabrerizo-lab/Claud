@@ -247,6 +247,73 @@ async function altersgruppe(ref) {
   }
 }
 
+// Fehlerart „ungeprüfter Wert gilt als bestätigt“ (Prüfer #371): Brief A (Grundsicherungsgeld) eingelesen, Werte noch nicht bestätigt → Brief B
+// (Grundsicherung im Alter) eingelesen → A bleibt unbestätigt: kein Ergebnis, Knopf „Werte stimmen“ da, Datum nicht als geprüft markiert.
+// Dazu: Hinweis „Datum nicht sicher erkannt“ verschwindet beim nächsten Brief mit Datum.
+async function bestaetigung(ref) {
+  const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+  const { $ } = A;
+  A.w.__solo.lang('de'); A.w.__solo.set(JC_STATE);
+  A.lies(B.jc(Object.assign({}, JC_OK, { gm: 650 }))); await warte(10);
+  const offen = () => !$('bs-erk-unten').hidden && /erkannten Werte prüfen/.test(A.txt('bs-erg')) && $('bs-datum').dataset.ok !== '1';
+  check('[kette-bild-bescheid-bestaetigt] Brief A eingelesen: Werte offen', offen(), [A.txt('bs-erg').slice(0, 120), $('bs-datum').dataset.ok]);
+  A.lies(B.sa({ regel: 563, gm: 450, heiz: 60, eink: 1150 }), true); await warte(10);
+  ref.schritt('bestätigung: nach Brief B', bild($('p-bescheid')), 'best');
+  check('[kette-bild-bescheid-bestaetigt] nach Brief B (andere Prüfung): Brief A weiter unbestätigt, kein Ergebnis, Datum nicht „geprüft“', offen(), [A.txt('bs-erg').slice(0, 200), $('bs-datum').dataset.ok, $('bs-erk-unten').hidden]);
+  A.bestaetige('bs'); await warte(10);
+  check('[kette-bild-bescheid-bestaetigt] erst „Werte stimmen“ gibt das Ergebnis frei', !/erkannten Werte prüfen/.test(A.txt('bs-erg')) && /Ergebnis/.test(A.txt('bs-erg')), A.txt('bs-erg').slice(0, 120));
+  // Datum: erst ein Brief ohne Datum (Hinweis), dann einer mit Datum (Hinweis weg)
+  A.w.PruefpaketLeeren(); await warte(5);
+  A.w.PruefpaketLesen.fuelle('jc', { felder: { 'bs-b-kdu': 700 }, herkunft: {} }, null, null); await warte(5);
+  const hinweis = () => !!$('bs-datum-fehlt') && !$('bs-datum-fehlt').hidden;
+  check('[kette-bild-bescheid-rest] Brief ohne Datum: Hinweis „Datum nicht sicher erkannt“', hinweis() && $('bs-datum').classList.contains('pp-fehlt'));
+  A.w.PruefpaketLesen.fuelle('jc', { felder: { 'bs-b-kdu': 710 }, datum: '2026-12-02', herkunft: {} }, null, null); await warte(5);
+  check('[kette-bild-bescheid-rest] nächster Brief mit Datum: Hinweis und Markierung „fehlt“ weg', !hinweis() && !$('bs-datum').classList.contains('pp-fehlt') && $('bs-datum').value === '2026-12-02', [hinweis(), $('bs-datum').className]);
+  check('[kette-bild-bescheid-bestaetigt] keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
+// Fehlerart „Daten anderer Vorgänge sichtbar“ (Prüfer #371): Texterkennung eines Fotos läuft, die Beratung wechselt den Vorgang → das Ergebnis
+// darf nicht im neuen Vorgang landen. Gegenprobe ohne Wechsel: der Brief wird eingelesen.
+async function ocrWechsel(ref, lic) {
+  for (const wechsel of [true, false]) {
+    const A = H.starte('solo-start.html', { lizenz: lic, crypto: T.webcrypto }); await warte(80);
+    const { $ } = A;
+    A.w.__solo.lang('de');
+    await profiAn(A, lic);
+    const nav = (a) => A.klick(A.d.querySelector('#appnav [data-ansicht="' + a + '"]'));
+    nav('ordner'); await warte(10);
+    const anlegen = (name) => { if (!$('vgNameNeu')) A.klick($('vgPlus')); $('vgNameNeu').value = name; $('vgNeuForm').dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); };
+    anlegen('Fall A'); await warte(30); anlegen('Fall B'); await warte(30);
+    const oeffne = (name) => { const z = A.d.querySelector('#setHaushalte [data-vg-name="' + name + '"]'); if (z) A.klick(z); };
+    oeffne('Fall A'); await warte(30);
+    const text = B.jc(Object.assign({}, JC_OK, { gm: 650 }));
+    const ergebnis = { data: { text, words: text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, confidence: 95 })) } };
+    const wartend = []; let frei = false;
+    const fertig = () => { frei = true; wartend.splice(0).forEach((r) => r(ergebnis)); };
+    A.w.Tesseract = { createWorker: () => Promise.resolve({ recognize: () => (frei ? Promise.resolve(ergebnis) : new Promise((res) => { wartend.push(res); })), terminate: () => Promise.resolve() }) };
+    A.w.fetch = () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new TextEncoder().encode('/*w*/return"string"==typeof t?t:t.data}/*e*/').buffer) });
+    nav('start'); A.klick($('goBriefe')); await warte(10);
+    $('elFile').click = () => {};
+    Object.defineProperty($('elFile'), 'files', { value: [new A.w.Blob(['jpeg'], { type: 'image/jpeg' })], configurable: true });
+    $('elFile').dispatchEvent(new A.w.Event('change', { bubbles: true }));
+    await H.bis(() => wartend.length > 0, 4000);
+    if (wechsel) { nav('ordner'); await warte(10); oeffne('Fall B'); await warte(50); nav('start'); A.klick($('goBriefe')); await warte(10); }
+    fertig();
+    await H.bis(() => !$('elScan').disabled && !/wird gelesen/.test(A.txt('elMsg')), 4000); await warte(50);
+    if (!wechsel) await H.bis(() => !!$('elJa'), 8000); else await warte(300);
+    const ja = !!$('elJa') && A.txt('elErg') !== '';
+    if (ja) { A.klick($('elJa')); await warte(50); }
+    if (wechsel) check('[kette-bild-bescheid-ocr] Vorgangswechsel: keine Rückfrage zum Brief des vorigen Vorgangs, Ergebnis leer', !ja && A.txt('elErg') === '', A.txt('elErg').slice(0, 100));
+    const drin = $('bs-b-regel').value !== '' || /1\.310|Regelbedarf/.test(A.txt('elErg'));
+    ref.schritt('ocr ' + (wechsel ? 'mit Vorgangswechsel' : 'ohne Wechsel'), 'bs-b-regel=' + $('bs-b-regel').value + ' | elErg leer=' + (A.txt('elErg') === '') + ' | Scan-Knopf frei=' + !$('elScan').disabled, 'ocr');
+    if (wechsel) check('[kette-bild-bescheid-ocr] Vorgangswechsel während der Texterkennung: Brief landet nicht im neuen Vorgang, Knopf wieder frei', !drin && !$('elScan').disabled, [$('bs-b-regel').value, A.txt('elErg').slice(0, 100)]);
+    else check('[kette-bild-bescheid-ocr] Gegenprobe ohne Wechsel: Brief aus dem Foto eingelesen', drin, [$('bs-b-regel').value, A.txt('elMsg')]);
+    check('[kette-bild-bescheid-ocr] keine Skriptfehler', !A.errors.length, A.errors);
+    A.w.close();
+  }
+}
+
 // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf (Prüfer #364): Bescheid A ist ein Widerspruchsbescheid (Klage) → Vorgang
 // wechseln (die App leert dabei alles: PruefpaketLeeren) → Bescheid B kommt über „Meine Anträge“ nur mit Datum (PruefpaketLesen.datum) →
 // SoLo muss „Widerspruch bis …“ zeigen, nicht die Klage aus Bescheid A.
@@ -280,6 +347,8 @@ async function rechtsbehelf(ref, lic) {
   await elterngeld(ref);
   await plausibel(ref);
   await altersgruppe(ref);
+  await bestaetigung(ref);
+  await ocrWechsel(ref, lic);
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

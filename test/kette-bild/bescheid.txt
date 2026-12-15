@@ -22376,3 +22376,13 @@
 +     "genaues Alter der Kinder, von denen nur die Altersgruppe bekannt ist (davon hängt hier ein Betrag ab)."
 +   p.muted.small data-t="pb.f.fuss"
 +     "Erst wenn diese Angaben eingetragen sind, vergleicht SoLo den Bescheid. Vorher wäre der Vergleich nicht verlässlich."
+=== bestätigung: nach Brief B ⟦best⟧
+@@ 1 -0 +1
++ section#p-bescheid.pp-teil data-offen="1" [versteckt]
+=== ocr mit Vorgangswechsel ⟦ocr⟧
+@@ 1 -0 +1
++ bs-b-regel= | elErg leer=true | Scan-Knopf frei=true
+=== ocr ohne Wechsel ⟦ocr⟧
+@@ 1 -1 +1
+- bs-b-regel= | elErg leer=true | Scan-Knopf frei=true
++ bs-b-regel=1310 | elErg leer=true | Scan-Knopf frei=true
