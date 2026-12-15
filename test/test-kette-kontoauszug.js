@@ -8,6 +8,7 @@
 //                              Rückzahlung einer Rente (Ausgang) zählt nicht, Nachzahlung wird nicht als Monatsbetrag vorgeschlagen
 //   [kette-kontoauszug-art9]   Buchungen zu Gesundheit, Religion, Gewerkschaft, Partei werden nie angezeigt und nie gespeichert;
 //                              Gehalt eines Klinikums bleibt als Lohn, aber ohne Buchungstext
+//   [kette-kontoauszug-lauf]  Bild wird noch gelesen, Blatt zurückgesetzt (Vorgangswechsel) und neu geöffnet → altes Ergebnis verworfen
 //  Danach: nichts vom vorigen Auszug sichtbar, keine Buchungstexte im Speicher, keine Skriptfehler, Zurück schließt das Blatt.
 // Aufruf: node test/test-kette-kontoauszug.js   (vorher UMFANG=start node scripts/build.js)
 'use strict';
@@ -184,6 +185,33 @@ const LEER = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, young: 0, ek1Art: '', m
     const nurA9 = a.alle('unklar');
     check('[kette-kontoauszug-art9] nur Art.-9-Buchungen: kein Buchungstext, Ausgabe weg, Eingänge als „unklar“ ohne Text mit Herkunft, Haken gesperrt, Hinweis', !/Apotheke|IG Metall|Kirchengemeinde|Pflegegeld|AOK|23,50/.test(a.$('ka').textContent) && nurA9.length === 3 && nurA9.every((z) => /ausgeblendet/.test(z.textContent) && /Buchung am/.test(z.textContent) && z.querySelector('input[data-ka-an]').disabled) && /bewusst nicht an/.test(a.$('ka').textContent), nurA9.map((z) => z.textContent.slice(0, 80)));
     check('[kette-kontoauszug-art9] keine Skriptfehler', a.errors.length === 0, a.errors);
+    a.w.close();
+  }
+
+  // ===== [kette-kontoauszug-lauf] Fehlerart „Daten anderer Vorgänge sichtbar“: Das Bild des Auszugs wird noch gelesen, das Blatt wird
+  // zurückgesetzt (Vorgangswechsel) und im neuen Vorgang wieder geöffnet → das späte Ergebnis des alten Bildes darf dort nicht erscheinen.
+  // Gegenprobe ohne Zurücksetzen: die Werte erscheinen.
+  for (const wechsel of [true, false]) {
+    const a = starte(html); await warte(30);
+    a.w.__solo.set(leer()); await warte(10);
+    const text = '02.01.2026 Gutschrift Muster Logistik GmbH Lohn Dezember 1.850,00\n02.02.2026 Gutschrift Muster Logistik GmbH Lohn Januar 1.850,00\n03.01.2026 Dauerauftrag Hausverwaltung Beispiel Miete Januar -650,00';
+    const erg = { data: { text, words: text.split(/\s+/).map((t) => ({ text: t, confidence: 95 })) } };
+    const wartend = []; let los = false;
+    a.w.Tesseract = { createWorker: () => Promise.resolve({ recognize: () => (los ? Promise.resolve(erg) : new Promise((r) => wartend.push(r))), terminate: () => Promise.resolve() }) };
+    const wc = require('crypto').webcrypto; Object.defineProperty(a.w, 'crypto', { value: { subtle: wc.subtle, getRandomValues: (x) => wc.getRandomValues(x) }, configurable: true }); // Prüfsummen der Texterkennungs-Dateien
+    a.w.URL.createObjectURL = () => 'blob:test'; a.w.URL.revokeObjectURL = () => {};
+    a.w.fetch = () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new TextEncoder().encode('/*w*/return"string"==typeof t?t:t.data}/*e*/').buffer) });
+    a.klick(a.d.querySelector('[data-ka-einstieg]')); await warte(5);
+    const fi = a.$('kaBild');
+    Object.defineProperty(fi, 'files', { value: [new a.w.Blob(['jpeg'], { type: 'image/jpeg' })], configurable: true });
+    fi.dispatchEvent(new a.w.Event('change', { bubbles: true }));
+    for (let i = 0; i < 200 && !wartend.length; i++) await warte(10);
+    if (wechsel) { a.w.Kontoauszug.zuruecksetzen(); await warte(5); a.klick(a.d.querySelector('[data-ka-einstieg]')); await warte(5); }
+    los = true; wartend.splice(0).forEach((r) => r(erg));
+    for (let i = 0; i < 100 && !a.zeilen().length; i++) await warte(10);
+    if (wechsel) check('[kette-kontoauszug-lauf] Blatt zurückgesetzt und neu geöffnet: spätes Ergebnis des alten Bildes erscheint nicht, Knöpfe frei', a.zeilen().length === 0 && !a.$('kaOk') && ![...a.d.querySelectorAll('#ka .ka-wege button')].some((b) => b.disabled), a.$('ka') && a.$('ka').textContent.slice(0, 200));
+    else check('[kette-kontoauszug-lauf] Gegenprobe ohne Zurücksetzen: Lohn und Miete aus dem Bild vorgeschlagen', !!a.zeile('lohn') && !!a.zeile('miete'), [a.$('kaMsg') && a.$('kaMsg').textContent, a.zeilen().length]);
+    check('[kette-kontoauszug-lauf] keine Skriptfehler', a.errors.length === 0, a.errors);
     a.w.close();
   }
 

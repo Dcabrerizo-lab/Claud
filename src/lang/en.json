@@ -1289,6 +1289,7 @@
   "el.pdf": "Choose a PDF",
   "el.pdfSeite": "Reading page {n} of {m} …",
   "el.pdfFehler": "The PDF could not be read. Is it password protected? Otherwise paste the text or take a photo of the letter.",
+  "el.abgebrochen": "Reading the letter was stopped because another case was opened.",
   "el.ks.titel": "Request to lower your housing costs",
   "el.ks.titelHeiz": "Request to lower your heating costs",
   "el.ks.kern": "As a rule, this is not yet a cut. The office thinks your costs are higher than the local limit. As a rule, it keeps paying them for as long as you cannot lower them, usually for at most 6 months (§ 22 Abs. 1 SGB II, § 35 Abs. 3 SGB XII). After that, it may only pay up to the limit.",

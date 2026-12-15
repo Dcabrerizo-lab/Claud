@@ -132,6 +132,7 @@
   "el.keineWerte": "Erkannt: {titel}. Die App hat keine Beträge gefunden. Bitte trage sie unten selbst ein.",
   "el.fehler": "Die App konnte den Brief nicht lesen. Mache ein helleres, gerades Foto. Oder füge den Text ein.",
   "el.pdfFehler": "Die App konnte die PDF-Datei nicht lesen. Ist sie mit einem Passwort geschützt? Wenn nicht: Füge den Text ein oder fotografiere den Brief.",
+  "el.abgebrochen": "Die App hat das Lesen vom Brief abgebrochen. Denn ein anderer Vorgang wurde geöffnet.",
   "cb.kindKrank": "Ein Kind ist gerade krank. Deshalb kann ich nicht arbeiten gehen.",
   "pu.hilfe.t": "Geld und Hilfen von der Pflegekasse. Passend zu deinem Pflegegrad.",
   "pu.pg.hint": "Das steht im Brief von der Pflegekasse.",
