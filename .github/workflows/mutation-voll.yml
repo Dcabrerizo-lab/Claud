@@ -5,6 +5,7 @@ name: Mutationstest Abläufe – Vollerhebung
 # tools/mutation-ablaeufe-gleichwertig.json). Ergebnis: Quote der Datei und die Liste ALLER Überlebenden (Artefakt
 # „mutation-voll-<datei>“: bericht.md und ueberlebende.txt mit „datei:zeile:spalte“, direkt nutzbar für tools/mutation-schnell.js
 # MUT_STELLEN bzw. MUT_NUR). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion). Nur auf Knopfdruck; kostet kein Guthaben.
+# „parallel“ (Standard 12) begrenzt die gleichzeitigen Teile, damit die Prüfläufe der PRs nicht stundenlang warten.
 # Richtwerte für „teile“ (je Teil etwa 20 Fehler, gut 2 Stunden): vorschau.js 120, weitergabe.js 48, fristen.js 32, klient.js 26, vorgaenge.js 23.
 on:
   workflow_dispatch:
@@ -17,6 +18,9 @@ on:
       teile:
         description: 'Zahl der Teile (Jobs), höchstens 250'
         default: '26'
+      parallel:
+        description: 'Höchstens so viele Teile gleichzeitig (lässt Läufe der PRs durch)'
+        default: '12'
 
 permissions:
   contents: read
@@ -49,6 +53,7 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.parallel || '12') }}
       matrix:
         teil: ${{ fromJSON(needs.plan.outputs.teile) }}
     steps:
