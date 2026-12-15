@@ -679,7 +679,8 @@ var Kontoauszug = (function () {
   function schliessen(nachUebernahme) {
     if (!sek || sek.hidden) return;
     sek.hidden = true; sek.textContent = ''; // Inhalt (auch erkannte Zeilen) verwerfen
-    ergebnis = null; ausgeblendet = false; meldung = ''; busy = false;
+    // laufNr++: ein noch laufendes Einlesen gehört zum geschlossenen Blatt (sonst erschiene sein Ergebnis beim nächsten Öffnen; Prüferfund #376)
+    ergebnis = null; ausgeblendet = false; meldung = ''; busy = false; laufNr++;
     var app = document.getElementById('app'), m = document.getElementById('mappe');
     if (app && (!m || m.hidden)) app.classList.remove('pm');
     if (ctx && ctx.geschlossen) ctx.geschlossen();
@@ -720,10 +721,12 @@ var Kontoauszug = (function () {
   }
   function init(c) { ctx = c; }
 
+  // liest: gerade läuft ein Einlesen (für den Hinweis „Einlesen abgebrochen“ beim Vorgangswechsel, src/app.js einleseResteLeeren)
+  function liest() { return busy; }
   // Läuft gerade ein Einlesen oder liegt ein gelesenes, noch nicht übernommenes Ergebnis vor? Für die Leer-Prüfung des Vorgangs (App vgLeer):
   // dann zählt der Vorgang nicht als leer, sonst landete das Ergebnis nach „Neuer Fall“ im umbenannten Fall (Nachprüfung Fable PR #375, A2)
   function beschaeftigt() { return !!busy || !!ergebnis; }
-  return { beschaeftigt: beschaeftigt, init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, sprache: neuZeichnen, einstieg: einstieg,
+  return { beschaeftigt: beschaeftigt, init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, liest: liest, sprache: neuZeichnen, einstieg: einstieg,
     lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, maskieren: maskieren, art9: art9, betragIn: betragIn, datumIn: datumIn, aenderungen: aenderungen,
     texte: texte, UI: UI, ARTEN: ARTEN };
 })();

@@ -22564,6 +22564,17 @@
 - jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
 + jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
 === eg-spanne Basis 375 € ohne Geschwisterbonus (1 Kind unter 6) ⟦eg⟧
+=== eg-spanne Basis 375 € mit Geschwisterkind 6 bis 13 (Behinderung/Annahme möglich) ⟦eg⟧
+@@ 1 -1 +1
+- jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
++ jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
+=== eg-spanne Basis 375 € mit Geschwisterkind ohne bekanntes Alter ⟦eg⟧
+=== eg-spanne Basis 375 € mit Geschwisterkind 10 Jahre ⟦eg⟧
+=== eg-spanne Basis 375 € nur mit Geschwisterkind ab 14 ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
++ jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
+=== eg-spanne Basis 375 € nur mit Geschwisterkind 15 Jahre (Alter bekannt) ⟦eg⟧
 === eg-spanne Zwillinge Basis 600 € ⟦eg⟧
 @@ 1 -1 +1
 - jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
@@ -22797,8 +22808,8 @@
 === ocr-merker mit Vorgangswechsel ⟦ocr⟧
 @@ 1 -1 +1
 - bs-b-regel=1310 | elErg leer=true | Scan-Knopf frei=true
-+ bs-b-regel=1310 | unsicher markiert=false | Meldung=„Fall B“ ist geöffnet. Das Einlesen des Briefs wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.
++ bs-b-regel=1310 | unsicher markiert=false | Meldung=„Fall B“ ist geöffnet. Das Einlesen wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.
 === ocr-merker ohne Wechsel ⟦ocr⟧
 @@ 1 -1 +1
-- bs-b-regel=1310 | unsicher markiert=false | Meldung=„Fall B“ ist geöffnet. Das Einlesen des Briefs wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.
+- bs-b-regel=1310 | unsicher markiert=false | Meldung=„Fall B“ ist geöffnet. Das Einlesen wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.
 + bs-b-regel=1310 | unsicher markiert=true | Meldung=

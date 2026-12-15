@@ -76,6 +76,7 @@ node test/test-kette-bild-pflege.js
 node test/test-zufallsreisen.js
 node test/test-kette-bescheid.js
 node test/test-kette-bild-bescheid.js
+node test/test-kette-async-wechsel.js
 node test/test-kette-einkommen.js
 node test/test-fehlerarten-bescheid.js
 node test/test-ansicht-ratsuchende.js
