@@ -5108,11 +5108,12 @@
    "id": "fr-daten-regeln",
    "bereich": "Brief/Fristen",
    "pruefung": "Fristen im Ordner, Datenteil modulweit: Frist aus dem Brief (fester Tag, Dauer, ab Briefdatum, Termin), Bekanntgabe/Zugang, Prüfen gespeicherter Einträge (feste Listen, Längen, Tage, Textschlüssel), Laden (30 Tage, höchstens 50, offene zuerst), Dublettenschutz, Auswahl für den Hinweis",
-   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende Fehler in src/fristen.js Zeilen 150–260",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende Fehler in src/fristen.js Zeilen 150–260. 15.12.2026: Bedienränder (Rückgängig 10 s, „Gemerkt“ auch bei schon gemerkter Frist, Fokus, Startseiten-Hinweis, Karte neu, Erlaubnis für Erinnerungen, Frage nur einmal/nicht im Web/nicht für Ratsuchende) [kette-fristen-raender]",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kette-fristen-daten.js#kette-fristen-daten"
+    "test/test-kette-fristen-daten.js#kette-fristen-daten",
+    "test/test-kette-fristen-raender.js#kette-fristen-raender"
    ],
    "fassungen": [
     "start"

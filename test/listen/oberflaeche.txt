@@ -85,6 +85,7 @@ node test/test-weitergabe-teile.js
 # Mutationstest Abläufe (Issue #357, 14.12.2026): Schreiben, Fristen, Weitergabe-Prüfung, Klient, Frist-Kasten, Speicher der Vorgänge
 node test/test-kette-widerspruch.js
 node test/test-kette-fristen.js
+node test/test-kette-fristen-raender.js
 node test/test-weitergabe-schema.js
 node test/test-kette-klient.js
 node test/test-kette-bild-klient.js

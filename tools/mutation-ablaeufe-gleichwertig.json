@@ -441,6 +441,13 @@
    "art": "Wert vertauscht (0 → 1)",
    "nr": 1,
    "grund": "sperreBis = 1 (1 ms nach 1970) liegt immer in der Vergangenheit: sperrRest() ergibt 0 wie bei 0. Der Zähler fehl (Nr. 0) ist durch [kette-vorgaenge-raender] geprüft."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "meldung(m, t('fri.erledigt.ok'), function () { setzeZustand(e, 'erledigt', null); sichern(); if (ctx.neu) ctx.neu(); render(); startHinweisZeichnen(true); });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Rückgängig auf der Startseite: der Kasten #friStart (data-art „meldung“) steht noch da, startHinweisZeichnen zeichnet mit neu = false genauso neu (nur ohne vorhandenen Kasten bricht es ab). Prüft [kette-fristen-raender] (Hinweis wieder da)."
   }
  ]
 }

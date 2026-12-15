@@ -26,8 +26,7 @@ const meta = (s) => { const k = Object.keys(s.mem).find((x) => /vorg/i.test(x) &
     const m = meta(s);
     ck('verschlüsselt gespeichert: zuletzt bleibt erhalten', m && m.pin && m.zuletzt > 0, m && { zuletzt: m.zuletzt, pin: !!m.pin });
     uhr += sprung ? 2 * 365 * TAG : 40 * TAG;
-    let gefragt = false;
-    t = oeffne(s, { jetzt: () => uhr, sprung: () => { gefragt = true; } }); await t.fertig();
+    t = oeffne(s, { jetzt: () => uhr, sprung: () => {} }); await t.fertig(); // gesperrt: gefragt wird erst nach dem Entsperren
     const m2 = meta(s);
     if (sprung) ck('Uhr um 2 Jahre vor (mit PIN, gesperrt): nicht ohne PIN gelöscht', !!(m2 && m2.pin), Object.keys(s.mem));
     else ck('Gegenprobe: echter Ablauf nach 40 Tagen (mit PIN): beim Start gelöscht', !(m2 && m2.pin), m2);
