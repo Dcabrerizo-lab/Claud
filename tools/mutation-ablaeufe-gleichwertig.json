@@ -392,6 +392,55 @@
    "art": "Wert vertauscht (true → false)",
    "nr": 0,
    "grund": "Pflege-Widerspruch privat: fristwahrend: true → false. Die Punkte sind hier immer leer; Widerspruch.text setzt bei Pflege ohne Punkte fristwahrend selbst auf true (widerspruch.js, Prozesstest 13.12.2026, Fund 3). Das Schreiben bleibt gleich (geprüft in test-kette-bild-pflege: „Die Begründung reiche ich nach“)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "function spaetestens(c, tage) { return tage > 0 ? Math.max.apply(null, c.liste.map(function (v) { return ablauf(v, tage); })) : 0; }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "tage ist nur 0, 30 oder 90 (tage() setzt nichts anderes); > 0 und > 1 sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "function spaetestens(c, tage) { return tage > 0 ? Math.max.apply(null, c.liste.map(function (v) { return ablauf(v, tage); })) : 0; }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Ergebnis bei tage = 0 (automatisch löschen aus): meta.bis wird nur mit meta.tage > 0 gelesen (Start mit PIN), 0 und 1 wirken gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var m = { v: 1, tage: tage, zuletzt: meta.zuletzt || 0, pin: { salt: pin.salt, iter: pin.iter, iv: e.iv, ct: e.ct }, bis: bis };",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "meta.zuletzt ist nach dem Laden immer gesetzt (abgelaufenePruefen); der Ersatzwert 0 bzw. 1 (1 ms nach 1970) bedeutet beides „unbekannt“, uhrSprung behandelt beides gleich. Dass zuletzt erhalten bleibt, prüft [kette-vorgaenge-raender]."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "return verschluesseln(o.key, { name: o.name, daten: v.daten }).then(function (e) { sp.iv = e.iv; sp.ct = e.ct; return true; }, function () { fehler(); return false; });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Rückgabewert von gAktualisieren wird nicht ausgewertet (speichernJetzt: gAktualisieren().then(speichernRoh), speichernRoh ohne Parameter)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "return verschluesseln(o.key, { name: o.name, daten: v.daten }).then(function (e) { sp.iv = e.iv; sp.ct = e.ct; return true; }, function () { fehler(); return false; });",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Rückgabewert von gAktualisieren wird nicht ausgewertet (speichernJetzt: gAktualisieren().then(speichernRoh)); der Fehler wird in beiden Fällen über fehler() gemeldet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "meta.zuletzt = Math.max(meta.zuletzt || 0, jetzt());",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Math.max mit jetzt() (Millisekunden seit 1970): ob der Ersatzwert 0 oder 1 ist, ändert das Ergebnis nie."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "key = null; delete meta.pin; delete meta.bis; meta.fehl = 0; meta.sperreBis = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "sperreBis = 1 (1 ms nach 1970) liegt immer in der Vergangenheit: sperrRest() ergibt 0 wie bei 0. Der Zähler fehl (Nr. 0) ist durch [kette-vorgaenge-raender] geprüft."
   }
  ]
 }

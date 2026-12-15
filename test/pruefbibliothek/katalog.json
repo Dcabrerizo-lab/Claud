@@ -5165,11 +5165,12 @@
    "id": "vg-schnittstelle",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Vorgänge-Tresor an den Rändern: Löschen unbekannter/geöffneter Vorgänge (Klartext = geöffneter Vorgang, nichts vom gelöschten), PIN-Öffnen nicht gesperrter/unbekannter/schon offener Vorgänge, Sperre aufheben beim geöffneten Vorgang, Geräte-PIN nie Klartext, Uhrsprung beim Start mit „automatisch löschen“ nur mit Rückfrage",
-   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/vorgaenge.js:90, :213, :396, :397, :416, :491",
+   "herkunft": "Mutationstest Abläufe 14.12.2026 (Issue #357, Qualitätstor Punkt 3): Überlebende src/vorgaenge.js:90, :213, :396, :397, :416, :491. 15.12.2026: zuletzt bleibt mit PIN erhalten (Uhrsprung), Verschlüsseln scheitert → kein Datenverlust, Fehlversuche nach „PIN aus“ zurück, Wartezeit gegen vorgestellte Uhr, unverändertes Setzen, unbekannte Vorgänge, Weitergabe ohne Daten ([kette-vorgaenge-raender])",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kette-vorgaenge-schnittstelle.js#kette-vorgaenge-schnittstelle"
+    "test/test-kette-vorgaenge-schnittstelle.js#kette-vorgaenge-schnittstelle",
+    "test/test-kette-vorgaenge-raender.js#kette-vorgaenge-raender"
    ],
    "fassungen": [
     "start"
