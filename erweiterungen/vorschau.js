@@ -2440,7 +2440,7 @@ Ergebnis: Pflegegrad 2`;
         wsb ? h('p', { class: 'pp-wsb-hilfe', text: tA('bp.wsb.hilfe', WSB_HILFE) }) : null,
         esb ? h('p', { class: 'pp-esb-hilfe', text: tA('bp.esb.hilfe', ESB_HILFE) }) : null,
         ohneRb ? rbFehlt() : null));
-      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: esb ? 'klageein' : wsb ? 'klage' : wort === 'klage' ? 'klagebe' : wort, stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
+      if (window.FristenOrdner) aus.append(window.FristenOrdner.knopf(() => ({ art: esb || (wort === 'klage' && /Einspruchsentscheidung/i.test(rb)) ? 'klageein' : wsb || (wort === 'klage' && /Widerspruchsbescheid/i.test(rb)) ? 'klage' : wort === 'klage' ? 'klagebe' : wort, stelle: opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere', basis: { datum: feld.value }, quelle: 'brief' })));
     };
     feld.addEventListener('input', () => { ok = true; feld.classList.remove('pp-erkannt'); zeigen(); });
     const k = h('div', { class: 'pp-mf' },
