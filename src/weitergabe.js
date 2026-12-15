@@ -141,7 +141,7 @@ var Weitergabe = (function () {
   function packenProbe(inhalt) { return packenIntern(inhalt, null, 0); }
   // art: 0 = offen, 2 = alte PIN (nur Tests: so sahen alte Dateien aus), 6 = Weitergabe-Code
   function packenIntern(inhalt, geheim, art) {
-    var sauber = pruefen(inhalt);
+    var sauber = pruefen(mitRueckfall(inhalt));
     if (!sauber) return Promise.reject(fehler('schema'));
     if (art === 2 && !pinOk(geheim)) return Promise.reject(fehler('pin'));
     if (art && !webCrypto()) return Promise.reject(fehler('technik'));
@@ -395,16 +395,28 @@ var Weitergabe = (function () {
   // Einspruchsentscheidung, Klage ohne Vorverfahren; src/fristen.js) gehen zusätzlich als Rückfall mit: art 'wid', stelle 'andere' (ältere Apps
   // zeigen dann „Widerspruch, Einspruch oder Klage“ mit demselben Fristende) und art2/stelle2 mit der neuen Art (neue Apps lesen art2). Test [fri-wort-alt].
   var ARTEN_NEU = ['ein', 'klageein', 'klagebe'];
-  function fristenRueckfall(v) {
-    var j = jsonOder(v); if (!istObj(j) || !Array.isArray(j.e)) return v;
+  function rueckfallListe(j) { // { v, e } → neue Liste mit Rückfall oder dieselbe (nichts zu tun; mehrfach anwendbar)
+    if (!istObj(j) || !Array.isArray(j.e)) return j;
     var neu = false;
-    j.e = j.e.map(function (e) {
+    var e = j.e.map(function (e) {
       if (!istObj(e) || ARTEN_NEU.indexOf(e.art) < 0) return e;
       neu = true; var x = Object.assign({}, e, { art: 'wid', stelle: 'andere', art2: e.art });
       if (e.stelle) x.stelle2 = e.stelle;
       return x;
     });
-    return neu ? JSON.stringify(j) : v;
+    return neu ? Object.assign({}, j, { e: e }) : j;
+  }
+  function fristenRueckfall(v) { var j = jsonOder(v), r = rueckfallListe(j); return r !== j ? JSON.stringify(r) : v; }
+  // Prüfrunde 7 F1: JEDER Export-Weg (ganzer Vorgang in beide Richtungen, Blatt „Für Klient zusammenstellen“ mit o.fristen, QR-Probe) läuft
+  // durch packenIntern und bekommt hier den Rückfall – nicht nur vorgangBauen. Test [fri-wort-alt] (alle Wege).
+  function mitRueckfall(o) {
+    if (!istObj(o)) return o;
+    if (o.typ === 'vorgang' && istObj(o.daten) && typeof o.daten['lotse.fristliste'] === 'string') {
+      var v = fristenRueckfall(o.daten['lotse.fristliste']);
+      if (v !== o.daten['lotse.fristliste']) { var d = Object.assign({}, o.daten); d['lotse.fristliste'] = v; return Object.assign({}, o, { daten: d }); }
+    }
+    if (o.typ === 'auswahl' && istObj(o.fristen)) { var f = rueckfallListe(o.fristen); if (f !== o.fristen) return Object.assign({}, o, { fristen: f }); }
+    return o;
   }
   function vorgangBauen(daten, wahl, meta) {
     meta = meta || {}; wahl = wahl || {};
