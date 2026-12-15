@@ -316,7 +316,8 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     const F = {
       sgb2: (datum) => S.pruefe({ datum, personen: [{ rolle: 'erw', alter: 20, ausb: 'ja', brutto: 1000, netto: 800 }, { rolle: 'kind', alter: 5 }], miete: { tatsaechlich: 500, heizung: 60 }, bescheid: { regel: RR.regelbedarf.alleinstehend, einkommen: 53, kindergeld: RR.kindergeld, zahlbetrag: 900 } }, RU),
       gsa: () => G.pruefe({ personen: [{ renteNetto: 900, renteBrutto: 1000, lohnNetto: 300 }], miete: { tatsaechlich: 400, heizung: 60 }, bescheid: { regel: RR.regelbedarf.alleinstehend, einkommen: 1110, zahlbetrag: 300 } }, RU),
-      wg: () => W.pruefe({ personen: 2, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 620, abzug: 0, abzugOffen: true, minijob: true }], bescheid: { einkommen: 500, wohngeld: 300 } }, RU),
+      // mit Datum des Bescheids: ohne Datum zählt bei Wohngeld bewusst das heutige Datum (Wohngeldreform 2027, Nachprüfung Fable #373, [wg-reform27-check])
+      wg: (datum) => W.pruefe({ datum, personen: 2, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 620, abzug: 0, abzugOffen: true, minijob: true }], bescheid: { einkommen: 500, wohngeld: 300 } }, RU),
       kiz: (datum) => K.pruefe({ datum, eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes: 620 }], wohnkosten: 900, bescheid: { einkommen: 1022, kiz: 250 } }, RU)
     };
     for (const [name, f] of Object.entries(F)) for (const datum of ['2025-06-15', '2026-01-15', '2026-03-15', '2026-11-20', '2027-03-15', '2027-12-15']) {
