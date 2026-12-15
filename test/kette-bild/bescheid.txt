@@ -22289,3 +22289,90 @@
 @@ 1 -1 +1
 - bs-datum
 + (nichts markiert)
+=== altersgruppe: Kind unter 6 (Gruppe reicht) ⟦alter⟧
+@@ 1 -0 +39
++ p#bs-alter-info.muted.small
++   "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
++ div#bs-erg.card aria-live="polite"
++   h2
++     "Ergebnis"
++   p.pb-h
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Regelbedarfe"
++       br
++       "Im Bescheid: 1.310,00 €"
++       "·"
++       "Allgemeine Rechnung: 920,00 €"
++     li
++       strong
++         "Angerechnetes Kindergeld"
++       br
++       "Im Bescheid: 518,00 €"
++       "·"
++       "Allgemeine Rechnung: 259,00 €"
++     li
++       strong
++         "Zahlbetrag im Monat"
++       br
++       "Im Bescheid: 1.372,68 €"
++       "·"
++       "Allgemeine Rechnung: 1.266,68 €"
++   div.btns
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
++     a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
++       "Beratungsstelle finden"
++   p.muted.small
++     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++   p.muted.small
++     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
+=== altersgruppe: Kind 6–13, alleinerziehend (genaues Alter nötig) ⟦alter⟧
+@@ 1 -2 +1
+- p#bs-alter-info.muted.small
+-   "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
++ p#bs-alter-info.muted.small [versteckt]
+@@ 6 -34 +6
+-   p.pb-h
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Regelbedarfe"
+-       br
+-       "Im Bescheid: 1.310,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 920,00 €"
+-     li
+-       strong
+-         "Angerechnetes Kindergeld"
+-       br
+-       "Im Bescheid: 518,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 259,00 €"
+-     li
+-       strong
+-         "Zahlbetrag im Monat"
+-       br
+-       "Im Bescheid: 1.372,68 €"
+-       "·"
+-       "Allgemeine Rechnung: 1.266,68 €"
+-   div.btns
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
+-     a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
+-       "Beratungsstelle finden"
+-   p.muted.small
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
+-     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++   p.pp-fehlt-liste
++     strong data-t="pb.f.kopf"
++       "Es fehlen noch:"
++     "genaues Alter der Kinder, von denen nur die Altersgruppe bekannt ist (davon hängt hier ein Betrag ab)."
++   p.muted.small data-t="pb.f.fuss"
++     "Erst wenn diese Angaben eingetragen sind, vergleicht SoLo den Bescheid. Vorher wäre der Vergleich nicht verlässlich."

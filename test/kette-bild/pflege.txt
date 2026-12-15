@@ -4047,7 +4047,18 @@
 @@ 633 -1 +1
 -       "Im Bescheid steht aber nur Pflegegrad 2. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor."
 +       "Im Bescheid steht Pflegegrad 4. Vermutlich fehlt hier noch eine Bewertung aus dem Gutachten."
-=== privat 13: geleert
+=== privat 12b: Vorgangswechsel (alles geleert)
+@@ 1 -1 +1
+- section#p-pflege.pp-teil data-offen="1"
++ section#p-pflege.pp-teil
+@@ 9 -4 +0
+-         "Erkannt: Pflegegutachten oder Bescheid der Pflegekasse. Die Bewertungen aus dem Text stehen unten; bitte jede mit dem Gutachten vergleichen."
+-         br
+-         button#elZuWerten.btn.primary
+-           "Werte prüfen"
+@@ 41 -1 +1
+-             input#pp-mf-datum1 ="2026-12-06"
++             input#pp-mf-datum1 =""
 @@ 63 -1 +1
 -     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 06.12.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\n4.5.3     Messung und Deutung von Körperzuständen (Blutdruck)   3x wöchentlich   Durchführung durch den Sohn\n4.5.12    Besuche von Ärztinnen/Ärzten oder anderen medizinischen Einrichtungen   1x monatlich (Hausarzt)   Begleitung durch den Sohn\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 5,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
 +     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" =""
@@ -4953,18 +4964,6 @@
 -         div.btns
 -           button.btn
 -             "Entfernen"
-@@ 1353 -1 +1
--         input#pf-wer-s [x]
-+         input#pf-wer-s [ ]
-@@ 1357 -1 +1
--         input#pf-wer-v [ ]
-+         input#pf-wer-v [x]
-@@ 1361 -1 +4
--       div#pf-gepflegt-box [versteckt]
-+       div#pf-gepflegt-box
-+         label
-+           "Gepflegte Person (Name, Geburtsdatum)"
-+         input#pf-gepflegt placeholder="z. B. Erika Muster, geb. 01.02.1950" ="Erna Beispiel"
 @@ 1377 -1 +1
 -         input#pf-kasse ="Muster-Pflegekasse"
 +         input#pf-kasse =""
@@ -4974,16 +4973,8 @@
 @@ 1385 -1 +1
 -         input#pf-datum ="2026-12-06"
 +         input#pf-datum =""
-@@ 1391 -8 +1
--     p#pf-frist.frist.small role="status"
+@@ 1392 -1 +0
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027. Leg eine Kopie der Vollmacht oder des Betreuerausweises bei. Hast du die Kopie gerade nicht, schick den Brief trotzdem rechtzeitig ab und reiche sie nach."
--     div#pf-merken.fri-merken
--       button.btn.fri-merken-btn.ghost.klein
--         "Frist merken"
--       p#friMerkenT4.muted.small
--         "Die Frist kommt in „Mein Ordner“."
--       p.msg role="status"
-+     p#pf-frist.small role="status"
 @@ 1409 -17 +1
 -     div#pf-ber.pp-ber
 -       label.vh
@@ -5003,11 +4994,33 @@
 -           "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
 -       p#pf-ber-msg.small role="status"
 +     div#pf-ber.pp-ber [versteckt]
+=== privat 13: geleert
+@@ 658 -1 +1
+-         input#pf-wer-s [x]
++         input#pf-wer-s [ ]
+@@ 662 -1 +1
+-         input#pf-wer-v [ ]
++         input#pf-wer-v [x]
+@@ 666 -1 +4
+-       div#pf-gepflegt-box [versteckt]
++       div#pf-gepflegt-box
++         label
++           "Gepflegte Person (Name, Geburtsdatum)"
++         input#pf-gepflegt placeholder="z. B. Erika Muster, geb. 01.02.1950" ="Erna Beispiel"
+@@ 696 -7 +1
+-     p#pf-frist.frist.small role="status"
+-     div#pf-merken.fri-merken
+-       button.btn.fri-merken-btn.ghost.klein
+-         "Frist merken"
+-       p#friMerkenT4.muted.small
+-         "Die Frist kommt in „Mein Ordner“."
+-       p.msg role="status"
++     p#pf-frist.small role="status"
 === privat 13b: nach dem Leeren von Hand Datum 01.12.2026
-@@ 697 -1 +1
+@@ 693 -1 +1
 -         input#pf-datum =""
 +         input#pf-datum ="2026-12-01"
-@@ 703 -1 +8
+@@ 699 -1 +8
 -     p#pf-frist.small role="status"
 +     p#pf-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 05.01.2027. Leg eine Kopie der Vollmacht oder des Betreuerausweises bei. Hast du die Kopie gerade nicht, schick den Brief trotzdem rechtzeitig ab und reiche sie nach."
@@ -5017,10 +5030,10 @@
 +       p#friMerkenT5.muted.small
 +         "Die Frist kommt in „Mein Ordner“."
 +       p.msg role="status"
-@@ 706 -1 +1
+@@ 702 -1 +1
 -     textarea#pf-wid-text readonly [versteckt]
 +     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 01.12.2026\nVersicherte Person: Erna Beispiel\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich im Namen von Erna Beispiel Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nAnlage: Kopie der Vollmacht bzw. des Betreuerausweises (Bestellungsurkunde)\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]\nfür Erna Beispiel"
-@@ 708 -2 +11
+@@ 704 -2 +11
 -       button#pf-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#pf-wid-copy.btn
@@ -5035,185 +5048,185 @@
 +       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
 +         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 === privat 13c: Beispiel-Gutachten
-@@ 63 -1 +1
+@@ 59 -1 +1
 -     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" =""
 +     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="1.1 Positionswechsel im Bett überwiegend selbständig\n1.3 Umsetzen überwiegend selbständig\n1.4 Fortbewegen innerhalb des Wohnbereichs überwiegend selbständig\n1.5 Treppensteigen unselbständig\n2.2 Örtliche Orientierung Fähigkeit größtenteils vorhanden\n2.3 Zeitliche Orientierung Fähigkeit in geringem Maße vorhanden\n2.4 Erinnern an wesentliche Ereignisse oder Beobachtungen Fähigkeit in geringem Maße vorhanden\n2.5 Steuern von mehrschrittigen Alltagshandlungen Fähigkeit in geringem Maße vorhanden\n2.6 Treffen von Entscheidungen im Alltag Fähigkeit größtenteils vorhanden\n2.8 Erkennen von Risiken und Gefahren Fähigkeit in geringem Maße vorhanden\n3.2 Nächtliche Unruhe selten (ein- bis dreimal innerhalb von zwei Wochen)\n4.1 Waschen des vorderen Oberkörpers überwiegend selbständig\n4.2 Körperpflege im Bereich des Kopfes überwiegend selbständig\n4.3 Waschen des Intimbereichs überwiegend unselbständig\n4.4 Duschen und Baden einschließlich Waschen der Haare unselbständig\n4.5 An- und Auskleiden des Oberkörpers überwiegend selbständig\n4.6 An- und Auskleiden des Unterkörpers überwiegend unselbständig\n4.7 Mundgerechtes Zubereiten der Nahrung überwiegend unselbständig\n4.8 Essen überwiegend selbständig\n4.9 Trinken überwiegend selbständig\n4.10 Benutzen einer Toilette oder eines Toilettenstuhls überwiegend selbständig\n6.1 Gestaltung des Tagesablaufs und Anpassung an Veränderungen überwiegend unselbständig\n6.3 Sichbeschäftigen überwiegend unselbständig\n6.4 Vornehmen von in die Zukunft gerichteten Planungen überwiegend unselbständig\n6.6 Kontaktpflege zu Personen außerhalb des direkten Umfelds überwiegend unselbständig\nErgebnis: Pflegegrad 2"
-@@ 70 -0 +1
+@@ 66 -0 +1
 +       "24 von 48 Bewertungen erkannt, Pflegegrad 2 im Text gefunden. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren."
-@@ 71 -0 +2
+@@ 67 -0 +2
 +       p
 +         "Bereich 5 (Umgang mit Krankheit und Behandlung): nichts gelesen. Bitte aus dem Gutachten eintragen."
-@@ 80 -1 +1
+@@ 76 -1 +1
 -           input#pf-alter =""
 +           input#pf-alter ="82"
-@@ 93 -1 +1
+@@ 89 -1 +1
 -           select#pf-pgb =""
 +           select#pf-pgb ="2"
-@@ 106 -1 +1
+@@ 102 -1 +1
 -             "· 0 von 5 eingetragen"
 +             "· 5 von 5 eingetragen"
-@@ 117 -1 +1
+@@ 113 -1 +1
 -             select#pf-1.1 =""
 +             select#pf-1.1 ="1"
-@@ 123 -1 +1
+@@ 119 -1 +1
 -             select#pf-1.2 =""
 +             select#pf-1.2 ="0"
-@@ 129 -1 +1
+@@ 125 -1 +1
 -             select#pf-1.3 =""
 +             select#pf-1.3 ="1"
-@@ 135 -1 +1
+@@ 131 -1 +1
 -             select#pf-1.4 =""
 +             select#pf-1.4 ="1"
-@@ 141 -1 +1
+@@ 137 -1 +1
 -             select#pf-1.5 =""
 +             select#pf-1.5 ="3"
-@@ 147 -1 +1
+@@ 143 -1 +1
 -             "· 0 von 11 eingetragen"
 +             "· 11 von 11 eingetragen"
-@@ 158 -1 +1
+@@ 154 -1 +1
 -             select#pf-2.1 =""
 +             select#pf-2.1 ="0"
-@@ 164 -1 +1
+@@ 160 -1 +1
 -             select#pf-2.2 =""
 +             select#pf-2.2 ="1"
-@@ 170 -1 +1
+@@ 166 -1 +1
 -             select#pf-2.3 =""
 +             select#pf-2.3 ="2"
-@@ 176 -1 +1
+@@ 172 -1 +1
 -             select#pf-2.4 =""
 +             select#pf-2.4 ="2"
-@@ 182 -1 +1
+@@ 178 -1 +1
 -             select#pf-2.5 =""
 +             select#pf-2.5 ="2"
-@@ 188 -1 +1
+@@ 184 -1 +1
 -             select#pf-2.6 =""
 +             select#pf-2.6 ="1"
-@@ 194 -1 +1
+@@ 190 -1 +1
 -             select#pf-2.7 =""
 +             select#pf-2.7 ="0"
-@@ 200 -1 +1
+@@ 196 -1 +1
 -             select#pf-2.8 =""
 +             select#pf-2.8 ="2"
-@@ 206 -1 +1
+@@ 202 -1 +1
 -             select#pf-2.9 =""
 +             select#pf-2.9 ="0"
-@@ 212 -1 +1
+@@ 208 -1 +1
 -             select#pf-2.10 =""
 +             select#pf-2.10 ="0"
-@@ 218 -1 +1
+@@ 214 -1 +1
 -             select#pf-2.11 =""
 +             select#pf-2.11 ="0"
-@@ 224 -1 +1
+@@ 220 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
-@@ 235 -1 +1
+@@ 231 -1 +1
 -             select#pf-3.1 =""
 +             select#pf-3.1 ="0"
-@@ 241 -1 +1
+@@ 237 -1 +1
 -             select#pf-3.2 =""
 +             select#pf-3.2 ="1"
-@@ 247 -1 +1
+@@ 243 -1 +1
 -             select#pf-3.3 =""
 +             select#pf-3.3 ="0"
-@@ 253 -1 +1
+@@ 249 -1 +1
 -             select#pf-3.4 =""
 +             select#pf-3.4 ="0"
-@@ 259 -1 +1
+@@ 255 -1 +1
 -             select#pf-3.5 =""
 +             select#pf-3.5 ="0"
-@@ 265 -1 +1
+@@ 261 -1 +1
 -             select#pf-3.6 =""
 +             select#pf-3.6 ="0"
-@@ 271 -1 +1
+@@ 267 -1 +1
 -             select#pf-3.7 =""
 +             select#pf-3.7 ="0"
-@@ 277 -1 +1
+@@ 273 -1 +1
 -             select#pf-3.8 =""
 +             select#pf-3.8 ="0"
-@@ 283 -1 +1
+@@ 279 -1 +1
 -             select#pf-3.9 =""
 +             select#pf-3.9 ="0"
-@@ 289 -1 +1
+@@ 285 -1 +1
 -             select#pf-3.10 =""
 +             select#pf-3.10 ="0"
-@@ 295 -1 +1
+@@ 291 -1 +1
 -             select#pf-3.11 =""
 +             select#pf-3.11 ="0"
-@@ 301 -1 +1
+@@ 297 -1 +1
 -             select#pf-3.12 =""
 +             select#pf-3.12 ="0"
-@@ 307 -1 +1
+@@ 303 -1 +1
 -             select#pf-3.13 =""
 +             select#pf-3.13 ="0"
-@@ 313 -1 +1
+@@ 309 -1 +1
 -             "· 0 von 13 eingetragen"
 +             "· 13 von 13 eingetragen"
-@@ 324 -1 +1
+@@ 320 -1 +1
 -             select#pf-4.1 =""
 +             select#pf-4.1 ="1"
-@@ 330 -1 +1
+@@ 326 -1 +1
 -             select#pf-4.2 =""
 +             select#pf-4.2 ="1"
-@@ 336 -1 +1
+@@ 332 -1 +1
 -             select#pf-4.3 =""
 +             select#pf-4.3 ="2"
-@@ 342 -1 +1
+@@ 338 -1 +1
 -             select#pf-4.4 =""
 +             select#pf-4.4 ="3"
-@@ 348 -1 +1
+@@ 344 -1 +1
 -             select#pf-4.5 =""
 +             select#pf-4.5 ="1"
-@@ 354 -1 +1
+@@ 350 -1 +1
 -             select#pf-4.6 =""
 +             select#pf-4.6 ="2"
-@@ 360 -1 +1
+@@ 356 -1 +1
 -             select#pf-4.7 =""
 +             select#pf-4.7 ="0"
-@@ 366 -1 +1
+@@ 362 -1 +1
 -             select#pf-4.8 =""
 +             select#pf-4.8 ="1"
-@@ 372 -1 +1
+@@ 368 -1 +1
 -             select#pf-4.9 =""
 +             select#pf-4.9 ="1"
-@@ 378 -1 +1
+@@ 374 -1 +1
 -             select#pf-4.10 =""
 +             select#pf-4.10 ="1"
-@@ 384 -1 +1
+@@ 380 -1 +1
 -             select#pf-4.11 =""
 +             select#pf-4.11 ="0"
-@@ 390 -1 +1
+@@ 386 -1 +1
 -             select#pf-4.12 =""
 +             select#pf-4.12 ="0"
-@@ 396 -1 +1
+@@ 392 -1 +1
 -             select#pf-4.13 =""
 +             select#pf-4.13 ="0"
-@@ 553 -1 +1
+@@ 549 -1 +1
 -             "· 0 von 6 eingetragen"
 +             "· 6 von 6 eingetragen"
-@@ 564 -1 +1
+@@ 560 -1 +1
 -             select#pf-6.1 =""
 +             select#pf-6.1 ="2"
-@@ 570 -1 +1
+@@ 566 -1 +1
 -             select#pf-6.2 =""
 +             select#pf-6.2 ="0"
-@@ 576 -1 +1
+@@ 572 -1 +1
 -             select#pf-6.3 =""
 +             select#pf-6.3 ="2"
-@@ 582 -1 +1
+@@ 578 -1 +1
 -             select#pf-6.4 =""
 +             select#pf-6.4 ="2"
-@@ 588 -1 +1
+@@ 584 -1 +1
 -             select#pf-6.5 =""
 +             select#pf-6.5 ="0"
-@@ 594 -1 +1
+@@ 590 -1 +1
 -             select#pf-6.6 =""
 +             select#pf-6.6 ="2"
-@@ 598 -3 +1
+@@ 594 -3 +1
 -       "Noch kein Ergebnis"
 -     p.pf-leer
 -       "Hier steht das Ergebnis, sobald die Bewertungen aus dem Gutachten eingetragen sind."
 +       "Ergebnis: das sagt das Gutachten"
-@@ 602 -4 +127
+@@ 598 -4 +127
 -       "Die Bewertungen stehen im Gutachten. Das sind mehrere Seiten mit „Modul 1“ bis „Modul 6“. Das Gutachten kommt meist zusammen mit dem Bescheid. Fehlt es, schickt die Pflegekasse es auf Wunsch zu (§ 18c Abs. 2 SGB XI)."
 -     div.btns
 -       button#pf-werte-eingeben.btn.primary
@@ -5345,7 +5358,7 @@
 +           "Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5."
 +         li
 +           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
-@@ 611 -1 +473
+@@ 607 -1 +473
 -   div#pf-erkl.card [versteckt]
 +   div#pf-erkl.card
 +     h2
@@ -5820,23 +5833,31 @@
 +               "Im Gutachten: „überwiegend unselbständig“"
 +             p
 +               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
-@@ 662 -1 +1
+@@ 658 -1 +1
 -         input#pf-wer-s [ ]
 +         input#pf-wer-s [x]
-@@ 666 -1 +1
+@@ 662 -1 +1
 -         input#pf-wer-v [x]
 +         input#pf-wer-v [ ]
-@@ 670 -4 +1
+@@ 666 -4 +1
 -       div#pf-gepflegt-box
 -         label
 -           "Gepflegte Person (Name, Geburtsdatum)"
 -         input#pf-gepflegt placeholder="z. B. Erika Muster, geb. 01.02.1950" ="Erna Beispiel"
 +       div#pf-gepflegt-box [versteckt]
 === privat 14: Bescheid vor 70 Tagen (Frist vorbei)
-@@ 41 -1 +1
--             input#pp-mf-datum1 ="2026-12-06"
+@@ 1 -1 +1
+- section#p-pflege.pp-teil
++ section#p-pflege.pp-teil data-offen="1"
+@@ 9 -0 +4
++         "Erkannt: Pflegegutachten oder Bescheid der Pflegekasse. Die Bewertungen aus dem Text stehen unten; bitte jede mit dem Gutachten vergleichen."
++         br
++         button#elZuWerten.btn.primary
++           "Werte prüfen"
+@@ 37 -1 +1
+-             input#pp-mf-datum1 =""
 +             input#pp-mf-datum2 ="2026-10-05"
-@@ 43 -13 +2
+@@ 39 -13 +2
 -             div.frist role="note"
 -               p.frist-wann tabindex="-1"
 -                 "Widerspruch bis 11.01.2027"
@@ -5852,238 +5873,238 @@
 -               p.msg role="status"
 +             p.warn role="note"
 +               "Nach dieser Rechnung ist die Frist am 09.11.2026 abgelaufen. Kam der Brief später an oder fehlt die Rechtsbehelfsbelehrung, kann es noch gehen. Frag schnell eine Beratungsstelle."
-@@ 63 -1 +1
+@@ 59 -1 +1
 -     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="1.1 Positionswechsel im Bett überwiegend selbständig\n1.3 Umsetzen überwiegend selbständig\n1.4 Fortbewegen innerhalb des Wohnbereichs überwiegend selbständig\n1.5 Treppensteigen unselbständig\n2.2 Örtliche Orientierung Fähigkeit größtenteils vorhanden\n2.3 Zeitliche Orientierung Fähigkeit in geringem Maße vorhanden\n2.4 Erinnern an wesentliche Ereignisse oder Beobachtungen Fähigkeit in geringem Maße vorhanden\n2.5 Steuern von mehrschrittigen Alltagshandlungen Fähigkeit in geringem Maße vorhanden\n2.6 Treffen von Entscheidungen im Alltag Fähigkeit größtenteils vorhanden\n2.8 Erkennen von Risiken und Gefahren Fähigkeit in geringem Maße vorhanden\n3.2 Nächtliche Unruhe selten (ein- bis dreimal innerhalb von zwei Wochen)\n4.1 Waschen des vorderen Oberkörpers überwiegend selbständig\n4.2 Körperpflege im Bereich des Kopfes überwiegend selbständig\n4.3 Waschen des Intimbereichs überwiegend unselbständig\n4.4 Duschen und Baden einschließlich Waschen der Haare unselbständig\n4.5 An- und Auskleiden des Oberkörpers überwiegend selbständig\n4.6 An- und Auskleiden des Unterkörpers überwiegend unselbständig\n4.7 Mundgerechtes Zubereiten der Nahrung überwiegend unselbständig\n4.8 Essen überwiegend selbständig\n4.9 Trinken überwiegend selbständig\n4.10 Benutzen einer Toilette oder eines Toilettenstuhls überwiegend selbständig\n6.1 Gestaltung des Tagesablaufs und Anpassung an Veränderungen überwiegend unselbständig\n6.3 Sichbeschäftigen überwiegend unselbständig\n6.4 Vornehmen von in die Zukunft gerichteten Planungen überwiegend unselbständig\n6.6 Kontaktpflege zu Personen außerhalb des direkten Umfelds überwiegend unselbständig\nErgebnis: Pflegegrad 2"
 +     textarea#pf-text placeholder="z. B. 1.1 Positionswechsel im Bett  überwiegend selbständig …" ="Muster-Pflegekasse\nbei der Muster-Krankenkasse\nMuster-Pflegekasse · Kassenweg 5 · 99999 Musterstadt\nFrau\nGisela Beispiel\nLindenallee 3a\n99999 Musterstadt\nVersichertennummer X999999999\nDatum 05.10.2026\n\nBescheid über Ihren Antrag auf Leistungen der Pflegeversicherung\n\nSehr geehrte Frau Beispiel,\n\nnach dem Gutachten des Medizinischen Dienstes erreichen Sie 38,75 Gesamtpunkte. Wir bewilligen Ihnen Pflegegrad 2 (§ 15 SGB XI).\nDas Gutachten haben wir beigefügt.\n\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben. Der Widerspruch\nist schriftlich oder zur Niederschrift bei der Muster-Pflegekasse, Kassenweg 5, 99999 Musterstadt, einzulegen.\n\nMit freundlichen Grüßen\nIhre Muster-Pflegekasse\n\nAnlage: Gutachten zur Feststellung der Pflegebedürftigkeit\nGUTACHTEN ZUR FESTSTELLUNG DER PFLEGEBEDÜRFTIGKEIT GEMÄSS SGB XI\nErfundenes Beispiel für den Test (Verkaufsprüfung Pflege 05.12.2026, Fund 2; Prozesstest 13.12.2026). Keine echte Person.\nVersicherte: Gisela Beispiel, Lindenallee 3a, 99999 Musterstadt\n\n4.1 Modul 1: Mobilität\nNr.      Kriterium                                              0   1   2   3\n4.1.1   Positionswechsel im Bett   ☒   ☐   ☐   ☐\n4.1.2   Halten einer stabilen Sitzposition   ☒   ☐   ☐   ☐\n4.1.3   Umsetzen   ☐   ☒   ☐   ☐\n4.1.4   Fortbewegen innerhalb des Wohnbereichs   ☐   ☒   ☐   ☐\n4.1.5   Treppensteigen   ☐   ☐   ☐   ☒\nSumme der Einzelpunkte Modul 1: 5 Punkte          Gewichtete Punkte Modul 1: 2,50\n\n4.2 Modul 2: Kognitive und kommunikative Fähigkeiten\nNr.      Kriterium                                              0   1   2   3\n4.2.1   Erkennen von Personen aus dem näheren Umfeld   ☒   ☐   ☐   ☐\n4.2.2   Örtliche Orientierung   ☐   ☒   ☐   ☐\n4.2.3   Zeitliche Orientierung   ☐   ☐   ☒   ☐\n4.2.4   Erinnern an wesentliche Ereignisse oder Beobachtungen   ☐   ☒   ☐   ☐\n4.2.5   Steuern von mehrschrittigen Alltagshandlungen   ☐   ☒   ☐   ☐\n4.2.6   Treffen von Entscheidungen im Alltag   ☐   ☒   ☐   ☐\n4.2.7   Verstehen von Sachverhalten und Informationen   ☐   ☒   ☐   ☐\n4.2.8   Erkennen von Risiken und Gefahren   ☐   ☒   ☐   ☐\n4.2.9   Mitteilen von elementaren Bedürfnissen   ☒   ☐   ☐   ☐\n4.2.10   Verstehen von Aufforderungen   ☒   ☐   ☐   ☐\n4.2.11   Beteiligen an einem Gespräch   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 2: 8 Punkte          Gewichtete Punkte Modul 2: 7,50\n\n4.3 Modul 3: Verhaltensweisen und psychische Problemlagen\nNr.      Kriterium                                              0   1   3   5\n4.3.1   Motorisch geprägte Verhaltensauffälligkeiten   ☒   ☐   ☐   ☐\n4.3.2   Nächtliche Unruhe   ☐   ☒   ☐   ☐\n4.3.3   Selbstschädigendes und autoaggressives Verhalten   ☒   ☐   ☐   ☐\n4.3.4   Beschädigen von Gegenständen   ☒   ☐   ☐   ☐\n4.3.5   Physisch aggressives Verhalten gegenüber anderen Personen   ☒   ☐   ☐   ☐\n4.3.6   Verbale Aggression   ☒   ☐   ☐   ☐\n4.3.7   Andere pflegerelevante vokale Auffälligkeiten   ☒   ☐   ☐   ☐\n4.3.8   Abwehr pflegerischer und anderer unterstützender Maßnahmen   ☒   ☐   ☐   ☐\n4.3.9   Wahnvorstellungen   ☒   ☐   ☐   ☐\n4.3.10   Ängste   ☐   ☒   ☐   ☐\n4.3.11   Antriebslosigkeit bei depressiver Stimmungslage   ☒   ☐   ☐   ☐\n4.3.12   Sozial inadäquate Verhaltensweisen   ☒   ☐   ☐   ☐\n4.3.13   Sonstige pflegerelevante inadäquate Handlungen   ☒   ☐   ☐   ☐\nSumme der Einzelpunkte Modul 3: 2 Punkte          Gewichtete Punkte Modul 3: 3,75\n\n4.4 Modul 4: Selbstversorgung\nNr.      Kriterium                                              0   1   2   3\n4.4.1   Waschen des vorderen Oberkörpers   ☒   ☐   ☐   ☐\n4.4.2   Körperpflege im Bereich des Kopfes   ☒   ☐   ☐   ☐\n4.4.3   Waschen des Intimbereichs   ☐   ☐   ☒   ☐\n4.4.4   Duschen und Baden einschließlich Waschen der Haare   ☐   ☐   ☐   ☒\n4.4.5   An- und Auskleiden des Oberkörpers   ☐   ☒   ☐   ☐\n4.4.6   An- und Auskleiden des Unterkörpers   ☐   ☐   ☒   ☐\n4.4.7   Mundgerechtes Zubereiten der Nahrung und Eingießen von Getränken   ☐   ☒   ☐   ☐\n4.4.8   Essen   ☒   ☐   ☐   ☐\n4.4.9   Trinken   ☒   ☐   ☐   ☐\n4.4.10   Benutzen einer Toilette oder eines Toilettenstuhls   ☐   ☒   ☐   ☐\n4.4.11   Bewältigen der Folgen einer Harninkontinenz und Umgang mit Dauerkatheter und Urostoma   ☐   ☐   ☒   ☐\n4.4.12   Bewältigen der Folgen einer Stuhlinkontinenz und Umgang mit Stoma   ☒   ☐   ☐   ☐\n4.4.13   Ernährung parenteral oder über Sonde\nSumme der Einzelpunkte Modul 4: 12 Punkte          Gewichtete Punkte Modul 4: 20,00\n\n4.5 Modul 5: Bewältigung von und selbständiger Umgang mit krankheits- oder therapiebedingten Anforderungen und Belastungen (Gewichtung: 20 %)\nNr.       Maßnahme                                   Häufigkeit                 Unterstützungsbedarf\n4.5.1     Medikation (Richten und Verabreichen)      1x täglich (7x / Woche)    Richten der Wochenbox durch den Pflegedienst\n4.5.3     Messung und Deutung von Körperzuständen (Blutdruck)   3x wöchentlich   Durchführung durch den Sohn\n4.5.12    Besuche von Ärztinnen/Ärzten oder anderen medizinischen Einrichtungen   1x monatlich (Hausarzt)   Begleitung durch den Sohn\nUmrechnung der Häufigkeiten: 1 Punkt                         Gewichtete Punkte Modul 5: 5,00\n\n4.6 Modul 6: Gestaltung des Alltagslebens und sozialer Kontakte\nNr.      Kriterium                                              0   1   2   3\n4.6.1   Gestaltung des Tagesablaufs und Anpassung an Veränderungen   ☐   ☐   ☒   ☐\n4.6.2   Ruhen und Schlafen   ☒   ☐   ☐   ☐\n4.6.3   Sichbeschäftigen   ☐   ☒   ☐   ☐\n4.6.4   Vornehmen von in die Zukunft gerichteten Planungen   ☐   ☐   ☒   ☐\n4.6.5   Interaktion mit Personen im direkten Kontakt   ☒   ☐   ☐   ☐\n4.6.6   Kontaktpflege zu Personen außerhalb des direkten Umfelds   ☐   ☒   ☐   ☐\nSumme der Einzelpunkte Modul 6: 6 Punkte          Gewichtete Punkte Modul 6: 3,75\n\n5. Gesamtbewertung\nGesamtpunktzahl (Summe der gewichteten Punkte)                 38,75 Punkte\nFestgestellter Pflegegrad: ☐ Kein PG ☐ PG 1\n☒ Pflegegrad 2 (27 bis unter 47,5 Punkte) ☐ PG 3 ☐ PG 4 ☐ PG 5\n"
-@@ 70 -1 +1
+@@ 66 -1 +1
 -       "24 von 48 Bewertungen erkannt, Pflegegrad 2 im Text gefunden. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren."
 +       "47 von 48 Bewertungen erkannt, Pflegegrad 2 im Text gefunden. Bitte jede Zahl mit dem Gutachten vergleichen und korrigieren."
-@@ 73 -1 +5
+@@ 69 -1 +5
 -         "Bereich 5 (Umgang mit Krankheit und Behandlung): nichts gelesen. Bitte aus dem Gutachten eintragen."
 +         "Bereich 5 (Umgang mit Krankheit und Behandlung): 1 Zeilen gelesen, 2 nicht sicher gelesen. Bitte mit dem Gutachten vergleichen."
 +       p
 +         "Bitte nachsehen bei Modul 1: Gelesen wurden 5 Einzelpunkte und 2,5 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
 +       p
 +         "Bitte nachsehen bei Modul 6: Gelesen wurden 6 Einzelpunkte und 3,75 gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es 7,5 gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat."
-@@ 83 -1 +1
+@@ 79 -1 +1
 -           input#pf-alter ="82"
 +           input#pf-alter =""
-@@ 98 -1 +1
+@@ 94 -1 +1
 -           input#pf-harn [ ]
 +           input#pf-harn [x]
-@@ 120 -1 +1
+@@ 116 -1 +1
 -             select#pf-1.1 ="1"
 +             select#pf-1.1 ="0"
-@@ 179 -1 +1
+@@ 175 -1 +1
 -             select#pf-2.4 ="2"
 +             select#pf-2.4 ="1"
-@@ 185 -1 +1
+@@ 181 -1 +1
 -             select#pf-2.5 ="2"
 +             select#pf-2.5 ="1"
-@@ 197 -1 +1
+@@ 193 -1 +1
 -             select#pf-2.7 ="0"
 +             select#pf-2.7 ="1"
-@@ 203 -1 +1
+@@ 199 -1 +1
 -             select#pf-2.8 ="2"
 +             select#pf-2.8 ="1"
-@@ 292 -1 +1
+@@ 288 -1 +1
 -             select#pf-3.10 ="0"
 +             select#pf-3.10 ="1"
-@@ 327 -1 +1
+@@ 323 -1 +1
 -             select#pf-4.1 ="1"
 +             select#pf-4.1 ="0"
-@@ 333 -1 +1
+@@ 329 -1 +1
 -             select#pf-4.2 ="1"
 +             select#pf-4.2 ="0"
-@@ 363 -1 +1
+@@ 359 -1 +1
 -             select#pf-4.7 ="0"
 +             select#pf-4.7 ="1"
-@@ 369 -1 +1
+@@ 365 -1 +1
 -             select#pf-4.8 ="1"
 +             select#pf-4.8 ="0"
-@@ 375 -1 +1
+@@ 371 -1 +1
 -             select#pf-4.9 ="1"
 +             select#pf-4.9 ="0"
-@@ 387 -1 +1
+@@ 383 -1 +1
 -             select#pf-4.11 ="0"
 +             select#pf-4.11 ="2"
-@@ 405 -1 +1
+@@ 401 -1 +1
 -             "· 0 von 15 eingetragen"
 +             "· 1 von 15 eingetragen"
-@@ 427 -1 +1
+@@ 423 -1 +1
 -             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" =""
 +             input#pf-5.1-tag aria-label="5.1 Medikamente richten und geben: Anzahl pro Tag" ="1"
-@@ 579 -1 +1
+@@ 575 -1 +1
 -             select#pf-6.3 ="2"
 +             select#pf-6.3 ="1"
-@@ 597 -1 +1
+@@ 593 -1 +1
 -             select#pf-6.6 ="2"
 +             select#pf-6.6 ="1"
-@@ 606 -1 +1
+@@ 602 -1 +1
 -         "· 46,25 von 100 Punkten"
 +         "· 45 von 100 Punkten"
-@@ 624 -0 +2
+@@ 620 -0 +2
 +     p.note.pf-gesamt role="note"
 +       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 45. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
-@@ 625 -1 +1
+@@ 621 -1 +1
 -       "Nach den Bewertungen im Gutachten ergeben sich 46,25 von 100 Punkten. Das ist Pflegegrad 2."
 +       "Bitte das Alter der gepflegten Person eintragen. Bei Kindern gelten andere Regeln."
-@@ 627 -0 +2
+@@ 623 -0 +2
 +       "Nach den Bewertungen im Gutachten ergeben sich 45 von 100 Punkten. Das ist Pflegegrad 2."
 +     p
-@@ 629 -1 +1
+@@ 625 -1 +1
 -       "Bis Pflegegrad 3 fehlen 1,25 Punkte. Das ist knapp."
 +       "Bis Pflegegrad 3 fehlen 2,5 Punkte. Das ist knapp."
-@@ 650 -1 +1
+@@ 646 -1 +1
 -                 "schwere"
 +                 "erhebliche"
-@@ 652 -1 +1
+@@ 648 -1 +1
 -                 "7,5 / 10"
 +                 "5 / 10"
-@@ 678 -1 +1
+@@ 674 -1 +1
 -                 "keine"
 +                 "geringe"
-@@ 680 -1 +1
+@@ 676 -1 +1
 -                 "0 / 20"
 +                 "5 / 20"
-@@ 685 -1 +1
+@@ 681 -1 +1
 -                 "schwere"
 +                 "erhebliche"
-@@ 687 -1 +1
+@@ 683 -1 +1
 -                 "11,25 / 15"
 +                 "7,5 / 15"
-@@ 699 -3 +1
+@@ 695 -3 +1
 -           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es meistens allein“"
 -       button.btn
 -         "Für den Widerspruch übernehmen"
 +           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
-@@ 707 -1 +1
+@@ 703 -1 +1
 -           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
 +           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
-@@ 713 -1 +1
+@@ 709 -1 +1
 -           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
 +           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
-@@ 748 -1 +1
+@@ 744 -1 +1
 -             "6 Punkte. Das gilt als schwere Beeinträchtigung und bringt 7,5 von 10 möglichen Punkten."
 +             "5 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 5 von 10 möglichen Punkten."
-@@ 751 -1 +1
+@@ 747 -1 +1
 -               "1 Punkt"
 +               "0 Punkte"
-@@ 755 -1 +1
+@@ 751 -1 +1
 -               "Im Gutachten: „überwiegend selbständig“"
 +               "Im Gutachten: „selbständig“"
-@@ 757 -1 +1
+@@ 753 -1 +1
 -               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
 +               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
-@@ 798 -1 +1
+@@ 794 -1 +1
 -             "10 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten. Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser."
 +             "8 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten. Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser."
+@@ 824 -1 +1
+-               "2 Punkte"
++               "1 Punkt"
 @@ 828 -1 +1
--               "2 Punkte"
-+               "1 Punkt"
-@@ 832 -1 +1
 -               "Im Gutachten: „Fähigkeit in geringem Maße vorhanden“"
 +               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
-@@ 834 -1 +1
+@@ 830 -1 +1
 -               "Das klappt nur selten oder nur mit viel Unterstützung."
 +               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
+@@ 833 -1 +1
+-               "2 Punkte"
++               "1 Punkt"
 @@ 837 -1 +1
--               "2 Punkte"
-+               "1 Punkt"
-@@ 841 -1 +1
 -               "Im Gutachten: „Fähigkeit in geringem Maße vorhanden“"
 +               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
-@@ 843 -1 +1
+@@ 839 -1 +1
 -               "Das klappt nur selten oder nur mit viel Unterstützung."
 +               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
-@@ 855 -1 +1
+@@ 851 -1 +1
 -               "0 Punkte"
 +               "1 Punkt"
-@@ 859 -1 +1
+@@ 855 -1 +1
 -               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
 +               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
-@@ 861 -1 +1
+@@ 857 -1 +1
 -               "Das klappt ohne Probleme."
 +               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
-@@ 864 -1 +1
+@@ 860 -1 +1
 -               "2 Punkte"
 +               "1 Punkt"
-@@ 868 -1 +1
+@@ 864 -1 +1
 -               "Im Gutachten: „Fähigkeit in geringem Maße vorhanden“"
 +               "Im Gutachten: „Fähigkeit größtenteils vorhanden“"
-@@ 870 -1 +1
+@@ 866 -1 +1
 -               "Das klappt nur selten oder nur mit viel Unterstützung."
 +               "Das klappt meistens. Manchmal gibt es Schwierigkeiten."
-@@ 902 -1 +1
+@@ 898 -1 +1
 -             "1 Punkt. Das gilt als geringe Beeinträchtigung und bringt 3,75 von 15 möglichen Punkten. Zählt nicht, weil der Bereich „Verstehen, Erinnern, Sprechen“ höher ist. Es zählt nur der höhere von beiden."
 +             "2 Punkte. Das gilt als geringe Beeinträchtigung und bringt 3,75 von 15 möglichen Punkten. Zählt nicht, weil der Bereich „Verstehen, Erinnern, Sprechen“ höher ist. Es zählt nur der höhere von beiden."
-@@ 986 -1 +1
+@@ 982 -1 +1
 -               "0 Punkte"
 +               "1 Punkt"
-@@ 990 -1 +1
+@@ 986 -1 +1
 -               "Im Gutachten: „nie oder sehr selten“"
 +               "Im Gutachten: „selten (ein- bis dreimal in zwei Wochen)“"
-@@ 992 -1 +1
+@@ 988 -1 +1
 -               "Das kommt nie oder fast nie vor."
 +               "Das kommt ein- bis dreimal in zwei Wochen vor."
-@@ 1024 -1 +1
+@@ 1020 -1 +1
 -             "17 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 20 von 40 möglichen Punkten."
 +             "13 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 20 von 40 möglichen Punkten."
+@@ 1023 -1 +1
+-               "1 Punkt"
++               "0 Punkte"
 @@ 1027 -1 +1
--               "1 Punkt"
-+               "0 Punkte"
-@@ 1031 -1 +1
 -               "Im Gutachten: „überwiegend selbständig“"
 +               "Im Gutachten: „selbständig“"
-@@ 1033 -1 +1
+@@ 1029 -1 +1
 -               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
 +               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
+@@ 1032 -1 +1
+-               "1 Punkt"
++               "0 Punkte"
 @@ 1036 -1 +1
--               "1 Punkt"
-+               "0 Punkte"
-@@ 1040 -1 +1
 -               "Im Gutachten: „überwiegend selbständig“"
 +               "Im Gutachten: „selbständig“"
-@@ 1042 -1 +1
+@@ 1038 -1 +1
 -               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
 +               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
-@@ 1081 -1 +1
+@@ 1077 -1 +1
 -               "0 Punkte"
 +               "1 Punkt"
-@@ 1085 -1 +1
+@@ 1081 -1 +1
 -               "Im Gutachten: „selbständig“"
 +               "Im Gutachten: „überwiegend selbständig“"
-@@ 1087 -1 +1
+@@ 1083 -1 +1
 -               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht."
 +               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
-@@ 1090 -1 +1
+@@ 1086 -1 +1
 -               "3 Punkte"
 +               "0 Punkte"
-@@ 1094 -1 +1
+@@ 1090 -1 +1
 -               "Im Gutachten: „überwiegend selbständig“"
 +               "Im Gutachten: „selbständig“"
-@@ 1096 -1 +1
+@@ 1092 -1 +1
 -               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen. Diese Bewertung zählt 3-fach, weil sie für die Pflege besonders wichtig ist."
 +               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Diese Bewertung zählt 3-fach, weil sie für die Pflege besonders wichtig ist."
-@@ 1099 -1 +1
+@@ 1095 -1 +1
 -               "2 Punkte"
 +               "0 Punkte"
-@@ 1103 -1 +1
+@@ 1099 -1 +1
 -               "Im Gutachten: „überwiegend selbständig“"
 +               "Im Gutachten: „selbständig“"
-@@ 1105 -1 +1
+@@ 1101 -1 +1
 -               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen. Diese Bewertung zählt 2-fach, weil sie für die Pflege besonders wichtig ist."
 +               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Diese Bewertung zählt 2-fach, weil sie für die Pflege besonders wichtig ist."
-@@ 1117 -1 +1
+@@ 1113 -1 +1
 -               "0 Punkte"
 +               "2 Punkte"
-@@ 1121 -1 +1
+@@ 1117 -1 +1
 -               "Im Gutachten: „selbständig“"
 +               "Im Gutachten: „überwiegend unselbständig“"
-@@ 1123 -1 +1
+@@ 1119 -1 +1
 -               "Das schafft die Person ohne Hilfe, auch wenn sie dafür ein Hilfsmittel wie einen Rollator oder Haltegriff braucht. Zählt hier nicht: Punkte gibt es nur, wenn im Gutachten „überwiegend“ oder „vollständig inkontinent“ steht oder ein Katheter oder Stoma da ist."
 +               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
-@@ 1146 -3 +8
+@@ 1142 -3 +8
 -             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 20 möglichen Punkten."
 -           p.muted.small
 -             "Keine Hilfe eingetragen."
@@ -6095,34 +6116,34 @@
 +               "Medikamente, Spritzen, Messen, Hilfsmittel anlegen"
 +             p
 +               "Im Schnitt 1-mal am Tag Hilfe nötig."
-@@ 1153 -1 +1
+@@ 1149 -1 +1
 -             "8 Punkte. Das gilt als schwere Beeinträchtigung und bringt 11,25 von 15 möglichen Punkten."
 +             "6 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 7,5 von 15 möglichen Punkten."
+@@ 1170 -1 +1
+-               "2 Punkte"
++               "1 Punkt"
 @@ 1174 -1 +1
--               "2 Punkte"
-+               "1 Punkt"
-@@ 1178 -1 +1
 -               "Im Gutachten: „überwiegend unselbständig“"
 +               "Im Gutachten: „überwiegend selbständig“"
-@@ 1180 -1 +1
+@@ 1176 -1 +1
 -               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
 +               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
+@@ 1197 -1 +1
+-               "2 Punkte"
++               "1 Punkt"
 @@ 1201 -1 +1
--               "2 Punkte"
-+               "1 Punkt"
-@@ 1205 -1 +1
 -               "Im Gutachten: „überwiegend unselbständig“"
 +               "Im Gutachten: „überwiegend selbständig“"
-@@ 1207 -1 +1
+@@ 1203 -1 +1
 -               "Das schafft die Person nur zu einem kleinen Teil allein. Jemand muss den größten Teil übernehmen."
 +               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
-@@ 1282 -1 +1
+@@ 1278 -1 +1
 -         input#pf-kasse =""
 +         input#pf-kasse ="Muster-Pflegekasse"
-@@ 1286 -1 +1
+@@ 1282 -1 +1
 -         input#pf-vnr =""
 +         input#pf-vnr ="X999999999"
-@@ 1290 -2 +5
+@@ 1286 -2 +5
 -         input#pf-datum ="2026-12-01"
 -         div#pf-zugang-box.pp-zugang [versteckt]
 +         input#pf-datum ="2026-10-05"
@@ -6130,7 +6151,7 @@
 +           label data-t="bp.vb.zugang"
 +             "Tag, an dem der Brief wirklich ankam (falls später)"
 +           input#pf-zugang =""
-@@ 1293 -0 +36
+@@ 1289 -0 +36
 +       div#pf-vorbei-box.frist.frist-vorbei role="note"
 +         p.frist-wann
 +           strong
@@ -6167,7 +6188,7 @@
 +             "Warst du verhindert, ohne dass du etwas dafür kannst (zum Beispiel im Krankenhaus)? Dann schick sofort den Widerspruch und schreib dazu, warum es nicht früher ging („Antrag auf Wiedereinsetzung“). Dafür hast du nur kurz Zeit: 1 Monat, nachdem das Hindernis weg ist."
 +           p data-t="bp.vb.erfolg"
 +             "Ob du Erfolg hast, entscheidet die Stelle. SoLo kann das nicht zusagen."
-@@ 1294 -10 +3
+@@ 1290 -10 +3
 -       button#pf-wid-mach.btn.primary
 -         "Schreiben erstellen"
 -     p#pf-frist.frist.small role="status"
@@ -6181,10 +6202,10 @@
 +       button#pf-wid-mach.btn
 +         "Trotzdem Widerspruch schreiben"
 +     p#pf-frist.small role="status"
-@@ 1306 -1 +1
+@@ 1302 -1 +1
 -     textarea#pf-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 01.12.2026\nVersicherte Person: Erna Beispiel\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich im Namen von Erna Beispiel Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nAnlage: Kopie der Vollmacht bzw. des Betreuerausweises (Bestellungsurkunde)\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]\nfür Erna Beispiel"
 +     textarea#pf-wid-text readonly [versteckt]
-@@ 1308 -11 +2
+@@ 1304 -11 +2
 -       button#pf-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus

@@ -385,6 +385,13 @@
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 0,
    "grund": "schliessen: zurueck ist beim Schließen immer das beim Öffnen fokussierte Element (oeffnen setzt es); „zurueck || zurueck.focus“ ruft dieselbe Funktion. Die App setzt den Fokus danach über ctx.blatt(false) auf die Ergebnis-Überschrift (geprüft)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": ": Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), punkte: [], fristwahrend: true }, widArt('pf', $('pf-datum').value, opt))))",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Pflege-Widerspruch privat: fristwahrend: true → false. Die Punkte sind hier immer leer; Widerspruch.text setzt bei Pflege ohne Punkte fristwahrend selbst auf true (widerspruch.js, Prozesstest 13.12.2026, Fund 3). Das Schreiben bleibt gleich (geprüft in test-kette-bild-pflege: „Die Begründung reiche ich nach“)."
   }
  ]
 }

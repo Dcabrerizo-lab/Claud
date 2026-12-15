@@ -227,6 +227,26 @@ async function plausibel(ref) {
   A.w.close();
 }
 
+// Alter der Kinder aus der Altersgruppe des Checks (vorschau.js gruppenAlter): reicht die Gruppe (Ergebnis gleich für jedes Alter der Gruppe),
+// steht der Hinweis „rechnet mit der Altersgruppe“; hängt ein Betrag am genauen Alter (Alleinerziehende, Kind 6–13: Mehrbedarf ändert sich mit 7),
+// fragt SoLo nach dem genauen Alter und zeigt den Hinweis nicht (nie beides zugleich, nie ein geratenes Alter).
+async function altersgruppe(ref) {
+  for (const [name, state, reicht] of [
+    ['Kind unter 6 (Gruppe reicht)', Object.assign({}, JC_STATE, { kids: 1, kidsU6: 1, kids14: 0 }), true],
+    ['Kind 6–13, alleinerziehend (genaues Alter nötig)', Object.assign({}, JC_STATE, { kids: 1, kidsU6: 0, kids14: 0 }), false]]) {
+    const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+    const { $ } = A;
+    A.w.__solo.lang('de'); A.w.__solo.set(state);
+    A.lies(B.jc(JC_OK)); await warte(10); A.bestaetige('bs'); await warte(10);
+    ref.schritt('altersgruppe: ' + name, bild($('bs-alter-info')) + '\n' + bild($('bs-erg')), 'alter');
+    const frage = /genaues Alter/.test(A.txt('bs-erg')) || /genaues Alter/.test(A.txt('p-bescheid').replace(A.txt('bs-alter-info'), ''));
+    const info = !$('bs-alter-info').hidden;
+    check(`[kette-bild-bescheid] Altersgruppe ${name}: ${reicht ? 'Hinweis „rechnet mit der Altersgruppe“, keine Frage' : 'Frage nach dem genauen Alter, kein Hinweis'}`, reicht ? info && !frage : !info && frage, [info, frage]);
+    check(`[kette-bild-bescheid] Altersgruppe ${name}: kein geratenes Alter im Feld`, [...$('bs-personen').querySelectorAll('tr[data-rolle="kind"] input[id^="bp-alter"]')].every((x) => x.value === ''));
+    A.w.close();
+  }
+}
+
 // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf (Prüfer #364): Bescheid A ist ein Widerspruchsbescheid (Klage) → Vorgang
 // wechseln (die App leert dabei alles: PruefpaketLeeren) → Bescheid B kommt über „Meine Anträge“ nur mit Datum (PruefpaketLesen.datum) →
 // SoLo muss „Widerspruch bis …“ zeigen, nicht die Klage aus Bescheid A.
@@ -259,6 +279,7 @@ async function rechtsbehelf(ref, lic) {
   await rechtsbehelf(ref, lic);
   await elterngeld(ref);
   await plausibel(ref);
+  await altersgruppe(ref);
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });
