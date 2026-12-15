@@ -5,7 +5,8 @@
 //                          „Es fehlen noch: …“ mit Hinweis auf den Check (Brutto fehlt). „Kein Einkommen“ ist bewusst nicht anrechenbar.
 //  [kette-einkommen-wfbm]  Wohngeld: Werkstatt-Lohn (WfbM) mit 0 % Pauschalabzug vorbelegt (§ 16 WoGG, WoGVwV Nr. 16.12 Abs. 3); korrekter
 //                          Bescheid → kein „zu wenig“ (mit den früheren 10 % hätte SoLo einen Fehler behauptet).
-//  [kette-einkommen-mini]  Wohngeld: Lohn bis zur Minijob-Grenze (Wert aus src/rules.js) 0 %, 10 % ebenfalls passend (Befreiung unbekannt), darüber 30 %.
+//  [kette-einkommen-mini]  Wohngeld: Lohn bis zur Minijob-Grenze (Wert aus src/rules.js) 0 %, 10 % ebenfalls passend (Befreiung unbekannt), darüber 20 %, 30 % ebenfalls passend
+//                          (§ 16 WoGG: Steuern nur, wenn zu zahlen; Prüfrunde 4, F5 – vorher fest 30 %).
 //  [kette-einkommen-azubi] Wohngeld: Ausbildungsvergütung unter der Minijob-Grenze ist kein Minijob (20 %, 30 % passt; bis zur Geringverdienergrenze 325 €
 //                          0 %, 10 % passt), Gegenproben Studium/über Grenze; Hinweise „SoLo rechnet mit …“ nur bei offenem Abzug.
 //  [kette-einkommen-kg]    Wohngeld: Krankengeld mit Brutto übernommen, 10 % (WoGVwV Nr. 16.12 Abs. 6), Hinweis; 20 % passt nicht.
@@ -157,13 +158,13 @@ const ERWERB = ['lohn', 'selbst', 'wfbm'];
       }
     }
     const G = await wgFall({ ek1Art: 'lohn', ek1Brutto: 2000, ek1Netto: 1500 }, 'lohn');
-    check('[kette-einkommen-mini] Wohngeld: Lohn über der Minijob-Grenze mit 30 % vorbelegt, kein Minijob-Hinweis', G.zeilen.length === 1 && G.zeilen[0].abzug === '30' && G.A.$('wg-mini-hinweis').hidden, G.zeilen);
+    check('[kette-einkommen-mini] Wohngeld: Lohn über der Minijob-Grenze mit 20 % vorbelegt (30 % passt, Prüfrunde 4 F5), Lohn-Hinweis, kein Minijob-Hinweis', G.zeilen.length === 1 && G.zeilen[0].abzug === '20' && G.A.$('wg-mini-hinweis').hidden && !G.A.$('wg-lohn-hinweis').hidden, G.zeilen);
     // Grenze genau: Wert aus src/rules.js (je nach Jahr 2026/2027), nicht im Test erfunden
     const R = (regeln(F.A) || {}).RULES || {};
     const mj = new Date().getFullYear() >= 2027 && R.minijob2027 ? R.minijob2027 : R.minijob;
     if (mj) {
       const H = await wgFall({ ek1Art: 'lohn', ek1Brutto: mj, ek1Netto: mj }, 'grenze'), I = await wgFall({ ek1Art: 'lohn', ek1Brutto: mj + 1, ek1Netto: mj }, 'grenze+1');
-      check(`[kette-einkommen-mini] Grenze ${mj} €: genau an der Grenze 0 %, einen Euro darüber 30 %`, H.zeilen[0].abzug === '0' && I.zeilen[0].abzug === '30', [H.zeilen, I.zeilen]);
+      check(`[kette-einkommen-mini] Grenze ${mj} €: genau an der Grenze 0 %, einen Euro darüber 20 % (30 % passt)`, H.zeilen[0].abzug === '0' && I.zeilen[0].abzug === '20', [H.zeilen, I.zeilen]);
     } else check('[kette-einkommen-mini] Minijob-Grenze aus den Regeln gelesen', false);
   }
   // ===== [kette-einkommen-azubi] Fehlerart „Lohn unter der Minijob-Grenze ist immer Minijob“ (Fable-Rechtsprüfung 14.12.2026, F3/F4) =====
@@ -190,9 +191,9 @@ const ERWERB = ['lohn', 'selbst', 'wfbm'];
     // Gegenprobe: in Ausbildung „ich selbst“, aber keine Berufsausbildung im Betrieb (Schule/Studium mit Nebenjob) → Minijob wie bisher
     const G = await wgFall(Object.assign({}, AZ, { babBetrieb: false }), 'studium');
     check('[kette-einkommen-azubi] Gegenprobe Schule/Studium mit Nebenjob: weiter Minijob (0 %), Minijob-Hinweis sichtbar, kein Ausbildungs-Hinweis', G.zeilen[0].abzug === '0' && !G.A.$('wg-mini-hinweis').hidden && G.A.$('wg-azubi-hinweis').hidden, G.zeilen);
-    // Gegenprobe: Azubi über der Minijob-Grenze → normaler Lohn 30 %, kein Hinweis
+    // Azubi über der Minijob-Grenze: Kennung bleibt (20 %, 30 % passt; Prüfrunde 4, F5 – vorher fest 30 % ohne Kennung)
     const H = await wgFall(Object.assign({}, AZ, { ek1Brutto: 1100, ek1Netto: 850 }), 'azubi-hoch');
-    check('[kette-einkommen-azubi] Gegenprobe Azubi über der Minijob-Grenze: 30 %, keine Hinweise', H.zeilen[0].abzug === '30' && H.A.$('wg-azubi-hinweis').hidden && H.A.$('wg-mini-hinweis').hidden, H.zeilen);
+    check('[kette-einkommen-azubi] Azubi über der Minijob-Grenze: 20 %, Ausbildungs-Hinweis, kein Minijob-Hinweis', H.zeilen[0].abzug === '20' && !H.A.$('wg-azubi-hinweis').hidden && H.A.$('wg-mini-hinweis').hidden, H.zeilen);
     // F4 + Ausweg: Minijob-Hinweis spricht von „glaubhaft machen“ (§ 14 Abs. 1 S. 3 WoGG), nicht „nachgewiesen“, und nennt den Weg bei „kein Minijob“
     const mh = G.A.$('wg-mini-hinweis').textContent;
     check('[kette-einkommen-azubi] Minijob-Hinweis: „Kosten, die du glaubhaft machst“ und „Kein Minijob (zum Beispiel Ausbildung oder duales Studium, auch beim Partner)? Dann Abzug selbst wählen.“', /zieht nur Kosten ab, die du glaubhaft machst \(zum Beispiel Fahrten zur Arbeit\)/.test(mh) && /Kein Minijob \(zum Beispiel Ausbildung oder duales Studium, auch beim Partner\)\? Dann Abzug selbst wählen\./.test(mh) && !/nachgewiesen/.test(mh), mh);

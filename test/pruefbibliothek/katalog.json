@@ -4399,7 +4399,7 @@
   {
    "id": "br-wg-minijob",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Wohngeld: Lohn bis zur Minijob-Grenze 0 % Pauschalabzug, darüber 30 %; Grenze aus src/rules.js",
+   "pruefung": "Wohngeld: Lohn bis zur Minijob-Grenze 0 % Pauschalabzug, darüber 20 % (30 % passt ebenfalls, § 16 WoGG; Prüfrunde 4 F5); Grenze aus src/rules.js",
    "herkunft": "Fable-Rechtsprüfung 13.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4723,7 +4723,7 @@
   {
    "id": "ko-kontoauszug",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Werte vom Kontoauszug übernehmen (SoLo Start): Erkennung von Lohn/Gehalt, Rente, Kindergeld, Unterhalt, Arbeitslosengeld, Miete/Nebenkosten, Heizung (Strom nur Hinweis); jede Zeile mit Herkunft „Vom Kontoauszug: Buchung am …“, nichts vorab angehakt, unsichere Werte markiert; IBAN/Kontonummern maskiert; Auszug und Buchungstexte nie gespeichert; Art.-9-Buchungen (Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben) nie angezeigt/gespeichert [kto-art9]; Rückbuchungen zählen nicht [kto-rueck]; zwei Mieten mit Hinweis [kto-zwei]; ohne Lizenz sichtbar",
+   "pruefung": "Werte vom Kontoauszug übernehmen (SoLo Start): Erkennung von Lohn/Gehalt, Rente, Kindergeld, Unterhalt, Arbeitslosengeld, Miete/Nebenkosten, Heizung (Strom nur Hinweis); jede Zeile mit Herkunft „Vom Kontoauszug: Buchung am …“, nichts vorab angehakt, unsichere Werte markiert; IBAN/Kontonummern maskiert; Auszug und Buchungstexte nie gespeichert; Art.-9-Buchungen (Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben) nie angezeigt/gespeichert [kto-art9]; Rückbuchungen zählen nicht [kto-rueck]; zwei Mieten mit Hinweis [kto-zwei]; ohne Lizenz sichtbar; Prüfrunde 4 (14.12.2026): Art.-9-Wortliste mit WfbM, Erwerbsminderungsrente, Hilfe zur Pflege, Verletztengeld/-rente, Kranken(haus)tagegeld, Integrations-/Inklusionsamt, Versorgungsämter und jeder Regel mit ä/ö/ü in allen Schreibweisen ([kto-art9c], F2); verschiedene Zahlungen desselben Zahlers im Monat nie still zusammengezählt, Hinweis „mehrfach“ ([kto-mehrfach-unklar], F3); Fable PR #366: EM-Rente, Unfallkasse, Berufsgenossenschaft, ZBFS, VdK/SoVD, Blinden-/Gehörlosenverbände, Hausnotruf, Pflegehilfsmittel, Reha, private Krankenversicherer nur im KV-Zusammenhang, Gegenproben Kfz/Haftpflicht/Hausrat ([kto-art9d])",
    "herkunft": "Entscheidung David 13.12.2026 (Übernahme aus claude/naechstes-update, in SoLo Start an; Art. 9 und Herkunft neu)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5201,6 +5201,196 @@
    "risiko": "mittel",
    "test": [
     "test/test-design-weich.js#design-weich"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-pflicht-kein-betrag",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „leeres Feld als 0“ (ernst, falsche Zahl): ohne Pflichtangaben (Personen, Miete, Heizung, Mietenstufe, Einkommen bzw. ausdrücklich 0, Kinder/Alter, Beträge aus dem Bescheid) zeigt keine der vier Bescheid-Prüfungen einen Betrag, je Pflichtfeld einzeln leer; ganz leer, nur Miete, eingelesener Widerspruchsbescheid; Mietenstufe und Personenzahl nicht vorbelegt; Gegenprobe vollständig → Ergebnis",
+   "herkunft": "Prüfrunde 4 (14.12.2026), Fund F4: Wohngeld ohne Angaben „77,00 €“, nur Miete „520,00 €“, Mietenstufe fest III",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-leer-betrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-abzug-offen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Pauschalabzug fest vorbelegt“ (ernst, erfundener Grund): Wohngeld-Pauschalabzug ohne eigene Wahl offen (Lohn 20/30 %, Rente 10/20 %, Azubi über der Minijob-Grenze 20/30 % mit Kennung, neue Zeile, Wechsel der Art); korrekter Bescheid mit jeder zulässigen Variante „stimmt überein“, kein Widerspruchsgrund; zu kleiner Abzug weiter erkannt; Begründung nennt 10 % für Steuern nur „soweit sie zu zahlen sind“ (§ 16 WoGG); Gegenproben Grundsicherungsgeld, Grundsicherung im Alter, Kinderzuschlag",
+   "herkunft": "Prüfrunde 4 (14.12.2026), Fund F5: Lohn über der Minijob-Grenze fest 30 % → „32 € zu wenig“ und Widerspruchsgrund bei korrektem Bescheid",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-abzug-offen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-einkommensart-ungeprueft",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Einkommensart aus dem Check fehlt in der Bescheid-Prüfung“ (ernst, falsche Entwarnung): Grundsicherungsgeld mit § 11b Abs. 2b SGB II (unter 25 in Ausbildung; Ausbildung unbekannt → „bitte prüfen“, nie „stimmt“); jede weitere Angabe des Checks (Unterhalt/Waisenrente/Einkommen der Kinder, Kapitalerträge, gezahlter Unterhalt, Zusatzrente, Eltern unter 25 in Ausbildung beim Kinderzuschlag) übernommen oder „nicht geprüft: …“ ohne Betrag bis zum Haken; junge Erwachsene zählen mit",
+   "herkunft": "Prüfrunde 4 (14.12.2026), Fund F1: Azubi unter 25 im Grundsicherungsgeld-Bescheid ignoriert (240 € statt 0 € → „stimmt überein“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-einkommensart"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-wsb-abschnitt",
+   "bereich": "Bedienung",
+   "pruefung": "Widerspruchsbescheid: Abschnitt „Widerspruch vorbereiten“ ganz ausgeblendet (nur Datum und Klagefrist bleiben); danach normaler Bescheid → Abschnitt wieder vollständig",
+   "herkunft": "Prüfrunde 4 (14.12.2026), Fund F6",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-wsb-abschnitt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-jahreswert-bescheidzeit",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (ernst): alle vier Bescheid-Prüfungen liefern für denselben Bescheid am 10.12.2026 und am 10.06.2027 dasselbe; Minijob-Grenze (§ 11b Abs. 2b SGB II) und Kindergeld nach dem Datum des Bescheids, Spanne 603–633 € über den Jahreswechsel; Datum aus der Oberfläche löst Neuberechnung aus; Quelltextsuche nach Jahreswerten ohne Bescheiddatum; Fable-Nachprüfung: im bekannten Zeitraum (Bescheid 02/2026 bis 12/2027) immer Spanne beider Jahreswerte (auch rückwirkende Festsetzung für 2026 nach 02/2027); Bescheid vor 02/2026 oder ab 2028 in allen vier Prüfungen nur „bitte prüfen“ mit Hinweis und Frage (keine Zahl als sicher); Bescheiddaten 06/2025, 01/2026, 06/2026, 03/2027, 12/2027, 2028 geprüft",
+   "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), ernst 1: ab 01.01.2027 „höchstens 23 € anzurechnen“ bei korrektem 2026er Bescheid",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-jahreswechsel"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-gesamtbewertung",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“ (ernst): jedes Bescheid-Feld jeder Prüfung (auch Zahlbetrag, Teilbeträge Unterkunft/Heizung neben dem Gesamtbetrag) ergibt falsch eingetragen eine Abweichung; Ratsuchende: Zahlbetrag 100 € zu niedrig → „weicht ab“",
+   "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), ernst 3: Zahlbetrag nicht verglichen → „stimmt überein“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-gesamtbewertung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-ausb-nein",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Check-Antwort „Nein“ zur Ausbildung zählt als nein (kein offener Fall); „bitte prüfen“ zeigt beide Werte („… oder …“) und die Frage, auch in der Ansicht für Ratsuchende",
+   "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), ernst 2: „Nein“ galt als unbekannt, Ratsuchende sahen „Allgemeine Rechnung 0,00 €“ ohne Vorbehalt",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-ausb-nein"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-waisenrente-wg",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: Waisenrente als eigene Art (0 %, 10 % passt; bis zur Altersgrenze des § 10 Abs. 2 SGB V beitragsfrei, § 237 SGB V), aus dem Check übernommen, Hinweis; korrekter 0-%-Bescheid „stimmt“",
+   "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), ernst/mittel 4: Waisenrente als Rente 10/20 % → korrekter Bescheid „weicht ab“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-waisen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-abzug-je-person",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld: Pauschalabzug je Person – mehrere Einkommen einer Person (z. B. Lohn und Rente) teilen sich den Abzug, Spanne vom kleinsten bis zum größten (Lohn neben Altersrente 10 % möglich); Hinweis; Lohn und Arbeitslosengeld derselben Person: gemeinsam 0–30 %",
+   "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), klein 6",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-abzug-person"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "br-texte-sprachen",
+   "bereich": "Sprachen",
+   "pruefung": "Neue Texte der Bescheid-Prüfungen („Es fehlen noch“, „nicht geprüft“, Hinweise Lohn/Rente/Waisenrente/Person, § 11b Abs. 2b) in Deutsch, Einfacher Sprache, 12 Sprachen (übersetzt, Platzhalter gleich) und Sie-Form; Anzeige auf Englisch",
+   "herkunft": "Fable-Rechtsprüfung PR #366 (14.12.2026), Auftrag: neue Bescheid-Prüfungstexte nur deutsch",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fehlerarten-bescheid.js#fa-texte-sprachen"
    ],
    "fassungen": [
     "start"

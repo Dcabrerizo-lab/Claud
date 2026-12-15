@@ -66,6 +66,7 @@ setTimeout(async () => {
     klick(w, $('bs-erw')); klick(w, $('bs-erw')); // zwei Zeilen, die zweite bleibt leer
     const z1 = $('bs-personen').children[0].querySelectorAll('input');
     z1[0].value = '40'; feuer(w, z1[0], 'input');
+    z1[3].value = '0'; feuer(w, z1[3], 'input'); // Einkommen ausdrücklich 0 (Pflichtangabe beim Zahlbetrag, Prüfrunde 4 F4)
     setze('bs-miete', '500'); setze('bs-heiz', '80');
     setze('bs-b-regel', String(RB1)); setze('bs-b-kdu', '580'); setze('bs-b-zahl', String(RB1 + 580));
     check('S1: leere zweite Zeile: kein Vergleich mit Partner-Regelbedarf, SoLo fragt nach der Zeile', /leeren Personenzeile/.test($('bs-erg').textContent) && !/Stufen 2, 2/.test($('bs-erg').textContent), $('bs-erg').textContent.slice(0, 300));

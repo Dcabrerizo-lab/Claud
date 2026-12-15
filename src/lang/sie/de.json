@@ -618,5 +618,14 @@
   "pb.eigen": "Ihre Angabe: {wert}",
   "pb.eigen.t": "Ihre eigene Angabe und der Betrag im Bescheid sind verschieden. Nehmen Sie Ihre Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.",
   "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüfen Sie das Datum.",
-  "pp.hk.unsicherOhne": "Nicht sicher gelesen. Bitte sehen Sie im Brief nach und tragen Sie den Wert selbst ein."
+  "pp.hk.unsicherOhne": "Nicht sicher gelesen. Bitte sehen Sie im Brief nach und tragen Sie den Wert selbst ein.",
+  "pb.frage.ausb2b": "Das hängt davon ab: Sind Sie unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.",
+  "pb.ug.unt": "Unterhalt oder Unterhaltsvorschuss der Kinder aus Ihrem Check ({wert} im Monat), bitte {wo}",
+  "pb.ug.waisen": "Waisenrente der Kinder aus Ihrem Check ({wert} im Monat), bitte {wo}",
+  "pb.ug.kindeink": "eigenes Einkommen der Kinder aus Ihrem Check ({wert} im Monat), bitte {wo}",
+  "pb.ug.uz": "Unterhalt, den Sie zahlen ({wert} im Monat): Ob er abgezogen wird, rechnet SoLo hier nicht",
+  "pb.ug.kap": "Kapitalerträge aus Ihrem Check ({wert} im Jahr): Wie der Bescheid sie anrechnet, rechnet SoLo hier nicht",
+  "pb.ug.zus": "Betriebsrente, Riester-Rente oder private Rente aus Ihrem Check ({wert} im Monat, in der Rente enthalten), bitte oben getrennt eintragen (Person {n})",
+  "pb.wg.lohn.h": "Lohn: Ob Sie Lohnsteuer zahlen, weiß SoLo nicht. 10 % für Steuern zieht die Wohngeldstelle nur ab, wenn Sie voraussichtlich Steuern zahlen (§ 16 WoGG). SoLo rechnet mit 20 % (Kranken-, Pflege- und Rentenversicherung) und sieht 30 % ebenfalls als passend an. Bitte mit dem Bescheid vergleichen.",
+  "pb.wg.rente.h": "Rente: Ob Sie Steuern zahlen, weiß SoLo nicht. SoLo rechnet mit 10 % (Kranken- und Pflegeversicherung) und sieht 20 % ebenfalls als passend an. Bitte mit dem Bescheid vergleichen."
 }

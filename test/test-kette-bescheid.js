@@ -69,14 +69,15 @@ function starte(html) {
 const JC_STATE = { adults: 1, kids: 2, kidsU6: 1, kids14: 0, kidsAlter: true, ek1Art: 'lohn', ek1Brutto: 1000, ek1Netto: 800, brutto: 1000, netto: 800, miete: 850, heizkosten: 100, mietstufe: '3', vermoegen: 500, gebJahr: 1990, plz: '90419' };
 const JC_OK = { regel: 1310, ae: 202.68, gm: 750, heiz: 100, eink: 472, kg: 518 };
 const JC_FAELLE = [
+  // Zahlbetrag als eigener Posten (Fable PR #366): fehlt dadurch Geld, steht er zusätzlich in der Liste (nicht bei gekürzter Miete: Bescheid rechnet mit seiner Miete)
   { name: 'ohne Abweichung (Gegenprobe)', v: {}, privat: [], profi: [] },
   { name: 'Miete gekürzt', v: { gm: 650 }, privat: ['Unterkunft und Heizung'], profi: [['kdu', 'bitte prüfen']], begr: /Davon Miete mit Nebenkosten ohne Heizung: anerkannt 650,00 €, tatsächlich 750,00 €/, fragen: true },
   { name: 'Heizung gekürzt', v: { heiz: 50 }, privat: ['Unterkunft und Heizung'], profi: [['kdu', 'bitte prüfen']], begr: /Davon Heizkosten: anerkannt 50,00 €, tatsächlich 100,00 €/, fragen: true },
-  { name: 'Einkommen zu hoch', v: { eink: 552 }, privat: ['Angerechnetes Einkommen'], profi: [['einkommen', 'zu deinen Lasten']], begr: /höchstens 472,00 € anzurechnen/ },
-  { name: 'Regelbedarf falsch', v: { regel: 1250 }, privat: ['Regelbedarfe'], profi: [['regel', 'zu deinen Lasten']], begr: /Regelbedarfe von 1\.310,00 €/ },
-  { name: 'Mehrbedarf vergessen', v: { ae: 0 }, privat: ['Mehrbedarf für Alleinerziehende'], profi: [['mehrAE', 'zu deinen Lasten']], begr: /Mehrbedarf von 202,68 €/ },
-  { name: 'Kind fehlt', v: { regel: 920, kg: 259 }, privat: ['Regelbedarfe', 'Angerechnetes Kindergeld'], profi: [['regel', 'zu deinen Lasten']], begr: /Regelbedarfe von 1\.310,00 €/ },
-  { name: 'mehrere zugleich', v: { heiz: 50, eink: 552, regel: 1250 }, privat: ['Regelbedarfe', 'Angerechnetes Einkommen', 'Unterkunft und Heizung'], profi: [['regel', 'zu deinen Lasten'], ['einkommen', 'zu deinen Lasten'], ['kdu', 'bitte prüfen']], begr: /Davon Heizkosten: anerkannt 50,00 €/, fragen: true }
+  { name: 'Einkommen zu hoch', v: { eink: 552 }, privat: ['Angerechnetes Einkommen', 'Zahlbetrag im Monat'], profi: [['einkommen', 'zu deinen Lasten']], begr: /höchstens 472,00 € anzurechnen/ },
+  { name: 'Regelbedarf falsch', v: { regel: 1250 }, privat: ['Regelbedarfe', 'Zahlbetrag im Monat'], profi: [['regel', 'zu deinen Lasten']], begr: /Regelbedarfe von 1\.310,00 €/ },
+  { name: 'Mehrbedarf vergessen', v: { ae: 0 }, privat: ['Mehrbedarf für Alleinerziehende', 'Zahlbetrag im Monat'], profi: [['mehrAE', 'zu deinen Lasten']], begr: /Mehrbedarf von 202,68 €/ },
+  { name: 'Kind fehlt', v: { regel: 920, kg: 259 }, privat: ['Regelbedarfe', 'Angerechnetes Kindergeld', 'Zahlbetrag im Monat'], profi: [['regel', 'zu deinen Lasten']], begr: /Regelbedarfe von 1\.310,00 €/ },
+  { name: 'mehrere zugleich', v: { heiz: 50, eink: 552, regel: 1250 }, privat: ['Regelbedarfe', 'Angerechnetes Einkommen', 'Unterkunft und Heizung', 'Zahlbetrag im Monat'], profi: [['regel', 'zu deinen Lasten'], ['einkommen', 'zu deinen Lasten'], ['kdu', 'bitte prüfen']], begr: /Davon Heizkosten: anerkannt 50,00 €/, fragen: true }
 ];
 const NAME = 'Maria Beispiel', STRASSE = 'Clarsbacher Straße 67', ORT = '90419 Nürnberg', JC_STELLE = 'Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg';
 
