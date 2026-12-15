@@ -5746,6 +5746,9 @@
     m.appendChild(document.createElement('br')); m.appendChild(b);
   }
   function zahlOderLeer(v) { var x = parseAmount(String(v == null ? '' : v)); return isFinite(x) && x > 0 ? x : ''; }
+  // Wie zahlOderLeer, aber 0 bleibt 0: „vor der Geburt 0 € verdient“ ist eine Angabe, nicht „weiß nicht“ (sonst rechnete die Bescheid-Prüfung
+  // mit einem möglichen Elterngeld-Freibetrag, der Check ohne; Fund Mutationstest Abläufe 15.12.2026, Test [kette-bild-bescheid-eg])
+  function zahlOderNull(v) { if (v === '' || v == null) return ''; var x = parseAmount(String(v)); return isFinite(x) && x >= 0 ? x : ''; }
   // Haushalt aus „Leistungen“, damit die Prüfung nicht alles neu abfragt (nur wenn dort schon etwas eingetragen ist)
   // Nur echte Eingaben, kein erfundenes Alter. Check: Warmmiete; miete = ohne Heizung (nur mit Heizkosten), warm = Warmmiete.
   function haushalt() {
@@ -5761,7 +5764,7 @@
       var a = state['egArt' + i];
       // vor: Netto vor der Geburt aus dem Check (egVor), für den Freibetrag nach § 10 Abs. 5 BEEG (Grundsicherungsgeld, Sozialhilfe, Kinderzuschlag);
       // fehlt es, ist offen, ob vorher gearbeitet wurde (Fable-Nachprüfung 13.12.2026)
-      return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1, vor: zahlOderLeer(state.egVor) };
+      return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1, vor: zahlOderNull(state.egVor) };
     };
     // art: Art des Einkommens aus dem Check (lohn, rente, alg, …), damit die Bescheid-Prüfung Rente nicht als Lohn rechnet (Prozesstest 13.12.2026)
     // zweit: zweites Einkommen derselben Person (ausgezahlter Betrag), damit es in keiner Bescheid-Prüfung still fehlt (Fable-Rechtsprüfung 13.12.2026)

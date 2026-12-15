@@ -149,18 +149,91 @@ async function elterngeld(ref) {
   const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
   const { $ } = A;
   A.w.__solo.lang('de');
+  // Elterngeld 300 € im Check, Versicherungspauschale 30 €. Richtig angerechnet: Basis mit Arbeit vor der Geburt 0 € (300 € frei), ohne Arbeit
+  // 270 €; ElterngeldPlus 120 € (150 € frei; 300 € Plus entsteht nie ohne Arbeit vor der Geburt). „vor“ unbekannt bei Basis: 0 bis 270 € passt.
+  // „vor 0 €“ ist eine Angabe (kein Freibetrag), nicht „weiß nicht“ (Fund 15.12.2026). Bescheid außerhalb: Abweichung zum näheren Wert.
+  const SOLL = { 'basis|': [0, 270], 'basis|0': [270, 270], 'basis|1200': [0, 0], 'plus|1200': [120, 120], 'plus|': [120, 120] };
+  const geld = (x) => x.toFixed(2).replace('.', ',') + ' €';
   for (const [vor, art] of [['', 'basis'], ['0', 'basis'], ['1200', 'basis'], ['1200', 'plus'], ['', 'plus']]) {
-    A.w.__solo.set(Object.assign({}, JC_STATE, { ek1Art: 'eg', ek1Netto: 300, ek1Brutto: 300, brutto: 300, netto: 300, egArt1: art, baby: 'da', egKinder: 1, egVor: vor }));
-    for (const eink of [0, 120, 270]) {
+    for (const eink of [0, 120, 270, 400]) {
+      A.w.PruefpaketLeeren(); await warte(5); // Personenzeilen aus dem Check neu (sonst bleiben die des vorigen Falls stehen)
+      A.w.__solo.set(Object.assign({}, JC_STATE, { ek1Art: 'eg', ek1Netto: 300, ek1Brutto: 300, brutto: 300, netto: 300, egArt1: art, baby: 'da', egKinder: 1, egVor: vor }));
       A.lies(B.jc(Object.assign({}, JC_OK, { eink, ae: 202.68 }))); await warte(10); A.bestaetige('bs'); await warte(10);
       const erg = A.txt('bs-erg');
       ref.schritt(`elterngeld vor ${vor || 'unbekannt'} ${art}, Bescheid ${eink} €`, bild($('bs-erg')), 'eg');
-      // vor der Geburt unbekannt: Bescheid mit oder ohne Freibetrag (Basis 0/270, Plus 120/270) passt, mit Hinweis „möglich“; nie „zu wenig“
-      const passend = art === 'basis' ? [0, 270] : [120, 270];
-      if (vor === '' && passend.includes(eink)) check(`[kette-bild-bescheid] Elterngeld vor unbekannt (${art}), Bescheid ${eink} €: Hinweis „Ob das zutrifft, weiß SoLo nicht sicher“, kein „zu wenig“`, /Ob das zutrifft, weiß SoLo nicht sicher/.test(erg) && !/zu wenig/i.test(erg), erg.slice(0, 400));
+      const [lo, hi] = SOLL[art + '|' + vor], passt = eink >= lo && eink <= hi, naeher = Math.abs(eink - lo) <= Math.abs(eink - hi) ? lo : hi;
+      const fall = `Elterngeld vor ${vor || 'unbekannt'} (${art}), Bescheid ${eink} €`;
+      if (passt) check(`[kette-bild-bescheid-eg] ${fall}: passt, keine Abweichung beim Einkommen`, !/Angerechnetes Einkommen/.test(erg) && !/zu wenig/i.test(erg), erg.slice(0, 400));
+      else check(`[kette-bild-bescheid-eg] ${fall}: Abweichung beim Einkommen, Rechnung ${geld(naeher)}`, new RegExp('Angerechnetes EinkommenIm Bescheid: ' + geld(eink).replace('.', '\\.') + ' · Allgemeine Rechnung: ' + geld(naeher)).test(erg), erg.slice(0, 400));
+      const hinweis = lo !== hi;
+      check(`[kette-bild-bescheid-eg] ${fall}: Hinweis „Ob das zutrifft, weiß SoLo nicht sicher … bis zu 300,00 €“ nur bei offener Spanne`, /Ob das zutrifft, weiß SoLo nicht sicher\. Beim Einkommen ist deshalb ein Unterschied von bis zu 300,00 €/.test(erg) === hinweis, erg.slice(0, 300));
     }
   }
   check('[kette-bild-bescheid] Elterngeld: keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
+// Elterngeld-Spanne modulweit (vorschau.js egSpanne/egMarke, § 10 Abs. 5 BEEG: bis 300 € frei, soweit vor der Geburt Erwerbseinkommen war,
+// höchstens dieses Einkommen nach Werbungskosten-Pauschbetrag 1.230 €/12; ElterngeldPlus die Hälfte; https://www.gesetze-im-internet.de/beeg/__10.html,
+// abgerufen 13.12.2026). Erwartete Werte je Fall von Hand gerechnet (Mindestbetrag 300 €, Geschwisterbonus mind. 75 €, Mehrlingszuschlag 300 €,
+// Höchstbetrag 1.800 €). Ohne „vor der Geburt“: Elterngeld bis zum Betrag, der auch ohne Arbeit entsteht → kleinster Freibetrag 0 €.
+// Für Grundsicherungsgeld (bs-personen), Grundsicherung im Alter (ga-sonst1) und Kinderzuschlag (kz-s1) gleich.
+async function egTabelle(ref) {
+  const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+  const { $ } = A;
+  A.w.__solo.lang('de');
+  const eg = (betrag, kinder, vor, plus) => ({ betrag, kinder, vor, plus });
+  // [Name, eg, Kinder unter 6, erwartet { lo, hi, vorFehlt } oder null]
+  const FAELLE = [
+    ['Basis 300 € ohne „vor“: kann ohne Arbeit entstehen', eg(300, 1, '', false), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Basis 301 € ohne „vor“: nur mit Arbeit', eg(301, 1, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Plus 150 € ohne „vor“: Hälfte des Mindestbetrags', eg(150, 1, '', true), 1, { lo: 0, hi: 150, vorFehlt: true }],
+    ['Plus 151 € ohne „vor“', eg(151, 1, '', true), 1, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Basis 375 € mit Geschwisterbonus möglich (2 Kinder unter 6)', eg(375, 1, '', false), 2, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Basis 376 € mit Geschwisterbonus möglich', eg(376, 1, '', false), 2, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Basis 375 € ohne Geschwisterbonus (1 Kind unter 6)', eg(375, 1, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Zwillinge Basis 600 €', eg(600, 2, '', false), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Zwillinge Basis 601 €', eg(601, 2, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Vierlinge zählen wie Drillinge: Basis 900 €', eg(900, 4, '', false), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Vierlinge zählen wie Drillinge: Basis 901 €', eg(901, 4, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Kinderzahl 0 zählt als 1: Basis 301 €', eg(301, 0, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['vor 1.200 €: voller Freibetrag', eg(1000, 1, 1200, false), 1, { lo: 300, hi: 300, vorFehlt: false }],
+    ['vor 300 €: höchstens 300 − 102,50', eg(1000, 1, 300, false), 1, { lo: 197.5, hi: 197.5, vorFehlt: false }],
+    ['vor 300 € ElterngeldPlus: Hälfte', eg(600, 1, 300, true), 1, { lo: 98.75, hi: 98.75, vorFehlt: false }],
+    ['vor 0 €: kein Freibetrag', eg(1000, 1, 0, false), 1, { lo: 0, hi: 0, vorFehlt: false }],
+    ['vor 100 € (unter Pauschbetrag): kein Freibetrag', eg(1000, 1, 100, false), 1, { lo: 0, hi: 0, vorFehlt: false }],
+    ['Plus 100 € mit vor 1.200 €: höchstens das Elterngeld', eg(100, 1, 1200, true), 1, { lo: 100, hi: 100, vorFehlt: false }],
+    ['Art offen, 200 € (unter 300): sicher Plus', eg(200, 1, '', null), 1, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Art offen, 299 €: sicher Plus', eg(299, 1, '', null), 1, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Art offen, 300 €: Plus oder Basis', eg(300, 1, '', null), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Art offen, 500 €: Plus oder Basis', eg(500, 1, '', null), 1, { lo: 150, hi: 300, vorFehlt: true }],
+    ['Art offen, 990 € (höchstes Plus): Plus oder Basis', eg(990, 1, '', null), 1, { lo: 150, hi: 300, vorFehlt: true }],
+    ['Art offen, 991 €: sicher Basis', eg(991, 1, '', null), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Art offen, Zwillinge 599 €: sicher Plus', eg(599, 2, '', null), 1, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Art offen, Zwillinge 600 €: Plus oder Basis, Basis ohne Arbeit möglich', eg(600, 2, '', null), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Art offen, Zwillinge 1.140 € (höchstes Plus): Plus oder Basis', eg(1140, 2, '', null), 1, { lo: 150, hi: 300, vorFehlt: true }],
+    ['Art offen, Zwillinge 1.141 €: sicher Basis', eg(1141, 2, '', null), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Art offen, Bonus möglich, 250 €: sicher Plus, ohne Arbeit bis 187,50', eg(250, 1, '', null), 2, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Art offen, Bonus möglich, 187 €: sicher Plus, ohne Arbeit möglich', eg(187, 1, '', null), 2, { lo: 0, hi: 150, vorFehlt: true }],
+    ['Art offen, vor 300 €, 500 €: Plus oder Basis', eg(500, 1, 300, null), 1, { lo: 98.75, hi: 197.5, vorFehlt: false }],
+    ['Elterngeld 0 €: keine Spanne', eg(0, 1, '', false), 1, null]
+  ];
+  const ZIEL = { jc: () => $('bs-personen').firstElementChild, sa: () => $('ga-sonst1'), fk: () => $('kz-s1') };
+  for (const [name, e, u6, soll] of FAELLE) {
+    const zeile = [];
+    for (const art of ['jc', 'sa', 'fk']) {
+      A.w.PruefpaketLeeren(); await warte(2);
+      const hh = { erwachsene: [{ alter: 30, brutto: '', netto: e.betrag, art: 'eg', eg: e }], kinder: [...Array(Math.max(1, u6))].map((_, i) => ({ alter: '', gruppe: i < u6 ? 'u6' : '6bis13' })), weitere: {} };
+      A.w.PruefpaketLesen.fuelle(art, null, hh); await warte(2);
+      const el = ZIEL[art](), ds = (el && el.dataset) || {};
+      const ist = ds.egBetrag ? { lo: +ds.egLo, hi: +ds.egHi, vorFehlt: ds.egVorFehlt === '1' } : null;
+      check(`[kette-bild-bescheid-eg] ${name} (${art})`, JSON.stringify(ist) === JSON.stringify(soll) && (!ist || +ds.egBetrag === e.betrag), [ist, soll]);
+      if (art === 'jc') check(`[kette-bild-bescheid-eg] ${name}: Hinweis „vor der Geburt gearbeitet“ nur ohne Angabe`, !!($('bs-eg-hinweis') && !$('bs-eg-hinweis').hidden) === !!(soll && soll.vorFehlt), $('bs-eg-hinweis') && $('bs-eg-hinweis').hidden);
+      zeile.push(art + ' ' + (ist ? `${ist.lo}–${ist.hi}${ist.vorFehlt ? ' (vor fehlt)' : ''}` : 'keine'));
+    }
+    ref.schritt('eg-spanne ' + name, zeile.join(' | '), 'eg');
+  }
+  check('[kette-bild-bescheid-eg] keine Skriptfehler', !A.errors.length, A.errors);
   A.w.close();
 }
 
@@ -426,6 +499,7 @@ async function rechtsbehelf(ref, lic) {
   for (const rolle of ['privat', 'profi']) await weitere(ref, lic, rolle);
   await rechtsbehelf(ref, lic);
   await elterngeld(ref);
+  await egTabelle(ref);
   await plausibel(ref);
   await altersgruppe(ref);
   await bestaetigung(ref);
