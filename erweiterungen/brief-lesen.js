@@ -126,7 +126,9 @@ const BriefLesen = (function () {
       if (art === 'kg' && !/Einspruch|Rechtsbehelfsbelehrung/i.test(t) && !kgKopf(t)) p = 0;
       // Steuerbescheid des Finanzamts (Einspruch, § 347 AO) ist kein Kindergeld-Bescheid, auch wenn er Kindergeld erwähnt (Günstigerprüfung):
       // Kindergeld nur mit „Kindergeld“ im Text und nicht vom Finanzamt ohne Familienkasse (Rechtsbehelf-Matrix 05.12.2026)
-      if (art === 'kg' && (!/Kindergeld/i.test(t) || (/Finanzamt/i.test(t) && !/Familienkasse/i.test(t)))) p = 0;
+      // Familienkasse mit Einspruch/Einspruchsentscheidung ist Kindergeld nach der AO, auch ohne das Wort „Kindergeld“ (der Kinderzuschlag kennt nur
+      // den Widerspruch, § 15 BKGG; Nachprüfung Fable PR #377, Test [fri-wort])
+      if (art === 'kg' && ((!/Kindergeld/i.test(t) && !(/Familienkasse/i.test(t) && /Einspruch/i.test(t))) || (/Finanzamt/i.test(t) && !/Familienkasse/i.test(t)))) p = 0;
       punkte[art] = p;
       if (p > bestP) { best = art; bestP = p; }
     }

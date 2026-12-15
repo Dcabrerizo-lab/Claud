@@ -391,6 +391,21 @@ var Weitergabe = (function () {
   }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
+  // Weitergabe an ältere Fassungen (Nachprüfung Fable PR #377, Entscheidung „sicherer Weg“): Fristen mit den neuen Arten (Einspruch, Klage gegen die
+  // Einspruchsentscheidung, Klage ohne Vorverfahren; src/fristen.js) gehen zusätzlich als Rückfall mit: art 'wid', stelle 'andere' (ältere Apps
+  // zeigen dann „Widerspruch, Einspruch oder Klage“ mit demselben Fristende) und art2/stelle2 mit der neuen Art (neue Apps lesen art2). Test [fri-wort-alt].
+  var ARTEN_NEU = ['ein', 'klageein', 'klagebe'];
+  function fristenRueckfall(v) {
+    var j = jsonOder(v); if (!istObj(j) || !Array.isArray(j.e)) return v;
+    var neu = false;
+    j.e = j.e.map(function (e) {
+      if (!istObj(e) || ARTEN_NEU.indexOf(e.art) < 0) return e;
+      neu = true; var x = Object.assign({}, e, { art: 'wid', stelle: 'andere', art2: e.art });
+      if (e.stelle) x.stelle2 = e.stelle;
+      return x;
+    });
+    return neu ? JSON.stringify(j) : v;
+  }
   function vorgangBauen(daten, wahl, meta) {
     meta = meta || {}; wahl = wahl || {};
     var an = function (id) { return wahl[id] !== false; };
@@ -403,6 +418,7 @@ var Weitergabe = (function () {
       if (id === 'p') return;
       var k = 'lotse.' + id, v = daten[k];
       if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
+      if (id === 'fristliste') v = fristenRueckfall(v);
       d[k] = v; n++;
     });
     if (!n && teile.indexOf('p') >= 0) { var st = jsonOder(daten['lotse.state']); if (st) { d['lotse.state'] = JSON.stringify({ s: {}, p: st.p }); n++; } } // nur Name und Anschrift

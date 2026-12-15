@@ -708,5 +708,7 @@
   "pb.f.einkWg": "Einkommen im Haushalt (wählen Sie „nur Unterhalt / kein Einkommen“, wenn niemand Einkommen hat)",
   "pb.wg.lohn.h": "Lohn: SoLo weiß nicht, ob Sie Lohn-Steuer zahlen. Die Wohngeld-Stelle zieht 10 % für Steuern nur ab, wenn Sie wahrscheinlich Steuern zahlen (§ 16 WoGG). SoLo rechnet mit 20 % (Kranken-, Pflege- und Renten-Versicherung). 30 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
   "pb.wg.waisen.h": "Waisen-Rente: Bis zu einem bestimmten Alter zahlt man davon keine Beiträge. Das gilt für Kranken- und Pflege-Versicherung (§ 237 SGB V, § 10 Abs. 2 SGB V). SoLo rechnet mit 0 %. 10 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
-  "pb.wg.rente.h": "Rente: SoLo weiß nicht, ob Sie Steuern zahlen. SoLo rechnet mit 10 % (Kranken- und Pflege-Versicherung). 20 % passt auch. Vergleichen Sie das bitte mit dem Bescheid."
+  "pb.wg.rente.h": "Rente: SoLo weiß nicht, ob Sie Steuern zahlen. SoLo rechnet mit 10 % (Kranken- und Pflege-Versicherung). 20 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
+  "fri.art.ein.t": "Sie haben 1 Monat Zeit. Die Zeit beginnt, wenn der Brief als zugestellt gilt. Ihr Einspruch muss bis dahin beim Amt sein.",
+  "fri.feld.bekommen.h": "Nur ausfüllen, wenn der Brief später kam, als die App denkt. Heben Sie einen Beweis auf. Zum Beispiel den Umschlag mit dem Datum."
 }

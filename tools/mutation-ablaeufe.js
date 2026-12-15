@@ -22,6 +22,8 @@
 //   MUT_GESAMT=<Ordner>  nur zusammenfassen: alle mutation-ablaeufe-*.json im Ordner → Gesamtquote über alle Teile, Bericht (MUT_BERICHT),
 //                Ausgang 1 unter MUT_MINDEST. Bewertet wird die GESAMTquote eines Laufs (Entscheidung David 14.12.2026), nicht jeder Teil
 //                einzeln: ein Teil hat nur 32 Fehler, dort schwankt die Quote stark. Probe in CI: 128 Fehler je Lauf (4 Teile × 32).
+//   MUT_DATEI    Vollerhebung einer Datei: alle Fehler dieser Datei (ersetzt die Stichprobe; mit SHARD=k/n auf Teile verteilt; Workflow
+//                mutation-voll.yml). Mit MUT_GESAMT zusätzlich MUT_UEBER=<Datei>: Liste aller Überlebenden als „datei:zeile:spalte“ (für MUT_STELLEN)
 //   MUT_TESTS    nur diese Ablauf-Tests, z. B. "test-kette-fristen.js,test-weitergabe-teile.js" (lokales Nachstellen, spart Zeit; nie in CI)
 //
 // Gleichwertige Fehler (kein beobachtbarer Unterschied, z. B. Schutzabfrage, die über die Oberfläche nie erreicht wird, oder Code nur
@@ -56,6 +58,7 @@ if (process.env.MUT_GESAMT) {
     ['', ueber.length ? '## Überlebende Fehler (kein Ablauf-Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.datei + ':' + x.zeile + '` ' + x.art + ': `' + x.alt + '` → `' + x.neu + '`'),
     ['', 'Abarbeiten: Ablauf-Tests für ganze Module ergänzen (test/test-kette-bild-*.js) oder gleichwertige Fehler begründen; lokal nachmessen mit tools/mutation-schnell.js (MUT_STELLEN). Katalog `qt-mutation-ablaeufe`.']).join('\n');
   if (process.env.MUT_BERICHT) fs.writeFileSync(process.env.MUT_BERICHT, md + '\n');
+  if (process.env.MUT_UEBER) fs.writeFileSync(process.env.MUT_UEBER, ueber.map((x) => x.datei + ':' + x.zeile + ':' + x.spalte + '  ' + x.art + '  | ' + (x.text || '').slice(0, 160)).join('\n') + '\n');
   console.log(md);
   process.exit(!erg.length || alle.length < TEILE || quote < MINDEST ? 1 : 0);
 }
@@ -146,7 +149,9 @@ function anwenden(text, f) {
 const SHARD = /^(\d+)\/(\d+)$/.exec(process.env.SHARD || '1/1');
 const ALLE = fehlerListe();
 const NUR = process.env.MUT_NUR ? new Set(process.env.MUT_NUR.split(',').map((x) => x.trim()).filter(Boolean)) : null;
-const AUSWAHL = (NUR ? ALLE.filter((f) => NUR.has(f.datei + ':' + f.zeile) || NUR.has(f.datei + ':' + f.zeile + ':' + f.spalte)) : stichprobe(ALLE)).filter((_, i) => i % +SHARD[2] === +SHARD[1] - 1);
+const VOLL = process.env.MUT_DATEI || '';
+if (VOLL && DATEIEN.indexOf(VOLL) < 0) { console.log('MUT_DATEI unbekannt: ' + VOLL + ' (erlaubt: ' + DATEIEN.join(', ') + ')'); process.exit(2); }
+const AUSWAHL = (NUR ? ALLE.filter((f) => NUR.has(f.datei + ':' + f.zeile) || NUR.has(f.datei + ':' + f.zeile + ':' + f.spalte)) : VOLL ? ALLE.filter((f) => f.datei === VOLL) : stichprobe(ALLE)).filter((_, i) => i % +SHARD[2] === +SHARD[1] - 1);
 // Veraltete Einträge der Ausnahmeliste (Zeile gibt es nicht mehr) melden, damit die Liste sauber bleibt
 const gleichAlt = GLEICH.filter((g) => !gleichGenutzt.has(gleichSchluessel(g.datei, g.zeile, g.art, g.nr)));
 if (gleichAlt.length) console.log('Hinweis: ' + gleichAlt.length + ' Einträge in tools/mutation-ablaeufe-gleichwertig.json passen auf keine Stelle mehr: ' + gleichAlt.map((g) => g.datei + ' „' + g.zeile.slice(0, 50) + '“').join('; '));
@@ -232,7 +237,7 @@ async function alleTests() {
     ['', ueber.length ? '## Überlebende Fehler (kein Ablauf-Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.f.datei + ':' + x.f.zeile + '` ' + x.f.art + ': `' + x.f.alt.slice(0, 80) + '` → `' + x.f.neu.slice(0, 80) + '`'),
     ['', 'Nachstellen: `MUT_SEED=' + SEED + ' MUT_ANZAHL=' + ANZAHL + ' node tools/mutation-ablaeufe.js`. Abarbeiten: je Überlebendem einen Ablauf-Test ergänzen (oder als gleichwertig begründen), Katalog `qt-mutation-ablaeufe`.']).join('\n');
   if (process.env.MUT_BERICHT) fs.writeFileSync(process.env.MUT_BERICHT, md + '\n');
-  if (process.env.MUT_JSON) fs.writeFileSync(process.env.MUT_JSON, JSON.stringify({ teil: SHARD[1] + '/' + SHARD[2], seed: SEED, ergebnis: ergebnis.map((x) => ({ datei: x.f.datei, zeile: x.f.zeile, spalte: x.f.spalte, art: x.f.art, alt: x.f.alt.slice(0, 80), neu: x.f.neu.slice(0, 80), entdeckt: !!x.r, von: x.r ? x.r.t : null })) }) + '\n');
+  if (process.env.MUT_JSON) fs.writeFileSync(process.env.MUT_JSON, JSON.stringify({ teil: SHARD[1] + '/' + SHARD[2], seed: SEED, ergebnis: ergebnis.map((x) => ({ datei: x.f.datei, zeile: x.f.zeile, spalte: x.f.spalte, art: x.f.art, alt: x.f.alt.slice(0, 80), neu: x.f.neu.slice(0, 80), text: (x.f.text || '').slice(0, 160), entdeckt: !!x.r, von: x.r ? x.r.t : null })) }) + '\n');
   console.log('\n' + md);
   process.exit(quote < MINDEST ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); try { fs.rmSync(tmp, { recursive: true, force: true }); } catch (x) { /* egal */ } process.exit(1); });

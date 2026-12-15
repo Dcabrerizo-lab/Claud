@@ -122,5 +122,15 @@
   "fri.push.kanal": "Délais",
   "fri.feld.datum.pruefen": "Date de la lettre (lue dans la lettre, à comparer avec la lettre)",
   "fri.eigen.vergangen": "Ce jour est déjà passé. Vérifie la date.",
-  "fri.eigen.vergangenFrage": "La date {datum} est dans le passé. L’enregistrer quand même ?"
+  "fri.eigen.vergangenFrage": "La date {datum} est dans le passé. L’enregistrer quand même ?",
+  "fri.art.ein": "Opposition (Einspruch) contre la décision ({stelle})",
+  "fri.art.ein.t": "Un mois à compter de la notification. L’opposition (Einspruch) doit parvenir au service avant la fin du délai.",
+  "fri.art.klageein": "Recours (Klage) contre la décision sur opposition (Einspruchsentscheidung) ({stelle})",
+  "fri.art.klageein.t": "Un mois à compter de la notification de la décision sur opposition (Einspruchsentscheidung). Le recours (Klage) doit parvenir au tribunal des finances (Finanzgericht) avant la fin du délai. En cas de notification formelle, le jour de la remise compte.",
+  "fri.art.klagebe": "Recours (Klage) contre la décision ({stelle})",
+  "fri.art.klagebe.t": "Un mois à compter de la notification. Le recours (Klage) doit parvenir au tribunal avant la fin du délai. En cas de notification formelle, le jour de la remise compte.",
+  "fri.feld.bekommen": "Lettre reçue le",
+  "fri.wort.zugang.t": "Calculé à partir du jour où la lettre est arrivée. En cas de doute, la lettre fait foi.",
+  "fri.aendern.gleich": "La fin du délai reste la même : {datum}.",
+  "fri.feld.bekommen.h": "À remplir seulement si la lettre est arrivée plus tard que le calcul de l’application. Garder une preuve (par exemple l’enveloppe datée)."
 }

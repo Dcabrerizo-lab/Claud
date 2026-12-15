@@ -882,7 +882,7 @@
     var app = $('app');
     if (window.DeNetz) DeNetz.sprache(); // alte Übersetzungen vergessen
     if (typeof undoTextFn === 'function' && $('undoBar') && !$('undoBar').hidden) $('undoText').textContent = undoTextFn(); // offene Rückgängig-Leiste in der neuen Sprache
-    if (window.NurDeutsch) window.NurDeutsch.sprache(); // deutsche Blöcke nach dem Neuzeichnen neu auszeichnen
+    if (window.NurDeutsch) window.NurDeutsch.sprache(); vgSperreSprache();// deutsche Blöcke nach dem Neuzeichnen neu auszeichnen
     app.setAttribute('lang', lang);
     document.documentElement.setAttribute('lang', lang);
     document.documentElement.setAttribute('dir', I18N[lang]['meta.dir']);
@@ -5351,6 +5351,15 @@
     }
   }
   // Sperrbildschirm: deckt die App ab, bis die PIN stimmt
+  // Prüfrunde 6 F2 (Fehlerart „Oberfläche vor dem Laden der Sprache gebaut und nicht neu beschriftet“): Der Sperrbildschirm entsteht beim Start,
+  // bevor die gespeicherte App-Sprache nachgeladen ist. applyLang beschriftet ihn neu (data-vgt) und setzt lang/dir. Test [sperre-sprache].
+  function vgSperreSprache() {
+    var s = $('vgSperre'); if (!s || s.hidden) return;
+    s.setAttribute('lang', lang); s.setAttribute('dir', (I18N[lang] && I18N[lang]['meta.dir']) || 'ltr');
+    s.querySelectorAll('[data-vgt]').forEach(function (el) { el.textContent = t(el.getAttribute('data-vgt')); });
+    // laufende Wartemeldung nach zu vielen Versuchen mit der Restzeit neu beschriften (Nachprüfung Fable PR #377, Punkt 10)
+    s.querySelectorAll('[data-warte-bis]').forEach(function (el) { var r = +el.getAttribute('data-warte-bis') - Date.now(); if (r > 0) el.textContent = t('vg.sperre.warten', { s: String(Math.ceil(r / 1000)) }); });
+  }
   // nurPruefen: Sperre über die laufende Oberfläche (ungesicherte Angaben, vgSperrenJetzt): #inhalt verborgen und inert, Entsperren nur mit PIN-Prüfung
   function vgSperreZeigen(nurPruefen) {
     nurPruefen = nurPruefen === true;
@@ -5361,26 +5370,26 @@
     s.innerHTML = ''; s.hidden = false; s.setAttribute('lang', lang); s.setAttribute('dir', I18N[lang]['meta.dir']);
     $('app').setAttribute('aria-hidden', 'true'); $('app').inert = true;
     var box = vgEl('div', 'vg-sperre-box');
-    var h = vgEl('h2', null, t('vg.sperre.h')); h.id = 'vgSperreH'; box.appendChild(h);
-    box.appendChild(vgEl('p', null, t('vg.sperre.t')));
+    var h = vgEl('h2', null, t('vg.sperre.h')); h.id = 'vgSperreH'; h.setAttribute('data-vgt', 'vg.sperre.h'); box.appendChild(h);
+    box.appendChild(vgEl('p', null, t('vg.sperre.t'))).setAttribute('data-vgt', 'vg.sperre.t');
     var f = vgEl('form'); f.setAttribute('novalidate', '');
-    var l = vgEl('label', null, t('vg.pin.feld')); l.setAttribute('for', 'vgPinEin');
+    var l = vgEl('label', null, t('vg.pin.feld')); l.setAttribute('for', 'vgPinEin'); l.setAttribute('data-vgt', 'vg.pin.feld');
     var i = vgEl('input'); i.id = 'vgPinEin'; i.type = 'password'; i.setAttribute('inputmode', 'numeric'); i.setAttribute('autocomplete', 'off'); i.maxLength = 12;
-    var b = vgEl('button', 'btn', t('vg.sperre.los')); b.type = 'submit';
+    var b = vgEl('button', 'btn', t('vg.sperre.los')); b.type = 'submit'; b.setAttribute('data-vgt', 'vg.sperre.los');
     var m = vgEl('p', 'msg'); m.id = 'vgSperreMsg'; m.setAttribute('role', 'alert');
     f.appendChild(l); f.appendChild(i); f.appendChild(b); f.appendChild(m); box.appendChild(f);
     var warte = function (ms) {
-      b.disabled = true; m.textContent = t('vg.sperre.warten', { s: String(Math.ceil(ms / 1000)) });
-      setTimeout(function () { b.disabled = false; m.textContent = ''; }, ms);
+      b.disabled = true; m.textContent = t('vg.sperre.warten', { s: String(Math.ceil(ms / 1000)) }); m.setAttribute('data-warte-bis', String(Date.now() + ms)); m.removeAttribute('data-vgt');
+      setTimeout(function () { b.disabled = false; m.textContent = ''; m.removeAttribute('data-warte-bis'); }, ms);
     };
     f.addEventListener('submit', function (e) {
       e.preventDefault(); if (b.disabled) return;
-      b.disabled = true; m.textContent = t('vg.bitte');
+      b.disabled = true; m.textContent = t('vg.bitte'); m.removeAttribute('data-vgt');
       if (nurPruefen) {
         tresor.pinPruefen(i.value).then(function (ok) {
           i.value = '';
           if (ok) { vgSperreNachSichern = false; vgSperreUeberWeg(); tresor.nochmal(); return; }
-          b.disabled = false; m.textContent = t('vg.sperre.falsch');
+          b.disabled = false; m.textContent = t('vg.sperre.falsch'); m.setAttribute('data-vgt', 'vg.sperre.falsch');
           var rr = tresor.sperrRest ? tresor.sperrRest() : 0; if (rr > 0) warte(rr);
           i.focus();
         });
@@ -5389,7 +5398,7 @@
       tresor.entsperren(i.value).then(function (r) {
         i.value = '';
         if (r.ok) return;
-        b.disabled = false; m.textContent = t('vg.sperre.falsch');
+        b.disabled = false; m.textContent = t('vg.sperre.falsch'); m.setAttribute('data-vgt', 'vg.sperre.falsch');
         if (r.warten) warte(r.warten);
         i.focus();
       });
@@ -5397,10 +5406,10 @@
     // Ansicht für Ratsuchende: kein „PIN vergessen → Alles löschen“ (würde Lizenz und Ansicht löschen; Prüfer-Fund 13.12.2026). rsAusblenden hält
     // das auch, wenn die Ansicht erst nach dem Sperrbildschirm gelesen wird. Test [ansicht-rs-sicher].
     // statt „PIN vergessen“: Hinweis, dass das Gerät der Beratungsstelle gehört (Prüfer-Fund 13.12.2026, Test [ansicht-rs-sicher])
-    var rh = vgEl('p', 'vg-sperre-rs', t('rs.sperreHinweis')); rh.id = 'vgSperreRs'; rh.hidden = !rsAnsicht; box.appendChild(rh);
-    var d = vgEl('details', 'vg-vergessen'); d.id = 'vgVergessen'; d.hidden = !!rsAnsicht; d.appendChild(vgEl('summary', null, t('vg.sperre.vergessen')));
-    d.appendChild(vgEl('p', null, t('vg.sperre.vergessen.t')));
-    var wb = vgEl('button', 'btn ghost', t('vg.sperre.loeschen')); wb.type = 'button';
+    var rh = vgEl('p', 'vg-sperre-rs', t('rs.sperreHinweis')); rh.id = 'vgSperreRs'; rh.hidden = !rsAnsicht; rh.setAttribute('data-vgt', 'rs.sperreHinweis'); box.appendChild(rh);
+    var d = vgEl('details', 'vg-vergessen'); d.id = 'vgVergessen'; d.hidden = !!rsAnsicht; d.appendChild(vgEl('summary', null, t('vg.sperre.vergessen'))).setAttribute('data-vgt', 'vg.sperre.vergessen');
+    d.appendChild(vgEl('p', null, t('vg.sperre.vergessen.t'))).setAttribute('data-vgt', 'vg.sperre.vergessen.t');
+    var wb = vgEl('button', 'btn ghost', t('vg.sperre.loeschen')); wb.type = 'button'; wb.setAttribute('data-vgt', 'vg.sperre.loeschen');
     // PIN vergessen: dasselbe Löschen wie „Alles auf diesem Gerät löschen“ (auch Fristen, Merker, Profi-Lizenz; Opus-Prüfung PR #337)
     wb.addEventListener('click', function () { if (!window.confirm(t('vg.alleFrage'))) return; angabenLoeschen(true); });
     d.appendChild(wb); box.appendChild(d);

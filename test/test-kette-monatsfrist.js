@@ -58,25 +58,27 @@ const de = (s) => s.split('-').reverse().join('.');
   }
   // 3. Rechtsbehelf je Brief
   const faelle = [
-    ['Belehrung nennt nur Klage', { zeile: 'Gegen diesen Bescheid kann innerhalb eines Monats Klage beim Sozialgericht erhoben werden.' }, 'bp.klage.bis', false],
-    ['Belehrung nennt Klage gegen den Widerspruchsbescheid', { zeile: 'Gegen diesen Widerspruchsbescheid kann Klage erhoben werden.' }, 'bp.klage.bis', false],
-    ['Belehrung nennt Widerspruch und Klage', { zeile: 'Widerspruch ist zulässig; danach Klage.' }, 'bp.wid.bis', false],
-    ['Belehrung nennt Einspruch', { zeile: 'Gegen diesen Bescheid ist der Einspruch zulässig.' }, 'bp.ein.bis', false],
-    ['Familienkasse (Einspruch)', { einspruch: true, stelle: 'fk' }, 'bp.ein.bis', false],
-    ['Widerspruchsbescheid', { wsb: true, stelle: 'pk' }, 'bp.klage.bis', 'wsb'],
-    ['Einspruchsentscheidung', { einspruch: true, esb: true, stelle: 'fk' }, 'bp.klage.bis', 'esb'],
-    ['Familienkasse mit „Widerspruchsbescheid“-Merker (gilt dort nicht)', { einspruch: true, wsb: true, stelle: 'fk' }, 'bp.ein.bis', false],
-    ['Widerspruchsbescheid aus dem Brieftext', { text: 'Widerspruchsbescheid\n\nIhr Widerspruch vom 01.10.2026 wird zurückgewiesen.\nGegen diesen Widerspruchsbescheid kann innerhalb eines Monats Klage erhoben werden.', stelle: 'andere' }, 'bp.klage.bis', 'wsb']
+    // Letzte Spalte: gespeicherte Art (Prüfrunde 6 F1, Fehlerart „Wort des Rechtsbehelfs geht beim Speichern verloren“: gespeichert wird das Wort
+    // aus dem Kopf – ein = Einspruch, klageein = Klage gegen die Einspruchsentscheidung, klagebe = Klage ohne Vorverfahren; vorher immer wid/klage)
+    ['Belehrung nennt nur Klage', { zeile: 'Gegen diesen Bescheid kann innerhalb eines Monats Klage beim Sozialgericht erhoben werden.' }, 'bp.klage.bis', false, 'klagebe'],
+    ['Belehrung nennt Klage gegen den Widerspruchsbescheid', { zeile: 'Gegen diesen Widerspruchsbescheid kann Klage erhoben werden.' }, 'bp.klage.bis', false, 'klage'],
+    ['Belehrung nennt Widerspruch und Klage', { zeile: 'Widerspruch ist zulässig; danach Klage.' }, 'bp.wid.bis', false, 'wid'],
+    ['Belehrung nennt Einspruch', { zeile: 'Gegen diesen Bescheid ist der Einspruch zulässig.' }, 'bp.ein.bis', false, 'ein'],
+    ['Familienkasse (Einspruch)', { einspruch: true, stelle: 'fk' }, 'bp.ein.bis', false, 'ein'],
+    ['Widerspruchsbescheid', { wsb: true, stelle: 'pk' }, 'bp.klage.bis', 'wsb', 'klage'],
+    ['Einspruchsentscheidung', { einspruch: true, esb: true, stelle: 'fk' }, 'bp.klage.bis', 'esb', 'klageein'],
+    ['Familienkasse mit „Widerspruchsbescheid“-Merker (gilt dort nicht)', { einspruch: true, wsb: true, stelle: 'fk' }, 'bp.ein.bis', false, 'ein'],
+    ['Widerspruchsbescheid aus dem Brieftext', { text: 'Widerspruchsbescheid\n\nIhr Widerspruch vom 01.10.2026 wird zurückgewiesen.\nGegen diesen Widerspruchsbescheid kann innerhalb eines Monats Klage erhoben werden.', stelle: 'andere' }, 'bp.klage.bis', 'wsb', 'klage']
   ];
-  for (const [name, opt, kopf, extra] of faelle) {
+  for (const [name, opt, kopf, extra, artSoll] of faelle) {
     const { box } = neu(Object.assign({ datum: null }, opt));
     const f = box.querySelector('input[type=date]'); f.value = D; K.fire(s, f, 'input'); await K.warte(10);
     ck('[mf-wort] ' + name + ': ' + DE[kopf].split(' ')[0], wann(box) === DE[kopf].replace('{datum}', de(ende6)), wann(box));
     ck('[mf-wort] ' + name + ': Zusatztext Widerspruchsbescheid/Einspruchsentscheidung nur dort', !!box.querySelector('.pp-wsb') === (extra === 'wsb') && !!box.querySelector('.pp-wsb-hilfe') === (extra === 'wsb') && !!box.querySelector('.pp-esb') === (extra === 'esb') && !!box.querySelector('.pp-esb-hilfe') === (extra === 'esb'));
     const vor = (JSON.parse(mem['lotse.fristliste'] || '{"e":[]}').e || []).length;
     const kn = [...box.querySelectorAll('button')].find((b) => b.classList.contains('fri-merken-btn')); if (kn) { kn.click(); await K.warte(30); }
-    const liste = JSON.parse(mem['lotse.fristliste']).e, neuE = liste.length > vor ? liste.find((x) => x.basis && x.basis.datum === D && x.art === (extra ? 'klage' : 'wid') && x.stelle === (opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere')) : null;
-    ck('[mf-merken] ' + name + ': gemerkt als ' + (extra ? 'Klage' : 'Widerspruch') + ', Stelle ' + (opt.stelle || 'andere') + ' (oder schon da)', !!neuE || liste.length === vor, liste.slice(-2));
+    const liste = JSON.parse(mem['lotse.fristliste']).e, neuE = liste.length > vor ? liste.find((x) => x.basis && x.basis.datum === D && x.art === artSoll && x.stelle === (opt.stelle === 'pk' ? 'pk' : opt.stelle === 'fk' ? 'fk' : 'andere')) : null;
+    ck('[mf-merken] ' + name + ': gemerkt als ' + artSoll + ', Stelle ' + (opt.stelle || 'andere') + ' (oder schon da)', !!neuE || liste.length === vor, liste.slice(-2));
   }
   // 4. private Pflegeversicherung: keine Monatsfrist
   {
@@ -107,7 +109,10 @@ const de = (s) => s.split('-').reverse().join('.');
     ck('[mf-wort] Einspruchsentscheidung aus dem Text: Klage statt Einspruch', soll && wann(box) === DE['bp.klage.bis'].replace('{datum}', de(ende6)) && !!box.querySelector('.pp-esb'), [soll, wann(box)]);
     const { box: b2 } = neu({ text, stelle: 'andere' });
     const f2 = b2.querySelector('input[type=date]'); f2.value = D; K.fire(s, f2, 'input'); await K.warte(10);
-    ck('[mf-wort] gleicher Text ohne Familienkasse: keine Einspruchsentscheidung', !b2.querySelector('.pp-esb'));
+    // Geändert nach der Fable-Nachprüfung PR #377 (Fund 1, ernst): Eine Einspruchsentscheidung ist auch auf anderem Weg (z. B. Finanzamt über
+    // „Anderer Brief“) keine Einspruchs-, sondern eine Klagefrist (§ 348 Nr. 1 AO, § 44 Abs. 1, § 47 Abs. 1 FGO). Vorher erwartete der Test hier
+    // „keine Einspruchsentscheidung“ – dann wurde sie über /Einspruch/ als Einspruch gespeichert (falscher Rechtsbehelf).
+    ck('[mf-wort] gleicher Text auf anderem Weg (ohne Familienkasse): ebenfalls Klage gegen die Einspruchsentscheidung', wann(b2) === DE['bp.klage.bis'].replace('{datum}', de(ende6)) && !!b2.querySelector('.pp-esb'), wann(b2));
   }
   // 7. Pflegekasse: Datum oben und Datum im Schreiben (pf-datum) bleiben gleich (Prozesstest 13.12.2026, Fund 2)
   {

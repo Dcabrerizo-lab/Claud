@@ -122,5 +122,15 @@
   "fri.push.kanal": "Terminy",
   "fri.feld.datum.pruefen": "Data pisma (odczytana z pisma, porównać z pismem)",
   "fri.eigen.vergangen": "Ten dzień już minął. Sprawdź datę.",
-  "fri.eigen.vergangenFrage": "Data {datum} jest w przeszłości. Mimo to zapisać?"
+  "fri.eigen.vergangenFrage": "Data {datum} jest w przeszłości. Mimo to zapisać?",
+  "fri.art.ein": "Sprzeciw (Einspruch) od decyzji ({stelle})",
+  "fri.art.ein.t": "Jeden miesiąc od doręczenia. Sprzeciw (Einspruch) musi dotrzeć do urzędu przed końcem terminu.",
+  "fri.art.klageein": "Skarga (Klage) na decyzję w sprawie sprzeciwu (Einspruchsentscheidung) ({stelle})",
+  "fri.art.klageein.t": "Jeden miesiąc od doręczenia decyzji w sprawie sprzeciwu (Einspruchsentscheidung). Skarga (Klage) musi dotrzeć do sądu finansowego (Finanzgericht) przed końcem terminu. Przy formalnym doręczeniu liczy się dzień doręczenia.",
+  "fri.art.klagebe": "Skarga (Klage) na decyzję ({stelle})",
+  "fri.art.klagebe.t": "Jeden miesiąc od doręczenia. Skarga (Klage) musi dotrzeć do sądu przed końcem terminu. Przy formalnym doręczeniu liczy się dzień doręczenia.",
+  "fri.feld.bekommen": "List otrzymano dnia",
+  "fri.wort.zugang.t": "Obliczono od dnia, w którym list dotarł. W razie wątpliwości obowiązuje list.",
+  "fri.aendern.gleich": "Koniec terminu pozostaje bez zmian: {datum}.",
+  "fri.feld.bekommen.h": "Wpisz tylko wtedy, gdy list dotarł później, niż liczy aplikacja. Zachowaj dowód (na przykład kopertę z datą)."
 }

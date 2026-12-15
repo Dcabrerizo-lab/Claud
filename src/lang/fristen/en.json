@@ -122,5 +122,15 @@
   "fri.push.kanal": "Deadlines",
   "fri.feld.datum.pruefen": "Date of the letter (read from the letter, please compare it with the letter)",
   "fri.eigen.vergangen": "This day has already passed. Please check the date.",
-  "fri.eigen.vergangenFrage": "The date {datum} is in the past. Save it anyway?"
+  "fri.eigen.vergangenFrage": "The date {datum} is in the past. Save it anyway?",
+  "fri.art.ein": "Objection (Einspruch) against the decision ({stelle})",
+  "fri.art.ein.t": "One month from notification. The objection (Einspruch) must reach the office by the end of the deadline.",
+  "fri.art.klageein": "Lawsuit (Klage) against the objection decision (Einspruchsentscheidung) ({stelle})",
+  "fri.art.klageein.t": "One month from notification of the objection decision (Einspruchsentscheidung). The lawsuit (Klage) must reach the tax court (Finanzgericht) by the end of the deadline. With formal delivery, the day of delivery counts.",
+  "fri.art.klagebe": "Lawsuit (Klage) against the decision ({stelle})",
+  "fri.art.klagebe.t": "One month from notification. The lawsuit (Klage) must reach the court by the end of the deadline. With formal delivery, the day of delivery counts.",
+  "fri.feld.bekommen": "Letter received on",
+  "fri.wort.zugang.t": "Calculated from the day the letter arrived. If in doubt, the letter applies.",
+  "fri.aendern.gleich": "The end of the deadline stays the same: {datum}.",
+  "fri.feld.bekommen.h": "Only enter this if the letter arrived later than the app calculates. Keep proof (for example the envelope with the date)."
 }

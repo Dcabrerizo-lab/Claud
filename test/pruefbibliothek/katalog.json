@@ -4062,6 +4062,7 @@
    "test": [
     "workflow:mutation-ablaeufe.yml#mutation",
     "workflow:mutation-ablaeufe.yml#gesamt",
+    "workflow:mutation-voll.yml#gesamt",
     "test/test-kette-widerspruch.js",
     "test/test-kette-fristen.js",
     "test/test-weitergabe-schema.js",
@@ -5643,6 +5644,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "fr-wort-rechtsbehelf",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „Wort des Rechtsbehelfs geht beim Speichern verloren“ (ernst, falscher Rechtsbehelf): für jeden Brief mit Rechtsbehelf (Widerspruch Jobcenter/Pflegekasse, Einspruch Kindergeld, Klage nach Widerspruchsbescheid, Klage nach Einspruchsentscheidung, Klage ohne Vorverfahren) steht das Wort aus dem Kopf der Brief-Seite nach „Frist merken“ gleich am Anfang in Meldung, Mein Ordner, Kachel „Nächste Frist“, Liste für Klient/Fallliste und auf Englisch; Einspruchsentscheidung statt Widerspruchsbescheid; Gegenprobe abgelaufener Bescheid ohne „Frist merken“ Nachprüfung Fable PR #377 (ernst): Kopf UND Speicher gegen eine erwartete Art je Brief – Einspruchsentscheidung über „Anderer Brief“ (Finanzamt) und der Familienkasse ohne das Wort Kindergeld, „Klage … Widerspruch nicht zulässig“ → Klage, Kindergeld nach dem BKGG → Widerspruch, Wohngeld Bayern „entweder Widerspruch oder Klage“ → Widerspruch.",
+   "herkunft": "Prüfrunde 6 (15.12.2026), F1 ernst: Kindergeld „Einspruch bis …“ als „Widerspruch gegen den Bescheid“ gespeichert",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fri-wort.js#fri-wort"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "vg-sperre-ungesichert",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Sperre auch bei ungesicherten Angaben sofort, ohne Neuladen: mit App-PIN Sperrbildschirm über der Oberfläche (Inhalt verborgen und inert), Entsperren nur mit PIN-Prüfung (gleicher Fehlversuchszähler), Angaben bleiben, danach Nachholen; einzeln gesperrter Vorgang sofort geschlossen (Klartext nur im Arbeitsspeicher), in der Ansicht für Ratsuchende neuer leerer Vorgang statt eines fremden; Sperre-Aufheben während des Nachholens ohne Kettenabbruch; Löschen entfernt ausstehenden Klartext; „Alles löschen“ setzt aufgeschobenes Sperren und Meldung zurück",
@@ -5651,6 +5671,63 @@
    "risiko": "hoch",
    "test": [
     "test/test-vorgang-speichern.js#vorgang-sperre-ungesichert"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "vg-sperre-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "Sperrbildschirm der App-PIN nach Neustart in der App-Sprache (13 Sprachen: Überschrift, Text, Feld, Entsperren, PIN vergessen, Alles löschen), lang und dir (rtl bei ar, fa, fa-AF, ps); Gegenprobe Deutsch Laufende Wartemeldung wird beim Sprachwechsel neu beschriftet.",
+   "herkunft": "Prüfrunde 6 (15.12.2026), F2 klein, vor Pilot: Sperrbildschirm immer Deutsch/LTR",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-sperre-sprache.js#sperre-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "fr-aendern-wirkt",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fehlerart „stiller Nicht-Effekt“: „Datum ändern“ bietet je Grundlage genau das Datum an, aus dem gerechnet wird (Briefdatum, Zugangstag/„Brief bekommen am“, Erhalt, Zustellung, fester Tag); anderes Datum ändert das Fristende sichtbar, derselbe Tag gibt eine Meldung; Abzeichen nennt die richtige Grundlage Hinweis am Feld „Brief bekommen am“ (nur eintragen, wenn später angekommen; Beleg aufheben).",
+   "herkunft": "Prüfrunde 6 (15.12.2026), F3 klein: Änderung des Briefdatums bei Frist mit Zugangstag wirkungslos",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fri-aendern-wirkt.js#fri-aendern-wirkt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "fr-wort-alt",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Weitergabe an ältere Fassungen: Fristen mit neuen Arten (Einspruch, Klage gegen Einspruchsentscheidung, Klage ohne Vorverfahren) gehen mit Rückfall art 'wid'/stelle 'andere' und art2/stelle2; simulierter alter Import behält die Frist mit gleichem Ende, neuer Import zeigt das richtige Wort; unbekannte Art mit gültigem Ende bleibt als feste Frist; alte Arten unverändert",
+   "herkunft": "Fable-Nachprüfung PR #377 (15.12.2026), Entscheidung „sicherer Weg“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fri-wort-alt.js#fri-wort-alt"
    ],
    "fassungen": [
     "start"
