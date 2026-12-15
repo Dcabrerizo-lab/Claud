@@ -22244,3 +22244,48 @@
 === elterngeld vor unbekannt plus, Bescheid 0 € ⟦eg⟧
 === elterngeld vor unbekannt plus, Bescheid 120 € ⟦eg⟧
 === elterngeld vor unbekannt plus, Bescheid 270 € ⟦eg⟧
+=== plausibel jc: stimmig ⟦plaus⟧
+@@ 1 -0 +1
++ (nichts markiert)
+=== plausibel jc: Sofortzuschlag 2 × 25 € im Zahlbetrag ⟦plaus⟧
+=== plausibel jc: Zahlbetrag 30 € daneben ⟦plaus⟧
+@@ 1 -1 +1
+- (nichts markiert)
++ bs-b-ae, bs-b-eink, bs-b-kdu, bs-b-kg, bs-b-regel, bs-b-zahl
+=== plausibel jc: Zahlbetrag 1 € daneben (Spielraum) ⟦plaus⟧
+@@ 1 -1 +1
+- bs-b-ae, bs-b-eink, bs-b-kdu, bs-b-kg, bs-b-regel, bs-b-zahl
++ (nichts markiert)
+=== plausibel jc: Zahlbetrag 11 × 25 € (mehr als 10 Kinder) ⟦plaus⟧
+@@ 1 -1 +1
+- (nichts markiert)
++ bs-b-ae, bs-b-eink, bs-b-kdu, bs-b-kg, bs-b-regel, bs-b-zahl
+=== plausibel jc: Regelbedarf 50 € (unter 100) ⟦plaus⟧
+@@ 1 -1 +1
+- bs-b-ae, bs-b-eink, bs-b-kdu, bs-b-kg, bs-b-regel, bs-b-zahl
++ bs-b-regel
+=== plausibel jc: Unterkunft 7.000 € (über 6.000) ⟦plaus⟧
+@@ 1 -1 +1
+- bs-b-regel
++ bs-b-kdu
+=== plausibel jc: Unterkunft 6.000 € (Grenze) ⟦plaus⟧
+@@ 1 -1 +1
+- bs-b-kdu
++ (nichts markiert)
+=== plausibel jc: unsicheres Wort „1.310,00“ ⟦plaus⟧
+@@ 1 -1 +1
+- (nichts markiert)
++ bs-b-regel
+=== plausibel jc: unsicheres Wort mit 2 Ziffern „85“ zählt nicht ⟦plaus⟧
+@@ 1 -1 +1
+- bs-b-regel
++ (nichts markiert)
+=== plausibel jc: Datum in der Zukunft ⟦plaus⟧
+@@ 1 -1 +1
+- (nichts markiert)
++ bs-datum
+=== plausibel jc: Datum älter als 3 Jahre ⟦plaus⟧
+=== plausibel jc: Datum genau 3 Jahre ⟦plaus⟧
+@@ 1 -1 +1
+- bs-datum
++ (nichts markiert)

@@ -164,6 +164,69 @@ async function elterngeld(ref) {
   A.w.close();
 }
 
+// Plausibilität bei Werten aus einem Foto (vorschau.js unsichereFelder): außerhalb üblicher Spannen, Summe passt nicht (Grundsicherungsgeld:
+// Vielfache des Sofortzuschlags 25 € gelten als passend), Wörter, die die Texterkennung als unsicher meldet, Datum in der Zukunft oder älter als
+// 3 Jahre, Nebenkostenzeitraum über 12 Monate → Feld „Schwer zu lesen“. Gegenprobe: stimmige Werte → nichts markiert. Uhr 14.12.2026.
+async function plausibel(ref) {
+  const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+  const { $ } = A;
+  A.w.__solo.lang('de');
+  const markiert = (sec) => [...$(sec).querySelectorAll('.pp-unsicher')].map((x) => x.id).sort();
+  const JC = { 'bs-b-regel': 1310, 'bs-b-ae': 202.68, 'bs-b-kdu': 850, 'bs-b-eink': 472, 'bs-b-kg': 518 };
+  const zahl = (f) => Math.round((f['bs-b-regel'] + f['bs-b-ae'] + f['bs-b-kdu'] - f['bs-b-eink'] - f['bs-b-kg']) * 100) / 100;
+  const jc = (anders, plus, datum, unsicher) => { const f = Object.assign({}, JC, anders); f['bs-b-zahl'] = zahl(f) + (plus || 0); return [{ felder: f, datum: datum || '2026-12-01', herkunft: {} }, { foto: true, unsicher: unsicher || [] }]; };
+  const SUMME = ['bs-b-ae', 'bs-b-eink', 'bs-b-kdu', 'bs-b-kg', 'bs-b-regel', 'bs-b-zahl'];
+  const FAELLE = [
+    ['stimmig', jc({}), []],
+    ['Sofortzuschlag 2 × 25 € im Zahlbetrag', jc({}, 50), []],
+    ['Zahlbetrag 30 € daneben', jc({}, 30), SUMME],
+    ['Zahlbetrag 1 € daneben (Spielraum)', jc({}, 1), []],
+    ['Zahlbetrag 11 × 25 € (mehr als 10 Kinder)', jc({}, 275), SUMME],
+    ['Regelbedarf 50 € (unter 100)', jc({ 'bs-b-regel': 50 }), ['bs-b-regel']],
+    ['Unterkunft 7.000 € (über 6.000)', jc({ 'bs-b-kdu': 7000 }), ['bs-b-kdu']],
+    ['Unterkunft 6.000 € (Grenze)', jc({ 'bs-b-kdu': 6000 }), []],
+    ['unsicheres Wort „1.310,00“', jc({}, 0, null, ['1.310,00']), ['bs-b-regel']],
+    ['unsicheres Wort mit 2 Ziffern „85“ zählt nicht', jc({}, 0, null, ['85']), []],
+    ['Datum in der Zukunft', jc({}, 0, '2026-12-20'), ['bs-datum']],
+    ['Datum älter als 3 Jahre', jc({}, 0, '2023-12-13'), ['bs-datum']],
+    ['Datum genau 3 Jahre', jc({}, 0, '2023-12-14'), []]
+  ];
+  for (const [name, [r, q], soll] of FAELLE) {
+    A.w.PruefpaketLeeren(); await warte(5);
+    A.w.PruefpaketLesen.fuelle('jc', r, null, q); await warte(5);
+    const ist = markiert('p-bescheid');
+    ref.schritt('plausibel jc: ' + name, ist.join(', ') || '(nichts markiert)', 'plaus');
+    check(`[kette-bild-bescheid-plaus] Grundsicherungsgeld ${name}: markiert ${soll.join(', ') || 'nichts'}`, JSON.stringify(ist) === JSON.stringify(soll.slice().sort()), ist);
+  }
+  // Fehlerart „Rest des vorigen Briefs“: Markierungen und Briefzeilen verschwinden beim Leeren (Vorgangswechsel) und bei einem neuen Brief
+  {
+    const reste = (sec) => [...$(sec).querySelectorAll('.pp-unsicher, .pp-unsicher-t, .pp-hk, .pp-hk-knopf, .pp-pruefen')].length + (/Regelbedarf 50,00/.test(A.txt(sec)) ? 100 : 0);
+    const [r, q] = jc({ 'bs-b-regel': 50 }); r.herkunft = { 'bs-b-regel': 'Regelbedarf 50,00' };
+    A.w.PruefpaketLeeren(); A.w.PruefpaketLesen.fuelle('jc', r, null, q); await warte(5);
+    check('[kette-bild-bescheid-rest] vorher: Feld markiert, Briefzeile sichtbar', reste('p-bescheid') > 100, reste('p-bescheid'));
+    A.w.PruefpaketLeeren(); await warte(5);
+    check('[kette-bild-bescheid-rest] nach „Alles leeren“: keine Markierung, keine Zeile aus dem vorigen Brief', reste('p-bescheid') === 0, [reste('p-bescheid'), markiert('p-bescheid')]);
+    A.w.PruefpaketLesen.fuelle('jc', r, null, q); await warte(5);
+    A.w.PruefpaketLesen.fuelle('jc', { felder: { 'bs-b-kdu': 700 }, datum: '2026-12-02', herkunft: {} }, null, null); await warte(5);
+    check('[kette-bild-bescheid-rest] neuer Brief ohne Leeren: alte Markierung und Briefzeile weg', reste('p-bescheid') === 0, [reste('p-bescheid'), markiert('p-bescheid')]);
+  }
+  // Grundsicherung im Alter: kein Sofortzuschlag → 50 € daneben ist eine Abweichung
+  {
+    const f = { 'ga-b-regel': 563, 'ga-b-kdu': 600, 'ga-b-eink': 300 }; f['ga-b-zahl'] = 863 + 50;
+    A.w.PruefpaketLeeren(); A.w.PruefpaketLesen.fuelle('sa', { felder: f, datum: '2026-12-01', herkunft: {} }, null, { foto: true }); await warte(5);
+    const ist = markiert('p-gsa');
+    check('[kette-bild-bescheid-plaus] Grundsicherung im Alter: 50 € daneben → Summenfelder markiert (kein Sofortzuschlag)', ['ga-b-eink', 'ga-b-kdu', 'ga-b-regel', 'ga-b-zahl'].every((x) => ist.includes(x)), ist);
+  }
+  // Nebenkosten: Zeitraum über 12 Monate oder Ende vor Beginn → beide Tage markiert
+  for (const [von, bis, soll] of [['2025-01-01', '2025-12-31', false], ['2025-01-01', '2026-03-01', true], ['2025-06-01', '2025-01-01', true]]) {
+    A.w.PruefpaketLeeren(); A.w.PruefpaketLesen.fuelle('vm', { felder: { 'nk-von': von, 'nk-bis': bis, 'nk-voraus': 1200 }, herkunft: {} }, null, { foto: true }); await warte(5);
+    const ist = markiert('p-nk');
+    check(`[kette-bild-bescheid-plaus] Nebenkosten ${von} bis ${bis}: ${soll ? 'beide Tage markiert' : 'nichts markiert'}`, soll ? ist.includes('nk-von') && ist.includes('nk-bis') : !ist.includes('nk-von') && !ist.includes('nk-bis'), ist);
+  }
+  check('[kette-bild-bescheid-plaus] keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
 // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf (Prüfer #364): Bescheid A ist ein Widerspruchsbescheid (Klage) → Vorgang
 // wechseln (die App leert dabei alles: PruefpaketLeeren) → Bescheid B kommt über „Meine Anträge“ nur mit Datum (PruefpaketLesen.datum) →
 // SoLo muss „Widerspruch bis …“ zeigen, nicht die Klage aus Bescheid A.
@@ -195,6 +258,7 @@ async function rechtsbehelf(ref, lic) {
   for (const rolle of ['privat', 'profi']) await weitere(ref, lic, rolle);
   await rechtsbehelf(ref, lic);
   await elterngeld(ref);
+  await plausibel(ref);
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

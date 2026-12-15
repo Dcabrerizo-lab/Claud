@@ -148,6 +148,14 @@
     const u = el.id && $(el.id + '-unsicher'); if (u) u.remove();
     herkunftWeg(el);
   }
+  // Alle Markierungen aus dem Brief in einem Bereich weg: Felder (erkannt, schwer zu lesen, bitte prüfen) samt Hinweisen und Herkunftszeilen
+  function markenWeg(wurzel) {
+    for (const el of wurzel.querySelectorAll('.pp-erkannt, .pp-unsicher, .pp-pruefen')) {
+      const p = Object.keys(ERK).find((k) => $(ERK[k][0]) && $(ERK[k][0]).contains(el)) || '';
+      erkFeldWeg(el, p);
+    }
+    for (const el of wurzel.querySelectorAll('.pp-unsicher-t, .pp-hk, .pp-hk-knopf, .pp-hk-box')) el.remove();
+  }
   // Herkunft der Werte aus dem Brief (Auftrag Fotoerkennung 07.12.2026). Unter jedem eingelesenen Feld steht die Zeile aus dem Brief, aus der SoLo
   // den Wert gelesen hat (erweiterungen/brief-lesen.js, r.herkunft). Unsichere oder nicht gelesene Felder: gelber Knopf „Bitte prüfen“ mit Zeichen
   // und Text (nicht nur Farbe), mindestens 48 px hoch. Antippen zeigt die Zeile aus dem Brief; „Wert ändern“ setzt den Cursor ins Feld.
@@ -1734,6 +1742,8 @@ Ergebnis: Pflegegrad 2`;
   window.PruefpaketLesen = {
     // quelle (optional): { foto: true bei Texterkennung aus einem Foto, unsicher: [Wörter, die die Erkennung als unsicher meldet] }
     fuelle(art, r, hh, quelle) {
+      // Neuer Brief: Markierungen „Schwer zu lesen“, „Bitte prüfen“ und Herkunftszeilen des vorigen Briefs in diesem Teil weg
+      { const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art]; if (tl && $(ERK[tl][0])) { erkFertig(tl, false); markenWeg($(ERK[tl][0])); } }
       // Eigene Angaben (Miete, Heizung, Wohnkosten) nie aus dem Bescheid füllen (Prozesstest 13.12.2026): Was erweiterungen/brief-lesen.js
       // unter den Kennungen der eigenen Felder liefert, ist der Betrag des Bescheids und kommt in das Bescheid-Feld daneben.
       if (r && r.felder) {
@@ -2260,6 +2270,10 @@ Ergebnis: Pflegegrad 2`;
   // Formulare, eingefügte Texte, erkannte Werte, Ergebnisse und fertige Schreiben aller Prüfungen auf den Anfangsstand,
   // damit beim nächsten Klienten nichts vom vorigen sichtbar bleibt (Sicherheitsprüfung S4, 21.11.2026).
   function allesLeeren() {
+    // Markierungen und Herkunftszeilen des vorigen Briefs zuerst weg (sonst stand unter einem leeren Feld weiter „Im Brief gelesen: …“ aus dem Brief
+    // eines anderen Vorgangs und „Schwer zu lesen“; Mutationstest Abläufe 15.12.2026, Fehlerart „Rest des vorigen Briefs“)
+    for (const p of Object.keys(ERK)) erkFertig(p, false);
+    for (const sec of document.querySelectorAll('section[id^="p-"]')) markenWeg(sec);
     // Jobcenter: Art des Briefs zuerst mit Ereignis zurück auf „Bescheid“ (blendet die Teile für Einladung/Anhörung aus)
     const art = document.querySelector('input[name="bs-briefart"][value="bescheid"]');
     if (art && !art.checked) { art.checked = true; art.dispatchEvent(new Event('change', { bubbles: true })); }
