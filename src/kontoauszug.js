@@ -463,7 +463,7 @@ var Kontoauszug = (function () {
   }
 
   // ---------- Oberfläche ----------
-  var ctx = null, sek = null, ergebnis = null, ausgeblendet = false, busy = false, meldung = '', status = '', vgId = null;
+  var ctx = null, sek = null, ergebnis = null, ausgeblendet = false, busy = false, meldung = '', status = '', vgId = null, laufNr = 0;
   // Vorgang, in dem das Blatt geöffnet wurde (Prüfer-Fund 13.12.2026, Fehlerart „Offene Blätter beim Vorgangswechsel“): Anzeige und
   // Übernahme nur im selben Vorgang, sonst Blatt zu und nichts übernehmen
   function vorgang() { try { return ctx && ctx.vorgang ? String(ctx.vorgang() || '') : ''; } catch (e) { return ''; } }
@@ -544,15 +544,18 @@ var Kontoauszug = (function () {
   function lies(weg, datei) {
     if (busy || !ctx) return;
     busy = true; setMeldung(ui('lese')); render(false);
+    // Lauf merken: Wird das Blatt inzwischen zurückgesetzt (Vorgangswechsel) oder neu geöffnet, gehört das Ergebnis zum vorigen Vorgang und
+    // wird verworfen (Fehlerart „Daten anderer Vorgänge sichtbar“, Mutationstest Abläufe 15.12.2026, Test [kette-kontoauszug-lauf])
+    var nr = laufNr, aktuell = function () { return nr === laufNr; };
     var p;
     try {
       if (weg === 'foto') p = ctx.foto();
-      else if (weg === 'pdf') p = ctx.pdf(datei, function (i, n) { setMeldung(ui('seite', { n: i, m: n })); });
+      else if (weg === 'pdf') p = ctx.pdf(datei, function (i, n) { if (aktuell()) setMeldung(ui('seite', { n: i, m: n })); });
       else p = ctx.ocr(datei);
     } catch (e) { p = Promise.reject(e); }
     datei = null; // Datei nicht aufbewahren
-    Promise.resolve(p).then(function (text) { busy = false; fertig(text); }, function (e) {
-      busy = false; setMeldung(/cancel/i.test(String(e && (e.message || e) || '')) ? '' : ui('fehler')); render(false);
+    Promise.resolve(p).then(function (text) { if (!aktuell()) return; busy = false; fertig(text); }, function (e) {
+      if (!aktuell()) return; busy = false; setMeldung(/cancel/i.test(String(e && (e.message || e) || '')) ? '' : ui('fehler')); render(false);
     });
   }
   // Text erkannt: Vorschläge bilden, Text sofort verwerfen
@@ -666,7 +669,7 @@ var Kontoauszug = (function () {
   function oeffnen() {
     if (!ctx) return;
     vorher = document.activeElement;
-    ergebnis = null; ausgeblendet = false; meldung = ''; status = ''; busy = false; vgId = vorgang();
+    ergebnis = null; ausgeblendet = false; meldung = ''; status = ''; busy = false; vgId = vorgang(); laufNr++;
     statusZeigen();
     var s = blatt(), app = document.getElementById('app');
     s.hidden = false; if (app) app.classList.add('pm');
@@ -710,7 +713,7 @@ var Kontoauszug = (function () {
   function zuruecksetzen() {
     var war = offen();
     if (sek) { sek.hidden = true; sek.textContent = ''; }
-    ergebnis = null; ausgeblendet = false; meldung = ''; busy = false; status = ''; vgId = null; vorher = null;
+    ergebnis = null; ausgeblendet = false; meldung = ''; busy = false; status = ''; vgId = null; vorher = null; laufNr++;
     var app = document.getElementById('app'), m = document.getElementById('mappe');
     if (war && app && (!m || m.hidden)) app.classList.remove('pm');
     statusZeigen();

@@ -2905,7 +2905,7 @@
   // App: mitgelieferte Dateien (app/www/pdfjs/), offline, als Modul. Browser: von jsDelivr (npm-Paket pdfjs-dist, cdnjs führt die
   // legacy-Fassung nicht), mit Prüfsumme (SRI): das Programm über integrity am Modul-Skript, der Worker wird mit integrity geladen und als
   // blob-Adresse gestartet. Prüfsummen am 01.12.2026 aus den npm-Dateien berechnet und mit den Dateien von jsDelivr verglichen (gleich).
-  var PDFJS_VER = '4.10.38', PDF_MAX_SEITEN = 12, pdfjsLaden = null, pdfMitBild = false;
+  var PDFJS_VER = '4.10.38', PDF_MAX_SEITEN = 12, pdfjsLaden = null;
   var PDFJS_SRI = { lib: 'sha384-z/XbAtvhBXJoK+yvYimnFuTCF6/2wTCDSIFD09/HtIfwFtvDKOMdAe5Z3wOChkmW', worker: 'sha384-vbNBYP03jHFPlgtK4qSXtazEmGfmpTWlSsfq9OiU20MroW/Q9TbaEXiM7PpeWg+6' };
   var TESS_SRI = 'sha512-mpQLT7yiRJ06RkhNTYhVnvvr3c71il3h+wEI16ICc+fnFHxrBRoJrMmDJ8iBY04+U/FgTj7xah5Vbltq5pg+aQ==';
   function ladePdfjs() {
@@ -2955,8 +2955,8 @@
     return page.render({ canvasContext: ctx, viewport: vp }).promise.then(function () { return c; });
   }
   // Seitenbild lesen: App mit der Texterkennung des Geräts (Bild kurz im Cache, danach gelöscht), Browser mit Tesseract
-  function bildText(canvas) {
-    if (!NATIVE) return ocr(canvas);
+  function bildText(canvas, merk) {
+    if (!NATIVE) return ocr(canvas, merk);
     var rec = plug('TextRecognition'), fsys = plug('Filesystem');
     if (!rec || !fsys) return Promise.reject(new Error('kein Plugin'));
     var name = 'solo-pdfseite-' + Date.now() + '.jpg';
@@ -2965,19 +2965,23 @@
       return rec.recognize({ path: r.uri }).then(function (x) { weg(); return ocrText(x); }, function (e) { weg(); throw e; });
     });
   }
-  function pdfLesen(file, fortschritt) {
+  // merk (freiwillig): Merker nur dieses Laufs { unsicher: [], mitBild: false, aktuell: function }. aktuell() falsch (Vorgang gewechselt):
+  // keine weiteren Seiten lesen. Kein gemeinsamer Merker (Prüfer-Fund 14.12.2026)
+  function pdfLesen(file, fortschritt, merk) {
     return ladePdfjs().then(function (L) {
       return new Response(file).arrayBuffer().then(function (buf) { return L.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise; });
     }).then(function (doc) {
       var n = Math.min(doc.numPages, PDF_MAX_SEITEN), texte = [], i = 0;
       function naechste() {
         if (i >= n) return Promise.resolve(texte.join('\n'));
+        if (merk && merk.aktuell && !merk.aktuell()) return Promise.reject(new Error('abgebrochen'));
         i++; if (fortschritt) fortschritt(i, n);
         return doc.getPage(i).then(function (page) {
           return page.getTextContent().then(function (tc) {
             var t1 = pdfZeilen(tc.items);
             if (t1.replace(/\s/g, '').length >= 40) return t1;
-            pdfMitBild = true; return seiteAlsBild(page).then(bildText).catch(function (e) { if (e && e.message === 'wenig Text') return ''; throw e; }); // kaum Text: eingescannte Seite (leere Rückseite: kein Fehler)
+            if (merk) merk.mitBild = true;
+            return seiteAlsBild(page).then(function (c) { return bildText(c, merk); }).catch(function (e) { if (e && e.message === 'wenig Text') return ''; throw e; }); // kaum Text: eingescannte Seite (leere Rückseite: kein Fehler)
           });
         }).then(function (t1) { texte.push(t1); return naechste(); });
       }
@@ -2986,9 +2990,9 @@
   }
   function istPdf(f) { return !!f && (/pdf/i.test(f.type || '') || /\.pdf$/i.test(f.name || '')); }
 
-  // Zuletzt von Tesseract als unsicher gemeldete Wörter mit Ziffern (Konfidenz unter 70 von 100); „Brief prüfen“ markiert passende Werte farbig.
-  // Die Texterkennung des Geräts (ML Kit / Vision) liefert keine Konfidenz, dort gelten nur Plausibilitätsregeln (erweiterungen/vorschau.js).
-  var ocrUnsicher = [];
+  // Von Tesseract als unsicher gemeldete Wörter mit Ziffern (Konfidenz unter 70 von 100) sammelt ocr() im Merker des Laufs (merk.unsicher);
+  // „Brief prüfen“ markiert passende Werte farbig. Die Texterkennung des Geräts (ML Kit / Vision) liefert keine Konfidenz, dort gelten nur
+  // Plausibilitätsregeln (erweiterungen/vorschau.js).
   // Texterkennung im Browser (Tesseract.js 5.1.1, Apache-2.0): Hauptskript von cdnjs mit Prüfsumme (TESS_SRI). Worker, Kern (WebAssembly) und
   // deutsche Sprachdaten lädt Tesseract sonst selbst von jsDelivr, ohne Prüfsumme. Darum lädt SoLo sie selbst mit integrity (fetch prüft die
   // Prüfsumme, eine veränderte Datei wird verworfen) und gibt sie als blob-Adressen bzw. als Daten weiter (Benchmark Sicherheit, Punkt 11).
@@ -3043,7 +3047,9 @@
   }
   // Text der Texterkennung nur einmal (erster Durchlauf, ohne Marken): für Anzeige und Formular-Erklärung
   function einText(text) { return typeof BriefLesen !== 'undefined' && BriefLesen.einDurchlauf ? BriefLesen.einDurchlauf(text) : text; }
-  function ocr(file) {
+  // merk (freiwillig): Merker nur dieses Laufs { unsicher: [] } für unsicher gelesene Wörter. Kein gemeinsamer Merker mehr: Ein alter Lauf
+  // (z. B. nach einem Vorgangswechsel) schrieb sonst in den Merker des neuen Briefs (Prüfer-Fund 14.12.2026, Test [kette-bild-bescheid-ocr])
+  function ocr(file, merk) {
     var work = Promise.all([loadTess(), tessDateien()]).then(function (a) {
       var T = a[0], d = a[1];
       return T.createWorker([{ code: 'deu', data: d.deu }], 1, { workerPath: d.workerPath, corePath: d.corePath, workerBlobURL: false, cacheMethod: 'none' }).then(function (w) {
@@ -3070,7 +3076,7 @@
           }, function () { return { e: e, text: t1 }; });
         }).then(function (x) {
           var e = x.e, text = x.text, ende = function () { return text; };
-          try { ocrUnsicher = ocrUnsicher.concat([e.r, x.e4 && x.e4.r].filter(Boolean).reduce(function (a, rr) { return a.concat((rr.data && rr.data.words) || []); }, []).filter(function (wd) { return wd && wd.confidence < 70 && /\d/.test(wd.text || ''); }).map(function (wd) { return wd.text; })); } catch (e2) {}
+          if (merk) try { merk.unsicher = merk.unsicher.concat([e.r, x.e4 && x.e4.r].filter(Boolean).reduce(function (a, rr) { return a.concat((rr.data && rr.data.words) || []); }, []).filter(function (wd) { return wd && wd.confidence < 70 && /\d/.test(wd.text || ''); }).map(function (wd) { return wd.text; })); } catch (e2) {}
           // Kaum lesbarer Text (unscharf, schief, zu dunkel): nicht mit Wortsalat weiterarbeiten, sondern um ein neues Foto bitten (el.fehler)
           if (e.q.gut < 10) ende = function () { throw new Error('wenig Text'); };
           return w.terminate().then(ende, ende); });
@@ -3707,6 +3713,7 @@
     eval: function () { return Rules.evaluate(state); },
     speichern: function () { flush(); },
     state: function () { return state; },
+    fotoText: function () { return fotoText(); }, // Dokument-Scanner mit Test-Plugins (test/test-kette-bild-bescheid.js [kette-bild-bescheid-scan])
     beratung: function (an) { beratungSetzen(an, false); },
     reihe: function (results, wege) {
       var k = kartenReihe(results), w = wege === undefined ? (lastOut && lastOut.results === results ? lastOut.wege : null) : wege, inWeg = {}, vorn = [];
@@ -4523,7 +4530,9 @@
   function vgKopieName(n) { var x = n; while (x.length > 1 && Vorgaenge.nameSauber(t('vg.kopieName', { name: x })) !== t('vg.kopieName', { name: x }).replace(/\s+/g, ' ').trim()) x = x.slice(0, -1).trim(); return t('vg.kopieName', { name: x }); }
   function vgName(v) { return v && v.name ? v.name : t('vg.ohneName'); }
   function vgDatum(ms) { return Fmt.datum(new Date(ms), lang); }
-  function vgMsg(txt) { var m = $(aktAnsicht === 'einst' ? 'vgMsgS' : 'vgMsg'); if (m) m.textContent = txt; } // Meldung in „Mein Ordner“ und in „Sicherheit und Daten“
+  function vgMsg(txt) { var m = $(aktAnsicht === 'einst' ? 'vgMsgS' : 'vgMsg'); if (txt) txt += elAbbruchText(); if (m) m.textContent = txt; } // Meldung in „Mein Ordner“ und in „Sicherheit und Daten“
+  // Lief beim Wechsel des Vorgangs ein Einlesen (Brief prüfen), steht einmal „Einlesen abgebrochen …“ an der nächsten Meldung (sonst wartet man vergeblich)
+  function elAbbruchText() { if (!elAbbruchHinweis) return ''; elAbbruchHinweis = false; return ' ' + t('el.abgebrochen'); }
   // Oberfläche an festen Stellen einhängen (ohne Änderungen an den Abschnitten anderer Bereiche)
   function vgGeruest() {
     if ($('vgFehler')) return;
@@ -4621,6 +4630,7 @@
     [['sc-pasteBox', 'sc-pasteBtn'], ['elPasteBox', 'elPaste']].forEach(function (x) { var b = $(x[0]), k = $(x[1]); if (b) b.hidden = true; if (k) k.setAttribute('aria-expanded', 'false'); });
     elGesammelt = ''; if ($('elMsg')) $('elMsg').textContent = ''; if ($('elErg')) $('elErg').textContent = '';
     // laufende Texterkennung gehört zum vorigen Vorgang: ihr Ergebnis verwerfen (elNurAktuell), Knöpfe wieder frei
+    elAbbruchHinweis = elBusy; // lief gerade ein Einlesen: beim Wechsel sagen, dass es abgebrochen wurde (vgMsg bzw. Beratungsliste)
     elLaufNr++; elBusy = false; ['elScan', 'elPdf'].forEach(function (id) { var e = $(id); if (e) e.disabled = false; });
     if (window.PruefpaketLeeren) window.PruefpaketLeeren();
     if (window.PruefpaketPflege) window.PruefpaketPflege.eigene(null);
@@ -5678,7 +5688,7 @@
   // Ohne geöffnete Kachel erkennt die App Absender und Art selbst; in einer Kachel ist die Art bekannt.
   // elLaufNr: Zähler für laufende Texterkennung (Foto, Scan, PDF). Der Vorgangswechsel erhöht ihn (einleseResteLeeren); ein Ergebnis aus einem älteren
   // Lauf wird verworfen, sonst landete der Brief des vorigen Vorgangs im neuen (Prüfer #371, Fehlerart „Daten anderer Vorgänge sichtbar“).
-  var elGesammelt = '', elBusy = false, elLaufNr = 0;
+  var elGesammelt = '', elBusy = false, elLaufNr = 0, elAbbruchHinweis = false; // Hinweis „Einlesen abgebrochen“ nach Vorgangswechsel (vgMsg)
   function elNurAktuell(fn) { var nr = elLaufNr; return function (x) { if (nr === elLaufNr) return fn(x); }; }
   // Überschrift oben: ohne Kachel „Von wem ist der Brief?“, in einer Kachel das, was gewählt wurde
   function briefKopf() {
@@ -5736,6 +5746,9 @@
     m.appendChild(document.createElement('br')); m.appendChild(b);
   }
   function zahlOderLeer(v) { var x = parseAmount(String(v == null ? '' : v)); return isFinite(x) && x > 0 ? x : ''; }
+  // Wie zahlOderLeer, aber 0 bleibt 0: „vor der Geburt 0 € verdient“ ist eine Angabe, nicht „weiß nicht“ (sonst rechnete die Bescheid-Prüfung
+  // mit einem möglichen Elterngeld-Freibetrag, der Check ohne; Fund Mutationstest Abläufe 15.12.2026, Test [kette-bild-bescheid-eg])
+  function zahlOderNull(v) { if (v === '' || v == null) return ''; var x = parseAmount(String(v)); return isFinite(x) && x >= 0 ? x : ''; }
   // Haushalt aus „Leistungen“, damit die Prüfung nicht alles neu abfragt (nur wenn dort schon etwas eingetragen ist)
   // Nur echte Eingaben, kein erfundenes Alter. Check: Warmmiete; miete = ohne Heizung (nur mit Heizkosten), warm = Warmmiete.
   function haushalt() {
@@ -5751,7 +5764,7 @@
       var a = state['egArt' + i];
       // vor: Netto vor der Geburt aus dem Check (egVor), für den Freibetrag nach § 10 Abs. 5 BEEG (Grundsicherungsgeld, Sozialhilfe, Kinderzuschlag);
       // fehlt es, ist offen, ob vorher gearbeitet wurde (Fable-Nachprüfung 13.12.2026)
-      return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1, vor: zahlOderLeer(state.egVor) };
+      return { betrag: betrag, plus: a === 'plus' ? true : a === 'basis' ? false : null, kinder: state.baby === 'da' ? Math.min(3, Math.max(1, Number(state.egKinder) || 1)) : 1, vor: zahlOderNull(state.egVor) };
     };
     // art: Art des Einkommens aus dem Check (lohn, rente, alg, …), damit die Bescheid-Prüfung Rente nicht als Lohn rechnet (Prozesstest 13.12.2026)
     // zweit: zweites Einkommen derselben Person (ausgezahlter Betrag), damit es in keiner Bescheid-Prüfung still fehlt (Fable-Rechtsprüfung 13.12.2026)
@@ -5917,16 +5930,21 @@
   // iOS VisionKit. Blatt erkennen, zuschneiden, entzerren, mehrere Seiten in einem Durchgang. Schalter scripts/build.js dokumentScanner.
   // Ohne Scanner (keine Play-Dienste, Modul nicht geladen, Simulator): Code NICHT_VERFUEGBAR → bisherige Kamera (kameraText).
   var DOKUMENT_SCANNER = /*DOKUMENT-SCANNER-AN*/ true;
+  // Zähler der Scans: Ein älterer Scan, der noch liest (z. B. nach einem Vorgangswechsel), leert den Scan-Ordner nicht mehr, sobald ein neuerer
+  // Scan begonnen hat (sonst löschte er dessen Seiten mitten im Lesen; Prüfer-Fund 14.12.2026, Test [kette-bild-bescheid-ocr]). Seine eigenen
+  // Seiten löscht er weiterhin einzeln.
+  var scanLaufNr = 0;
   function fotoText() {
     var sc = DOKUMENT_SCANNER ? plug('DokumentScanner') : null, rec = plug('TextRecognition'), fsys = plug('Filesystem');
     if (!sc || !rec) return kameraText();
+    var meinScan = ++scanLaufNr;
     return sc.scannen({ seiten: 20 }).then(function (r) {
       var seiten = (r && r.seiten) || [], texte = [];
       // Löschen: jede Seite einzeln (file://-Adresse im eigenen Ordner des Plugins) und zusätzlich den ganzen Scan-Ordner (aufraeumen; Plugin
       // leert ihn auch beim App-Start und vor jedem Scan, falls die App vorher beendet wurde – Opus-Prüfung 13.12.2026)
       var weg = function () {
         seiten.forEach(function (p) { if (fsys) { try { fsys.deleteFile({ path: p }).catch(function () {}); } catch (e) {} } });
-        if (typeof sc.aufraeumen === 'function') { try { sc.aufraeumen().catch(function () {}); } catch (e) {} }
+        if (meinScan === scanLaufNr && typeof sc.aufraeumen === 'function') { try { sc.aufraeumen().catch(function () {}); } catch (e) {} }
       };
       // Seite für Seite lesen (Reihenfolge des Scans), danach alle Bilder löschen, auch bei Fehlern
       return seiten.reduce(function (kette, p) {
@@ -5951,8 +5969,10 @@
   }
   // Woher der gelesene Text stammt: Foto (Texterkennung) oder Text/PDF. Bei Fotos prüft „Brief prüfen“ zusätzlich die Plausibilität.
   var elQuelle = { foto: false, unsicher: [] };
-  function elQuelleNeu(foto) { if (!elGesammelt) elQuelle = { foto: false, unsicher: [] }; if (foto) elQuelle.foto = true; ocrUnsicher = []; }
-  function elFertig(text) { elQuelle.unsicher = elQuelle.unsicher.concat(ocrUnsicher); ocrUnsicher = []; elBusy = false; $('elScan').disabled = false; elGesammelt = (elGesammelt ? elGesammelt + '\n' : '') + text; elPlatz(); textLesen(elGesammelt); }
+  // Merker eines Laufs (unsicher gelesene Wörter, Seite als Bild gelesen); gehört nur diesem Lauf, ein alter Lauf schreibt nie in den neuen
+  function elMerker() { var nr = elLaufNr; elAbbruchHinweis = false; return { unsicher: [], mitBild: false, aktuell: function () { return nr === elLaufNr; } }; }
+  function elQuelleNeu(foto) { if (!elGesammelt) elQuelle = { foto: false, unsicher: [] }; if (foto) elQuelle.foto = true; return elMerker(); }
+  function elFertig(text, merk) { elQuelle.unsicher = elQuelle.unsicher.concat((merk && merk.unsicher) || []); elBusy = false; $('elScan').disabled = false; elGesammelt = (elGesammelt ? elGesammelt + '\n' : '') + text; elPlatz(); textLesen(elGesammelt); }
   function elFehler(e) { elBusy = false; $('elScan').disabled = false; elNachricht(/cancel/i.test(String(e && (e.message || e) || '')) ? '' : t('el.fehler')); }
   $('elScan').addEventListener('click', function () {
     if (elBusy) return;
@@ -5963,16 +5983,16 @@
   $('elPdfFile').addEventListener('change', function () {
     var f = $('elPdfFile').files && $('elPdfFile').files[0]; if (!f || elBusy) return;
     elBusy = true; $('elScan').disabled = true; $('elPdf').disabled = true;
-    var vorher = elQuelle; elQuelle = { foto: false, unsicher: [] }; ocrUnsicher = []; pdfMitBild = false;
+    var vorher = elQuelle; elQuelle = { foto: false, unsicher: [] }; var merk = elMerker();
     var nurAktuell = elNurAktuell(function (fn) { fn(); });
-    pdfLesen(f, function (i, n) { nurAktuell(function () { elNachricht(t('el.pdfSeite', { n: String(i), m: String(n) })); }); }).then(elNurAktuell(function (text) {
-      $('elPdf').disabled = false; elGesammelt = ''; if (pdfMitBild) elQuelle.foto = true; elFertig(text);
+    pdfLesen(f, function (i, n) { nurAktuell(function () { elNachricht(t('el.pdfSeite', { n: String(i), m: String(n) })); }); }, merk).then(elNurAktuell(function (text) {
+      $('elPdf').disabled = false; elGesammelt = ''; if (merk.mitBild) elQuelle.foto = true; elFertig(text, merk);
     }), elNurAktuell(function () { elQuelle = vorher; elBusy = false; $('elScan').disabled = false; $('elPdf').disabled = false; elNachricht(t('el.pdfFehler')); }));
   });
   $('elFile').addEventListener('change', function () {
     var f = $('elFile').files && $('elFile').files[0]; if (!f) return;
-    elBusy = true; $('elScan').disabled = true; elNachricht(t('el.lese')); elQuelleNeu(true);
-    ocr(f).then(elNurAktuell(elFertig), elNurAktuell(elFehler));
+    elBusy = true; $('elScan').disabled = true; elNachricht(t('el.lese')); var merk = elQuelleNeu(true);
+    ocr(f, merk).then(elNurAktuell(function (text) { elFertig(text, merk); }), elNurAktuell(elFehler));
   });
   $('elPaste').addEventListener('click', function () { var box = $('elPasteBox'); box.hidden = !box.hidden; $('elPaste').setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden) $('elText').focus(); });
   // „Werte selbst eingeben“: Haushalt aus dem Check genauso vorbefüllen wie beim Einlesen (nur leere Felder, nur echte Eingaben)
@@ -6345,6 +6365,7 @@
         return !eingabe && !bwListeDa(w['lotse.fristliste'], 'e') && !bwListeDa(w['lotse.antraege'], 'a');
       },
       anlegen: function (feld) { return faelleAn() ? vgAnlegenKern(feld) : ''; },
+      abbruchText: elAbbruchText, // „Einlesen abgebrochen …“ einmal an der Meldung nach dem Anlegen (src/faelle.js)
       // Zeile: Fall öffnen und zu „Mein Ordner“; gesperrter Fall: in „Mein Ordner“ das Feld für seine PIN öffnen
       oeffnen: function (id, zu) {
         if (!faelleAn()) return;

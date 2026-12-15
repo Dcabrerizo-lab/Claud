@@ -200,7 +200,7 @@ var Faelle = (function () {
     f.addEventListener('submit', function (e) {
       e.preventDefault();
       var name = ctx.anlegen(i); if (!name) return; // Fehler steht am Feld (Bausteine.feldFehler)
-      formAuf = false; suche = ''; meldung = t('vg.geoeffnet', { name: name });
+      formAuf = false; suche = ''; meldung = t('vg.geoeffnet', { name: name }) + (ctx.abbruchText ? ctx.abbruchText() : '');
       zeichnen(); var m = document.getElementById('bwH'); if (m) { m.setAttribute('tabindex', '-1'); m.focus({ preventScroll: true }); }
     });
     return f;

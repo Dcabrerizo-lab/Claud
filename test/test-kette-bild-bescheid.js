@@ -149,18 +149,91 @@ async function elterngeld(ref) {
   const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
   const { $ } = A;
   A.w.__solo.lang('de');
+  // Elterngeld 300 € im Check, Versicherungspauschale 30 €. Richtig angerechnet: Basis mit Arbeit vor der Geburt 0 € (300 € frei), ohne Arbeit
+  // 270 €; ElterngeldPlus 120 € (150 € frei; 300 € Plus entsteht nie ohne Arbeit vor der Geburt). „vor“ unbekannt bei Basis: 0 bis 270 € passt.
+  // „vor 0 €“ ist eine Angabe (kein Freibetrag), nicht „weiß nicht“ (Fund 15.12.2026). Bescheid außerhalb: Abweichung zum näheren Wert.
+  const SOLL = { 'basis|': [0, 270], 'basis|0': [270, 270], 'basis|1200': [0, 0], 'plus|1200': [120, 120], 'plus|': [120, 120] };
+  const geld = (x) => x.toFixed(2).replace('.', ',') + ' €';
   for (const [vor, art] of [['', 'basis'], ['0', 'basis'], ['1200', 'basis'], ['1200', 'plus'], ['', 'plus']]) {
-    A.w.__solo.set(Object.assign({}, JC_STATE, { ek1Art: 'eg', ek1Netto: 300, ek1Brutto: 300, brutto: 300, netto: 300, egArt1: art, baby: 'da', egKinder: 1, egVor: vor }));
-    for (const eink of [0, 120, 270]) {
+    for (const eink of [0, 120, 270, 400]) {
+      A.w.PruefpaketLeeren(); await warte(5); // Personenzeilen aus dem Check neu (sonst bleiben die des vorigen Falls stehen)
+      A.w.__solo.set(Object.assign({}, JC_STATE, { ek1Art: 'eg', ek1Netto: 300, ek1Brutto: 300, brutto: 300, netto: 300, egArt1: art, baby: 'da', egKinder: 1, egVor: vor }));
       A.lies(B.jc(Object.assign({}, JC_OK, { eink, ae: 202.68 }))); await warte(10); A.bestaetige('bs'); await warte(10);
       const erg = A.txt('bs-erg');
       ref.schritt(`elterngeld vor ${vor || 'unbekannt'} ${art}, Bescheid ${eink} €`, bild($('bs-erg')), 'eg');
-      // vor der Geburt unbekannt: Bescheid mit oder ohne Freibetrag (Basis 0/270, Plus 120/270) passt, mit Hinweis „möglich“; nie „zu wenig“
-      const passend = art === 'basis' ? [0, 270] : [120, 270];
-      if (vor === '' && passend.includes(eink)) check(`[kette-bild-bescheid] Elterngeld vor unbekannt (${art}), Bescheid ${eink} €: Hinweis „Ob das zutrifft, weiß SoLo nicht sicher“, kein „zu wenig“`, /Ob das zutrifft, weiß SoLo nicht sicher/.test(erg) && !/zu wenig/i.test(erg), erg.slice(0, 400));
+      const [lo, hi] = SOLL[art + '|' + vor], passt = eink >= lo && eink <= hi, naeher = Math.abs(eink - lo) <= Math.abs(eink - hi) ? lo : hi;
+      const fall = `Elterngeld vor ${vor || 'unbekannt'} (${art}), Bescheid ${eink} €`;
+      if (passt) check(`[kette-bild-bescheid-eg] ${fall}: passt, keine Abweichung beim Einkommen`, !/Angerechnetes Einkommen/.test(erg) && !/zu wenig/i.test(erg), erg.slice(0, 400));
+      else check(`[kette-bild-bescheid-eg] ${fall}: Abweichung beim Einkommen, Rechnung ${geld(naeher)}`, new RegExp('Angerechnetes EinkommenIm Bescheid: ' + geld(eink).replace('.', '\\.') + ' · Allgemeine Rechnung: ' + geld(naeher)).test(erg), erg.slice(0, 400));
+      const hinweis = lo !== hi;
+      check(`[kette-bild-bescheid-eg] ${fall}: Hinweis „Ob das zutrifft, weiß SoLo nicht sicher … bis zu 300,00 €“ nur bei offener Spanne`, /Ob das zutrifft, weiß SoLo nicht sicher\. Beim Einkommen ist deshalb ein Unterschied von bis zu 300,00 €/.test(erg) === hinweis, erg.slice(0, 300));
     }
   }
   check('[kette-bild-bescheid] Elterngeld: keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
+// Elterngeld-Spanne modulweit (vorschau.js egSpanne/egMarke, § 10 Abs. 5 BEEG: bis 300 € frei, soweit vor der Geburt Erwerbseinkommen war,
+// höchstens dieses Einkommen nach Werbungskosten-Pauschbetrag 1.230 €/12; ElterngeldPlus die Hälfte; https://www.gesetze-im-internet.de/beeg/__10.html,
+// abgerufen 13.12.2026). Erwartete Werte je Fall von Hand gerechnet (Mindestbetrag 300 €, Geschwisterbonus mind. 75 €, Mehrlingszuschlag 300 €,
+// Höchstbetrag 1.800 €). Ohne „vor der Geburt“: Elterngeld bis zum Betrag, der auch ohne Arbeit entsteht → kleinster Freibetrag 0 €.
+// Für Grundsicherungsgeld (bs-personen), Grundsicherung im Alter (ga-sonst1) und Kinderzuschlag (kz-s1) gleich.
+async function egTabelle(ref) {
+  const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+  const { $ } = A;
+  A.w.__solo.lang('de');
+  const eg = (betrag, kinder, vor, plus) => ({ betrag, kinder, vor, plus });
+  // [Name, eg, Kinder unter 6, erwartet { lo, hi, vorFehlt } oder null]
+  const FAELLE = [
+    ['Basis 300 € ohne „vor“: kann ohne Arbeit entstehen', eg(300, 1, '', false), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Basis 301 € ohne „vor“: nur mit Arbeit', eg(301, 1, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Plus 150 € ohne „vor“: Hälfte des Mindestbetrags', eg(150, 1, '', true), 1, { lo: 0, hi: 150, vorFehlt: true }],
+    ['Plus 151 € ohne „vor“', eg(151, 1, '', true), 1, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Basis 375 € mit Geschwisterbonus möglich (2 Kinder unter 6)', eg(375, 1, '', false), 2, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Basis 376 € mit Geschwisterbonus möglich', eg(376, 1, '', false), 2, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Basis 375 € ohne Geschwisterbonus (1 Kind unter 6)', eg(375, 1, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Zwillinge Basis 600 €', eg(600, 2, '', false), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Zwillinge Basis 601 €', eg(601, 2, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Vierlinge zählen wie Drillinge: Basis 900 €', eg(900, 4, '', false), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Vierlinge zählen wie Drillinge: Basis 901 €', eg(901, 4, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Kinderzahl 0 zählt als 1: Basis 301 €', eg(301, 0, '', false), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['vor 1.200 €: voller Freibetrag', eg(1000, 1, 1200, false), 1, { lo: 300, hi: 300, vorFehlt: false }],
+    ['vor 300 €: höchstens 300 − 102,50', eg(1000, 1, 300, false), 1, { lo: 197.5, hi: 197.5, vorFehlt: false }],
+    ['vor 300 € ElterngeldPlus: Hälfte', eg(600, 1, 300, true), 1, { lo: 98.75, hi: 98.75, vorFehlt: false }],
+    ['vor 0 €: kein Freibetrag', eg(1000, 1, 0, false), 1, { lo: 0, hi: 0, vorFehlt: false }],
+    ['vor 100 € (unter Pauschbetrag): kein Freibetrag', eg(1000, 1, 100, false), 1, { lo: 0, hi: 0, vorFehlt: false }],
+    ['Plus 100 € mit vor 1.200 €: höchstens das Elterngeld', eg(100, 1, 1200, true), 1, { lo: 100, hi: 100, vorFehlt: false }],
+    ['Art offen, 200 € (unter 300): sicher Plus', eg(200, 1, '', null), 1, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Art offen, 299 €: sicher Plus', eg(299, 1, '', null), 1, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Art offen, 300 €: Plus oder Basis', eg(300, 1, '', null), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Art offen, 500 €: Plus oder Basis', eg(500, 1, '', null), 1, { lo: 150, hi: 300, vorFehlt: true }],
+    ['Art offen, 990 € (höchstes Plus): Plus oder Basis', eg(990, 1, '', null), 1, { lo: 150, hi: 300, vorFehlt: true }],
+    ['Art offen, 991 €: sicher Basis', eg(991, 1, '', null), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Art offen, Zwillinge 599 €: sicher Plus', eg(599, 2, '', null), 1, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Art offen, Zwillinge 600 €: Plus oder Basis, Basis ohne Arbeit möglich', eg(600, 2, '', null), 1, { lo: 0, hi: 300, vorFehlt: true }],
+    ['Art offen, Zwillinge 1.140 € (höchstes Plus): Plus oder Basis', eg(1140, 2, '', null), 1, { lo: 150, hi: 300, vorFehlt: true }],
+    ['Art offen, Zwillinge 1.141 €: sicher Basis', eg(1141, 2, '', null), 1, { lo: 300, hi: 300, vorFehlt: true }],
+    ['Art offen, Bonus möglich, 250 €: sicher Plus, ohne Arbeit bis 187,50', eg(250, 1, '', null), 2, { lo: 150, hi: 150, vorFehlt: true }],
+    ['Art offen, Bonus möglich, 187 €: sicher Plus, ohne Arbeit möglich', eg(187, 1, '', null), 2, { lo: 0, hi: 150, vorFehlt: true }],
+    ['Art offen, vor 300 €, 500 €: Plus oder Basis', eg(500, 1, 300, null), 1, { lo: 98.75, hi: 197.5, vorFehlt: false }],
+    ['Elterngeld 0 €: keine Spanne', eg(0, 1, '', false), 1, null]
+  ];
+  const ZIEL = { jc: () => $('bs-personen').firstElementChild, sa: () => $('ga-sonst1'), fk: () => $('kz-s1') };
+  for (const [name, e, u6, soll] of FAELLE) {
+    const zeile = [];
+    for (const art of ['jc', 'sa', 'fk']) {
+      A.w.PruefpaketLeeren(); await warte(2);
+      const hh = { erwachsene: [{ alter: 30, brutto: '', netto: e.betrag, art: 'eg', eg: e }], kinder: [...Array(Math.max(1, u6))].map((_, i) => ({ alter: '', gruppe: i < u6 ? 'u6' : '6bis13' })), weitere: {} };
+      A.w.PruefpaketLesen.fuelle(art, null, hh); await warte(2);
+      const el = ZIEL[art](), ds = (el && el.dataset) || {};
+      const ist = ds.egBetrag ? { lo: +ds.egLo, hi: +ds.egHi, vorFehlt: ds.egVorFehlt === '1' } : null;
+      check(`[kette-bild-bescheid-eg] ${name} (${art})`, JSON.stringify(ist) === JSON.stringify(soll) && (!ist || +ds.egBetrag === e.betrag), [ist, soll]);
+      if (art === 'jc') check(`[kette-bild-bescheid-eg] ${name}: Hinweis „vor der Geburt gearbeitet“ nur ohne Angabe`, !!($('bs-eg-hinweis') && !$('bs-eg-hinweis').hidden) === !!(soll && soll.vorFehlt), $('bs-eg-hinweis') && $('bs-eg-hinweis').hidden);
+      zeile.push(art + ' ' + (ist ? `${ist.lo}–${ist.hi}${ist.vorFehlt ? ' (vor fehlt)' : ''}` : 'keine'));
+    }
+    ref.schritt('eg-spanne ' + name, zeile.join(' | '), 'eg');
+  }
+  check('[kette-bild-bescheid-eg] keine Skriptfehler', !A.errors.length, A.errors);
   A.w.close();
 }
 
@@ -314,6 +387,87 @@ async function ocrWechsel(ref, lic) {
   }
 }
 
+// Fehlerart „Daten anderer Vorgänge sichtbar“, Merker der Texterkennung (Prüfer #372): Lauf 1 (Fall A) liest „1.310,00“ unsicher, die
+// Beratung wechselt zu Fall B und liest dort denselben Bescheid sicher (Lauf 2). Lauf 1 endet nach dem Start von Lauf 2 → seine unsicheren
+// Wörter dürfen nicht an Lauf 2 hängen (früher gemeinsamer Merker ocrUnsicher). Gegenprobe: unsicher im eigenen Lauf → Feld markiert.
+// Zusätzlich: Hinweis „Einlesen abgebrochen“ beim Wechsel; ohne laufendes Einlesen kein Hinweis.
+async function ocrMerker(ref, lic) {
+  for (const wechsel of [true, false]) {
+    const A = H.starte('solo-start.html', { lizenz: lic, crypto: T.webcrypto }); await warte(80);
+    const { $ } = A;
+    A.w.__solo.lang('de');
+    await profiAn(A, lic);
+    const nav = (a) => A.klick(A.d.querySelector('#appnav [data-ansicht="' + a + '"]'));
+    nav('ordner'); await warte(10);
+    const anlegen = (name) => { if (!$('vgNameNeu')) A.klick($('vgPlus')); $('vgNameNeu').value = name; $('vgNeuForm').dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); };
+    anlegen('Fall A'); await warte(30); anlegen('Fall B'); await warte(30);
+    const oeffne = (name) => { const z = A.d.querySelector('#setHaushalte [data-vg-name="' + name + '"]'); if (z) A.klick(z); };
+    oeffne('Fall A'); await warte(30);
+    const meldungVorher = A.txt('vgMsg');
+    const text = B.jc(JC_OK);
+    const ergebnis = (unsicher) => ({ data: { text, words: text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, confidence: unsicher && /^1\.310/.test(t) ? 40 : 95 })) } });
+    let lauf = 1; const wartend = { 1: [], 2: [] }, los = {};
+    const frei = (n) => { los[n] = true; wartend[n].splice(0).forEach((r) => r()); };
+    // Lauf 1 liest unsicher, Lauf 2 sicher (mit Wechsel); ohne Wechsel liest der eine Lauf unsicher (Gegenprobe)
+    A.w.Tesseract = { createWorker: () => { const n = lauf; return Promise.resolve({ recognize: () => (los[n] ? Promise.resolve(ergebnis(n === 1)) : new Promise((res) => { wartend[n].push(() => res(ergebnis(n === 1))); })), terminate: () => Promise.resolve() }); } };
+    A.w.fetch = () => Promise.resolve({ ok: true, arrayBuffer: () => Promise.resolve(new TextEncoder().encode('/*w*/return"string"==typeof t?t:t.data}/*e*/').buffer) });
+    const foto = () => {
+      $('elFile').click = () => {};
+      Object.defineProperty($('elFile'), 'files', { value: [new A.w.Blob(['jpeg'], { type: 'image/jpeg' })], configurable: true });
+      $('elFile').dispatchEvent(new A.w.Event('change', { bubbles: true }));
+    };
+    nav('start'); A.klick($('goBriefe')); await warte(10);
+    foto(); await H.bis(() => wartend[1].length > 0, 4000);
+    let hinweis = '';
+    if (wechsel) {
+      nav('ordner'); await warte(10); oeffne('Fall B'); await warte(50); hinweis = A.txt('vgMsg');
+      nav('start'); A.klick($('goBriefe')); await warte(10);
+      lauf = 2; foto(); await H.bis(() => wartend[2].length > 0, 4000);
+      frei(1); await warte(100); // alter Lauf endet nach dem Start des neuen
+      frei(2);
+    } else frei(1);
+    await H.bis(() => !!$('elJa'), 8000); await warte(20);
+    if ($('elJa')) A.klick($('elJa')); await warte(50);
+    const markiert = $('bs-b-regel').classList.contains('pp-unsicher');
+    ref.schritt('ocr-merker ' + (wechsel ? 'mit Vorgangswechsel' : 'ohne Wechsel'), 'bs-b-regel=' + $('bs-b-regel').value + ' | unsicher markiert=' + markiert + ' | Meldung=' + hinweis, 'ocr');
+    check('[kette-bild-bescheid-ocr] Merker: Brief eingelesen', $('bs-b-regel').value !== '', [$('bs-b-regel').value, A.txt('elMsg')]);
+    if (wechsel) {
+      check('[kette-bild-bescheid-ocr] Merker: unsichere Wörter des alten Laufs hängen nicht am neuen Brief', !markiert, $('bs-b-regel').className);
+      check('[kette-bild-bescheid-ocr] Wechsel während des Einlesens: Hinweis „Einlesen abgebrochen“ in der Meldung', /Fall B/.test(hinweis) && /Einlesen des Briefs wurde abgebrochen/.test(hinweis), hinweis);
+      nav('ordner'); await warte(10); oeffne('Fall A'); await warte(50);
+      check('[kette-bild-bescheid-ocr] Wechsel ohne laufendes Einlesen: kein Hinweis', /Fall A/.test(A.txt('vgMsg')) && !/abgebrochen/.test(A.txt('vgMsg')), A.txt('vgMsg'));
+    } else {
+      check('[kette-bild-bescheid-ocr] Gegenprobe: unsicher im eigenen Lauf → Feld markiert', markiert, $('bs-b-regel').className);
+      check('[kette-bild-bescheid-ocr] Gegenprobe: vor dem Einlesen kein Hinweis', !/abgebrochen/.test(meldungVorher), meldungVorher);
+    }
+    check('[kette-bild-bescheid-ocr] keine Skriptfehler', !A.errors.length, A.errors);
+    A.w.close();
+  }
+}
+
+// Fehlerart „Leeren des Scan-Ordners“ (Prüfer #372): Ein älterer Scan des Dokument-Scanners (App) liest noch, ein neuerer hat begonnen →
+// der ältere darf den ganzen Scan-Ordner (aufraeumen) nicht leeren; seine eigenen Seiten löscht er. Gegenprobe: einzelner Scan räumt auf.
+async function scanAufraeumen() {
+  const A = H.starte('solo-start.html', { crypto: T.webcrypto }); await warte(60);
+  const api = A.w.__solo;
+  if (!A.w.Capacitor) A.w.Capacitor = { Plugins: {} };
+  const plugins = A.w.Capacitor.Plugins;
+  check('[kette-bild-bescheid-scan] Schnittstelle für den Test da', !!(api && api.fotoText), Object.keys(api || {}));
+  if (!api || !api.fotoText) { A.w.close(); return; }
+  const log = []; const recWarten = []; let nr = 0;
+  plugins.DokumentScanner = { scannen: () => Promise.resolve({ seiten: ['s' + (++nr)] }), aufraeumen: () => { log.push('aufraeumen'); return Promise.resolve(); } };
+  plugins.TextRecognition = { recognize: (o) => new Promise((res) => recWarten.push(() => res({ text: 'Seite ' + o.path }))) };
+  plugins.Filesystem = { deleteFile: (o) => { log.push('weg ' + o.path); return Promise.resolve(); } };
+  const p1 = api.fotoText(); await H.bis(() => recWarten.length === 1, 2000);
+  const p2 = api.fotoText(); await H.bis(() => recWarten.length === 2, 2000);
+  recWarten[0](); await p1; await warte(5);
+  check('[kette-bild-bescheid-scan] älterer Scan endet nach Start eines neueren: löscht nur seine Seite, leert den Ordner nicht', log.includes('weg s1') && !log.includes('aufraeumen'), log);
+  recWarten[1](); await p2; await warte(5);
+  check('[kette-bild-bescheid-scan] Gegenprobe: neuester Scan löscht seine Seite und räumt den Ordner auf', log.includes('weg s2') && log.filter((x) => x === 'aufraeumen').length === 1, log);
+  check('[kette-bild-bescheid-scan] keine Skriptfehler', !A.errors.length, A.errors);
+  A.w.close();
+}
+
 // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf (Prüfer #364): Bescheid A ist ein Widerspruchsbescheid (Klage) → Vorgang
 // wechseln (die App leert dabei alles: PruefpaketLeeren) → Bescheid B kommt über „Meine Anträge“ nur mit Datum (PruefpaketLesen.datum) →
 // SoLo muss „Widerspruch bis …“ zeigen, nicht die Klage aus Bescheid A.
@@ -345,10 +499,13 @@ async function rechtsbehelf(ref, lic) {
   for (const rolle of ['privat', 'profi']) await weitere(ref, lic, rolle);
   await rechtsbehelf(ref, lic);
   await elterngeld(ref);
+  await egTabelle(ref);
   await plausibel(ref);
   await altersgruppe(ref);
   await bestaetigung(ref);
   await ocrWechsel(ref, lic);
+  await ocrMerker(ref, lic);
+  await scanAufraeumen();
   ref.pruefe(check);
   ende();
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

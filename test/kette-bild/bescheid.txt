@@ -22232,18 +22232,426 @@
 +     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 === elterngeld vor unbekannt basis, Bescheid 120 € ⟦eg⟧
 === elterngeld vor unbekannt basis, Bescheid 270 € ⟦eg⟧
+=== elterngeld vor unbekannt basis, Bescheid 400 € ⟦eg⟧
+@@ 7 -1 +17
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 400,00 €"
++       "·"
++       "Allgemeine Rechnung: 270,00 €"
++     li
++       strong
++         "Zahlbetrag im Monat"
++       br
++       "Im Bescheid: 1.444,68 €"
++       "·"
++       "Allgemeine Rechnung: 1.574,68 €"
+@@ 9 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
 === elterngeld vor 0 basis, Bescheid 0 € ⟦eg⟧
+@@ 4 -2 +0
+-   p.note
+-     "Elterngeld: Hast du vor der Geburt gearbeitet, bleiben bis zu 300 € frei (ElterngeldPlus 150 €). Ob das zutrifft, weiß SoLo nicht sicher. Beim Einkommen ist deshalb ein Unterschied von bis zu 300,00 € im Monat möglich. Bitte im Bescheid nachsehen oder bei einer Beratungsstelle prüfen lassen."
+@@ 14 -1 +1
+-       "Im Bescheid: 400,00 €"
++       "Im Bescheid: 0,00 €"
+@@ 21 -1 +1
+-       "Im Bescheid: 1.444,68 €"
++       "Im Bescheid: 1.844,68 €"
+@@ 23 -1 +1
+-       "Allgemeine Rechnung: 1.574,68 €"
++       "Allgemeine Rechnung: 1.624,68 €"
 === elterngeld vor 0 basis, Bescheid 120 € ⟦eg⟧
+@@ 12 -1 +1
+-       "Im Bescheid: 0,00 €"
++       "Im Bescheid: 120,00 €"
+@@ 19 -1 +1
+-       "Im Bescheid: 1.844,68 €"
++       "Im Bescheid: 1.724,68 €"
 === elterngeld vor 0 basis, Bescheid 270 € ⟦eg⟧
+@@ 5 -17 +1
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 120,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 270,00 €"
+-     li
+-       strong
+-         "Zahlbetrag im Monat"
+-       br
+-       "Im Bescheid: 1.724,68 €"
+-       "·"
+-       "Allgemeine Rechnung: 1.624,68 €"
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
+@@ 23 -2 +0
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
+=== elterngeld vor 0 basis, Bescheid 400 € ⟦eg⟧
+@@ 5 -1 +17
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 400,00 €"
++       "·"
++       "Allgemeine Rechnung: 270,00 €"
++     li
++       strong
++         "Zahlbetrag im Monat"
++       br
++       "Im Bescheid: 1.444,68 €"
++       "·"
++       "Allgemeine Rechnung: 1.574,68 €"
+@@ 7 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
 === elterngeld vor 1200 basis, Bescheid 0 € ⟦eg⟧
+@@ 5 -17 +1
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 400,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 270,00 €"
+-     li
+-       strong
+-         "Zahlbetrag im Monat"
+-       br
+-       "Im Bescheid: 1.444,68 €"
+-       "·"
+-       "Allgemeine Rechnung: 1.574,68 €"
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
+@@ 23 -2 +0
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
 === elterngeld vor 1200 basis, Bescheid 120 € ⟦eg⟧
+@@ 5 -1 +17
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 120,00 €"
++       "·"
++       "Allgemeine Rechnung: 0,00 €"
++     li
++       strong
++         "Zahlbetrag im Monat"
++       br
++       "Im Bescheid: 1.724,68 €"
++       "·"
++       "Allgemeine Rechnung: 1.844,68 €"
+@@ 7 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
 === elterngeld vor 1200 basis, Bescheid 270 € ⟦eg⟧
+@@ 12 -1 +1
+-       "Im Bescheid: 120,00 €"
++       "Im Bescheid: 270,00 €"
+@@ 19 -1 +1
+-       "Im Bescheid: 1.724,68 €"
++       "Im Bescheid: 1.574,68 €"
+=== elterngeld vor 1200 basis, Bescheid 400 € ⟦eg⟧
+@@ 12 -1 +1
+-       "Im Bescheid: 270,00 €"
++       "Im Bescheid: 400,00 €"
+@@ 19 -1 +1
+-       "Im Bescheid: 1.574,68 €"
++       "Im Bescheid: 1.444,68 €"
 === elterngeld vor 1200 plus, Bescheid 0 € ⟦eg⟧
+@@ 12 -1 +1
+-       "Im Bescheid: 400,00 €"
++       "Im Bescheid: 0,00 €"
+@@ 14 -1 +1
+-       "Allgemeine Rechnung: 0,00 €"
++       "Allgemeine Rechnung: 120,00 €"
+@@ 19 -1 +1
+-       "Im Bescheid: 1.444,68 €"
++       "Im Bescheid: 1.844,68 €"
+@@ 21 -1 +1
+-       "Allgemeine Rechnung: 1.844,68 €"
++       "Allgemeine Rechnung: 1.774,68 €"
 === elterngeld vor 1200 plus, Bescheid 120 € ⟦eg⟧
+@@ 5 -17 +1
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 0,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 120,00 €"
+-     li
+-       strong
+-         "Zahlbetrag im Monat"
+-       br
+-       "Im Bescheid: 1.844,68 €"
+-       "·"
+-       "Allgemeine Rechnung: 1.774,68 €"
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
+@@ 23 -2 +0
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
 === elterngeld vor 1200 plus, Bescheid 270 € ⟦eg⟧
+@@ 5 -1 +17
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 270,00 €"
++       "·"
++       "Allgemeine Rechnung: 120,00 €"
++     li
++       strong
++         "Zahlbetrag im Monat"
++       br
++       "Im Bescheid: 1.574,68 €"
++       "·"
++       "Allgemeine Rechnung: 1.724,68 €"
+@@ 7 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
+=== elterngeld vor 1200 plus, Bescheid 400 € ⟦eg⟧
+@@ 12 -1 +1
+-       "Im Bescheid: 270,00 €"
++       "Im Bescheid: 400,00 €"
+@@ 19 -1 +1
+-       "Im Bescheid: 1.574,68 €"
++       "Im Bescheid: 1.444,68 €"
 === elterngeld vor unbekannt plus, Bescheid 0 € ⟦eg⟧
+@@ 12 -1 +1
+-       "Im Bescheid: 400,00 €"
++       "Im Bescheid: 0,00 €"
+@@ 19 -1 +1
+-       "Im Bescheid: 1.444,68 €"
++       "Im Bescheid: 1.844,68 €"
+@@ 21 -1 +1
+-       "Allgemeine Rechnung: 1.724,68 €"
++       "Allgemeine Rechnung: 1.774,68 €"
 === elterngeld vor unbekannt plus, Bescheid 120 € ⟦eg⟧
+@@ 5 -17 +1
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 0,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 120,00 €"
+-     li
+-       strong
+-         "Zahlbetrag im Monat"
+-       br
+-       "Im Bescheid: 1.844,68 €"
+-       "·"
+-       "Allgemeine Rechnung: 1.774,68 €"
++     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
+@@ 23 -2 +0
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
 === elterngeld vor unbekannt plus, Bescheid 270 € ⟦eg⟧
+@@ 5 -1 +17
+-     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
++     strong
++       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
++   ul.pb-liste
++     li
++       strong
++         "Angerechnetes Einkommen"
++       br
++       "Im Bescheid: 270,00 €"
++       "·"
++       "Allgemeine Rechnung: 120,00 €"
++     li
++       strong
++         "Zahlbetrag im Monat"
++       br
++       "Im Bescheid: 1.574,68 €"
++       "·"
++       "Allgemeine Rechnung: 1.724,68 €"
+@@ 7 -0 +2
++     button#bs-ber-mach.btn.primary
++       "Liste für die Beratung"
+=== elterngeld vor unbekannt plus, Bescheid 400 € ⟦eg⟧
+@@ 12 -1 +1
+-       "Im Bescheid: 270,00 €"
++       "Im Bescheid: 400,00 €"
+@@ 19 -1 +1
+-       "Im Bescheid: 1.574,68 €"
++       "Im Bescheid: 1.444,68 €"
+=== eg-spanne Basis 300 € ohne „vor“: kann ohne Arbeit entstehen ⟦eg⟧
+@@ 1 -30 +1
+- div#bs-erg.card aria-live="polite"
+-   h2
+-     "Ergebnis"
+-   p.pb-h
+-     strong
+-       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
+-   ul.pb-liste
+-     li
+-       strong
+-         "Angerechnetes Einkommen"
+-       br
+-       "Im Bescheid: 400,00 €"
+-       "·"
+-       "Allgemeine Rechnung: 120,00 €"
+-     li
+-       strong
+-         "Zahlbetrag im Monat"
+-       br
+-       "Im Bescheid: 1.444,68 €"
+-       "·"
+-       "Allgemeine Rechnung: 1.724,68 €"
+-   div.btns
+-     button#bs-ber-mach.btn.primary
+-       "Liste für die Beratung"
+-     a#bs-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
+-       "Beratungsstelle finden"
+-   p.muted.small
+-     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-   p.muted.small
+-     "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
++ jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
+=== eg-spanne Basis 301 € ohne „vor“: nur mit Arbeit ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
++ jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
+=== eg-spanne Plus 150 € ohne „vor“: Hälfte des Mindestbetrags ⟦eg⟧
+@@ 1 -1 +1
+- jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
++ jc 0–150 (vor fehlt) | sa 0–150 (vor fehlt) | fk 0–150 (vor fehlt)
+=== eg-spanne Plus 151 € ohne „vor“ ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–150 (vor fehlt) | sa 0–150 (vor fehlt) | fk 0–150 (vor fehlt)
++ jc 150–150 (vor fehlt) | sa 150–150 (vor fehlt) | fk 150–150 (vor fehlt)
+=== eg-spanne Basis 375 € mit Geschwisterbonus möglich (2 Kinder unter 6) ⟦eg⟧
+@@ 1 -1 +1
+- jc 150–150 (vor fehlt) | sa 150–150 (vor fehlt) | fk 150–150 (vor fehlt)
++ jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
+=== eg-spanne Basis 376 € mit Geschwisterbonus möglich ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
++ jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
+=== eg-spanne Basis 375 € ohne Geschwisterbonus (1 Kind unter 6) ⟦eg⟧
+=== eg-spanne Zwillinge Basis 600 € ⟦eg⟧
+@@ 1 -1 +1
+- jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
++ jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
+=== eg-spanne Zwillinge Basis 601 € ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
++ jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
+=== eg-spanne Vierlinge zählen wie Drillinge: Basis 900 € ⟦eg⟧
+@@ 1 -1 +1
+- jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
++ jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
+=== eg-spanne Vierlinge zählen wie Drillinge: Basis 901 € ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
++ jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
+=== eg-spanne Kinderzahl 0 zählt als 1: Basis 301 € ⟦eg⟧
+=== eg-spanne vor 1.200 €: voller Freibetrag ⟦eg⟧
+@@ 1 -1 +1
+- jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
++ jc 300–300 | sa 300–300 | fk 300–300
+=== eg-spanne vor 300 €: höchstens 300 − 102,50 ⟦eg⟧
+@@ 1 -1 +1
+- jc 300–300 | sa 300–300 | fk 300–300
++ jc 197.5–197.5 | sa 197.5–197.5 | fk 197.5–197.5
+=== eg-spanne vor 300 € ElterngeldPlus: Hälfte ⟦eg⟧
+@@ 1 -1 +1
+- jc 197.5–197.5 | sa 197.5–197.5 | fk 197.5–197.5
++ jc 98.75–98.75 | sa 98.75–98.75 | fk 98.75–98.75
+=== eg-spanne vor 0 €: kein Freibetrag ⟦eg⟧
+@@ 1 -1 +1
+- jc 98.75–98.75 | sa 98.75–98.75 | fk 98.75–98.75
++ jc 0–0 | sa 0–0 | fk 0–0
+=== eg-spanne vor 100 € (unter Pauschbetrag): kein Freibetrag ⟦eg⟧
+=== eg-spanne Plus 100 € mit vor 1.200 €: höchstens das Elterngeld ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–0 | sa 0–0 | fk 0–0
++ jc 100–100 | sa 100–100 | fk 100–100
+=== eg-spanne Art offen, 200 € (unter 300): sicher Plus ⟦eg⟧
+@@ 1 -1 +1
+- jc 100–100 | sa 100–100 | fk 100–100
++ jc 150–150 (vor fehlt) | sa 150–150 (vor fehlt) | fk 150–150 (vor fehlt)
+=== eg-spanne Art offen, 299 €: sicher Plus ⟦eg⟧
+=== eg-spanne Art offen, 300 €: Plus oder Basis ⟦eg⟧
+@@ 1 -1 +1
+- jc 150–150 (vor fehlt) | sa 150–150 (vor fehlt) | fk 150–150 (vor fehlt)
++ jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
+=== eg-spanne Art offen, 500 €: Plus oder Basis ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
++ jc 150–300 (vor fehlt) | sa 150–300 (vor fehlt) | fk 150–300 (vor fehlt)
+=== eg-spanne Art offen, 990 € (höchstes Plus): Plus oder Basis ⟦eg⟧
+=== eg-spanne Art offen, 991 €: sicher Basis ⟦eg⟧
+@@ 1 -1 +1
+- jc 150–300 (vor fehlt) | sa 150–300 (vor fehlt) | fk 150–300 (vor fehlt)
++ jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
+=== eg-spanne Art offen, Zwillinge 599 €: sicher Plus ⟦eg⟧
+@@ 1 -1 +1
+- jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
++ jc 150–150 (vor fehlt) | sa 150–150 (vor fehlt) | fk 150–150 (vor fehlt)
+=== eg-spanne Art offen, Zwillinge 600 €: Plus oder Basis, Basis ohne Arbeit möglich ⟦eg⟧
+@@ 1 -1 +1
+- jc 150–150 (vor fehlt) | sa 150–150 (vor fehlt) | fk 150–150 (vor fehlt)
++ jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
+=== eg-spanne Art offen, Zwillinge 1.140 € (höchstes Plus): Plus oder Basis ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–300 (vor fehlt) | sa 0–300 (vor fehlt) | fk 0–300 (vor fehlt)
++ jc 150–300 (vor fehlt) | sa 150–300 (vor fehlt) | fk 150–300 (vor fehlt)
+=== eg-spanne Art offen, Zwillinge 1.141 €: sicher Basis ⟦eg⟧
+@@ 1 -1 +1
+- jc 150–300 (vor fehlt) | sa 150–300 (vor fehlt) | fk 150–300 (vor fehlt)
++ jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
+=== eg-spanne Art offen, Bonus möglich, 250 €: sicher Plus, ohne Arbeit bis 187,50 ⟦eg⟧
+@@ 1 -1 +1
+- jc 300–300 (vor fehlt) | sa 300–300 (vor fehlt) | fk 300–300 (vor fehlt)
++ jc 150–150 (vor fehlt) | sa 150–150 (vor fehlt) | fk 150–150 (vor fehlt)
+=== eg-spanne Art offen, Bonus möglich, 187 €: sicher Plus, ohne Arbeit möglich ⟦eg⟧
+@@ 1 -1 +1
+- jc 150–150 (vor fehlt) | sa 150–150 (vor fehlt) | fk 150–150 (vor fehlt)
++ jc 0–150 (vor fehlt) | sa 0–150 (vor fehlt) | fk 0–150 (vor fehlt)
+=== eg-spanne Art offen, vor 300 €, 500 €: Plus oder Basis ⟦eg⟧
+@@ 1 -1 +1
+- jc 0–150 (vor fehlt) | sa 0–150 (vor fehlt) | fk 0–150 (vor fehlt)
++ jc 98.75–197.5 | sa 98.75–197.5 | fk 98.75–197.5
+=== eg-spanne Elterngeld 0 €: keine Spanne ⟦eg⟧
+@@ 1 -1 +1
+- jc 98.75–197.5 | sa 98.75–197.5 | fk 98.75–197.5
++ jc keine | sa keine | fk keine
 === plausibel jc: stimmig ⟦plaus⟧
 @@ 1 -0 +1
 + (nichts markiert)
@@ -22386,3 +22794,11 @@
 @@ 1 -1 +1
 - bs-b-regel= | elErg leer=true | Scan-Knopf frei=true
 + bs-b-regel=1310 | elErg leer=true | Scan-Knopf frei=true
+=== ocr-merker mit Vorgangswechsel ⟦ocr⟧
+@@ 1 -1 +1
+- bs-b-regel=1310 | elErg leer=true | Scan-Knopf frei=true
++ bs-b-regel=1310 | unsicher markiert=false | Meldung=„Fall B“ ist geöffnet. Das Einlesen des Briefs wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.
+=== ocr-merker ohne Wechsel ⟦ocr⟧
+@@ 1 -1 +1
+- bs-b-regel=1310 | unsicher markiert=false | Meldung=„Fall B“ ist geöffnet. Das Einlesen des Briefs wurde abgebrochen, weil ein anderer Vorgang geöffnet wurde.
++ bs-b-regel=1310 | unsicher markiert=true | Meldung=
