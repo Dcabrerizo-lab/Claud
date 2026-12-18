@@ -77,10 +77,12 @@ ck('[rate] Aufteilung auf ganze Euro abgerundet, Summe nie über der Rate', r1.r
 ck('[rate] nur eine Schuld mit Betrag: keine Aufteilung', RE(200000, 150000, [L3[0], L3[3], L3[4]]).teile.length === 0);
 ck('[rate] keine Rate: auch keine Aufteilung', RE(100000, 120000, L3).teile.length === 0);
 let alleRate = true;
+let zseed = Number(process.env.ZUFALL_SEED) || 20261218; // fester Zufall: Fehler mit derselben Zahl wiederholbar
+const zrnd = () => { zseed = (zseed * 1103515245 + 12345) % 2147483648; return zseed / 2147483648; };
 for (let i = 0; i < 2000 && alleRate; i++) {
-  const ein = 1 + Math.floor(Math.random() * 600000), aus = Math.floor(Math.random() * 600000), x = RE(ein, aus);
+  const ein = 1 + Math.floor(zrnd() * 600000), aus = Math.floor(zrnd() * 600000), x = RE(ein, aus);
   const soll = Math.floor((ein - aus - Math.max(Math.ceil(ein / 10), 5000)) / 500) * 500;
-  if (x.rate % 500 || x.rate < 0 || (soll >= 500 ? x.rate !== soll : x.rate !== 0 || x.art !== 'keine') || x.rate + x.puffer > ein - aus + (x.rate ? 0 : Infinity)) { alleRate = false; ck('[rate] Zufall', false, { ein, aus, x }); }
+  if (x.rate % 500 || x.rate < 0 || (soll >= 500 ? x.rate !== soll : x.rate !== 0 || x.art !== 'keine') || x.rate + x.puffer > ein - aus + (x.rate ? 0 : Infinity)) { alleRate = false; ck('[rate] Zufall', false, { ein, aus, x, wiederholen: 'ZUFALL_SEED=' + (Number(process.env.ZUFALL_SEED) || 20261218) }); }
 }
 ck('[rate] 2000 Zufallsfälle: Vielfaches von 5 €, Rate + Puffer nie über frei', alleRate);
 // Pfändungsgrenze (Prüfung Richtigkeit 21.11.2026): Rate nie über dem pfändbaren Betrag; 2.000 € netto, keine Unterhaltspflicht:

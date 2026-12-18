@@ -5680,6 +5680,27 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "tg-testguete",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Testgüte: kein Test nutzt unkontrollierten Zufall; keine neuen Tests mit echtem Datum oder fester Wartezeit (Sperrklinke, Basis wird nur gesenkt)",
+   "herkunft": "heise „Die häufigsten Testfehler“ (David 18.12.2026); tools/testguete.js",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-testguete.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }

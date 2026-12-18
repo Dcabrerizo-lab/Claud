@@ -12,6 +12,7 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const DATEI = path.join(__dirname, '..', 'dist', process.env.SOLO_DATEI || 'solo-start.html');
 let fehler = 0, n = 0;
+let neuNr = 0; // fortlaufende Namen statt Zufall (wiederholbar)
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FEHLER [blaetter-vorgang] ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info).slice(0, 500) : '')); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0));
 const sichtbar = (el) => !!el && !el.hidden && !el.closest('[hidden]');
@@ -50,7 +51,7 @@ const BLAETTER = {
 };
 const AUSLOESER = {
   'Vorgang wechseln': async (a, ids) => { a.w.__solo.vgOeffnen(ids.b); await warte(30); },
-  'neuer Vorgang': async (a) => { a.w.__solo.vgAnlegen('Neu ' + Math.random().toString(36).slice(2, 6)); await warte(30); },
+  'neuer Vorgang': async (a) => { a.w.__solo.vgAnlegen('Neu ' + (++neuNr)); await warte(30); },
   '„Mein Ordner“': async (a) => { a.klick(a.d.querySelector('button[data-ansicht="ordner"]')); await warte(30); },
   'Angaben löschen': async (a) => { a.w.__solo.loeschen(false); await warte(30); },
   'alles löschen': async (a) => { a.w.__solo.loeschen(true); await warte(30); },
