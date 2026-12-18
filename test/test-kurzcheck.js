@@ -80,7 +80,7 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
   const schlechter = {}, kleiner = {}, gegen = {};
   const WEG = (r) => r.tx.some((z) => /^(weg\.unklar$|wohngeld\.verzicht)/.test(z[0]));
   const tausch = (a, b, ids) => ids.some((id) => WEG(b.find((z) => z.id === id)) && !WEG(a.find((z) => z.id === id))) &&
-    ['wohngeld', 'gsa'].some((id) => { const r = a.find((z) => z.id === id), q = b.find((z) => z.id === id); return O[q.level] < O[r.level] || (hi(q) || 0) > (hi(r) || 0) || (lo(q) || 0) > (lo(r) || 0) || WEG(q); });
+    ['wohngeld', 'gsa'].some((id) => { const r = a.find((z) => z.id === id), q = b.find((z) => z.id === id); return O[q.level] < O[r.level] || (hi(q) || 0) > (hi(r) || 0) || (lo(q) || 0) > (lo(r) || 0); });
   let getauscht = 0;
   let mitEinkommen = 0;
   for (let i = 0; i < 1500; i++) {
@@ -112,7 +112,7 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
   }
   check('Zufallshaushalte haben Einkommen (Test nicht leer: ' + mitEinkommen + ' von 1500)', mitEinkommen > 900);
   check('Gegenprobe: Heizkosten und Elterngeld-Art können das Ergebnis verschlechtern (deshalb Kernfragen, nicht „Genauer rechnen“)', gegen.heizkosten > 0 && gegen.egArt1 > 0, gegen);
-  check('Tausch zwischen Leistungen kommt vor, bleibt aber selten (' + getauscht + ' von 1500)', getauscht > 0 && getauscht < 15, getauscht);
+  check('Tausch zwischen Leistungen kommt vor, bleibt aber selten (' + getauscht + ' von 1500)', getauscht > 0 && getauscht < 6, getauscht);
   check('Fragen bei „Genauer rechnen“: mit Angabe keine Karte schlechter eingestuft als ohne', !Object.keys(schlechter).length, schlechter);
   check('Fragen bei „Genauer rechnen“: mit Angabe kein Betrag kleiner als ohne (erstes Ergebnis eher zu niedrig)', !Object.keys(kleiner).length, kleiner);
 
