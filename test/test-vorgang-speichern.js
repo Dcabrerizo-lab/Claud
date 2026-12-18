@@ -228,7 +228,9 @@ const holen = (t, k) => { let r; t.get(k, (v) => { r = v; }); return r; };
     $('vgPinEin').value = '482915'; $('vgPinEin').closest('form').dispatchEvent(new A.w.Event('submit', { cancelable: true }));
     for (let i = 0; i < 300 && !$('vgSperre').hidden; i++) await warte(30);
     A.w.__solo.sperren(); for (let i = 0; i < 40; i++) await warte(20); // erneut aufschieben, dann löschen
+    check('[vorgang-sperre-vergessen] Vorbedingung: Sperre steht über der Oberfläche', !$('vgSperre').hidden && $('inhalt').hidden);
     voll = false; A.w.__solo.loeschen(true); for (let i = 0; i < 100; i++) await warte(20);
+    check('[vorgang-sperre-vergessen] „PIN vergessen → Alles löschen“: Sperre weg, App bedienbar (keine Sackgasse ohne PIN)', $('vgSperre').hidden && !$('inhalt').hidden && !$('inhalt').inert && !$('app').inert, [$('vgSperre').hidden, $('inhalt').hidden]);
     check('(c) Alles löschen: Speicher-Meldung weg, kein aufgeschobenes Sperren', (!$('vgFehler') || $('vgFehler').hidden || $('vgFehler').getAttribute('data-art') !== 'speicher'), $('vgFehler') && $('vgFehler').textContent.slice(0, 80));
     check('App mit PIN: keine Skriptfehler', !A.errors.length, A.errors.slice(0, 2));
     A.w.close();

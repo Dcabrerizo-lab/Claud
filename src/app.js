@@ -4768,6 +4768,9 @@
       bwKuerzel = false; bwKzZeigen();
       // aufgeschobenes Sperren und Speicher-Meldung gehören zu den gelöschten Angaben (Prüfer-Fund #379)
       vgSperreNachSichern = false; var vfx = $('vgFehler'); if (vfx && vfx.getAttribute('data-art') === 'speicher') { vfx.hidden = true; vfx.textContent = ''; vfx.setAttribute('data-art', ''); }
+      // „PIN vergessen → Alles löschen“ auf der Sperre über der Oberfläche (nurPruefen): Die PIN ist weg, also muss auch die Sperre weg,
+      // sonst nähme sie keine PIN mehr an (Sackgasse; Prüfer-Fund 18.12.2026, Test [vorgang-sperre-vergessen])
+      var spx = $('vgSperre'); if (spx && !spx.hidden && tresor.bereit()) vgSperreUeberWeg();
       if (window.FristenOrdner && FristenOrdner.zuruecksetzen) FristenOrdner.zuruecksetzen(); else ['lotse.fristHinweis', 'lotse.fristPush', 'lotse.fristPushTage'].forEach(function (k) { StoreRoh.remove(k); });
       if (window.SoloProfi && window.SoloProfi.entfernen) window.SoloProfi.entfernen(); else StoreRoh.remove('lotse.profi');
       fotosErlaubt = false; schutzAnwenden();

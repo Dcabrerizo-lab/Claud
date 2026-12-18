@@ -5670,7 +5670,8 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-vorgang-speichern.js#vorgang-sperre-ungesichert"
+    "test/test-vorgang-speichern.js#vorgang-sperre-ungesichert",
+    "test/test-vorgang-speichern.js#vorgang-sperre-vergessen"
    ],
    "fassungen": [
     "start"

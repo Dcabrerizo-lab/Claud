@@ -1396,6 +1396,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 |---|---|---|
 | Ernst 1: ohne App-PIN kein „gesichert“, wenn ein Datenschlüssel asynchron scheitert und lotse.vorgaenge gelingt (Fehlerzähler, Entscheidung mit aktuellem Stand); Nachholen schreibt den Stand | ✓ | `vorgang-speichern-async` |
 | Ernst 2 (Datenschutz): Sperren auch bei ungesicherten Angaben sofort ohne Neuladen – Sperrbildschirm über der Oberfläche, Entsperren nur mit PIN-Prüfung, einzeln gesperrter Vorgang sofort geschlossen, Ansicht für Ratsuchende ohne fremden Vorgang; klein: Sperre-Aufheben während des Nachholens, Löschen, „Alles löschen“, Meldung nicht neu gebaut | ✓ | `vorgang-sperre-ungesichert` |
+| Ernst 3 (18.12.2026): „PIN vergessen → Alles löschen“ auf der Sperre bei ungesicherten Angaben nimmt die Sperre weg (vorher Sackgasse: PIN gelöscht, Sperre blieb) | ✓ | `vorgang-sperre-vergessen` |
 ## Prüfrunde 6 (15.12.2026): Funde und Fehlerarten (Marken `fri-wort`, `sperre-sprache`, `fri-aendern-wirkt`)
 
 | Regel | Stand | Testmarke |
