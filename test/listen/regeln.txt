@@ -117,3 +117,5 @@ node test/test-ausfuellhilfe-recht.js
 node test/test-alt-webview.js
 node test/test-pflege-naechster.js
 node test/test-fri-wort-alt.js
+node test/test-testguete.js
+node test/test-folgekarte.js

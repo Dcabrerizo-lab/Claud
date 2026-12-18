@@ -1,0 +1,345 @@
+{
+ "hinweis": "Sperrklinke Testgüte (tools/testguete.js). Nur senken, nie erhöhen.",
+ "dateien": {
+  "test/a11y-pflege.js": {
+   "datum": 0,
+   "warten": 2
+  },
+  "test/a11y.js": {
+   "datum": 0,
+   "warten": 2
+  },
+  "test/app-test-scanner.js": {
+   "datum": 0,
+   "warten": 1
+  },
+  "test/e2e-briefe.js": {
+   "datum": 1,
+   "warten": 7
+  },
+  "test/e2e-einfach.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/e2e-pdf.js": {
+   "datum": 0,
+   "warten": 2
+  },
+  "test/e2e-pwa.js": {
+   "datum": 0,
+   "warten": 2
+  },
+  "test/e2e-rundgang.js": {
+   "datum": 0,
+   "warten": 4
+  },
+  "test/e2e-variante-kinder.js": {
+   "datum": 0,
+   "warten": 3
+  },
+  "test/e2e-zufall.js": {
+   "datum": 0,
+   "warten": 8
+  },
+  "test/erweiterungen/e2e-vorschau.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/erweiterungen/muster/daten-relativ.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/kette-bescheid/briefe.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/kette-bild/hilfe.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/kette-hilfe.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/pruefbibliothek/inhalte-quellen.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/pruefbibliothek/inhalte-store.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/pruefbibliothek/oberflaeche-listen.js": {
+   "datum": 3,
+   "warten": 1
+  },
+  "test/pruefbibliothek/oberflaeche-schwer.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/pruefbibliothek/oberflaeche-seiten.js": {
+   "datum": 3,
+   "warten": 0
+  },
+  "test/pruefbibliothek/seiten.js": {
+   "datum": 3,
+   "warten": 7
+  },
+  "test/referenz.js": {
+   "datum": 8,
+   "warten": 0
+  },
+  "test/test-alt-webview.js": {
+   "datum": 0,
+   "warten": 8
+  },
+  "test/test-alter-pruefung.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-ansicht-ratsuchende.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-ansicht-rs-leck.js": {
+   "datum": 3,
+   "warten": 0
+  },
+  "test/test-antraege.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-anzeige.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-berater-faelle.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-briefdatum-zeitraum.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-browser-engines.js": {
+   "datum": 3,
+   "warten": 7
+  },
+  "test/test-cache-reste.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-design-weich.js": {
+   "datum": 5,
+   "warten": 0
+  },
+  "test/test-einkommen-app.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-energie-dom.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-fallbibliothek-oberflaeche.js": {
+   "datum": 4,
+   "warten": 0
+  },
+  "test/test-fehlerarten-bescheid.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-fri-aendern-wirkt.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-fri-wort-alt.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-fri-wort.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-frisch-dom.js": {
+   "datum": 4,
+   "warten": 0
+  },
+  "test/test-fristen-dom.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-gespraech-dom.js": {
+   "datum": 3,
+   "warten": 0
+  },
+  "test/test-grundregeln.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-haushalt-geld-dom.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-kette-bescheid.js": {
+   "datum": 3,
+   "warten": 0
+  },
+  "test/test-kette-bild-bescheid.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-kette-bild-pflege.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-kette-brief-felder.js": {
+   "datum": 4,
+   "warten": 0
+  },
+  "test/test-kette-brief.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-kette-check.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-kette-einkommen.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-kette-fristen.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-kette-monatsfrist.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-kette-pflege.js": {
+   "datum": 3,
+   "warten": 0
+  },
+  "test/test-kette-profi.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-kette-start.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-layout-waechter.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-leer-einheitlich.js": {
+   "datum": 3,
+   "warten": 0
+  },
+  "test/test-lesbarkeit.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-lizenz-verwaltung.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-ohne-geld.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-pflege-start.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-profi-dom.js": {
+   "datum": 3,
+   "warten": 0
+  },
+  "test/test-rechtsbehelf-matrix.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-reife-pflege-1213.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-schritte.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-schulden-dom.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-schulden.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-sicherheit-dom.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-sie-dom.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-sperre-sprache.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-statistik-dom.js": {
+   "datum": 3,
+   "warten": 0
+  },
+  "test/test-umfang-start-dom.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-verkaufsreife-d.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-vertriebsreife-app.js": {
+   "datum": 8,
+   "warten": 0
+  },
+  "test/test-vorgaenge-app.js": {
+   "datum": 1,
+   "warten": 0
+  },
+  "test/test-vorgaenge.js": {
+   "datum": 4,
+   "warten": 0
+  },
+  "test/test-vorgang-pin-dom.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-weitergabe-boese.js": {
+   "datum": 5,
+   "warten": 0
+  },
+  "test/test-weitergabe-dom.js": {
+   "datum": 2,
+   "warten": 2
+  },
+  "test/test-weitergabe-rueckweg.js": {
+   "datum": 6,
+   "warten": 0
+  },
+  "test/test-weitergabe-teile.js": {
+   "datum": 2,
+   "warten": 0
+  },
+  "test/test-zufallsreisen.js": {
+   "datum": 4,
+   "warten": 0
+  },
+  "test/warten.js": {
+   "datum": 2,
+   "warten": 0
+  }
+ }
+}
