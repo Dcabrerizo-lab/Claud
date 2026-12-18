@@ -2,11 +2,12 @@ name: Mutationstest Abläufe – Vollerhebung monatlich
 
 # Fest verankert (Entscheidung David 15.12.2026): Die Vollerhebung aller Ablauf-Dateien läuft einmal im Monat
 # und vor jeder Version (von Hand), nach großen Umbauten einer Datei nur für diese Datei (mutation-voll.yml von Hand).
-# Dieser Ablauf stößt mutation-voll.yml je Datei nacheinander an (mit Abstand, damit die CI der PRs nicht blockiert).
+# Monatlich je Tag eine Datei (1. bis 6.), damit nie mehr als 12 Teile gleichzeitig laufen und die CI der PRs nicht blockiert
+# (GitHub führt hier etwa 20 Jobs gleichzeitig aus). Von Hand: alle Dateien, je höchstens 3 Teile gleichzeitig.
 # Jede Datei mit Überlebenden meldet einen Befund als Issue (Label pruefung-mutation-voll, siehe mutation-voll.yml).
 on:
   schedule:
-    - cron: '17 1 1 * *'
+    - cron: '17 1 1-6 * *'
   workflow_dispatch:
 
 permissions:
@@ -15,18 +16,25 @@ permissions:
 
 jobs:
   anstossen:
-    name: Vollerhebung je Datei anstoßen
+    name: Vollerhebung anstoßen
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
       - env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
+          ART: ${{ github.event_name }}
         run: |
           set -e
-          for paar in "src/klient.js 26" "src/vorgaenge.js 23" "src/fristen.js 32" "src/weitergabe.js 48" "erweiterungen/vorschau.js 120" "erweiterungen/widerspruch.js 4"; do
+          dateien=("src/klient.js 26" "src/vorgaenge.js 23" "src/fristen.js 32" "src/weitergabe.js 48" "erweiterungen/vorschau.js 120" "erweiterungen/widerspruch.js 4")
+          parallel=3
+          if [ "$ART" = schedule ]; then
+            tag=$(date -u +%-d)
+            if [ "$tag" -gt 6 ]; then echo "Start verspätet (Tag $tag): nichts zu tun"; exit 1; fi
+            dateien=("${dateien[$((tag - 1))]}"); parallel=12
+          fi
+          for paar in "${dateien[@]}"; do
             set -- $paar
-            gh api -X POST "repos/$REPO/actions/workflows/mutation-voll.yml/dispatches" -f ref=main -f "inputs[datei]=$1" -f "inputs[teile]=$2"
-            echo "angestoßen: $1 ($2 Teile)"
-            sleep 300
+            gh api -X POST "repos/$REPO/actions/workflows/mutation-voll.yml/dispatches" -f ref=main -f "inputs[datei]=$1" -f "inputs[teile]=$2" -f "inputs[parallel]=$parallel"
+            echo "angestoßen: $1 ($2 Teile, höchstens $parallel gleichzeitig)"
           done
