@@ -48,7 +48,7 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
   ck('Datei: fremde Felder/Format abgelehnt', ['{"format":"solo","v":1,"code":"' + c1 + '","x":1}', '{"format":"pdf","v":1,"code":"' + c1 + '"}', '<html>', ''].every((t) => { try { W.ausDatei(t); return false; } catch (e) { return e.art === 'format'; } }));
   ck('Datei: zu groß abgelehnt', (() => { try { W.ausDatei('x'.repeat(W.MAX_DATEI + 1)); return false; } catch (e) { return e.art === 'zuGross'; } })());
   // Format-Fehler
-  ck('Kaputter Kode: Format-Fehler', await art(W.auspacken('SOLO:@@@')) === 'format' && await art(W.auspacken('HALLO')) === 'format' && await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([2, 0, 1])))) === 'format');
+  ck('Kaputter Kode: Format-Fehler', await art(W.auspacken('SOLO:@@@')) === 'format' && await art(W.auspacken('HALLO')) === 'format' && await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([2, 0, 1])))) === 'neuer');
   // Kompressions-Bombe: entpackt größer als 512 KB
   const bombe = await new Promise((res) => { const zlib = require('zlib'); res(zlib.deflateRawSync(Buffer.alloc(W.MAX_INHALT + 10000, 32))); });
   ck('Kompressions-Bombe (> 512 KB entpackt): „zuGross“', await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 1, ...bombe])))) === 'zuGross');
@@ -84,7 +84,7 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
     ['Vorgang mit Blatt gemischt', { ...vorgang, blatt }],
     ['Wert zu groß', { ...vorgang, daten: { 'lotse.haken': JSON.stringify({ a: 'x'.repeat(5001) }) } }]
   ];
-  for (const [n, o] of boese) ck('Bösartig abgelehnt: ' + n, await art(W.auspacken(await pack(o))) === 'schema');
+  for (const [n, o] of boese) ck('Bösartig abgelehnt: ' + n, await art(W.auspacken(await pack(o))) === (n === 'Falsche Version' ? 'neuer' : 'schema')); // höhere Version: „Bitte SoLo aktualisieren“ ([wg-fv])
   ck('Bösartig: packen verweigert ebenfalls', await art(W._packenAlt({ ...auswahl, x: 1 }, null)) === 'schema');
   // HTML bleibt Text (nicht verboten, nur nie als HTML angezeigt): Rundreise unverändert
   const html = JSON.parse(JSON.stringify(auswahl)); html.blatt.titel.k = '<img src=x onerror=alert(1)>';

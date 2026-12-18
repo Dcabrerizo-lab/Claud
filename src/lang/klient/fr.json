@@ -91,6 +91,8 @@
   "kw.imp.nichts": "Rien de sélectionné.",
   "kw.imp.f.format": "Ce n’est pas un fichier SoLo valide.",
   "kw.imp.f.zuGross": "Le fichier est trop grand.",
+  "kw.imp.f.neuer": "Ce contenu vient d’une version plus récente de SoLo. Il faut mettre à jour SoLo, puis ouvrir à nouveau ce contenu.",
+  "kw.imp.gekappt": "Certaines données n’étaient pas possibles telles quelles. Elles ont été modifiées ou effacées. À vérifier : {teile}.",
   "kw.imp.f.speicher": "Impossible d’enregistrer pour le moment. SoLo est-il verrouillé ? Déverrouille et réessaie.",
   "kb.s1": "1 · Que reçoit ton client ?",
   "kb.s2": "2 · Comment le transmets-tu ?",

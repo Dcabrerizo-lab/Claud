@@ -264,7 +264,7 @@ fall('Auswahl mit kaputten Fristen', AU(BL(), { fristen: { v: 1, e: 'x' } }), fa
   const d = W.datei(code);
   const fe = (fn) => { try { fn(); return 'ok'; } catch (e) { return e.art; } };
   check('Datei: hin und zurück, mit BOM und Leerzeichen, auch der nackte Kode', W.ausDatei(d) === code && W.ausDatei('﻿  ' + d + '\n') === code && W.ausDatei('  ' + code + ' ') === code);
-  check('Datei: fremdes Feld, falsches Format, Version 2, kein JSON, kein Text → format', ['{"format":"solo","v":1,"code":"' + code + '","x":1}', '{"format":"pdf","v":1,"code":"' + code + '"}', '{"format":"solo","v":2,"code":"' + code + '"}', 'kein json', '[1]'].every((t) => fe(() => W.ausDatei(t)) === 'format') && fe(() => W.ausDatei(5)) === 'format');
+  check('Datei: fremdes Feld, falsches Format, Version 0, kein JSON, kein Text → format', ['{"format":"solo","v":1,"code":"' + code + '","x":1}', '{"format":"pdf","v":1,"code":"' + code + '"}', '{"format":"solo","v":0,"code":"' + code + '"}', 'kein json', '[1]'].every((t) => fe(() => W.ausDatei(t)) === 'format') && fe(() => W.ausDatei(5)) === 'format');
   check('Datei: über 2 MB → zuGross, Kode über 1 MB → zuGross', fe(() => W.ausDatei(x(W.MAX_DATEI + 1))) === 'zuGross' && fe(() => W.ausDatei('SOLO:' + x(1024 * 1024))) === 'zuGross');
 
   // ---------- [wg-nativ-ohne] App ohne App-Plugin: kein Absturz, später doch noch einrichtbar ----------

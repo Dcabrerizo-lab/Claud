@@ -121,7 +121,7 @@ const modulVarianten = typVarianten.map((v, i) => ({ s: 1, typ: 'vorgang', name:
     check('Kein Prototyp verändert', ({}).polluted === undefined && Object.prototype.x === undefined);
     check('Kein JSON: „kaputt“', await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 0, 123, 34])))) === 'kaputt');
     check('Ungültiges UTF-8: „kaputt“', await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 0, 0xff, 0xfe, 0xfd])))) === 'kaputt');
-    check('Unbekannte Merker-Bits / Version: „format“', await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 4, 123, 125])))) === 'format' && await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([9, 0, 123, 125])))) === 'format');
+    check('Unbekannte Merker-Bits: „format“, höhere Version: „neuer“', await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 4, 123, 125])))) === 'format' && await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([9, 0, 123, 125])))) === 'neuer');
     check('Kaputtes deflate: „kaputt“', await art(W.auspacken('SOLO:' + W.b64url(new Uint8Array([1, 1, 255, 255, 255, 255, 0, 1, 2])))) === 'kaputt');
     check('base64url mit ungültiger Länge: kein Absturz, Fehler', await art(W.auspacken('SOLO:AAAAA')) !== 'ok' && W.istCode('SOLO:AAAAA') === false);
     // Kompressions-Bombe: 300 MB Leerzeichen in rund 300 KB – wird nach 512 KB abgebrochen, ohne alles zu entpacken

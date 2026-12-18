@@ -91,6 +91,8 @@
   "kw.imp.nichts": "Hiçbir şey seçilmedi.",
   "kw.imp.f.format": "Bu geçerli bir SoLo dosyası değil.",
   "kw.imp.f.zuGross": "Dosya çok büyük.",
+  "kw.imp.f.neuer": "Bu, SoLo’nun daha yeni bir sürümünden geliyor. Önce SoLo’nun güncellenmesi, sonra bunun tekrar açılması gerekiyor.",
+  "kw.imp.gekappt": "Bazı bilgiler bu şekilde mümkün değildi; uyarlandı veya silindi. Kontrol edilmesi gerekenler: {teile}.",
   "kw.imp.f.speicher": "Şu anda kaydedilemiyor. SoLo kilitli mi? Lütfen kilidi aç ve tekrar dene.",
   "kb.s1": "1 · Danışanın ne alacak?",
   "kb.s2": "2 · Nasıl ileteceksin?",

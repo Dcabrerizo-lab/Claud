@@ -1413,4 +1413,6 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Weitergabe an ältere Fassungen: Rückfall art 'wid'/stelle 'andere' + art2/stelle2; unbekannte Arten mit gültigem Ende als feste Frist | ✓ | `fri-wort-alt` |
 | Prüfrunde 7 F1: Rückfall auf jedem Export-Weg (ganzer Vorgang beide Richtungen, ausgewählte Teile, QR-Probe) | ✓ | `fri-wort-alt` |
 | Prüfrunde 7 F4: „Anderer Code“/geänderte Auswahl verwirft QR-Code und Datei aus dem alten Stand | ✓ | `wg-code-neu` |
+| Prüfrunde 7 F2: unmögliche Werte aus einer Weitergabe (−900 € Miete ergab „Kinderzuschlag: ja“, unlesbares Brutto „Wohngeld: ja“) auf die Grenzen der Eingabefelder gebracht, Hinweis mit Bereich; auch beim Laden älterer Stände | ✓ | `wg-kappen` |
+| Prüfrunde 7 F3: Formatversion `fv`; Weitergabe aus einer neueren Fassung → „Bitte SoLo aktualisieren“ | ✓ | `wg-fv` |
 | Hinweis am Feld „Brief bekommen am“; laufende Wartemeldung des Sperrbildschirms beim Sprachwechsel neu beschriftet | ✓ | `fri-aendern-wirkt`, `sperre-sprache` |

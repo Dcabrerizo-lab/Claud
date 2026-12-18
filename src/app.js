@@ -7168,6 +7168,7 @@
       if (!d || !d.s) return;
       var b = blankState(), leer = blankState();
       state = ohneVarAngaben(Object.assign(b, migriereEinkommen(migriereFragen(d.s)))); state.bezug = d.s.bezug || {};
+      if (window.Weitergabe) state = Weitergabe.stateKappen(state).s; // nur Werte, die die Felder auch zulassen (Prüfrunde 7 F2, [wg-kappen]); auch für früher importierte Vorgänge
       if (!/^\d{4}$/.test(String(state.gebJahr))) state.gebJahr = ''; // nur so, wie das Feld es speichert (4 Ziffern); Manipuliertes verwerfen
       if (d.p) person = Object.assign(person, d.p);
       // Nur echte Angaben zählen: ein leer gespeicherter Stand (App zweimal geöffnet, nichts eingegeben) bleibt „nicht begonnen“

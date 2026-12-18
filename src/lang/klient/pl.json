@@ -91,6 +91,8 @@
   "kw.imp.nichts": "Nic nie wybrano.",
   "kw.imp.f.format": "To nie jest prawidłowy plik SoLo.",
   "kw.imp.f.zuGross": "Plik jest za duży.",
+  "kw.imp.f.neuer": "To pochodzi z nowszej wersji SoLo. Trzeba zaktualizować SoLo i otworzyć ponownie.",
+  "kw.imp.gekappt": "Niektóre dane nie były możliwe w tej postaci. Zostały zmienione lub usunięte. Do sprawdzenia: {teile}.",
   "kw.imp.f.speicher": "Zapisywanie teraz nie działa. Czy SoLo jest zablokowane? Odblokuj i spróbuj ponownie.",
   "kb.s1": "1 · Co otrzyma twój klient?",
   "kb.s2": "2 · Jak to przekażesz?",

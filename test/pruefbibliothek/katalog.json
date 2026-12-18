@@ -5728,8 +5728,45 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-weitergabe-dom.js#wg-code-neu",
     "test/test-kette-async-wechsel.js#wg-code-neu"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-kappen",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe: unmögliche Werte im Leistungs-Check (zu viele Personen, negative, unlesbare oder riesige Beträge, falsches Geburtsjahr, Mietenstufe, PLZ) werden beim Empfang und beim Laden auf die Grenzen der Eingabefelder gebracht, mit Hinweis und Bereich; unlesbar/negativ → leer, zu hoch → Höchstwert (nie mehr Anspruch); jedes Betragsfeld hat eine Grenze; Gegenprobe: erlaubte Angaben unverändert, kein Hinweis",
+   "herkunft": "Prüfrunde 7 F2 (15.12.2026), umgesetzt 18.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-werte.js#wg-kappen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-fv",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe: Datei, Kode, QR-Code oder Inhalt aus einer neueren SoLo-Version → „Bitte SoLo aktualisieren“ statt „keine gültige SoLo-Datei“; Formatänderung nur mit höherer Formatversion (Wächter); Export bleibt für ältere Fassungen lesbar",
+   "herkunft": "Prüfrunde 7 F3 (15.12.2026), umgesetzt 18.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-werte.js#wg-fv"
    ],
    "fassungen": [
     "start"
