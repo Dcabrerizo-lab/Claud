@@ -5742,7 +5742,7 @@
   {
    "id": "wg-kappen",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Weitergabe: unmögliche Werte im Leistungs-Check (zu viele Personen, negative, unlesbare oder riesige Beträge, falsches Geburtsjahr, Mietenstufe, PLZ) werden beim Empfang und beim Laden auf die Grenzen der Eingabefelder gebracht, mit Hinweis und Bereich; unlesbar/negativ → leer, zu hoch → Höchstwert (nie mehr Anspruch); jedes Betragsfeld hat eine Grenze; Gegenprobe: erlaubte Angaben unverändert, kein Hinweis",
+   "pruefung": "Weitergabe: unmögliche Werte im Leistungs-Check (zu viele Personen, negative, unlesbare oder riesige Beträge, falsches Geburtsjahr, Mietenstufe, PLZ) werden beim Empfang und beim Laden auf die Grenzen der Eingabefelder gebracht, mit Hinweis und Bereich; unlesbar/negativ → leer, Einkommen/Vermögen zu hoch → Höchstwert, Ausgaben zu hoch → leer (nie mehr Anspruch); auch im Klientenblatt eines anderen Vorgangs; jedes Betragsfeld hat eine Grenze; Gegenprobe: erlaubte Angaben unverändert, kein Hinweis",
    "herkunft": "Prüfrunde 7 F2 (15.12.2026), umgesetzt 18.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

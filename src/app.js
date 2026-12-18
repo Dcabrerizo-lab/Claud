@@ -6346,6 +6346,7 @@
     try {
       var d = lies('lotse.state'), hk = lies('lotse.haken');
       state = Object.assign(blankState(), d && d.s ? migriereEinkommen(migriereFragen(JSON.parse(JSON.stringify(d.s)))) : {}); state.bezug = d && d.s && d.s.bezug || {};
+      if (window.Weitergabe) state = Weitergabe.stateKappen(state).s; // wie stateLaden ([wg-kappen]): der andere Vorgang kann vor den Wertgrenzen importiert sein
       person = Object.assign({ name: '', geb: '', strasse: '', ort: '', tel: '' }, d && d.p || {});
       haken = hk && typeof hk === 'object' ? hk : {};
       lastOut = d && d.s ? Rules.evaluate(state) : null;

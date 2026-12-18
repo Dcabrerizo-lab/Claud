@@ -256,12 +256,14 @@ var Weitergabe = (function () {
   // stateOk prüft nur Form und Typ. Unmögliche Werte rechneten mit und konnten ein falsches „ja“ ergeben (−900 € Miete: Kinderzuschlag, unlesbares Brutto: Wohngeld).
   // Hier dieselben Grenzen wie die Eingabefelder (src/schritte.js setze und FRAGEN, Formular in der App):
   //  - unlesbar oder negativ → leer (gilt als „nicht angegeben“, höchstens „möglich“)
-  //  - zu groß → Höchstwert, nicht leer: ein zu hohes Vermögen oder Einkommen darf nie zu „fehlt“ und damit zu mehr Anspruch werden
+  //  - Einkommen und Vermögen zu groß → Höchstwert, nicht leer: darf nie zu „fehlt“ und damit zu mehr Anspruch werden
+  //  - Ausgaben (Miete, Heizkosten, gezahlter Unterhalt) zu groß → leer: der Höchstwert ergäbe mehr Anspruch (Prüfer-Fund PR #388)
   // Andere Auswahlwerte prüfen die Regeln selbst (unbekannt = nicht angegeben); die Einfachen Fragen lesen ihre Texte über Fmt.parse.
   var MAX_MONAT = 1000000, MAX_WERT = 100000000; // € im Monat bzw. Vermögen/Auto: weit über jeder echten Eingabe (die Felder fragen bei hohen Beträgen nur nach)
   var BETRAEGE = { haus: ['egVor', 'egNach'], arbeit: ['lohnVorher'], wohnen: ['miete', 'heizkosten'],
     geld: ['ek1Brutto', 'ek1Netto', 'ek1bBetrag', 'ek2Brutto', 'ek2Netto', 'ek2bBetrag', 'brutto', 'brutto2', 'netto', 'zusatzRente', 'unterhalt', 'waisen', 'kindEink', 'uzBetrag', 'vermoegen', 'autoWert'] };
-  // s = Angaben des Checks → { s: bereinigte Kopie, teile: Bereiche mit geänderten Werten (haus, arbeit, wohnen, geld) }. jahr: nur für Tests
+  var AUSGABEN = ['miete', 'heizkosten', 'uzBetrag'];
+  // s = Angaben des Checks → { s: bereinigte Kopie, teile: Bereiche mit geänderten Werten (haus, gesund, arbeit, wohnen, geld) }. jahr: nur für Tests
   function stateKappen(s, jahr) {
     if (!istObj(s)) return { s: s, teile: [] };
     var r = Object.assign({}, s), an = {};
@@ -278,16 +280,17 @@ var Weitergabe = (function () {
     if (da('kids14')) ganz('kids14', 0, (r.kids || 0) - (r.kidsU6 || 0));
     if (da('gebJahr') && !(/^\d{4}$/.test(String(r.gebJahr)) && Number(r.gebJahr) >= 1900 && Number(r.gebJahr) <= (jahr || new Date().getFullYear()))) setze('gebJahr', '', 'haus');
     if (da('mietstufe') && !/^[1-7]$/.test(String(r.mietstufe))) setze('mietstufe', '', 'wohnen');
-    if (da('plz') && !/^\d{1,5}$/.test(String(r.plz))) setze('plz', '', 'wohnen');
+    if (da('bhWeitere') && !/^[1-3]$/.test(String(r.bhWeitere))) setze('bhWeitere', '', 'gesund'); // weitere Menschen mit Behinderung: die Regeln rechnen mit der Zahl
+    if (da('plz') &&!/^\d{1,5}$/.test(String(r.plz))) setze('plz', '', 'wohnen');
     Object.keys(BETRAEGE).forEach(function (teil) {
       BETRAEGE[teil].forEach(function (k) {
         if (!da(k)) return;
         var ok = typeof r[k] === 'number' ? r[k] >= 0 : typeof r[k] === 'string' && /^\s*\d+([.,]\d*)?\s*$/.test(r[k]); // Texte liest num in src/rules.js genauso
         var max = k === 'vermoegen' || k === 'autoWert' ? MAX_WERT : MAX_MONAT;
-        if (!ok) setze(k, '', teil); else if (Number(String(r[k]).replace(',', '.')) > max) setze(k, max, teil);
+        if (!ok) setze(k, '', teil); else if (Number(String(r[k]).replace(',', '.')) > max) setze(k, AUSGABEN.indexOf(k) >= 0 ? '' : max, teil);
       });
     });
-    return { s: r, teile: ['haus', 'arbeit', 'wohnen', 'geld'].filter(function (t) { return an[t]; }) };
+    return { s: r, teile: ['haus', 'gesund', 'arbeit', 'wohnen', 'geld'].filter(function (t) { return an[t]; }) };
   }
   // Gespeicherter Wert lotse.state (JSON-Text) → { v: JSON-Text mit möglichen Werten, teile }
   function stateTextKappen(v) {
@@ -707,7 +710,8 @@ var Weitergabe = (function () {
       lab.appendChild(cb); lab.appendChild(el('span', null, x.text)); f.appendChild(lab);
     });
     b.appendChild(f);
-    var fn = el('div', 'field'), nl = el('label', null, tt('kw.imp.name')), ni = el('input');
+    f.addEventListener('change', function () { var g = $('kwImpGekappt'); if (g) g.hidden = !gewaehlteIds()['lotse.state']; }); // Check abgewählt: Hinweis gilt nicht
+    var fn =el('div', 'field'), nl = el('label', null, tt('kw.imp.name')), ni = el('input');
     ni.type = 'text'; ni.id = 'kwImpName'; ni.maxLength = 24; ni.value = ohneRichtung(o.name || '');
     if (rs && (!ni.value || fremdText(ni.value) || (ui.beratung && ui.beratung()))) ni.value = fremdText(o.name) || !o.name ? tt('kw.imp.rsName', { datum: tagKurz() }) : ohneRichtung(o.name); // Vorschlag mit Datum (Verwechslung)
     ni.setAttribute('autocomplete', 'off'); nl.setAttribute('for', 'kwImpName'); // stand bis 13.12.2026 hinter dem Kommentar (Zusammenführungs-Umbruch, Test [code-hinter-kommentar])

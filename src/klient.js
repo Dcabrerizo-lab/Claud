@@ -610,6 +610,7 @@ var Klient = (function () {
   function schliessen() {
     if (!offen) return;
     ansichtNurBlatt(false);
+    kwGen++; // eine noch entstehende Datei nie nach dem Schließen teilen, auch wenn gleich ein anderes Blatt aufgeht ([wg-code-neu])
     offen = false; vgDaten = null; vgId = null; fremd = null; pin = ''; // Daten anderer Vorgänge und PIN sofort vergessen
     var kb = $('kwBox'); if (kb) kb.textContent = '';
     var s = $('kbSeite'); if (s) s.textContent = '';
