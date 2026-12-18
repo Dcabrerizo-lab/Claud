@@ -124,6 +124,11 @@ const Vorgaenge = (function () {
   function tresor(roh, opt) {
     opt = opt || {};
     var meta = null, c = null, key = null, offenG = null, bereit = false, warte = [], kette = Promise.resolve(true), geplant = false;
+    // Fehlerart „stiller Datenverlust beim Speichern“ (Fund 15.12.2026, Test [vorgang-speichern]): Scheitert ein Schreibschritt (Verschlüsseln,
+    // Gerätespeicher voll/gesperrt), bleibt der neue Stand im Arbeitsspeicher, ungesichert wird gesetzt (opt.fehler meldet es), jedes weitere
+    // Speichern versucht es erneut, und erst ein vollständig gelungenes Speichern meldet opt.gesichert. Nichts wird vorher weggeworfen.
+    // gAus: einzeln gesperrte Vorgänge, die beim Schließen (gSchliessen) noch nicht wieder verschlüsselt werden konnten: { id, key, name, daten }
+    var ungesichert = false, gAus = [];
     // sperrtGerade: der geöffnete Vorgang wird gerade gesperrt. Bis die Oberfläche neu geladen ist, nimmt set() nichts an
     // (sonst könnte ein verzögertes Speichern die Angaben des gesperrten Vorgangs in den danach geöffneten schreiben; Prüfung 21.11.2026, P4).
     var sperrtGerade = false;
@@ -133,7 +138,11 @@ const Vorgaenge = (function () {
     var fehlMem = 0, sperreMono = 0;
     var mono = function () { return opt.mono ? opt.mono() : monoton(); };
     var jetzt = function () { return opt.jetzt ? opt.jetzt() : Date.now(); };
-    var fehler = function () { if (opt.fehler) opt.fehler(); };
+    // fehlNr zählt jeden Fehler (auch asynchrone von set() ohne PIN, die erst nach Beginn eines Speicherschritts kommen): „gesichert“ nur, wenn
+    // seit Beginn des letzten vollständigen Schreibens kein neuer Fehler kam (Prüfer-Fund #379, ernst: großer Datenschlüssel scheiterte asynchron,
+    // lotse.vorgaenge gelang → ungesichert wurde zurückgesetzt, Meldung weg, Angabe verloren). Test [vorgang-speichern-async].
+    var fehlNr = 0;
+    var fehler = function () { ungesichert = true; fehlNr++; if (opt.fehler) opt.fehler(); };
     function setzen(k, v) { return new Promise(function (res) { roh.set(k, v, function () { fehler(); res(false); }, function () { res(true); }); }); }
     function parse(v) { try { var m = v ? JSON.parse(v) : null; return m && typeof m === 'object' && m.v === 1 ? m : null; } catch (e) { return null; } }
     // Ohne PIN: geöffneter Vorgang unter den bisherigen Schlüsseln, der Rest (ohne dessen Daten) unter lotse.vorgaenge
@@ -143,8 +152,45 @@ const Vorgaenge = (function () {
     }
     function speichernJetzt() {
       if (!bereit) return Promise.resolve(false);
-      return gAktualisieren().then(speichernRoh);
+      var nrStart = fehlNr;
+      var schritt = function (a) {
+        return gAktualisieren().then(function (b) {
+          return speichernRoh().then(function (r) {
+            var ok = a && b && r !== false;
+            // nach einem Fehler (aktueller Stand, nicht der vom Schrittbeginn): auch die Angaben des geöffneten Vorgangs unter den bisherigen
+            // Schlüsseln (ohne PIN) noch einmal schreiben; gesichert erst, wenn seit Beginn dieses Nachholens kein neuer Fehler kam
+            var nachholen = ok && ungesichert && klarAktiv(), nr = nachholen ? fehlNr : nrStart;
+            return (nachholen ? klarNachholen() : Promise.resolve(ok)).then(function (k) {
+              if (k && ungesichert && !gAus.length && fehlNr === nr) { ungesichert = false; if (opt.gesichert) opt.gesichert(); }
+              return k;
+            });
+          });
+        });
+      };
+      // Ohne Ausstehendes gleich weiter (gleicher Ablauf wie bisher: der Gerätespeicher wird im selben Schritt beschrieben)
+      return gAus.length ? gAusSichern().then(schritt) : schritt(true);
     }
+    function klarNachholen() {
+      var d = aktiv(c).daten || {};
+      return Promise.all(DATEN.map(function (k) { if (d[k] != null) return setzen(k, d[k]); roh.remove(k); return true; }))
+        .then(function (a) { return a.every(Boolean); });
+    }
+    // Ausstehende (beim Schließen nicht verschlüsselte) gesperrte Vorgänge jetzt verschlüsseln; was scheitert, bleibt in gAus
+    function gAusSichern() {
+      if (!gAus.length) return Promise.resolve(true);
+      return Promise.all(gAus.slice().map(function (x) {
+        var v = finde(c, x.id);
+        if (!v || !gesp(v)) { gAus = gAus.filter(function (y) { return y !== x; }); return true; }
+        return verschluesseln(x.key, { name: x.name, daten: x.daten }).then(function (e) {
+          // Sperre inzwischen aufgehoben oder Vorgang gelöscht (Prüfer-Fund #379): nichts mehr zu verschlüsseln, kein TypeError in der Kette
+          var w = finde(c, x.id); gAus = gAus.filter(function (y) { return y !== x; });
+          if (!w || !gesp(w)) return true;
+          w.sperre.iv = e.iv; w.sperre.ct = e.ct; return true;
+        }, function () { fehler(); return false; });
+      })).then(function (a) { return a.every(Boolean); });
+    }
+    function gAusVon(id) { for (var i = 0; i < gAus.length; i++) if (gAus[i].id === id) return gAus[i]; return null; }
+    function gAusWeg(id) { gAus = gAus.filter(function (x) { return x.id !== id; }); }
     function speichernRoh() {
       if (!bereit) return Promise.resolve(false);
       if (!key) return setzen(SCHLUESSEL, JSON.stringify(klarMeta()));
@@ -162,7 +208,8 @@ const Vorgaenge = (function () {
       gSchliessen();
       if (geplant) return kette;
       geplant = true;
-      kette = kette.then(function () { geplant = false; return speichernJetzt(); });
+      // .catch: ein unerwarteter Fehler in einem Schritt darf die Kette nicht dauerhaft abweisen (sonst würde nie wieder gespeichert)
+      kette = kette.then(function () { geplant = false; return speichernJetzt(); }).catch(function () { geplant = false; fehler(); return false; });
       return kette;
     }
     // ----- Einzeln gesperrte Vorgänge -----
@@ -178,10 +225,9 @@ const Vorgaenge = (function () {
       var o = offenG; if (!o || (c && c.aktiv === o.id && finde(c, o.id))) return;
       offenG = null;
       var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }
-      var d = v.daten, sp = v.sperre; v.daten = null;
-      kette = kette.then(function () {
-        return verschluesseln(o.key, { name: o.name, daten: d }).then(function (e) { sp.iv = e.iv; sp.ct = e.ct; }, fehler);
-      }).then(speichernRoh);
+      // Angaben bis zum gelungenen Verschlüsseln in gAus halten (nicht wegwerfen); gAusSichern verschlüsselt sie im nächsten Schreibvorgang
+      gAusWeg(o.id); gAus.push({ id: o.id, key: o.key, name: o.name, daten: v.daten }); v.daten = null;
+      kette = kette.then(speichernJetzt);
     }
     // Ist der geöffnete Vorgang gesperrt (aber nicht mit PIN geöffnet), einen offenen nehmen oder einen neuen leeren anlegen.
     // Ein mit PIN geöffneter gesperrter Vorgang bleibt geöffnet: sonst stünden die Angaben des dann gewählten Vorgangs weder
@@ -327,7 +373,7 @@ const Vorgaenge = (function () {
       return kette.then(speichernJetzt);
     }
     function allesLoeschen() {
-      key = null; offenG = null; klarDatenEntfernen(); roh.remove(SCHLUESSEL);
+      key = null; offenG = null; gAus = []; ungesichert = false; klarDatenEntfernen(); roh.remove(SCHLUESSEL);
       meta = { v: 1, tage: meta && meta.tage || 0 }; c = leer(jetzt());
       if (!bereit) fertig();
       if (meta.tage) speichern(); // nur die Einstellung „automatisch löschen“ bleibt
@@ -398,7 +444,8 @@ const Vorgaenge = (function () {
       return gVersuch(v, pin).then(function (r) {
         if (!finde(c, id) || !gesp(v)) return { ok: false };
         c.aktiv = id; gSchliessen(); // anderer gesperrter Vorgang war offen: wieder zu
-        offenG = { id: id, key: r.k, name: r.name }; v.daten = r.daten;
+        var aus = gAusVon(id); gAusWeg(id); // noch nicht wieder verschlüsselt: der neueste Stand steht in gAus
+        offenG = { id: id, key: r.k, name: aus ? aus.name : r.name }; v.daten = aus ? aus.daten : r.daten;
         // der bisher geöffnete steht jetzt mit seinen Angaben in lotse.vorgaenge: erst das schreiben, dann die bisherigen Schlüssel leeren
         var k = speichern(); if (!key) k.then(function (ok) { if (ok && !klarAktiv()) klarDatenEntfernen(); });
         return { ok: true };
@@ -410,9 +457,10 @@ const Vorgaenge = (function () {
       if (!v || !gesp(v)) return Promise.resolve({ ok: false });
       return gVersuch(v, pin).then(function (r) {
         if (!finde(c, id) || !gesp(v)) return { ok: false };
-        var daten = gOffen(v) && v.daten ? v.daten : r.daten;
+        var aus = gAusVon(id), daten = gOffen(v) && v.daten ? v.daten : aus ? aus.daten : r.daten;
         if (gOffen(v)) offenG = null;
-        delete v.sperre; v.name = r.name; v.daten = daten;
+        gAusWeg(id);
+        delete v.sperre; v.name = aus ? aus.name : r.name; v.daten = daten;
         if (c.aktiv === id) klarDatenSchreiben();
         speichern(); return { ok: true };
       }, gErgebnis);
@@ -424,8 +472,8 @@ const Vorgaenge = (function () {
       var v = bereit && finde(c, id);
       if (!v || !gesp(v)) return Promise.reject(new Error('nicht gesperrt'));
       return gVersuch(v, pin).then(function (r) {
-        var d = gOffen(v) && v.daten ? v.daten : r.daten; // geöffnet: neuester Stand aus dem Speicher
-        return { id: id, name: r.name, daten: kopieVon(d) };
+        var aus = gAusVon(id), d = gOffen(v) && v.daten ? v.daten : aus ? aus.daten : r.daten; // neuester Stand aus dem Speicher
+        return { id: id, name: aus ? aus.name : r.name, daten: kopieVon(d) };
       }, function (e) { var x = new Error(e && e.falsch ? 'falsche PIN' : 'warten'); x.warten = e && e.warten || 0; x.falsch = !!(e && e.falsch); throw x; });
     }
 
@@ -487,6 +535,7 @@ const Vorgaenge = (function () {
         if (!bereit) return false;
         var a = c.aktiv;
         if (!loeschen(c, id, jetzt())) return false; // auch gesperrte Vorgänge: ohne PIN (die App fragt vorher nach)
+        gAusWeg(id); // ausstehender Klartext des gelöschten Vorgangs sofort weg (Prüfer-Fund #379)
         offenWaehlen();
         if (!key && a === id) klarDatenSchreiben();
         speichern(); return true;
@@ -546,7 +595,23 @@ const Vorgaenge = (function () {
       },
       gSperren: gSperren, gOeffnen: gOeffnen, oeffneGesperrt: oeffneGesperrt, gAufheben: gAufheben, gWarten: function (id) { var v = bereit && finde(c, id); return v && gesp(v) ? gRest(v) : 0; },
       entsperren: entsperren, pinSetzen: pinSetzen, pinAus: pinAus, allesLoeschen: allesLoeschen,
-      fertig: function () { return kette; }
+      fertig: function () { return kette; },
+      // Sofort sperren ohne Neuladen, solange ungesichert (Prüfer-Fund #379, ernst, Datenschutz): den mit PIN geöffneten, einzeln gesperrten Vorgang
+      // schließen. Sein Klartext bleibt nur in gAus (Arbeitsspeicher) bis zum gelungenen Verschlüsseln; geöffnet wird ein offener bzw. neuer Vorgang.
+      // leer: einen neuen leeren Vorgang öffnen statt eines anderen (Ansicht für Ratsuchende: nie die Angaben eines fremden Vorgangs zeigen)
+      gZuJetzt: function (leer) {
+        if (!bereit || !offenG) return false;
+        var o = offenG, v = finde(c, o.id);
+        offenG = null;
+        if (v && gesp(v) && v.daten) { gAusWeg(o.id); gAus.push({ id: o.id, key: o.key, name: o.name, daten: v.daten }); v.daten = null; }
+        if (leer && gesp(aktiv(c))) { var n = neu('', {}, jetzt()); c.liste.push(n); c.aktiv = n.id; } else offenWaehlen();
+        if (!key) klarDatenSchreiben();
+        speichern(); return true;
+      },
+      // Ist seit dem letzten Fehler noch etwas nicht gesichert? (Die App sperrt dann nicht durch Neuladen, sonst wäre es weg.)
+      ungesichert: function () { return !!(ungesichert || gAus.length); },
+      // „Erneut versuchen“: alles noch einmal schreiben; Ergebnis true, wenn danach alles gesichert ist
+      nochmal: function () { if (!bereit) return Promise.resolve(false); ungesichert = true; speichern(); return kette.then(function () { return !(ungesichert || gAus.length); }); }
     };
     init();
     zuletzt = api;

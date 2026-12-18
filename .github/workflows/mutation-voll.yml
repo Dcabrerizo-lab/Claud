@@ -5,6 +5,7 @@ name: Mutationstest Abläufe – Vollerhebung
 # tools/mutation-ablaeufe-gleichwertig.json). Ergebnis: Quote der Datei und die Liste ALLER Überlebenden (Artefakt
 # „mutation-voll-<datei>“: bericht.md und ueberlebende.txt mit „datei:zeile:spalte“, direkt nutzbar für tools/mutation-schnell.js
 # MUT_STELLEN bzw. MUT_NUR). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion). Nur auf Knopfdruck; kostet kein Guthaben.
+# „parallel“ (Standard 12) begrenzt die gleichzeitigen Teile, damit die Prüfläufe der PRs nicht stundenlang warten.
 # Richtwerte für „teile“ (je Teil etwa 20 Fehler, gut 2 Stunden): vorschau.js 120, weitergabe.js 48, fristen.js 32, klient.js 26, vorgaenge.js 23.
 on:
   workflow_dispatch:
@@ -17,6 +18,9 @@ on:
       teile:
         description: 'Zahl der Teile (Jobs), höchstens 250'
         default: '26'
+      parallel:
+        description: 'Höchstens so viele Teile gleichzeitig (lässt Läufe der PRs durch)'
+        default: '12'
 
 permissions:
   contents: read
@@ -49,6 +53,7 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
+      max-parallel: ${{ fromJSON(inputs.parallel || '12') }}
       matrix:
         teil: ${{ fromJSON(needs.plan.outputs.teile) }}
     steps:
@@ -79,6 +84,9 @@ jobs:
     name: Ergebnis und Liste der Überlebenden
     needs: [plan, teil]
     if: always()
+    permissions:
+      contents: read
+      issues: write
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -99,6 +107,19 @@ jobs:
       - name: Zusammenfassung
         if: always()
         run: if [ -f bericht.md ]; then cat bericht.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - name: Befund als Issue (Überlebende vorhanden)
+        if: always() && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATEI: ${{ inputs.datei }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ ! -s ueberlebende.txt ]; then echo "keine Überlebenden"; exit 0; fi
+          N=$(grep -c . ueberlebende.txt || true)
+          gh label create pruefung-mutation-voll --color B60205 --description "Vollerhebung Mutationstest: Überlebende" 2>/dev/null || true
+          T="Vollerhebung $DATEI: $N überlebende eingebaute Fehler ($LAUF). Liste im Artefakt; abarbeiten blockweise nach Funktion (docs/PRUEFUNGEN.md, Vollerhebung)."
+          NR=$(gh issue list --label pruefung-mutation-voll --state open --search "$DATEI in:title" --json number -q '.[0].number')
+          if [ -n "$NR" ]; then gh issue comment "$NR" --body "$T"; else gh issue create --title "Vollerhebung Mutationstest: $DATEI" --label pruefung-mutation-voll --body "$T"; fi
       - uses: actions/upload-artifact@v7
         if: always()
         with:

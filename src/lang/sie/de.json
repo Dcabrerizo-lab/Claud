@@ -431,7 +431,7 @@
   "uz.label": "Unterhalt, den Sie zahlen oder zahlen müssen, im Monat",
   "va.wahl": "Was haben Sie? Tippen Sie alles an, was passt.",
   "vg.auto.sprung": "Die Uhrzeit des Geräts ist mehr als ein Jahr weiter als beim letzten Öffnen. Stimmt das Datum? Dann löschen Sie jetzt die abgelaufenen Vorgänge. Bei „Abbrechen“ wird nichts gelöscht.",
-  "vg.fehler.speicher": "Speichern geht gerade nicht (Speicher voll oder gesperrt). Ihre Angaben gelten nur, bis Sie die App schließen.",
+  "vg.fehler.speicher": "Ihre Änderungen konnten nicht gesichert werden (Speicher voll oder gesperrt). Bitte die App nicht schließen und „Erneut versuchen“ tippen. Bis dahin sind die Angaben nur hier geöffnet.",
   "vg.lesefehler": "Ihre Angaben lassen sich gerade nicht lesen. Entsperren Sie das Gerät und öffnen Sie SoLo noch einmal. Bis dahin speichert SoLo nichts, damit nichts verloren geht.",
   "vg.neu.t": "Der neue Eintrag beginnt leer. Ihre bisherigen Angaben bleiben gespeichert.",
   "vg.ordner.t": "Hier liegen Ihre gespeicherten Angaben und Schreiben. Alles bleibt auf diesem Gerät.",

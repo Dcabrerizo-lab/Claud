@@ -499,7 +499,7 @@
   "vg.auto.frage": "Cu această setare, dosarele neschimbate de mult timp se șterg imediat. Număr: {n}. Nu se poate anula. Schimbați totuși?",
   "vg.auto.sprung": "Ceasul dispozitivului este cu peste un an înainte față de ultima deschidere. Data este corectă? Atunci ștergeți acum dosarele expirate. La „Anulare” nu se șterge nimic.",
   "vg.bitte": "Vă rugăm să așteptați …",
-  "vg.fehler.speicher": "Salvarea nu este posibilă acum (memorie plină sau blocată). Datele dumneavoastră sunt valabile doar până închideți aplicația.",
+  "vg.fehler.speicher": "Modificările dumneavoastră nu au putut fi salvate (memorie plină sau blocată). Nu închideți aplicația și apăsați „Încearcă din nou”. Până atunci, datele sunt deschise doar aici.",
   "vg.lesefehler": "Datele dumneavoastră nu pot fi citite acum. Deblocați dispozitivul și deschideți din nou SoLo. Până atunci SoLo nu salvează nimic, ca să nu se piardă nimic.",
   "vg.nameFehlt": "Vă rugăm să introduceți un nume scurt.",
   "vg.neu.t": "Dosarul nou începe gol. Datele dumneavoastră de până acum rămân salvate.",

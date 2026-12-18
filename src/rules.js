@@ -3706,6 +3706,18 @@ const Rules = (function () {
     // Die Aufteilung nach Wohnsituation entfällt hier (ihre unteren Werte gelten ohne diese Ersparnisse)
     return tx.slice(0, i).concat([neu], tx.slice(i + 1)).filter((t) => t[0] !== 'bafoeg.betragWohnen');
   }
+  // Folgekarte „Bildung und Teilhabe“ nach jeder Herabstufung (fehlende Angabe, Haushalt mit Verwandten, Lebensversicherung, hoher Autowert,
+  // Eigentum, humanitärer Titel; Prüfer-Fund #387): „bekommst du“ nur, wenn am Ende eine Grundlage „ja“ ist oder allein der Weg offen ist
+  // (Wohngeld oder Grundsicherung – Bildung und Teilhabe gibt es auf beiden Wegen, § 6b BKGG, § 28 SGB II). Test [folgekarte].
+  const WEG_OFFEN = /^(weg\.unklar|wohngeld\.verzicht\w*)$/;
+  const UNSICHER = /^(fehlt\.\w+|verm\.lvUnsicher|kdu\.eigentum|wohngeld\.lasten|(ggeld|wohngeld)\.verwandte|auto\.hoch(Sgb12)?|human\.\w+)$/;
+  function folgekarteBut(results) {
+    const but = results.find((r) => r.id === 'but');
+    if (!but || but.level !== 'ja' || but.hl !== 'butFolgt') return;
+    const traegt = (r) => r.level === 'ja' || (r.level === 'vielleicht' && r.tx.some((x) => WEG_OFFEN.test(x[0])) && !r.tx.some((x) => UNSICHER.test(x[0])));
+    if (results.some((r) => ['wohngeld', 'kiz', 'ggeld', 'hlu'].indexOf(r.id) >= 0 && traegt(r))) return;
+    but.level = 'vielleicht'; but.hl = 'butMoeglich'; but.tx = but.tx.map((x) => (x[0] === 'but.folgt' ? ['but.moeglich'] : x));
+  }
   function evaluate(inp) {
     const out = evaluateKern(inp);
     const lv = num(inp.vermLV), av = num(inp.vermAV);
@@ -3720,7 +3732,9 @@ const Rules = (function () {
       if (!key) return r;
       const level = 'vielleicht';
       return Object.assign({}, r, { level, hl: r.level === level ? r.hl : level, tx: (r.id === 'bafoeg' ? bafUnsicher(r.tx, p3 || p2) : r.tx).concat([[key]]) });
-    }).sort((a, b) => ORDER[a.level] - ORDER[b.level] || a.order - b.order);
+    });
+    folgekarteBut(out.results);
+    out.results.sort((a, b) => ORDER[a.level] - ORDER[b.level] || a.order - b.order);
     return out;
   }
   // Vermögensgrenzen je Leistung für den Hinweis im Haushaltsbuch (dieselben Formeln wie in den Karten)
@@ -3854,7 +3868,10 @@ const Rules = (function () {
       lagenR.push(gsaK.lage); hlu = mitKdu(hlu, hilfeLebensunterhalt(hKdu, gsaK), kdu); gsa = mitKdu(gsa, gsaK, kdu);
     }
     // Bildung und Teilhabe gibt es auf beiden Wegen (§ 6b BKGG, § 28 SGB II): Einstufung vor dem Kappen bei unklarem Weg
-    const but = bildungTeilhabe(h, wg, kz, gg, hlu);
+    // Fehlt eine Angabe (z. B. Vermögen), steht die auslösende Karte am Ende nur auf „möglich“ (angabeFehlt). Dann darf die Folgekarte nicht
+    // „bekommst du“ zusagen (Fund 18.12.2026, Fehlerart „Folgekarte sagt mehr zu als ihre Grundlage“, Test [folgekarte]).
+    const offen = (r) => (r && angabeFehlt(h)(r) !== r ? Object.assign({}, r, { level: 'vielleicht' }) : r);
+    const but = bildungTeilhabe(h, offen(wg), offen(kz), offen(gg), offen(hlu));
     const wege = h.ohneWege ? null : wegeAnwenden(h, wg, kz, gg, gsa, lagen, lagenR);
     wgBezugAnwenden(h, [gg, gsa, hlu]);
     kizBezugAnwenden(h, gg, ggBasis, wgBasis, hK);
@@ -3865,7 +3882,7 @@ const Rules = (function () {
     const babK = bab(h);
     const results = [kg, wg, kz, gg, but, uvg, gsa, hlu, baf, pf,
       a1, krg, eg, mutterschaftsgeld(h), kinderkrankengeld(h), hzp, landespflegegeld(h), asylbewerber(h), kindergeldBeh(h), erwerbsminderungsrente(h), schwerbRente(h), eingliederungshilfe(h), pauschbetrag(h), ausweis(h), blindengeld(h), blh,
-      pflegeplus(h), budgetArbeit(h), rundfunk(h, gg, gsa, { hzp, blh, baf, bab: babK, hlu }), zuzahlung(h), babK, wbs(h)].map(angabeFehlt(h)).map((x, i) => ({ ...x, name: NAMES[x.id], order: i, steps: x.id === 'krankengeld' && h.heute >= 2027 ? { ...STEPS.krankengeld, tip: 's.krankengeld.tip27' } : STEPS[x.id], recht: RECHT[x.id] }));
+      pflegeplus(h), budgetArbeit(h), rundfunk(h, offen(gg), offen(gsa), { hzp, blh, baf, bab: babK, hlu: offen(hlu) }), zuzahlung(h), babK, wbs(h)].map(angabeFehlt(h)).map((x, i) => ({ ...x, name: NAMES[x.id], order: i, steps: x.id === 'krankengeld' && h.heute >= 2027 ? { ...STEPS.krankengeld, tip: 's.krankengeld.tip27' } : STEPS[x.id], recht: RECHT[x.id] }));
     heimAnwenden(h, results);
     // Beträge der Wege aus den Karten, wie sie angezeigt werden: Ersetzt „Angaben fehlen noch“ eine Karte (angabeFehlt), zählt ihr
     // früherer Betrag nicht mehr (Kopfsatz und Karten dürfen sich nicht widersprechen; UX-Benchmark 1.12.2026, Nr. 2)
@@ -3879,6 +3896,7 @@ const Rules = (function () {
     einmalHinweise(h, results);
     kartenHinweise(h, results);
     besondere(h, results);
+    folgekarteBut(results);
     // Nebensätze, die „Hilfe zum Lebensunterhalt“ nennen, verweisen auf die eigene Karte, wenn diese „möglich“ oder besser ist
     if (hlu.level === 'ja' || hlu.level === 'vielleicht' || hlu.level === 'na') {
       results.forEach((r) => {
