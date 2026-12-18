@@ -513,7 +513,7 @@
   "verm.hint": "Hesaplar, tasarruf hesapları ve menkul kıymetler toplamı. Kendi eviniz ve arabanız hariç.",
   "vg.auto.sprung": "Cihaz saati son açılıştan bir yıldan fazla ileri. Tarih doğru mu? O zaman süresi dolan dosyaları şimdi silin. „İptal“ ile hiçbir şey silinmez.",
   "vg.bitte": "Lütfen bekleyin …",
-  "vg.fehler.speicher": "Şu anda kaydetme mümkün değil (bellek dolu veya kilitli). Bilgileriniz yalnızca uygulamayı kapatana kadar geçerli.",
+  "vg.fehler.speicher": "Değişiklikleriniz kaydedilemedi (bellek dolu veya kilitli). Lütfen uygulamayı kapatmayın ve „Tekrar dene“ye dokunun. O zamana kadar bilgiler yalnızca burada açık.",
   "vg.lesefehler": "Bilgileriniz şu anda okunamıyor. Cihazın kilidini açın ve SoLo'yu yeniden açın. O zamana kadar SoLo hiçbir şey kaydetmez, böylece hiçbir şey kaybolmaz.",
   "vg.nameFehlt": "Lütfen kısa bir ad girin.",
   "vg.neu.t": "Yeni dosya boş başlar. Önceki bilgileriniz kayıtlı kalır.",

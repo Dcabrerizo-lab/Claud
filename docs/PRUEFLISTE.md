@@ -1150,6 +1150,7 @@ Betrifft SoLo Start. Tests: test/test-kette-bild-*.js mit test/kette-bild/hilfe.
 | Kein falscher Rechtsbehelf aus dem vorigen Brief: Widerspruchsbescheid (Klage) → Vorgang wechseln → neuer Bescheid über „Meine Anträge“ (nur Datum) zeigt „Widerspruch bis …“; „Alles leeren“ setzt die Art aller Briefe zurück | ✓ | `kette-bild-bescheid-rb` |
 | Vorgänge-Tresor an den Rändern: Löschen (Klartext nur vom geöffneten Vorgang), PIN-Öffnen nicht gesperrter/unbekannter/offener Vorgänge, Sperre aufheben, Geräte-PIN nie Klartext, Uhrsprung beim Start nur mit Rückfrage | ✓ | `kette-vorgaenge-schnittstelle` |
 | Vorgänge-Tresor, weitere Ränder: mit Geräte-PIN bleibt der Zeitpunkt des letzten Öffnens gespeichert (Uhrsprung um 2 Jahre löscht nicht ohne PIN; echter Ablauf schon), Verschlüsseln scheitert beim PIN-Setzen → false und kein Datenverlust, „PIN aus“ setzt Fehlversuche zurück, Wartezeit hält auch bei vorgestellter Geräteuhr, unverändertes Setzen ist kein Fehler, unbekannten/geöffneten Vorgang öffnen → false, Weitergabe ohne Daten → nichts angelegt | ✓ | `kette-vorgaenge-raender` |
+| Speichern scheitert (Verschlüsseln, Gerätespeicher voll/gesperrt) bei geöffnetem und beim Wechsel geschlossenem gesperrten Vorgang, mit Geräte-PIN und ohne PIN: neuer Stand bleibt erhalten (auch beim Wiederöffnen vor dem Nachholen), deutliche Meldung mit „Erneut versuchen“, Nachholen gelingt, nach Neustart da; Sperren lädt nicht neu, solange ungesichert, und sperrt danach | ✓ | `vorgang-speichern` |
 | Empfangene Weitergabe-Daten an den Grenzen (Tiefe 8, Liste 2000, 300 Schlüssel, Text 5000/20 000, endliche Zahlen, harmlose Schlüssel); Ziffern-PIN ohne Verzerrung | ✓ | `kette-weitergabe-regeln` |
 | Weitergabe-Empfang an den Rändern: Teile-Auswahl ohne Absturz, QR-Code nur aus Text, Foto-Scan nur mit Scanner, jede Fehlersituation mit Meldung, echter Code startet das Einlesen, überholte Versuche melden nichts | ✓ | `kette-weitergabe-empfang` |
 | Werte aus einem Foto: außerhalb üblicher Spannen, Summe passt nicht (Sofortzuschlag-Vielfache passen), unsicher gelesene Wörter, Datum Zukunft/älter als 3 Jahre, Nebenkosten über 12 Monate → „Schwer zu lesen“; stimmige Werte → nichts markiert | ✓ | `kette-bild-bescheid-plaus` |
@@ -1389,6 +1390,13 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | A3: Wohngeld 2027 im Check – „Stand 2026“ an Grenze und Mietenstufe, Hinweis auch bei „eher nicht“ wegen Einkommens, kein „Grenzbereich“-Text bei früherem „wahrscheinlich“, Vorab-Hinweis ab Dezember 2026 für Anträge, die erst 2027 entschieden werden (§ 41 Abs. 1 WoGG), kein Vorrang im Wege-Vergleich aus alten Wohngeldwerten; Texte 13 Sprachen und Einfach | ◐ | `wg-reform27-check` |
 | A4: Quellen – Inkrafttreten Art. 3 (Synopse etwa S. 82), S. 91 Wegfall § 42e WoGG und Landkreis Landsberg am Lech Stufe IV statt V (Stadt bleibt VI), Klimakomponente in Anlage 1 (§ 12 Abs. 7 WoGG gestrichen); Seitenzahlen laut Abruf, am PDF gegenzulesen (`docs/GESETZES-WAECHTER.md`) | ◐ | `wg-reform27-check` |
 
+## Prüfer-Fund PR #379 (15.12.2026): Speichern und Sperren (Marken `vorgang-speichern-async`, `vorgang-sperre-ungesichert`)
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Ernst 1: ohne App-PIN kein „gesichert“, wenn ein Datenschlüssel asynchron scheitert und lotse.vorgaenge gelingt (Fehlerzähler, Entscheidung mit aktuellem Stand); Nachholen schreibt den Stand | ✓ | `vorgang-speichern-async` |
+| Ernst 2 (Datenschutz): Sperren auch bei ungesicherten Angaben sofort ohne Neuladen – Sperrbildschirm über der Oberfläche, Entsperren nur mit PIN-Prüfung, einzeln gesperrter Vorgang sofort geschlossen, Ansicht für Ratsuchende ohne fremden Vorgang; klein: Sperre-Aufheben während des Nachholens, Löschen, „Alles löschen“, Meldung nicht neu gebaut | ✓ | `vorgang-sperre-ungesichert` |
+| Ernst 3 (18.12.2026): „PIN vergessen → Alles löschen“ auf der Sperre bei ungesicherten Angaben nimmt die Sperre weg (vorher Sackgasse: PIN gelöscht, Sperre blieb) | ✓ | `vorgang-sperre-vergessen` |
 ## Prüfrunde 6 (15.12.2026): Funde und Fehlerarten (Marken `fri-wort`, `sperre-sprache`, `fri-aendern-wirkt`)
 
 | Regel | Stand | Testmarke |

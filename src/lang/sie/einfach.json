@@ -473,7 +473,7 @@
   "vg.auto.sprung": "Die Uhr vom Gerät ist mehr als ein Jahr weiter als beim letzten Öffnen. Stimmt das Datum? Dann löschen Sie jetzt die alten Vorgänge. Bei „Abbrechen“ löscht die App nichts.",
   "vg.auto.t": "Bei jedem Vorgang steht das Datum. Nach diesem Datum löscht die App den Vorgang. Das passiert, wenn Sie die App das nächste Mal öffnen.",
   "vg.auto.unter": "Vorgänge löschen, die Sie länger nicht geändert haben",
-  "vg.fehler.speicher": "Speichern geht gerade nicht. Der Speicher ist voll oder gesperrt. Ihre Angaben sind weg, wenn Sie die App schließen.",
+  "vg.fehler.speicher": "Ihre Änderungen sind noch nicht gespeichert. Der Speicher ist voll oder gesperrt. Bitte schließen Sie die App nicht. Tippen Sie auf „Erneut versuchen“.",
   "vg.lesefehler": "SoLo kann Ihre Angaben gerade nicht lesen. Entsperren Sie Ihr Handy. Öffnen Sie SoLo dann noch einmal. Bis dahin speichert SoLo nichts. So geht nichts verloren.",
   "vg.name.hint": "Schreiben Sie nur einen kurzen Namen, keinen ganzen Namen. Zum Beispiel „Familie M.“",
   "vg.nameFehlt": "Bitte schreiben Sie einen kurzen Namen.",
