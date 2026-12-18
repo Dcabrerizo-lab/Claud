@@ -1403,4 +1403,6 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 |---|---|---|
 | Fund 1 (ernst): Weg „Anderer Brief“ – Einspruchsentscheidung (auch Finanzamt) wird als Klage gegen die Einspruchsentscheidung gespeichert, nicht als Einspruch („Einspruchsentscheidung“ ist kein Einspruch); Familienkasse mit Einspruch ohne das Wort Kindergeld ist Kindergeld nach der AO; „Klage … Ein Widerspruch ist nicht zulässig“ → Klage; Kindergeld nach dem BKGG mit Widerspruch → Widerspruch (§ 15 BKGG); Wohngeld Bayern „entweder Widerspruch oder Klage“ → Widerspruch. Kopf und Speicher je Brief gegen eine erwartete Art | ✓ | `fri-wort` |
 | Weitergabe an ältere Fassungen: Rückfall art 'wid'/stelle 'andere' + art2/stelle2; unbekannte Arten mit gültigem Ende als feste Frist | ✓ | `fri-wort-alt` |
+| Prüfrunde 7 F1: Rückfall auf jedem Export-Weg (ganzer Vorgang beide Richtungen, ausgewählte Teile, QR-Probe) | ✓ | `fri-wort-alt` |
+| Prüfrunde 7 F4: „Anderer Code“/geänderte Auswahl verwirft QR-Code und Datei aus dem alten Stand | ✓ | `wg-code-neu` |
 | Hinweis am Feld „Brief bekommen am“; laufende Wartemeldung des Sperrbildschirms beim Sprachwechsel neu beschriftet | ✓ | `fri-aendern-wirkt`, `sperre-sprache` |

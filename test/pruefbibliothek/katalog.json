@@ -5663,9 +5663,29 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "wg-code-neu",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe: „Anderer Code“ oder geänderte Auswahl, während QR-Code oder Datei entsteht bzw. schon gezeigt wird → alter Stand wird verworfen (nie Code und QR-Code, die nicht zusammenpassen, nie Abgewähltes)",
+   "herkunft": "Prüfrunde 7 F4 (15.12.2026), umgesetzt 18.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-dom.js#wg-code-neu",
+    "test/test-kette-async-wechsel.js#wg-code-neu"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "fr-wort-alt",
    "bereich": "Brief/Fristen",
-   "pruefung": "Weitergabe an ältere Fassungen: Fristen mit neuen Arten (Einspruch, Klage gegen Einspruchsentscheidung, Klage ohne Vorverfahren) gehen mit Rückfall art 'wid'/stelle 'andere' und art2/stelle2; simulierter alter Import behält die Frist mit gleichem Ende, neuer Import zeigt das richtige Wort; unbekannte Art mit gültigem Ende bleibt als feste Frist; alte Arten unverändert",
+   "pruefung": "Weitergabe an ältere Fassungen: Fristen mit neuen Arten (Einspruch, Klage gegen Einspruchsentscheidung, Klage ohne Vorverfahren) gehen mit Rückfall art 'wid'/stelle 'andere' und art2/stelle2; simulierter alter Import behält die Frist mit gleichem Ende, neuer Import zeigt das richtige Wort; unbekannte Art mit gültigem Ende bleibt als feste Frist; alte Arten unverändert; auf jedem Export-Weg (ganzer Vorgang beide Richtungen, ausgewählte Teile, QR-Probe)",
    "herkunft": "Fable-Nachprüfung PR #377 (15.12.2026), Entscheidung „sicherer Weg“",
    "art": "automatisch",
    "risiko": "hoch",

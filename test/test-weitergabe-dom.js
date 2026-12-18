@@ -81,6 +81,16 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   // Anderer Code
   $('kwPinNeu').click();
   check('„Anderer Code“: neuer Code, Fokus bleibt auf dem Knopf', $('kwPin').textContent !== pinB && W.codeOk($('kwPin').textContent) && d.activeElement === $('kwPinNeu'));
+  // Prüfrunde 7 F4 [wg-code-neu]: „Anderer Code“ oder geänderte Auswahl, während QR-Code/Datei entsteht → der alte Stand erscheint nicht mehr
+  for (const [was, stoeren] of [['Anderer Code', () => $('kwPinNeu').click()], ['Auswahl geändert', () => { const c = d.querySelector('#kbHilfen input[data-kb]'); c.checked = !c.checked; fire(w, c, 'change'); c.checked = !c.checked; fire(w, c, 'change'); }]]) {
+    const lauf = w.Klient.qrZeigen(); stoeren();
+    check('[wg-code-neu] ' + was + ' während der QR-Code entsteht: alter QR-Code verworfen', (await lauf) === false && $('kwQr').hidden && !$('kwQr').querySelector('svg'));
+    A.aus.geteilt = null; const lauf2 = w.Klient.dateiTeilen(); stoeren();
+    check('[wg-code-neu] ' + was + ' während die Datei entsteht: alte Datei nicht geteilt', (await lauf2) === false && A.aus.geteilt === null);
+    check('[wg-code-neu] Gegenprobe ' + was + ': ungestört erscheint der QR-Code', (await w.Klient.qrZeigen()) === true && !$('kwQr').hidden);
+    stoeren();
+    check('[wg-code-neu] ' + was + ' bei gezeigtem QR-Code: alter QR-Code weg', $('kwQr').hidden && !$('kwQr').querySelector('svg'));
+  }
   // Alte Datei ohne PIN (bis SoLo 1.10): für den Test beim Klienten unten (Blatt + Fristen)
   const dateiOhne = W.datei(await W._packenAlt(ib, null));
   check('Alte SoLo-Datei ohne PIN: keine Abfrage nötig', !W.brauchtPin(W.ausDatei(dateiOhne)));

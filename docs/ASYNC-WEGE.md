@@ -36,7 +36,7 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Weg | Datei | Warum kein spätes Ergebnis im neuen Vorgang |
 |---|---|---|
 | Von der Beratung bekommen: Datei/QR entschlüsseln | src/weitergabe.js | `Weitergabe.importLeeren` beim Wechsel verwirft ein laufendes Entschlüsseln ([kette-weitergabe-empfang]) |
-| Für die ratsuchende Person zusammenstellen (Beratung): QR-Code, SoLo-Datei, HTML-Blatt | src/klient.js | `schliessen` beim Wechsel leert den Kasten; der QR wird in den alten (entfernten) Kasten geschrieben. Eine schon angestoßene Datei des vorigen Vorgangs kann noch zum Teilen angeboten werden (von der Beratung selbst ausgelöst) |
+| Für die ratsuchende Person zusammenstellen (Beratung): QR-Code, SoLo-Datei, HTML-Blatt | src/klient.js | Laufzähler `kwGen` (zählt bei Wechsel, geänderter Auswahl, „Anderer Code“): ein QR-Code oder eine Datei aus einem älteren Stand wird verworfen ([wg-code-neu]) |
 | Prüfung „passt in einen QR-Code“ (Beratung und Ratsuchende) | src/klient.js | Laufzähler `qrLauf` / `rs.lauf`, nur Knopfdarstellung |
 | PDF und Teilen: Antragsmappe, Schreiben, Ergebnisblatt | src/app.js | nur Meldung „gespeichert“/Fehler; Inhalt ist der beim Tippen gewählte |
 | Kopieren in die Zwischenablage | src/app.js, erweiterungen/vorschau.js, erweiterungen/kostensenkung.js | nur Meldung „kopiert“ |

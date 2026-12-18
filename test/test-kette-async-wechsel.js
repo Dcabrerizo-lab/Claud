@@ -179,6 +179,9 @@ const WEGE = [
     const qr = A.$('kwAusQr'), code2 = A.txt('kwAusCode');
     check('Zuklappen während der QR-Code entsteht: nach dem Aufklappen kein spätes Ergebnis (kein alter QR-Code, keine Meldung dazu)', !qrErgebnis(), [qr && qr.innerHTML.slice(0, 80), A.txt('kwAusMsg')]);
     check('Zuklappen: neuer Weitergabe-Code', !!code1 && !!code2 && code1 !== code2, [code1, code2]);
+    // Prüfrunde 7 F4 [wg-code-neu]: „Neuer Code“, während der QR-Code entsteht → kein QR-Code mit dem alten Code
+    await bis(qrFrei, 3000); A.klick('kwAusQrBtn'); A.klick('kwAusCodeNeu'); await warte(600);
+    check('[wg-code-neu] Neuer Code während der QR-Code entsteht: kein spätes Ergebnis mit altem Code', !qrErgebnis() && A.txt('kwAusCode') !== code2, A.txt('kwAusMsg'));
     // zweiter Vorgang mit Angaben, dann zurück zum ersten; Kasten bleibt beim Wechsel aufgeklappt
     const erster = A.w.__solo.vgListe()[0].id;
     A.w.__solo.vgAnlegen('Fall F'); await warte(60);

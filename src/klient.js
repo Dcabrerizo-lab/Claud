@@ -263,10 +263,15 @@ var Klient = (function () {
   }
   // Statistik ohne Namen (Monatssummen) (src/statistik.js): Weitergabe an Ratsuchende, je Vorgang und Weg einmal je Sitzung (zählt nur, wenn eingeschaltet)
   function statZaehlen(code) { try { if (typeof Statistik !== 'undefined') Statistik.zaehle('weitergabe', code, { einmal: true }); } catch (e) {} }
+  // kwGen: zählt bei jeder Änderung der Auswahl, bei „Anderer Code“ und beim Neuzeichnen (qrPruefen). Ein QR-Code oder eine Datei aus einem
+  // älteren Stand wird verworfen – sonst passte er nicht zum angezeigten Code oder enthielte Abgewähltes (Prüfrunde 7 F4, Test [wg-code-neu])
+  var kwGen = 0;
   function qrZeigen() {
     var box = $('kwQr'); if (!box) return Promise.resolve(false);
     box.textContent = ''; box.hidden = true;
+    var gen = kwGen;
     return codeBauen().then(function (code) {
+      if (gen !== kwGen || !offen) return false;
       var svg = W().qrSvg(document, code, t('kw.qr.label'));
       if (!svg) { kwMsg(t('kw.f.qrGross')); return false; }
       box.appendChild(svg);
@@ -276,22 +281,25 @@ var Klient = (function () {
       box.hidden = false; kwMsg('');
       statZaehlen('qr-aus');
       return true;
-    }, function (e) { kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
+    }, function (e) { if (gen !== kwGen) return false; kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
   }
   function dateiTeilen() {
     var box = $('kwQr'); if (box) { box.textContent = ''; box.hidden = true; }
+    var gen = kwGen;
     return codeBauen().then(function (code) {
+      if (gen !== kwGen || !offen) return false;
       var name = 'SoLo-' + (modus === 'vorgang' ? 'Vorgang' : 'Unterlagen') + '.solo';
       kwMsg('');
       statZaehlen('datei-aus');
       return dateiAusgeben(name, W().datei(code), 'text/plain', $('kwMsg'));
-    }, function (e) { kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
+    }, function (e) { if (gen !== kwGen) return false; kwMsg(t(e && e.art === 'leer' ? 'kb.leer' : FEHLER[e && e.art] || 'kw.f.technik')); return false; });
   }
   // Vorab prüfen, ob der Inhalt in einen QR-Code passt (UX-Audit D #8: nicht erst nach dem Tippen „Zu groß“ melden).
   // Unverschlüsselt nur zur Probe packen (keine Schlüsselableitung, schnell, wird nie weitergegeben) und Platz für Salz, IV und Prüfsumme (44 Byte ≈ 60 Zeichen) dazurechnen.
   // Passt es nicht: Hinweis vorher, „Als SoLo-Datei teilen“ wird Hauptknopf, „QR-Code zeigen“ bleibt tippbar (prüft beim Tippen erneut).
   var qrLauf = 0, qrUhr = null;
   function qrPruefen() {
+    kwGen++; var alt = $('kwQr'); if (alt) { alt.textContent = ''; alt.hidden = true; } kwMsg(''); // gezeigter QR-Code gehört zum alten Stand
     if (qrUhr) clearTimeout(qrUhr);
     qrUhr = setTimeout(qrPruefenJetzt, 200);
   }
@@ -458,8 +466,8 @@ var Klient = (function () {
       mitU.forEach(function (x) { haken(g2, 'u', x.id, x.name + ' (' + x.items.length + ')'); });
       var fb = el('div', 'field kb-bis'), bl = el('label', null, t('kb.bis')), bi = el('input');
       bi.type = 'date'; bi.id = 'kbBis'; bi.value = bis; bl.setAttribute('for', 'kbBis');
-      bi.addEventListener('input', function () { bis = /^\d{4}-\d{2}-\d{2}$/.test(bi.value) ? bi.value : ''; blattZeichnen(); });
-      bi.addEventListener('change', function () { bis = /^\d{4}-\d{2}-\d{2}$/.test(bi.value) ? bi.value : ''; blattZeichnen(); });
+      bi.addEventListener('input', function () { bis = /^\d{4}-\d{2}-\d{2}$/.test(bi.value) ? bi.value : ''; blattZeichnen(); qrPruefen(); });
+      bi.addEventListener('change', function () { bis = /^\d{4}-\d{2}-\d{2}$/.test(bi.value) ? bi.value : ''; blattZeichnen(); qrPruefen(); });
       fb.appendChild(bl); fb.appendChild(bi); g2.appendChild(fb);
     }
     if (b.fristen.length) { var g3 = gruppe(wrap, 'kb.teil.fristen', 'kbFristen'); b.fristen.forEach(function (x) { haken(g3, 'f', x.id, x.text); }); }
@@ -497,7 +505,7 @@ var Klient = (function () {
     if (det.hidden || !det.open) { if (det.hidden) det.open = false; rs.pin = ''; return; }
     if (!rs.pin) rs.pin = W().codeVorschlag();
     if (a && a.name) { var vp = el('p', 'kw-aus-vg'); vp.appendChild(document.createTextNode(t('kw.aus.vg') + ' ')); vp.appendChild(el('b', null, a.name)); box.appendChild(vp); }
-    teileHaken(box, daten, rs.wahl, 'kwAusT-', t('kw.aus.teile'), function () { rsQrWeg(); rsMsg(''); rsPruefen(); });
+    teileHaken(box, daten, rs.wahl, 'kwAusT-', t('kw.aus.teile'), function () { rs.gen++; rsQrWeg(); rsMsg(''); rsPruefen(); });
     var zv = el('p', 'warn kw-qr-zuviel', t('kw.aus.zuViel')); zv.id = 'kwAusZuViel'; zv.hidden = true; box.appendChild(zv);
     var de = el('p', 'notice kw-aus-de', t('kw.aus.de')); de.id = 'kwAusDe'; box.appendChild(de);
     var pz = el('div', 'kw-pin'), pp = el('p', 'kw-pinwert');
@@ -505,7 +513,7 @@ var Klient = (function () {
     var cb = el('b', 'kw-code', rs.pin); cb.id = 'kwAusCode'; cb.setAttribute('dir', 'ltr'); pp.appendChild(cb); pz.appendChild(pp);
     pz.appendChild(el('p', 'small', t('kw.aus.code')));
     var nb = el('button', 'linkbtn', t('kw.code.neu')); nb.type = 'button'; nb.id = 'kwAusCodeNeu';
-    nb.addEventListener('click', function () { rs.pin = W().codeVorschlag(); rsQrWeg(); var c = $('kwAusCode'); if (c) c.textContent = rs.pin; nb.focus(); });
+    nb.addEventListener('click', function () { rs.gen++; rs.pin = W().codeVorschlag(); rsQrWeg(); rsMsg(''); var c = $('kwAusCode'); if (c) c.textContent = rs.pin; nb.focus(); });
     pz.appendChild(nb); box.appendChild(pz);
     var btns = el('div', 'btns');
     var q = el('button', 'btn', t('kw.qr')); q.type = 'button'; q.id = 'kwAusQrBtn'; q.addEventListener('click', rsQr);
