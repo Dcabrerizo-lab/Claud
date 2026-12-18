@@ -7,6 +7,9 @@ let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [testguete]', name, x === undefined ? '' : JSON.stringify(x)); } };
 // Der Wächter erkennt jede Art (Gegenprobe: eingebauter Fehler wird gefunden)
 ck('Zufall erkannt', T.zaehlen('const x = Math.random();').zufall === 1); // testguete: ok Selbsttest des Wächters
+ck('Generator mit kurzer Folge erkannt', T.zaehlen('s = (s * 1103515245 + 12345) % 2147483648;').kurzfolge === 1); // testguete: ok Selbsttest des Wächters
+ck('gemeinsamer Generator ist erlaubt', T.zaehlen('s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff;').kurzfolge === 0); // testguete: ok Selbsttest des Wächters
+ck('Generator mit kurzer Folge ist immer rot', T.pruefen({ 'a.js': { zufall: 0, kurzfolge: 1, datum: 0, warten: 0 } }, {}).fehler.length === 1);
 ck('echtes Datum erkannt', T.zaehlen('const h = new Date();\nconst t = Date.now();').datum === 2); // testguete: ok Selbsttest des Wächters
 ck('feste Wartezeit erkannt', T.zaehlen('await page.waitForTimeout(500);\nawait new Promise((r) => setTimeout(r, 1500));').warten === 2); // testguete: ok Selbsttest des Wächters
 ck('festes Datum ist erlaubt', T.zaehlen("const h = new Date('2026-12-18');").datum === 0); // testguete: ok Selbsttest des Wächters

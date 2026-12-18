@@ -26,7 +26,7 @@ for (const [p, sae, soll] of [[0, true, 2], [12, true, 2], [12.49, true, 2], [12
 
 // 2) Echte Rechnung: viele zufällige Gutachten (fester Startwert), je als Säugling (8 Monate) und als älteres Kind/Erwachsener
 let seed = 14122026;
-const zufall = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+const zufall = () => { seed = require('./zufall.js').lcg(seed); return seed / 2147483648; };
 const HFG = ['5.13', '5.14', '5.K'];
 const gesehen = { sae: new Set(), alt: new Set() };
 const texteAlle = [];

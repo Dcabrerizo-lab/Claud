@@ -3854,7 +3854,10 @@ const Rules = (function () {
       lagenR.push(gsaK.lage); hlu = mitKdu(hlu, hilfeLebensunterhalt(hKdu, gsaK), kdu); gsa = mitKdu(gsa, gsaK, kdu);
     }
     // Bildung und Teilhabe gibt es auf beiden Wegen (§ 6b BKGG, § 28 SGB II): Einstufung vor dem Kappen bei unklarem Weg
-    const but = bildungTeilhabe(h, wg, kz, gg, hlu);
+    // Fehlt eine Angabe (z. B. Vermögen), steht die auslösende Karte am Ende nur auf „möglich“ (angabeFehlt). Dann darf die Folgekarte nicht
+    // „bekommst du“ zusagen (Fund 18.12.2026, Fehlerart „Folgekarte sagt mehr zu als ihre Grundlage“, Test [folgekarte]).
+    const offen = (r) => (r && angabeFehlt(h)(r) !== r ? Object.assign({}, r, { level: 'vielleicht' }) : r);
+    const but = bildungTeilhabe(h, offen(wg), offen(kz), offen(gg), offen(hlu));
     const wege = h.ohneWege ? null : wegeAnwenden(h, wg, kz, gg, gsa, lagen, lagenR);
     wgBezugAnwenden(h, [gg, gsa, hlu]);
     kizBezugAnwenden(h, gg, ggBasis, wgBasis, hK);

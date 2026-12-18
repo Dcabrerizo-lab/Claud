@@ -77,8 +77,7 @@ ck('[rate] Aufteilung auf ganze Euro abgerundet, Summe nie über der Rate', r1.r
 ck('[rate] nur eine Schuld mit Betrag: keine Aufteilung', RE(200000, 150000, [L3[0], L3[3], L3[4]]).teile.length === 0);
 ck('[rate] keine Rate: auch keine Aufteilung', RE(100000, 120000, L3).teile.length === 0);
 let alleRate = true;
-let zseed = Number(process.env.ZUFALL_SEED) || 20261218; // fester Zufall: Fehler mit derselben Zahl wiederholbar
-const zrnd = () => { zseed = (zseed * 1103515245 + 12345) % 2147483648; return zseed / 2147483648; };
+const zrnd = require('./zufall.js').zufall(Number(process.env.ZUFALL_SEED) || 20261218); // fester Zufall: Fehler mit derselben Zahl wiederholbar
 for (let i = 0; i < 2000 && alleRate; i++) {
   const ein = 1 + Math.floor(zrnd() * 600000), aus = Math.floor(zrnd() * 600000), x = RE(ein, aus);
   const soll = Math.floor((ein - aus - Math.max(Math.ceil(ein / 10), 5000)) / 500) * 500;

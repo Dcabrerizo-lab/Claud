@@ -127,8 +127,7 @@ ck('Jahresübersicht (PDF): Titel, unter 3, Geräte', pdf.includes('Jahresübers
   ck('[stat-rueckrechnung] Jahresübersicht genauso', pr.includes('Kinderzuschlag: mindestens 11 im Jahr') && !pr.includes(': 11 im Jahr'));
   // Gegenprobe: für jeden unterdrückten Monat sind 1 und 2 mit allen angezeigten Werten vereinbar
   let lecks = 0;
-  let zseed = Number(process.env.ZUFALL_SEED) || 20261218; // fester Zufall: wiederholbar
-  const zrnd = () => { zseed = (zseed * 1103515245 + 12345) % 2147483648; return zseed / 2147483648; };
+  const zrnd = require('./zufall.js').zufall(Number(process.env.ZUFALL_SEED) || 20261218); // fester Zufall: wiederholbar
   for (let i = 0; i < 2000; i++) {
     const mon = Array.from({ length: 12 }, () => { const r = zrnd(); return r < 0.5 ? 0 : r < 0.7 ? 1 + Math.floor(zrnd() * 2) : 3 + Math.floor(zrnd() * 20); });
     const row = { monate: mon, jahr: mon.reduce((a, b) => a + b, 0) }, zeig = S.jahrAnzeige(row);

@@ -51,7 +51,7 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
 
   // ---------- 4. Regeln: leere Antwort bei „Genauer rechnen“ = vorsichtige Seite ----------
   let seed = 4711;
-  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const rnd = () => { seed = require('./zufall.js').lcg(seed); return seed / 2147483648; };
   const pick = (a) => a[Math.floor(rnd() * a.length)];
   // Nur die Fragen, die der kurze Kern wirklich zurückstellt (tief in src/schritte.js), und nur dort, wo die App sie stellt (wenn).
   // Unabhängige Prüfung 01.12.2026: Bis dahin bekamen die Regeln hier nur die Formularfelder ek1Art/ek1Brutto/ek1Netto, die Rules.evaluate nicht
@@ -78,6 +78,10 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
   const hi = (r) => { const t = r.tx.find((x) => /^schaetz\.(eins|spanne|bis|mind)$/.test(x[0])); if (!t) return null; return t[0] === 'schaetz.spanne' || t[0] === 'schaetz.bis' ? t[1].b.eur : t[1].a.eur; };
   const lo = (r) => { const t = r.tx.find((x) => /^schaetz\.(eins|spanne|mind)$/.test(x[0])); return t ? t[1].a.eur : null; };
   const schlechter = {}, kleiner = {}, gegen = {};
+  const WEG = (r) => r.tx.some((z) => /^(weg\.unklar$|wohngeld\.verzicht)/.test(z[0]));
+  const tausch = (a, b, ids) => ids.some((id) => WEG(b.find((z) => z.id === id)) && !WEG(a.find((z) => z.id === id))) &&
+    ['wohngeld', 'gsa'].some((id) => { const r = a.find((z) => z.id === id), q = b.find((z) => z.id === id); return O[q.level] < O[r.level] || (hi(q) || 0) > (hi(r) || 0) || (lo(q) || 0) > (lo(r) || 0) || WEG(q); });
+  let getauscht = 0;
   let mitEinkommen = 0;
   for (let i = 0; i < 1500; i++) {
     const adults = pick([1, 2]), kids = pick([0, 1, 2, 3]);
@@ -98,7 +102,9 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
       const b = Rules.evaluate(Object.assign({}, s, { [f]: v })).results;
       a.forEach((x) => {
         const y = b.find((z) => z.id === x.id);
-        if (O[x.level] < O[y.level]) schlechter[f + ' ' + x.id] = (schlechter[f + ' ' + x.id] || 0) + 1;
+        // Erlaubt ist nur ein Tausch: Mit der Angabe steigt eine andere Leistung (Grundrentenfreibetrag bei Wohngeld oder Grundsicherung im Alter),
+        // der Weg ist dann offen und die Karte nennt das (weg.unklar, wohngeld.verzicht…). Bildung und Teilhabe folgt diesen Karten.
+        if (O[x.level] < O[y.level]) { if (tausch(a, b, x.id === 'but' ? ['ggeld', 'wohngeld', 'kiz'] : [x.id])) getauscht++; else schlechter[f + ' ' + x.id] = (schlechter[f + ' ' + x.id] || 0) + 1; }
         const h1 = hi(x), h2 = hi(y), l1 = lo(x), l2 = lo(y);
         if ((h1 != null && h2 != null && h1 > h2 + 0.5) || (l1 != null && l2 != null && x.level === y.level && l1 > l2 + 0.5)) kleiner[f + ' ' + x.id] = (kleiner[f + ' ' + x.id] || 0) + 1;
       });
@@ -106,6 +112,7 @@ const sig = (s) => JSON.stringify(ev(s).results.map((r) => [r.id, r.level, r.hl,
   }
   check('Zufallshaushalte haben Einkommen (Test nicht leer: ' + mitEinkommen + ' von 1500)', mitEinkommen > 900);
   check('Gegenprobe: Heizkosten und Elterngeld-Art können das Ergebnis verschlechtern (deshalb Kernfragen, nicht „Genauer rechnen“)', gegen.heizkosten > 0 && gegen.egArt1 > 0, gegen);
+  check('Tausch zwischen Leistungen kommt vor, bleibt aber selten (' + getauscht + ' von 1500)', getauscht > 0 && getauscht < 15, getauscht);
   check('Fragen bei „Genauer rechnen“: mit Angabe keine Karte schlechter eingestuft als ohne', !Object.keys(schlechter).length, schlechter);
   check('Fragen bei „Genauer rechnen“: mit Angabe kein Betrag kleiner als ohne (erstes Ergebnis eher zu niedrig)', !Object.keys(kleiner).length, kleiner);
 

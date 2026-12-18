@@ -5701,6 +5701,27 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "id": "rg-folgekarte",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Folgekarte (Bildung und Teilhabe) sagt nie mehr zu als ihre Grundlage: fehlt z. B. das Vermögen, nur „möglich“",
+   "herkunft": "Fund 18.12.2026 über Testgüte (kurze Zufallsfolge in test-kurzcheck)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-folgekarte.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }
