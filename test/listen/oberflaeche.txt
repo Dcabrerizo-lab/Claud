@@ -89,6 +89,7 @@ node test/test-kette-widerspruch.js
 node test/test-kette-fristen.js
 node test/test-kette-fristen-raender.js
 node test/test-weitergabe-schema.js
+node test/test-weitergabe-werte.js
 node test/test-kette-klient.js
 node test/test-kette-bild-klient.js
 node test/test-kette-monatsfrist.js

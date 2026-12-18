@@ -91,6 +91,8 @@
   "kw.imp.nichts": "Nothing selected.",
   "kw.imp.f.format": "This is not a valid SoLo file.",
   "kw.imp.f.zuGross": "The file is too large.",
+  "kw.imp.f.neuer": "This comes from a newer version of SoLo. Please update SoLo and then open it again.",
+  "kw.imp.gekappt": "Some details were not possible as given and were adjusted or cleared. Please check: {teile}.",
   "kw.imp.f.speicher": "Saving is not possible right now. Is SoLo locked? Please unlock and try again.",
   "kb.s1": "1 · What will your client receive?",
   "kb.s2": "2 · How will you pass it on?",

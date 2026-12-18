@@ -7,6 +7,9 @@
 //      NUR als Hinweis für die Beratung (Entscheidung E1), die Empfänger-App stellt dadurch nichts um und rendert in ihrer eigenen Sprache.
 //   { s: 1, typ: 'auswahl', name, datum, blatt: { l, rtl, zwei, titel, kopf, abschnitte }, fristen?: { v: 1, e: [...] } }
 //      blatt = Daten des Blatts aus „Für Klient zusammenstellen“ (Textpaare, kein HTML, keine PDF); die App des Klienten zeichnet es neu.
+//   fv (optional) = Formatversion (Prüfrunde 7 F3); fehlt = 1. JEDE Änderung am Inhalt, die diese Fassung nicht lesen kann (neues Feld in FELDER,
+//      neue Teile, neue Arten …), erhöht FV: Apps ab dieser Fassung sagen dann „Bitte SoLo aktualisieren“ statt „keine gültige SoLo-Datei“.
+//      Solange FV = 1 ist, wird fv nicht geschrieben, denn Fassungen ohne fv (bis 1.11.1) lehnen unbekannte Felder ab. Test [wg-fv].
 // Kode: 'SOLO:' + base64url( [1 (Version), Merker (1 = komprimiert, 2 = verschlüsselt, 4 = mit Weitergabe-Code), (Salz 16, IV 12,) Daten] ).
 //   Seit Dezember 2026 (Benchmark Sicherheit, Punkt 2) ist jede neue Weitergabe verschlüsselt, und zwar mit einem zufälligen
 //   Weitergabe-Code statt einer kurzen PIN: 12 Zeichen aus 32 gut unterscheidbaren Zeichen (ohne 0, O, 1, I), also 60 Bit
@@ -26,6 +29,7 @@
 var Weitergabe = (function () {
   'use strict';
   var PREFIX = 'SOLO:';
+  var FV = 1; // Formatversion des Inhalts (siehe oben)
   // Krypto-Bausteine aus src/krypto.js (in der App davor eingebunden, in Node per require); Parameter dort, unverändert
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   var ITER = K.ITER, SALZ = K.SALZ, IV = K.IV;
@@ -141,11 +145,11 @@ var Weitergabe = (function () {
   function packenProbe(inhalt) { return packenIntern(inhalt, null, 0); }
   // art: 0 = offen, 2 = alte PIN (nur Tests: so sahen alte Dateien aus), 6 = Weitergabe-Code
   function packenIntern(inhalt, geheim, art) {
-    var sauber = pruefen(inhalt);
+    var sauber = pruefen(mitRueckfall(inhalt));
     if (!sauber) return Promise.reject(fehler('schema'));
     if (art === 2 && !pinOk(geheim)) return Promise.reject(fehler('pin'));
     if (art && !webCrypto()) return Promise.reject(fehler('technik'));
-    var roh = new TextEncoder().encode(JSON.stringify(sauber));
+    var roh = new TextEncoder().encode(JSON.stringify(FV > 1 ? Object.assign({ fv: FV }, sauber) : sauber));
     if (roh.length > MAX_INHALT) return Promise.reject(fehler('zuGross'));
     var z = kannKomprimieren() ? packenZ(roh).then(function (k) { return k.length < roh.length ? { d: k, z: true } : { d: roh, z: false }; }, function () { return { d: roh, z: false }; }) : Promise.resolve({ d: roh, z: false });
     return z.then(function (x) {
@@ -163,6 +167,7 @@ var Weitergabe = (function () {
     if (code.length > MAX_CODE) throw fehler('zuGross');
     if (code.indexOf(PREFIX) !== 0) throw fehler('format');
     var b = unb64url(code.slice(PREFIX.length));
+    if (b.length >= 3 && b[0] > 1 && b[0] < 16) throw fehler('neuer'); // Kode-Version einer neueren App (größere Werte: kein SoLo-Kode)
     if (b.length < 3 || b[0] !== 1 || (b[1] & ~7) || ((b[1] & 4) && !(b[1] & 2))) throw fehler('format');
     if ((b[1] & 2) && b.length < 2 + SALZ + IV + 17) throw fehler('format');
     return { b: b, z: !!(b[1] & 1), pin: !!(b[1] & 2), code: !!(b[1] & 4) };
@@ -171,7 +176,9 @@ var Weitergabe = (function () {
   // Was zum Öffnen nötig ist: 'code' (Weitergabe-Code, neu), 'pin' (alte Datei mit PIN) oder null (alte Datei ohne Verschlüsselung)
   function geheimArt(code) { try { var k = kopf(code); return k.code ? 'code' : k.pin ? 'pin' : null; } catch (e) { return null; } }
   function istCode(code) { try { kopf(code); return true; } catch (e) { return false; } }
-  // auspacken(code, pin) → Promise<geprüfter Inhalt>; Fehler mit .art: format, pin (PIN nötig), pinFalsch, zuGross, kaputt, schema, technik
+  function istNeuer(code) { try { kopf(code); return false; } catch (e) { return e.art === 'neuer'; } }
+  function zuNeu(v, max) { return typeof v === 'number' && v > max && v === Math.floor(v); }
+  // auspacken(code, pin) → Promise<geprüfter Inhalt>; Fehler mit .art: neuer (aus einer neueren SoLo-Version), format, pin (PIN nötig), pinFalsch, zuGross, kaputt, schema, technik
   function auspacken(code, pin) {
     var k;
     try { k = kopf(code); } catch (e) { return Promise.reject(e); }
@@ -192,6 +199,7 @@ var Weitergabe = (function () {
     }).then(function (d) {
       var o;
       try { o = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(d)); } catch (e) { throw fehler('kaputt'); }
+      if (istObj(o) && (zuNeu(o.fv, FV) || zuNeu(o.s, 1))) throw fehler('neuer'); // vor der strengen Prüfung: dort wären neue Felder nur „ungültig“
       var p = pruefen(o);
       if (!p) throw fehler('schema');
       return p;
@@ -207,6 +215,7 @@ var Weitergabe = (function () {
     var s = text.replace(/^﻿/, '').trim();
     if (s.indexOf(PREFIX) === 0) { kopf(s); return s; }
     var o; try { o = JSON.parse(s); } catch (e) { throw fehler('format'); }
+    if (istObj(o) && o.format === 'solo' && zuNeu(o.v, 1)) throw fehler('neuer');
     if (!istObj(o) || !nurFelder(o, ['format', 'v', 'code']) || o.format !== 'solo' || o.v !== 1) throw fehler('format');
     kopf(o.code);
     return o.code.trim();
@@ -242,6 +251,52 @@ var Weitergabe = (function () {
       if (k === 'bezug') return v == null || (istObj(v) && Object.keys(v).every(function (b) { return typeof v[b] === 'boolean'; }));
       return einfach(v);
     });
+  }
+  // ---------- Wertgrenzen des Leistungs-Checks (Prüfrunde 7 F2, Test [wg-kappen]) ----------
+  // stateOk prüft nur Form und Typ. Unmögliche Werte rechneten mit und konnten ein falsches „ja“ ergeben (−900 € Miete: Kinderzuschlag, unlesbares Brutto: Wohngeld).
+  // Hier dieselben Grenzen wie die Eingabefelder (src/schritte.js setze und FRAGEN, Formular in der App):
+  //  - unlesbar oder negativ → leer (gilt als „nicht angegeben“, höchstens „möglich“)
+  //  - Einkommen und Vermögen zu groß → Höchstwert, nicht leer: darf nie zu „fehlt“ und damit zu mehr Anspruch werden
+  //  - Ausgaben (Miete, Heizkosten, gezahlter Unterhalt) zu groß → leer: der Höchstwert ergäbe mehr Anspruch (Prüfer-Fund PR #388)
+  // Andere Auswahlwerte prüfen die Regeln selbst (unbekannt = nicht angegeben); die Einfachen Fragen lesen ihre Texte über Fmt.parse.
+  var MAX_MONAT = 1000000, MAX_WERT = 100000000; // € im Monat bzw. Vermögen/Auto: weit über jeder echten Eingabe (die Felder fragen bei hohen Beträgen nur nach)
+  var BETRAEGE = { haus: ['egVor', 'egNach'], arbeit: ['lohnVorher'], wohnen: ['miete', 'heizkosten'],
+    geld: ['ek1Brutto', 'ek1Netto', 'ek1bBetrag', 'ek2Brutto', 'ek2Netto', 'ek2bBetrag', 'brutto', 'brutto2', 'netto', 'zusatzRente', 'unterhalt', 'waisen', 'kindEink', 'uzBetrag', 'vermoegen', 'autoWert'] };
+  var AUSGABEN = ['miete', 'heizkosten', 'uzBetrag'];
+  // s = Angaben des Checks → { s: bereinigte Kopie, teile: Bereiche mit geänderten Werten (haus, gesund, arbeit, wohnen, geld) }. jahr: nur für Tests
+  function stateKappen(s, jahr) {
+    if (!istObj(s)) return { s: s, teile: [] };
+    var r = Object.assign({}, s), an = {};
+    var setze = function (k, v, teil) { r[k] = v; an[teil] = true; };
+    var da = function (k) { return Object.prototype.hasOwnProperty.call(r, k) && r[k] !== '' && r[k] != null; };
+    var ganz = function (k, min, max) { // Zähler: ganze Zahl in den Grenzen; nur andere Schreibweise ('2' statt 2) ist keine Änderung
+      var z = typeof r[k] === 'boolean' ? NaN : Number(r[k]), v = isFinite(z) ? Math.max(min, Math.min(max, Math.floor(z))) : min;
+      if (z === v) r[k] = v; else setze(k, v, 'haus');
+    };
+    if (da('adults')) ganz('adults', 1, 2);
+    if (da('kids')) ganz('kids', 0, 8);
+    if (da('young')) ganz('young', 0, Math.min(8, 12 - (r.adults === 2 ? 2 : 1) - (r.kids || 0)));
+    if (da('kidsU6')) ganz('kidsU6', 0, r.kids || 0);
+    if (da('kids14')) ganz('kids14', 0, (r.kids || 0) - (r.kidsU6 || 0));
+    if (da('gebJahr') && !(/^\d{4}$/.test(String(r.gebJahr)) && Number(r.gebJahr) >= 1900 && Number(r.gebJahr) <= (jahr || new Date().getFullYear()))) setze('gebJahr', '', 'haus');
+    if (da('mietstufe') && !/^[1-7]$/.test(String(r.mietstufe))) setze('mietstufe', '', 'wohnen');
+    if (da('bhWeitere') && !/^[1-3]$/.test(String(r.bhWeitere))) setze('bhWeitere', '', 'gesund'); // weitere Menschen mit Behinderung: die Regeln rechnen mit der Zahl
+    if (da('plz') &&!/^\d{1,5}$/.test(String(r.plz))) setze('plz', '', 'wohnen');
+    Object.keys(BETRAEGE).forEach(function (teil) {
+      BETRAEGE[teil].forEach(function (k) {
+        if (!da(k)) return;
+        var ok = typeof r[k] === 'number' ? r[k] >= 0 : typeof r[k] === 'string' && /^\s*\d+([.,]\d*)?\s*$/.test(r[k]); // Texte liest num in src/rules.js genauso
+        var max = k === 'vermoegen' || k === 'autoWert' ? MAX_WERT : MAX_MONAT;
+        if (!ok) setze(k, '', teil); else if (Number(String(r[k]).replace(',', '.')) > max) setze(k, AUSGABEN.indexOf(k) >= 0 ? '' : max, teil);
+      });
+    });
+    return { s: r, teile: ['haus', 'gesund', 'arbeit', 'wohnen', 'geld'].filter(function (t) { return an[t]; }) };
+  }
+  // Gespeicherter Wert lotse.state (JSON-Text) → { v: JSON-Text mit möglichen Werten, teile }
+  function stateTextKappen(v) {
+    var j = jsonOder(v); if (!istObj(j)) return { v: v, teile: [] };
+    var k = stateKappen(j.s); j.s = k.s;
+    return { v: JSON.stringify(j), teile: k.teile };
   }
   // Einfache Version (src/app.js esLeer): einfache Werte, dazu flache Listen zum Ankreuzen (mz, schon)
   function einfachOk(j) {
@@ -311,7 +366,8 @@ var Weitergabe = (function () {
   }
   // pruefen(o) → bereinigte Kopie (nur bekannte Felder) oder null
   function pruefen(o) {
-    if (!istObj(o) || o.s !== 1 || !nurFelder(o, ['s', 'typ', 'name', 'datum', 'daten', 'blatt', 'fristen', 'von', 'l'])) return null;
+    if (!istObj(o) || o.s !== 1 || !nurFelder(o, ['s', 'fv', 'typ', 'name', 'datum', 'daten', 'blatt', 'fristen', 'von', 'l'])) return null;
+    if (o.fv !== undefined && !(typeof o.fv === 'number' && o.fv >= 1 && o.fv <= FV && o.fv === Math.floor(o.fv))) return null; // gehört zur Hülle, steht nicht im Ergebnis
     var name = o.name == null ? '' : text(o.name, 24, false); if (name == null) return null;
     if (o.datum != null && !tagOk(o.datum)) return null;
     var r = { s: 1, typ: o.typ, name: name, datum: o.datum || null };
@@ -395,16 +451,28 @@ var Weitergabe = (function () {
   // Einspruchsentscheidung, Klage ohne Vorverfahren; src/fristen.js) gehen zusätzlich als Rückfall mit: art 'wid', stelle 'andere' (ältere Apps
   // zeigen dann „Widerspruch, Einspruch oder Klage“ mit demselben Fristende) und art2/stelle2 mit der neuen Art (neue Apps lesen art2). Test [fri-wort-alt].
   var ARTEN_NEU = ['ein', 'klageein', 'klagebe'];
-  function fristenRueckfall(v) {
-    var j = jsonOder(v); if (!istObj(j) || !Array.isArray(j.e)) return v;
+  function rueckfallListe(j) { // { v, e } → neue Liste mit Rückfall oder dieselbe (nichts zu tun; mehrfach anwendbar)
+    if (!istObj(j) || !Array.isArray(j.e)) return j;
     var neu = false;
-    j.e = j.e.map(function (e) {
+    var e = j.e.map(function (e) {
       if (!istObj(e) || ARTEN_NEU.indexOf(e.art) < 0) return e;
       neu = true; var x = Object.assign({}, e, { art: 'wid', stelle: 'andere', art2: e.art });
       if (e.stelle) x.stelle2 = e.stelle;
       return x;
     });
-    return neu ? JSON.stringify(j) : v;
+    return neu ? Object.assign({}, j, { e: e }) : j;
+  }
+  function fristenRueckfall(v) { var j = jsonOder(v), r = rueckfallListe(j); return r !== j ? JSON.stringify(r) : v; }
+  // Prüfrunde 7 F1: JEDER Export-Weg (ganzer Vorgang in beide Richtungen, Blatt „Für Klient zusammenstellen“ mit o.fristen, QR-Probe) läuft
+  // durch packenIntern und bekommt hier den Rückfall – nicht nur vorgangBauen. Test [fri-wort-alt] (alle Wege).
+  function mitRueckfall(o) {
+    if (!istObj(o)) return o;
+    if (o.typ === 'vorgang' && istObj(o.daten) && typeof o.daten['lotse.fristliste'] === 'string') {
+      var v = fristenRueckfall(o.daten['lotse.fristliste']);
+      if (v !== o.daten['lotse.fristliste']) { var d = Object.assign({}, o.daten); d['lotse.fristliste'] = v; return Object.assign({}, o, { daten: d }); }
+    }
+    if (o.typ === 'auswahl' && istObj(o.fristen)) { var f = rueckfallListe(o.fristen); if (f !== o.fristen) return Object.assign({}, o, { fristen: f }); }
+    return o;
   }
   function vorgangBauen(daten, wahl, meta) {
     meta = meta || {}; wahl = wahl || {};
@@ -510,7 +578,7 @@ var Weitergabe = (function () {
   function knopf(cls, txt, id, fn) { var b = el('button', cls, txt); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
   function tt(k, p) { return ui.t(k, p); }
   function meldung(k, p) { var m = $('kwImpMsg'); if (m) m.textContent = k ? tt(k, p) : ''; }
-  var IMP_FEHLER = { format: 'kw.imp.f.format', zuGross: 'kw.imp.f.zuGross', kaputt: 'kw.imp.f.format', schema: 'kw.imp.f.format', technik: 'kw.f.technik', pinFalsch: 'kw.imp.pinFalsch' };
+  var IMP_FEHLER = { format: 'kw.imp.f.format', zuGross: 'kw.imp.f.zuGross', kaputt: 'kw.imp.f.format', schema: 'kw.imp.f.format', technik: 'kw.f.technik', neuer: 'kw.imp.f.neuer', pinFalsch: 'kw.imp.pinFalsch' };
   function box() { var b = $('kwImpBox'); if (b) { b.textContent = ''; b.hidden = false; } return b; }
   function boxWeg() { var b = $('kwImpBox'); if (b) { b.textContent = ''; b.hidden = true; } code = null; inhalt = null; lauf++; }
   // App: Wechsel des Vorgangs, Löschen. Vorschau, PIN-Abfrage, Meldung und Dateiauswahl weg; laufendes Entschlüsseln zeigt danach nichts mehr an.
@@ -618,6 +686,11 @@ var Weitergabe = (function () {
     if (s) { s.setAttribute('data-t', be ? 'kw.imp.h.rs' : 'kw.imp.h'); s.textContent = tt(s.getAttribute('data-t')); }
     if (p) { p.setAttribute('data-t', be ? 'kw.imp.t.rs' : 'kw.imp.t'); p.textContent = tt(p.getAttribute('data-t')); }
   }
+  // Hinweis „Einige Angaben waren so nicht möglich …“ mit den Bereichen zum Prüfen (Namen wie in der Übersicht des Checks)
+  function gekapptHinweis(b, teile, id) {
+    if (!teile.length) return;
+    var w = el('p', 'warn', tt('kw.imp.gekappt', { teile: teile.map(function (x) { return tt('sf.b.' + x); }).join(', ') })); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w);
+  }
   function vorschau() {
     var b = box(), o = inhalt;
     b.appendChild(el('h3', null, tt('kw.imp.vorschau')));
@@ -625,6 +698,7 @@ var Weitergabe = (function () {
     b.appendChild(el('p', 'small', rs ? tt('kw.imp.typ.rs', { datum: tagText(o.datum) }) : tt(o.typ === 'vorgang' ? 'kw.imp.typ.vorgang' : 'kw.imp.typ.auswahl')));
     // Von Ratsuchenden (2-W1): Sprache, in der ausgefüllt wurde (nur Hinweis), und Stellen mit Text in anderer Schrift – nie der Text selbst
     if (o.typ === 'vorgang') fremdHinweis(b, o, fremdStellen(o), 'kwImpFremd');
+    if (o.typ === 'vorgang' && o.daten['lotse.state']) gekapptHinweis(b, stateTextKappen(o.daten['lotse.state']).teile, 'kwImpGekappt');
     // Alte Datei ohne Verschlüsselung (vor dem Weitergabe-Code): Inhalt war unterwegs lesbar und könnte verändert sein. Warnung vor dem
     // Übernehmen (Vertriebsreife-Prüfung 12.12.2026, Fund 5). Übernommen werden trotzdem nur geprüfte Datenfelder (pruefen).
     if (code && geheimArt(code) === null) { var wn = el('p', 'warn kw-offen', tt('kw.imp.offen')); wn.id = 'kwImpOffen'; wn.setAttribute('role', 'note'); b.appendChild(wn); }
@@ -636,7 +710,8 @@ var Weitergabe = (function () {
       lab.appendChild(cb); lab.appendChild(el('span', null, x.text)); f.appendChild(lab);
     });
     b.appendChild(f);
-    var fn = el('div', 'field'), nl = el('label', null, tt('kw.imp.name')), ni = el('input');
+    f.addEventListener('change', function () { var g = $('kwImpGekappt'); if (g) g.hidden = !gewaehlteIds()['lotse.state']; }); // Check abgewählt: Hinweis gilt nicht
+    var fn =el('div', 'field'), nl = el('label', null, tt('kw.imp.name')), ni = el('input');
     ni.type = 'text'; ni.id = 'kwImpName'; ni.maxLength = 24; ni.value = ohneRichtung(o.name || '');
     if (rs && (!ni.value || fremdText(ni.value) || (ui.beratung && ui.beratung()))) ni.value = fremdText(o.name) || !o.name ? tt('kw.imp.rsName', { datum: tagKurz() }) : ohneRichtung(o.name); // Vorschlag mit Datum (Verwechslung)
     ni.setAttribute('autocomplete', 'off'); nl.setAttribute('for', 'kwImpName'); // stand bis 13.12.2026 hinter dem Kommentar (Zusammenführungs-Umbruch, Test [code-hinter-kommentar])
@@ -661,9 +736,10 @@ var Weitergabe = (function () {
   function speichernImport() {
     var o = inhalt; if (!o || !ui) return null;
     if (!ui.bereit()) { meldung('kw.imp.f.speicher'); return null; }
-    var w = gewaehlteIds(), d = {};
+    var w = gewaehlteIds(), d = {}, gekappt = [];
     if (o.typ === 'vorgang') {
       FELDER.forEach(function (k) { if (w[k] && o.daten[k]) d[k] = k === 'lotse.fristliste' ? ui.fristen(fristenOhneRichtung(JSON.parse(o.daten[k]))) : o.daten[k]; });
+      if (d['lotse.state']) { var kp = stateTextKappen(d['lotse.state']); d['lotse.state'] = kp.v; gekappt = kp.teile; }
     } else {
       var ab = o.blatt.abschnitte.filter(function (a, i) { return w['a' + i]; });
       if (ab.length) d['lotse.klient-blatt'] = JSON.stringify({ l: o.blatt.l, rtl: o.blatt.rtl, zwei: o.blatt.zwei, titel: o.blatt.titel, kopf: o.blatt.kopf, abschnitte: ab });
@@ -679,6 +755,7 @@ var Weitergabe = (function () {
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
     var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
+    gekapptHinweis(b, gekappt, 'kwImpOkGekappt');
     if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
     b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); }));
     code = null; inhalt = null; meldung('');
@@ -696,7 +773,7 @@ var Weitergabe = (function () {
     var l = lauf;
     return globalThis.createImageBitmap(datei).then(function (bild) { return det.detect(bild); }).then(function (treffer) {
       if (l !== lauf) return false;
-      var t = (treffer || []).map(function (x) { return x && x.rawValue; }).filter(function (v) { return typeof v === 'string' && istCode(v); })[0];
+      var t = (treffer || []).map(function (x) { return x && x.rawValue; }).filter(function (v) { return typeof v === 'string' && (istCode(v) || istNeuer(v)); })[0];
       if (!t) { meldung('kw.imp.keinCode'); return false; }
       quelleArt = 'qr';
       return start(t);
@@ -818,7 +895,7 @@ var Weitergabe = (function () {
     importInit: importInit, importStart: start, importLeeren: importLeeren, ausBild: ausBild, ausDateiEin: ausDateiEin, importSpeichern: speichernImport, scanMoeglich: scanMoeglich,
     nativInit: nativInit, nativOeffnen: nativOeffnen, nativErlaubt: nativErlaubt, nativKopie: nativKopie,
     PREFIX: PREFIX, ITER: ITER, QR_MAX: QR_MAX, FELDER: FELDER, MAX_INHALT: MAX_INHALT, MAX_DATEI: MAX_DATEI,
-    packen: packen, auspacken: auspacken, brauchtPin: brauchtPin, istCode: istCode, datei: datei, ausDatei: ausDatei, pruefen: pruefen,
+    packen: packen, auspacken: auspacken, brauchtPin: brauchtPin, istCode: istCode, datei: datei, ausDatei: ausDatei, pruefen: pruefen, stateKappen: stateKappen, stateTextKappen: stateTextKappen, FV: FV, istNeuer: istNeuer,
     pinVorschlag: pinVorschlag, pinOk: pinOk, codeVorschlag: codeVorschlag, codeNorm: codeNorm, codeOk: codeOk, geheimArt: geheimArt, packenProbe: packenProbe,
     CODE_ZEICHEN: CODE_ZEICHEN, CODE_LAENGE: CODE_LAENGE, _packenAlt: function (inhalt, pin) { return pin == null ? packenIntern(inhalt, null, 0) : packenIntern(inhalt, pin, 2); },
     kannKomprimieren: kannKomprimieren, webCrypto: webCrypto, qrMatrix: qrMatrix, qrSvg: qrSvg,

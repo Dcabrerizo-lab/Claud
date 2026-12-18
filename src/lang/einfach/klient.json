@@ -91,6 +91,8 @@
   "kw.imp.nichts": "=",
   "kw.imp.f.format": "Das ist keine richtige SoLo-Datei.",
   "kw.imp.f.zuGross": "=",
+  "kw.imp.f.neuer": "Das kommt aus einer neueren SoLo-Version. Erst SoLo aktualisieren. Dann noch einmal öffnen.",
+  "kw.imp.gekappt": "Einige Angaben waren nicht möglich. SoLo hat sie geändert oder gelöscht. Bitte prüfen: {teile}.",
   "kw.imp.f.speicher": "Speichern geht gerade nicht. Ist SoLo gesperrt? Dann erst entsperren und noch einmal versuchen.",
   "kb.s1": "=",
   "kb.s2": "=",

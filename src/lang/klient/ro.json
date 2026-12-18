@@ -91,6 +91,8 @@
   "kw.imp.nichts": "Nimic ales.",
   "kw.imp.f.format": "Acesta nu este un fișier SoLo valid.",
   "kw.imp.f.zuGross": "Fișierul este prea mare.",
+  "kw.imp.f.neuer": "Acest conținut vine dintr-o versiune mai nouă de SoLo. Trebuie actualizat SoLo, apoi deschis din nou conținutul.",
+  "kw.imp.gekappt": "Unele date nu erau posibile în această formă și au fost modificate sau șterse. De verificat: {teile}.",
   "kw.imp.f.speicher": "Salvarea nu merge acum. Este SoLo blocat? Deblochează și încearcă din nou.",
   "kb.s1": "1 · Ce primește clientul tău?",
   "kb.s2": "2 · Cum transmiți mai departe?",

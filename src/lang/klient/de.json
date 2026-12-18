@@ -91,6 +91,8 @@
   "kw.imp.nichts": "Nichts ausgewählt.",
   "kw.imp.f.format": "Das ist keine gültige SoLo-Datei.",
   "kw.imp.f.zuGross": "Die Datei ist zu groß.",
+  "kw.imp.f.neuer": "Das kommt aus einer neueren SoLo-Version. Bitte SoLo aktualisieren und dann noch einmal öffnen.",
+  "kw.imp.gekappt": "Einige Angaben waren so nicht möglich und wurden angepasst oder geleert. Bitte prüfen: {teile}.",
   "kw.imp.f.speicher": "Speichern geht gerade nicht. Ist SoLo gesperrt? Bitte entsperren und noch einmal versuchen.",
   "kb.s1": "1 · Was bekommt dein Klient?",
   "kb.s2": "2 · Wie gibst du es weiter?",
