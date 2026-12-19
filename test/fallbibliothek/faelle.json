@@ -1,5 +1,5 @@
 {
- "stand": "2026-12-12",
+ "stand": "2026-12-19",
  "rechentag": 2026.9,
  "hinweis": "Fallbibliothek (Fahrplan 1e). Sollwerte stammen nur aus den Belegen (amtliche Rechner, amtliche Rechenbeispiele, Gesetzestext), nie aus der App. Liste für die Freigabe: docs/FALLBIBLIOTHEK.md (node tools/fallbibliothek-liste.js). Neuer Fehler gefunden → neuer Fall.",
  "faelle": [

@@ -9,6 +9,8 @@ const RB = { 1: 563, 2: 506, 3: 451, 4: 471, 5: 390, 6: 357 }; // Regelbedarfsst
 const KG = 259; // Kindergeld je Kind (§ 66 EStG)
 // Minijob-Grenze (§ 8 Abs. 1a SGB IV): 603 € im Jahr 2026, 633 € ab 1.1.2027 (Mindestlohn 14,60 €)
 const minijobAm = (heute) => ((heute || new Date().getFullYear() + new Date().getMonth() / 12) >= 2027 ? 633 : 603);
+// Beitragsbemessungsgrenzen im Monat: 2026 SVBezGrV 2026; ab 1.1.2027 Sozialversicherungsrechengrößen-Verordnung 2027 (BGBl. 2026 I Nr. 387, §§ 3 und 5)
+const bbgAm = (heute) => (minijobAm(heute) === 633 ? { rv: 8850, kv: 6375 } : { rv: 8450, kv: 5812.5 });
 const UVG = { u6: 227, u12: 299, u18: 394 }; // § 2 UVG i. V. m. Mindestunterhalt, abzgl. Kindergeld
 // § 2 Abs. 4 UVG: Arbeitnehmer-Pauschbetrag 1.230 € im Jahr (§ 9a EStG), davon ein Zwölftel; Auszubildende weitere 100 €
 const UVG_WK = 1230 / 12, UVG_AZUBI = 100;
@@ -749,7 +751,8 @@ function svAN(b, h, e) {
   if (b <= mini) return 0;
   const kinder = h.kids, pv = (e.bundesland === 'SN' ? 0.023 : 0.018) + (kinder === 0 ? 0.006 : -0.0025 * Math.min(4, Math.max(0, kinder - 1)));
   const be = b <= 2000 ? 2000 / (2000 - mini) * (b - mini) : b;
-  return Math.round((Math.min(be, 8450) * 0.106 + Math.min(be, 5812.5) * (0.073 + 0.0145 + pv)) * 100) / 100;
+  const g = bbgAm(e.heute ? Number(e.heute) : undefined);
+  return Math.round((Math.min(be, g.rv) * 0.106 + Math.min(be, g.kv) * (0.073 + 0.0145 + pv)) * 100) / 100;
 }
 // Befund B1 (behoben 21.11.2026): Einkommen der Eltern nach § 21 BAföG (Abruf gesetze-im-internet.de/baf_g/__21.html 21.11.2026) statt Netto.
 // Lohn mit Brutto: (Brutto − 102,50 €) − 22,3 % davon (höchstens 17.200 € / 12) − Steuer (Brutto − Netto − echte Beiträge).
@@ -851,7 +854,7 @@ function arbeitslosengeld0(e) {
   // Paar: Alter gilt der ältesten Person; ab 30 Versicherungsmonaten hängt die Dauer vom Alter der arbeitslosen Person ab -> keine
   // konkrete Dauer. Unter 30 Monaten (6, 8, 10, 12 Monate) ist die Dauer vom Alter unabhängig und bleibt konkret.
   if (m && (h.erwachsene !== 2 || m < 30)) dauer = m >= 48 && alter >= 58 ? 24 : m >= 36 && alter >= 55 ? 18 : m >= 30 && alter >= 50 ? 15 : m >= 24 ? 12 : m >= 20 ? 10 : m >= 16 ? 8 : 6;
-  const lohn = Math.min(zahl(e.lohnVorher), 8450);
+  const lohn = Math.min(zahl(e.lohnVorher), bbgAm(e.heute ? Number(e.heute) : undefined).rv);
   // Leistungsentgelt (§ 153 SGB III): Bemessungsentgelt minus 20 % SV-Pauschale minus Lohnsteuer und Soli; Steuerklasse unbekannt
   // (§ 153 Abs. 2): unten Steuerklasse V, oben Steuerklasse III, unten auf 10 € ab-, oben aufgerundet (seit 02.12.2026; vorher 60 % vom Brutto)
   // Prüfung 02.12.2026 (Fable): Bemessungsentgelt je Kalendertag (Jahreslohn / 365, § 151 SGB III), Zahlung für 30 Tage im Monat (§ 154 SGB III)
@@ -871,7 +874,7 @@ function krankengeld(e) {
   // Selbstständige nur mit Wahlerklärung oder Wahltarif (§ 44 Abs. 2, § 53 Abs. 6 SGB V)
   if (e.art1 === 'selbst' || ((e.adults === 2) && e.art2 === 'selbst')) return { level: 'vielleicht', spanne: null };
   if (zahl(e.lohnVorher) > 0 && zahl(e.lohnVorher) <= minijobAm(e.heute ? Number(e.heute) : 0)) return { level: 'nein', spanne: null };
-  const lohn = Math.min(zahl(e.lohnVorher), 5812.5);
+  const lohn = Math.min(zahl(e.lohnVorher), bbgAm(e.heute ? Number(e.heute) : undefined).kv);
   const kg = (q) => runde10(Math.min(0.7 * lohn, 0.9 * lohn * q) * 0.875);
   // § 50 Abs. 1 und 2 SGB V: Rente (erste Person) beendet oder kürzt das Krankengeld -> höchstens „möglich“
   const rente = h.p[0].art === 'rente' && h.p[0].brutto > 0;

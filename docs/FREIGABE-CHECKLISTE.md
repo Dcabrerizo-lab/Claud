@@ -2,6 +2,12 @@
 
 Für SoLo und SoLo Pflege & Rente. Erst die automatische Prüfung, dann die drei Punkte von Hand.
 
+## Pflichtpunkt zuerst: Nur verkündete Gesetze nach außen geben (David, 19.12.2026)
+
+☐ Vor jeder Weitergabe nach außen (Pilot, Store): Jedes eingeschaltete Gesetz in `src/rules.js` ist im BGBl. **verkündet** und mit dem BGBl.-Text
+abgeglichen (`verkuendet: true` mit `fundstelle`). Steht irgendwo noch `beschlossen: true` ohne `verkuendet: true`, den Schalter vorher ausschalten.
+Abgleich-Liste: `docs/GESETZES-WAECHTER.md`.
+
 ## Schritt 1: Automatische Prüfung (Punkte 10–15)
 
 GitHub → Actions → „Freigabe-Prüfung“ → „Run workflow“ → App wählen (beide) → Start. Dauer etwa 45 Minuten.

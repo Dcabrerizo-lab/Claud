@@ -67,7 +67,7 @@ check('[fb-abdeckung] eigene Fehler drehen nur Vergleichszeichen', vg.every((m) 
   check('[fb-abdeckung] gleichwertige Mutationen eindeutig benannt (kein Name doppelt)', !G.some((e) => doppelt.includes(e.mutation)) && new Set(G.map((e) => e.quelle + '|' + e.mutation)).size === G.length);
   const schlecht = G.filter((e) => !A.GLEICH_ARTEN[e.art] || !(typeof e.grund === 'string' && e.grund.length > 20));
   check('[fb-abdeckung] gleichwertige Mutationen mit erlaubter Art und Grund', schlecht.length === 0, schlecht.slice(0, 3));
-  const an = G.filter((e) => e.solange && !(R.RULES[e.solange] && R.RULES[e.solange].verkuendet === false));
+  const an = G.filter((e) => e.solange && !(R.RULES[e.solange] && !R.gilt(R.RULES[e.solange])));
   check('[fb-abdeckung] „Schalter aus“: Schalter noch nicht verkündet (sonst Einträge entfernen und Fälle mit den verkündeten Werten anlegen)', an.length === 0, an.slice(0, 3).map((e) => e.solange + ': ' + e.mutation));
   check('[fb-abdeckung] „Schalter aus“ nennt den Schalter (solange)', G.filter((e) => e.art === 'Schalter aus').every((e) => !!e.solange));
 }

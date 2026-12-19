@@ -684,6 +684,42 @@
    "neu": null,
    "grund": "Portalverbund verlinkt bei „Fachbereich 50 - Soziales (Tecklenburg)“ ein Antragsformular Lastenzuschuss des Landesministeriums statt einer Seite der Stelle; Link entfernt, Name und Anschrift bleiben",
    "geprueft": "12.12.2026"
+  },
+  {
+   "alt": "https://www.niefern-oeschelbronn.de/rathaus-service/verwaltung/mitarbeiter-aemter",
+   "neu": "https://www.niefern-oeschelbronn.de/rathaus-gemeindewerke/verwaltung/mitarbeiter-aemter",
+   "grund": "alte Adresse tot (404, Link-Prüfung 14.12.2026, Issue #368); dieselbe Seite „Mitarbeiter & Ämter“ der Gemeinde unter neuer Adresse, Bauverwaltungsamt und Friedenstraße 11 dort genannt",
+   "geprueft": "19.12.2026"
+  },
+  {
+   "alt": "https://www.zwickau.de/Z4002",
+   "neu": "https://www.zwickau.de/de/politik/verwaltung/aemter/dezernat1/schul_sport/WohngeldWohngeldbindung.php?shortcut=wohngeld",
+   "grund": "Kurzadresse tot (404, Link-Prüfung 14.12.2026, Issue #368); Seite „Sachgebiet Wohngeldbehörde“ der Stadt, Werdauer Straße 62 und Postfach 20 09 33 dort bestätigt",
+   "geprueft": "19.12.2026"
+  },
+  {
+   "alt": "http://www.jobcenter-alb-donau.de/joomla/index.php/kontakt/standort-ulm",
+   "neu": "https://www.jobcenter-alb-donau.de/standort-ulm/",
+   "grund": "alte Adresse leitet auf die Startseite (Link-Prüfung 14.12.2026, Issue #368); Seite „Standort Ulm“, Wilhelmstraße 22 dort bestätigt",
+   "geprueft": "19.12.2026"
+  },
+  {
+   "alt": "https://www.bitburg.de",
+   "neu": "https://www.bitburg.de/buergerservice-views/abteilungen/RLP:department:369754/sozialamt/",
+   "grund": "Startseite meldete Serverfehler 500 (Link-Prüfung 14.12.2026, Issue #368); Seite „Sozialamt“ der Stadt, Adresse Rathausplatz 3-4 dort bestätigt",
+   "geprueft": "19.12.2026"
+  },
+  {
+   "alt": "https://www.bad-homburg.de/vv/oe/176010100000003724.php",
+   "neu": "https://www.bad-homburg.de/de/stadt/rathaus/aemter-und-behoerden/wohnungsamt",
+   "grund": "alte Adresse tot (404, Link-Prüfung 19.12.2026); Seite „Wohnungsamt“ der Stadt nennt Wohngeld und Rathausplatz 1",
+   "geprueft": "19.12.2026"
+  },
+  {
+   "alt": "https://www.bad-homburg.de/vv/oe/176010100000039340.php",
+   "neu": "https://www.bad-homburg.de/de/stadt/rathaus/verwaltungsorganisation",
+   "grund": "alte Adresse tot (404, Link-Prüfung 19.12.2026); Seite „Verwaltungsorganisation“ der Stadt nennt Fachdienst 50.2 „Wohnen und Unterhaltsvorschuss“ und Rathausplatz 1",
+   "geprueft": "19.12.2026"
   }
  ]
 }

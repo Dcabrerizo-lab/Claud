@@ -6,3 +6,4 @@ node test/pruefbibliothek/oberflaeche-seiten.js voll
 node test/pruefbibliothek/oberflaeche-seiten.js pflege
 node test/pruefbibliothek/oberflaeche-listen.js
 node test/test-trennung-browser.js
+node test/test-begruessung-browser.js

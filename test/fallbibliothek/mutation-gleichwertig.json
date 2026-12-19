@@ -152,69 +152,6 @@
   },
   {
    "quelle": "eigen",
-   "mutation": "R.lohn.bbg2027.rv: 8850 → 8851",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.lohn.bbg2027.rv: 8850 → 8849",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.lohn.bbg2027.rv: 8850 → 9735",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.lohn.bbg2027.kv: 6375 → 6376",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.lohn.bbg2027.kv: 6375 → 6374",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.lohn.bbg2027.kv: 6375 → 7013",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.famvers.bezug2027: 4130 → 4131",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.famvers.bezug2027: 4130 → 4129",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.famvers.bezug2027: 4130 → 4543",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
    "mutation": "R.pfaendung.grund: 1587.4 → 1746.14",
    "art": "außerhalb evaluate",
    "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
@@ -260,48 +197,6 @@
    "mutation": "R.pfaendung.hoechst: 4866.3 → 4423.909091",
    "art": "außerhalb evaluate",
    "grund": "Pfändungsfreigrenzen: nur pfaendung()/pfaendFreibetrag() für den Bereich „Geld und Schulden“ der App, kein Aufruf aus evaluate"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.alg.bbg2027: 8850 → 8851",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.alg.bbg2027: 8850 → 8849",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.alg.bbg2027: 8850 → 9735",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.krank.bbg2027: 6375 → 6376",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.krank.bbg2027: 6375 → 6374",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.krank.bbg2027: 6375 → 7013",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
   },
   {
    "quelle": "eigen",
@@ -482,20 +377,6 @@
    "mutation": "R.witwenrente.quote: 40 → 44",
    "art": "nie gelesen",
    "grund": "In src/rules.js außer in der Tabelle nirgends gelesen (geprüft mit grep und Lese-Protokoll über rund 150.000 Aufrufe von evaluate aus allen Tests, 12.12.2026)"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.kkg.hoechst2027: 148.75 → 163.625",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
-  },
-  {
-   "quelle": "eigen",
-   "mutation": "R.kkg.hoechst2027: 148.75 → 135.227273",
-   "art": "Schalter aus",
-   "grund": "Wert der SV-Rechengrößenverordnung 2027; gilt erst mit R.svrg2027.verkuendet = true (sv27 in src/rules.js)",
-   "solange": "svrg2027"
   },
   {
    "quelle": "eigen",

@@ -47,8 +47,8 @@ for (const f of F) {
     }
   }
   for (const [k, v] of Object.entries(f.schalter || {})) {
-    const ist = P.R.RULES && P.R.RULES[k] ? P.R.RULES[k].verkuendet : undefined;
-    check(w('Schalter ' + k + ' steht in src/rules.js wie im Fall vorausgesetzt (' + (v ? 'verkündet' : 'nicht verkündet') + '; sonst Sollwert mit dem BGBl. neu belegen)'), ist === v, { fall: v, app: ist });
+    const ist = P.R.RULES && P.R.RULES[k] ? P.R.gilt(P.R.RULES[k]) : undefined; // verkündet oder endgültig gebilligt (beschlossen)
+    check(w('Schalter ' + k + ' steht in src/rules.js wie im Fall vorausgesetzt (' + (v ? 'gilt' : 'gilt nicht') + '; sonst Sollwert mit dem BGBl. neu belegen)'), ist === v, { fall: v, app: ist });
   }
   const soll = Object.entries(f.erwartet || {});
   check(w('mindestens ein Sollwert'), soll.length > 0);

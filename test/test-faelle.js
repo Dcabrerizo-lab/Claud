@@ -783,33 +783,49 @@ ck('[recht-geltend] Antragsloses Kindergeld (BGBl. 2026 I Nr. 307, in Kraft 1.1.
   ck('[recht-geltend] Krankengeld-Texte 2027 in jeder Sprache: 4 Wochen und Regelaltersrente (§ 51 Abs. 2), 60 % / 67 % (§ 47 Abs. 2a), Teilrente (§ 50)', fehlK.length === 0, fehlK.join(', '));
 }
 ck('[recht-geltend] Wohngeld-Tipp „früh beantragen“ ohne Datumsbedingung, nur bei „wahrscheinlich“ oder „möglich“', [2026.9, 2027.05].every((hj) => L({ ...f1, heute: hj }, 'wohngeld') === 'nein' || pk({ ...f1, heute: hj }, 'wohngeld').includes('wg.frueh')) && pk({ ...f1, heute: 2027.05 }, 'wohngeld').includes('wg.frueh') && !pk({ kids: 0, brutto: 9000, miete: 400, mietstufe: 1 }, 'wohngeld').includes('wg.frueh'));
-// SV-Rechengrößenverordnung 2027: Bundesrat 20.11.2026, bei Stand 20.11.2026 nicht verkündet -> auch 2027 die Werte 2026
+// SV-Rechengrößenverordnung 2027, verkündet BGBl. 2026 I Nr. 387 (18.12.2026). Ohne geltendes Recht (Schalter aus) bleiben 2027 die Werte 2026
 const kgBetrag = (hj) => res({ arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 7000, heute: hj }).m.krankengeld.tx.find((t) => t[0] === 'schaetz.spanne')[1];
 const algBetrag = (hj) => res({ ...a1, lohnVorher: 9000, heute: hj }).m.alg1.tx.find((t) => t[0] === 'schaetz.spanne')[1];
 const fvGrenze = (hj) => E(R.famversGrenze(hj)); // Karte entfernt (20.11.2026), Grenze nutzt noch „Ich ziehe aus“
 const kkgHoechst = (hj) => res({ kids: 1, brutto: 2500, kindKrank: true, heute: hj }).m.kkg.tx[0][1].hoechst;
-ck('[recht-geltend] SV-Rechengrößen 2027 nicht verkündet: Krankengeld, Arbeitslosengeld, Familienversicherung und Kinderkrankengeld 2027 wie 2026',
-  R.RULES.svrg2027.verkuendet === false && JSON.stringify(kgBetrag(2027.05)) === JSON.stringify(kgBetrag(2026.9)) && JSON.stringify(algBetrag(2027.05)) === JSON.stringify(algBetrag(2026.9)) &&
+const svAn = R.RULES.svrg2027;
+ck('[recht-geltend] SV-Rechengrößen 2027: verkündet, mit Fundstelle im BGBl.', svAn.verkuendet === true && svAn.fundstelle === 'BGBl. 2026 I Nr. 387');
+R.RULES.svrg2027 = { verkuendet: false };
+ck('[recht-geltend] SV-Rechengrößen 2027 mit Schalter aus: Krankengeld, Arbeitslosengeld, Familienversicherung und Kinderkrankengeld 2027 wie 2026',
+  JSON.stringify(kgBetrag(2027.05)) === JSON.stringify(kgBetrag(2026.9)) && JSON.stringify(algBetrag(2027.05)) === JSON.stringify(algBetrag(2026.9)) &&
   JSON.stringify(fvGrenze(2027.05)) === JSON.stringify(E(565)) && JSON.stringify(kkgHoechst(2027.05)) === '"135,63 €"');
-R.RULES.svrg2027.verkuendet = true;
-ck('[recht-geltend] Nach Verkündung (Schalter): ab 2027 neue Grenzen (KV 6.375 €, RV 8.850 €, Bezugsgröße 4.130 €, Kinderkrankengeld höchstens 148,75 €), 2026 unverändert',
+R.RULES.svrg2027 = svAn;
+ck('[recht-geltend] Nach Verkündung: ab 2027 neue Grenzen (KV 6.375 €, RV 8.850 €, Bezugsgröße 4.130 €, Kinderkrankengeld höchstens 148,75 €), 2026 unverändert',
   JSON.stringify(kgBetrag(2027.05)) !== JSON.stringify(kgBetrag(2026.9)) && JSON.stringify(algBetrag(2027.05)) !== JSON.stringify(algBetrag(2026.9)) &&
-  JSON.stringify(fvGrenze(2027.05)) === JSON.stringify(E(590)) && JSON.stringify(fvGrenze(2026.9)) === JSON.stringify(E(565)) && JSON.stringify(kkgHoechst(2027.05)) === '"148,75 €"');
-R.RULES.svrg2027.verkuendet = false;
+  JSON.stringify(fvGrenze(2027.05)) === JSON.stringify(E(590)) && JSON.stringify(fvGrenze(2026.9)) === JSON.stringify(E(565)) && JSON.stringify(kkgHoechst(2027.05)) === '"148,75 €"' &&
+  JSON.stringify(fvGrenze(2026.999)) === JSON.stringify(E(565)) && JSON.stringify(fvGrenze(2027)) === JSON.stringify(E(590)));
+// Zustände des Schalters: „beschlossen“ wirkt nur mit Drucksache UND Datum der Billigung im Bundesrat, „verkündet“ nur mit Fundstelle; Entwurf nie
+{
+  const vor = R.RULES.estr2027, mit = (x) => { R.RULES.estr2027 = { ...vor, ...x }; const w = R.kindergeldFuer(2027.05); R.RULES.estr2027 = vor; return w; };
+  const B = { beschlossen: true, drs: 'BR-Drs. 1/27', bundesrat: '01.02.2027' };
+  const nie = [{}, { beschlossen: true }, { ...B, drs: undefined }, { ...B, bundesrat: undefined }, { ...B, drs: 'BT-Drs. 21/8235' }, { ...B, beschlossen: false }, { ...B, beschlossen: 'ja' }, { verkuendet: true }, { verkuendet: true, fundstelle: 'BR-Drs. 1/27' }];
+  ck('[recht-geltend] Entwurf oder unvollständiger Schalter wirkt nie (9 Fälle)', nie.every((x) => mit(x) === 259), JSON.stringify(nie.map(mit)));
+  ck('[recht-geltend] beschlossen mit BR-Drucksache und Datum wirkt, verkündet mit Fundstelle wirkt', mit(B) === 267 && mit({ verkuendet: true, fundstelle: 'BGBl. 2027 I Nr. 1' }) === 267);
+  ck('[recht-geltend] Einkommensteuerreform 2027 ist nur Entwurf: weder verkündet noch beschlossen', vor.verkuendet === false && !vor.beschlossen && R.kindergeldFuer(2027.05) === 259);
+  // Jeder Schalter in den Regeln ist ehrlich: verkündet nur mit Fundstelle, beschlossen nur mit Drucksache und Datum
+  const schief = Object.entries(R.RULES).filter(([, v]) => v && typeof v === 'object' && 'verkuendet' in v)
+    .filter(([, v]) => (v.verkuendet && !/^BGBl\. \d{4} I Nr\. \d+$/.test(v.fundstelle || '')) || (v.beschlossen && !(v.verkuendet === false && /^BR-Drs\. /.test(v.drs || '') && v.bundesrat)));
+  ck('[recht-geltend] alle Schalter ehrlich gekennzeichnet (verkündet = BGBl.-Fundstelle, beschlossen = BR-Drucksache und Datum)', schief.length === 0, JSON.stringify(schief));
+}
 // Einkommensteuerreformgesetz 2027 (BT-Drs. 21/8235): Stand 3.12.2026 nicht beschlossen -> 2027 weiter 259 € Kindergeld und 12.348 € Grundfreibetrag
 {
   const kgKarte = (hj) => res({ ...f1, heute: hj }).m.kindergeld.tx.find((t) => t[0] === 'kindergeld.ja')[1].kg;
   const aus = [kgKarte(2026.9), kgKarte(2027.05), R.kindergeldFuer(2027.05), R.kindergeldFuer(2026.9)];
-  R.RULES.estr2027.verkuendet = true;
+  Object.assign(R.RULES.estr2027, { verkuendet: true, fundstelle: 'BGBl. 2027 I Nr. 1' });
   const an = [kgKarte(2026.9), kgKarte(2027.05), R.kindergeldFuer(2027.05), R.kindergeldFuer(2026.9)];
-  R.RULES.estr2027.verkuendet = false;
+  R.RULES.estr2027.verkuendet = false; delete R.RULES.estr2027.fundstelle;
   ck('[recht-geltend] Kindergeld 2027: Schalter aus -> 259 € auch 2027; Schalter an -> 267 € ab 2027, 2026 unverändert 259 €',
     JSON.stringify(aus) === JSON.stringify(['259 €', '259 €', 259, 259]) && JSON.stringify(an) === JSON.stringify(['259 €', '267 €', 267, 259]) && R.RULES.estr2027.kindergeld === 267 && R.RULES.estr2027.gfb === 12564, JSON.stringify({ aus, an }));
   // Grundfreibetrag: gleiche Regel (gfbFuer); die Oberfläche (src/app.js, bhSelbst/bhEinkHoch) muss dieselbe Funktion nutzen wie der Hinweistext
   const gAus = [R.gfbFuer(2026.9), R.gfbFuer(2027.05), R.gfbFuer(2028.3)];
-  R.RULES.estr2027.verkuendet = true;
+  Object.assign(R.RULES.estr2027, { verkuendet: true, fundstelle: 'BGBl. 2027 I Nr. 1' });
   const gAn = [R.gfbFuer(2026.9), R.gfbFuer(2027.05)];
-  R.RULES.estr2027.verkuendet = false;
+  R.RULES.estr2027.verkuendet = false; delete R.RULES.estr2027.fundstelle;
   const lies = (d) => require('fs').readFileSync(require('path').join(__dirname, '..', d), 'utf8');
   ck('[recht-geltend] Grundfreibetrag 2027: Schalter aus -> 12.348 € auch 2027; Schalter an -> 12.564 € ab 2027; kein fester Wert neben gfbFuer/kindergeldFuer',
     JSON.stringify(gAus) === '[12348,12348,12348]' && JSON.stringify(gAn) === '[12348,12564]' && !/beh\.grundfreibetrag/.test(lies('src/app.js')) &&
@@ -819,10 +835,11 @@ R.RULES.svrg2027.verkuendet = false;
   ck('[recht-geltend] Kindergeld-Schalter 2027 erst an, wenn auch die Unterhaltsvorschuss-Beträge 2027 eingetragen sind (R.uvg2027)', R.RULES.estr2027.verkuendet === false || !!R.RULES.uvg2027);
 }
 { // „Ich ziehe aus“ holt die Grenze über Rules.famversGrenze (mit Schalter), nicht über das Kalenderjahr
-  const aus = [2026.9, 2027.05, 2028.5].map((hj) => R.famversGrenze(hj));
-  R.RULES.svrg2027.verkuendet = true;
   const an = [2026.9, 2027.05, 2028.5].map((hj) => R.famversGrenze(hj));
-  R.RULES.svrg2027.verkuendet = false;
+  const schalter = R.RULES.svrg2027;
+  R.RULES.svrg2027 = { verkuendet: false };
+  const aus = [2026.9, 2027.05, 2028.5].map((hj) => R.famversGrenze(hj));
+  R.RULES.svrg2027 = schalter;
   const appSrc = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'app.js'), 'utf8');
   const zeile = (appSrc.match(/famversGrenze: function[^\n]*/) || [''])[0];
   ck('[recht-geltend] Familienversicherungs-Grenze (auch „Ich ziehe aus“): ab 2027 mit Schalter aus 565 €, mit Schalter an 590 €, 2026 immer 565 €',
