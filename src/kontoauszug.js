@@ -248,7 +248,7 @@ var Kontoauszug = (function () {
   // „Abschlag“ heißt bei Heizung und Nebenkosten „jeden Monat“, beim Lohn aber Vorschuss. Fehlerart „falscher Monatsbetrag ohne Hinweis“, Test [kto-r8b]
   function monatSicher(text, art) {
     var k = klein(text).replace(/[–−]/g, '-'), m, einkommen = art && AUSGANG.indexOf(art) < 0;
-    if (/quartal|\bq ?[1-4]\b|[1-4]\. ?q\b|halbjahr|viertelj|jaehrl|jahres|\bjahr\b|(\d|\bzwei|\bdrei|\bvier|\bsechs|mehrere)[.\- ]*(monat|wochen|tage)|\bwoche|\bkw ?\d|lebensmonate|tagessatz|\btage\b|anteil|\bteil|\brest|\bhalb|haelfte|\brate\b/.test(k)) return 'nein';
+    if (/quartal|\bq ?[1-4]\b|[1-4]\. ?q\b|halbjahr|viertelj|jaehrl|jahres|\bjahr\b|(\d|\bzwei|\bdrei|\bvier|\bsechs|mehrere)[.\- ]*(monat|wochen|tage)|\bwoche|\bkw ?\d|lebensmonate|tagessatz|\btage\b|doppelt|\bab \d|anteil|\bteil|\brest|\bhalb|haelfte|\brate\b/.test(k)) return 'nein';
     if (einkommen && /abschlag|vorab|\binkl|\bzzgl|\bplus\b|zusaetzlich/.test(k)) return 'nein';
     if (/(nebenkosten|betriebskosten|heizkosten|\bnk\b) ?(20)\d\d\b/.test(k)) return 'nein'; // Jahr ohne Monat: Abrechnung
     if (/\d{1,2}\.? ?(?:[-+&\/,]|u\.?|und|bis| ) ?\d{1,2}\.? ?lebensmonat/.test(k)) return 'nein';
@@ -272,7 +272,8 @@ var Kontoauszug = (function () {
     while ((n = rz.exec(o))) {
       var davor = o.slice(0, n.index + 1), neben = new RegExp('(?:^|[^a-z])' + NEBEN + '[\\s:,.\\-]*$').test(davor);
       if (/(?:nr|nummer|whg|wohnung|vertrag|str|strasse|haus|kd|top|app)[\s.:]*$/.test(davor)) continue; // Nummern, keine Monate
-      if (n[3].length === 4 || (neben && n[2] !== '-' && Number(n[3]) >= 20 && Number(n[3]) <= 40)) { alle[Number(n[1])] = true; sicher = true; }
+      var kurzJahr = n[2] !== '-' && Number(n[3]) >= 20 && Number(n[3]) <= 40; // 11/26: zählt immer als Monat, „sicher“ nur neben einem passenden Wort
+      if (n[3].length === 4 || kurzJahr) { alle[Number(n[1])] = true; if (n[3].length === 4 || neben) sicher = true; }
       rz.lastIndex = n.index + 1;
     }
     var anz = Object.keys(alle).length;

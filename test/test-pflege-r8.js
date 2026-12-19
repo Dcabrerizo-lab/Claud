@@ -101,6 +101,10 @@ async function veralteteKarte() {
   ck('1b: vorher „keine Hilfe“ im Schreiben', /im Gutachten keine Hilfe, tatsächlich 2- bis 3-mal am Tag/.test(schreiben(s)));
   s.$('pf-5.1-tag').value = '2'; K.fire(s, s.$('pf-form2'), 'input');
   ck('1b: Gutachten ergänzt → Text bleibt auf der Seite mit aktuellem Wert, nicht mehr im Schreiben', !!karte('5.1') && /2-mal am Tag/.test(txt(karte('5.1').querySelector('.pw-ist'))) && !/5\.1 |Tabletten/.test(schreiben(s)), schreiben(s).slice(300, 900));
+  // eigene Einschätzung korrigiert: Karten und Schreiben folgen (zweite Nachprüfung, Fund 4)
+  eigene(s, EIG({ stufen: Z({ '1.3': 3, '1.5': 3 }), m5: { '5.1': { tag: 3 } } })); for (const id of ['1.3', '1.5']) karte(id).querySelector('textarea').value = 'Text ' + id;
+  eigene(s, EIG({ stufen: Z({ '1.3': 1 }), m5: { '5.1': { tag: 3 } } }));
+  { const w = schreiben(s); ck('1c: geänderte eigene Antwort im Schreiben, weggefallene nicht mehr, Text bleibt auf der Seite', /1\.3 Umsetzen: im Gutachten „selbständig“, tatsächlich „überwiegend selbständig“\. Text 1\.3/.test(w) && !/Text 1\.5/.test(w) && !!karte('1.5'), w.slice(300, 1000)); }
   s.$('pf-5.1-tag').value = '1'; K.fire(s, s.$('pf-form2'), 'input');
   ck('1b: wieder niedriger → aktueller Wert im Schreiben', /im Gutachten 1-mal am Tag, tatsächlich 2- bis 3-mal am Tag\. Morgens/.test(schreiben(s)), schreiben(s).slice(300, 900));
   for (const k of P.KRITERIEN) s.$('pf-' + k.id).value = ''; s.$('pf-5.1-tag').value = ''; haken(s, 'pf-art-h'); haken(s, 'pf-art-w');
@@ -125,6 +129,11 @@ async function zweiterBrief(profi) {
   ck(`5 ${n}: eigener Text bleibt, aber ohne Haken und mit Hinweis; nicht im neuen Schreiben`, !!karte1() && !karte1().querySelector('.pw-mit').checked && /anderen Fall/.test(txt(s.$('pf-gegen'))) && (bestaetigen(s), !/Text zum ersten Bescheid/.test(schreiben(s))), [!!karte1(), txt(s.$('pf-gegen')).slice(0, 200)]);
   // gleiche Versichertennummer, anderes Datum, Kasse anders geschrieben: gleicher Fall, Text und Haken bleiben
   karte1().querySelector('.pw-mit').checked = true;
+  // anderer Fall ohne die Seite mit der Belehrung: Nummer reicht
+  s.$('pf-pgb').value = '2';
+  await brief(s, brieftext('20.12.2026').replace('X999999999', 'Y987654321').replace(/Rechtsbehelfsbelehrung[\s\S]*?einzulegen\./, '').replace(/☒ Pflegegrad 2/g, '').replace(/Pflegegrad 2/g, 'Leistungen'));
+  ck(`5 ${n}: andere Nummer ohne Belehrung → Pflegegrad weg, Text ohne Haken`, s.$('pf-pgb').value !== '2' && !!karte1() && !karte1().querySelector('.pw-mit').checked, [s.$('pf-pgb').value, s.$('pf-vnr').value]);
+  await brief(s, ABLEHNUNG); karte1().querySelector('.pw-mit').checked = true;
   await brief(s, ABLEHNUNG.replace('15.12.2026', '17.12.2026').replace('AOK Testland Pflegekasse', 'AOK Testland'));
   ck(`5 ${n} Gegenprobe: gleiche Nummer, Kasse anders gelesen → Text und Haken bleiben`, !!karte1() && karte1().querySelector('.pw-mit').checked);
   s.w.close();
@@ -172,7 +181,7 @@ function einlesen() {
   ck('8 Gegenprobe: einzelne Stufe wird weiter gelesen', P.SKALA.sel.stufen.every((x, i) => st(x) === i) && st('überw. unselbständig') === 2);
   const pg = (t) => I.lies(t, P);
   for (const [t, unklar] of [['Höherstufung in Pflegegrad 3 beantragt. Wir bewilligen Pflegegrad 2.', '2,3'], ['Die Voraussetzungen für den Pflegegrad 1 sind nicht erfüllt.', '1'], ['Pflegegrad 2 auf 3 erhöht.', '2,3'], ['Der Bescheid über Pflegegrad 3 wird aufgehoben, jetzt Pflegegrad 2.', '2,3'], ['Es liegt kein Pflegegrad 2 vor.', '2'],
-    ...['Ihren Antrag auf Einstufung in Pflegegrad 3 lehnen wir ab.', 'Die Zuerkennung von Pflegegrad 3 müssen wir leider ablehnen.', 'Leistungen nach Pflegegrad 3 lehnen wir ab.', 'Pflegegrad 3 können wir nicht gewähren.', 'Der Pflegegrad 3 kann nicht anerkannt werden.', 'Ein Anspruch nach Pflegegrad 3 besteht nicht.', 'Für den Pflegegrad 3 sind mindestens 47,5 Punkte erforderlich. Sie erreichen 10,00 Punkte.', 'Pflegegrad 3 gibt es ab 47,5 Punkten.', 'Wir lehnen Ihren Antrag ab. Beantragt: Pflegegrad 3', 'Pflegegrad 3 ab dem 1. Januar 2027 lehnen wir ab.'].map((x) => [x, '3'])]) {
+    ...['Ihren Antrag auf Einstufung in Pflegegrad 3 lehnen wir ab.', 'Die Zuerkennung von Pflegegrad 3 müssen wir leider ablehnen.', 'Leistungen nach Pflegegrad 3 lehnen wir ab.', 'Pflegegrad 3 können wir nicht gewähren.', 'Der Pflegegrad 3 kann nicht anerkannt werden.', 'Ein Anspruch nach Pflegegrad 3 besteht nicht.', 'Für den Pflegegrad 3 sind mindestens 47,5 Punkte erforderlich. Sie erreichen 10,00 Punkte.', 'Pflegegrad 3 gibt es ab 47,5 Punkten.', 'Wir lehnen Ihren Antrag ab. Beantragt: Pflegegrad 3', 'Pflegegrad 3 ab dem 1. Januar 2027 lehnen wir ab.', 'Ihren Antrag lehnen wir ab. Pflegegrad 3 erhalten Personen mit 47,5 bis unter 70 Punkten. Bei Ihnen wurden 10 Punkte ermittelt.', 'Bisher haben Sie Leistungen nach Pflegegrad 3 erhalten. Nach der erneuten Begutachtung liegt keine Pflegebedürftigkeit mehr vor.', 'Mit Bescheid vom 01.02.2025 wurde Pflegegrad 3 festgestellt. Diesen Bescheid heben wir auf.', 'Ihr bisheriger Pflegegrad 3 entfällt.', 'Sie waren bisher in Pflegegrad 3 eingestuft. Künftig besteht kein Anspruch.', 'Sie wünschen die Einstufung in Pflegegrad 3. Dem können wir nicht entsprechen.', 'Um Pflegegrad 3 zu erhalten, müssen 47,5 Punkte erreicht werden.'].map((x) => [x, '3'])]) {
     const r = pg(t); ck(`9: „${t}“ → leer und nachfragen`, r.pgBescheid === null && r.pgUnklar.join() === unklar, [r.pgBescheid, r.pgUnklar]); }
   ck('9 Gegenprobe: eindeutiger oder angekreuzter Pflegegrad wird gelesen', pg('Wir bewilligen Ihnen Pflegegrad 2. Ergebnis: Pflegegrad 2').pgBescheid === 2 && pg('☐ Pflegegrad 1 ☒ Pflegegrad 3 ☐ Pflegegrad 4').pgBescheid === 3 && pg('Kein Grad genannt').pgUnklar.length === 0);
   ck('9 Gegenprobe: Kästchen hinter dem Wort', pg('Pflegegrad 1 ☐ Pflegegrad 2 ☒ Pflegegrad 3 ☐').pgBescheid === 2 && pg('Pflegegrad 1 [ ] Pflegegrad 2 [x] Pflegegrad 3 [ ]').pgBescheid === 2 && pg('[ ] Pflegegrad 1 [x] Pflegegrad 2 [ ] Pflegegrad 3').pgBescheid === 2);

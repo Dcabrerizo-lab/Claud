@@ -764,28 +764,30 @@
       if (eingetragen && fehlt.length) info.append(h('p', { class: 'small muted', text: `${fehlt.length} ${fehlt.length === 1 ? 'Bewertung fehlt' : 'Bewertungen fehlen'} noch aus dem Gutachten (zum Beispiel „${fehlt[0].leicht}“). Trage sie oben ein, sonst kann SoLo dort nicht vergleichen.` }));
       const hochOhne = !eingetragen && pfArt() === 'hoeher';
       if (hochOhne) info.append(h('p', { class: 'note', id: 'pf-hoch-ohne', 'data-t': 'pf.r8.hochOhne', text: tA('pf.r8.hochOhne', 'Aus dem letzten Gutachten ist noch nichts eingetragen. Unten stehen die Antworten aus der eigenen Einschätzung. Bitte nur ankreuzen, was seit der letzten Begutachtung schlimmer geworden ist.') }));
+      const liste = $('pf-wid-liste'), soll = hochOhne ? eigeneOhneGutachten() : eingetragen ? ab : null, leerText = (z) => !z.querySelector('textarea').value.trim();
       // Karten aus dem jeweils anderen Zustand (ohne Gutachten, ohne Haken und Text) verschwinden
-      for (const z of [...$('pf-wid-liste').children]) if (z.dataset.ohne === '1' && !hochOhne && !z.querySelector('textarea').value.trim()) z.remove();
-      if (hochOhne) {
-        for (const x of eigeneOhneGutachten()) { const vorher = $('pf-wid-liste').children.length; if (x.typ === 'stufe') fuegeWiderspruchHinzu(x.id, x.e, true); else fuegeTextKarte(x); const z = $('pf-wid-liste').lastElementChild; if ($('pf-wid-liste').children.length > vorher) { z.dataset.ohne = '1'; z.querySelector('.pw-mit').checked = false; } }
-      }
-      if (eingetragen) {
-        const ids = new Set(ab.map((x) => x.id));
+      for (const z of [...liste.children]) if (z.dataset.ohne === '1' && !hochOhne && leerText(z)) z.remove();
+      if (soll) {
+        const ids = new Set(soll.map((x) => x.id));
         // Automatische Karten, die nicht mehr abweichen und leer sind, verschwinden; ausgefüllte bleiben stehen
-        for (const z of [...$('pf-wid-liste').children]) if (z.dataset.auto === '1' && !ids.has(z.dataset.id) && !z.querySelector('textarea').value.trim()) z.remove();
-        for (const x of ab) { if (x.typ === 'stufe') fuegeWiderspruchHinzu(x.id, x.e, true); else fuegeTextKarte(x); }
-        // Text der Häufigkeits- und Inkontinenz-Karten aktualisieren
-        for (const x of ab) { const z = $('pf-wid-liste').querySelector(`[data-id="${x.id}"][data-typ]`); if (z) { z.querySelector('.pw-ist').textContent = 'Im Gutachten: ' + x.ist; z.querySelector('.pw-soll').textContent = 'Deine Einschätzung: ' + x.soll; z.dataset.ist = x.ist; z.dataset.soll = x.soll; } }
-        // Karte mit eigenem Text, deren Wert jetzt passt (Gutachten ergänzt oder neu gelesen): bleibt stehen, zeigt den aktuellen Wert und zählt nicht mehr
-        // als Abweichung (Nachprüfung #402, Fund 1: sonst stand der alte Wert „keine Hilfe“ im Schreiben)
-        for (const z of $('pf-wid-liste').children) if (z.dataset.typ) {
-          const gilt = ids.has(z.dataset.id); z.dataset.gilt = gilt ? '1' : '0';
-          if (!gilt) { z.dataset.ist = textKarteIst(z.dataset.typ, z.dataset.id, g); z.querySelector('.pw-ist').textContent = 'Im Gutachten: ' + z.dataset.ist; }
+        for (const z of [...liste.children]) if (z.dataset.auto === '1' && !ids.has(z.dataset.id) && leerText(z)) z.remove();
+        for (const x of soll) {
+          const vorher = liste.children.length; if (x.typ === 'stufe') fuegeWiderspruchHinzu(x.id, x.e, true); else fuegeTextKarte(x);
+          if (hochOhne && liste.children.length > vorher) { const z = liste.lastElementChild; z.dataset.ohne = '1'; z.querySelector('.pw-mit').checked = false; }
         }
-      } else for (const z of $('pf-wid-liste').children) if (z.dataset.typ) { z.dataset.gilt = '1'; z.dataset.ist = OHNE_WERT; z.querySelector('.pw-ist').textContent = 'Im Gutachten: ' + OHNE_WERT; }
-      {
+        // Eigene Einschätzung geändert: Auswahl der Karte folgt ihr (eine eigene Änderung an der Karte bleibt, solange die Einschätzung gleich ist;
+        // Nachprüfung #402, Fund 4: sonst stand die alte Antwort als „heute“ bzw. „tatsächlich“ im Schreiben)
+        for (const z of liste.children) { const e = !z.dataset.typ && eigen.stufen ? eigen.stufen[z.dataset.id] : null; if (z.dataset.eigen != null && e != null && String(e) !== z.dataset.eigen) { const sel = z.querySelectorAll('select'); sel[sel.length - 1].value = String(e); z.dataset.eigen = String(e); } }
+        // Häufigkeits-, Inkontinenz- und weitere Text-Karten: aktueller Wert. Weicht eine mit eigenem Text nicht mehr ab, bleibt sie stehen, zählt aber
+        // nicht mehr als Abweichung (Nachprüfung #402, Fund 1: sonst stand der alte Wert „keine Hilfe“ im Schreiben)
+        for (const z of liste.children) if (z.dataset.typ) {
+          const x = soll.find((y) => y.id === z.dataset.id); z.dataset.gilt = x ? '1' : '0';
+          if (x) { z.dataset.soll = x.soll; z.querySelector('.pw-soll').textContent = 'Deine Einschätzung: ' + x.soll; }
+        }
       }
     }
+    // Wert des Gutachtens auf den Text-Karten immer frisch, auch ohne eigene Einschätzung
+    for (const z of $('pf-wid-liste').children) if (z.dataset.typ) { z.dataset.ist = eingetragen ? textKarteIst(z.dataset.typ, z.dataset.id, g) : OHNE_WERT; z.querySelector('.pw-ist').textContent = 'Im Gutachten: ' + z.dataset.ist; }
     // Text der Karten aktualisieren (Gutachten-Wert kann sich geändert haben)
     pfWidAuf();
     for (const z of $('pf-wid-liste').children) { if (z.dataset.typ) continue; const k = P.kriterium(z.dataset.id), el = z.querySelector('.pw-ist'); if (k && el) { const gu = g.stufen[k.id]; el.textContent = 'Im Gutachten: ' + (gu == null ? 'nicht eingetragen' : `„${P.SKALA[k.s].kurz[gu]}“ (${P.SKALA[k.s].stufen[gu]})`); } }
@@ -808,7 +810,7 @@
     const liste = $('pf-wid-liste');
     if (id && liste.querySelector(`[data-id="${id}"]`)) return;
     const n = ++pwn;
-    const zeile = h('div', { class: 'opt pw', 'data-id': id || '', 'data-auto': auto ? '1' : '' });
+    const zeile = h('div', { class: 'opt pw', 'data-id': id || '', 'data-auto': auto ? '1' : '', 'data-eigen': auto && soll != null ? String(soll) : null });
     const sollSel = h('select', { id: `pw-s-${n}` });
     const fuellen = (kid, wert) => { const k = P.kriterium(kid); sollSel.replaceChildren(...P.SKALA[k.s].kurz.map((s, i) => h('option', { value: i, text: `${s.charAt(0).toUpperCase() + s.slice(1)} (${P.SKALA[k.s].stufen[i]})`, selected: wert != null && i === wert }))); };
     let kopf;
@@ -1632,11 +1634,12 @@ Ergebnis: Pflegegrad 2`;
   // eigenen Pflegegrad und Zugangstag mit; ein Gutachten allein ergänzt den Bescheid davor. Eigener Text wird nie gelöscht (Nachprüfung #402, Fund 2):
   // Gehört der neue Bescheid wohl zu einem anderen Fall (andere Versichertennummer; ohne Nummer: andere Kasse und anderes Datum), verlieren die
   // Karten nur den Haken, mit Hinweis. Karten ohne Text gehen weg. Ergebnis: true = anderer Fall mit stehen gebliebenem Text
+  const pfNorm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
   function pfBriefReste(t, istBescheid) {
     pfSchreibenWeg();
     if (!istBescheid) return false;
     $('pf-pgb').value = ''; $('pf-pgb').classList.remove('pp-erkannt'); if ($('pf-zugang')) $('pf-zugang').value = '';
-    const b = BriefLesen.lies(t, 'pk') || {}, f = b.felder || {}, n = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+    const b = BriefLesen.lies(t, 'pk') || {}, f = b.felder || {}, n = pfNorm;
     const anders = (id, neu) => !!n($(id).value) && !!n(neu) && n($(id).value) !== n(neu);
     const nummern = !!n($('pf-vnr').value) && !!n(f['pf-vnr']);
     if (!(nummern ? anders('pf-vnr', f['pf-vnr']) : anders('pf-datum', b.datum) && anders('pf-kasse', f['pf-kasse']))) return false;
@@ -1649,7 +1652,9 @@ Ergebnis: Pflegegrad 2`;
     const im = PflegeImport.lies(t, P);
     $('pf-recht').value = ''; // neuer Brief: Antragsdatum neu wählen
     // Ein Gutachten (auch im Widerspruch) ohne Rechtsbehelfsbelehrung ist kein neuer Bescheid
-    const istBescheid = typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
+    // Andere Versichertennummer: immer ein anderer Fall, auch wenn die Seite mit der Belehrung fehlt (zweite Nachprüfung #402, Fund 2)
+    const nrAlt = pfNorm($('pf-vnr').value), nrNeu = typeof BriefLesen !== 'undefined' ? pfNorm(((BriefLesen.lies(t, 'pk') || {}).felder || {})['pf-vnr']) : '';
+    const istBescheid = (!!nrAlt && !!nrNeu && nrAlt !== nrNeu) || typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
     const fremdText = pfBriefReste(t, istBescheid);
     if (im.gefunden.length) { $('pf-4K').value = ''; $('pf-bk').checked = false; } // neues Gutachten: beide Angaben neu
     // Kopf (Pflegekasse, Nummer, Datum) noch gelb = ungeprüfter Rest des vorigen Briefs: merken, bevor erkFertig die Markierung löscht,

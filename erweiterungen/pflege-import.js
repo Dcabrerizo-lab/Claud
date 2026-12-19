@@ -267,7 +267,7 @@ const PflegeImport = (function () {
   // Ankreuzzeile: Kästchen vor oder nach dem Wort, der angekreuzte Grad geht vor, leere zählen nicht. (ohne Lookbehind, Safari erst ab 16.4)
   function pflegegradAus(roh) {
     const t = roh.replace(/\[\s*([x✓✔]?)\s*\]/g, (a, x) => (x ? ' ☒ ' : ' ☐ ')).replace(/(\d)\.\s(?=(?:januar|februar|marz|april|mai|juni|juli|august|september|oktober|november|dezember|\d))/g, '$1 ');
-    const grade = new Set(), kreuz = new Set(); let gut = false, gegen = false, m, hinter = null;
+    const grade = new Set(), kreuz = new Set(); let gut = false, gegen = false, bleibt = false, m, hinter = null;
     const re = /pflegegrad(?:es|s)?\s*:?\s*([1-5])\b(?:\s*(?:auf|zu|in|nach|→|->)\s*(?:den\s*)?(?:pflegegrad\s*)?([1-5])\b)?/g;
     const box = (x) => (x && AN.includes(x) ? 1 : x && AUS.includes(x) ? 0 : null);
     while ((m = re.exec(t))) {
@@ -277,14 +277,17 @@ const PflegeImport = (function () {
       if (b === 0) continue;
       if (b === 1) kreuz.add(+m[1]);
       grade.add(+m[1]); if (m[2]) grade.add(+m[2]);
-      const satz = vorT.split(/[.;!?](?:\s|$)/).pop() + m[0] + nachT.split(/[.;!?](?:\s|$)/)[0];
-      if (/\bbleibt (?:es )?bei (?:dem |ihrem )?pflegegrad/.test(satz)) { gut = true; continue; }
-      const nein = /\b(?:nicht|kein(?:e|en|er|em)?|ohne|lehn\w*|ablehn\w*|abgelehnt|abzulehnen|beantrag\w*|antrag auf|aufgehoben|aufzuheben|mindestens|erforderlich|erst ab|notwendig|widerspruch)\b|\bab \d+(?:[.,]\d+)? (?:gesamt)?punkt/.test(satz);
+      const satz = vorT.split(/[.;!?](?:\s|$)/).pop().slice(-120) + m[0] + nachT.split(/[.;!?](?:\s|$)/)[0];
+      if (/\bbleibt (?:es )?bei (?:dem |ihrem )?pflegegrad/.test(satz)) { bleibt = true; continue; }
+      const nein = /\b(?:nicht|kein(?:e|en|er|em)?|ohne|lehn\w*|ablehn\w*|abgelehnt|abzulehnen|beantrag\w*|antrag auf|aufgehoben|aufzuheben|mindestens|erforderlich|erst ab|notwendig|widerspruch|bisher\w*|fruher\w*|waren|war|zuletzt|vorher\w*|entfall\w*|entfallt|wunsch\w*|gewunscht\w*|mochten?|personen (?:mit|die|ab)|wer|wenn|um|mussen?|musste\w*)\b|mit bescheid vom|\b(?:ab|bis|unter|von|mit) \d+(?:[.,]\d+)?(?: bis (?:unter )?\d+(?:[.,]\d+)?)? (?:gesamt)?punkt/.test(satz);
+      // bedingt, früher, gewünscht, aufgehoben: kein festgestellter Grad (zweite Nachprüfung #402, Fund 3)
       if (nein) gegen = true;
       else if (/bewillig|festgestellt|feststell|erhalten|erhalt\b|\bgilt\b|ergebnis|eingestuft|einstuf|zugeordnet|anerkannt|zuerkannt|erfullen|erfullt|liegt vor|liegen vor|haben sie|besteht\b|entspricht/.test(satz)) gut = true;
     }
     if (kreuz.size === 1) return { pg: [...kreuz][0], unklar: [] };
-    if (grade.size === 1 && !kreuz.size && (gut || (!gegen && !/\b(?:lehnen wir|lehnt|ablehnen|abgelehnt|abzulehnen|ablehnung)\b/.test(t)))) return { pg: [...grade][0], unklar: [] };
+    // Lehnt der Brief irgendwo ab, hebt auf oder verneint die Pflegebedürftigkeit, reicht auch ein feststellender Satz nicht; nur „es bleibt bei“ geht vor
+    const ablehnend = /\b(?:lehnen wir|wir lehnen|lehnt|ablehnen|abgelehnt|abzulehnen|ablehnung|aufgehoben|aufzuheben|heben wir|wir heben|entfallt|nicht entsprechen|nicht mehr)\b|keine? (?:pflegebedurftigkeit|pflegegrad|anspruch)/.test(t);
+    if (grade.size === 1 && !kreuz.size && (bleibt || (!ablehnend && (gut || !gegen)))) return { pg: [...grade][0], unklar: [] };
     return { pg: null, unklar: [...grade].sort() };
   }
 
