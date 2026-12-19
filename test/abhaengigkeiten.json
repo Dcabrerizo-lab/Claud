@@ -748,6 +748,14 @@
    "quelle": "§ 3 Abs. 4 AsylbLG (https://www.gesetze-im-internet.de/asylblg/__3.html, Abruf 20.11.2026)"
   }
  ],
+ "stand2027": [
+  {
+   "karte": "wohngeld",
+   "merkmal": "wohnart",
+   "hinweis": "wohngeld.lasten",
+   "grund": "Wohngeldreform 2027 noch ohne eingepflegte Werte: ab 2027 höchstens „möglich“; Eigentum (Lastenzuschuss, § 3 Abs. 2 WoGG) zeigt sich bis dahin nur am Hinweis, nicht an der Stufe"
+  }
+ ],
  "bekannt": [
   {
    "karte": "wbs",

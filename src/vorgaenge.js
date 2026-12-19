@@ -578,17 +578,35 @@ const Vorgaenge = (function () {
         return v.catch(function () { return false; });
       },
       // Für „Rückgängig“ nach dem Löschen eines Vorgangs: Abbild aller Vorgänge (mit Daten) und Zurückholen
-      sicherung: function () { return bereit ? kopieVon(c) : null; },
+      // wartend (nicht aufzählbar, nur im Arbeitsspeicher, vergeht mit dem Abbild): gesperrte Vorgänge, deren neuester Stand vielleicht noch nicht
+      // verschlüsselt ist (gerade geöffnet oder in gAus). Wird so einer gelöscht und zurückgeholt, gälte sonst der alte verschlüsselte Stand.
+      sicherung: function () {
+        if (!bereit) return null;
+        var k = kopieVon(c), w = gAus.map(function (x) { return { id: x.id, key: x.key, name: x.name, daten: kopieVon(x.daten) }; }), v = offenG && finde(k, offenG.id);
+        if (v && gesp(v) && v.daten) w.push({ id: offenG.id, key: offenG.key, name: offenG.name, daten: kopieVon(v.daten) });
+        Object.defineProperty(k, 'wartend', { value: w });
+        return k;
+      },
       zurueck: function (alt) {
         if (!bereit || !gueltig(alt)) return false;
         var vor = c; c = kopieVon(alt);
         if (vor.stat) c.stat = vor.stat; else delete c.stat; // Statistik bleibt beim Stand von jetzt (Rückgängig holt keine alten Zähler zurück)
         // Rückgängig ändert nie eine Sperre: was jetzt gesperrt ist, bleibt gesperrt (nicht der Klartext von vorher), was inzwischen
         // entsperrt wurde, bleibt offen, und der Fehlversuchszähler wird nicht zurückgesetzt. Sonst gilt der Stand von jetzt.
-        c.liste = c.liste.map(function (v) { var h = finde(vor, v.id); return h && (gesp(h) || gesp(v)) ? h : v; });
+        c.liste = c.liste.map(function (v) { return finde(vor, v.id) || v; }); // nur Gelöschtes kommt aus dem Abbild (Prüfer-Fund #394: Umbenennen kurz vor „Rückgängig“ ging verloren)
+        // Inzwischen gelöschte gesperrte Vorgänge: neuesten Stand aus dem Abbild wieder zum Verschlüsseln vormerken (Prüfer-Fund #394, ernst)
+        (alt.wartend || []).forEach(function (x) { if (!finde(vor, x.id) && gesp(finde(c, x.id))) { gAusWeg(x.id); gAus.push({ id: x.id, key: x.key, name: x.name, daten: kopieVon(x.daten) }); } });
+        // Nach der Sicherung angelegte Vorgänge mit Inhalt bleiben: Rückgängig holt nur zurück, es löscht nichts (Prüfer-Fund #394)
+        vor.liste.forEach(function (v) { if (!finde(c, v.id) && (gesp(v) || v.name || Object.keys(v.daten || {}).length)) c.liste.push(v); });
         if (!finde(c, c.aktiv)) c.aktiv = c.liste[0].id;
         c.liste.forEach(function (v) { if (gesp(v) && !gOffen(v)) v.daten = null; }); // Angaben gesperrter Vorgänge nur, solange geöffnet
-        if (offenG && c.aktiv !== offenG.id) { var vo = finde(c, offenG.id); if (vo) vo.daten = null; offenG = null; }
+        // Geöffneter gesperrter Vorgang wird dabei geschlossen: letzte, noch nicht verschlüsselte Änderung in gAus sichern wie in gSchliessen
+        // (Fund 19.12.2026: Rückgängig direkt nach einer Änderung verwarf sie). Test [kette-tresor-schutz]
+        if (offenG && c.aktiv !== offenG.id) {
+          var og = offenG, vo = finde(c, og.id); offenG = null;
+          if (vo && gesp(vo) && vo.daten) { gAusWeg(og.id); gAus.push({ id: og.id, key: og.key, name: og.name, daten: vo.daten }); }
+          if (vo) vo.daten = null;
+        }
         offenWaehlen();
         if (!key) klarDatenSchreiben();
         speichern(); return true;

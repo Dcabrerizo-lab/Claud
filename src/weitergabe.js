@@ -633,7 +633,7 @@ var Weitergabe = (function () {
       FELDER.forEach(function (k) {
         if (!o.daten[k]) return;
         var key = 'kw.teil.' + k.replace('lotse.', '');
-        if (k === 'lotse.fristliste') { out.push({ id: k, text: tt('kw.imp.fristen'), frist: true }); return; }
+        if (k === 'lotse.fristliste') { out.push({ id: k, text: tt('kw.imp.fristen') }); return; }
         // Teil, den diese Fassung nicht anzeigt (Start: Geld, Ausziehen; Pflege: Kinder-/Geld-Teile): wird gesagt statt verschwiegen (Zweitprüfung 13.12.2026)
         // und NICHT übernommen, ohne Haken (Prüfer-Fund 13.12.2026: unsichtbar gespeichert, erschien beim Rückweg als Haken; Test [wg-unsichtbar])
         if (ui.teilSichtbar && !ui.teilSichtbar(k)) key = { k: key, aus: true };
@@ -643,7 +643,7 @@ var Weitergabe = (function () {
       });
     } else {
       o.blatt.abschnitte.forEach(function (a, i) { out.push({ id: 'a' + i, text: a.h.k }); });
-      if (o.fristen && o.fristen.e.length) out.push({ id: 'fristen', text: tt('kw.imp.fristen'), frist: true });
+      if (o.fristen && o.fristen.e.length) out.push({ id: 'fristen', text: tt('kw.imp.fristen') });
     }
     return out;
   }

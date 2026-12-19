@@ -5837,6 +5837,132 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "id": "ab-tresor-schutz",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Vorgänge-Tresor bei Störungen: beschädigter Gerätespeicher, Ausnahme beim Schreiben, Verschlüsseln scheitert, zwei gesperrte Vorgänge warten gleichzeitig, Löschen während Sperren/Öffnen/Aufheben, Rückgängig bei geöffnetem gesperrtem Vorgang – keine Angabe verloren, nichts im Klartext",
+   "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Funde: Rückgängig verwarf die letzte Änderung eines geöffneten gesperrten Vorgangs, inzwischen geänderte Namen/Angaben anderer Vorgänge und inzwischen angelegte Vorgänge (Fehlerstufe ernst, behoben in src/vorgaenge.js sicherung/zurueck)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-tresor-schutz.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ab-klient-modul",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Klient-Blatt und Gesprächsansicht für sich: Vorgang und PIN, Haken Name/Widersprüche, spätes Ergebnis nach Änderung wird verworfen, QR zu groß, fehlende Seitenteile, nichts ohne Beratungsmodus weitergeben",
+   "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Fund: leere Antwort beim Öffnen eines gesperrten Vorgangs blieb ohne Meldung (behoben)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-klient-modul.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ab-fristen-modul",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Fristen-Modul für sich: Arten und Rückfall-Felder, Reihenfolge, nie Fristen des vorigen Vorgangs beim Wechsel, Speicherfehler, „So gerechnet“, „Datum ändern“, Hinweis beim Öffnen, Erinnerungen auf dem Handy",
+   "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-fristen-modul.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ab-weitergabe-modul",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe-Modul für sich: fremde Daten streng, unmögliche Werte gekappt, Leer-Erkennung, Rückfall der Fristen-Arten, Vorschau, Code-Abfrage, spätes Ergebnis, Datei direkt aus Android/iOS",
+   "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-weitergabe-modul.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "tg-haenger",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Ein hängender Test gilt nicht als grün: Endet ein Test ohne Ergebnis, ist er rot (test/haenger.js, vorgeschaltet in tools/tests.js und den Mutationswerkzeugen)",
+   "herkunft": "Fund 19.12.2026 beim Abarbeiten der Vollerhebung: Node beendet einen Test, der auf ein nie kommendes Versprechen wartet, mit Rückgabe 0",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-haenger.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "tg-mutation-kopie",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Grundlauf des Mutationstests in der Arbeitskopie: fehlt eine Datei in der Kopierliste, fällt es bei jeder Änderung auf",
+   "herkunft": "Schwere Tests (Regeln) seit 14.12.2026 rot (Lauf 50397355166): tools/emulator-alt.js fehlte in der Kopie",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "tools/mutationstest.js"
+   ],
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }

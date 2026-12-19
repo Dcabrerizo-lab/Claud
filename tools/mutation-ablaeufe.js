@@ -9,6 +9,8 @@
 // und die Oberflächen-Tests (JSDOM) genau dieser Module: Fristen, Vorgänge/PIN, Vorgangswechsel, Klient-Blatt, Gesprächsansicht, Profi, Ansicht für
 // Ratsuchende – seit 14.12.2026, Issue #357: sie bedienen dieselben Abläufe über die Oberfläche und fanden Fehler, die die Ketten-Tests nicht sahen;
 // dazu die schnellen Modultests von Fristen und Vorgängen: test-fristen, test-fristen-sprachneutral, test-vorgaenge, test-vorgang-pin, je unter 2 s).
+// Seit 19.12.2026 auch die übrigen Tests genau dieser Module, die vorher fehlten: vorgang-speichern, weitergabe, fri-wort-alt,
+// dazu die Modultests test-kette-{tresor-schutz,klient-modul,fristen-modul,weitergabe-modul} (Vollerhebung 18.12.2026 zählte deshalb Fehler als unentdeckt, die ein vorhandener Test findet).
 // Entdeckt = ein Test wird rot (oder hängt länger als MUT_ZEIT). Mutationsquote = entdeckt / geprüft. Überlebende mit Datei:Zeile.
 //
 // Aufruf: node tools/mutation-ablaeufe.js
@@ -58,7 +60,7 @@ if (process.env.MUT_GESAMT) {
     ['', ueber.length ? '## Überlebende Fehler (kein Ablauf-Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.datei + ':' + x.zeile + '` ' + x.art + ': `' + x.alt + '` → `' + x.neu + '`'),
     ['', 'Abarbeiten: Ablauf-Tests für ganze Module ergänzen (test/test-kette-bild-*.js) oder gleichwertige Fehler begründen; lokal nachmessen mit tools/mutation-schnell.js (MUT_STELLEN). Katalog `qt-mutation-ablaeufe`.']).join('\n');
   if (process.env.MUT_BERICHT) fs.writeFileSync(process.env.MUT_BERICHT, md + '\n');
-  if (process.env.MUT_UEBER) fs.writeFileSync(process.env.MUT_UEBER, ueber.map((x) => x.datei + ':' + x.zeile + ':' + x.spalte + '  ' + x.art + '  | ' + (x.text || '').slice(0, 160)).join('\n') + '\n');
+  if (process.env.MUT_UEBER) fs.writeFileSync(process.env.MUT_UEBER, ueber.map((x) => x.datei + ':' + x.zeile + ':' + x.spalte + '  ' + x.art + '  | ' + (x.text || '').slice(0, 160)).join('\n') + (ueber.length ? '\n' : '')); // leer = kein Issue (Issue #389 kam trotz 0 Überlebender)
   console.log(md);
   process.exit(!erg.length || alle.length < TEILE || quote < MINDEST ? 1 : 0);
 }
@@ -90,8 +92,14 @@ const OPS = [
 ];
 const GLEICH_DATEI = path.join(ROOT, 'tools', 'mutation-ablaeufe-gleichwertig.json');
 const GLEICH = fs.existsSync(GLEICH_DATEI) ? JSON.parse(fs.readFileSync(GLEICH_DATEI, 'utf8')).eintraege : [];
-const gleichSchluessel = (datei, text, art, nr) => datei + '\u0000' + text + '\u0000' + art + '\u0000' + (nr || 0);
-const GLEICH_SET = new Set(GLEICH.map((g) => gleichSchluessel(g.datei, g.zeile, g.art, g.nr)));
+const gleichSchluessel = (datei, text, art, nr, mal) => datei + '\u0000' + text + '\u0000' + art + '\u0000' + (nr || 0) + '\u0000' + (mal || 0);
+// Steht derselbe Zeilentext mehrmals in der Datei, meint ein Eintrag nur EIN Vorkommen („mal“: 0 = erstes, 1 = zweites …) und muss es nennen. Sonst
+// nähme er auch echte, ungetestete Fehler an den anderen Stellen aus (Prüfer-Fund #394: fünf Einträge verdeckten Datenverlust-Fehler).
+const mehrfach = {};
+for (const datei of DATEIEN) if (fs.existsSync(path.join(ROOT, datei))) fs.readFileSync(path.join(ROOT, datei), 'utf8').split('\n').forEach((z) => { const k = datei + '\u0000' + z.trim(); mehrfach[k] = (mehrfach[k] || 0) + 1; });
+const unklar = GLEICH.filter((g) => mehrfach[g.datei + '\u0000' + g.zeile] > 1 && g.mal === undefined);
+if (unklar.length) { console.log('FEHLER: Einträge in tools/mutation-ablaeufe-gleichwertig.json ohne „mal“, Zeilentext kommt mehrmals vor: ' + unklar.map((g) => g.datei + ' „' + g.zeile.slice(0, 60) + '“').join('; ')); process.exit(2); }
+const GLEICH_SET = new Set(GLEICH.map((g) => gleichSchluessel(g.datei, g.zeile, g.art, g.nr, g.mal)));
 const gleichGenutzt = new Set();
 function fehlerListe() {
   const alle = [];
@@ -99,10 +107,12 @@ function fehlerListe() {
     const p = path.join(ROOT, datei);
     if (!fs.existsSync(p)) continue;
     const zeilen = fs.readFileSync(p, 'utf8').split('\n');
+    const gesehen = {}; // Zeilentext → wie oft schon gesehen (mal)
     let block = false;
     zeilen.forEach((z, i) => {
       const { m, block: b } = codeMaske(z, block); block = b;
       const t = z.trim();
+      const mal = gesehen[t] = (t in gesehen ? gesehen[t] + 1 : 0);
       if (!t || t.startsWith('//') || t.startsWith('*') || /^(['"]use strict['"]|module\.exports|if \(typeof module)/.test(t)) return;
       const ok = (a, len) => { for (let k = a; k < a + len; k++) if (!m[k]) return false; return true; };
       for (const [alt, neu, art, wort] of OPS) {
@@ -110,7 +120,7 @@ function fehlerListe() {
         while ((a = z.indexOf(alt, a + 1)) >= 0) {
           if (!ok(a, alt.length)) continue;
           if (wort && (/[\w.$]/.test(z[a - 1] || '') || /[\w.$]/.test(z[a + alt.length] || ''))) continue; // nur ganze Wörter/Zahlen (nicht 10, 0.5, x1)
-          alle.push({ datei, zeile: i + 1, spalte: a, alt, neu, art: art + ' (' + alt.trim() + ' → ' + neu.trim() + ')', text: t });
+          alle.push({ datei, zeile: i + 1, spalte: a, alt, neu, art: art + ' (' + alt.trim() + ' → ' + neu.trim() + ')', text: t, mal });
         }
       }
       // Bedingung negieren: if (…) → if (!(…))
@@ -120,14 +130,14 @@ function fehlerListe() {
         let tiefe = 0, e = -1;
         for (let k = a + 3; k < z.length; k++) { if (!m[k]) continue; if (z[k] === '(') tiefe++; else if (z[k] === ')') { tiefe--; if (tiefe === 0) { e = k; break; } } }
         if (e < 0) continue;
-        alle.push({ datei, zeile: i + 1, spalte: a, alt: z.slice(a, e + 1), neu: 'if (!(' + z.slice(a + 4, e) + '))', art: 'Bedingung negiert', text: t });
+        alle.push({ datei, zeile: i + 1, spalte: a, alt: z.slice(a, e + 1), neu: 'if (!(' + z.slice(a + 4, e) + '))', art: 'Bedingung negiert', text: t, mal });
       }
     });
   }
   // nr: die wievielte Stelle gleicher Art in derselben Zeile (0, 1, …), damit ein Eintrag genau einen Fehler meint
   const zaehl = {};
   for (const f of alle) { const k = f.datei + ':' + f.zeile + ':' + f.art; f.nr = zaehl[k] = (k in zaehl ? zaehl[k] + 1 : 0); }
-  return alle.filter((f) => { const k = gleichSchluessel(f.datei, f.text, f.art, f.nr); if (!GLEICH_SET.has(k)) return true; gleichGenutzt.add(k); return false; });
+  return alle.filter((f) => { const k = gleichSchluessel(f.datei, f.text, f.art, f.nr, f.mal); if (!GLEICH_SET.has(k)) return true; gleichGenutzt.add(k); return false; });
 }
 // Stichprobe: reproduzierbar gemischt, abwechselnd aus den Dateien (jede Datei kommt vor)
 function stichprobe(alle) {
@@ -153,7 +163,7 @@ const VOLL = process.env.MUT_DATEI || '';
 if (VOLL && DATEIEN.indexOf(VOLL) < 0) { console.log('MUT_DATEI unbekannt: ' + VOLL + ' (erlaubt: ' + DATEIEN.join(', ') + ')'); process.exit(2); }
 const AUSWAHL = (NUR ? ALLE.filter((f) => NUR.has(f.datei + ':' + f.zeile) || NUR.has(f.datei + ':' + f.zeile + ':' + f.spalte)) : VOLL ? ALLE.filter((f) => f.datei === VOLL) : stichprobe(ALLE)).filter((_, i) => i % +SHARD[2] === +SHARD[1] - 1);
 // Veraltete Einträge der Ausnahmeliste (Zeile gibt es nicht mehr) melden, damit die Liste sauber bleibt
-const gleichAlt = GLEICH.filter((g) => !gleichGenutzt.has(gleichSchluessel(g.datei, g.zeile, g.art, g.nr)));
+const gleichAlt = GLEICH.filter((g) => !gleichGenutzt.has(gleichSchluessel(g.datei, g.zeile, g.art, g.nr, g.mal)));
 if (gleichAlt.length) console.log('Hinweis: ' + gleichAlt.length + ' Einträge in tools/mutation-ablaeufe-gleichwertig.json passen auf keine Stelle mehr: ' + gleichAlt.map((g) => g.datei + ' „' + g.zeile.slice(0, 50) + '“').join('; '));
 // synchron schreiben: process.exit schneidet sonst die Ausgabe in eine Pipe ab (tools/mutation-schnell.js, tools/abdeckung-ablaeufe.js lesen sie)
 if (process.env.MUT_LISTE === '1') { fs.writeSync(1, [ALLE.length + ' mögliche Fehler (' + GLEICH.length + ' gleichwertige ausgenommen), Stichprobe ' + AUSWAHL.length + ':'].concat(AUSWAHL.map((f) => f.datei + ':' + f.zeile + ' Sp. ' + f.spalte + ' Nr. ' + f.nr + '  ' + f.art + '  | ' + f.text.slice(0, 140))).join('\n') + '\n'); process.exit(0); }
@@ -165,7 +175,7 @@ for (const e of fs.readdirSync(ROOT)) {
   if (LINK.has(e)) { if (e !== '.git') fs.symlinkSync(path.join(ROOT, e), path.join(tmp, e)); continue; }
   fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true });
 }
-const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
+const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|vorgang-speichern|weitergabe|fri-wort-alt|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
 const NUR_TESTS = process.env.MUT_TESTS ? new Set(process.env.MUT_TESTS.split(',').map((x) => x.trim())) : null;
 const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
   // langsame zuerst starten (laufen parallel)
@@ -173,7 +183,7 @@ const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.
 const bauen = () => { for (const env of [{}, { UMFANG: 'start' }, { VARIANTE: 'pflege' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
 function testLauf(t) {
   return new Promise((res) => {
-    const k = spawn(process.execPath, ['test/' + t], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
+    const k = spawn(process.execPath, ['-r', './test/haenger.js', 'test/' + t], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
     const uhr = setTimeout(() => { k.kill('SIGKILL'); res({ t, rot: true, zeit: true }); }, ZEIT);
     k.on('exit', (code) => { clearTimeout(uhr); res({ t, rot: code !== 0 }); });
     laufend.add(k); k.on('exit', () => laufend.delete(k));

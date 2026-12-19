@@ -101,7 +101,7 @@ const warnungen = [];
 const lauf = (t) => new Promise((fertig) => {
   const start = Date.now();
   const live = N === 1;
-  const p = spawn(process.execPath, [t.datei, ...t.argv], { cwd: ROOT, env: { ...process.env, ...t.env }, stdio: live ? 'inherit' : ['ignore', 'pipe', 'pipe'] });
+  const p = spawn(process.execPath, ['-r', path.join(ROOT, 'test', 'haenger.js'), t.datei, ...t.argv], { cwd: ROOT, env: { ...process.env, ...t.env }, stdio: live ? 'inherit' : ['ignore', 'pipe', 'pipe'] });
   let aus = '';
   if (!live) { p.stdout.on('data', (d) => { aus += d; }); p.stderr.on('data', (d) => { aus += d; }); }
   p.on('error', (e) => { aus += '\nStart fehlgeschlagen: ' + e.message; });

@@ -96,7 +96,19 @@ function setze(e, m, v) {
   else x[m] = v;
   return x;
 }
-const stufen = (e) => { const m = {}; Rules.evaluate(e).results.forEach((r) => { m[r.id] = r.level; }); return m; };
+// Wohngeldreform 2027 (wgReform27 in src/rules.js): Bis die neuen Werte eingepflegt sind (R.wohngeld.werte2027), ist Wohngeld ab 2027 höchstens
+// „möglich“. Angaben, die nur „wahrscheinlich“ zu „möglich“ machen, ändern die Stufe dann nicht, wohl aber den Hinweis. Für die Paare in
+// SOLL.stand2027 zählt in dieser Zeit deshalb der genannte Hinweis als Reaktion. Mit werte2027 = true gilt automatisch wieder die Stufe.
+const REFORM27 = HEUTE >= 2027 && Rules.RULES.wohngeld.werte2027 !== true;
+const TEXT27 = REFORM27 ? SOLL.stand2027 : [];
+const stufen = (e) => {
+  const m = {};
+  Rules.evaluate(e).results.forEach((r) => {
+    m[r.id] = r.level;
+    TEXT27.forEach((t) => { if (t.karte === r.id) m[r.id + '|' + t.merkmal] = (r.tx || []).some((x) => x && x[0] === t.hinweis); });
+  });
+  return m;
+};
 
 // Beobachtung
 const beob = {}; KARTEN.forEach((k) => { beob[k] = {}; });
@@ -138,7 +150,8 @@ for (let i = 0; i < N + FEST.length; i++) {
     const erg = werte.map((v) => { const e = setze(basis, m, v); return { v, e, s: stufen(e) }; });
     for (const k of KARTEN) {
       const set = new Set(erg.map((x) => x.s[k]));
-      if (set.size > 1) beob[k][m] = (beob[k][m] || 0) + 1;
+      const text = TEXT27.some((t) => t.karte === k && t.merkmal === m) && new Set(erg.map((x) => x.s[k + '|' + m])).size > 1;
+      if (set.size > 1 || text) beob[k][m] = (beob[k][m] || 0) + 1;
     }
     // Ausschluss-Regeln: bei diesem Merkmalswert darf die Karte höchstens die genannte Stufe haben
     for (const x of erg) {

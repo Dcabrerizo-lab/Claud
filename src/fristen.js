@@ -476,7 +476,7 @@ var FristenOrdner = (function () {
     var b = e.basis || {}, r = rechne(e);
     if (e.wort === 'fest') return t('fri.rechnung.fest');
     if (e.wort === 'offen') return t('fri.wort.offen.t');
-    var dauer = dauerText(wieWid(e.art) ? b.frist || '1M' : (e.art === 'mb' || e.art === 'vb') ? '2W' : b.frist);
+    var dauer = dauerText(b.frist); // nur für Anhörung und Mitwirkung gebraucht
     if (wieWid(e.art)) return b.zugang ? t('fri.rechnung.wid.zugang', { bekannt: datumText(r.bekannt) }) : b.datum ? t(b.post === 3 ? 'fri.rechnung.wid3' : 'fri.rechnung.wid', { datum: datumText(b.datum), bekannt: datumText(r.bekannt) }) : t('fri.rechnung.wid.ohne', { bekannt: datumText(r.bekannt) });
     if (e.art === 'mb' || e.art === 'vb') return t('fri.rechnung.zustellung', { datum: datumText(b.zugang) });
     if (b.abBrief) return t('fri.rechnung.woche.brief', { datum: datumText(b.datum), dauer: dauer });
