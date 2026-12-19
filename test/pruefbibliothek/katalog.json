@@ -5842,7 +5842,7 @@
    "id": "ab-tresor-schutz",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Vorgänge-Tresor bei Störungen: beschädigter Gerätespeicher, Ausnahme beim Schreiben, Verschlüsseln scheitert, zwei gesperrte Vorgänge warten gleichzeitig, Löschen während Sperren/Öffnen/Aufheben, Rückgängig bei geöffnetem gesperrtem Vorgang – keine Angabe verloren, nichts im Klartext",
-   "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Fund: Rückgängig direkt nach einer Änderung verwarf die letzte Änderung eines geöffneten gesperrten Vorgangs (Fehlerstufe ernst, behoben in src/vorgaenge.js zurueck)",
+   "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Funde: Rückgängig verwarf die letzte Änderung eines geöffneten gesperrten Vorgangs, inzwischen geänderte Namen/Angaben anderer Vorgänge und inzwischen angelegte Vorgänge (Fehlerstufe ernst, behoben in src/vorgaenge.js sicherung/zurueck)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [

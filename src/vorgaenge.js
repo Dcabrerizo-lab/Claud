@@ -593,7 +593,7 @@ const Vorgaenge = (function () {
         if (vor.stat) c.stat = vor.stat; else delete c.stat; // Statistik bleibt beim Stand von jetzt (Rückgängig holt keine alten Zähler zurück)
         // Rückgängig ändert nie eine Sperre: was jetzt gesperrt ist, bleibt gesperrt (nicht der Klartext von vorher), was inzwischen
         // entsperrt wurde, bleibt offen, und der Fehlversuchszähler wird nicht zurückgesetzt. Sonst gilt der Stand von jetzt.
-        c.liste = c.liste.map(function (v) { var h = finde(vor, v.id); return h && (gesp(h) || gesp(v)) ? h : v; });
+        c.liste = c.liste.map(function (v) { return finde(vor, v.id) || v; }); // nur Gelöschtes kommt aus dem Abbild (Prüfer-Fund #394: Umbenennen kurz vor „Rückgängig“ ging verloren)
         // Inzwischen gelöschte gesperrte Vorgänge: neuesten Stand aus dem Abbild wieder zum Verschlüsseln vormerken (Prüfer-Fund #394, ernst)
         (alt.wartend || []).forEach(function (x) { if (!finde(vor, x.id) && gesp(finde(c, x.id))) { gAusWeg(x.id); gAus.push({ id: x.id, key: x.key, name: x.name, daten: kopieVon(x.daten) }); } });
         // Nach der Sicherung angelegte Vorgänge mit Inhalt bleiben: Rückgängig holt nur zurück, es löscht nichts (Prüfer-Fund #394)

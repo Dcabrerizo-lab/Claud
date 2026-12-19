@@ -102,15 +102,16 @@ const holen = (t, k) => { let r; t.get(k, (v) => { r = v; }); return r; };
     let fu = null; try { await t.oeffneGesperrt('gibtsnicht', '482913'); } catch (e) { fu = e; }
     ck('oeffneGesperrt eines unbekannten Vorgangs: Fehler „nicht gesperrt“', fu && fu.message === 'nicht gesperrt', fu && fu.message);
   }
-  // Rückgängig (sicherung/zurueck) ohne Geräte-PIN: Klartext im Gerätespeicher wieder auf dem alten Stand
+  // Rückgängig (sicherung/zurueck) ohne Geräte-PIN: nur der gelöschte Vorgang kommt zurück (mit Klartext im Gerätespeicher), was inzwischen in
+  // anderen geändert wurde, bleibt (Prüfer-Fund #394; bis 19.12.2026 überschrieb das Abbild auch die übrigen Vorgänge)
   {
     const s = speicher(), t = oeffne(s);
-    t.neu('A'); t.set('lotse.state', '{"stand":"alt"}'); await t.fertig();
-    const alt = t.sicherung();
-    t.set('lotse.state', '{"stand":"neu"}'); await t.fertig();
-    ck('vor Rückgängig: neuer Stand im Gerätespeicher', s.mem['lotse.state'] === '{"stand":"neu"}', s.mem['lotse.state']);
+    const b = t.neu('B'); t.set('lotse.state', '{"wer":"B"}'); t.neu('A'); t.set('lotse.state', '{"stand":"alt"}'); await t.fertig();
+    const a = t.aktiv().id, alt = t.sicherung();
+    ck('A löschen: B oder ein anderer ist offen', t.loeschen(a) === true && t.aktiv().id !== a); t.oeffnen(b); t.umbenennen(b, 'B neu'); t.set('lotse.state', '{"wer":"B","neu":1}'); await t.fertig();
     ck('Rückgängig klappt', t.zurueck(alt) === true); await t.fertig();
-    ck('nach Rückgängig: alter Stand im Tresor und im Gerätespeicher', holen(t, 'lotse.state') === '{"stand":"alt"}' && s.mem['lotse.state'] === '{"stand":"alt"}', [holen(t, 'lotse.state'), s.mem['lotse.state']]);
+    ck('nach Rückgängig: A wieder geöffnet, Stand im Tresor und im Gerätespeicher', t.aktiv().id === a && holen(t, 'lotse.state') === '{"stand":"alt"}' && s.mem['lotse.state'] === '{"stand":"alt"}', [holen(t, 'lotse.state'), s.mem['lotse.state']]);
+    t.oeffnen(b); await t.fertig(); ck('… Änderungen und neuer Name in B bleiben', t.aktiv().name === 'B neu' && holen(t, 'lotse.state') === '{"wer":"B","neu":1}', [t.aktiv().name, holen(t, 'lotse.state')]);
   }
   // Gesperrter Tresor (Geräte-PIN, noch nicht entsperrt): „automatisch löschen“ wird nicht übernommen
   {
