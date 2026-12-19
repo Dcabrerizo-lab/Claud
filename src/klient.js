@@ -144,7 +144,7 @@ var Klient = (function () {
       }
       var add = function (z) {
         var art = z.art === 'h3' ? 'h' : z.art;
-        b.push({ t: art, text: z.art === 'li' ? z.k : z.k });
+        b.push({ t: art, text: z.k });
         if (z.de) b.push({ t: 'small', text: 'DE: ' + z.de });
       };
       add(doc.titel); add(doc.kopf);
@@ -420,8 +420,8 @@ var Klient = (function () {
       pm.textContent = '';
       Promise.resolve().then(function () { return ctx.oeffneGesperrt(id, p); }).then(function (daten) {
         if (!daten || typeof daten !== 'object') throw new Error('leer');
-        nehmen(id, daten);
-      }, function (e) {
+        return daten;
+      }).then(function (daten) { nehmen(id, daten); }, function (e) { // eigener Schritt: auch „leer“ bekommt eine Meldung (Fund 19.12.2026, [klient-modul])
         sel.value = vorher; pinBox.hidden = true;
         // Wartezeit nach Fehlversuchen (Vorgaenge.oeffneGesperrt: reject ohne falsch, mit warten in ms) ist keine falsche PIN
         var tx = e && !e.falsch && e.warten > 0 ? t('vg.sperre.warten', { s: String(Math.ceil(e.warten / 1000)) }) : t('kb.pinFalsch');

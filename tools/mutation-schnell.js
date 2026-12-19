@@ -74,7 +74,7 @@ function arbeitsordner(n) {
 }
 function lauf(dir, t) {
   return new Promise((res) => {
-    const k = spawn(process.execPath, ['test/' + t], { cwd: dir, stdio: 'ignore', env: Object.assign({}, process.env, { ZUFALLSREISEN_SEEDS: '1', ZUFALLSREISEN_SCHRITTE: '150', GRUNDREGELN_N: '12' }) });
+    const k = spawn(process.execPath, ['-r', './test/haenger.js', 'test/' + t], { cwd: dir, stdio: 'ignore', env: Object.assign({}, process.env, { ZUFALLSREISEN_SEEDS: '1', ZUFALLSREISEN_SCHRITTE: '150', GRUNDREGELN_N: '12' }) });
     const uhr = setTimeout(() => { k.kill('SIGKILL'); res(true); }, ZEIT);
     k.on('exit', (code) => { clearTimeout(uhr); res(code !== 0); });
   });

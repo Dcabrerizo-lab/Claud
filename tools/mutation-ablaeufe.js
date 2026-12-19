@@ -9,6 +9,8 @@
 // und die Oberflächen-Tests (JSDOM) genau dieser Module: Fristen, Vorgänge/PIN, Vorgangswechsel, Klient-Blatt, Gesprächsansicht, Profi, Ansicht für
 // Ratsuchende – seit 14.12.2026, Issue #357: sie bedienen dieselben Abläufe über die Oberfläche und fanden Fehler, die die Ketten-Tests nicht sahen;
 // dazu die schnellen Modultests von Fristen und Vorgängen: test-fristen, test-fristen-sprachneutral, test-vorgaenge, test-vorgang-pin, je unter 2 s).
+// Seit 19.12.2026 auch die übrigen Tests genau dieser Module, die vorher fehlten: vorgang-speichern, weitergabe, fri-wort-alt,
+// dazu die Modultests test-kette-{tresor-schutz,klient-modul,fristen-modul,weitergabe-modul} (Vollerhebung 18.12.2026 zählte deshalb Fehler als unentdeckt, die ein vorhandener Test findet).
 // Entdeckt = ein Test wird rot (oder hängt länger als MUT_ZEIT). Mutationsquote = entdeckt / geprüft. Überlebende mit Datei:Zeile.
 //
 // Aufruf: node tools/mutation-ablaeufe.js
@@ -165,7 +167,7 @@ for (const e of fs.readdirSync(ROOT)) {
   if (LINK.has(e)) { if (e !== '.git') fs.symlinkSync(path.join(ROOT, e), path.join(tmp, e)); continue; }
   fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true });
 }
-const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
+const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|vorgang-speichern|weitergabe|fri-wort-alt|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
 const NUR_TESTS = process.env.MUT_TESTS ? new Set(process.env.MUT_TESTS.split(',').map((x) => x.trim())) : null;
 const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
   // langsame zuerst starten (laufen parallel)
@@ -173,7 +175,7 @@ const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.
 const bauen = () => { for (const env of [{}, { UMFANG: 'start' }, { VARIANTE: 'pflege' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
 function testLauf(t) {
   return new Promise((res) => {
-    const k = spawn(process.execPath, ['test/' + t], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
+    const k = spawn(process.execPath, ['-r', './test/haenger.js', 'test/' + t], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
     const uhr = setTimeout(() => { k.kill('SIGKILL'); res({ t, rot: true, zeit: true }); }, ZEIT);
     k.on('exit', (code) => { clearTimeout(uhr); res({ t, rot: code !== 0 }); });
     laufend.add(k); k.on('exit', () => laufend.delete(k));

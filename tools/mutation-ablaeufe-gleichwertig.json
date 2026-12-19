@@ -497,6 +497,615 @@
    "art": "Bedingung negiert",
    "nr": 0,
    "grund": "einWurzel wird nur in der Sie-Fassung (SIE, SoLo Pflege & Rente, nicht ausgeliefert) ohne neue Wurzel gelesen; in SoLo Start kommt einSetze mit an = wahr immer mit Wurzel."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "for (var l = 1; l <= n / 2; l++) { if (n % l === 0 && s.slice(0, l).repeat(n / l) === s) return true; }",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Blocklänge 0: n % 0 ist NaN, die Bedingung ist nie erfüllt; die Schleife läuft danach mit 1 weiter wie bisher."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "kette = p.then(function () { return true; }, function () { return true; });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 1,
+   "grund": "Wert der Schreibkette nach einem PIN-Versuch: wird von keinem Nachfolger ausgewertet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "lesend = false;",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "lesend wird im nächsten Schritt ohnehin neu gesetzt oder nach dem Laden nie mehr gelesen (bereit verhindert ein erneutes Lesen vorher)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "key = r.k; c = r.obj; meta.fehl = 0; meta.sperreBis = 0; fehlMem = 0; sperreMono = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Zeitpunkt 1 statt 0 (1 ms nach 1970) liegt immer in der Vergangenheit: keine Wartezeit."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "meta.tage = [0, 30, 90].indexOf(Number(n)) >= 0 ? Number(n) : 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "n = 0 ergibt in jedem Fall 0 (erlaubter Wert und Rückfall sind gleich)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!gAus.length) return Promise.resolve(true);",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "gAusSichern wird nur gerufen, wenn gAus nicht leer ist; der Zweig ist reine Absicherung."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "meta.tage = [0, 30, 90].indexOf(Number(n)) >= 0 ? Number(n) : 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "n = 0 ergibt in jedem Fall 0 (erlaubter Wert und Rückfall sind gleich)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!v || !gesp(v)) { gAus = gAus.filter(function (y) { return y !== x; }); return true; }",
+   "art": "Vergleich umgekehrt (!== → ===)",
+   "nr": 0,
+   "grund": "Löschen und Aufheben der Sperre entfernen den Eintrag schon selbst aus gAus (gAusWeg); der Zweig ist reine Absicherung und nie erreichbar."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!v || !gesp(v)) { gAus = gAus.filter(function (y) { return y !== x; }); return true; }",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Löschen und Aufheben der Sperre entfernen den Eintrag schon selbst aus gAus (gAusWeg); der Zweig ist reine Absicherung und nie erreichbar."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "}).then(function (r) { sp.fehl = 0; sp.bis = 0; return r; }, function () { return gFalsch(v); });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Zeitpunkt 1 statt 0 (1 ms nach 1970) liegt immer in der Vergangenheit: keine Wartezeit."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!bereit) return Promise.resolve(false);",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "speichernJetzt/speichernRoh werden nur bei geöffnetem Tresor gerufen (bereit wird nie wieder false); der Zweig ist reine Absicherung."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!v || !gesp(v)) { gAus = gAus.filter(function (y) { return y !== x; }); return true; }",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Löschen und Aufheben der Sperre entfernen den Eintrag schon selbst aus gAus (gAusWeg); der Zweig ist reine Absicherung und nie erreichbar."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "meta = parse(v) || { v: 1, tage: 0 };",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "v im Arbeitsspeicher wird nicht gelesen; gespeichert wird immer v: 1 aus klarMeta bzw. speichernRoh."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var meta = null, c = null, key = null, offenG = null, bereit = false, warte = [], kette = Promise.resolve(true), geplant = false;",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Anfangswert der Schreibkette: niemand wertet ihn aus (alle Schritte ignorieren den Wert des vorigen)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }",
+   "art": "Bedingung negiert",
+   "nr": 1,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "return 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Rückgabewert von abgelaufenePruefen wird nirgends ausgewertet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (v && gesp(v) && v.daten) { gAusWeg(o.id); gAus.push({ id: o.id, key: o.key, name: o.name, daten: v.daten }); v.daten = null; }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (v && gesp(v) && v.daten) { gAusWeg(o.id); gAus.push({ id: o.id, key: o.key, name: o.name, daten: v.daten }); v.daten = null; }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!w || !gesp(w)) return true;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Aufheben läuft in derselben Schreibkette, also nie während des Verschlüsselns; w ist hier null (gelöscht) oder gesperrt, beide Formen liefern dasselbe."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "meta = { v: 1, tage: meta && meta.tage || 0 }; c = leer(jetzt());",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "v im Arbeitsspeicher wird nicht gelesen; gespeichert wird immer v: 1 aus klarMeta bzw. speichernRoh."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var r = meta && meta.sperreBis ? Math.max(0, Math.min(meta.sperreBis - jetzt(), wartezeit(meta.fehl || 0))) : 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "sperreBis ist nur zusammen mit fehl >= 5 gesetzt; wartezeit(0) und wartezeit(1) sind beide 0."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "kette = p.then(function () { return true; }, function () { return true; });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Wert der Schreibkette nach einem PIN-Versuch: wird von keinem Nachfolger ausgewertet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!v || !gesp(v) || !v.daten) return Promise.resolve(true);",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "kette = p.then(function () { return true; }, function () { return true; }); // nachfolgende Schreibvorgänge erst danach",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Wert der Schreibkette nach einem PIN-Versuch: wird von keinem Nachfolger ausgewertet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (n && !key && aktiv(c).id !== a) klarDatenSchreiben();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "Zusätzliches Schreiben derselben Angaben (gleicher Vorgang) bzw. mit PIN Entfernen schon leerer Schlüssel: kein Unterschied im Gerätespeicher."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "meta.sperreBis = w ? jetzt() + w : 0; sperreMono = w ? mono() + w : 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Zeitpunkt 1 statt 0 (1 ms nach 1970) liegt immer in der Vergangenheit: keine Wartezeit."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "}, function () { fehler(); return false; });",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Nach einem Fehler bleibt der Eintrag in gAus und fehlNr ist weitergezählt: „gesichert“ wird unabhängig vom Rückgabewert nicht gemeldet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var aus = gAusVon(id), daten = gOffen(v) && v.daten ? v.daten : aus ? aus.daten : r.daten;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Nicht geöffnete gesperrte Vorgänge haben nie Angaben im Arbeitsspeicher (v.daten ist null), geöffnete immer: beide Formen wählen dasselbe."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var fehlNr = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "fehlNr wird nur mit einem früheren Stand desselben Zählers verglichen; der Anfangswert ist gleichgültig."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (!v || !gesp(v) || !v.daten) return Promise.resolve(true);",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "kette = p.then(function () { return true; }, function () { return true; }); // nachfolgende Schreibvorgänge erst danach",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 1,
+   "grund": "Wert der Schreibkette nach einem PIN-Versuch: wird von keinem Nachfolger ausgewertet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "var aus = gAusVon(id), d = gOffen(v) && v.daten ? v.daten : aus ? aus.daten : r.daten; // neuester Stand aus dem Speicher",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Nicht geöffnete gesperrte Vorgänge haben nie Angaben im Arbeitsspeicher (v.daten ist null), geöffnete immer: beide Formen wählen dasselbe."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (!w || !offen || fremd || !$('kwQrBtn')) return Promise.resolve(null);",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "schliessen() leert den Weitergabe-Kasten und weitergabeZeichnen zeichnet ihn ohne Modul nicht: der Knopf kwQrBtn fehlt dann immer, die letzte Teilbedingung greift."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "pinBox.hidden = true; vorher = sel.value;",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "nehmen() zeichnet die ganze Auswahl gleich danach neu, das PIN-Feld ist dann wieder verborgen."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var rs = { pin: '', wahl: {}, vg: null, lauf: 0, uhr: null, gen: 0 };",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Zähler wird nur auf Gleichheit mit einem früheren Stand verglichen; der Anfangswert ist gleichgültig."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var rs = { pin: '', wahl: {}, vg: null, lauf: 0, uhr: null, gen: 0 };",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Zähler wird nur auf Gleichheit mit einem früheren Stand verglichen; der Anfangswert ist gleichgültig."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var kwGen = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Zähler wird nur auf Gleichheit mit einem früheren Stand verglichen; der Anfangswert ist gleichgültig."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (!passt && q.nextSibling !== null && q.parentNode.firstChild === q) q.parentNode.insertBefore(f, q); // Datei zuerst",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Die nächste Zeile stellt die Reihenfolge im anderen Fall wieder her, bzw. Datei steht schon vorn: Ergebnis gleich."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var daneben = true; // Deutsch daneben",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "oeffnen() setzt daneben bei jedem Öffnen; vorher wird der Wert nicht gebraucht."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (!w || !offen || fremd || !$('kwQrBtn')) return Promise.resolve(null);",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "schliessen() leert den Weitergabe-Kasten und weitergabeZeichnen zeichnet ihn ohne Modul nicht: der Knopf kwQrBtn fehlt dann immer, die letzte Teilbedingung greift."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (!passt && q.nextSibling !== null && q.parentNode.firstChild === q) q.parentNode.insertBefore(f, q); // Datei zuerst",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "Die nächste Zeile stellt die Reihenfolge im anderen Fall wieder her, bzw. Datei steht schon vorn: Ergebnis gleich."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var m = $('kbPinMsg') || pm; m.textContent = tx;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "kbPinMsg ist dasselbe Element wie pm."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var qrLauf = 0, qrUhr = null;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Zähler wird nur auf Gleichheit mit einem früheren Stand verglichen; der Anfangswert ist gleichgültig."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "function W() { return typeof globalThis !== 'undefined' && globalThis.Weitergabe ? globalThis.Weitergabe : null; }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "globalThis gibt es in jeder unterstützten Umgebung (src/ergaenzung-alt.js); fehlt Weitergabe, ist das Ergebnis in beiden Formen leer."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "var qr = el('div', 'kw-qr'); qr.id = 'kwQr'; qr.hidden = true; box.appendChild(qr);",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "qrPruefen() direkt darunter setzt hidden = true."
+  },
+  {
+   "datei": "src/klient.js",
+   "zeile": "if (!passt && q.parentNode.firstChild === q) q.parentNode.insertBefore(f, q);",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Die nächste Zeile stellt die Reihenfolge im anderen Fall wieder her, bzw. Datei steht schon vorn: Ergebnis gleich."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "art.insertBefore(f, kz && kz.parentNode === art ? kz.nextSibling : null);",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Die Knopfzeile ist das letzte Kind der Karte: nextSibling ist null, beides hängt das Formular ans Ende."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "if (typeof globalThis !== 'undefined') globalThis.FristenOrdner = FristenOrdner; // Schnittstelle für andere Bereiche (globalThis.FristenOrdner.hinzu)",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "In der App ist FristenOrdner durch „var“ auf oberster Ebene schon global; globalThis gibt es immer."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "return (a.bis || '') < (b.bis || '') ? -1 : (a.bis || '') > (b.bis || '') ? 1 : WORTE.indexOf(a.wort) - WORTE.indexOf(b.wort);",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 1,
+   "grund": "Sortierfunktion: V8 wertet nur „kleiner als 0“ aus; 1 und 0 ergeben dieselbe Reihenfolge."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var ctx = null, daten = null, geladen = false, erlaubt = true, uhrTest = null, letzteNeu = null, ladeNr = 0;",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "geladen wird nur zusammen mit daten ausgewertet (anfangs null), erlaubt setzen init und zuruecksetzen vor der ersten Nutzung."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var ctx = null, daten = null, geladen = false, erlaubt = true, uhrTest = null, letzteNeu = null, ladeNr = 0;",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "geladen wird nur zusammen mit daten ausgewertet (anfangs null), erlaubt setzen init und zuruecksetzen vor der ersten Nutzung."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var m = /^(\\d{1,2})([MWT])$/.exec(f || ''); if (!m) return '';",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Frist-Dauer ist schon geprüft (eintragSauber, mindestens eine Ziffer)."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "function pushPlugin() { try { return ctx && ctx.mitteilung ? ctx.mitteilung() : null; } catch (e) { return null; } }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Ohne ctx.mitteilung wirft der Aufruf und wird zu null abgefangen: gleiches Ergebnis."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var i = el('input'); i.type = 'date'; i.id = id; i.value = b[feld] || (feld === 'fest' ? e.bis || '' : '');",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Ein fester Tag steht immer in basis.fest; e.bis ist nur der Rückfall für denselben Wert bzw. leer."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "if (!a.bis !== !b.bis) return a.bis ? -1 : 1;",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 1,
+   "grund": "Sortierfunktion: V8 wertet nur „kleiner als 0“ aus; 1 und 0 ergeben dieselbe Reihenfolge."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var s = $('friStart'); if (s && s.getAttribute('data-art') === 'meldung') { var p = s.querySelector('p'); if (p) clearTimeout(p._uhr); s.remove(); }",
+   "art": "Bedingung negiert",
+   "nr": 1,
+   "grund": "Nur Aufräumen eines Zeitgebers: er prüft selbst, ob sein Knopf noch da ist; die Meldung wird ohnehin entfernt."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var abAnkunft = e.wort === 'gerechnet' && ((wieWid(e.art) && b.zugang) || ((e.art === 'mb' || e.art === 'vb') && b.zugang) || ((e.art === 'mit' || e.art === 'anh') && !b.abBrief && b.erhalten));",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 2,
+   "grund": "Mahn- und Vollstreckungsbescheid sind nur mit Zugangstag „gerechnet“."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "art.insertBefore(f, kz && kz.parentNode === art ? kz.nextSibling : null);",
+   "art": "Vergleich umgekehrt (=== → !==)",
+   "nr": 0,
+   "grund": "Die Knopfzeile ist das letzte Kind der Karte: nextSibling ist null, beides hängt das Formular ans Ende."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "sprache: function () { if (!bereit()) return; render(); pushSchalter(); pushPlanen(); var s = $('friStart'); if (s && s.getAttribute('data-art') === 'hinweis') startHinweisZeichnen(false); },",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "startHinweisZeichnen wird hier nur gerufen, wenn der Hinweis schon steht; dann ist der Wert von neu gleichgültig."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "var s = $('friStart'); if (s && s.getAttribute('data-art') === 'hinweis') startHinweisZeichnen(false);",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "startHinweisZeichnen wird hier nur gerufen, wenn der Hinweis schon steht; dann ist der Wert von neu gleichgültig."
+  },
+  {
+   "datei": "src/fristen.js",
+   "zeile": "if (typeof globalThis !== 'undefined') globalThis.FristenOrdner = FristenOrdner; // Schnittstelle für andere Bereiche (globalThis.FristenOrdner.hinzu)",
+   "art": "Vergleich umgekehrt (!== → ===)",
+   "nr": 0,
+   "grund": "In der App ist FristenOrdner durch „var“ auf oberster Ebene schon global; globalThis gibt es immer."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "function adrMerk(url) { var h = 0x811c9dc5; for (var i = 0; i < url.length; i++) { h ^= url.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h.toString(16); }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Alle erlaubten Adressen beginnen mit demselben Zeichen (c bzw. f): als Fingerabdruck gleichwertig."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "„state“ steht in TEIL_IDS vor „p“: ist state gewählt, steht p nie an Stelle 0."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "stopp = true; teile = [];",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Nach dem Abbruch sind Leser und Schreiber geschlossen; weitere Schreibversuche scheitern still (abgefangen)."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (typeof globalThis !== 'undefined') globalThis.Weitergabe = Weitergabe;",
+   "art": "Vergleich umgekehrt (!== → ===)",
+   "nr": 0,
+   "grund": "In der App ist Weitergabe durch „var“ auf oberster Ebene schon global; globalThis gibt es immer."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "} else if (o.l && o.l !== 'de' && LATEIN.indexOf(o.l) >= 0) w = el('p', 'warn kw-imp-fremd', tt('kw.imp.fremd.latein', { sprache: tt('kw.sp.' + o.l) }));",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Die erste Sprache „de“ ist durch die Bedingung davor schon ausgeschlossen."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (typeof globalThis !== 'undefined') globalThis.Weitergabe = Weitergabe;",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "In der App ist Weitergabe durch „var“ auf oberster Ebene schon global; globalThis gibt es immer."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "function einfach(v) { return v == null || typeof v === 'boolean' || (typeof v === 'number' && isFinite(v)) || (typeof v === 'string' && v.length <= 200); }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Unendliche Zahlen lehnt tiefOk schon vorher ab."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (o.typ === 'auswahl' && istObj(o.fristen)) { var f = rueckfallListe(o.fristen); if (f !== o.fristen) return Object.assign({}, o, { fristen: f }); }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Ohne Fristen liefert rueckfallListe denselben Wert zurück: nichts ändert sich."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (Array.isArray(x)) return x.reduce(function (a, y) { return a + (zaehleFremd(y, t + 1) ? 1 : 0); }, 0); // je Listeneintrag einmal",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Tiefe ist schon durch tiefOk auf 8 begrenzt."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": ".then(function (r) { if (!r || typeof r.data !== 'string') throw fehler('format'); return r.data; });",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Eine fehlende Antwort löst beim Zugriff denselben abgefangenen Fehler mit derselben Meldung aus."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var gr = fs.stat ? Promise.resolve().then(function () { return fs.stat({ path: url }); }).then(function (s) { return s && typeof s.size === 'number' && s.size >= 0 ? s.size : 0; }, function () { return 0; }) : Promise.resolve(0);",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Größe 0 oder 1 Byte: beide weit unter der Grenze, die Datei wird gelesen."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var lauf = 0; // zählt bei jedem Schließen hoch: ein Ergebnis, das erst danach fertig wird (Entschlüsseln, Datei lesen), wird verworfen",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Zähler wird nur auf Gleichheit mit einem früheren Stand verglichen; der Anfangswert ist gleichgültig."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (ui.teilSichtbar && !ui.teilSichtbar(k)) key = { k: key, aus: true };",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Nur die Art von key (Objekt oder Text) wird ausgewertet, nicht der Wert von aus."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var gr = fs.stat ? Promise.resolve().then(function () { return fs.stat({ path: url }); }).then(function (s) { return s && typeof s.size === 'number' && s.size >= 0 ? s.size : 0; }, function () { return 0; }) : Promise.resolve(0);",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Größe 0 oder 1 Byte: beide weit unter der Grenze, die Datei wird gelesen."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var gr = fs.stat ? Promise.resolve().then(function () { return fs.stat({ path: url }); }).then(function (s) { return s && typeof s.size === 'number' && s.size >= 0 ? s.size : 0; }, function () { return 0; }) : Promise.resolve(0);",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 2,
+   "grund": "Größe 0 oder 1 Byte: beide weit unter der Grenze, die Datei wird gelesen."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var gr = fs.stat ? Promise.resolve().then(function () { return fs.stat({ path: url }); }).then(function (s) { return s && typeof s.size === 'number' && s.size >= 0 ? s.size : 0; }, function () { return 0; }) : Promise.resolve(0);",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 3,
+   "grund": "Größe 0 oder 1 Byte: beide weit unter der Grenze, die Datei wird gelesen."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (!f || !Array.isArray(f.e)) return f;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Nur geprüfte Fristenlisten (fristenOk) kommen hier an."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (typeof url !== 'string' || !url || url.length > 4096 || /[\\u0000-\\u001f\\u007f\\s]/.test(url)) return false;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Werte, die kein Text sind, scheitern danach an der Prüfung der Adresse (gleiches Ergebnis false)."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (rs && (!ni.value || fremdText(ni.value) || (ui.beratung && ui.beratung()))) ni.value = fremdText(o.name) || !o.name ? tt('kw.imp.rsName', { datum: tagKurz() }) : ohneRichtung(o.name); // Vorschlag mit Datum (Verwechslung)",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "Der neue Wert ist in diesem Fall derselbe wie der alte."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "}).then(fertig, function () { return fertig(false); });",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "ausDateiEin fängt alle Fehler selbst ab; der Zweig ist reine Absicherung."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (da('young')) ganz('young', 0, Math.min(8, 12 - (r.adults === 2 ? 2 : 1) - (r.kids || 0)));",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "Höchstens 8 wird schon durch Math.min begrenzt, bevor der Unterschied von 1 wirkt."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "if (da('plz') &&!/^\\d{1,5}$/.test(String(r.plz))) setze('plz', '', 'wohnen');",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Leerer Text wird vorher ausgeschlossen (da())."
+  },
+  {
+   "datei": "src/weitergabe.js",
+   "zeile": "var s = new Art('deflate-raw'), w = s.writable.getWriter(), r = s.readable.getReader(), teile = [], n = 0, stopp = false, st = max ? STUECK : 65536;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Grenze 512 KB um 1 Byte verschoben: ohne Bedeutung für echte Weitergaben."
   }
  ]
 }

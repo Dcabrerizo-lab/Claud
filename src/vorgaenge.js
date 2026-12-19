@@ -588,7 +588,13 @@ const Vorgaenge = (function () {
         c.liste = c.liste.map(function (v) { var h = finde(vor, v.id); return h && (gesp(h) || gesp(v)) ? h : v; });
         if (!finde(c, c.aktiv)) c.aktiv = c.liste[0].id;
         c.liste.forEach(function (v) { if (gesp(v) && !gOffen(v)) v.daten = null; }); // Angaben gesperrter Vorgänge nur, solange geöffnet
-        if (offenG && c.aktiv !== offenG.id) { var vo = finde(c, offenG.id); if (vo) vo.daten = null; offenG = null; }
+        // Geöffneter gesperrter Vorgang wird dabei geschlossen: letzte, noch nicht verschlüsselte Änderung in gAus sichern wie in gSchliessen
+        // (Fund 19.12.2026: Rückgängig direkt nach einer Änderung verwarf sie). Test [kette-tresor-schutz]
+        if (offenG && c.aktiv !== offenG.id) {
+          var og = offenG, vo = finde(c, og.id); offenG = null;
+          if (vo && gesp(vo) && vo.daten) { gAusWeg(og.id); gAus.push({ id: og.id, key: og.key, name: og.name, daten: vo.daten }); }
+          if (vo) vo.daten = null;
+        }
         offenWaehlen();
         if (!key) klarDatenSchreiben();
         speichern(); return true;

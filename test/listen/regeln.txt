@@ -122,3 +122,8 @@ node test/test-folgekarte.js
 # Rechendatum 2027 und Kopierliste des Mutationstests: vorher nur in den schweren Tests, dort seit 14.12.2026 rot
 HEUTE=2027.05 node test/test-abhaengigkeiten.js
 MUT_GRUND=test-pruefliste.js node tools/mutationstest.js
+node test/test-haenger.js
+node test/test-kette-tresor-schutz.js
+node test/test-kette-klient-modul.js
+node test/test-kette-fristen-modul.js
+node test/test-kette-weitergabe-modul.js
