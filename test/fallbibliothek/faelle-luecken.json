@@ -1435,6 +1435,280 @@
    "schalter": {
     "svrg2027": true
    }
+  },
+  {
+   "id": "F423",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: Wohngeld, vier Personen, 120.000 € Vermögen",
+   "grenzfall": true,
+   "grenze": "Wohngeld Vermögen 2027, vier Personen (120.000 €)",
+   "seite": "unter",
+   "grenzwert": 120000,
+   "pruefFeld": "eingaben.vermoegen",
+   "schritt": 1,
+   "beschreibung": "Paar, zwei Kinder, Lohn 2.900 €, Vermögen genau 120.000 €. Ab 2027 zählen höchstens 120.000 € für den ganzen Haushalt als Grenze; genau auf der Grenze ist das Vermögen nicht erheblich.",
+   "rechentag": 2027.05,
+   "schalter": {
+    "wogg2027": true
+   },
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2900,
+      "n": 2100,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "4",
+    "gebJahr": 1988,
+    "bezug": {},
+    "vermoegen": 120000
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "nicht unwahrscheinlich",
+     "ohneText": [
+      "wohngeld.verm"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetzesbeschluss",
+     "quelle": "Wohngeldreform, Gesetzesbeschluss des Bundestages, BR-Drs. 738/26 (Zustimmung des Bundesrates 18.12.2026, noch nicht verkündet)",
+     "url": "https://dserver.bundestag.de/brd/2026/0738-26.pdf",
+     "abruf": "2026-12-19",
+     "fundstelle": "§ 21 Abs. 2 WoGG neu: 60.000 € für das erste und 30.000 € für jedes weitere Haushaltsmitglied, höchstens 120.000 € zusammen"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F424",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: Wohngeld, vier Personen, 120.001 € Vermögen",
+   "grenzfall": true,
+   "grenze": "Wohngeld Vermögen 2027, vier Personen (120.000 €)",
+   "seite": "über",
+   "grenzwert": 120000,
+   "pruefFeld": "eingaben.vermoegen",
+   "schritt": 1,
+   "beschreibung": "Wie F423, aber 1 € mehr. 2026 waren es für vier Personen noch 150.000 €.",
+   "rechentag": 2027.05,
+   "schalter": {
+    "wogg2027": true
+   },
+   "eingaben": {
+    "adults": 2,
+    "kids": 2,
+    "einkommen": [
+     {
+      "art": "lohn",
+      "b": 2900,
+      "n": 2100,
+      "p": 1
+     }
+    ],
+    "miete": 900,
+    "mietstufe": "4",
+    "gebJahr": 1988,
+    "bezug": {},
+    "vermoegen": 120001
+   },
+   "erwartet": {
+    "wohngeld": {
+     "einstufung": "unwahrscheinlich",
+     "werte": [
+      {
+       "text": "wohngeld.verm",
+       "feld": "limit",
+       "soll": 120000
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetzesbeschluss",
+     "quelle": "Wohngeldreform, Gesetzesbeschluss des Bundestages, BR-Drs. 738/26 (Zustimmung des Bundesrates 18.12.2026, noch nicht verkündet)",
+     "url": "https://dserver.bundestag.de/brd/2026/0738-26.pdf",
+     "abruf": "2026-12-19",
+     "fundstelle": "§ 21 Abs. 2 WoGG neu: 60.000 € für das erste und 30.000 € für jedes weitere Haushaltsmitglied, höchstens 120.000 € zusammen"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "wohngeld"
+    ],
+    "voll": [
+     "wohngeld"
+    ],
+    "pflege": [
+     "wohngeld"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F425",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: Pflegegrad 4, Entlastungsbetrag im Vierteljahr und Verhinderungspflege",
+   "beschreibung": "Alleinstehend, Pflegegrad 4: Pflegegeld 800 €, Entlastungsbetrag bis 393 € im Vierteljahr, Überbrückungsbetrag 3.539 €, davon Verhinderungspflege höchstens 2.375 €.",
+   "rechentag": 2027.05,
+   "schalter": {
+    "pnog2027": true
+   },
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1990,
+    "pflegegrad": "4",
+    "bezug": {}
+   },
+   "erwartet": {
+    "pflege": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "pflege.pg2neu",
+       "feld": "geld",
+       "soll": 800
+      },
+      {
+       "text": "pflege.pg2neu",
+       "feld": "ent",
+       "soll": 393
+      }
+     ]
+    },
+    "pflegeplus": {
+     "einstufung": "wahrscheinlich",
+     "werte": [
+      {
+       "text": "pflegeplus.budget27",
+       "feld": "betrag",
+       "soll": 3539
+      },
+      {
+       "text": "pflegeplus.budget27",
+       "feld": "verh",
+       "soll": 2375
+      }
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetzesbeschluss",
+     "quelle": "Pflegeneuordnungsgesetz, Gesetzesbeschluss des Bundestages, BR-Drs. 727/26 (Bundesrat 18.12.2026, noch nicht verkündet)",
+     "url": "https://dserver.bundestag.de/brd/2026/0727-26.pdf",
+     "abruf": "2026-12-19",
+     "fundstelle": "§ 45b Abs. 1 SGB XI neu: 393 € je Kalendervierteljahr; § 39 Abs. 1: 3.539 € im Jahr, Verhinderungspflege bei Pflegegrad 4 bis 2.375 €"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "pflege",
+     "pflegeplus"
+    ],
+    "voll": [
+     "pflege",
+     "pflegeplus"
+    ],
+    "pflege": [
+     "pflege",
+     "pflegeplus"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
+  },
+  {
+   "id": "F426",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: Pflegegrad 1, Entlastungsbetrag nur für Bestand",
+   "beschreibung": "Alleinstehend, Pflegegrad 1: Den Entlastungsbetrag gibt es nur noch, wenn Pflegegrad 1 schon am 31.12.2026 bestand, bis 30.6.2028. Das fragt SoLo nicht: möglich.",
+   "rechentag": 2027.05,
+   "schalter": {
+    "pnog2027": true
+   },
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "gebJahr": 1990,
+    "pflegegrad": "1",
+    "bezug": {}
+   },
+   "erwartet": {
+    "pflege": {
+     "einstufung": "möglich",
+     "mitText": [
+      "pflege.pg1neu"
+     ],
+     "ohneText": [
+      "pflege.pg1"
+     ]
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetzesbeschluss",
+     "quelle": "Pflegeneuordnungsgesetz, Gesetzesbeschluss des Bundestages, BR-Drs. 727/26 (Bundesrat 18.12.2026, noch nicht verkündet)",
+     "url": "https://dserver.bundestag.de/brd/2026/0727-26.pdf",
+     "abruf": "2026-12-19",
+     "fundstelle": "§ 144 Abs. 8 SGB XI neu: Entlastungsbetrag bei Pflegegrad 1 bis 30.6.2028 für Personen, die am 31.12.2026 schon in Pflegegrad 1 eingestuft waren"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "pflege"
+    ],
+    "voll": [
+     "pflege"
+    ],
+    "pflege": [
+     "pflege"
+    ]
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   }
   }
  ]
 }

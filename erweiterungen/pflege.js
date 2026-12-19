@@ -107,6 +107,18 @@ const Pflege = (function () {
   const BEREICH = ['keine', 'geringe', 'erhebliche', 'schwere', 'schwerste'];
   // § 15 Abs. 3: Untergrenzen der Pflegegrade 1 bis 5
   const GRAD_AB = [12.5, 27, 47.5, 70, 90];
+  // Ab 01.01.2027 (Pflegeneuordnungsgesetz, Gesetzesbeschluss BR-Drs. 727/26, https://dserver.bundestag.de/brd/2026/0727-26.pdf, Art. 1 Nr. 16 und 88;
+  // Bundesrat 18.12.2026; abgerufen 19.12.2026; noch nicht verkündet): Pflegegrade ab 15/30/50/70/90 Punkten (§ 15 Abs. 3 und 7 SGB XI n. F.), dazu
+  // neue Punktbereiche in Anlage 2 für die Module 1, 4 und 6 (2, 3 und 5 unverändert). Welches Recht gilt, entscheidet der Tag des Antrags, bei
+  // Wiederholungsbegutachtungen der Tag der Begutachtung (§ 142b Abs. 1). g.recht27 = true: neues Recht; sonst das bisherige.
+  // Ein Pflegegrad nach altem Recht geht nicht allein wegen der neuen Grenzen verloren (§ 142b Abs. 2). Test [pflege-27]
+  const GRAD_AB_27 = [15, 30, 50, 70, 90];
+  const ANLAGE2_27 = Object.assign({}, ANLAGE2, {
+    1: { bis: [1, 3, 6, 9], gew: ANLAGE2[1].gew },
+    4: { bis: [3, 9, 24, 39], gew: ANLAGE2[4].gew },
+    6: { bis: [1, 3, 6, 11], gew: ANLAGE2[6].gew }
+  });
+  const anlage2 = (neu) => (neu ? ANLAGE2_27 : ANLAGE2), gradAb = (neu) => (neu ? GRAD_AB_27 : GRAD_AB);
 
   // Alter: alterJahre (ganze Jahre) und bei Kindern unter 2 Jahren alterMonate = Alter in Monaten INSGESAMT (1 Jahr und 8 Monate = 20).
   // Ergebnis: { monate (oder null), saeugling: true/false/null (null = offen), offen: null | 'unklar' | 'widerspruch' }.
@@ -125,15 +137,16 @@ const Pflege = (function () {
     return { monate: m, saeugling: m < 18, offen: null };
   }
 
-  function bereich(m, summe) {
-    const b = ANLAGE2[m].bis;
+  function bereich(m, summe, neu) {
+    const b = anlage2(neu)[m].bis;
     for (let i = 0; i < b.length; i++) if (summe <= b[i]) return i;
     return 4;
   }
   // Pflegegrad aus Gesamtpunkten; Kinder bis 18 Monate nach § 15 Abs. 7 (eine Stufe höher, ab 12,5 Punkten Pflegegrad 2)
-  function grad(gesamt, saeugling) {
+  function grad(gesamt, saeugling, neu) {
     let g = 0;
-    for (let i = 0; i < GRAD_AB.length; i++) if (gesamt >= GRAD_AB[i]) g = i + 1;
+    const ab = gradAb(neu);
+    for (let i = 0; i < ab.length; i++) if (gesamt >= ab[i]) g = i + 1;
     if (saeugling && g > 0) g = Math.min(5, g + 1);
     return g;
   }
@@ -141,9 +154,9 @@ const Pflege = (function () {
   // Grenzen der Pflegegrade für Skalen und Texte (Fable-Nachprüfung 14.12.2026, Fehlerart „Grad-/Grenzangaben bei Kindern bis 18 Monate“, ERNST):
   // Für Kinder bis 18 Monate gibt es keinen Pflegegrad 1; ab 12,5 Punkten Pflegegrad 2 … ab 70 Pflegegrad 5 (§ 15 Abs. 7 SGB XI), die 90er-Grenze entfällt.
   // Ergebnis: [{ ab, pg }] – jede Skala und jeder Grenzen-Text nimmt die Werte von hier, nie fest „PG 1 … PG 5“.
-  function grenzen(saeugling) {
+  function grenzen(saeugling, neu) {
     const out = [];
-    for (const x of GRAD_AB) { const g = grad(x, !!saeugling); if (!out.length || g > out[out.length - 1].pg) out.push({ ab: x, pg: g }); }
+    for (const x of gradAb(neu)) { const g = grad(x, !!saeugling, neu); if (!out.length || g > out[out.length - 1].pg) out.push({ ab: x, pg: g }); }
     return out;
   }
 
@@ -198,7 +211,7 @@ const Pflege = (function () {
   // ---------------------------------------------------------------
   function rechne(g) {
     g = g || {};
-    const st = g.stufen || {};
+    const st = g.stufen || {}, neu = g.recht27 === true;
     const alter = alterAus(g);
     // Alter offen (siehe alterAus): beide Rechnungen, Hauptergebnis ohne Sonderregel, die andere als „möglich“ (keine Annahme)
     if (alter.saeugling == null) {
@@ -228,31 +241,31 @@ const Pflege = (function () {
     const m5 = modul5(g.m5, kind);
     mod[5] = { summe: m5.summe, kriterien: [], teile: m5.teile, info: m5 };
     for (const m of [1, 2, 3, 4, 5, 6]) {
-      mod[m].bereich = bereich(m, mod[m].summe);
+      mod[m].bereich = bereich(m, mod[m].summe, neu);
       mod[m].bereichName = BEREICH[mod[m].bereich];
       mod[m].gewichtet = ANLAGE2[m].gew[mod[m].bereich];
     }
     const m23 = Math.max(mod[2].gewichtet, mod[3].gewichtet);
     const zaehlt23 = mod[2].gewichtet >= mod[3].gewichtet ? 2 : 3;
     const gesamt = r2(mod[1].gewichtet + m23 + mod[4].gewichtet + mod[5].gewichtet + mod[6].gewichtet);
-    let pg = grad(gesamt, saeugling);
+    let pg = grad(gesamt, saeugling, neu);
     // § 15 Abs. 4 SGB XI: besondere Bedarfskonstellation (nach den BRi nur: Gebrauchsunfähigkeit beider Arme und beider Beine) -> Pflegegrad 5.
     // Gilt auch für Kinder bis 18 Monate: BRi 6.6.1 („werden ebenfalls, auch wenn ihre Gesamtpunkte unter 70 Punkten liegen, dem Pflegegrad 5
     // zugeordnet“), KF 4.1.B „altersunabhängig immer“. § 15 Abs. 7 („abweichend von den Absätzen 3, 4 …“) ersetzt nur die Punktgrenzen
     // (70 statt 90); ob die Regel für Kinder gilt, überlässt das Gesetz den Richtlinien (BT-Drs. 18/5926 S. 114). Geprüft 03.12.2026.
     const besonders = !!g.bedarfskonstellation;
     if (besonders) pg = 5;
-    const ab = GRAD_AB.map((x) => x);
+    const ab = gradAb(neu).map((x) => x);
     // Abstand zum nächsten Grad (bei Säuglingen gelten dieselben Punktgrenzen, nur eine Stufe höher).
     // Fehlerart „nächster Pflegegrad bei Kindern bis 18 Monate“ (Fable-Rechtsprüfung 14.12.2026, ERNST): der nächste Grad ergibt sich aus
     // grad(Grenze, saeugling), nicht aus pg + 1. Für diese Kinder gibt es keinen Pflegegrad 1: ab 12,5 Punkten gilt Pflegegrad 2
     // (§ 15 Abs. 7 SGB XI). Ab 70 Punkten haben sie schon Pflegegrad 5, dann gibt es keinen nächsten Grad (fehlt = null).
-    const stufeOhne = grad(gesamt, false);
+    const stufeOhne = grad(gesamt, false, neu);
     const naechsteGrenze = stufeOhne < 5 ? ab[stufeOhne] : null;
-    const naechsterGrad = naechsteGrenze == null ? null : grad(naechsteGrenze, saeugling);
-    const fehlt = naechsteGrenze == null || besonders || !(naechsterGrad > grad(gesamt, saeugling)) ? null : r2(naechsteGrenze - gesamt);
+    const naechsterGrad = naechsteGrenze == null ? null : grad(naechsteGrenze, saeugling, neu);
+    const fehlt = naechsteGrenze == null || besonders || !(naechsterGrad > grad(gesamt, saeugling, neu)) ? null : r2(naechsteGrenze - gesamt);
     const ueber = stufeOhne > 0 ? r2(gesamt - ab[stufeOhne - 1]) : null;
-    const res = { module: mod, m23, zaehlt23, gesamt, pg, saeugling, kind, besonders, alterBekannt: alter.monate != null, alterMonate: alter.monate, fehltBisNaechster: fehlt, ueberUntergrenze: ueber, naechsterPg: fehlt == null ? null : naechsterGrad };
+    const res = { recht27: neu, module: mod, m23, zaehlt23, gesamt, pg, saeugling, kind, besonders, alterBekannt: alter.monate != null, alterMonate: alter.monate, fehltBisNaechster: fehlt, ueberUntergrenze: ueber, naechsterPg: fehlt == null ? null : naechsterGrad };
     if (g.pgBescheid != null && g.pgBescheid !== '') {
       const b = +g.pgBescheid;
       res.bescheid = { pg: b, passt: b === pg, abweichung: pg - b };
@@ -308,7 +321,7 @@ const Pflege = (function () {
       // Kinder bis 18 Monate: Module 1, 2, 4 (außer 4.K) und 6 zählen nicht (BRi) -> dort keine Hebel
       if (res.saeugling && m !== 3) { proModul[m] = liste; continue; }
       for (let b = mo.bereich + 1; b <= 4; b++) {
-        const noetig = ANLAGE2[m].bis[b - 1] + 1 - mo.summe;
+        const noetig = anlage2(res.recht27)[m].bis[b - 1] + 1 - mo.summe;
         const f = stufenFuer(m, g, noetig);
         if (!f) break;
         liste.push({ gewinn: ANLAGE2[m].gew[b] - mo.gewichtet, schritte: f.schritte, wege: f.wege, bereich: b });
@@ -325,7 +338,7 @@ const Pflege = (function () {
     for (let mask = 1; mask < 1 << teilWege.length; mask++) {
       let plus = 0, schritte = 0; const w = [];
       teilWege.forEach((tw, i) => { if (mask & (1 << i)) { plus += tw.plus; schritte++; w.push({ id: 'M5' + tw.teil, plus: tw.plus }); } });
-      const summe = res.module[5].summe + plus, b = bereich(5, summe);
+      const summe = res.module[5].summe + plus, b = bereich(5, summe, res.recht27);
       const gewinn = ANLAGE2[5].gew[b] - res.module[5].gewichtet;
       if (gewinn > 0) m5opts.push({ gewinn, schritte, wege: w, bereich: b });
     }
@@ -429,15 +442,16 @@ const Pflege = (function () {
     const s = [];
     if (res.alterOffen) s.push(res.alterOffen.pgAb18 === res.alterOffen.pgBis18 ? `${ALTER_OFFEN[res.alterOffen.grund]} Am Ergebnis ändert das hier nichts.` : `${ALTER_OFFEN[res.alterOffen.grund]} Bei einem Kind bis 18 Monate wäre ${res.alterOffen.pgBis18 ? 'Pflegegrad ' + res.alterOffen.pgBis18 : 'kein Pflegegrad'} möglich, bei einem älteren Kind ${res.alterOffen.pgAb18 ? 'Pflegegrad ' + res.alterOffen.pgAb18 : 'kein Pflegegrad'}.`);
     else if (!res.alterBekannt && !res.saeugling) s.push('Bitte das Alter der gepflegten Person eintragen. Bei Kindern gelten andere Regeln.');
-    s.push(res.pg ? `Nach den Bewertungen im Gutachten ergeben sich ${fmt(res.gesamt)} von 100 Punkten. Das ist Pflegegrad ${res.pg}.` : `Nach den Bewertungen im Gutachten ergeben sich ${fmt(res.gesamt)} von 100 Punkten. Das reicht noch nicht für einen Pflegegrad (ab 12,5 Punkten).`);
+    s.push(res.pg ? `Nach den Bewertungen im Gutachten ergeben sich ${fmt(res.gesamt)} von 100 Punkten. Das ist Pflegegrad ${res.pg}.` : `Nach den Bewertungen im Gutachten ergeben sich ${fmt(res.gesamt)} von 100 Punkten. Das reicht noch nicht für einen Pflegegrad (ab ${fmt(gradAb(res.recht27)[0])} Punkten).`);
+    if (res.recht27) s.push(RECHT27_SATZ);
     if (res.besonders) s.push('Wegen einer besonderen Bedarfskonstellation gilt Pflegegrad 5, auch mit weniger Punkten.');
     if (res.saeugling) s.push('Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien).');
     else if (res.kind) s.push('Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bewertet wird nur, was über das Übliche in diesem Alter hinausgeht (§ 15 Abs. 6 SGB XI).');
     if (res.bescheid) s.push(res.bescheid.passt ? `Das passt zum Pflegegrad im Bescheid.` : res.bescheid.abweichung > 0 ? `Im Bescheid steht aber nur Pflegegrad ${res.bescheid.pg}. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor.` : `Im Bescheid steht Pflegegrad ${res.bescheid.pg}. Vermutlich fehlt hier noch eine Bewertung aus dem Gutachten.`);
     if (res.fehltBisNaechster != null && !res.besonders) s.push(`Bis Pflegegrad ${res.naechsterPg} fehlen ${fmt(res.fehltBisNaechster)} Punkte.${res.grenzfall ? ' Das ist knapp.' : ''}`);
     const geldJetzt = geld(res.pg, regeln);
-    if (res.pg >= 2) s.push(`Mit Pflegegrad ${res.pg} gibt es ${geldJetzt.pflegegeld} € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu ${geldJetzt.entlastung} € Entlastungsbetrag.`);
-    else if (res.pg === 1) s.push(`Mit Pflegegrad 1 gibt es kein Pflegegeld, aber ${geldJetzt.entlastung} € Entlastungsbetrag im Monat.`);
+    if (res.pg >= 2) s.push(`Mit Pflegegrad ${res.pg} gibt es ${geldJetzt.pflegegeld} € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu ${geldJetzt.entlEinheit === 'quartal' ? 'bis zu ' : ''}${geldJetzt.entlastung} € Entlastungsbetrag${geldJetzt.entlEinheit === 'quartal' ? ' im Vierteljahr' : ''}.`);
+    else if (res.pg === 1) s.push(geldJetzt.entlEinheit === 'quartal' ? 'Mit Pflegegrad 1 gibt es kein Pflegegeld. Den Entlastungsbetrag bekommt nur noch, wer schon am 31. Dezember 2026 Pflegegrad 1 hatte, und zwar bis 30. Juni 2028.' : `Mit Pflegegrad 1 gibt es kein Pflegegeld, aber ${geldJetzt.entlastung} € Entlastungsbetrag im Monat.`);
     return s;
   }
   // So rechnet die Pflegekasse (fester Erklärtext)
@@ -455,15 +469,20 @@ const Pflege = (function () {
     'Ab 12,5 Punkten gibt es Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4 und ab 70 Pflegegrad 5. Das ist eine Stufe höher als bei älteren Kindern und Erwachsenen (§ 15 Abs. 7 SGB XI).',
     SO_GEHTS[4]
   ];
-  const soGehts = (saeugling) => (saeugling ? SO_GEHTS_SAEUGLING : SO_GEHTS);
+  const RECHT27_SATZ = 'Gerechnet mit den Punktgrenzen für Anträge ab Januar 2027 (§ 15 SGB XI in der neuen Fassung). Wer schon vorher einen Pflegegrad hatte, verliert ihn nicht allein wegen der neuen Grenzen (§ 142b Abs. 2 SGB XI).';
+  const in27 = (x) => x.replace(/12,5/g, '15').replace(/\b27\b/g, '30').replace(/47,5/g, '50');
+  const soGehts = (saeugling, neu) => { const l = saeugling ? SO_GEHTS_SAEUGLING : SO_GEHTS; return neu ? l.map(in27).concat([RECHT27_SATZ]) : l; };
   function fmt(x) { return String(r2(x)).replace('.', ','); }
 
   // Pflegegeld und Entlastungsbetrag aus den SoLo-Regeln (gleiche Werte wie in der App)
+  // Entlastungsbetrag ab 2027 je Vierteljahr und erst ab Pflegegrad 2 (Rules.pflegeWerte; Bestand Pflegegrad 1 bis 30.06.2028: Hinweis im Text)
   function geld(pg, regeln) {
+    const w = regeln && regeln.pflegeWerte ? regeln.pflegeWerte() : null;
+    if (w) return { pflegegeld: pg >= 2 ? w.geld[pg] : 0, entlastung: pg >= w.entlAb ? w.entl : 0, entlEinheit: w.entlEinheit };
     const p = (regeln && regeln.RULES && regeln.RULES.pflege) || { geld: { 2: 347, 3: 599, 4: 800, 5: 990 }, entlastung: 131 };
     return { pflegegeld: pg >= 2 ? p.geld[pg] : 0, entlastung: pg >= 1 ? p.entlastung : 0 };
   }
 
-  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, GRAD_AB, BEREICH, M5A, M5B, M5C, SO_GEHTS, SO_GEHTS_SAEUGLING, soGehts, grenzen, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus, ALTER_OFFEN };
+  return { SKALA, KRITERIEN: K, MODUL, ANLAGE2, ANLAGE2_27, GRAD_AB, GRAD_AB_27, BEREICH, M5A, M5B, M5C, SO_GEHTS, SO_GEHTS_SAEUGLING, soGehts, grenzen, rechne, erklaerung, zusammenfassung, bereich, grad, modul5, geld, kriterium, alterAus, ALTER_OFFEN };
 })();
 if (typeof module !== 'undefined') module.exports = Pflege;

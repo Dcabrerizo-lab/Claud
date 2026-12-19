@@ -5644,6 +5644,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "pf-reform-2027",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Pflegereform ab 01.01.2027 (BR-Drs. 727/26): Punktgrenzen 15/30/50/70/90 und neue Punktbereiche in Anlage 2 (Module 1, 4, 6) nach dem Tag des Antrags (§ 142b), Entlastungsbetrag 393 € im Vierteljahr, Pflegegrad 1 nur Bestand, Verhinderungspflege höchstens 1.100–3.000 €, Pflegehilfsmittel bis 25, Kinderlosen-Zuschlag 0,9, Rentenbeiträge bis Regelaltersgrenze, Pflegegeld 2028; bis 31.12.2026 unverändert; Schalter aus = alte Werte; Kette Einschätzung → Bescheid → Widerspruch mit eingebautem Fehler und Gegenprobe; Texte in 13 Sprachen",
+   "herkunft": "Auftrag David 19.12.2026 (Werte 2027 einschalten)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflege-27.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "vg-speichern-async",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Stiller Datenverlust ohne App-PIN: Gerätespeicher schreibt asynchron nacheinander, der große Datenschlüssel scheitert, lotse.vorgaenge gelingt → nie „gesichert“ (Fehlerzähler, Entscheidung mit aktuellem Stand), Angabe bleibt im Arbeitsspeicher, Nachholen schreibt sie",

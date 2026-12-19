@@ -140,15 +140,17 @@ const PflegeImport = (function () {
   // 2. Module 2 und 3 haben nur einen gemeinsamen Wert, den höheren (§ 15 Abs. 3 Satz 2 SGB XI). Manche Gutachten schreiben beim
   //    niedrigeren Modul 0 („entfällt“) oder bei beiden den gemeinsamen Wert. Das ist kein Fehler. Fehlt die Angabe zum anderen Modul,
   //    wird nur gemeldet, was in keinem Fall stimmen kann (mehr als 0, aber weniger als nach der Tabelle).
-  function gegenrechnung(angaben, Pflege) {
+  // neu: true = Antrag ab 2027 (Anlage 2 neu), false = altes Recht, null = nicht bekannt: gemeldet wird nur, was nach beiden Fassungen nicht stimmt
+  function gegenrechnung(angaben, Pflege, neu) {
+    if (neu === null) { const n = gegenrechnung(angaben, Pflege, true); return gegenrechnung(angaben, Pflege, false).filter((x) => n.some((y) => y.modul === x.modul)); }
     const out = [], soll = {}, gleich = (x, y) => Math.abs(x - y) <= 0.001;
     for (const m of [1, 2, 3, 4, 5, 6]) {
       const a = angaben && angaben[m];
       if (!a || !Number.isInteger(a.summe) || !Number.isFinite(a.gewichtet) || a.summe < 0 || a.summe > MAX[m]) continue;
-      soll[m] = Pflege.ANLAGE2[m].gew[Pflege.bereich(m, a.summe)];
+      soll[m] = Pflege.ANLAGE2[m].gew[Pflege.bereich(m, a.summe, neu)];
     }
     // Summe des anderen Moduls genügt für den gemeinsamen Wert der Module 2 und 3 (auch ohne dessen gewichtete Angabe)
-    const sollNurSumme = (m) => { const a = angaben && angaben[m]; return a && Number.isInteger(a.summe) && a.summe >= 0 && a.summe <= MAX[m] ? Pflege.ANLAGE2[m].gew[Pflege.bereich(m, a.summe)] : null; };
+    const sollNurSumme = (m) => { const a = angaben && angaben[m]; return a && Number.isInteger(a.summe) && a.summe >= 0 && a.summe <= MAX[m] ? Pflege.ANLAGE2[m].gew[Pflege.bereich(m, a.summe, neu)] : null; };
     for (const m of [1, 2, 3, 4, 5, 6]) {
       if (soll[m] == null) continue;
       const g = angaben[m].gewichtet;
@@ -266,7 +268,7 @@ const PflegeImport = (function () {
     }
     const angaben = angabenAus(t);
     const m5 = modul5Aus(t, Pflege);
-    return { stufen, gefunden, fehlend, unklar, inkontinenz, pgBescheid: pg ? +pg[1] : null, angaben, abweichungen: gegenrechnung(angaben, Pflege),
+    return { stufen, gefunden, fehlend, unklar, inkontinenz, pgBescheid: pg ? +pg[1] : null, angaben, abweichungen: gegenrechnung(angaben, Pflege, typeof Rules !== 'undefined' && Rules.pf27 && Rules.pf27() ? null : false), /* global Rules */
       m5: m5.werte, m5Gefunden: m5.gefunden, m5Unklar: m5.unklar, gesamt: gesamtAus(t) };
   }
   return { lies, norm, gegenrechnung };

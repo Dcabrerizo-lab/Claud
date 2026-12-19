@@ -113,6 +113,8 @@ for (let i = 0; i < N; i++) {
 for (let i = 0; i < N; i++) {
   const g = gutachtenZufall();
   vergleiche('[Gutachten]', i, P.rechne(g), Ref.einstufen(Ref.ausGutachten(g)), g);
+  const g27 = Object.assign({}, g, { recht27: true }); // dasselbe Gutachten nach den Punktgrenzen ab 2027
+  vergleiche('[Gutachten 2027]', i, P.rechne(g27), Ref.einstufen(Ref.ausGutachten(g27)), g27);
 }
 
 // ---------- Feste Grenzfälle (Schwellen genau getroffen) ----------
@@ -139,13 +141,31 @@ fest('Kind 18 Monate, besondere Bedarfskonstellation -> PG 5 (Abs. 4)', { alterJ
 // Kind 5.K nur bei Kindern: 2 × wöchentlich Frühförderung = 8,6 -> 2 Einzelpunkte -> Modul 5 Bereich 2 = 10
 fest('5.K bei Kind zählt', { alterJahre: '4', alterMonate: '', stufen: {}, m5: { '5.K': { woche: 2 } } }, 0, 10);
 fest('5.K bei Erwachsenen zählt nicht', Object.assign({ stufen: {}, m5: { '5.K': { woche: 2 } } }, erw), 0, 0);
+// Punktgrenzen ab 2027 (BR-Drs. 727/26): genau auf, knapp darunter; dieselbe Eingabe nach altem Recht
+const f27 = (name, g, alt, neu, gesamtNeu) => { const a = P.rechne(g), b = P.rechne(Object.assign({}, g, { recht27: true })); check('[fest 2027] ' + name, a.pg === alt && b.pg === neu && b.gesamt === gesamtNeu, [a.pg, b.pg, b.gesamt]); };
+f27('12,5 Punkte: bisher Pflegegrad 1, ab 2027 keiner', Object.assign({ stufen: { '4.1': 3, '4.2': 1, '1.1': 2 } }, erw), 1, 0, 12.5);
+f27('15 Punkte genau: Pflegegrad 1', Object.assign({ stufen: { '4.1': 3, '4.2': 1, '1.1': 3, '1.2': 1 } }, erw), 1, 1, 15);
+f27('3 Punkte in Modul 4: bisher 10 gewichtete Punkte, ab 2027 keine', Object.assign({ stufen: { '4.1': 3 } }, erw), 0, 0, 0);
+f27('27,5 Punkte: bisher Pflegegrad 2, ab 2027 Pflegegrad 1', Object.assign({ stufen: { '4.1': 3, '4.2': 3, '4.3': 3, '4.4': 3, '1.1': 3, '1.2': 3, '1.3': 1 } }, erw), 2, 1, 27.5);
+f27('30 Punkte genau: Pflegegrad 2', Object.assign({ stufen: { '4.1': 3, '4.2': 3, '4.3': 3, '4.4': 3, '1.1': 3, '1.2': 3, '1.3': 3, '1.4': 1 } }, erw), 2, 2, 30);
+f27('Kind bis 18 Monate, 30 Punkte: Pflegegrad 3', { alterJahre: '1', alterMonate: '12', stufen: {}, k4K: true, m5: { '5.13': { woche: 3 }, '5.16': 1 } }, 3, 3, 35);
 // Höchstwert 100 Punkte -> Pflegegrad 5
 const alles = {}; Object.keys(Ref.ANLAGE1).forEach((z) => { if (z !== '5.16') alles[z] = z === '4.13' ? 1 : 3; });
 fest('alles höchste Stufe -> 100 Punkte, PG 5', Object.assign({ stufen: alles, inkontinenz: { harn: true, stuhl: true }, m5: { '5.12': { taeglich: true }, '5.1': { tag: 9 }, '5.8': { tag: 3 }, '5.16': 3 } }, erw), 5, 100);
 
 // ---------- Beträge je Pflegegrad (src/rules.js gegen Gesetzestext) ----------
+const H26 = 2026.95, R26 = Object.assign({}, Rules, { pflegeWerte: () => Rules.pflegeWerte(H26) }); // fester Rechentag: Werte 2026
+for (const [heute, B, einhEntl] of [[2026.999, Ref.BETRAEGE, 'monat'], [2027, Ref.BETRAEGE_27, 'quartal'], [2027.99, Ref.BETRAEGE_27, 'quartal'], [2028, Ref.BETRAEGE_28, 'quartal']]) {
+  for (let pg = 1; pg <= 5; pg++) {
+    const liste = Rules.pflegeFuer(pg, heute);
+    for (const [id, je] of Object.entries(B)) { const l = liste.find((x) => x.id === id); check('[Betrag ' + heute + '] ' + id + ' Pflegegrad ' + pg, je[pg] == null ? !l : !!l && l.wert === je[pg], { app: l && l.wert, gesetz: je[pg] }); }
+    check('[Betrag ' + heute + '] Entlastungsbetrag Einheit', liste.find((x) => x.id === 'entl').einheit === einhEntl);
+    const v = liste.find((x) => x.id === 'verh');
+    if (pg >= 2) check('[Betrag ' + heute + '] Verhinderungspflege höchstens PG ' + pg, heute < 2027 ? !v.verh : v.verh[pg] === Ref.VERH_27[pg], v);
+  }
+}
 for (let pg = 1; pg <= 5; pg++) {
-  const liste = Rules.pflegeFuer(pg);
+  const liste = Rules.pflegeFuer(pg, H26);
   for (const [id, je] of Object.entries(Ref.BETRAEGE)) {
     const l = liste.find((x) => x.id === id);
     if (je[pg] == null) { check('[Betrag] ' + id + ' nicht bei Pflegegrad ' + pg + ' (§ 28a SGB XI)', !l, l); continue; }
@@ -157,7 +177,7 @@ for (let pg = 1; pg <= 5; pg++) {
   check('[Betrag] RULES.pflegeSach PG ' + pg, (Rules.RULES.pflegeSach[pg] || null) === Ref.BETRAEGE.dienst[pg]);
   check('[Betrag] RULES.pflegeTages PG ' + pg, (Rules.RULES.pflegeTages[pg] || null) === Ref.BETRAEGE.tages[pg]);
   check('[Betrag] RULES.pflegeHeim PG ' + pg, Rules.RULES.pflegeHeim[pg] === Ref.BETRAEGE.heim[pg]);
-  const gm = P.geld(pg, Rules), g0 = P.geld(pg);
+  const gm = P.geld(pg, R26), g0 = P.geld(pg);
   check('[Betrag] Pflegegutachten-Check Pflegegeld PG ' + pg, gm.pflegegeld === (Ref.BETRAEGE.geld[pg] || 0) && g0.pflegegeld === gm.pflegegeld, [gm, g0]);
   check('[Betrag] Pflegegutachten-Check Entlastungsbetrag PG ' + pg, gm.entlastung === Ref.BETRAEGE.entl[pg] && g0.entlastung === gm.entlastung, [gm, g0]);
 }
@@ -165,11 +185,11 @@ check('[Betrag] RULES.pflege.entlastung', Rules.RULES.pflege.entlastung === 131)
 check('[Betrag] RULES.entlastungsbudget (§ 42a)', Rules.RULES.entlastungsbudget === 3539);
 check('[Betrag] RULES.beh.verbrauch und pflegeHm (§ 40 Abs. 2)', Rules.RULES.beh.verbrauch === 42 && Rules.RULES.pflegeHm === 42);
 check('[Betrag] RULES.beh.wohnumfeld (§ 40 Abs. 4)', Rules.RULES.beh.wohnumfeld === 4180);
-check('[Betrag] Kein Pflegegrad: keine Geldbeträge', Rules.pflegeFuer(0).every((l) => l.wert == null));
+check('[Betrag] Kein Pflegegrad: keine Geldbeträge', Rules.pflegeFuer(0, H26).every((l) => l.wert == null));
 // Kombinationsleistung (§ 38 Satz 2): Pflegegeld um den Anteil der genutzten Sachleistung gemindert
 for (let pg = 2; pg <= 5; pg++) {
   const halb = Ref.BETRAEGE.dienst[pg] / 2;
-  check('[Betrag] Kombinationsleistung halbe Sachleistung PG ' + pg, Rules.pflegeKombi(pg, halb) === Math.round(Ref.BETRAEGE.geld[pg] * 50) / 100, Rules.pflegeKombi(pg, halb));
+  check('[Betrag] Kombinationsleistung halbe Sachleistung PG ' + pg, Rules.pflegeKombi(pg, halb, H26) === Math.round(Ref.BETRAEGE.geld[pg] * 50) / 100, Rules.pflegeKombi(pg, halb, H26));
 }
 
 // Abdeckung: jeder Pflegegrad muss in den Zufallsfällen vorkommen
@@ -210,6 +230,15 @@ check('[Abdeckung] Kinder bis 18 Monate mit besonderer Bedarfskonstellation komm
       }
     }
     check('[pflege-import] Gegenrechnung Module 2 und 3 zusammen (höherer Wert zählt)', falsch === 0, falsch);
+  }
+  // Anlage 2 ab 2027 und „Antragsdatum unbekannt“ (null): gemeldet wird nur, was nach beiden Fassungen nicht stimmt
+  for (const m of [1, 4, 5, 6]) {
+    const max = Ref.SPANNEN_27[m][4][1], werte = Ref.ANLAGE2[m].viertel.map((v) => v / 4);
+    for (let summe = 0; summe <= max; summe++) for (const w of werte) {
+      const a = werte[Ref.punktbereich(m, summe)], n = werte[Ref.punktbereich(m, summe, true)], A = { [m]: { summe, gewichtet: w } };
+      gr++;
+      check('[pflege-import] 2027 Gegenrechnung M' + m + ' S' + summe + ' W' + w, (PI.gegenrechnung(A, P, true).length === 0) === (w === n) && (PI.gegenrechnung(A, P, null).length === 0) === (w === a || w === n));
+    }
   }
   // Kein Tabellenwert des Moduls (Lesefehler wie „2“ statt „2,50“) → keine Meldung
   check('[pflege-import] Gegenrechnung: gewichteter Wert außerhalb der Tabelle ohne Meldung', PI.gegenrechnung({ 1: { summe: 5, gewichtet: 2 }, 4: { summe: 12, gewichtet: 7.5 }, 6: { summe: 7, gewichtet: 11 } }, P).length === 0);

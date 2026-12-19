@@ -79,7 +79,9 @@ const PflegeAssistent = (function () {
     for (const k of P.KRITERIEN) if (a.vor[k.m] === false && stufen[k.id] == null && !(saeugling(a) && k.m !== 3) && !k.ink) stufen[k.id] = 0;
     const bk = a.bk === true && (saeugling(a) || a.vor[1] === true);
     return { stufen, m5: a.vor[5] === true ? m5 : {}, inkontinenz: a.vor[4] === true ? a.inkontinenz : { harn: false, stuhl: false }, k4K: a.vor[4] === true && a.k4K, bedarfskonstellation: bk,
-      alterJahre: a.alterJahre, alterMonate: a.alterMonate, pgBescheid: pgAktuell == null ? '' : pgAktuell };
+      alterJahre: a.alterJahre, alterMonate: a.alterMonate, pgBescheid: pgAktuell == null ? '' : pgAktuell,
+      // Einschätzung für einen Antrag von heute: ab 2027 neue Punktgrenzen (§ 142b Abs. 1 SGB XI: Tag des Antrags; Rules.pf27)
+      recht27: typeof Rules !== 'undefined' && !!Rules.pf27 && Rules.pf27() };
   }
 
   // Feste Texte: F.ui(Schlüssel, Standardtext, Werte) liefert bei Einfacher Sprache die einfache Fassung (src/lang/einfach/pflege/pflege.json)
@@ -252,7 +254,7 @@ const PflegeAssistent = (function () {
       // Zum Aufklappen: Punkte je Bereich
       const bar = h('div', { class: 'pa-bar', 'aria-hidden': 'true' }, h('div', { class: 'pa-fill', style: `width:${Math.min(100, r.gesamt)}%` }));
       // Kinder bis 18 Monate: Marken PG 2 … PG 5, keine 90er-Marke (P.grenzen; Fable-Nachprüfung 14.12.2026)
-      P.grenzen(r.saeugling).forEach((x) => bar.append(h('div', { class: 'pa-mark', style: `left:${x.ab}%` }, h('span', { text: `PG ${x.pg}` }))));
+      P.grenzen(r.saeugling, r.recht27).forEach((x) => bar.append(h('div', { class: 'pa-mark', style: `left:${x.ab}%` }, h('span', { text: `PG ${x.pg}` }))));
       const tb = h('tbody', {}, [1, 2, 3, 4, 5, 6].map((m) => { const mo = r.module[m], zaehlt = !(m === 2 || m === 3) || r.zaehlt23 === m;
         return h('tr', {}, h('td', { text: modulKurz(m) }), h('td', { class: 'z', text: zaehlt ? `${zahl(mo.gewichtet)} / ${zahl(P.ANLAGE2[m].gew[4])}` : T('erg.zaehltNicht', 'zählt nicht') })); }));
       let knapp = null;
@@ -261,13 +263,14 @@ const PflegeAssistent = (function () {
         knapp = h('p', { text: r.grenzfall ? T('erg.knapp', 'Es ist knapp: Bis Pflegegrad {pg} fehlen {f} Punkte. Prüfe die Antworten, bei denen du unsicher warst.', kw) : T('erg.fehlt', 'Bis Pflegegrad {pg} fehlen {f} Punkte.', kw) });
       }
       // Mit Sonderregel: sagen, welcher Grad nach Punkten allein herauskäme, damit Punkte und Skala nicht wie ein Rechenfehler wirken
-      const pgPunkte = P.grad(r.gesamt, r.saeugling);
+      const pgPunkte = P.grad(r.gesamt, r.saeugling, r.recht27);
       const sonder = !r.besonders || pgPunkte >= 5 ? null : h('p', { class: 'pa-besonders-punkte', text: pgPunkte ? T('erg.besondersPunkte', 'Nach den Punkten allein wäre es Pflegegrad {pg}. Wegen der Sonderregel gilt trotzdem Pflegegrad 5.', { pg: pgPunkte })
         : T('erg.besondersPunkte0', 'Nach den Punkten allein gäbe es keinen Pflegegrad. Wegen der Sonderregel gilt trotzdem Pflegegrad 5.') });
       box.append(h('details', { class: 'pa-info pa-punkte-box' }, h('summary', { text: T('erg.punkteTitel', 'Punkte je Bereich') }),
         h('p', { class: 'pa-punkte', text: T('erg.punkte', '{p} von 100 Punkten.', { p: zahl(r.gesamt) }) }), sonder, bar, knapp,
         h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': T('erg.punkteTitel', 'Punkte je Bereich') }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: T('erg.bereich', 'Bereich') }), h('th', { class: 'z', text: T('erg.punkteSp', 'Punkte') }))), tb)),
-        h('p', { class: 'small', text: r.saeugling ? T('erg.grenzenKind', 'Kinder bis 18 Monate: ab 12,5 Punkten Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4, ab 70 Pflegegrad 5. Das ist eine Stufe höher (§ 15 Abs. 7 SGB XI).') : T('erg.grenzen', 'Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4, ab 90 Pflegegrad 5. Von den Bereichen 2 und 3 zählt nur der höhere (§ 15 SGB XI).') })));
+        h('p', { class: 'small', text: r.recht27 ? (r.saeugling ? T('erg.grenzenKind27', 'Kinder bis 18 Monate: ab 15 Punkten Pflegegrad 2, ab 30 Pflegegrad 3, ab 50 Pflegegrad 4, ab 70 Pflegegrad 5. Das ist eine Stufe höher (§ 15 Abs. 7 SGB XI).') : T('erg.grenzen27', 'Ab 15 Punkten gibt es Pflegegrad 1, ab 30 Pflegegrad 2, ab 50 Pflegegrad 3, ab 70 Pflegegrad 4, ab 90 Pflegegrad 5. Von den Bereichen 2 und 3 zählt nur der höhere (§ 15 SGB XI).')) : r.saeugling ? T('erg.grenzenKind', 'Kinder bis 18 Monate: ab 12,5 Punkten Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4, ab 70 Pflegegrad 5. Das ist eine Stufe höher (§ 15 Abs. 7 SGB XI).') : T('erg.grenzen', 'Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4, ab 90 Pflegegrad 5. Von den Bereichen 2 und 3 zählt nur der höhere (§ 15 SGB XI).') }),
+        r.recht27 ? h('p', { class: 'small pa-recht27', text: T('erg.recht27', 'Das sind die Punktgrenzen für Anträge ab Januar 2027. Wer schon vorher einen Pflegegrad hatte, verliert ihn nicht allein wegen der neuen Grenzen (§ 142b SGB XI).') }) : null));
       box.append(h('details', { class: 'pa-info' }, h('summary', { text: T('erg.tippTitel', 'Tipp für den Termin mit dem Gutachter') }),
         h('p', { text: T('erg.tipp', 'Führe eine Woche lang ein Pflegetagebuch: Was war nötig, wie oft, wie lange? Lege beim Termin Arztberichte und den Medikamentenplan bereit, und sei dabei, wenn möglich. Zeige keine besseren Seiten als im Alltag.') })));
     }
@@ -275,7 +278,7 @@ const PflegeAssistent = (function () {
     // (Rules.pflegeFuer; Quellen dort: §§ 36, 37, 40, 45b SGB XI, BMG-Ratgeber Pflege, Stand 14.9.2026, abgerufen 20.11.2026).
     function bedeutung(pg) {
       const R = typeof Rules !== 'undefined' ? Rules : null;
-      const w = {};
+      const w = {}, n27 = !!(R && R.pf27 && R.pf27()); // ab 2027: Entlastungsbetrag je Vierteljahr, bei neuem Pflegegrad 1 keiner; Hilfsmittel bis 25. Geburtstag
       if (R && R.pflegeFuer) R.pflegeFuer(pg).forEach((l) => { w[l.id] = l.wert; });
       else { const geld = P.geld(pg, null); w.geld = geld.pflegegeld || null; w.entl = geld.entlastung || null; }
       const li = [];
@@ -283,11 +286,11 @@ const PflegeAssistent = (function () {
       if (pg >= 2) {
         if (w.geld) li.push(T('bed.geld', 'Pflegegeld: {b} im Monat aufs Konto, wenn Angehörige pflegen', { b: eur(w.geld) }));
         if (w.dienst) li.push(T('bed.dienst', 'Oder ein Pflegedienst: bis {b} im Monat, die Pflegekasse bezahlt direkt', { b: eur(w.dienst) }));
-        if (w.entl) li.push(T('bed.entl', 'Entlastungsbetrag: {b} im Monat für Hilfe im Alltag, kein Geld aufs Konto', { b: eur(w.entl) }));
+        if (w.entl) li.push(n27 ? T('bed.entl27', 'Entlastungsbetrag: bis {b} im Vierteljahr. Das ist kein Geld aufs Konto: Die Pflegekasse bezahlt damit anerkannte Hilfen im Alltag.', { b: eur(w.entl) }) : T('bed.entl', 'Entlastungsbetrag: {b} im Monat für Hilfe im Alltag, kein Geld aufs Konto', { b: eur(w.entl) }));
       } else if (pg === 1) {
         vorweg = T('bed.vorweg1', 'Bei Pflegegrad 1 gibt es noch kein Pflegegeld, aber diese Hilfen der Pflegekasse:');
-        if (w.entl) li.push(T('bed.entl', 'Entlastungsbetrag: {b} im Monat für Hilfe im Alltag, kein Geld aufs Konto', { b: eur(w.entl) }));
-        if (w.hilfs) li.push(T('bed.hilfs', 'Pflegehilfsmittel wie Handschuhe: bis {b} im Monat', { b: eur(w.hilfs) }));
+        if (w.entl && !n27) li.push(T('bed.entl', 'Entlastungsbetrag: {b} im Monat für Hilfe im Alltag, kein Geld aufs Konto', { b: eur(w.entl) }));
+        if (w.hilfs) li.push(n27 ? T('bed.hilfs27', 'Pflegehilfsmittel zum Verbrauch (zum Beispiel Handschuhe) gibt es seit 2027 nur noch bis zum 25. Geburtstag der gepflegten Person, bis {b} im Monat.', { b: eur(w.hilfs) }) : T('bed.hilfs', 'Pflegehilfsmittel wie Handschuhe: bis {b} im Monat', { b: eur(w.hilfs) }));
         if (w.umbau) li.push(T('bed.umbau', 'Umbau der Wohnung: bis {b} je Maßnahme', { b: eur(w.umbau) }));
       } else {
         li.push(T('bed.kein1', 'Ohne Pflegegrad gibt es kein Geld von der Pflegekasse.'));

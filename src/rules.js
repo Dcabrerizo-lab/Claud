@@ -428,6 +428,18 @@ const Rules = (function () {
       grund: 475, wohnEltern: 59, wohnAus: 380, kvStud: 137, kvAb30: 233, wkJahr: 1230, pausch: 0.223, pauschMaxJahr: 17200, freiEigen: 389, freiEigenPartner: 850 },
     // Pflegegeld § 37 SGB XI (PG 2–5) und Entlastungsbetrag § 45b SGB XI 2026: BMG-Übersicht Leistungsbeträge 2026 (Stand 04.11.2025), belegt docs/quellen/kindergeld-behinderung.md Nr. 6a und 6b (Stand 05.11.2026)
     pflege: { geld: { 2: 347, 3: 599, 4: 800, 5: 990 }, entlastung: 131 },
+    // Pflegeneuordnungsgesetz (PNOG), Gesetzesbeschluss BR-Drs. 727/26 (https://dserver.bundestag.de/brd/2026/0727-26.pdf), Bundestag 11.12.2026,
+    // Bundesrat 18.12.2026 (1071. Sitzung, TOP 50: kein Vermittlungsausschuss, https://www.bundesrat.de/bv.html?id=0727-26), abgerufen 19.12.2026.
+    // In Kraft 01.01.2027 (Art. 15 Abs. 1). Noch NICHT verkündet: verkuendet erst mit BGBl.-Fundstelle auf true. Wirkt ab Rechendatum 2027 (pf27).
+    // entl: Entlastungsbetrag bis 393 € je Kalendervierteljahr, Pflegegrad 2 bis 5 (§ 45b Abs. 1); Pflegegrad 1 nur bei Einstufung am 31.12.2026,
+    // bis 30.06.2028 (§ 144 Abs. 8). ueberbrueckung/verh: Überbrückungsbetrag 3.539 € im Jahr, davon für Verhinderungspflege höchstens der Betrag je
+    // Pflegegrad (§ 39 Abs. 1, § 39b). Pflegegrad 1 im Heim: kein Zuschuss mehr, außer er wurde 2026 bezogen (§ 43 Abs. 3 gestrichen, § 144 Abs. 7).
+    // hmBisAlter: Pflegehilfsmittel zum Verbrauch nur bis zum 25. Geburtstag (§ 40 Abs. 1 Satz 4). pvKinderlos: Zuschlag 0,9 (§ 55 Abs. 3 Satz 1).
+    // Punktgrenzen der Pflegegrade und Anlage 2: erweiterungen/pflege.js. geld28: Pflegegeld ab 01.01.2028 (Art. 2 Nr. 6a, Art. 15 Abs. 2).
+    // Rentenbeiträge der Pflegeperson bei Altersrente nur bis zur Regelaltersgrenze (§ 44 Abs. 1 Satz 2): Text pflege.renteAlt27. Unverändert:
+    // Pflegegeld 2027, Sachleistung, Tagespflege, Heim Pflegegrad 2–5, Umbau, Wohngruppenzuschlag; nächste Erhöhung 2029 (§ 30 Abs. 1).
+    pnog2027: { verkuendet: false, beschlossen: true, drs: 'BR-Drs. 727/26', bundesrat: '18.12.2026', stand: '19.12.2026',
+      entl: 393, verh: { 2: 1100, 3: 1650, 4: 2375, 5: 3000 }, hmBisAlter: 25, pvKinderlos: 0.009, geld28: { 2: 356, 3: 608, 4: 809, 5: 999 } },
     // Pflege-Startkachel „Welche Unterstützung gibt es?“. Beträge oben (pflege, pflegeSach, pflegeTages, entlastungsbudget, beh.verbrauch,
     // beh.wohnumfeld). Quelle: BMG, Online-Ratgeber Pflege „Verhinderungspflege“, „Pflege zu Hause“, „Weitere Leistungen und Angebote zur
     // Unterstützung im Alltag“ und „Pflege-Wohngemeinschaften“ (alle Stand 14.9.2026, abgerufen 20.11.2026); §§ 36–45b SGB XI.
@@ -437,8 +449,7 @@ const Rules = (function () {
     // Ohne festen Betrag: Kombination (anteilig, § 38), Hausnotruf (Zuschuss nach Hilfsmittelverzeichnis, § 40 Abs. 1), Pflegekurse (§ 45),
     // Pflegeberatung (§ 7a), Rentenbeiträge (§ 44, nach Pflegegrad und Leistungsart), Pflegezeit (PflegeZG, FPfZG).
     // Gilt seit 1.1.2025 (Beträge) bzw. 1.7.2025 (gemeinsamer Jahresbetrag); bis zur Prüfung am pruefenAb (oben).
-    // Merker (nicht anzeigen): Entwurf Pflegeneuordnungsgesetz (PNOG), BT-Drs. 21/8869 (hib 873/2026 vom 2.11.2026), bei Stand 20.11.2026
-    // nicht beschlossen. Erst nach Verkündung im BGBl. Beträge mit Stichtag eintragen und ab dem Stichtag anzeigen.
+    // Ab 2027: pnog2027 (oben).
     pflegeUnterst: { stand: '14.9.2026', abgerufen: '20.11.2026', quelle: 'Bundesministerium für Gesundheit, Online-Ratgeber Pflege; SGB XI', wohngruppe: 224 },
     // Menschen mit Behinderung. Quellen: § 33b Abs. 3 EStG (Pauschbeträge), § 32a EStG (Grundfreibetrag 2026),
     // ZBFS Bayern, Infoblatt Blindengeld (Stand 1.7.2026), § 40 SGB XI, § 61 SGB IX, § 208 SGB IX, Art. 11 BayWoFG
@@ -604,6 +615,14 @@ const Rules = (function () {
   const ab0 = (x) => Math.floor(x + 1e-9); // auf Euro abrunden
   const auf0 = (x) => Math.ceil(x - 1e-9); // auf Euro aufrunden
   const ab6 = (x) => Math.floor(x * 1e6 + 1e-4) / 1e6;
+  // Pflegereform (R.pnog2027) ab Rechendatum 01.01.2027, nur wenn sie gilt; ohne Angabe zählt der heutige Tag
+  const jetztJahr = () => { const d = new Date(); return d.getFullYear() + d.getMonth() / 12; };
+  const pf27 = (heute) => Number(heute == null ? jetztJahr() : heute) >= 2027 && gilt(R.pnog2027);
+  // Pflegewerte für den Rechentag: Pflegegeld (ab 2028 neu), Entlastungsbetrag (Betrag, Einheit, ab welchem Pflegegrad)
+  function pflegeWerte(heute) {
+    const h = heute == null ? jetztJahr() : Number(heute), N = R.pnog2027, neu = pf27(h);
+    return { neu, geld: neu && h >= 2028 ? N.geld28 : R.pflege.geld, entl: neu ? N.entl : R.pflege.entlastung, entlEinheit: neu ? 'quartal' : 'monat', entlAb: neu ? 2 : 1 };
+  }
   // Werte der SV-Rechengrößenverordnung 2027 erst ab 2027 UND nur, wenn sie gilt (R.svrg2027)
   const sv27 = (heute) => heute >= 2027 && gilt(R.svrg2027);
   // Werte des Einkommensteuerreformgesetzes 2027 (Kindergeld, Grundfreibetrag) erst ab 2027 UND nur, wenn es gilt (R.estr2027)
@@ -620,6 +639,9 @@ const Rules = (function () {
   function lohnParam(heute) {
     const L = R.lohn, j27 = heute >= 2027, s27 = sv27(heute);
     return { ...L.pap2026, bbgRV: s27 ? L.bbg2027.rv : L.bbg2026.rv, bbgKV: s27 ? L.bbg2027.kv : L.bbg2026.kv, kvz: j27 ? L.kvz2027 : L.kvz2026,
+      // Kinderlosen-Zuschlag Pflegeversicherung ab 2027: 0,9 statt 0,6 (§ 55 Abs. 3 Satz 1 SGB XI n. F., R.pnog2027); die Lohnsteuer bleibt beim
+      // Programmablaufplan 2026 (pvKinderlosPap)
+      pvKinderlos: pf27(heute) ? R.pnog2027.pvKinderlos : L.pap2026.pvKinderlos, pvKinderlosPap: L.pap2026.pvKinderlos,
       minijob: j27 ? R.minijob2027 : R.minijob, uebergang: L.uebergangBis };
   }
   // Einkommensteuertarif § 32a EStG wie UPTAB26 (X = zu versteuerndes Einkommen, bei Steuerklasse III halbiert)
@@ -656,7 +678,7 @@ const Rules = (function () {
     const ZRE4J = ab2(brutto * 12);
     const kvSatz = P.kvBasis + (o.kvz != null ? o.kvz : P.kvz) / 100 / 2;
     let pvSatz = o.sachsen ? P.pvSachsen : P.pv;
-    pvSatz = o.kinderlos ? pvSatz + P.pvKinderlos : pvSatz - Math.min(4, Math.max(0, o.pva | 0)) * P.pvAbschlag;
+    pvSatz = o.kinderlos ? pvSatz + P.pvKinderlosPap : pvSatz - Math.min(4, Math.max(0, o.pva | 0)) * P.pvAbschlag;
     // Vorsorgepauschale (UPEVP, MVSPKVPV, MVSPHB) mit den Grenzen des Programmablaufplans
     const vspr = ab2(Math.min(ZRE4J, P.papBbgRV) * P.rvAn);
     const vspkvpv = ab2(Math.min(ZRE4J, P.papBbgKV) * (kvSatz + pvSatz));
@@ -2577,7 +2599,11 @@ const Rules = (function () {
     // SGB XI: nur bei häuslicher Pflege). Die Pflegekasse zahlt den Leistungsbetrag nach § 43 Abs. 2 SGB XI an das Heim, bei Pflegegrad 1 einen
     // Zuschuss (§ 43 Abs. 3). https://www.gesetze-im-internet.de/sgb_11/__37.html, __43.html, __45b.html, Abruf 05.12.2026. Bis 05.12.2026 hieß
     // es auch im Heim „wahrscheinlich“ (Verkaufsreife-Prüfung Pflege, Rechnen Fund 7). Mehr zum Heim steht auf der Karte Hilfe zur Pflege.
-    if (h.pflegeHeim) return mk(id, 'nein', 'vorausFehlt', [h.pflegegrad === 1 ? ['pflege.heim1', { betrag: eur(R.pflegeHeim[1]) }] : ['pflege.heim', { betrag: eur(R.pflegeHeim[h.pflegegrad]), pg: h.pflegegrad }]]);
+    if (h.pflegeHeim) return mk(id, 'nein', 'vorausFehlt', [h.pflegegrad === 1 && pf27(h.heute) ? ['pflege.heim1neu', { betrag: eur(R.pflegeHeim[1]) }] : h.pflegegrad === 1 ? ['pflege.heim1', { betrag: eur(R.pflegeHeim[1]) }] : ['pflege.heim', { betrag: eur(R.pflegeHeim[h.pflegegrad]), pg: h.pflegegrad }]]);
+    const W = pflegeWerte(h.heute);
+    // Ab 2027: Entlastungsbetrag bei Pflegegrad 1 nur, wenn die Person schon am 31.12.2026 Pflegegrad 1 hatte (§ 144 Abs. 8 SGB XI, bis 30.06.2028).
+    // Das fragt die App nicht: höchstens „möglich“; ab Juli 2028 gibt es ihn nicht mehr
+    if (h.pflegegrad === 1 && W.neu) return h.heute >= 2028.5 - 1e-9 ? mk(id, 'nein', 'vorausFehlt', [['pflege.pg1ende'], ['pflege.zeit']]) : mk(id, 'vielleicht', 'vielleicht', [['pflege.pg1neu', { ent: eur(W.entl) }], ['pflege.zeit']]);
     if (h.pflegegrad === 1) return mk(id, 'ja', 'ja', [['pflege.pg1', { ent: eur(R.pflege.entlastung) }], ['pflege.zeit']]);
     const pg = h.pflegegrad;
     // Besondere Wohnform der Eingliederungshilfe (Wohnheim): Die Pflegekasse zahlt pauschal 15 % der Vergütung, höchstens 278 € im Monat, an die
@@ -2586,8 +2612,9 @@ const Rules = (function () {
     if (h.wohnform === 'heim') return mk(id, 'vielleicht', 'vielleicht', [['pflege.wohnform', { quote: R.pflege43a.quote, max: eur(R.pflege43a.max) }], ['pflege.zeit']]);
     // Pflegende in Vollrente nach der Regelaltersgrenze sind rentenversicherungsfrei (§ 5 Abs. 4 Satz 1 Nr. 1 SGB VI): keine Beiträge nach § 44 SGB XI,
     // außer mit Teilrente (Vollprüfung B12)
-    const renteAlt = h.alter ? [['pflege.renteAlt']] : [];
-    return mk(id, 'ja', 'ja', [['pflege.pg2', { geld: eur(R.pflege.geld[pg]), pg, ent: eur(R.pflege.entlastung) }],
+    // Ab 2027 auch nicht mehr mit Teilrente: Beiträge bei Altersrente nur bis zum Monat der Regelaltersgrenze (§ 44 Abs. 1 Satz 2 SGB XI n. F.)
+    const renteAlt = h.alter ? [[W.neu ? 'pflege.renteAlt27' : 'pflege.renteAlt']] : [];
+    return mk(id, 'ja', 'ja', [[W.neu ? 'pflege.pg2neu' : 'pflege.pg2', { geld: eur(W.geld[pg]), pg, ent: eur(W.entl) }],
       // Pflegegeld ruht nicht: erste 8 Wochen Krankenhaus/Reha (§ 34 Abs. 2 Satz 2 SGB XI), Ausland bis 8 Wochen im Jahr (§ 34 Abs. 1 Nr. 1 Satz 2),
       // in EU/EWR/Schweiz gar nicht (§ 34 Abs. 1a); Rentenbeiträge der Pflegeperson ebenso (§ 34 Abs. 3). Geltende Fassung, Abruf 03.12.2026
       ['pflege.weiter'],
@@ -3025,8 +3052,8 @@ const Rules = (function () {
       let blhNetto = B.erw, landNetto = landB;
       if (h.pflegegrad >= 2) {
         const pg2 = h.pflegegrad === 2;
-        blhNetto = B.erw - Math.min(pg2 ? R.pflege.geld[2] * 0.5 : R.pflege.geld[3] * 0.4, 0.5 * B.erw);
-        landNetto = Math.max(20, landB - (pg2 ? R.pflege.geld[2] * 0.46 : R.pflege.geld[3] * 0.33));
+        blhNetto = B.erw - Math.min(pg2 ? pflegeWerte(h.heute).geld[2] * 0.5 : pflegeWerte(h.heute).geld[3] * 0.4, 0.5 * B.erw);
+        landNetto = Math.max(20, landB - (pg2 ? pflegeWerte(h.heute).geld[2] * 0.46 : pflegeWerte(h.heute).geld[3] * 0.33));
       }
       const rest = Math.round(Math.max(0, blhNetto - landNetto) * 100) / 100;
       tx.push(['blh.differenz', { land: BL_NAME[h.land], landbetrag: eur2(Math.round(landNetto * 100) / 100), rest: eur2(rest) }]);
@@ -3211,7 +3238,7 @@ const Rules = (function () {
     // Mindestzahlbetrag 20 € (Abs. 4). ZBFS-Infoblatt Blindengeld 7/2026: 611,33 € bei Pflegegrad 3 bis 5
     if (h.pflegegrad >= 2) {
       const grund = h.blind === 'blind' ? b.blind : b.hoch;
-      const anrech = h.pflegegrad === 2 ? 0.46 * R.pflege.geld[2] : 0.33 * R.pflege.geld[3];
+      const anrech = h.pflegegrad === 2 ? 0.46 * pflegeWerte(h.heute).geld[2] : 0.33 * pflegeWerte(h.heute).geld[3];
       const rest = Math.max(20, Math.round((grund - anrech) * 100) / 100);
       tx.push(['blindengeld.pflege', { pg: String(h.pflegegrad), kuerz: eur2(Math.round(anrech * 100) / 100), rest: eur2(rest) }]);
     }
@@ -3223,14 +3250,16 @@ const Rules = (function () {
   // (0 = auch ohne Pflegegrad), Betrag je Pflegegrad (null = kein fester Betrag), Einheit (monat, jahr, mass = je Maßnahme), „bis“ = Höchstbetrag,
   // Art (konto = Geld aufs Konto, budget = die Pflegekasse bezahlt Rechnungen, zuschuss, frei = kostenlos, schutz = Absicherung) und Rechtsgrundlage.
   // Pflegegrad 1: nur, was dort gilt (§ 28a SGB XI).
-  function pflegeLeistungen() {
+  function pflegeLeistungen(heute) {
+    const W = pflegeWerte(heute), N = R.pnog2027;
     const je = (b, ab) => { const o = {}; for (let g = 1; g <= 5; g++) o[g] = g >= ab ? (typeof b === 'object' ? b[g] : b) : null; return o; };
     const U = R.pflegeUnterst;
     return [
-      { id: 'geld', ab: 2, art: 'konto', betrag: je(R.pflege.geld, 2), einheit: 'monat', bis: false, recht: '§ 37 SGB XI' },
+      { id: 'geld', ab: 2, art: 'konto', betrag: je(W.geld, 2), einheit: 'monat', bis: false, recht: '§ 37 SGB XI' },
       { id: 'dienst', ab: 2, art: 'budget', betrag: je(R.pflegeSach, 2), einheit: 'monat', bis: true, recht: '§ 36 SGB XI' },
-      { id: 'entl', ab: 1, art: 'budget', betrag: je(R.pflege.entlastung, 1), einheit: 'monat', bis: true, recht: '§ 45b SGB XI' },
-      { id: 'verh', ab: 2, art: 'budget', betrag: je(R.entlastungsbudget, 2), einheit: 'jahr', bis: true, recht: '§§ 39, 42, 42a SGB XI' },
+      { id: 'entl', ab: 1, art: 'budget', betrag: je(W.entl, 1), einheit: W.entlEinheit, // ab 2027 Pflegegrad 1 nur Bestand (Text pfl.pu.entl.pg1.27)
+        bis: true, recht: '§ 45b SGB XI' },
+      { id: 'verh', ab: 2, art: 'budget', betrag: je(R.entlastungsbudget, 2), einheit: 'jahr', bis: true, recht: W.neu ? '§§ 39, 39b, 42 SGB XI' : '§§ 39, 42, 42a SGB XI', verh: W.neu ? je(N.verh, 2) : null },
       { id: 'tages', ab: 2, art: 'budget', betrag: je(R.pflegeTages, 2), einheit: 'monat', bis: true, recht: '§ 41 SGB XI' },
       { id: 'kombi', ab: 2, art: 'konto', betrag: null, recht: '§ 38 SGB XI' },
       { id: 'hilfs', ab: 1, art: 'budget', betrag: je(R.beh.verbrauch, 1), einheit: 'monat', bis: true, recht: '§ 40 Abs. 2 SGB XI' },
@@ -3238,7 +3267,7 @@ const Rules = (function () {
       { id: 'umbau', ab: 1, art: 'zuschuss', betrag: je(R.beh.wohnumfeld, 1), einheit: 'mass', bis: true, recht: '§ 40 Abs. 4 SGB XI' },
       { id: 'wg', ab: 1, art: 'zuschuss', betrag: je(U.wohngruppe, 1), einheit: 'monat', bis: false, recht: '§ 45f SGB XI' },
       // Pflege im Heim (§ 43 SGB XI) mit Leistungszuschlag auf den Eigenanteil (§ 43c SGB XI); nur Information, keine eigene Karte (Vollprüfung B08)
-      { id: 'heim', ab: 1, art: 'budget', betrag: je(R.pflegeHeim, 1), einheit: 'monat', bis: true, recht: '§§ 43, 43a, 43c SGB XI' },
+      { id: 'heim', ab: W.neu ? 2 : 1, art: 'budget', betrag: je(R.pflegeHeim, W.neu ? 2 : 1), einheit: 'monat', bis: true, recht: '§§ 43, 43a, 43c SGB XI' },
       { id: 'kurs', ab: 0, art: 'frei', betrag: null, recht: '§ 45 SGB XI' },
       { id: 'beratung', ab: 0, art: 'frei', betrag: null, recht: '§§ 7a, 7c, 37 Abs. 3 SGB XI' },
       { id: 'rente', ab: 2, art: 'schutz', betrag: null, recht: '§ 44 SGB XI' },
@@ -3246,16 +3275,17 @@ const Rules = (function () {
     ];
   }
   // Was bei einem Pflegegrad gilt (0 = noch keiner): Liste aus pflegeLeistungen, Betrag für diesen Pflegegrad als Zahl
-  function pflegeFuer(pg) {
+  function pflegeFuer(pg, heute) {
     pg = [1, 2, 3, 4, 5].indexOf(Number(pg)) >= 0 ? Number(pg) : 0;
-    return pflegeLeistungen().filter((l) => pg >= l.ab && (pg > 0 || l.ab === 0))
+    return pflegeLeistungen(heute).filter((l) => pg >= l.ab && (pg > 0 || l.ab === 0))
       .map((l) => ({ ...l, wert: l.betrag && pg ? l.betrag[pg] : null }));
   }
   // Kombinationsleistung (§ 38 SGB XI): anteiliges Pflegegeld, wenn der Pflegedienst nur einen Teil des Sachleistungsbudgets nutzt
-  function pflegeKombi(pg, sachGenutzt) {
-    if (!R.pflege.geld[pg]) return 0;
+  function pflegeKombi(pg, sachGenutzt, heute) {
+    const geld = pflegeWerte(heute).geld;
+    if (!geld[pg]) return 0;
     const anteil = Math.min(1, Math.max(0, sachGenutzt / R.pflegeSach[pg]));
-    return Math.round(R.pflege.geld[pg] * (1 - anteil) * 100) / 100;
+    return Math.round(geld[pg] * (1 - anteil) * 100) / 100;
   }
 
   // Verhinderungspflege, Pflegehilfsmittel, Wohnumfeld (SGB XI)
@@ -3268,8 +3298,9 @@ const Rules = (function () {
     // 05.12.2026. Pflegehilfsmittel zum Verbrauch (§ 40 Abs. 2) nennt der Wortlaut nicht ausdrücklich nur für zu Hause: Text deshalb vorsichtig
     // („für die Pflege zu Hause gedacht“, Nachfrage beim Heim oder bei der Pflegekasse). Rechnen Fund 7
     if (h.pflegeHeim) return mk(id, 'nein', 'vorausFehlt', [['pflegeplus.heim']]);
-    const tx = [['pflegeplus.mittel', { verbrauch: eur(R.beh.verbrauch), wohn: eur(R.beh.wohnumfeld) }], ['pflegeplus.frist', { quote: R.pflegeHmZuzahl.quote, max: eur(R.pflegeHmZuzahl.max) }]];
-    if (h.pflegegrad >= 2) tx.push(['pflegeplus.budget', { betrag: eur(R.entlastungsbudget) }]);
+    const neu = pf27(h.heute);
+    const tx = [[neu ? 'pflegeplus.mittel27' : 'pflegeplus.mittel', { verbrauch: eur(R.beh.verbrauch), wohn: eur(R.beh.wohnumfeld) }], ['pflegeplus.frist', { quote: R.pflegeHmZuzahl.quote, max: eur(R.pflegeHmZuzahl.max) }]];
+    if (h.pflegegrad >= 2) tx.push(neu ? ['pflegeplus.budget27', { betrag: eur(R.entlastungsbudget), verh: eur(R.pnog2027.verh[h.pflegegrad]), pg: h.pflegegrad }] : ['pflegeplus.budget', { betrag: eur(R.entlastungsbudget) }]);
     // Besondere Wohnform (§ 43a SGB XI): Leistungen für die Pflege zu Hause nur anteilig bzw. für Tage zu Hause -> „möglich“ (Vollprüfung B07)
     if (h.wohnform === 'heim' && h.pflegegrad >= 2) return mk(id, 'vielleicht', 'vielleicht', [['pflege.wohnform', { quote: R.pflege43a.quote, max: eur(R.pflege43a.max) }]].concat(tx));
     return mk(id, 'ja', 'ja', tx);
@@ -3955,7 +3986,7 @@ const Rules = (function () {
     const h = derive(inp || {});
     return { erw: h.adults, kids: h.kids, kidsU6: h.kidsU6, kids14: h.kids14, young: h.young, personen: h.persons, babyDa: h.babyDa || 0 };
   }
-  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, gilt, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

@@ -19,7 +19,7 @@ BGBl. Teil I durchgesehen bis Nr. 389 vom 18.12.2026 (https://www.recht.bund.de/
 |---|---|---|---|
 | SV-Rechengrößen 2027 | Zustimmung 20.11.2026, TOP 48 (BR-Drs. 576/26) | **ja: BGBl. 2026 I Nr. 387 vom 18.12.2026** | `svrg2027` an, `verkuendet: true`, Werte am BGBl. abgeglichen |
 | Wohngeldreform | Zustimmung 18.12.2026, TOP 61 (BR-Drs. 738/26, https://www.bundesrat.de/bv.html?id=0738-26) | nein | `wogg2027` an, `beschlossen: true` |
-| Pflegeneuordnungsgesetz | 18.12.2026, TOP 50: kein Vermittlungsausschuss (BR-Drs. 727/26, https://www.bundesrat.de/bv.html?id=0727-26) | nein | aus, Einbau läuft |
+| Pflegeneuordnungsgesetz | 18.12.2026, TOP 50: kein Vermittlungsausschuss (BR-Drs. 727/26, https://www.bundesrat.de/bv.html?id=0727-26) | nein | `pnog2027` an, `beschlossen: true` |
 | Haushaltsbegleitgesetz 2027 (Nullrunde) | gebilligt 18.12.2026, TOP 1b (BR-Drs. 688/26) | nein | keiner nötig, die Beträge 2026 gelten weiter |
 | Einkommensteuerreform (Kindergeld 267 €, Grundfreibetrag 12.564 €) | nicht auf der Tagesordnung vom 18.12.2026 | nein, nur Entwurf (BT-Drs. 21/8235) | `estr2027` bleibt aus, es gelten 259 € und 12.348 € |
 
@@ -37,29 +37,27 @@ ergibt das Unterhaltsvorschuss 238 / 312 / 410 € (§ 2 UVG). Einbau mit Fable-
 | nicht verkündet | Schalter wieder aus, David melden |
 Allgemeine Werte 2027: `docs/WERTE-2027.md`.
 
-## Pflegereform 2027 (Stand 13.12.2026)
+## Pflegereform 2027 (Stand 19.12.2026, eingepflegt)
 
-Quelle: BR-Drs. 727/26; Bundestag beschlossen am 11.12.2026; Bundesrat voraussichtlich 18.12.2026.
-Noch nicht verkündet. **Umstellung erst nach Verkündung im BGBl, mit Fable-Prüfung.** Betroffen vor allem
-`erweiterungen/pflege.js`, `erweiterungen/pflege-assistent.js`, `src/rules.js` (Pflegewerte), Texte und Tests.
+Quelle: Gesetzesbeschluss BR-Drs. 727/26 (https://dserver.bundestag.de/brd/2026/0727-26.pdf, abgerufen 19.12.2026); Bundesrat 18.12.2026, TOP 50: kein
+Vermittlungsausschuss. Inkrafttreten Art. 15: 01.01.2027, einzelne Teile 01.01.2028, 01.07.2028 und 01.01.2029. Noch nicht verkündet.
 
-| Thema | Geplante Änderung |
-|---|---|
-| Punktgrenzen Pflegegrad (§ 15 Abs. 3 SGB XI) | Pflegegrad 1–5 ab 15 / 30 / 50 / 70 / 90 Punkten |
-| Kinder bis 18 Monate (§ 15 Abs. 7 SGB XI) | Grenzen 15 / 30 / 50 / 70 |
-| Bestandsschutz | § 142b SGB XI (neu) |
-| Entlastungsbetrag | 393 € je Vierteljahr für Pflegegrad 2–5; für Pflegegrad 1 entfällt er (Bestand: 131 € bis 30.06.2028) |
-| Pflegegrad 1 im Heim | Zuschuss gestrichen |
-| Überbrückungsbetrag | 3.539 € |
-| Verhinderungs- und Kurzzeitpflege | bis 8 Wochen |
-| Pflegehilfsmittel | Anspruch bis zum 25. Geburtstag (Regelung für junge Menschen) |
-| Begutachtung | Begutachtungsfrist vom 01.01. bis 30.04.2027 ausgesetzt |
-| Rentenbeiträge für Pflegepersonen | nur bis zur Regelaltersgrenze |
-| Beitragszuschlag für Kinderlose | 0,9 Prozentpunkte |
-| Pflegegeld 2028 | 356 / 608 / 809 / 999 € (Pflegegrad 2–5) – **nur „möglich“**, bis amtlich bestätigt |
+| Regel | Fundstelle | Im Code |
+|---|---|---|
+| Pflegegrade ab 15 / 30 / 50 / 70 / 90 Punkten; Kinder bis 18 Monate 15 / 30 / 50 / 70 | § 15 Abs. 3 und 7 | `GRAD_AB_27` |
+| **Neue Punktbereiche in Anlage 2** für Module 1 (4–6, 7–9), 4 (0–3, 4–9, 10–24, 25–39, 40–54) und 6 (0–1, 2–3); fehlte bisher in dieser Liste | Anlage 2 | `ANLAGE2_27` |
+| Es zählt der Tag des Antrags, bei Wiederholungsbegutachtung der Tag der Begutachtung; kein Verlust des Pflegegrads allein durch die neuen Grenzen | § 142b | `recht27`, Auswahl „Wann wurde der Antrag gestellt?“ |
+| Entlastungsbetrag 393 € je Vierteljahr, Pflegegrad 2–5; Pflegegrad 1 nur Bestand vom 31.12.2026 bis 30.06.2028 | § 45b, § 144 Abs. 8 | `pflegeWerte` |
+| Überbrückungsbetrag 3.539 €; Verhinderungspflege höchstens 1.100 / 1.650 / 2.375 / 3.000 € | § 39, § 39b | `pnog2027.verh` |
+| Pflegehilfsmittel zum Verbrauch nur bis zum 25. Geburtstag | § 40 Abs. 1 | Text |
+| Heim: kein Zuschuss bei Pflegegrad 1 (Bestand 2026 bleibt) | § 43, § 144 Abs. 7 | `pflegeFuer`, Text |
+| Rentenbeiträge für Pflegepersonen mit Altersrente bis zur Regelaltersgrenze | § 44 Abs. 1 | `pflege.renteAlt27` |
+| Beitragszuschlag für Kinderlose 0,9 | § 55 Abs. 3 | `lohnParam` |
+| Pflegegeld 356 / 608 / 809 / 999 € ab 01.01.2028 | Art. 2 Nr. 6a | `geld28` |
 
-Beim Umstellen: Stichtag-Schalter wie bei den Werten 2027 (`heute >= …`), alte Werte bis zum Stichtag, jeder Wert mit
-BGBl-Fundstelle und Abrufdatum im Code-Kommentar, Test + Katalogeintrag je geänderter Regel.
+**Nicht in der App (bewusst, nur hier notiert):** Begutachtungsfrist 01.01.–30.04.2027 ausgesetzt (§ 142b Abs. 3; SoLo nennt keine 25-Tage-Frist, nur die nicht
+ausgelieferte Fassung Pflege & Rente), Zuschlag für mitversicherte Ehegatten ab 2028 (§ 55c), Pflegebegleitung ab 01.07.2028 (§ 7c), SoLo Pflege & Rente
+(eigene Texte `sen.*`, wird nicht ausgeliefert). Lohnsteuer weiter nach dem Programmablaufplan 2026.
 
 ## Wohngeldreform 2027 (Stand 19.12.2026, eingepflegt)
 

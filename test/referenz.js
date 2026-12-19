@@ -389,7 +389,6 @@ const WG_SICHER = 10;
 // Wohngeldreform (BR-Drs. 738/26, ab 01.01.2027): kleinster Betrag 15 € (§ 21 Abs. 1 Nr. 1), Wohngeld höchstens die Miete (§ 19 Abs. 4),
 // Vermögen zusammen höchstens 120.000 € (§ 21 Abs. 2), 150 € im Monat je Person mit GdB 100 oder ab Pflegegrad 3 (§ 17 Nr. 1),
 // pauschal besteuerter Minijob ohne Werbungskosten (§ 14 Abs. 1 Satz 3 Nr. 2), Kinder im Wechselmodell: eigenes Einkommen halb (§ 5 Abs. 4)
-const wgNeu = (heute) => minijobAm(heute) === 633;
 const wgRoh = (n, M, Y, neu) => { const w = wg(n, M, Y); return w >= (neu ? 15 : WG_SICHER) ? (neu ? Math.min(M, ueber12(n, w, M)) : ueber12(n, w, M)) : 0; };
 function yGrenze(n, M, min) { let lo = 0, hi = 30000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (wg(n, M, m) >= (min || WG_MIN)) lo = m; else hi = m; } return lo; }
 // Bruttokaltmiete = Warmmiete minus angegebene Heizkosten (sonst Heizkostenkomponente als Näherung), höchstens Höchstbetrag; dazu die Heizkostenkomponente
@@ -752,13 +751,13 @@ function bafoeg(e) {
   return euAus(haushalt(e)) && r.level === 'ja' ? { ...r, level: 'vielleicht' } : r;
 }
 // Arbeitnehmeranteil Sozialversicherung 2026 (eigene Rechnung für B1): KV 7,3 % + halber Zusatzbeitrag 2,9 %, PV 1,8 % (Sachsen 2,3 %;
-// kinderlos + 0,6; ab dem 2. Kind − 0,25 je Kind, höchstens 4), RV 9,3 %, AV 1,3 %; Minijob 0; Übergangsbereich bis 2.000 € mit
+// kinderlos + 0,6, ab 2027 + 0,9 (§ 55 Abs. 3 SGB XI n. F., BR-Drs. 727/26); ab dem 2. Kind − 0,25 je Kind, höchstens 4), RV 9,3 %, AV 1,3 %; Minijob 0; Übergangsbereich bis 2.000 € mit
 // reduzierter Bemessung (§ 20 Abs. 2a SGB IV); Beitragsbemessungsgrenzen 2026 RV 8.450 €, KV 5.812,50 €. Annahme wie die App:
 // Kinder im Haushalt = Kinder der Person.
 function svAN(b, h, e) {
   const mini = minijobAm(e.heute ? Number(e.heute) : undefined);
   if (b <= mini) return 0;
-  const kinder = h.kids, pv = (e.bundesland === 'SN' ? 0.023 : 0.018) + (kinder === 0 ? 0.006 : -0.0025 * Math.min(4, Math.max(0, kinder - 1)));
+  const kinder = h.kids, pv = (e.bundesland === 'SN' ? 0.023 : 0.018) + (kinder === 0 ? (mini === 633 ? 0.009 : 0.006) : -0.0025 * Math.min(4, Math.max(0, kinder - 1)));
   const be = b <= 2000 ? 2000 / (2000 - mini) * (b - mini) : b;
   const g = bbgAm(e.heute ? Number(e.heute) : undefined);
   return Math.round((Math.min(be, g.rv) * 0.106 + Math.min(be, g.kv) * (0.073 + 0.0145 + pv)) * 100) / 100;

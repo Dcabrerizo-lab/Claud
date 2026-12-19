@@ -60,8 +60,16 @@ const ABS3 = [[50, 108, 1], [108, 190, 2], [190, 280, 3], [280, 360, 4], [360, 4
 // § 15 Abs. 7: Kinder bis 18 Monate
 const ABS7 = [[50, 108, 2], [108, 190, 3], [190, 280, 4], [280, 401, 5]];
 
-function punktbereich(m, summe) {
-  const sp = ANLAGE2[m].spannen;
+// Anträge ab 01.01.2027: Pflegeneuordnungsgesetz, BR-Drs. 727/26 (https://dserver.bundestag.de/brd/2026/0727-26.pdf, abgerufen 19.12.2026), eigene
+// Abschrift: S. 20 (§ 15 Abs. 3 und 7) und S. 46 (Anlage 2). Viertelpunkte: 15 = 60, 30 = 120, 50 = 200, 70 = 280, 90 = 360
+const SPANNEN_27 = {
+  1: [[0, 1], [2, 3], [4, 6], [7, 9], [10, 15]], 2: [[0, 1], [2, 5], [6, 10], [11, 16], [17, 33]], 3: [[0, 0], [1, 2], [3, 4], [5, 6], [7, 65]],
+  4: [[0, 3], [4, 9], [10, 24], [25, 39], [40, 54]], 5: [[0, 0], [1, 1], [2, 3], [4, 5], [6, 15]], 6: [[0, 1], [2, 3], [4, 6], [7, 11], [12, 18]]
+};
+const ABS3_27 = [[60, 120, 1], [120, 200, 2], [200, 280, 3], [280, 360, 4], [360, 401, 5]], ABS7_27 = [[60, 120, 2], [120, 200, 3], [200, 280, 4], [280, 401, 5]];
+
+function punktbereich(m, summe, ab27) {
+  const sp = ab27 ? SPANNEN_27[m] : ANLAGE2[m].spannen;
   for (let b = 0; b < sp.length; b++) if (summe >= sp[b][0] && summe <= sp[b][1]) return b;
   throw new Error('Summe ' + summe + ' liegt in Modul ' + m + ' außerhalb von Anlage 2');
 }
@@ -148,10 +156,10 @@ function einstufen(eg) {
   const m5 = modul5(eg.m5, eg.kat516, kind);
   summe[5] = m5.summe;
   const bereich = {}, viertel = {};
-  for (const m of [1, 2, 3, 4, 5, 6]) { bereich[m] = punktbereich(m, summe[m]); viertel[m] = ANLAGE2[m].viertel[bereich[m]]; }
+  for (const m of [1, 2, 3, 4, 5, 6]) { bereich[m] = punktbereich(m, summe[m], eg.ab27); viertel[m] = ANLAGE2[m].viertel[bereich[m]]; }
   const v23 = Math.max(viertel[2], viertel[3]); // § 15 Abs. 3 Satz 2: höchster gewichteter Punkt aus Modul 2 oder 3
   const gesamtViertel = viertel[1] + v23 + viertel[4] + viertel[5] + viertel[6];
-  let pg = gradAus(bis18Monate ? ABS7 : ABS3, gesamtViertel);
+  let pg = gradAus(eg.ab27 ? (bis18Monate ? ABS7_27 : ABS3_27) : bis18Monate ? ABS7 : ABS3, gesamtViertel);
   // § 15 Abs. 4: besondere Bedarfskonstellation -> Pflegegrad 5 auch unter 90 Punkten (BRi 5.10.1, F 4.1.B).
   // Kinder bis 18 Monate: ebenfalls Pflegegrad 5, auch unter 70 Punkten. § 15 Abs. 7 stuft zwar „abweichend von den Absätzen 3, 4 und
   // 6 Satz 2“ ein; das ersetzt aber nur die Punktgrenzen (70 statt 90). Ob und für welches Alter die besondere Bedarfskonstellation
@@ -215,7 +223,7 @@ function ausGutachten(g) {
   const monate = alterRef(g.alterJahre, g.alterMonate);
   const m5 = Object.assign({}, g.m5 || {});
   const d = m5['5.16']; delete m5['5.16'];
-  return { alterMonate: monate, kategorie: g.stufen || {}, harnInkontinent: !!(g.inkontinenz && g.inkontinenz.harn), stuhlInkontinent: !!(g.inkontinenz && g.inkontinenz.stuhl),
+  return { ab27: !!g.recht27, alterMonate: monate, kategorie: g.stufen || {}, harnInkontinent: !!(g.inkontinenz && g.inkontinenz.harn), stuhlInkontinent: !!(g.inkontinenz && g.inkontinenz.stuhl),
     k4K: !!g.k4K, m5, kat516: d, bedarfskonstellation: !!g.bedarfskonstellation };
 }
 
@@ -234,6 +242,11 @@ const BETRAEGE = {
   wg: { 1: 224, 2: 224, 3: 224, 4: 224, 5: 224 }, //               § 45f Abs. 1 (Wohngruppenzuschlag, monatlich); § 28a Nr. 12
   heim: { 1: 131, 2: 805, 3: 1319, 4: 1855, 5: 2096 } //           § 43 Abs. 2 Satz 2 und Abs. 3 (Pflegegrad 1: Zuschuss); § 28a Nr. 7
 };
+// Ab 01.01.2027 (BR-Drs. 727/26): Entlastungsbetrag § 45b Abs. 1 je Kalendervierteljahr (Pflegegrad 1 nur Bestand, § 144 Abs. 8), kein Zuschuss im
+// Heim bei Pflegegrad 1 (§ 43 Abs. 3 gestrichen); ab 01.01.2028 Pflegegeld § 37 Abs. 1 (Art. 2 Nr. 6a)
+const BETRAEGE_27 = Object.assign({}, BETRAEGE, { entl: { 1: 393, 2: 393, 3: 393, 4: 393, 5: 393 }, heim: Object.assign({}, BETRAEGE.heim, { 1: null }) });
+const BETRAEGE_28 = Object.assign({}, BETRAEGE_27, { geld: { 1: null, 2: 356, 3: 608, 4: 809, 5: 999 } });
+const VERH_27 = { 2: 1100, 3: 1650, 4: 2375, 5: 3000 }; // Verhinderungspflege höchstens, § 39 Abs. 1 Satz 5
 const EINHEIT = { geld: 'monat', dienst: 'monat', tages: 'monat', verh: 'jahr', entl: 'monat', hilfs: 'monat', umbau: 'mass', wg: 'monat', heim: 'monat' };
 
-module.exports = { ANLAGE1, ANLAGE2, ABS3, ABS7, M5_GRUPPE_A, M5_GRUPPE_B, M5_GRUPPE_C, BETRAEGE, EINHEIT, einstufen, ausAntworten, ausGutachten, modul5, punktbereich };
+module.exports = { SPANNEN_27, BETRAEGE_27, BETRAEGE_28, VERH_27, ANLAGE1, ANLAGE2, ABS3, ABS7, M5_GRUPPE_A, M5_GRUPPE_B, M5_GRUPPE_C, BETRAEGE, EINHEIT, einstufen, ausAntworten, ausGutachten, modul5, punktbereich };
