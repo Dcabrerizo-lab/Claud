@@ -104,4 +104,5 @@ async function kette() {
   ck('[pflege-27] Kette: keine Skriptfehler', s.errors.length === 0, s.errors.slice(0, 2));
   s.w.close();
 }
-(async () => { regeln(); texte(); await oberflaeche(); await kette(); ende(); })().catch((e) => { console.log('FAIL [pflege-27] Abbruch: ' + (e && e.stack)); process.exit(1); });
+// --regeln: nur die Rechenteile, ohne gebaute App (Mutationstest, tools/mutationstest.js)
+(async () => { regeln(); if (process.argv.includes('--regeln')) return ende(); texte(); await oberflaeche(); await kette(); ende(); })().catch((e) => { console.log('FAIL [pflege-27] Abbruch: ' + (e && e.stack)); process.exit(1); });

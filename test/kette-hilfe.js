@@ -1,7 +1,6 @@
 // Gemeinsame Hilfen der Prozessketten-Tests (test/test-kette-*.js): gebaute App (dist) in JSDOM laden, bedienen, warten.
 // Nur Bedienung über die Oberfläche (Knöpfe, Felder, Formulare); der Speicher wird nicht vorbelegt (außer „lotse.ack“, Erststart-Hinweis).
 'use strict';
-const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 const { webcrypto } = require('crypto');
@@ -13,6 +12,7 @@ function roh(fassung) { const f = DATEI[fassung || 'voll']; return cache[f] || (
 function seite(mem, opt) {
   opt = opt || {};
   const errors = [], aus = { druck: 0, geteilt: null, neuStart: 0, clip: null };
+  const { JSDOM } = require('jsdom'); // erst hier: reine Rechentests laufen ohne jsdom (Mutationstest)
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + (opt.html || roh(opt.fassung)) + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/',
     beforeParse(w) {
