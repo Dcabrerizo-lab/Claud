@@ -900,14 +900,16 @@
   function pfSchreibenPerson(t) {
     const kopf = String(t || '').split('Sehr geehrte')[0], nr = /^Versichertennummer: (.+)$/m.exec(kopf), p = /^Versicherte Person: (.+)$/m.exec(kopf);
     const name = p ? p[1] : String(t || '').trim().split('\n').pop(); // ohne Vertretung: letzte Zeile = Unterschrift
-    return { nr: pfNorm(nr && nr[1]), name: /^\[|^_/.test(name) ? '' : pfNorm(name) };
+    const d = /^(?:Widerspruch|Antrag).* vom ([\d.]+)/m.exec(kopf);
+    return { nr: pfNorm(nr && nr[1]), name: /^\[|^_/.test(name) ? '' : pfNorm(name), vertreten: !!p, datum: d ? d[1] : '' };
   }
   function pfErsetztAnderen(neu, art) {
     const alt = window.SoloMehr && window.SoloMehr.schreibenText ? window.SoloMehr.schreibenText(art) : '';
     if (!alt) return false;
     const a = pfSchreibenPerson(alt), b = pfSchreibenPerson(neu);
     if (a.nr && b.nr) return a.nr !== b.nr;
-    if (a.name && b.name && !a.name.includes(b.name) && !b.name.includes(a.name)) return true; // „Erna Muster“ und „Erna Muster, geb. …“ sind gleich
+    // „Im Namen von …“ erst beim zweiten Mal angekreuzt: gleicher Bescheid, nur berichtigt. Dann zählen die Namen nicht (Test [reife-vollmacht])
+    if (a.name && b.name && !a.name.includes(b.name) && !b.name.includes(a.name) && (a.vertreten === b.vertreten || a.datum !== b.datum)) return true; // „Erna Muster“ und „Erna Muster, geb. …“ sind gleich
     if (!(art in pfLetzt)) return pfFremd();
     let k = pfLetzt[art]; while (pfGleich[k]) k = pfGleich[k];
     return k !== pfAkt;

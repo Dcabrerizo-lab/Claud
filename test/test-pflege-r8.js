@@ -284,6 +284,10 @@ async function ersetzen(profi) {
   haken(s, 'pf-art-w'); haken(s, 'pf-wer-v'); K.tippe(s, 'pf-vnr', ''); s.$('pf-gepflegt').value = 'Erna Muster'; s.$('pf-wid-mach').click(); if (frage()) s.$('pf-ersetzen-ja').click(); await K.warte(450);
   s.$('pf-gepflegt').value = 'Erna Muster, geb. 01.02.1944'; await mach(); ck(`12 ${n} Gegenprobe: Geburtsdatum ergänzt → dieselbe Person`, !frage() && /1944/.test(text('pf')));
   s.$('pf-gepflegt').value = 'Karl Beispiel'; await mach(); ck(`12 ${n}: ohne Nummer, anderer Name → Frage`, !!frage() && /Erna/.test(text('pf')));
+  // für sich geschrieben, dann „im Namen von …“ angekreuzt: gleicher Bescheid = Berichtigung, anderer Bescheid = andere Person
+  s.$('pf-ersetzen-nein').click(); s.$('pf-name').value = 'Petra Muster'; haken(s, 'pf-wer-s'); s.$('pf-wid-mach').click(); if (frage()) s.$('pf-ersetzen-ja').click(); await K.warte(450);
+  haken(s, 'pf-wer-v'); s.$('pf-gepflegt').value = 'Erna Beispiel'; await mach(); ck(`12 ${n} Gegenprobe: Vertretung nachgetragen, gleicher Bescheid → keine Frage`, !frage() && /Erna Beispiel/.test(text('pf')));
+  haken(s, 'pf-wer-s'); K.tippe(s, 'pf-datum', '2026-12-16'); await mach(); ck(`12 ${n}: eigenes Schreiben zu einem anderen Bescheid → Frage`, !!frage() && /Erna Beispiel/.test(text('pf')));
   // anderer Vorgang: eigener Platz, keine Frage, nichts vom vorigen sichtbar
   s.w.__solo.vgAnlegen('Zweiter Vorgang'); await K.warte(200); ck(`12 ${n}: anderer Vorgang → Frage weg`, !frage());
   ck(`12 ${n}: in allen Sprachen übersetzt`, ['de', 'en', 'fr', 'tr', 'ar', 'fa', 'fa-AF', 'pl', 'ro', 'ru', 'uk', 'so', 'ps'].every((l) => { const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'zusatz', l + '.json'), 'utf8')); return ['t', 'ja', 'nein'].every((k) => j['pf.ers.' + k]) && j['pf.ers.t'].includes(j['pf.ers.ja']) && j['pf.ers.t'].includes(j['pf.ers.nein']); }));
