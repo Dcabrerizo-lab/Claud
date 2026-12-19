@@ -70,8 +70,8 @@
   {
    "id": "rr-handrechnungen",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Von Hand durchgerechnete Musterfälle und 20 Beratungsfälle stimmen",
-   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
+   "pruefung": "Von Hand durchgerechnete Musterfälle und 20 Beratungsfälle stimmen. Gesetzes-Schalter 2027: Ein Entwurf wirkt nie; „beschlossen“ nur mit BR-Drucksache und Datum der Billigung, „verkündet“ nur mit BGBl.-Fundstelle; SV-Rechengrößen 2027 (BGBl. 2026 I Nr. 387) ab genau 01.01.2027, bis 31.12.2026 unverändert (Krankengeld, Arbeitslosengeld, Familienversicherung, Kinderkrankengeld, Netto)",
+   "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt); Auftrag David 19.12.2026 (Werte 2027 vor der Verkündung einschalten, ehrlich gekennzeichnet)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
@@ -552,7 +552,7 @@
   {
    "id": "rr-netto",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Netto aus Brutto (Lohnsteuer, Sozialversicherung) und Pfändungsfreigrenzen",
+   "pruefung": "Netto aus Brutto (Lohnsteuer, Sozialversicherung) und Pfändungsfreigrenzen. Ab 01.01.2027 Beitragsgrenzen 8.850 / 6.375 € (BGBl. 2026 I Nr. 387), bis 31.12.2026 unverändert",
    "herkunft": "Regeltests bei jeder Änderung (test/listen/regeln.txt)",
    "art": "automatisch",
    "risiko": "hoch",
