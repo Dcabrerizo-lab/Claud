@@ -108,6 +108,9 @@ function fuelle(a, text) {
   // Haken setzen und Betrag ändern
   const hak = (art) => { const c = zeile(d, art).querySelector('input[data-ka-an]'); c.checked = true; c.dispatchEvent(new w.Event('change', { bubbles: true })); };
   ['lohn', 'miete', 'heizung', 'kindergeld'].forEach(hak);
+  check('[kto-r8] Miete: Frage nach Nebenkosten und Heizung', /Ist beides in diesem Betrag enthalten/.test(zeile(d, 'miete').textContent));
+  const tipp = (v) => { const i = zeile(d, 'lohn').querySelector('input[data-ka-betrag]'); i.value = v; i.dispatchEvent(new w.Event('input', { bubbles: true })); return [zeile(d, 'lohn').querySelector('.ka-name').textContent.replace(/^.*: /, ''), i.getAttribute('aria-invalid')]; };
+  check('[kto-r8] Feld: 1.850 ist 1.850 €, 1,850 ist ungültig', tipp('1.850').join() === '1.850,00 €,false' && tipp('12.500').join() === '12.500,00 €,false' && tipp('1,850').join() === '–,true', [tipp('1.850'), tipp('1,850')]);
   const bt = zeile(d, 'lohn').querySelector('input[data-ka-betrag]'); bt.value = '1.860,50'; bt.dispatchEvent(new w.Event('input', { bubbles: true }));
   check('Betrag geändert: Kopf zeigt neuen Betrag', /1\.860,50 €/.test(zeile(d, 'lohn').querySelector('.ka-name').textContent));
   klick($('kaOk')); await warte(10);

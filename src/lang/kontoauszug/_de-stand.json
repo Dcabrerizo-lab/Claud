@@ -61,6 +61,8 @@
  "kto.ui.herkunftN": "Vom Kontoauszug: Buchungen am {liste}",
  "kto.ui.herkunftOhne": "Vom Kontoauszug: Buchung ohne erkanntes Datum",
  "kto.ui.geschuetzt": "Buchungstext ausgeblendet (Schutz besonderer Daten).",
+ "kto.ui.betragPruefen": "Der Betrag war nicht sicher zu lesen oder es standen mehrere Beträge bei dieser Buchung. Bitte mit dem Kontoauszug vergleichen.",
+ "kto.ui.mieteTeile": "Im Check zählt die Miete mit Nebenkosten und Heizung. Ist beides in diesem Betrag enthalten? Sonst trage den ganzen Betrag ein.",
  "kto.ui.zweiMieten": "SoLo hat mehr als eine Zahlung als Miete erkannt. Setze nur dann bei beiden einen Haken, wenn beide zu deiner Wohnung gehören (zum Beispiel Miete und Nebenkosten getrennt). Mit beiden Haken zählt SoLo die Beträge zusammen.",
  "kto.ui.rueck": "Eine dieser Zahlungen wurde zurückgebucht. SoLo hat sie nicht mitgezählt. Bitte prüfen.",
  "kto.ui.art9": "Einige Buchungen zeigt SoLo bewusst nicht an, zum Beispiel zu Gesundheit, Religion, Gewerkschaft oder Partei. Trage solche Beträge bei Bedarf selbst ein.",

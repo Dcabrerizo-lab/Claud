@@ -196,9 +196,14 @@ async function antraegeUndLoeschen() {
   if (!wg) return;
   wg.click(); await K.warte(60);
   K.tippe(s, 'p-name', 'Maria Muster'); // Name in der Antragsmappe (Absender der Briefe)
+  // Die App speichert Eingaben 300 ms nach dem Tippen (save() in src/app.js): auf das Speichern warten, nicht auf eine feste Zeit
+  // (Fund 19.12.2026: auf einem schnellen Rechner war der Name bei „Alles löschen“ → „Nein“ noch nicht gespeichert, Test zufällig rot)
+  const nameGespeichert = () => { try { return JSON.parse(mem['lotse.state']).p.name === s.$('p-name').value; } catch (e) { return false; } };
+  for (let i = 0; i < 100 && !nameGespeichert(); i++) await K.warte(50);
+  ck('[ks-antraege] Name aus der Antragsmappe ist gespeichert', nameGespeichert());
   s.$('mappeClose').click(); await K.warte(30);
   K.nav(s, 'ordner'); s.$('or-antraege').click(); await K.warte(30);
-  const art = () => s.$('ant-wohngeld');
+  const art =() => s.$('ant-wohngeld');
   const stand = async (wert, datum) => {
     if (!s.$('antS-wohngeld-' + wert)) art().querySelector('.ant-aendern-btn').click();
     const r = s.$('antS-wohngeld-' + wert); r.checked = true; K.fire(s, r, 'change');
