@@ -29,9 +29,41 @@ const PflegeImport = (function () {
   const VERWEIS = /\(\s*(?:k?f\s?)?4\.[1-6]\.\d|\b(?:unter|siehe|vgl\.?)\s+(?:k?f\s?)?4\.[1-6]/;
   const SEITE = /seite \d+ von \d+/g;
 
+  // Alle Stufen-Wörter eines Textstücks, längste zuerst gesucht. nein: „nicht“ oder „kein“ direkt davor
+  function stufenWoerter(t, k, Pflege) {
+    const liste = Pflege.SKALA[k.s].stufen.map((s, i) => ({ s: norm(s).replace(/\s*\(.*?\)\s*/g, ' ').trim(), i })).sort((a, b) => b.s.length - a.s.length);
+    const stufen = new Set(); let nein = false, rest = t;
+    const nimm = (re, i) => { rest = rest.replace(re, (ganz, vor) => { if (/\b(?:nicht|kein(?:e|er|en)?)\s*$/.test(vor || '')) nein = true; stufen.add(i); return (vor || '') + '#'; }); };
+    const VOR = '((?:^|[^a-z])(?:(?:nicht|kein(?:e|er|en)?)\\s+)?)'; // ohne Lookbehind (Safari erst ab 16.4)
+    for (const x of liste) nimm(new RegExp(VOR + esc(x.s), 'g'), x.i);
+    if (k.s === 'sel') for (const [r, i] of [['uberw\\.?\\s*unselbst', 2], ['uberw\\.?\\s*selbst', 1], ['unselbst', 3], ['selbst', 0]]) nimm(new RegExp(VOR + r, 'g'), i);
+    return { stufen: [...stufen], nein };
+  }
+  // Kästchen zwischen den Stufen-Wörtern („☐ selbständig ☐ überwiegend selbständig ☒ …“, auch [x], (x) und O/X; Prüfrunde 8 F8).
+  // undefined: keine Kästchen im Text; null: nicht eindeutig; sonst die Stufe am einzigen Kreuz.
+  function ausKaestchenText(nach, k, Pflege) {
+    let t = nach.replace(/\[\s*([x✓✔]?)\s*\]/g, (a, x) => (x ? ' ☒ ' : ' ☐ ')).replace(/\(\s*(x?)\s*\)/g, (a, x) => (x ? ' ☒ ' : ' ☐ '));
+    if ((t.match(/(?:^|\s)[o0](?=\s+[a-z])/g) || []).length && (t.match(/(?:^|\s)x(?=\s+[a-z])/g) || []).length) t = t.replace(/(^|\s)[o0](?=\s+[a-z])/g, '$1☐').replace(/(^|\s)x(?=\s+[a-z])/g, '$1☒');
+    const teile = t.split(BOXZ);
+    if (teile.length < 3) return undefined;
+    const boxen = [], texte = [teile[0]];
+    for (let i = 1; i < teile.length; i += 2) { boxen.push(AN.includes(teile[i])); texte.push(teile[i + 1] || ''); }
+    const w = texte.map((x) => stufenWoerter(x.replace(/\([^)]*\)?/g, ' ').replace(/\bnicht taglich\b/g, ' '), k, Pflege).stufen);
+    if (!w.some((x) => x.length)) return boxen.length > 1 ? null : undefined;
+    // Wort nach dem Kästchen oder Wort vor dem Kästchen; jedes Kästchen braucht genau eine eigene Stufe
+    const worte = !w[0].length ? w.slice(1) : !w[w.length - 1].length ? w.slice(0, -1) : null;
+    if (!worte || boxen.length < 2 || boxen.filter(Boolean).length !== 1 || worte.some((x) => x.length !== 1) || new Set(worte.map((x) => x[0])).size !== worte.length) return null;
+    return worte[boxen.indexOf(true)][0];
+  }
   function stufeIn(nach, k, Pflege) {
     // Erläuterungen in Klammern sind keine Bewertung („häufig (… nicht täglich)“: „täglich“ zählt nicht)
-    nach = nach.replace(/\([^)]*\)?/g, ' ');
+    const kreuz = ausKaestchenText(nach, k, Pflege);
+    if (kreuz !== undefined) return kreuz;
+    nach = nach.replace(/\([^)]*\)?/g, ' ').replace(/\bnicht taglich\b/g, ' ');
+    // Stehen mehrere verschiedene Stufen da oder ist die Stufe verneint („nicht selbständig möglich“), ist es keine Bewertung: nie die erste nehmen
+    // (Prüfrunde 8 F8, 19.12.2026, Fehlerart „Formular mit allen Stufen gelesen als selbständig“). Test [pf-r8]
+    const alle = stufenWoerter(nach, k, Pflege);
+    if (alle.nein || alle.stufen.length > 1) return null;
     // Mehrere einzelne Ziffern („0 1 2 3“): leere Formularzeile, die Wörter danach gehören zur nächsten Spaltenüberschrift
     const z = [...new Set((nach.match(/(?:^|\s)\d(?=\s|$)/g) || []).map((x) => +x.trim()))];
     if (z.length > 1) return null;
@@ -226,6 +258,26 @@ const PflegeImport = (function () {
     return gut.length === 1 && w.size === 1 ? gut[0] : null;
   }
 
+  // Festgestellter Pflegegrad aus dem Bescheid. Nie den erstbesten nehmen (Prüfrunde 8 F9, 19.12.2026): „Höherstufung in Pflegegrad 3 beantragt …
+  // Wir bewilligen Pflegegrad 2“, „Pflegegrad 2 auf 3 erhöht“, „Voraussetzungen für den Pflegegrad 1 nicht erfüllt“. Verschiedene Grade, ein
+  // beantragter, abgelehnter oder aufgehobener Grad → leer und unklar (Liste der genannten Grade), der Nutzer trägt ihn ein. Test [pf-r8]
+  // Leere Ankreuzzeile („☐ Pflegegrad 3“) zählt nicht; ein angekreuzter Grad geht vor. (ohne Lookbehind, Safari erst ab 16.4)
+  function pflegegradAus(t) {
+    const grade = new Set(), kreuz = new Set(); let zweifel = false, m;
+    const re = /pflegegrad(?:es|s)?\s*:?\s*([1-5])\b(?:\s*(?:auf|zu|in|nach|→|->)\s*(?:den\s*)?(?:pflegegrad\s*)?([1-5])\b)?/g;
+    while ((m = re.exec(t))) {
+      const vor = t.slice(Math.max(0, m.index - 90), m.index), nach = t.slice(re.lastIndex, re.lastIndex + 90).split(/[.;!?](?:\s|$)/)[0];
+      if (/(?:[☐□▢◻]|\[\s*\])\s*$/.test(vor)) continue;
+      if (/(?:[☒☑⊠■▣✗✘✓✔]|\[\s*[x✓✔]\s*\])\s*$/.test(vor)) kreuz.add(+m[1]);
+      grade.add(+m[1]); if (m[2]) grade.add(+m[2]);
+      if (/\b(?:kein(?:e|en|er)?|antrag auf|beantrag\w*|hoherstufung (?:in|auf|nach)|voraussetzungen (?:fur|des))\s*(?:(?:den|einen|des)\s*)?$/.test(vor)
+        || /\b(?:nicht (?:mehr )?(?:erfullt|vor|erreicht|zuerkannt|bewilligt|festgestellt|gegeben)|abgelehnt|abzulehnen|aufgehoben|beantragt)\b/.test(nach)) zweifel = true;
+    }
+    if (kreuz.size === 1) return { pg: [...kreuz][0], unklar: [] };
+    if (grade.size === 1 && !zweifel) return { pg: [...grade][0], unklar: [] };
+    return { pg: null, unklar: [...grade].sort() };
+  }
+
   function lies(text, Pflege) {
     const kasten = kaestchen(text, Pflege);
     // Spaltenköpfe von 4.4.13 („Versorgung selbständig“, „Versorgung mit Hilfe …“) sind keine Bewertung des Kriteriums davor
@@ -259,16 +311,10 @@ const PflegeImport = (function () {
     // „selbständig“ allein ist keine Feststellung (Kriteriennamen allein auch nicht); nicht gelesene Felder setzen den Haken nie.
     if (stufen['4.11'] > 0) inkontinenz.harn = true;
     if (stufen['4.12'] > 0) inkontinenz.stuhl = true;
-    // Pflegegrad: nicht aus einer leeren Ankreuzzeile („☐ Pflegegrad 3 …“)
-    // (ohne Lookbehind, Safari erst ab 16.4: Treffer verwerfen, wenn direkt davor ein leeres Kästchen steht, und eine Stelle weiter suchen)
-    let pg = null;
-    for (let re = /pflegegrad\s*:?\s*([1-5])\b/g, m; (m = re.exec(t));) {
-      if (/(?:[☐□▢◻]|\[\s*\])\s*$/.test(t.slice(0, m.index))) { re.lastIndex = m.index + 1; continue; }
-      pg = m; break;
-    }
+    const pgT = pflegegradAus(t);
     const angaben = angabenAus(t);
     const m5 = modul5Aus(t, Pflege);
-    return { stufen, gefunden, fehlend, unklar, inkontinenz, pgBescheid: pg ? +pg[1] : null, angaben, abweichungen: gegenrechnung(angaben, Pflege, typeof Rules !== 'undefined' && Rules.pf27 && Rules.pf27() ? null : false), /* global Rules */
+    return { stufen, gefunden, fehlend, unklar, inkontinenz, pgBescheid: pgT.pg, pgUnklar: pgT.unklar, angaben, abweichungen: gegenrechnung(angaben, Pflege, typeof Rules !== 'undefined' && Rules.pf27 && Rules.pf27() ? null : false), /* global Rules */
       m5: m5.werte, m5Gefunden: m5.gefunden, m5Unklar: m5.unklar, gesamt: gesamtAus(t) };
   }
   return { lies, norm, gegenrechnung };

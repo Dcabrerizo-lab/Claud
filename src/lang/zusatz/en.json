@@ -292,5 +292,14 @@
   "pb.frage.wguebergang": "Does the decision cover months before January 2027? The old housing benefit (Wohngeld) rules still apply to them (§ 41 WoGG).",
   "pf.abw.alter": "The own assessment is for a person aged {eigen}; here it says {gutachten}. Do the assessment and the report (Gutachten) belong to the same person? Please check the age.",
   "pf.abw.jahre": "{n} years",
-  "pf.abw.monate": "{n} months"
+  "pf.abw.monate": "{n} months",
+  "pf.r8.k4": "Does the report mention serious problems with eating and drinking? (number 4.K or 4.4.0, only for children up to 18 months)",
+  "pf.r8.wahl": "please choose",
+  "pf.r8.ja": "yes",
+  "pf.r8.nein": "no",
+  "pf.r8.bk": "The report mentions a “besondere Bedarfskonstellation” (special care needs: arms and legs cannot be used)",
+  "pf.r8.bkHinweis": "Pflegegrad 5 is also possible with fewer points if the report mentions a “besondere Bedarfskonstellation” (special care needs). If so, please tick the box above.",
+  "pf.r8.k4Fehlt": "Please choose above whether the report says “ja” (yes) at number 4.K (or 4.4.0). The Pflegegrad depends on it. Only then will SoLo show a result.",
+  "pf.r8.hochOhne": "Nothing has been entered from the last report (Gutachten) yet. Below are the answers from your own assessment. Please tick only what has become worse since the last assessment visit.",
+  "pf.r8.pgUnklar": "The Pflegegrad in the text is not clear (mentioned: {grade}). Please enter the Pflegegrad that was granted yourself, as stated in the decision (Bescheid)."
 }

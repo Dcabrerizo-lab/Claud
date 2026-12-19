@@ -85,7 +85,7 @@ const VERBOTEN_SAE = [/ab 12,5 Punkten gibt es Pflegegrad 1/i, /ab 90 Pflegegrad
       const B = starte(html); await warte(60);
       B.klick(B.$('goBriefe')); B.klick(B.$('brief-pk')); if (B.$('elSelbst')) B.klick(B.$('elSelbst')); await warte(20);
       for (const k of P.KRITERIEN) { const el = B.$('pf-' + k.id); if (el) { el.value = String(k.m === 3 ? s : 0); el.dispatchEvent(new B.w.Event('change', { bubbles: true })); } }
-      B.setze('pf-alter', fall.jahre || ''); B.setze('pf-monate', fall.monate); await warte(10);
+      B.setze('pf-alter', fall.jahre || ''); B.setze('pf-monate', fall.monate); if (fall.sae) B.setze('pf-4K', 'nein'); await warte(10);
       const erg = B.$('pf-erg'), t = B.txt(erg);
       const name = `Gutachten ${fall.sae ? 'Kind 8 Monate' : 'Erwachsene'}, Modul 3 Stufe ${s}`;
       ok(`[pflege-naechster-ui] ${name}: Skala beschriftet wie P.grenzen`, JSON.stringify(marken(erg, '.mark')) === JSON.stringify(SOLL(fall.sae)), marken(erg, '.mark'));

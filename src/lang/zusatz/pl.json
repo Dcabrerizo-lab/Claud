@@ -292,5 +292,14 @@
   "pb.frage.wguebergang": "Czy decyzja dotyczy miesięcy przed styczniem 2027? Dla nich obowiązują jeszcze stare zasady dodatku mieszkaniowego (Wohngeld) (§ 41 WoGG).",
   "pf.abw.alter": "Własna ocena dotyczy osoby w wieku {eigen}, a tutaj podano {gutachten}. Czy ocena i ekspertyza (Gutachten) dotyczą tej samej osoby? Proszę sprawdzić wiek.",
   "pf.abw.jahre": "{n} lat",
-  "pf.abw.monate": "{n} miesięcy"
+  "pf.abw.monate": "{n} miesięcy",
+  "pf.r8.k4": "Czy w ekspertyzie zapisano poważne problemy z jedzeniem i piciem? (numer 4.K lub 4.4.0, tylko u dzieci do 18 miesięcy)",
+  "pf.r8.wahl": "proszę wybrać",
+  "pf.r8.ja": "tak",
+  "pf.r8.nein": "nie",
+  "pf.r8.bk": "W ekspertyzie zapisano „besondere Bedarfskonstellation” (szczególne potrzeby: niesprawne ręce i nogi)",
+  "pf.r8.bkHinweis": "Pflegegrad 5 jest możliwy także przy mniejszej liczbie punktów, jeśli w ekspertyzie zapisano „besondere Bedarfskonstellation” (szczególne potrzeby). Jeśli tak jest, proszę zaznaczyć to powyżej.",
+  "pf.r8.k4Fehlt": "Proszę wybrać powyżej, czy w ekspertyzie przy numerze 4.K (lub 4.4.0) jest „ja” (tak). Od tego zależy Pflegegrad. Dopiero potem SoLo pokaże wynik.",
+  "pf.r8.hochOhne": "Z ostatniej ekspertyzy (Gutachten) nic jeszcze nie wpisano. Poniżej są odpowiedzi z własnej oceny. Proszę zaznaczyć tylko to, co pogorszyło się od ostatniego badania.",
+  "pf.r8.pgUnklar": "Pflegegrad w tekście nie jest jednoznaczny (podano: {grade}). Proszę samodzielnie wpisać przyznany Pflegegrad z decyzji (Bescheid)."
 }

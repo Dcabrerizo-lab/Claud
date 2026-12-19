@@ -74,7 +74,7 @@ for (const art of Object.keys(WAS)) for (const ue of [false, true]) for (const h
       merke('[wid-grund] Begründung passt zu Punkten und Ansicht ' + F, z.includes(grund) && ['Die Begründung reiche ich nach.', 'Begründung: Folgende Kriterien sind im Gutachten zu niedrig bewertet:', 'Begründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:'].filter((x) => x !== grund && z.includes(x)).length === 0, grund);
       merke('[wid-grund] Punkte nummeriert, leere weggelassen ' + F, echte.every((p, i) => z.includes(`${i + 1}. ${p}`)) && !z.includes(`${echte.length + 1}. `) && !z.some((x) => /^\d+\. *$/.test(x)));
       const pflegeVoll = art === 'pflege' && !leer;
-      merke('Pflege: Pflegegrad-Satz (0 bleibt 0), Ziel und Module nur mit Begründung und Angaben ' + F, pflegeVoll === t.includes('Festgestellt wurde Pflegegrad ' + (karg ? 0 : 2) + '.') && (pflegeVoll && !karg) === t.includes('Ich beantrage die Feststellung von Pflegegrad') && (pflegeVoll && !karg) === t.includes('Zusammengefasst nach Modulen') && (pflegeVoll && !karg) === z.includes('- Modul 1 (Mobilität): 2,50 / 5,00') && (pflegeVoll && !karg) === z.includes('Gesamtpunkte: 30 / 50'));
+      merke('Pflege: Pflegegrad-Satz (0 = kein Pflegegrad), Ziel und Module nur mit Begründung und Angaben ' + F, pflegeVoll === t.includes('Festgestellt wurde ' + (karg ? 'kein Pflegegrad' : 'Pflegegrad 2') + '.') && (pflegeVoll && !karg) === t.includes('Ich beantrage die Feststellung von Pflegegrad') && (pflegeVoll && !karg) === t.includes('Zusammengefasst nach Modulen') && (pflegeVoll && !karg) === z.includes('- Modul 1 (Mobilität): 2,50 / 5,00') && (pflegeVoll && !karg) === z.includes('Gesamtpunkte: 30 / 50'));
       merke('Pflege: eigene Rechnung der Gesamtpunkte nur mit Begründung und beiden Zahlen ' + F, (pflegeVoll && !karg) === t.includes('Im Gutachten ist eine Gesamtpunktzahl von 35 angegeben.') && !(karg && t.includes('Gesamtpunktzahl')));
       // Antrag am Ende [wid-antrag]
       const begut = t.includes('Ich bitte um eine erneute Begutachtung, möglichst im häuslichen Umfeld');
@@ -108,8 +108,8 @@ for (const nur of [false, true]) for (const ak of Object.keys(ABS)) for (const s
     t.includes(`ich beantrage${vp ? ' im Namen von ' + vp : ''} die Höherstufung des Pflegegrades und dafür eine erneute Begutachtung.`) && t.includes(' Die letzte Begutachtung war am 02.05.2025.') === !!seit && !t.includes('Folgendes hat sich verändert') && !t.includes('Mobilität') && !t.includes('Ärztliche Unterlagen'));
   else {
     const pgT = pg != null && pg !== '' ? String(pg) : '…';
-    merke('Höherstufung: Pflegegrad (0 bleibt 0, leer → …), Begutachtungsdatum, Punkte ohne leere, Arzt nur auf Wunsch ' + F,
-      t.includes(`derzeit ist Pflegegrad ${pgT} festgestellt${seit ? ' (Begutachtung vom 02.05.2025)' : ''}. Seitdem`) && t.includes(`Ich beantrage deshalb${vp ? ' im Namen von ' + vp : ''} die erneute Begutachtung`) &&
+    merke('Höherstufung: Pflegegrad (0 = kein Pflegegrad, leer → …), Begutachtungsdatum, Punkte ohne leere, Arzt nur auf Wunsch ' + F,
+      t.includes(`derzeit ist ${pgT === '0' ? 'kein Pflegegrad' : 'Pflegegrad ' + pgT} festgestellt${seit ? ' (Begutachtung vom 02.05.2025)' : ''}. Seitdem`) && t.includes(`Ich beantrage deshalb${vp ? ' im Namen von ' + vp : ''} die erneute Begutachtung`) &&
       z.includes('1. Mobilität: schlechter') && z.includes('2. Selbstversorgung: schlechter') && !z.includes('3. ') && t.includes('Ärztliche Unterlagen zu den Veränderungen') === arzt, z);
   }
   merke('Höherstufung: Vertretung (Kopf, Anlage, „für …“) ' + F, vp ? (z.includes('Versicherte Person: ' + vp) && t.includes('Anlage: Kopie der Vollmacht') && z[z.length - 1] === 'für ' + vp) : !t.includes('Versicherte Person'));

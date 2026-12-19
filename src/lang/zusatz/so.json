@@ -292,5 +292,14 @@
   "pb.frage.wguebergang": "Go’aanku ma khuseeyaa bilo ka horreeya Janaayo 2027? Iyaga weli waxaa khuseeya xeerarkii hore ee kaalmada guryaha (Wohngeld) (§ 41 WoGG).",
   "pf.abw.alter": "Qiimeynta gaarka ah waxay u tahay qof da’diisu tahay {eigen}, halkan waxaa ku qoran {gutachten}. Qiimeynta iyo warbixinta khabiirka (Gutachten) ma isku qof baa? Fadlan hubi da’da.",
   "pf.abw.jahre": "{n} sano",
-  "pf.abw.monate": "{n} bilood"
+  "pf.abw.monate": "{n} bilood",
+  "pf.r8.k4": "Warbixintu ma sheegtay dhibaatooyin daran oo cunista iyo cabbista ah? (lambarka 4.K ama 4.4.0, kaliya carruurta ilaa 18 bilood)",
+  "pf.r8.wahl": "fadlan dooro",
+  "pf.r8.ja": "haa",
+  "pf.r8.nein": "maya",
+  "pf.r8.bk": "Warbixinta waxaa ku qoran „besondere Bedarfskonstellation“ (baahi gaar ah: gacmaha iyo lugaha lama isticmaali karo)",
+  "pf.r8.bkHinweis": "Pflegegrad 5 waxaa lagu heli karaa xitaa dhibco ka yar haddii warbixinta ay ku qoran tahay „besondere Bedarfskonstellation“ (baahi gaar ah). Haddii ay sidaas tahay, fadlan kor ka calaamadee.",
+  "pf.r8.k4Fehlt": "Fadlan kor ka dooro haddii warbixinta lambarka 4.K (ama 4.4.0) ay ku qoran tahay „ja“ (haa). Pflegegrad ayaa ku xiran. Markaas ka dib ayuu SoLo natiijada muujinayaa.",
+  "pf.r8.hochOhne": "Warbixintii ugu dambeysay (Gutachten) weli waxba lagama gelin. Hoos waxaa ku yaal jawaabaha qiimeynta gaarka ah. Fadlan calaamadee kaliya waxa ka sii daray tan iyo qiimeyntii ugu dambeysay.",
+  "pf.r8.pgUnklar": "Pflegegrad-ka qoraalka ku jira ma cadda (la sheegay: {grade}). Fadlan adigu ka geli Pflegegrad-ka la go’aamiyay go’aanka (Bescheid)."
 }

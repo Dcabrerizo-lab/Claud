@@ -56,7 +56,7 @@ const Widerspruch = (function () {
     } else if (ohne) {
       z.push(w.ueberpruefung ? 'Begründung: Die Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.' : 'Die Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.');
     } else if (w.art === 'pflege') {
-      z.push(`Festgestellt wurde Pflegegrad ${w.pflege && w.pflege.pgBescheid != null ? w.pflege.pgBescheid : '…'}. Nach meiner Überzeugung sind die Beeinträchtigungen im Alltag höher, als im Gutachten bewertet.${w.pflege && w.pflege.pgZiel ? ` Ich beantrage die Feststellung von Pflegegrad ${w.pflege.pgZiel}.` : ''}`);
+      z.push(`Festgestellt wurde ${w.pflege && w.pflege.pgBescheid === 0 ? 'kein Pflegegrad' : `Pflegegrad ${w.pflege && w.pflege.pgBescheid != null ? w.pflege.pgBescheid : '…'}`}. Nach meiner Überzeugung sind die Beeinträchtigungen im Alltag höher, als im Gutachten bewertet.${w.pflege && w.pflege.pgZiel ? ` Ich beantrage die Feststellung von Pflegegrad ${w.pflege.pgZiel}.` : ''}`);
       z.push('');
       z.push('Begründung: Folgende Kriterien sind im Gutachten zu niedrig bewertet:');
     } else {
@@ -69,7 +69,7 @@ const Widerspruch = (function () {
       // „berechnet aus den Bewertungen im Gutachten“: Die Zahl links ist SoLos Rechnung mit den Einzelbewertungen, nicht die Zahl, die im Gutachten
       // steht (Prozesstest 13.12.2026: Gutachten nannte 2,50 für Modul 1, das Schreiben „im Gutachten 5“)
       z.push('Zusammengefasst nach Modulen (gewichtete Punkte nach § 15 SGB XI in Verbindung mit Anlage 2, berechnet aus den Einzelbewertungen im Gutachten / nach meiner Einschätzung):');
-      w.pflege.module.forEach((m) => z.push(`- Modul ${m.modul} (${m.name}): ${m.gutachten} / ${m.eigen}`));
+      w.pflege.module.forEach((m) => z.push(`- ${String(m.modul).includes(' ') ? 'Module' : 'Modul'} ${m.modul} (${m.name}): ${m.gutachten} / ${m.eigen}`));
       if (w.pflege.gesamt) z.push(`Gesamtpunkte: ${w.pflege.gesamt.gutachten} / ${w.pflege.gesamt.eigen}`);
       z.push('');
     }
@@ -126,10 +126,10 @@ const Widerspruch = (function () {
       z.push(`ich beantrage${imNamen(w)} die Höherstufung des Pflegegrades und dafür eine erneute Begutachtung.${w.seit ? ` Die letzte Begutachtung war am ${de(w.seit)}.` : ''} Der Hilfebedarf ist seitdem gestiegen.`);
       z.push('');
     } else {
-      z.push(`derzeit ist Pflegegrad ${w.pgJetzt != null && w.pgJetzt !== '' ? w.pgJetzt : '…'} festgestellt${w.seit ? ` (Begutachtung vom ${de(w.seit)})` : ''}. Seitdem hat sich der Gesundheitszustand deutlich verschlechtert, der Hilfebedarf ist gestiegen. Ich beantrage deshalb${imNamen(w)} die erneute Begutachtung und die Feststellung eines höheren Pflegegrades.`);
+      z.push(`derzeit ist ${w.pgJetzt === 0 ? 'kein Pflegegrad' : `Pflegegrad ${w.pgJetzt != null && w.pgJetzt !== '' ? w.pgJetzt : '…'}`} festgestellt${w.seit ? ` (Begutachtung vom ${de(w.seit)})` : ''}. Seitdem hat sich der Gesundheitszustand deutlich verschlechtert, der Hilfebedarf ist gestiegen. Ich beantrage deshalb${imNamen(w)} die erneute Begutachtung und die Feststellung eines höheren Pflegegrades.`);
       z.push('');
-      z.push('Folgendes hat sich verändert:');
-      z.push('');
+      // ohne gewählte Bewertung keine Überschrift mit leerer Liste (Prüfrunde 8 F2)
+      if ((w.punkte || []).length) { z.push('Folgendes hat sich verändert:'); z.push(''); }
       (w.punkte || []).forEach((p, i) => { z.push(`${i + 1}. ${p}`); z.push(''); });
     }
     if (w.arzt && !w.nurAntrag) { z.push('Ärztliche Unterlagen zu den Veränderungen füge ich bei bzw. reiche ich nach.'); z.push(''); }
@@ -147,7 +147,7 @@ const Widerspruch = (function () {
   function punkteHoeher(auswahl, Pflege) {
     return auswahl.map((x) => {
       const k = Pflege.kriterium(x.id), sk = Pflege.SKALA[k.s].stufen;
-      return `${k.id} ${k.name}: bei der letzten Begutachtung „${sk[x.stufeIst]}“, heute „${sk[x.stufeSoll]}“. ${x.alltag ? x.alltag.trim() : '[Bitte beschreiben, was sich verändert hat und seit wann.]'}`;
+      return `${k.id} ${k.name}: ${x.stufeIst == null ? '' : `bei der letzten Begutachtung „${sk[x.stufeIst]}“, `}heute „${sk[x.stufeSoll]}“. ${x.alltag ? x.alltag.trim() : '[Bitte beschreiben, was sich verändert hat und seit wann.]'}`;
     });
   }
 
@@ -160,7 +160,7 @@ const Widerspruch = (function () {
     return auswahl.map((x) => {
       const k = Pflege.kriterium(x.id);
       const sk = Pflege.SKALA[k.s].stufen;
-      return `${k.id} ${k.name}: im Gutachten „${sk[x.stufeIst]}“, tatsächlich „${sk[x.stufeSoll]}“. ${x.alltag ? x.alltag.trim() : '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`;
+      return `${k.id} ${k.name}: ${x.stufeIst == null ? '' : `im Gutachten „${sk[x.stufeIst]}“, `}tatsächlich „${sk[x.stufeSoll]}“. ${x.alltag ? x.alltag.trim() : '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`;
     });
   }
 

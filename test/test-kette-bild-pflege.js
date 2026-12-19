@@ -131,7 +131,7 @@ async function privat(ref, lic) {
   ref.schritt('privat 10b: Monate widersprüchlich', pflegeBild(A));
   // Alter in Monaten insgesamt: Anzeige „= x Jahr(e) und y Monat(e)“ (Singular/Plural), nur bis 23 Monate und passend zu den Jahren
   for (const [j, mo, soll] of [['1', '20', '= 1 Jahr und 8 Monate'], ['0', '1', '= 0 Jahre und 1 Monat'], ['1', '13', '= 1 Jahr und 1 Monat'], ['1', '23', '= 1 Jahr und 11 Monate'], ['0', '0', '= 0 Jahre und 0 Monate'], ['1', '', null], ['0', '12', null]]) {
-    A.setze('pf-alter', j); A.setze('pf-monate', mo); await warte(5);
+    A.setze('pf-alter', j); A.setze('pf-monate', mo); A.setze('pf-4K', j === '0' ? 'nein' : ''); await warte(5);
     const t = A.txt('pf-monate-text');
     ref.schritt(`privat 10c: ${j} Jahre, ${mo || 'leer'} Monate`, pflegeBild(A));
     check(`[kette-bild-pflege] privat: Alter ${j} Jahre / ${mo || 'leer'} Monate → ${soll || 'Hinweis oder leer'}`, soll ? t === soll && !$('pf-monate-text').classList.contains('pp-fehlt-hinweis') : t !== '= 1 Jahr und 0 Monate' && !/^= 0 Jahre und 12/.test(t), t);
@@ -286,8 +286,8 @@ async function mitEigen(ref, lic, rolle, eigenStufen, titel) {
     const A = await mitEigen(ref, lic, 'privat', M3, 'privat-m3');
     const zeile = (m) => [...A.d.querySelectorAll(`#pf-vgl tr[data-m="${m}"] td`)].map((x) => A.txt(x));
     const summe = [...A.d.querySelectorAll('#pf-vgl tr.pv-summe td')].map((x) => A.txt(x));
-    gleich('privat-m3: Bereich 2 (eigen zählt nicht, Gutachten 7,5, Unterschied −7,5)', zeile(2).slice(1), ['zählt nicht', '7,5', '−7,5']);
-    gleich('privat-m3: Bereich 3 (eigen 15, Gutachten zählt nicht, Unterschied +15)', zeile(3).slice(1), ['15', 'zählt nicht', '+15']);
+    gleich('privat-m3: Bereich 2 (eigen zählt nicht, Gutachten 7,5, kein eigener Unterschied)', zeile(2).slice(1), ['zählt nicht', '7,5', '–']);
+    gleich('privat-m3: Bereich 3 (eigen 15, Gutachten zählt nicht, Unterschied zum gemeinsamen Wert +7,5; Prüfrunde 8 F4)', zeile(3).slice(1), ['15', 'zählt nicht', '+7,5']);
     const zahl = (t) => (t === 'zählt nicht' ? 0 : +t.replace('−', '-').replace('+', '').replace(',', '.'));
     const sp = (i) => [1, 2, 3, 4, 5, 6].reduce((a, m) => a + zahl(zeile(m)[i]), 0);
     const r2 = (x) => Math.round(x * 100) / 100;

@@ -292,5 +292,14 @@
   "pb.frage.wguebergang": "Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).",
   "pf.abw.alter": "Die eigene Einschätzung ist für eine Person mit {eigen}, hier steht {gutachten}. Gehören Einschätzung und Gutachten zur selben Person? Bitte das Alter prüfen.",
   "pf.abw.jahre": "{n} Jahre",
-  "pf.abw.monate": "{n} Monate"
+  "pf.abw.monate": "{n} Monate",
+  "pf.r8.k4": "Gibt es laut Gutachten schwere Probleme beim Essen und Trinken? (Nummer 4.K oder 4.4.0, nur bei Kindern bis 18 Monate)",
+  "pf.r8.wahl": "bitte wählen",
+  "pf.r8.ja": "ja",
+  "pf.r8.nein": "nein",
+  "pf.r8.bk": "Im Gutachten steht eine „besondere Bedarfskonstellation“ (Arme und Beine nicht zu gebrauchen)",
+  "pf.r8.bkHinweis": "Pflegegrad 5 gibt es auch mit weniger Punkten, wenn im Gutachten eine „besondere Bedarfskonstellation“ steht. Trifft das zu, bitte oben ankreuzen.",
+  "pf.r8.k4Fehlt": "Bitte oben auswählen, ob im Gutachten bei Nummer 4.K (oder 4.4.0) „ja“ steht. Davon hängt der Pflegegrad ab. Erst danach zeigt SoLo ein Ergebnis.",
+  "pf.r8.hochOhne": "Aus dem letzten Gutachten ist noch nichts eingetragen. Unten stehen die Antworten aus der eigenen Einschätzung. Bitte nur ankreuzen, was seit der letzten Begutachtung schlimmer geworden ist.",
+  "pf.r8.pgUnklar": "Der Pflegegrad im Text ist nicht eindeutig (genannt: {grade}). Bitte den festgestellten Pflegegrad selbst aus dem Bescheid eintragen."
 }

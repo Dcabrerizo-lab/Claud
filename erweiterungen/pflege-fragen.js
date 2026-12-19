@@ -102,6 +102,20 @@ const PflegeFragen = (function () {
     { text: 'Mehrmals pro Woche', wert: { woche: 3 } }
   ];
   const M5_AUFWENDIG = [{ text: 'An einigen Tagen pro Woche', wert: { woche: 2 } }, { text: 'Jeden Tag', wert: { taeglich: true } }];
+  // Prüfrunde 8 F1 (19.12.2026, Fehlerart „erfundener Grund“): Die Antwort ist eine Spanne („2- bis 3-mal am Tag“), gerechnet wird mit einem festen
+  // Wert. Für den Vergleich mit dem Gutachten: ab = kleinste Häufigkeit, die noch zur Antwort passt (eine Woche wie 4-mal im Monat), bis = größte.
+  // text = Antwort im Wortlaut. null: kein Wert aus den Listen (dann zählt der genaue Wert). Test [pf-r8]
+  const M5_SPANNE = {
+    oft: [[{ monat: 1 }, { monat: 4 }], [{ monat: 4 }, { woche: 3 }], [{ woche: 6 }, { tag: 1 }], [{ tag: 2 }, { tag: 3 }], [{ tag: 4 }, null]],
+    besuch: [[{ monat: 1 }, { monat: 1 }], [{ monat: 2 }, { monat: 3 }], [{ monat: 4 }, { woche: 1 }], [{ monat: 8 }, null]],
+    aufwendig: [[{ monat: 4 }, { woche: 6 }], [{ woche: 6 }, null]]
+  };
+  function m5Spanne(id, wert) {
+    const [art, l] = m5Liste(id), s = (w) => ['tag', 'woche', 'monat', 'taeglich'].map((x) => (w && w[x] ? String(+w[x]) : '')).join('|');
+    const i = l.findIndex((x) => s(x.wert) === s(wert));
+    if (i < 0) return null;
+    return { text: l[i].text.charAt(0).toLowerCase() + l[i].text.slice(1), ab: M5_SPANNE[art][i][0], bis: M5_SPANNE[art][i][1] };
+  }
   // Kurze Bezeichnungen für die Liste „Wobei hilft jemand?“
   const M5_KURZ = {
     '5.1': 'Medikamente richten oder geben', '5.2': 'Spritzen geben, zum Beispiel Insulin', '5.3': 'Port oder Venenzugang versorgen',
@@ -202,7 +216,7 @@ const PflegeFragen = (function () {
     return frage(id).replace(/^Muss jemand /, 'Wie oft muss jemand ');
   }
 
-  return { GRUNDSATZ, KIND, VORFRAGE, TEXT, M5, M5_KURZ, M5_HINWEIS, M5_TIPP, frage, hinweis, m5Wert, m5Antworten, m5Oft,
+  return { GRUNDSATZ, KIND, VORFRAGE, TEXT, M5, M5_KURZ, M5_HINWEIS, M5_TIPP, frage, hinweis, m5Spanne, m5Wert, m5Antworten, m5Oft,
     EINFACH, setEinfach, istEinfach, setSprache, M5_OFT, M5_BESUCH, M5_AUFWENDIG, ui, vorfrage, kurz, kind, grundsatz, antwortTexte, modul, m5Tipp };
 })();
 if (typeof module !== 'undefined') module.exports = PflegeFragen;

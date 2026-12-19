@@ -292,5 +292,14 @@
   "pb.frage.wguebergang": "Decizia privește luni dinainte de ianuarie 2027? Pentru ele se aplică încă vechile reguli pentru alocația pentru locuință (Wohngeld) (§ 41 WoGG).",
   "pf.abw.alter": "Evaluarea proprie este pentru o persoană de {eigen}, aici scrie {gutachten}. Evaluarea și expertiza (Gutachten) aparțin aceleiași persoane? Vârsta trebuie verificată.",
   "pf.abw.jahre": "{n} ani",
-  "pf.abw.monate": "{n} luni"
+  "pf.abw.monate": "{n} luni",
+  "pf.r8.k4": "Expertiza menționează probleme grave la mâncat și băut? (numărul 4.K sau 4.4.0, numai la copii până la 18 luni)",
+  "pf.r8.wahl": "de ales",
+  "pf.r8.ja": "da",
+  "pf.r8.nein": "nu",
+  "pf.r8.bk": "Expertiza menționează o „besondere Bedarfskonstellation” (nevoi speciale: brațele și picioarele nu pot fi folosite)",
+  "pf.r8.bkHinweis": "Pflegegrad 5 este posibil și cu mai puține puncte, dacă expertiza menționează o „besondere Bedarfskonstellation” (nevoi speciale). Dacă este cazul, trebuie bifat mai sus.",
+  "pf.r8.k4Fehlt": "Trebuie ales mai sus dacă în expertiză scrie „ja” (da) la numărul 4.K (sau 4.4.0). De aceasta depinde Pflegegrad. Abia apoi SoLo arată un rezultat.",
+  "pf.r8.hochOhne": "Din ultima expertiză (Gutachten) nu este introdus încă nimic. Mai jos sunt răspunsurile din evaluarea proprie. Trebuie bifat numai ce s-a înrăutățit de la ultima evaluare.",
+  "pf.r8.pgUnklar": "Pflegegrad nu este clar în text (menționat: {grade}). Pflegegrad stabilit trebuie introdus manual, din decizie (Bescheid)."
 }

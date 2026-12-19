@@ -1,0 +1,171 @@
+// [pf-r8] Prüfrunde 8, Teil Pflege (19.12.2026): neun Fehlerarten in der Gutachten-Prüfung, je mit eingebautem Fehler und Gegenprobe ohne Fehler.
+// 1 Spannen in Bereich 5 · 2 eigene Antworten sind kein Gutachten (Höherstufung) · 3 Schreiben ohne Gutachten-Werte · 4 Module 2/3 als ein Wert ·
+// 5 Rest des vorigen Briefs · 6 eine Frist, nicht zwei · 7 Kinder bis 18 Monate (4.K) und Sonderregel Pflegegrad 5 · 8 Kästchen zwischen Stufen-Wörtern ·
+// 9 mehrdeutiger Pflegegrad im Text. Aufruf: UMFANG=start node scripts/build.js && node test/test-pflege-r8.js
+'use strict';
+const fs = require('fs'), path = require('path');
+const K = require('./kette-hilfe.js'), T = require('./profi-testlizenz.js');
+const P = require('../erweiterungen/pflege.js'), F = require('../erweiterungen/pflege-fragen.js'), I = require('../erweiterungen/pflege-import.js');
+const { ck, ende } = K.pruefer('pf-r8');
+const ROH = fs.readFileSync(path.join(__dirname, 'erweiterungen/muster/feste/pk-bescheid-gutachten-kette.txt'), 'utf8').replace('oder über Sonde', 'oder über Sonde entfällt');
+const brieftext = (d) => ROH.replace(/\{BRIEFDATUM\}/g, d);
+const txt = (e) => (e ? e.textContent.replace(/\s+/g, ' ').trim() : '');
+const Z = (o) => Object.assign(Object.fromEntries(P.KRITERIEN.map((k) => [k.id, 0])), o);
+const EIG = (o) => Object.assign({ stufen: Z(), m5: {}, inkontinenz: {}, alterJahre: '80', alterMonate: '' }, o);
+
+async function app(profi) {
+  let html = K.roh('start'), lic;
+  if (profi) { lic = await T.testLizenzen(); html = lic.html(html); }
+  const t0 = new Date('2026-12-19T12:00:00Z').getTime();
+  html = '<script>(function(){var D=window.Date;function N(){var a=[].slice.call(arguments);if(!(this instanceof N))return new D(' + t0 + ').toString();return a.length?new (Function.prototype.bind.apply(D,[null].concat(a)))():new D(' + t0 + ');}N.prototype=D.prototype;N.now=function(){return ' + t0 + '};N.UTC=D.UTC;N.parse=D.parse;window.Date=N;})()</script>' + html;
+  const s = K.seite({ 'lotse.ack': '1' }, { html }); await K.warte(200);
+  if (profi) { K.nav(s, 'einst'); await K.warte(30); s.$('plCode').value = lic.gueltig; s.$('plEinlesen').click(); await K.bis(() => s.w.SoloProfi.frei(), 4000); s.w.__solo.beratung(true); K.nav(s, 'start'); await K.warte(30); }
+  s.$('goBriefe') ? s.$('goBriefe').click() : s.$('goBrief').click(); await K.warte(30); s.$('brief-pk').click(); await K.warte(60);
+  return s;
+}
+async function brief(s, t) {
+  if (s.$('elPasteBox').hidden) s.$('elPaste').click();
+  s.$('elText').value = t; s.$('elLesen').click();
+  await K.bis(() => s.$('elJa') && !s.$('elJa').closest('[hidden]'), 3000); s.$('elJa').click(); await K.warte(120);
+}
+function bestaetigen(s) {
+  const ok = s.d.querySelector('#elErg .pp-datum-ok'); if (ok) ok.click();
+  if (s.$('pf-erk-ok')) s.$('pf-erk-ok').click(); if (s.$('pf-m5-ok')) s.$('pf-m5-ok').click();
+}
+const fuell = (s, st) => { for (const k of P.KRITERIEN) s.$('pf-' + k.id).value = String(st[k.id] || 0); K.fire(s, s.$('pf-form2'), 'input'); };
+const schreiben = (s) => { s.$('pf-wid-mach').click(); return s.$('pf-wid-text').value; };
+const eigene = (s, e) => s.w.PruefpaketPflege.eigene(e);
+const haken = (s, id) => { s.$(id).checked = true; K.fire(s, s.$(id), 'change'); };
+
+// ---- 1: jede Antwort in Bereich 5 gegen jede passende und eine zu niedrige Häufigkeit ----
+async function spannen(s) {
+  ck('1: jede Antwortliste hat zu jeder Antwort eine Spanne', ['5.1', '5.12', '5.13'].every((id) => F.m5Antworten(id).every((a) => { const x = F.m5Spanne(id, a.wert); return x && x.ab && x.text; })) && F.m5Spanne('5.1', { tag: 17 }) === null);
+  const FAELLE = [ // [Kriterium, Antwort, passende Angaben im Gutachten, zu niedrige Angabe]
+    ['5.1', 0, [{ monat: 1 }, { monat: 3 }], {}], ['5.1', 1, [{ woche: 1 }, { monat: 4 }, { woche: 3 }], { monat: 1 }], ['5.1', 2, [{ tag: 1 }, { woche: 7 }], { woche: 2 }],
+    ['5.1', 3, [{ tag: 2 }, { tag: 3 }], { tag: 1 }], ['5.8', 4, [{ tag: 4 }, { tag: 8 }], { tag: 3 }], ['5.13', 0, [{ monat: 1 }], {}], ['5.14', 1, [{ monat: 2 }, { monat: 3 }], { monat: 1 }],
+    ['5.14', 2, [{ woche: 1 }, { monat: 4 }], { monat: 2 }], ['5.15', 3, [{ woche: 2 }, { woche: 5 }], { woche: 1 }], ['5.12', 0, [{ woche: 1 }, { woche: 3 }], {}]];
+  let falsch = [], verpasst = [], zahl = [];
+  for (const [id, i, gut, wenig] of FAELLE) {
+    const antwort = F.m5Antworten(id)[i];
+    eigene(s, EIG({ m5: { [id]: antwort.wert } })); fuell(s, Z());
+    const setz = (v) => { for (const x of ['tag', 'woche', 'monat']) if (s.$(`pf-${id}-${x}`)) s.$(`pf-${id}-${x}`).value = v[x] || ''; K.fire(s, s.$('pf-form2'), 'input'); };
+    const karte = () => s.$('pf-wid-liste').querySelector(`[data-id="${id}"]`);
+    for (const v of gut) { setz(v); if (karte() || !/Bei keiner Frage/.test(txt(s.$('pf-ab-info'))) || /In [1-6] von 6/.test(txt(s.$('pf-vgl')))) falsch.push([id, antwort.text, v]); }
+    setz(wenig); if (!karte()) verpasst.push([id, antwort.text, wenig]); else if (!karte().dataset.soll || karte().dataset.soll.toLowerCase() !== antwort.text.toLowerCase()) zahl.push(karte().dataset.soll);
+    setz({});
+  }
+  ck('1: passende Häufigkeit im Gutachten ist keine Abweichung (Karte, Satz, Tabelle)', !falsch.length, falsch);
+  ck('1 (eingebauter Fehler): zu niedrige Häufigkeit wird gefunden', !verpasst.length, verpasst);
+  ck('1: genannt wird die gegebene Antwort, keine erfundene genaue Zahl', !zahl.length, zahl);
+}
+// ---- 4: Module 2 und 3 ----
+async function modul23(s, profi) {
+  eigene(s, EIG({ stufen: Z({ '2.1': 3, '2.2': 3, '3.1': 2 }) })); fuell(s, Z({ '2.1': 3, '3.1': 2 }));
+  ck('4: gemeinsamer Wert gleich → keine Abweichung in der Tabelle', /In keinem Bereich/.test(txt(s.$('pf-vgl'))) && !s.$('pf-vgl').querySelector('tr.pv-mehr'), txt(s.$('pf-vgl')).slice(0, 400));
+  if (profi) ck('4: Schreiben ohne erfundene Modul-Abweichung', !/Modul 2|Modul 3|Module 2/.test(schreiben(s)));
+  eigene(s, EIG({ stufen: Z({ '2.1': 3, '2.2': 3, '2.3': 3, '2.4': 3, '3.1': 3, '3.2': 3 }) })); fuell(s, Z({ '2.1': 3, '2.2': 3, '2.3': 3, '2.4': 3, '3.1': 2 }));
+  ck('4 (eingebauter Fehler): Unterschied zum gemeinsamen Wert +3,75, nicht +15', /\+3,75/.test(txt(s.$('pf-vgl'))) && !/\+15|\+7,5/.test(txt(s.$('pf-vgl'))), txt(s.$('pf-vgl')).slice(0, 400));
+  if (profi) { const w = schreiben(s); ck('4: Schreiben nennt 11,25 / 15 für Module 2 und 3', /Module 2 und 3 \([^)]*\): 11,25 \/ 15/.test(w) && !/: 0 \/ 15/.test(w), w.slice(400, 1500)); }
+}
+// ---- 2 und 3: Höherstufung und Schreiben ohne Gutachten ----
+async function ohneGutachten(profi) {
+  const s = await app(profi), g = EIG({ stufen: Z({ '1.3': 2, '1.5': 3, '4.3': 3, '4.4': 3, '4.8': 1 }), m5: { '5.1': { tag: 3 } }, pgBescheid: 1, recht27: false });
+  s.w.PruefpaketPflege.setze(g, 'hoeher'); await K.warte(30);
+  const erg = txt(s.$('pf-erg')), n = profi ? 'Profi' : 'privat';
+  ck(`2 ${n}: eigene Antworten nie als „das sagt das Gutachten“, kein „Rechenfehler“`, !/das sagt das Gutachten|Rechenfehler|Im Bescheid steht/.test(erg) && P.KRITERIEN.every((k) => s.$('pf-' + k.id).value === ''), erg.slice(0, 300));
+  const karten = [...s.$('pf-wid-liste').children];
+  ck(`2 ${n}: eigene Antworten mit Hilfebedarf als Karten, ohne Haken, letzter Stand „nicht eingetragen“`, karten.length === 6 && karten.every((z) => !z.querySelector('.pw-mit').checked && /nicht eingetragen/.test(txt(z.querySelector('.pw-ist')))) && !!s.$('pf-hoch-ohne'), karten.map(txt).slice(0, 2));
+  let w = schreiben(s);
+  ck(`2 ${n}: ohne Auswahl keine leere Liste „Folgendes hat sich verändert“`, /Antrag auf Höherstufung/.test(w) && !/Folgendes hat sich verändert/.test(w), w.slice(0, 800));
+  karten[0].querySelector('.pw-mit').checked = true; karten[5].querySelector('.pw-mit').checked = true;
+  if (profi) { w = schreiben(s); ck('2 Profi: gewählte Veränderung ohne erfundenen früheren Wert, Pflegegrad aus dem Check', /derzeit ist Pflegegrad 1 festgestellt/.test(w) && /1\.3 Umsetzen: heute „überwiegend unselbständig“/.test(w) && /heute 2- bis 3-mal am Tag/.test(w) && !/bei der letzten Begutachtung/.test(w), w.slice(200, 1200)); }
+  else { s.$('pf-ber-mach').click(); const l = s.$('pf-ber-text').value; ck('2 privat: Liste für die Beratung nennt den früheren Wert „nicht eingetragen“', /1\.3 Umsetzen: bei der letzten Begutachtung nicht eingetragen, heute/.test(l) && !/Noch keine Bewertung ausgewählt/.test(l), l.slice(0, 600)); }
+  // Gegenprobe: danach das letzte Gutachten eintragen → Vergleich mit echten Werten, Karten mit Haken
+  fuell(s, Z({ '1.3': 1, '1.5': 3, '4.3': 3, '4.4': 3, '4.8': 1 })); await K.warte(20);
+  ck(`2 ${n} Gegenprobe: mit Gutachten nur echte Abweichungen`, [...s.$('pf-wid-liste').children].map((z) => z.dataset.id).sort().join() === '1.3,5.1' && !s.$('pf-hoch-ohne'), [...s.$('pf-wid-liste').children].map((z) => z.dataset.id));
+  // 3: Widerspruch, Formular leer, eine Bewertung von Hand
+  s.$('pf-leeren').click(); eigene(s, null); K.tippe(s, 'pf-datum', '2026-12-10'); s.$('pf-wid-plus').click();
+  const z = s.$('pf-wid-liste').lastElementChild, [k, so] = z.querySelectorAll('select'); k.value = '1.4'; K.fire(s, k, 'change'); so.value = '3'; K.fire(s, so, 'change'); z.querySelector('textarea').value = 'Geht nur gestützt.';
+  if (profi) {
+    w = schreiben(s); ck('3: Widerspruch ohne Gutachten-Werte erfindet weder Bewertung noch Pflegegrad, eigener Text bleibt', !/im Gutachten „|Pflegegrad 0|kein Pflegegrad/.test(w) && /1\.4 [^:]*: tatsächlich „unselbständig“\. Geht nur gestützt\./.test(w), w.slice(300, 1000));
+    haken(s, 'pf-art-h'); w = schreiben(s); ck('3: Höherstufung ohne Gutachten-Werte ebenso', !/bei der letzten Begutachtung „/.test(w) && /heute „unselbständig“/.test(w), w.slice(200, 900));
+    K.tippe(s, 'pf-pgb', '0'); haken(s, 'pf-art-w'); w = schreiben(s); ck('3: „kein Pflegegrad“ statt „Pflegegrad 0“', /Festgestellt wurde kein Pflegegrad\./.test(w), w.slice(300, 600));
+  }
+  ck(`2/3 ${n}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close();
+}
+// ---- 5 und 6: zweiter Brief, Datum ----
+const ABLEHNUNG = 'AOK Testland Pflegekasse\nVersichertennummer Z111111111\nDatum 15.12.2026\n\nBescheid: Ablehnung von Leistungen der Pflegeversicherung\nSehr geehrte Damen und Herren,\nIhren Antrag auf Leistungen der Pflegeversicherung lehnen wir ab. Eine Pflegebedürftigkeit liegt nach dem Gutachten des Medizinischen Dienstes nicht vor.\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats Widerspruch erheben.';
+async function zweiterBrief(profi) {
+  const s = await app(profi), n = profi ? 'Profi' : 'privat';
+  eigene(s, EIG({ stufen: Z({ '1.3': 3, '1.5': 3, '4.3': 3, '4.4': 3, '6.1': 3 }) }));
+  await brief(s, brieftext('10.12.2026')); bestaetigen(s); schreiben(s); if (!profi) s.$('pf-ber-mach').click();
+  ck(`5 ${n}: erster Brief gelesen (Pflegegrad 2, Schreiben da)`, s.$('pf-pgb').value === '2' && !s.$('pf-wid-text').hidden && s.$('pf-wid-liste').children.length > 0, [s.$('pf-pgb').value, s.$('pf-wid-liste').children.length]);
+  s.$('pf-wid-liste').querySelector('textarea').value = 'Text zum ersten Bescheid';
+  // derselbe Brief noch einmal (neues Foto): eigener Text bleibt
+  await brief(s, brieftext('10.12.2026'));
+  ck(`5 ${n} Gegenprobe: derselbe Brief noch einmal → eigener Text bleibt, altes Schreiben ist weg`, [...s.$('pf-wid-liste').querySelectorAll('textarea')].some((t) => t.value === 'Text zum ersten Bescheid') && s.$('pf-wid-text').hidden && s.$('pf-ber').hidden);
+  bestaetigen(s); schreiben(s);
+  await brief(s, ABLEHNUNG);
+  ck(`5 ${n}: Bescheid einer anderen Kasse ohne Pflegegrad → Pflegegrad, Schreiben, Frist, Liste und Karten des ersten weg`, s.$('pf-pgb').value === '' && s.$('pf-wid-text').hidden && s.$('pf-wid-text').value === '' && txt(s.$('pf-frist')) === '' && s.$('pf-ber').hidden && ![...s.$('pf-wid-liste').querySelectorAll('textarea')].some((t) => t.value) && s.$('pf-datum').value === '2026-12-15' && !/X999999999/.test(s.$('pf-vnr').value), [s.$('pf-pgb').value, s.$('pf-datum').value, s.$('pf-vnr').value, txt(s.$('pf-frist'))]);
+  s.w.close();
+  if (profi) return;
+  const a = await app(false); await brief(a, brieftext('10.12.2026')); bestaetigen(a);
+  const oben = () => txt(a.d.querySelector('#elErg .frist-wann'));
+  ck('6: Frist oben nach dem Briefdatum', /14\.01\.2027/.test(oben()), oben());
+  K.tippe(a, 'pf-datum', '2026-12-01'); schreiben(a);
+  ck('6: Datum unten geändert → oben dieselbe Frist', /05\.01\.2027/.test(oben()) && /05\.01\.2027/.test(txt(a.$('pf-frist'))), [oben(), txt(a.$('pf-frist'))]);
+  [...a.d.querySelectorAll('#elErg button')].find((b) => /merken/i.test(b.textContent)).click(); await K.warte(60);
+  ck('6: „Frist merken“ speichert das geänderte Datum', /2026-12-01/.test(a.mem['lotse.fristliste'] || '') && !/2026-12-10/.test(a.mem['lotse.fristliste'] || ''), a.mem['lotse.fristliste']);
+  haken(a, 'pf-art-h'); K.tippe(a, 'pf-datum', '2026-05-01');
+  ck('6 Gegenprobe: bei Höherstufung ist das Datum die letzte Begutachtung, die Frist oben bleibt', /05\.01\.2027/.test(oben()), oben());
+  ck('5/6: keine Skriptfehler', !a.errors.length, a.errors.slice(0, 2)); a.w.close();
+}
+// ---- 7: Kinder bis 18 Monate und Sonderregel ----
+async function kinder(s) {
+  const setz = (alter, monate) => { s.$('pf-alter').value = alter; s.$('pf-monate').value = monate; K.fire(s, s.$('pf-form'), 'input'); };
+  eigene(s, null); fuell(s, Z({ '3.2': 3 })); setz('0', '10');
+  ck('7: Kind 10 Monate ohne Angabe zu 4.K → Frage statt Ergebnis', !s.$('pf-4K-box').hidden && !!s.d.querySelector('.pf-4K-offen') && !/das sagt das Gutachten/.test(txt(s.$('pf-erg'))), txt(s.$('pf-erg')).slice(0, 200));
+  K.tippe(s, 'pf-4K', 'ja'); ck('7: 4.K „ja“ → 41,25 Punkte, Pflegegrad 3', /Pflegegrad 3 · 41,25/.test(txt(s.$('pf-erg'))), txt(s.$('pf-erg')).slice(0, 200));
+  K.tippe(s, 'pf-4K', 'nein'); ck('7 Gegenprobe: 4.K „nein“ → 11,25 Punkte', /11,25 von 100/.test(txt(s.$('pf-erg'))), txt(s.$('pf-erg')).slice(0, 200));
+  eigene(s, { stufen: Object.fromEntries(P.KRITERIEN.filter((k) => k.m === 3).map((k) => [k.id, k.id === '3.2' ? 3 : 0])), m5: {}, inkontinenz: {}, k4K: true, alterJahre: '0', alterMonate: '10' });
+  ck('7 (eingebauter Fehler): Gutachten „nein“, eigene Angabe „ja“ → Karte 4.K', !!s.$('pf-wid-liste').querySelector('[data-id="4.K"]'));
+  K.tippe(s, 'pf-4K', 'ja'); ck('7 Gegenprobe: beide „ja“ → keine Abweichung', !s.$('pf-wid-liste').querySelector('[data-id="4.K"]') && /In keinem Bereich/.test(txt(s.$('pf-vgl'))), txt(s.$('pf-vgl')).slice(0, 300));
+  eigene(s, null); setz('50', ''); ck('7: Erwachsene → keine Frage nach 4.K', s.$('pf-4K-box').hidden && !s.d.querySelector('.pf-4K-offen'));
+  K.tippe(s, 'pf-pgb', '5'); ck('7: Bescheid Pflegegrad 5 mit wenig Punkten → Hinweis auf die Sonderregel', !!s.d.querySelector('.pf-bk-hinweis'));
+  s.$('pf-bk').checked = true; K.fire(s, s.$('pf-bk'), 'change'); ck('7: besondere Bedarfskonstellation angekreuzt → Pflegegrad 5, passt zum Bescheid', /Pflegegrad 5 ·/.test(txt(s.$('pf-erg'))) && /Das passt zum Pflegegrad/.test(txt(s.$('pf-erg'))) && !s.d.querySelector('.pf-bk-hinweis'), txt(s.$('pf-erg')).slice(0, 300));
+  s.$('pf-leeren').click(); ck('7: „Alles leeren“ nimmt 4.K und den Haken mit', s.$('pf-4K').value === '' && !s.$('pf-bk').checked);
+}
+// ---- 8 und 9: Einlesen ----
+function einlesen() {
+  const ZEICHEN = { kasten: ['☐ ', '☒ '], klammer: ['[ ] ', '[x] '], rund: ['( ) ', '(x) '], buchstabe: ['O ', 'X '] };
+  for (const [art, [leer, an]] of Object.entries(ZEICHEN)) {
+    const falsch = [];
+    for (const k of P.KRITERIEN.filter((x) => x.s !== 'sonde')) for (let i = 0; i < 4; i++) for (const trenn of ['   ', '\n']) {
+      const t = `4.${k.id} ${k.name}${trenn}${P.SKALA[k.s].stufen.map((x, j) => (j === i ? an : leer) + x).join(trenn)}\n`;
+      const g = I.lies(t, P).stufen[k.id]; if (g !== i && g != null) falsch.push([k.id, i, g]); else if (g == null && art === 'kasten' && trenn !== '\n') falsch.push([k.id, i, 'nicht gelesen']);
+    }
+    ck(`8: Kästchen vor den Stufen-Wörtern (${art}): nie eine falsche Stufe`, !falsch.length, falsch.slice(0, 5));
+  }
+  const st = (t) => I.lies('1.1 Positionswechsel im Bett ' + t, P).stufen['1.1'];
+  ck('8: kein oder zwei Kreuze, alle Stufen ohne Kreuz, verneinte Stufe → nicht gelesen', ['☐ selbständig ☐ überwiegend selbständig ☐ überwiegend unselbständig ☐ unselbständig', '☒ selbständig ☒ überwiegend selbständig ☐ überwiegend unselbständig ☐ unselbständig', 'selbständig überwiegend selbständig überwiegend unselbständig unselbständig', 'nicht selbständig möglich'].every((t) => st(t) === undefined));
+  ck('8: „nicht täglich, selten“ ist nicht „täglich“', I.lies('3.2 Nächtliche Unruhe nicht täglich, selten', P).stufen['3.2'] === 1);
+  ck('8 Gegenprobe: einzelne Stufe wird weiter gelesen', P.SKALA.sel.stufen.every((x, i) => st(x) === i) && st('überw. unselbständig') === 2);
+  const pg = (t) => I.lies(t, P);
+  for (const [t, unklar] of [['Höherstufung in Pflegegrad 3 beantragt. Wir bewilligen Pflegegrad 2.', '2,3'], ['Die Voraussetzungen für den Pflegegrad 1 sind nicht erfüllt.', '1'], ['Pflegegrad 2 auf 3 erhöht.', '2,3'], ['Der Bescheid über Pflegegrad 3 wird aufgehoben, jetzt Pflegegrad 2.', '2,3'], ['Es liegt kein Pflegegrad 2 vor.', '2']]) {
+    const r = pg(t); ck(`9: „${t}“ → leer und nachfragen`, r.pgBescheid === null && r.pgUnklar.join() === unklar, [r.pgBescheid, r.pgUnklar]); }
+  ck('9 Gegenprobe: eindeutiger oder angekreuzter Pflegegrad wird gelesen', pg('Wir bewilligen Ihnen Pflegegrad 2. Ergebnis: Pflegegrad 2').pgBescheid === 2 && pg('☐ Pflegegrad 1 ☒ Pflegegrad 3 ☐ Pflegegrad 4').pgBescheid === 3 && pg('Kein Grad genannt').pgUnklar.length === 0);
+}
+async function mehrdeutig() {
+  const s = await app(true); await brief(s, brieftext('10.12.2026').replace('nach dem Gutachten', 'Sie haben die Höherstufung in Pflegegrad 3 beantragt. Nach dem Gutachten'));
+  // Das Muster kreuzt Pflegegrad 2 an: gelesen wird der angekreuzte, nie der beantragte
+  ck('9 Kette: beantragter Pflegegrad 3 wird nie als festgestellt übernommen', s.$('pf-pgb').value !== '3', s.$('pf-pgb').value);
+  const ohne = brieftext('10.12.2026').replace(/☒ Pflegegrad 2/g, 'Pflegegrad 2').replace('nach dem Gutachten', 'Sie haben die Höherstufung in Pflegegrad 3 beantragt. Nach dem Gutachten');
+  await brief(s, ohne); ck('9 Kette: mehrere Grade ohne Kreuz → Feld leer und Hinweis', s.$('pf-pgb').value === '' && /nicht eindeutig/.test(txt(s.$('pf-gegen'))), [s.$('pf-pgb').value, txt(s.$('pf-gegen')).slice(0, 300)]);
+  s.w.close();
+}
+(async () => {
+  einlesen();
+  for (const profi of [false, true]) { const s = await app(profi); if (!profi) { await spannen(s); await kinder(s); } s.$('pf-leeren').click(); await modul23(s, profi); ck(`Teil ${profi ? 'Profi' : 'privat'}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close(); await ohneGutachten(profi); await zweiterBrief(profi); }
+  await mehrdeutig();
+  ende();
+})().catch((e) => { console.log('FAIL [pf-r8] Abbruch: ' + (e && e.stack)); process.exit(1); });
