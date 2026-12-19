@@ -304,5 +304,8 @@
   "pf.r8.pgUnklar": "The Pflegegrad in the text is not clear (mentioned: {grade}). Please enter the Pflegegrad that was granted yourself, as stated in the decision (Bescheid).",
   "pf.r8.karten": "The new letter probably belongs to a different case. The texts you wrote are still below, but unticked. Please tick only what fits this letter.",
   "pf.r8.fremd": "This letter probably belongs to a different person: the insurance number or the care insurance fund (Pflegekasse) differs from the previous letter. So the assessment, name and age of the previous person are not used here. For another person, it is best to create a new case in “Mein Ordner”.",
-  "pf.r8.dieselbe": "It is the same person"
+  "pf.r8.dieselbe": "It is the same person",
+  "pf.ers.t": "A letter for a different person is already saved in this case. If you choose “Replace”, it will be lost. Do you want to keep it? Then choose “Cancel” and create a new case in “Mein Ordner”.",
+  "pf.ers.ja": "Replace",
+  "pf.ers.nein": "Cancel"
 }

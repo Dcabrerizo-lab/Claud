@@ -33,7 +33,7 @@ function bestaetigen(s) {
   if (s.$('pf-erk-ok')) s.$('pf-erk-ok').click(); if (s.$('pf-m5-ok')) s.$('pf-m5-ok').click();
 }
 const fuell = (s, st) => { for (const k of P.KRITERIEN) s.$('pf-' + k.id).value = String(st[k.id] || 0); K.fire(s, s.$('pf-form2'), 'input'); };
-const schreiben = (s) => { s.$('pf-wid-mach').click(); return s.$('pf-wid-text').value; };
+const schreiben = (s) => { s.$('pf-wid-mach').click(); if (s.$('pf-ersetzen-ja')) s.$('pf-ersetzen-ja').click(); return s.$('pf-wid-text').value; };
 const eigene = (s, e) => s.w.PruefpaketPflege.eigene(e);
 const haken = (s, id) => { s.$(id).checked = true; K.fire(s, s.$(id), 'change'); };
 
@@ -262,9 +262,36 @@ async function zweitePerson(profi) {
     await lesen(a, 'X999999999', '10.12.2026'); ck(`11 ${n}: danach A: keine Gründe aus der neuen Einschätzung`, !/1\.1 |1\.3 /.test(alles(a)) && /Erna/.test(schreiben(a)));
     await lesen(a, 'Y123456789', '12.12.2026'); a.$('pf-fremd-aus').click(); ck(`11 ${n}: B bestätigt → Gründe der neuen Einschätzung, nicht Ernas Name`, /1\.1 /.test(alles(a)) && !/Erna/.test(alles(a)) && !a.$('pf-fremd')); ck(`11 ${n}: Nachbarwege ohne Skriptfehler`, !a.errors.length, a.errors.slice(0, 2)); a.w.close(); }
 }
+// ---- 12: Nachfrage, bevor das gespeicherte Schreiben einer anderen Person ersetzt wird (Entscheidung David 20.12.2026) ----
+async function ersetzen(profi) {
+  const s = await app(profi), n = profi ? 'Profi' : 'privat', dritt = (nr, d) => brieftext(d).replace(/X999999999/g, nr);
+  const liste = () => JSON.parse(s.mem['lotse.schreiben'] || '{"e":[]}').e, text = (art) => (liste().find((x) => x.art === art) || { text: '' }).text;
+  const mach = async () => { s.$('pf-wid-mach').click(); await K.warte(450); }, frage = () => s.$('pf-ersetzen');
+  await brief(s, brieftext('10.12.2026')); bestaetigen(s); await mach(); ck(`12 ${n} Gegenprobe: erstes Schreiben ohne Frage gespeichert`, !frage() && /X999999999/.test(text('pf')));
+  await mach(); ck(`12 ${n} Gegenprobe: dieselbe Person noch einmal → keine Frage`, !frage() && /X999999999/.test(text('pf')));
+  await brief(s, dritt('Y123456789', '12.12.2026')); bestaetigen(s); await mach();
+  ck(`12 ${n}: andere Person → Frage, kein neues Schreiben, das alte bleibt`, !!frage() && /andere Person/.test(txt(frage())) && s.$('pf-wid-text').hidden && /X999999999/.test(text('pf')) && !/Y123456789/.test(text('pf')), text('pf').slice(0, 300));
+  s.$('pf-ersetzen-nein').click(); await K.warte(450); ck(`12 ${n}: „Abbrechen“ → Frage weg, altes Schreiben bleibt`, !frage() && s.$('pf-wid-text').hidden && /X999999999/.test(text('pf')));
+  haken(s, 'pf-art-h'); await mach(); ck(`12 ${n} Gegenprobe: Höherstufung hat einen eigenen Platz → keine Frage`, !frage() && /Y123456789/.test(text('pfh')) && /X999999999/.test(text('pf')));
+  haken(s, 'pf-art-w'); await mach(); s.$('pf-ersetzen-ja').click(); await K.warte(450);
+  ck(`12 ${n}: „Ersetzen“ → neues Schreiben da und gespeichert`, !frage() && !s.$('pf-wid-text').hidden && /Y123456789/.test(text('pf')) && !/X999999999/.test(text('pf')));
+  await mach(); ck(`12 ${n}: danach keine zweite Frage`, !frage());
+  // schnell hintereinander: das erste Schreiben ist noch nicht gespeichert (300 ms)
+  s.$('pf-wid-mach').click(); K.tippe(s, 'pf-vnr', 'Z111111111'); s.$('pf-wid-mach').click(); ck(`12 ${n}: Nummer von Hand geändert, ohne Pause → Frage`, !!frage());
+  await brief(s, dritt('Y123456789', '12.12.2026')); bestaetigen(s); ck(`12 ${n}: neuer Brief nimmt die Frage weg`, !frage());
+  haken(s, 'pf-art-h'); K.tippe(s, 'pf-vnr', 'Z111111111'); await mach(); ck(`12 ${n}: auch bei der Höherstufung gefragt`, !!frage() && /Y123456789/.test(text('pfh')));
+  // ohne Nummern: Name entscheidet
+  haken(s, 'pf-art-w'); haken(s, 'pf-wer-v'); K.tippe(s, 'pf-vnr', ''); s.$('pf-gepflegt').value = 'Erna Muster'; s.$('pf-wid-mach').click(); if (frage()) s.$('pf-ersetzen-ja').click(); await K.warte(450);
+  s.$('pf-gepflegt').value = 'Erna Muster, geb. 01.02.1944'; await mach(); ck(`12 ${n} Gegenprobe: Geburtsdatum ergänzt → dieselbe Person`, !frage() && /1944/.test(text('pf')));
+  s.$('pf-gepflegt').value = 'Karl Beispiel'; await mach(); ck(`12 ${n}: ohne Nummer, anderer Name → Frage`, !!frage() && /Erna/.test(text('pf')));
+  // anderer Vorgang: eigener Platz, keine Frage, nichts vom vorigen sichtbar
+  s.w.__solo.vgAnlegen('Zweiter Vorgang'); await K.warte(200); ck(`12 ${n}: anderer Vorgang → Frage weg`, !frage());
+  ck(`12 ${n}: in allen Sprachen übersetzt`, ['de', 'en', 'fr', 'tr', 'ar', 'fa', 'fa-AF', 'pl', 'ro', 'ru', 'uk', 'so', 'ps'].every((l) => { const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'zusatz', l + '.json'), 'utf8')); return ['t', 'ja', 'nein'].every((k) => j['pf.ers.' + k]) && j['pf.ers.t'].includes(j['pf.ers.ja']) && j['pf.ers.t'].includes(j['pf.ers.nein']); }));
+  ck(`12 ${n}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close();
+}
 (async () => {
   einlesen();
   for (const profi of [false, true]) { const s = await app(profi); if (!profi) { await spannen(s); await kinder(s); } s.$('pf-leeren').click(); await modul23(s, profi); ck(`Teil ${profi ? 'Profi' : 'privat'}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close(); await ohneGutachten(profi); await zweiterBrief(profi); }
-  await veralteteKarte(); await mehrdeutig(); await gespeichert(); for (const p of [false, true]) await zweitePerson(p);
+  await veralteteKarte(); await mehrdeutig(); await gespeichert(); for (const p of [false, true]) { await zweitePerson(p); await ersetzen(p); }
   ende();
 })().catch((e) => { console.log('FAIL [pf-r8] Abbruch: ' + (e && e.stack)); process.exit(1); });
