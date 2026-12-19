@@ -4,6 +4,8 @@ name: Mutationstest Abläufe – Vollerhebung monatlich
 # und vor jeder Version (von Hand), nach großen Umbauten einer Datei nur für diese Datei (mutation-voll.yml von Hand).
 # Monatlich je Tag eine Datei (1. bis 6.), damit nie mehr als 12 Teile gleichzeitig laufen und die CI der PRs nicht blockiert
 # (GitHub führt hier etwa 20 Jobs gleichzeitig aus). Von Hand: alle Dateien, je höchstens 3 Teile gleichzeitig.
+# Nur nach Bedarf (David 19.12.2026): Der Monatslauf überspringt eine Datei, die sich in den letzten 35 Tagen auf main nicht geändert hat –
+# an unverändertem Code misst eine Wiederholung nichts Neues. Von Hand (vor jeder Version) laufen immer alle Dateien.
 # Jede Datei mit Überlebenden meldet einen Befund als Issue (Label pruefung-mutation-voll, siehe mutation-voll.yml).
 on:
   schedule:
@@ -32,6 +34,9 @@ jobs:
             tag=$(date -u +%-d)
             if [ "$tag" -gt 6 ]; then echo "Start verspätet (Tag $tag): nichts zu tun"; exit 1; fi
             dateien=("${dateien[$((tag - 1))]}"); parallel=12
+            datei=${dateien[0]% *}; seit=$(date -u -d '35 days ago' +%Y-%m-%dT%H:%M:%SZ)
+            n=$(gh api "repos/$REPO/commits?sha=main&path=$datei&since=$seit&per_page=1" --jq length)
+            if [ "$n" = 0 ]; then echo "$datei seit $seit unverändert: übersprungen"; exit 0; fi
           fi
           for paar in "${dateien[@]}"; do
             set -- $paar
