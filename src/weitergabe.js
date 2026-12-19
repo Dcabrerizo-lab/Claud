@@ -29,7 +29,7 @@
 var Weitergabe = (function () {
   'use strict';
   var PREFIX = 'SOLO:';
-  var FV = 1; // Formatversion des Inhalts (siehe oben)
+  var FV = 2; // Formatversion des Inhalts (siehe oben). 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung)
   // Krypto-Bausteine aus src/krypto.js (in der App davor eingebunden, in Node per require); Parameter dort, unverändert
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   var ITER = K.ITER, SALZ = K.SALZ, IV = K.IV;
@@ -143,13 +143,19 @@ var Weitergabe = (function () {
   }
   // Nur für die Größenprüfung vor dem QR-Code (ohne Schlüsselableitung, schnell, wird nie weitergegeben): unverschlüsselter Kode
   function packenProbe(inhalt) { return packenIntern(inhalt, null, 0); }
+  // Kleinste Formatversion, die diesen Inhalt lesen kann: 2 nur mit einem Antrag auf Höherstufung (Art „pfh“)
+  function fvNoetig(o) {
+    var s = o && o.daten && o.daten['lotse.schreiben'], j = null;
+    try { j = typeof s === 'string' ? JSON.parse(s) : s; } catch (e) { j = null; }
+    return j && Array.isArray(j.e) && j.e.some(function (x) { return x && x.art === 'pfh'; }) ? 2 : 1;
+  }
   // art: 0 = offen, 2 = alte PIN (nur Tests: so sahen alte Dateien aus), 6 = Weitergabe-Code
   function packenIntern(inhalt, geheim, art) {
     var sauber = pruefen(mitRueckfall(inhalt));
     if (!sauber) return Promise.reject(fehler('schema'));
     if (art === 2 && !pinOk(geheim)) return Promise.reject(fehler('pin'));
     if (art && !webCrypto()) return Promise.reject(fehler('technik'));
-    var roh = new TextEncoder().encode(JSON.stringify(FV > 1 ? Object.assign({ fv: FV }, sauber) : sauber));
+    var roh = new TextEncoder().encode(JSON.stringify(fvNoetig(sauber) > 1 ? Object.assign({ fv: fvNoetig(sauber) }, sauber) : sauber)); // fv nur, wenn der Inhalt sie braucht (spart Platz im QR-Code)
     if (roh.length > MAX_INHALT) return Promise.reject(fehler('zuGross'));
     var z = kannKomprimieren() ? packenZ(roh).then(function (k) { return k.length < roh.length ? { d: k, z: true } : { d: roh, z: false }; }, function () { return { d: roh, z: false }; }) : Promise.resolve({ d: roh, z: false });
     return z.then(function (x) {
@@ -326,7 +332,8 @@ var Weitergabe = (function () {
   // „Meine Anträge“ (src/antraege.js leer/normiere): { v: 1, a: { <Leistung>: { … } } }; Einzelheiten prüft Antraege.normiere beim Laden
   function antraegeOk(j) { return istObj(j) && nurFelder(j, ['v', 'a']) && j.v === 1 && istObj(j.a) && Object.keys(j.a).length <= 80 && Object.keys(j.a).every(function (k) { return istObj(j.a[k]); }); }
   // Widersprüche aus „Brief prüfen“: { v: 1, e: [{ art: 'bs'|'ga'|'wg'|'kz'|'pf', text, datum }] }, höchstens einer je Art
-  var SCHREIBEN_ARTEN = ['bs', 'ga', 'wg', 'kz', 'pf'];
+  // 'pfh' = Antrag auf Höherstufung (seit FV 2; Prüfrunde 8, 19.12.2026: vorher überschrieb er den gespeicherten Pflege-Widerspruch)
+  var SCHREIBEN_ARTEN = ['bs', 'ga', 'wg', 'kz', 'pf', 'pfh'];
   function schreibenOk(j) {
     if (!istObj(j) || !nurFelder(j, ['v', 'e']) || j.v !== 1 || !Array.isArray(j.e) || j.e.length > SCHREIBEN_ARTEN.length) return false;
     var arten = [];

@@ -1638,6 +1638,8 @@ Ergebnis: Pflegegrad 2`;
   function pfBriefReste(t, istBescheid) {
     pfSchreibenWeg();
     if (!istBescheid) return false;
+    // neuer Bescheid: Widerspruch ist wieder die Vorgabe. Blieb „Höherstufung“ stehen, hieß es „Keine Frist“ und das Bescheiddatum galt als Begutachtung
+    $('pf-art-w').checked = true;
     $('pf-pgb').value = ''; $('pf-pgb').classList.remove('pp-erkannt'); if ($('pf-zugang')) $('pf-zugang').value = '';
     const b = BriefLesen.lies(t, 'pk') || {}, f = b.felder || {}, n = pfNorm;
     const anders = (id, neu) => !!n($(id).value) && !!n(neu) && n($(id).value) !== n(neu);

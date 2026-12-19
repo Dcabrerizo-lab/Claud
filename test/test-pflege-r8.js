@@ -196,9 +196,21 @@ async function mehrdeutig() {
   await brief(s, ohne); ck('9 Kette: mehrere Grade ohne Kreuz → Feld leer und Hinweis', s.$('pf-pgb').value === '' && /nicht eindeutig/.test(txt(s.$('pf-gegen'))), [s.$('pf-pgb').value, txt(s.$('pf-gegen')).slice(0, 300)]);
   s.w.close();
 }
+// ---- Weitere Runde 8: Höherstufung überschreibt den gespeicherten Widerspruch nicht; neuer Bescheid stellt „Widerspruch“ ein ----
+async function gespeichert() {
+  const s = await app(true); eigene(s, EIG({ stufen: Z({ '1.3': 3, '4.4': 3 }) })); await brief(s, brieftext('10.12.2026')); bestaetigen(s);
+  s.$('pf-wid-liste').querySelector('textarea').value = 'Eigener Alltagstext.'; schreiben(s); await K.warte(450);
+  const liste = () => JSON.parse(s.mem['lotse.schreiben'] || '{"e":[]}').e;
+  ck('10: Widerspruch gespeichert', liste().length === 1 && liste()[0].art === 'pf' && /Eigener Alltagstext/.test(liste()[0].text), liste());
+  haken(s, 'pf-art-h'); schreiben(s); await K.warte(450);
+  ck('10: Höherstufung daneben gespeichert, Widerspruch mit eigenem Text bleibt', liste().map((x) => x.art).sort().join() === 'pf,pfh' && /Eigener Alltagstext/.test(liste().find((x) => x.art === 'pf').text) && /^Antrag auf Höherstufung/m.test(liste().find((x) => x.art === 'pfh').text), liste().map((x) => x.art));
+  ck('10: in allen Sprachen ein eigener Name', ['de', 'en', 'fr', 'tr', 'ar', 'fa', 'fa-AF', 'pl', 'ro', 'ru', 'uk', 'so', 'ps'].every((l) => { const j = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'klient', l + '.json'), 'utf8')); return j['kw.schreiben.pfh'] && j['kw.schreiben.pfh'] !== j['kw.schreiben.pf']; }));
+  await brief(s, brieftext('15.12.2026')); ck('10: neuer Bescheid → Widerspruch ist gewählt, Datum heißt „Datum des Bescheids“', s.$('pf-art-w').checked && /Datum des Bescheids/.test(txt(s.$('pf-datum-label'))), txt(s.$('pf-datum-label')));
+  ck('10: keine Skriptfehler', !s.errors.length, s.errors.slice(0, 2)); s.w.close();
+}
 (async () => {
   einlesen();
   for (const profi of [false, true]) { const s = await app(profi); if (!profi) { await spannen(s); await kinder(s); } s.$('pf-leeren').click(); await modul23(s, profi); ck(`Teil ${profi ? 'Profi' : 'privat'}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close(); await ohneGutachten(profi); await zweiterBrief(profi); }
-  await veralteteKarte(); await mehrdeutig();
+  await veralteteKarte(); await mehrdeutig(); await gespeichert();
   ende();
 })().catch((e) => { console.log('FAIL [pf-r8] Abbruch: ' + (e && e.stack)); process.exit(1); });

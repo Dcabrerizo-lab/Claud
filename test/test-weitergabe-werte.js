@@ -70,17 +70,20 @@ const GUT = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 1, gebJahr: 1988,
 const art = (p) => p.then(() => 'ok', (e) => (e && e.art) || 'ausnahme');
 const offen = (o) => 'SOLO:' + W.b64url(Uint8Array.from([1, 0, ...Buffer.from(J(o), 'utf8')]));
 const vg = (s, extra) => ({ s: 1, typ: 'vorgang', name: 'Familie A', datum: '2026-12-14', daten: { 'lotse.state': J({ s, p: { name: 'Anna' } }) }, ...extra });
-// Was FV 1 kennt. Wird hier etwas rot, hat sich das Format geändert: FV in src/weitergabe.js erhöhen und diese Liste anpassen.
-const FORMAT_1 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben'], SCHREIBEN_ARTEN: ['bs', 'ga', 'wg', 'kz', 'pf'], LANGS: ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] };
+// Was FV 2 kennt. Wird hier etwas rot, hat sich das Format geändert: FV in src/weitergabe.js erhöhen und diese Liste anpassen.
+const FORMAT_2 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben'], SCHREIBEN_ARTEN: ['bs', 'ga', 'wg', 'kz', 'pf', 'pfh'], LANGS: ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] };
 
 (async () => {
-  ck('[wg-fv] Wächter: Formatänderung nur mit höherer Formatversion (FV)', W.FV === 1 && Object.keys(FORMAT_1).every((k) => J(W[k]) === J(FORMAT_1[k])));
-  for (const [name, o, soll] of [['ohne fv', vg(GUT), 'ok'], ['fv 1', vg(GUT, { fv: 1 }), 'ok'], ['fv 2', vg(GUT, { fv: 2 }), 'neuer'], ['fv 2 mit neuem Feld', vg(GUT, { fv: 2, neu: 1 }), 'neuer'], ['s 2', { s: 2, typ: 'x' }, 'neuer'],
+  ck('[wg-fv] Wächter: Formatänderung nur mit höherer Formatversion (FV)', W.FV === 2 && Object.keys(FORMAT_2).every((k) => J(W[k]) === J(FORMAT_2[k])));
+  for (const [name, o, soll] of [['ohne fv', vg(GUT), 'ok'], ['fv 1', vg(GUT, { fv: 1 }), 'ok'], ['fv 2', vg(GUT, { fv: 2 }), 'ok'], ['fv 2 mit neuem Feld', vg(GUT, { fv: 2, neu: 1 }), 'schema'], ['fv 3', vg(GUT, { fv: 3 }), 'neuer'], ['fv 3 mit neuem Feld', vg(GUT, { fv: 3, neu: 1 }), 'neuer'], ['s 2', { s: 2, typ: 'x' }, 'neuer'],
     ['fv 0', vg(GUT, { fv: 0 }), 'schema'], ['fv 1.5', vg(GUT, { fv: 1.5 }), 'schema'], ['fv als Text', vg(GUT, { fv: '2' }), 'schema'], ['neues Feld ohne fv', vg(GUT, { neu: 1 }), 'schema']]) {
     const ist = await art(W.auspacken(offen(o))); ck('[wg-fv] Inhalt ' + name + ' → ' + soll, ist === soll, ist);
   }
   const cv = W.codeVorschlag(), kode = await W.packen(vg(GUT), cv), zur = await W.auspacken(kode, cv);
-  ck('[wg-fv] Export bleibt für Fassungen ohne fv lesbar (fv wird bei FV 1 nicht geschrieben)', zur.fv === undefined && !Buffer.from(W.unb64url((await W.packenProbe(vg(GUT))).slice(5)).subarray(2)).toString('latin1').includes('"fv"'));
+  ck('[wg-fv] Export bleibt für Fassungen ohne fv lesbar (fv nur, wenn der Inhalt sie braucht)', zur.fv === undefined && !Buffer.from(W.unb64url((await W.packenProbe(vg(GUT))).slice(5)).subarray(2)).toString('latin1').includes('"fv"'));
+  { const mitH = vg(GUT); mitH.daten['lotse.schreiben'] = J({ v: 1, e: [{ art: 'pf', text: 'Widerspruch', datum: '2026-12-19' }, { art: 'pfh', text: 'Antrag auf Höherstufung', datum: '2026-12-19' }] });
+    const p = await W.packenProbe(mitH), z = await W.auspacken(await W.packen(mitH, cv), cv), roh = Buffer.from(require('zlib').inflateRawSync(Buffer.from(W.unb64url(p.slice(5)).subarray(2)))).toString('utf8');
+    ck('[wg-fv] Höherstufung (pfh): fv 2 steht im Inhalt, Hin- und Rückweg vollständig', /"fv":2/.test(roh) && JSON.parse(z.daten['lotse.schreiben']).e.length === 2, roh.slice(0, 80)); }
   const kopf = (v) => 'SOLO:' + W.b64url(Uint8Array.from([v, 0, 1]));
   ck('[wg-fv] Kode-Version 2 bis 15 → neuer, 0 und 16 → format', await art(W.auspacken(kopf(2))) === 'neuer' && await art(W.auspacken(kopf(15))) === 'neuer' && await art(W.auspacken(kopf(0))) === 'format' && await art(W.auspacken(kopf(16))) === 'format' && W.istNeuer(kopf(2)) && !W.istNeuer(kopf(16)) && !W.istNeuer(kode));
   const da = (o) => { try { W.ausDatei(J(o)); return 'ok'; } catch (e) { return e.art; } };
@@ -142,7 +145,7 @@ const FORMAT_1 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck',
   {
     const P = K.seite({ 'lotse.ack': '1', 'lotse-lang': 'de' }, { fassung: 'start' });
     await K.warte(60); K.nav(P, 'ordner'); await K.warte(30);
-    for (const [name, text] of [['Datei', J({ format: 'solo', v: 2, code: 'x' })], ['Kode', kopf(2)], ['Inhalt', offen(vg(GUT, { fv: 2 }))]]) {
+    for (const [name, text] of [['Datei', J({ format: 'solo', v: 2, code: 'x' })], ['Kode', kopf(2)], ['Inhalt', offen(vg(GUT, { fv: 3 }))]]) {
       P.$('kwImpMsg').textContent = ''; await oeffnen(P, text);
       ck('[wg-fv] App, neuere ' + name + ': „Bitte SoLo aktualisieren“, keine Vorschau', await K.bis(() => P.$('kwImpMsg').textContent === DE['kw.imp.f.neuer'], 4000) !== false && P.$('kwImpMsg').textContent === DE['kw.imp.f.neuer'] && !P.$('kwImpTeile'), P.$('kwImpMsg').textContent);
     }
