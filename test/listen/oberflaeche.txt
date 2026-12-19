@@ -121,6 +121,7 @@ node test/test-alter-pruefung.js
 node test/test-wg-reform27.js
 node test/test-wg-27.js
 node test/test-pflege-27.js
+node test/test-pflege-r8.js
 node test/test-recht-27.js
 node test/test-fri-wort.js
 node test/test-sperre-sprache.js

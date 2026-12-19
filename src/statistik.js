@@ -334,8 +334,14 @@ var Statistik = (function () {
       return lesenP.then(function (txt) {
         var o; try { o = ausDatei(txt); } catch (e) { fehlerListe.push(['st.f.datei', name]); return null; }
         if (o.g === eigenG) { fehlerListe.push(['st.f.eigen', name]); return null; }
-        if (fremdeDateien.some(function (x) { return x.g === o.g; })) { fehlerListe.push(['st.f.doppelt', name]); return null; }
-        fremdeDateien.push({ g: o.g, name: name, m: o.m }); return o;
+        // Neuere Datei desselben Geräts ersetzt die ältere (Prüfrunde 8, Zusatzrunde 19.12.2026, Test [stat-neuer]): vorher blieb die ältere stehen und
+        // die neuen Monate fehlten in der Summe. Monate, die nur in der älteren stehen, bleiben. Gleiche oder ältere Datei: „schon eingelesen“.
+        var alt = fremdeDateien.filter(function (x) { return x.g === o.g; })[0], zahl = function (m) { return Object.keys(m).reduce(function (a, k) { return Object.keys(m[k]).reduce(function (b, c) { return b + m[k][c]; }, a); }, 0); };
+        if (alt) {
+          if (!(o.stand > alt.stand || (o.stand === alt.stand && zahl(o.m) > zahl(alt.m)))) { fehlerListe.push(['st.f.doppelt', name]); return null; }
+          alt.m = Object.assign({}, alt.m, o.m); alt.stand = o.stand; alt.name = name; return o;
+        }
+        fremdeDateien.push({ g: o.g, name: name, stand: o.stand, m: o.m }); return o;
       }, function () { fehlerListe.push(['st.f.datei', name]); return null; });
     })).then(function () {
       zeichnen();

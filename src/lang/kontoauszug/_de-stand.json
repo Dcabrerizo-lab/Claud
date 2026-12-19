@@ -36,6 +36,7 @@
  "kto.ui.sonder": "Hier ist wahrscheinlich eine Sonderzahlung dabei (zum Beispiel Weihnachtsgeld oder Urlaubsgeld). Trage den Betrag eines normalen Monats ein.",
  "kto.ui.mehrfach": "In einem Monat gab es mehrere Zahlungen. SoLo hat sie zusammengezählt. Bitte prüfen, ob das der Betrag für einen Monat ist.",
  "kto.ui.schwankt": "Die Beträge sind unterschiedlich hoch. Einmalige Zahlungen (zum Beispiel Weihnachtsgeld) bitte nicht mitzählen.",
+ "kto.ui.einMonat": "Ist das der Betrag für genau einen Monat? Das war nicht sicher zu erkennen. Gilt er für mehrere Monate, für einen Teil des Monats oder nur einmal, trage den Betrag eines normalen Monats ein.",
  "kto.ui.nichtJeden": "Nicht in jedem Monat gezahlt. Vielleicht ein Betrag für mehrere Monate oder eine einmalige Zahlung. Bitte prüfen.",
  "kto.ui.ohneDatum": "Kein Datum erkannt. SoLo hat die Beträge zusammengezählt. Bitte prüfen, ob das der Betrag für einen Monat ist.",
  "kto.ui.richtung": "Ob Eingang oder Ausgabe, war nicht sicher zu erkennen.",

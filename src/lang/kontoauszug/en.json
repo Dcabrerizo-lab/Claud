@@ -36,6 +36,7 @@
  "kto.ui.sonder": "This probably includes a special payment (for example a Christmas bonus or holiday pay). Enter the amount for a normal month.",
  "kto.ui.mehrfach": "There were several payments in one month. SoLo has added them up. Please check whether this is the amount for one month.",
  "kto.ui.schwankt": "The amounts differ. Please do not count one-off payments (for example a Christmas bonus).",
+ "kto.ui.einMonat": "Is this the amount for exactly one month? That was not clear. If it covers several months, only part of a month or is a one-time payment, enter the amount for a normal month.",
  "kto.ui.nichtJeden": "Not paid every month. Maybe an amount for several months or a one-off payment. Please check.",
  "kto.ui.ohneDatum": "No date found. SoLo has added up the amounts. Please check whether this is the amount for one month.",
  "kto.ui.richtung": "It was not clear whether this is money coming in or going out.",

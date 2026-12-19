@@ -36,6 +36,7 @@
  "kto.ui.sonder": "Prawdopodobnie jest tu wypłata dodatkowa (na przykład dodatek świąteczny lub urlopowy). Wpisz kwotę z normalnego miesiąca.",
  "kto.ui.mehrfach": "W jednym miesiącu było kilka płatności. SoLo je zsumowało. Sprawdź, czy to kwota za jeden miesiąc.",
  "kto.ui.schwankt": "Kwoty są różne. Nie wliczaj płatności jednorazowych (na przykład dodatku świątecznego).",
+ "kto.ui.einMonat": "Czy to kwota za dokładnie jeden miesiąc? Nie było to jasne. Jeśli dotyczy kilku miesięcy, części miesiąca lub jest jednorazowa, wpisz kwotę za zwykły miesiąc.",
  "kto.ui.nichtJeden": "Nie wypłacane co miesiąc. Może to kwota za kilka miesięcy albo płatność jednorazowa. Sprawdź.",
  "kto.ui.ohneDatum": "Nie rozpoznano daty. SoLo zsumowało kwoty. Sprawdź, czy to kwota za jeden miesiąc.",
  "kto.ui.richtung": "Nie udało się pewnie rozpoznać, czy to wpływ, czy wydatek.",

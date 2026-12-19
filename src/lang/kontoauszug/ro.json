@@ -36,6 +36,7 @@
  "kto.ui.sonder": "Aici este probabil inclusă o plată suplimentară (de exemplu prima de Crăciun sau prima de concediu). Trece suma unei luni obișnuite.",
  "kto.ui.mehrfach": "Într-o lună au fost mai multe plăți. SoLo le-a adunat. Te rog verifică dacă aceasta este suma pentru o lună.",
  "kto.ui.schwankt": "Sumele sunt diferite. Nu lua în calcul plățile unice (de exemplu prima de Crăciun).",
+ "kto.ui.einMonat": "Este aceasta suma pentru exact o lună? Nu a fost clar. Dacă este pentru mai multe luni, pentru o parte din lună sau o singură dată, introdu suma unei luni normale.",
  "kto.ui.nichtJeden": "Nu a fost plătit în fiecare lună. Poate o sumă pentru mai multe luni sau o plată unică. Te rog verifică.",
  "kto.ui.ohneDatum": "Nu s-a recunoscut nicio dată. SoLo a adunat sumele. Te rog verifică dacă aceasta este suma pentru o lună.",
  "kto.ui.richtung": "Nu s-a putut recunoaște sigur dacă este o încasare sau o cheltuială.",

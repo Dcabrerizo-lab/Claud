@@ -2066,165 +2066,117 @@
 +         div#pf-4K-box
 +           label data-t="pf.r8.k4"
 +             "Gibt es laut Gutachten schwere Probleme beim Essen und Trinken? (Nummer 4.K oder 4.4.0, nur bei Kindern bis 18 Monate)"
-+           select#pf-4K =""
-@@ 622 -154 +3
--     h2
--       "Ergebnis: das sagt das Gutachten"
--     p
--       span.big
++           select#pf-4K ="nein"
+@@ 626 -1 +1
 -         "Pflegegrad 3"
--       span.muted
++         "Pflegegrad 2"
+@@ 628 -1 +1
 -         "· 50 von 100 Punkten"
--     div.bar
--       div.fill
--       div.mark
--         span
++         "· 13,75 von 100 Punkten"
+@@ 633 -3 +0
 -           "PG 1"
 -       div.mark
 -         span
--           "PG 2"
--       div.mark
--         span
--           "PG 3"
--       div.mark
--         span
--           "PG 4"
--       div.mark
--         span
--           "PG 5"
--     p.note.pf-gesamt role="note"
+@@ 647 -1 +1
 -       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 50. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
--     p
++       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 13,75. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
+@@ 649 -1 +1
 -       "Nach den Bewertungen im Gutachten ergeben sich 50 von 100 Punkten. Das ist Pflegegrad 3."
--     p
++       "Nach den Bewertungen im Gutachten ergeben sich 13,75 von 100 Punkten. Das ist Pflegegrad 2."
+@@ 651 -1 +1
 -       "Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bewertet wird nur, was über das Übliche in diesem Alter hinausgeht (§ 15 Abs. 6 SGB XI)."
--     p
++       "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien)."
+@@ 653 -1 +1
 -       "Im Bescheid steht aber nur Pflegegrad 2. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor."
--     p
++       "Das passt zum Pflegegrad im Bescheid."
+@@ 655 -1 +1
 -       "Bis Pflegegrad 4 fehlen 20 Punkte."
--     p
++       "Bis Pflegegrad 3 fehlen 13,25 Punkte."
+@@ 657 -1 +1
 -       "Mit Pflegegrad 3 gibt es 599 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
--     details [zu]
--       summary
--         "Punkte je Bereich"
--       div.tablewrap role="region" aria-label="Punkte je Bereich" tabindex="0"
--         table.modtab
--           thead
--             tr
--               th
--                 "Bereich"
--               th
--                 "Einstufung"
--               th.z
--                 "Punkte"
--           tbody
--             tr
--               td
--                 "Sich bewegen"
--               td
++       "Mit Pflegegrad 2 gibt es 347 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
+@@ 676 -1 +1
 -                 "erhebliche"
--               td.z
++                 "keine"
+@@ 678 -1 +1
 -                 "5 / 10"
--             tr
--               td
--                 "Verstehen, Erinnern, Sprechen"
--               td
++                 "0 / 10"
+@@ 683 -1 +1
 -                 "erhebliche"
--               td.z
++                 "keine"
+@@ 685 -1 +1
 -                 "7,5 / 15"
--             tr
--               td
--                 "Verhalten und Gefühle"
--               td
--                 "geringe"
--               td.z
++                 "zählt nicht"
+@@ 692 -1 +1
 -                 "zählt nicht"
--             tr
--               td
--                 "Sich selbst versorgen"
--               td
++                 "3,75 / 15"
+@@ 697 -1 +1
 -                 "erhebliche"
--               td.z
++                 "keine"
+@@ 699 -1 +1
 -                 "20 / 40"
--             tr
--               td
--                 "Umgang mit Krankheit und Behandlung"
--               td
++                 "0 / 40"
+@@ 711 -1 +1
 -                 "erhebliche"
--               td.z
--                 "10 / 20"
--             tr
--               td
--                 "Tagesablauf und Kontakte"
--               td
--                 "erhebliche"
--               td.z
++                 "keine"
+@@ 713 -1 +1
 -                 "7,5 / 15"
--     h3
++                 "0 / 15"
+@@ 715 -1 +1
 -       "Was für Pflegegrad 4 fehlt"
--     p
++       "Was für Pflegegrad 3 fehlt"
+@@ 717 -1 +1
 -       "Pflegegrad 4 brächte 201,00 € mehr Pflegegeld im Monat."
--     p
--       "Dafür müsste sich einiges ändern, zum Beispiel:"
--     div.opt
--       strong
++       "Pflegegrad 3 brächte 252,00 € mehr Pflegegeld im Monat."
+@@ 722 -1 +1
 -         "Möglichkeit 1: 6 Bewertungen anders"
--       ul
--         li
--           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
--         li
++         "Möglichkeit 1: 5 Bewertungen anders"
+@@ 727 -1 +1
 -           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
--         li
++           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
+@@ 729 -3 +1
 -           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
 -       button.btn
 -         "Für den Widerspruch übernehmen"
--     div.opt
--       strong
++           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
+@@ 734 -1 +1
 -         "Möglichkeit 2: 6 Bewertungen anders"
--       ul
--         li
++         "Möglichkeit 2: 5 Bewertungen anders"
+@@ 737 -1 +1
 -           "Sich im Bett drehen und aufsetzen: „schafft es meistens allein“ statt „schafft es allein“"
--         li
++           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
+@@ 739 -2 +0
 -           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
 -         li
--           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
--         li
+@@ 743 -3 +1
 -           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
 -         li
 -           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
--     div.opt
--       strong
++           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+@@ 748 -1 +1
 -         "Möglichkeit 3: 6 Bewertungen anders"
--       ul
--         li
++         "Möglichkeit 3: 5 Bewertungen anders"
+@@ 751 -1 +1
 -           "Sich im Bett drehen und aufsetzen: „schafft es meistens allein“ statt „schafft es allein“"
--         li
++           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
+@@ 753 -1 +1
 -           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
--         li
++           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
+@@ 755 -2 +0
 -           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
 -         li
--           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+@@ 758 -2 +0
 -         li
 -           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
--     p.muted.small
--       "Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person."
--     details [zu]
--       summary
--         "So rechnet die Pflegekasse"
--       ul
--         li
--           "Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte."
--         li
+@@ 769 -1 +1
 -           "Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten."
--         li
++           "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt."
+@@ 771 -1 +1
 -           "Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere."
--         li
++           "Ab 12,5 Punkten gibt es Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4 und ab 70 Pflegegrad 5. Das ist eine Stufe höher als bei älteren Kindern und Erwachsenen (§ 15 Abs. 7 SGB XI)."
+@@ 773 -2 +0
 -           "Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5."
 -         li
--           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
-+     div.pf-4K-offen.warn role="note"
-+       p data-t="pf.r8.k4Fehlt"
-+         "Bitte oben auswählen, ob im Gutachten bei Nummer 4.K (oder 4.4.0) „ja“ steht. Davon hängt der Pflegegrad ab. Erst danach zeigt SoLo ein Ergebnis."
 @@ 794 -46 +3
 -             "5 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 5 von 10 möglichen Punkten."
 -           div.krit
@@ -2563,15 +2515,6 @@
 +             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 15 möglichen Punkten."
 +           p.muted.small
 +             "Noch keine Bewertung eingetragen."
-@@ 1293 -6 +2
--       div.opt
--         p
--           "Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist."
--         div.btns
--           button#pf-eigen-start.btn.primary
--             "Pflegegrad selbst einschätzen"
-+       p
-+         "Bitte zuerst die fehlenden Bewertungen eintragen."
 === privat 10c: 1 Jahre, 13 Monate
 @@ 87 -1 +1
 -           input#pf-alter ="0"
@@ -2582,6 +2525,161 @@
 @@ 93 -1 +1
 -             "= 0 Jahre und 1 Monat"
 +             "= 1 Jahr und 1 Monat"
+@@ 116 -1 +1
+-           select#pf-4K ="nein"
++           select#pf-4K =""
+@@ 625 -139 +3
+-     h2
+-       "Ergebnis: das sagt das Gutachten"
+-     p
+-       span.big
+-         "Pflegegrad 2"
+-       span.muted
+-         "· 13,75 von 100 Punkten"
+-     div.bar
+-       div.fill
+-       div.mark
+-         span
+-           "PG 2"
+-       div.mark
+-         span
+-           "PG 3"
+-       div.mark
+-         span
+-           "PG 4"
+-       div.mark
+-         span
+-           "PG 5"
+-     p.note.pf-gesamt role="note"
+-       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 13,75. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
+-     p
+-       "Nach den Bewertungen im Gutachten ergeben sich 13,75 von 100 Punkten. Das ist Pflegegrad 2."
+-     p
+-       "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien)."
+-     p
+-       "Das passt zum Pflegegrad im Bescheid."
+-     p
+-       "Bis Pflegegrad 3 fehlen 13,25 Punkte."
+-     p
+-       "Mit Pflegegrad 2 gibt es 347 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
+-     details [zu]
+-       summary
+-         "Punkte je Bereich"
+-       div.tablewrap role="region" aria-label="Punkte je Bereich" tabindex="0"
+-         table.modtab
+-           thead
+-             tr
+-               th
+-                 "Bereich"
+-               th
+-                 "Einstufung"
+-               th.z
+-                 "Punkte"
+-           tbody
+-             tr
+-               td
+-                 "Sich bewegen"
+-               td
+-                 "keine"
+-               td.z
+-                 "0 / 10"
+-             tr
+-               td
+-                 "Verstehen, Erinnern, Sprechen"
+-               td
+-                 "keine"
+-               td.z
+-                 "zählt nicht"
+-             tr
+-               td
+-                 "Verhalten und Gefühle"
+-               td
+-                 "geringe"
+-               td.z
+-                 "3,75 / 15"
+-             tr
+-               td
+-                 "Sich selbst versorgen"
+-               td
+-                 "keine"
+-               td.z
+-                 "0 / 40"
+-             tr
+-               td
+-                 "Umgang mit Krankheit und Behandlung"
+-               td
+-                 "erhebliche"
+-               td.z
+-                 "10 / 20"
+-             tr
+-               td
+-                 "Tagesablauf und Kontakte"
+-               td
+-                 "keine"
+-               td.z
+-                 "0 / 15"
+-     h3
+-       "Was für Pflegegrad 3 fehlt"
+-     p
+-       "Pflegegrad 3 brächte 252,00 € mehr Pflegegeld im Monat."
+-     p
+-       "Dafür müsste sich einiges ändern, zum Beispiel:"
+-     div.opt
+-       strong
+-         "Möglichkeit 1: 5 Bewertungen anders"
+-       ul
+-         li
+-           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
+-     div.opt
+-       strong
+-         "Möglichkeit 2: 5 Bewertungen anders"
+-       ul
+-         li
+-           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+-     div.opt
+-       strong
+-         "Möglichkeit 3: 5 Bewertungen anders"
+-       ul
+-         li
+-           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
+-         li
+-           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+-     p.muted.small
+-       "Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person."
+-     details [zu]
+-       summary
+-         "So rechnet die Pflegekasse"
+-       ul
+-         li
+-           "Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte."
+-         li
+-           "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt."
+-         li
+-           "Ab 12,5 Punkten gibt es Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4 und ab 70 Pflegegrad 5. Das ist eine Stufe höher als bei älteren Kindern und Erwachsenen (§ 15 Abs. 7 SGB XI)."
+-         li
+-           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
++     div.pf-4K-offen.warn role="note"
++       p data-t="pf.r8.k4Fehlt"
++         "Bitte oben auswählen, ob im Gutachten bei Nummer 4.K (oder 4.4.0) „ja“ steht. Davon hängt der Pflegegrad ab. Erst danach zeigt SoLo ein Ergebnis."
+@@ 974 -6 +2
+-       div.opt
+-         p
+-           "Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist."
+-         div.btns
+-           button#pf-eigen-start.btn.primary
+-             "Pflegegrad selbst einschätzen"
++       p
++         "Bitte zuerst die fehlenden Bewertungen eintragen."
 === privat 10c: 1 Jahre, 23 Monate
 @@ 91 -1 +1
 -           input#pf-monate ="13"
@@ -3115,165 +3213,117 @@
 +         div#pf-4K-box
 +           label data-t="pf.r8.k4"
 +             "Gibt es laut Gutachten schwere Probleme beim Essen und Trinken? (Nummer 4.K oder 4.4.0, nur bei Kindern bis 18 Monate)"
-+           select#pf-4K =""
-@@ 622 -154 +3
--     h2
--       "Ergebnis: das sagt das Gutachten"
--     p
--       span.big
++           select#pf-4K ="nein"
+@@ 626 -1 +1
 -         "Pflegegrad 3"
--       span.muted
++         "Pflegegrad 2"
+@@ 628 -1 +1
 -         "· 50 von 100 Punkten"
--     div.bar
--       div.fill
--       div.mark
--         span
++         "· 13,75 von 100 Punkten"
+@@ 633 -3 +0
 -           "PG 1"
 -       div.mark
 -         span
--           "PG 2"
--       div.mark
--         span
--           "PG 3"
--       div.mark
--         span
--           "PG 4"
--       div.mark
--         span
--           "PG 5"
--     p.note.pf-gesamt role="note"
+@@ 647 -1 +1
 -       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 50. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
--     p
++       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 13,75. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
+@@ 649 -1 +1
 -       "Nach den Bewertungen im Gutachten ergeben sich 50 von 100 Punkten. Das ist Pflegegrad 3."
--     p
++       "Nach den Bewertungen im Gutachten ergeben sich 13,75 von 100 Punkten. Das ist Pflegegrad 2."
+@@ 651 -1 +1
 -       "Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bewertet wird nur, was über das Übliche in diesem Alter hinausgeht (§ 15 Abs. 6 SGB XI)."
--     p
++       "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien)."
+@@ 653 -1 +1
 -       "Im Bescheid steht aber nur Pflegegrad 2. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor."
--     p
++       "Das passt zum Pflegegrad im Bescheid."
+@@ 655 -1 +1
 -       "Bis Pflegegrad 4 fehlen 20 Punkte."
--     p
++       "Bis Pflegegrad 3 fehlen 13,25 Punkte."
+@@ 657 -1 +1
 -       "Mit Pflegegrad 3 gibt es 599 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
--     details [zu]
--       summary
--         "Punkte je Bereich"
--       div.tablewrap role="region" aria-label="Punkte je Bereich" tabindex="0"
--         table.modtab
--           thead
--             tr
--               th
--                 "Bereich"
--               th
--                 "Einstufung"
--               th.z
--                 "Punkte"
--           tbody
--             tr
--               td
--                 "Sich bewegen"
--               td
++       "Mit Pflegegrad 2 gibt es 347 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
+@@ 676 -1 +1
 -                 "erhebliche"
--               td.z
++                 "keine"
+@@ 678 -1 +1
 -                 "5 / 10"
--             tr
--               td
--                 "Verstehen, Erinnern, Sprechen"
--               td
++                 "0 / 10"
+@@ 683 -1 +1
 -                 "erhebliche"
--               td.z
++                 "keine"
+@@ 685 -1 +1
 -                 "7,5 / 15"
--             tr
--               td
--                 "Verhalten und Gefühle"
--               td
--                 "geringe"
--               td.z
++                 "zählt nicht"
+@@ 692 -1 +1
 -                 "zählt nicht"
--             tr
--               td
--                 "Sich selbst versorgen"
--               td
++                 "3,75 / 15"
+@@ 697 -1 +1
 -                 "erhebliche"
--               td.z
++                 "keine"
+@@ 699 -1 +1
 -                 "20 / 40"
--             tr
--               td
--                 "Umgang mit Krankheit und Behandlung"
--               td
++                 "0 / 40"
+@@ 711 -1 +1
 -                 "erhebliche"
--               td.z
--                 "10 / 20"
--             tr
--               td
--                 "Tagesablauf und Kontakte"
--               td
--                 "erhebliche"
--               td.z
++                 "keine"
+@@ 713 -1 +1
 -                 "7,5 / 15"
--     h3
++                 "0 / 15"
+@@ 715 -1 +1
 -       "Was für Pflegegrad 4 fehlt"
--     p
++       "Was für Pflegegrad 3 fehlt"
+@@ 717 -1 +1
 -       "Pflegegrad 4 brächte 201,00 € mehr Pflegegeld im Monat."
--     p
--       "Dafür müsste sich einiges ändern, zum Beispiel:"
--     div.opt
--       strong
++       "Pflegegrad 3 brächte 252,00 € mehr Pflegegeld im Monat."
+@@ 722 -1 +1
 -         "Möglichkeit 1: 6 Bewertungen anders"
--       ul
--         li
--           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
--         li
++         "Möglichkeit 1: 5 Bewertungen anders"
+@@ 727 -1 +1
 -           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
--         li
++           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
+@@ 729 -3 +1
 -           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
 -       button.btn
 -         "Für den Widerspruch übernehmen"
--     div.opt
--       strong
++           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
+@@ 734 -1 +1
 -         "Möglichkeit 2: 6 Bewertungen anders"
--       ul
--         li
++         "Möglichkeit 2: 5 Bewertungen anders"
+@@ 737 -1 +1
 -           "Sich im Bett drehen und aufsetzen: „schafft es meistens allein“ statt „schafft es allein“"
--         li
++           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
+@@ 739 -2 +0
 -           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
 -         li
--           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
--         li
+@@ 743 -3 +1
 -           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
 -         li
 -           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
--     div.opt
--       strong
++           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+@@ 748 -1 +1
 -         "Möglichkeit 3: 6 Bewertungen anders"
--       ul
--         li
++         "Möglichkeit 3: 5 Bewertungen anders"
+@@ 751 -1 +1
 -           "Sich im Bett drehen und aufsetzen: „schafft es meistens allein“ statt „schafft es allein“"
--         li
++           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
+@@ 753 -1 +1
 -           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
--         li
++           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
+@@ 755 -2 +0
 -           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
 -         li
--           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+@@ 758 -2 +0
 -         li
 -           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
--     p.muted.small
--       "Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person."
--     details [zu]
--       summary
--         "So rechnet die Pflegekasse"
--       ul
--         li
--           "Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte."
--         li
+@@ 769 -1 +1
 -           "Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten."
--         li
++           "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt."
+@@ 771 -1 +1
 -           "Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere."
--         li
++           "Ab 12,5 Punkten gibt es Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4 und ab 70 Pflegegrad 5. Das ist eine Stufe höher als bei älteren Kindern und Erwachsenen (§ 15 Abs. 7 SGB XI)."
+@@ 773 -2 +0
 -           "Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5."
 -         li
--           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
-+     div.pf-4K-offen.warn role="note"
-+       p data-t="pf.r8.k4Fehlt"
-+         "Bitte oben auswählen, ob im Gutachten bei Nummer 4.K (oder 4.4.0) „ja“ steht. Davon hängt der Pflegegrad ab. Erst danach zeigt SoLo ein Ergebnis."
 @@ 794 -46 +3
 -             "5 Punkte. Das gilt als erhebliche Beeinträchtigung und bringt 5 von 10 möglichen Punkten."
 -           div.krit
@@ -3612,15 +3662,6 @@
 +             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 15 möglichen Punkten."
 +           p.muted.small
 +             "Noch keine Bewertung eingetragen."
-@@ 1293 -6 +2
--       div.opt
--         p
--           "Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist."
--         div.btns
--           button#pf-eigen-start.btn.primary
--             "Pflegegrad selbst einschätzen"
-+       p
-+         "Bitte zuerst die fehlenden Bewertungen eintragen."
 === privat 10c: 1 Jahre, leer Monate
 @@ 87 -1 +1
 -           input#pf-alter ="0"
@@ -3631,169 +3672,125 @@
 @@ 93 -1 +1
 -             "= 0 Jahre und 0 Monate"
 +             "Bitte das Alter in Monaten eintragen: Bei 1 Jahr ist nicht klar, ob das Kind schon 18 Monate alt ist."
-@@ 625 -3 +158
--     div.pf-4K-offen.warn role="note"
--       p data-t="pf.r8.k4Fehlt"
--         "Bitte oben auswählen, ob im Gutachten bei Nummer 4.K (oder 4.4.0) „ja“ steht. Davon hängt der Pflegegrad ab. Erst danach zeigt SoLo ein Ergebnis."
-+     h2
-+       "Ergebnis: das sagt das Gutachten"
-+     p
-+       span.big
+@@ 116 -1 +1
+-           select#pf-4K ="nein"
++           select#pf-4K =""
+@@ 629 -1 +1
+-         "Pflegegrad 2"
 +         "Pflegegrad 3 oder Pflegegrad 2 (möglich)"
-+       span.muted
+@@ 631 -1 +1
+-         "· 13,75 von 100 Punkten"
 +         "· 50 von 100 Punkten"
-+     div.bar
-+       div.fill
-+       div.mark
-+         span
+@@ 636 -0 +3
 +           "PG 1"
 +       div.mark
 +         span
-+           "PG 2"
-+       div.mark
-+         span
-+           "PG 3"
-+       div.mark
-+         span
-+           "PG 4"
-+       div.mark
-+         span
-+           "PG 5"
+@@ 646 -0 +2
 +     p.pf-alter-offen.warn role="note"
 +       "Bitte das Alter in Monaten eintragen: Bei 1 Jahr ist nicht klar, ob das Kind schon 18 Monate alt ist. Bei einem Kind bis 18 Monate wäre Pflegegrad 2 möglich, bei einem älteren Kind Pflegegrad 3."
-+     p.note.pf-gesamt role="note"
+@@ 647 -1 +1
+-       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 13,75. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
 +       "Im Gutachten steht als Gesamtpunktzahl: 38,75. SoLo kommt mit den eingetragenen Bewertungen auf 50. Die Zahlen sind verschieden. Das kann am Lesen liegen oder an der Rechnung im Gutachten. Bitte jede Bewertung mit dem Gutachten vergleichen. Bleibt der Unterschied, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad ändert, steht nicht fest."
-+     p
+@@ 649 -1 +1
+-       "Nach den Bewertungen im Gutachten ergeben sich 13,75 von 100 Punkten. Das ist Pflegegrad 2."
 +       "Bitte das Alter in Monaten eintragen: Bei 1 Jahr ist nicht klar, ob das Kind schon 18 Monate alt ist. Bei einem Kind bis 18 Monate wäre Pflegegrad 2 möglich, bei einem älteren Kind Pflegegrad 3."
-+     p
+@@ 651 -1 +1
+-       "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt. Der Pflegegrad ist dann eine Stufe höher, als die Punkte allein ergeben würden (§ 15 Abs. 7 SGB XI, Begutachtungs-Richtlinien)."
 +       "Nach den Bewertungen im Gutachten ergeben sich 50 von 100 Punkten. Das ist Pflegegrad 3."
-+     p
+@@ 653 -1 +1
+-       "Das passt zum Pflegegrad im Bescheid."
 +       "Bei Kindern vergleicht der Gutachter mit gesunden Kindern im gleichen Alter. Bewertet wird nur, was über das Übliche in diesem Alter hinausgeht (§ 15 Abs. 6 SGB XI)."
-+     p
+@@ 655 -1 +1
+-       "Bis Pflegegrad 3 fehlen 13,25 Punkte."
 +       "Im Bescheid steht aber nur Pflegegrad 2. Bitte jede Bewertung mit dem Gutachten vergleichen: Passt alles, liegt ein Rechenfehler vor."
-+     p
+@@ 657 -1 +3
+-       "Mit Pflegegrad 2 gibt es 347 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
 +       "Bis Pflegegrad 4 fehlen 20 Punkte."
 +     p
 +       "Mit Pflegegrad 3 gibt es 599 € Pflegegeld im Monat, wenn Angehörige pflegen, und dazu 131 € Entlastungsbetrag."
-+     details [zu]
-+       summary
-+         "Punkte je Bereich"
-+       div.tablewrap role="region" aria-label="Punkte je Bereich" tabindex="0"
-+         table.modtab
-+           thead
-+             tr
-+               th
-+                 "Bereich"
-+               th
-+                 "Einstufung"
-+               th.z
-+                 "Punkte"
-+           tbody
-+             tr
-+               td
-+                 "Sich bewegen"
-+               td
+@@ 676 -1 +1
+-                 "keine"
 +                 "erhebliche"
-+               td.z
+@@ 678 -1 +1
+-                 "0 / 10"
 +                 "5 / 10"
-+             tr
-+               td
-+                 "Verstehen, Erinnern, Sprechen"
-+               td
+@@ 683 -1 +1
+-                 "keine"
 +                 "erhebliche"
-+               td.z
+@@ 685 -1 +1
+-                 "zählt nicht"
 +                 "7,5 / 15"
-+             tr
-+               td
-+                 "Verhalten und Gefühle"
-+               td
-+                 "geringe"
-+               td.z
+@@ 692 -1 +1
+-                 "3,75 / 15"
 +                 "zählt nicht"
-+             tr
-+               td
-+                 "Sich selbst versorgen"
-+               td
+@@ 697 -1 +1
+-                 "keine"
 +                 "erhebliche"
-+               td.z
+@@ 699 -1 +1
+-                 "0 / 40"
 +                 "20 / 40"
-+             tr
-+               td
-+                 "Umgang mit Krankheit und Behandlung"
-+               td
+@@ 711 -1 +1
+-                 "keine"
 +                 "erhebliche"
-+               td.z
-+                 "10 / 20"
-+             tr
-+               td
-+                 "Tagesablauf und Kontakte"
-+               td
-+                 "erhebliche"
-+               td.z
+@@ 713 -1 +1
+-                 "0 / 15"
 +                 "7,5 / 15"
-+     h3
+@@ 715 -1 +1
+-       "Was für Pflegegrad 3 fehlt"
 +       "Was für Pflegegrad 4 fehlt"
-+     p
+@@ 717 -1 +1
+-       "Pflegegrad 3 brächte 252,00 € mehr Pflegegeld im Monat."
 +       "Pflegegrad 4 brächte 201,00 € mehr Pflegegeld im Monat."
-+     p
-+       "Dafür müsste sich einiges ändern, zum Beispiel:"
-+     div.opt
-+       strong
+@@ 722 -1 +1
+-         "Möglichkeit 1: 5 Bewertungen anders"
 +         "Möglichkeit 1: 6 Bewertungen anders"
-+       ul
-+         li
-+           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
-+         li
+@@ 727 -1 +1
+-           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
 +           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
-+         li
+@@ 729 -1 +3
+-           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
 +           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
 +       button.btn
 +         "Für den Widerspruch übernehmen"
-+     div.opt
-+       strong
+@@ 732 -1 +1
+-         "Möglichkeit 2: 5 Bewertungen anders"
 +         "Möglichkeit 2: 6 Bewertungen anders"
-+       ul
-+         li
+@@ 735 -1 +1
+-           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
 +           "Sich im Bett drehen und aufsetzen: „schafft es meistens allein“ statt „schafft es allein“"
-+         li
+@@ 737 -0 +2
 +           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
 +         li
-+           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
-+         li
+@@ 739 -1 +3
+-           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
 +           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
 +         li
 +           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
-+     div.opt
-+       strong
+@@ 742 -1 +1
+-         "Möglichkeit 3: 5 Bewertungen anders"
 +         "Möglichkeit 3: 6 Bewertungen anders"
-+       ul
-+         li
+@@ 745 -1 +1
+-           "Ziellos umherlaufen, nicht still sitzen können, weglaufen wollen: „jeden Tag“ statt „nie oder fast nie“"
 +           "Sich im Bett drehen und aufsetzen: „schafft es meistens allein“ statt „schafft es allein“"
-+         li
+@@ 747 -1 +1
+-           "Umgang mit Krankheit: öfter Hilfe bei Wunden, Stoma, Katheter oder Übungen zu Hause, als im Gutachten steht"
 +           "Das Essen zum Mund führen und essen: „schafft nur einen kleinen Teil allein“ statt „schafft es allein“"
-+         li
+@@ 749 -0 +2
 +           "Umgang mit Krankheit: öfter Hilfe bei Medikamente, Spritzen, Messen oder Hilfsmittel, als im Gutachten steht"
 +         li
-+           "Umgang mit Krankheit: öfter Hilfe bei Arztbesuchen oder aufwendigen Behandlungen, als im Gutachten steht"
+@@ 750 -0 +2
 +         li
 +           "Den Tag einteilen und mit Änderungen zurechtkommen: „schafft es gar nicht allein“ statt „schafft nur einen kleinen Teil allein“"
-+     p.muted.small
-+       "Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person."
-+     details [zu]
-+       summary
-+         "So rechnet die Pflegekasse"
-+       ul
-+         li
-+           "Der Gutachter bewertet in sechs Bereichen, wie selbständig die Person ist. Jede Bewertung bringt Punkte."
-+         li
+@@ 759 -1 +1
+-           "Bei Kindern bis 18 Monate zählen nur die Bereiche Verhalten und Umgang mit Krankheit und Therapie sowie die Frage, ob es große Probleme beim Essen und Trinken gibt."
 +           "Die Punkte jedes Bereichs werden umgerechnet und gewichtet. Am meisten zählt „Sich selbst versorgen“ mit bis zu 40 Punkten."
-+         li
+@@ 761 -1 +1
+-           "Ab 12,5 Punkten gibt es Pflegegrad 2, ab 27 Pflegegrad 3, ab 47,5 Pflegegrad 4 und ab 70 Pflegegrad 5. Das ist eine Stufe höher als bei älteren Kindern und Erwachsenen (§ 15 Abs. 7 SGB XI)."
 +           "Von den Bereichen „Verstehen, Erinnern, Sprechen“ und „Verhalten und Gefühle“ zählt nur der höhere."
-+         li
+@@ 763 -0 +2
 +           "Zusammen sind höchstens 100 Punkte möglich. Ab 12,5 Punkten gibt es Pflegegrad 1, ab 27 Pflegegrad 2, ab 47,5 Pflegegrad 3, ab 70 Pflegegrad 4 und ab 90 Pflegegrad 5."
 +         li
-+           "Punkte ändern sich nur an bestimmten Grenzen. Deshalb kann schon eine einzige andere Bewertung einen ganzen Pflegegrad ausmachen, oder auch gar nichts."
-@@ 646 -3 +46
+@@ 782 -3 +46
 -             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 10 möglichen Punkten."
 -           p.muted.small
 -             "Noch keine Bewertung eingetragen."
@@ -3843,7 +3840,7 @@
 +               "Im Gutachten: „unselbständig“"
 +             p
 +               "Das schafft die Person gar nicht allein. Jemand muss alles übernehmen."
-@@ 653 -3 +100
+@@ 789 -3 +100
 -             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 15 möglichen Punkten. Zählt nicht, weil der Bereich „Verhalten und Gefühle“ höher ist. Es zählt nur der höhere von beiden."
 -           p.muted.small
 -             "Noch keine Bewertung eingetragen."
@@ -3947,10 +3944,10 @@
 +               "Im Gutachten: „Fähigkeit vorhanden/unbeeinträchtigt“"
 +             p
 +               "Das klappt ohne Probleme."
-@@ 660 -1 +1
+@@ 796 -1 +1
 -             "2 Punkte. Das gilt als geringe Beeinträchtigung und bringt 3,75 von 15 möglichen Punkten. Von den Bereichen „Verstehen“ und „Verhalten“ zählt nur der höhere, hier dieser."
 +             "2 Punkte. Das gilt als geringe Beeinträchtigung und bringt 3,75 von 15 möglichen Punkten. Zählt nicht, weil der Bereich „Verstehen, Erinnern, Sprechen“ höher ist. Es zählt nur der höhere von beiden."
-@@ 782 -3 +118
+@@ 918 -3 +118
 -             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 40 möglichen Punkten."
 -           p.muted.small
 -             "Noch keine Bewertung eingetragen."
@@ -4072,7 +4069,7 @@
 +               "Im Gutachten: „entfällt“"
 +             p
 +               "Keine Ernährung über Sonde oder Infusion nötig, oder die Person macht es selbst."
-@@ 801 -3 +55
+@@ 937 -3 +55
 -             "0 Punkte. Das gilt als keine Beeinträchtigung und bringt 0 von 15 möglichen Punkten."
 -           p.muted.small
 -             "Noch keine Bewertung eingetragen."
@@ -4131,15 +4128,6 @@
 +               "Im Gutachten: „überwiegend selbständig“"
 +             p
 +               "Das schafft die Person meistens allein. Sie braucht nur ab und zu Hilfe, zum Beispiel Erinnern, Bereitlegen oder kurzes Stützen."
-@@ 838 -2 +6
--       p
--         "Bitte zuerst die fehlenden Bewertungen eintragen."
-+       div.opt
-+         p
-+           "Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist."
-+         div.btns
-+           button#pf-eigen-start.btn.primary
-+             "Pflegegrad selbst einschätzen"
 === privat 10c: 0 Jahre, 12 Monate
 @@ 87 -1 +1
 -           input#pf-alter ="1"
@@ -4151,6 +4139,9 @@
 +           input#pf-monate ="12"
 +           p#pf-monate-text.pp-fehlt-hinweis.small aria-live="polite"
 +             "Jahre und Monate passen nicht zusammen. Bitte das Alter in Monaten insgesamt eintragen (zum Beispiel 1 Jahr und 8 Monate = 20 Monate)."
+@@ 116 -1 +1
+-           select#pf-4K =""
++           select#pf-4K ="nein"
 @@ 650 -1 +1
 -       "Bitte das Alter in Monaten eintragen: Bei 1 Jahr ist nicht klar, ob das Kind schon 18 Monate alt ist. Bei einem Kind bis 18 Monate wäre Pflegegrad 2 möglich, bei einem älteren Kind Pflegegrad 3."
 +       "Jahre und Monate passen nicht zusammen. Bitte das Alter in Monaten insgesamt eintragen (zum Beispiel 1 Jahr und 8 Monate = 20 Monate). Bei einem Kind bis 18 Monate wäre Pflegegrad 2 möglich, bei einem älteren Kind Pflegegrad 3."
@@ -4175,7 +4166,7 @@
 -         div#pf-4K-box
 -           label data-t="pf.r8.k4"
 -             "Gibt es laut Gutachten schwere Probleme beim Essen und Trinken? (Nummer 4.K oder 4.4.0, nur bei Kindern bis 18 Monate)"
--           select#pf-4K =""
+-           select#pf-4K ="nein"
 +         div#pf-4K-box [versteckt]
 @@ 411 -1 +1
 -             select#pf-4.12 ="0"

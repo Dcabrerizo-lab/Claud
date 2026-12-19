@@ -36,6 +36,7 @@
  "kto.ui.sonder": "Il y a probablement un paiement exceptionnel (par exemple prime de Noël ou prime de vacances). Indique le montant d'un mois normal.",
  "kto.ui.mehrfach": "Il y a eu plusieurs paiements dans un même mois. SoLo les a additionnés. Vérifie s'il s'agit bien du montant pour un mois.",
  "kto.ui.schwankt": "Les montants sont différents. Ne compte pas les paiements uniques (par exemple la prime de Noël).",
+ "kto.ui.einMonat": "Est-ce le montant pour exactement un mois ? Ce n’était pas clair. S’il couvre plusieurs mois, une partie du mois ou s’il est unique, saisis le montant d’un mois normal.",
  "kto.ui.nichtJeden": "Pas versé chaque mois. Peut-être un montant pour plusieurs mois ou un paiement unique. À vérifier.",
  "kto.ui.ohneDatum": "Aucune date reconnue. SoLo a additionné les montants. Vérifie s'il s'agit bien du montant pour un mois.",
  "kto.ui.richtung": "Impossible de savoir avec certitude s'il s'agit d'une entrée ou d'une dépense.",
