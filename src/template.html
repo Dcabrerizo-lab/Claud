@@ -1093,7 +1093,7 @@
   /* Ausfüllhilfe (src/ausfuellhilfe.js, Plan Punkt 9): Blatt über der Antragsmappe, Karten je Abschnitt, Werte mit Kopier-Knopf */
   #afh { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
   #afh[hidden] { display: none; }
-  .afh-inhalt { display: grid; gap: 12px; min-width: 0; }
+  .afh-inhalt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; overflow-wrap: anywhere; } /* lange Wörter wie „(Grundsicherungsgeld)“ in großer Schrift (Zufallstest 19.12.2026) */
   .afh-inhalt h2, .afh-inhalt h3, .afh-inhalt p { margin: 0; }
   .afh-liste { margin: 0; padding-inline-start: 1.2em; display: grid; gap: 6px; }
   .afh-abschnitt > summary { cursor: pointer; display: grid; gap: 2px; font-weight: 600; min-height: 44px; align-content: center; }

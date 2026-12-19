@@ -370,10 +370,29 @@
     if (!k) { k = h('div', { class: 'card pf-eigen-oben', id: 'pf-eigen-oben', hidden: true }); $('pf-form').insertAdjacentElement('afterend', k); }
     k.replaceChildren(); k.hidden = !eigen;
     if (!eigen) return;
-    const r = P.rechne(eigen);
-    k.append(h('p', {}, h('strong', { text: r.pg ? `Deine Einschätzung in SoLo: Pflegegrad ${r.pg}` : 'Deine Einschätzung in SoLo: kein Pflegegrad' }), h('span', { class: 'muted', text: ` · ${zahl(r.gesamt)} von 100 Punkten` })),
-      h('p', { class: 'small', text: 'Trage darunter die Werte aus dem Gutachten ein, Bereich für Bereich. SoLo zeigt dann jede Bewertung, die im Gutachten niedriger ist.' }));
+    const r = P.rechne(eigenJetzt()), alt = pfRechtFehlt() && pfArt() !== 'hoeher' ? P.rechne(Object.assign({}, eigen, { recht27: false })) : r;
+    if (alt.pg !== r.pg) {
+      const pgT = (x) => (x ? `Pflegegrad ${x}` : 'kein Pflegegrad');
+      k.append(h('p', {}, h('strong', { text: 'Eigene Einschätzung in SoLo' })), h('p', { text: `Antrag ab 1. Januar 2027: möglich ist ${pgT(r.pg)}.` }), h('p', { text: `Antrag bis 31. Dezember 2026: möglich ist ${pgT(alt.pg)}.` }));
+    } else k.append(h('p', {}, h('strong', { text: r.pg ? `Deine Einschätzung in SoLo: Pflegegrad ${r.pg}` : 'Deine Einschätzung in SoLo: kein Pflegegrad' }), h('span', { class: 'muted', text: ` · ${zahl(r.gesamt)} von 100 Punkten` })));
+    k.append(h('p', { class: 'small', text: 'Trage darunter die Werte aus dem Gutachten ein, Bereich für Bereich. SoLo zeigt dann jede Bewertung, die im Gutachten niedriger ist.' }));
   }
+  // Punktgrenzen ab 2027 (BR-Drs. 727/26): Es zählt der Tag des Antrags, bei Wiederholungsbegutachtungen der Tag der Begutachtung (§ 142b Abs. 1
+  // SGB XI). Bescheid von vor 2027: sicher altes Recht. Sonst fragt SoLo (pfRechtOffen). true = neues Recht.
+  const pf27 = () => !!Rules.pf27 && Rules.pf27();
+  function pfRecht() {
+    if (!pf27()) return false;
+    const w = $('pf-recht').value, d = $('pf-datum').value;
+    if (isoGut(d) && d < '2027-01-01') return false;
+    return w ? w === 'neu' : true;
+  }
+  function pfRechtOffen(g) {
+    // Immer fragen, nicht nur bei anderem Ergebnis des Gutachtens: auch die eigene Einschätzung und das Ziel im Schreiben hängen daran (Opus-Prüfung 19.12.2026)
+    return pfRechtFehlt() && pfEingetragen(g);
+  }
+  const pfRechtFehlt = () => pf27() && !$('pf-recht').value && pfRecht();
+  // Vergleich mit dem Gutachten nach demselben Recht; Höherstufung ist ein neuer Antrag: heutiges Recht
+  const eigenJetzt = () => Object.assign({}, eigen, { recht27: pfArt() === 'hoeher' ? pf27() : pfRecht() });
   function lesePflege() {
     const stufen = {};
     for (const k of P.KRITERIEN) { const v = $('pf-' + k.id).value; if (v !== '') stufen[k.id] = +v; }
@@ -381,7 +400,7 @@
     for (const [id] of P.M5A.concat(P.M5B)) m5[id] = { tag: $(`pf-${id}-tag`).value, woche: $(`pf-${id}-woche`).value, monat: $(`pf-${id}-monat`).value };
     for (const [id] of P.M5C) m5[id] = { woche: $(`pf-${id}-woche`).value, monat: $(`pf-${id}-monat`).value, taeglich: id === '5.12' && $('pf-5.12-taeglich').checked };
     m5['5.16'] = +$('pf-5.16').value;
-    return { stufen, m5, inkontinenz: { harn: $('pf-harn').checked, stuhl: $('pf-stuhl').checked }, alterJahre: $('pf-alter').value, alterMonate: $('pf-monate').value, pgBescheid: $('pf-pgb').value };
+    return { recht27: pfRecht(), stufen, m5, inkontinenz: { harn: $('pf-harn').checked, stuhl: $('pf-stuhl').checked }, alterJahre: $('pf-alter').value, alterMonate: $('pf-monate').value, pgBescheid: $('pf-pgb').value };
   }
   function setzePflege(g) {
     moduleBereit();
@@ -406,7 +425,7 @@
   // Kinder bis 18 Monate: Marken PG 2 … PG 5 ab 12,5 … 70 (P.grenzen, Fable-Nachprüfung 14.12.2026)
   function leiste(gesamt, saeugling) {
     const bar = h('div', { class: 'bar', 'aria-hidden': 'true' }, h('div', { class: 'fill', style: `width:${Math.min(100, gesamt)}%` }));
-    P.grenzen(saeugling).forEach((x) => bar.append(h('div', { class: 'mark', style: `left:${x.ab}%` }, h('span', { text: `PG ${x.pg}` }))));
+    P.grenzen(saeugling, pfRecht()).forEach((x) => bar.append(h('div', { class: 'mark', style: `left:${x.ab}%` }, h('span', { text: `PG ${x.pg}` }))));
     return bar;
   }
   // SoLo Pflege & Rente: Teil „Widerspruch oder Höherstufung“ zum Aufklappen (Verkaufsreife-Prüfung Pflege 05.12.2026: 559 Wörter auf der Seite
@@ -422,7 +441,7 @@
   function zeigePflege() {
     moduleBereit(); pfWidKompakt(); pfAlterAbw(); // Hinweis Alter Einschätzung ↔ Gutachten (F5), auch nach Sprachwechsel
     const g = lesePflege(), r = P.rechne(g), box = $('pf-erg');
-    $('pf-monate-box').hidden = !(g.alterJahre !== '' && +g.alterJahre < 2);
+    $('pf-monate-box').hidden = !(g.alterJahre !== '' && +g.alterJahre < 2); $('pf-recht-box').hidden = !pf27() || (isoGut($('pf-datum').value) && $('pf-datum').value < '2027-01-01');
     // Alter in Monaten insgesamt: Anzeige „= 1 Jahr und 8 Monate“ bzw. Hinweis bei Widerspruch (Fehlerart „Alter widersprüchlich/mehrdeutig“, 13.12.2026)
     { const al = P.alterAus(g), m = g.alterMonate === '' ? null : Math.round(+g.alterMonate), mt = $('pf-monate-text');
       if (mt) { mt.classList.toggle('pp-fehlt-hinweis', al.offen === 'widerspruch'); mt.textContent = al.offen === 'widerspruch' ? P.ALTER_OFFEN.widerspruch : al.offen === 'unklar' ? P.ALTER_OFFEN.unklar : m != null && m >= 0 && m <= 23 && $('pf-monate-box').hidden === false ? `= ${Math.floor(m / 12)} ${Math.floor(m / 12) === 1 ? 'Jahr' : 'Jahre'} und ${m % 12} ${m % 12 === 1 ? 'Monat' : 'Monate'}` : ''; } }
@@ -463,7 +482,7 @@
       });
       box.append(h('p', { class: 'small muted', text: 'Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person.' }));
     }
-    box.append(h('details', {}, h('summary', { text: 'So rechnet die Pflegekasse' }), h('ul', {}, P.soGehts(r.saeugling).map((t) => h('li', { text: t })))));
+    box.append(h('details', {}, h('summary', { text: 'So rechnet die Pflegekasse' }), h('ul', {}, P.soGehts(r.saeugling, r.recht27).map((t) => h('li', { text: t })))));
     zeigeErklaerung(g, r);
     zeigeVergleich(g, r);
   }
@@ -517,6 +536,11 @@
   // Hinweise auf offene Stellen ins Ergebnisfeld. true = Ergebnis bleibt gesperrt
   function pfOffen(box, g, r, luecken) {
     let offen = false;
+    if (pfRechtOffen(g)) {
+      offen = true;
+      box.append(h('div', { class: 'warn pf-recht-offen', role: 'note' }, h('h2', { text: 'Wann wurde der Antrag gestellt?' }),
+        h('p', { text: 'Seit Januar 2027 gelten neue Punktgrenzen. Für Anträge bis 31. Dezember 2026 zählen noch die alten Grenzen (§ 142b SGB XI). Bitte oben auswählen, erst danach zeigt SoLo ein Ergebnis.' })));
+    }
     if (luecken.length) {
       offen = true;
       const jeBereich = [1, 2, 3, 4, 6].map((m) => [m, luecken.filter((k) => k.m === m)]).filter((x) => x[1].length);
@@ -640,7 +664,7 @@
   // Von den Bereichen 2 und 3 zählt nur der höhere (§ 15 Abs. 3 SGB XI); ein Bereich, der nicht zählt, geht mit 0 in den Unterschied ein. Keine eigenen Zahlen.
   function vergleichTabelle(g, r, box) {
     if (!eigen || !Object.keys(g.stufen).length) return;
-    const re = P.rechne(eigen);
+    const re = P.rechne(eigenJetzt());
     const zaehlt = (x, m) => !(m === 2 || m === 3) || x.zaehlt23 === m;
     const wert = (x, m) => (zaehlt(x, m) ? x.module[m].gewichtet : 0);
     const r2 = (x) => Math.round(x * 100) / 100;
@@ -669,7 +693,7 @@
   // Für den Widerspruch: Module, in denen das Gutachten weniger gewichtete Punkte gibt als die eigene Einschätzung (gleiche Rechnung wie
   // vergleichTabelle: pflege.js, § 15 SGB XI mit Anlage 2; von den Modulen 2 und 3 zählt nur der höhere). null: kein Modul niedriger.
   function modulAbweichung(g, r) {
-    const re = P.rechne(eigen), z2 = (x) => zahl(Math.round(x * 100) / 100);
+    const re = P.rechne(eigenJetzt()), z2 = (x) => zahl(Math.round(x * 100) / 100);
     const wert = (x, m) => (!(m === 2 || m === 3) || x.zaehlt23 === m ? x.module[m].gewichtet : 0);
     const module = [1, 2, 3, 4, 5, 6].filter((m) => wert(re, m) - wert(r, m) > 1e-9).map((m) => ({ modul: m, name: P.MODUL[m].name, gutachten: z2(wert(r, m)), eigen: z2(wert(re, m)) }));
     return module.length ? { module, gesamt: { gutachten: z2(r.gesamt), eigen: z2(re.gesamt) } } : null;
@@ -683,7 +707,7 @@
       info.append(h('div', { class: 'opt' }, h('p', { text: 'Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist.' }),
         start ? h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-eigen-start', onclick: () => start() }, 'Pflegegrad selbst einschätzen')) : null));
     } else {
-      const re = P.rechne(eigen), { ab, fehlt } = abweichungen(g, r.kind, r.saeugling);
+      const re = P.rechne(eigenJetzt()), { ab, fehlt } = abweichungen(g, r.kind, r.saeugling);
       const satz = [`Deine Einschätzung: ${re.pg ? 'Pflegegrad ' + re.pg : 'kein Pflegegrad'} (${zahl(re.gesamt)} Punkte).`];
       if (eingetragen) satz.push(`Gutachten: ${r.pg ? 'Pflegegrad ' + r.pg : 'kein Pflegegrad'} (${zahl(r.gesamt)} Punkte).`);
       satz.push(!eingetragen ? 'Trage oben die Bewertungen aus dem Gutachten ein oder scanne es, dann erscheinen die Abweichungen hier.' : ab.length ? `Bei ${ab.length} ${ab.length === 1 ? 'Frage' : 'Fragen'} ist das Gutachten niedriger als deine Einschätzung.` : 'Bei keiner Frage ist das Gutachten niedriger als deine Einschätzung.');
@@ -808,7 +832,7 @@
     if (erkOffen.pf) { $('pf-frist').textContent = erkWarte(); return; }
     const g = lesePflege(), r = P.rechne(g), hoch = pfArt() === 'hoeher';
     // Gutachten unvollständig (Lücke beim Einlesen oder von Hand, Bereich 5 ungeprüft): keine Begründung aus Punkten, nur fristwahrend (Fund C)
-    const unvollstaendig = !hoch && pfEingetragen(g) && (pfLuecken(r, g).length > 0 || (pfImport && !pfM5Ok));
+    const unvollstaendig = !hoch && pfEingetragen(g) && (pfRechtOffen(g) || pfLuecken(r, g).length > 0 || (pfImport && !pfM5Ok));
     const gewaehlt = unvollstaendig ? [] : [...$('pf-wid-liste').children].filter((z) => z.querySelector('.pw-mit').checked && z.dataset.id);
     const textKarten = gewaehlt.filter((z) => z.dataset.typ);
     const auswahl = gewaehlt.filter((z) => !z.dataset.typ).map((z) => { const id = z.dataset.id, sel = z.querySelectorAll('select'); return { id, stufeIst: +(g.stufen[id] || 0), stufeSoll: +sel[sel.length - 1].value, alltag: z.querySelector('textarea').value }; }).filter((x) => x.stufeSoll > x.stufeIst);
@@ -819,6 +843,7 @@
       else if (eigen && z.dataset.id === '5.16') neu.m5['5.16'] = eigen.m5 && eigen.m5['5.16'] != null ? eigen.m5['5.16'] : eigen.stufen['5.16'];
     }
     const zusatz = textKarten.map((z) => { const a = z.querySelector('textarea').value.trim(); return hoch ? `${z.dataset.titel}: bei der letzten Begutachtung ${z.dataset.ist}, heute ${z.dataset.soll}. ${a || '[Bitte beschreiben, was sich verändert hat und seit wann.]'}` : `${z.dataset.titel}: im Gutachten ${z.dataset.ist}, tatsächlich ${z.dataset.soll}. ${a || '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`; });
+    if (hoch) neu.recht27 = pf27(); // Höherstufung ist ein neuer Antrag: ab 2027 neue Punktgrenzen
     const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : r.pg, privat = pfPrivat();
     const absender = { name: $('pf-name').value.trim(), strasse: $('pf-anschrift').value.trim(), ort: $('pf-ort').value.trim() }, stelle = { name: $('pf-kasse').value.trim() };
     const vertreten = pfVertretung() ? { person: $('pf-gepflegt').value.trim() } : null; // Brief „im Namen von …“, Anlage Vollmacht
@@ -1091,7 +1116,7 @@ Ergebnis: Pflegegrad 2`;
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
     box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
-  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
+  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
   function privatErgebnis(box, r, p) {
     berWeg(p);
     const ab = abweichend(r);
@@ -1278,6 +1303,23 @@ Ergebnis: Pflegegrad 2`;
     });
     $('wg-mitglieder').append(tr);
   }
+  // Mietenstufe aus dem Check: Für Bescheide mit Datum vor 2027 gilt die alte Stufe des Orts (§ 41 Abs. 2 WoGG; Fund F3, 19.12.2026).
+  // Selbst geänderte Stufe bleibt stehen.
+  let wgStufen = null;
+  const wgStufeSoll = () => { const d = $('wg-datum').value; return isoGut(d) && +d.slice(0, 4) < 2027 ? wgStufen.alt : wgStufen.neu; }; // alte Stufe unbekannt: Feld leer („Bitte wählen“), nie die neue
+  function wgStufeSetzen() {
+    if (!wgStufen) return;
+    const s = $('wg-stufe'); if (wgStufen.hand) return;
+    const v = wgStufeSoll(); if (s.querySelector(`option[value="${v}"]`)) s.value = v;
+  }
+  $('wg-stufe').addEventListener('change', () => { if (wgStufen) wgStufen.hand = true; });
+  for (const a of ['input', 'change']) $('wg-datum').addEventListener(a, () => wgStufeSetzen());
+  // Nur für Bescheide ab 2027 (Monate davor nach altem Recht, § 41 Abs. 1 WoGG) und nur, solange die Stufe aus dem Check dasteht
+  function wgStufeAlt() {
+    const d = $('wg-datum').value;
+    if (!wgStufen || $('wg-stufe').value !== wgStufen.neu || (isoGut(d) && +d.slice(0, 4) < 2027)) return {};
+    return wgStufen.alt ? { stufeAlt: +wgStufen.alt } : { stufeAltOffen: true };
+  }
   function leseWG() {
     const mitglieder = [...$('wg-mitglieder').children].map((tr) => {
       const s = tr.querySelectorAll('select'), i = tr.querySelectorAll('input'), m = { art: s[0].value, abzug: +s[1].value, brutto: +i[0].value || 0, unterhalt: +i[1].value || 0, einkDa: s[0].value === 'ohne' || i[0].value !== '' || i[1].value !== '' || !!tr.dataset.bruttoFehlt };
@@ -1289,7 +1331,7 @@ Ergebnis: Pflegegrad 2`;
       if (tr.dataset.bruttoFehlt && !(m.brutto > 0)) m.bruttoFehlt = { art: m.art, ausbezahlt: +tr.dataset.ausbezahlt || 0 };
       return m;
     });
-    return { datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
+    return { datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, ...wgStufeAlt(), bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
       bescheid: { miete: wert('wg-b-miete'), einkommen: wert('wg-b-eink'), wohngeld: wert('wg-b-wg'), bruttokalt: wert('wg-b-kalt') } };
   }
   function fehltWG(e) {
@@ -1325,7 +1367,7 @@ Ergebnis: Pflegegrad 2`;
     // 10-€-Grenze (ungerundet 9,50 bis 9,99 €): SoLo zeigt beide möglichen Beträge, nicht 0 € (Fable-Rechtsprüfung 12.12.2026).
     // Anlage 3 Nr. 3 WoGG rundet kaufmännisch, § 21 Nr. 1 WoGG: unter 10 € kein Wohngeld; der amtliche Rechner zeigt hier mal 0 €, mal 10 €.
     const rr = r.rechnung, wgText = eurE({ erwartet: rr.wohngeld, erwartetAlt: rr.wohngeldGrenz });
-    const grenzSatz = () => h('p', { class: 'small', 'data-t': 'pb.wg.grenz', text: tA('pb.wg.grenz', 'Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.') });
+    const grenzSatz = () => rr.neu ? h('p', { class: 'small', 'data-t': 'pb.wg.grenz27', text: tA('pb.wg.grenz27', 'Knapp an der 15-€-Grenze: Unter 15 € im Monat gibt es ab 2027 kein Wohngeld (§ 21 Abs. 1 Nr. 1 WoGG). Ob vor oder nach dem Runden verglichen wird, ist nicht sicher. 0 € und 15 € können im Bescheid stehen.') }) : h('p', { class: 'small', 'data-t': 'pb.wg.grenz', text: tA('pb.wg.grenz', 'Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.') });
     if (!profi() && r.posten.length) {
       privatErgebnis(box, r, 'wg');
       if (rr.grenz10) box.append(h('p', { class: 'small', 'data-t': 'pb.wg.rechnung', text: tA('pb.wg.rechnung', 'Allgemeine Rechnung: {wert} Wohngeld im Monat', { wert: eurE({ erwartet: rr.wohngeld, erwartetAlt: rr.wohngeldGrenz }) }) }), grenzSatz());
@@ -1514,6 +1556,7 @@ Ergebnis: Pflegegrad 2`;
     const t = $('pf-text').value;
     if (!t.trim()) { $('pf-msg').textContent = 'Bitte zuerst Text einfügen.'; return; }
     const im = PflegeImport.lies(t, P);
+    $('pf-recht').value = ''; // neuer Brief: Antragsdatum neu wählen
     // Kopf (Pflegekasse, Nummer, Datum) noch gelb = ungeprüfter Rest des vorigen Briefs: merken, bevor erkFertig die Markierung löscht,
     // damit PruefpaketPflege.kopf ihn beim neuen Brief leert (Fund Mutationstest Abläufe 13.12.2026: der Rest blieb sonst im Schreiben stehen)
     for (const id of PF_KOPF) { const el = $(id); if (el) { if (el.classList.contains('pp-erkannt')) el.dataset.kopfRest = '1'; else delete el.dataset.kopfRest; } }
@@ -1557,7 +1600,7 @@ Ergebnis: Pflegegrad 2`;
   // Fehlerart „Rest des vorigen Briefs“: sonst rechnet SoLo bei Handeingabe eines neuen Bescheids die Frist mit dem alten Datum).
   // Eigene Absenderdaten, „Wer schreibt?“ mit der gepflegten Person (Angaben zum Absender, nicht zum Brief) und die eigene Einschätzung bleiben;
   // die Art des Schreibens geht auf „Widerspruch“ zurück (Prüfer #364: sonst blieb „Höherstufung“ vom vorigen Brief stehen).
-  $('pf-leeren').addEventListener('click', () => { pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-art-w').checked = true; zeigePfWer(); erkFertig('pf', false); if ($('pf-copy-msg')) $('pf-copy-msg').textContent = ''; $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
+  $('pf-leeren').addEventListener('click', () => { $('pf-recht').value = ''; pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-art-w').checked = true; zeigePfWer(); erkFertig('pf', false); if ($('pf-copy-msg')) $('pf-copy-msg').textContent = ''; $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
     for (const id of ['pf-kasse', 'pf-datum', 'pf-vnr', 'pf-zugang']) if ($(id)) { $(id).value = ''; delete $(id).dataset.ok; }
     $('pf-wid-liste').replaceChildren(); $('pf-wid-text').value = ''; $('pf-wid-text').hidden = true; $('pf-wid-copy').hidden = true;
     $('pf-frist').textContent = ''; $('pf-frist').classList.remove('frist'); berWeg('pf'); merkKnopf('pf', null);
@@ -1570,7 +1613,7 @@ Ergebnis: Pflegegrad 2`;
   for (const id of ['pf-vers-g', 'pf-vers-p']) $(id).addEventListener('change', () => { pfVersScan = false; pfPrivatBrief = pfVersPrivat(); zeigePfArt(); });
   for (const id of ['pf-wer-s', 'pf-wer-v']) $(id).addEventListener('change', zeigePfWer);
   zugangFeld('pf', $('pf-datum'), pfVorbei);
-  for (const ev of ['input', 'change']) $('pf-datum').addEventListener(ev, pfVorbei);
+  for (const ev of ['input', 'change']) $('pf-datum').addEventListener(ev, () => { pfVorbei(); if (pf27()) zeigePflege(); }); // Datum entscheidet mit über die Punktgrenzen
   $('pf-wid-copy').addEventListener('click', () => kopiere($('pf-wid-text'), $('pf-copy-msg')));
   erstBeimZeigen('p-pflege', zeigePflege);
   // Wo steht das im Brief? Kurzer Hinweis unter jedem Feld mit Amtsbegriff, damit man den Wert auch ohne Vorwissen findet
@@ -1847,7 +1890,8 @@ Ergebnis: Pflegegrad 2`;
       }
       if (art === 'wg') {
         fuellen('wg-n', erw.length + kin.length + ((hh.weitere && hh.weitere.junge) || 0) || ''); fuellen('wg-kalt', hh.miete);
-        if (hh.stufe && $('wg-stufe').querySelector(`option[value="${hh.stufe}"]`)) $('wg-stufe').value = hh.stufe;
+        wgStufen = hh.stufe ? { neu: String(hh.stufe), alt: String(hh.stufeAlt || '') } : null; wgStufeSetzen();
+        if (r && r.felder && r.felder['wg-stufe'] != null && wgStufen) wgStufen.hand = true; // Stufe steht im Brief
         if (hh.alleinerziehend) $('wg-ae').checked = true;
         if (nurLeer('wg-mitglieder')) $('wg-mitglieder').replaceChildren();
         // Elterngeld aus dem Check: ausgezahlter Betrag, Basiselterngeld/ElterngeldPlus und Kinder dieser Geburt (p.eg); sonst wie bisher Lohn mit Brutto
@@ -1951,7 +1995,7 @@ Ergebnis: Pflegegrad 2`;
       const datumId = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum' }[art];
       if (datumId && $(datumId)) delete $(datumId).dataset.ok; // neues Datum aus dem Brief: wieder bestätigen
       if (datumId && r && r.datum) {
-        setze(datumId, r.datum);
+        setze(datumId, r.datum); if (art === 'wg') wgStufeSetzen(); // Mietenstufe passend zum Datum des neuen Briefs
         // Datum jetzt gelesen: Hinweis „Bitte eintragen: Das Datum … nicht sicher erkannt“ vom vorigen Brief weg (setze löst kein input aus)
         $(datumId).classList.remove('pp-fehlt'); if ($(datumId + '-fehlt')) $(datumId + '-fehlt').hidden = true;
       } else if (datumId && r && leer(datumId)) datumFehlt(datumId);
@@ -2208,7 +2252,7 @@ Ergebnis: Pflegegrad 2`;
   $('wg-beispiel').addEventListener('click', () => {
     $('wg-mitglieder').replaceChildren(); wgZeile({ art: 'lohn', brutto: 2600, abzug: 30 });
     $('wg-n').value = 4; $('wg-stufe').value = 4; $('wg-kalt').value = 800; $('wg-sb').value = 0; $('wg-ae').checked = false;
-    $('wg-b-miete').value = 800; $('wg-b-eink').value = 1748.25; $('wg-b-wg').value = BescheidWG.ausBescheid(4, 800, 1748.25, Rules);
+    $('wg-b-miete').value = 800; $('wg-b-eink').value = 1748.25; $('wg-b-wg').value = BescheidWG.ausBescheid(4, 800, 1748.25, Rules, $('wg-datum').value);
     zeigeWG();
   });
   $('wg-wid-mach').addEventListener('click', macheWGWiderspruch);

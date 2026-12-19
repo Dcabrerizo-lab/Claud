@@ -209,6 +209,13 @@
   "t.pflege.antrag": "Stopień opieki został zgłoszony lub jest możliwy. Pflegekasse zleca jego ocenę. Od stopnia opieki 2 przysługuje Pflegegeld, jeśli opiekują się krewni.",
   "t.pflege.pg1": "Przy stopniu opieki 1 przysługuje kwota odciążająca (Entlastungsbetrag) {ent} miesięcznie. Nie jest wypłacana: kasa opiekuńcza (Pflegekasse) opłaca z niej uznaną pomoc w codziennym życiu, np. pomoc domową lub opiekę. Pflegegeld przysługuje od stopnia opieki 2.",
   "t.pflege.pg2": "Pflegegeld przy opiece w domu: {geld} miesięcznie przy stopniu opieki {pg}. Trafia na konto. Dodatkowo jest kwota odciążająca (Entlastungsbetrag) {ent} miesięcznie: nie jest wypłacana, kasa opiekuńcza (Pflegekasse) opłaca z niej uznaną pomoc w codziennym życiu.",
+  "t.pflege.pg1neu": "Kwota odciążająca (Entlastungsbetrag): do {ent} na kwartał. Przy Pflegegrad 1 kwota odciążająca (Entlastungsbetrag) przysługuje tylko, jeśli Pflegegrad istniał już 31 grudnia 2026, i to do 30 czerwca 2028. To nie są pieniądze na konto: Pflegekasse opłaca z tego uznaną pomoc w codziennym życiu. Pflegegeld przysługuje dopiero od Pflegegrad 2.",
+  "t.pflege.pg1ende": "Przy Pflegegrad 1 kwota odciążająca (Entlastungsbetrag) od lipca 2028 już nie przysługuje. Pflegegeld przysługuje dopiero od Pflegegrad 2.",
+  "t.pflege.heim1neu": "Przy Pflegegrad 1 od 2027 roku nie ma dopłaty w domu opieki, chyba że była wypłacana już w 2026 roku.",
+  "t.pflege.renteAlt27": "Za opiekunów z emeryturą Pflegekasse płaci od 2027 roku składki emerytalne tylko do miesiąca, w którym osiągają ustawowy wiek emerytalny. Emerytura częściowa (Teilrente) już tego nie zmienia.",
+  "t.pflegeplus.mittel27": "Na przebudowę mieszkania (na przykład łazienka bez barier) przy Pflegegrad jest dopłata do {wohn} na każde działanie. Środki pielęgnacyjne do zużycia (Pflegehilfsmittel, na przykład rękawiczki) przysługują od 2027 roku tylko do 25. urodzin osoby pielęgnowanej, do {verbrauch} miesięcznie.",
+  "t.pflegeplus.budget27": "Verhinderungspflege i Kurzzeitpflege przysługują od Pflegegrad 2, gdy opiekun nie może się opiekować lub potrzebuje przerwy: razem do {betrag} rocznie. Z tego na Verhinderungspflege najwyżej {verh} (Pflegegrad {pg}). To nie są pieniądze na konto: Pflegekasse opłaca z tego zastępstwo.",
+  "t.pflege.pg2neu": "Pflegegeld przy opiece w domu: {geld} miesięcznie przy stopniu opieki {pg}. Trafia na konto. Kwota odciążająca (Entlastungsbetrag): do {ent} na kwartał. To nie są pieniądze na konto: Pflegekasse opłaca z tego uznaną pomoc w codziennym życiu.",
   "t.pflege.weiter": "W szpitalu lub na rehabilitacji (Reha) Pflegegeld jest wypłacane dalej przez pierwsze 8 tygodni. Podczas wyjazdu za granicę — do 8 tygodni w roku. W UE, EOG i Szwajcarii ta granica nie obowiązuje.",
   "z.ggBezug": "Otrzymujesz Grundsicherungsgeld (do czerwca 2026: Bürgergeld). Wohngeld i Kinderzuschlag zwykle do tego nie pasują. Pakiet edukacyjny (Bildungspaket) często załatwia się przez Jobcenter.",
   "z.wgKiz": "Wohngeld i Kinderzuschlag można łączyć. Złóż wniosek o oba, nawet jeśli jeden jest na granicy.",
@@ -815,6 +822,7 @@
   "es.r.wohngeld": "Wohngeld to pieniądze na czynsz.",
   "es.r.pflege": "Pflegegeld dostajesz co miesiąc z Pflegekasse. Możesz nim płacić za pomoc.",
   "es.r.pflegeplus": "Pflegekasse płaci jeszcze więcej: na przykład rękawiczki i podkłady, albo opiekę, gdy twoi pomocnicy mają urlop.",
+  "es.r.pflegeplus.27": "Pflegekasse płaci jeszcze więcej: na przykład przebudowę mieszkania, albo opiekę, gdy twoi pomocnicy mają urlop.",
   "es.r.emrente": "To renta dla ludzi, którzy z powodu choroby lub niepełnosprawności nie mogą dużo pracować. Po 20 latach w warsztacie można ją dostać.",
   "es.r.rundfunk": "Może nie musisz płacić za telewizję i radio.",
   "es.r.ausweis": "Z legitymacją dostajesz pomoc, na przykład tańsze przejazdy autobusem i pociągiem.",
@@ -1803,5 +1811,6 @@
   "wgmax.reform27": "Od 2027 roku kwoty maksymalne i stopnie czynszu (Mietenstufen) mogą się zmienić w wyniku reformy dodatku mieszkaniowego (Wohngeld); SoLo nie zna jeszcze nowych wartości.",
   "t.wohngeld.reform27nein": "Bundestag uchwalił reformę dodatku mieszkaniowego (Wohngeld) na 2027 rok; SoLo nie zna jeszcze nowych wartości. Ta ocena opiera się na wartościach z 2026 roku.",
   "t.wohngeld.stand2026": "Granica i stopień czynszu (Mietenstufe): stan na 2026 rok.",
-  "t.wohngeld.reform27bald": "Jeśli wniosek zostanie rozpatrzony dopiero w 2027 roku, od stycznia 2027 obowiązują nowe wartości (reforma dodatku mieszkaniowego (Wohngeld))."
+  "t.wohngeld.reform27bald": "Jeśli wniosek zostanie rozpatrzony dopiero w 2027 roku, od stycznia 2027 obowiązują nowe wartości (reforma dodatku mieszkaniowego (Wohngeld)).",
+  "t.wohngeld.neu27": "SoLo liczy tu według zasad dodatku mieszkaniowego (Wohngeld) od stycznia 2027, które uchwaliły Bundestag i Bundesrat. Nowe jest na przykład: poniżej 15 € miesięcznie nie ma dodatku. Dla każdej osoby z GdB 100 albo z Pflegegrad 3, 4 lub 5 nie liczy się 1.800 € dochodu rocznie. Niektóre miejscowości mają inny poziom czynszów (Mietenstufe)."
 }

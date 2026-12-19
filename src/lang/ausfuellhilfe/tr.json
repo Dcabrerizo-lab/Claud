@@ -254,7 +254,7 @@
  "afh.pflege.begutachtung.unterlagen.was": "Tıbbi Hizmet (Medizinischer Dienst) randevusu için: güncel ilaç planı, doktor ve hastane raporları, diğer kurumların kararları (örneğin ağır engellilik kararı), yardımcı araçlar ve düzenli tedavilerin listesi, bir bakım günlüğü (Pflegetagebuch).",
  "afh.pflege.begutachtung.unterlagen.fehler": "Randevuda hiçbir şeyi güzelleştirme ve özellikle toparlama: Değerlendirici normal gündelik hayatını görmeli. Bakımı yapan kişi de orada olmalı.",
  "afh.pflege.begutachtung.frist.titel": "Ne kadar sürer",
- "afh.pflege.begutachtung.frist.was": "Kural olarak Pflegekasse'nin karar için 25 iş günü vardır; belirli durumlarda (örneğin hastane, hospis) daha kısa.",
+ "afh.pflege.begutachtung.frist.was": "Kural olarak Pflegekasse'nin karar için 25 iş günü vardır; belirli durumlarda (örneğin hastane, hospis) daha kısa. Kabul edilen bakım reformuna göre bu süre 1 Ocak ile 30 Nisan 2027 arasında geçerli değildir. İstisna: özellikle acil durumlar.",
  "afh.gsa.titel": "Yaşlılıkta ve çalışma gücü kaybında temel geçim desteği başvurusu (Grundsicherung im Alter und bei Erwerbsminderung)",
  "afh.gsa.stelle": "Şehrinin veya ilçenin sosyal yardım dairesinde (Sozialamt). Emeklilik sigortası (Rentenversicherung) da başvuruyu kabul eder ve iletir; doğrudan Sozialamt'ta daha hızlıdır.",
  "afh.gsa.keinVordruck": "Tüm ülkede tek tip bir form yok. Sozialamt'ın kendi formu var; emeklilik maaşı düşükse Rentenversicherung emeklilik kararına bir başvuru formu ekler. Yoksa formu Sozialamt'tan iste. SoLo formların ne sorduğunu açıklar.",

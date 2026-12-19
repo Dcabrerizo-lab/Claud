@@ -1,3 +1,4 @@
+require('./stichtag-2026.js'); // Sollwerte 2026
 const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const fs = require('fs');
 const Rules = require('./rules-de.js');

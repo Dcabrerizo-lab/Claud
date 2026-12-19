@@ -228,6 +228,7 @@
   "pb.oder": "{a} oder {b}",
   "pb.wg.rechnung": "Allgemeine Rechnung: {wert} Wohngeld im Monat",
   "pb.wg.grenz": "Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.",
+  "pb.wg.grenz27": "Knapp an der 15-€-Grenze: Unter 15 € im Monat gibt es ab 2027 kein Wohngeld (§ 21 Abs. 1 Nr. 1 WoGG). Ob vor oder nach dem Runden verglichen wird, ist nicht sicher. 0 € und 15 € können im Bescheid stehen.",
   "bp.rf.h": "Aufhebung oder Rückforderung",
   "bp.rf.betrag": "Das Amt fordert zurück: {betrag}",
   "bp.rf.betragFehlt": "Fordert das Amt Geld zurück, steht der Betrag im Bescheid, meist bei „Erstattungsbetrag“ oder „zu erstatten“.",
@@ -288,6 +289,7 @@
   "pb.frage.jahr": "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.",
   "pb.wg.reform27": "Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Unterschiede bei Bescheiden ab Januar 2027 sind darum nur „bitte prüfen“.",
   "pb.frage.wgreform": "Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?",
+  "pb.frage.wguebergang": "Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).",
   "pf.abw.alter": "Die eigene Einschätzung ist für eine Person mit {eigen}, hier steht {gutachten}. Gehören Einschätzung und Gutachten zur selben Person? Bitte das Alter prüfen.",
   "pf.abw.jahre": "{n} Jahre",
   "pf.abw.monate": "{n} Monate"

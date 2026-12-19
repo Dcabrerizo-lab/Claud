@@ -228,6 +228,7 @@
   "pb.oder": "{a} lub {b}",
   "pb.wg.rechnung": "Ogólne wyliczenie: {wert} dodatku mieszkaniowego (Wohngeld) miesięcznie",
   "pb.wg.grenz": "Tuż przy granicy 10 €: ustawa zaokrągla dodatek mieszkaniowy (Wohngeld) do pełnych euro, poniżej 10 € dodatku nie ma (Anlage 3 Nr. 3 i § 21 Nr. 1 WoGG). Oficjalny kalkulator dodatku mieszkaniowego pokazuje w takich przypadkach raz 0 €, raz 10 €. W decyzji może być jedno i drugie.",
+  "pb.wg.grenz27": "Tuż przy granicy 15 €: od 2027 roku poniżej 15 € miesięcznie nie ma dodatku mieszkaniowego (Wohngeld) (§ 21 Abs. 1 Nr. 1 WoGG). Nie jest pewne, czy porównuje się przed zaokrągleniem, czy po nim. W decyzji może być 0 € albo 15 €.",
   "bp.rf.h": "Uchylenie lub żądanie zwrotu",
   "bp.rf.betrag": "Urząd żąda zwrotu: {betrag}",
   "bp.rf.betragFehlt": "Jeśli urząd żąda zwrotu pieniędzy, kwota jest w decyzji, zwykle przy „Erstattungsbetrag“ lub „zu erstatten“.",
@@ -288,6 +289,7 @@
   "pb.frage.jahr": "Jakie kwoty obowiązywały w okresie decyzji? SoLo zna je na pewno tylko dla decyzji od lutego 2026 do grudnia 2027.",
   "pb.wg.reform27": "Bundestag uchwalił reformę dodatku mieszkaniowego (Wohngeld) na 2027 rok; SoLo nie zna jeszcze nowych wartości. Dlatego różnice w decyzjach od stycznia 2027 oznaczają tylko „proszę sprawdzić”.",
   "pb.frage.wgreform": "Bundestag uchwalił reformę dodatku mieszkaniowego (Wohngeld) na 2027 rok; SoLo nie zna jeszcze nowych wartości. Jakie wartości obowiązują dla tej decyzji?",
+  "pb.frage.wguebergang": "Czy decyzja dotyczy miesięcy przed styczniem 2027? Dla nich obowiązują jeszcze stare zasady dodatku mieszkaniowego (Wohngeld) (§ 41 WoGG).",
   "pf.abw.alter": "Własna ocena dotyczy osoby w wieku {eigen}, a tutaj podano {gutachten}. Czy ocena i ekspertyza (Gutachten) dotyczą tej samej osoby? Proszę sprawdzić wiek.",
   "pf.abw.jahre": "{n} lat",
   "pf.abw.monate": "{n} miesięcy"

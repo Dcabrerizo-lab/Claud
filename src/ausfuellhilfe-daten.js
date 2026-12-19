@@ -439,7 +439,7 @@ var AusfuellhilfeDaten = (function () {
           fehler: ['Beim Termin nichts beschönigen und nicht extra aufräumen: Die Gutachterin soll deinen normalen Alltag sehen. Die Pflegeperson sollte dabei sein.', 'Zeig deinen normalen Alltag. Räum nicht extra auf. Die Person, die dich pflegt, soll dabei sein.'],
           q: ['pfCheck'] },
         { id: 'frist', nr: '3', titel: ['Wie lange es dauert', 'Wie lange es dauert'],
-          was: ['In der Regel hat die Pflegekasse 25 Arbeitstage für die Entscheidung; in bestimmten Fällen (zum Beispiel Krankenhaus, Hospiz) kürzer.', 'Meist entscheidet die Pflege-Kasse in 25 Arbeits-Tagen.'],
+          was: ['In der Regel hat die Pflegekasse 25 Arbeitstage für die Entscheidung; in bestimmten Fällen (zum Beispiel Krankenhaus, Hospiz) kürzer. Nach der beschlossenen Pflegereform gilt diese Frist vom 1. Januar bis 30. April 2027 nicht. Ausnahme: besonders dringende Fälle.', 'Meist entscheidet die Pflege-Kasse in 25 Arbeits-Tagen. Von Januar bis April 2027 kann es länger dauern. In sehr dringenden Fällen bleibt es bei 25 Arbeits-Tagen.'],
           q: ['pfAntrag', 'sgb11_18c'] }
       ] }
     ]

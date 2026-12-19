@@ -266,10 +266,10 @@ function plzData() { return jsonData('plz-data.json'); }
 function plzGeteilt() {
   const roh = plzData();
   if (roh === 'null') return { start: 'null', block: '' };
-  const o = JSON.parse(roh), gross = { plz: o.plz, kreise: o.kreise }, klein = {};
+  const o = JSON.parse(roh), gross = { plz: o.plz, kreise: o.kreise, stufen27: o.stufen27 }, klein = {};
   Object.keys(o).forEach((k) => { if (!(k in gross)) klein[k] = o[k]; });
   klein.gepackt = true;
-  const b = Buffer.from(JSON.stringify(gross), 'utf8');
+  const b = Buffer.from(JSON.stringify(require('../src/plz.js').spalten(gross)), 'utf8'); // Spaltenform: kleiner, in der App wieder zusammengesetzt
   const block = '<script type="application/json" id="solo-daten-plz">' + JSON.stringify(['deflate-raw', b.length, zlib.deflateRawSync(b, { level: 9 }).toString('base64')]) + '</script>\n';
   return { start: JSON.stringify(klein), block };
 }

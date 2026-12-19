@@ -209,6 +209,13 @@
   "t.pflege.antrag": "Pflegegrad waa la codsaday ama waa suurtagal. Pflegekasse ayaa qiimayn u diraysa. Laga bilaabo Pflegegrad 2 waxaa la bixiyaa Pflegegeld (lacagta daryeelka), haddii qaraabo ay daryeelaan.",
   "t.pflege.pg1": "Pflegegrad 1 waxaa la siiyaa Entlastungsbetrag (lacagta fududaynta) oo ah {ent} bishii. Gacanta lagugu ma siiyo: Pflegekasse ayaa ku bixisa caawimooyin la aqoonsan yahay oo nolol maalmeedka ah, tusaale ahaan caawimada guriga ama daryeelka. Pflegegeld waxaa la bixiyaa laga bilaabo Pflegegrad 2.",
   "t.pflege.pg2": "Pflegegeld marka guriga lagu daryeelo: {geld} bishii Pflegegrad {pg}. Kani wuxuu ku dhacaa akoonkaaga. Intaas waxaa dheer Entlastungsbetrag oo ah {ent} bishii: gacanta lagugu ma siiyo, balse Pflegekasse ayaa ku bixisa caawimooyin la aqoonsan yahay oo nolol maalmeedka ah.",
+  "t.pflege.pg1neu": "Entlastungsbetrag: ilaa {ent} saddexdii biloodba. Pflegegrad 1, Entlastungsbetrag waxaa la helaa oo keliya haddii Pflegegrad uu horay u jiray 31 Diseembar 2026, waana ilaa 30 Juun 2028. Tani maaha lacag akoon gasha: Pflegekasse ayaa ku bixisa caawimooyinka la aqoonsan yahay ee nolol maalmeedka. Pflegegeld waxaa la helaa oo keliya laga bilaabo Pflegegrad 2.",
+  "t.pflege.pg1ende": "Pflegegrad 1, Entlastungsbetrag lama helo laga bilaabo Luulyo 2028. Pflegegeld waxaa la helaa oo keliya laga bilaabo Pflegegrad 2.",
+  "t.pflege.heim1neu": "Pflegegrad 1 guriga daryeelka kaalmo kuma jirto laga bilaabo 2027, marka laga reebo haddii horay loo bixiyay 2026.",
+  "t.pflege.renteAlt27": "Dadka wax daryeela ee qaata hawlgabka da’da, Pflegekasse laga bilaabo 2027 waxay bixisaa khidmadda hawlgabka oo keliya ilaa bisha ay gaaraan da’da hawlgabka ee caadiga ah. Hawlgab qayb ah (Teilrente) hadda taas ma beddelo.",
+  "t.pflegeplus.mittel27": "Wax ka beddelka guriga (tusaale musqul aan caqabad lahayn) Pflegegrad waxaa la socda kaalmo ilaa {wohn} tallaabo kasta. Agabka daryeelka ee hal mar la isticmaalo (Pflegehilfsmittel, tusaale gacmo-gashi) laga bilaabo 2027 waxaa la helaa oo keliya ilaa dhalashada 25aad ee qofka la daryeelo, ilaa {verbrauch} bishii.",
+  "t.pflegeplus.budget27": "Verhinderungspflege iyo Kurzzeitpflege waxay jiraan laga bilaabo Pflegegrad 2, marka qofka daryeelaa maqan yahay ama nasasho u baahan yahay: wadar ahaan ilaa {betrag} sannadkii. Taas Verhinderungspflege waxaa ugu badnaan ah {verh} (Pflegegrad {pg}). Lacag akoon gasha maaha: Pflegekasse ayaa ku bixisa beddelka.",
+  "t.pflege.pg2neu": "Pflegegeld marka guriga lagu daryeelo: {geld} bishii Pflegegrad {pg}. Kani wuxuu ku dhacaa akoonkaaga. Entlastungsbetrag: ilaa {ent} saddexdii biloodba. Tani maaha lacag akoon gasha: Pflegekasse ayaa ku bixisa caawimooyinka la aqoonsan yahay ee nolol maalmeedka.",
   "t.pflege.weiter": "Isbitaalka ama baxnaaninta (Reha), Pflegegeld wuu sii socdaa 8-da toddobaad ee ugu horreeya. Safar dibadda ah, wuu sii socdaa ilaa 8 toddobaad sannadkii. Midowga Yurub, EWR iyo Swiss xadkani ma khuseeyo.",
   "z.ggBezug": "Waxaad heshaa Grundsicherungsgeld (ilaa Juun 2026: Bürgergeld). Wohngeld iyo Kinderzuschlag inta badan lama wada helo. Bildungspaket inta badan wuxuu maraa Jobcenter.",
   "z.wgKiz": "Wohngeld iyo Kinderzuschlag waa la wada heli karaa. Labadaba codso, xitaa haddii midkood uu xadka ku dhow yahay.",
@@ -815,6 +822,7 @@
   "es.r.wohngeld": "Wohngeld waa lacag kirada ah.",
   "es.r.pflege": "Pflegegeld bil kasta waxaad ka heshaa Pflegekasse. Waxaad ku bixin kartaa caawimo.",
   "es.r.pflegeplus": "Pflegekasse wax kale ayay bixisaa. Tusaale ahaan gacmo-gashi iyo gogol-ilaaliye. Ama daryeel, marka kuwa ku caawiya ay fasax yihiin.",
+  "es.r.pflegeplus.27": "Pflegekasse wax kale ayay bixisaa. Tusaale ahaan wax ka beddel guriga. Ama daryeel, marka kuwa ku caawiya ay fasax yihiin.",
   "es.r.emrente": "Tani waa Rente loogu talagalay dadka aan cudur ama naafonimo darteed wax badan shaqayn karin. 20 sano oo Werkstatt ah kadib waa la heli karaa.",
   "es.r.rundfunk": "Malaha waxba kuguma waajibin telefishanka iyo raadiyaha.",
   "es.r.ausweis": "Kaadhka waxaad ku heli kartaa caawimooyin, tusaale ahaan bas iyo tareen raqiis ah.",
@@ -1803,5 +1811,6 @@
   "wgmax.reform27": "Laga bilaabo 2027 xadka ugu sarreeya iyo heerarka kirada (Mietenstufen) way isbeddeli karaan dib-u-habeynta kaalmada guryaha (Wohngeld) awgeed; SoLo weli ma yaqaan qiimayaasha cusub.",
   "t.wohngeld.reform27nein": "Baarlamaanka Federaalka (Bundestag) wuxuu ansixiyay dib-u-habeyn kaalmada guryaha (Wohngeld) ee 2027; SoLo weli ma yaqaan qiimayaasha cusub. Qiimeyntani waxay ku salaysan tahay qiimayaasha 2026.",
   "t.wohngeld.stand2026": "Xadka iyo heerka kirada (Mietenstufe): xaaladda 2026.",
-  "t.wohngeld.reform27bald": "Haddii codsi go’aan laga gaaro oo kaliya 2027, laga bilaabo Janaayo 2027 qiimayaal cusub ayaa khuseeya (dib-u-habeynta kaalmada guryaha (Wohngeld))."
+  "t.wohngeld.reform27bald": "Haddii codsi go’aan laga gaaro oo kaliya 2027, laga bilaabo Janaayo 2027 qiimayaal cusub ayaa khuseeya (dib-u-habeynta kaalmada guryaha (Wohngeld)).",
+  "t.wohngeld.neu27": "SoLo halkan wuxuu ku xisaabiyaa xeerarka kaalmada guryaha (Wohngeld) ee laga bilaabo Janaayo 2027, kuwaas oo Bundestag iyo Bundesrat ay ansixiyeen. Waxa cusub tusaale ahaan: wax ka yar 15 € bishii Wohngeld ma jiro. Qof kasta oo leh GdB 100 ama Pflegegrad 3, 4 ama 5, 1.800 € oo dakhli ah sannadkii lama xisaabiyo. Meelaha qaar waxay leeyihiin heer kiro (Mietenstufe) kale."
 }

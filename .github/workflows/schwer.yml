@@ -63,6 +63,8 @@ jobs:
       - run: npm run build:web
       - name: App gegen unabhängige Referenz (3.000.000 Zufallshaushalte plus feste Raster)
         run: node test/test-raster.js 3000000
+      - name: Dasselbe mit den Werten 2027 (1.000.000 Zufallshaushalte)
+        run: HEUTE=2027.05 node test/test-raster.js 1000000
 
   eigenschaften:
     name: Logik-Test 1 Million Haushalte

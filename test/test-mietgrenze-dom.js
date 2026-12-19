@@ -71,8 +71,8 @@ setze({ miete: 650, plz: '93047', ek1Art: 'lohn', ek1Brutto: 1700, ek1Netto: 130
 }
 setze({ miete: 650, plz: '93047', mietstufe: '1', ek1Art: 'lohn', ek1Brutto: 1700, ek1Netto: 1300 });
 check('Wohngeld-Karte: selbst gewählte andere Stufe – kein PLZ-Hinweis', !d.querySelector('#c-wohngeld .wg-stufe'));
-// 11) PLZ mit einem Ort ohne bekannte Stufe (14542): ganze Spanne I bis VII, nicht die engere
-setze({ miete: 700, plz: '14542', adults: 1, kids: 0, kidsU6: 0 });
+// 11) PLZ mit einem Ort ohne bekannte Stufe (24109): ganze Spanne I bis VII, nicht die engere
+setze({ miete: 700, plz: '24109', adults: 1, kids: 0, kidsU6: 0 });
 check('Ort ohne Stufe: Spanne I bis VII (380,20 bis 696,20)', /380,20/.test(txt()) && /696,20/.test(txt()), txt());
 // ohne PLZ und Stufe, aber Miete: Spanne, Hinweis auf PLZ
 setze({ miete: 500, adults: 1, kids: 0, kidsU6: 0 });

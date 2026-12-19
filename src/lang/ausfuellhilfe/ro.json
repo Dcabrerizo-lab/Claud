@@ -254,7 +254,7 @@
  "afh.pflege.begutachtung.unterlagen.was": "Pentru întâlnirea cu Serviciul Medical (Medizinischer Dienst): planul actual de medicamente, rapoarte medicale și de spital, decizii ale altor instituții (de exemplu decizia de dizabilitate gravă), lista mijloacelor ajutătoare și a tratamentelor regulate, un jurnal de îngrijire (Pflegetagebuch).",
  "afh.pflege.begutachtung.unterlagen.fehler": "La întâlnire nu înfrumuseța nimic și nu face ordine special: evaluatoarea trebuie să vadă viața ta obișnuită. Persoana care îngrijește ar trebui să fie de față.",
  "afh.pflege.begutachtung.frist.titel": "Cât durează",
- "afh.pflege.begutachtung.frist.was": "De regulă Pflegekasse are 25 de zile lucrătoare pentru decizie; în anumite cazuri (de exemplu spital, hospice) mai puțin.",
+ "afh.pflege.begutachtung.frist.was": "De regulă Pflegekasse are 25 de zile lucrătoare pentru decizie; în anumite cazuri (de exemplu spital, hospice) mai puțin. Conform reformei îngrijirii adoptate, acest termen nu se aplică de la 1 ianuarie până la 30 aprilie 2027. Excepție: cazurile deosebit de urgente.",
  "afh.gsa.titel": "Cerere de ajutor de bază la bătrânețe și la pierderea capacității de muncă (Grundsicherung im Alter und bei Erwerbsminderung)",
  "afh.gsa.stelle": "La oficiul social (Sozialamt) al orașului sau districtului tău. Și asigurarea de pensii (Rentenversicherung) primește cererea și o transmite; mai repede merge direct la Sozialamt.",
  "afh.gsa.keinVordruck": "Nu există un formular unitar la nivel național. Sozialamt are propriul formular; la o pensie mică, Rentenversicherung atașează un formular de cerere la decizia de pensie. Altfel îl soliciți la Sozialamt. SoLo explică ce întreabă formularele.",

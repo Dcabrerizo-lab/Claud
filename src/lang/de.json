@@ -209,6 +209,13 @@
   "t.pflege.antrag": "Ein Pflegegrad ist beantragt oder wäre möglich. Die Pflegekasse lässt ihn begutachten. Ab Pflegegrad 2 gibt es Pflegegeld, wenn Angehörige pflegen.",
   "t.pflege.pg1": "Bei Pflegegrad 1 gibt es den Entlastungsbetrag von {ent} im Monat. Er wird nicht ausgezahlt: Die Pflegekasse bezahlt damit anerkannte Hilfen im Alltag, zum Beispiel Haushaltshilfe oder Betreuung. Pflegegeld gibt es erst ab Pflegegrad 2.",
   "t.pflege.pg2": "Pflegegeld bei Pflege zu Hause: {geld} im Monat bei Pflegegrad {pg}. Das kommt aufs Konto. Zusätzlich gibt es den Entlastungsbetrag von {ent} im Monat: Er wird nicht ausgezahlt, sondern die Pflegekasse bezahlt damit anerkannte Hilfen im Alltag.",
+  "t.pflege.pg1neu": "Entlastungsbetrag: bis {ent} im Vierteljahr. Bei Pflegegrad 1 gibt es den Entlastungsbetrag nur noch, wenn der Pflegegrad schon am 31. Dezember 2026 bestand, und zwar bis 30. Juni 2028. Das ist kein Geld aufs Konto: Die Pflegekasse bezahlt damit anerkannte Hilfen im Alltag. Pflegegeld gibt es erst ab Pflegegrad 2.",
+  "t.pflege.pg1ende": "Den Entlastungsbetrag gibt es bei Pflegegrad 1 seit Juli 2028 nicht mehr. Pflegegeld gibt es erst ab Pflegegrad 2.",
+  "t.pflege.heim1neu": "Bei Pflegegrad 1 gibt es im Heim seit 2027 keinen Zuschuss mehr, außer er wurde schon 2026 gezahlt.",
+  "t.pflege.renteAlt27": "Für Pflegepersonen mit Altersrente zahlt die Pflegekasse seit 2027 nur noch bis zu dem Monat Rentenbeiträge, in dem sie die Regelaltersgrenze erreichen. Auch eine Teilrente ändert daran nichts mehr.",
+  "t.pflegeplus.mittel27": "Für Umbauten in der Wohnung (zum Beispiel ein barrierefreies Bad) gibt es mit einem Pflegegrad einen Zuschuss bis {wohn} je Maßnahme. Pflegehilfsmittel zum Verbrauch (zum Beispiel Handschuhe) gibt es seit 2027 nur noch bis zum 25. Geburtstag der gepflegten Person, bis {verbrauch} im Monat.",
+  "t.pflegeplus.budget27": "Verhinderungspflege und Kurzzeitpflege gibt es ab Pflegegrad 2, wenn die pflegende Person ausfällt oder eine Pause braucht: zusammen bis {betrag} im Jahr. Davon für Verhinderungspflege höchstens {verh} (Pflegegrad {pg}). Kein Geld aufs Konto: Die Pflegekasse bezahlt damit die Vertretung.",
+  "t.pflege.pg2neu": "Pflegegeld bei Pflege zu Hause: {geld} im Monat bei Pflegegrad {pg}. Das kommt aufs Konto. Entlastungsbetrag: bis {ent} im Vierteljahr. Das ist kein Geld aufs Konto: Die Pflegekasse bezahlt damit anerkannte Hilfen im Alltag.",
   "t.pflege.weiter": "Im Krankenhaus oder in der Reha läuft das Pflegegeld in den ersten 8 Wochen weiter. Bei einer Reise ins Ausland läuft es bis zu 8 Wochen im Jahr weiter. In der EU, im EWR und in der Schweiz gilt diese Grenze nicht.",
   "z.ggBezug": "Du bekommst Grundsicherungsgeld (bis Juni 2026: Bürgergeld). Wohngeld und Kinderzuschlag passen dazu meist nicht. Das Bildungspaket läuft oft über das Jobcenter.",
   "z.wgKiz": "Wohngeld und Kinderzuschlag lassen sich kombinieren. Beantrage beides, auch wenn eins davon knapp ist.",
@@ -815,6 +822,7 @@
   "es.r.wohngeld": "Wohngeld ist Geld für die Miete.",
   "es.r.pflege": "Pflegegeld bekommst du jeden Monat von der Pflegekasse. Du kannst damit Hilfe bezahlen.",
   "es.r.pflegeplus": "Die Pflegekasse zahlt noch mehr. Zum Beispiel Handschuhe und Betteinlagen. Oder eine Pflege, wenn deine Helfer Urlaub haben.",
+  "es.r.pflegeplus.27": "Die Pflegekasse zahlt noch mehr. Zum Beispiel einen Umbau in der Wohnung. Oder eine Pflege, wenn deine Helfer Urlaub haben.",
   "es.r.emrente": "Das ist eine Rente für Menschen, die wegen Krankheit oder Behinderung nicht viel arbeiten können. Nach 20 Jahren in einer Werkstatt kann es sie geben.",
   "es.r.rundfunk": "Du musst vielleicht nichts für Fernsehen und Radio bezahlen.",
   "es.r.ausweis": "Mit dem Ausweis bekommst du Hilfen, zum Beispiel günstiger Bus und Bahn fahren.",
@@ -1803,5 +1811,6 @@
   "wgmax.reform27": "Ab 2027 können sich Höchstbeträge und Mietenstufen durch die Wohngeldreform ändern; SoLo kennt die neuen Werte noch nicht.",
   "t.wohngeld.reform27nein": "Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Diese Einschätzung beruht auf den Werten von 2026.",
   "t.wohngeld.stand2026": "Grenze und Mietenstufe: Stand 2026.",
-  "t.wohngeld.reform27bald": "Wird ein Antrag erst 2027 entschieden, gelten ab Januar 2027 neue Werte (Wohngeldreform)."
+  "t.wohngeld.reform27bald": "Wird ein Antrag erst 2027 entschieden, gelten ab Januar 2027 neue Werte (Wohngeldreform).",
+  "t.wohngeld.neu27": "SoLo rechnet hier mit den Wohngeld-Regeln ab Januar 2027, die Bundestag und Bundesrat beschlossen haben. Neu ist zum Beispiel: Unter 15 € im Monat gibt es kein Wohngeld. Für jede Person mit GdB 100 oder mit Pflegegrad 3, 4 oder 5 bleiben 1.800 € Einkommen im Jahr frei. Manche Orte haben eine andere Mietenstufe."
 }

@@ -96,10 +96,10 @@ function setze(e, m, v) {
   else x[m] = v;
   return x;
 }
-// Wohngeldreform 2027 (wgReform27 in src/rules.js): Bis die neuen Werte eingepflegt sind (R.wohngeld.werte2027), ist Wohngeld ab 2027 höchstens
+// Wohngeldreform 2027 (wgReform27 in src/rules.js): Bis die neuen Werte eingepflegt sind (Schalter R.wogg2027, Rules.wg27), ist Wohngeld ab 2027 höchstens
 // „möglich“. Angaben, die nur „wahrscheinlich“ zu „möglich“ machen, ändern die Stufe dann nicht, wohl aber den Hinweis. Für die Paare in
-// SOLL.stand2027 zählt in dieser Zeit deshalb der genannte Hinweis als Reaktion. Mit werte2027 = true gilt automatisch wieder die Stufe.
-const REFORM27 = HEUTE >= 2027 && Rules.RULES.wohngeld.werte2027 !== true;
+// SOLL.stand2027 zählt in dieser Zeit deshalb der genannte Hinweis als Reaktion. Gelten die neuen Regeln (seit 19.12.2026), gilt automatisch wieder die Stufe.
+const REFORM27 = HEUTE >= 2027 && !Rules.wg27(HEUTE);
 const TEXT27 = REFORM27 ? SOLL.stand2027 : [];
 const stufen = (e) => {
   const m = {};

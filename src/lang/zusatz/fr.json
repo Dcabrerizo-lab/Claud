@@ -228,6 +228,7 @@
   "pb.oder": "{a} ou {b}",
   "pb.wg.rechnung": "Calcul général : {wert} d’aide au logement (Wohngeld) par mois",
   "pb.wg.grenz": "Tout près de la limite de 10 € : la loi arrondit l’aide au logement (Wohngeld) à l’euro entier, et en dessous de 10 € il n’y en a pas (Anlage 3 Nr. 3 et § 21 Nr. 1 WoGG). Dans ces cas, le calculateur officiel affiche tantôt 0 €, tantôt 10 €. Les deux peuvent figurer dans la décision.",
+  "pb.wg.grenz27": "Tout près de la limite de 15 € : à partir de 2027, il n’y a pas d’allocation logement (Wohngeld) en dessous de 15 € par mois (§ 21 Abs. 1 Nr. 1 WoGG). Il n’est pas certain que la comparaison se fasse avant ou après l’arrondi. 0 € et 15 € peuvent figurer dans la décision.",
   "bp.rf.h": "Annulation ou demande de remboursement",
   "bp.rf.betrag": "L’administration demande un remboursement : {betrag}",
   "bp.rf.betragFehlt": "Si l’administration demande de l’argent, le montant figure dans la décision, souvent sous « Erstattungsbetrag » ou « zu erstatten ».",
@@ -288,6 +289,7 @@
   "pb.frage.jahr": "Quels montants s'appliquaient pendant la période de la décision ? SoLo ne les connaît avec certitude que pour les décisions de février 2026 à décembre 2027.",
   "pb.wg.reform27": "Le Bundestag a adopté une réforme de l’allocation logement (Wohngeld) pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Pour les décisions à partir de janvier 2027, les différences sont donc seulement « à vérifier ».",
   "pb.frage.wgreform": "Le Bundestag a adopté une réforme de l’allocation logement (Wohngeld) pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Quelles valeurs s’appliquent à cette décision ?",
+  "pb.frage.wguebergang": "La décision concerne-t-elle des mois avant janvier 2027 ? Pour ces mois, les anciennes règles de l’allocation logement (Wohngeld) s’appliquent encore (§ 41 WoGG).",
   "pf.abw.alter": "La propre évaluation concerne une personne de {eigen}, ici il est indiqué {gutachten}. L’évaluation et l’expertise (Gutachten) concernent-elles la même personne ? L’âge est à vérifier.",
   "pf.abw.jahre": "{n} ans",
   "pf.abw.monate": "{n} mois"

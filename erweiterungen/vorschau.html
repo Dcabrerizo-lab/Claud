@@ -152,6 +152,7 @@
       <fieldset><legend>Das steht in deinem Gutachten und Bescheid</legend>
         <div class="grid2">
           <div><label for="pf-pgb">Pflegegrad laut Bescheid</label><select id="pf-pgb"><option value="">nicht bekannt</option><option value="0">kein Pflegegrad</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+          <div id="pf-recht-box" hidden><label for="pf-recht">Wann wurde der Antrag gestellt? (Wiederholungsbegutachtung: Wann war sie?)</label><select id="pf-recht"><option value="">bitte wählen</option><option value="alt">bis 31. Dezember 2026</option><option value="neu">ab 1. Januar 2027</option></select></div>
           <label class="check"><input type="checkbox" id="pf-harn"> Harn: überwiegend oder vollständig inkontinent, oder Katheter/Urostoma</label>
           <label class="check"><input type="checkbox" id="pf-stuhl"> Stuhl: überwiegend oder vollständig inkontinent, oder Stoma</label>
         </div>
@@ -397,7 +398,7 @@
           <div><label for="wg-n">Personen im Haushalt</label><input type="number" id="wg-n" min="1" max="20" step="1" inputmode="numeric"></div>
           <div><label for="wg-stufe">Mietenstufe (steht im Bescheid)</label><select id="wg-stufe"><option value="" selected>Bitte wählen</option><option value="1">I</option><option value="2">II</option><option value="3">III</option><option value="4">IV</option><option value="5">V</option><option value="6">VI</option><option value="7">VII</option></select></div>
           <div><label for="wg-kalt">Miete mit Nebenkosten, ohne Heizung</label><input type="number" id="wg-kalt" min="0" step="0.01" inputmode="decimal"></div>
-          <div><label for="wg-sb">Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)</label><input type="number" id="wg-sb" min="0" max="12" step="1" inputmode="numeric" value="0"></div>
+          <div><label for="wg-sb">Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)</label><input type="number" id="wg-sb" min="0" max="12" step="1" inputmode="numeric" value="0"></div>
         </div>
         <label class="check"><input type="checkbox" id="wg-ae"> Alleinerziehend mit Kind unter 18</label>
       </fieldset>

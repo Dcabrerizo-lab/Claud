@@ -1313,7 +1313,7 @@ var Haushalt = (function () {
       return [txt, [t('hb.hw.verm.d.' + h.l, dp), t('hb.hw.verm.d2')]];
     }
     if (h.art === 'pflege') {
-      return [t('hb.hw.pflege', { b: E(h.b / 100) }), [t('hb.hw.pflege.d', { e: E(R.pflege.entlastung), h: E(R.pflegeHm), j: E(R.entlastungsbudget) })]];
+      return [t('hb.hw.pflege', { b: E(h.b / 100) }), [t(typeof Rules !== 'undefined' && Rules.pf27 && Rules.pf27() ? 'hb.hw.pflege.d.27' : 'hb.hw.pflege.d', { e: E(typeof Rules !== 'undefined' && Rules.pflegeWerte ? Rules.pflegeWerte().entl : R.pflege.entlastung), h: E(R.pflegeHm), j: E(R.entlastungsbudget) })]];
     }
     var P = R.pflegePausch;
     return [t('hb.hw.steuer'), [t('hb.hw.steuer.d', { a: E(R.steuer.hnd), hw: E(R.steuer.handwerk), p2: E(P[2]), p3: E(P[3]), p4: E(P[4]), wk: E(R.steuer.anPausch) })]];

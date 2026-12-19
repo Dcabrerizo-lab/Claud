@@ -209,6 +209,13 @@
   "t.pflege.antrag": "Bakım derecesi için başvuruldu veya mümkün olabilir. Pflegekasse değerlendirme yaptırır. Bakım derecesi 2’den itibaren akrabalar bakarsa Pflegegeld verilir.",
   "t.pflege.pg1": "Bakım derecesi 1 de ayda {ent} destek tutarı (Entlastungsbetrag) vardır. Bu para ödenmez: Bakım sigortası (Pflegekasse) bununla günlük yaşamda onaylı yardımların bedelini öder, örneğin ev yardımı veya refakat. Pflegegeld bakım derecesi 2 den başlar.",
   "t.pflege.pg2": "Evde bakım için Pflegegeld: bakım derecesi {pg} için ayda {geld}. Bu hesabına yatırılır. Ayrıca ayda {ent} destek tutarı (Entlastungsbetrag) vardır: Bu ödenmez, bakım sigortası (Pflegekasse) bununla günlük yaşamda onaylı yardımların bedelini öder.",
+  "t.pflege.pg1neu": "Destek tutarı (Entlastungsbetrag): üç ayda en fazla {ent}. Pflegegrad 1’de destek tutarı (Entlastungsbetrag) yalnızca Pflegegrad 31 Aralık 2026’da zaten varsa ve 30 Haziran 2028’e kadar verilir. Bu hesaba yatan para değildir: Pflegekasse bununla günlük yaşamdaki onaylı yardımların bedelini öder. Pflegegeld ancak Pflegegrad 2’den itibaren vardır.",
+  "t.pflege.pg1ende": "Pflegegrad 1’de destek tutarı (Entlastungsbetrag) Temmuz 2028’den beri artık yoktur. Pflegegeld ancak Pflegegrad 2’den itibaren vardır.",
+  "t.pflege.heim1neu": "Pflegegrad 1’de bakımevinde 2027’den beri destek yoktur; 2026’da zaten ödenmişse devam eder.",
+  "t.pflege.renteAlt27": "Yaşlılık emekli maaşı alan bakıcılar için Pflegekasse 2027’den beri emeklilik primini yalnızca yasal emeklilik yaşına ulaştıkları aya kadar öder. Kısmi emekli maaşı (Teilrente) da artık bunu değiştirmez.",
+  "t.pflegeplus.mittel27": "Evdeki tadilatlar için (örneğin engelsiz banyo) bir Pflegegrad ile her önlem için en fazla {wohn} destek vardır. Tek kullanımlık bakım malzemeleri (Pflegehilfsmittel, örneğin eldiven) 2027’den beri yalnızca bakılan kişinin 25. doğum gününe kadar verilir, ayda en fazla {verbrauch}.",
+  "t.pflegeplus.budget27": "Verhinderungspflege ve Kurzzeitpflege, bakan kişi gelemediğinde veya mola vermesi gerektiğinde Pflegegrad 2’den itibaren vardır: birlikte yılda en fazla {betrag}. Bunun Verhinderungspflege için en fazla {verh} kadarı kullanılabilir (Pflegegrad {pg}). Hesaba yatan para değildir: Pflegekasse bununla yerine bakan kişinin masrafını öder.",
+  "t.pflege.pg2neu": "Evde bakım için Pflegegeld: bakım derecesi {pg} için ayda {geld}. Bu hesabına yatırılır. Destek tutarı (Entlastungsbetrag): üç ayda en fazla {ent}. Bu hesaba yatan para değildir: Pflegekasse bununla günlük yaşamdaki onaylı yardımların bedelini öder.",
   "t.pflege.weiter": "Hastanede veya rehabilitasyonda (Reha) Pflegegeld ilk 8 hafta boyunca ödenmeye devam eder. Yurt dışı seyahatinde yılda 8 haftaya kadar devam eder. AB’de, AEA’da ve İsviçre’de bu sınır geçerli değildir.",
   "z.ggBezug": "Grundsicherungsgeld alıyorsun (Haziran 2026’ya kadar: Bürgergeld). Wohngeld ve Kinderzuschlag genelde bununla birlikte alınmaz. Eğitim paketi çoğunlukla Jobcenter üzerinden işler.",
   "z.wgKiz": "Wohngeld ve Kinderzuschlag birleştirilebilir. İkisine de başvur, biri sınırda olsa bile.",
@@ -815,6 +822,7 @@
   "es.r.wohngeld": "Wohngeld kira için paradır.",
   "es.r.pflege": "Pflegegeld'i her ay Pflegekasse'dan alırsın. Onunla yardım ödeyebilirsin.",
   "es.r.pflegeplus": "Pflegekasse daha fazlasını öder: örneğin eldiven ve yatak altlığı, ya da yardımcıların tatildeyken bakım.",
+  "es.r.pflegeplus.27": "Pflegekasse daha fazlasını öder: örneğin evde tadilat, ya da yardımcıların tatildeyken bakım.",
   "es.r.emrente": "Bu, hastalık veya engel nedeniyle çok çalışamayan insanlar için bir aylıktır. Bir atölyede 20 yıldan sonra alınabilir.",
   "es.r.rundfunk": "Belki televizyon ve radyo için ödeme yapman gerekmez.",
   "es.r.ausweis": "Engelli kimliğiyle yardımlar alırsın, örneğin otobüs ve trende daha ucuz yolculuk.",
@@ -1803,5 +1811,6 @@
   "wgmax.reform27": "2027’den itibaren konut yardımı (Wohngeld) reformu nedeniyle azami tutarlar ve kira kademeleri (Mietenstufen) değişebilir; SoLo yeni değerleri henüz bilmiyor.",
   "t.wohngeld.reform27nein": "Federal Meclis (Bundestag) 2027 için bir konut yardımı (Wohngeld) reformu kabul etti; SoLo yeni değerleri henüz bilmiyor. Bu değerlendirme 2026 değerlerine dayanır.",
   "t.wohngeld.stand2026": "Sınır ve kira kademesi (Mietenstufe): 2026 durumu.",
-  "t.wohngeld.reform27bald": "Bir başvuru ancak 2027’de karara bağlanırsa, Ocak 2027’den itibaren yeni değerler geçerlidir (konut yardımı (Wohngeld) reformu)."
+  "t.wohngeld.reform27bald": "Bir başvuru ancak 2027’de karara bağlanırsa, Ocak 2027’den itibaren yeni değerler geçerlidir (konut yardımı (Wohngeld) reformu).",
+  "t.wohngeld.neu27": "SoLo burada Ocak 2027’den itibaren geçerli konut yardımı (Wohngeld) kurallarıyla hesaplar; bunları Bundestag ve Bundesrat kabul etti. Yenilik örneği: Ayda 15 €’nun altında konut yardımı yoktur. GdB 100 olan veya Pflegegrad 3, 4 ya da 5 olan her kişi için yılda 1.800 € gelir hesaba katılmaz. Bazı yerlerin kira kademesi (Mietenstufe) değişti."
 }

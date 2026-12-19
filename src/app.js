@@ -416,6 +416,10 @@
     var raw = String(state.plz || '').replace(/\D/g, '');
     if (raw.length < 5) return;
     var r = Plz.lookup(raw);
+    // Vorgang von vor 2027 im neuen Jahr geöffnet: alte Mietenstufe des Orts durch die neue ersetzen (Test [wg-27])
+    var um = apply ? null : Plz.umstellen27(raw, state.plzPick, state.mietstufe);
+    if (um) { state.mietstufe = um.stufe; state.plzPick = um.pick; $('mietstufe').value = um.stufe; }
+    if (r) state.plzPick = Plz.marke27(raw, state.plzPick); // ab 2027: nur einmal umstellen, eigene Wahl bleibt
     var say = function (html) { var p = document.createElement('p'); p.className = 'hint'; p.innerHTML = html; out.appendChild(p); return p; };
     if (!r) { say(esc(t('plz.notFound'))); return; }
     if (r.bl) { if (apply) { state.bundesland = r.bl; $('bundesland').value = r.bl; } } else say(esc(t('plz.states')));
@@ -729,8 +733,8 @@
     if (w.vergleich) s.push(t(V[w.vergleich], { kalt: E(w.kalt), betrag: E(w.vergleich === 'drueber' ? w.bis : w.von), von: E(w.von), bis: E(w.bis) }));
     if (state.hhAndere === 'verwandte') s.push(t('wgmax.verwandte'));
     // Wohngeldreform 2027 (Nachprüfung Fable PR #373): ab dem Rechendatum 01.01.2027 Höchstbeträge und Mietenstufen nur unter Vorbehalt,
-    // bis die neuen Werte eingepflegt sind (Rules.RULES.wohngeld.werte2027). Test [wg-reform27-check]
-    var ab27 = new Date().getFullYear() >= 2027 && !(Rules.RULES && Rules.RULES.wohngeld && Rules.RULES.wohngeld.werte2027 === true);
+    // wenn die neuen Werte nicht gelten (Schalter R.wogg2027 aus, Rules.wg27). Test [wg-reform27-check]
+    var jahr = new Date().getFullYear(), ab27 = jahr >= 2027 && !Rules.wg27(jahr);
     if (ab27) s.push(t('wgmax.reform27'));
     p.textContent = s.join(' ');
     p.classList.toggle('moeglich', ab27 || !eins || w.vergleich === 'moeglich' || w.vergleich === 'nah');
@@ -2520,7 +2524,7 @@
   // ----- Ergebnisblatt zum Mitgeben: eine Druckseite (Leistung, Einstufung, ungefährer Betrag, Stelle, nächster Schritt), ohne Namen -----
   // Gleiche Wörter wie auf dem Bildschirm: Betrag ist der Schätzsatz der Karte („Grob geschätzt …“) oder der Satz mit dem festen Betrag;
   // ohne solchen Satz steht ein Strich (keine eigene Rechnung, keine neuen Zahlen).
-  var EB_SATZ = ['kindergeld.ja', 'uvg.ja', 'pflege.pg1', 'pflege.pg2', 'blindengeld.blind', 'blindengeld.hoch', 'blindengeld.landBetrag', 'blindengeld.landKind', 'blh.betrag'];
+  var EB_SATZ = ['kindergeld.ja', 'uvg.ja', 'pflege.pg1', 'pflege.pg2', 'pflege.pg1neu', 'pflege.pg2neu', 'blindengeld.blind', 'blindengeld.hoch', 'blindengeld.landBetrag', 'blindengeld.landKind', 'blh.betrag'];
   function ebBetrag(r) {
     var x = r.tx.filter(function (z) { return z[0].indexOf('schaetz.') === 0; })[0] || r.tx.filter(function (z) { return EB_SATZ.indexOf(z[0]) >= 0; })[0];
     return x ? tL('t.' + x[0], x[1]) : '–';
@@ -3395,7 +3399,7 @@
       var s = x.tx.filter(function (y) { return /^schaetz\./.test(y[0]); })[0];
       if (s) return '<p class="es-geld">' + esc(t('t.' + s[0], s[1])) + '</p>';
       // Feste Beträge (Pflegegeld, Blindengeld, Kindergeld)
-      var f = x.tx.filter(function (y) { return y[1] && (y[1].geld || y[1].betrag || y[1].kg) && /^(pflege\.pg2|blindengeld\.(blind|hoch)|kgBeh\.ja)$/.test(y[0]); })[0];
+      var f = x.tx.filter(function (y) { return y[1] && (y[1].geld || y[1].betrag || y[1].kg) && /^(pflege\.pg2(neu)?|blindengeld\.(blind|hoch)|kgBeh\.ja)$/.test(y[0]); })[0];
       return f ? '<p class="es-geld">' + esc(t('es.betrag', { a: f[1].geld || f[1].betrag || f[1].kg })) + '</p>' : '';
     };
     var stelle = function (x) {
@@ -3406,7 +3410,7 @@
       return '<p class="es-wo"><strong>' + esc(t('es.wo')) + '</strong> ' + esc(name) + (b && b.anschrift ? '<br><span lang="de">' + esc(b.anschrift.join(', ')) + '</span>' : '') + '</p>';
     };
     var karte = function (x) {
-      var txt = I18N[lang]['es.r.' + x.id] ? t('es.r.' + x.id) : t('h.' + x.hl);
+      var txt = I18N[lang]['es.r.' + x.id] ? t27('es.r.' + x.id) : t('h.' + x.hl);
       return '<article class="es-karte ' + x.level + '"><h3><span aria-hidden="true">' + (ES_ICON[x.id] || '•') + '</span> ' + esc(t('es.n.' + x.id)) + '</h3>' +
         '<p class="es-lvl">' + esc(t(x.level === 'ja' ? 'es.gut' : 'es.vielleicht')) + '</p><p>' + esc(txt) + '</p>' + betrag(x) + stelle(x) + '</article>';
     };
@@ -5572,6 +5576,8 @@
 
   // ----- Erklärseite: So funktionieren die Leistungen der Pflegekasse (Beträge aus den Rechenregeln) -----
   var piZurueckZu = 'leistungen', piFokus = null;
+  // Pflegereform ab 2027 (Rules.pf27): Text „<Schlüssel>.27“, wenn es ihn gibt, sonst der bisherige. Test [pflege-27]
+  function t27(k, w) { return t(Rules.pf27() && Object.prototype.hasOwnProperty.call(I18N.de, k + '.27') ? k + '.27' : k, w); }
   function piEuro(x) { return Number(x).toLocaleString('de-DE', { maximumFractionDigits: 0 }) + ' €'; }
   // Beratungsbesuch: § 37 Abs. 3 Satz 1 SGB XI (gesetze-im-internet.de, abgerufen 20.11.2026): Pflegegrad 2–5 halbjährlich Pflicht, 4 und 5 auf Wunsch vierteljährlich
   function pflegeInfoBauen() {
@@ -5585,13 +5591,14 @@
     var bis = function (x) { return t('pfl.pu.bis', { betrag: x }); };
     box.appendChild(el('h2', t('pfl.pi.h'))).id = 'h-pflegeinfo';
     box.appendChild(el('p', t('pfl.pi.lead'), 'lead'));
+    var W = Rules.pflegeWerte(), n27 = W.neu; // ab 2027 (Pflegereform, Rules.pf27): Texte mit „.27“, wo es sie gibt
     var zeilen = [
-      ['geld', je(R.pflege.geld), 'geld', 'pi-geld'],
+      ['geld', je(W.geld), 'geld', 'pi-geld'],
       ['dienst', bis(je(R.pflegeSach)), 'budget', 'pi-dienst'],
-      ['entl', t('pfl.pi.z.entl.h', { betrag: piEuro(R.pflege.entlastung) }), 'budget', 'pi-entl'],
+      ['entl', n27 ? bis(piEuro(W.entl)) + ' ' + t('pfl.pu.einheit.quartal') : t('pfl.pi.z.entl.h', { betrag: piEuro(W.entl) }), 'budget', 'pi-entl'],
       ['verh', t('pfl.pi.z.verh.h', { betrag: piEuro(R.entlastungsbudget) }), 'budget', 'pi-verh'],
       ['tages', bis(je(R.pflegeTages)), 'budget', 'pi-dienst'],
-      ['hilfs', t('pfl.pi.z.hilfs.h', { betrag: piEuro(R.beh.verbrauch) }), 'budget', 'pi-hilfs'],
+      ['hilfs', t27('pfl.pi.z.hilfs.h', { betrag: piEuro(R.beh.verbrauch) }), 'budget', 'pi-hilfs'],
       ['umbau', t('pfl.pi.z.umbau.h', { betrag: piEuro(R.beh.wohnumfeld) }), 'budget', 'pi-hilfs'],
       // Pflege im Heim (§§ 43, 43a, 43c SGB XI; Beträge rules.js pflegeHeim, Vollprüfung B08, 24.11.2026)
       ['heim', je(R.pflegeHeim), 'budget', 'pi-heim']];
@@ -5607,19 +5614,20 @@
       tr.appendChild(el('td', z[1])); body.appendChild(tr); });
     tb.appendChild(body); tw.appendChild(tb); box.appendChild(tw);
     var abschnitt = function (id, n, liste, w) {
-      var k = 'pfl.' + id.replace('-', '.') + '.', d = el('details'); d.id = id; d.appendChild(el('summary', t(k + 'h', w)));
-      for (var i = 0; i < n; i++) d.appendChild(el('p', t(k + i, w)));
+      var k = 'pfl.' + id.replace('-', '.') + '.', d = el('details'); d.id = id; d.appendChild(el('summary', t27(k + 'h', w)));
+      for (var i = 0; i < n; i++) d.appendChild(el('p', t27(k + i, w)));
       if (liste) { var ul = el('ul'); for (var j = 0; j < liste; j++) ul.appendChild(el('li', t(k + 'l' + j))); d.appendChild(ul); }
       box.appendChild(d);
     };
     abschnitt('pi-geld', 2);
     abschnitt('pi-dienst', 2);
-    abschnitt('pi-entl', 3, 3, { betrag: piEuro(R.pflege.entlastung) });
+    abschnitt('pi-entl', 3, 3, { betrag: piEuro(W.entl) });
     // pi-verh: Rechtsprüfung 21.11.2026 (docs/entwuerfe/rechtsfragen-rot.md, Frage 3): volles Pflegegeld bei stundenweiser Vertretung steht nicht im Gesetz
     // (§ 37 Abs. 2 SGB XI; BMG „Verhinderungspflege“ nur „auch stundenweise“) → nur „möglich“. Frist: § 39 Abs. 1 Satz 2 SGB XI.
-    abschnitt('pi-verh', 6, 0, { betrag: piEuro(R.entlastungsbudget) });
+    var V = R.pnog2027.verh;
+    abschnitt('pi-verh', 6, 0, { betrag: piEuro(R.entlastungsbudget), v2: piEuro(V[2]), v3: piEuro(V[3]), v4: piEuro(V[4]), v5: piEuro(V[5]) });
     abschnitt('pi-hilfs', 3, 0, null);
-    var hilfs = $('pi-hilfs').querySelectorAll('p'); hilfs[0].textContent = t('pfl.pi.hilfs.0', { betrag: piEuro(R.beh.verbrauch) }); hilfs[2].textContent = t('pfl.pi.hilfs.2', { betrag: piEuro(R.beh.wohnumfeld) });
+    var hilfs = $('pi-hilfs').querySelectorAll('p'); hilfs[0].textContent = t27('pfl.pi.hilfs.0', { betrag: piEuro(R.beh.verbrauch) }); hilfs[2].textContent = t('pfl.pi.hilfs.2', { betrag: piEuro(R.beh.wohnumfeld) });
     abschnitt('pi-heim', 3, 0, puHeimWerte());
     abschnitt('pi-gut', 3);
     box.appendChild(quellenEl([t('pfl.pi.stand', { stand: R.stand || 'November 2026' })]));
@@ -5675,11 +5683,16 @@
     var w = Object.assign({ pg: String(kombiPg), halb: e2(halb), rest: e2(Rules.pflegeKombi(kombiPg, halb)) }, puHeimWerte()), o = {};
     Object.keys(PU_MEHR).forEach(function (id) {
       var k = 'pfl.pu.' + id + '.', m = [];
-      for (var i = 0; i < PU_MEHR[id]; i++) m.push(t(k + 'm' + i, w));
+      for (var i = 0; i < PU_MEHR[id]; i++) m.push(t27(k + 'm' + i, w));
       o[id] = [t(k + 't'), t(k + 'x'), m];
       if (Object.prototype.hasOwnProperty.call(I18N.de, k + 'w')) o[id].push(t(k + 'w'));
     });
-    if (pg === 1) o.entl[2].unshift(t('pfl.pu.entl.pg1'));
+    if (!Rules.pf27()) { if (pg === 1) o.entl[2].unshift(t('pfl.pu.entl.pg1')); return o; }
+    // Ab 2027: Einschränkung gleich im ersten Satz, nicht erst unter „Mehr“
+    if (pg === 1) { o.entl[1] = t('pfl.pu.entl.pg1.27') + ' ' + o.entl[1]; o.entl[2].unshift(t('pfl.pu.entl.pg1')); }
+    if (pg >= 2) o.verh[1] += ' ' + t('pfl.pu.verh.max27', { verh: piEuro(R.pnog2027.verh[pg]), pg: String(pg) });
+    o.hilfs[1] = t('pfl.pi.hilfs.0.27', { betrag: piEuro(R.beh.verbrauch) }) + ' ' + o.hilfs[1];
+    o.heim[1] = t('pfl.pi.z.heim.w') + '.'; // der alte Satz nennt den gestrichenen Zuschuss bei Pflegegrad 1
     return o;
   }
   function puOeffnen(schritt, pg, vonErgebnis) {
@@ -5937,7 +5950,7 @@
     var mitKind = nK + (state.young || 0) > 0;
     var weitere = { unterhaltKind: mitKind ? zahlOderLeer(state.unterhalt) : '', waisen: mitKind ? zahlOderLeer(state.waisen) : '', kindEink: mitKind ? zahlOderLeer(state.kindEink) : '',
       kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0) };
-    return { erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', alleinerziehend: state.adults === 1 && nK > 0, weitere: weitere };
+    return { erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', stufeAlt: Plz.available() ? Plz.stufeAlt(state.plz, state.plzPick, state.mietstufe) : '', alleinerziehend: state.adults === 1 && nK > 0, weitere: weitere };
   }
   // Alter von Person 1 für § 11b Abs. 2b SGB II (Prüfrunde 5 F6, 15.12.2026). Mit Geburtsdatum (Angaben zur Person, gleiches Jahr wie im Check) genau
   // am heutigen Tag; offen, wenn der 25. Geburtstag in den nächsten 12 Monaten liegt (Bewilligungszeitraum). Nur Geburtsjahr: 24 oder 25 Jahre

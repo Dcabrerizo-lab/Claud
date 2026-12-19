@@ -254,7 +254,7 @@
  "afh.pflege.begutachtung.unterlagen.was": "Pour le rendez-vous avec le service médical (Medizinischer Dienst) : plan de médicaments actuel, rapports médicaux et hospitaliers, décisions d'autres organismes (par exemple décision de handicap grave), liste des aides techniques et traitements réguliers, un journal de soins (Pflegetagebuch).",
  "afh.pflege.begutachtung.unterlagen.fehler": "Au rendez-vous, n'embellis rien et ne range pas exprès : l'évaluatrice doit voir ton quotidien normal. La personne aidante devrait être présente.",
  "afh.pflege.begutachtung.frist.titel": "Combien de temps cela prend",
- "afh.pflege.begutachtung.frist.was": "En règle générale, la Pflegekasse a 25 jours ouvrables pour décider ; dans certains cas (par exemple hôpital, hospice), moins.",
+ "afh.pflege.begutachtung.frist.was": "En règle générale, la Pflegekasse a 25 jours ouvrables pour décider ; dans certains cas (par exemple hôpital, hospice), moins. Selon la réforme des soins adoptée, ce délai ne s’applique pas du 1er janvier au 30 avril 2027. Exception : les cas particulièrement urgents.",
  "afh.gsa.titel": "Demande de minimum vieillesse et d'invalidité (Grundsicherung im Alter und bei Erwerbsminderung)",
  "afh.gsa.stelle": "Au service social (Sozialamt) de ta ville ou de ton arrondissement. L'assurance retraite (Rentenversicherung) accepte aussi la demande et la transmet ; c'est plus rapide directement au Sozialamt.",
  "afh.gsa.keinVordruck": "Il n'existe pas de formulaire unique au niveau national. Le Sozialamt a son propre formulaire ; en cas de petite retraite, la Rentenversicherung joint un formulaire de demande à la décision de retraite. Sinon, demande-le au Sozialamt. SoLo explique ce que demandent les formulaires.",

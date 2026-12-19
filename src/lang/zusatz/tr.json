@@ -228,6 +228,7 @@
   "pb.oder": "{a} veya {b}",
   "pb.wg.rechnung": "Genel hesap: aylık {wert} konut yardımı (Wohngeld)",
   "pb.wg.grenz": "10 € sınırına çok yakın: Yasa konut yardımını (Wohngeld) tam avroya yuvarlar, 10 €'nun altında yardım yoktur (Anlage 3 Nr. 3 ve § 21 Nr. 1 WoGG). Resmî konut yardımı hesaplayıcısı bu durumlarda bazen 0 €, bazen 10 € gösterir. Kararda ikisi de yazabilir.",
+  "pb.wg.grenz27": "15 € sınırına çok yakın: 2027’den itibaren ayda 15 €’nun altında konut yardımı (Wohngeld) yoktur (§ 21 Abs. 1 Nr. 1 WoGG). Karşılaştırmanın yuvarlamadan önce mi sonra mı yapıldığı kesin değil. Kararda 0 € de 15 € de yazabilir.",
   "bp.rf.h": "İptal veya geri ödeme talebi",
   "bp.rf.betrag": "Kurum geri ödeme istiyor: {betrag}",
   "bp.rf.betragFehlt": "Kurum para geri istiyorsa, tutar kararda yazar; genellikle „Erstattungsbetrag“ veya „zu erstatten“ başlığında.",
@@ -288,6 +289,7 @@
   "pb.frage.jahr": "Kararın dönemi için hangi tutarlar geçerliydi? SoLo bunları kesin olarak yalnızca Şubat 2026 ile Aralık 2027 arasındaki kararlar için biliyor.",
   "pb.wg.reform27": "Federal Meclis (Bundestag) 2027 için bir konut yardımı (Wohngeld) reformu kabul etti; SoLo yeni değerleri henüz bilmiyor. Bu yüzden Ocak 2027 ve sonrasındaki kararlarda farklar yalnızca „lütfen kontrol edin“ anlamına gelir.",
   "pb.frage.wgreform": "Federal Meclis (Bundestag) 2027 için bir konut yardımı (Wohngeld) reformu kabul etti; SoLo yeni değerleri henüz bilmiyor. Bu karar için hangi değerler geçerli?",
+  "pb.frage.wguebergang": "Karar Ocak 2027’den önceki ayları da kapsıyor mu? Bu aylar için hâlâ eski konut yardımı (Wohngeld) kuralları geçerlidir (§ 41 WoGG).",
   "pf.abw.alter": "Kendi değerlendirme {eigen} yaşındaki bir kişi için, burada ise {gutachten} yazıyor. Değerlendirme ve bilirkişi raporu (Gutachten) aynı kişiye mi ait? Yaşın kontrol edilmesi gerekir.",
   "pf.abw.jahre": "{n} yaş",
   "pf.abw.monate": "{n} ay"

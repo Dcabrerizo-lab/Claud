@@ -1,3 +1,4 @@
+require('./stichtag-2026.js'); // Sollwerte 2026
 // Pflege-Startkachel „Welche Unterstützung gibt es?“: Regeln (Rules.pflegeFuer) und feste Beträge mit amtlicher Quelle.
 // Quelle der Beträge: Bundesministerium für Gesundheit, Online-Ratgeber Pflege „Pflege zu Hause“, „Verhinderungspflege“,
 // „Weitere Leistungen und Angebote zur Unterstützung im Alltag“, „Pflege-Wohngemeinschaften“ (alle Stand 14.9.2026,

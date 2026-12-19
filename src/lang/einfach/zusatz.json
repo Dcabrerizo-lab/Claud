@@ -201,7 +201,9 @@
   "pb.jahr.h": "SoLo kennt nicht alle Beträge für diesen Bescheid. SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Darum heißt ein Unterschied hier nur: bitte prüfen.",
   "pb.frage.jahr": "Welche Beträge galten in der Zeit vom Bescheid? SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027.",
   "pb.wg.reform27": "Der Bundestag hat für 2027 ein neues Gesetz zum Wohngeld beschlossen. SoLo kennt die neuen Zahlen noch nicht. Bei Bescheiden ab Januar 2027 heißt ein Unterschied darum nur: bitte prüfen.",
+  "pb.wg.grenz27": "Das Wohngeld liegt knapp bei 15 €. Ab 2027 gilt: Unter 15 € im Monat gibt es kein Wohngeld (§ 21 Abs. 1 Nr. 1 WoGG). Beides kann im Bescheid stehen: 0 € oder 15 €.",
   "pb.frage.wgreform": "Der Bundestag hat für 2027 ein neues Gesetz zum Wohngeld beschlossen. SoLo kennt die neuen Zahlen noch nicht. Welche Zahlen gelten für diesen Bescheid?",
+  "pb.frage.wguebergang": "Geht es im Bescheid auch um Monate vor Januar 2027? Für diese Monate gelten noch die alten Regeln für das Wohngeld (§ 41 WoGG).",
   "pf.abw.alter": "Die eigene Einschätzung ist für eine Person mit {eigen}. Hier steht aber {gutachten}. Sind Einschätzung und Gutachten für dieselbe Person? Bitte das Alter prüfen.",
   "pf.abw.jahre": "{n} Jahre",
   "pf.abw.monate": "{n} Monate"

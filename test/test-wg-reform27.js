@@ -6,19 +6,22 @@
 //  - Zeile Wohngeld-Höchstbetrag (Miete) mit Hinweis wgmax.reform27; Gegenprobe 2026 ohne.
 //  - Wohngeld-Bescheid-Prüfung ohne Datum des Bescheids: heutiges Datum → ab 2027 Vorbehalt, 2026 nicht.
 //  - Texte in 13 Sprachen und Einfacher Sprache.
+// Seit 19.12.2026 sind die neuen Regeln eingepflegt und eingeschaltet (R.wogg2027, Tests [wg-27]). Dieser Test prüft die Vorsicht weiter für den
+// Fall, dass der Schalter wieder aus ist (Gesetz nicht verkündet, Weitergabe nach außen): alles hier läuft mit ausgeschaltetem Schalter.
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-wg-reform27.js
 'use strict';
 const K = require('./kette-hilfe.js');
 const R = require('../src/rules.js');
 const W = require('../erweiterungen/bescheid-wg.js');
 const fs = require('fs'), path = require('path');
+R.RULES.wogg2027 = { verkuendet: false };
 const { ck, ende } = K.pruefer('wg-reform27-check');
 const S = { adults: 1, kids: 1, kidsU6: 1, miete: 700, heizkosten: 80, mietstufe: '3', plz: '90419', vermoegen: 500, gebJahr: 1990, einkommen: [{ art: 'lohn', b: 1800, n: 1300, p: 1 }] };
 const wg = (s, heute) => R.evaluate(Object.assign({}, s, { heute })).results.find((x) => x.id === 'wohngeld');
 const keys = (r) => r.tx.map((x) => x[0]);
 
 function regeln() {
-  ck('[wg-reform27-check] Vorbedingung: Werte 2027 noch nicht eingepflegt', R.RULES.wohngeld.werte2027 !== true);
+  ck('[wg-reform27-check] Vorbedingung: Schalter aus', R.wg27(2027.5) === false);
   const a = wg(S, 2026.9), b = wg(S, 2027.0), c = wg(S, 2027.5);
   ck('[wg-reform27-check] Gegenprobe 12/2026: „wahrscheinlich“ mit Betrag, kein Reform-Hinweis', a.level === 'ja' && keys(a).some((k) => /^schaetz\./.test(k)) && !keys(a).includes('wohngeld.reform27'), keys(a));
   for (const [n, r] of [['01/2027', b], ['06/2027', c]]) {
@@ -56,7 +59,7 @@ async function oberflaeche() {
     const s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start' }); await K.warte(80);
     const D = s.w.Date, t = new D(jahr + '-02-10T12:00:00Z').getTime();
     class F extends D { constructor(...a) { if (a.length) super(...a); else super(t); } static now() { return t; } }
-    s.w.Date = F;
+    s.w.Date = F; s.w.eval('Rules.RULES.wogg2027 = { verkuendet: false }');
     s.w.__solo.set({ adults: 1, kids: 1, kidsU6: 1, miete: '700', heizkosten: '80', plz: '90419', mietstufe: '3', ek1Art: 'lohn', ek1Brutto: '1800', ek1Netto: '1300', vermoegen: '500', gebJahr: 1990, bezug: {} }); await K.warte(30);
     const mg = s.$('mieteGrenze') ? s.$('mieteGrenze').textContent : '', hinweis = /Wohngeldreform/.test(mg);
     ck(`[wg-reform27-check] Höchstbetrag-Zeile ${jahr}: Hinweis Wohngeldreform ${jahr >= 2027 ? 'da' : 'nicht da'}`, !!mg && hinweis === (jahr >= 2027), mg.slice(0, 220));

@@ -54,7 +54,7 @@ function haushaltZufall(i) {
     kinder12: kids > 0 && rnd() < 0.3,
     kindEink: kids + young > 0 && rnd() < 0.25 ? geld(1200, 10) : '',
     gebJahr: pick([1940, 1955, 1958, 1959, 1960, 1961, 1965, 1972, 1980, 1990, 1996, 2003]),
-    heute: 2026 + 10 / 12,
+    heute: Number(process.env.HEUTE) || 2026 + 10 / 12, // HEUTE=2027.05: Rechentag im neuen Jahr (Werte 2027)
     ausbildung: pick(['', '', '', 'kind', 'kindBetrieb', 'ich']),
     babBetrieb: rnd() < 0.3, babWohnt: rnd() < 0.3,
     emStd: pick(['', '', '', 'unter3', '3bis6']),

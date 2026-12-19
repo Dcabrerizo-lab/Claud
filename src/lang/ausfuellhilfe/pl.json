@@ -254,7 +254,7 @@
  "afh.pflege.begutachtung.unterlagen.was": "Na wizytę Służby Medycznej (Medizinischer Dienst): aktualny plan leków, raporty lekarskie i szpitalne, decyzje innych urzędów (na przykład decyzja o znacznej niepełnosprawności), lista środków pomocniczych i regularnych zabiegów, dziennik opieki (Pflegetagebuch).",
  "afh.pflege.begutachtung.unterlagen.fehler": "Podczas wizyty niczego nie upiększaj i nie sprzątaj specjalnie: oceniająca ma zobaczyć twoją normalną codzienność. Osoba opiekująca się powinna być obecna.",
  "afh.pflege.begutachtung.frist.titel": "Ile to trwa",
- "afh.pflege.begutachtung.frist.was": "Z reguły Pflegekasse ma 25 dni roboczych na decyzję; w niektórych przypadkach (na przykład szpital, hospicjum) krócej.",
+ "afh.pflege.begutachtung.frist.was": "Z reguły Pflegekasse ma 25 dni roboczych na decyzję; w niektórych przypadkach (na przykład szpital, hospicjum) krócej. Według uchwalonej reformy opieki termin ten nie obowiązuje od 1 stycznia do 30 kwietnia 2027. Wyjątek: szczególnie pilne przypadki.",
  "afh.gsa.titel": "Wniosek o zabezpieczenie podstawowe w starości i przy niezdolności do pracy (Grundsicherung im Alter und bei Erwerbsminderung)",
  "afh.gsa.stelle": "W urzędzie socjalnym (Sozialamt) twojego miasta lub powiatu. Ubezpieczenie emerytalne (Rentenversicherung) też przyjmuje wniosek i przekazuje go dalej; szybciej jest bezpośrednio w Sozialamt.",
  "afh.gsa.keinVordruck": "Nie ma jednolitego formularza w całym kraju. Sozialamt ma własny formularz; przy niskiej emeryturze Rentenversicherung dołącza formularz wniosku do decyzji emerytalnej. W innym razie poproś o niego w Sozialamt. SoLo wyjaśnia, o co pytają formularze.",

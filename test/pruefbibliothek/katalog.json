@@ -5610,7 +5610,7 @@
   {
    "id": "wg-reform-2027",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Gesetzes-Wächter Wohngeldreform 2027 (BT-Drs. 21/8284; Bundestag 11.12.2026, Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027): Wohngeld-Bescheide mit Datum ab 01/2027 nur „bitte prüfen“ mit Hinweis und Frage (alle Sprachen), kein „zu wenig im Monat“; Gegenproben Bescheid 12/2026 sicher, Bescheid 2027 mit alten Werten ohne erfundenes „zu wenig“. Entfernen erst, wenn die neuen Werte verkündet, eingepflegt und durch Fable geprüft sind",
+   "pruefung": "Gesetzes-Wächter Wohngeldreform 2027 (BT-Drs. 21/8284; Bundestag 11.12.2026, Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027): Wohngeld-Bescheide mit Datum ab 01/2027 nur „bitte prüfen“ mit Hinweis und Frage (alle Sprachen), kein „zu wenig im Monat“; Gegenproben Bescheid 12/2026 sicher, Bescheid 2027 mit alten Werten ohne erfundenes „zu wenig“. Seit 19.12.2026 nur noch mit ausgeschaltetem Schalter (R.wogg2027) geprüft",
    "herkunft": "Prüfrunde 5 (15.12.2026), O1 (Recht, vorsorglich)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5667,12 +5667,69 @@
   {
    "id": "wg-reform-2027-check",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Wohngeldreform 2027 im Check: ab Rechendatum 01.01.2027 Karte Wohngeld nur „möglich“ ohne Betrag mit Hinweis, Höchstbetrag-Zeile mit Hinweis (13 Sprachen, Einfach); „eher nicht“ und Ausschlüsse unverändert; Bescheid-Prüfung ohne Datum nach heutigem Datum, Datum TT.MM.JJJJ, Gegenprobe 31.12.2026 (§ 41 Abs. 2 WoGG). Entfernen, wenn R.wohngeld.werte2027 nach Verkündung und Fable-Prüfung gesetzt ist Fable-Nachprüfung PR #375: „Stand 2026“ an Grenze/Mietenstufe, Hinweis auch bei „eher nicht“ wegen Einkommens, kein „Grenzbereich“-Text bei früherem „wahrscheinlich“, ab Dezember 2026 Vorab-Hinweis (§ 41 Abs. 1 WoGG), ab 2027 im Wege-Vergleich kein Vorrang aus alten Wohngeldwerten (Lage „unklar“).",
+   "pruefung": "Wohngeldreform 2027 im Check: ab Rechendatum 01.01.2027 Karte Wohngeld nur „möglich“ ohne Betrag mit Hinweis, Höchstbetrag-Zeile mit Hinweis (13 Sprachen, Einfach); „eher nicht“ und Ausschlüsse unverändert; Bescheid-Prüfung ohne Datum nach heutigem Datum, Datum TT.MM.JJJJ, Gegenprobe 31.12.2026 (§ 41 Abs. 2 WoGG). Seit 19.12.2026 nur noch mit ausgeschaltetem Schalter (R.wogg2027) geprüft. Fable-Nachprüfung PR #375: „Stand 2026“ an Grenze/Mietenstufe, Hinweis auch bei „eher nicht“ wegen Einkommens, kein „Grenzbereich“-Text bei früherem „wahrscheinlich“, ab Dezember 2026 Vorab-Hinweis (§ 41 Abs. 1 WoGG), ab 2027 im Wege-Vergleich kein Vorrang aus alten Wohngeldwerten (Lage „unklar“).",
    "herkunft": "Fable-Nachprüfung PR #373 (15.12.2026): O1 vor dem 01.01.2027",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-wg-reform27.js#wg-reform27-check"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "wg-regeln-2027",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wohngeld ab 01.01.2027 (BR-Drs. 738/26): 15-€-Grenze, Vermögen höchstens 120.000 €, Freibetrag GdB 100 oder ab Pflegegrad 3, Werbungskosten nur pauschal, Minijob ohne, Zinsen bis 1.000 € frei, Wohngeld höchstens Miete, Anlage 1, neue Mietenstufen (1.880 Zeilen) und Umstellung alter Vorgänge; bis 31.12.2026 unverändert; Grenzen genau auf/darunter/darüber; Bescheid nach Datum (§ 41 WoGG) mit Übergangsfrage; Kette Check → Bescheid → Widerspruch mit eingebautem Fehler und Gegenprobe; Texte in 13 Sprachen",
+   "herkunft": "Auftrag David 19.12.2026 (Werte 2027 einschalten)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-wg-27.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "pf-reform-2027",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Pflegereform ab 01.01.2027 (BR-Drs. 727/26): Punktgrenzen 15/30/50/70/90 und neue Punktbereiche in Anlage 2 (Module 1, 4, 6) nach dem Tag des Antrags (§ 142b), Entlastungsbetrag 393 € im Vierteljahr, Pflegegrad 1 nur Bestand, Verhinderungspflege höchstens 1.100–3.000 €, Pflegehilfsmittel bis 25, Kinderlosen-Zuschlag 0,9, Rentenbeiträge bis Regelaltersgrenze, Pflegegeld 2028; bis 31.12.2026 unverändert; Schalter aus = alte Werte; Kette Einschätzung → Bescheid → Widerspruch mit eingebautem Fehler und Gegenprobe; Texte in 13 Sprachen",
+   "herkunft": "Auftrag David 19.12.2026 (Werte 2027 einschalten)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflege-27.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "re-funde-2027",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Funde der Fable-Rechtsprüfung 19.12.2026: keine Zusage zur Übertragung des Entlastungsbetrags ab 2027; Mietenstufe für umbenannte Gemeinden, Ortsteile und Inseln (jede Gemeinde der Verordnung zugeordnet); Wohngeld-Bescheid vor 2027 mit alter Mietenstufe; 25-Tage-Frist Januar bis April 2027; Deckel Verhinderungspflege; Pflegegrad 1 bis Juni 2028; Unterhaltsvorschuss 2027 mit Grenzen",
+   "herkunft": "Fable-Rechtsprüfung 19.12.2026 (PR #401)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-recht-27.js"
    ],
    "fassungen": [
     "start"

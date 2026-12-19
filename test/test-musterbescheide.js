@@ -1,3 +1,4 @@
+require('./stichtag-2026.js'); // Sollwerte 2026
 // Abgleich mit veröffentlichten Musterbescheiden und amtlichen Rechenbeispielen (unabhängiger Abgleich vom 21.11.2026,
 // 43 Fälle, 9 Befunde). Feste Tests ohne Internet: die 23 Testfall-Vorschläge des Berichts plus je ein Regressionstest pro Befund.
 // Quellen (alle abgerufen am 21.11.2026):

@@ -1,3 +1,4 @@
+require('./stichtag-2026.js'); // Sollwerte 2026
 // Strenge Tests: Handrechnungen (Golden Cases), Eigenschaften über Zufallshaushalte, Müll-Eingaben, Texte
 const R = require('./rules-de.js');
 const I18N = require('../dist/i18n.js');
