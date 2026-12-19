@@ -57,6 +57,9 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
   ok('[plz-block] App: Datenblock wie Web, Startskript ohne große PLZ-Liste', /id="solo-daten-plz"/.test(app) && !/"plz":\{"0/.test(app) && /Plz\.init\(JSON\.parse\('\{[^']*"gepackt":true/.test(app));
   // Ohne PLZ-Daten (opts.plz === false): weder Block noch Daten
   const ohne = render({ plz: false }).html;
+  { const PLZ = require('../src/plz.js'), D = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'content', 'plz-data.json'), 'utf8'));
+    let gleich = false; try { require('assert').deepStrictEqual(PLZ.ausSpalten(JSON.parse(JSON.stringify(PLZ.spalten(D)))), { plz: D.plz, kreise: D.kreise, stufen27: D.stufen27 }); gleich = true; } catch (e) { gleich = false; }
+    ok('[plz-block] Spaltenform ergibt genau dieselben Daten (alle PLZ, Kreise, Stufen 2027)', gleich); }
   ok('[plz-block] Ohne PLZ-Daten: kein Block, Plz.init(null)', !/id="solo-daten-plz"/.test(ohne) && /Plz\.init\(null\)/.test(ohne));
   console.log(f ? `\n${f} von ${n} Prüfungen fehlgeschlagen` : `[plz-block] PLZ-Liste erst bei Bedarf: alle ${n} Prüfungen bestanden`);
   process.exit(f ? 1 : 0);

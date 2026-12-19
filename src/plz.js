@@ -19,10 +19,37 @@ const Plz = (function () {
     if (roh.length !== j[1]) throw new Error('Länge');
     return JSON.parse(new TextDecoder('utf-8').decode(roh));
   }
+  // Spaltenform der Liste im Datenblock (Startgröße, 19.12.2026): gleiche Arten von Werten stehen beieinander und packen viel kleiner
+  // (etwa 160 statt 224 KB). spalten() läuft nur beim Bau, ausSpalten() in der App; beides zusammen ergibt genau dieselben Daten (Test [plz-block]).
+  function spalten(d) {
+    var P = Object.keys(d.plz).sort(), s = { p: [], c: [], n: [], k: [], s: '', e: '', b: [], d: '', kreise: d.kreise, kreise27: d.stufen27.kreise }, v = 0, q = 0;
+    P.forEach(function (p) {
+      var diff = {}; (d.stufen27.plz[p] || []).forEach(function (x) { diff[x[0]] = x; });
+      s.p.push(+p - v); v = +p; s.c.push(d.plz[p].length);
+      d.plz[p].forEach(function (e, i) {
+        s.n.push(e[0]); s.k.push(e[1] - q); q = e[1]; s.s += e[2] || 0; s.e += e[3]; s.b.push(e[4]);
+        s.d += diff[i] ? String.fromCharCode(97 + (diff[i][1] || 0) * 2 + diff[i][2]) : '.';
+      });
+    });
+    s.n = s.n.join('\n');
+    return s;
+  }
+  function ausSpalten(s) {
+    var plz = {}, d27 = {}, n = s.n.split('\n'), v = 0, q = 0, j = 0;
+    s.p.forEach(function (dp, x) {
+      v += dp; var p = ('0000' + v).slice(-5), l = plz[p] = [];
+      for (var i = 0; i < s.c[x]; i++, j++) {
+        q += s.k[j]; l.push([n[j], q, +s.s[j] || null, +s.e[j], s.b[j]]);
+        if (s.d[j] !== '.') { var w = s.d.charCodeAt(j) - 97; (d27[p] = d27[p] || []).push([i, (w >> 1) || null, w & 1]); }
+      }
+    });
+    return { plz: plz, kreise: s.kreise, stufen27: { plz: d27, kreise: s.kreise27 } };
+  }
   function daten() {
     if (D && !D.plz && D.gepackt) {
       var el = typeof document !== 'undefined' && document.getElementById ? document.getElementById(BLOCK) : null, voll = null;
       try { voll = el ? entpackeBlock(el.textContent) : null; } catch (e) { voll = null; }
+      if (voll && voll.kreise27) voll = ausSpalten(voll);
       if (voll && voll.plz && voll.kreise) {
         D.plz = voll.plz; D.kreise = voll.kreise; D.stufen27 = voll.stufen27;
         if (el.parentNode) el.parentNode.removeChild(el); // Inhalt liegt jetzt in D; Block nicht doppelt im Speicher halten
@@ -119,6 +146,6 @@ const Plz = (function () {
     var w = neu27(ab27) && D.stand.wogv27;
     return w ? Object.assign({}, D.stand, { wogv: w }) : D.stand;
   }
-  return { init: init, available: available, lookup: lookup, umstellen27: umstellen27, stufeAlt: stufeAlt, marke27: marke27, blName: blName, blList: blList, info: info };
+  return { init: init, available: available, lookup: lookup, umstellen27: umstellen27, stufeAlt: stufeAlt, marke27: marke27, spalten: spalten, ausSpalten: ausSpalten, blName: blName, blList: blList, info: info };
 })();
 if (typeof module !== 'undefined') module.exports = Plz;
