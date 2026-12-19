@@ -1948,7 +1948,7 @@
   html.design-weich:not(.ber-an) #dwStart { display: block; }
   html.design-weich:not(.ber-an) #v-start > #h-start { display: none; }
   html.design-weich:not(.ber-an) .app[data-ansicht="start"] .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
-  /* Das Grußwort bleibt immer ganz (Issue #383, ru „Здравствуйте“ bei 360 px): min-width = längstes Wort; passt es nicht neben die Knöpfe,
+  /* Das Grußwort bleibt immer ganz (Issue 383, ru „Здравствуйте“ bei 360 px): min-width = längstes Wort; passt es nicht neben die Knöpfe,
      rutschen diese in die nächste Zeile. Große Schrift höchstens 12 % der Bildschirmbreite. Test: test/test-begruessung-browser.js */
   .dw-kopf { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin: 4px 0 16px; }
   .dw-hallo { flex: 1; min-width: min-content; margin: 0; font-family: var(--font-display); font-size: min(var(--fs-xxl), 12vw); line-height: 1.2; overflow-wrap: break-word; }
