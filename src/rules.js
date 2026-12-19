@@ -66,12 +66,20 @@ const Rules = (function () {
     // „möglich“). https://www.gesetze-im-internet.de/sgb_4/__20.html, abgerufen 14.12.2026 (Fable-Nachprüfung 14.12.2026); seit 2009 unverändert.
     geringverdiener: 325,
     // Schalter für alle Werte der SV-Rechengrößenverordnung 2027 (Beitragsgrenzen, Bezugsgröße, Krankengeld-Höchstbetrag), siehe unten bei lohn
-    // Stand der Verkündung: BGBl. 2026 I bis Nr. 364, abgerufen 03.12.2026 – noch nicht verkündet (docs/WERTE-2027.md, Zeile SV-Rechengrößen)
-    svrg2027: { verkuendet: false, stand: '01.12.2026' },
+    // Verkündet: Sozialversicherungsrechengrößen-Verordnung 2027 vom 18.12.2026, BGBl. 2026 I Nr. 387, in Kraft 01.01.2027 (§ 6). Alle Werte am Text
+    // des BGBl. verglichen: https://www.recht.bund.de/bgbl/1/2026/387/VO.html, abgerufen 19.12.2026 (§ 1 Bezugsgröße 4.130 €, § 3 KV 6.375 €, § 5 RV 8.850 €)
+    //
+    // ZUSTÄNDE eines Schalters (gilt() weiter unten):
+    //   verkuendet: true   nur mit BGBl.-Fundstelle (fundstelle); Werte am BGBl. verglichen.
+    //   beschlossen: true  endgültig gebilligt, aber noch nicht verkündet (Entscheidung David 19.12.2026, docs/GESETZES-WAECHTER.md). Wirkt nur
+    //                      zusammen mit drs (BR-Drucksache) und bundesrat (Datum der Billigung). Vor jeder Weitergabe nach außen muss das Gesetz
+    //                      verkündet und abgeglichen sein, sonst Schalter wieder aus.
+    //   sonst              Entwurf: wirkt nie.
+    svrg2027: { verkuendet: true, fundstelle: 'BGBl. 2026 I Nr. 387', stand: '19.12.2026' },
     // Schalter Einkommensteuerreformgesetz 2027 (Regierungsentwurf BT-Drs. 21/8235 vom 28.9.2026, Art. 1/2: § 66 Abs. 1 EStG „267 Euro“,
     // § 32a Abs. 1 Nr. 1 „bis 12 564 Euro (Grundfreibetrag)“, Kinderfreibetrag insgesamt 10 056 €; dserver.bundestag.de, abgerufen 3.12.2026).
     // Stand 3.12.2026 NICHT beschlossen (1. Lesung 8.10.2026, 2./3. Lesung nicht terminiert: bundestag.de Textarchiv 2026 kw41, Ausdruck 2.12.2026)
-    // und nicht verkündet (BGBl. 2026 I bis Nr. 364 vom 30.11.2026, Aktualitätendienst gesetze-im-internet.de) -> verkuendet = false:
+    // und nicht verkündet (BGBl. 2026 I bis Nr. 389 vom 18.12.2026 auf recht.bund.de durchgesehen, 19.12.2026) -> verkuendet = false:
     // auch 2027 gelten 259 € (§ 66 Abs. 1 EStG) und 12.348 € (§ 32a Abs. 1 EStG „ab dem Veranlagungszeitraum 2026“).
     // Nach der Verkündung: Beträge mit dem BGBl. vergleichen, Fundstelle eintragen, verkuendet auf true. Zusammen umstellen: Unterhaltsvorschuss
     // (uvg = Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG; Mindestunterhalt 2027 noch nicht festgesetzt) und Kinderzuschlag-Höchstbetrag
@@ -87,11 +95,9 @@ const Rules = (function () {
     // Sozialversicherung (Arbeitnehmeranteil): RV 9,3 %, AV 1,3 %, KV 7,3 % (halber allgemeiner Beitragssatz 14,6 %, § 241 und § 249 SGB V) + halber durchschnittlicher Zusatzbeitrag (2026 und 2027: 2,9 %,
     // BMG-Bekanntmachungen 7.11.2025 und 30.10.2026), PV 1,8 % (Sachsen 2,3 %), kinderlos +0,6, ab dem 2. Kind je -0,25 (§ 55 SGB XI).
     // Beitragsbemessungsgrenzen im Monat: 2026 RV 8.450 €, KV 5.812,50 € (SVBezGrV 2026). 2027 RV 8.850 €, KV 6.375 €: Sozialversicherungs-
-    // Rechengrößenverordnung 2027 (BR-Drs. 576/26, Kabinett 7.10.2026, Zustimmung Bundesrat 20.11.2026, 1070. Sitzung TOP 48), bei Stand
-    // 1.12.2026 NOCH NICHT im BGBl. verkündet (BGBl. 2026 I bis Nr. 358 vom 26.11.2026 auf recht.bund.de durchgesehen) -> svrg2027.verkuendet
-    // = false: auch 2027 gelten die Werte 2026 bis zur Verkündung. Die Sonderanhebung der KV-Grenze um 300 € (§ 223 Abs. 4 SGB V i. d. F. des
+    // Rechengrößenverordnung 2027 (BR-Drs. 576/26, Zustimmung Bundesrat 20.11.2026, 1070. Sitzung TOP 48), verkündet am 18.12.2026,
+    // BGBl. 2026 I Nr. 387 (svrg2027). Die Sonderanhebung der KV-Grenze um 300 € (§ 223 Abs. 4 SGB V i. d. F. des
     // GKV-Beitragssatzstabilisierungsgesetzes vom 24.7.2026, BGBl. 2026 I Nr. 228) ist in den 6.375 € schon enthalten.
-    // Nach der Verkündung: Fundstelle (BGBl. 2026 I Nr. …) hier eintragen und verkuendet auf true setzen.
     // Zusatzbeitrag 2027: 2,9 % (§ 242a SGB V; BMG-Pressemitteilung „Zusatzbeitragssatz GKV 2027 festgelegt“ vom 30.10.2026,
     // Bekanntmachung im Bundesanzeiger; Fundstelle bei Stand 1.12.2026 nicht online gefunden). Gleich hoch wie 2026, die Umschaltung ändert nichts.
     // Übergangsbereich bis 2.000 € (§ 20 Abs. 2 SGB IV).
@@ -122,7 +128,7 @@ const Rules = (function () {
     // Wohngeld: Kapitalerträge bis 100 € im Jahr bleiben außer Betracht (§ 14 Abs. 2 Nr. 15 WoGG)
     kap: { freiSGB2Jahr: 100, freiWGJahr: 100 },
     // Familienversicherung (§ 10 SGB V): Gesamteinkommen bis 1/7 der monatlichen Bezugsgröße (2026: 3.955 € -> 565 €, SVBezGrV 2026;
-    // 2027: 4.130 € -> 590 € nach der SV-Rechengrößenverordnung 2027, erst nach Verkündung, siehe svrg2027), bei Minijob bis zur Minijob-Grenze. Kinder bis 18, ohne Arbeit bis 23,
+    // 2027: 4.130 € -> 590 € nach der SV-Rechengrößenverordnung 2027, siehe svrg2027), bei Minijob bis zur Minijob-Grenze. Kinder bis 18, ohne Arbeit bis 23,
     // in Schule, Ausbildung oder Studium bis 25, mit Behinderung ohne Altersgrenze.
     // Bezugsgröße 2026 und 2027 geprüft: docs/WERTE-2027.md, Zeile SV-Rechengrößen (abgerufen 03.12.2026)
     famvers: { bezug2026: 3955, bezug2027: 4130 },
@@ -130,11 +136,11 @@ const Rules = (function () {
     pfaendung: { grund: 1587.4, erste: 597.42, weitere: 332.83, hoechst: 4866.3, gueltigBis: '2027-06-30' },
     // Arbeitslosengeld I (SGB III): 60 %, mit Kind 67 % des pauschalierten Nettos (§ 149); Beitragsbemessungsgrenze 2026: 8.450 € im Monat;
     // Netto grob 60-72 % des Bruttos, oben mindestens Brutto minus 20 % Sozialversicherungspauschale und Lohnsteuer Steuerklasse III (§ 153 SGB III); Dauer § 147 Abs. 2: [Monate versichert in 5 Jahren, Mindestalter, Monate Anspruch]
-    // 2027 (bbg2027, RV-Grenze 8.850 €) nur nach Verkündung der SV-Rechengrößenverordnung 2027 (svrg2027)
+    // 2027 (bbg2027, RV-Grenze 8.850 €) nach der SV-Rechengrößenverordnung 2027 (svrg2027)
     alg: { nebenFrei: 165, sperrWochen: 12, satz: 0.6, satzKind: 0.67, bbg: 8450, bbg2027: 8850, netto: [0.6, 0.72], nettoKlein: 0.8, kleinBis: 2000, svPausch: 0.2, dauer: [[48, 58, 24], [36, 55, 18], [30, 50, 15], [24, 0, 12], [20, 0, 10], [16, 0, 8], [12, 0, 6]] },
     // Krankengeld (§ 47 SGB V): 70 % des Bruttos, höchstens 90 % des Nettos, bis zur Beitragsbemessungsgrenze 2026 (5.812,50 € im Monat);
     // davon gehen Beiträge zur Renten-, Arbeitslosen- und Pflegeversicherung ab (rund 12,5 %); höchstens 78 Wochen (§ 48 SGB V)
-    // 2027 (bbg2027, KV-Grenze 6.375 €) nur nach Verkündung der SV-Rechengrößenverordnung 2027 (svrg2027)
+    // 2027 (bbg2027, KV-Grenze 6.375 €) nach der SV-Rechengrößenverordnung 2027 (svrg2027)
     krank: { satz: 0.7, nettoMax: 0.9, bbg: 5812.5, bbg2027: 6375, abzug: 0.125, wochen: 78 },
     // Pauschale für Versicherungen bei Einkommen, das kein Lohn ist (§ 6 Abs. 1 Nr. 1 GrusiGV)
     versPauschale: 30,
@@ -272,7 +278,7 @@ const Rules = (function () {
     // Bundesamt für Soziale Sicherung einmalig höchstens 210 €. Schutzfrist 6 Wochen vor, 8 (bei Früh- oder Mehrlingsgeburt 12) nach der Geburt
     mutter: { tag: 13, bas: 210, vor: 6, nach: 8, nachLang: 12 },
     // Kinderkrankengeld (§ 45 SGB V): 90 % des Nettos, höchstens 70 % der Beitragsbemessungsgrenze KV je Kalendertag (2026: 5.812,50 / 30 × 0,7
-    // = 135,63 €; 2027 hoechst2027 = 6.375 / 30 × 0,7 = 148,75 € erst nach Verkündung der SV-Rechengrößenverordnung 2027, svrg2027); Arbeitstage je Kind und Elternteil:
+    // = 135,63 €; 2027 hoechst2027 = 6.375 / 30 × 0,7 = 148,75 € nach der SV-Rechengrößenverordnung 2027, svrg2027); Arbeitstage je Kind und Elternteil:
     // 2026 befristet 15 (Alleinerziehende 30), höchstens 35 (70); ab 2027 wieder 10 (20), höchstens 25 (50)
     kkg: { 2026: { tage: 15, ae: 30, max: 35, maxAe: 70 }, 2027: { tage: 10, ae: 20, max: 25, maxAe: 50 }, satz: 90, hoechst: 135.63, hoechst2027: 148.75 },
     // Bayerisches Familiengeld (250 €, ab dem 3. Kind 300 € im Monat, 13. bis 36. Lebensmonat) und Krippengeld (bis 100 €, einkommensabhängig):
@@ -580,10 +586,14 @@ const Rules = (function () {
   const ab0 = (x) => Math.floor(x + 1e-9); // auf Euro abrunden
   const auf0 = (x) => Math.ceil(x - 1e-9); // auf Euro aufrunden
   const ab6 = (x) => Math.floor(x * 1e6 + 1e-4) / 1e6;
-  // Werte der SV-Rechengrößenverordnung 2027 erst ab 2027 UND nur, wenn sie im BGBl. verkündet ist (R.svrg2027)
-  const sv27 = (heute) => heute >= 2027 && R.svrg2027.verkuendet === true;
-  // Werte des Einkommensteuerreformgesetzes 2027 (Kindergeld, Grundfreibetrag) erst ab 2027 UND nur nach Verkündung (R.estr2027)
-  const est27 = (heute) => Number(heute) >= 2027 && R.estr2027.verkuendet === true;
+  // Gilt ein Gesetz mit Schalter? Verkündet (mit BGBl.-Fundstelle) oder endgültig gebilligt (beschlossen + BR-Drucksache + Datum der Billigung im
+  // Bundesrat). Ein bloßer Entwurf – auch einer mit nur einem dieser Felder – wirkt nie. Test [recht-geltend]
+  const gilt = (s) => !!s && (s.verkuendet === true ? /^BGBl\. \d{4} I Nr\. \d+$/.test(s.fundstelle || '')
+    : s.beschlossen === true && /^BR-Drs\. \d+\/\d\d$/.test(s.drs || '') && /^\d\d\.\d\d\.\d{4}$/.test(s.bundesrat || ''));
+  // Werte der SV-Rechengrößenverordnung 2027 erst ab 2027 UND nur, wenn sie gilt (R.svrg2027)
+  const sv27 = (heute) => heute >= 2027 && gilt(R.svrg2027);
+  // Werte des Einkommensteuerreformgesetzes 2027 (Kindergeld, Grundfreibetrag) erst ab 2027 UND nur, wenn es gilt (R.estr2027)
+  const est27 = (heute) => Number(heute) >= 2027 && gilt(R.estr2027);
   // Kindergeld je Kind im Monat (§ 66 Abs. 1 EStG) für das Jahr heute (Standard: jetzt); Grundfreibetrag (§ 32a Abs. 1 EStG) für Hinweistexte
   function kindergeldFuer(heute) { return est27(heute == null ? new Date().getFullYear() + new Date().getMonth() / 12 : heute) ? R.estr2027.kindergeld : R.kindergeld; }
   function gfbFuer(heute) { return est27(heute == null ? new Date().getFullYear() + new Date().getMonth() / 12 : heute) ? R.estr2027.gfb : R.beh.grundfreibetrag; }
@@ -3920,7 +3930,7 @@ const Rules = (function () {
     const h = derive(inp || {});
     return { erw: h.adults, kids: h.kids, kidsU6: h.kidsU6, kids14: h.kids14, young: h.young, personen: h.persons, babyDa: h.babyDa || 0 };
   }
-  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, gilt, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

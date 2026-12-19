@@ -29,7 +29,7 @@ const MINDEST_DATEI = path.join(ROOT, 'test', 'fallbibliothek', 'abdeckung-minde
 // Gleichwertige Mutationen (ohne Wirkung auf die Rechnung der Fallbibliothek), mit Begründung; werden in der Quote „echter“ Fehler herausgerechnet
 const GLEICH_DATEI = path.join(ROOT, 'test', 'fallbibliothek', 'mutation-gleichwertig.json');
 const GLEICH_ARTEN = {
-  'Schalter aus': 'Wert/Zweig gilt erst nach Verkündung (Schalter R.<name>.verkuendet in src/rules.js steht auf false); Eintrag wird ungültig, sobald der Schalter umgestellt ist',
+  'Schalter aus': 'Wert/Zweig gilt erst nach Verkündung oder Billigung im Bundesrat (Schalter R.<name> in src/rules.js, Rules.gilt ist false); Eintrag wird ungültig, sobald der Schalter umgestellt ist',
   'außerhalb evaluate': 'Wert oder Funktion wird von Rules.evaluate nie benutzt (nur von anderen Rechnern der App, z. B. Pfändung, Familienversicherung im Bereich „Ich ziehe aus“); die Fallbibliothek prüft nur evaluate',
   'Vergangenheit': 'Wert betrifft nur Jahrgänge/Zeiträume, die vor dem frühesten Rechentag (Dezember 2026) abgeschlossen sind; Ergebnis für jeden Rechentag ab 2026,9 gleich',
   'Gleichstand ohne Wirkung': 'Vergleich < ↔ <= bzw. > ↔ >= ändert nur bei Gleichstand etwas; Gleichstand tritt in den Eingaben aller Tests auf, das ganze Ergebnis von evaluate bleibt dabei gleich (nachgerechnet)',

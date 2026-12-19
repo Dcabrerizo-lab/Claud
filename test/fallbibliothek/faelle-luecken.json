@@ -4,11 +4,11 @@
   {
    "id": "F400",
    "kategorie": "Jahreswechsel",
-   "titel": "Januar 2027: Kinderkrankentage 20/50, Höchstbetrag nach BBG 2026",
-   "beschreibung": "Alleinerziehend, Kind krank, Lohn 2.500 €, Kindergeld wird schon bezogen. Rechentag Mitte Januar 2027: ab 2027 je Kind längstens 20 Arbeitstage, insgesamt höchstens 50 (§ 45 Abs. 2 SGB V; die 30/70 Tage galten nur 2026, Abs. 2a). Höchstbetrag 70 % der Beitragsbemessungsgrenze/30: solange die SV-Rechengrößen 2027 nicht verkündet sind (Schalter svrg2027), gilt die BBG 2026: 5.812,50 € × 70 % / 30 = 135,63 €. Kindergeld „schon vorhanden“.",
+   "titel": "Januar 2027: Kinderkrankentage 20/50, Höchstbetrag nach BBG 2027",
+   "beschreibung": "Alleinerziehend, Kind krank, Lohn 2.500 €, Kindergeld wird schon bezogen. Rechentag Mitte Januar 2027: ab 2027 je Kind längstens 20 Arbeitstage, insgesamt höchstens 50 (§ 45 Abs. 2 SGB V; die 30/70 Tage galten nur 2026, Abs. 2a). Höchstbetrag 70 % der Beitragsbemessungsgrenze 2027 (6.375 €) / 30 = 148,75 €. Kindergeld „schon vorhanden“.",
    "rechentag": 2027.05,
    "schalter": {
-    "svrg2027": false
+    "svrg2027": true
    },
    "eingaben": {
     "adults": 1,
@@ -48,7 +48,7 @@
       {
        "text": "kkg.ae",
        "feld": "hoechst",
-       "soll": 135.63,
+       "soll": 148.75,
        "toleranz": 0.01
       }
      ]
@@ -66,11 +66,11 @@
      "abruf": "2026-12-12"
     },
     {
-     "art": "amtliche Information",
-     "quelle": "Bundesgesundheitsministerium, Begriffe A–Z „Beitragsbemessungsgrenze“",
-     "url": "https://www.bundesgesundheitsministerium.de/service/begriffe-von-a-z/b/beitragsbemessungsgrenze.html",
-     "abruf": "2026-12-12",
-     "fundstelle": "Beitragsbemessungsgrenze der Krankenversicherung 2026: 69.750 € im Jahr, 5.812,50 € im Monat; Werte 2027 dort nicht genannt"
+     "art": "Verordnung",
+     "quelle": "Sozialversicherungsrechengrößen-Verordnung 2027, BGBl. 2026 I Nr. 387",
+     "url": "https://www.recht.bund.de/bgbl/1/2026/387/VO.html",
+     "abruf": "2026-12-19",
+     "fundstelle": "§ 3: Beitragsbemessungsgrenze Krankenversicherung 2027: 76.500 € im Jahr, 6.375 € im Monat"
     }
    ],
    "fassungen": {
@@ -190,7 +190,7 @@
    "beschreibung": "Arbeitslos, 34 Jahre, 12 Monate gearbeitet mit 620 € im Monat. Rechentag Mitte Januar 2027: Minijob-Grenze 633 € (Deutsche Rentenversicherung), 620 € war also geringfügig und arbeitslosenversicherungsfrei (§ 27 Abs. 2 SGB III): kein sicherer Anspruch, „möglich“, Hinweis auf den Minijob mit 633 €.",
    "rechentag": 2027.05,
    "schalter": {
-    "svrg2027": false
+    "svrg2027": true
    },
    "eingaben": {
     "adults": 1,
@@ -1308,6 +1308,132 @@
     "wer": null,
     "wann": null,
     "status": "offen"
+   }
+  },
+  {
+   "id": "F421",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: Arbeitslosengeld, Lohn über der Beitragsbemessungsgrenze 2027",
+   "beschreibung": "Vorher 30.000 € brutto; zählt nur bis 8.850 € (BBG 2027). Obergrenze: 8.850 × 12/365 = 290,96 €/Tag × 30 = 8.728,80 € − 20 % × 60 % = 4.189,82 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "bezug": {},
+    "arbeitSit": "arbeitslos",
+    "algZeit": true,
+    "gebJahr": 1992,
+    "algMonate": 12,
+    "lohnVorher": 30000
+   },
+   "erwartet": {
+    "alg1": {
+     "einstufung": "wahrscheinlich",
+     "hoechstens": 4189.82
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 151 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__151.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Bemessungsentgelt je Kalendertag, beitragspflichtiges Entgelt höchstens bis zur Beitragsbemessungsgrenze"
+    },
+    {
+     "art": "Gesetz",
+     "quelle": "§ 153 SGB III",
+     "url": "https://www.gesetze-im-internet.de/sgb_3/__153.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: Leistungsentgelt = Bemessungsentgelt minus 20 % Sozialversicherungspauschale minus Lohnsteuer und Soli; also höchstens 80 % des Bemessungsentgelts"
+    },
+    {
+     "art": "Verordnung",
+     "quelle": "Sozialversicherungsrechengrößen-Verordnung 2027, BGBl. 2026 I Nr. 387",
+     "url": "https://www.recht.bund.de/bgbl/1/2026/387/VO.html",
+     "abruf": "2026-12-19",
+     "fundstelle": "§ 5 Abs. 1 Nr. 1: Beitragsbemessungsgrenze der allgemeinen Rentenversicherung 2027: 106.200 € im Jahr, 8.850 € im Monat"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "alg1"
+    ],
+    "voll": [
+     "alg1"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   },
+   "rechentag": 2027.05,
+   "schalter": {
+    "svrg2027": true
+   }
+  },
+  {
+   "id": "F422",
+   "kategorie": "Jahreswechsel",
+   "titel": "Januar 2027: Krankengeld, Lohn über der Beitragsbemessungsgrenze 2027",
+   "beschreibung": "Vorher 10.000 € brutto; Regelentgelt höchstens 6.375 € (BBG 2027) → Krankengeld höchstens 70 % = 4.462,50 €.",
+   "eingaben": {
+    "adults": 1,
+    "kids": 0,
+    "einkommen": [],
+    "miete": 500,
+    "mietstufe": "3",
+    "vermoegen": 0,
+    "bezug": {},
+    "gebJahr": 1980,
+    "arbeitSit": "krank",
+    "krankWochen": "laeuft",
+    "lohnVorher": 10000
+   },
+   "erwartet": {
+    "krankengeld": {
+     "einstufung": "wahrscheinlich",
+     "hoechstens": 4462.5
+    }
+   },
+   "beleg": [
+    {
+     "art": "Gesetz",
+     "quelle": "§ 47 SGB V",
+     "url": "https://www.gesetze-im-internet.de/sgb_5/__47.html",
+     "abruf": "2026-12-12",
+     "fundstelle": "Abs. 1: 70 % des Regelentgelts, höchstens 90 % des Nettoarbeitsentgelts; Abs. 6: Regelentgelt bis zur Beitragsbemessungsgrenze"
+    },
+    {
+     "art": "Verordnung",
+     "quelle": "Sozialversicherungsrechengrößen-Verordnung 2027, BGBl. 2026 I Nr. 387",
+     "url": "https://www.recht.bund.de/bgbl/1/2026/387/VO.html",
+     "abruf": "2026-12-19",
+     "fundstelle": "§ 3: Beitragsbemessungsgrenze Krankenversicherung 2027: 76.500 € im Jahr, 6.375 € im Monat"
+    }
+   ],
+   "fassungen": {
+    "start": [
+     "krankengeld"
+    ],
+    "voll": [
+     "krankengeld"
+    ],
+    "pflege": []
+   },
+   "freigabe": {
+    "wer": null,
+    "wann": null,
+    "status": "offen"
+   },
+   "rechentag": 2027.05,
+   "schalter": {
+    "svrg2027": true
    }
   }
  ]

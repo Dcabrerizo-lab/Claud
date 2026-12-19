@@ -1,7 +1,40 @@
-# Gesetzes-Wächter – angekündigte Änderungen, noch NICHT umgesetzt
+# Gesetzes-Wächter – angekündigte Änderungen
 
 Regel: Eine Änderung wird erst eingebaut, wenn sie im Bundesgesetzblatt verkündet ist, und dann mit Fable-Rechtsprüfung
 (Stufe 3 der Prüfpyramide). Bis dahin steht sie nur hier. Werte, die nach Verkündung noch offen sind, in der App nur als „möglich“.
+
+**Ausnahme, Entscheidung David vom 19.12.2026 („Schalte die Werte jetzt schon frei“):** Für die Gesetze der Tabelle „Stand 19.12.2026“ genügt die
+endgültige Billigung durch Bundestag und Bundesrat. Sie werden nach der Fable-Prüfung eingeschaltet und wirken erst ab Rechendatum 01.01.2027.
+Im Code ehrlich gekennzeichnet (`src/rules.js`, Funktion `gilt`): `beschlossen: true` nur mit BR-Drucksache (`drs`) und Datum der Billigung
+(`bundesrat`); `verkuendet: true` nur mit BGBl.-Fundstelle (`fundstelle`). Ein bloßer Entwurf wirkt nie (Test [recht-geltend]).
+
+**PFLICHT vor jeder Weitergabe nach außen (Pilot, Store):** Jedes eingeschaltete Gesetz muss im BGBl. verkündet und Wert für Wert mit dem
+verkündeten Text abgeglichen sein. Fehlt das, wird sein Schalter vorher wieder ausgeschaltet. Steht auch in `docs/FREIGABE-CHECKLISTE.md`.
+
+## Stand 19.12.2026 (amtlich festgestellt, alle Quellen abgerufen 19.12.2026)
+
+BGBl. Teil I durchgesehen bis Nr. 389 vom 18.12.2026 (https://www.recht.bund.de/de/bundesgesetzblatt/bgbl-1/bgbl-1_node.html).
+
+| Gesetz | Bundesrat | Verkündet | Schalter |
+|---|---|---|---|
+| SV-Rechengrößen 2027 | Zustimmung 20.11.2026, TOP 48 (BR-Drs. 576/26) | **ja: BGBl. 2026 I Nr. 387 vom 18.12.2026** | `svrg2027` an, `verkuendet: true`, Werte am BGBl. abgeglichen |
+| Wohngeldreform | Zustimmung 18.12.2026, TOP 61 (BR-Drs. 738/26, https://www.bundesrat.de/bv.html?id=0738-26) | nein | aus, Einbau läuft |
+| Pflegeneuordnungsgesetz | 18.12.2026, TOP 50: kein Vermittlungsausschuss (BR-Drs. 727/26, https://www.bundesrat.de/bv.html?id=0727-26) | nein | aus, Einbau läuft |
+| Haushaltsbegleitgesetz 2027 (Nullrunde) | gebilligt 18.12.2026, TOP 1b (BR-Drs. 688/26) | nein | keiner nötig, die Beträge 2026 gelten weiter |
+| Einkommensteuerreform (Kindergeld 267 €, Grundfreibetrag 12.564 €) | nicht auf der Tagesordnung vom 18.12.2026 | nein, nur Entwurf (BT-Drs. 21/8235) | `estr2027` bleibt aus, es gelten 259 € und 12.348 € |
+
+Gefunden, noch nicht eingebaut: **Mindestunterhalt 2027** (BGBl. 2026 I Nr. 376 vom 14.12.2026: 497 / 571 / 669 € ab 01.01.2027). Mit Kindergeld 259 €
+ergibt das Unterhaltsvorschuss 238 / 312 / 410 € (§ 2 UVG). Einbau mit Fable-Prüfung in der Vollprüfung am 04.01.2027.
+
+## Abgleich am 04.01.2027 (kurze Liste je Gesetz)
+
+| Gesetz | Abgleichen |
+|---|---|
+| SV-Rechengrößen | ☑ erledigt 19.12.2026 (BGBl. 2026 I Nr. 387) |
+| Wohngeldreform | BGBl.-Nummer suchen; Text Wort für Wort gegen BR-Drs. 738/26: Inkrafttreten, §§ 5, 12, 14, 17, 19, 20, 21, 27, 43, 47, Anlage 1, Anlage zur WoGV; dann `verkuendet: true` + `fundstelle` |
+| Pflegeneuordnungsgesetz | BGBl.-Nummer suchen; Text gegen BR-Drs. 727/26: Inkrafttreten je Artikel, alle Werte der Tabelle unten; dann `verkuendet: true` + `fundstelle` |
+| Haushaltsbegleitgesetz | BGBl.-Nummer in `docs/WERTE-2027.md` eintragen; Regelbedarfe unverändert (§ 134 SGB XII) |
+| nicht verkündet | Schalter wieder aus, David melden |
 Allgemeine Werte 2027: `docs/WERTE-2027.md`.
 
 ## Pflegereform 2027 (Stand 13.12.2026)
