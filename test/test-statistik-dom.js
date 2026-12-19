@@ -176,6 +176,17 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     check('„Alles löschen“ löscht die Statistik (und schaltet sie aus)', A.w.__solo.statRoh() === null && !JSON.stringify(A.mem).includes('beratung|'), ja ? null : 'kein loeschJa');
   }
 
+  // ---------- Daten da, aber nicht lesbar (Prüfrunde 8): der Schalter überschreibt nie ----------
+  {
+    const A = starte(html, { 'lotse.beratung': '1', 'lotse.profi': T.gueltig });
+    await bis(() => A.w.SoloProfi && A.w.SoloProfi.geladen()); await warte(80);
+    let roh = { v: 2, an: true, g: '12345678', m: { '2026-11': { 'beratung|neu': 40 } } }, geschrieben = 0;
+    A.w.Statistik.verbinden({ darf: () => true, lesen: () => roh, schreiben: (x) => { roh = x; geschrieben++; return true; }, vorgang: () => 'A' });
+    await fach(A); A.klick(A.$('stAnBtn')); await warte(20);
+    check('[stat-codes] unlesbarer Speicher: Schalter schreibt nichts, Meldung erscheint', geschrieben === 0 && roh.v === 2 && !!A.$('stMsg').textContent, [geschrieben, A.$('stMsg').textContent]);
+    A.w.Statistik.zeichnen(); check('[stat-codes] unlesbarer Speicher: Bereich mit „Zurücksetzen“ erreichbar', !A.$('stBereich').hidden);
+  }
+
   // ---------- 3. Ansicht für Ratsuchende ----------
   {
     const A = starte(html, { 'lotse.beratung': '1', 'lotse.profi': T.gueltig });

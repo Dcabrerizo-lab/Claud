@@ -85,5 +85,7 @@
  "kto.ui.geschuetzt": "Tekst operacji ukryty (ochrona danych szczególnych).",
  "kto.ui.zweiMieten": "SoLo rozpoznał więcej niż jedną płatność jako czynsz. Zaznacz obie tylko wtedy, gdy obie dotyczą twojego mieszkania (na przykład czynsz i koszty dodatkowe płacone osobno). Gdy obie są zaznaczone, SoLo dodaje kwoty.",
  "kto.ui.rueck": "Jedna z tych płatności została zwrócona. SoLo jej nie policzył. Sprawdź.",
- "kto.ui.art9": "Niektórych operacji SoLo celowo nie pokazuje, na przykład dotyczących zdrowia, religii, związku zawodowego lub partii. W razie potrzeby wpisz takie kwoty sam."
+ "kto.ui.art9": "Niektórych operacji SoLo celowo nie pokazuje, na przykład dotyczących zdrowia, religii, związku zawodowego lub partii. W razie potrzeby wpisz takie kwoty sam.",
+ "kto.ui.betragPruefen": "Nie udało się pewnie odczytać kwoty albo przy tej operacji było kilka kwot. Porównaj ją z wyciągiem z konta.",
+ "kto.ui.mieteTeile": "W sprawdzeniu czynsz liczy się z kosztami dodatkowymi i ogrzewaniem. Czy oba są zawarte w tej kwocie? Jeśli nie, wpisz pełną kwotę."
 }

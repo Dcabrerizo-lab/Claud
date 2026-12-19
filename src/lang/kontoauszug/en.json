@@ -85,5 +85,7 @@
  "kto.ui.geschuetzt": "Booking text hidden (protection of special data).",
  "kto.ui.zweiMieten": "SoLo recognised more than one payment as rent. Only tick both if both belong to your home (for example rent and service charges paid separately). With both ticked, SoLo adds the amounts together.",
  "kto.ui.rueck": "One of these payments was reversed. SoLo did not count it. Please check.",
- "kto.ui.art9": "SoLo deliberately does not show some bookings, for example about health, religion, trade unions or political parties. Enter such amounts yourself if needed."
+ "kto.ui.art9": "SoLo deliberately does not show some bookings, for example about health, religion, trade unions or political parties. Enter such amounts yourself if needed.",
+ "kto.ui.betragPruefen": "The amount could not be read reliably, or there were several amounts with this transaction. Please compare it with your bank statement.",
+ "kto.ui.mieteTeile": "In the check, rent counts with additional costs and heating. Are both included in this amount? If not, enter the full amount."
 }

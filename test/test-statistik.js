@@ -18,6 +18,23 @@ let n = 0, f = 0;
 const ck = (name, c, x) => { n++; if (!c) { f++; console.log('FAIL [statistik] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 400))); } };
 const wirft = (fn, art) => { try { fn(); return false; } catch (e) { return !art || e.art === art; } };
 
+// ---------- Stabile Codes (Prüfrunde 8, 19.12.2026) [stat-codes] ----------
+{
+  // Alle je gezählten Leistungen. Fällt eine aus src/rules.js weg, gehört sie nach FRUEHER in src/statistik.js; hier nie eine Zeile löschen.
+  const JE = ['wohngeld', 'ggeld', 'rundfunk', 'wbs', 'kindergeld', 'kiz', 'but', 'uvg', 'gsa', 'hlu', 'bafoeg', 'pflege', 'alg1', 'krankengeld', 'elterngeld', 'mutter', 'kkg', 'hzp', 'lpg', 'asylblg', 'kgBeh', 'emrente', 'srente', 'eingl', 'pausch', 'ausweis', 'blindengeld', 'blh', 'pflegeplus', 'arbeit', 'zuzahl', 'bab'];
+  const mit = (c) => JSON.stringify({ format: S.FORMAT, v: 1, g: 'abcdef01', stand: '2026-12', m: { '2026-12': { ['leistung|' + c]: 3 } } });
+  ck('[stat-codes] jeder je benutzte Code bleibt in der Datei für die Leitung lesbar', JE.every((c) => !wirft(() => S.ausDatei(mit(c)))), JE.filter((c) => wirft(() => S.ausDatei(mit(c)))));
+  const neu = Object.keys(S.namen('leistung')).filter((c) => !JE.includes(c)); ck('[stat-codes] neue Leistung auch in die Liste JE eintragen', neu.length === 0, neu);
+  // eigener Speicher mit unbekanntem Code: nichts geht verloren, es wird weitergezählt
+  const alt = { v: 1, an: true, g: '12345678', m: { '2026-11': { 'beratung|neu': 40, 'leistung|altleistung': 4 } } };
+  const x = S.zaehlen(alt, 'beratung', 'neu', '2026-12');
+  ck('[stat-codes] eigener Speicher: 40 Beratungen und der alte Eintrag bleiben', x.an && x.m['2026-11']['beratung|neu'] === 40 && x.m['2026-11']['leistung|altleistung'] === 4 && x.m['2026-12']['beratung|neu'] === 1, x);
+  ck('[stat-codes] Übersicht zeigt ihn als früheren Eintrag', S.tabelle(x.m, '2026').some((r) => r.name === 'Früherer Eintrag (altleistung)' && r.jahr === 4));
+  ck('[stat-codes] Datei für die Leitung bleibt lesbar', !wirft(() => S.ausDatei(S.datei(alt, '2026-12'))) && S.ausDatei(S.datei(alt, '2026-12')).m['2026-11']['beratung|neu'] === 40);
+  ck('[stat-codes] fremde Datei mit unbekanntem Code weiter abgelehnt', wirft(() => S.ausDatei(mit('Erika')), 'kaputt'));
+  ck('[stat-codes] eigener Speicher: kein Freitext, keine fremde Kategorie', ['leistung|<b>', 'leistung|Max Muster', 'name|Erika', 'leistung|__proto__'].every((k) => S.gueltig({ v: 1, an: true, m: { '2026-11': { [k]: 1 } } }) === null));
+}
+
 // ---------- Codes und Zählen ----------
 ck('Kategorien fest', JSON.stringify(S.KAT) === JSON.stringify(['beratung', 'leistung', 'sprache', 'brief', 'antrag', 'widerspruch', 'weitergabe']));
 ck('Leistungen aus den Regeln (z. B. Wohngeld, Kindergeld)', S.erlaubt('leistung', 'wohngeld') && S.erlaubt('leistung', 'kindergeld') && S.namen('leistung').wohngeld === 'Wohngeld');

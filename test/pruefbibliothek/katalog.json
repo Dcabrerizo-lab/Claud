@@ -4722,6 +4722,46 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "ko-kontoauszug-betrag",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Kontoauszug, Fehlerart „falscher Betrag ohne Hinweis“ [kto-r8]: Eingabe 1.850 ist 1.850 €; Saldo-Spalte, Brutto/Netto, Teilbeträge, Lesefehler im Tausender, Betrag über oder unter dem Text liefern den richtigen Wert, „unklar“ oder den Hinweis „Betrag prüfen“; Rückbuchung trifft Zahler und Monat; Anteile, Rückstand und Raten sind keine Miete; Gegenproben ohne überflüssigen Hinweis",
+   "herkunft": "Prüfrunde 8, Teil 1 (19.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kontoauszug.js#kto-r8",
+    "test/test-kontoauszug-dom.js#kto-r8"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-statistik-codes",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Statistik bleibt lesbar, wenn eine Leistung wegfällt oder dazukommt; unlesbare Daten werden nie überschrieben; fremde Dateien weiter streng geprüft [stat-codes]",
+   "herkunft": "Prüfrunde 8, Teil 1 (19.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-statistik.js#stat-codes",
+    "test/test-statistik-dom.js#stat-codes"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ko-kontoauszug",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Werte vom Kontoauszug übernehmen (SoLo Start): Erkennung von Lohn/Gehalt, Rente, Kindergeld, Unterhalt, Arbeitslosengeld, Miete/Nebenkosten, Heizung (Strom nur Hinweis); jede Zeile mit Herkunft „Vom Kontoauszug: Buchung am …“, nichts vorab angehakt, unsichere Werte markiert; IBAN/Kontonummern maskiert; Auszug und Buchungstexte nie gespeichert; Art.-9-Buchungen (Gesundheit, Religion, Gewerkschaft, Partei, Sexualleben) nie angezeigt/gespeichert [kto-art9]; Rückbuchungen zählen nicht [kto-rueck]; zwei Mieten mit Hinweis [kto-zwei]; ohne Lizenz sichtbar; Prüfrunde 4 (14.12.2026): Art.-9-Wortliste mit WfbM, Erwerbsminderungsrente, Hilfe zur Pflege, Verletztengeld/-rente, Kranken(haus)tagegeld, Integrations-/Inklusionsamt, Versorgungsämter und jeder Regel mit ä/ö/ü in allen Schreibweisen ([kto-art9c], F2); verschiedene Zahlungen desselben Zahlers im Monat nie still zusammengezählt, Hinweis „mehrfach“ ([kto-mehrfach-unklar], F3); Fable PR #366: EM-Rente, Unfallkasse, Berufsgenossenschaft, ZBFS, VdK/SoVD, Blinden-/Gehörlosenverbände, Hausnotruf, Pflegehilfsmittel, Reha, private Krankenversicherer nur im KV-Zusammenhang, Gegenproben Kfz/Haftpflicht/Hausrat ([kto-art9d])",
@@ -4729,8 +4769,8 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kontoauszug.js",
-    "test/test-kontoauszug-dom.js"
+    "test/test-kontoauszug.js#kto-art9",
+    "test/test-kontoauszug-dom.js#kontoauszug-dom"
    ],
    "fassungen": [
     "start"

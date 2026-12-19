@@ -85,5 +85,7 @@
  "kto.ui.geschuetzt": "Qoraalka dhaqdhaqaaqa waa la qariyay (ilaalinta xog gaar ah).",
  "kto.ui.zweiMieten": "SoLo wuxuu kiro ahaan u aqoonsaday wax ka badan hal lacag-bixin. Labadaba calaamadee kaliya haddii labaduba ay la xiriiraan gurigaaga (tusaale ahaan kiro iyo kharashyo dheeraad ah oo si gooni ah loo bixiyo). Haddii labadaba la calaamadeeyo, SoLo wuu isku daraa lacagaha.",
  "kto.ui.rueck": "Mid ka mid ah lacag-bixintan dib ayaa loo celiyay. SoLo ma xisaabin. Fadlan hubi.",
- "kto.ui.art9": "SoLo si ula kac ah uma muujiyo dhaqdhaqaaqyada qaar, tusaale ahaan kuwa ku saabsan caafimaadka, diinta, ururka shaqaalaha ama xisbiga. Haddii loo baahdo, adigu geli lacagahaas."
+ "kto.ui.art9": "SoLo si ula kac ah uma muujiyo dhaqdhaqaaqyada qaar, tusaale ahaan kuwa ku saabsan caafimaadka, diinta, ururka shaqaalaha ama xisbiga. Haddii loo baahdo, adigu geli lacagahaas.",
+ "kto.ui.betragPruefen": "Qadarka si hubaal ah looma akhriyi karin, ama dhaqdhaqaaqan waxaa ku jiray qadarro badan. Fadlan la barbar dhig warbixinta bangiga.",
+ "kto.ui.mieteTeile": "Hubinta gudaheeda kirada waxaa lagu xisaabiyaa kharashyada dheeraadka ah iyo kuleylka. Labaduba ma ku jiraan qadarkan? Haddii kale, geli qadarka oo dhan."
 }
