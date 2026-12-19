@@ -85,5 +85,7 @@
  "kto.ui.geschuetzt": "Texte de l’opération masqué (protection des données sensibles).",
  "kto.ui.zweiMieten": "SoLo a reconnu plus d’un paiement comme loyer. Coche les deux seulement s’ils concernent tous les deux ton logement (par exemple loyer et charges payés séparément). Si les deux sont cochés, SoLo additionne les montants.",
  "kto.ui.rueck": "Un de ces paiements a été rejeté et remboursé. SoLo ne l’a pas compté. Vérifie, s’il te plaît.",
- "kto.ui.art9": "SoLo ne montre volontairement pas certaines opérations, par exemple liées à la santé, à la religion, à un syndicat ou à un parti. Saisis toi-même ces montants si besoin."
+ "kto.ui.art9": "SoLo ne montre volontairement pas certaines opérations, par exemple liées à la santé, à la religion, à un syndicat ou à un parti. Saisis toi-même ces montants si besoin.",
+ "kto.ui.betragPruefen": "Le montant n’a pas pu être lu de façon sûre, ou cette opération comportait plusieurs montants. Compare-le avec ton relevé de compte.",
+ "kto.ui.mieteTeile": "Dans la vérification, le loyer compte avec les charges et le chauffage. Les deux sont-ils compris dans ce montant ? Sinon, saisis le montant total."
 }

@@ -35,6 +35,10 @@ var Statistik = (function () {
     leistungen = o; return o;
   }
   function namen(kat) { return kat === 'leistung' || kat === 'antrag' ? leistungNamen() : FEST[kat] || {}; }
+  // Leistungen, die SoLo früher gezählt hat und die es in den Regeln nicht mehr gibt: { id: Name }. Fällt ein Code aus src/rules.js weg, gehört er
+  // hierher (Wächter [stat-codes] in test/test-statistik.js). Runde 8 (19.12.2026): Ein entfallener Code machte sonst die ganze Statistik ungültig.
+  var FRUEHER = {};
+  function frueher(kat, code) { return (kat === 'leistung' || kat === 'antrag') && Object.prototype.hasOwnProperty.call(FRUEHER, code); }
   function erlaubt(kat, code) { return KAT.indexOf(kat) >= 0 && typeof code === 'string' && Object.prototype.hasOwnProperty.call(namen(kat), code); }
   function istObj(o) { return !!o && typeof o === 'object' && !Array.isArray(o); }
   function eigen(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
@@ -48,7 +52,9 @@ var Statistik = (function () {
   }
   function leer(an) { return { v: 1, an: !!an, g: zufallG(), m: {} }; }
   // Monatssummen streng prüfen → bereinigte Kopie oder null (nur bekannte Kategorien und Codes, ganze Zahlen 1 … 1 000 000)
-  function monateOk(m) {
+  // eigene = eigener Speicher: unbekannte Codes einer bekannten Kategorie bleiben erhalten (andere SoLo-Fassung), Dateien bleiben streng
+  var RE_CODE = /^[A-Za-z][A-Za-z0-9-]{0,23}$/;
+  function monateOk(m, eigene) {
     if (!istObj(m)) return null;
     var ks = Object.keys(m); if (ks.length > MAX_MONATE) return null;
     var out = {};
@@ -58,7 +64,7 @@ var Statistik = (function () {
       var zo = {};
       for (var j = 0; j < sk.length; j++) {
         var k = sk[j], n = z[k], p = k.split('|');
-        if (p.length !== 2 || !erlaubt(p[0], p[1])) return null;
+        if (p.length !== 2 || !(erlaubt(p[0], p[1]) || frueher(p[0], p[1]) || (eigene && KAT.indexOf(p[0]) >= 0 && RE_CODE.test(p[1])))) return null;
         if (typeof n !== 'number' || n !== Math.floor(n) || n < 1 || n > MAX_N) return null;
         zo[k] = n;
       }
@@ -82,7 +88,7 @@ var Statistik = (function () {
     if (!istObj(d) || !Object.keys(d).every(function (k) { return ['v', 'an', 'g', 'm', 'z'].indexOf(k) >= 0; }) || d.v !== 1) return null;
     if (d.an != null && typeof d.an !== 'boolean') return null;
     if (d.g != null && !(typeof d.g === 'string' && RE_G.test(d.g))) return null;
-    var m = monateOk(d.m == null ? {} : d.m); if (!m) return null;
+    var m = monateOk(d.m == null ? {} : d.m, true); if (!m) return null;
     var z = merkerOk(d.z); if (z === null) return null;
     var out = { v: 1, an: !!d.an, g: d.g || zufallG(), m: m }; if (z) out.z = z;
     return out;
@@ -123,7 +129,7 @@ var Statistik = (function () {
     }
     return Object.keys(z).map(function (k) {
       var p = k.split('|'), e = z[k];
-      return { kat: p[0], code: p[1], name: namen(p[0])[p[1]] || p[1], monate: e.monate, jahr: e.monate.reduce(function (a, b) { return a + b; }, 0) };
+      return { kat: p[0], code: p[1], name: (eigen(namen(p[0]), p[1]) && namen(p[0])[p[1]]) || (frueher(p[0], p[1]) && FRUEHER[p[1]]) || 'Früherer Eintrag (' + p[1] + ')', monate: e.monate, jahr: e.monate.reduce(function (a, b) { return a + b; }, 0) };
     }).sort(function (a, b) { return KAT.indexOf(a.kat) - KAT.indexOf(b.kat) || a.name.localeCompare(b.name, 'de'); });
   }
   // CSV für Excel: UTF-8 mit BOM, Semikolon, CRLF; Spalten Monat;Kategorie;Merkmal;Wert (Wert „unter 3“ bei 1 und 2). Je Merkmal eine Zeile
@@ -139,8 +145,10 @@ var Statistik = (function () {
   }
   // Datei für die Leitung (genaue Summen, nur Zahlen) und strenges Einlesen
   function datei(d, mo) {
-    var s = gueltig(d) || leer(false);
-    return JSON.stringify({ format: FORMAT, v: 1, g: s.g, stand: RE_MONAT.test(mo) ? mo : monat(), m: s.m });
+    var s = gueltig(d) || leer(false), m = {};
+    // nur Codes, die das Gerät der Leitung kennt (es lehnt sonst die ganze Datei ab)
+    Object.keys(s.m).forEach(function (k) { var z = {}; Object.keys(s.m[k]).forEach(function (c) { var p = c.split('|'); if (erlaubt(p[0], p[1]) || frueher(p[0], p[1])) z[c] = s.m[k][c]; }); if (Object.keys(z).length) m[k] = z; });
+    return JSON.stringify({ format: FORMAT, v: 1, g: s.g, stand: RE_MONAT.test(mo) ? mo : monat(), m: m });
   }
   function fehler(art) { var e = new Error(art); e.art = art; return e; }
   function ausDatei(text) {
@@ -195,6 +203,7 @@ var Statistik = (function () {
   function verbinden(c) { ctx = c; }
   function lesen() { try { return ctx && ctx.lesen ? gueltig(ctx.lesen()) : null; } catch (e) { return null; } }
   // Summe einer Kategorie im laufenden Monat (z. B. 'beratung' für die Kennzahl der Berater-Startseite, src/faelle.js); nur wenn eingeschaltet, sonst null
+  function unlesbar() { try { return !!(ctx && ctx.lesen && ctx.lesen()) && !lesen(); } catch (e) { return true; } } // Daten da, aber nicht lesbar: nie überschreiben
   function monatSumme(kat) {
     if (!aktiv() || KAT.indexOf(kat) < 0) return null;
     var d = lesen(), m = d && d.m && d.m[monat(ctx.jetzt ? ctx.jetzt() : new Date())]; if (!m) return 0;
@@ -253,7 +262,7 @@ var Statistik = (function () {
     if (!ui || !$('stAnBtn')) return;
     var s = lesen(), an = !!(s && s.an), hat = !!(s && Object.keys(s.m).length) || fremdeDateien.length > 0;
     $('stAnBtn').setAttribute('aria-checked', String(an));
-    var b = $('stBereich'); if (b) b.hidden = !(an || hat);
+    var b = $('stBereich'); if (b) b.hidden = !(an || hat || unlesbar());
     var m = anzeigeDaten(), sel = $('stJahr');
     if (sel) {
       var j = jahre(m), jetzt = String(new Date().getFullYear()), alt = sel.value; if (j.indexOf(jetzt) < 0) j.unshift(jetzt);
@@ -281,6 +290,7 @@ var Statistik = (function () {
     var ng = $('stNurGeraet'); if (ng) ng.hidden = !fremdeDateien.length;
   }
   function schalten() {
+    if (unlesbar()) { msg('st.f.technik'); return; } // Zurücksetzen (mit Nachfrage) bleibt möglich
     var s = lesen() || leer(false);
     if (s.an) { abschluss(); s = lesen() || s; } // vor dem Ausschalten: laufenden Check noch zählen (Prüfer-Fund 6, 13.12.2026)
     s.an = !s.an;
@@ -301,7 +311,7 @@ var Statistik = (function () {
   }
   var letzteAusgabe = null; // nur für Tests: { name, text }
   function csvAus() { abschluss(); var j = jahrWahl(), n = 'SoLo-Statistik-' + j + '.csv', x = csv(anzeigeDaten(), j); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'text/csv;charset=utf-8'); }
-  function leitungAus() { abschluss(); var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(lesen() || leer(false)); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'application/json'); }
+  function leitungAus() { if (unlesbar()) { msg('st.f.technik'); return Promise.resolve(''); } abschluss(); var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(lesen() || leer(false)); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'application/json'); }
   function drucken() {
     abschluss();
     var j = jahrWahl(), m = anzeigeDaten(), g = 1 + fremdeDateien.length, art = ui.druckArt();
