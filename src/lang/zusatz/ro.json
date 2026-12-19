@@ -228,6 +228,7 @@
   "pb.oder": "{a} sau {b}",
   "pb.wg.rechnung": "Calcul general: {wert} ajutor pentru locuință (Wohngeld) pe lună",
   "pb.wg.grenz": "Foarte aproape de limita de 10 €: legea rotunjește ajutorul pentru locuință (Wohngeld) la euro întregi, sub 10 € nu se acordă (Anlage 3 Nr. 3 și § 21 Nr. 1 WoGG). Calculatorul oficial arată în astfel de cazuri uneori 0 €, alteori 10 €. În decizie poate apărea oricare dintre ele.",
+  "pb.wg.grenz27": "Foarte aproape de limita de 15 €: din 2027, sub 15 € pe lună nu se acordă alocație pentru locuință (Wohngeld) (§ 21 Abs. 1 Nr. 1 WoGG). Nu este sigur dacă se compară înainte sau după rotunjire. În decizie poate apărea 0 € sau 15 €.",
   "bp.rf.h": "Anulare sau cerere de rambursare",
   "bp.rf.betrag": "Autoritatea cere rambursarea: {betrag}",
   "bp.rf.betragFehlt": "Dacă autoritatea cere bani înapoi, suma este în decizie, de obicei la „Erstattungsbetrag“ sau „zu erstatten“.",
@@ -288,6 +289,7 @@
   "pb.frage.jahr": "Ce sume se aplicau în perioada deciziei? SoLo le cunoaște sigur doar pentru deciziile din februarie 2026 până în decembrie 2027.",
   "pb.wg.reform27": "Bundestagul a adoptat o reformă a alocației pentru locuință (Wohngeld) pentru 2027; SoLo nu cunoaște încă noile valori. De aceea, la deciziile din ianuarie 2027 diferențele înseamnă doar „de verificat”.",
   "pb.frage.wgreform": "Bundestagul a adoptat o reformă a alocației pentru locuință (Wohngeld) pentru 2027; SoLo nu cunoaște încă noile valori. Ce valori se aplică acestei decizii?",
+  "pb.frage.wguebergang": "Decizia privește luni dinainte de ianuarie 2027? Pentru ele se aplică încă vechile reguli pentru alocația pentru locuință (Wohngeld) (§ 41 WoGG).",
   "pf.abw.alter": "Evaluarea proprie este pentru o persoană de {eigen}, aici scrie {gutachten}. Evaluarea și expertiza (Gutachten) aparțin aceleiași persoane? Vârsta trebuie verificată.",
   "pf.abw.jahre": "{n} ani",
   "pf.abw.monate": "{n} luni"

@@ -10,7 +10,10 @@ const { execFileSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const RAW = path.join(ROOT, 'content', 'quellen', 'roh');
-const OUT = path.join(ROOT, 'content', 'plz-data.json');
+// Mietenstufen ab 1.1.2027 (Wohngeldreform, BR-Drs. 738/26, roh/wogv-2027.txt): Das Skript ruft sich dafür selbst mit WOGV_TXT und PLZ_OUT auf
+// und speichert nur die Unterschiede als stufen27 (Format siehe src/plz.js).
+const WOGV_TXT = process.env.WOGV_TXT || '';
+const OUT = process.env.PLZ_OUT || path.join(ROOT, 'content', 'plz-data.json');
 const abruf = JSON.parse(fs.readFileSync(path.join(ROOT, 'content', 'quellen', 'abruf.json'), 'utf8'));
 const abgerufen = (f) => (abruf.find((e) => e.datei === f) || {}).abgerufen || '';
 
@@ -36,7 +39,14 @@ console.log(`GeoNames: ${geoAlle} Einträge, davon ${geoAlle - geo.length} Firme
 // ---------- Wohngeldverordnung, Anlage ----------
 // Quelle: gesetze-im-internet.de (wogv-anlage.html); fehlt sie, die Fassung von buzer.de (gleicher Verordnungstext)
 const WOGV_DATEI = fs.existsSync(path.join(RAW, 'wogv-anlage.html')) ? 'wogv-anlage.html' : 'wogv-buzer.html';
+// Andere Schreibweisen der Anlage ab 1.1.2027 (sorbische Doppelnamen, „St.“, Zusätze) auf die Namen bei GeoNames gebracht
+const NAMEN_27 = [[/^(Lübbenau\/Spreewald) \/ .*?(, Stadt)?(?=\t)/, '$1, Stadt'], [/^([^\t/]+?)\s*\/\s*[^\t]*[^\x00-\x7FäöüÄÖÜß][^\t]*(?=\t)/, '$1, Stadt'], [/^Spremberg\/Grodk/, 'Spremberg'], [/^(Hoyerswerda) \/ [^\t]*/, '$1, Stadt'], [/^(Kamenz) \/ [^\t]*/, '$1, Stadt'],
+  [/^St\. /, 'Sankt '], [/^Rüsselsheim am Main/, 'Rüsselsheim'], [/^Müllheim im Markgräflerland/, 'Müllheim'], [/^Frankenberg\/Sa\./, 'Frankenberg/Sachsen'], [/^Oldenburg \(Oldenburg\)(?=\t)/, 'Oldenburg']];
 function wogvText() {
+  if (WOGV_TXT) {
+    const text = fs.readFileSync(WOGV_TXT, 'utf8').split('\n').map((l) => (/\t/.test(l) ? NAMEN_27.reduce((x, [a, b]) => x.replace(a, b), l) : l)).join('\n');
+    return { lines: text.split('\n').map((l) => l.trim()).filter((l) => l && l[0] !== '#'), stand: text.match(/Mietenstufen der Gemeinden nach Ländern ab dem ([0-9]+\. \S+ \d{4})/)[1] };
+  }
   const html = fs.readFileSync(path.join(RAW, WOGV_DATEI), 'utf8');
   const text = html.replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/g, '').replace(/<\/(tr|p|div|h\d|li)>/g, '\n')
     .replace(/<\/t[dh]>/g, '\t').replace(/<[^>]+>/g, '').replace(/&nbsp;| /g, ' ')
@@ -64,7 +74,7 @@ function wogvBayern() {
   return { stand: stand.replace(/^1\. Januar /, '1.1.'), ...rows };
 }
 const W = wogvBayern();
-if (W.gemeinden.length !== 233 || W.kreise.length !== 71) throw new Error(`WoGV: erwartet 233 Gemeinden und 71 Kreise, gefunden ${W.gemeinden.length}/${W.kreise.length}`);
+if (W.gemeinden.length !== (WOGV_TXT ? 230 : 233) || W.kreise.length !== 71) throw new Error(`WoGV: erwartet 233 (2027: 230) Gemeinden und 71 Kreise, gefunden ${W.gemeinden.length}/${W.kreise.length}`);
 
 // ---------- Namen abgleichen ----------
 // Schlüssel aus Buchstaben ohne Füllwörter: "Landsberg a. Lech, Stadt" und "Landsberg am Lech" -> "landsberglech"
@@ -88,7 +98,7 @@ const amtlich = (ags) => {
 const kreisStufe = {};
 const kreisOffen = [];
 W.kreise.forEach((k) => {
-  const hits = kreisAGS.filter((a) => !istKreisfrei(a) && key(amtlich(a)) === key(k.name));
+  const hits = kreisAGS.filter((a) => !istKreisfrei(a) && key(amtlich(a)) === key(k.name.replace(/OPf\.$/, 'Oberpfalz')));
   if (hits.length !== 1) { kreisOffen.push(k.name + ' -> ' + (hits.join(',') || 'kein Treffer')); return; }
   kreisStufe[hits[0]] = k.stufe;
 });
@@ -135,20 +145,30 @@ const GEMEINDE_ALIAS = {
   'Stein, Stadt': ['09573', 'Stein bei Nürnberg'],
   'Vilshofen a. d. Donau, Stadt': ['09275', 'Vilshofen'],
   'Weiden i. d. Oberpfalz, Stadt': ['09363', 'Weiden'],
-  'Höhenkirchen-Siegertsbrunn': ['09184', 'Höhenkirchen-Siegertsbrunn']
+  'Höhenkirchen-Siegertsbrunn': ['09184', 'Höhenkirchen-Siegertsbrunn'],
+  // Schreibweisen der Anlage ab 1.1.2027
+  'Alzenau, Stadt': ['09671', 'Alzenau in Unterfranken'],
+  'Eching, Landkreis Freising': ['09178', 'Eching'],
+  'Neumarkt i. d. OPf., Große Kreisstadt': ['09373', 'Neumarkt in der Oberpfalz'],
+  'Weiden i. d. OPf., Stadt': ['09363', 'Weiden'],
+  'Weißenburg i. Bay., Große Kreisstadt': ['09577', 'Weißenburg in Bayern']
 };
 const ortKey = (s) => key(String(s).split(/[,(]/)[0]);
+// Anlage ab 2027 schreibt anders („b. München“, „Landeshauptstadt“, „Große Kreisstadt“): Alias und Vergleich über den bereinigten Namen
+const ohneTitel = (s) => String(s).replace(/,\s*(Landeshauptstadt|Universitätsstadt|Große Kreisstadt|Hochschulstadt|Kurstadt)\b.*$/i, '');
+const ALIAS_KEY = {}; Object.keys(GEMEINDE_ALIAS).forEach((n) => { ALIAS_KEY[key(n)] = GEMEINDE_ALIAS[n]; });
 const gemeinden = []; // { name, stufe, ags, orte: [GeoNames-Schreibweisen] }
 const offen = [];
 W.gemeinden.forEach((g) => {
   let ags, orte;
-  if (GEMEINDE_ALIAS[g.name]) {
-    const [a, ort] = GEMEINDE_ALIAS[g.name];
+  const alias = GEMEINDE_ALIAS[g.name] || (WOGV_TXT ? ALIAS_KEY[key(ohneTitel(g.name))] : null);
+  if (alias) {
+    const [a, ort] = alias;
     ags = a;
     orte = [...new Set(BY.filter((x) => x.ags === a && key(x.ort) === key(ort)).map((x) => x.ort))];
     if (!orte.length) { offen.push(g.name + ' (Alias ohne Treffer: ' + ort + ' in ' + a + ')'); return; }
   } else {
-    const hits = BY.filter((x) => key(x.ort) === key(g.name));
+    const hits = BY.filter((x) => key(x.ort) === key(ohneTitel(g.name)));
     const kreiseTreffer = [...new Set(hits.map((x) => x.ags))];
     if (kreiseTreffer.length !== 1) { offen.push(g.name + ' -> ' + ([...new Set(hits.map((x) => x.ags + '|' + x.ort))].join('; ') || 'kein Treffer')); return; }
     ags = kreiseTreffer[0];
@@ -221,7 +241,7 @@ BL.map((b) => b[0]).filter((c) => c !== 'BY').forEach((code) => {
   Object.keys(wKeys).forEach((k) => {
     const hits = G.filter((g) => ortKey(g.ort) === k);
     const kreiseT = [...new Set(hits.map((g) => g.ags))];
-    if (wKeys[k].length !== 1 || kreiseT.length !== 1) { gOffen++; gesperrt.add(k); return; }
+    if (wKeys[k].length !== 1 || kreiseT.length !== 1) { gOffen++; gesperrt.add(k); if (process.env.ZEIGE_OFFEN) console.log('offen', code, wKeys[k].map((g) => g.name).join(' + '), kreiseT.map((a) => kName[a]).join(' | ')); return; }
     ortStufe[kreiseT[0] + '|' + k] = wKeys[k][0].stufe;
     (gemProKreis[kreiseT[0]] = gemProKreis[kreiseT[0]] || []).push([wKeys[k][0].name, wKeys[k][0].stufe]);
   });
@@ -289,6 +309,22 @@ const data = {
   bl: BL.map((b) => b[0]), blNamen: BL.map((b) => b[1]),
   kreise, plz
 };
+// Mietenstufen ab 1.1.2027: nur die Unterschiede. plz: { PLZ: [[Nummer des Eintrags, Stufe, eigen], …] }, kreise: { Nummer des Kreises: Gemeindeliste }
+if (!WOGV_TXT) {
+  const tmp = path.join(require('os').tmpdir(), 'plz-27-' + process.pid + '.json');
+  execFileSync(process.execPath, [__filename], { env: { ...process.env, WOGV_TXT: path.join(RAW, 'wogv-2027.txt'), PLZ_OUT: tmp }, stdio: 'ignore' });
+  const neu = JSON.parse(fs.readFileSync(tmp, 'utf8')); fs.unlinkSync(tmp);
+  const s27 = { plz: {}, kreise: {} };
+  if (Object.keys(neu.plz).length !== Object.keys(plz).length || neu.kreise.length !== kreise.length) throw new Error('2027: andere PLZ oder Kreise');
+  Object.keys(plz).forEach((p) => plz[p].forEach((e, i) => {
+    const n = neu.plz[p][i];
+    if (n[0] !== e[0] || n[1] !== e[1]) throw new Error('2027: andere Reihenfolge bei ' + p);
+    if (n[2] !== e[2] || n[3] !== e[3]) (s27.plz[p] = s27.plz[p] || []).push([i, n[2], n[3]]);
+  }));
+  kreise.forEach((k, i) => { if (JSON.stringify(k.g) !== JSON.stringify(neu.kreise[i].g)) s27.kreise[i] = neu.kreise[i].g; });
+  data.stand.wogv27 = neu.stand.wogv; 
+  data.stufen27 = s27;
+}
 fs.writeFileSync(OUT, JSON.stringify(data));
 const nBY = Object.values(plz).filter((l) => l.some((e) => e[4] === 1)).length;
 console.log(`plz-data.json: ${Object.keys(plz).length} PLZ (Bayern ${nBY}), ${kreise.length} Kreise, ${gemeinden.length} Gemeinden mit eigener Mietenstufe, ${(fs.statSync(OUT).size / 1024).toFixed(0)} KB`);

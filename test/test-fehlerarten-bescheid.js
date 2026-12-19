@@ -348,12 +348,14 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
         check(`[fa-jahreswechsel] ${name}: Bescheid vom ${datum} (Werte unbekannt) → nur „bitte prüfen“, kein „zu wenig im Monat“, keine Begründung aus Zahlen`, r.jahrUnsicher === true && !r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') && r.posten.some((p) => p.wirkung === 'pruefen') && !r.zuWenigImMonat && !r.gruende.some((g) => g.frageRs === 'jahr'), r.posten.map((p) => [p.key, p.wirkung]));
       }
       for (const datum of ['2026-06-15', '2027-03-15', '2027-12-15']) {
-        const r = f(datum);
-        // [wg-reform27] Wohngeldreform 2027 (Prüfrunde 5 O1, 15.12.2026): Wohngeld-Bescheide ab 01/2027 bis zur Umstellung der Werte nie sicher
+        const r0 = f(datum);
+        // [wg-reform27] Wohngeldreform 2027 (Prüfrunde 5 O1, 15.12.2026): Ohne geltendes Gesetz (Schalter aus) Wohngeld-Bescheide ab 01/2027 nie sicher.
+        // Mit Schalter (seit 19.12.2026 eingepflegt) rechnet die Prüfung mit den neuen Regeln und erkennt Abweichungen sicher (Zeile darunter, [wg-27]).
         if (name === 'Wohngeld' && datum >= '2027') {
+          const an = RU.RULES.wogg2027; RU.RULES.wogg2027 = { verkuendet: false }; let r; try { r = f(datum); } finally { RU.RULES.wogg2027 = an; }
           check(`[wg-reform27] Wohngeld: Bescheid vom ${datum} → nur „bitte prüfen“ mit Hinweis Wohngeldreform, kein „zu wenig im Monat“`, r.wgReform === true && !r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') && r.posten.some((p) => p.wirkung === 'pruefen' && p.frageRs === 'wgreform') && !r.zuWenigImMonat, r.posten.map((p) => [p.key, p.wirkung]));
-          continue;
         }
+        const r = r0;
         check(`[fa-jahreswechsel] ${name}: Bescheid vom ${datum} (bekannter Zeitraum) → Abweichungen sicher erkannt`, !r.jahrUnsicher && !r.wgReform && r.posten.some((p) => p.wirkung === 'zuWenig' || p.wirkung === 'zuViel'), r.posten.map((p) => [p.key, p.wirkung]));
       }
       // Gegenprobe Wohngeld Dezember 2026 (alte Werte gelten sicher): weiter sichere Abweichung, kein Reform-Hinweis; passender Bescheid 2027 bleibt „passt“

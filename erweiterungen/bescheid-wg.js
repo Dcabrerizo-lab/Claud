@@ -4,7 +4,7 @@
 // in allen Vergleichsfällen höchstens 1 € Unterschied (Rundung des amtlichen Rechners), deshalb gilt bis 1 € als „passt“. Ausnahme 10-€-Grenze
 // (ungerundet 9,50 bis 9,99 €): dort 0 € oder 10 €, siehe betrag().
 // Rechtsgrundlagen: §§ 11, 12 (Höchstbeträge, Heizkosten- und Klimakomponente), 14–17 (Einkommen, Pauschalabzug, Freibeträge),
-// 19 (Formel), 21 Nr. 1 WoGG (unter 10 € kein Wohngeld).
+// 19 (Formel), 21 Nr. 1 WoGG (unter 10 € kein Wohngeld; Bescheide ab 2027: § 21 Abs. 1 Nr. 1 n. F., unter 15 €).
 // § 17a WoGG (https://www.gesetze-im-internet.de/wogg/__17a.html, Abruf 21.11.2026): Freibetrag bei mindestens 33 Jahren Grundrentenzeiten,
 // 1.200 € im Jahr aus der gesetzlichen Rente plus 30 % des Rests, höchstens 12 × 50 % der Regelbedarfsstufe 1 (2026: 281,50 € im Monat).
 // Art 'rente33' (oder grundrente33: true) = gesetzliche Rente mit 33 Jahren Grundrentenzeiten. Abgleich: Musterbescheid Wohngeld der Stadt
@@ -14,6 +14,12 @@
 const BescheidWG = (function () {
   'use strict';
   const TOL = 1;
+  // Wohngeldreform 2027 (BR-Drs. 738/26, R.wogg2027): Für das Recht zählt der Tag der Entscheidung (§ 41 Abs. 2 WoGG), also das Datum des Bescheids
+  // (Jahr als Zahl); ohne Datum das heutige. Datum JJJJ-MM-TT oder TT.MM.JJJJ.
+  function jahrAus(datum) {
+    const t = String(datum || '').trim(), d = /^(\d{4})-\d{1,2}/.exec(t) || /^\d{1,2}\.\d{1,2}\.(\d{4})$/.exec(t);
+    return d ? +d[1] : new Date().getFullYear();
+  }
   const z = (x) => (Number.isFinite(+x) ? +x : 0);
   const c2 = (x) => Math.round(x * 100) / 100;
   // Pauschalabzug § 16 WoGG (https://www.gesetze-im-internet.de/wogg/__16.html, abgerufen 14.12.2026): je 10 %, soweit im Bewilligungszeitraum
@@ -29,7 +35,9 @@ const BescheidWG = (function () {
   // m.minijob (pauschal besteuerter Lohn bis zur Minijob-Grenze): keine Werbungskosten-Pauschale, nur glaubhaft gemachte Aufwendungen
   // (§ 14 Abs. 1 Satz 3 WoGG, https://www.gesetze-im-internet.de/wogg/__14.html; WoGVwV Nr. 14.108 Abs. 3; abgerufen 13.12.2026; Fable-Fund
   // 13.12.2026: vorher 102,50 € abgezogen → richtiger Bescheid „zu wenig“). Obere Variante (hoch): individuell versteuerter Minijob mit Pauschale.
-  function werbung(m, R, hoch) {
+  // neu (ab 2027, § 14 Abs. 1 Satz 5 und Satz 3 Nr. 2 WoGG n. F.): höhere als die Pauschbeträge zählen nicht, beim pauschal besteuerten Minijob nichts.
+  function werbung(m, R, hoch, neu) {
+    if (neu && ['lohn', 'rente', 'rente33', 'waisen'].indexOf(m.art) >= 0) m = Object.assign({}, m, { werbung: null });
     if (m.werbung != null && m.werbung !== '') return Math.min(z(m.werbung), z(m.brutto));
     if (m.minijob && !hoch) return 0;
     // Waisenrente: Rente nach § 22 Nr. 1 EStG, Werbungskosten-Pauschbetrag wie Rente (§ 9a Satz 1 Nr. 3 EStG; Fable PR #366). Pauschalabzug
@@ -39,7 +47,8 @@ const BescheidWG = (function () {
   }
 
   // f = { personen, stufe (1–7), bruttokalt (Miete ohne Heizung), mitglieder: [{art, brutto, werbung?, abzug?|steuer,kv,rv, unterhalt, egPlus?, egKinder?}],
-  //       alleinerziehend, schwerbehindert (Zahl der Personen mit GdB 100 oder GdB ab 50 und Pflegegrad) }
+  //       alleinerziehend, schwerbehindert (Zahl der Personen mit GdB 100 oder GdB ab 50 und Pflegegrad; Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5),
+  //       datum (Datum des Bescheids: danach richtet sich, welches Recht gilt) }
   // Elterngeld-Freibetrag beim Wohngeld (§ 14 Abs. 2 Nr. 6 WoGG: „§ 10 BEEG bleibt unberührt“, https://www.buzer.de/14_WoGG.htm; § 10 Abs. 1, 3, 4
   // BEEG, https://www.buzer.de/10_BEEG.htm, beide abgerufen 24.11.2026): 300 €, bei ElterngeldPlus 150 €, je Kind der Geburt vervielfacht. Die
   // Bedingung „Einkommen vor der Geburt“ (§ 10 Abs. 5) gilt nur für SGB II/XII, Kinderzuschlag und AsylbLG, nicht beim Wohngeld.
@@ -59,6 +68,7 @@ const BescheidWG = (function () {
   // (ebenso höherer Pauschalabzug bei abzugOffen: beides ergibt ein kleineres Einkommen; egOffen steht dann für „obere Variante möglich“)
   function rechne(f, Rules, opt) {
     let egOffen = false, abzugOffen = false;
+    const jahr = opt && opt.jahr ? opt.jahr : jahrAus(f.datum), neu = Rules.wg27(jahr);
     const R = Rules.RULES, n = Math.max(1, Math.round(z(f.personen) || 1)), st = Math.max(1, Math.min(7, Math.round(z(f.stufe) || 1)));
     const hoechst = Rules.wgCap(st, n), heiz = Rules.wgHeiz(n);
     const kalt = z(f.bruttokalt);
@@ -73,7 +83,7 @@ const BescheidWG = (function () {
       let anr = 0;
       if (b > 0) {
         if (m.art === 'eg') { const ef = egFrei(m, b, R); anr = Math.max(0, b - (opt && opt.egHoch ? ef.hi : ef.lo)); if (ef.hi !== ef.lo) egOffen = true; }
-        else { anr = (b - werbung(m, R, opt && opt.egHoch)) * (1 - abzugAus(m, opt && opt.egHoch)); if (m.abzugOffen || m.minijob) abzugOffen = true; }
+        else { anr = (b - werbung(m, R, opt && opt.egHoch, neu)) * (1 - abzugAus(m, opt && opt.egHoch)); if (m.abzugOffen || m.minijob) abzugOffen = true; }
       }
       anr += z(m.unterhalt); // Unterhalt ohne Pauschalabzug
       eink += anr; teile.push(c2(anr));
@@ -83,9 +93,9 @@ const BescheidWG = (function () {
     frei += Math.max(0, Math.round(z(f.schwerbehindert))) * R.wohngeld.freibetragBehinderungMonat; // § 17 Nr. 1 WoGG
     frei += grFrei; // § 17a WoGG
     eink = Math.max(0, eink - frei);
-    const b = betrag(n, miete, eink, Rules);
-    return { personen: n, stufe: st, hoechstbetrag: c2(hoechst), heizkomponente: c2(heiz), miete: c2(miete), mieteGekappt: kalt > hoechst, einkommen: c2(eink), freibetraege: c2(frei), teile, wohngeld: b.wohngeld, grenz10: b.grenz10,
-      wohngeldGrenz: b.grenz10 ? Rules.wgUeber12(n, WG_MIN, miete) : null, egOffen: egOffen || abzugOffen }; // an der 10-€-Grenze: zweiter möglicher Betrag (10 €, über 12 Personen plus Mehrbetrag)
+    const b = betrag(n, miete, eink, Rules, jahr);
+    return { personen: n, stufe: st, hoechstbetrag: c2(hoechst), heizkomponente: c2(heiz), miete: c2(miete), mieteGekappt: kalt > hoechst, einkommen: c2(eink), freibetraege: c2(frei), teile, wohngeld: b.wohngeld, grenz10: b.grenz10, jahr, neu, mindest: Rules.wgMin(jahr).sicher,
+      wohngeldGrenz: b.grenz10 ? Rules.wgEnde(n, Rules.wgMin(jahr).sicher, miete, jahr) : null, egOffen: egOffen || abzugOffen }; // an der 10-€-Grenze: zweiter möglicher Betrag (10 €, über 12 Personen plus Mehrbetrag)
   }
   // 10-€-Grenze. Gesetz: Anlage 3 Nr. 3 WoGG rundet das Wohngeld kaufmännisch auf volle Euro (https://www.gesetze-im-internet.de/wogg/anlage_3.html),
   // § 21 Nr. 1 WoGG: kein Wohngeld, „wenn das Wohngeld weniger als 10 Euro monatlich betragen würde“ (https://www.gesetze-im-internet.de/wogg/__21.html;
@@ -97,18 +107,19 @@ const BescheidWG = (function () {
   // Grenze lässt sich daraus nicht sicher ablesen. Deshalb: ungerundet unter 10 € rechnet der Check vorsichtig mit 0 € (wie der amtliche
   // Rechner in den meisten Fällen, nie eine falsche Zusage „zu wenig“), von 9,50 bis 9,99 € gilt ein Bescheid über 10 € aber ebenso als
   // passend (grenz10). Vorher (bis 12.12.2026): erst gerundet, dann geprüft (9,50 € ergab 10 €).
-  const WG_GRENZ_UNTEN = 9.5, WG_MIN = 10;
-  function betrag(n, M, Y, Rules) {
-    const roh = Rules.wgBetrag(n, M, Y);
-    const wg = roh < WG_MIN ? 0 : Math.round(roh);
-    return { wohngeld: Rules.wgUeber12(n, wg, M), grenz10: roh >= WG_GRENZ_UNTEN && roh < WG_MIN }; // § 19 Abs. 3 WoGG (wgUeber12)
+  const WG_GRENZ_UNTEN = 9.5;
+  // Ab 2027 dieselbe Vorsicht an der 15-€-Grenze (§ 21 Abs. 1 Nr. 1 WoGG n. F.: „weniger als 15 Euro monatlich“): 14,50 bis 14,99 € ungerundet
+  function betrag(n, M, Y, Rules, jahr) {
+    const roh = Rules.wgBetrag(n, M, Y), g = Rules.wgMin(jahr);
+    const wg = roh < g.sicher ? 0 : Math.round(roh);
+    return { wohngeld: Rules.wgEnde(n, wg, M, jahr), grenz10: roh >= g.roh && roh < g.sicher }; // § 19 Abs. 3 WoGG (wgUeber12), ab 2027 Abs. 4
   }
   // Passt ein Bescheidbetrag zur Rechnung? An der 10-€-Grenze (grenz10) sind 0 € und 10 € (über 12 Personen: 10 € plus Mehrbetrag) möglich.
-  function passtBetrag(soll, grenz10, n, M, ist, Rules) {
-    return Math.abs(soll - ist) <= TOL || (grenz10 && Math.abs(Rules.wgUeber12(n, WG_MIN, M) - ist) <= TOL);
+  function passtBetrag(soll, grenz10, n, M, ist, Rules, jahr) {
+    return Math.abs(soll - ist) <= TOL || (grenz10 && Math.abs(Rules.wgEnde(n, Rules.wgMin(jahr).sicher, M, jahr) - ist) <= TOL);
   }
-  function ausBescheid(n, M, Y, Rules) {
-    return betrag(n, z(M), z(Y), Rules).wohngeld;
+  function ausBescheid(n, M, Y, Rules, datum) {
+    return betrag(n, z(M), z(Y), Rules, jahrAus(datum)).wohngeld;
   }
 
   // e = { ...f, bescheid: { miete, einkommen, wohngeld, bruttokalt } } (Beträge im Monat; bruttokalt = im Bescheid angesetzte Miete ohne Heizung)
@@ -127,12 +138,33 @@ const BescheidWG = (function () {
   // Änderung entschieden ist, gilt für die Leistung weiter das bis zur Entscheidung geltende Recht; § 41 Abs. 1 WoGG – ist bei Inkrafttreten noch
   // nicht entschieden, gilt ab dann das neue Recht (https://www.gesetze-im-internet.de/wogg/__41.html, abgerufen 15.12.2026). Beschlussempfehlung
   // BT-Drs. 21/9694 vom 09.12.2026 (Inkrafttreten Art. 3, Synopse etwa S. 82 – Seitenzahl laut Abruf, bitte am PDF gegenlesen). Ohne Datum: heutiges Datum (ab Januar 2027 also Vorbehalt). Datum auch TT.MM.JJJJ.
-  function reform27(datum) {
-    const t = String(datum || '').trim(), d = /^(\d{4})-\d{1,2}/.exec(t) || /^\d{1,2}\.\d{1,2}\.(\d{4})$/.exec(t);
-    return (d ? +d[1] : new Date().getFullYear()) >= 2027;
+  // Seit 19.12.2026 eingepflegt (R.wogg2027): Bescheide ab 2027 werden mit den neuen Regeln geprüft; der Vorbehalt greift nur noch, wenn der
+  // Schalter wieder aus ist.
+  function reform27(datum, Rules) { const j = jahrAus(datum); return j >= 2027 && !Rules.wg27(j); }
+  // Übergang (§ 41 Abs. 1 WoGG): Ein Bescheid ab 2027 kann Monate vor Januar 2027 nach altem Recht und danach nach neuem Recht bewilligen. Passt der
+  // Wert zur Rechnung nach altem Recht, ist er nie sicher „zu wenig“: „bitte prüfen“ mit Frage nach dem Zeitraum (der Grund bleibt stehen).
+  function uebergang27(res, e, Rules) {
+    if (!res.rechnung.neu) return res;
+    const alt = rechne(e, Rules, { jahr: 2026 }), altHoch = alt.egOffen ? rechne(e, Rules, { jahr: 2026, egHoch: true }) : alt, b = e.bescheid || {};
+    const nahe = (a, c, x) => x >= Math.min(a, c) - TOL && x <= Math.max(a, c) + TOL;
+    const passtAlt = { einkommen: () => nahe(alt.einkommen, altHoch.einkommen, z(b.einkommen)),
+      wohngeld: () => nahe(alt.wohngeld, altHoch.wohngeld, z(b.wohngeld)) || (alt.grenz10 && Math.abs(alt.wohngeldGrenz - z(b.wohngeld)) <= TOL),
+      formel: () => { const x = betrag(alt.personen, z(b.miete), z(b.einkommen), Rules, 2026); return passtBetrag(x.wohngeld, x.grenz10, alt.personen, z(b.miete), z(b.wohngeld), Rules, 2026); } };
+    let da = false;
+    res.posten.forEach((p) => {
+      if ((p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') && passtAlt[p.key] && passtAlt[p.key]()) {
+        Object.assign(p, { wirkung: 'pruefen', frageRs: 'wguebergang', fragen: ['Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).'] }); da = true;
+      }
+    });
+    if (da) {
+      const g = res.posten.find((p) => p.key === 'wohngeld');
+      res.zuWenigImMonat = g && g.wirkung === 'zuWenig' ? g.diff : 0; res.wgUebergang = true;
+      res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && p.grund);
+    }
+    return res;
   }
-  function zeitVorbehalt(res, datum) {
-    if (reform27(datum)) {
+  function zeitVorbehalt(res, datum, Rules) {
+    if (reform27(datum, Rules)) {
       res.posten.forEach((p) => { if (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'wgreform', fragen: ['Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?'] }); });
       res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.wgReform = true;
     }
@@ -176,15 +208,15 @@ const BescheidWG = (function () {
         grund: w === 'zuWenig' ? `Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (${eur(r.freibetraege)}) ergeben sich ${r.egOffen ? 'höchstens ' : ''}${eur(r.einkommen)} im Monat. Im Bescheid sind ${eur(z(b.einkommen))} angesetzt.` : null });
     }
     if (!leer(b.wohngeld) && !leer(b.miete) && !leer(b.einkommen)) {
-      const nb = betrag(r.personen, z(b.miete), z(b.einkommen), Rules), nach = nb.wohngeld;
+      const nb = betrag(r.personen, z(b.miete), z(b.einkommen), Rules, r.jahr), nach = nb.wohngeld;
       const diff = c2(nach - z(b.wohngeld));
-      const w = passtBetrag(nach, nb.grenz10, r.personen, z(b.miete), z(b.wohngeld), Rules) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
-      posten.push({ key: 'formel', name: 'Rechnung mit den Zahlen des Bescheids', erwartet: nach, erwartetAlt: nb.grenz10 ? Rules.wgUeber12(r.personen, WG_MIN, z(b.miete)) : null, bescheid: z(b.wohngeld), diff, wirkung: w, recht: '§ 19 WoGG',
+      const w = passtBetrag(nach, nb.grenz10, r.personen, z(b.miete), z(b.wohngeld), Rules, r.jahr) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
+      posten.push({ key: 'formel', name: 'Rechnung mit den Zahlen des Bescheids', erwartet: nach, erwartetAlt: nb.grenz10 ? Rules.wgEnde(r.personen, r.mindest, z(b.miete), r.jahr) : null, bescheid: z(b.wohngeld), diff, wirkung: w, recht: '§ 19 WoGG',
         grund: w === 'zuWenig' ? `Schon mit der Miete und dem Einkommen aus dem Bescheid ergibt die Formel ${eur(nach)} Wohngeld, bewilligt sind ${eur(z(b.wohngeld))}. Das deutet auf einen Rechenfehler.` : null });
     }
     if (!leer(b.wohngeld)) {
       const diff = c2(r.wohngeld - z(b.wohngeld));
-      posten.push({ key: 'wohngeld', name: 'Wohngeld im Monat', erwartet: r.wohngeld, erwartetAlt: r.wohngeldGrenz, bescheid: z(b.wohngeld), diff, wirkung: passtBetrag(r.wohngeld, r.grenz10, r.personen, r.miete, z(b.wohngeld), Rules) || passtHoch('wohngeld', z(b.wohngeld)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel', recht: '§ 19 WoGG', grund: null });
+      posten.push({ key: 'wohngeld', name: 'Wohngeld im Monat', erwartet: r.wohngeld, erwartetAlt: r.wohngeldGrenz, bescheid: z(b.wohngeld), diff, wirkung: passtBetrag(r.wohngeld, r.grenz10, r.personen, r.miete, z(b.wohngeld), Rules, r.jahr) || passtHoch('wohngeld', z(b.wohngeld)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel', recht: '§ 19 WoGG', grund: null });
     }
     // Offene Variante (Abzug 20/30 % bzw. 10/20 %, Elterngeld-Art): beide möglichen Werte zeigen („… oder …“), nie nur einen als sicher (Prüfrunde 4, F5)
     if (r.egOffen) posten.forEach((p) => {
@@ -192,8 +224,8 @@ const BescheidWG = (function () {
       if (alt != null && p.erwartetAlt == null && Math.abs(alt - p.erwartet) > TOL) p.erwartetAlt = alt;
     });
     const gesamt = posten.find((p) => p.key === 'wohngeld');
-    return zeitVorbehalt({ rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,
-      grenzen: 'Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).' }, e.datum);
+    return zeitVorbehalt(uebergang27({ rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,
+      grenzen: 'Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).' }, e, Rules), e.datum, Rules);
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

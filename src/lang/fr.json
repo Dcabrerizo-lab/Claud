@@ -1803,5 +1803,6 @@
   "wgmax.reform27": "À partir de 2027, les montants maximaux et les niveaux de loyer (Mietenstufen) peuvent changer avec la réforme de l’allocation logement (Wohngeld) ; SoLo ne connaît pas encore les nouvelles valeurs.",
   "t.wohngeld.reform27nein": "Le Bundestag a adopté une réforme de l’allocation logement (Wohngeld) pour 2027 ; SoLo ne connaît pas encore les nouvelles valeurs. Cette estimation repose sur les valeurs de 2026.",
   "t.wohngeld.stand2026": "Plafond et niveau de loyer (Mietenstufe) : état 2026.",
-  "t.wohngeld.reform27bald": "Si une demande n’est décidée qu’en 2027, de nouvelles valeurs s’appliquent à partir de janvier 2027 (réforme de l’allocation logement (Wohngeld))."
+  "t.wohngeld.reform27bald": "Si une demande n’est décidée qu’en 2027, de nouvelles valeurs s’appliquent à partir de janvier 2027 (réforme de l’allocation logement (Wohngeld)).",
+  "t.wohngeld.neu27": "SoLo calcule ici avec les règles de l’allocation logement (Wohngeld) à partir de janvier 2027, adoptées par le Bundestag et le Bundesrat. Par exemple : en dessous de 15 € par mois, il n’y a pas de Wohngeld. Pour chaque personne avec un GdB 100 ou un Pflegegrad 3, 4 ou 5, 1.800 € de revenu par an ne comptent pas. Certaines communes ont un autre niveau de loyer (Mietenstufe)."
 }

@@ -12,6 +12,7 @@ node test/test-anschrift-hinweise.js
 node test/test-plz.js
 node test/test-behoerden.js
 node test/test-raster.js
+HEUTE=2027.05 node test/test-raster.js 20000
 node test/test-pruefliste.js
 node test/test-eigenschaften.js
 HEUTE=2027.05 node test/test-eigenschaften.js 8000

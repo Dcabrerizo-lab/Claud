@@ -24,7 +24,7 @@ const Plz = (function () {
       var el = typeof document !== 'undefined' && document.getElementById ? document.getElementById(BLOCK) : null, voll = null;
       try { voll = el ? entpackeBlock(el.textContent) : null; } catch (e) { voll = null; }
       if (voll && voll.plz && voll.kreise) {
-        D.plz = voll.plz; D.kreise = voll.kreise;
+        D.plz = voll.plz; D.kreise = voll.kreise; D.stufen27 = voll.stufen27;
         if (el.parentNode) el.parentNode.removeChild(el); // Inhalt liegt jetzt in D; Block nicht doppelt im Speicher halten
       }
     }
@@ -39,9 +39,18 @@ const Plz = (function () {
   //  ags: amtlicher Kreisschlüssel (nur Bayern), wenn alle Orte der PLZ im selben Kreis liegen; sonst null
   //  candidates: Orte dieser PLZ. sure = true: alle haben dieselbe Mietenstufe, die App setzt sie selbst.
   //  Sonst fragt die App nach dem Wohnort. alternatives: größere Gemeinden desselben Kreises mit anderer Stufe, falls der Ort ein Ortsteil sein könnte (optionale Auswahl).
-  function lookup(plz) {
+  //  ab27: true = Mietenstufen ab 1.1.2027 (Anlage zur WoGV in der Fassung der Wohngeldreform, BR-Drs. 738/26; D.stufen27 enthält nur die
+  //  Unterschiede); ohne Angabe entscheidet neu27() nach dem heutigen Tag und dem Schalter in src/rules.js (Rules.wg27)
+  function neu27(ab27) {
+    if (ab27 !== undefined) return !!ab27;
+    /* global Rules */
+    var d = new Date();
+    return typeof Rules !== 'undefined' && !!Rules.wg27 && Rules.wg27(d.getFullYear() + d.getMonth() / 12);
+  }
+  function lookup(plz, ab27) {
     var D = daten();
     if (!D) return null;
+    var N = neu27(ab27) && D.stufen27 || null;
     var p = String(plz == null ? '' : plz).replace(/\s/g, '');
     if (!/^\d{5}$/.test(p) || !D.plz[p]) return null;
     var seen = {}, cands = [], alts = [], seenAlt = {}, states = [];
@@ -50,12 +59,14 @@ const Plz = (function () {
       if (seen[key]) return; seen[key] = 1;
       cands.push({ label: label, kreis: kreis, ags: ags || null, stufe: stufe || null });
     }
-    D.plz[p].forEach(function (e) {
+    var diff = {}; (N && N.plz[p] || []).forEach(function (x) { diff[x[0]] = x; });
+    D.plz[p].forEach(function (e0, nr) {
+      var e = diff[nr] ? [e0[0], e0[1], diff[nr][1], diff[nr][2], e0[4]] : e0;
       var bl = D.bl[e[4]]; if (states.indexOf(bl) < 0) states.push(bl);
       var k = e[1] >= 0 ? D.kreise[e[1]] : null;
       add(e[0], k ? k.n : '', e[2], k ? k.ags : null);
       // Ort steht nicht einzeln in der Verordnung (kann Ortsteil einer größeren Gemeinde sein): Gemeinden des Kreises mit anderer Stufe als Alternativen
-      if (!e[3] && k) k.g.forEach(function (g) {
+      if (!e[3] && k) (N && N.kreise[e[1]] || k.g).forEach(function (g) {
         var key = short(g[0]) + '|' + g[1];
         if (g[1] !== e[2] && !seenAlt[key]) { seenAlt[key] = 1; alts.push({ label: short(g[0]), kreis: k.n, stufe: g[1] }); }
       });
@@ -66,9 +77,29 @@ const Plz = (function () {
     var agsAll = []; cands.forEach(function (c) { if (agsAll.indexOf(c.ags) < 0) agsAll.push(c.ags); });
     return { plz: p, bl: states.length === 1 ? states[0] : '', states: states, candidates: cands, alternatives: alts, stufe: sure ? stufen[0] : null, sure: sure, ags: agsAll.length === 1 ? agsAll[0] : null };
   }
+  // Gespeicherte Mietenstufe aus der Zeit vor 2027 (Vorgang, letzter Stand): Entspricht sie genau der alten Stufe des Orts, gilt ab 2027 die neue.
+  // Eine selbst gewählte andere Stufe bleibt. Rückgabe { stufe, pick } oder null (nichts zu ändern). pick: Auswahl „Ort|Kreis|Stufe“ oder ''
+  function umstellen27(plz, pick, stufe, ab27) {
+    if (!stufe || !neu27(ab27)) return null;
+    var a = lookup(plz, false), n = lookup(plz, true);
+    if (!a || !n) return null;
+    var key = function (c) { return c.label + '|' + c.kreis + '|' + c.stufe; };
+    var i = -1;
+    a.candidates.forEach(function (c, k) { if (pick && key(c) === pick) i = k; });
+    var ortA = a.sure ? a.candidates[0] : a.candidates[i]; if (!ortA) return null;
+    var ortN = n.candidates.filter(function (c) { return c.label === ortA.label && c.kreis === ortA.kreis; })[0];
+    if (a.sure && !n.sure) ortN = null; // bisher eine Stufe für die ganze PLZ, jetzt mehrere: neu fragen
+    if (a.sure && n.sure) ortN = n.candidates[0];
+    if (String(ortA.stufe) !== String(stufe) || (ortN && String(ortN.stufe) === String(stufe))) return null;
+    return { stufe: ortN && ortN.stufe ? String(ortN.stufe) : '', pick: ortN && !n.sure ? key(ortN) : '' };
+  }
   function blName(code) { if (!D) return ''; var i = D.bl.indexOf(code); return i >= 0 ? D.blNamen[i] : ''; }
   function blList() { return D ? D.bl.map(function (c, i) { return [c, D.blNamen[i]]; }) : []; }
-  function info() { return D ? D.stand : null; }
-  return { init: init, available: available, lookup: lookup, blName: blName, blList: blList, info: info };
+  function info(ab27) {
+    if (!D) return null;
+    var w = neu27(ab27) && D.stand.wogv27;
+    return w ? Object.assign({}, D.stand, { wogv: w }) : D.stand;
+  }
+  return { init: init, available: available, lookup: lookup, umstellen27: umstellen27, blName: blName, blList: blList, info: info };
 })();
 if (typeof module !== 'undefined') module.exports = Plz;

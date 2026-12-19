@@ -18,7 +18,7 @@ BGBl. Teil I durchgesehen bis Nr. 389 vom 18.12.2026 (https://www.recht.bund.de/
 | Gesetz | Bundesrat | Verkündet | Schalter |
 |---|---|---|---|
 | SV-Rechengrößen 2027 | Zustimmung 20.11.2026, TOP 48 (BR-Drs. 576/26) | **ja: BGBl. 2026 I Nr. 387 vom 18.12.2026** | `svrg2027` an, `verkuendet: true`, Werte am BGBl. abgeglichen |
-| Wohngeldreform | Zustimmung 18.12.2026, TOP 61 (BR-Drs. 738/26, https://www.bundesrat.de/bv.html?id=0738-26) | nein | aus, Einbau läuft |
+| Wohngeldreform | Zustimmung 18.12.2026, TOP 61 (BR-Drs. 738/26, https://www.bundesrat.de/bv.html?id=0738-26) | nein | `wogg2027` an, `beschlossen: true` |
 | Pflegeneuordnungsgesetz | 18.12.2026, TOP 50: kein Vermittlungsausschuss (BR-Drs. 727/26, https://www.bundesrat.de/bv.html?id=0727-26) | nein | aus, Einbau läuft |
 | Haushaltsbegleitgesetz 2027 (Nullrunde) | gebilligt 18.12.2026, TOP 1b (BR-Drs. 688/26) | nein | keiner nötig, die Beträge 2026 gelten weiter |
 | Einkommensteuerreform (Kindergeld 267 €, Grundfreibetrag 12.564 €) | nicht auf der Tagesordnung vom 18.12.2026 | nein, nur Entwurf (BT-Drs. 21/8235) | `estr2027` bleibt aus, es gelten 259 € und 12.348 € |
@@ -61,7 +61,7 @@ Noch nicht verkündet. **Umstellung erst nach Verkündung im BGBl, mit Fable-Pr�
 Beim Umstellen: Stichtag-Schalter wie bei den Werten 2027 (`heute >= …`), alte Werte bis zum Stichtag, jeder Wert mit
 BGBl-Fundstelle und Abrufdatum im Code-Kommentar, Test + Katalogeintrag je geänderter Regel.
 
-## Wohngeldreform 2027 (Stand 15.12.2026)
+## Wohngeldreform 2027 (Stand 19.12.2026, eingepflegt)
 
 Quellen: Regierungsentwurf BT-Drs. 21/8284 (https://dserver.bundestag.de/btd/21/082/2108284.pdf); Beschlussempfehlung und Bericht des
 Ausschusses für Wohnen BT-Drs. 21/9694 vom 09.12.2026 (Inkrafttreten: Art. 3, Synopse etwa S. 82; S. 91: Wegfall § 42e WoGG und
@@ -73,16 +73,21 @@ ab dann nach neuem Recht beschieden. Abgerufen 15.12.2026; BT-Drs. 21/9694 und L
 einpflegen, mit Fable-Prüfung.** Betroffen: `src/rules.js` (Wohngeld-Abschnitt, Kommentar „Stand 15.12.2026“), `erweiterungen/bescheid-wg.js`,
 Mietenstufen-Zuordnung (WoGV-Anlage), Texte und Tests, Abgleich mit dem amtlichen Rechner (`gross-abgleich.yml`).
 
-| Thema | Geplante Änderung (laut Entwurf und Beschluss, vor Verkündung zu bestätigen) |
+| Regel ab 01.01.2027 (Gesetzesbeschluss BR-Drs. 738/26) | Im Code |
 |---|---|
-| Fortschreibung zum 01.01.2027 | ausgesetzt (neuer § 43 Abs. 11 WoGG, Art. 1 Nr. 26 g) – Höchstbeträge und Formelwerte bleiben voraussichtlich |
-| Mietenstufen | neue Zuordnung der Gemeinden (WoGV-Anlage, Art. 2); laut Beschlussfassung u. a. **Landkreis** Landsberg am Lech Stufe IV statt V (die Stadt Landsberg am Lech bleibt Stufe VI) – beim Umstellen die PLZ-Zuordnung gegen die verkündete Anlage abgleichen |
-| Werbungskosten | nur noch pauschal (§ 14 WoGG) |
-| Einkommenskatalog | geänderter Katalog der Einnahmen (§ 14 WoGG) |
-| Heizkostenkomponente | Die im Entwurf geplante Kürzung ist im Ausschuss gestrichen (hib 1018/2026 vom 09.12.2026); Werte bleiben voraussichtlich |
-| Klimakomponente | steht künftig in Anlage 1 (Höchstbeträge), § 12 Abs. 7 WoGG gestrichen – beim Umstellen `KLIMA` in `src/rules.js` gegen die neue Anlage 1 prüfen (laut Fable-Nachprüfung PR #375) |
-| § 42e WoGG | entfällt (laut Beschlussempfehlung, S. 91 laut Abruf) |
-| Vorab-Hinweis | ab Dezember 2026 im Check: „Wird ein Antrag erst 2027 entschieden, gelten ab Januar 2027 neue Werte“ (§ 41 Abs. 1 WoGG); ab 2027 im Wege-Vergleich kein Vorrang aus alten Wohngeldwerten; „Stand 2026“ an Grenze und Mietenstufe; Hinweis auch bei „eher nicht“ wegen Einkommens (Test [wg-reform27-check]) |
+| Höchstbeträge, Klimakomponente (Anlage 1 neu), Heizkostenkomponente, Formel: **unverändert**; keine Fortschreibung 2027 (§ 43 Abs. 11) | `HOECHST`, `KLIMA`, `HEIZ`, `WGF` – Anlage 1 neu verglichen |
+| Kleinster Betrag 15 € statt 10 € (§ 21 Abs. 1 Nr. 1) | `wgMin` |
+| Vermögen 60.000 € + 30.000 € je weitere Person, höchstens 120.000 € (§ 21 Abs. 2) | `wgVermGrenze` |
+| Freibetrag 1.800 €: GdB 100 **oder** mindestens Pflegegrad 3 (§ 17 Nr. 1) | `freiPG` |
+| Werbungskosten nur pauschal; pauschal besteuerter Minijob ohne (§ 14 Abs. 1) | `wgEinkommen`, `bescheid-wg.js` |
+| Sparer-Pauschbetrag zählt nicht mehr als Einkommen (§ 14 Abs. 2 Nr. 15 a. F. gestrichen) | `sparerPausch` (1.000 €) |
+| Wohngeld höchstens die zu berücksichtigende Miete (§ 19 Abs. 4) | `wgEnde` |
+| Kinder im Wechselmodell: eigenes Einkommen zur Hälfte (§ 5 Abs. 4) | nur obere Schätzung |
+| Neue Mietenstufen (Art. 2, 1.880 Zeilen) | `content/plz-data.json` (`stufen27`), Quelle `content/quellen/roh/wogv-2027.txt` |
+| Übergang (§ 41): Datum des Bescheids entscheidet; Monate vor 2027 nach altem Recht → Frage statt „zu wenig“ | `uebergang27` in `bescheid-wg.js` |
+
+**Nicht in der App (bewusst, nur hier notiert):** Änderung während des Bezugs erst ab drei zusammenhängenden Monaten (§ 27), Mütterrenten-Zuschlag 2027
+zählt nicht als Einkommen (§ 47), Garage 36 € (§ 6 WoGV), weitere Personen mit Pflegegrad ab 3 ohne GdB (die App fragt sie nicht).
 
 **Übergang in der App (seit 15.12.2026, erweitert nach der Fable-Nachprüfung PR #373):**
 - Wohngeld-Bescheid-Prüfung: Bescheide mit Datum ab 01/2027 nie sicher (`reform27` in `erweiterungen/bescheid-wg.js`: „bitte prüfen“ mit Hinweis
@@ -90,5 +95,5 @@ Mietenstufen-Zuordnung (WoGV-Anlage), Texte und Tests, Abgleich mit dem amtliche
   Stichtag nach dem Datum des Bescheids (= Entscheidung, § 41 Abs. 2 WoGG); ohne Datum zählt das heutige Datum; auch Format TT.MM.JJJJ.
 - Check selbst: ab Rechendatum 01.01.2027 Karte Wohngeld nur „möglich“, ohne geschätzten Betrag, Hinweis `t.wohngeld.reform27`; Zeile zum
   Wohngeld-Höchstbetrag mit Hinweis `wgmax.reform27` (`wgReform27` in `src/rules.js`, `mietgrenzeZeile` in der App, Test [wg-reform27-check]).
-- Abschalten: `R.wohngeld.werte2027 = true` in `src/rules.js`, sobald die neuen Werte nach Verkündung eingepflegt und durch Fable geprüft sind;
-  dann auch `reform27` in `erweiterungen/bescheid-wg.js` auf die neuen Werte umstellen.
+- Seit 19.12.2026 eingepflegt: Schalter `R.wogg2027` (`beschlossen`). Die Vorsicht oben greift automatisch wieder, wenn der Schalter aus ist
+  (`beschlossen: false`), auch in `erweiterungen/bescheid-wg.js` (Test [wg-reform27-check] läuft mit ausgeschaltetem Schalter).

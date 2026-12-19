@@ -1803,5 +1803,6 @@
   "wgmax.reform27": "From 2027, maximum amounts and rent levels (Mietenstufen) may change due to the housing benefit (Wohngeld) reform; SoLo does not know the new values yet.",
   "t.wohngeld.reform27nein": "The Bundestag has passed a housing benefit (Wohngeld) reform for 2027; SoLo does not know the new values yet. This assessment is based on the 2026 values.",
   "t.wohngeld.stand2026": "Limit and rent level (Mietenstufe): as of 2026.",
-  "t.wohngeld.reform27bald": "If an application is only decided in 2027, new values apply from January 2027 (housing benefit (Wohngeld) reform)."
+  "t.wohngeld.reform27bald": "If an application is only decided in 2027, new values apply from January 2027 (housing benefit (Wohngeld) reform).",
+  "t.wohngeld.neu27": "SoLo uses the housing benefit (Wohngeld) rules from January 2027 here, which the Bundestag and Bundesrat have passed. New, for example: below 15 € a month there is no Wohngeld. For each person with GdB 100 or with Pflegegrad 3, 4 or 5, 1,800 € of income a year does not count. Some places have a different rent level (Mietenstufe)."
 }

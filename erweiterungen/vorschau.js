@@ -1091,7 +1091,7 @@ Ergebnis: Pflegegrad 2`;
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
     box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
-  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
+  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
   function privatErgebnis(box, r, p) {
     berWeg(p);
     const ab = abweichend(r);
@@ -1325,7 +1325,7 @@ Ergebnis: Pflegegrad 2`;
     // 10-€-Grenze (ungerundet 9,50 bis 9,99 €): SoLo zeigt beide möglichen Beträge, nicht 0 € (Fable-Rechtsprüfung 12.12.2026).
     // Anlage 3 Nr. 3 WoGG rundet kaufmännisch, § 21 Nr. 1 WoGG: unter 10 € kein Wohngeld; der amtliche Rechner zeigt hier mal 0 €, mal 10 €.
     const rr = r.rechnung, wgText = eurE({ erwartet: rr.wohngeld, erwartetAlt: rr.wohngeldGrenz });
-    const grenzSatz = () => h('p', { class: 'small', 'data-t': 'pb.wg.grenz', text: tA('pb.wg.grenz', 'Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.') });
+    const grenzSatz = () => rr.neu ? h('p', { class: 'small', 'data-t': 'pb.wg.grenz27', text: tA('pb.wg.grenz27', 'Knapp an der 15-€-Grenze: Unter 15 € im Monat gibt es ab 2027 kein Wohngeld (§ 21 Abs. 1 Nr. 1 WoGG). Ob vor oder nach dem Runden verglichen wird, ist nicht sicher. 0 € und 15 € können im Bescheid stehen.') }) : h('p', { class: 'small', 'data-t': 'pb.wg.grenz', text: tA('pb.wg.grenz', 'Knapp an der 10-€-Grenze: Das Gesetz rundet das Wohngeld auf volle Euro, unter 10 € gibt es keins (Anlage 3 Nr. 3 und § 21 Nr. 1 WoGG). Der amtliche Wohngeldrechner zeigt in solchen Fällen mal 0 €, mal 10 €. Beides kann im Bescheid stehen.') });
     if (!profi() && r.posten.length) {
       privatErgebnis(box, r, 'wg');
       if (rr.grenz10) box.append(h('p', { class: 'small', 'data-t': 'pb.wg.rechnung', text: tA('pb.wg.rechnung', 'Allgemeine Rechnung: {wert} Wohngeld im Monat', { wert: eurE({ erwartet: rr.wohngeld, erwartetAlt: rr.wohngeldGrenz }) }) }), grenzSatz());
@@ -2208,7 +2208,7 @@ Ergebnis: Pflegegrad 2`;
   $('wg-beispiel').addEventListener('click', () => {
     $('wg-mitglieder').replaceChildren(); wgZeile({ art: 'lohn', brutto: 2600, abzug: 30 });
     $('wg-n').value = 4; $('wg-stufe').value = 4; $('wg-kalt').value = 800; $('wg-sb').value = 0; $('wg-ae').checked = false;
-    $('wg-b-miete').value = 800; $('wg-b-eink').value = 1748.25; $('wg-b-wg').value = BescheidWG.ausBescheid(4, 800, 1748.25, Rules);
+    $('wg-b-miete').value = 800; $('wg-b-eink').value = 1748.25; $('wg-b-wg').value = BescheidWG.ausBescheid(4, 800, 1748.25, Rules, $('wg-datum').value);
     zeigeWG();
   });
   $('wg-wid-mach').addEventListener('click', macheWGWiderspruch);

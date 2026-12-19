@@ -1803,5 +1803,6 @@
   "wgmax.reform27": "Din 2027, sumele maxime și treptele de chirie (Mietenstufen) se pot schimba prin reforma alocației pentru locuință (Wohngeld); SoLo nu cunoaște încă noile valori.",
   "t.wohngeld.reform27nein": "Bundestagul a adoptat o reformă a alocației pentru locuință (Wohngeld) pentru 2027; SoLo nu cunoaște încă noile valori. Această estimare se bazează pe valorile din 2026.",
   "t.wohngeld.stand2026": "Limita și treapta de chirie (Mietenstufe): situația din 2026.",
-  "t.wohngeld.reform27bald": "Dacă o cerere este decisă abia în 2027, din ianuarie 2027 se aplică valori noi (reforma alocației pentru locuință (Wohngeld))."
+  "t.wohngeld.reform27bald": "Dacă o cerere este decisă abia în 2027, din ianuarie 2027 se aplică valori noi (reforma alocației pentru locuință (Wohngeld)).",
+  "t.wohngeld.neu27": "SoLo calculează aici cu regulile pentru alocația pentru locuință (Wohngeld) din ianuarie 2027, adoptate de Bundestag și Bundesrat. Nou este, de exemplu: sub 15 € pe lună nu se acordă Wohngeld. Pentru fiecare persoană cu GdB 100 sau cu Pflegegrad 3, 4 sau 5 nu se iau în calcul 1.800 € din venit pe an. Unele localități au altă treaptă de chirie (Mietenstufe)."
 }

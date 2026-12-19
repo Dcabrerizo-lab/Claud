@@ -1803,5 +1803,6 @@
   "wgmax.reform27": "2027’den itibaren konut yardımı (Wohngeld) reformu nedeniyle azami tutarlar ve kira kademeleri (Mietenstufen) değişebilir; SoLo yeni değerleri henüz bilmiyor.",
   "t.wohngeld.reform27nein": "Federal Meclis (Bundestag) 2027 için bir konut yardımı (Wohngeld) reformu kabul etti; SoLo yeni değerleri henüz bilmiyor. Bu değerlendirme 2026 değerlerine dayanır.",
   "t.wohngeld.stand2026": "Sınır ve kira kademesi (Mietenstufe): 2026 durumu.",
-  "t.wohngeld.reform27bald": "Bir başvuru ancak 2027’de karara bağlanırsa, Ocak 2027’den itibaren yeni değerler geçerlidir (konut yardımı (Wohngeld) reformu)."
+  "t.wohngeld.reform27bald": "Bir başvuru ancak 2027’de karara bağlanırsa, Ocak 2027’den itibaren yeni değerler geçerlidir (konut yardımı (Wohngeld) reformu).",
+  "t.wohngeld.neu27": "SoLo burada Ocak 2027’den itibaren geçerli konut yardımı (Wohngeld) kurallarıyla hesaplar; bunları Bundestag ve Bundesrat kabul etti. Yenilik örneği: Ayda 15 €’nun altında konut yardımı yoktur. GdB 100 olan veya Pflegegrad 3, 4 ya da 5 olan her kişi için yılda 1.800 € gelir hesaba katılmaz. Bazı yerlerin kira kademesi (Mietenstufe) değişti."
 }

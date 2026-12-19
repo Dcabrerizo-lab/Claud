@@ -228,6 +228,7 @@
   "pb.oder": "{a} ama {b}",
   "pb.wg.rechnung": "Xisaabta guud: {wert} kaalmada guriga (Wohngeld) bishii",
   "pb.wg.grenz": "Aad ugu dhow xadka 10 €: Sharcigu wuxuu kaalmada guriga (Wohngeld) u soo koobaa euro buuxa, ka hooseeya 10 € lama bixiyo (Anlage 3 Nr. 3 iyo § 21 Nr. 1 WoGG). Xisaabiyaha rasmiga ah wuxuu mararka qaarkood muujiyaa 0 €, mararka kalena 10 €. Labaduba waxay ku qornaan karaan go'aanka.",
+  "pb.wg.grenz27": "Aad ugu dhow xadka 15 €: Laga bilaabo 2027 wax ka yar 15 € bishii kaalmada guryaha (Wohngeld) lama bixiyo (§ 21 Abs. 1 Nr. 1 WoGG). Ma cadda in la barbar dhigo ka hor ama ka dib marka la soo koobo. 0 € iyo 15 € labaduba waxay ku qornaan karaan go’aanka.",
   "bp.rf.h": "Joojin ama dalab lacag celin",
   "bp.rf.betrag": "Xafiisku wuxuu dalbanayaa lacag celin: {betrag}",
   "bp.rf.betragFehlt": "Haddii xafiisku lacag dib u rabo, qaddarku wuxuu ku qoran yahay go'aanka, badanaa hoosta „Erstattungsbetrag“ ama „zu erstatten“.",
@@ -288,6 +289,7 @@
   "pb.frage.jahr": "Lacagahee ayaa khuseeyay muddada go’aanka? SoLo wuxuu si hubaal ah u yaqaan kaliya go’aannada Febraayo 2026 ilaa Diseembar 2027.",
   "pb.wg.reform27": "Baarlamaanka Federaalka (Bundestag) wuxuu ansixiyay dib-u-habeyn kaalmada guryaha (Wohngeld) ee 2027; SoLo weli ma yaqaan qiimayaasha cusub. Sidaas darteed go’aannada laga bilaabo Janaayo 2027 farqiyadu waxay kaliya ka dhigan yihiin “fadlan hubi”.",
   "pb.frage.wgreform": "Baarlamaanka Federaalka (Bundestag) wuxuu ansixiyay dib-u-habeyn kaalmada guryaha (Wohngeld) ee 2027; SoLo weli ma yaqaan qiimayaasha cusub. Qiimayaashee ayaa khuseeya go’aankan?",
+  "pb.frage.wguebergang": "Go’aanku ma khuseeyaa bilo ka horreeya Janaayo 2027? Iyaga weli waxaa khuseeya xeerarkii hore ee kaalmada guryaha (Wohngeld) (§ 41 WoGG).",
   "pf.abw.alter": "Qiimeynta gaarka ah waxay u tahay qof da’diisu tahay {eigen}, halkan waxaa ku qoran {gutachten}. Qiimeynta iyo warbixinta khabiirka (Gutachten) ma isku qof baa? Fadlan hubi da’da.",
   "pf.abw.jahre": "{n} sano",
   "pf.abw.monate": "{n} bilood"

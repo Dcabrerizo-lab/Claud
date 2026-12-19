@@ -1803,5 +1803,6 @@
   "wgmax.reform27": "Od 2027 roku kwoty maksymalne i stopnie czynszu (Mietenstufen) mogą się zmienić w wyniku reformy dodatku mieszkaniowego (Wohngeld); SoLo nie zna jeszcze nowych wartości.",
   "t.wohngeld.reform27nein": "Bundestag uchwalił reformę dodatku mieszkaniowego (Wohngeld) na 2027 rok; SoLo nie zna jeszcze nowych wartości. Ta ocena opiera się na wartościach z 2026 roku.",
   "t.wohngeld.stand2026": "Granica i stopień czynszu (Mietenstufe): stan na 2026 rok.",
-  "t.wohngeld.reform27bald": "Jeśli wniosek zostanie rozpatrzony dopiero w 2027 roku, od stycznia 2027 obowiązują nowe wartości (reforma dodatku mieszkaniowego (Wohngeld))."
+  "t.wohngeld.reform27bald": "Jeśli wniosek zostanie rozpatrzony dopiero w 2027 roku, od stycznia 2027 obowiązują nowe wartości (reforma dodatku mieszkaniowego (Wohngeld)).",
+  "t.wohngeld.neu27": "SoLo liczy tu według zasad dodatku mieszkaniowego (Wohngeld) od stycznia 2027, które uchwaliły Bundestag i Bundesrat. Nowe jest na przykład: poniżej 15 € miesięcznie nie ma dodatku. Dla każdej osoby z GdB 100 albo z Pflegegrad 3, 4 lub 5 nie liczy się 1.800 € dochodu rocznie. Niektóre miejscowości mają inny poziom czynszów (Mietenstufe)."
 }

@@ -1,5 +1,8 @@
 # Werte 2027 – Stand 3.12.2026 (für die Vollprüfung am 20.12.2026)
 
+> **Nachtrag 19.12.2026:** SV-Rechengrößen verkündet und an, Wohngeldreform eingepflegt (beschlossen, nicht verkündet). Maßgeblich ist die Tabelle
+> „Stand 19.12.2026“ in `docs/GESETZES-WAECHTER.md`.
+
 Regel: Ein Wert 2027 wird nur eingebaut, wenn er amtlich feststeht (verkündet im BGBl. oder amtlich bekanntgemacht).
 Sonst bleibt er mit Schalter `verkuendet: false` vorbereitet oder steht nur hier. Werte 2027 erscheinen erst ab 1.1.2027
 (`heute >= 2027`). BGBl.-Stand dieser Liste: **BGBl. 2026 I bis Nr. 364 vom 30.11.2026** (Aktualitätendienst

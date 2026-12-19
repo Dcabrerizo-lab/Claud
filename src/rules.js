@@ -24,10 +24,8 @@ const Rules = (function () {
       erweitert: 100,
       wohnAllein: [1, 0.77, 0.63, 0.53, 0.46, 0.40, 0.36, 0.33, 0.30, 0.27, 0.25], wohnPaar: [1, 0.83, 0.71, 0.62, 0.55, 0.50, 0.45, 0.41, 0.38, 0.35, 0.33] },
     wohngeld: {
-      // Wohngeldreform 2027 (BT-Drs. 21/8284, Beschlussempfehlung 21/9694): erst true setzen, wenn die neuen Werte nach Verkündung eingepflegt und
-      // durch Fable geprüft sind. Bis dahin ab Rechendatum 01.01.2027 nur „möglich“ ohne Betrag (wgReform27), Test [wg-reform27-check]
-      werte2027: false,
-      // Keine Beträge im Gesetzestext (§ 21 Nr. 3 WoGG: nur "erhebliches Vermögen"); die Beträge sind die Regelvermutung der Verwaltungsvorschrift (nur Sekundärquellen)
+      // Bis 2026 keine Beträge im Gesetzestext (§ 21 Nr. 3 WoGG: nur "erhebliches Vermögen"); die Beträge sind die Regelvermutung der Verwaltungsvorschrift (nur Sekundärquellen).
+      // Ab 2027 im Gesetz (§ 21 Abs. 2 WoGG n. F.: in der Regel über 60.000 € + 30.000 € je weiteres Mitglied, höchstens 120.000 € zusammen; wogg2027)
       vermoegenErste: 60000,
       vermoegenJeWeitere: 30000,
       // Plausibilitätsprüfung Nr. 15.01 WoGVwV. Amtlich veröffentlicht: WoGVwV vom 28.06.2017 Nr. 15.01 Abs. 1 Satz 3 („Einnahmen zuzüglich
@@ -42,6 +40,20 @@ const Rules = (function () {
       freibetragAlleinerzMonat: 110,
       abzugMittel: 0.8
     },
+    // Wohngeldreform 2027: Gesetz zur Vereinfachung und Fortentwicklung des Wohngeldgesetzes, Gesetzesbeschluss BR-Drs. 738/26
+    // (https://dserver.bundestag.de/brd/2026/0738-26.pdf; Begründung BT-Drs. 21/8284 S. 80 ff.), Bundestag 11.12.2026, Zustimmung des Bundesrates
+    // 18.12.2026 (1071. Sitzung, TOP 61, https://www.bundesrat.de/bv.html?id=0738-26), alle abgerufen 19.12.2026. In Kraft 01.01.2027 (Art. 3).
+    // Noch NICHT verkündet (BGBl. 2026 I bis Nr. 389 vom 18.12.2026): verkuendet erst mit Fundstelle auf true. Wirkt ab Rechendatum 2027 (wg27).
+    // Schalter aus -> Vorsicht wie bisher (nur „möglich“, kein Betrag, wgReform27).
+    // Neu im Rechnen: minWohngeld § 21 Abs. 1 Nr. 1 („weniger als 15 Euro monatlich“); vermMax § 21 Abs. 2; freiPG § 17 Nr. 1 (GdB 100 oder mindestens
+    // Pflegegrad 3, GdB unter 100 mit Pflegegrad 1 oder 2 nicht mehr); sparerPausch: § 14 Abs. 2 Nr. 15 a. F. gestrichen, der Sparer-Pauschbetrag
+    // (§ 20 Abs. 9 EStG, 1.000 € je Person) bleibt frei; § 14 Abs. 1 Satz 3 Nr. 2 und Satz 5: Werbungskosten nur als Pauschbetrag, beim pauschal
+    // besteuerten Minijob gar nicht; § 19 Abs. 4: Wohngeld nie höher als die zu berücksichtigende Miete; § 5 Abs. 4: Einkommen der Kinder im
+    // Wechselmodell zur Hälfte (ohne Unterhalt und Unterhaltsvorschuss). Unverändert: Höchstbeträge und Klimakomponente (Anlage 1 n. F. = Werte
+    // unten), Heizkostenkomponente (§ 12 Abs. 6 nicht geändert), Formel und Mindestwerte (Anlagen 2 und 3, § 43 Abs. 11: keine Fortschreibung 2027).
+    // Neue Mietenstufen (Art. 2, Anlage zur WoGV): content/plz-data.json, stufen27. Test [wg-27]
+    wogg2027: { verkuendet: false, beschlossen: true, drs: 'BR-Drs. 738/26', bundesrat: '18.12.2026', stand: '19.12.2026',
+      minWohngeld: 15, vermMax: 120000, freiPG: 3, sparerPausch: 1000 },
     grundsicherung: { schonAllein: 10000, schonPaar: 20000, knappPuffer: 100, sicherAb: 50 },
     // Sofortzuschlag § 72 SGB II (Fassung ab 1.7.2026, https://www.gesetze-im-internet.de/sgb_2/__72.html, Abruf 24.11.2026): 25 € im Monat
     // zusätzlich für Kinder, Jugendliche und junge Erwachsene mit Regelbedarfsstufe 3 bis 6, auch wenn ihr Anspruch nur am Kindergeld scheitert.
@@ -122,7 +134,7 @@ const Rules = (function () {
     // Erhöhung für die erste unterhaltsberechtigte Person 597,42 €, für die zweite bis fünfte je 332,83 €, Höchstgrenze 4.866,30 € (§ 850c ZPO)
     // Zinsen, Dividenden, ETF-Ausschüttungen (Jahr): Grundsicherungsgeld bis 100 € im Kalenderjahr frei (§ 1 Abs. 1 Nr. 3 GrusiGV),
     // der Rest zählt als Einkommen (§ 11 SGB II). Wohngeld: Kapitalerträge gehören zum Jahreseinkommen (§ 14 WoGG i. V. m. § 20 EStG),
-    // die App rechnet vorsichtig ohne Sparer-Pauschbetrag. Vermögen: geförderte Altersvorsorge (Riester, Basisrente/Rürup, Betriebsrente)
+    // die App rechnet bis 2026 ohne Sparer-Pauschbetrag (ab 2027 bleibt er frei, R.wogg2027.sparerPausch). Vermögen: geförderte Altersvorsorge (Riester, Basisrente/Rürup, Betriebsrente)
     // zählt nicht (§ 12 Abs. 1 Satz 2 Nr. 3 SGB II, § 90 Abs. 2 Nr. 2 SGB XII, WoGVwV 21.37); Lebens- und Rentenversicherungen sind geschützt,
     // wenn sie der Altersvorsorge dienen (Einzelfall) -> nur „möglich“, wenn sie über die Grenze bringen.
     // Wohngeld: Kapitalerträge bis 100 € im Jahr bleiben außer Betracht (§ 14 Abs. 2 Nr. 15 WoGG)
@@ -453,24 +465,17 @@ const Rules = (function () {
       byFreiGdb: 4000, byUntPerson: 4000, byUntEx: 6000 }
   };
 
+  // Gilt ein Gesetz mit Schalter? Verkündet (mit BGBl.-Fundstelle) oder endgültig gebilligt (beschlossen + BR-Drucksache + Datum der Billigung im
+  // Bundesrat). Ein bloßer Entwurf – auch einer mit nur einem dieser Felder – wirkt nie. Test [recht-geltend]
+  const gilt = (s) => !!s && (s.verkuendet === true ? /^BGBl\. \d{4} I Nr\. \d+$/.test(s.fundstelle || '')
+    : s.beschlossen === true && /^BR-Drs\. \d+\/\d\d$/.test(s.drs || '') && /^\d\d\.\d\d\.\d{4}$/.test(s.bundesrat || ''));
   // ---------------------------------------------------------------
   // Wohngeld (WoGG). Alle Parameter aus amtlichen Quellen, Stand Rechtslage 2026 (Dynamisierung vom 1.1.2025):
   //  - Höchstbeträge der Miete, Anlage 1 zu § 12 WoGG: Haushaltsgröße 1..5 je Mietenstufe I..VII, Mehrbetrag je weiteres Mitglied
   //  - Klimakomponente, § 12 Abs. 7 WoGG; Heizkostenkomponente (Gesamtbetrag), § 12 Abs. 6 WoGG
   //  - Formel § 19 Abs. 1 WoGG: Wohngeld = 1,15 × (M − (a + b·M + c·Y) × Y), Werte a, b, c: Anlage 2
-  // Stand 1.12.2026: Die Aussetzung der Fortschreibung zum 1.1.2027 steht im Regierungsentwurf BT-Drs. 21/8284 (Art. 1 Nr. 26 g,
-  // neuer § 43 Abs. 11 WoGG), nicht im Haushaltsbegleitgesetz 2027. Der Entwurf ist nicht beschlossen (1. Lesung 8.10.2026,
-  // Anhörung 4.11.2026) und nicht verkündet; eine Wohngeld-Fortschreibungsverordnung 2027 gibt es nicht. Die Kürzung der Heizkostenkomponente soll laut Koalitionseinigung vom 11.11.2026
-  // entfallen – Stand 15.12.2026: im Ausschuss gestrichen (hib 1018/2026 vom 09.12.2026). Neue Mietenstufen-Zuordnung ab 1.1.2027 (Art. 2),
-  // laut Beschlussfassung u. a. Landkreis Landsberg am Lech Stufe IV statt V (Stadt Landsberg am Lech bleibt VI). Klimakomponente künftig in
-  // Anlage 1 (§ 12 Abs. 7 WoGG gestrichen) – beim Umstellen KLIMA unten prüfen.
-  // Bis zu einer Verkündung gelten die Werte unten weiter (keine Umstellung nach Datum).
-  // Stand 15.12.2026 (Gesetzes-Wächter, Prüfrunde 5 O1): Der Bundestag hat BT-Drs. 21/8284 am 11.12.2026 in der Fassung der Beschlussempfehlung
-  // BT-Drs. 21/9694 (09.12.2026; Inkrafttreten Art. 3, Synopse etwa S. 82; S. 91 Wegfall § 42e WoGG und Landsberg – Seitenzahlen laut Abruf der
-  // Fable-Nachprüfung PR #375, bitte am PDF gegenlesen) beschlossen (https://www.bundestag.de/1244236), Bundesrat 18.12.2026, Inkrafttreten geplant
-  // 01.01.2027 (Art. 3). Noch nicht verkündet: Werte hier NICHT umgestellt. Bis die neuen Werte eingepflegt und durch Fable geprüft sind, bewertet
-  // die Wohngeld-Bescheid-Prüfung Bescheide ab 01/2027 nur „bitte prüfen“ (erweiterungen/bescheid-wg.js reform27, Test [wg-reform27]) und der
-  // Check ab Rechendatum 01.01.2027 nur „möglich“ ohne Betrag (wgReform27, R.wohngeld.werte2027, Test [wg-reform27-check]); docs/GESETZES-WAECHTER.md.
+  // Ab 2027 (BR-Drs. 738/26, siehe R.wogg2027): Höchstbeträge und Klimakomponente unverändert, jetzt beide in Anlage 1 (zu § 12 Abs. 1 WoGG n. F.);
+  // keine Fortschreibung zum 1.1.2027 (§ 43 Abs. 11 WoGG n. F.); die geplante Kürzung der Heizkostenkomponente ist entfallen.
   // ---------------------------------------------------------------
   const HOECHST = { 1: [361, 437, 521, 608, 694, 82], 2: [408, 493, 587, 686, 782, 94], 3: [456, 551, 657, 766, 875, 106], 4: [511, 619, 737, 858, 982, 119],
     5: [562, 680, 809, 946, 1080, 129], 6: [615, 745, 887, 1035, 1183, 149], 7: [677, 820, 975, 1139, 1302, 163] };
@@ -527,6 +532,16 @@ const Rules = (function () {
   // Die Tabelle der Einkommensgrenzen (limits) und die obere Grenze hi bleiben bei 9,50 € (Gesetz, Münchner Werte); die untere angezeigte
   // Grenze lo („wahrscheinlich bis“) folgt der Einstufung (10 €).
   const WG_SICHER_ROH = 10;
+  // Wohngeldreform 2027: gilt ab Rechendatum 01.01.2027, wenn das Gesetz gilt (R.wogg2027, Funktion gilt)
+  const wg27 = (heute) => Number(heute) >= 2027 && gilt(R.wogg2027);
+  // Kleinster Betrag: roh = Grenze für „möglich“ (gerundet 10 € bzw. ab 2027 15 €), sicher = ungerundet mindestens 10 € bzw. 15 €
+  // (§ 21 Nr. 1 WoGG; ab 2027 § 21 Abs. 1 Nr. 1 WoGG n. F.: „weniger als 15 Euro monatlich“)
+  const wgMin = (heute) => (wg27(heute) ? { roh: R.wogg2027.minWohngeld - 0.5, sicher: R.wogg2027.minWohngeld } : { roh: WG_MIN_ROH, sicher: WG_SICHER_ROH });
+  // Vermögen, ab dem es in der Regel kein Wohngeld gibt (siehe R.wohngeld.vermoegenErste; ab 2027 höchstens 120.000 € für den ganzen Haushalt)
+  function wgVermGrenze(n, heute) {
+    const g = R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (n - 1);
+    return wg27(heute) ? Math.min(g, R.wogg2027.vermMax) : g;
+  }
   function wgYmax(n, M, minRoh) {
     const [a, b, c] = WGF[wgIdx(n)];
     const p = a + b * M;
@@ -540,6 +555,9 @@ const Rules = (function () {
     const k = Math.floor(n) - 12;
     return k > 0 && wg > 0 ? Math.min(wg + WG_MEHR_UEBER12 * k, M) : wg;
   }
+  // Wohngeld nach dem Vergleich mit dem kleinsten Betrag: über 12 Personen der Mehrbetrag; ab 2027 nie höher als die zu berücksichtigende Miete
+  // (§ 19 Abs. 4 WoGG n. F., für jede Haushaltsgröße)
+  function wgEnde(n, wg, M, heute) { const w = wgUeber12(n, wg, M); return wg27(heute) ? Math.min(w, M) : w; }
   // Die Miete M, mit der Wohngeld rechnet: Bruttokaltmiete (bis zur Höchstmiete) plus Heizkostenkomponente.
   // Die Warmmiete dient als Näherung: Wohngeld ersetzt die Heizkosten durch die Pauschale.
   // factor < 1 rechnet vorsichtig. Ohne Mietangabe gilt die Höchstmiete.
@@ -586,10 +604,6 @@ const Rules = (function () {
   const ab0 = (x) => Math.floor(x + 1e-9); // auf Euro abrunden
   const auf0 = (x) => Math.ceil(x - 1e-9); // auf Euro aufrunden
   const ab6 = (x) => Math.floor(x * 1e6 + 1e-4) / 1e6;
-  // Gilt ein Gesetz mit Schalter? Verkündet (mit BGBl.-Fundstelle) oder endgültig gebilligt (beschlossen + BR-Drucksache + Datum der Billigung im
-  // Bundesrat). Ein bloßer Entwurf – auch einer mit nur einem dieser Felder – wirkt nie. Test [recht-geltend]
-  const gilt = (s) => !!s && (s.verkuendet === true ? /^BGBl\. \d{4} I Nr\. \d+$/.test(s.fundstelle || '')
-    : s.beschlossen === true && /^BR-Drs\. \d+\/\d\d$/.test(s.drs || '') && /^\d\d\.\d\d\.\d{4}$/.test(s.bundesrat || ''));
   // Werte der SV-Rechengrößenverordnung 2027 erst ab 2027 UND nur, wenn sie gilt (R.svrg2027)
   const sv27 = (heute) => heute >= 2027 && gilt(R.svrg2027);
   // Werte des Einkommensteuerreformgesetzes 2027 (Kindergeld, Grundfreibetrag) erst ab 2027 UND nur, wenn es gilt (R.estr2027)
@@ -839,8 +853,9 @@ const Rules = (function () {
     const nettoOhneKap = liste ? liste.reduce((a, x) => a + x[2], 0) : nettoGiven ? num(inp.netto) : schaetzNetto(inp, adults, kids + young, brutto, brutto2);
     const miete = num(inp.miete);
     const vermoegen = num(inp.vermoegen);
+    const heute = inp.heute ? Number(inp.heute) : (new Date().getFullYear() + new Date().getMonth() / 12);
     const kapJahr = num(inp.kapErtrag);
-    const kapSGB = Math.max(0, kapJahr - R.kap.freiSGB2Jahr) / 12, kapWG = Math.max(0, kapJahr - R.kap.freiWGJahr) / 12;
+    const kapSGB = Math.max(0, kapJahr - R.kap.freiSGB2Jahr) / 12, kapWG = Math.max(0, kapJahr - (wg27(heute) ? R.wogg2027.sparerPausch : R.kap.freiWGJahr)) / 12;
     const netto = nettoOhneKap + kapSGB; // Kapitalerträge zählen ohne Freibetrag für Arbeit
     // Unterhalt, den die Kinder vom anderen Elternteil bekommen (im Monat, alle Kinder zusammen); nur mit Kindern im Haushalt
     const unterhalt = kids + young > 0 ? num(inp.unterhalt) : 0;
@@ -993,7 +1008,6 @@ const Rules = (function () {
     if (uvgWechsel && adults === 1) { mehrAEhoch = Math.max(mehrAEhoch, mehrAE); mehrAE = mehrAE / 2; }
     // Regelaltersgrenze aus dem Geburtsjahr der ältesten erwachsenen Person: sicher erreicht, oder je nach Geburtsmonat (grenz)
     const jahr = Number(inp.gebJahr) | 0;
-    const heute = inp.heute ? Number(inp.heute) : (new Date().getFullYear() + new Date().getMonth() / 12);
     let alter = !!inp.alter, alterGrenz = false, gruppe = ({ '<31': '<30', '31-40': '30-39', '41-50': '40-49', '51+': '50+' })[inp.alterGruppe] || (R.sgb2.schon.hasOwnProperty(inp.alterGruppe || '') ? (inp.alterGruppe || '') : '');
     // gruppeAlt: Wird die Person in diesem Jahr 30, 40 oder 50, hängt der Vermögensfreibetrag vom Geburtsmonat ab. Der höhere Betrag gilt
     // ab Beginn des Monats, in dem sie das Alter erreicht (§ 12 Abs. 2 Satz 2 SGB II, https://www.gesetze-im-internet.de/sgb_2/__12.html, Abruf 12.12.2026).
@@ -1401,10 +1415,12 @@ const Rules = (function () {
   // Nachprüfung Fable PR #375 (A3): Grenze/Mietenstufe mit „Stand 2026“; Hinweis auch bei „eher nicht“ wegen Einkommens (wohngeld.reform27nein);
   // statt „Du liegst im Grenzbereich“ (wohngeld.vielleicht) bei einem früheren „wahrscheinlich“ nur der eigene Hinweis; ab Dezember 2026 Vorab-Hinweis
   // für Anträge, die erst 2027 entschieden werden (§ 41 Abs. 1 WoGG, https://www.gesetze-im-internet.de/wogg/__41.html, abgerufen 15.12.2026).
-  function wgAb27(h) { return Number(h.heute) >= 2027 && R.wohngeld.werte2027 !== true; }
+  // Seit 19.12.2026 eingepflegt (R.wogg2027): ab 2027 rechnet der Check mit den neuen Regeln (wg27) und sagt das (wohngeld.neu27); die Vorsicht
+  // unten greift nur noch, wenn der Schalter wieder aus ist (wgAb27).
+  function wgAb27(h) { return Number(h.heute) >= 2027 && !wg27(h.heute); }
   function wgReform27(h, r) {
-    if (R.wohngeld.werte2027 === true) return r;
     const offen = r.level === 'ja' || r.level === 'vielleicht';
+    if (wg27(h.heute)) return Number(h.heute) < 2028 && (offen || (r.level === 'nein' && (r.hl === 'einkoHoch' || r.hl === 'vermHoch'))) ? { ...r, tx: r.tx.concat([['wohngeld.neu27']]) } : r;
     if (!wgAb27(h)) return offen && Number(h.heute) >= 2026 + 11 / 12 - 1e-9 ? { ...r, tx: r.tx.concat([['wohngeld.reform27bald']]) } : r;
     const stand = (tx) => tx.reduce((o, x) => o.concat([x], Array.isArray(x) && /^wohngeld\.grenze(Stufe|Ohne)$/.test(x[0]) ? [['wohngeld.stand2026']] : []), []);
     if (r.level === 'nein' && r.hl === 'einkoHoch') return { ...r, tx: [['wohngeld.reform27nein']].concat(stand(r.tx)) };
@@ -1417,9 +1433,9 @@ const Rules = (function () {
     const stufen = h.stufe ? [h.stufe, h.stufe] : [1, 7];
     // Höchstes Einkommen Y (nach Pauschalabzug und Freibeträgen) mit der tatsächlichen Miete (Formel § 19 WoGG):
     // vorsichtig für "wahrscheinlich" mit 90 % der Bruttokaltmiete, für "möglich" mit 100 %
-    const yMaxHi = wgYmax(h.persons, wgMiete(stufen[1], h.persons, h.miete, 1, h.heizkosten));
-    // „wahrscheinlich“ nur, wenn auch ungerundet mindestens 10 € herauskommen (WG_SICHER_ROH, 10-€-Grenze; bis 12.12.2026 9,50 €)
-    const yMaxJa = wgYmax(h.persons, wgMiete(stufen[0], h.persons, h.miete, h.heizkosten ? 1 : 0.9, h.heizkosten), WG_SICHER_ROH);
+    const yMaxHi = wgYmax(h.persons, wgMiete(stufen[1], h.persons, h.miete, 1, h.heizkosten), wgMin(h.heute).roh);
+    // „wahrscheinlich“ nur, wenn auch ungerundet mindestens 10 € (ab 2027: 15 €) herauskommen (WG_SICHER_ROH, 10-€-Grenze; bis 12.12.2026 9,50 €)
+    const yMaxJa = wgYmax(h.persons, wgMiete(stufen[0], h.persons, h.miete, h.heizkosten ? 1 : 0.9, h.heizkosten), wgMin(h.heute).sicher);
     // Pauschalabzug je Person und Einkommensart (§ 16 WoGG): Lohn 10-30 %, Rente und Krankengeld 10-20 %, ALG I und Elterngeld 0 %
     const pers = h.pers || [['lohn', h.brutto]];
     let sumB = 0, yA = 0, yB = 0;
@@ -1441,15 +1457,20 @@ const Rules = (function () {
       if (!topf) return 0;
       const t = Math.min(topf[p], x[1]); topf[p] -= t; return t;
     });
-    let wkSum = 0;
+    let wkSum = 0, wkSumLo = 0;
+    // Ab 2027 (§ 14 Abs. 1 Satz 3 Nr. 2 WoGG n. F.): pauschal besteuerter Minijob ohne Abzug von Werbungskosten. Ob der Minijob pauschal oder nach der
+    // Steuerkarte besteuert wird, weiß die App nicht: Pauschbetrag dann nur für „möglich“
+    const neu = wg27(h.heute), lohnP = {};
+    pers.forEach(function (x, i) { if (x[0] === 'lohn' && !x[4]) { const p = persNr(x, i); lohnP[p] = (lohnP[p] || 0) + x[1]; } });
     pers.forEach(function (x, i) {
       const p = persNr(x, i), t = tab(x);
+      const mini = neu && x[0] === 'lohn' && !x[4] && lohnP[p] <= h.minijob;
       const ab = [t[0], Math.max(t[1], abHi[p] || 0)];
-      const wkHier = wkTeil[i]; wkSum += wkHier;
+      const wkHier = wkTeil[i]; wkSum += wkHier; if (!mini) wkSumLo += wkHier;
       // Elterngeld: 300 € frei, bei ElterngeldPlus 150 €, je Kind der Geburt (§ 10 Abs. 1, 3, 4 BEEG; siehe derive egFrei): vorsichtig der kleinere
       const egF = x[0] === 'eg' && h.egFreiJe && h.egFreiJe[i] ? h.egFreiJe[i] : { wgLo: R.elterngeldFrei * (h.egMehr || 1), wgHi: R.elterngeldFrei * (h.egMehr || 1) };
-      const zaehlt = x[0] === 'eg' ? Math.max(0, x[1] - egF.wgLo) : x[1] - wkHier;
-      const zaehltOpt = x[0] === 'eg' ? Math.max(0, x[1] - egF.wgHi) : zaehlt;
+      const zaehlt = x[0] === 'eg' ? Math.max(0, x[1] - egF.wgLo) : x[1] - (mini ? 0 : wkHier);
+      const zaehltOpt = x[0] === 'eg' ? Math.max(0, x[1] - egF.wgHi) : x[1] - wkHier;
       // Unterhalt für sich selbst: mit Realsplitting sonstige Einkünfte (§ 22 Nr. 1a EStG) nach Werbungskosten-Pauschbetrag 102 € (§ 9a Satz 1
       // Nr. 3 EStG, zusammen mit Renten derselben Person), sonst voll (§ 14 Abs. 2 Nr. 19 und 20 WoGG). Die App weiß das nicht: Pauschbetrag
       // nur für „möglich“ (yB), aus dem Rest, den die Renten der Person nicht verbraucht haben.
@@ -1459,14 +1480,17 @@ const Rules = (function () {
     });
     const wA = sumB > 0 ? yA / sumB : 0.9, wB = sumB > 0 ? yB / sumB : 0.7;
     // Anzeige als Grenze für das Brutto (bzw. den ausgezahlten Betrag bei ALG I und Elterngeld), Werbungskosten wieder dazu
-    const lo = yMaxJa / wA + wkSum, hi = yMaxHi / wB + wkSum; // lo: Grenze für „wahrscheinlich“ (10 € ungerundet), hi: für „möglich“ (9,50 €)
+    const lo = yMaxJa / wA + wkSumLo, hi = yMaxHi / wB + wkSum; // lo: Grenze für „wahrscheinlich“ (10 € ungerundet), hi: für „möglich“ (9,50 €)
 
-    let freib = 0;
+    let freib = 0, freibOpt = 0; // freibOpt: zusätzlicher Freibetrag, der nur möglich ist
     // § 17 Nr. 1 WoGG: 1.800 €/Jahr je schwerbehindertem Haushaltsmitglied mit GdB 100, oder GdB unter 100 (ab 50) bei Pflegebedürftigkeit
     // (nicht bei vollstationärer Pflege). Pflegegrad allein ohne Schwerbehinderung gibt den Freibetrag nicht. Die App kennt nur eine Person mit Behinderung.
-    if (gdbNum(h) === 100 || (gdbNum(h) >= 50 && h.pflegegrad > 0)) freib += R.wohngeld.freibetragBehinderungMonat;
+    // Ab 2027 (§ 17 Nr. 1 WoGG n. F.): GdB 100 oder mindestens Pflegegrad 3 – der Pflegegrad reicht allein, Pflegegrad 1 oder 2 nicht mehr.
+    if (gdbNum(h) === 100 || (neu ? h.pflegegrad >= R.wogg2027.freiPG : gdbNum(h) >= 50 && h.pflegegrad > 0)) freib += R.wohngeld.freibetragBehinderungMonat;
     // weitere Personen im Haushalt mit GdB 100 oder Schwerbehinderung und Pflegegrad: je 1.800 € im Jahr
-    freib += (h.bhWeitere || 0) * R.wohngeld.freibetragBehinderungMonat;
+    // (die App fragt nicht, welchen Pflegegrad sie haben: ab 2027 nur für „möglich“)
+    if (neu) freibOpt += (h.bhWeitere || 0) * R.wohngeld.freibetragBehinderungMonat;
+    else freib += (h.bhWeitere || 0) * R.wohngeld.freibetragBehinderungMonat;
     if (h.alleinerz) freib += R.wohngeld.freibetragAlleinerzMonat; // § 17 Nr. 3 WoGG: 1.320 € im Jahr, einmal je Haushalt
     // Unterhalt und Unterhaltsvorschuss der Kinder zählen als Einkommen (§ 14 WoGG), ohne Pauschalabzug; eigenes Einkommen
     // der Kinder mit Freibetrag (§ 17 Nr. 4 WoGG); Elterngeld bis 300 € frei (§ 10 Abs. 1 BEEG); Freibeträge nach § 17 WoGG.
@@ -1488,13 +1512,14 @@ const Rules = (function () {
     const kindNOpt = Math.max(1, (h.kids || 0) - (h.kidsU6 || 0) + (h.young || 0)), kindX = (h.kindEink || 0) / kindNOpt;
     // Über der Minijob-Grenze ist der eingegebene Betrag („so viel wie ankommt“) kleiner als der Bruttolohn, von dem das Wohngeld ausgeht
     // (brutto minus Pauschbetrag, dann 10 % je Abzugsart, § 16 WoGG). Vorsichtige Schätzung dort ohne Pauschbetrag, sonst zu günstig.
-    const kindAbzugPess = (h.kindEink || 0) > h.minijob ? R.wgKindFrei : kindAbzug;
+    // Ab 2027 auch bis zur Minijob-Grenze ohne Pauschbetrag (pauschal besteuerter Minijob, § 14 Abs. 1 Satz 3 Nr. 2 WoGG n. F.)
+    const kindAbzugPess = neu || (h.kindEink || 0) > h.minijob ? R.wgKindFrei : kindAbzug;
     const kindPess = Math.max(0, (h.kindEink || 0) - kindAbzugPess);
-    const kindOpt = Math.max(-(h.kindZahl || 0), kindNOpt * (Math.max(0, kindX - R.wgWerbung.lohn / 12) - Math.min(kindX, R.wgKindFrei)));
+    const kindOpt = Math.max(-(h.kindZahl || 0), kindNOpt * (Math.max(0, kindX - R.wgWerbung.lohn / 12) * (neu && h.uvgWechsel ? 0.5 : 1) - Math.min(kindX, R.wgKindFrei))); // Wechselmodell ab 2027: zur Hälfte
     const extra = (h.kindZahl || 0) + (h.kapWG || 0) - freib - grFrei;
     // Unterhaltsvorschuss möglich, aber nicht sicher (h.uvgOffen, siehe derive; Befund U1): zählt als Einkommen (§ 14 Abs. 2 Nr. 21 WoGG,
     // https://www.gesetze-im-internet.de/wogg/__14.html, Abruf 21.11.2026), deshalb in der vorsichtigen Schätzung (yPess) mit.
-    const yPess = Math.max(0, yA + extra + (h.uvgOffen || 0) + kindPess - (h.uzWGpess || 0)), yOpt = Math.max(0, yB + extra + kindOpt - (h.uzWGopt || 0));
+    const yPess = Math.max(0, yA + extra + (h.uvgOffen || 0) + kindPess - (h.uzWGpess || 0)), yOpt = Math.max(0, yB + extra - freibOpt + kindOpt - (h.uzWGopt || 0));
 
     return { yMaxJa, yMaxHi, lo, hi, yPess, yOpt };
   }
@@ -1504,11 +1529,11 @@ const Rules = (function () {
   // https://www.arbeitsagentur.de/datei/fw-bkgg_ba023130.pdf, Abruf 21.11.2026).
   function wgVorsichtig(h, y) {
     if (h.ausreise || h.asylBezug || h.bezug.grundsicherungsgeld || h.bezug.sozialamt || h.wohnform || !(h.miete > 0)) return 0;
-    if (h.vermoegen > R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1)) return 0;
+    if (h.vermoegen > wgVermGrenze(h.persons, h.heute)) return 0;
     const yP = y != null ? y : wgEinkommen(h).yPess;
     const M = wgMiete(h.stufe || 1, h.persons, h.miete, 1, h.heizkosten);
     const w = wgBetrag(h.persons, M, yP);
-    return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0;
+    return w >= wgMin(h.heute).sicher ? wgEnde(h.persons, w, M, h.heute) : 0;
   }
   function wohngeld0(h) {
     const id = 'wohngeld';
@@ -1518,7 +1543,7 @@ const Rules = (function () {
     if (h.bezug.wohngeld) return mk(id, 'na', 'na', [['wohngeld.na'], ['wohngeld.neu']]);
     // Bei den Eltern: Wohngeld gibt es nur für den ganzen Haushalt (Antrag der Eltern); im Wohnheim geht die Grundsicherung vor
     if (h.wohnform) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.' + h.wohnform]]);
-    const vermLimit = R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1);
+    const vermLimit = wgVermGrenze(h.persons, h.heute);
     if (h.vermoegen > vermLimit) return mk(id, 'nein', 'vermHoch', [['wohngeld.verm', { n: h.persons, limit: eur(vermLimit) }]].concat(vermBald(h.vermoegen, vermLimit)));
 
     // § 20 Abs. 2 WoGG: kein Wohngeld, wenn allen Haushaltsmitgliedern BAföG oder BAB dem Grunde nach zusteht
@@ -1544,7 +1569,7 @@ const Rules = (function () {
     let sch = null;
     if (h.stufe) {
       const M = wgMiete(h.stufe, h.persons, h.miete, 1, h.heizkosten);
-      const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= WG_SICHER_ROH ? wgUeber12(h.persons, w, M) : 0; };
+      const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= wgMin(h.heute).sicher ? wgEnde(h.persons, w, M, h.heute) : 0; };
       const a = Math.max(0, r10(roh(yPess))), b = Math.max(0, r10(roh(yOpt)));
       if (b >= 10) sch = a >= 10 && a < b ? ['schaetz.spanne', { a: eur(a), b: eur(b) }] : a >= 10 ? ['schaetz.eins', { a: eur(a) }] : ['schaetz.bis', { b: eur(b) }];
       if (sch) tx.push(sch);
@@ -3758,7 +3783,7 @@ const Rules = (function () {
     const sv = (g) => R.sgb2.schon[g] * h.adults + R.sgb2.schon['<30'] * h.children;
     return { ggeld: Math.max(sv(h.gruppe === '' ? '50+' : h.gruppe), h.gruppeAlt ? sv(h.gruppeAlt) : 0), ggeldMin: min,
       gsa: h.wohnform !== '' ? R.grundsicherung.schonAllein : R.grundsicherung.schonAllein * h.adults + R.schonUnterhalten * h.children,
-      wohngeld: R.wohngeld.vermoegenErste + R.wohngeld.vermoegenJeWeitere * (h.persons - 1),
+      wohngeld: wgVermGrenze(h.persons, h.heute),
       kiz: h.persons <= 2 ? R.kiz.vermZwei : R.kiz.vermDrei + R.kiz.vermJeWeiteres * (h.persons - 3) };
   }
   // Zwei Wege für die Anzeige (Ergebnisliste und Antragsmappe): Lage aus ggeldRechnung0 / grundsicherungAlter (wegeLage). Weichen die
@@ -3930,7 +3955,7 @@ const Rules = (function () {
     const h = derive(inp || {});
     return { erw: h.adults, kids: h.kids, kidsU6: h.kidsU6, kids14: h.kids14, young: h.young, personen: h.persons, babyDa: h.babyDa || 0 };
   }
-  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, gilt, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, gilt, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

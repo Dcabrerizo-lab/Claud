@@ -386,7 +386,11 @@ const ueber12 = (n, w, M) => (n > 12 && w > 0 ? Math.min(w + 65 * (Math.floor(n)
 // Sicher erst ab 10 € ungerundet: amtlicher Wohngeldrechner zeigt bei 9,50–9,99 € mal 0 €, mal 10 € (test/amtlich-gross-wggrenz.json, 12.12.2026).
 // Für „wahrscheinlich“, Schätzbeträge und das vorsichtige Wohngeld deshalb 10 €; für „möglich“ / „nein“ weiter 9,50 €.
 const WG_SICHER = 10;
-const wgRoh = (n, M, Y) => { const w = wg(n, M, Y); return w >= WG_SICHER ? ueber12(n, w, M) : 0; };
+// Wohngeldreform (BR-Drs. 738/26, ab 01.01.2027): kleinster Betrag 15 € (§ 21 Abs. 1 Nr. 1), Wohngeld höchstens die Miete (§ 19 Abs. 4),
+// Vermögen zusammen höchstens 120.000 € (§ 21 Abs. 2), 150 € im Monat je Person mit GdB 100 oder ab Pflegegrad 3 (§ 17 Nr. 1),
+// pauschal besteuerter Minijob ohne Werbungskosten (§ 14 Abs. 1 Satz 3 Nr. 2), Kinder im Wechselmodell: eigenes Einkommen halb (§ 5 Abs. 4)
+const wgNeu = (heute) => minijobAm(heute) === 633;
+const wgRoh = (n, M, Y, neu) => { const w = wg(n, M, Y); return w >= (neu ? 15 : WG_SICHER) ? (neu ? Math.min(M, ueber12(n, w, M)) : ueber12(n, w, M)) : 0; };
 function yGrenze(n, M, min) { let lo = 0, hi = 30000; for (let i = 0; i < 80; i++) { const m = (lo + hi) / 2; if (wg(n, M, m) >= (min || WG_MIN)) lo = m; else hi = m; } return lo; }
 // Bruttokaltmiete = Warmmiete minus angegebene Heizkosten (sonst Heizkostenkomponente als Näherung), höchstens Höchstbetrag; dazu die Heizkostenkomponente
 const mieteWG = (st, n, warm, faktor, hk) => Math.min(faktor * Math.max(0, warm - (hk > 0 && hk < warm ? hk : heiz(n))), hoechst(st, n)) + heiz(n);
@@ -402,19 +406,22 @@ function wohngeld(h) {
   const b = h.bezug, e = h.e;
   if (b.grundsicherungsgeld || b.sozialamt) return { level: 'nein' };
   if (b.wohngeld) return { level: 'na' };
-  if (h.vermoegen > 60000 + 30000 * (h.personen - 1)) return { level: 'nein' };
+  const neu = h.mini === 633, vermG = 30000 + 30000 * h.personen;
+  if (h.vermoegen > (neu && vermG > 120000 ? 120000 : vermG)) return { level: 'nein' };
   const jung = h.jahre ? h.jahre < 45 : (h.gruppe === '' || h.gruppe === '<30' || h.gruppe === '30-39');
   if (e.ausbildung === 'ich' && h.erwachsene === 1 && h.kids === 0 && (!e.babBetrieb || e.babWohnt) && jung) return { level: 'nein' };
   if (h.miete <= 0) return { level: 'nein' };
   const st = [1, 2, 3, 4, 5, 6, 7].indexOf(Number(e.mietstufe)) >= 0 ? Number(e.mietstufe) : null;
   const n = Math.min(h.personen, 12);
   const hk = zahl(e.heizkosten);
-  const yMaxLo = yGrenze(n, mieteWG(st || 1, n, h.miete, hk > 0 && hk < h.miete ? 1 : 0.9, hk), WG_SICHER), yMaxHi = yGrenze(n, mieteWG(st || 7, n, h.miete, 1, hk));
+  const yMaxLo = yGrenze(n, mieteWG(st || 1, n, h.miete, hk > 0 && hk < h.miete ? 1 : 0.9, hk), neu ? 15 : WG_SICHER), yMaxHi = yGrenze(n, mieteWG(st || 7, n, h.miete, 1, hk), neu ? 14.5 : WG_MIN);
   // § 17 WoGG: Freibeträge (Behinderung: GdB 100 oder GdB >= 50 mit Pflegegrad; Alleinerziehende 110 € im Monat)
   const gdb = e.gdb === 'H' ? 100 : Number(e.gdb) || (e.behinderung ? 100 : 0);
   const pg = ['1', '2', '3', '4', '5'].indexOf(String(e.pflegegrad)) >= 0;
-  let frei = (gdb === 100 || (gdb >= 50 && pg) ? 150 : 0) + (h.erwachsene === 1 && h.kinder > 0 ? 110 : 0);
-  frei += Math.min(4, Math.max(0, e.bhWeitere | 0)) * 150; // weitere schwerbehinderte Haushaltsmitglieder
+  const behFrei = neu ? gdb === 100 || ['3', '4', '5'].indexOf(String(e.pflegegrad)) >= 0 : gdb === 100 || (gdb >= 50 && pg);
+  let frei = (behFrei ? 150 : 0) + (h.erwachsene === 1 && h.kinder > 0 ? 110 : 0);
+  const weitere = Math.min(4, Math.max(0, e.bhWeitere | 0)) * 150; // weitere schwerbehinderte Haushaltsmitglieder; ab 2027 (Pflegegrad nicht gefragt) nur günstig
+  if (!neu) frei += weitere;
   // § 10 Abs. 1, 3, 4 BEEG: vorsichtig der kleinere Freibetrag (ElterngeldPlus möglich), günstig der größere
   const egWG = (k) => h.p.reduce((s, x) => s + (x.art === 'eg' ? Math.min(elterngeldFrei(e, x.brutto)[k], x.brutto) : 0), 0);
   // § 17a WoGG: Grundrentenfreibetrag je Rente, nur auf die gesetzliche Rente (ohne enthaltene Betriebs-, Riester- oder private Rente)
@@ -433,20 +440,22 @@ function wohngeld(h) {
   // Über der Minijob-Grenze (Ausbildungsvergütung, Auszahlung < Brutto): vorsichtig ohne Pauschbetrag
   // günstig: der Freibetrag (bis zu den eigenen Einnahmen) darf Unterhalt/Waisenrente/Unterhaltsvorschuss der Kinder mindern
   const kindX = h.kindEink / kindN;
-  const kindVorsichtig = Math.max(0, h.kindEink - (h.kindEink > h.mini ? 100 : kindAb)), kindGuenstig = Math.max(-plus, kindN * (Math.max(0, kindX - 1230 / 12) - Math.min(kindX, 100)));
-  const freiPess = frei + egWG('wgLo'), freiOpt = frei + egWG('wgHi');
+  const kindVorsichtig = Math.max(0, h.kindEink - (neu || h.kindEink > h.mini ? 100 : kindAb)), kindGuenstig = Math.max(-plus, kindN * (Math.max(0, kindX - 1230 / 12) * (neu && e.uvgWechsel ? 1 / 2 : 1) - Math.min(kindX, 100)));
+  const freiPess = frei + egWG('wgLo'), freiOpt = frei + egWG('wgHi') + (neu ? weitere : 0);
+  // Minijob je Person (alle Löhne zusammen bis zur Grenze, nicht selbstständig): vorsichtig ohne Pauschbetrag
+  const miniJob = (x) => neu && x.art === 'lohn' && !x.selbst && h.p.filter((y) => y.art === 'lohn' && !y.selbst && (y.p || 0) === (x.p || 0) && (x.p || y === x)).reduce((s, y) => s + y.brutto, 0) <= h.mini;
   const uzVorsichtig = h.uzFest ? Math.min(h.uz, h.uzDeckel) : 0, uzGuenstig = h.uzFest ? h.uz : Math.min(h.uz, h.uzDeckel);
-  const yPess = Math.max(0, h.p.reduce((s, x) => s + (x.brutto - werbung(x)) * (1 - abzugAus(x, 0)), 0) + plus + h.uvgOffen + kindVorsichtig - freiPess - uzVorsichtig); // + möglicher UVG (Befund U1, § 14 Abs. 2 Nr. 21 WoGG)
+  const yPess = Math.max(0, h.p.reduce((s, x) => s + (x.brutto - (miniJob(x) ? 0 : werbung(x))) * (1 - abzugAus(x, 0)), 0) + plus + h.uvgOffen + kindVorsichtig - freiPess - uzVorsichtig); // + möglicher UVG (Befund U1, § 14 Abs. 2 Nr. 21 WoGG)
   const yOpt = Math.max(0, h.p.reduce((s, x) => s + (x.brutto - werbung(x)) * (1 - abzugAus(x, 1)), 0) + plus + kindGuenstig - freiOpt - uzGuenstig);
   if (yOpt > yMaxHi) return { level: 'nein' };
   let level = yPess <= yMaxLo ? 'ja' : 'vielleicht';
   // Plausibilitätsprüfung Nr. 15.01 WoGVwV: Einnahmen plus vorsichtig geschätztes Wohngeld (Stufe I ohne Angabe) decken die ganze Miete
   // und 80 % der Regelbedarfe (ohne Mehrbedarfe)
-  const wgVors = wgRoh(n, mieteWG(st || 1, n, h.miete, 1, hk), yPess);
+  const wgVors = wgRoh(n, mieteWG(st || 1, n, h.miete, 1, hk), yPess, neu);
   const mittel = h.netto + h.kinder * KG + h.unterhalt + h.waisen + h.uvg + h.kindEink - h.uz + wgVors;
   if (mittel < h.miete + 0.8 * h.regel) level = 'vielleicht';
   let betrag = null;
-  if (st) { const M = mieteWG(st, n, h.miete, 1, hk); betrag = [Math.max(0, runde10(wgRoh(n, M, yPess))), Math.max(0, runde10(wgRoh(n, M, yOpt)))]; }
+  if (st) { const M = mieteWG(st, n, h.miete, 1, hk); betrag = [Math.max(0, runde10(wgRoh(n, M, yPess, neu))), Math.max(0, runde10(wgRoh(n, M, yOpt, neu)))]; }
   return { level, yPess, yOpt, betrag };
 }
 

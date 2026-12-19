@@ -1803,5 +1803,6 @@
   "wgmax.reform27": "Ab 2027 können sich Höchstbeträge und Mietenstufen durch die Wohngeldreform ändern; SoLo kennt die neuen Werte noch nicht.",
   "t.wohngeld.reform27nein": "Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Diese Einschätzung beruht auf den Werten von 2026.",
   "t.wohngeld.stand2026": "Grenze und Mietenstufe: Stand 2026.",
-  "t.wohngeld.reform27bald": "Wird ein Antrag erst 2027 entschieden, gelten ab Januar 2027 neue Werte (Wohngeldreform)."
+  "t.wohngeld.reform27bald": "Wird ein Antrag erst 2027 entschieden, gelten ab Januar 2027 neue Werte (Wohngeldreform).",
+  "t.wohngeld.neu27": "SoLo rechnet hier mit den Wohngeld-Regeln ab Januar 2027, die Bundestag und Bundesrat beschlossen haben. Neu ist zum Beispiel: Unter 15 € im Monat gibt es kein Wohngeld. Für jede Person mit GdB 100 oder mit Pflegegrad 3, 4 oder 5 bleiben 1.800 € Einkommen im Jahr frei. Manche Orte haben eine andere Mietenstufe."
 }

@@ -228,6 +228,7 @@
   "pb.oder": "{a} or {b}",
   "pb.wg.rechnung": "General calculation: {wert} housing benefit (Wohngeld) per month",
   "pb.wg.grenz": "Close to the 10 € limit: The law rounds housing benefit (Wohngeld) to whole euros, and below 10 € there is none (Anlage 3 Nr. 3 and § 21 Nr. 1 WoGG). In such cases the official housing benefit calculator sometimes shows 0 €, sometimes 10 €. Either can be in the decision.",
+  "pb.wg.grenz27": "Close to the 15 € limit: From 2027 there is no housing benefit (Wohngeld) below 15 € a month (§ 21 Abs. 1 Nr. 1 WoGG). It is not certain whether the comparison is made before or after rounding. Either 0 € or 15 € can be in the decision.",
   "bp.rf.h": "Cancellation or repayment demand",
   "bp.rf.betrag": "The office is asking for repayment: {betrag}",
   "bp.rf.betragFehlt": "If the office wants money back, the amount is in the decision, usually under „Erstattungsbetrag“ or „zu erstatten“.",
@@ -288,6 +289,7 @@
   "pb.frage.jahr": "Which amounts applied in the period of the decision? SoLo knows them for certain only for decisions from February 2026 to December 2027.",
   "pb.wg.reform27": "The Bundestag has passed a housing benefit (Wohngeld) reform for 2027; SoLo does not know the new values yet. Differences for decisions from January 2027 are therefore only “please check”.",
   "pb.frage.wgreform": "The Bundestag has passed a housing benefit (Wohngeld) reform for 2027; SoLo does not know the new values yet. Which values apply to this decision?",
+  "pb.frage.wguebergang": "Does the decision cover months before January 2027? The old housing benefit (Wohngeld) rules still apply to them (§ 41 WoGG).",
   "pf.abw.alter": "The own assessment is for a person aged {eigen}; here it says {gutachten}. Do the assessment and the report (Gutachten) belong to the same person? Please check the age.",
   "pf.abw.jahre": "{n} years",
   "pf.abw.monate": "{n} months"

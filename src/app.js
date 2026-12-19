@@ -416,6 +416,9 @@
     var raw = String(state.plz || '').replace(/\D/g, '');
     if (raw.length < 5) return;
     var r = Plz.lookup(raw);
+    // Vorgang von vor 2027 im neuen Jahr geöffnet: alte Mietenstufe des Orts durch die neue ersetzen (Test [wg-27])
+    var um = apply ? null : Plz.umstellen27(raw, state.plzPick, state.mietstufe);
+    if (um) { state.mietstufe = um.stufe; state.plzPick = um.pick; $('mietstufe').value = um.stufe; }
     var say = function (html) { var p = document.createElement('p'); p.className = 'hint'; p.innerHTML = html; out.appendChild(p); return p; };
     if (!r) { say(esc(t('plz.notFound'))); return; }
     if (r.bl) { if (apply) { state.bundesland = r.bl; $('bundesland').value = r.bl; } } else say(esc(t('plz.states')));
@@ -729,8 +732,8 @@
     if (w.vergleich) s.push(t(V[w.vergleich], { kalt: E(w.kalt), betrag: E(w.vergleich === 'drueber' ? w.bis : w.von), von: E(w.von), bis: E(w.bis) }));
     if (state.hhAndere === 'verwandte') s.push(t('wgmax.verwandte'));
     // Wohngeldreform 2027 (Nachprüfung Fable PR #373): ab dem Rechendatum 01.01.2027 Höchstbeträge und Mietenstufen nur unter Vorbehalt,
-    // bis die neuen Werte eingepflegt sind (Rules.RULES.wohngeld.werte2027). Test [wg-reform27-check]
-    var ab27 = new Date().getFullYear() >= 2027 && !(Rules.RULES && Rules.RULES.wohngeld && Rules.RULES.wohngeld.werte2027 === true);
+    // wenn die neuen Werte nicht gelten (Schalter R.wogg2027 aus, Rules.wg27). Test [wg-reform27-check]
+    var jahr = new Date().getFullYear(), ab27 = jahr >= 2027 && !Rules.wg27(jahr);
     if (ab27) s.push(t('wgmax.reform27'));
     p.textContent = s.join(' ');
     p.classList.toggle('moeglich', ab27 || !eins || w.vergleich === 'moeglich' || w.vergleich === 'nah');
