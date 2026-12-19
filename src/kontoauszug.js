@@ -67,6 +67,8 @@ var Kontoauszug = (function () {
     sonder: ['Hier ist wahrscheinlich eine Sonderzahlung dabei (zum Beispiel Weihnachtsgeld oder Urlaubsgeld). Trage den Betrag eines normalen Monats ein.', 'Hier ist wahrscheinlich eine Sonder-Zahlung dabei, zum Beispiel Weihnachts-Geld. Trag den Betrag von einem normalen Monat ein.'],
     mehrfach: ['In einem Monat gab es mehrere Zahlungen. SoLo hat sie zusammengezählt. Bitte prüfen, ob das der Betrag für einen Monat ist.', 'In einem Monat gab es mehrere Zahlungen. SoLo hat sie zusammengezählt. Ist das der Betrag für einen Monat? Bitte prüfen.'],
     schwankt: ['Die Beträge sind unterschiedlich hoch. Einmalige Zahlungen (zum Beispiel Weihnachtsgeld) bitte nicht mitzählen.', 'Die Beträge sind verschieden. Zähl einmalige Zahlungen nicht mit, zum Beispiel Weihnachts-Geld.'],
+    // Prüfrunde 8, Zusatzrunde (19.12.2026): Ohne Hinweis nur, wenn der Text genau einen Monat nennt oder die Zahlung regelmäßig kommt (monatSicher)
+    einMonat: ['Ist das der Betrag für genau einen Monat? Das war nicht sicher zu erkennen. Gilt er für mehrere Monate, für einen Teil des Monats oder nur einmal, trage den Betrag eines normalen Monats ein.', 'Ist das der Betrag für einen Monat? SoLo weiß es nicht sicher. Vielleicht ist er für mehrere Monate oder nur einmal. Trag dann den Betrag von einem normalen Monat ein.'],
     nichtJeden: ['Nicht in jedem Monat gezahlt. Vielleicht ein Betrag für mehrere Monate oder eine einmalige Zahlung. Bitte prüfen.', 'Nicht in jedem Monat. Vielleicht für mehrere Monate oder nur einmal. Bitte prüfen.'],
     ohneDatum: ['Kein Datum erkannt. SoLo hat die Beträge zusammengezählt. Bitte prüfen, ob das der Betrag für einen Monat ist.', 'SoLo hat kein Datum gefunden. Ist das der Betrag für einen Monat? Bitte prüfen.'],
     richtung: ['Ob Eingang oder Ausgabe, war nicht sicher zu erkennen.', 'SoLo weiß nicht sicher: Geld bekommen oder bezahlt?'],
@@ -156,6 +158,7 @@ var Kontoauszug = (function () {
       .replace(/\S+/g, function (w) {
         if (/^[+\-−–]?\d{1,3}(?:\.\d{3})*,\d{2}[-€]?$/.test(w) || /^\d+,\d{2}$/.test(w)) return w; // Betrag
         if (/^\d{1,2}\/(\d{2}|\d{4})$/.test(w)) return w; // Monat wie 12/2025
+        if (/^\d{1,2}[-–]\d{1,2}\/(\d{2}|\d{4})$/.test(w) || /^\d{1,2}\.\d{1,2}\.(\d{2}|\d{4})?[-–]\d{1,2}\.\d{1,2}\.(\d{2}|\d{4})?[,;]?$/.test(w)) return w; // Zeitraum 01-03/2026, 15.01.-31.01.2026
         if (/^\d{1,2}\.\d{1,2}\.(\d{2}|\d{4})?[,;]?$/.test(w) || /^\d{4}-\d{2}-\d{2}$/.test(w)) return w; // Datum
         return (w.match(/\d/g) || []).length >= 5 ? MASKE : w;
       })
@@ -223,20 +226,68 @@ var Kontoauszug = (function () {
     return { t: t, m: mo, j: j };
   }
   // Zeilen, die keine Buchung sind (Kontostand, Saldo, Summen, Rahmen); sie beenden auch die laufende Buchung
-  var KEINE = /kontostand|saldo|uebertrag|zwischensumme|summe (der )?(soll|haben|umsaetze|gutschriften|lastschriften)|kreditrahmen|verfuegungsrahmen|dispositionskredit|dispo-?rahmen|zinssatz|^summe\b|^gesamt\b|umsaetze gesamt|guthaben am|stand am|\bverfuegbar|^(mein |ihr )?girokonto\b/;
+  var KEINE = /kontostand|saldo|uebertrag(?!\s*\/?\s*ueberw)|zwischensumme|summe (der )?(soll|haben|umsaetze|gutschriften|lastschriften)|kreditrahmen|verfuegungsrahmen|dispositionskredit|dispo-?rahmen|zinssatz|^summe\b|^gesamt\b|umsaetze gesamt|guthaben am|stand am|\bverfuegbar|^(mein |ihr )?girokonto\b/;
   var EIN_HINWEIS = /gutschrift|gutschr\b|zahlungseingang|\beingang\b|\bhaben\b/;
   var AUS_HINWEIS = /lastschrift|dauerauftrag|abbuchung|kartenzahlung|online-ueberweisung|ueberweisung an|ueberweisungsauftrag|belastung|\bausgang\b|\bsoll\b|kartenumsatz|bargeldauszahlung/;
 
   // Eine Buchung zuordnen: Art und ggf. ein Hinweis, was es sein könnte (bei „unklar“). Reihenfolge wichtig (genaue Begriffe zuerst).
   // Einmalige Zahlungen (Nachzahlung, Erstattung, Sonderzahlung) sind kein Betrag im Monat: Arten mit Betrag werden dann „unklar“.
-  var EINMAL = /nachzahlung|nachzahl\b|erstattung|rueckzahlung|rueckerstattung|rueckueberweisung|einmalzahlung|einmalig|abfindung|jahresabrechnung|endabrechnung|schlussrechnung|abrechnung (20)?\d\d\b|guthaben|darlehen|vorschuss|korrektur/;
+  var EINMAL = /nachzahlung|nachzahl\b|erstattung|rueckzahlung|rueckerstattung|rueckueberweisung|einmalzahlung|einmalig|abfindung|jahresabrechnung|endabrechnung|schlussrechnung|abrechnung (20)?\d\d\b|guthaben|darlehen|vorschuss|korrektur|nachforderung|nachberechnung|rueckstaend|rueckstand|differenz|anzahlung|restzahlung|restbetrag|kapital(auszahlung|leistung|abfindung)|jahresrechnung|verbrauchsabrechnung|uebergangsgeld|nachzlg|nachzhlg|nachz\b/;
+  // Abrechnung oder Rechnung bei Wohnkosten und Unterhalt: nie ein Abschlag im Monat (Zusatzrunde 19.12.2026). Beim Lohn heißt die monatliche
+  // Gehaltsabrechnung auch „Abrechnung“, dort entscheidet monatSicher.
+  var RECHNUNG = /abrechnung(?!skonto)|abrechn\b|abr\.|abr\b/, NUR_RECHNUNG = /\brechnung(?!s-? ?n)/;
+  // Kein Entgelt für die Wohnung bzw. keine laufende Heizung
+  var KEINE_WOHNUNG = /anteil|\brate\b|ratenzahlung|reparatur|handwerker|parkplatz|parkhaus|carport|rauchmelder|rauchwarnmelder|router|ferien|lagerraum|lagerbox|self ?storage|geraet|zaehler|anhaenger|transporter|fahrzeug|maschine|werkzeug|umzug|musikinstrument|klavier/;
+  var VIELLEICHT_NAME = /notar|makler|hotel|\bauto\b/; // „Nebenkosten Notar“, aber auch Vermieter „Notar Dr. Huber“: nur ohne das Wort Miete
+  var KEINE_HEIZUNG = /installat|wartung|reparatur|handwerk|kundendienst|montage|schornstein|kaminkehrer|sanitaer|badsanierung|ersatzteil/;
+  var MONATE = ['jan', 'feb', 'mrz|maer', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
+  // Wörter, neben denen ein Monatsname wirklich der Monat ist („Miete Januar“, nicht „August Maier“ oder „Jan Huber“)
+  var NEBEN = '(?:miete|\\w*miete|gehalt|\\w*gehalt|lohn|\\w*lohn|rente|\\w*rente|\\w*unterhalt|\\w*geld|alg|abschlag|\\w*abschlag|monat|fuer|bezuege|verguetung|besoldung|entgelt|erdgas|gas|fernwaerme|waerme|heizung|nebenkosten|abrechnung|pension|zahlung|dauerauftrag)';
+  // Gilt der Betrag sicher für genau einen Monat? 'ja' = der Text sagt es (ein Monat, Abschlag, Dauerauftrag, monatlich), 'nein' = der Text spricht
+  // dagegen (mehrere Monate, Teilmonat, Rest, Quartal, Jahr), '' = offen. 'ja' nur bei klarem Text; im Zweifel bleibt die Frage auf der Seite.
+  // „Abschlag“ heißt bei Heizung und Nebenkosten „jeden Monat“, beim Lohn aber Vorschuss. Fehlerart „falscher Monatsbetrag ohne Hinweis“, Test [kto-r8b]
+  function monatSicher(text, art) {
+    var k = klein(text).replace(/[–−]/g, '-'), m, einkommen = art && AUSGANG.indexOf(art) < 0;
+    if (/quartal|\bq ?[1-4]\b|[1-4]\. ?q\b|halbjahr|viertelj|jaehrl|jahres|\bjahr\b|(\d|\bzwei|\bdrei|\bvier|\bsechs|mehrere)[.\- ]*(monat|wochen|tage)|\bwoche|\bkw ?\d|lebensmonate|tagessatz|\btage\b|doppelt|\bab \d|anteil|\bteil|\brest|\bhalb|haelfte|\brate\b/.test(k)) return 'nein';
+    if (einkommen && /abschlag|vorab|\binkl|\bzzgl|\bplus\b|zusaetzlich/.test(k)) return 'nein';
+    if (/(nebenkosten|betriebskosten|heizkosten|\bnk\b) ?(20)\d\d\b/.test(k)) return 'nein'; // Jahr ohne Monat: Abrechnung
+    if (/\d{1,2}\.? ?(?:[-+&\/,]|u\.?|und|bis| ) ?\d{1,2}\.? ?lebensmonat/.test(k)) return 'nein';
+    if ((m = /(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?\s?(?:-|bis)\s?(\d{1,2})\.(\d{1,2})\.(\d{4}|\d{2})?/.exec(k))) {
+      var j = Number(m[6] || m[3] || 2025); if (j < 100) j += 2000;
+      return Number(m[1]) === 1 && Number(m[2]) === Number(m[5]) && Number(m[4]) === new Date(Date.UTC(j, Number(m[5]), 0)).getUTCDate() ? 'ja' : 'nein';
+    }
+    var o = k.replace(/\d{1,2}\.\d{1,2}\.(\d{4}|\d{2}(?!\d))?/g, ' | '); // ohne Buchungsdatum
+    // zwei Monatszahlen vor einem Jahr: 1-2/2026, 01 bis 03/2026, 11 u. 12/2026, 11.+12.2026, 11 12/2026
+    if (/(?:^|[^\d])(?:0?[1-9]|1[0-2])\.?\s*(?:[-+&\/,]|u\.?|und|bis|\s)\s*(?:0?[1-9]|1[0-2])\.?\s?[\/.\-]?\s?(?:20\d\d|2\d)(?!\d)/.test(o)) return 'nein';
+    var alle = {}, sicher = false;
+    MONATE.forEach(function (n, i) {
+      var re = new RegExp('(?:^|[^a-z])(?:' + n + ')(?:uar|ruar|z|il|i|y|e|ust|t|tember|ober|ember)?(?![a-z])', 'g'), x;
+      while ((x = re.exec(o))) {
+        alle[i + 1] = true;
+        var vor = o.slice(0, x.index + (/^[a-z]/.test(x[0]) ? 0 : 1)), nach = o.slice(x.index + x[0].length);
+        if (/^[.\s]*(20\d\d|2\d)(?!\d)/.test(nach) || (new RegExp('(?:^|[^a-z])' + NEBEN + '[\\s:,.\\-\\/]*$').test(vor) && new RegExp('^[\\s.]*(?:$|[^a-z\\s.]|' + NEBEN + '(?![a-z])|(?:inkl|und|whg|wohnung|kd|knr|ref|vertrag)(?![a-z]))').test(nach)) || new RegExp('^[\\s]*' + NEBEN + '(?![a-z])').test(nach) && /(?:^|[|\d])\s*$/.test(vor)) sicher = true;
+      }
+    });
+    var rz = /(?:^|[^\d.\/])(0?[1-9]|1[0-2])([\/.\-])(20\d\d|\d\d)(?![\d.\/])/g, n;
+    while ((n = rz.exec(o))) {
+      var davor = o.slice(0, n.index + 1), neben = new RegExp('(?:^|[^a-z])' + NEBEN + '[\\s:,.\\-]*$').test(davor);
+      if (/(?:nr|nummer|whg|wohnung|vertrag|str|strasse|haus|kd|top|app)[\s.:]*$/.test(davor)) continue; // Nummern, keine Monate
+      var kurzJahr = n[2] !== '-' && Number(n[3]) >= 20 && Number(n[3]) <= 40; // 11/26: zählt immer als Monat, „sicher“ nur neben einem passenden Wort
+      if (n[3].length === 4 || kurzJahr) { alle[Number(n[1])] = true; if (n[3].length === 4 || neben) sicher = true; }
+      rz.lastIndex = n.index + 1;
+    }
+    var anz = Object.keys(alle).length;
+    if (anz > 1) return 'nein';
+    return (anz === 1 && sicher) || /dauerauftrag|monatlich|\bmtl\b|(?:^|[^\d])\d{1,2}\. ?lebensmonat/.test(k) || (!einkommen && /abschlag/.test(k)) ? 'ja' : '';
+  }
   // Sonderzahlung im Lohn (Weihnachtsgeld, Urlaubsgeld, Prämie): bleibt Lohn, aber immer mit Hinweis
-  var SONDER = /sonderzahlung|weihnachtsgeld|urlaubsgeld|praemie|\bbonus\b|\b13\.? ?(monats)?gehalt|jahressonder|gratifikation|tantieme/;
+  var SONDER = /sonder(zahlung|zuwendung|verguetung|leistung|bonus)|weihnachts|weihn\b|urlaubs(geld|abgeltung|zuwendung)|abgeltung|praemie|bonus(?!markt)|\b1[34]\.? ?(monats)?(gehalt|lohn|einkommen|bezug|bezuege)|jahres(sonder|leistung|zuwendung)|zuwendung|gratifikation|tantieme|provision|inflationsausgleich|jubilaeum|ueberstunden|mehrarbeit|erholungsbeihilfe|einmalbetrag/;
   var MIT_BETRAG = ['lohn', 'rente', 'alg', 'kg', 'eg', 'unt', 'unterhaltKind', 'waisen', 'miete', 'heizung', 'uz'];
   function zuordnen(text, richtung) {
-    var z = zuordnenRoh(text, richtung), k = klein(text);
-    if (z && z.art === 'miete' && /anteil|rueckstand|\brate\b|ratenzahlung|reparatur|handwerker/.test(k)) return { art: 'unklar', v: 'vMiete', ausgabe: true };
-    if (z && MIT_BETRAG.indexOf(z.art) >= 0 && EINMAL.test(k)) return { art: 'unklar', v: 'vEinmal', ausgabe: AUSGANG.indexOf(z.art) >= 0 };
+    var z = zuordnenRoh(text, richtung), k = klein(text).replace(/(gehalts?|lohn|entgelt|bezuege|verdienst)-?abrechnung/g, '$1'); // die monatliche Gehaltsabrechnung ist keine Abrechnung im Sinn von EINMAL
+    if (z && z.art === 'miete' && /hausgeld|\bweg\b|eigentuemer/.test(k) && !/\bmiete|mietzahlung|warmmiete|kaltmiete/.test(k)) return { art: 'unklar', v: 'vWeg', ausgabe: true }; // Hausgeld der eigenen Wohnung
+    if (z && (z.art === 'miete' && (KEINE_WOHNUNG.test(k) || (VIELLEICHT_NAME.test(k) && !/\bmiete|warmmiete|kaltmiete/.test(k))) || z.art === 'heizung' && KEINE_HEIZUNG.test(k))) return { art: 'unklar', v: 'vMiete', ausgabe: true };
+    if (z && MIT_BETRAG.indexOf(z.art) >= 0 && (EINMAL.test(k) || (z.art !== 'lohn' && /(reise|fahrt)kosten/.test(k)) || (AUSGANG.indexOf(z.art) >= 0 && (RECHNUNG.test(k) || (NUR_RECHNUNG.test(k) && !/abschlag/.test(k)))))) return { art: 'unklar', v: 'vEinmal', ausgabe: AUSGANG.indexOf(z.art) >= 0 };
     if (z && MIT_BETRAG.indexOf(z.art) >= 0 && SONDER.test(k)) z.sonder = true;
     return z;
   }
@@ -421,9 +472,10 @@ var Kontoauszug = (function () {
       if (teil && !neuB && akt && akt.vz && rest > 0 && (!eigen || (akt.datum && tagZahl(eigen) === tagZahl(akt.datum)))) { akt.pruef = true; akt.teile.push(roh); rest--; return; }
       if (b) {
         var ohne = (roh.slice(0, b.start) + ' ' + roh.slice(b.ende)).replace(/\s+/g, ' ').trim();
-        // Zeile nur mit Betrag (auch mit Datum): Gehört der Text darunter dazu? Sicher nur, wenn der ganze Auszug so aufgebaut ist.
+        // Zeile nur mit Betrag (auch mit Datum): Gehört der Text darunter dazu? Nie ganz sicher, auch nicht bei gleichmäßigem Aufbau: Bei einem
+        // abgeschnittenen Foto rutschen alle Beträge um eine Buchung (Zusatzrunde 19.12.2026). Immer Hinweis, bei unklarem Aufbau ohne Datum offen.
         var allein = alleinBetrag(roh), unklarWo = allein && aufbau !== 'darunter';
-        akt = { datum: eigen || datumVorher, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, mehr: b.mehr, pruef: !!b.pruef || unklarWo || (allein && !eigen), offen: !!b.offen || (unklarWo && !eigen) || (!!akt && teil && !neuB) || (/brutto/.test(k) && !b.richtung), teile: [ohne] }; // vz: Richtung aus Vorzeichen/S/H (sicher)
+        akt = { datum: eigen || datumVorher, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, mehr: b.mehr, pruef: !!b.pruef || allein, offen: !!b.offen || (unklarWo && !eigen) || (!!akt && teil && !neuB) || (/brutto/.test(k) && !b.richtung), teile: [ohne] }; // vz: Richtung aus Vorzeichen/S/H (sicher)
         datumVorher = null; liste.push(akt); rest = 4;
         return;
       }
@@ -484,6 +536,9 @@ var Kontoauszug = (function () {
       g.anzahl++; g.summe = rund(g.summe + b.betrag);
       if (!b.richtung) g.richtungGeraten = true;
       if (z.sonder) g.sonder = true;
+      // Krankengeld wird nach Tagen gezahlt; nur der Name der Rentenversicherung sagt nicht, dass es die Rente ist
+      var ms = z.art === 'kg' ? 'nein' : monatSicher(b.text, z.art); if (z.art === 'rente' && ms === 'ja' && !/\brente(?!nv)|rente\b|pension|versorgungsbezu|ruhegehalt/.test(klein(b.text))) ms = '';
+      if (ms === 'nein') g.zeitraum = true; else if (ms !== 'ja') g.monatOffen = true;
       if (b.pruef && z.v !== 'betragPruefen') g.pruef = true;
       g.daten.push(b.datum ? datumText(b.datum) : '');
       if (b.datum) { var m = monat(b.datum); g.monate[m] = rund((g.monate[m] || 0) + b.betrag); g.proMonat[m] = (g.proMonat[m] || 0) + 1; } else { g.ohneDatum++; g.ohneSumme = rund((g.ohneSumme || 0) + b.betrag); }
@@ -525,6 +580,9 @@ var Kontoauszug = (function () {
         if ((MIT_BETRAG.indexOf(g.art) >= 0 || g.art === 'unklar') && ms.some(function (m) { return g.proMonat[m] > 1; })) v.hinweise.push('mehrfach');
         if (g.art !== 'unklar' && nMonate > ms.length) v.hinweise.push('nichtJeden');
       }
+      // Betrag für einen Monat? Ohne Hinweis nur bei klarem Text oder gleich hoher Zahlung in mindestens zwei Monaten, je Monat einmal
+      var gleichmaessig = ms.length > 1 && !g.ohneDatum && v.hinweise.indexOf('schwankt') < 0 && v.hinweise.indexOf('mehrfach') < 0 && v.hinweise.indexOf('nichtJeden') < 0;
+      if (MIT_BETRAG.indexOf(g.art) >= 0 && (g.zeitraum || (g.monatOffen && !gleichmaessig)) && v.hinweise.indexOf('nichtJeden') < 0) v.hinweise.push('einMonat');
       if (g.sonder) v.hinweise.push('sonder');
       if (g.pruef && !BEZUG_VON[g.art] && v.hinweise.indexOf('betragPruefen') < 0) v.hinweise.push('betragPruefen');
       if (g.rueck && g.art !== 'unklar') v.hinweise.push('rueck');
@@ -853,7 +911,7 @@ var Kontoauszug = (function () {
   // dann zählt der Vorgang nicht als leer, sonst landete das Ergebnis nach „Neuer Fall“ im umbenannten Fall (Nachprüfung Fable PR #375, A2)
   function beschaeftigt() { return !!busy || !!ergebnis; }
   return { beschaeftigt: beschaeftigt, init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, liest: liest, sprache: neuZeichnen, einstieg: einstieg,
-    lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, maskieren: maskieren, art9: art9, betragIn: betragIn, zahl: zahl, datumIn: datumIn, aenderungen: aenderungen,
+    lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, monatSicher: monatSicher, maskieren: maskieren, art9: art9, betragIn: betragIn, zahl: zahl, datumIn: datumIn, aenderungen: aenderungen,
     texte: texte, UI: UI, ARTEN: ARTEN };
 })();
 if (typeof module !== 'undefined') module.exports = Kontoauszug;

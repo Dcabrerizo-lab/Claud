@@ -122,7 +122,12 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.click('#pflegeAssist .pa-k-antrag');
   ok('Öffnet „Brief prüfen“ mit dem Pflegegutachten', await p.isVisible('#p-pflege'));
   ok('Höherstufung ist gewählt', await p.isChecked('#pf-art-h'));
-  ok('Antworten übernommen (1.1 überwiegend unselbständig, Alter 84)', (await p.inputValue('#pf-1\\.1')) === '2' && (await p.inputValue('#pf-alter')) === '84');
+  // Eigene Antworten stehen als Karten da, nie in den Feldern des Gutachtens (Prüfrunde 8, 19.12.2026)
+  ok('Eigene Antworten als Karten ohne Haken (1.1 überwiegend unselbständig, Alter 84), Gutachten leer', (await p.inputValue('#pf-wid-liste .pw[data-id="1.1"] select')) === '2' && !(await p.isChecked('#pf-wid-liste .pw[data-id="1.1"] .pw-mit')) && (await p.inputValue('#pf-1\\.1')) === '' && (await p.inputValue('#pf-alter')) === '84' && await p.isVisible('#pf-hoch-ohne'));
+  // Letztes Gutachten mit denselben Werten eintragen
+  await p.evaluate(() => { const w = {}; document.querySelectorAll('#pf-wid-liste .pw').forEach((z) => { if (z.dataset.eigen != null) w[z.dataset.id] = z.dataset.eigen; });
+    document.querySelectorAll('#pf-module select').forEach((x) => { x.value = w[x.id.slice(3)] || (/^pf-4\.1[12]$/.test(x.id) ? '' : '0'); }); // 4.11/4.12 nur mit Inkontinenz
+    document.getElementById('pf-form2').dispatchEvent(new Event('input', { bubbles: true })); });
   ok('Vergleich: gleiche Werte, keine Abweichung', /keiner Frage/.test(await p.textContent('#pf-vergleich')));
   // Bereiche stehen als zugeklappte Aufgabenliste (UX-Audit B/D): Stand je Bereich sichtbar
   ok('Pflege: Bereiche zugeklappt mit Stand', await p.evaluate(() => document.querySelectorAll('#pf-module details.pf-bereich:not([open])').length === 6 && /von \d+ eingetragen/.test(document.querySelector('#pf-bereich-1 .pf-zahl').textContent)));

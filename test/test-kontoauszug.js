@@ -367,7 +367,7 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   ].forEach((t) => check('[kto-art9] nicht erkannt: ' + t, !K.art9(t)));
   // Ausgaben und unklare Eingänge mit Art.-9-Bezug fallen weg; eindeutiger Eingang bleibt ohne Text
   const r = K.lesen('02.01.2026 Gutschrift Klinikum Musterstadt Gehalt 2.100,00\n05.01.2026 Lastschrift Apotheke -23,50\n06.01.2026 Gutschrift Kirchengemeinde 50,00\n10.01.2026 Gutschrift AOK Krankengeld 900,00');
-  check('[kto-art9] Gehalt vom Klinikum bleibt Lohn ohne Text, Krankengeld ohne Text, Eingang der Kirchengemeinde nur als „unklar“ ohne Text, Ausgabe (Apotheke) weg, Hinweis', kurz(r).join() === 'lohn:2100,kg:900,unklar:50' && finde(r, 'unklar')[0].geschuetzt && finde(r, 'unklar')[0].text === '' && !finde(r, 'unklar')[0].vermutung && finde(r, 'lohn')[0].geschuetzt && finde(r, 'lohn')[0].text === '' && finde(r, 'kg')[0].text === '' && r.ausgeblendet === true, [kurz(r), r.ausgeblendet]);
+  check('[kto-art9] Gehalt vom Klinikum bleibt Lohn ohne Text, Krankengeld ohne Text, Eingang der Kirchengemeinde nur als „unklar“ ohne Text, Ausgabe (Apotheke) weg, Hinweis', kurz(r).join() === 'lohn:2100[einMonat],kg:900[einMonat],unklar:50' && finde(r, 'unklar')[0].geschuetzt && finde(r, 'unklar')[0].text === '' && !finde(r, 'unklar')[0].vermutung && finde(r, 'lohn')[0].geschuetzt && finde(r, 'lohn')[0].text === '' && finde(r, 'kg')[0].text === '' && r.ausgeblendet === true, [kurz(r), r.ausgeblendet]);
   check('[kto-art9] kein Art.-9-Wort in irgendeinem Vorschlag', !/Apotheke|Kirchengemeinde|Klinikum|AOK/.test(JSON.stringify(r)));
   const r0 = K.lesen('02.01.2026 Gutschrift Muster GmbH Gehalt 2.100,00');
   check('[kto-art9] Gegenprobe: ohne Art.-9-Buchung kein Hinweis, Text sichtbar', r0.ausgeblendet === false && !r0.vorschlaege[0].geschuetzt && /Muster GmbH/.test(r0.vorschlaege[0].text));
@@ -411,9 +411,9 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   check('[kto-art9b] Pflegegeld und Kassen-Erstattung: unklar mit Betrag, ohne Text und Vermutung; Ausgabe weg; Hinweis', kurz(r).join() === 'unklar:347,unklar:55' && r.vorschlaege.every((v) => v.geschuetzt && v.text === '' && !v.vermutung && v.daten.length === 1) && r.ausgeblendet, kurz(r));
   check('[kto-art9b] kein Art.-9-Wort in den Vorschlägen', !/AOK|Pflege|Techniker|Krankenkasse|Caritas/.test(JSON.stringify(r)));
   const rl = K.lesen('01.11.2026 Gutschrift Gehalt Evang. Kindergarten 1.500,00 H');
-  check('[kto-art9b] Gehalt eines kirchlichen Trägers: Lohn mit Betrag, Text ausgeblendet', kurz(rl).join() === 'lohn:1500' && rl.vorschlaege[0].geschuetzt && rl.vorschlaege[0].text === '');
+  check('[kto-art9b] Gehalt eines kirchlichen Trägers: Lohn mit Betrag, Text ausgeblendet', kurz(rl).join() === 'lohn:1500[einMonat]' && rl.vorschlaege[0].geschuetzt && rl.vorschlaege[0].text === '');
   const rr = K.lesen('01.11.2026 Gutschrift Deutsche Rentenversicherung Knappschaft-Bahn-See Rente 900,00');
-  check('[kto-art9b] Gegenprobe: Rente der Knappschaft bleibt Rente mit Text', kurz(rr).join() === 'rente:900' && !rr.vorschlaege[0].geschuetzt);
+  check('[kto-art9b] Gegenprobe: Rente der Knappschaft bleibt Rente mit Text', kurz(rr).join() === 'rente:900[einMonat]' && !rr.vorschlaege[0].geschuetzt);
 }
 
 // ---------- Prüfrunde 4 (14.12.2026): F2 Art.-9-Wortliste lückenhaft, ae/oe/ue generell; F3 mehrere Zahlungen desselben Zahlers ----------
@@ -486,7 +486,7 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
     hinweis(t, t); check('[kto-r8] nie 3.000 als sicherer Lohn: ' + t, !sicherFalsch(t, []), JSON.stringify(L(t)));
   });
   ist('Brutto/Netto im Text: Betrag mit H zählt', '30.01.2026 Muster GmbH Gehalt Brutto 3.000,00 Netto 2.010,00 2.010,00 H', ['lohn 2010']);
-  check('[kto-r8] zweimal derselbe Betrag: kein Hinweis', !L('30.01.2026 Muster GmbH Gehalt 2.010,00 2.010,00 H')[0].unsicher);
+  check('[kto-r8] zweimal derselbe Betrag: kein Hinweis', !L('30.01.2026 Muster GmbH Gehalt Januar 2.010,00 2.010,00 H')[0].unsicher);
 
   // Lesefehler im Tausender: nur „unklar“, nicht gefunden oder richtig – nie 850 als sicherer Lohn
   ['1 850,00', '1. 850,00', 'I 850,00', 'l 850,00', '1 . 850,00', '+1 850,00', 'l.850,00', '1,850,00', '1.850, 00', '1.850.00', '12 500,00', 'O 850,00', '| 850,00'].forEach((b) => ['', ' H'].forEach((h) => {
@@ -494,7 +494,7 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   }));
   // Gegenprobe: Zahlen, die kein Tausender sind
   ['03.01.2026 Huber Miete -650,00', '03.01. 05.01. Huber Miete 650,00 S', '03.01.2026 Huber Miete Januar 2026 650,00 S', '03.01.2026 Huber Miete 01 650,00 S', '03.01.2026 Huber Miete 01/2026 650,00 S'].forEach((t) => {
-    ist('kein Tausender-Verdacht: ' + t, t, ['miete 650']); check('[kto-r8] ohne Hinweis: ' + t, !L(t)[0].unsicher, JSON.stringify(L(t)));
+    ist('kein Tausender-Verdacht: ' + t, t, ['miete 650']); check('[kto-r8] ohne Hinweis zum Betrag: ' + t, !L(t)[0].hinweise.includes('betragPruefen'), JSON.stringify(L(t)));
   });
 
   // Dieselben Buchungen: Betrag im Text, darüber, darunter → gleiche Werte; Betrag allein in der Zeile immer mit Hinweis
@@ -523,10 +523,10 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
     check('[kto-r8] Rückbuchung trifft nie den falschen Zahler: ' + x.join(' | '), v.some((z) => z.art === 'heizung' && z.betrag === 50 && !z.hinweise.includes('rueck')), JSON.stringify(v))));
   check('[kto-r8] nur ein gemeinsamer Ort: nicht gepaart', L('03.01.2026 Lastschrift Stadtwerke Erlangen Erdgas -50,00\n05.01.2026 Rücklastschrift Sportverein Erlangen 50,00 H').some((z) => z.art === 'heizung' && !z.hinweise.includes('rueck')));
   check('[kto-r8] Storno Alpha lässt Gehalt Beta stehen', L('02.01.2026 Gutschrift Beta GmbH Gehalt 500,00 H\n03.01.2026 Storno Alpha GmbH 500,00 S').some((z) => z.art === 'lohn' && !z.hinweise.includes('rueck')));
-  // Datum und Betrag in einer Zeile ohne Text: Text darüber → richtig mit Hinweis; Text darunter (üblich) → richtig ohne Hinweis
+  // Datum und Betrag in einer Zeile ohne Text: Text darüber → richtig mit Hinweis; Text darunter → richtig, seit der Zusatzrunde ebenfalls mit Hinweis (abgeschnittenes Foto sieht genauso aus)
   const db = bu.map((b, i) => [b[0] + ' ' + b[1], tag(i) + ' ' + b[2]]);
   ist('Datum+Betrag unter dem Text', db.map((x) => x.join('\n')).join('\n'), soll); hinweis('Datum+Betrag unter dem Text', db.map((x) => x.join('\n')).join('\n'));
-  ist('Datum+Betrag über dem Text', db.map((x) => x[1] + '\n' + x[0]).join('\n'), soll); check('[kto-r8] üblicher Aufbau ohne Hinweis', L(db.map((x) => x[1] + '\n' + x[0]).join('\n')).every((v) => !v.unsicher));
+  ist('Datum+Betrag über dem Text', db.map((x) => x[1] + '\n' + x[0]).join('\n'), soll); hinweis('Datum+Betrag über dem Text', db.map((x) => x[1] + '\n' + x[0]).join('\n'));
   // Lesefehler: Trennzeichen × Stelle der Lücke
   ['1', 'l', 'i', 'I', '|', '12'].forEach((z) => ['', '.', ',', ':', '·', "'", ' .'].forEach((t) => ['850,00', '50,00', '0,00'].forEach((b) => check('[kto-r8] Rest „' + z + t + ' ' + b + '“ nie sicher', L('30.01.2026 Muster GmbH Gehalt ' + z + t + ' ' + b + ' H').every((v) => v.art === 'unklar')))));
   ['1.8 50,00', '18 50,00', '1.85 0,00'].forEach((b) => check('[kto-r8] Lücke „' + b + '“ nie sicher', L('30.01.2026 Muster GmbH Gehalt ' + b + ' H').every((v) => v.art === 'unklar')));
@@ -559,6 +559,44 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   check('[kto-r8] Gehalt der Wohnungsbau GmbH nie Miete', L('30.01.2026 Muster Wohnungsbau GmbH Gehalt 2.300,00').every((v) => v.art !== 'miete'));
   const od = L('30.01.2026 Gutschrift X GmbH Gehalt 2.000,00 H\n27.02.2026 Gutschrift X GmbH Gehalt 2.000,00 H\nGutschrift X GmbH Gehalt 2.000,00 H')[0];
   check('[kto-r8] eine Buchung ohne Datum: 2.000 im Monat mit Hinweis', od.betrag === 2000 && od.hinweise.includes('betragPruefen'), JSON.stringify(od));
+}
+
+// ---------- Prüfrunde 8, Zusatzrunde (19.12.2026) [kto-r8b]: nie ein falscher Monatsbetrag ohne Hinweis ----------
+{
+  const L = (t) => K.lesen(t).vorschlaege, aus = (w, b) => '15.01.2026 Überweisung ' + w + ' -' + b, ein = (w, b) => '15.01.2026 Gutschrift ' + w + ' ' + b + ' H';
+  const unklar = (t) => check('[kto-r8b] einmalig oder keine laufende Zahlung → unklar: ' + t, L(t).every((v) => v.art === 'unklar'), JSON.stringify(L(t)));
+  const hinweis = (t, h) => check('[kto-r8b] nur mit Hinweis: ' + t, L(t).length > 0 && L(t).every((v) => v.unsicher && (!h || v.hinweise.includes(h))), JSON.stringify(L(t)));
+  // 1. Abrechnung, Rechnung, Nachforderung, Rückstand
+  ['Huber Nebenkostenabrechnung', 'Huber Betriebskostenabrechnung 2025', 'Huber Nebenkosten Nachforderung 2025', 'Huber Nebenkostenabr. 2025', 'Huber Heizkostenabrechnung', 'Stadtwerke Gas Jahresrechnung 2025', 'Stadtwerke Gas Verbrauchsabrechnung', 'Heizöl Müller Rechnung 4711', 'Pellets Nord Rechnung', 'Petra Unterhalt Rückstand 2025', 'Huber Differenz Miete Oktober'].forEach((w) => unklar(aus(w, '356,20')));
+  ['Kindesunterhalt Rückstand', 'X GmbH Gehalt Nachberechnung', 'Deutsche Rentenversicherung Rente Nachberechnung', 'Pensionskasse Kapitalauszahlung', 'Pension Seeblick Anzahlung'].forEach((w) => unklar(ein(w, '900,00')));
+  // 2. mehrere Monate, Teilmonat, Jahr
+  ['Huber Miete Dezember und Januar', 'Huber Miete 1-2/2026', 'Huber Miete 01-03/2026', 'Huber Miete 01 bis 03/2026', 'Stadtwerke Erdgas Abschlag 1. Quartal 2026', 'Stadtwerke Erdgas Abschlag jährlich', 'Petra Unterhalt Okt-Dez'].forEach((w) => hinweis(aus(w, '1.300,00'), 'einMonat'));
+  ['Kindesunterhalt Okt-Dez', 'X GmbH Gehalt 01/2026 und 02/2026', 'Versicherung Rente jährlich', 'Arbeitslosengeld 15.01.-31.01.2026', 'AOK Krankengeld 05.01.26-18.01.26', 'Kinderkrankengeld', 'Elterngeld 1.-2. Lebensmonat', 'Elterngeld 1. und 2. Lebensmonat'].forEach((w) => hinweis(ein(w, '620,00'), 'einMonat'));
+  hinweis(ein('X GmbH Gehalt', '1.850,00'), 'einMonat'); hinweis(aus('Huber Miete', '650,00'), 'einMonat');
+  check('[kto-r8b] Zeitraum im Buchungstext bleibt sichtbar', ['01-03/2026', '15.01.-31.01.2026', '05.01.26-18.01.26'].every((x) => K.maskieren('Miete ' + x) === 'Miete ' + x) && !/4711/.test(K.maskieren('DE89370400440532013000 471112345')));
+  // Nachprüfung #402, Fund 4: weitere Schreibweisen, Vorschuss, Rest, Namen und Nummern sind kein Monat
+  ['Huber Miete 11 u. 12/2026', 'Huber Miete 11. und 12.2026', 'Huber Miete 11.+12.2026', 'Huber Miete 10.-12.2026', 'Huber Miete 11 12/2026', 'Huber Miete Oktober-12/2026', 'Huber Miete 11/26 und 12/26', 'Huber Miete 11/26-12/26', 'Huber Miete 11.26 und 12.26', 'Huber Miete 11/26 bis 01/27', 'Huber doppelte Miete Dezember', 'Huber Miete zwei Monate bis Dezember', 'Stadtwerke Erdgas Abschlag Q4 2026', 'Stadtwerke Erdgas Abschlag zweimonatlich', 'Stadtwerke Erdgas Abschlag 2-monatlich', 'Stadtwerke Erdgas Abschlag Vierteljahr', 'Huber Miete Rest Dezember', 'Huber Miete Dezember Teil 1', 'Huber Miete Dezember halb', 'Huber Miete Dezember und Nebenkosten 2025',
+    'Jan Meyer Miete', 'August Maier Miete', 'Miete August Maier', 'Anna Mai Miete Wohnung', 'Juni Huber Miete', 'Huber Miete Whg 12/24', 'Huber Miete Vertrag 4-25', 'Huber Miete Musterstr. 5.24', 'Huber Miete Nr 3/30'].forEach((w) => hinweis(aus(w, '1.300,00')));
+  ['Muster GmbH Lohn Abschlag', 'Muster GmbH Abschlagszahlung Lohn Dezember', 'Muster GmbH Gehalt Rest Dezember', 'Elterngeld 1.,2. Lebensmonat', 'Muster GmbH Gehalt Dezember inkl. Weihn.geld', 'Muster GmbH Gehalt Dezember u. Nachzlg'].forEach((w) => hinweis(ein(w, '1.300,00')));
+  ['Makler Immobilien Miete Januar', 'Notar Dr. Huber Miete Januar', 'Hotel Garni Miete Januar', 'Auto-Müller Miete Januar'].forEach((w) => check('[kto-r8b] Vermieter mit Berufsnamen bleibt Miete: ' + w, L(aus(w, '650,00')).some((v) => v.art === 'miete' && !v.unsicher), JSON.stringify(L(aus(w, '650,00')))));
+  check('[kto-r8b] Gehalt mit Fahrtkosten bleibt Lohn', L(ein('X GmbH Gehalt Januar mit Fahrtkosten', '1.850,00'))[0].art === 'lohn');
+  // 3. Sonderzahlungen im Lohn
+  ['Weihnachtszuwendung', 'Weihnachtsgeld', '13. Monatslohn', '13. Monatsgehalt', '14. Gehalt', 'Sonderzuwendung', 'Jahresleistung', 'Urlaubsabgeltung', 'Bonuszahlung', 'Provision', 'Inflationsausgleich'].forEach((w) => { const t = ein('X GmbH Gehalt Januar inkl. ' + w, '2.900,00'); check('[kto-r8b] Sonderzahlung erkannt: ' + w, L(t).every((v) => v.art === 'unklar' || v.hinweise.includes('sonder')), JSON.stringify(L(t))); });
+  // 4. abgeschnittenes Foto: Beträge rutschen um eine Buchung → nie sicher
+  hinweis('30.01.2026 -45,00 €\nHuber Miete Januar\n02.01.2026 -650,00 €\nStadtwerke Erdgas Abschlag\n05.01.2026 -90,00 €\nTelekom Internet', 'betragPruefen');
+  // 5. Absender oder Einzelwort genügt nicht
+  ['Deutsche Rentenversicherung Übergangsgeld', 'Deutsche Rentenversicherung Reisekosten', 'Deutsche Rentenversicherung Fahrtkosten'].forEach((w) => unklar(ein(w, '70,00')));
+  hinweis(ein('Deutsche Rentenversicherung Zuschuss KV Januar', '70,00'));
+  ['Gas Wasser Müller Installateur', 'Installateur Heizung Wartung', 'Schornsteinfeger Heizung'].forEach((w) => unklar(aus(w, '320,00')));
+  ['Miete Parkplatz', 'Miete Rauchmelder', 'Miete Router', 'Miete Ferienwohnung', 'Nebenkosten Notar', 'Hausverwaltung WEG Musterstr Hausgeld'].forEach((w) => unklar(aus(w, '320,00')));
+  // Gegenprobe: klarer Monat oder gleiche Zahlung in zwei Monaten → richtiger Betrag, ohne unnötigen Hinweis
+  [[aus('Huber Miete Januar', '650,00'), 'miete', 650], [aus('Huber Miete 01/2026', '650,00'), 'miete', 650], [aus('Dauerauftrag Huber Miete', '650,00'), 'miete', 650], [aus('Stadtwerke Erdgas Abschlag', '90,00'), 'heizung', 90], [aus('Stadtwerke Erdgas Abschlag Rechnung 123', '90,00'), 'heizung', 90],
+    [ein('X GmbH Gehalt Januar', '1.850,00'), 'lohn', 1850], [ein('X GmbH Gehaltsabrechnung 01/2026', '1.850,00'), 'lohn', 1850], [ein('Arbeitslosengeld 01.01.-31.01.2026', '980,00'), 'alg', 980], [ein('Elterngeld 3. Lebensmonat', '900,00'), 'eg', 900], [ein('Renten Service Rente 01.2026', '1.100,00'), 'rente', 1100], [ein('Petra Kindesunterhalt Mai', '400,00'), 'unterhaltKind', 400]
+  ].forEach(([t, art, b]) => check('[kto-r8b] Gegenprobe ohne Hinweis: ' + t, L(t).length === 1 && L(t)[0].art === art && L(t)[0].betrag === b && !L(t)[0].unsicher, JSON.stringify(L(t))));
+  check('[kto-r8b] ein Monat mit kurzem Jahr bleibt sicher', !L(aus('Huber Miete 12/26', '650,00'))[0].unsicher);
+  const zwei = L('02.01.2026 Huber Miete -650,00\n02.02.2026 Huber Miete -650,00')[0]; check('[kto-r8b] gleiche Zahlung in zwei Monaten: keine Frage nach dem Monat', zwei.betrag === 650 && !zwei.hinweise.includes('einMonat'), JSON.stringify(zwei));
+  // comdirect: „Übertrag / Überweisung“ ist eine Buchung, „Übertrag“ allein eine Summenzeile
+  check('[kto-r8b] „Übertrag / Überweisung“ fällt nicht still weg', L('02.01.2026 Übertrag / Überweisung Huber Miete Januar -650,00').some((v) => v.art === 'miete') && !L('Übertrag auf Blatt 2 Huber Miete Januar -650,00').length);
 }
 
 // ---------- Kein Speichern: Modul greift nicht auf Speicher oder Netz zu ----------

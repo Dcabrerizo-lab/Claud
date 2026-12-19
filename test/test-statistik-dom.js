@@ -150,6 +150,16 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     check('Einlesen: anderes Gerät zusammengezählt (1 + 2 = 3)', !A.$('stZusammen').hidden && /Beratungen/.test(A.$('stTabelle').textContent) && sichtbar(A.$('stNurGeraet')) && [...A.$('stTabelle').querySelectorAll('tr')].some((tr) => tr.cells.length === 2 && tr.cells[0].textContent === 'Neuer Vorgang angelegt' && tr.cells[1].textContent === '3'), A.$('stTabelle').textContent);
     check('Einlesen: eigene, kaputte, fremde und doppelte Datei abgelehnt (mit Meldung)', /eigen\.json/.test(meld) && /kaputt\.json/.test(meld) && /x\.solo/.test(meld) && /b2\.json/.test(meld), meld);
     check('Einlesen ändert die eigenen Zähler nicht', zahl(A, 'beratung|neu') === 1);
+    // Neuere Datei desselben Geräts ersetzt die ältere, in jeder Reihenfolge und auch im selben Monat; nie doppelt (Prüfrunde 8, Zusatzrunde) [stat-neuer]
+    { const tab = () => { const tr = [...A.$('stTabelle').querySelectorAll('tr')].find((x) => x.cells.length === 2 && x.cells[0].textContent === 'Neuer Vorgang angelegt'); return tr ? tr.cells[1].textContent : ''; };
+      const spaeter = JSON.parse(JSON.stringify(anderes)); spaeter.m[S.monat()]['beratung|neu'] = 6;
+      dateien(A, A.$('stEinDatei'), [[S.datei(spaeter), 'b-neu.json']]); await bis(() => tab() === '7');
+      check('[stat-neuer] neuere Datei desselben Geräts ersetzt die ältere (1 + 6 = 7), ohne Meldung „schon eingelesen“', tab() === '7' && !/b-neu/.test(A.$('stMsg').textContent), [tab(), A.$('stMsg').textContent]);
+      dateien(A, A.$('stEinDatei'), [[S.datei(anderes), 'b-alt.json']]); await bis(() => /b-alt/.test(A.$('stMsg').textContent));
+      check('[stat-neuer] Gegenprobe: ältere Datei danach ändert nichts und wird gemeldet', tab() === '7' && /b-alt\.json/.test(A.$('stMsg').textContent), [tab(), A.$('stMsg').textContent]);
+      const naechster = JSON.parse(S.datei(anderes)); naechster.stand = '2099-01'; naechster.m['2026-01'] = { 'beratung|neu': 4 };
+      dateien(A, A.$('stEinDatei'), [[JSON.stringify(naechster), 'b-2099.json']]); await warte(80);
+      check('[stat-neuer] Gerät zurückgesetzt: kleinere Zahl im selben Monat macht die Summe nie kleiner', Number(tab()) >= 7, [tab(), A.$('stMsg').textContent]); }
     A.klick(A.$('stNurGeraet')); await warte(10);
     check('„Nur dieses Gerät zeigen“', A.$('stZusammen').hidden);
     memB = JSON.parse(JSON.stringify(A.mem));

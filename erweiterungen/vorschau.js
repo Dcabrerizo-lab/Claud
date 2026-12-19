@@ -370,7 +370,7 @@
     if (!k) { k = h('div', { class: 'card pf-eigen-oben', id: 'pf-eigen-oben', hidden: true }); $('pf-form').insertAdjacentElement('afterend', k); }
     k.replaceChildren(); k.hidden = !eigen;
     if (!eigen) return;
-    const r = P.rechne(eigenJetzt()), alt = pfRechtFehlt() && pfArt() !== 'hoeher' ? P.rechne(Object.assign({}, eigen, { recht27: false })) : r;
+    const r = P.rechne(eigenJetzt(lesePflege())), alt = pfRechtFehlt() && pfArt() !== 'hoeher' ? P.rechne(Object.assign({}, eigen, { recht27: false })) : r;
     if (alt.pg !== r.pg) {
       const pgT = (x) => (x ? `Pflegegrad ${x}` : 'kein Pflegegrad');
       k.append(h('p', {}, h('strong', { text: 'Eigene Einschätzung in SoLo' })), h('p', { text: `Antrag ab 1. Januar 2027: möglich ist ${pgT(r.pg)}.` }), h('p', { text: `Antrag bis 31. Dezember 2026: möglich ist ${pgT(alt.pg)}.` }));
@@ -392,7 +392,17 @@
   }
   const pfRechtFehlt = () => pf27() && !$('pf-recht').value && pfRecht();
   // Vergleich mit dem Gutachten nach demselben Recht; Höherstufung ist ein neuer Antrag: heutiges Recht
-  const eigenJetzt = () => Object.assign({}, eigen, { recht27: pfArt() === 'hoeher' ? pf27() : pfRecht() });
+  // g (Gutachten): Häufigkeiten in Bereich 5, die zur eigenen Antwort („2- bis 3-mal am Tag“) passen, gelten als gleich (Prüfrunde 8 F1)
+  const eigenJetzt = (g) => Object.assign({}, eigen, { recht27: pfArt() === 'hoeher' ? pf27() : pfRecht() }, g ? { m5: eigenM5(g) } : null);
+  const m5Spanne = (id, wert) => (typeof PflegeFragen !== 'undefined' && wert ? PflegeFragen.m5Spanne(id, wert) : null);
+  function eigenM5(g) {
+    const m5 = Object.assign({}, eigen.m5);
+    for (const id of Object.keys(m5)) {
+      const s = id === '5.16' ? null : m5Spanne(id, m5[id]), x = s ? m5Mass(id, g.m5[id]) : 0;
+      if (s && x >= m5Mass(id, s.ab) && (!s.bis || x <= m5Mass(id, s.bis))) m5[id] = g.m5[id];
+    }
+    return m5;
+  }
   function lesePflege() {
     const stufen = {};
     for (const k of P.KRITERIEN) { const v = $('pf-' + k.id).value; if (v !== '') stufen[k.id] = +v; }
@@ -400,13 +410,15 @@
     for (const [id] of P.M5A.concat(P.M5B)) m5[id] = { tag: $(`pf-${id}-tag`).value, woche: $(`pf-${id}-woche`).value, monat: $(`pf-${id}-monat`).value };
     for (const [id] of P.M5C) m5[id] = { woche: $(`pf-${id}-woche`).value, monat: $(`pf-${id}-monat`).value, taeglich: id === '5.12' && $('pf-5.12-taeglich').checked };
     m5['5.16'] = +$('pf-5.16').value;
-    return { recht27: pfRecht(), stufen, m5, inkontinenz: { harn: $('pf-harn').checked, stuhl: $('pf-stuhl').checked }, alterJahre: $('pf-alter').value, alterMonate: $('pf-monate').value, pgBescheid: $('pf-pgb').value };
+    return { recht27: pfRecht(), stufen, m5, inkontinenz: { harn: $('pf-harn').checked, stuhl: $('pf-stuhl').checked }, k4K: $('pf-4K').value === 'ja', bedarfskonstellation: $('pf-bk').checked, alterJahre: $('pf-alter').value, alterMonate: $('pf-monate').value, pgBescheid: $('pf-pgb').value };
   }
   function setzePflege(g) {
     moduleBereit();
     for (const k of P.KRITERIEN) $('pf-' + k.id).value = g.stufen && g.stufen[k.id] != null ? g.stufen[k.id] : '';
     if (g.inkontinenz) { $('pf-harn').checked = !!g.inkontinenz.harn; $('pf-stuhl').checked = !!g.inkontinenz.stuhl; }
     if (g.pgBescheid != null) $('pf-pgb').value = g.pgBescheid;
+    if (g.k4K != null) $('pf-4K').value = g.k4K ? 'ja' : 'nein';
+    if (g.bedarfskonstellation != null) $('pf-bk').checked = !!g.bedarfskonstellation;
     if (g.m5) for (const [id, v] of Object.entries(g.m5)) {
       if (id === '5.16') { $('pf-5.16').value = v; continue; }
       for (const x of ['tag', 'woche', 'monat']) { const el = $(`pf-${id}-${x}`); if (el) el.value = v && v[x] ? v[x] : ''; }
@@ -418,8 +430,8 @@
       const t = { a: 'Medikamente, Spritzen, Messen oder Hilfsmittel', b: 'Wunden, Stoma, Katheter oder Übungen zu Hause', c: 'Arztbesuchen oder aufwendigen Behandlungen', d: 'Diät oder ärztlichen Anweisungen' }[w.id.slice(2)];
       return `Umgang mit Krankheit: öfter Hilfe bei ${t}, als im Gutachten steht`;
     }
-    const k = P.kriterium(w.id), sk = P.SKALA[k.s], ist = +($('pf-' + k.id).value || 0);
-    return `${k.leicht}: „${sk.kurz[w.nach]}“ statt „${sk.kurz[ist]}“`;
+    const k = P.kriterium(w.id), sk = P.SKALA[k.s], ist = $('pf-' + k.id).value; // leer ist nicht „selbständig“
+    return ist === '' ? `${k.leicht}: „${sk.kurz[w.nach]}“` : `${k.leicht}: „${sk.kurz[w.nach]}“ statt „${sk.kurz[+ist]}“`;
   }
   // Punkteleiste 0–100 mit den Grenzen der Pflegegrade (Text steht zusätzlich daneben, die Leiste ist Schmuck)
   // Kinder bis 18 Monate: Marken PG 2 … PG 5 ab 12,5 … 70 (P.grenzen, Fable-Nachprüfung 14.12.2026)
@@ -445,6 +457,7 @@
     // Alter in Monaten insgesamt: Anzeige „= 1 Jahr und 8 Monate“ bzw. Hinweis bei Widerspruch (Fehlerart „Alter widersprüchlich/mehrdeutig“, 13.12.2026)
     { const al = P.alterAus(g), m = g.alterMonate === '' ? null : Math.round(+g.alterMonate), mt = $('pf-monate-text');
       if (mt) { mt.classList.toggle('pp-fehlt-hinweis', al.offen === 'widerspruch'); mt.textContent = al.offen === 'widerspruch' ? P.ALTER_OFFEN.widerspruch : al.offen === 'unklar' ? P.ALTER_OFFEN.unklar : m != null && m >= 0 && m <= 23 && $('pf-monate-box').hidden === false ? `= ${Math.floor(m / 12)} ${Math.floor(m / 12) === 1 ? 'Jahr' : 'Jahre'} und ${m % 12} ${m % 12 === 1 ? 'Monat' : 'Monate'}` : ''; } }
+    $('pf-4K-box').hidden = !(r.saeugling || r.alterOffen); // 4.K nur bei Kindern bis 18 Monate (Prüfrunde 8 F7)
     const war5K = $('pf-zeile-5K').hidden;
     $('pf-zeile-5K').hidden = !r.kind;
     if (war5K && r.kind && $('pf-bereich-5')) $('pf-bereich-5').open = true; // neue Frage (Kind unter 18 Monaten): Bereich 5 aufklappen, damit man sie sieht
@@ -465,6 +478,8 @@
     const gg = pfGesamtHinweis(r); if (gg) box.append(gg);
     // Großer Abstand zwischen Pflegegrad im Bescheid und der Rechnung (zwei Stufen oder mehr): eher ein Eingabe- oder Lesefehler (Fund C)
     if (r.bescheid && Math.abs(r.bescheid.pg - r.pg) >= 2) box.append(h('p', { class: 'warn pf-abstand', role: 'note', text: `Im Bescheid steht Pflegegrad ${r.bescheid.pg}, die eingetragenen Bewertungen ergeben ${r.pg ? 'Pflegegrad ' + r.pg : 'keinen Pflegegrad'}. So ein großer Unterschied kommt meist von einer falsch oder nicht eingetragenen Bewertung. Bitte jede Bewertung mit dem Gutachten vergleichen.` }));
+    // Pflegegrad 5 nach der Sonderregel (§ 15 Abs. 4 SGB XI): ohne den Haken rechnet SoLo nur die Punkte (Prüfrunde 8 F7)
+    if (r.bescheid && r.bescheid.pg === 5 && r.pg < 5 && !r.besonders) box.append(h('p', { class: 'note pf-bk-hinweis', role: 'note', 'data-t': 'pf.r8.bkHinweis', text: tA('pf.r8.bkHinweis', 'Pflegegrad 5 gibt es auch mit weniger Punkten, wenn im Gutachten eine „besondere Bedarfskonstellation“ steht. Trifft das zu, bitte oben ankreuzen.') }));
     if (pf16Offen) box.append(h('p', { class: 'note pf-16-offen', role: 'note', text: '5.16 (Diät oder ärztliche Anweisungen einhalten) hat SoLo im Gutachten nicht gelesen. Am Pflegegrad ändert das nichts: Die Punkte für Bereich 5 passen. Für den Vergleich mit der eigenen Einschätzung die Bewertung bitte selbst eintragen.' }));
     vergleichTabelle(g, r, box);
     for (const satz of P.zusammenfassung(g, r, Rules)) box.append(h('p', { text: satz }));
@@ -510,7 +525,9 @@
   }
   const PF_WARTE = 'Bitte zuerst die fehlenden Bewertungen eintragen.';
   const m5Feld = (el) => (el.type === 'checkbox' ? el.checked : el.value !== '');
-  const pfEingetragen = (g) => Object.keys(g.stufen).length > 0 || [...document.querySelectorAll('#pf-module .freq:not(.kopf) input')].some(m5Feld) || +g.m5['5.16'] > 0 || g.inkontinenz.harn || g.inkontinenz.stuhl;
+  const pfEingetragen = (g) => Object.keys(g.stufen).length > 0 || [...document.querySelectorAll('#pf-module .freq:not(.kopf) input')].some(m5Feld) || +g.m5['5.16'] > 0 || g.inkontinenz.harn || g.inkontinenz.stuhl || g.k4K || g.bedarfskonstellation;
+  // 4.K nicht beantwortet: 0 oder 20 Punkte, nie still mit 0 rechnen (Prüfrunde 8 F7)
+  const pf4KFehlt = (r, g) => r.saeugling === true && $('pf-4K').value === '' && pfEingetragen(g);
   // Bewertungen, die das Einlesen nicht gefunden hat und die noch leer sind. Kinder bis 18 Monate: nur Bereich 3 zählt (erweiterungen/pflege.js).
   // Handeingabe (kein gelesener Brief): Sobald etwas eingetragen ist, fehlt jede zählende Bewertung, die noch leer ist; 4.11/4.12 nur mit dem
   // passenden Haken (zählen sonst nicht). Fehlerart „Rechnen mit stiller Lücke“ (dritte Prüfrunde 13.12.2026, Fund C: vorher sperrte die Lücke nur
@@ -540,6 +557,10 @@
       offen = true;
       box.append(h('div', { class: 'warn pf-recht-offen', role: 'note' }, h('h2', { text: 'Wann wurde der Antrag gestellt?' }),
         h('p', { text: 'Seit Januar 2027 gelten neue Punktgrenzen. Für Anträge bis 31. Dezember 2026 zählen noch die alten Grenzen (§ 142b SGB XI). Bitte oben auswählen, erst danach zeigt SoLo ein Ergebnis.' })));
+    }
+    if (pf4KFehlt(r, g)) {
+      offen = true;
+      box.append(h('div', { class: 'warn pf-4K-offen', role: 'note' }, h('p', { 'data-t': 'pf.r8.k4Fehlt', text: tA('pf.r8.k4Fehlt', 'Bitte oben auswählen, ob im Gutachten bei Nummer 4.K (oder 4.4.0) „ja“ steht. Davon hängt der Pflegegrad ab. Erst danach zeigt SoLo ein Ergebnis.') })));
     }
     if (luecken.length) {
       offen = true;
@@ -654,28 +675,53 @@
     }
     for (const [id] of P.M5A.concat(P.M5B, P.M5C)) {
       if (id === '5.K' && !kind) continue;
-      if (m5Mass(id, em[id]) > m5Mass(id, g.m5[id])) ab.push({ typ: 'm5', id, titel: `${id} ${M5_NAME[id][2]}`, ist: haeufigkeit(g.m5[id]), soll: haeufigkeit(em[id]), wert: em[id] });
+      // Eigene Antwort als Spanne: Abweichung nur, wenn das Gutachten unter der kleinsten passenden Häufigkeit liegt; genannt wird die Antwort selbst
+      const sp = m5Spanne(id, em[id]);
+      if (m5Mass(id, sp ? sp.ab : em[id]) > m5Mass(id, g.m5[id])) ab.push({ typ: 'm5', id, titel: `${id} ${M5_NAME[id][2]}`, ist: haeufigkeit(g.m5[id]), soll: sp ? sp.text : haeufigkeit(em[id]), wert: em[id] });
     }
     const e16 = em['5.16'] != null ? +em['5.16'] : es['5.16'] != null ? +es['5.16'] : null, g16 = +g.m5['5.16'] || 0;
     if (e16 != null && e16 > g16 && !pf16Offen) { const sk = P.SKALA.sel; ab.push({ typ: 'm5', id: '5.16', titel: '5.16 Diät oder ärztliche Anweisungen einhalten', ist: `„${sk.kurz[g16]}“ (${sk.stufen[g16]})`, soll: `„${sk.kurz[e16]}“ (${sk.stufen[e16]})`, wert: e16 }); }
+    if (saeug && eigen.k4K && $('pf-4K').value === 'nein') ab.push({ typ: 'k4K', id: '4.K', titel: '4.K Schwere Probleme beim Essen und Trinken (Kinder bis 18 Monate)', ist: 'nein', soll: 'ja' });
+    if (eigen.bedarfskonstellation && !g.bedarfskonstellation) ab.push({ typ: 'bk', id: 'bk', titel: 'Besondere Bedarfskonstellation (Arme und Beine nicht zu gebrauchen)', ist: 'nicht angegeben', soll: 'ja' });
     return { ab, fehlt };
+  }
+  // Höherstufung ohne Werte aus dem letzten Gutachten (Prüfrunde 8 F2, 19.12.2026, Fehlerart „eigene Antworten als Gutachten ausgegeben“): Die eigenen
+  // Antworten mit Hilfebedarf stehen als Karten da, ohne Haken. Was sich verändert hat, weiß nur der Nutzer; ein Wert der letzten Begutachtung steht nie dabei.
+  function eigeneOhneGutachten() {
+    const leer = { stufen: {}, m5: {}, inkontinenz: { harn: true, stuhl: true }, bedarfskonstellation: true };
+    const r = P.rechne(eigen), a = abweichungen(leer, r.kind, r.saeugling);
+    const out = a.fehlt.map((k) => ({ typ: 'stufe', id: k.id, e: eigen.stufen[k.id] })).concat(a.ab.filter((x) => x.typ === 'm5').map((x) => Object.assign(x, { ist: OHNE_WERT })));
+    if (r.saeugling && eigen.k4K) out.push({ typ: 'k4K', id: '4.K', titel: '4.K Schwere Probleme beim Essen und Trinken (Kinder bis 18 Monate)', ist: OHNE_WERT, soll: 'ja' });
+    if (eigen.bedarfskonstellation) out.push({ typ: 'bk', id: 'bk', titel: 'Besondere Bedarfskonstellation (Arme und Beine nicht zu gebrauchen)', ist: OHNE_WERT, soll: 'ja' });
+    return out;
+  }
+  const OHNE_WERT = 'nicht eingetragen';
+  // Aktueller Wert des Gutachtens zu einer Text-Karte
+  function textKarteIst(typ, id, g) {
+    if (typ === 'ink') return g.inkontinenz && g.inkontinenz[id.slice(4)] ? 'angegeben' : 'nicht angegeben';
+    if (typ === 'k4K') return $('pf-4K').value || OHNE_WERT;
+    if (typ === 'bk') return g.bedarfskonstellation ? 'angegeben' : 'nicht angegeben';
+    if (id === '5.16') { const sk = P.SKALA.sel, i = +g.m5['5.16'] || 0; return `„${sk.kurz[i]}“ (${sk.stufen[i]})`; }
+    return haeufigkeit(g.m5[id]);
   }
   // Eigene Einschätzung neben dem Gutachten: Punkte je Bereich (gewichtet nach Anlage 2 zu § 15 SGB XI, gerechnet von pflege.js), Unterschied hervorgehoben.
   // Von den Bereichen 2 und 3 zählt nur der höhere (§ 15 Abs. 3 SGB XI); ein Bereich, der nicht zählt, geht mit 0 in den Unterschied ein. Keine eigenen Zahlen.
   function vergleichTabelle(g, r, box) {
     if (!eigen || !Object.keys(g.stufen).length) return;
-    const re = P.rechne(eigenJetzt());
+    const re = P.rechne(eigenJetzt(g));
     const zaehlt = (x, m) => !(m === 2 || m === 3) || x.zaehlt23 === m;
-    const wert = (x, m) => (zaehlt(x, m) ? x.module[m].gewichtet : 0);
+    // Module 2 und 3 haben einen gemeinsamen Wert (den höheren): ein Unterschied für beide zusammen, in der Zeile, die in der eigenen Einschätzung
+    // zählt. Sonst entstand eine Abweichung, nur weil im Gutachten das andere Modul zählt (Prüfrunde 8 F4, Test [pf-r8])
+    const wert = (x, m) => (m === 2 || m === 3 ? x.m23 : x.module[m].gewichtet);
     const r2 = (x) => Math.round(x * 100) / 100;
     const diffText = (d) => (d > 0 ? '+' : d < 0 ? '−' : '') + zahl(Math.abs(d));
     const zelle = (x, m) => (zaehlt(x, m) ? zahl(x.module[m].gewichtet) : tA('bp.vgl.zaehltNicht', 'zählt nicht'));
     let mehr = 0;
     const zeilen = [1, 2, 3, 4, 5, 6].map((m) => {
-      const d = r2(wert(re, m) - wert(r, m));
+      const mit = (m === 2 || m === 3) && re.zaehlt23 !== m, d = mit ? 0 : r2(wert(re, m) - wert(r, m));
       if (d > 0) mehr++;
       return h('tr', { class: d > 0 ? 'pv-mehr' : null, 'data-m': String(m) }, h('td', { text: P.MODUL[m].kurz }), h('td', { class: 'z', text: zelle(re, m) }), h('td', { class: 'z', text: zelle(r, m) }),
-        h('td', { class: 'z' }, d > 0 ? h('strong', { text: diffText(d) }) : diffText(d)));
+        h('td', { class: 'z' }, d > 0 ? h('strong', { text: diffText(d) }) : mit ? '–' : diffText(d)));
     });
     const dg = r2(re.gesamt - r.gesamt);
     zeilen.push(h('tr', { class: 'pv-summe' + (dg > 0 ? ' pv-mehr' : '') }, h('th', { scope: 'row', text: tA('bp.vgl.gesamt', 'Zusammen') }), h('td', { class: 'z', text: zahl(re.gesamt) }), h('td', { class: 'z', text: zahl(r.gesamt) }),
@@ -693,9 +739,10 @@
   // Für den Widerspruch: Module, in denen das Gutachten weniger gewichtete Punkte gibt als die eigene Einschätzung (gleiche Rechnung wie
   // vergleichTabelle: pflege.js, § 15 SGB XI mit Anlage 2; von den Modulen 2 und 3 zählt nur der höhere). null: kein Modul niedriger.
   function modulAbweichung(g, r) {
-    const re = P.rechne(eigenJetzt()), z2 = (x) => zahl(Math.round(x * 100) / 100);
-    const wert = (x, m) => (!(m === 2 || m === 3) || x.zaehlt23 === m ? x.module[m].gewichtet : 0);
-    const module = [1, 2, 3, 4, 5, 6].filter((m) => wert(re, m) - wert(r, m) > 1e-9).map((m) => ({ modul: m, name: P.MODUL[m].name, gutachten: z2(wert(r, m)), eigen: z2(wert(re, m)) }));
+    const re = P.rechne(eigenJetzt(g)), z2 = (x) => zahl(Math.round(x * 100) / 100);
+    // Module 2 und 3 als ein gemeinsamer Wert, wie in vergleichTabelle (Prüfrunde 8 F4)
+    const wert = (x, m) => (m === 2 ? x.m23 : x.module[m].gewichtet);
+    const module = [1, 2, 4, 5, 6].filter((m) => wert(re, m) - wert(r, m) > 1e-9).map((m) => ({ modul: m === 2 ? '2 und 3' : m, name: m === 2 ? 'gemeinsamer Wert, der höhere zählt' : P.MODUL[m].name, gutachten: z2(wert(r, m)), eigen: z2(wert(re, m)) }));
     return module.length ? { module, gesamt: { gutachten: z2(r.gesamt), eigen: z2(re.gesamt) } } : null;
   }
   function zeigeVergleich(g, r) {
@@ -707,7 +754,7 @@
       info.append(h('div', { class: 'opt' }, h('p', { text: 'Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist.' }),
         start ? h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-eigen-start', onclick: () => start() }, 'Pflegegrad selbst einschätzen')) : null));
     } else {
-      const re = P.rechne(eigenJetzt()), { ab, fehlt } = abweichungen(g, r.kind, r.saeugling);
+      const re = P.rechne(eigenJetzt(eingetragen ? g : null)), { ab, fehlt } = abweichungen(g, r.kind, r.saeugling);
       const satz = [`Deine Einschätzung: ${re.pg ? 'Pflegegrad ' + re.pg : 'kein Pflegegrad'} (${zahl(re.gesamt)} Punkte).`];
       if (eingetragen) satz.push(`Gutachten: ${r.pg ? 'Pflegegrad ' + r.pg : 'kein Pflegegrad'} (${zahl(r.gesamt)} Punkte).`);
       satz.push(!eingetragen ? 'Trage oben die Bewertungen aus dem Gutachten ein oder scanne es, dann erscheinen die Abweichungen hier.' : ab.length ? `Bei ${ab.length} ${ab.length === 1 ? 'Frage' : 'Fragen'} ist das Gutachten niedriger als deine Einschätzung.` : 'Bei keiner Frage ist das Gutachten niedriger als deine Einschätzung.');
@@ -715,15 +762,32 @@
       const m5Leer = !Object.entries(g.m5).some(([id, v]) => (id === '5.16' ? +v > 0 : m5Mass(id, v) > 0));
       if (eingetragen && m5Leer && ab.some((x) => x.typ === 'm5')) info.append(h('p', { class: 'small muted', id: 'pf-m5-leer', text: 'Bereich 5 (Umgang mit Krankheit und Behandlung) ist aus dem Gutachten noch leer. Steht dort wirklich keine Hilfe? Sonst trage die Häufigkeiten oben ein, damit der Vergleich stimmt.' }));
       if (eingetragen && fehlt.length) info.append(h('p', { class: 'small muted', text: `${fehlt.length} ${fehlt.length === 1 ? 'Bewertung fehlt' : 'Bewertungen fehlen'} noch aus dem Gutachten (zum Beispiel „${fehlt[0].leicht}“). Trage sie oben ein, sonst kann SoLo dort nicht vergleichen.` }));
-      if (eingetragen) {
-        const ids = new Set(ab.map((x) => x.id));
+      const hochOhne = !eingetragen && pfArt() === 'hoeher';
+      if (hochOhne) info.append(h('p', { class: 'note', id: 'pf-hoch-ohne', 'data-t': 'pf.r8.hochOhne', text: tA('pf.r8.hochOhne', 'Aus dem letzten Gutachten ist noch nichts eingetragen. Unten stehen die Antworten aus der eigenen Einschätzung. Bitte nur ankreuzen, was seit der letzten Begutachtung schlimmer geworden ist.') }));
+      const liste = $('pf-wid-liste'), soll = hochOhne ? eigeneOhneGutachten() : eingetragen ? ab : null, leerText = (z) => !z.querySelector('textarea').value.trim();
+      // Karten aus dem jeweils anderen Zustand (ohne Gutachten, ohne Haken und Text) verschwinden
+      for (const z of [...liste.children]) if (z.dataset.ohne === '1' && !hochOhne && leerText(z)) z.remove();
+      if (soll) {
+        const ids = new Set(soll.map((x) => x.id));
         // Automatische Karten, die nicht mehr abweichen und leer sind, verschwinden; ausgefüllte bleiben stehen
-        for (const z of [...$('pf-wid-liste').children]) if (z.dataset.auto === '1' && !ids.has(z.dataset.id) && !z.querySelector('textarea').value.trim()) z.remove();
-        for (const x of ab) { if (x.typ === 'stufe') fuegeWiderspruchHinzu(x.id, x.e, true); else fuegeTextKarte(x); }
-        // Text der Häufigkeits- und Inkontinenz-Karten aktualisieren
-        for (const x of ab) { const z = $('pf-wid-liste').querySelector(`[data-id="${x.id}"][data-typ]`); if (z) { z.querySelector('.pw-ist').textContent = 'Im Gutachten: ' + x.ist; z.querySelector('.pw-soll').textContent = 'Deine Einschätzung: ' + x.soll; z.dataset.ist = x.ist; z.dataset.soll = x.soll; } }
+        for (const z of [...liste.children]) if (z.dataset.auto === '1' && !ids.has(z.dataset.id) && leerText(z)) z.remove();
+        for (const x of soll) {
+          const vorher = liste.children.length; if (x.typ === 'stufe') fuegeWiderspruchHinzu(x.id, x.e, true); else fuegeTextKarte(x);
+          if (hochOhne && liste.children.length > vorher) { const z = liste.lastElementChild; z.dataset.ohne = '1'; z.querySelector('.pw-mit').checked = false; }
+        }
+        // Eigene Einschätzung geändert: Auswahl der Karte folgt ihr (eine eigene Änderung an der Karte bleibt, solange die Einschätzung gleich ist;
+        // Nachprüfung #402, Fund 4: sonst stand die alte Antwort als „heute“ bzw. „tatsächlich“ im Schreiben)
+        for (const z of liste.children) { const e = !z.dataset.typ && eigen.stufen ? eigen.stufen[z.dataset.id] : null; if (z.dataset.eigen != null && e != null && String(e) !== z.dataset.eigen) { const sel = z.querySelectorAll('select'); sel[sel.length - 1].value = String(e); z.dataset.eigen = String(e); } }
+        // Häufigkeits-, Inkontinenz- und weitere Text-Karten: aktueller Wert. Weicht eine mit eigenem Text nicht mehr ab, bleibt sie stehen, zählt aber
+        // nicht mehr als Abweichung (Nachprüfung #402, Fund 1: sonst stand der alte Wert „keine Hilfe“ im Schreiben)
+        for (const z of liste.children) if (z.dataset.typ) {
+          const x = soll.find((y) => y.id === z.dataset.id); z.dataset.gilt = x ? '1' : '0';
+          if (x) { z.dataset.soll = x.soll; z.querySelector('.pw-soll').textContent = 'Deine Einschätzung: ' + x.soll; }
+        }
       }
     }
+    // Wert des Gutachtens auf den Text-Karten immer frisch, auch ohne eigene Einschätzung
+    for (const z of $('pf-wid-liste').children) if (z.dataset.typ) { z.dataset.ist = eingetragen ? textKarteIst(z.dataset.typ, z.dataset.id, g) : OHNE_WERT; z.querySelector('.pw-ist').textContent = 'Im Gutachten: ' + z.dataset.ist; }
     // Text der Karten aktualisieren (Gutachten-Wert kann sich geändert haben)
     pfWidAuf();
     for (const z of $('pf-wid-liste').children) { if (z.dataset.typ) continue; const k = P.kriterium(z.dataset.id), el = z.querySelector('.pw-ist'); if (k && el) { const gu = g.stufen[k.id]; el.textContent = 'Im Gutachten: ' + (gu == null ? 'nicht eingetragen' : `„${P.SKALA[k.s].kurz[gu]}“ (${P.SKALA[k.s].stufen[gu]})`); } }
@@ -746,7 +810,7 @@
     const liste = $('pf-wid-liste');
     if (id && liste.querySelector(`[data-id="${id}"]`)) return;
     const n = ++pwn;
-    const zeile = h('div', { class: 'opt pw', 'data-id': id || '', 'data-auto': auto ? '1' : '' });
+    const zeile = h('div', { class: 'opt pw', 'data-id': id || '', 'data-auto': auto ? '1' : '', 'data-eigen': auto && soll != null ? String(soll) : null });
     const sollSel = h('select', { id: `pw-s-${n}` });
     const fuellen = (kid, wert) => { const k = P.kriterium(kid); sollSel.replaceChildren(...P.SKALA[k.s].kurz.map((s, i) => h('option', { value: i, text: `${s.charAt(0).toUpperCase() + s.slice(1)} (${P.SKALA[k.s].stufen[i]})`, selected: wert != null && i === wert }))); };
     let kopf;
@@ -832,19 +896,23 @@
     if (erkOffen.pf) { $('pf-frist').textContent = erkWarte(); return; }
     const g = lesePflege(), r = P.rechne(g), hoch = pfArt() === 'hoeher';
     // Gutachten unvollständig (Lücke beim Einlesen oder von Hand, Bereich 5 ungeprüft): keine Begründung aus Punkten, nur fristwahrend (Fund C)
-    const unvollstaendig = !hoch && pfEingetragen(g) && (pfRechtOffen(g) || pfLuecken(r, g).length > 0 || (pfImport && !pfM5Ok));
+    // Ganz ohne Gutachten-Werte: selbst hinzugefügte Punkte bleiben, aber ohne „im Gutachten …“ und ohne berechneten Pflegegrad (Prüfrunde 8 F3)
+    const luecke = !pfEingetragen(g) || pfRechtOffen(g) || pf4KFehlt(r, g) || pfLuecken(r, g).length > 0 || !!(pfImport && !pfM5Ok), unvollstaendig = !hoch && luecke && pfEingetragen(g);
     const gewaehlt = unvollstaendig ? [] : [...$('pf-wid-liste').children].filter((z) => z.querySelector('.pw-mit').checked && z.dataset.id);
-    const textKarten = gewaehlt.filter((z) => z.dataset.typ);
-    const auswahl = gewaehlt.filter((z) => !z.dataset.typ).map((z) => { const id = z.dataset.id, sel = z.querySelectorAll('select'); return { id, stufeIst: +(g.stufen[id] || 0), stufeSoll: +sel[sel.length - 1].value, alltag: z.querySelector('textarea').value }; }).filter((x) => x.stufeSoll > x.stufeIst);
+    const textKarten = gewaehlt.filter((z) => z.dataset.typ && z.dataset.gilt !== '0'); // nur, was jetzt noch abweicht
+    const auswahl = gewaehlt.filter((z) => !z.dataset.typ).map((z) => { const id = z.dataset.id, sel = z.querySelectorAll('select'); return { id, stufeIst: g.stufen[id] == null ? null : +g.stufen[id], stufeSoll: +sel[sel.length - 1].value, alltag: z.querySelector('textarea').value }; }).filter((x) => { const k = P.kriterium(x.id); return punkteVon(k, x.stufeSoll) > punkteVon(k, x.stufeIst); }); // nach Punkten (4.13: „teilweise“ zählt mehr als „vollständig“)
     const neu = Object.assign({}, g, { stufen: Object.assign({}, g.stufen), m5: Object.assign({}, g.m5), inkontinenz: Object.assign({}, g.inkontinenz) }); auswahl.forEach((x) => { neu.stufen[x.id] = x.stufeSoll; });
     for (const z of textKarten) {
       if (z.dataset.typ === 'ink') neu.inkontinenz[z.dataset.id.slice(4)] = true;
+      else if (z.dataset.typ === 'k4K') neu.k4K = true;
+      else if (z.dataset.typ === 'bk') neu.bedarfskonstellation = true;
       else if (eigen && eigen.m5 && z.dataset.id !== '5.16') neu.m5[z.dataset.id] = eigen.m5[z.dataset.id];
       else if (eigen && z.dataset.id === '5.16') neu.m5['5.16'] = eigen.m5 && eigen.m5['5.16'] != null ? eigen.m5['5.16'] : eigen.stufen['5.16'];
     }
-    const zusatz = textKarten.map((z) => { const a = z.querySelector('textarea').value.trim(); return hoch ? `${z.dataset.titel}: bei der letzten Begutachtung ${z.dataset.ist}, heute ${z.dataset.soll}. ${a || '[Bitte beschreiben, was sich verändert hat und seit wann.]'}` : `${z.dataset.titel}: im Gutachten ${z.dataset.ist}, tatsächlich ${z.dataset.soll}. ${a || '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`; });
+    const zusatz = textKarten.map((z) => { const a = z.querySelector('textarea').value.trim(); return hoch ? `${z.dataset.titel}: ${z.dataset.ist === OHNE_WERT ? '' : `bei der letzten Begutachtung ${z.dataset.ist}, `}heute ${z.dataset.soll}. ${a || '[Bitte beschreiben, was sich verändert hat und seit wann.]'}` : `${z.dataset.titel}: ${z.dataset.ist === OHNE_WERT ? '' : `im Gutachten ${z.dataset.ist}, `}tatsächlich ${z.dataset.soll}. ${a || '[Bitte beschreiben, wie es im Alltag wirklich ist.]'}`; });
     if (hoch) neu.recht27 = pf27(); // Höherstufung ist ein neuer Antrag: ab 2027 neue Punktgrenzen
-    const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : r.pg, privat = pfPrivat();
+    // ohne Pflegegrad aus dem Bescheid gilt die Rechnung nur bei vollständigem Gutachten, sonst „…“ im Schreiben
+    const ziel = P.rechne(neu).pg, ist = r.bescheid ? r.bescheid.pg : luecke ? null : r.pg, privat = pfPrivat();
     const absender = { name: $('pf-name').value.trim(), strasse: $('pf-anschrift').value.trim(), ort: $('pf-ort').value.trim() }, stelle = { name: $('pf-kasse').value.trim() };
     const vertreten = pfVertretung() ? { person: $('pf-gepflegt').value.trim() } : null; // Brief „im Namen von …“, Anlage Vollmacht
     const mod = !hoch && !unvollstaendig && eigen && Object.keys(g.stufen).length ? modulAbweichung(g, r) : null;
@@ -854,7 +922,7 @@
         : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), punkte: [], fristwahrend: true }, widArt('pf', $('pf-datum').value, opt))))
       : hoch
       ? Widerspruch.hoeherstufung({ absender, vertreten, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, punkte: Widerspruch.punkteHoeher(auswahl, P).concat(zusatz), arzt: true })
-      : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: !unvollstaendig && ziel > ist ? ziel : null }, mod || {}, pfGesamtAnders(r)), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
+      : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: !unvollstaendig && ist != null && ziel > ist ? ziel : null }, mod || {}, pfGesamtAnders(r)), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     $('pf-wid-text').value = t; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
     if (privat) {
@@ -862,7 +930,7 @@
       info = hoch ? info + ' Dieser Antrag hat keine Begründung. Die Pflegekasse lässt neu begutachten. Was sich verändert hat, steht in der Liste für die Beratung.'
         : d && fristVorbei('pf', d) ? fristText(d, 'pf') + ' ' + tA('pb.ue.t', 'Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll.')
           : pbWid() + ' ' + info;
-    } else if ((auswahl.length || textKarten.length) && ziel > ist) info = `Nach deinen Angaben ergäbe die Punkte-Rechnung Pflegegrad ${ziel}. Ob das so ist, entscheidet die Pflegekasse nach einer neuen Begutachtung. ` + info;
+    } else if ((auswahl.length || textKarten.length) && !luecke && ziel > ist) info = `Nach deinen Angaben ergäbe die Punkte-Rechnung Pflegegrad ${ziel}. Ob das so ist, entscheidet die Pflegekasse nach einer neuen Begutachtung. ` + info;
     if (unvollstaendig && !privat) info = 'Bitte vollständig eintragen: Die Bewertungen aus dem Gutachten sind noch nicht vollständig. ' + pbWid() + ' ' + info;
     else if (!privat && !auswahl.length && !textKarten.length) info = 'Noch keine Bewertung mit höherer Stufe gewählt. ' + (hoch ? '' : pbWid() + ' ') + info; // Widerspruch dann fristwahrend (Widerspruch.text, Fund 3)
     if (!hoch && pfPrivatBrief) info = tA('bp.pv.t', PV_TEXT); // private Pflegeversicherung: kein „fristwahrend“, keine Frist
@@ -877,7 +945,11 @@
   function pfBerListe() {
     const ta = $('pf-ber-text'); if (!ta) return;
     const g = lesePflege(), r = P.rechne(g), hoch = pfArt() === 'hoeher';
-    const gewaehlt = [...$('pf-wid-liste').children].filter((z) => z.querySelector('.pw-mit').checked && z.dataset.id);
+    const gewaehlt = [...$('pf-wid-liste').children].filter((z) => {
+      if (!z.querySelector('.pw-mit').checked || !z.dataset.id || z.dataset.gilt === '0') return false;
+      if (z.dataset.typ || g.stufen[z.dataset.id] == null) return true;
+      const k = P.kriterium(z.dataset.id), sel = z.querySelectorAll('select'); return punkteVon(k, +sel[sel.length - 1].value) !== punkteVon(k, g.stufen[k.id]); // gleicher Wert ist keine Abweichung
+    });
     const posten = gewaehlt.map((z) => {
       const alltag = z.querySelector('textarea').value.trim();
       if (z.dataset.typ) return { name: z.dataset.titel, gutachten: z.dataset.ist, eigen: z.dataset.soll, alltag };
@@ -1552,14 +1624,44 @@ Ergebnis: Pflegegrad 2`;
     for (const el of document.querySelectorAll('#pf-module .freq:not(.kopf) input')) { if (el.type === 'checkbox') { el.checked = false; const l = el.closest('label'); if (l) l.classList.remove('pp-erkannt'); } else el.value = ''; el.classList.remove('pp-erkannt'); }
   }
   const PF_KOPF = ['pf-kasse', 'pf-vnr', 'pf-datum'];
+  let pfAusBrief = {}; // Kopfwerte des zuletzt gelesenen Briefs (nur im Speicher)
+  // Fertiges Schreiben, Frist und Liste gehören zum vorigen Brief bzw. zu alten Werten: bei jedem Einlesen weg
+  function pfSchreibenWeg() {
+    $('pf-wid-text').value = ''; $('pf-wid-text').hidden = true; $('pf-wid-copy').hidden = true; if ($('pf-copy-msg')) $('pf-copy-msg').textContent = '';
+    $('pf-frist').textContent = ''; $('pf-frist').classList.remove('frist'); berWeg('pf'); merkKnopf('pf', null);
+  }
+  // Zweiter Brief in derselben Kachel (Prüfrunde 8 F5, 19.12.2026, Fehlerart „Rest des vorigen Briefs“, Test [pf-r8]). Ein neuer Bescheid bringt seinen
+  // eigenen Pflegegrad und Zugangstag mit; ein Gutachten allein ergänzt den Bescheid davor. Eigener Text wird nie gelöscht (Nachprüfung #402, Fund 2):
+  // Gehört der neue Bescheid wohl zu einem anderen Fall (andere Versichertennummer; ohne Nummer: andere Kasse und anderes Datum), verlieren die
+  // Karten nur den Haken, mit Hinweis. Karten ohne Text gehen weg. Ergebnis: true = anderer Fall mit stehen gebliebenem Text
+  const pfNorm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+  function pfBriefReste(t, istBescheid) {
+    pfSchreibenWeg();
+    if (!istBescheid) return false;
+    // neuer Bescheid: Widerspruch ist wieder die Vorgabe. Blieb „Höherstufung“ stehen, hieß es „Keine Frist“ und das Bescheiddatum galt als Begutachtung
+    $('pf-art-w').checked = true;
+    $('pf-pgb').value = ''; $('pf-pgb').classList.remove('pp-erkannt'); if ($('pf-zugang')) $('pf-zugang').value = '';
+    const b = BriefLesen.lies(t, 'pk') || {}, f = b.felder || {}, n = pfNorm;
+    const anders = (id, neu) => !!n($(id).value) && !!n(neu) && n($(id).value) !== n(neu);
+    const nummern = !!n($('pf-vnr').value) && !!n(f['pf-vnr']);
+    if (!(nummern ? anders('pf-vnr', f['pf-vnr']) : anders('pf-datum', b.datum) && anders('pf-kasse', f['pf-kasse']))) return false;
+    for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { z.querySelector('.pw-mit').checked = false; z.dataset.auto = ''; } else z.remove(); }
+    return $('pf-wid-liste').children.length > 0;
+  }
   $('pf-lesen').addEventListener('click', () => {
     const t = $('pf-text').value;
     if (!t.trim()) { $('pf-msg').textContent = 'Bitte zuerst Text einfügen.'; return; }
     const im = PflegeImport.lies(t, P);
     $('pf-recht').value = ''; // neuer Brief: Antragsdatum neu wählen
+    // Ein Gutachten (auch im Widerspruch) ohne Rechtsbehelfsbelehrung ist kein neuer Bescheid
+    // Andere Versichertennummer: immer ein anderer Fall, auch wenn die Seite mit der Belehrung fehlt (zweite Nachprüfung #402, Fund 2)
+    const nrAlt = pfNorm($('pf-vnr').value), nrNeu = typeof BriefLesen !== 'undefined' ? pfNorm(((BriefLesen.lies(t, 'pk') || {}).felder || {})['pf-vnr']) : '';
+    const istBescheid = (!!nrAlt && !!nrNeu && nrAlt !== nrNeu) || typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
+    const fremdText = pfBriefReste(t, istBescheid);
+    if (im.gefunden.length) { $('pf-4K').value = ''; $('pf-bk').checked = false; } // neues Gutachten: beide Angaben neu
     // Kopf (Pflegekasse, Nummer, Datum) noch gelb = ungeprüfter Rest des vorigen Briefs: merken, bevor erkFertig die Markierung löscht,
     // damit PruefpaketPflege.kopf ihn beim neuen Brief leert (Fund Mutationstest Abläufe 13.12.2026: der Rest blieb sonst im Schreiben stehen)
-    for (const id of PF_KOPF) { const el = $(id); if (el) { if (el.classList.contains('pp-erkannt')) el.dataset.kopfRest = '1'; else delete el.dataset.kopfRest; } }
+    for (const id of PF_KOPF) { const el = $(id); if (el) { if (el.classList.contains('pp-erkannt') || (istBescheid && (id === 'pf-datum' || (el.value && el.value === pfAusBrief[id])))) el.dataset.kopfRest = '1'; else delete el.dataset.kopfRest; } }
     erkFertig('pf', false);
     pfM5Leeren();
     setzePflege(im);
@@ -1588,6 +1690,8 @@ Ergebnis: Pflegegrad 2`;
     // Wortlaut nach unabhängiger Prüfung 03.12.2026: keine Aussage „Gutachten falsch“ (auch das Lesen kann falsch sein), keine Zusage zum Pflegegrad;
     // Widerspruch richtet sich gegen den Bescheid der Pflegekasse, nicht gegen das Gutachten (Frist § 84 Abs. 1 SGG: 1 Monat nach Bekanntgabe, ohne richtige Belehrung 1 Jahr, § 66 SGG).
     if (im.unklar && im.unklar.length) gegen.push(`Nicht sicher erkannte Kreuze: ${im.unklar.length}. Diese Bewertungen bitte selbst aus dem Gutachten eintragen.`);
+    if (fremdText) gegen.push(tA('pf.r8.karten', 'Der neue Brief gehört wohl zu einem anderen Fall. Die eigenen Texte unten stehen noch da, aber ohne Haken. Bitte nur ankreuzen, was zu diesem Brief passt.'));
+    if ((im.pgUnklar || []).length) gegen.push(tA('pf.r8.pgUnklar', 'Der Pflegegrad im Text ist nicht eindeutig (genannt: {grade}). Bitte den festgestellten Pflegegrad selbst aus dem Bescheid eintragen.', { grade: im.pgUnklar.join(', ') }));
     for (const a of im.abweichungen || []) gegen.push(`Bitte nachsehen bei Modul ${a.modul}: Gelesen wurden ${a.summe} Einzelpunkte und ${zahl(a.gutachten)} gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es ${zahl(a.anlage2)} gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat.`);
     $('pf-gegen').replaceChildren(...gegen.map((x) => { const el = document.createElement('p'); el.textContent = x; return el; }));
     zeigePflege();
@@ -1602,14 +1706,13 @@ Ergebnis: Pflegegrad 2`;
   // die Art des Schreibens geht auf „Widerspruch“ zurück (Prüfer #364: sonst blieb „Höherstufung“ vom vorigen Brief stehen).
   $('pf-leeren').addEventListener('click', () => { $('pf-recht').value = ''; pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-art-w').checked = true; zeigePfWer(); erkFertig('pf', false); if ($('pf-copy-msg')) $('pf-copy-msg').textContent = ''; $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
     for (const id of ['pf-kasse', 'pf-datum', 'pf-vnr', 'pf-zugang']) if ($(id)) { $(id).value = ''; delete $(id).dataset.ok; }
-    $('pf-wid-liste').replaceChildren(); $('pf-wid-text').value = ''; $('pf-wid-text').hidden = true; $('pf-wid-copy').hidden = true;
-    $('pf-frist').textContent = ''; $('pf-frist').classList.remove('frist'); berWeg('pf'); merkKnopf('pf', null);
+    $('pf-wid-liste').replaceChildren(); pfSchreibenWeg(); pfAusBrief = {};
     zeigePfArt(); zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
   if ($('pf-ber-copy')) $('pf-ber-copy').addEventListener('click', () => kopiere($('pf-ber-text'), $('pf-ber-msg')));
-  for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', zeigePfArt);
+  for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', () => { zeigePfArt(); zeigePflege(); });
   for (const id of ['pf-vers-g', 'pf-vers-p']) $(id).addEventListener('change', () => { pfVersScan = false; pfPrivatBrief = pfVersPrivat(); zeigePfArt(); });
   for (const id of ['pf-wer-s', 'pf-wer-v']) $(id).addEventListener('change', zeigePfWer);
   zugangFeld('pf', $('pf-datum'), pfVorbei);
@@ -1691,19 +1794,32 @@ Ergebnis: Pflegegrad 2`;
     // anderen Bescheiden (PruefpaketLesen.fuelle). Gelb markiert (bitte prüfen); leere Werte bleiben leer, nie raten (Prozesstest 13.12.2026, Fund 2).
     kopf(r) {
       const f = (r && r.felder) || {};
-      const setze = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; el.value = v; el.classList.add('pp-erkannt'); };
+      const setze = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; el.value = v; pfAusBrief[id] = v; el.classList.add('pp-erkannt'); }; // Merker: Wert stammt aus dem Brief (auch nach „Werte stimmen“), selbst Getipptes bleibt beim nächsten Brief
       for (const id of PF_KOPF) { const el = $(id); if (el && (el.classList.contains('pp-erkannt') || el.dataset.kopfRest)) { el.value = ''; el.classList.remove('pp-erkannt'); } } // Rest eines früheren Briefs (noch ungeprüft; Merker setzt pf-lesen bei jedem Einlesen neu)
       setze('pf-kasse', f['pf-kasse']); setze('pf-vnr', f['pf-vnr']);
       if (r && isoGut(r.datum)) setze('pf-datum', r.datum);
       pfVorbei();
     },
     setze(g, art) {
+      // Höherstufung: Die eigenen Antworten sind kein Gutachten und kommen nie in dessen Felder (Prüfrunde 8 F2, 19.12.2026). Sie bleiben die eigene
+      // Einschätzung; die Felder des letzten Gutachtens bleiben, wie sie sind (leer oder schon geprüft). Nur ein ungeprüfter Brief wird verworfen.
+      if (art === 'hoeher') {
+        eigen = g; pfSchreibenWeg();
+        if (erkOffen.pf || (pfImport && !pfM5Ok)) { erkFertig('pf', false); pfM5Leeren(); setzePflege({ stufen: {}, m5: { '5.16': 0 }, inkontinenz: {}, bedarfskonstellation: false }); $('pf-4K').value = ''; $('pf-pgb').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); pfImport = null; pfM5Ok = true; pf16Offen = false; }
+        unterartStand.pf = null;
+        if (g.pgBescheid != null && g.pgBescheid !== '') $('pf-pgb').value = g.pgBescheid;
+        if (g.alterJahre != null) $('pf-alter').value = g.alterJahre;
+        if (g.alterMonate != null) $('pf-monate').value = g.alterMonate;
+        $('pf-art-h').checked = true; zeigePfArt(); zeigePflege();
+        if ($('pf-wid-mehr')) $('pf-wid-mehr').open = true;
+        return;
+      }
       erkFertig('pf', false); // Antworten der eigenen Einschätzung, nicht aus dem Brief
       pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = pfVersPrivat(); // kein Brief: Auswahl gesetzlich/privat gilt
       setzePflege(g);
       if (g.alterJahre != null) $('pf-alter').value = g.alterJahre;
       if (g.alterMonate != null) $('pf-monate').value = g.alterMonate;
-      if (art === 'hoeher') $('pf-art-h').checked = true; else if (art === 'widerspruch') $('pf-art-w').checked = true;
+      if (art === 'widerspruch') $('pf-art-w').checked = true;
       zeigePfArt(); zeigePflege();
       if (art && $('pf-wid-mehr')) $('pf-wid-mehr').open = true; // aus der Einschätzung mit gewählter Art: Schreiben gleich offen
     },
@@ -2373,7 +2489,7 @@ Ergebnis: Pflegegrad 2`;
     $('wg-mitglieder').replaceChildren(); wgZeile();
     $('kz-kinder').replaceChildren();
     $('nk-posten').replaceChildren(); nkZeile();
-    eigen = null; pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false;
+    eigen = null; pfImport = null; pfAusBrief = {}; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false;
     for (const k of Object.keys(ohneRbbStand)) delete ohneRbbStand[k];
     // Art des vorigen Briefs (Widerspruchsbescheid → Klage, Aufhebung/Rückforderung) darf nicht am nächsten Brief hängen bleiben (Prüfer #364,
     // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf)
@@ -2491,6 +2607,12 @@ Ergebnis: Pflegegrad 2`;
       zeile ? h('p', { class: 'small', text: tA('bp.an.zeile', 'So steht es im Brief: „{zeile}“', { zeile }) }) : null,
       h('div', { class: 'field' }, h('label', { for: id, text: tA('bp.datum', 'Datum des Bescheids (steht oben rechts im Brief)') }), feld), aus);
     box.append(k); zeigen();
+    // Pflegekasse: Wird das Datum unten im Formular geändert, gilt es auch hier. Sonst standen zwei Fristen da und die alte wurde gemerkt
+    // (Prüfrunde 8 F6, 19.12.2026). Nicht bei der Höherstufung: dort ist es das Datum der letzten Begutachtung. Test [pf-r8]
+    if (opt.stelle === 'pk' && $('pf-datum')) {
+      const z = $('pf-datum'), gleich = () => { if (!k.isConnected) { z.removeEventListener('input', gleich); z.removeEventListener('change', gleich); return; } if (pfArt() === 'hoeher' || feld.value === z.value) return; feld.value = z.value; ok = true; feld.classList.remove('pp-erkannt'); zeigen(); };
+      z.addEventListener('input', gleich); z.addEventListener('change', gleich);
+    }
     return k;
   }
   window.PruefpaketFrist = { monat: monatsFrist, privat: privatHinweis };

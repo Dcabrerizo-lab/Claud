@@ -46,7 +46,7 @@ const ok = (name, c, info) => { n++; console.log((c ? 'ok   ' : 'FEHLER ') + nam
     ok(`${schema}: Erwachsene ohne Kinder-Hinweis`, !/gesunden Kindern/.test(await p.textContent('#pf-erg')));
     await p.fill('#pf-alter', '0'); // 10 Monate = 0 Jahre (Monate = Alter insgesamt, Fehlerart „Alter widersprüchlich“ 13.12.2026)
     ok(`${schema}: unter 2 Jahren erscheint Monatsfeld`, await p.isVisible('#pf-monate'));
-    await p.fill('#pf-monate', '10');
+    await p.fill('#pf-monate', '10'); await p.selectOption('#pf-4K', 'nein'); // 4.K ist Pflicht, sonst kein Ergebnis (Prüfrunde 8)
     ok(`${schema}: Säugling: Sonderregel erklärt`, /eine Stufe höher/.test(await p.textContent('#pf-erg')));
     ok(`${schema}: Kind: Frühförderung sichtbar`, await p.evaluate(() => !document.getElementById('pf-zeile-5K').hidden)); // Bereich 5 ist zugeklappt
     await p.fill('#pf-monate', ''); await p.fill('#pf-alter', '9');

@@ -611,6 +611,10 @@
   "{1} oder Pflegegrad {2} (möglich)": "=",
   "{1} Bei einem Kind bis 18 Monate wäre {2} möglich, bei einem älteren Kind {3}.": "{1} Ist das Kind höchstens 18 Monate alt? Dann wäre {2} möglich. Ist es älter? Dann {3}.",
   "Bitte wählen": "=",
-  "Waisenrente (Kind)": "="
+  "Waisenrente (Kind)": "=",
+  "4.K Schwere Probleme beim Essen und Trinken (Kinder bis 18 Monate)": "=",
+  "Besondere Bedarfskonstellation (Arme und Beine nicht zu gebrauchen)": "Besondere Bedarfskonstellation (Die Person kann Arme und Beine nicht benutzen)",
+  "2 und 3": "=",
+  "gemeinsamer Wert, der höhere zählt": "="
  }
 }

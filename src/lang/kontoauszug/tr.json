@@ -36,6 +36,7 @@
  "kto.ui.sonder": "Burada muhtemelen bir ek ödeme var (örneğin Noel ikramiyesi veya tatil parası). Normal bir ayın tutarını gir.",
  "kto.ui.mehrfach": "Bir ayda birden fazla ödeme vardı. SoLo bunları topladı. Lütfen bunun bir aylık tutar olup olmadığını kontrol et.",
  "kto.ui.schwankt": "Tutarlar farklı. Tek seferlik ödemeleri (örneğin Noel ikramiyesi) lütfen sayma.",
+ "kto.ui.einMonat": "Bu tutar tam olarak bir ay için mi? Bu kesin anlaşılamadı. Birkaç ay için, ayın bir bölümü için veya tek seferlikse normal bir ayın tutarını gir.",
  "kto.ui.nichtJeden": "Her ay ödenmemiş. Belki birkaç aylık bir tutar ya da tek seferlik bir ödeme. Lütfen kontrol et.",
  "kto.ui.ohneDatum": "Tarih bulunamadı. SoLo tutarları topladı. Lütfen bunun bir aylık tutar olup olmadığını kontrol et.",
  "kto.ui.richtung": "Gelen mi giden mi olduğu kesin olarak anlaşılamadı.",

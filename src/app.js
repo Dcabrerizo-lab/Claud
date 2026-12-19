@@ -6640,12 +6640,14 @@
     var sig = String((tresor.aktiv() || {}).id) + JSON.stringify(neu); if (sig === schreibenLetzt) return; // je Vorgang
     var alt = null; Store.get('lotse.schreiben', function (v) { try { alt = v ? JSON.parse(v) : null; } catch (e) { alt = null; } });
     var e = alt && Weitergabe.schreibenOk(alt) ? alt.e.slice() : [], h = new Date(), heute = h.getFullYear() + '-' + ('0' + (h.getMonth() + 1)).slice(-2) + '-' + ('0' + h.getDate()).slice(-2);
+    // Antrag auf Höherstufung ist kein Widerspruch: eigener Platz (pfh), sonst ginge der gespeicherte Widerspruch verloren (Prüfrunde 8, Test [pf-r8])
+    neu.forEach(function (x) { if (x.art === 'pf' && /^Antrag auf Höherstufung des Pflegegrades$/m.test(x.text.split('Sehr geehrte')[0])) x.art = 'pfh'; }); // nur der Betreff zählt, nie der eigene Text
     neu.forEach(function (x) { e = e.filter(function (y) { return y.art !== x.art; }); e.push({ art: x.art, text: x.text.replace(/[\u0000-\u0008\u000b-\u001f\u007f-\u009f\u2028\u2029\u202a-\u202e]/g, ''), datum: heute }); });
     var j = { v: 1, e: e }, vorher = alt && Weitergabe.schreibenOk(alt) ? alt.e.map(function (y) { return y.art; }) : [];
     if (!Weitergabe.schreibenOk(j)) return;
     if (Store.set('lotse.schreiben', JSON.stringify(j)) !== false) {
       schreibenLetzt = sig;
-      neu.forEach(function (x) { if (vorher.indexOf(x.art) < 0) statZaehle('widerspruch', x.art); }); // Statistik: neuer Widerspruch (nicht jede Änderung am Text)
+      neu.forEach(function (x) { if (vorher.indexOf(x.art) < 0) { if (x.art === 'pfh') statZaehle('antrag', 'pflege'); else statZaehle('widerspruch', x.art); } }); // Statistik: neuer Widerspruch (nicht jede Änderung am Text)
     }
   }
   function schreibenBald() { if (schreibenUhr) clearTimeout(schreibenUhr); schreibenUhr = setTimeout(schreibenMerken, 300); }

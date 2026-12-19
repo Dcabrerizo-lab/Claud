@@ -176,6 +176,7 @@
   "kw.schreiben.wg": "Konut yardımı kararına itiraz (Wohngeld)",
   "kw.schreiben.kz": "Çocuk ek ödeneği kararına itiraz (Kinderzuschlag)",
   "kw.schreiben.pf": "Bakım kararına itiraz",
+  "kw.schreiben.pfh": "Daha yüksek Pflegegrad başvurusu",
   "kw.teil.pSchreiben": "Ad ve adres olmadan itirazlar da gönderilmez – içlerinde ad ve adres yazılıdır.",
   "kw.imp.rsAus": "Bu görünümde SoLo dosyası açılamaz. Lütfen dosyayı daha sonra yeniden açın."
 }

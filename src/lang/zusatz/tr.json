@@ -292,5 +292,15 @@
   "pb.frage.wguebergang": "Karar Ocak 2027’den önceki ayları da kapsıyor mu? Bu aylar için hâlâ eski konut yardımı (Wohngeld) kuralları geçerlidir (§ 41 WoGG).",
   "pf.abw.alter": "Kendi değerlendirme {eigen} yaşındaki bir kişi için, burada ise {gutachten} yazıyor. Değerlendirme ve bilirkişi raporu (Gutachten) aynı kişiye mi ait? Yaşın kontrol edilmesi gerekir.",
   "pf.abw.jahre": "{n} yaş",
-  "pf.abw.monate": "{n} ay"
+  "pf.abw.monate": "{n} ay",
+  "pf.r8.k4": "Raporda yeme ve içmede ağır sorunlar yazıyor mu? (4.K veya 4.4.0 numarası, yalnızca 18 aya kadar çocuklarda)",
+  "pf.r8.wahl": "lütfen seçin",
+  "pf.r8.ja": "evet",
+  "pf.r8.nein": "hayır",
+  "pf.r8.bk": "Raporda “besondere Bedarfskonstellation” (özel bakım ihtiyacı: kollar ve bacaklar kullanılamıyor) yazıyor",
+  "pf.r8.bkHinweis": "Raporda “besondere Bedarfskonstellation” (özel bakım ihtiyacı) yazıyorsa Pflegegrad 5 daha az puanla da mümkündür. Durum böyleyse lütfen yukarıda işaretleyin.",
+  "pf.r8.k4Fehlt": "Lütfen yukarıda, raporda 4.K (veya 4.4.0) numarasında “ja” (evet) yazıp yazmadığını seçin. Pflegegrad buna bağlıdır. SoLo ancak bundan sonra sonuç gösterir.",
+  "pf.r8.hochOhne": "Son rapordan (Gutachten) henüz hiçbir şey girilmedi. Aşağıda kendi değerlendirmesindeki cevaplar var. Lütfen yalnızca son incelemeden beri kötüleşenleri işaretleyin.",
+  "pf.r8.pgUnklar": "Metindeki Pflegegrad açık değil (geçenler: {grade}). Lütfen tespit edilen Pflegegrad’ı karardan (Bescheid) kendiniz girin.",
+  "pf.r8.karten": "Yeni mektup büyük olasılıkla başka bir dosyaya ait. Yazılan metinler aşağıda duruyor, ancak işaretli değil. Lütfen yalnızca bu mektuba uyanları işaretleyin."
 }
