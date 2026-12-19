@@ -302,5 +302,7 @@
   "pf.r8.k4Fehlt": "Proszę wybrać powyżej, czy w ekspertyzie przy numerze 4.K (lub 4.4.0) jest „ja” (tak). Od tego zależy Pflegegrad. Dopiero potem SoLo pokaże wynik.",
   "pf.r8.hochOhne": "Z ostatniej ekspertyzy (Gutachten) nic jeszcze nie wpisano. Poniżej są odpowiedzi z własnej oceny. Proszę zaznaczyć tylko to, co pogorszyło się od ostatniego badania.",
   "pf.r8.pgUnklar": "Pflegegrad w tekście nie jest jednoznaczny (podano: {grade}). Proszę samodzielnie wpisać przyznany Pflegegrad z decyzji (Bescheid).",
-  "pf.r8.karten": "Nowe pismo dotyczy prawdopodobnie innej sprawy. Wpisane teksty są nadal poniżej, ale bez zaznaczenia. Proszę zaznaczyć tylko to, co pasuje do tego pisma."
+  "pf.r8.karten": "Nowe pismo dotyczy prawdopodobnie innej sprawy. Wpisane teksty są nadal poniżej, ale bez zaznaczenia. Proszę zaznaczyć tylko to, co pasuje do tego pisma.",
+  "pf.r8.fremd": "To pismo dotyczy prawdopodobnie innej osoby: numer ubezpieczenia lub Pflegekasse różni się od poprzedniego pisma. Dlatego ocena, imię i nazwisko oraz wiek poprzedniej osoby nie są tu używane. Dla innej osoby najlepiej założyć nową sprawę w „Mein Ordner”.",
+  "pf.r8.dieselbe": "To ta sama osoba"
 }

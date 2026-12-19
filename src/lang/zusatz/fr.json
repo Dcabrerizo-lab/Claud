@@ -302,5 +302,7 @@
   "pf.r8.k4Fehlt": "Choisir ci-dessus si l’expertise indique « ja » (oui) au numéro 4.K (ou 4.4.0). Le Pflegegrad en dépend. SoLo n’affiche un résultat qu’ensuite.",
   "pf.r8.hochOhne": "Rien n’est encore saisi de la dernière expertise (Gutachten). Ci-dessous figurent les réponses de la propre évaluation. Cocher seulement ce qui s’est aggravé depuis la dernière expertise.",
   "pf.r8.pgUnklar": "Le Pflegegrad n’est pas clair dans le texte (mentionné : {grade}). Merci de saisir soi-même le Pflegegrad accordé, tel qu’il figure dans la décision (Bescheid).",
-  "pf.r8.karten": "La nouvelle lettre concerne sans doute un autre dossier. Les textes déjà écrits sont encore ci-dessous, mais ne sont plus cochés. Cocher seulement ce qui correspond à cette lettre."
+  "pf.r8.karten": "La nouvelle lettre concerne sans doute un autre dossier. Les textes déjà écrits sont encore ci-dessous, mais ne sont plus cochés. Cocher seulement ce qui correspond à cette lettre.",
+  "pf.r8.fremd": "Cette lettre concerne sans doute une autre personne : le numéro d’assuré ou la Pflegekasse diffère de la lettre précédente. L’évaluation, le nom et l’âge de la personne précédente ne sont donc pas utilisés ici. Pour une autre personne, le mieux est de créer un nouveau dossier dans « Mein Ordner ».",
+  "pf.r8.dieselbe": "C’est la même personne"
 }

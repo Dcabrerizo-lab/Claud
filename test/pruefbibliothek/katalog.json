@@ -6083,7 +6083,7 @@
   {
    "id": "pf-r8",
    "bereich": "Pflege",
-   "pruefung": "Gutachten-Prüfung: Antwort-Spannen in Bereich 5, eigene Antworten nie als Gutachten (Höherstufung), Schreiben ohne erfundene Gutachten-Werte, Module 2/3 als ein Wert, Rest des vorigen Briefs, eine Frist oben und unten, 4.K und Sonderregel Pflegegrad 5, Kästchen zwischen Stufen-Wörtern, mehrdeutiger Pflegegrad, Höherstufung überschreibt den gespeicherten Widerspruch nicht – je mit eingebautem Fehler und Gegenprobe",
+   "pruefung": "Gutachten-Prüfung: Antwort-Spannen in Bereich 5, eigene Antworten nie als Gutachten (Höherstufung), Schreiben ohne erfundene Gutachten-Werte, Module 2/3 als ein Wert, Rest des vorigen Briefs, eine Frist oben und unten, 4.K und Sonderregel Pflegegrad 5, Kästchen zwischen Stufen-Wörtern, mehrdeutiger Pflegegrad, Höherstufung überschreibt den gespeicherten Widerspruch nicht, Brief einer anderen Person ohne Angaben der vorigen – je mit eingebautem Fehler und Gegenprobe",
    "herkunft": "Prüfrunde 8, Teil Pflege und Zusatzrunde Kontoauszug/Statistik (19.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",

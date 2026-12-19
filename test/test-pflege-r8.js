@@ -210,9 +210,61 @@ async function gespeichert() {
   await brief(s, brieftext('15.12.2026')); ck('10: neuer Bescheid → Widerspruch ist gewählt, Datum heißt „Datum des Bescheids“', s.$('pf-art-w').checked && /Datum des Bescheids/.test(txt(s.$('pf-datum-label'))), txt(s.$('pf-datum-label')));
   ck('10: keine Skriptfehler', !s.errors.length, s.errors.slice(0, 2)); s.w.close();
 }
+// ---- Abschlussrunde 8: Brief einer zweiten Person im selben Vorgang ----
+async function zweitePerson(profi) {
+  const s = await app(profi), n = profi ? 'Profi' : 'privat', dritt = (nr, d) => brieftext(d).replace(/X999999999/g, nr);
+  const eig = EIG({ stufen: Z({ '1.3': 3, '1.5': 3, '4.4': 3, '6.1': 3 }), alterJahre: '82' });
+  eigene(s, eig); await brief(s, brieftext('10.12.2026')); bestaetigen(s); haken(s, 'pf-wer-v'); s.$('pf-gepflegt').value = 'Erna Muster, geb. 01.02.1944';
+  const gruende = () => (profi ? schreiben(s) : (s.$('pf-ber-mach').click(), s.$('pf-ber-text').value));
+  ck(`11 ${n} Gegenprobe: erste Person mit Gründen und Namen, kein Hinweis`, /1\.3 /.test(gruende()) && /Erna Muster/.test(schreiben(s)) && !s.$('pf-fremd'), gruende().slice(0, 400));
+  await brief(s, dritt('Y123456789', '12.12.2026')); bestaetigen(s);
+  const w = schreiben(s);
+  ck(`11 ${n}: andere Versichertennummer → Hinweis, kein Name, kein Alter, keine Gründe der vorigen Person`, !!s.$('pf-fremd') && !/Erna/.test(w) && /Y123456789/.test(w) && !/1\.3 /.test(gruende()) && s.$('pf-alter').value === '' && !/Pflegegrad selbst einschätzen/.test(txt(s.$('pf-ab-info'))), [w.slice(0, 400), gruende().slice(0, 300)]);
+  eigene(s, eig); ck(`11 ${n}: Kachel neu geöffnet (Einschätzung wird übergeben) → weiter kein Vergleich`, s.$('pf-wid-liste').children.length === 0 && s.$('pf-alter').value === '');
+  s.$('pf-fremd-aus').click();
+  ck(`11 ${n}: „Es ist dieselbe Person“ holt Einschätzung, Name und Alter zurück`, !s.$('pf-fremd') && s.$('pf-alter').value === '82' && /Erna/.test(s.$('pf-gepflegt').value) && /1\.3 /.test(gruende()), [s.$('pf-alter').value, s.$('pf-gepflegt').value]);
+  await brief(s, dritt('Z111111111', '14.12.2026')); bestaetigen(s); await brief(s, dritt('Y123456789', '12.12.2026')); bestaetigen(s);
+  ck(`11 ${n}: zurück zum Brief der ersten Person → Angaben wieder da`, !s.$('pf-fremd') && /Erna/.test(s.$('pf-gepflegt').value) && /1\.3 /.test(gruende()));
+  ck(`11 ${n}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close();
+  // Nachbarwege: jedes Schreiben nennt nur die Person, zu der der Brief gehört
+  const start = async () => { const a = await app(profi); eigene(a, eig); haken(a, 'pf-wer-v'); return a; };
+  const lesen = async (a, nr, d, text) => { await brief(a, text || dritt(nr, d)); bestaetigen(a); };
+  const name = (a, x) => { a.$('pf-gepflegt').value = x; }, alles = (a) => schreiben(a) + (profi ? '' : (a.$('pf-ber-mach').click(), a.$('pf-ber-text').value));
+  { // A → B (Karl eingetragen) → C → A → B
+    const a = await start(); await lesen(a, 'X999999999', '10.12.2026'); name(a, 'Erna'); await lesen(a, 'Y123456789', '12.12.2026'); name(a, 'Karl'); a.$('pf-alter').value = '40';
+    await lesen(a, 'Z111111111', '14.12.2026'); ck(`11 ${n}: A→B→C: C ohne Namen und Alter von A und B`, !/Erna|Karl|1\.3 /.test(alles(a)) && a.$('pf-alter').value === '');
+    await lesen(a, 'X999999999', '10.12.2026'); ck(`11 ${n}: zurück zu A: Erna mit ihren Gründen, kein Karl`, /Erna/.test(schreiben(a)) && !/Karl/.test(schreiben(a)) && /1\.3 /.test(alles(a)) && !a.$('pf-fremd') && a.$('pf-alter').value === '82');
+    a.w.PruefpaketPflege.setze(Object.assign({ pgBescheid: 2 }, eig), 'hoeher'); await lesen(a, 'Y123456789', '12.12.2026'); eigene(a, eig); await lesen(a, 'X999999999', '10.12.2026'); ck(`11 ${n}: Höherstufung für A, B, Kachel neu geöffnet, A → kein Fehlalarm`, !a.$('pf-fremd') && /Erna/.test(schreiben(a)));
+    await lesen(a, 'Y123456789', '12.12.2026'); ck(`11 ${n}: wieder B: Karl, 40, ohne Gründe von A`, /Karl/.test(schreiben(a)) && !/Erna|1\.3 /.test(alles(a)) && a.$('pf-alter').value === '40');
+    // Höherstufung aus der Einschätzung, während B offen ist: Antrag nur für A
+    a.w.PruefpaketPflege.setze(Object.assign({ pgBescheid: 2 }, eig), 'hoeher'); const w2 = schreiben(a);
+    ck(`11 ${n}: Höherstufung aus der Einschätzung: Erna, nichts von B`, /Erna/.test(w2) && !/Karl|Y123456789/.test(w2) && !a.$('pf-fremd') && P.KRITERIEN.every((k) => a.$('pf-' + k.id).value === ''), w2.slice(0, 400)); a.w.close(); }
+  { // erster Brief ohne lesbare Nummer, zweiter von anderer Kasse mit Nummer
+    const a = await start(); await lesen(a, '', '', brieftext('10.12.2026').replace(/Versichertennummer[^\n]*\n/g, '')); name(a, 'Erna'); const nr = a.$('pf-vnr').value;
+    await lesen(a, '', '', ABLEHNUNG); ck(`11 ${n}: erster Brief ohne Nummer, dann andere Kasse → fremd, nichts von Erna`, nr === '' && !!a.$('pf-fremd') && !/Erna|1\.3 /.test(alles(a)), [nr, alles(a).slice(0, 300)]); a.w.close(); }
+  { // nur das Gutachten einer anderen Kasse (ohne Belehrung), eine der Nummern fehlt
+    const ohneNr = (t) => t.replace(/Versichertennummer[^\n]*\n/g, ''), nurG = (t) => t.replace(/Rechtsbehelfsbelehrung[\s\S]*?einzulegen\./, '').replace(/Muster-Pflegekasse/g, 'Techniker Pflegekasse').replace(/Muster-Krankenkasse/g, 'Techniker Krankenkasse');
+    for (const [was, x, y] of [['A ohne Nummer', ohneNr(brieftext('10.12.2026')), nurG(dritt('Y123456789', '12.12.2026'))], ['B ohne Nummer', brieftext('10.12.2026'), ohneNr(nurG(brieftext('12.12.2026')))]]) {
+      const a = await start(); await lesen(a, '', '', x); name(a, 'Erna'); await lesen(a, '', '', y);
+      ck(`11 ${n}: ${was}, zweites nur Gutachten einer anderen Kasse → fremd, nichts von Erna`, !!a.$('pf-fremd') && !/Erna|1\.3 /.test(alles(a)), alles(a).slice(0, 300)); a.w.close(); } }
+  { // erster Brief ohne Nummer, dann derselbe Fall mit Nummer: gleiche Person
+    const a = await start(); await lesen(a, '', '', brieftext('10.12.2026').replace(/Versichertennummer[^\n]*\n/g, '')); name(a, 'Erna');
+    await lesen(a, 'X999999999', '10.12.2026'); ck(`11 ${n} Gegenprobe: Nummer erst im zweiten Brief lesbar → dieselbe Person`, !a.$('pf-fremd') && /Erna/.test(schreiben(a)) && /1\.3 /.test(alles(a))); a.w.close(); }
+  { // Alles leeren, dann B; auch aus dem fremden Zustand
+    const a = await start(); await lesen(a, 'X999999999', '10.12.2026'); name(a, 'Erna'); a.$('pf-leeren').click(); haken(a, 'pf-wer-v');
+    await lesen(a, 'Y123456789', '12.12.2026'); ck(`11 ${n}: „Alles leeren“, dann B → fremd, nichts von Erna`, !!a.$('pf-fremd') && !/Erna|1\.3 /.test(alles(a)));
+    a.$('pf-leeren').click(); haken(a, 'pf-wer-v'); ck(`11 ${n}: „Alles leeren“ bei B: Hinweis weg, Formular leer`, !a.$('pf-fremd') && a.$('pf-alter').value === '' && a.$('pf-vnr').value === '');
+    await lesen(a, 'Y123456789', '12.12.2026'); ck(`11 ${n}: B noch einmal nach „Alles leeren“ → weiter fremd`, !!a.$('pf-fremd') && !/Erna|1\.3 /.test(alles(a))); a.w.close(); }
+  { // neue Einschätzung, während B offen ist
+    const a = await start(); await lesen(a, 'X999999999', '10.12.2026'); name(a, 'Erna'); await lesen(a, 'Y123456789', '12.12.2026');
+    const neu = EIG({ stufen: Z({ '1.1': 3, '1.2': 3 }), alterJahre: '40' }); eigene(a, neu);
+    ck(`11 ${n}: neue Einschätzung bei offenem Brief B: erst nach Bestätigung verglichen`, !!a.$('pf-fremd') && !/1\.1 /.test(alles(a)));
+    await lesen(a, 'X999999999', '10.12.2026'); ck(`11 ${n}: danach A: keine Gründe aus der neuen Einschätzung`, !/1\.1 |1\.3 /.test(alles(a)) && /Erna/.test(schreiben(a)));
+    await lesen(a, 'Y123456789', '12.12.2026'); a.$('pf-fremd-aus').click(); ck(`11 ${n}: B bestätigt → Gründe der neuen Einschätzung, nicht Ernas Name`, /1\.1 /.test(alles(a)) && !/Erna/.test(alles(a)) && !a.$('pf-fremd')); ck(`11 ${n}: Nachbarwege ohne Skriptfehler`, !a.errors.length, a.errors.slice(0, 2)); a.w.close(); }
+}
 (async () => {
   einlesen();
   for (const profi of [false, true]) { const s = await app(profi); if (!profi) { await spannen(s); await kinder(s); } s.$('pf-leeren').click(); await modul23(s, profi); ck(`Teil ${profi ? 'Profi' : 'privat'}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close(); await ohneGutachten(profi); await zweiterBrief(profi); }
-  await veralteteKarte(); await mehrdeutig(); await gespeichert();
+  await veralteteKarte(); await mehrdeutig(); await gespeichert(); for (const p of [false, true]) await zweitePerson(p);
   ende();
 })().catch((e) => { console.log('FAIL [pf-r8] Abbruch: ' + (e && e.stack)); process.exit(1); });

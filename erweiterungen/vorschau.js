@@ -451,7 +451,7 @@
   }
   function pfWidAuf() { const d = $('pf-wid-mehr'); if (d && !d.open && ($('pf-wid-liste').children.length || !$('pf-wid-text').hidden)) d.open = true; }
   function zeigePflege() {
-    moduleBereit(); pfWidKompakt(); pfAlterAbw(); // Hinweis Alter Einschätzung ↔ Gutachten (F5), auch nach Sprachwechsel
+    moduleBereit(); pfWidKompakt(); pfFremdZeigen(); pfAlterAbw(); // Hinweis Alter Einschätzung ↔ Gutachten (F5), auch nach Sprachwechsel
     const g = lesePflege(), r = P.rechne(g), box = $('pf-erg');
     $('pf-monate-box').hidden = !(g.alterJahre !== '' && +g.alterJahre < 2); $('pf-recht-box').hidden = !pf27() || (isoGut($('pf-datum').value) && $('pf-datum').value < '2027-01-01');
     // Alter in Monaten insgesamt: Anzeige „= 1 Jahr und 8 Monate“ bzw. Hinweis bei Widerspruch (Fehlerart „Alter widersprüchlich/mehrdeutig“, 13.12.2026)
@@ -749,7 +749,8 @@
     const info = $('pf-ab-info'); if (!info) return;
     info.replaceChildren();
     const eingetragen = Object.keys(g.stufen).length > 0;
-    if (!eigen) {
+    if (!eigen && pfFremd()) { // anderer Fall: kein Vergleich, Hinweis steht oben (pfFremdZeigen)
+    } else if (!eigen) {
       const start = window.SoLoPflegeStart;
       info.append(h('div', { class: 'opt' }, h('p', { text: 'Noch keine eigene Einschätzung. Mach sie in etwa 10 bis 15 Minuten (Fragen in einfacher Sprache). Danach zeigt SoLo hier von selbst jede Bewertung, die im Gutachten niedriger ist.' }),
         start ? h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-eigen-start', onclick: () => start() }, 'Pflegegrad selbst einschätzen')) : null));
@@ -923,7 +924,7 @@
       : hoch
       ? Widerspruch.hoeherstufung({ absender, vertreten, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, punkte: Widerspruch.punkteHoeher(auswahl, P).concat(zusatz), arzt: true })
       : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: !unvollstaendig && ist != null && ziel > ist ? ziel : null }, mod || {}, pfGesamtAnders(r)), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
-    $('pf-wid-text').value = t; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
+    $('pf-wid-text').value = t; $('pf-wid-text').dataset.art = hoch ? 'hoeher' : 'widerspruch'; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
     if (privat) {
       const d = $('pf-datum').value;
@@ -1624,6 +1625,47 @@ Ergebnis: Pflegegrad 2`;
     for (const el of document.querySelectorAll('#pf-module .freq:not(.kopf) input')) { if (el.type === 'checkbox') { el.checked = false; const l = el.closest('label'); if (l) l.classList.remove('pp-erkannt'); } else el.value = ''; el.classList.remove('pp-erkannt'); }
   }
   const PF_KOPF = ['pf-kasse', 'pf-vnr', 'pf-datum'];
+  // Angaben je Person getrennt (Abschlussrunde 8, 19.12.2026, Fehlerart „Angaben der vorigen Person im neuen Schreiben“, Test [pf-r8] Teil 11).
+  // Schlüssel = Versichertennummer („n:…“), ohne Nummer Kasse und Datum („x:…“). Name und Alter liegen je Person in pfPers und werden beim Wechsel
+  // getauscht. Die eigene Einschätzung gibt es je Vorgang einmal; sie gehört zu pfEigenKey und wird nur beim Brief dieser Person verglichen.
+  // '?' = neu gemacht, während der Brief einer anderen Person offen war: Zuordnung unbekannt, erst nach „Es ist dieselbe Person“.
+  let pfAkt = null, pfEigenKey = null, eigenGanz = null, pfPers = {}, pfGleich = {};
+  const PF_PERSON = ['pf-gepflegt', 'pf-alter', 'pf-monate'];
+  const pfFremd = () => pfAkt !== null && pfAkt !== pfEigenKey;
+  const pfEigenSetzen = () => { eigen = pfFremd() ? null : eigenGanz; };
+  const pfWerte = () => PF_PERSON.map((id) => ($(id) ? $(id).value : ''));
+  function pfWechsel(key) {
+    if (key === pfAkt) return;
+    if (pfAkt !== null) pfPers[pfAkt] = pfWerte();
+    const w = pfPers[key] || ['', '', '']; PF_PERSON.forEach((id, i) => { if ($(id)) $(id).value = w[i]; });
+    pfAkt = key; pfEigenSetzen();
+  }
+  // Zu wem gehört der gelesene Brief? rest = pfBriefReste (anderer Fall nach Nummer oder Kasse und Datum); nrAlt = Nummer im Formular davor
+  function pfPersonAus(t, rest, nrAlt, nrNeu) {
+    const b = BriefLesen.lies(t, 'pk') || {}, ohneNr = 'x:' + pfNorm((b.felder || {})['pf-kasse']) + '|' + pfNorm(b.datum);
+    let key = nrNeu ? 'n:' + nrNeu : pfAkt === null || rest ? ohneNr : pfAkt;
+    while (pfGleich[key]) key = pfGleich[key];
+    if (pfAkt === null) { pfAkt = nrAlt && nrNeu && nrAlt !== nrNeu ? 'n:' + nrAlt : key; if (pfEigenKey === null) pfEigenKey = pfAkt; }
+    // Voriger Brief ohne lesbare Nummer, dieser mit Nummer und sonst gleicher Fall: dieselbe Person, ab jetzt mit Nummer
+    if (nrNeu && pfAkt.slice(0, 2) === 'x:' && !rest && key !== pfAkt) { pfGleich[pfAkt] = key; if (pfEigenKey === pfAkt) pfEigenKey = key; pfAkt = key; }
+    pfWechsel(key);
+  }
+  function pfDieselbe() {
+    const alt = pfEigenKey;
+    if (alt !== null && alt !== '?') { const w = pfPers[alt] || []; PF_PERSON.forEach((id, i) => { if ($(id) && !$(id).value && w[i]) $(id).value = w[i]; }); pfGleich[alt] = pfAkt; }
+    pfEigenKey = pfAkt; pfEigenSetzen(); pfSchreibenWeg(); zeigePflege();
+  }
+  // Hinweis über dem Ergebnis, solange der Brief einer anderen Person offen ist (auch nach „Alles leeren“ und beim Öffnen der Kachel)
+  function pfFremdZeigen() {
+    let k = $('pf-fremd'); if (!pfFremd()) { if (k) k.remove(); return; }
+    if (k) return;
+    k = h('div', { class: 'card note', id: 'pf-fremd', role: 'note' }, h('p', { 'data-t': 'pf.r8.fremd', text: tA('pf.r8.fremd', 'Dieser Brief gehört wohl zu einer anderen Person: Versichertennummer oder Pflegekasse sind anders als beim vorigen Brief. Die eigene Einschätzung, der Name und das Alter der vorigen Person gelten hier deshalb nicht. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen.') }),
+      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', id: 'pf-fremd-aus', 'data-t': 'pf.r8.dieselbe', text: tA('pf.r8.dieselbe', 'Es ist dieselbe Person'), onclick: pfDieselbe })));
+    $('pf-form').insertAdjacentElement('beforebegin', k);
+  }
+  // Vergleich zweier Einschätzungen ohne Pflegegrad aus dem Check (setze übergibt ihn, eigene nicht)
+  const pfNurAntworten = (g) => JSON.stringify(g ? Object.keys(g).filter((k) => k !== 'pgBescheid' && k !== 'recht27').sort().map((k) => [k, g[k]]) : null);
+  function pfPersonenWeg() { pfAkt = null; pfEigenKey = null; eigenGanz = null; eigen = null; pfPers = {}; pfGleich = {}; pfFremdZeigen(); }
   let pfAusBrief = {}; // Kopfwerte des zuletzt gelesenen Briefs (nur im Speicher)
   // Fertiges Schreiben, Frist und Liste gehören zum vorigen Brief bzw. zu alten Werten: bei jedem Einlesen weg
   function pfSchreibenWeg() {
@@ -1633,20 +1675,20 @@ Ergebnis: Pflegegrad 2`;
   // Zweiter Brief in derselben Kachel (Prüfrunde 8 F5, 19.12.2026, Fehlerart „Rest des vorigen Briefs“, Test [pf-r8]). Ein neuer Bescheid bringt seinen
   // eigenen Pflegegrad und Zugangstag mit; ein Gutachten allein ergänzt den Bescheid davor. Eigener Text wird nie gelöscht (Nachprüfung #402, Fund 2):
   // Gehört der neue Bescheid wohl zu einem anderen Fall (andere Versichertennummer; ohne Nummer: andere Kasse und anderes Datum), verlieren die
-  // Karten nur den Haken, mit Hinweis. Karten ohne Text gehen weg. Ergebnis: true = anderer Fall mit stehen gebliebenem Text
+  // Karten nur den Haken, mit Hinweis. Karten ohne Text gehen weg. Ergebnis: 'anders' = anderer Fall, 'text' = dazu eigener Text stehen geblieben, '' = gleicher Fall
   const pfNorm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
   function pfBriefReste(t, istBescheid) {
     pfSchreibenWeg();
-    if (!istBescheid) return false;
+    if (!istBescheid) return '';
     // neuer Bescheid: Widerspruch ist wieder die Vorgabe. Blieb „Höherstufung“ stehen, hieß es „Keine Frist“ und das Bescheiddatum galt als Begutachtung
     $('pf-art-w').checked = true;
     $('pf-pgb').value = ''; $('pf-pgb').classList.remove('pp-erkannt'); if ($('pf-zugang')) $('pf-zugang').value = '';
     const b = BriefLesen.lies(t, 'pk') || {}, f = b.felder || {}, n = pfNorm;
     const anders = (id, neu) => !!n($(id).value) && !!n(neu) && n($(id).value) !== n(neu);
     const nummern = !!n($('pf-vnr').value) && !!n(f['pf-vnr']);
-    if (!(nummern ? anders('pf-vnr', f['pf-vnr']) : anders('pf-datum', b.datum) && anders('pf-kasse', f['pf-kasse']))) return false;
+    if (!(nummern ? anders('pf-vnr', f['pf-vnr']) : anders('pf-datum', b.datum) && anders('pf-kasse', f['pf-kasse']))) return '';
     for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { z.querySelector('.pw-mit').checked = false; z.dataset.auto = ''; } else z.remove(); }
-    return $('pf-wid-liste').children.length > 0;
+    return $('pf-wid-liste').children.length > 0 ? 'text' : 'anders';
   }
   $('pf-lesen').addEventListener('click', () => {
     const t = $('pf-text').value;
@@ -1656,8 +1698,12 @@ Ergebnis: Pflegegrad 2`;
     // Ein Gutachten (auch im Widerspruch) ohne Rechtsbehelfsbelehrung ist kein neuer Bescheid
     // Andere Versichertennummer: immer ein anderer Fall, auch wenn die Seite mit der Belehrung fehlt (zweite Nachprüfung #402, Fund 2)
     const nrAlt = pfNorm($('pf-vnr').value), nrNeu = typeof BriefLesen !== 'undefined' ? pfNorm(((BriefLesen.lies(t, 'pk') || {}).felder || {})['pf-vnr']) : '';
-    const istBescheid = (!!nrAlt && !!nrNeu && nrAlt !== nrNeu) || typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
-    const fremdText = pfBriefReste(t, istBescheid);
+    // Fehlt eine der Nummern: andere Kasse und anderes Datum, auch wenn nur das Gutachten gelesen wurde. „AOK Testland“ und „AOK Testland Pflegekasse“ sind gleich
+    const kopfNeu = typeof BriefLesen !== 'undefined' ? BriefLesen.lies(t, 'pk') || {} : {}, kAlt = pfNorm($('pf-kasse').value), kNeu = pfNorm((kopfNeu.felder || {})['pf-kasse']);
+    const kopfAnders = !(nrAlt && nrNeu) && !!kAlt && !!kNeu && !kAlt.includes(kNeu) && !kNeu.includes(kAlt) && !!$('pf-datum').value && !!kopfNeu.datum && $('pf-datum').value !== kopfNeu.datum;
+    const istBescheid = kopfAnders || (!!nrAlt && !!nrNeu && nrAlt !== nrNeu) || typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
+    const rest = pfBriefReste(t, istBescheid), fremdText = rest === 'text';
+    if (typeof BriefLesen !== 'undefined') pfPersonAus(t, rest, nrAlt, nrNeu);
     if (im.gefunden.length) { $('pf-4K').value = ''; $('pf-bk').checked = false; } // neues Gutachten: beide Angaben neu
     // Kopf (Pflegekasse, Nummer, Datum) noch gelb = ungeprüfter Rest des vorigen Briefs: merken, bevor erkFertig die Markierung löscht,
     // damit PruefpaketPflege.kopf ihn beim neuen Brief leert (Fund Mutationstest Abläufe 13.12.2026: der Rest blieb sonst im Schreiben stehen)
@@ -1707,6 +1753,9 @@ Ergebnis: Pflegegrad 2`;
   $('pf-leeren').addEventListener('click', () => { $('pf-recht').value = ''; pfImport = null; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false; pfVersScan = false; $('pf-vers-g').checked = true; $('pf-art-w').checked = true; zeigePfWer(); erkFertig('pf', false); if ($('pf-copy-msg')) $('pf-copy-msg').textContent = ''; $('pf-form').reset(); $('pf-form2').reset(); $('pf-text').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); for (const el of document.querySelectorAll('#pf-module input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }
     for (const id of ['pf-kasse', 'pf-datum', 'pf-vnr', 'pf-zugang']) if ($(id)) { $(id).value = ''; delete $(id).dataset.ok; }
     $('pf-wid-liste').replaceChildren(); pfSchreibenWeg(); pfAusBrief = {};
+    // zurück zur Person der eigenen Einschätzung; gehört die zu niemand Bekanntem, bleibt der Vergleich aus, bis sie zugeordnet ist
+    if (pfFremd()) { if (pfEigenKey !== '?') pfWechsel(pfEigenKey); else { pfWechsel('leer'); delete pfPers.leer; } }
+    for (const id of ['pf-alter', 'pf-monate']) $(id).value = '';
     zeigePfArt(); zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
@@ -1804,7 +1853,16 @@ Ergebnis: Pflegegrad 2`;
       // Höherstufung: Die eigenen Antworten sind kein Gutachten und kommen nie in dessen Felder (Prüfrunde 8 F2, 19.12.2026). Sie bleiben die eigene
       // Einschätzung; die Felder des letzten Gutachtens bleiben, wie sie sind (leer oder schon geprüft). Nur ein ungeprüfter Brief wird verworfen.
       if (art === 'hoeher') {
-        eigen = g; pfSchreibenWeg();
+        // Antrag für die Person der Einschätzung: Kopf, Gutachten und Karten eines fremden Briefs gehören nicht hinein
+        if (pfFremd()) {
+          for (const id of PF_KOPF.concat(['pf-zugang', 'pf-pgb', 'pf-recht', 'pf-text'])) if ($(id)) $(id).value = '';
+          $('pf-4K').value = '';
+          erkFertig('pf', false); pfM5Leeren(); setzePflege({ stufen: {}, m5: { '5.16': 0 }, inkontinenz: {}, bedarfskonstellation: false }); pfImport = null; pfM5Ok = true; pf16Offen = false; pfAusBrief = {};
+          $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren();
+          for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) z.querySelector('.pw-mit').checked = false; else z.remove(); }
+          if (pfEigenKey !== '?') pfWechsel(pfEigenKey); else { pfWechsel('leer'); pfAkt = null; pfEigenKey = null; }
+        }
+        eigenGanz = g; pfEigenSetzen(); pfSchreibenWeg();
         if (erkOffen.pf || (pfImport && !pfM5Ok)) { erkFertig('pf', false); pfM5Leeren(); setzePflege({ stufen: {}, m5: { '5.16': 0 }, inkontinenz: {}, bedarfskonstellation: false }); $('pf-4K').value = ''; $('pf-pgb').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); pfImport = null; pfM5Ok = true; pf16Offen = false; }
         unterartStand.pf = null;
         if (g.pgBescheid != null && g.pgBescheid !== '') $('pf-pgb').value = g.pgBescheid;
@@ -1824,7 +1882,10 @@ Ergebnis: Pflegegrad 2`;
       if (art && $('pf-wid-mehr')) $('pf-wid-mehr').open = true; // aus der Einschätzung mit gewählter Art: Schreiben gleich offen
     },
     eigene(g) {
-      eigen = g || null;
+      // Die App übergibt die gespeicherte Einschätzung bei jedem Öffnen. Neu oder geändert, während der Brief einer anderen Person offen ist: Zuordnung unbekannt
+      const neu = !!g && pfNurAntworten(g) !== pfNurAntworten(eigenGanz);
+      if (neu && pfFremd()) pfEigenKey = eigenGanz ? '?' : pfAkt;
+      eigenGanz = g || null; pfEigenSetzen();
       // Alter aus der Einschätzung übernehmen, wenn noch keins eingetragen ist (UX-Audit D #3)
       if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && !$('pf-alter').value) $('pf-alter').value = eigen.alterJahre;
       if (eigen && eigen.alterMonate != null && eigen.alterMonate !== '' && !$('pf-monate').value) $('pf-monate').value = eigen.alterMonate;
@@ -2489,7 +2550,7 @@ Ergebnis: Pflegegrad 2`;
     $('wg-mitglieder').replaceChildren(); wgZeile();
     $('kz-kinder').replaceChildren();
     $('nk-posten').replaceChildren(); nkZeile();
-    eigen = null; pfImport = null; pfAusBrief = {}; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false;
+    pfPersonenWeg(); pfImport = null; pfAusBrief = {}; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false;
     for (const k of Object.keys(ohneRbbStand)) delete ohneRbbStand[k];
     // Art des vorigen Briefs (Widerspruchsbescheid → Klage, Aufhebung/Rückforderung) darf nicht am nächsten Brief hängen bleiben (Prüfer #364,
     // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf)
