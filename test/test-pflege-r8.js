@@ -93,6 +93,20 @@ async function ohneGutachten(profi) {
   }
   ck(`2/3 ${n}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close();
 }
+// ---- Nachprüfung #402, Fund 1: Karte mit eigenem Text, Gutachten danach ergänzt ----
+async function veralteteKarte() {
+  const s = await app(true); eigene(s, EIG({ m5: { '5.1': { tag: 3 } }, inkontinenz: { harn: true } })); fuell(s, Z()); K.tippe(s, 'pf-datum', '2026-12-10');
+  const karte = (id) => s.$('pf-wid-liste').querySelector(`[data-id="${id}"]`);
+  karte('5.1').querySelector('textarea').value = 'Morgens und abends Tabletten.';
+  ck('1b: vorher „keine Hilfe“ im Schreiben', /im Gutachten keine Hilfe, tatsächlich 2- bis 3-mal am Tag/.test(schreiben(s)));
+  s.$('pf-5.1-tag').value = '2'; K.fire(s, s.$('pf-form2'), 'input');
+  ck('1b: Gutachten ergänzt → Text bleibt auf der Seite mit aktuellem Wert, nicht mehr im Schreiben', !!karte('5.1') && /2-mal am Tag/.test(txt(karte('5.1').querySelector('.pw-ist'))) && !/5\.1 |Tabletten/.test(schreiben(s)), schreiben(s).slice(300, 900));
+  s.$('pf-5.1-tag').value = '1'; K.fire(s, s.$('pf-form2'), 'input');
+  ck('1b: wieder niedriger → aktueller Wert im Schreiben', /im Gutachten 1-mal am Tag, tatsächlich 2- bis 3-mal am Tag\. Morgens/.test(schreiben(s)), schreiben(s).slice(300, 900));
+  for (const k of P.KRITERIEN) s.$('pf-' + k.id).value = ''; s.$('pf-5.1-tag').value = ''; haken(s, 'pf-art-h'); haken(s, 'pf-art-w');
+  ck('1b: Gutachten ganz leer → nie „im Gutachten nicht eingetragen“ oder „keine Hilfe“', !/im Gutachten (nicht eingetragen|keine Hilfe)/.test(schreiben(s)), schreiben(s).slice(300, 900));
+  s.w.close();
+}
 // ---- 5 und 6: zweiter Brief, Datum ----
 const ABLEHNUNG = 'AOK Testland Pflegekasse\nVersichertennummer Z111111111\nDatum 15.12.2026\n\nBescheid: Ablehnung von Leistungen der Pflegeversicherung\nSehr geehrte Damen und Herren,\nIhren Antrag auf Leistungen der Pflegeversicherung lehnen wir ab. Eine Pflegebedürftigkeit liegt nach dem Gutachten des Medizinischen Dienstes nicht vor.\nRechtsbehelfsbelehrung\nGegen diesen Bescheid können Sie innerhalb eines Monats Widerspruch erheben.';
 async function zweiterBrief(profi) {
@@ -106,7 +120,13 @@ async function zweiterBrief(profi) {
   ck(`5 ${n} Gegenprobe: derselbe Brief noch einmal → eigener Text bleibt, altes Schreiben ist weg`, [...s.$('pf-wid-liste').querySelectorAll('textarea')].some((t) => t.value === 'Text zum ersten Bescheid') && s.$('pf-wid-text').hidden && s.$('pf-ber').hidden);
   bestaetigen(s); schreiben(s);
   await brief(s, ABLEHNUNG);
-  ck(`5 ${n}: Bescheid einer anderen Kasse ohne Pflegegrad → Pflegegrad, Schreiben, Frist, Liste und Karten des ersten weg`, s.$('pf-pgb').value === '' && s.$('pf-wid-text').hidden && s.$('pf-wid-text').value === '' && txt(s.$('pf-frist')) === '' && s.$('pf-ber').hidden && ![...s.$('pf-wid-liste').querySelectorAll('textarea')].some((t) => t.value) && s.$('pf-datum').value === '2026-12-15' && !/X999999999/.test(s.$('pf-vnr').value), [s.$('pf-pgb').value, s.$('pf-datum').value, s.$('pf-vnr').value, txt(s.$('pf-frist'))]);
+  ck(`5 ${n}: Bescheid einer anderen Kasse ohne Pflegegrad → Pflegegrad, Schreiben, Frist, Liste und Karten des ersten weg`, s.$('pf-pgb').value === '' && s.$('pf-wid-text').hidden && s.$('pf-wid-text').value === '' && txt(s.$('pf-frist')) === '' && s.$('pf-ber').hidden && s.$('pf-datum').value === '2026-12-15' && !/X999999999/.test(s.$('pf-vnr').value), [s.$('pf-pgb').value, s.$('pf-datum').value, s.$('pf-vnr').value, txt(s.$('pf-frist'))]);
+  const karte1 = () => [...s.$('pf-wid-liste').children].find((z) => z.querySelector('textarea').value === 'Text zum ersten Bescheid');
+  ck(`5 ${n}: eigener Text bleibt, aber ohne Haken und mit Hinweis; nicht im neuen Schreiben`, !!karte1() && !karte1().querySelector('.pw-mit').checked && /anderen Fall/.test(txt(s.$('pf-gegen'))) && (bestaetigen(s), !/Text zum ersten Bescheid/.test(schreiben(s))), [!!karte1(), txt(s.$('pf-gegen')).slice(0, 200)]);
+  // gleiche Versichertennummer, anderes Datum, Kasse anders geschrieben: gleicher Fall, Text und Haken bleiben
+  karte1().querySelector('.pw-mit').checked = true;
+  await brief(s, ABLEHNUNG.replace('15.12.2026', '17.12.2026').replace('AOK Testland Pflegekasse', 'AOK Testland'));
+  ck(`5 ${n} Gegenprobe: gleiche Nummer, Kasse anders gelesen → Text und Haken bleiben`, !!karte1() && karte1().querySelector('.pw-mit').checked);
   s.w.close();
   if (profi) return;
   const a = await app(false); await brief(a, brieftext('10.12.2026')); bestaetigen(a);
@@ -151,9 +171,13 @@ function einlesen() {
   ck('8: „nicht täglich, selten“ ist nicht „täglich“', I.lies('3.2 Nächtliche Unruhe nicht täglich, selten', P).stufen['3.2'] === 1);
   ck('8 Gegenprobe: einzelne Stufe wird weiter gelesen', P.SKALA.sel.stufen.every((x, i) => st(x) === i) && st('überw. unselbständig') === 2);
   const pg = (t) => I.lies(t, P);
-  for (const [t, unklar] of [['Höherstufung in Pflegegrad 3 beantragt. Wir bewilligen Pflegegrad 2.', '2,3'], ['Die Voraussetzungen für den Pflegegrad 1 sind nicht erfüllt.', '1'], ['Pflegegrad 2 auf 3 erhöht.', '2,3'], ['Der Bescheid über Pflegegrad 3 wird aufgehoben, jetzt Pflegegrad 2.', '2,3'], ['Es liegt kein Pflegegrad 2 vor.', '2']]) {
+  for (const [t, unklar] of [['Höherstufung in Pflegegrad 3 beantragt. Wir bewilligen Pflegegrad 2.', '2,3'], ['Die Voraussetzungen für den Pflegegrad 1 sind nicht erfüllt.', '1'], ['Pflegegrad 2 auf 3 erhöht.', '2,3'], ['Der Bescheid über Pflegegrad 3 wird aufgehoben, jetzt Pflegegrad 2.', '2,3'], ['Es liegt kein Pflegegrad 2 vor.', '2'],
+    ...['Ihren Antrag auf Einstufung in Pflegegrad 3 lehnen wir ab.', 'Die Zuerkennung von Pflegegrad 3 müssen wir leider ablehnen.', 'Leistungen nach Pflegegrad 3 lehnen wir ab.', 'Pflegegrad 3 können wir nicht gewähren.', 'Der Pflegegrad 3 kann nicht anerkannt werden.', 'Ein Anspruch nach Pflegegrad 3 besteht nicht.', 'Für den Pflegegrad 3 sind mindestens 47,5 Punkte erforderlich. Sie erreichen 10,00 Punkte.', 'Pflegegrad 3 gibt es ab 47,5 Punkten.', 'Wir lehnen Ihren Antrag ab. Beantragt: Pflegegrad 3', 'Pflegegrad 3 ab dem 1. Januar 2027 lehnen wir ab.'].map((x) => [x, '3'])]) {
     const r = pg(t); ck(`9: „${t}“ → leer und nachfragen`, r.pgBescheid === null && r.pgUnklar.join() === unklar, [r.pgBescheid, r.pgUnklar]); }
   ck('9 Gegenprobe: eindeutiger oder angekreuzter Pflegegrad wird gelesen', pg('Wir bewilligen Ihnen Pflegegrad 2. Ergebnis: Pflegegrad 2').pgBescheid === 2 && pg('☐ Pflegegrad 1 ☒ Pflegegrad 3 ☐ Pflegegrad 4').pgBescheid === 3 && pg('Kein Grad genannt').pgUnklar.length === 0);
+  ck('9 Gegenprobe: Kästchen hinter dem Wort', pg('Pflegegrad 1 ☐ Pflegegrad 2 ☒ Pflegegrad 3 ☐').pgBescheid === 2 && pg('Pflegegrad 1 [ ] Pflegegrad 2 [x] Pflegegrad 3 [ ]').pgBescheid === 2 && pg('[ ] Pflegegrad 1 [x] Pflegegrad 2 [ ] Pflegegrad 3').pgBescheid === 2);
+  { const l = ['Sie erfüllen die Voraussetzungen des Pflegegrades 3.', 'Die Voraussetzungen für den Pflegegrad 3 sind erfüllt.', 'Es bleibt bei Pflegegrad 3, die Höherstufung wird abgelehnt.', 'Ab dem 1. Januar 2027 erhalten Sie Leistungen nach Pflegegrad 3.', 'Festgestellter Pflegegrad: 3', 'Sie haben Pflegegrad 3. Das Pflegegeld wird nicht rückwirkend gezahlt.'].filter((x) => pg(x).pgBescheid !== 3); ck('9 Gegenprobe: übliche Bescheid-Sätze werden gelesen', !l.length, l); }
+  ck('8 Gegenprobe: Freitext nach der Bewertung, einzelnes Kreuz', st('überwiegend selbständig. Dreht sich selbständig, braucht Hilfe') === 1 && st('☒ überwiegend unselbständig') === 2 && st('☐ überwiegend unselbständig') === undefined);
 }
 async function mehrdeutig() {
   const s = await app(true); await brief(s, brieftext('10.12.2026').replace('nach dem Gutachten', 'Sie haben die Höherstufung in Pflegegrad 3 beantragt. Nach dem Gutachten'));
@@ -166,6 +190,6 @@ async function mehrdeutig() {
 (async () => {
   einlesen();
   for (const profi of [false, true]) { const s = await app(profi); if (!profi) { await spannen(s); await kinder(s); } s.$('pf-leeren').click(); await modul23(s, profi); ck(`Teil ${profi ? 'Profi' : 'privat'}: keine Skriptfehler`, !s.errors.length, s.errors.slice(0, 2)); s.w.close(); await ohneGutachten(profi); await zweiterBrief(profi); }
-  await mehrdeutig();
+  await veralteteKarte(); await mehrdeutig();
   ende();
 })().catch((e) => { console.log('FAIL [pf-r8] Abbruch: ' + (e && e.stack)); process.exit(1); });

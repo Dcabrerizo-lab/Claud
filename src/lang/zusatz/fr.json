@@ -301,5 +301,6 @@
   "pf.r8.bkHinweis": "Le Pflegegrad 5 est aussi possible avec moins de points si l’expertise mentionne une « besondere Bedarfskonstellation » (besoins particuliers). Si c’est le cas, cocher la case ci-dessus.",
   "pf.r8.k4Fehlt": "Choisir ci-dessus si l’expertise indique « ja » (oui) au numéro 4.K (ou 4.4.0). Le Pflegegrad en dépend. SoLo n’affiche un résultat qu’ensuite.",
   "pf.r8.hochOhne": "Rien n’est encore saisi de la dernière expertise (Gutachten). Ci-dessous figurent les réponses de la propre évaluation. Cocher seulement ce qui s’est aggravé depuis la dernière expertise.",
-  "pf.r8.pgUnklar": "Le Pflegegrad n’est pas clair dans le texte (mentionné : {grade}). Merci de saisir soi-même le Pflegegrad accordé, tel qu’il figure dans la décision (Bescheid)."
+  "pf.r8.pgUnklar": "Le Pflegegrad n’est pas clair dans le texte (mentionné : {grade}). Merci de saisir soi-même le Pflegegrad accordé, tel qu’il figure dans la décision (Bescheid).",
+  "pf.r8.karten": "La nouvelle lettre concerne sans doute un autre dossier. Les textes déjà écrits sont encore ci-dessous, mais ne sont plus cochés. Cocher seulement ce qui correspond à cette lettre."
 }

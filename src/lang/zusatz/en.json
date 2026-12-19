@@ -301,5 +301,6 @@
   "pf.r8.bkHinweis": "Pflegegrad 5 is also possible with fewer points if the report mentions a “besondere Bedarfskonstellation” (special care needs). If so, please tick the box above.",
   "pf.r8.k4Fehlt": "Please choose above whether the report says “ja” (yes) at number 4.K (or 4.4.0). The Pflegegrad depends on it. Only then will SoLo show a result.",
   "pf.r8.hochOhne": "Nothing has been entered from the last report (Gutachten) yet. Below are the answers from your own assessment. Please tick only what has become worse since the last assessment visit.",
-  "pf.r8.pgUnklar": "The Pflegegrad in the text is not clear (mentioned: {grade}). Please enter the Pflegegrad that was granted yourself, as stated in the decision (Bescheid)."
+  "pf.r8.pgUnklar": "The Pflegegrad in the text is not clear (mentioned: {grade}). Please enter the Pflegegrad that was granted yourself, as stated in the decision (Bescheid).",
+  "pf.r8.karten": "The new letter probably belongs to a different case. The texts you wrote are still below, but unticked. Please tick only what fits this letter."
 }

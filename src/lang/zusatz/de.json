@@ -301,5 +301,6 @@
   "pf.r8.bkHinweis": "Pflegegrad 5 gibt es auch mit weniger Punkten, wenn im Gutachten eine „besondere Bedarfskonstellation“ steht. Trifft das zu, bitte oben ankreuzen.",
   "pf.r8.k4Fehlt": "Bitte oben auswählen, ob im Gutachten bei Nummer 4.K (oder 4.4.0) „ja“ steht. Davon hängt der Pflegegrad ab. Erst danach zeigt SoLo ein Ergebnis.",
   "pf.r8.hochOhne": "Aus dem letzten Gutachten ist noch nichts eingetragen. Unten stehen die Antworten aus der eigenen Einschätzung. Bitte nur ankreuzen, was seit der letzten Begutachtung schlimmer geworden ist.",
-  "pf.r8.pgUnklar": "Der Pflegegrad im Text ist nicht eindeutig (genannt: {grade}). Bitte den festgestellten Pflegegrad selbst aus dem Bescheid eintragen."
+  "pf.r8.pgUnklar": "Der Pflegegrad im Text ist nicht eindeutig (genannt: {grade}). Bitte den festgestellten Pflegegrad selbst aus dem Bescheid eintragen.",
+  "pf.r8.karten": "Der neue Brief gehört wohl zu einem anderen Fall. Die eigenen Texte unten stehen noch da, aber ohne Haken. Bitte nur ankreuzen, was zu diesem Brief passt."
 }

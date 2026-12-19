@@ -334,14 +334,16 @@ var Statistik = (function () {
       return lesenP.then(function (txt) {
         var o; try { o = ausDatei(txt); } catch (e) { fehlerListe.push(['st.f.datei', name]); return null; }
         if (o.g === eigenG) { fehlerListe.push(['st.f.eigen', name]); return null; }
-        // Neuere Datei desselben Geräts ersetzt die ältere (Prüfrunde 8, Zusatzrunde 19.12.2026, Test [stat-neuer]): vorher blieb die ältere stehen und
-        // die neuen Monate fehlten in der Summe. Monate, die nur in der älteren stehen, bleiben. Gleiche oder ältere Datei: „schon eingelesen“.
-        var alt = fremdeDateien.filter(function (x) { return x.g === o.g; })[0], zahl = function (m) { return Object.keys(m).reduce(function (a, k) { return Object.keys(m[k]).reduce(function (b, c) { return b + m[k][c]; }, a); }, 0); };
+        // Zweite Datei desselben Geräts (Prüfrunde 8, 19.12.2026, Test [stat-neuer]): Zähler steigen nur. Deshalb gilt je Monat und Code der höhere Wert,
+        // gleich in welcher Reihenfolge; nie doppelt gezählt. Vorher blieb die ältere Datei stehen und neue Monate fehlten. Bringt sie nichts Neues: „schon eingelesen“.
+        var alt = fremdeDateien.filter(function (x) { return x.g === o.g; })[0], mehr = false;
         if (alt) {
-          if (!(o.stand > alt.stand || (o.stand === alt.stand && zahl(o.m) > zahl(alt.m)))) { fehlerListe.push(['st.f.doppelt', name]); return null; }
-          alt.m = Object.assign({}, alt.m, o.m); alt.stand = o.stand; alt.name = name; return o;
+          var m = JSON.parse(JSON.stringify(alt.m));
+          Object.keys(o.m).forEach(function (k) { m[k] = m[k] || {}; Object.keys(o.m[k]).forEach(function (c) { if (o.m[k][c] > (m[k][c] || 0)) { m[k][c] = o.m[k][c]; mehr = true; } }); });
+          if (!mehr) { fehlerListe.push(['st.f.doppelt', name]); return null; }
+          alt.m = m; alt.name = name; return o;
         }
-        fremdeDateien.push({ g: o.g, name: name, stand: o.stand, m: o.m }); return o;
+        fremdeDateien.push({ g: o.g, name: name, m: o.m }); return o;
       }, function () { fehlerListe.push(['st.f.datei', name]); return null; });
     })).then(function () {
       zeichnen();

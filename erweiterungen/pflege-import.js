@@ -52,6 +52,7 @@ const PflegeImport = (function () {
     if (!w.some((x) => x.length)) return boxen.length > 1 ? null : undefined;
     // Wort nach dem Kästchen oder Wort vor dem Kästchen; jedes Kästchen braucht genau eine eigene Stufe
     const worte = !w[0].length ? w.slice(1) : !w[w.length - 1].length ? w.slice(0, -1) : null;
+    if (boxen.length === 1 && boxen[0] && !w[0].length && w[1].length === 1) return w[1][0]; // nur die angekreuzte Stufe gelesen
     if (!worte || boxen.length < 2 || boxen.filter(Boolean).length !== 1 || worte.some((x) => x.length !== 1) || new Set(worte.map((x) => x[0])).size !== worte.length) return null;
     return worte[boxen.indexOf(true)][0];
   }
@@ -62,6 +63,8 @@ const PflegeImport = (function () {
     nach = nach.replace(/\([^)]*\)?/g, ' ').replace(/\bnicht taglich\b/g, ' ');
     // Stehen mehrere verschiedene Stufen da oder ist die Stufe verneint („nicht selbständig möglich“), ist es keine Bewertung: nie die erste nehmen
     // (Prüfrunde 8 F8, 19.12.2026, Fehlerart „Formular mit allen Stufen gelesen als selbständig“). Test [pf-r8]
+    // Freitext nach der Bewertung („überwiegend selbständig. Dreht sich selbständig, …“): es zählt der erste Satz, wenn er genau eine Stufe nennt
+    const satz1 = nach.split(/[.;](?:\s|$)/)[0]; if (satz1 !== nach) { const e = stufenWoerter(satz1, k, Pflege); if (!e.nein && e.stufen.length === 1) nach = satz1; }
     const alle = stufenWoerter(nach, k, Pflege);
     if (alle.nein || alle.stufen.length > 1) return null;
     // Mehrere einzelne Ziffern („0 1 2 3“): leere Formularzeile, die Wörter danach gehören zur nächsten Spaltenüberschrift
@@ -258,23 +261,30 @@ const PflegeImport = (function () {
     return gut.length === 1 && w.size === 1 ? gut[0] : null;
   }
 
-  // Festgestellter Pflegegrad aus dem Bescheid. Nie den erstbesten nehmen (Prüfrunde 8 F9, 19.12.2026): „Höherstufung in Pflegegrad 3 beantragt …
-  // Wir bewilligen Pflegegrad 2“, „Pflegegrad 2 auf 3 erhöht“, „Voraussetzungen für den Pflegegrad 1 nicht erfüllt“. Verschiedene Grade, ein
-  // beantragter, abgelehnter oder aufgehobener Grad → leer und unklar (Liste der genannten Grade), der Nutzer trägt ihn ein. Test [pf-r8]
-  // Leere Ankreuzzeile („☐ Pflegegrad 3“) zählt nicht; ein angekreuzter Grad geht vor. (ohne Lookbehind, Safari erst ab 16.4)
-  function pflegegradAus(t) {
-    const grade = new Set(), kreuz = new Set(); let zweifel = false, m;
+  // Festgestellter Pflegegrad aus dem Bescheid. Nie den erstbesten nehmen (Prüfrunde 8 F9, 19.12.2026, Nachprüfung #402 Fund 3): Verschiedene Grade im
+  // Text → leer und unklar (der Nutzer trägt ihn ein). Ein einziger Grad zählt, wenn ein Satz ihn feststellt (bewilligt, festgestellt, erhalten …)
+  // und nichts dagegen spricht; steht er nur in einem ablehnenden, verneinten oder bedingten Satz oder lehnt der Brief etwas ab → leer. Test [pf-r8]
+  // Ankreuzzeile: Kästchen vor oder nach dem Wort, der angekreuzte Grad geht vor, leere zählen nicht. (ohne Lookbehind, Safari erst ab 16.4)
+  function pflegegradAus(roh) {
+    const t = roh.replace(/\[\s*([x✓✔]?)\s*\]/g, (a, x) => (x ? ' ☒ ' : ' ☐ ')).replace(/(\d)\.\s(?=(?:januar|februar|marz|april|mai|juni|juli|august|september|oktober|november|dezember|\d))/g, '$1 ');
+    const grade = new Set(), kreuz = new Set(); let gut = false, gegen = false, m, hinter = null;
     const re = /pflegegrad(?:es|s)?\s*:?\s*([1-5])\b(?:\s*(?:auf|zu|in|nach|→|->)\s*(?:den\s*)?(?:pflegegrad\s*)?([1-5])\b)?/g;
+    const box = (x) => (x && AN.includes(x) ? 1 : x && AUS.includes(x) ? 0 : null);
     while ((m = re.exec(t))) {
-      const vor = t.slice(Math.max(0, m.index - 90), m.index), nach = t.slice(re.lastIndex, re.lastIndex + 90).split(/[.;!?](?:\s|$)/)[0];
-      if (/(?:[☐□▢◻]|\[\s*\])\s*$/.test(vor)) continue;
-      if (/(?:[☒☑⊠■▣✗✘✓✔]|\[\s*[x✓✔]\s*\])\s*$/.test(vor)) kreuz.add(+m[1]);
+      const vorT = t.slice(0, m.index), nachT = t.slice(re.lastIndex), v = box(vorT.trim().slice(-1)), n = box(nachT.trim().charAt(0));
+      if (hinter === null && (v !== null || n !== null)) hinter = v === null; // steht vor dem ersten Grad kein Kästchen, gehören die Kästchen dahinter
+      const b = hinter === null ? null : hinter ? n : v;
+      if (b === 0) continue;
+      if (b === 1) kreuz.add(+m[1]);
       grade.add(+m[1]); if (m[2]) grade.add(+m[2]);
-      if (/\b(?:kein(?:e|en|er)?|antrag auf|beantrag\w*|hoherstufung (?:in|auf|nach)|voraussetzungen (?:fur|des))\s*(?:(?:den|einen|des)\s*)?$/.test(vor)
-        || /\b(?:nicht (?:mehr )?(?:erfullt|vor|erreicht|zuerkannt|bewilligt|festgestellt|gegeben)|abgelehnt|abzulehnen|aufgehoben|beantragt)\b/.test(nach)) zweifel = true;
+      const satz = vorT.split(/[.;!?](?:\s|$)/).pop() + m[0] + nachT.split(/[.;!?](?:\s|$)/)[0];
+      if (/\bbleibt (?:es )?bei (?:dem |ihrem )?pflegegrad/.test(satz)) { gut = true; continue; }
+      const nein = /\b(?:nicht|kein(?:e|en|er|em)?|ohne|lehn\w*|ablehn\w*|abgelehnt|abzulehnen|beantrag\w*|antrag auf|aufgehoben|aufzuheben|mindestens|erforderlich|erst ab|notwendig|widerspruch)\b|\bab \d+(?:[.,]\d+)? (?:gesamt)?punkt/.test(satz);
+      if (nein) gegen = true;
+      else if (/bewillig|festgestellt|feststell|erhalten|erhalt\b|\bgilt\b|ergebnis|eingestuft|einstuf|zugeordnet|anerkannt|zuerkannt|erfullen|erfullt|liegt vor|liegen vor|haben sie|besteht\b|entspricht/.test(satz)) gut = true;
     }
     if (kreuz.size === 1) return { pg: [...kreuz][0], unklar: [] };
-    if (grade.size === 1 && !zweifel) return { pg: [...grade][0], unklar: [] };
+    if (grade.size === 1 && !kreuz.size && (gut || (!gegen && !/\b(?:lehnen wir|lehnt|ablehnen|abgelehnt|abzulehnen|ablehnung)\b/.test(t)))) return { pg: [...grade][0], unklar: [] };
     return { pg: null, unklar: [...grade].sort() };
   }
 

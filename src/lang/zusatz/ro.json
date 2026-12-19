@@ -301,5 +301,6 @@
   "pf.r8.bkHinweis": "Pflegegrad 5 este posibil și cu mai puține puncte, dacă expertiza menționează o „besondere Bedarfskonstellation” (nevoi speciale). Dacă este cazul, trebuie bifat mai sus.",
   "pf.r8.k4Fehlt": "Trebuie ales mai sus dacă în expertiză scrie „ja” (da) la numărul 4.K (sau 4.4.0). De aceasta depinde Pflegegrad. Abia apoi SoLo arată un rezultat.",
   "pf.r8.hochOhne": "Din ultima expertiză (Gutachten) nu este introdus încă nimic. Mai jos sunt răspunsurile din evaluarea proprie. Trebuie bifat numai ce s-a înrăutățit de la ultima evaluare.",
-  "pf.r8.pgUnklar": "Pflegegrad nu este clar în text (menționat: {grade}). Pflegegrad stabilit trebuie introdus manual, din decizie (Bescheid)."
+  "pf.r8.pgUnklar": "Pflegegrad nu este clar în text (menționat: {grade}). Pflegegrad stabilit trebuie introdus manual, din decizie (Bescheid).",
+  "pf.r8.karten": "Scrisoarea nouă aparține probabil altui caz. Textele scrise sunt încă mai jos, dar nebifate. Trebuie bifat numai ce se potrivește cu această scrisoare."
 }

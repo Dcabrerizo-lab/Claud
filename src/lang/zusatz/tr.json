@@ -301,5 +301,6 @@
   "pf.r8.bkHinweis": "Raporda “besondere Bedarfskonstellation” (özel bakım ihtiyacı) yazıyorsa Pflegegrad 5 daha az puanla da mümkündür. Durum böyleyse lütfen yukarıda işaretleyin.",
   "pf.r8.k4Fehlt": "Lütfen yukarıda, raporda 4.K (veya 4.4.0) numarasında “ja” (evet) yazıp yazmadığını seçin. Pflegegrad buna bağlıdır. SoLo ancak bundan sonra sonuç gösterir.",
   "pf.r8.hochOhne": "Son rapordan (Gutachten) henüz hiçbir şey girilmedi. Aşağıda kendi değerlendirmesindeki cevaplar var. Lütfen yalnızca son incelemeden beri kötüleşenleri işaretleyin.",
-  "pf.r8.pgUnklar": "Metindeki Pflegegrad açık değil (geçenler: {grade}). Lütfen tespit edilen Pflegegrad’ı karardan (Bescheid) kendiniz girin."
+  "pf.r8.pgUnklar": "Metindeki Pflegegrad açık değil (geçenler: {grade}). Lütfen tespit edilen Pflegegrad’ı karardan (Bescheid) kendiniz girin.",
+  "pf.r8.karten": "Yeni mektup büyük olasılıkla başka bir dosyaya ait. Yazılan metinler aşağıda duruyor, ancak işaretli değil. Lütfen yalnızca bu mektuba uyanları işaretleyin."
 }
