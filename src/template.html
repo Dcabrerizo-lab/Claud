@@ -1948,8 +1948,13 @@
   html.design-weich:not(.ber-an) #dwStart { display: block; }
   html.design-weich:not(.ber-an) #v-start > #h-start { display: none; }
   html.design-weich:not(.ber-an) .app[data-ansicht="start"] .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
-  .dw-kopf { display: flex; align-items: center; gap: 8px; margin: 4px 0 16px; }
-  .dw-hallo { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--fs-xxl); line-height: 1.2; overflow-wrap: anywhere; }
+  /* Das Grußwort bleibt immer ganz (Issue #383, ru „Здравствуйте“ bei 360 px): min-width = längstes Wort; passt es nicht neben die Knöpfe,
+     rutschen diese in die nächste Zeile. Große Schrift höchstens 12 % der Bildschirmbreite. Test: test/test-begruessung-browser.js */
+  .dw-kopf { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; margin: 4px 0 16px; }
+  .dw-hallo { flex: 1; min-width: min-content; margin: 0; font-family: var(--font-display); font-size: min(var(--fs-xxl), 12vw); line-height: 1.2; overflow-wrap: break-word; }
+  /* Russisch: langer Gruß, darum auf dem Handy „Hilfe“ nur als Zeichen (wie im Kopf der anderen Seiten); Text bleibt für Vorleseprogramme */
+  @media (max-width: 479px) { html[lang="ru"] .dw-kopf .hilfe-knopf { width: 48px; padding: 0; }
+    html[lang="ru"] .dw-kopf .hilfe-t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; } }
   .dw-kopf .hilfe-knopf { border: 0; background: var(--surface); box-shadow: var(--shadow); border-radius: 999px; }
   .dw-zahnrad { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); cursor: pointer; }
   .dw-zahnrad svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
