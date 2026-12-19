@@ -234,6 +234,7 @@ async function zweitePerson(profi) {
     const a = await start(); await lesen(a, 'X999999999', '10.12.2026'); name(a, 'Erna'); await lesen(a, 'Y123456789', '12.12.2026'); name(a, 'Karl'); a.$('pf-alter').value = '40';
     await lesen(a, 'Z111111111', '14.12.2026'); ck(`11 ${n}: A→B→C: C ohne Namen und Alter von A und B`, !/Erna|Karl|1\.3 /.test(alles(a)) && a.$('pf-alter').value === '');
     await lesen(a, 'X999999999', '10.12.2026'); ck(`11 ${n}: zurück zu A: Erna mit ihren Gründen, kein Karl`, /Erna/.test(schreiben(a)) && !/Karl/.test(schreiben(a)) && /1\.3 /.test(alles(a)) && !a.$('pf-fremd') && a.$('pf-alter').value === '82');
+    a.w.PruefpaketPflege.setze(Object.assign({ pgBescheid: 2 }, eig), 'hoeher'); await lesen(a, 'Y123456789', '12.12.2026'); eigene(a, eig); await lesen(a, 'X999999999', '10.12.2026'); ck(`11 ${n}: Höherstufung für A, B, Kachel neu geöffnet, A → kein Fehlalarm`, !a.$('pf-fremd') && /Erna/.test(schreiben(a)));
     await lesen(a, 'Y123456789', '12.12.2026'); ck(`11 ${n}: wieder B: Karl, 40, ohne Gründe von A`, /Karl/.test(schreiben(a)) && !/Erna|1\.3 /.test(alles(a)) && a.$('pf-alter').value === '40');
     // Höherstufung aus der Einschätzung, während B offen ist: Antrag nur für A
     a.w.PruefpaketPflege.setze(Object.assign({ pgBescheid: 2 }, eig), 'hoeher'); const w2 = schreiben(a);
@@ -241,6 +242,11 @@ async function zweitePerson(profi) {
   { // erster Brief ohne lesbare Nummer, zweiter von anderer Kasse mit Nummer
     const a = await start(); await lesen(a, '', '', brieftext('10.12.2026').replace(/Versichertennummer[^\n]*\n/g, '')); name(a, 'Erna'); const nr = a.$('pf-vnr').value;
     await lesen(a, '', '', ABLEHNUNG); ck(`11 ${n}: erster Brief ohne Nummer, dann andere Kasse → fremd, nichts von Erna`, nr === '' && !!a.$('pf-fremd') && !/Erna|1\.3 /.test(alles(a)), [nr, alles(a).slice(0, 300)]); a.w.close(); }
+  { // nur das Gutachten einer anderen Kasse (ohne Belehrung), eine der Nummern fehlt
+    const ohneNr = (t) => t.replace(/Versichertennummer[^\n]*\n/g, ''), nurG = (t) => t.replace(/Rechtsbehelfsbelehrung[\s\S]*?einzulegen\./, '').replace(/Muster-Pflegekasse/g, 'Techniker Pflegekasse').replace(/Muster-Krankenkasse/g, 'Techniker Krankenkasse');
+    for (const [was, x, y] of [['A ohne Nummer', ohneNr(brieftext('10.12.2026')), nurG(dritt('Y123456789', '12.12.2026'))], ['B ohne Nummer', brieftext('10.12.2026'), ohneNr(nurG(brieftext('12.12.2026')))]]) {
+      const a = await start(); await lesen(a, '', '', x); name(a, 'Erna'); await lesen(a, '', '', y);
+      ck(`11 ${n}: ${was}, zweites nur Gutachten einer anderen Kasse → fremd, nichts von Erna`, !!a.$('pf-fremd') && !/Erna|1\.3 /.test(alles(a)), alles(a).slice(0, 300)); a.w.close(); } }
   { // erster Brief ohne Nummer, dann derselbe Fall mit Nummer: gleiche Person
     const a = await start(); await lesen(a, '', '', brieftext('10.12.2026').replace(/Versichertennummer[^\n]*\n/g, '')); name(a, 'Erna');
     await lesen(a, 'X999999999', '10.12.2026'); ck(`11 ${n} Gegenprobe: Nummer erst im zweiten Brief lesbar → dieselbe Person`, !a.$('pf-fremd') && /Erna/.test(schreiben(a)) && /1\.3 /.test(alles(a))); a.w.close(); }

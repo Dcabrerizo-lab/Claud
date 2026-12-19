@@ -1626,7 +1626,7 @@ Ergebnis: Pflegegrad 2`;
   }
   const PF_KOPF = ['pf-kasse', 'pf-vnr', 'pf-datum'];
   // Angaben je Person getrennt (Abschlussrunde 8, 19.12.2026, Fehlerart „Angaben der vorigen Person im neuen Schreiben“, Test [pf-r8] Teil 11).
-  // Schlüssel = Versichertennummer („nr:…“), ohne Nummer Kasse und Datum („x:…“). Name und Alter liegen je Person in pfPers und werden beim Wechsel
+  // Schlüssel = Versichertennummer („n:…“), ohne Nummer Kasse und Datum („x:…“). Name und Alter liegen je Person in pfPers und werden beim Wechsel
   // getauscht. Die eigene Einschätzung gibt es je Vorgang einmal; sie gehört zu pfEigenKey und wird nur beim Brief dieser Person verglichen.
   // '?' = neu gemacht, während der Brief einer anderen Person offen war: Zuordnung unbekannt, erst nach „Es ist dieselbe Person“.
   let pfAkt = null, pfEigenKey = null, eigenGanz = null, pfPers = {}, pfGleich = {};
@@ -1643,9 +1643,9 @@ Ergebnis: Pflegegrad 2`;
   // Zu wem gehört der gelesene Brief? rest = pfBriefReste (anderer Fall nach Nummer oder Kasse und Datum); nrAlt = Nummer im Formular davor
   function pfPersonAus(t, rest, nrAlt, nrNeu) {
     const b = BriefLesen.lies(t, 'pk') || {}, ohneNr = 'x:' + pfNorm((b.felder || {})['pf-kasse']) + '|' + pfNorm(b.datum);
-    let key = nrNeu ? 'nr:' + nrNeu : pfAkt === null || rest ? ohneNr : pfAkt;
+    let key = nrNeu ? 'n:' + nrNeu : pfAkt === null || rest ? ohneNr : pfAkt;
     while (pfGleich[key]) key = pfGleich[key];
-    if (pfAkt === null) { pfAkt = nrAlt && nrNeu && nrAlt !== nrNeu ? 'nr:' + nrAlt : key; if (pfEigenKey === null) pfEigenKey = pfAkt; }
+    if (pfAkt === null) { pfAkt = nrAlt && nrNeu && nrAlt !== nrNeu ? 'n:' + nrAlt : key; if (pfEigenKey === null) pfEigenKey = pfAkt; }
     // Voriger Brief ohne lesbare Nummer, dieser mit Nummer und sonst gleicher Fall: dieselbe Person, ab jetzt mit Nummer
     if (nrNeu && pfAkt.slice(0, 2) === 'x:' && !rest && key !== pfAkt) { pfGleich[pfAkt] = key; if (pfEigenKey === pfAkt) pfEigenKey = key; pfAkt = key; }
     pfWechsel(key);
@@ -1663,6 +1663,8 @@ Ergebnis: Pflegegrad 2`;
       h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', id: 'pf-fremd-aus', 'data-t': 'pf.r8.dieselbe', text: tA('pf.r8.dieselbe', 'Es ist dieselbe Person'), onclick: pfDieselbe })));
     $('pf-form').insertAdjacentElement('beforebegin', k);
   }
+  // Vergleich zweier Einschätzungen ohne Pflegegrad aus dem Check (setze übergibt ihn, eigene nicht)
+  const pfNurAntworten = (g) => JSON.stringify(g ? Object.keys(g).filter((k) => k !== 'pgBescheid' && k !== 'recht27').sort().map((k) => [k, g[k]]) : null);
   function pfPersonenWeg() { pfAkt = null; pfEigenKey = null; eigenGanz = null; eigen = null; pfPers = {}; pfGleich = {}; pfFremdZeigen(); }
   let pfAusBrief = {}; // Kopfwerte des zuletzt gelesenen Briefs (nur im Speicher)
   // Fertiges Schreiben, Frist und Liste gehören zum vorigen Brief bzw. zu alten Werten: bei jedem Einlesen weg
@@ -1696,7 +1698,10 @@ Ergebnis: Pflegegrad 2`;
     // Ein Gutachten (auch im Widerspruch) ohne Rechtsbehelfsbelehrung ist kein neuer Bescheid
     // Andere Versichertennummer: immer ein anderer Fall, auch wenn die Seite mit der Belehrung fehlt (zweite Nachprüfung #402, Fund 2)
     const nrAlt = pfNorm($('pf-vnr').value), nrNeu = typeof BriefLesen !== 'undefined' ? pfNorm(((BriefLesen.lies(t, 'pk') || {}).felder || {})['pf-vnr']) : '';
-    const istBescheid = (!!nrAlt && !!nrNeu && nrAlt !== nrNeu) || typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
+    // Fehlt eine der Nummern: andere Kasse und anderes Datum, auch wenn nur das Gutachten gelesen wurde. „AOK Testland“ und „AOK Testland Pflegekasse“ sind gleich
+    const kopfNeu = typeof BriefLesen !== 'undefined' ? BriefLesen.lies(t, 'pk') || {} : {}, kAlt = pfNorm($('pf-kasse').value), kNeu = pfNorm((kopfNeu.felder || {})['pf-kasse']);
+    const kopfAnders = !(nrAlt && nrNeu) && !!kAlt && !!kNeu && !kAlt.includes(kNeu) && !kNeu.includes(kAlt) && !!$('pf-datum').value && !!kopfNeu.datum && $('pf-datum').value !== kopfNeu.datum;
+    const istBescheid = kopfAnders || (!!nrAlt && !!nrNeu && nrAlt !== nrNeu) || typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
     const rest = pfBriefReste(t, istBescheid), fremdText = rest === 'text';
     if (typeof BriefLesen !== 'undefined') pfPersonAus(t, rest, nrAlt, nrNeu);
     if (im.gefunden.length) { $('pf-4K').value = ''; $('pf-bk').checked = false; } // neues Gutachten: beide Angaben neu
@@ -1850,7 +1855,8 @@ Ergebnis: Pflegegrad 2`;
       if (art === 'hoeher') {
         // Antrag für die Person der Einschätzung: Kopf, Gutachten und Karten eines fremden Briefs gehören nicht hinein
         if (pfFremd()) {
-          for (const id of PF_KOPF.concat(['pf-zugang', 'pf-pgb', 'pf-4K', 'pf-recht', 'pf-text'])) if ($(id)) $(id).value = '';
+          for (const id of PF_KOPF.concat(['pf-zugang', 'pf-pgb', 'pf-recht', 'pf-text'])) if ($(id)) $(id).value = '';
+          $('pf-4K').value = '';
           erkFertig('pf', false); pfM5Leeren(); setzePflege({ stufen: {}, m5: { '5.16': 0 }, inkontinenz: {}, bedarfskonstellation: false }); pfImport = null; pfM5Ok = true; pf16Offen = false; pfAusBrief = {};
           $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren();
           for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) z.querySelector('.pw-mit').checked = false; else z.remove(); }
@@ -1877,7 +1883,7 @@ Ergebnis: Pflegegrad 2`;
     },
     eigene(g) {
       // Die App übergibt die gespeicherte Einschätzung bei jedem Öffnen. Neu oder geändert, während der Brief einer anderen Person offen ist: Zuordnung unbekannt
-      const neu = !!g && JSON.stringify(g) !== JSON.stringify(eigenGanz);
+      const neu = !!g && pfNurAntworten(g) !== pfNurAntworten(eigenGanz);
       if (neu && pfFremd()) pfEigenKey = eigenGanz ? '?' : pfAkt;
       eigenGanz = g || null; pfEigenSetzen();
       // Alter aus der Einschätzung übernehmen, wenn noch keins eingetragen ist (UX-Audit D #3)
