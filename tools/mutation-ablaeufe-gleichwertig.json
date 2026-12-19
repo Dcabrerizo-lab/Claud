@@ -1,5 +1,5 @@
 {
- "hinweis": "Gleichwertige Fehler für tools/mutation-ablaeufe.js: nur mit Begründung (kein beobachtbarer Unterschied über die Oberfläche).",
+ "hinweis": "Gleichwertige Fehler für tools/mutation-ablaeufe.js: nur mit Begründung (kein beobachtbarer Unterschied über die Oberfläche). Kommt der Zeilentext mehrmals vor, nennt „mal“ das gemeinte Vorkommen (0 = erstes).",
  "eintraege": [
   {
    "datei": "src/fristen.js",
@@ -342,6 +342,7 @@
    "zeile": "if (!v || !gesp(v)) return Promise.resolve({ ok: false });",
    "art": "Bedingung vertauscht (|| → &&)",
    "nr": 0,
+   "mal": 0,
    "grund": "gOeffnen: Aus „!v || !gesp(v)“ wird „!v && !gesp(v)“. Für einen nicht gesperrten Vorgang läuft dann der Entschlüsselungsversuch, der ohne Sperrdaten scheitert und ebenfalls { ok: false } liefert; unbekannter Vorgang: weiterhin { ok: false } (beides geprüft in test-kette-vorgaenge-schnittstelle)."
   },
   {
@@ -510,6 +511,15 @@
    "zeile": "kette = p.then(function () { return true; }, function () { return true; });",
    "art": "Wert vertauscht (true → false)",
    "nr": 1,
+   "mal": 0,
+   "grund": "Wert der Schreibkette nach einem PIN-Versuch: wird von keinem Nachfolger ausgewertet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "kette = p.then(function () { return true; }, function () { return true; });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 1,
+   "mal": 1,
    "grund": "Wert der Schreibkette nach einem PIN-Versuch: wird von keinem Nachfolger ausgewertet."
   },
   {
@@ -517,6 +527,15 @@
    "zeile": "lesend = false;",
    "art": "Wert vertauscht (false → true)",
    "nr": 0,
+   "mal": 1,
+   "grund": "lesend wird im nächsten Schritt ohnehin neu gesetzt oder nach dem Laden nie mehr gelesen (bereit verhindert ein erneutes Lesen vorher)."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "lesend = false;",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "mal": 2,
    "grund": "lesend wird im nächsten Schritt ohnehin neu gesetzt oder nach dem Laden nie mehr gelesen (bereit verhindert ein erneutes Lesen vorher)."
   },
   {
@@ -552,35 +571,28 @@
    "zeile": "var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }",
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 1,
-   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
-  },
-  {
-   "datei": "src/vorgaenge.js",
-   "zeile": "if (!v || !gesp(v)) { gAus = gAus.filter(function (y) { return y !== x; }); return true; }",
-   "art": "Vergleich umgekehrt (!== → ===)",
-   "nr": 0,
-   "grund": "Löschen und Aufheben der Sperre entfernen den Eintrag schon selbst aus gAus (gAusWeg); der Zweig ist reine Absicherung und nie erreichbar."
+   "grund": "v ist hier null (gelöscht) oder gesperrt mit Angaben: beide Formen liefern dasselbe (Aufheben setzt offenG selbst zurück)."
   },
   {
    "datei": "src/vorgaenge.js",
    "zeile": "var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }",
    "art": "Bedingung vertauscht (|| → &&)",
    "nr": 0,
-   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+   "grund": "v ist hier null (gelöscht) oder gesperrt mit Angaben: beide Formen liefern dasselbe (Aufheben setzt offenG selbst zurück)."
   },
   {
    "datei": "src/vorgaenge.js",
    "zeile": "if (!v || !gesp(v)) { gAus = gAus.filter(function (y) { return y !== x; }); return true; }",
    "art": "Bedingung vertauscht (|| → &&)",
    "nr": 0,
-   "grund": "Löschen und Aufheben der Sperre entfernen den Eintrag schon selbst aus gAus (gAusWeg); der Zweig ist reine Absicherung und nie erreichbar."
+   "grund": "Ist v null, ist auch gesp(v) falsch, und umgekehrt reicht jede Teilbedingung allein: Nach dem Aufheben der Sperre entfernt gAufheben den Eintrag selbst, hier ist v also nur null (automatisch gelöscht) oder gesperrt."
   },
   {
    "datei": "src/vorgaenge.js",
    "zeile": "var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }",
    "art": "Bedingung vertauscht (|| → &&)",
    "nr": 1,
-   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+   "grund": "v ist hier null (gelöscht) oder gesperrt mit Angaben: beide Formen liefern dasselbe (Aufheben setzt offenG selbst zurück)."
   },
   {
    "datei": "src/vorgaenge.js",
@@ -594,14 +606,16 @@
    "zeile": "if (!bereit) return Promise.resolve(false);",
    "art": "Wert vertauscht (false → true)",
    "nr": 0,
+   "mal": 0,
    "grund": "speichernJetzt/speichernRoh werden nur bei geöffnetem Tresor gerufen (bereit wird nie wieder false); der Zweig ist reine Absicherung."
   },
   {
    "datei": "src/vorgaenge.js",
-   "zeile": "if (!v || !gesp(v)) { gAus = gAus.filter(function (y) { return y !== x; }); return true; }",
-   "art": "Wert vertauscht (true → false)",
+   "zeile": "if (!bereit) return Promise.resolve(false);",
+   "art": "Wert vertauscht (false → true)",
    "nr": 0,
-   "grund": "Löschen und Aufheben der Sperre entfernen den Eintrag schon selbst aus gAus (gAusWeg); der Zweig ist reine Absicherung und nie erreichbar."
+   "mal": 1,
+   "grund": "speichernJetzt/speichernRoh werden nur bei geöffnetem Tresor gerufen (bereit wird nie wieder false); der Zweig ist reine Absicherung."
   },
   {
    "datei": "src/vorgaenge.js",
@@ -616,13 +630,6 @@
    "art": "Wert vertauscht (true → false)",
    "nr": 0,
    "grund": "Anfangswert der Schreibkette: niemand wertet ihn aus (alle Schritte ignorieren den Wert des vorigen)."
-  },
-  {
-   "datei": "src/vorgaenge.js",
-   "zeile": "var v = c && finde(c, o.id); if (!v || !gesp(v) || !v.daten) { if (v && gesp(v)) v.daten = null; return; }",
-   "art": "Bedingung negiert",
-   "nr": 1,
-   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
   },
   {
    "datei": "src/vorgaenge.js",
@@ -671,6 +678,15 @@
    "zeile": "kette = p.then(function () { return true; }, function () { return true; });",
    "art": "Wert vertauscht (true → false)",
    "nr": 0,
+   "mal": 0,
+   "grund": "Wert der Schreibkette nach einem PIN-Versuch: wird von keinem Nachfolger ausgewertet."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "kette = p.then(function () { return true; }, function () { return true; });",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "mal": 1,
    "grund": "Wert der Schreibkette nach einem PIN-Versuch: wird von keinem Nachfolger ausgewertet."
   },
   {
@@ -706,6 +722,7 @@
    "zeile": "}, function () { fehler(); return false; });",
    "art": "Wert vertauscht (false → true)",
    "nr": 0,
+   "mal": 0,
    "grund": "Nach einem Fehler bleibt der Eintrag in gAus und fehlNr ist weitergezählt: „gesichert“ wird unabhängig vom Rückgabewert nicht gemeldet."
   },
   {
@@ -860,7 +877,7 @@
    "zeile": "return (a.bis || '') < (b.bis || '') ? -1 : (a.bis || '') > (b.bis || '') ? 1 : WORTE.indexOf(a.wort) - WORTE.indexOf(b.wort);",
    "art": "Wert vertauscht (1 → 0)",
    "nr": 1,
-   "grund": "Sortierfunktion: V8 wertet nur „kleiner als 0“ aus; 1 und 0 ergeben dieselbe Reihenfolge."
+   "grund": "In Node nicht messbar: V8 wertet bei Sortierfunktionen nur „kleiner als 0“ aus; 1 und 0 ergeben dort dieselbe Reihenfolge (andere Browser: test-browser-engines)."
   },
   {
    "datei": "src/fristen.js",
@@ -902,7 +919,7 @@
    "zeile": "if (!a.bis !== !b.bis) return a.bis ? -1 : 1;",
    "art": "Wert vertauscht (1 → 0)",
    "nr": 1,
-   "grund": "Sortierfunktion: V8 wertet nur „kleiner als 0“ aus; 1 und 0 ergeben dieselbe Reihenfolge."
+   "grund": "In Node nicht messbar: V8 wertet bei Sortierfunktionen nur „kleiner als 0“ aus; 1 und 0 ergeben dort dieselbe Reihenfolge (andere Browser: test-browser-engines)."
   },
   {
    "datei": "src/fristen.js",
@@ -1106,6 +1123,34 @@
    "art": "Wert vertauscht (0 → 1)",
    "nr": 0,
    "grund": "Grenze 512 KB um 1 Byte verschoben: ohne Bedeutung für echte Weitergaben."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (v && gesp(v) && v.daten) w.push({ id: offenG.id, key: offenG.key, name: offenG.name, daten: kopieVon(v.daten) });",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (v && gesp(v) && v.daten) w.push({ id: offenG.id, key: offenG.key, name: offenG.name, daten: kopieVon(v.daten) });",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (vo && gesp(vo) && vo.daten) { gAusWeg(og.id); gAus.push({ id: og.id, key: og.key, name: og.name, daten: vo.daten }); }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "src/vorgaenge.js",
+   "zeile": "if (vo && gesp(vo) && vo.daten) { gAusWeg(og.id); gAus.push({ id: og.id, key: og.key, name: og.name, daten: vo.daten }); }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
   }
  ]
 }

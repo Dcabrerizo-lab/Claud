@@ -92,8 +92,14 @@ const OPS = [
 ];
 const GLEICH_DATEI = path.join(ROOT, 'tools', 'mutation-ablaeufe-gleichwertig.json');
 const GLEICH = fs.existsSync(GLEICH_DATEI) ? JSON.parse(fs.readFileSync(GLEICH_DATEI, 'utf8')).eintraege : [];
-const gleichSchluessel = (datei, text, art, nr) => datei + '\u0000' + text + '\u0000' + art + '\u0000' + (nr || 0);
-const GLEICH_SET = new Set(GLEICH.map((g) => gleichSchluessel(g.datei, g.zeile, g.art, g.nr)));
+const gleichSchluessel = (datei, text, art, nr, mal) => datei + '\u0000' + text + '\u0000' + art + '\u0000' + (nr || 0) + '\u0000' + (mal || 0);
+// Steht derselbe Zeilentext mehrmals in der Datei, meint ein Eintrag nur EIN Vorkommen („mal“: 0 = erstes, 1 = zweites …) und muss es nennen. Sonst
+// nähme er auch echte, ungetestete Fehler an den anderen Stellen aus (Prüfer-Fund #394: fünf Einträge verdeckten Datenverlust-Fehler).
+const mehrfach = {};
+for (const datei of DATEIEN) if (fs.existsSync(path.join(ROOT, datei))) fs.readFileSync(path.join(ROOT, datei), 'utf8').split('\n').forEach((z) => { const k = datei + '\u0000' + z.trim(); mehrfach[k] = (mehrfach[k] || 0) + 1; });
+const unklar = GLEICH.filter((g) => mehrfach[g.datei + '\u0000' + g.zeile] > 1 && g.mal === undefined);
+if (unklar.length) { console.log('FEHLER: Einträge in tools/mutation-ablaeufe-gleichwertig.json ohne „mal“, Zeilentext kommt mehrmals vor: ' + unklar.map((g) => g.datei + ' „' + g.zeile.slice(0, 60) + '“').join('; ')); process.exit(2); }
+const GLEICH_SET = new Set(GLEICH.map((g) => gleichSchluessel(g.datei, g.zeile, g.art, g.nr, g.mal)));
 const gleichGenutzt = new Set();
 function fehlerListe() {
   const alle = [];
@@ -101,10 +107,12 @@ function fehlerListe() {
     const p = path.join(ROOT, datei);
     if (!fs.existsSync(p)) continue;
     const zeilen = fs.readFileSync(p, 'utf8').split('\n');
+    const gesehen = {}; // Zeilentext → wie oft schon gesehen (mal)
     let block = false;
     zeilen.forEach((z, i) => {
       const { m, block: b } = codeMaske(z, block); block = b;
       const t = z.trim();
+      const mal = gesehen[t] = (t in gesehen ? gesehen[t] + 1 : 0);
       if (!t || t.startsWith('//') || t.startsWith('*') || /^(['"]use strict['"]|module\.exports|if \(typeof module)/.test(t)) return;
       const ok = (a, len) => { for (let k = a; k < a + len; k++) if (!m[k]) return false; return true; };
       for (const [alt, neu, art, wort] of OPS) {
@@ -112,7 +120,7 @@ function fehlerListe() {
         while ((a = z.indexOf(alt, a + 1)) >= 0) {
           if (!ok(a, alt.length)) continue;
           if (wort && (/[\w.$]/.test(z[a - 1] || '') || /[\w.$]/.test(z[a + alt.length] || ''))) continue; // nur ganze Wörter/Zahlen (nicht 10, 0.5, x1)
-          alle.push({ datei, zeile: i + 1, spalte: a, alt, neu, art: art + ' (' + alt.trim() + ' → ' + neu.trim() + ')', text: t });
+          alle.push({ datei, zeile: i + 1, spalte: a, alt, neu, art: art + ' (' + alt.trim() + ' → ' + neu.trim() + ')', text: t, mal });
         }
       }
       // Bedingung negieren: if (…) → if (!(…))
@@ -122,14 +130,14 @@ function fehlerListe() {
         let tiefe = 0, e = -1;
         for (let k = a + 3; k < z.length; k++) { if (!m[k]) continue; if (z[k] === '(') tiefe++; else if (z[k] === ')') { tiefe--; if (tiefe === 0) { e = k; break; } } }
         if (e < 0) continue;
-        alle.push({ datei, zeile: i + 1, spalte: a, alt: z.slice(a, e + 1), neu: 'if (!(' + z.slice(a + 4, e) + '))', art: 'Bedingung negiert', text: t });
+        alle.push({ datei, zeile: i + 1, spalte: a, alt: z.slice(a, e + 1), neu: 'if (!(' + z.slice(a + 4, e) + '))', art: 'Bedingung negiert', text: t, mal });
       }
     });
   }
   // nr: die wievielte Stelle gleicher Art in derselben Zeile (0, 1, …), damit ein Eintrag genau einen Fehler meint
   const zaehl = {};
   for (const f of alle) { const k = f.datei + ':' + f.zeile + ':' + f.art; f.nr = zaehl[k] = (k in zaehl ? zaehl[k] + 1 : 0); }
-  return alle.filter((f) => { const k = gleichSchluessel(f.datei, f.text, f.art, f.nr); if (!GLEICH_SET.has(k)) return true; gleichGenutzt.add(k); return false; });
+  return alle.filter((f) => { const k = gleichSchluessel(f.datei, f.text, f.art, f.nr, f.mal); if (!GLEICH_SET.has(k)) return true; gleichGenutzt.add(k); return false; });
 }
 // Stichprobe: reproduzierbar gemischt, abwechselnd aus den Dateien (jede Datei kommt vor)
 function stichprobe(alle) {
@@ -155,7 +163,7 @@ const VOLL = process.env.MUT_DATEI || '';
 if (VOLL && DATEIEN.indexOf(VOLL) < 0) { console.log('MUT_DATEI unbekannt: ' + VOLL + ' (erlaubt: ' + DATEIEN.join(', ') + ')'); process.exit(2); }
 const AUSWAHL = (NUR ? ALLE.filter((f) => NUR.has(f.datei + ':' + f.zeile) || NUR.has(f.datei + ':' + f.zeile + ':' + f.spalte)) : VOLL ? ALLE.filter((f) => f.datei === VOLL) : stichprobe(ALLE)).filter((_, i) => i % +SHARD[2] === +SHARD[1] - 1);
 // Veraltete Einträge der Ausnahmeliste (Zeile gibt es nicht mehr) melden, damit die Liste sauber bleibt
-const gleichAlt = GLEICH.filter((g) => !gleichGenutzt.has(gleichSchluessel(g.datei, g.zeile, g.art, g.nr)));
+const gleichAlt = GLEICH.filter((g) => !gleichGenutzt.has(gleichSchluessel(g.datei, g.zeile, g.art, g.nr, g.mal)));
 if (gleichAlt.length) console.log('Hinweis: ' + gleichAlt.length + ' Einträge in tools/mutation-ablaeufe-gleichwertig.json passen auf keine Stelle mehr: ' + gleichAlt.map((g) => g.datei + ' „' + g.zeile.slice(0, 50) + '“').join('; '));
 // synchron schreiben: process.exit schneidet sonst die Ausgabe in eine Pipe ab (tools/mutation-schnell.js, tools/abdeckung-ablaeufe.js lesen sie)
 if (process.env.MUT_LISTE === '1') { fs.writeSync(1, [ALLE.length + ' mögliche Fehler (' + GLEICH.length + ' gleichwertige ausgenommen), Stichprobe ' + AUSWAHL.length + ':'].concat(AUSWAHL.map((f) => f.datei + ':' + f.zeile + ' Sp. ' + f.spalte + ' Nr. ' + f.nr + '  ' + f.art + '  | ' + f.text.slice(0, 140))).join('\n') + '\n'); process.exit(0); }

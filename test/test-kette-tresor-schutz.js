@@ -242,6 +242,53 @@ async function kaputt(was, f) { const echt = sub[was]; sub[was] = () => Promise.
     ck('Rückgängig: gelöschter Vorgang wieder da, O geöffnet, G zu und nicht lesbar', !!eintrag(t, weg) && t.aktiv().id === o && !eintrag(t, g).offen && t.ueberall(ST).find((v) => v.id === g).wert === null && s.mem[ST] === '{"wer":"O"}' && !JSON.stringify(s.mem).includes('"neu":1'));
     ck('Rückgängig' + (spaet ? ' direkt nach einer Änderung' : '') + ': letzte Änderung in G erhalten', (await t.gOeffnen(g, PIN)).ok && holen(t) === '{"wer":"G","neu":1}', holen(t));
   }
+  // 11. Offenen gesperrten Vorgang ändern, sofort löschen, zurückholen: neuester Stand, auch wenn das Verschlüsseln gerade nicht geht
+  for (const art of ['sofort', 'Verschlüsseln kaputt', 'geschlossen, wartet noch']) {
+    const s = speicher(), { t, o, g } = await mitGesperrt(s); await t.gOeffnen(g, PIN); await t.fertig();
+    const echt = sub.encrypt; let alt; if (art !== 'sofort') sub.encrypt = () => Promise.reject(new Error('Test'));
+    try { t.set(ST, '{"wer":"G","neu":1}'); if (art !== 'sofort') await t.fertig(); if (art.startsWith('geschlossen')) { t.oeffnen(o); await t.fertig(); }
+      alt = t.sicherung(); ck('Abbild verrät den wartenden Klartext nicht beim Speichern', !('wartend' in JSON.parse(JSON.stringify(alt)))); ck('geöffneten gesperrten Vorgang löschen: kein Absturz', (await faengt(() => t.loeschen(g))) === true && !eintrag(t, g)); await t.fertig();
+    } finally { sub.encrypt = echt; }
+    ck('zurückholen', t.zurueck(alt) === true); await t.fertig(); await t.fertig();
+    ck('gelöscht und zurückgeholt (' + art + '): gesperrt, nichts im Klartext', eintrag(t, g).gesperrt && !eintrag(t, g).offen && !JSON.stringify(s.mem).includes('"neu":1') && !JSON.stringify(s.mem).includes('neu\\":1'));
+    const t2 = oeffne(s); await t2.fertig(); ck('… neuester Stand auch nach Neustart', (await t2.gOeffnen(g, PIN)).ok && holen(t2) === '{"wer":"G","neu":1}' && t2.aktiv().name === 'G', holen(t2));
+  }
+  {
+    const s = speicher(), t = oeffne(s), a = t.aktiv().id; t.set(ST, '{"wer":"A"}'); await t.fertig(); const alt = t.sicherung(); t.loeschen(a);
+    const neu = t.neu('Neu'); t.set(ST, '{"wer":"Neu"}'); await t.fertig(); t.zurueck(alt); await t.fertig();
+    ck('Rückgängig löscht keinen inzwischen angelegten Vorgang; der leere Ersatz verschwindet', t.liste().length === 2 && t.aktiv().id === a && t.ueberall(ST).find((v) => v.id === neu).wert === '{"wer":"Neu"}', t.liste());
+    const t2 = oeffne(s); ck('… auch nach Neustart', t2.liste().length === 2 && holen(t2) === '{"wer":"A"}');
+  }
+  {
+    // Abbild, während G geöffnet ist; danach G weiter geändert: Rückgängig lässt G offen und behält den neueren Stand
+    const s = speicher(), { t, g } = await mitGesperrt(s), weg = t.neu('Weg'); await t.fertig(); await t.gOeffnen(g, PIN); t.set(ST, '{"g":1}'); await t.fertig();
+    const alt = t.sicherung(); t.loeschen(weg); t.set(ST, '{"g":2}'); await t.fertig(); t.zurueck(alt); await t.fertig();
+    ck('Rückgängig bei geöffnetem G: bleibt offen, neuester Stand, gelöschter Vorgang wieder da', t.aktiv().id === g && eintrag(t, g).offen && holen(t) === '{"g":2}' && !!eintrag(t, weg), [holen(t), eintrag(t, g)]);
+    const t2 = oeffne(s); await t2.fertig(); ck('… auch nach Neustart', (await t2.gOeffnen(g, PIN)).ok && holen(t2) === '{"g":2}', holen(t2));
+  }
+  {
+    // … und G vor dem Rückgängig schon wieder geschlossen: nie der ältere Stand aus dem Abbild
+    const s = speicher(), { t, o, g } = await mitGesperrt(s), weg = t.neu('Weg'); await t.fertig(); await t.gOeffnen(g, PIN); t.set(ST, '{"g":1}'); await t.fertig();
+    const alt = t.sicherung(); t.loeschen(weg); t.set(ST, '{"g":2}'); await t.fertig(); t.oeffnen(o); await t.fertig(); await t.fertig(); t.zurueck(alt); await t.fertig(); await t.fertig();
+    ck('Rückgängig nach Ändern und Schließen von G: neuester Stand', (await t.gOeffnen(g, PIN)).ok && holen(t) === '{"g":2}', holen(t));
+  }
+  for (const art of ['nur Name', 'nur Angaben', 'gesperrt', 'ganz leer']) {
+    const s = speicher(), t = oeffne(s), a = t.aktiv().id; t.umbenennen(a, 'A'); await t.fertig(); const alt = t.sicherung(), x = t.neu(art === 'nur Name' ? 'X' : ''); if (art !== 'nur Name' && art !== 'ganz leer') t.set(ST, '{"x":1}'); await t.fertig();
+    if (art === 'gesperrt') { await t.gSperren(x, PIN, ''); await t.fertig(); } t.zurueck(alt); await t.fertig();
+    ck('nach dem Abbild angelegt (' + art + '): ' + (art === 'ganz leer' ? 'verschwindet' : 'bleibt'), !!eintrag(t, x) === (art !== 'ganz leer') && t.aktiv().id === a, t.liste());
+    ck('unbrauchbares Abbild: false, nichts ändert sich', t.zurueck(null) === false && t.zurueck({ liste: [] }) === false && t.aktiv().id === a);
+  }
+  // 12. Wartender gesperrter Vorgang wird automatisch gelöscht: danach nichts mehr ungesichert
+  {
+    let uhr = Date.UTC(2026, 11, 1); const s = speicher(), { t, o, g } = await mitGesperrt(s, { jetzt: () => uhr }), echt = sub.encrypt;
+    sub.encrypt = () => Promise.reject(new Error('Test')); try { await t.gOeffnen(g, PIN); t.set(ST, '{"wer":"G3"}'); await t.fertig(); t.oeffnen(o); await t.fertig(); } finally { sub.encrypt = echt; }
+    ck('wartet noch', t.ungesichert()); uhr += 40 * TAG; t.set(ST, '{"wer":"O2"}'); t.tage(30); await t.fertig(); ck('automatisch gelöscht: nichts mehr ungesichert', !eintrag(t, g) && !t.ungesichert() && s.mem[ST] === '{"wer":"O2"}', [t.liste().length, t.ungesichert()]);
+  }
+  // 13. Lesefehler: auch der zweite „erneut versuchen“ liest wieder
+  {
+    let nochmal = null, zahl = 0, geht = false; const s = speicher({ [ST]: 'x' }), get = s.roh.get; s.roh.get = (k, cb, f) => { if (k === VG) zahl++; if (geht) get(k, cb); else f(); };
+    const t = oeffne(s, { lesefehler: (f) => { nochmal = f; } }); nochmal(); nochmal(); geht = true; nochmal(); ck('mehrfach „erneut versuchen“: am Ende geladen', zahl === 4 && t.bereit() && holen(t) === 'x', zahl);
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[kette-tresor-schutz] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

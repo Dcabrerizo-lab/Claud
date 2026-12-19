@@ -3,14 +3,14 @@
 // und beendet sich still mit Rückgabe 0. Deshalb: Endet ein Test von selbst (ohne process.exit) und hat bis dahin kein Ergebnis gemeldet
 // („bestanden“, „OK“ …), ist er rot. Ein Ende mit process.exit(…) oder gesetztem process.exitCode bleibt unverändert.
 'use strict';
-const ERGEBNIS = /bestanden|\bOK\b|\bok\b|grün|in Ordnung|keine Fehler|0 Fehler|\bstimmen\b|passen zu|rechnen gleich|: alle /;
-let gemeldet = false;
+const ERGEBNIS = /bestanden|\bOK\b|grün|in Ordnung|keine Fehler|0 Fehler|\bstimmen\b|passen zu|rechnen gleich|: alle /;
+let letzte = ''; // letzte nicht leere Zeile der Ausgabe: nur dort steht das Ergebnis (Zwischenzeilen „… ok“ zählen nicht)
 for (const strom of [process.stdout, process.stderr]) {
   const echt = strom.write;
-  strom.write = function (text) { if (!gemeldet && ERGEBNIS.test(String(text))) gemeldet = true; return echt.apply(this, arguments); };
+  strom.write = function (text) { const z = String(text).trim().split('\n').pop().trim(); if (z) letzte = z; return echt.apply(this, arguments); };
 }
 process.on('beforeExit', () => {
-  if (gemeldet || process.exitCode) return;
+  if (process.exitCode || (ERGEBNIS.test(letzte) && !/FAIL|FEHLER|ROT|nicht (in Ordnung|bestanden)/.test(letzte))) return;
   console.log('FEHLER [haenger] Test endet ohne Ergebnis: wartet auf etwas, das nie kommt (oder meldet sein Ergebnis nicht): ' + process.argv[1]);
   process.exit(1);
 });

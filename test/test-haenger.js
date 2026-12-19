@@ -7,6 +7,8 @@ const lauf = (code) => spawnSync(process.execPath, ['-r', vor, '-e', code], { en
 const F = [
   ['wartet auf ein Versprechen, das nie kommt', '(async () => { await new Promise(() => {}); console.log("Test bestanden"); process.exit(0); })()', 1],
   ['meldet einen Fehler und hängt dann', '(async () => { console.log("FAIL x"); await new Promise(() => {}); process.exit(1); })()', 1],
+  ['meldet Zwischenschritte und hängt dann', '(async () => { console.log("Teil 1 bestanden"); console.log("2. Schritt läuft ok"); await new Promise(() => {}); })()', 1],
+  ['endet mit „nicht in Ordnung“', 'console.log("FEHLER: nicht in Ordnung")', 1],
   ['endet von selbst mit Ergebnis', 'setTimeout(() => console.log("Test bestanden: 3 Prüfungen"), 5)', 0],
   ['endet mit process.exit(0)', 'process.exit(0)', 0], ['endet mit process.exit(3)', 'console.log("OK"); process.exit(3)', 3], ['setzt exitCode', 'process.exitCode = 4', 4]
 ];
