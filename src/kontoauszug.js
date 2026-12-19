@@ -167,8 +167,13 @@ var Kontoauszug = (function () {
   var BETRAG = /(^|[\s;"'(:])([+\-−–]\s?)?(\d{1,3}(?:[.']\d{3})+|\d+),(\d{2})(?!\d)(\s?(?:€|EUR)(?![A-Za-z]))?(\s?-(?!\d)|\s(?:S|H)\b)?/;
   // Alle Beträge einer Zeile. Runde 8 (19.12.2026, Fehlerart „falscher Betrag ohne Hinweis“): Ist die Wahl nicht eindeutig, wird der Betrag nie
   // stillschweigend genommen: pruef = Hinweis „mit dem Kontoauszug vergleichen“, offen = Zeile bleibt „unklar“, bis die Person die Art wählt.
-  // Steht direkt vor dem Betrag eine einzelne Zahl oder ein l/I/O („1 850,00“, „1. 850,00“, „I 850,00“), fehlt vielleicht der Tausender.
-  var TAUSENDER_REST = /(?:^|[\s;(:])[+\-−–]?\s?(?:[1-9]\d{0,2}|[lIO|])\s?\.?\s?$/;
+  // Steht direkt vor dem Betrag ein kurzer Rest aus Ziffern, l/i/I/O und Satzzeichen („1 850,00“, „1: 850,00“, „18 50,00“), fehlt vielleicht der Tausender.
+  function restDavor(vorher) {
+    if (/\d{1,2}\.\s?\d{1,2}\.\s?(\d{2}|\d{4})?\s*$/.test(vorher)) return false; // Datum
+    var m = /(?:^|[\s;(])[+\-−–]?\s?([\dlIiO|][\dlIiO|.,:;·'\s]{0,7})$/.exec(vorher); if (!m) return false;
+    var x = m[1].replace(/[^\dlIiO|]/g, '');
+    return x.length <= 3 && x.charAt(0) !== '0';
+  }
   function betraege(zeile) {
     var re = new RegExp(BETRAG.source, 'g'), m, l = [];
     while ((m = re.exec(zeile))) {
@@ -176,7 +181,7 @@ var Kontoauszug = (function () {
       if (vor === '+' || nach === 'H') r = 'ein';
       else if (vor || nach === '-' || nach === 'S') r = 'aus';
       var start = m.index + m[1].length;
-      if (wert > 0) l.push({ wert: wert, richtung: r, start: start, ende: m.index + m[0].length, offen: !vor && /^\d{3}$/.test(m[3]) && /\s$/.test(zeile.slice(0, start)) && TAUSENDER_REST.test(zeile.slice(0, start)) });
+      if (wert > 0) l.push({ wert: wert, richtung: r, start: start, ende: m.index + m[0].length, offen: !vor && /^\d{1,3}$/.test(m[3]) && restDavor(zeile.slice(0, start)) });
       if (re.lastIndex === m.index) re.lastIndex++;
     }
     return l;
@@ -188,13 +193,23 @@ var Kontoauszug = (function () {
     // mehrere Beträge (Saldo-Spalte, Brutto/Netto, Teilbeträge): der einzige mit Vorzeichen oder S/H, immer mit Hinweis; sonst offen
     var mit = l.filter(function (x) { return x.richtung; }), gleich = l.every(function (x) { return x.wert === l[0].wert; });
     var w = mit.length === 1 ? mit[0] : l[0];
-    if (!gleich) { w.pruef = true; if (mit.length !== 1) w.offen = true; }
+    if (!gleich) { w.pruef = w.mehr = true; if (mit.length !== 1) w.offen = true; }
     return w;
   }
   // Tabellen mit Kopfzeile (CSV aus dem Online-Banking, getrennt mit ; oder Tab): Es zählt nur die Spalte „Betrag“/„Umsatz“, nie der Saldo
+  function zellenVon(z, t) { // Trennzeichen in Anführungszeichen gehören zum Text
+    var l = [], x = '', q = false;
+    for (var i = 0; i < z.length; i++) { var c = z.charAt(i); if (c === '"') q = !q; else if (c === t && !q) { l.push(x); x = ''; } else x += c; }
+    l.push(x); return l;
+  }
+  function csvBetrag(x) { // Zelle der Betragsspalte: 1.850,00 · -650 · -650.00
+    var y = zeileVon(x).replace(/\s?(€|EUR)$/i, ''), l = betraege(y);
+    if (l.length === 1 && !/[a-z]/i.test(y)) return { wert: l[0].wert, richtung: l[0].richtung, offen: l[0].offen };
+    var m = /^([+\-−–])?\s?(\d+)(\.\d{2})?$/.exec(y); return m && Number(m[2] + (m[3] || '')) > 0 ? { wert: Number(m[2] + (m[3] || '')), richtung: m[1] ? (m[1] === '+' ? 'ein' : 'aus') : '', offen: false } : null;
+  }
   function csvSpalte(z) {
     var t = z.indexOf(';') >= 0 ? ';' : z.indexOf('\t') >= 0 ? '\t' : ''; if (!t) return null;
-    var sp = z.split(t).map(function (x) { return klein(x).replace(/"/g, '').trim(); }); if (sp.length < 3) return null;
+    var sp = zellenVon(z, t).map(function (x) { return klein(x).replace(/"/g, '').trim(); }); if (sp.length < 3) return null;
     var i = sp.map(function (x) { return /^(betrag|umsatz)\b/.test(x); }).indexOf(true);
     return i >= 0 && sp.some(function (x) { return /datum|buchung|valuta|wertstellung/.test(x); }) ? { t: t, i: i, n: sp.length } : null;
   }
@@ -208,7 +223,7 @@ var Kontoauszug = (function () {
     return { t: t, m: mo, j: j };
   }
   // Zeilen, die keine Buchung sind (Kontostand, Saldo, Summen, Rahmen); sie beenden auch die laufende Buchung
-  var KEINE = /kontostand|saldo|uebertrag|zwischensumme|summe (der )?(soll|haben|umsaetze|gutschriften|lastschriften)|kreditrahmen|verfuegungsrahmen|dispositionskredit|dispo-?rahmen|zinssatz|^summe\b|^gesamt\b|umsaetze gesamt|guthaben am|stand am/;
+  var KEINE = /kontostand|saldo|uebertrag|zwischensumme|summe (der )?(soll|haben|umsaetze|gutschriften|lastschriften)|kreditrahmen|verfuegungsrahmen|dispositionskredit|dispo-?rahmen|zinssatz|^summe\b|^gesamt\b|umsaetze gesamt|guthaben am|stand am|\bverfuegbar|^(mein |ihr )?girokonto\b/;
   var EIN_HINWEIS = /gutschrift|gutschr\b|zahlungseingang|\beingang\b|\bhaben\b/;
   var AUS_HINWEIS = /lastschrift|dauerauftrag|abbuchung|kartenzahlung|online-ueberweisung|ueberweisung an|ueberweisungsauftrag|belastung|\bausgang\b|\bsoll\b|kartenumsatz|bargeldauszahlung/;
 
@@ -296,7 +311,7 @@ var Kontoauszug = (function () {
     // Fable-Prüfung PR #366 (klein 9): EM-Rente, Unfallversicherung, Versorgungsverwaltung Bayern, Sozial- und Behindertenverbände, Hilfsmittel, Reha;
     // private Krankenversicherer nur im Zusammenhang mit Kranken-/Pflegeversicherung (nicht Kfz, Haftpflicht, Hausrat desselben Versicherers)
     '\\bem-?rente', 'erwerbsunfaehig', 'unfallkasse', 'berufsgenossenschaft', '\\bzbfs\\b', '\\bvdk\\b', '\\bsovd\\b', 'blindenverein', 'blindenbund', 'sehbehindert',
-    'gehoerlos', 'schwerhoerig', 'hausnotruf', 'pflegehilfsmittel', '\\bsbk\\b', 'mhplus', 'viactiv', 'novitas', '\\bpvs\\b', 'medizinisches versorgungszentrum', 'krebshilfe', 'aids', 'verhinderungspflege', 'juedische kultus', 'rehabilitation', 'reha-?zentrum', 'reha zentrum', 'pflegepflicht', 'zahnzusatz', 'krankheitskosten',
+    'gehoerlos', 'schwerhoerig', 'hausnotruf', 'pflegehilfsmittel', '\\bsbk\\b', 'mhplus', 'viactiv', 'novitas', '\\bpvs\\b', 'medizinisches versorgungszentrum', 'krebshilfe', '\\baids', 'verhinderungspflege', 'juedische kultus', 'rehabilitation', 'reha-?zentrum', 'reha zentrum', 'pflegepflicht', 'zahnzusatz', 'krankheitskosten',
     '(?:debeka|signal ?iduna|barmenia|huk|allianz|\\bdkv|\\baxa|\\bergo|continentale|gothaer|hallesche|hanse ?merkur|\\binter\\b|\\blkh\\b|muenchener verein|nuernberger|\\br ?\\+ ?v\\b|\\bukv\\b|uelzener|\\bsdk\\b|concordia|central|bayerische beamten|\\blvm\\b|wuerttembergische|provinzial|union)[^0-9]{0,40}(?:kranken|pflege|tagegeld|beihilfe|zahn)',
     // Arzt-Komposita (Hausarzt, Facharzt, Kinderarzt …; nicht „Schwarztee“), Praxen und weitere Gesundheitsberufe (Nachprüfung 13.12.2026)
     '(?:^|[^w])arzt', '\\bpraxis', 'gemeinschaftspraxis', '\\bmvz\\b', 'orthopaed', '\\bhno\\b', 'hebamme', 'zahnklinik', 'kieferchirurg',
@@ -336,22 +351,28 @@ var Kontoauszug = (function () {
 
   // Welche Zahlung wurde zurückgebucht? (Runde 8) Gleicher Zahler vor allem anderen, dann die letzte Zahlung vor der Rückbuchung. Nennt die
   // Rückbuchung einen anderen Namen oder passen mehrere Zahler, wird nichts gepaart (die Rückbuchung bleibt als „unklar“ stehen).
-  var RUECK_FUELL = /^(ruecklastschrift|rueckbuchung|rueckbelastung|storno\w*|stornierung|lastschriftrueckgabe|rueckgabe|zurueck|zurueckgebucht|retoure|mangels|deckung|widerspruch|grund|gebuehr|entgelt|wegen|konto|nicht|sonstige|gruende|zahler|sepa\w*)$/;
+  var RUECK_FUELL = /^(ruecklastschrift|rueckbuchung|rueckbelastung|storno\w*|stornierung|lastschriftrueckgabe|rueckgabe|zurueck|zurueckgebucht|retoure|mangels|deckung|widerspruch|grund|gebuehr|entgelt|wegen|konto|nicht|sonstige|gruende|zahler|sepa\w*|gmbh|mbh|ohg|und|co|ag|eg|kg|ev|gbr|deutsche|stadt)$/;
   function namenIn(text) { return klein(maskieren(text)).replace(/[^a-z ]/g, ' ').split(/\s+/).filter(function (x) { return x.length >= 3 && !FUELL.test(x) && !RUECK_FUELL.test(x); }); }
   function tagZahl(d) { return d ? d.j * 10000 + d.m * 100 + d.t : 0; }
   function rueckPaar(b, l) {
     if (!l.length) return null;
-    var w = namenIn(b.text), gleich = l.filter(function (x) { return namenIn(x.text).some(function (y) { return w.indexOf(y) >= 0; }); });
-    var k = gleich.length ? gleich : w.length ? [] : l;
-    if (!gleich.length && k.some(function (x) { return zahler(x.text) !== zahler(k[0].text); })) return null;
+    var w = namenIn(b.text), k = l;
+    if (w.length) {
+      // mehr als die Hälfte der Namen aus der Rückbuchung (ein gemeinsamer Ort reicht nicht), davon die beste Übereinstimmung
+      var treffer = function (x) { var n = namenIn(x.text); return w.filter(function (y) { return n.indexOf(y) >= 0; }).length; };
+      var max = Math.max.apply(null, l.map(treffer)); if (max * 2 <= w.length) return null;
+      k = l.filter(function (x) { return treffer(x) === max; });
+    }
+    if (k.some(function (x) { return namenIn(x.text)[0] !== namenIn(k[0].text)[0]; })) return null;
     if (b.datum) k = k.filter(function (x) { return !x.datum || !x.datum.j !== !b.datum.j || tagZahl(x.datum) <= tagZahl(b.datum); });
     return k.reduce(function (a, x) { return !a || tagZahl(x.datum) >= tagZahl(a.datum) ? x : a; }, null);
   }
 
   // Text → Buchungen. Eine Buchung beginnt mit einer Zeile, die einen Betrag hat; die folgenden Zeilen ohne Betrag (höchstens 4) gehören dazu.
   // Runde 8: Stehen die Beträge allein in ihren Zeilen, sagt erst der Aufbau, ob der Text darüber oder darunter gehört (nurBetraege).
+  var TEILBETRAG = /kaltmiete|grundmiete|\bnk\b|nebenkosten|betriebskosten|heizkosten|brutto|\bnetto|\bdavon\b|\binkl|\bzzgl|\banteil|abzug|steuer/;
   function zeileVon(z) { return z.replace(/[\s ]+/g, ' ').replace(/"/g, ' ').trim(); }
-  function alleinBetrag(roh) { var l = betraege(roh); return l.length === 1 && !/[a-z]/i.test((roh.slice(0, l[0].start) + roh.slice(l[0].ende)).replace(/€|\beuro?\b/gi, '')) && !datumIn(roh); }
+  function alleinBetrag(roh) { var l = betraege(roh); return l.length === 1 && !/[a-z]/i.test((roh.slice(0, l[0].start) + roh.slice(l[0].ende)).replace(/€|\beuro?\b/gi, '')); }
   function nurBetraege(zeilen) {
     var art = []; // T = Text, A = Betrag allein; gleiche hintereinander nur einmal (Datumszeilen zählen nicht)
     for (var i = 0; i < zeilen.length; i++) {
@@ -369,7 +390,7 @@ var Kontoauszug = (function () {
     zeilen.forEach(function (roh) {
       if (KEINE.test(klein(roh))) { teile = []; d = null; return; }
       var b = betragIn(roh);
-      if (b) { liste.push({ datum: d, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, pruef: true, offen: b.offen || !teile.length, teile: teile.slice(-5) }); teile = []; d = null; return; }
+      if (b) { d = datumIn(roh) || d; liste.push({ datum: d, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, pruef: true, offen: b.offen || !teile.length, teile: teile.slice(-5) }); teile = []; d = null; return; }
       var x = datumIn(roh); if (x && !d) d = x;
       if (/[a-z]{2}/i.test(roh)) teile.push(roh);
     });
@@ -383,21 +404,26 @@ var Kontoauszug = (function () {
       var roh = zeileVon(z);
       if (!roh) return;
       var kopf = csvSpalte(z); if (kopf) { csv = kopf; akt = null; rest = 0; return; }
-      var k = klein(roh), zellen = csv ? z.split(csv.t) : [], b = null, imFeld = false;
-      if (csv && zellen.length >= csv.n - 1 && betraege(zeileVon(zellen[csv.i] || '')).length === 1 && !/[a-z]/i.test(zellen[csv.i].replace(/€|eur/gi, ''))) {
-        b = betragIn(zeileVon(zellen[csv.i])); imFeld = true; if (b.richtung === 'aus') csvMinus = true;
-        akt = { datum: datumIn(roh), betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, csv: true, pruef: b.pruef, offen: b.offen, teile: [zeileVon(zellen.filter(function (x, i) { return i !== csv.i && !betraege(zeileVon(x)).some(function (y) { return zeileVon(x).length - (y.ende - y.start) < 2; }); }).join(' '))] };
-        datumVorher = null; liste.push(akt); rest = 0; return;
+      var k = klein(roh), zellen = csv ? zellenVon(z, csv.t) : [], b = null;
+      if (csv && zellen.length > 2) {
+        b = csvBetrag(zellen[csv.i] || ''); if (b && b.richtung === 'aus') csvMinus = true;
+        var ohneB = zeileVon(zellen.filter(function (x, i) { return i !== csv.i && !csvBetrag(x); }).join(' '));
+        if (!b) { b = betragIn(roh); if (b) b.offen = true; } // Spalte nicht lesbar: nie den Saldo als sicheren Betrag nehmen
+        akt = null; rest = 0; datumVorher = null;
+        if (b) liste.push({ datum: datumIn(roh), betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, csv: true, pruef: b.offen, offen: b.offen, teile: [ohneB] });
+        return;
       }
       if (KEINE.test(k)) { akt = null; rest = 0; return; }
       b = betragIn(roh);
-      // Betrag im Verwendungszweck („Kaltmiete 500,00 NK 150,00“, „Lohn Brutto 2.600,00“) unter einer Buchung mit Datum: Text, keine eigene Buchung
-      var zweck = b && akt && rest > 0 && akt.datum && !datumIn(roh) && !betraege(roh).some(function (x) { return x.richtung; }) && /[a-z]{2}/i.test(roh);
-      if (zweck) { if (betraege(roh).some(function (x) { return x.wert !== akt.betrag; })) akt.pruef = true; akt.teile.push(roh); rest--; return; }
-      if (b && !imFeld) {
+      // Teilbetrag („Kaltmiete 500,00 NK 150,00“, „Lohn Brutto 2.600,00“) unter einer Buchung mit sicherem Betrag (Vorzeichen, S/H): Text, keine eigene
+      // Buchung. Ist das nicht sicher, bleibt die Zeile eine eigene Buchung, aber offen. Wörter wie „Gutschrift“ beginnen immer eine neue Buchung.
+      var eigen = b ? datumIn(roh) : null, teil = b && TEILBETRAG.test(k), neuB = b && (EIN_HINWEIS.test(k) || AUS_HINWEIS.test(k) || betraege(roh).some(function (x) { return x.richtung; }));
+      if (teil && !neuB && akt && akt.vz && rest > 0 && (!eigen || (akt.datum && tagZahl(eigen) === tagZahl(akt.datum)))) { akt.pruef = true; akt.teile.push(roh); rest--; return; }
+      if (b) {
         var ohne = (roh.slice(0, b.start) + ' ' + roh.slice(b.ende)).replace(/\s+/g, ' ').trim();
-        var allein = aufbau !== '' || (alleinBetrag(roh) && !datumVorher);
-        akt = { datum: datumIn(roh) || datumVorher, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, pruef: !!b.pruef || allein, offen: !!b.offen || aufbau === 'offen' || (allein && !aufbau), teile: [ohne] }; // vz: Richtung aus Vorzeichen/S/H (sicher)
+        // Zeile nur mit Betrag (auch mit Datum): Gehört der Text darunter dazu? Sicher nur, wenn der ganze Auszug so aufgebaut ist.
+        var allein = alleinBetrag(roh), unklarWo = allein && aufbau !== 'darunter';
+        akt = { datum: eigen || datumVorher, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, mehr: b.mehr, pruef: !!b.pruef || unklarWo || (allein && !eigen), offen: !!b.offen || (unklarWo && !eigen) || (!!akt && teil && !neuB) || (/brutto/.test(k) && !b.richtung), teile: [ohne] }; // vz: Richtung aus Vorzeichen/S/H (sicher)
         datumVorher = null; liste.push(akt); rest = 4;
         return;
       }
@@ -405,6 +431,7 @@ var Kontoauszug = (function () {
       if (nurDatum && (!akt || akt.datum)) { datumVorher = d; akt = null; rest = 0; return; }
       if (akt && rest > 0) { if (!akt.datum && d) akt.datum = d; akt.teile.push(roh); rest--; }
     });
+    if (liste.some(function (b) { return b.datum; })) liste.forEach(function (b) { if (!b.datum) b.pruef = true; }); // einzelne Buchung ohne Datum: nicht sicher
     if (csvMinus) liste.forEach(function (b) { if (b.csv && !b.richtung) { b.richtung = 'ein'; b.vz = true; } }); // Spalte mit Minuszeichen: ohne Zeichen = Eingang
     liste.forEach(function (b) {
       b.text = b.teile.join(' ');
@@ -435,6 +462,8 @@ var Kontoauszug = (function () {
     // Zuordnung mit Prüfung der Richtung (null = nicht zeigen)
     var zuord = function (b) {
       var z = zuordnen(b.text, b.richtung);
+      // mehrere Beträge, das Minus gehört vielleicht zum Saldo: Eingang nicht verschwinden lassen
+      if (!z && b.mehr && b.richtung === 'aus') { var y = zuordnen(b.text, ''); if (y && EINGANG.indexOf(y.art) >= 0) return { art: 'unklar', v: 'betragPruefen', ausgabe: true }; }
       if (!z && b.richtung === 'ein') z = { art: 'unklar' }; // anderer Eingang: zeigen, aber nicht zuordnen
       if (!z) return null;
       // Leistungen als Ausgang (z. B. Rückzahlung) zählen nicht; Ausgaben als Eingang (z. B. Erstattung) sind unklar
@@ -497,7 +526,7 @@ var Kontoauszug = (function () {
         if (g.art !== 'unklar' && nMonate > ms.length) v.hinweise.push('nichtJeden');
       }
       if (g.sonder) v.hinweise.push('sonder');
-      if (g.pruef && v.hinweise.indexOf('betragPruefen') < 0) v.hinweise.push('betragPruefen');
+      if (g.pruef && !BEZUG_VON[g.art] && v.hinweise.indexOf('betragPruefen') < 0) v.hinweise.push('betragPruefen');
       if (g.rueck && g.art !== 'unklar') v.hinweise.push('rueck');
       if (g.richtungGeraten && g.art !== 'unklar') v.hinweise.push('richtung');
       return v;

@@ -513,6 +513,36 @@ const sozial = `03.06.2026 Gutschrift Landkreis Musterkreis Sozialamt Grundsiche
   hinweis('Folgezeile', '30.01.2026 Gutschrift Muster GmbH +1.850,00\nLohn 01/2026 Brutto 2.600,00');
   ist('zwei Buchungen bleiben zwei', '03.01.2026 Huber Miete -650,00\n04.01.2026 Muster GmbH Lohn +1.850,00', ['lohn 1850', 'miete 650']);
 
+  // Nachprüfung 19.12.2026 (N1–N8)
+  const tage = [['Gutschrift Muster GmbH Lohn', '1.850,00', 'lohn 1850'], ['Gutschrift Stadt Erlangen Wohngeld', '140,00', 'wohngeld 140'], ['Dauerauftrag Huber Miete', '650,00', 'miete 650'], ['Lastschrift Stadtwerke Erdgas', '90,00', 'heizung 90']];
+  [['02.01.2026'], []].forEach((kopf) => ist('Tagesüberschrift' + (kopf.length ? '' : ' fehlt') + ', vier Buchungen ohne Vorzeichen', kopf.concat(tage.map((z) => z[0] + ' ' + z[1])).join('\n'), tage.map((z) => z[2])));
+  check('[kto-r8] Kartenzahlung verschluckt die Miete nicht', kurz('02.01.2026\nDauerauftrag Huber Miete 650,00\nKartenzahlung Apotheke 12,50').join() === 'miete 650');
+  ist('nur erste Zeile mit Datum', '02.01.2026 Huber Miete 650,00\nStadtwerke Erdgas 90,00\nStadtwerke Strom 60,00', ['miete 650', 'heizung 90', 'strom 60']);
+  const paar = (a, b, c) => [[a, b], [b, a]].map(([x, y]) => L('02.01.2026 Lastschrift ' + x + ' -50,00\n03.01.2026 Lastschrift ' + y + ' -50,00\n05.01.2026 Rücklastschrift ' + c + ' 50,00 H'));
+  [['Telefon Muster GmbH', 'Stadtwerke Erdgas GmbH', 'Telefon Muster GmbH'], ['Sportverein Erlangen', 'Stadtwerke Erlangen Erdgas', 'Sportverein Erlangen'], ['Telefon Muster', 'Stadtwerke Erdgas', '']].forEach((x) => paar(...x).forEach((v) =>
+    check('[kto-r8] Rückbuchung trifft nie den falschen Zahler: ' + x.join(' | '), v.some((z) => z.art === 'heizung' && z.betrag === 50 && !z.hinweise.includes('rueck')), JSON.stringify(v))));
+  check('[kto-r8] nur ein gemeinsamer Ort: nicht gepaart', L('03.01.2026 Lastschrift Stadtwerke Erlangen Erdgas -50,00\n05.01.2026 Rücklastschrift Sportverein Erlangen 50,00 H').some((z) => z.art === 'heizung' && !z.hinweise.includes('rueck')));
+  check('[kto-r8] Storno Alpha lässt Gehalt Beta stehen', L('02.01.2026 Gutschrift Beta GmbH Gehalt 500,00 H\n03.01.2026 Storno Alpha GmbH 500,00 S').some((z) => z.art === 'lohn' && !z.hinweise.includes('rueck')));
+  // Datum und Betrag in einer Zeile ohne Text: Text darüber → richtig mit Hinweis; Text darunter (üblich) → richtig ohne Hinweis
+  const db = bu.map((b, i) => [b[0] + ' ' + b[1], tag(i) + ' ' + b[2]]);
+  ist('Datum+Betrag unter dem Text', db.map((x) => x.join('\n')).join('\n'), soll); hinweis('Datum+Betrag unter dem Text', db.map((x) => x.join('\n')).join('\n'));
+  ist('Datum+Betrag über dem Text', db.map((x) => x[1] + '\n' + x[0]).join('\n'), soll); check('[kto-r8] üblicher Aufbau ohne Hinweis', L(db.map((x) => x[1] + '\n' + x[0]).join('\n')).every((v) => !v.unsicher));
+  // Lesefehler: Trennzeichen × Stelle der Lücke
+  ['1', 'l', 'i', 'I', '|', '12'].forEach((z) => ['', '.', ',', ':', '·', "'", ' .'].forEach((t) => ['850,00', '50,00', '0,00'].forEach((b) => check('[kto-r8] Rest „' + z + t + ' ' + b + '“ nie sicher', L('30.01.2026 Muster GmbH Gehalt ' + z + t + ' ' + b + ' H').every((v) => v.art === 'unklar')))));
+  ['1.8 50,00', '18 50,00', '1.85 0,00'].forEach((b) => check('[kto-r8] Lücke „' + b + '“ nie sicher', L('30.01.2026 Muster GmbH Gehalt ' + b + ' H').every((v) => v.art === 'unklar')));
+  // Brutto und Teilbeträge mit Datum in der Folgezeile
+  ['30.01.2026 Gutschrift Muster GmbH 1.850,00\n30.01.2026 Lohn 01/2026 Brutto 2.600,00', 'Gutschrift Muster GmbH 1.850,00\nLohn 01/2026 Brutto 2.600,00', '30.01.2026 Muster GmbH Lohn Brutto 2.600,00'].forEach((t) => check('[kto-r8] Brutto nie als sicherer Lohn', !sicherFalsch(t, ['lohn 1850']), JSON.stringify(L(t))));
+  ist('Teilbetrag mit gleichem Datum', '03.01.2026 Dauerauftrag Huber -650,00\n03.01.2026 Kaltmiete 500,00', ['miete 650']);
+  // CSV: andere Zahlform, Trennzeichen im Text, unlesbare Spalte
+  const K1 = 'Buchung;Name;Verwendungszweck;Saldo;Betrag\n';
+  ['-650', '-650.00', '"-650,00"', '-650,00 €'].forEach((b) => ist('CSV Betrag ' + b, K1 + '02.01.2026;Huber;Miete Januar;412,33;' + b, ['miete 650']));
+  ist('CSV Trennzeichen im Text', K1 + '02.01.2026;Huber;"Miete; Januar";412,33;-650,00', ['miete 650']);
+  check('[kto-r8] CSV Spalte unlesbar: nie der Saldo', !sicherFalsch(K1 + '02.01.2026;Huber;Miete Januar;412,33;-6S0,00', []));
+  // Saldo im Minus verschwindet nicht, Kontostand-Zeilen sind keine Buchung
+  check('[kto-r8] Lohn neben negativem Saldo bleibt sichtbar', L('30.01.2026 Muster GmbH Lohn 1.850,00 -262,33').length === 1);
+  ['Girokonto 1.234,56 €', 'Verfügbar 1.234,56 €'].forEach((z) => check('[kto-r8] Kontostand zählt nie: ' + z, !L(z + '\nMuster GmbH Lohn\n30.01.2026 1.850,00 €').some((v) => v.betrag === 1234.56)));
+  check('[kto-r8] Kindergeld „Kind 1“ ohne Betragshinweis', !L('08.01.2026 Gutschrift Familienkasse Kindergeld Kind 01 259,00')[0].unsicher);
+
   // Wohnkosten-Wörter: Einmaliges, Anteile und Raten sind keine Miete
   ['Genossenschaftsanteil', 'Mietrückstand 2025', 'Miete Rate 3', 'Reparatur Wohnung', 'Mietkaution'].forEach((w) => check('[kto-r8] keine Miete: ' + w, L('03.01.2026 Lastschrift Wohnbau eG ' + w + ' -500,00').every((v) => v.art === 'unklar')));
   ['Kaltmiete', 'Grundmiete', 'Warmmiete', 'Nutzungsentgelt'].forEach((w) => ist('Miete: ' + w, '03.01.2026 Lastschrift Wohnbau eG ' + w + ' -500,00', ['miete 500']));

@@ -129,7 +129,7 @@ var Statistik = (function () {
     }
     return Object.keys(z).map(function (k) {
       var p = k.split('|'), e = z[k];
-      return { kat: p[0], code: p[1], name: namen(p[0])[p[1]] || FRUEHER[p[1]] || 'Früherer Eintrag (' + p[1] + ')', monate: e.monate, jahr: e.monate.reduce(function (a, b) { return a + b; }, 0) };
+      return { kat: p[0], code: p[1], name: (eigen(namen(p[0]), p[1]) && namen(p[0])[p[1]]) || (frueher(p[0], p[1]) && FRUEHER[p[1]]) || 'Früherer Eintrag (' + p[1] + ')', monate: e.monate, jahr: e.monate.reduce(function (a, b) { return a + b; }, 0) };
     }).sort(function (a, b) { return KAT.indexOf(a.kat) - KAT.indexOf(b.kat) || a.name.localeCompare(b.name, 'de'); });
   }
   // CSV für Excel: UTF-8 mit BOM, Semikolon, CRLF; Spalten Monat;Kategorie;Merkmal;Wert (Wert „unter 3“ bei 1 und 2). Je Merkmal eine Zeile
@@ -311,7 +311,7 @@ var Statistik = (function () {
   }
   var letzteAusgabe = null; // nur für Tests: { name, text }
   function csvAus() { abschluss(); var j = jahrWahl(), n = 'SoLo-Statistik-' + j + '.csv', x = csv(anzeigeDaten(), j); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'text/csv;charset=utf-8'); }
-  function leitungAus() { abschluss(); var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(lesen() || leer(false)); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'application/json'); }
+  function leitungAus() { if (unlesbar()) { msg('st.f.technik'); return Promise.resolve(''); } abschluss(); var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(lesen() || leer(false)); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'application/json'); }
   function drucken() {
     abschluss();
     var j = jahrWahl(), m = anzeigeDaten(), g = 1 + fremdeDateien.length, art = ui.druckArt();
