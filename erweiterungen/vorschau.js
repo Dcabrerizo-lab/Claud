@@ -837,6 +837,7 @@
   const pfArt = () => ($('pf-art-h').checked ? 'hoeher' : 'widerspruch');
   // Widerspruch Pflege: Frist nach dem Datum des Bescheids vorbei → Kasten mit Überprüfung (wie bei den Bescheiden oben)
   function pfVorbei() {
+    pfErsetzenWeg(); // offene Frage gehört zu den alten Angaben; bei „privat“ gibt es gar kein Schreiben (Prüfung #406)
     const box = $('pf-vorbei'); if (!box || !$('pf-zugang-box')) return;
     box.replaceChildren();
     // Widerspruchsbescheid der Pflegekasse: kein neuer Widerspruch, nur die Klage (§ 87 SGG, § 78 SGG; gesetze-im-internet.de, Abruf 05.12.2026).
@@ -894,32 +895,39 @@
     return { gesamtGutachten: zahl(pfImport.gesamt), gesamtBerechnet: zahl(Math.round(r.gesamt * 100) / 100) };
   }
   // Je Vorgang gibt es einen Platz für den Pflege-Widerspruch und einen für die Höherstufung. Gehört das gespeicherte Schreiben einer anderen Person,
-  // fragt SoLo, bevor das neue es ersetzt (Entscheidung David 20.12.2026, Test [pf-r8] Teil 12). Verglichen wird der Kopf der beiden Schreiben:
-  // Versichertennummer, sonst Name; sonst zählt der Brief, zu dem das letzte Schreiben gehörte.
-  let pfLetzt = {};
+  // fragt SoLo, bevor das neue es ersetzt (Entscheidung David 20.12.2026, Test [pf-r8] Teil 12). Verglichen werden die beiden Schreiben selbst, das geht
+  // auch nach Neustart und in übernommenen Vorgängen. Im Zweifel fragen: Eine Frage zu viel schadet nicht, ein verlorenes Schreiben schon (Prüfung #406).
   function pfSchreibenPerson(t) {
-    const kopf = String(t || '').split('Sehr geehrte')[0], nr = /^Versichertennummer: (.+)$/m.exec(kopf), p = /^Versicherte Person: (.+)$/m.exec(kopf);
-    const name = p ? p[1] : String(t || '').trim().split('\n').pop(); // ohne Vertretung: letzte Zeile = Unterschrift
-    const d = /^(?:Widerspruch|Antrag).* vom ([\d.]+)/m.exec(kopf);
-    return { nr: pfNorm(nr && nr[1]), name: /^\[|^_/.test(name) ? '' : pfNorm(name), vertreten: !!p, datum: d ? d[1] : '' };
+    const x = String(t || ''), kopf = x.split('Sehr geehrte')[0], f = (re, q) => { const m = re.exec(q); return m && !/^\[/.test(m[1]) ? m[1].trim() : ''; };
+    const vertreten = /^Versicherte Person: /m.test(kopf), unter = x.trim().split('\n').pop(); // ohne Vertretung: letzte Zeile = Unterschrift
+    return { nr: pfNorm(f(/^Versichertennummer: (.+)$/m, kopf)), vertreten, person: f(/^Versicherte Person: (.+)$/m, kopf),
+      unter: vertreten || /^[[_]/.test(unter) ? '' : unter, kasse: pfNorm(f(/^(.+)$/m, x.split('\n\n')[1] || '')),
+      datum: f(/^(?:Widerspruch|Antrag auf Überprüfung).* vom (\d\d\.\d\d\.\d{4})/m, kopf) || f(/Begutachtung (?:vom|war am) (\d\d\.\d\d\.\d{4})/, x) };
+  }
+  // „Erna Muster“ und „Erna Muster, geb. 01.02.1944“ sind gleich; auch in kyrillischer oder arabischer Schrift
+  function pfNameGleich(a, b) {
+    const w = (n) => n.toLowerCase().split(/[\s,;.()]+/).filter(Boolean), [k, l] = [w(a), w(b)].sort((x, y) => x.length - y.length);
+    return k.every((x) => l.includes(x));
   }
   function pfErsetztAnderen(neu, art) {
     const alt = window.SoloMehr && window.SoloMehr.schreibenText ? window.SoloMehr.schreibenText(art) : '';
     if (!alt) return false;
-    const a = pfSchreibenPerson(alt), b = pfSchreibenPerson(neu);
-    if (a.nr && b.nr) return a.nr !== b.nr;
-    // „Im Namen von …“ erst beim zweiten Mal angekreuzt: gleicher Bescheid, nur berichtigt. Dann zählen die Namen nicht (Test [reife-vollmacht])
-    if (a.name && b.name && !a.name.includes(b.name) && !b.name.includes(a.name) && (a.vertreten === b.vertreten || a.datum !== b.datum)) return true; // „Erna Muster“ und „Erna Muster, geb. …“ sind gleich
-    if (!(art in pfLetzt)) return pfFremd();
-    let k = pfLetzt[art]; while (pfGleich[k]) k = pfGleich[k];
-    return k !== pfAkt;
+    const a = pfSchreibenPerson(alt), b = pfSchreibenPerson(neu), tag = !!a.datum && a.datum === b.datum;
+    const nr = (x) => { let k = 'n:' + x; while (pfGleich[k]) k = pfGleich[k]; return k; }; // „Es ist dieselbe Person“ gilt auch hier
+    const nrAnders = !!a.nr && !!b.nr && nr(a.nr) !== nr(b.nr);
+    if (a.person && b.person) return !pfNameGleich(a.person, b.person) || (nrAnders && !tag); // gleicher Name und Bescheid: Nummer nur berichtigt
+    if (a.nr && b.nr) return nrAnders;
+    if (!a.vertreten && b.vertreten && tag) return false; // „Im Namen von …“ beim gleichen Bescheid nachgetragen (Test [reife-vollmacht])
+    const x = a.person || a.unter, y = b.person || b.unter;
+    if (x && y && !pfNameGleich(x, y)) return true;
+    return (!!a.datum && !!b.datum && !tag) || (!!a.kasse && !!b.kasse && !a.kasse.includes(b.kasse) && !b.kasse.includes(a.kasse));
   }
   function pfErsetzenWeg() { const k = $('pf-ersetzen'); if (k) k.remove(); }
   function pfErsetzenFragen(ue) {
     pfErsetzenWeg();
     const zu = () => { pfErsetzenWeg(); $('pf-wid-mach').focus(); };
     const k = h('div', { class: 'card note', id: 'pf-ersetzen', role: 'group', 'aria-labelledby': 'pf-ersetzen-t', tabindex: '-1' },
-      h('p', { id: 'pf-ersetzen-t', 'data-t': 'pf.ers.t', text: tA('pf.ers.t', 'In diesem Vorgang ist schon ein Schreiben für eine andere Person gespeichert. Mit „Ersetzen“ geht es verloren. Soll es bleiben? Dann „Abbrechen“ wählen und in „Mein Ordner“ einen neuen Vorgang anlegen.') }),
+      h('p', { id: 'pf-ersetzen-t', 'data-t': 'pf.ers.t', text: tA('pf.ers.t', 'In diesem Vorgang ist schon ein Schreiben gespeichert, vielleicht für eine andere Person. Mit „Ersetzen“ geht es verloren. Soll es bleiben? Dann „Abbrechen“ wählen und in „Mein Ordner“ einen neuen Vorgang anlegen.') }),
       h('div', { class: 'btns' },
         h('button', { type: 'button', class: 'btn', id: 'pf-ersetzen-nein', 'data-t': 'pf.ers.nein', text: tA('pf.ers.nein', 'Abbrechen'), onclick: zu }),
         h('button', { type: 'button', class: 'btn', id: 'pf-ersetzen-ja', 'data-t': 'pf.ers.ja', text: tA('pf.ers.ja', 'Ersetzen'), onclick: () => { zu(); machePflegeWiderspruch({ ue, ersetzen: true }); } })));
@@ -957,7 +965,7 @@
       ? Widerspruch.hoeherstufung({ absender, vertreten, stelle, zeichen: $('pf-vnr').value.trim(), heute: heute(), pgJetzt: ist, seit: $('pf-datum').value, punkte: Widerspruch.punkteHoeher(auswahl, P).concat(zusatz), arzt: true })
       : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: !unvollstaendig && ist != null && ziel > ist ? ziel : null }, mod || {}, pfGesamtAnders(r)), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     if (!(opt && opt.ersetzen === true) && pfErsetztAnderen(t, hoch ? 'pfh' : 'pf')) { pfErsetzenFragen(opt && opt.ue === true); return; }
-    pfErsetzenWeg(); pfLetzt[hoch ? 'pfh' : 'pf'] = pfAkt;
+    pfErsetzenWeg();
     $('pf-wid-text').value = t; $('pf-wid-text').dataset.art = hoch ? 'hoeher' : 'widerspruch'; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
     if (privat) {
@@ -1699,7 +1707,7 @@ Ergebnis: Pflegegrad 2`;
   }
   // Vergleich zweier Einschätzungen ohne Pflegegrad aus dem Check (setze übergibt ihn, eigene nicht)
   const pfNurAntworten = (g) => JSON.stringify(g ? Object.keys(g).filter((k) => k !== 'pgBescheid' && k !== 'recht27').sort().map((k) => [k, g[k]]) : null);
-  function pfPersonenWeg() { pfAkt = null; pfEigenKey = null; eigenGanz = null; eigen = null; pfPers = {}; pfGleich = {}; pfLetzt = {}; pfErsetzenWeg(); pfFremdZeigen(); }
+  function pfPersonenWeg() { pfAkt = null; pfEigenKey = null; eigenGanz = null; eigen = null; pfPers = {}; pfGleich = {}; pfErsetzenWeg(); pfFremdZeigen(); }
   let pfAusBrief = {}; // Kopfwerte des zuletzt gelesenen Briefs (nur im Speicher)
   // Fertiges Schreiben, Frist und Liste gehören zum vorigen Brief bzw. zu alten Werten: bei jedem Einlesen weg
   function pfSchreibenWeg() {
@@ -1796,9 +1804,10 @@ Ergebnis: Pflegegrad 2`;
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
   if ($('pf-ber-copy')) $('pf-ber-copy').addEventListener('click', () => kopiere($('pf-ber-text'), $('pf-ber-msg')));
-  for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', () => { pfErsetzenWeg(); zeigePfArt(); zeigePflege(); });
+  for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', () => { zeigePfArt(); zeigePflege(); });
   for (const id of ['pf-vers-g', 'pf-vers-p']) $(id).addEventListener('change', () => { pfVersScan = false; pfPrivatBrief = pfVersPrivat(); zeigePfArt(); });
   for (const id of ['pf-wer-s', 'pf-wer-v']) $(id).addEventListener('change', zeigePfWer);
+  for (const id of ['pf-kasse', 'pf-vnr', 'pf-name', 'pf-gepflegt', 'pf-wer-s', 'pf-wer-v']) for (const ev of ['input', 'change']) $(id).addEventListener(ev, pfErsetzenWeg);
   zugangFeld('pf', $('pf-datum'), pfVorbei);
   for (const ev of ['input', 'change']) $('pf-datum').addEventListener(ev, () => { pfVorbei(); if (pf27()) zeigePflege(); }); // Datum entscheidet mit über die Punktgrenzen
   $('pf-wid-copy').addEventListener('click', () => kopiere($('pf-wid-text'), $('pf-copy-msg')));

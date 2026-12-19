@@ -219,7 +219,7 @@
   "pf.r8.karten": "Der neue Brief ist wohl für einen anderen Fall. Die eigenen Texte stehen noch unten. Sie haben aber keinen Haken mehr. Bitte nur ankreuzen, was zu diesem Brief passt.",
   "pf.r8.fremd": "Dieser Brief ist wohl für eine andere Person. Die Versichertennummer oder die Pflegekasse ist anders als beim vorigen Brief. SoLo nimmt deshalb die Einschätzung, den Namen und das Alter der vorigen Person hier nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "pf.r8.dieselbe": "=",
-  "pf.ers.t": "Hier ist schon ein Schreiben für eine andere Person gespeichert. Tippst du auf „Ersetzen“? Dann ist das alte Schreiben weg. Willst du es behalten? Dann tipp auf „Abbrechen“. Leg danach in „Mein Ordner“ einen neuen Vorgang an.",
+  "pf.ers.t": "Hier ist schon ein Schreiben gespeichert. Vielleicht ist es für eine andere Person. Tippst du auf „Ersetzen“? Dann ist das alte Schreiben weg. Willst du es behalten? Dann tipp auf „Abbrechen“. Leg danach in „Mein Ordner“ einen neuen Vorgang an.",
   "pf.ers.ja": "=",
   "pf.ers.nein": "="
 }

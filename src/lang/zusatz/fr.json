@@ -305,7 +305,7 @@
   "pf.r8.karten": "La nouvelle lettre concerne sans doute un autre dossier. Les textes déjà écrits sont encore ci-dessous, mais ne sont plus cochés. Cocher seulement ce qui correspond à cette lettre.",
   "pf.r8.fremd": "Cette lettre concerne sans doute une autre personne : le numéro d’assuré ou la Pflegekasse diffère de la lettre précédente. L’évaluation, le nom et l’âge de la personne précédente ne sont donc pas utilisés ici. Pour une autre personne, le mieux est de créer un nouveau dossier dans « Mein Ordner ».",
   "pf.r8.dieselbe": "C’est la même personne",
-  "pf.ers.t": "Une lettre pour une autre personne est déjà enregistrée dans ce dossier. Avec « Remplacer », elle sera perdue. Faut-il la garder ? Alors choisir « Annuler » et créer un nouveau dossier dans « Mein Ordner ».",
+  "pf.ers.t": "Une lettre est déjà enregistrée dans ce dossier, peut-être pour une autre personne. Avec « Remplacer », elle sera perdue. Faut-il la garder ? Alors choisir « Annuler » et créer un nouveau dossier dans « Mein Ordner ».",
   "pf.ers.ja": "Remplacer",
   "pf.ers.nein": "Annuler"
 }

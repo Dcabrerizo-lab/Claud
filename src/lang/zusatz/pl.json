@@ -305,7 +305,7 @@
   "pf.r8.karten": "Nowe pismo dotyczy prawdopodobnie innej sprawy. Wpisane teksty są nadal poniżej, ale bez zaznaczenia. Proszę zaznaczyć tylko to, co pasuje do tego pisma.",
   "pf.r8.fremd": "To pismo dotyczy prawdopodobnie innej osoby: numer ubezpieczenia lub Pflegekasse różni się od poprzedniego pisma. Dlatego ocena, imię i nazwisko oraz wiek poprzedniej osoby nie są tu używane. Dla innej osoby najlepiej założyć nową sprawę w „Mein Ordner”.",
   "pf.r8.dieselbe": "To ta sama osoba",
-  "pf.ers.t": "W tej sprawie jest już zapisane pismo dla innej osoby. Po wybraniu „Zastąp” zostanie utracone. Ma pozostać? Wtedy wybierz „Anuluj” i załóż nową sprawę w „Mein Ordner”.",
+  "pf.ers.t": "W tej sprawie jest już zapisane pismo, być może dla innej osoby. Po wybraniu „Zastąp” zostanie utracone. Ma pozostać? Wtedy wybierz „Anuluj” i załóż nową sprawę w „Mein Ordner”.",
   "pf.ers.ja": "Zastąp",
   "pf.ers.nein": "Anuluj"
 }

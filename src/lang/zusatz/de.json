@@ -305,7 +305,7 @@
   "pf.r8.karten": "Der neue Brief gehört wohl zu einem anderen Fall. Die eigenen Texte unten stehen noch da, aber ohne Haken. Bitte nur ankreuzen, was zu diesem Brief passt.",
   "pf.r8.fremd": "Dieser Brief gehört wohl zu einer anderen Person: Versichertennummer oder Pflegekasse sind anders als beim vorigen Brief. Die eigene Einschätzung, der Name und das Alter der vorigen Person gelten hier deshalb nicht. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "pf.r8.dieselbe": "Es ist dieselbe Person",
-  "pf.ers.t": "In diesem Vorgang ist schon ein Schreiben für eine andere Person gespeichert. Mit „Ersetzen“ geht es verloren. Soll es bleiben? Dann „Abbrechen“ wählen und in „Mein Ordner“ einen neuen Vorgang anlegen.",
+  "pf.ers.t": "In diesem Vorgang ist schon ein Schreiben gespeichert, vielleicht für eine andere Person. Mit „Ersetzen“ geht es verloren. Soll es bleiben? Dann „Abbrechen“ wählen und in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "pf.ers.ja": "Ersetzen",
   "pf.ers.nein": "Abbrechen"
 }

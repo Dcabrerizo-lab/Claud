@@ -305,7 +305,7 @@
   "pf.r8.karten": "Yeni mektup büyük olasılıkla başka bir dosyaya ait. Yazılan metinler aşağıda duruyor, ancak işaretli değil. Lütfen yalnızca bu mektuba uyanları işaretleyin.",
   "pf.r8.fremd": "Bu mektup büyük olasılıkla başka bir kişiye ait: sigorta numarası veya Pflegekasse önceki mektuptakinden farklı. Bu yüzden önceki kişinin değerlendirmesi, adı ve yaşı burada kullanılmıyor. Başka bir kişi için en iyisi “Mein Ordner” içinde yeni bir dosya oluşturmaktır.",
   "pf.r8.dieselbe": "Aynı kişi",
-  "pf.ers.t": "Bu dosyada başka bir kişi için bir yazı zaten kayıtlı. “Değiştir” seçilirse o yazı kaybolur. Kalsın mı? O zaman “İptal” seçeneğini seçin ve “Mein Ordner” içinde yeni bir dosya oluşturun.",
+  "pf.ers.t": "Bu dosyada zaten bir yazı kayıtlı, belki başka bir kişi için. “Değiştir” seçilirse o yazı kaybolur. Kalsın mı? O zaman “İptal” seçeneğini seçin ve “Mein Ordner” içinde yeni bir dosya oluşturun.",
   "pf.ers.ja": "Değiştir",
   "pf.ers.nein": "İptal"
 }

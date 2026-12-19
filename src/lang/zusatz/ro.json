@@ -305,7 +305,7 @@
   "pf.r8.karten": "Scrisoarea nouă aparține probabil altui caz. Textele scrise sunt încă mai jos, dar nebifate. Trebuie bifat numai ce se potrivește cu această scrisoare.",
   "pf.r8.fremd": "Scrisoarea aparține probabil altei persoane: numărul de asigurat sau Pflegekasse diferă de scrisoarea anterioară. De aceea, evaluarea, numele și vârsta persoanei anterioare nu sunt folosite aici. Pentru altă persoană, cel mai bine se creează un caz nou în „Mein Ordner”.",
   "pf.r8.dieselbe": "Este aceeași persoană",
-  "pf.ers.t": "În acest caz este deja salvată o scrisoare pentru altă persoană. Cu „Înlocuiește” se pierde. Trebuie păstrată? Atunci alege „Anulează” și creează un caz nou în „Mein Ordner”.",
+  "pf.ers.t": "În acest caz este deja salvată o scrisoare, poate pentru altă persoană. Cu „Înlocuiește” se pierde. Trebuie păstrată? Atunci alege „Anulează” și creează un caz nou în „Mein Ordner”.",
   "pf.ers.ja": "Înlocuiește",
   "pf.ers.nein": "Anulează"
 }
