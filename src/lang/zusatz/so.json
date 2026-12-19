@@ -302,5 +302,7 @@
   "pf.r8.k4Fehlt": "Fadlan kor ka dooro haddii warbixinta lambarka 4.K (ama 4.4.0) ay ku qoran tahay „ja“ (haa). Pflegegrad ayaa ku xiran. Markaas ka dib ayuu SoLo natiijada muujinayaa.",
   "pf.r8.hochOhne": "Warbixintii ugu dambeysay (Gutachten) weli waxba lagama gelin. Hoos waxaa ku yaal jawaabaha qiimeynta gaarka ah. Fadlan calaamadee kaliya waxa ka sii daray tan iyo qiimeyntii ugu dambeysay.",
   "pf.r8.pgUnklar": "Pflegegrad-ka qoraalka ku jira ma cadda (la sheegay: {grade}). Fadlan adigu ka geli Pflegegrad-ka la go’aamiyay go’aanka (Bescheid).",
-  "pf.r8.karten": "Warqadda cusub waxay u badan tahay inay ku saabsan tahay kiis kale. Qoraalladii la qoray weli hoos ayay ku yaallaan, laakiin calaamad ma leh. Fadlan calaamadee kaliya waxa ku habboon warqaddan."
+  "pf.r8.karten": "Warqadda cusub waxay u badan tahay inay ku saabsan tahay kiis kale. Qoraalladii la qoray weli hoos ayay ku yaallaan, laakiin calaamad ma leh. Fadlan calaamadee kaliya waxa ku habboon warqaddan.",
+  "pf.r8.fremd": "Warqaddan waxay u badan tahay inay ku saabsan tahay qof kale: lambarka caymiska ama Pflegekasse way ka duwan yihiin warqaddii hore. Sidaa darteed qiimeynta, magaca iyo da’da qofkii hore halkan lama isticmaalo. Qof kale waxaa ugu fiican in kiis cusub laga sameeyo „Mein Ordner“.",
+  "pf.r8.dieselbe": "Waa isla qofkii"
 }
