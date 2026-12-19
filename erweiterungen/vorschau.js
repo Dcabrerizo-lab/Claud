@@ -916,11 +916,14 @@
     const nr = (x) => { let k = 'n:' + x; while (pfGleich[k]) k = pfGleich[k]; return k; }; // „Es ist dieselbe Person“ gilt auch hier
     const nrAnders = !!a.nr && !!b.nr && nr(a.nr) !== nr(b.nr);
     if (a.person && b.person) return !pfNameGleich(a.person, b.person) || (nrAnders && !tag); // gleicher Name und Bescheid: Nummer nur berichtigt
-    if (a.nr && b.nr) return nrAnders;
+    const fuerMich = a.vertreten && !b.vertreten; // erst im Namen einer anderen Person, jetzt für sich selbst
+    if (a.nr && b.nr) return nrAnders || (fuerMich && !tag);
     if (!a.vertreten && b.vertreten && tag) return false; // „Im Namen von …“ beim gleichen Bescheid nachgetragen (Test [reife-vollmacht])
     const x = a.person || a.unter, y = b.person || b.unter;
     if (x && y && !pfNameGleich(x, y)) return true;
-    return (!!a.datum && !!b.datum && !tag) || (!!a.kasse && !!b.kasse && !a.kasse.includes(b.kasse) && !b.kasse.includes(a.kasse));
+    if ((a.datum && b.datum && !tag) || (a.kasse && b.kasse && !a.kasse.includes(b.kasse) && !b.kasse.includes(a.kasse))) return true;
+    // Keine Frage nur, wenn etwas für dieselbe Person spricht oder das alte Schreiben noch leer war; fehlende Angaben belegen nichts
+    return !tag && (fuerMich || !(x && y)) && !!(a.nr || x || a.datum || a.vertreten);
   }
   function pfErsetzenWeg() { const k = $('pf-ersetzen'); if (k) k.remove(); }
   function pfErsetzenFragen(ue) {

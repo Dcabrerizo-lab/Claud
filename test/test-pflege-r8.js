@@ -298,6 +298,8 @@ async function ersetzen(profi) {
     haken(s, 'pf-wer-v'); ck(`12 ${n} ${art}: Angabe geändert → offene Frage weg`, !frage());
     K.tippe(s, 'pf-vnr', 'X111111111'); await mach(); ck(`12 ${n} ${art} Gegenprobe: Nummer nachgetragen, gleicher Name → keine Frage`, !frage() && /X111111111/.test(text(art)));
     K.tippe(s, 'pf-gepflegt', 'Karl Beispiel'); await mach(); ck(`12 ${n} ${art}: gleiche Nummer, anderer Name → Frage`, !!frage() && /Erna/.test(text(art)));
+    haken(s, 'pf-wer-s'); K.tippe(s, 'pf-name', ''); await mach(); ck(`12 ${n} ${art}: gleiche Nummer, jetzt für sich, eigener Name leer → Frage`, !!frage() && /Erna/.test(text(art)));
+    K.tippe(s, 'pf-vnr', ''); await mach(); ck(`12 ${n} ${art}: für sich, alle Felder leer → Frage`, !!frage() && /Erna/.test(text(art))); haken(s, 'pf-wer-v'); K.tippe(s, 'pf-vnr', 'X111111111');
     if (art === 'pf') { haken(s, 'pf-vers-p'); ck(`12 ${n}: „privat versichert“ → offene Frage weg`, !frage()); haken(s, 'pf-vers-g'); }
     K.tippe(s, 'pf-gepflegt', 'Erna Beispiel'); K.tippe(s, 'pf-datum', '2026-12-10'); await mach(); ck(`12 ${n} ${art} Gegenprobe: Datum nachgetragen → keine Frage`, !frage() && /10\.12\.2026/.test(text(art)));
     K.tippe(s, 'pf-vnr', 'X111111112'); await mach(); ck(`12 ${n} ${art} Gegenprobe: Nummer berichtigt, gleicher Name und Bescheid → keine Frage`, !frage() && /X111111112/.test(text(art))); }
@@ -315,6 +317,12 @@ async function ersetzenNeustart(profi) {
   await lese(a, ohneNr(brieftext('12.12.2026'))); ck(`12 ${n}: gleiche Kasse, zweiter Brief ohne Nummer, anderes Datum → Frage`, !!a.$('pf-ersetzen') && /X999999999/.test(text(a)), text(a).slice(0, 200)); a.w.close();
   for (const [was, t, erwartet] of [['anderer Bescheid ohne Nummer', ohneNr(brieftext('02.12.2026')), true], ['andere Nummer', brieftext('12.12.2026').replace(/X999999999/g, 'Y123456789'), true], ['Gegenprobe derselbe Bescheid', brieftext('10.12.2026'), false], ['Gegenprobe derselbe Bescheid, Nummer nicht gelesen', ohneNr(brieftext('10.12.2026')), false]]) {
     const s = await app(profi, mem), da = /X999999999/.test(text(s)); await lese(s, t); ck(`12 ${n} nach Neustart: ${was} → ${erwartet ? 'Frage' : 'keine Frage'}`, da && !!s.$('pf-ersetzen') === erwartet && (!erwartet || /X999999999/.test(text(s))), [da, text(s).slice(0, 200)]); s.w.close(); }
+  { // Höherstufung aus der Einschätzung, ohne Brief: erst leer, dann Angaben ergänzt; nach Neustart für jemand anderen
+    const g = Object.assign({ pgBescheid: 2 }, EIG({ stufen: Z({ '1.3': 3 }) })), h1 = await app(profi), mach = async (s) => { s.$('pf-wid-mach').click(); await K.warte(450); };
+    h1.w.PruefpaketPflege.setze(g, 'hoeher'); await mach(h1); K.tippe(h1, 'pf-vnr', 'X999999999'); await mach(h1); K.tippe(h1, 'pf-datum', '2026-05-10'); await mach(h1);
+    ck(`12 ${n} Gegenprobe: leeres Schreiben, danach Angaben ergänzt → keine Frage`, !h1.$('pf-ersetzen') && /X999999999/.test(text(h1)) && /10\.05\.2026/.test(text(h1)), text(h1).slice(0, 300));
+    const h2 = await app(profi, h1.mem); h2.w.PruefpaketPflege.setze(g, 'hoeher'); h2.$('pf-name').value = 'Karl Beispiel'; await mach(h2);
+    ck(`12 ${n} nach Neustart: Höherstufung aus der Einschätzung für jemand anderen → Frage`, !!h2.$('pf-ersetzen') && /X999999999/.test(text(h2))); h1.w.close(); h2.w.close(); }
   const s = await app(profi); eigene(s, EIG({ stufen: Z({ '1.3': 3 }) })); await lese(s, brieftext('10.12.2026')); await brief(s, brieftext('12.12.2026').replace(/X999999999/g, 'Y123456789')); bestaetigen(s); s.$('pf-fremd-aus').click(); s.$('pf-wid-mach').click(); await K.warte(450);
   ck(`12 ${n} Gegenprobe: „Es ist dieselbe Person“ getippt → keine Frage`, !s.$('pf-ersetzen') && /Y123456789/.test(text(s))); s.w.close();
 }
