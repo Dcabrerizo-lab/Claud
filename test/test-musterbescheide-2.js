@@ -1,3 +1,4 @@
+require('./stichtag-2026.js'); // Sollwerte 2026
 // Abgleich Runde 2 (21.11.2026): Fälle aus amtlichen Rechenbeispielen, Merkblättern, Urteilen und Gesetzestexten
 // (Bericht /ausgabe/abgleich2, Abschnitt 6) und Regressionstests zu den Befunden 10 bis 15 sowie Hinweis H3.
 // Alle Fälle ohne Internet prüfbar. Quellen je Fall im Namen; Abrufdatum 21.11.2026, wenn nichts anderes steht.

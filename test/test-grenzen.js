@@ -1,3 +1,4 @@
+require('./stichtag-2026.js'); // Sollwerte 2026
 // Grenzwerte auf den Euro genau: An jeder Grenze wird mit Grenze − 1 €, genau auf der Grenze und Grenze + 1 € geprüft,
 // ob die App auf der richtigen Seite entscheidet. Die Seite steht im Gesetz („bis“, „mindestens“, „nicht übersteigt“):
 //  - Schonvermögen (§ 12 Abs. 2 SGB II, § 90 SGB XII mit Barbetrag-VO, Kinderzuschlag, Wohngeld-VwV): genau auf der Grenze geschützt

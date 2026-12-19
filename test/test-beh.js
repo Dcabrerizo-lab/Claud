@@ -1,3 +1,4 @@
+require('./stichtag-2026.js'); // Sollwerte 2026
 // Strenge Tests für die Karten zu Behinderung, Rente, Ausbildung und Wohnen.
 // Zahlen werden hier unabhängig von rules.js aus den amtlichen Quellen eingetragen:
 //  - § 33b Abs. 3 EStG (Pauschbeträge), § 32a EStG (Grundfreibetrag 2026 = 12.348 €)

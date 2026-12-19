@@ -1,3 +1,4 @@
+require('./stichtag-2026.js'); // Sollwerte 2026
 // 20 Beratungsfälle (von Hand durchdacht). Prüft Einstufung und zentrale Zahlen; Erwartungen stammen aus den
 // Rechtsquellen (WoGG § 20, SGB II § 7/§ 8, § 33b EStG, SGB XI, BayBlindG, BayWoFG), nicht aus rules.js.
 const R = require('./rules-de.js');
