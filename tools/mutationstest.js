@@ -166,6 +166,8 @@ for (const f of ['tools/amtlich-vergleich-wohngeld-kern.js', 'site', 'datenschut
   fs.mkdirSync(path.dirname(path.join(tmp, f)), { recursive: true });
   fs.cpSync(path.join(ROOT, f), path.join(tmp, f), { recursive: true });
 }
+// Emulator-Abläufe (Testmarken wie [android-alt], liest test/test-pruefliste.js): alle tools/emulator-*.js, damit neue nicht wieder fehlen
+for (const f of fs.readdirSync(path.join(ROOT, 'tools')).filter((x) => /^emulator-.*\.js$/.test(x))) fs.cpSync(path.join(ROOT, 'tools', f), path.join(tmp, 'tools', f));
 // Ausfüllhilfe: Formulare, PDF-Modul und die PDF-Bibliotheken (verlinkt, nicht kopiert)
 fs.cpSync(path.join(ROOT, 'app', 'pdf'), path.join(tmp, 'app', 'pdf'), { recursive: true });
 fs.symlinkSync(path.join(ROOT, 'app', 'node_modules'), path.join(tmp, 'app', 'node_modules'));
@@ -185,13 +187,18 @@ const finder = (liste) => { for (const t of liste) { try { execSync('node test/'
 const ohneZahl = (t) => t.split(' ')[0];
 // Erst ohne Mutation: ist der saubere Lauf schon rot (z. B. Datei nicht in die Kopie aufgenommen), wäre jedes „entdeckt“
 // wertlos (Lauf 44912420018: alle Fehler „entdeckt“, erst am Ende fiel der rote Grundlauf auf). Deshalb vorher prüfen und abbrechen.
-const grundRot = finder(TESTS);
+// MUT_GRUND=<test,…>: nur den Grundlauf dieser Tests in der Kopie prüfen und enden (schnell, in der normalen CI: fehlt eine Datei in der
+// Kopierliste, fällt es sofort auf und nicht erst in den schweren Tests; Lauf 50397355166)
+const NUR_GRUND = (process.env.MUT_GRUND || '').split(',').map((x) => x.trim()).filter(Boolean);
+const grundRot = finder(NUR_GRUND.length ? NUR_GRUND : TESTS);
 if (grundRot) {
   console.log('Ohne Fehler laufen die Tests nicht durch (rot: ' + grundRot + ') – erst npm test reparieren oder fehlende Datei in die Kopierliste oben aufnehmen. Ausgabe:');
   try { execSync('node test/' + grundRot, { cwd: tmp, stdio: 'inherit' }); } catch (e) { /* Ausgabe steht oben */ }
   fs.rmSync(tmp, { recursive: true, force: true });
   process.exit(1);
 }
+
+if (NUR_GRUND.length) { fs.rmSync(tmp, { recursive: true, force: true }); console.log('Mutationstest: Grundlauf in der Kopie grün (' + NUR_GRUND.join(', ') + ')'); process.exit(0); }
 
 let unentdeckt = 0, geprueft = 0, killerTreffer = 0;
 const neueKiller = {};

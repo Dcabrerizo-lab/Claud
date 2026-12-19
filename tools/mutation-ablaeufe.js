@@ -58,7 +58,7 @@ if (process.env.MUT_GESAMT) {
     ['', ueber.length ? '## Überlebende Fehler (kein Ablauf-Test merkt sie)' : 'Alle eingebauten Fehler wurden entdeckt.', ''], ueber.map((x) => '- `' + x.datei + ':' + x.zeile + '` ' + x.art + ': `' + x.alt + '` → `' + x.neu + '`'),
     ['', 'Abarbeiten: Ablauf-Tests für ganze Module ergänzen (test/test-kette-bild-*.js) oder gleichwertige Fehler begründen; lokal nachmessen mit tools/mutation-schnell.js (MUT_STELLEN). Katalog `qt-mutation-ablaeufe`.']).join('\n');
   if (process.env.MUT_BERICHT) fs.writeFileSync(process.env.MUT_BERICHT, md + '\n');
-  if (process.env.MUT_UEBER) fs.writeFileSync(process.env.MUT_UEBER, ueber.map((x) => x.datei + ':' + x.zeile + ':' + x.spalte + '  ' + x.art + '  | ' + (x.text || '').slice(0, 160)).join('\n') + '\n');
+  if (process.env.MUT_UEBER) fs.writeFileSync(process.env.MUT_UEBER, ueber.map((x) => x.datei + ':' + x.zeile + ':' + x.spalte + '  ' + x.art + '  | ' + (x.text || '').slice(0, 160)).join('\n') + (ueber.length ? '\n' : '')); // leer = kein Issue (Issue #389 kam trotz 0 Überlebender)
   console.log(md);
   process.exit(!erg.length || alle.length < TEILE || quote < MINDEST ? 1 : 0);
 }
