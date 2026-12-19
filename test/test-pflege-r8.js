@@ -319,7 +319,7 @@ async function ersetzenNeustart(profi) {
     const s = await app(profi, mem), da = /X999999999/.test(text(s)); await lese(s, t); ck(`12 ${n} nach Neustart: ${was} → ${erwartet ? 'Frage' : 'keine Frage'}`, da && !!s.$('pf-ersetzen') === erwartet && (!erwartet || /X999999999/.test(text(s))), [da, text(s).slice(0, 200)]); s.w.close(); }
   { // Höherstufung aus der Einschätzung, ohne Brief: erst leer, dann Angaben ergänzt; nach Neustart für jemand anderen
     const g = Object.assign({ pgBescheid: 2 }, EIG({ stufen: Z({ '1.3': 3 }) })), h1 = await app(profi), mach = async (s) => { s.$('pf-wid-mach').click(); await K.warte(450); };
-    h1.w.PruefpaketPflege.setze(g, 'hoeher'); await mach(h1); K.tippe(h1, 'pf-vnr', 'X999999999'); await mach(h1); K.tippe(h1, 'pf-datum', '2026-05-10'); await mach(h1);
+    h1.w.PruefpaketPflege.setze(g, 'hoeher'); haken(h1, 'pf-wer-v'); await mach(h1); K.tippe(h1, 'pf-gepflegt', 'Erna Beispiel'); await mach(h1); K.tippe(h1, 'pf-vnr', 'X999999999'); await mach(h1); K.tippe(h1, 'pf-datum', '2026-05-10'); await mach(h1);
     ck(`12 ${n} Gegenprobe: leeres Schreiben, danach Angaben ergänzt → keine Frage`, !h1.$('pf-ersetzen') && /X999999999/.test(text(h1)) && /10\.05\.2026/.test(text(h1)), text(h1).slice(0, 300));
     const h2 = await app(profi, h1.mem); h2.w.PruefpaketPflege.setze(g, 'hoeher'); h2.$('pf-name').value = 'Karl Beispiel'; await mach(h2);
     ck(`12 ${n} nach Neustart: Höherstufung aus der Einschätzung für jemand anderen → Frage`, !!h2.$('pf-ersetzen') && /X999999999/.test(text(h2))); h1.w.close(); h2.w.close(); }

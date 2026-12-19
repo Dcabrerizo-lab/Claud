@@ -923,7 +923,7 @@
     if (x && y && !pfNameGleich(x, y)) return true;
     if ((a.datum && b.datum && !tag) || (a.kasse && b.kasse && !a.kasse.includes(b.kasse) && !b.kasse.includes(a.kasse))) return true;
     // Keine Frage nur, wenn etwas für dieselbe Person spricht oder das alte Schreiben noch leer war; fehlende Angaben belegen nichts
-    return !tag && (fuerMich || !(x && y)) && !!(a.nr || x || a.datum || a.vertreten);
+    return !tag && (fuerMich || !(x && y)) && !!(a.nr || x || a.datum);
   }
   function pfErsetzenWeg() { const k = $('pf-ersetzen'); if (k) k.remove(); }
   function pfErsetzenFragen(ue) {
