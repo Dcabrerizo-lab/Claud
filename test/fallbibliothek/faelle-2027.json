@@ -1040,30 +1040,30 @@
   {
    "id": "F442",
    "kategorie": "Jahreswechsel",
-   "titel": "Januar 2027: Wohngeld, Minijob neben der Rente ohne Pauschbetrag",
-   "beschreibung": "Rentnerin, 705 € Rente und 600 € Minijob, Warmmiete 500 €. Pauschal besteuerter Minijob ohne Werbungskosten-Pauschbetrag: vorsichtig (600 + 696,50) × 0,9 = 1.166,85 € → mindestens 135,59 €.",
+   "titel": "Januar 2027: Wohngeld, Minijob ohne Pauschbetrag",
+   "beschreibung": "Rentnerpaar, 1.000 € Rente und Minijob der zweiten Person 600 €, Warmmiete 600 €. Pauschal besteuerter Minijob ohne Werbungskosten-Pauschbetrag: vorsichtig (991,50 + 600) × 0,9 = 1.432,35 € → mindestens 215,93 €.",
    "rechentag": 2027.05,
    "schalter": {
     "wogg2027": true
    },
    "eingaben": {
-    "adults": 1,
+    "adults": 2,
     "kids": 0,
     "einkommen": [
+     {
+      "art": "rente",
+      "b": 1000,
+      "n": 880,
+      "p": 1
+     },
      {
       "art": "lohn",
       "b": 600,
       "n": 600,
-      "p": 1
-     },
-     {
-      "art": "rente",
-      "b": 705,
-      "n": 620,
-      "p": 1
+      "p": 2
      }
     ],
-    "miete": 500,
+    "miete": 600,
     "mietstufe": "3",
     "vermoegen": 0,
     "gebJahr": 1950,
@@ -1071,8 +1071,8 @@
    },
    "erwartet": {
     "wohngeld": {
-     "einstufung": "wahrscheinlich",
-     "betragVon": 135.59,
+     "einstufung": "nicht unwahrscheinlich",
+     "betragVon": 215.93,
      "rundung": 10,
      "toleranz": 0
     }
