@@ -91,6 +91,9 @@ zur Betriebsrente), § 5 Abs. 4 Satz 3 a. F., § 9 Abs. 3 (Heim: Miete = Gesamtb
 **Fable-Rechtsprüfung 19.12.2026 (PR #401):** alle Gesetze bestätigt, 5 ernste und 4 kleine Funde eingearbeitet (Test `test/test-recht-27.js`): Übertragung
 Entlastungsbetrag, Mietenstufe von rund 60 Gemeinden und den Inseln (schon vorher falsch, jetzt auch für 2026 richtig), Bescheid mit Datum 2026 mit alter
 Mietenstufe, Unterhaltsvorschuss 2027, 25-Tage-Frist, Deckel Verhinderungspflege, Pflegegrad 1 ab Juli 2028.
+**Opus-Prüfung 19.12.2026 (PR #401):** 7 ernste und 6 kleine Funde eingearbeitet (Testmarken `plz-einmal`, `wg-stufe-alt`, `pflege-27`). Ortsteile mit eigenem
+Namen: Zuordnung in `tools/build-plz-data.js` (`ORTE_FEST`) nach Allgemeinwissen, ohne amtliche Einzelquelle; am 04.01.2027 stichprobenhaft gegen das amtliche
+Gemeindeverzeichnis prüfen. Im April 2027: Fristhinweis „Januar bis April 2027“ aus der Ausfüllhilfe nehmen.
 
 **Übergang in der App (seit 15.12.2026, erweitert nach der Fable-Nachprüfung PR #373):**
 - Wohngeld-Bescheid-Prüfung: Bescheide mit Datum ab 01/2027 nie sicher (`reform27` in `erweiterungen/bescheid-wg.js`: „bitte prüfen“ mit Hinweis

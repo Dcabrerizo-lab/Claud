@@ -724,7 +724,7 @@ function uvgOhneAufenthalt(e, ggStufe) {
   if (e.uvgWechsel && h.kinder === 1) return NEIN; // BVerwG 5 C 9.22: 40 % beim anderen Elternteil
   // Anrechnung je Kind (§ 2 Abs. 3): Nur bei einem einzigen Kind lässt sich sagen, dass nichts übrig bleibt
   if (h.kinder === 1) {
-    const UVG = (e.heute ? Number(e.heute) : new Date().getFullYear()) >= 2027 ? UVG27 : UVG26;
+    const UVG = (e.heute ? Number(e.heute) : new Date().getFullYear()) >= 2027 ? UVG27 : UVG26; // testguete: ok heutiges Jahr, wenn der Fall keins nennt (wie haushalt())
     const satz = h.u6 ? UVG.u6 : h.k14 || e.kinder12 ? UVG.u18 : UVG.u12; // höchstmöglicher Satz dieses Kindes
     if (h.unterhalt + h.waisen + h.azubiAnr >= satz) return NEIN;
   }

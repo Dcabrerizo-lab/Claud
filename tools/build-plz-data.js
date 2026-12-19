@@ -240,8 +240,10 @@ const ORTE_FEST = {
     ['Mittenwalde', '12061', 'Mittenwalde'],
     ['Mühlenbecker Land', '12065', 'Mühlenbeck|Schönfließ|Schildow|Zühlsdorf'],
     ['Panketal', '12060', 'Zepernick|Schwanebeck'],
-    ['Schönwalde-Glien', '12063', 'Schönwalde|Schönwalde-Glien|Pausin|Perwenitz|Wansdorf|Grünefeld'],
+    ['Schönwalde-Glien', '12063', 'Schönwalde|Schönwalde-Glien|Paaren im Glien|Pausin|Perwenitz|Wansdorf|Grünefeld'],
     ['Schorfheide', '12060', 'Finowfurt|Altenhof|Groß Schönebeck (Schorfheide)|Eichhorst|Schluft|Klandorf|Böhmerheide'],
+    ['Nauen', '12063', 'Nauen|Berge|Bergerdamm|Börnicke|Groß Behnitz|Kienberg|Klein Behnitz|Lietzow|Markee|Ribbeck|Schwanebeck|Tietzow|Wachow'],
+    ['Wandlitz', '12060', 'Wandlitz|Basdorf|Klosterfelde|Lanke|Prenden|Schönerlinde|Schönwalde|Stolzenhagen|Zerpenschleuse'],
     ['Werder', '12069', 'Werder (Havel)|Glindow|Phöben|Töplitz|Plötzin|Derwitz|Kemnitz']
   ],
   HE: [

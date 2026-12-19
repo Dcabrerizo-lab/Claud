@@ -66,7 +66,7 @@ const DE = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 
 const geldTexte = Object.keys(DE).filter((k) => /^hb\.(hw\.(mb|verm|pflege|steuer|belege)|beleg|bl)\b/.test(k));
 check('[hb-pflege-recht] keine Texte zu Gesetzentwürfen (Pflegereform, Sozialraumbudget, Entwurf, ab 2027)', geldTexte.length > 30 && !geldTexte.some((k) => k !== 'hb.hw.pflege.d.27' && /entwurf|sozialraum|pflegereform|PNOG|2027|21\/8869/i.test(DE[k])), geldTexte.filter((k) => /entwurf|sozialraum|2027/i.test(DE[k])));
 check('[hb-pflege-recht] Pflege-Text nennt geltendes Recht: Entlastungsbetrag, Reste bis 30.6., § 45b SGB XI', /Entlastungsbetrag/.test(DE['hb.hw.pflege.d']) && /30\.6\./.test(DE['hb.hw.pflege.d']) && /§ 45b/.test(DE['hb.hw.pflege.d']));
-check('[hb-pflege-recht] RULES ohne Entwurfs-Werte', !('pnog' in R.RULES) && R.RULES.pflege.entlastung === 131 && R.RULES.pflegeHm === 42);
+check('[hb-pflege-recht] RULES ohne Entwurfs-Werte', R.pflegeWerte(2026.95).entl === 131 && R.pflegeWerte(2026.95).neu === false && R.RULES.pflege.entlastung === 131 && R.RULES.pflegeHm === 42);
 const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'haushalt.js'), 'utf8');
 check('[hb-pflege-recht] Code ohne Frist-Hinweis zum Entwurf', !/pflege\.frist|pnog/i.test(src));
 

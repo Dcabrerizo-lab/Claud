@@ -141,25 +141,33 @@ const BescheidWG = (function () {
   // Seit 19.12.2026 eingepflegt (R.wogg2027): Bescheide ab 2027 werden mit den neuen Regeln geprüft; der Vorbehalt greift nur noch, wenn der
   // Schalter wieder aus ist.
   function reform27(datum, Rules) { const j = jahrAus(datum); return j >= 2027 && !Rules.wg27(j); }
+  // Passt der Bescheid zur Rechnung nach altem Recht (bis 2026) mit der alten Mietenstufe e.stufeAlt?
+  function uebergangPasst(e, b, Rules) {
+    const alt = rechne(e, Rules, { jahr: 2026 }), altHoch = alt.egOffen ? rechne(e, Rules, { jahr: 2026, egHoch: true }) : alt;
+    const nahe = (a, c, x) => x >= Math.min(a, c) - TOL && x <= Math.max(a, c) + TOL;
+    return { miete: () => Math.abs(alt.miete - z(b.miete)) <= TOL, einkommen: () => nahe(alt.einkommen, altHoch.einkommen, z(b.einkommen)),
+      wohngeld: () => nahe(alt.wohngeld, altHoch.wohngeld, z(b.wohngeld)) || (alt.grenz10 && Math.abs(alt.wohngeldGrenz - z(b.wohngeld)) <= TOL),
+      formel: () => { const x = betrag(alt.personen, z(b.miete), z(b.einkommen), Rules, 2026); return passtBetrag(x.wohngeld, x.grenz10, alt.personen, z(b.miete), z(b.wohngeld), Rules, 2026); } };
+  }
   // Übergang (§ 41 Abs. 1 WoGG): Ein Bescheid ab 2027 kann Monate vor Januar 2027 nach altem Recht und danach nach neuem Recht bewilligen. Passt der
   // Wert zur Rechnung nach altem Recht, ist er nie sicher „zu wenig“: „bitte prüfen“ mit Frage nach dem Zeitraum (der Grund bleibt stehen).
   function uebergang27(res, e, Rules) {
     if (!res.rechnung.neu) return res;
-    const alt = rechne(e, Rules, { jahr: 2026 }), altHoch = alt.egOffen ? rechne(e, Rules, { jahr: 2026, egHoch: true }) : alt, b = e.bescheid || {};
-    const nahe = (a, c, x) => x >= Math.min(a, c) - TOL && x <= Math.max(a, c) + TOL;
-    const passtAlt = { miete: () => Math.abs(alt.miete - z(b.miete)) <= TOL, einkommen: () => nahe(alt.einkommen, altHoch.einkommen, z(b.einkommen)),
-      wohngeld: () => nahe(alt.wohngeld, altHoch.wohngeld, z(b.wohngeld)) || (alt.grenz10 && Math.abs(alt.wohngeldGrenz - z(b.wohngeld)) <= TOL),
-      formel: () => { const x = betrag(alt.personen, z(b.miete), z(b.einkommen), Rules, 2026); return passtBetrag(x.wohngeld, x.grenz10, alt.personen, z(b.miete), z(b.wohngeld), Rules, 2026); } };
+    const b = e.bescheid || {}, s0 = Math.round(z(e.stufe) || 1);
+    // Alte Mietenstufe: bekannt, sonst wie eingetragen; nicht bekannt (stufeAltOffen): auch eine Stufe darunter und darüber gilt als passend
+    const stufen = e.stufeAlt ? [e.stufeAlt] : e.stufeAltOffen ? [s0, s0 - 1, s0 + 1].filter((x) => x >= 1 && x <= 7) : [s0];
+    const passtAlt = {};
+    for (const st of stufen) { const p = uebergangPasst(Object.assign({}, e, { stufeAlt: st }), b, Rules); for (const k of Object.keys(p)) { const v = passtAlt[k]; passtAlt[k] = () => (v && v()) || p[k](); } }
     let da = false;
     res.posten.forEach((p) => {
       if ((p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') && passtAlt[p.key] && passtAlt[p.key]()) {
-        Object.assign(p, { wirkung: 'pruefen', frageRs: 'wguebergang', fragen: ['Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).'] }); da = true;
+        Object.assign(p, { wirkung: 'pruefen', frageRs: 'wguebergang', grund: null, fragen: ['Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).'] }); da = true;
       }
     });
     if (da) {
       const g = res.posten.find((p) => p.key === 'wohngeld');
       res.zuWenigImMonat = g && g.wirkung === 'zuWenig' ? g.diff : 0; res.wgUebergang = true;
-      res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && p.grund);
+      res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey));
     }
     return res;
   }

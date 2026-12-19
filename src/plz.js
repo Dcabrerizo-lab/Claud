@@ -80,7 +80,7 @@ const Plz = (function () {
   // Gespeicherte Mietenstufe aus der Zeit vor 2027 (Vorgang, letzter Stand): Entspricht sie genau der alten Stufe des Orts, gilt ab 2027 die neue.
   // Eine selbst gewählte andere Stufe bleibt. Rückgabe { stufe, pick } oder null (nichts zu ändern). pick: Auswahl „Ort|Kreis|Stufe“ oder ''
   function umstellen27(plz, pick, stufe, ab27) {
-    if (!stufe || !neu27(ab27)) return null;
+    if (!stufe || !neu27(ab27) || (pick && marke27(plz, pick, ab27) === pick)) return null; // schon umgestellt oder 2027 selbst gewählt
     var a = lookup(plz, false), n = lookup(plz, true);
     if (!a || !n) return null;
     var key = function (c) { return c.label + '|' + c.kreis + '|' + c.stufe; };
@@ -93,11 +93,20 @@ const Plz = (function () {
     if (String(ortA.stufe) !== String(stufe) || (ortN && String(ortN.stufe) === String(stufe))) return null;
     return { stufe: ortN && ortN.stufe ? String(ortN.stufe) : '', pick: ortN && !n.sure ? key(ortN) : '' };
   }
+  // Merker im Feld plzPick: '27' = Stufe ist schon nach der Anlage ab 2027 eingetragen (umgestellt, aus der PLZ oder selbst gewählt). Ohne ihn würde
+  // jedes Laden die Stufe erneut „umstellen“ und eine eigene Wahl löschen (Opus-Prüfung 19.12.2026, Fund 1). Ein gültiger Ort ab 2027 bleibt stehen.
+  function marke27(plz, pick, ab27) {
+    if (!neu27(ab27)) return pick;
+    var n = lookup(plz, true);
+    return n && n.candidates.some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === pick; }) ? pick : '27';
+  }
   // Mietenstufe bis 31.12.2026 zur heutigen Stufe des Orts (für Wohngeld-Bescheide mit Datum vor 2027: § 41 Abs. 2 WoGG, Fund F3 der
   // Fable-Rechtsprüfung 19.12.2026). '' = nicht sicher bekannt (andere Stufe selbst gewählt oder Ort nicht eindeutig)
   function stufeAlt(plz, pick, stufe) {
+    if (!stufe || !neu27()) return stufe ? String(stufe) : '';
+    if (pick === '27') pick = '';
     var a = lookup(plz, false), n = lookup(plz);
-    if (!a || !n || !stufe) return '';
+    if (!a || !n) return '';
     var pass = function (c) { return (n.sure || !pick || c.label + '|' + c.kreis + '|' + c.stufe === pick) && String(c.stufe) === String(stufe); };
     var alt = [];
     n.candidates.filter(pass).forEach(function (c) { a.candidates.forEach(function (d) { if (d.label === c.label && d.kreis === c.kreis && alt.indexOf(d.stufe) < 0) alt.push(d.stufe); }); });
@@ -110,6 +119,6 @@ const Plz = (function () {
     var w = neu27(ab27) && D.stand.wogv27;
     return w ? Object.assign({}, D.stand, { wogv: w }) : D.stand;
   }
-  return { init: init, available: available, lookup: lookup, umstellen27: umstellen27, stufeAlt: stufeAlt, blName: blName, blList: blList, info: info };
+  return { init: init, available: available, lookup: lookup, umstellen27: umstellen27, stufeAlt: stufeAlt, marke27: marke27, blName: blName, blList: blList, info: info };
 })();
 if (typeof module !== 'undefined') module.exports = Plz;

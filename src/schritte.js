@@ -282,7 +282,7 @@ var Schritte = (function () {
       s[f.id] = Math.max(0, Math.min(f.max(s), Number(v) || 0));
       if (f.id === 'kids' || f.id === 'kidsU6') { s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6); }
       if (f.id === 'kids14') s.kidsAlter = true; // wie im Formular: Frage „14 bis 17“ beantwortet
-    } else if (f.id === 'plz') { s.plz = v; s.plzPick = ''; s.plzOrt = ''; }
+    } else if (f.id === 'plz') { s.plz = v; s.plzPick = typeof Plz !== 'undefined' && Plz.marke27 ? Plz.marke27(v, '') : ''; s.plzOrt = ''; } /* global Plz */
     else if (f.id === 'plzOrt') {
       s.plzOrt = v;
       var rp = plzInfo(s); if (v === 'ja' && rp && rp.sure && rp.stufe) s.mietstufe = String(rp.stufe); // bestätigt: Stufe aus der Liste

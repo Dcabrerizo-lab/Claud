@@ -419,6 +419,7 @@
     // Vorgang von vor 2027 im neuen Jahr geöffnet: alte Mietenstufe des Orts durch die neue ersetzen (Test [wg-27])
     var um = apply ? null : Plz.umstellen27(raw, state.plzPick, state.mietstufe);
     if (um) { state.mietstufe = um.stufe; state.plzPick = um.pick; $('mietstufe').value = um.stufe; }
+    if (r) state.plzPick = Plz.marke27(raw, state.plzPick); // ab 2027: nur einmal umstellen, eigene Wahl bleibt
     var say = function (html) { var p = document.createElement('p'); p.className = 'hint'; p.innerHTML = html; out.appendChild(p); return p; };
     if (!r) { say(esc(t('plz.notFound'))); return; }
     if (r.bl) { if (apply) { state.bundesland = r.bl; $('bundesland').value = r.bl; } } else say(esc(t('plz.states')));
@@ -2523,7 +2524,7 @@
   // ----- Ergebnisblatt zum Mitgeben: eine Druckseite (Leistung, Einstufung, ungefährer Betrag, Stelle, nächster Schritt), ohne Namen -----
   // Gleiche Wörter wie auf dem Bildschirm: Betrag ist der Schätzsatz der Karte („Grob geschätzt …“) oder der Satz mit dem festen Betrag;
   // ohne solchen Satz steht ein Strich (keine eigene Rechnung, keine neuen Zahlen).
-  var EB_SATZ = ['kindergeld.ja', 'uvg.ja', 'pflege.pg1', 'pflege.pg2', 'blindengeld.blind', 'blindengeld.hoch', 'blindengeld.landBetrag', 'blindengeld.landKind', 'blh.betrag'];
+  var EB_SATZ = ['kindergeld.ja', 'uvg.ja', 'pflege.pg1', 'pflege.pg2', 'pflege.pg1neu', 'pflege.pg2neu', 'blindengeld.blind', 'blindengeld.hoch', 'blindengeld.landBetrag', 'blindengeld.landKind', 'blh.betrag'];
   function ebBetrag(r) {
     var x = r.tx.filter(function (z) { return z[0].indexOf('schaetz.') === 0; })[0] || r.tx.filter(function (z) { return EB_SATZ.indexOf(z[0]) >= 0; })[0];
     return x ? tL('t.' + x[0], x[1]) : '–';
@@ -3398,7 +3399,7 @@
       var s = x.tx.filter(function (y) { return /^schaetz\./.test(y[0]); })[0];
       if (s) return '<p class="es-geld">' + esc(t('t.' + s[0], s[1])) + '</p>';
       // Feste Beträge (Pflegegeld, Blindengeld, Kindergeld)
-      var f = x.tx.filter(function (y) { return y[1] && (y[1].geld || y[1].betrag || y[1].kg) && /^(pflege\.pg2|blindengeld\.(blind|hoch)|kgBeh\.ja)$/.test(y[0]); })[0];
+      var f = x.tx.filter(function (y) { return y[1] && (y[1].geld || y[1].betrag || y[1].kg) && /^(pflege\.pg2(neu)?|blindengeld\.(blind|hoch)|kgBeh\.ja)$/.test(y[0]); })[0];
       return f ? '<p class="es-geld">' + esc(t('es.betrag', { a: f[1].geld || f[1].betrag || f[1].kg })) + '</p>' : '';
     };
     var stelle = function (x) {
@@ -3409,7 +3410,7 @@
       return '<p class="es-wo"><strong>' + esc(t('es.wo')) + '</strong> ' + esc(name) + (b && b.anschrift ? '<br><span lang="de">' + esc(b.anschrift.join(', ')) + '</span>' : '') + '</p>';
     };
     var karte = function (x) {
-      var txt = I18N[lang]['es.r.' + x.id] ? t('es.r.' + x.id) : t('h.' + x.hl);
+      var txt = I18N[lang]['es.r.' + x.id] ? t27('es.r.' + x.id) : t('h.' + x.hl);
       return '<article class="es-karte ' + x.level + '"><h3><span aria-hidden="true">' + (ES_ICON[x.id] || '•') + '</span> ' + esc(t('es.n.' + x.id)) + '</h3>' +
         '<p class="es-lvl">' + esc(t(x.level === 'ja' ? 'es.gut' : 'es.vielleicht')) + '</p><p>' + esc(txt) + '</p>' + betrag(x) + stelle(x) + '</article>';
     };

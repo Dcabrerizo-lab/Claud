@@ -89,6 +89,13 @@ async function kette() {
   setze('pf-recht', 'neu'); await K.warte(30);
   ck('[pflege-27] Kette 3 (Gegenprobe: Antrag 2027): Pflegegrad 1, passt zum Bescheid, Hinweis auf die neuen Grenzen und den Bestandsschutz', /Das passt zum Pflegegrad im Bescheid/.test(erg()) && /142b/.test(erg()) && !/aber nur Pflegegrad/.test(erg()), erg().slice(0, 400));
   ck('[pflege-27] Kette 3: Skala und Erklärung mit 15/30/50, nicht 12,5/27/47,5', /Ab 15 Punkten/.test($('pf-erg').textContent) && !/12,5 Punkten gibt es/.test($('pf-erg').textContent));
+  // Opus-Prüfung 19.12.2026, Fund 6 und 9: immer fragen (auch wenn das Gutachten nach beiden Rechten denselben Grad hat); Bescheid 2026 schlägt „ab 2027“
+  for (const k of P.KRITERIEN) { const f = $('pf-' + k.id); if (f) f.value = k.id === '4.1' || k.id === '4.2' ? '3' : k.id === '1.1' ? '3' : '0'; }
+  setze('pf-recht', ''); setze('pf-datum', '2027-01-15'); await K.warte(30);
+  ck('[pflege-27] Bescheid Januar 2027 ohne Antragsdatum: immer erst die Frage', /Wann wurde der Antrag gestellt/.test(erg()), erg().slice(0, 200));
+  setze('pf-recht', 'neu'); setze('pf-datum', '2026-12-20'); await K.warte(30);
+  ck('[pflege-27] Bescheid von 2026: Frage ausgeblendet, altes Recht trotz früherer Wahl „ab 2027“', $('pf-recht-box').hidden && !/142b/.test(erg()), erg().slice(0, 300));
+  for (const k of P.KRITERIEN) { const f = $('pf-' + k.id); if (f) f.value = String(soll[k.id] || 0); }
   setze('pf-recht', ''); setze('pf-datum', '2026-12-20'); await K.warte(30);
   ck('[pflege-27] Kette 4: Bescheid von Dezember 2026 → altes Recht ohne Nachfrage', /Pflegegrad 2/.test(erg()) && !/Wann wurde der Antrag gestellt/.test(erg()), erg().slice(0, 200));
   setze('pf-name', 'Erika Muster'); setze('pf-kasse', 'Pflegekasse Muster'); $('pf-wid-mach').click(); await K.warte(50);
