@@ -85,5 +85,7 @@
  "kto.ui.geschuetzt": "Textul tranzacției este ascuns (protecția datelor speciale).",
  "kto.ui.zweiMieten": "SoLo a recunoscut mai multe plăți ca chirie. Bifează-le pe amândouă doar dacă amândouă țin de locuința ta (de exemplu chiria și cheltuielile de întreținere plătite separat). Cu amândouă bifate, SoLo adună sumele.",
  "kto.ui.rueck": "Una dintre aceste plăți a fost returnată. SoLo nu a socotit-o. Te rog verifică.",
- "kto.ui.art9": "Unele tranzacții SoLo nu le arată intenționat, de exemplu cele legate de sănătate, religie, sindicat sau partid. Dacă e nevoie, introdu singur aceste sume."
+ "kto.ui.art9": "Unele tranzacții SoLo nu le arată intenționat, de exemplu cele legate de sănătate, religie, sindicat sau partid. Dacă e nevoie, introdu singur aceste sume.",
+ "kto.ui.betragPruefen": "Suma nu a putut fi citită sigur sau la această tranzacție erau mai multe sume. Te rugăm să o compari cu extrasul de cont.",
+ "kto.ui.mieteTeile": "În verificare, chiria se socotește cu cheltuielile suplimentare și încălzirea. Sunt ambele incluse în această sumă? Dacă nu, introdu suma întreagă."
 }
