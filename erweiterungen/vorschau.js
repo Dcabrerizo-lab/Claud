@@ -373,7 +373,7 @@
     const r = P.rechne(eigenJetzt()), alt = pfRechtFehlt() && pfArt() !== 'hoeher' ? P.rechne(Object.assign({}, eigen, { recht27: false })) : r;
     if (alt.pg !== r.pg) {
       const pgT = (x) => (x ? `Pflegegrad ${x}` : 'kein Pflegegrad');
-      k.append(h('p', {}, h('strong', { text: 'Deine Einschätzung in SoLo' })), h('p', { text: `Antrag ab 1. Januar 2027: möglich ist ${pgT(r.pg)}.` }), h('p', { text: `Antrag bis 31. Dezember 2026: möglich ist ${pgT(alt.pg)}.` }));
+      k.append(h('p', {}, h('strong', { text: 'Eigene Einschätzung in SoLo' })), h('p', { text: `Antrag ab 1. Januar 2027: möglich ist ${pgT(r.pg)}.` }), h('p', { text: `Antrag bis 31. Dezember 2026: möglich ist ${pgT(alt.pg)}.` }));
     } else k.append(h('p', {}, h('strong', { text: r.pg ? `Deine Einschätzung in SoLo: Pflegegrad ${r.pg}` : 'Deine Einschätzung in SoLo: kein Pflegegrad' }), h('span', { class: 'muted', text: ` · ${zahl(r.gesamt)} von 100 Punkten` })));
     k.append(h('p', { class: 'small', text: 'Trage darunter die Werte aus dem Gutachten ein, Bereich für Bereich. SoLo zeigt dann jede Bewertung, die im Gutachten niedriger ist.' }));
   }
