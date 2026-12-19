@@ -85,6 +85,9 @@ function einkommen() {
   const v26 = viel('2026-12-31'), v27 = viel('2027-01-01');
   ck('[wg-27] § 19 Abs. 4: Wohngeld höchstens so hoch wie die Miete', v27.wohngeld <= v27.miete && v26.wohngeld > v26.miete, [v26.wohngeld, v26.miete, v27.wohngeld]);
   ck('[wg-27] 14 Personen: je 65 € mehr ab der 13. Person, unverändert', Math.round(R.wgEnde(14, 1205, 5000, NEU)) === 1335 && R.wgEnde(12, 1205, 5000, NEU) === 1205);
+  // § 14 Abs. 1 Satz 3 Nr. 2 n. F.: Rentnerpaar, 1.000 € Rente, Minijob 600 € ohne Pauschbetrag: (991,50 + 600) × 0,9 = 1.432,35 € → 215,93 € (mit Pauschbetrag wären es 250,78 €)
+  const mjR = sch(wg({ adults: 2, kids: 0, miete: 600, mietstufe: '3', vermoegen: 0, gebJahr: 1950, bezug: {}, einkommen: [{ art: 'rente', b: 1000, n: 880, p: 1 }, { art: 'lohn', b: 600, n: 600, p: 2 }] }, 2027.05));
+  ck('[wg-27] Minijob vorsichtig ohne Werbungskosten-Pauschbetrag: ab 220 €', mjR && mjR.a.eur === 220, mjR);
 }
 function check() {
   const S = { adults: 1, kids: 1, kidsU6: 1, miete: 700, heizkosten: 80, mietstufe: '3', plz: '90419', vermoegen: 500, gebJahr: 1990, einkommen: [{ art: 'lohn', b: 1800, n: 1300, p: 1 }] };
@@ -167,4 +170,5 @@ async function kette() {
   ck('[wg-27] keine Skriptfehler', s.errors.length === 0, s.errors.slice(0, 2));
   s.w.close();
 }
-(async () => { schalter(); tabellen(); grenzen(); freibetrag(); einkommen(); check(); uebergang(); mietenstufen(); texte(); await kette(); ende(); })().catch((e) => { console.log('FAIL [wg-27] Abbruch: ' + (e && e.stack)); process.exit(1); });
+// --regeln: nur die Rechenteile, ohne gebaute App (Mutationstest, tools/mutationstest.js)
+(async () => { schalter(); tabellen(); grenzen(); freibetrag(); einkommen(); check(); uebergang(); if (process.argv.includes('--regeln')) return ende(); mietenstufen(); texte(); await kette(); ende(); })().catch((e) => { console.log('FAIL [wg-27] Abbruch: ' + (e && e.stack)); process.exit(1); });
