@@ -431,7 +431,7 @@
       return `Umgang mit Krankheit: öfter Hilfe bei ${t}, als im Gutachten steht`;
     }
     const k = P.kriterium(w.id), sk = P.SKALA[k.s], ist = $('pf-' + k.id).value; // leer ist nicht „selbständig“
-    return `${k.leicht}: „${sk.kurz[w.nach]}“${ist === '' ? '' : ` statt „${sk.kurz[+ist]}“`}`;
+    return ist === '' ? `${k.leicht}: „${sk.kurz[w.nach]}“` : `${k.leicht}: „${sk.kurz[w.nach]}“ statt „${sk.kurz[+ist]}“`;
   }
   // Punkteleiste 0–100 mit den Grenzen der Pflegegrade (Text steht zusätzlich daneben, die Leiste ist Schmuck)
   // Kinder bis 18 Monate: Marken PG 2 … PG 5 ab 12,5 … 70 (P.grenzen, Fable-Nachprüfung 14.12.2026)

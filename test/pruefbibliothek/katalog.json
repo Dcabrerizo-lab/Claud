@@ -6102,7 +6102,7 @@
    "stufe": 1
   },
   {
-   "id": "kto-r8b",
+   "id": "ko-r8b",
    "bereich": "Pflege",
    "pruefung": "Kontoauszug: ohne Hinweis nur, was sicher ein Betrag für genau einen Monat ist; Abrechnung, Rechnung, Rückstand, mehrere Monate, Teilmonat, Sonderzahlung, abgeschnittenes Foto, nur der Absender → unklar oder Hinweis; Gegenproben ohne Hinweis",
    "herkunft": "Prüfrunde 8, Teil Pflege und Zusatzrunde Kontoauszug/Statistik (19.12.2026)",
@@ -6122,7 +6122,7 @@
    "stufe": 1
   },
   {
-   "id": "stat-neuer",
+   "id": "be-stat-neuer",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Statistik: neuere Datei desselben Geräts ersetzt die ältere, nie doppelt, ältere danach ändert nichts",
    "herkunft": "Prüfrunde 8, Teil Pflege und Zusatzrunde Kontoauszug/Statistik (19.12.2026)",
