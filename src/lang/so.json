@@ -886,6 +886,7 @@
   "t.kgBeh.hoch": "Dakhliga qofka laftiisa wuxuu si cad uga sarreeyaa Grundfreibetrag ({gfb} sannadkii) iyo Pauschbetrag. Markaas qofku caadi ahaan wuu masruufi karaa naftiisa, Kindergeld-na uma badna.",
   "t.ggeld.gemischt": "Haddii qof uu gaadhay da'da hawlgabka caadiga ah (Regelaltersgrenze) ama awooddiisa shaqadu si joogto ah gebi ahaanba u yaraatay (volle Erwerbsminderung), Sozialamt ayaa u masuul ah (Grundsicherung). Haddii qofka kale uu shaqayn karo, wuxuu ka tirsan yahay Jobcenter, sidoo kale carruurta guriga ku jirta haddii ay jiraan (gemischte Bedarfsgemeinschaft). Haddii awood-yaraanta shaqada ee buuxda aanay joogto ahayn, qofkaasna wuxuu ka tirsanaan karaa Jobcenter. Labadaba ha la hubiyo.",
   "t.krank.minijob": "Minijob (ilaa {mini} bishii) shaqada kama helo caymis caafimaad. Krankengeld lagama helo.",
+  "t.mini.uebergang": "Xadka Minijob: ilaa Diseembar 2026 {alt}, laga bilaabo Janaayo 2027 {mini} bishii. Waxaa khuseeya xadkii jiray xilligii mushaharka la helay.",
   "t.alg1.minijob": "Minijob (ilaa {mini} bishii) ma laha caymis shaqo la'aan, lagumana xisaabiyo Arbeitslosengeld. Shaqooyin hore oo mushahar sare lahaa ayaa la xisaabin karaa.",
   "alt.hinweis": "Fiiro gaar ah: Xeerarka noocan waa xaaladda {stand}. Sannadka 2027, isbeddellada qayb keliya ayaa lagu daray. Qadarrada ka hubi xafiiska ay khusayso. Fadlan cusbooneysii app-ka.",
   "cb.teilhabe": "Naafonimada darteed wuxuu caawimo u helaa dugsiga, tababarka xirfadeed ama diyaarinta xirfadda (tusaale Berufsbildungswerk, Schulbegleitung). Ma aha: Werkstatt.",

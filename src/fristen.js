@@ -362,7 +362,9 @@ var FristenOrdner = (function () {
     if (!bereit()) return { s: 'fehler' };
     var e = eintragSauber(eingabe(roh)); if (!e) return { s: 'fehler' };
     var k = schluessel(e);
-    var da = daten.e.filter(function (x) { return schluessel(x) === k; })[0];
+    // Nur offene Einträge sind Dubletten: Ist die gleiche Frist schon erledigt, gehört der neue Brief wohl zu einem anderen Bescheid desselben Tags
+    // (andere Person oder Nummer). Früher „steht schon in Mein Ordner“ ohne offene Frist und ohne Erinnerung (Prüfrunde 9, B10, Test [r9-frist])
+    var da = daten.e.filter(function (x) { return !x.erledigt && schluessel(x) === k; })[0];
     if (da) return { s: 'da', id: da.id };
     e.neu = Date.now(); e.erledigt = null; e.spaeter = null;
     if (daten.e.length >= MAX) {

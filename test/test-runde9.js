@@ -1,0 +1,233 @@
+// [r9] Prüfrunde 9 (20.12.2026), je Fehlerart mit eingebautem Fehler und Gegenprobe ohne Fehler:
+// Werte 2027: r9-wg27 (Freibetrag altes/neues Recht), r9-netto (Netto-Helfer und Brutto-Schätzung im laufenden Jahr), r9-ort (Mietenstufe eines
+// gewählten Orts), r9-lohnvorher (früherer Lohn), r9-wgmini (Minijob-Kennung nach dem Datum des Bescheids), r9-silvester (App bleibt offen).
+// Prozessketten: r9-rest (nichts vom vorigen Brief: Datum, Ankunftstag, Beträge, Schreiben, Frist), r9-person (Brief einer anderen Person),
+// r9-gemischt (Paar Jobcenter/Sozialamt), r9-wgpers (Personenzahl im Wohngeldbescheid), r9-leeren (nichts vom vorigen Vorgang), r9-frist
+// (zweiter Bescheid vom selben Tag), r9-check (berichtigte Angaben aus dem Check kommen an), r9-kiz1 (ein Elternteil).
+// Aufruf: UMFANG=start node scripts/build.js && node test/test-runde9.js
+'use strict';
+process.env.TZ = process.env.TZ || 'Europe/Berlin';
+const K = require('./kette-hilfe.js'), T = require('./profi-testlizenz.js'), B = require('./kette-bescheid/briefe.js');
+const R = require('../src/rules.js'), Plz = require('../src/plz.js'), W = require('../erweiterungen/bescheid-wg.js'), J = require('../erweiterungen/bescheid-sgb2.js'), G = require('../erweiterungen/bescheid-gsa.js');
+const { ck, ende } = K.pruefer('r9');
+
+// App mit stellbarer Uhr (Date und Date.now); s.uhr(iso) stellt sie um
+async function app(iso, opt) {
+  opt = opt || {};
+  let html = K.roh('start'), lic;
+  if (opt.profi) { lic = await T.testLizenzen(); html = lic.html(html); }
+  const ms = (x) => new Date(x).getTime();
+  html = '<script>(function(){var D=window.Date;window.__UHR=' + ms(iso) + ';class N extends D{constructor(){if(arguments.length)super(...arguments);else super(window.__UHR);}static now(){return window.__UHR;}}window.Date=N;})()</script>' + html;
+  const s = K.seite(opt.mem || { 'lotse.ack': '1' }, { html }); await K.warte(150);
+  s.uhr = (x) => { s.w.__UHR = ms(x); };
+  s.k = (x) => { const e = typeof x === 'string' ? s.$(x) : x; if (!e) throw new Error('kein Element ' + x); e.dispatchEvent(new s.w.MouseEvent('click', { bubbles: true, cancelable: true })); };
+  s.setze = (id, v) => K.tippe(s, id, v);
+  s.txt = (id) => (s.$(id) ? K.sichtbar(s.$(id)).trim() : '');
+  if (opt.profi) { await T.lizenzEinlesen(s.w, lic.gueltig); await K.bis(() => s.$('beratungBtn')); if (!s.w.SoloBeratung.an()) s.k('beratungBtn'); await K.warte(30); }
+  s.lies = (text) => { s.k('goBriefe'); if (s.$('elPasteBox').hidden) s.k('elPaste'); s.$('elText').value = text; s.k('elLesen'); if (!s.$('elJa')) throw new Error('nicht erkannt'); s.k('elJa'); };
+  s.ok = (p) => { const u = s.$(p + '-erk-unten'); if (u && !u.hidden) s.k(p + '-erk-ok'); };
+  s.frist = (p) => { const x = s.$(p + '-fristbox').querySelector('.frist-wann'); return x ? x.textContent : ''; };
+  s.schreiben = (p) => { s.k(p + '-wid-mach'); return s.$(p + '-wid-text').value; };
+  s.gruende = (p) => s.schreiben(p).split('\n').filter((z) => /^\d\. /.test(z));
+  return s;
+}
+const TAGE = { bs: 'jc', ga: 'sa', wg: 'wg', kz: 'kz' };
+const JETZT = '2026-12-20T10:00:00', vor = (n) => new Date(new Date(JETZT).getTime() - n * 864e5).toISOString().slice(0, 10), de = (i) => i.split('-').reverse().join('.');
+// Musterbriefe mit festem Datum (oder ohne), Name und Nummer
+const WERTE = { jc: { regel: 563, ae: 0, gm: 450, heiz: 100, eink: 0, kg: 0 }, sa: { regel: 563, gm: 450, heiz: 100, eink: 0 }, wg: { kalt: 600, miete: 600, eink: 900, wg: 200, n: 1 }, kz: { kiz: 200, wohn: 700, bedarf: 1304.68, eink: 1400 } };
+const NR = { jc: ['73514//0012345', '73514//0099999'], sa: ['50-GSiA-4711', '50-GSiA-9999'], wg: ['WG-2026/0815', 'WG-2026/0999'], kz: ['123FK456789', '123FK999999'] };
+function brief(p, datum, o) {
+  const a = TAGE[p]; let t = B[a](Object.assign({}, WERTE[a], (o || {}).werte));
+  t = datum ? t.split(B.DATUM.de).join(de(datum)) : t.replace(/Datum: .*\n/, '');
+  if ((o || {}).person2) t = t.replace(/(?:Frau|Herrn)\n(?:Maria|Erna|Ali) Beispiel/, 'Herrn\nJonas Muster').replace(/Sehr geehrter? (?:Frau|Herr) Beispiel/, 'Sehr geehrter Herr Muster').split(NR[a][0]).join(NR[a][1]);
+  return t;
+}
+
+// ---------- Rechenkerne ----------
+function kerne() {
+  // r9-wg27: Bescheid vom Januar 2027 für Monate aus 2026, richtig nach altem Recht; Freibetrag zählt in einem der beiden Rechte nicht
+  let n = 0; const falsch = [], blind = [];
+  for (const stufe of [1, 4, 6]) for (const kalt of [400, 700]) for (const [alt, neu] of [[0, 1], [1, 0]]) for (const brutto of [900, 1100, 1300]) {
+    const f = { personen: 1, stufe, stufeAlt: stufe, bruttokalt: kalt, mitglieder: [{ art: 'rente', brutto, abzug: 10 }], datum: '2027-01-20' };
+    const r = W.rechne(Object.assign({}, f, { schwerbehindert: alt }), R, { jahr: 2026 });
+    const x = W.pruefe(Object.assign({}, f, { schwerbehindert: neu, bescheid: { miete: r.miete, einkommen: r.einkommen, wohngeld: r.wohngeld } }), R); n++;
+    if (x.zuWenigImMonat || x.posten.some((p) => p.wirkung === 'zuWenig' || p.grund)) falsch.push([stufe, kalt, alt, neu, brutto]);
+    // Gegenprobe: Einkommen um 120 € zu hoch passt zu keinem Recht
+    const y = W.pruefe(Object.assign({}, f, { schwerbehindert: neu, bescheid: { miete: r.miete, einkommen: W.rechne(Object.assign({}, f, { schwerbehindert: 0 }), R, { jahr: 2026 }).einkommen + 120 } }), R);
+    if (!y.posten.some((p) => p.key === 'einkommen' && p.wirkung === 'zuWenig' && p.grund)) blind.push([stufe, kalt, alt, neu, brutto]);
+  }
+  ck('[r9-wg27] richtiger Bescheid nach altem Recht: nie ein Grund, nur „bitte prüfen“ (' + n + ' Fälle)', falsch.length === 0, falsch.slice(0, 3));
+  ck('[r9-wg27] Gegenprobe: zu hohes Einkommen wird weiter sicher gefunden', blind.length === 0, blind.slice(0, 3));
+  // r9-wgpers
+  const f = { personen: 3, stufe: 3, bruttokalt: 700, mitglieder: [{ art: 'lohn', brutto: 2000, abzug: 30 }], datum: '2026-12-10' }, r2 = W.rechne(Object.assign({}, f, { personen: 2 }), R), r3 = W.rechne(f, R);
+  const b = (r, personen) => W.pruefe(Object.assign({}, f, { bescheid: { personen, miete: r.miete, einkommen: r.einkommen, wohngeld: r.wohngeld } }), R);
+  const kind = b(r2, 2), gut = b(r3, 3);
+  ck('[r9-wgpers] Bescheid mit 2 statt 3 Personen: „bitte prüfen“ mit Grund Personenzahl, keine sichere Zahl', kind.posten.some((p) => p.key === 'personen' && p.wirkung === 'pruefen' && /2 Personen.*3 Personen/.test(p.grund)) && kind.posten.some((p) => p.key === 'wohngeld' && p.wirkung === 'pruefen') && kind.zuWenigImMonat === 0 && kind.gruende.length === 1 && !kind.posten.some((p) => p.key === 'formel' && p.wirkung !== 'passt'), kind.posten.map((p) => [p.key, p.wirkung]));
+  ck('[r9-wgpers] Gegenprobe: gleiche Personenzahl → alles passt', gut.posten.every((p) => p.wirkung === 'passt') && !gut.posten.some((p) => p.key === 'personen'));
+  // r9-gemischt: Bescheid nur mit dem Anteil einer Person
+  const rb = R.RULES.regelbedarf.partner, pj = (besch, x) => J.pruefe(Object.assign({ personen: [{ rolle: 'erw', alter: 60 }, { rolle: 'erw', alter: 70, sonstiges: 620 }], miete: { tatsaechlich: 600, heizung: 100 }, bescheid: besch, datum: '2026-12-10' }, x), R);
+  const ps = (besch, x) => G.pruefe(Object.assign({ personen: [{ renteNetto: 620 }, {}], miete: { tatsaechlich: 600, heizung: 100 }, bescheid: besch, datum: '2026-12-10' }, x), R);
+  for (const [name, p] of [['Jobcenter', pj], ['Sozialamt', ps]]) {
+    const m = p({ regel: rb, kdu: 350, einkommen: 0, zahlbetrag: rb + 350 }), ohne = p({ kdu: 350, zahlbetrag: 100 }, { gemischt: true });
+    ck(`[r9-gemischt] ${name}: Regelbedarf nur für eine Person → kein Grund, nur „bitte prüfen“`, m.zuWenigImMonat === 0 && m.gruende.length === 0 && !m.posten.some((x) => x.grund || x.wirkung === 'zuWenig') && m.posten.some((x) => x.frageRs === 'gemischt'), m.posten.map((x) => [x.key, x.wirkung]));
+    ck(`[r9-gemischt] ${name}: ohne Regelbedarf entscheidet der Check`, ohne.gruende.length === 0 && ohne.zuWenigImMonat === 0);
+    const g = p({ regel: 2 * rb - 60 });
+    ck(`[r9-gemischt] Gegenprobe ${name}: Regelbedarf für beide zu niedrig bleibt sicher „zu wenig“`, g.posten.some((x) => x.key === 'regel' && x.wirkung === 'zuWenig' && x.grund) && g.zuWenigImMonat > 0);
+  }
+  // r9-lohnvorher
+  const S = { adults: 1, kids: 0, gebJahr: 1985, algZeit: true, algMonate: 24, krankWochen: 'laeuft', vermoegen: 0, miete: 500, einkommen: [] };
+  const karte = (sit, lohn, heute) => R.evaluate(Object.assign({}, S, { arbeitSit: sit, lohnVorher: lohn, heute })).results.find((x) => x.id === (sit === 'krank' ? 'krankengeld' : 'alg1'));
+  const sp = (k) => { const x = k.tx.find((t) => t[0] === 'schaetz.spanne'); return x ? [x[1].a.eur, x[1].b.eur] : null; };
+  for (const sit of ['krank', 'arbeitslos']) {
+    const a = karte(sit, 620, 2026.9), z = karte(sit, 620, 2027.0), m = karte(sit, 590, 2027.0), u = karte(sit, 640, 2027.0);
+    ck(`[r9-lohnvorher] ${sit}: 620 € (2026 versichert, 2027 Minijob) im Januar „möglich“ mit beiden Grenzen und Betrag`, a.level === 'ja' && z.level === 'vielleicht' && z.tx[0][0] === 'mini.uebergang' && z.tx[0][1].alt.eur === R.RULES.minijob && z.tx[0][1].mini.eur === R.RULES.minijob2027 && !!sp(z), [a.level, z.level, z.tx]);
+    ck(`[r9-lohnvorher] Gegenproben ${sit}: 590 € bleibt Minijob, 640 € bleibt „wahrscheinlich“`, m.tx[0][0] === (sit === 'krank' ? 'krank.minijob' : 'alg1.minijob') && u.level === 'ja' && !u.tx.some((t) => t[0] === 'mini.uebergang'));
+    const h26 = sp(karte(sit, 9500, 2026.9)), h27 = sp(karte(sit, 9500, 2027.0));
+    ck(`[r9-lohnvorher] ${sit}: hoher Lohn, Spanne 2027 reicht von der Grenze 2026 bis zur Grenze 2027`, h27[0] <= h26[0] && h27[1] > h26[1], [h26, h27]);
+  }
+  // r9-ort
+  let orte = 0, paare = 0; const bad = []; const D = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'content', 'plz-data.json'), 'utf8')); Plz.init(D);
+  for (const p of Object.keys(D.plz)) {
+    const a = Plz.lookup(p, false), nn = Plz.lookup(p, true);
+    for (const c of a.alternatives) {
+      const pick = c.label + '|' + c.kreis + '|' + c.stufe; if (a.candidates.some((x) => x.label + '|' + x.kreis + '|' + x.stufe === pick)) continue;
+      const soll = [...new Set(nn.orte.filter((x) => x.label === c.label && x.kreis === c.kreis).map((x) => x.stufe))], u = Plz.umstellen27(p, pick, String(c.stufe), true); orte++;
+      const neu = u ? u.stufe : String(c.stufe);
+      if (soll.length === 1 && String(soll[0]) !== String(c.stufe)) paare++;
+      if (soll.length === 1 ? neu !== String(soll[0]) : neu !== '' && !soll.includes(+neu)) bad.push([p, pick, neu, soll]);
+      if (u && u.pick && (Plz.marke27(p, u.pick, true) !== u.pick || Plz.umstellen27(p, u.pick, u.stufe, true))) bad.push(['zweimal', p, pick]);
+    }
+  }
+  ck('[r9-ort] jeder unter „größere Gemeinde“ gewählte Ort bekommt 2027 seine neue Stufe, nur einmal umgestellt (alle PLZ)', orte > 10000 && paare > 1000 && bad.length === 0, [orte, paare, bad.slice(0, 3)]);
+  ck('[r9-ort] Gegenproben: vor 2027 nichts, danach selbst geänderte Stufe bleibt', Plz.umstellen27('14464', 'Rangsdorf|Landkreis Teltow-Fläming|3', '3', false) === null && Plz.umstellen27('14464', 'Rangsdorf|Landkreis Teltow-Fläming|3', '5', true) === null);
+}
+
+// ---------- Werte 2027 in der App ----------
+async function werte() {
+  for (const [iso, jahr] of [['2026-12-31T22:30:00', 2026.95], ['2027-01-05T10:00:00', 2027.0]]) {
+    const s = await app(iso);
+    for (const b of [620, 1500, 3000, 6000]) {
+      s.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'lohn', ek1Brutto: b, ek1Netto: '', miete: 500, gebJahr: 1990 });
+      const soll = Math.round(R.nettoLohn(b, Object.assign(R.lohnAnnahmen({ adults: 1, kids: 0, young: 0, heute: jahr }, 1), { heute: jahr })).netto);
+      s.$('ek1Nh').hidden = true; s.k('ek1NhBtn'); for (let i = 0; i < 2; i++) { const l = s.$('ek1Nh').querySelectorAll('button.wahl'); s.k(l[l.length - 1]); }
+      const u = [...s.$('ek1Nh').querySelectorAll('button')].find((x) => x.className === 'btn'); s.k(u);
+      ck(`[r9-netto] ${iso.slice(0, 10)}: Netto-Helfer ${b} € wie der Check (${soll} €)`, s.$('ek1Netto').value === String(soll), s.$('ek1Netto').value);
+    }
+    s.w.__solo.set({ adults: 1, kids: 1, kidsU6: 0, ek1Art: 'lohn', ek1Brutto: '', ek1Netto: 628, miete: 500, gebJahr: 1990 });
+    ck(`[r9-netto] ${iso.slice(0, 10)}: Brutto aus 628 € netto`, jahr < 2027 ? +s.w.__solo.state().brutto > 628 : +s.w.__solo.state().brutto === 628, s.w.__solo.state().brutto);
+    ck('[r9-netto] keine Skriptfehler', s.errors.length === 0, s.errors);
+  }
+  { // Silvester: App bleibt offen
+    const s = await app('2026-12-31T22:30:00'); s.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 980, miete: 900, heizkosten: 80, plz: '71032', mietstufe: '6', gebJahr: 1955 });
+    const a = s.w.__solo.state().mietstufe; s.uhr('2027-01-01T09:00:00'); s.d.dispatchEvent(new s.w.Event('visibilitychange')); await K.warte(30);
+    ck('[r9-silvester] Böblingen: Stufe VI am 31.12., nach der Rückkehr am 01.01. VII', a === '6' && s.w.__solo.state().mietstufe === '7' && /Mietenstufe VII/.test(s.$('cards').textContent), [a, s.w.__solo.state().mietstufe]);
+    const t = await app('2026-12-31T22:30:00'); t.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 980, miete: 900, plz: '71032', mietstufe: '4', plzOrt: 'nein', gebJahr: 1955 });
+    t.uhr('2027-01-01T09:00:00'); t.d.dispatchEvent(new t.w.Event('visibilitychange'));
+    ck('[r9-silvester] Gegenprobe: selbst gewählte Stufe IV bleibt', t.w.__solo.state().mietstufe === '4');
+  }
+  { // Ort unter „größere Gemeinde“ gewählt, im Januar geöffnet
+    const mem = { 'lotse.ack': '1' }, s = await app('2026-12-20T10:00:00', { mem }); s.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 980, miete: 700, gebJahr: 1955 });
+    s.setze('plz', '14464'); const sel = s.d.querySelector('#plzOut .plz-alt select'), o = [...sel.options].find((x) => /^Rangsdorf/.test(x.textContent)); sel.value = o.value; K.fire(s, sel, 'change');
+    ck('[r9-ort] Dezember: Rangsdorf III', s.w.__solo.state().mietstufe === '3'); s.w.__solo.speichern(); await K.warte(400);
+    const t = await app('2027-01-04T10:00:00', { mem }); await K.warte(100);
+    ck('[r9-ort] Januar: Rangsdorf IV', t.w.__solo.state().mietstufe === '4', t.w.__solo.state().mietstufe);
+  }
+  { // Minijob-Kennung folgt dem Datum des Bescheids (eingetragen von Hand, Januar 2027)
+    const s = await app('2027-01-10T10:00:00'); s.w.__solo.set({ adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 620, ek1Netto: 620, miete: 700, heizkosten: 80, mietstufe: '3', gebJahr: 1990 });
+    s.k('goBriefe'); s.k('brief-wg'); s.k('elSelbst'); const tr = () => s.$('wg-mitglieder').children[0], st = () => [tr().dataset.minijob || '', tr().querySelectorAll('select')[1].value];
+    const ohne = st(); s.setze('wg-datum', '2026-12-15'); const alt = st(); s.setze('wg-datum', '2027-01-08'); const neu = st();
+    ck('[r9-wgmini] Lohn 620 €: ohne Datum und 2027 Minijob (0 %), Datum 12/2026 kein Minijob (20 %)', ohne.join() === '1,0' && alt.join() === ',20' && neu.join() === '1,0', [ohne, alt, neu]);
+    const ab = tr().querySelectorAll('select')[1]; ab.value = '30'; K.fire(s, ab, 'change'); s.setze('wg-datum', '2026-12-15');
+    ck('[r9-wgmini] Gegenprobe: selbst gewählter Abzug bleibt', tr().querySelectorAll('select')[1].value === '30');
+  }
+}
+
+// ---------- Prozessketten ----------
+async function rest(profi) {
+  for (const p of Object.keys(TAGE)) {
+    const s = await app(JETZT, { profi }), N = `${p}${profi ? ' Profi' : ''}`;
+    s.lies(brief(p, vor(80))); s.ok(p); const vorbei = s.frist(p);
+    s.setze(p + '-zugang', vor(10)); const mitZ = s.frist(p); const t1 = s.schreiben(p);
+    ck(`[r9-rest] ${N}: Vorbedingung Frist vorbei, mit Ankunftstag wieder offen, Schreiben da`, /vorbei/.test(vorbei) && /Widerspruch bis/.test(mitZ) && t1.includes(de(vor(80))), [vorbei, mitZ]);
+    s.lies(brief(p, vor(50)));
+    ck(`[r9-rest] ${N}: neuer Brief → altes Schreiben, Fristtext und Ankunftstag weg`, s.$(p + '-wid-text').hidden && !s.$(p + '-wid-text').value && !s.$(p + '-frist').textContent && !s.$(p + '-zugang').value);
+    s.ok(p); ck(`[r9-rest] ${N}: Frist von Brief 2 ist vorbei, nicht vom Ankunftstag des ersten`, /vorbei/.test(s.frist(p)) && s.schreiben(p).includes(de(vor(50))), s.frist(p));
+    // ohne erkanntes Datum: von Hand eingetragenes Datum und Beträge des vorigen Briefs bleiben nicht stehen
+    s.lies(brief(p, null)); s.setze(p + '-datum', vor(20)); const bFeld = { bs: 'bs-b-ae', ga: 'ga-b-g', wg: 'wg-b-kalt', kz: 'kz-b-wohn' }[p]; s.setze(bFeld, '150');
+    const ohneB = brief(p, null).replace(/Bruttokaltmiete.*\n/, '').replace(/Wohnkosten insgesamt.*\n/, ''); s.lies(ohneB);
+    ck(`[r9-rest] ${N}: Brief ohne Datum → Feld leer mit Hinweis, Handbetrag weg`, !s.$(p + '-datum').value && !s.$(p + '-datum-fehlt').hidden && s.$(bFeld).value === '', [s.$(p + '-datum').value, s.$(bFeld).value]);
+    // Datum ändern: nur eine Frist, kein altes Schreiben
+    s.setze(p + '-datum', vor(20)); s.ok(p); s.schreiben(p); s.setze(p + '-datum', vor(5));
+    ck(`[r9-rest] ${N}: Datum geändert → altes Schreiben und alter Fristtext weg, neues nennt das neue Datum`, s.$(p + '-wid-text').hidden && !s.$(p + '-frist').textContent && s.schreiben(p).includes(de(vor(5))));
+    const oben = /\d\d\.\d\d\.\d{4}/.exec(s.frist(p))[0]; ck(`[r9-rest] ${N}: oben und unten dieselbe Frist`, s.$(p + '-frist').textContent.includes(oben), [oben, s.$(p + '-frist').textContent]);
+    // „Meine Anträge“ mit anderem Datum
+    s.setze(p + '-datum', vor(80)); s.setze(p + '-zugang', vor(10)); s.schreiben(p); const art = { bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }[p];
+    s.w.PruefpaketLesen.datum(art, vor(4));
+    ck(`[r9-rest] ${N}: neues Datum aus „Meine Anträge“ gilt, Ankunftstag und Schreiben weg`, s.$(p + '-datum').value === vor(4) && !s.$(p + '-zugang').value && s.$(p + '-wid-text').hidden && /Widerspruch bis/.test(s.frist(p)), s.$(p + '-datum').value);
+    s.setze({ bs: 'bs-b-kdu', ga: 'ga-b-kdu', wg: 'wg-b-wg', kz: 'kz-b-kiz' }[p], '123'); s.w.PruefpaketLesen.datum(art, vor(4));
+    ck(`[r9-rest] ${N}: Gegenprobe gleiches Datum → nichts gelöscht`, s.$({ bs: 'bs-b-kdu', ga: 'ga-b-kdu', wg: 'wg-b-wg', kz: 'kz-b-kiz' }[p]).value === '123');
+    ck(`[r9-rest] ${N}: keine Skriptfehler`, s.errors.length === 0, s.errors);
+  }
+}
+const CHECK = { adults: 1, kids: 0, ek1Art: 'lohn', ek1Brutto: 1000, ek1Netto: 800, miete: 850, heizkosten: 100, mietstufe: '3', gebJahr: 1990, vermoegen: 100, plz: '90419' };
+const NAMEN = { bs: 'Maria Beispiel', ga: 'Erna Beispiel', wg: 'Ali Beispiel', kz: 'Maria Beispiel' }, MIETE = { bs: 'bs-miete', ga: 'ga-miete', wg: 'wg-kalt', kz: 'kz-wohn' };
+async function person(profi) {
+  for (const p of Object.keys(TAGE)) {
+    const s = await app(JETZT, { profi }), N = `${p}${profi ? ' Profi' : ''}`, kind = p === 'kz' ? { kids: 1, kidsU6: 1, kidsAlter: true } : {};
+    s.w.__solo.set(Object.assign({}, CHECK, kind)); for (const [i, v] of [['p-name', NAMEN[p]], ['p-strasse', 'Testweg 1'], ['p-ort', '90419 Nürnberg']]) s.setze(i, v);
+    s.lies(brief(p, vor(9))); s.ok(p);
+    ck(`[r9-person] ${N}: Gegenprobe eigener Brief → Name im Schreiben, Angaben aus dem Check, kein Hinweis`, s.schreiben(p).startsWith(NAMEN[p] + '\nTestweg 1') && s.$(MIETE[p]).value !== '' && !s.$(p + '-fremd'), s.schreiben(p).slice(0, 60));
+    s.lies(brief(p, vor(9), { person2: true })); s.ok(p); const t = s.schreiben(p);
+    ck(`[r9-person] ${N}: Brief an Jonas Muster → weder Name noch Anschrift der ersten Person, keine Angaben, keine Gründe, Hinweis`, !t.includes(NAMEN[p]) && !t.includes('Testweg') && t.includes(NR[TAGE[p]][1]) && s.$(MIETE[p]).value === '' && !/^\d\. /m.test(t) && !!s.$(p + '-fremd'), t.slice(0, 200));
+    s.k(p + '-fremd-aus'); const u = s.schreiben(p);
+    ck(`[r9-person] ${N}: „gehört zum selben Haushalt“ → Angaben und Name wieder da, Brief bleibt`, u.startsWith(NAMEN[p]) && s.$(MIETE[p]).value !== '' && u.includes(NR[TAGE[p]][1]) && !s.$(p + '-fremd'), u.slice(0, 80));
+    s.lies(brief(p, vor(9), { person2: true })); ck(`[r9-person] ${N}: danach nicht noch einmal gefragt`, !s.$(p + '-fremd'));
+    ck(`[r9-person] ${N}: Name im Vorgang unverändert`, s.$('p-name').value === NAMEN[p] && s.errors.length === 0, s.errors);
+  }
+  { // eigene Eingaben der ersten Person kommen zurück; verlesener Buchstabe ist keine andere Person
+    const s = await app(JETZT, { profi }); s.w.__solo.set(CHECK); s.setze('p-name', 'Maria Beispiel'); s.lies(brief('bs', vor(9))); s.ok('bs'); s.setze('bs-miete', '777');
+    s.lies(brief('bs', vor(9), { person2: true })); const weg = s.$('bs-miete').value; s.lies(brief('bs', vor(8)));
+    ck('[r9-person] eigene Eingabe liegt beim fremden Brief beiseite und kommt danach zurück', weg === '' && s.$('bs-miete').value === '777', [weg, s.$('bs-miete').value]);
+    s.lies(brief('bs', vor(8)).replace('Maria Beispiel', 'Maria Beispie1').replace('Beispie1', 'Beispicl')); ck('[r9-person] ein verlesener Buchstabe → kein Hinweis', !s.$('bs-fremd'));
+  }
+}
+async function kette() {
+  { // r9-wgpers und r9-check in der App
+    const s = await app(JETZT, { profi: true }); s.w.__solo.set(Object.assign({}, CHECK, { kids: 2, kidsU6: 1, kidsAlter: true })); s.lies(brief('wg', vor(9), { werte: { n: 2 } })); s.ok('wg');
+    ck('[r9-wgpers] App: eigene Personenzahl 3 bleibt, 2 steht beim Bescheid, Grund im Schreiben', s.$('wg-n').value === '3' && s.$('wg-b-n').value === '2' && s.gruende('wg').some((z) => /2 Personen berücksichtigt/.test(z)), [s.$('wg-n').value, s.$('wg-b-n').value]);
+    ck('[r9-wgpers] Anzeige ohne Euro', !/[23],00 €.{0,20}Personen|Personen im Haushalt.{0,60}\b[23],00/.test(s.txt('wg-erg')));
+    const t = await app(JETZT); t.lies(brief('wg', vor(9))); ck('[r9-wgpers] ohne Check: keine Personenzahl vorgegeben', t.$('wg-n').value === '');
+  }
+  for (const p of Object.keys(TAGE)) {
+    const s = await app(JETZT), kind = p === 'kz' ? { kids: 1, kidsU6: 1, kidsAlter: true } : {}; s.w.__solo.set(Object.assign({}, CHECK, kind)); s.lies(brief(p, vor(9))); s.ok(p); const a = s.$(MIETE[p]).value;
+    s.w.__solo.set(Object.assign({}, CHECK, kind, { miete: 650 })); s.lies(brief(p, vor(9)));
+    ck(`[r9-check] ${p}: im Check berichtigte Miete kommt an`, a === (p === 'kz' ? '850' : '750') && s.$(MIETE[p]).value === (p === 'kz' ? '650' : '550'), [a, s.$(MIETE[p]).value]);
+    s.setze(MIETE[p], '612'); s.lies(brief(p, vor(9))); ck(`[r9-check] ${p}: Gegenprobe selbst geänderte Miete bleibt`, s.$(MIETE[p]).value === '612');
+  }
+  { // Einkommen im Check berichtigt: Tabellen neu
+    const s = await app(JETZT); s.w.__solo.set(CHECK); s.lies(brief('bs', vor(9))); s.w.__solo.set(Object.assign({}, CHECK, { ek1Brutto: 1400, ek1Netto: 1100 })); s.lies(brief('bs', vor(9)));
+    ck('[r9-check] Jobcenter: berichtigter Lohn kommt an, eine Zeile', s.$('bs-personen').children.length === 1 && s.$('bs-personen').querySelectorAll('input')[1].value === '1400');
+  }
+  for (const [adults, soll] of [[1, '1'], [2, '2']]) {
+    const s = await app(JETZT); s.w.__solo.set(Object.assign({}, CHECK, { adults, kids: 1, kidsU6: 1, ek2Art: 'ohne' })); s.k('goBriefe'); s.k('brief-fk'); s.k('elSelbst');
+    ck(`[r9-kiz1] Kinderzuschlag: ${adults} Elternteil(e) aus dem Check`, s.$('kz-zahl').value === soll, s.$('kz-zahl').value);
+  }
+  { const s = await app(JETZT); s.k('goBriefe'); s.k('brief-fk'); s.k('elSelbst'); s.k('kz-plus'); ck('[r9-kiz1] ohne Check: nie still zwei Eltern', s.$('kz-zahl').value === '' && /Eltern im Haushalt/.test(s.$('kz-erg').textContent), s.$('kz-erg').textContent.slice(0, 200)); }
+  { // r9-leeren
+    const s = await app(JETZT, { profi: true }); K.nav(s, 'ordner'); K.anlegen(s, 'Fall A');
+    s.w.__solo.set({ adults: 1, kids: 1, kidsU6: 1, kidsAlter: true, baby: 'da', egArt1: 'basis', egVor: 2000, egKinder: 1, ek1Art: 'eg', ek1Netto: 900, miete: 900, heizkosten: 100, mietstufe: '6', vermoegen: 500, gebJahr: 1990 });
+    for (const a of ['wg', 'fk', 'sa', 'jc']) { s.k('goBriefe'); s.k('brief-' + a); s.k('elSelbst'); } const da = [s.$('wg-stufe').value, s.$('kz-s1').dataset.egBetrag, s.$('ga-sonst1').dataset.egBetrag];
+    K.nav(s, 'ordner'); K.anlegen(s, 'Fall B'); s.k('goBriefe'); s.k('brief-wg'); s.setze('wg-datum', vor(9));
+    ck('[r9-leeren] Vorbedingung: Fall A mit Stufe VI und Elterngeld', da.join() === '6,900,900', da);
+    ck('[r9-leeren] neuer Vorgang: keine Mietenstufe, keine Elterngeld-Marke, kein Hinweis aus Fall A', s.$('wg-stufe').value === '' && !s.d.querySelector('[data-eg-betrag]') && !s.d.querySelector('[data-aus-check]') && !['bs', 'ga', 'kz'].some((p) => s.$(p + '-eg-hinweis') && !s.$(p + '-eg-hinweis').hidden), s.$('wg-stufe').value);
+  }
+  { // r9-frist
+    const s = await app(JETZT), merk = () => { s.k(s.$('bs-fristbox').querySelector('.fri-merken-btn')); return s.$('bs-fristbox').querySelector('.fri-merken .msg').textContent; };
+    const offen = () => { K.nav(s, 'ordner'); s.k('or-fristliste'); return [...s.d.querySelectorAll('#friListe .fri-e button')].filter((x) => /Erledigt/.test(x.textContent)); };
+    s.lies(brief('bs', vor(9))); s.ok('bs'); merk(); s.lies(brief('bs', vor(9))); s.ok('bs'); const zwei = merk();
+    ck('[r9-frist] Gegenprobe: gleiche offene Frist nicht doppelt', /schon/.test(zwei) && offen().length === 1, zwei);
+    s.k(offen()[0]); s.lies(brief('bs', vor(9), { person2: true })); s.ok('bs'); const neu = merk();
+    ck('[r9-frist] erste erledigt, zweiter Bescheid vom selben Tag: neue offene Frist', /gemerkt/i.test(neu) && offen().length === 1, neu);
+  }
+}
+(async () => { kerne(); await werte(); for (const p of [false, true]) { await rest(p); await person(p); } await kette(); ende(); })().catch((e) => { console.log('FEHLER', e); process.exit(1); });

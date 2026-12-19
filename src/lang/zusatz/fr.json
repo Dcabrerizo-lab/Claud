@@ -304,5 +304,9 @@
   "pf.r8.pgUnklar": "Le Pflegegrad n’est pas clair dans le texte (mentionné : {grade}). Merci de saisir soi-même le Pflegegrad accordé, tel qu’il figure dans la décision (Bescheid).",
   "pf.r8.karten": "La nouvelle lettre concerne sans doute un autre dossier. Les textes déjà écrits sont encore ci-dessous, mais ne sont plus cochés. Cocher seulement ce qui correspond à cette lettre.",
   "pf.r8.fremd": "Cette lettre concerne sans doute une autre personne : le numéro d’assuré ou la Pflegekasse diffère de la lettre précédente. L’évaluation, le nom et l’âge de la personne précédente ne sont donc pas utilisés ici. Pour une autre personne, le mieux est de créer un nouveau dossier dans « Mein Ordner ».",
-  "pf.r8.dieselbe": "C’est la même personne"
+  "pf.r8.dieselbe": "C’est la même personne",
+  "bp.fremd": "Cette lettre concerne sans doute une autre personne : le nom ou le numéro est différent. SoLo n’utilise donc pas ici le nom enregistré, l’adresse ni les données du test. Pour une autre personne, le mieux est de créer un nouveau dossier dans « Mein Ordner ».",
+  "bp.fremd.ok": "La lettre concerne le même foyer",
+  "pb.frage.wgpers": "Quelqu’un dans le foyer reçoit-il déjà le Grundsicherungsgeld, l’aide sociale (Sozialhilfe) ou une prestation semblable ? Cette personne ne compte pas pour l’allocation logement (Wohngeld) (§ 7 WoGG).",
+  "pb.frage.gemischt": "Une personne reçoit-elle de l’argent du Jobcenter et l’autre du Sozialamt ? La décision n’indique alors que la part d’une seule personne. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier."
 }

@@ -124,7 +124,7 @@
   const pruefeSGB2 = (e) => mitEgFrei((x) => BescheidSGB2.pruefe(x, Rules), e, (x) => x.personen);
   const pruefeGSA = (e) => mitEgFrei((x) => BescheidGSA.pruefe(x, Rules), e, (x) => x.personen);
   const pruefeKiZ = (e) => mitEgFrei((x) => BescheidKiZ.pruefe(x, Rules), e, (x) => x.eltern);
-  const heute = () => new Date().toISOString().slice(0, 10);
+  const heute = () => { const d = new Date(), z = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }; // Ortszeit, nicht UTC (Prüfrunde 9: nach Mitternacht galt sonst noch der Vortag)
   const de = (s) => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
 
   // ---------------- Erkannte Werte prüfen ----------------
@@ -268,7 +268,7 @@
   // Spannen sind keine Rechtsgrenzen, nur grobe Grenzen für Monatsbeträge, außerhalb derer ein Lesefehler wahrscheinlich ist.
   const SPANNE = { 'bs-b-regel': [100, 8000], 'bs-b-ae': [0, 2000], 'bs-b-schw': [0, 1500], 'bs-b-ww': [0, 500], 'bs-b-kdu': [0, 6000], 'bs-b-eink': [0, 15000], 'bs-b-kg': [0, 4000], 'bs-b-zahl': [0, 15000],
     'bs-miete': [30, 6000], 'bs-heiz': [0, 1500], 'bs-b-miete': [0, 6000], 'bs-b-heiz': [0, 1500], 'ga-b-miete': [0, 4000], 'ga-b-heiz': [0, 1000], 'wg-b-kalt': [30, 6000], 'kz-b-wohn': [30, 6000], 'ga-b-regel': [100, 3000], 'ga-b-g': [0, 500], 'ga-b-ww': [0, 200], 'ga-b-kdu': [0, 4000], 'ga-b-eink': [0, 8000], 'ga-b-zahl': [0, 8000], 'ga-miete': [30, 4000], 'ga-heiz': [0, 1000],
-    'wg-b-miete': [30, 4000], 'wg-b-eink': [0, 15000], 'wg-b-wg': [1, 3000], 'wg-kalt': [30, 6000], 'wg-n': [1, 20], 'kz-b-bedarf': [100, 8000], 'kz-b-eink': [0, 15000], 'kz-b-kiz': [1, 4000], 'kz-wohn': [30, 6000],
+    'wg-b-miete': [30, 4000], 'wg-b-eink': [0, 15000], 'wg-b-wg': [1, 3000], 'wg-kalt': [30, 6000], 'wg-n': [1, 20], 'wg-b-n': [1, 20], 'kz-b-bedarf': [100, 8000], 'kz-b-eink': [0, 15000], 'kz-b-kiz': [1, 4000], 'kz-wohn': [30, 6000],
     'nk-voraus': [0, 30000], 'nk-heiz': [0, 15000], 'nk-wfl': [5, 500], 'nk-gfl': [5, 200000] };
   const DATUM_FELD = { jc: 'bs-datum', sa: 'ga-datum', wg: 'wg-datum', fk: 'kz-datum', pk: 'pf-datum' };
   const isoGut = (s) => { if (!/^\d{4}-\d\d-\d\d$/.test(String(s || ''))) return false; const d = new Date(s + 'T00:00:00Z'); return !isNaN(d) && d.toISOString().slice(0, 10) === s; };
@@ -1047,7 +1047,8 @@
   function zugangFeld(p, nachher, neu) {
     const inp = h('input', { type: 'date', id: p + '-zugang' });
     const box = h('div', { class: 'pp-zugang', id: p + '-zugang-box', hidden: true }, h('label', { for: p + '-zugang', 'data-t': 'bp.vb.zugang', text: tA('bp.vb.zugang', 'Tag, an dem der Brief wirklich ankam (falls später)') }), inp);
-    inp.addEventListener('input', neu); inp.addEventListener('change', neu);
+    const neuZ = () => { widWeg(p); neu(); }; // anderer Ankunftstag = andere Frist: altes Schreiben und alter Fristtext weg (Prüfrunde 9, B4)
+    inp.addEventListener('input', neuZ); inp.addEventListener('change', neuZ);
     nachher.insertAdjacentElement('afterend', box);
     return box;
   }
@@ -1117,7 +1118,7 @@ Ergebnis: Pflegegrad 2`;
   function leseBescheid() {
     const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', ausb: tr.dataset.ausb || '', alterOffen: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value && tr.dataset.offen === '1', geb: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value ? tr.dataset.geb || '' : '', einkDa: [1, 2, 3].some((k) => i[k].value !== ''), brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked, eg: egAus(tr.dataset, +i[3].value || 0) }; });
     const leereZeilen = personen.length ? [...$('bs-personen').children].filter(zeileLeer).length : 0;
-    return { personen, leereZeilen, datum: isoGut($('bs-datum').value) ? $('bs-datum').value : '', warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
+    return { personen, leereZeilen, gemischt: !!gemischt.bs, datum: isoGut($('bs-datum').value) ? $('bs-datum').value : '', warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
       bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl') } };
   }
   // Angaben für Ergebnis und Widerspruch: fehlt (Liste) und e mit dem Alter aus der Altersgruppe, wenn sie für die Rechnung reicht
@@ -1136,6 +1137,7 @@ Ergebnis: Pflegegrad 2`;
   const ZWISCHEN_DE = 'Im Bescheid ist {diff} mehr Einkommen im Monat angerechnet als bei einem Freibetrag von 30 % vom Bruttolohn. Zur Rechnung mit 30 % vom Netto passt es auch nicht. Wie das Sozialamt gerechnet hat, ist nicht klar. Frag beim Sozialamt nach oder lege vorsorglich innerhalb der Frist Widerspruch ein.';
   // Erwarteter Betrag als Text. An der 10-€-Grenze beim Wohngeld (erwartetAlt, bescheid-wg.js) sind zwei Beträge möglich: „0,00 € oder 10,00 €“.
   const eurE = (p) => (p.erwartetAlt != null ? tA('pb.oder', '{a} oder {b}', { a: eur(p.erwartet), b: eur(p.erwartetAlt) }) : eur(p.erwartet));
+  const wertP = (p, v) => (p.anzahl ? String(v) : eur(v)); // Posten mit Anzahl (Personen) ohne Euro
   // Prüffragen an die Beratung (Profi-Ansicht): als Hinweis, nie im Schreiben an das Amt (Prozesstest 13.12.2026)
   const FRAGEN_KOPF = 'Für die Beratung prüfen (steht nicht im Widerspruch):';
   function fragenBox(fragen, id) {
@@ -1156,14 +1158,14 @@ Ergebnis: Pflegegrad 2`;
     for (const p of ab) {
       box.append(h('div', { class: 'opt abw' },
         h('div', { class: 'abw-kopf' }, h('strong', { text: p.name }), h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })),
-        h('p', {}, p.eigen ? `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : eur(p.bescheid)} · Deine Angabe: ${eur(p.erwartet)}` : `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : eur(p.bescheid)} · Nach SoLo: ${eurE(p)}`),
+        h('p', {}, p.eigen ? `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : wertP(p, p.bescheid)} · Deine Angabe: ${wertP(p, p.erwartet)}` : `Im Bescheid: ${p.bescheid == null ? 'nicht eingetragen' : eur(p.bescheid)} · Nach SoLo: ${eurE(p)}`),
         grundVon(p) ? h('p', { class: 'small', text: grundVon(p) }) : null,
         p.recht ? h('p', { class: 'small muted', text: p.recht }) : null,
         fragenBox(p.fragen)));
     }
     const ok = r.posten.filter((p) => p.wirkung === 'passt' || p.wirkung === 'zuViel').map((p) => p.name);
     if (ok.length) box.append(h('p', { class: 'small', text: (ab.length ? 'Passt: ' : 'Alles passt: ') + ok.join(', ') + '.' }));
-    const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.name, p.recht ? h('span', { class: 'amt small muted', text: ' ' + p.recht }) : null), h('td', { class: 'z', text: p.eigen ? eur(p.erwartet) + ' (deine Angabe)' : eurE(p) }), h('td', { class: 'z', text: p.bescheid == null ? '–' : eur(p.bescheid) }), h('td', {}, h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })))));
+    const tb = h('tbody', {}, r.posten.map((p) => h('tr', {}, h('td', {}, p.name, p.recht ? h('span', { class: 'amt small muted', text: ' ' + p.recht }) : null), h('td', { class: 'z', text: p.eigen ? wertP(p, p.erwartet) + ' (deine Angabe)' : eurE(p) }), h('td', { class: 'z', text: p.bescheid == null ? '–' : wertP(p, p.bescheid) }), h('td', {}, h('span', { class: 'pill ' + p.wirkung, text: WIRK[p.wirkung] })))));
     box.append(h('details', {}, h('summary', { text: 'Alle Posten im Vergleich' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': label }, h('table', {}, h('thead', {}, h('tr', {}, h('th', { text: 'Posten' }), h('th', { class: 'z', text: 'nach SoLo' }), h('th', { class: 'z', text: 'im Bescheid' }), h('th', { text: 'Bewertung' }))), tb))));
   }
   // ---------------- Privatansicht (ohne Profi-Lizenz) ----------------
@@ -1174,7 +1176,7 @@ Ergebnis: Pflegegrad 2`;
   function berWeg(p) { const b = $(p + '-ber'); if (!b || b.hidden) return; b.hidden = true; $(p + '-ber-text').hidden = true; $(p + '-ber-text').value = ''; $(p + '-ber-copy').hidden = true; $(p + '-ber-msg').textContent = ''; }
   function berListe(p, r, ab) {
     const ta = $(p + '-ber-text'); if (!ta) return;
-    const form = (x) => ({ name: x.name, bescheid: x.bescheid, erwartet: x.erwartet, erwartetAlt: x.erwartetAlt, recht: x.recht, eigen: !!x.eigen });
+    const form = (x) => ({ name: x.name, bescheid: x.bescheid, erwartet: x.erwartet, erwartetAlt: x.erwartetAlt, recht: x.recht, eigen: !!x.eigen, anzahl: !!x.anzahl });
     ta.value = Widerspruch.beratungsliste({ art: BER_ART[p], bescheidDatum: $(p + '-datum') ? $(p + '-datum').value : '', heute: heute(), posten: ab.map(form), alle: r.posten.map(form), grenzen: r.grenzen, eur });
     $(p + '-ber').hidden = false; ta.hidden = false; $(p + '-ber-copy').hidden = false;
     ta.scrollIntoView({ block: 'center' });
@@ -1189,20 +1191,20 @@ Ergebnis: Pflegegrad 2`;
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
     box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
-  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
+  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'wgpers' ? tA('pb.frage.wgpers', 'Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).') : k === 'gemischt' ? tA('pb.frage.gemischt', 'Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
   function privatErgebnis(box, r, p) {
     berWeg(p);
     const ab = abweichend(r);
     if (ab.length) {
       box.append(h('p', { class: 'pb-h' }, h('strong', { text: tA('pb.h', 'An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen.') })),
         h('ul', { class: 'pb-liste' }, ab.map((x) => h('li', {}, h('strong', { text: x.name }), h('br'),
-          tA('pb.bescheid', 'Im Bescheid: {wert}', { wert: x.bescheid == null ? tA('pb.nicht', 'nicht eingetragen') : eur(x.bescheid) }), ' · ',
-          x.eigen ? tA('pb.eigen', 'Deine Angabe: {wert}', { wert: eur(x.erwartet) }) : tA('pb.rechnung', 'Allgemeine Rechnung: {wert}', { wert: eurE(x) }),
+          tA('pb.bescheid', 'Im Bescheid: {wert}', { wert: x.bescheid == null ? tA('pb.nicht', 'nicht eingetragen') : wertP(x, x.bescheid) }), ' · ',
+          x.eigen ? tA('pb.eigen', 'Deine Angabe: {wert}', { wert: wertP(x, x.erwartet) }) : tA('pb.rechnung', 'Allgemeine Rechnung: {wert}', { wert: eurE(x) }),
           beratungAn() && x.recht ? h('span', { class: 'amt small muted', text: ' ' + x.recht }) : null,
           // „bitte prüfen“ mit zwei möglichen Werten: die Frage, von der es abhängt (Fable PR #366, auch für Ratsuchende)
           x.frageRs ? h('span', { class: 'small pb-frage', 'data-t': 'pb.frage.' + x.frageRs, text: ' ' + frageRs(x.frageRs) }) : null))));
       // Eigene Angabe und Bescheid verschieden (Miete, Heizung, Wohnkosten): neutraler Hinweis, keine Bewertung
-      if (ab.some((x) => x.eigen)) box.append(h('p', { class: 'note pb-eigen', 'data-t': 'pb.eigen.t', text: tA('pb.eigen.t', 'Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.') }));
+      if (ab.some((x) => x.eigen && !x.anzahl)) box.append(h('p', { class: 'note pb-eigen', 'data-t': 'pb.eigen.t', text: tA('pb.eigen.t', 'Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung.') }));
     } else box.append(h('p', { class: 'pb-h', text: tA('pb.keine', 'Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle.') }));
     box.append(h('div', { class: 'btns' },
       ab.length ? h('button', { type: 'button', class: 'btn primary', id: p + '-ber-mach', text: tA('pb.ber.btn', 'Liste für die Beratung'), onclick: () => berListe(p, r, ab) }) : null,
@@ -1284,7 +1286,7 @@ Ergebnis: Pflegegrad 2`;
     if (erkOffen.bs) { $('bs-frist').textContent = erkWarte(); return; }
     const st = bescheidStand(), e = st.e, fehlt = st.fehlt;
     const r = pruefeSGB2(e), punkte = widPunkte(r, fehlt);
-    const t = Widerspruch.text(Object.assign({ art: 'sgb2', absender: { name: $('bs-name').value.trim(), strasse: $('bs-anschrift').value.trim(), ort: $('bs-ort').value.trim() }, stelle: { name: $('bs-jc').value.trim() }, bescheidDatum: $('bs-datum').value, zeichen: $('bs-bg').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('bs', $('bs-datum').value, opt)));
+    const t = Widerspruch.text(Object.assign({ art: 'sgb2', absender: absVon('bs'), stelle: { name: $('bs-jc').value.trim() }, bescheidDatum: $('bs-datum').value, zeichen: $('bs-bg').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('bs', $('bs-datum').value, opt)));
     $('bs-wid-text').value = t; $('bs-wid-text').hidden = false; $('bs-wid-copy').hidden = false;
     widHinweis('bs', r, fehlt, $('bs-datum').value); widFragen('bs', r, punkte);
     merkKnopf('bs', widEintrag('jc', $('bs-datum').value));
@@ -1296,7 +1298,7 @@ Ergebnis: Pflegegrad 2`;
     const zwei = $('ga-zahl').value === '2';
     const person = (i) => ({ renteNetto: +$('ga-rente' + i).value || 0, renteBrutto: +$('ga-brutto' + i).value || 0, zusatzRente: +$('ga-zus' + i).value || 0, lohnNetto: +$('ga-lohn' + i).value || 0, lohnBrutto: +$('ga-lohnb' + i).value || 0, sonstiges: +$('ga-sonst' + i).value || 0, eg: egAus($('ga-sonst' + i).dataset, +$('ga-sonst' + i).value || 0), versicherungen: +$('ga-vers' + i).value || 0, grundrente33: $('ga-gr' + i).checked, mzG: $('ga-g' + i).checked });
     const einkDa = (zwei ? [1, 2] : [1]).some((i) => ['ga-rente', 'ga-brutto', 'ga-zus', 'ga-lohn', 'ga-lohnb', 'ga-sonst'].some((id) => $(id + i).value !== ''));
-    return { personen: zwei ? [person(1), person(2)] : [person(1)], einkDa, datum: isoGut($('ga-datum').value) ? $('ga-datum').value : '', warmwasserDezentral: $('ga-ww').checked, miete: { tatsaechlich: wert('ga-miete'), heizung: wert('ga-heiz') },
+    return { personen: zwei ? [person(1), person(2)] : [person(1)], einkDa, datum: isoGut($('ga-datum').value) ? $('ga-datum').value : '', gemischt: !!gemischt.ga, warmwasserDezentral: $('ga-ww').checked, miete: { tatsaechlich: wert('ga-miete'), heizung: wert('ga-heiz') },
       bescheid: { regel: wert('ga-b-regel'), mehrG: wert('ga-b-g'), mehrWW: wert('ga-b-ww'), kdu: wert('ga-b-kdu'), unterkunft: wert('ga-b-miete'), heizung: wert('ga-b-heiz'), einkommen: wert('ga-b-eink'), zahlbetrag: wert('ga-b-zahl') } };
   }
   function fehltGSA(e) {
@@ -1330,7 +1332,7 @@ Ergebnis: Pflegegrad 2`;
   function macheGSAWiderspruch(opt) {
     if (erkOffen.ga) { $('ga-frist').textContent = erkWarte(); return; }
     const e = leseGSA(), fehlt = fehltGSA(e), r = pruefeGSA(e), punkte = widPunkte(r, fehlt);
-    const t = Widerspruch.text(Object.assign({ art: 'gsa', absender: { name: $('ga-name').value.trim(), strasse: $('ga-anschrift').value.trim(), ort: $('ga-ort').value.trim() }, stelle: { name: $('ga-stelle').value.trim() }, bescheidDatum: $('ga-datum').value, zeichen: $('ga-az').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('ga', $('ga-datum').value, opt)));
+    const t = Widerspruch.text(Object.assign({ art: 'gsa', absender: absVon('ga'), stelle: { name: $('ga-stelle').value.trim() }, bescheidDatum: $('ga-datum').value, zeichen: $('ga-az').value.trim(), heute: heute(), punkte, akteneinsicht: profi() && !fehlt.length && r.gruende.some((g) => g.key === 'kdu'), fristwahrend: !profi() }, widArt('ga', $('ga-datum').value, opt)));
     $('ga-wid-text').value = t; $('ga-wid-text').hidden = false; $('ga-wid-copy').hidden = false;
     widHinweis('ga', r, fehlt, $('ga-datum').value); widFragen('ga', r, punkte);
     merkKnopf('ga', widEintrag('sa', $('ga-datum').value));
@@ -1359,7 +1361,7 @@ Ergebnis: Pflegegrad 2`;
     const egZeigen = () => { const eg = art.value === 'eg'; abz.hidden = eg; egBox.hidden = !eg; };
     art.addEventListener('change', egZeigen); egZeigen();
     // bruttoFehlt: aus dem Check nur der ausgezahlte Betrag (Prüfung wartet auf das Brutto); abzugOffen: Pauschalabzug 0 oder 10 % (Minijob, Befreiung unbekannt)
-    const tr = h('tr', { 'data-person': w.person != null ? String(w.person) : null, 'data-abzug-bis': w.abzugBis != null ? String(w.abzugBis) : null, 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-minijob': w.minijob ? '1' : null, 'data-azubi': w.azubi ? String(w.azubi === true ? '1' : w.azubi) : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
+    const tr = h('tr', { 'data-person': w.person != null ? String(w.person) : null, 'data-abzug-bis': w.abzugBis != null ? String(w.abzugBis) : null, 'data-brutto-fehlt': w.bruttoFehlt ? '1' : null, 'data-abzug-offen': w.abzugOffen ? '1' : null, 'data-minijob': w.minijob ? '1' : null, 'data-mj-auto': w.mjAuto ? String(w.mjAuto) : null, 'data-azubi': w.azubi ? String(w.azubi === true ? '1' : w.azubi) : null, 'data-ausbezahlt': w.bruttoFehlt && w.ausbezahlt ? String(w.ausbezahlt) : null }, h('td', {}, art),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-b-${n}`, 'aria-label': `Einkommen ${n}: brutto im Monat`, value: w.brutto || '' })),
       h('td', {}, abz, egBox),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-u-${n}`, 'aria-label': `Einkommen ${n}: Unterhalt im Monat`, value: w.unterhalt || '' })),
@@ -1369,7 +1371,7 @@ Ergebnis: Pflegegrad 2`;
     // Waisenrente: bis zur Altersgrenze des § 10 Abs. 2 SGB V beitragsfrei (§ 237 SGB V) → 0 %, 10 % passt (Fable PR #366, Nachprüfung)
     const ART_ABZUG = { lohn: [20, true], rente: [10, true], rente33: [10, true], waisen: [0, true], kg: [10, false], alg: [0, false], ohne: [0, false] };
     art.addEventListener('change', () => {
-      delete tr.dataset.minijob; delete tr.dataset.azubi; delete tr.dataset.abzugBis;
+      delete tr.dataset.minijob; delete tr.dataset.azubi; delete tr.dataset.abzugBis; delete tr.dataset.abzugVor;
       const v = ART_ABZUG[art.value];
       if (tr.dataset.abzugGewaehlt || !v) { delete tr.dataset.abzugOffen; return; }
       abz.value = String(v[0]); if (v[1]) tr.dataset.abzugOffen = '1'; else delete tr.dataset.abzugOffen;
@@ -1386,7 +1388,30 @@ Ergebnis: Pflegegrad 2`;
     const v = wgStufeSoll(); if (s.querySelector(`option[value="${v}"]`)) s.value = v;
   }
   $('wg-stufe').addEventListener('change', () => { if (wgStufen) wgStufen.hand = true; });
-  for (const a of ['input', 'change']) $('wg-datum').addEventListener(a, () => wgStufeSetzen());
+  for (const a of ['input', 'change']) $('wg-datum').addEventListener(a, () => { wgStufeSetzen(); wgMiniSetzen(); });
+  // Minijob-Grenze nach dem Datum des Bescheids, sonst heute; bei geändertem Datum wird die Kennung der Lohnzeilen aus dem Check neu gesetzt
+  // (Prüfrunde 9, A5, Test [r9-wgmini]: Lohn zwischen 603 und 633 €, Datum von Hand → richtiger Bescheid „weicht ab“)
+  const wgMjGrenze = (d) => { const RR = Rules.RULES, j = +String(isoGut(d) ? d : heute()).slice(0, 4); return j >= 2027 && RR.minijob2027 ? RR.minijob2027 : RR.minijob; };
+  function wgMiniSetzen() {
+    const mj = wgMjGrenze($('wg-datum').value);
+    for (const tr of $('wg-mitglieder').children) {
+      const b = tr.querySelector('input').value, s = tr.querySelectorAll('select');
+      if (!tr.dataset.mjAuto || tr.dataset.mjAuto !== b || s[0].value !== 'lohn' || tr.dataset.abzugGewaehlt) continue;
+      const mini = +b <= mj; if (mini === !!tr.dataset.minijob) continue;
+      if (mini) tr.dataset.minijob = '1'; else delete tr.dataset.minijob;
+      s[1].value = mini ? '0' : '20'; tr.dataset.abzugVor = s[1].value; tr.dataset.abzugOffen = '1';
+    }
+    wgAbzugPool(); if (tabStand.wg != null) tabStand.wg = tabSig('wg');
+  }
+  function wgAbzugPool() {
+    const proPerson = {};
+    // Arbeitslosengeld derselben Person (0 %) gehört mit in die Spanne (Fable-Nachprüfung, optional umgesetzt)
+    for (const tr of $('wg-mitglieder').children) if (tr.dataset.person && (tr.dataset.abzugOffen || tr.querySelector('select').value === 'alg')) (proPerson[tr.dataset.person] = proPerson[tr.dataset.person] || []).push(tr);
+    Object.values(proPerson).filter((l) => l.length > 1 && l.some((tr) => tr.dataset.abzugOffen)).forEach((l) => {
+      const vor = (tr) => +(tr.dataset.abzugVor || (tr.dataset.abzugVor = tr.querySelectorAll('select')[1].value)), ab = l.map((tr) => vor(tr) + (tr.dataset.abzugOffen ? 10 : 0)), lo = Math.min(...l.map(vor)), hi = Math.min(30, Math.max(...ab));
+      l.forEach((tr) => { tr.querySelectorAll('select')[1].value = String(lo); tr.dataset.abzugOffen = '1'; tr.dataset.abzugBis = String(hi); });
+    });
+  }
   // Nur für Bescheide ab 2027 (Monate davor nach altem Recht, § 41 Abs. 1 WoGG) und nur, solange die Stufe aus dem Check dasteht
   function wgStufeAlt() {
     const d = $('wg-datum').value;
@@ -1405,7 +1430,7 @@ Ergebnis: Pflegegrad 2`;
       return m;
     });
     return { datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, ...wgStufeAlt(), bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
-      bescheid: { miete: wert('wg-b-miete'), einkommen: wert('wg-b-eink'), wohngeld: wert('wg-b-wg'), bruttokalt: wert('wg-b-kalt') } };
+      bescheid: { miete: wert('wg-b-miete'), einkommen: wert('wg-b-eink'), wohngeld: wert('wg-b-wg'), bruttokalt: wert('wg-b-kalt'), personen: wert('wg-b-n') } };
   }
   function fehltWG(e) {
     const b = e.bescheid, f = [];
@@ -1457,7 +1482,7 @@ Ergebnis: Pflegegrad 2`;
   function macheWGWiderspruch(opt) {
     if (erkOffen.wg) { $('wg-frist').textContent = erkWarte(); return; }
     const e = leseWG(), fehlt = fehltWG(e), r = BescheidWG.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
-    const t = Widerspruch.text(Object.assign({ art: 'wohngeld', absender: { name: $('wg-name').value.trim(), strasse: $('wg-anschrift').value.trim(), ort: $('wg-ort').value.trim() }, stelle: { name: $('wg-stelle').value.trim() }, bescheidDatum: $('wg-datum').value, zeichen: $('wg-az').value.trim(), heute: heute(), punkte, fristwahrend: !profi() }, widArt('wg', $('wg-datum').value, opt)));
+    const t = Widerspruch.text(Object.assign({ art: 'wohngeld', absender: absVon('wg'), stelle: { name: $('wg-stelle').value.trim() }, bescheidDatum: $('wg-datum').value, zeichen: $('wg-az').value.trim(), heute: heute(), punkte, fristwahrend: !profi() }, widArt('wg', $('wg-datum').value, opt)));
     $('wg-wid-text').value = t; $('wg-wid-text').hidden = false; $('wg-wid-copy').hidden = false;
     widHinweis('wg', r, fehlt, $('wg-datum').value, ' ' + tA('fri.wid.wg', WG_KLAGE)); widFragen('wg', r, punkte);
     merkKnopf('wg', widEintrag('wg', $('wg-datum').value));
@@ -1492,6 +1517,7 @@ Ergebnis: Pflegegrad 2`;
   }
   function fehltKiZ(e) {
     const b = e.bescheid, f = [];
+    if ($('kz-zahl').value === '') f.push('Eltern im Haushalt'); // nie still zwei Eltern
     if (!e.kinder.length) f.push('Kinder');
     if (e.kinder.some((k) => k.alter === '' && !GR_KAND[k.gruppe])) f.push('Alter jedes Kindes');
     // Fehlerart „leeres Feld als 0“ (Prüfrunde 4, F4): SoLo zeigt immer einen Kinderzuschlag, darum Wohnkosten und Einkommen immer Pflicht
@@ -1522,7 +1548,7 @@ Ergebnis: Pflegegrad 2`;
   function macheKiZWiderspruch(opt) {
     if (erkOffen.kz) { $('kz-frist').textContent = erkWarte(); return; }
     const st = kizStand(), e = st.e, fehlt = st.fehlt, r = pruefeKiZ(e), punkte = widPunkte(r, fehlt);
-    const t = Widerspruch.text(Object.assign({ art: 'kiz', absender: { name: $('kz-name').value.trim(), strasse: $('kz-anschrift').value.trim(), ort: $('kz-ort').value.trim() }, stelle: { name: 'Familienkasse der Bundesagentur für Arbeit' }, bescheidDatum: $('kz-datum').value, zeichen: $('kz-kgnr').value.trim(), heute: heute(), punkte, fristwahrend: !profi() }, widArt('kz', $('kz-datum').value, opt)));
+    const t = Widerspruch.text(Object.assign({ art: 'kiz', absender: absVon('kz'), stelle: { name: 'Familienkasse der Bundesagentur für Arbeit' }, bescheidDatum: $('kz-datum').value, zeichen: $('kz-kgnr').value.trim(), heute: heute(), punkte, fristwahrend: !profi() }, widArt('kz', $('kz-datum').value, opt)));
     $('kz-wid-text').value = t; $('kz-wid-text').hidden = false; $('kz-wid-copy').hidden = false;
     widHinweis('kz', r, fehlt, $('kz-datum').value); widFragen('kz', r, punkte);
     merkKnopf('kz', widEintrag('fk', $('kz-datum').value));
@@ -1920,7 +1946,7 @@ Ergebnis: Pflegegrad 2`;
     p.hidden = false;
   }
   // Kennungen aus dem Brieflesen (eigene Felder) → Feld „im Bescheid“ (erweiterungen/vorschau.html)
-  const AUS_BESCHEID = { 'bs-miete': 'bs-b-miete', 'bs-heiz': 'bs-b-heiz', 'ga-miete': 'ga-b-miete', 'ga-heiz': 'ga-b-heiz', 'wg-kalt': 'wg-b-kalt', 'kz-wohn': 'kz-b-wohn' };
+  const AUS_BESCHEID = { 'bs-miete': 'bs-b-miete', 'bs-heiz': 'bs-b-heiz', 'ga-miete': 'ga-b-miete', 'ga-heiz': 'ga-b-heiz', 'wg-kalt': 'wg-b-kalt', 'wg-n': 'wg-b-n', 'kz-wohn': 'kz-b-wohn' };
   // „Nicht geprüft“-Liste je Prüfung aus dem Check (Prüfrunde 4, 14.12.2026, F1, Fehlerart „Einkommensart aus dem Check fehlt in der Bescheid-Prüfung“):
   // was keine Prüfung selbst übernimmt oder rechnet, steht in der Liste der fehlenden Angaben, bis die Person den Haken setzt.
   const UNGEPR_ZEIGE = () => ({ bs: zeigeBescheid, ga: zeigeGSA, wg: zeigeWG, kz: zeigeKiZ });
@@ -1972,14 +1998,281 @@ Ergebnis: Pflegegrad 2`;
     }
     $(teil + '-ungepr-ok').checked = false;
   }
+  // ---------------- Rest des vorigen Briefs, andere Person (Prüfrunde 9, 20.12.2026, Tests [r9-rest], [r9-person]) ----------------
+  // Fertiges Schreiben, Fristtext, Fragen und Liste gehören zum vorigen Brief bzw. zum alten Datum. Das gespeicherte Schreiben im Vorgang bleibt.
+  function widWeg(p) {
+    const ta = $(p + '-wid-text'); if (!ta) return;
+    ta.value = ''; ta.hidden = true; if ($(p + '-wid-copy')) $(p + '-wid-copy').hidden = true; if ($(p + '-copy-msg')) $(p + '-copy-msg').textContent = '';
+    const f = $(p + '-frist'); if (f) { f.textContent = ''; f.classList.remove('frist'); }
+    if ($(p + '-wid-fragen')) $(p + '-wid-fragen').remove();
+    merkKnopf(p, null); berWeg(p);
+  }
+  const BRIEF_KOPF = { bs: ['bs-jc', 'bs-bg'], ga: ['ga-stelle', 'ga-az'], wg: ['wg-stelle', 'wg-az'], kz: ['kz-kgnr'] }, BRIEF_NR = { bs: 'bs-bg', ga: 'ga-az', wg: 'wg-az', kz: 'kz-kgnr' };
+  // Alles, was zum Brief gehört (auch von Hand eingetragen): Beträge „im Bescheid“, Datum, Ankunftstag, Stelle, Nummer, Art, Schreiben
+  function briefWeg(p) {
+    const sec = $(ERK[p][0]); if (!sec) return;
+    erkFertig(p, false); markenWeg(sec);
+    for (const el of sec.querySelectorAll('input, select')) {
+      if (!(el.dataset.ausBrief || new RegExp('^' + p + '-b-').test(el.id) || BRIEF_KOPF[p].includes(el.id) || el.id === p + '-datum' || el.id === p + '-zugang')) continue;
+      el.value = ''; delete el.dataset.ausBrief; delete el.dataset.ok; el.classList.remove('pp-erkannt', 'pp-unsicher');
+    }
+    for (const st of [unterartStand, ohneRbbStand, erstattungStand]) delete st[p];
+    widWeg(p);
+  }
+  // Werte aus dem Check: Feld merkt sich den eingesetzten Wert. Unverändert → beim nächsten Einlesen neu aus dem Check (Prüfrunde 9, B11: eine im
+  // Check berichtigte Miete kam nicht an). Selbst geänderte Werte bleiben.
+  const TABELLE = { bs: 'bs-personen', wg: 'wg-mitglieder', kz: 'kz-kinder' }, tabStand = {};
+  const feldStand = (el) => (el.type === 'checkbox' ? String(el.checked) : el.value);
+  const ausCheck = (id, v) => { const el = $(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; el.dataset.ausCheck = feldStand(el); };
+  const tabSig = (p) => JSON.stringify([...$(TABELLE[p]).children].map((tr) => [tr.dataset.abzugGewaehlt || '', ...[...tr.querySelectorAll('input, select')].map(feldStand)]));
+  const feldLeer = (el) => { if (el.type === 'checkbox') el.checked = el.defaultChecked; else if (el.tagName === 'SELECT') { for (const o of el.options) o.selected = o.defaultSelected; } else el.value = el.defaultValue; egMarke(el, null); delete el.dataset.ausCheck; };
+  const eigeneFelder = (p) => [...$(p + '-form').querySelectorAll('input, select')].filter((el) => !el.closest('tbody') && !new RegExp('^' + p + '-b-').test(el.id) && !el.dataset.ausBrief);
+  function checkWeg(p) {
+    for (const el of eigeneFelder(p)) if (el.dataset.ausCheck != null) { if (el.dataset.ausCheck === feldStand(el)) feldLeer(el); else delete el.dataset.ausCheck; }
+    if (TABELLE[p] && tabStand[p] != null && tabStand[p] === tabSig(p)) $(TABELLE[p]).replaceChildren();
+    if (TABELLE[p]) delete tabStand[p];
+    if (p === 'wg' && wgStufen && !wgStufen.hand && !$('wg-stufe').dataset.ausBrief && $('wg-stufe').value === String(wgStufeSoll())) $('wg-stufe').value = '';
+  }
+  // Brief einer anderen Person (Prüfrunde 9, B5, wie [pf-r8] bei der Pflege): Name im Anschriftenfeld passt nicht zum Absender im Vorgang, oder ohne
+  // lesbaren Namen ist die Nummer anders als beim vorigen Brief. Dann kommen Name, Anschrift und Angaben aus dem Check nicht in Prüfung und Schreiben.
+  const fremd = {}, fremdHalt = {}, letzteFuelle = {}; let fremdOk = {}, letzterName = '';
+  const NAME_AMT = /Jobcenter|Agentur|Amt\b|amt\b|Stadt|Gemeinde|Kreis|kreis|Kasse|kasse|Behörde|behörde|Bezirk|Service|Postfach|Wohngeld|Stelle|stelle|Bescheid|Versicherung|Zentrum|Team|Straße|straße|Platz|GmbH/;
+  function briefName(text) {
+    const z = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    const NAME = /^(?:(?:Herrn?|Frau|Familie|Eheleute)\s+)?([A-ZÄÖÜŞÇĞİÉ][A-Za-zÀ-ž'’.-]*(?:\s+(?:von|van|de|der|den|zu|und|el|al|bin|[A-ZÄÖÜŞÇĞİÉ][A-Za-zÀ-ž'’.-]*)){1,5})$/;
+    for (let i = 2; i < Math.min(z.length, 40); i++) {
+      if (!/^\d{5}\s+[A-ZÄÖÜ]/.test(z[i]) || !/\s\d+\s?[a-zA-Z]?(?:[-/]\d+)?$/.test(z[i - 1])) continue; // Straße mit Hausnummer, darunter PLZ und Ort
+      const m = NAME.exec(z[i - 2]); if (m && !NAME_AMT.test(z[i - 2]) && !/\d/.test(z[i - 2])) return m[1];
+    }
+    return '';
+  }
+  // Nur die Anrede („Sehr geehrte Frau Beispiel“) nennt einen Namen: Nachname
+  const anrede = (text) => { const m = /Sehr geehrte[rs]?\s+(?:Frau|Herr)\s+(?:Dr\.\s+|Prof\.\s+)*([^,\n!:]{2,60})/.exec(String(text || '')); return m && !/\d|\bund\b/.test(m[1]) ? m[1].trim() : ''; };
+  const wortNah = (a, b) => { // höchstens ein verlesener Buchstabe (ab 4 Buchstaben)
+    if (a === b) return true; if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;
+    let i = 0; while (i < a.length && a[i] === b[i]) i++;
+    let j = 0; while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+    return Math.max(a.length, b.length) - i - j <= 1;
+  };
+  const nameTeile = (n) => String(n || '').toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[^a-z\s,-]/g, '').split(/[\s,-]+/).filter((x) => x.length > 1 && !/^(herrn?|frau|familie|eheleute|dr|prof|und|von|van|de|der|den|zu)$/.test(x));
+  const nameGleich = (a, b) => { let x = nameTeile(a), y = nameTeile(b); if (x.length > y.length) [x, y] = [y, x]; return !x.length || x.every((t) => y.some((u) => wortNah(t, u))); };
+  function fremdPruefen(p, text, nrAlt, nrNeu) {
+    const voll = briefName(text), name = voll || anrede(text), ref = $(p + '-name').value.trim() || letzterName, nr = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    let x;
+    const nrAnders = !!nr(nrAlt) && !!nr(nrNeu) && nr(nrAlt) !== nr(nrNeu), kN = 'n:' + nameTeile(name).join(' '), kZ = 'z:' + nr(nrNeu);
+    let schluessel = kZ;
+    if (name && ref && !nameGleich(name, ref)) { x = !fremdOk[kN]; schluessel = kN; }
+    else if (voll && ref) x = false; // voller Name passt: gleiche Person, auch mit neuer Nummer
+    else x = nrAnders && !fremdOk[kZ];
+    if (!x && voll) letzterName = voll;
+    return { x, schluessel };
+  }
+  const absVon = (p) => (fremd[p] ? {} : { name: $(p + '-name').value.trim(), strasse: $(p + '-anschrift').value.trim(), ort: $(p + '-ort').value.trim() });
+  function eigenesWeg(p) { // Angaben der bisherigen Person beiseitelegen (Zeilen samt Bedienung), Felder leer
+    if (!fremdHalt[p]) fremdHalt[p] = { felder: eigeneFelder(p).map((el) => [el, feldStand(el), Object.assign({}, el.dataset)]), zeilen: TABELLE[p] ? [...$(TABELLE[p]).children] : [], tab: tabStand[p], stufen: wgStufen };
+    eigeneFelder(p).forEach(feldLeer); if (TABELLE[p]) $(TABELLE[p]).replaceChildren(); delete tabStand[p];
+    if (p === 'wg') wgStufen = null;
+  }
+  function eigenesZurueck(p) {
+    const x = fremdHalt[p]; delete fremdHalt[p]; if (!x) return;
+    for (const [el, v, ds] of x.felder) { if (el.type === 'checkbox') el.checked = v === 'true'; else el.value = v; Object.assign(el.dataset, ds); }
+    if (TABELLE[p]) { $(TABELLE[p]).replaceChildren(...x.zeilen); if (x.tab != null) tabStand[p] = x.tab; }
+    if (p === 'wg') wgStufen = x.stufen;
+  }
+  function fremdSetzen(p, an) {
+    if (an) eigenesWeg(p); else if (fremd[p]) eigenesZurueck(p);
+    fremd[p] = !!an;
+    for (const f of ['-name', '-anschrift', '-ort']) { const el = $(p + f), b = el && el.closest('div'); if (b) b.hidden = !!an; }
+    let k = $(p + '-fremd'); if (!an) { if (k) k.remove(); return; }
+    if (k) return;
+    k = h('div', { class: 'card note', id: p + '-fremd', role: 'note' }, h('p', { 'data-t': 'bp.fremd', text: tA('bp.fremd', 'Dieser Brief gehört wohl zu einer anderen Person: Name oder Nummer sind anders als bisher. SoLo setzt deshalb den gespeicherten Namen, die Anschrift und die Angaben aus dem Check hier nicht ein. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen.') }),
+      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', id: p + '-fremd-aus', 'data-t': 'bp.fremd.ok', text: tA('bp.fremd.ok', 'Der Brief gehört zum selben Haushalt'), onclick: () => {
+        const l = letzteFuelle[p] || {}; fremdOk[l.schluessel] = true; fremdSetzen(p, false); widWeg(p);
+        checkWeg(p); eigenesFuellen(l.art, l.r, l.hh); UNGEPR_ZEIGE()[p]();
+      } })));
+    $(p + '-form').insertAdjacentElement('beforebegin', k);
+  }
   // Für die App: erkannte Werte eines eingelesenen Briefs eintragen (erweiterungen/brief-lesen.js) und gelb markieren.
   // hh = Haushalt aus „Leistungen“: { erwachsene: [{ alter, brutto, netto }], kinder: [alter], miete, heiz, stufe, alleinerziehend }
   // Personen werden nur eingetragen, wenn dort noch nichts steht. Ergebnis: Zahl der übernommenen Werte aus dem Brief.
+  const gemischt = {}; // Paar, eine Person beim Jobcenter, eine beim Sozialamt möglich (laut Check)
+  // Eigene Angaben aus dem Check eintragen (nur leere Felder); r: gelesener Brief (Datum, Mietenstufe) oder null
+  function eigenesFuellen(art, r, hh) {
+    const leer = (id) => !$(id) || $(id).value === '';
+    const fuellen = (id, v) => { if (leer(id) && v != null && v !== '' && v !== 0) ausCheck(id, v); };
+    hh = hh || { erwachsene: [], kinder: [] };
+    // Tabelle leer oder unberührt: wird aus dem Check gebaut und gilt danach als „aus dem Check“
+    const tabT = TABELLE[{ jc: 'bs', wg: 'wg', fk: 'kz' }[art]], tabNeu = !!tabT && !$(tabT).children.length, tabLeer = !!tabT && [...$(tabT).querySelectorAll('input[type="number"]')].every((el) => el.value === '');
+    const erw = hh.erwachsene || [], kin = hh.kinder || [];
+    // Nur leere Zeilen (z. B. die erste, leere Person) dürfen durch den Haushalt ersetzt werden
+    const nurLeer = (tbody) => [...$(tbody).querySelectorAll('input[type="number"]')].every((el) => el.value === '');
+    // Erwerbseinkommen (Lohn, Werkstatt, selbstständig); ohne Art (ältere Aufrufe) wie bisher als Lohn
+    const erwerb = (p) => !p.art || p.art === 'lohn' || p.art === 'wfbm' || p.art === 'selbst';
+    const kAlter = (k) => (k && typeof k === 'object' ? k.alter : k); // Kinder: { alter, gruppe } (Alter nur, wenn wirklich bekannt)
+    // Jede Einkommensart aus dem Check kommt in jeder Bescheid-Prüfung an oder ist bewusst nicht anrechenbar (Fable-Rechtsprüfung 13.12.2026,
+    // Fehlerart „Einkommensart aus dem Check fehlt in der Bescheid-Prüfung“; Test [kette-einkommen]). Kein Einkommen: „ohne“; Asylbewerberleistungen
+    // schließen die geprüften Leistungen aus (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII, § 7 Abs. 1 Nr. 4 WoGG; https://www.gesetze-im-internet.de,
+    // abgerufen 13.12.2026). Zweites Einkommen (p.zweit, nur ausgezahlter Betrag): als anderes Einkommen; Lohn ohne Brutto als „bitte prüfen“.
+    const kein = (a) => a === 'ohne' || a === 'asylblg';
+    const num = (v) => (v === '' || v == null || !Number.isFinite(+v) ? 0 : +v);
+    const r2 = (x) => Math.round(x * 100) / 100;
+    const zw = (p) => (p.zweit && p.zweit.art && !kein(p.zweit.art) && num(p.zweit.betrag) > 0 ? p.zweit : null);
+    const zwErw = (p) => !!zw(p) && erwerb({ art: zw(p).art });
+    // Geschwisterbonus möglich (§ 2a Abs. 1 und 2 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, abgerufen 15.12.2026): weiteres Kind
+    // unter 6 (Abs. 1), aber auch ein Kind mit Behinderung bis 14 und angenommene Kinder (Abs. 2)
+    // (Alter ab Aufnahme) – das weiß SoLo nicht. Darum zählt jedes Kind von 6 bis 13 und jedes Kind ohne bekanntes Alter als „Bonus möglich“
+    // (vorsichtig: dann ist ein Elterngeld bis Mindestbetrag + 75 € auch ohne Arbeit vor der Geburt möglich; Fable-Fund B3 zu #374)
+    const bis13 = (k) => k && k.gruppe !== 'u6' && k.gruppe !== '14plus' && !(kAlter(k) !== '' && kAlter(k) != null && Number.isFinite(+kAlter(k)) && +kAlter(k) >= 14);
+    const bonusMoegl = kin.filter((k) => k && k.gruppe === 'u6').length > 1 || kin.some(bis13);
+    const egSp = (p) => (p.eg && p.eg.betrag ? egSpanne(p.eg, bonusMoegl) : null);
+    // Zweites Erwerbseinkommen: Summe direkt setzen, wenn das Feld leer ist oder nur den Wert aus dem Check hat (dritte Prüfrunde 13.12.2026,
+    // Fund A: fuellen() füllt nur leere Felder, der zweite Lohn fehlte sonst still); sonst bleibt der Hinweis offen.
+    const setzeSumme = (id, erst, summe) => { const el = $(id); if (el.value === String(summe)) return true; if (el.value === '' || el.value === String(erst)) { ausCheck(id, summe); return true; } return false; };
+    const zwText = (p, wo) => `${wo}: Im Check steht ein zweites Einkommen (${ART_NAME[zw(p).art] || zw(p).art}, ${eurZ(zw(p).betrag)} ausgezahlt). Bitte den Bruttobetrag eintragen bzw. dazuzählen`;
+    if (art === 'jc' && erw.length && nurLeer('bs-personen')) {
+      $('bs-personen').replaceChildren(); checkOffen.bs = [];
+      erw.forEach((p, i) => {
+        const w = Object.assign({ alter: p.alter, alterOffen: !!p.alterOffen, geb: p.geb || '', hh: true, ausb: p.ausb || '' }, erwerb(p) ? { brutto: p.brutto, netto: p.netto } : {});
+        const anderes = (erwerb(p) || kein(p.art) ? 0 : num(p.netto)) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
+        if (anderes > 0) w.sonstiges = r2(anderes);
+        if (zwErw(p)) w.netto = r2(num(erwerb(p) ? p.netto : 0) + num(zw(p).betrag));
+        personZeile('erw', w);
+        // „kein Einkommen“ im Check: ausdrücklich 0 (Pflichtangabe Einkommen, F4)
+        if (kein(p.art) && !zw(p) && !egSp(p)) $('bs-personen').lastElementChild.querySelectorAll('input')[3].value = '0';
+        egMarke($('bs-personen').lastElementChild, egSp(p));
+        if (zwErw(p)) checkOffen.bs.push(offenEintrag($('bs-personen').lastElementChild.querySelectorAll('input')[1], zwText(p, `Lohn brutto von Person ${i + 1}`)));
+      });
+      const jungeJ = (hh.weitere && hh.weitere.junge) || 0, untJ = kin.length + jungeJ === 1 && num((hh.weitere || {}).unterhaltKind) > 0 ? num(hh.weitere.unterhaltKind) : 0;
+      kin.forEach((k) => personZeile('kind', { alter: kAlter(k), gruppe: k && k.gruppe, hh: true, sonstiges: untJ || '' }));
+      for (let j = 0; j < jungeJ; j++) personZeile('kind', { alter: '', hh: true, sonstiges: untJ || '' }); // junge Erwachsene (18 bis 24): Alter eintragen
+      egHinweisFeld('bs', $('bs-personen').closest('.tablewrap'), erw.some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
+      fuellen('bs-miete', hh.miete); fuellen('bs-heiz', hh.heiz); // miete: ohne Heizung (nur, wenn im Check Heizkosten stehen)
+    }
+    if (art === 'sa') {
+      if (erw.length === 2) ausCheck('ga-zahl', '2');
+      fuellen('ga-miete', hh.miete); fuellen('ga-heiz', hh.heiz);
+      // Einkommen aus dem Check (sonst neu einzugeben): Rente, Lohn, sonst „anderes Einkommen“ mit dem ausgezahlten Betrag
+      checkOffen.ga = [];
+      erw.slice(0, 2).forEach((p, i) => {
+        const k = i + 1;
+        if (p.art === 'rente') { fuellen('ga-rente' + k, p.netto); fuellen('ga-brutto' + k, p.brutto); } else if (erwerb(p)) { fuellen('ga-lohn' + k, p.netto); fuellen('ga-lohnb' + k, p.brutto); }
+        const sonst = (p.art && p.art !== 'rente' && !erwerb(p) && !kein(p.art) ? num(p.netto) : 0) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
+        if (sonst > 0) fuellen('ga-sonst' + k, r2(sonst));
+        egMarke($('ga-sonst' + k), egSp(p));
+        if (kein(p.art) && !zw(p) && !egSp(p) && $('ga-sonst' + k).value === '') ausCheck('ga-sonst' + k, '0'); // „kein Einkommen“: ausdrücklich 0 (F4)
+        if (p.art === 'rente' && p.grundrente33 && !$('ga-gr' + k).checked) ausCheck('ga-gr' + k, true); // 33 Jahre Grundrentenzeiten (Frage im Check)
+        if (zwErw(p)) {
+          const erst = erwerb(p) ? num(p.netto) : 0, summe = r2(erst + num(zw(p).betrag));
+          if (!setzeSumme('ga-lohn' + k, erst || '', summe)) checkOffen.ga.push(offenEintrag($('ga-lohn' + k), zwText(p, `Lohn netto von Person ${k}`)));
+          if ($('ga-lohnb' + k).value !== '') checkOffen.ga.push(offenEintrag($('ga-lohnb' + k), zwText(p, `Lohn brutto von Person ${k}`)));
+        }
+      });
+      egHinweisFeld('ga', $('ga-sonst1').parentElement, erw.slice(0, 2).some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
+    }
+    if (art === 'wg') {
+      if (hh.check !== false) fuellen('wg-n', erw.length + kin.length + ((hh.weitere && hh.weitere.junge) || 0) || ''); fuellen('wg-kalt', hh.miete);
+      wgStufen = hh.stufe ? { neu: String(hh.stufe), alt: String(hh.stufeAlt || '') } : null; wgStufeSetzen();
+      if (r && r.felder && r.felder['wg-stufe'] != null && wgStufen) wgStufen.hand = true; // Stufe steht im Brief
+      if (hh.alleinerziehend && !$('wg-ae').checked) ausCheck('wg-ae', true);
+      if (nurLeer('wg-mitglieder')) $('wg-mitglieder').replaceChildren();
+      // Elterngeld aus dem Check: ausgezahlter Betrag, Basiselterngeld/ElterngeldPlus und Kinder dieser Geburt (p.eg); sonst wie bisher Lohn mit Brutto
+      // Art aus dem Check (Rente nicht als Lohn mit 30 % Abzug); Pauschalabzug wie im Bescheid prüfen (Hinweis unter der Tabelle)
+      // Pauschalabzug § 16 WoGG (https://www.gesetze-im-internet.de/wogg/__16.html, abgerufen 13.12.2026) vorbelegt (Fable-Rechtsprüfung 13.12.2026):
+      //  - Werkstatt für behinderte Menschen: 0 %, weil der Werkstattträger die Beiträge im Regelfall allein trägt (WoGVwV Nr. 16.12 Abs. 3).
+      //  - Lohn bis zur Minijob-Grenze (§ 8 Abs. 1a SGB IV, Wert aus src/rules.js): 0 % ohne eigene Rentenbeiträge (von der Rentenversicherungspflicht
+      //    befreit, § 6 Abs. 1b SGB VI), 10 % mit eigenen Rentenbeiträgen. Der Check kennt die Befreiung nicht: vorbelegt 0 % (höchstes Einkommen,
+      //    nie ein falsches „zu wenig“), ein Bescheid mit 10 % gilt ebenfalls als passend (abzugOffen), Hinweis (Fable-Nachprüfung 13.12.2026).
+      //  - Krankengeld: 10 % (nur Rentenversicherung; steuerfrei, in der Krankenversicherung beitragsfrei), WoGVwV Nr. 16.12 Abs. 6
+      //    (Fable-Nachprüfung 13.12.2026; bis dahin zusätzlich 20 % als passend).
+      //  - Brutto fehlt im Check (Rente, Krankengeld, Lohn nur mit ausgezahltem Betrag): Zeile ohne Betrag, Prüfung wartet auf den Bruttobetrag.
+      // Bis 13.12.2026: Werkstatt 10 %, Lohn immer 30 %, Krankengeld und zweites Einkommen fehlten still.
+      // Minijob-Grenze nach dem Datum des Bescheids (sonst heute), nicht nach dem Tag der Prüfung (Fehlerart „Wert nach heute statt nach Bescheidzeitraum“, Fable PR #366)
+      const RR = Rules.RULES, datB = (r && isoGut(r.datum) && r.datum) || $('wg-datum').value, mj = wgMjGrenze(datB);
+      let personNr = 0;
+      const wgZeile0 = wgZeile, wgZeileP = (w) => wgZeile0(Object.assign({ person: personNr }, w));
+      const wgEink = (a, brutto, netto, azubi) => {
+        const wgZeile = wgZeileP;
+        const b = num(brutto), n = num(netto), ohneB = !(b > 0) && n > 0;
+        if (kein(a) || a === 'eg' || !(b > 0 || n > 0)) return;
+        if (a === 'alg') wgZeile({ art: 'alg', brutto: b || n, abzug: 0 });
+        else if (a === 'unt') wgZeile({ art: 'ohne', unterhalt: n || b });
+        else if (a === 'rente') wgZeile({ art: gr33 ? 'rente33' : 'rente', brutto: b || '', abzug: 10, abzugOffen: true, bruttoFehlt: ohneB, ausbezahlt: n }); // 10 %, 20 % passt (Steuern offen)
+        else if (a === 'kg') wgZeile({ art: 'kg', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
+        else if (a === 'wfbm') wgZeile({ art: 'lohn', brutto: b || '', abzug: 0, bruttoFehlt: ohneB, ausbezahlt: n });
+        // Ausbildungsvergütung ist kein Minijob, auch unter der Minijob-Grenze (versicherungspflichtig: § 5 Abs. 1 Nr. 1 SGB V / § 7 Abs. 1 S. 1 Nr. 1 SGB V
+        // nicht anwendbar, keine geringfügige Beschäftigung; § 14 Abs. 1 S. 3, § 16 WoGG; WoGVwV 14.108 Abs. 3, 16.12; Fable-Rechtsprüfung 14.12.2026):
+        // 20 % (Kranken-/Pflege- und Rentenversicherung, meist keine Lohnsteuer), 30 % ebenfalls passend (abzugOffen), mit Werbungskosten-Pauschale
+        // wie bei jedem Lohn. Bis zur Geringverdienergrenze (Rules geringverdiener, 325 €; § 20 Abs. 3 S. 1 Nr. 1 SGB IV) trägt der Betrieb die Beiträge
+        // allein: 0 % (WoGVwV 16.12 Abs. 4, Analogie), 10 % ebenfalls passend (Fable-Nachprüfung 14.12.2026). Nur Azubi im Betrieb (Check: „Ja, ich
+        // selbst“ + Berufsausbildung); Schule/Studium mit Nebenjob bleibt Minijob.
+        else if (b > 0 && b <= mj && azubi && RR.geringverdiener && b <= RR.geringverdiener) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, azubi: 'gv' });
+        // Ausbildung auch über der Minijob-Grenze: Kennung bleibt (20 %, 30 % passt; Prüfrunde 4, F5)
+        else if ((b > 0 || ohneB) && azubi) wgZeile({ art: 'lohn', brutto: b || '', abzug: 20, abzugOffen: true, azubi: '1', bruttoFehlt: ohneB, ausbezahlt: n });
+        else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, minijob: true, mjAuto: b }); // ohne Werbungskosten-Pauschale (§ 14 Abs. 1 Satz 3 WoGG)
+        // Lohn über der Minijob-Grenze: ob Steuern zu zahlen sind, weiß SoLo nicht → 20 %, 30 % passt (§ 16 WoGG; Prüfrunde 4, F5; bis 14.12.2026 fest 30 %)
+        else wgZeile({ art: 'lohn', brutto: b || '', abzug: 20, abzugOffen: true, bruttoFehlt: ohneB, ausbezahlt: n, mjAuto: b });
+      };
+      let gr33 = false;
+      if (!$('wg-mitglieder').children.length) {
+        erw.forEach((p, i) => {
+          personNr = i + 1;
+          gr33 = !!p.grundrente33;
+          if (p.eg && p.eg.betrag) wgZeile({ art: 'eg', brutto: p.eg.betrag, egPlus: p.eg.plus, egKinder: p.eg.kinder });
+          if (p.art !== 'eg') wgEink(p.art || 'lohn', p.brutto, p.netto, p.azubi);
+          gr33 = false;
+          if (zw(p) && zw(p).art !== 'eg') wgEink(zw(p).art, '', zw(p).betrag);
+        });
+        // Check: niemand hat Einkommen → ausdrücklich „kein Einkommen“ (Pflichtangabe Einkommen, F4)
+        if (erw.length && !$('wg-mitglieder').children.length && erw.every((p) => kein(p.art) || !p.art)) wgZeile({ art: 'ohne', abzug: 0 });
+        const wt = hh.weitere || {};
+        if (num(wt.unterhaltKind) > 0) wgZeile({ art: 'ohne', abzug: 0, unterhalt: num(wt.unterhaltKind) }); // Unterhalt der Kinder: Einkommen ohne Pauschalabzug
+        // Waisenrente der Kinder: eigene Art, 0 % (bis zur Altersgrenze des § 10 Abs. 2 SGB V beitragsfrei, § 237 SGB V), 10 % passt; Betrag aus dem Check
+        if (num(wt.waisen) > 0) wgZeile({ art: 'waisen', brutto: num(wt.waisen), abzug: 0, abzugOffen: true });
+        // Pauschalabzug je Person, nicht je Einkommen (§ 16 WoGG; Fable PR #366): Hat eine Person mehrere Einkommen mit offenem Abzug (z. B. Lohn und
+        // Altersrente), gilt für alle derselbe Abzug – möglich vom kleinsten bis zum größten der Vorbelegungen (Lohn neben Altersrente: auch nur 10 %)
+        wgAbzugPool();
+      }
+    }
+    if (art === 'fk') {
+      if ((erw.length === 2 || (erw.length && hh.check !== false)) && leer('kz-zahl')) ausCheck('kz-zahl', String(erw.length)); // auch 1: Alleinerziehende wurden sonst mit zwei Eltern gerechnet (Prüfrunde 9, B12, Test [r9-kiz1])
+      // Felder heißen „Lohn“: nur Erwerbseinkommen übernehmen (Rente, Arbeitslosengeld usw. nicht als Lohn)
+      // Anderes Einkommen der Eltern (Rente, Arbeitslosengeld, Krankengeld, Elterngeld, Unterhalt) ins eigene Feld (voll angerechnet, § 6a Abs. 6 BKGG)
+      checkOffen.kz = [];
+      erw.slice(0, 2).forEach((p, i) => {
+        const k = i + 1;
+        if (erwerb(p)) { fuellen('kz-b' + k, p.brutto); fuellen('kz-n' + k, p.netto); }
+        const sonst = (!erwerb(p) && !kein(p.art) ? num(p.netto) : 0) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
+        if (sonst > 0) fuellen('kz-s' + k, r2(sonst));
+        egMarke($('kz-s' + k), egSp(p));
+        if (zwErw(p)) {
+          const erst = erwerb(p) ? num(p.netto) : 0, summe = r2(erst + num(zw(p).betrag));
+          if (!setzeSumme('kz-n' + k, erst || '', summe)) checkOffen.kz.push(offenEintrag($('kz-n' + k), zwText(p, `Lohn netto Elternteil ${k}`)));
+          checkOffen.kz.push(offenEintrag($('kz-b' + k), zwText(p, `Lohn brutto Elternteil ${k}`)));
+        }
+      });
+      egHinweisFeld('kz', $('kz-s1').parentElement, erw.slice(0, 2).some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
+      erw.slice(0, 2).forEach((p, i) => { if (kein(p.art) && !zw(p) && !egSp(p) && $('kz-s' + (i + 1)).value === '') ausCheck('kz-s' + (i + 1), '0'); }); // „kein Einkommen“ (F4)
+      const junge = (hh.weitere && hh.weitere.junge) || 0;
+      if ((kin.length || junge) && nurLeer('kz-kinder')) $('kz-kinder').replaceChildren();
+      // Unterhalt der Kinder aus dem Check: bei genau einem Kind in dessen Zeile (Fable PR #366), sonst „nicht geprüft“ (wem er gehört, ist offen)
+      const untEins = kin.length + junge === 1 && num((hh.weitere || {}).unterhaltKind) > 0 ? num(hh.weitere.unterhaltKind) : 0;
+      if (!$('kz-kinder').children.length) { kin.forEach((k) => kzKind({ alter: kAlter(k), gruppe: k && k.gruppe, unterhalt: untEins || '' })); for (let j = 0; j < junge; j++) kzKind({ unterhalt: untEins || '' }); }
+      fuellen('kz-wohn', hh.warm); // Wohnkosten mit Heizung = Warmmiete aus dem Check
+    }
+    const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art];
+    if (tl === 'bs' && !$('bs-personen').children.length) personZeile('erw');
+    if (tl === 'wg' && !$('wg-mitglieder').children.length) wgZeile();
+    if (tl && TABELLE[tl] && (erw.length || kin.length)) tabStand[tl] = tabNeu || tabLeer ? tabSig(tl) : undefined;
+    if (tl) gemischt[tl] = !!hh.gemischt;
+    ungeprSetzen(art, hh);
+  }
   window.PruefpaketLesen = {
     // quelle (optional): { foto: true bei Texterkennung aus einem Foto, unsicher: [Wörter, die die Erkennung als unsicher meldet] }
     fuelle(art, r, hh, quelle) {
       // Neuer Brief: Markierungen „Schwer zu lesen“, „Bitte prüfen“ und Herkunftszeilen des vorigen Briefs in diesem Teil weg
-      { const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art]; if (tl && $(ERK[tl][0])) { erkFertig(tl, false); markenWeg($(ERK[tl][0])); } }
+      const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
+      if (tl && $(ERK[tl][0])) { erkFertig(tl, false); markenWeg($(ERK[tl][0])); }
+      const nrAlt = BRIEF_NR[tl] && $(BRIEF_NR[tl]) ? $(BRIEF_NR[tl]).value : '';
       // Eigene Angaben (Miete, Heizung, Wohnkosten) nie aus dem Bescheid füllen (Prozesstest 13.12.2026): Was erweiterungen/brief-lesen.js
       // unter den Kennungen der eigenen Felder liefert, ist der Betrag des Bescheids und kommt in das Bescheid-Feld daneben.
       if (r && r.felder) {
@@ -1992,176 +2285,19 @@ Ergebnis: Pflegegrad 2`;
       // Werte galten ohne „Werte stimmen“ als bestätigt, Ergebnis frei, Datum „ok“; Prüfer #371, Fehlerart „ungeprüfter Wert gilt als bestätigt“)
       let n = 0;
       const setze = (id, v) => { const el = $(id); if (!el || v == null || v === '') return; el.value = v; el.classList.add('pp-erkannt'); el.dataset.ausBrief = '1'; n++; };
-      // Neuer Brief: Werte eines früher eingelesenen Briefs (gleiche Prüfung) weg, damit nichts Altes stehen bleibt (z. B. Mehrbedarf, den der
-      // neue Bescheid nicht mehr nennt). Eigene Eingaben ohne Brief bleiben (Prozesstest 13.12.2026).
-      const sek = { jc: 'p-bescheid', sa: 'p-gsa', wg: 'p-wg', fk: 'p-kiz' }[art];
-      if (r && sek && $(sek)) for (const el of $(sek).querySelectorAll('input[data-aus-brief]')) { el.value = ''; delete el.dataset.ausBrief; el.classList.remove('pp-erkannt', 'pp-unsicher'); }
+      // Neuer Brief: alles vom vorigen Brief weg, auch von Hand ergänzte Bescheid-Beträge, Datum, Ankunftstag, altes Schreiben und Fristtext
+      // (Prüfrunde 9, B1, B2, B4: Frist von Brief 2 mit dem Ankunftstag von Brief 1). Eigene Angaben bleiben (Prozesstest 13.12.2026).
+      if (r && tl && tl !== 'nk') briefWeg(tl);
+      else if (r && tl === 'nk') for (const el of $(ERK.nk[0]).querySelectorAll('input[data-aus-brief]')) { el.value = ''; delete el.dataset.ausBrief; el.classList.remove('pp-erkannt', 'pp-unsicher'); }
       const leer = (id) => !$(id) || $(id).value === '';
-      const fuellen = (id, v) => { if (leer(id) && v != null && v !== '' && v !== 0) $(id).value = v; };
-      hh = hh || { erwachsene: [], kinder: [] };
-      const erw = hh.erwachsene || [], kin = hh.kinder || [];
-      // Nur leere Zeilen (z. B. die erste, leere Person) dürfen durch den Haushalt ersetzt werden
-      const nurLeer = (tbody) => [...$(tbody).querySelectorAll('input[type="number"]')].every((el) => el.value === '');
-      // Erwerbseinkommen (Lohn, Werkstatt, selbstständig); ohne Art (ältere Aufrufe) wie bisher als Lohn
-      const erwerb = (p) => !p.art || p.art === 'lohn' || p.art === 'wfbm' || p.art === 'selbst';
-      const kAlter = (k) => (k && typeof k === 'object' ? k.alter : k); // Kinder: { alter, gruppe } (Alter nur, wenn wirklich bekannt)
-      // Jede Einkommensart aus dem Check kommt in jeder Bescheid-Prüfung an oder ist bewusst nicht anrechenbar (Fable-Rechtsprüfung 13.12.2026,
-      // Fehlerart „Einkommensart aus dem Check fehlt in der Bescheid-Prüfung“; Test [kette-einkommen]). Kein Einkommen: „ohne“; Asylbewerberleistungen
-      // schließen die geprüften Leistungen aus (§ 7 Abs. 1 Satz 2 Nr. 3 SGB II, § 23 Abs. 2 SGB XII, § 7 Abs. 1 Nr. 4 WoGG; https://www.gesetze-im-internet.de,
-      // abgerufen 13.12.2026). Zweites Einkommen (p.zweit, nur ausgezahlter Betrag): als anderes Einkommen; Lohn ohne Brutto als „bitte prüfen“.
-      const kein = (a) => a === 'ohne' || a === 'asylblg';
-      const num = (v) => (v === '' || v == null || !Number.isFinite(+v) ? 0 : +v);
-      const r2 = (x) => Math.round(x * 100) / 100;
-      const zw = (p) => (p.zweit && p.zweit.art && !kein(p.zweit.art) && num(p.zweit.betrag) > 0 ? p.zweit : null);
-      const zwErw = (p) => !!zw(p) && erwerb({ art: zw(p).art });
-      // Geschwisterbonus möglich (§ 2a Abs. 1 und 2 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, abgerufen 15.12.2026): weiteres Kind
-      // unter 6 (Abs. 1), aber auch ein Kind mit Behinderung bis 14 und angenommene Kinder (Abs. 2)
-      // (Alter ab Aufnahme) – das weiß SoLo nicht. Darum zählt jedes Kind von 6 bis 13 und jedes Kind ohne bekanntes Alter als „Bonus möglich“
-      // (vorsichtig: dann ist ein Elterngeld bis Mindestbetrag + 75 € auch ohne Arbeit vor der Geburt möglich; Fable-Fund B3 zu #374)
-      const bis13 = (k) => k && k.gruppe !== 'u6' && k.gruppe !== '14plus' && !(kAlter(k) !== '' && kAlter(k) != null && Number.isFinite(+kAlter(k)) && +kAlter(k) >= 14);
-      const bonusMoegl = kin.filter((k) => k && k.gruppe === 'u6').length > 1 || kin.some(bis13);
-      const egSp = (p) => (p.eg && p.eg.betrag ? egSpanne(p.eg, bonusMoegl) : null);
-      // Zweites Erwerbseinkommen: Summe direkt setzen, wenn das Feld leer ist oder nur den Wert aus dem Check hat (dritte Prüfrunde 13.12.2026,
-      // Fund A: fuellen() füllt nur leere Felder, der zweite Lohn fehlte sonst still); sonst bleibt der Hinweis offen.
-      const setzeSumme = (id, erst, summe) => { const el = $(id); if (el.value === String(summe)) return true; if (el.value === '' || el.value === String(erst)) { el.value = summe; return true; } return false; };
-      const zwText = (p, wo) => `${wo}: Im Check steht ein zweites Einkommen (${ART_NAME[zw(p).art] || zw(p).art}, ${eurZ(zw(p).betrag)} ausgezahlt). Bitte den Bruttobetrag eintragen bzw. dazuzählen`;
-      if (art === 'jc' && erw.length && nurLeer('bs-personen')) {
-        $('bs-personen').replaceChildren(); checkOffen.bs = [];
-        erw.forEach((p, i) => {
-          const w = Object.assign({ alter: p.alter, alterOffen: !!p.alterOffen, geb: p.geb || '', hh: true, ausb: p.ausb || '' }, erwerb(p) ? { brutto: p.brutto, netto: p.netto } : {});
-          const anderes = (erwerb(p) || kein(p.art) ? 0 : num(p.netto)) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
-          if (anderes > 0) w.sonstiges = r2(anderes);
-          if (zwErw(p)) w.netto = r2(num(erwerb(p) ? p.netto : 0) + num(zw(p).betrag));
-          personZeile('erw', w);
-          // „kein Einkommen“ im Check: ausdrücklich 0 (Pflichtangabe Einkommen, F4)
-          if (kein(p.art) && !zw(p) && !egSp(p)) $('bs-personen').lastElementChild.querySelectorAll('input')[3].value = '0';
-          egMarke($('bs-personen').lastElementChild, egSp(p));
-          if (zwErw(p)) checkOffen.bs.push(offenEintrag($('bs-personen').lastElementChild.querySelectorAll('input')[1], zwText(p, `Lohn brutto von Person ${i + 1}`)));
-        });
-        const jungeJ = (hh.weitere && hh.weitere.junge) || 0, untJ = kin.length + jungeJ === 1 && num((hh.weitere || {}).unterhaltKind) > 0 ? num(hh.weitere.unterhaltKind) : 0;
-        kin.forEach((k) => personZeile('kind', { alter: kAlter(k), gruppe: k && k.gruppe, hh: true, sonstiges: untJ || '' }));
-        for (let j = 0; j < jungeJ; j++) personZeile('kind', { alter: '', hh: true, sonstiges: untJ || '' }); // junge Erwachsene (18 bis 24): Alter eintragen
-        egHinweisFeld('bs', $('bs-personen').closest('.tablewrap'), erw.some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
-        fuellen('bs-miete', hh.miete); fuellen('bs-heiz', hh.heiz); // miete: ohne Heizung (nur, wenn im Check Heizkosten stehen)
-      }
-      if (art === 'sa') {
-        if (erw.length === 2) $('ga-zahl').value = '2';
-        fuellen('ga-miete', hh.miete); fuellen('ga-heiz', hh.heiz);
-        // Einkommen aus dem Check (sonst neu einzugeben): Rente, Lohn, sonst „anderes Einkommen“ mit dem ausgezahlten Betrag
-        checkOffen.ga = [];
-        erw.slice(0, 2).forEach((p, i) => {
-          const k = i + 1;
-          if (p.art === 'rente') { fuellen('ga-rente' + k, p.netto); fuellen('ga-brutto' + k, p.brutto); } else if (erwerb(p)) { fuellen('ga-lohn' + k, p.netto); fuellen('ga-lohnb' + k, p.brutto); }
-          const sonst = (p.art && p.art !== 'rente' && !erwerb(p) && !kein(p.art) ? num(p.netto) : 0) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
-          if (sonst > 0) fuellen('ga-sonst' + k, r2(sonst));
-          egMarke($('ga-sonst' + k), egSp(p));
-          if (kein(p.art) && !zw(p) && !egSp(p) && $('ga-sonst' + k).value === '') $('ga-sonst' + k).value = '0'; // „kein Einkommen“: ausdrücklich 0 (F4)
-          if (p.art === 'rente' && p.grundrente33) $('ga-gr' + k).checked = true; // 33 Jahre Grundrentenzeiten (Frage im Check)
-          if (zwErw(p)) {
-            const erst = erwerb(p) ? num(p.netto) : 0, summe = r2(erst + num(zw(p).betrag));
-            if (!setzeSumme('ga-lohn' + k, erst || '', summe)) checkOffen.ga.push(offenEintrag($('ga-lohn' + k), zwText(p, `Lohn netto von Person ${k}`)));
-            if ($('ga-lohnb' + k).value !== '') checkOffen.ga.push(offenEintrag($('ga-lohnb' + k), zwText(p, `Lohn brutto von Person ${k}`)));
-          }
-        });
-        egHinweisFeld('ga', $('ga-sonst1').parentElement, erw.slice(0, 2).some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
-      }
-      if (art === 'wg') {
-        fuellen('wg-n', erw.length + kin.length + ((hh.weitere && hh.weitere.junge) || 0) || ''); fuellen('wg-kalt', hh.miete);
-        wgStufen = hh.stufe ? { neu: String(hh.stufe), alt: String(hh.stufeAlt || '') } : null; wgStufeSetzen();
-        if (r && r.felder && r.felder['wg-stufe'] != null && wgStufen) wgStufen.hand = true; // Stufe steht im Brief
-        if (hh.alleinerziehend) $('wg-ae').checked = true;
-        if (nurLeer('wg-mitglieder')) $('wg-mitglieder').replaceChildren();
-        // Elterngeld aus dem Check: ausgezahlter Betrag, Basiselterngeld/ElterngeldPlus und Kinder dieser Geburt (p.eg); sonst wie bisher Lohn mit Brutto
-        // Art aus dem Check (Rente nicht als Lohn mit 30 % Abzug); Pauschalabzug wie im Bescheid prüfen (Hinweis unter der Tabelle)
-        // Pauschalabzug § 16 WoGG (https://www.gesetze-im-internet.de/wogg/__16.html, abgerufen 13.12.2026) vorbelegt (Fable-Rechtsprüfung 13.12.2026):
-        //  - Werkstatt für behinderte Menschen: 0 %, weil der Werkstattträger die Beiträge im Regelfall allein trägt (WoGVwV Nr. 16.12 Abs. 3).
-        //  - Lohn bis zur Minijob-Grenze (§ 8 Abs. 1a SGB IV, Wert aus src/rules.js): 0 % ohne eigene Rentenbeiträge (von der Rentenversicherungspflicht
-        //    befreit, § 6 Abs. 1b SGB VI), 10 % mit eigenen Rentenbeiträgen. Der Check kennt die Befreiung nicht: vorbelegt 0 % (höchstes Einkommen,
-        //    nie ein falsches „zu wenig“), ein Bescheid mit 10 % gilt ebenfalls als passend (abzugOffen), Hinweis (Fable-Nachprüfung 13.12.2026).
-        //  - Krankengeld: 10 % (nur Rentenversicherung; steuerfrei, in der Krankenversicherung beitragsfrei), WoGVwV Nr. 16.12 Abs. 6
-        //    (Fable-Nachprüfung 13.12.2026; bis dahin zusätzlich 20 % als passend).
-        //  - Brutto fehlt im Check (Rente, Krankengeld, Lohn nur mit ausgezahltem Betrag): Zeile ohne Betrag, Prüfung wartet auf den Bruttobetrag.
-        // Bis 13.12.2026: Werkstatt 10 %, Lohn immer 30 %, Krankengeld und zweites Einkommen fehlten still.
-        // Minijob-Grenze nach dem Datum des Bescheids (sonst heute), nicht nach dem Tag der Prüfung (Fehlerart „Wert nach heute statt nach Bescheidzeitraum“, Fable PR #366)
-        const RR = Rules.RULES, jahrB = +String((r && isoGut(r.datum) && r.datum) || heute()).slice(0, 4), mj = jahrB >= 2027 && RR.minijob2027 ? RR.minijob2027 : RR.minijob;
-        let personNr = 0;
-        const wgZeile0 = wgZeile, wgZeileP = (w) => wgZeile0(Object.assign({ person: personNr }, w));
-        const wgEink = (a, brutto, netto, azubi) => {
-          const wgZeile = wgZeileP;
-          const b = num(brutto), n = num(netto), ohneB = !(b > 0) && n > 0;
-          if (kein(a) || a === 'eg' || !(b > 0 || n > 0)) return;
-          if (a === 'alg') wgZeile({ art: 'alg', brutto: b || n, abzug: 0 });
-          else if (a === 'unt') wgZeile({ art: 'ohne', unterhalt: n || b });
-          else if (a === 'rente') wgZeile({ art: gr33 ? 'rente33' : 'rente', brutto: b || '', abzug: 10, abzugOffen: true, bruttoFehlt: ohneB, ausbezahlt: n }); // 10 %, 20 % passt (Steuern offen)
-          else if (a === 'kg') wgZeile({ art: 'kg', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
-          else if (a === 'wfbm') wgZeile({ art: 'lohn', brutto: b || '', abzug: 0, bruttoFehlt: ohneB, ausbezahlt: n });
-          // Ausbildungsvergütung ist kein Minijob, auch unter der Minijob-Grenze (versicherungspflichtig: § 5 Abs. 1 Nr. 1 SGB V / § 7 Abs. 1 S. 1 Nr. 1 SGB V
-          // nicht anwendbar, keine geringfügige Beschäftigung; § 14 Abs. 1 S. 3, § 16 WoGG; WoGVwV 14.108 Abs. 3, 16.12; Fable-Rechtsprüfung 14.12.2026):
-          // 20 % (Kranken-/Pflege- und Rentenversicherung, meist keine Lohnsteuer), 30 % ebenfalls passend (abzugOffen), mit Werbungskosten-Pauschale
-          // wie bei jedem Lohn. Bis zur Geringverdienergrenze (Rules geringverdiener, 325 €; § 20 Abs. 3 S. 1 Nr. 1 SGB IV) trägt der Betrieb die Beiträge
-          // allein: 0 % (WoGVwV 16.12 Abs. 4, Analogie), 10 % ebenfalls passend (Fable-Nachprüfung 14.12.2026). Nur Azubi im Betrieb (Check: „Ja, ich
-          // selbst“ + Berufsausbildung); Schule/Studium mit Nebenjob bleibt Minijob.
-          else if (b > 0 && b <= mj && azubi && RR.geringverdiener && b <= RR.geringverdiener) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, azubi: 'gv' });
-          // Ausbildung auch über der Minijob-Grenze: Kennung bleibt (20 %, 30 % passt; Prüfrunde 4, F5)
-          else if ((b > 0 || ohneB) && azubi) wgZeile({ art: 'lohn', brutto: b || '', abzug: 20, abzugOffen: true, azubi: '1', bruttoFehlt: ohneB, ausbezahlt: n });
-          else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, minijob: true }); // ohne Werbungskosten-Pauschale (§ 14 Abs. 1 Satz 3 WoGG)
-          // Lohn über der Minijob-Grenze: ob Steuern zu zahlen sind, weiß SoLo nicht → 20 %, 30 % passt (§ 16 WoGG; Prüfrunde 4, F5; bis 14.12.2026 fest 30 %)
-          else wgZeile({ art: 'lohn', brutto: b || '', abzug: 20, abzugOffen: true, bruttoFehlt: ohneB, ausbezahlt: n });
-        };
-        let gr33 = false;
-        if (!$('wg-mitglieder').children.length) {
-          erw.forEach((p, i) => {
-            personNr = i + 1;
-            gr33 = !!p.grundrente33;
-            if (p.eg && p.eg.betrag) wgZeile({ art: 'eg', brutto: p.eg.betrag, egPlus: p.eg.plus, egKinder: p.eg.kinder });
-            if (p.art !== 'eg') wgEink(p.art || 'lohn', p.brutto, p.netto, p.azubi);
-            gr33 = false;
-            if (zw(p) && zw(p).art !== 'eg') wgEink(zw(p).art, '', zw(p).betrag);
-          });
-          // Check: niemand hat Einkommen → ausdrücklich „kein Einkommen“ (Pflichtangabe Einkommen, F4)
-          if (erw.length && !$('wg-mitglieder').children.length && erw.every((p) => kein(p.art) || !p.art)) wgZeile({ art: 'ohne', abzug: 0 });
-          const wt = hh.weitere || {};
-          if (num(wt.unterhaltKind) > 0) wgZeile({ art: 'ohne', abzug: 0, unterhalt: num(wt.unterhaltKind) }); // Unterhalt der Kinder: Einkommen ohne Pauschalabzug
-          // Waisenrente der Kinder: eigene Art, 0 % (bis zur Altersgrenze des § 10 Abs. 2 SGB V beitragsfrei, § 237 SGB V), 10 % passt; Betrag aus dem Check
-          if (num(wt.waisen) > 0) wgZeile({ art: 'waisen', brutto: num(wt.waisen), abzug: 0, abzugOffen: true });
-          // Pauschalabzug je Person, nicht je Einkommen (§ 16 WoGG; Fable PR #366): Hat eine Person mehrere Einkommen mit offenem Abzug (z. B. Lohn und
-          // Altersrente), gilt für alle derselbe Abzug – möglich vom kleinsten bis zum größten der Vorbelegungen (Lohn neben Altersrente: auch nur 10 %)
-          const proPerson = {};
-          // Arbeitslosengeld derselben Person (0 %) gehört mit in die Spanne (Fable-Nachprüfung, optional umgesetzt)
-          for (const tr of $('wg-mitglieder').children) if (tr.dataset.person && (tr.dataset.abzugOffen || tr.querySelector('select').value === 'alg')) (proPerson[tr.dataset.person] = proPerson[tr.dataset.person] || []).push(tr);
-          Object.values(proPerson).filter((l) => l.length > 1 && l.some((tr) => tr.dataset.abzugOffen)).forEach((l) => {
-            const ab = l.map((tr) => +tr.querySelectorAll('select')[1].value + (tr.dataset.abzugOffen ? 10 : 0)), lo = Math.min(...l.map((tr) => +tr.querySelectorAll('select')[1].value)), hi = Math.min(30, Math.max(...ab));
-            l.forEach((tr) => { tr.querySelectorAll('select')[1].value = String(lo); tr.dataset.abzugOffen = '1'; tr.dataset.abzugBis = String(hi); });
-          });
+      if (tl && tl !== 'nk') {
+        if (r) {
+          const f = fremdPruefen(tl, quelle && quelle.text, nrAlt, r.felder && r.felder[BRIEF_NR[tl]]);
+          letzteFuelle[tl] = { art, r, hh, schluessel: f.schluessel }; fremdSetzen(tl, f.x);
         }
+        checkWeg(tl);
       }
-      if (art === 'fk') {
-        if (erw.length === 2) $('kz-zahl').value = '2';
-        // Felder heißen „Lohn“: nur Erwerbseinkommen übernehmen (Rente, Arbeitslosengeld usw. nicht als Lohn)
-        // Anderes Einkommen der Eltern (Rente, Arbeitslosengeld, Krankengeld, Elterngeld, Unterhalt) ins eigene Feld (voll angerechnet, § 6a Abs. 6 BKGG)
-        checkOffen.kz = [];
-        erw.slice(0, 2).forEach((p, i) => {
-          const k = i + 1;
-          if (erwerb(p)) { fuellen('kz-b' + k, p.brutto); fuellen('kz-n' + k, p.netto); }
-          const sonst = (!erwerb(p) && !kein(p.art) ? num(p.netto) : 0) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
-          if (sonst > 0) fuellen('kz-s' + k, r2(sonst));
-          egMarke($('kz-s' + k), egSp(p));
-          if (zwErw(p)) {
-            const erst = erwerb(p) ? num(p.netto) : 0, summe = r2(erst + num(zw(p).betrag));
-            if (!setzeSumme('kz-n' + k, erst || '', summe)) checkOffen.kz.push(offenEintrag($('kz-n' + k), zwText(p, `Lohn netto Elternteil ${k}`)));
-            checkOffen.kz.push(offenEintrag($('kz-b' + k), zwText(p, `Lohn brutto Elternteil ${k}`)));
-          }
-        });
-        egHinweisFeld('kz', $('kz-s1').parentElement, erw.slice(0, 2).some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
-        erw.slice(0, 2).forEach((p, i) => { if (kein(p.art) && !zw(p) && !egSp(p) && $('kz-s' + (i + 1)).value === '') $('kz-s' + (i + 1)).value = '0'; }); // „kein Einkommen“ (F4)
-        const junge = (hh.weitere && hh.weitere.junge) || 0;
-        if ((kin.length || junge) && nurLeer('kz-kinder')) $('kz-kinder').replaceChildren();
-        // Unterhalt der Kinder aus dem Check: bei genau einem Kind in dessen Zeile (Fable PR #366), sonst „nicht geprüft“ (wem er gehört, ist offen)
-        const untEins = kin.length + junge === 1 && num((hh.weitere || {}).unterhaltKind) > 0 ? num(hh.weitere.unterhaltKind) : 0;
-        if (!$('kz-kinder').children.length) { kin.forEach((k) => kzKind({ alter: kAlter(k), gruppe: k && k.gruppe, unterhalt: untEins || '' })); for (let j = 0; j < junge; j++) kzKind({ unterhalt: untEins || '' }); }
-        fuellen('kz-wohn', hh.warm); // Wohnkosten mit Heizung = Warmmiete aus dem Check
-      }
-      ungeprSetzen(art, hh);
+      eigenesFuellen(art, r, tl && fremd[tl] ? null : hh);
       for (const [id, v] of Object.entries((r && r.felder) || {})) setze(id, v);
       if (art === 'vm' && r && r.posten && r.posten.length) {
         $('nk-posten').replaceChildren();
@@ -2191,9 +2327,12 @@ Ergebnis: Pflegegrad 2`;
       ({ jc: zeigeBescheid, sa: zeigeGSA, wg: zeigeWG, fk: zeigeKiZ, vm: zeigeNK }[art] || (() => {}))();
       return n;
     },
-    // Aus „Meine Anträge“ (src/antraege.js, Knopf „Bescheid prüfen“): Datum des Bescheids, das der Nutzer dort eingetragen hat, nur in ein leeres Feld
+    // Aus „Meine Anträge“ (src/antraege.js, Knopf „Bescheid prüfen“): Datum des Bescheids, das der Nutzer dort eingetragen hat, ein anderes Datum dort gehört zu einem früheren Brief
     datum(art, datum) {
-      const id = DATUM_FELD[art]; if (!id || !$(id) || !isoGut(datum) || $(id).value) return false;
+      const id = DATUM_FELD[art]; if (!id || !$(id) || !isoGut(datum) || $(id).value === datum) return false;
+      // Anderes Datum = anderer Bescheid: Reste des vorigen Briefs weg (Prüfrunde 9, B3). Pflege: eigenes Feld nur, wenn es leer ist
+      const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art];
+      if ($(id).value) { if (!tl) return false; briefWeg(tl); if (fremd[tl]) fremdSetzen(tl, false); rfAnsicht(tl); }
       $(id).value = datum; $(id).dispatchEvent(new Event('input', { bubbles: true }));
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', pk: 'pf' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
       return true;
@@ -2302,7 +2441,7 @@ Ergebnis: Pflegegrad 2`;
         h('label', { for: 'bs-art-tag', text: tA(art === 'termin' ? 'bp.art.termin.tag' : 'bp.art.tag', art === 'termin' ? 'Wann ist der Termin? (steht im Brief)' : 'Bis wann? (Datum aus dem Brief)') }), tagFeld, fr].filter(Boolean)); // ohne filter stünde „null“ im Text
     };
     zug = zugangFeld(p, wrap, zeigeFrist);
-    const eigen = () => { feld.dataset.ok = '1'; zeigeFrist(); }; // selbst eingetragen oder geändert = geprüft
+    const eigen = () => { feld.dataset.ok = '1'; widWeg(p); zeigeFrist(); }; // selbst eingetragen oder geändert = geprüft
     feld.addEventListener('input', eigen); feld.addEventListener('change', eigen);
     zeigeFrist();
     // Nach dem Einlesen (PruefpaketLesen.fuelle setzt das Datum ohne Ereignis) die Frist neu zeigen
@@ -2549,6 +2688,12 @@ Ergebnis: Pflegegrad 2`;
     $('bs-personen').replaceChildren(); personZeile('erw');
     $('wg-mitglieder').replaceChildren(); wgZeile();
     $('kz-kinder').replaceChildren();
+    // Nichts vom vorigen Vorgang: Elterngeld-Marken, Mietenstufe, Merker aus dem Check, „andere Person“ (Prüfrunde 9, B8, B9, Test [r9-leeren])
+    wgStufen = null; for (const p of Object.keys(BRIEF_NR)) { delete fremdHalt[p]; fremdSetzen(p, false); delete tabStand[p]; delete letzteFuelle[p]; delete gemischt[p]; widWeg(p); ungeprSetzen({ bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }[p], null); if ($(p + '-eg-hinweis')) $(p + '-eg-hinweis').hidden = true; }
+    for (const el of document.querySelectorAll('[data-eg-betrag]')) egMarke(el, null);
+    for (const el of document.querySelectorAll('[data-aus-check]')) delete el.dataset.ausCheck;
+    for (const k of Object.keys(checkOffen)) checkOffen[k] = [];
+    fremdOk = {}; letzterName = '';
     $('nk-posten').replaceChildren(); nkZeile();
     pfPersonenWeg(); pfImport = null; pfAusBrief = {}; pfM5Ok = true; pf16Offen = false; unterartStand.pf = null; pfPrivatBrief = false;
     for (const k of Object.keys(ohneRbbStand)) delete ohneRbbStand[k];

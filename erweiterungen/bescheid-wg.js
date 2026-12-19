@@ -147,7 +147,7 @@ const BescheidWG = (function () {
     const nahe = (a, c, x) => x >= Math.min(a, c) - TOL && x <= Math.max(a, c) + TOL;
     return { miete: () => Math.abs(alt.miete - z(b.miete)) <= TOL, einkommen: () => nahe(alt.einkommen, altHoch.einkommen, z(b.einkommen)),
       wohngeld: () => nahe(alt.wohngeld, altHoch.wohngeld, z(b.wohngeld)) || (alt.grenz10 && Math.abs(alt.wohngeldGrenz - z(b.wohngeld)) <= TOL),
-      formel: () => { const x = betrag(alt.personen, z(b.miete), z(b.einkommen), Rules, 2026); return passtBetrag(x.wohngeld, x.grenz10, alt.personen, z(b.miete), z(b.wohngeld), Rules, 2026); } };
+      formel: () => { const n = Math.round(z(b.personen)) || alt.personen, x = betrag(n, z(b.miete), z(b.einkommen), Rules, 2026); return passtBetrag(x.wohngeld, x.grenz10, n, z(b.miete), z(b.wohngeld), Rules, 2026); } };
   }
   // Übergang (§ 41 Abs. 1 WoGG): Ein Bescheid ab 2027 kann Monate vor Januar 2027 nach altem Recht und danach nach neuem Recht bewilligen. Passt der
   // Wert zur Rechnung nach altem Recht, ist er nie sicher „zu wenig“: „bitte prüfen“ mit Frage nach dem Zeitraum (der Grund bleibt stehen).
@@ -157,7 +157,11 @@ const BescheidWG = (function () {
     // Alte Mietenstufe: bekannt, sonst wie eingetragen; nicht bekannt (stufeAltOffen): auch eine Stufe darunter und darüber gilt als passend
     const stufen = e.stufeAlt ? [e.stufeAlt] : e.stufeAltOffen ? [s0, s0 - 1, s0 + 1].filter((x) => x >= 1 && x <= 7) : [s0];
     const passtAlt = {};
-    for (const st of stufen) { const p = uebergangPasst(Object.assign({}, e, { stufeAlt: st }), b, Rules); for (const k of Object.keys(p)) { const v = passtAlt[k]; passtAlt[k] = () => (v && v()) || p[k](); } }
+    // Freibetrag für Menschen mit Behinderung: altes und neues Recht zählen verschiedene Personen (bis 2026 GdB 100 oder GdB mit Pflegegrad, ab 2027
+    // GdB 100 oder Pflegegrad 3 bis 5; § 17 Nr. 1 WoGG alt/neu). Die eingetragene Zahl gilt für das neue Recht; für die alten Monate ist sie nicht
+    // bekannt. Darum gilt jede Zahl von 0 bis zur Personenzahl als möglich (Prüfrunde 9, A1: bei Pflegegrad 3 ohne GdB erfundener Grund). Test [r9-wg27]
+    const sbZahlen = Array.from({ length: Math.max(1, Math.min(12, Math.round(z(e.personen)) || 1)) + 1 }, (_, i) => i);
+    for (const st of stufen) for (const sb of sbZahlen) { const p = uebergangPasst(Object.assign({}, e, { stufeAlt: st, schwerbehindert: sb }), b, Rules); for (const k of Object.keys(p)) { const v = passtAlt[k]; passtAlt[k] = () => (v && v()) || p[k](); } }
     let da = false;
     res.posten.forEach((p) => {
       if ((p.wirkung === 'zuWenig' || p.wirkung === 'zuViel') && passtAlt[p.key] && passtAlt[p.key]()) {
@@ -192,6 +196,13 @@ const BescheidWG = (function () {
     const passtHoch = (key, ib) => r.egOffen && (key === 'einkommen' ? zwischen(r.einkommen, rHoch.einkommen, ib) : zwischen(r.wohngeld, rHoch.wohngeld, ib));
     const posten = [];
     const leer = (v) => v == null || v === '';
+    // Personenzahl im Bescheid gegen die eigene Angabe (Prüfrunde 9, B7: „Kind fehlt“ blieb unbemerkt, weil die Zahl des Bescheids die eigene
+    // überschrieb). Wer schon Grundsicherungsgeld, Sozialhilfe o. Ä. bekommt, zählt nicht mit (§ 7 Abs. 1 WoGG,
+    // https://www.gesetze-im-internet.de/wogg/__7.html) – das weiß SoLo nicht, darum „bitte prüfen“ statt sicher. Test [r9-wgpers]
+    const pb = leer(b.personen) ? 0 : Math.round(z(b.personen)), persAnders = pb >= 1 && pb !== r.personen;
+    if (persAnders) posten.push({ key: 'personen', name: 'Personen im Haushalt', erwartet: r.personen, bescheid: pb, diff: r.personen - pb, anzahl: true, eigen: true, wirkung: pb < r.personen ? 'pruefen' : 'zuViel', recht: '§§ 5 bis 7 WoGG', frageRs: pb < r.personen ? 'wgpers' : null,
+      grund: pb < r.personen ? `Im Bescheid ${pb === 1 ? 'ist 1 Person' : `sind ${pb} Personen`} berücksichtigt. Im Haushalt leben ${r.personen} Personen (§§ 5, 6 WoGG).` : null,
+      fragen: pb < r.personen ? ['Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).'] : null });
     if (!leer(b.miete)) {
       const diff = c2(r.miete - z(b.miete));
       const w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
@@ -216,10 +227,11 @@ const BescheidWG = (function () {
         grund: w === 'zuWenig' ? `Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (${eur(r.freibetraege)}) ergeben sich ${r.egOffen ? 'höchstens ' : ''}${eur(r.einkommen)} im Monat. Im Bescheid sind ${eur(z(b.einkommen))} angesetzt.` : null });
     }
     if (!leer(b.wohngeld) && !leer(b.miete) && !leer(b.einkommen)) {
-      const nb = betrag(r.personen, z(b.miete), z(b.einkommen), Rules, r.jahr), nach = nb.wohngeld;
+      const nF = pb >= 1 ? pb : r.personen; // mit den Zahlen des Bescheids: auch dessen Personenzahl
+      const nb = betrag(nF, z(b.miete), z(b.einkommen), Rules, r.jahr), nach = nb.wohngeld;
       const diff = c2(nach - z(b.wohngeld));
-      const w = passtBetrag(nach, nb.grenz10, r.personen, z(b.miete), z(b.wohngeld), Rules, r.jahr) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
-      posten.push({ key: 'formel', name: 'Rechnung mit den Zahlen des Bescheids', erwartet: nach, erwartetAlt: nb.grenz10 ? Rules.wgEnde(r.personen, r.mindest, z(b.miete), r.jahr) : null, bescheid: z(b.wohngeld), diff, wirkung: w, recht: '§ 19 WoGG',
+      const w = passtBetrag(nach, nb.grenz10, nF, z(b.miete), z(b.wohngeld), Rules, r.jahr) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
+      posten.push({ key: 'formel', name: 'Rechnung mit den Zahlen des Bescheids', erwartet: nach, erwartetAlt: nb.grenz10 ? Rules.wgEnde(nF, r.mindest, z(b.miete), r.jahr) : null, bescheid: z(b.wohngeld), diff, wirkung: w, recht: '§ 19 WoGG',
         grund: w === 'zuWenig' ? `Schon mit der Miete und dem Einkommen aus dem Bescheid ergibt die Formel ${eur(nach)} Wohngeld, bewilligt sind ${eur(z(b.wohngeld))}. Das deutet auf einen Rechenfehler.` : null });
     }
     if (!leer(b.wohngeld)) {
@@ -231,6 +243,8 @@ const BescheidWG = (function () {
       const alt = p.key === 'einkommen' ? rHoch.einkommen : p.key === 'wohngeld' ? rHoch.wohngeld : null;
       if (alt != null && p.erwartetAlt == null && Math.abs(alt - p.erwartet) > TOL) p.erwartetAlt = alt;
     });
+    // Andere Personenzahl: Miete, Einkommen und Wohngeld hängen davon ab → nie sicher, nur „bitte prüfen“; der Grund ist die Personenzahl
+    if (persAnders && pb < r.personen) posten.forEach((p) => { if (['miete', 'wohngeld'].indexOf(p.key) >= 0 && (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel')) Object.assign(p, { wirkung: 'pruefen', grund: null }); });
     const gesamt = posten.find((p) => p.key === 'wohngeld');
     return zeitVorbehalt(uebergang27({ rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,
       grenzen: 'Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).' }, e, Rules), e.datum, Rules);

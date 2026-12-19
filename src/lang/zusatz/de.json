@@ -304,5 +304,9 @@
   "pf.r8.pgUnklar": "Der Pflegegrad im Text ist nicht eindeutig (genannt: {grade}). Bitte den festgestellten Pflegegrad selbst aus dem Bescheid eintragen.",
   "pf.r8.karten": "Der neue Brief gehört wohl zu einem anderen Fall. Die eigenen Texte unten stehen noch da, aber ohne Haken. Bitte nur ankreuzen, was zu diesem Brief passt.",
   "pf.r8.fremd": "Dieser Brief gehört wohl zu einer anderen Person: Versichertennummer oder Pflegekasse sind anders als beim vorigen Brief. Die eigene Einschätzung, der Name und das Alter der vorigen Person gelten hier deshalb nicht. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
-  "pf.r8.dieselbe": "Es ist dieselbe Person"
+  "pf.r8.dieselbe": "Es ist dieselbe Person",
+  "bp.fremd": "Dieser Brief gehört wohl zu einer anderen Person: Name oder Nummer sind anders als bisher. SoLo setzt deshalb den gespeicherten Namen, die Anschrift und die Angaben aus dem Check hier nicht ein. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
+  "bp.fremd.ok": "Der Brief gehört zum selben Haushalt",
+  "pb.frage.wgpers": "Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).",
+  "pb.frage.gemischt": "Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."
 }

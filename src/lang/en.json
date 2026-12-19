@@ -886,6 +886,7 @@
   "t.kgBeh.hoch": "Own income is well above the basic tax allowance ({gfb} a year) and the disability allowance. Then the person can usually support themselves; Kindergeld is unlikely.",
   "t.ggeld.gemischt": "If one person has reached the standard retirement age or is permanently and fully unable to work, the Sozialamt is responsible for them (Grundsicherung). If the other person can work, they belong to the Jobcenter, and so do any children in the household (mixed household). If the full incapacity to work is not permanent, that person may also belong to the Jobcenter. Have both checked.",
   "t.krank.minijob": "A mini-job (up to {mini} a month) does not include health insurance through work. It gives no Krankengeld.",
+  "t.mini.uebergang": "Mini-job limit: until December 2026 {alt}, from January 2027 {mini} a month. The limit from the time the wage was earned counts.",
   "t.alg1.minijob": "A mini-job (up to {mini} a month) is not unemployment-insured and does not count for unemployment benefit. Earlier jobs with higher pay can count.",
   "alt.hinweis": "Note: The rules in this version are as of {stand}. Only some of the changes for 2027 have been added. Check amounts with the responsible office. Please update the app.",
   "cb.teilhabe": "Gets help for school, training or job preparation because of the disability (e.g. vocational training centre, school assistant). Not: workshop.",
