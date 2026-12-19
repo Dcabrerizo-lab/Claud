@@ -69,7 +69,7 @@ const BescheidWG = (function () {
   function rechne(f, Rules, opt) {
     let egOffen = false, abzugOffen = false;
     const jahr = opt && opt.jahr ? opt.jahr : jahrAus(f.datum), neu = Rules.wg27(jahr);
-    const R = Rules.RULES, n = Math.max(1, Math.round(z(f.personen) || 1)), st = Math.max(1, Math.min(7, Math.round(z(f.stufe) || 1)));
+    const R = Rules.RULES, n = Math.max(1, Math.round(z(f.personen) || 1)), st = Math.max(1, Math.min(7, Math.round(z((!neu && f.stufeAlt) || f.stufe) || 1)));
     const hoechst = Rules.wgCap(st, n), heiz = Rules.wgHeiz(n);
     const kalt = z(f.bruttokalt);
     const miete = Math.min(kalt, hoechst) + heiz;
@@ -131,8 +131,8 @@ const BescheidWG = (function () {
     const t = +d[1] + (+d[2] - 1) / 12; return t < 2026 + 1 / 12 - 1e-6 || t >= 2028;
   }
   // Wohngeldreform 2027 (Gesetzes-Wächter, Prüfrunde 5 O1, Stand 15.12.2026): Bundestag hat den Entwurf BT-Drs. 21/8284 am 11.12.2026
-  // beschlossen, Bundesrat 18.12.2026, Inkrafttreten geplant 01.01.2027 (neue Mietenstufen, Werbungskosten nur pauschal, Einkommenskatalog).
-  // SoLo kennt die neuen Werte noch nicht (erst nach Verkündung eingepflegt und durch Fable geprüft, docs/GESETZES-WAECHTER.md): Bescheide ab
+  // beschlossen, Bundesrat 18.12.2026, Inkrafttreten 01.01.2027 (neue Mietenstufen, Werbungskosten nur pauschal, Einkommenskatalog).
+  // Solange der Schalter R.wogg2027 aus ist (docs/GESETZES-WAECHTER.md), kennt SoLo die neuen Werte nicht: Bescheide ab
   // 01/2027 (Datum des Bescheids; den Bewilligungszeitraum fragt die Prüfung nicht ab) nie als sicher bewerten → „bitte prüfen“. Test [wg-reform27].
   // Stichtag nach dem Datum des Bescheids (Nachprüfung Fable PR #373): § 41 Abs. 2 WoGG – über einen Antrag, der vor dem Inkrafttreten einer
   // Änderung entschieden ist, gilt für die Leistung weiter das bis zur Entscheidung geltende Recht; § 41 Abs. 1 WoGG – ist bei Inkrafttreten noch
@@ -147,7 +147,7 @@ const BescheidWG = (function () {
     if (!res.rechnung.neu) return res;
     const alt = rechne(e, Rules, { jahr: 2026 }), altHoch = alt.egOffen ? rechne(e, Rules, { jahr: 2026, egHoch: true }) : alt, b = e.bescheid || {};
     const nahe = (a, c, x) => x >= Math.min(a, c) - TOL && x <= Math.max(a, c) + TOL;
-    const passtAlt = { einkommen: () => nahe(alt.einkommen, altHoch.einkommen, z(b.einkommen)),
+    const passtAlt = { miete: () => Math.abs(alt.miete - z(b.miete)) <= TOL, einkommen: () => nahe(alt.einkommen, altHoch.einkommen, z(b.einkommen)),
       wohngeld: () => nahe(alt.wohngeld, altHoch.wohngeld, z(b.wohngeld)) || (alt.grenz10 && Math.abs(alt.wohngeldGrenz - z(b.wohngeld)) <= TOL),
       formel: () => { const x = betrag(alt.personen, z(b.miete), z(b.einkommen), Rules, 2026); return passtBetrag(x.wohngeld, x.grenz10, alt.personen, z(b.miete), z(b.wohngeld), Rules, 2026); } };
     let da = false;

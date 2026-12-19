@@ -11,7 +11,7 @@ const KG = 259; // Kindergeld je Kind (§ 66 EStG)
 const minijobAm = (heute) => ((heute || new Date().getFullYear() + new Date().getMonth() / 12) >= 2027 ? 633 : 603);
 // Beitragsbemessungsgrenzen im Monat: 2026 SVBezGrV 2026; ab 1.1.2027 Sozialversicherungsrechengrößen-Verordnung 2027 (BGBl. 2026 I Nr. 387, §§ 3 und 5)
 const bbgAm = (heute) => (minijobAm(heute) === 633 ? { rv: 8850, kv: 6375 } : { rv: 8450, kv: 5812.5 });
-const UVG = { u6: 227, u12: 299, u18: 394 }; // § 2 UVG i. V. m. Mindestunterhalt, abzgl. Kindergeld
+const UVG26 = { u6: 227, u12: 299, u18: 394 }, UVG27 = { u6: 238, u12: 312, u18: 410 }; // § 2 UVG i. V. m. Mindestunterhalt, abzgl. Kindergeld
 // § 2 Abs. 4 UVG: Arbeitnehmer-Pauschbetrag 1.230 € im Jahr (§ 9a EStG), davon ein Zwölftel; Auszubildende weitere 100 €
 const UVG_WK = 1230 / 12, UVG_AZUBI = 100;
 
@@ -112,6 +112,7 @@ function haushalt(e) {
   const allein = erwachsene === 1 || e.uvgPartner === 'neu';
   // Unterhalt fehlt (§ 1 Abs. 1 Nr. 3 a UVG): Haken ODER (seit 02.12.2026, R2) allein mit Kindern und direkte Antwort „Nichts“ (0) bzw. ein
   // Betrag unter dem höchstmöglichen Unterhaltsvorschuss aller Kinder (6 bis 13 mit Haken „ab 12“ zum Satz ab 12); leer bleibt offen
+  const UVG = heute >= 2027 ? UVG27 : UVG26; // Mindestunterhalt 2027 (BGBl. 2026 I Nr. 376) minus Kindergeld 259 €
   const hoechstUVG = u6 * UVG.u6 + k14 * UVG.u18 + mitte * (e.kinder12 || k14 > 0 ? UVG.u18 : UVG.u12);
   const unterhaltFehlt = !!e.unterhaltFehlt || (erwachsene === 1 && kinder > 0 && e.unterhalt !== '' && e.unterhalt != null && unterhalt < hoechstUVG);
   const grundUVG = kinder > 0 && unterhaltFehlt && !(e.uvgWechsel && kinder === 1);
@@ -723,6 +724,7 @@ function uvgOhneAufenthalt(e, ggStufe) {
   if (e.uvgWechsel && h.kinder === 1) return NEIN; // BVerwG 5 C 9.22: 40 % beim anderen Elternteil
   // Anrechnung je Kind (§ 2 Abs. 3): Nur bei einem einzigen Kind lässt sich sagen, dass nichts übrig bleibt
   if (h.kinder === 1) {
+    const UVG = (e.heute ? Number(e.heute) : new Date().getFullYear()) >= 2027 ? UVG27 : UVG26;
     const satz = h.u6 ? UVG.u6 : h.k14 || e.kinder12 ? UVG.u18 : UVG.u12; // höchstmöglicher Satz dieses Kindes
     if (h.unterhalt + h.waisen + h.azubiAnr >= satz) return NEIN;
   }

@@ -93,6 +93,16 @@ const Plz = (function () {
     if (String(ortA.stufe) !== String(stufe) || (ortN && String(ortN.stufe) === String(stufe))) return null;
     return { stufe: ortN && ortN.stufe ? String(ortN.stufe) : '', pick: ortN && !n.sure ? key(ortN) : '' };
   }
+  // Mietenstufe bis 31.12.2026 zur heutigen Stufe des Orts (für Wohngeld-Bescheide mit Datum vor 2027: § 41 Abs. 2 WoGG, Fund F3 der
+  // Fable-Rechtsprüfung 19.12.2026). '' = nicht sicher bekannt (andere Stufe selbst gewählt oder Ort nicht eindeutig)
+  function stufeAlt(plz, pick, stufe) {
+    var a = lookup(plz, false), n = lookup(plz);
+    if (!a || !n || !stufe) return '';
+    var pass = function (c) { return (n.sure || !pick || c.label + '|' + c.kreis + '|' + c.stufe === pick) && String(c.stufe) === String(stufe); };
+    var alt = [];
+    n.candidates.filter(pass).forEach(function (c) { a.candidates.forEach(function (d) { if (d.label === c.label && d.kreis === c.kreis && alt.indexOf(d.stufe) < 0) alt.push(d.stufe); }); });
+    return alt.length === 1 && alt[0] ? String(alt[0]) : '';
+  }
   function blName(code) { if (!D) return ''; var i = D.bl.indexOf(code); return i >= 0 ? D.blNamen[i] : ''; }
   function blList() { return D ? D.bl.map(function (c, i) { return [c, D.blNamen[i]]; }) : []; }
   function info(ab27) {
@@ -100,6 +110,6 @@ const Plz = (function () {
     var w = neu27(ab27) && D.stand.wogv27;
     return w ? Object.assign({}, D.stand, { wogv: w }) : D.stand;
   }
-  return { init: init, available: available, lookup: lookup, umstellen27: umstellen27, blName: blName, blList: blList, info: info };
+  return { init: init, available: available, lookup: lookup, umstellen27: umstellen27, stufeAlt: stufeAlt, blName: blName, blList: blList, info: info };
 })();
 if (typeof module !== 'undefined') module.exports = Plz;

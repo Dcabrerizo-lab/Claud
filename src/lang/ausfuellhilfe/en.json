@@ -254,7 +254,7 @@
  "afh.pflege.begutachtung.unterlagen.was": "For the appointment with the Medical Service (Medizinischer Dienst): current medication plan, doctors' and hospital reports, decisions of other offices (for example severe disability decision), list of aids and regular treatments, a care diary (Pflegetagebuch).",
  "afh.pflege.begutachtung.unterlagen.fehler": "At the appointment, don't gloss over anything and don't tidy up specially: the assessor should see your normal everyday life. The carer should be present.",
  "afh.pflege.begutachtung.frist.titel": "How long it takes",
- "afh.pflege.begutachtung.frist.was": "As a rule, the Pflegekasse has 25 working days for the decision; in certain cases (for example hospital, hospice) less.",
+ "afh.pflege.begutachtung.frist.was": "As a rule, the Pflegekasse has 25 working days for the decision; in certain cases (for example hospital, hospice) less. Under the adopted care reform, this deadline does not apply from 1 January to 30 April 2027. Exception: especially urgent cases.",
  "afh.gsa.titel": "Application for basic income support in old age and in case of reduced earning capacity (Grundsicherung im Alter und bei Erwerbsminderung)",
  "afh.gsa.stelle": "At the social welfare office (Sozialamt) of your town or district. The pension insurance (Rentenversicherung) also accepts the application and forwards it; it is faster directly at the Sozialamt.",
  "afh.gsa.keinVordruck": "There is no uniform nationwide form. The Sozialamt has its own form; if your pension is small, the Rentenversicherung encloses an application form with the pension notice. Otherwise request it from the Sozialamt. SoLo explains what the forms ask.",

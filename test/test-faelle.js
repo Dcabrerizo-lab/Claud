@@ -826,6 +826,7 @@ ck('[recht-geltend] Nach Verkündung: ab 2027 neue Grenzen (KV 6.375 €, RV 8.8
   const gAus = [R.gfbFuer(2026.9), R.gfbFuer(2027.05), R.gfbFuer(2028.3)];
   Object.assign(R.RULES.estr2027, { verkuendet: true, fundstelle: 'BGBl. 2027 I Nr. 1' });
   const gAn = [R.gfbFuer(2026.9), R.gfbFuer(2027.05)];
+  ck('[recht-geltend] Schalter Kindergeld 267 € an -> Unterhaltsvorschuss 2027 sinkt mit (230 / 304 / 402 €)', JSON.stringify(Object.values(R.uvgSatz(2027.05))) === '[230,304,402]');
   R.RULES.estr2027.verkuendet = false; delete R.RULES.estr2027.fundstelle;
   const lies = (d) => require('fs').readFileSync(require('path').join(__dirname, '..', d), 'utf8');
   ck('[recht-geltend] Grundfreibetrag 2027: Schalter aus -> 12.348 € auch 2027; Schalter an -> 12.564 € ab 2027; kein fester Wert neben gfbFuer/kindergeldFuer',
@@ -833,7 +834,7 @@ ck('[recht-geltend] Nach Verkündung: ab 2027 neue Grenzen (KV 6.375 €, RV 8.8
     (lies('src/rules.js').match(/R\.kindergeld\b/g) || []).length === 1 && (lies('src/rules.js').match(/R\.beh\.grundfreibetrag/g) || []).length === 1 &&
     (lies('erweiterungen/bescheid-sgb2.js').match(/R\.kindergeld\b/g) || []).length === 1, JSON.stringify({ gAus, gAn }));
   // Wächter: Kindergeld 2027 nur zusammen mit Unterhaltsvorschuss 2027 (Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG) umstellen
-  ck('[recht-geltend] Kindergeld-Schalter 2027 erst an, wenn auch die Unterhaltsvorschuss-Beträge 2027 eingetragen sind (R.uvg2027)', R.RULES.estr2027.verkuendet === false || !!R.RULES.uvg2027);
+  ck('[recht-geltend] Kindergeld-Schalter 2027 zieht beim Unterhaltsvorschuss 2027 mit (R.uvgSatz: Mindestunterhalt 2027 minus Kindergeld)', JSON.stringify([R.uvgSatz(2026.9), R.uvgSatz(2027.05)].map((x) => [x.bis5, x.bis11, x.bis17])) === '[[227,299,394],[238,312,410]]');
 }
 { // „Ich ziehe aus“ holt die Grenze über Rules.famversGrenze (mit Schalter), nicht über das Kalenderjahr
   const an = [2026.9, 2027.05, 2028.5].map((hj) => R.famversGrenze(hj));

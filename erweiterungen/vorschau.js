@@ -1299,6 +1299,18 @@ Ergebnis: Pflegegrad 2`;
     });
     $('wg-mitglieder').append(tr);
   }
+  // Mietenstufe aus dem Check: Für Bescheide mit Datum vor 2027 gilt die alte Stufe des Orts (§ 41 Abs. 2 WoGG; Fund F3, 19.12.2026).
+  // Selbst geänderte Stufe bleibt stehen.
+  let wgStufen = null;
+  const wgStufeSoll = () => { const d = $('wg-datum').value; return wgStufen.alt && (isoGut(d) ? +d.slice(0, 4) < 2027 : false) ? wgStufen.alt : wgStufen.neu; };
+  function wgStufeSetzen(neu) {
+    if (!wgStufen) return;
+    const s = $('wg-stufe'); if (!neu && s.value !== wgStufen.alt && s.value !== wgStufen.neu) return;
+    if (!neu && wgStufen.hand) return;
+    const v = wgStufeSoll(); if (s.querySelector(`option[value="${v}"]`)) s.value = v;
+  }
+  $('wg-stufe').addEventListener('change', () => { if (wgStufen) wgStufen.hand = true; });
+  for (const a of ['input', 'change']) $('wg-datum').addEventListener(a, () => wgStufeSetzen(false));
   function leseWG() {
     const mitglieder = [...$('wg-mitglieder').children].map((tr) => {
       const s = tr.querySelectorAll('select'), i = tr.querySelectorAll('input'), m = { art: s[0].value, abzug: +s[1].value, brutto: +i[0].value || 0, unterhalt: +i[1].value || 0, einkDa: s[0].value === 'ohne' || i[0].value !== '' || i[1].value !== '' || !!tr.dataset.bruttoFehlt };
@@ -1310,7 +1322,7 @@ Ergebnis: Pflegegrad 2`;
       if (tr.dataset.bruttoFehlt && !(m.brutto > 0)) m.bruttoFehlt = { art: m.art, ausbezahlt: +tr.dataset.ausbezahlt || 0 };
       return m;
     });
-    return { datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
+    return { datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, stufeAlt: wgStufen && wgStufen.alt && $('wg-stufe').value === wgStufen.neu ? +wgStufen.alt : undefined, bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
       bescheid: { miete: wert('wg-b-miete'), einkommen: wert('wg-b-eink'), wohngeld: wert('wg-b-wg'), bruttokalt: wert('wg-b-kalt') } };
   }
   function fehltWG(e) {
@@ -1868,7 +1880,7 @@ Ergebnis: Pflegegrad 2`;
       }
       if (art === 'wg') {
         fuellen('wg-n', erw.length + kin.length + ((hh.weitere && hh.weitere.junge) || 0) || ''); fuellen('wg-kalt', hh.miete);
-        if (hh.stufe && $('wg-stufe').querySelector(`option[value="${hh.stufe}"]`)) $('wg-stufe').value = hh.stufe;
+        wgStufen = hh.stufe ? { neu: String(hh.stufe), alt: String(hh.stufeAlt || '') } : null; wgStufeSetzen(true);
         if (hh.alleinerziehend) $('wg-ae').checked = true;
         if (nurLeer('wg-mitglieder')) $('wg-mitglieder').replaceChildren();
         // Elterngeld aus dem Check: ausgezahlter Betrag, Basiselterngeld/ElterngeldPlus und Kinder dieser Geburt (p.eg); sonst wie bisher Lohn mit Brutto

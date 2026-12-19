@@ -216,6 +216,117 @@ function wogvLand(code) {
   });
   return rows;
 }
+// Gemeinden, deren Name in der Verordnung anders geschrieben ist als bei GeoNames, die dort nur mit ihren Ortsteilen stehen oder deren Namen
+// es im Land mehrfach gibt (Fable-Rechtsprüfung 19.12.2026, Fund F2: bis dahin bekamen sie die Stufe des Kreises, z. B. Bad Homburg IV statt
+// VI/VII). Anfang des Namens in der Verordnung (längster Treffer), Kreisschlüssel, Orte bei GeoNames. Test [plz-fest].
+const ORTE_FEST = {
+  BW: [
+    ['Ehingen', '08425', 'Ehingen an der Donau'],
+    ['Malsch', '08215', 'Malsch'],
+    ['Phillipsburg', '08215', 'Philippsburg'],
+    ['St. Georgen', '08326', 'Sankt Georgen im Schwarzwald'],
+    ['Weingarten, Baden', '08215', 'Weingarten'],
+    ['Weingarten (Baden)', '08215', 'Weingarten'],
+    ['Weingarten, Stadt', '08436', 'Weingarten'],
+    ['Bad Wildbad', '08235', 'Bad Wildbad im Schwarzwald']
+  ],
+  BB: [
+    ['Ahrensfelde', '12060', 'Ahrensfelde|Blumberg|Eiche|Lindenberg|Mehrow'],
+    ['Bad Belzig', '12069', 'Belzig|Hagelberg'],
+    ['Bernau', '12060', 'Bernau|Börnicke|Lobetal|Schönow'],
+    ['Blankenfelde-Mahlow', '12072', 'Blankenfelde|Mahlow|Dahlewitz|Groß Kienitz|Jühnsdorf'],
+    ['Hoppegarten', '12064', 'Dahlwitz-Hoppegarten|Hönow|Münchehofe'],
+    ['Lübben/', '12061', 'Lübben (Spreewald)'], ['Lübben (', '12061', 'Lübben (Spreewald)'],
+    ['Mittenwalde', '12061', 'Mittenwalde'],
+    ['Mühlenbecker Land', '12065', 'Mühlenbeck|Schönfließ|Schildow|Zühlsdorf'],
+    ['Panketal', '12060', 'Zepernick|Schwanebeck'],
+    ['Schönwalde-Glien', '12063', 'Schönwalde|Schönwalde-Glien|Pausin|Perwenitz|Wansdorf|Grünefeld'],
+    ['Schorfheide', '12060', 'Finowfurt|Altenhof|Groß Schönebeck (Schorfheide)|Eichhorst|Schluft|Klandorf|Böhmerheide'],
+    ['Werder', '12069', 'Werder (Havel)|Glindow|Phöben|Töplitz|Plötzin|Derwitz|Kemnitz']
+  ],
+  HE: [
+    ['Arolsen', '06635', 'Bad Arolsen'],
+    ['Bad Homburg', '06434', 'Bad Homburg vor der Höhe'],
+    ['Flörsheim', '06436', 'Flörsheim'],
+    ['Hattersheim', '06436', 'Hattersheim'],
+    ['Homberg (Efze)', '06634', 'Homberg (Efze)'],
+    ['Moerlenbach', '06431', 'Mörlenbach'],
+    ['Mühlheim', '06438', 'Mühlheim'],
+    ['Oberzent', '06437', 'Beerfelden|Hesseneck|Rothenberg|Sensbachtal'],
+    ['Rosbach', '06440', 'Rosbach vor der Höhe|Rosbach vor der Höhe Nieder-Rosbach|Rosbach vor der Höhe Ober-Rosbach|Rosbach vor der Höhe Rodheim vor der Höhe']
+  ],
+  MV: [
+    ['Boizenburg', '13076', 'Boizenburg']
+  ],
+  NI: [
+    ['Achim', '03361', 'Achim'],
+    ['Bad Fallingbostel', '03358', 'Fallingbostel'],
+    ['Bergen, Stadt', '03351', 'Bergen'],
+    ['Burgdorf', '03241', 'Burgdorf'],
+    ['Emsbueren', '03454', 'Emsbüren'],
+    ['Geestland', '03352', 'Langen|Bad Bederkesa|Drangstedt|Elmlohe|Flögeln|Köhlen|Kührstedt|Lintig|Ringstedt'],
+    ['Hann. Münden', '03159', 'Hannoversch Münden'],
+    ['Südheide', '03351', 'Hermannsburg|Unterlüß'],
+    ['Winsen (Aller)', '03351', 'Winsen (Aller)'],
+    ['Winsen (Luhe)', '03353', 'Winsen (Luhe)'],
+    ['Wurster Nordseeküste', '03352', 'Nordholz|Cappel|Dorum|Midlum|Misselwarden|Mulsum|Padingbüttel|Wremen']
+  ],
+  NW: [
+    ['Emmerich', '05154', 'Emmerich'],
+    ['Fröndenberg', '05978', 'Fröndenberg']
+  ],
+  SL: [
+    ['Dillingen', '10044', 'Dillingen'],
+    ['Neunkirchen', '10043', 'Neunkirchen/Saar']
+  ],
+  SN: [
+    ['Aue-Bad Schlema', '14521', 'Aue|Schlema'],
+    ['Auerbach/Vogtl.', '14523', 'Auerbach/Vogtland'],
+    ['Ebersbach-Neugersdorf', '14626', 'Ebersbach/Sachsen|Neugersdorf'],
+    ['Lichtenstein', '14524', 'Lichtenstein/Sachsen'],
+    ['Neustadt i. Sa.', '14628', 'Neustadt in Sachsen|Hohwald'],
+    ['Oelsnitz/Vogtl', '14523', 'Oelsnitz'],
+    ['Oelsnitz/Erzgeb.', '14521', 'Oelsnitz/Erzgebirge'],
+    ['Reichenbach/Vogtl.', '14523', 'Reichenbach/Vogtland'],
+    ['Schwarzenberg', '14521', 'Schwarzenberg/Erzgebirge'],
+    ['Stollberg', '14521', 'Stollberg/Erzgebirge'],
+    ['Weißwasser', '14626', 'Weißwasser']
+  ],
+  ST: [
+    ['Eisleben', '15087', 'Lutherstadt Eisleben|Bischofrode|Burgsdorf|Hedersleben|Osterhausen|Polleben|Rothenschirmbach|Schmalzerode|Unterrißdorf|Volkstedt|Wolferode'],
+    ['Hohe Börde', '15083', 'Ackendorf|Bebertal|Eichenbarleben|Groß Santersleben|Hermsdorf|Hohenwarsleben|Irxleben|Niederndodeleben|Nordgermersleben|Ochtmersleben|Rottmersleben|Schackensleben|Wellen'],
+    ['Muldestausee', '15082', 'Burgkemnitz|Friedersdorf|Gossa|Gröbern|Krina|Mühlbeck|Muldenstein|Plodda|Pouch|Rösa|Schlaitz|Schwemsal'],
+    ['Oberharz am Brocken', '15085', 'Elbingerode|Benneckenstein|Hasselfelde|Elend|Königshütte|Rübeland|Sorge|Stiege|Tanne|Trautenstein'],
+    ['Oebisfelde', '15083', 'Oebisfelde|Weferlingen|Bösdorf|Döhren|Eickendorf|Eschenrode|Etingen|Everingen|Hödingen|Hörsingen|Kathendorf|Rätzlingen|Schwanefeld|Seggerde|Siestedt|Walbeck'],
+    ['Salzatal', '15088', 'Beesenstedt|Bennstedt|Fienstedt|Höhnstedt|Kloschwitz|Lieskau|Salzmünde|Schochwitz|Zappendorf'],
+    ['Sandersdorf', '15082', 'Sandersdorf|Sandersdorf Sandersdorf|Brehna|Glebitzsch|Petersroda|Ramsin|Renneritz|Roitzsch|Zscherndorf|Heideloh'],
+    ['Südliches Anhalt', '15082', 'Cösitz|Edderitz|Fraßdorf|Glauzig|Görzig|Gröbzig|Großbadegast|Hinsdorf|Libehna|Maasdorf|Meilendorf|Piethen|Prosigk|Quellendorf|Radegast|Reinsdorf|Reupzig|Riesdorf|Scheuder|Schortewitz|Trebbichau an der Fuhne|Weißandt-Gölzau|Wieskau|Zehbitz'],
+    ['Wanzleben', '15083', 'Wanzleben|Klein Wanzleben|Bottmersdorf|Domersleben|Dreileben|Eggenstedt|Groß Rodensleben|Hohendodeleben|Klein Rodensleben|Remkersleben|Seehausen'],
+    ['Wittenberg', '15091', 'Lutherstadt Wittenberg|Boßdorf|Kropstädt|Mochau|Nudersdorf|Schmilkendorf|Straach'],
+    ['Zerbst', '15082', 'Zerbst']
+  ],
+  SH: [
+    ['Quickborn', '01056', 'Quickborn'],
+    ['Schenefeld', '01056', 'Schenefeld'],
+    ['Sylt', '01054', 'Westerland|Sylt-Ost|Rantum']
+  ],
+  TH: [
+    ['Bad Frankenhausen', '16065', 'Bad Frankenhausen|Esperstedt'],
+    ['Bleicherode', '16062', 'Bleicherode'],
+    ['Leinefelde-Worbis', '16061', 'Leinefelde|Worbis|Breitenbach|Breitenholz|Kallmerode|Kaltohmfeld|Kirchohmfeld|Wintzingerode'],
+    ['Zeulenroda', '16076', 'Zeulenroda|Triebes|Silberfeld|Zadelsdorf']
+  ]
+};
+// „Inseln ohne Festlandanschluss“: gemeinsame Mietenstufe am Ende der Anlage (2023 und ab 2027: V). Sylt (Bahndamm) und Nordstrand gehören nicht
+// dazu; Hallig Langeneß (25863, Lorendamm) steht nicht fest und bekommt keine Stufe.
+const INSELN = { 26757: 'NI', 26571: 'NI', 26548: 'NI', 26579: 'NI', 26465: 'NI', 26474: 'NI', 26486: 'NI', 27498: 'SH', 25938: 'SH', 25946: 'SH', 25849: 'SH', 25859: 'SH', 25869: 'SH', 18565: 'MV' };
+function inselStufe() {
+  const { lines } = wogvText(), i = lines.findIndex((l) => /^Inseln ohne Festlandanschluss/.test(l));
+  const st = i < 0 ? null : ROMAN[(lines[i].split('\t')[1] || lines[i + 1] || '').trim()];
+  if (!st) throw new Error('WoGV: Stufe der Inseln nicht gefunden');
+  return st;
+}
+const INSEL = inselStufe();
 const KEY_K = (s) => key(String(s).replace(/\b(Kreis|Region|Städteregion|Regionalverband|Stadtkreis|Landkreis)\b/gi, ''));
 const andere = { kreise: [], plz: {}, bericht: [] };
 BL.map((b) => b[0]).filter((c) => c !== 'BY').forEach((code) => {
@@ -238,6 +349,16 @@ BL.map((b) => b[0]).filter((c) => c !== 'BY').forEach((code) => {
   const wKeys = {}; W2.gemeinden.forEach((g) => { const k = ortKey(g.name); (wKeys[k] = wKeys[k] || []).push(g); });
   const ortStufe = {}, gesperrt = new Set(); let gOffen = 0;
   const gemProKreis = {};
+  W2.gemeinden.forEach((g) => {
+    const f = (ORTE_FEST[code] || []).filter((x) => g.name.indexOf(x[0]) === 0).sort((x, y) => y[0].length - x[0].length)[0];
+    if (!f) return;
+    const orte = f[2].split('|').filter((o) => G.some((x) => x.ags === f[1] && x.ort === o));
+    if (!orte.length) { if (g.name !== 'Bleicherode, Stadt') throw new Error('ORTE_FEST ohne Treffer: ' + g.name); }
+    if (process.env.ZEIGE_OFFEN) console.log('fest', code, g.name, g.stufe, '->', orte.join(', '));
+    orte.forEach((o) => { ortStufe[f[1] + '|' + ortKey(o)] = g.stufe; });
+    (gemProKreis[f[1]] = gemProKreis[f[1]] || []).push([g.name, g.stufe]);
+    const k = ortKey(g.name); wKeys[k] = wKeys[k].filter((x) => x !== g); if (!wKeys[k].length) delete wKeys[k];
+  });
   Object.keys(wKeys).forEach((k) => {
     const hits = G.filter((g) => ortKey(g.ort) === k);
     const kreiseT = [...new Set(hits.map((g) => g.ags))];
@@ -264,9 +385,10 @@ BL.map((b) => b[0]).filter((c) => c !== 'BY').forEach((code) => {
   G.forEach((g) => {
     const k = ortKey(g.ort);
     const eigen = ortStufe[g.ags + '|' + k];
-    let stufe = einheit || stadtStufe[g.ags] || eigen || (gesperrt.has(k) ? null : kStufe[g.ags]) || null;
+    const insel = INSELN[g.plz] === code;
+    const stufe = g.plz === '25863' ? null : insel ? INSEL : einheit || stadtStufe[g.ags] || eigen || (gesperrt.has(k) ? null : kStufe[g.ags]) || null;
     if (stufe) mitStufe++; else ohne++;
-    (andere.plz[g.plz] = andere.plz[g.plz] || []).push({ ort: g.ort, ags: g.ags, stufe, eigen: eigen || einheit || stadtStufe[g.ags] ? 1 : 0, bl: BL.findIndex((b) => b[0] === code) });
+    (andere.plz[g.plz] = andere.plz[g.plz] || []).push({ ort: g.ort, ags: g.ags, stufe, eigen: insel || eigen || einheit || stadtStufe[g.ags] ? 1 : 0, bl: BL.findIndex((b) => b[0] === code) });
   });
   andere.bericht.push(`${code}: ${W2.gemeinden.length} Gemeinden/${W2.kreise.length} Kreise in der Verordnung, ${gOffen} Gemeindenamen und ${kOffen} Kreise nicht eindeutig; Orte mit Stufe ${mitStufe}, ohne ${ohne}`);
 });

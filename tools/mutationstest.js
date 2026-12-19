@@ -72,6 +72,8 @@ const M = [
   // 10-€-Grenze (12.12.2026): „wahrscheinlich“ schon ab 9,50 € ungerundet (amtlicher Rechner zeigt dort teils 0 €)
   ['Wohngeld: „wahrscheinlich“ ab 9,50 € statt 10 € ungerundet', "    let level = yPess <= yMaxJa ? 'ja' : 'vielleicht';", "    let level = yPess <= yMaxHi ? 'ja' : 'vielleicht';"],
   ['Wohngeld: Schätzung „etwa 10 €“ schon ab 9,50 € ungerundet', 'return w >= wgMin(h.heute).sicher ? wgEnde(h.persons, w, M, h.heute) : 0; };', 'return w >= wgMin(h.heute).roh ? wgEnde(h.persons, w, M, h.heute) : 0; };'],
+  ['UVG 2027: alte Beträge auch 2027', 'if (!(Number(heute) >= 2027)) return R.uvg;', 'return R.uvg;'],
+  ['UVG 2027: neue Beträge schon 2026', 'if (!(Number(heute) >= 2027)) return R.uvg;', 'if (!(Number(heute) >= 2026)) return R.uvg;'],
   ['Pflege 2027: neue Werte schon 2026', '>= 2027 && gilt(R.pnog2027);', '>= 2026 && gilt(R.pnog2027);'],
   ['Pflege 2027: Pflegegeld 2028 schon 2027', 'geld: neu && h >= 2028 ?', 'geld: neu ?'],
   ['Pflege 2027: Entlastungsbetrag 131 € je Vierteljahr', 'entl: 393, verh:', 'entl: 131, verh:'],

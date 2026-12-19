@@ -3443,7 +3443,7 @@
 -           label
 -             "Versicherungsbeiträge (z. B. Haftpflicht, Hausrat)"
 -           input#ga-vers1 =""
-+             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
++             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 +           input#wg-sb ="0"
 @@ 148 -6 +2
 -         input#ga-gr1 [ ]
@@ -4059,7 +4059,7 @@
 -           input#wg-kalt ="780"
 -         div
 -           label
--             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
+-             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 -           input#wg-sb ="0"
 -       label.check
 -         input#wg-ae [ ]
@@ -4432,7 +4432,7 @@
 +           input#wg-kalt ="780"
 +         div
 +           label
-+             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
++             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 +           input#wg-sb ="0"
 +       label.check
 +         input#wg-ae [ ]
@@ -4798,7 +4798,7 @@
 +             "Lohn brutto Elternteil 1"
 +           input#kz-b1 ="2500"
 @@ 92 -5 +18
--             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
+-             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 -           input#wg-sb ="0"
 -       label.check
 -         input#wg-ae [ ]
@@ -10931,7 +10931,7 @@
 -           label
 -             "Versicherungsbeiträge (z. B. Haftpflicht, Hausrat)"
 -           input#ga-vers1 =""
-+             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
++             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 +           input#wg-sb ="0"
 @@ 148 -6 +2
 -         input#ga-gr1 [ ]
@@ -11757,7 +11757,7 @@
 -           input#wg-kalt ="780"
 -         div
 -           label
--             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
+-             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 -           input#wg-sb ="0"
 -       label.check
 -         input#wg-ae [ ]
@@ -12294,7 +12294,7 @@
 +           input#wg-kalt ="780"
 +         div
 +           label
-+             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
++             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 +           input#wg-sb ="0"
 +       label.check
 +         input#wg-ae [ ]
@@ -12817,7 +12817,7 @@
 +             "Lohn brutto Elternteil 1"
 +           input#kz-b1 ="2500"
 @@ 92 -5 +18
--             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
+-             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 -           input#wg-sb ="0"
 -       label.check
 -         input#wg-ae [ ]
@@ -16305,7 +16305,7 @@
 -           label
 -             "Versicherungsbeiträge (z. B. Haftpflicht, Hausrat)"
 -           input#ga-vers1 =""
-+             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
++             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 +           input#wg-sb ="0"
 @@ 171 -6 +2
 -         input#ga-gr1 [ ]
@@ -16794,7 +16794,7 @@
 -           input#wg-kalt ="750"
 -         div
 -           label
--             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
+-             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 -           input#wg-sb ="0"
 -       label.check
 -         input#wg-ae [x]
@@ -20044,7 +20044,7 @@
 -           label
 -             "Versicherungsbeiträge (z. B. Haftpflicht, Hausrat)"
 -           input#ga-vers1 =""
-+             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
++             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 +           input#wg-sb ="0"
 @@ 173 -6 +2
 -         input#ga-gr1 [ ]
@@ -20712,7 +20712,7 @@
 -           input#wg-kalt ="750"
 -         div
 -           label
--             "Personen mit Schwerbehinderung (GdB 100, oder ab 50 mit Pflegegrad)"
+-             "Personen mit GdB 100, oder ab GdB 50 mit Pflegegrad (Bescheid ab 2027: GdB 100 oder Pflegegrad 3 bis 5)"
 -           input#wg-sb ="0"
 -       label.check
 -         input#wg-ae [x]

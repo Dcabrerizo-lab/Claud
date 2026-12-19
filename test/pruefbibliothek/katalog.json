@@ -5663,6 +5663,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "re-funde-2027",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Funde der Fable-Rechtsprüfung 19.12.2026: keine Zusage zur Übertragung des Entlastungsbetrags ab 2027; Mietenstufe für umbenannte Gemeinden, Ortsteile und Inseln (jede Gemeinde der Verordnung zugeordnet); Wohngeld-Bescheid vor 2027 mit alter Mietenstufe; 25-Tage-Frist Januar bis April 2027; Deckel Verhinderungspflege; Pflegegrad 1 bis Juni 2028; Unterhaltsvorschuss 2027 mit Grenzen",
+   "herkunft": "Fable-Rechtsprüfung 19.12.2026 (PR #401)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-recht-27.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "vg-speichern-async",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Stiller Datenverlust ohne App-PIN: Gerätespeicher schreibt asynchron nacheinander, der große Datenschlüssel scheitert, lotse.vorgaenge gelingt → nie „gesichert“ (Fehlerzähler, Entscheidung mit aktuellem Stand), Angabe bleibt im Arbeitsspeicher, Nachholen schreibt sie",

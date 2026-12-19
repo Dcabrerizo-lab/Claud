@@ -94,7 +94,7 @@ const Rules = (function () {
     // und nicht verkündet (BGBl. 2026 I bis Nr. 389 vom 18.12.2026 auf recht.bund.de durchgesehen, 19.12.2026) -> verkuendet = false:
     // auch 2027 gelten 259 € (§ 66 Abs. 1 EStG) und 12.348 € (§ 32a Abs. 1 EStG „ab dem Veranlagungszeitraum 2026“).
     // Nach der Verkündung: Beträge mit dem BGBl. vergleichen, Fundstelle eintragen, verkuendet auf true. Zusammen umstellen: Unterhaltsvorschuss
-    // (uvg = Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG; Mindestunterhalt 2027 noch nicht festgesetzt) und Kinderzuschlag-Höchstbetrag
+    // (uvg = Mindestunterhalt minus Kindergeld, § 2 Abs. 2 UVG; Mindestunterhalt 2027 seit 19.12.2026 eingebaut: mindestunterhalt2027) und Kinderzuschlag-Höchstbetrag
     // (§ 6a Abs. 2 BKGG: Existenzminimum minus Kindergeld, mindestens Vorjahr 297 €). Lohnsteuer (pap2026) erst mit dem endgültigen Programmablaufplan 2027.
     // Im selben Entwurf (Art. 1 Nr. 2 und 5): Arbeitnehmer-Pauschbetrag 1.430 € (§ 9a), Handwerkerleistungen 15 %, höchstens 900 € (§ 35a Abs. 3).
     // Bei Verkündung mit umstellen: wgWerbung.lohn, uvg.wk (1/12), bafoeg.wkJahr, steuer.anPausch/handwerk; Elterngeld (eg.pausch) erst für
@@ -120,8 +120,8 @@ const Rules = (function () {
     // Abschlag 0,25 je Kind vom 2. bis 5. Kind unter 25 (§ 55 Abs. 3 SGB XI). Netto aus Brutto ohne Kinderlosen-Zuschlag und ohne Steuer
     // (vorsichtig: eher höheres Netto); Brutto aus Netto ohne Kinder im Haushalt mit Zuschlag 0,6 (vorsichtig: eher höheres Brutto).
     // Grundsicherung im Alter: „unwahrscheinlich“ erst, wenn es auch mit Zuschlag nicht reicht (pvOffen, 26.11.2026; Sätze geprüft: BMG, Stand 14.9.2026).
-    // Nicht eingerechnet: arbeitende Altersrentner (Lohn ohne RV/AV-Beitrag, KV 7,0 %), Pflegereform 2027 (Pflegeneuordnungsgesetz, BT-Drs. 21/8869,
-    // Stand 1.12.2026 Entwurf, Anhörung 25.11.2026: Kinderlosen-Zuschlag 0,9). Erst nach Verkündung einrechnen.
+    // Nicht eingerechnet: arbeitende Altersrentner (Lohn ohne RV/AV-Beitrag, KV 7,0 %), seit 19.12.2026 eingerechnet:
+    // Kinderlosen-Zuschlag 0,9 ab 2027 (Pflegeneuordnungsgesetz, BR-Drs. 727/26, Schalter pnog2027).
     lohn: {
       pap2026: { gfb: 12348, z2: 17800, a2: 914.51, z3: 69879, a3: 173.1, c3: 1034.87, z4: 277826, c4: 11135.63, c5: 19470.38,
         w1: 14071, w2: 34939, w3: 222260, kfb: 9756, solzFrei: 20350, papBbgRV: 101400, papBbgKV: 69750,
@@ -396,6 +396,9 @@ const Rules = (function () {
     // Eigenes Einkommen des Kindes nach der allgemeinbildenden Schule (§ 2 Abs. 4 UVG): abzüglich 1/12 des Arbeitnehmer-Pauschbetrags
     // (1.230 € / 12 = 102,50 €, § 9a EStG), in Ausbildung zusätzlich 100 € ausbildungsbedingter Aufwand, Rest zur Hälfte (familienportal.de, 11/2026)
     uvg: { bis5: 227, bis11: 299, bis17: 394, min12: 600, wk: 102.5, azubi: 100, haelfte: 0.5 },
+    // Ab 1.1.2027: Mindestunterhalt 497 / 571 / 669 € (BGBl. 2026 I Nr. 376 vom 14.12.2026, § 1) minus Kindergeld 259 € (§ 2 Abs. 1, 2 UVG).
+    // Ändert sich das Kindergeld (Schalter estr2027), zieht uvgSatz es mit ab.
+    mindestunterhalt2027: { bis5: 497, bis11: 571, bis17: 669 },
     // Gezahlter Unterhalt (Höchstbeträge im Monat für das Wohngeld, § 18 WoGG: 3.000 € im Jahr je Kind oder sonstiger Person,
     // 6.000 € im Jahr für frühere oder dauernd getrennt lebende Ehe- oder Lebenspartner)
     uzWG: { kind: 250, ex: 500 },
@@ -621,10 +624,16 @@ const Rules = (function () {
   // Pflegewerte für den Rechentag: Pflegegeld (ab 2028 neu), Entlastungsbetrag (Betrag, Einheit, ab welchem Pflegegrad)
   function pflegeWerte(heute) {
     const h = heute == null ? jetztJahr() : Number(heute), N = R.pnog2027, neu = pf27(h);
-    return { neu, geld: neu && h >= 2028 ? N.geld28 : R.pflege.geld, entl: neu ? N.entl : R.pflege.entlastung, entlEinheit: neu ? 'quartal' : 'monat', entlAb: neu ? 2 : 1 };
+    return { neu, geld: neu && h >= 2028 ? N.geld28 : R.pflege.geld, entl: neu ? N.entl : R.pflege.entlastung, entlEinheit: neu ? 'quartal' : 'monat', entlAb: neu && h >= 2028.5 ? 2 : 1 }; // Pflegegrad 1: nur Bestand, bis 30.06.2028 (§ 144 Abs. 8)
   }
   // Werte der SV-Rechengrößenverordnung 2027 erst ab 2027 UND nur, wenn sie gilt (R.svrg2027)
   const sv27 = (heute) => heute >= 2027 && gilt(R.svrg2027);
+  // Unterhaltsvorschuss je Kind: ab 2027 neuer Mindestunterhalt minus Kindergeld für ein erstes Kind (§ 2 UVG)
+  function uvgSatz(heute) {
+    if (!(Number(heute) >= 2027)) return R.uvg;
+    const m = R.mindestunterhalt2027, k = kindergeldFuer(heute);
+    return { bis5: m.bis5 - k, bis11: m.bis11 - k, bis17: m.bis17 - k };
+  }
   // Werte des Einkommensteuerreformgesetzes 2027 (Kindergeld, Grundfreibetrag) erst ab 2027 UND nur, wenn es gilt (R.estr2027)
   const est27 = (heute) => Number(heute) >= 2027 && gilt(R.estr2027);
   // Kindergeld je Kind im Monat (§ 66 Abs. 1 EStG) für das Jahr heute (Standard: jetzt); Grundfreibetrag (§ 32a Abs. 1 EStG) für Hinweistexte
@@ -984,7 +993,8 @@ const Rules = (function () {
     // (Verkaufsreife-Prüfung 02.12.2026, R2: Laien halten die direkte Frage für die Antwort). Leer (nicht beantwortet) bleibt offen.
     // Bei zwei Erwachsenen nur mit Haken: Der zweite Erwachsene kann der andere Elternteil sein (§ 1 Abs. 3 UVG).
     // gesetze-im-internet.de/uhvorschg/__1.html, __2.html, Abruf 02.12.2026.
-    const uvgHoch = kidsU6 * R.uvg.bis5 + kids14 * R.uvg.bis17 + (kids - kidsU6 - kids14) * (kinder12 ? R.uvg.bis17 : R.uvg.bis11);
+    const uvgS = uvgSatz(heute); // Mindestunterhalt 2027 ab 1.1.2027
+    const uvgHoch = kidsU6 * uvgS.bis5 + kids14 * uvgS.bis17 + (kids - kidsU6 - kids14) * (kinder12 ? uvgS.bis17 : uvgS.bis11);
     const unterhaltDirekt = adults === 1 && kids > 0 && !blank(inp.unterhalt) && unterhalt < uvgHoch;
     const unterhaltFehlt = !!inp.unterhaltFehlt || unterhaltDirekt;
     const uvgGrund = kids > 0 && unterhaltFehlt && !(uvgWechsel && kids === 1);
@@ -995,7 +1005,7 @@ const Rules = (function () {
       // wenn die Grenze ab 12 Jahren nicht erfüllt ist, nichts (§ 1 Abs. 1a UVG). Gesetze abgerufen 21.11.2026 (gesetze-im-internet.de/uhvorschg/__1.html,
       // gesetze-im-internet.de/bgb/__1612a.html). Mit einem Kind von 14 bis 17 bleibt offen, ob ein jüngeres Kind 12 oder 13 ist: dann 299 €.
       const mitte12 = !!inp.kinder12 && kids14 === 0 && mitte > 0 ? 1 : 0;
-      return Math.max(0, kidsU6 * R.uvg.bis5 + (mitte - mitte12) * R.uvg.bis11 + (ab12raus ? 0 : (kids14 + mitte12) * R.uvg.bis17) - unterhalt - waisen - uvgKindAnr);
+      return Math.max(0, kidsU6 * uvgS.bis5 + (mitte - mitte12) * uvgS.bis11 + (ab12raus ? 0 : (kids14 + mitte12) * uvgS.bis17) - unterhalt - waisen - uvgKindAnr);
     };
     const ab12raus = kinder12 && bruttoEigen < R.uvg.min12;
     // Nur ein Betrag unter dem Unterhaltsvorschuss (ohne Haken): Ob der Unterschied wirklich als Unterhaltsvorschuss kommt, ist offen
@@ -2113,14 +2123,14 @@ const Rules = (function () {
     if (h.uvgPartner === 'eltern' && h.kids === 1) return mk(id, 'nein', 'ausschluss', [['uvg.elternteil']]);
     // Wechselmodell (BVerwG 12.12.2023, 5 C 9.22): ab 40 % Betreuung durch den anderen Elternteil kein Anspruch
     if (h.uvgWechsel && h.kids === 1) return mk(id, 'nein', 'vorausFehlt', [['uvg.wechsel']]);
-    const betrag = ['uvg.ja', { a: eur(R.uvg.bis5), b: eur(R.uvg.bis11), c: eur(R.uvg.bis17) }];
+    const betrag = ['uvg.ja', { a: eur(uvgSatz(h.heute).bis5), b: eur(uvgSatz(h.heute).bis11), c: eur(uvgSatz(h.heute).bis17) }];
     // Hinweise für jeden möglichen Anspruch: Rückwirkung höchstens ein Monat (§ 4 UVG), Mitwirkung (§ 1 Abs. 3 UVG), Änderungen melden
     // (§§ 5, 6 UVG), dauernd getrennt auch bei Klinik/Haft des Ehepartners (§ 1 Abs. 2 UVG), Aufenthaltstitel (§ 1 Abs. 2a UVG)
     const hinweise = [['uvg.frist'], ['uvg.mitwirken'], ['uvg.melden']].concat(h.adults === 1 ? [['uvg.getrennt']] : [], !h.eu && !h.asyl ? [['uvg.titel']] : []);
     // Eigenes Einkommen eines Kindes, das die allgemeinbildende Schule verlassen haben kann (14 bis 17 Jahre), § 2 Abs. 4 UVG
     const kindTx = h.kindEink > 0 && h.kids14 > 0 ? [['uvg.kindEink', { wk: eur(R.uvg.wk), az: eur(R.uvg.azubi) }]] : [];
     // Höchster möglicher Unterhaltsvorschuss (ein Kind von 6 bis 13 kann schon 12 sein, wenn ein Kind 12 oder älter ist)
-    const hoch = h.kidsU6 * R.uvg.bis5 + h.kids14 * R.uvg.bis17 + (h.kids - h.kidsU6 - h.kids14) * (h.kinder12 ? R.uvg.bis17 : R.uvg.bis11);
+    const hoch = h.kidsU6 * uvgSatz(h.heute).bis5 + h.kids14 * uvgSatz(h.heute).bis17 + (h.kids - h.kidsU6 - h.kids14) * (h.kinder12 ? uvgSatz(h.heute).bis17 : uvgSatz(h.heute).bis11);
     // Gezahlter Unterhalt und Waisenrente werden je Kind angerechnet (§ 2 Abs. 3 UVG). Die App kennt nur die Summe: Bei einem Kind
     // reicht sie für „unwahrscheinlich“, bei mehreren Kindern nie (ein Kind kann alles bekommen, ein anderes nichts) -> „möglich“.
     const anr = h.unterhalt + (h.waisen || 0);
@@ -3257,7 +3267,7 @@ const Rules = (function () {
     return [
       { id: 'geld', ab: 2, art: 'konto', betrag: je(W.geld, 2), einheit: 'monat', bis: false, recht: '§ 37 SGB XI' },
       { id: 'dienst', ab: 2, art: 'budget', betrag: je(R.pflegeSach, 2), einheit: 'monat', bis: true, recht: '§ 36 SGB XI' },
-      { id: 'entl', ab: 1, art: 'budget', betrag: je(W.entl, 1), einheit: W.entlEinheit, // ab 2027 Pflegegrad 1 nur Bestand (Text pfl.pu.entl.pg1.27)
+      { id: 'entl', ab: W.entlAb, art: 'budget', betrag: je(W.entl, W.entlAb), einheit: W.entlEinheit, // ab 2027 Pflegegrad 1 nur Bestand (Text pfl.pu.entl.pg1.27), ab 01.07.2028 gar nicht mehr (§ 144 Abs. 8)
         bis: true, recht: '§ 45b SGB XI' },
       { id: 'verh', ab: 2, art: 'budget', betrag: je(R.entlastungsbudget, 2), einheit: 'jahr', bis: true, recht: W.neu ? '§§ 39, 39b, 42 SGB XI' : '§§ 39, 42, 42a SGB XI', verh: W.neu ? je(N.verh, 2) : null },
       { id: 'tages', ab: 2, art: 'budget', betrag: je(R.pflegeTages, 2), einheit: 'monat', bis: true, recht: '§ 41 SGB XI' },
@@ -3986,7 +3996,7 @@ const Rules = (function () {
     const h = derive(inp || {});
     return { erw: h.adults, kids: h.kids, kidsU6: h.kidsU6, kids14: h.kids14, young: h.young, personen: h.persons, babyDa: h.babyDa || 0 };
   }
-  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, uvgSatz, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

@@ -5682,7 +5682,7 @@
     var w = Object.assign({ pg: String(kombiPg), halb: e2(halb), rest: e2(Rules.pflegeKombi(kombiPg, halb)) }, puHeimWerte()), o = {};
     Object.keys(PU_MEHR).forEach(function (id) {
       var k = 'pfl.pu.' + id + '.', m = [];
-      for (var i = 0; i < PU_MEHR[id]; i++) m.push(t(k + 'm' + i, w));
+      for (var i = 0; i < PU_MEHR[id]; i++) m.push(t27(k + 'm' + i, w));
       o[id] = [t(k + 't'), t(k + 'x'), m];
       if (Object.prototype.hasOwnProperty.call(I18N.de, k + 'w')) o[id].push(t(k + 'w'));
     });
@@ -5949,7 +5949,7 @@
     var mitKind = nK + (state.young || 0) > 0;
     var weitere = { unterhaltKind: mitKind ? zahlOderLeer(state.unterhalt) : '', waisen: mitKind ? zahlOderLeer(state.waisen) : '', kindEink: mitKind ? zahlOderLeer(state.kindEink) : '',
       kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0) };
-    return { erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', alleinerziehend: state.adults === 1 && nK > 0, weitere: weitere };
+    return { erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', stufeAlt: Plz.available() ? Plz.stufeAlt(state.plz, state.plzPick, state.mietstufe) : '', alleinerziehend: state.adults === 1 && nK > 0, weitere: weitere };
   }
   // Alter von Person 1 für § 11b Abs. 2b SGB II (Prüfrunde 5 F6, 15.12.2026). Mit Geburtsdatum (Angaben zur Person, gleiches Jahr wie im Check) genau
   // am heutigen Tag; offen, wenn der 25. Geburtstag in den nächsten 12 Monaten liegt (Bewilligungszeitraum). Nur Geburtsjahr: 24 oder 25 Jahre
