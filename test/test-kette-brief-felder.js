@@ -21,7 +21,7 @@ const { ck, ende } = K.pruefer('brief-felder');
 const DE = require('../dist/i18n-start.js').de;
 const eur = (x) => SGB2.eur(x);
 const num = (v) => (v === '' || v == null ? null : +v);
-const heute = () => new Date().toISOString().slice(0, 10);
+const heute = () => { const d = new Date(), z = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }; // Ortszeit wie die App
 const sicht = (el) => !!el && !el.hidden && !el.closest('[hidden]');
 const zuStart = async (s) => { K.nav(s, 'start'); await K.bis(() => s.w.__solo.nav().ansicht === 'start' && !s.$('v-start').hidden, 3000); await K.warte(150); };
 let LIZ = null;

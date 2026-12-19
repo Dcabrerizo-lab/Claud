@@ -689,7 +689,8 @@ ck('[sb-gl] Merkzeichen Gl: Hinweis Gehörlosengeld und Freifahrt-Hinweis, auch 
 
 // ---------- Jahreswechsel 2027: Minijob-Grenze 633 € (Mindestlohn 14,60 €), automatisch ab 1.1.2027 ----------
 const kg620 = (heute) => L({ arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 620, heute }, 'krankengeld');
-ck('[minijob-2027] 620 € Lohn: 2026 versicherungspflichtig (Krankengeld), ab 2027 Minijob (kein Krankengeld)', kg620(2026.95) === 'ja' && kg620(2027.05) === 'nein');
+// Prüfrunde 9 (A4): Der frühere Lohn kann aus 2026 sein → ab 2027 „möglich“ mit beiden Grenzen, nie „nein“
+ck('[minijob-2027] früherer Lohn 620 €: 2026 versicherungspflichtig (Krankengeld), ab 2027 möglich (aus 2026 versichert, aus 2027 Minijob)', kg620(2026.95) === 'ja' && kg620(2027.05) === 'vielleicht');
 const az = (heute, kindEink) => A({ young: 1, art1: 'lohn', brutto: 1800, netto: 1400, miete: 600, vermoegen: 0, kindEink, heute }, 'ggeld');
 // Seit 12.12.2026 (Fallbibliothek F218) zusätzlich 30 % von 520 bis 1.000 € (§ 11b Abs. 3 SGB II): 620 € sind schon 2026 ganz frei
 // (603 + 30 % von 100 = 633 €). Darum 650 €: 2026 frei 603 + 39 = 642 € (8 € zählen), ab 2027 633 + 39 = 672 € (ganz frei).
@@ -877,8 +878,8 @@ ck('[recht-geltend] Nach Verkündung: ab 2027 neue Grenzen (KV 6.375 €, RV 8.8
 }
 ck('[recht-geltend] Minijob-Hinweis Krankengeld/Arbeitslosengeld mit der Minijob-Grenze des Jahres (603 € / 633 €)',
   JSON.stringify(res({ arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 500, heute: 2026.9 }).m.krankengeld.tx[0]) === JSON.stringify(['krank.minijob', { mini: E(603) }]) &&
-  JSON.stringify(res({ arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 620, heute: 2027.05 }).m.krankengeld.tx[0]) === JSON.stringify(['krank.minijob', { mini: E(633) }]) &&
-  res({ ...a1, lohnVorher: 620, heute: 2027.05 }).m.alg1.tx.some((t) => t[0] === 'alg1.minijob' && t[1].mini === E(633)));
+  JSON.stringify(res({ arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: 600, heute: 2027.05 }).m.krankengeld.tx[0]) === JSON.stringify(['krank.minijob', { mini: E(633) }]) &&
+  res({ ...a1, lohnVorher: 600, heute: 2027.05 }).m.alg1.tx.some((t) => t[0] === 'alg1.minijob' && t[1].mini === E(633)));
 
 ck('[verfahren] Hinweise „nicht eingerechnet“ (bei Leistungen mit Einkommensprüfung) und „Widerspruch, Überprüfungsantrag, Beratung“ (bei jedem Ergebnis)', res(f1).z.includes('z.grenzen') && res(f1).z.includes('z.verfahren') && !R.evaluate({ ...base, adults: 1, brutto: 9000, netto: 6000, miete: 400, vermoegen: 900000, gebJahr: 1990 }).zusammen.some((a) => a[0] === 'z.grenzen'));
 

@@ -107,7 +107,8 @@ function uebergang() {
   const f = { personen: 1, stufe: 3, bruttokalt: 480, mitglieder: [{ art: 'rente', brutto: 1300, abzug: 20 }] };
   const alt = W.rechne({ ...f, datum: '2026-12-01' }, R), neu = W.rechne({ ...f, schwerbehindert: 1, datum: '2027-02-01' }, R);
   const r = W.pruefe({ ...f, schwerbehindert: 1, datum: '2027-02-01', bescheid: { einkommen: alt.einkommen, wohngeld: alt.wohngeld } }, R);
-  ck('[wg-27] Freibetrag fehlt im Bescheid 2027: sicher „zu wenig“ (passt zu keinem der beiden Rechte)', neu.wohngeld > alt.wohngeld + 1 && r.zuWenigImMonat === neu.wohngeld - alt.wohngeld && !r.wgUebergang, [alt.wohngeld, neu.wohngeld, r.posten.map((p) => [p.key, p.wirkung])]);
+  // Prüfrunde 9 (A1): Der Freibetrag zählt nach altem Recht nicht bei Pflegegrad 3 ohne GdB; der Bescheid kann Monate aus 2026 richtig rechnen → „bitte prüfen“
+  ck('[wg-27] Freibetrag fehlt im Bescheid 2027: „bitte prüfen“ mit Frage nach 2026, nie sicher', neu.wohngeld > alt.wohngeld + 1 && r.zuWenigImMonat === 0 && r.wgUebergang && r.posten.some((p) => p.key === 'einkommen' && p.wirkung === 'pruefen' && p.frageRs === 'wguebergang'), [alt.wohngeld, neu.wohngeld, r.posten.map((p) => [p.key, p.wirkung])]);
   const L = { personen: 2, stufe: 4, bruttokalt: 620, mitglieder: [{ art: 'lohn', brutto: 2000, abzug: 30, werbung: 300 }] };
   const a2 = W.rechne({ ...L, datum: '2026-12-01' }, R);
   const u = W.pruefe({ ...L, datum: '2027-02-01', bescheid: { einkommen: a2.einkommen, wohngeld: a2.wohngeld } }, R);
@@ -158,9 +159,9 @@ async function kette() {
   ck('[wg-27] Kette 1: Antrag vorbereiten möglich, Höchstbetrag-Zeile ohne alten Vorbehalt', !!(k && /Antrag/.test(kt)) && !/kennt die neuen Werte/.test(s.$('mieteGrenze').textContent), s.$('mieteGrenze').textContent.slice(0, 160));
   const A = s.w.eval('BescheidWG'), RU = s.w.eval('Rules');
   const f = { datum: '2027-02-01', personen: 1, stufe: 7, bruttokalt: 480, schwerbehindert: 1, mitglieder: [{ art: 'rente', brutto: 1300, abzug: 10 }] };
-  const soll = A.rechne(f, RU), fehler = A.rechne({ ...f, schwerbehindert: 0 }, RU);
+  const soll = A.rechne(f, RU), fehler = A.rechne({ ...f, schwerbehindert: 0, mitglieder: [{ art: 'rente', brutto: 1450, abzug: 10 }] }, RU);
   const schlecht = A.pruefe({ ...f, bescheid: { miete: soll.miete, einkommen: fehler.einkommen, wohngeld: fehler.wohngeld } }, RU);
-  ck('[wg-27] Kette 2 (Bescheid ohne den Freibetrag für Pflegegrad 3): zu wenig, mit Grund zu §§ 14–17 WoGG', schlecht.zuWenigImMonat === soll.wohngeld - fehler.wohngeld && schlecht.zuWenigImMonat > 1 && schlecht.gruende.some((p) => p.key === 'einkommen' && /Freibeträge/.test(p.grund)), schlecht.posten.map((p) => [p.key, p.wirkung]));
+  ck('[wg-27] Kette 2 (Bescheid ohne Freibetrag und mit zu hoher Rente: passt zu keinem Recht): zu wenig, mit Grund zu §§ 14–17 WoGG', schlecht.zuWenigImMonat === soll.wohngeld - fehler.wohngeld && schlecht.zuWenigImMonat > 1 && schlecht.gruende.some((p) => p.key === 'einkommen' && /Freibeträge/.test(p.grund)), schlecht.posten.map((p) => [p.key, p.wirkung]));
   const WT = s.w.eval('Widerspruch');
   const text = WT.text({ art: 'wohngeld', absender: { name: 'Erika Muster', strasse: 'Weg 1', ort: '71032 Böblingen' }, stelle: { name: 'Stadt Böblingen' }, bescheidDatum: '2027-02-01', heute: '2027-02-10', punkte: WT.punkteSGB2(schlecht) });
   const txt = String(text);

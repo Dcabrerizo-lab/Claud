@@ -53,8 +53,10 @@ drei('Kinderzuschlag Mindesteinkommen Paar', R.kiz.minPaar, (x) => res({ adults:
 drei('Unterhaltsvorschuss ab 12, Einkommen des Elternteils', R.uvg.min12, (x) => keys({ kids: 1, kids14: 1, kinder12: true, unterhaltFehlt: true, art1: 'lohn', brutto: x, netto: Math.round(x * 0.8) }, 'uvg').includes('uvg.ab12'), NUR_UNTER);
 // Minijob: Arbeitslosengeld und Krankengeld nur aus versicherter Arbeit (über der Minijob-Grenze), 2026 und 2027
 [[2026.5, R.minijob], [2027.1, R.minijob2027]].forEach(([heute, mj]) => {
-  drei('Arbeitslosengeld: Lohn ' + Math.floor(heute) + ' bis zur Minijob-Grenze zählt nicht', mj, (x) => keys({ heute, arbeitSit: 'arbeitslos', algZeit: true, lohnVorher: x, gebJahr: 1980 }, 'alg1').includes('alg1.minijob'), BIS);
-  drei('Krankengeld: kein Anspruch aus Minijob ' + Math.floor(heute), mj, (x) => keys({ heute, arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: x }, 'krankengeld').includes('krank.minijob'), BIS);
+  // Früherer Lohn (Prüfrunde 9, A4): sicher Minijob nur bis zur Grenze 2026; 2027 gilt zwischen beiden Grenzen „möglich“ (mini.uebergang)
+  drei('Arbeitslosengeld: Lohn ' + Math.floor(heute) + ' bis zur Minijob-Grenze zählt nicht', Rules.RULES.minijob, (x) => keys({ heute, arbeitSit: 'arbeitslos', algZeit: true, lohnVorher: x, gebJahr: 1980 }, 'alg1').includes('alg1.minijob'), BIS);
+  drei('Krankengeld: kein Anspruch aus Minijob ' + Math.floor(heute), Rules.RULES.minijob, (x) => keys({ heute, arbeitSit: 'krank', krankWochen: 'laeuft', lohnVorher: x }, 'krankengeld').includes('krank.minijob'), BIS);
+  if (heute >= 2027) for (const [id, o] of [['alg1', { arbeitSit: 'arbeitslos', algZeit: true, gebJahr: 1980 }], ['krankengeld', { arbeitSit: 'krank', krankWochen: 'laeuft' }]]) drei('Früherer Lohn 2027 bis zur neuen Minijob-Grenze möglich (' + id + ')', mj, (x) => keys({ heute, lohnVorher: x, ...o }, id).includes('mini.uebergang'), BIS);
 });
 // Einkommensgrenze § 85 SGB XII: Hilfe zur Pflege und Blindenhilfe (genau auf der Grenze: „unter“)
 // § 85 Abs. 1 SGB XII: Unterkunft mit Heizung (BSG 30.04.2020, B 8 SO 1/19 R: angegebene Heizkosten ändern die Grenze nicht),

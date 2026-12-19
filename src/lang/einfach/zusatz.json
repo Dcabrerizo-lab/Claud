@@ -219,7 +219,7 @@
   "pf.r8.karten": "Der neue Brief ist wohl für einen anderen Fall. Die eigenen Texte stehen noch unten. Sie haben aber keinen Haken mehr. Bitte nur ankreuzen, was zu diesem Brief passt.",
   "pf.r8.fremd": "Dieser Brief ist wohl für eine andere Person. Die Versichertennummer oder die Pflegekasse ist anders als beim vorigen Brief. SoLo nimmt deshalb die Einschätzung, den Namen und das Alter der vorigen Person hier nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "pf.r8.dieselbe": "=",
-  "bp.fremd": "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen, die Adresse und die Angaben aus dem Check hier nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
+  "bp.fremd": "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen und die Adresse hier nicht. SoLo nimmt auch die Angaben aus dem Check nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "bp.fremd.ok": "=",
   "pb.frage.wgpers": "Bekommt jemand im Haushalt schon Grundsicherungsgeld oder Sozialhilfe? Oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).",
   "pb.frage.gemischt": "Bekommt eine Person Geld vom Jobcenter? Und die andere Person Geld vom Sozialamt? Dann steht im Bescheid nur das Geld für eine Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."

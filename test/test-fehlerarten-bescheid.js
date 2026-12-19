@@ -89,9 +89,9 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
       leer: { Personen: (A) => A.setze('wg-n', ''), Miete: (A) => A.setze('wg-kalt', ''), Mietenstufe: (A) => A.setze('wg-stufe', ''), Einkommen: (A) => A.setzeEl(wgZ(A).querySelector('input'), '') } },
     fk: { voll: async (A) => {
       A.$('kz-kinder').replaceChildren(); A.klick(A.$('kz-plus')); await warte(5);
-      A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), 5); A.setze('kz-wohn', 900); A.setze('kz-b1', 1800); A.setze('kz-n1', 1400);
+      A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), 5); A.setze('kz-zahl', '2'); A.setze('kz-wohn', 900); A.setze('kz-b1', 1800); A.setze('kz-n1', 1400);
     }, leer: {
-      Kinder: (A) => { A.$('kz-kinder').replaceChildren(); A.setze('kz-wohn', 900); }, 'Alter des Kindes': (A) => A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), ''),
+      Eltern: (A) => A.setze('kz-zahl', ''), Kinder: (A) => { A.$('kz-kinder').replaceChildren(); A.setze('kz-wohn', 900); }, 'Alter des Kindes': (A) => A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), ''),
       Wohnkosten: (A) => A.setze('kz-wohn', ''), Einkommen: (A) => { A.setze('kz-b1', ''); A.setze('kz-n1', ''); }
     } }
   };
@@ -220,7 +220,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
   {
     const A = await neu('fk');
     A.$('kz-kinder').replaceChildren(); A.klick(A.$('kz-plus')); await warte(5);
-    A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), 5); A.setze('kz-wohn', 900); A.setze('kz-b1', 1800); A.setze('kz-n1', 1400);
+    A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), 5); A.setze('kz-zahl', '2'); A.setze('kz-wohn', 900); A.setze('kz-b1', 1800); A.setze('kz-n1', 1400);
     // § 11b SGB II mit Kind (Deckel 1.500 €): 100 + 84 + 144 + 50 = 378 €; anzurechnen 1.400 − 378 = 1.022 €
     A.setze('kz-b-eink', 1022);
     const e = A.txt('kz-erg');
@@ -390,7 +390,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
       check(`[fa-jahreswechsel] ${f}: Jahreswerte (minijob2027, estr2027) nur mit Bescheiddatum`, !/minijob2027|estr2027/.test(q) || (mitDatum > 0 && stellen <= 1), [stellen, mitDatum]);
     });
     const vq = fs.readFileSync(path.join(__dirname, '..', 'erweiterungen', 'vorschau.js'), 'utf8');
-    check('[fa-jahreswechsel] vorschau.js: Minijob-Grenze der Vorbelegung nach dem Datum des Bescheids', !/new Date\(\)\.getFullYear\(\) >= 2027/.test(vq) && /jahrB >= 2027/.test(vq));
+    check('[fa-jahreswechsel] vorschau.js: Minijob-Grenze der Vorbelegung nach dem Datum des Bescheids', !/new Date\(\)\.getFullYear\(\) >= 2027/.test(vq) && /wgMjGrenze\(datB\)/.test(vq));
   }
   // [fa-gesamtbewertung] jedes Bescheid-Feld jeder Prüfung geht in die Bewertung ein
   {
