@@ -127,4 +127,5 @@ node test/test-fri-wort.js
 node test/test-sperre-sprache.js
 node test/test-fri-aendern-wirkt.js
 node test/test-runde9.js
-node test/test-runde9-bescheid.js
+node test/test-runde9-bescheid.js 1
+node test/test-runde9-bescheid.js 2

@@ -319,9 +319,10 @@ async function vierte() {
     }
   }
 }
+const teil = +process.argv[2] || 0; // 1: Runden 1 und 2, 2: Runden 3 und 4 (getrennt wegen des Arbeitsspeichers), ohne Angabe alles
 (async () => {
   const f = (o) => G.pruefe({ personen: [Object.assign({ lohnNetto: 250 }, o)], miete: {}, bescheid: {} }, R).erwartet.einkommen;
   ck('[r9-wfbm] Rechenkern: Werkstatt 1/8 der Stufe 1 plus 50 %, sonst 30 %', f({ wfbm: true }) === 89.81 && f({}) === 175, [f({ wfbm: true }), f({})]);
-  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; await lauf(); await zweite(); await dritte(); await vierte(); }
+  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; if (teil !== 2) { await lauf(); await zweite(); } if (teil !== 1) { await dritte(); await vierte(); } }
   ende();
 })().catch((e) => { console.log('FEHLER', e); process.exit(1); });
