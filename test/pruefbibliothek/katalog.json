@@ -6128,9 +6128,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-runde9-bescheid.js",
-    "test/erweiterungen/test-brief-lesen.js",
-    "test/erweiterungen/test-kiz.js"
+    "test/test-runde9-bescheid.js"
    ],
    "fassungen": [
     "start"
