@@ -218,5 +218,8 @@
   "pf.r8.pgUnklar": "Der Pflegegrad im Text ist nicht klar. Im Text stehen: {grade}. Bitte im Bescheid nachsehen und den Pflegegrad selbst eintragen.",
   "pf.r8.karten": "Der neue Brief ist wohl für einen anderen Fall. Die eigenen Texte stehen noch unten. Sie haben aber keinen Haken mehr. Bitte nur ankreuzen, was zu diesem Brief passt.",
   "pf.r8.fremd": "Dieser Brief ist wohl für eine andere Person. Die Versichertennummer oder die Pflegekasse ist anders als beim vorigen Brief. SoLo nimmt deshalb die Einschätzung, den Namen und das Alter der vorigen Person hier nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
-  "pf.r8.dieselbe": "="
+  "pf.r8.dieselbe": "=",
+  "pf.ers.t": "Hier ist schon ein Schreiben gespeichert. Vielleicht ist es für eine andere Person. Mit „Ersetzen“ ist das alte Schreiben weg. Soll es bleiben? Dann „Abbrechen“ wählen. Danach in „Mein Ordner“ einen neuen Vorgang anlegen.",
+  "pf.ers.ja": "=",
+  "pf.ers.nein": "="
 }
