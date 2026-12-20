@@ -66,6 +66,7 @@ const Plz = (function () {
   //  ags: amtlicher Kreisschlüssel (nur Bayern), wenn alle Orte der PLZ im selben Kreis liegen; sonst null
   //  candidates: Orte dieser PLZ. sure = true: alle haben dieselbe Mietenstufe, die App setzt sie selbst.
   //  Sonst fragt die App nach dem Wohnort. alternatives: größere Gemeinden desselben Kreises mit anderer Stufe, falls der Ort ein Ortsteil sein könnte (optionale Auswahl).
+  //  orte: alle Gemeinden dieser Kreise (auch mit gleicher Stufe), um eine gewählte Alternative 2027 wiederzufinden
   //  ab27: true = Mietenstufen ab 1.1.2027 (Anlage zur WoGV in der Fassung der Wohngeldreform, BR-Drs. 738/26; D.stufen27 enthält nur die
   //  Unterschiede); ohne Angabe entscheidet neu27() nach dem heutigen Tag und dem Schalter in src/rules.js (Rules.wg27)
   function neu27(ab27) {
@@ -80,7 +81,7 @@ const Plz = (function () {
     var N = neu27(ab27) && D.stufen27 || null;
     var p = String(plz == null ? '' : plz).replace(/\s/g, '');
     if (!/^\d{5}$/.test(p) || !D.plz[p]) return null;
-    var seen = {}, cands = [], alts = [], seenAlt = {}, states = [];
+    var seen = {}, cands = [], alts = [], seenAlt = {}, states = [], orte = [];
     function add(label, kreis, stufe, ags) {
       var key = label + '|' + kreis + '|' + stufe;
       if (seen[key]) return; seen[key] = 1;
@@ -95,6 +96,7 @@ const Plz = (function () {
       // Ort steht nicht einzeln in der Verordnung (kann Ortsteil einer größeren Gemeinde sein): Gemeinden des Kreises mit anderer Stufe als Alternativen
       if (!e[3] && k) (N && N.kreise[e[1]] || k.g).forEach(function (g) {
         var key = short(g[0]) + '|' + g[1];
+        orte.push({ label: short(g[0]), kreis: k.n, stufe: g[1] });
         if (g[1] !== e[2] && !seenAlt[key]) { seenAlt[key] = 1; alts.push({ label: short(g[0]), kreis: k.n, stufe: g[1] }); }
       });
     });
@@ -102,7 +104,7 @@ const Plz = (function () {
     cands.forEach(function (c) { if (stufen.indexOf(c.stufe) < 0) stufen.push(c.stufe); });
     var sure = stufen.length === 1 && stufen[0] !== null;
     var agsAll = []; cands.forEach(function (c) { if (agsAll.indexOf(c.ags) < 0) agsAll.push(c.ags); });
-    return { plz: p, bl: states.length === 1 ? states[0] : '', states: states, candidates: cands, alternatives: alts, stufe: sure ? stufen[0] : null, sure: sure, ags: agsAll.length === 1 ? agsAll[0] : null };
+    return { plz: p, bl: states.length === 1 ? states[0] : '', states: states, candidates: cands, alternatives: alts, orte: orte, stufe: sure ? stufen[0] : null, sure: sure, ags: agsAll.length === 1 ? agsAll[0] : null };
   }
   // Gespeicherte Mietenstufe aus der Zeit vor 2027 (Vorgang, letzter Stand): Entspricht sie genau der alten Stufe des Orts, gilt ab 2027 die neue.
   // Eine selbst gewählte andere Stufe bleibt. Rückgabe { stufe, pick } oder null (nichts zu ändern). pick: Auswahl „Ort|Kreis|Stufe“ oder ''
@@ -111,6 +113,13 @@ const Plz = (function () {
     var a = lookup(plz, false), n = lookup(plz, true);
     if (!a || !n) return null;
     var key = function (c) { return c.label + '|' + c.kreis + '|' + c.stufe; };
+    // Unter „größere Gemeinde“ gewählter Ort (Prüfrunde 9, A3, Test [r9-ort]): neue Stufe dieses Orts; nicht eindeutig → leer, neu fragen
+    if (pick && a.orte.some(function (c) { return key(c) === pick; }) && !a.candidates.some(function (c) { return key(c) === pick; })) {
+      var teil = pick.split('|'); if (teil[2] !== String(stufe)) return null; // Stufe danach selbst geändert
+      var neu = []; n.orte.forEach(function (c) { if (c.label === teil[0] && c.kreis === teil[1] && neu.indexOf(c.stufe) < 0) neu.push(c.stufe); });
+      var s = neu.length === 1 && neu[0] ? String(neu[0]) : '';
+      return s === String(stufe) ? null : { stufe: s, pick: s ? teil[0] + '|' + teil[1] + '|' + s : '' };
+    }
     var i = -1;
     a.candidates.forEach(function (c, k) { if (pick && key(c) === pick) i = k; });
     var ortA = a.sure ? a.candidates[0] : a.candidates[i]; if (!ortA) return null;
@@ -125,7 +134,7 @@ const Plz = (function () {
   function marke27(plz, pick, ab27) {
     if (!neu27(ab27)) return pick;
     var n = lookup(plz, true);
-    return n && n.candidates.some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === pick; }) ? pick : '27';
+    return n && n.candidates.concat(n.orte).some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === pick; }) ? pick : '27';
   }
   // Mietenstufe bis 31.12.2026 zur heutigen Stufe des Orts (für Wohngeld-Bescheide mit Datum vor 2027: § 41 Abs. 2 WoGG, Fund F3 der
   // Fable-Rechtsprüfung 19.12.2026). '' = nicht sicher bekannt (andere Stufe selbst gewählt oder Ort nicht eindeutig)
@@ -136,6 +145,12 @@ const Plz = (function () {
     if (!a || !n) return '';
     var pass = function (c) { return (n.sure || !pick || c.label + '|' + c.kreis + '|' + c.stufe === pick) && String(c.stufe) === String(stufe); };
     var alt = [];
+    var ort = pick && !n.candidates.some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === pick; }) ? pick.split('|') : null;
+    if (ort && n.orte.some(function (c) { return c.label + '|' + c.kreis + '|' + c.stufe === pick; })) { // Ort unter „größere Gemeinde“ gewählt
+      if (ort[2] !== String(stufe)) return '';
+      a.orte.forEach(function (c) { if (c.label === ort[0] && c.kreis === ort[1] && alt.indexOf(c.stufe) < 0) alt.push(c.stufe); });
+      return alt.length === 1 && alt[0] ? String(alt[0]) : '';
+    }
     n.candidates.filter(pass).forEach(function (c) { a.candidates.forEach(function (d) { if (d.label === c.label && d.kreis === c.kreis && alt.indexOf(d.stufe) < 0) alt.push(d.stufe); }); });
     return alt.length === 1 && alt[0] ? String(alt[0]) : '';
   }

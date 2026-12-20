@@ -169,9 +169,9 @@ const Widerspruch = (function () {
   // b = { art, bescheidDatum, heute, posten: [{ name, bescheid, erwartet, recht, eigen }], alle: [gleiche Form], grenzen, eur: (x) => Text }
   function beratungsliste(b) {
     const was = { pflege: 'Pflegegrad', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', gsa: 'Grundsicherung im Alter und bei Erwerbsminderung', sgb2: 'Grundsicherungsgeld (Jobcenter)' }[b.art] || 'Bescheid';
-    const wert = (x) => (x == null ? 'nicht eingetragen' : b.eur(x));
+    const wert = (x, p) => (x == null ? 'nicht eingetragen' : p && p.anzahl ? String(x) : b.eur(x));
     // eigen: Vergleich mit der eigenen Angabe (Miete, Heizung, Wohnkosten), nicht mit einer Rechnung (Prozesstest 13.12.2026)
-    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid)}, ${p.eigen ? 'meine Angabe ' + wert(p.erwartet) : 'allgemeine Rechnung ' + (p.erwartetAlt != null ? wert(p.erwartet) + ' oder ' + wert(p.erwartetAlt) : wert(p.erwartet))}${p.recht ? ` (${p.recht})` : ''}`;
+    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid, p)}, ${p.eigen ? 'meine Angabe ' + wert(p.erwartet, p) : 'allgemeine Rechnung ' + (p.erwartetAlt != null ? wert(p.erwartet) + ' oder ' + wert(p.erwartetAlt) : wert(p.erwartet))}${p.recht ? ` (${p.recht})` : ''}`;
     const z = ['Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung', '', `Bescheid: ${was}, vom ${de(b.bescheidDatum)}`, `Erstellt mit SoLo am ${de(b.heute)}`, ''];
     if ((b.posten || []).length) { z.push('An diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:', ''); b.posten.forEach((p, i) => z.push(zeile(p, i))); }
     else z.push('SoLo hat keine Abweichung von der allgemeinen Rechnung gefunden.');

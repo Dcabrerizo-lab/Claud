@@ -305,6 +305,13 @@
   "pf.r8.karten": "Scrisoarea nouă aparține probabil altui caz. Textele scrise sunt încă mai jos, dar nebifate. Trebuie bifat numai ce se potrivește cu această scrisoare.",
   "pf.r8.fremd": "Scrisoarea aparține probabil altei persoane: numărul de asigurat sau Pflegekasse diferă de scrisoarea anterioară. De aceea, evaluarea, numele și vârsta persoanei anterioare nu sunt folosite aici. Pentru altă persoană, cel mai bine se creează un caz nou în „Mein Ordner”.",
   "pf.r8.dieselbe": "Este aceeași persoană",
+  "bp.fremd": "Scrisoarea aparține probabil altei persoane: numele sau numărul diferă de cele de până acum. De aceea, SoLo nu folosește aici numele salvat, adresa și datele din test. Pentru altă persoană, cel mai bine se creează un caz nou în „Mein Ordner”.",
+  "bp.fremd.ok": "Scrisoarea aparține aceleiași gospodării",
+  "bp.wsb.frage": "Înainte de această decizie s-a depus deja o contestație (Widerspruch). Este această scrisoare răspunsul la contestație (Widerspruchsbescheid)? De asta depinde ce este posibil acum.",
+  "bp.wsb.ja": "Da, este Widerspruchsbescheid",
+  "bp.wsb.nein": "Nu, altă decizie",
+  "pb.frage.wgpers": "Primește deja cineva din gospodărie Grundsicherungsgeld, ajutor social (Sozialhilfe) sau o prestație asemănătoare? Această persoană nu se ia în calcul la alocația pentru locuință (Wohngeld) (§ 7 WoGG).",
+  "pb.frage.gemischt": "Primește o persoană bani de la Jobcenter și cealaltă de la Sozialamt? Atunci în decizie apare doar partea unei persoane. SoLo nu recalculează acest lucru. Un centru de consiliere îl poate verifica.",
   "pf.ers.t": "În acest caz este deja salvată o scrisoare, poate pentru altă persoană. Cu „Înlocuiește” se pierde. Trebuie păstrată? Atunci alege „Anulează” și creează un caz nou în „Mein Ordner”.",
   "pf.ers.ja": "Înlocuiește",
   "pf.ers.nein": "Anulează"

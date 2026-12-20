@@ -63,6 +63,16 @@ const BescheidSGB2 = (function () {
     res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.jahrUnsicher = true;
     return res;
   }
+  // Paar, eine Person bekommt Grundsicherungsgeld (Jobcenter), die andere Grundsicherung (Sozialamt): Jeder Bescheid enthält nur den Anteil einer
+  // Person (§ 7 Abs. 1 und 3, § 19 Abs. 1 SGB II; § 41 SGB XII; siehe src/rules.js ggeld.gemischt). Erkennbar am Regelbedarf des Bescheids (genau ein
+  // Partner-Satz weniger) oder, ohne Regelbedarf, am Check. Dann nie ein sicheres „zu wenig“, kein Grund (Prüfrunde 9, B6). Test [r9-gemischt]
+  function gemischtVorbehalt(res, e, erwZahl, regel, partner) {
+    const b = e.bescheid || {}, ohne = b.regel == null || b.regel === '';
+    if (erwZahl !== 2 || !(ohne ? e.gemischt : Math.abs(regel - partner - +b.regel) <= TOL)) return res;
+    res.posten.forEach((p) => { if (p.wirkung !== 'passt') Object.assign(p, { wirkung: 'pruefen', grund: null, tKey: null, frageRs: 'gemischt', fragen: ['Bekommt eine Person Grundsicherungsgeld vom Jobcenter und die andere Grundsicherung vom Sozialamt? Dann enthält der Bescheid nur den Anteil einer Person; SoLo rechnet das nicht nach.'] }); });
+    res.zuWenigImMonat = 0; res.gruende = []; res.gemischt = true;
+    return res;
+  }
   function pruefe(e, Rules) {
     const R = Rules.RULES;
     const ps = (e.personen || []).filter(Boolean);
@@ -258,7 +268,7 @@ const BescheidSGB2 = (function () {
         sofortzuschlagMoeglich: !mitSZ && Math.abs(erwartetZahl - ib) > TOL ? sofortzuschlag : 0 };
     }
     res.grenzen = 'Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).';
-    return zeitVorbehalt(res, e.datum);
+    return zeitVorbehalt(gemischtVorbehalt(res, e, erw.length, regel, R.regelbedarf.partner), e.datum);
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

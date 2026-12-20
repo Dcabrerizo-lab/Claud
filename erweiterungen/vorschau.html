@@ -419,6 +419,7 @@
       </fieldset>
       <fieldset><legend>Das steht in deinem Bescheid (Monat)</legend>
         <div class="grid2">
+          <div><label for="wg-b-n">Personen im Haushalt laut Bescheid</label><input type="number" id="wg-b-n" min="1" max="20" step="1" inputmode="numeric"></div>
           <div><label for="wg-b-kalt">Miete ohne Heizung (Bruttokaltmiete) im Bescheid</label><input type="number" id="wg-b-kalt" step="0.01" inputmode="decimal"></div>
           <div><label for="wg-b-miete">Zu berücksichtigende Miete</label><input type="number" id="wg-b-miete" step="0.01" inputmode="decimal"></div>
           <div><label for="wg-b-eink">Gesamteinkommen</label><input type="number" id="wg-b-eink" step="0.01" inputmode="decimal"></div>
@@ -467,7 +468,7 @@
       <fieldset><legend>Eltern (Monat)</legend>
         <p class="small muted pp-eigen-hinweis">Trag hier ein, was du wirklich zahlst (Mietvertrag, Abrechnung). Die Beträge aus dem Bescheid gehören weiter unten hin.</p>
         <div class="grid2">
-          <div><label for="kz-zahl">Eltern im Haushalt</label><select id="kz-zahl"><option value="1">ein Elternteil (alleinerziehend)</option><option value="2" selected>zwei Eltern</option></select></div>
+          <div><label for="kz-zahl">Eltern im Haushalt</label><select id="kz-zahl"><option value="" selected>Bitte wählen</option><option value="1">ein Elternteil (alleinerziehend)</option><option value="2">zwei Eltern</option></select></div>
           <div><label for="kz-wohn">Miete mit Heizung</label><input type="number" id="kz-wohn" min="0" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-b1">Lohn brutto Elternteil 1</label><input type="number" id="kz-b1" min="0" step="0.01" inputmode="decimal"></div>
           <div><label for="kz-n1">Lohn netto Elternteil 1</label><input type="number" id="kz-n1" min="0" step="0.01" inputmode="decimal"></div>

@@ -126,3 +126,4 @@ node test/test-recht-27.js
 node test/test-fri-wort.js
 node test/test-sperre-sprache.js
 node test/test-fri-aendern-wirkt.js
+node test/test-runde9.js

@@ -2764,9 +2764,10 @@ const Rules = (function () {
     if (h.selbst) return mk(id, 'vielleicht', 'vielleicht', [['alg1.selbst'], melden]);
     if (!h.algZeit) return mk(id, 'vielleicht', 'vielleicht', [['alg1.zeit'], melden]);
     // Minijob ist arbeitslosenversicherungsfrei (§ 27 Abs. 2 SGB III): zählt nicht für den Anspruch
-    if (h.lohnVorher > 0 && h.lohnVorher <= h.minijob) return mk(id, 'vielleicht', 'vielleicht', [['alg1.minijob', { mini: eur(h.minijob) }], melden]);
+    if (h.lohnVorher > 0 && h.lohnVorher <= R.minijob) return mk(id, 'vielleicht', 'vielleicht', [['alg1.minijob', { mini: eur(h.minijob) }], melden]);
+    const zwischen = h.lohnVorher > 0 && h.lohnVorher <= h.minijob; // siehe miniUebergang
     const p = h.children > 0 ? R.alg.satzKind : R.alg.satz;
-    const tx = [['alg1.ja', { p: Math.round(p * 100) }]];
+    const tx = (zwischen ? [miniUebergang(h)] : []).concat([['alg1.ja', { p: Math.round(p * 100) }]]);
     // Paar: Das Alter gilt der ältesten Person; die arbeitslose Person kann jünger sein und eine kürzere Dauer haben
     // (§ 147 Abs. 2 SGB III, https://www.gesetze-im-internet.de/sgb_3/__147.html, Abruf 24.11.2026). Vom Alter hängt die Dauer erst ab
     // 30 Versicherungsmonaten ab (15, 18, 24 Monate ab 50, 55, 58 Jahren); darunter (6, 8, 10, 12 Monate) gilt sie für jedes Alter.
@@ -2777,7 +2778,8 @@ const Rules = (function () {
       tx.push(['alg1.dauer', { m: row[2] }]);
     } else tx.push(['alg1.dauerMin']);
     if (h.lohnVorher > 0) {
-      const b = Math.min(h.lohnVorher, sv27(h.heute) ? R.alg.bbg2027 : R.alg.bbg);
+      // Früherer Lohn (Prüfrunde 9, A4): ab 2027 kann er aus 2026 oder 2027 sein. Untere Grenze mit der Beitragsbemessungsgrenze 2026, obere mit 2027
+      const b = Math.min(h.lohnVorher, R.alg.bbg), bHi = Math.min(h.lohnVorher, sv27(h.heute) ? R.alg.bbg2027 : R.alg.bbg);
       // § 153 Abs. 1 SGB III (https://www.gesetze-im-internet.de/sgb_3/__153.html, Abruf 21.11.2026): Leistungsentgelt = Brutto minus
       // Sozialversicherungspauschale 20 % minus Lohnsteuer und Soli. Merkblatt 1 für Arbeitslose (BA), Abschnitt 4: Bemessungsentgelt 80 € am Tag
       // (das sind 2.433,33 € Monatslohn), Steuerklasse III, Kind -> 42,88 € am Tag (1.286,40 € im Monat); muss in der Spanne liegen
@@ -2794,15 +2796,18 @@ const Rules = (function () {
       // Monatslohn liegt das Arbeitslosengeld deshalb rund 1,4 % unter der Rechnung mit dem Monatslohn (4.500 €, Steuerklasse V: 1.468,50 €
       // statt 1.486 €; die untere Grenze 1.480 € lag darüber). Darum rechnet die App mit Tagesentgelt x 30.
       // gesetze-im-internet.de/sgb_3/__151.html, __153.html, __154.html, estg/__39b.html, estg/__32a.html, Abruf 02.12.2026.
-      const bm = Math.round(b * 12 / 365 * 100) / 100 * 30;
-      const le = (stkl) => { const t = lohnsteuerMonat(bm, { stkl, heute: h.heute }); return Math.max(0, bm * (1 - R.alg.svPausch) - t.lst - t.soli); };
-      const lo = Math.floor(le(5) * p / 10) * 10, hi = Math.ceil(le(3) * p / 10) * 10;
+      const tag = (x) => Math.round(x * 12 / 365 * 100) / 100 * 30;
+      const le = (stkl, bm) => { const t = lohnsteuerMonat(bm, { stkl, heute: h.heute }); return Math.max(0, bm * (1 - R.alg.svPausch) - t.lst - t.soli); };
+      const lo = Math.floor(le(5, tag(b)) * p / 10) * 10, hi = Math.ceil(le(3, tag(bHi)) * p / 10) * 10;
       tx.push(lo >= hi ? ['schaetz.eins', { a: eur(hi) }] : ['schaetz.spanne', { a: eur(lo), b: eur(hi) }]);
     }
     // Sperrzeit bei eigener Kündigung oder Aufhebungsvertrag (§ 159 SGB III); Nebeneinkommen 165 € frei (§ 155 SGB III)
     tx.push(['alg1.sperrzeit', { wochen: R.alg.sperrWochen }], ['alg1.neben', { frei: eur(R.alg.nebenFrei) }], melden);
-    return mk(id, 'ja', 'ja', tx);
+    return mk(id, zwischen ? 'vielleicht' : 'ja', zwischen ? 'vielleicht' : 'ja', tx);
   }
+  // Früherer Lohn zwischen der Minijob-Grenze 2026 und der von 2027 (Prüfrunde 9, A4, Fehlerart „Wert nach heute statt nach Zeitraum“): 2026 war er
+  // versicherungspflichtig, 2027 ist er ein Minijob. Der Check fragt nicht, aus welchem Jahr der Lohn ist → „möglich“ mit beiden Grenzen. Test [r9-lohnvorher]
+  function miniUebergang(h) { return ['mini.uebergang', { alt: eur(R.minijob), mini: eur(h.minijob) }]; }
 
   // Krankengeld (§§ 44 ff. SGB V)
   // Ab 1.1.2027 (GKV-Beitragssatzstabilisierungsgesetz vom 24.7.2026, BGBl. 2026 I Nr. 228, Art. 1 Nr. 18 b, 20, 21, in Kraft nach Art. 8 Abs. 2):
@@ -2818,8 +2823,9 @@ const Rules = (function () {
     // Selbstständige: Krankengeld nur mit Wahlerklärung oder Wahltarif der Krankenkasse (§ 44 Abs. 2 Nr. 2, § 53 Abs. 6 SGB V)
     if (h.selbst) return mk(id, 'vielleicht', 'vielleicht', [['krank.selbst'], ['krank.78']]);
     // Minijob (bis zur Minijob-Grenze): nicht krankenversichert über die Arbeit, daher kein Krankengeld (§ 7 SGB V, § 44 SGB V)
-    if (h.lohnVorher > 0 && h.lohnVorher <= h.minijob) return mk(id, 'nein', 'vorausFehlt', [['krank.minijob', { mini: eur(h.minijob) }]]);
-    const tx = [[h.krankWochen === 'unter6' ? 'krank.lfz' : 'krank.ja']];
+    if (h.lohnVorher > 0 && h.lohnVorher <= R.minijob) return mk(id, 'nein', 'vorausFehlt', [['krank.minijob', { mini: eur(h.minijob) }]]);
+    const zwischen = h.lohnVorher > 0 && h.lohnVorher <= h.minijob; // siehe miniUebergang
+    const tx = (zwischen ? [miniUebergang(h)] : []).concat([[h.krankWochen === 'unter6' ? 'krank.lfz' : 'krank.ja']]);
     // Rente: Vollrente wegen Alters oder Rente wegen voller Erwerbsminderung beendet den Anspruch auf Krankengeld (§ 50 Abs. 1 Satz 1 Nr. 1
     // SGB V); Teilrente wegen Alters oder Rente wegen teilweiser Erwerbsminderung kürzen es, wenn sie nach Beginn der Arbeitsunfähigkeit
     // beginnen (§ 50 Abs. 2 SGB V; https://www.gesetze-im-internet.de/sgb_5/__50.html, Abruf 20.11.2026). Welche Rente es ist, fragt die
@@ -2828,15 +2834,16 @@ const Rules = (function () {
     if (rente) tx.unshift([h.heute >= 2027 ? 'krank.rente27' : 'krank.rente']);
     if (h.heute >= 2027) tx.push(['krank.ende27']);
     if (h.lohnVorher > 0) {
-      const b = Math.min(h.lohnVorher, sv27(h.heute) ? R.krank.bbg2027 : R.krank.bbg);
+      // Untere Grenze der Spanne mit der Beitragsbemessungsgrenze 2026, obere mit 2027: Beginn der Krankheit ist nicht bekannt (Prüfrunde 9, A4)
+      const b = Math.min(h.lohnVorher, R.krank.bbg), bHi = Math.min(h.lohnVorher, sv27(h.heute) ? R.krank.bbg2027 : R.krank.bbg);
       // Netto grob 60-72 % des Bruttos; Krankengeld = min(70 % brutto, 90 % netto), abzüglich der Beiträge
-      const kgv = (q) => r10(Math.min(R.krank.satz * b, R.krank.nettoMax * b * q) * (1 - R.krank.abzug));
+      const kgv = (q, x) => r10(Math.min(R.krank.satz * x, R.krank.nettoMax * x * q) * (1 - R.krank.abzug));
       // Krankengeld rechnet mit dem echten Netto (§ 47 Abs. 1 SGB V): obere Grenze mindestens das Netto in Steuerklasse III (nettoLohn)
-      const q = nettoSpanne(b, nettoLohn(b, { stkl: 3, heute: h.heute }).netto);
-      tx.push(['schaetz.spanne', { a: eur(kgv(q[0])), b: eur(kgv(q[1])) }]);
+      const spanne = (x) => nettoSpanne(x, nettoLohn(x, { stkl: 3, heute: h.heute }).netto);
+      tx.push(['schaetz.spanne', { a: eur(kgv(spanne(b)[0], b)), b: eur(kgv(spanne(bHi)[1], bHi)) }]);
     }
     tx.push(['krank.78']);
-    const sicher = h.krankWochen !== 'unter6' && !rente;
+    const sicher = h.krankWochen !== 'unter6' && !rente && !zwischen;
     return mk(id, sicher ? 'ja' : 'vielleicht', sicher ? 'ja' : 'vielleicht', tx);
   }
 

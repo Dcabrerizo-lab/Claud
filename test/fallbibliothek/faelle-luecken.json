@@ -179,7 +179,7 @@
   {
    "id": "F402",
    "kategorie": "Jahreswechsel",
-   "titel": "Januar 2027: vorher 620 € ist ein Minijob (Grenze 633 €)",
+   "titel": "Januar 2027: vorher 620 €, Grenze 2026 603 €, 2027 633 €: möglich mit beiden Grenzen",
    "grenzfall": true,
    "grenze": "Minijob-Grenze 2027 (633 €)",
    "seite": "unter",
@@ -187,7 +187,7 @@
    "pruefFeld": "eingaben.lohnVorher",
    "schritt": 20,
    "schrittGrund": "Gegenstück zu F403 mit demselben Lohn: zeigt die Umstellung 603 → 633 € am Jahreswechsel",
-   "beschreibung": "Arbeitslos, 34 Jahre, 12 Monate gearbeitet mit 620 € im Monat. Rechentag Mitte Januar 2027: Minijob-Grenze 633 € (Deutsche Rentenversicherung), 620 € war also geringfügig und arbeitslosenversicherungsfrei (§ 27 Abs. 2 SGB III): kein sicherer Anspruch, „möglich“, Hinweis auf den Minijob mit 633 €.",
+   "beschreibung": "Arbeitslos, 34 Jahre, 12 Monate gearbeitet mit 620 € im Monat. Rechentag Mitte Januar 2027: Minijob-Grenze 633 € (Deutsche Rentenversicherung), bis Dezember 2026 603 €. Der frühere Lohn stammt im Januar meist aus 2026 (versicherungspflichtig), kann aber aus 2027 sein (§ 27 Abs. 2 SGB III): „möglich“ mit beiden Grenzen (Prüfrunde 9).",
    "rechentag": 2027.05,
    "schalter": {
     "svrg2027": true
@@ -210,17 +210,17 @@
     "alg1": {
      "einstufung": "möglich",
      "mitText": [
-      "alg1.minijob"
+      "mini.uebergang"
      ],
      "werte": [
       {
-       "text": "alg1.minijob",
+       "text": "mini.uebergang",
        "feld": "mini",
        "soll": 633
       }
      ],
      "ohneText": [
-      "alg1.dauer"
+      "alg1.minijob"
      ]
     }
    },

@@ -886,6 +886,7 @@
   "t.kgBeh.hoch": "Venitul propriu este clar peste suma scutită ({gfb} pe an) și suma forfetară. Atunci persoana se poate de obicei întreține singură, Kindergeld probabil nu se acordă.",
   "t.ggeld.gemischt": "Dacă o persoană a atins vârsta standard de pensionare sau are incapacitate permanentă totală de muncă, pentru ea este competent Sozialamt (Grundsicherung). Dacă cealaltă persoană poate lucra, ea aparține de Jobcenter, la fel și copiii din gospodărie, dacă există (gospodărie mixtă). Dacă incapacitatea totală de muncă nu este permanentă, și această persoană poate aparține de Jobcenter. Cere verificarea ambelor.",
   "t.krank.minijob": "Un minijob (până la {mini} pe lună) nu include asigurare de sănătate prin muncă. Din el nu există Krankengeld.",
+  "t.mini.uebergang": "Limita pentru minijob: până în decembrie 2026 {alt}, din ianuarie 2027 {mini} pe lună. Contează limita din perioada din care provine salariul.",
   "t.alg1.minijob": "Un minijob (până la {mini} pe lună) nu este asigurat pentru șomaj și nu contează pentru ajutorul de șomaj. Pot conta locuri de muncă anterioare cu salariu mai mare.",
   "alt.hinweis": "Atenție: regulile acestei versiuni sunt valabile la {stand}. Pentru 2027 a fost inclusă doar o parte din modificări. Verifică sumele la instituția competentă. Te rugăm să actualizezi aplicația.",
   "cb.teilhabe": "Primește din cauza dizabilității ajutor pentru școală, formare sau pregătire profesională (de ex. Berufsbildungswerk, însoțitor școlar). Nu: atelier.",

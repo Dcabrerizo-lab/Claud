@@ -435,7 +435,7 @@
       s2.innerHTML = '<option value="">' + esc(t('plz.choose')) + '</option>' + r.alternatives.map(function (c, i) { return '<option value="' + i + '">' + esc(t('plz.cand', { label: c.label, kreis: c.kreis, stufe: Rules.roman(c.stufe) })) + '</option>'; }).join('');
       s2.addEventListener('change', function () {
         var c = r.alternatives[Number(s2.value)];
-        if (c) { state.mietstufe = String(c.stufe); $('mietstufe').value = String(c.stufe); touched(); }
+        if (c) { state.mietstufe = String(c.stufe); state.plzPick = c.label + '|' + c.kreis + '|' + c.stufe; $('mietstufe').value = String(c.stufe); touched(); } // Ort merken: 2027 gilt dessen neue Stufe (Prüfrunde 9, A3, Test [r9-ort])
       });
       d.appendChild(s2); out.appendChild(d);
     };
@@ -579,7 +579,7 @@
     var mitBrutto = art === 'lohn' || art === 'rente' || art === 'selbst';
     var nn = leer(n) ? '' : Number(n), bb = mitBrutto ? (leer(b) ? '' : Number(b)) : nn, geschaetzt = false;
     if (mitBrutto && bb === '' && nn !== '' && nn > 0) {
-      bb = Math.round(art === 'rente' ? Rules.bruttoAusNettoRente(nn, { kinder: kinderZahl(), heute: heuteJahr() }) : art === 'lohn' ? Rules.bruttoAusNetto(nn, lohnOpts(i)) : nn <= Rules.RULES.minijob ? nn : nn / 0.7); geschaetzt = true;
+      bb = Math.round(art === 'rente' ? Rules.bruttoAusNettoRente(nn, { kinder: kinderZahl(), heute: heuteJahr() }) : art === 'lohn' ? Rules.bruttoAusNetto(nn, lohnOpts(i)) : nn <= (heuteJahr() >= 2027 && Rules.RULES.minijob2027 ? Rules.RULES.minijob2027 : Rules.RULES.minijob) ? nn : nn / 0.7); geschaetzt = true;
     }
     return { gesetzt: true, b: bb, n: nn, arbeit: art === 'lohn' || art === 'selbst', art: art, geschaetzt: geschaetzt };
   }
@@ -1276,7 +1276,7 @@
       var br = plug('Browser');
       if (a && br && /^https?:/i.test(a.getAttribute('href'))) { e.preventDefault(); br.open({ url: a.href }).catch(function () {}); }
     });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); else if (jahrNeu()) { render(); if (aktAnsicht === 'pflegestart') puRender(false); else if (aktAnsicht === 'pflegeinfo') pflegeInfoBauen(); } });
     window.addEventListener('pagehide', flush);
     var ap = plug('App');
     if (ap) {
@@ -1734,7 +1734,11 @@
     var ags = aktAgs();
     return Beratung.html({ t: tL, esc: esc, ags: ags, bayern: !!ags && ags.indexOf('09') === 0, plz: /^\d{5}$/.test(String(state.plz || '')), rs: !beratung && !!window.Klient });
   }
+  // App bleibt über Silvester offen (Prüfrunde 9, A6, Test [r9-silvester]): Mietenstufe des Orts umstellen, sonst neue Regeln mit alter Stufe
+  var plzJahr = new Date().getFullYear();
+  function jahrNeu() { var j = new Date().getFullYear(); if (j === plzJahr) return false; plzJahr = j; plzUpdate(false); return true; }
   function render() {
+    jahrNeu();
     syncEinkommen(); folgefragen(); ekFelder(); weitereWarnungen();
     if ($('clearLink') && window.Schritte && (!Schritte.weg() || Schritte.kurz())) $('clearLink').hidden = !started; // Startwahl: „Angaben löschen“ erst mit Angaben
     rsAusblenden();
@@ -3762,7 +3766,7 @@
   };
   // ----- Netto-Helfer: Steuerklasse und Kirchensteuer mit großen Knöpfen wählen, Netto nach Programmablaufplan ausrechnen -----
   function lohnOpts(i) {
-    var o = Rules.lohnAnnahmen({ adults: state.adults, kids: hhZ().kids, young: hhZ().young, zweiVerdiener: state.adults === 2 && state.ek1Art === 'lohn' && state.ek2Art === 'lohn', land: state.bundesland, hhAndere: state.hhAndere === 'wg' || state.hhAndere === 'verwandte' ? state.hhAndere : '' }, i);
+    var o = Rules.lohnAnnahmen({ adults: state.adults, kids: hhZ().kids, young: hhZ().young, zweiVerdiener: state.adults === 2 && state.ek1Art === 'lohn' && state.ek2Art === 'lohn', land: state.bundesland, hhAndere: state.hhAndere === 'wg' || state.hhAndere === 'verwandte' ? state.hhAndere : '', heute: heuteJahr() }, i); // heute: Beiträge, Steuer und Minijob-Grenze des laufenden Jahres wie im Check (Prüfrunde 9, A2, Test [r9-netto])
     if ([1, 2, 3, 4, 5, 6].indexOf(Number(state['stkl' + i])) >= 0) o.stkl = Number(state['stkl' + i]);
     o.kirche = state['kirche' + i] ? (state.bundesland === 'BY' || state.bundesland === 'BW' ? 0.08 : 0.09) : 0;
     return o;
@@ -5582,7 +5586,7 @@
   // Beratungsbesuch: § 37 Abs. 3 Satz 1 SGB XI (gesetze-im-internet.de, abgerufen 20.11.2026): Pflegegrad 2–5 halbjährlich Pflicht, 4 und 5 auf Wunsch vierteljährlich
   function pflegeInfoBauen() {
     var R = Rules.RULES, box = $('pflegeInfo');
-    var sk = lang + (lang === 'de' && einfachSprache ? '+einfach' : ''); // Sprache und Schalter „Einfache Sprache“
+    var sk = lang + (lang === 'de' && einfachSprache ? '+einfach' : '') + (Rules.pf27() ? '+27' : ''); // Sprache, Schalter „Einfache Sprache“, Werte ab 2027 (App über Silvester offen)
     if (box.children.length && box.getAttribute('data-sprache') === sk) return; // nach einem Sprach- oder Schalterwechsel neu bauen
     box.textContent = ''; box.setAttribute('data-sprache', sk);
     var el = function (tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -5950,7 +5954,10 @@
     var mitKind = nK + (state.young || 0) > 0;
     var weitere = { unterhaltKind: mitKind ? zahlOderLeer(state.unterhalt) : '', waisen: mitKind ? zahlOderLeer(state.waisen) : '', kindEink: mitKind ? zahlOderLeer(state.kindEink) : '',
       kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0) };
-    return { erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', stufeAlt: Plz.available() ? Plz.stufeAlt(state.plz, state.plzPick, state.mietstufe) : '', alleinerziehend: state.adults === 1 && nK > 0, weitere: weitere };
+    // gemischt: Paar, eine Person beim Jobcenter und eine beim Sozialamt möglich (Karte Grundsicherungsgeld, src/rules.js ggeld.gemischt)
+    var gem = state.adults === 2 && !!lastOut && lastOut.results.some(function (x) { return x.id === 'ggeld' && x.tx.some(function (y) { return y[0] === 'ggeld.gemischt'; }); });
+    // check: false = noch kein Check ausgefüllt; dann keine Personenzahl vorgeben (sonst stünde „1 Person“ als eigene Angabe da)
+    return { check: !!started, gemischt: gem, erwachsene: erw, kinder: kinder, miete: kalt, warm: warm, heiz: kalt !== '' ? heiz : '', stufe: state.mietstufe || '', stufeAlt: Plz.available() ? Plz.stufeAlt(state.plz, state.plzPick, state.mietstufe) : '', alleinerziehend: state.adults === 1 && nK > 0, weitere: weitere };
   }
   // Alter von Person 1 für § 11b Abs. 2b SGB II (Prüfrunde 5 F6, 15.12.2026). Mit Geburtsdatum (Angaben zur Person, gleiches Jahr wie im Check) genau
   // am heutigen Tag; offen, wenn der 25. Geburtstag in den nächsten 12 Monaten liegt (Bewilligungszeitraum). Nur Geburtsjahr: 24 oder 25 Jahre
@@ -6065,7 +6072,7 @@
         else if (BriefLesen.bescheidMerkmale(text) && window.PruefpaketFrist) window.PruefpaketFrist.monat($('elErg'), { datum: r.datum, stelle: 'pk', text: text });
         return;
       }
-      var n = window.PruefpaketLesen ? window.PruefpaketLesen.fuelle(abs, r, haushalt(), elQuelle) : 0;
+      var n = window.PruefpaketLesen ? window.PruefpaketLesen.fuelle(abs, r, haushalt(), Object.assign({}, elQuelle, { text: text })) : 0; // text: Name im Anschriftenfeld (andere Person?)
       briefFormular();
       elNachricht(n ? t('el.erkannt', { titel: ppEin(r.titel), n: String(n) }) : t('el.keineWerte', { titel: ppEin(r.titel) }), true);
       return;
@@ -6287,7 +6294,7 @@
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
-      bescheid: function (art, datum) { oeffneVon('briefe', false); briefOeffnen(art); if (datum && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum); }
+      bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
     });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.
@@ -6360,6 +6367,8 @@
       var d = lies('lotse.state'), hk = lies('lotse.haken');
       state = Object.assign(blankState(), d && d.s ? migriereEinkommen(migriereFragen(JSON.parse(JSON.stringify(d.s)))) : {}); state.bezug = d && d.s && d.s.bezug || {};
       if (window.Weitergabe) state = Weitergabe.stateKappen(state).s; // wie stateLaden ([wg-kappen]): der andere Vorgang kann vor den Wertgrenzen importiert sein
+      // Vorgang von vor 2027, noch nicht geöffnet: Mietenstufe wie in plzUpdate umstellen, sonst neue Regeln mit alter Stufe (Zusatzrunde 9, Test [r9-klient])
+      var um = Plz.available() ? Plz.umstellen27(String(state.plz || ''), state.plzPick, state.mietstufe) : null; if (um) { state.mietstufe = um.stufe; state.plzPick = um.pick; }
       person = Object.assign({ name: '', geb: '', strasse: '', ort: '', tel: '' }, d && d.p || {});
       haken = hk && typeof hk === 'object' ? hk : {};
       lastOut = d && d.s ? Rules.evaluate(state) : null;
@@ -6635,7 +6644,9 @@
     if (schreibenUhr) clearTimeout(schreibenUhr);
     schreibenUhr = null;
     if (!tresor || !tresor.bereit() || !window.Weitergabe) return;
-    var neu = SCHREIBEN_FELD.map(function (a) { var e = $(a + '-wid-text'); return e && !e.hidden && String(e.value || '').trim() ? { art: a, text: String(e.value).replace(/\r\n?/g, '\n').slice(0, 20000) } : null; }).filter(Boolean);
+    // Brief einer anderen Person offen: ihr Schreiben kommt nicht in diesen Vorgang, sonst ginge es mit der Weitergabe mit (Zusatzrunde 9, Test [r9-person])
+    var nichtVon = function (a) { return !!(window.PruefpaketLesen && window.PruefpaketLesen.fremd && window.PruefpaketLesen.fremd(a)); };
+    var neu = SCHREIBEN_FELD.map(function (a) { var e = $(a + '-wid-text'); return e && !e.hidden && !nichtVon(a) && String(e.value || '').trim() ? { art: a, text: String(e.value).replace(/\r\n?/g, '\n').slice(0, 20000) } : null; }).filter(Boolean);
     if (!neu.length) return;
     var sig = String((tresor.aktiv() || {}).id) + JSON.stringify(neu); if (sig === schreibenLetzt) return; // je Vorgang
     var alt = null; Store.get('lotse.schreiben', function (v) { try { alt = v ? JSON.parse(v) : null; } catch (e) { alt = null; } });
