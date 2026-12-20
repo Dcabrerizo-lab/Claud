@@ -201,7 +201,20 @@ async function person(profi) {
     const falsch = [], pruef = async (ich, text, soll) => { const s = await app(JETZT); s.setze('p-name', ich); s.w.PruefpaketLesen.fuelle('wg', { felder: { 'wg-b-wg': 200 } }, null, { text }); if (!!s.$('wg-fremd') !== soll) falsch.push([ich, text.split('\n').slice(0, 6).join(' / ')]); };
     for (const [ich, z, an] of gleich) { await pruef(ich, kopf(z, an), false); }
     for (const [ich, z, an] of anders) { await pruef(ich, kopf(z, an), true); }
-    for (const a of AMT) { const b = a + '\nDr.-Külz-Ring 19\n01067 Dresden\n'; await pruef('Maria Beispiel', b + kopf(['Frau', 'Maria Beispiel'], 'Frau Beispiel'), false); await pruef('Maria Beispiel', b + kopf(['Herrn', 'Jonas Muster'], 'r Herr Muster'), true); await pruef('Maria Beispiel', b + 'Sehr geehrte Damen und Herren,', false); }
+    for (const a of AMT) { const b = a + '\nDr.-Külz-Ring 19\n01067 Dresden\n'; await pruef('Maria Beispiel', b + kopf(['Frau', 'Maria Beispiel'], 'Frau Beispiel'), false); await pruef('Maria Beispiel', b + kopf(['Herrn', 'Jonas Muster'], 'r Herr Muster'), true); if (a !== 'Musterland Nord') await pruef('Maria Beispiel', b + 'Sehr geehrte Damen und Herren,', false); } // unbekannter Kopf ohne eigenen Namen: lieber nachfragen
+    const ich = 'Maria Beispiel', SCHMIDT = 'Auskunft erteilt\nFrau Schmidt\nLindenstraße 3\n90402 Nürnberg\n', dh = ' Damen und Herren';
+    await pruef(ich, kopf(['Jonas Muster'], dh), true); await pruef(ich, kopf(['Jonas Muster'], dh).replace(/Sehr geehrte Damen und Herren/, 'Guten Tag Jonas Muster'), true); await pruef(ich, kopf(['Maria Beispiel'], dh), false);
+    await pruef(ich, SCHMIDT + kopf(['Frau', 'Maria Beispiel'], 'Frau Beispiel'), false); await pruef(ich, SCHMIDT + kopf(['Maria Beispiel'], dh), false); await pruef(ich, SCHMIDT + kopf(['Herrn', 'Jonas Muster'], 'r Herr Muster'), true); await pruef(ich, SCHMIDT + kopf(['Jonas Muster'], dh), true);
+    { // unbekannter Briefkopf bestätigt: zählt danach nicht als eigener Name
+      const s = await app(JETZT), KOPF = 'Musterland Nord\nRingstraße 19\n01067 Dresden\n', lies = (t) => { s.w.PruefpaketLesen.fuelle('wg', { felder: { 'wg-b-wg': 200 } }, null, { text: t }); return !!s.$('wg-fremd'); }; s.setze('p-name', ich);
+      const a = lies(KOPF + 'Sehr geehrte Damen und Herren,'); if (a) s.k('wg-fremd-aus'); const b = lies(KOPF + kopf(['Jonas Muster'], dh)), c = lies(KOPF + kopf(['Maria Beispiel'], dh));
+      ck('[r9-person] bestätigter Briefkopf macht spätere Briefe anderer Personen nicht zu eigenen', b && !c, [a, b, c]);
+    }
+    { // Ehepaar ohne eingetragenen Absender: beide bestätigt, dann keine Frage mehr; dritte Person weiter erkannt
+      const s = await app(JETZT), lies = (z, an, nr) => { s.w.PruefpaketLesen.fuelle('wg', { felder: { 'wg-b-wg': 200, 'wg-az': nr } }, null, { text: kopf(z, an) }); return !!s.$('wg-fremd'); };
+      const m = () => lies(['Frau', 'Maria Beispiel'], 'Frau Beispiel', 'A1'), k = () => lies(['Herrn', 'Peter Beispiel'], 'r Herr Beispiel', 'B2'); const r = [m(), k()]; s.k('wg-fremd-aus'); r.push(k(), m(), lies(['Herrn', 'Jonas Muster'], 'r Herr Muster', 'C3'), m());
+      ck('[r9-person] Ehepaar ohne Absender: nach „selber Haushalt“ beide eigen, Dritte fremd', r.join() === 'false,true,false,false,true,false', r);
+    }
     ck('[r9-person] Schreibweisen, Behördenkopf, Ehepaar, ähnliche Vornamen richtig zugeordnet', falsch.length === 0, falsch);
   }
   for (const p of Object.keys(TAGE)) { // zweites Foto ohne lesbaren Namen, eigene Eingaben im Brief der anderen Person
@@ -230,6 +243,11 @@ async function kette() {
   for (const profi of [false, true]) { // eigene Änderung an der Einkommenszeile überlebt Datumswechsel und zweites Foto
     const s = await app(JETZT, { profi }); s.w.__solo.set(CHECK); s.lies(brief('wg', vor(9))); const b = () => s.$('wg-mitglieder').querySelector('input'); b().value = '1300'; K.fire(s, b(), 'input');
     s.setze('wg-datum', vor(12)); s.lies(brief('wg', vor(9))); ck('[r9-check] Wohngeld: selbst geändertes Einkommen bleibt nach Datumswechsel und neuem Foto', b().value === '1300', b().value);
+  }
+  { // selbst gewählte Mietenstufe überlebt das zweite Foto und den Knopf „selber Haushalt“
+    const s = await app(JETZT); s.w.__solo.set(Object.assign({}, CHECK, { mietstufe: '6' })); s.setze('p-name', 'Ali Beispiel'); s.lies(brief('wg', vor(9))); const vorher = s.$('wg-stufe').value; s.setze('wg-stufe', '3'); s.lies(brief('wg', vor(9))); const a = s.$('wg-stufe').value;
+    s.lies(brief('wg', vor(9), { person2: true })); const leer = s.$('wg-stufe').value; s.setze('wg-stufe', '2'); s.k('wg-fremd-aus');
+    ck('[r9-check] Wohngeld: selbst gewählte Mietenstufe bleibt', [vorher, a, leer, s.$('wg-stufe').value].join() === '6,3,,2', [vorher, a, leer, s.$('wg-stufe').value]);
   }
   { // Jobcenter: Tabelle selbst geändert, zweites Foto → Miete und Heizung aus dem Check bleiben; Auswahl und Haken bleiben
     const s = await app(JETZT); s.w.__solo.set(Object.assign({}, CHECK, { kids: 1, kidsU6: 1, kidsAlter: true })); s.lies(brief('bs', vor(9))); const i = s.$('bs-personen').querySelectorAll('input')[1]; i.value = '1234'; K.fire(s, i, 'input'); s.lies(brief('bs', vor(9)));
