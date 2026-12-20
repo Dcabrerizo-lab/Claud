@@ -148,8 +148,9 @@ const BescheidGSA = (function () {
     // Zahlbetrag als Posten (Fable-Prüfung PR #366, Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“): passt zwischen der Netto- und
     // der Brutto-Rechnung (zahl bis zahlB); darunter zu wenig (Grund nur, wenn kein anderer Posten einen Grund hat), darüber zu viel
     // Wie bescheid-sgb2.js: Mehrbedarf-Feld leer, im Bescheid aber wohl enthalten (Test [r9-mehrbedarf])
-    const mehrLeer = { mehrG: leer(b.mehrG), mehrWW: leer(b.mehrWW) }, mehrKlar = ![b.zahlbetrag, b.kdu, b.einkommen].some(leer), mehrRest = mehrKlar ? c2(z(b.zahlbetrag) - (z(b.regel) + z(b.mehrG) + z(b.mehrWW) + z(b.kdu) - z(b.einkommen))) : 0;
+    const mehrLeer = { mehrG: leer(b.mehrG), mehrWW: leer(b.mehrWW) }, mehrKlar = ![b.zahlbetrag, b.kdu, b.einkommen].some(leer), mehrRest = mehrKlar ? c2(z(b.zahlbetrag) - Math.max(0, z(b.regel) + z(b.mehrG) + z(b.mehrWW) + z(b.kdu) - z(b.einkommen))) : 0;
     mehrOffen(posten, mehrLeer, b.mehrSonst, mehrRest > TOL);
+    if (bedarfDa && ![0, c2((mehrLeer.mehrG ? mehrG : 0) + (mehrLeer.mehrWW ? mehrWW : 0)), z(b.mehrSonst)].some((x) => Math.abs(mehrRest - x) <= TOL)) zeileFehlt(posten, mehrRest);
     if (!leer(b.zahlbetrag)) {
       const ib = z(b.zahlbetrag), lo = Math.min(zahl, zahlB), hi = c2(Math.max(zahl, zahlB) + (zahl > 0 ? afoeg : 0)), anderer = posten.some((p) => p.grund);
       const w = ib < lo - TOL ? 'zuWenig' : ib > hi + TOL ? 'zuViel' : 'passt';
@@ -171,6 +172,12 @@ const BescheidGSA = (function () {
     const diff = c2(t.eigen - t.bescheid), mehr = teile.length === 2 ? c2(teile.reduce((s, x) => s + x.bescheid - x.eigen, 0)) : kduPasst ? 0 : null;
     return Math.abs(diff) <= TOL || (mehr != null && (Math.abs(mehr) <= TOL || (mehr > 0 && diff > 0))) ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
   };
+  // Netz gegen übersehene Zeilen: Ergeben die eingetragenen Posten weniger als den Zahlbetrag, fehlt oben wohl eine Zeile des Bescheids oder sie ist falsch
+  // gelesen. Was sich damit erklären lässt (Abweichung höchstens so groß wie die Lücke), ist kein sicherer Grund (sechste Runde, Fund 1, Test [r9-zeilen])
+  function zeileFehlt(posten, luecke) {
+    if (!(luecke > TOL)) return;
+    posten.forEach((p) => { if ((p.wirkung === 'zuWenig' || (p.wirkung === 'pruefen' && p.grund)) && Math.abs(p.diff) <= luecke + TOL) Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'zeile', fragen: ['Die Beträge aus dem Bescheid ergeben zusammen nicht den Zahlbetrag. Steht im Bescheid noch eine Zeile, die oben fehlt, oder ein anderer Betrag?'] }); });
+  }
   // Posten „Mehrbedarf“ mit leerem Feld: sonst = Betrag einer Zeile „Mehrbedarf“ ohne Art aus dem Brief. Genau die erwartete Summe → passt, sonst offen
   function mehrOffen(posten, leer, sonst, offen) {
     const l = posten.filter((p) => leer[p.key] && p.wirkung === 'zuWenig'), gelesen = Number(sonst) || 0; if (!l.length || !(offen || gelesen > 0)) return;

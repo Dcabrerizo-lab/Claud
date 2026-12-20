@@ -256,9 +256,11 @@ const BescheidSGB2 = (function () {
     // Leeres Feld „Mehrbedarf“, aber der Bescheid enthält ihn wohl (Zeile nur „Mehrbedarf“, oder der Zahlbetrag ist höher, als die eingetragenen Posten
     // ergeben): kein sicheres „0,00 € angesetzt“ (Prüfrunde 9, dritte Runde, Fund 1, Test [r9-mehrbedarf])
     // Nur wenn sich das nicht nachrechnen lässt (Posten fehlen), entscheidet später, ob der Zahlbetrag zur ganzen Rechnung passt
-    const mehrKlar = ![b.zahlbetrag, b.kdu, b.einkommen].some(leerB) && (!leerB(b.kindergeld) || !kindergeld), mehrRest = mehrKlar ? c2(z(b.zahlbetrag) - (z(b.regel) + z(b.mehrAE) + z(b.mehrSchwanger) + z(b.mehrWW) + z(b.kdu) - z(b.einkommen) - z(b.kindergeld))) : 0;
+    const mehrKlar = ![b.zahlbetrag, b.kdu, b.einkommen].some(leerB) && (!leerB(b.kindergeld) || !kindergeld), mehrRest = mehrKlar ? c2(z(b.zahlbetrag) - Math.max(0, z(b.regel) + z(b.mehrAE) + z(b.mehrSchwanger) + z(b.mehrWW) + z(b.kdu) - z(b.einkommen) - z(b.kindergeld))) : 0;
     const mehrLeer = { mehrAE: leerB(b.mehrAE), mehrSchw: leerB(b.mehrSchwanger), mehrWW: leerB(b.mehrWW) };
-    mehrOffen(posten, mehrLeer, b.mehrSonst, mehrRest > TOL && Math.abs(mehrRest - sofortzuschlag) > TOL);
+    const mehrSoll = c2((mehrLeer.mehrAE ? mehrAE : 0) + (mehrLeer.mehrSchw ? mehrSchw : 0) + (mehrLeer.mehrWW ? mehrWW : 0)), erklaert = (x) => Math.abs(mehrRest - x) <= TOL || Math.abs(mehrRest - x - sofortzuschlag) <= TOL;
+    mehrOffen(posten, mehrLeer, b.mehrSonst, mehrRest > TOL && !erklaert(0));
+    if (bedarfDa && !erklaert(0) && !erklaert(mehrSoll) && !erklaert(z(b.mehrSonst))) zeileFehlt(posten, mehrRest);
     if (!leerB(b.zahlbetrag)) {
       const ib = z(b.zahlbetrag), mitBedarf = (eink, kg) => c2(Math.max(0, bedarf - eink - kg));
       const zMin = mitBedarf(eHi.e, kgMax), zMax = c2(mitBedarf(eLo.e, kgMin) + sofortzuschlag), zOffen = mitBedarf(eLo603.e, kgMax);
@@ -289,6 +291,12 @@ const BescheidSGB2 = (function () {
     }
     res.grenzen = 'Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).';
     return zeitVorbehalt(gemischtVorbehalt(res, e, erw.length, regel, R.regelbedarf.partner), e.datum);
+  }
+  // Netz gegen übersehene Zeilen: Ergeben die eingetragenen Posten weniger als den Zahlbetrag, fehlt oben wohl eine Zeile des Bescheids oder sie ist falsch
+  // gelesen. Was sich damit erklären lässt (Abweichung höchstens so groß wie die Lücke), ist kein sicherer Grund (sechste Runde, Fund 1, Test [r9-zeilen])
+  function zeileFehlt(posten, luecke) {
+    if (!(luecke > TOL)) return;
+    posten.forEach((p) => { if ((p.wirkung === 'zuWenig' || (p.wirkung === 'pruefen' && p.grund)) && Math.abs(p.diff) <= luecke + TOL) Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'zeile', fragen: ['Die Beträge aus dem Bescheid ergeben zusammen nicht den Zahlbetrag. Steht im Bescheid noch eine Zeile, die oben fehlt, oder ein anderer Betrag?'] }); });
   }
   // Posten „Mehrbedarf“ mit leerem Feld: sonst = Betrag einer Zeile „Mehrbedarf“ ohne Art aus dem Brief. Genau die erwartete Summe → passt, sonst offen
   function mehrOffen(posten, leer, sonst, offen) {

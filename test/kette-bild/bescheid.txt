@@ -17727,9 +17727,11 @@
 @@ 255 -1 +1
 -         "Im Bescheid: 355,00 €"
 +         "Im Bescheid: 500,00 €"
-@@ 258 -2 +2
+@@ 257 -3 +3
+-         "Allgemeine Rechnung: 681,00 €"
 -     p.note.pb-eigen data-t="pb.eigen.t"
 -       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
++         "Allgemeine Rechnung: 523,00 € oder 557,00 €"
 +         span.pb-frage.small data-t="pb.frage.uvg"
 +           "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 @@ 291 -1 +1
@@ -17993,7 +17995,7 @@
 -         br
 -         "Im Bescheid: 500,00 €"
 -         "·"
--         "Allgemeine Rechnung: 681,00 €"
+-         "Allgemeine Rechnung: 523,00 € oder 557,00 €"
 -         span.pb-frage.small data-t="pb.frage.uvg"
 -           "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 -     div.btns
@@ -21548,14 +21550,21 @@
 @@ 217 -2 +0
 -     p.note.pp-jahr data-t="pb.jahr.h"
 -       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
-@@ 227 -1 +1
+@@ 221 -1 +1
+-         "Abweichung gefunden, bitte prüfen"
++         "Vermutlich 23,00 € Wohngeld im Monat zu wenig"
+@@ 227 -3 +3
 -           "Personen im Haushalt"
+-         span.pill.pruefen
+-           "bitte prüfen"
 +           "Wohngeld im Monat"
++         span.pill.zuWenig
++           "zu deinen Lasten"
 @@ 231 -3 +1
 -         "Im Bescheid: 2 · Deine Angabe: 3"
 -       p.small
 -         "Im Bescheid sind 2 Personen berücksichtigt. Im Haushalt leben 3 Personen (§§ 5, 6 WoGG)."
-+         "Im Bescheid: 500,00 € · Nach SoLo: 681,00 €"
++         "Im Bescheid: 500,00 € · Nach SoLo: 523,00 € oder 557,00 €"
 @@ 235 -1 +1
 -         "§§ 5 bis 7 WoGG"
 +         "§ 19 WoGG"
@@ -21665,9 +21674,17 @@
 -                   "passt"
 -             tr
 -               td
+@@ 366 -1 +1
+-                 "681,00 €"
++                 "523,00 € oder 557,00 €"
 @@ 368 -1 +1
 -                 "355,00 €"
 +                 "500,00 €"
+@@ 370 -2 +2
+-                 span.pill.pruefen
+-                   "bitte prüfen"
++                 span.pill.zuWenig
++                   "zu deinen Lasten"
 @@ 396 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
@@ -21902,17 +21919,17 @@
 +       "Gelber Brief vom Amtsgericht: Mahnbescheid"
 @@ 175 -20 +3
 -       span.big
--         "Abweichung gefunden, bitte prüfen"
+-         "Vermutlich 23,00 € Wohngeld im Monat zu wenig"
 -     p.small
 -       "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 608,00 €, Wohngeld 681,00 €."
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
 -           "Wohngeld im Monat"
--         span.pill.pruefen
--           "bitte prüfen"
+-         span.pill.zuWenig
+-           "zu deinen Lasten"
 -       p
--         "Im Bescheid: 500,00 € · Nach SoLo: 681,00 €"
+-         "Im Bescheid: 500,00 € · Nach SoLo: 523,00 € oder 557,00 €"
 -       p.muted.small
 -         "§ 19 WoGG"
 -       div.note.pp-fragen
@@ -21945,12 +21962,12 @@
 -                 span.amt.muted.small
 -                   "§ 19 WoGG"
 -               td.z
--                 "681,00 €"
+-                 "523,00 € oder 557,00 €"
 -               td.z
 -                 "500,00 €"
 -               td
--                 span.pill.pruefen
--                   "bitte prüfen"
+-                 span.pill.zuWenig
+-                   "zu deinen Lasten"
 -     p.muted.small
 -       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"

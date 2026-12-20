@@ -214,7 +214,8 @@ const BriefLesen = (function () {
   // Nur gültige Kalenderdaten: die Texterkennung liest „08.02.2023“ auch als „98.02.2023“; ein solches Datum bleibt leer
   function gueltig(m) { const d = new Date(Date.UTC(+m[3], +m[2] - 1, +m[1])); return d.getUTCDate() === +m[1] && d.getUTCMonth() === +m[2] - 1; }
   // Tabellenrahmen der Texterkennung am Zeilenanfang und -ende („| Nebenkosten 75,00 |“) weg, sonst greifen Stichwörter mit ^ nicht (Fototest 03.12.2026)
-  function zeilen(text) { return String(text || '').split(/\r?\n/).map((z) => z.replace(/\s+/g, ' ').trim().replace(/^[|¦]\s*|\s*[|¦]$/g, '').trim()).filter(Boolean); }
+  // „Regelbedarfsstufe 1 563,00“: Die Stufe gehört nicht zum Betrag (sonst 1.563,00)
+  function zeilen(text) { return String(text || '').split(/\r?\n/).map((z) => z.replace(/\s+/g, ' ').replace(/(stufe [1-6]) (?=\d{1,3}(?:\.\d{3})*,\d{2})/gi, '$1: ').trim().replace(/^[|¦]\s*|\s*[|¦]$/g, '').trim()).filter(Boolean); }
   // Daten in anderer Schreibweise zum Suchen vereinheitlichen (Prüfung Brief 02.12.2026, G4/G7): „1. Dezember 2026“, „01.12.26“, „01. 12. 2026“,
   // „01,12.2026“ und Lesefehler O/o statt 0, l/I/| statt 1 („O1.12.2O26“, „01.l2.2026“) → „01.12.2026“. Angezeigt wird immer die Zeile wie im Brief.
   // Zweistelliges Jahr nur als 20xx; ungültige Kalenderdaten fallen später bei gueltig() heraus.
@@ -480,7 +481,7 @@ const BriefLesen = (function () {
       'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
       // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
       'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
-      'ga-heiz': [[/Heizkosten/i]]
+      'ga-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i] }]
     },
     wg: {
       // Der Höchstbetrag ist nur die Grenze; die zu berücksichtigende Miete (mit Heizkosten- und CO2-Komponente) geht vor
@@ -595,8 +596,8 @@ const BriefLesen = (function () {
   }
   function tabellePruefen(out, zz, zeile, vorn, text, naechste, mitC, foto, z0) {
     const jc = out.art === 'jc';
-    const ID = jc ? { regel: 'bs-b-regel', kdu: 'bs-b-kdu', zahl: 'bs-b-zahl', heiz: 'bs-heiz', miete: 'bs-miete', eink: 'bs-b-eink', mehr: ['bs-b-ae', 'bs-b-schw', 'bs-b-ww'] }
-      : { regel: 'ga-b-regel', kdu: 'ga-b-kdu', zahl: 'ga-b-zahl', heiz: 'ga-heiz', miete: 'ga-miete', eink: 'ga-b-eink', mehr: ['ga-b-g', 'ga-b-ww'] };
+    const ID = jc ? { regel: 'bs-b-regel', kdu: 'bs-b-kdu', zahl: 'bs-b-zahl', heiz: 'bs-heiz', miete: 'bs-miete', eink: 'bs-b-eink', mehr: ['bs-b-ae', 'bs-b-schw', 'bs-b-ww', 'bs-b-mehr'] }
+      : { regel: 'ga-b-regel', kdu: 'ga-b-kdu', zahl: 'ga-b-zahl', heiz: 'ga-heiz', miete: 'ga-miete', eink: 'ga-b-eink', mehr: ['ga-b-g', 'ga-b-ww', 'ga-b-mehr'] };
     const spalten = foto ? spaltenZahl(zz) : 0, kopfVorn = foto && kopfGesamtVorn(zz), mehrPersonen = foto && mehrPersonenTab(zz, spalten, kopfVorn);
     const hol = (muster, opt) => { const r = nachI(zz, muster, Object.assign({ vorn, cent: mitC, spalten, kopfVorn, mehrPersonen }, opt || {})); return r && r.w != null ? r : null; };
     const intern = {
@@ -612,6 +613,7 @@ const BriefLesen = (function () {
     const mehr = ID.mehr.reduce((a, id) => a + (out.felder[id] || 0), 0);
     const rbs = jc ? null : regelbedarfe();
     const gleich = (a, b, n) => Math.abs(cent(a) - cent(b)) <= n;
+    let mieteAusUnt = null; // Miete ohne Heizung aus „Kosten der Unterkunft“
     const pruef = (v) => [
       ['gm', 'nk', 'heiz', 'kdu'].every((k) => v[k] != null) ? [['gm', 'nk', 'heiz', 'kdu'], gleich(v.gm + v.nk + v.heiz, v.kdu, 3)] : null,
       ['regel', 'kdu', 'ges'].every((k) => v[k] != null) ? [['regel', 'kdu', 'ges'], gleich(v.regel + v.kdu + mehr, v.ges, 3)] : null,
@@ -652,6 +654,31 @@ const BriefLesen = (function () {
         if (id && id !== 'bs-b-eink') { zeile[id] = lz[k]; const u = out.unsicher.indexOf(id); if (u >= 0) out.unsicher.splice(u, 1); }
       }
     }
+    zeilenSummen();
+    // Mehrere Zeilen derselben Art (sechste Runde, Fund 1, Test [r9-zeilen]): „Kosten der Unterkunft“ ohne Heizung neben eigener Zeile „Heizkosten“,
+    // Regelbedarf oder Kindergeld je Person in eigener Zeile. Summe nur, wenn Gesamtbedarf bzw. Zahlbetrag sie bestätigt; sonst ist „Kosten der
+    // Unterkunft“ ohne „Heizung“ nur die Miete (Teilbetrag), nie der Gesamtbetrag
+    function zeilenSummen() {
+      if (wert.kdu != null && unten.kdu) return;
+      const kgId = 'bs-b-kg', kg = jc && out.felder[kgId] != null ? out.felder[kgId] : null, eink = jc ? (out.felder['bs-b-eink'] != null ? out.felder['bs-b-eink'] : null) : wert.ein != null ? wert.ein : null;
+      const alle = (re, ohne) => zz.filter((x) => re.test(x) && !ohne.test(x)).map((x) => zeilenBetraege(x)).filter((b) => b.length).map((b) => gesamt(b, vorn));
+      const wahl = (w, liste) => { const su = rund2(liste.reduce((a, b) => a + b, 0)); return liste.length > 1 && liste.length <= 10 && su !== w ? [w, su] : [w]; };
+      const nurUnt = wert.kdu != null && wert.heiz != null && pos.kdu != null && !/heiz/i.test(zz[pos.kdu] || '') && !(wert.gm != null && gleich(wert.gm + (wert.nk || 0) + wert.heiz, wert.kdu, 3));
+      const R = wert.regel == null ? [null] : wahl(wert.regel, alle(/^Regel(?:bedarf|satz|leistung)/i, /Mehrbedarf|Summe|gesamt/i)), K = wert.kdu == null ? [null] : nurUnt ? [wert.kdu, rund2(wert.kdu + wert.heiz)] : [wert.kdu], G = kg == null ? [null] : wahl(kg, alle(/^Kindergeld/i, /Summe|gesamt/i));
+      const ok = (a, k, g) => {
+        if (a == null || k == null) return false;
+        const t = []; if (wert.ges != null) t.push(gleich(a + mehr + k, wert.ges, 3));
+        if (wert.zahl != null && eink != null) t.push(gleich(Math.max(0, a + mehr + k - eink - (g || 0)), wert.zahl, 3));
+        return t.length > 0 && t.every(Boolean);
+      };
+      let gefunden = null; for (const a of R) for (const k of K) for (const g of G) if (!gefunden && ok(a, k, g)) gefunden = [a, k, g];
+      if (gefunden) {
+        const [a, k, g] = gefunden;
+        if (a !== wert.regel) { abl(out, ID.regel, wert.regel, '+', rund2(a - wert.regel), 'Regelbedarf', 'weitere Zeilen Regelbedarf'); wert.regel = a; }
+        if (g !== kg) abl(out, kgId, kg, '+', rund2(g - kg), 'Kindergeld', 'weitere Zeilen Kindergeld');
+        if (k !== wert.kdu) { if (wert.gm == null) wert.gm = wert.kdu; abl(out, ID.kdu, wert.kdu, '+', wert.heiz, 'Kosten der Unterkunft', 'Heizkosten'); wert.kdu = k; mieteAusUnt = wert.gm; }
+      } else if (nurUnt) { mieteAusUnt = wert.kdu; delete out.felder[ID.kdu]; delete wert.kdu; delete pos.kdu; delete unten.kdu; }
+    }
     let p = pruef(wert);
     if (p.some((x) => !x[1])) {
       for (const d of [1, -1]) {
@@ -685,7 +712,8 @@ const BriefLesen = (function () {
     // Foto: Fehlt „Nebenkosten“, kann auch nur das Wort verlesen sein („Nebnkosten“) oder die Zeile fehlen (Generator-Testsatz 07.12.2026: Miete
     // = Grundmiete allein, zu niedrig). Dann gilt „ohne Nebenkosten“ nur, wenn Grundmiete + Heizkosten = Unterkunft aufgeht.
     const ohneNk = !/Nebenkosten|Betriebskosten/i.test(text) && (!foto || (wert.gm != null && wert.heiz != null && wert.kdu != null && gleich(wert.gm + wert.heiz, wert.kdu, 2)));
-    if (wert.gm != null && wert.nk != null) abl(out, ID.miete, wert.gm, '+', wert.nk, 'Grundmiete', 'Nebenkosten');
+    if (mieteAusUnt != null) out.felder[ID.miete] = mieteAusUnt;
+    else if (wert.gm != null && wert.nk != null) abl(out, ID.miete, wert.gm, '+', wert.nk, 'Grundmiete', 'Nebenkosten');
     else if (wert.gm != null && ohneNk) out.felder[ID.miete] = wert.gm; // steht so im Brief (keine Nebenkosten), kein abgeleiteter Wert
     else if (wert.kdu != null && wert.heiz != null && gut.has('kdu') && wert.heiz < wert.kdu) abl(out, ID.miete, wert.kdu, '-', wert.heiz, 'Unterkunft und Heizung', 'Heizkosten');
     else if (wert.gm != null || schlecht.has('gm') || schlecht.has('nk')) out.unsicher.push(ID.miete);

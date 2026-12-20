@@ -320,7 +320,7 @@ async function vierte() {
     }
   }
 }
-const teil = +process.argv[2] || 0; // 1: Runden 1 und 2, 2: Runden 3 bis 5 (getrennt wegen des Arbeitsspeichers), ohne Angabe alles
+const teil = +process.argv[2] || 0; // 1: Runden 1 und 2, 2: Runden 3 bis 6 (getrennt wegen des Arbeitsspeichers), ohne Angabe alles
 // Fünfte Runde, Marken [r9-aufteilung], [r9-kiz18], [r9-waisen], [r9-rentenwer], [r9-kap]: r9-aufteilung (Miete/Heizung anders aufgeteilt, Summe gleich), r9-kiz18 (Freibetrag bis 1.500 € nur mit minderjährigem Kind, § 11b Abs. 3
 // SGB II), r9-waisen (Waisenrente zählt beim Kinderzuschlag zu 45 %), r9-rentenwer (33 Jahre und Betriebsrente bei der richtigen Person), r9-kap
 async function fuenfte() {
@@ -361,9 +361,38 @@ async function fuenfte() {
   await pruef('r9-kap', 'Zinsen 600 € im Jahr angerechnet', KE, 'wg', { kalt: 600, miete: wm, eink: wy, wg: wroh(wy), n: 1 }, 'ruhig');
   await pruef('r9-kap', 'Zinsen 600 € im Jahr angerechnet', Object.assign({ kids: 1, kidsAlter: true, unterhalt: 300, kapErtrag: 600 }, L(2100, 1560), M), 'kz', kz(1560 - 378 + kap, bed9, 297 - 135), 'ruhig', alter([9]));
 }
+// Sechste Runde, Marken [r9-zeilen], [r9-uvgalter]: r9-zeilen (Bescheid-Text mit getrennten Zeilen: „Kosten der Unterkunft“ und „Heizkosten“, Regelbedarf und
+// Kindergeld je Person, „Regelbedarfsstufe 1 563,00“; Netz: Posten ergeben nicht den Zahlbetrag → Frage), r9-uvgalter (Vorschuss nur bis zum Satz des Alters)
+async function sechste() {
+  const N = ` ${dat.slice(0, 4)}${profi ? ' Profi' : ' privat'}`, nach = Object.assign(() => {}, { roh: true }), b = RB, eu = (x) => x.toFixed(2).replace('.', ',').replace(/(\d)(\d{3},)/, '$1.$2'), L = (br, n) => ({ ek1Art: 'lohn', ek1Brutto: br, ek1Netto: n }), M = { miete: 560, heizkosten: 70 };
+  const KOPF = { bs: `Jobcenter Musterstadt\nNummer der Bedarfsgemeinschaft: 73514//0012345\nDatum: ${dat.split('-').reverse().join('.')}\nBewilligungsbescheid Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld)\n`, ga: `Stadt Musterstadt - Sozialamt\nAktenzeichen: 50-GSiA-4711\nDatum: ${dat.split('-').reverse().join('.')}\nBescheid über Grundsicherung im Alter und bei Erwerbsminderung nach dem SGB XII\n` };
+  const ENDE = 'Rechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.';
+  const lies = async (check, p, zeilen, tu) => {
+    const a = await app(check, p, p === 'bs' ? { regel: 563, gm: 490, heiz: 70, eink: 0, kg: 0 } : { regel: 563, gm: 490, heiz: 70, eink: 0 }, nach), s = a.s; s.$('goBriefe').click(); if (s.$('elPasteBox').hidden) s.$('elPaste').click(); s.$('elText').value = KOPF[p] + zeilen.join('\n') + '\n' + ENDE; s.$('elLesen').click(); s.$('elJa').click(); const u = s.$(p + '-erk-unten'); if (u && !u.hidden) s.$(p + '-erk-ok').click(); if (tu) tu(s);
+    s.$(p + '-wid-mach').click(); const t = K.sichtbar(s.$(p + '-erg')), g = s.$(p + '-wid-text').value.split('\n').filter((z) => /^\d\. /.test(z)), f = (id) => (s.$(p + '-b-' + id) ? s.$(p + '-b-' + id).value : ''); const e = { t, g, regel: f('regel'), kdu: f('kdu'), kg: f('kg'), ok: !g.length && !/zu wenig|fehlen noch/.test(t) && (profi ? /Alles passt/.test(t) : /stimmt mit der allgemeinen/.test(t)) }; s.w.close(); return e;
+  };
+  const frei = r2(1130 - R.sgb2Freibetrag(1500, false)), reg = b.alleinstehend, RE = Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 620 }, M), LO = Object.assign({}, L(1500, 1130), M);
+  for (const [p, C, eink] of [['bs', LO, frei], ['ga', RE, 620]]) {
+    const unt = (wort, m, h, regelText) => [`${regelText || 'Regelbedarf'} ${eu(reg)}`, `${wort} ${eu(m)}`, `Heizkosten ${eu(h)}`, `Gesamtbedarf ${eu(reg + m + h)}`, `anzurechnendes Einkommen ${eu(eink)}`, `Zahlbetrag ${eu(reg + m + h - eink)}`];
+    for (const wort of ['Kosten der Unterkunft', 'Kosten der Unterkunft (Miete und Nebenkosten)']) { const e = await lies(C, p, unt(wort, 490, 70)); ck(`[r9-zeilen] ${ART[p]}${N}: „${wort}“ und „Heizkosten“ getrennt, richtiger Bescheid → Summe 560, kein Grund`, +e.kdu === 560 && e.ok, [e.kdu, e.t.slice(0, 260), e.g]); }
+    const st = await lies(C, p, unt('Kosten der Unterkunft', 490, 70, 'Regelbedarfsstufe 1')); ck(`[r9-zeilen] ${ART[p]}${N}: „Regelbedarfsstufe 1 ${eu(reg)}“ → ${reg} €, kein Grund`, +st.regel === reg && st.ok, [st.regel, st.t.slice(0, 200), st.g]);
+    const ku = await lies(C, p, unt('Kosten der Unterkunft', 420, 70)); ck(`[r9-zeilen] Gegenprobe ${ART[p]}${N}: 70 € gekürzt → Grund nennt 490 statt 560`, +ku.kdu === 490 && (profi ? ku.g.some((x) => /490,00/.test(x) && /560,00/.test(x)) : /weicht/.test(ku.t)), [ku.kdu, ku.t.slice(0, 260), ku.g]);
+    const netz = await lies(C, p, [`Regelbedarf ${eu(reg)}`, `Kosten der Unterkunft und Heizung ${eu(490)}`, `Warme Nebenkostenpauschale ${eu(70)}`, `anzurechnendes Einkommen ${eu(eink)}`, `Zahlbetrag ${eu(reg + 560 - eink)}`]); ck(`[r9-zeilen] ${ART[p]}${N}: unbekannte Zeile, Posten ergeben nicht den Zahlbetrag → Frage statt Grund`, !netz.g.length && !/zu wenig/.test(netz.t) && /ergeben zusammen nicht den Zahlbetrag/.test(netz.t), [netz.t.slice(0, 300), netz.g]);
+    const echt = await lies(C, p, [`Regelbedarf ${eu(reg)}`, `Kosten der Unterkunft und Heizung ${eu(490)}`, `Zuschuss ${eu(20)}`, `anzurechnendes Einkommen ${eu(eink)}`, `Zahlbetrag ${eu(reg + 490 + 20 - eink)}`]); ck(`[r9-zeilen] Gegenprobe ${ART[p]}${N}: Lücke kleiner als die Kürzung → wird gefunden`, profi ? echt.g.length > 0 : /weicht/.test(echt.t), [echt.t.slice(0, 260), echt.g]);
+  }
+  const PA = Object.assign({ adults: 2, ek2Art: 'ohne', kids: 1, kidsAlter: true }, L(1500, 1130), { miete: 560, heizkosten: 70 }), einkK = r2(1130 - R.sgb2Freibetrag(1500, true)), kg = R.kindergeldFuer(+dat.slice(0, 4) + 0.05);
+  const pa = await lies(PA, 'bs', [`Regelbedarf Herr Muster ${eu(b.partner)}`, `Regelbedarf Frau Muster ${eu(b.partner)}`, `Regelbedarf Kind Lena ${eu(b.kind)}`, `Unterkunft und Heizung ${eu(560)}`, `Gesamtbedarf ${eu(2 * b.partner + b.kind + 560)}`, `anzurechnendes Einkommen ${eu(einkK)}`, `Kindergeld ${eu(kg)}`, `Zahlbetrag ${eu(2 * b.partner + b.kind + 560 - einkK - kg)}`]);
+  ck(`[r9-zeilen] Jobcenter${N}: Regelbedarf je Person in eigener Zeile → Summe, kein Grund`, +pa.regel === 2 * b.partner + b.kind && pa.ok, [pa.regel, pa.t.slice(0, 260), pa.g]);
+  const AE2 = Object.assign({ adults: 2, ek2Art: 'ohne', kids: 2, kidsAlter: true }, L(1500, 1130), M), k2 = await lies(AE2, 'bs', [`Regelbedarf ${eu(2 * b.partner + 2 * b.kind)}`, `Unterkunft und Heizung ${eu(560)}`, `anzurechnendes Einkommen ${eu(einkK)}`, `Kindergeld Lena ${eu(kg)}`, `Kindergeld Tom ${eu(kg)}`, `Zahlbetrag ${eu(2 * b.partner + 2 * b.kind + 560 - einkK - 2 * kg)}`]);
+  ck(`[r9-zeilen] Jobcenter${N}: Kindergeld je Kind in eigener Zeile → Summe, kein Grund`, +k2.kg === 2 * kg && k2.ok, [k2.kg, k2.t.slice(0, 260), k2.g]);
+  // Unterhaltsvorschuss: Kind 8 mit vollem Satz des Alters; 120 € zu viel angerechnet ist sicher (vorher nur Frage, weil der Satz ab 12 galt)
+  const uv = R.uvgSatz(+dat.slice(0, 4) + 0.05).bis11, AL = Object.assign({ kids: 1, kidsAlter: true, unterhaltFehlt: true }, L(1500, 1130), M), ae = r2(reg * 0.12), al = (mehr) => [`Regelbedarf ${eu(reg + b.kind)}`, `Mehrbedarf für Alleinerziehende ${eu(ae)}`, `Unterkunft und Heizung ${eu(560)}`, `anzurechnendes Einkommen ${eu(einkK + uv + mehr)}`, `Kindergeld ${eu(kg)}`, `Zahlbetrag ${eu(Math.max(0, reg + b.kind + ae + 560 - einkK - uv - mehr - kg))}`];
+  const kind = (s) => { const z = s.$('bs-personen').children[1].querySelectorAll('input'); z[0].value = '8'; K.fire(s, z[0], 'input'); z[3].value = String(uv); K.fire(s, z[3], 'input'); };
+  for (const mehr of [0, 120]) { const e = await lies(AL, 'bs', al(mehr), kind); ck(`[r9-uvgalter] ${mehr ? 'Gegenprobe ' : ''}Jobcenter${N}: Kind 8, voller Vorschuss ${uv} €${mehr ? ', 120 € zu viel → wird gefunden' : ' → kein Grund'}`, mehr ? (profi ? e.g.length > 0 : /weicht/.test(e.t)) : !e.g.length && !/zu wenig/.test(e.t), [e.t.slice(0, 260), e.g]); }
+}
 (async () => {
   const f = (o) => G.pruefe({ personen: [Object.assign({ lohnNetto: 250 }, o)], miete: {}, bescheid: {} }, R).erwartet.einkommen;
   ck('[r9-wfbm] Rechenkern: Werkstatt 1/8 der Stufe 1 plus 50 %, sonst 30 %', f({ wfbm: true }) === 89.81 && f({}) === 175, [f({ wfbm: true }), f({})]);
-  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; if (teil !== 2) { await lauf(); await zweite(); } if (teil !== 1) { await dritte(); await vierte(); await fuenfte(); } }
+  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; if (teil !== 2) { await lauf(); await zweite(); } if (teil !== 1) { await dritte(); await vierte(); await fuenfte(); await sechste(); } }
   ende();
 })().catch((e) => { console.log('FEHLER', e); process.exit(1); });
