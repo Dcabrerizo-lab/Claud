@@ -258,7 +258,8 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
   const WEITERE = [
     ['Unterhalt der Kinder, ein Kind (übernommen)', { unterhalt: 300 }, []],
     ['Unterhalt der Kinder, zwei Kinder', { unterhalt: 300, kids: 2, kidsU6: 2 }, ['jc', 'fk']],
-    ['Waisenrente', { waisen: 200 }, ['jc', 'fk']],
+    ['Waisenrente, ein Kind (übernommen)', { waisen: 200 }, []],
+    ['Waisenrente, zwei Kinder', { waisen: 200, kids: 2, kidsU6: 2 }, ['jc', 'fk']],
     ['Einkommen der Kinder', { kindEink: 400 }, ['jc', 'wg', 'fk']],
     ['gezahlter Unterhalt', { uzBetrag: 150, uzAn: 'k1' }, ['jc', 'wg', 'fk']],
     ['Kapitalerträge', { kapErtrag: 1200 }, ['jc', 'sa', 'wg', 'fk']],

@@ -137,7 +137,7 @@ const BescheidGSA = (function () {
     // (mit Gesamtbetrag nur, wenn dieser passt: sonst nennt ihn schon der Posten „Unterkunft und Heizung“, keine doppelte Meldung)
     const kduGrund = false;
     for (const t of (kdu && posten.some((p) => p.key === 'kdu' && p.wirkung !== 'passt') ? [] : kTeile)) {
-      const diff = c2(t.eigen - t.bescheid), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+      const diff = c2(t.eigen - t.bescheid), w = teilWirkung(kTeile, t, !!kdu);
       posten.push({ key: t.key, name: t.name, erwartet: t.eigen, bescheid: t.bescheid, diff, wirkung: w, recht: '§§ 35, 42a SGB XII', eigen: true,
         grund: w === 'pruefen' && !kduGrund ? `Anerkannt sind ${eur(t.bescheid)}, die tatsächlichen ${t.key === 'heizung' ? 'Heizkosten' : 'Kosten der Unterkunft ohne Heizung'} betragen ${eur(t.eigen)}.` : null, fragen: w === 'pruefen' ? FRAGEN : null });
     }
@@ -165,6 +165,12 @@ const BescheidGSA = (function () {
     if (!leer(b.zahlbetrag)) res.zahlbetrag = { bescheid: z(b.zahlbetrag), erwartet: zahl, diff: c2(zahl - z(b.zahlbetrag)) };
     return zeitVorbehalt(gemischtVorbehalt(res, e, n, regel, regelP), e.datum);
   }
+  // Eigene Aufteilung Miete/Heizung ist oft geschätzt: Stimmt die Summe, fehlt kein Geld → die Teile passen; ist sie im Bescheid höher, ist kein Teil
+  // zu niedrig (fünfte Runde, Fund 1, Test [r9-aufteilung])
+  const teilWirkung = (teile, t, kduPasst) => {
+    const diff = c2(t.eigen - t.bescheid), mehr = teile.length === 2 ? c2(teile.reduce((s, x) => s + x.bescheid - x.eigen, 0)) : kduPasst ? 0 : null;
+    return Math.abs(diff) <= TOL || (mehr != null && (Math.abs(mehr) <= TOL || (mehr > 0 && diff > 0))) ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+  };
   // Posten „Mehrbedarf“ mit leerem Feld: sonst = Betrag einer Zeile „Mehrbedarf“ ohne Art aus dem Brief. Genau die erwartete Summe → passt, sonst offen
   function mehrOffen(posten, leer, sonst, offen) {
     const l = posten.filter((p) => leer[p.key] && p.wirkung === 'zuWenig'), gelesen = Number(sonst) || 0; if (!l.length || !(offen || gelesen > 0)) return;

@@ -6123,7 +6123,7 @@
   {
    "id": "rn-checkbescheid",
    "bereich": "Brief/Fristen",
-   "pruefung": "Check → Bescheid prüfen (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag; 2026/2027, privat und Profi): Leere oder nicht übernommene Angaben gelten nie still als 0 – Einkommen je Person vollständig, Kind mit gedecktem Bedarf, Wohneigentum, andere Personen in der Wohnung, Werkstattlohn, Regelbedarfsstufe im Wohnheim, Wohngeld-Einkommen (Selbstständige, Minijob, Pauschale je Person, Zusatzrente); Schreiben nie mit veraltetem Grund, Ankunftstag nur zwischen Briefdatum und heute, Mehrbedarf ohne Art im Bescheid, Check danach geändert, Zusatzrente neben gesetzlicher Rente; richtiger Bescheid ohne Grund, eingebauter Fehler wird gefunden",
+   "pruefung": "Check → Bescheid prüfen (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag; 2026/2027, privat und Profi): Leere oder nicht übernommene Angaben gelten nie still als 0 – Einkommen je Person vollständig, Kind mit gedecktem Bedarf, Wohneigentum, andere Personen in der Wohnung, Werkstattlohn, Regelbedarfsstufe im Wohnheim, Wohngeld-Einkommen (Selbstständige, Minijob, Pauschale je Person, Zusatzrente); Schreiben nie mit veraltetem Grund, Ankunftstag nur zwischen Briefdatum und heute, Mehrbedarf ohne Art im Bescheid, Check danach geändert, Zusatzrente neben gesetzlicher Rente, Aufteilung Miete/Heizung, volljährige Kinder, Waisenrente, Rente beim Partner, Kapitalerträge; richtiger Bescheid ohne Grund, eingebauter Fehler wird gefunden",
    "herkunft": "Prüfrunde 9, Teil Check → Bescheid prüfen (20.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",
