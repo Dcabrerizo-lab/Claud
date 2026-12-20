@@ -2278,9 +2278,14 @@ Ergebnis: Pflegegrad 2`;
   const setzeTeil = (l, von, nach) => l.forEach((j) => { if (nach[j].type === 'checkbox') nach[j].checked = von[j].checked; else nach[j].value = von[j].value; });
   const teilLeer = (l, els) => l.every((j) => (els[j].type === 'checkbox' ? !els[j].checked : els[j].value === ''));
   const passtAlter = (a, g) => a === '' || !g || (g === 'u6' ? +a < 6 : g === '6bis13' ? +a >= 6 && +a < 14 : +a >= 14 && +a < 18);
+  // Wohngeld: gleiche Art ist nur dann dasselbe Einkommen, wenn Brutto und Unterhalt gleich sind oder im Check fehlen (ausgezahlter Betrag höchstens so hoch)
+  const gleichesEinkommen = (neu, hand) => {
+    const n = neu.querySelectorAll('input'), x = hand.querySelectorAll('input');
+    return [0, 1].every((i) => n[i].value === x[i].value || (n[i].value !== '' && x[i].value !== '' && Math.abs(n[i].value - x[i].value) <= 1) || (i === 0 && n[0].value === '' && +x[0].value >= (+neu.dataset.ausbezahlt || 0)));
+  };
   // Neue Zeilen aus dem Check stehen in der Tabelle; alt: voriger Stand des Checks; altZeilen: vorige Zeilen mit den Eingaben. Gleiche Angabe im Check →
   // alte Zeile bzw. alter Teil bleibt. Von Hand ergänzte Zeilen bleiben immer; bringt der Check eine neue Zeile derselben Rolle (Erwachsene; Kind mit
-  // passendem Alter; Einkommensart), ist es dieselbe Person: eine Zeile, leere Teile aus der Handeingabe (Nachprüfung der dritten Runde)
+  // passendem Alter; Wohngeld: dasselbe Einkommen), ist es dieselbe Person: eine Zeile, leere Teile aus der Handeingabe (Nachprüfung der dritten Runde)
   function zeilenMischen(p, alt, altZeilen) {
     const tb = $(TABELLE[p]), neu = [...tb.children].map((tr) => ({ tr, ...zeilenBild(p, tr) })), frei = alt.zeilen.slice();
     const nimm = (n, f) => { const i = n.alt ? -1 : frei.findIndex((a) => a && f(a, n)); if (i >= 0) { n.alt = frei[i]; frei[i] = null; } };
@@ -2293,9 +2298,9 @@ Ergebnis: Pflegegrad 2`;
       if (da) n.teile.forEach((t, k) => { if (a.teile[k] && a.teile[k].bild === t.bild) setzeTeil(t.l, altEls, els); });
     });
     altZeilen.filter((tr) => !alt.zeilen.some((a) => a.tr === tr)).forEach((tr) => {
-      const hand = zeilenEl(tr), b = zeilenBild(p, tr), n = neu.find((x) => !x.alt && !x.hand && x.rolle === b.rolle && (p === 'wg' || b.rolle !== 'kind' || passtAlter(hand[0].value, x.gruppe)));
+      const hand = zeilenEl(tr), b = zeilenBild(p, tr), n = neu.find((x) => !x.alt && !x.hand && x.rolle === b.rolle && (p === 'wg' ? gleichesEinkommen(x.tr, tr) : b.rolle !== 'kind' || passtAlter(hand[0].value, x.gruppe)));
       if (!n) { tb.append(tr); return; }
-      n.hand = true; const els = zeilenEl(n.tr); n.teile.forEach((t) => { if (teilLeer(t.l, els)) setzeTeil(t.l, hand, els); });
+      n.hand = true; const els = zeilenEl(n.tr), bn = n.tr.querySelector('input'); if (p === 'wg' && bn.value === '') bn.value = tr.querySelector('input').value; n.teile.forEach((t) => { if (teilLeer(t.l, els)) setzeTeil(t.l, hand, els); });
     });
     return neu.map((n) => ({ tr: n.tr, rolle: n.rolle, gruppe: n.gruppe, ganz: n.ganz, teile: n.teile }));
   }

@@ -268,6 +268,19 @@ async function dritte() {
     s.w.__solo.set(Object.assign({}, stat, Z, { kids: 2, kidsU6: 1 })); s.$('goBriefe').click(); s.$('brief-fk').click(); const l = [...s.$('kz-kinder').children].map((tr) => tr.querySelector('input').value);
     ck(`[r9-check] Kinderzuschlag${N}: Kind 19 von Hand, Baby im Check dazu → drei Kinder, 19 bleibt`, l.length === 3 && l.includes('19'), l); s.w.close();
   }
+  { // Wohngeld: von Hand ergänztes Einkommen bleibt neben einem anderen Einkommen gleicher Art; dasselbe Einkommen zählt einmal
+    const wgS = (y, n) => { const m = r2(Math.min(600, R.wgCap(3, n)) + R.wgHeiz(n)), roh = R.wgBetrag(n, m, y); return { kalt: 600, miete: m, eink: r2(y), wg: roh < R.wgMin(+dat.slice(0, 4)).sicher ? 0 : Math.round(roh), n }; };
+    const lo = (x) => (x - 102.5) * 0.8, re = (x) => (x - 8.5) * 0.9, C = Object.assign({}, L(1500, 1130), M), Re = Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 1000, ek1Netto: 890 }, M);
+    for (const [name, von, hand, zu, y, n, werte] of [
+      ['Minijob 400 von Hand, Partnerin mit Lohn 1.000 im Check dazu', C, ['lohn', 400], { adults: 2, ek2Art: 'lohn', ek2Brutto: 1000, ek2Netto: 800 }, lo(1500) + lo(1000) + 400, 2, '1500,1000,400'],
+      ['Witwenrente 300 von Hand, Rente des Partners im Check dazu', Re, ['rente', 300], { adults: 2, ek2Art: 'rente', ek2Brutto: 900, ek2Netto: 800 }, re(1000) + re(900) + 270, 2, '1000,900,300'],
+      ['Lohn 1.000 von Hand, derselbe Lohn im Check dazu', C, ['lohn', 1000], { adults: 2, ek2Art: 'lohn', ek2Brutto: 1000, ek2Netto: 800 }, lo(1500) + lo(1000), 2, '1500,1000'],
+      ['Lohn 1.000 von Hand, im Check nur ausgezahlt dazu', C, ['lohn', 1000], { adults: 2, ek2Art: 'lohn', ek2Netto: 800 }, lo(1500) + lo(1000), 2, '1500,1000']]) {
+      const a = await app(von, 'wg', wgS(von === C ? lo(1500) : re(1000), 1), nach), s = a.s, z = () => [...s.$('wg-mitglieder').children]; s.$('wg-plus').click(); zelle(s, 'wg', 1, 0, hand[0]); z()[1].querySelector('input').value = String(hand[1]); K.fire(s, z()[1].querySelector('input'), 'input');
+      s.w.__solo.set(Object.assign({}, stat, von, zu)); lies(s, 'wg', wgS(y, n)); const e = erg(s, 'wg'), ist = z().map((tr) => tr.querySelector('input').value).join();
+      ck(`[r9-check] Wohngeld${N}: ${name} → kein Grund, nichts verloren`, ist === werte && !e.g.length && !/zu wenig|weicht/.test(e.t), [ist, kurz3(e)]); s.w.close();
+    }
+  }
   { // Wohngeld: nachgetragenes Brutto, Lohn im Check später anders; Sozialamt: Rente
     const wg = (br) => { const m = r2(Math.min(600, R.wgCap(3, 1)) + R.wgHeiz(1)), y = r2((br - 102.5) * 0.8), roh = R.wgBetrag(1, m, y); return { kalt: 600, miete: m, eink: y, wg: roh < R.wgMin(+dat.slice(0, 4)).sicher ? 0 : Math.round(roh), n: 1 }; };
     const a = await app(Object.assign({}, L('', 1010), M), 'wg', wg(1300), nach), s = a.s; zelle(s, 'wg', 0, 1, 1300); const vor = erg(s, 'wg'); s.w.__solo.set(Object.assign({}, stat, L(1900, 1400), M)); lies(s, 'wg', wg(1900)); const e = erg(s, 'wg');
