@@ -853,7 +853,9 @@ function arbeitslosengeld0(e) {
   // Selbstständige nur mit freiwilliger Arbeitslosenversicherung (§ 28a SGB III)
   if (e.art1 === 'selbst' || (h.erwachsene === 2 && e.art2 === 'selbst')) return { level: 'vielleicht' };
   if (!e.algZeit) return { level: 'vielleicht' };
-  if (zahl(e.lohnVorher) > 0 && zahl(e.lohnVorher) <= minijobAm(e.heute ? Number(e.heute) : 0)) return { level: 'vielleicht', spanne: null };
+  // Früherer Lohn (Prüfrunde 9, 20.12.2026): Ab 2027 kann er aus 2026 (Grenze 603 €) oder 2027 (633 €) sein. Sicher Minijob nur bis 603 €, dazwischen „möglich“
+  if (zahl(e.lohnVorher) > 0 && zahl(e.lohnVorher) <= 603) return { level: 'vielleicht', spanne: null };
+  const offenMini = zahl(e.lohnVorher) > 0 && zahl(e.lohnVorher) <= minijobAm(e.heute ? Number(e.heute) : 0);
   const satz = h.kids > 0 ? 67 : 60;
   const jahr = Number(e.gebJahr) | 0;
   const heute = e.heute ? Number(e.heute) : new Date().getFullYear() + new Date().getMonth() / 12;
@@ -864,15 +866,15 @@ function arbeitslosengeld0(e) {
   // Paar: Alter gilt der ältesten Person; ab 30 Versicherungsmonaten hängt die Dauer vom Alter der arbeitslosen Person ab -> keine
   // konkrete Dauer. Unter 30 Monaten (6, 8, 10, 12 Monate) ist die Dauer vom Alter unabhängig und bleibt konkret.
   if (m && (h.erwachsene !== 2 || m < 30)) dauer = m >= 48 && alter >= 58 ? 24 : m >= 36 && alter >= 55 ? 18 : m >= 30 && alter >= 50 ? 15 : m >= 24 ? 12 : m >= 20 ? 10 : m >= 16 ? 8 : 6;
-  const lohn = Math.min(zahl(e.lohnVorher), bbgAm(e.heute ? Number(e.heute) : undefined).rv);
+  const lohn = Math.min(zahl(e.lohnVorher), 8450), lohnBis = Math.min(zahl(e.lohnVorher), bbgAm(e.heute ? Number(e.heute) : undefined).rv); // unten BBG 2026, oben BBG des Rechentags
   // Leistungsentgelt (§ 153 SGB III): Bemessungsentgelt minus 20 % SV-Pauschale minus Lohnsteuer und Soli; Steuerklasse unbekannt
   // (§ 153 Abs. 2): unten Steuerklasse V, oben Steuerklasse III, unten auf 10 € ab-, oben aufgerundet (seit 02.12.2026; vorher 60 % vom Brutto)
   // Prüfung 02.12.2026 (Fable): Bemessungsentgelt je Kalendertag (Jahreslohn / 365, § 151 SGB III), Zahlung für 30 Tage im Monat (§ 154 SGB III)
-  const tag30 = Math.round(lohn * 12 / 365 * 100) / 100 * 30;
-  const le = (k) => Math.max(0, 0.8 * tag30 - lstK(tag30, e, k));
-  const spanne = lohn > 0 ? [Math.floor(le(5) * satz / 100 / 10) * 10, Math.ceil(le(3) * satz / 100 / 10) * 10] : null;
+  const tagV = (x) => Math.round(x * 12 / 365 * 100) / 100 * 30;
+  const le = (k, tag30) => Math.max(0, 0.8 * tag30 - lstK(tag30, e, k));
+  const spanne = lohn > 0 ? [Math.floor(le(5, tagV(lohn)) * satz / 100 / 10) * 10, Math.ceil(le(3, tagV(lohnBis)) * satz / 100 / 10) * 10] : null;
   // Jahrgang auf der Regelaltersgrenze (je nach Geburtsmonat schon erreicht): höchstens „möglich“ (§ 136 Abs. 2 SGB III; seit 12.12.2026)
-  return { level: h.grenz ? 'vielleicht' : 'ja', satz, dauer, spanne };
+  return { level: h.grenz || offenMini ? 'vielleicht' : 'ja', satz, dauer, spanne };
 }
 
 // ---------- Krankengeld (§§ 47, 48 SGB V) ----------
@@ -883,13 +885,14 @@ function krankengeld(e) {
   if (e.krankWochen === 'ende') return { level: 'nein' };
   // Selbstständige nur mit Wahlerklärung oder Wahltarif (§ 44 Abs. 2, § 53 Abs. 6 SGB V)
   if (e.art1 === 'selbst' || ((e.adults === 2) && e.art2 === 'selbst')) return { level: 'vielleicht', spanne: null };
-  if (zahl(e.lohnVorher) > 0 && zahl(e.lohnVorher) <= minijobAm(e.heute ? Number(e.heute) : 0)) return { level: 'nein', spanne: null };
-  const lohn = Math.min(zahl(e.lohnVorher), bbgAm(e.heute ? Number(e.heute) : undefined).kv);
-  const kg = (q) => runde10(Math.min(0.7 * lohn, 0.9 * lohn * q) * 0.875);
+  if (zahl(e.lohnVorher) > 0 && zahl(e.lohnVorher) <= 603) return { level: 'nein', spanne: null };
+  const offenMini = zahl(e.lohnVorher) > 0 && zahl(e.lohnVorher) <= minijobAm(e.heute ? Number(e.heute) : 0); // wie beim Arbeitslosengeld
+  const lohn = Math.min(zahl(e.lohnVorher), 5812.5), lohnBis = Math.min(zahl(e.lohnVorher), bbgAm(e.heute ? Number(e.heute) : undefined).kv);
+  const kg = (q, x) => runde10(Math.min(0.7 * x, 0.9 * x * q) * 0.875);
   // § 50 Abs. 1 und 2 SGB V: Rente (erste Person) beendet oder kürzt das Krankengeld -> höchstens „möglich“
   const rente = h.p[0].art === 'rente' && h.p[0].brutto > 0;
-  const nIII = lohn > 0 ? lohnIII(lohn, e).netto / lohn : 0; // echtes Netto Steuerklasse III als obere Grenze (§ 47 Abs. 1 SGB V)
-  return { level: e.krankWochen === 'unter6' || rente ? 'vielleicht' : 'ja', spanne: lohn > 0 ? [kg(0.6), kg(Math.max(lohn <= 2000 ? 0.8 : 0.72, nIII))] : null };
+  const nIII = lohnBis > 0 ? lohnIII(lohnBis, e).netto / lohnBis : 0; // echtes Netto Steuerklasse III als obere Grenze (§ 47 Abs. 1 SGB V)
+  return { level: e.krankWochen === 'unter6' || rente || offenMini ? 'vielleicht' : 'ja', spanne: lohn > 0 ? [kg(0.6, lohn), kg(Math.max(lohnBis <= 2000 ? 0.8 : 0.72, nIII), lohnBis)] : null };
 }
 
 

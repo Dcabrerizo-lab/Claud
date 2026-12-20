@@ -1393,7 +1393,7 @@ Ergebnis: Pflegegrad 2`;
   // (Prüfrunde 9, A5, Test [r9-wgmini]: Lohn zwischen 603 und 633 €, Datum von Hand → richtiger Bescheid „weicht ab“)
   const wgMjGrenze = (d) => { const RR = Rules.RULES, j = +String(isoGut(d) ? d : heute()).slice(0, 4); return j >= 2027 && RR.minijob2027 ? RR.minijob2027 : RR.minijob; };
   function wgMiniSetzen() {
-    const mj = wgMjGrenze($('wg-datum').value);
+    const mj = wgMjGrenze($('wg-datum').value), unberuehrt = tabStand.wg != null && tabStand.wg === tabSig('wg'); // selbst geänderte Zeilen bleiben eigene Eingaben
     for (const tr of $('wg-mitglieder').children) {
       const b = tr.querySelector('input').value, s = tr.querySelectorAll('select');
       if (!tr.dataset.mjAuto || tr.dataset.mjAuto !== b || s[0].value !== 'lohn' || tr.dataset.abzugGewaehlt) continue;
@@ -1401,7 +1401,7 @@ Ergebnis: Pflegegrad 2`;
       if (mini) tr.dataset.minijob = '1'; else delete tr.dataset.minijob;
       s[1].value = mini ? '0' : '20'; tr.dataset.abzugVor = s[1].value; tr.dataset.abzugOffen = '1';
     }
-    wgAbzugPool(); if (tabStand.wg != null) tabStand.wg = tabSig('wg');
+    wgAbzugPool(); if (unberuehrt) tabStand.wg = tabSig('wg');
   }
   function wgAbzugPool() {
     const proPerson = {};
@@ -2023,9 +2023,11 @@ Ergebnis: Pflegegrad 2`;
   // Check berichtigte Miete kam nicht an). Selbst geänderte Werte bleiben.
   const TABELLE = { bs: 'bs-personen', wg: 'wg-mitglieder', kz: 'kz-kinder' }, tabStand = {};
   const feldStand = (el) => (el.type === 'checkbox' ? String(el.checked) : el.value);
-  const ausCheck = (id, v) => { const el = $(id); if (!el) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; el.dataset.ausCheck = feldStand(el); };
+  const ausCheck = (id, v) => { const el = $(id); if (!el || el.dataset.eigen) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; el.dataset.ausCheck = feldStand(el); };
   const tabSig = (p) => JSON.stringify([...$(TABELLE[p]).children].map((tr) => [tr.dataset.abzugGewaehlt || '', ...[...tr.querySelectorAll('input, select')].map(feldStand)]));
-  const feldLeer = (el) => { if (el.type === 'checkbox') el.checked = el.defaultChecked; else if (el.tagName === 'SELECT') { for (const o of el.options) o.selected = o.defaultSelected; } else el.value = el.defaultValue; egMarke(el, null); delete el.dataset.ausCheck; };
+  const feldLeer = (el) => { if (el.type === 'checkbox') el.checked = el.defaultChecked; else if (el.tagName === 'SELECT') { for (const o of el.options) o.selected = o.defaultSelected; } else el.value = el.defaultValue; egMarke(el, null); delete el.dataset.ausCheck; delete el.dataset.eigen; };
+  // Auswahl und Haken selbst geändert: gilt als eigene Angabe, auch wenn sie dem Anfangswert gleicht
+  for (const id of ['ga-zahl', 'kz-zahl', 'wg-ae', 'ga-gr1', 'ga-gr2']) if ($(id)) $(id).addEventListener('change', () => { $(id).dataset.eigen = '1'; delete $(id).dataset.ausCheck; });
   const eigeneFelder = (p) => [...$(p + '-form').querySelectorAll('input, select')].filter((el) => !el.closest('tbody') && !new RegExp('^' + p + '-b-').test(el.id) && !el.dataset.ausBrief);
   function checkWeg(p) {
     for (const el of eigeneFelder(p)) if (el.dataset.ausCheck != null) { if (el.dataset.ausCheck === feldStand(el)) feldLeer(el); else delete el.dataset.ausCheck; }
@@ -2036,36 +2038,55 @@ Ergebnis: Pflegegrad 2`;
   // Brief einer anderen Person (Prüfrunde 9, B5, wie [pf-r8] bei der Pflege): Name im Anschriftenfeld passt nicht zum Absender im Vorgang, oder ohne
   // lesbaren Namen ist die Nummer anders als beim vorigen Brief. Dann kommen Name, Anschrift und Angaben aus dem Check nicht in Prüfung und Schreiben.
   const fremd = {}, fremdHalt = {}, letzteFuelle = {}; let fremdOk = {}, letzterName = '';
-  const NAME_AMT = /Jobcenter|Agentur|Amt\b|amt\b|Stadt|Gemeinde|Kreis|kreis|Kasse|kasse|Behörde|behörde|Bezirk|Service|Postfach|Wohngeld|Stelle|stelle|Bescheid|Versicherung|Zentrum|Team|Straße|straße|Platz|GmbH/;
-  function briefName(text) {
-    const z = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-    const NAME = /^(?:(?:Herrn?|Frau|Familie|Eheleute)\s+)?([A-ZÄÖÜŞÇĞİÉ][A-Za-zÀ-ž'’.-]*(?:\s+(?:von|van|de|der|den|zu|und|el|al|bin|[A-ZÄÖÜŞÇĞİÉ][A-Za-zÀ-ž'’.-]*)){1,5})$/;
-    for (let i = 2; i < Math.min(z.length, 40); i++) {
-      if (!/^\d{5}\s+[A-ZÄÖÜ]/.test(z[i]) || !/\s\d+\s?[a-zA-Z]?(?:[-/]\d+)?$/.test(z[i - 1])) continue; // Straße mit Hausnummer, darunter PLZ und Ort
-      const m = NAME.exec(z[i - 2]); if (m && !NAME_AMT.test(z[i - 2]) && !/\d/.test(z[i - 2])) return m[1];
+  const NAME_AMT = /jobcenter|agentur|amt\b|stadt|gemeinde|kreis|kasse|behörde|bezirk|service|postfach|wohngeld|stelle|bescheid|versicherung|zentrum|team|straße|platz|gmbh|referat|fachbereich|abteilung|leistungen|bürgermeister|landrat|magistrat|senat/i;
+  // Namen im Anschriftenfeld: Zeile(n) über Straße mit Hausnummer und PLZ mit Ort. Gilt nur mit Beleg: „Frau/Herrn/Familie“ davor oder Nachname wie in
+  // der Anrede – sonst würde der Briefkopf der Behörde („Landeshauptstadt Dresden“) als Name gelesen. Ergebnis: Liste (Ehepaar: zwei Zeilen)
+  function briefNamen(text) {
+    const z = String(text || '').split(/\r?\n/).map((l) => l.trim()).filter(Boolean), nach = nameTeile(anrede(text)).pop();
+    const NAME = /^(Herrn?\s+|Frau\s+|Familie\s+|Eheleute\s+)?([A-ZÄÖÜŞÇĞİÉ][A-Za-zÀ-ž'’.-]*(?:\s+(?:von|van|de|der|den|zu|und|el|al|bin|[A-ZÄÖÜŞÇĞİÉ][A-Za-zÀ-ž'’.-]*)){0,5})$/, VOR = /^(?:Herrn?|Frau|Familie|Eheleute)$/;
+    const zeile = (k) => {
+      const m = k >= 0 && !VOR.test(z[k]) && !NAME_AMT.test(z[k]) ? NAME.exec(z[k]) : null; if (!m) return '';
+      const teile = nameTeile(m[2]);
+      return teile.length && (m[1] || (k > 0 && VOR.test(z[k - 1])) || (nach && teile.length > 1 && teile.some((t) => wortNah(t, nach)))) ? m[2] : '';
+    };
+    for (let i = 2; i < Math.min(z.length, 60); i++) {
+      if (!/^\d{5}\s+[A-ZÄÖÜ]/.test(z[i]) || !/\s\d+\s?[a-zA-Z]?(?:[-/]\d+)?$/.test(z[i - 1])) continue;
+      const a = zeile(i - 2); if (!a) continue;
+      const b = zeile(VOR.test(z[i - 3] || '') ? i - 4 : i - 3);
+      return b ? [a, b] : [a];
     }
-    return '';
+    return [];
   }
   // Nur die Anrede („Sehr geehrte Frau Beispiel“) nennt einen Namen: Nachname
   const anrede = (text) => { const m = /Sehr geehrte[rs]?\s+(?:Frau|Herr)\s+(?:Dr\.\s+|Prof\.\s+)*([^,\n!:]{2,60})/.exec(String(text || '')); return m && !/\d|\bund\b/.test(m[1]) ? m[1].trim() : ''; };
-  const wortNah = (a, b) => { // höchstens ein verlesener Buchstabe (ab 4 Buchstaben)
+  // Höchstens ein verlesener Buchstabe (ab 4 Buchstaben), nicht am Wortende: „Maria“ und „Mario“, „Martin“ und „Martina“ sind verschieden
+  const wortNah = (a, b) => {
     if (a === b) return true; if (Math.min(a.length, b.length) < 4 || Math.abs(a.length - b.length) > 1) return false;
     let i = 0; while (i < a.length && a[i] === b[i]) i++;
     let j = 0; while (j < Math.min(a.length, b.length) - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
-    return Math.max(a.length, b.length) - i - j <= 1;
+    return j > 0 && Math.max(a.length, b.length) - i - j <= 1;
   };
-  const nameTeile = (n) => String(n || '').toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/[^a-z\s,-]/g, '').split(/[\s,-]+/).filter((x) => x.length > 1 && !/^(herrn?|frau|familie|eheleute|dr|prof|und|von|van|de|der|den|zu)$/.test(x));
-  const nameGleich = (a, b) => { let x = nameTeile(a), y = nameTeile(b); if (x.length > y.length) [x, y] = [y, x]; return !x.length || x.every((t) => y.some((u) => wortNah(t, u))); };
+  // Schreibweisen angleichen: ş = s, ı = i, ö = oe = o
+  const nameTeile = (n) => String(n || '').toLowerCase().replace(/ı/g, 'i').replace(/ß/g, 'ss').replace(/ł/g, 'l').normalize(/NFD/.source).replace(/[^a-z\s,-]/g, '').replace(/([aou])e/g, '$1').split(/[\s,-]+/).filter((x) => x.length > 1 && !/^(herrn?|frau|familie|eheleute|dr|prof|und|von|van|de|der|den|zu)$/.test(x));
+  const nameGleich = (a, b) => { let x = nameTeile(a), y = nameTeile(b); if (x.length > y.length) [x, y] = [y, x]; return !x.length || x.join('') === y.join('') || x.every((t) => y.some((u) => wortNah(t, u))); };
+  // Zu wem gehört der neue Brief? eigenNr: Nummer des letzten eigenen Briefs; fremdWer: Name und Nummer der anderen Person, solange deren Brief offen ist.
+  // Nie mit dem zuletzt gelesenen Brief vergleichen: der kann selbst fremd gewesen sein (Nachprüfung Runde 9, Nr. 2). Ohne jeden Beleg bleibt es, wie es ist.
+  // Ergebnis: x = fremd, neu = andere fremde Person als bisher (dann Felder leeren)
+  const eigenNr = {}, fremdWer = {};
   function fremdPruefen(p, text, nrAlt, nrNeu) {
-    const voll = briefName(text), name = voll || anrede(text), ref = $(p + '-name').value.trim() || letzterName, nr = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    let x;
-    const nrAnders = !!nr(nrAlt) && !!nr(nrNeu) && nr(nrAlt) !== nr(nrNeu), kN = 'n:' + nameTeile(name).join(' '), kZ = 'z:' + nr(nrNeu);
-    let schluessel = kZ;
-    if (name && ref && !nameGleich(name, ref)) { x = !fremdOk[kN]; schluessel = kN; }
-    else if (voll && ref) x = false; // voller Name passt: gleiche Person, auch mit neuer Nummer
-    else x = nrAnders && !fremdOk[kZ];
-    if (!x && voll) letzterName = voll;
-    return { x, schluessel };
+    const nr = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''), n = nr(nrNeu), namen = briefNamen(text), an = anrede(text), ref = $(p + '-name').value.trim() || letzterName;
+    if (!fremd[p] && nr(nrAlt)) eigenNr[p] = nr(nrAlt);
+    const w = fremdWer[p] || {}, kN = 'n:' + nameTeile(namen[0] || an).join(' '), kZ = 'z:' + n;
+    let x = !!fremd[p], schluessel = kZ;
+    const passt = (r) => (namen.length ? namen.some((m) => nameGleich(m, r)) : nameGleich(an, r));
+    if ((namen.length || an) && ref && !passt(ref)) { x = !fremdOk[kN]; schluessel = kN; }
+    else if (namen.length && ref) x = false; // voller Name passt: gleiche Person, auch mit neuer Nummer
+    else if (n) x = n !== eigenNr[p] && !fremdOk[kZ] && (!!eigenNr[p] || x);
+    else if (an && ref && w.name && !passt(w.name)) x = false; // nur Anrede: passt zur eigenen Person, nicht zur anderen
+    const neu = x && !!fremd[p] && ((namen.length || an) && w.name ? !passt(w.name) : !!n && !!w.nr && n !== w.nr);
+    if (x) fremdWer[p] = { name: namen[0] || an || (neu ? '' : w.name) || '', nr: n || (neu ? '' : w.nr) || '' };
+    else { delete fremdWer[p]; if (n) eigenNr[p] = n; if (namen.length) letzterName = namen[0]; }
+    return { x, neu, schluessel };
   }
   const absVon = (p) => (fremd[p] ? {} : { name: $(p + '-name').value.trim(), strasse: $(p + '-anschrift').value.trim(), ort: $(p + '-ort').value.trim() });
   function eigenesWeg(p) { // Angaben der bisherigen Person beiseitelegen (Zeilen samt Bedienung), Felder leer
@@ -2073,22 +2094,25 @@ Ergebnis: Pflegegrad 2`;
     eigeneFelder(p).forEach(feldLeer); if (TABELLE[p]) $(TABELLE[p]).replaceChildren(); delete tabStand[p];
     if (p === 'wg') wgStufen = null;
   }
-  function eigenesZurueck(p) {
+  // behalten: im Zustand „andere Person“ selbst Eingetragenes bleibt (Knopf „gehört zum selben Haushalt“), nur Leeres kommt zurück
+  function eigenesZurueck(p, behalten) {
     const x = fremdHalt[p]; delete fremdHalt[p]; if (!x) return;
-    for (const [el, v, ds] of x.felder) { if (el.type === 'checkbox') el.checked = v === 'true'; else el.value = v; Object.assign(el.dataset, ds); }
-    if (TABELLE[p]) { $(TABELLE[p]).replaceChildren(...x.zeilen); if (x.tab != null) tabStand[p] = x.tab; }
-    if (p === 'wg') wgStufen = x.stufen;
+    for (const [el, v, ds] of x.felder) { if (behalten && (el.dataset.eigen || (el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.tagName === 'SELECT' ? el.selectedIndex > 0 : el.value !== el.defaultValue))) continue; if (el.type === 'checkbox') el.checked = v === 'true'; else el.value = v; Object.assign(el.dataset, ds); }
+    const voll = behalten && TABELLE[p] && [...$(TABELLE[p]).querySelectorAll('input')].some((el) => (el.type === 'checkbox' ? el.checked : el.value !== ''));
+    if (TABELLE[p] && !voll) { $(TABELLE[p]).replaceChildren(...x.zeilen); if (x.tab != null) tabStand[p] = x.tab; }
+    if (p === 'wg') { wgStufen = x.stufen; if (behalten && wgStufen && $('wg-stufe').value && $('wg-stufe').value !== String(wgStufeSoll())) wgStufen.hand = true; }
   }
-  function fremdSetzen(p, an) {
-    if (an) eigenesWeg(p); else if (fremd[p]) eigenesZurueck(p);
+  // neu: anderer fremder Brief als bisher → Felder leeren; derselbe Brief noch einmal (zweites Foto) → Eingaben bleiben
+  function fremdSetzen(p, an, neu, behalten) {
+    if (an) { if (!fremd[p] || neu) eigenesWeg(p); } else if (fremd[p]) eigenesZurueck(p, behalten);
     fremd[p] = !!an;
     for (const f of ['-name', '-anschrift', '-ort']) { const el = $(p + f), b = el && el.closest('div'); if (b) b.hidden = !!an; }
     let k = $(p + '-fremd'); if (!an) { if (k) k.remove(); return; }
     if (k) return;
     k = h('div', { class: 'card note', id: p + '-fremd', role: 'note' }, h('p', { 'data-t': 'bp.fremd', text: tA('bp.fremd', 'Dieser Brief gehört wohl zu einer anderen Person: Name oder Nummer sind anders als bisher. SoLo setzt deshalb den gespeicherten Namen, die Anschrift und die Angaben aus dem Check hier nicht ein. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen.') }),
       h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', id: p + '-fremd-aus', 'data-t': 'bp.fremd.ok', text: tA('bp.fremd.ok', 'Der Brief gehört zum selben Haushalt'), onclick: () => {
-        const l = letzteFuelle[p] || {}; fremdOk[l.schluessel] = true; fremdSetzen(p, false); widWeg(p);
-        checkWeg(p); eigenesFuellen(l.art, l.r, l.hh); UNGEPR_ZEIGE()[p]();
+        const l = letzteFuelle[p] || {}; fremdOk[l.schluessel] = true; if (fremdWer[p] && fremdWer[p].nr) eigenNr[p] = fremdWer[p].nr; delete fremdWer[p]; fremdSetzen(p, false, false, true); widWeg(p);
+        checkWeg(p); eigenesFuellen(l.art, l.r, l.hh); UNGEPR_ZEIGE()[p](); if (fristNeu[p]) fristNeu[p]();
       } })));
     $(p + '-form').insertAdjacentElement('beforebegin', k);
   }
@@ -2129,6 +2153,7 @@ Ergebnis: Pflegegrad 2`;
     // Fund A: fuellen() füllt nur leere Felder, der zweite Lohn fehlte sonst still); sonst bleibt der Hinweis offen.
     const setzeSumme = (id, erst, summe) => { const el = $(id); if (el.value === String(summe)) return true; if (el.value === '' || el.value === String(erst)) { ausCheck(id, summe); return true; } return false; };
     const zwText = (p, wo) => `${wo}: Im Check steht ein zweites Einkommen (${ART_NAME[zw(p).art] || zw(p).art}, ${eurZ(zw(p).betrag)} ausgezahlt). Bitte den Bruttobetrag eintragen bzw. dazuzählen`;
+    if (art === 'jc') { fuellen('bs-miete', hh.miete); fuellen('bs-heiz', hh.heiz); } // miete: ohne Heizung (nur, wenn im Check Heizkosten stehen)
     if (art === 'jc' && erw.length && nurLeer('bs-personen')) {
       $('bs-personen').replaceChildren(); checkOffen.bs = [];
       erw.forEach((p, i) => {
@@ -2146,7 +2171,6 @@ Ergebnis: Pflegegrad 2`;
       kin.forEach((k) => personZeile('kind', { alter: kAlter(k), gruppe: k && k.gruppe, hh: true, sonstiges: untJ || '' }));
       for (let j = 0; j < jungeJ; j++) personZeile('kind', { alter: '', hh: true, sonstiges: untJ || '' }); // junge Erwachsene (18 bis 24): Alter eintragen
       egHinweisFeld('bs', $('bs-personen').closest('.tablewrap'), erw.some((p) => { const sp = egSp(p); return sp && sp.vorFehlt; }));
-      fuellen('bs-miete', hh.miete); fuellen('bs-heiz', hh.heiz); // miete: ohne Heizung (nur, wenn im Check Heizkosten stehen)
     }
     if (art === 'sa') {
       if (erw.length === 2) ausCheck('ga-zahl', '2');
@@ -2293,7 +2317,7 @@ Ergebnis: Pflegegrad 2`;
       if (tl && tl !== 'nk') {
         if (r) {
           const f = fremdPruefen(tl, quelle && quelle.text, nrAlt, r.felder && r.felder[BRIEF_NR[tl]]);
-          letzteFuelle[tl] = { art, r, hh, schluessel: f.schluessel }; fremdSetzen(tl, f.x);
+          letzteFuelle[tl] = { art, r, hh, schluessel: f.schluessel }; fremdSetzen(tl, f.x, f.neu);
         }
         checkWeg(tl);
       }
@@ -2332,7 +2356,7 @@ Ergebnis: Pflegegrad 2`;
       const id = DATUM_FELD[art]; if (!id || !$(id) || !isoGut(datum) || $(id).value === datum) return false;
       // Anderes Datum = anderer Bescheid: Reste des vorigen Briefs weg (Prüfrunde 9, B3). Pflege: eigenes Feld nur, wenn es leer ist
       const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art];
-      if ($(id).value) { if (!tl) return false; briefWeg(tl); if (fremd[tl]) fremdSetzen(tl, false); rfAnsicht(tl); }
+      if ($(id).value) { if (!tl) return false; briefWeg(tl); if (fremd[tl]) { delete fremdWer[tl]; fremdSetzen(tl, false); } rfAnsicht(tl); }
       $(id).value = datum; $(id).dispatchEvent(new Event('input', { bubbles: true }));
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', pk: 'pf' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
       return true;
@@ -2689,9 +2713,9 @@ Ergebnis: Pflegegrad 2`;
     $('wg-mitglieder').replaceChildren(); wgZeile();
     $('kz-kinder').replaceChildren();
     // Nichts vom vorigen Vorgang: Elterngeld-Marken, Mietenstufe, Merker aus dem Check, „andere Person“ (Prüfrunde 9, B8, B9, Test [r9-leeren])
-    wgStufen = null; for (const p of Object.keys(BRIEF_NR)) { delete fremdHalt[p]; fremdSetzen(p, false); delete tabStand[p]; delete letzteFuelle[p]; delete gemischt[p]; widWeg(p); ungeprSetzen({ bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }[p], null); if ($(p + '-eg-hinweis')) $(p + '-eg-hinweis').hidden = true; }
+    wgStufen = null; for (const p of Object.keys(BRIEF_NR)) { delete fremdHalt[p]; delete fremdWer[p]; delete eigenNr[p]; fremdSetzen(p, false); delete tabStand[p]; delete letzteFuelle[p]; delete gemischt[p]; widWeg(p); ungeprSetzen({ bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }[p], null); if ($(p + '-eg-hinweis')) $(p + '-eg-hinweis').hidden = true; }
     for (const el of document.querySelectorAll('[data-eg-betrag]')) egMarke(el, null);
-    for (const el of document.querySelectorAll('[data-aus-check]')) delete el.dataset.ausCheck;
+    for (const el of document.querySelectorAll('[data-aus-check], [data-eigen]')) { delete el.dataset.ausCheck; delete el.dataset.eigen; }
     for (const k of Object.keys(checkOffen)) checkOffen[k] = [];
     fremdOk = {}; letzterName = '';
     $('nk-posten').replaceChildren(); nkZeile();

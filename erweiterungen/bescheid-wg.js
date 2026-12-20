@@ -244,7 +244,7 @@ const BescheidWG = (function () {
       if (alt != null && p.erwartetAlt == null && Math.abs(alt - p.erwartet) > TOL) p.erwartetAlt = alt;
     });
     // Andere Personenzahl: Miete, Einkommen und Wohngeld hängen davon ab → nie sicher, nur „bitte prüfen“; der Grund ist die Personenzahl
-    if (persAnders && pb < r.personen) posten.forEach((p) => { if (['miete', 'wohngeld'].indexOf(p.key) >= 0 && (p.wirkung === 'zuWenig' || p.wirkung === 'zuViel')) Object.assign(p, { wirkung: 'pruefen', grund: null }); });
+    if (persAnders && pb < r.personen) posten.forEach((p) => { if (['miete', 'kalt', 'einkommen', 'wohngeld'].indexOf(p.key) >= 0 && p.wirkung !== 'passt') Object.assign(p, { wirkung: 'pruefen', grund: null }); });
     const gesamt = posten.find((p) => p.key === 'wohngeld');
     return zeitVorbehalt(uebergang27({ rechnung: r, posten, gruende: posten.filter((p) => p.grund), zuWenigImMonat: gesamt && gesamt.wirkung === 'zuWenig' ? gesamt.diff : 0,
       grenzen: 'Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind).' }, e, Rules), e.datum, Rules);

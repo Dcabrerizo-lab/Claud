@@ -17644,17 +17644,23 @@
 @@ 257 -1 +1
 -         "Im Bescheid: 0,00 €"
 +         "Im Bescheid: 2"
-@@ 259 -1 +17
+@@ 259 -3 +3
 -         "Allgemeine Rechnung: 518,50 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +         "Deine Angabe: 3"
 +         span.pb-frage.small data-t="pb.frage.wgpers"
 +           "Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG)."
-+       li
-+         strong
+@@ 264 -1 +1
+-           "Zahlbetrag im Monat"
 +           "Zu berücksichtigende Miete"
-+         br
+@@ 266 -1 +1
+-         "Im Bescheid: 563,00 €"
 +         "Im Bescheid: 912,40 €"
-+         "·"
+@@ 268 -3 +24
+-         "Allgemeine Rechnung: 853,00 € oder 894,50 €"
+-         span.pb-frage.small data-t="pb.frage.jahr"
+-           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +         "Allgemeine Rechnung: 856,80 €"
 +       li
 +         strong
@@ -17663,16 +17669,13 @@
 +         "Im Bescheid: 790,00 €"
 +         "·"
 +         "Deine Angabe: 750,00 €"
-@@ 264 -1 +1
--           "Zahlbetrag im Monat"
++       li
++         strong
 +           "Gesamteinkommen im Monat"
-@@ 266 -1 +1
--         "Im Bescheid: 563,00 €"
++         br
 +         "Im Bescheid: 1.503,85 €"
-@@ 268 -1 +1
--         "Allgemeine Rechnung: 853,00 € oder 894,50 €"
++         "·"
 +         "Allgemeine Rechnung: 608,00 € oder 518,25 €"
-@@ 271 -0 +9
 +       li
 +         strong
 +           "Wohngeld im Monat"
@@ -17747,14 +17750,14 @@
 === privat Muster wg-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 308 -1 +2
+@@ 304 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 311 -1 +1
+@@ 307 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 313 -2 +11
+@@ 309 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -17885,7 +17888,7 @@
 @@ 214 -2 +0
 -     p.note.pp-jahr data-t="pb.jahr.h"
 -       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
-@@ 222 -34 +0
+@@ 222 -30 +0
 -           "Personen im Haushalt"
 -         br
 -         "Im Bescheid: 2"
@@ -17907,8 +17910,6 @@
 -         "Im Bescheid: 790,00 €"
 -         "·"
 -         "Deine Angabe: 750,00 €"
--         span.pb-frage.small data-t="pb.frage.jahr"
--           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
 -           "Gesamteinkommen im Monat"
@@ -17916,23 +17917,21 @@
 -         "Im Bescheid: 1.503,85 €"
 -         "·"
 -         "Allgemeine Rechnung: 608,00 € oder 518,25 €"
--         span.pb-frage.small data-t="pb.frage.jahr"
--           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -       li
 -         strong
-@@ 258 -1 +1
+@@ 254 -1 +1
 -         "Im Bescheid: 355,00 €"
 +         "Im Bescheid: 500,00 €"
-@@ 261 -2 +0
+@@ 257 -2 +0
 -     p.note.pb-eigen data-t="pb.eigen.t"
 -       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
-@@ 294 -1 +1
+@@ 290 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
-@@ 298 -1 +1
+@@ 294 -1 +1
 -         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         input#wg-az data-hilfe="1" =""
-@@ 305 -4 +3
+@@ 301 -4 +3
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 -     p#wg-frist.frist.small role="status"
@@ -17940,10 +17939,10 @@
 +       button#wg-wid-mach.btn.primary
 +         "Widerspruch erstellen"
 +     p#wg-frist.small role="status"
-@@ 311 -1 +1
+@@ 307 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 313 -11 +2
+@@ 309 -11 +2
 -       button#wg-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -18865,7 +18864,7 @@
 +   div#bs-erk.pp-erk-hinweis [versteckt]
 +   div#bs-fremd.card.note role="note"
 +     p data-t="bp.fremd"
-+       "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen, die Adresse und die Angaben aus dem Check hier nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
++       "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen und die Adresse hier nicht. SoLo nimmt auch die Angaben aus dem Check nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
 +     div.btns
 +       button#bs-fremd-aus.btn data-t="bp.fremd.ok"
 +         "Der Brief gehört zum selben Haushalt"
@@ -19134,7 +19133,7 @@
 -           "Die Monate, für die der Bescheid gilt. Danach musst du einen neuen Antrag stellen (Weiterbewilligungsantrag). Das ist nicht das Datum vom Bescheid."
 +           "Die Monate, für die der Bescheid gilt. Danach braucht es einen Weiterbewilligungsantrag. Er ist nicht das Datum des Bescheids."
 @@ 118 -1 +1
--       "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen, die Adresse und die Angaben aus dem Check hier nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
+-       "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen und die Adresse hier nicht. SoLo nimmt auch die Angaben aus dem Check nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
 +       "Dieser Brief gehört wohl zu einer anderen Person: Name oder Nummer sind anders als bisher. SoLo setzt deshalb den gespeicherten Namen, die Anschrift und die Angaben aus dem Check hier nicht ein. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
 @@ 130 -2 +2
 -           "Trag alle Personen ein, für die das Jobcenter zusammen rechnet: du, dein Partner oder deine Partnerin und eure Kinder unter 25, die bei euch wohnen und nicht verheiratet sind (§ 7 Abs. 3 SGB II)."
@@ -21396,21 +21395,26 @@
 @@ 265 -1 +1
 -         "§§ 82, 82a SGB XII"
 +         "§§ 5 bis 7 WoGG"
-@@ 271 -0 +26
+@@ 271 -1 +1
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +             "Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG)."
-+     div.abw.opt
-+       div.abw-kopf
-+         strong
+@@ 275 -1 +1
+-           "Zahlbetrag im Monat"
 +           "Zu berücksichtigende Miete"
-+         span.pill.pruefen
-+           "bitte prüfen"
-+       p
+@@ 279 -1 +1
+-         "Im Bescheid: 563,00 € · Nach SoLo: 853,00 € oder 894,50 €"
 +         "Im Bescheid: 912,40 € · Nach SoLo: 856,80 €"
-+       p.muted.small
+@@ 281 -2 +3
+-         "§§ 27a, 42 SGB XII"
+-       div.note.pp-fragen
 +         "§§ 11, 12 WoGG"
 +     div.abw.opt
 +       div.abw-kopf
-+         strong
+@@ 284 -4 +27
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +           "Miete ohne Heizung (Bruttokaltmiete)"
 +         span.pill.pruefen
 +           "bitte prüfen"
@@ -21418,21 +21422,16 @@
 +         "Im Bescheid: 790,00 € · Deine Angabe: 750,00 €"
 +       p.muted.small
 +         "§ 9 WoGG"
-+       div.note.pp-fragen
++     div.abw.opt
++       div.abw-kopf
 +         strong
-+           "Für die Beratung prüfen (steht nicht im Widerspruch):"
-+         ul
-+           li
-@@ 275 -1 +1
--           "Zahlbetrag im Monat"
 +           "Gesamteinkommen im Monat"
-@@ 279 -1 +1
--         "Im Bescheid: 563,00 € · Nach SoLo: 853,00 € oder 894,50 €"
++         span.pill.pruefen
++           "bitte prüfen"
++       p
 +         "Im Bescheid: 1.503,85 € · Nach SoLo: 608,00 € oder 518,25 €"
-@@ 281 -1 +1
--         "§§ 27a, 42 SGB XII"
++       p.muted.small
 +         "§§ 14–17 WoGG"
-@@ 288 -0 +10
 +     div.abw.opt
 +       div.abw-kopf
 +         strong
@@ -21588,14 +21587,14 @@
 === profi Muster wg-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 421 -1 +2
+@@ 409 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
-@@ 424 -1 +1
+@@ 412 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Personen im Haushalt (§§ 5 bis 7 WoGG): Im Bescheid sind 2 Personen berücksichtigt. Im Haushalt leben 3 Personen (§§ 5, 6 WoGG).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 426 -2 +17
+@@ 414 -2 +17
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -21737,7 +21736,7 @@
 @@ 220 -1 +1
 -         "Abweichung gefunden, bitte prüfen"
 +         "Vermutlich 181,00 € Wohngeld im Monat zu wenig"
-@@ 226 -60 +0
+@@ 226 -48 +0
 -           "Personen im Haushalt"
 -         span.pill.pruefen
 -           "bitte prüfen"
@@ -21773,12 +21772,6 @@
 -         "Im Bescheid: 790,00 € · Deine Angabe: 750,00 €"
 -       p.muted.small
 -         "§ 9 WoGG"
--       div.note.pp-fragen
--         strong
--           "Für die Beratung prüfen (steht nicht im Widerspruch):"
--         ul
--           li
--             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
@@ -21789,27 +21782,21 @@
 -         "Im Bescheid: 1.503,85 € · Nach SoLo: 608,00 € oder 518,25 €"
 -       p.muted.small
 -         "§§ 14–17 WoGG"
--       div.note.pp-fragen
--         strong
--           "Für die Beratung prüfen (steht nicht im Widerspruch):"
--         ul
--           li
--             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
-@@ 287 -2 +2
+@@ 275 -2 +2
 -         span.pill.pruefen
 -           "bitte prüfen"
 +         span.pill.zuWenig
 +           "zu deinen Lasten"
-@@ 290 -1 +1
+@@ 278 -1 +1
 -         "Im Bescheid: 355,00 € · Nach SoLo: 681,00 €"
 +         "Im Bescheid: 500,00 € · Nach SoLo: 681,00 €"
-@@ 293 -2 +0
+@@ 281 -2 +0
 -     p.small
 -       "Passt: Rechnung mit den Zahlen des Bescheids."
-@@ 313 -60 +0
+@@ 301 -60 +0
 -                 "Personen im Haushalt"
 -                 span.amt.muted.small
 -                   "§§ 5 bis 7 WoGG"
@@ -21870,21 +21857,21 @@
 -                   "passt"
 -             tr
 -               td
-@@ 379 -1 +1
+@@ 367 -1 +1
 -                 "355,00 €"
 +                 "500,00 €"
-@@ 381 -2 +2
+@@ 369 -2 +2
 -                 span.pill.pruefen
 -                   "bitte prüfen"
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 407 -1 +1
+@@ 395 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
-@@ 411 -1 +1
+@@ 399 -1 +1
 -         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         input#wg-az data-hilfe="1" =""
-@@ 418 -4 +3
+@@ 406 -4 +3
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 -     p#wg-frist.frist.small role="status"
@@ -21892,10 +21879,10 @@
 +       button#wg-wid-mach.btn.primary
 +         "Widerspruch erstellen"
 +     p#wg-frist.small role="status"
-@@ 424 -1 +1
+@@ 412 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Personen im Haushalt (§§ 5 bis 7 WoGG): Im Bescheid sind 2 Personen berücksichtigt. Im Haushalt leben 3 Personen (§§ 5, 6 WoGG).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 426 -17 +2
+@@ 414 -17 +2
 -       button#wg-wid-copy.btn
 -         "Text kopieren"
 -     div#wg-wid-fragen.note.pp-fragen
@@ -22780,7 +22767,7 @@
 +           "Die Monate, für die der Bescheid gilt. Danach musst du einen neuen Antrag stellen (Weiterbewilligungsantrag). Das ist nicht das Datum vom Bescheid."
 @@ 118 -1 +1
 -       "Dieser Brief gehört wohl zu einer anderen Person: Name oder Nummer sind anders als bisher. SoLo setzt deshalb den gespeicherten Namen, die Anschrift und die Angaben aus dem Check hier nicht ein. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
-+       "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen, die Adresse und die Angaben aus dem Check hier nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
++       "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen und die Adresse hier nicht. SoLo nimmt auch die Angaben aus dem Check nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
 @@ 130 -2 +2
 -           "Einzutragen sind alle Personen der Bedarfsgemeinschaft: du, dein Ehe- oder Lebenspartner und eure unverheirateten Kinder unter 25 im Haushalt (§ 7 Abs. 3 SGB II)."
 -       div.tablewrap role="region" aria-label="Personen der Bedarfsgemeinschaft" tabindex="0"
@@ -22933,7 +22920,7 @@
 -           "Die Monate, für die der Bescheid gilt. Danach musst du einen neuen Antrag stellen (Weiterbewilligungsantrag). Das ist nicht das Datum vom Bescheid."
 +           "Die Monate, für die der Bescheid gilt. Danach braucht es einen Weiterbewilligungsantrag. Er ist nicht das Datum des Bescheids."
 @@ 119 -1 +1
--       "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen, die Adresse und die Angaben aus dem Check hier nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
+-       "Dieser Brief ist wohl für eine andere Person. Der Name oder die Nummer ist anders als bisher. SoLo nimmt deshalb den gespeicherten Namen und die Adresse hier nicht. SoLo nimmt auch die Angaben aus dem Check nicht. Geht es um eine andere Person? Dann am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
 +       "Dieser Brief gehört wohl zu einer anderen Person: Name oder Nummer sind anders als bisher. SoLo setzt deshalb den gespeicherten Namen, die Anschrift und die Angaben aus dem Check hier nicht ein. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen."
 @@ 131 -2 +2
 -           "Trag alle Personen ein, für die das Jobcenter zusammen rechnet: du, dein Partner oder deine Partnerin und eure Kinder unter 25, die bei euch wohnen und nicht verheiratet sind (§ 7 Abs. 3 SGB II)."

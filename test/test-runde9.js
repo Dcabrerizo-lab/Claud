@@ -63,6 +63,8 @@ function kerne() {
   const b = (r, personen) => W.pruefe(Object.assign({}, f, { bescheid: { personen, miete: r.miete, einkommen: r.einkommen, wohngeld: r.wohngeld } }), R);
   const kind = b(r2, 2), gut = b(r3, 3);
   ck('[r9-wgpers] Bescheid mit 2 statt 3 Personen: „bitte prüfen“ mit Grund Personenzahl, keine sichere Zahl', kind.posten.some((p) => p.key === 'personen' && p.wirkung === 'pruefen' && /2 Personen.*3 Personen/.test(p.grund)) && kind.posten.some((p) => p.key === 'wohngeld' && p.wirkung === 'pruefen') && kind.zuWenigImMonat === 0 && kind.gruende.length === 1 && !kind.posten.some((p) => p.key === 'formel' && p.wirkung !== 'passt'), kind.posten.map((p) => [p.key, p.wirkung]));
+  const kw = W.pruefe({ personen: 2, stufe: 3, bruttokalt: 700, alleinerziehend: true, mitglieder: [{ art: 'ohne', unterhalt: 394 }], datum: '2026-12-10', bescheid: { personen: 1, einkommen: 394, bruttokalt: 350 } }, R);
+  ck('[r9-wgpers] Wohngeld nur für das Kind (Elternteil mit Grundsicherungsgeld): einziger Grund ist die Personenzahl', kw.gruende.length === 1 && kw.gruende[0].key === 'personen' && !kw.posten.some((p) => p.wirkung === 'zuWenig'), kw.gruende.map((p) => p.key));
   ck('[r9-wgpers] Gegenprobe: gleiche Personenzahl → alles passt', gut.posten.every((p) => p.wirkung === 'passt') && !gut.posten.some((p) => p.key === 'personen'));
   // r9-gemischt: Bescheid nur mit dem Anteil einer Person
   const rb = R.RULES.regelbedarf.partner, pj = (besch, x) => J.pruefe(Object.assign({ personen: [{ rolle: 'erw', alter: 60 }, { rolle: 'erw', alter: 70, sonstiges: 620 }], miete: { tatsaechlich: 600, heizung: 100 }, bescheid: besch, datum: '2026-12-10' }, x), R);
@@ -188,7 +190,28 @@ async function person(profi) {
     const s = await app(JETZT, { profi }); s.w.__solo.set(CHECK); s.setze('p-name', 'Maria Beispiel'); s.lies(brief('bs', vor(9))); s.ok('bs'); s.setze('bs-miete', '777');
     s.lies(brief('bs', vor(9), { person2: true })); const weg = s.$('bs-miete').value; s.lies(brief('bs', vor(8)));
     ck('[r9-person] eigene Eingabe liegt beim fremden Brief beiseite und kommt danach zurück', weg === '' && s.$('bs-miete').value === '777', [weg, s.$('bs-miete').value]);
-    s.lies(brief('bs', vor(8)).replace('Maria Beispiel', 'Maria Beispie1').replace('Beispie1', 'Beispicl')); ck('[r9-person] ein verlesener Buchstabe → kein Hinweis', !s.$('bs-fremd'));
+  }
+  // Nachprüfung: Name im Anschriftenfeld gegen den Absender (Schreibweisen, Behördenkopf, Ehepaar, ähnliche Vornamen)
+  if (!profi) {
+    const kopf = (zeilen, anr) => 'Wohngeldbescheid\n' + zeilen.join('\n') + '\nTestweg 1\n90419 Nürnberg\nAktenzeichen: WG-1\n\nSehr geehrte' + anr + ',\nWohngeld monatlich: 200,00 EUR';
+    const AMT = ['Landeshauptstadt Dresden', 'Der Oberbürgermeister', 'Fachbereich Soziales', 'Sozialreferat München', 'Hansestadt Lübeck', 'Soziale Leistungen', 'Musterland Nord'];
+    const gleich = [['Maria Beispiel', ['Frau', 'Maria Beispicl'], 'Frau Beispiel'], ['Ayşe Öztürk', ['Frau Ayse Ozturk'], 'Frau Ozturk'], ['Ayse Oeztuerk', ['Frau', 'Ayşe Öztürk'], 'Frau Öztürk'], ['Omar Al-Hassan', ['Herrn', 'Omar Alhassan'], 'r Herr Alhassan'], ['Çağla Çağlar', ['Frau', 'Cagla Caglar'], 'Frau Caglar'],
+      ['Beispiel, Maria', ['Frau', 'Dr. Maria Beispiel'], 'Frau Dr. Beispiel'], ['Maria Beispiel', ['Familie Beispiel'], ' Damen und Herren'], ['Maria Beispiel', ['Herrn Karl Beispiel', 'Frau Maria Beispiel'], ' Damen und Herren'], ['Maria Beispiel', ['Frau Maria Beispiel', 'Herrn Karl Beispiel'], ' Damen und Herren'], ['Maria Beispiel', ['MARIA BEISPIEL'], 'Frau Beispiel']];
+    const anders = [['Maria Beispiel', ['Herrn', 'Mario Beispiel'], 'r Herr Beispiel'], ['Andrea Beispiel', ['Herrn', 'Andreas Beispiel'], 'r Herr Beispiel'], ['Maria Beispiel', ['Herrn', 'Jonas Beispiel'], 'r Herr Beispiel'], ['Maria Beispiel', ['Jonas Muster'], 'r Herr Muster']];
+    const falsch = [], pruef = async (ich, text, soll) => { const s = await app(JETZT); s.setze('p-name', ich); s.w.PruefpaketLesen.fuelle('wg', { felder: { 'wg-b-wg': 200 } }, null, { text }); if (!!s.$('wg-fremd') !== soll) falsch.push([ich, text.split('\n').slice(0, 6).join(' / ')]); };
+    for (const [ich, z, an] of gleich) { await pruef(ich, kopf(z, an), false); }
+    for (const [ich, z, an] of anders) { await pruef(ich, kopf(z, an), true); }
+    for (const a of AMT) { const b = a + '\nDr.-Külz-Ring 19\n01067 Dresden\n'; await pruef('Maria Beispiel', b + kopf(['Frau', 'Maria Beispiel'], 'Frau Beispiel'), false); await pruef('Maria Beispiel', b + kopf(['Herrn', 'Jonas Muster'], 'r Herr Muster'), true); await pruef('Maria Beispiel', b + 'Sehr geehrte Damen und Herren,', false); }
+    ck('[r9-person] Schreibweisen, Behördenkopf, Ehepaar, ähnliche Vornamen richtig zugeordnet', falsch.length === 0, falsch);
+  }
+  for (const p of Object.keys(TAGE)) { // zweites Foto ohne lesbaren Namen, eigene Eingaben im Brief der anderen Person
+    const s = await app(JETZT, { profi }), kind = p === 'kz' ? { kids: 1, kidsU6: 1, kidsAlter: true } : {}, N = `${p}${profi ? ' Profi' : ''}`, ohneName = (t) => t.replace(/(?:Herrn|Frau)\n[^\n]+\n[^\n]+\n\d{5} Nürnberg\n/, '').replace(/Sehr geehrter? (?:Frau|Herr) \w+/, 'Sehr geehrte Damen und Herren');
+    s.w.__solo.set(Object.assign({}, CHECK, kind)); s.setze('p-name', NAMEN[p]); s.lies(brief(p, vor(9))); s.lies(brief(p, vor(9), { person2: true })); s.setze(MIETE[p], '333');
+    s.lies(ohneName(brief(p, vor(9), { person2: true }))); s.ok(p); const a = [!!s.$(p + '-fremd'), s.$(MIETE[p]).value];
+    ck(`[r9-person] ${N}: derselbe fremde Brief noch einmal, Name unleserlich → bleibt fremd, eigene Eingaben bleiben`, a.join() === 'true,333' && !s.schreiben(p).includes(NAMEN[p]), a);
+    s.k(p + '-fremd-aus'); ck(`[r9-person] ${N}: „selber Haushalt“ behält das Eingetragene`, s.$(MIETE[p]).value === '333' && s.schreiben(p).startsWith(NAMEN[p]), s.$(MIETE[p]).value);
+    const t = await app(JETZT, { profi }); t.w.__solo.set(Object.assign({}, CHECK, kind)); t.setze('p-name', NAMEN[p]); t.lies(brief(p, vor(9))); t.lies(brief(p, vor(9), { person2: true })); t.setze(MIETE[p], '333'); t.lies(ohneName(brief(p, vor(9))));
+    ck(`[r9-person] ${N}: danach der eigene Brief ohne lesbaren Namen, eigene Nummer → wieder eigene Angaben`, !t.$(p + '-fremd') && t.$(MIETE[p]).value === (p === 'kz' ? '850' : '750'), [!!t.$(p + '-fremd'), t.$(MIETE[p]).value]);
   }
 }
 async function kette() {
@@ -203,6 +226,16 @@ async function kette() {
     s.w.__solo.set(Object.assign({}, CHECK, kind, { miete: 650 })); s.lies(brief(p, vor(9)));
     ck(`[r9-check] ${p}: im Check berichtigte Miete kommt an`, a === (p === 'kz' ? '850' : '750') && s.$(MIETE[p]).value === (p === 'kz' ? '650' : '550'), [a, s.$(MIETE[p]).value]);
     s.setze(MIETE[p], '612'); s.lies(brief(p, vor(9))); ck(`[r9-check] ${p}: Gegenprobe selbst geänderte Miete bleibt`, s.$(MIETE[p]).value === '612');
+  }
+  for (const profi of [false, true]) { // eigene Änderung an der Einkommenszeile überlebt Datumswechsel und zweites Foto
+    const s = await app(JETZT, { profi }); s.w.__solo.set(CHECK); s.lies(brief('wg', vor(9))); const b = () => s.$('wg-mitglieder').querySelector('input'); b().value = '1300'; K.fire(s, b(), 'input');
+    s.setze('wg-datum', vor(12)); s.lies(brief('wg', vor(9))); ck('[r9-check] Wohngeld: selbst geändertes Einkommen bleibt nach Datumswechsel und neuem Foto', b().value === '1300', b().value);
+  }
+  { // Jobcenter: Tabelle selbst geändert, zweites Foto → Miete und Heizung aus dem Check bleiben; Auswahl und Haken bleiben
+    const s = await app(JETZT); s.w.__solo.set(Object.assign({}, CHECK, { kids: 1, kidsU6: 1, kidsAlter: true })); s.lies(brief('bs', vor(9))); const i = s.$('bs-personen').querySelectorAll('input')[1]; i.value = '1234'; K.fire(s, i, 'input'); s.lies(brief('bs', vor(9)));
+    ck('[r9-check] Jobcenter: geänderte Tabelle, zweites Foto → Miete und Heizung bleiben', s.$('bs-miete').value === '750' && s.$('bs-heiz').value === '100' && s.$('bs-personen').querySelectorAll('input')[1].value === '1234', [s.$('bs-miete').value, s.$('bs-heiz').value]);
+    const t = await app(JETZT); t.w.__solo.set(Object.assign({}, CHECK, { kids: 1, kidsU6: 1, kidsAlter: true })); t.lies(brief('wg', vor(9))); const vorher = t.$('wg-ae').checked; t.$('wg-ae').checked = false; K.fire(t, t.$('wg-ae'), 'change'); t.lies(brief('wg', vor(9)));
+    ck('[r9-check] Wohngeld: selbst entfernter Haken „alleinerziehend“ bleibt weg', vorher && !t.$('wg-ae').checked);
   }
   { // Einkommen im Check berichtigt: Tabellen neu
     const s = await app(JETZT); s.w.__solo.set(CHECK); s.lies(brief('bs', vor(9))); s.w.__solo.set(Object.assign({}, CHECK, { ek1Brutto: 1400, ek1Netto: 1100 })); s.lies(brief('bs', vor(9)));
