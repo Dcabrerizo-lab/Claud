@@ -1291,6 +1291,7 @@ Ergebnis: Pflegegrad 2`;
   const zeileLeer = (tr) => !tr.dataset.hh && [...tr.querySelectorAll('input')].every((el) => (el.type === 'checkbox' ? !el.checked : el.value === ''));
   // Angaben aus dem Check, die keinen festen Betrag haben (hh.weitere): { uvg, wechsel, unterhalt, kinder }; leer bei fremdem Brief oder ohne Check
   const checkAngaben = {};
+  const mehrStand = {}; // Betrag der Zeile „Mehrbedarf“ ohne Art aus dem Brief (kein eigenes Feld)
   // Möglicher Unterhaltsvorschuss je Kind (höchster Satz 2026/2027; ab 6 Jahren oder ohne Alter der Satz ab 12): offen ist der Teil, der über den
   // Eintrag beim Kind hinausgeht (Teil-Unterhalt, Waisenrente: der Rest kann Vorschuss sein). Nur eine 0 schließt
   // die Frage ganz: Der Satz steigt zum Jahreswechsel und mit 6 und 12 Jahren, ein eingetragener alter Satz ist kein Beleg gegen den neuen
@@ -1310,7 +1311,7 @@ Ergebnis: Pflegegrad 2`;
     const rohK = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return tr.dataset.rolle === 'kind' && !(+i[0].value >= 18) ? i[3].value : null; });
     uvgKinder('bs', personen, rohK);
     return { wechsel: !!(checkAngaben.bs || {}).wechsel, eigentum: !!(checkAngaben.bs || {}).eigentum, andere: !!(checkAngaben.bs || {}).andere, personen, leereZeilen, gemischt: !!gemischt.bs, datum: isoGut($('bs-datum').value) ? $('bs-datum').value : '', warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
-      bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl') } };
+      bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), mehrSonst: ['bs-b-ae', 'bs-b-schw', 'bs-b-ww'].every((id) => $(id).value === '') ? mehrStand.bs : null, kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl') } };
   }
   // Angaben für Ergebnis und Widerspruch: fehlt (Liste) und e mit dem Alter aus der Altersgruppe, wenn sie für die Rechnung reicht
   function bescheidStand() {
@@ -1382,7 +1383,7 @@ Ergebnis: Pflegegrad 2`;
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
     box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
-  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'wgpers' ? tA('pb.frage.wgpers', 'Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).') : k === 'gemischt' ? tA('pb.frage.gemischt', 'Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'uvg' ? tA('pb.frage.uvg', 'Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer.') : k === 'wechsel' ? tA('pb.frage.wechsel', 'Lebt ein Kind zum Teil beim anderen Elternteil? Dann kann das Amt manche Beträge nur zum Teil ansetzen. Das rechnet SoLo nicht genau nach. Eine Beratungsstelle kann es prüfen.') : k === 'kind' ? tA('pb.frage.kind', 'Reichen Unterhalt oder Lohn und Kindergeld für ein Kind schon aus? Dann rechnet das Jobcenter dieses Kind nicht mit. Regelbedarf und Miete sind im Bescheid dann zu Recht niedriger. Eine Beratungsstelle kann es prüfen.') : k === 'eigentum' ? tA('pb.frage.eigentum', 'Du wohnst laut Check im Eigentum. Das Amt erkennt meist nur einen Teil der Kosten an, die Tilgung des Kredits meist nicht. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'kopf' ? tA('pb.frage.kopf', 'Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'heim' ? tA('pb.frage.heim', 'Wohnst du in einem Wohnheim oder mit einem Partner? Dann ist dieser niedrigere Regelbedarf richtig. Sonst lass es von einer Beratungsstelle prüfen.') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
+  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'wgpers' ? tA('pb.frage.wgpers', 'Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).') : k === 'gemischt' ? tA('pb.frage.gemischt', 'Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'uvg' ? tA('pb.frage.uvg', 'Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer.') : k === 'wechsel' ? tA('pb.frage.wechsel', 'Lebt ein Kind zum Teil beim anderen Elternteil? Dann kann das Amt manche Beträge nur zum Teil ansetzen. Das rechnet SoLo nicht genau nach. Eine Beratungsstelle kann es prüfen.') : k === 'kind' ? tA('pb.frage.kind', 'Reichen Unterhalt oder Lohn und Kindergeld für ein Kind schon aus? Dann rechnet das Jobcenter dieses Kind nicht mit. Regelbedarf und Miete sind im Bescheid dann zu Recht niedriger. Eine Beratungsstelle kann es prüfen.') : k === 'eigentum' ? tA('pb.frage.eigentum', 'Du wohnst laut Check im Eigentum. Das Amt erkennt meist nur einen Teil der Kosten an, die Tilgung des Kredits meist nicht. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'kopf' ? tA('pb.frage.kopf', 'Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'heim' ? tA('pb.frage.heim', 'Wohnst du in einem Wohnheim oder mit einem Partner? Dann ist dieser niedrigere Regelbedarf richtig. Sonst lass es von einer Beratungsstelle prüfen.') : k === 'mehrbedarf' ? tA('pb.frage.mehrbedarf', 'Steht im Bescheid ein Betrag bei „Mehrbedarf“? Dann bitte oben eintragen. Danach vergleicht SoLo genauer. Fehlt der Betrag im Bescheid, kann eine Beratungsstelle helfen.') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
   function privatErgebnis(box, r, p) {
     berWeg(p);
     const ab = abweichend(r);
@@ -1492,7 +1493,7 @@ Ergebnis: Pflegegrad 2`;
     const person = (i) => ({ wfbm: !!(cg.wfbm || [])[i - 1], da: voll(i, 'ga-rente', 'ga-brutto', 'ga-zus', 'ga-lohn', 'ga-lohnb', 'ga-sonst'), renteDa: voll(i, 'ga-rente'), lohnDa: voll(i, 'ga-lohn'), renteNetto: +$('ga-rente' + i).value || 0, renteBrutto: +$('ga-brutto' + i).value || 0, zusatzRente: +$('ga-zus' + i).value || 0, lohnNetto: +$('ga-lohn' + i).value || 0, lohnBrutto: +$('ga-lohnb' + i).value || 0, sonstiges: +$('ga-sonst' + i).value || 0, eg: egAus($('ga-sonst' + i).dataset, +$('ga-sonst' + i).value || 0), versicherungen: +$('ga-vers' + i).value || 0, grundrente33: $('ga-gr' + i).checked, mzG: $('ga-g' + i).checked });
     const einkDa = (zwei ? [1, 2] : [1]).some((i) => ['ga-rente', 'ga-brutto', 'ga-zus', 'ga-lohn', 'ga-lohnb', 'ga-sonst'].some((id) => $(id + i).value !== ''));
     return { personen: zwei ? [person(1), person(2)] : [person(1)], eigentum: !!cg.eigentum, andere: !!cg.andere, einkDa, datum: isoGut($('ga-datum').value) ? $('ga-datum').value : '', gemischt: !!gemischt.ga, warmwasserDezentral: $('ga-ww').checked, miete: { tatsaechlich: wert('ga-miete'), heizung: wert('ga-heiz') },
-      bescheid: { regel: wert('ga-b-regel'), mehrG: wert('ga-b-g'), mehrWW: wert('ga-b-ww'), kdu: wert('ga-b-kdu'), unterkunft: wert('ga-b-miete'), heizung: wert('ga-b-heiz'), einkommen: wert('ga-b-eink'), zahlbetrag: wert('ga-b-zahl') } };
+      bescheid: { regel: wert('ga-b-regel'), mehrG: wert('ga-b-g'), mehrWW: wert('ga-b-ww'), mehrSonst: ['ga-b-g', 'ga-b-ww'].every((id) => $(id).value === '') ? mehrStand.ga : null, kdu: wert('ga-b-kdu'), unterkunft: wert('ga-b-miete'), heizung: wert('ga-b-heiz'), einkommen: wert('ga-b-eink'), zahlbetrag: wert('ga-b-zahl') } };
   }
   function fehltGSA(e) {
     const b = e.bescheid, f = [];
@@ -2236,7 +2237,7 @@ Ergebnis: Pflegegrad 2`;
   const widMerk = {};
   function widStand(p) {
     const st = p === 'bs' ? bescheidStand() : p === 'kz' ? kizStand() : p === 'ga' ? { e: leseGSA(), fehlt: fehltGSA(leseGSA()) } : { e: leseWG(), fehlt: fehltWG(leseWG()) };
-    return JSON.stringify([!!st.fehlt.length && profi(), widPunkte(({ bs: pruefeSGB2, ga: pruefeGSA, wg: pruefeWG, kz: pruefeKiZ })[p](st.e), st.fehlt)]);
+    return JSON.stringify([[...BRIEF_KOPF[p], p + '-name', p + '-anschrift', p + '-ort', p + '-datum'].map((id) => ($(id) ? $(id).value : '')), !!st.fehlt.length && profi(), widPunkte(({ bs: pruefeSGB2, ga: pruefeGSA, wg: pruefeWG, kz: pruefeKiZ })[p](st.e), st.fehlt)]);
   }
   const widMerken = (p) => { widMerk[p] = { stand: widStand(p), text: $(p + '-wid-text').value }; };
   function widPruefen(p) {
@@ -2245,6 +2246,7 @@ Ergebnis: Pflegegrad 2`;
     const f = $(p + '-frist'); if (f) f.textContent = tA('bp.wid.alt', 'Du hast Angaben geändert. Das Schreiben passt nicht mehr dazu. Bitte erstelle es neu.') + (eigen && f.textContent ? ' ' + f.textContent : '');
   }
   const BRIEF_KOPF = { bs: ['bs-jc', 'bs-bg'], ga: ['ga-stelle', 'ga-az'], wg: ['wg-stelle', 'wg-az'], kz: ['kz-kgnr'] }, BRIEF_NR = { bs: 'bs-bg', ga: 'ga-az', wg: 'wg-az', kz: 'kz-kgnr' };
+  for (const p of Object.keys(BRIEF_KOPF)) for (const id of BRIEF_KOPF[p].concat(p + '-name', p + '-anschrift', p + '-ort')) if ($(id)) $(id).addEventListener('input', () => widPruefen(p)); // Empfänger, Zeichen, Absender geändert
   // Alles, was zum Brief gehört (auch von Hand eingetragen): Beträge „im Bescheid“, Datum, Ankunftstag, Stelle, Nummer, Art, Schreiben
   function briefWeg(p) {
     const sec = $(ERK[p][0]); if (!sec) return;
@@ -2253,7 +2255,7 @@ Ergebnis: Pflegegrad 2`;
       if (!(el.dataset.ausBrief || new RegExp('^' + p + '-b-').test(el.id) || BRIEF_KOPF[p].includes(el.id) || el.id === p + '-datum' || el.id === p + '-zugang')) continue;
       el.value = ''; delete el.dataset.ausBrief; delete el.dataset.eigen; delete el.dataset.ok; el.classList.remove('pp-erkannt', 'pp-unsicher');
     }
-    for (const st of [unterartStand, ohneRbbStand, erstattungStand, wsbFrage]) delete st[p];
+    for (const st of [unterartStand, ohneRbbStand, erstattungStand, wsbFrage, mehrStand]) delete st[p];
     widWeg(p);
   }
   // Werte aus dem Check: Feld merkt sich den eingesetzten Wert. Unverändert → beim nächsten Einlesen neu aus dem Check (Prüfrunde 9, B11: eine im
@@ -2262,6 +2264,30 @@ Ergebnis: Pflegegrad 2`;
   const feldStand = (el) => (el.type === 'checkbox' ? String(el.checked) : el.value);
   const ausCheck = (id, v) => { const el = $(id); if (!el || el.dataset.eigen) return; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; el.dataset.ausCheck = feldStand(el); };
   const tabSig = (p) => JSON.stringify([...$(TABELLE[p]).children].map((tr) => [tr.dataset.abzugGewaehlt || '', ...[...tr.querySelectorAll('input, select')].map(feldStand)]));
+  // Herkunft je Zeile (dritte Runde, Fund 2, Test [r9-check]): Wird der Check geändert, kommt die Änderung auch dann an, wenn in der Tabelle etwas
+  // nachgetragen wurde. Nachgetragenes bleibt, solange die Angabe im Check gleich ist. tabHh: { hh, pers, zeilen: [{ tr, teile }] }
+  const tabHh = {}, checkText = (hh) => JSON.stringify([hh.erwachsene, hh.kinder, hh.weitere]), EINK_FELDER = { ga: ['rente', 'brutto', 'lohn', 'lohnb', 'sonst', 'gr'], kz: ['b', 'n', 's'] };
+  const eink = (p) => JSON.stringify(p ? [p.art, p.brutto, p.netto, p.zweit, p.eg, p.grundrente33, p.zusatzRente] : null);
+  const zeilenEl = (tr) => [...tr.querySelectorAll('input, select')], ZEILEN_TEILE = { bs: [[0], [1, 2, 3, 4]], kz: [[0], [1], [2]] };
+  function zeilenBild(p, tr) {
+    const el = zeilenEl(tr), d = tr.dataset, w = (l) => l.map((i) => (el[i] ? feldStand(el[i]) : ''));
+    if (p === 'wg') return { ganz: JSON.stringify([d.person, d.ausbezahlt, !!d.azubi, el.filter((x) => !/Pauschalabzug|abzug/i.test(x.id + (x.getAttribute('aria-label') || ''))).map(feldStand)]), teile: [] };
+    const teile = ZEILEN_TEILE[p].map((l, i) => ({ l, bild: JSON.stringify([d.rolle, i ? '' : d.gruppe, w(l)]) }));
+    return { ganz: JSON.stringify([teile.map((t) => t.bild), d.ausb, d.geb, d.offen]), teile };
+  }
+  // Neue Zeilen aus dem Check stehen in der Tabelle; alte: vorige Zeilen mit den Eingaben. Gleiche Angabe im Check → alte Zeile bzw. alter Teil bleibt
+  function zeilenMischen(p, alt, altZeilen) {
+    const tb = $(TABELLE[p]), neu = [...tb.children].map((tr) => ({ tr, ...zeilenBild(p, tr) })), frei = alt.zeilen.slice(), gleichViele = neu.length === alt.zeilen.length;
+    neu.forEach((n) => { const i = frei.findIndex((a) => a && a.ganz === n.ganz); if (i >= 0) { n.alt = frei[i]; frei[i] = null; } });
+    neu.forEach((n, i) => {
+      const a = n.alt || (gleichViele ? alt.zeilen[i] : null); if (!a) return;
+      const da = altZeilen.includes(a.tr), els = zeilenEl(n.tr), altEls = zeilenEl(a.tr), um = (j) => (checkOffen[p] || []).forEach((o) => { if (o.el === els[j]) o.el = altEls[j]; });
+      if (n.alt) { if (!da) { n.tr.remove(); n.tr = a.tr; return; } els.forEach((x, j) => um(j)); n.tr.replaceWith(a.tr); n.tr = a.tr; return; }
+      if (da && frei.includes(a)) n.teile.forEach((t, k) => { if (a.teile[k] && a.teile[k].bild === t.bild) t.l.forEach((j) => { if (els[j].type === 'checkbox') els[j].checked = altEls[j].checked; else els[j].value = altEls[j].value; }); });
+    });
+    if (gleichViele) altZeilen.filter((tr) => !alt.zeilen.some((a) => a.tr === tr)).forEach((tr) => tb.append(tr)); // von Hand ergänzte Zeilen
+    return neu.map((n) => ({ tr: n.tr, ganz: n.ganz, teile: n.teile }));
+  }
   const feldLeer = (el) => { if (el.type === 'checkbox') el.checked = el.defaultChecked; else if (el.tagName === 'SELECT') { for (const o of el.options) o.selected = o.defaultSelected; } else el.value = el.defaultValue; egMarke(el, null); delete el.dataset.ausCheck; delete el.dataset.eigen; };
   // Auswahl und Haken selbst geändert: gilt als eigene Angabe, auch wenn sie dem Anfangswert gleicht
   for (const id of ['ga-zahl', 'kz-zahl', 'wg-ae', 'wg-stufe', 'ga-gr1', 'ga-gr2', 'bs-ww', 'ga-ww']) if ($(id)) $(id).addEventListener('change', () => { $(id).dataset.eigen = '1'; delete $(id).dataset.ausCheck; });
@@ -2380,6 +2406,11 @@ Ergebnis: Pflegegrad 2`;
     const leer = (id) => !$(id) || $(id).value === '';
     const fuellen = (id, v) => { if (leer(id) && v != null && v !== '' && v !== 0) ausCheck(id, v); };
     hh = hh || { erwachsene: [], kinder: [] };
+    // Check geändert: Einkommen der Person, das sich dort geändert hat, neu übernehmen; Tabelle neu bauen und Nachgetragenes wieder einsetzen (zeilenMischen)
+    const tlH = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art], hhDa = !!tlH && !!(hh.erwachsene || []).length, altHh = hhDa ? tabHh[tlH] : null;
+    if (altHh && EINK_FELDER[tlH]) [0, 1].forEach((i) => { if (altHh.pers[i] !== eink((hh.erwachsene || [])[i])) EINK_FELDER[tlH].forEach((f) => { const el = $(`${tlH}-${f}${i + 1}`); if (el) feldLeer(el); }); });
+    let altZeilen = null;
+    if (altHh && TABELLE[tlH] && altHh.zeilen && altHh.hh !== checkText(hh) && $(TABELLE[tlH]).children.length) { altZeilen = [...$(TABELLE[tlH]).children]; $(TABELLE[tlH]).replaceChildren(); }
     // Tabelle leer oder unberührt: wird aus dem Check gebaut und gilt danach als „aus dem Check“
     const tabT = TABELLE[{ jc: 'bs', wg: 'wg', fk: 'kz' }[art]], tabNeu = !!tabT && !$(tabT).children.length, tabLeer = !!tabT && [...$(tabT).querySelectorAll('input[type="number"]')].every((el) => el.value === '');
     const erw = hh.erwachsene || [], kin = hh.kinder || [];
@@ -2558,6 +2589,10 @@ Ergebnis: Pflegegrad 2`;
     if (tl === 'bs' && !$('bs-personen').children.length) personZeile('erw');
     if (tl === 'wg' && !$('wg-mitglieder').children.length) wgZeile();
     if (tl && TABELLE[tl] && (erw.length || kin.length)) tabStand[tl] = tabNeu || tabLeer ? tabSig(tl) : undefined;
+    if (hhDa) {
+      const gebaut = !!TABELLE[tl] && (tabNeu || tabLeer), zeilen = !TABELLE[tl] ? null : altZeilen ? zeilenMischen(tl, altHh, altZeilen) : gebaut ? [...$(TABELLE[tl]).children].map((tr) => ({ tr, ...zeilenBild(tl, tr) })) : altHh ? altHh.zeilen : null;
+      tabHh[tl] = { hh: checkText(hh), alles: JSON.stringify(hh), pers: [0, 1].map((i) => eink(erw[i])), zeilen };
+    }
     if (tl) gemischt[tl] = !!hh.gemischt;
     // Warmwasser aus Boiler oder Durchlauferhitzer: dieselbe Frage wie im Check (Abschlussrunde 9, Fund 3, Test [r9-angaben])
     const wt2 = hh.weitere || {}; if (wt2.warmwasser && (tl === 'bs' || tl === 'ga')) ausCheck(tl + '-ww', true);
@@ -2567,6 +2602,15 @@ Ergebnis: Pflegegrad 2`;
     ungeprSetzen(art, hh);
   }
   window.PruefpaketLesen = {
+    // Zurück in der Bescheid-Prüfung, im Check wurde inzwischen etwas geändert: eigene Angaben auffrischen, kein altes Ergebnis (Test [r9-check])
+    auffrischen(art, hh) {
+      const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art], a = tl && tabHh[tl]; if (!a || !hh || !(hh.erwachsene || []).length || a.alles === JSON.stringify(hh)) return false;
+      if (letzteFuelle[tl]) letzteFuelle[tl].hh = hh;
+      if (fremd[tl]) return false;
+      const st = tl === 'wg' && $('wg-stufe').dataset.ausBrief ? $('wg-stufe').value : null;
+      checkWeg(tl); eigenesFuellen(art, st ? { felder: { 'wg-stufe': st } } : null, hh); UNGEPR_ZEIGE()[tl](); if (fristNeu[tl]) fristNeu[tl]();
+      return true;
+    },
     // quelle (optional): { foto: true bei Texterkennung aus einem Foto, unsicher: [Wörter, die die Erkennung als unsicher meldet] }
     fuelle(art, r, hh, quelle) {
       // Neuer Brief: Markierungen „Schwer zu lesen“, „Bitte prüfen“ und Herkunftszeilen des vorigen Briefs in diesem Teil weg
@@ -2614,7 +2658,7 @@ Ergebnis: Pflegegrad 2`;
         // Datum jetzt gelesen: Hinweis „Bitte eintragen: Das Datum … nicht sicher erkannt“ vom vorigen Brief weg (setze löst kein input aus)
         $(datumId).classList.remove('pp-fehlt'); if ($(datumId + '-fehlt')) $(datumId + '-fehlt').hidden = true;
       } else if (datumId && r && leer(datumId)) datumFehlt(datumId);
-      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }
+      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { mehrStand[up] = (r && r.felder && +r.felder[up + '-b-mehr']) || null; unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       // Herkunft je Feld (Datum unter der Feld-ID des Datums); nicht sicher gelesene leere Felder nur beim Foto
       const hkZeilen = Object.assign({}, (r && r.herkunft) || {}); if (datumId && hkZeilen.datum) hkZeilen[datumId] = hkZeilen.datum;
@@ -3017,7 +3061,7 @@ Ergebnis: Pflegegrad 2`;
     for (const k of Object.keys(ohneRbbStand)) delete ohneRbbStand[k];
     // Art des vorigen Briefs (Widerspruchsbescheid → Klage, Aufhebung/Rückforderung) darf nicht am nächsten Brief hängen bleiben (Prüfer #364,
     // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf)
-    for (const st of [unterartStand, erstattungStand, rfSatz]) for (const k of Object.keys(st)) delete st[k];
+    for (const st of [unterartStand, erstattungStand, rfSatz, mehrStand, tabHh]) for (const k of Object.keys(st)) delete st[k];
     zeigePfArt(); zeigePflege(); zeigeBescheid(); zeigeGSA(); zeigeWG(); zeigeKiZ(); zeigeNK();
     for (const f of Object.values(fristNeu)) f();
   }

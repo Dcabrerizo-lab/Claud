@@ -331,6 +331,7 @@
   "pb.frage.eigentum": "According to the check, you own your home. The office usually accepts only part of the costs, and usually not the loan repayment. SoLo does not recalculate that. An advice centre can check it.",
   "pb.frage.kopf": "Do other people also live in the home? Then the office often splits the housing costs or counts these people too. SoLo does not recalculate that. An advice centre can check it.",
   "pb.frage.heim": "Do you live in a residential home or with a partner? Then this lower standard need is correct. Otherwise have it checked by an advice centre.",
+  "pb.frage.mehrbedarf": "Does the decision show an amount under “Mehrbedarf” (additional need)? Then please enter it above. SoLo can then compare more precisely. If the amount is missing in the decision, an advice centre can help.",
   "pf.ers.t": "A letter is already saved in this case, perhaps for a different person. If you choose “Replace”, it will be lost. Do you want to keep it? Then choose “Cancel” and create a new case in “Mein Ordner”.",
   "pf.ers.ja": "Replace",
   "pf.ers.nein": "Cancel"

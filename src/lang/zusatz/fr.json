@@ -331,6 +331,7 @@
   "pb.frage.eigentum": "D’après le test, ton logement t’appartient. L’administration ne reconnaît en général qu’une partie des frais, et en général pas le remboursement du crédit. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
   "pb.frage.kopf": "D’autres personnes vivent-elles aussi dans le logement ? Alors l’administration partage souvent les frais de logement ou compte aussi ces personnes. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
   "pb.frage.heim": "Vis-tu dans un foyer (Wohnheim) ou avec un partenaire ? Alors ce besoin de base plus bas est correct. Sinon, fais-le vérifier par un centre de conseil.",
+  "pb.frage.mehrbedarf": "La décision indique-t-elle un montant sous « Mehrbedarf » (besoin supplémentaire) ? Alors merci de le saisir plus haut. SoLo compare ensuite plus précisément. Si ce montant manque dans la décision, un centre de conseil peut aider.",
   "pf.ers.t": "Une lettre est déjà enregistrée dans ce dossier, peut-être pour une autre personne. Avec « Remplacer », elle sera perdue. Faut-il la garder ? Alors choisir « Annuler » et créer un nouveau dossier dans « Mein Ordner ».",
   "pf.ers.ja": "Remplacer",
   "pf.ers.nein": "Annuler"

@@ -245,6 +245,7 @@
   "pb.frage.eigentum": "Im Check steht: Die Wohnung oder das Haus gehört dir. Das Amt zahlt dann meist nur einen Teil der Kosten. Die Tilgung vom Kredit zahlt es meist nicht. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.kopf": "Wohnen noch andere Personen in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf. Oder es zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.heim": "Wohnst du in einem Wohnheim? Oder mit einem Partner? Dann ist der niedrigere Regelbedarf richtig. Sonst lass es von einer Beratungsstelle prüfen.",
+  "pb.frage.mehrbedarf": "Steht im Bescheid ein Betrag bei „Mehrbedarf“? Dann bitte oben eintragen. Danach vergleicht SoLo genauer. Der Betrag fehlt im Bescheid? Dann hilft eine Beratungsstelle.",
   "pf.ers.t": "Hier ist schon ein Schreiben gespeichert. Vielleicht ist es für eine andere Person. Mit „Ersetzen“ ist das alte Schreiben weg. Soll es bleiben? Dann „Abbrechen“ wählen. Danach in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "pf.ers.ja": "=",
   "pf.ers.nein": "="

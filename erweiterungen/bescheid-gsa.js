@@ -147,6 +147,9 @@ const BescheidGSA = (function () {
     const ohneBrutto = ps.some((p) => p.grundrente33 && z(p.renteNetto) > 0 && !(z(p.renteBrutto) > 0));
     // Zahlbetrag als Posten (Fable-Prüfung PR #366, Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“): passt zwischen der Netto- und
     // der Brutto-Rechnung (zahl bis zahlB); darunter zu wenig (Grund nur, wenn kein anderer Posten einen Grund hat), darüber zu viel
+    // Wie bescheid-sgb2.js: Mehrbedarf-Feld leer, im Bescheid aber wohl enthalten (Test [r9-mehrbedarf])
+    const mehrLeer = { mehrG: leer(b.mehrG), mehrWW: leer(b.mehrWW) }, mehrKlar = ![b.zahlbetrag, b.kdu, b.einkommen].some(leer), mehrRest = mehrKlar ? c2(z(b.zahlbetrag) - (z(b.regel) + z(b.mehrG) + z(b.mehrWW) + z(b.kdu) - z(b.einkommen))) : 0;
+    mehrOffen(posten, mehrLeer, b.mehrSonst, mehrRest > TOL);
     if (!leer(b.zahlbetrag)) {
       const ib = z(b.zahlbetrag), lo = Math.min(zahl, zahlB), hi = c2(Math.max(zahl, zahlB) + (zahl > 0 ? afoeg : 0)), anderer = posten.some((p) => p.grund);
       const w = ib < lo - TOL ? 'zuWenig' : ib > hi + TOL ? 'zuViel' : 'passt';
@@ -155,11 +158,18 @@ const BescheidGSA = (function () {
         grund: w === 'zuWenig' && !anderer ? `Nach der Rechnung (Bedarf ${eur(bedarf)} abzüglich anzurechnendes Einkommen) stehen mindestens ${eur(lo)} im Monat zu. Bewilligt sind ${eur(ib)}.` : null });
     }
     const zp = posten.find((p) => p.key === 'zahlbetrag');
+    mehrOffen(posten, mehrLeer, 0, !mehrKlar && !!zp && (zp.wirkung === 'passt' || zp.wirkung === 'zuViel'));
     const res = { posten, kdu, teile, erwartet: { regel, mehrG, mehrWW, einkommen: einkommenN, einkommenBrutto: einkommen, bedarf, zahlbetrag: zahl, zahlbetragBrutto: zahlB }, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && p.grund),
       zuWenigImMonat: zp && zp.wirkung === 'zuWenig' ? zp.diff : c2(posten.filter((p) => p.wirkung === 'zuWenig' && p.key !== 'zahlbetrag').reduce((s, p) => s + p.diff, 0)),
       grenzen: 'Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus.' + (ohneBrutto ? ' Grundrenten-Freibetrag aus der Netto-Rente gerechnet, weil die Bruttorente fehlt; mit der Bruttorente kann er etwas höher sein (§ 82a SGB XII).' : '') };
     if (!leer(b.zahlbetrag)) res.zahlbetrag = { bescheid: z(b.zahlbetrag), erwartet: zahl, diff: c2(zahl - z(b.zahlbetrag)) };
     return zeitVorbehalt(gemischtVorbehalt(res, e, n, regel, regelP), e.datum);
+  }
+  // Posten „Mehrbedarf“ mit leerem Feld: sonst = Betrag einer Zeile „Mehrbedarf“ ohne Art aus dem Brief. Genau die erwartete Summe → passt, sonst offen
+  function mehrOffen(posten, leer, sonst, offen) {
+    const l = posten.filter((p) => leer[p.key] && p.wirkung === 'zuWenig'), gelesen = Number(sonst) || 0; if (!l.length || !(offen || gelesen > 0)) return;
+    const genau = gelesen > 0 && Math.abs(gelesen - l.reduce((s, p) => s + p.erwartet, 0)) <= 1;
+    l.forEach((p) => Object.assign(p, genau ? { bescheid: p.erwartet, diff: 0, wirkung: 'passt', grund: null } : { bescheid: null, wirkung: 'pruefen', grund: null, frageRs: 'mehrbedarf', fragen: ['Steht im Bescheid ein Betrag bei „Mehrbedarf“, auch ohne genaue Bezeichnung? Dann oben beim passenden Mehrbedarf eintragen. Fehlt er ganz, ist der Bescheid an dieser Stelle zu niedrig.'] }));
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

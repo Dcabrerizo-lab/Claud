@@ -247,6 +247,12 @@ const BescheidSGB2 = (function () {
     // Zahlbetrag als eigener Posten (Fable-Prüfung PR #366, ernst, Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“: vorher nur
     // eine Zeile in der Profi-Ansicht, Ratsuchende sahen bei 100 € zu wenig „stimmt überein“). Spanne: kleinster Zahlbetrag (höchstes Einkommen,
     // höheres Kindergeld, ohne Sofortzuschlag) bis größter (Abs. 2b für offene Personen, höhere Minijob-Grenze, mit Sofortzuschlag).
+    // Leeres Feld „Mehrbedarf“, aber der Bescheid enthält ihn wohl (Zeile nur „Mehrbedarf“, oder der Zahlbetrag ist höher, als die eingetragenen Posten
+    // ergeben): kein sicheres „0,00 € angesetzt“ (Prüfrunde 9, dritte Runde, Fund 1, Test [r9-mehrbedarf])
+    // Nur wenn sich das nicht nachrechnen lässt (Posten fehlen), entscheidet später, ob der Zahlbetrag zur ganzen Rechnung passt
+    const mehrKlar = ![b.zahlbetrag, b.kdu, b.einkommen].some(leerB) && (!leerB(b.kindergeld) || !kindergeld), mehrRest = mehrKlar ? c2(z(b.zahlbetrag) - (z(b.regel) + z(b.mehrAE) + z(b.mehrSchwanger) + z(b.mehrWW) + z(b.kdu) - z(b.einkommen) - z(b.kindergeld))) : 0;
+    const mehrLeer = { mehrAE: leerB(b.mehrAE), mehrSchw: leerB(b.mehrSchwanger), mehrWW: leerB(b.mehrWW) };
+    mehrOffen(posten, mehrLeer, b.mehrSonst, mehrRest > TOL && Math.abs(mehrRest - sofortzuschlag) > TOL);
     if (!leerB(b.zahlbetrag)) {
       const ib = z(b.zahlbetrag), mitBedarf = (eink, kg) => c2(Math.max(0, bedarf - eink - kg));
       const zMin = mitBedarf(eHi.e, kgMax), zMax = c2(mitBedarf(eLo.e, kgMin) + sofortzuschlag), zOffen = mitBedarf(eLo603.e, kgMax);
@@ -261,6 +267,7 @@ const BescheidSGB2 = (function () {
     }
     // Zu wenig im Monat: mit Zahlbetrag dessen Unterschied (das Geld, das fehlt), sonst die Summe der Posten
     const zp = posten.find((p) => p.key === 'zahlbetrag');
+    mehrOffen(posten, mehrLeer, 0, !mehrKlar && !!zp && (zp.wirkung === 'passt' || zp.wirkung === 'zuViel'));
     const zuWenig = zp && zp.wirkung === 'zuWenig' ? zp.diff : c2(posten.filter((p) => p.wirkung === 'zuWenig' && p.key !== 'zahlbetrag').reduce((s, p) => s + p.diff, 0));
     const res = { posten, kdu, hinweise, erwartet: { regel, mehrAE, mehrSchw: c2(mehrSchw), mehrWW: c2(mehrWW), einkommen: c2(einkommen), kindergeld, bedarf, zahlbetrag: erwartetZahl, sofortzuschlag, zahlbetragMitSofortzuschlag: c2(erwartetZahl + sofortzuschlag) },
       zuWenigImMonat: zuWenig, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && p.grund),
@@ -276,6 +283,12 @@ const BescheidSGB2 = (function () {
     }
     res.grenzen = 'Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).';
     return zeitVorbehalt(gemischtVorbehalt(res, e, erw.length, regel, R.regelbedarf.partner), e.datum);
+  }
+  // Posten „Mehrbedarf“ mit leerem Feld: sonst = Betrag einer Zeile „Mehrbedarf“ ohne Art aus dem Brief. Genau die erwartete Summe → passt, sonst offen
+  function mehrOffen(posten, leer, sonst, offen) {
+    const l = posten.filter((p) => leer[p.key] && p.wirkung === 'zuWenig'), gelesen = Number(sonst) || 0; if (!l.length || !(offen || gelesen > 0)) return;
+    const genau = gelesen > 0 && Math.abs(gelesen - l.reduce((s, p) => s + p.erwartet, 0)) <= 1;
+    l.forEach((p) => Object.assign(p, genau ? { bescheid: p.erwartet, diff: 0, wirkung: 'passt', grund: null } : { bescheid: null, wirkung: 'pruefen', grund: null, frageRs: 'mehrbedarf', fragen: ['Steht im Bescheid ein Betrag bei „Mehrbedarf“, auch ohne genaue Bezeichnung? Dann oben beim passenden Mehrbedarf eintragen. Fehlt er ganz, ist der Bescheid an dieser Stelle zu niedrig.'] }));
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

@@ -4513,6 +4513,7 @@
     if (a === 'sparen') spRender(false);
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
+    if (a === 'briefe' && a !== vorA && briefArt) briefAuffrischen(briefArt);
     if (VAR_PFLEGE) varAnsicht(a);
     document.querySelectorAll('#appnav button').forEach(function (b) { if (b.getAttribute('data-ansicht') === navA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (navBereit) Navigation.melde(); else { try { if (location.hash !== '#' + a) history.replaceState(null, '', '#' + a); } catch (e) {} }
@@ -5816,9 +5817,12 @@
   if (FORMULAR_AUS) { BRIEF_TEIL.af = 'afStart'; if ($('scan')) { $('scan').hidden = true; $('scan').classList.add('umfang-aus'); } }
   else if ($('afStart')) $('afStart').remove();
   var briefArt = null, briefTitel = null; // briefTitel: Überschrift nach dem Bestätigungsschritt (z. B. „Unterlagen nachreichen“)
+  // Check inzwischen geändert: eigene Angaben der geöffneten Bescheid-Prüfung auffrischen (Prüfrunde 9, dritte Runde, Fund 2, Test [r9-check])
+  function briefAuffrischen(art) { if (window.PruefpaketLesen && PruefpaketLesen.auffrischen) PruefpaketLesen.auffrischen(art, haushalt()); }
   function briefOeffnen(art) {
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
+    if (teil) briefAuffrischen(art);
     if (teil && window.PruefpaketTeil) window.PruefpaketTeil(teil); // Ergebnis erst jetzt zeichnen (erweiterungen/vorschau.js, erstBeimZeigen)
     $('briefKacheln').hidden = !!teil; $('briefWahlH').hidden = !!teil; $('checkBox').hidden = !teil; $('briefeKopf').hidden = !!teil; $('briefKachelKopf').hidden = !teil; // Zurück oben: zur Absender-Auswahl bzw. eine Ebene hoch
     vsZu(); briefTitel = null; if ($('p-andere')) $('p-andere').classList.remove('an-erkl', 'pp-anders');

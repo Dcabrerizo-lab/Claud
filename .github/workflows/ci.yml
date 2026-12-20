@@ -107,10 +107,10 @@ jobs:
       - name: Erweiterungen (Prüfpaket, mit Browsertest der Vorschau)
         run: npm run test:erweiterungen
 
-  # Oberflächentests (JSDOM, vorher 6–7 Minuten nacheinander in Teil a) in 2 Teilen auf getrennten Rechnern, je 2 gleichzeitig.
-  # Verteilung nach gemessener Dauer in tools/tests.js (--teil); ein Schritt prüft, dass beide Teile zusammen genau die Liste sind.
+  # Oberflächentests (JSDOM, vorher 6–7 Minuten nacheinander in Teil a) in 3 Teilen auf getrennten Rechnern, je 2 gleichzeitig.
+  # Verteilung nach gemessener Dauer in tools/tests.js (--teil); ein Schritt prüft, dass alle Teile zusammen genau die Liste sind.
   oberflaeche:
-    name: Tests a2 (Oberfläche ${{ matrix.teil }}/2)
+    name: Tests a2 (Oberfläche ${{ matrix.teil }}/3)
     needs: aenderungen
     if: needs.aenderungen.outputs.code == 'true'
     runs-on: ubuntu-latest
@@ -118,7 +118,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teil: [1, 2]
+        teil: [1, 2, 3]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -128,7 +128,7 @@ jobs:
       - run: npm ci
       - name: Decken die Teile genau die Liste ab?
         run: |
-          (node tools/tests.js oberflaeche --teil 1/2 --zeigen | tail -n +2; node tools/tests.js oberflaeche --teil 2/2 --zeigen | tail -n +2) | sort > "$RUNNER_TEMP/teile.txt"
+          (node tools/tests.js oberflaeche --teil 1/3 --zeigen | tail -n +2; node tools/tests.js oberflaeche --teil 2/3 --zeigen | tail -n +2; node tools/tests.js oberflaeche --teil 3/3 --zeigen | tail -n +2) | sort > "$RUNNER_TEMP/teile.txt"
           node tools/tests.js oberflaeche --zeigen | sort > "$RUNNER_TEMP/alle.txt"
           diff "$RUNNER_TEMP/teile.txt" "$RUNNER_TEMP/alle.txt" || { echo "::error::Teile der Oberflächentests decken die Liste nicht genau ab"; exit 1; }
           echo "Teile = Liste ($(wc -l < "$RUNNER_TEMP/alle.txt") Tests)"
@@ -140,8 +140,8 @@ jobs:
       # Pflege-Fassung: test/test-zufallsreisen.js und test/test-weitergabe-rueckweg.js prüfen alle drei Fassungen
       - name: Pflege-Fassung bauen
         run: npm run build:web:pflege
-      - name: Oberflächentests Teil ${{ matrix.teil }}/2 (2 gleichzeitig)
-        run: node tools/tests.js oberflaeche --teil ${{ matrix.teil }}/2 -j 2
+      - name: Oberflächentests Teil ${{ matrix.teil }}/3 (2 gleichzeitig)
+        run: node tools/tests.js oberflaeche --teil ${{ matrix.teil }}/3 -j 2
 
   # Browsertests in parallelen Teilen (vorher ein Job mit ca. 8 Minuten, davon 5,5 Minuten Zufalls-Klicktest).
   # Die Teile stehen in package.json (e2e:basis, e2e:zufall). Ein Schritt prüft, dass sie zusammen genau test:e2e abdecken

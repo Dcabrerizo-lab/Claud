@@ -331,6 +331,7 @@
   "pb.frage.eigentum": "Kontrole göre konut senin mülkün. Daire genellikle masrafların yalnızca bir kısmını kabul eder, kredi geri ödemesini genellikle kabul etmez. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.kopf": "Konutta başka kişiler de yaşıyor mu? O zaman daire konut masraflarını çoğu zaman böler veya bu kişileri de sayar. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.heim": "Bir yurtta (Wohnheim) veya bir partnerle mi yaşıyorsun? O zaman bu daha düşük temel ihtiyaç doğrudur. Değilse bir danışma merkezine kontrol ettir.",
+  "pb.frage.mehrbedarf": "Kararda “Mehrbedarf” (ek ihtiyaç) satırında bir tutar var mı? O zaman yukarıya yazılması gerekir. Ardından SoLo daha doğru karşılaştırır. Bu tutar kararda yoksa bir danışma merkezi yardımcı olabilir.",
   "pf.ers.t": "Bu dosyada zaten bir yazı kayıtlı, belki başka bir kişi için. “Değiştir” seçilirse o yazı kaybolur. Kalsın mı? O zaman “İptal” seçeneğini seçin ve “Mein Ordner” içinde yeni bir dosya oluşturun.",
   "pf.ers.ja": "Değiştir",
   "pf.ers.nein": "İptal"

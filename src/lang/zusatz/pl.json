@@ -331,6 +331,7 @@
   "pb.frage.eigentum": "Według sprawdzenia mieszkasz we własnym mieszkaniu lub domu. Urząd uznaje zwykle tylko część kosztów, a spłaty kredytu zwykle nie. SoLo tego nie przelicza. Może to sprawdzić poradnia.",
   "pb.frage.kopf": "Czy w mieszkaniu mieszkają też inne osoby? Wtedy urząd często dzieli koszty mieszkania albo wlicza te osoby. SoLo tego nie przelicza. Może to sprawdzić poradnia.",
   "pb.frage.heim": "Czy mieszkasz w domu opieki lub ośrodku (Wohnheim) albo z partnerem? Wtedy ta niższa kwota podstawowych potrzeb jest prawidłowa. W innym razie poproś poradnię o sprawdzenie.",
+  "pb.frage.mehrbedarf": "Czy w decyzji jest kwota przy „Mehrbedarf” (dodatkowe potrzeby)? Wtedy należy ją wpisać powyżej. Potem SoLo porówna dokładniej. Jeśli tej kwoty brakuje w decyzji, może pomóc poradnia.",
   "pf.ers.t": "W tej sprawie jest już zapisane pismo, być może dla innej osoby. Po wybraniu „Zastąp” zostanie utracone. Ma pozostać? Wtedy wybierz „Anuluj” i załóż nową sprawę w „Mein Ordner”.",
   "pf.ers.ja": "Zastąp",
   "pf.ers.nein": "Anuluj"

@@ -200,9 +200,75 @@ async function zweite() {
   }
   dat = alt;
 }
+// Dritte Runde: r9-mehrbedarf (leeres Feld „Mehrbedarf“, der Bescheid enthält ihn aber: Zeile ohne Art, Zahlbetrag), r9-check (Check danach geändert:
+// kommt an, auch nach einem Nachtrag in der Tabelle; Nachgetragenes bleibt, solange der Check dort gleich ist)
+async function dritte() {
+  const N = ` ${dat.slice(0, 4)}${profi ? ' Profi' : ' privat'}`, M = { miete: 700, heizkosten: 100 }, L = (b, n) => ({ ek1Art: 'lohn', ek1Brutto: b, ek1Netto: n });
+  const nach = Object.assign(() => {}, { roh: true }), b = RB, ae2 = r2(b.alleinstehend * 0.36), stat = { adults: 1, kids: 0, mietstufe: '3', gebJahr: 1990, vermoegen: 100 };
+  const lies = (s, p, w, d, um) => { const el = s.$('elText'); s.$('goBriefe').click(); if (s.$('elPasteBox').hidden) s.$('elPaste').click(); el.value = (um || ((t) => t))(B[ART[p]](w).split(B.DATUM.de).join((d || dat).split('-').reverse().join('.'))); s.$('elLesen').click(); s.$('elJa').click(); const u = s.$(p + '-erk-unten'); if (u && !u.hidden) s.$(p + '-erk-ok').click(); };
+  const erg = (s, p) => { s.$(p + '-wid-mach').click(); const g = s.$(p + '-wid-text').value.split('\n').filter((z) => /^\d\. /.test(z)), t = K.sichtbar(s.$(p + '-erg')); return { t, g, ok: !g.length && !/zu wenig/.test(t) && (profi ? /Alles passt/.test(t) : /stimmt mit der allgemeinen/.test(t)), fund: profi ? g.length > 0 : /weicht/.test(t) }; };
+  const zelle = (s, p, i, f, v) => { const el = s.$({ bs: 'bs-personen', kz: 'kz-kinder', wg: 'wg-mitglieder' }[p]).children[i].querySelectorAll('input, select')[f]; el.value = String(v); K.fire(s, el, 'input'); K.fire(s, el, 'change'); };
+  const kurz3 = (e) => [e.t.slice(0, 260), e.g];
+  const jc = (o) => Object.assign({ regel: b.alleinstehend, gm: 600, heiz: 100, kg: 0 }, o), frei = r2(1130 - R.sgb2Freibetrag(1500, false)), freiK = r2(1130 - R.sgb2Freibetrag(1500, true));
+
+  // Mehrbedarf ohne Art
+  const AE = Object.assign({ kids: 2, kidsAlter: true, kidsU6: 1, unterhalt: 0 }, L(1500, 1130), M), wAE = jc({ regel: b.alleinstehend + b.kind0 + b.kind, ae: ae2, eink: freiK, kg: 518 });
+  const nurM = (t) => t.replace('Mehrbedarf für Alleinerziehende', 'Mehrbedarf');
+  for (const [name, um] of [['nur „Mehrbedarf“', nurM], ['„Mehrbedarf § 21 Abs. 3 SGB II“', (t) => t.replace('Mehrbedarf für Alleinerziehende', 'Mehrbedarf § 21 Abs. 3 SGB II')]]) {
+    const a = await app(AE, 'bs', wAE, nach); lies(a.s, 'bs', wAE, dat, um); const e = erg(a.s, 'bs'); ck(`[r9-mehrbedarf] Jobcenter${N}: Zeile ${name}, richtiger Bescheid → kein Grund${/§/.test(name) ? ' (höchstens Frage)' : ''}`, a.s.$('bs-b-ae').value === '' && (e.ok || (/§/.test(name) && !e.g.length && !/zu wenig/.test(e.t) && /Steht im Bescheid ein Betrag/.test(e.t))), kurz3(e)); a.s.w.close();
+  }
+  for (const [name, w, um, sicher] of [['Mehrbedarf fehlt, Zahlbetrag entsprechend niedriger', Object.assign({}, wAE, { ae: 0 }), (t) => t.replace(/^.*Mehrbedarf für Alleinerziehende.*\n/m, ''), true], ['Mehrbedarf halb, Zeile ohne Art', Object.assign({}, wAE, { ae: r2(ae2 / 2) }), nurM, false]]) {
+    const a = await app(AE, 'bs', wAE, nach); lies(a.s, 'bs', w, dat, um); const e = erg(a.s, 'bs');
+    ck(`[r9-mehrbedarf] Gegenprobe Jobcenter${N}: ${name} → ${sicher ? 'wird gefunden' : 'wird nicht als passend gezeigt'}`, sicher ? e.fund : !e.ok, kurz3(e)); a.s.w.close();
+  }
+  { // Feld von Hand leer gelassen, Zahlbetrag passt: Frage statt Grund
+    const a = await app(AE, 'bs', wAE, nach), s = a.s; lies(s, 'bs', wAE, dat); s.$('bs-b-ae').value = ''; K.fire(s, s.$('bs-b-ae'), 'input'); const e = erg(s, 'bs');
+    ck(`[r9-mehrbedarf] Jobcenter${N}: Feld leer, Zahlbetrag passt → Frage, kein Grund`, !e.g.length && !/zu wenig/.test(e.t) && /Mehrbedarf/.test(e.t) && !/NaN|undefined/.test(e.t), kurz3(e)); s.w.close();
+  }
+  const GA = Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 620 }, M), g17 = r2(b.alleinstehend * 0.17), gaB = { regel: b.alleinstehend, gm: 600, heiz: 100, eink: 620 };
+  for (const [name, mit] of [['„Mehrbedarf 17 %“', true], ['Mehrbedarf G fehlt ganz', false]]) {
+    const a = await app(GA, 'ga', gaB, nach), s = a.s, z0 = b.alleinstehend + 80, eu = (x) => x.toFixed(2).replace('.', ',');
+    lies(s, 'ga', gaB, dat, (t) => (mit ? t.replace('Grundmiete', `Mehrbedarf 17 % ${eu(g17)}\nGrundmiete`).split(eu(z0)).join(eu(z0 + g17)) : t)); s.$('ga-g1').checked = true; K.fire(s, s.$('ga-g1'), 'input'); K.fire(s, s.$('ga-g1'), 'change');
+    const e = erg(s, 'ga'); ck(`[r9-mehrbedarf] ${mit ? '' : 'Gegenprobe '}Sozialamt${N}: ${name} → ${mit ? 'kein Grund' : 'wird gefunden'}`, mit ? e.ok : e.fund, kurz3(e)); s.w.close();
+  }
+
+  // Check danach geändert
+  const K1 = Object.assign({ kids: 1, kidsAlter: true, unterhalt: 300 }, L(1500, 1130), M), ae1 = r2(b.alleinstehend * 0.12), w1 = (n, br, o) => jc(Object.assign({ regel: b.alleinstehend + b.kind, ae: ae1, eink: r2(n - R.sgb2Freibetrag(br, true) + 300), kg: 259 }, o));
+  for (const neuLesen of [true, false]) {
+    const a = await app(K1, 'bs', w1(1130, 1500), nach), s = a.s; zelle(s, 'bs', 1, 0, 8); const vor = erg(s, 'bs');
+    s.w.__solo.set(Object.assign({}, stat, K1, L(1800, 1330), { miete: neuLesen ? 740 : 700 })); const w = w1(1330, 1800, { gm: 640 });
+    if (neuLesen) lies(s, 'bs', w); else { s.$('goBriefe').click(); s.$('brief-jc').click(); }
+    const e = erg(s, 'bs'), i = s.$('bs-personen').children, da = i[0].querySelectorAll('input')[1].value === '1800' && i[0].querySelectorAll('input')[2].value === '1330' && i[1].querySelector('input').value === '8' && s.$('bs-miete').value === (neuLesen ? '640' : '600');
+    ck(`[r9-check] Jobcenter${N}: Alter nachgetragen, Lohn und Miete im Check geändert, ${neuLesen ? 'neuer richtiger Bescheid → kein Grund' : 'zurück ohne neues Einlesen → neue Werte'}, Alter bleibt`, vor.ok && da && (neuLesen ? e.ok : !e.g.length), [da, kurz3(vor), kurz3(e)]);
+    if (neuLesen) { lies(s, 'bs', Object.assign({}, w, { eink: r2(w.eink + 250) })); const f = erg(s, 'bs'); ck(`[r9-check] Gegenprobe Jobcenter${N}: danach 250 € zu viel angerechnet → wird gefunden`, f.fund, kurz3(f)); }
+    s.w.close();
+  }
+  { // Partner im Check ausgezogen; selbst geänderter Wert bleibt, solange der Check gleich ist
+    const P = Object.assign({}, K1, { adults: 2, ek2Art: 'ohne', unterhalt: '' }), wP = jc({ regel: 2 * b.partner + b.kind, eink: freiK, kg: 259 }), a = await app(P, 'bs', wP, nach), s = a.s; zelle(s, 'bs', 2, 0, 8); zelle(s, 'bs', 0, 2, 1140);
+    lies(s, 'bs', wP); ck(`[r9-check] Jobcenter${N}: Check gleich → eigene Einträge bleiben`, s.$('bs-personen').children[0].querySelectorAll('input')[2].value === '1140' && s.$('bs-personen').children[2].querySelector('input').value === '8', s.$('bs-personen').textContent);
+    s.w.__solo.set(Object.assign({}, stat, K1)); lies(s, 'bs', w1(1130, 1500)); const n = s.$('bs-personen').children.length; zelle(s, 'bs', 1, 0, 8); const e = erg(s, 'bs');
+    ck(`[r9-check] Jobcenter${N}: Partner im Check ausgezogen → eine erwachsene Person, kein Grund`, n === 2 && e.ok, [n, kurz3(e)]); s.w.close();
+  }
+  { // Wohngeld: nachgetragenes Brutto, Lohn im Check später anders; Sozialamt: Rente
+    const wg = (br) => { const m = r2(Math.min(600, R.wgCap(3, 1)) + R.wgHeiz(1)), y = r2((br - 102.5) * 0.8), roh = R.wgBetrag(1, m, y); return { kalt: 600, miete: m, eink: y, wg: roh < R.wgMin(+dat.slice(0, 4)).sicher ? 0 : Math.round(roh), n: 1 }; };
+    const a = await app(Object.assign({}, L('', 1010), M), 'wg', wg(1300), nach), s = a.s; zelle(s, 'wg', 0, 1, 1300); const vor = erg(s, 'wg'); s.w.__solo.set(Object.assign({}, stat, L(1900, 1400), M)); lies(s, 'wg', wg(1900)); const e = erg(s, 'wg');
+    ck(`[r9-check] Wohngeld${N}: Brutto nachgetragen, Lohn im Check geändert → kein Grund`, vor.ok && e.ok && s.$('wg-mitglieder').children.length === 1, [kurz3(vor), kurz3(e)]); s.w.close();
+    const g = await app(GA, 'ga', gaB, nach), t = g.s; t.w.__solo.set(Object.assign({}, stat, GA, { ek1Brutto: 770, ek1Netto: 680 })); t.$('goBriefe').click(); t.$('brief-sa').click();
+    ck(`[r9-check] Sozialamt${N}: Rente im Check geändert, zurück ohne neues Einlesen → neuer Wert`, t.$('ga-rente1').value === '680', t.$('ga-rente1').value); t.w.close();
+  }
+  { // Kinderzuschlag: Baby im Check dazu, nachgetragene Alter und Unterhalt bleiben
+    const Z = Object.assign({ kids: 2, kids14: 2, kidsAlter: true }, L(1800, 1350), M), kz = (alter) => { const x = KZ.rechne({ eltern: [{ brutto: 1800, netto: 1350 }], kinder: alter.map((y) => ({ alter: y })), wohnkosten: 700, datum: dat }, R); return { kiz: x.kiz, wohn: 700, bedarf: x.bedarf, eink: x.einkEltern }; };
+    const a = await app(Z, 'kz', kz([15, 17]), nach), s = a.s; [[0, 15], [1, 17]].forEach(([i, y]) => { zelle(s, 'kz', i, 0, y); zelle(s, 'kz', i, 1, 0); }); s.w.__solo.set(Object.assign({}, stat, Z, { kids: 3, kidsU6: 1 })); lies(s, 'kz', kz([1, 15, 17]));
+    const e = erg(s, 'kz'), l = [...s.$('kz-kinder').children].map((tr) => tr.querySelector('input').value); ck(`[r9-check] Kinderzuschlag${N}: Baby im Check dazu → drei Kinder, Alter 15 und 17 bleiben, kein Grund`, l.length === 3 && l.includes('15') && l.includes('17') && !e.g.length, [l, kurz3(e)]); s.w.close();
+  }
+  { // Empfänger nach dem Erstellen geändert: kein Schreiben an die alte Stelle
+    const a = await app(L(1500, 1130), 'bs', jc({ heiz: 100, eink: frei }), nach), s = a.s; s.$('bs-wid-mach').click(); const da = !s.$('bs-wid-text').hidden; s.$('bs-jc').value = 'Jobcenter Musterstadt'; K.fire(s, s.$('bs-jc'), 'input');
+    const weg = s.$('bs-wid-text').hidden; s.$('bs-wid-mach').click(); ck(`[r9-alt] Jobcenter${N}: Stelle geändert → altes Schreiben weg, neues nennt die neue Stelle`, da && weg && /Jobcenter Musterstadt/.test(s.$('bs-wid-text').value), [da, weg]); s.w.close();
+  }
+}
 (async () => {
   const f = (o) => G.pruefe({ personen: [Object.assign({ lohnNetto: 250 }, o)], miete: {}, bescheid: {} }, R).erwartet.einkommen;
   ck('[r9-wfbm] Rechenkern: Werkstatt 1/8 der Stufe 1 plus 50 %, sonst 30 %', f({ wfbm: true }) === 89.81 && f({}) === 175, [f({ wfbm: true }), f({})]);
-  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; await lauf(); await zweite(); }
+  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; await lauf(); await zweite(); await dritte(); }
   ende();
 })().catch((e) => { console.log('FEHLER', e); process.exit(1); });
