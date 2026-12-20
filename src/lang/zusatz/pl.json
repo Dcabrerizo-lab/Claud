@@ -269,6 +269,7 @@
   "pb.ug.gr33": "Co najmniej 33 lata okresów do emerytury podstawowej (Grundrentenzeiten, według checku): zaznaczyć powyżej przy osobie, której to dotyczy",
   "pb.ug.wo.kzu": "wpisać przy dzieciach w polu „alimenty”, dla każdego dziecka jego część",
   "pb.frage.kap": "Mogą tu być wliczone odsetki lub inne dochody z kapitału. SoLo nie przelicza tego dokładnie. Poradnia może to sprawdzić.",
+  "pb.kiz.zeiten": "W decyzji podano kilka okresów z różnymi kwotami ({betraege}). SoLo porównuje tylko pierwszy. Dla pozostałych miesięcy proszę zmienić kwotę powyżej i porównać jeszcze raz.",
   "pb.frage.kizeink": "Jaki dochód uwzględniła Familienkasse? Bierze ona średnią z sześciu miesięcy. Kwota jest podana w obliczeniu w decyzji. Proszę wpisać ją powyżej, wtedy SoLo porówna dokładniej.",
   "pb.frage.zeile": "Kwoty z decyzji nie dają razem wypłacanej kwoty. Być może powyżej brakuje wiersza albo jedna z kwot jest w decyzji inna. Proszę jeszcze raz porównać z decyzją.",
   "pb.ug.kzausb": "Kwota wolna dla rodziców poniżej 25 lat w szkole, na studiach lub w nauce zawodu (§ 11b Abs. 2b SGB II): SoLo nie uwzględnia jej przy dodatku na dziecko (Kinderzuschlag)",

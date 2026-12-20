@@ -269,6 +269,7 @@
   "pb.ug.gr33": "At least 33 years of basic pension periods (Grundrentenzeiten, from the check): please enter this above for the person it applies to",
   "pb.ug.wo.kzu": "enter it for the children under “maintenance”, each child’s own share",
   "pb.frage.kap": "Interest or other investment income may be included here. SoLo does not check this exactly. An advice centre can check it.",
+  "pb.kiz.zeiten": "The decision lists several periods with different amounts ({betraege}). SoLo compares only the first one. For the other months, please change the amount above and compare again.",
   "pb.frage.kizeink": "What income did the Familienkasse count? It uses the average of six months. The amount is in the calculation in the decision. Please enter it above, then SoLo compares more precisely.",
   "pb.frage.zeile": "The amounts from the decision do not add up to the amount paid. Perhaps a line is missing above or an amount is different in the decision. Please compare again with the decision.",
   "pb.ug.kzausb": "Allowance for parents under 25 in school, university or vocational training (§ 11b Abs. 2b SGB II): SoLo does not include it for the child supplement (Kinderzuschlag)",

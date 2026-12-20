@@ -1751,6 +1751,8 @@ Ergebnis: Pflegegrad 2`;
     if (fehltNoch(box, st.fehlt)) return;
     const r = pruefeKiZ(e), q = r.rechnung;
     box.append(h('h2', { text: 'Ergebnis' })); ungeprHinweis(box, 'kz'); jahrHinweis(box, r);
+    // Mehrere Zeiträume im eingelesenen Bescheid (Test [r9-kizzeit])
+    if (mehrStand.kz && e.bescheid.kiz !== '' && e.bescheid.kiz != null) box.append(h('p', { class: 'note', 'data-t': 'pb.kiz.zeiten', text: tA('pb.kiz.zeiten', 'Im Bescheid stehen mehrere Zeiträume mit verschiedenen Beträgen ({betraege}). SoLo vergleicht nur den ersten. Für die anderen Monate bitte den Betrag oben ändern und noch einmal vergleichen.', { betraege: mehrStand.kz.map(eur).join(', ') }) }));
     if (!profi() && r.posten.length) { r.hinweise.forEach((t) => box.append(h('p', { class: 'note', text: t }))); privatErgebnis(box, r, 'kz'); box.append(h('p', { class: 'small muted', text: r.grenzen })); return; }
     box.append(
       h('p', {}, h('span', { class: 'big', text: r.posten.length ? (r.zuWenigImMonat > 0 ? `Vermutlich ${eur(r.zuWenigImMonat)} Kinderzuschlag im Monat zu wenig` : r.gruende.length || r.posten.some((p) => p.wirkung === 'pruefen') ? 'Abweichung gefunden, bitte prüfen' : 'Keine Abweichung zu deinen Lasten gefunden') : `Nach SoLo: ${eur(q.kiz)} Kinderzuschlag im Monat` })),
@@ -2706,7 +2708,7 @@ Ergebnis: Pflegegrad 2`;
         // Datum jetzt gelesen: Hinweis „Bitte eintragen: Das Datum … nicht sicher erkannt“ vom vorigen Brief weg (setze löst kein input aus)
         $(datumId).classList.remove('pp-fehlt'); if ($(datumId + '-fehlt')) $(datumId + '-fehlt').hidden = true;
       } else if (datumId && r && leer(datumId)) datumFehlt(datumId);
-      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { mehrStand[up] = (r && r.felder && +r.felder[up + '-b-mehr']) || null; unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }
+      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { mehrStand[up] = (r && r.felder && +r.felder[up + '-b-mehr']) || null; if (up === 'kz') mehrStand.kz = (r && r.zeitBetraege) || null; unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       // Herkunft je Feld (Datum unter der Feld-ID des Datums); nicht sicher gelesene leere Felder nur beim Foto
       const hkZeilen = Object.assign({}, (r && r.herkunft) || {}); if (datumId && hkZeilen.datum) hkZeilen[datumId] = hkZeilen.datum;

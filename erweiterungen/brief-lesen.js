@@ -51,7 +51,7 @@ const BriefLesen = (function () {
     const t = verbinde(text);
     if (RBB.test(t)) return true;
     // Familienkasse: Überschrift nur „Kinderzuschlag nach § 6a …“, das Wort „Bescheid“ fehlt auf Seite 1 (Bescheid von 2025, Test [r9-kizbrief])
-    if (/bewilligen wir Ihnen Kinderzuschlag/i.test(t)) return true;
+    if (/bewilligen wir Ihnen Kinderzuschlag für/i.test(t)) return true;
     const re = /(Widerspruch|Einspruch)\s+(?:erheben|einlegen|erhoben|eingelegt|einzulegen|zulässig)|mit dem Einspruch angefochten/gi; let m;
     while ((m = re.exec(t))) { if (!/kein(?:en)?\s*$|nicht\s*$/i.test(t.slice(Math.max(0, m.index - 12), m.index))) return true; }
     return bescheidKopf(t);
@@ -468,26 +468,26 @@ const BriefLesen = (function () {
       'bs-b-ww': [[/Warmwasser/i]],
       // Zeile „Mehrbedarf“ ohne erkennbare Art: kein eigenes Feld, die Prüfung fragt dann nach (Test [r9-mehrbedarf])
       'bs-b-mehr': [[/Mehrbedarf/i], { ohne: [/Alleinerzieh|schwanger|Warmwasser|Summe|Regelbedarf/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
-      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b/i]],
+      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b/i], { vor: [/^(?:anerkannte )?(?:Gesamt-?)?KdU\b/i], ohne: [/zuzüglich|zzgl|tatsächliche[nr]? (?:Aufwendungen|Kosten)/i] }],
       'bs-b-eink': [[/anzurechnende[sn]? Einkommen|zu berücksichtigende[sn]? (Gesamt)?einkommen|Einkommen (gesamt|insgesamt)/i], { ohne: [/Kindergeld/i] }],
       'bs-b-kg': [[/Kindergeld/i]],
       'bs-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|Leistungsanspruch|monatliche[rn]? Gesamtbetrag/i]],
-      'bs-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i] }] // auch verlesen „Untcrkunft und Heizung“ (Generator-Testsatz)
+      'bs-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl/i] }] // auch verlesen „Untcrkunft und Heizung“ (Generator-Testsatz)
     },
     sa: {
       'ga-b-regel': [[/Regelbedarf|Regelsatz/i], { ohne: [/Mehrbedarf/i] }],
       'ga-b-g': [[/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung/i]],
       'ga-b-ww': [[/Warmwasser/i]],
       'ga-b-mehr': [[/Mehrbedarf/i], { ohne: [/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung|Warmwasser|Summe|Regelbedarf|Regelsatz/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
-      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft/i]],
+      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft/i], { vor: [/^(?:anerkannte )?(?:Gesamt-?)?KdU\b/i], ohne: [/zuzüglich|zzgl|tatsächliche[nr]? (?:Aufwendungen|Kosten)/i] }],
       'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
       // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
       'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
-      'ga-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i] }]
+      'ga-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl/i] }]
     },
     wg: {
       // Der Höchstbetrag ist nur die Grenze; die zu berücksichtigende Miete (mit Heizkosten- und CO2-Komponente) geht vor
-      'wg-b-miete': [[/Höchstbetrag|Miete \/ Belastung/i], { vor: [/zu berücksichtigende (Miete|Belastung)|berücksichtigungsfähige Miete/i] }],
+      'wg-b-miete': [[/Höchstbetrag|Miete \/ Belastung/i], { vor: [/zu berücksichtigende (Gesamt)?(Miete|Belastung)|berücksichtigungsfähige Miete/i] }],
       // „Gesamteinkommen“ allein ist im Bescheid oft der Jahreswert; der monatliche Wert geht vor
       'wg-b-eink': [[/Gesamteinkommen/i], { vor: [/monatliche[sn]? Gesamteinkommen/i], ohne: [/Jahres/i] }],
       'wg-b-wg': [[/Wohngeld (in Höhe( von)?|monatlich|beträgt)|monatliche[sn]? Wohngeld|Wohngeldbetrag/i], { ohne: [/Kosten|abgezogen/i] }],
@@ -496,8 +496,8 @@ const BriefLesen = (function () {
     fk: {
       'kz-b-bedarf': [[/Bedarf der Eltern|elterliche[rn]? Bedarf|Gesamtbedarf der Eltern/i], { vor: [/gesamte[rn]? Bedarf der Eltern|Gesamtbedarf der Eltern/i], ohne: [/Regelbedarf/i] }],
       // Brutto, Netto und Durchschnitt stehen vor dem angerechneten Betrag (dritte Runde, v2)
-      'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen|^(?:(?:anrechenbare|anzurechnende|zu berücksichtigende)[sn]? )?Elterneinkommen\b(?!.*übersteig)[^\d]*\d/i], { ohne: [/^(?!.*(?:zu berücksichtig|bereinigt|anzurechn|angerechn)).*(?:brutto|netto|durchschnitt)/i, /Mindesteinkommen/i] }],
-      'kz-b-kiz': [[/Kinderzuschlag.{0,30}(insgesamt|monatlich|gesamt|in Höhe)|Gesamtbetrag Kinderzuschlag|^(?:Monatlicher Gesamtkinderzuschlag|Auszuzahlender Kinderzuschlag|Gesamtauszahlungsbetrag(?: monatlich)?)\b/i], { ohne: [/höchst|(?:je|pro|jedes) Kind/i] }],
+      'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen|^(?:anrechenbare|anzurechnende|zu berücksichtigende)[sn]? Elterneinkommen[\s:·|.]*(?:monatlich|im Monat)?[\s:·|.]*\d/i], { ohne: [/^(?!.*(?:zu berücksichtig|bereinigt|anzurechn|angerechn)).*(?:brutto|netto|durchschnitt)/i, /Mindesteinkommen/i] }],
+      'kz-b-kiz': [[/Kinderzuschlag.{0,30}(insgesamt|monatlich|gesamt|in Höhe)|Gesamtbetrag Kinderzuschlag|^(?:Monatlicher Gesamtkinderzuschlag|Auszuzahlender Kinderzuschlag|Gesamtauszahlungsbetrag monatlich)\b/i], { ohne: [/höchst|(?:je|pro|jedes) Kind/i] }],
       // Wohnkosten insgesamt geht vor dem „Anteil der Eltern an den Wohnkosten“ (Prüfung Musterbriefe 03.12.2026)
       'kz-wohn': [[/Wohnkosten|Kosten für Unterkunft|Miete und Heizung/i], { vor: [/Wohnkosten (?:insgesamt|gesamt)|gesamte[nr]? Wohnkosten|Wohnkosten der Familie/i], ohne: [/Anteil/i, /\bEltern\b/i, /\bAnt[a-zäöü]{1,3}l\b/i] }] // auch verlesen „Antcil der Eltern“ (Generator-Testsatz)
     },
@@ -603,7 +603,7 @@ const BriefLesen = (function () {
     const spalten = foto ? spaltenZahl(zz) : 0, kopfVorn = foto && kopfGesamtVorn(zz), mehrPersonen = foto && mehrPersonenTab(zz, spalten, kopfVorn);
     const hol = (muster, opt) => { const r = nachI(zz, muster, Object.assign({ vorn, cent: mitC, spalten, kopfVorn, mehrPersonen }, opt || {})); return r && r.w != null ? r : null; };
     const intern = {
-      gm: hol([/Grundmiete|Kaltmiete|Nettokaltmiete/i]), nk: hol([/^Nebenkosten|kalte Nebenkosten|Betriebskosten/i]),
+      gm: hol([/Grundmiete|Kaltmiete|Nettokaltmiete/i], { ohne: [/zuzüglich|zzgl/i] }), nk: hol([/^Nebenkosten|kalte Nebenkosten|Betriebskosten/i]),
       ges: hol([/Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe/i], { ohne: [/Eltern/i] }),
       // Jobcenter: Einkommen samt Kindergeld (Zahlbetrag = Gesamtbedarf − gesamtes Einkommen)
       ein: jc ? hol([/zu berücksichtigende[sn]? Gesamteinkommen|Einkommen (?:gesamt|insgesamt)|anzurechnende[sn]? Einkommen/i]) : null
@@ -877,7 +877,8 @@ const BriefLesen = (function () {
   }
   function lies1(text, art, opt) {
     opt = opt || {};
-    const z = zeilen(text);
+    // „(tatsächlich: 550,00 EUR)“ neben dem anerkannten Betrag ist nie der Betrag der Zeile (Test [r9-prosa])
+    const z = zeilen(String(text || '').replace(/\((tatsächlich\w*:?\s?)\d{1,3}(?:\.\d{3})*,\d{2}/gi, '($1'));
     const e = art ? { art, titel: ARTEN[art] ? ARTEN[art].titel : '', sicher: 99 } : erkenne(text);
     const out = Object.assign({}, e, { datum: bescheidDatum(z), felder: {}, posten: [], unsicher: [], abgeleitet: [], text: String(text || ''), hk: {} });
     const f = FELDER[out.art] || {}, zz = zusammen(z);
@@ -887,6 +888,21 @@ const BriefLesen = (function () {
     for (const [id, [muster, opt]] of Object.entries(f)) {
       const r = nachI(zz, muster, Object.assign({ vorn, cent, spalten, kopfVorn, mehrPersonen, foto: fotoM }, opt));
       if (r && r.w == null) out.unsicher.push(id); else if (r) { out.felder[id] = r.w; zeile[id] = r.i; naechste[id] = r.n; }
+    }
+    // Begründung in Sätzen (Aufbau eines Schulungsmusters, 20.12.2026; Test [r9-prosa]): „Kosten der Unterkunft in Höhe von 425,00 EUR zuzüglich 70,00 EUR
+    // Heizkosten (insgesamt 495,00 EUR)“. Nur wenn die Summe aufgeht
+    const satz = z.join(' ').replace(/\s+/g, ' '), GELD = '(\\d{1,3}(?:\\.\\d{3})*,\\d{2}) ?(?:EUR|Euro|€)', zahlAus = (x) => +x.replace(/\./g, '').replace(',', '.');
+    if (out.art === 'jc' || out.art === 'sa') {
+      const m = satz.match(new RegExp('Kosten der Unterkunft in Höhe von ' + GELD + ' (?:zuzüglich|zzgl\\.|und) ' + GELD + ' (?:für )?(?:Heizkosten|Heizung)\\w* ?\\(?(?:insgesamt|zusammen) ' + GELD, 'i'));
+      const [A, H, S] = m ? m.slice(1).map(zahlAus) : [];
+      if (m && Math.abs(A + H - S) < 0.02) { const v = out.art === 'jc' ? 'bs' : 'ga'; for (const [id, w] of [[v + '-b-kdu', S], [v + '-heiz', H], [v + '-miete', A]]) { out.felder[id] = w; out.hk[id] = m[0]; const u = out.unsicher.indexOf(id); if (u >= 0) out.unsicher.splice(u, 1); delete zeile[id]; naechste[id] = false; } }
+    }
+    // Wohngeld: „auf insgesamt 718,60 EUR zu berücksichtigende Miete“ (Betrag vor dem Wort). Nur der Höchstbetrag gelesen, obwohl der Bescheid eine
+    // Heizkostenkomponente nennt: Das ist die Grenze, nicht die berücksichtigte Miete → leer
+    if (out.art === 'wg') {
+      const id = 'wg-b-miete', m = satz.match(new RegExp('insgesamt ' + GELD + ' zu berücksichtigende (?:Miete|Belastung)', 'i')), nurHoch = out.felder[id] != null && zeile[id] != null && /Höchstbetrag/i.test(zz[zeile[id]] || '') && !/berücksichtig/i.test(zz[zeile[id]] || '');
+      if (m && (out.felder[id] == null || nurHoch)) { out.felder[id] = zahlAus(m[1]); out.hk[id] = m[0]; delete zeile[id]; naechste[id] = false; const u = out.unsicher.indexOf(id); if (u >= 0) out.unsicher.splice(u, 1); }
+      else if (nurHoch && /Heizkosten(?:entlastung|komponente|entlastungskomponente)/i.test(satz)) { delete out.felder[id]; delete zeile[id]; if (out.unsicher.indexOf(id) < 0) out.unsicher.push(id); }
     }
     if (out.art === 'jc' && out.felder['bs-b-kg'] != null && out.felder['bs-b-eink'] != null) {
       // BA-Berechnungsbogen: „zu berücksichtigendes Gesamteinkommen“ enthält das Kindergeld (Zeile „Kindergeld“ unter „sonstiges Einkommen“);
@@ -914,11 +930,20 @@ const BriefLesen = (function () {
     // „Der Kinderzuschlag beträgt 1.) für den Zeitraum von Oktober 2025 bis einschließlich Dezember 2025 monatlich 389,00 Euro, 2.) …“ (Aufbau eines
     // Bescheids der Familienkasse von 2025, Test [r9-kizbrief]): Summe für alle Kinder. Bei mehreren Zeiträumen gilt der erste, er steht bei der Herkunft
     if (out.art === 'fk') {
-      const m = z.join(' ').replace(/\s+/g, ' ').match(/Der Kinderzuschlag beträgt:? (?:(?:1\s?\.\s?\)? ?)?(für den Zeitraum von .{4,70}?) )?monatlich (\d{1,3}(?:\.\d{3})*,\d{2}) ?(?:Euro|EUR|€)/i)
-        // „erhalten Sie monatlich einen Kinderzuschlag in Höhe von / insgesamt 459,00 EUR“, auch über zwei Zeilen
-        || z.join(' ').replace(/\s+/g, ' ').match(/((?:für den Zeitraum von .{4,60}? )?)erhalten Sie monatlich (?:einen )?Kinderzuschlag in Höhe von (?:insgesamt )?(\d{1,3}(?:\.\d{3})*,\d{2}) ?(?:Euro|EUR|€)/i);
-      const w = m ? +m[2].replace(/\./g, '').replace(',', '.') : 0;
-      if (w >= 1 && w <= 4000) { out.felder['kz-b-kiz'] = w; out.hk['kz-b-kiz'] = 'Der Kinderzuschlag beträgt ' + (m[1] ? m[1] + ' ' : '') + 'monatlich ' + m[2] + ' Euro'; const u = out.unsicher.indexOf('kz-b-kiz'); if (u >= 0) out.unsicher.splice(u, 1); }
+      const id = 'kz-b-kiz', ZEIT = '(für den Zeitraum von .{4,70}? )?', EU = '(\\d{1,3}(?:\\.\\d{3})*,\\d{2}) ?(?:Euro|EUR|€)', f = (re) => satz.match(new RegExp(re, 'i'));
+      // dazu „Der laufende Kinderzuschlag beträgt ab Januar 2027 monatlich …“, „erhalten Sie monatlich einen Kinderzuschlag in Höhe von / insgesamt …“
+      // (auch über zwei Zeilen) und „Kinderzuschlag monatlich insgesamt 594,00 Euro (297,00 Euro je Kind)“
+      const m = f('Der (?:laufende )?Kinderzuschlag beträgt:? (?:1\\s?\\.\\s?\\)? ?)?' + ZEIT + '(?:ab \\S+ \\d{4} )?monatlich ' + EU) || f(ZEIT + 'erhalten Sie monatlich (?:einen )?Kinderzuschlag in Höhe von (?:insgesamt )?' + EU)
+        || f('()Kinderzuschlag (?:monatlich insgesamt|insgesamt monatlich|insgesamt) ' + EU);
+      const w = m ? zahlAus(m[2]) : 0, setzt = (x) => { const u = out.unsicher.indexOf(id); if (x && u >= 0) out.unsicher.splice(u, 1); if (!x && u < 0) out.unsicher.push(id); };
+      // Aufhebung oder Ablehnung nennt andere Beträge (bisher bewilligt, zu erstatten): leer lassen wie beim Jobcenter
+      if (unterart(text) === 'aufhebung' || /(?:Aufhebung|Ablehnung|Erstattung)\w*[^.]{0,60}Kinderzuschlag|Kinderzuschlag[^.]{0,60}(?:wird|wurde|ist) (?:abgelehnt|aufgehoben)|lehnen wir[^.]{0,80} ab\b|heben wir[^.]{0,120} auf\b/i.test(satz)) { if (out.felder[id] != null || m) { delete out.felder[id]; delete zeile[id]; setzt(false); } }
+      else if (w >= 1 && w <= 4000) {
+        out.felder[id] = w; out.hk[id] = m[0]; delete zeile[id]; naechste[id] = false; setzt(true);
+        // Mehrere Zeiträume mit verschiedenen Beträgen: Die Prüfung sagt, dass sie nur den ersten vergleicht
+        const alle = [...satz.matchAll(new RegExp('\\d\\s?\\.\\s?\\)? ?für den Zeitraum von .{4,70}? monatlich ' + EU, 'gi'))].map((x) => zahlAus(x[1]));
+        if (alle.some((x) => x !== w)) out.zeitBetraege = [...new Set(alle)];
+      }
     }
     // Foto, Kinderzuschlag (Generator-Testsatz 07.12.2026: quer oder schief gelesen standen alle Werte eine Zeile versetzt): Die Berechnung gilt nicht,
     //  - wenn „Regelbedarfe der Eltern“ in der eigenen Zeile keine Regelbedarfsstufe der Eltern ist (allein Stufe 1, Paar 2 × Stufe 2; src/rules.js), oder
@@ -1111,7 +1136,8 @@ const BriefLesen = (function () {
       // (Prüfung Musterbriefe 03.12.2026). Ein Bindestrich im Namen ohne Leerzeichen („Muster-Pflegekasse“) bleibt.
       // ML Kit setzt den Trennstrich direkt ans Wort („Musterstadt- Wohngeldstelle- Rathausplatz 2“, Fototest 03.12.2026)
       // Nachbarspalte „(Bitte bei jeder Vorsprache oder Schriftwechsel angeben)“ neben dem Namen der Stelle gehört nicht zum Empfänger (Test [r9-kizbrief])
-      s = s.replace(/\s*\(\s*(?:bitte|bei)\b[\s\S]*$/i, '');
+      // ebenso die Bezeichnung daneben („Jobcenter Nürnberg-Stadt   BG-Nummer:“)
+      s = s.replace(/\s*\(\s*(?:bitte\b|bei jede)[\s\S]*$/i, '').replace(/[\s,·|]+(?:Aktenzeichen|Geschäftszeichen|(?:Ihr|Mein|Unser) Zeichen|BG-?\s?(?:Nummer|Nr\.?)|Kindergeld-?\s?(?:nummer|Nr\.?)|Datum|Telefon|Telefax|Dienstgebäude|Dienststelle|Postanschrift|Auskunft erteilt)\s*:?\s*$/i, '');
       const teile = teileAn(s, /\s+[·•|–—:«»-]\s+|([a-zäöüß])-\s+/g);
       // Kopf der Folgeseiten („Muster-Pflegekasse · Versichertennummer … · Bescheid vom …“): am Trennpunkt abschneiden
       // Ausnahme: Kopfzeile mit Anschrift in Kommas („Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg“): bleibt ganz, so steht der
