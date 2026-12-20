@@ -69,6 +69,7 @@ var Antraege = (function () {
   function eintragSauber(x) {
     if (!x || typeof x !== 'object' || STATUS.indexOf(x.s) < 0) return null;
     var e = { s: x.s, ab: tagOderNull(x.ab), bescheid: tagOderNull(x.bescheid), wid: tagOderNull(x.wid) };
+    if (x.hatWid === true) e.hatWid = true; // Stand war schon „Widerspruch“, auch ohne Datum ([r9-wsb])
     return e;
   }
   function normiere(json) {
@@ -198,7 +199,7 @@ var Antraege = (function () {
     // Bescheid da: Widerspruchsfrist aus dem Rechenkern der Fristen, merken nur auf Knopfdruck
     var fo = F();
     // Vorher schon Widerspruch eingelegt: Widerspruchsbescheid (Klage) oder neuer Bescheid? Frist neutral merken, die Bescheid-Prüfung fragt nach ([r9-wsb])
-    var nachWid = e.s === 'bescheid' && !!e.wid && !!basis && e.wid <= basis;
+    var nachWid = e.s === 'bescheid' && (e.hatWid || !!e.wid) && (!e.wid || !basis || e.wid <= basis);
     if (e.s === 'bescheid' && basis && fo && fo.widerspruch) {
       var post = LAND_VWVFG.indexOf(id) >= 0 ? 3 : undefined;
       var r = fo.widerspruch(basis, null, null, post);
@@ -289,6 +290,7 @@ var Antraege = (function () {
       if (wahl !== 'vor' && v && !gueltigerTag(v)) { m.textContent = t('ant.f.datum.t'); inp.focus(); return; }
       if (wahl !== 'vor' && v && v > heute()) { m.textContent = t('ant.datum.zukunft'); inp.focus(); return; }
       var e = { s: wahl, ab: x.e.ab || null, bescheid: x.e.bescheid || null, wid: x.e.wid || null };
+      if (wahl === 'wid' || (wahl === 'bescheid' && (x.e.s === 'wid' || x.e.hatWid))) e.hatWid = true;
       if (wahl !== 'vor') e[wahl] = v || null;
       if (!setzen(x.id, e)) { m.textContent = t('fri.fehler'); return; }
       offenForm = null; neu();

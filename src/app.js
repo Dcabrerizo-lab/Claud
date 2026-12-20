@@ -6294,7 +6294,7 @@
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
-      bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if (datum && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
+      bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
     });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.

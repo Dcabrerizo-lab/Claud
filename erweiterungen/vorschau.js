@@ -854,7 +854,7 @@
       box.append(h('div', { class: 'note pp-pv', role: 'note' }, h('p', { text: tA('bp.pv.t', PV_TEXT) })));
       return;
     }
-    if (wsbFrage.pf && pfArt() !== 'hoeher') { $('pf-zugang-box').hidden = true; widKnopf('pf', false); box.append(wsbFrageBox('pf', pfVorbei)); return; }
+    if (wsbFrage.pf === true && pfArt() !== 'hoeher') { $('pf-zugang-box').hidden = true; widKnopf('pf', false); box.append(wsbFrageBox('pf', pfVorbei)); return; }
     const d = $('pf-datum').value, an = pfArt() !== 'hoeher' && isoGut(d) && Fristen.widerspruch({ datum: d }).fristende < heute();
     $('pf-zugang-box').hidden = !an;
     const f = an ? widFrist('pf', d) : null, vorbei = !!f && f.fristende < heute();
@@ -1051,12 +1051,13 @@
     b.textContent = vorbei ? tA('bp.vb.wid', 'Trotzdem Widerspruch schreiben') : widKnopfAlt[p];
     b.classList.toggle('primary', !vorbei);
     // gegen einen Widerspruchsbescheid gibt es keinen Widerspruch: Knopf weg, Hinweis bp.wsb.hilfe in der Frist (Pflege: Antrag auf Höherstufung bleibt)
-    b.hidden = (unterartStand[p] === 'wsb' || !!wsbFrage[p]) && !(p === 'pf' && pfArt() === 'hoeher'); // offene Frage: noch kein Schreiben
+    b.hidden = (unterartStand[p] === 'wsb' || wsbFrage[p] === true) && !(p === 'pf' && pfArt() === 'hoeher'); // offene Frage: noch kein Schreiben
     // Prüfrunde 4, F6: gegen einen Widerspruchsbescheid gibt es keinen Widerspruch – der ganze Abschnitt „Widerspruch vorbereiten“ ist weg.
     // Es bleiben nur das Datum des Bescheids und die Frist für die Klage (bp.wsb.hilfe).
     const karte = b.closest('.card'); if (!karte) return;
     const datum = $(p + '-datum'), frist = $(p + '-frist');
-    const behalten = (el) => el === frist || (datum && (el === datum || el.contains(datum)));
+    // Pflege: Hinweis bzw. Frage (pf-vorbei) und die Wahl Widerspruch/Höherstufung bleiben sichtbar, sonst gäbe es keinen Weg weiter (Zusatzrunde 9, [r9-wsb])
+    const behalten = (el) => el === frist || (datum && (el === datum || el.contains(datum))) || (p === 'pf' && ['pf-vorbei', 'pf-art-w'].some((id) => $(id) && (el === $(id) || el.contains($(id)))));
     const weg = [...karte.children].flatMap((el) => (el.classList.contains('grid2') ? [...el.children] : [el])).filter((el) => !behalten(el));
     weg.forEach((el) => {
       if (b.hidden) { if (!el.hidden) { el.hidden = true; el.dataset.wsbWeg = '1'; } }
@@ -1092,7 +1093,7 @@
   // Bescheid nach einem eingelegten Widerspruch („Meine Anträge“): Widerspruchsbescheid (Klage) oder neuer Bescheid (Widerspruch)? Fragen, nicht raten
   const wsbFrage = {};
   function wsbFrageBox(p, neu) {
-    const wahl = (wsb) => () => { wsbFrage[p] = false; unterartStand[p] = wsb ? 'wsb' : null; widWeg(p); neu(); };
+    const wahl = (wsb) => () => { wsbFrage[p] = wsb ? 'ja' : 'nein'; if (wsb) unterartStand[p] = 'wsb'; if (p !== 'pf') widWeg(p); neu(); }; // „Nein“: die gelesene Art des Briefs bleibt
     return h('div', { class: 'note pp-wsb-frage', role: 'note', id: p + '-wsb-frage' }, h('p', { 'data-t': 'bp.wsb.frage', text: tA('bp.wsb.frage', 'Vor diesem Bescheid wurde schon Widerspruch eingelegt. Ist dieser Brief der Widerspruchsbescheid, also die Antwort auf den Widerspruch? Davon hängt ab, was jetzt möglich ist.') }),
       h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', id: p + '-wsb-ja', 'data-t': 'bp.wsb.ja', text: tA('bp.wsb.ja', 'Ja, das ist der Widerspruchsbescheid'), onclick: wahl(true) }), h('button', { type: 'button', class: 'btn', id: p + '-wsb-nein', 'data-t': 'bp.wsb.nein', text: tA('bp.wsb.nein', 'Nein, ein anderer Bescheid'), onclick: wahl(false) })));
   }
@@ -2385,7 +2386,7 @@ Ergebnis: Pflegegrad 2`;
       // Neuer Brief: alles vom vorigen Brief weg, auch von Hand ergänzte Bescheid-Beträge, Datum, Ankunftstag, altes Schreiben und Fristtext
       // (Prüfrunde 9, B1, B2, B4: Frist von Brief 2 mit dem Ankunftstag von Brief 1). Eigene Angaben bleiben (Prozesstest 13.12.2026).
       // Wohngeld: anderer Bescheid (anderes Datum) → Mietenstufe wieder nach dem Datum; zweites Foto desselben Bescheids → selbst gewählte Stufe bleibt
-      if (r && tl === 'wg' && r.datum && $('wg-datum').value && $('wg-datum').value !== r.datum) delete $('wg-stufe').dataset.eigen;
+      if (r && tl === 'wg' && r.datum && $('wg-datum').value && $('wg-datum').value !== r.datum && wgStufen && [wgStufen.alt, wgStufen.neu].includes($('wg-stufe').value)) delete $('wg-stufe').dataset.eigen; // eine ganz andere Stufe (anderer Ort) bleibt
       if (r && tl && tl !== 'nk') briefWeg(tl);
       else if (r && tl === 'nk') for (const el of $(ERK.nk[0]).querySelectorAll('input[data-aus-brief]')) { el.value = ''; delete el.dataset.ausBrief; el.classList.remove('pp-erkannt', 'pp-unsicher'); }
       const leer = (id) => !$(id) || $(id).value === '';
@@ -2431,10 +2432,11 @@ Ergebnis: Pflegegrad 2`;
     fremd: (p) => !!fremd[p],
     // nachWid: vorher wurde schon Widerspruch eingelegt → fragen, ob es der Widerspruchsbescheid ist (außer der eingelesene Brief sagt es schon)
     datum(art, datum, nachWid) {
-      const id = DATUM_FELD[art]; if (!id || !$(id) || !isoGut(datum)) return false;
+      const id = DATUM_FELD[art]; if (!id || !$(id) || (!isoGut(datum) && !nachWid)) return false;
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', pk: 'pf' }[art];
-      const fragen = () => { if (!nachWid || wsbFrage[teil] !== undefined || unterartStand[teil] === 'wsb') return; wsbFrage[teil] = true; if (teil === 'pf') pfVorbei(); else if (fristNeu[teil]) fristNeu[teil](); };
-      if ($(id).value === datum) { fragen(); return false; }
+      // „Ja“ lässt sich berichtigen: erneut „Bescheid prüfen“ fragt wieder
+      const fragen = () => { if (!nachWid || wsbFrage[teil] === 'nein' || wsbFrage[teil] === true || (unterartStand[teil] === 'wsb' && wsbFrage[teil] !== 'ja')) return; if (wsbFrage[teil] === 'ja') unterartStand[teil] = null; wsbFrage[teil] = true; if (teil === 'pf') pfVorbei(); else if (fristNeu[teil]) fristNeu[teil](); };
+      if (!isoGut(datum) || $(id).value === datum) { fragen(); return false; } // ohne Datum: die Frage kommt, sobald hier eines steht
       // Anderes Datum = anderer Bescheid: Reste des vorigen Briefs weg (Prüfrunde 9, B3). Pflege: eigenes Feld nur, wenn es leer ist
       const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art];
       if ($(id).value) { if (!tl) return false; briefWeg(tl); if (fremd[tl]) { delete fremdWer[tl]; fremdSetzen(tl, false); } rfAnsicht(tl); }
@@ -2502,7 +2504,7 @@ Ergebnis: Pflegegrad 2`;
       if (feld.classList.contains('pp-erkannt') && !feld.dataset.ok) { aus.append(datumFrage(d, () => { feld.dataset.ok = '1'; erkFeldWeg(feld, p); if (erkOffen[p] && !erkFelder(p).length) erkFertig(p); zeigeFrist(); const z = aus.querySelector('.frist-wann'); if (z) { z.setAttribute('tabindex', '-1'); z.focus(); } })); return; }
       if (d > heute()) { aus.append(h('p', { class: 'warn', role: 'note', text: tA('bp.datum.zukunft', 'Dieses Datum liegt in der Zukunft. Bitte vergleiche es mit dem Brief und trag das richtige Datum ein.') })); return; }
       zug.hidden = !(isoGut(d) && Fristen.widerspruch({ datum: d }).fristende < heute());
-      if (wsbFrage[p]) { widKnopf(p, false); zug.hidden = true; aus.append(wsbFrageBox(p, zeigeFrist)); return; }
+      if (wsbFrage[p] === true) { widKnopf(p, false); zug.hidden = true; aus.append(wsbFrageBox(p, zeigeFrist)); return; }
       const f = widFrist(p, d) || Fristen.widerspruch({ datum: d });
       // Widerspruchsbescheid, Frist vorbei: nie „Widerspruch“ oder Überprüfung des Widerspruchsbescheids anbieten (Zusatzrunde 9, Test [r9-wsb])
       if (f.fristende < heute() && unterartStand[p] === 'wsb') {

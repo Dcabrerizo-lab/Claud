@@ -307,7 +307,7 @@
   "pf.r8.dieselbe": "C’est la même personne",
   "bp.fremd": "Cette lettre concerne sans doute une autre personne : le nom ou le numéro est différent. SoLo n’utilise donc pas ici le nom enregistré, l’adresse ni les données du test. Pour une autre personne, le mieux est de créer un nouveau dossier dans « Mein Ordner ».",
   "bp.fremd.ok": "La lettre concerne le même foyer",
-  "bp.wsb.frage": "Une opposition (Widerspruch) a déjà été déposée avant cette décision. Cette lettre est-elle la réponse à l’opposition (Widerspruchsbescheid) ? Ce qui est possible maintenant en dépend.",
+  "bp.wsb.frage": "Un recours (Widerspruch) a déjà été déposé avant cette décision. Cette lettre est-elle la réponse au recours (Widerspruchsbescheid) ? Ce qui est possible maintenant en dépend.",
   "bp.wsb.ja": "Oui, c’est le Widerspruchsbescheid",
   "bp.wsb.nein": "Non, une autre décision",
   "pb.frage.wgpers": "Quelqu’un dans le foyer reçoit-il déjà le Grundsicherungsgeld, l’aide sociale (Sozialhilfe) ou une prestation semblable ? Cette personne ne compte pas pour l’allocation logement (Wohngeld) (§ 7 WoGG).",

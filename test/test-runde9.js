@@ -272,6 +272,7 @@ async function kette() {
   }
   { // selbst gewählte Mietenstufe überlebt das zweite Foto und den Knopf „selber Haushalt“
     const s = await app(JETZT); s.w.__solo.set(Object.assign({}, CHECK, { mietstufe: '6' })); s.setze('p-name', 'Ali Beispiel'); s.lies(brief('wg', vor(9))); const vorher = s.$('wg-stufe').value; s.setze('wg-stufe', '3'); s.lies(brief('wg', vor(9))); const a = s.$('wg-stufe').value;
+    s.lies(brief('wg', vor(12))); ck('[r9-check] Wohngeld: selbst gewählte Stufe eines anderen Orts bleibt auch bei einem Bescheid mit anderem Datum', s.$('wg-stufe').value === '3', s.$('wg-stufe').value);
     s.lies(brief('wg', vor(9), { person2: true })); const leer = s.$('wg-stufe').value; s.setze('wg-stufe', '2'); s.k('wg-fremd-aus');
     ck('[r9-check] Wohngeld: selbst gewählte Mietenstufe bleibt', [vorher, a, leer, s.$('wg-stufe').value].join() === '6,3,,2', [vorher, a, leer, s.$('wg-stufe').value]);
   }
@@ -323,9 +324,16 @@ async function zusatz() {
       const s = await app(JETZT, { profi }); s.w.__solo.set(CHECK); K.nav(s, 'ordner'); s.k('or-antraege'); await K.warte(30); const a = () => s.d.querySelector('#ant-ggeld');
       const stand = (st, dat) => { s.k(a().querySelector('.ant-aendern-btn')); const r = s.$('antS-ggeld-' + st); r.checked = true; K.fire(s, r, 'change'); s.$('antDatum-ggeld').value = dat; K.submit(s, a().querySelector('form')); };
       if (antwort === 'ja') { stand('bescheid', vor(9)); s.k(a().querySelector('.ant-bescheid')); ck('[r9-wsb] Gegenprobe ohne Widerspruch davor: keine Frage, „Widerspruch bis“', !s.$('bs-wsb-frage') && /Widerspruch bis/.test(s.frist('bs'))); K.nav(s, 'ordner'); s.k('or-antraege'); }
-      stand('bescheid', vor(110)); stand('wid', vor(100)); stand('bescheid', vor(8)); s.k(a().querySelector('.fri-merken-btn')); const gemerkt = (s.mem['lotse.fristliste'] || '') + JSON.stringify(s.mem);
+      stand('bescheid', vor(110)); stand('wid', antwort === 'ja' ? '' : vor(100)); stand('bescheid', vor(8)); s.k(a().querySelector('.fri-merken-btn')); const gemerkt = (s.mem['lotse.fristliste'] || '') + JSON.stringify(s.mem);
       s.k(a().querySelector('.ant-bescheid')); const offen = !!s.$('bs-wsb-frage') && s.$('bs-wid-mach').hidden && !/bis \d/.test(s.txt('bs-fristbox')); s.k('bs-wsb-' + antwort); const t = s.frist('bs');
       ck(`[r9-wsb] Bescheid nach eingelegtem Widerspruch${profi ? ' Profi' : ''}: Frage, „${antwort}“ → ${antwort === 'ja' ? 'Klage' : 'Widerspruch'}; Frist aus „Meine Anträge“ ohne das Wort Widerspruch`, offen && (antwort === 'ja' ? /Klage bis/.test(t) && s.$('bs-wid-mach').hidden : /Widerspruch bis/.test(t) && !s.$('bs-wid-mach').hidden) && /Frist aus einem Brief/.test(a() ? (K.nav(s, 'ordner'), s.k('or-fristliste'), s.txt('friListe')) : ''), [offen, t, gemerkt.length]);
+    }
+    { // Pflege: Frage sichtbar, „Höherstufung“ wählbar, Antwort führt weiter; eingelesener Widerspruchsbescheid: Hinweis sichtbar
+      const s = await app(JETZT, { profi }), sicht = (id) => { const e = s.$(id); return !!e && !e.closest('[hidden]'); }; s.k('goBriefe'); s.k('brief-pk'); s.k('elSelbst'); s.w.PruefpaketLesen.datum('pk', vor(8), true);
+      const a = [sicht('pf-wsb-frage'), sicht('pf-art-h'), sicht('pf-wid-mach')]; s.k('pf-wsb-ja'); const b = [sicht('pf-vorbei') && /nur die Klage/.test(s.txt('pf-vorbei')), sicht('pf-art-h'), sicht('pf-wid-mach')]; s.k('pf-art-h'); s.$('pf-art-h').checked = true; K.fire(s, s.$('pf-art-h'), 'change'); const c = sicht('pf-wid-mach');
+      s.$('pf-art-w').checked = true; K.fire(s, s.$('pf-art-w'), 'change'); s.w.PruefpaketLesen.datum('pk', vor(8), true); const d = sicht('pf-wsb-frage'); s.k('pf-wsb-nein'); const e = sicht('pf-wid-mach');
+      ck(`[r9-wsb] Pflege${profi ? ' Profi' : ''}: Frage und Hinweis sichtbar, Höherstufung bleibt, „Ja“ berichtigen, „Nein“ → Widerspruch`, a.join() === 'true,true,false' && b.join() === 'true,true,false' && c && d && e, [a, b, c, d, e]);
+      const t = await app(JETZT, { profi }); t.k('goBriefe'); t.k('brief-jc'); t.w.PruefpaketLesen.datum('jc', null, true); const leer = !!t.$('bs-wsb-frage'); t.setze('bs-datum', vor(8)); ck(`[r9-wsb] ohne Bescheiddatum${profi ? ' Profi' : ''}: Frage kommt, sobald das Datum eingetragen ist`, !leer && !!t.$('bs-wsb-frage'), leer);
     }
     { // Schreiben zum Brief einer anderen Person kommt nicht in den Vorgang (und so nicht in die Weitergabe)
       const s = await app(JETZT, { profi }), text = () => { let x = ''; s.w.SoloMehr.speicher.get('lotse.schreiben', (v) => { x = v || ''; }); return x; }; s.w.__solo.set(CHECK); s.setze('p-name', NAMEN.bs); s.lies(brief('bs', vor(9))); s.ok('bs'); s.schreiben('bs'); await K.warte(400); const a = text();
