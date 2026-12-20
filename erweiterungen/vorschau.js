@@ -1589,13 +1589,14 @@ Ergebnis: Pflegegrad 2`;
   const wgMjGrenze = (d) => { const RR = Rules.RULES, j = +String(isoGut(d) ? d : heute()).slice(0, 4); return j >= 2027 && RR.minijob2027 ? RR.minijob2027 : RR.minijob; };
   function wgMiniSetzen() {
     // Jede Lohnzeile nach ihrem jetzigen Betrag, auch nachgetragene und neue (Prüfrunde 9, Bescheid, Fund 3, Test [r9-wglohn]); nicht: Azubi, Werkstatt
-    // und fest vorgegebener Abzug (abzugFest), selbst gewählter Abzug
+    // und fest vorgegebener Abzug (abzugFest)
     const mj = wgMjGrenze($('wg-datum').value), unberuehrt = tabStand.wg != null && tabStand.wg === tabSig('wg'); // selbst geänderte Zeilen bleiben eigene Eingaben
     for (const tr of $('wg-mitglieder').children) {
       const b = tr.querySelector('input').value, s = tr.querySelectorAll('select');
-      if (!(+b > 0) || s[0].value !== 'lohn' || tr.dataset.azubi || tr.dataset.abzugFest || tr.dataset.abzugGewaehlt) continue;
+      if (!(+b > 0) || s[0].value !== 'lohn' || tr.dataset.azubi || tr.dataset.abzugFest) continue;
       const mini = +b <= mj; if (mini === !!tr.dataset.minijob) continue;
       if (mini) tr.dataset.minijob = '1'; else delete tr.dataset.minijob;
+      if (tr.dataset.abzugGewaehlt) continue; // selbst gewählter Abzug bleibt, nur die Kennung (Pauschbetrag) folgt dem Betrag
       s[1].value = mini ? '0' : '20'; tr.dataset.abzugVor = s[1].value; tr.dataset.abzugOffen = '1';
     }
     wgAbzugPool(); if (unberuehrt) tabStand.wg = tabSig('wg');

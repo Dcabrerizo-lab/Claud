@@ -150,6 +150,7 @@ async function zweite() {
   const soll = (eink, n) => { const m = Math.min(600, R.wgCap(3, n || 1)) + R.wgHeiz(n || 1), roh = R.wgBetrag(n || 1, m, eink); return wo({ miete: r2(m), einkommen: r2(eink), wohngeld: roh < R.wgMin(+dat.slice(0, 4)).sicher ? 0 : Math.round(roh) }, n); };
   const brutto = (z, v) => (s) => { const el = s.$('wg-mitglieder').children[z].querySelector('input'); el.value = String(v); K.fire(s, el, 'input'); };
   const plus = (v) => (s) => { s.$('wg-plus').dispatchEvent(new s.w.MouseEvent('click', { bubbles: true })); brutto(s.$('wg-mitglieder').children.length - 1, v)(s); };
+  const abzug = (z, v) => (s) => { const el = s.$('wg-mitglieder').children[z].querySelectorAll('select')[1]; el.value = String(v); K.fire(s, el, 'input'); K.fire(s, el, 'change'); }, erst = (...f) => (s) => f.forEach((x) => x(s));
   const L = (b, n) => Object.assign({ ek1Art: 'lohn', ek1Brutto: b, ek1Netto: n }, M), wk = 102.5;
   for (const [name, check, eink, nach, n] of [
     ['Selbstständig, 20 % ohne Pauschale', Object.assign({ ek1Art: 'selbst', ek1Brutto: 1500, ek1Netto: 1200 }, M), 1200], ['Selbstständig, ohne Abzug', Object.assign({ ek1Art: 'selbst', ek1Brutto: 1300, ek1Netto: 1300 }, M), 1300],
@@ -157,12 +158,15 @@ async function zweite() {
     ['Rente und Minijob nachgetragen', Object.assign({ ek1Art: 'rente', ek1Brutto: 900, ek1Netto: 800, ek1bArt: 'lohn', ek1bBetrag: 500 }, M), (900 - 8.5) * 0.9 + 450, brutto(1, 500)],
     ['Arbeitslosengeld und Minijob nachgetragen', Object.assign({ ek1Art: 'alg', ek1Netto: 900, ek1bArt: 'lohn', ek1bBetrag: 165 }, M), 1065, brutto(1, 165)],
     ['Minijob des Kindes als eigene Zeile', Object.assign({ adults: 2, ek2Art: 'ohne', kids: 1, kindEink: 450 }, L(2200, 1600)), (2200 - wk) * 0.8 + 350, plus(450), 3],
+    ['Abzug 10 % gewählt, dann auf Minijob berichtigt', L(1500, 1130), 450, erst(abzug(0, 10), brutto(0, 500))], ['auf Minijob berichtigt, dann Abzug 10 % gewählt', L(1500, 1130), 450, erst(brutto(0, 500), abzug(0, 10))],
+    ['neue Zeile, Abzug 0 % gewählt, dann Minijob', Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 900, ek1Netto: 800 }, M), (900 - 8.5) * 0.9 + 500, erst(plus(''), abzug(1, 0), brutto(1, 500))],
+    ['Minijob, Abzug 20 % gewählt, dann 1.500 €', L(500, 500), (1500 - wk) * 0.8, erst(abzug(0, 20), brutto(0, 1500))],
     ['Zwei Löhne einer Person, eine Pauschale', Object.assign({ ek1bArt: 'lohn', ek1bBetrag: 560 }, L(1100, 850)), (1800 - wk) * 0.8, brutto(1, 700)],
     ['Zwei Renten einer Person, eine Pauschale', Object.assign({ ek1Art: 'rente', ek1Brutto: 800, ek1Netto: 710, ek1bArt: 'rente', ek1bBetrag: 300 }, M), (1140 - 8.5) * 0.9, brutto(1, 340)],
     ['Zusatzrente ohne Grundrenten-Freibetrag', Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 600, ek1Netto: 540, zusatzRente: 180, grundrente33: true }, M), (600 - 8.5) * 0.9 - 190]]) {
     const x = await app(check, 'wg', soll(eink, n), nach); ck(`[r9-wglohn] wg${N}: ${name}, richtiger Bescheid → kein Grund`, ruhig(x) && !/weicht/.test(x.erg), kurz(x));
   }
-  for (const [name, check, eink, nach] of [['Minijob auf 1.500 € geändert, kein Abzug im Bescheid', L(538, 538), 1500, brutto(0, 1500)], ['Selbstständig, 400 € zu viel', Object.assign({ ek1Art: 'selbst', ek1Brutto: 1000, ek1Netto: 900 }, M), 1400], ['Zwei Löhne, kein Abzug', Object.assign({ ek1bArt: 'lohn', ek1bBetrag: 560 }, L(1100, 850)), 1800, brutto(1, 700)]]) {
+  for (const [name, check, eink, nach] of [['Minijob auf 1.500 € geändert, kein Abzug im Bescheid', L(538, 538), 1500, brutto(0, 1500)], ['Minijob, Abzug 20 % gewählt, dann 1.500 €, Pauschale fehlt', L(500, 500), 1200, erst(abzug(0, 20), brutto(0, 1500))], ['Selbstständig, 400 € zu viel', Object.assign({ ek1Art: 'selbst', ek1Brutto: 1000, ek1Netto: 900 }, M), 1400], ['Zwei Löhne, kein Abzug', Object.assign({ ek1bArt: 'lohn', ek1bBetrag: 560 }, L(1100, 850)), 1800, brutto(1, 700)]]) {
     const x = await app(check, 'wg', soll(eink), nach); ck(`[r9-wglohn] Gegenprobe wg${N}: ${name} → wird gefunden`, profi ? x.g.length > 0 : /weicht/.test(x.erg), kurz(x));
   }
 
