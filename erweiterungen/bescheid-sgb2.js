@@ -258,7 +258,7 @@ const BescheidSGB2 = (function () {
     // Nur wenn sich das nicht nachrechnen lässt (Posten fehlen), entscheidet später, ob der Zahlbetrag zur ganzen Rechnung passt
     const mehrKlar = ![b.zahlbetrag, b.kdu, b.einkommen].some(leerB) && (!leerB(b.kindergeld) || !kindergeld), mehrRest = mehrKlar ? c2(z(b.zahlbetrag) - Math.max(0, z(b.regel) + z(b.mehrAE) + z(b.mehrSchwanger) + z(b.mehrWW) + z(b.kdu) - z(b.einkommen) - z(b.kindergeld))) : 0;
     const mehrLeer = { mehrAE: leerB(b.mehrAE), mehrSchw: leerB(b.mehrSchwanger), mehrWW: leerB(b.mehrWW) };
-    const mehrSoll = c2((mehrLeer.mehrAE ? mehrAE : 0) + (mehrLeer.mehrSchw ? mehrSchw : 0) + (mehrLeer.mehrWW ? mehrWW : 0)), erklaert = (x) => Math.abs(mehrRest - x) <= TOL || Math.abs(mehrRest - x - sofortzuschlag) <= TOL;
+    const mehrSoll = c2((mehrLeer.mehrAE ? mehrAE : 0) + (mehrLeer.mehrSchw ? mehrSchw : 0) + (mehrLeer.mehrWW ? mehrWW : 0)), erklaert = (x) => Math.abs(mehrRest - x) <= TOL || Math.abs(mehrRest - x - sofortzuschlag) <= TOL || Math.abs(mehrRest - x - z(b.sofortzuschlag)) <= TOL;
     mehrOffen(posten, mehrLeer, b.mehrSonst, mehrRest > TOL && !erklaert(0));
     if (bedarfDa && !erklaert(0) && !erklaert(mehrSoll) && !erklaert(z(b.mehrSonst))) zeileFehlt(posten, mehrRest);
     if (!leerB(b.zahlbetrag)) {
