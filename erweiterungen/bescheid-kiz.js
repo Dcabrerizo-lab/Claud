@@ -36,7 +36,7 @@ const BescheidKiZ = (function () {
       let p = R.mehr.aeJeKind * minderj.length;
       const u7 = minderj.filter((k) => +k.alter < 7).length, u16 = minderj.filter((k) => +k.alter < 16).length;
       if (u7 >= 1 || (u16 >= 2 && u16 <= 3)) p = Math.max(p, R.mehr.ae36);
-      mehrAE = c2(Math.min(p, R.mehr.aeMax) * R.regelbedarf.alleinstehend);
+      mehrAE = c2(Math.min(p, R.mehr.aeMax) * R.regelbedarf.alleinstehend / (f.wechselHalb ? 2 : 1)); // Kind zum Teil beim anderen Elternteil, wie bescheid-sgb2.js
     }
     const anteil = Rules.kizWohnanteil(ad, nk);
     const wohnEltern = c2(z(f.wohnkosten) * anteil);
@@ -57,7 +57,7 @@ const BescheidKiZ = (function () {
     // Minijob-Grenze nach dem Bemessungszeitraum (siehe minijobSpanne): gerechnet wird mit der kleineren Grenze (kleinerer Kinderzuschlag),
     // kizBis ist das Ergebnis mit der größeren Grenze
     const mjS = minijobSpanne(f, R), minijob = mjS.von;
-    const jeKindMit = (mj) => kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - mj); return c2(Math.max(0, R.kiz.max - R.kiz.anrechnung * anr)); });
+    const jeKindMit = (mj) => kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - mj); return c2(Math.max(0, R.kiz.max - R.kiz.anrechnung * anr) / (f.wechselHalb ? 2 : 1)); }); // ggf. nur anteilig (DA-KiZ C.3.1.1 Abs. 2)
     const jeKind = jeKindMit(minijob);
     const summeKinder = c2(jeKind.reduce((s, x) => s + x, 0));
     const kiz = c2(Math.max(0, summeKinder - minderung));

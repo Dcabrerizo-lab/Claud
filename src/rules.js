@@ -1021,6 +1021,13 @@ const Rules = (function () {
       uvgOffen = uvgFormel(false);
       uvgOffenGG = uvgFormel(ab12raus);
     }
+    // uvgMax: höchster Unterhaltsvorschuss, der im Haushalt überhaupt möglich ist (höhere Sätze 2027, Kinder ab 6 vorsichtig mit dem Satz ab 12;
+    // auch ohne Antwort zum Unterhalt bei Alleinerziehenden). Nur für die Bescheid-Prüfung: Ein Bescheid mit Unterhaltsvorschuss ist nicht
+    // falsch, nur weil er im Check nicht als Betrag steht (Abschlussrunde 9, Fund 1). Test [r9-uvg]
+    const uvgM = uvgSatz(2027.5), uvgVoll = kidsU6 * uvgM.bis5 + (kids - kidsU6) * uvgM.bis17;
+    const uvgMoegl = kids > 0 && !(uvgWechsel && kids === 1) && (adults === 1 ? blank(inp.unterhalt) || !!inp.unterhaltFehlt || unterhalt < uvgVoll
+      : !!inp.unterhaltFehlt && uvgPartner !== 'ehe' && !(uvgPartner === 'eltern' && kids === 1));
+    const uvgMax = uvgMoegl ? Math.max(0, uvgVoll - (kids === 1 ? unterhalt + waisen : 0)) : 0;
     // Mehrbedarf für Alleinerziehende: 36 % bei einem Kind unter 7 oder 2-3 Kindern unter 16, sonst 12 % je Kind, höchstens 60 %
     let mehrAE = 0, mehrAEhoch = 0;
     if (adults === 1 && kids > 0) {
@@ -1064,7 +1071,7 @@ const Rules = (function () {
       autoWert: num(inp.autoWert), autoBraucht: !!inp.autoBraucht,
       hhAndere: inp.hhAndere === 'wg' || inp.hhAndere === 'verwandte' ? inp.hhAndere : '',
       eu: inp.aufenthalt === 'eu', euArbeit: inp.euArbeit === 'ja', euJahre5: inp.euJahre === 'ab5',
-      art1, art2, pers, liste: !!liste, kindEink, uvgEst, uvgOffen, uvgOffenGG, kindZahl: unterhalt + waisen + uvgEst, waisen, uvgPartner, uvgWechsel, bruttoEigen, uvgKindAnr, mehrAE, mehrAEhoch, alterGrenz,
+      art1, art2, pers, liste: !!liste, kindEink, uvgEst, uvgOffen, uvgOffenGG, uvgMax, kindZahl: unterhalt + waisen + uvgEst, waisen, uvgPartner, uvgWechsel, bruttoEigen, uvgKindAnr, mehrAE, mehrAEhoch, alterGrenz,
       egMehr, egOhneArbeit, egFreiSGB: egFreiJe.reduce((a, f) => a + (f ? f.sgbLo : 0), 0),
       // Teil des Elterngeld-Freibetrags, der offen ist (ElterngeldPlus oder Basiselterngeld unbekannt): nur für die Grenze zu „eher nicht“
       egFreiOffen: egFreiJe.reduce((a, f) => a + (f ? f.sgbHi - f.sgbLo : 0), 0),

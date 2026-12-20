@@ -59,7 +59,9 @@ function starte(html) {
     $('elText').value = text; klick($('elLesen'));
     if ($('elJa')) klick($('elJa'));
   };
-  const bestaetige = (p) => { const u = $(p + '-erk-unten'); if (u && !u.hidden) klick($(p + '-erk-ok')); };
+  // Alleinerziehende ohne Angabe zum Unterhalt: Die Frage nach Unterhaltsvorschuss ist hier mit 0 beantwortet (offen: Test [r9-uvg])
+  const ohneUvg = () => { for (const tr of $('bs-personen').children) { const i = tr.querySelectorAll('input')[3]; if (tr.dataset.rolle === 'kind' && i.value === '') { i.value = '0'; i.dispatchEvent(new w.Event('input', { bubbles: true })); } } };
+  const bestaetige = (p) => { const u = $(p + '-erk-unten'); if (u && !u.hidden) klick($(p + '-erk-ok')); if (p === 'bs') ohneUvg(); };
   // Unter Last (Mutationstest, 2 Kerne) ist die Lizenz-Zeile nach 30 ms noch nicht immer gebaut: erst warten, dann einlesen (sonst Abbruch statt Prüfung)
   const profiAn = async (lic) => { await bis(() => $('plCode'), 8000); $('plCode').value = lic; klick($('plEinlesen')); const ok = await bis(() => /Test-Beratungsstelle/.test(txt('plStatus'))); await bis(() => w.SoloProfi.frei()); await bis(() => $('beratungBtn'), 8000); klick($('beratungBtn')); return ok; }; // Beratungsmodus erst mit gültiger Lizenz (13.12.2026)
   return { w, d, $, klick, setze, txt, lies, bestaetige, profiAn, errors, mem, aus };

@@ -59,6 +59,8 @@ async function lauf(ref, lic, rolle, t) {
   ref.schritt(`${tag} 1: Gegenprobe eingelesen`, sb());
   check(`[kette-bild-bescheid] ${tag}: vor „Werte stimmen“ kein Ergebnis`, /erkannten Werte prüfen/.test(erg()), erg().slice(0, 200));
   A.bestaetige(p); await warte(10);
+  // Alleinerziehende ohne Angabe zum Unterhalt: Frage nach Unterhaltsvorschuss mit 0 beantwortet (offen: test-runde9.js [r9-uvg])
+  if (p === 'bs') for (const tr of $('bs-personen').children) { const i = tr.querySelectorAll('input')[3]; if (tr.dataset.rolle === 'kind' && i.value === '') { i.value = '0'; i.dispatchEvent(new A.w.Event('input', { bubbles: true })); } }
   ref.schritt(`${tag} 2: Gegenprobe bestätigt`, sb());
   check(`[kette-bild-bescheid] ${tag}: Gegenprobe ohne Abweichung, kein Grund`, rolle === 'privat' ? /stimmt mit der allgemeinen Rechnung überein|Keine Abweichung/.test(erg()) && !/Deine Angabe/.test(erg()) : !$(p + '-erg').querySelector('.abw') && !/Deine Angabe/.test(erg()), erg().slice(0, 400));
   let w0 = wid(); await warte(10);

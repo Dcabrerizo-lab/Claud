@@ -5954,6 +5954,11 @@
     var mitKind = nK + (state.young || 0) > 0;
     var weitere = { unterhaltKind: mitKind ? zahlOderLeer(state.unterhalt) : '', waisen: mitKind ? zahlOderLeer(state.waisen) : '', kindEink: mitKind ? zahlOderLeer(state.kindEink) : '',
       kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0) };
+    // Angaben, mit denen der Check rechnet und die sonst still fehlten (Abschlussrunde 9, Funde 1 bis 3, Tests [r9-uvg], [r9-wechsel], [r9-angaben]):
+    // uvg: höchster möglicher Unterhaltsvorschuss; wechsel: Kind zum Teil beim anderen Elternteil; sb: Freibetrag § 17 Nr. 1 WoGG nach altem oder
+    // neuem Recht möglich; mehr: Mehrbedarfe, die keine Prüfung rechnet (Teilhabe, Ernährung)
+    if (dh) Object.assign(weitere, { uvg: dh.uvgMax, wechsel: dh.uvgWechsel && dh.adults === 1, schwanger: dh.schwanger, warmwasser: dh.warmwasser, mzG: dh.mzG,
+      sb: dh.gdb === '100' || dh.gdb === 'H' || dh.behinderung || (+dh.gdb >= 50 && dh.pflegegrad > 0) || dh.pflegegrad >= 3 || dh.bhWeitere > 0, mehr: dh.teilhabe || dh.ernaehrung });
     // gemischt: Paar, eine Person beim Jobcenter und eine beim Sozialamt möglich (Karte Grundsicherungsgeld, src/rules.js ggeld.gemischt)
     var gem = state.adults === 2 && !!lastOut && lastOut.results.some(function (x) { return x.id === 'ggeld' && x.tx.some(function (y) { return y[0] === 'ggeld.gemischt'; }); });
     // check: false = noch kein Check ausgefüllt; dann keine Personenzahl vorgeben (sonst stünde „1 Person“ als eigene Angabe da)
