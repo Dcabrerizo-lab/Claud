@@ -1,4 +1,4 @@
-// PLZ-Liste erst bei Bedarf (Startgröße 05.12.2026, Startgrenze 3 MB bleibt): In der Web-Datei liegt die große PLZ-Liste als gepackter
+// PLZ-Liste erst bei Bedarf (Startgröße 05.12.2026, Startgrenze 4 MB): In der Web-Datei liegt die große PLZ-Liste als gepackter
 // Datenblock solo-daten-plz; das Startskript enthält nur den kleinen Teil. Geprüft in SoLo und SoLo Pflege & Rente (gebaute Datei im Speicher, JSDOM):
 // Block vorhanden und gepackt, beim Start nicht entpackt, erste PLZ-Eingabe wie bisher (Bundesland, Mietenstufe, Ort), danach aufgeräumt,
 // Ergebnis gleich wie mit den vollen Daten (src/plz.js in Node), App-Paket unverändert mit vollen Daten. Ohne Netz: JSDOM lädt nichts nach.

@@ -3070,7 +3070,7 @@
   {
    "id": "ts-startgroesse",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Startgröße unter 3 MB (ab 98 % gelbe Warnung); große Daten erst bei Bedarf entpackt",
+   "pruefung": "Startgröße unter 4 MB (ab 98 % gelbe Warnung); große Daten erst bei Bedarf entpackt",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "mittel",

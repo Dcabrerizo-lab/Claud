@@ -493,7 +493,7 @@ const BriefLesen = (function () {
     fk: {
       'kz-b-bedarf': [[/Bedarf der Eltern|elterliche[rn]? Bedarf|Gesamtbedarf der Eltern/i], { vor: [/gesamte[rn]? Bedarf der Eltern|Gesamtbedarf der Eltern/i], ohne: [/Regelbedarf/i] }],
       // Brutto, Netto und Durchschnitt stehen vor dem angerechneten Betrag (dritte Runde, v2)
-      'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen/i], { ohne: [/brutto|netto|durchschnitt|Mindesteinkommen/i] }],
+      'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen/i], { ohne: [/^(?!.*(?:zu berücksichtig|bereinigt|anzurechn|angerechn)).*(?:brutto|netto|durchschnitt)/i, /Mindesteinkommen/i] }],
       'kz-b-kiz': [[/Kinderzuschlag.{0,30}(insgesamt|monatlich|gesamt|in Höhe)|Gesamtbetrag Kinderzuschlag/i]],
       // Wohnkosten insgesamt geht vor dem „Anteil der Eltern an den Wohnkosten“ (Prüfung Musterbriefe 03.12.2026)
       'kz-wohn': [[/Wohnkosten|Kosten für Unterkunft|Miete und Heizung/i], { vor: [/Wohnkosten (?:insgesamt|gesamt)|gesamte[nr]? Wohnkosten|Wohnkosten der Familie/i], ohne: [/Anteil/i, /\bEltern\b/i, /\bAnt[a-zäöü]{1,3}l\b/i] }] // auch verlesen „Antcil der Eltern“ (Generator-Testsatz)

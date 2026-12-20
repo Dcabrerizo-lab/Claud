@@ -2271,22 +2271,33 @@ Ergebnis: Pflegegrad 2`;
   const zeilenEl = (tr) => [...tr.querySelectorAll('input, select')], ZEILEN_TEILE = { bs: [[0], [1, 2, 3, 4]], kz: [[0], [1], [2]] };
   function zeilenBild(p, tr) {
     const el = zeilenEl(tr), d = tr.dataset, w = (l) => l.map((i) => (el[i] ? feldStand(el[i]) : ''));
-    if (p === 'wg') return { ganz: JSON.stringify([d.person, d.ausbezahlt, !!d.azubi, el.filter((x) => !/Pauschalabzug|abzug/i.test(x.id + (x.getAttribute('aria-label') || ''))).map(feldStand)]), teile: [] };
+    if (p === 'wg') return { rolle: feldStand(tr.querySelector('select')), gruppe: '', ganz: JSON.stringify([d.person, d.ausbezahlt, !!d.azubi, el.filter((x) => !/Pauschalabzug|abzug/i.test(x.id + (x.getAttribute('aria-label') || ''))).map(feldStand)]), teile: [] };
     const teile = ZEILEN_TEILE[p].map((l, i) => ({ l, bild: JSON.stringify([d.rolle, i ? '' : d.gruppe, w(l)]) }));
-    return { ganz: JSON.stringify([teile.map((t) => t.bild), d.ausb, d.geb, d.offen]), teile };
+    return { rolle: d.rolle || 'kind', gruppe: d.gruppe || '', ganz: JSON.stringify([teile.map((t) => t.bild), d.ausb, d.geb, d.offen]), teile };
   }
-  // Neue Zeilen aus dem Check stehen in der Tabelle; alte: vorige Zeilen mit den Eingaben. Gleiche Angabe im Check → alte Zeile bzw. alter Teil bleibt
+  const setzeTeil = (l, von, nach) => l.forEach((j) => { if (nach[j].type === 'checkbox') nach[j].checked = von[j].checked; else nach[j].value = von[j].value; });
+  const teilLeer = (l, els) => l.every((j) => (els[j].type === 'checkbox' ? !els[j].checked : els[j].value === ''));
+  const passtAlter = (a, g) => a === '' || !g || (g === 'u6' ? +a < 6 : g === '6bis13' ? +a >= 6 && +a < 14 : +a >= 14 && +a < 18);
+  // Neue Zeilen aus dem Check stehen in der Tabelle; alt: voriger Stand des Checks; altZeilen: vorige Zeilen mit den Eingaben. Gleiche Angabe im Check →
+  // alte Zeile bzw. alter Teil bleibt. Von Hand ergänzte Zeilen bleiben immer; bringt der Check eine neue Zeile derselben Rolle (Erwachsene; Kind mit
+  // passendem Alter; Einkommensart), ist es dieselbe Person: eine Zeile, leere Teile aus der Handeingabe (Nachprüfung der dritten Runde)
   function zeilenMischen(p, alt, altZeilen) {
-    const tb = $(TABELLE[p]), neu = [...tb.children].map((tr) => ({ tr, ...zeilenBild(p, tr) })), frei = alt.zeilen.slice(), gleichViele = neu.length === alt.zeilen.length;
-    neu.forEach((n) => { const i = frei.findIndex((a) => a && a.ganz === n.ganz); if (i >= 0) { n.alt = frei[i]; frei[i] = null; } });
-    neu.forEach((n, i) => {
-      const a = n.alt || (gleichViele ? alt.zeilen[i] : null); if (!a) return;
-      const da = altZeilen.includes(a.tr), els = zeilenEl(n.tr), altEls = zeilenEl(a.tr), um = (j) => (checkOffen[p] || []).forEach((o) => { if (o.el === els[j]) o.el = altEls[j]; });
-      if (n.alt) { if (!da) { n.tr.remove(); n.tr = a.tr; return; } els.forEach((x, j) => um(j)); n.tr.replaceWith(a.tr); n.tr = a.tr; return; }
-      if (da && frei.includes(a)) n.teile.forEach((t, k) => { if (a.teile[k] && a.teile[k].bild === t.bild) t.l.forEach((j) => { if (els[j].type === 'checkbox') els[j].checked = altEls[j].checked; else els[j].value = altEls[j].value; }); });
+    const tb = $(TABELLE[p]), neu = [...tb.children].map((tr) => ({ tr, ...zeilenBild(p, tr) })), frei = alt.zeilen.slice();
+    const nimm = (n, f) => { const i = n.alt ? -1 : frei.findIndex((a) => a && f(a, n)); if (i >= 0) { n.alt = frei[i]; frei[i] = null; } };
+    neu.forEach((n) => { nimm(n, (a) => a.ganz === n.ganz); n.gleich = !!n.alt; });
+    neu.forEach((n) => nimm(n, (a) => a.rolle === n.rolle && a.gruppe === n.gruppe)); neu.forEach((n) => nimm(n, (a) => a.rolle === n.rolle));
+    neu.forEach((n) => {
+      const a = n.alt; if (!a) return;
+      const da = altZeilen.includes(a.tr), els = zeilenEl(n.tr), altEls = zeilenEl(a.tr);
+      if (n.gleich) { if (da) { els.forEach((x, j) => (checkOffen[p] || []).forEach((o) => { if (o.el === x) o.el = altEls[j]; })); n.tr.replaceWith(a.tr); } else n.tr.remove(); n.tr = a.tr; return; }
+      if (da) n.teile.forEach((t, k) => { if (a.teile[k] && a.teile[k].bild === t.bild) setzeTeil(t.l, altEls, els); });
     });
-    if (gleichViele) altZeilen.filter((tr) => !alt.zeilen.some((a) => a.tr === tr)).forEach((tr) => tb.append(tr)); // von Hand ergänzte Zeilen
-    return neu.map((n) => ({ tr: n.tr, ganz: n.ganz, teile: n.teile }));
+    altZeilen.filter((tr) => !alt.zeilen.some((a) => a.tr === tr)).forEach((tr) => {
+      const hand = zeilenEl(tr), b = zeilenBild(p, tr), n = neu.find((x) => !x.alt && !x.hand && x.rolle === b.rolle && (p === 'wg' || b.rolle !== 'kind' || passtAlter(hand[0].value, x.gruppe)));
+      if (!n) { tb.append(tr); return; }
+      n.hand = true; const els = zeilenEl(n.tr); n.teile.forEach((t) => { if (teilLeer(t.l, els)) setzeTeil(t.l, hand, els); });
+    });
+    return neu.map((n) => ({ tr: n.tr, rolle: n.rolle, gruppe: n.gruppe, ganz: n.ganz, teile: n.teile }));
   }
   const feldLeer = (el) => { if (el.type === 'checkbox') el.checked = el.defaultChecked; else if (el.tagName === 'SELECT') { for (const o of el.options) o.selected = o.defaultSelected; } else el.value = el.defaultValue; egMarke(el, null); delete el.dataset.ausCheck; delete el.dataset.eigen; };
   // Auswahl und Haken selbst geändert: gilt als eigene Angabe, auch wenn sie dem Anfangswert gleicht

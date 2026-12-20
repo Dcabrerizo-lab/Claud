@@ -400,15 +400,15 @@ setTimeout(async () => {
   check('Web-Datei ist ein vollständiges Dokument mit UTF-8 und Viewport (Safari, Handy)', /^<!doctype html>/i.test(html) && /<meta charset="utf-8">/i.test(html.slice(0, 300)) && /name="viewport"/.test(html.slice(0, 400)));
   // 21.11.2026: in Bytes gemessen (Buffer.byteLength, UTF-8) statt in Zeichen.
   // Grenze ganze Datei 8 MB (Entscheidung David 21.11.2026; davor vorläufig 7 MB), weil Pflege-Übersicht, Erklärseite und Einschätzung jetzt
-  // in den Sprachen eingebettet sind (src/lang/pflege); Startgrenze 3 MB bleibt.
+  // in den Sprachen eingebettet sind (src/lang/pflege); Startgrenze damals 3 MB.
   // 21.11.2026 (Sprachen nur bei Bedarf, Entscheidung David „A“): Die Web-Datei enthält weiter alle 13 Sprachen (offline, eine Datei),
   // aber die 12 Fremdsprachen als JSON-Datenblöcke, die erst beim Wechsel geparst werden. Ehrliche Grenzen: ganze Datei < 8 MB,
-  // beim Start geparster Teil (ohne Datenblöcke) < 3 MB (gemessen 2,8 MB; davon PLZ-Daten, Behörden, Deutsch, Programm).
+  // beim Start geparster Teil (ohne Datenblöcke) < 4 MB (David 20.12.2026) (gemessen 2,8 MB; davon PLZ-Daten, Behörden, Deutsch, Programm).
   check('Dateigröße unter 8 MB (Bytes, alle Sprachen offline in der Datei)', Buffer.byteLength(html, 'utf8') < 8 * 1024 * 1024, (Buffer.byteLength(html, 'utf8') / 1024).toFixed(0) + ' KB');
   const sprachBloecke = html.match(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g) || [];
   const startTeil = sprachBloecke.reduce((a, b) => a.replace(b, ''), html).replace(/<script type="application\/json" id="solo-daten-[^"]+">[^<]*<\/script>\n/g, ''); // auch Einfache Sprache (gepackt, erst bei Gebrauch)
   require('../tools/startgroesse.js').warnung(Buffer.byteLength(startTeil, 'utf8'), 'SoLo Web (beim Start geparster Teil)'); // ab 98 %: gelbe Warnung, nicht rot
-  check('[sprachladen] Beim Start geparster Teil unter 3 MB (Fremdsprachen erst beim Wechsel)', Buffer.byteLength(startTeil, 'utf8') < 3 * 1024 * 1024, (Buffer.byteLength(startTeil, 'utf8') / 1024).toFixed(0) + ' KB');
+  check('[sprachladen] Beim Start geparster Teil unter 4 MB (Fremdsprachen erst beim Wechsel)', Buffer.byteLength(startTeil, 'utf8') < 4 * 1024 * 1024, (Buffer.byteLength(startTeil, 'utf8') / 1024).toFixed(0) + ' KB');
   check('[sprachladen] 12 Fremdsprachen als Datenblöcke, Deutsch nicht', sprachBloecke.length === 12 && !/id="solo-sprache-de"/.test(html));
   check('[sprachladen] Datenblöcke ohne „<“ im Inhalt (kein vorzeitiges </script>)', sprachBloecke.every((b) => b.replace(/^<script[^>]*>/, '').replace(/<\/script>\n$/, '').indexOf('<') < 0));
   check('[sprachladen] Startskript: nur Deutsch vollständig, andere Sprachen nur Name und Schreibrichtung', Object.keys(I18N).filter((l) => l !== 'de').every((l) => w.eval('I18N')[l] === undefined || Object.keys(w.eval('I18N')[l]).every((k) => k.startsWith('meta.')) || w.eval('SprachLaden').da(l)) && Object.keys(w.eval('I18N').de).length === Object.keys(I18N.de).length);

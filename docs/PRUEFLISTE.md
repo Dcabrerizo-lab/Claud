@@ -1068,7 +1068,7 @@ Bekannte Funde stehen in `test/pruefbibliothek/inhalte-bekannte-funde.json` (GEL
 | „Alles löschen“ entfernt jeden lotse-Schlüssel aus dem Code außer Sprache, Anzeige und „Automatisch löschen“ (Liste BLEIBT mit Grund, wie l.alleWas); Profi-Lizenz und Erinnerungen werden mitgelöscht; alter Stand wird übernommen (alle drei Fassungen) | ✓ | `pb-loeschen` |
 | CSV-Ausgaben mit Formelschutz | ✓ | `pb-csv` |
 | Keine Fremdverbindungen in allen drei Fassungen | ✓ | `pb-netz` |
-| Startgröße der Start-Version unter 3 MB | ✓ | `pb-startgroesse` |
+| Startgröße der Start-Version unter 4 MB (David 20.12.2026) | ✓ | `pb-startgroesse` |
 | Briefdatum in weiteren Schreibweisen (Wochentag, Monat abgekürzt „Dez.“/„Dez“/„Sept.“/„Mrz“, ohne führende Null, zweistelliges Jahr); abgekürzter Monat auch in Fristen | ✓ | `pb-brief-datum` |
 | Fehlerart „falsches Briefdatum (Zeitraum-/Beginn-Datum)“ (Prüfrunde 3, 13.12.2026): Datum nach „Leistungen ab“, „Bewilligung für die Zeit“, „Beginn:“, „Zeitraum vom … bis“, „gültig ab“ und Daten in der Zukunft nie als Bescheiddatum (Kopf-, Spalten- und Seite-1-Pfad); Jobcenter, Wohngeld, Familienkasse, Sozialamt, Pflegekasse, Rente; Gegenprobe echtes Briefdatum | ✓ | `briefdatum-zeitraum` |
 | Fehlerart „abgeleiteter Wert ohne Markierung“ (Opus-Prüfung 13.12.2026): Einkommen ohne Kindergeld, Miete ohne Heizung (Grundmiete + Nebenkosten / Unterkunft − Heizung), Wohngeld-Miete ohne Heizkosten immer „Bitte prüfen“, auch bei PDF und eingefügtem Text; Herkunft zeigt die Rechnung („Gesamteinkommen 655,00 − Kindergeld 255,00 = 400,00“); Herkunft und Markierung folgen den Bescheid-Feldern; Generator: jeder Betrag steht im Brief oder ist abgeleitet | ✓ | `abgeleitet` |

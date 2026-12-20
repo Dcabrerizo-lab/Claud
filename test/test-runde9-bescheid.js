@@ -246,8 +246,27 @@ async function dritte() {
   { // Partner im Check ausgezogen; selbst geänderter Wert bleibt, solange der Check gleich ist
     const P = Object.assign({}, K1, { adults: 2, ek2Art: 'ohne', unterhalt: '' }), wP = jc({ regel: 2 * b.partner + b.kind, eink: freiK, kg: 259 }), a = await app(P, 'bs', wP, nach), s = a.s; zelle(s, 'bs', 2, 0, 8); zelle(s, 'bs', 0, 2, 1140);
     lies(s, 'bs', wP); ck(`[r9-check] Jobcenter${N}: Check gleich → eigene Einträge bleiben`, s.$('bs-personen').children[0].querySelectorAll('input')[2].value === '1140' && s.$('bs-personen').children[2].querySelector('input').value === '8', s.$('bs-personen').textContent);
+    zelle(s, 'bs', 0, 2, 1130);
     s.w.__solo.set(Object.assign({}, stat, K1)); lies(s, 'bs', w1(1130, 1500)); const n = s.$('bs-personen').children.length; zelle(s, 'bs', 1, 0, 8); const e = erg(s, 'bs');
     ck(`[r9-check] Jobcenter${N}: Partner im Check ausgezogen → eine erwachsene Person, kein Grund`, n === 2 && e.ok, [n, kurz3(e)]); s.w.close();
+  }
+  { // Von Hand ergänzte Zeilen bleiben; kommt dieselbe Person im Check dazu, zählt sie einmal
+    const C = Object.assign({}, L(1500, 1130), M), plusP = (s, r) => s.$(r === 'erw' ? 'bs-erw' : 'bs-kind').click(), rollen = (s) => [...s.$('bs-personen').children].map((tr) => tr.dataset.rolle + tr.querySelector('input').value).join();
+    const e2 = (k) => r2(1130 - R.sgb2Freibetrag(1500, k) + 800 - R.sgb2Freibetrag(1000, k)), a = await app(C, 'bs', jc({ regel: 2 * b.partner, eink: e2(false) }), nach), s = a.s;
+    plusP(s, 'erw'); [[0, 40], [1, 1000], [2, 800]].forEach(([f, v]) => zelle(s, 'bs', 1, f, v)); const vor = erg(s, 'bs');
+    const K4 = Object.assign({}, C, { kids: 1, kidsU6: 1, kidsAlter: true, unterhalt: '' }), wK = jc({ regel: 2 * b.partner + b.kind0, eink: e2(true), kg: 259 }); s.w.__solo.set(Object.assign({}, stat, K4)); lies(s, 'bs', wK); const e = erg(s, 'bs');
+    ck(`[r9-check] Jobcenter${N}: Partner von Hand, Kind im Check dazu → Partner bleibt, kein Grund`, vor.ok && s.$('bs-personen').children.length === 3 && /erw40/.test(rollen(s)) && !e.g.length && !/zu wenig/.test(e.t), [rollen(s), kurz3(vor), kurz3(e)]);
+    s.w.__solo.set(Object.assign({}, stat, K4, { adults: 2, ek2Art: 'lohn', ek2Brutto: 1000, ek2Netto: 800 })); lies(s, 'bs', wK); const f = erg(s, 'bs');
+    ck(`[r9-check] Jobcenter${N}: derselbe Partner kommt im Check dazu → eine Zeile mit Alter 40, kein Grund`, s.$('bs-personen').children.length === 3 && /erw40/.test(rollen(s)) && !f.g.length && !/zu wenig/.test(f.t), [rollen(s), kurz3(f)]); s.w.close();
+    const c = await app(C, 'bs', jc({ eink: frei }), nach), t = c.s; plusP(t, 'kind'); zelle(t, 'bs', 1, 0, 8); t.w.__solo.set(Object.assign({}, stat, C, { kids: 1, kidsAlter: true, unterhalt: '' })); t.$('goBriefe').click(); t.$('brief-jc').click();
+    ck(`[r9-check] Jobcenter${N}: Kind von Hand, dasselbe Kind im Check dazu → eine Zeile mit Alter 8`, t.$('bs-personen').children.length === 2 && /kind8/.test(rollen(t)), rollen(t));
+    t.w.__solo.set(Object.assign({}, stat, C, { kids: 2, kidsU6: 1, kidsAlter: true, unterhalt: 300 })); t.$('goBriefe').click(); t.$('brief-jc').click();
+    ck(`[r9-check] Jobcenter${N}: zweites Kind im Check dazu → Alter 8 bleibt`, t.$('bs-personen').children.length === 3 && /kind8/.test(rollen(t)), rollen(t)); t.w.close();
+  }
+  { // Kinderzuschlag: Kind 19 von Hand, Baby im Check dazu
+    const Z = Object.assign({ kids: 1, kids14: 1, kidsAlter: true }, L(1800, 1350), M), a = await app(Z, 'kz', { kiz: 200, wohn: 700, bedarf: 1000, eink: 900 }, nach), s = a.s; s.$('kz-plus').click(); zelle(s, 'kz', 1, 0, 19);
+    s.w.__solo.set(Object.assign({}, stat, Z, { kids: 2, kidsU6: 1 })); s.$('goBriefe').click(); s.$('brief-fk').click(); const l = [...s.$('kz-kinder').children].map((tr) => tr.querySelector('input').value);
+    ck(`[r9-check] Kinderzuschlag${N}: Kind 19 von Hand, Baby im Check dazu → drei Kinder, 19 bleibt`, l.length === 3 && l.includes('19'), l); s.w.close();
   }
   { // Wohngeld: nachgetragenes Brutto, Lohn im Check später anders; Sozialamt: Rente
     const wg = (br) => { const m = r2(Math.min(600, R.wgCap(3, 1)) + R.wgHeiz(1)), y = r2((br - 102.5) * 0.8), roh = R.wgBetrag(1, m, y); return { kalt: 600, miete: m, eink: y, wg: roh < R.wgMin(+dat.slice(0, 4)).sicher ? 0 : Math.round(roh), n: 1 }; };

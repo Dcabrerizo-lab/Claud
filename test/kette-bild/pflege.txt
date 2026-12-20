@@ -6445,7 +6445,7 @@
 @@ 1288 -1 +1
 -         input#pf-vnr =""
 +         input#pf-vnr ="X999999999"
-@@ 1292 -2 +5
+@@ 1292 -2 +6
 -         input#pf-datum ="2026-12-01"
 -         div#pf-zugang-box.pp-zugang [versteckt]
 +         input#pf-datum data-kopf-rest="1" ="2026-10-05"
@@ -6453,6 +6453,7 @@
 +           label data-t="bp.vb.zugang"
 +             "Tag, an dem der Brief wirklich ankam (falls später)"
 +           input#pf-zugang =""
++           p#pf-zugang-falsch.warn role="note" data-t="bp.vb.zugang.falsch" [versteckt]
 @@ 1295 -0 +36
 +       div#pf-vorbei-box.frist.frist-vorbei role="note"
 +         p.frist-wann
@@ -6496,14 +6497,14 @@
 +       button#pf-wid-mach.btn
 +         "Trotzdem Widerspruch schreiben"
 === privat 15: Überprüfungsantrag
-@@ 1341 -1 +2
+@@ 1342 -1 +2
 -     p#pf-frist.small role="status"
 +     p#pf-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 1344 -1 +1
+@@ 1345 -1 +1
 -     textarea#pf-wid-text readonly data-art="widerspruch" [versteckt]
 +     textarea#pf-wid-text readonly data-art="widerspruch" ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über die Feststellung des Pflegegrades vom 05.10.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 1346 -2 +11
+@@ 1347 -2 +11
 -       button#pf-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#pf-wid-copy.btn
@@ -6518,14 +6519,14 @@
 +       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
 +         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 === privat 16: trotzdem Widerspruch
-@@ 1345 -1 +1
+@@ 1346 -1 +1
 -     textarea#pf-wid-text readonly data-art="widerspruch" ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über die Feststellung des Pflegegrades vom 05.10.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#pf-wid-text readonly data-art="widerspruch" ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 05.10.2026, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 === privat 17: Zugang vor 20 Tagen eingetragen
 @@ 1300 -1 +1
 -           input#pf-zugang =""
 +           input#pf-zugang ="2026-11-24"
-@@ 1302 -36 +0
+@@ 1303 -36 +0
 -       div#pf-vorbei-box.frist.frist-vorbei role="note"
 -         p.frist-wann
 -           strong
@@ -6562,12 +6563,12 @@
 -             "Warst du verhindert, ohne dass du etwas dafür kannst (zum Beispiel im Krankenhaus)? Dann schick sofort den Widerspruch und schreib dazu, warum es nicht früher ging („Antrag auf Wiedereinsetzung“). Dafür hast du nur kurz Zeit: 1 Monat, nachdem das Hindernis weg ist."
 -           p data-t="bp.vb.erfolg"
 -             "Ob du Erfolg hast, entscheidet die Stelle. SoLo kann das nicht zusagen."
-@@ 1339 -2 +2
+@@ 1340 -2 +2
 -       button#pf-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#pf-wid-mach.btn.primary
 +         "Schreiben erstellen"
-@@ 1342 -1 +7
+@@ 1343 -1 +7
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 24.12.2026."
 +     div#pf-merken.fri-merken
@@ -6576,7 +6577,7 @@
 +       p#friMerkenT7.muted.small
 +         "Die Frist kommt in „Mein Ordner“."
 +       p.msg role="status"
-@@ 1345 -1 +1
+@@ 1346 -1 +1
 -     textarea#pf-wid-text readonly data-art="widerspruch" ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 05.10.2026, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#pf-wid-text readonly data-art="widerspruch" ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 05.10.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 === privat 17b: Bereich 5 gelesen, Punkte passen
@@ -6605,15 +6606,16 @@
 @@ 62 -1 +1
 -         "Bereich 5 (Umgang mit Krankheit und Behandlung): 1 Zeilen gelesen, 2 nicht sicher gelesen. Bitte mit dem Gutachten vergleichen."
 +         "Bereich 5 (Umgang mit Krankheit und Behandlung): 1 Zeilen gelesen, 0 nicht sicher gelesen. Bitte mit dem Gutachten vergleichen."
-@@ 1296 -5 +2
+@@ 1296 -6 +2
 -         input#pf-datum data-kopf-rest="1" ="2026-10-05"
 -         div#pf-zugang-box.pp-zugang
 -           label data-t="bp.vb.zugang"
 -             "Tag, an dem der Brief wirklich ankam (falls später)"
 -           input#pf-zugang ="2026-11-24"
+-           p#pf-zugang-falsch.warn role="note" data-t="bp.vb.zugang.falsch" [versteckt]
 +         input#pf-datum data-kopf-rest="1" ="2026-12-06"
 +         div#pf-zugang-box.pp-zugang [versteckt]
-@@ 1305 -8 +1
+@@ 1306 -8 +1
 -     p#pf-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 24.12.2026."
 -     div#pf-merken.fri-merken
@@ -6623,10 +6625,10 @@
 -         "Die Frist kommt in „Mein Ordner“."
 -       p.msg role="status"
 +     p#pf-frist.small role="status"
-@@ 1315 -1 +1
+@@ 1316 -1 +1
 -     textarea#pf-wid-text readonly data-art="widerspruch" ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 05.10.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#pf-wid-text readonly data-art="widerspruch" [versteckt]
-@@ 1317 -11 +2
+@@ 1318 -11 +2
 -       button#pf-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus

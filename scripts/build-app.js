@@ -130,7 +130,7 @@ require(need(path.join(MODS, 'esbuild'))).buildSync({
 fs.mkdirSync(path.join(WWW, 'js'), { recursive: true });
 let skriptNr = 0;
 // Leerraum und Kommentare entfernen, Schreibweise kürzen (minifySyntax, seit 20.12.2026: rund 35 KB; gleiches Verhalten). Keine Umbenennung
-// (minifyIdentifiers): die Blöcke teilen sich globale Namen. Spart beim Start Platz (Startgrenze 3 MB, test/app-test.js „sprachladen“).
+// (minifyIdentifiers): die Blöcke teilen sich globale Namen. Spart beim Start Platz (Startgrenze 4 MB, test/app-test.js „sprachladen“).
 const esbuildApp = require(need(path.join(MODS, 'esbuild')));
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
   const name = 'js/s' + (++skriptNr) + '.js';
@@ -143,7 +143,7 @@ if (!skriptNr) throw new Error('App-Build: keine Skripte gefunden');
 fs.writeFileSync(path.join(WWW, 'js', 's0.js'), esbuildApp.transformSync(fs.readFileSync(path.join(ROOT, 'src', 'ergaenzung-alt.js'), 'utf8'), { minifyWhitespace: true, legalComments: 'none', target: 'es5', charset: 'utf8' }).code);
 // Rückfall-CSS für ältere WebViews (scripts/css-alt.js): nur Ergänzungen, die moderne Darstellung bleibt gleich
 const cssAlt = require('./css-alt.js');
-// CSS-Kommentare nicht mit ausliefern (rund 31 KB beim Start, Startgrenze 3 MB; keine Wirkung auf die Darstellung)
+// CSS-Kommentare nicht mit ausliefern (rund 31 KB beim Start, Startgrenze 4 MB; keine Wirkung auf die Darstellung)
 html = html.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, css, z) => a + css.replace(/\/\*[\s\S]*?\*\//g, '') + z);
 // CSS_ALT=aus nur für test/test-alt-webview.js (Vergleich: moderne Darstellung mit und ohne Rückfall pixelgleich)
 if (process.env.CSS_ALT !== 'aus') html = html.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, css, z) => a + cssAlt.umformen(css).css + z);
