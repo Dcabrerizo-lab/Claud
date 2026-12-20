@@ -166,6 +166,9 @@ async function privat(ref, lic) {
   check('[kette-bild-pflege-rest] privat: „Alles leeren“ entfernt Werte, Karten, Schreiben, Frist und die Angaben des Briefs (Kasse, Datum, Nummer)', $('pf-wid-liste').children.length === 0 && $('pf-wid-text').hidden && $('pf-wid-text').value === '' && $('pf-1.1').value === '' && $('pf-datum').value === '' && $('pf-kasse').value === '' && $('pf-vnr').value === '' && A.txt('pf-frist') === '' && $('pf-ber').hidden, [$('pf-wid-liste').children.length, $('pf-datum').value, $('pf-kasse').value, A.txt('pf-frist')]);
   // Fehlerart „Rest des vorigen Briefs“: nach dem Leeren von Hand eintragen → das Schreiben enthält nichts vom vorigen Brief
   A.setze('pf-datum', '2026-12-01', 'change'); A.klick($('pf-wid-mach')); await warte(10);
+  // anderer Bescheid ohne Nummer: Das gespeicherte erste Schreiben könnte einer anderen Person gehören → erst nach „Ersetzen“ (Entscheidung David 20.12.2026)
+  check('[kette-bild-pflege-rest] privat: anderer Bescheid von Hand → Nachfrage vor dem Ersetzen, noch kein neues Schreiben', !!$('pf-ersetzen-ja') && $('pf-wid-text').hidden);
+  if ($('pf-ersetzen-ja')) A.klick($('pf-ersetzen-ja')); await warte(10);
   check('[kette-bild-pflege-rest] privat: nach dem Leeren kein Rest im Schreiben (keine Kasse, keine Nummer, Frist aus dem neuen Datum)', !/Muster-Pflegekasse|X999999999/.test($('pf-wid-text').value) && /Widerspruch bis 05\.01\.2027/.test(A.txt('pf-frist')), [A.txt('pf-frist'), $('pf-wid-text').value.slice(0, 300)]);
   ref.schritt('privat 13b: nach dem Leeren von Hand Datum 01.12.2026', pflegeBild(A));
   check('[kette-bild-pflege-rest] zweiter Brief der Angehörigen: im Namen der gepflegten Person (nicht Ich-Form der gepflegten Person), Vollmacht-Hinweis', /Erna Beispiel/.test($('pf-wid-text').value) && /Vollmacht/.test(A.txt('pf-frist')), [$('pf-wid-text').value.slice(0, 400), A.txt('pf-frist')]);

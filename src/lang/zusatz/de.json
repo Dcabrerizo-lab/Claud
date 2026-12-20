@@ -308,5 +308,8 @@
   "bp.fremd": "Dieser Brief gehört wohl zu einer anderen Person: Name oder Nummer sind anders als bisher. SoLo setzt deshalb den gespeicherten Namen, die Anschrift und die Angaben aus dem Check hier nicht ein. Für eine andere Person am besten in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "bp.fremd.ok": "Der Brief gehört zum selben Haushalt",
   "pb.frage.wgpers": "Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).",
-  "pb.frage.gemischt": "Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."
+  "pb.frage.gemischt": "Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
+  "pf.ers.t": "In diesem Vorgang ist schon ein Schreiben gespeichert, vielleicht für eine andere Person. Mit „Ersetzen“ geht es verloren. Soll es bleiben? Dann „Abbrechen“ wählen und in „Mein Ordner“ einen neuen Vorgang anlegen.",
+  "pf.ers.ja": "Ersetzen",
+  "pf.ers.nein": "Abbrechen"
 }

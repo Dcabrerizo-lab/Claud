@@ -308,5 +308,8 @@
   "bp.fremd": "Bu mektup büyük olasılıkla başka bir kişiye ait: ad veya numara öncekinden farklı. Bu yüzden SoLo kayıtlı adı, adresi ve testteki bilgileri burada kullanmıyor. Başka bir kişi için en iyisi “Mein Ordner” içinde yeni bir dosya oluşturmaktır.",
   "bp.fremd.ok": "Mektup aynı haneye ait",
   "pb.frage.wgpers": "Hanede biri zaten Grundsicherungsgeld, sosyal yardım (Sozialhilfe) veya benzeri bir yardım alıyor mu? Bu kişi konut yardımında (Wohngeld) sayılmaz (§ 7 WoGG).",
-  "pb.frage.gemischt": "Bir kişi Jobcenter’dan, diğeri Sozialamt’tan mı para alıyor? O zaman kararda yalnızca bir kişinin payı yazar. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir."
+  "pb.frage.gemischt": "Bir kişi Jobcenter’dan, diğeri Sozialamt’tan mı para alıyor? O zaman kararda yalnızca bir kişinin payı yazar. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
+  "pf.ers.t": "Bu dosyada zaten bir yazı kayıtlı, belki başka bir kişi için. “Değiştir” seçilirse o yazı kaybolur. Kalsın mı? O zaman “İptal” seçeneğini seçin ve “Mein Ordner” içinde yeni bir dosya oluşturun.",
+  "pf.ers.ja": "Değiştir",
+  "pf.ers.nein": "İptal"
 }

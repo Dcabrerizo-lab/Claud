@@ -6657,6 +6657,15 @@
       neu.forEach(function (x) { if (vorher.indexOf(x.art) < 0) { if (x.art === 'pfh') statZaehle('antrag', 'pflege'); else statZaehle('widerspruch', x.art); } }); // Statistik: neuer Widerspruch (nicht jede Änderung am Text)
     }
   }
+  // Gespeichertes Schreiben einer Art im aktiven Vorgang (für die Nachfrage vor dem Ersetzen, erweiterungen/vorschau.js pfErsetztAnderen). Noch nicht
+  // gespeicherter Stand des Textfelds kommt zuerst dazu; danach läuft die Uhr wieder, damit das gleich erstellte Schreiben gespeichert wird.
+  window.SoloMehr.schreibenText = function (art) {
+    if (!tresor || !tresor.bereit() || !window.Weitergabe) return '';
+    schreibenMerken(); schreibenBald();
+    var d = null; Store.get('lotse.schreiben', function (v) { try { d = v ? JSON.parse(v) : null; } catch (e) { d = null; } });
+    var x = d && Weitergabe.schreibenOk(d) ? d.e.filter(function (y) { return y.art === art; })[0] : null;
+    return x ? x.text : '';
+  };
   function schreibenBald() { if (schreibenUhr) clearTimeout(schreibenUhr); schreibenUhr = setTimeout(schreibenMerken, 300); }
   document.addEventListener('click', function (e) { if (e.target && e.target.closest && e.target.closest('button')) schreibenBald(); }, true);
   document.addEventListener('input', function (e) { if (e.target && /-wid-text$/.test(e.target.id || '')) schreibenBald(); });

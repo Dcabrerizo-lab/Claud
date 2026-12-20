@@ -308,5 +308,8 @@
   "bp.fremd": "Warqaddan waxay u badan tahay inay ku saabsan tahay qof kale: magaca ama lambarku way ka duwan yihiin kuwii hore. Sidaa darteed SoLo halkan kuma isticmaalo magaca la keydiyey, cinwaanka iyo xogta baaritaanka. Qof kale waxaa ugu fiican in kiis cusub laga sameeyo „Mein Ordner“.",
   "bp.fremd.ok": "Warqaddu waxay ku saabsan tahay isla qoyska",
   "pb.frage.wgpers": "Qof qoyska ka mid ah hore ma u helaa Grundsicherungsgeld, kaalmo bulsho (Sozialhilfe) ama kaalmo la mid ah? Qofkaas laguma xisaabo kaalmada guryaha (Wohngeld) (§ 7 WoGG).",
-  "pb.frage.gemischt": "Hal qof lacag ma ka helaa Jobcenter, kan kalena Sozialamt? Markaas go’aanka waxaa ku qoran qaybta hal qof oo keliya. SoLo taas ma xisaabiso. Xarun la-talin ayaa hubin karta."
+  "pb.frage.gemischt": "Hal qof lacag ma ka helaa Jobcenter, kan kalena Sozialamt? Markaas go’aanka waxaa ku qoran qaybta hal qof oo keliya. SoLo taas ma xisaabiso. Xarun la-talin ayaa hubin karta.",
+  "pf.ers.t": "Kiiskan waxaa horeba ugu kaydsan warqad, laga yaabee inay qof kale tahay. Haddii la doorto „Beddel“, way lumaysaa. Ma rabtaa inay sii jirto? Markaas dooro „Jooji“ oo kiis cusub ka samee „Mein Ordner“.",
+  "pf.ers.ja": "Beddel",
+  "pf.ers.nein": "Jooji"
 }

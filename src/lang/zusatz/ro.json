@@ -308,5 +308,8 @@
   "bp.fremd": "Scrisoarea aparține probabil altei persoane: numele sau numărul diferă de cele de până acum. De aceea, SoLo nu folosește aici numele salvat, adresa și datele din test. Pentru altă persoană, cel mai bine se creează un caz nou în „Mein Ordner”.",
   "bp.fremd.ok": "Scrisoarea aparține aceleiași gospodării",
   "pb.frage.wgpers": "Primește deja cineva din gospodărie Grundsicherungsgeld, ajutor social (Sozialhilfe) sau o prestație asemănătoare? Această persoană nu se ia în calcul la alocația pentru locuință (Wohngeld) (§ 7 WoGG).",
-  "pb.frage.gemischt": "Primește o persoană bani de la Jobcenter și cealaltă de la Sozialamt? Atunci în decizie apare doar partea unei persoane. SoLo nu recalculează acest lucru. Un centru de consiliere îl poate verifica."
+  "pb.frage.gemischt": "Primește o persoană bani de la Jobcenter și cealaltă de la Sozialamt? Atunci în decizie apare doar partea unei persoane. SoLo nu recalculează acest lucru. Un centru de consiliere îl poate verifica.",
+  "pf.ers.t": "În acest caz este deja salvată o scrisoare, poate pentru altă persoană. Cu „Înlocuiește” se pierde. Trebuie păstrată? Atunci alege „Anulează” și creează un caz nou în „Mein Ordner”.",
+  "pf.ers.ja": "Înlocuiește",
+  "pf.ers.nein": "Anulează"
 }
