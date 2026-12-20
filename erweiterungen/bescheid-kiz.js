@@ -108,6 +108,10 @@ const BescheidKiZ = (function () {
       posten.push({ key: 'kiz', name: 'Kinderzuschlag im Monat (alle Kinder)', erwartet: r.kiz, bescheid: z(b.kiz), diff, wirkung: w, recht: '§ 6a Abs. 2, 3, 6 BKGG',
         grund: w === 'zuWenig' && !posten.some((p) => p.grund) ? `Nach der Rechnung stehen ${eur(r.kiz)} im Monat zu (höchstens ${eur(r.max)} je Kind, gemindert um 45 % des Einkommens der Kinder und um ${eur(r.minderung)} wegen des Elterneinkommens über dem Bedarf von ${eur(r.bedarf)}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind ${eur(z(b.kiz))}.` : null });
     }
+    // Ohne das angerechnete Einkommen aus dem Bescheid (Seite 1 nennt nur den Betrag) ist zu wenig nicht sicher: Die Familienkasse rechnet mit dem
+    // Durchschnitt der sechs Monate vor der Bewilligung (§ 6a Abs. 8 BKGG), SoLo mit dem Einkommen von heute. Test [r9-kizseite1]
+    const kz = posten.find((p) => p.key === 'kiz');
+    if (kz && leer(b.einkommen) && kz.wirkung === 'zuWenig') Object.assign(kz, { wirkung: 'pruefen', grund: null, frageRs: 'kizeink', fragen: ['Welches Einkommen hat die Familienkasse angerechnet (Durchschnitt der sechs Monate vor der Bewilligung, § 6a Abs. 8 BKGG)? Der Betrag steht in der Berechnung im Bescheid.'] });
     const hinweise = [];
     if (!r.mindestOk) hinweise.push(`Die Eltern brauchen mindestens ${eur(r.minEink)} Bruttoeinkommen im Monat (Mindesteinkommensgrenze). Darunter gibt es keinen Kinderzuschlag.`);
     const k = posten.find((p) => p.key === 'kiz');

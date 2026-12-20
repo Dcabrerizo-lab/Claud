@@ -58,6 +58,94 @@ Einkommen der Eltern 1.522,00 €
 Kinderzuschlag insgesamt monatlich 594,00 €`;
 const k = L.lies(KIZ);
 ok('Kinderzuschlag erkannt', k.art === 'fk', k.art);
+// [r9-kizbrief] Aufbau von Seite 1 eines Bescheids der Familienkasse (2025, kiz-30), Text nachgestellt, Personen erfunden
+const kizBrief = (satz) => `Familienkasse Bayern Süd, 93013 Regensburg\nFrau\nErika Beispiel\nMusterweg 2\n83000 Musterstadt\nMein Zeichen: F00.XX - KG-Nr. 000FK000000\nKindergeldnummer: 000FK000000\nServicetelefon: 0800 4 5555 30 *\nDatum: 08. September 2026\nKinderzuschlag nach § 6a Bundeskindergeldgesetz (BKGG)\nSehr geehrte Frau Beispiel,\n${satz}\nDer Kinderzuschlag wird für einen Bewilligungszeitraum von sechs Monaten bewilligt\n(§ 6a Absatz 7 Satz 1 BKGG).`;
+const kbJa = 'auf Ihren Antrag vom 03.09.2026 bewilligen wir Ihnen Kinderzuschlag für die Kinder Max\nBeispiel und Mia Beispiel für den Zeitraum von Oktober 2026 bis einschließlich März 2027.\n';
+const kb = (satz) => L.lies(kizBrief(satz));
+for (const [was, satz, soll] of [
+  ['zwei Zeiträume, Betrag in der nächsten Zeile', kbJa + 'Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich\n389,00 Euro,\n2.) für den Zeitraum von Januar 2027 bis einschließlich März 2027 monatlich 389,00 Euro.', 389],
+  ['verschiedene Beträge → erster Zeitraum', kbJa + 'Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich 389,00 Euro,\n2.) für den Zeitraum von Januar 2027 bis einschließlich März 2027 monatlich 402,00 Euro.', 389],
+  ['ein Betrag ohne Zeitraum', kbJa + 'Der Kinderzuschlag beträgt monatlich 1.188,00 Euro.', 1188],
+  ['Höchstbetrag auf Seite 2 verdrängt den bewilligten Betrag nicht', 'Der Kinderzuschlag beträgt höchstens monatlich 297,00 Euro je Kind.\n' + kbJa + 'Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich\n389,00 Euro.', 389],
+  ['Höchstbetrag je Kind ist kein Betrag des Bescheids', kbJa + 'Der Kinderzuschlag beträgt höchstens monatlich 297,00 Euro je Kind.', undefined]
+]) { const x = kb(satz); ok('[r9-kizbrief] ' + was, x.art === 'fk' && x.bescheid === true && x.felder['kz-b-kiz'] === soll && x.datum === '2026-09-08' && x.felder['kz-kgnr'] === '000FK000000', [x.bescheid, x.felder]); }
+// Berechnungsbogen als Tabelle (erfundenes Beispiel, 20.12.2026): Elterneinkommen, nicht das „übersteigende“ und nicht der Minderungsbetrag aus der Begründung
+const kbTab = kb(kbJa + 'Für den Zeitraum erhalten Sie monatlich einen Kinderzuschlag in Höhe von insgesamt 459,00 EUR.\nDer Höchstbetrag des Kinderzuschlags beträgt derzeit 297,00 EUR je Kind (insgesamt 594,00 EUR). Da Ihr anrechenbares Elterneinkommen Ihren eigenen Bedarf übersteigt, werden 45 Prozent angerechnet (Minderungsbetrag: 135,00 EUR).\nGesamtbedarf der Eltern\t1.687,00 EUR\nBruttoeinkommen aus Erwerbstätigkeit\t2.800,00 EUR\nAnrechenbares Elterneinkommen\t1.987,00 EUR\nÜbersteigendes Elterneinkommen (B minus A)\t300,00 EUR\t1.987,00 EUR − 1.687,00 EUR\nAbzgl. übersteigendes Elterneinkommen (aus C)\t− 135,00 EUR\nAuszuzahlender Kinderzuschlag\t459,00 EUR\t229,50 EUR je Kind').felder;
+ok('[r9-kizbrief] Berechnungsbogen: Bedarf, Elterneinkommen und Betrag', kbTab['kz-b-bedarf'] === 1687 && kbTab['kz-b-eink'] === 1987 && kbTab['kz-b-kiz'] === 459, kbTab);
+const kbSp = 'Bundesagentur für Arbeit      Kindergeld-Nr.:\n      000FK000000\nFamilienkasse Bayern Süd      (Bitte bei jeder Vorsprache oder Schriftwechsel\n      angeben)\nDatum: 15.03.2026\nBescheid über Kinderzuschlag nach dem Bundeskindergeldgesetz (BKGG)\nFür den Zeitraum von März 2026 bis August 2026 erhalten Sie monatlich einen Kinderzuschlag in Höhe von\ninsgesamt 459,00 EUR.\nDer laufende monatliche Betrag in Höhe von 459,00 EUR wird überwiesen.';
+ok('[r9-kizbrief] Betrag erst in der nächsten Zeile; Nachbarspalte steht nicht beim Empfänger', L.lies(kbSp).felder['kz-b-kiz'] === 459 && L.kennungen(kbSp).stelle === 'Familienkasse Bayern Süd', [L.lies(kbSp).felder, L.kennungen(kbSp).stelle]);
+ok('[r9-kizbrief] Herkunft nennt den Zeitraum', /Oktober 2026 bis einschließlich Dezember 2026/.test(JSON.stringify(kb(kbJa + 'Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich 389,00 Euro,\n2.) für den Zeitraum von Januar 2027 bis einschließlich März 2027 monatlich 402,00 Euro.').herkunft)));
+const kbF = (satz) => kb(kbJa + satz).felder;
+for (const [was, satz, kiz, eink] of [
+  ['Brutto des Elterneinkommens ist nicht das angerechnete', 'Der Kinderzuschlag beträgt monatlich 495,00 Euro.\nElterneinkommen aus Erwerbstätigkeit 3.000,00 EUR\nAnrechenbares Elterneinkommen 1.872,00 EUR', 495, 1872],
+  ['kurze Zeile hinter dem Elterneinkommen stört nicht', 'Der Kinderzuschlag beträgt monatlich 495,00 Euro.\nAnrechenbares Elterneinkommen 1.872,00 EUR\nRechtsbehelfsbelehrung', 495, 1872],
+  ['Elterneinkommen über dem Bedarf wird nicht gelesen', 'Der Kinderzuschlag beträgt monatlich 405,00 Euro.\nElterneinkommen über dem Bedarf 421,00 EUR\nAnzurechnendes Elterneinkommen (45 Prozent) 189,45 EUR', 405, undefined],
+  ['Nachzahlung ist nicht der Monatsbetrag', 'Gesamtauszahlungsbetrag 1.185,00 Euro\nDer laufende Kinderzuschlag beträgt ab Januar 2027 monatlich 395,00 Euro.', 395, undefined],
+  ['nur Nachzahlung → leer', 'Gesamtauszahlungsbetrag 1.185,00 Euro', undefined, undefined],
+  ['insgesamt und je Kind in einer Zeile → insgesamt', 'Kinderzuschlag monatlich insgesamt 594,00 Euro (297,00 Euro je Kind)', 594, undefined]
+]) { const f = kbF(satz); ok('[r9-kizbrief] ' + was, f['kz-b-kiz'] === kiz && f['kz-b-eink'] === eink, f); }
+ok('[r9-kizbrief] Hinweis „kann zur Aufhebung führen“ löscht den Betrag nicht; Nachzahlung ist nicht der Monatsbetrag', kbF('Der Kinderzuschlag beträgt monatlich 495,00 Euro.\nFalsche Angaben können zur Aufhebung der Bewilligung von Kinderzuschlag führen. Die Bewilligung wird aufgehoben, wenn Sie umziehen.')['kz-b-kiz'] === 495 && kbF('Nachzahlung Kinderzuschlag insgesamt 1.485,00 Euro\nAb Januar 2027 beträgt der Kinderzuschlag monatlich 495,00 Euro.')['kz-b-kiz'] === 495, kbF('Nachzahlung Kinderzuschlag insgesamt 1.485,00 Euro\nAb Januar 2027 beträgt der Kinderzuschlag monatlich 495,00 Euro.'));
+ok('[r9-kizbrief] Neuer Bescheid erwähnt die Aufhebung des alten: Betrag bleibt', kbF('Die frühere Bewilligung vom 03.03.2026 wurde aufgehoben.\nDer Kinderzuschlag beträgt monatlich 395,00 Euro.')['kz-b-kiz'] === 395);
+ok('[r9-kizbrief] Aufhebung: Betrag bleibt leer', L.lies(kizBrief('Aufhebung der Bewilligung von Kinderzuschlag\ndie Bewilligung vom 03.03.2026 wird ab Oktober 2026 aufgehoben.\nDer Kinderzuschlag beträgt für den Zeitraum von April 2026 bis September 2026 monatlich 389,00 Euro.')).felder['kz-b-kiz'] === undefined);
+const kbZ = (b) => kb(kbJa + `Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich 389,00 Euro,\n2.) für den Zeitraum von Januar 2027 bis einschließlich März 2027 monatlich ${b} Euro.`).zeitBetraege;
+ok('[r9-kizzeit] verschiedene Beträge je Zeitraum werden gemeldet, gleiche nicht', JSON.stringify(kbZ('402,00')) === '[389,402]' && kbZ('389,00') === undefined, [kbZ('402,00'), kbZ('389,00')]);
+// [r9-prosa] Aufbau eines Schulungsmusters (20.12.2026), Text gekürzt und nachgestellt
+const prJ = (satz) => L.lies('Jobcenter Musterstadt      BG-Nummer:\n      74102BG0000000\nDatum: 17.03.2026\nBewilligungsbescheid über Leistungen zur Sicherung des Lebensunterhalts nach dem SGB II\nRegelbedarf 563,00 EUR\n' + satz);
+const pj1 = prJ('Ihre tatsächlichen Aufwendungen für die Unterkunft betragen monatlich 635,00 EUR (550,00 EUR\nBruttokaltmiete zuzüglich 85,00 EUR Heizkostenvorauszahlung). Es werden daher nur die\nangemessenen Kosten der Unterkunft in Höhe von 425,00 EUR zuzüglich 70,00 EUR Heizkosten\n(insgesamt 495,00 EUR) berücksichtigt.').felder;
+ok('[r9-prosa] Jobcenter, Begründung in Sätzen: 495 = 425 + 70, nicht die tatsächlichen Kosten', pj1['bs-b-kdu'] === 495 && pj1['bs-miete'] === 425 && pj1['bs-heiz'] === 70, pj1);
+const pj2 = prJ('Anerkannte Bruttokaltmiete (tatsächlich: 550,00 EUR) 425,00 EUR\nAnerkannte Heizkosten (tatsächlich: 85,00 EUR) 70,00 EUR\nAnerkannte Gesamt-KdU 495,00 EUR').felder;
+ok('[r9-prosa] Tabelle mit „(tatsächlich: …)“: der anerkannte Betrag zählt', pj2['bs-b-kdu'] === 495 && pj2['bs-heiz'] === 70, pj2);
+const pj3 = prJ('angemessene Kosten der Unterkunft in Höhe von 425,00 EUR zuzüglich 70,00 EUR Heizkosten (insgesamt 595,00 EUR)').felder;
+ok('[r9-prosa] Gegenprobe: Summe geht nicht auf → nichts erfinden', pj3['bs-b-kdu'] === undefined && pj3['bs-heiz'] === undefined, pj3);
+// Übersicht, Personentabelle, Begründung in Sätzen und Berechnungsbogen in einem Bescheid (Aufbau eines Trainingspakets, 20.12.2026; nachgestellt)
+const pj4 = L.lies(`Jobcenter Musterstadt
+BG-Nummer: 74102BG0000000
+Datum: 17.03.2026
+Weiterbewilligungsbescheid über Leistungen zur Sicherung des Lebensunterhalts nach dem SGB II
+ Zeitraum                    Regelbedarfe    Mehrbedarfe    Bedarfe KdU    Einkommen    Gesamtbetrag
+ 01.04.2026 – 30.09.2026       920,00 EUR       0,00 EUR     545,00 EUR   620,00 EUR     845,00 EUR
+Zu den Regelbedarfen (§ 20 SGB II): Für Sie wird der Regelbedarf für Alleinstehende (Regelbedarfsstufe 1)
+in Höhe von 563,00 EUR anerkannt. Für Ihr Kind wird der Regelbedarf für Kinder bis zur
+Vollendung des 6. Lebensjahres (Regelbedarfsstufe 6) in Höhe von 357,00 EUR berücksichtigt.
+Es werden nur die angemessenen Kosten der Unterkunft in Höhe von 475,00 EUR zuzüglich pauschal
+70,00 EUR Heizkosten (insgesamt 545,00 EUR) je zur Hälfte auf die Mitglieder der Bedarfsgemeinschaft aufgeteilt.
+Berechnungsposition                                  Person A      Person B      Gesamt BG
+Regelbedarf (§ 20 SGB II)                          563,00 EUR    357,00 EUR    920,00 EUR
+Mehrbedarf Alleinerziehende (§ 21 Abs. 3 SGB II)     0,00 EUR      0,00 EUR      0,00 EUR
+Anerkannte Bruttokaltmiete (tatsächlich: 650,00 €) 237,50 EUR    237,50 EUR    475,00 EUR
+Anerkannte Heizkosten (tatsächlich: 85,00 €)        35,00 EUR     35,00 EUR     70,00 EUR
+Gesamtbedarf                                       835,50 EUR    629,50 EUR  1.465,00 EUR
+Kindergeld (§ 11 Abs. 1 Satz 5 SGB II)               0,00 EUR    259,00 EUR    259,00 EUR
+Anzurechnendes Gesamteinkommen                     361,00 EUR    259,00 EUR    620,00 EUR
+Auszahlungsbetrag monatlich                        474,50 EUR    370,50 EUR    845,00 EUR`).felder;
+ok('[r9-prosa] Jobcenter, ganzer Bescheid: alle Beträge aus der Tabelle, Einkommen ohne Kindergeld', pj4['bs-b-regel'] === 920 && pj4['bs-b-ae'] === 0 && pj4['bs-b-kdu'] === 545 && pj4['bs-miete'] === 475 && pj4['bs-heiz'] === 70 && pj4['bs-b-eink'] === 361 && pj4['bs-b-kg'] === 259 && pj4['bs-b-zahl'] === 845, pj4);
+// [r9-gesamteink] Kindergeld im Gesamteinkommen: entscheidet die Rechnung des Bescheids (Bedarf 2.102, Einkommen 752, Kindergeld 259, Zahlbetrag 1.091)
+const ge = (zeilen) => { const f = prJ('Gesamtbedarf 2.102,00 EUR\n' + zeilen).felder; return [f['bs-b-eink'], f['bs-b-kg']]; };
+for (const [was, zeilen, eink, kg] of [
+  ['enthalten → abziehen', 'Kindergeld 259,00 EUR\nAnzurechnendes Gesamteinkommen 1.011,00 EUR\nZahlbetrag 1.091,00 EUR', 752, 259],
+  ['enthalten, mit Sofortzuschlag', 'Kindergeld 259,00 EUR\nAnzurechnendes Gesamteinkommen 1.011,00 EUR\nSofortzuschlag 25,00 EUR\nZahlbetrag 1.116,00 EUR', 752, 259],
+  ['daneben → nicht abziehen', 'Anzurechnendes Gesamteinkommen 752,00 EUR\nKindergeld 259,00 EUR\nZahlbetrag 1.091,00 EUR', 752, 259],
+  ['nur „Einkommen des Kindes“ → leer', 'Einkommen des Kindes Lena 259,00 EUR\nAnzurechnendes Gesamteinkommen 1.011,00 EUR\nZahlbetrag 1.091,00 EUR', undefined, undefined],
+  ['Rechnung geht nicht auf → leer', 'Kindergeld 259,00 EUR\nAnzurechnendes Gesamteinkommen 900,00 EUR\nZahlbetrag 1.091,00 EUR', undefined, 259],
+  ['ohne Kinder → bleibt', 'Anzurechnendes Gesamteinkommen 1.011,00 EUR\nZahlbetrag 1.091,00 EUR', 1011, undefined]
+]) { const x = ge(zeilen); ok('[r9-gesamteink] ' + was, x[0] === eink && x[1] === kg, x); }
+for (const [was, art, a] of [['Jobcenter', 'bs', prJ], ['Sozialamt', 'ga', (t) => L.lies('Stadt Musterstadt, Sozialamt\nDatum: 19.03.2026\nBescheid über Grundsicherung im Alter nach dem SGB XII\n' + t)]]) for (const g of ['KdU-Obergrenze für eine Person 550,00 EUR', 'KdU-Richtwert 550,00 EUR', 'Angemessenheitsgrenze der Kosten der Unterkunft 550,00 EUR'])
+  for (const vorn of [true, false]) { const k = 'Kosten der Unterkunft und Heizung 630,00 EUR', f = a(vorn ? g + '\n' + k : k + '\n' + g).felder; ok(`[r9-prosa] ${was}: „${g}“ ${vorn ? 'vor' : 'nach'} der Zeile ist nicht der anerkannte Betrag`, f[art + '-b-kdu'] === 630, f); }
+for (const [was, art, a] of [['Jobcenter', 'bs', prJ], ['Sozialamt', 'ga', (t) => L.lies('Stadt Musterstadt, Sozialamt\nDatum: 19.03.2026\nBescheid über Grundsicherung im Alter nach dem SGB XII\n' + t)]]) {
+  const W = 'Kosten der Unterkunft und Heizung', kd = (t) => a(t).felder[art + '-b-kdu'], hz = (t) => a(t).felder[art + '-heiz'];
+  ok(`[r9-prosa] ${was}: „Anerkannte …“ geht vor „Angemessene …“ und „Tatsächliche …“, egal in welcher Reihenfolge`, [`Angemessene ${W} 550,00\nAnerkannte ${W} 630,00`, `Tatsächliche ${W} 700,00\nAnerkannte ${W} 630,00`, `Anerkannte ${W} 630,00\nTatsächliche ${W} 700,00`, `${W} 630,00\nAngemessene ${W} 550,00`].every((t) => kd(t) === 630));
+  ok(`[r9-prosa] ${was}: nur eine Zeile bleibt lesbar, zwei verschiedene ohne „Anerkannte“ bleiben leer`, kd(`Tatsächliche ${W} 700,00`) === 700 && kd('Unterkunft und Heizung (tatsächliche Aufwendungen) 700,00') === 700 && kd('Unterkunft und Heizung (bis zur Angemessenheitsgrenze) 630,00') === 630 && kd(`Tatsächliche ${W} 700,00\nAngemessene ${W} 550,00`) === undefined);
+  ok(`[r9-prosa] ${was}: Heizkosten genauso`, hz('Tatsächliche Heizkosten 95,00\nAnerkannte Heizkosten 80,00') === 80 && hz('Heizkosten 95,00\nAnerkannte Heizkosten 80,00') === 80 && hz('Tatsächliche Heizkosten 95,00') === 95);
+}
+ok('[r9-gesamteink] „Summe der Bedarfe“ oder nur Regelbedarf und Unterkunft statt Gesamtbedarf', ['Summe der Bedarfe 1.263,00 EUR\n', ''].every((g) => { const f = prJ('Kosten der Unterkunft und Heizung 700,00 EUR\n' + g + 'Kindergeld 259,00 EUR\nEinkommen insgesamt 659,00 EUR\nZahlbetrag 604,00 EUR').felder; return f['bs-b-eink'] === 400 && f['bs-b-kg'] === 259; }));
+ok('[r9-prosa] „Summe Regelbedarfe“ vor oder nach den Zeilen je Person', ['Summe Regelbedarfe 1.402,00 EUR\nRegelbedarf Person A 506,00 EUR\nRegelbedarf Person B 506,00 EUR\nRegelbedarf Kind 390,00 EUR', 'Regelbedarf Person A 506,00 EUR\nRegelbedarf Person B 506,00 EUR\nRegelbedarf Kind 390,00 EUR\nSumme Regelbedarfe 1.402,00 EUR'].every((t) => L.lies('Jobcenter Musterstadt\nDatum: 17.03.2026\nBewilligungsbescheid Leistungen nach dem SGB II\n' + t).felder['bs-b-regel'] === 1402));
+const ps1 = L.lies('Stadt Musterstadt, Sozialamt\nDatum: 19.03.2026\nBewilligungsbescheid über Grundsicherung im Alter (4. Kapitel SGB XII)\nFür Ihren Lebensunterhalt wird der maßgebende Regelbedarf der Regelbedarfsstufe 1 (§ 28 SGB XII) in Höhe\nvon 563,00 EUR anerkannt. Von Ihren monatlichen\nHeizkostenvorauszahlungen in Höhe von 70,00 EUR wird ein angemessener Richtwert in Höhe von 50,00\nEUR anerkannt.\nRegelbedarf Alleinstehender (Regelbedarfsstufe 1)   § 28 SGB XII   563,00 EUR\nHeizkosten (tatsächlich: 70,00 EUR)   pauschaler Richtwert   50,00 EUR\nAnzurechnendes Einkommen monatlich   840,00 EUR\nMonatlicher Auszahlungsbetrag   323,00 EUR').felder;
+ok('[r9-prosa] Sozialamt: Regelbedarf und anerkannte Heizkosten aus der Tabelle', ps1['ga-b-regel'] === 563 && ps1['ga-heiz'] === 50 && ps1['ga-b-eink'] === 840 && ps1['ga-b-zahl'] === 323, ps1);
+const prW = (satz) => L.lies('Landratsamt Musterkreis\nWohngeldbehörde\nDatum: 16.03.2026\nWohngeldbescheid nach dem Wohngeldgesetz (WoGG)\n' + satz).felder['wg-b-miete'];
+ok('[r9-prosa] Wohngeld: „insgesamt 718,60 EUR zu berücksichtigende Miete“, nicht der Höchstbetrag', prW('wird der Höchstbetrag\nvon 576,00 EUR angesetzt und um die Heizkostenkomponente von\n142,60 EUR auf insgesamt 718,60 EUR zu berücksichtigende Miete erhöht.') === 718.6 && prW('Miethöchstbetrag 576,00 EUR\nHeizkostenkomponente 142,60 EUR\nZu berücksichtigende Gesamtmiete (M) 718,60 EUR') === 718.6);
+ok('[r9-prosa] Wohngeld: nur Höchstbetrag und Heizkostenkomponente → leer, nie der Höchstbetrag', prW('Höchstbetrag 576,00 EUR\nHeizkostenkomponente 142,60 EUR') === undefined && prW('Höchstbetrag 576,00 EUR\nzu berücksichtigende Miete 570,00 EUR') === 570 && prW('Miete 620,00 EUR\nHöchstbetrag 475,20 EUR') === undefined && prW('Höchstbetrag einschließlich Heizkostenkomponente 585,60 EUR') === 585.6);
+ok('[r9-prosa] Empfänger ohne die Bezeichnung der Nachbarspalte', L.kennungen('Jobcenter Musterstadt      BG-Nummer:\n      74102BG0000000\n').stelle === 'Jobcenter Musterstadt' && /Agentur/.test(L.kennungen('Familienkasse (bei der Agentur für Arbeit) Nürnberg\n').stelle || ''), [L.kennungen('Jobcenter Musterstadt      BG-Nummer:\n').stelle, L.kennungen('Familienkasse (bei der Agentur für Arbeit) Nürnberg\n').stelle]);
+ok('[r9-kizbrief] Gegenprobe: ohne Bewilligungssatz kein Bescheid nur wegen „Kinderzuschlag“', kb('bitte reichen Sie Unterlagen zu Ihrem Antrag auf Kinderzuschlag ein.').bescheid === false);
 ok('Bedarf, Einkommen, Kinderzuschlag', k.felder['kz-b-bedarf'] === 1651 && k.felder['kz-b-eink'] === 1522 && k.felder['kz-b-kiz'] === 594, k.felder);
 
 const GSA = `Landratsamt – Sozialamt

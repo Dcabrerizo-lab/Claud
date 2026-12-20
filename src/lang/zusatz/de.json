@@ -269,6 +269,8 @@
   "pb.ug.gr33": "Mindestens 33 Jahre Grundrentenzeiten (laut Check): bitte oben bei der Person angeben, für die das gilt",
   "pb.ug.wo.kzu": "bei den Kindern unter „Unterhalt“ eintragen, für jedes Kind seinen Anteil",
   "pb.frage.kap": "Hier können Zinsen oder andere Kapitalerträge mitgerechnet sein. Das rechnet SoLo nicht genau nach. Eine Beratungsstelle kann es prüfen.",
+  "pb.kiz.zeiten": "Im Bescheid stehen mehrere Zeiträume mit verschiedenen Beträgen ({betraege}). SoLo vergleicht nur den ersten. Für die anderen Monate bitte den Betrag oben ändern und noch einmal vergleichen.",
+  "pb.frage.kizeink": "Welches Einkommen hat die Familienkasse angerechnet? Sie nimmt den Durchschnitt aus sechs Monaten. Der Betrag steht in der Berechnung im Bescheid. Bitte oben eintragen, dann vergleicht SoLo genauer.",
   "pb.frage.zeile": "Die Beträge aus dem Bescheid ergeben zusammen nicht den Zahlbetrag. Vielleicht fehlt oben eine Zeile oder ein Betrag steht im Bescheid anders. Bitte noch einmal mit dem Bescheid vergleichen.",
   "pb.ug.kzausb": "Freibetrag für Eltern unter 25 in Schule, Studium oder Ausbildung (§ 11b Abs. 2b SGB II): rechnet SoLo beim Kinderzuschlag nicht mit",
   "pb.ug.schw": "Schwangerschaft (laut Check): bitte bei der schwangeren Person ankreuzen, wenn der Bescheid für die Zeit ab der 13. Woche gilt",

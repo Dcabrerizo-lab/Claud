@@ -26,9 +26,16 @@ ok('Eigenes Einkommen des Kindes bis Minijob-Grenze frei', K.rechne({ eltern: [{
 // Minijob-Grenze nach dem Bemessungszeitraum (§ 6a Abs. 8 Satz 1 BKGG: sechs Monate vor dem Bewilligungszeitraum), nicht nach dem Prüftag:
 // Bescheid bis Januar 2027 -> 603 €; Februar bis Dezember 2027 -> Spanne 603 bis 633 € (gerechnet mit 603 €); ab 2028 -> 633 €
 // (§ 8 Abs. 1a SGB IV; Fünfte Mindestlohnanpassungsverordnung, BGBl. 2025 I Nr. 268)
+// [r9-kizseite1] Nur der Betrag von Seite 1, kein angerechnetes Einkommen: zu wenig ist eine Frage (Durchschnitt der sechs Monate), mit Einkommen sicher
+{
+  const f = { eltern: [{ brutto: 2500, netto: 1900 }], kinder: [{ alter: 8 }, { alter: 5 }], wohnkosten: 1000, datum: '2026-09-08' }, r = K.rechne(f, Rules), w = (b) => { const x = K.pruefe(Object.assign({ bescheid: b }, f), Rules); return [x.posten.find((p) => p.key === 'kiz'), x.zuWenigImMonat, x.gruende.length]; };
+  const s1 = w({ kiz: r.kiz - 100 }), ganz = w({ kiz: r.kiz - 100, einkommen: r.einkEltern }), gut = w({ kiz: r.kiz });
+  ok('[r9-kizseite1] ohne Einkommen aus dem Bescheid: bitte prüfen, kein Grund', s1[0].wirkung === 'pruefen' && s1[0].frageRs === 'kizeink' && s1[1] === 0 && s1[2] === 0, s1);
+  ok('[r9-kizseite1] Gegenprobe: mit Einkommen zu wenig mit Grund; richtiger Betrag passt', ganz[0].wirkung === 'zuWenig' && ganz[2] === 1 && gut[0].wirkung === 'passt', [ganz, gut]);
+}
 const mjF = (zeit, eigenes, kizB) => Object.assign({ eltern: [{ brutto: 1800, netto: 1400 }], kinder: [{ alter: 16, eigenes }], wohnkosten: 700, bescheid: kizB == null ? {} : { kiz: kizB } }, zeit);
 const mjK = (zeit, eigenes) => K.rechne(mjF(zeit, eigenes), Rules);
-const mjW = (zeit, eigenes, kizB) => K.pruefe(mjF(zeit, eigenes, kizB), Rules).posten.find((p) => p.key === 'kiz').wirkung;
+const mjW = (zeit, eigenes, kizB) => K.pruefe(Object.assign(mjF(zeit, eigenes, kizB), { bescheid: { kiz: kizB, einkommen: mjK(zeit, eigenes).einkEltern } }), Rules).posten.find((p) => p.key === 'kiz').wirkung;
 ok('Kind mit 633 € Lohn, Bescheid 2026 oder Januar 2027: 603 € frei, 30 € angerechnet (283,50 €), keine Spanne',
   [{ heute: 2026.9 }, { heute: 2027.05 }, { datum: '2026-11-20' }, { datum: '2027-01-28' }, { datum: '2026-12-15', heute: 2027.5 }].every((zt) => { const r = mjK(zt, 633); return r.jeKind[0] === 283.5 && r.kizBis === r.kiz && r.minijobBis === 603; }));
 ok('Bescheid Februar bis Dezember 2027: gerechnet mit 603 € (283,50 €), Obergrenze mit 633 € (297 €)',
