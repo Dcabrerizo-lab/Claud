@@ -452,6 +452,12 @@
 -       "Diese Werte hat SoLo aus dem Brief gelesen. Bitte vergleiche sie mit dem Brief."
 -     div#bs-erk-fehlt.pp-erk-fehlt [versteckt]
 +   div#bs-erk.pp-erk-hinweis [versteckt]
+@@ 181 -1 +1
+-                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
+@@ 198 -1 +1
+-                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 @@ 236 -6 +1
 -           input#bs-b-regel.pp-erkannt data-hilfe="1" data-aus-brief="1" ="1310"
 -           p#bs-b-regel-hk.pp-hk.small
@@ -578,60 +584,6 @@
 @@ 75 -1 +1
 -             p#friMerkenT1.muted.small
 +             p#friMerkenT2.muted.small
-@@ 153 -1 +1
--                 input#bp-alter-2 aria-label="Person 2: Alter" ="36"
-+                 input#bp-alter-5 aria-label="Person 5: Alter" ="36"
-@@ 155 -1 +1
--                 input#bp-brutto-2 aria-label="Person 2: Lohn brutto" ="1000"
-+                 input#bp-brutto-5 aria-label="Person 5: Lohn brutto" ="1000"
-@@ 157 -1 +1
--                 input#bp-netto-2 aria-label="Person 2: Lohn netto" ="800"
-+                 input#bp-netto-5 aria-label="Person 5: Lohn netto" ="800"
-@@ 159 -1 +1
--                 input#bp-sonstiges-2 aria-label="Person 2: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-5 aria-label="Person 5: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 162 -1 +1
--                   input#bp-schw-2 aria-label="Person 2: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-5 aria-label="Person 5: schwanger ab der 13. Woche" [ ]
-@@ 164 -1 +1
--                 button.btn aria-label="Person 2 entfernen"
-+                 button.btn aria-label="Person 5 entfernen"
-@@ 170 -1 +1
--                 input#bp-alter-3 placeholder="0–5" aria-label="Person 3: Alter" =""
-+                 input#bp-alter-6 placeholder="0–5" aria-label="Person 6: Alter" =""
-@@ 172 -1 +1
--                 input#bp-brutto-3 aria-label="Person 3: Lohn brutto" =""
-+                 input#bp-brutto-6 aria-label="Person 6: Lohn brutto" =""
-@@ 174 -1 +1
--                 input#bp-netto-3 aria-label="Person 3: Lohn netto" =""
-+                 input#bp-netto-6 aria-label="Person 6: Lohn netto" =""
-@@ 176 -1 +1
--                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-6 aria-label="Person 6: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 179 -1 +1
--                   input#bp-schw-3 aria-label="Person 3: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-6 aria-label="Person 6: schwanger ab der 13. Woche" [ ]
-@@ 181 -1 +1
--                 button.btn aria-label="Person 3 entfernen"
-+                 button.btn aria-label="Person 6 entfernen"
-@@ 187 -1 +1
--                 input#bp-alter-4 placeholder="6–13" aria-label="Person 4: Alter" =""
-+                 input#bp-alter-7 placeholder="6–13" aria-label="Person 7: Alter" =""
-@@ 189 -1 +1
--                 input#bp-brutto-4 aria-label="Person 4: Lohn brutto" =""
-+                 input#bp-brutto-7 aria-label="Person 7: Lohn brutto" =""
-@@ 191 -1 +1
--                 input#bp-netto-4 aria-label="Person 4: Lohn netto" =""
-+                 input#bp-netto-7 aria-label="Person 7: Lohn netto" =""
-@@ 193 -1 +1
--                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-7 aria-label="Person 7: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 196 -1 +1
--                   input#bp-schw-4 aria-label="Person 4: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-7 aria-label="Person 7: schwanger ab der 13. Woche" [ ]
-@@ 198 -1 +1
--                 button.btn aria-label="Person 4 entfernen"
-+                 button.btn aria-label="Person 7 entfernen"
 @@ 267 -1 +1
 -           input#bs-b-kdu data-hilfe="1" data-aus-brief="1" ="850"
 +           input#bs-b-kdu data-hilfe="1" data-aus-brief="1" ="750"
@@ -725,60 +677,6 @@
 @@ 75 -1 +1
 -             p#friMerkenT2.muted.small
 +             p#friMerkenT3.muted.small
-@@ 153 -1 +1
--                 input#bp-alter-5 aria-label="Person 5: Alter" ="36"
-+                 input#bp-alter-8 aria-label="Person 8: Alter" ="36"
-@@ 155 -1 +1
--                 input#bp-brutto-5 aria-label="Person 5: Lohn brutto" ="1000"
-+                 input#bp-brutto-8 aria-label="Person 8: Lohn brutto" ="1000"
-@@ 157 -1 +1
--                 input#bp-netto-5 aria-label="Person 5: Lohn netto" ="800"
-+                 input#bp-netto-8 aria-label="Person 8: Lohn netto" ="800"
-@@ 159 -1 +1
--                 input#bp-sonstiges-5 aria-label="Person 5: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-8 aria-label="Person 8: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 162 -1 +1
--                   input#bp-schw-5 aria-label="Person 5: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-8 aria-label="Person 8: schwanger ab der 13. Woche" [ ]
-@@ 164 -1 +1
--                 button.btn aria-label="Person 5 entfernen"
-+                 button.btn aria-label="Person 8 entfernen"
-@@ 170 -1 +1
--                 input#bp-alter-6 placeholder="0–5" aria-label="Person 6: Alter" =""
-+                 input#bp-alter-9 placeholder="0–5" aria-label="Person 9: Alter" =""
-@@ 172 -1 +1
--                 input#bp-brutto-6 aria-label="Person 6: Lohn brutto" =""
-+                 input#bp-brutto-9 aria-label="Person 9: Lohn brutto" =""
-@@ 174 -1 +1
--                 input#bp-netto-6 aria-label="Person 6: Lohn netto" =""
-+                 input#bp-netto-9 aria-label="Person 9: Lohn netto" =""
-@@ 176 -1 +1
--                 input#bp-sonstiges-6 aria-label="Person 6: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-9 aria-label="Person 9: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 179 -1 +1
--                   input#bp-schw-6 aria-label="Person 6: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-9 aria-label="Person 9: schwanger ab der 13. Woche" [ ]
-@@ 181 -1 +1
--                 button.btn aria-label="Person 6 entfernen"
-+                 button.btn aria-label="Person 9 entfernen"
-@@ 187 -1 +1
--                 input#bp-alter-7 placeholder="6–13" aria-label="Person 7: Alter" =""
-+                 input#bp-alter-10 placeholder="6–13" aria-label="Person 10: Alter" =""
-@@ 189 -1 +1
--                 input#bp-brutto-7 aria-label="Person 7: Lohn brutto" =""
-+                 input#bp-brutto-10 aria-label="Person 10: Lohn brutto" =""
-@@ 191 -1 +1
--                 input#bp-netto-7 aria-label="Person 7: Lohn netto" =""
-+                 input#bp-netto-10 aria-label="Person 10: Lohn netto" =""
-@@ 193 -1 +1
--                 input#bp-sonstiges-7 aria-label="Person 7: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-10 aria-label="Person 10: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 196 -1 +1
--                   input#bp-schw-7 aria-label="Person 7: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-10 aria-label="Person 10: schwanger ab der 13. Woche" [ ]
-@@ 198 -1 +1
--                 button.btn aria-label="Person 7 entfernen"
-+                 button.btn aria-label="Person 10 entfernen"
 @@ 267 -1 +1
 -           input#bs-b-kdu data-hilfe="1" data-aus-brief="1" ="750"
 +           input#bs-b-kdu data-hilfe="1" data-aus-brief="1" ="850"
@@ -898,60 +796,6 @@
 @@ 75 -1 +1
 -             p#friMerkenT3.muted.small
 +             p#friMerkenT4.muted.small
-@@ 153 -1 +1
--                 input#bp-alter-8 aria-label="Person 8: Alter" ="36"
-+                 input#bp-alter-11 aria-label="Person 11: Alter" ="36"
-@@ 155 -1 +1
--                 input#bp-brutto-8 aria-label="Person 8: Lohn brutto" ="1000"
-+                 input#bp-brutto-11 aria-label="Person 11: Lohn brutto" ="1000"
-@@ 157 -1 +1
--                 input#bp-netto-8 aria-label="Person 8: Lohn netto" ="800"
-+                 input#bp-netto-11 aria-label="Person 11: Lohn netto" ="800"
-@@ 159 -1 +1
--                 input#bp-sonstiges-8 aria-label="Person 8: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-11 aria-label="Person 11: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 162 -1 +1
--                   input#bp-schw-8 aria-label="Person 8: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-11 aria-label="Person 11: schwanger ab der 13. Woche" [ ]
-@@ 164 -1 +1
--                 button.btn aria-label="Person 8 entfernen"
-+                 button.btn aria-label="Person 11 entfernen"
-@@ 170 -1 +1
--                 input#bp-alter-9 placeholder="0–5" aria-label="Person 9: Alter" =""
-+                 input#bp-alter-12 placeholder="0–5" aria-label="Person 12: Alter" =""
-@@ 172 -1 +1
--                 input#bp-brutto-9 aria-label="Person 9: Lohn brutto" =""
-+                 input#bp-brutto-12 aria-label="Person 12: Lohn brutto" =""
-@@ 174 -1 +1
--                 input#bp-netto-9 aria-label="Person 9: Lohn netto" =""
-+                 input#bp-netto-12 aria-label="Person 12: Lohn netto" =""
-@@ 176 -1 +1
--                 input#bp-sonstiges-9 aria-label="Person 9: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-12 aria-label="Person 12: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 179 -1 +1
--                   input#bp-schw-9 aria-label="Person 9: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-12 aria-label="Person 12: schwanger ab der 13. Woche" [ ]
-@@ 181 -1 +1
--                 button.btn aria-label="Person 9 entfernen"
-+                 button.btn aria-label="Person 12 entfernen"
-@@ 187 -1 +1
--                 input#bp-alter-10 placeholder="6–13" aria-label="Person 10: Alter" =""
-+                 input#bp-alter-13 placeholder="6–13" aria-label="Person 13: Alter" =""
-@@ 189 -1 +1
--                 input#bp-brutto-10 aria-label="Person 10: Lohn brutto" =""
-+                 input#bp-brutto-13 aria-label="Person 13: Lohn brutto" =""
-@@ 191 -1 +1
--                 input#bp-netto-10 aria-label="Person 10: Lohn netto" =""
-+                 input#bp-netto-13 aria-label="Person 13: Lohn netto" =""
-@@ 193 -1 +1
--                 input#bp-sonstiges-10 aria-label="Person 10: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-13 aria-label="Person 13: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 196 -1 +1
--                   input#bp-schw-10 aria-label="Person 10: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-13 aria-label="Person 13: schwanger ab der 13. Woche" [ ]
-@@ 198 -1 +1
--                 button.btn aria-label="Person 10 entfernen"
-+                 button.btn aria-label="Person 13 entfernen"
 @@ 231 -1 +1
 -           input#bs-b-regel data-hilfe="1" data-aus-brief="1" ="1310"
 +           input#bs-b-regel data-hilfe="1" data-aus-brief="1" ="1250"
@@ -1220,52 +1064,52 @@
 -               td
 -                 "Erwachsen"
 -               td
--                 input#bp-alter-11 aria-label="Person 11: Alter" ="36"
+-                 input#bp-alter-2 aria-label="Person 2: Alter" ="36"
 -               td
--                 input#bp-brutto-11 aria-label="Person 11: Lohn brutto" ="1000"
+-                 input#bp-brutto-2 aria-label="Person 2: Lohn brutto" ="1000"
 -               td
--                 input#bp-netto-11 aria-label="Person 11: Lohn netto" ="800"
+-                 input#bp-netto-2 aria-label="Person 2: Lohn netto" ="800"
 -               td
--                 input#bp-sonstiges-11 aria-label="Person 11: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-2 aria-label="Person 2: anderes Einkommen (z. B. Unterhalt, Rente)" =""
 -               td
 -                 label.check
--                   input#bp-schw-11 aria-label="Person 11: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-2 aria-label="Person 2: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 11 entfernen"
+-                 button.btn aria-label="Person 2 entfernen"
 -                   "×"
 -             tr data-rolle="kind" data-hh="1" data-gruppe="u6"
 -               td
 -                 "Kind"
 -               td
--                 input#bp-alter-12 placeholder="0–5" aria-label="Person 12: Alter" =""
+-                 input#bp-alter-3 placeholder="0–5" aria-label="Person 3: Alter" =""
 -               td
--                 input#bp-brutto-12 aria-label="Person 12: Lohn brutto" =""
+-                 input#bp-brutto-3 aria-label="Person 3: Lohn brutto" =""
 -               td
--                 input#bp-netto-12 aria-label="Person 12: Lohn netto" =""
+-                 input#bp-netto-3 aria-label="Person 3: Lohn netto" =""
 -               td
--                 input#bp-sonstiges-12 aria-label="Person 12: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 -               td
 -                 label.check
--                   input#bp-schw-12 aria-label="Person 12: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-3 aria-label="Person 3: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 12 entfernen"
+-                 button.btn aria-label="Person 3 entfernen"
 -                   "×"
 -             tr data-rolle="kind" data-hh="1" data-gruppe="6bis13"
 -               td
 -                 "Kind"
 -               td
--                 input#bp-alter-13 placeholder="6–13" aria-label="Person 13: Alter" =""
+-                 input#bp-alter-4 placeholder="6–13" aria-label="Person 4: Alter" =""
 -               td
--                 input#bp-brutto-13 aria-label="Person 13: Lohn brutto" =""
+-                 input#bp-brutto-4 aria-label="Person 4: Lohn brutto" =""
 -               td
--                 input#bp-netto-13 aria-label="Person 13: Lohn netto" =""
+-                 input#bp-netto-4 aria-label="Person 4: Lohn netto" =""
 -               td
--                 input#bp-sonstiges-13 aria-label="Person 13: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 -               td
 -                 label.check
--                   input#bp-schw-13 aria-label="Person 13: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-4 aria-label="Person 4: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 13 entfernen"
+-                 button.btn aria-label="Person 4 entfernen"
 -                   "×"
 -       p#bs-alter-info.muted.small
 -         "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
@@ -1721,52 +1565,52 @@
 +               td
 +                 "Erwachsen"
 +               td
-+                 input#bp-alter-14 aria-label="Person 14: Alter" ="36"
++                 input#bp-alter-2 aria-label="Person 2: Alter" ="36"
 +               td
-+                 input#bp-brutto-14 aria-label="Person 14: Lohn brutto" ="1000"
++                 input#bp-brutto-2 aria-label="Person 2: Lohn brutto" ="1000"
 +               td
-+                 input#bp-netto-14 aria-label="Person 14: Lohn netto" ="800"
++                 input#bp-netto-2 aria-label="Person 2: Lohn netto" ="800"
 +               td
-+                 input#bp-sonstiges-14 aria-label="Person 14: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-2 aria-label="Person 2: anderes Einkommen (z. B. Unterhalt, Rente)" =""
 +               td
 +                 label.check
-+                   input#bp-schw-14 aria-label="Person 14: schwanger ab der 13. Woche" [ ]
++                   input#bp-schw-2 aria-label="Person 2: schwanger ab der 13. Woche" [ ]
 +               td
-+                 button.btn aria-label="Person 14 entfernen"
++                 button.btn aria-label="Person 2 entfernen"
 +                   "×"
 +             tr data-rolle="kind" data-hh="1" data-gruppe="u6"
 +               td
 +                 "Kind"
 +               td
-+                 input#bp-alter-15 placeholder="0–5" aria-label="Person 15: Alter" =""
++                 input#bp-alter-3 placeholder="0–5" aria-label="Person 3: Alter" =""
 +               td
-+                 input#bp-brutto-15 aria-label="Person 15: Lohn brutto" =""
++                 input#bp-brutto-3 aria-label="Person 3: Lohn brutto" =""
 +               td
-+                 input#bp-netto-15 aria-label="Person 15: Lohn netto" =""
++                 input#bp-netto-3 aria-label="Person 3: Lohn netto" =""
 +               td
-+                 input#bp-sonstiges-15 aria-label="Person 15: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 +               td
 +                 label.check
-+                   input#bp-schw-15 aria-label="Person 15: schwanger ab der 13. Woche" [ ]
++                   input#bp-schw-3 aria-label="Person 3: schwanger ab der 13. Woche" [ ]
 +               td
-+                 button.btn aria-label="Person 15 entfernen"
++                 button.btn aria-label="Person 3 entfernen"
 +                   "×"
 +             tr data-rolle="kind" data-hh="1" data-gruppe="6bis13"
 +               td
 +                 "Kind"
 +               td
-+                 input#bp-alter-16 placeholder="6–13" aria-label="Person 16: Alter" =""
++                 input#bp-alter-4 placeholder="6–13" aria-label="Person 4: Alter" =""
 +               td
-+                 input#bp-brutto-16 aria-label="Person 16: Lohn brutto" =""
++                 input#bp-brutto-4 aria-label="Person 4: Lohn brutto" =""
 +               td
-+                 input#bp-netto-16 aria-label="Person 16: Lohn netto" =""
++                 input#bp-netto-4 aria-label="Person 4: Lohn netto" =""
 +               td
-+                 input#bp-sonstiges-16 aria-label="Person 16: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 +               td
 +                 label.check
-+                   input#bp-schw-16 aria-label="Person 16: schwanger ab der 13. Woche" [ ]
++                   input#bp-schw-4 aria-label="Person 4: schwanger ab der 13. Woche" [ ]
 +               td
-+                 button.btn aria-label="Person 16 entfernen"
++                 button.btn aria-label="Person 4 entfernen"
 +                   "×"
 +       p#bs-alter-info.muted.small
 +         "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
@@ -2221,52 +2065,52 @@
 -               td
 -                 "Erwachsen"
 -               td
--                 input#bp-alter-14 aria-label="Person 14: Alter" ="36"
+-                 input#bp-alter-2 aria-label="Person 2: Alter" ="36"
 -               td
--                 input#bp-brutto-14 aria-label="Person 14: Lohn brutto" ="1000"
+-                 input#bp-brutto-2 aria-label="Person 2: Lohn brutto" ="1000"
 -               td
--                 input#bp-netto-14 aria-label="Person 14: Lohn netto" ="800"
+-                 input#bp-netto-2 aria-label="Person 2: Lohn netto" ="800"
 -               td
--                 input#bp-sonstiges-14 aria-label="Person 14: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-2 aria-label="Person 2: anderes Einkommen (z. B. Unterhalt, Rente)" =""
 -               td
 -                 label.check
--                   input#bp-schw-14 aria-label="Person 14: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-2 aria-label="Person 2: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 14 entfernen"
+-                 button.btn aria-label="Person 2 entfernen"
 -                   "×"
 -             tr data-rolle="kind" data-hh="1" data-gruppe="u6"
 -               td
 -                 "Kind"
 -               td
--                 input#bp-alter-15 placeholder="0–5" aria-label="Person 15: Alter" =""
+-                 input#bp-alter-3 placeholder="0–5" aria-label="Person 3: Alter" =""
 -               td
--                 input#bp-brutto-15 aria-label="Person 15: Lohn brutto" =""
+-                 input#bp-brutto-3 aria-label="Person 3: Lohn brutto" =""
 -               td
--                 input#bp-netto-15 aria-label="Person 15: Lohn netto" =""
+-                 input#bp-netto-3 aria-label="Person 3: Lohn netto" =""
 -               td
--                 input#bp-sonstiges-15 aria-label="Person 15: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 -               td
 -                 label.check
--                   input#bp-schw-15 aria-label="Person 15: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-3 aria-label="Person 3: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 15 entfernen"
+-                 button.btn aria-label="Person 3 entfernen"
 -                   "×"
 -             tr data-rolle="kind" data-hh="1" data-gruppe="6bis13"
 -               td
 -                 "Kind"
 -               td
--                 input#bp-alter-16 placeholder="6–13" aria-label="Person 16: Alter" =""
+-                 input#bp-alter-4 placeholder="6–13" aria-label="Person 4: Alter" =""
 -               td
--                 input#bp-brutto-16 aria-label="Person 16: Lohn brutto" =""
+-                 input#bp-brutto-4 aria-label="Person 4: Lohn brutto" =""
 -               td
--                 input#bp-netto-16 aria-label="Person 16: Lohn netto" =""
+-                 input#bp-netto-4 aria-label="Person 4: Lohn netto" =""
 -               td
--                 input#bp-sonstiges-16 aria-label="Person 16: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 -               td
 -                 label.check
--                   input#bp-schw-16 aria-label="Person 16: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-4 aria-label="Person 4: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 16 entfernen"
+-                 button.btn aria-label="Person 4 entfernen"
 -                   "×"
 -       p#bs-alter-info.muted.small
 -         "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
@@ -7165,6 +7009,12 @@
 -       "Diese Werte hat SoLo aus dem Brief gelesen. Bitte vergleiche sie mit dem Brief."
 -     div#bs-erk-fehlt.pp-erk-fehlt [versteckt]
 +   div#bs-erk.pp-erk-hinweis [versteckt]
+@@ 178 -1 +1
+-                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
+@@ 195 -1 +1
+-                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 @@ 233 -6 +1
 -           input#bs-b-regel.pp-erkannt data-hilfe="1" data-aus-brief="1" ="1310"
 -           p#bs-b-regel-hk.pp-hk.small
@@ -7403,60 +7253,6 @@
 @@ 72 -1 +1
 -             p#friMerkenT1.muted.small
 +             p#friMerkenT2.muted.small
-@@ 150 -1 +1
--                 input#bp-alter-2 aria-label="Person 2: Alter" ="36"
-+                 input#bp-alter-5 aria-label="Person 5: Alter" ="36"
-@@ 152 -1 +1
--                 input#bp-brutto-2 aria-label="Person 2: Lohn brutto" ="1000"
-+                 input#bp-brutto-5 aria-label="Person 5: Lohn brutto" ="1000"
-@@ 154 -1 +1
--                 input#bp-netto-2 aria-label="Person 2: Lohn netto" ="800"
-+                 input#bp-netto-5 aria-label="Person 5: Lohn netto" ="800"
-@@ 156 -1 +1
--                 input#bp-sonstiges-2 aria-label="Person 2: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-5 aria-label="Person 5: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 159 -1 +1
--                   input#bp-schw-2 aria-label="Person 2: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-5 aria-label="Person 5: schwanger ab der 13. Woche" [ ]
-@@ 161 -1 +1
--                 button.btn aria-label="Person 2 entfernen"
-+                 button.btn aria-label="Person 5 entfernen"
-@@ 167 -1 +1
--                 input#bp-alter-3 placeholder="0–5" aria-label="Person 3: Alter" =""
-+                 input#bp-alter-6 placeholder="0–5" aria-label="Person 6: Alter" =""
-@@ 169 -1 +1
--                 input#bp-brutto-3 aria-label="Person 3: Lohn brutto" =""
-+                 input#bp-brutto-6 aria-label="Person 6: Lohn brutto" =""
-@@ 171 -1 +1
--                 input#bp-netto-3 aria-label="Person 3: Lohn netto" =""
-+                 input#bp-netto-6 aria-label="Person 6: Lohn netto" =""
-@@ 173 -1 +1
--                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-6 aria-label="Person 6: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 176 -1 +1
--                   input#bp-schw-3 aria-label="Person 3: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-6 aria-label="Person 6: schwanger ab der 13. Woche" [ ]
-@@ 178 -1 +1
--                 button.btn aria-label="Person 3 entfernen"
-+                 button.btn aria-label="Person 6 entfernen"
-@@ 184 -1 +1
--                 input#bp-alter-4 placeholder="6–13" aria-label="Person 4: Alter" =""
-+                 input#bp-alter-7 placeholder="6–13" aria-label="Person 7: Alter" =""
-@@ 186 -1 +1
--                 input#bp-brutto-4 aria-label="Person 4: Lohn brutto" =""
-+                 input#bp-brutto-7 aria-label="Person 7: Lohn brutto" =""
-@@ 188 -1 +1
--                 input#bp-netto-4 aria-label="Person 4: Lohn netto" =""
-+                 input#bp-netto-7 aria-label="Person 7: Lohn netto" =""
-@@ 190 -1 +1
--                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-7 aria-label="Person 7: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 193 -1 +1
--                   input#bp-schw-4 aria-label="Person 4: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-7 aria-label="Person 7: schwanger ab der 13. Woche" [ ]
-@@ 195 -1 +1
--                 button.btn aria-label="Person 4 entfernen"
-+                 button.btn aria-label="Person 7 entfernen"
 @@ 264 -1 +1
 -           input#bs-b-kdu data-hilfe="1" data-aus-brief="1" ="850"
 +           input#bs-b-kdu data-hilfe="1" data-aus-brief="1" ="750"
@@ -7589,60 +7385,6 @@
 @@ 72 -1 +1
 -             p#friMerkenT2.muted.small
 +             p#friMerkenT3.muted.small
-@@ 150 -1 +1
--                 input#bp-alter-5 aria-label="Person 5: Alter" ="36"
-+                 input#bp-alter-8 aria-label="Person 8: Alter" ="36"
-@@ 152 -1 +1
--                 input#bp-brutto-5 aria-label="Person 5: Lohn brutto" ="1000"
-+                 input#bp-brutto-8 aria-label="Person 8: Lohn brutto" ="1000"
-@@ 154 -1 +1
--                 input#bp-netto-5 aria-label="Person 5: Lohn netto" ="800"
-+                 input#bp-netto-8 aria-label="Person 8: Lohn netto" ="800"
-@@ 156 -1 +1
--                 input#bp-sonstiges-5 aria-label="Person 5: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-8 aria-label="Person 8: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 159 -1 +1
--                   input#bp-schw-5 aria-label="Person 5: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-8 aria-label="Person 8: schwanger ab der 13. Woche" [ ]
-@@ 161 -1 +1
--                 button.btn aria-label="Person 5 entfernen"
-+                 button.btn aria-label="Person 8 entfernen"
-@@ 167 -1 +1
--                 input#bp-alter-6 placeholder="0–5" aria-label="Person 6: Alter" =""
-+                 input#bp-alter-9 placeholder="0–5" aria-label="Person 9: Alter" =""
-@@ 169 -1 +1
--                 input#bp-brutto-6 aria-label="Person 6: Lohn brutto" =""
-+                 input#bp-brutto-9 aria-label="Person 9: Lohn brutto" =""
-@@ 171 -1 +1
--                 input#bp-netto-6 aria-label="Person 6: Lohn netto" =""
-+                 input#bp-netto-9 aria-label="Person 9: Lohn netto" =""
-@@ 173 -1 +1
--                 input#bp-sonstiges-6 aria-label="Person 6: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-9 aria-label="Person 9: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 176 -1 +1
--                   input#bp-schw-6 aria-label="Person 6: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-9 aria-label="Person 9: schwanger ab der 13. Woche" [ ]
-@@ 178 -1 +1
--                 button.btn aria-label="Person 6 entfernen"
-+                 button.btn aria-label="Person 9 entfernen"
-@@ 184 -1 +1
--                 input#bp-alter-7 placeholder="6–13" aria-label="Person 7: Alter" =""
-+                 input#bp-alter-10 placeholder="6–13" aria-label="Person 10: Alter" =""
-@@ 186 -1 +1
--                 input#bp-brutto-7 aria-label="Person 7: Lohn brutto" =""
-+                 input#bp-brutto-10 aria-label="Person 10: Lohn brutto" =""
-@@ 188 -1 +1
--                 input#bp-netto-7 aria-label="Person 7: Lohn netto" =""
-+                 input#bp-netto-10 aria-label="Person 10: Lohn netto" =""
-@@ 190 -1 +1
--                 input#bp-sonstiges-7 aria-label="Person 7: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-10 aria-label="Person 10: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 193 -1 +1
--                   input#bp-schw-7 aria-label="Person 7: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-10 aria-label="Person 10: schwanger ab der 13. Woche" [ ]
-@@ 195 -1 +1
--                 button.btn aria-label="Person 7 entfernen"
-+                 button.btn aria-label="Person 10 entfernen"
 @@ 264 -1 +1
 -           input#bs-b-kdu data-hilfe="1" data-aus-brief="1" ="750"
 +           input#bs-b-kdu data-hilfe="1" data-aus-brief="1" ="850"
@@ -7810,60 +7552,6 @@
 @@ 72 -1 +1
 -             p#friMerkenT3.muted.small
 +             p#friMerkenT4.muted.small
-@@ 150 -1 +1
--                 input#bp-alter-8 aria-label="Person 8: Alter" ="36"
-+                 input#bp-alter-11 aria-label="Person 11: Alter" ="36"
-@@ 152 -1 +1
--                 input#bp-brutto-8 aria-label="Person 8: Lohn brutto" ="1000"
-+                 input#bp-brutto-11 aria-label="Person 11: Lohn brutto" ="1000"
-@@ 154 -1 +1
--                 input#bp-netto-8 aria-label="Person 8: Lohn netto" ="800"
-+                 input#bp-netto-11 aria-label="Person 11: Lohn netto" ="800"
-@@ 156 -1 +1
--                 input#bp-sonstiges-8 aria-label="Person 8: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-11 aria-label="Person 11: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 159 -1 +1
--                   input#bp-schw-8 aria-label="Person 8: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-11 aria-label="Person 11: schwanger ab der 13. Woche" [ ]
-@@ 161 -1 +1
--                 button.btn aria-label="Person 8 entfernen"
-+                 button.btn aria-label="Person 11 entfernen"
-@@ 167 -1 +1
--                 input#bp-alter-9 placeholder="0–5" aria-label="Person 9: Alter" =""
-+                 input#bp-alter-12 placeholder="0–5" aria-label="Person 12: Alter" =""
-@@ 169 -1 +1
--                 input#bp-brutto-9 aria-label="Person 9: Lohn brutto" =""
-+                 input#bp-brutto-12 aria-label="Person 12: Lohn brutto" =""
-@@ 171 -1 +1
--                 input#bp-netto-9 aria-label="Person 9: Lohn netto" =""
-+                 input#bp-netto-12 aria-label="Person 12: Lohn netto" =""
-@@ 173 -1 +1
--                 input#bp-sonstiges-9 aria-label="Person 9: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-12 aria-label="Person 12: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 176 -1 +1
--                   input#bp-schw-9 aria-label="Person 9: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-12 aria-label="Person 12: schwanger ab der 13. Woche" [ ]
-@@ 178 -1 +1
--                 button.btn aria-label="Person 9 entfernen"
-+                 button.btn aria-label="Person 12 entfernen"
-@@ 184 -1 +1
--                 input#bp-alter-10 placeholder="6–13" aria-label="Person 10: Alter" =""
-+                 input#bp-alter-13 placeholder="6–13" aria-label="Person 13: Alter" =""
-@@ 186 -1 +1
--                 input#bp-brutto-10 aria-label="Person 10: Lohn brutto" =""
-+                 input#bp-brutto-13 aria-label="Person 13: Lohn brutto" =""
-@@ 188 -1 +1
--                 input#bp-netto-10 aria-label="Person 10: Lohn netto" =""
-+                 input#bp-netto-13 aria-label="Person 13: Lohn netto" =""
-@@ 190 -1 +1
--                 input#bp-sonstiges-10 aria-label="Person 10: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-+                 input#bp-sonstiges-13 aria-label="Person 13: anderes Einkommen (z. B. Unterhalt, Rente)" =""
-@@ 193 -1 +1
--                   input#bp-schw-10 aria-label="Person 10: schwanger ab der 13. Woche" [ ]
-+                   input#bp-schw-13 aria-label="Person 13: schwanger ab der 13. Woche" [ ]
-@@ 195 -1 +1
--                 button.btn aria-label="Person 10 entfernen"
-+                 button.btn aria-label="Person 13 entfernen"
 @@ 228 -1 +1
 -           input#bs-b-regel data-hilfe="1" data-aus-brief="1" ="1310"
 +           input#bs-b-regel data-hilfe="1" data-aus-brief="1" ="1250"
@@ -8134,52 +7822,52 @@
 -               td
 -                 "Erwachsen"
 -               td
--                 input#bp-alter-11 aria-label="Person 11: Alter" ="36"
+-                 input#bp-alter-2 aria-label="Person 2: Alter" ="36"
 -               td
--                 input#bp-brutto-11 aria-label="Person 11: Lohn brutto" ="1000"
+-                 input#bp-brutto-2 aria-label="Person 2: Lohn brutto" ="1000"
 -               td
--                 input#bp-netto-11 aria-label="Person 11: Lohn netto" ="800"
+-                 input#bp-netto-2 aria-label="Person 2: Lohn netto" ="800"
 -               td
--                 input#bp-sonstiges-11 aria-label="Person 11: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-2 aria-label="Person 2: anderes Einkommen (z. B. Unterhalt, Rente)" =""
 -               td
 -                 label.check
--                   input#bp-schw-11 aria-label="Person 11: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-2 aria-label="Person 2: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 11 entfernen"
+-                 button.btn aria-label="Person 2 entfernen"
 -                   "×"
 -             tr data-rolle="kind" data-hh="1" data-gruppe="u6"
 -               td
 -                 "Kind"
 -               td
--                 input#bp-alter-12 placeholder="0–5" aria-label="Person 12: Alter" =""
+-                 input#bp-alter-3 placeholder="0–5" aria-label="Person 3: Alter" =""
 -               td
--                 input#bp-brutto-12 aria-label="Person 12: Lohn brutto" =""
+-                 input#bp-brutto-3 aria-label="Person 3: Lohn brutto" =""
 -               td
--                 input#bp-netto-12 aria-label="Person 12: Lohn netto" =""
+-                 input#bp-netto-3 aria-label="Person 3: Lohn netto" =""
 -               td
--                 input#bp-sonstiges-12 aria-label="Person 12: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 -               td
 -                 label.check
--                   input#bp-schw-12 aria-label="Person 12: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-3 aria-label="Person 3: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 12 entfernen"
+-                 button.btn aria-label="Person 3 entfernen"
 -                   "×"
 -             tr data-rolle="kind" data-hh="1" data-gruppe="6bis13"
 -               td
 -                 "Kind"
 -               td
--                 input#bp-alter-13 placeholder="6–13" aria-label="Person 13: Alter" =""
+-                 input#bp-alter-4 placeholder="6–13" aria-label="Person 4: Alter" =""
 -               td
--                 input#bp-brutto-13 aria-label="Person 13: Lohn brutto" =""
+-                 input#bp-brutto-4 aria-label="Person 4: Lohn brutto" =""
 -               td
--                 input#bp-netto-13 aria-label="Person 13: Lohn netto" =""
+-                 input#bp-netto-4 aria-label="Person 4: Lohn netto" =""
 -               td
--                 input#bp-sonstiges-13 aria-label="Person 13: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 -               td
 -                 label.check
--                   input#bp-schw-13 aria-label="Person 13: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-4 aria-label="Person 4: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 13 entfernen"
+-                 button.btn aria-label="Person 4 entfernen"
 -                   "×"
 -       p#bs-alter-info.muted.small
 -         "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
@@ -8913,52 +8601,52 @@
 +               td
 +                 "Erwachsen"
 +               td
-+                 input#bp-alter-14 aria-label="Person 14: Alter" ="36"
++                 input#bp-alter-2 aria-label="Person 2: Alter" ="36"
 +               td
-+                 input#bp-brutto-14 aria-label="Person 14: Lohn brutto" ="1000"
++                 input#bp-brutto-2 aria-label="Person 2: Lohn brutto" ="1000"
 +               td
-+                 input#bp-netto-14 aria-label="Person 14: Lohn netto" ="800"
++                 input#bp-netto-2 aria-label="Person 2: Lohn netto" ="800"
 +               td
-+                 input#bp-sonstiges-14 aria-label="Person 14: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-2 aria-label="Person 2: anderes Einkommen (z. B. Unterhalt, Rente)" =""
 +               td
 +                 label.check
-+                   input#bp-schw-14 aria-label="Person 14: schwanger ab der 13. Woche" [ ]
++                   input#bp-schw-2 aria-label="Person 2: schwanger ab der 13. Woche" [ ]
 +               td
-+                 button.btn aria-label="Person 14 entfernen"
++                 button.btn aria-label="Person 2 entfernen"
 +                   "×"
 +             tr data-rolle="kind" data-hh="1" data-gruppe="u6"
 +               td
 +                 "Kind"
 +               td
-+                 input#bp-alter-15 placeholder="0–5" aria-label="Person 15: Alter" =""
++                 input#bp-alter-3 placeholder="0–5" aria-label="Person 3: Alter" =""
 +               td
-+                 input#bp-brutto-15 aria-label="Person 15: Lohn brutto" =""
++                 input#bp-brutto-3 aria-label="Person 3: Lohn brutto" =""
 +               td
-+                 input#bp-netto-15 aria-label="Person 15: Lohn netto" =""
++                 input#bp-netto-3 aria-label="Person 3: Lohn netto" =""
 +               td
-+                 input#bp-sonstiges-15 aria-label="Person 15: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 +               td
 +                 label.check
-+                   input#bp-schw-15 aria-label="Person 15: schwanger ab der 13. Woche" [ ]
++                   input#bp-schw-3 aria-label="Person 3: schwanger ab der 13. Woche" [ ]
 +               td
-+                 button.btn aria-label="Person 15 entfernen"
++                 button.btn aria-label="Person 3 entfernen"
 +                   "×"
 +             tr data-rolle="kind" data-hh="1" data-gruppe="6bis13"
 +               td
 +                 "Kind"
 +               td
-+                 input#bp-alter-16 placeholder="6–13" aria-label="Person 16: Alter" =""
++                 input#bp-alter-4 placeholder="6–13" aria-label="Person 4: Alter" =""
 +               td
-+                 input#bp-brutto-16 aria-label="Person 16: Lohn brutto" =""
++                 input#bp-brutto-4 aria-label="Person 4: Lohn brutto" =""
 +               td
-+                 input#bp-netto-16 aria-label="Person 16: Lohn netto" =""
++                 input#bp-netto-4 aria-label="Person 4: Lohn netto" =""
 +               td
-+                 input#bp-sonstiges-16 aria-label="Person 16: anderes Einkommen (z. B. Unterhalt, Rente)" =""
++                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 +               td
 +                 label.check
-+                   input#bp-schw-16 aria-label="Person 16: schwanger ab der 13. Woche" [ ]
++                   input#bp-schw-4 aria-label="Person 4: schwanger ab der 13. Woche" [ ]
 +               td
-+                 button.btn aria-label="Person 16 entfernen"
++                 button.btn aria-label="Person 4 entfernen"
 +                   "×"
 +       p#bs-alter-info.muted.small
 +         "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
@@ -9627,52 +9315,52 @@
 -               td
 -                 "Erwachsen"
 -               td
--                 input#bp-alter-14 aria-label="Person 14: Alter" ="36"
+-                 input#bp-alter-2 aria-label="Person 2: Alter" ="36"
 -               td
--                 input#bp-brutto-14 aria-label="Person 14: Lohn brutto" ="1000"
+-                 input#bp-brutto-2 aria-label="Person 2: Lohn brutto" ="1000"
 -               td
--                 input#bp-netto-14 aria-label="Person 14: Lohn netto" ="800"
+-                 input#bp-netto-2 aria-label="Person 2: Lohn netto" ="800"
 -               td
--                 input#bp-sonstiges-14 aria-label="Person 14: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-2 aria-label="Person 2: anderes Einkommen (z. B. Unterhalt, Rente)" =""
 -               td
 -                 label.check
--                   input#bp-schw-14 aria-label="Person 14: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-2 aria-label="Person 2: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 14 entfernen"
+-                 button.btn aria-label="Person 2 entfernen"
 -                   "×"
 -             tr data-rolle="kind" data-hh="1" data-gruppe="u6"
 -               td
 -                 "Kind"
 -               td
--                 input#bp-alter-15 placeholder="0–5" aria-label="Person 15: Alter" =""
+-                 input#bp-alter-3 placeholder="0–5" aria-label="Person 3: Alter" =""
 -               td
--                 input#bp-brutto-15 aria-label="Person 15: Lohn brutto" =""
+-                 input#bp-brutto-3 aria-label="Person 3: Lohn brutto" =""
 -               td
--                 input#bp-netto-15 aria-label="Person 15: Lohn netto" =""
+-                 input#bp-netto-3 aria-label="Person 3: Lohn netto" =""
 -               td
--                 input#bp-sonstiges-15 aria-label="Person 15: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-3 aria-label="Person 3: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 -               td
 -                 label.check
--                   input#bp-schw-15 aria-label="Person 15: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-3 aria-label="Person 3: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 15 entfernen"
+-                 button.btn aria-label="Person 3 entfernen"
 -                   "×"
 -             tr data-rolle="kind" data-hh="1" data-gruppe="6bis13"
 -               td
 -                 "Kind"
 -               td
--                 input#bp-alter-16 placeholder="6–13" aria-label="Person 16: Alter" =""
+-                 input#bp-alter-4 placeholder="6–13" aria-label="Person 4: Alter" =""
 -               td
--                 input#bp-brutto-16 aria-label="Person 16: Lohn brutto" =""
+-                 input#bp-brutto-4 aria-label="Person 4: Lohn brutto" =""
 -               td
--                 input#bp-netto-16 aria-label="Person 16: Lohn netto" =""
+-                 input#bp-netto-4 aria-label="Person 4: Lohn netto" =""
 -               td
--                 input#bp-sonstiges-16 aria-label="Person 16: anderes Einkommen (z. B. Unterhalt, Rente)" =""
+-                 input#bp-sonstiges-4 aria-label="Person 4: anderes Einkommen (z. B. Unterhalt, Rente)" ="0"
 -               td
 -                 label.check
--                   input#bp-schw-16 aria-label="Person 16: schwanger ab der 13. Woche" [ ]
+-                   input#bp-schw-4 aria-label="Person 4: schwanger ab der 13. Woche" [ ]
 -               td
--                 button.btn aria-label="Person 16 entfernen"
+-                 button.btn aria-label="Person 4 entfernen"
 -                   "×"
 -       p#bs-alter-info.muted.small
 -         "Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung."
@@ -17922,9 +17610,11 @@
 @@ 254 -1 +1
 -         "Im Bescheid: 355,00 €"
 +         "Im Bescheid: 500,00 €"
-@@ 257 -2 +0
+@@ 257 -2 +2
 -     p.note.pb-eigen data-t="pb.eigen.t"
 -       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
++         span.pb-frage.small data-t="pb.frage.uvg"
++           "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 @@ 290 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
@@ -17959,12 +17649,12 @@
 === privat Muster fk-merkblatt-beispiel.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 231 -0 +1
+@@ 233 -0 +1
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst."
-@@ 233 -1 +1
+@@ 235 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom …\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 235 -2 +11
+@@ 237 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -18180,13 +17870,15 @@
 +     p
 +       "Ein Inkassobüro ist kein Amt und kein Gericht. Zahle nicht sofort. Prüfe zuerst ruhig:"
 +     ul
-@@ 179 -18 +7
+@@ 179 -20 +7
 -         strong
 -           "Wohngeld im Monat"
 -         br
 -         "Im Bescheid: 500,00 €"
 -         "·"
 -         "Allgemeine Rechnung: 681,00 €"
+-         span.pb-frage.small data-t="pb.frage.uvg"
+-           "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 -     div.btns
 -       button#wg-ber-mach.btn.primary
 -         "Liste für die Beratung"
@@ -18206,7 +17898,7 @@
 +         "Unbekannter Absender oder fremdes Konto? Dann kann es Betrug sein. Frag nach, bevor du zahlst."
 +     p
 +       "Stimmt die Forderung nicht, schreib das dem Inkassobüro. Bei Fragen hilft eine Schuldnerberatung."
-@@ 199 -50 +19
+@@ 201 -50 +19
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -21735,22 +21427,19 @@
 -       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
 @@ 220 -1 +1
 -         "Abweichung gefunden, bitte prüfen"
-+         "Vermutlich 181,00 € Wohngeld im Monat zu wenig"
-@@ 226 -48 +0
++         "Keine Abweichung zu deinen Lasten gefunden"
+@@ 226 -1 +1
 -           "Personen im Haushalt"
--         span.pill.pruefen
--           "bitte prüfen"
--       p
++           "Wohngeld im Monat"
+@@ 230 -3 +1
 -         "Im Bescheid: 2 · Deine Angabe: 3"
 -       p.small
 -         "Im Bescheid sind 2 Personen berücksichtigt. Im Haushalt leben 3 Personen (§§ 5, 6 WoGG)."
--       p.muted.small
++         "Im Bescheid: 500,00 € · Nach SoLo: 681,00 €"
+@@ 234 -1 +1
 -         "§§ 5 bis 7 WoGG"
--       div.note.pp-fragen
--         strong
--           "Für die Beratung prüfen (steht nicht im Widerspruch):"
--         ul
--           li
++         "§ 19 WoGG"
+@@ 240 -43 +1
 -             "Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG)."
 -     div.abw.opt
 -       div.abw-kopf
@@ -21785,17 +21474,16 @@
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
-@@ 275 -2 +2
+-           "Wohngeld im Monat"
 -         span.pill.pruefen
 -           "bitte prüfen"
-+         span.pill.zuWenig
-+           "zu deinen Lasten"
-@@ 278 -1 +1
+-       p
 -         "Im Bescheid: 355,00 € · Nach SoLo: 681,00 €"
-+         "Im Bescheid: 500,00 € · Nach SoLo: 681,00 €"
-@@ 281 -2 +0
+-       p.muted.small
+-         "§ 19 WoGG"
 -     p.small
 -       "Passt: Rechnung mit den Zahlen des Bescheids."
++             "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann oben als Einkommen des Kindes eintragen (0, wenn nichts kommt)."
 @@ 301 -60 +0
 -                 "Personen im Haushalt"
 -                 span.amt.muted.small
@@ -21860,11 +21548,6 @@
 @@ 367 -1 +1
 -                 "355,00 €"
 +                 "500,00 €"
-@@ 369 -2 +2
--                 span.pill.pruefen
--                   "bitte prüfen"
-+                 span.pill.zuWenig
-+                   "zu deinen Lasten"
 @@ 395 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
@@ -21905,12 +21588,12 @@
 === profi Muster fk-merkblatt-beispiel.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 256 -0 +1
+@@ 262 -0 +1
 +       "SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung. Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst."
-@@ 258 -1 +1
+@@ 264 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom …\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 260 -2 +11
+@@ 266 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -22097,25 +21780,31 @@
 @@ 173 -1 +1
 -       "Ergebnis"
 +       "Gelber Brief vom Amtsgericht: Mahnbescheid"
-@@ 175 -14 +3
+@@ 175 -20 +3
 -       span.big
--         "Vermutlich 181,00 € Wohngeld im Monat zu wenig"
+-         "Keine Abweichung zu deinen Lasten gefunden"
 -     p.small
 -       "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 608,00 €, Wohngeld 681,00 €."
 -     div.abw.opt
 -       div.abw-kopf
 -         strong
 -           "Wohngeld im Monat"
--         span.pill.zuWenig
--           "zu deinen Lasten"
+-         span.pill.pruefen
+-           "bitte prüfen"
 -       p
 -         "Im Bescheid: 500,00 € · Nach SoLo: 681,00 €"
 -       p.muted.small
 -         "§ 19 WoGG"
+-       div.note.pp-fragen
+-         strong
+-           "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-         ul
+-           li
+-             "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann oben als Einkommen des Kindes eintragen (0, wenn nichts kommt)."
 +       strong
 +         "Wenn die Forderung nicht oder nicht ganz stimmt: Widerspruch innerhalb von 2 Wochen ab Zustellung."
 +       "Den Widerspruch schickst du an das Gericht, das den Mahnbescheid geschickt hat. Nimm das beigefügte Formular."
-@@ 191 -31 +14
+@@ 197 -31 +14
 -         "Alle Posten im Vergleich"
 -       div.tablewrap role="region" aria-label="Vergleich Wohngeld" tabindex="0"
 -         table
@@ -22140,8 +21829,8 @@
 -               td.z
 -                 "500,00 €"
 -               td
--                 span.pill.zuWenig
--                   "zu deinen Lasten"
+-                 span.pill.pruefen
+-                   "bitte prüfen"
 -     p.muted.small
 -       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
@@ -22161,7 +21850,7 @@
 +           "Stimmt die Forderung, zahle sie in dieser Frist oder frage eine Schuldnerberatung."
 +       p.muted.small
 +         "Quelle: Zivilprozessordnung § 692 Abs. 1 Nr. 2 bis 5, § 694, § 700 Abs. 1 mit § 339 Abs. 1, § 180 (gesetze-im-internet.de, abgerufen am 20.11.2026)."
-@@ 224 -50 +33
+@@ 230 -50 +33
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -23391,7 +23080,7 @@
 === elterngeld vor unbekannt basis, Bescheid 120 € ⟦eg⟧
 === elterngeld vor unbekannt basis, Bescheid 270 € ⟦eg⟧
 === elterngeld vor unbekannt basis, Bescheid 400 € ⟦eg⟧
-@@ 7 -1 +17
+@@ 7 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +     strong
 +       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -23403,6 +23092,8 @@
 +       "Im Bescheid: 400,00 €"
 +       "·"
 +       "Allgemeine Rechnung: 270,00 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +     li
 +       strong
 +         "Zahlbetrag im Monat"
@@ -23410,6 +23101,8 @@
 +       "Im Bescheid: 1.444,68 €"
 +       "·"
 +       "Allgemeine Rechnung: 1.574,68 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 @@ 9 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
@@ -23420,11 +23113,16 @@
 @@ 14 -1 +1
 -       "Im Bescheid: 400,00 €"
 +       "Im Bescheid: 0,00 €"
-@@ 21 -1 +1
+@@ 17 -2 +0
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
+@@ 23 -1 +1
 -       "Im Bescheid: 1.444,68 €"
 +       "Im Bescheid: 1.844,68 €"
-@@ 23 -1 +1
+@@ 25 -3 +1
 -       "Allgemeine Rechnung: 1.574,68 €"
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +       "Allgemeine Rechnung: 1.624,68 €"
 === elterngeld vor 0 basis, Bescheid 120 € ⟦eg⟧
 @@ 12 -1 +1
@@ -23457,7 +23155,7 @@
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
 === elterngeld vor 0 basis, Bescheid 400 € ⟦eg⟧
-@@ 5 -1 +17
+@@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +     strong
 +       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -23469,6 +23167,8 @@
 +       "Im Bescheid: 400,00 €"
 +       "·"
 +       "Allgemeine Rechnung: 270,00 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +     li
 +       strong
 +         "Zahlbetrag im Monat"
@@ -23476,11 +23176,13 @@
 +       "Im Bescheid: 1.444,68 €"
 +       "·"
 +       "Allgemeine Rechnung: 1.574,68 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
 === elterngeld vor 1200 basis, Bescheid 0 € ⟦eg⟧
-@@ 5 -17 +1
+@@ 5 -21 +1
 -     strong
 -       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 -   ul.pb-liste
@@ -23491,6 +23193,8 @@
 -       "Im Bescheid: 400,00 €"
 -       "·"
 -       "Allgemeine Rechnung: 270,00 €"
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 -     li
 -       strong
 -         "Zahlbetrag im Monat"
@@ -23498,12 +23202,14 @@
 -       "Im Bescheid: 1.444,68 €"
 -       "·"
 -       "Allgemeine Rechnung: 1.574,68 €"
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
-@@ 23 -2 +0
+@@ 27 -2 +0
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
 === elterngeld vor 1200 basis, Bescheid 120 € ⟦eg⟧
-@@ 5 -1 +17
+@@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +     strong
 +       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -23515,6 +23221,8 @@
 +       "Im Bescheid: 120,00 €"
 +       "·"
 +       "Allgemeine Rechnung: 0,00 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +     li
 +       strong
 +         "Zahlbetrag im Monat"
@@ -23522,6 +23230,8 @@
 +       "Im Bescheid: 1.724,68 €"
 +       "·"
 +       "Allgemeine Rechnung: 1.844,68 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
@@ -23529,28 +23239,32 @@
 @@ 12 -1 +1
 -       "Im Bescheid: 120,00 €"
 +       "Im Bescheid: 270,00 €"
-@@ 19 -1 +1
+@@ 21 -1 +1
 -       "Im Bescheid: 1.724,68 €"
 +       "Im Bescheid: 1.574,68 €"
 === elterngeld vor 1200 basis, Bescheid 400 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 270,00 €"
 +       "Im Bescheid: 400,00 €"
-@@ 19 -1 +1
+@@ 21 -1 +1
 -       "Im Bescheid: 1.574,68 €"
 +       "Im Bescheid: 1.444,68 €"
 === elterngeld vor 1200 plus, Bescheid 0 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 400,00 €"
 +       "Im Bescheid: 0,00 €"
-@@ 14 -1 +1
+@@ 14 -3 +1
 -       "Allgemeine Rechnung: 0,00 €"
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +       "Allgemeine Rechnung: 120,00 €"
-@@ 19 -1 +1
+@@ 21 -1 +1
 -       "Im Bescheid: 1.444,68 €"
 +       "Im Bescheid: 1.844,68 €"
-@@ 21 -1 +1
+@@ 23 -3 +1
 -       "Allgemeine Rechnung: 1.844,68 €"
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +       "Allgemeine Rechnung: 1.774,68 €"
 === elterngeld vor 1200 plus, Bescheid 120 € ⟦eg⟧
 @@ 5 -17 +1
@@ -23576,7 +23290,7 @@
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
 === elterngeld vor 1200 plus, Bescheid 270 € ⟦eg⟧
-@@ 5 -1 +17
+@@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +     strong
 +       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -23588,6 +23302,8 @@
 +       "Im Bescheid: 270,00 €"
 +       "·"
 +       "Allgemeine Rechnung: 120,00 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +     li
 +       strong
 +         "Zahlbetrag im Monat"
@@ -23595,6 +23311,8 @@
 +       "Im Bescheid: 1.574,68 €"
 +       "·"
 +       "Allgemeine Rechnung: 1.724,68 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
@@ -23602,18 +23320,23 @@
 @@ 12 -1 +1
 -       "Im Bescheid: 270,00 €"
 +       "Im Bescheid: 400,00 €"
-@@ 19 -1 +1
+@@ 21 -1 +1
 -       "Im Bescheid: 1.574,68 €"
 +       "Im Bescheid: 1.444,68 €"
 === elterngeld vor unbekannt plus, Bescheid 0 € ⟦eg⟧
 @@ 12 -1 +1
 -       "Im Bescheid: 400,00 €"
 +       "Im Bescheid: 0,00 €"
-@@ 19 -1 +1
+@@ 15 -2 +0
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
+@@ 21 -1 +1
 -       "Im Bescheid: 1.444,68 €"
 +       "Im Bescheid: 1.844,68 €"
-@@ 21 -1 +1
+@@ 23 -3 +1
 -       "Allgemeine Rechnung: 1.724,68 €"
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +       "Allgemeine Rechnung: 1.774,68 €"
 === elterngeld vor unbekannt plus, Bescheid 120 € ⟦eg⟧
 @@ 5 -17 +1
@@ -23639,7 +23362,7 @@
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"
 === elterngeld vor unbekannt plus, Bescheid 270 € ⟦eg⟧
-@@ 5 -1 +17
+@@ 5 -1 +21
 -     "Dein Bescheid stimmt mit der allgemeinen Rechnung überein, soweit SoLo sie prüfen kann. Bist du unsicher, frag eine Beratungsstelle."
 +     strong
 +       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -23651,6 +23374,8 @@
 +       "Im Bescheid: 270,00 €"
 +       "·"
 +       "Allgemeine Rechnung: 120,00 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 +     li
 +       strong
 +         "Zahlbetrag im Monat"
@@ -23658,6 +23383,8 @@
 +       "Im Bescheid: 1.574,68 €"
 +       "·"
 +       "Allgemeine Rechnung: 1.724,68 €"
++       span.pb-frage.small data-t="pb.frage.uvg"
++         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 @@ 7 -0 +2
 +     button#bs-ber-mach.btn.primary
 +       "Liste für die Beratung"
@@ -23665,11 +23392,11 @@
 @@ 12 -1 +1
 -       "Im Bescheid: 270,00 €"
 +       "Im Bescheid: 400,00 €"
-@@ 19 -1 +1
+@@ 21 -1 +1
 -       "Im Bescheid: 1.574,68 €"
 +       "Im Bescheid: 1.444,68 €"
 === eg-spanne Basis 300 € ohne „vor“: kann ohne Arbeit entstehen ⟦eg⟧
-@@ 1 -30 +1
+@@ 1 -34 +1
 - div#bs-erg.card aria-live="polite"
 -   h2
 -     "Ergebnis"
@@ -23684,6 +23411,8 @@
 -       "Im Bescheid: 400,00 €"
 -       "·"
 -       "Allgemeine Rechnung: 120,00 €"
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 -     li
 -       strong
 -         "Zahlbetrag im Monat"
@@ -23691,6 +23420,8 @@
 -       "Im Bescheid: 1.444,68 €"
 -       "·"
 -       "Allgemeine Rechnung: 1.724,68 €"
+-       span.pb-frage.small data-t="pb.frage.uvg"
+-         "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 -   div.btns
 -     button#bs-ber-mach.btn.primary
 -       "Liste für die Beratung"

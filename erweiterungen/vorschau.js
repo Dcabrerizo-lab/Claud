@@ -121,9 +121,34 @@
     r.hinweise = (rLo.hinweise || []).concat(`${EG_HINWEIS()} Ob das zutrifft, weiß SoLo nicht sicher. Beim Einkommen ist deshalb ein Unterschied von bis zu ${eurZ(spanne)} im Monat möglich. Bitte im Bescheid nachsehen oder bei einer Beratungsstelle prüfen lassen.`);
     return r;
   }
-  const pruefeSGB2 = (e) => mitEgFrei((x) => BescheidSGB2.pruefe(x, Rules), e, (x) => x.personen);
+  // Angaben aus dem Check, deren Betrag offen ist (Abschlussrunde 9, Funde 1 und 2): Unterhaltsvorschuss kann im Bescheid als Einkommen stehen;
+  // lebt ein Kind zum Teil beim anderen Elternteil, darf das Amt anteilig rechnen. Zweite Rechnung mit dem ungünstigsten Fall (u = Haushalt mit
+  // höchstem Unterhaltsvorschuss, wechselHalb): Nur was auch dann fehlt, ist sicher „zu wenig“; der Rest ist „bitte prüfen“ mit Frage, ohne Grund.
+  // Tests [r9-uvg], [r9-wechsel]
+  const OFFEN_FRAGE = { uvg: 'Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann oben als Einkommen des Kindes eintragen (0, wenn nichts kommt).', wechsel: 'Lebt ein Kind zum Teil beim anderen Elternteil, und wie viele Tage im Monat? Davon hängen Mehrbedarf und Beträge für das Kind ab.' };
+  // Kinder mit möglichem Unterhaltsvorschuss (k.uvgOffen): Haushalt mit diesem Betrag. Immer aus e selbst, damit ein Alter aus der Altersgruppe mitgeht
+  const uvgDazu = (liste, feld, name) => (liste.some((k) => k.uvgOffen > 0) ? { [name]: liste.map((k) => (k.uvgOffen > 0 ? Object.assign({}, k, { [feld]: (+k[feld] || 0) + k.uvgOffen }) : k)) } : null);
+  function mitOffen(pruefe, e, u) {
+    // Genau der halbe Mehrbedarf für Alleinerziehende im Bescheid: spricht für ein Wechselmodell. Der Check fragt danach nur, wenn Unterhalt fehlt;
+    // ohne Angabe ist es darum offen (Nachprüfung Abschlussrunde 9, Nr. 4)
+    const r = pruefe(e), ae = r.posten.find((p) => p.key === 'mehrAE' || (p.key === 'bedarf' && r.rechnung && r.rechnung.mehrAE > 0));
+    const halb = !!ae && ae.wirkung === 'zuWenig' && Math.abs(ae.diff - (ae.key === 'mehrAE' ? ae.erwartet : r.rechnung.mehrAE) / 2) <= 1, w = !!e.wechsel || halb;
+    if (!u && !w) return r;
+    const mitU = u ? pruefe(Object.assign({}, e, u)) : r, weit = w ? pruefe(Object.assign({}, e, u, { wechselHalb: e.wechsel ? true : 'ae' })) : mitU;
+    const finde = (x, key) => x.posten.find((p) => p.key === key);
+    const posten = r.posten.map((a) => {
+      const b = finde(weit, a.key), c = finde(mitU, a.key);
+      if (!b || a.eigen || (a.wirkung !== 'zuWenig' && !(a.wirkung === 'pruefen' && a.grund)) || JSON.stringify(a) === JSON.stringify(b)) return a;
+      const frage = u && c && (c.wirkung !== a.wirkung || (c.wirkung === b.wirkung && JSON.stringify(c) !== JSON.stringify(a))) ? 'uvg' : 'wechsel';
+      if (b.wirkung === 'zuWenig') return Object.assign({}, b, { frageRs: frage, fragen: [OFFEN_FRAGE[frage]] }); // auch im ungünstigsten Fall zu wenig: nur dieser Teil ist sicher
+      return Object.assign({}, a, { wirkung: 'pruefen', grund: null, tKey: null, frageRs: frage, fragen: [OFFEN_FRAGE[frage]] });
+    });
+    return Object.assign({}, r, { posten, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)), zuWenigImMonat: Math.min(r.zuWenigImMonat || 0, weit.zuWenigImMonat || 0) });
+  }
+  const pruefeSGB2 = (e) => mitOffen((y) => mitEgFrei((x) => BescheidSGB2.pruefe(x, Rules), y, (x) => x.personen), e, uvgDazu(e.personen, 'sonstiges', 'personen'));
+  const pruefeWG = (e) => mitOffen((x) => BescheidWG.pruefe(x, Rules), e, e.uvgOffen > 0 ? { mitglieder: e.mitglieder.concat([{ art: 'ohne', abzug: 0, brutto: 0, unterhalt: e.uvgOffen, einkDa: true }]) } : null);
   const pruefeGSA = (e) => mitEgFrei((x) => BescheidGSA.pruefe(x, Rules), e, (x) => x.personen);
-  const pruefeKiZ = (e) => mitEgFrei((x) => BescheidKiZ.pruefe(x, Rules), e, (x) => x.eltern);
+  const pruefeKiZ = (e) => mitOffen((y) => mitEgFrei((x) => BescheidKiZ.pruefe(x, Rules), y, (x) => x.eltern), e, uvgDazu(e.kinder, 'unterhalt', 'kinder'));
   const heute = () => { const d = new Date(), z = (x) => String(x).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}`; }; // Ortszeit, nicht UTC (Prüfrunde 9: nach Mitternacht galt sonst noch der Vortag)
   const de = (s) => { const [y, m, d] = s.split('-'); return `${d}.${m}.${y}`; };
 
@@ -1169,10 +1194,27 @@ Ergebnis: Pflegegrad 2`;
   // Eine ganz leere Zeile (kein Alter, kein Einkommen, kein Haken, nicht aus dem Check) ist keine Person: Sie würde sonst als
   // Partner bzw. Kind mitgerechnet (z. B. Regelbedarfe für zwei statt für eine Person). Fehlendes Alter bleibt leer (kein geratener Wert).
   const zeileLeer = (tr) => !tr.dataset.hh && [...tr.querySelectorAll('input')].every((el) => (el.type === 'checkbox' ? !el.checked : el.value === ''));
+  // Angaben aus dem Check, die keinen festen Betrag haben (hh.weitere): { uvg, wechsel, unterhalt, kinder }; leer bei fremdem Brief oder ohne Check
+  const checkAngaben = {};
+  // Möglicher Unterhaltsvorschuss je Kind (höchster Satz 2026/2027; ab 6 Jahren oder ohne Alter der Satz ab 12): offen ist der Teil, der über den
+  // Eintrag beim Kind hinausgeht (Teil-Unterhalt, Waisenrente: der Rest kann Vorschuss sein). Nur eine 0 schließt
+  // die Frage ganz: Der Satz steigt zum Jahreswechsel und mit 6 und 12 Jahren, ein eingetragener alter Satz ist kein Beleg gegen den neuen
+  // (Nachprüfungen Abschlussrunde 9). roh: Text im Feld je Kind (null = kein minderjähriges Kind)
+  function uvgKinder(p, liste, roh) {
+    if (!((checkAngaben[p] || {}).uvg > 0)) return;
+    const s = [2026.5, 2027.5].map((j) => Rules.uvgSatz(j));
+    liste.forEach((k, i) => {
+      if (roh[i] == null || (roh[i] !== '' && +roh[i] === 0)) return;
+      const klein = k.alter === '' ? k.gruppe === 'u6' : +k.alter < 6, hoch = Math.max(...s.map((x) => (klein ? x.bis5 : x.bis17)));
+      if (hoch - +roh[i] > 1) k.uvgOffen = hoch - +roh[i];
+    });
+  }
   function leseBescheid() {
     const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', ausb: tr.dataset.ausb || '', alterOffen: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value && tr.dataset.offen === '1', geb: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value ? tr.dataset.geb || '' : '', einkDa: [1, 2, 3].some((k) => i[k].value !== ''), brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked, eg: egAus(tr.dataset, +i[3].value || 0) }; });
     const leereZeilen = personen.length ? [...$('bs-personen').children].filter(zeileLeer).length : 0;
-    return { personen, leereZeilen, gemischt: !!gemischt.bs, datum: isoGut($('bs-datum').value) ? $('bs-datum').value : '', warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
+    const rohK = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return tr.dataset.rolle === 'kind' && !(+i[0].value >= 18) ? i[3].value : null; });
+    uvgKinder('bs', personen, rohK);
+    return { wechsel: !!(checkAngaben.bs || {}).wechsel, personen, leereZeilen, gemischt: !!gemischt.bs, datum: isoGut($('bs-datum').value) ? $('bs-datum').value : '', warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
       bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl') } };
   }
   // Angaben für Ergebnis und Widerspruch: fehlt (Liste) und e mit dem Alter aus der Altersgruppe, wenn sie für die Rechnung reicht
@@ -1245,7 +1287,7 @@ Ergebnis: Pflegegrad 2`;
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
     box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
-  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'wgpers' ? tA('pb.frage.wgpers', 'Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).') : k === 'gemischt' ? tA('pb.frage.gemischt', 'Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
+  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'wgpers' ? tA('pb.frage.wgpers', 'Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).') : k === 'gemischt' ? tA('pb.frage.gemischt', 'Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'uvg' ? tA('pb.frage.uvg', 'Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer.') : k === 'wechsel' ? tA('pb.frage.wechsel', 'Lebt ein Kind zum Teil beim anderen Elternteil? Dann kann das Amt manche Beträge nur zum Teil ansetzen. Das rechnet SoLo nicht genau nach. Eine Beratungsstelle kann es prüfen.') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
   function privatErgebnis(box, r, p) {
     berWeg(p);
     const ab = abweichend(r);
@@ -1483,7 +1525,10 @@ Ergebnis: Pflegegrad 2`;
       if (tr.dataset.bruttoFehlt && !(m.brutto > 0)) m.bruttoFehlt = { art: m.art, ausbezahlt: +tr.dataset.ausbezahlt || 0 };
       return m;
     });
-    return { datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, ...wgStufeAlt(), bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
+    // Unterhaltsvorschuss möglich, solange keine Zeile mehr Unterhalt hat als laut Check (eine 0 im Feld „Unterhalt“ = kommt nichts)
+    const cw = checkAngaben.wg || {}, uRoh = [...$('wg-mitglieder').children].map((tr) => tr.querySelectorAll('input')[1].value), uSumme = uRoh.reduce((s, v) => s + (+v || 0), 0);
+    const uOffen = cw.uvg > 0 && !uRoh.some((v) => v !== '' && +v === 0) ? Math.max(0, cw.uvg - Math.max(0, uSumme - cw.start)) : 0;
+    return { uvgOffen: uOffen, datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, ...wgStufeAlt(), bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
       bescheid: { miete: wert('wg-b-miete'), einkommen: wert('wg-b-eink'), wohngeld: wert('wg-b-wg'), bruttokalt: wert('wg-b-kalt'), personen: wert('wg-b-n') } };
   }
   function fehltWG(e) {
@@ -1514,7 +1559,7 @@ Ergebnis: Pflegegrad 2`;
     if (erkOffen.wg) erkFehlt('wg', fehltWG(leseWG())); if (erkSperre('wg', box)) return;
     const e = leseWG();
     if (fehltNoch(box, fehltWG(e))) return;
-    const r = BescheidWG.pruefe(e, Rules);
+    const r = pruefeWG(e);
     box.append(h('h2', { text: 'Ergebnis' })); ungeprHinweis(box, 'wg'); jahrHinweis(box, r);
     // 10-€-Grenze (ungerundet 9,50 bis 9,99 €): SoLo zeigt beide möglichen Beträge, nicht 0 € (Fable-Rechtsprüfung 12.12.2026).
     // Anlage 3 Nr. 3 WoGG rundet kaufmännisch, § 21 Nr. 1 WoGG: unter 10 € kein Wohngeld; der amtliche Rechner zeigt hier mal 0 €, mal 10 €.
@@ -1535,7 +1580,7 @@ Ergebnis: Pflegegrad 2`;
   const WG_KLAGE = 'Wohngeld: In manchen Bundesländern gibt es keinen Widerspruch. Dann ist nur die Klage beim Verwaltungsgericht möglich, mit derselben Frist. In anderen Bundesländern, zum Beispiel in Bayern, geht beides: Widerspruch oder gleich Klage. Was für dich gilt, steht in der Rechtsbehelfsbelehrung am Ende des Bescheids.';
   function macheWGWiderspruch(opt) {
     if (erkOffen.wg) { $('wg-frist').textContent = erkWarte(); return; }
-    const e = leseWG(), fehlt = fehltWG(e), r = BescheidWG.pruefe(e, Rules), punkte = widPunkte(r, fehlt);
+    const e = leseWG(), fehlt = fehltWG(e), r = pruefeWG(e), punkte = widPunkte(r, fehlt);
     const t = Widerspruch.text(Object.assign({ art: 'wohngeld', absender: absVon('wg'), stelle: { name: $('wg-stelle').value.trim() }, bescheidDatum: $('wg-datum').value, zeichen: $('wg-az').value.trim(), heute: heute(), punkte, fristwahrend: !profi() }, widArt('wg', $('wg-datum').value, opt)));
     $('wg-wid-text').value = t; $('wg-wid-text').hidden = false; $('wg-wid-copy').hidden = false;
     widHinweis('wg', r, fehlt, $('wg-datum').value, ' ' + tA('fri.wid.wg', WG_KLAGE)); widFragen('wg', r, punkte);
@@ -1561,7 +1606,8 @@ Ergebnis: Pflegegrad 2`;
     // Alter leer bleibt leer (kein geratenes Alter); mit Altersgruppe aus dem Check rechnet kizStand, wenn die Gruppe reicht
     const kinder = [...$('kz-kinder').children].map((tr) => { const i = tr.querySelectorAll('input'); return { alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', unterhalt: +i[1].value || 0, eigenes: +i[2].value || 0 }; });
     const einkDa = (zwei ? [1, 2] : [1]).some((i) => ['kz-b', 'kz-n', 'kz-s'].some((id) => $(id + i).value !== ''));
-    return { eltern, kinder, einkDa, wohnkosten: +$('kz-wohn').value || 0, datum: isoGut($('kz-datum').value) ? $('kz-datum').value : '', bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz'), wohnkosten: wert('kz-b-wohn') } };
+    uvgKinder('kz', kinder, [...$('kz-kinder').children].map((tr) => { const i = tr.querySelectorAll('input'); return +i[0].value >= 18 ? null : i[1].value; }));
+    return { wechsel: !!(checkAngaben.kz || {}).wechsel, eltern, kinder, einkDa, wohnkosten: +$('kz-wohn').value || 0, datum: isoGut($('kz-datum').value) ? $('kz-datum').value : '', bescheid: { bedarf: wert('kz-b-bedarf'), einkommen: wert('kz-b-eink'), kiz: wert('kz-b-kiz'), wohnkosten: wert('kz-b-wohn') } };
   }
   function kizStand() {
     const roh = leseKiZ(), f = fehltKiZ(roh);
@@ -2017,6 +2063,10 @@ Ergebnis: Pflegegrad 2`;
       case 'pb.ug.kap': return tA('pb.ug.kap', 'Kapitalerträge aus deinem Check ({wert} im Jahr): Wie der Bescheid sie anrechnet, rechnet SoLo hier nicht', p);
       case 'pb.ug.zus': return tA('pb.ug.zus', 'Betriebsrente, Riester-Rente oder private Rente aus deinem Check ({wert} im Monat, in der Rente enthalten), bitte oben getrennt eintragen (Person {n})', p);
       case 'pb.ug.kzausb': return tA('pb.ug.kzausb', 'Freibetrag für Eltern unter 25 in Schule, Studium oder Ausbildung (§ 11b Abs. 2b SGB II): rechnet SoLo beim Kinderzuschlag nicht mit', p);
+      case 'pb.ug.schw': return tA('pb.ug.schw', 'Schwangerschaft (laut Check): bitte bei der schwangeren Person ankreuzen, wenn der Bescheid für die Zeit ab der 13. Woche gilt', p);
+      case 'pb.ug.g': return tA('pb.ug.g', 'Merkzeichen G (laut Check): bitte bei der Person ankreuzen, der der Ausweis gehört', p);
+      case 'pb.ug.sb': return tA('pb.ug.sb', 'Schwerbehinderung oder Pflegegrad (laut Check): bitte oben die Zahl der Personen eintragen, für die der Freibetrag gilt', p);
+      case 'pb.ug.mehr': return tA('pb.ug.mehr', 'Mehrbedarf (laut Check, zum Beispiel wegen Schwangerschaft, Warmwasser, Behinderung oder teurer Ernährung): Ob der Bescheid ihn richtig ansetzt, rechnet SoLo hier nicht', p);
       case 'pb.ug.wo.bs': return tA('pb.ug.wo.bs', 'beim Kind eintragen (anderes Einkommen bzw. Lohn)', p);
       case 'pb.ug.wo.kz': return tA('pb.ug.wo.kz', 'beim Kind eintragen (Unterhalt bzw. eigenes Einkommen)', p);
       case 'pb.ug.wo.wg': return tA('pb.ug.wo.wg', 'als eigene Zeile eintragen (Lohn mit Bruttobetrag)', p);
@@ -2036,6 +2086,11 @@ Ergebnis: Pflegegrad 2`;
       if (n(wt.kindEink) > 0) l.push(ug('pb.ug.kindeink', { wert: eurZ(wt.kindEink), wo }));
       if (n(wt.uz) > 0) l.push(ug('pb.ug.uz', { wert: eurZ(wt.uz) }));
     }
+    // Angaben aus dem Check, bei denen offen ist, für wen oder ab wann sie gelten: nennen statt raten (Abschlussrunde 9, Fund 3, Test [r9-angaben])
+    if (teil === 'bs' && wt.schwanger) l.push(ug('pb.ug.schw'));
+    if (teil === 'ga' && wt.mzG) l.push(ug('pb.ug.g'));
+    if (teil === 'wg' && wt.sb) l.push(ug('pb.ug.sb'));
+    if (teil !== 'wg' && (wt.mehr || (teil === 'kz' && (wt.schwanger || wt.warmwasser)) || (teil === 'bs' && wt.mzG) || (teil === 'ga' && wt.schwanger))) l.push(ug('pb.ug.mehr'));
     if (n(wt.kap) > 0) l.push(ug('pb.ug.kap', { wert: eurZ(wt.kap) }));
     if (teil === 'ga') erw.slice(0, 2).forEach((p, i) => { if (n(p.zusatzRente) > 0) l.push(ug('pb.ug.zus', { wert: eurZ(p.zusatzRente), n: String(i + 1) })); });
     // Kinderzuschlag: Freibetrag für unter 25-Jährige in Schule, Studium oder Ausbildung (§ 11b Abs. 2b SGB II) rechnet bescheid-kiz.js nicht
@@ -2083,7 +2138,7 @@ Ergebnis: Pflegegrad 2`;
   const tabSig = (p) => JSON.stringify([...$(TABELLE[p]).children].map((tr) => [tr.dataset.abzugGewaehlt || '', ...[...tr.querySelectorAll('input, select')].map(feldStand)]));
   const feldLeer = (el) => { if (el.type === 'checkbox') el.checked = el.defaultChecked; else if (el.tagName === 'SELECT') { for (const o of el.options) o.selected = o.defaultSelected; } else el.value = el.defaultValue; egMarke(el, null); delete el.dataset.ausCheck; delete el.dataset.eigen; };
   // Auswahl und Haken selbst geändert: gilt als eigene Angabe, auch wenn sie dem Anfangswert gleicht
-  for (const id of ['ga-zahl', 'kz-zahl', 'wg-ae', 'wg-stufe', 'ga-gr1', 'ga-gr2']) if ($(id)) $(id).addEventListener('change', () => { $(id).dataset.eigen = '1'; delete $(id).dataset.ausCheck; });
+  for (const id of ['ga-zahl', 'kz-zahl', 'wg-ae', 'wg-stufe', 'ga-gr1', 'ga-gr2', 'bs-ww', 'ga-ww']) if ($(id)) $(id).addEventListener('change', () => { $(id).dataset.eigen = '1'; delete $(id).dataset.ausCheck; });
   const eigeneFelder = (p) => [...$(p + '-form').querySelectorAll('input, select')].filter((el) => !el.closest('tbody') && !new RegExp('^' + p + '-b-').test(el.id) && !el.dataset.ausBrief);
   function checkWeg(p) {
     for (const el of eigeneFelder(p)) if (el.dataset.ausCheck != null) { if (el.dataset.ausCheck === feldStand(el)) feldLeer(el); else delete el.dataset.ausCheck; }
@@ -2362,6 +2417,10 @@ Ergebnis: Pflegegrad 2`;
     if (tl === 'wg' && !$('wg-mitglieder').children.length) wgZeile();
     if (tl && TABELLE[tl] && (erw.length || kin.length)) tabStand[tl] = tabNeu || tabLeer ? tabSig(tl) : undefined;
     if (tl) gemischt[tl] = !!hh.gemischt;
+    // Warmwasser aus Boiler oder Durchlauferhitzer: dieselbe Frage wie im Check (Abschlussrunde 9, Fund 3, Test [r9-angaben])
+    const wt2 = hh.weitere || {}; if (wt2.warmwasser && (tl === 'bs' || tl === 'ga')) ausCheck(tl + '-ww', true);
+    if (tl) checkAngaben[tl] = { uvg: num(wt2.uvg), wechsel: !!wt2.wechsel, unterhalt: num(wt2.unterhaltKind), kinder: kin.length,
+      start: tl === 'wg' ? [...$('wg-mitglieder').children].reduce((s, tr) => s + num(tr.querySelectorAll('input')[1].value), 0) : 0 };
     ungeprSetzen(art, hh);
   }
   window.PruefpaketLesen = {
@@ -2439,7 +2498,8 @@ Ergebnis: Pflegegrad 2`;
       if (!isoGut(datum) || $(id).value === datum) { fragen(); return false; } // ohne Datum: die Frage kommt, sobald hier eines steht
       // Anderes Datum = anderer Bescheid: Reste des vorigen Briefs weg (Prüfrunde 9, B3). Pflege: eigenes Feld nur, wenn es leer ist
       const tl = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art];
-      if ($(id).value) { if (!tl) return false; briefWeg(tl); if (fremd[tl]) { delete fremdWer[tl]; fremdSetzen(tl, false); } rfAnsicht(tl); }
+      // Brief einer anderen Person offen: auch ohne Datum im Feld alles weg (Abschlussrunde 9, Fund 4)
+      if ($(id).value || fremd[tl]) { if (!tl) return false; briefWeg(tl); if (fremd[tl]) { delete fremdWer[tl]; fremdSetzen(tl, false); } rfAnsicht(tl); }
       $(id).value = datum; $(id).dispatchEvent(new Event('input', { bubbles: true }));
       const fp = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', pk: 'pf' }[art]; if (fp && fristNeu[fp]) fristNeu[fp]();
       fragen(); return true;
@@ -2803,7 +2863,7 @@ Ergebnis: Pflegegrad 2`;
     $('wg-mitglieder').replaceChildren(); wgZeile();
     $('kz-kinder').replaceChildren();
     // Nichts vom vorigen Vorgang: Elterngeld-Marken, Mietenstufe, Merker aus dem Check, „andere Person“ (Prüfrunde 9, B8, B9, Test [r9-leeren])
-    wgStufen = null; for (const p of Object.keys(BRIEF_NR)) { delete fremdHalt[p]; delete fremdWer[p]; fremdSetzen(p, false); delete tabStand[p]; delete letzteFuelle[p]; delete gemischt[p]; widWeg(p); ungeprSetzen({ bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }[p], null); if ($(p + '-eg-hinweis')) $(p + '-eg-hinweis').hidden = true; }
+    wgStufen = null; for (const p of Object.keys(BRIEF_NR)) { delete fremdHalt[p]; delete fremdWer[p]; fremdSetzen(p, false); delete tabStand[p]; delete letzteFuelle[p]; delete gemischt[p]; delete checkAngaben[p]; widWeg(p); ungeprSetzen({ bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }[p], null); if ($(p + '-eg-hinweis')) $(p + '-eg-hinweis').hidden = true; }
     for (const el of document.querySelectorAll('[data-eg-betrag]')) egMarke(el, null);
     for (const el of document.querySelectorAll('[data-aus-check], [data-eigen]')) { delete el.dataset.ausCheck; delete el.dataset.eigen; }
     for (const k of Object.keys(checkOffen)) checkOffen[k] = [];

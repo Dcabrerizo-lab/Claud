@@ -356,4 +356,98 @@ async function zusatz() {
     ck('[r9-silvester] Erklärseite der Pflegekasse bleibt offen: im Januar dieselben Werte wie nach Neustart', a !== b && b === f(t.$('pflegeInfo').textContent), b.slice(0, 200));
   }
 }
-(async () => { kerne(); await werte(); await zusatz(); for (const p of [false, true]) { await rest(p); await person(p); } await kette(); ende(); })().catch((e) => { console.log('FEHLER', e); process.exit(1); });
+// ---------- Abschlussrunde 9: Angaben aus dem Check mit offenem Betrag ----------
+// r9-uvg (Unterhaltsvorschuss), r9-wechsel (Kind zum Teil beim anderen Elternteil), r9-angaben (jede Check-Angabe, die Rechenwerte ändert, kommt
+// in der Bescheid-Prüfung an oder wird dort genannt)
+const KZ = require('../erweiterungen/bescheid-kiz.js');
+const AE = { adults: 1, kids: 1, kidsU6: 1, kidsAlter: true, ek1Art: 'lohn', ek1Brutto: 1500, ek1Netto: 1150, miete: 850, heizkosten: 100, mietstufe: '3', gebJahr: 1990, vermoegen: 100, plz: '90419' };
+async function offen(profi) {
+  const N = profi ? ' Profi' : '', frei = R.sgb2Freibetrag(1500, true), r2 = (x) => Math.round(x * 100) / 100, RB = R.RULES.regelbedarf;
+  const geld = (e) => ({ sicher: /zu wenig/.test(e) });
+  for (const [iso, dat] of [['2026-12-20T10:00:00', '2026-12-10'], ['2027-01-20T10:00:00', '2027-01-12']]) {
+    const j = +dat.slice(0, 4), u5 = R.uvgSatz(j + 0.05).bis5, kg = R.kindergeldFuer(j + 0.05), J2 = ` ${j}${N}`;
+    // Musterbescheid je Amt: u = Unterhaltsvorschuss im Bescheid (je Kind), n Kinder unter 6, w = Wechselmodell, f = eingebauter Fehler (Einkommen zu hoch)
+    const muster = (p, o) => {
+      const n = o.n || 1, u = (o.u || 0) * n, ae = r2(0.36 * RB.alleinstehend * (o.w ? 0.5 : 1));
+      if (p === 'bs') return { regel: r2(RB.alleinstehend + n * RB.kind0 * (o.regel || 1)), ae: o.ohneAE ? 0 : ae, gm: 750, heiz: 100, eink: r2(1150 - frei + u + (o.f || 0)), kg: n * kg };
+      if (p === 'wg') { const m = (x) => W.rechne({ personen: 1 + n, stufe: 3, bruttokalt: 750, alleinerziehend: true, mitglieder: [{ art: 'lohn', brutto: 1500, abzug: 20 }, { art: 'ohne', unterhalt: x }], datum: dat }, R), r = m(u + (o.f || 0)); return { kalt: 750, miete: r.miete, eink: r.einkommen, wg: r.wohngeld, n: 1 + n }; }
+      const k = KZ.rechne({ eltern: [{ brutto: 1500, netto: 1150 }], kinder: Array.from({ length: n }, () => ({ alter: 3, unterhalt: (o.u || 0) + (o.f || 0) / n })), wohnkosten: 850, datum: dat, wechselHalb: !!o.w }, R);
+      return { kiz: r2(o.w ? KZ.rechne({ eltern: [{ brutto: 1500, netto: 1150 }], kinder: [{ alter: 3, unterhalt: 0 }], wohnkosten: 850, datum: dat }, R).summeKinder - (o.f || 0) : k.kiz), wohn: 850, bedarf: r2(k.bedarf - (o.ohneAE ? ae : 0)), eink: k.einkEltern };
+    };
+    const lauf = async (p, check, o) => { const s = await app(iso, { profi }); s.w.__solo.set(Object.assign({}, AE, check)); s.lies(brief(p, dat, { werte: muster(p, o) })); s.ok(p); const a = s.txt(p + '-erg'); return { s, erg: a, g: s.gruende(p), frage: (k) => new RegExp(k).test(a) }; };
+    const UF = /Bekommt ein Kind Unterhaltsvorschuss/, WF = /zum Teil beim anderen Elternteil|beim anderen Elternteil, und wie/;
+    for (const p of ['bs', 'wg', 'kz']) {
+      const faelle = [['Unterhalt fehlt', { unterhaltFehlt: true }, { u: u5 }], ['nichts angegeben', {}, { u: u5 }], ['100 € Unterhalt, Rest Vorschuss', { unterhalt: 100, unterhaltFehlt: true }, { u: u5 }], ['zwei Kinder', { kids: 2, kidsU6: 2, unterhaltFehlt: true }, { u: u5, n: 2 }]];
+      const schlecht = [];
+      for (const [name, check, o] of faelle) { const x = await lauf(p, check, o); if (x.g.length || geld(x.erg).sicher || !UF.test(x.erg) || x.s.errors.length) schlecht.push([name, x.g, x.erg.slice(0, 160)]); }
+      ck(`[r9-uvg] ${TAGE[p]}${J2}: richtiger Bescheid mit Unterhaltsvorschuss → kein Grund, nichts „zu wenig“, dafür die Frage`, schlecht.length === 0, schlecht);
+      const gross = await lauf(p, { unterhaltFehlt: true }, { u: u5, f: 400 }), bezahlt = await lauf(p, { unterhalt: 450 }, { u: 450, f: 200 });
+      const zeigt = (x) => (profi ? /zu wenig/.test(x.erg) || x.g.length > 0 : /weicht/.test(x.erg));
+      ck(`[r9-uvg] Gegenproben ${TAGE[p]}${J2}: weit zu viel Einkommen wird gefunden, voll gezahlter Unterhalt stellt die Frage nicht`, zeigt(gross) && zeigt(bezahlt) && !UF.test(bezahlt.erg), [gross.erg.slice(0, 200), bezahlt.erg.slice(0, 200)]);
+      if (profi && p === 'bs') ck(`[r9-uvg] Gegenprobe jc${J2}: sicher ist nur der Teil über dem höchsten Unterhaltsvorschuss`, gross.g.length === 1 && bezahlt.g.length >= 1 && !gross.erg.includes('Vermutlich 627'), [gross.g, gross.erg.slice(0, 120)]);
+      // Frage beantwortet: eingetragen → passt; 0 → wieder sicher
+      const feld = (s) => (p === 'bs' ? s.$('bs-personen').children[1].querySelectorAll('input')[3] : p === 'kz' ? s.$('kz-kinder').children[0].querySelectorAll('input')[1] : s.$('wg-mitglieder').children[0].querySelectorAll('input')[1]);
+      const x = await lauf(p, { unterhaltFehlt: true }, { u: u5 }), ein = (v) => { const el = feld(x.s); el.value = String(v); K.fire(x.s, el, 'input'); return x.s.txt(p + '-erg'); };
+      const mit = ein(u5), null0 = ein(0);
+      ck(`[r9-uvg] ${TAGE[p]}${J2}: Betrag beim Kind eingetragen → passt; 0 eingetragen → sicher „zu wenig“`, !UF.test(mit) && (profi ? !/zu wenig/.test(mit) : /stimmt mit der allgemeinen Rechnung/.test(mit)) && !UF.test(null0) && (profi ? /zu wenig/.test(null0) : /weicht/.test(null0)), [mit.slice(0, 200), null0.slice(0, 200)]);
+      if (p === 'bs') { // zwei Kinder nur mit Altersgruppe (3 und 8 Jahre): beide Rechnungen mit denselben Altersstufen
+        const a = await app(iso, { profi }); a.w.__solo.set(Object.assign({}, AE, { kids: 2, kidsU6: 1, unterhaltFehlt: true })); a.lies(brief('bs', dat, { werte: { regel: RB.alleinstehend + RB.kind0, ae: r2(0.36 * RB.alleinstehend), gm: 750, heiz: 100, eink: r2(1150 - frei), kg: 2 * kg } })); a.ok('bs');
+        const soll = (RB.alleinstehend + RB.kind0 + RB.kind).toLocaleString('de-DE', { minimumFractionDigits: 2 });
+        ck(`[r9-uvg] jc${J2}: ein Kind fehlt im Regelbedarf → sicher, mit dem richtigen Regelbedarf aller Altersstufen`, a.txt('bs-erg').includes(soll) && (!profi || a.gruende('bs').some((x) => x.includes(soll))), [soll, a.txt('bs-erg').slice(0, 300)]);
+      }
+      if (p === 'wg' && j === 2027) { const a = await lauf(p, { unterhaltFehlt: true }, { u: u5 }), el = feld(a.s); el.value = String(R.uvgSatz(2026.5).bis5); K.fire(a.s, el, 'input'); ck(`[r9-uvg] wg${J2}: alter Satz aus 2026 eingetragen, Bescheid mit dem neuen → kein Grund`, !a.s.gruende(p).length && !/zu wenig/.test(a.s.txt(p + '-erg')), a.s.txt(p + '-erg').slice(0, 200)); }
+      if (p !== 'wg') { // Einträge je Kind: Teil-Unterhalt, Waisenrente, nur ein Kind eingetragen – der Rest bleibt offen, kein Grund
+        const u17 = R.uvgSatz(j + 0.05).bis17, rows = (s) => [...s.$(p === 'bs' ? 'bs-personen' : 'kz-kinder').children].filter((tr) => p === 'kz' || tr.dataset.rolle === 'kind');
+        const bad = [], blind = [];
+        for (const [name, check, alter, je, ein] of [
+          ['2 Kinder, je 50 € Unterhalt', { kids: 2, kidsU6: 2, unterhalt: 100, unterhaltFehlt: true }, [2, 4], [u5, u5], [50, 50]],
+          ...(j === 2027 ? [['alter Satz aus 2026 eingetragen', { unterhaltFehlt: true }, [3], [u5], [R.uvgSatz(2026.5).bis5]]] : []),
+          ['Kind gerade 6, Satz bis 5 eingetragen', { unterhaltFehlt: true }, [6], [R.uvgSatz(j + 0.05).bis11], [u5]],
+          ['Waisenrente 150 €', { waisen: 150, unterhaltFehlt: true }, [3], [u5], [150]],
+          ['Kinder 2 und 15, nur das kleine eingetragen', { kids: 2, kidsU6: 1, kids14: 1, unterhaltFehlt: true }, [2, 15], [u5, u17], [u5, '']],
+          ['Kinder 2 und 12, nur das kleine eingetragen', { kids: 2, kidsU6: 1, kinder12: true, unterhaltFehlt: true }, [2, 12], [u5, u17], [u5, '']]]) {
+          for (const zuviel of [0, 600]) {
+            const s = await app(iso, { profi }); s.w.__solo.set(Object.assign({}, AE, check)); const summe = je.reduce((a, x) => a + x, 0), n = alter.length;
+            const mehr = r2(0.36 * RB.alleinstehend), regel = alter.reduce((a, x) => a + (x < 6 ? RB.kind0 : x < 14 ? RB.kind : RB.kind14), RB.alleinstehend);
+            const k = KZ.rechne({ eltern: [{ brutto: 1500, netto: 1150 }], kinder: alter.map((a, i) => ({ alter: a, unterhalt: je[i] })), wohnkosten: 850, datum: dat }, R);
+            s.lies(brief(p, dat, { werte: p === 'bs' ? { regel, ae: mehr, gm: 750, heiz: 100, eink: r2(1150 - frei + summe + zuviel), kg: n * kg } : { kiz: zuviel ? 1 : k.kiz, wohn: 850, bedarf: k.bedarf, eink: k.einkEltern } })); s.ok(p);
+            rows(s).forEach((tr, i) => { const el = tr.querySelectorAll('input'), b = el[p === 'bs' ? 3 : 1]; el[0].value = String(alter[i]); b.value = String(ein[i]); K.fire(s, el[0], 'input'); K.fire(s, b, 'input'); });
+            if (s.$(p + '-ungepr-ok')) { s.$(p + '-ungepr-ok').checked = true; K.fire(s, s.$(p + '-ungepr-ok'), 'change'); }
+            const e = s.txt(p + '-erg'), g = s.gruende(p);
+            if (!zuviel && (g.length || /zu wenig|fehlen noch/.test(e) || !UF.test(e))) bad.push([name, g, e.slice(0, 200)]);
+            if (zuviel && (/fehlen noch/.test(e) || !(profi ? g.length : /weicht/.test(e)))) blind.push([name, e.slice(0, 200)]);
+          }
+        }
+        ck(`[r9-uvg] ${TAGE[p]}${J2}: Teilbeträge beim Kind eingetragen (Unterhalt, Waisenrente, nur ein Kind) → Rest bleibt offen, kein Grund`, bad.length === 0, bad);
+        ck(`[r9-uvg] Gegenprobe ${TAGE[p]}${J2}: großer Fehler wird auch dann gefunden`, blind.length === 0, blind);
+      }
+      if (p === 'wg') continue;
+      const w = await lauf(p, { unterhaltFehlt: true, uvgWechsel: true }, { w: true }), ohne = await lauf(p, { unterhaltFehlt: true, uvgWechsel: true }, { w: true, ohneAE: true }), normal = await lauf(p, { unterhalt: 450 }, { w: true, u: p === 'bs' ? 450 : 0 });
+      ck(`[r9-wechsel] ${TAGE[p]}${J2}: halber Mehrbedarf im Wechselmodell → kein Grund, dafür die Frage`, !w.g.length && !geld(w.erg).sicher && WF.test(w.erg) && !UF.test(w.erg), [w.g, w.erg.slice(0, 250)]);
+      ck(`[r9-wechsel] Gegenproben ${TAGE[p]}${J2}: ganz ohne Mehrbedarf bleibt es eine sichere Abweichung; genau der halbe ohne Angabe im Check → Frage, kein Grund`, zeigt(ohne) && (!profi || ohne.g.length > 0) && !normal.g.length && WF.test(normal.erg) && !/zu wenig/.test(normal.erg), [ohne.erg.slice(0, 200), ohne.g, normal.erg.slice(0, 200)]);
+      if (p === 'bs') { const t = await lauf(p, { unterhaltFehlt: true, uvgWechsel: true }, { w: true, regel: 0.5 }); ck(`[r9-wechsel] jc${J2}: Kind nur anteilig im Regelbedarf → kein Grund`, !t.g.length && WF.test(t.erg), [t.g, t.erg.slice(0, 200)]); }
+    }
+  }
+  // r9-angaben: jede Angabe ändert den Check und steht danach in der Prüfung (Feld) oder in der Liste „nicht geprüft“
+  const P1 = { adults: 1, kids: 0, ek1Art: 'lohn', ek1Brutto: 1000, ek1Netto: 800, miete: 850, heizkosten: 100, mietstufe: '3', gebJahr: 1990, vermoegen: 100, plz: '90419' }, RENTE = Object.assign({}, P1, { gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 620 });
+  for (const [p, basis, plus, beleg] of [
+    ['bs', P1, { schwanger: true }, /13\. Woche gilt/], ['bs', P1, { warmwasser: true }, 'bs-ww'], ['bs', P1, { ernaehrung: true }, /Mehrbedarf \(laut Check/], ['bs', P1, { teilhabe: true, bhPerson: 'erwNach25', gdb: '50' }, /Mehrbedarf \(laut Check/],
+    ['ga', RENTE, { warmwasser: true }, 'ga-ww'], ['ga', RENTE, { mzG: true, gdb: '50', bhPerson: 'erwNach25' }, /Merkzeichen G \(laut Check/], ['ga', RENTE, { ernaehrung: true }, /Mehrbedarf \(laut Check/],
+    ['wg', P1, { gdb: '100', bhPerson: 'erwNach25' }, /Schwerbehinderung oder Pflegegrad \(laut Check/], ['wg', P1, { gdb: '50', pflegegrad: '2', bhPerson: 'erwNach25' }, /Schwerbehinderung oder Pflegegrad/], ['wg', P1, { pflegegrad: '3' }, /Schwerbehinderung oder Pflegegrad/], ['wg', P1, { bhWeitere: '1', gdb: '20', bhPerson: 'erwNach25' }, /Schwerbehinderung oder Pflegegrad/],
+    ['kz', AE, { unterhalt: 450, schwanger: true }, /Mehrbedarf \(laut Check/], ['kz', AE, { unterhalt: 450, warmwasser: true }, /Mehrbedarf \(laut Check/]]) {
+    const da = async (check) => { const s = await app('2026-12-20T10:00:00', { profi }); s.w.__solo.set(check); s.lies(brief(p, '2026-12-10')); s.ok(p); const sec = s.txt(p + '-erg'); return { s, ja: typeof beleg === 'string' ? s.$(beleg).checked : beleg.test(sec) }; };
+    const a = await da(Object.assign({}, basis, plus)), b = await da(basis);
+    ck(`[r9-angaben] ${TAGE[p]}${N}: ${JSON.stringify(plus)} kommt an oder wird genannt; ohne die Angabe nicht`, a.ja && !b.ja && !a.s.errors.length, [a.ja, b.ja, a.s.txt(p + '-erg').slice(0, 200)]);
+  }
+  { // Angabe im Check zurückgenommen und neuer Vorgang: nichts bleibt; selbst geändertes Häkchen bleibt
+    const s = await app('2026-12-20T10:00:00', { profi }); s.w.__solo.set(Object.assign({}, P1, { warmwasser: true })); s.lies(brief('bs', '2026-12-10')); s.ok('bs'); const an = s.$('bs-ww').checked;
+    s.w.__solo.set(Object.assign({}, P1, { warmwasser: false })); s.lies(brief('bs', '2026-12-11')); const aus = s.$('bs-ww').checked; s.$('bs-ww').checked = true; K.fire(s, s.$('bs-ww'), 'change'); s.lies(brief('bs', '2026-12-12'));
+    ck(`[r9-angaben] Warmwasser${N}: im Check zurückgenommen → Häkchen weg; selbst gesetzt → bleibt`, an && !aus && s.$('bs-ww').checked);
+  }
+  { // Fund 4: fremder Brief ohne lesbares Datum, dann „Bescheid prüfen“ aus „Meine Anträge“
+    const s = await app(JETZT, { profi }); s.w.__solo.set(CHECK); s.lies(brief('bs', vor(20))); s.ok('bs'); s.lies(brief('bs', null, { person2: true })); const f = s.w.PruefpaketLesen.fremd('bs'), nr = s.$('bs-bg').value;
+    s.w.PruefpaketLesen.datum('jc', vor(9));
+    ck(`[r9-person] fremder Brief ohne Datum, dann eigener Bescheid aus „Meine Anträge“${N}: fremde Nummer und Beträge weg, eigenes Datum da`, f && nr === NR.jc[1] && !s.w.PruefpaketLesen.fremd('bs') && s.$('bs-bg').value === '' && s.$('bs-b-regel').value === '' && s.$('bs-datum').value === vor(9), [f, nr, s.$('bs-bg').value]);
+  }
+}
+(async () => { kerne(); await werte(); await zusatz(); for (const p of [false, true]) { await rest(p); await person(p); await offen(p); } await kette(); ende(); })().catch((e) => { console.log('FEHLER', e); process.exit(1); });
