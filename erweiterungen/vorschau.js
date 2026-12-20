@@ -2076,11 +2076,12 @@ Ergebnis: Pflegegrad 2`;
   // und Namen, die zur Anrede passen. Felder ohne klare Zuordnung, die per Knopf bestätigt wurden (kopfNamen: Briefkopf, Ansprechperson), zählen nie als
   // eigener Name. Unklar heißt nachfragen. Nie mit dem zuletzt gelesenen Brief vergleichen: der kann selbst fremd gewesen sein. Test [r9-person] (Tabelle)
   // Ergebnis: x = fremd, neu = andere fremde Person als bisher (dann Felder leeren), wer = Angaben des Briefs
+  // Absender in anderer Schrift (arabisch, kyrillisch): nicht vergleichbar, zählt wie „kein Name eingetragen“; dann gelten Nummer und gelernter Name
   let eigenNamen = [], eigenNr = {}, kopfNamen = []; const fremdWer = {};
   const nrNorm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   const gehoert = (m, l) => l.some((e) => nameGleich(m, e));
   function fremdPruefen(p, text, nrAlt, nrNeu) {
-    const n = nrNorm(nrNeu), an = anrede(text), ich = $(p + '-name').value.trim(), eigene = (ich ? [ich] : []).concat(eigenNamen), w = fremdWer[p] || {}, alle = briefFelder(text);
+    const n = nrNorm(nrNeu), an = anrede(text), feldName = $(p + '-name').value.trim(), ich = nameTeile(feldName).length ? feldName : '', eigene = (ich ? [ich] : []).concat(eigenNamen), w = fremdWer[p] || {}, alle = briefFelder(text);
     const nr = eigenNr[p] = eigenNr[p] || []; if (!fremd[p] && nrNorm(nrAlt) && !nr.includes(nrNorm(nrAlt))) nr.push(nrNorm(nrAlt));
     const eigenes = alle.find((f) => f.namen.some((m) => gehoert(m, eigene))), eigenesFeld = !!eigenes, nach = nameTeile(an).pop();
     const zurAnrede = nach ? alle.filter((f) => f.namen.some((m) => nameTeile(m).some((t) => wortNah(t, nach)))).pop() : null;

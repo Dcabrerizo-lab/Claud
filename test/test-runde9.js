@@ -205,6 +205,10 @@ async function person(profi) {
     const ich = 'Maria Beispiel', SCHMIDT = 'Auskunft erteilt\nFrau Schmidt\nLindenstraße 3\n90402 Nürnberg\n', dh = ' Damen und Herren';
     await pruef(ich, kopf(['Jonas Muster'], dh), true); await pruef(ich, kopf(['Jonas Muster'], dh).replace(/Sehr geehrte Damen und Herren/, 'Guten Tag Jonas Muster'), true); await pruef(ich, kopf(['Maria Beispiel'], dh), false);
     await pruef(ich, SCHMIDT + kopf(['Frau', 'Maria Beispiel'], 'Frau Beispiel'), false); await pruef(ich, SCHMIDT + kopf(['Maria Beispiel'], dh), false); await pruef(ich, SCHMIDT + kopf(['Herrn', 'Jonas Muster'], 'r Herr Muster'), true); await pruef(ich, SCHMIDT + kopf(['Jonas Muster'], dh), true);
+    for (const name of ['ماريا بايشبيل', 'Мария Байшпиль', 'Марія Байшпіль']) for (const p of Object.keys(TAGE)) { // Absender in anderer Schrift
+      const s = await app(JETZT); s.w.__solo.set(Object.assign({}, CHECK, p === 'kz' ? { kids: 1, kidsU6: 1, kidsAlter: true } : {})); s.setze('p-name', name); s.lies(brief(p, vor(9))); const a = !!s.$(p + '-fremd'); s.lies(brief(p, vor(9), { person2: true })); s.ok(p);
+      ck(`[r9-person] ${p}: Absender „${name}“ – eigener Brief eigen, Brief an Jonas Muster fremd`, !a && !!s.$(p + '-fremd') && !s.schreiben(p).includes(name), [a, !!s.$(p + '-fremd')]);
+    }
     { // unbekannter Briefkopf bestätigt: zählt danach nicht als eigener Name
       const s = await app(JETZT), KOPF = 'Musterland Nord\nRingstraße 19\n01067 Dresden\n', lies = (t) => { s.w.PruefpaketLesen.fuelle('wg', { felder: { 'wg-b-wg': 200 } }, null, { text: t }); return !!s.$('wg-fremd'); }; s.setze('p-name', ich);
       const a = lies(KOPF + 'Sehr geehrte Damen und Herren,'); if (a) s.k('wg-fremd-aus'); const b = lies(KOPF + kopf(['Jonas Muster'], dh)), c = lies(KOPF + kopf(['Maria Beispiel'], dh));
