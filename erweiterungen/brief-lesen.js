@@ -477,7 +477,7 @@ const BriefLesen = (function () {
       'ga-b-g': [[/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung/i]],
       'ga-b-ww': [[/Warmwasser/i]],
       'ga-b-mehr': [[/Mehrbedarf/i], { ohne: [/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung|Warmwasser|Summe|Regelbedarf|Regelsatz/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
-      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft/i]],
+      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft/i]],
       'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
       // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
       'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
@@ -665,10 +665,12 @@ const BriefLesen = (function () {
       const wahl = (w, liste) => { const su = rund2(liste.reduce((a, b) => a + b, 0)); return liste.length > 1 && liste.length <= 10 && su !== w ? [w, su] : [w]; };
       const nurUnt = wert.kdu != null && wert.heiz != null && pos.kdu != null && !/heiz/i.test(zz[pos.kdu] || '') && !(wert.gm != null && gleich(wert.gm + (wert.nk || 0) + wert.heiz, wert.kdu, 3));
       const R = wert.regel == null ? [null] : wahl(wert.regel, alle(/^Regel(?:bedarf|satz|leistung)/i, /Mehrbedarf|Summe|gesamt/i)), K = wert.kdu == null ? [null] : nurUnt ? [wert.kdu, rund2(wert.kdu + wert.heiz)] : [wert.kdu], G = kg == null ? [null] : wahl(kg, alle(/^Kindergeld/i, /Summe|gesamt/i));
+      // Der Sofortzuschlag steckt oft im Zahlbetrag: gelesene Zeile, ohne Zeile ein Vielfaches von 25 € nur, wenn auch der Gesamtbedarf passt
+      const sz = jc ? rund2(alle(/^Sofortzuschlag/i, /Summe|gesamt/i).reduce((x, y) => x + y, 0)) : 0;
       const ok = (a, k, g) => {
         if (a == null || k == null) return false;
         const t = []; if (wert.ges != null) t.push(gleich(a + mehr + k, wert.ges, 3));
-        if (wert.zahl != null && eink != null) t.push(gleich(Math.max(0, a + mehr + k - eink - (g || 0)), wert.zahl, 3));
+        if (wert.zahl != null && eink != null) { const r = Math.max(0, a + mehr + k - eink - (g || 0)), d = wert.zahl - r, n = Math.round(d / 25); t.push(gleich(r, wert.zahl, 3) || sz > 0 && gleich(r + sz, wert.zahl, 3) || jc && !sz && t[0] === true && n >= 1 && n <= 10 && gleich(d, n * 25, 1)); }
         return t.length > 0 && t.every(Boolean);
       };
       let gefunden = null; for (const a of R) for (const k of K) for (const g of G) if (!gefunden && ok(a, k, g)) gefunden = [a, k, g];
@@ -677,7 +679,14 @@ const BriefLesen = (function () {
         if (a !== wert.regel) { abl(out, ID.regel, wert.regel, '+', rund2(a - wert.regel), 'Regelbedarf', 'weitere Zeilen Regelbedarf'); wert.regel = a; }
         if (g !== kg) abl(out, kgId, kg, '+', rund2(g - kg), 'Kindergeld', 'weitere Zeilen Kindergeld');
         if (k !== wert.kdu) { if (wert.gm == null) wert.gm = wert.kdu; abl(out, ID.kdu, wert.kdu, '+', wert.heiz, 'Kosten der Unterkunft', 'Heizkosten'); wert.kdu = k; mieteAusUnt = wert.gm; }
-      } else if (nurUnt) { mieteAusUnt = wert.kdu; delete out.felder[ID.kdu]; delete wert.kdu; delete pos.kdu; delete unten.kdu; }
+      } else {
+        // Mehrere Zeilen, aber keine Summe bestätigt: nie die erste Zeile als Gesamtbetrag behalten, lieber leer und nachfragen
+        // Ausnahme: überall der Betrag der Stufe 1 ( also nur eine Person): Summe und Aufgliederung oder zwei Zeiträume
+        let stufe1 = 563; try { stufe1 = Rules.RULES.regelbedarf.alleinstehend; } catch (e) { /* Regeln nicht geladen */ }
+        if (R.length > 1 && !(wert.regel === stufe1 && alle(/^Regel(?:bedarf|satz|leistung)/i, /Mehrbedarf|Summe|gesamt/i).every((x) => x === stufe1))) { delete out.felder[ID.regel]; delete wert.regel; delete pos.regel; delete unten.regel; out.unsicher.push(ID.regel); }
+        if (G.length > 1) { delete out.felder[kgId]; out.unsicher.push(kgId); }
+      }
+      if (!gefunden && nurUnt) { mieteAusUnt = wert.kdu; delete out.felder[ID.kdu]; delete wert.kdu; delete pos.kdu; delete unten.kdu; }
     }
     let p = pruef(wert);
     if (p.some((x) => !x[1])) {
