@@ -318,6 +318,8 @@
   "pb.frage.gemischt": "Bir kişi Jobcenter’dan, diğeri Sozialamt’tan mı para alıyor? O zaman kararda yalnızca bir kişinin payı yazar. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.uvg": "Bir çocuk nafaka avansı (Unterhaltsvorschuss) veya nafaka alıyor mu? O zaman yukarıda nafaka alanına yazılmalı. Hiçbir şey gelmiyorsa 0 yazılmalı. SoLo sonra daha doğru karşılaştırır.",
   "pb.frage.wechsel": "Bir çocuk zamanın bir kısmında diğer ebeveynde mi yaşıyor? O zaman daire bazı tutarları yalnızca kısmen hesaba katabilir. SoLo bunu tam olarak hesaplamaz. Bir danışma merkezi kontrol edebilir.",
+  "pb.f.nettoDazu": "{n}. kişinin net maaşı: kontrolde ilk maaşın ödenen tutarı eksik, eklenmesi gerekir",
+  "pb.ug.wfbmlohn": "Maaş ve engelliler atölyesi maaşı birlikte ({n}. kişi): atölye maaşı için başka bir muafiyet geçerlidir, SoLo bunu burada hesaplamaz",
   "pb.f.nettoP": "{n}. kişinin net maaşı (ödenen tutar)",
   "pb.f.bruttoP": "{n}. kişinin brüt maaşı (maaş bordrosunda yazar)",
   "pb.f.einkP": "{n}. kişinin geliri (yoksa 0)",

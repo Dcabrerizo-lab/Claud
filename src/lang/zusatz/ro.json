@@ -318,6 +318,8 @@
   "pb.frage.gemischt": "Primește o persoană bani de la Jobcenter și cealaltă de la Sozialamt? Atunci în decizie apare doar partea unei persoane. SoLo nu recalculează acest lucru. Un centru de consiliere îl poate verifica.",
   "pb.frage.uvg": "Primește un copil avans de întreținere (Unterhaltsvorschuss) sau pensie de întreținere? Atunci suma trebuie introdusă mai sus la întreținere. Dacă nu se plătește nimic, trebuie introdus 0. Apoi SoLo compară mai exact.",
   "pb.frage.wechsel": "Locuiește un copil o parte din timp la celălalt părinte? Atunci autoritatea poate lua în calcul unele sume doar parțial. SoLo nu recalculează exact acest lucru. Un centru de consiliere îl poate verifica.",
+  "pb.f.nettoDazu": "salariul net al persoanei {n}: în verificare lipsește suma plătită din primul salariu, trebuie adăugată",
+  "pb.ug.wfbmlohn": "Salariu și salariu din atelier protejat împreună (persoana {n}): pentru salariul din atelier se aplică altă sumă scutită, SoLo nu calculează aici acest lucru",
   "pb.f.nettoP": "salariul net al persoanei {n} (suma plătită)",
   "pb.f.bruttoP": "salariul brut al persoanei {n} (apare pe fluturașul de salariu)",
   "pb.f.einkP": "venitul persoanei {n} (0 dacă nu există)",

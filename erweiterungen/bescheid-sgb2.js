@@ -79,6 +79,9 @@ const BescheidSGB2 = (function () {
     const erw = ps.filter((p) => p.rolle === 'erw');
     const kinder = ps.filter((p) => p.rolle !== 'erw');
     const minderj = kinder.filter((p) => +p.alter < 18);
+    // e.ausserhalb: Kinder im Haushalt, die ihren Bedarf selbst decken (nicht in der Bedarfsgemeinschaft). Mehrbedarf für Alleinerziehende (§ 21 Abs. 3:
+    // „zusammenleben“) und der höhere Freibetrag (§ 11b Abs. 3: „ein minderjähriges Kind haben“) bleiben
+    const minderjHaus = minderj.concat((e.ausserhalb || []).filter((p) => +p.alter < 18));
     const hinweise = [];
     if (!erw.length) hinweise.push('Mindestens eine erwachsene Person angeben.');
     if (erw.length > 2) hinweise.push('Eine Bedarfsgemeinschaft hat höchstens zwei erwachsene Partner. Weitere Erwachsene bitte als eigene Bedarfsgemeinschaft prüfen.');
@@ -92,9 +95,9 @@ const BescheidSGB2 = (function () {
 
     // Mehrbedarf Alleinerziehende (§ 21 Abs. 3): 36 % bei einem Kind unter 7 oder 2–3 Kindern unter 16, sonst 12 % je Kind, höchstens 60 %
     let mehrAE = 0;
-    if (erw.length === 1 && minderj.length) {
-      let p = R.mehr.aeJeKind * minderj.length;
-      const u7 = minderj.filter((k) => +k.alter < 7).length, u16 = minderj.filter((k) => +k.alter < 16).length;
+    if (erw.length === 1 && minderjHaus.length) {
+      let p = R.mehr.aeJeKind * minderjHaus.length;
+      const u7 = minderjHaus.filter((k) => +k.alter < 7).length, u16 = minderjHaus.filter((k) => +k.alter < 16).length;
       if (u7 >= 1 || (u16 >= 2 && u16 <= 3)) p = Math.max(p, R.mehr.ae36);
       mehrAE = c2(Math.min(p, R.mehr.aeMax) * R.regelbedarf.alleinstehend / (e.wechselHalb ? 2 : 1));
     }
@@ -110,7 +113,7 @@ const BescheidSGB2 = (function () {
     // unter 25 in Schule, Studium, Ausbildung (u. a. nach § 57 SGB III förderungsfähig) oder Freiwilligendienst statt 100 € die Minijob-Grenze
     // (§ 8 Abs. 1a SGB IV) frei, die Stufe 20 % entfällt (Rules.sgb2Freibetrag2b). p.ausb: 'ja' (laut Check), 'nein', '' (unbekannt).
     // Unbekannt und unter 25 mit Erwerbseinkommen: beide Rechnungen; ein Bescheid dazwischen ist „bitte prüfen“, nie „stimmt überein“.
-    const mitKindern = minderj.length > 0;
+    const mitKindern = minderjHaus.length > 0;
     // Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (Fable-Prüfung PR #366, ernst): Minijob-Grenze und Kindergeld nie nach dem Tag der
     // Prüfung. Ein Bescheid kann Monate aus 2026 und 2027 umfassen (Bewilligung meist 12 Monate, § 41 Abs. 3 SGB II; Änderungs- und
     // Festsetzungsbescheide auch rückwirkend, Fable-Nachprüfung): Im bekannten Zeitraum (Bescheid 02/2026 bis 12/2027) gilt immer die Spanne
@@ -193,7 +196,7 @@ const BescheidSGB2 = (function () {
     const mind = e.wechselHalb ? 'mindestens ' : '';
     const mb = (v) => (leerB(v) ? (bedarfDa ? 0 : null) : v);
     add('regel', 'Regelbedarfe', regel, b.regel, 'bedarf', '§ 20 SGB II, Regelbedarfsstufen', `Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von ${mind}${eur(regel)} (Stufen ${regelTeile.map((r) => r.stufe).join(', ')}). Im Bescheid sind nur ${eur(z(b.regel))} angesetzt.`);
-    if ((mehrAE || z(b.mehrAE)) && mb(b.mehrAE) != null) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, mb(b.mehrAE), 'bedarf', '§ 21 Abs. 3 SGB II', `Als alleinerziehende Person mit ${minderj.length} minderjährigen ${minderj.length === 1 ? 'Kind' : 'Kindern'} steht ein Mehrbedarf von ${mind}${eur(mehrAE)} zu. Im Bescheid sind ${eur(z(b.mehrAE))} angesetzt.`);
+    if ((mehrAE || z(b.mehrAE)) && mb(b.mehrAE) != null) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, mb(b.mehrAE), 'bedarf', '§ 21 Abs. 3 SGB II', `Als alleinerziehende Person mit ${minderjHaus.length} minderjährigen ${minderjHaus.length === 1 ? 'Kind' : 'Kindern'} steht ein Mehrbedarf von ${mind}${eur(mehrAE)} zu. Im Bescheid sind ${eur(z(b.mehrAE))} angesetzt.`);
     if ((mehrSchw || z(b.mehrSchwanger)) && mb(b.mehrSchwanger) != null) add('mehrSchw', 'Mehrbedarf bei Schwangerschaft', mehrSchw, mb(b.mehrSchwanger), 'bedarf', '§ 21 Abs. 2 SGB II', `Ab der 13. Schwangerschaftswoche steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrSchw)}). Im Bescheid sind ${eur(z(b.mehrSchwanger))} angesetzt.`);
     if ((mehrWW || z(b.mehrWW)) && mb(b.mehrWW) != null) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, mb(b.mehrWW), 'bedarf', '§ 21 Abs. 7 SGB II', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür steht ein Mehrbedarf von ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
     // Einkommen: sicher passend zwischen eLo (Abs. 2b für offene Personen, höhere Minijob-Grenze) und eHi (ohne, kleinere Grenze).

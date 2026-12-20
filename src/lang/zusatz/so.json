@@ -318,6 +318,8 @@
   "pb.frage.gemischt": "Hal qof lacag ma ka helaa Jobcenter, kan kalena Sozialamt? Markaas go’aanka waxaa ku qoran qaybta hal qof oo keliya. SoLo taas ma xisaabiso. Xarun la-talin ayaa hubin karta.",
   "pb.frage.uvg": "Ilmo ma helaa horudhaca masruufka (Unterhaltsvorschuss) ama masruuf? Markaas waa in kor lagu qoro meesha masruufka. Haddii aan waxba la bixin, waa in lagu qoro 0. Kaddib SoLo si ka saxsan ayuu u barbardhigaa.",
   "pb.frage.wechsel": "Ilmo wakhtiga qayb ka mid ah ma la joogaa waalidka kale? Markaas xafiisku qaddarrada qaarkood qayb keliya ayuu xisaabin karaa. SoLo taas si sax ah uma xisaabiyo. Xarun la-talin ayaa hubin karta.",
+  "pb.f.nettoDazu": "mushaharka saafiga ah ee qofka {n}: hubinta kuma jirto lacagta laga bixiyay mushaharka koowaad, waa in lagu daro",
+  "pb.ug.wfbmlohn": "Mushahar iyo mushaharka goobta shaqada dadka naafada ah oo wadajir ah (qofka {n}): mushaharka goobtaas waxaa khuseeya qaddar kale oo laga dhaafo, SoLo halkan kuma xisaabiyo",
   "pb.f.nettoP": "mushaharka saafiga ah ee qofka {n} (lacagta la bixiyay)",
   "pb.f.bruttoP": "mushaharka guud ee qofka {n} (waxay ku qoran tahay warqadda mushaharka)",
   "pb.f.einkP": "dakhliga qofka {n} (0 haddii uusan jirin)",

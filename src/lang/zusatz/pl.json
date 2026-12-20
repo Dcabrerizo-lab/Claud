@@ -318,6 +318,8 @@
   "pb.frage.gemischt": "Czy jedna osoba dostaje pieniądze z Jobcenter, a druga z Sozialamt? Wtedy w decyzji jest tylko część jednej osoby. SoLo tego nie przelicza. Może to sprawdzić poradnia.",
   "pb.frage.uvg": "Czy dziecko dostaje zaliczkę alimentacyjną (Unterhaltsvorschuss) lub alimenty? Wtedy trzeba to wpisać powyżej w polu alimentów. Jeśli nic nie przychodzi, trzeba wpisać 0. Potem SoLo porówna dokładniej.",
   "pb.frage.wechsel": "Czy dziecko mieszka część czasu u drugiego rodzica? Wtedy urząd może uwzględnić niektóre kwoty tylko częściowo. SoLo nie przelicza tego dokładnie. Może to sprawdzić poradnia.",
+  "pb.f.nettoDazu": "wynagrodzenie netto osoby {n}: w sprawdzeniu brakuje wypłaconej kwoty pierwszego wynagrodzenia, trzeba ją doliczyć",
+  "pb.ug.wfbmlohn": "Wynagrodzenie i zarobek z warsztatu dla osób z niepełnosprawnością razem (osoba {n}): dla zarobku z warsztatu obowiązuje inna kwota wolna, SoLo tego tu nie oblicza",
   "pb.f.nettoP": "wynagrodzenie netto osoby {n} (kwota wypłacona)",
   "pb.f.bruttoP": "wynagrodzenie brutto osoby {n} (jest na odcinku wypłaty)",
   "pb.f.einkP": "dochód osoby {n} (0, jeśli go nie ma)",

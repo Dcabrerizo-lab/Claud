@@ -318,6 +318,8 @@
   "pb.frage.gemischt": "Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.uvg": "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer.",
   "pb.frage.wechsel": "Lebt ein Kind zum Teil beim anderen Elternteil? Dann kann das Amt manche Beträge nur zum Teil ansetzen. Das rechnet SoLo nicht genau nach. Eine Beratungsstelle kann es prüfen.",
+  "pb.f.nettoDazu": "Lohn netto von Person {n}: Vom ersten Lohn fehlt im Check der ausgezahlte Betrag, bitte dazuzählen",
+  "pb.ug.wfbmlohn": "Lohn und Werkstattlohn zusammen (Person {n}): Für den Werkstattlohn gilt ein anderer Freibetrag, das rechnet SoLo hier nicht",
   "pb.f.nettoP": "Lohn netto von Person {n} (der ausgezahlte Betrag)",
   "pb.f.bruttoP": "Lohn brutto von Person {n} (steht auf der Lohnabrechnung)",
   "pb.f.einkP": "Einkommen von Person {n} (0, wenn keins)",

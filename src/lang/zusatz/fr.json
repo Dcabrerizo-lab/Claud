@@ -318,6 +318,8 @@
   "pb.frage.gemischt": "Une personne reçoit-elle de l’argent du Jobcenter et l’autre du Sozialamt ? La décision n’indique alors que la part d’une seule personne. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
   "pb.frage.uvg": "Un enfant reçoit-il une avance sur pension (Unterhaltsvorschuss) ou une pension alimentaire ? Dans ce cas, l’indiquer plus haut à la ligne pension. Si rien n’est versé, indiquer 0. SoLo compare ensuite plus précisément.",
   "pb.frage.wechsel": "Un enfant vit-il une partie du temps chez l’autre parent ? L’administration peut alors ne compter certains montants qu’en partie. SoLo ne recalcule pas cela exactement. Un centre de conseil peut le vérifier.",
+  "pb.f.nettoDazu": "salaire net de la personne {n} : le montant versé du premier salaire manque dans le test, il faut l’ajouter",
+  "pb.ug.wfbmlohn": "Salaire et salaire d’atelier protégé ensemble (personne {n}) : un autre abattement s’applique au salaire d’atelier, SoLo ne le calcule pas ici",
   "pb.f.nettoP": "salaire net de la personne {n} (le montant versé)",
   "pb.f.bruttoP": "salaire brut de la personne {n} (indiqué sur la fiche de paie)",
   "pb.f.einkP": "revenus de la personne {n} (0 s’il n’y en a pas)",
