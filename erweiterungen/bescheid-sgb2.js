@@ -273,6 +273,9 @@ const BescheidSGB2 = (function () {
         fragen: ['Ist die Person unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst? Dann gilt der höhere Freibetrag nach § 11b Abs. 2b SGB II, sofern die Ausbildung förderungsfähig ist.'], frageRs: 'ausb2b' });
       else posten.push({ key: 'zahlbetrag', name: 'Zahlbetrag im Monat', erwartet: zMin, bescheid: ib, diff: c2(zMin - ib), wirkung: 'passt', recht: '§§ 19, 20, 22 SGB II', grund: null });
     }
+    // Einkommen genau um das Kindergeld höher, Feld Kindergeld leer: Das Kindergeld steckt im Betrag, kein Fehler des Amts (Test [r9-gesamteink])
+    const ekP = posten.find((p) => p.key === 'einkommen');
+    if (ekP && ekP.wirkung === 'zuWenig' && leerB(b.kindergeld) && kindergeld > 0 && [kgMin, kgMax].some((k) => Math.abs(ekP.diff - k) <= TOL)) Object.assign(ekP, { wirkung: 'pruefen', grund: null, fragen: ['Ist im angerechneten Einkommen das Kindergeld schon enthalten? Dann oben beim Einkommen ohne Kindergeld eintragen und das Kindergeld in sein eigenes Feld.'] });
     // Zu wenig im Monat: mit Zahlbetrag dessen Unterschied (das Geld, das fehlt), sonst die Summe der Posten
     const zp = posten.find((p) => p.key === 'zahlbetrag');
     mehrOffen(posten, mehrLeer, 0, !mehrKlar && !!zp && (zp.wirkung === 'passt' || zp.wirkung === 'zuViel'));
