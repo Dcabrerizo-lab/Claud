@@ -462,28 +462,29 @@ const BriefLesen = (function () {
   // ---------- Felder je Art (IDs der Prüfungen in „Brief prüfen“) ----------
   const FELDER = {
     jc: {
-      'bs-b-regel': [[/Regelbedarf/i], { ohne: [/Mehrbedarf/i] }],
+      // Die Tabellenzeile (Bezeichnung am Anfang) geht vor einem Satz in der Begründung (Test [r9-prosa])
+      'bs-b-regel': [[/Regelbedarf/i], { vor: [/^Regelbedarfe?\b/i], ohne: [/Mehrbedarf/i] }],
       'bs-b-ae': [[/Alleinerziehend/i]],
       'bs-b-schw': [[/Schwanger|werdende Mütter/i]],
       'bs-b-ww': [[/Warmwasser/i]],
       // Zeile „Mehrbedarf“ ohne erkennbare Art: kein eigenes Feld, die Prüfung fragt dann nach (Test [r9-mehrbedarf])
       'bs-b-mehr': [[/Mehrbedarf/i], { ohne: [/Alleinerzieh|schwanger|Warmwasser|Summe|Regelbedarf/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
       'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b/i], { vor: [/^(?:anerkannte )?(?:Gesamt-?)?KdU\b/i], ohne: [/zuzüglich|zzgl|tatsächliche[nr]? (?:Aufwendungen|Kosten)/i] }],
-      'bs-b-eink': [[/anzurechnende[sn]? Einkommen|zu berücksichtigende[sn]? (Gesamt)?einkommen|Einkommen (gesamt|insgesamt)/i], { ohne: [/Kindergeld/i] }],
+      'bs-b-eink': [[/(?:anzurechnende|zu berücksichtigende)[sn]? (Gesamt)?einkommen|Einkommen (gesamt|insgesamt)\b/i], { ohne: [/Kindergeld/i] }],
       'bs-b-kg': [[/Kindergeld/i]],
       'bs-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|Leistungsanspruch|monatliche[rn]? Gesamtbetrag/i]],
-      'bs-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl/i] }] // auch verlesen „Untcrkunft und Heizung“ (Generator-Testsatz)
+      'bs-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl|insgesamt/i], vor: [/^(?:anerkannte )?Heizkosten\b/i] }] // auch verlesen „Untcrkunft und Heizung“ (Generator-Testsatz)
     },
     sa: {
-      'ga-b-regel': [[/Regelbedarf|Regelsatz/i], { ohne: [/Mehrbedarf/i] }],
+      'ga-b-regel': [[/Regelbedarf|Regelsatz/i], { vor: [/^(?:Regelbedarfe?|Regelsatz)\b/i], ohne: [/Mehrbedarf/i] }],
       'ga-b-g': [[/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung/i]],
       'ga-b-ww': [[/Warmwasser/i]],
       'ga-b-mehr': [[/Mehrbedarf/i], { ohne: [/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung|Warmwasser|Summe|Regelbedarf|Regelsatz/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
       'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft/i], { vor: [/^(?:anerkannte )?(?:Gesamt-?)?KdU\b/i], ohne: [/zuzüglich|zzgl|tatsächliche[nr]? (?:Aufwendungen|Kosten)/i] }],
-      'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
+      'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)\b|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
       // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
       'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
-      'ga-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl/i] }]
+      'ga-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl|insgesamt/i], vor: [/^(?:anerkannte )?Heizkosten\b/i] }]
     },
     wg: {
       // Der Höchstbetrag ist nur die Grenze; die zu berücksichtigende Miete (mit Heizkosten- und CO2-Komponente) geht vor
@@ -893,7 +894,7 @@ const BriefLesen = (function () {
     // Heizkosten (insgesamt 495,00 EUR)“. Nur wenn die Summe aufgeht
     const satz = z.join(' ').replace(/\s+/g, ' '), GELD = '(\\d{1,3}(?:\\.\\d{3})*,\\d{2}) ?(?:EUR|Euro|€)', zahlAus = (x) => +x.replace(/\./g, '').replace(',', '.');
     if (out.art === 'jc' || out.art === 'sa') {
-      const m = satz.match(new RegExp('Kosten der Unterkunft in Höhe von ' + GELD + ' (?:zuzüglich|zzgl\\.|und) ' + GELD + ' (?:für )?(?:Heizkosten|Heizung)\\w* ?\\(?(?:insgesamt|zusammen) ' + GELD, 'i'));
+      const m = satz.match(new RegExp('Kosten der Unterkunft in Höhe von ' + GELD + ' (?:zuzüglich|zzgl\\.|und)(?: pauschal)? ' + GELD + ' (?:für )?(?:Heizkosten|Heizung)\\w* ?\\(?(?:insgesamt|zusammen) ' + GELD, 'i'));
       const [A, H, S] = m ? m.slice(1).map(zahlAus) : [];
       if (m && Math.abs(A + H - S) < 0.02) { const v = out.art === 'jc' ? 'bs' : 'ga'; for (const [id, w] of [[v + '-b-kdu', S], [v + '-heiz', H], [v + '-miete', A]]) { out.felder[id] = w; out.hk[id] = m[0]; const u = out.unsicher.indexOf(id); if (u >= 0) out.unsicher.splice(u, 1); delete zeile[id]; naechste[id] = false; } }
     }
@@ -907,7 +908,7 @@ const BriefLesen = (function () {
     if (out.art === 'jc' && out.felder['bs-b-kg'] != null && out.felder['bs-b-eink'] != null) {
       // BA-Berechnungsbogen: „zu berücksichtigendes Gesamteinkommen“ enthält das Kindergeld (Zeile „Kindergeld“ unter „sonstiges Einkommen“);
       // die Prüfung führt Kindergeld getrennt, deshalb hier ohne Kindergeld
-      const gz = zz.find((l) => /zu berücksichtigende[sn]? Gesamteinkommen/i.test(l) && betraege(l).length);
+      const gz = zz.find((l) => /(?:zu berücksichtigende|anzurechnende)[sn]? Gesamteinkommen/i.test(l) && betraege(l).length);
       if (gz && gesamt(zeilenBetraege(gz), vorn) === out.felder['bs-b-eink']) abl(out, 'bs-b-eink', out.felder['bs-b-eink'], '-', out.felder['bs-b-kg'], 'Gesamteinkommen', 'Kindergeld');
       // Einkommen kann nicht negativ sein (ML Kit, Fototest 03.12.2026: −259 aus vertauschten Zeilen)
       if (out.felder['bs-b-eink'] < 0) { delete out.felder['bs-b-eink']; out.unsicher.push('bs-b-eink'); }
