@@ -100,7 +100,7 @@ const BescheidKiZ = (function () {
     if (!leer(b.einkommen)) {
       const diff = c2(z(b.einkommen) - r.einkEltern), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'einkommen', name: 'Einkommen der Eltern', erwartet: r.einkEltern, bescheid: z(b.einkommen), diff, wirkung: w, recht: '§ 6a Abs. 6 BKGG, § 11b SGB II',
-        grund: w === 'zuWenig' ? `Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind ${eur(r.einkEltern)}, im Bescheid ${eur(z(b.einkommen))}.` : null });
+        grund: w === 'zuWenig' ? `${(e.eltern || []).some((x) => x && z(x.netto) > 0) ? 'Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). ' : ''}Anzurechnen sind ${eur(r.einkEltern)}, im Bescheid ${eur(z(b.einkommen))}.` : null });
     }
     if (!leer(b.kiz)) {
       // Liegt der Bescheid zwischen dem Ergebnis mit 603 € und dem mit 633 € Minijob-Grenze (Übergang 2027), ist das kein Fehler

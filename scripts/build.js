@@ -30,7 +30,7 @@ const VARIANTEN = {
     // keine Sprachdaten im Paket; gespeicherte Wahl ps/so → Deutsch mit Hinweis (src/app.js SPRACHEN_AUS). SoLo bleibt unverändert (13 Sprachen).
     // Wieder anbieten: Sprache hier streichen (und src/lang/senioren/, src/lang/sen-fragen/ ergänzen).
     sprachenAus: ['ps', 'so'],
-    // Teile, die es in SoLo Pflege nicht gibt (Startgröße unter 3 MB): Module und ihre Texte; src/app.js prüft window.Ausziehen/window.Haushalt
+    // Teile, die es in SoLo Pflege nicht gibt (Startgröße): Module und ihre Texte; src/app.js prüft window.Ausziehen/window.Haushalt
     // Ohne „Geld und Schulden“ (geld, schulden, haushalt) und „Ich ziehe aus“ (Entscheidung David 13.12.2026, „komplett raus, da wurde noch
     // nichts gespeichert“): Module und ihre Textordner fehlen im Paket. Antragsmappe (antraege) gibt es in Pflege ebenfalls nicht.
     ohne: ['ausziehen', 'haushalt', 'antraege', 'geld', 'schulden'],
@@ -113,7 +113,7 @@ function variante(v, u) {
 
 const read = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
 
-// Kommentare aus den ausführbaren Skriptblöcken entfernen (Startgröße, Grenze 3 MB). Sicher: Die Kommentarstellen liefert der
+// Kommentare aus den ausführbaren Skriptblöcken entfernen (Startgröße). Sicher: Die Kommentarstellen liefert der
 // JavaScript-Parser espree (kommt mit ESLint), also nie Text in Zeichenketten oder Vorlagen. Lizenz-/Copyright-Kommentare bleiben.
 // Datenblöcke (<script type="application/json">) bleiben unberührt. Lässt sich ein Block nicht parsen, bleibt er unverändert.
 function ohneKommentare(html) {
@@ -260,7 +260,7 @@ function i18nGeteilt(native, vari) {
 
 // Optional: PLZ-Daten (content/plz-data.json). Fehlen sie, bleibt das PLZ-Feld ausgeblendet.
 function plzData() { return jsonData('plz-data.json'); }
-// Web (Startgröße 05.12.2026, Startgrenze 3 MB bleibt): Im Startskript nur der kleine Teil (stand, bl, blNamen) mit gepackt: true; die große
+// Web (Startgröße 05.12.2026): Im Startskript nur der kleine Teil (stand, bl, blNamen) mit gepackt: true; die große
 // Liste (plz, kreise, etwa 590 KB) als gepackter Datenblock solo-daten-plz vor den Skripten (beim Start schon im DOM, aber nicht geparst).
 // src/plz.js entpackt ihn synchron bei der ersten Abfrage einer PLZ (offline, wie Sprachen und Portalverbund). App: genauso (index.html, seit 06.12.2026).
 function plzGeteilt() {

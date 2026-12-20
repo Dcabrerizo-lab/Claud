@@ -141,7 +141,7 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     A.klick(A.$('stDruck')); await warte(10);
     check('Druck: Jahresübersicht im Druckblatt, danach wieder weg', A.aus.klasse === true && /Jahresübersicht/.test(A.aus.gedruckt || '') && /unter 3/.test(A.aus.gedruckt) && (await bis(() => !A.$('stBlatt'), 2000)));
     const exp = [csv.text, leit.text, A.aus.gedruckt, JSON.stringify(A.w.__solo.statRoh())].join('\n');
-    PERS.forEach((x) => check('kein „' + x + '“ aus den Testdaten in Speicher und Export', !exp.includes(x)));
+    PERS.forEach((x) => check('kein „' + x + '“ aus den Testdaten in Speicher und Export', !(/^\d+$/.test(x) ? new RegExp('(^|\\D)' + x + '(\\D|$)') : { test: (e) => e.includes(x) }).test(exp))); // Zahlen nur als ganze Zahl (in Kennungen und Zeitstempeln stehen zufällige Ziffernfolgen)
     // Einlesen: anderes Gerät, eigene Datei, kaputte Datei, Weitergabe-Datei
     const anderes = S.leer(true); anderes.m[S.monat()] = { 'beratung|neu': 2 };
     dateien(A, A.$('stEinDatei'), [[S.datei(anderes), 'b.json'], [leit.text, 'eigen.json'], ['{kaputt', 'kaputt.json'], [datei, 'x.solo'], [S.datei(anderes), 'b2.json']]);

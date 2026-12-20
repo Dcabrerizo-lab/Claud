@@ -74,6 +74,18 @@ const BescheidWG = (function () {
     const kalt = z(f.bruttokalt);
     const miete = Math.min(kalt, hoechst) + heiz;
     let eink = 0, grFrei = 0; const teile = [];
+    // Pauschbetrag je Person und Einkunftsart nur einmal (§ 9a Satz 1 EStG: Nr. 1 a) für allen Arbeitslohn, Nr. 3 „insgesamt“ für Renten; Prüfrunde 9,
+    // Bescheid, Fund 4). m.person: '1', '2' aus dem Check; '' = von Hand eingetragen, Person offen: vorsichtig nur, wenn die Art noch niemand hat (die
+    // andere Möglichkeit passt ebenfalls). Ohne m.person (ältere Aufrufe) wie angegeben.
+    const topf = {};
+    const wk = (m) => {
+      const w = werbung(m, R, opt && opt.egHoch, neu), typ = m.art === 'lohn' ? 'l' : m.art === 'rente' || m.art === 'rente33' ? 'r' : '';
+      if (m.person == null || !typ || !(w > 0) || (!neu && m.werbung != null && m.werbung !== '')) return w;
+      const max = (typ === 'l' ? R.wgWerbung.lohn : R.wgWerbung.rente) / 12, alle = Object.keys(topf).filter((k) => k[0] === typ);
+      let frei = Math.max(0, max - (topf[typ + m.person] || 0));
+      if (m.person === '' && alle.length) { abzugOffen = true; frei = opt && opt.egHoch ? max : 0; }
+      const t = Math.min(w, frei); topf[typ + m.person] = (topf[typ + m.person] || 0) + t; return t;
+    };
     for (const m of f.mitglieder || []) {
       const b = z(m.brutto);
       if (b > 0 && (m.art === 'rente33' || (m.art === 'rente' && m.grundrente33))) {
@@ -83,7 +95,7 @@ const BescheidWG = (function () {
       let anr = 0;
       if (b > 0) {
         if (m.art === 'eg') { const ef = egFrei(m, b, R); anr = Math.max(0, b - (opt && opt.egHoch ? ef.hi : ef.lo)); if (ef.hi !== ef.lo) egOffen = true; }
-        else { anr = (b - werbung(m, R, opt && opt.egHoch, neu)) * (1 - abzugAus(m, opt && opt.egHoch)); if (m.abzugOffen || m.minijob) abzugOffen = true; }
+        else { anr = (b - wk(m)) * (1 - abzugAus(m, opt && opt.egHoch)); if (m.abzugOffen || m.minijob) abzugOffen = true; }
       }
       anr += z(m.unterhalt); // Unterhalt ohne Pauschalabzug
       eink += anr; teile.push(c2(anr));

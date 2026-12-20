@@ -679,6 +679,8 @@
   "fri.eigen.vergangen": "Ten dzień już minął. Proszę sprawdzić datę.",
   "pp.hk.unsicherOhne": "Odczytano niepewnie. Proszę sprawdzić w piśmie i samodzielnie wpisać wartość.",
   "pb.frage.ausb2b": "To zależy: czy ma Pan/Pani mniej niż 25 lat i chodzi do szkoły, studiuje lub uczy się zawodu? Wtedy większa część wynagrodzenia pozostaje wolna, o ile nauka kwalifikuje się do wsparcia.",
+  "pb.frage.eigentum": "Według sprawdzenia mieszka Pan/Pani we własnym mieszkaniu lub domu. Urząd uznaje zwykle tylko część kosztów, a spłaty kredytu zwykle nie. SoLo tego nie przelicza. Może to sprawdzić poradnia.",
+  "pb.frage.heim": "Czy mieszka Pan/Pani w domu opieki lub ośrodku (Wohnheim) albo z partnerem? Wtedy ta niższa kwota podstawowych potrzeb jest prawidłowa. W innym razie proszę poprosić poradnię o sprawdzenie.",
   "pb.ug.unt": "Alimenty lub zaliczka alimentacyjna (Unterhaltsvorschuss) dzieci z Pana/Pani checku ({wert} miesięcznie), proszę {wo}",
   "pb.ug.waisen": "Renta sieroca dzieci z Pana/Pani checku ({wert} miesięcznie), proszę {wo}",
   "pb.ug.kindeink": "Własny dochód dzieci z Pana/Pani checku ({wert} miesięcznie), proszę {wo}",

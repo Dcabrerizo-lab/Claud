@@ -169,7 +169,7 @@ async function ga(rolle) {
 
 // ---------- Wohngeld (wg) ----------
 const wgE = (V) => ({ personen: +V['wg-n'] || 1, stufe: +V['wg-stufe'], bruttokalt: +V['wg-kalt'] || 0, schwerbehindert: +V['wg-sb'] || 0, alleinerziehend: !!V['wg-ae'],
-  mitglieder: V.mitglieder.map((m) => Object.assign({ art: m.art, abzug: +m.abzug, brutto: +m.brutto || 0, unterhalt: +m.unterhalt || 0 }, m.abzugOffen ? { abzugOffen: true } : {})),
+  mitglieder: V.mitglieder.map((m) => Object.assign({ art: m.art, abzug: +m.abzug, brutto: +m.brutto || 0, unterhalt: +m.unterhalt || 0 }, m.abzugOffen ? { abzugOffen: true } : {}, m.minijob ? { minijob: true } : {})),
   bescheid: { miete: num(V['wg-b-miete']), einkommen: num(V['wg-b-eink']), wohngeld: num(V['wg-b-wg']), bruttokalt: num(V['wg-b-kalt']) } });
 async function wg(rolle) {
   const s = await seite(rolle);
@@ -188,8 +188,8 @@ async function wg(rolle) {
     // zweites Einkommen über „Einkommen hinzufügen“
     s.$('wg-plus').click(); await K.warte(20);
     const t2 = s.$('wg-mitglieder').children[1], i2 = t2.querySelectorAll('input'); i2[0].value = '450'; K.fire(s, i2[0], 'input'); await K.warte(30);
-    // neue Zeile ohne eigene Wahl: Lohn 20 %, 30 % passt ebenfalls (§ 16 WoGG, Prüfrunde 4 F5; vorher fest 30 %)
-    V.mitglieder.push({ art: 'lohn', abzug: 20, abzugOffen: true, brutto: 450, unterhalt: 0 });
+    // neue Zeile ohne eigene Wahl: 450 € ist ein Minijob → 0 %, 10 % passt, kein Pauschbetrag (§ 14 Abs. 1 Satz 3 WoGG; Prüfrunde 9, [r9-wglohn])
+    V.mitglieder.push({ art: 'lohn', abzug: 0, abzugOffen: true, minijob: true, brutto: 450, unterhalt: 0 });
     ck('[brief-felder] wg: „Einkommen hinzufügen“ mit 450 € wirkt wie im Rechenmodul', gleich(tabelle(s, 'wg'), soll(V)), { ist: tabelle(s, 'wg'), soll: soll(V) });
   } else {
     await beratungsliste(s, 'wg', WG.pruefe(wgE(V), Rules).posten.filter((p) => ['zuWenig', 'zuViel', 'pruefen'].includes(p.wirkung)).map((p) => p.name));

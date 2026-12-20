@@ -79,6 +79,9 @@ const BescheidSGB2 = (function () {
     const erw = ps.filter((p) => p.rolle === 'erw');
     const kinder = ps.filter((p) => p.rolle !== 'erw');
     const minderj = kinder.filter((p) => +p.alter < 18);
+    // e.ausserhalb: Kinder im Haushalt, die ihren Bedarf selbst decken (nicht in der Bedarfsgemeinschaft). Mehrbedarf für Alleinerziehende (§ 21 Abs. 3:
+    // „zusammenleben“) und der höhere Freibetrag (§ 11b Abs. 3: „ein minderjähriges Kind haben“) bleiben
+    const minderjHaus = minderj.concat((e.ausserhalb || []).filter((p) => +p.alter < 18));
     const hinweise = [];
     if (!erw.length) hinweise.push('Mindestens eine erwachsene Person angeben.');
     if (erw.length > 2) hinweise.push('Eine Bedarfsgemeinschaft hat höchstens zwei erwachsene Partner. Weitere Erwachsene bitte als eigene Bedarfsgemeinschaft prüfen.');
@@ -92,9 +95,9 @@ const BescheidSGB2 = (function () {
 
     // Mehrbedarf Alleinerziehende (§ 21 Abs. 3): 36 % bei einem Kind unter 7 oder 2–3 Kindern unter 16, sonst 12 % je Kind, höchstens 60 %
     let mehrAE = 0;
-    if (erw.length === 1 && minderj.length) {
-      let p = R.mehr.aeJeKind * minderj.length;
-      const u7 = minderj.filter((k) => +k.alter < 7).length, u16 = minderj.filter((k) => +k.alter < 16).length;
+    if (erw.length === 1 && minderjHaus.length) {
+      let p = R.mehr.aeJeKind * minderjHaus.length;
+      const u7 = minderjHaus.filter((k) => +k.alter < 7).length, u16 = minderjHaus.filter((k) => +k.alter < 16).length;
       if (u7 >= 1 || (u16 >= 2 && u16 <= 3)) p = Math.max(p, R.mehr.ae36);
       mehrAE = c2(Math.min(p, R.mehr.aeMax) * R.regelbedarf.alleinstehend / (e.wechselHalb ? 2 : 1));
     }
@@ -110,7 +113,7 @@ const BescheidSGB2 = (function () {
     // unter 25 in Schule, Studium, Ausbildung (u. a. nach § 57 SGB III förderungsfähig) oder Freiwilligendienst statt 100 € die Minijob-Grenze
     // (§ 8 Abs. 1a SGB IV) frei, die Stufe 20 % entfällt (Rules.sgb2Freibetrag2b). p.ausb: 'ja' (laut Check), 'nein', '' (unbekannt).
     // Unbekannt und unter 25 mit Erwerbseinkommen: beide Rechnungen; ein Bescheid dazwischen ist „bitte prüfen“, nie „stimmt überein“.
-    const mitKindern = minderj.length > 0;
+    const mitKindern = minderjHaus.length > 0;
     // Fehlerart „Wert nach heute statt nach Bescheidzeitraum“ (Fable-Prüfung PR #366, ernst): Minijob-Grenze und Kindergeld nie nach dem Tag der
     // Prüfung. Ein Bescheid kann Monate aus 2026 und 2027 umfassen (Bewilligung meist 12 Monate, § 41 Abs. 3 SGB II; Änderungs- und
     // Festsetzungsbescheide auch rückwirkend, Fable-Nachprüfung): Im bekannten Zeitraum (Bescheid 02/2026 bis 12/2027) gilt immer die Spanne
@@ -193,7 +196,7 @@ const BescheidSGB2 = (function () {
     const mind = e.wechselHalb ? 'mindestens ' : '';
     const mb = (v) => (leerB(v) ? (bedarfDa ? 0 : null) : v);
     add('regel', 'Regelbedarfe', regel, b.regel, 'bedarf', '§ 20 SGB II, Regelbedarfsstufen', `Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von ${mind}${eur(regel)} (Stufen ${regelTeile.map((r) => r.stufe).join(', ')}). Im Bescheid sind nur ${eur(z(b.regel))} angesetzt.`);
-    if ((mehrAE || z(b.mehrAE)) && mb(b.mehrAE) != null) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, mb(b.mehrAE), 'bedarf', '§ 21 Abs. 3 SGB II', `Als alleinerziehende Person mit ${minderj.length} minderjährigen ${minderj.length === 1 ? 'Kind' : 'Kindern'} steht ein Mehrbedarf von ${mind}${eur(mehrAE)} zu. Im Bescheid sind ${eur(z(b.mehrAE))} angesetzt.`);
+    if ((mehrAE || z(b.mehrAE)) && mb(b.mehrAE) != null) add('mehrAE', 'Mehrbedarf für Alleinerziehende', mehrAE, mb(b.mehrAE), 'bedarf', '§ 21 Abs. 3 SGB II', `Als alleinerziehende Person mit ${minderjHaus.length} minderjährigen ${minderjHaus.length === 1 ? 'Kind' : 'Kindern'} steht ein Mehrbedarf von ${mind}${eur(mehrAE)} zu. Im Bescheid sind ${eur(z(b.mehrAE))} angesetzt.`);
     if ((mehrSchw || z(b.mehrSchwanger)) && mb(b.mehrSchwanger) != null) add('mehrSchw', 'Mehrbedarf bei Schwangerschaft', mehrSchw, mb(b.mehrSchwanger), 'bedarf', '§ 21 Abs. 2 SGB II', `Ab der 13. Schwangerschaftswoche steht ein Mehrbedarf von 17 % des Regelbedarfs zu (${eur(mehrSchw)}). Im Bescheid sind ${eur(z(b.mehrSchwanger))} angesetzt.`);
     if ((mehrWW || z(b.mehrWW)) && mb(b.mehrWW) != null) add('mehrWW', 'Mehrbedarf für dezentrale Warmwasserbereitung', mehrWW, mb(b.mehrWW), 'bedarf', '§ 21 Abs. 7 SGB II', `Das Warmwasser wird in der Wohnung erzeugt (z. B. Durchlauferhitzer oder Boiler). Dafür steht ein Mehrbedarf von ${eur(mehrWW)} zu. Im Bescheid sind ${eur(z(b.mehrWW))} angesetzt.`);
     // Einkommen: sicher passend zwischen eLo (Abs. 2b für offene Personen, höhere Minijob-Grenze) und eHi (ohne, kleinere Grenze).
@@ -201,7 +204,7 @@ const BescheidSGB2 = (function () {
     if (!leerB(b.einkommen)) {
       const ib = z(b.einkommen), satz2b = ' Für Personen unter 25 in Schule, Studium oder Ausbildung bleibt vom Lohn mehr frei (§ 11b Abs. 2b SGB II), sofern die Ausbildung förderungsfähig ist.';
       if (ib > eHi.e + TOL) posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: eHi.e, erwartetAlt: eLo.e < eHi.e - TOL ? eLo.e : null, bescheid: ib, diff: c2(ib - eHi.e), wirkung: 'zuWenig', recht: '§§ 11, 11b SGB II',
-        grund: `Nach Abzug des Erwerbstätigenfreibetrags (${einkTeile.map((t) => eur(t.freibetrag)).join(', ')}) sind höchstens ${eur(eHi.e)} anzurechnen.${mit2b ? satz2b : ''} Im Bescheid sind ${eur(ib)} angerechnet.` });
+        grund: `${einkTeile.some((t) => t.freibetrag > 0) ? `Nach Abzug des Erwerbstätigenfreibetrags (${einkTeile.map((t) => eur(t.freibetrag)).join(', ')}) sind` : 'Es sind'} höchstens ${eur(eHi.e)} anzurechnen.${mit2b ? satz2b : ''} Im Bescheid sind ${eur(ib)} angerechnet.` });
       else if (ib < eLo.e - TOL) posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: eLo.e, bescheid: ib, diff: c2(ib - eLo.e), wirkung: 'zuViel', recht: '§§ 11, 11b SGB II', grund: null });
       else if (offenAusb && ib > eLo603.e + TOL) posten.push({ key: 'einkommen', name: 'Angerechnetes Einkommen', erwartet: eLo603.e, erwartetAlt: eHi.e, bescheid: ib, diff: c2(ib - eLo603.e), wirkung: 'pruefen', recht: '§ 11b Abs. 2b SGB II',
         grund: `Möglicherweise ist zu viel Einkommen angerechnet: Ist die Person unter 25 Jahren in Schule, Studium oder Ausbildung, bleiben vom Lohn bis ${mjText} frei (§ 11b Abs. 2b SGB II), sofern die Ausbildung förderungsfähig ist. Dann wären höchstens ${eur(eLo603.e)} anzurechnen. Im Bescheid sind ${eur(ib)} angerechnet.`,
@@ -244,6 +247,12 @@ const BescheidSGB2 = (function () {
     // Zahlbetrag als eigener Posten (Fable-Prüfung PR #366, ernst, Fehlerart „Ergebnisteil nicht in die Gesamtbewertung übernommen“: vorher nur
     // eine Zeile in der Profi-Ansicht, Ratsuchende sahen bei 100 € zu wenig „stimmt überein“). Spanne: kleinster Zahlbetrag (höchstes Einkommen,
     // höheres Kindergeld, ohne Sofortzuschlag) bis größter (Abs. 2b für offene Personen, höhere Minijob-Grenze, mit Sofortzuschlag).
+    // Leeres Feld „Mehrbedarf“, aber der Bescheid enthält ihn wohl (Zeile nur „Mehrbedarf“, oder der Zahlbetrag ist höher, als die eingetragenen Posten
+    // ergeben): kein sicheres „0,00 € angesetzt“ (Prüfrunde 9, dritte Runde, Fund 1, Test [r9-mehrbedarf])
+    // Nur wenn sich das nicht nachrechnen lässt (Posten fehlen), entscheidet später, ob der Zahlbetrag zur ganzen Rechnung passt
+    const mehrKlar = ![b.zahlbetrag, b.kdu, b.einkommen].some(leerB) && (!leerB(b.kindergeld) || !kindergeld), mehrRest = mehrKlar ? c2(z(b.zahlbetrag) - (z(b.regel) + z(b.mehrAE) + z(b.mehrSchwanger) + z(b.mehrWW) + z(b.kdu) - z(b.einkommen) - z(b.kindergeld))) : 0;
+    const mehrLeer = { mehrAE: leerB(b.mehrAE), mehrSchw: leerB(b.mehrSchwanger), mehrWW: leerB(b.mehrWW) };
+    mehrOffen(posten, mehrLeer, b.mehrSonst, mehrRest > TOL && Math.abs(mehrRest - sofortzuschlag) > TOL);
     if (!leerB(b.zahlbetrag)) {
       const ib = z(b.zahlbetrag), mitBedarf = (eink, kg) => c2(Math.max(0, bedarf - eink - kg));
       const zMin = mitBedarf(eHi.e, kgMax), zMax = c2(mitBedarf(eLo.e, kgMin) + sofortzuschlag), zOffen = mitBedarf(eLo603.e, kgMax);
@@ -258,6 +267,7 @@ const BescheidSGB2 = (function () {
     }
     // Zu wenig im Monat: mit Zahlbetrag dessen Unterschied (das Geld, das fehlt), sonst die Summe der Posten
     const zp = posten.find((p) => p.key === 'zahlbetrag');
+    mehrOffen(posten, mehrLeer, 0, !mehrKlar && !!zp && (zp.wirkung === 'passt' || zp.wirkung === 'zuViel'));
     const zuWenig = zp && zp.wirkung === 'zuWenig' ? zp.diff : c2(posten.filter((p) => p.wirkung === 'zuWenig' && p.key !== 'zahlbetrag').reduce((s, p) => s + p.diff, 0));
     const res = { posten, kdu, hinweise, erwartet: { regel, mehrAE, mehrSchw: c2(mehrSchw), mehrWW: c2(mehrWW), einkommen: c2(einkommen), kindergeld, bedarf, zahlbetrag: erwartetZahl, sofortzuschlag, zahlbetragMitSofortzuschlag: c2(erwartetZahl + sofortzuschlag) },
       zuWenigImMonat: zuWenig, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && p.grund),
@@ -273,6 +283,12 @@ const BescheidSGB2 = (function () {
     }
     res.grenzen = 'Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag).';
     return zeitVorbehalt(gemischtVorbehalt(res, e, erw.length, regel, R.regelbedarf.partner), e.datum);
+  }
+  // Posten „Mehrbedarf“ mit leerem Feld: sonst = Betrag einer Zeile „Mehrbedarf“ ohne Art aus dem Brief. Genau die erwartete Summe → passt, sonst offen
+  function mehrOffen(posten, leer, sonst, offen) {
+    const l = posten.filter((p) => leer[p.key] && p.wirkung === 'zuWenig'), gelesen = Number(sonst) || 0; if (!l.length || !(offen || gelesen > 0)) return;
+    const genau = gelesen > 0 && Math.abs(gelesen - l.reduce((s, p) => s + p.erwartet, 0)) <= 1;
+    l.forEach((p) => Object.assign(p, genau ? { bescheid: p.erwartet, diff: 0, wirkung: 'passt', grund: null } : { bescheid: null, wirkung: 'pruefen', grund: null, frageRs: 'mehrbedarf', fragen: ['Steht im Bescheid ein Betrag bei „Mehrbedarf“, auch ohne genaue Bezeichnung? Dann oben beim passenden Mehrbedarf eintragen. Fehlt er ganz, ist der Bescheid an dieser Stelle zu niedrig.'] }));
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }

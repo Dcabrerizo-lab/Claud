@@ -506,7 +506,8 @@ function pruefe(text, soll) {
     // Name der Stelle: länger, aber richtig (Abteilung dahinter, ohne Ziffern) gilt als richtig
     cmp(k, ist == null ? null : ist, w, 'feld', STELLE.test(k) ? (a, b) => a === b || (String(a).startsWith(b + ' ') && !/\d/.test(a)) : null);
   }
-  for (const [k, w] of Object.entries(r.felder || {})) if (!(k in (soll.felder || {})) && typeof w === 'number') pr.push({ name: k, art: 'feld', ist: w, soll: null, status: 'falsch', extra: true });
+  // bs-b-mehr: Mehrbedarfszeile mit unleserlicher Art, Betrag stimmt
+  for (const [k, w] of Object.entries(r.felder || {})) if (!(k in (soll.felder || {})) && typeof w === 'number' && !(k === 'bs-b-mehr' && w === (soll.felder || {})['bs-b-ae'])) pr.push({ name: k, art: 'feld', ist: w, soll: null, status: 'falsch', extra: true });
   if (soll.posten) {
     const sp = soll.posten.map((x) => ({ bez: x[0], gesamt: x[1], anteil: x[2] }));
     for (const p of r.posten || []) {

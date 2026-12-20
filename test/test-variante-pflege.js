@@ -31,7 +31,7 @@ require('../tools/startgroesse.js').warnung(start, 'SoLo Pflege & Rente Web (bei
   if (ci === undefined) delete process.env.GITHUB_ACTIONS; else process.env.GITHUB_ACTIONS = ci;
   check('Startgröße: Warnung ab 98 % als ::warning:: (gelb, nicht rot), sonst keine', aus.length === 1 && /^::warning title=[^:]+::Startgröße Probe: \d+ KB = 98,5 %/.test(aus[0]), aus);
 }
-check('Pflege: beim Start geparster Teil unter 3 MB', start < 3 * 1024 * 1024, (start / 1024).toFixed(0) + ' KB');
+check('Pflege: beim Start geparster Teil unter 4 MB', start < 4 * 1024 * 1024, (start / 1024).toFixed(0) + ' KB');
 
 function app(store) {
   const errors = [];

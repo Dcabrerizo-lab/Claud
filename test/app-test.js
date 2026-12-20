@@ -109,7 +109,7 @@ const MOCK = () => {
     const langBytes = langDateien.reduce((a, f) => a + fs.statSync(path.join(langDir, f)).size, 0);
     console.log('Größe App-Paket (www): beim Start ' + (startBytes / 1024).toFixed(0) + ' KB, Sprachdateien zusammen ' + (langBytes / 1024).toFixed(0) + ' KB');
     require('../tools/startgroesse.js').warnung(startBytes, 'App-Paket (index.html + js/)'); // ab 98 %: gelbe Warnung, nicht rot
-    ok('[sprachladen] Beim Start geladen (index.html + js/) unter 3 MB', startBytes < 3 * 1024 * 1024, (startBytes / 1024).toFixed(0) + ' KB');
+    ok('[sprachladen] Beim Start geladen (index.html + js/) unter 4 MB', startBytes < 4 * 1024 * 1024, (startBytes / 1024).toFixed(0) + ' KB');
     // Kontoauszug und Ausfüllhilfe erst bei Bedarf (src/*-lader.js): eigene Dateien module/<name>.js, nicht in js/ und nicht in index.html
     const idxHtml = fs.readFileSync(path.join(WWW, 'index.html'), 'utf8');
     if (/name="solo-kontoauszug"/.test(idxHtml)) ok('Kontoauszug: Modul als eigene Datei im Paket (module/kontoauszug.js), nicht beim Start', fs.existsSync(path.join(WWW, 'module', 'kontoauszug.js')) && !/function zuordnen/.test(idxHtml) && !fs.readdirSync(path.join(WWW, 'js')).some((f) => /function zuordnen\(/.test(fs.readFileSync(path.join(WWW, 'js', f), 'utf8'))));

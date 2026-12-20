@@ -627,7 +627,7 @@ Laufen bei jedem PR in der normalen CI (Listen `test/listen/oberflaeche.txt` bzw
 | `test/test-sie-dom.js` | Pflege-App ohne Du in de, ar, fa, fa-AF, en: alle Hauptseiten und „Brief prüfen“ (sichtbare Texte inkl. deutscher Ersatztexte), keine rohen Schlüssel. Ergänzt `test/test-sie-ebene.js` |
 | `test/test-sprachen-je-app.js` | Je App (SoLo, Start, Pflege) hat jede wählbare Sprache alle ausgelieferten Texte; im Code genannte Schlüssel haben Text |
 | `test/test-ohne-vorlesen.js` | Vorlesen entfernt (08.12.2026, Version 1.11.1): kein Knopf, kein Schalter, keine Texte, kein Plugin, Gerätestimme wird nie benutzt. SoLo voll, Start, Pflege & Rente, Web und App |
-| `tools/startgroesse.js` | Startgrenze 3 MB: ab 98 % gelbe Warnung (`::warning::` in CI, Sammlung am Ende von `tools/tests.js`), rot erst über der Grenze |
+| `tools/startgroesse.js` | Startgrenze 4 MB (David 20.12.2026, vorher 3 MB): ab 98 % gelbe Warnung (`::warning::` in CI, Sammlung am Ende von `tools/tests.js`), rot erst über der Grenze |
 
 ### Prüfvermerk (05.12.2026, unabhängige Prüfung PR #300 – Korrekturen)
 

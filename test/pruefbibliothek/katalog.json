@@ -3070,7 +3070,7 @@
   {
    "id": "ts-startgroesse",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Startgröße unter 3 MB (ab 98 % gelbe Warnung); große Daten erst bei Bedarf entpackt",
+   "pruefung": "Startgröße unter 4 MB (ab 98 % gelbe Warnung); große Daten erst bei Bedarf entpackt",
    "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -6110,6 +6110,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-runde9.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "rn-checkbescheid",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Check → Bescheid prüfen (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag; 2026/2027, privat und Profi): Leere oder nicht übernommene Angaben gelten nie still als 0 – Einkommen je Person vollständig, Kind mit gedecktem Bedarf, Wohneigentum, andere Personen in der Wohnung, Werkstattlohn, Regelbedarfsstufe im Wohnheim, Wohngeld-Einkommen (Selbstständige, Minijob, Pauschale je Person, Zusatzrente); Schreiben nie mit veraltetem Grund, Ankunftstag nur zwischen Briefdatum und heute, Mehrbedarf ohne Art im Bescheid, Check danach geändert; richtiger Bescheid ohne Grund, eingebauter Fehler wird gefunden",
+   "herkunft": "Prüfrunde 9, Teil Check → Bescheid prüfen (20.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-runde9-bescheid.js"
    ],
    "fassungen": [
     "start"

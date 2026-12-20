@@ -4513,6 +4513,7 @@
     if (a === 'sparen') spRender(false);
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
+    if (a === 'briefe' && a !== vorA && briefArt) briefAuffrischen(briefArt);
     if (VAR_PFLEGE) varAnsicht(a);
     document.querySelectorAll('#appnav button').forEach(function (b) { if (b.getAttribute('data-ansicht') === navA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (navBereit) Navigation.melde(); else { try { if (location.hash !== '#' + a) history.replaceState(null, '', '#' + a); } catch (e) {} }
@@ -5816,9 +5817,12 @@
   if (FORMULAR_AUS) { BRIEF_TEIL.af = 'afStart'; if ($('scan')) { $('scan').hidden = true; $('scan').classList.add('umfang-aus'); } }
   else if ($('afStart')) $('afStart').remove();
   var briefArt = null, briefTitel = null; // briefTitel: Überschrift nach dem Bestätigungsschritt (z. B. „Unterlagen nachreichen“)
+  // Check inzwischen geändert: eigene Angaben der geöffneten Bescheid-Prüfung auffrischen (Prüfrunde 9, dritte Runde, Fund 2, Test [r9-check])
+  function briefAuffrischen(art) { var P = window.PruefpaketLesen; if (P && P.auffrischen) P.auffrischen(art, haushalt()); }
   function briefOeffnen(art) {
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
+    if (teil) briefAuffrischen(art);
     if (teil && window.PruefpaketTeil) window.PruefpaketTeil(teil); // Ergebnis erst jetzt zeichnen (erweiterungen/vorschau.js, erstBeimZeigen)
     $('briefKacheln').hidden = !!teil; $('briefWahlH').hidden = !!teil; $('checkBox').hidden = !teil; $('briefeKopf').hidden = !!teil; $('briefKachelKopf').hidden = !teil; // Zurück oben: zur Absender-Auswahl bzw. eine Ebene hoch
     vsZu(); briefTitel = null; if ($('p-andere')) $('p-andere').classList.remove('an-erkl', 'pp-anders');
@@ -5953,7 +5957,9 @@
     // junge Erwachsene im Haushalt). Die Prüfung nennt sie als „nicht geprüft“ statt still damit zu rechnen (Prüfrunde 4, 14.12.2026, F1)
     var mitKind = nK + (state.young || 0) > 0;
     var weitere = { unterhaltKind: mitKind ? zahlOderLeer(state.unterhalt) : '', waisen: mitKind ? zahlOderLeer(state.waisen) : '', kindEink: mitKind ? zahlOderLeer(state.kindEink) : '',
-      kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0) };
+      kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0),
+      // Wohnlage (Prüfrunde 9, Bescheid, Test [r9-wohnlage]): Eigentum = Kreditrate statt Miete; andere = Verwandte wohnen mit (Kopfteil, Personenzahl)
+      eigentum: state.wohnart === 'eigentum', andere: state.hhAndere === 'verwandte', essen: !!state.wfbmEssen };
     // Angaben, mit denen der Check rechnet und die sonst still fehlten (Abschlussrunde 9, Funde 1 bis 3, Tests [r9-uvg], [r9-wechsel], [r9-angaben]):
     // uvg: höchster möglicher Unterhaltsvorschuss; wechsel: Kind zum Teil beim anderen Elternteil; sb: Freibetrag § 17 Nr. 1 WoGG nach altem oder
     // neuem Recht möglich; mehr: Mehrbedarfe, die keine Prüfung rechnet (Teilhabe, Ernährung)

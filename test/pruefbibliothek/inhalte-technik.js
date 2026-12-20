@@ -8,7 +8,7 @@
 //  3. [pb-csv] jede CSV-Ausgabe (text/csv, .csv) geht durch einen Formelschutz; jeder Formelschutz entschärft =, +, -, @, Tab, Zeilenumbruch (OWASP)
 //  4. [pb-netz] je Fassung (Web-Datei): keine automatisch geladenen Fremdquellen (img/link/script/iframe/CSS url mit http), keine Netz-APIs
 //     außer fetch für die zwei geprüften Quellen (cdnjs, jsDelivr: Texterkennung und PDF, nur auf Knopfdruck), connect-src nur diese
-//  5. [pb-startgroesse] Start-Version: beim Start geparster Teil unter 3 MB (Voll: dom-test.js, Pflege: test-variante-pflege.js)
+//  5. [pb-startgroesse] Start-Version: beim Start geparster Teil unter 4 MB (Voll: dom-test.js, Pflege: test-variante-pflege.js)
 // Aufruf: node test/pruefbibliothek/inhalte-technik.js
 'use strict';
 const fs = require('fs');
@@ -202,7 +202,7 @@ const quellen = () => fs.readdirSync(path.join(G.WURZEL, 'src')).filter((f) => f
     const html = render({ umfang: 'start' }).html;
     const start = Buffer.byteLength(html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, ''), 'utf8');
     SG.warnung(start, 'SoLo Start-Version Web (beim Start geparster Teil)');
-    pruefe('startgroesse-start', `[pb-startgroesse] SoLo Start-Version: beim Start geparster Teil unter 3 MB (${SG.kb(start)})`, SG.unterGrenze(start) ? [] : [SG.kb(start)]);
+    pruefe('startgroesse-start', `[pb-startgroesse] SoLo Start-Version: beim Start geparster Teil unter 4 MB (${SG.kb(start)})`, SG.unterGrenze(start) ? [] : [SG.kb(start)]);
   }
   ende('Technik je Fassung');
 })().catch((e) => { console.log('ROT  [pb-technik] Absturz: ' + (e && e.stack || e)); process.exit(1); });
