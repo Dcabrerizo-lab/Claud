@@ -197,12 +197,14 @@ var Antraege = (function () {
     if ((e.s === 'ab' || e.s === 'wid') && basis && diff(basis, h) > 0) art.appendChild(el('p', 'small muted ant-warten', t('ant.st.warten', { n: diff(basis, h) })));
     // Bescheid da: Widerspruchsfrist aus dem Rechenkern der Fristen, merken nur auf Knopfdruck
     var fo = F();
+    // Vorher schon Widerspruch eingelegt: Widerspruchsbescheid (Klage) oder neuer Bescheid? Frist neutral merken, die Bescheid-Prüfung fragt nach ([r9-wsb])
+    var nachWid = e.s === 'bescheid' && !!e.wid && !!basis && e.wid <= basis;
     if (e.s === 'bescheid' && basis && fo && fo.widerspruch) {
       var post = LAND_VWVFG.indexOf(id) >= 0 ? 3 : undefined;
       var r = fo.widerspruch(basis, null, null, post);
       if (r && r.bis) {
         var wb = el('p', 'ant-wid' + (r.bis >= h ? '' : ' muted'), t(r.bis >= h ? 'ant.wid.bis' : 'ant.wid.vorbei', { datum: datumText(r.bis) })); art.appendChild(wb);
-        if (r.bis >= h && fo.knopf) art.appendChild(fo.knopf(function () { return { art: 'wid', stelle: STELLE[id] || 'andere', basis: post ? { datum: basis, post: 3 } : { datum: basis }, quelle: 'antrag' }; }));
+        if (r.bis >= h && fo.knopf) art.appendChild(fo.knopf(function () { return nachWid ? { art: 'frist', stelle: STELLE[id] || 'andere', bis: r.bis, quelle: 'antrag' } : { art: 'wid', stelle: STELLE[id] || 'andere', basis: post ? { datum: basis, post: 3 } : { datum: basis }, quelle: 'antrag' }; }));
       }
     }
     // Abgeschickt / Widerspruch eingelegt: Nachfragen, später Untätigkeitsklage
@@ -210,7 +212,7 @@ var Antraege = (function () {
     var btns = el('div', 'btns');
     if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn klein', t('ant.mappe'), function () { ctx.mappe(id); }));
     // Bescheid da: direkt zur Bescheid-Prüfung („Brief prüfen“ mit der passenden Stelle, Datum des Bescheids übernommen; Prozesstest 13.12.2026)
-    if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn primary klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null); }); btns.appendChild(bp); }
+    if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn primary klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null, nachWid); }); btns.appendChild(bp); }
     var ab = knopfEl('btn ghost klein', t('ant.aendern'), function () { formEl(art, x, ab); });
     ab.setAttribute('aria-expanded', 'false'); ab.className += ' ant-aendern-btn';
     btns.appendChild(ab);

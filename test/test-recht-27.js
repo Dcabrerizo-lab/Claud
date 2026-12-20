@@ -113,7 +113,7 @@ const probe = (datum, stufe, jahr) => { // richtiger Bescheid nach dem Recht des
   setze('wg-stufe', '3'); setze('wg-datum', '2027-01-16');
   ck('[wg-stufe-alt] Selbst gewählte Stufe bleibt stehen', $('wg-stufe').value === '3', $('wg-stufe').value);
   // Fund 4: Datum von Hand 2026, dann Brief von 2027 -> Stufe IV; Brief von 2026 -> Stufe III
-  const brief = async (datum) => { klick($('goBriefe')); klick($('brief-wg')); if ($('elSelbst')) klick($('elSelbst')); await warte(20); w.eval('typeof SoloBrief'); setze('wg-datum', datum); return $('wg-stufe').value; };
+  const brief = async (datum) => { klick($('goBriefe')); klick($('brief-wg')); w.__r9 = datum; w.eval("PruefpaketLesen.fuelle('wg', { felder: {}, datum: __r9 }, { erwachsene: [], kinder: [], stufe: '4', stufeAlt: '3' })"); await warte(20); return $('wg-stufe').value; }; // echter neuer Brief; „Werte selbst eingeben“ behält die eigene Wahl (Prüfrunde 9)
   const s27 = await brief('2027-01-12'), s26 = await brief('2026-12-10');
   ck('[wg-stufe-alt] Neuer Brief: Stufe richtet sich wieder nach dem Datum', [s27, s26].join() === '4,3', [s27, s26]);
   // Fund 1: gewählter Ort bleibt beim erneuten Aufbau stehen; von Hand gewählte alte Stufe wird nicht still ersetzt

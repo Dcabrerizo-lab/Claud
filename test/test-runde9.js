@@ -307,4 +307,45 @@ async function kette() {
     ck('[r9-frist] erste erledigt, zweiter Bescheid vom selben Tag: neue offene Frist', /gemerkt/i.test(neu) && offen().length === 1, neu);
   }
 }
-(async () => { kerne(); await werte(); for (const p of [false, true]) { await rest(p); await person(p); } await kette(); ende(); })().catch((e) => { console.log('FEHLER', e); process.exit(1); });
+// ---------- Zusatzrunde ----------
+async function zusatz() {
+  const f = (x) => x.replace(/\s+/g, ' ');
+  for (const profi of [false, true]) {
+    for (const p of Object.keys(TAGE)) for (const [tage, zugang, was] of [[20, 0, 'läuft'], [60, 0, 'vorbei'], [60, 10, 'läuft']]) { // Widerspruchsbescheid: Frist läuft / vorbei / mit Ankunftstag
+      const s = await app(JETZT, { profi }), N = `${p}${profi ? ' Profi' : ''} ${tage} Tage${zugang ? ' mit Ankunftstag' : ''}`; s.lies(brief(p, vor(9))); s.ok(p); s.schreiben(p);
+      const r = { felder: {}, datum: vor(tage), unterart: 'wsb' }; s.w.PruefpaketLesen.fuelle({ bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }[p], r, null); s.$(p + '-datum').dataset.ok = '1'; K.fire(s, s.$(p + '-datum'), 'change'); if (zugang) s.setze(p + '-zugang', vor(zugang));
+      const t = s.txt(p + '-fristbox'), knopf = s.$(p + '-wid-mach');
+      ck(`[r9-wsb] ${N}: Frist ${was}, Klage, nie „Widerspruch“ oder Überprüfung`, (was === 'läuft' ? /Klage bis \d/.test(t) : /abgelaufen/.test(t)) && /Das ist ein Widerspruchsbescheid/.test(t) && !/Widerspruch bis|Frist für den Widerspruch/.test(t) && !s.$(p + '-ue-mach') && knopf.hidden && s.$(p + '-wid-text').hidden, t.slice(0, 300));
+      s.lies(brief(p, vor(60))); s.ok(p); ck(`[r9-wsb] ${N}: Gegenprobe normaler Bescheid danach → Widerspruch/Überprüfung wieder da`, !knopf.hidden && !!s.$(p + '-ue-mach') && /Frist für den Widerspruch/.test(s.frist(p)), s.frist(p));
+    }
+    // „Meine Anträge“: Bescheid nach eingelegtem Widerspruch → fragen
+    for (const antwort of ['ja', 'nein']) {
+      const s = await app(JETZT, { profi }); s.w.__solo.set(CHECK); K.nav(s, 'ordner'); s.k('or-antraege'); await K.warte(30); const a = () => s.d.querySelector('#ant-ggeld');
+      const stand = (st, dat) => { s.k(a().querySelector('.ant-aendern-btn')); const r = s.$('antS-ggeld-' + st); r.checked = true; K.fire(s, r, 'change'); s.$('antDatum-ggeld').value = dat; K.submit(s, a().querySelector('form')); };
+      if (antwort === 'ja') { stand('bescheid', vor(9)); s.k(a().querySelector('.ant-bescheid')); ck('[r9-wsb] Gegenprobe ohne Widerspruch davor: keine Frage, „Widerspruch bis“', !s.$('bs-wsb-frage') && /Widerspruch bis/.test(s.frist('bs'))); K.nav(s, 'ordner'); s.k('or-antraege'); }
+      stand('bescheid', vor(110)); stand('wid', vor(100)); stand('bescheid', vor(8)); s.k(a().querySelector('.fri-merken-btn')); const gemerkt = (s.mem['lotse.fristliste'] || '') + JSON.stringify(s.mem);
+      s.k(a().querySelector('.ant-bescheid')); const offen = !!s.$('bs-wsb-frage') && s.$('bs-wid-mach').hidden && !/bis \d/.test(s.txt('bs-fristbox')); s.k('bs-wsb-' + antwort); const t = s.frist('bs');
+      ck(`[r9-wsb] Bescheid nach eingelegtem Widerspruch${profi ? ' Profi' : ''}: Frage, „${antwort}“ → ${antwort === 'ja' ? 'Klage' : 'Widerspruch'}; Frist aus „Meine Anträge“ ohne das Wort Widerspruch`, offen && (antwort === 'ja' ? /Klage bis/.test(t) && s.$('bs-wid-mach').hidden : /Widerspruch bis/.test(t) && !s.$('bs-wid-mach').hidden) && /Frist aus einem Brief/.test(a() ? (K.nav(s, 'ordner'), s.k('or-fristliste'), s.txt('friListe')) : ''), [offen, t, gemerkt.length]);
+    }
+    { // Schreiben zum Brief einer anderen Person kommt nicht in den Vorgang (und so nicht in die Weitergabe)
+      const s = await app(JETZT, { profi }), text = () => { let x = ''; s.w.SoloMehr.speicher.get('lotse.schreiben', (v) => { x = v || ''; }); return x; }; s.w.__solo.set(CHECK); s.setze('p-name', NAMEN.bs); s.lies(brief('bs', vor(9))); s.ok('bs'); s.schreiben('bs'); await K.warte(400); const a = text();
+      s.lies(brief('bs', vor(9), { person2: true })); s.ok('bs'); s.schreiben('bs'); await K.warte(400); const b = text(); s.k('bs-fremd-aus'); s.schreiben('bs'); await K.warte(400); const c = text();
+      ck(`[r9-person] gespeichertes Schreiben${profi ? ' Profi' : ''}: eigenes bleibt, fremdes nicht gespeichert, nach „selber Haushalt“ schon`, a.includes(NR.jc[0]) && b.includes(NR.jc[0]) && !b.includes(NR.jc[1]) && c.includes(NR.jc[1]), [a.length, b.length, c.length]);
+    }
+  }
+  for (const [plz, ort, alt, neu] of [['71032', '', '6', '400'], ['14464', 'Rangsdorf', '3', '300']]) { // „Für Klient zusammenstellen“ mit einem noch nicht geöffneten Vorgang
+    const mem = { 'lotse.ack': '1' }, s = await app('2026-12-20T10:00:00', { profi: true, mem }), OPT = { adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 980, miete: 900, heizkosten: 80, gebJahr: 1955, vermoegen: 0 };
+    K.nav(s, 'ordner'); K.anlegen(s, 'Alt'); await K.warte(50); s.w.__solo.set(OPT); s.setze('plz', plz); if (ort) { const sel = s.d.querySelector('#plzOut .plz-alt select'); sel.value = [...sel.options].find((x) => x.textContent.startsWith(ort)).value; K.fire(s, sel, 'change'); }
+    const st = s.w.__solo.state().mietstufe; s.w.__solo.speichern(); await K.warte(400); K.nav(s, 'ordner'); K.anlegen(s, 'Neu'); await K.warte(50); s.w.__solo.set(Object.assign({}, OPT, { miete: 500 })); s.w.__solo.speichern(); await K.warte(500);
+    const t = await app('2027-01-05T10:00:00', { profi: true, mem }); await K.warte(200); t.k('kbOpen'); await K.warte(50); const vs = [...t.d.querySelectorAll('#kbWahl select')].find((x) => /Alt/.test(x.textContent)); vs.value = [...vs.options].find((x) => /Alt/.test(x.textContent)).value; K.fire(t, vs, 'change'); await K.warte(200);
+    const blatt = (/Wohngeld.{0,200}/.exec([...t.d.querySelectorAll('#kbSeite *')].map((x) => (x.children.length ? '' : x.textContent)).filter(Boolean).join(' ')) || [''])[0];
+    ck(`[r9-klient] Blatt im Januar für ${ort || plz}, Vorgang nicht geöffnet: neue Mietenstufe (ab ${neu} €)`, st === alt && blatt.includes(neu), [st, blatt]);
+  }
+  { // Seiten der Pflege über Silvester offen
+    const s = await app('2026-12-31T20:00:00'); s.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 980, miete: 500, gebJahr: 1950, pflegegrad: '3', plz: '90419' }); s.k(s.$('c-pflege').querySelectorAll('.pi-link')[2]);
+    const a = f(s.$('pflegeInfo').textContent); s.uhr('2027-01-04T10:00:00'); s.d.dispatchEvent(new s.w.Event('visibilitychange')); await K.warte(30); const b = f(s.$('pflegeInfo').textContent);
+    const t = await app('2027-01-04T10:00:00'); t.w.__solo.set({ adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 1100, ek1Netto: 980, miete: 500, gebJahr: 1950, pflegegrad: '3', plz: '90419' }); t.k(t.$('c-pflege').querySelectorAll('.pi-link')[2]);
+    ck('[r9-silvester] Erklärseite der Pflegekasse bleibt offen: im Januar dieselben Werte wie nach Neustart', a !== b && b === f(t.$('pflegeInfo').textContent), b.slice(0, 200));
+  }
+}
+(async () => { kerne(); await werte(); await zusatz(); for (const p of [false, true]) { await rest(p); await person(p); } await kette(); ende(); })().catch((e) => { console.log('FEHLER', e); process.exit(1); });

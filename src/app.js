@@ -1276,7 +1276,7 @@
       var br = plug('Browser');
       if (a && br && /^https?:/i.test(a.getAttribute('href'))) { e.preventDefault(); br.open({ url: a.href }).catch(function () {}); }
     });
-    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); else if (jahrNeu()) render(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); else if (jahrNeu()) { render(); if (aktAnsicht === 'pflegestart') puRender(false); else if (aktAnsicht === 'pflegeinfo') pflegeInfoBauen(); } });
     window.addEventListener('pagehide', flush);
     var ap = plug('App');
     if (ap) {
@@ -5586,7 +5586,7 @@
   // Beratungsbesuch: § 37 Abs. 3 Satz 1 SGB XI (gesetze-im-internet.de, abgerufen 20.11.2026): Pflegegrad 2–5 halbjährlich Pflicht, 4 und 5 auf Wunsch vierteljährlich
   function pflegeInfoBauen() {
     var R = Rules.RULES, box = $('pflegeInfo');
-    var sk = lang + (lang === 'de' && einfachSprache ? '+einfach' : ''); // Sprache und Schalter „Einfache Sprache“
+    var sk = lang + (lang === 'de' && einfachSprache ? '+einfach' : '') + (Rules.pf27() ? '+27' : ''); // Sprache, Schalter „Einfache Sprache“, Werte ab 2027 (App über Silvester offen)
     if (box.children.length && box.getAttribute('data-sprache') === sk) return; // nach einem Sprach- oder Schalterwechsel neu bauen
     box.textContent = ''; box.setAttribute('data-sprache', sk);
     var el = function (tag, text, cls) { var e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
@@ -6294,7 +6294,7 @@
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
-      bescheid: function (art, datum) { oeffneVon('briefe', false); briefOeffnen(art); if (datum && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum); }
+      bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if (datum && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
     });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.
@@ -6367,6 +6367,8 @@
       var d = lies('lotse.state'), hk = lies('lotse.haken');
       state = Object.assign(blankState(), d && d.s ? migriereEinkommen(migriereFragen(JSON.parse(JSON.stringify(d.s)))) : {}); state.bezug = d && d.s && d.s.bezug || {};
       if (window.Weitergabe) state = Weitergabe.stateKappen(state).s; // wie stateLaden ([wg-kappen]): der andere Vorgang kann vor den Wertgrenzen importiert sein
+      // Vorgang von vor 2027, noch nicht geöffnet: Mietenstufe wie in plzUpdate umstellen, sonst neue Regeln mit alter Stufe (Zusatzrunde 9, Test [r9-klient])
+      var um = Plz.available() ? Plz.umstellen27(String(state.plz || ''), state.plzPick, state.mietstufe) : null; if (um) { state.mietstufe = um.stufe; state.plzPick = um.pick; }
       person = Object.assign({ name: '', geb: '', strasse: '', ort: '', tel: '' }, d && d.p || {});
       haken = hk && typeof hk === 'object' ? hk : {};
       lastOut = d && d.s ? Rules.evaluate(state) : null;
@@ -6642,7 +6644,9 @@
     if (schreibenUhr) clearTimeout(schreibenUhr);
     schreibenUhr = null;
     if (!tresor || !tresor.bereit() || !window.Weitergabe) return;
-    var neu = SCHREIBEN_FELD.map(function (a) { var e = $(a + '-wid-text'); return e && !e.hidden && String(e.value || '').trim() ? { art: a, text: String(e.value).replace(/\r\n?/g, '\n').slice(0, 20000) } : null; }).filter(Boolean);
+    // Brief einer anderen Person offen: ihr Schreiben kommt nicht in diesen Vorgang, sonst ginge es mit der Weitergabe mit (Zusatzrunde 9, Test [r9-person])
+    var nichtVon = function (a) { return !!(window.PruefpaketLesen && window.PruefpaketLesen.fremd && window.PruefpaketLesen.fremd(a)); };
+    var neu = SCHREIBEN_FELD.map(function (a) { var e = $(a + '-wid-text'); return e && !e.hidden && !nichtVon(a) && String(e.value || '').trim() ? { art: a, text: String(e.value).replace(/\r\n?/g, '\n').slice(0, 20000) } : null; }).filter(Boolean);
     if (!neu.length) return;
     var sig = String((tresor.aktiv() || {}).id) + JSON.stringify(neu); if (sig === schreibenLetzt) return; // je Vorgang
     var alt = null; Store.get('lotse.schreiben', function (v) { try { alt = v ? JSON.parse(v) : null; } catch (e) { alt = null; } });
