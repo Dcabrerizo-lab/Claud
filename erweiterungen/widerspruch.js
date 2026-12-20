@@ -176,6 +176,7 @@ const Widerspruch = (function () {
     if ((b.posten || []).length) { z.push('An diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:', ''); b.posten.forEach((p, i) => z.push(zeile(p, i))); }
     else z.push('SoLo hat keine Abweichung von der allgemeinen Rechnung gefunden.');
     if ((b.alle || []).length) { z.push('', 'Alle verglichenen Posten:', ''); b.alle.forEach((p, i) => z.push(zeile(p, i))); }
+    if ((b.antworten || []).length) z.push('', 'Meine Antworten zur Miete:', '', ...b.antworten.map((x) => '- ' + x));
     if (b.grenzen) z.push('', b.grenzen);
     z.push('', 'Hinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung.');
     return z.join('\n');

@@ -610,6 +610,25 @@
 @@ 315 -0 +2
 +       button#bs-ber-mach.btn.primary
 +         "Liste für die Beratung"
+@@ 319 -0 +18
++     div#bs-mf.mf-karte role="group" tabindex="-1"
++       h3#bs-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#bs-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#bs-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#bs-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#bs-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#bs-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 @@ 356 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
@@ -632,14 +651,14 @@
 +       button#bs-wid-copy.btn [versteckt]
 +     div.schreiben-aus [versteckt]
 === privat/Grundsicherungsgeld 5.0: Widerspruch Miete gekürzt
-@@ 369 -1 +2
+@@ 387 -1 +2
 -     p#bs-frist.small role="status"
 +     p#bs-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 372 -1 +1
+@@ 390 -1 +1
 -     textarea#bs-wid-text readonly [versteckt]
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 374 -2 +11
+@@ 392 -2 +11
 -       button#bs-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#bs-wid-copy.btn
@@ -654,7 +673,7 @@
 +       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
 +         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 === privat/Grundsicherungsgeld 6.0: Liste für die Beratung
-@@ 336 -1 +17
+@@ 354 -1 +17
 -   div#bs-ber.pp-ber [versteckt]
 +   div#bs-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
@@ -707,7 +726,26 @@
 +         "Im Bescheid: 1.292,68 €"
 +         "·"
 +         "Allgemeine Rechnung: 1.372,68 €"
-@@ 336 -17 +1
+@@ 332 -18 +0
+-     div#bs-mf.mf-karte role="group" tabindex="-1"
+-       h3#bs-mf-h data-t="mf.h"
+-         "Fragen zur Miete"
+-       div.mf-frage role="group"
+-         p#bs-mf-aus-f
+-           strong data-t="mf.aus.f"
+-             "Trifft etwas davon zu?"
+-         div.mf-wahl
+-           button#bs-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
+-             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
+-           button#bs-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
+-             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
+-           button#bs-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
+-             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
+-           button#bs-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
+-             "Nichts davon"
+-           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
+-             "Weiß ich nicht"
+@@ 354 -17 +1
 -   div#bs-ber.pp-ber
 -     label.vh data-t="pb.ber.label"
 -       "Liste für die Beratung"
@@ -726,14 +764,14 @@
 -         "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
 -     p#bs-ber-msg.small role="status"
 +   div#bs-ber.pp-ber [versteckt]
-@@ 385 -2 +1
+@@ 403 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
 +     p#bs-frist.small role="status"
-@@ 389 -1 +1
+@@ 407 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#bs-wid-text readonly [versteckt]
-@@ 391 -11 +2
+@@ 409 -11 +2
 -       button#bs-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -1726,7 +1764,7 @@
 +     h2
 +       "Ergebnis"
 +     p.pb-h
-@@ 10 -28 +65
+@@ 10 -28 +83
 -         "Regelbedarfe"
 -       br
 -       "Im Bescheid: 1.250,00 €"
@@ -1773,6 +1811,24 @@
 +         "Beratungsstelle finden"
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++     div#bs-mf.mf-karte role="group" tabindex="-1"
++       h3#bs-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#bs-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#bs-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#bs-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#bs-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#bs-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 +     p.muted.small
 +       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
@@ -1821,14 +1877,14 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === privat/Grundsicherungsgeld 9: Überprüfungsantrag
-@@ 396 -1 +2
+@@ 414 -1 +2
 -     p#bs-frist.small role="status"
 +     p#bs-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 399 -1 +1
+@@ 417 -1 +1
 -     textarea#bs-wid-text readonly [versteckt]
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.10.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 401 -2 +11
+@@ 419 -2 +11
 -       button#bs-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#bs-wid-copy.btn
@@ -1890,18 +1946,18 @@
 +             p#friMerkenT6.muted.small
 +               "Die Frist kommt in „Mein Ordner“."
 +             p.msg role="status"
-@@ 394 -2 +2
+@@ 412 -2 +2
 -       button#bs-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#bs-wid-mach.btn.primary
 +         "Widerspruch erstellen"
-@@ 397 -1 +1
+@@ 415 -1 +1
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 04.01.2027."
-@@ 400 -1 +1
+@@ 418 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.10.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.10.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 404 -9 +1
+@@ 422 -9 +1
 -     div.schreiben-aus
 -       div.btns
 -         button.btn.primary data-t="f.print" data-aus="drucken"
@@ -2296,7 +2352,7 @@
 +     button#ga-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
 +   div#ga-erg.card aria-live="polite"
-@@ 316 -22 +2
+@@ 316 -40 +2
 -     p.pb-h
 -       strong
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -2317,23 +2373,41 @@
 -         "Beratungsstelle finden"
 -     p.muted.small
 -       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-     div#bs-mf.mf-karte role="group" tabindex="-1"
+-       h3#bs-mf-h data-t="mf.h"
+-         "Fragen zur Miete"
+-       div.mf-frage role="group"
+-         p#bs-mf-aus-f
+-           strong data-t="mf.aus.f"
+-             "Trifft etwas davon zu?"
+-         div.mf-wahl
+-           button#bs-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
+-             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
+-           button#bs-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
+-             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
+-           button#bs-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
+-             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
+-           button#bs-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
+-             "Nichts davon"
+-           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
+-             "Weiß ich nicht"
 -     p.muted.small
 -       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
-@@ 340 -1 +1
+@@ 358 -1 +1
 -   div#bs-ber.pp-ber [versteckt]
 +   div#ga-ber.pp-ber [versteckt]
-@@ 348 -1 +1
+@@ 366 -1 +1
 -         input#bs-name =""
 +         input#ga-name =""
-@@ 352 -1 +1
+@@ 370 -1 +1
 -         input#bs-anschrift =""
 +         input#ga-anschrift =""
-@@ 356 -1 +1
+@@ 374 -1 +1
 -         input#bs-ort =""
 +         input#ga-ort =""
-@@ 359 -2 +7
+@@ 377 -2 +7
 -           "Jobcenter"
 -         input#bs-jc data-aus-brief="1" ="Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg"
 +           "Sozialamt"
@@ -2343,7 +2417,7 @@
 +             "Im Brief gelesen:"
 +           q.pp-hk-q lang="de"
 +             "Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg"
-@@ 363 -3 +8
+@@ 381 -3 +8
 -           "Nummer der Bedarfsgemeinschaft"
 -         input#bs-bg data-hilfe="1" data-aus-brief="1" ="73514//0012345"
 -         details#bs-bg-hilfe.feld-hilfe.mehr [zu]
@@ -2355,24 +2429,24 @@
 +           q.pp-hk-q lang="de"
 +             "Aktenzeichen: 50-GSiA-4711"
 +         details#ga-az-hilfe.feld-hilfe.mehr [zu]
-@@ 369 -1 +1
+@@ 387 -1 +1
 -             "Oben im Brief, zum Beispiel 123A4567890 (auch „BG-Nummer“)."
 +             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
-@@ 371 -1 +1
+@@ 389 -1 +1
 -       button#bs-wid-mach.btn.primary
 +       button#ga-wid-mach.btn.primary
-@@ 373 -2 +1
+@@ 391 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 04.01.2027."
 +     p#ga-frist.small role="status"
-@@ 377 -1 +1
+@@ 395 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.10.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly [versteckt]
-@@ 379 -2 +1
+@@ 397 -2 +1
 -       button#bs-wid-copy.btn
 -         "Text kopieren"
 +       button#ga-wid-copy.btn [versteckt]
-@@ 382 -1 +1
+@@ 400 -1 +1
 -     p#bs-copy-msg.small role="status"
 +     p#ga-copy-msg.small role="status"
 === privat/Grundsicherung im Alter 2: Gegenprobe bestätigt
@@ -2552,6 +2626,27 @@
 @@ 224 -0 +2
 +       button#ga-ber-mach.btn.primary
 +         "Liste für die Beratung"
+@@ 228 -0 +20
++     div#ga-mf.mf-karte role="group" tabindex="-1"
++       h3#ga-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#ga-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
++             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
++           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 @@ 265 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
@@ -2574,14 +2669,14 @@
 +       button#ga-wid-copy.btn [versteckt]
 +     div.schreiben-aus [versteckt]
 === privat/Grundsicherung im Alter 5.0: Widerspruch Miete und Heizung gekürzt
-@@ 285 -1 +2
+@@ 305 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
-@@ 288 -1 +1
+@@ 308 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.12.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 290 -2 +11
+@@ 310 -2 +11
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -2596,7 +2691,7 @@
 +       p.note.schreiben-hinweis data-t="bp.abgeben.amt"
 +         "So geht es weiter: ausdrucken, unterschreiben und vor Ablauf der Frist abgeben, persönlich mit Eingangsstempel auf deiner Kopie oder per Post, am besten als Einwurf-Einschreiben. Eine einfache E-Mail reicht in der Regel nicht."
 === privat/Grundsicherung im Alter 6.0: Liste für die Beratung
-@@ 252 -1 +17
+@@ 272 -1 +17
 -   div#ga-ber.pp-ber [versteckt]
 +   div#ga-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
@@ -2651,7 +2746,28 @@
 -     p.note.pb-eigen data-t="pb.eigen.t"
 -       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
 +         "Allgemeine Rechnung: 13,00 €"
-@@ 252 -17 +1
+@@ 248 -20 +0
+-     div#ga-mf.mf-karte role="group" tabindex="-1"
+-       h3#ga-mf-h data-t="mf.h"
+-         "Fragen zur Miete"
+-       div.mf-frage role="group"
+-         p#ga-mf-aus-f
+-           strong data-t="mf.aus.f"
+-             "Trifft etwas davon zu?"
+-         div.mf-wahl
+-           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
+-             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
+-           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
+-             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
+-           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
+-             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
+-           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
+-             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
+-           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
+-             "Nichts davon"
+-           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
+-             "Weiß ich nicht"
+@@ 272 -17 +1
 -   div#ga-ber.pp-ber
 -     label.vh data-t="pb.ber.label"
 -       "Liste für die Beratung"
@@ -2670,14 +2786,14 @@
 -         "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
 -     p#ga-ber-msg.small role="status"
 +   div#ga-ber.pp-ber [versteckt]
-@@ 301 -2 +1
+@@ 321 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027."
 +     p#ga-frist.small role="status"
-@@ 305 -1 +1
+@@ 325 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.12.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly [versteckt]
-@@ 307 -11 +2
+@@ 327 -11 +2
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -3356,7 +3472,7 @@
 +     h2
 +       "Ergebnis"
 +     p.pb-h
-@@ 10 -21 +72
+@@ 10 -21 +92
 -         "Regelbedarf"
 -       br
 -       "Im Bescheid: 500,00 €"
@@ -3403,6 +3519,26 @@
 +         "Beratungsstelle finden"
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++     div#ga-mf.mf-karte role="group" tabindex="-1"
++       h3#ga-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#ga-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
++             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
++           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 +     p.muted.small
 +       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
@@ -3451,14 +3587,14 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === privat/Grundsicherung im Alter 9: Überprüfungsantrag
-@@ 312 -1 +2
+@@ 332 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 315 -1 +1
+@@ 335 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.10.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 317 -2 +11
+@@ 337 -2 +11
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -3520,18 +3656,18 @@
 +             p#friMerkenT5.muted.small
 +               "Die Frist kommt in „Mein Ordner“."
 +             p.msg role="status"
-@@ 310 -2 +2
+@@ 330 -2 +2
 -       button#ga-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#ga-wid-mach.btn.primary
 +         "Widerspruch erstellen"
-@@ 313 -1 +1
+@@ 333 -1 +1
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 04.01.2027."
-@@ 316 -1 +1
+@@ 336 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.10.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.10.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 320 -9 +1
+@@ 340 -9 +1
 -     div.schreiben-aus
 -       div.btns
 -         button.btn.primary data-t="f.print" data-aus="drucken"
@@ -3837,7 +3973,7 @@
 +     button#wg-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
 +   div#wg-erg.card aria-live="polite"
-@@ 225 -29 +2
+@@ 225 -49 +2
 -     p.pb-h
 -       strong
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
@@ -3865,23 +4001,43 @@
 -         "Beratungsstelle finden"
 -     p.muted.small
 -       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
+-     div#ga-mf.mf-karte role="group" tabindex="-1"
+-       h3#ga-mf-h data-t="mf.h"
+-         "Fragen zur Miete"
+-       div.mf-frage role="group"
+-         p#ga-mf-aus-f
+-           strong data-t="mf.aus.f"
+-             "Trifft etwas davon zu?"
+-         div.mf-wahl
+-           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
+-             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
+-           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
+-             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
+-           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
+-             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
+-           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
+-             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
+-           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
+-             "Nichts davon"
+-           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
+-             "Weiß ich nicht"
 -     p.muted.small
 -       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
-@@ 256 -1 +1
+@@ 276 -1 +1
 -   div#ga-ber.pp-ber [versteckt]
 +   div#wg-ber.pp-ber [versteckt]
-@@ 264 -1 +1
+@@ 284 -1 +1
 -         input#ga-name =""
 +         input#wg-name =""
-@@ 268 -1 +1
+@@ 288 -1 +1
 -         input#ga-anschrift =""
 +         input#wg-anschrift =""
-@@ 272 -1 +1
+@@ 292 -1 +1
 -         input#ga-ort =""
 +         input#wg-ort =""
-@@ 275 -2 +7
+@@ 295 -2 +7
 -           "Sozialamt"
 -         input#ga-stelle data-aus-brief="1" ="Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg"
 +           "Wohngeldstelle"
@@ -3891,7 +4047,7 @@
 +             "Im Brief gelesen:"
 +           q.pp-hk-q lang="de"
 +             "Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
-@@ 279 -3 +8
+@@ 299 -3 +8
 -           "Aktenzeichen"
 -         input#ga-az data-hilfe="1" data-aus-brief="1" ="50-GSiA-4711"
 -         details#ga-az-hilfe.feld-hilfe.mehr [zu]
@@ -3903,24 +4059,24 @@
 +           q.pp-hk-q lang="de"
 +             "Aktenzeichen: WG-2026/0815"
 +         details#wg-az-hilfe.feld-hilfe.mehr [zu]
-@@ 285 -1 +1
+@@ 305 -1 +1
 -             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
 +             "Oben im Brief neben „Wohngeldnummer“ oder „Aktenzeichen“."
-@@ 287 -1 +1
+@@ 307 -1 +1
 -       button#ga-wid-mach.btn.primary
 +       button#wg-wid-mach.btn.primary
-@@ 289 -2 +1
+@@ 309 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 04.01.2027."
 +     p#wg-frist.small role="status"
-@@ 293 -1 +1
+@@ 313 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.10.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 295 -2 +1
+@@ 315 -2 +1
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 +       button#wg-wid-copy.btn [versteckt]
-@@ 298 -1 +1
+@@ 318 -1 +1
 -     p#ga-copy-msg.small role="status"
 +     p#wg-copy-msg.small role="status"
 === privat/Wohngeld 2: Gegenprobe bestätigt
@@ -7347,6 +7503,25 @@
 @@ 422 -1 +1
 -                 "1.372,68 €"
 +                 "1.272,68 €"
+@@ 426 -0 +18
++     div#bs-mf.mf-karte role="group" tabindex="-1"
++       h3#bs-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#bs-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#bs-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#bs-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#bs-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#bs-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 @@ 427 -1 +1
 -       "Zahlbetrag nach SoLo 1.372,68 €, im Bescheid 1.372,68 €."
 +       "Zahlbetrag nach SoLo 1.272,68 €, im Bescheid 1.272,68 €."
@@ -7372,14 +7547,14 @@
 +       button#bs-wid-copy.btn [versteckt]
 +     div.schreiben-aus [versteckt]
 === profi/Grundsicherungsgeld 5.0: Widerspruch Miete gekürzt
-@@ 463 -1 +2
+@@ 481 -1 +2
 -     p#bs-frist.small role="status"
 +     p#bs-frist.frist.small role="status"
 +       "Widerspruch bis 11.01.2027."
-@@ 466 -1 +1
+@@ 484 -1 +1
 -     textarea#bs-wid-text readonly [versteckt]
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§ 22 SGB II): Anerkannt sind 750,00 €, die tatsächlichen Kosten betragen 850,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 650,00 €, tatsächlich 750,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 468 -2 +21
+@@ 486 -2 +21
 -       button#bs-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#bs-wid-copy.btn
@@ -7498,7 +7673,25 @@
 @@ 420 -1 +1
 -                 "1.272,68 €"
 +                 "100,00 €"
-@@ 424 -0 +12
+@@ 424 -18 +12
+-     div#bs-mf.mf-karte role="group" tabindex="-1"
+-       h3#bs-mf-h data-t="mf.h"
+-         "Fragen zur Miete"
+-       div.mf-frage role="group"
+-         p#bs-mf-aus-f
+-           strong data-t="mf.aus.f"
+-             "Trifft etwas davon zu?"
+-         div.mf-wahl
+-           button#bs-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
+-             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
+-           button#bs-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
+-             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
+-           button#bs-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
+-             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
+-           button#bs-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
+-             "Nichts davon"
+-           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
+-             "Weiß ich nicht"
 +             tr
 +               td
 +                 "Zahlbetrag im Monat"
@@ -7511,17 +7704,17 @@
 +               td
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 425 -1 +1
+@@ 443 -1 +1
 -       "Zahlbetrag nach SoLo 1.272,68 €, im Bescheid 1.272,68 €."
 +       "Zahlbetrag nach SoLo 1.372,68 €, im Bescheid 1.292,68 €. Dazu kommt möglicherweise der Sofortzuschlag für Kinder von 50,00 € (§ 72 SGB II), falls er nicht gesondert gezahlt wird."
-@@ 463 -2 +1
+@@ 481 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Widerspruch bis 11.01.2027."
 +     p#bs-frist.small role="status"
-@@ 467 -1 +1
+@@ 485 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.12.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§ 22 SGB II): Anerkannt sind 750,00 €, die tatsächlichen Kosten betragen 850,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 650,00 €, tatsächlich 750,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#bs-wid-text readonly [versteckt]
-@@ 469 -21 +2
+@@ 487 -21 +2
 -       button#bs-wid-copy.btn
 -         "Text kopieren"
 -     div#bs-wid-fragen.note.pp-fragen
@@ -8809,7 +9002,7 @@
 +             "Ist die Angemessenheitsgrenze nachvollziehbar begründet?"
 +           li
 +             "Sind die Heizkosten angemessen (z. B. nach dem Heizspiegel)? Sie werden in tatsächlicher Höhe übernommen, soweit sie angemessen sind."
-@@ 16 -11 +89
+@@ 16 -11 +107
 -       "Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von 1.310,00 € (Stufen 1, 6, 5). Im Bescheid sind nur 1.250,00 € angesetzt."
 -     p.muted.small
 -       "§ 20 SGB II, Regelbedarfsstufen"
@@ -8910,6 +9103,24 @@
 +               td
 +                 span.passt.pill
 +                   "passt"
++     div#bs-mf.mf-karte role="group" tabindex="-1"
++       h3#bs-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#bs-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#bs-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#bs-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#bs-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#bs-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 @@ 28 -1 +1
 -       "Als alleinerziehende Person mit 2 minderjährigen Kindern steht ein Mehrbedarf von 202,68 € zu. Im Bescheid sind 0,00 € angesetzt."
 +       "Zahlbetrag nach SoLo 1.272,68 €, im Bescheid 1.272,68 €."
@@ -9090,14 +9301,14 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === profi/Grundsicherungsgeld 9: Überprüfungsantrag
-@@ 492 -1 +2
+@@ 510 -1 +2
 -     p#bs-frist.small role="status"
 +     p#bs-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
-@@ 495 -1 +1
+@@ 513 -1 +1
 -     textarea#bs-wid-text readonly [versteckt]
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.10.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§ 22 SGB II): Anerkannt sind 750,00 €, die tatsächlichen Kosten betragen 850,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 650,00 €, tatsächlich 750,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 497 -2 +21
+@@ 515 -2 +21
 -       button#bs-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#bs-wid-copy.btn
@@ -9171,18 +9382,18 @@
 +             p#friMerkenT6.muted.small
 +               "Die Frist kommt in „Mein Ordner“."
 +             p.msg role="status"
-@@ 490 -2 +2
+@@ 508 -2 +2
 -       button#bs-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#bs-wid-mach.btn.primary
 +         "Widerspruch erstellen"
-@@ 493 -1 +1
+@@ 511 -1 +1
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
 +       "Widerspruch bis 04.01.2027."
-@@ 496 -1 +1
+@@ 514 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.10.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§ 22 SGB II): Anerkannt sind 750,00 €, die tatsächlichen Kosten betragen 850,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 650,00 €, tatsächlich 750,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.10.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§ 22 SGB II): Anerkannt sind 750,00 €, die tatsächlichen Kosten betragen 850,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 650,00 €, tatsächlich 750,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 510 -9 +1
+@@ 528 -9 +1
 -     div.schreiben-aus
 -       div.btns
 -         button.btn.primary data-t="f.print" data-aus="drucken"
@@ -9568,7 +9779,7 @@
 +     button#ga-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
 +   div#ga-erg.card aria-live="polite"
-@@ 313 -119 +2
+@@ 313 -137 +2
 -     p
 -       span.big
 -         "Keine sichere Abweichung zu deinen Lasten gefunden"
@@ -9684,25 +9895,43 @@
 -               td
 -                 span.passt.pill
 -                   "passt"
+-     div#bs-mf.mf-karte role="group" tabindex="-1"
+-       h3#bs-mf-h data-t="mf.h"
+-         "Fragen zur Miete"
+-       div.mf-frage role="group"
+-         p#bs-mf-aus-f
+-           strong data-t="mf.aus.f"
+-             "Trifft etwas davon zu?"
+-         div.mf-wahl
+-           button#bs-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
+-             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
+-           button#bs-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
+-             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
+-           button#bs-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
+-             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
+-           button#bs-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
+-             "Nichts davon"
+-           button#bs-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
+-             "Weiß ich nicht"
 -     p.small
 -       "Zahlbetrag nach SoLo 1.272,68 €, im Bescheid 1.272,68 €."
 -     p.muted.small
 -       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
-@@ 434 -1 +1
+@@ 452 -1 +1
 -   div#bs-ber.pp-ber [versteckt]
 +   div#ga-ber.pp-ber [versteckt]
-@@ 442 -1 +1
+@@ 460 -1 +1
 -         input#bs-name =""
 +         input#ga-name =""
-@@ 446 -1 +1
+@@ 464 -1 +1
 -         input#bs-anschrift =""
 +         input#ga-anschrift =""
-@@ 450 -1 +1
+@@ 468 -1 +1
 -         input#bs-ort =""
 +         input#ga-ort =""
-@@ 453 -2 +7
+@@ 471 -2 +7
 -           "Jobcenter"
 -         input#bs-jc data-aus-brief="1" ="Jobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg"
 +           "Sozialamt"
@@ -9712,7 +9941,7 @@
 +             "Im Brief gelesen:"
 +           q.pp-hk-q lang="de"
 +             "Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg"
-@@ 457 -3 +8
+@@ 475 -3 +8
 -           "Nummer der Bedarfsgemeinschaft"
 -         input#bs-bg data-hilfe="1" data-aus-brief="1" ="73514//0012345"
 -         details#bs-bg-hilfe.feld-hilfe.mehr [zu]
@@ -9724,20 +9953,20 @@
 +           q.pp-hk-q lang="de"
 +             "Aktenzeichen: 50-GSiA-4711"
 +         details#ga-az-hilfe.feld-hilfe.mehr [zu]
-@@ 463 -1 +1
+@@ 481 -1 +1
 -             "Oben im Brief, zum Beispiel 123A4567890 (auch „BG-Nummer“)."
 +             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
-@@ 465 -1 +1
+@@ 483 -1 +1
 -       button#bs-wid-mach.btn.primary
 +       button#ga-wid-mach.btn.primary
-@@ 467 -2 +1
+@@ 485 -2 +1
 -     p#bs-frist.frist.small role="status"
 -       "Widerspruch bis 04.01.2027."
 +     p#ga-frist.small role="status"
-@@ 471 -1 +1
+@@ 489 -1 +1
 -     textarea#bs-wid-text readonly ="[Name, Anschrift]\n\nJobcenter Nürnberg-Stadt, Richard-Wagner-Platz 5, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld) vom 05.10.2026\nNummer der Bedarfsgemeinschaft / Aktenzeichen: 73514//0012345\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§ 22 SGB II): Anerkannt sind 750,00 €, die tatsächlichen Kosten betragen 850,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 650,00 €, tatsächlich 750,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit diese angemessen sind (§ 22 Abs. 1 Satz 1 SGB II).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly [versteckt]
-@@ 473 -12 +1
+@@ 491 -12 +1
 -       button#bs-wid-copy.btn
 -         "Text kopieren"
 -     div#bs-wid-fragen.note.pp-fragen
@@ -9751,7 +9980,7 @@
 -         li
 -           "Sind die Heizkosten angemessen (z. B. nach dem Heizspiegel)? Sie werden in tatsächlicher Höhe übernommen, soweit sie angemessen sind."
 +       button#ga-wid-copy.btn [versteckt]
-@@ 486 -1 +1
+@@ 504 -1 +1
 -     p#bs-copy-msg.small role="status"
 +     p#ga-copy-msg.small role="status"
 === profi/Grundsicherung im Alter 2: Gegenprobe bestätigt
@@ -10067,11 +10296,31 @@
 @@ 312 -1 +1
 -                 "13,00 €"
 +                 "77,00 €"
-@@ 314 -2 +2
+@@ 314 -2 +22
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.zuViel
 +                   "zu deinen Gunsten"
++     div#ga-mf.mf-karte role="group" tabindex="-1"
++       h3#ga-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#ga-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
++             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
++           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 @@ 317 -1 +1
 -       "Zahlbetrag nach SoLo 13,00 €, im Bescheid 13,00 €."
 +       "Zahlbetrag nach SoLo 0,00 €, im Bescheid 77,00 €."
@@ -10097,14 +10346,14 @@
 +       button#ga-wid-copy.btn [versteckt]
 +     div.schreiben-aus [versteckt]
 === profi/Grundsicherung im Alter 5.0: Widerspruch Miete und Heizung gekürzt
-@@ 353 -1 +2
+@@ 373 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Widerspruch bis 11.01.2027."
-@@ 356 -1 +1
+@@ 376 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.12.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§§ 35, 42a SGB XII): Anerkannt sind 510,00 €, die tatsächlichen Kosten betragen 600,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 450,00 €, tatsächlich 520,00 €. Davon Heizkosten: anerkannt 60,00 €, tatsächlich 80,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit sie angemessen sind (§ 35 SGB XII).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 358 -2 +21
+@@ 378 -2 +21
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -10229,17 +10478,38 @@
 @@ 310 -1 +1
 -                 "77,00 €"
 +                 "50,00 €"
-@@ 315 -1 +1
+@@ 314 -20 +0
+-     div#ga-mf.mf-karte role="group" tabindex="-1"
+-       h3#ga-mf-h data-t="mf.h"
+-         "Fragen zur Miete"
+-       div.mf-frage role="group"
+-         p#ga-mf-aus-f
+-           strong data-t="mf.aus.f"
+-             "Trifft etwas davon zu?"
+-         div.mf-wahl
+-           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
+-             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
+-           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
+-             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
+-           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
+-             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
+-           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
+-             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
+-           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
+-             "Nichts davon"
+-           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
+-             "Weiß ich nicht"
+@@ 335 -1 +1
 -       "Zahlbetrag nach SoLo 0,00 €, im Bescheid 77,00 €."
 +       "Zahlbetrag nach SoLo 13,00 €, im Bescheid 50,00 €."
-@@ 353 -2 +1
+@@ 373 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Widerspruch bis 11.01.2027."
 +     p#ga-frist.small role="status"
-@@ 357 -1 +1
+@@ 377 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.12.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§§ 35, 42a SGB XII): Anerkannt sind 510,00 €, die tatsächlichen Kosten betragen 600,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 450,00 €, tatsächlich 520,00 €. Davon Heizkosten: anerkannt 60,00 €, tatsächlich 80,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit sie angemessen sind (§ 35 SGB XII).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly [versteckt]
-@@ 359 -21 +2
+@@ 379 -21 +2
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div#ga-wid-fragen.note.pp-fragen
@@ -11118,7 +11388,7 @@
 -       "Im Bescheid: 500,00 € · Nach SoLo: 563,00 €"
 +       span.big
 +         "Bitte prüfen"
-@@ 18 -1 +91
+@@ 18 -1 +111
 -       "Für eine alleinstehende Person beträgt der Regelbedarf 563,00 €. Im Bescheid sind nur 500,00 € angesetzt."
 +       "Nach SoLo: Bedarf 1.073,00 €, anzurechnendes Einkommen 1.150,00 €, Zahlbetrag 0,00 €."
 +     div.abw.opt
@@ -11209,6 +11479,26 @@
 +               td
 +                 span.pill.zuViel
 +                   "zu deinen Gunsten"
++     div#ga-mf.mf-karte role="group" tabindex="-1"
++       h3#ga-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#ga-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
++             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
++           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 +     p.small
 +       "Zahlbetrag nach SoLo 0,00 €, im Bescheid 77,00 €."
 @@ 20 -95 +46
@@ -11354,14 +11644,14 @@
 +     p.muted.rb-satz.rb-schreiben.small data-t="rb.satz"
 +       "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 === profi/Grundsicherung im Alter 9: Überprüfungsantrag
-@@ 382 -1 +2
+@@ 402 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
-@@ 385 -1 +1
+@@ 405 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.10.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§§ 35, 42a SGB XII): Anerkannt sind 510,00 €, die tatsächlichen Kosten betragen 600,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 450,00 €, tatsächlich 520,00 €. Davon Heizkosten: anerkannt 60,00 €, tatsächlich 80,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit sie angemessen sind (§ 35 SGB XII).\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 387 -2 +21
+@@ 407 -2 +21
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -11435,18 +11725,18 @@
 +             p#friMerkenT5.muted.small
 +               "Die Frist kommt in „Mein Ordner“."
 +             p.msg role="status"
-@@ 380 -2 +2
+@@ 400 -2 +2
 -       button#ga-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 +       button#ga-wid-mach.btn.primary
 +         "Widerspruch erstellen"
-@@ 383 -1 +1
+@@ 403 -1 +1
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
 +       "Widerspruch bis 04.01.2027."
-@@ 386 -1 +1
+@@ 406 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.10.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§§ 35, 42a SGB XII): Anerkannt sind 510,00 €, die tatsächlichen Kosten betragen 600,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 450,00 €, tatsächlich 520,00 €. Davon Heizkosten: anerkannt 60,00 €, tatsächlich 80,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit sie angemessen sind (§ 35 SGB XII).\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.10.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§§ 35, 42a SGB XII): Anerkannt sind 510,00 €, die tatsächlichen Kosten betragen 600,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 450,00 €, tatsächlich 520,00 €. Davon Heizkosten: anerkannt 60,00 €, tatsächlich 80,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit sie angemessen sind (§ 35 SGB XII).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 400 -9 +1
+@@ 420 -9 +1
 -     div.schreiben-aus
 -       div.btns
 -         button.btn.primary data-t="f.print" data-aus="drucken"
@@ -11752,7 +12042,7 @@
 +     button#wg-erk-ok.btn.primary data-t="bp.erk.ok"
 +       "Werte stimmen"
 +   div#wg-erg.card aria-live="polite"
-@@ 225 -97 +2
+@@ 225 -117 +2
 -     p
 -       span.big
 -         "Bitte prüfen"
@@ -11846,25 +12136,45 @@
 -               td
 -                 span.pill.zuViel
 -                   "zu deinen Gunsten"
+-     div#ga-mf.mf-karte role="group" tabindex="-1"
+-       h3#ga-mf-h data-t="mf.h"
+-         "Fragen zur Miete"
+-       div.mf-frage role="group"
+-         p#ga-mf-aus-f
+-           strong data-t="mf.aus.f"
+-             "Trifft etwas davon zu?"
+-         div.mf-wahl
+-           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
+-             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
+-           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
+-             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
+-           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
+-             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
+-           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
+-             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
+-           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
+-             "Nichts davon"
+-           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
+-             "Weiß ich nicht"
 -     p.small
 -       "Zahlbetrag nach SoLo 0,00 €, im Bescheid 77,00 €."
 -     p.muted.small
 -       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
-@@ 324 -1 +1
+@@ 344 -1 +1
 -   div#ga-ber.pp-ber [versteckt]
 +   div#wg-ber.pp-ber [versteckt]
-@@ 332 -1 +1
+@@ 352 -1 +1
 -         input#ga-name =""
 +         input#wg-name =""
-@@ 336 -1 +1
+@@ 356 -1 +1
 -         input#ga-anschrift =""
 +         input#wg-anschrift =""
-@@ 340 -1 +1
+@@ 360 -1 +1
 -         input#ga-ort =""
 +         input#wg-ort =""
-@@ 343 -2 +7
+@@ 363 -2 +7
 -           "Sozialamt"
 -         input#ga-stelle data-aus-brief="1" ="Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg"
 +           "Wohngeldstelle"
@@ -11874,7 +12184,7 @@
 +             "Im Brief gelesen:"
 +           q.pp-hk-q lang="de"
 +             "Stadt Nürnberg - Amt für Existenzsicherung - Wohngeldstelle, Dietzstraße 4, 90443 Nürnberg"
-@@ 347 -3 +8
+@@ 367 -3 +8
 -           "Aktenzeichen"
 -         input#ga-az data-hilfe="1" data-aus-brief="1" ="50-GSiA-4711"
 -         details#ga-az-hilfe.feld-hilfe.mehr [zu]
@@ -11886,20 +12196,20 @@
 +           q.pp-hk-q lang="de"
 +             "Aktenzeichen: WG-2026/0815"
 +         details#wg-az-hilfe.feld-hilfe.mehr [zu]
-@@ 353 -1 +1
+@@ 373 -1 +1
 -             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
 +             "Oben im Brief neben „Wohngeldnummer“ oder „Aktenzeichen“."
-@@ 355 -1 +1
+@@ 375 -1 +1
 -       button#ga-wid-mach.btn.primary
 +       button#wg-wid-mach.btn.primary
-@@ 357 -2 +1
+@@ 377 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Widerspruch bis 04.01.2027."
 +     p#wg-frist.small role="status"
-@@ 361 -1 +1
+@@ 381 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 05.10.2026\nAktenzeichen: 50-GSiA-4711\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Unterkunft und Heizung (§§ 35, 42a SGB XII): Anerkannt sind 510,00 €, die tatsächlichen Kosten betragen 600,00 €. Davon Miete mit Nebenkosten ohne Heizung: anerkannt 450,00 €, tatsächlich 520,00 €. Davon Heizkosten: anerkannt 60,00 €, tatsächlich 80,00 €. Bedarfe für Unterkunft und Heizung werden in Höhe der tatsächlichen Aufwendungen anerkannt, soweit sie angemessen sind (§ 35 SGB XII).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nZugleich beantrage ich Akteneinsicht (§ 25 SGB X) bzw. die Übersendung einer Kopie der Unterlagen, auf denen die Entscheidung beruht.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 363 -12 +1
+@@ 383 -12 +1
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div#ga-wid-fragen.note.pp-fragen
@@ -11913,7 +12223,7 @@
 -         li
 -           "Sind die Heizkosten angemessen (z. B. nach dem Heizspiegel)?"
 +       button#wg-wid-copy.btn [versteckt]
-@@ 376 -1 +1
+@@ 396 -1 +1
 -     p#ga-copy-msg.small role="status"
 +     p#wg-copy-msg.small role="status"
 === profi/Wohngeld 2: Gegenprobe bestätigt
@@ -23096,7 +23406,7 @@
 @@ 204 -1 +1
 -           input#ga-b-heiz =""
 +           input#ga-b-heiz ="60"
-@@ 227 -6 +29
+@@ 227 -6 +42
 -     p.pp-fehlt-liste
 -       strong data-t="pb.f.kopf"
 -         "Es fehlen noch:"
@@ -23109,18 +23419,11 @@
 +     ul.pb-liste
 +       li
 +         strong
-+           "Miete mit Nebenkosten (ohne Heizung)"
++           "Unterkunft und Heizung"
 +         br
-+         "Im Bescheid: 450,00 €"
++         "Im Bescheid: 510,00 €"
 +         "·"
-+         "Deine Angabe: 520,00 €"
-+       li
-+         strong
-+           "Heizkosten"
-+         br
-+         "Im Bescheid: 60,00 €"
-+         "·"
-+         "Deine Angabe: 80,00 €"
++         "Deine Angabe: 600,00 €"
 +     p.note.pb-eigen data-t="pb.eigen.t"
 +       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
 +     div.btns
@@ -23130,6 +23433,26 @@
 +         "Beratungsstelle finden"
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
++     div#ga-mf.mf-karte role="group" tabindex="-1"
++       h3#ga-mf-h data-t="mf.h"
++         "Fragen zur Miete"
++       div.mf-frage role="group"
++         p#ga-mf-aus-f
++           strong data-t="mf.aus.f"
++             "Trifft etwas davon zu?"
++         div.mf-wahl
++           button#ga-mf-aus-um.chip aria-pressed="false" data-t="mf.aus.um"
++             "Ich bin umgezogen, während ich schon Geld vom Amt bekam."
++           button#ga-mf-aus-pers.chip aria-pressed="false" data-t="mf.aus.pers"
++             "In der Wohnung wohnen Menschen, die nicht im Bescheid stehen."
++           button#ga-mf-aus-qm.chip aria-pressed="false" data-t="mf.aus.qm"
++             "Das Amt schreibt von einem Preis je Quadratmeter oder von der Mietpreisbremse."
++           button#ga-mf-aus-wohn.chip aria-pressed="false" data-t="mf.aus.wohn"
++             "Ich wohne bei Eltern oder Kindern ohne eigenen Mietvertrag, in einer Wohnform mit Betreuung oder in einer Unterkunft."
++           button#ga-mf-aus-nein.chip aria-pressed="false" data-t="mf.aus.nein"
++             "Nichts davon"
++           button#ga-mf-aus-weiss.chip aria-pressed="false" data-t="mf.weiss"
++             "Weiß ich nicht"
 +     p.muted.small
 +       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 @@ 237 -1 +2

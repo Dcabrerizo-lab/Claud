@@ -129,3 +129,4 @@ node test/test-fri-aendern-wirkt.js
 node test/test-runde9.js
 node test/test-runde9-bescheid.js 1
 node test/test-runde9-bescheid.js 2
+node test/test-miet-frage.js
