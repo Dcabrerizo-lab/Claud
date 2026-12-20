@@ -129,12 +129,12 @@ require(need(path.join(MODS, 'esbuild'))).buildSync({
 // Inline-Ereignisattribute wären ebenfalls blockiert: onsubmit="return false" wird zu data-kein-senden (src/app.js verhindert das Absenden).
 fs.mkdirSync(path.join(WWW, 'js'), { recursive: true });
 let skriptNr = 0;
-// Nur Leerraum und Kommentare entfernen (keine Umbenennung, keine Umformung): die Blöcke teilen sich globale Namen, deshalb nur
-// minifyWhitespace. Spart beim Start Platz (Startgrenze 3 MB, test/app-test.js „sprachladen“) ohne Verhaltensänderung.
+// Leerraum und Kommentare entfernen, Schreibweise kürzen (minifySyntax, seit 20.12.2026: rund 35 KB; gleiches Verhalten). Keine Umbenennung
+// (minifyIdentifiers): die Blöcke teilen sich globale Namen. Spart beim Start Platz (Startgrenze 3 MB, test/app-test.js „sprachladen“).
 const esbuildApp = require(need(path.join(MODS, 'esbuild')));
 html = html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => {
   const name = 'js/s' + (++skriptNr) + '.js';
-  code = esbuildApp.transformSync(code, { minifyWhitespace: true, legalComments: 'none', target: ZIEL_ALT, charset: 'utf8' }).code;
+  code = esbuildApp.transformSync(code, { minifyWhitespace: true, minifySyntax: true, legalComments: 'none', target: ZIEL_ALT, charset: 'utf8' }).code;
   fs.writeFileSync(path.join(WWW, name), code);
   return '<script src="' + name + '"></script>';
 });
@@ -158,7 +158,7 @@ Object.entries(gebaut.datenDateien || {}).forEach(([f, inhalt]) => fs.writeFileS
 // Code erst bei Bedarf (src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js: module/ausfuellhilfe.js, module/kontoauszug.js beim ersten Öffnen; eigener Ordner, nicht js/:
 // zählt nicht zum Start, test/app-test.js „Startgröße“)
 fs.mkdirSync(path.join(WWW, 'module'), { recursive: true });
-Object.entries(gebaut.codeDateien || {}).forEach(([f, code]) => fs.writeFileSync(path.join(WWW, 'module', f), esbuildApp.transformSync(code, { minifyWhitespace: true, legalComments: 'none', target: ZIEL_ALT, charset: 'utf8' }).code));
+Object.entries(gebaut.codeDateien || {}).forEach(([f, code]) => fs.writeFileSync(path.join(WWW, 'module', f), esbuildApp.transformSync(code, { minifyWhitespace: true, minifySyntax: true, legalComments: 'none', target: ZIEL_ALT, charset: 'utf8' }).code));
 
 // Sprachen nur bei Bedarf (src/sprachladen.js): jede Sprache außer Deutsch als eigene Datei lang/<Sprache>.js im App-Paket.
 // Geladen wird lokal aus dem Paket (script-src 'self'), auch im Flugmodus; beim Start nur Deutsch und die gewählte Sprache.
