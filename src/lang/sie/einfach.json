@@ -705,7 +705,6 @@
   "pb.ug.kindeink": "Eigenes Geld der Kinder aus Ihrem Check ({wert} im Monat). Bitte {wo}",
   "pb.ug.uz": "Unterhalt, den Sie zahlen ({wert} im Monat). SoLo rechnet hier nicht, ob er abgezogen wird",
   "pb.ug.kap": "Zinsen und andere Kapital-Erträge aus Ihrem Check ({wert} im Jahr). SoLo rechnet hier nicht, wie der Bescheid sie zählt",
-  "pb.ug.zus": "Betriebs-Rente, Riester-Rente oder private Rente aus Ihrem Check ({wert} im Monat). Sie ist in der Rente schon drin. Bitte oben extra eintragen (Person {n})",
   "pb.f.fuss": "Tragen Sie diese Angaben ein. Erst dann vergleicht SoLo den Bescheid. Vorher ist der Vergleich nicht sicher.",
   "pb.f.einkGa": "Rente oder anderes Einkommen (0, wenn Sie keins haben)",
   "pb.f.einkWg": "Einkommen im Haushalt (wählen Sie „nur Unterhalt / kein Einkommen“, wenn niemand Einkommen hat)",

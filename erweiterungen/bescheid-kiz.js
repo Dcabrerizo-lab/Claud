@@ -41,13 +41,13 @@ const BescheidKiZ = (function () {
     const anteil = Rules.kizWohnanteil(ad, nk);
     const wohnEltern = c2(z(f.wohnkosten) * anteil);
     const bedarf = c2(regel + mehrAE + wohnEltern);
-    // Einkommen der Eltern wie beim Grundsicherungsgeld (§ 11b SGB II, Freibetrag mit Kind bis 1.500 €)
+    // Einkommen der Eltern wie beim Grundsicherungsgeld (§ 11b Abs. 3 SGB II: Freibetrag bis 1.500 € nur mit minderjährigem Kind; Test [r9-kiz18])
     // Arbeitseinkommen und anderes Einkommen (Rente, ALG I, Krankengeld, Elterngeld) getrennt: § 6a Abs. 6 BKGG
     let arbeit = 0, anderes = 0, brutto = 0;
     for (const e of eltern) {
       const b = z(e.brutto), n = z(e.netto), s = z(e.sonstiges);
       brutto += b + s;
-      if (b > 0 || n > 0) arbeit += Math.max(0, n - Rules.sgb2Freibetrag(b, nk > 0));
+      if (b > 0 || n > 0) arbeit += Math.max(0, n - Rules.sgb2Freibetrag(b, minderj.length > 0));
       if (s > 0) anderes += Math.max(0, s - (b > 0 ? 0 : 30));
     }
     const einkEltern = c2(arbeit + anderes);
@@ -100,7 +100,7 @@ const BescheidKiZ = (function () {
     if (!leer(b.einkommen)) {
       const diff = c2(z(b.einkommen) - r.einkEltern), w = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'einkommen', name: 'Einkommen der Eltern', erwartet: r.einkEltern, bescheid: z(b.einkommen), diff, wirkung: w, recht: '§ 6a Abs. 6 BKGG, § 11b SGB II',
-        grund: w === 'zuWenig' ? `${(e.eltern || []).some((x) => x && z(x.netto) > 0) ? 'Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). ' : ''}Anzurechnen sind ${eur(r.einkEltern)}, im Bescheid ${eur(z(b.einkommen))}.` : null });
+        grund: w === 'zuWenig' ? `${(e.eltern || []).some((x) => x && z(x.netto) > 0) ? 'Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). ' : ''}Anzurechnen sind ${eur(r.einkEltern)}, im Bescheid ${eur(z(b.einkommen))}.` : null });
     }
     if (!leer(b.kiz)) {
       // Liegt der Bescheid zwischen dem Ergebnis mit 603 € und dem mit 633 € Minijob-Grenze (Übergang 2027), ist das kein Fehler

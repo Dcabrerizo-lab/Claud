@@ -33,11 +33,17 @@ const BescheidSGB2 = (function () {
   function teileText(teile) {
     return teile.filter((t) => t.eigen - t.bescheid > TOL).map((t) => ` Davon ${t.key === 'heizung' ? 'Heizkosten' : 'Miete mit Nebenkosten ohne Heizung'}: anerkannt ${eur(t.bescheid)}, tatsächlich ${eur(t.eigen)}.`).join('');
   }
+  // Eigene Aufteilung Miete/Heizung ist oft geschätzt: Stimmt die Summe, fehlt kein Geld → die Teile passen; ist sie im Bescheid höher, ist kein Teil
+  // zu niedrig (fünfte Runde, Fund 1, Test [r9-aufteilung])
+  const teilWirkung = (teile, t, kduPasst) => {
+    const diff = c2(t.eigen - t.bescheid), mehr = teile.length === 2 ? c2(teile.reduce((s, x) => s + x.bescheid - x.eigen, 0)) : kduPasst ? 0 : null;
+    return Math.abs(diff) <= TOL || (mehr != null && (Math.abs(mehr) <= TOL || (mehr > 0 && diff > 0))) ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+  };
   // Ohne Gesamtbetrag „Unterkunft und Heizung“ im Bescheid: Teilbeträge einzeln vergleichen (eigene Angabe ↔ Bescheid)
-  function teilPosten(posten, teile, recht, fragen) {
+  function teilPosten(posten, teile, recht, fragen, kduPasst) {
     for (const t of teile) {
       const diff = c2(t.eigen - t.bescheid);
-      const wirkung = Math.abs(diff) <= TOL ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
+      const wirkung = teilWirkung(teile, t, kduPasst);
       posten.push({ key: t.key, name: t.name, erwartet: t.eigen, bescheid: t.bescheid, diff, wirkung, recht, eigen: true,
         grund: wirkung === 'pruefen' ? `Anerkannt sind ${eur(t.bescheid)}, die tatsächlichen ${t.key === 'heizung' ? 'Heizkosten' : 'Kosten der Unterkunft ohne Heizung'} betragen ${eur(t.eigen)}.` : null,
         fragen: wirkung === 'pruefen' ? fragen : null });
@@ -231,7 +237,7 @@ const BescheidSGB2 = (function () {
     }
     // Teilbeträge immer vergleichen, auch neben dem Gesamtbetrag (Fable PR #366); Grund dann nur beim Gesamtbetrag
     // (mit Gesamtbetrag nur, wenn dieser passt: sonst nennt ihn schon der Posten „Unterkunft und Heizung“, keine doppelte Meldung)
-    if (!kdu || !kdu.gekuerzt && Math.abs(kdu.tatsaechlich - kdu.anerkannt) <= TOL) teilPosten(posten, teile, '§ 22 SGB II', KDU_FRAGEN('§ 22 Abs. 1 SGB II'));
+    if (!kdu || !kdu.gekuerzt && Math.abs(kdu.tatsaechlich - kdu.anerkannt) <= TOL) teilPosten(posten, teile, '§ 22 SGB II', KDU_FRAGEN('§ 22 Abs. 1 SGB II'), !!kdu);
     const bedarf = c2(regel + mehrAE + mehrSchw + mehrWW + (kdu ? kdu.anerkannt : kduIst));
     const kgMax = Math.max(kindergeld, kindergeldAlt), kgMin = Math.min(kindergeld, kindergeldAlt);
     const erwartetZahl = c2(Math.max(0, bedarf - einkommen - kgMax));

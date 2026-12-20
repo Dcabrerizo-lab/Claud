@@ -320,10 +320,50 @@ async function vierte() {
     }
   }
 }
-const teil = +process.argv[2] || 0; // 1: Runden 1 und 2, 2: Runden 3 und 4 (getrennt wegen des Arbeitsspeichers), ohne Angabe alles
+const teil = +process.argv[2] || 0; // 1: Runden 1 und 2, 2: Runden 3 bis 5 (getrennt wegen des Arbeitsspeichers), ohne Angabe alles
+// Fünfte Runde, Marken [r9-aufteilung], [r9-kiz18], [r9-waisen], [r9-rentenwer], [r9-kap]: r9-aufteilung (Miete/Heizung anders aufgeteilt, Summe gleich), r9-kiz18 (Freibetrag bis 1.500 € nur mit minderjährigem Kind, § 11b Abs. 3
+// SGB II), r9-waisen (Waisenrente zählt beim Kinderzuschlag zu 45 %), r9-rentenwer (33 Jahre und Betriebsrente bei der richtigen Person), r9-kap
+async function fuenfte() {
+  const N = ` ${dat.slice(0, 4)}${profi ? ' Profi' : ' privat'}`, nach = Object.assign(() => {}, { roh: true }), L = (b, n) => ({ ek1Art: 'lohn', ek1Brutto: b, ek1Netto: n }), M = { miete: 700, heizkosten: 100 }, b = RB;
+  const frei = r2(1130 - R.sgb2Freibetrag(1500, false)), frei82a = (x) => Math.min(b.alleinstehend / 2, 100 + 0.3 * (x - 100));
+  const erg = (s, p, haken) => { if (haken && s.$(p + '-ungepr-ok')) { s.$(p + '-ungepr-ok').checked = true; K.fire(s, s.$(p + '-ungepr-ok'), 'change'); } s.$(p + '-wid-mach').click(); const t = K.sichtbar(s.$(p + '-erg')), g = s.$(p + '-wid-text').value.split('\n').filter((z) => /^\d\. /.test(z)); return { t, g, ok: !g.length && !/zu wenig|fehlen noch/.test(t) && (profi ? /Alles passt/.test(t) : /stimmt mit der allgemeinen/.test(t)), fund: profi ? g.length > 0 : /weicht/.test(t), fehlt: /fehlen noch/.test(t) }; };
+  const pruef = async (marke, name, check, p, werte, soll, tu, haken) => { const a = await app(check, p, werte, nach); if (tu) tu(a.s); const e = erg(a.s, p, haken !== false); ck(`[${marke}] ${soll === 'fund' ? 'Gegenprobe ' : ''}${ART[p]}${N}: ${name} → ${{ ok: 'kein Grund', fund: 'wird gefunden', ruhig: 'kein Grund, höchstens Frage' }[soll]}`, soll === 'ruhig' ? !e.g.length && !/zu wenig|fehlen noch/.test(e.t) : e[soll], [e.t.slice(0, 300), e.g]); a.s.w.close(); };
+  const jc = (gm, heiz, eink) => ({ regel: b.alleinstehend, gm, heiz, eink: eink == null ? frei : eink, kg: 0 }), ga = (gm, heiz, eink) => ({ regel: b.alleinstehend, gm, heiz, eink }), Re = { gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 620 };
+  for (const [miete, heiz, soll] of [[700, 80, 'ok'], [700, 120, 'ok'], [760, 100, 'fund'], [760, 80, 'fund']]) {
+    await pruef('r9-aufteilung', `Check ${miete - heiz} + ${heiz}, Bescheid 600 + 100`, Object.assign({ miete, heizkosten: heiz }, L(1500, 1130)), 'bs', jc(600, 100), soll);
+    await pruef('r9-aufteilung', `Check ${miete - heiz} + ${heiz}, Bescheid 600 + 100`, Object.assign({ miete, heizkosten: heiz }, Re), 'ga', ga(600, 100, 620), soll);
+  }
+  // Kinderzuschlag, Sollwerte von Hand: Freibetrag 348 € ohne, 378 € mit minderjährigem Kind
+  const kz = (eink, bedarf, kinder) => ({ kiz: r2(Math.max(0, kinder - 0.45 * Math.max(0, eink - bedarf))), wohn: 700, bedarf: r2(bedarf), eink: r2(eink) }), alter = (a) => (s) => a.forEach((y, i) => { const el = s.$('kz-kinder').children[i].querySelector('input'); el.value = String(y); K.fire(s, el, 'input'); });
+  const bed19 = b.alleinstehend + r2(700 * R.kizWohnanteil(1, 1));
+  await pruef('r9-kiz18', 'ein Kind mit 19 Jahren, Lohn 2.100', Object.assign({ young: 1 }, L(2100, 1560), M), 'kz', kz(1560 - 348, bed19, 297), 'ok', alter([19]));
+  await pruef('r9-kiz18', 'ein Kind mit 19 Jahren, Freibetrag fehlt ganz', Object.assign({ young: 1 }, L(2100, 1560), M), 'kz', kz(1560, bed19, 297), 'fund', alter([19]));
+  const bed9 = b.alleinstehend * 1.12 + r2(700 * R.kizWohnanteil(1, 1)), W = Object.assign({ kids: 1, kidsAlter: true, waisen: 200 }, L(1800, 1350), M);
+  await pruef('r9-kiz18', 'ein Kind mit 9 Jahren, Lohn 2.100', Object.assign({ kids: 1, kidsAlter: true, unterhalt: 300 }, L(2100, 1560), M), 'kz', kz(1560 - 378, bed9, 297 - 135), 'ok', alter([9]));
+  await pruef('r9-waisen', 'Halbwaisenrente 200, ein Kind: steht schon beim Kind', W, 'kz', kz(1350 - 378, bed9, 297 - 90), 'ok', alter([9]), false);
+  { const a = await app(Object.assign({}, W, { kids: 2, waisen: 400 }), 'kz', kz(972, bed9, 400), nach), t = K.sichtbar(a.s.$('kz-erg')); ck(`[r9-waisen] ${ART.kz}${N}: zwei Kinder → Hinweis nennt die Spalte „Unterhalt“`, /Waisenrente[^.]*unter „Unterhalt“/.test(t), t.slice(0, 300)); a.s.w.close(); }
+  // Rente nur beim Partner oder als zweites Einkommen; beide mit Rente
+  const P = Object.assign({ adults: 2, gebJahr: 1950, grundrente33: true }, M), reg2 = { regel: 2 * b.partner, gm: 600, heiz: 100 }, mini = (n) => n - Math.min(n * 0.3, b.alleinstehend / 2);
+  const NP = Object.assign({}, P, { ek1Art: 'lohn', ek1Brutto: 400, ek1Netto: 400, ek2Art: 'rente', ek2Brutto: 900, ek2Netto: 800 });
+  await pruef('r9-rentenwer', 'nur der Partner hat Rente mit 33 Jahren', NP, 'ga', Object.assign({ eink: r2(mini(400) + 800 - frei82a(900)) }, reg2), 'ok');
+  await pruef('r9-rentenwer', 'nur der Partner hat Rente, Freibetrag § 82a fehlt', NP, 'ga', Object.assign({ eink: r2(mini(400) + 800) }, reg2), 'fund');
+  const brutto = (id, v) => (s) => { s.$(id).value = String(v); K.fire(s, s.$(id), 'input'); };
+  await pruef('r9-rentenwer', 'Rente als zweites Einkommen', Object.assign({ gebJahr: 1950, grundrente33: true, ek1bArt: 'rente', ek1bBetrag: 500 }, L(400, 400), M), 'ga', ga(600, 100, r2(mini(400) + 500 - frei82a(560))), 'ok', brutto('ga-brutto1', 560));
+  const BR = Object.assign({}, P, { ek1Art: 'rente', ek1Brutto: 900, ek1Netto: 800, ek2Art: 'rente', ek2Brutto: 300, ek2Netto: 267 });
+  await pruef('r9-rentenwer', 'beide Rente, 33 Jahre beim Partner angekreuzt', BR, 'ga', Object.assign({ eink: r2(1067 - frei82a(300)) }, reg2), 'ok', (s) => { const el = s.$('ga-gr2'); ck(`[r9-rentenwer] ${ART.ga}${N}: beide Rente → keine Person vorab angekreuzt, SoLo fragt`, !s.$('ga-gr1').checked && !el.checked && /33 Jahre Grundrentenzeiten/.test(K.sichtbar(s.$('ga-erg')))); el.checked = true; K.fire(s, el, 'input'); K.fire(s, el, 'change'); });
+  // Kapitalerträge: Bescheid rechnet sie mit (600 € im Jahr, 100 € frei) → kein Grund; großer Fehler wird gefunden
+  const kap = r2(500 / 12), KE = Object.assign({ kapErtrag: 600 }, L(1500, 1130), M);
+  await pruef('r9-kap', 'Zinsen 600 € im Jahr angerechnet', KE, 'bs', jc(600, 100, r2(frei + kap)), 'ruhig');
+  await pruef('r9-kap', 'Zinsen 600 € im Jahr, dazu 250 € zu viel', KE, 'bs', jc(600, 100, r2(frei + kap + 250)), 'fund');
+  await pruef('r9-kap', 'Zinsen 600 € im Jahr angerechnet', Object.assign({ kapErtrag: 600 }, Re, M), 'ga', ga(600, 100, r2(620 + kap)), 'ruhig');
+  await pruef('r9-kap', 'Zinsen 600 € im Jahr, dazu 250 € zu viel', Object.assign({ kapErtrag: 600 }, Re, M), 'ga', ga(600, 100, r2(620 + kap + 250)), 'fund');
+  const wm = r2(Math.min(600, R.wgCap(3, 1)) + R.wgHeiz(1)), wy = r2((1500 - 102.5) * 0.8 + kap), wroh = (y) => { const x = R.wgBetrag(1, wm, y); return x < R.wgMin(+dat.slice(0, 4)).sicher ? 0 : Math.round(x); };
+  await pruef('r9-kap', 'Zinsen 600 € im Jahr angerechnet', KE, 'wg', { kalt: 600, miete: wm, eink: wy, wg: wroh(wy), n: 1 }, 'ruhig');
+  await pruef('r9-kap', 'Zinsen 600 € im Jahr angerechnet', Object.assign({ kids: 1, kidsAlter: true, unterhalt: 300, kapErtrag: 600 }, L(2100, 1560), M), 'kz', kz(1560 - 378 + kap, bed9, 297 - 135), 'ruhig', alter([9]));
+}
 (async () => {
   const f = (o) => G.pruefe({ personen: [Object.assign({ lohnNetto: 250 }, o)], miete: {}, bescheid: {} }, R).erwartet.einkommen;
   ck('[r9-wfbm] Rechenkern: Werkstatt 1/8 der Stufe 1 plus 50 %, sonst 30 %', f({ wfbm: true }) === 89.81 && f({}) === 175, [f({ wfbm: true }), f({})]);
-  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; if (teil !== 2) { await lauf(); await zweite(); } if (teil !== 1) { await dritte(); await vierte(); } }
+  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; if (teil !== 2) { await lauf(); await zweite(); } if (teil !== 1) { await dritte(); await vierte(); await fuenfte(); } }
   ende();
 })().catch((e) => { console.log('FEHLER', e); process.exit(1); });

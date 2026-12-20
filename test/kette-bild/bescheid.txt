@@ -14346,7 +14346,7 @@
 +       p
 +         "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
 +       p.small
-+         "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
++         "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
 +       p.muted.small
 +         "§ 6a Abs. 6 BKGG, § 11b SGB II"
 +     div.abw.opt
@@ -14419,7 +14419,7 @@
 +       "Widerspruch bis 11.01.2027."
 @@ 347 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
-+     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
++     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 @@ 349 -2 +19
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
@@ -14692,7 +14692,7 @@
 -       p
 -         "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
 -       p.small
--         "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
+-         "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
 -       p.muted.small
 -         "§ 6a Abs. 6 BKGG, § 11b SGB II"
 -     div.abw.opt
@@ -14807,7 +14807,7 @@
 -       "Widerspruch bis 11.01.2027."
 -     label.vh
 -       "Text des Widerspruchs"
--     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+-     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.12.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 -     div.btns
 -       button#kz-wid-copy.btn
 -         "Text kopieren"
@@ -14849,7 +14849,7 @@
 +     p
 +       "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
 +     p.small
-+       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
++       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
 +     p.muted.small
 +       "§ 6a Abs. 6 BKGG, § 11b SGB II"
 +   div.abw.opt
@@ -14958,8 +14958,8 @@
 -       "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
 +       "Im Bescheid: 1.701,00 € · Nach SoLo: 1.522,00 €"
 @@ 50 -1 +1
--       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
-+       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.701,00 €."
+-       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
++       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.701,00 €."
 @@ 87 -1 +1
 -               "1.652,00 €"
 +               "1.651,00 €"
@@ -14974,8 +14974,8 @@
 -       "Im Bescheid: 1.701,00 € · Nach SoLo: 1.522,00 €"
 +       "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
 @@ 50 -1 +1
--       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.701,00 €."
-+       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
+-       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.701,00 €."
++       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
 @@ 60 -1 +1
 -       "Im Bescheid: 200,00 € · Nach SoLo: 594,00 €"
 +       "Im Bescheid: 201,00 € · Nach SoLo: 594,00 €"
@@ -15261,7 +15261,7 @@
 +       p
 +         "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
 +       p.small
-+         "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
++         "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
 +       p.muted.small
 +         "§ 6a Abs. 6 BKGG, § 11b SGB II"
 +     div.abw.opt
@@ -15369,7 +15369,7 @@
 -     p
 -       "Im Bescheid: 1.700,00 € · Nach SoLo: 1.522,00 €"
 -     p.small
--       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
+-       "Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €."
 -     p.muted.small
 -       "§ 6a Abs. 6 BKGG, § 11b SGB II"
 -   div.abw.opt
@@ -15497,7 +15497,7 @@
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
 @@ 372 -1 +1
 -     textarea#kz-wid-text readonly [versteckt]
-+     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
++     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 @@ 374 -2 +19
 -       button#kz-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
@@ -15575,8 +15575,8 @@
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 09.11.2026 vorbei. Stell den Antrag deshalb bald."
 +       "Widerspruch bis 04.01.2027."
 @@ 373 -1 +1
--     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-+     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+-     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nAntrag auf Überprüfung nach § 44 SGB X: Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nich beantrage, den Bescheid vom 05.10.2026 zu überprüfen (§ 44 SGB X).\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid zurückzunehmen, soweit er rechtswidrig ist, und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
++     textarea#kz-wid-text readonly ="[Name, Anschrift]\n\nFamilienkasse der Bundesagentur für Arbeit\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über den Kinderzuschlag vom 05.10.2026\nKindergeldnummer: 123FK456789\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Bedarf der Eltern (§ 6a Abs. 5 BKGG): Der Bedarf der Eltern besteht aus den Regelbedarfen (1.012,00 €) und dem Wohnkostenanteil der Eltern (71 % von 1.000,00 € = 710,00 €). Zusammen 1.722,00 €, im Bescheid nur 1.651,00 €.\n\n2. Wohnkosten (Miete mit Heizung) (§ 6a Abs. 5 BKGG): Im Bescheid sind Wohnkosten von 900,00 € berücksichtigt. Die tatsächlichen Wohnkosten (Miete mit Heizung) betragen 1.000,00 €. Davon hängt der Wohnkostenanteil im Bedarf der Eltern ab (§ 6a Abs. 5 BKGG).\n\n3. Einkommen der Eltern (§ 6a Abs. 6 BKGG, § 11b SGB II): Vom Nettolohn ist der Freibetrag für Erwerbstätige abzuziehen (bis zu 348 € bzw. 378 € mit minderjährigem Kind, je Elternteil). Anzurechnen sind 1.522,00 €, im Bescheid 1.700,00 €.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 @@ 385 -9 +1
 -     div.schreiben-aus
 -       div.btns
