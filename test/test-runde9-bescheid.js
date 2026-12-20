@@ -1,0 +1,117 @@
+// [r9-bescheid] Prüfrunde 9, Teil „Check → Bescheid prüfen“ (20.12.2026). Fehlerart: Eine leere oder nicht übernommene Angabe aus dem Check gilt still
+// als 0 oder „trifft nicht zu“. Je Angabe: richtiger Bescheid → kein Grund und nichts „zu wenig“; eingebauter Fehler → wird gefunden.
+// r9-person-eink (Lohn/Rente nur brutto oder nur netto, Person ohne Angabe, „kein Einkommen“), r9-kind (Kind deckt seinen Bedarf selbst),
+// r9-wohnlage (Wohneigentum, Verwandte, Kinder beim Sozialamt), r9-wfbm (Werkstattlohn), r9-heim (Regelbedarfsstufe 2 im Wohnheim).
+// Aufruf: UMFANG=start node scripts/build.js && node test/test-runde9-bescheid.js
+'use strict';
+process.env.TZ = process.env.TZ || 'Europe/Berlin';
+const K = require('./kette-hilfe.js'), T = require('./profi-testlizenz.js'), B = require('./kette-bescheid/briefe.js'), R = require('../src/rules.js');
+const W = require('../erweiterungen/bescheid-wg.js'), KZ = require('../erweiterungen/bescheid-kiz.js'), G = require('../erweiterungen/bescheid-gsa.js');
+const { ck, ende } = K.pruefer('r9-bescheid');
+const ART = { bs: 'jc', ga: 'sa', wg: 'wg', kz: 'kz' }, RB = R.RULES.regelbedarf, r2 = (x) => Math.round(x * 100) / 100;
+let profi = true, dat = '2026-12-10';
+
+async function app(check, p, werte, nach) {
+  let html = K.roh('start'), lic;
+  if (profi) { lic = await T.testLizenzen(); html = lic.html(html); }
+  html = '<script>(function(){var D=window.Date;window.__UHR=' + new Date(dat.slice(0, 8) + '20T10:00:00').getTime() + ';class N extends D{constructor(){if(arguments.length)super(...arguments);else super(window.__UHR);}static now(){return window.__UHR;}}window.Date=N;})()</script>' + html;
+  const s = K.seite({ 'lotse.ack': '1' }, { html }); await K.warte(120);
+  const k = (id) => s.$(id).dispatchEvent(new s.w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  if (profi) { await T.lizenzEinlesen(s.w, lic.gueltig); await K.bis(() => s.$('beratungBtn')); if (!s.w.SoloBeratung.an()) k('beratungBtn'); await K.warte(30); }
+  s.w.__solo.set(Object.assign({ adults: 1, kids: 0, mietstufe: '3', gebJahr: 1985, vermoegen: 100, heizkosten: 100 }, check));
+  k('goBriefe'); if (s.$('elPasteBox').hidden) k('elPaste');
+  s.$('elText').value = B[ART[p]](werte).split(B.DATUM.de).join(dat.split('-').reverse().join('.')); k('elLesen'); k('elJa');
+  const u = s.$(p + '-erk-unten'); if (u && !u.hidden) k(p + '-erk-ok');
+  if (nach) nach(s);
+  const c = s.$(p + '-ungepr-ok'); if (c && !c.checked) { c.checked = true; K.fire(s, c, 'change'); }
+  const erg = K.sichtbar(s.$(p + '-erg')).trim(); k(p + '-wid-mach');
+  const x = { erg, g: s.$(p + '-wid-text').value.split('\n').filter((z) => /^\d\. /.test(z)), err: s.errors.slice(), ae: s.$('wg-ae').checked };
+  s.w.close(); return x; // viele Seiten nacheinander: Speicher freigeben
+}
+const fehlt = (x, re) => /Es fehlen noch/.test(x.erg) && re.test(x.erg) && !x.g.length && !x.err.length;
+const ruhig = (x) => !x.g.length && !/zu wenig/.test(x.erg) && !/Es fehlen noch/.test(x.erg) && !x.err.length;
+const gefunden = (x) => !/Es fehlen noch/.test(x.erg) && (profi ? /zu wenig/.test(x.erg) && x.g.length > 0 : /weicht/.test(x.erg));
+const FRAGE = { kind: /Deckt ein Kind seinen Bedarf|für ein Kind schon aus/, eigentum: /bei Wohneigentum|laut Check im Eigentum/, kopf: /andere Personen mit in der Wohnung/, heim: /Wohnheim/ };
+const kurz = (x) => [x.g, x.erg.slice(0, 260)];
+
+async function lauf() {
+  const N = ` ${dat.slice(0, 4)}${profi ? ' Profi' : ' privat'}`, frei = (b, k) => R.sgb2Freibetrag(b, !!k), J = +dat.slice(0, 4) + 0.95, kg = R.kindergeldFuer(J);
+  const jc = (o) => Object.assign({ regel: RB.alleinstehend, gm: 600, heiz: 100, eink: 0, kg: 0 }, o), sa = (o) => Object.assign({ regel: RB.alleinstehend, gm: 600, heiz: 100, eink: 0 }, o), M = { miete: 700 };
+  const ein = (id, v) => (s) => { const el = typeof id === 'function' ? id(s) : s.$(id); el.value = String(v); K.fire(s, el, 'input'); };
+  const zeile = (i, f) => (s) => s.$('bs-personen').children[i].querySelectorAll('input')[f];
+  const LOHN = { ek1Art: 'lohn', ek1Brutto: 1500, ek1Netto: 1130 }, PAAR = Object.assign({ adults: 2 }, LOHN, M), BR = { ek1Art: 'lohn', ek1Brutto: 1500, ek1Netto: '' }, NE = { ek1Art: 'lohn', ek1Brutto: '', ek1Netto: 1130 };
+  const ein1 = r2(1130 - frei(1500)), paar = (e) => jc({ regel: 2 * RB.partner, eink: e });
+  const kz = (f) => { const k = KZ.rechne(Object.assign({ datum: dat }, f), R); return { kiz: k.kiz, wohn: f.wohnkosten, bedarf: k.bedarf, eink: k.einkEltern }; };
+  const E1 = { brutto: 1500, netto: 1130 }, KK = [{ alter: 8, unterhalt: 0 }, { alter: 8, unterhalt: 0 }], KP = { kids: 2, kidsAlter: true };
+
+  // ---------- Einkommen je Person ----------
+  let x;
+  for (const [name, p, check, werte, re] of [
+    ['Lohn nur brutto', 'bs', Object.assign({}, BR, M), jc({ eink: ein1 }), /Lohn netto von Person 1/],
+    ['Lohn nur netto', 'bs', Object.assign({}, NE, M), jc({ eink: 1130 }), /Lohn brutto von Person 1/],
+    ['Person 2: Rente nur brutto', 'bs', Object.assign({}, PAAR, { ek2Art: 'rente', ek2Brutto: 600 }), paar(ein1 + 500), /ausgezahlter Betrag von Person 2/],
+    ['Person 2: Lohn nur netto', 'bs', Object.assign({}, PAAR, { ek2Art: 'lohn', ek2Netto: 500 }), paar(ein1 + 500), /Lohn brutto von Person 2/],
+    ['Person 2 ohne Angabe', 'bs', PAAR, paar(ein1 + 470), /Einkommen von Person 2/],
+    ['Rente nur brutto', 'ga', Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 700 }, M), sa({ eink: 620 }), /ausgezahlter Betrag von Person 1/],
+    ['Person 2: Rente nur brutto', 'ga', Object.assign({ gebJahr: 1950, adults: 2, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 620, ek2Art: 'rente', ek2Brutto: 500 }, M), sa({ regel: 2 * RB.partner, eink: 1060 }), /ausgezahlter Betrag von Person 2/],
+    ['Person 2 ohne Angabe', 'ga', Object.assign({ gebJahr: 1950, adults: 2, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 620 }, M), sa({ regel: 2 * RB.partner, eink: 1060 }), /Einkommen von Person 2/],
+    ['Lohn nur brutto', 'kz', Object.assign({}, PAAR, BR, KP, { ek2Art: 'ohne' }), kz({ eltern: [E1, {}], kinder: KK, wohnkosten: 700 }), /Lohn netto von Person 1/],
+    ['Lohn nur netto', 'kz', Object.assign({}, PAAR, NE, KP, { ek2Art: 'ohne' }), kz({ eltern: [E1, {}], kinder: KK, wohnkosten: 700 }), /Lohn brutto von Person 1/],
+    ['Person 2 ohne Angabe', 'kz', Object.assign({}, PAAR, KP), kz({ eltern: [E1, { sonstiges: 500 }], kinder: KK, wohnkosten: 700 }), /Einkommen von Person 2/],
+    ['Person 2: Rente nur brutto', 'kz', Object.assign({}, PAAR, KP, { ek2Art: 'rente', ek2Brutto: 600 }), kz({ eltern: [E1, { sonstiges: 530 }], kinder: KK, wohnkosten: 700 }), /ausgezahlter Betrag von Person 2/]]) {
+    x = await app(check, p, werte); ck(`[r9-person-eink] ${ART[p]}${N}: ${name} → fehlt noch, kein Grund`, fehlt(x, re), kurz(x));
+  }
+  x = await app(Object.assign({}, BR, M), 'bs', jc({ eink: ein1 }), ein(zeile(0, 2), 1130)); ck(`[r9-person-eink] jc${N}: Netto nachgetragen → passt`, ruhig(x), kurz(x));
+  x = await app(Object.assign({}, NE, M), 'bs', jc({ eink: 1130 }), ein(zeile(0, 1), 1500)); ck(`[r9-person-eink] Gegenprobe jc${N}: Brutto nachgetragen → fehlender Freibetrag wird gefunden`, gefunden(x), kurz(x));
+  x = await app(PAAR, 'bs', paar(ein1), ein(zeile(1, 3), 0)); ck(`[r9-person-eink] jc${N}: 0 bei Person 2 ist eine Angabe → passt`, ruhig(x), kurz(x));
+  { const f = (z) => W.rechne({ personen: 2, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 1500, abzug: 20 }].concat(z), datum: dat }, R), r = f([{ art: 'ohne', unterhalt: 400 }]);
+    const s = await app(PAAR, 'wg', { kalt: 600, miete: r.miete, eink: r.einkommen, wg: r.wohngeld, n: 2 }); ck(`[r9-person-eink] wg${N}: Person 2 ohne Angabe steht unter „nicht geprüft“`, /Einkommen von Person 2: Im Check steht dazu nichts/.test(s.erg), kurz(s)); }
+  // „Kein Einkommen“, der Bescheid rechnet trotzdem Einkommen an: keine Sackgasse
+  const OHNE = Object.assign({ ek1Art: 'ohne' }, M), w0 = W.rechne({ personen: 1, stufe: 3, bruttokalt: 600, mitglieder: [], datum: dat }, R), w9 = W.rechne({ personen: 1, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'ohne', unterhalt: 900 }], datum: dat }, R);
+  for (const [p, falsch, richtig] of [['bs', jc({ eink: 372 }), jc({})], ['ga', sa({ eink: 300 }), sa({})], ['wg', { kalt: 600, miete: w9.miete, eink: 900, wg: w9.wohngeld, n: 1 }, { kalt: 600, miete: w0.miete, eink: 0, wg: w0.wohngeld, n: 1 }], ['kz', kz({ eltern: [{ sonstiges: 900 }], kinder: [{ alter: 8, unterhalt: 450 }], wohnkosten: 700 }), null]]) {
+    const c = p === 'kz' ? Object.assign({}, OHNE, { kids: 1, unterhalt: 450 }) : OHNE, alt = p === 'kz' ? ein((s) => s.$('kz-kinder').children[0].querySelector('input'), 8) : null;
+    x = await app(c, p, falsch, alt); ck(`[r9-person-eink] ${ART[p]}${N}: „kein Einkommen“, aber Einkommen im Bescheid → wird verglichen und gefunden`, (p === 'kz' && profi ? x.g.length === 1 && !/Nettolohn/.test(x.g[0]) : gefunden(x)) && !/\(\)/.test(x.erg + x.g), kurz(x));
+    if (richtig) { x = await app(c, p, richtig); ck(`[r9-person-eink] Gegenprobe ${ART[p]}${N}: „kein Einkommen“ und keins im Bescheid → passt`, ruhig(x), kurz(x)); }
+  }
+
+  // ---------- Kind deckt seinen Bedarf selbst ----------
+  const ae = r2(0.12 * RB.alleinstehend), AE = { ek1Art: 'ohne', kids: 1, kidsAlter: true, miete: 580, heizkosten: 80 };
+  const kind = (o) => jc(Object.assign({ ae, gm: 500, heiz: 80 }, o));
+  // 450 + Kindergeld gegen 390 + 290: Das Kind gehört nicht zur Bedarfsgemeinschaft
+  x = await app(Object.assign({}, AE, { unterhalt: 450 }), 'bs', kind({ gm: 250, heiz: 40, eink: 0, kg: r2(450 + kg - RB.kind - 290) }), ein(zeile(1, 0), 8)); ck(`[r9-kind] jc${N}: Unterhalt deckt den Bedarf → kein Grund, dafür die Frage`, ruhig(x) && FRAGE.kind.test(x.erg), kurz(x));
+  x = await app(Object.assign({}, AE, { unterhalt: 450 }), 'bs', kind({ regel: 463, gm: 250, heiz: 40, kg: 0 }), ein(zeile(1, 0), 8)); ck(`[r9-kind] Gegenprobe jc${N}: Regelbedarf auch ohne Kind zu niedrig → sicher`, gefunden(x) && (!profi || x.g.some((z) => z.includes('563,00') && z.includes('463,00'))), kurz(x));
+  x = await app(Object.assign({}, AE, { unterhalt: 100 }), 'bs', kind({ regel: RB.alleinstehend, eink: 100, kg }), ein(zeile(1, 0), 8)); ck(`[r9-kind] Gegenprobe jc${N}: 100 € Unterhalt decken den Bedarf nicht, Kind fehlt → sicher`, gefunden(x) && !FRAGE.kind.test(x.erg), kurz(x));
+
+  // ---------- Wohneigentum, andere Personen in der Wohnung ----------
+  const RENTE = { gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 620 }, WL = { eigentum: { wohnart: 'eigentum' }, kopf: { hhAndere: 'verwandte' } };
+  for (const f of Object.keys(WL)) {
+    x = await app(Object.assign({}, LOHN, M, WL[f]), 'bs', jc({ gm: 300, heiz: 50, eink: ein1 })); ck(`[r9-wohnlage] jc${N} ${f}: nur ein Teil der Wohnkosten → kein Grund, dafür die Frage`, ruhig(x) && FRAGE[f].test(x.erg), kurz(x));
+    x = await app(Object.assign({}, LOHN, M, WL[f]), 'bs', jc({ regel: 463, gm: 300, heiz: 50, eink: ein1 + 100 })); ck(`[r9-wohnlage] Gegenprobe jc${N} ${f}: Regelbedarf und Einkommen falsch → sicher`, gefunden(x) && (!profi || x.g.length === 2), kurz(x));
+    x = await app(Object.assign({}, RENTE, M, WL[f]), 'ga', sa({ gm: 300, heiz: 50, eink: 620 })); ck(`[r9-wohnlage] sa${N} ${f}: nur ein Teil der Wohnkosten → kein Grund, dafür die Frage`, ruhig(x) && FRAGE[f].test(x.erg), kurz(x));
+    const alg = { eltern: [E1, {}], kinder: KK, datum: dat }, halb = KZ.rechne(Object.assign({ wohnkosten: 350 }, alg), R), kc = Object.assign({}, PAAR, KP, { ek2Art: 'ohne' }, WL[f]);
+    x = await app(kc, 'kz', { kiz: halb.kiz, wohn: 350, bedarf: halb.bedarf, eink: halb.einkEltern }); ck(`[r9-wohnlage] kz${N} ${f}: Bedarf mit einem Teil der Wohnkosten → kein Grund, dafür die Frage`, ruhig(x) && FRAGE[f].test(x.erg), kurz(x));
+    x = await app(kc, 'kz', { kiz: halb.kiz, wohn: 350, bedarf: r2(halb.bedarf - 200), eink: halb.einkEltern }); ck(`[r9-wohnlage] Gegenprobe kz${N} ${f}: Bedarf auch damit zu niedrig → gefunden`, profi ? x.g.length === 1 : /weicht/.test(x.erg), kurz(x));
+  }
+  x = await app(Object.assign({ kids: 1 }, RENTE, M), 'ga', sa({ gm: 300, heiz: 50, eink: 620 })); ck(`[r9-wohnlage] sa${N}: Kind in der Wohnung, Kopfteil im Bescheid → kein Grund`, ruhig(x) && FRAGE.kopf.test(x.erg), kurz(x));
+  x = await app(Object.assign({}, LOHN, M), 'bs', jc({ gm: 300, heiz: 50, eink: ein1 })); ck(`[r9-wohnlage] Gegenprobe jc${N}: Mieter allein, Miete gekürzt → Grund bleibt`, profi ? x.g.length === 1 && /tatsächlichen Kosten/.test(x.g[0]) : /weicht/.test(x.erg), kurz(x));
+  { const w = (pers, z, o) => W.rechne(Object.assign({ personen: pers, stufe: 3, bruttokalt: 600, mitglieder: [{ art: 'lohn', brutto: 1500, abzug: 20 }].concat(z), datum: dat }, o), R), zu = (r, n) => ({ kalt: 600, miete: r.miete, eink: r.einkommen, wg: r.wohngeld, n });
+    const mutter = [{ art: 'rente', brutto: 900, abzug: 10 }], c = Object.assign({}, LOHN, M);
+    x = await app(Object.assign({}, c, WL.kopf), 'wg', zu(w(2, mutter), 2)); ck(`[r9-wohnlage] wg${N}: Mutter zählt mit → kein Grund, dafür die Frage`, ruhig(x) && FRAGE.kopf.test(x.erg), kurz(x));
+    x = await app(c, 'wg', zu(w(2, mutter), 2)); ck(`[r9-wohnlage] wg${N}: mehr Personen im Bescheid als im Check → kein Grund`, ruhig(x) && FRAGE.kopf.test(x.erg), kurz(x));
+    x = await app(Object.assign({}, c, { kids: 1, unterhalt: 450 }, WL.kopf), 'wg', zu(w(3, mutter.concat({ art: 'ohne', unterhalt: 450 })), 3)); ck(`[r9-wohnlage] wg${N}: alleinerziehend mit Oma → kein Freibetrag § 17 Nr. 3 vorbelegt, kein Grund`, ruhig(x) && !x.ae, kurz(x));
+    x = await app(Object.assign({}, c, WL.eigentum), 'wg', Object.assign(zu(w(1, [], { bruttokalt: 300 }), 1), { kalt: 300 })); ck(`[r9-wohnlage] wg${N}: Lastenzuschuss mit kleinerer Belastung → kein Grund, dafür die Frage`, ruhig(x) && FRAGE.eigentum.test(x.erg), kurz(x));
+    const zuHoch = Object.assign(zu(w(1, []), 1), { eink: w(1, []).einkommen + 300 }); x = await app(Object.assign({}, c, WL.eigentum), 'wg', zuHoch); ck(`[r9-wohnlage] Gegenprobe wg${N}: Einkommen zu hoch bleibt auch bei Eigentum sicher`, gefunden(x) || (profi && x.g.length > 0), kurz(x)); }
+
+  // ---------- Werkstattlohn, Wohnheim (Sozialamt) ----------
+  const WF = Object.assign({ ek1Art: 'wfbm', ek1Brutto: 250, ek1Netto: 250, wfbm: true, erwerbsgemindert: true }, M), hoch = 89.81, tief = 63.81;
+  for (const e of [hoch, tief]) { x = await app(WF, 'ga', sa({ eink: e })); ck(`[r9-wfbm] sa${N}: richtiges Einkommen ${e} € → passt`, ruhig(x) && !/weicht/.test(x.erg), kurz(x)); }
+  x = await app(WF, 'ga', sa({ eink: 175 })); ck(`[r9-wfbm] Gegenprobe sa${N}: nur 30 % Freibetrag → wird gefunden`, gefunden(x) && x.erg.includes('89,81'), kurz(x));
+  x = await app(Object.assign({}, RENTE, M), 'ga', sa({ regel: RB.partner, eink: 620 })); ck(`[r9-heim] sa${N}: Regelbedarf der Stufe 2 → kein Grund, dafür die Frage`, ruhig(x) && FRAGE.heim.test(x.erg), kurz(x));
+  x = await app(Object.assign({}, RENTE, M), 'ga', sa({ regel: RB.partner - 50, eink: 620 })); ck(`[r9-heim] Gegenprobe sa${N}: Regelbedarf noch niedriger → sicher`, gefunden(x), kurz(x));
+}
+(async () => {
+  const f = (o) => G.pruefe({ personen: [Object.assign({ lohnNetto: 250 }, o)], miete: {}, bescheid: {} }, R).erwartet.einkommen;
+  ck('[r9-wfbm] Rechenkern: Werkstatt 1/8 der Stufe 1 plus 50 %, sonst 30 %', f({ wfbm: true }) === 89.81 && f({}) === 175, [f({ wfbm: true }), f({})]);
+  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; await lauf(); }
+  ende();
+})().catch((e) => { console.log('FEHLER', e); process.exit(1); });

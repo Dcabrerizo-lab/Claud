@@ -699,6 +699,8 @@
   "pp.hk.pruefen": "Lütfen kontrol edin",
   "pp.hk.unsicherOhne": "Kesin okunamadı. Lütfen mektuba bakın ve değeri kendiniz girin.",
   "pb.frage.ausb2b": "Şuna bağlı: 25 yaşından küçük müsünüz ve okula mı gidiyorsunuz, üniversitede mi okuyorsunuz ya da meslek eğitimi mi alıyorsunuz? O zaman eğitim desteklenebilirse ücretin daha büyük kısmı muaf kalır.",
+  "pb.frage.eigentum": "Kontrole göre konut sizin mülkünüz. Daire genellikle masrafların yalnızca bir kısmını kabul eder, kredi geri ödemesini genellikle kabul etmez. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
+  "pb.frage.heim": "Bir yurtta (Wohnheim) veya bir partnerle mi yaşıyorsunuz? O zaman bu daha düşük temel ihtiyaç doğrudur. Değilse bir danışma merkezine kontrol ettirin.",
   "pb.ug.unt": "Check'inizden çocukların nafakası veya nafaka avansı (Unterhaltsvorschuss) (ayda {wert}), lütfen {wo}",
   "pb.ug.waisen": "Check'inizden çocukların yetim aylığı (ayda {wert}), lütfen {wo}",
   "pb.ug.kindeink": "Check'inizden çocukların kendi geliri (ayda {wert}), lütfen {wo}",

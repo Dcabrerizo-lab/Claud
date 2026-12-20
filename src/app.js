@@ -5953,7 +5953,9 @@
     // junge Erwachsene im Haushalt). Die Prüfung nennt sie als „nicht geprüft“ statt still damit zu rechnen (Prüfrunde 4, 14.12.2026, F1)
     var mitKind = nK + (state.young || 0) > 0;
     var weitere = { unterhaltKind: mitKind ? zahlOderLeer(state.unterhalt) : '', waisen: mitKind ? zahlOderLeer(state.waisen) : '', kindEink: mitKind ? zahlOderLeer(state.kindEink) : '',
-      kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0) };
+      kap: zahlOderLeer(state.kapErtrag), uz: zahlOderLeer(state.uzBetrag), junge: Math.max(0, state.young | 0),
+      // Wohnlage (Prüfrunde 9, Bescheid, Test [r9-wohnlage]): Eigentum = Kreditrate statt Miete; andere = Verwandte wohnen mit (Kopfteil, Personenzahl)
+      eigentum: state.wohnart === 'eigentum', andere: state.hhAndere === 'verwandte', essen: !!state.wfbmEssen };
     // Angaben, mit denen der Check rechnet und die sonst still fehlten (Abschlussrunde 9, Funde 1 bis 3, Tests [r9-uvg], [r9-wechsel], [r9-angaben]):
     // uvg: höchster möglicher Unterhaltsvorschuss; wechsel: Kind zum Teil beim anderen Elternteil; sb: Freibetrag § 17 Nr. 1 WoGG nach altem oder
     // neuem Recht möglich; mehr: Mehrbedarfe, die keine Prüfung rechnet (Teilhabe, Ernährung)

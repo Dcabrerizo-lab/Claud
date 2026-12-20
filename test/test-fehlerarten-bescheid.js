@@ -89,8 +89,8 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
       leer: { Personen: (A) => A.setze('wg-n', ''), Miete: (A) => A.setze('wg-kalt', ''), Mietenstufe: (A) => A.setze('wg-stufe', ''), Einkommen: (A) => A.setzeEl(wgZ(A).querySelector('input'), '') } },
     fk: { voll: async (A) => {
       A.$('kz-kinder').replaceChildren(); A.klick(A.$('kz-plus')); await warte(5);
-      A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), 5); A.setze('kz-zahl', '2'); A.setze('kz-wohn', 900); A.setze('kz-b1', 1800); A.setze('kz-n1', 1400);
-    }, leer: {
+      A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), 5); A.setze('kz-zahl', '2'); A.setze('kz-wohn', 900); A.setze('kz-b1', 1800); A.setze('kz-n1', 1400); A.setze('kz-s2', 0); // Elternteil 2 ohne Einkommen: ausdrücklich 0 (Prüfrunde 9, Bescheid)
+    }, leer: { 'Einkommen Elternteil 2': (A) => A.setze('kz-s2', ''),
       Eltern: (A) => A.setze('kz-zahl', ''), Kinder: (A) => { A.$('kz-kinder').replaceChildren(); A.setze('kz-wohn', 900); }, 'Alter des Kindes': (A) => A.setzeEl(A.$('kz-kinder').lastElementChild.querySelector('input'), ''),
       Wohnkosten: (A) => A.setze('kz-wohn', ''), Einkommen: (A) => { A.setze('kz-b1', ''); A.setze('kz-n1', ''); }
     } }

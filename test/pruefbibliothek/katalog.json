@@ -6121,6 +6121,25 @@
    "stufe": 1
   },
   {
+   "id": "rn-checkbescheid",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Check → Bescheid prüfen (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag; 2026/2027, privat und Profi): Leere oder nicht übernommene Angaben gelten nie still als 0 – Einkommen je Person vollständig, Kind mit gedecktem Bedarf, Wohneigentum, andere Personen in der Wohnung, Werkstattlohn, Regelbedarfsstufe im Wohnheim; richtiger Bescheid ohne Grund, eingebauter Fehler wird gefunden",
+   "herkunft": "Prüfrunde 9, Teil Check → Bescheid prüfen (20.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-runde9-bescheid.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "ko-r8b",
    "bereich": "Pflege",
    "pruefung": "Kontoauszug: ohne Hinweis nur, was sicher ein Betrag für genau einen Monat ist; Abrechnung, Rechnung, Rückstand, mehrere Monate, Teilmonat, Sonderzahlung, abgeschnittenes Foto, nur der Absender → unklar oder Hinweis; Gegenproben ohne Hinweis",

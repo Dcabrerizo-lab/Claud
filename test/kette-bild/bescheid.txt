@@ -2471,7 +2471,7 @@
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
++       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 @@ 282 -6 +1
 -         input#ga-stelle.pp-erkannt data-aus-brief="1" ="Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg"
 -         p#ga-stelle-hk.pp-hk.small
@@ -2599,7 +2599,7 @@
 +   div#ga-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
 +       "Liste für die Beratung"
-+     textarea#ga-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherung im Alter und bei Erwerbsminderung, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Unterkunft und Heizung: im Bescheid 510,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n2. Zahlbetrag im Monat: im Bescheid 77,00 €, allgemeine Rechnung 0,00 € (§§ 27a, 42 SGB XII)\n\nAlle verglichenen Posten:\n\n1. Regelbedarf: im Bescheid 563,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Angerechnetes Einkommen: im Bescheid 1.150,00 €, allgemeine Rechnung 1.150,00 € (§§ 82, 82a SGB XII)\n3. Unterkunft und Heizung: im Bescheid 510,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n4. Zahlbetrag im Monat: im Bescheid 77,00 €, allgemeine Rechnung 0,00 € (§§ 27a, 42 SGB XII)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
++     textarea#ga-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherung im Alter und bei Erwerbsminderung, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Unterkunft und Heizung: im Bescheid 510,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n2. Zahlbetrag im Monat: im Bescheid 77,00 €, allgemeine Rechnung 0,00 € (§§ 27a, 42 SGB XII)\n\nAlle verglichenen Posten:\n\n1. Regelbedarf: im Bescheid 563,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Angerechnetes Einkommen: im Bescheid 1.150,00 €, allgemeine Rechnung 1.150,00 € (§§ 82, 82a SGB XII)\n3. Unterkunft und Heizung: im Bescheid 510,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n4. Zahlbetrag im Monat: im Bescheid 77,00 €, allgemeine Rechnung 0,00 € (§§ 27a, 42 SGB XII)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 +     div.btns
 +       button#ga-ber-copy.btn
 +         "Text kopieren"
@@ -2653,7 +2653,7 @@
 -   div#ga-ber.pp-ber
 -     label.vh data-t="pb.ber.label"
 -       "Liste für die Beratung"
--     textarea#ga-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherung im Alter und bei Erwerbsminderung, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Unterkunft und Heizung: im Bescheid 510,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n2. Zahlbetrag im Monat: im Bescheid 77,00 €, allgemeine Rechnung 0,00 € (§§ 27a, 42 SGB XII)\n\nAlle verglichenen Posten:\n\n1. Regelbedarf: im Bescheid 563,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Angerechnetes Einkommen: im Bescheid 1.150,00 €, allgemeine Rechnung 1.150,00 € (§§ 82, 82a SGB XII)\n3. Unterkunft und Heizung: im Bescheid 510,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n4. Zahlbetrag im Monat: im Bescheid 77,00 €, allgemeine Rechnung 0,00 € (§§ 27a, 42 SGB XII)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
+-     textarea#ga-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherung im Alter und bei Erwerbsminderung, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Unterkunft und Heizung: im Bescheid 510,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n2. Zahlbetrag im Monat: im Bescheid 77,00 €, allgemeine Rechnung 0,00 € (§§ 27a, 42 SGB XII)\n\nAlle verglichenen Posten:\n\n1. Regelbedarf: im Bescheid 563,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Angerechnetes Einkommen: im Bescheid 1.150,00 €, allgemeine Rechnung 1.150,00 € (§§ 82, 82a SGB XII)\n3. Unterkunft und Heizung: im Bescheid 510,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n4. Zahlbetrag im Monat: im Bescheid 77,00 €, allgemeine Rechnung 0,00 € (§§ 27a, 42 SGB XII)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 -     div.btns
 -       button#ga-ber-copy.btn
 -         "Text kopieren"
@@ -2717,7 +2717,7 @@
 +   div#ga-ber.pp-ber
 +     label.vh data-t="pb.ber.label"
 +       "Liste für die Beratung"
-+     textarea#ga-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherung im Alter und bei Erwerbsminderung, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Regelbedarf: im Bescheid 500,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Zahlbetrag im Monat: im Bescheid 50,00 €, allgemeine Rechnung 13,00 € (§§ 27a, 42 SGB XII)\n\nAlle verglichenen Posten:\n\n1. Regelbedarf: im Bescheid 500,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Angerechnetes Einkommen: im Bescheid 1.150,00 €, allgemeine Rechnung 1.150,00 € (§§ 82, 82a SGB XII)\n3. Unterkunft und Heizung: im Bescheid 600,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n4. Miete mit Nebenkosten (ohne Heizung): im Bescheid 520,00 €, meine Angabe 520,00 € (§§ 35, 42a SGB XII)\n5. Heizkosten: im Bescheid 80,00 €, meine Angabe 80,00 € (§§ 35, 42a SGB XII)\n6. Zahlbetrag im Monat: im Bescheid 50,00 €, allgemeine Rechnung 13,00 € (§§ 27a, 42 SGB XII)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
++     textarea#ga-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherung im Alter und bei Erwerbsminderung, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Regelbedarf: im Bescheid 500,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Zahlbetrag im Monat: im Bescheid 50,00 €, allgemeine Rechnung 13,00 € (§§ 27a, 42 SGB XII)\n\nAlle verglichenen Posten:\n\n1. Regelbedarf: im Bescheid 500,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Angerechnetes Einkommen: im Bescheid 1.150,00 €, allgemeine Rechnung 1.150,00 € (§§ 82, 82a SGB XII)\n3. Unterkunft und Heizung: im Bescheid 600,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n4. Miete mit Nebenkosten (ohne Heizung): im Bescheid 520,00 €, meine Angabe 520,00 € (§§ 35, 42a SGB XII)\n5. Heizkosten: im Bescheid 80,00 €, meine Angabe 80,00 € (§§ 35, 42a SGB XII)\n6. Zahlbetrag im Monat: im Bescheid 50,00 €, allgemeine Rechnung 13,00 € (§§ 27a, 42 SGB XII)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 +     div.btns
 +       button#ga-ber-copy.btn
 +         "Text kopieren"
@@ -2987,7 +2987,7 @@
 -     p.muted.small
 -       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 -     p.muted.small
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+-       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 -     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 -   div#ga-ber.pp-ber
@@ -3007,7 +3007,7 @@
 +   div.btns
 +     button#ga-ber-mach.btn.primary
 @@ 253 -66 +6
--     textarea#ga-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherung im Alter und bei Erwerbsminderung, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Regelbedarf: im Bescheid 500,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Zahlbetrag im Monat: im Bescheid 50,00 €, allgemeine Rechnung 13,00 € (§§ 27a, 42 SGB XII)\n\nAlle verglichenen Posten:\n\n1. Regelbedarf: im Bescheid 500,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Angerechnetes Einkommen: im Bescheid 1.150,00 €, allgemeine Rechnung 1.150,00 € (§§ 82, 82a SGB XII)\n3. Unterkunft und Heizung: im Bescheid 600,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n4. Miete mit Nebenkosten (ohne Heizung): im Bescheid 520,00 €, meine Angabe 520,00 € (§§ 35, 42a SGB XII)\n5. Heizkosten: im Bescheid 80,00 €, meine Angabe 80,00 € (§§ 35, 42a SGB XII)\n6. Zahlbetrag im Monat: im Bescheid 50,00 €, allgemeine Rechnung 13,00 € (§§ 27a, 42 SGB XII)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
+-     textarea#ga-ber-text readonly ="Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung\n\nBescheid: Grundsicherung im Alter und bei Erwerbsminderung, vom 05.12.2026\nErstellt mit SoLo am 14.12.2026\n\nAn diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:\n\n1. Regelbedarf: im Bescheid 500,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Zahlbetrag im Monat: im Bescheid 50,00 €, allgemeine Rechnung 13,00 € (§§ 27a, 42 SGB XII)\n\nAlle verglichenen Posten:\n\n1. Regelbedarf: im Bescheid 500,00 €, allgemeine Rechnung 563,00 € (§ 27a SGB XII, Regelbedarfsstufen)\n2. Angerechnetes Einkommen: im Bescheid 1.150,00 €, allgemeine Rechnung 1.150,00 € (§§ 82, 82a SGB XII)\n3. Unterkunft und Heizung: im Bescheid 600,00 €, meine Angabe 600,00 € (§§ 35, 42a SGB XII)\n4. Miete mit Nebenkosten (ohne Heizung): im Bescheid 520,00 €, meine Angabe 520,00 € (§§ 35, 42a SGB XII)\n5. Heizkosten: im Bescheid 80,00 €, meine Angabe 80,00 € (§§ 35, 42a SGB XII)\n6. Zahlbetrag im Monat: im Bescheid 50,00 €, allgemeine Rechnung 13,00 € (§§ 27a, 42 SGB XII)\n\nNicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus.\n\nHinweis: SoLo rechnet mit allgemeinen Regeln und den eingetragenen Angaben. Das ist keine Rechtsberatung und keine Bewertung des Bescheids. Ob er richtig ist, klärt die Beratung."
 -     div.btns
 -       button#ga-ber-copy.btn
 -         "Text kopieren"
@@ -3078,7 +3078,7 @@
 +   p.muted.small
 +     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +   p.muted.small
-+     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
++     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 === privat/Grundsicherung im Alter 7: ga-b-kdu + 1
 @@ 12 -1 +1
 -       "Im Bescheid: 501,00 €"
@@ -3374,7 +3374,7 @@
 -   p.muted.small
 -     "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 -   p.muted.small
--     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+-     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 +     ul.pb-liste
 +       li
@@ -3401,7 +3401,7 @@
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
++       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +   div#ga-ber.pp-ber [versteckt]
@@ -3862,7 +3862,7 @@
 -     p.muted.small
 -       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 -     p.muted.small
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+-       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
 @@ 255 -1 +1
@@ -4507,7 +4507,7 @@
 +       "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 +   ul.pb-liste
 +     li
-@@ 185 -36 +28
+@@ 185 -36 +34
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 -     ul.pb-liste
 -       li
@@ -4549,6 +4549,8 @@
 +       "Im Bescheid: 4"
 +       "·"
 +       "Deine Angabe: 3"
++       span.pb-frage.small data-t="pb.frage.kopf"
++         "Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."
 +     li
 +       strong
 +         "Gesamteinkommen im Monat"
@@ -4556,6 +4558,8 @@
 +       "Im Bescheid: 2.100,00 €"
 +       "·"
 +       "Allgemeine Rechnung: 1.838,00 € oder 1.608,25 €"
++       span.pb-frage.small data-t="pb.frage.kopf"
++         "Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."
 +     li
 +       strong
 +         "Rechnung mit den Zahlen des Bescheids"
@@ -4570,6 +4574,8 @@
 +       "Im Bescheid: 250,00 €"
 +       "·"
 +       "Allgemeine Rechnung: 320,00 € oder 413,00 €"
++       span.pb-frage.small data-t="pb.frage.kopf"
++         "Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."
 +   div.btns
 +     button#wg-ber-mach.btn.primary
 @@ 222 -66 +6
@@ -4646,17 +4652,25 @@
 +   p.muted.small
 +     "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 === privat/Wohngeld 7: wg-b-kalt + 1
-@@ 10 -7 +0
+@@ 10 -9 +0
 -         "Personen im Haushalt"
 -       br
 -       "Im Bescheid: 4"
 -       "·"
 -       "Deine Angabe: 3"
+-       span.pb-frage.small data-t="pb.frage.kopf"
+-         "Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."
 -     li
 -       strong
-@@ 28 -1 +1
+@@ 24 -2 +0
+-       span.pb-frage.small data-t="pb.frage.kopf"
+-         "Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."
+@@ 32 -1 +1
 -       "Allgemeine Rechnung: 424,00 €"
 +       "Allgemeine Rechnung: 209,00 €"
+@@ 40 -2 +0
+-       span.pb-frage.small data-t="pb.frage.kopf"
+-         "Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen."
 === privat/Wohngeld 7: wg-b-miete + 1
 @@ 21 -1 +1
 -       "Allgemeine Rechnung: 209,00 €"
@@ -9918,7 +9932,7 @@
 +     p.small
 +       "Zahlbetrag nach SoLo 13,00 €, im Bescheid 13,00 €."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
++       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 @@ 282 -6 +1
 -         input#ga-stelle.pp-erkannt data-aus-brief="1" ="Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg"
 -         p#ga-stelle-hk.pp-hk.small
@@ -10609,7 +10623,7 @@
 -       "Zahlbetrag nach SoLo 13,00 €, im Bescheid 50,00 €."
 +       "Für eine alleinstehende Person beträgt der Regelbedarf 563,00 €. Im Bescheid sind nur 501,00 € angesetzt."
 @@ 331 -56 +95
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+-       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 -     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 -   div#ga-ber.pp-ber [versteckt]
@@ -10759,7 +10773,7 @@
 +   p.small
 +     "Zahlbetrag nach SoLo 13,00 €, im Bescheid 50,00 €."
 +   p.muted.small
-+     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
++     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 === profi/Grundsicherung im Alter 7: ga-b-kdu + 1
 @@ 6 -1 +1
 -       "Vermutlich 62,00 € im Monat zu wenig"
@@ -11281,8 +11295,8 @@
 -   p.small
 -     "Zahlbetrag nach SoLo 13,00 €, im Bescheid 51,00 €."
 -   p.muted.small
--     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+-     "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
++       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 +     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
 +   div#ga-ber.pp-ber [versteckt]
@@ -11823,7 +11837,7 @@
 -     p.small
 -       "Zahlbetrag nach SoLo 0,00 €, im Bescheid 77,00 €."
 -     p.muted.small
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+-       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +     p.pp-erk-warte data-t="bp.erk.warte"
 +       "Bitte zuerst die erkannten Werte prüfen."
 @@ 323 -1 +1
@@ -12595,20 +12609,52 @@
 +     "Ergebnis"
 +   p
 +     span.big
-+       "Vermutlich 70,00 € Wohngeld im Monat zu wenig"
++       "Abweichung gefunden, bitte prüfen"
 +   p.small
 +     "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 1.838,00 €, Wohngeld 320,00 €."
 +   div.abw.opt
 +     div.abw-kopf
 +       strong
-+         "Gesamteinkommen im Monat"
-+       span.pill.zuWenig
-+         "zu deinen Lasten"
-@@ 184 -2 +1
++         "Personen im Haushalt"
++       span.pill.pruefen
++         "bitte prüfen"
+@@ 184 -2 +33
 -       span.big
 -         "Vermutlich 70,00 € Wohngeld im Monat zu wenig"
++       "Im Bescheid: 4 · Deine Angabe: 3"
++     p.muted.small
++       "§§ 5 bis 7 WoGG"
++     div.note.pp-fragen
++       strong
++         "Für die Beratung prüfen (steht nicht im Widerspruch):"
++       ul
++         li
++           "Wohnen noch andere Personen mit in der Wohnung? Dann werden die Wohnkosten meist nach Köpfen geteilt; beim Wohngeld können Verwandte als Haushaltsmitglieder mitzählen (§ 5 WoGG)."
++   div.abw.opt
++     div.abw-kopf
++       strong
++         "Gesamteinkommen im Monat"
++       span.pill.pruefen
++         "bitte prüfen"
++     p
 +       "Im Bescheid: 2.100,00 € · Nach SoLo: 1.838,00 € oder 1.608,25 €"
-@@ 187 -23 +11
++     p.muted.small
++       "§§ 14–17 WoGG"
++     div.note.pp-fragen
++       strong
++         "Für die Beratung prüfen (steht nicht im Widerspruch):"
++       ul
++         li
++           "Wohnen noch andere Personen mit in der Wohnung? Dann werden die Wohnkosten meist nach Köpfen geteilt; beim Wohngeld können Verwandte als Haushaltsmitglieder mitzählen (§ 5 WoGG)."
++   div.abw.opt
++     div.abw-kopf
++       strong
++         "Rechnung mit den Zahlen des Bescheids"
++       span.pill.zuWenig
++         "zu deinen Lasten"
++     p
++       "Im Bescheid: 250,00 € · Nach SoLo: 424,00 €"
+@@ 187 -101 +1
 -       "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 1.838,00 €, Wohngeld 320,00 €."
 -     div.abw.opt
 -       div.abw-kopf
@@ -12632,18 +12678,7 @@
 -         "Im Bescheid: 250,00 € · Nach SoLo: 320,00 € oder 413,00 €"
 -       p.muted.small
 -         "§ 19 WoGG"
-+       "Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (0,00 €) ergeben sich höchstens 1.838,00 € im Monat. Im Bescheid sind 2.100,00 € angesetzt."
-+     p.muted.small
-+       "§§ 14–17 WoGG"
-+   div.abw.opt
-+     div.abw-kopf
-+       strong
-+         "Rechnung mit den Zahlen des Bescheids"
-+       span.pill.zuWenig
-+         "zu deinen Lasten"
-+     p
-+       "Im Bescheid: 250,00 € · Nach SoLo: 424,00 €"
-@@ 211 -77 +1
+-     p.small
 -       "Passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete), Rechnung mit den Zahlen des Bescheids."
 -     details [zu]
 -       summary
@@ -12722,7 +12757,7 @@
 -                 span.pill.zuWenig
 -                   "zu deinen Lasten"
 +       "Schon mit der Miete und dem Einkommen aus dem Bescheid ergibt die Formel 424,00 € Wohngeld, bewilligt sind 250,00 €. Das deutet auf einen Rechenfehler."
-@@ 289 -56 +103
+@@ 289 -56 +109
 -       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 -   p.muted.rb-erg.rb-satz.small data-t="rb.satz"
 -     "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -12784,14 +12819,20 @@
 +     div.abw-kopf
 +       strong
 +         "Wohngeld im Monat"
-+       span.pill.zuWenig
-+         "zu deinen Lasten"
++       span.pill.pruefen
++         "bitte prüfen"
 +     p
 +       "Im Bescheid: 250,00 € · Nach SoLo: 320,00 € oder 413,00 €"
 +     p.muted.small
 +       "§ 19 WoGG"
++     div.note.pp-fragen
++       strong
++         "Für die Beratung prüfen (steht nicht im Widerspruch):"
++       ul
++         li
++           "Wohnen noch andere Personen mit in der Wohnung? Dann werden die Wohnkosten meist nach Köpfen geteilt; beim Wohngeld können Verwandte als Haushaltsmitglieder mitzählen (§ 5 WoGG)."
 +   p.small
-+     "Passt: Personen im Haushalt, Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete)."
++     "Passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete)."
 +   details [zu]
 +     summary
 +       "Alle Posten im Vergleich"
@@ -12818,8 +12859,8 @@
 +             td.z
 +               "4"
 +             td
-+               span.pill.zuViel
-+                 "zu deinen Gunsten"
++               span.pill.pruefen
++                 "bitte prüfen"
 +           tr
 +             td
 +               "Zu berücksichtigende Miete"
@@ -12854,8 +12895,8 @@
 +             td.z
 +               "2.100,00 €"
 +             td
-+               span.pill.zuWenig
-+                 "zu deinen Lasten"
++               span.pill.pruefen
++                 "bitte prüfen"
 +           tr
 +             td
 +               "Rechnung mit den Zahlen des Bescheids"
@@ -12878,16 +12919,50 @@
 +             td.z
 +               "250,00 €"
 +             td
-+               span.pill.zuWenig
-+                 "zu deinen Lasten"
++               span.pill.pruefen
++                 "bitte prüfen"
 +   p.muted.small
 +     "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 === profi/Wohngeld 7: wg-b-kalt + 1
-@@ 24 -12 +0
--         "Rechnung mit den Zahlen des Bescheids"
--       span.pill.zuWenig
--         "zu deinen Lasten"
+@@ 6 -1 +1
+-       "Abweichung gefunden, bitte prüfen"
++       "Vermutlich 70,00 € Wohngeld im Monat zu wenig"
+@@ 12 -16 +0
+-         "Personen im Haushalt"
+-       span.pill.pruefen
+-         "bitte prüfen"
 -     p
+-       "Im Bescheid: 4 · Deine Angabe: 3"
+-     p.muted.small
+-       "§§ 5 bis 7 WoGG"
+-     div.note.pp-fragen
+-       strong
+-         "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-       ul
+-         li
+-           "Wohnen noch andere Personen mit in der Wohnung? Dann werden die Wohnkosten meist nach Köpfen geteilt; beim Wohngeld können Verwandte als Haushaltsmitglieder mitzählen (§ 5 WoGG)."
+-   div.abw.opt
+-     div.abw-kopf
+-       strong
+@@ 29 -2 +2
+-       span.pill.pruefen
+-         "bitte prüfen"
++       span.pill.zuWenig
++         "zu deinen Lasten"
+@@ 33 -0 +2
++     p.small
++       "Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (0,00 €) ergeben sich höchstens 1.838,00 € im Monat. Im Bescheid sind 2.100,00 € angesetzt."
+@@ 35 -6 +0
+-     div.note.pp-fragen
+-       strong
+-         "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-       ul
+-         li
+-           "Wohnen noch andere Personen mit in der Wohnung? Dann werden die Wohnkosten meist nach Köpfen geteilt; beim Wohngeld können Verwandte als Haushaltsmitglieder mitzählen (§ 5 WoGG)."
+@@ 44 -1 +1
+-         "Rechnung mit den Zahlen des Bescheids"
++         "Wohngeld im Monat"
+@@ 48 -12 +0
 -       "Im Bescheid: 250,00 € · Nach SoLo: 424,00 €"
 -     p.small
 -       "Schon mit der Miete und dem Einkommen aus dem Bescheid ergibt die Formel 424,00 € Wohngeld, bewilligt sind 250,00 €. Das deutet auf einen Rechenfehler."
@@ -12896,10 +12971,21 @@
 -   div.abw.opt
 -     div.abw-kopf
 -       strong
-@@ 44 -1 +1
--     "Passt: Personen im Haushalt, Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete)."
+-         "Wohngeld im Monat"
+-       span.pill.pruefen
+-         "bitte prüfen"
+-     p
+@@ 63 -6 +0
+-     div.note.pp-fragen
+-       strong
+-         "Für die Beratung prüfen (steht nicht im Widerspruch):"
+-       ul
+-         li
+-           "Wohnen noch andere Personen mit in der Wohnung? Dann werden die Wohnkosten meist nach Köpfen geteilt; beim Wohngeld können Verwandte als Haushaltsmitglieder mitzählen (§ 5 WoGG)."
+@@ 70 -1 +1
+-     "Passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete)."
 +     "Passt: Zu berücksichtigende Miete, Miete ohne Heizung (Bruttokaltmiete), Rechnung mit den Zahlen des Bescheids."
-@@ 63 -12 +0
+@@ 89 -12 +0
 -               "Personen im Haushalt"
 -               span.amt.muted.small
 -                 "§§ 5 bis 7 WoGG"
@@ -12908,21 +12994,31 @@
 -             td.z
 -               "4"
 -             td
--               span.pill.zuViel
--                 "zu deinen Gunsten"
+-               span.pill.pruefen
+-                 "bitte prüfen"
 -           tr
 -             td
-@@ 93 -1 +1
+@@ 119 -1 +1
 -               "780,00 €"
 +               "781,00 €"
-@@ 115 -1 +1
+@@ 133 -2 +2
+-               span.pill.pruefen
+-                 "bitte prüfen"
++               span.pill.zuWenig
++                 "zu deinen Lasten"
+@@ 141 -1 +1
 -               "424,00 €"
 +               "209,00 €"
-@@ 119 -2 +2
+@@ 145 -2 +2
 -               span.pill.zuWenig
 -                 "zu deinen Lasten"
 +               span.pill.zuViel
 +                 "zu deinen Gunsten"
+@@ 157 -2 +2
+-               span.pill.pruefen
+-                 "bitte prüfen"
++               span.pill.zuWenig
++                 "zu deinen Lasten"
 === profi/Wohngeld 7: wg-b-miete + 1
 @@ 57 -1 +1
 -               "856,80 €"
@@ -16931,7 +17027,7 @@
 +       a#ga-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 @@ 406 -1 +1
 -       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
++       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 @@ 409 -1 +1
 -   div#bs-ber.pp-ber [versteckt]
 +   div#ga-ber.pp-ber [versteckt]
@@ -17380,7 +17476,7 @@
 -       a#ga-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +       a#wg-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 @@ 279 -1 +1
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+-       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 @@ 282 -1 +1
 -   div#ga-ber.pp-ber [versteckt]
@@ -20499,7 +20595,7 @@
 +   div#ga-erg.card aria-live="polite"
 @@ 341 -1 +3
 -         "Keine sichere Abweichung zu deinen Lasten gefunden"
-+         "Keine Abweichung zu deinen Lasten gefunden"
++         "Bitte prüfen"
 +     p.small
 +       "Nach SoLo: Bedarf 1.413,00 €, anzurechnendes Einkommen 560,00 €, Zahlbetrag 853,00 €."
 @@ 345 -48 +0
@@ -20675,7 +20771,7 @@
 +       "Zahlbetrag nach SoLo 853,00 € (mit 30 % Freibetrag vom Bruttolohn: 894,50 €), im Bescheid 563,00 €."
 @@ 543 -1 +1
 -       "Nicht geprüft: Freibetrag nach § 11b Abs. 2b SGB II bei Freiwilligendienst, Schule unter Klasse 10 und Berufsvorbereitung (SoLo nimmt nur die Angabe „in Ausbildung“ aus dem Check), kostenaufwändige Ernährung, Mehrbedarf bei Behinderung, einmalige Bedarfe, Sanktionen, Aufrechnungen, Einkommen aus Selbständigkeit, Überschuss beim Kindergeld, Versicherungspauschale bei minderjährigen Kindern mit eigener Versicherung, Kindergeld für volljährige Kinder nur, wenn es tatsächlich gezahlt wird (Schule, Ausbildung, Studium), Angemessenheit der Miete, Sofortzuschlag für ein Kind, dessen eigenes Einkommen (ohne Kindergeld) seinen Bedarf deckt (dann möglicherweise kein Sofortzuschlag)."
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
++       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 @@ 546 -1 +1
 -   div#bs-ber.pp-ber [versteckt]
 +   div#ga-ber.pp-ber [versteckt]
@@ -21071,7 +21167,7 @@
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#wg-erg.card aria-live="polite"
 @@ 253 -1 +1
--         "Keine Abweichung zu deinen Lasten gefunden"
+-         "Bitte prüfen"
 +         "Abweichung gefunden, bitte prüfen"
 @@ 255 -1 +1
 -       "Nach SoLo: Bedarf 1.413,00 €, anzurechnendes Einkommen 560,00 €, Zahlbetrag 853,00 €."
@@ -21221,7 +21317,7 @@
 +                 span.pill.pruefen
 +                   "bitte prüfen"
 @@ 345 -1 +1
--       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
+-       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
 @@ 348 -1 +1
 -   div#ga-ber.pp-ber [versteckt]
@@ -21425,9 +21521,6 @@
 @@ 216 -2 +0
 -     p.note.pp-jahr data-t="pb.jahr.h"
 -       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
-@@ 220 -1 +1
--         "Abweichung gefunden, bitte prüfen"
-+         "Keine Abweichung zu deinen Lasten gefunden"
 @@ 226 -1 +1
 -           "Personen im Haushalt"
 +           "Wohngeld im Monat"
@@ -21782,7 +21875,7 @@
 +       "Gelber Brief vom Amtsgericht: Mahnbescheid"
 @@ 175 -20 +3
 -       span.big
--         "Keine Abweichung zu deinen Lasten gefunden"
+-         "Abweichung gefunden, bitte prüfen"
 -     p.small
 -       "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 608,00 €, Wohngeld 681,00 €."
 -     div.abw.opt
@@ -22994,7 +23087,7 @@
 +     p.muted.small
 +       "Achte auf die Frist oben. Bis dahin kannst du vorsorglich Widerspruch einlegen und die Begründung später mit der Beratung nachreichen."
 +     p.muted.small
-+       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete. Wohngeld und Grundsicherung schließen sich aus."
++       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 @@ 237 -1 +2
 -     h2 data-wsb-weg="1" [versteckt]
 +     h2

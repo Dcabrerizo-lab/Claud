@@ -621,6 +621,8 @@
   "fri.eigen.vergangen": "Dieser Tag ist schon vorbei. Bitte prüfen Sie das Datum.",
   "pp.hk.unsicherOhne": "Nicht sicher gelesen. Bitte sehen Sie im Brief nach und tragen Sie den Wert selbst ein.",
   "pb.frage.ausb2b": "Das hängt davon ab: Sind Sie unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.",
+  "pb.frage.eigentum": "Sie wohnen laut Check im Eigentum. Das Amt erkennt meist nur einen Teil der Kosten an, die Tilgung des Kredits meist nicht. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
+  "pb.frage.heim": "Wohnen Sie in einem Wohnheim oder mit einem Partner? Dann ist dieser niedrigere Regelbedarf richtig. Sonst lassen Sie es von einer Beratungsstelle prüfen.",
   "pb.ug.unt": "Unterhalt oder Unterhaltsvorschuss der Kinder aus Ihrem Check ({wert} im Monat), bitte {wo}",
   "pb.ug.waisen": "Waisenrente der Kinder aus Ihrem Check ({wert} im Monat), bitte {wo}",
   "pb.ug.kindeink": "eigenes Einkommen der Kinder aus Ihrem Check ({wert} im Monat), bitte {wo}",
