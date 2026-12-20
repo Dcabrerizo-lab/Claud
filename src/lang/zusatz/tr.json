@@ -317,7 +317,7 @@
   "pb.frage.wgpers": "Hanede biri zaten Grundsicherungsgeld, sosyal yardım (Sozialhilfe) veya benzeri bir yardım alıyor mu? Bu kişi konut yardımında (Wohngeld) sayılmaz (§ 7 WoGG).",
   "pb.frage.gemischt": "Bir kişi Jobcenter’dan, diğeri Sozialamt’tan mı para alıyor? O zaman kararda yalnızca bir kişinin payı yazar. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.uvg": "Bir çocuk nafaka avansı (Unterhaltsvorschuss) veya nafaka alıyor mu? O zaman yukarıda nafaka alanına yazılmalı. Hiçbir şey gelmiyorsa 0 yazılmalı. SoLo sonra daha doğru karşılaştırır.",
-  "pb.frage.wechsel": "Bir çocuk zamanın bir kısmında diğer ebeveynde yaşıyor. O zaman daire bazı tutarları yalnızca kısmen hesaba katabilir. SoLo bunu tam olarak hesaplamaz. Bir danışma merkezi kontrol edebilir.",
+  "pb.frage.wechsel": "Bir çocuk zamanın bir kısmında diğer ebeveynde mi yaşıyor? O zaman daire bazı tutarları yalnızca kısmen hesaba katabilir. SoLo bunu tam olarak hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pf.ers.t": "Bu dosyada zaten bir yazı kayıtlı, belki başka bir kişi için. “Değiştir” seçilirse o yazı kaybolur. Kalsın mı? O zaman “İptal” seçeneğini seçin ve “Mein Ordner” içinde yeni bir dosya oluşturun.",
   "pf.ers.ja": "Değiştir",
   "pf.ers.nein": "İptal"

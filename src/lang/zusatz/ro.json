@@ -317,7 +317,7 @@
   "pb.frage.wgpers": "Primește deja cineva din gospodărie Grundsicherungsgeld, ajutor social (Sozialhilfe) sau o prestație asemănătoare? Această persoană nu se ia în calcul la alocația pentru locuință (Wohngeld) (§ 7 WoGG).",
   "pb.frage.gemischt": "Primește o persoană bani de la Jobcenter și cealaltă de la Sozialamt? Atunci în decizie apare doar partea unei persoane. SoLo nu recalculează acest lucru. Un centru de consiliere îl poate verifica.",
   "pb.frage.uvg": "Primește un copil avans de întreținere (Unterhaltsvorschuss) sau pensie de întreținere? Atunci suma trebuie introdusă mai sus la întreținere. Dacă nu se plătește nimic, trebuie introdus 0. Apoi SoLo compară mai exact.",
-  "pb.frage.wechsel": "Un copil locuiește o parte din timp la celălalt părinte. Atunci autoritatea poate lua în calcul unele sume doar parțial. SoLo nu recalculează exact acest lucru. Un centru de consiliere îl poate verifica.",
+  "pb.frage.wechsel": "Locuiește un copil o parte din timp la celălalt părinte? Atunci autoritatea poate lua în calcul unele sume doar parțial. SoLo nu recalculează exact acest lucru. Un centru de consiliere îl poate verifica.",
   "pf.ers.t": "În acest caz este deja salvată o scrisoare, poate pentru altă persoană. Cu „Înlocuiește” se pierde. Trebuie păstrată? Atunci alege „Anulează” și creează un caz nou în „Mein Ordner”.",
   "pf.ers.ja": "Înlocuiește",
   "pf.ers.nein": "Anulează"

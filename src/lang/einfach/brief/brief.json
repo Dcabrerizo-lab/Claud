@@ -2,7 +2,7 @@
  "_info": "Einfache Sprache für „Brief prüfen“ (erweiterungen/vorschau.html, vorschau.js, brief-lesen.js). Schlüssel = deutscher Standardtext, {1} {2} … = Werte aus dem Programm. \"=\" heißt: Der Standardtext ist schon einfach. Schreiben an Ämter (Widerspruch, Einwände, Antrag) bleiben förmlich und stehen hier nicht. Zahlen, Fristen und Paragrafen bleiben. Prüfung: test/test-brief-einfach.js",
  "texte": {
   "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann oben als Einkommen des Kindes eintragen (0, wenn nichts kommt).": "Bekommt ein Kind Unterhaltsvorschuss? Oder Unterhalt? Dann oben beim Kind eintragen. Kommt kein Geld? Dann 0 eintragen.",
-  "Wie viele Tage im Monat lebt das Kind beim anderen Elternteil? Davon hängen Mehrbedarf und Beträge für das Kind ab.": "Wie viele Tage im Monat lebt das Kind beim anderen Elternteil? Davon hängt ab, wie viel Geld das Amt zahlt.",
+  "Lebt ein Kind zum Teil beim anderen Elternteil, und wie viele Tage im Monat? Davon hängen Mehrbedarf und Beträge für das Kind ab.": "Lebt ein Kind auch beim anderen Elternteil? Wie viele Tage im Monat? Davon hängt ab, wie viel Geld das Amt zahlt.",
   "Liste für die Beratung": "=",
   "In die Liste für die Beratung aufnehmen": "=",
   "Beschreibe bei jeder Bewertung, was sich seit der letzten Begutachtung verändert hat und seit wann. Das steht nicht im Antrag, sondern in der Liste für die Beratung.": "Beschreibe bei jeder Bewertung: Was ist seit der letzten Begutachtung anders? Und seit wann? Das steht nicht im Antrag, sondern in der Liste für die Beratung.",

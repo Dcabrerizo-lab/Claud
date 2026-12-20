@@ -375,7 +375,7 @@ async function offen(profi) {
       return { kiz: r2(o.w ? KZ.rechne({ eltern: [{ brutto: 1500, netto: 1150 }], kinder: [{ alter: 3, unterhalt: 0 }], wohnkosten: 850, datum: dat }, R).summeKinder - (o.f || 0) : k.kiz), wohn: 850, bedarf: r2(k.bedarf - (o.ohneAE ? ae : 0)), eink: k.einkEltern };
     };
     const lauf = async (p, check, o) => { const s = await app(iso, { profi }); s.w.__solo.set(Object.assign({}, AE, check)); s.lies(brief(p, dat, { werte: muster(p, o) })); s.ok(p); const a = s.txt(p + '-erg'); return { s, erg: a, g: s.gruende(p), frage: (k) => new RegExp(k).test(a) }; };
-    const UF = /Bekommt ein Kind Unterhaltsvorschuss/, WF = /zum Teil beim anderen Elternteil|Tage im Monat lebt das Kind/;
+    const UF = /Bekommt ein Kind Unterhaltsvorschuss/, WF = /zum Teil beim anderen Elternteil|beim anderen Elternteil, und wie/;
     for (const p of ['bs', 'wg', 'kz']) {
       const faelle = [['Unterhalt fehlt', { unterhaltFehlt: true }, { u: u5 }], ['nichts angegeben', {}, { u: u5 }], ['100 € Unterhalt, Rest Vorschuss', { unterhalt: 100, unterhaltFehlt: true }, { u: u5 }], ['zwei Kinder', { kids: 2, kidsU6: 2, unterhaltFehlt: true }, { u: u5, n: 2 }]];
       const schlecht = [];
@@ -395,11 +395,14 @@ async function offen(profi) {
         const soll = (RB.alleinstehend + RB.kind0 + RB.kind).toLocaleString('de-DE', { minimumFractionDigits: 2 });
         ck(`[r9-uvg] jc${J2}: ein Kind fehlt im Regelbedarf → sicher, mit dem richtigen Regelbedarf aller Altersstufen`, a.txt('bs-erg').includes(soll) && (!profi || a.gruende('bs').some((x) => x.includes(soll))), [soll, a.txt('bs-erg').slice(0, 300)]);
       }
+      if (p === 'wg' && j === 2027) { const a = await lauf(p, { unterhaltFehlt: true }, { u: u5 }), el = feld(a.s); el.value = String(R.uvgSatz(2026.5).bis5); K.fire(a.s, el, 'input'); ck(`[r9-uvg] wg${J2}: alter Satz aus 2026 eingetragen, Bescheid mit dem neuen → kein Grund`, !a.s.gruende(p).length && !/zu wenig/.test(a.s.txt(p + '-erg')), a.s.txt(p + '-erg').slice(0, 200)); }
       if (p !== 'wg') { // Einträge je Kind: Teil-Unterhalt, Waisenrente, nur ein Kind eingetragen – der Rest bleibt offen, kein Grund
         const u17 = R.uvgSatz(j + 0.05).bis17, rows = (s) => [...s.$(p === 'bs' ? 'bs-personen' : 'kz-kinder').children].filter((tr) => p === 'kz' || tr.dataset.rolle === 'kind');
         const bad = [], blind = [];
         for (const [name, check, alter, je, ein] of [
           ['2 Kinder, je 50 € Unterhalt', { kids: 2, kidsU6: 2, unterhalt: 100, unterhaltFehlt: true }, [2, 4], [u5, u5], [50, 50]],
+          ...(j === 2027 ? [['alter Satz aus 2026 eingetragen', { unterhaltFehlt: true }, [3], [u5], [R.uvgSatz(2026.5).bis5]]] : []),
+          ['Kind gerade 6, Satz bis 5 eingetragen', { unterhaltFehlt: true }, [6], [R.uvgSatz(j + 0.05).bis11], [u5]],
           ['Waisenrente 150 €', { waisen: 150, unterhaltFehlt: true }, [3], [u5], [150]],
           ['Kinder 2 und 15, nur das kleine eingetragen', { kids: 2, kidsU6: 1, kids14: 1, unterhaltFehlt: true }, [2, 15], [u5, u17], [u5, '']],
           ['Kinder 2 und 12, nur das kleine eingetragen', { kids: 2, kidsU6: 1, kinder12: true, unterhaltFehlt: true }, [2, 12], [u5, u17], [u5, '']]]) {

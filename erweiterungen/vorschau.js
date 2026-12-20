@@ -125,7 +125,7 @@
   // lebt ein Kind zum Teil beim anderen Elternteil, darf das Amt anteilig rechnen. Zweite Rechnung mit dem ungünstigsten Fall (u = Haushalt mit
   // höchstem Unterhaltsvorschuss, wechselHalb): Nur was auch dann fehlt, ist sicher „zu wenig“; der Rest ist „bitte prüfen“ mit Frage, ohne Grund.
   // Tests [r9-uvg], [r9-wechsel]
-  const OFFEN_FRAGE = { uvg: 'Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann oben als Einkommen des Kindes eintragen (0, wenn nichts kommt).', wechsel: 'Wie viele Tage im Monat lebt das Kind beim anderen Elternteil? Davon hängen Mehrbedarf und Beträge für das Kind ab.' };
+  const OFFEN_FRAGE = { uvg: 'Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann oben als Einkommen des Kindes eintragen (0, wenn nichts kommt).', wechsel: 'Lebt ein Kind zum Teil beim anderen Elternteil, und wie viele Tage im Monat? Davon hängen Mehrbedarf und Beträge für das Kind ab.' };
   // Kinder mit möglichem Unterhaltsvorschuss (k.uvgOffen): Haushalt mit diesem Betrag. Immer aus e selbst, damit ein Alter aus der Altersgruppe mitgeht
   const uvgDazu = (liste, feld, name) => (liste.some((k) => k.uvgOffen > 0) ? { [name]: liste.map((k) => (k.uvgOffen > 0 ? Object.assign({}, k, { [feld]: (+k[feld] || 0) + k.uvgOffen }) : k)) } : null);
   function mitOffen(pruefe, e, u) {
@@ -1197,22 +1197,17 @@ Ergebnis: Pflegegrad 2`;
   // Angaben aus dem Check, die keinen festen Betrag haben (hh.weitere): { uvg, wechsel, unterhalt, kinder }; leer bei fremdem Brief oder ohne Check
   const checkAngaben = {};
   // Möglicher Unterhaltsvorschuss je Kind (höchster Satz 2026/2027; ab 6 Jahren oder ohne Alter der Satz ab 12): offen ist der Teil, der über den
-  // Eintrag beim Kind hinausgeht (Teil-Unterhalt, Waisenrente: der Rest kann Vorschuss sein). Beantwortet ist die Frage mit 0 oder einem vollen Satz
-  // (Nachprüfung Abschlussrunde 9, Nr. 1 bis 3). roh: Text im Feld je Kind (null = kein minderjähriges Kind)
-  const uvgSaetze = () => [2026.5, 2027.5].map((j) => Rules.uvgSatz(j));
-  const uvgVoll = (v) => uvgSaetze().some((x) => [x.bis5, x.bis11, x.bis17].some((y) => Math.abs(y - v) <= 1));
+  // Eintrag beim Kind hinausgeht (Teil-Unterhalt, Waisenrente: der Rest kann Vorschuss sein). Nur eine 0 schließt
+  // die Frage ganz: Der Satz steigt zum Jahreswechsel und mit 6 und 12 Jahren, ein eingetragener alter Satz ist kein Beleg gegen den neuen
+  // (Nachprüfungen Abschlussrunde 9). roh: Text im Feld je Kind (null = kein minderjähriges Kind)
   function uvgKinder(p, liste, roh) {
     if (!((checkAngaben[p] || {}).uvg > 0)) return;
-    const s = uvgSaetze();
+    const s = [2026.5, 2027.5].map((j) => Rules.uvgSatz(j));
     liste.forEach((k, i) => {
-      if (roh[i] == null || (roh[i] !== '' && (+roh[i] === 0 || uvgVoll(+roh[i])))) return;
+      if (roh[i] == null || (roh[i] !== '' && +roh[i] === 0)) return;
       const klein = k.alter === '' ? k.gruppe === 'u6' : +k.alter < 6, hoch = Math.max(...s.map((x) => (klein ? x.bis5 : x.bis17)));
       if (hoch - +roh[i] > 1) k.uvgOffen = hoch - +roh[i];
     });
-  }
-  // Wohngeld: ein Betrag für alle Kinder zusammen; voll ist jede Summe aus je einem Satz pro Kind
-  function uvgVollSumme(v, n) {
-    return uvgSaetze().some((x) => { let su = [0]; for (let i = 0; i < Math.min(n, 8); i++) su = [...new Set(su.flatMap((a) => [x.bis5, x.bis11, x.bis17].map((y) => a + y)))]; return su.some((a) => Math.abs(a - v) <= 1); });
   }
   function leseBescheid() {
     const personen = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return { rolle: tr.dataset.rolle, alter: i[0].value === '' ? '' : +i[0].value, gruppe: tr.dataset.gruppe || '', ausb: tr.dataset.ausb || '', alterOffen: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value && tr.dataset.offen === '1', geb: tr.dataset.alterOffen != null && tr.dataset.alterOffen === i[0].value ? tr.dataset.geb || '' : '', einkDa: [1, 2, 3].some((k) => i[k].value !== ''), brutto: +i[1].value || 0, netto: +i[2].value || 0, sonstiges: +i[3].value || 0, schwanger: i[4].checked, eg: egAus(tr.dataset, +i[3].value || 0) }; });
@@ -1292,7 +1287,7 @@ Ergebnis: Pflegegrad 2`;
     if (!window.SoloBeratung || !window.SoloBeratung.an() || profi()) return;
     box.append(h('p', { class: 'note pb-profi', text: tA('pb.profi', 'Die vollständige Bescheid-Auswertung gibt es mit der Profi-Lizenz für Beratungsstellen.') }));
   }
-  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'wgpers' ? tA('pb.frage.wgpers', 'Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).') : k === 'gemischt' ? tA('pb.frage.gemischt', 'Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'uvg' ? tA('pb.frage.uvg', 'Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer.') : k === 'wechsel' ? tA('pb.frage.wechsel', 'Ein Kind lebt zum Teil beim anderen Elternteil. Dann kann das Amt manche Beträge nur zum Teil ansetzen. Das rechnet SoLo nicht genau nach. Eine Beratungsstelle kann es prüfen.') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
+  const frageRs = (k) => (k === 'ausb2b' ? tA('pb.frage.ausb2b', 'Das hängt davon ab: Bist du unter 25 und in Schule, Studium oder Ausbildung? Dann bleibt mehr vom Lohn frei, sofern die Ausbildung förderungsfähig ist.') : k === 'wgreform' ? tA('pb.frage.wgreform', 'Der Bundestag hat für 2027 eine Wohngeldreform beschlossen; SoLo kennt die neuen Werte noch nicht. Welche Werte gelten für diesen Bescheid?') : k === 'wguebergang' ? tA('pb.frage.wguebergang', 'Betrifft der Bescheid Monate vor Januar 2027? Für sie gelten noch die alten Wohngeld-Regeln (§ 41 WoGG).') : k === 'wgpers' ? tA('pb.frage.wgpers', 'Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG).') : k === 'gemischt' ? tA('pb.frage.gemischt', 'Bekommt eine Person Geld vom Jobcenter und die andere vom Sozialamt? Dann steht im Bescheid nur der Anteil einer Person. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.') : k === 'uvg' ? tA('pb.frage.uvg', 'Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer.') : k === 'wechsel' ? tA('pb.frage.wechsel', 'Lebt ein Kind zum Teil beim anderen Elternteil? Dann kann das Amt manche Beträge nur zum Teil ansetzen. Das rechnet SoLo nicht genau nach. Eine Beratungsstelle kann es prüfen.') : k === 'jahr' ? tA('pb.frage.jahr', 'Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027.') : '');
   function privatErgebnis(box, r, p) {
     berWeg(p);
     const ab = abweichend(r);
@@ -1532,7 +1527,7 @@ Ergebnis: Pflegegrad 2`;
     });
     // Unterhaltsvorschuss möglich, solange keine Zeile mehr Unterhalt hat als laut Check (eine 0 im Feld „Unterhalt“ = kommt nichts)
     const cw = checkAngaben.wg || {}, uRoh = [...$('wg-mitglieder').children].map((tr) => tr.querySelectorAll('input')[1].value), uSumme = uRoh.reduce((s, v) => s + (+v || 0), 0);
-    const uOffen = cw.uvg > 0 && !uRoh.some((v) => v !== '' && +v === 0) && !uvgVollSumme(uSumme, cw.kinder) ? Math.max(0, cw.uvg - Math.max(0, uSumme - cw.start)) : 0;
+    const uOffen = cw.uvg > 0 && !uRoh.some((v) => v !== '' && +v === 0) ? Math.max(0, cw.uvg - Math.max(0, uSumme - cw.start)) : 0;
     return { uvgOffen: uOffen, datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, ...wgStufeAlt(), bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,
       bescheid: { miete: wert('wg-b-miete'), einkommen: wert('wg-b-eink'), wohngeld: wert('wg-b-wg'), bruttokalt: wert('wg-b-kalt'), personen: wert('wg-b-n') } };
   }

@@ -317,7 +317,7 @@
   "pb.frage.wgpers": "Does someone in the household already get Grundsicherungsgeld, social assistance (Sozialhilfe) or a similar benefit? That person is not counted for housing benefit (Wohngeld) (§ 7 WoGG).",
   "pb.frage.gemischt": "Does one person get money from the Jobcenter and the other from the Sozialamt? Then the decision only shows one person’s share. SoLo does not recalculate that. An advice centre can check it.",
   "pb.frage.uvg": "Does a child get advance maintenance payments (Unterhaltsvorschuss) or child maintenance? Then please enter it above under maintenance. If nothing is paid, please enter 0. SoLo can then compare more precisely.",
-  "pb.frage.wechsel": "A child lives part of the time with the other parent. The office may then count some amounts only in part. SoLo does not recalculate that exactly. An advice centre can check it.",
+  "pb.frage.wechsel": "Does a child live part of the time with the other parent? The office may then count some amounts only in part. SoLo does not recalculate that exactly. An advice centre can check it.",
   "pf.ers.t": "A letter is already saved in this case, perhaps for a different person. If you choose “Replace”, it will be lost. Do you want to keep it? Then choose “Cancel” and create a new case in “Mein Ordner”.",
   "pf.ers.ja": "Replace",
   "pf.ers.nein": "Cancel"
