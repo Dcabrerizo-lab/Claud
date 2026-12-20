@@ -1,6 +1,7 @@
 {
  "_info": "Einfache Sprache für „Brief prüfen“ (erweiterungen/vorschau.html, vorschau.js, brief-lesen.js). Schlüssel = deutscher Standardtext, {1} {2} … = Werte aus dem Programm. \"=\" heißt: Der Standardtext ist schon einfach. Schreiben an Ämter (Widerspruch, Einwände, Antrag) bleiben förmlich und stehen hier nicht. Zahlen, Fristen und Paragrafen bleiben. Prüfung: test/test-brief-einfach.js",
  "texte": {
+  "bis zu": "=",
   "Miete: {1}{2} im Monat zu wenig. Der Grund kommt in den Widerspruch.": "=",
   "Bitte prüfen: {1}": "=",
   "Fragen zur Miete": "=",
