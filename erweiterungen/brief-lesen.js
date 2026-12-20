@@ -252,7 +252,8 @@ const BriefLesen = (function () {
   // Wie nach(), aber mit der Zeile (Index), in der das Stichwort steht: { w, i } oder null (für die Plausibilitätsprüfung der Tabellen)
   function nachI(z, muster, opt) {
     opt = opt || {};
-    if (opt.vor) { const w = nachI(z, opt.vor, Object.assign({}, opt, { vor: null })); if (w) return w; }
+    // vor: Muster oder Stufen von Mustern, die der Reihe nach vorgehen
+    if (opt.vor) for (const v of Array.isArray(opt.vor[0]) ? opt.vor : [opt.vor]) { const w = nachI(z, v, Object.assign({}, opt, { vor: null })); if (w) return w; }
     for (let i = 0; i < z.length; i++) {
       if (!muster.some((re) => re.test(z[i]))) continue;
       if (opt.ohne && opt.ohne.some((re) => re.test(z[i]))) continue;
@@ -462,7 +463,10 @@ const BriefLesen = (function () {
   // ---------- Felder je Art (IDs der Prüfungen in „Brief prüfen“) ----------
   // Obergrenze oder Richtwert als Bezeichnung der Zeile („KdU-Obergrenze für eine Person 550,00“) ist nie der anerkannte Betrag; „pauschaler Richtwert“
   // in einer Erläuterungsspalte stört nicht
-  const GRENZE = /Obergrenze|Höchst(?:betrag|grenze|satz|wert)|Angemessenheits(?:grenze|richtwert)|^(?:\S+er )?Richtwert|^[A-Za-zÄÖÜäöü]+[- ](?:Richtwert|Richtlinie|Grenze|Grenzwert)/i;
+  // (auch nicht in einer Klammer „(bis zur Angemessenheitsgrenze)“)
+  const GRENZE = /^[^(]*(?:Obergrenze|Höchst(?:betrag|grenze|satz|wert)|Angemessenheits(?:grenze|richtwert))|^(?:\S+er )?Richtwert|^[A-Za-zÄÖÜäöü]+[- ](?:Richtwert|Richtlinie|Grenze|Grenzwert)/i;
+  // „Tatsächliche/Angemessene Kosten der Unterkunft …“: nur wenn keine andere Zeile den Betrag nennt (siehe ersatzUnterkunft)
+  const ANDERS = /^(?:tatsächliche|angemessene)/i;
   const FELDER = {
     jc: {
       // Die Tabellenzeile (Bezeichnung am Anfang) geht vor einem Satz in der Begründung (Test [r9-prosa])
@@ -472,22 +476,22 @@ const BriefLesen = (function () {
       'bs-b-ww': [[/Warmwasser/i]],
       // Zeile „Mehrbedarf“ ohne erkennbare Art: kein eigenes Feld, die Prüfung fragt dann nach (Test [r9-mehrbedarf])
       'bs-b-mehr': [[/Mehrbedarf/i], { ohne: [/Alleinerzieh|schwanger|Warmwasser|Summe|Regelbedarf/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
-      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b/i], { vor: [/^(?:(?:anerkannte|berücksichtigte) (?:Gesamt-?)?KdU|Gesamt-?KdU)\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE] }],
+      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'bs-b-eink': [[/(?:anzurechnende|zu berücksichtigende)[sn]? (Gesamt)?einkommen|Einkommen (gesamt|insgesamt)\b/i], { ohne: [/Kindergeld/i] }],
       'bs-b-kg': [[/Kindergeld/i]],
       'bs-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|Leistungsanspruch|monatliche[rn]? Gesamtbetrag/i]],
-      'bs-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl|insgesamt/i, GRENZE], vor: [/^(?:anerkannte )?Heizkosten\b/i] }] // auch verlesen „Untcrkunft und Heizung“ (Generator-Testsatz)
+      'bs-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl|insgesamt/i, GRENZE, ANDERS], vor: [[/^(?:anerkannte|berücksichtigte)\S* Heizkosten\b/i], [/^Heizkosten\b/i]] }] // auch verlesen „Untcrkunft und Heizung“ (Generator-Testsatz)
     },
     sa: {
       'ga-b-regel': [[/Regelbedarf|Regelsatz/i], { vor: [/^(?:Summe (?:der )?)?(?:Regelbedarfe?|Regelsatz)\b/i], ohne: [/Mehrbedarf/i] }],
       'ga-b-g': [[/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung/i]],
       'ga-b-ww': [[/Warmwasser/i]],
       'ga-b-mehr': [[/Mehrbedarf/i], { ohne: [/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung|Warmwasser|Summe|Regelbedarf|Regelsatz/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
-      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft/i], { vor: [/^(?:(?:anerkannte|berücksichtigte) (?:Gesamt-?)?KdU|Gesamt-?KdU)\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE] }],
+      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)\b|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
       // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
       'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
-      'ga-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl|insgesamt/i, GRENZE], vor: [/^(?:anerkannte )?Heizkosten\b/i] }]
+      'ga-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl|insgesamt/i, GRENZE, ANDERS], vor: [[/^(?:anerkannte|berücksichtigte)\S* Heizkosten\b/i], [/^Heizkosten\b/i]] }]
     },
     wg: {
       // Der Höchstbetrag ist nur die Grenze; die zu berücksichtigende Miete (mit Heizkosten- und CO2-Komponente) geht vor
@@ -552,7 +556,7 @@ const BriefLesen = (function () {
   // Zeile der Bezeichnung ohne eigenen Betrag (Tabellenzeile: kurz, kein Satzende), Reihenfolge wie nachI (opt.vor zuerst, opt.ohne)
   function stichZeile(z, muster, o) {
     o = o || {};
-    if (o.vor) { const i = stichZeile(z, o.vor, { ohne: o.ohne }); if (i >= 0) return i; }
+    if (o.vor) for (const v of Array.isArray(o.vor[0]) ? o.vor : [o.vor]) { const i = stichZeile(z, v, { ohne: o.ohne }); if (i >= 0) return i; }
     for (let i = 0; i < z.length; i++) {
       if (!muster.some((re) => re.test(z[i])) || (o.ohne && o.ohne.some((re) => re.test(z[i])))) continue;
       if (z[i].length <= 70 && !/[.!?]$/.test(z[i]) && !betraege(z[i]).length) return i;
@@ -895,6 +899,12 @@ const BriefLesen = (function () {
       const r = nachI(zz, muster, Object.assign({ vorn, cent, spalten, kopfVorn, mehrPersonen, foto: fotoM }, opt));
       if (r && r.w == null) out.unsicher.push(id); else if (r) { out.felder[id] = r.w; zeile[id] = r.i; naechste[id] = r.n; }
     }
+    // Nur „Tatsächliche …“ oder „Angemessene Kosten der Unterkunft“ (Heizkosten) im Brief: dieser Betrag, bei verschiedenen Beträgen leer
+    if (out.art === 'jc' || out.art === 'sa') for (const [id, re] of [[out.art === 'jc' ? 'bs-b-kdu' : 'ga-b-kdu', /^(?:tatsächliche|angemessene)\S* .*(?:Unterkunft|KdU\b)/i], [out.art === 'jc' ? 'bs-heiz' : 'ga-heiz', /^(?:tatsächliche|angemessene)\S* Heizkosten/i]]) {
+      if (out.felder[id] != null || out.unsicher.indexOf(id) >= 0) continue;
+      const l = zz.map((x, i) => i).filter((i) => re.test(zz[i]) && !/zuzüglich|zzgl/i.test(zz[i]) && zeilenBetraege(zz[i]).length), w = [...new Set(l.map((i) => gesamt(zeilenBetraege(zz[i]), vorn)))];
+      if (w.length === 1) { out.felder[id] = w[0]; zeile[id] = l[0]; naechste[id] = false; } else if (w.length > 1) out.unsicher.push(id);
+    }
     // Begründung in Sätzen (Aufbau eines Schulungsmusters, 20.12.2026; Test [r9-prosa]): „Kosten der Unterkunft in Höhe von 425,00 EUR zuzüglich 70,00 EUR
     // Heizkosten (insgesamt 495,00 EUR)“. Nur wenn die Summe aufgeht
     const satz = z.join(' ').replace(/\s+/g, ' '), GELD = '(\\d{1,3}(?:\\.\\d{3})*,\\d{2}) ?(?:EUR|Euro|€)', zahlAus = (x) => +x.replace(/\./g, '').replace(',', '.');
@@ -916,7 +926,8 @@ const BriefLesen = (function () {
     if (out.art === 'jc' && out.felder['bs-b-eink'] != null) {
       const E = out.felder['bs-b-eink'], kg = out.felder['bs-b-kg'], gz = zz.find((l) => /(?:(?:zu berücksichtigende|anzurechnende)[sn]? Gesamteinkommen|Einkommen (?:gesamt|insgesamt)\b)/i.test(l) && betraege(l).length && gesamt(zeilenBetraege(l), vorn) === E);
       if (gz) {
-        const gl = zz.find((l) => /^(?:Gesamtbedarf|Bedarf insgesamt)\b/i.test(l) && betraege(l).length), ges = gl ? gesamt(zeilenBetraege(gl), vorn) : null, zahl = out.felder['bs-b-zahl'];
+        const gl = zz.find((l) => /^(?:Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe)\b/i.test(l) && betraege(l).length),
+          ges = gl ? gesamt(zeilenBetraege(gl), vorn) : out.felder['bs-b-regel'] != null && out.felder['bs-b-kdu'] != null ? ['bs-b-regel', 'bs-b-kdu', 'bs-b-ae', 'bs-b-schw', 'bs-b-ww', 'bs-b-mehr'].reduce((x, id) => x + (out.felder[id] || 0), 0) : null, zahl = out.felder['bs-b-zahl'];
         const auf = (x) => { if (ges == null || zahl == null) return false; const d = zahl - Math.max(0, ges - x), n = Math.round(d / 25); return Math.abs(d) <= 0.03 || (n >= 1 && n <= 10 && Math.abs(d - n * 25) <= 0.03); };
         const leerE = () => { delete out.felder['bs-b-eink']; if (out.unsicher.indexOf('bs-b-eink') < 0) out.unsicher.push('bs-b-eink'); };
         if (kg == null) { if (/Kindergeld|Einkommen (?:des|der) Kind/i.test(satz)) leerE(); }
@@ -959,7 +970,8 @@ const BriefLesen = (function () {
       const w = m ? zahlAus(m[2]) : 0, setzt = (x) => { const u = out.unsicher.indexOf(id); if (x && u >= 0) out.unsicher.splice(u, 1); if (!x && u < 0) out.unsicher.push(id); };
       // Aufhebung oder Ablehnung nennt andere Beträge (bisher bewilligt, zu erstatten): leer lassen wie beim Jobcenter
       const weg = z.slice(0, 25).some((l) => /^(?:Aufhebung|Ablehnung|Erstattung|Rückforderung|Rücknahme)|^Bescheid über die (?:teilweise )?(?:Aufhebung|Ablehnung|Erstattung|Rückforderung|Rücknahme)/i.test(l.trim())) || satz.replace(/([a-zäöüß)]\.) /g, '$1\n').split('\n').some((x) => !/\b(?:kann|können|wenn|falls|sofern|sobald)\b/i.test(x) && (/(?:lehnen wir\b.* ab|heben wir\b.* auf)\b/i.test(x) || /(?:Kinderzuschlag|Bewilligung)\b.*\b(?:wird|wurde|ist)\b.*\b(?:abgelehnt|aufgehoben)/i.test(x)));
-      if (weg) { if (out.felder[id] != null || m) { delete out.felder[id]; delete zeile[id]; setzt(false); } }
+      // Ein neuer Bescheid darf die Aufhebung des alten erwähnen
+      if (weg && !/bewilligen wir Ihnen Kinderzuschlag für/i.test(satz)) { if (out.felder[id] != null || m) { delete out.felder[id]; delete zeile[id]; setzt(false); } }
       else if (w >= 1 && w <= 4000) {
         out.felder[id] = w; out.hk[id] = m[0]; delete zeile[id]; naechste[id] = false; setzt(true);
         // Mehrere Zeiträume mit verschiedenen Beträgen: Die Prüfung sagt, dass sie nur den ersten vergleicht
