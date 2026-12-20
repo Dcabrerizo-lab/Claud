@@ -215,6 +215,28 @@ async function person(profi) {
       const m = () => lies(['Frau', 'Maria Beispiel'], 'Frau Beispiel', 'A1'), k = () => lies(['Herrn', 'Peter Beispiel'], 'r Herr Beispiel', 'B2'); const r = [m(), k()]; s.k('wg-fremd-aus'); r.push(k(), m(), lies(['Herrn', 'Jonas Muster'], 'r Herr Muster', 'C3'), m());
       ck('[r9-person] Ehepaar ohne Absender: nach „selber Haushalt“ beide eigen, Dritte fremd', r.join() === 'false,true,false,false,true,false', r);
     }
+    { // Tabelle: Anschriftenfeld × Anrede × Nummer × weiteres Feld, jeweils erst der eigene Brief, dann der einer anderen Person, deren zweites Foto, dann wieder der eigene
+      const s = await app(JETZT), bad = []; let n = 0;
+      const FELD = { getrennt: (v, a) => [a, v], zusammen: (v, a) => [a + ' ' + v], ohne: (v) => [v] };
+      const ANREDE = { name: (nach, h) => (h ? 'r Herr ' : ' Frau ') + nach, damen: () => ' Damen und Herren', kundin: () => ' Kundin, sehr geehrter Kunde' };
+      const NRN = { eigene: ['A-1', 'B-2'], gleich: ['50.31 Wo', '50.31 Wo'], keine: ['', ''] };
+      const EXTRA = { nichts: (t) => t, kopf: (t) => 'Musterland Nord\nRingstraße 19\n01067 Dresden\n' + t, kontaktOben: (t) => 'Auskunft erteilt\nFrau Petra Schmidt\nLindenstraße 3\n90402 Nürnberg\n' + t, kontaktUnten: (t) => t.replace('\nSehr', '\nAuskunft erteilt\nFrau Petra Schmidt\nLindenstraße 3\n90402 Nürnberg\nSehr') };
+      const text = (f, a, e, ich2) => EXTRA[e]('Wohngeldbescheid\n' + FELD[f](ich2 ? 'Jonas Muster' : 'Maria Beispiel', ich2 ? 'Herrn' : 'Frau').join('\n') + '\nTestweg 1\n90419 Nürnberg\n\nSehr geehrte' + ANREDE[a](ich2 ? 'Muster' : 'Beispiel', ich2) + ',\nWohngeld monatlich: 200,00 EUR');
+      const lies = (t, nr) => { s.w.PruefpaketLesen.fuelle('wg', { felder: Object.assign({ 'wg-b-wg': 200 }, nr ? { 'wg-az': nr } : {}) }, null, { text: t }); return !!s.$('wg-fremd'); };
+      for (const abs of [true, false]) for (const f in FELD) for (const a in ANREDE) for (const k in NRN) for (const e in EXTRA) {
+        s.w.PruefpaketLeeren(); s.setze('p-name', abs ? 'Maria Beispiel' : ''); n++;
+        const eins = lies(text(f, a, e), NRN[k][0]), zwei = lies(text(f, a, e, true), NRN[k][1]); if (zwei) s.setze('wg-kalt', '555');
+        const drei = lies(text(f, a, e, true).replace('Jonas', 'Jcnos'), NRN[k][1]), bleibt = s.$('wg-kalt').value, vier = lies(text(f, a, e), NRN[k][0]);
+        const fall = [abs ? 'Absender' : 'ohne Absender', f, a, k, e, [eins, zwei, drei, vier], bleibt].join(' ');
+        if (eins || vier) bad.push('eigener fremd: ' + fall); if (abs && (!zwei || !drei)) bad.push('fremder eigen: ' + fall);
+        if (!abs && !zwei && (k === 'eigene' || a === 'name')) bad.push('fremder eigen: ' + fall); // ohne Absender braucht es die Nummer oder die Anrede als Beleg
+        if (k === 'eigene' && zwei && bleibt !== '555') bad.push('Eingabe weg: ' + fall);
+        if (abs && zwei) { // Knopf beim zweiten Brief, danach eine dritte Person
+          lies(text(f, a, e, true), NRN[k][1]); s.k('wg-fremd-aus'); const d = lies(text(f, a, e, true).replace('Jonas Muster', 'Tim Anders').replace('Herr Muster', 'Herr Anders'), k === 'eigene' ? 'C-3' : NRN[k][0]); if (!d) bad.push('Dritter nach Knopf eigen: ' + fall);
+        }
+      }
+      ck(`[r9-person] Tabelle mit ${n} Briefformen: eigener nie fremd, fremder nie eigen, Eingaben bleiben`, n === 216 && bad.length === 0, [bad.length, bad.slice(0, 12)]);
+    }
     ck('[r9-person] Schreibweisen, Behördenkopf, Ehepaar, ähnliche Vornamen richtig zugeordnet', falsch.length === 0, falsch);
   }
   for (const p of Object.keys(TAGE)) { // zweites Foto ohne lesbaren Namen, eigene Eingaben im Brief der anderen Person
