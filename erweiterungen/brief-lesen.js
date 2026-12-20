@@ -654,7 +654,33 @@ const BriefLesen = (function () {
         if (id && id !== 'bs-b-eink') { zeile[id] = lz[k]; const u = out.unsicher.indexOf(id); if (u >= 0) out.unsicher.splice(u, 1); }
       }
     }
+    if (!foto) personenSpalten();
     zeilenSummen();
+    // Spalten je Person ohne Spalte „Gesamt“ (Berechnungsbogen Jobcenter Ingolstadt, ingolstadt.de, abgerufen 20.12.2026; Test [r9-muster]): Die letzte Spalte
+    // ist nur der Betrag einer Person. Summe der Spalten nur, wenn die Bedarfe zusammen den Gesamtbedarf ergeben; sonst leer und nachfragen
+    function personenSpalten() {
+      let stufe1 = 563; try { stufe1 = Rules.RULES.regelbedarf.alleinstehend; } catch (e) { /* Regeln nicht geladen */ }
+      const zl = (id) => { const b = out.felder[id] != null && zeile[id] != null && !naechste[id] ? zeilenBetraege(zz[zeile[id]] || '') : []; return offen(b) ? b : null; };
+      const offen = (b) => b.length >= 2 && !hinten(b) && !vornS(b) && !(vorn && b.length >= 3), su = (b) => rund2(b.reduce((x, y) => x + y, 0));
+      const rb = zl(ID.regel); if (!rb || rb.every((x) => x === stufe1)) return;
+      const reihe = (k) => { if (wert[k] == null || pos[k] == null || unten[k]) return null; const b = zeilenBetraege(zz[pos[k]] || ''); return offen(b) ? su(b) : wert[k]; };
+      const gm = reihe('gm'), nk = reihe('nk'), hz = reihe('heiz'), kd = reihe('kdu') != null ? reihe('kdu') : gm != null && hz != null ? rund2(gm + (nk || 0) + hz) : null;
+      const ges = []; for (const x of zz) if (/Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?(?:festgestellten )?Bedarfe?/i.test(x) && !/Eltern/i.test(x)) { const b = zeilenBetraege(x); if (b.length) ges.push(offen(b) ? su(b) : gesamt(b, vorn)); }
+      const g = kd == null ? null : ges.find((x) => gleich(su(rb) + mehr + kd, x, 6));
+      if (g != null) {
+        abl(out, ID.regel, wert.regel, '+', rund2(su(rb) - wert.regel), 'Regelbedarf', 'Regelbedarf der anderen Personen'); wert.regel = su(rb);
+        if (hz != null && hz !== wert.heiz) { abl(out, ID.heiz, wert.heiz, '+', rund2(hz - wert.heiz), 'Heizkosten', 'Heizkosten der anderen Personen'); wert.heiz = hz; }
+        if (kd !== wert.kdu) { const m = gm != null ? rund2(gm + (nk || 0)) : rund2(kd - (hz || 0)); abl(out, ID.kdu, m, '+', rund2(kd - m), 'Miete', 'Heizkosten'); wert.kdu = kd; if (pos.kdu == null) { pos.kdu = pos.heiz; unten.kdu = false; } }
+        if (gm != null) { wert.gm = gm; if (nk != null) wert.nk = nk; mieteAusUnt = rund2(gm + (nk || 0)); }
+        wert.ges = g;
+      } else {
+        out.unsicher.push(ID.regel); delete out.felder[ID.regel]; for (const m of [wert, pos, unten]) delete m.regel;
+        for (const k of ['heiz', 'kdu', 'gm', 'nk']) if (wert[k] != null && reihe(k) !== wert[k]) { if (ID[k]) delete out.felder[ID[k]]; for (const m of [wert, pos, unten]) delete m[k]; }
+        delete out.felder[ID.miete];
+      }
+      // Einkommen, Kindergeld und Zahlbetrag je Person: nie die letzte Spalte als Summe nehmen
+      for (const id of [ID.eink, ID.zahl].concat(jc ? ['bs-b-kg'] : [])) if (zl(id)) { delete out.felder[id]; out.unsicher.push(id); const k = id === ID.zahl ? 'zahl' : id === ID.eink && !jc ? 'ein' : null; if (k) for (const m of [wert, pos, unten]) delete m[k]; }
+    }
     // Mehrere Zeilen derselben Art (sechste Runde, Fund 1, Test [r9-zeilen]): „Kosten der Unterkunft“ ohne Heizung neben eigener Zeile „Heizkosten“,
     // Regelbedarf oder Kindergeld je Person in eigener Zeile. Summe nur, wenn Gesamtbedarf bzw. Zahlbetrag sie bestätigt; sonst ist „Kosten der
     // Unterkunft“ ohne „Heizung“ nur die Miete (Teilbetrag), nie der Gesamtbetrag
@@ -681,7 +707,7 @@ const BriefLesen = (function () {
         if (k !== wert.kdu) { if (wert.gm == null) wert.gm = wert.kdu; abl(out, ID.kdu, wert.kdu, '+', wert.heiz, 'Kosten der Unterkunft', 'Heizkosten'); wert.kdu = k; mieteAusUnt = wert.gm; }
       } else {
         // Mehrere Zeilen, aber keine Summe bestätigt: nie die erste Zeile als Gesamtbetrag behalten, lieber leer und nachfragen
-        // Ausnahme: überall der Betrag der Stufe 1 ( also nur eine Person): Summe und Aufgliederung oder zwei Zeiträume
+        // Ausnahme: überall der Betrag der Stufe 1 (also nur eine Person): Summe und Aufgliederung oder zwei Zeiträume
         let stufe1 = 563; try { stufe1 = Rules.RULES.regelbedarf.alleinstehend; } catch (e) { /* Regeln nicht geladen */ }
         if (R.length > 1 && !(wert.regel === stufe1 && alle(/^Regel(?:bedarf|satz|leistung)/i, /Mehrbedarf|Summe|gesamt/i).every((x) => x === stufe1))) { delete out.felder[ID.regel]; delete wert.regel; delete pos.regel; delete unten.regel; out.unsicher.push(ID.regel); }
         if (G.length > 1) { delete out.felder[kgId]; out.unsicher.push(kgId); }
@@ -1092,7 +1118,11 @@ const BriefLesen = (function () {
       // Nach „//“ stehen 7 Ziffern. Die Texterkennung liest „//0“ als „//10“ (Fototest 03.12.2026): bei 8 Ziffern mit führender 1 diese
       // weglassen und die Nummer als unsicher melden (bitte prüfen)
       if (t && t[2].length === 8 && t[2][0] === '1') { k.bg = t[1] + '//' + t[2].slice(1); k.bgUnsicher = true; }
-    } else k.bg = null;
+    } else {
+      // Andere Schreibweise kommunaler Jobcenter: „82746BG0033542“ (Muster Jobcenter Ingolstadt, ingolstadt.de, abgerufen 20.12.2026), dort auch hinter „Mein Zeichen“
+      const b2 = text.match(/(?:^|[^\dA-Za-z])(\d{5})[^\S\n]?BG[^\S\n]?(\d{7})(?![\d])/);
+      k.bg = b2 ? b2[1] + 'BG' + b2[2] : null;
+    }
     // Nur in derselben Zeile (Generator-Testsatz 07.12.2026: „Aktenzeichen“ allein, darunter „Frau Zimmer 1.23“ aus Anschrift und Infoblock)
     // Zeichen muss eine Ziffer enthalten: sonst wäre im Spaltenkopf „Unser Zeichen   Datum“ das Wort „Datum“ das Zeichen
     const az = text.match(/(?:Aktenzeichen|Geschäftszeichen|Unser Zeichen|Mein Zeichen|Az\.|Wohngeldnummer)[^\S\n]*:?[^\S\n]*([A-Za-z0-9][A-Za-z0-9.\/-]*(?: [A-Za-z0-9.\/-]+){0,3})\s*$/im);

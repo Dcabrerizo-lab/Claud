@@ -117,6 +117,8 @@ ok('Anzeige Heizung zuerst', K.anzeige(c).details[0] === 'heiz' && K.anzeige(c).
 // Kennungen exportiert
 const kn = L.kennungen(KS_JC);
 ok('Kennungen: Stelle und BG-Nummer', kn.stelle === 'Jobcenter Musterstadt' && /123A/.test(kn.bg || ''), kn);
+const bgI = (t) => L.kennungen(t).bg;
+ok('[r9-muster] Nummer wie beim Jobcenter Ingolstadt, auch hinter „Mein Zeichen“', bgI('Jobcenter Ingolstadt\nMein Zeichen 82746BG0033542-Huber\n') === '82746BG0033542' && bgI('BG-Nummer: 73514//0000002\n') === '73514//0000002' && bgI('Konto 82746 12345678\n') === null, bgI('Mein Zeichen 82746BG0033542-Huber'));
 
 // Antwort-Entwurf
 const heute = new Date(2026, 10, 20);
