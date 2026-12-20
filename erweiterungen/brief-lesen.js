@@ -50,6 +50,8 @@ const BriefLesen = (function () {
   function bescheidMerkmale(text) {
     const t = verbinde(text);
     if (RBB.test(t)) return true;
+    // Familienkasse: Überschrift nur „Kinderzuschlag nach § 6a …“, das Wort „Bescheid“ fehlt auf Seite 1 (Bescheid von 2025, Test [r9-kizbrief])
+    if (/bewilligen wir Ihnen Kinderzuschlag/i.test(t)) return true;
     const re = /(Widerspruch|Einspruch)\s+(?:erheben|einlegen|erhoben|eingelegt|einzulegen|zulässig)|mit dem Einspruch angefochten/gi; let m;
     while ((m = re.exec(t))) { if (!/kein(?:en)?\s*$|nicht\s*$/i.test(t.slice(Math.max(0, m.index - 12), m.index))) return true; }
     return bescheidKopf(t);
@@ -494,8 +496,8 @@ const BriefLesen = (function () {
     fk: {
       'kz-b-bedarf': [[/Bedarf der Eltern|elterliche[rn]? Bedarf|Gesamtbedarf der Eltern/i], { vor: [/gesamte[rn]? Bedarf der Eltern|Gesamtbedarf der Eltern/i], ohne: [/Regelbedarf/i] }],
       // Brutto, Netto und Durchschnitt stehen vor dem angerechneten Betrag (dritte Runde, v2)
-      'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen/i], { ohne: [/^(?!.*(?:zu berücksichtig|bereinigt|anzurechn|angerechn)).*(?:brutto|netto|durchschnitt)/i, /Mindesteinkommen/i] }],
-      'kz-b-kiz': [[/Kinderzuschlag.{0,30}(insgesamt|monatlich|gesamt|in Höhe)|Gesamtbetrag Kinderzuschlag/i]],
+      'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen|^(?:(?:anrechenbare|anzurechnende|zu berücksichtigende)[sn]? )?Elterneinkommen\b(?!.*übersteig)[^\d]*\d/i], { ohne: [/^(?!.*(?:zu berücksichtig|bereinigt|anzurechn|angerechn)).*(?:brutto|netto|durchschnitt)/i, /Mindesteinkommen/i] }],
+      'kz-b-kiz': [[/Kinderzuschlag.{0,30}(insgesamt|monatlich|gesamt|in Höhe)|Gesamtbetrag Kinderzuschlag|^(?:Monatlicher Gesamtkinderzuschlag|Auszuzahlender Kinderzuschlag|Gesamtauszahlungsbetrag(?: monatlich)?)\b/i], { ohne: [/höchst|(?:je|pro|jedes) Kind/i] }],
       // Wohnkosten insgesamt geht vor dem „Anteil der Eltern an den Wohnkosten“ (Prüfung Musterbriefe 03.12.2026)
       'kz-wohn': [[/Wohnkosten|Kosten für Unterkunft|Miete und Heizung/i], { vor: [/Wohnkosten (?:insgesamt|gesamt)|gesamte[nr]? Wohnkosten|Wohnkosten der Familie/i], ohne: [/Anteil/i, /\bEltern\b/i, /\bAnt[a-zäöü]{1,3}l\b/i] }] // auch verlesen „Antcil der Eltern“ (Generator-Testsatz)
     },
@@ -909,6 +911,15 @@ const BriefLesen = (function () {
       for (let j = ei - 1; ei > 0 && j >= 0 && !BEDARF.test(z[j]); j--) if (!EINK.test(z[j]) && !(/^Kindergeld\b/i.test(z[j]) && out.felder['bs-b-kg'] != null && !naechste['bs-b-kg'])) { fremd = true; break; }
       if (fremd) { delete out.felder['bs-b-eink']; out.unsicher.push('bs-b-eink'); }
     }
+    // „Der Kinderzuschlag beträgt 1.) für den Zeitraum von Oktober 2025 bis einschließlich Dezember 2025 monatlich 389,00 Euro, 2.) …“ (Aufbau eines
+    // Bescheids der Familienkasse von 2025, Test [r9-kizbrief]): Summe für alle Kinder. Bei mehreren Zeiträumen gilt der erste, er steht bei der Herkunft
+    if (out.art === 'fk') {
+      const m = z.join(' ').replace(/\s+/g, ' ').match(/Der Kinderzuschlag beträgt:? (?:(?:1\s?\.\s?\)? ?)?(für den Zeitraum von .{4,70}?) )?monatlich (\d{1,3}(?:\.\d{3})*,\d{2}) ?(?:Euro|EUR|€)/i)
+        // „erhalten Sie monatlich einen Kinderzuschlag in Höhe von / insgesamt 459,00 EUR“, auch über zwei Zeilen
+        || z.join(' ').replace(/\s+/g, ' ').match(/((?:für den Zeitraum von .{4,60}? )?)erhalten Sie monatlich (?:einen )?Kinderzuschlag in Höhe von (?:insgesamt )?(\d{1,3}(?:\.\d{3})*,\d{2}) ?(?:Euro|EUR|€)/i);
+      const w = m ? +m[2].replace(/\./g, '').replace(',', '.') : 0;
+      if (w >= 1 && w <= 4000) { out.felder['kz-b-kiz'] = w; out.hk['kz-b-kiz'] = 'Der Kinderzuschlag beträgt ' + (m[1] ? m[1] + ' ' : '') + 'monatlich ' + m[2] + ' Euro'; const u = out.unsicher.indexOf('kz-b-kiz'); if (u >= 0) out.unsicher.splice(u, 1); }
+    }
     // Foto, Kinderzuschlag (Generator-Testsatz 07.12.2026: quer oder schief gelesen standen alle Werte eine Zeile versetzt): Die Berechnung gilt nicht,
     //  - wenn „Regelbedarfe der Eltern“ in der eigenen Zeile keine Regelbedarfsstufe der Eltern ist (allein Stufe 1, Paar 2 × Stufe 2; src/rules.js), oder
     //  - wenn beide Zeilen „Regelbedarfe der Eltern“ und „Anteil der Eltern an den Wohnkosten“ da sind und keine Zuordnung (eigene Zeile oder
@@ -1099,6 +1110,8 @@ const BriefLesen = (function () {
       // Rücksendezeile („Jobcenter Musterstadt · Amtsweg 1 · 99999 Musterstadt“, Texterkennung mit „-“ statt „·“): nur der Name der Stelle
       // (Prüfung Musterbriefe 03.12.2026). Ein Bindestrich im Namen ohne Leerzeichen („Muster-Pflegekasse“) bleibt.
       // ML Kit setzt den Trennstrich direkt ans Wort („Musterstadt- Wohngeldstelle- Rathausplatz 2“, Fototest 03.12.2026)
+      // Nachbarspalte „(Bitte bei jeder Vorsprache oder Schriftwechsel angeben)“ neben dem Namen der Stelle gehört nicht zum Empfänger (Test [r9-kizbrief])
+      s = s.replace(/\s*\(\s*(?:bitte|bei)\b[\s\S]*$/i, '');
       const teile = teileAn(s, /\s+[·•|–—:«»-]\s+|([a-zäöüß])-\s+/g);
       // Kopf der Folgeseiten („Muster-Pflegekasse · Versichertennummer … · Bescheid vom …“): am Trennpunkt abschneiden
       // Ausnahme: Kopfzeile mit Anschrift in Kommas („Stadt Nürnberg - Sozialamt, Dietzstraße 4, 90443 Nürnberg“): bleibt ganz, so steht der

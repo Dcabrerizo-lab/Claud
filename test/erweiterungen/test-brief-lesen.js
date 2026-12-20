@@ -58,6 +58,24 @@ Einkommen der Eltern 1.522,00 €
 Kinderzuschlag insgesamt monatlich 594,00 €`;
 const k = L.lies(KIZ);
 ok('Kinderzuschlag erkannt', k.art === 'fk', k.art);
+// [r9-kizbrief] Aufbau von Seite 1 eines Bescheids der Familienkasse (2025, kiz-30), Text nachgestellt, Personen erfunden
+const kizBrief = (satz) => `Familienkasse Bayern Süd, 93013 Regensburg\nFrau\nErika Beispiel\nMusterweg 2\n83000 Musterstadt\nMein Zeichen: F00.XX - KG-Nr. 000FK000000\nKindergeldnummer: 000FK000000\nServicetelefon: 0800 4 5555 30 *\nDatum: 08. September 2026\nKinderzuschlag nach § 6a Bundeskindergeldgesetz (BKGG)\nSehr geehrte Frau Beispiel,\n${satz}\nDer Kinderzuschlag wird für einen Bewilligungszeitraum von sechs Monaten bewilligt\n(§ 6a Absatz 7 Satz 1 BKGG).`;
+const kbJa = 'auf Ihren Antrag vom 03.09.2026 bewilligen wir Ihnen Kinderzuschlag für die Kinder Max\nBeispiel und Mia Beispiel für den Zeitraum von Oktober 2026 bis einschließlich März 2027.\n';
+const kb = (satz) => L.lies(kizBrief(satz));
+for (const [was, satz, soll] of [
+  ['zwei Zeiträume, Betrag in der nächsten Zeile', kbJa + 'Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich\n389,00 Euro,\n2.) für den Zeitraum von Januar 2027 bis einschließlich März 2027 monatlich 389,00 Euro.', 389],
+  ['verschiedene Beträge → erster Zeitraum', kbJa + 'Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich 389,00 Euro,\n2.) für den Zeitraum von Januar 2027 bis einschließlich März 2027 monatlich 402,00 Euro.', 389],
+  ['ein Betrag ohne Zeitraum', kbJa + 'Der Kinderzuschlag beträgt monatlich 1.188,00 Euro.', 1188],
+  ['Höchstbetrag auf Seite 2 verdrängt den bewilligten Betrag nicht', 'Der Kinderzuschlag beträgt höchstens monatlich 297,00 Euro je Kind.\n' + kbJa + 'Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich\n389,00 Euro.', 389],
+  ['Höchstbetrag je Kind ist kein Betrag des Bescheids', kbJa + 'Der Kinderzuschlag beträgt höchstens monatlich 297,00 Euro je Kind.', undefined]
+]) { const x = kb(satz); ok('[r9-kizbrief] ' + was, x.art === 'fk' && x.bescheid === true && x.felder['kz-b-kiz'] === soll && x.datum === '2026-09-08' && x.felder['kz-kgnr'] === '000FK000000', [x.bescheid, x.felder]); }
+// Berechnungsbogen als Tabelle (erfundenes Beispiel, 20.12.2026): Elterneinkommen, nicht das „übersteigende“ und nicht der Minderungsbetrag aus der Begründung
+const kbTab = kb(kbJa + 'Für den Zeitraum erhalten Sie monatlich einen Kinderzuschlag in Höhe von insgesamt 459,00 EUR.\nDer Höchstbetrag des Kinderzuschlags beträgt derzeit 297,00 EUR je Kind (insgesamt 594,00 EUR). Da Ihr anrechenbares Elterneinkommen Ihren eigenen Bedarf übersteigt, werden 45 Prozent angerechnet (Minderungsbetrag: 135,00 EUR).\nGesamtbedarf der Eltern\t1.687,00 EUR\nBruttoeinkommen aus Erwerbstätigkeit\t2.800,00 EUR\nAnrechenbares Elterneinkommen\t1.987,00 EUR\nÜbersteigendes Elterneinkommen (B minus A)\t300,00 EUR\t1.987,00 EUR − 1.687,00 EUR\nAbzgl. übersteigendes Elterneinkommen (aus C)\t− 135,00 EUR\nAuszuzahlender Kinderzuschlag\t459,00 EUR\t229,50 EUR je Kind').felder;
+ok('[r9-kizbrief] Berechnungsbogen: Bedarf, Elterneinkommen und Betrag', kbTab['kz-b-bedarf'] === 1687 && kbTab['kz-b-eink'] === 1987 && kbTab['kz-b-kiz'] === 459, kbTab);
+const kbSp = 'Bundesagentur für Arbeit      Kindergeld-Nr.:\n      000FK000000\nFamilienkasse Bayern Süd      (Bitte bei jeder Vorsprache oder Schriftwechsel\n      angeben)\nDatum: 15.03.2026\nBescheid über Kinderzuschlag nach dem Bundeskindergeldgesetz (BKGG)\nFür den Zeitraum von März 2026 bis August 2026 erhalten Sie monatlich einen Kinderzuschlag in Höhe von\ninsgesamt 459,00 EUR.\nDer laufende monatliche Betrag in Höhe von 459,00 EUR wird überwiesen.';
+ok('[r9-kizbrief] Betrag erst in der nächsten Zeile; Nachbarspalte steht nicht beim Empfänger', L.lies(kbSp).felder['kz-b-kiz'] === 459 && L.kennungen(kbSp).stelle === 'Familienkasse Bayern Süd', [L.lies(kbSp).felder, L.kennungen(kbSp).stelle]);
+ok('[r9-kizbrief] Herkunft nennt den Zeitraum', /Oktober 2026 bis einschließlich Dezember 2026/.test(JSON.stringify(kb(kbJa + 'Der Kinderzuschlag beträgt\n1.) für den Zeitraum von Oktober 2026 bis einschließlich Dezember 2026 monatlich 389,00 Euro,\n2.) für den Zeitraum von Januar 2027 bis einschließlich März 2027 monatlich 402,00 Euro.').herkunft)));
+ok('[r9-kizbrief] Gegenprobe: ohne Bewilligungssatz kein Bescheid nur wegen „Kinderzuschlag“', kb('bitte reichen Sie Unterlagen zu Ihrem Antrag auf Kinderzuschlag ein.').bescheid === false);
 ok('Bedarf, Einkommen, Kinderzuschlag', k.felder['kz-b-bedarf'] === 1651 && k.felder['kz-b-eink'] === 1522 && k.felder['kz-b-kiz'] === 594, k.felder);
 
 const GSA = `Landratsamt – Sozialamt
