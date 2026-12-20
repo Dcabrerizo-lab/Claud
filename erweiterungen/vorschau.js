@@ -2206,7 +2206,7 @@ Ergebnis: Pflegegrad 2`;
     if (teil === 'wg' && erw.some(hatEink)) erw.forEach((p, i) => { if (!hatEink(p) && p.art !== 'ohne' && p.art !== 'asylblg') l.push(ug('pb.ug.einkwg', { n: String(i + 1) })); });
     if (n(wt.kap) > 0) l.push(ug('pb.ug.kap', { wert: eurZ(wt.kap) }));
     if (teil === 'ga') erw.slice(0, 2).forEach((p, i) => { const a = p.art || 'lohn', z = (p.zweit && n(p.zweit.betrag) > 0 && p.zweit.art) || ''; if ((a === 'wfbm' && /^(lohn|selbst)$/.test(z)) || (z === 'wfbm' && /^(lohn|selbst)$/.test(a))) l.push(ug('pb.ug.wfbmlohn', { n: String(i + 1) })); });
-    if (teil === 'ga' || teil === 'wg') erw.slice(0, 2).forEach((p, i) => { if (n(p.zusatzRente) > 0 && (teil === 'ga' || (p.grundrente33 && !(n(p.brutto) > 0 && n(p.netto) > n(p.zusatzRente))))) l.push(ug('pb.ug.zus', { wert: eurZ(p.zusatzRente), n: String(i + 1) })); });
+    if (teil === 'ga' || teil === 'wg') erw.slice(0, 2).forEach((p, i) => { if (n(p.zusatzRente) > 0 && (teil === 'ga' || p.grundrente33) && !(p.art === 'rente' && n(p.netto) > n(p.zusatzRente))) l.push(ug('pb.ug.zus', { wert: eurZ(p.zusatzRente), n: String(i + 1) })); });
     // Kinderzuschlag: Freibetrag für unter 25-Jährige in Schule, Studium oder Ausbildung (§ 11b Abs. 2b SGB II) rechnet bescheid-kiz.js nicht
     if (teil === 'kz' && erw[0] && erw[0].ausb === 'ja' && (!(n(erw[0].alter) >= 25) || !!erw[0].alterOffen) && (n(erw[0].brutto) > 0 || n(erw[0].netto) > 0)) l.push(ug('pb.ug.kzausb'));
     // Zweiter Elternteil mit Lohn: ob er unter 25 in Ausbildung ist, fragt der Check nicht – nur Hinweis (Fable PR #366, klein)
@@ -2266,7 +2266,7 @@ Ergebnis: Pflegegrad 2`;
   const tabSig = (p) => JSON.stringify([...$(TABELLE[p]).children].map((tr) => [tr.dataset.abzugGewaehlt || '', ...[...tr.querySelectorAll('input, select')].map(feldStand)]));
   // Herkunft je Zeile (dritte Runde, Fund 2, Test [r9-check]): Wird der Check geändert, kommt die Änderung auch dann an, wenn in der Tabelle etwas
   // nachgetragen wurde. Nachgetragenes bleibt, solange die Angabe im Check gleich ist. tabHh: { hh, pers, zeilen: [{ tr, teile }] }
-  const tabHh = {}, checkText = (hh) => JSON.stringify([hh.erwachsene, hh.kinder, hh.weitere]), EINK_FELDER = { ga: ['rente', 'brutto', 'lohn', 'lohnb', 'sonst', 'gr'], kz: ['b', 'n', 's'] };
+  const tabHh = {}, checkText = (hh) => JSON.stringify([hh.erwachsene, hh.kinder, hh.weitere]), EINK_FELDER = { ga: ['rente', 'brutto', 'zus', 'lohn', 'lohnb', 'sonst', 'gr'], kz: ['b', 'n', 's'] };
   const eink = (p) => JSON.stringify(p ? [p.art, p.brutto, p.netto, p.zweit, p.eg, p.grundrente33, p.zusatzRente] : null);
   const zeilenEl = (tr) => [...tr.querySelectorAll('input, select')], ZEILEN_TEILE = { bs: [[0], [1, 2, 3, 4]], kz: [[0], [1], [2]] };
   function zeilenBild(p, tr) {
@@ -2489,7 +2489,13 @@ Ergebnis: Pflegegrad 2`;
       checkOffen.ga = [];
       erw.slice(0, 2).forEach((p, i) => {
         const k = i + 1;
-        if (p.art === 'rente') { fuellen('ga-rente' + k, p.netto); fuellen('ga-brutto' + k, p.brutto); } else if (erwerb(p)) { fuellen('ga-lohn' + k, p.netto); fuellen('ga-lohnb' + k, p.brutto); }
+        // Im Check steht die Summe: gesetzliche Rente und Zusatzrente trennen. Das Brutto der gesetzlichen Rente allein kennt der Check nicht; der
+        // Grundrenten-Freibetrag gilt nur für sie (§ 82a SGB XII) → bei 33 Jahren nachfragen (Prüfrunde 9, vierte Runde, Fund 1, Test [r9-zusatzrente])
+        const zus = p.art === 'rente' && num(p.netto) > num(p.zusatzRente) ? num(p.zusatzRente) : 0;
+        if (zus > 0) {
+          fuellen('ga-rente' + k, r2(num(p.netto) - zus)); fuellen('ga-zus' + k, zus);
+          if (p.grundrente33 && $('ga-brutto' + k).value === '') checkOffen.ga.push(offenEintrag($('ga-brutto' + k), tA('pb.f.bruttoges', 'gesetzliche Rente brutto von Person {n}, ohne Betriebs- oder Privatrente (steht im Rentenbescheid)', { n: String(k) }), k));
+        } else if (p.art === 'rente') { fuellen('ga-rente' + k, p.netto); fuellen('ga-brutto' + k, p.brutto); } else if (erwerb(p)) { fuellen('ga-lohn' + k, p.netto); fuellen('ga-lohnb' + k, p.brutto); }
         const sonst = (p.art && p.art !== 'rente' && !erwerb(p) && !kein(p.art) ? num(p.netto) : 0) + (zw(p) && !zwErw(p) ? num(zw(p).betrag) : 0);
         if (sonst > 0) fuellen('ga-sonst' + k, r2(sonst));
         egMarke($('ga-sonst' + k), egSp(p));
@@ -2534,7 +2540,8 @@ Ergebnis: Pflegegrad 2`;
         if (a === 'alg') wgZeile({ art: 'alg', brutto: b || n, abzug: 0 });
         else if (a === 'unt') wgZeile({ art: 'ohne', unterhalt: n || b });
         // Zusatzrente in der Rente (Check): Der Grundrenten-Freibetrag gilt nur für die gesetzliche Rente (§ 17a Abs. 1 Satz 2 WoGG; Fund 5) → zwei Zeilen
-        else if (a === 'rente' && gr33 && zusatz > 0 && b > 0 && n > zusatz) { const zb = r2(b * zusatz / n); wgZeile({ art: 'rente33', brutto: r2(b - zb), abzug: 10, abzugOffen: true }); wgZeile({ art: 'rente', brutto: zb, abzug: 10, abzugOffen: true }); }
+        // Brutto je Rente erfragen statt die Summe zu teilen: Auf Betriebsrenten fällt ein höherer Beitragsanteil an, der Anteil war zu ungenau (vierte Runde, Fund 2)
+        else if (a === 'rente' && gr33 && zusatz > 0 && n > zusatz) { wgZeile({ art: 'rente33', abzug: 10, abzugOffen: true, bruttoFehlt: true, ausbezahlt: r2(n - zusatz) }); wgZeile({ art: 'rente', abzug: 10, abzugOffen: true, bruttoFehlt: true, ausbezahlt: zusatz }); }
         else if (a === 'rente') wgZeile({ art: gr33 ? 'rente33' : 'rente', brutto: b || '', abzug: 10, abzugOffen: true, bruttoFehlt: ohneB, ausbezahlt: n }); // 10 %, 20 % passt (Steuern offen)
         else if (a === 'kg') wgZeile({ art: 'kg', brutto: b || '', abzug: 10, bruttoFehlt: ohneB, ausbezahlt: n });
         else if (a === 'selbst') wgZeile({ art: 'selbst', brutto: b || '', abzug: 0, abzugOffen: true, abzugBis: 30, bruttoFehlt: ohneB, ausbezahlt: n });

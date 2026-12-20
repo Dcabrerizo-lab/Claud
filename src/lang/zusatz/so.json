@@ -326,6 +326,7 @@
   "pb.f.bruttoP": "mushaharka guud ee qofka {n} (waxay ku qoran tahay warqadda mushaharka)",
   "pb.f.einkP": "dakhliga qofka {n} (0 haddii uusan jirin)",
   "pb.f.auszP": "lacagta la siiyay qofka {n} (hubinta waxaa ku jira oo keliya lacagta guud: {wert})",
+  "pb.f.bruttoges": "hawlgabka sharciga ah ee qofka {n} (ka hor jarista), iyada oo aan lagu darin hawlgabka shirkadda ama kan gaarka ah (waxay ku qoran tahay go'aanka hawlgabka)",
   "pb.ug.einkwg": "Dakhliga qofka {n}: hubinta waxba kagama qorna. Haddii uu jiro, fadlan ku geli saf gaar ah",
   "pb.frage.kind": "Masruufka ama mushaharka iyo lacagta carruurta (Kindergeld) ma ku filan yihiin baahida ilmo? Markaas Jobcenter ilmahaas kuma daro xisaabta. Baahida aasaasiga ah iyo kirada go'aanka ku jira si sax ah ayay uga yar yihiin. Xarun la-talin ayaa hubin karta.",
   "pb.frage.eigentum": "Sida hubinta ku qoran, guriga adigaa iska leh. Xafiisku badanaa wuxuu aqbalaa qayb ka mid ah kharashka, dib-u-bixinta deyntana badanaa ma aqbalo. SoLo taas ma xisaabiyo. Xarun la-talin ayaa hubin karta.",

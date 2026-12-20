@@ -262,7 +262,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     ['Einkommen der Kinder', { kindEink: 400 }, ['jc', 'wg', 'fk']],
     ['gezahlter Unterhalt', { uzBetrag: 150, uzAn: 'k1' }, ['jc', 'wg', 'fk']],
     ['Kapitalerträge', { kapErtrag: 1200 }, ['jc', 'sa', 'wg', 'fk']],
-    ['Betriebs-/Privatrente', { ek1Art: 'rente', ek1Brutto: 1000, ek1Netto: 900, zusatzRente: 200, gebJahr: 1955, kids: 0, kidsU6: 0 }, ['sa']],
+    ['Betriebs-/Privatrente', { ek1Art: 'rente', ek1Brutto: 1000, ek1Netto: 900, zusatzRente: 200, gebJahr: 1955, kids: 0, kidsU6: 0 }, []],
     ['Eltern unter 25 in Ausbildung (Kinderzuschlag)', { ausbildung: 'ich', babBetrieb: true, gebJahr: 2004, ek1Brutto: 1200, ek1Netto: 950 }, ['fk']],
     ['ohne weitere Angaben (Gegenprobe)', {}, []]
   ];
@@ -287,6 +287,10 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     check('[fa-einkommensart] Grundsicherungsgeld: Unterhalt bei einem Kind als anderes Einkommen des Kindes', kz && kz.querySelectorAll('input')[3].value === '300');
     const C = starte(html); await warte(30); C.w.__solo.set(Object.assign({}, HHK, { adults: 2, ek2Art: 'lohn', ek2Brutto: 1000, ek2Netto: 780 })); C.oeffne('fk'); await warte(10);
     check('[fa-einkommensart] Kinderzuschlag: zweiter Elternteil mit Lohn → Hinweis § 11b Abs. 2b (nicht gefragt), kein Haken nötig', /zweite Elternteil unter 25/.test(C.txt('kz-erg')) && !C.$('kz-ungepr-ok'), C.txt('kz-erg').slice(0, 300));
+  }
+  { // Zusatzrente: seit der vierten Runde 9 übernommen und von der gesetzlichen Rente getrennt (vorher „nicht geprüft“), Brutto-Summe nie als gesetzliche Rente
+    const A = starte(html); await warte(30); A.w.__solo.set(Object.assign({}, HHK, { ek1Art: 'rente', ek1Brutto: 1000, ek1Netto: 900, zusatzRente: 200, gebJahr: 1955, kids: 0, kidsU6: 0 })); A.oeffne('sa'); await warte(10);
+    check('[fa-einkommensart] Grundsicherung im Alter: Betriebsrente 200 € getrennt von der gesetzlichen Rente 700 €', A.$('ga-rente1').value === '700' && A.$('ga-zus1').value === '200' && A.$('ga-brutto1').value === '', [A.$('ga-rente1').value, A.$('ga-zus1').value, A.$('ga-brutto1').value]);
   }
   { // Unterhalt der Kinder im Wohngeld übernommen (Zeile ohne Pauschalabzug)
     const A = starte(html); await warte(30); A.w.__solo.set(Object.assign({}, HHK, { unterhalt: 300 })); A.oeffne('wg'); await warte(10);

@@ -326,6 +326,7 @@
   "pb.f.bruttoP": "{n}. kişinin brüt maaşı (maaş bordrosunda yazar)",
   "pb.f.einkP": "{n}. kişinin geliri (yoksa 0)",
   "pb.f.auszP": "{n}. kişiye ödenen tutar (kontrolde yalnızca brüt tutar var: {wert})",
+  "pb.f.bruttoges": "{n}. kişinin brüt yasal emekli aylığı, işyeri veya özel emeklilik hariç (emeklilik kararında yazar)",
   "pb.ug.einkwg": "{n}. kişinin geliri: Kontrolde bu konuda bir şey yok. Varsa ayrı bir satıra girilmeli",
   "pb.frage.kind": "Nafaka veya maaş, çocuk parasıyla (Kindergeld) birlikte bir çocuğun ihtiyacına zaten yetiyor mu? O zaman Jobcenter bu çocuğu hesaba katmaz. Karardaki temel ihtiyaç ve kira o zaman haklı olarak daha düşüktür. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.eigentum": "Kontrole göre konut senin mülkün. Daire genellikle masrafların yalnızca bir kısmını kabul eder, kredi geri ödemesini genellikle kabul etmez. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
