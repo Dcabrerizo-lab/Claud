@@ -72,6 +72,8 @@
   "bp.datum.ok": "Evet, tarih doğru",
   "bp.datum.sonst": "Doğru değil mi? Yukarıya doğru tarihi gir.",
   "bp.datum.zukunft": "Bu tarih gelecekte. Lütfen mektupla karşılaştır ve doğru tarihi gir.",
+  "bp.vb.zugang.falsch": "Bu gün doğru olamaz. Mektubun tarihi ile bugün arasında olmalı.",
+  "bp.wid.alt": "Bilgiler değiştirildi. Yazı artık bunlara uymuyor. Yeniden oluşturulması gerekiyor.",
   "bp.an.frist": "Mektuptaki süre: {frist}",
   "bp.an.zeile": "Mektupta şöyle yazıyor: „{zeile}“",
   "bp.an.pruefen": "Lütfen süreyi mektuptan kendin kontrol et. Metin tanıma yanılabilir.",

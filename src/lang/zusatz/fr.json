@@ -72,6 +72,8 @@
   "bp.datum.ok": "Oui, la date est exacte",
   "bp.datum.sonst": "Ce n’est pas ça ? Saisis la bonne date ci-dessus.",
   "bp.datum.zukunft": "Cette date est dans le futur. Compare-la avec la lettre et saisis la bonne date.",
+  "bp.vb.zugang.falsch": "Ce jour ne peut pas être correct. Il doit se situer entre la date de la lettre et aujourd’hui.",
+  "bp.wid.alt": "Des données ont été modifiées. La lettre ne correspond plus. Il faut la créer à nouveau.",
   "bp.an.frist": "Délai indiqué dans la lettre : {frist}",
   "bp.an.zeile": "Voici ce que dit la lettre : « {zeile} »",
   "bp.an.pruefen": "Vérifie toi-même le délai dans la lettre. La reconnaissance de texte peut se tromper.",

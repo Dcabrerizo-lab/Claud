@@ -72,6 +72,8 @@
   "bp.datum.ok": "Da, data este corectă",
   "bp.datum.sonst": "Nu este corectă? Introdu mai sus data corectă.",
   "bp.datum.zukunft": "Această dată este în viitor. Te rog compar-o cu scrisoarea și introdu data corectă.",
+  "bp.vb.zugang.falsch": "Această zi nu poate fi corectă. Trebuie să fie între data scrisorii și azi.",
+  "bp.wid.alt": "Datele au fost modificate. Scrisoarea nu mai corespunde. Trebuie creată din nou.",
   "bp.an.frist": "Termenul din scrisoare: {frist}",
   "bp.an.zeile": "Așa scrie în scrisoare: „{zeile}”",
   "bp.an.pruefen": "Te rog, verifică singur(ă) termenul în scrisoare. Recunoașterea textului poate greși.",

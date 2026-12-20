@@ -72,6 +72,8 @@
   "bp.datum.ok": "Tak, data się zgadza",
   "bp.datum.sonst": "Nie zgadza się? Wpisz powyżej właściwą datę.",
   "bp.datum.zukunft": "Ta data jest w przyszłości. Porównaj ją z pismem i wpisz właściwą datę.",
+  "bp.vb.zugang.falsch": "Ten dzień nie może być prawidłowy. Musi przypadać między datą pisma a dniem dzisiejszym.",
+  "bp.wid.alt": "Dane zostały zmienione. Pismo już do nich nie pasuje. Trzeba je utworzyć na nowo.",
   "bp.an.frist": "Termin w piśmie: {frist}",
   "bp.an.zeile": "Tak jest napisane w piśmie: „{zeile}”",
   "bp.an.pruefen": "Sprawdź termin w piśmie samodzielnie. Rozpoznawanie tekstu może się mylić.",

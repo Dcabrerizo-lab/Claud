@@ -94,6 +94,8 @@
   "bp.datum.ok": "=",
   "bp.datum.sonst": "Stimmt es nicht? Dann trag oben das richtige Datum ein.",
   "bp.datum.zukunft": "Dieses Datum liegt in der Zukunft. Das kann nicht stimmen. Schau im Brief nach und trag das richtige Datum ein.",
+  "bp.vb.zugang.falsch": "Dieser Tag kann nicht stimmen. Er muss nach dem Datum vom Brief liegen. Und nicht nach heute.",
+  "bp.wid.alt": "Du hast Angaben geändert. Das Schreiben passt nicht mehr. Bitte erstelle es neu.",
   "bp.pf.h": "=",
   "bp.pf.p": "=",
   "bp.sa.h": "=",

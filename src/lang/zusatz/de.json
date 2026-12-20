@@ -72,6 +72,8 @@
   "bp.datum.ok": "Ja, Datum stimmt",
   "bp.datum.sonst": "Stimmt es nicht? Trag oben das richtige Datum ein.",
   "bp.datum.zukunft": "Dieses Datum liegt in der Zukunft. Bitte vergleiche es mit dem Brief und trag das richtige Datum ein.",
+  "bp.vb.zugang.falsch": "Dieser Tag kann nicht stimmen. Er muss zwischen dem Datum des Briefs und heute liegen.",
+  "bp.wid.alt": "Du hast Angaben geändert. Das Schreiben passt nicht mehr dazu. Bitte erstelle es neu.",
   "bp.an.frist": "Frist im Brief: {frist}",
   "bp.an.zeile": "So steht es im Brief: „{zeile}“",
   "bp.an.pruefen": "Bitte lies die Frist im Brief selbst nach. Die Texterkennung kann sich irren.",

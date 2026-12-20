@@ -126,8 +126,8 @@ const API = [
   { name: 'Symbol.description', re: /\bSymbol\([^)]*\)\.description\b/, ab: 'Chrome 70' },
   // abgesichert: der Code prüft vorher, ob es die Funktion gibt (Nachweis im selben Skript)
   { name: 'CompressionStream', re: /\b(?:De)?CompressionStream\b/, ab: 'Chrome 80, Safari 16.4', abgesichert: /typeof globalThis\.CompressionStream\s*===?\s*["']function["']|try\s*\{[^}]*DecompressionStream/ },
-  // je Aufruf: in den 200 Zeichen davor „if(navigator.share)“ oder „…&&navigator.share“
-  { name: 'navigator.share', re: /\bnavigator\.share\b/, ab: 'Android-WebView nie', abgesichert: (code) => [...code.matchAll(/navigator\.share\(/g)].every((m) => /(?:if\s*\(|&&\s*)navigator\.share\s*\)|typeof navigator\.share/.test(code.slice(Math.max(0, m.index - 200), m.index))) }
+  // je Aufruf: in den 200 Zeichen davor „if(navigator.share)“, „…&&navigator.share“ oder gekürzt „navigator.share?“, „navigator.share&&“ (minifySyntax)
+  { name: 'navigator.share', re: /\bnavigator\.share\b/, ab: 'Android-WebView nie', abgesichert: (code) => [...code.matchAll(/navigator\.share\(/g)].every((m) => /(?:if\s*\(|&&\s*)navigator\.share\s*\)|navigator\.share\s*(?:\?|&&)|typeof navigator\.share/.test(code.slice(Math.max(0, m.index - 200), m.index))) }
 ];
 const laufzeit = [];
 eigene.filter((f) => f !== 'js/s0.js').forEach((f) => {

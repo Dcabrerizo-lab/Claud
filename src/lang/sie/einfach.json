@@ -20,6 +20,7 @@
   "bp.art.anh.h": "Anhörung: Das Amt fragt Sie vor der Entscheidung",
   "bp.art.anh.t": "Eine Anhörung ist noch keine Entscheidung. Schreiben Sie kurz, wie es war. Legen Sie Belege dazu. Widerspruch können Sie erst gegen den Bescheid danach einlegen.",
   "bp.datum.t": "Tragen Sie das Datum ein. Dann zeigt SoLo sofort die Frist für den Widerspruch.",
+  "bp.wid.alt": "Sie haben Angaben geändert. Das Schreiben passt nicht mehr. Bitte erstellen Sie es neu.",
   "bp.erk.t": "SoLo hat diese Werte aus dem Brief gelesen. Schauen Sie im Brief nach, ob sie stimmen.",
   "bp.erk.warte": "Prüfen Sie zuerst die Werte aus dem Brief.",
   "bp.nk.p": "Machen Sie ein Foto von der Abrechnung. SoLo prüft Fristen und Posten.",
