@@ -1560,12 +1560,13 @@ Ergebnis: Pflegegrad 2`;
       h('td', {}, abz, egBox),
       h('td', {}, h('input', { type: 'number', min: '0', step: '0.01', inputmode: 'decimal', id: `wm-u-${n}`, 'aria-label': `Einkommen ${n}: Unterhalt im Monat`, value: w.unterhalt || '' })),
       h('td', {}, h('button', { type: 'button', class: 'btn', 'aria-label': `Einkommen ${n} entfernen`, onclick: () => { tr.remove(); zeigeWG(); } }, '×')));
-    abz.addEventListener('change', () => { delete tr.dataset.abzugOffen; delete tr.dataset.abzugBis; tr.dataset.abzugGewaehlt = '1'; }); // selbst gewählt: gilt als geprüft
+    // selbst gewählt: gilt als geprüft. Schon bei „input“: Der Browser meldet es vor „change“, sonst stellt die Neuberechnung den alten Wert wieder ein (N2)
+    for (const a of ['input', 'change']) abz.addEventListener(a, () => { delete tr.dataset.abzugOffen; delete tr.dataset.abzugBis; delete tr.dataset.abzugVor; tr.dataset.abzugGewaehlt = '1'; });
     // Art gewechselt, Abzug nicht selbst gewählt: Vorbelegung der neuen Art (Lohn 20/30 %, Rente 10/20 % offen; Krankengeld 10 %, Arbeitslosengeld 0 %)
     // Waisenrente: bis zur Altersgrenze des § 10 Abs. 2 SGB V beitragsfrei (§ 237 SGB V) → 0 %, 10 % passt (Fable PR #366, Nachprüfung)
     // Selbstständige: keine Pauschale für Werbungskosten (§ 9a EStG nur Arbeitslohn); welche Beiträge sie zahlen, ist offen: 0 bis 30 % (Fund 2)
     const ART_ABZUG = { selbst: [0, true], lohn: [20, true], rente: [10, true], rente33: [10, true], waisen: [0, true], kg: [10, false], alg: [0, false], ohne: [0, false] };
-    art.addEventListener('change', () => {
+    for (const a of ['input', 'change']) art.addEventListener(a, () => {
       delete tr.dataset.minijob; delete tr.dataset.azubi; delete tr.dataset.abzugBis; delete tr.dataset.abzugVor; delete tr.dataset.abzugFest;
       const v = ART_ABZUG[art.value];
       if (tr.dataset.abzugGewaehlt || !v) { delete tr.dataset.abzugOffen; return; }

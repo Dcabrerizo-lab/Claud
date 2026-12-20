@@ -150,7 +150,7 @@ async function zweite() {
   const soll = (eink, n) => { const m = Math.min(600, R.wgCap(3, n || 1)) + R.wgHeiz(n || 1), roh = R.wgBetrag(n || 1, m, eink); return wo({ miete: r2(m), einkommen: r2(eink), wohngeld: roh < R.wgMin(+dat.slice(0, 4)).sicher ? 0 : Math.round(roh) }, n); };
   const brutto = (z, v) => (s) => { const el = s.$('wg-mitglieder').children[z].querySelector('input'); el.value = String(v); K.fire(s, el, 'input'); };
   const plus = (v) => (s) => { s.$('wg-plus').dispatchEvent(new s.w.MouseEvent('click', { bubbles: true })); brutto(s.$('wg-mitglieder').children.length - 1, v)(s); };
-  const abzug = (z, v) => (s) => { const el = s.$('wg-mitglieder').children[z].querySelectorAll('select')[1]; el.value = String(v); K.fire(s, el, 'input'); K.fire(s, el, 'change'); }, erst = (...f) => (s) => f.forEach((x) => x(s));
+  const abzug = (z, v) => (s) => { const el = s.$('wg-mitglieder').children[z].querySelectorAll('select')[1]; el.value = String(v); K.fire(s, el, 'input'); K.fire(s, el, 'change'); ck(`[r9-wglohn] wg${N}: gewählter Abzug ${v} % bleibt stehen`, el.value === String(v), el.value); }, erst = (...f) => (s) => f.forEach((x) => x(s));
   const L = (b, n) => Object.assign({ ek1Art: 'lohn', ek1Brutto: b, ek1Netto: n }, M), wk = 102.5;
   for (const [name, check, eink, nach, n] of [
     ['Selbstständig, 20 % ohne Pauschale', Object.assign({ ek1Art: 'selbst', ek1Brutto: 1500, ek1Netto: 1200 }, M), 1200], ['Selbstständig, ohne Abzug', Object.assign({ ek1Art: 'selbst', ek1Brutto: 1300, ek1Netto: 1300 }, M), 1300],
@@ -160,6 +160,8 @@ async function zweite() {
     ['Minijob des Kindes als eigene Zeile', Object.assign({ adults: 2, ek2Art: 'ohne', kids: 1, kindEink: 450 }, L(2200, 1600)), (2200 - wk) * 0.8 + 350, plus(450), 3],
     ['Abzug 10 % gewählt, dann auf Minijob berichtigt', L(1500, 1130), 450, erst(abzug(0, 10), brutto(0, 500))], ['auf Minijob berichtigt, dann Abzug 10 % gewählt', L(1500, 1130), 450, erst(brutto(0, 500), abzug(0, 10))],
     ['neue Zeile, Abzug 0 % gewählt, dann Minijob', Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 900, ek1Netto: 800 }, M), (900 - 8.5) * 0.9 + 500, erst(plus(''), abzug(1, 0), brutto(1, 500))],
+    ['Zwei Löhne einer Person, bei beiden 10 % gewählt', Object.assign({ ek1bArt: 'lohn', ek1bBetrag: 500 }, L(1500, 1130)), (2200 - wk) * 0.9, erst(brutto(1, 700), abzug(0, 10), abzug(1, 10))],
+    ['Minijob auf 1.500 € geändert, dann Abzug 10 % gewählt', L(500, 500), (1500 - wk) * 0.9, erst(brutto(0, 1500), abzug(0, 10))],
     ['Minijob, Abzug 20 % gewählt, dann 1.500 €', L(500, 500), (1500 - wk) * 0.8, erst(abzug(0, 20), brutto(0, 1500))],
     ['Zwei Löhne einer Person, eine Pauschale', Object.assign({ ek1bArt: 'lohn', ek1bBetrag: 560 }, L(1100, 850)), (1800 - wk) * 0.8, brutto(1, 700)],
     ['Zwei Renten einer Person, eine Pauschale', Object.assign({ ek1Art: 'rente', ek1Brutto: 800, ek1Netto: 710, ek1bArt: 'rente', ek1bBetrag: 300 }, M), (1140 - 8.5) * 0.9, brutto(1, 340)],
