@@ -5818,7 +5818,7 @@
   else if ($('afStart')) $('afStart').remove();
   var briefArt = null, briefTitel = null; // briefTitel: Überschrift nach dem Bestätigungsschritt (z. B. „Unterlagen nachreichen“)
   // Check inzwischen geändert: eigene Angaben der geöffneten Bescheid-Prüfung auffrischen (Prüfrunde 9, dritte Runde, Fund 2, Test [r9-check])
-  function briefAuffrischen(art) { if (window.PruefpaketLesen && PruefpaketLesen.auffrischen) PruefpaketLesen.auffrischen(art, haushalt()); }
+  function briefAuffrischen(art) { var P = window.PruefpaketLesen; if (P && P.auffrischen) P.auffrischen(art, haushalt()); }
   function briefOeffnen(art) {
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
