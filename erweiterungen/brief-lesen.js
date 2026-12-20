@@ -610,7 +610,7 @@ const BriefLesen = (function () {
     for (const k of ['regel', 'kdu', 'zahl', 'heiz']) if (out.felder[ID[k]] != null) { wert[k] = out.felder[ID[k]]; pos[k] = zeile[ID[k]]; unten[k] = naechste[ID[k]]; }
     if (!jc && out.felder[ID.eink] != null) { wert.ein = out.felder[ID.eink]; pos.ein = zeile[ID.eink]; unten.ein = naechste[ID.eink]; }
     for (const k of ['gm', 'nk', 'ges', 'ein']) if (intern[k]) { wert[k] = intern[k].w; pos[k] = intern[k].i; unten[k] = intern[k].n; }
-    const mehr = ID.mehr.reduce((a, id) => a + (out.felder[id] || 0), 0);
+    let mehr = ID.mehr.reduce((a, id) => a + (out.felder[id] || 0), 0);
     const rbs = jc ? null : regelbedarfe();
     const gleich = (a, b, n) => Math.abs(cent(a) - cent(b)) <= n;
     let mieteAusUnt = null; // Miete ohne Heizung aus „Kosten der Unterkunft“
@@ -657,29 +657,36 @@ const BriefLesen = (function () {
     if (!foto) personenSpalten();
     zeilenSummen();
     // Spalten je Person ohne Spalte „Gesamt“ (Berechnungsbogen Jobcenter Ingolstadt, ingolstadt.de, abgerufen 20.12.2026; Test [r9-muster]): Die letzte Spalte
-    // ist nur der Betrag einer Person. Summe der Spalten nur, wenn die Bedarfe zusammen den Gesamtbedarf ergeben; sonst leer und nachfragen
+    // ist nur der Betrag einer Person. Summe der Spalten (auch Mehrbedarf) nur, wenn die Bedarfe zusammen eine einzeln stehende Gesamtsumme ergeben; sonst
+    // alle Felder leer und nachfragen. Spalten mit Beträgen über Stufe 1 („bisher | neu“, „2 x 506 = 1.012“) sind keine Personen, dort bleibt alles wie gelesen
     function personenSpalten() {
       let stufe1 = 563; try { stufe1 = Rules.RULES.regelbedarf.alleinstehend; } catch (e) { /* Regeln nicht geladen */ }
-      const zl = (id) => { const b = out.felder[id] != null && zeile[id] != null && !naechste[id] ? zeilenBetraege(zz[zeile[id]] || '') : []; return offen(b) ? b : null; };
       const offen = (b) => b.length >= 2 && !hinten(b) && !vornS(b) && !(vorn && b.length >= 3), su = (b) => rund2(b.reduce((x, y) => x + y, 0));
-      const rb = zl(ID.regel); if (!rb || rb.every((x) => x === stufe1)) return;
-      const reihe = (k) => { if (wert[k] == null || pos[k] == null || unten[k]) return null; const b = zeilenBetraege(zz[pos[k]] || ''); return offen(b) ? su(b) : wert[k]; };
-      const gm = reihe('gm'), nk = reihe('nk'), hz = reihe('heiz'), kd = reihe('kdu') != null ? reihe('kdu') : gm != null && hz != null ? rund2(gm + (nk || 0) + hz) : null;
-      const ges = []; for (const x of zz) if (/Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?(?:festgestellten )?Bedarfe?/i.test(x) && !/Eltern/i.test(x)) { const b = zeilenBetraege(x); if (b.length) ges.push(offen(b) ? su(b) : gesamt(b, vorn)); }
-      const g = kd == null ? null : ges.find((x) => gleich(su(rb) + mehr + kd, x, 6));
+      const roh = (w, i, u) => (w == null || i == null || u ? [] : zeilenBetraege(zz[i] || ''));
+      const rb = roh(wert.regel, pos.regel, unten.regel); if (!offen(rb) || rb.some((x) => x > stufe1) || rb.every((x) => x === stufe1)) return;
+      const viele = (b) => b.length === rb.length || offen(b), reihe = (w, i, u) => { const b = roh(w, i, u); return viele(b) ? su(b) : w; };
+      const von = (k) => reihe(wert[k], pos[k], unten[k]), feld = (id) => reihe(out.felder[id], zeile[id], naechste[id]), setz = (id, w, name) => { if (w != null && w !== out.felder[id]) abl(out, id, out.felder[id], '+', rund2(w - out.felder[id]), name, 'andere Personen'); };
+      const mb = ID.mehr.filter((id) => out.felder[id] != null), mSu = mb.reduce((x, id) => x + feld(id), 0), gm = von('gm'), nk = von('nk'), hz = von('heiz');
+      const kd = wert.kdu != null ? von('kdu') : gm != null && hz != null ? rund2(gm + (nk || 0) + hz) : null;
+      const ges = zz.filter((x) => /Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?(?:festgestellten )?Bedarfe?/i.test(x) && !/Eltern/i.test(x)).map((x) => zeilenBetraege(x)).filter((b) => b.length === 1).map((b) => b[0]);
+      const g = kd == null ? null : ges.find((x) => gleich(su(rb) + mSu + kd, x, 6)), kgId = 'bs-b-kg';
       if (g != null) {
-        abl(out, ID.regel, wert.regel, '+', rund2(su(rb) - wert.regel), 'Regelbedarf', 'Regelbedarf der anderen Personen'); wert.regel = su(rb);
-        if (hz != null && hz !== wert.heiz) { abl(out, ID.heiz, wert.heiz, '+', rund2(hz - wert.heiz), 'Heizkosten', 'Heizkosten der anderen Personen'); wert.heiz = hz; }
+        setz(ID.regel, su(rb), 'Regelbedarf'); wert.regel = su(rb);
+        mb.forEach((id) => setz(id, feld(id), 'Mehrbedarf')); mehr = rund2(mSu);
+        if (hz != null) { setz(ID.heiz, hz, 'Heizkosten'); wert.heiz = hz; }
         if (kd !== wert.kdu) { const m = gm != null ? rund2(gm + (nk || 0)) : rund2(kd - (hz || 0)); abl(out, ID.kdu, m, '+', rund2(kd - m), 'Miete', 'Heizkosten'); wert.kdu = kd; if (pos.kdu == null) { pos.kdu = pos.heiz; unten.kdu = false; } }
         if (gm != null) { wert.gm = gm; if (nk != null) wert.nk = nk; mieteAusUnt = rund2(gm + (nk || 0)); }
         wert.ges = g;
+        if (jc) setz(kgId, feld(kgId), 'Kindergeld');
+        setz(ID.zahl, feld(ID.zahl), 'Zahlbetrag'); if (wert.zahl != null && out.felder[ID.zahl] != null) wert.zahl = out.felder[ID.zahl];
       } else {
-        out.unsicher.push(ID.regel); delete out.felder[ID.regel]; for (const m of [wert, pos, unten]) delete m.regel;
-        for (const k of ['heiz', 'kdu', 'gm', 'nk']) if (wert[k] != null && reihe(k) !== wert[k]) { if (ID[k]) delete out.felder[ID[k]]; for (const m of [wert, pos, unten]) delete m[k]; }
+        for (const k of ['regel', 'heiz', 'kdu', 'gm', 'nk', 'zahl']) if (viele(roh(wert[k], pos[k], unten[k]))) { if (ID[k]) weg1(ID[k]); for (const m of [wert, pos, unten]) delete m[k]; }
+        for (const id of mb.concat(jc ? [kgId] : [])) if (viele(roh(out.felder[id], zeile[id], naechste[id]))) { if (mb.includes(id)) mehr = rund2(mehr - out.felder[id]); weg1(id); }
         delete out.felder[ID.miete];
       }
-      // Einkommen, Kindergeld und Zahlbetrag je Person: nie die letzte Spalte als Summe nehmen
-      for (const id of [ID.eink, ID.zahl].concat(jc ? ['bs-b-kg'] : [])) if (zl(id)) { delete out.felder[id]; out.unsicher.push(id); const k = id === ID.zahl ? 'zahl' : id === ID.eink && !jc ? 'ein' : null; if (k) for (const m of [wert, pos, unten]) delete m[k]; }
+      // Einkommen je Person: kann das Kindergeld enthalten, darum nie summieren
+      if (viele(roh(out.felder[ID.eink], zeile[ID.eink], naechste[ID.eink]))) { weg1(ID.eink); if (!jc) for (const m of [wert, pos, unten]) delete m.ein; }
+      function weg1(id) { delete out.felder[id]; if (out.unsicher.indexOf(id) < 0) out.unsicher.push(id); }
     }
     // Mehrere Zeilen derselben Art (sechste Runde, Fund 1, Test [r9-zeilen]): „Kosten der Unterkunft“ ohne Heizung neben eigener Zeile „Heizkosten“,
     // Regelbedarf oder Kindergeld je Person in eigener Zeile. Summe nur, wenn Gesamtbedarf bzw. Zahlbetrag sie bestätigt; sonst ist „Kosten der
