@@ -236,7 +236,7 @@ const BescheidWG = (function () {
       const diff = c2(z(b.einkommen) - r.einkommen);
       const w = Math.abs(diff) <= TOL || passtHoch('einkommen', z(b.einkommen)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
       posten.push({ key: 'einkommen', name: 'Gesamteinkommen im Monat', erwartet: r.einkommen, bescheid: z(b.einkommen), diff, wirkung: w, recht: '§§ 14–17 WoGG',
-        grund: w === 'zuWenig' ? `Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (${eur(r.freibetraege)}) ergeben sich ${r.egOffen ? 'höchstens ' : ''}${eur(r.einkommen)} im Monat. Im Bescheid sind ${eur(z(b.einkommen))} angesetzt.` : null });
+        grund: w === 'zuWenig' ? `Nach Abzug der Werbungskosten, des Pauschalabzugs nach § 16 WoGG (je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung, soweit sie zu zahlen sind) und der Freibeträge (${eur(r.freibetraege)}) ergeben sich höchstens ${eur(r.einkommen)} im Monat. Im Bescheid sind ${eur(z(b.einkommen))} angesetzt.` : null });
     }
     if (!leer(b.wohngeld) && !leer(b.miete) && !leer(b.einkommen)) {
       const nF = pb >= 1 ? pb : r.personen; // mit den Zahlen des Bescheids: auch dessen Personenzahl

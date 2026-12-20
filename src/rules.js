@@ -1021,10 +1021,10 @@ const Rules = (function () {
       uvgOffen = uvgFormel(false);
       uvgOffenGG = uvgFormel(ab12raus);
     }
-    // uvgMax: höchster Unterhaltsvorschuss, der im Haushalt überhaupt möglich ist (Satz 2027 ab 12 Jahren für jedes Kind, weil der Satz mit 6 und 12 steigt;
+    // uvgMax: höchster Unterhaltsvorschuss, der im Haushalt überhaupt möglich ist (Sätze 2027; Kinder unter 6 mit dem Satz ab 6, die anderen mit dem Satz ab 12, weil der Satz mit 6 und 12 steigt;
     // auch ohne Antwort zum Unterhalt bei Alleinerziehenden). Nur für die Bescheid-Prüfung: Ein Bescheid mit Unterhaltsvorschuss ist nicht
     // falsch, nur weil er im Check nicht als Betrag steht (Abschlussrunde 9, Fund 1). Test [r9-uvg]
-    const uvgM = uvgSatz(2027.5), uvgVoll = kids * uvgM.bis17;
+    const uvgM = uvgSatz(2027.5), uvgVoll = kidsU6 * uvgM.bis11 + Math.max(0, kids - kidsU6) * uvgM.bis17;
     const uvgMoegl = kids > 0 && !(uvgWechsel && kids === 1) && (adults === 1 ? blank(inp.unterhalt) || !!inp.unterhaltFehlt || unterhalt < uvgVoll
       : !!inp.unterhaltFehlt && uvgPartner !== 'ehe' && !(uvgPartner === 'eltern' && kids === 1));
     const uvgMax = uvgMoegl ? Math.max(0, uvgVoll - (kids === 1 ? unterhalt + waisen : 0)) : 0;

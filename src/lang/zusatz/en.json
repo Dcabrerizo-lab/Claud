@@ -269,6 +269,7 @@
   "pb.ug.gr33": "At least 33 years of basic pension periods (Grundrentenzeiten, from the check): please enter this above for the person it applies to",
   "pb.ug.wo.kzu": "enter it for the children under “maintenance”, each child’s own share",
   "pb.frage.kap": "Interest or other investment income may be included here. SoLo does not check this exactly. An advice centre can check it.",
+  "pb.frage.zeile": "The amounts from the decision do not add up to the amount paid. Perhaps a line is missing above or an amount is different in the decision. Please compare again with the decision.",
   "pb.ug.kzausb": "Allowance for parents under 25 in school, university or vocational training (§ 11b Abs. 2b SGB II): SoLo does not include it for the child supplement (Kinderzuschlag)",
   "pb.ug.schw": "Pregnancy (from the check): please tick it for the pregnant person if the decision covers the time from week 13",
   "pb.ug.g": "Marker G (Merkzeichen G, from the check): please tick it for the person who holds the Schwerbehindertenausweis",
