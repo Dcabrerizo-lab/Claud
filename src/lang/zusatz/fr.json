@@ -327,6 +327,7 @@
   "pb.f.einkP": "revenus de la personne {n} (0 s’il n’y en a pas)",
   "pb.f.auszP": "montant versé à la personne {n} (le test ne contient que le montant brut : {wert})",
   "pb.f.bruttoges": "retraite légale brute de la personne {n}, sans retraite d’entreprise ni privée (voir l’avis de retraite)",
+  "pb.f.nettoges": "retraite légale versée à la personne {n}, sans retraite d’entreprise ni privée",
   "pb.ug.einkwg": "Revenus de la personne {n} : le test n’indique rien. S’il y en a, les saisir sur une ligne à part",
   "pb.frage.kind": "La pension ou le salaire, avec les allocations familiales (Kindergeld), suffisent-ils déjà pour un enfant ? Alors le Jobcenter ne compte pas cet enfant. Le besoin de base et le loyer sont donc à juste titre plus bas dans la décision. Un centre de conseil peut le vérifier.",
   "pb.frage.eigentum": "D’après le test, ton logement t’appartient. L’administration ne reconnaît en général qu’une partie des frais, et en général pas le remboursement du crédit. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",

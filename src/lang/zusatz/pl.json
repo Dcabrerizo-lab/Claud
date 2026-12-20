@@ -327,6 +327,7 @@
   "pb.f.einkP": "dochód osoby {n} (0, jeśli go nie ma)",
   "pb.f.auszP": "kwota wypłacona osobie {n} (w sprawdzeniu jest tylko kwota brutto: {wert})",
   "pb.f.bruttoges": "emerytura ustawowa brutto osoby {n}, bez emerytury zakładowej i prywatnej (podana w decyzji emerytalnej)",
+  "pb.f.nettoges": "wypłacana emerytura ustawowa osoby {n}, bez emerytury zakładowej i prywatnej",
   "pb.ug.einkwg": "Dochód osoby {n}: w sprawdzeniu nic o nim nie ma. Jeśli jest, wpisz go w osobnym wierszu",
   "pb.frage.kind": "Czy alimenty lub zarobki razem z zasiłkiem na dziecko (Kindergeld) wystarczają już na potrzeby dziecka? Wtedy Jobcenter nie wlicza tego dziecka. Podstawowe potrzeby i czynsz w decyzji są wtedy słusznie niższe. Może to sprawdzić poradnia.",
   "pb.frage.eigentum": "Według sprawdzenia mieszkasz we własnym mieszkaniu lub domu. Urząd uznaje zwykle tylko część kosztów, a spłaty kredytu zwykle nie. SoLo tego nie przelicza. Może to sprawdzić poradnia.",

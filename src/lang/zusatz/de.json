@@ -327,6 +327,7 @@
   "pb.f.einkP": "Einkommen von Person {n} (0, wenn keins)",
   "pb.f.auszP": "ausgezahlter Betrag von Person {n} (im Check steht nur der Betrag brutto: {wert})",
   "pb.f.bruttoges": "gesetzliche Rente brutto von Person {n}, ohne Betriebs- oder Privatrente (steht im Rentenbescheid)",
+  "pb.f.nettoges": "ausgezahlte gesetzliche Rente von Person {n}, ohne Betriebs- oder Privatrente",
   "pb.ug.einkwg": "Einkommen von Person {n}: Im Check steht dazu nichts. Gibt es eins, bitte als eigene Zeile eintragen",
   "pb.frage.kind": "Reichen Unterhalt oder Lohn und Kindergeld für ein Kind schon aus? Dann rechnet das Jobcenter dieses Kind nicht mit. Regelbedarf und Miete sind im Bescheid dann zu Recht niedriger. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.eigentum": "Du wohnst laut Check im Eigentum. Das Amt erkennt meist nur einen Teil der Kosten an, die Tilgung des Kredits meist nicht. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",

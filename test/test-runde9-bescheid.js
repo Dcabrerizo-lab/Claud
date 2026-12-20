@@ -304,11 +304,12 @@ async function vierte() {
   const N = ` ${dat.slice(0, 4)}${profi ? ' Profi' : ' privat'}`, M = { miete: 700, heizkosten: 100 }, nach = Object.assign(() => {}, { roh: true }), deckel = RB.alleinstehend / 2;
   const frei = (x) => Math.min(deckel, x <= 100 ? x : 100 + 0.3 * (x - 100)), zelle = (s, i, v) => { const el = s.$('wg-mitglieder').children[i].querySelector('input'); el.value = String(v); K.fire(s, el, 'input'); };
   const erg = (s, p) => { if (s.$(p + '-ungepr-ok')) { s.$(p + '-ungepr-ok').checked = true; K.fire(s, s.$(p + '-ungepr-ok'), 'change'); } s.$(p + '-wid-mach').click(); const t = K.sichtbar(s.$(p + '-erg')), g = s.$(p + '-wid-text').value.split('\n').filter((z) => /^\d\. /.test(z)); return { t, g, ok: !g.length && !/zu wenig|fehlen noch/.test(t) && (profi ? /Alles passt/.test(t) : /stimmt mit der allgemeinen/.test(t)), fund: profi ? g.length > 0 : /weicht/.test(t), fehlt: /fehlen noch/.test(t) }; };
-  for (const [gb, gn, zb, zn] of [[600, 525.9, 205, 180], [500, 438.25, 800, 665.81], [400, 350.6, 700, 587]]) {
-    const C = Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: gb + zb, ek1Netto: r2(gn + zn), zusatzRente: zn, grundrente33: true }, M), name = `${gb} + ${zb} € brutto`;
+  for (const [gb, gn, zb, zn, ohneNetto] of [[600, 525.9, 205, 180], [500, 438.25, 800, 665.81], [400, 350.6, 700, 587], [600, 525.9, 205, 180, true], [500, 438.25, 800, 665.81, true]]) {
+    const C = Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: gb + zb, ek1Netto: ohneNetto ? '' : r2(gn + zn), zusatzRente: zn, grundrente33: true }, M), name = `${gb} + ${zb} € brutto${ohneNetto ? ', Netto im Check leer' : ''}`;
     for (const mehr of [0, r2(frei(zn))]) { // Gegenprobe: Freibetrag für die Zusatzrente fehlt im Bescheid
       const eink = r2(gn - Math.min(gn, frei(gb)) + zn - frei(zn)); if (eink + mehr >= RB.alleinstehend + 700) continue;
-      const a = await app(C, 'ga', { regel: RB.alleinstehend, gm: 600, heiz: 100, eink: r2(eink + mehr) }, nach), s = a.s, vor = erg(s, 'ga'), da = s.$('ga-rente1').value === String(r2(gn)) && s.$('ga-zus1').value === String(zn) && s.$('ga-brutto1').value === '';
+      const a = await app(C, 'ga', { regel: RB.alleinstehend, gm: 600, heiz: 100, eink: r2(eink + mehr) }, nach), s = a.s, vor = erg(s, 'ga'), da = s.$('ga-rente1').value === (ohneNetto ? '' : String(r2(gn))) && s.$('ga-zus1').value === String(zn) && s.$('ga-brutto1').value === '';
+      if (ohneNetto) { s.$('ga-rente1').value = String(gn); K.fire(s, s.$('ga-rente1'), 'input'); }
       s.$('ga-brutto1').value = String(gb); K.fire(s, s.$('ga-brutto1'), 'input'); const e = erg(s, 'ga');
       ck(`[r9-zusatzrente] ${mehr ? 'Gegenprobe ' : ''}Sozialamt${N}: ${name} → Renten getrennt, Brutto erfragt, ${mehr ? 'fehlender Freibetrag wird gefunden' : 'kein Grund'}`, da && vor.fehlt && !vor.g.length && (mehr ? e.fund : e.ok), [da, s.$('ga-rente1').value, s.$('ga-zus1').value, vor.t.slice(0, 200), e.t.slice(0, 260), e.g]); s.w.close();
     }
