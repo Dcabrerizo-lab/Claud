@@ -395,10 +395,33 @@ async function offen(profi) {
         const soll = (RB.alleinstehend + RB.kind0 + RB.kind).toLocaleString('de-DE', { minimumFractionDigits: 2 });
         ck(`[r9-uvg] jc${J2}: ein Kind fehlt im Regelbedarf → sicher, mit dem richtigen Regelbedarf aller Altersstufen`, a.txt('bs-erg').includes(soll) && (!profi || a.gruende('bs').some((x) => x.includes(soll))), [soll, a.txt('bs-erg').slice(0, 300)]);
       }
+      if (p !== 'wg') { // Einträge je Kind: Teil-Unterhalt, Waisenrente, nur ein Kind eingetragen – der Rest bleibt offen, kein Grund
+        const u17 = R.uvgSatz(j + 0.05).bis17, rows = (s) => [...s.$(p === 'bs' ? 'bs-personen' : 'kz-kinder').children].filter((tr) => p === 'kz' || tr.dataset.rolle === 'kind');
+        const bad = [], blind = [];
+        for (const [name, check, alter, je, ein] of [
+          ['2 Kinder, je 50 € Unterhalt', { kids: 2, kidsU6: 2, unterhalt: 100, unterhaltFehlt: true }, [2, 4], [u5, u5], [50, 50]],
+          ['Waisenrente 150 €', { waisen: 150, unterhaltFehlt: true }, [3], [u5], [150]],
+          ['Kinder 2 und 15, nur das kleine eingetragen', { kids: 2, kidsU6: 1, kids14: 1, unterhaltFehlt: true }, [2, 15], [u5, u17], [u5, '']],
+          ['Kinder 2 und 12, nur das kleine eingetragen', { kids: 2, kidsU6: 1, kinder12: true, unterhaltFehlt: true }, [2, 12], [u5, u17], [u5, '']]]) {
+          for (const zuviel of [0, 600]) {
+            const s = await app(iso, { profi }); s.w.__solo.set(Object.assign({}, AE, check)); const summe = je.reduce((a, x) => a + x, 0), n = alter.length;
+            const mehr = r2(0.36 * RB.alleinstehend), regel = alter.reduce((a, x) => a + (x < 6 ? RB.kind0 : x < 14 ? RB.kind : RB.kind14), RB.alleinstehend);
+            const k = KZ.rechne({ eltern: [{ brutto: 1500, netto: 1150 }], kinder: alter.map((a, i) => ({ alter: a, unterhalt: je[i] })), wohnkosten: 850, datum: dat }, R);
+            s.lies(brief(p, dat, { werte: p === 'bs' ? { regel, ae: mehr, gm: 750, heiz: 100, eink: r2(1150 - frei + summe + zuviel), kg: n * kg } : { kiz: zuviel ? 1 : k.kiz, wohn: 850, bedarf: k.bedarf, eink: k.einkEltern } })); s.ok(p);
+            rows(s).forEach((tr, i) => { const el = tr.querySelectorAll('input'), b = el[p === 'bs' ? 3 : 1]; el[0].value = String(alter[i]); b.value = String(ein[i]); K.fire(s, el[0], 'input'); K.fire(s, b, 'input'); });
+            if (s.$(p + '-ungepr-ok')) { s.$(p + '-ungepr-ok').checked = true; K.fire(s, s.$(p + '-ungepr-ok'), 'change'); }
+            const e = s.txt(p + '-erg'), g = s.gruende(p);
+            if (!zuviel && (g.length || /zu wenig|fehlen noch/.test(e) || !UF.test(e))) bad.push([name, g, e.slice(0, 200)]);
+            if (zuviel && (/fehlen noch/.test(e) || !(profi ? g.length : /weicht/.test(e)))) blind.push([name, e.slice(0, 200)]);
+          }
+        }
+        ck(`[r9-uvg] ${TAGE[p]}${J2}: Teilbeträge beim Kind eingetragen (Unterhalt, Waisenrente, nur ein Kind) → Rest bleibt offen, kein Grund`, bad.length === 0, bad);
+        ck(`[r9-uvg] Gegenprobe ${TAGE[p]}${J2}: großer Fehler wird auch dann gefunden`, blind.length === 0, blind);
+      }
       if (p === 'wg') continue;
       const w = await lauf(p, { unterhaltFehlt: true, uvgWechsel: true }, { w: true }), ohne = await lauf(p, { unterhaltFehlt: true, uvgWechsel: true }, { w: true, ohneAE: true }), normal = await lauf(p, { unterhalt: 450 }, { w: true, u: p === 'bs' ? 450 : 0 });
       ck(`[r9-wechsel] ${TAGE[p]}${J2}: halber Mehrbedarf im Wechselmodell → kein Grund, dafür die Frage`, !w.g.length && !geld(w.erg).sicher && WF.test(w.erg) && !UF.test(w.erg), [w.g, w.erg.slice(0, 250)]);
-      ck(`[r9-wechsel] Gegenproben ${TAGE[p]}${J2}: ganz ohne Mehrbedarf und ohne Wechselmodell bleibt es eine sichere Abweichung`, zeigt(ohne) && (!profi || ohne.g.length > 0) && zeigt(normal) && !WF.test(normal.erg), [ohne.erg.slice(0, 200), ohne.g, normal.erg.slice(0, 200)]);
+      ck(`[r9-wechsel] Gegenproben ${TAGE[p]}${J2}: ganz ohne Mehrbedarf bleibt es eine sichere Abweichung; genau der halbe ohne Angabe im Check → Frage, kein Grund`, zeigt(ohne) && (!profi || ohne.g.length > 0) && !normal.g.length && WF.test(normal.erg) && !/zu wenig/.test(normal.erg), [ohne.erg.slice(0, 200), ohne.g, normal.erg.slice(0, 200)]);
       if (p === 'bs') { const t = await lauf(p, { unterhaltFehlt: true, uvgWechsel: true }, { w: true, regel: 0.5 }); ck(`[r9-wechsel] jc${J2}: Kind nur anteilig im Regelbedarf → kein Grund`, !t.g.length && WF.test(t.erg), [t.g, t.erg.slice(0, 200)]); }
     }
   }

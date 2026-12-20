@@ -88,7 +88,7 @@ const BescheidSGB2 = (function () {
     // 3.3.2009, B 4 AS 50/07 R), Kinder nur anteilig in der Bedarfsgemeinschaft (Abschlussrunde 9, Fund 2). Test [r9-wechsel]
     // Regelbedarfe (§ 20 SGB II)
     let regel = 0; const regelTeile = [];
-    for (const p of ps) { if (p.rolle !== 'erw' && +p.alter >= 25) continue; const r = regelbedarfPerson(p, erw.length, R); regel += e.wechselHalb && minderj.includes(p) ? r.betrag / 2 : r.betrag; regelTeile.push(r); }
+    for (const p of ps) { if (p.rolle !== 'erw' && +p.alter >= 25) continue; const r = regelbedarfPerson(p, erw.length, R); regel += e.wechselHalb === true && minderj.includes(p) ? r.betrag / 2 : r.betrag; regelTeile.push(r); }
 
     // Mehrbedarf Alleinerziehende (§ 21 Abs. 3): 36 % bei einem Kind unter 7 oder 2–3 Kindern unter 16, sonst 12 % je Kind, höchstens 60 %
     let mehrAE = 0;
@@ -189,6 +189,7 @@ const BescheidSGB2 = (function () {
     // wenn der Regelbedarf aus dem Bescheid eingetragen ist (Bescheid mit Bedarfen, aber ohne diesen Mehrbedarf); Einkommen und Kindergeld
     // nur, wenn eingetragen.
     const leerB = (v) => v == null || v === '', bedarfDa = !leerB(b.regel);
+    // 'ae': nur der Mehrbedarf zur Hälfte (Bescheid mit genau halbem Mehrbedarf, keine Angabe im Check)
     const mind = e.wechselHalb ? 'mindestens ' : '';
     const mb = (v) => (leerB(v) ? (bedarfDa ? 0 : null) : v);
     add('regel', 'Regelbedarfe', regel, b.regel, 'bedarf', '§ 20 SGB II, Regelbedarfsstufen', `Für die Bedarfsgemeinschaft ergeben sich Regelbedarfe von ${mind}${eur(regel)} (Stufen ${regelTeile.map((r) => r.stufe).join(', ')}). Im Bescheid sind nur ${eur(z(b.regel))} angesetzt.`);

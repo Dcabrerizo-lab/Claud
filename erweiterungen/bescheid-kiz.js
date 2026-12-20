@@ -57,7 +57,7 @@ const BescheidKiZ = (function () {
     // Minijob-Grenze nach dem Bemessungszeitraum (siehe minijobSpanne): gerechnet wird mit der kleineren Grenze (kleinerer Kinderzuschlag),
     // kizBis ist das Ergebnis mit der größeren Grenze
     const mjS = minijobSpanne(f, R), minijob = mjS.von;
-    const jeKindMit = (mj) => kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - mj); return c2(Math.max(0, R.kiz.max - R.kiz.anrechnung * anr) / (f.wechselHalb ? 2 : 1)); }); // ggf. nur anteilig (DA-KiZ C.3.1.1 Abs. 2)
+    const jeKindMit = (mj) => kinder.map((k) => { const anr = z(k.unterhalt) + Math.max(0, z(k.eigenes) - mj); return c2(Math.max(0, R.kiz.max - R.kiz.anrechnung * anr) / (f.wechselHalb === true ? 2 : 1)); }); // ggf. nur anteilig (DA-KiZ C.3.1.1 Abs. 2)
     const jeKind = jeKindMit(minijob);
     const summeKinder = c2(jeKind.reduce((s, x) => s + x, 0));
     const kiz = c2(Math.max(0, summeKinder - minderung));
