@@ -328,7 +328,7 @@ const BescheidSGB2 = (function () {
     const frage = (n) => ({ stand: 'frage', naechste: n }), pruefen = (g) => ({ stand: 'pruefen', grund: g });
     if (!(String(e.datum || '') >= MF_AB)) return pruefen('alt'); // vorher galt das 1,5-Fache nicht; ohne Datum ebenso
     if (!a.aus) return frage('aus');
-    if (a.aus !== 'nein') return pruefen('aus');
+    if (a.aus !== 'nein') return pruefen(a.aus === 'weiss' ? 'weiss' : 'aus');
     if (!a.jahr) return frage('jahr');
     const g = +a.grenze > 0 ? +a.grenze : 0;
     if (a.jahr !== 'ja') {
@@ -343,11 +343,26 @@ const BescheidSGB2 = (function () {
     if (!(betrag > TOL)) return pruefen('deckel');
     return { stand: 'sicher', grund: a.jahr === 'ja' ? 'jahr' : a.brief === 'kurz' ? 'frueh' : 'ohne', betrag, soll, bisZu: !g };
   }
+  // Wie viel mehr Geld bringt die höhere Miete wirklich? r: Prüfung des Bescheids, weit: dieselbe Prüfung mit der höheren Miete, kap: offenes Einkommen im
+  // Monat. Ist das Einkommen hoch oder zahlt das Amt schon mehr, als seine Posten ergeben, fehlt weniger oder nichts (Prüfung PR #415, E2/E3)
+  function mietDeckel(m, r, weit, kap) {
+    if (!m || m.stand !== 'sicher') return m;
+    const zp = r.posten.find((p) => p.key === 'zahlbetrag'), wz = weit.posten.find((p) => p.key === 'zahlbetrag'), rechnung = c2(weit.erwartet.zahlbetrag - r.erwartet.zahlbetrag);
+    let mehr;
+    if (!zp) mehr = kap > 0 ? Math.min(rechnung, c2(weit.erwartet.zahlbetrag - kap)) : rechnung;
+    else {
+      mehr = c2((weit.zuWenigImMonat || 0) - (r.zuWenigImMonat || 0));
+      // Zahlbetrag passt genau zur Rechnung (auch mit Sofortzuschlag): Es fehlt der Unterschied beider Rechnungen
+      if (zp.wirkung === 'passt' && r.zahlbetrag && Math.abs(r.zahlbetrag.diff) <= TOL && wz && !wz.frageRs) mehr = Math.max(mehr, rechnung);
+    }
+    if (mehr >= m.betrag - 0.005) return m;
+    return mehr > TOL ? Object.assign({}, m, { betrag: mehr, anspruch: true }) : { stand: 'pruefen', grund: 'anspruch' };
+  }
   // Satz für das Schreiben an das Amt
   function mietSatz(m, an, sa) {
     const P = sa ? { jahr: '§ 35 Abs. 1 Satz 2, 3 und 7 SGB XII', mit: '§ 35 Abs. 2 Satz 2 SGB XII', sechs: '§ 35 Abs. 3 Satz 2 SGB XII', frueh: '§ 35 Abs. 3 Satz 2 SGB XII' }
       : { jahr: '§ 22 Abs. 1 Satz 2, 3 und 6 SGB II', mit: '§ 22 Abs. 1a Satz 2 SGB II', sechs: '§ 22 Abs. 1 Satz 9 SGB II', frueh: '§ 22 Abs. 1 Satz 9 und 10 SGB II' };
-    const ende = ` Anerkannt sind ${eur(an)} Miete ohne Heizung. Es fehlen ${m.bisZu ? 'bis zu ' : ''}${eur(m.betrag)} im Monat.`;
+    const ende = ` Anerkannt sind ${eur(an)} Miete ohne Heizung. ${m.anspruch ? 'Beim Zahlbetrag fehlen dadurch' : 'Es fehlen'} ${m.bisZu ? 'bis zu ' : ''}${eur(m.betrag)} im Monat${m.grund === 'jahr' ? ' bis zum Ende der Karenzzeit' : ''}.`;
     if (m.grund === 'jahr') return `Die Karenzzeit von einem Jahr läuft noch. Die Aufwendungen für die Unterkunft sind in tatsächlicher Höhe anzuerkennen, höchstens bis zum Eineinhalbfachen der abstrakt angemessenen Aufwendungen (${P.jahr}).` + ende;
     if (m.grund === 'ohne') return `Vor der Absenkung wurde mir nicht mitgeteilt, dass und in welcher Höhe meine Aufwendungen für die Unterkunft als unangemessen gelten (${P.mit}). Eine Senkung war mir deshalb nicht möglich. Die Aufwendungen sind in der Regel weiter anzuerkennen (${P.sechs}).` + ende;
     return `Seit der Mitteilung, dass meine Aufwendungen für die Unterkunft zu hoch sind, waren bei der Absenkung weniger als sechs Monate vergangen. Die Aufwendungen sind in der Regel bis zu sechs Monate weiter anzuerkennen (${P.frueh}).${sa ? '' : ' Die Karenzzeit zählt dabei nicht mit.'}` + ende;
@@ -355,6 +370,8 @@ const BescheidSGB2 = (function () {
   const MF_FRAGE = {
     alt: 'Für Bescheide vor Juli 2026 galten andere Regeln zur Miete. Bitte mit der Beratung klären.',
     aus: 'In diesem Fall darf das Amt manchmal sofort weniger Miete anerkennen. Bitte im Einzelfall prüfen (Umzug ohne Zusicherung, Anteil anderer Personen, Quadratmeter-Grenze, besondere Wohnformen).',
+    weiss: 'Bitte zuerst die erste Frage klären: Umzug, weitere Personen in der Wohnung und Quadratmeter-Grenze ändern die Antwort.',
+    anspruch: 'Es ist nicht sicher, dass durch die Kürzung Geld fehlt: Das Einkommen ist hoch, eine Angabe ist noch offen oder das Amt zahlt schon mehr, als seine Posten ergeben. Bitte im Einzelfall prüfen.',
     brief: 'Gab es vor der Kürzung eine Mitteilung, dass die Miete zu hoch ist? Suche nach „Kosten der Unterkunft“ und „angemessen“ in Briefen und früheren Bescheiden oder frage das Amt.',
     lang: 'Die Kürzung kann erlaubt sein. Ausnahmen prüfen: Krankheit, Pflege, Kinder, Todesfall im Haushalt, Umzug lohnt sich nicht, gesucht und nichts gefunden, Haushalt kleiner geworden, Grenze falsch berechnet.',
     grenze: 'Im ersten Jahr zahlt das Amt die ganze Miete, aber höchstens das 1,5-Fache der Grenze. Frage das Amt nach der Grenze, die es für angemessen hält.',
@@ -363,18 +380,18 @@ const BescheidSGB2 = (function () {
   // Ergebnis der Prüfung mit den Antworten verbinden (nur Beratungsansicht): sicher → eigener Posten mit Grund, sonst genauere Frage
   function mitMietFrage(res, m, e) {
     if (!m || m.stand === 'frage') return res;
-    const norm = e.sa ? '§§ 35, 42a SGB XII' : '§ 22 SGB II', i = res.posten.findIndex((p) => (p.key === 'kdu' || p.key === 'unterkunft') && p.wirkung === 'pruefen'); if (i < 0) return res;
+    const norm = e.sa ? '§§ 35, 42a SGB XII' : '§ 22 SGB II', i = res.posten.findIndex((p) => p.key === 'kdu' && p.wirkung === 'pruefen'); if (i < 0) return res;
     const alt = res.posten[i], posten = res.posten.slice();
     if (m.stand === 'pruefen') posten[i] = Object.assign({}, alt, { fragen: [MF_FRAGE[m.grund]] });
     else {
       const neu = [{ key: 'mietfrage', name: 'Miete ohne Heizung', erwartet: m.soll, bescheid: c2(z(e.anerkannt)), diff: m.betrag, wirkung: 'zuWenig', recht: norm, grund: mietSatz(m, z(e.anerkannt), e.sa), fragen: null }];
       // Heizkosten bleiben eine Frage (keine Karenzzeit, Einzelfall)
-      if (alt.key === 'kdu' && e.heizIst != null && e.heizAn != null && c2(e.heizIst - e.heizAn) > TOL) teilPosten(neu, [{ key: 'heizung', name: 'Heizkosten', eigen: c2(+e.heizIst), bescheid: c2(+e.heizAn) }], norm, KDU_FRAGEN(norm).slice(2), false);
+      if (e.heizIst != null && e.heizAn != null && c2(e.heizIst - e.heizAn) > TOL) teilPosten(neu, [{ key: 'heizung', name: 'Heizkosten', eigen: c2(+e.heizIst), bescheid: c2(+e.heizAn) }], norm, KDU_FRAGEN(norm).slice(2), false);
       posten.splice(i, 1, ...neu);
     }
     return Object.assign({}, res, { posten, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)), zuWenigImMonat: c2((res.zuWenigImMonat || 0) + (m.betrag || 0)) });
   }
 
-  return { pruefe, mietFrage, mitMietFrage, mietSatz, MF_FRAGE, regelbedarfPerson, eur, teilVergleich, teileText, teilPosten, KDU_FRAGEN };
+  return { pruefe, mietFrage, mitMietFrage, mietDeckel, mietSatz, MF_FRAGE, regelbedarfPerson, eur, teilVergleich, teileText, teilPosten, KDU_FRAGEN };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidSGB2;

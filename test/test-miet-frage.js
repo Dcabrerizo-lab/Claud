@@ -24,6 +24,7 @@ for (const [was, a, e, soll] of [
   ['Jahr unklar, keine Mitteilung, Grenze bekannt', { aus: 'nein', jahr: 'weiss', brief: 'nein', grenze: '475' }, {}, { stand: 'sicher', grund: 'ohne', betrag: 175, soll: 650, bisZu: false }],
   ['Mitteilung unter 6 Monaten', { aus: 'nein', jahr: 'nein', brief: 'kurz', grenze: '475' }, {}, { stand: 'sicher', grund: 'frueh', betrag: 175, soll: 650, bisZu: false }],
   ['Mitteilung 6 Monate oder länger', { aus: 'nein', jahr: 'nein', brief: 'lang' }, {}, { stand: 'pruefen', grund: 'lang' }],
+  ['erste Frage unklar: eigener Text', { aus: 'weiss' }, {}, { stand: 'pruefen', grund: 'weiss' }],
   ['Mitteilung unbekannt', { aus: 'nein', jahr: 'nein', brief: 'weiss' }, {}, { stand: 'pruefen', grund: 'brief' }],
   ['Betrag höchstens der Unterschied der Summe', { aus: 'nein', jahr: 'ja', grenze: '475' }, { gesamtDiff: 100 }, { stand: 'sicher', grund: 'jahr', betrag: 100, soll: 650, bisZu: false }]
 ]) { const x = f(a, e); ck(was, J(x) === J(soll), x); }
@@ -73,7 +74,36 @@ const CJ = { miete: 735, heizkosten: 85, ek1Art: 'ohne' }, CS = { miete: 735, he
     v.s.w.close();
   }
   { const a = await app(true, 'bs', JC(70), CJ); for (const id of ['aus-nein', 'jahr-nein', 'brief-kurz', 'grenze-weiss']) a.k('bs-mf-' + id); const g = a.wid();
-    ck('Miete und Heizung gekürzt: Miete sicher „bis zu“, Heizkosten bleiben eine eigene Zeile', g.length === 2 && /bis zu 175,00 €/.test(g[0]) && /sechs Monate/.test(g[0]) && /Heizkosten/.test(g[1]) && /70,00/.test(g[1]) && /Vermutlich 175,00 €/.test(a.erg()), [g, a.erg().slice(0, 300)]); a.s.w.close(); }
+    ck('Miete und Heizung gekürzt: Miete sicher „bis zu“, Heizkosten bleiben eine eigene Zeile', g.length === 2 && /bis zu 175,00 €/.test(g[0]) && /sechs Monate/.test(g[0]) && /Heizkosten/.test(g[1]) && /70,00/.test(g[1]) && /Vermutlich bis zu 175,00 €/.test(a.erg()), [g, a.erg().slice(0, 300)]); a.s.w.close(); }
+  // ---------- Prüfung PR #415: Die Miet-Frage darf keinen Vorbehalt aufheben und nie mehr nennen, als beim Zahlbetrag wirklich fehlt ----------
+  const zahlJC = (zahl, o = {}) => { const reg = o.regel || rb; return `Jobcenter Musterstadt\nBG-Nummer: 73514//0012345\nDatum: 20.11.2026\nBewilligungsbescheid über Leistungen zur Sicherung des Lebensunterhalts nach dem SGB II\nRegelbedarf ${eu(reg)}\nKosten der Unterkunft in Höhe von 475,00 EUR zuzüglich ${eu(o.heiz || 85)} EUR Heizkosten (insgesamt ${eu(475 + (o.heiz || 85))} EUR)\nGesamtbedarf ${eu(reg + 475 + (o.heiz || 85))}\n${o.eink ? `anzurechnendes Einkommen ${eu(o.eink)}\n` : ''}Zahlbetrag ${eu(zahl)}\n`; };
+  const zahlSA = (eink, zahl) => SA.replace('620,00', eu(eink)).replace(/Zahlbetrag .*/, 'Zahlbetrag ' + eu(zahl)), rente = (x) => Object.assign({}, CS, { ek1Brutto: x + 150, ek1Netto: x });
+  const voll = rb + 735, gek = rb + 560, part = R.RULES.regelbedarf.partner;
+  // [Name, Teil, Text, Check, Betrag in der Überschrift (0 = kein sicherer Betrag), Felder von Hand, keine Fragen]
+  for (const [was, p, text, c, soll, hand, ohneFragen] of [
+    ['Wohneigentum Jobcenter', 'bs', JC(85), { ...CJ, wohnart: 'eigentum' }, 0, {}, 1], ['Wohneigentum Sozialamt', 'ga', SA, { ...CS, wohnart: 'eigentum' }, 0, {}, 1],
+    ['Verwandte in der Wohnung', 'bs', JC(85), { ...CJ, hhAndere: 'verwandte' }, 0, {}, 1], ['Zahlbetrag enthält schon die volle Miete', 'bs', zahlJC(voll), CJ, 0],
+    ['Paar, nur ein Partner im Bescheid', 'bs', zahlJC(part + 560, { regel: part }), { ...CJ, adults: 2 }, 0, {}, 1],
+    ['Rente höher als der Bedarf mit voller Miete', 'ga', zahlSA(voll + 2, 0), rente(voll + 2), 0], ['dasselbe, Feld Zahlbetrag leer', 'ga', zahlSA(voll + 2, 0), rente(voll + 2), 0, { 'ga-b-zahl': '' }],
+    ['Rente knapp darunter: nur der Rest', 'ga', zahlSA(voll - 98, 0), rente(voll - 98), 98], ['Feld Zahlbetrag leer, Anspruch da', 'ga', SA, CS, 175, { 'ga-b-zahl': '' }],
+    ['Lohn deckt den Bedarf', 'bs', zahlJC(0, { eink: 1302 }), { ...CJ, ek1Art: 'lohn', ek1Brutto: 2300, ek1Netto: 1650 }, 0],
+    ['Amt zahlt 100 € mehr, als seine Posten ergeben', 'bs', zahlJC(gek + 100), CJ, 75], ['Zahlbetrag noch 100 € zu niedrig', 'bs', zahlJC(gek - 100), CJ, 275],
+    ['Gesamtfeld leer, Teile 475 + 70', 'bs', zahlJC(gek - 15, { heiz: 70 }), CJ, 175, { 'bs-b-kdu': '' }], ['Gesamtfeld leer, Heizung im Bescheid 100 € höher', 'ga', SA.replace(/Zahlbetrag .*/, 'Zahlbetrag ' + eu(gek + 100 - 620)), CS, 75, { 'ga-b-kdu': '', 'ga-b-heiz': '185' }]
+  ]) {
+    const a = await app(true, p, text, c); for (const [id, v] of Object.entries(hand || {})) a.tipp(id, v);
+    ck(`${was}: ${ohneFragen ? 'keine' : 'mit'} Fragen`, !a.s.$(p + '-mf') === !!ohneFragen, a.erg().slice(0, 300));
+    if (!ohneFragen) { for (const id of ['aus-nein', 'jahr-nein', 'brief-nein']) a.k(p + '-mf-' + id); a.tipp(p + '-mf-grenze', '475'); }
+    const g = a.wid(), m = g.filter((x) => /nicht mitgeteilt/.test(x)), kopf = (a.erg().match(/Vermutlich [\d.,]+ €/) || [''])[0];
+    ck(`${was}: ${soll ? eu(soll) + ' €' : 'kein sicherer Betrag, kein Grund im Schreiben'}`, kopf === (soll ? `Vermutlich ${eu(soll)} €` : '') && m.length === (soll ? 1 : 0) && (!soll || soll > 175 || m[0].includes(eu(soll) + ' €')), [kopf, g, a.erg().slice(0, 300)]);
+    ck(`${was}: keine Skriptfehler`, !a.s.errors.length, a.s.errors); a.s.w.close();
+  }
+  { // Bedienung: unbrauchbare Grenze, anderes Datum von Hand, Klick und Tab beim Verlassen des Felds
+    const a = await app(true, 'bs', JC(85), CJ), { s, k } = a, D = s.w.document, pd = (t) => D.dispatchEvent(new s.w.Event(t, { bubbles: true })); for (const id of ['aus-nein', 'jahr-ja']) k('bs-mf-' + id);
+    a.tipp('bs-mf-grenze', '475'); ck('Karenzzeit: Satz nennt das Ende', /bis zum Ende der Karenzzeit/.test(a.wid()[0] || ''), a.wid());
+    a.tipp('bs-mf-grenze', '20'); ck('Grenze 20 → alter Betrag gilt nicht mehr, Hinweis', !/zu wenig/.test(a.erg()) && /Betrag ist zu klein/.test(a.erg()), a.erg().slice(0, 600));
+    const alt = s.$('bs-mf-grenze'); alt.value = '400'; pd('pointerdown'); K.fire(s, alt, 'change'); ck('Klick beim Verlassen: Knöpfe bleiben stehen, bis der Klick fertig ist', s.$('bs-mf-grenze') === alt); pd('pointerup'); await K.warte(60); ck('… danach neu gezeichnet', s.$('bs-mf-grenze') !== alt && /Vermutlich 125,00 €/.test(a.erg()));
+    const t = s.$('bs-mf-grenze'); t.focus(); t.value = '420'; t.dispatchEvent(new s.w.KeyboardEvent('keydown', { key: 'Tab', bubbles: true })); K.fire(s, t, 'change'); s.$('bs-mf-grenze-weiss').focus(); await K.warte(20); ck('Tab: Fokus bleibt auf dem nächsten Knopf', D.activeElement && D.activeElement.id === 'bs-mf-grenze-weiss' && /Vermutlich 155,00 €/.test(a.erg()), D.activeElement && D.activeElement.id);
+    a.tipp('bs-datum', '2026-10-05'); ck('anderes Datum von Hand → Antworten weg', s.$('bs-mf-aus-nein').getAttribute('aria-pressed') === 'false' && !/zu wenig/.test(a.erg())); s.w.close(); }
   { const a = await app(true, 'bs', JC(85), { miete: 560, heizkosten: 85, ek1Art: 'ohne' }); ck('Miete voll anerkannt → keine Fragen', !a.s.$('bs-mf')); a.s.w.close(); }
   { const a = await app(true, 'bs', JC(85).replace('20.11.2026', '20.06.2026'), CJ); ck('Bescheid vor Juli 2026 → keine Fragen, Hinweis auf andere Regeln', !a.s.$('bs-mf') && /vor Juli 2026/.test(a.erg()), a.erg().slice(0, 500)); a.s.w.close(); }
   console.log(rot ? `${rot} von ${n} Prüfungen [miet-frage] fehlgeschlagen` : `OK [miet-frage]: ${n} Prüfungen`); process.exit(rot ? 1 : 0);
