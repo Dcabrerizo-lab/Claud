@@ -6140,6 +6140,25 @@
    "stufe": 1
   },
   {
+   "id": "bf-miet-frage",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Miet-Frage beim Bescheid von Jobcenter und Sozialamt: Nur mit „Nichts davon“ und passenden Antworten wird die gekürzte Miete „zu deinen Lasten“, höchstens bis zum 1,5-Fachen der Grenze; unbekannte Grenze im ersten Jahr, Bescheide vor Juli 2026 und „weiß ich nicht“ bleiben „bitte prüfen“; Ratsuchende sehen keine Bewertung, Antworten stehen in der Liste für die Beratung und gelten nur für diesen Bescheid",
+   "herkunft": "Entscheidung David und Rechtsprüfung 20.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-miet-frage.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "ko-r8b",
    "bereich": "Pflege",
    "pruefung": "Kontoauszug: ohne Hinweis nur, was sicher ein Betrag für genau einen Monat ist; Abrechnung, Rechnung, Rückstand, mehrere Monate, Teilmonat, Sonderzahlung, abgeschnittenes Foto, nur der Absender → unklar oder Hinweis; Gegenproben ohne Hinweis",
