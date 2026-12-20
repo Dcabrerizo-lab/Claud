@@ -496,7 +496,7 @@ const BriefLesen = (function () {
     fk: {
       'kz-b-bedarf': [[/Bedarf der Eltern|elterliche[rn]? Bedarf|Gesamtbedarf der Eltern/i], { vor: [/gesamte[rn]? Bedarf der Eltern|Gesamtbedarf der Eltern/i], ohne: [/Regelbedarf/i] }],
       // Brutto, Netto und Durchschnitt stehen vor dem angerechneten Betrag (dritte Runde, v2)
-      'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen|^(?:anrechenbare|anzurechnende|zu berücksichtigende)[sn]? Elterneinkommen[\s:·|.]*(?:monatlich|im Monat)?[\s:·|.]*\d/i], { ohne: [/^(?!.*(?:zu berücksichtig|bereinigt|anzurechn|angerechn)).*(?:brutto|netto|durchschnitt)/i, /Mindesteinkommen/i] }],
+      'kz-b-eink': [[/Einkommen der Eltern|elterliche[sn]? Einkommen|zu berücksichtigende[sn]? Einkommen/i], { ohne: [/^(?!.*(?:zu berücksichtig|bereinigt|anzurechn|angerechn)).*(?:brutto|netto|durchschnitt)/i, /Mindesteinkommen/i] }],
       'kz-b-kiz': [[/Kinderzuschlag.{0,30}(insgesamt|monatlich|gesamt|in Höhe)|Gesamtbetrag Kinderzuschlag|^(?:Monatlicher Gesamtkinderzuschlag|Auszuzahlender Kinderzuschlag|Gesamtauszahlungsbetrag monatlich)\b/i], { ohne: [/höchst|(?:je|pro|jedes) Kind/i] }],
       // Wohnkosten insgesamt geht vor dem „Anteil der Eltern an den Wohnkosten“ (Prüfung Musterbriefe 03.12.2026)
       'kz-wohn': [[/Wohnkosten|Kosten für Unterkunft|Miete und Heizung/i], { vor: [/Wohnkosten (?:insgesamt|gesamt)|gesamte[nr]? Wohnkosten|Wohnkosten der Familie/i], ohne: [/Anteil/i, /\bEltern\b/i, /\bAnt[a-zäöü]{1,3}l\b/i] }] // auch verlesen „Antcil der Eltern“ (Generator-Testsatz)
@@ -943,6 +943,12 @@ const BriefLesen = (function () {
         // Mehrere Zeiträume mit verschiedenen Beträgen: Die Prüfung sagt, dass sie nur den ersten vergleicht
         const alle = [...satz.matchAll(new RegExp('\\d\\s?\\.\\s?\\)? ?für den Zeitraum von .{4,70}? monatlich ' + EU, 'gi'))].map((x) => zahlAus(x[1]));
         if (alle.some((x) => x !== w)) out.zeitBetraege = [...new Set(alle)];
+      }
+      // „Anrechenbares Elterneinkommen 1.987,00 EUR“: nur wenn zwischen Bezeichnung und Betrag nichts steht („über dem Bedarf“, „(45 Prozent)“ sind andere
+      // Beträge); in den Zeilen vor zusammen(), das kurze Nachbarzeilen dazwischen setzt
+      if (out.felder['kz-b-eink'] == null) {
+        const i = z.findIndex((l) => /^\s*(?:anrechenbare|anzurechnende|zu berücksichtigende)[sn]? Elterneinkommen[\s:·|.]*(?:monatlich|im Monat)?[\s:·|.]*\d/i.test(l)), b = i < 0 ? [] : zeilenBetraege(z[i]);
+        if (b.length) { out.felder['kz-b-eink'] = b[0]; out.hk['kz-b-eink'] = z[i].trim(); const u = out.unsicher.indexOf('kz-b-eink'); if (u >= 0) out.unsicher.splice(u, 1); }
       }
     }
     // Foto, Kinderzuschlag (Generator-Testsatz 07.12.2026: quer oder schief gelesen standen alle Werte eine Zeile versetzt): Die Berechnung gilt nicht,

@@ -78,6 +78,7 @@ ok('[r9-kizbrief] Herkunft nennt den Zeitraum', /Oktober 2026 bis einschließlic
 const kbF = (satz) => kb(kbJa + satz).felder;
 for (const [was, satz, kiz, eink] of [
   ['Brutto des Elterneinkommens ist nicht das angerechnete', 'Der Kinderzuschlag beträgt monatlich 495,00 Euro.\nElterneinkommen aus Erwerbstätigkeit 3.000,00 EUR\nAnrechenbares Elterneinkommen 1.872,00 EUR', 495, 1872],
+  ['kurze Zeile hinter dem Elterneinkommen stört nicht', 'Der Kinderzuschlag beträgt monatlich 495,00 Euro.\nAnrechenbares Elterneinkommen 1.872,00 EUR\nRechtsbehelfsbelehrung', 495, 1872],
   ['Elterneinkommen über dem Bedarf wird nicht gelesen', 'Der Kinderzuschlag beträgt monatlich 405,00 Euro.\nElterneinkommen über dem Bedarf 421,00 EUR\nAnzurechnendes Elterneinkommen (45 Prozent) 189,45 EUR', 405, undefined],
   ['Nachzahlung ist nicht der Monatsbetrag', 'Gesamtauszahlungsbetrag 1.185,00 Euro\nDer laufende Kinderzuschlag beträgt ab Januar 2027 monatlich 395,00 Euro.', 395, undefined],
   ['nur Nachzahlung → leer', 'Gesamtauszahlungsbetrag 1.185,00 Euro', undefined, undefined],
