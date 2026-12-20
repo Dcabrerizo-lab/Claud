@@ -326,6 +326,8 @@
   "pb.f.bruttoP": "salariul brut al persoanei {n} (apare pe fluturașul de salariu)",
   "pb.f.einkP": "venitul persoanei {n} (0 dacă nu există)",
   "pb.f.auszP": "suma plătită persoanei {n} (în verificare apare doar suma brută: {wert})",
+  "pb.f.bruttoges": "pensia de stat brută a persoanei {n}, fără pensia ocupațională sau privată (apare în decizia de pensie)",
+  "pb.f.nettoges": "pensia de stat plătită persoanei {n}, fără pensia ocupațională sau privată",
   "pb.ug.einkwg": "Venitul persoanei {n}: în verificare nu apare nimic. Dacă există, introdu-l pe un rând separat",
   "pb.frage.kind": "Pensia de întreținere sau salariul, împreună cu alocația pentru copii (Kindergeld), ajung deja pentru un copil? Atunci Jobcenter nu include acest copil. Necesarul de bază și chiria din decizie sunt atunci mai mici pe bună dreptate. Un centru de consiliere poate verifica.",
   "pb.frage.eigentum": "Conform verificării, locuința este proprietatea ta. Autoritatea recunoaște de obicei doar o parte din costuri, iar rambursarea creditului de obicei nu. SoLo nu recalculează acest lucru. Un centru de consiliere poate verifica.",

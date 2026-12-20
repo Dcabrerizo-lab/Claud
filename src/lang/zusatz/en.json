@@ -326,6 +326,8 @@
   "pb.f.bruttoP": "gross wage of person {n} (shown on the payslip)",
   "pb.f.einkP": "income of person {n} (0 if none)",
   "pb.f.auszP": "amount paid out to person {n} (the check only has the gross amount: {wert})",
+  "pb.f.bruttoges": "gross statutory pension of person {n}, without company or private pension (see the pension notice)",
+  "pb.f.nettoges": "statutory pension paid out to person {n}, without company or private pension",
   "pb.ug.einkwg": "Income of person {n}: the check says nothing about it. If there is any, please enter it as a separate line",
   "pb.frage.kind": "Do maintenance or wages plus child benefit (Kindergeld) already cover a child's needs? Then the Jobcenter does not include this child. The standard need and rent in the decision are then rightly lower. An advice centre can check it.",
   "pb.frage.eigentum": "According to the check, you own your home. The office usually accepts only part of the costs, and usually not the loan repayment. SoLo does not recalculate that. An advice centre can check it.",

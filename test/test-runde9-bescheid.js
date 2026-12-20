@@ -165,7 +165,7 @@ async function zweite() {
     ['Minijob, Abzug 20 % gewählt, dann 1.500 €', L(500, 500), (1500 - wk) * 0.8, erst(abzug(0, 20), brutto(0, 1500))],
     ['Zwei Löhne einer Person, eine Pauschale', Object.assign({ ek1bArt: 'lohn', ek1bBetrag: 560 }, L(1100, 850)), (1800 - wk) * 0.8, brutto(1, 700)],
     ['Zwei Renten einer Person, eine Pauschale', Object.assign({ ek1Art: 'rente', ek1Brutto: 800, ek1Netto: 710, ek1bArt: 'rente', ek1bBetrag: 300 }, M), (1140 - 8.5) * 0.9, brutto(1, 340)],
-    ['Zusatzrente ohne Grundrenten-Freibetrag', Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 600, ek1Netto: 540, zusatzRente: 180, grundrente33: true }, M), (600 - 8.5) * 0.9 - 190]]) {
+    ['Zusatzrente ohne Grundrenten-Freibetrag', Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: 600, ek1Netto: 540, zusatzRente: 180, grundrente33: true }, M), (600 - 8.5) * 0.9 - 190, erst(brutto(0, 400), brutto(1, 200))]]) {
     const x = await app(check, 'wg', soll(eink, n), nach); ck(`[r9-wglohn] wg${N}: ${name}, richtiger Bescheid → kein Grund`, ruhig(x) && !/weicht/.test(x.erg), kurz(x));
   }
   for (const [name, check, eink, nach] of [['Minijob auf 1.500 € geändert, kein Abzug im Bescheid', L(538, 538), 1500, brutto(0, 1500)], ['Minijob, Abzug 20 % gewählt, dann 1.500 €, Pauschale fehlt', L(500, 500), 1200, erst(abzug(0, 20), brutto(0, 1500))], ['Selbstständig, 400 € zu viel', Object.assign({ ek1Art: 'selbst', ek1Brutto: 1000, ek1Netto: 900 }, M), 1400], ['Zwei Löhne, kein Abzug', Object.assign({ ek1bArt: 'lohn', ek1bBetrag: 560 }, L(1100, 850)), 1800, brutto(1, 700)]]) {
@@ -298,9 +298,32 @@ async function dritte() {
     const weg = s.$('bs-wid-text').hidden; s.$('bs-wid-mach').click(); ck(`[r9-alt] Jobcenter${N}: Stelle geändert → altes Schreiben weg, neues nennt die neue Stelle`, da && weg && /Jobcenter Musterstadt/.test(s.$('bs-wid-text').value), [da, weg]); s.w.close();
   }
 }
+// Vierte Runde: r9-zusatzrente (Rente mit Betriebs- oder Privatrente im Check, 33 Jahre Grundrentenzeiten): Im Check steht nur die Summe, der
+// Grundrenten-Freibetrag gilt nur für die gesetzliche Rente. Sollwerte von Hand: § 82a und § 82 Abs. 4 SGB XII, § 17a WoGG
+async function vierte() {
+  const N = ` ${dat.slice(0, 4)}${profi ? ' Profi' : ' privat'}`, M = { miete: 700, heizkosten: 100 }, nach = Object.assign(() => {}, { roh: true }), deckel = RB.alleinstehend / 2;
+  const frei = (x) => Math.min(deckel, x <= 100 ? x : 100 + 0.3 * (x - 100)), zelle = (s, i, v) => { const el = s.$('wg-mitglieder').children[i].querySelector('input'); el.value = String(v); K.fire(s, el, 'input'); };
+  const erg = (s, p) => { if (s.$(p + '-ungepr-ok')) { s.$(p + '-ungepr-ok').checked = true; K.fire(s, s.$(p + '-ungepr-ok'), 'change'); } s.$(p + '-wid-mach').click(); const t = K.sichtbar(s.$(p + '-erg')), g = s.$(p + '-wid-text').value.split('\n').filter((z) => /^\d\. /.test(z)); return { t, g, ok: !g.length && !/zu wenig|fehlen noch/.test(t) && (profi ? /Alles passt/.test(t) : /stimmt mit der allgemeinen/.test(t)), fund: profi ? g.length > 0 : /weicht/.test(t), fehlt: /fehlen noch/.test(t) }; };
+  for (const [gb, gn, zb, zn, ohneNetto] of [[600, 525.9, 205, 180], [500, 438.25, 800, 665.81], [400, 350.6, 700, 587], [600, 525.9, 205, 180, true], [500, 438.25, 800, 665.81, true]]) {
+    const C = Object.assign({ gebJahr: 1950, ek1Art: 'rente', ek1Brutto: gb + zb, ek1Netto: ohneNetto ? '' : r2(gn + zn), zusatzRente: zn, grundrente33: true }, M), name = `${gb} + ${zb} € brutto${ohneNetto ? ', Netto im Check leer' : ''}`;
+    for (const mehr of [0, r2(frei(zn))]) { // Gegenprobe: Freibetrag für die Zusatzrente fehlt im Bescheid
+      const eink = r2(gn - Math.min(gn, frei(gb)) + zn - frei(zn)); if (eink + mehr >= RB.alleinstehend + 700) continue;
+      const a = await app(C, 'ga', { regel: RB.alleinstehend, gm: 600, heiz: 100, eink: r2(eink + mehr) }, nach), s = a.s, vor = erg(s, 'ga'), da = s.$('ga-rente1').value === (ohneNetto ? '' : String(r2(gn))) && s.$('ga-zus1').value === String(zn) && s.$('ga-brutto1').value === '';
+      if (ohneNetto) { s.$('ga-rente1').value = String(gn); K.fire(s, s.$('ga-rente1'), 'input'); }
+      s.$('ga-brutto1').value = String(gb); K.fire(s, s.$('ga-brutto1'), 'input'); const e = erg(s, 'ga');
+      ck(`[r9-zusatzrente] ${mehr ? 'Gegenprobe ' : ''}Sozialamt${N}: ${name} → Renten getrennt, Brutto erfragt, ${mehr ? 'fehlender Freibetrag wird gefunden' : 'kein Grund'}`, da && vor.fehlt && !vor.g.length && (mehr ? e.fund : e.ok), [da, s.$('ga-rente1').value, s.$('ga-zus1').value, vor.t.slice(0, 200), e.t.slice(0, 260), e.g]); s.w.close();
+    }
+    for (const mehr of [0, r2(frei(gb))]) {
+      const y = r2((gb + zb - 8.5) * 0.9 - frei(gb) + mehr), m = r2(Math.min(600, R.wgCap(3, 1)) + R.wgHeiz(1)), roh = R.wgBetrag(1, m, y);
+      const a = await app(C, 'wg', { kalt: 600, miete: m, eink: y, wg: roh < R.wgMin(+dat.slice(0, 4)).sicher ? 0 : Math.round(roh), n: 1 }, nach), s = a.s, vor = erg(s, 'wg'); zelle(s, 0, gb); zelle(s, 1, zb); const e = erg(s, 'wg');
+      ck(`[r9-zusatzrente] ${mehr ? 'Gegenprobe ' : ''}Wohngeld${N}: ${name} → Brutto je Rente erfragt, ${mehr ? 'fehlender Freibetrag wird gefunden' : 'kein Grund'}`, vor.fehlt && !vor.g.length && (mehr ? e.fund : e.ok), [vor.t.slice(0, 200), e.t.slice(0, 260), e.g]); s.w.close();
+    }
+  }
+}
+const teil = +process.argv[2] || 0; // 1: Runden 1 und 2, 2: Runden 3 und 4 (getrennt wegen des Arbeitsspeichers), ohne Angabe alles
 (async () => {
   const f = (o) => G.pruefe({ personen: [Object.assign({ lohnNetto: 250 }, o)], miete: {}, bescheid: {} }, R).erwartet.einkommen;
   ck('[r9-wfbm] Rechenkern: Werkstatt 1/8 der Stufe 1 plus 50 %, sonst 30 %', f({ wfbm: true }) === 89.81 && f({}) === 175, [f({ wfbm: true }), f({})]);
-  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; await lauf(); await zweite(); await dritte(); }
+  for (const d of ['2026-12-10', '2027-03-12']) for (const p of [true, false]) { dat = d; profi = p; if (teil !== 2) { await lauf(); await zweite(); } if (teil !== 1) { await dritte(); await vierte(); } }
   ende();
 })().catch((e) => { console.log('FEHLER', e); process.exit(1); });
