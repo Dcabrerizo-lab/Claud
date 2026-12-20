@@ -183,26 +183,30 @@
     const rb = (p) => BescheidSGB2.regelbedarfPerson(p, erw, Rules.RULES).betrag, summe = (l) => l.filter((p) => p.rolle === 'erw' || +p.alter < 25).reduce((a, p) => a + rb(p), 0);
     const eigen = (p) => (+p.sonstiges || 0) + (+p.uvgOffen || 0) + Math.max(0, (+p.netto || 0) - Rules.sgb2Freibetrag(+p.brutto || +p.netto || 0, false)), ueber = (p) => eigen(p) + kg - rb(p) - kopf;
     const gedeckt = e.personen.filter((p) => p.rolle !== 'erw' && +p.alter < 25 && eigen(p) > 0 && ueber(p) >= -1).slice(0, 6); if (!gedeckt.length) return r;
-    let weg = gedeckt;
+    let auswahl = [gedeckt]; // mehrere gleich gute (zwei Kinder mit gleichem Regelbedarf): sicher ist nur, was bei jeder bleibt
     if (da(b.regel)) {
       const wahl = Array.from({ length: 1 << gedeckt.length }, (_, x) => gedeckt.filter((_p, i) => x & (1 << i))).map((l) => ({ l, diff: summe(e.personen.filter((p) => !l.includes(p))) - +b.regel }));
       const passt = wahl.find((x) => Math.abs(x.diff) <= 1) || wahl.filter((x) => x.diff > 0).sort((x, y) => x.diff - y.diff)[0];
       if (!passt || !passt.l.length) return r;
-      weg = passt.l;
+      auswahl = wahl.filter((x) => Math.abs(x.diff - passt.diff) <= 1).map((x) => x.l); if (auswahl.some((l) => !l.length)) return r;
     }
-    const rest = (n - weg.length) / n, teil = (x) => (da(x) ? +x * rest : x), ueb = weg.reduce((a, p) => a + Math.min(kg, Math.max(0, ueber(p))), 0) + 1;
-    const o = pruefe(Object.assign({}, e, { personen: e.personen.filter((p) => !weg.includes(p)), ausserhalb: weg, miete: { tatsaechlich: teil(m.tatsaechlich), heizung: teil(m.heizung) } }));
-    const posten = r.posten.map((a) => {
-      const x = o.posten.find((p) => p.key === a.key), frage = { frageRs: 'kind', fragen: [OFFEN_FRAGE.kind] };
-      if (!x || a.eigen) return a.wirkung === 'passt' ? a : offenPosten(a, 'kind');
-      if (!da(b.regel)) return a.wirkung === 'passt' || a.key === 'mehrAE' || a.key === 'mehrSchw' ? a : a.wirkung === 'zuWenig' && x.wirkung === 'zuWenig' && x.diff > ueb ? Object.assign({}, a.diff <= x.diff ? a : x, { grund: null }, frage) : offenPosten(a, 'kind');
-      if (a.key === 'regel') return x.wirkung === 'zuWenig' ? Object.assign({}, x, frage) : offenPosten(a, 'kind');
-      if (!['einkommen', 'kindergeld', 'zahlbetrag'].includes(a.key) || x.wirkung !== 'zuWenig') return x;
-      // Überschüssiges Kindergeld (höchstens ueb) darf dazukommen; nur was darüber liegt, ist sicher
-      if (x.diff <= ueb) return Object.assign({}, x, { wirkung: 'passt', grund: null });
-      return a.key === 'zahlbetrag' ? Object.assign({}, x, { erwartet: Math.round((x.erwartet - ueb + 1) * 100) / 100, diff: Math.round((x.diff - ueb + 1) * 100) / 100, erwartetAlt: null, grund: null }) : x;
-    });
-    return neuGezaehlt(Object.assign({}, r, { zahlbetrag: null, erwartet: o.erwartet, zuWenigImMonat: da(b.regel) ? Infinity : r.zuWenigImMonat }), posten);
+    const gegen = (weg) => {
+      const rest = (n - weg.length) / n, teil = (x) => (da(x) ? +x * rest : x), ueb = weg.reduce((a, p) => a + Math.min(kg, Math.max(0, ueber(p))), 0) + 1;
+      const o = pruefe(Object.assign({}, e, { personen: e.personen.filter((p) => !weg.includes(p)), ausserhalb: weg, miete: { tatsaechlich: teil(m.tatsaechlich), heizung: teil(m.heizung) } }));
+      return { o, posten: r.posten.map((a) => {
+        const x = o.posten.find((p) => p.key === a.key), frage = { frageRs: 'kind', fragen: [OFFEN_FRAGE.kind] };
+        if (!x || a.eigen) return a.wirkung === 'passt' ? a : offenPosten(a, 'kind');
+        if (!da(b.regel)) return a.wirkung === 'passt' || a.key === 'mehrAE' || a.key === 'mehrSchw' ? a : a.wirkung === 'zuWenig' && x.wirkung === 'zuWenig' && x.diff > ueb ? Object.assign({}, a.diff <= x.diff ? a : x, { grund: null }, frage) : offenPosten(a, 'kind');
+        if (a.key === 'regel') return x.wirkung === 'zuWenig' ? Object.assign({}, x, frage) : offenPosten(a, 'kind');
+        if (!['einkommen', 'kindergeld', 'zahlbetrag'].includes(a.key) || x.wirkung !== 'zuWenig') return x;
+        // Überschüssiges Kindergeld (höchstens ueb) darf dazukommen; nur was darüber liegt, ist sicher
+        if (x.diff <= ueb) return Object.assign({}, x, { wirkung: 'passt', grund: null });
+        return a.key === 'zahlbetrag' ? Object.assign({}, x, { erwartet: Math.round((x.erwartet - ueb + 1) * 100) / 100, diff: Math.round((x.diff - ueb + 1) * 100) / 100, erwartetAlt: null, grund: null }) : x;
+      }) };
+    };
+    const alle = auswahl.map(gegen), rang = { passt: 0, zuViel: 1, pruefen: 2, zuWenig: 3 };
+    const posten = r.posten.map((_, i) => alle.map((x) => x.posten[i]).sort((x, y) => (rang[x.wirkung] ?? 0) - (rang[y.wirkung] ?? 0) || (x.diff || 0) - (y.diff || 0))[0]);
+    return neuGezaehlt(Object.assign({}, r, { zahlbetrag: null, erwartet: alle[0].o.erwartet, zuWenigImMonat: da(b.regel) ? Infinity : r.zuWenigImMonat }), posten);
   }
   // Kinder mit möglichem Unterhaltsvorschuss (k.uvgOffen): Haushalt mit diesem Betrag. Immer aus e selbst, damit ein Alter aus der Altersgruppe mitgeht
   const uvgDazu = (liste, feld, name) => (liste.some((k) => k.uvgOffen > 0) ? { [name]: liste.map((k) => (k.uvgOffen > 0 ? Object.assign({}, k, { [feld]: (+k[feld] || 0) + k.uvgOffen }) : k)) } : null);
@@ -2419,8 +2423,9 @@ Ergebnis: Pflegegrad 2`;
         if (p.art === 'rente' && p.grundrente33 && !$('ga-gr' + k).checked) ausCheck('ga-gr' + k, true); // 33 Jahre Grundrentenzeiten (Frage im Check)
         if (zwErw(p)) {
           const erst = erwerb(p) ? num(p.netto) : 0, summe = r2(erst + num(zw(p).betrag));
-          if (!setzeSumme('ga-lohn' + k, erst || '', summe)) checkOffen.ga.push(offenEintrag($('ga-lohn' + k), zwText(p, `Lohn netto von Person ${k}`), k));
-          if ($('ga-lohnb' + k).value !== '') checkOffen.ga.push(offenEintrag($('ga-lohnb' + k), zwText(p, `Lohn brutto von Person ${k}`), k));
+          if (!setzeSumme('ga-lohn' + k, erst || '', summe) && ausDemCheck('ga-lohn' + k)) checkOffen.ga.push(offenEintrag($('ga-lohn' + k), zwText(p, `Lohn netto von Person ${k}`), k));
+          if ($('ga-lohnb' + k).value !== '' && ausDemCheck('ga-lohnb' + k)) // selbst ergänzt: nicht noch einmal fragen
+            checkOffen.ga.push(offenEintrag($('ga-lohnb' + k), zwText(p, `Lohn brutto von Person ${k}`), k));
         }
         if (nettoOffen(p) && ausDemCheck('ga-lohn' + k)) checkOffen.ga.push(offenEintrag($('ga-lohn' + k), dazuText(i), k));
         if (nurBrutto(p) && p.art !== 'rente' && ausDemCheck('ga-sonst' + k)) checkOffen.ga.push(offenEintrag($('ga-sonst' + k), auszText(p, i), k)); // Rente: Brutto steht im eigenen Feld (fehltGSA)
@@ -2504,8 +2509,8 @@ Ergebnis: Pflegegrad 2`;
         egMarke($('kz-s' + k), egSp(p));
         if (zwErw(p)) {
           const erst = erwerb(p) ? num(p.netto) : 0, summe = r2(erst + num(zw(p).betrag));
-          if (!setzeSumme('kz-n' + k, erst || '', summe)) checkOffen.kz.push(offenEintrag($('kz-n' + k), zwText(p, `Lohn netto Elternteil ${k}`), k));
-          checkOffen.kz.push(offenEintrag($('kz-b' + k), zwText(p, `Lohn brutto Elternteil ${k}`), k));
+          if (!setzeSumme('kz-n' + k, erst || '', summe) && ausDemCheck('kz-n' + k)) checkOffen.kz.push(offenEintrag($('kz-n' + k), zwText(p, `Lohn netto Elternteil ${k}`), k));
+          if (ausDemCheck('kz-b' + k)) checkOffen.kz.push(offenEintrag($('kz-b' + k), zwText(p, `Lohn brutto Elternteil ${k}`), k));
         }
         if (nettoOffen(p) && ausDemCheck('kz-n' + k)) checkOffen.kz.push(offenEintrag($('kz-n' + k), dazuText(i), k));
         if (nurBrutto(p) && ausDemCheck('kz-s' + k)) checkOffen.kz.push(offenEintrag($('kz-s' + k), auszText(p, i), k));
