@@ -5957,7 +5957,7 @@
   {
    "id": "ab-tresor-schutz",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Vorgänge-Tresor bei Störungen: beschädigter Gerätespeicher, Ausnahme beim Schreiben, Verschlüsseln scheitert, zwei gesperrte Vorgänge warten gleichzeitig, Löschen während Sperren/Öffnen/Aufheben, Rückgängig bei geöffnetem gesperrtem Vorgang – keine Angabe verloren, nichts im Klartext",
+   "pruefung": "Vorgänge-Tresor bei Störungen: beschädigter Gerätespeicher, Ausnahme beim Schreiben, Verschlüsseln scheitert, zwei gesperrte Vorgänge warten gleichzeitig, Löschen während Sperren/Öffnen/Aufheben, Rückgängig bei geöffnetem gesperrtem Vorgang, App-PIN aus während des Sperrens, Sofort-Sperren direkt nach einer Änderung, „Erneut versuchen“ schreibt die Angaben nach – keine Angabe verloren, nichts im Klartext",
    "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Funde: Rückgängig verwarf die letzte Änderung eines geöffneten gesperrten Vorgangs, inzwischen geänderte Namen/Angaben anderer Vorgänge und inzwischen angelegte Vorgänge (Fehlerstufe ernst, behoben in src/vorgaenge.js sicherung/zurueck)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5968,6 +5968,63 @@
     "start",
     "voll",
     "pflege"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ab-andere-brief",
+   "bereich": "Brief/Fristen",
+   "pruefung": "„Anderer Brief“ und Frist-Kasten: Monatsfrist auch als „1 Monat“, private Pflegeversicherung ohne Monatsfrist, weitere Fristen, „Frist merken“ mit Tag und Art (Zahlung/Widerspruch/Frist), Frist ohne festen Tag ohne Knopf, Mahn-/Vollstreckungsbescheid nur ab Zustellung, „Das sieht aus wie“ nur mit eigener Prüfung, Kindergeld nach dem BKGG ohne Fristzeile: Widerspruch",
+   "herkunft": "Vollerhebung Mutationstest vorschau.js 20.12.2026 (Issue #409, Qualitätstor Punkt 3); Fehlerarten „falsche Frist“, „falscher Rechtsbehelf“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-andere-brief.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ab-brief-foto",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Bescheid aus einem Foto: „Bitte prüfen“ bei Summenprobe außerhalb des Spielraums (1 €, Jobcenter Vielfache des Sofortzuschlags, Sozialamt ohne), gemeldeten unsicheren Feldern und Daten, unmöglichem Datum (Bescheid, Nebenkosten); Gegenprobe 0 € in Feldern, die 0 sein dürfen",
+   "herkunft": "Vollerhebung Mutationstest vorschau.js 20.12.2026 (Issue #409, Qualitätstor Punkt 3); Fehlerart „ungeprüfter Wert gilt als bestätigt“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-brief-foto.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "ab-bescheid-luecken",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Lücken vor dem Vergleich: Jobcenter fragt nach Kindern (Kindergeld/Mehrbedarf ab 1 Cent) und nach dem Alter bei Ausbildung (richtige Person); Kinderzuschlag nennt eigenes Einkommen der Kinder, gezahlten Unterhalt, Kapitalerträge, Freibetrag unter 25 und den Hinweis zum zweiten Elternteil; Haken „selbst geklärt“ gibt den Vergleich frei; Gegenproben",
+   "herkunft": "Vollerhebung Mutationstest vorschau.js 20.12.2026 (Issue #409, Qualitätstor Punkt 3); Fehlerarten „leeres Feld als 0“, „Einkommensart aus dem Check fehlt in der Bescheid-Prüfung“",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bescheid-luecken.js"
+   ],
+   "fassungen": [
+    "start"
    ],
    "turnus": "jede Änderung",
    "wer": [
