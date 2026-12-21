@@ -34,7 +34,7 @@ async function beratung(ref, lic, name, state) {
   await warte(20);
   ref.schritt(`${name} 1: Ergebnis mit Knopf`, bild($('kbOpen')), 'knopf');
   check(`[kette-bild-klient] ${name}: Beratung: Knopf sichtbar`, $('kbOpen') && !$('kbOpen').hidden);
-  $('kbOpen').focus(); A.klick($('kbOpen')); await warte(20);
+  $('kbOpen').focus(); const fokusVorher = A.d.activeElement && A.d.activeElement.id; A.klick($('kbOpen')); await warte(20);
   ref.schritt(`${name} 2: Blatt geöffnet (alles gewählt)`, kb(A), 'blatt');
   const hil = () => [...A.d.querySelectorAll('#kbHilfen input[data-kb]')];
   const unt = () => [...A.d.querySelectorAll('#kbUnterlagen input[data-kb]')];
@@ -106,7 +106,9 @@ async function beratung(ref, lic, name, state) {
     A.setze('kbSprache', 'de', 'change'); await warte(5);
   }
   A.klick($('kbClose')); await warte(5);
-  check(`[kette-bild-klient] ${name}: nach dem Schließen Fokus auf der Ergebnis-Überschrift`, A.d.activeElement && A.d.activeElement.id === 'bwH', A.d.activeElement && A.d.activeElement.id);
+  // Fokus zurück an die Stelle vor dem Öffnen (klient.js schliessen: zurueck). Welche das ist, hängt in jsdom vom Zeitpunkt ab (Knopf oder Überschrift), deshalb
+  // nicht fest „bwH“ (war zufällig rot nach F7, PR #416: App unverändert, Fokus ging richtig an den Knopf zurück)
+  check(`[kette-bild-klient] ${name}: nach dem Schließen Fokus wieder dort, wo er vor dem Öffnen war`, !!fokusVorher && A.d.activeElement && A.d.activeElement.id === fokusVorher, [fokusVorher, A.d.activeElement && A.d.activeElement.id]);
   check(`[kette-bild-klient] ${name}: Schließen vergisst den Inhalt`, $('klientBlatt').hidden && A.txt('kbSeite') === '');
   // Gesprächsansicht: App-Sprache Englisch, zweispaltig
   A.w.__solo.lang('en'); await warte(20);
