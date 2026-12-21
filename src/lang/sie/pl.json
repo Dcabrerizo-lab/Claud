@@ -523,7 +523,7 @@
   "wgmax.d.kdu": "Proszę nie mylić: przy Grundsicherungsgeld (dawniej Bürgergeld) i Sozialhilfe obowiązuje inna granica, „odpowiednie koszty mieszkania”. Każde miasto lub powiat ustala ją samo. Często jest inna niż przy Wohngeld. Koszty ogrzewania urząd sprawdza osobno. W pierwszym roku urząd zwykle płaci cały czynsz, ale najwyżej półtora raza tyle, ile wynosi lokalna granica. Proszę zapytać w Jobcenter albo w Sozialamt o granicę dla swojej miejscowości.",
   "wgmax.d.klima": "W kwocie maksymalnej jest już stały dodatek (Klimakomponente: {klima}). Dotyczy wszystkich mieszkań. Nie trzeba niczego udowadniać.",
   "wgmax.d.personen": "Liczą się wszystkie osoby mieszkające razem: małżonek lub partner, dzieci, a także krewni, np. rodzice lub rodzeństwo. Współlokatorzy nie liczą się. Dziecko, które mieszka u obojga żyjących osobno rodziców (co najmniej jedną trzecią czasu), może liczyć się u obojga.",
-  "wgmax.d.stufe": "Mietenstufe zależy od miejsca zamieszkania: stopień I jest tani, stopień VII drogi. Źródło: załącznik do Wohngeldverordnung, Mietenstufen od 1.1.2023. Wiążąco decyduje Wohngeldstelle.",
+  "wgmax.d.stufe": "Mietenstufe zależy od miejsca zamieszkania: stopień I jest tani, stopień VII drogi. Źródło: załącznik do Wohngeldverordnung. Wiążąco decyduje Wohngeldstelle.",
   "wgmax.drueber": "Czynsz bez ogrzewania ({kalt}) jest wyższy. Wtedy liczy się tylko {betrag}. Mimo to Wohngeld może przysługiwać.",
   "wgmax.drueberEtwa": "Czynsz bez ogrzewania (szacunkowo {kalt}) jest prawdopodobnie wyższy. Wtedy liczy się tylko {betrag}. Mimo to Wohngeld może przysługiwać.",
   "wgmax.drunter": "Czynsz bez ogrzewania ({kalt}) jest niższy. Liczy się w całości.",

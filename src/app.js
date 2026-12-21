@@ -4560,6 +4560,8 @@
   function vgName(v) { return v && v.name ? v.name : t('vg.ohneName'); }
   function vgDatum(ms) { return Fmt.datum(new Date(ms), lang); }
   function vgMsg(txt) { var m = $(aktAnsicht === 'einst' ? 'vgMsgS' : 'vgMsg'); if (txt) txt += elAbbruchText(); if (m) m.textContent = txt; } // Meldung in „Mein Ordner“ und in „Sicherheit und Daten“
+  // Vor dem Löschen: alte Meldung („… ist geöffnet“) weg, vgRender übernähme sie sonst in die neue Liste. Test [p4-ordner]
+  function vgMsgLeer() { ['vgMsg', 'vgMsgS'].forEach(function (id) { if ($(id)) $(id).textContent = ''; }); }
   // Lief beim Wechsel des Vorgangs ein Einlesen (Brief prüfen), steht einmal „Einlesen abgebrochen …“ an der nächsten Meldung (sonst wartet man vergeblich)
   function elAbbruchText() { if (!elAbbruchHinweis) return ''; elAbbruchHinweis = false; return ' ' + t('el.abgebrochen'); }
   // Oberfläche an festen Stellen einhängen (ohne Änderungen an den Abschnitten anderer Bereiche)
@@ -4962,7 +4964,7 @@
         if (v.gesperrt) { // gesperrt: nur Sperre aufheben (mit PIN) und Löschen (ohne PIN, mit Rückfrage)
           var ak = knopf('vgp.aufheben', function () { vgGForm(li, ak, v, 'aufheben'); }); ak.setAttribute('aria-expanded', 'false');
           var lg = knopf('vg.loeschen', function () {
-            loeschFragen(li, lg, loeschEinsTitel({ name: zu ? vgGTitel(v) : v.name }), loeschWas(), function () { vgLoeschen(v.id, $('vgMsg')); var h = $('vgH'); if (h) h.focus(); }, true);
+            loeschFragen(li, lg, loeschEinsTitel({ name: zu ? vgGTitel(v) : v.name }), loeschWas(), function () { vgMsgLeer(); vgLoeschen(v.id, $('vgMsg')); var h = $('vgH'); if (h) h.focus(); }, true);
           }, 'chip vg-weg');
           li.appendChild(btns); ul.appendChild(li); return;
         }
@@ -4981,7 +4983,7 @@
         });
         if (Vorgaenge.webCrypto()) { var sk = knopf('vgp.sperren', function () { vgGForm(li, sk, v, 'sperren'); }); sk.setAttribute('aria-expanded', 'false'); }
         var lk = knopf('vg.loeschen', function () {
-          loeschFragen(li, lk, loeschEinsTitel(v), loeschWas(), function () { vgLoeschen(v.id, $('vgMsg')); var h = $('vgH'); if (h) h.focus(); }, true);
+          loeschFragen(li, lk, loeschEinsTitel(v), loeschWas(), function () { vgMsgLeer(); vgLoeschen(v.id, $('vgMsg')); var h = $('vgH'); if (h) h.focus(); }, true);
         }, 'chip vg-weg');
         li.appendChild(btns);
       }
@@ -5096,7 +5098,7 @@
     if (rsAnsicht) return;
     // Rückfrage nennt die Lizenz, wenn eine gespeichert ist (auch abgelaufen; Prüfer-Fund 13.12.2026), nicht nur in der Zeile
     var alleWas = function () { return t('l.alleWas') + (lizenzGespeichert() ? ' ' + t('l.alleWasProfi') : ''); };
-    lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
+    lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgMsgLeer(); vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
     lz('vgAlle', t('l.alle'), alleWas(), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); }, alleWas);
     if (alt && $(alt) && alt !== 'vgMsg' && alt !== 'vgMsgS') { try { $(alt).focus({ preventScroll: true }); } catch (e) {} }
     else if (!$('es-sicher').hidden && (!document.activeElement || document.activeElement === document.body)) { var hs = $('h-sicher'); hs.tabIndex = -1; hs.focus({ preventScroll: true }); } // Knopf neu gezeichnet: Fokus auf die Überschrift
@@ -5352,9 +5354,12 @@
     if (window.Klient && tresor && tresor.bereit()) {
       var srRoh = null; Store.get('lotse.schreiben', function (v) { srRoh = v; });
       var srL = schreibenListe(srRoh);
-      if (srL.length) zeile('schreiben', t('kw.schreiben.h'), t('kw.schreiben.st', { n: srL.length }), '<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h4"/>', function () {
-        Klient.zeigen({ l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: t('kw.schreiben.h'), de: null }, kopf: { art: 'p', k: t('eb.datum', { d: Fmt.datum(new Date(), lang) }), de: null },
-          abschnitte: [{ teil: 'briefe', h: { art: 'h', k: t('kw.schreiben.h'), de: null }, zeilen: srL.reduce(function (a, x) { return a.concat([{ art: 'h3', k: x.name, de: null }, { art: 'pre', k: x.text, de: null }]); }, []) }] });
+      // nur ein Antrag auf Höherstufung gespeichert: kein Widerspruch, also auch nicht so überschrieben (Test [p4-ordner])
+      var srArt = null; try { srArt = JSON.parse(srRoh).e.map(function (x) { return x.art; }); } catch (e) {}
+      var srH = t(srL.length === 1 && srArt && srArt.length === 1 && srArt[0] === 'pfh' ? 'kw.schreiben.pfh' : 'kw.schreiben.h');
+      if (srL.length) zeile('schreiben', srH, t('kw.schreiben.st', { n: srL.length }), '<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h4"/>', function () {
+        Klient.zeigen({ l: 'de', rtl: false, zwei: false, titel: { art: 'h', k: srH, de: null }, kopf: { art: 'p', k: t('eb.datum', { d: Fmt.datum(new Date(), lang) }), de: null },
+          abschnitte: [{ teil: 'briefe', h: { art: 'h', k: srH, de: null }, zeilen: srL.reduce(function (a, x) { return a.concat([{ art: 'h3', k: x.name, de: null }, { art: 'pre', k: x.text, de: null }]); }, []) }] });
       });
     }
     if (pf && pf.art && pf.schritt > 0 && !ansichtAus('pfaendung') && ordnerTeil('pfaendung')) zeile('pfaendung', t('ordner.pfaendung'), t(pf.art === 'lohn' ? 'pf.lohn' : 'pf.konto'), '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>', function () { oeffneVon('pfaendung', true); });
@@ -6716,7 +6721,8 @@
         flush(); var weg = VAR_PFLEGE ? varImport(daten) : false; // SoLo Pflege & Rente: Teile ohne Gegenstück nicht übernehmen (varImport)
         // Start: Teile ausgeblendeter Bereiche (Haushalt, Schulden, Pfändung, Ausziehen) nie unsichtbar speichern; die Vorschau sagt „wird nicht übernommen“ [wg-unsichtbar]
         if (!VAR_PFLEGE && daten) umfangDatenSchluessel().forEach(function (k) { delete daten[k]; });
-        var id = tresor.importieren(name, daten); if (id) vgRender();
+        // zweimal empfangen oder gleicher Name wie ein eigener Vorgang: „Name (2)“ wie beim Anlegen (Test [p4-ordner])
+        var nk = Vorgaenge.nameSauber(name || ''), id = tresor.importieren(nk ? vgEindeutig(nk, null) : name, daten); if (id) vgRender();
         if (id) { var sl = info && window.Statistik && Statistik.erlaubt('sprache', info.l) ? info.l : lang; statZaehle('beratung', 'empfangen'); statZaehle('weitergabe', info && info.quelle === 'qr' ? 'qr-ein' : 'datei-ein'); statZaehle('sprache', sl); }
         if (id && weg) setTimeout(varImportHinweis, 0);
         return id;

@@ -1665,7 +1665,7 @@
   "wgmax.d.drueber": "Kiran daha yüksekse bu bir ret nedeni değildir. Wohngeldstelle sadece azami tutarla hesaplar. Kalanını kendin ödersin.",
   "wgmax.d.personen": "Seninle birlikte yaşayan herkes sayılır: eş veya hayat arkadaşı, çocuklar, ayrıca anne-baba veya kardeşler gibi akrabalar. Ortak evdeki ev arkadaşları sayılmaz. Ayrı yaşayan iki ebeveynin yanında da yaşayan bir çocuk (zamanın en az üçte biri), her ikisinde de sayılabilir.",
   "wgmax.d.ausgeschlossen": "Hanede biri kendisi Grundsicherungsgeld veya Sozialhilfe alıyorsa, sadece diğerlerinin payı sayılır. O zaman azami tutar daha düşüktür.",
-  "wgmax.d.stufe": "Mietenstufe oturduğun yere bağlıdır: kademe I ucuz, kademe VII pahalıdır. Kaynak: Wohngeldverordnung eki, 1.1.2023 tarihinden beri geçerli Mietenstufen. Bağlayıcı kararı Wohngeldstelle verir.",
+  "wgmax.d.stufe": "Mietenstufe oturduğun yere bağlıdır: kademe I ucuz, kademe VII pahalıdır. Kaynak: Wohngeldverordnung eki. Bağlayıcı kararı Wohngeldstelle verir.",
   "wgmax.d.kdu": "Dikkat, karıştırma: Grundsicherungsgeld (eski adıyla Bürgergeld) ve Sozialhilfe için başka bir sınır geçerlidir, “uygun konut giderleri”. Bunu her şehir veya ilçe kendisi belirler. Çoğu zaman Wohngeld'dekinden farklıdır. Isınma giderlerini kurum ayrıca kontrol eder. İlk yıl kurum kiranın genellikle tamamını öder, ama en fazla yerel sınırın bir buçuk katını. Oturduğun yerin sınırını Jobcenter'a veya Sozialamt'a sor.",
   "es.tipp.wgmax": "Wohngeld'de ısınmasız kira sadece bir sınıra kadar sayılır. Oturduğun yer için sınır ayda {betrag}.",
   "es.tipp.wgmaxSpanne": "Wohngeld'de ısınmasız kira sadece bir sınıra kadar sayılır. Sınır oturduğun yere bağlıdır. Ayda {von} ile {bis} arasıdır. Tam tutarı sana Wohngeldstelle söyler.",

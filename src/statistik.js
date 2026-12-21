@@ -327,7 +327,7 @@ var Statistik = (function () {
   // Dateien anderer Geräte einlesen: jede einzeln streng prüfen; kaputte, fremde, doppelte und eigene Dateien werden abgelehnt
   function einlesen(dateien) {
     var eigenG = (lesen() || {}).g, fehlerListe = [];
-    return Promise.all(Array.prototype.slice.call(dateien || [], 0, 50).map(function (f) {
+    return Promise.all(Array.prototype.slice.call(dateien || [], 0, 500).map(function (f) {
       var name = String(f && f.name || '').replace(/[\u0000-\u001f\u007f‪-‮]/g, '').slice(0, 60);
       if (!f || f.size > MAX_DATEI) { fehlerListe.push(['st.f.datei', name]); return null; }
       var lesenP = typeof f.text === 'function' ? f.text() : new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(String(r.result)); }; r.onerror = rej; r.readAsText(f); });
@@ -353,7 +353,7 @@ var Statistik = (function () {
   }
   function zuruecksetzen() {
     if (!ui.frage(ui.t('st.reset.frage'))) return false;
-    var s = lesen() || leer(false), neu = { v: 1, an: s.an, g: s.g, m: {} };
+    var s = lesen() || leer(false), neu = { v: 1, an: s.an, g: zufallG(), m: {} }; // neue Gerätekennung: Zählung danach ist eigenständig, sonst nähme die Leitung je Monat nur den höheren Wert ([p4-stat])
     sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; einmalSchon = {};
     if (ctx.schreiben(neu) === false) { msg('st.f.technik'); return false; }
     zeichnen(); msg('st.reset.ok'); return true;

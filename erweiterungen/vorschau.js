@@ -420,7 +420,7 @@
     if (art === 'jc') summe(['bs-b-regel', 'bs-b-ae', 'bs-b-schw', 'bs-b-ww', 'bs-b-kdu'], ['bs-b-eink', 'bs-b-kg'], 'bs-b-zahl');
     if (art === 'sa') summe(['ga-b-regel', 'ga-b-g', 'ga-b-ww', 'ga-b-kdu'], ['ga-b-eink'], 'ga-b-zahl');
     // 4. Datum: ungültig, in der Zukunft oder älter als 3 Jahre (ein Bescheid so alt ist für die Prüfung unüblich)
-    const heuteIso = (jetzt || new Date()).toISOString().slice(0, 10), vor3 = String(+heuteIso.slice(0, 4) - 3) + heuteIso.slice(4);
+    const jz = jetzt || new Date(), heuteIso = `${jz.getFullYear()}-${String(jz.getMonth() + 1).padStart(2, '0')}-${String(jz.getDate()).padStart(2, '0')}`, vor3 = String(+heuteIso.slice(0, 4) - 3) + heuteIso.slice(4);
     if (datumId && f[datumId] != null && (!isoGut(f[datumId]) || f[datumId] > heuteIso || f[datumId] < vor3)) aus.add(datumId);
     // Nebenkosten: Zeitraum höchstens 12 Monate (§ 556 Abs. 3 Satz 1 BGB, gesetze-im-internet.de, abgerufen 21.11.2026), Ende nach Beginn
     if (f['nk-von'] != null || f['nk-bis'] != null) {
@@ -2194,12 +2194,13 @@ Ergebnis: Pflegegrad 2`;
     // zurück zur Person der eigenen Einschätzung; gehört die zu niemand Bekanntem, bleibt der Vergleich aus, bis sie zugeordnet ist
     if (pfFremd()) { if (pfEigenKey !== '?') pfWechsel(pfEigenKey); else { pfWechsel('leer'); delete pfPers.leer; } }
     for (const id of ['pf-alter', 'pf-monate']) $(id).value = '';
+    if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && Number(eigen.alterJahre) < 18) pfAlterEigenes(); // Einschätzung für ein Kind bleibt, also auch sein Alter: sonst rechnete SoLo wie bei Erwachsenen ([p4-pflege])
     zeigePfArt(); zeigePflege(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
   if ($('pf-ber-copy')) $('pf-ber-copy').addEventListener('click', () => kopiere($('pf-ber-text'), $('pf-ber-msg')));
-  for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', () => { zeigePfArt(); zeigePflege(); });
+  for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', () => { pfSchreibenWeg(); zeigePfArt(); zeigePflege(); }); // fertiges Schreiben und Fristtext gehören zur vorigen Art ([p4-pflege])
   for (const id of ['pf-vers-g', 'pf-vers-p']) $(id).addEventListener('change', () => { pfVersScan = false; pfPrivatBrief = pfVersPrivat(); zeigePfArt(); });
   for (const id of ['pf-wer-s', 'pf-wer-v']) $(id).addEventListener('change', zeigePfWer);
   for (const id of ['pf-kasse', 'pf-vnr', 'pf-name', 'pf-gepflegt', 'pf-wer-s', 'pf-wer-v']) for (const ev of ['input', 'change']) $(id).addEventListener(ev, pfErsetzenWeg);
@@ -2326,13 +2327,15 @@ Ergebnis: Pflegegrad 2`;
       if (neu && pfFremd()) pfEigenKey = eigenGanz || eigenMerk ? '?' : pfAkt;
       eigenGanz = g || null; eigenMerk = null; pfEigenSetzen();
       // Alter aus der Einschätzung übernehmen, wenn noch keins eingetragen ist (UX-Audit D #3)
-      if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && !$('pf-alter').value) $('pf-alter').dataset.ausCheck = $('pf-alter').value = String(eigen.alterJahre);
-      if (eigen && eigen.alterMonate != null && eigen.alterMonate !== '' && !$('pf-monate').value) $('pf-monate').dataset.ausCheck = $('pf-monate').value = String(eigen.alterMonate);
+      pfAlterEigenes();
       zeigePflege();
     }
   };
   // Prüfrunde 5 F5 (15.12.2026): Steht im Gutachten-Feld schon ein anderes Alter (z. B. 82 aus einer früheren Prüfung) als in der eigenen
   // Einschätzung (Kind 15 Monate), gehören beide wohl zu verschiedenen Personen: Hinweis am Feld, nichts still überschreiben. Test [pf-alter-abw].
+  function pfAlterEigenes() {
+    for (const [id, w] of [['pf-alter', eigen && eigen.alterJahre], ['pf-monate', eigen && eigen.alterMonate]]) if (w != null && w !== '' && !$(id).value) $(id).dataset.ausCheck = $(id).value = String(w);
+  }
   function pfAlterAbw() {
     const feld = $('pf-alter'); if (!feld) return;
     let p = $('pf-alter-abw');

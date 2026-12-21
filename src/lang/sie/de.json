@@ -459,7 +459,7 @@
   "wgmax.d.kdu": "Nicht verwechseln: Beim Grundsicherungsgeld (früher Bürgergeld) und bei der Sozialhilfe gilt eine andere Grenze, die „angemessenen Kosten der Unterkunft“. Jede Stadt oder jeder Landkreis legt sie selbst fest. Sie ist oft anders als beim Wohngeld. Die Heizkosten prüft das Amt extra. Im ersten Jahr zahlt das Amt die Miete meist ganz, aber höchstens das Eineinhalbfache der örtlichen Grenze. Fragen Sie das Jobcenter oder das Sozialamt nach der Grenze für Ihren Ort.",
   "wgmax.d.klima": "Im Höchstbetrag ist ein fester Zuschlag schon drin (Klimakomponente: {klima}). Er gilt für alle Wohnungen. Sie müssen dafür nichts nachweisen.",
   "wgmax.d.personen": "Gezählt werden alle, die mit Ihnen zusammen wohnen: Ehe- oder Lebenspartner, Kinder, auch Verwandte wie Eltern oder Geschwister. Mitbewohner in einer WG zählen nicht. Ein Kind, das bei beiden getrennten Eltern lebt (mindestens ein Drittel der Zeit), kann bei beiden zählen.",
-  "wgmax.d.stufe": "Die Mietenstufe hängt von Ihrem Wohnort ab: Stufe I ist günstig, Stufe VII teuer. Quelle: Anlage zur Wohngeldverordnung, Mietenstufen seit 1.1.2023. Die Wohngeldstelle entscheidet verbindlich.",
+  "wgmax.d.stufe": "Die Mietenstufe hängt von Ihrem Wohnort ab: Stufe I ist günstig, Stufe VII teuer. Quelle: Anlage zur Wohngeldverordnung. Die Wohngeldstelle entscheidet verbindlich.",
   "wgmax.drueber": "Ihre Miete ohne Heizung ({kalt}) liegt darüber. Dann zählen nur {betrag}. Wohngeld können Sie trotzdem bekommen.",
   "wgmax.drueberEtwa": "Ihre Miete ohne Heizung (geschätzt {kalt}) liegt wahrscheinlich darüber. Dann zählen nur {betrag}. Wohngeld können Sie trotzdem bekommen.",
   "wgmax.drunter": "Ihre Miete ohne Heizung ({kalt}) liegt darunter. Sie zählt ganz.",

@@ -262,7 +262,7 @@ const Rules = (function () {
     //      wie der aktuelle Rentenwert angepasst, erstmals 1.7.2026 -> 443,03 € / 221,51 € (Faktor 1,0424; Betrag selbst nur DBSV/betanet).
     //  HB: FIM-Leistung Bremen „Landespflegegeld für blinde und schwerstbehinderte Menschen“ (https://fimportal.de/api/v0/xzufi-services/S100003/
     //      S1000030000242380/de/pdf, freigegeben 29.06.2024, Abruf 12.12.2026): 517,61 € / unter 18 258,81 € (Stand 2024); mit den Rentenanpassungen
-    //      2025 und 2026 ergeben sich die 559,73 € / 279,87 € von DBSV/betanet (Abweichung höchstens 1 Cent).
+    //      2025 und 2026 ergeben sich die 559,73 € / 279,87 € von DBSV/betanet (Abweichung höchstens 1 Cent). 279,87 € nennt auch https://www.service.bremen.de/landespflegegeld-fuer-blinde-und-schwerstbehinderte-menschen-11443 (Auszug, Abruf 21.12.2026).
     //  ST: FIM-Leistung Sachsen-Anhalt „Blindengeld beantragen“ (https://fimportal.de/api/v0/xzufi-services/L100008/7292076/de/pdf, freigegeben
     //      30.05.2025, Abruf 12.12.2026): bis 460,44 € / unter 18 bis 319,76 € ab 1.7.2025. Für 1.7.2026 nennen DBSV/betanet 479,96 € / 333,32 €;
     //      eine bloße Hochrechnung 460,44 € × Faktor 1,0424 ergäbe gerundet 479,97 € (1 Cent mehr; Rundungsweise des Landes unbekannt). Kein amtlicher

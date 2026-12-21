@@ -1876,6 +1876,25 @@
 @@ 1402 -1 +1
 -     textarea#pf-wid-text readonly data-art="widerspruch" ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über die Feststellung des Pflegegrades vom 06.12.2026\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#pf-wid-text readonly data-art="hoeher" ="[Name, Anschrift]\n\nMuster-Pflegekasse\n\n14.12.2026\n\nAntrag auf Höherstufung des Pflegegrades\nVersichertennummer: X999999999\n\nSehr geehrte Damen und Herren,\n\nich beantrage die Höherstufung des Pflegegrades und dafür eine erneute Begutachtung. Die letzte Begutachtung war am 06.12.2026. Der Hilfebedarf ist seitdem gestiegen.\n\nIch bitte um eine Begutachtung im häuslichen Umfeld und in Anwesenheit der Pflegeperson. Bitte bestätigen Sie mir den Eingang dieses Antrags.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
+@@ 1419 -17 +1
+-     div#pf-ber.pp-ber
+-       label.vh
+-         "Liste für die Beratung"
+-       textarea#pf-ber-text readonly ="Das sollte eine Beratung prüfen: Widerspruch gegen den Pflegebescheid\n\nBescheid der Pflegekasse vom 06.12.2026\nFestgestellt: Pflegegrad 2\nErstellt mit SoLo am 14.12.2026\n\nHier weicht meine Einschätzung vom Gutachten ab:\n\n1. 3.1 Motorisch geprägte Verhaltensauffälligkeiten: im Gutachten „nie oder sehr selten“, meine Einschätzung „täglich“.\n   Im Alltag: [noch nicht beschrieben]\n2. 4.8 Essen: im Gutachten „selbständig“, meine Einschätzung „überwiegend unselbständig“.\n   Im Alltag: [noch nicht beschrieben]\n3. 6.1 Gestaltung des Tagesablaufs und Anpassung an Veränderungen: im Gutachten „überwiegend unselbständig“, meine Einschätzung „unselbständig“.\n   Im Alltag: [noch nicht beschrieben]\n\nFragen an die Beratung:\n- Soll der Widerspruch begründet werden, und womit?\n- Bis wann sollte die Begründung bei der Pflegekasse sein?\n- Welche Unterlagen helfen (zum Beispiel Arztberichte, Pflegetagebuch)?\n\nHinweis: Diese Liste enthält nur meine eigenen Angaben. Sie ist keine Rechtsberatung und keine Bewertung des Gutachtens. Ob das Gutachten richtig ist, klärt die Beratung, zum Beispiel ein Pflegestützpunkt, ein Sozialverband oder die Verbraucherzentrale."
+-       div.btns
+-         button#pf-ber-copy.btn
+-           "Text kopieren"
+-       div.schreiben-aus
+-         div.btns
+-           button.btn.primary data-t="f.print" data-aus="drucken"
+-             "Drucken"
+-           button.btn data-t="f.share"
+-             "Teilen"
+-         p.small role="status"
+-         p.note.schreiben-hinweis data-t="bp.abgeben.beratung"
+-           "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
+-       p#pf-ber-msg.small role="status"
++     div#pf-ber.pp-ber [versteckt]
 === privat 8: Widerspruch im Namen der gepflegten Person
 @@ 1265 -1 +1
 -         input#pf-art-w [ ]
@@ -5236,25 +5255,6 @@
 +         input#pf-datum data-kopf-rest="1" =""
 @@ 1398 -1 +0
 -       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Widerspruch bis 11.01.2027. Leg eine Kopie der Vollmacht oder des Betreuerausweises bei. Hast du die Kopie gerade nicht, schick den Brief trotzdem rechtzeitig ab und reiche sie nach."
-@@ 1415 -17 +1
--     div#pf-ber.pp-ber
--       label.vh
--         "Liste für die Beratung"
--       textarea#pf-ber-text readonly ="Das sollte eine Beratung prüfen: Widerspruch gegen den Pflegebescheid\n\nBescheid der Pflegekasse vom 06.12.2026\nFestgestellt: Pflegegrad 2\nErstellt mit SoLo am 14.12.2026\n\nHier weicht meine Einschätzung vom Gutachten ab:\n\n1. 3.1 Motorisch geprägte Verhaltensauffälligkeiten: im Gutachten „nie oder sehr selten“, meine Einschätzung „täglich“.\n   Im Alltag: [noch nicht beschrieben]\n2. 4.8 Essen: im Gutachten „selbständig“, meine Einschätzung „überwiegend unselbständig“.\n   Im Alltag: [noch nicht beschrieben]\n3. 6.1 Gestaltung des Tagesablaufs und Anpassung an Veränderungen: im Gutachten „überwiegend unselbständig“, meine Einschätzung „unselbständig“.\n   Im Alltag: [noch nicht beschrieben]\n\nFragen an die Beratung:\n- Soll der Widerspruch begründet werden, und womit?\n- Bis wann sollte die Begründung bei der Pflegekasse sein?\n- Welche Unterlagen helfen (zum Beispiel Arztberichte, Pflegetagebuch)?\n\nHinweis: Diese Liste enthält nur meine eigenen Angaben. Sie ist keine Rechtsberatung und keine Bewertung des Gutachtens. Ob das Gutachten richtig ist, klärt die Beratung, zum Beispiel ein Pflegestützpunkt, ein Sozialverband oder die Verbraucherzentrale."
--       div.btns
--         button#pf-ber-copy.btn
--           "Text kopieren"
--       div.schreiben-aus
--         div.btns
--           button.btn.primary data-t="f.print" data-aus="drucken"
--             "Drucken"
--           button.btn data-t="f.share"
--             "Teilen"
--         p.small role="status"
--         p.note.schreiben-hinweis data-t="bp.abgeben.beratung"
--           "So geht es weiter: Nimm die Liste und den Bescheid mit zur Beratungsstelle. Dort kann man prüfen, was die Abweichungen bedeuten. Achte auf die Frist für den Widerspruch."
--       p#pf-ber-msg.small role="status"
-+     div#pf-ber.pp-ber [versteckt]
 === privat 13: geleert
 @@ 664 -1 +1
 -         input#pf-wer-s [x]

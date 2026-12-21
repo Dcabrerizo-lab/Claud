@@ -4,6 +4,9 @@
 const BriefLesen = (function () {
   'use strict';
 
+  // Heutiger Tag nach der Uhr des Geräts (toISOString nähme die Weltzeit: nachts zwischen 0 und 1 bzw. 2 Uhr wäre es der Vortag). Test [p4-datum]
+  const heuteOrt = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+
   // Arten mit Stichwörtern (Gewicht). Gewinner = höchste Summe; unter 3 Punkten gilt die Art als unbekannt.
   const MIT_PARA = /§§?\s*6[06](?:\s*Abs\.?\s*\d)?(?:\s*(?:,|und|u\.)\s*(?:§\s*)?6[06](?:\s*Abs\.?\s*\d)?)?\s*(?:SGB\s*[I1l](?![IVXl1])|Erste[sn]?\s+Buch)/i;
   const ARTEN = {
@@ -421,13 +424,13 @@ const BriefLesen = (function () {
         const zl = fenster[j];
         if (/bis|Zeitraum|geboren|Geburt|Antrag|\bvom\b|\bab\b|Beginn|für die Zeit|gültig/i.test(zl)) break; // Beginn/Zeitraum der Leistung: kein Briefdatum
         const m = zl.match(new RegExp((j < 5 ? '(?:^|\\s)' : '^' + LZ) + D + '$'));
-        if (m && gut(m[1]) && gut(m[1]) <= new Date().toISOString().slice(0, 10)) return gut(m[1]);
+        if (m && gut(m[1]) && gut(m[1]) <= heuteOrt()) return gut(m[1]);
       }
       // ML Kit nach Lage: Das Datum steht eine Zeile höher als „Datum“ (Spalte leicht versetzt; Fototest M15: „Max Beispiel 01.12.2026“ / „Datum“).
       // Nur ein Datum am Ende der Zeile davor, nicht nach „vom/bis/am“, kein Zeitraum, Antrag oder Geburtsdatum, nicht in der Zukunft.
       if (i > 0 && !/bis|Zeitraum|geboren|Geburt|Antrag|\bvom\b|\bam\b|\bab\b|Beginn|für die Zeit|gültig/i.test(z[i - 1])) {
         const m = z[i - 1].match(new RegExp('(?:^|\\s)' + D + '$'));
-        if (m && gut(m[1]) && gut(m[1]) <= new Date().toISOString().slice(0, 10)) return gut(m[1]);
+        if (m && gut(m[1]) && gut(m[1]) <= heuteOrt()) return gut(m[1]);
       }
     }
     const kopf = new RegExp('^(?:[A-ZÄÖÜ][\\wäöüß .()/-]{1,40},\\s*(?:(?:den|am)\\s+)?)?' + WT + LZ + D + '$');
@@ -437,7 +440,7 @@ const BriefLesen = (function () {
     // Test test/test-briefdatum-zeitraum.js.
     const davor = (i) => i > 0 && /(?:\bvom|\bam|\bbis|\bab|Antrag\w*|geboren|Geburts\w*|Zeitraum|Beginn\w*|für die Zeit|Zeit\s+vom|gültig|Stand)\s*:?$/i.test(z[i - 1]);
     // Ein Brief trägt kein späteres Datum als heute: Zukunftsdaten im Kopf sind Beginn oder Ende einer Leistung (wie oben beim Datum vor „Seite 1“)
-    const heute = new Date().toISOString().slice(0, 10);
+    const heute = heuteOrt();
     for (let i = 0; i < Math.min(z.length, 15); i++) { const zl = z[i]; if (/bis|Zeitraum|geboren|Geburt|\bab\b|Beginn|für die Zeit|gültig|Stand\b/i.test(zl) || davor(i)) continue; const m = zl.match(kopf); if (m && gut(m[1]) && gut(m[1]) <= heute) return gut(m[1]); }
     // Kopf der Folgeseiten („Jobcenter Musterstadt · BG-Nummer … · Bescheid vom 01.12.2026 · Seite 2 von 3“), wenn Seite 1 kein Datum liefert
     // (Texterkennung verstümmelt den Infoblock, Fototest 03.12.2026). Nur eine Kopfzeile (mit Seitenangabe, Nummer/Zeichen oder Trennzeichen),
@@ -449,7 +452,7 @@ const BriefLesen = (function () {
       // nicht nach „vom“, „bis“, „geboren am“ (Zeitraum, Antrags- oder Geburtsdatum) und nie ein Datum in der Zukunft (Beginn oder Ende
       // der Bewilligung): Ein Brief trägt kein späteres Datum als heute (Prüfung PR #267, 03.12.2026)
       const m = z[i].match(/^\W{0,2}(\d{1,2}\.\d{1,2}\.20\d{2})\W{0,2}$/);
-      if (m && gut(m[1]) && !davor(i) && gut(m[1]) <= new Date().toISOString().slice(0, 10)) s1.add(gut(m[1]));
+      if (m && gut(m[1]) && !davor(i) && gut(m[1]) <= heuteOrt()) s1.add(gut(m[1]));
     }
     if (s1.size === 1) return [...s1][0];
     const fk = new Set();

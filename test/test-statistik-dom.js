@@ -164,7 +164,9 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     check('„Nur dieses Gerät zeigen“', A.$('stZusammen').hidden);
     memB = JSON.parse(JSON.stringify(A.mem));
     // Zurücksetzen
-    A.klick(A.$('stReset')); await warte(20);
+    const gAlt = A.w.__solo.statRoh().g; A.klick(A.$('stReset')); await warte(20);
+    // Neue Gerätekennung: Die Leitung nimmt je Gerät und Monat den höheren Wert; mit alter Kennung fehlte die Zählung nach dem Zurücksetzen
+    check('[p4-stat] Zurücksetzen: neue Gerätekennung', /^[0-9a-f]{8}$/.test(A.w.__solo.statRoh().g) && A.w.__solo.statRoh().g !== gAlt, [gAlt, A.w.__solo.statRoh().g]);
     check('Zurücksetzen: Zähler leer, Schalter bleibt an, Meldung', summeAlle(A) === 0 && A.w.__solo.statRoh().an === true && A.$('stMsg').textContent.length > 0);
     // Prüfer-Fund 6 (13.12.2026): Ausschalten zählt den laufenden Check noch (Abschluss vor dem Umschalten) [stat-aus-abschluss]
     A.w.__solo.vgAnlegen('Vor dem Ausschalten'); A.w.__solo.set(FALL); await warte(10);
