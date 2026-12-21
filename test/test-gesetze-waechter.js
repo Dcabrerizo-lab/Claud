@@ -82,6 +82,17 @@ assert.deepStrictEqual(v.fehler.map(f => f.k), ['C']);
 const v2 = w.vergleichen({}, { normen: { A: { hash: '1' }, B: { hash: '2', quelle: 'ris' }, C: { hash: '3' } } },
   { ergebnis: { A: { gefunden: true, quelle: 'ris', hash: '9' }, B: { gefunden: true, quelle: 'ris', hash: '8' }, C: { ausgelassen: true, fehler: 'x' } } });
 assert.deepStrictEqual([v2.befunde.map(b => b.k), v2.neu, v2.fehler, v2.ausgelassen], [['B'], ['A'], [], ['C']]);
+// Quelle gewechselt mit gespeichertem Text (Fund 21.12.2026: SGB XII fehlte im Portal, 38 Normen galten still als „neu zitiert“): gleicher Wortlaut = kein Befund, anderer = Befund
+const wx = (neuA, neuB) => w.vergleichen({}, { normen: { A: { hash: '1', quelle: 'ris', text: '§ 82\nBegriff\n(1)\nText 30 Euro' }, B: { hash: '2', text: '(zu § 12 Absatz 1)\nWert 361' } } },
+  { ergebnis: { A: { gefunden: true, quelle: 'gii', hash: '9', text: neuA }, B: { gefunden: true, quelle: 'ris', hash: '8', text: neuB } } });
+const gleich = wx('Begriff\n(1) Text 30 Euro', 'Anlage 1 (zu § 12 Absatz 1)\nWert 361');
+assert.deepStrictEqual([gleich.befunde, gleich.neu, gleich.fehler], [[], [], []]);
+const anders = wx('Begriff\n(1) Text 40 Euro', 'Anlage 1 (zu § 12 Absatz 1)\nWert 362');
+assert.deepStrictEqual([anders.befunde.map(b => `${b.k}:${b.art}`), anders.neu], [['A:geaendert', 'B:geaendert'], []]);
+// Quelle gewechselt und die Ersatzquelle kennt die Norm nicht (aufgehoben): Befund „weg“, nicht nur „nicht abrufbar“
+const auf = w.vergleichen({}, { normen: { A: { hash: '1', quelle: 'ris', text: 'x' } } }, { ergebnis: { A: { gefunden: false, quelle: 'gii', fehler: 'HTTP 404' } } });
+assert.deepStrictEqual([auf.befunde.map(b => `${b.k}:${b.art}`), auf.fehler], [['A:weg'], []]);
+assert.deepStrictEqual([w.wortlaut('§ 31a\nRechtsfolgen'), w.wortlaut('Bedarfe für Unterkunft'), w.wortlaut('§ 5 gilt entsprechend')], ['Rechtsfolgen', 'BedarfefürUnterkunft', '§5giltentsprechend']);
 assert.deepStrictEqual(w.unterschied('a\nb\nc', 'a\nB\nc'), ['  a', '- b', '+ B', '  c']);
 
 console.log('Gesetzes-Wächter: alle Offline-Tests bestanden');

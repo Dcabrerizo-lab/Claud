@@ -369,6 +369,7 @@ nicht abrufbar, nicht geprüft).
 **Lokal prüfen (auch die Gesetze, die nur auf gesetze-im-internet.de stehen):** in einer Claude-Sitzung mit Proxy
 `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node tools/gesetze-waechter.js --pruefen` (etwa 5 bis 8 Minuten).
 Ohne `GW_OHNE_GII=1` werden alle Quellen gelesen. Ein Befund erscheint dann nur im Bericht (kein Issue).
+Fehlt ein Gesetz im Portal und kommt der Text ersatzweise von gesetze-im-internet.de (oder umgekehrt), wird der reine Wortlaut verglichen (seit 21.12.2026; vorher galt es still als „neu zitiert“, so geschehen beim SGB XII).
 
 ## Bildvergleich
 
@@ -682,6 +683,7 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 **Abarbeitung der Vollerhebung 18./19.12.2026 (Issues #390–#393):** vier Modultests laden je eine Quelldatei allein (Sekunden statt Minuten): `test-kette-tresor-schutz.js` (vorgaenge.js), `test-kette-klient-modul.js`, `test-kette-fristen-modul.js`, `test-kette-weitergabe-modul.js`. Neue Überlebende dieser Dateien zuerst dort ergänzen, nicht über die ganze App. Gleichwertige Fehler mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json`.
 
 **Abarbeitung 21.12.2026 (Issues #392, #393, #409):** fristen.js und vorgaenge.js: alle Überlebenden des Laufs vom 18.12. gefunden (drei neue Prüfungen in `test-kette-tresor-schutz.js`) oder gleichwertig. vorschau.js: Lauf 50475412285 lieferte nur 61 von 120 Teilen und lief vor dem Umbau durch Runde 9 (63 Zeilen gibt es so nicht mehr); abgearbeitet sind „Anderer Brief“/Frist (`test-kette-andere-brief.js`), Foto-Plausibilität (`test-kette-brief-foto.js`) und Lücken vor dem Vergleich (`test-kette-bescheid-luecken.js`). Diese Tests laden die Start-Fassung und rufen die Schnittstellen `PruefpaketLesen.fuelle`, `PruefpaketAndere.zeige`, `PruefpaketFrist.monat` direkt (Sekunden statt Minuten). Nächster Block: Pflege (Zeilen um `m5Geprueft`, `pfLuecken`, `machePflegeWiderspruch`). Danach die Vollerhebung von vorschau.js neu laufen lassen. Hinweis: `tools/mutation-schnell.js` liest die Fehlerliste über eine Pipe; bricht die Ausgabe ab (große Liste), meldet es „0 Fehler“. Dann die Liste vorher in eine Datei schreiben (`MUT_LISTE=1 … > liste.txt`).
+**Nachtests für vorschau.js (21.12.2026, Issue #409):** Die Tests der Prüfrunden 8 und 9, der Miet-Frage und der Bescheid-Fehlerarten bedienen genau dieses Modul, liefen im Mutationslauf aber nicht mit. Sie laufen jetzt als `NACHTESTS` (in `tools/mutation-ablaeufe.js`) erst dann, wenn kein Ablauf-Test den Fehler gemerkt hat (je bis zu 7 Minuten). Kommt ein neuer Test für ein Modul der Abläufe dazu: Name `test-kette-…` wählen oder dort eintragen.
 
 **Hängende Tests (19.12.2026):** `test/haenger.js` ist jedem Test vorgeschaltet (`tools/tests.js`, Mutationswerkzeuge). Endet ein Test, ohne ein Ergebnis zu melden, ist er rot; vorher galt er als grün, weil Node sich beim Warten auf ein nie kommendes Versprechen mit 0 beendet. Ein neuer Test muss deshalb am Ende ein Ergebnis ausgeben (z. B. „… bestanden“).
 

@@ -29,7 +29,7 @@ jobs:
   mutation:
     name: Mutationstest Abläufe ${{ matrix.teil }}/4
     runs-on: ubuntu-latest
-    timeout-minutes: 240   # 32 Fehler je Teil (bisher 16 in gut 40 min)
+    timeout-minutes: 340   # 32 Fehler je Teil; unentdeckte in vorschau.js brauchen mit den Nachtests bis zu 17 min je Fehler
     strategy:
       fail-fast: false
       matrix:

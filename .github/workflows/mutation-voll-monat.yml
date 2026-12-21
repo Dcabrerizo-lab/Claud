@@ -28,7 +28,7 @@ jobs:
           ART: ${{ github.event_name }}
         run: |
           set -e
-          dateien=("src/klient.js 26" "src/vorgaenge.js 23" "src/fristen.js 32" "src/weitergabe.js 48" "erweiterungen/vorschau.js 120" "erweiterungen/widerspruch.js 4")
+          dateien=("src/klient.js 26" "src/vorgaenge.js 23" "src/fristen.js 32" "src/weitergabe.js 48" "erweiterungen/vorschau.js 180" "erweiterungen/widerspruch.js 4")
           parallel=3
           if [ "$ART" = schedule ]; then
             tag=$(date -u +%-d)

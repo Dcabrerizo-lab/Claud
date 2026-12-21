@@ -6,7 +6,7 @@ name: Mutationstest Abläufe – Vollerhebung
 # „mutation-voll-<datei>“: bericht.md und ueberlebende.txt mit „datei:zeile:spalte“, direkt nutzbar für tools/mutation-schnell.js
 # MUT_STELLEN bzw. MUT_NUR). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion). Nur auf Knopfdruck; kostet kein Guthaben.
 # „parallel“ (Standard 12) begrenzt die gleichzeitigen Teile, damit die Prüfläufe der PRs nicht stundenlang warten.
-# Richtwerte für „teile“ (je Teil etwa 20 Fehler, gut 2 Stunden): vorschau.js 120, weitergabe.js 48, fristen.js 32, klient.js 26, vorgaenge.js 23.
+# Richtwerte für „teile“ (je Teil etwa 20 Fehler, gut 2 Stunden): vorschau.js 180, weitergabe.js 48, fristen.js 32, klient.js 26, vorgaenge.js 23.
 on:
   workflow_dispatch:
     inputs:
