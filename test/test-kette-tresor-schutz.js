@@ -289,6 +289,37 @@ async function kaputt(was, f) { const echt = sub[was]; sub[was] = () => Promise.
     let nochmal = null, zahl = 0, geht = false; const s = speicher({ [ST]: 'x' }), get = s.roh.get; s.roh.get = (k, cb, f) => { if (k === VG) zahl++; if (geht) get(k, cb); else f(); };
     const t = oeffne(s, { lesefehler: (f) => { nochmal = f; } }); nochmal(); nochmal(); geht = true; nochmal(); ck('mehrfach „erneut versuchen“: am Ende geladen', zahl === 4 && t.bereit() && holen(t) === 'x', zahl);
   }
+  // Vollerhebung 20.12.2026 (Issue #393, Rest): drei Überlebende
+  // a) App-PIN wird ausgeschaltet, während das Sperren eines Vorgangs gerade die Liste verschlüsselt: das Sperren gilt trotzdem (kein Zurückrollen)
+  {
+    const s = speicher(), t = oeffne(s); t.umbenennen(t.aktiv().id, 'O'); t.set(ST, '{"wer":"O"}'); const g = t.neu('G'); t.set(ST, '{"wer":"G"}');
+    await t.pinSetzen(PIN); await t.fertig();
+    const echt = sub.encrypt; let zahl = 0;
+    sub.encrypt = function () { zahl++; if (zahl === 2) t.pinAus(); return echt.apply(sub, arguments); };
+    let r; try { r = await t.gSperren(g, P2, ''); } finally { sub.encrypt = echt; }
+    await t.fertig(); await t.fertig();
+    const gg = klar(s).liste.find((v) => v.id === g);
+    ck('App-PIN aus während des Sperrens: Sperren gilt, G bleibt gesperrt und ohne Klartext', r === true && zahl >= 2 && gg && gg.sperre && !gg.daten && !t.ungesichert(), [r, zahl, gg && !!gg.sperre]);
+    const t2 = oeffne(s); await t2.fertig();
+    ck('… nach dem Neustart: G nur mit seiner PIN, Inhalt vollständig', (await t2.gOeffnen(g, P2)).ok && holen(t2) === '{"wer":"G"}');
+  }
+  // b) Sofort sperren (gZuJetzt) direkt nach einer Änderung im mit PIN geöffneten Vorgang: die Änderung geht nicht verloren, kein Klartext
+  {
+    const s = speicher(), { t, g } = await mitGesperrt(s); await t.gOeffnen(g, PIN); await t.fertig();
+    t.set(ST, '{"wer":"G neu"}');
+    ck('gZuJetzt: geschlossen', t.gZuJetzt() === true && t.aktiv().id !== g); await t.fertig(); await t.fertig();
+    ck('… keine Klartext-Angaben von G in der Liste', !klar(s).liste.find((v) => v.id === g).daten && !JSON.stringify(s.mem).includes('G neu'));
+    const t2 = oeffne(s); await t2.fertig();
+    ck('… nach dem Neustart: letzte Änderung von G da', (await t2.gOeffnen(g, PIN)).ok && holen(t2) === '{"wer":"G neu"}', holen(t2));
+  }
+  // c) „Erneut versuchen“ nach gescheitertem Schreiben der Angaben (ohne PIN): schreibt die Angaben nach und meldet „gesichert“
+  {
+    let gesichert = 0; const s = speicher(), t = oeffne(s, { gesichert: () => { gesichert++; } }); t.set(ST, '{"x":1}'); await t.fertig();
+    const echtSet = s.roh.set; s.roh.set = (k, v, f, ok) => (k === ST ? f && f() : echtSet(k, v, f, ok)); t.set(ST, '{"x":2}'); await t.fertig(); s.roh.set = echtSet;
+    ck('Angaben nicht geschrieben: ungesichert', t.ungesichert() && s.mem[ST] === '{"x":1}', [t.ungesichert(), s.mem[ST]]);
+    const r = await t.nochmal();
+    ck('„Erneut versuchen“: Angaben nachgeschrieben, gesichert gemeldet', r === true && s.mem[ST] === '{"x":2}' && !t.ungesichert() && gesichert > 0, [r, s.mem[ST], gesichert]);
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[kette-tresor-schutz] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

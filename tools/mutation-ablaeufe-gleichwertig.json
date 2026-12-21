@@ -1151,6 +1151,62 @@
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 1,
    "grund": "Solange offenG gesetzt ist, ist der Vorgang gesperrt und hat Angaben (Löschen, Aufheben und Schließen setzen offenG zurück): alle drei Teilbedingungen sind gleich."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const fz = r.fristen[0], fd = /^(\\d{1,2})\\.(\\d{1,2})\\.(20\\d{2})$/.exec(fz.frist);",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Fristen aus BriefLesen.andere sind immer Tage im Muster \\d{1,2}.\\d{1,2}.20\\d{2} (FRIST in brief-lesen.js); {0,2} statt {1,2} erkennt dieselben Zeichenketten. Test [kette-andere-brief] prüft das Merken des festen Tags."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const fz = r.fristen[0], fd = /^(\\d{1,2})\\.(\\d{1,2})\\.(20\\d{2})$/.exec(fz.frist);",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 1,
+   "grund": "Fristen aus BriefLesen.andere sind immer Tage im Muster \\d{1,2}.\\d{1,2}.20\\d{2} (FRIST in brief-lesen.js); {0,2} statt {1,2} erkennt dieselben Zeichenketten. Test [kette-andere-brief] prüft das Merken des festen Tags."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const unterartText = typeof BriefLesen !== 'undefined' && BriefLesen.unterart ? BriefLesen.unterart(opt.text || '') : null;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "BriefLesen ist in jeder Fassung vor vorschau.js geladen (scripts/build.js); die Abfrage typeof BriefLesen !== 'undefined' ist immer wahr, && und || liefern dann dasselbe (BriefLesen.unterart ist eine Funktion)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "'bs-miete': [30, 6000], 'bs-heiz': [0, 1500], 'bs-b-miete': [0, 6000], 'bs-b-heiz': [0, 1500], 'ga-b-miete': [0, 4000], 'ga-b-heiz': [0, 1000], 'wg-b-kalt': [30, 6000], 'kz-b-wohn': [30, 6000], 'ga-b-regel': [100, 3000], 'ga-b-g': [0, 500], 'ga-b-ww': [0, 200], 'ga-b-kdu': [0, 4000], 'ga-b-eink': [0, 8000], 'ga-b-zahl': [0, 8000], 'ga-miete': [30, 4000], 'ga-heiz': [0, 1000],",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Spanne der eigenen Felder bs-heiz/ga-heiz greift nie: fuelle() legt Werte unter diesen Kennungen vor unsichereFelder() auf die Bescheid-Felder um (AUS_BESCHEID: bs-heiz → bs-b-heiz, ga-heiz → ga-b-heiz); deren Spanne prüft Test [kette-brief-foto]."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "'bs-miete': [30, 6000], 'bs-heiz': [0, 1500], 'bs-b-miete': [0, 6000], 'bs-b-heiz': [0, 1500], 'ga-b-miete': [0, 4000], 'ga-b-heiz': [0, 1000], 'wg-b-kalt': [30, 6000], 'kz-b-wohn': [30, 6000], 'ga-b-regel': [100, 3000], 'ga-b-g': [0, 500], 'ga-b-ww': [0, 200], 'ga-b-kdu': [0, 4000], 'ga-b-eink': [0, 8000], 'ga-b-zahl': [0, 8000], 'ga-miete': [30, 4000], 'ga-heiz': [0, 1000],",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 10,
+   "grund": "Spanne der eigenen Felder bs-heiz/ga-heiz greift nie: fuelle() legt Werte unter diesen Kennungen vor unsichereFelder() auf die Bescheid-Felder um (AUS_BESCHEID: bs-heiz → bs-b-heiz, ga-heiz → ga-b-heiz); deren Spanne prüft Test [kette-brief-foto]."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const datumId = DATUM_FELD[art]; if (datumId && r && r.datum) f[datumId] = r.datum;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Ohne Datum im Brief (r.datum leer) setzt die geänderte Bedingung f[datumId] auf undefined/null bzw. f[undefined]; beides wird danach nie gewertet (Datumsprüfung nur bei f[datumId] != null, Feldkennung undefined gibt es nicht). Mit Datum dasselbe Ergebnis."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const datumId = DATUM_FELD[art]; if (datumId && r && r.datum) f[datumId] = r.datum;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "Ohne Datum im Brief (r.datum leer) setzt die geänderte Bedingung f[datumId] auf undefined/null bzw. f[undefined]; beides wird danach nie gewertet (Datumsprüfung nur bei f[datumId] != null, Feldkennung undefined gibt es nicht). Mit Datum dasselbe Ergebnis."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const n = (id) => (typeof f[id] === 'number' && isFinite(f[id]) ? f[id] : null);",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "n() wird nur für Beträge der Spannen und der Summenprobe gefragt; BriefLesen liefert dort immer Zahlen (endlich) oder nichts. typeof … === number || isFinite(…) unterscheidet sich nur bei Text oder NaN/Infinity, die dort nie vorkommen (null ergibt in beiden Fällen null)."
   }
  ]
 }
