@@ -11,8 +11,10 @@ const Vorgaenge = (function () {
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   var zuletzt = null; // zuletzt angelegter Tresor (die App hat genau einen): für Vorgaenge.oeffneGesperrt
   var SCHLUESSEL = 'lotse.vorgaenge';
-  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben',
-    'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
+  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben', 'lotse.pruefung',
+    'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
+  // lotse.pruefung: Eingaben der Bescheid-Prüfungen Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag (erweiterungen/vorschau.js pruefStand; Entscheidung
+  // David 20.12.2026, F7), ohne Brieftext und ohne Schreiben; wird nie weitergegeben (nicht in src/weitergabe.js FELDER). Test [pruefung-fall]
   // lotse.herkunft: Hinweis zu einem Vorgang von Ratsuchenden (Sprache, Stellen mit fremder Schrift; src/weitergabe.js), wird nie weitergegeben
   // lotse.klient-blatt: Blatt, das die Beratung per QR-Code/SoLo-Datei weitergegeben hat (src/weitergabe.js), nur Daten, kein HTML
   var ITER = K.ITER; // PBKDF2-HMAC-SHA-256, 600 000 Durchläufe (src/krypto.js)

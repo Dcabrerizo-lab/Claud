@@ -41,7 +41,10 @@ const ARTEN = {
   'lotse.schreiben': [J({ v: 1, e: [{ art: 'wg', text: 'Widerspruch …' }] }), J({ v: 1, e: [] })],
   'lotse.haushalt.defekt': ['{kaputt', null],
   'lotse.schulden.defekt': ['{kaputt', null],
-  'lotse.ausziehen.defekt': ['{kaputt', null]
+  'lotse.ausziehen.defekt': ['{kaputt', null],
+  // Eingaben der Bescheid-Prüfung im Fall (F7, 20.12.2026; Test [pruefung-fall]): wird nur mit Angaben gespeichert, sonst entfernt
+  'lotse.pruefung': [J({ v: 1, wg: { f: { 'wg-b-kalt': ['512'] }, z: [], st: {} } }), null],
+  'lotse.pruefung.defekt': ['{kaputt', null]
 };
 const schl = (k) => k.split('#')[0];
 

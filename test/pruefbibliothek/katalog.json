@@ -6159,6 +6159,25 @@
    "stufe": 1
   },
   {
+   "id": "bf-pruefung-fall",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Eingaben der Bescheid-Prüfung (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag) bleiben im Fall: Fall A mit Bescheid und Miet-Antworten → Fall B leer → zurück zu A mit allen Feldern, Antworten, gleichem Ergebnis und gleichem Schreiben (per Klick neu); unbestätigte Werte bleiben „bitte prüfen“; Kopie, Fall löschen und „Rückgängig“, „Angaben löschen“, Neustart der App, gesperrter Vorgang (nichts im Klartext, mit PIN wieder da); Ratsuchende ohne Bewertung; kaputter oder unbekannter Stand gesichert statt überschrieben; nie in der Weitergabe",
+   "herkunft": "Entscheidung David 20.12.2026 (F7, Entwurf „Prüfung im Fall“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pruefung-fall.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "ko-r8b",
    "bereich": "Pflege",
    "pruefung": "Kontoauszug: ohne Hinweis nur, was sicher ein Betrag für genau einen Monat ist; Abrechnung, Rechnung, Rückstand, mehrere Monate, Teilmonat, Sonderzahlung, abgeschnittenes Foto, nur der Absender → unklar oder Hinweis; Gegenproben ohne Hinweis",

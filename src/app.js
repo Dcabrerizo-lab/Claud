@@ -4679,8 +4679,17 @@
     if (window.Antraege) Antraege.neuLaden(); // und einen eigenen Stand der Anträge
     if (window.Schulden && Schulden.neuLaden) Schulden.neuLaden(); // und eine eigene Schulden-Liste
     if (window.Geld) Geld.neuLaden(); // und eigene Haken unter „Schuldnerberatung“ (Bis zum Termin, Beratungsmappe)
+    if (window.PruefpaketNeuLaden) window.PruefpaketNeuLaden(); // und eigene Eingaben der Bescheid-Prüfung (F7, lotse.pruefung), nach dem Leeren oben
     vgRender();
   }
+  // Eingaben der Bescheid-Prüfung im Fall (Entscheidung David 20.12.2026, F7): erweiterungen/vorschau.js speichert ein Abbild (pruefStand) unter
+  // lotse.pruefung im geöffneten Vorgang (Vorgaenge.DATEN: mit PIN verschlüsselt, mit dem Vorgang kopiert und gelöscht, nie weitergegeben).
+  // Nicht lesbarer Stand: Rohtext unter lotse.pruefung.defekt (wie beim Haushalt). Test [pruefung-fall]
+  window.PruefpaketSpeicher = {
+    laden: function (cb) { Store.get('lotse.pruefung', cb); },
+    schreiben: function (text) { if (text) Store.set('lotse.pruefung', text); else Store.remove('lotse.pruefung'); },
+    defekt: function (text) { Store.set('lotse.pruefung.defekt', text); }
+  };
   // Alle vorgangsbezogenen Zustände außerhalb des Speichers (nur im Arbeitsspeicher oder in Feldern), die beim Wechsel des Vorgangs,
   // bei „Alle Angaben löschen“ und beim Löschen geleert werden. Gespeicherte Angaben lädt vgNeuLaden danach neu.
   //   Antragsformular: Scan-Ergebnis (scanFound), Vorschaubilder (scanBilder, Blob-Adressen freigeben), eingefügter Text (sc-text), Dateiauswahl
@@ -7208,6 +7217,7 @@
   // Start-Version: Kacheln in der Reihenfolge der Vollversion (Check, Pflege, Brief; Entscheidung David 13.12.2026, vorher Brief vor Pflege)
   if (VAR_PFLEGE) { varInit(); if (aktAnsicht === 'start') varAnsicht('start'); }
   Store.get('lotse.state', stateLaden);
+  if (window.PruefpaketNeuLaden) window.PruefpaketNeuLaden(); // Eingaben der Bescheid-Prüfung des geöffneten Falls (F7), nach dem Check
   function stateLaden(v) {
     if (!v) { if (VAR_PFLEGE) varGross(); return; } // Pflege-Variante: große Schrift als Standard (erster Start)
     try {
