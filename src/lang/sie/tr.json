@@ -551,7 +551,7 @@
   "wgmax.d.kdu": "Dikkat, karıştırmayın: Grundsicherungsgeld (eski adıyla Bürgergeld) ve Sozialhilfe için başka bir sınır geçerlidir, “uygun konut giderleri”. Bunu her şehir veya ilçe kendisi belirler. Çoğu zaman Wohngeld'dekinden farklıdır. Isınma giderlerini kurum ayrıca kontrol eder. İlk yıl kurum kiranın genellikle tamamını öder, ama en fazla yerel sınırın bir buçuk katını. Oturduğunuz yerin sınırını Jobcenter'a veya Sozialamt'a sorun.",
   "wgmax.d.klima": "Azami tutarın içinde sabit bir ek zaten var (Klimakomponente: {klima}). Tüm konutlar için geçerlidir. Bunun için bir şey kanıtlamanız gerekmez.",
   "wgmax.d.personen": "Sizinle birlikte yaşayan herkes sayılır: eş veya hayat arkadaşı, çocuklar, ayrıca anne-baba veya kardeşler gibi akrabalar. Ortak evdeki ev arkadaşları sayılmaz. Ayrı yaşayan iki ebeveynin yanında da yaşayan bir çocuk (zamanın en az üçte biri), her ikisinde de sayılabilir.",
-  "wgmax.d.stufe": "Mietenstufe oturduğunuz yere bağlıdır: kademe I ucuz, kademe VII pahalıdır. Kaynak: Wohngeldverordnung eki, 1.1.2023 tarihinden beri geçerli Mietenstufen. Bağlayıcı kararı Wohngeldstelle verir.",
+  "wgmax.d.stufe": "Mietenstufe oturduğunuz yere bağlıdır: kademe I ucuz, kademe VII pahalıdır. Kaynak: Wohngeldverordnung eki. Bağlayıcı kararı Wohngeldstelle verir.",
   "wgmax.drueber": "Isınmasız kiranız ({kalt}) bunun üstünde. O zaman sadece {betrag} sayılır. Yine de Wohngeld alabilirsiniz.",
   "wgmax.drueberEtwa": "Isınmasız kiranız (tahminen {kalt}) büyük ihtimalle bunun üstünde. O zaman sadece {betrag} sayılır. Yine de Wohngeld alabilirsiniz.",
   "wgmax.drunter": "Isınmasız kiranız ({kalt}) bunun altında. Tamamı sayılır.",

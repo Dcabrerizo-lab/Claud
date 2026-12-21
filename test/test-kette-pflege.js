@@ -260,6 +260,8 @@ const karten = (A) => [...A.$('pf-wid-liste').children].map((z) => z.dataset.id)
     $('pf-art-h').checked = true; fire(w, $('pf-art-h'), 'change'); $('pf-wid-mach').click();
     check(`[kette-pflege] ${name}: Höherstufung: Antrag ohne Frist, keine Begründung (privat)`, /Antrag auf Höherstufung/.test($('pf-wid-text').value) && /Keine Frist/.test(txt($('pf-frist'))) && !/Folgendes hat sich verändert/.test($('pf-wid-text').value), $('pf-wid-text').value);
     $('pf-art-w').checked = true; fire(w, $('pf-art-w'), 'change');
+    check(`[p4-pflege] ${name}: Wechsel der Art: Antrag auf Höherstufung und sein Fristtext sind weg`, $('pf-wid-text').hidden && !$('pf-wid-text').value && !/Keine Frist/.test(txt($('pf-frist'))), $('pf-wid-text').value.slice(0, 200));
+    $('pf-wid-mach').click();
     // Große Schrift: Schalter in den Einstellungen setzt eine Klasse, Inhalte bleiben
     {
       const gross = d.getElementById('fontBig') || d.getElementById('grossSchrift') || d.querySelector('[data-schrift="gross"], #schriftGross, input[id*="chrift"]');

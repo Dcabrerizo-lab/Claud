@@ -258,7 +258,7 @@ var SENIOREN = (function () {
     var r = R(), wr = r && r.witwenrente;
     if (!wr) return document.createDocumentFragment();
     var cent = function (x) { return Number(x).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; };
-    var tag = (heute || new Date().toISOString()).slice(0, 10), extra = [];
+    var tag = (heute || new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString()).slice(0, 10), extra = [];
     if (tag <= wr.gueltigBis) extra.push(el('p', 'small', t('sen.witwe.frei', { bis: wr.gueltigBis.split('-').reverse().join('.'), frei: cent(wr.frei), kind: cent(wr.kind) })));
     return karte('sen.witwe', 'schild', { quote: wr.quote }, extra);
   }

@@ -61,6 +61,11 @@ var Faelle = (function () {
   // Farbmarke „Check“: nur echte Check-Angaben; Standardwerte des leeren Checks (1 Erwachsener, 0 Kinder) zählen nicht (Prüfrunde 5 F2).
   // Dieselbe Prüfung wie die Leer-Erkennung (ctx.checkDa = Weitergabe.stateBefuellt über die App, Test [leer-einheitlich])
   function checkAngaben(roh) { if (roh == null || roh === '') return false; return !!(ctx.checkDa && ctx.checkDa(typeof roh === 'string' ? roh : JSON.stringify(roh))); }
+  // Marke „Bescheid“: ein gespeicherter Widerspruch; ein Antrag auf Höherstufung allein (pfh) ist kein Bescheid (Test [p4-ordner])
+  function widerspruchDa(roh) {
+    if (!mitAngaben(roh)) return false;
+    try { var d = typeof roh === 'string' ? JSON.parse(roh) : roh; return !(d && Array.isArray(d.e) && d.e.length && d.e.every(function (x) { return x && x.art === 'pfh'; })); } catch (e) { return true; }
+  }
   // Zeilen aus den Vorgängen (nur was ctx.liste() liefert: in der Ansicht für Ratsuchende wäre das nur der geöffnete Vorgang)
   function zeilen() {
     var liste = ctx.liste() || [], heute = ctx.heute();
@@ -77,7 +82,7 @@ var Faelle = (function () {
       var zu = !!(v.gesperrt && !v.offen);
       if (!zu && !v.name && ctx.leer(v)) return; // leerer Standard-Vorgang: kein Fall
       var f = zu ? null : naechsteFrist(fr[v.id], heute), s = zu ? null : status(an[v.id]);
-      var m = zu ? {} : { check: checkAngaben(st[v.id]), pflege: mitAngaben(pf[v.id]), bescheid: !!(s && (s.s === 'bescheid' || s.s === 'wid')) || mitAngaben(sw[v.id]) };
+      var m = zu ? {} : { check: checkAngaben(st[v.id]), pflege: mitAngaben(pf[v.id]), bescheid: !!(s && (s.s === 'bescheid' || s.s === 'wid')) || widerspruchDa(sw[v.id]) };
       out.push({ v: v, zu: zu, offen: v.id === aktiv, f: f, tage: f && f.bis ? tageBis(heute, f.bis) : null, s: s, m: m });
     });
     out.sort(function (a, b) {
@@ -267,6 +272,6 @@ var Faelle = (function () {
   function init(c) { ctx = c; }
   // Beim Verlassen der App-Sitzung (Sperren, Ansicht für Ratsuchende): Suche und Formular vergessen
   function zuruecksetzen() { suche = ''; formAuf = false; zeigeAlle = false; meldung = ''; nurFr = false; }
-  return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, nurFristen: nurFristen, kuerzel: kuerzel, MAX: MAX, _intern: { naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr, mitAngaben: mitAngaben } };
+  return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, nurFristen: nurFristen, kuerzel: kuerzel, MAX: MAX, _intern: { widerspruchDa: widerspruchDa, naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr, mitAngaben: mitAngaben } };
 })();
 if (typeof module !== 'undefined') module.exports = Faelle;

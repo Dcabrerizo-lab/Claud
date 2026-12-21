@@ -196,7 +196,7 @@ var Kontoauszug = (function () {
     // mehrere Beträge (Saldo-Spalte, Brutto/Netto, Teilbeträge): der einzige mit Vorzeichen oder S/H, immer mit Hinweis; sonst offen
     var mit = l.filter(function (x) { return x.richtung; }), gleich = l.every(function (x) { return x.wert === l[0].wert; });
     var w = mit.length === 1 ? mit[0] : l[0];
-    if (!gleich) { w.pruef = w.mehr = true; if (mit.length !== 1) w.offen = true; }
+    if (!gleich) { w.pruef = w.mehr = true; if (l.indexOf(w) > 0) w.erster = l[l.indexOf(w) - 1].wert; /* Betrag direkt vor dem Saldo */ if (mit.length !== 1) w.offen = true; }
     return w;
   }
   // Tabellen mit Kopfzeile (CSV aus dem Online-Banking, getrennt mit ; oder Tab): Es zählt nur die Spalte „Betrag“/„Umsatz“, nie der Saldo
@@ -248,7 +248,7 @@ var Kontoauszug = (function () {
   // „Abschlag“ heißt bei Heizung und Nebenkosten „jeden Monat“, beim Lohn aber Vorschuss. Fehlerart „falscher Monatsbetrag ohne Hinweis“, Test [kto-r8b]
   function monatSicher(text, art) {
     var k = klein(text).replace(/[–−]/g, '-'), m, einkommen = art && AUSGANG.indexOf(art) < 0;
-    if (/quartal|\bq ?[1-4]\b|[1-4]\. ?q\b|halbjahr|viertelj|jaehrl|jahres|\bjahr\b|(\d|\bzwei|\bdrei|\bvier|\bsechs|mehrere)[.\- ]*(monat|wochen|tage)|\bwoche|\bkw ?\d|lebensmonate|tagessatz|\btage\b|doppelt|\bab \d|anteil|\bteil|\brest|\bhalb|haelfte|\brate\b/.test(k)) return 'nein';
+    if (/quartal|\bq ?[1-4]\b|[1-4]\. ?q\b|halbjahr|viertelj|jaehrl|jahres|\bjahr\b|(\d|\bzwei|\bdrei|\bvier|\bsechs|mehrere)[.\- ]*(monat|wochen|tage)|\bwoche|\d ?wo\b|\bkw ?\d|lebensmonate|tagessatz|\btage\b|doppelt|\bab \d|anteil|\bteil|\brest|\bhalb|haelfte|\brate\b/.test(k)) return 'nein';
     if (einkommen && /abschlag|vorab|\binkl|\bzzgl|\bplus\b|zusaetzlich/.test(k)) return 'nein';
     if (/(nebenkosten|betriebskosten|heizkosten|\bnk\b) ?(20)\d\d\b/.test(k)) return 'nein'; // Jahr ohne Monat: Abrechnung
     if (/\d{1,2}\.? ?(?:[-+&\/,]|u\.?|und|bis| ) ?\d{1,2}\.? ?lebensmonat/.test(k)) return 'nein';
@@ -329,6 +329,7 @@ var Kontoauszug = (function () {
     if (/kindesunterhalt|kinderunterhalt|unterhalt (fuer )?(das |die )?kind/.test(k)) return { art: 'unterhaltKind' };
     if (/trennungsunterhalt|ehegattenunterhalt|nachehelich|betreuungsunterhalt/.test(k)) return { art: 'unt' };
     if (/\bunterhalt/.test(k)) return { art: 'unklar', v: 'vUnterhalt' };
+    if (/verdienstausfall/.test(k)) return { art: 'unklar' }; // Entschädigung, kein Lohn ([p4-konto])
     if (/ausbildungsverguetung|azubi/.test(k)) return { art: 'unklar', v: 'vAusbildung' };
     // Buchungsart „Lohn, Gehalt, Rente“ / „Gehalt/Rente“ (Sparkasse, ING, Volksbank) sagt allein nicht, was es ist
     var rest = k.replace(/lohn\s*[,/]?\s*gehalt\s*[,/]?\s*rente|gehalt\s*[,/]\s*rente|lohn\s*[,/]\s*rente/g, ' ');
@@ -402,7 +403,7 @@ var Kontoauszug = (function () {
 
   // Welche Zahlung wurde zurückgebucht? (Runde 8) Gleicher Zahler vor allem anderen, dann die letzte Zahlung vor der Rückbuchung. Nennt die
   // Rückbuchung einen anderen Namen oder passen mehrere Zahler, wird nichts gepaart (die Rückbuchung bleibt als „unklar“ stehen).
-  var RUECK_FUELL = /^(ruecklastschrift|rueckbuchung|rueckbelastung|storno\w*|stornierung|lastschriftrueckgabe|rueckgabe|zurueck|zurueckgebucht|retoure|mangels|deckung|widerspruch|grund|gebuehr|entgelt|wegen|konto|nicht|sonstige|gruende|zahler|sepa\w*|gmbh|mbh|ohg|und|co|ag|eg|kg|ev|gbr|deutsche|stadt)$/;
+  var RUECK_FUELL = /^(ruecklastschrift|rueckbuchung|rueckbelastung|storno\w*|stornierung|lastschriftrueckgabe|rueckgabe|zurueck|zurueckgebucht|retoure|mangels|mangelnde\w*|deckung|widerspruch|grund|gebuehr|entgelt|wegen|konto|nicht|sonstige|gruende|zahler|keine|kein|konto|kontos|kto|unbekannt|erloschen|gesperrt|aufgeloest|falsch|angabe\w*|ungueltig|fehlt|vorhanden|einreich\w*|zahlungspflichtig\w*|schuldner\w*|kunde|kunden|bank|institut|instituts|abbuchung|belastung|betrag|mit|durch|des|dem|wurde|ist|sepa\w*|gmbh|mbh|ohg|und|co|ag|eg|kg|ev|gbr|deutsche|stadt)$/;
   function namenIn(text) { return klein(maskieren(text)).replace(/[^a-z ]/g, ' ').split(/\s+/).filter(function (x) { return x.length >= 3 && !FUELL.test(x) && !RUECK_FUELL.test(x); }); }
   function tagZahl(d) { return d ? d.j * 10000 + d.m * 100 + d.t : 0; }
   function rueckPaar(b, l) {
@@ -468,14 +469,14 @@ var Kontoauszug = (function () {
       b = betragIn(roh);
       // Teilbetrag („Kaltmiete 500,00 NK 150,00“, „Lohn Brutto 2.600,00“) unter einer Buchung mit sicherem Betrag (Vorzeichen, S/H): Text, keine eigene
       // Buchung. Ist das nicht sicher, bleibt die Zeile eine eigene Buchung, aber offen. Wörter wie „Gutschrift“ beginnen immer eine neue Buchung.
-      var eigen = b ? datumIn(roh) : null, teil = b && TEILBETRAG.test(k), neuB = b && (EIN_HINWEIS.test(k) || AUS_HINWEIS.test(k) || betraege(roh).some(function (x) { return x.richtung; }));
+      var eigen = b ? datumIn(roh) : null, teil = b && TEILBETRAG.test(k) && !(eigen && !/\bdavon\b/.test(k) && /\bmiete\b[^\d]{0,20}\b(?:inkl|incl|einschl|mit|und|u\.|\+)[^\d]{0,6}(?:nebenkosten|betriebskosten|nk\b|heiz)|warmmiete|gesamtmiete/.test(k) && !/kaltmiete|grundmiete/.test(k)), neuB = b && (EIN_HINWEIS.test(k) || AUS_HINWEIS.test(k) || betraege(roh).some(function (x) { return x.richtung; }));
       if (teil && !neuB && akt && akt.vz && rest > 0 && (!eigen || (akt.datum && tagZahl(eigen) === tagZahl(akt.datum)))) { akt.pruef = true; akt.teile.push(roh); rest--; return; }
       if (b) {
         var ohne = (roh.slice(0, b.start) + ' ' + roh.slice(b.ende)).replace(/\s+/g, ' ').trim();
         // Zeile nur mit Betrag (auch mit Datum): Gehört der Text darunter dazu? Nie ganz sicher, auch nicht bei gleichmäßigem Aufbau: Bei einem
         // abgeschnittenen Foto rutschen alle Beträge um eine Buchung (Zusatzrunde 19.12.2026). Immer Hinweis, bei unklarem Aufbau ohne Datum offen.
         var allein = alleinBetrag(roh), unklarWo = allein && aufbau !== 'darunter';
-        akt = { datum: eigen || datumVorher, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, mehr: b.mehr, pruef: !!b.pruef || allein, offen: !!b.offen || (unklarWo && !eigen) || (!!akt && teil && !neuB) || (/brutto/.test(k) && !b.richtung), teile: [ohne] }; // vz: Richtung aus Vorzeichen/S/H (sicher)
+        akt = { datum: eigen || datumVorher, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, mehr: b.mehr, erster: b.erster, pruef: !!b.pruef || allein, offen: !!b.offen || (unklarWo && !eigen) || (!!akt && teil && !neuB) || (/brutto/.test(k) && !b.richtung), teile: [ohne] }; // vz: Richtung aus Vorzeichen/S/H (sicher)
         datumVorher = null; liste.push(akt); rest = 4;
         return;
       }
@@ -515,7 +516,7 @@ var Kontoauszug = (function () {
     var zuord = function (b) {
       var z = zuordnen(b.text, b.richtung);
       // mehrere Beträge, das Minus gehört vielleicht zum Saldo: Eingang nicht verschwinden lassen
-      if (!z && b.mehr && b.richtung === 'aus') { var y = zuordnen(b.text, ''); if (y && EINGANG.indexOf(y.art) >= 0) return { art: 'unklar', v: 'betragPruefen', ausgabe: true }; }
+      if (!z && b.mehr && b.richtung === 'aus') { var y = zuordnen(b.text, ''); if (y && EINGANG.indexOf(y.art) >= 0) { if (b.erster) b.betrag = b.erster; /* der Betrag vor dem Saldo, zum Prüfen ([p4-konto]) */ return { art: 'unklar', v: 'betragPruefen', ausgabe: true }; } }
       if (!z && b.richtung === 'ein') z = { art: 'unklar' }; // anderer Eingang: zeigen, aber nicht zuordnen
       if (!z) return null;
       // Leistungen als Ausgang (z. B. Rückzahlung) zählen nicht; Ausgaben als Eingang (z. B. Erstattung) sind unklar
@@ -748,7 +749,23 @@ var Kontoauszug = (function () {
     if (!r.vorschlaege.length) { ergebnis = null; setMeldung(ui('nichts') + (r.ausgeblendet ? ' ' + ui('art9') : '')); render(false); var m = document.getElementById('kaMsg'); if (m) m.focus && m.setAttribute('tabindex', '-1'); return; }
     meldung = '';
     ergebnis = r.vorschlaege.map(function (v, i) { return { id: i, v: v, art: v.art, betrag: v.betrag, person: 1, an: false }; });
+    personVorbelegen(ergebnis, ctx && ctx.state ? ctx.state() : null);
     render(true);
+  }
+  // Paar: Für wen? Nur nach dem Check, nie geraten: Steht diese Art dort nur bei Person 2, gehören die Zeilen dorthin (ein zweites Einlesen trug
+  // die Rente von Person 2 sonst auch bei Person 1 ein). Steht sie bei beiden und gibt es genau zwei Zeilen ohne Sonderzahlung, entscheidet der
+  // näher liegende Betrag. Sonst bleibt es bei Person 1 (Gehalt und Minijob können von einer Person sein). Test [p4-konto]
+  function personVorbelegen(liste, s) {
+    if (!s || Number(s.adults) !== 2) return;
+    EINKOMMEN.forEach(function (a) {
+      var l = liste.filter(function (z) { return z.art === a; }), hat = function (p) { return s['ek' + p + 'Art'] === a || s['ek' + p + 'bArt'] === a; };
+      if (!l.length || !hat(2)) return;
+      if (!hat(1)) { l.forEach(function (z) { z.person = 2; }); return; }
+      if (l.length !== 2 || l.some(function (z) { return z.v.hinweise.indexOf('sonder') >= 0; })) return;
+      var w = function (p) { return Number(s['ek' + p + 'Art'] === a ? s['ek' + p + 'Netto'] : s['ek' + p + 'bBetrag']) || 0; }, d = function (i, p) { return Math.abs(l[i].betrag - w(p)); };
+      if (!w(1) || !w(2)) return; // Betrag fehlt im Check: kein Vergleich möglich
+      l[d(0, 2) + d(1, 1) < d(0, 1) + d(1, 2) ? 0 : 1].person = 2;
+    });
   }
   function bisherWert(z, s) {
     var a = z.art, p = Number(s.adults) === 2 && z.person === 2 ? 2 : 1, v = '';
@@ -787,7 +804,7 @@ var Kontoauszug = (function () {
       var fa = el('div', 'field'), la = el('label', '', ui('art')); la.setAttribute('for', 'kaArt' + z.id); fa.appendChild(la);
       var sel = el('select'); sel.id = 'kaArt' + z.id; sel.setAttribute('data-ka-art', String(z.id));
       WAHL.forEach(function (a) { var o = el('option', '', artName(a)); o.value = a; if (a === z.art) o.selected = true; sel.appendChild(o); });
-      sel.addEventListener('change', function () { z.art = sel.value; if (z.art !== 'unklar') z.an = true; else z.an = false; render(false); var n = document.getElementById('kaArt' + z.id); if (n) n.focus(); });
+      sel.addEventListener('change', function () { var vorher = z.art; z.art = sel.value; if (z.art === 'unklar') z.an = false; else if (vorher === 'unklar') z.an = true; render(false); var n = document.getElementById('kaArt' + z.id); if (n) n.focus(); });
       fa.appendChild(sel); felder.appendChild(fa);
       if (!BEZUG_VON[z.art] && z.art !== 'uvg') {
         var fb = el('div', 'field'), lb = el('label', '', ui('betrag')); lb.setAttribute('for', 'kaBetrag' + z.id); fb.appendChild(lb);

@@ -6311,6 +6311,27 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "id": "bf-p4-kleine-listen",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Kleine Listen der Prüfrunden 8 und 9: heutiger Tag nach der Uhr des Geräts statt Weltzeit; Name des Ordners in Hinweisen wie in der Navigation (13 Sprachen); keine alte Meldung nach dem Löschen eines Vorgangs; kein doppelter Name beim Empfangen; Antrag auf Höherstufung nie als Widerspruch oder Bescheid bezeichnet; Kontoauszug (Frage nach dem Monat bleibt im Zweifel, Verdienstausfall kein Lohn, Rücklastschrift mit Grundtext, Miete inkl. Nebenkosten, Betrag neben negativem Saldo, Person beim Paar, kein Haken ohne Zutun); Alter des Kindes nach „Alles leeren“; fertiges Schreiben weg beim Wechsel der Art; Statistik mit neuer Gerätekennung nach dem Zurücksetzen – je mit Gegenprobe",
+   "herkunft": "Auftrag David 21.12.2026 (App fertig für den Vertrieb), Paket 4",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-p4-kleine-listen.js",
+    "test/test-kette-pflege.js#p4-pflege",
+    "test/test-statistik-dom.js#p4-stat"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }
