@@ -80,6 +80,7 @@ const BescheidKiZ = (function () {
     res.zuWenigImMonat = 0; res.gruende = res.posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)); res.jahrUnsicher = true;
     return res;
   }
+  const euro = (x) => Math.round(c2(x));
   function pruefe(e, Rules) {
     const r = rechne(e, Rules), b = e.bescheid || {};
     const leer = (v) => v == null || v === '';
@@ -104,9 +105,11 @@ const BescheidKiZ = (function () {
     }
     if (!leer(b.kiz)) {
       // Liegt der Bescheid zwischen dem Ergebnis mit 603 € und dem mit 633 € Minijob-Grenze (Übergang 2027), ist das kein Fehler
-      const diff = c2(r.kiz - z(b.kiz)), w = Math.abs(diff) <= TOL || (diff < 0 && z(b.kiz) <= r.kizBis + TOL) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
-      posten.push({ key: 'kiz', name: 'Kinderzuschlag im Monat (alle Kinder)', erwartet: r.kiz, bescheid: z(b.kiz), diff, wirkung: w, recht: '§ 6a Abs. 2, 3, 6 BKGG',
-        grund: w === 'zuWenig' && !posten.some((p) => p.grund) ? `Nach der Rechnung stehen ${eur(r.kiz)} im Monat zu (höchstens ${eur(r.max)} je Kind, gemindert um 45 % des Einkommens der Kinder und um ${eur(r.minderung)} wegen des Elterneinkommens über dem Bedarf von ${eur(r.bedarf)}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind ${eur(z(b.kiz))}.` : null });
+      // Ausgezahlt wird auf volle Euro gerundet, unter 50 Cent nach unten, sonst nach oben (§ 11 Abs. 2 BKGG, https://www.gesetze-im-internet.de/bkgg_1996/__11.html,
+      // abgerufen 21.12.2026; Paket 1, Punkt 6, Test [p1-kiz-rund]): Vergleich und Anzeige mit dem gerundeten Betrag für alle Kinder (rechne() bleibt genau)
+      const kizE = euro(r.kiz), diff = c2(kizE - z(b.kiz)), w = Math.abs(diff) <= TOL || (diff < 0 && z(b.kiz) <= euro(r.kizBis) + TOL) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel';
+      posten.push({ key: 'kiz', name: 'Kinderzuschlag im Monat (alle Kinder)', erwartet: kizE, bescheid: z(b.kiz), diff, wirkung: w, recht: '§ 6a Abs. 2, 3, 6 BKGG',
+        grund: w === 'zuWenig' && !posten.some((p) => p.grund) ? `Nach der Rechnung stehen ${eur(kizE)} im Monat zu (höchstens ${eur(r.max)} je Kind, gemindert um 45 % des Einkommens der Kinder und um ${eur(r.minderung)} wegen des Elterneinkommens über dem Bedarf von ${eur(r.bedarf)}: Arbeitseinkommen zählt dabei zu 45 %, anderes Einkommen voll). Bewilligt sind ${eur(z(b.kiz))}.` : null });
     }
     // Ohne das angerechnete Einkommen aus dem Bescheid (Seite 1 nennt nur den Betrag) ist zu wenig nicht sicher: Die Familienkasse rechnet mit dem
     // Durchschnitt der sechs Monate vor der Bewilligung (§ 6a Abs. 8 BKGG), SoLo mit dem Einkommen von heute. Test [r9-kizseite1]
@@ -126,7 +129,7 @@ const BescheidKiZ = (function () {
     // Stufe, höchstens 164 €; DA-KiZ C.2.2.1 Abs. 3 Satz 9-11). SoLo zieht nur die Minijob-Grenze ab (45 % von 164 € = 73,80 € je Kind mit Lohn).
     const mj = r.minijob;
     const mitLohn = (e.kinder || []).filter((x) => x && z(x.eigenes) > mj).length;
-    if (r.minijobBis > r.minijob && mitLohn) hinweise.push(`Lohn der Kinder: Bis Dezember 2026 bleiben ${eur(r.minijob)} im Monat frei, seit Januar 2027 sind es ${eur(r.minijobBis)}. Die Familienkasse rechnet mit den sechs Monaten vor dem Beginn der Bewilligung. Diese Rechnung nimmt vorsichtig ${eur(r.minijob)}. Deshalb kann der Kinderzuschlag bis zu ${eur(r.kizBis)} betragen.`);
+    if (r.minijobBis > r.minijob && mitLohn) hinweise.push(`Lohn der Kinder: Bis Dezember 2026 bleiben ${eur(r.minijob)} im Monat frei, seit Januar 2027 sind es ${eur(r.minijobBis)}. Die Familienkasse rechnet mit den sechs Monaten vor dem Beginn der Bewilligung. Diese Rechnung nimmt vorsichtig ${eur(r.minijob)}. Deshalb kann der Kinderzuschlag bis zu ${eur(euro(r.kizBis))} betragen.`);
     const lohnFrei = Rules.sgb2Freibetrag(1200, false) - Rules.sgb2Freibetrag(520, false);
     if (k && k.wirkung === 'zuViel' && mitLohn) hinweise.push(`Verdient ein Kind eigenes Geld (zum Beispiel in der Ausbildung), zieht die Familienkasse außer ${eur(mj)} noch einen Freibetrag ab (bis zu ${eur(lohnFrei)}). Dann kann ein um bis zu ${eur(R.kiz.anrechnung * lohnFrei * mitLohn)} höherer Kinderzuschlag herauskommen.`);
     return zeitVorbehalt({ rechnung: r, posten, hinweise, gruende: posten.filter((p) => p.grund), zuWenigImMonat: k && k.wirkung === 'zuWenig' ? k.diff : 0,
@@ -134,6 +137,6 @@ const BescheidKiZ = (function () {
   }
   var EUR = null; // Formatierer einmal anlegen (toLocaleString legt bei jedem Aufruf einen neuen an; Leistungs-Benchmark 01.12.2026)
   function eur(x) { return (EUR || (EUR = new Intl.NumberFormat('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }))).format(Math.round(x * 100) / 100) + ' €'; }
-  return { rechne, pruefe };
+  return { rechne, euro, pruefe };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidKiZ;

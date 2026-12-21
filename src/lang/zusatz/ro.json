@@ -364,5 +364,15 @@
   "pb.frage.mehrbedarf": "Apare în decizie o sumă la „Mehrbedarf” (necesar suplimentar)? Atunci trebuie introdusă mai sus. După aceea SoLo compară mai exact. Dacă suma lipsește din decizie, poate ajuta un centru de consiliere.",
   "pf.ers.t": "În acest caz este deja salvată o scrisoare, poate pentru altă persoană. Cu „Înlocuiește” se pierde. Trebuie păstrată? Atunci alege „Anulează” și creează un caz nou în „Mein Ordner”.",
   "pf.ers.ja": "Înlocuiește",
-  "pf.ers.nein": "Anulează"
+  "pf.ers.nein": "Anulează",
+  "pb.leer": "Neverificat, deoarece lipsește suma din decizie: {liste}. Suma trebuie căutată în decizie și introdusă mai sus.",
+  "pb.keine.teil": "Pentru sumele introduse, decizia nu se abate de la calculul general. Nu toate sumele au fost verificate.",
+  "pb.aufr": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună (de exemplu pentru un împrumut sau o restituire). Ea reduce plata, nu dreptul. SoLo compară suma dinainte de compensare. Dacă compensarea este corectă poate verifica un serviciu de consiliere.",
+  "pb.zeitraum": "Aprobat doar pentru perioada {von} – {bis}. Pentru perioada următoare este de regulă necesară o cerere nouă.",
+  "pb.ug.okNote": "Introdus personal sau clarificat cu un serviciu de consiliere: {liste}.",
+  "pb.mind": "cel puțin {wert}",
+  "pb.hoechst": "cel mult {wert}",
+  "pb.fri.ersetzt": "Termenul salvat anterior pentru această decizie a fost înlocuit.",
+  "pb.frage.aufr": "În decizie apare o compensare (Aufrechnung). Suma introdusă este cea de după compensare? Atunci este mai mică decât dreptul. Poate verifica un serviciu de consiliere.",
+  "pb.frage.wgae": "A fost dedusă din venit scutirea pentru părinții singuri? Decizia corespunde exact unui calcul fără ea. Poate verifica un serviciu de consiliere."
 }

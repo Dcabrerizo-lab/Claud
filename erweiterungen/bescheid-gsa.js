@@ -158,6 +158,9 @@ const BescheidGSA = (function () {
         diff: c2((w === 'zuViel' ? hi : lo) - ib), wirkung: w, recht: '§§ 27a, 42 SGB XII',
         grund: w === 'zuWenig' && !anderer ? `Nach der Rechnung (Bedarf ${eur(bedarf)} abzüglich anzurechnendes Einkommen) stehen mindestens ${eur(lo)} im Monat zu. Bewilligt sind ${eur(ib)}.` : null });
     }
+    // Aufrechnung und Zahlbetrag 0 € wie bescheid-sgb2.js (Paket 1, Punkte 3 und 4, Tests [p1-aufr], [p1-null])
+    aufrechnung(posten, z(b.aufrechnung));
+    if (kdu && kdu.gekuerzt && !leer(b.zahlbetrag) && z(b.zahlbetrag) <= TOL && c2(Math.max(0, bedarf - kdu.anerkannt + kdu.tatsaechlich - Math.min(einkommen, einkommenN)) + afoeg) <= TOL) ohneGeld(posten);
     const zp = posten.find((p) => p.key === 'zahlbetrag');
     mehrOffen(posten, mehrLeer, 0, !mehrKlar && !!zp && (zp.wirkung === 'passt' || zp.wirkung === 'zuViel'));
     const res = { posten, kdu, teile, erwartet: { regel, mehrG, mehrWW, einkommen: einkommenN, einkommenBrutto: einkommen, bedarf, zahlbetrag: zahl, zahlbetragBrutto: zahlB }, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && p.grund),
@@ -172,6 +175,16 @@ const BescheidGSA = (function () {
     const diff = c2(t.eigen - t.bescheid), mehr = teile.length === 2 ? c2(teile.reduce((s, x) => s + x.bescheid - x.eigen, 0)) : kduPasst ? 0 : null;
     return Math.abs(diff) <= TOL || (mehr != null && (Math.abs(mehr) <= TOL || (mehr > 0 && diff > 0))) ? 'passt' : diff > 0 ? 'pruefen' : 'zuViel';
   };
+  // Aufrechnung (Paket 1, Punkt 4): gleiche Regel wie bescheid-sgb2.js aufrechnung()
+  function aufrechnung(posten, a) {
+    const p = posten.find((x) => x.key === 'zahlbetrag'); if (!(a > 0) || !p || p.wirkung !== 'zuWenig') return;
+    if (Math.abs(p.diff - a) <= TOL) Object.assign(p, { wirkung: 'passt', grund: null, aufrechnung: a });
+    else if (p.diff < a + TOL) Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'aufr', fragen: ['Im Bescheid steht eine Aufrechnung. Ist der eingetragene Zahlbetrag der Betrag nach der Aufrechnung? Dann ist er niedriger als der Anspruch. Ob die Aufrechnung richtig ist, kann eine Beratungsstelle prüfen.'] });
+  }
+  // Kürzung der Wohnkosten ohne Folge für das Geld (Zahlbetrag 0 € bleibt 0 €): kein Grund im Schreiben (Paket 1, Punkt 3)
+  function ohneGeld(posten) {
+    posten.forEach((p) => { if (['kdu', 'unterkunft', 'heizung'].indexOf(p.key) >= 0 && (p.wirkung === 'pruefen' || p.wirkung === 'zuWenig')) Object.assign(p, { wirkung: 'pruefen', grund: null, tKey: null, fragen: ['Auch mit den ganzen Wohnkosten bliebe nach dieser Rechnung kein Anspruch auf Geld. Die Kürzung ändert den Zahlbetrag deshalb wohl nicht. Bitte im Einzelfall prüfen.'].concat(p.fragen || []) }); });
+  }
   // Netz gegen übersehene Zeilen: Ergeben die eingetragenen Posten weniger als den Zahlbetrag, fehlt oben wohl eine Zeile des Bescheids oder sie ist falsch
   // gelesen. Was sich damit erklären lässt (Abweichung höchstens so groß wie die Lücke), ist kein sicherer Grund (sechste Runde, Fund 1, Test [r9-zeilen])
   function zeileFehlt(posten, luecke) {

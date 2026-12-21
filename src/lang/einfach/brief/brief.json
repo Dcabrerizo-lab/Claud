@@ -427,7 +427,6 @@
   "Einkommen der Eltern (im Bescheid wird Einkommen angerechnet)": "=",
   "Vermutlich {1} Kinderzuschlag im Monat zu wenig": "=",
   "Nach SoLo: {1} Kinderzuschlag im Monat": "=",
-  "Nach SoLo: Bedarf der Eltern {1}, anzurechnendes Einkommen der Eltern {2}, Kinderzuschlag {3} (höchstens {4} je Kind).": "Nach SoLo: Bedarf der Eltern {1}, Einkommen der Eltern, das zählt {2}, Kinderzuschlag {3} (höchstens {4} für jedes Kind).",
   "Vergleich Kinderzuschlag": "=",
   "Posten {1}: Bezeichnung": "=",
   "Posten {1}: Kosten für das ganze Haus": "=",
@@ -649,6 +648,13 @@
   "4.K Schwere Probleme beim Essen und Trinken (Kinder bis 18 Monate)": "=",
   "Besondere Bedarfskonstellation (Arme und Beine nicht zu gebrauchen)": "Besondere Bedarfskonstellation (Die Person kann Arme und Beine nicht benutzen)",
   "2 und 3": "=",
-  "gemeinsamer Wert, der höhere zählt": "="
+  "gemeinsamer Wert, der höhere zählt": "=",
+  "Nach SoLo: Bedarf der Eltern {1}, anzurechnendes Einkommen der Eltern {2}, Kinderzuschlag {3}{4} (höchstens {5} je Kind).": "Nach SoLo: Bedarf der Eltern {1}. Einkommen der Eltern, das zählt: {2}. Kinderzuschlag {3}{4}, höchstens {5} für jedes Kind.",
+  "Regelbedarfe": "=",
+  "Unterkunft und Heizung": "=",
+  "Zahlbetrag im Monat": "=",
+  "Gesamteinkommen im Monat": "=",
+  "Wohngeld im Monat": "=",
+  "Kinderzuschlag im Monat (alle Kinder)": "="
  }
 }

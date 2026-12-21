@@ -364,5 +364,15 @@
   "pb.frage.mehrbedarf": "Kararda “Mehrbedarf” (ek ihtiyaç) satırında bir tutar var mı? O zaman yukarıya yazılması gerekir. Ardından SoLo daha doğru karşılaştırır. Bu tutar kararda yoksa bir danışma merkezi yardımcı olabilir.",
   "pf.ers.t": "Bu dosyada zaten bir yazı kayıtlı, belki başka bir kişi için. “Değiştir” seçilirse o yazı kaybolur. Kalsın mı? O zaman “İptal” seçeneğini seçin ve “Mein Ordner” içinde yeni bir dosya oluşturun.",
   "pf.ers.ja": "Değiştir",
-  "pf.ers.nein": "İptal"
+  "pf.ers.nein": "İptal",
+  "pb.leer": "Kontrol edilmedi, çünkü karardaki tutar eksik: {liste}. Kararda bakılıp yukarıya yazılmalı.",
+  "pb.keine.teil": "Girilen tutarlarda karar genel hesaplamadan farklı değil. Tüm tutarlar kontrol edilmedi.",
+  "pb.aufr": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var (örneğin bir borç veya geri ödeme için). Bu, hakkı değil ödemeyi azaltır. SoLo mahsuptan önceki tutarı karşılaştırır. Mahsubun doğru olup olmadığını bir danışma merkezi kontrol edebilir.",
+  "pb.zeitraum": "Yalnızca {von} – {bis} dönemi için onaylandı. Sonraki dönem için genellikle yeni bir başvuru gerekir.",
+  "pb.ug.okNote": "Kendiniz girdiniz veya bir danışmanlıkla netleştirildi: {liste}.",
+  "pb.mind": "en az {wert}",
+  "pb.hoechst": "en fazla {wert}",
+  "pb.fri.ersetzt": "Bu karar için daha önce kaydedilen süre değiştirildi.",
+  "pb.frage.aufr": "Kararda bir mahsup (Aufrechnung) var. Girilen ödeme tutarı mahsuptan sonraki tutar mı? O zaman haktan düşüktür. Bunu bir danışma merkezi kontrol edebilir.",
+  "pb.frage.wgae": "Gelirden tek ebeveyn muafiyeti düşüldü mü? Karar, bu muafiyet olmadan yapılan bir hesaplamaya tam olarak uyuyor. Bunu bir danışma merkezi kontrol edebilir."
 }

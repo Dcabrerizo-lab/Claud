@@ -437,10 +437,19 @@ var FristenOrdner = (function () {
       var wert = feld && gueltigerTag(feld.value) ? feld.value : null;
       if (opt.feld === 'fest' && !wert) { meldung(m, t('fri.feld.fest.fehlt')); feld.focus(); return; }
       var e = null; try { e = fn(wert, feld2 && gueltigerTag(feld2.value) ? feld2.value : null); } catch (x) { e = null; }
-      var r = hinzuIntern(e);
+      // opt.ersetze(): Kennung einer vorher hier gemerkten Frist desselben Bescheids (z. B. Datum berichtigt). Die neue Frist ersetzt sie, „Rückgängig“
+      // stellt sie wieder her (Paket 1, Punkt 10: sonst standen beide Fristen in „Mein Ordner“, Test [p1-frist]). opt.danach(r): Ergebnis an den Aufrufer
+      var altId = null; try { altId = opt.ersetze ? opt.ersetze() : null; } catch (x) { altId = null; }
+      var r = hinzuIntern(e), altE = null;
+      if (r.s === 'neu' && altId && altId !== r.id) { altE = daten.e.filter(function (x) { return x.id === altId && !x.erledigt; })[0] || null; if (altE) entfernen(altId); }
+      if (opt.danach) { try { opt.danach(r); } catch (x) { /* Aufrufer-Fehler stören das Merken nicht */ } }
       // Sichtbarer Zustand am Knopf selbst (UX-Audit B): „Gemerkt ✓“; Rückgängig stellt ihn zurück
       if (r.s === 'neu' || r.s === 'da') { b.textContent = t('fri.gemerktKnopf'); b.classList.add('fri-ist-gemerkt'); }
-      if (r.s === 'neu') meldung(m, t('fri.gemerkt', { titel: titelVon(r.e), datum: r.e.bis ? datumText(r.e.bis) : t('fri.wort.offen') }), function () { entfernen(r.id); meldung(m, t('fri.entfernt')); b.textContent = t('fri.merken'); b.classList.remove('fri-ist-gemerkt'); });
+      if (r.s === 'neu') meldung(m, t('fri.gemerkt', { titel: titelVon(r.e), datum: r.e.bis ? datumText(r.e.bis) : t('fri.wort.offen') }) + (altE && opt.ersetztText ? ' ' + opt.ersetztText : ''), function () {
+        entfernen(r.id);
+        if (altE && bereit() && !daten.e.some(function (x) { return x.id === altE.id; })) { daten.e.unshift(altE); aendern(); if (opt.danach) { try { opt.danach({ s: 'da', id: altE.id }); } catch (x) { /* nichts */ } } }
+        meldung(m, t('fri.entfernt')); b.textContent = t('fri.merken'); b.classList.remove('fri-ist-gemerkt');
+      });
       else meldung(m, antwort(r));
       if (r.s === 'neu' && r.e.bis) pushFrage(box);
     });

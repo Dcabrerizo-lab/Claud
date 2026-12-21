@@ -17297,6 +17297,9 @@
 -   div#bs-erg.card aria-live="polite"
 +   div#ga-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#ga-erg.card aria-live="polite"
+@@ 341 -0 +2
++     p.note.pp-leer data-t="pb.leer"
++       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Unterkunft und Heizung. Bitte im Bescheid nachsehen und oben eintragen."
 @@ 347 -1 +1
 -           "Regelbedarfe"
 +           "Angerechnetes Einkommen"
@@ -17412,14 +17415,14 @@
 === privat Muster sa-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 317 -1 +2
+@@ 319 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 320 -1 +1
+@@ 322 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 322 -2 +11
+@@ 324 -2 +11
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -17752,26 +17755,31 @@
 +               "Auf der ersten Seite: das Wohngeld im Monat."
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#wg-erg.card aria-live="polite"
-@@ 256 -1 +1
+@@ 250 -2 +2
+-     p.note.pp-leer data-t="pb.leer"
+-       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Unterkunft und Heizung. Bitte im Bescheid nachsehen und oben eintragen."
++     p.note.pp-zeitraum data-t="pb.zeitraum"
++       "Bewilligt nur für die Zeit vom 01.01.2025 bis 31.01.2025. Für die Zeit danach ist in der Regel ein neuer Antrag nötig."
+@@ 258 -1 +1
 -           "Angerechnetes Einkommen"
 +           "Personen im Haushalt"
-@@ 258 -1 +1
+@@ 260 -1 +1
 -         "Im Bescheid: 0,00 €"
 +         "Im Bescheid: 2"
-@@ 260 -3 +3
+@@ 262 -3 +3
 -         "Allgemeine Rechnung: 518,50 €"
 -         span.pb-frage.small data-t="pb.frage.jahr"
 -           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +         "Deine Angabe: 3"
 +         span.pb-frage.small data-t="pb.frage.wgpers"
 +           "Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG)."
-@@ 265 -1 +1
+@@ 267 -1 +1
 -           "Zahlbetrag im Monat"
 +           "Zu berücksichtigende Miete"
-@@ 267 -1 +1
+@@ 269 -1 +1
 -         "Im Bescheid: 563,00 €"
 +         "Im Bescheid: 912,40 €"
-@@ 269 -3 +24
+@@ 271 -3 +24
 -         "Allgemeine Rechnung: 853,00 € oder 894,50 €"
 -         span.pb-frage.small data-t="pb.frage.jahr"
 -           "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
@@ -17799,53 +17807,53 @@
 +         "Allgemeine Rechnung: 681,00 €"
 +     p.note.pb-eigen data-t="pb.eigen.t"
 +       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
-@@ 273 -1 +1
+@@ 275 -1 +1
 -       button#ga-ber-mach.btn.primary
 +       button#wg-ber-mach.btn.primary
-@@ 275 -1 +1
+@@ 277 -1 +1
 -       a#ga-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
 +       a#wg-finden.btn href="https://sozialplattform.de/inhalt/beratungsstellenfinder"
-@@ 280 -1 +1
+@@ 282 -1 +1
 -       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
-@@ 283 -1 +1
+@@ 285 -1 +1
 -   div#ga-ber.pp-ber [versteckt]
 +   div#wg-ber.pp-ber [versteckt]
-@@ 291 -1 +1
+@@ 293 -1 +1
 -         input#ga-name =""
 +         input#wg-name =""
-@@ 295 -1 +1
+@@ 297 -1 +1
 -         input#ga-anschrift =""
 +         input#wg-anschrift =""
-@@ 299 -1 +1
+@@ 301 -1 +1
 -         input#ga-ort =""
 +         input#wg-ort =""
-@@ 302 -2 +2
+@@ 304 -2 +2
 -           "Sozialamt"
 -         input#ga-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 51), 60275 Frankfurt am Main"
 +           "Wohngeldstelle"
 +         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
-@@ 306 -3 +3
+@@ 308 -3 +3
 -           "Aktenzeichen"
 -         input#ga-az data-hilfe="1" =""
 -         details#ga-az-hilfe.feld-hilfe.mehr [zu]
 +           "Wohngeldnummer / Aktenzeichen"
 +         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         details#wg-az-hilfe.feld-hilfe.mehr [zu]
-@@ 312 -1 +1
+@@ 314 -1 +1
 -             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
 +             "Oben im Brief neben „Wohngeldnummer“ oder „Aktenzeichen“."
-@@ 314 -1 +1
+@@ 316 -1 +1
 -       button#ga-wid-mach.btn
 +       button#wg-wid-mach.btn
-@@ 316 -2 +1
+@@ 318 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
 +     p#wg-frist.small role="status"
-@@ 320 -1 +1
+@@ 322 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 322 -12 +3
+@@ 324 -12 +3
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -17864,14 +17872,14 @@
 === privat Muster wg-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 305 -1 +2
+@@ 307 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald. Dieses Schreiben hat noch keine Begründung. Erarbeite sie mit einer Beratungsstelle und reiche sie nach. Ohne Begründung weiß die Stelle nicht, was sie prüfen soll."
-@@ 308 -1 +1
+@@ 310 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 310 -2 +11
+@@ 312 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -18000,10 +18008,14 @@
 @@ 205 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="355"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="500"
-@@ 215 -2 +0
+@@ 215 -4 +2
 -     p.note.pp-jahr data-t="pb.jahr.h"
 -       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
-@@ 223 -30 +0
+-     p.note.pp-zeitraum data-t="pb.zeitraum"
+-       "Bewilligt nur für die Zeit vom 01.01.2025 bis 31.01.2025. Für die Zeit danach ist in der Regel ein neuer Antrag nötig."
++     p.note.pp-leer data-t="pb.leer"
++       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Zu berücksichtigende Miete, Gesamteinkommen im Monat. Bitte im Bescheid nachsehen und oben eintragen."
+@@ 225 -30 +0
 -           "Personen im Haushalt"
 -         br
 -         "Im Bescheid: 2"
@@ -18034,23 +18046,23 @@
 -         "Allgemeine Rechnung: 608,00 € oder 518,25 €"
 -       li
 -         strong
-@@ 255 -1 +1
+@@ 257 -1 +1
 -         "Im Bescheid: 355,00 €"
 +         "Im Bescheid: 500,00 €"
-@@ 257 -3 +3
+@@ 259 -3 +3
 -         "Allgemeine Rechnung: 681,00 €"
 -     p.note.pb-eigen data-t="pb.eigen.t"
 -       "Deine eigene Angabe und der Betrag im Bescheid sind verschieden. Nimm deine Unterlagen mit zur Beratung, zum Beispiel Mietvertrag und Heizkostenabrechnung."
-+         "Allgemeine Rechnung: 523,00 € oder 557,00 €"
++         "Allgemeine Rechnung: mindestens 523,00 € oder 557,00 €"
 +         span.pb-frage.small data-t="pb.frage.uvg"
 +           "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
-@@ 291 -1 +1
+@@ 293 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
-@@ 295 -1 +1
+@@ 297 -1 +1
 -         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         input#wg-az data-hilfe="1" =""
-@@ 302 -4 +3
+@@ 304 -4 +3
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 -     p#wg-frist.frist.small role="status"
@@ -18058,10 +18070,10 @@
 +       button#wg-wid-mach.btn.primary
 +         "Widerspruch erstellen"
 +     p#wg-frist.small role="status"
-@@ 308 -1 +1
+@@ 310 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 310 -11 +2
+@@ 312 -11 +2
 -       button#wg-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -18078,12 +18090,12 @@
 === privat Muster fk-merkblatt-beispiel.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 233 -0 +1
+@@ 235 -0 +1
 +       "Dieser Widerspruch hat noch keine Begründung. Er wahrt die Frist, wenn er unterschrieben ist und vor Fristende bei der Stelle ankommt. Erarbeite die Begründung mit einer Beratungsstelle und reiche sie nach. Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst."
-@@ 235 -1 +1
+@@ 237 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom …\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 237 -2 +11
+@@ 239 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -18267,12 +18279,14 @@
 +     div#an-eingabe.an-eingabe [versteckt]
 +     div#an-erg aria-live="polite"
 +   div.card
-@@ 173 -2 +2
+@@ 173 -4 +2
 -       "Ergebnis"
+-     p.note.pp-leer data-t="pb.leer"
+-       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Zu berücksichtigende Miete, Gesamteinkommen im Monat. Bitte im Bescheid nachsehen und oben eintragen."
 -     p.pb-h
 +       "Gelber Brief vom Amtsgericht: Mahnbescheid"
 +     p
-@@ 176 -2 +24
+@@ 178 -2 +24
 -         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."
 -     ul.pb-liste
 +         "Wenn die Forderung nicht oder nicht ganz stimmt: Widerspruch innerhalb von 2 Wochen ab Zustellung."
@@ -18299,13 +18313,13 @@
 +     p
 +       "Ein Inkassobüro ist kein Amt und kein Gericht. Zahle nicht sofort. Prüfe zuerst ruhig:"
 +     ul
-@@ 179 -20 +7
+@@ 181 -20 +7
 -         strong
 -           "Wohngeld im Monat"
 -         br
 -         "Im Bescheid: 500,00 €"
 -         "·"
--         "Allgemeine Rechnung: 523,00 € oder 557,00 €"
+-         "Allgemeine Rechnung: mindestens 523,00 € oder 557,00 €"
 -         span.pb-frage.small data-t="pb.frage.uvg"
 -           "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann bitte oben beim Unterhalt eintragen. Kommt nichts, bitte 0 eintragen. Danach vergleicht SoLo genauer."
 -     div.btns
@@ -18327,7 +18341,7 @@
 +         "Unbekannter Absender oder fremdes Konto? Dann kann es Betrug sein. Frag nach, bevor du zahlst."
 +     p
 +       "Stimmt die Forderung nicht, schreib das dem Inkassobüro. Bei Fragen hilft eine Schuldnerberatung."
-@@ 201 -50 +19
+@@ 203 -50 +19
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -20929,6 +20943,9 @@
 -   div#bs-erg.card aria-live="polite"
 +   div#ga-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#ga-erg.card aria-live="polite"
+@@ 340 -0 +2
++     p.note.pp-leer data-t="pb.leer"
++       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Unterkunft und Heizung. Bitte im Bescheid nachsehen und oben eintragen."
 @@ 342 -1 +3
 -         "Keine sichere Abweichung zu deinen Lasten gefunden"
 +         "Bitte prüfen"
@@ -21164,14 +21181,14 @@
 === profi Muster sa-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 383 -1 +2
+@@ 385 -1 +2
 -     p#ga-frist.small role="status"
 +     p#ga-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
-@@ 386 -1 +1
+@@ 388 -1 +1
 -     textarea#ga-wid-text readonly [versteckt]
 +     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 388 -2 +11
+@@ 390 -2 +11
 -       button#ga-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#ga-wid-copy.btn
@@ -21504,39 +21521,44 @@
 +               "Auf der ersten Seite: das Wohngeld im Monat."
 +   div#wg-erk-unten.btns.pp-erk-unten [versteckt]
 +   div#wg-erg.card aria-live="polite"
-@@ 254 -1 +1
+@@ 252 -2 +2
+-     p.note.pp-leer data-t="pb.leer"
+-       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Unterkunft und Heizung. Bitte im Bescheid nachsehen und oben eintragen."
++     p.note.pp-zeitraum data-t="pb.zeitraum"
++       "Bewilligt nur für die Zeit vom 01.01.2025 bis 31.01.2025. Für die Zeit danach ist in der Regel ein neuer Antrag nötig."
+@@ 256 -1 +1
 -         "Bitte prüfen"
 +         "Abweichung gefunden, bitte prüfen"
-@@ 256 -1 +1
+@@ 258 -1 +1
 -       "Nach SoLo: Bedarf 1.413,00 €, anzurechnendes Einkommen 560,00 €, Zahlbetrag 853,00 €."
 +       "Nach SoLo: Miete 856,80 € (Höchstbetrag 686,60 € plus Heizkostenkomponente 170,20 €), Einkommen 608,00 €, Wohngeld 681,00 €."
-@@ 260 -1 +1
+@@ 262 -1 +1
 -           "Angerechnetes Einkommen"
 +           "Personen im Haushalt"
-@@ 264 -1 +3
+@@ 266 -1 +3
 -         "Im Bescheid: 0,00 € · Nach SoLo: 518,50 €"
 +         "Im Bescheid: 2 · Deine Angabe: 3"
 +       p.small
 +         "Im Bescheid sind 2 Personen berücksichtigt. Im Haushalt leben 3 Personen (§§ 5, 6 WoGG)."
-@@ 266 -1 +1
+@@ 268 -1 +1
 -         "§§ 82, 82a SGB XII"
 +         "§§ 5 bis 7 WoGG"
-@@ 272 -1 +1
+@@ 274 -1 +1
 -             "Welche Beträge galten im Zeitraum des Bescheids? SoLo kennt sie sicher nur für Bescheide von Februar 2026 bis Dezember 2027."
 +             "Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG)."
-@@ 276 -1 +1
+@@ 278 -1 +1
 -           "Zahlbetrag im Monat"
 +           "Zu berücksichtigende Miete"
-@@ 280 -1 +1
+@@ 282 -1 +1
 -         "Im Bescheid: 563,00 € · Nach SoLo: 853,00 € oder 894,50 €"
 +         "Im Bescheid: 912,40 € · Nach SoLo: 856,80 €"
-@@ 282 -2 +3
+@@ 284 -2 +3
 -         "§§ 27a, 42 SGB XII"
 -       div.note.pp-fragen
 +         "§§ 11, 12 WoGG"
 +     div.abw.opt
 +       div.abw-kopf
-@@ 285 -4 +27
+@@ 287 -4 +27
 -           "Für die Beratung prüfen (steht nicht im Widerspruch):"
 -         ul
 -           li
@@ -21568,54 +21590,54 @@
 +         "Im Bescheid: 355,00 € · Nach SoLo: 681,00 €"
 +       p.muted.small
 +         "§ 19 WoGG"
-@@ 290 -1 +1
+@@ 292 -1 +1
 -       "Passt: Regelbedarf."
 +       "Passt: Rechnung mit den Zahlen des Bescheids."
-@@ 294 -1 +1
+@@ 296 -1 +1
 -       div.tablewrap role="region" aria-label="Vergleich Grundsicherung im Alter" tabindex="0"
 +       div.tablewrap role="region" aria-label="Vergleich Wohngeld" tabindex="0"
-@@ 309 -1 +1
+@@ 311 -1 +1
 -                 "Regelbedarf"
 +                 "Personen im Haushalt"
-@@ 311 -1 +1
+@@ 313 -1 +1
 -                   "§ 27a SGB XII, Regelbedarfsstufen"
 +                   "§§ 5 bis 7 WoGG"
-@@ 313 -1 +1
--                 "563,00 €"
-+                 "3 (deine Angabe)"
 @@ 315 -1 +1
 -                 "563,00 €"
++                 "3 (deine Angabe)"
+@@ 317 -1 +1
+-                 "563,00 €"
 +                 "2"
-@@ 317 -2 +2
+@@ 319 -2 +2
 -                 span.passt.pill
 -                   "passt"
 +                 span.pill.pruefen
 +                   "bitte prüfen"
-@@ 321 -1 +1
+@@ 323 -1 +1
 -                 "Angerechnetes Einkommen"
 +                 "Zu berücksichtigende Miete"
-@@ 323 -1 +1
+@@ 325 -1 +1
 -                   "§§ 82, 82a SGB XII"
 +                   "§§ 11, 12 WoGG"
-@@ 325 -1 +1
+@@ 327 -1 +1
 -                 "518,50 €"
 +                 "856,80 €"
-@@ 327 -1 +1
+@@ 329 -1 +1
 -                 "0,00 €"
 +                 "912,40 €"
-@@ 333 -1 +1
+@@ 335 -1 +1
 -                 "Zahlbetrag im Monat"
 +                 "Miete ohne Heizung (Bruttokaltmiete)"
-@@ 335 -1 +1
+@@ 337 -1 +1
 -                   "§§ 27a, 42 SGB XII"
 +                   "§ 9 WoGG"
-@@ 337 -1 +1
+@@ 339 -1 +1
 -                 "853,00 € oder 894,50 €"
 +                 "750,00 € (deine Angabe)"
-@@ 339 -1 +1
+@@ 341 -1 +1
 -                 "563,00 €"
 +                 "790,00 €"
-@@ 343 -2 +36
+@@ 345 -2 +36
 -     p.small
 -       "Zahlbetrag nach SoLo 853,00 € (mit 30 % Freibetrag vom Bruttolohn: 894,50 €), im Bescheid 563,00 €."
 +             tr
@@ -21654,47 +21676,47 @@
 +               td
 +                 span.pill.pruefen
 +                   "bitte prüfen"
-@@ 346 -1 +1
+@@ 348 -1 +1
 -       "Nicht geprüft: kostenaufwändige Ernährung, Mehrbedarf 35 % bei Eingliederungshilfe, einmalige Bedarfe, Vermögen, Einkommen aus Vermietung oder Selbständigkeit, Angemessenheit der Miete, Lohn aus einer Werkstatt für behinderte Menschen ohne Angabe im Check. Wohngeld und Grundsicherung schließen sich aus."
 +       "Nicht geprüft: Mietenstufe der Gemeinde (bitte aus dem Bescheid übernehmen), Einkommen aus Selbständigkeit, Vermögen, Untermiete, Wohneigentum (Lastenzuschuss), Freibeträge für Kinder mit eigenem Einkommen und für Pflegepersonen, Grundrentenfreibetrag bei Betriebs- oder Privatrenten (gilt nur für die gesetzliche Rente), Einkommen über ein ganzes Jahr mit wechselnden Beträgen. Elterngeld: Ohne Angabe, ob Basiselterngeld oder ElterngeldPlus, rechnet SoLo vorsichtig mit dem kleineren Freibetrag (150 statt 300 € je Kind)."
-@@ 349 -1 +1
+@@ 351 -1 +1
 -   div#ga-ber.pp-ber [versteckt]
 +   div#wg-ber.pp-ber [versteckt]
-@@ 357 -1 +1
+@@ 359 -1 +1
 -         input#ga-name =""
 +         input#wg-name =""
-@@ 361 -1 +1
+@@ 363 -1 +1
 -         input#ga-anschrift =""
 +         input#wg-anschrift =""
-@@ 365 -1 +1
+@@ 367 -1 +1
 -         input#ga-ort =""
 +         input#wg-ort =""
-@@ 368 -2 +2
+@@ 370 -2 +2
 -           "Sozialamt"
 -         input#ga-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 51), 60275 Frankfurt am Main"
 +           "Wohngeldstelle"
 +         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
-@@ 372 -3 +3
+@@ 374 -3 +3
 -           "Aktenzeichen"
 -         input#ga-az data-hilfe="1" =""
 -         details#ga-az-hilfe.feld-hilfe.mehr [zu]
 +           "Wohngeldnummer / Aktenzeichen"
 +         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         details#wg-az-hilfe.feld-hilfe.mehr [zu]
-@@ 378 -1 +1
+@@ 380 -1 +1
 -             "Oben im Brief neben „Aktenzeichen“ oder „Geschäftszeichen“."
 +             "Oben im Brief neben „Wohngeldnummer“ oder „Aktenzeichen“."
-@@ 380 -1 +1
+@@ 382 -1 +1
 -       button#ga-wid-mach.btn
 +       button#wg-wid-mach.btn
-@@ 382 -2 +1
+@@ 384 -2 +1
 -     p#ga-frist.frist.small role="status"
 -       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
 +     p#wg-frist.small role="status"
-@@ 386 -1 +1
+@@ 388 -1 +1
 -     textarea#ga-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 51), 60275 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 388 -12 +3
+@@ 390 -12 +3
 -       button#ga-wid-copy.btn
 -         "Text kopieren"
 -     div.schreiben-aus
@@ -21713,14 +21735,14 @@
 === profi Muster wg-frankfurt.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 410 -1 +2
+@@ 412 -1 +2
 -     p#wg-frist.small role="status"
 +     p#wg-frist.frist.small role="status"
 +       "Die Frist für den Widerspruch ist nach dieser Rechnung seit dem 07.07.2025 vorbei. Stell den Antrag deshalb bald."
-@@ 413 -1 +1
+@@ 415 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Personen im Haushalt (§§ 5 bis 7 WoGG): Im Bescheid sind 2 Personen berücksichtigt. Im Haushalt leben 3 Personen (§§ 5, 6 WoGG).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 415 -2 +17
+@@ 417 -2 +17
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -21857,28 +21879,32 @@
 @@ 207 -1 +1
 -           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="355"
 +           input#wg-b-wg data-hilfe="1" data-aus-brief="1" ="500"
-@@ 217 -2 +0
+@@ 217 -4 +2
 -     p.note.pp-jahr data-t="pb.jahr.h"
 -       "Für diesen Bescheid kennt SoLo nicht alle Beträge sicher: SoLo kennt sie nur für Bescheide von Februar 2026 bis Dezember 2027. Unterschiede sind darum nur „bitte prüfen“."
-@@ 221 -1 +1
+-     p.note.pp-zeitraum data-t="pb.zeitraum"
+-       "Bewilligt nur für die Zeit vom 01.01.2025 bis 31.01.2025. Für die Zeit danach ist in der Regel ein neuer Antrag nötig."
++     p.note.pp-leer data-t="pb.leer"
++       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Zu berücksichtigende Miete, Gesamteinkommen im Monat. Bitte im Bescheid nachsehen und oben eintragen."
+@@ 223 -1 +1
 -         "Abweichung gefunden, bitte prüfen"
 +         "Vermutlich 23,00 € Wohngeld im Monat zu wenig"
-@@ 227 -3 +3
+@@ 229 -3 +3
 -           "Personen im Haushalt"
 -         span.pill.pruefen
 -           "bitte prüfen"
 +           "Wohngeld im Monat"
 +         span.pill.zuWenig
 +           "zu deinen Lasten"
-@@ 231 -3 +1
+@@ 233 -3 +1
 -         "Im Bescheid: 2 · Deine Angabe: 3"
 -       p.small
 -         "Im Bescheid sind 2 Personen berücksichtigt. Im Haushalt leben 3 Personen (§§ 5, 6 WoGG)."
-+         "Im Bescheid: 500,00 € · Nach SoLo: 523,00 € oder 557,00 €"
-@@ 235 -1 +1
++         "Im Bescheid: 500,00 € · Nach SoLo: mindestens 523,00 € oder 557,00 €"
+@@ 237 -1 +1
 -         "§§ 5 bis 7 WoGG"
 +         "§ 19 WoGG"
-@@ 241 -43 +1
+@@ 243 -43 +1
 -             "Bekommt jemand im Haushalt schon Grundsicherungsgeld, Sozialhilfe oder eine ähnliche Leistung? Diese Person zählt beim Wohngeld nicht mit (§ 7 WoGG)."
 -     div.abw.opt
 -       div.abw-kopf
@@ -21923,7 +21949,7 @@
 -     p.small
 -       "Passt: Rechnung mit den Zahlen des Bescheids."
 +             "Bekommt ein Kind Unterhaltsvorschuss oder Unterhalt? Dann oben als Einkommen des Kindes eintragen (0, wenn nichts kommt)."
-@@ 302 -60 +0
+@@ 304 -60 +0
 -                 "Personen im Haushalt"
 -                 span.amt.muted.small
 -                   "§§ 5 bis 7 WoGG"
@@ -21984,24 +22010,24 @@
 -                   "passt"
 -             tr
 -               td
-@@ 366 -1 +1
--                 "681,00 €"
-+                 "523,00 € oder 557,00 €"
 @@ 368 -1 +1
+-                 "681,00 €"
++                 "mindestens 523,00 € oder 557,00 €"
+@@ 370 -1 +1
 -                 "355,00 €"
 +                 "500,00 €"
-@@ 370 -2 +2
+@@ 372 -2 +2
 -                 span.pill.pruefen
 -                   "bitte prüfen"
 +                 span.pill.zuWenig
 +                   "zu deinen Lasten"
-@@ 396 -1 +1
+@@ 398 -1 +1
 -         input#wg-stelle data-aus-brief="1" ="Stadtverwaltung (Amt 64), 60322 Frankfurt am Main"
 +         input#wg-stelle =""
-@@ 400 -1 +1
+@@ 402 -1 +1
 -         input#wg-az data-hilfe="1" data-aus-brief="1" ="64.4-412000"
 +         input#wg-az data-hilfe="1" =""
-@@ 407 -4 +3
+@@ 409 -4 +3
 -       button#wg-wid-mach.btn
 -         "Trotzdem Widerspruch schreiben"
 -     p#wg-frist.frist.small role="status"
@@ -22009,10 +22035,10 @@
 +       button#wg-wid-mach.btn.primary
 +         "Widerspruch erstellen"
 +     p#wg-frist.small role="status"
-@@ 413 -1 +1
+@@ 415 -1 +1
 -     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\nStadtverwaltung (Amt 64), 60322 Frankfurt am Main\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom 03.06.2025, hilfsweise Antrag auf Überprüfung nach § 44 SGB X\nWohngeldnummer / Aktenzeichen: 64.4-412000\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\nSollte die Widerspruchsfrist bereits abgelaufen sein, beantrage ich hilfsweise die Überprüfung des Bescheids nach § 44 SGB X.\n\nBegründung: Die Leistungen sind zu niedrig festgesetzt. Insbesondere:\n\n1. Personen im Haushalt (§§ 5 bis 7 WoGG): Im Bescheid sind 2 Personen berücksichtigt. Im Haushalt leben 3 Personen (§§ 5, 6 WoGG).\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
 +     textarea#wg-wid-text readonly [versteckt]
-@@ 415 -17 +2
+@@ 417 -17 +2
 -       button#wg-wid-copy.btn
 -         "Text kopieren"
 -     div#wg-wid-fragen.note.pp-fragen
@@ -22035,12 +22061,12 @@
 === profi Muster fk-merkblatt-beispiel.txt: Schreiben ⟦muster⟧
 @@ 1 -1 +0
 - div#elErg
-@@ 262 -0 +1
+@@ 264 -0 +1
 +       "SoLo hat keinen Grund gefunden. Der Widerspruch hat darum noch keine Begründung. Trag das Datum ein. Dann zeigt SoLo sofort, bis wann du Widerspruch einlegen kannst."
-@@ 264 -1 +1
+@@ 266 -1 +1
 -     textarea#wg-wid-text readonly [versteckt]
 +     textarea#wg-wid-text readonly ="[Name, Anschrift]\n\n[Stelle, Anschrift]\n\n14.12.2026\n\nWiderspruch gegen den Wohngeldbescheid vom …\n\nSehr geehrte Damen und Herren,\n\nhiermit lege ich Widerspruch gegen den oben genannten Bescheid ein.\n\nDie Begründung reiche ich nach, sobald ich den Bescheid vollständig prüfen konnte.\n\nIch beantrage, den Bescheid aufzuheben bzw. zu ändern und mir die zustehenden Leistungen in richtiger Höhe nachzuzahlen.\n\nBitte bestätigen Sie mir den Eingang dieses Widerspruchs.\n\nMit freundlichen Grüßen\n\n\n________________________________\n[Unterschrift]"
-@@ 266 -2 +11
+@@ 268 -2 +11
 -       button#wg-wid-copy.btn [versteckt]
 -     div.schreiben-aus [versteckt]
 +       button#wg-wid-copy.btn
@@ -22224,10 +22250,12 @@
 +     div#an-eingabe.an-eingabe [versteckt]
 +     div#an-erg aria-live="polite"
 +   div.card
-@@ 173 -1 +1
+@@ 173 -3 +1
 -       "Ergebnis"
+-     p.note.pp-leer data-t="pb.leer"
+-       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Zu berücksichtigende Miete, Gesamteinkommen im Monat. Bitte im Bescheid nachsehen und oben eintragen."
 +       "Gelber Brief vom Amtsgericht: Mahnbescheid"
-@@ 175 -20 +3
+@@ 177 -20 +3
 -       span.big
 -         "Vermutlich 23,00 € Wohngeld im Monat zu wenig"
 -     p.small
@@ -22239,7 +22267,7 @@
 -         span.pill.zuWenig
 -           "zu deinen Lasten"
 -       p
--         "Im Bescheid: 500,00 € · Nach SoLo: 523,00 € oder 557,00 €"
+-         "Im Bescheid: 500,00 € · Nach SoLo: mindestens 523,00 € oder 557,00 €"
 -       p.muted.small
 -         "§ 19 WoGG"
 -       div.note.pp-fragen
@@ -22251,7 +22279,7 @@
 +       strong
 +         "Wenn die Forderung nicht oder nicht ganz stimmt: Widerspruch innerhalb von 2 Wochen ab Zustellung."
 +       "Den Widerspruch schickst du an das Gericht, das den Mahnbescheid geschickt hat. Nimm das beigefügte Formular."
-@@ 197 -31 +14
+@@ 199 -31 +14
 -         "Alle Posten im Vergleich"
 -       div.tablewrap role="region" aria-label="Vergleich Wohngeld" tabindex="0"
 -         table
@@ -22272,7 +22300,7 @@
 -                 span.amt.muted.small
 -                   "§ 19 WoGG"
 -               td.z
--                 "523,00 € oder 557,00 €"
+-                 "mindestens 523,00 € oder 557,00 €"
 -               td.z
 -                 "500,00 €"
 -               td
@@ -22297,7 +22325,7 @@
 +           "Stimmt die Forderung, zahle sie in dieser Frist oder frage eine Schuldnerberatung."
 +       p.muted.small
 +         "Quelle: Zivilprozessordnung § 692 Abs. 1 Nr. 2 bis 5, § 694, § 700 Abs. 1 mit § 339 Abs. 1, § 180 (gesetze-im-internet.de, abgerufen am 20.11.2026)."
-@@ 230 -50 +33
+@@ 232 -50 +33
 -       "Widerspruch vorbereiten"
 -     div.grid2
 -       div
@@ -23406,13 +23434,15 @@
 @@ 204 -1 +1
 -           input#ga-b-heiz =""
 +           input#ga-b-heiz ="60"
-@@ 227 -6 +42
+@@ 227 -6 +44
 -     p.pp-fehlt-liste
 -       strong data-t="pb.f.kopf"
 -         "Es fehlen noch:"
 -       "Beträge aus dem Bescheid."
 -     p.muted.small data-t="pb.f.fuss"
 -       "Erst wenn diese Angaben eingetragen sind, vergleicht SoLo den Bescheid. Vorher wäre der Vergleich nicht verlässlich."
++     p.note.pp-leer data-t="pb.leer"
++       "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: Regelbedarf, Angerechnetes Einkommen, Zahlbetrag im Monat. Bitte im Bescheid nachsehen und oben eintragen."
 +     p.pb-h
 +       strong
 +         "An diesen Stellen weicht dein Bescheid von der allgemeinen Rechnung ab. Lass das von einer Beratungsstelle prüfen."

@@ -131,3 +131,4 @@ node test/test-runde9-bescheid.js 1
 node test/test-runde9-bescheid.js 2
 node test/test-miet-frage.js
 node test/test-kette-pruefung-fall.js
+node test/test-p1-bescheid.js

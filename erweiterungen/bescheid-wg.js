@@ -250,6 +250,16 @@ const BescheidWG = (function () {
       const diff = c2(r.wohngeld - z(b.wohngeld));
       posten.push({ key: 'wohngeld', name: 'Wohngeld im Monat', erwartet: r.wohngeld, erwartetAlt: r.wohngeldGrenz, bescheid: z(b.wohngeld), diff, wirkung: passtBetrag(r.wohngeld, r.grenz10, r.personen, r.miete, z(b.wohngeld), Rules, r.jahr) || passtHoch('wohngeld', z(b.wohngeld)) ? 'passt' : diff > 0 ? 'zuWenig' : 'zuViel', recht: '§ 19 WoGG', grund: null });
     }
+    // Freibetrag für Alleinerziehende fehlt, fällt aber in der Spanne eines offenen Abzugs nicht auf (Paket 1, Punkt 7, Test [p1-wg-ae]): Passt der Bescheid
+    // genau zu einer Rechnung OHNE den Freibetrag und zu keiner Rechnung mit ihm, ist das „bitte prüfen“ mit Frage, nie ein sicherer Grund
+    if (e.alleinerziehend && r.egOffen && r.freibetraege > 0) {
+      const ohne = Object.assign({}, e, { alleinerziehend: false }), o = [rechne(ohne, Rules), rechne(ohne, Rules, { egHoch: true })], nah = (x, y) => Math.abs(x - y) <= TOL;
+      for (const [key, feld] of [['einkommen', 'einkommen'], ['wohngeld', 'wohngeld']]) {
+        const p = posten.find((x) => x.key === key);
+        if (p && p.wirkung === 'passt' && !nah(r[feld], p.bescheid) && !nah(rHoch[feld], p.bescheid) && o.some((x) => nah(x[feld], p.bescheid)))
+          Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'wgae', fragen: ['Ist beim Einkommen der Freibetrag für Alleinerziehende abgezogen? Der Bescheid passt genau zu einer Rechnung ohne ihn. Das hängt auch davon ab, wie viel für Steuern und Versicherungen abgezogen wird.'] });
+      }
+    }
     // Offene Variante (Abzug 20/30 % bzw. 10/20 %, Elterngeld-Art): beide möglichen Werte zeigen („… oder …“), nie nur einen als sicher (Prüfrunde 4, F5)
     if (r.egOffen) posten.forEach((p) => {
       const alt = p.key === 'einkommen' ? rHoch.einkommen : p.key === 'wohngeld' ? rHoch.wohngeld : null;

@@ -364,5 +364,15 @@
   "pb.frage.mehrbedarf": "Steht im Bescheid ein Betrag bei „Mehrbedarf“? Dann bitte oben eintragen. Danach vergleicht SoLo genauer. Fehlt der Betrag im Bescheid, kann eine Beratungsstelle helfen.",
   "pf.ers.t": "In diesem Vorgang ist schon ein Schreiben gespeichert, vielleicht für eine andere Person. Mit „Ersetzen“ geht es verloren. Soll es bleiben? Dann „Abbrechen“ wählen und in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "pf.ers.ja": "Ersetzen",
-  "pf.ers.nein": "Abbrechen"
+  "pf.ers.nein": "Abbrechen",
+  "pb.leer": "Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: {liste}. Bitte im Bescheid nachsehen und oben eintragen.",
+  "pb.keine.teil": "Bei den eingetragenen Beträgen weicht der Bescheid nicht von der allgemeinen Rechnung ab. Nicht alle Beträge sind geprüft.",
+  "pb.aufr": "Im Bescheid steht eine Aufrechnung von {wert} im Monat (zum Beispiel für ein Darlehen oder eine Rückforderung). Sie mindert die Auszahlung, nicht den Anspruch. SoLo vergleicht den Betrag vor der Aufrechnung. Ob die Aufrechnung richtig ist, kann eine Beratungsstelle prüfen.",
+  "pb.zeitraum": "Bewilligt nur für die Zeit vom {von} bis {bis}. Für die Zeit danach ist in der Regel ein neuer Antrag nötig.",
+  "pb.ug.okNote": "Selbst eingetragen oder mit einer Beratung geklärt: {liste}.",
+  "pb.mind": "mindestens {wert}",
+  "pb.hoechst": "höchstens {wert}",
+  "pb.fri.ersetzt": "Die vorher gemerkte Frist zu diesem Bescheid ist ersetzt.",
+  "pb.frage.aufr": "Im Bescheid steht eine Aufrechnung. Ist der eingetragene Zahlbetrag der Betrag nach der Aufrechnung? Dann ist er niedriger als der Anspruch. Eine Beratungsstelle kann es prüfen.",
+  "pb.frage.wgae": "Ist beim Einkommen der Freibetrag für Alleinerziehende abgezogen? Der Bescheid passt genau zu einer Rechnung ohne ihn. Eine Beratungsstelle kann es prüfen."
 }
