@@ -156,6 +156,11 @@ async function lauf() {
     ck('[p1-aufr] Gegenprobe eine Person: 303,60 € liegt über 30 % → keine Aufrechnung', g1.aufrechnung == null, g1.aufrechnung);
     const f1 = lj(`Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\nZahlbetrag ${eu(RB + 600 - 56.3)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 600 - 112.6)}`);
     ck('[p1-aufr] Zahlbetrag über der Aufrechnung, eigene Zeile „Auszahlungsbetrag“ darunter → Zahlbetrag ist der Anspruch (Fehlbetrag bleibt sichtbar)', f1.felder['bs-b-zahl'] === r2(RB + 600 - 56.3), f1.felder['bs-b-zahl']);
+    // Sofortzuschlag (§ 72 SGB II) im Zahlbetrag: Anspruch = Gesamtbedarf − Einkommen + Sofortzuschlag (Prüfung PR #420, S1)
+    const sz = (aus) => lj(`Regelbedarf ${eu(RB)}\nRegelbedarf Kind 390,00\nKosten der Unterkunft und Heizung 700,00\nGesamtbedarf ${eu(RB + 1090)}\nKindergeld 259,00\nzu berücksichtigendes Gesamteinkommen 259,00\nSofortzuschlag 25,00\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(aus)}`);
+    const s1 = sz(RB + 1090 - 259 + 25 - 56.3), s2 = sz(RB + 1090 - 259 + 25 - 56.3 - 30);
+    ck('[p1-aufr] Sofortzuschlag und Aufrechnung: Anspruch = Auszahlung + Aufrechnung (mit Sofortzuschlag)', s1.aufrechnung === 56.3 && s1.felder['bs-b-zahl'] === r2(RB + 1090 - 259 + 25) && s1.anspruch === s1.felder['bs-b-zahl'], [s1.felder['bs-b-zahl'], s1.anspruch]);
+    ck('[p1-aufr] Gegenprobe Sofortzuschlag: Auszahlung 30 € zu niedrig → kein passend gerechneter Anspruch, Zahlbetrag wird nachgefragt', s2.felder['bs-b-zahl'] !== r2(RB + 1090 - 259 + 25) && !s2.abgeleitet.includes('bs-b-zahl') && s2.unsicher.includes('bs-b-zahl'), [s2.felder['bs-b-zahl'], s2.unsicher]);
     for (const profi of [false, true]) {
       const C = { adults: 2, miete: 600, heizkosten: 100, ek1Art: 'ohne', ek2Art: 'ohne' };
       for (const [name, z, A] of [['M1 2 × 30 %', `Aufrechnung -${eu(A2)}\nAuszahlungsbetrag ${eu(2 * P2 + 700 - A2)}`, A2], ['M2 Spalten', `Aufrechnung -50,60 -50,60\nAuszahlungsbetrag ${eu(2 * P2 + 700 - 101.2)}`, 101.2]]) {
