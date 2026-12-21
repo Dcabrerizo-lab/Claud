@@ -174,5 +174,24 @@ const datenVon = (mem, name) => { const k = klar(mem), v = k && k.liste.find((x)
     const tr = X.s.$('bs-personen').children[0];
     ck('[pruefung-fall] unbekannte Altersgruppe nicht übernommen', !!tr && tr.dataset.rolle === 'kind' && !tr.dataset.gruppe && tr.querySelector('input').value === '7');
     X.s.w.close(); }
+  // ---------- Fehlerart „Zeile entfernt → Wechsel oder Neustart → Check geändert“ (Prüfung PR #416, E1): Zeile bleibt weg, kein Skriptfehler ----------
+  for (const art of ['wechsel', 'neustart']) {
+    const Z = await app(true), C = Object.assign({}, CJ, { kids: 1, kidsU6: 0 });
+    await Z.neu('Fall Z'); Z.s.w.__solo.set(C); Z.s.w.__solo.speichern(); await Z.ruhe();
+    Z.lies(JC); await Z.ruhe();
+    const tb = () => Z.s.$('bs-personen'), kind = [...tb().children].find((t) => t.dataset.rolle === 'kind'), x = kind && [...kind.querySelectorAll('button')].pop();
+    if (x) x.click(); await Z.ruhe();
+    const vor = tb().children.length;
+    let Y = Z;
+    if (art === 'wechsel') { await Z.neu('anderer'); await Z.oeffne('Fall Z'); } else { Y = await app(true, Object.assign({}, Z.mem)); Z.s.w.close(); }
+    Y.s.w.__solo.set(Object.assign({}, C, { ek1Art: 'lohn', ek1Brutto: 1000, ek1Netto: 800 })); Y.s.w.__solo.speichern(); await Y.ruhe(); Y.jc(); await Y.ruhe();
+    ck(`[pruefung-fall] entfernte Zeile bleibt nach ${art} weg, kein Skriptfehler`, !!kind && vor === 1 && Y.s.$('bs-personen').children.length === 1 && !Y.s.errors.length, [vor, Y.s.$('bs-personen').children.length, Y.s.errors.slice(0, 1)]);
+    Y.s.w.close();
+  }
+  for (const n of [1, 2]) { // manipulierte Zeilenverweise (halt.z, tabhh.zeilen) aus dem Zufallstest des Prüfers
+    const st = require('fs').readFileSync(__dirname + `/kette-bild/pruefung-fall-zeile-weg-${n}.json`, 'utf8'), X = await app(true, memK(st));
+    X.s.w.__solo.set(Object.assign({}, CJ, { kids: 1 })); X.s.w.__solo.speichern(); await X.ruhe(); X.jc(); await X.ruhe();
+    ck(`[pruefung-fall] manipulierter Stand ${n}: kein Skriptfehler beim Auffrischen`, !X.s.errors.length, X.s.errors.slice(0, 1)); X.s.w.close();
+  }
   ende();
 })().catch((e) => { console.log('FAIL [pruefung-fall] Abbruch: ' + (e && e.stack || e)); process.exit(1); });

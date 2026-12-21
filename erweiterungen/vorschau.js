@@ -2364,7 +2364,7 @@ Ergebnis: Pflegegrad 2`;
   // nachgetragen wurde. Nachgetragenes bleibt, solange die Angabe im Check gleich ist. tabHh: { hh, pers, zeilen: [{ tr, teile }] }
   const tabHh = {}, checkText = (hh) => JSON.stringify([hh.erwachsene, hh.kinder, hh.weitere]), EINK_FELDER = { ga: ['rente', 'brutto', 'zus', 'lohn', 'lohnb', 'sonst', 'gr'], kz: ['b', 'n', 's'] };
   const eink = (p) => JSON.stringify(p ? [p.art, p.brutto, p.netto, p.zweit, p.eg, p.grundrente33, p.zusatzRente] : null);
-  const zeilenEl = (tr) => [...tr.querySelectorAll('input, select')], ZEILEN_TEILE = { bs: [[0], [1, 2, 3, 4]], kz: [[0], [1], [2]] };
+  const zeilenEl = (tr) => (tr ? [...tr.querySelectorAll('input, select')] : []), ZEILEN_TEILE = { bs: [[0], [1, 2, 3, 4]], kz: [[0], [1], [2]] };
   function zeilenBild(p, tr) {
     const el = zeilenEl(tr), d = tr.dataset, w = (l) => l.map((i) => (el[i] ? feldStand(el[i]) : ''));
     if (p === 'wg') return { rolle: feldStand(tr.querySelector('select')), gruppe: '', ganz: JSON.stringify([d.person, d.ausbezahlt, !!d.azubi, el.filter((x) => !/Pauschalabzug|abzug/i.test(x.id + (x.getAttribute('aria-label') || ''))).map(feldStand)]), teile: [] };
@@ -2389,6 +2389,8 @@ Ergebnis: Pflegegrad 2`;
     neu.forEach((n) => nimm(n, (a) => a.rolle === n.rolle && a.gruppe === n.gruppe)); neu.forEach((n) => nimm(n, (a) => a.rolle === n.rolle));
     neu.forEach((n) => {
       const a = n.alt; if (!a) return;
+      // Zeile war vor dem Speichern schon entfernt (F7: gespeicherter Stand ohne Zeile): wie vor F7 nicht zurückholen (Prüfung PR #416, E1)
+      if (!a.tr) { if (n.gleich) n.tr.remove(); return; }
       const da = altZeilen.includes(a.tr), els = zeilenEl(n.tr), altEls = zeilenEl(a.tr);
       if (n.gleich) { if (da) { els.forEach((x, j) => (checkOffen[p] || []).forEach((o) => { if (o.el === x) o.el = altEls[j]; })); n.tr.replaceWith(a.tr); } else n.tr.remove(); n.tr = a.tr; return; }
       if (da) n.teile.forEach((t, k) => { if (a.teile[k] && a.teile[k].bild === t.bild) setzeTeil(t.l, altEls, els); });
