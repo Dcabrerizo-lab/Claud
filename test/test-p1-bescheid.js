@@ -143,6 +143,28 @@ async function lauf() {
       const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', `${KOPF}Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\n${z}\n`, { profi });
       ck(`[p1-aufr] ${profi ? 'Profi' : 'privat'} ${name}: richtiger Bescheid → kein „zu wenig“, kein Grund`, !/zu wenig|weicht dein/.test(a.erg()) && !a.gruende().length, [a.erg().slice(0, 250), a.gruende()]); a.s.w.close();
     } }
+  // ---------- Nachprüfung PR #420: Aufrechnung im Haushalt mit zwei Erwachsenen (M1, M2) ----------
+  { const P2 = R.RULES.regelbedarf.partner, kopf2 = `Bedarfe Person 1 Person 2\nRegelbedarf ${eu(P2)} ${eu(P2)}\nKosten der Unterkunft und Heizung 350,00 350,00\nGesamtbedarf ${eu(2 * P2 + 700)}\n`, A2 = r2(0.6 * P2);
+    const m1 = lj(kopf2 + `Aufrechnung -${eu(A2)}\nAuszahlungsbetrag ${eu(2 * P2 + 700 - A2)}`), m2 = lj(kopf2 + `Aufrechnung -50,60 -50,60\nAuszahlungsbetrag ${eu(2 * P2 + 700 - 101.2)}`);
+    ck('[p1-aufr] zwei Erwachsene: 2 × 30 % des Regelbedarfs ist eine Aufrechnung, Anspruch = Gesamtbedarf', m1.aufrechnung === A2 && m1.felder['bs-b-zahl'] === 2 * P2 + 700, [m1.aufrechnung, m1.felder['bs-b-zahl']]);
+    ck('[p1-aufr] Aufrechnung in Spalten je Person → Summe 101,20 €', m2.aufrechnung === 101.2 && m2.felder['bs-b-zahl'] === 2 * P2 + 700, [m2.aufrechnung, m2.felder['bs-b-zahl']]);
+    const m3 = lj(kopf2.replace(/Regelbedarf [^\n]*/, `Regelbedarf ${eu(P2)} ${eu(P2)} ${eu(2 * P2)}`) + `Aufrechnung -50,60 -50,60 -40,00\nAuszahlungsbetrag ${eu(2 * P2 + 700 - 101.2)}`);
+    const m4 = lj(kopf2.replace(/Regelbedarf [^\n]*/, `Regelbedarf ${eu(P2)} ${eu(P2)} ${eu(2 * P2)}`) + `Aufrechnung -50,60 -50,60 -101,20\nAuszahlungsbetrag ${eu(2 * P2 + 700 - 101.2)}`);
+    ck('[p1-aufr] Gegenprobe: Spalten je Person mit Spalte „Gesamt“ → 101,20 €', m4.aufrechnung === 101.2, m4.aufrechnung);
+    ck('[p1-aufr] Spalten der Aufrechnung passen nicht zum Regelbedarf → kein Betrag, Zahlbetrag wird nachgefragt', m3.aufrechnung == null && m3.felder['bs-b-zahl'] == null && m3.unsicher.includes('bs-b-zahl'), [m3.aufrechnung, m3.felder['bs-b-zahl']]);
+    const g1 = lj(`Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\nAufrechnung -${eu(A2)}\nAuszahlungsbetrag ${eu(RB + 600 - A2)}`);
+    ck('[p1-aufr] Gegenprobe eine Person: 303,60 € liegt über 30 % → keine Aufrechnung', g1.aufrechnung == null, g1.aufrechnung);
+    const f1 = lj(`Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\nZahlbetrag ${eu(RB + 600 - 56.3)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 600 - 112.6)}`);
+    ck('[p1-aufr] Zahlbetrag über der Aufrechnung, eigene Zeile „Auszahlungsbetrag“ darunter → Zahlbetrag ist der Anspruch (Fehlbetrag bleibt sichtbar)', f1.felder['bs-b-zahl'] === r2(RB + 600 - 56.3), f1.felder['bs-b-zahl']);
+    for (const profi of [false, true]) {
+      const C = { adults: 2, miete: 600, heizkosten: 100, ek1Art: 'ohne', ek2Art: 'ohne' };
+      for (const [name, z, A] of [['M1 2 × 30 %', `Aufrechnung -${eu(A2)}\nAuszahlungsbetrag ${eu(2 * P2 + 700 - A2)}`, A2], ['M2 Spalten', `Aufrechnung -50,60 -50,60\nAuszahlungsbetrag ${eu(2 * P2 + 700 - 101.2)}`, 101.2]]) {
+        const a = await app(C, 'bs', KOPF + kopf2 + z + '\n', { profi });
+        ck(`[p1-aufr] ${profi ? 'Profi' : 'privat'} ${name}: kein „zu wenig“, Hinweis mit ${eu(A)} €`, !/zu wenig|weicht dein/.test(a.erg()) && new RegExp('Aufrechnung von ' + eu(A).replace('.', '\\.') + ' €').test(a.erg()) && !a.gruende().length, a.erg().slice(0, 300));
+        a.tipp('bs-b-zahl', String(r2(2 * P2 + 700 - A)));
+        ck(`[p1-aufr] ${profi ? 'Profi' : 'privat'} ${name}: Auszahlung von Hand → kein „zu wenig“`, !/zu wenig|weicht dein/.test(a.erg()) && !a.gruende().length, a.erg().slice(0, 300)); a.s.w.close();
+      }
+    } }
   // ---------- Nachprüfung PR #420: „Unterkunft“ nur mit genau einem Betrag (N-E1) ----------
   { const z = (t) => lj(`Regelbedarf ${eu(RB)}\n` + t).felder;
     for (const [w, x] of [['Unterkunft 475,00 Nebenkosten 60,00', 60], ['Unterkunft 475,00 Warmwasser 13,00', 13], ['Unterkunft 475,00 Heizkosten 85,00', 85]]) {
@@ -198,6 +220,7 @@ async function lauf() {
     const m1 = fk('Kinderzuschlag für Januar 2027: 547,00 Euro\nKinderzuschlag für Februar 2027: 547,00 Euro'), m2 = fk('Kinderzuschlag für Ihr Kind Lena 297,00 Euro\nKinderzuschlag für Ihr Kind Tim 250,00 Euro');
     ck('[p1-kiz-kind] Monate sind keine Kinder: nie 1.094 €', m1.felder['kz-b-kiz'] !== 1094, m1.felder);
     ck('[p1-kiz-kind] „für Ihr Kind Lena“ zählt als Kind', m2.felder['kz-b-kiz'] === 547, m2.felder);
+    ck('[p1-kiz-kind] Gegenprobe: eine Zeile „für Lena und Tim monatlich 547,00“ ist der Betrag für alle', fk('Kinderzuschlag für Lena und Tim monatlich 547,00 Euro').felder['kz-b-kiz'] === 547);
     for (const t of ['Kinderzuschlag für Mai: 297,00 Euro monatlich\nKinderzuschlag für August: 250,00 Euro monatlich', 'Kind Mai Kinderzuschlag monatlich 297,00 Euro\nKind August Kinderzuschlag monatlich 250,00 Euro', 'Kinderzuschlag für Lena: 297,00 Euro monatlich\nKinderzuschlag für Mai: 250,00 Euro monatlich', 'Kinderzuschlag für Juli 2027 297,00 Euro\nKinderzuschlag für August 2027 297,00 Euro', 'Kinderzuschlag für Kalendermonat 547,00 Euro\nKinderzuschlag für Folgemonate 547,00 Euro']) {
       const x = fk(t).felder['kz-b-kiz']; ck(`[p1-kiz-kind] mehrere Zeilen „für …“ ohne sichere Namen → nie die erste Zeile allein, nie summiert, leer: ${t.split('\n')[0]}`, x == null, x);
     } }

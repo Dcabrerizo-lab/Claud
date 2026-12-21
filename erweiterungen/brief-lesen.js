@@ -1007,7 +1007,8 @@ const BriefLesen = (function () {
         const jeK = z.filter((l) => /Kinderzuschlag/i.test(l) && !/insgesamt|gesamt|Nachzahlung|höchst/i.test(l) && (/\b(?:[Ff]ür|Kind)\s+(?![Dd]ie Zeit\b|[Dd]en Zeitraum\b)[A-Za-zÄÖÜäöü]/.test(l) || /(?:je|pro|jedes) Kind/i.test(l)) && zeilenBetraege(l).length === 1);
         const namen = jeK.filter((l) => !/(?:je|pro|jedes) Kind/i.test(l) && NAME.test(l));
         const vonJe = out.felder[id] != null && zeile[id] != null && jeK.indexOf(z[zeile[id]]) >= 0;
-        if ((jeK.length >= 2 || namen.length || jeK.some((l) => /(?:je|pro|jedes) Kind/i.test(l))) && (out.felder[id] == null || vonJe || jeK.some((l) => zz[zeile[id]] === l || (zz[zeile[id]] || '').indexOf(l) === 0))) {
+        // Eine einzige Zeile mit Namen („für Lena und Tim monatlich 547,00“) ist der Betrag für alle genannten Kinder und bleibt (Prüfung PR #420)
+        if ((jeK.length >= 2 || jeK.some((l) => /(?:je|pro|jedes) Kind/i.test(l))) && (out.felder[id] == null || vonJe || jeK.some((l) => zz[zeile[id]] === l || (zz[zeile[id]] || '').indexOf(l) === 0))) {
           if (namen.length >= 2 && namen.length === jeK.length) {
             out.felder[id] = rund2(namen.reduce((x, l) => x + zeilenBetraege(l)[0], 0)); out.hk[id] = namen.join(' + '); delete zeile[id]; naechste[id] = false; setzt(true);
             if (out.abgeleitet.indexOf(id) < 0) out.abgeleitet.push(id);
@@ -1097,18 +1098,29 @@ const BriefLesen = (function () {
       // Auch „abzgl. Aufrechnung“, „Abzug Erstattung“, „Minderung wegen Darlehen“, „Darlehensrückzahlung“ (Prüfung PR #420, N-E3)
       const v = out.art === 'jc' ? 'bs' : 'ga', zid = v + '-b-zahl', ai = zz.findIndex((l) => (/^(?:(?:abzüglich|abzgl\.?|Minderung (?:durch|wegen)|monatliche)\s+)?(?:Aufrechnung|Einbehalt(?:ung)?|Tilgung|Abzug|Darlehens?rückzahlung)\b/i.test(l) || /^Minderung wegen\b/i.test(l)) && !/Gesamt|Forderung|insgesamt|Rest|Summe|Erstattungsbetrag/i.test(l) && zeilenBetraege(l).length);
       if (ai >= 0) {
-        const A = Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn)), rb = regelbedarfe(), maxA = rb ? 0.3 * rb[0] : 170;
-        if (A > 0 && A <= maxA + 0.005) {
+        // Haushalt mit mehreren Personen (Prüfung PR #420, M1/M2, Test [p1-aufr]): Grenze 30 % der Regelbedarfe aller Personen im Bescheid (gelesener
+        // Regelbedarf; ohne ihn Stufe 1 für eine Person). Aufrechnung in Spalten je Person: Summe nur, wenn die Spalten zu denen des Regelbedarfs passen
+        // (gleiche Zahl, Regelbedarf als Summe der Spalten gelesen oder mit eigener Spalte „Gesamt“); sonst kein Betrag und der Zahlbetrag wird nachgefragt
+        const rbS = regelbedarfe(), RG = out.felder[v + '-b-regel'], maxA = 0.3 * (RG > 0 ? RG : rbS ? rbS[0] : 563);
+        const bA = zeilenBetraege(zz[ai]).map(Math.abs), rbZ = zz.find((l) => /^Regel(?:bedarf|satz)\w*\b/i.test(l) && !/Mehrbedarf|Summe/i.test(l) && zeilenBetraege(l).length) || '', rbB = rbZ ? zeilenBetraege(rbZ) : [];
+        const su = (x) => rund2(x.reduce((a, b) => a + b, 0));
+        let A = bA.length === 1 ? bA[0] : null;
+        if (bA.length > 1 && rbB.length === bA.length && RG != null) A = Math.abs(su(rbB) - RG) < 0.01 ? su(bA) : Math.abs(gesamt(rbB, vorn) - RG) < 0.01 && Math.abs(su(rbB) - RG) >= 0.01 && Math.abs(su(bA) - 2 * Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn))) < 0.01 ? Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn)) : null; // Spalte „Gesamt“ nur, wenn die Spalten sie ergeben
+        const zi0 = zeile[zid], spaet = out.felder[zid] != null && zi0 != null && (zi0 > ai || /Auszahl/i.test(zz[zi0] || ''));
+        // Betrag nicht sicher (Spalten unklar) oder über der Grenze ohne gelesenen Regelbedarf: Zahlbetrag nach der Aufrechnung ist nicht sicher der Anspruch
+        if ((A == null || (A > maxA + 0.005 && !(RG > 0))) && spaet) { delete out.felder[zid]; delete zeile[zid]; if (out.unsicher.indexOf(zid) < 0) out.unsicher.push(zid); }
+        if (A != null && A > 0 && A <= maxA + 0.005) {
           out.aufrechnung = A;
           const zi = zeile[zid], Z = out.felder[zid], nachAufr = Z != null && zi != null && (zi > ai || /Auszahl/i.test(zz[zi] || ''));
           const an = zz.findIndex((l) => /^(?:Gesamtanspruch|Leistungsanspruch|Anspruch (?:monatlich|insgesamt)|monatliche[rn]? Anspruch|Zahlbetrag vor (?:der )?Aufrechnung)\b/i.test(l) && zeilenBetraege(l).length);
           const gesI = nachI(zz, [/Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe/i], { ohne: [/Eltern/i] }), einI = nachI(zz, [/zu berücksichtigende[sn]? Gesamteinkommen|Einkommen (?:gesamt|insgesamt)|anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen/i]);
           const gesW = gesI && gesI.w != null && !gesI.n ? gesI.w : null, einW = !einI && !/Einkommen/i.test(satz) ? 0 : einI && einI.w != null && !einI.n ? einI.w : null;
-          const soll = gesW != null && einW != null ? rund2(Math.max(0, gesW - einW)) : null;
-          // Geht der Brief mit Zahlbetrag + Aufrechnung auf, ist der Zahlbetrag die Auszahlung – egal, ob er über oder unter der Aufrechnung steht (N-E2)
+          const soll = gesW != null && einW != null ? rund2(Math.max(0, gesW - einW)) : null, szW = rund2(zz.filter((l) => /^Sofortzuschlag/i.test(l)).map((l) => zeilenBetraege(l)).filter((b) => b.length).reduce((x, b) => x + gesamt(b, vorn), 0));
+          // Geht der Brief mit Zahlbetrag + Aufrechnung auf, ist der Zahlbetrag die Auszahlung – egal, ob er über oder unter der Aufrechnung steht (N-E2);
+          // nicht, wenn unter der Aufrechnung noch eine eigene Zeile „Auszahlung…“ steht (dann ist der Zahlbetrag der Anspruch). Sofortzuschlag zählt mit.
           // Eine ausdrückliche Zeile „Gesamtanspruch“ o. Ä. geht immer vor (nie Zahlbetrag + Aufrechnung daraus rechnen)
           if (an >= 0) { out.felder[zid] = gesamt(zeilenBetraege(zz[an]), vorn); zeile[zid] = an; naechste[zid] = false; const u = out.unsicher.indexOf(zid); if (u >= 0) out.unsicher.splice(u, 1); }
-          else if (Z != null && soll != null && Math.abs(soll - (Z + A)) <= 0.03 && Math.abs(soll - Z) > 0.03) { abl(out, zid, Z, '+', A, 'Auszahlung', 'Aufrechnung'); delete zeile[zid]; }
+          else if (Z != null && soll != null && !zz.some((l, i) => i > ai && i !== zi && /Auszahl/i.test(l) && zeilenBetraege(l).length) && [soll, rund2(soll + szW)].some((x) => Math.abs(x - (Z + A)) <= 0.03) && Math.abs(soll - Z) > 0.03) { abl(out, zid, Z, '+', A, 'Auszahlung', 'Aufrechnung'); delete zeile[zid]; }
           else if (nachAufr && !(soll != null && Math.abs(soll - Z) <= 0.03)) { delete out.felder[zid]; delete zeile[zid]; if (out.unsicher.indexOf(zid) < 0) out.unsicher.push(zid); }
           // Steht der Anspruch (vor der Aufrechnung) im Feld, darf die Prüfung die Aufrechnung nicht noch einmal abziehen (Prüfung PR #420, E1): gemerkt
           // wird der gelesene Anspruch; nur ein anderer, von Hand eingetragener Zahlbetrag kann die Auszahlung nach der Aufrechnung sein
