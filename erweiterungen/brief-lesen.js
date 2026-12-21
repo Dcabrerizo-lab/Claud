@@ -1158,13 +1158,15 @@ const BriefLesen = (function () {
     // gelesen ist (dann hat die Prüfung sie schon berücksichtigt). Die Prüfung (vorschau.js netz) vergleicht nur Einzelbeträge mit ± 0,05 €.
     if ((out.art === 'jc' || out.art === 'sa') && !opt.foto) {
       const zid = (out.art === 'jc' ? 'bs' : 'ga') + '-b-zahl';
-      const NIE = /Regelbedarf|Regelsatz|Regelleistung|Mehrbedarf|Warmwasser|Unterkunft|Heiz|Grundmiete|Kaltmiete|Nebenkosten|Betriebskosten|Bedarf|Einkommen|Kindergeld|Fahrtkosten|Werbungskosten|Pauschale|Pauschbetrag|Freibetrag|Absetzbetrag|Versicherung|Vermögen|Zahlbetrag|Auszahl|Gesamtanspruch|Leistungsanspruch|Gesamtbetrag|Sofortzuschlag|Rente|Lohn|Gehalt|Datum|Nummer|Aktenzeichen|Zeichen|Telefon/i;
-      const WORT = /abzüglich|abzgl|Abzug|Einbehalt|Minderung|Sanktion|Rückforderung|Erstattung|Darlehen|Tilgung|Pfändung|Abtretung|Aufrechnung|Verrechnung|direkt|(?:Zahlung|Überweisung|überwiesen|abgeführt|Weiterleitung)[^\n]*\san\s/i;
+      const NIE = /Regelbedarf|Regelsatz|Regelleistung|Mehrbedarf|Warmwasser|Unterkunft|Heiz|Grundmiete|Kaltmiete|Nebenkosten|Betriebskosten|Bedarf|Einkommen|Kindergeld|Fahrtkosten|Werbungskosten|Pauschale|Pauschbetrag|Freibetrag|Absetzbetrag|Versicherung|Vermögen|Zahlbetrag|Auszahl|Gesamtanspruch|Leistungsanspruch|Gesamtbetrag|Sofortzuschlag|Rente|Lohn|Gehalt|Datum|Nummer|Aktenzeichen|Zeichen|Telefon|Nachzahlung|einmalig|Erstausstattung|\san Sie\b|Barbetrag|Bildung und Teilhabe|Teilhabe|Schulbedarf/i;
+      // Zeilen, die Geld dazugeben, nie (Nachprüfung PR #420, t15); „Rückforderung“ nur zusammen mit einem Abzugswort
+      const WORT = /abzüglich|abzgl|Abzug|Einbehalt|Minderung|Sanktion|Erstattung|Darlehen|Tilgung|Pfändung|Abtretung|Aufrechnung|Verrechnung|direkt|(?:Zahlung|Überweisung|überwiesen|abgeführt|Weiterleitung)[^\n]*\san\s/i;
       const BE = /Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe|(?:anzurechnende|zu berücksichtigende|einzusetzende)[sn]? (?:Gesamt)?einkommen|Einkommen (?:gesamt|insgesamt)|^Kindergeld/i;
       let letzt = -1; zz.forEach((l, i) => { if (BE.test(l)) letzt = i; });
       const ende = zz.reduce((x, l, i) => (i > letzt && /Zahlbetrag|Auszahl|Gesamtanspruch|Leistungsanspruch/i.test(l) && zeilenBetraege(l).length ? i : x), -1);
       const anspruchDa = out.felder[zid] != null;
-      out.weitere = zz.map((l, i) => i).filter((i) => !NIE.test(zz[i]) && zeilenBetraege(zz[i]).length && (WORT.test(zz[i]) || (letzt >= 0 && i > letzt && (ende < 0 || i < ende))) && !(anspruchDa && abzugI.indexOf(i) >= 0))
+      const RUECK = (l) => /Rückforderung/i.test(l) && !/abzüglich|abzgl|Abzug|Einbehalt|Aufrechnung|Verrechnung|Tilgung|Minderung/i.test(l);
+      out.weitere = zz.map((l, i) => i).filter((i) => !NIE.test(zz[i]) && !RUECK(zz[i]) && zeilenBetraege(zz[i]).length && (WORT.test(zz[i]) || (letzt >= 0 && i > letzt && (ende < 0 || i < ende))) && !(anspruchDa && abzugI.indexOf(i) >= 0))
         .map((i) => Math.abs(gesamt(zeilenBetraege(zz[i]), vorn))).filter((x) => x > 0 && x < 10000).slice(0, 20);
     }
     // Bewilligungszeitraum (Paket 1, Punkt 9, Test [p1-zeitraum]): nur, wenn er eindeutig im Brief steht (alle Angaben „vom … bis …“ in Sätzen zur

@@ -232,6 +232,14 @@ async function lauf() {
       const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'lohn', ek1Brutto: 1200, ek1Netto: 950 }, 'bs', brief(d), { profi: true });
       ck(`[p1-netz] Gegenprobe: echter Fehlbetrag ${d} € neben Fahrtkosten/Werbungskosten → Grund bleibt`, a.gruende().length > 0 && !/Der Unterschied entspricht/.test(a.erg()), [a.gruende(), a.erg().slice(0, 200)]); a.s.w.close();
     }
+    // Zeilen, die Geld dazugeben, zählen nie (t15): echter Fehlbetrag in gleicher Höhe bleibt ein Grund
+    const GJ = `${KOPF}Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\n`;
+    for (const [n, z, x] of [['N1', 'Hinweis: Nachzahlung 50,00', 50], ['N4', 'Einmalige Leistung Erstausstattung 100,00', 100], ['N7', 'Erstattung Mietkaution an Sie 100,00', 100]]) {
+      const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', GJ + `${z}\nZahlbetrag ${eu(RB + 600 - x)}\n`, { profi: true });
+      ck(`[p1-netz] Gegenprobe ${n} „${z}“: Zeile gibt Geld dazu → echter Fehlbetrag ${x} € bleibt mit Grund`, a.gruende().length > 0 && !/Der Unterschied entspricht/.test(a.erg()), [a.gruende(), a.erg().slice(0, 200)]); a.s.w.close();
+    }
+    { const a = await app({ gebJahr: 1950, miete: 500, heizkosten: 100, ek1Art: 'rente', ek1Brutto: 620, ek1Netto: 620 }, 'ga', SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + `Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\nanzurechnendes Einkommen 620,00\nBarbetrag 50,00\nZahlbetrag ${eu(RB + 600 - 620 - 50)}\n`, { profi: true });
+      ck('[p1-netz] Gegenprobe S3 Sozialamt „Barbetrag 50,00“ → echter Fehlbetrag bleibt mit Grund', a.gruende().length > 0 && !/Der Unterschied entspricht/.test(a.erg()), [a.gruende(), a.erg().slice(0, 200)]); a.s.w.close(); }
     const mb = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', `${KOPF}Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nMehrbedarf Ernährung 50,00\nGesamtbedarf ${eu(RB + 650)}\nZahlbetrag ${eu(RB + 600)}\n`, { profi: true });
     ck('[p1-netz] Gegenprobe: Mehrbedarf in Höhe des Unterschieds zählt nie als Netz-Betrag', !/Der Unterschied entspricht/.test(mb.erg()), mb.erg().slice(0, 300)); mb.s.w.close();
     const UNB = [['Pfändung', 120], ['Erstattungsanspruch Krankenkasse', 75], ['Abschlag Abfall direkt', 40], ['Abtretung an Inkasso', 90], ['Weiterleitung Kita-Beitrag', 35], ['Vorschuss-Verrechnung', 60], ['abgeführt an Beitragsservice', 18.36], ['Unterhaltspfändung', 150]];
