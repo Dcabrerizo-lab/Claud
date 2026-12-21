@@ -30,7 +30,8 @@ const Widerspruch = (function () {
     z.push('');
     z.push(`${a.ort ? a.ort.replace(/^\d{5}\s*/, '') + ', ' : ''}${de(w.heute)}`);
     z.push('');
-    const was = { pflege: 'Bescheid über die Feststellung des Pflegegrades', wohngeld: 'Wohngeldbescheid', kiz: 'Bescheid über den Kinderzuschlag', gsa: 'Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung' }[w.art] || 'Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld)';
+    // Sozialamt: Hilfe zum Lebensunterhalt (3. Kapitel SGB XII) heißt nicht „Grundsicherung“ (w.sgb12 = 'hlu' aus dem gelesenen Brief; Paket 1, Punkt 12, Test [p1-hlu])
+    const was = { pflege: 'Bescheid über die Feststellung des Pflegegrades', wohngeld: 'Wohngeldbescheid', kiz: 'Bescheid über den Kinderzuschlag', gsa: w.sgb12 === 'hlu' ? 'Bescheid über Hilfe zum Lebensunterhalt nach dem Zwölften Buch Sozialgesetzbuch (SGB XII)' : 'Bescheid über Leistungen der Grundsicherung im Alter und bei Erwerbsminderung' }[w.art] || 'Bescheid über Leistungen zur Sicherung des Lebensunterhalts (Grundsicherungsgeld)';
     // Frist nach SoLos Rechnung vorbei (Rechtsprüfung rechtsfragen-rot.md, Frage 1; § 44 SGB X, gesetze-im-internet.de, abgerufen 21.11.2026):
     // ueberpruefung = Antrag auf Überprüfung statt Widerspruch; hilfsweise44 = Widerspruch, hilfsweise Überprüfung (üblich, schadet nicht)
     if (w.ueberpruefung) z.push(`Antrag auf Überprüfung nach § 44 SGB X: ${was} vom ${de(w.bescheidDatum)}`);
@@ -168,10 +169,10 @@ const Widerspruch = (function () {
   // ohne Bewertung und ohne Begründung, zum Ausdrucken oder Teilen. Deutsch, weil sie für die Beratungsstelle ist.
   // b = { art, bescheidDatum, heute, posten: [{ name, bescheid, erwartet, recht, eigen }], alle: [gleiche Form], grenzen, eur: (x) => Text }
   function beratungsliste(b) {
-    const was = { pflege: 'Pflegegrad', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', gsa: 'Grundsicherung im Alter und bei Erwerbsminderung', sgb2: 'Grundsicherungsgeld (Jobcenter)' }[b.art] || 'Bescheid';
+    const was = { pflege: 'Pflegegrad', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', gsa: b.sgb12 === 'hlu' ? 'Hilfe zum Lebensunterhalt (Sozialamt)' : 'Grundsicherung im Alter und bei Erwerbsminderung', sgb2: 'Grundsicherungsgeld (Jobcenter)' }[b.art] || 'Bescheid';
     const wert = (x, p) => (x == null ? 'nicht eingetragen' : p && p.anzahl ? String(x) : b.eur(x));
     // eigen: Vergleich mit der eigenen Angabe (Miete, Heizung, Wohnkosten), nicht mit einer Rechnung (Prozesstest 13.12.2026)
-    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid, p)}, ${p.eigen ? 'meine Angabe ' + wert(p.erwartet, p) : 'allgemeine Rechnung ' + (p.erwartetAlt != null ? wert(p.erwartet) + ' oder ' + wert(p.erwartetAlt) : wert(p.erwartet))}${p.recht ? ` (${p.recht})` : ''}`;
+    const zeile = (p, i) => `${i + 1}. ${p.name}: im Bescheid ${wert(p.bescheid, p)}, ${p.eigen ? 'meine Angabe ' + wert(p.erwartet, p) : 'allgemeine Rechnung ' + (p.mindestens === 'max' ? 'höchstens ' : p.mindestens ? 'mindestens ' : '') + (p.erwartetAlt != null ? wert(p.erwartet) + ' oder ' + wert(p.erwartetAlt) : wert(p.erwartet))}${p.recht ? ` (${p.recht})` : ''}`;
     const z = ['Für die Beratung: Vergleich meines Bescheids mit der allgemeinen Rechnung', '', `Bescheid: ${was}, vom ${de(b.bescheidDatum)}`, `Erstellt mit SoLo am ${de(b.heute)}`, ''];
     if ((b.posten || []).length) { z.push('An diesen Stellen weicht der Bescheid von der allgemeinen Rechnung ab:', ''); b.posten.forEach((p, i) => z.push(zeile(p, i))); }
     else z.push('SoLo hat keine Abweichung von der allgemeinen Rechnung gefunden.');

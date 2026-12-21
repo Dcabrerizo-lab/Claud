@@ -364,5 +364,19 @@
   "pb.frage.mehrbedarf": "La décision indique-t-elle un montant sous « Mehrbedarf » (besoin supplémentaire) ? Alors merci de le saisir plus haut. SoLo compare ensuite plus précisément. Si ce montant manque dans la décision, un centre de conseil peut aider.",
   "pf.ers.t": "Une lettre est déjà enregistrée dans ce dossier, peut-être pour une autre personne. Avec « Remplacer », elle sera perdue. Faut-il la garder ? Alors choisir « Annuler » et créer un nouveau dossier dans « Mein Ordner ».",
   "pf.ers.ja": "Remplacer",
-  "pf.ers.nein": "Annuler"
+  "pf.ers.nein": "Annuler",
+  "pb.leer": "Non vérifié, car le montant de la décision manque : {liste}. Le chercher dans la décision et l’indiquer plus haut.",
+  "pb.keine.teil": "Pour les montants saisis, la décision ne s’écarte pas du calcul général. Tous les montants n’ont pas été vérifiés.",
+  "pb.aufr": "La décision mentionne une compensation (Aufrechnung) de {wert} par mois (par exemple pour un prêt ou un remboursement). Elle réduit le versement, pas le droit. SoLo compare le montant avant la compensation. Un service de conseil peut vérifier si la compensation est correcte.",
+  "pb.zeitraum": "Accordé uniquement pour la période du {von} au {bis}. Pour la période suivante, une nouvelle demande est en général nécessaire.",
+  "pb.ug.okNote": "Saisi soi-même ou clarifié avec un service de conseil : {liste}.",
+  "pb.mind": "au moins {wert}",
+  "pb.hoechst": "au plus {wert}",
+  "pb.fri.ersetzt": "Le délai enregistré auparavant pour cette décision a été remplacé.",
+  "pb.frage.aufr": "La décision mentionne une compensation (Aufrechnung). Le montant saisi est-il le montant après compensation ? Il est alors inférieur au droit. Un service de conseil peut le vérifier.",
+  "pb.frage.wgae": "L’abattement pour parent isolé a-t-il été déduit du revenu ? La décision correspond exactement à un calcul sans lui. Un service de conseil peut le vérifier.",
+  "pb.aufr.hoch": "La décision mentionne une compensation (Aufrechnung) de {wert} par mois. C’est plus que d’habitude (en général au plus 30 % du montant de base). À vérifier avec un service de conseil. Indiquer plus haut le montant avant la compensation.",
+  "pb.frage.netz": "La différence correspond à un montant de la décision (par exemple une retenue ou un paiement à des tiers). À vérifier.",
+  "pb.direkt": "Une partie ({wert}) est versée directement à d’autres, par exemple au bailleur. Le compte reçoit moins.",
+  "pb.aufr.hochSa": "La décision mentionne une compensation (Aufrechnung) de {wert} par mois. C’est un montant élevé. À vérifier avec un service de conseil. Indiquer plus haut le montant avant la compensation."
 }

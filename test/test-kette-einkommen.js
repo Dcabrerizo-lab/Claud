@@ -261,7 +261,11 @@ const ERWERB = ['lohn', 'selbst', 'wfbm'];
         A.w.__solo.set(Object.assign({}, HH, { ek1Art: 'eg', ek1Netto: 300, egArt1: 'basis', baby: 'da', egKinder: 1, egVor: vor }));
         A.oeffne(art); await warte(10);
         A.setze(c.feld, wert); await warte(5);
-        const erg = A.txt(ERG[art]), passt = /stimmt mit der allgemeinen Rechnung überein/.test(erg) && !/zu wenig/i.test(erg);
+        // Der Test trägt nur das Einkommen des Bescheids ein. Seit Paket 1, Punkt 1 (PR #420) heißt das ehrlich „Bei den eingetragenen Beträgen weicht … nicht ab“
+        // und nennt die nicht geprüften Felder; gefordert ist genau diese Liste (nicht mehr, nicht weniger) und keine Abweichung
+        const LEER = { jc: 'Regelbedarfe, Unterkunft und Heizung, Zahlbetrag im Monat', sa: 'Regelbedarf, Unterkunft und Heizung, Zahlbetrag im Monat', fk: 'Bedarf der Eltern, Kinderzuschlag im Monat (alle Kinder)' }[art];
+        const erg = A.txt(ERG[art]), teil = erg.includes('Nicht geprüft, weil der Betrag aus dem Bescheid fehlt: ' + LEER + '.') && /Bei den eingetragenen Beträgen weicht der Bescheid nicht von der allgemeinen Rechnung ab/.test(erg) && !/weicht dein Bescheid/.test(erg);
+        const passt = (/stimmt mit der allgemeinen Rechnung überein/.test(erg) || teil) && !/zu wenig/i.test(erg);
         if (vor === '') {
           check(`[kette-elterngeld] ${NAME[art]}: ${fall}, Bescheid ${wie} → passt, Hinweis „möglich“`, passt && /Ob das zutrifft, weiß SoLo nicht sicher/.test(erg), erg.slice(0, 500));
           if (wie === 'ohne Freibetrag') check(`[kette-elterngeld] ${NAME[art]}: Hinweis am Feld „Hast du vor der Geburt gearbeitet …“`, A.$(c.hin) && !A.$(c.hin).hidden && /Elterngeld: Hast du vor der Geburt gearbeitet, bleiben bis zu 300 € frei \(ElterngeldPlus 150 €\)\./.test(A.txt(c.hin)));

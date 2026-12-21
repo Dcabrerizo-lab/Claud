@@ -181,7 +181,8 @@ async function person(profi) {
     ck(`[r9-person] ${N}: Gegenprobe eigener Brief → Name im Schreiben, Angaben aus dem Check, kein Hinweis`, s.schreiben(p).startsWith(NAMEN[p] + '\nTestweg 1') && s.$(MIETE[p]).value !== '' && !s.$(p + '-fremd'), s.schreiben(p).slice(0, 60));
     s.lies(brief(p, vor(9), { person2: true })); s.ok(p); const t = s.schreiben(p);
     ck(`[r9-person] ${N}: Brief an Jonas Muster → weder Name noch Anschrift der ersten Person, keine Angaben, keine Gründe, Hinweis`, !t.includes(NAMEN[p]) && !t.includes('Testweg') && t.includes(NR[TAGE[p]][1]) && s.$(MIETE[p]).value === '' && !/^\d\. /m.test(t) && !!s.$(p + '-fremd'), t.slice(0, 200));
-    s.k(p + '-fremd-aus'); const u = s.schreiben(p);
+    // Paket 1, Punkt 10 (21.12.2026): Das gespeicherte Schreiben zum ersten Brief wird nur nach Nachfrage ersetzt (Test [p1-ersetzen])
+    s.k(p + '-fremd-aus'); s.schreiben(p); if (s.$(p + '-ersetzen-ja')) s.k(p + '-ersetzen-ja'); const u = s.$(p + '-wid-text').value;
     ck(`[r9-person] ${N}: „gehört zum selben Haushalt“ → Angaben und Name wieder da, Brief bleibt`, u.startsWith(NAMEN[p]) && s.$(MIETE[p]).value !== '' && u.includes(NR[TAGE[p]][1]) && !s.$(p + '-fremd'), u.slice(0, 80));
     s.lies(brief(p, vor(9), { person2: true })); ck(`[r9-person] ${N}: danach nicht noch einmal gefragt`, !s.$(p + '-fremd'));
     ck(`[r9-person] ${N}: Name im Vorgang unverändert`, s.$('p-name').value === NAMEN[p] && s.errors.length === 0, s.errors);
@@ -337,8 +338,8 @@ async function zusatz() {
     }
     { // Schreiben zum Brief einer anderen Person kommt nicht in den Vorgang (und so nicht in die Weitergabe)
       const s = await app(JETZT, { profi }), text = () => { let x = ''; s.w.SoloMehr.speicher.get('lotse.schreiben', (v) => { x = v || ''; }); return x; }; s.w.__solo.set(CHECK); s.setze('p-name', NAMEN.bs); s.lies(brief('bs', vor(9))); s.ok('bs'); s.schreiben('bs'); await K.warte(400); const a = text();
-      s.lies(brief('bs', vor(9), { person2: true })); s.ok('bs'); s.schreiben('bs'); await K.warte(400); const b = text(); s.k('bs-fremd-aus'); s.schreiben('bs'); await K.warte(400); const c = text();
-      ck(`[r9-person] gespeichertes Schreiben${profi ? ' Profi' : ''}: eigenes bleibt, fremdes nicht gespeichert, nach „selber Haushalt“ schon`, a.includes(NR.jc[0]) && b.includes(NR.jc[0]) && !b.includes(NR.jc[1]) && c.includes(NR.jc[1]), [a.length, b.length, c.length]);
+      s.lies(brief('bs', vor(9), { person2: true })); s.ok('bs'); s.schreiben('bs'); await K.warte(400); const b = text(); s.k('bs-fremd-aus'); s.schreiben('bs'); const frage = !!s.$('bs-ersetzen'); if (frage) s.k('bs-ersetzen-ja'); await K.warte(400); const c = text(); // Paket 1, Punkt 10: erst nach „Ersetzen“
+      ck(`[r9-person] gespeichertes Schreiben${profi ? ' Profi' : ''}: eigenes bleibt, fremdes nicht gespeichert, nach „selber Haushalt“ schon`, a.includes(NR.jc[0]) && b.includes(NR.jc[0]) && !b.includes(NR.jc[1]) && frage && c.includes(NR.jc[1]), [a.length, b.length, c.length, frage]);
     }
   }
   for (const [plz, ort, alt, neu] of [['71032', '', '6', '400'], ['14464', 'Rangsdorf', '3', '300']]) { // „Für Klient zusammenstellen“ mit einem noch nicht geöffneten Vorgang

@@ -364,5 +364,19 @@
   "pb.frage.mehrbedarf": "Does the decision show an amount under “Mehrbedarf” (additional need)? Then please enter it above. SoLo can then compare more precisely. If the amount is missing in the decision, an advice centre can help.",
   "pf.ers.t": "A letter is already saved in this case, perhaps for a different person. If you choose “Replace”, it will be lost. Do you want to keep it? Then choose “Cancel” and create a new case in “Mein Ordner”.",
   "pf.ers.ja": "Replace",
-  "pf.ers.nein": "Cancel"
+  "pf.ers.nein": "Cancel",
+  "pb.leer": "Not checked because the amount from the decision is missing: {liste}. It needs to be looked up in the decision and entered above.",
+  "pb.keine.teil": "For the amounts entered, the decision does not differ from the general calculation. Not all amounts have been checked.",
+  "pb.aufr": "The decision lists an offset (Aufrechnung) of {wert} per month (for example for a loan or a repayment claim). It reduces the payout, not the entitlement. SoLo compares the amount before the offset. A counselling service can check whether the offset is correct.",
+  "pb.zeitraum": "Granted only for the period from {von} to {bis}. For the time after that, a new application is usually needed.",
+  "pb.ug.okNote": "Entered yourself or clarified with a counselling service: {liste}.",
+  "pb.mind": "at least {wert}",
+  "pb.hoechst": "at most {wert}",
+  "pb.fri.ersetzt": "The deadline saved earlier for this decision has been replaced.",
+  "pb.frage.aufr": "The decision lists an offset (Aufrechnung). Is the payment amount entered the amount after the offset? Then it is lower than the entitlement. A counselling service can check this.",
+  "pb.frage.wgae": "Has the allowance for single parents been deducted from the income? The decision matches a calculation without it exactly. A counselling service can check this.",
+  "pb.aufr.hoch": "The decision lists an offset (Aufrechnung) of {wert} per month. That is more than usual (usually at most 30 % of the standard rate). Please check this with a counselling service. Enter the payment amount before the offset above.",
+  "pb.frage.netz": "The difference matches an amount in the decision (for example a deduction or a payment to others). Please check.",
+  "pb.direkt": "Part of it ({wert}) goes directly to others, for example to the landlord. Less arrives in the account.",
+  "pb.aufr.hochSa": "The decision lists an offset (Aufrechnung) of {wert} per month. That is a high amount. Please check this with a counselling service. Enter the payment amount before the offset above."
 }

@@ -57,10 +57,12 @@ const ERG = { jc: 'bs-erg', sa: 'ga-erg', wg: 'wg-erg', fk: 'kz-erg' };
 const TEIL = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' };
 const NAME = { jc: 'Grundsicherungsgeld', sa: 'Grundsicherung im Alter', wg: 'Wohngeld', fk: 'Kinderzuschlag' };
 // Ein Betrag oder ein Urteil steht im Ergebnis (darf ohne Pflichtangaben nie erscheinen)
-const BETRAG = /Nach SoLo|stimmt mit der allgemeinen Rechnung|weicht dein Bescheid|Vermutlich|Keine (sichere )?Abweichung|Allgemeine Rechnung|Alles passt|Abweichung gefunden/;
+const BETRAG = /Nach SoLo|stimmt mit der allgemeinen Rechnung|Bei den eingetragenen Beträgen weicht|weicht dein Bescheid|Vermutlich|Keine (sichere )?Abweichung|Allgemeine Rechnung|Alles passt|Abweichung gefunden/;
 const vis = (el) => { while (el) { if (el.hidden) return false; el = el.parentElement; } return true; };
 const R = (A) => A.w.eval('Rules');
-const STIMMT = /stimmt mit der allgemeinen Rechnung überein/;
+// Paket 1, Punkt 1 (21.12.2026): Fehlen Hauptbeträge des Bescheids, heißt es „Bei den eingetragenen Beträgen weicht … nicht ab“ (Test [p1-leer])
+const STIMMT = { test: (e) => (/Betrag aus dem Bescheid fehlt/.test(e) ? /Bei den eingetragenen Beträgen weicht der Bescheid nicht von der allgemeinen Rechnung ab/.test(e) && !/stimmt mit der allgemeinen Rechnung überein/.test(e)
+  : /stimmt mit der allgemeinen Rechnung überein/.test(e) && !/Bei den eingetragenen Beträgen weicht/.test(e)) }; // voll geprüft: „stimmt überein“, teilweise: nur der neue Satz
 // erste Einkommenszeile Wohngeld (ohne Check gibt es noch keine: „Einkommen hinzufügen“)
 const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-plus')); return A.$('wg-mitglieder').children[0]; };
 
@@ -205,7 +207,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     // § 11b Abs. 2, 3 SGB II: 100 € + 20 % von 100–520 € + 30 % von 520–900 € = 298 €; anzurechnen 700 − 298 = 402 €
     A.setze('bs-b-regel', RR.regelbedarf.alleinstehend); A.setze('bs-b-eink', 402);
     let e = A.txt('bs-erg');
-    check('[fa-abzug-offen] Grundsicherungsgeld: korrekter Bescheid (Freibetrag 298 €) stimmt überein', STIMMT.test(e) && !/weicht/.test(e), e.slice(0, 400));
+    check('[fa-abzug-offen] Grundsicherungsgeld: korrekter Bescheid (Freibetrag 298 €) stimmt überein', STIMMT.test(e) && !/weicht dein Bescheid/.test(e), e.slice(0, 400));
     A.setze('bs-b-eink', 500); e = A.txt('bs-erg');
     check('[fa-abzug-offen] Grundsicherungsgeld: Gegenprobe zu hoch angerechnet → weicht ab', /weicht/.test(e), e.slice(0, 300));
   }
@@ -215,7 +217,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
     const frei = Math.min(0.3 * 300, 0.5 * RR.regelbedarf.alleinstehend); // § 82 Abs. 3 SGB XII
     A.setze('ga-b-regel', RR.regelbedarf.alleinstehend); A.setze('ga-b-eink', Math.round((800 + 300 - frei) * 100) / 100);
     const e = A.txt('ga-erg');
-    check('[fa-abzug-offen] Grundsicherung im Alter: korrekter Bescheid (30 % vom Lohn frei) stimmt überein', STIMMT.test(e) && !/weicht/.test(e), e.slice(0, 400));
+    check('[fa-abzug-offen] Grundsicherung im Alter: korrekter Bescheid (30 % vom Lohn frei) stimmt überein', STIMMT.test(e) && !/weicht dein Bescheid/.test(e), e.slice(0, 400));
   }
   {
     const A = await neu('fk');
@@ -275,7 +277,7 @@ const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-
         check(`[fa-einkommensart] ${name} → ${NAME[art]}: „nicht geprüft: …“, kein Betrag`, /nicht geprüft: /.test(e) && !BETRAG.test(e) && !!ok, e.slice(0, 400));
         if (ok) { A.setzeEl(ok, true); await warte(5);
           const e2 = A.txt(ERG[art]);
-          check(`[fa-einkommensart] ${name} → ${NAME[art]}: nach dem Haken nicht mehr in „Es fehlen noch“, Hinweis bleibt beim Ergebnis`, !/nicht geprüft: /.test(e2) && (!BETRAG.test(e2) || /Nicht geprüft: [^.]*(Kinder|Unterhalt|Kapital|Rente|Ausbildung)/.test(e2)), e2.slice(0, 400)); }
+          check(`[fa-einkommensart] ${name} → ${NAME[art]}: nach dem Haken nicht mehr in „Es fehlen noch“, Hinweis bleibt als „selbst eingetragen“ beim Ergebnis`, !/nicht geprüft: /.test(e2) && (!BETRAG.test(e2) || /Selbst eingetragen oder mit einer Beratung geklärt: [^.]*(Kinder|Unterhalt|Kapital|Rente|Ausbildung)/.test(e2)), e2.slice(0, 400)); }
       } else check(`[fa-einkommensart] ${name} → ${NAME[art]}: nichts „nicht geprüft“ (übernommen oder nicht anrechenbar)`, !/nicht geprüft: /.test(e) && !ok, e.slice(0, 300));
       check(`[fa-einkommensart] ${name} → ${NAME[art]}: keine Skriptfehler`, !A.errors.length, A.errors);
     }

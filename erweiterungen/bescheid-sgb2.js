@@ -273,6 +273,12 @@ const BescheidSGB2 = (function () {
         fragen: ['Ist die Person unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst? Dann gilt der höhere Freibetrag nach § 11b Abs. 2b SGB II, sofern die Ausbildung förderungsfähig ist.'], frageRs: 'ausb2b' });
       else posten.push({ key: 'zahlbetrag', name: 'Zahlbetrag im Monat', erwartet: zMin, bescheid: ib, diff: c2(zMin - ib), wirkung: 'passt', recht: '§§ 19, 20, 22 SGB II', grund: null });
     }
+    // Aufrechnung im Bescheid (Paket 1, Punkt 4, Test [p1-aufr]): Sie mindert die Auszahlung, nicht den Anspruch. Erklärt sie den Unterschied beim
+    // Zahlbetrag genau, ist das kein „zu wenig“; erklärt sie ihn zum Teil, nur „bitte prüfen“ ohne Grund. Ob die Aufrechnung selbst stimmt, prüft SoLo nicht.
+    aufrechnung(posten, z(b.aufrechnung));
+    // Zahlbetrag 0 € und auch mit den ganzen eigenen Wohnkosten bliebe nach der Rechnung nichts (Paket 1, Punkt 3, Test [p1-null]): Die Kürzung kostet
+    // kein Geld; im Schreiben kein Grund zu Unterkunft und Heizung, nur die Frage an die Beratung
+    if (kdu && kdu.gekuerzt && !leerB(b.zahlbetrag) && z(b.zahlbetrag) <= TOL && c2(Math.max(0, bedarf - kdu.anerkannt + kdu.tatsaechlich - eLo.e - kgMin) + sofortzuschlag) <= TOL) ohneGeld(posten);
     // Einkommen genau um das Kindergeld höher, Feld Kindergeld leer: Das Kindergeld steckt im Betrag, kein Fehler des Amts (Test [r9-gesamteink])
     const ekP = posten.find((p) => p.key === 'einkommen');
     if (ekP && ekP.wirkung === 'zuWenig' && leerB(b.kindergeld) && kindergeld > 0 && [kgMin, kgMax].some((k) => Math.abs(ekP.diff - k) <= TOL)) Object.assign(ekP, { wirkung: 'pruefen', grund: null, fragen: ['Ist im angerechneten Einkommen das Kindergeld schon enthalten? Dann oben beim Einkommen ohne Kindergeld eintragen und das Kindergeld in sein eigenes Feld.'] });
@@ -306,6 +312,18 @@ const BescheidSGB2 = (function () {
   function zeileFehlt(posten, luecke) {
     if (!(luecke > TOL)) return;
     posten.forEach((p) => { if ((p.wirkung === 'zuWenig' || (p.wirkung === 'pruefen' && p.grund)) && Math.abs(p.diff) <= luecke + TOL) Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'zeile', fragen: ['Die Beträge aus dem Bescheid ergeben zusammen nicht den Zahlbetrag. Steht im Bescheid noch eine Zeile, die oben fehlt, oder ein anderer Betrag?'] }); });
+  }
+  // Aufrechnung (Paket 1, Punkt 4): a = Betrag der Aufrechnung im Monat aus dem Brief. Auch für die Grundsicherung im Alter (bescheid-gsa.js)
+  const AUFR_FRAGE = 'Im Bescheid steht eine Aufrechnung. Ist der eingetragene Zahlbetrag der Betrag nach der Aufrechnung? Dann ist er niedriger als der Anspruch. Ob die Aufrechnung richtig ist, kann eine Beratungsstelle prüfen.';
+  function aufrechnung(posten, a) {
+    const p = posten.find((x) => x.key === 'zahlbetrag'); if (!(a > 0) || !p || p.wirkung !== 'zuWenig') return;
+    if (Math.abs(p.diff - a) <= TOL) Object.assign(p, { wirkung: 'passt', grund: null, aufrechnung: a });
+    else if (p.diff < a + TOL) Object.assign(p, { wirkung: 'pruefen', grund: null, frageRs: 'aufr', fragen: [AUFR_FRAGE] });
+  }
+  // Kürzung der Wohnkosten ohne Folge für das Geld (Zahlbetrag 0 € bleibt 0 €): kein Grund im Schreiben, nur eine Frage an die Beratung (Paket 1, Punkt 3)
+  const NULL_FRAGE = 'Auch mit den ganzen Wohnkosten bliebe nach dieser Rechnung kein Anspruch auf Geld. Die Kürzung ändert den Zahlbetrag deshalb wohl nicht. Bitte im Einzelfall prüfen.';
+  function ohneGeld(posten) {
+    posten.forEach((p) => { if (['kdu', 'unterkunft', 'heizung', 'mietfrage'].indexOf(p.key) >= 0 && (p.wirkung === 'pruefen' || p.wirkung === 'zuWenig')) Object.assign(p, { wirkung: 'pruefen', grund: null, tKey: null, fragen: [NULL_FRAGE].concat(p.fragen || []) }); });
   }
   // Posten „Mehrbedarf“ mit leerem Feld: sonst = Betrag einer Zeile „Mehrbedarf“ ohne Art aus dem Brief. Genau die erwartete Summe → passt, sonst offen
   function mehrOffen(posten, leer, sonst, offen) {
@@ -382,7 +400,8 @@ const BescheidSGB2 = (function () {
     if (!m || m.stand === 'frage') return res;
     const norm = e.sa ? '§§ 35, 42a SGB XII' : '§ 22 SGB II', i = res.posten.findIndex((p) => p.key === 'kdu' && p.wirkung === 'pruefen'); if (i < 0) return res;
     const alt = res.posten[i], posten = res.posten.slice();
-    if (m.stand === 'pruefen') posten[i] = Object.assign({}, alt, { fragen: [MF_FRAGE[m.grund]] });
+    // „anspruch“: Es fehlt sicher kein Geld durch die Kürzung → kein Grund im Schreiben (Paket 1, Punkt 3, Test [p1-null])
+    if (m.stand === 'pruefen') posten[i] = Object.assign({}, alt, { fragen: [MF_FRAGE[m.grund]] }, m.grund === 'anspruch' ? { grund: null, tKey: null } : null);
     else {
       const neu = [{ key: 'mietfrage', name: 'Miete ohne Heizung', erwartet: m.soll, bescheid: c2(z(e.anerkannt)), diff: m.betrag, wirkung: 'zuWenig', recht: norm, grund: mietSatz(m, z(e.anerkannt), e.sa), fragen: null }];
       // Heizkosten bleiben eine Frage (keine Karenzzeit, Einzelfall)
@@ -392,6 +411,6 @@ const BescheidSGB2 = (function () {
     return Object.assign({}, res, { posten, gruende: posten.filter((p) => (p.wirkung === 'zuWenig' || p.wirkung === 'pruefen') && (p.grund || p.tKey)), zuWenigImMonat: c2((res.zuWenigImMonat || 0) + (m.betrag || 0)) });
   }
 
-  return { pruefe, mietFrage, mitMietFrage, mietDeckel, mietSatz, MF_FRAGE, regelbedarfPerson, eur, teilVergleich, teileText, teilPosten, KDU_FRAGEN };
+  return { pruefe, aufrechnung, ohneGeld, mietFrage, mitMietFrage, mietDeckel, mietSatz, MF_FRAGE, regelbedarfPerson, eur, teilVergleich, teileText, teilPosten, KDU_FRAGEN };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidSGB2;

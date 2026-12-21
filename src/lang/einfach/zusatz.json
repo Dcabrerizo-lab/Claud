@@ -278,5 +278,19 @@
   "pb.frage.mehrbedarf": "Steht im Bescheid ein Betrag bei „Mehrbedarf“? Dann bitte oben eintragen. Danach vergleicht SoLo genauer. Der Betrag fehlt im Bescheid? Dann hilft eine Beratungsstelle.",
   "pf.ers.t": "Hier ist schon ein Schreiben gespeichert. Vielleicht ist es für eine andere Person. Mit „Ersetzen“ ist das alte Schreiben weg. Soll es bleiben? Dann „Abbrechen“ wählen. Danach in „Mein Ordner“ einen neuen Vorgang anlegen.",
   "pf.ers.ja": "=",
-  "pf.ers.nein": "="
+  "pf.ers.nein": "=",
+  "pb.leer": "Nicht geprüft. Der Betrag aus dem Bescheid fehlt: {liste}. Bitte im Bescheid nachsehen. Dann oben eintragen.",
+  "pb.keine.teil": "Die eingetragenen Beträge passen zur allgemeinen Rechnung. Aber nicht alle Beträge sind geprüft.",
+  "pb.aufr": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist zum Beispiel Geld für ein Darlehen oder eine Rückforderung. Dann kommt weniger Geld aufs Konto. Der Anspruch bleibt gleich. SoLo vergleicht den Betrag vor der Aufrechnung. Ist die Aufrechnung richtig? Das kann eine Beratungsstelle prüfen.",
+  "pb.zeitraum": "Das Geld gibt es nur vom {von} bis {bis}. Danach braucht es meistens einen neuen Antrag.",
+  "pb.ug.okNote": "Selbst eingetragen oder mit einer Beratung geklärt: {liste}.",
+  "pb.mind": "mindestens {wert}",
+  "pb.hoechst": "höchstens {wert}",
+  "pb.fri.ersetzt": "Die alte Frist zu diesem Bescheid ist ersetzt.",
+  "pb.frage.aufr": "Im Bescheid steht eine Aufrechnung. Ist die Aufrechnung im Zahlbetrag oben schon abgezogen? Dann ist er kleiner als der Anspruch. Eine Beratungsstelle kann das prüfen.",
+  "pb.frage.wgae": "Ist beim Einkommen der Freibetrag für Alleinerziehende abgezogen? Der Bescheid passt genau zu einer Rechnung ohne diesen Freibetrag. Eine Beratungsstelle kann das prüfen.",
+  "pb.aufr.hoch": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist mehr als sonst. Meistens sind es höchstens 30 % vom Regelbedarf. Bitte mit einer Beratung prüfen. Oben den Zahlbetrag vor der Aufrechnung eintragen.",
+  "pb.frage.netz": "Der Unterschied ist so groß wie ein Betrag im Bescheid. Das kann ein Abzug sein. Oder Geld, das an andere geht. Bitte prüfen.",
+  "pb.direkt": "Ein Teil ({wert}) geht direkt an andere. Zum Beispiel an den Vermieter. Auf dem Konto kommt weniger an.",
+  "pb.aufr.hochSa": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist viel. Bitte mit einer Beratung prüfen. Oben den Zahlbetrag vor der Aufrechnung eintragen."
 }

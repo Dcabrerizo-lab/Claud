@@ -6273,6 +6273,25 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "id": "bf-p1-bescheid",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Bescheid prüfen (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag), Vertriebsfassung Paket 1: leere Hauptfelder nie „passt“/„stimmt überein“, sondern „nicht geprüft“; „Unterkunft“/„Heizung“ getrennt gelesen (Miet-Fragen); Zahlbetrag 0 € ohne Wohnkosten-Grund, wenn kein Geld fehlt; Aufrechnung kein „zu wenig“; „Tatsächliche Kosten“ nur mit passendem Gesamtbedarf; Kinderzuschlag auf volle Euro (§ 11 Abs. 2 BKGG); Wohngeld: fehlender Freibetrag für Alleinerziehende bei offenem Abzug „bitte prüfen“, Höchstbetrag nie als Miete; BG-Nummer mit „BG“, Mehrbedarf ohne Feld in Spalten, Kinderzuschlag je Kind; kurzer Bewilligungszeitraum; zweites Schreiben und zweite Frist ersetzen nicht still; Haken „nicht geprüft“; Hilfe zum Lebensunterhalt; „mindestens“ bei möglichem Unterhaltsvorschuss – je mit Gegenprobe ohne Fehler. Fehlerarten aus der Prüfung PR #420: Aufrechnung nie doppelt abgezogen (gelesener Anspruch), Gesamtforderung/Restbetrag nie als monatliche Aufrechnung, „Unterkunft … Heizung …“ in einer Zeile nie als Unterkunft, Monatsnamen und „Ihr/Sie/Kinder“ nie als Kindernamen, Frist eines anderen Bescheids (andere Nummer) ersetzt nie die erste; Nachprüfung: „Unterkunft“ nur mit genau einem Betrag in der Zeile, Aufrechnung in allen üblichen Schreibweisen (abzgl., Abzug, Minderung wegen, Darlehensrückzahlung), Zahlbetrag über der Aufrechnungszeile als Auszahlung, Kinderzuschlag aus mehreren Zeilen „für …“ ohne sichere Namen leer; Aufrechnung im Haushalt mit mehreren Personen (Grenze 30 % aller Regelbedarfe, Spalten je Person nur passend summiert, sonst nachfragen); Aufrechnung über der Grenze leert den Zahlbetrag mit Hinweis; Direktzahlung an Vermieter/Energieversorger/Dritte mindert nur die Auszahlung (Anspruch = Auszahlung + Direktzahlung, sonst nachfragen); Sicherheitsnetz: „zu wenig“ nur beim Zahlbetrag, der einem weiteren Betrag im Brief entspricht (Abzug oder Zahlung an andere in unbekannter Schreibweise), gibt nie einen Grund, nur „bitte prüfen“ (nur Abzugs-/Zahlungszeilen nach Wort oder Position, keine Paarsummen, ± 0,05 €; nie Bedarfe, Einkommensbereinigung, Nachzahlung, einmalige Leistungen, „an Sie“, Barbetrag, Bildung und Teilhabe)",
+   "herkunft": "Auftrag David 21.12.2026 (App fertig für den Vertrieb), Paket 1",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-p1-bescheid.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }

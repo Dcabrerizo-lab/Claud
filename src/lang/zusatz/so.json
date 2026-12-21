@@ -364,5 +364,19 @@
   "pb.frage.mehrbedarf": "Go'aanka ma ku qoran tahay lacag hoos timaada “Mehrbedarf” (baahi dheeraad ah)? Markaas waa in kor lagu qoraa. Kadib SoLo si sax ah ayuu u barbar dhigaa. Haddii lacagtu ka maqan tahay go'aanka, xarun la-talin ayaa caawin karta.",
   "pf.ers.t": "Kiiskan waxaa horeba ugu kaydsan warqad, laga yaabee inay qof kale tahay. Haddii la doorto „Beddel“, way lumaysaa. Ma rabtaa inay sii jirto? Markaas dooro „Jooji“ oo kiis cusub ka samee „Mein Ordner“.",
   "pf.ers.ja": "Beddel",
-  "pf.ers.nein": "Jooji"
+  "pf.ers.nein": "Jooji",
+  "pb.leer": "Lama hubin, sababtoo ah lacagta go'aanka way maqan tahay: {liste}. Fadlan ka eeg go'aanka oo kor ku qor.",
+  "pb.keine.teil": "Lacagaha la qoray, go'aanku kama duwana xisaabta guud. Lacagaha oo dhan lama hubin.",
+  "pb.aufr": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii (tusaale ahaan deyn ama lacag dib loo celinayo). Waxay yaraysaa lacagta la bixiyo, ma aha xuquuqda. SoLo wuxuu is barbardhigaa lacagta ka hor isu-dheellitirka. Xarun la-talin ayaa hubin karta in isu-dheellitirku sax yahay.",
+  "pb.zeitraum": "Waxaa la oggolaaday oo keliya muddada {von} ilaa {bis}. Wakhtiga ka dambeeya inta badan codsi cusub ayaa loo baahan yahay.",
+  "pb.ug.okNote": "Adigu qortay ama la caddeeyay la-talin: {liste}.",
+  "pb.mind": "ugu yaraan {wert}",
+  "pb.hoechst": "ugu badnaan {wert}",
+  "pb.fri.ersetzt": "Waqtigii hore loo kaydiyay go'aankan waa la beddelay.",
+  "pb.frage.aufr": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung). Lacagta la qoray ma tahay lacagta ka dib isu-dheellitirka? Markaas way ka yar tahay xuquuqda. Xarun la-talin ayaa hubin karta.",
+  "pb.frage.wgae": "Dakhliga ma laga jaray dhimista waalidka keligiis ah? Go'aanku si sax ah ayuu ula mid yahay xisaab aan iyada lahayn. Xarun la-talin ayaa hubin karta.",
+  "pb.aufr.hoch": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi way ka badan tahay caadiga (inta badan ugu badnaan 30 % baahida aasaasiga ah). Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka.",
+  "pb.frage.netz": "Farqigu wuxuu la mid yahay lacag ku jirta go'aanka (tusaale ahaan jarid ama lacag dad kale la siiyo). Fadlan la hubi.",
+  "pb.direkt": "Qayb ({wert}) ayaa si toos ah u aada dad kale, tusaale ahaan milkiilaha guriga. Akoonka waxaa soo gala wax ka yar.",
+  "pb.aufr.hochSa": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi waa lacag badan. Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka."
 }
