@@ -466,7 +466,7 @@
   {
    "id": "rr-gesetze-waechter",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Hat sich der Wortlaut einer zitierten Vorschrift geändert? (Issue „pruefung-gesetze“)",
+   "pruefung": "Hat sich der Wortlaut einer zitierten Vorschrift geändert? Auch wenn ein Gesetz die amtliche Quelle wechselt oder im Portal fehlt, wird der reine Wortlaut verglichen und nicht still als „neu zitiert“ gezählt (Fund 21.12.2026, SGB XII). (Issue „pruefung-gesetze“)",
    "herkunft": "docs/PRUEFUNGEN.md „Gesetzes-Wächter“",
    "art": "teilweise",
    "risiko": "hoch",
