@@ -62,7 +62,8 @@ const { ck, ende } = K.pruefer('kette-bescheid-luecken');
     let t = await kz(HH({ kindEink: 0.01, uz: 0.01, kap: 0.01 }));
     ck('Kinderzuschlag: eigenes Einkommen der Kinder, gezahlter Unterhalt, Kapitalerträge (je 0,01 €): nicht geprüft', /nicht geprüft: eigenes Einkommen der Kinder/.test(t) && /nicht geprüft: Unterhalt, den du zahlst/.test(t) && /nicht geprüft: Kapitalerträge/.test(t) && !!s.$('kz-ungepr'), t.slice(0, 400));
     s.$('kz-ungepr-ok').checked = true; K.fire(s, s.$('kz-ungepr-ok'), 'change'); await K.warte(20); t = txt('kz-erg');
-    ck('… Haken „selbst eingetragen oder geklärt“: Vergleich frei, Hinweis „Nicht geprüft“ bleibt beim Ergebnis', !/Es fehlen noch/.test(t) && /Im Bescheid/.test(t) && /Nicht geprüft: eigenes Einkommen der Kinder/.test(t), t.slice(0, 300));
+    // Paket 1, Punkt 11 (21.12.2026): nach dem Haken als „selbst eingetragen oder geklärt“ beim Ergebnis, nicht mehr „Nicht geprüft“ (Test [p1-haken])
+    ck('… Haken „selbst eingetragen oder geklärt“: Vergleich frei, Hinweis bleibt als „selbst eingetragen“ beim Ergebnis', !/Es fehlen noch/.test(t) && /Im Bescheid/.test(t) && /Selbst eingetragen oder mit einer Beratung geklärt: eigenes Einkommen der Kinder/.test(t) && !/Nicht geprüft: eigenes Einkommen der Kinder/.test(t), t.slice(0, 300));
     t = await kz(HH({ kindEink: 0, uz: 0, kap: 0 }));
     ck('Gegenprobe 0 €: nichts „nicht geprüft“, Vergleich frei', !/nicht geprüft:/.test(t) && !s.$('kz-ungepr') && /Im Bescheid/.test(t), t.slice(0, 300));
   }
