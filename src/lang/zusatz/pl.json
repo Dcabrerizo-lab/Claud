@@ -378,5 +378,6 @@
   "pb.aufr.hoch": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (zwykle najwyżej 30 % stawki podstawowej). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
   "pb.frage.netz": "Różnica odpowiada kwocie w decyzji (np. potrąceniu lub płatności na rzecz innych). Warto to sprawdzić.",
   "pb.direkt": "Część ({wert}) trafia bezpośrednio do innych, np. do wynajmującego. Na konto wpływa mniej.",
-  "pb.aufr.hochSa": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To wysoka kwota. Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem."
+  "pb.aufr.hochSa": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To wysoka kwota. Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
+  "pb.defekt": "Nie udało się odczytać zapisanych wpisów do tego pisma. Kopia została zachowana. Trzeba wpisać wartości ponownie albo wczytać pismo jeszcze raz."
 }

@@ -107,7 +107,7 @@ var Klient = (function () {
       seite.appendChild(el('h3', null, t('kw.vorgang.h')));
       var teile = vorgangsTeile(), ul = el('ul');
       teile.forEach(function (x) { ul.appendChild(el('li', null, x)); });
-      if (teile.length) seite.appendChild(ul); else seite.appendChild(el('p', 'muted kb-leer', t('kb.nichts')));
+      if (teile.length) seite.appendChild(ul); else seite.appendChild(el('p', 'muted kb-leer', t(W().vorgangTeile(vorgangsDaten()).some(function (x) { return x.ok; }) ? 'kw.imp.nichts' : 'kb.nichts'))); // Haken da, aber keiner gesetzt (K3): „Nichts ausgewählt“
       ['kbDruck', 'kbTeilen'].forEach(function (id) { var b = $(id); if (b) { b.disabled = true; b.hidden = true; } });
       if ($('kbWegBlatt')) $('kbWegBlatt').hidden = true;
       return null;
@@ -218,7 +218,7 @@ var Klient = (function () {
   }
   function teilText(x) { return t('kw.teil.' + x.id) + (x.n ? ' (' + x.n + ')' : ''); }
   function vorgangsTeile() { // Liste für den ganzen Vorgang: was mitgeht (Bezeichnungen der gewählten Teile)
-    return W().vorgangTeile(vorgangsDaten()).filter(function (x) { return x.ok && vwahl[x.id] !== false; }).map(teilText);
+    return W().vorgangTeile(vorgangsDaten()).filter(function (x) { return x.ok && W().teilAn(x.id, vwahl); }).map(teilText);
   }
   // Haken je Teil des ganzen Vorgangs (beide Richtungen: Beratung → Klient und Ratsuchende → Beratung). Teile, die allein die Prüfung nicht
   // bestehen (zu groß, z. B. sehr langes Haushaltsbuch), werden nicht angeboten, sondern genannt (Zweitprüfung 13.12.2026).
@@ -227,7 +227,7 @@ var Klient = (function () {
     f.appendChild(el('legend', null, legende));
     teile.filter(function (x) { return x.ok; }).forEach(function (x) {
       var lab = el('label', 'check'), cb = el('input');
-      cb.type = 'checkbox'; cb.id = idVor + x.id; cb.setAttribute('data-teil', x.id); cb.checked = wahlObj[x.id] !== false;
+      cb.type = 'checkbox'; cb.id = idVor + x.id; cb.setAttribute('data-teil', x.id); cb.checked = W().teilAn(x.id, wahlObj); // „Brief prüfen“ ist nicht vorgewählt
       cb.addEventListener('change', function () { wahlObj[x.id] = cb.checked; pKoppeln(x.id); neu(); });
       lab.appendChild(cb); lab.appendChild(el('span', null, teilText(x))); f.appendChild(lab);
     });
@@ -238,7 +238,16 @@ var Klient = (function () {
       hp = el('p', 'small kw-teil-ps', t('kw.teil.pSchreiben')); hp.id = idVor + 'PS'; hp.setAttribute('role', 'status');
       cbS.parentNode.insertAdjacentElement('afterend', hp); cbS.setAttribute('aria-describedby', hp.id);
     }
+    // Eingaben aus „Brief prüfen“ nur zusammen mit „Name und Anschrift“ und den Angaben aus dem Check (Weitergabe.vorgangBauen), sichtbar in beide
+    // Richtungen; der Satz darunter sagt das immer. Test [wg-pruefung]
+    var cbQ = f.querySelector('[data-teil="pruefung"]'), cbC = f.querySelector('[data-teil="state"]');
+    if (cbQ) {
+      var hq = el('p', 'small kw-teil-pq', t('kw.teil.pruefungT')); hq.id = idVor + 'PQ';
+      cbQ.parentNode.insertAdjacentElement('afterend', hq); cbQ.setAttribute('aria-describedby', hq.id);
+    }
     function pKoppeln(id) {
+      if (cbQ && (id === 'p' || id === 'state') && ((cbP && !cbP.checked) || (cbC && !cbC.checked))) { cbQ.checked = false; wahlObj.pruefung = false; }
+      if (cbQ && id === 'pruefung' && cbQ.checked) { if (cbP) { cbP.checked = true; wahlObj.p = true; } if (cbC) { cbC.checked = true; wahlObj.state = true; } }
       if (!cbP || !cbS) return;
       if (id === 'p' && !cbP.checked) { cbS.checked = false; wahlObj.schreiben = false; }
       if (id === 'schreiben' && cbS.checked && !cbP.checked) { cbP.checked = true; wahlObj.p = true; }

@@ -1,6 +1,6 @@
 // Eingaben der Bescheid-Prüfung bleiben im Fall [pruefung-fall] (Entscheidung David 20.12.2026, F7; Risiko hoch: Beträge, Datenschutz, Fristen).
 // Fehlerarten: „Daten verloren beim Wechsel“ (früher: Fallwechsel löschte alle Eingaben), „Daten anderer Vorgänge sichtbar“ (Fall B zeigt Werte aus A),
-// „ungeprüfter Wert gilt als bestätigt“ (nach dem Laden ohne „Werte stimmen“), „Weitergabe enthält mehr als gewählt“ (lotse.pruefung geht nie mit).
+// „ungeprüfter Wert gilt als bestätigt“ (nach dem Laden ohne „Werte stimmen“), „Weitergabe enthält mehr als gewählt“ (lotse.pruefung geht ohne eigenen Haken nie mit).
 // Auftrag an den Test: „Finde Fehler“. Prozesskette: Fall A mit Bescheid und Miet-Antworten → Fall B (leer) → zurück zu A: alles da, gleiches Ergebnis,
 // gleiches Schreiben. Dazu: unbestätigte Werte bleiben unbestätigt, gesperrter Vorgang mit PIN, Neuladen der App, „Angaben löschen“, Fall löschen und
 // „Rückgängig“, Kopie, Privatansicht ohne Lizenz (keine Bewertung, [ansicht-rs]), kaputter Stand, Weitergabe ohne diese Angaben.
@@ -73,12 +73,12 @@ const datenVon = (mem, name) => { const k = klar(mem), v = k && k.liste.find((x)
   await A.oeffne('Fall B');
   ck('[pruefung-fall] Fall B: eigene Wohngeld-Eingabe wieder da, Jobcenter leer', s.$('wg-b-kalt').value === '5117.31' && s.$('bs-b-regel').value === '');
 
-  // ---------- Weitergabe: lotse.pruefung geht nie mit ----------
+  // ---------- Weitergabe: lotse.pruefung geht ohne eigenen Haken nie mit (mit Haken: test-kette-pruefung-fall2.js [wg-pruefung]) ----------
   const dA = datenVon(A.mem, 'Fall A'), dB = datenVon(A.mem, 'Fall B');
   const iA = W.vorgangBauen(dA || {}, {}, { name: 'A' }), iB = W.vorgangBauen(dB || {}, {}, { name: 'B' });
   ck('[pruefung-fall] Weitergabe: Fall A hat das Abbild, der Inhalt der Weitergabe nicht', !!dA && !!dA['lotse.pruefung'] && !/lotse\.pruefung/.test(J(iA)), dA && Object.keys(dA));
   ck('[pruefung-fall] Weitergabe: Eingabe aus Fall B nicht im Inhalt', !!dB && !!dB['lotse.pruefung'] && !/5117/.test(J(iB)));
-  ck('[pruefung-fall] Weitergabe: lotse.pruefung nicht in FELDER, aber in DATEN', !W.FELDER.includes('lotse.pruefung') && require('../src/vorgaenge.js').DATEN.includes('lotse.pruefung') && require('../src/vorgaenge.js').DATEN.includes('lotse.pruefung.defekt'));
+  ck('[pruefung-fall] Weitergabe: lotse.pruefung nicht vorgewählt, gesicherter Stand (.defekt) nie; beide in DATEN', !W.teilAn('pruefung', {}) && !W.FELDER.includes('lotse.pruefung.defekt') && require('../src/vorgaenge.js').DATEN.includes('lotse.pruefung') && require('../src/vorgaenge.js').DATEN.includes('lotse.pruefung.defekt'));
   ck('[pruefung-fall] Leer-Prüfung: Fall mit Abbild zählt als Angabe, leerer nicht', !W.vorgangLeer({ 'lotse.pruefung': dB['lotse.pruefung'] }) && W.vorgangLeer({}) && !W.vorgangLeer({ 'lotse.pruefung.defekt': '{kaputt' }));
 
   // ---------- Unbestätigte Werte bleiben unbestätigt ----------

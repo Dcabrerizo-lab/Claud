@@ -178,5 +178,8 @@
   "kw.schreiben.pf": "Bakım kararına itiraz",
   "kw.schreiben.pfh": "Daha yüksek Pflegegrad başvurusu",
   "kw.teil.pSchreiben": "Ad ve adres olmadan itirazlar da gönderilmez – içlerinde ad ve adres yazılıdır.",
-  "kw.imp.rsAus": "Bu görünümde SoLo dosyası açılamaz. Lütfen dosyayı daha sonra yeniden açın."
+  "kw.imp.rsAus": "Bu görünümde SoLo dosyası açılamaz. Lütfen dosyayı daha sonra yeniden açın.",
+  "kw.teil.pruefung": "“Mektup kontrol” girişleri (karar yazısı, bakım raporu, yan giderler)",
+  "kw.ft.pruefung": "“Mektup kontrol” girişleri ({n})",
+  "kw.teil.pruefungT": "“Ad ve adres” ile “Bilgiler ve form girişleri” buna dahildir. İkisi de birlikte gönderilir. Başka bir kişiye ait mektuplar gönderilmez."
 }

@@ -378,5 +378,6 @@
   "pb.aufr.hoch": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var. Bu olağandan fazla (genellikle en fazla temel ihtiyacın % 30'u). Bir danışma merkeziyle kontrol edilmeli. Yukarıya mahsuptan önceki tutar yazılmalı.",
   "pb.frage.netz": "Fark, karardaki bir tutara eşit (örneğin bir kesinti veya başkalarına yapılan bir ödeme). Kontrol edilmeli.",
   "pb.direkt": "Bir kısmı ({wert}) doğrudan başkalarına, örneğin ev sahibine gidiyor. Hesaba daha az geliyor.",
-  "pb.aufr.hochSa": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var. Bu yüksek bir tutar. Bir danışma merkeziyle kontrol edilmeli. Yukarıya mahsuptan önceki tutar yazılmalı."
+  "pb.aufr.hochSa": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var. Bu yüksek bir tutar. Bir danışma merkeziyle kontrol edilmeli. Yukarıya mahsuptan önceki tutar yazılmalı.",
+  "pb.defekt": "Bu mektup için kaydedilen girişler okunamadı. Bir kopyası saklandı. Değerlerin yeniden girilmesi veya mektubun bir kez daha okutulması gerekiyor."
 }

@@ -178,5 +178,8 @@
   "kw.schreiben.pf": "Racfaan ka dhan ah go'aanka daryeelka",
   "kw.schreiben.pfh": "Codsiga Pflegegrad ka sarreeya",
   "kw.teil.pSchreiben": "Magac iyo cinwaan la'aantood racfaannadu sidoo kale lama diro – waxaa ku qoran magaca iyo cinwaanka.",
-  "kw.imp.rsAus": "Muuqaalkan laguma furi karo fayl SoLo. Fadlan faylka mar kale fur goor dambe."
+  "kw.imp.rsAus": "Muuqaalkan laguma furi karo fayl SoLo. Fadlan faylka mar kale fur goor dambe.",
+  "kw.teil.pruefung": "Xogta “Hubi warqad” (go’aan, warbixinta daryeelka, kharashyada dheeraadka ah)",
+  "kw.ft.pruefung": "Xogta “Hubi warqad” ({n})",
+  "kw.teil.pruefungT": "Waxaa ku jira “Magac iyo cinwaan” iyo “Xogta iyo xogta foomamka”. Labaduba way raacayaan. Warqadaha qof kale lama diro."
 }

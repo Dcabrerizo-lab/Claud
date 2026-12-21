@@ -178,5 +178,8 @@
   "kw.schreiben.pf": "=",
   "kw.schreiben.pfh": "=",
   "kw.teil.pSchreiben": "Ohne Name und Adresse gehen auch keine Widersprüche mit. Denn im Widerspruch stehen Name und Adresse.",
-  "kw.imp.rsAus": "In dieser Ansicht geht das Öffnen von SoLo-Dateien nicht. Bitte die Datei später noch einmal öffnen."
+  "kw.imp.rsAus": "In dieser Ansicht geht das Öffnen von SoLo-Dateien nicht. Bitte die Datei später noch einmal öffnen.",
+  "kw.teil.pruefung": "=",
+  "kw.ft.pruefung": "=",
+  "kw.teil.pruefungT": "Dafür braucht es auch Name, Adresse und die Angaben aus dem Check. Sie gehen dann mit. Briefe von einer anderen Person gehen nicht mit."
 }

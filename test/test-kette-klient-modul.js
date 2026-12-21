@@ -29,7 +29,7 @@ function seite(opt) {
   let sp = null;
   if (!o.ohneW) w.eval('globalThis').Weitergabe = { // Platzhalter: Aufrufe aufzeichnen, Antworten steuerbar
     codeVorschlag: () => 'CODE-' + (++log.code), vorgangBauen: (x, wahl, m) => (o.leer ? null : { s: 1, typ: 'vorgang', wahl: JSON.parse(JSON.stringify(wahl)), ...m }),
-    vorgangTeile: () => o.teile, packen: (i, pin) => { log.packen.push([i, pin]); return o.packen ? o.packen() : Promise.resolve('GEPACKT'); },
+    vorgangTeile: () => o.teile, teilAn: (id, w) => (id === 'pruefung' ? !!w && w.pruefung === true : !w || w[id] !== false), packen: (i, pin) => { log.packen.push([i, pin]); return o.packen ? o.packen() : Promise.resolve('GEPACKT'); },
     qrSvg: () => (o.keinSvg ? null : d.createElement('svg')), packenProbe: () => { log.probe++; return o.probe ? o.probe() : Promise.resolve('P'); }, qrMatrix: () => (o.gross ? null : [1]),
     qrPasst: (i) => { log.passt.push(i); return o.qrPasst ? o.qrPasst() : Promise.resolve(!o.gross); }, datei: (c) => 'DATEI:' + c
   };

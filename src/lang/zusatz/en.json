@@ -378,5 +378,6 @@
   "pb.aufr.hoch": "The decision lists an offset (Aufrechnung) of {wert} per month. That is more than usual (usually at most 30 % of the standard rate). Please check this with a counselling service. Enter the payment amount before the offset above.",
   "pb.frage.netz": "The difference matches an amount in the decision (for example a deduction or a payment to others). Please check.",
   "pb.direkt": "Part of it ({wert}) goes directly to others, for example to the landlord. Less arrives in the account.",
-  "pb.aufr.hochSa": "The decision lists an offset (Aufrechnung) of {wert} per month. That is a high amount. Please check this with a counselling service. Enter the payment amount before the offset above."
+  "pb.aufr.hochSa": "The decision lists an offset (Aufrechnung) of {wert} per month. That is a high amount. Please check this with a counselling service. Enter the payment amount before the offset above.",
+  "pb.defekt": "The saved entries for this letter could not be read. A copy has been kept. Please enter the values again or read the letter in once more."
 }

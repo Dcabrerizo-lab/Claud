@@ -70,12 +70,12 @@ const GUT = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 1, gebJahr: 1988,
 const art = (p) => p.then(() => 'ok', (e) => (e && e.art) || 'ausnahme');
 const offen = (o) => 'SOLO:' + W.b64url(Uint8Array.from([1, 0, ...Buffer.from(J(o), 'utf8')]));
 const vg = (s, extra) => ({ s: 1, typ: 'vorgang', name: 'Familie A', datum: '2026-12-14', daten: { 'lotse.state': J({ s, p: { name: 'Anna' } }) }, ...extra });
-// Was FV 2 kennt. Wird hier etwas rot, hat sich das Format geändert: FV in src/weitergabe.js erhöhen und diese Liste anpassen.
-const FORMAT_2 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben'], SCHREIBEN_ARTEN: ['bs', 'ga', 'wg', 'kz', 'pf', 'pfh'], LANGS: ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] };
+// Was FV 3 kennt. Wird hier etwas rot, hat sich das Format geändert: FV in src/weitergabe.js erhöhen und diese Liste anpassen.
+const FORMAT_3 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung'], SCHREIBEN_ARTEN: ['bs', 'ga', 'wg', 'kz', 'pf', 'pfh'], LANGS: ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] };
 
 (async () => {
-  ck('[wg-fv] Wächter: Formatänderung nur mit höherer Formatversion (FV)', W.FV === 2 && Object.keys(FORMAT_2).every((k) => J(W[k]) === J(FORMAT_2[k])));
-  for (const [name, o, soll] of [['ohne fv', vg(GUT), 'ok'], ['fv 1', vg(GUT, { fv: 1 }), 'ok'], ['fv 2', vg(GUT, { fv: 2 }), 'ok'], ['fv 2 mit neuem Feld', vg(GUT, { fv: 2, neu: 1 }), 'schema'], ['fv 3', vg(GUT, { fv: 3 }), 'neuer'], ['fv 3 mit neuem Feld', vg(GUT, { fv: 3, neu: 1 }), 'neuer'], ['s 2', { s: 2, typ: 'x' }, 'neuer'],
+  ck('[wg-fv] Wächter: Formatänderung nur mit höherer Formatversion (FV)', W.FV === 3 && Object.keys(FORMAT_3).every((k) => J(W[k]) === J(FORMAT_3[k])));
+  for (const [name, o, soll] of [['ohne fv', vg(GUT), 'ok'], ['fv 1', vg(GUT, { fv: 1 }), 'ok'], ['fv 2', vg(GUT, { fv: 2 }), 'ok'], ['fv 3', vg(GUT, { fv: 3 }), 'ok'], ['fv 3 mit neuem Feld', vg(GUT, { fv: 3, neu: 1 }), 'schema'], ['fv 4', vg(GUT, { fv: 4 }), 'neuer'], ['fv 4 mit neuem Feld', vg(GUT, { fv: 4, neu: 1 }), 'neuer'], ['s 2', { s: 2, typ: 'x' }, 'neuer'],
     ['fv 0', vg(GUT, { fv: 0 }), 'schema'], ['fv 1.5', vg(GUT, { fv: 1.5 }), 'schema'], ['fv als Text', vg(GUT, { fv: '2' }), 'schema'], ['neues Feld ohne fv', vg(GUT, { neu: 1 }), 'schema']]) {
     const ist = await art(W.auspacken(offen(o))); ck('[wg-fv] Inhalt ' + name + ' → ' + soll, ist === soll, ist);
   }
@@ -145,7 +145,7 @@ const FORMAT_2 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck',
   {
     const P = K.seite({ 'lotse.ack': '1', 'lotse-lang': 'de' }, { fassung: 'start' });
     await K.warte(60); K.nav(P, 'ordner'); await K.warte(30);
-    for (const [name, text] of [['Datei', J({ format: 'solo', v: 2, code: 'x' })], ['Kode', kopf(2)], ['Inhalt', offen(vg(GUT, { fv: 3 }))]]) {
+    for (const [name, text] of [['Datei', J({ format: 'solo', v: 2, code: 'x' })], ['Kode', kopf(2)], ['Inhalt', offen(vg(GUT, { fv: 4 }))]]) {
       P.$('kwImpMsg').textContent = ''; await oeffnen(P, text);
       ck('[wg-fv] App, neuere ' + name + ': „Bitte SoLo aktualisieren“, keine Vorschau', await K.bis(() => P.$('kwImpMsg').textContent === DE['kw.imp.f.neuer'], 4000) !== false && P.$('kwImpMsg').textContent === DE['kw.imp.f.neuer'] && !P.$('kwImpTeile'), P.$('kwImpMsg').textContent);
     }

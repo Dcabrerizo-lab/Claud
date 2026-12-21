@@ -575,6 +575,7 @@
   }
   function pfWidAuf() { const d = $('pf-wid-mehr'); if (d && !d.open && ($('pf-wid-liste').children.length || !$('pf-wid-text').hidden)) d.open = true; }
   function zeigePflege() {
+    pruefMerken(); // Eingaben im Fall speichern (nach dieser Aufgabe, pruefStand)
     moduleBereit(); pfWidKompakt(); pfFremdZeigen(); pfAlterAbw(); // Hinweis Alter Einschätzung ↔ Gutachten (F5), auch nach Sprachwechsel
     const g = lesePflege(), r = P.rechne(g), box = $('pf-erg');
     $('pf-monate-box').hidden = !(g.alterJahre !== '' && +g.alterJahre < 2); $('pf-recht-box').hidden = !pf27() || (isoGut($('pf-datum').value) && $('pf-datum').value < '2027-01-01');
@@ -914,7 +915,9 @@
     // Wert des Gutachtens auf den Text-Karten immer frisch, auch ohne eigene Einschätzung
     for (const z of $('pf-wid-liste').children) if (z.dataset.typ) { z.dataset.ist = eingetragen ? textKarteIst(z.dataset.typ, z.dataset.id, g) : OHNE_WERT; z.querySelector('.pw-ist').textContent = 'Im Gutachten: ' + z.dataset.ist; }
     // Text der Karten aktualisieren (Gutachten-Wert kann sich geändert haben)
-    pfWidAuf();
+    pfWidAuf(); pfKartenIst(g);
+  }
+  function pfKartenIst(g) {
     for (const z of $('pf-wid-liste').children) { if (z.dataset.typ) continue; const k = P.kriterium(z.dataset.id), el = z.querySelector('.pw-ist'); if (k && el) { const gu = g.stufen[k.id]; el.textContent = 'Im Gutachten: ' + (gu == null ? 'nicht eingetragen' : `„${P.SKALA[k.s].kurz[gu]}“ (${P.SKALA[k.s].stufen[gu]})`); } }
   }
   let pwn = 0;
@@ -931,15 +934,19 @@
     liste.append(zeile);
   }
   // Eine Karte: Bewertung (bei „selbst hinzufügen“ wählbar), wie es tatsächlich ist, Beschreibung aus dem Alltag, Haken „aufnehmen“
-  function fuegeWiderspruchHinzu(id, soll, auto) {
+  // laden (gespeicherter Fall, pfLaden): Karte genau so wieder aufbauen, auch wenn es die Bewertung schon gibt (sonst ginge ihr Text verloren).
+  // Bewertung mit festem Titel: automatische Karten und solche, die in der Auswahl nicht vorkommen (4.13, Sonde) – nie steht dafür die erste
+  // Bewertung der Auswahl da (Fehlerart „erfundener Grund“, Prüfung PR #421, Funde 1 und 3, Test [pf-karten])
+  function fuegeWiderspruchHinzu(id, soll, auto, laden) {
     const liste = $('pf-wid-liste');
-    if (id && liste.querySelector(`[data-id="${id}"]`)) return;
+    if (id && !laden && liste.querySelector(`[data-id="${id}"]`)) return;
+    const fest = !!id && (auto || !!(laden && laden.fest) || P.kriterium(id).s === 'sonde');
     const n = ++pwn;
     const zeile = h('div', { class: 'opt pw', 'data-id': id || '', 'data-auto': auto ? '1' : '', 'data-eigen': auto && soll != null ? String(soll) : null });
     const sollSel = h('select', { id: `pw-s-${n}` });
     const fuellen = (kid, wert) => { const k = P.kriterium(kid); sollSel.replaceChildren(...P.SKALA[k.s].kurz.map((s, i) => h('option', { value: i, text: `${s.charAt(0).toUpperCase() + s.slice(1)} (${P.SKALA[k.s].stufen[i]})`, selected: wert != null && i === wert }))); };
     let kopf;
-    if (auto && id) {
+    if (fest) {
       const k = P.kriterium(id);
       kopf = h('div', {}, h('strong', { text: `${k.id} ${k.leicht}` }), h('p', { class: 'small pw-ist' }));
       fuellen(id, soll);
@@ -952,10 +959,10 @@
     const mit = h('input', { type: 'checkbox', id: `pw-m-${n}`, class: 'pw-mit', checked: true });
     const alltag = h('textarea', { id: `pw-a-${n}`, rows: '3', placeholder: 'z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“' });
     zeile.append(...[kopf,
-      h('label', { for: `pw-s-${n}`, text: auto ? 'Deine Einschätzung: so ist es wirklich' : 'So ist es wirklich' }), sollSel,
+      h('label', { for: `pw-s-${n}`, text: auto || (laden && laden.fest) ? 'Deine Einschätzung: so ist es wirklich' : 'So ist es wirklich' }), sollSel,
       h('label', { for: `pw-a-${n}`, text: 'Wie ist es im Alltag wirklich? (in eigenen Worten)' }), alltag,
       h('label', { class: 'check' }, mit, h('span', { class: 'pw-mit-t', text: pfAufnehmen() })),
-      auto ? null : h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', onclick: () => zeile.remove() }, 'Entfernen'))].filter(Boolean));
+      auto || (laden && laden.fest) ? null : h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', onclick: () => zeile.remove() }, 'Entfernen'))].filter(Boolean));
     liste.append(zeile); pfWidAuf();
   }
   const pfArt = () => ($('pf-art-h').checked ? 'hoeher' : 'widerspruch');
@@ -1962,6 +1969,7 @@ Ergebnis: Pflegegrad 2`;
   }
   const NKW = { ok: ['passt', 'umlagefähig'], nicht: ['zuWenig', 'nicht umlagefähig'], pruefen: ['pruefen', 'bitte prüfen'], unbekannt: ['pruefen', 'unbekannt'] };
   function zeigeNK() {
+    pruefMerken();
     const box = $('nk-erg'); box.replaceChildren();
     if (erkSperre('nk', box)) return;
     const a = leseNK(), r = Nebenkosten.pruefe(a);
@@ -2048,9 +2056,10 @@ Ergebnis: Pflegegrad 2`;
   const pfFremd = () => pfAkt !== null && pfAkt !== pfEigenKey;
   const pfEigenSetzen = () => { eigen = pfFremd() ? null : eigenGanz; };
   const pfWerte = () => PF_PERSON.map((id) => ($(id) ? $(id).value : ''));
+  let pfGewechselt = false; // beim letzten Einlesen wechselte die Person (Hinweis zu den stehen gebliebenen Texten)
   function pfWechsel(key) {
     if (key === pfAkt) return;
-    if (pfAkt !== null) pfPers[pfAkt] = pfWerte();
+    if (pfAkt !== null) { pfPers[pfAkt] = pfWerte(); pfKartenAb(); pfGewechselt = true; }
     const w = pfPers[key] || ['', '', '']; PF_PERSON.forEach((id, i) => { if ($(id)) $(id).value = w[i]; });
     pfAkt = key; pfEigenSetzen();
   }
@@ -2078,8 +2087,12 @@ Ergebnis: Pflegegrad 2`;
     $('pf-form').insertAdjacentElement('beforebegin', k);
   }
   // Vergleich zweier Einschätzungen ohne Pflegegrad aus dem Check (setze übergibt ihn, eigene nicht)
+  // eigenMerk: Kurzwert der Einschätzung, zu der pfEigenKey gehört, aus dem gespeicherten Fall (F7 Schritt 2). Nach dem Laden kennt die Prüfung die
+  // Einschätzung erst, wenn die App sie übergibt (eigene); ohne Merker hielte sie sie dann für neu und ordnete sie dem Brief einer anderen Person zu.
+  let eigenMerk = null;
+  const kurzwert = (t) => { let x = 0x811c9dc5; for (let i = 0; i < t.length; i++) { x ^= t.charCodeAt(i); x = Math.imul(x, 0x01000193) >>> 0; } return x.toString(16); };
   const pfNurAntworten = (g) => JSON.stringify(g ? Object.keys(g).filter((k) => k !== 'pgBescheid' && k !== 'recht27').sort().map((k) => [k, g[k]]) : null);
-  function pfPersonenWeg() { pfAkt = null; pfEigenKey = null; eigenGanz = null; eigen = null; pfPers = {}; pfGleich = {}; pfErsetzenWeg(); pfFremdZeigen(); }
+  function pfPersonenWeg() { pfAkt = null; pfEigenKey = null; eigenGanz = null; eigenMerk = null; eigen = null; pfPers = {}; pfGleich = {}; pfErsetzenWeg(); pfFremdZeigen(); }
   let pfAusBrief = {}; // Kopfwerte des zuletzt gelesenen Briefs (nur im Speicher)
   // Fertiges Schreiben, Frist und Liste gehören zum vorigen Brief bzw. zu alten Werten: bei jedem Einlesen weg
   function pfSchreibenWeg() {
@@ -2092,6 +2105,15 @@ Ergebnis: Pflegegrad 2`;
   // Gehört der neue Bescheid wohl zu einem anderen Fall (andere Versichertennummer; ohne Nummer: andere Kasse und anderes Datum), verlieren die
   // Karten nur den Haken, mit Hinweis. Karten ohne Text gehen weg. Ergebnis: 'anders' = anderer Fall, 'text' = dazu eigener Text stehen geblieben, '' = gleicher Fall
   const pfNorm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+  // Karte gehört zum Brief dieser Person (Schlüssel wie pfAkt); ohne Merker zum offenen Brief. Der Merker bleibt immer: Wer den Haken setzt, nimmt den
+  // Text für den offenen Brief, ohne Haken gehört er weiter zur anderen Person. Weitergegeben werden nur Karten der eigenen Person und angehakte
+  // (Weitergabe.pruefungAuszug; Prüfung PR #421, Funde 2, A und B)
+  const pfKarteVon = (z) => { if (!z.dataset.wer) z.dataset.wer = pfAkt || (pfNorm($('pf-vnr').value) ? 'n:' + pfNorm($('pf-vnr').value) : '?'); };
+  function pfKartePerson(z) { let k = z.dataset.wer, i = 0; while (k && pfGleich[k] && i++ < 60) k = pfGleich[k]; return k || ''; }
+  // Andere Person oder anderer Bescheid: Karten mit eigenem Text verlieren nur den Haken, leere gehen weg. Läuft bei jedem Wechsel der Person (pfWechsel)
+  function pfKartenAb() {
+    for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { pfKarteVon(z); z.querySelector('.pw-mit').checked = false; z.dataset.auto = ''; } else z.remove(); }
+  }
   function pfBriefReste(t, istBescheid) {
     pfSchreibenWeg();
     if (!istBescheid) return '';
@@ -2102,7 +2124,7 @@ Ergebnis: Pflegegrad 2`;
     const anders = (id, neu) => !!n($(id).value) && !!n(neu) && n($(id).value) !== n(neu);
     const nummern = !!n($('pf-vnr').value) && !!n(f['pf-vnr']);
     if (!(nummern ? anders('pf-vnr', f['pf-vnr']) : anders('pf-datum', b.datum) && anders('pf-kasse', f['pf-kasse']))) return '';
-    for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { z.querySelector('.pw-mit').checked = false; z.dataset.auto = ''; } else z.remove(); }
+    pfKartenAb();
     return $('pf-wid-liste').children.length > 0 ? 'text' : 'anders';
   }
   $('pf-lesen').addEventListener('click', () => {
@@ -2117,8 +2139,9 @@ Ergebnis: Pflegegrad 2`;
     const kopfNeu = typeof BriefLesen !== 'undefined' ? BriefLesen.lies(t, 'pk') || {} : {}, kAlt = pfNorm($('pf-kasse').value), kNeu = pfNorm((kopfNeu.felder || {})['pf-kasse']);
     const kopfAnders = !(nrAlt && nrNeu) && !!kAlt && !!kNeu && !kAlt.includes(kNeu) && !kNeu.includes(kAlt) && !!$('pf-datum').value && !!kopfNeu.datum && $('pf-datum').value !== kopfNeu.datum;
     const istBescheid = kopfAnders || (!!nrAlt && !!nrNeu && nrAlt !== nrNeu) || typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
-    const rest = pfBriefReste(t, istBescheid), fremdText = rest === 'text';
+    const rest = pfBriefReste(t, istBescheid); pfGewechselt = false;
     if (typeof BriefLesen !== 'undefined') pfPersonAus(t, rest, nrAlt, nrNeu);
+    const fremdText = rest === 'text' || (pfGewechselt && $('pf-wid-liste').children.length > 0);
     if (im.gefunden.length) { $('pf-4K').value = ''; $('pf-bk').checked = false; } // neues Gutachten: beide Angaben neu
     // Kopf (Pflegekasse, Nummer, Datum) noch gelb = ungeprüfter Rest des vorigen Briefs: merken, bevor erkFertig die Markierung löscht,
     // damit PruefpaketPflege.kopf ihn beim neuen Brief leert (Fund Mutationstest Abläufe 13.12.2026: der Rest blieb sonst im Schreiben stehen)
@@ -2275,15 +2298,15 @@ Ergebnis: Pflegegrad 2`;
           $('pf-4K').value = '';
           erkFertig('pf', false); pfM5Leeren(); setzePflege({ stufen: {}, m5: { '5.16': 0 }, inkontinenz: {}, bedarfskonstellation: false }); pfImport = null; pfM5Ok = true; pf16Offen = false; pfAusBrief = {};
           $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren();
-          for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) z.querySelector('.pw-mit').checked = false; else z.remove(); }
+          for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { pfKarteVon(z); z.querySelector('.pw-mit').checked = false; } else z.remove(); }
           if (pfEigenKey !== '?') pfWechsel(pfEigenKey); else { pfWechsel('leer'); pfAkt = null; pfEigenKey = null; }
         }
         eigenGanz = g; pfEigenSetzen(); pfSchreibenWeg();
         if (erkOffen.pf || (pfImport && !pfM5Ok)) { erkFertig('pf', false); pfM5Leeren(); setzePflege({ stufen: {}, m5: { '5.16': 0 }, inkontinenz: {}, bedarfskonstellation: false }); $('pf-4K').value = ''; $('pf-pgb').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); pfImport = null; pfM5Ok = true; pf16Offen = false; }
         unterartStand.pf = null;
         if (g.pgBescheid != null && g.pgBescheid !== '') $('pf-pgb').value = g.pgBescheid;
-        if (g.alterJahre != null) $('pf-alter').value = g.alterJahre;
-        if (g.alterMonate != null) $('pf-monate').value = g.alterMonate;
+        if (g.alterJahre != null) $('pf-alter').dataset.ausCheck = $('pf-alter').value = String(g.alterJahre);
+        if (g.alterMonate != null) $('pf-monate').dataset.ausCheck = $('pf-monate').value = String(g.alterMonate);
         $('pf-art-h').checked = true; zeigePfArt(); zeigePflege();
         if ($('pf-wid-mehr')) $('pf-wid-mehr').open = true;
         return;
@@ -2299,12 +2322,12 @@ Ergebnis: Pflegegrad 2`;
     },
     eigene(g) {
       // Die App übergibt die gespeicherte Einschätzung bei jedem Öffnen. Neu oder geändert, während der Brief einer anderen Person offen ist: Zuordnung unbekannt
-      const neu = !!g && pfNurAntworten(g) !== pfNurAntworten(eigenGanz);
-      if (neu && pfFremd()) pfEigenKey = eigenGanz ? '?' : pfAkt;
-      eigenGanz = g || null; pfEigenSetzen();
+      const neu = !!g && (eigenGanz || !eigenMerk ? pfNurAntworten(g) !== pfNurAntworten(eigenGanz) : kurzwert(pfNurAntworten(g)) !== eigenMerk);
+      if (neu && pfFremd()) pfEigenKey = eigenGanz || eigenMerk ? '?' : pfAkt;
+      eigenGanz = g || null; eigenMerk = null; pfEigenSetzen();
       // Alter aus der Einschätzung übernehmen, wenn noch keins eingetragen ist (UX-Audit D #3)
-      if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && !$('pf-alter').value) $('pf-alter').value = eigen.alterJahre;
-      if (eigen && eigen.alterMonate != null && eigen.alterMonate !== '' && !$('pf-monate').value) $('pf-monate').value = eigen.alterMonate;
+      if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && !$('pf-alter').value) $('pf-alter').dataset.ausCheck = $('pf-alter').value = String(eigen.alterJahre);
+      if (eigen && eigen.alterMonate != null && eigen.alterMonate !== '' && !$('pf-monate').value) $('pf-monate').dataset.ausCheck = $('pf-monate').value = String(eigen.alterMonate);
       zeigePflege();
     }
   };
@@ -3250,6 +3273,7 @@ Ergebnis: Pflegegrad 2`;
     try { allesLeerenKern(); } finally { pruefSperre--; }
   }
   function allesLeerenKern() {
+    for (const el of document.querySelectorAll('.pp-defekt')) el.remove();
     // Markierungen und Herkunftszeilen des vorigen Briefs zuerst weg (sonst stand unter einem leeren Feld weiter „Im Brief gelesen: …“ aus dem Brief
     // eines anderen Vorgangs und „Schwer zu lesen“; Mutationstest Abläufe 15.12.2026, Fehlerart „Rest des vorigen Briefs“)
     for (const p of Object.keys(ERK)) erkFertig(p, false);
@@ -3305,15 +3329,16 @@ Ergebnis: Pflegegrad 2`;
   // Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag: Felder (Beträge aus dem Bescheid, eigene Angaben, Datum, Ankunftstag, Stelle, Zeichen, Art des
   // Briefs), Zeilen (Personen, Einkommen, Kinder), Merker an den Feldern (erkannt, aus dem Brief, bestätigt, aus dem Check, eigen, Elterngeld) und die
   // Antworten, die die Rechnung ändern (Miet-Frage, Art des Bescheids, Widerspruchsbescheid, Rückforderung, Mehrbedarf, Angaben aus dem Check, andere
-  // Person). Abbild { v: 1, bs, ga, wg, kz, n } unter lotse.pruefung im Vorgang (src/vorgaenge.js DATEN: mit PIN verschlüsselt, kopiert und gelöscht mit
-  // dem Vorgang; nie weitergegeben). NICHT gespeichert: eingelesener Brieftext, Fotos, Herkunftszeilen aus dem Brief, Ergebnisse, das fertige Schreiben
-  // (entsteht nach dem Laden per Klick neu; gemerkte Schreiben stehen in lotse.schreiben). Pflege-Gutachten und Nebenkosten: nicht in diesem Schritt.
+  // Person). Abbild { v: 1, bs, ga, wg, kz, pf, nk, n } unter lotse.pruefung im Vorgang (src/vorgaenge.js DATEN: mit PIN verschlüsselt, kopiert und gelöscht mit
+  // dem Vorgang; weitergegeben nur mit eigenem Haken, src/weitergabe.js pruefungAuszug). NICHT gespeichert: eingelesener Brieftext, Fotos, Herkunftszeilen aus dem Brief, Ergebnisse, das fertige Schreiben
+  // (entsteht nach dem Laden per Klick neu; gemerkte Schreiben stehen in lotse.schreiben). Seit Schritt 2 (21.12.2026)
+  // auch Pflege-Gutachten (pf; pfBild: Art, was gelesen wurde, Karten, Personen) und Nebenkosten (nk).
   // Die App gibt den Speicher: window.PruefpaketSpeicher = { laden(cb), schreiben(text|null), defekt(text) }. Gespeichert wird nach jeder Aufgabe, in der
   // sich etwas geändert haben kann (Mikroaufgabe nach zeige…, Eingabe, Klick), also immer vor einem Wechsel des Vorgangs. Unbestätigte Werte bleiben
   // nach dem Laden „erkannt – bitte prüfen“. Nicht lesbarer Stand: Rohtext unter lotse.pruefung.defekt, dann leer (wie beim Haushalt).
-  const PT = ['bs', 'ga', 'wg', 'kz'], PT_ART = { bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' };
+  const PT = ['bs', 'ga', 'wg', 'kz', 'pf', 'nk'], PT_ART = { bs: 'jc', ga: 'sa', wg: 'wg', kz: 'fk' }, PT_TAB = Object.assign({ nk: 'nk-posten' }, TABELLE);
   const DS_FELD = ['ausBrief', 'ausCheck', 'eigen', 'ok', 'egBetrag', 'egLo', 'egHi', 'egVorFehlt'];
-  const PT_ZEILE = { bs: (d) => personZeile(d.rolle === 'kind' ? 'kind' : 'erw', { gruppe: d.gruppe }), wg: () => wgZeile(), kz: (d) => kzKind({ gruppe: d.gruppe }) };
+  const PT_ZEILE = { bs: (d) => personZeile(d.rolle === 'kind' ? 'kind' : 'erw', { gruppe: d.gruppe }), wg: () => wgZeile(), kz: (d) => kzKind({ gruppe: d.gruppe }), nk: () => nkZeile() };
   const kurzTxt = (v, max) => typeof v === 'string' && v.length <= (max || 500);
   const plain = (v) => v != null && typeof v === 'object' && !Array.isArray(v);
   function pruefMerken() {
@@ -3346,21 +3371,89 @@ Ergebnis: Pflegegrad 2`;
     dsSetzen(el, x[1], alle);
     el.classList.toggle('pp-erkannt', x[2] === 1);
   }
-  // Felder einer Prüfung mit Kennung (ohne Zeilen, Ergebnis, Miet-Fragen, Fragen zum Schreiben, Haken „nicht geprüft“)
+  // Felder einer Prüfung mit ihrer Kennung (nicht das Einlesen und seine Frist-Karte, die in den Abschnitt umziehen; ohne Zeilen, Ergebnis, Miet-Fragen, Fragen zum Schreiben, Haken „nicht geprüft“)
   function pruefFelder(p) {
     const sec = $(ERK[p][0]); if (!sec) return [];
-    return [...sec.querySelectorAll('input, select')].filter((el) => el.id && !/^(button|submit|reset|file|hidden|image|radio)$/.test(el.type) && !el.closest('tbody, .mf-karte, .pp-mf, .pp-ungepr, .pp-hk-box, [id$="-erg"], [id$="-wid-fragen"]'));
+    return [...sec.querySelectorAll('input, select')].filter((el) => el.id.startsWith(p + '-') && !/^(button|submit|reset|file|hidden|image|radio)$/.test(el.type) && !el.closest('tbody, .mf-karte, .pp-mf, .pp-ungepr, .pp-hk-box, [id$="-erg"], [id$="-wid-fragen"], #pf-wid-liste'));
   }
   const zeileBild = (tr) => ({ d: dsVon(tr, true) || {}, f: zeilenEl(tr).map((el) => feldX(el, dsVon(el))) });
+  // Pflege-Gutachten: was nicht in Feldern mit Kennung steht. im = vom Einlesen nur, was die Prüfung danach noch braucht (kein Text aus dem Gutachten)
+  const PF_KARTEN = ['ink', 'm5', 'k4K', 'bk'];
+  const pfLabel = () => [...document.querySelectorAll('#p-pflege label.pp-erkannt')].map((l) => l.querySelector('input')).filter((el) => el && el.id).map((el) => el.id);
+  function pfBild() {
+    const x = {}, im = pfImport, a = im && im.angaben && im.angaben[5];
+    if (pfArt() === 'hoeher') x.hoch = true;
+    if (pfVersPrivat()) x.pv = true;
+    if (pfVersScan) x.pvScan = true;
+    if (pfPrivatBrief) x.pvBrief = true;
+    if (pfVertretung()) x.vertr = true;
+    if (im) x.im = { gefunden: im.gefunden || [], fehlend: im.fehlend || [], m5: im.m5Gefunden || [], m5Unklar: im.m5Unklar || [], a5: a ? { summe: a.summe == null ? null : a.summe, gewichtet: a.gewichtet == null ? null : a.gewichtet } : null, gesamt: im.gesamt == null ? null : im.gesamt };
+    if (!pfM5Ok) x.m5Offen = true;
+    if (pf16Offen) x.o16 = true;
+    const l = pfLabel(); if (l.length) x.lab = l;
+    if (Object.keys(pfAusBrief).length) x.brief = pfAusBrief;
+    const k = [...$('pf-wid-liste').children].map((z) => {
+      const d = z.dataset, sel = z.querySelectorAll('select'), o = { id: d.id || '', t: z.querySelector('textarea').value, mit: z.querySelector('.pw-mit').checked };
+      if (d.auto === '1') o.auto = true;
+      for (const n of ['typ', 'titel', 'ist', 'soll', 'gilt', 'ohne', 'eigen']) if (d[n] != null) o[n] = d[n];
+      if (sel.length) { o.w = sel[sel.length - 1].value; if (sel.length === 1 && !z.querySelector('.btns')) o.fest = true; }
+      const wer = pfKartePerson(z); if (wer) o.wer = wer;
+      return o;
+    });
+    if (k.length) x.karten = k;
+    if (pfAkt !== null) x.wer = { akt: pfAkt, eig: pfEigenKey, pers: Object.entries(pfPers), gleich: Object.entries(pfGleich) };
+    const m = eigenGanz ? kurzwert(pfNurAntworten(eigenGanz)) : eigenMerk; if (m) x.eigen = m;
+    return x;
+  }
+  // Zählt das als Angabe? Nicht: bloße Wahl der Art, Karten und Alter, die nur aus der eigenen Einschätzung kommen (die steht in lotse.pflegecheck)
+  const pfVoll = (x) => !!x.im || (x.karten || []).some((k) => !k.auto || k.t.trim());
+  const pfAlterEigen = (el) => /^pf-(alter|monate)$/.test(el.id) && el.dataset.ausCheck === el.value; // übernommen und nicht geändert
+  function pfLaden(x) {
+    if (!plain(x)) return;
+    const liste = (l, max) => (Array.isArray(l) ? l.filter((y) => kurzTxt(y, 40)).slice(0, max || 80) : []), zahlOk = (v) => (Number.isFinite(v) ? v : null);
+    if (x.hoch === true) $('pf-art-h').checked = true;
+    if (x.pv === true) $('pf-vers-p').checked = true;
+    pfVersScan = x.pvScan === true; pfPrivatBrief = x.pvBrief === true || pfVersPrivat();
+    if (x.vertr === true) $('pf-wer-v').checked = true;
+    if (plain(x.im)) {
+      const a = plain(x.im.a5) ? { summe: zahlOk(x.im.a5.summe), gewichtet: zahlOk(x.im.a5.gewichtet) } : null;
+      pfImport = { gefunden: liste(x.im.gefunden), fehlend: liste(x.im.fehlend), m5Gefunden: liste(x.im.m5), m5Unklar: liste(x.im.m5Unklar), angaben: a ? { 5: a } : {}, gesamt: zahlOk(x.im.gesamt) };
+    }
+    pfM5Ok = x.m5Offen !== true; pf16Offen = x.o16 === true; $('pf-5.16').classList.toggle('pp-fehlt', pf16Offen);
+    for (const id of liste(x.lab)) { const el = $(id), l = el && el.type === 'checkbox' && $('p-pflege').contains(el) && el.closest('label'); if (l) l.classList.add('pp-erkannt'); }
+    if (plain(x.brief)) for (const id of PF_KOPF) if (kurzTxt(x.brief[id])) pfAusBrief[id] = x.brief[id];
+    const box = $('pf-wid-liste');
+    for (const k of Array.isArray(x.karten) ? x.karten.slice(0, 400) : []) {
+      if (!plain(k)) continue;
+      const n = box.children.length, typ = PF_KARTEN.includes(k.typ), krit = P.KRITERIEN.find((q) => q.id === k.id), w = /^\d$/.test(String(k.w)) ? +k.w : null;
+      if (typ) { if (/^[\w.-]{1,20}$/.test(String(k.id))) fuegeTextKarte({ id: k.id, typ: k.typ, titel: kurzTxt(k.titel) ? k.titel : '', ist: kurzTxt(k.ist) ? k.ist : OHNE_WERT, soll: kurzTxt(k.soll) ? k.soll : '' }); }
+      else if (k.typ == null && krit && w != null && P.SKALA[krit.s].kurz[w] != null) fuegeWiderspruchHinzu(k.id, w, k.auto === true, { fest: k.fest === true });
+      if (box.children.length === n) continue;
+      const z = box.lastElementChild;
+      if (kurzTxt(k.wer)) z.dataset.wer = k.wer;
+      for (const f of ['gilt', 'ohne', 'eigen']) if (/^\d$/.test(String(k[f]))) z.dataset[f] = String(k[f]);
+      z.querySelector('.pw-mit').checked = k.mit === true; if (kurzTxt(k.t, 5000)) z.querySelector('textarea').value = k.t;
+    }
+    if (plain(x.wer) && kurzTxt(x.wer.akt)) {
+      const paare = (l, ok) => (Array.isArray(l) ? l.filter((y) => Array.isArray(y) && kurzTxt(y[0]) && !(y[0] in Object.prototype) && ok(y[1])).slice(0, 50) : []);
+      pfAkt = x.wer.akt; pfEigenKey = kurzTxt(x.wer.eig) ? x.wer.eig : null;
+      pfPers = Object.fromEntries(paare(x.wer.pers, (w) => Array.isArray(w) && w.length === 3 && w.every((y) => kurzTxt(y))));
+      pfGleich = {}; for (const [a, b] of paare(x.wer.gleich, (b) => kurzTxt(b))) { let k = b, i = 0; while (pfGleich[k] && i++ < 60) k = pfGleich[k]; if (k !== a) pfGleich[a] = b; } // nie im Kreis (sonst Endlosschleife)
+    }
+    eigenMerk = kurzTxt(x.eigen, 8) ? x.eigen : null;
+    for (const d of document.querySelectorAll('#pf-module details.pf-bereich')) if (d.querySelector('.pp-erkannt') || (d.id === 'pf-bereich-5' && pfImport && !pfM5Ok)) d.open = true;
+  }
+  const ABS_FELD = /-(name|anschrift|ort)$/; // Absender: kommt aus den Angaben zur Person, ist allein keine Eingabe der Prüfung
   function pruefTeil(p) {
     const sec = $(ERK[p][0]); if (!sec) return null;
     const t = { f: {} }, st = {}; let voll = !!fremd[p];
     for (const el of pruefFelder(p)) {
       const ds = dsVon(el);
       if (!feldAnders(el) && !ds && !el.classList.contains('pp-erkannt')) continue;
-      t.f[el.id] = feldX(el, ds); if (feldVoll(el, false)) voll = true;
+      t.f[el.id] = feldX(el, ds); if (feldVoll(el, false) && !ABS_FELD.test(el.id) && !(p === 'pf' && pfAlterEigen(el))) voll = true;
     }
-    const tb = TABELLE[p] && $(TABELLE[p]), hz = fremdHalt[p] ? fremdHalt[p].zeilen : [], zl = tb ? [...tb.children] : [];
+    if (p === 'pf') { st.pf = pfBild(); if (pfVoll(st.pf)) voll = true; }
+    const tb = PT_TAB[p] && $(PT_TAB[p]), hz = fremdHalt[p] ? fremdHalt[p].zeilen : [], zl = tb ? [...tb.children] : [];
     if (tb) { t.z = zl.map(zeileBild); if (zl.some((tr) => zeilenEl(tr).some((el) => feldVoll(el, true)))) voll = true; }
     const art = p === 'bs' && document.querySelector('input[name="bs-briefart"]:checked'); if (art && art.value !== 'bescheid') t.art = art.value;
     const u = [...sec.querySelectorAll('.pp-unsicher')].map((el) => el.id).filter(Boolean); if (u.length) t.u = u;
@@ -3371,7 +3464,7 @@ Ergebnis: Pflegegrad 2`;
     if (briefStand[p] && Object.values(briefStand[p]).some((v) => v != null)) st.bz = briefStand[p];
     if (mietStand[p]) st.miet = mietStand[p];
     if (wsbFrage[p] != null) st.wsb = wsbFrage[p];
-    if (Object.keys(st).length) voll = true;
+    if (Object.keys(st).some((k) => k !== 'pf')) voll = true;
     if (!voll) return null;
     // Zeile bzw. Feld wiederfinden: Zeile der Tabelle, Zeile der bisherigen Person (andere Person offen) oder Feld mit Kennung
     const ort = (tr) => { let i = zl.indexOf(tr); if (i >= 0) return [i, 0]; i = hz.indexOf(tr); return i >= 0 ? [i, 1] : null; };
@@ -3386,7 +3479,9 @@ Ergebnis: Pflegegrad 2`;
     if (fremd[p]) st.fremd = true;
     if (fremdWer[p]) st.wer = fremdWer[p];
     const lf = letzteFuelle[p];
-    if (lf) st.lf = { art: lf.art, wer: lf.wer || null, hh: lf.hh || null, r: lf.r ? { datum: lf.r.datum || null, felder: lf.r.felder && lf.r.felder['wg-stufe'] != null ? { 'wg-stufe': lf.r.felder['wg-stufe'] } : {} } : null };
+    // Haushalt aus dem Check und Name aus dem Brief nur, solange der Brief einer anderen Person offen ist: nur der Knopf „gehört zum selben Haushalt“
+    // braucht sie (K1, Datensparsamkeit; für das Auffrischen steht der Stand des Checks schon in tabhh)
+    if (lf) st.lf = { art: lf.art, wer: (fremd[p] && lf.wer) || null, hh: (fremd[p] && lf.hh) || null, r: lf.r ? { datum: lf.r.datum || null, felder: lf.r.felder && lf.r.felder['wg-stufe'] != null ? { 'wg-stufe': lf.r.felder['wg-stufe'] } : {} } : null };
     const x = fremdHalt[p];
     if (x) st.halt = { f: Object.fromEntries(x.felder.filter((y) => y[0].id).map(([el, v, ds]) => [el.id, [el.type === 'checkbox' ? v === 'true' : v, (() => { const o = {}; for (const k of DS_FELD) if (ds[k] != null) o[k] = ds[k]; return Object.keys(o).length ? o : null; })()]])), z: x.zeilen.map(zeileBild), tab: x.tab, stufen: x.stufen || null };
     t.st = st;
@@ -3402,8 +3497,8 @@ Ergebnis: Pflegegrad 2`;
   // Laden: alles leeren, dann je Prüfung Art des Briefs, (andere Person: zuerst die eigenen Angaben, dann beiseitelegen), Felder, Zeilen, Merker, Antworten.
   // Unbekannte Felder und Angaben werden übergangen. Erst am Ende rechnen und zeichnen.
   function zeilenLaden(p, z) {
-    const tb = $(TABELLE[p]); tb.replaceChildren();
-    for (const x of Array.isArray(z) ? z.slice(0, 50) : []) {
+    const tb = $(PT_TAB[p]); tb.replaceChildren();
+    for (const x of Array.isArray(z) ? z.slice(0, p === 'nk' ? 200 : 50) : []) {
       if (!plain(x)) continue;
       const d = plain(x.d) ? Object.assign({}, x.d) : {};
       if (d.gruppe != null && !Object.prototype.hasOwnProperty.call(GR_KAND, d.gruppe)) delete d.gruppe; // nur bekannte Altersgruppen
@@ -3417,10 +3512,11 @@ Ergebnis: Pflegegrad 2`;
   function teilLaden(p, t) {
     const sec = $(ERK[p][0]); if (!sec || !plain(t)) return;
     const st = plain(t.st) ? t.st : {};
+    if (p === 'pf') moduleBereit();
     if (p === 'bs' && kurzTxt(t.art, 20)) { const r = [...document.querySelectorAll('input[name="bs-briefart"]')].find((x) => x.value === t.art); if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); } }
     const felder = () => new Map(pruefFelder(p).map((el) => [el.id, el]));
     const setze = (f) => { if (!plain(f)) return; const m = felder(); for (const [id, x] of Object.entries(f)) { const el = m.get(id); if (el) feldSetzen(el, x); } };
-    if (st.fremd) {
+    if (st.fremd && PT_ART[p]) {
       if (plain(st.halt)) {
         setze(st.halt.f); if (TABELLE[p]) zeilenLaden(p, st.halt.z);
         if (TABELLE[p]) { if (kurzTxt(st.halt.tab, 20000)) tabStand[p] = st.halt.tab; else delete tabStand[p]; }
@@ -3429,7 +3525,8 @@ Ergebnis: Pflegegrad 2`;
       fremdSetzen(p, true, false); // legt die eigenen Angaben beiseite (wie beim Einlesen eines fremden Briefs) und zeigt den Hinweis
     }
     setze(t.f);
-    if (TABELLE[p] && Array.isArray(t.z)) zeilenLaden(p, t.z);
+    if (PT_TAB[p] && Array.isArray(t.z)) zeilenLaden(p, t.z);
+    if (p === 'pf') pfLaden(st.pf);
     if (TABELLE[p]) { if (kurzTxt(st.tab, 20000)) tabStand[p] = st.tab; else delete tabStand[p]; }
     if (p === 'wg') wgStufen = stufenOk(st.stufen);
     if (kurzTxt(st.ua, 20)) unterartStand[p] = st.ua;
@@ -3458,35 +3555,52 @@ Ergebnis: Pflegegrad 2`;
         return el ? { el, wert: kurzTxt(o.wert) ? o.wert : '', text: o.text, person: o.person } : null;
       }).filter(Boolean);
     }
-    if (plain(st.ug) && (st.ug.erwachsene == null || Array.isArray(st.ug.erwachsene)) && (st.ug.kinder == null || Array.isArray(st.ug.kinder))) {
+    if (PT_ART[p] && plain(st.ug) && (st.ug.erwachsene == null || Array.isArray(st.ug.erwachsene)) && (st.ug.kinder == null || Array.isArray(st.ug.kinder))) {
       ungeprSetzen(PT_ART[p], st.ug);
       if (st.ugOk === true && $(p + '-ungepr-ok')) $(p + '-ungepr-ok').checked = true;
     }
     sec.dataset.offen = '1'; // Formular gleich offen (sonst erst nach der Wahl „selbst eingeben“ bzw. dem Einlesen, App: briefOeffnen)
     // Noch nicht bestätigte Werte aus dem Brief: wieder „erkannt – bitte prüfen“ (Hinweis, „Werte stimmen“, Ergebnis gesperrt); ohne Zeile aus dem Brief
     if (sec.querySelector('.pp-erkannt')) erkMarke(p, new Set((Array.isArray(t.u) ? t.u : []).filter((id) => kurzTxt(id, 60))), {});
-    rfAnsicht(p);
+    if (PT_ART[p]) rfAnsicht(p);
     const tag = p === 'bs' && plain(t.f) && Array.isArray(t.f['bs-art-tag']) && $('bs-art-tag'); if (tag) tag.dispatchEvent(new Event('input', { bubbles: true }));
   }
-  function pruefDefekt(text) {
+  // Nicht lesbar (K2): nur der betroffene Teil wird beiseitegelegt (rest = was lesbar ist und weiter gilt), ein früher gesicherter Stand bleibt dabei
+  // erhalten (App: defekt), und über der Prüfung steht, dass die Werte fehlen.
+  function pruefDefekt(text, rest, teile) {
+    for (const p of teile || PT) {
+      const f = $(ERK[p][1]); if (!f || $(p + '-defekt')) continue;
+      f.insertAdjacentElement('beforebegin', h('p', { class: 'warn pp-defekt', id: p + '-defekt', role: 'note', 'data-t': 'pb.defekt', text: tA('pb.defekt', 'Die gespeicherten Eingaben zu diesem Brief ließen sich nicht lesen. Eine Kopie ist gesichert. Bitte die Werte neu eintragen oder den Brief noch einmal einlesen.') }));
+    }
     const S = window.PruefpaketSpeicher; if (!S) return;
-    try { if (S.defekt) S.defekt(String(text)); S.schreiben(null); } catch (e) { /* Speicher nicht bereit: Stand bleibt unverändert */ }
+    try { if (S.defekt) S.defekt(String(text)); S.schreiben(rest ? JSON.stringify(rest) : null); } catch (e) { /* Speicher nicht bereit: Stand bleibt unverändert */ }
   }
   function pruefLaden(text) {
     if (text == null || text === '') return;
     let s = null; try { s = JSON.parse(text); } catch (e) { s = null; }
     if (!plain(s) || s.v !== 1) { pruefDefekt(text); return; }
     pruefOffen = false; pruefSperre++;
-    try {
+    const schlecht = PT.filter((p) => s[p] != null && !plain(s[p]));
+    const lade = () => {
       allesLeerenKern();
       if (plain(s.n)) {
         const namen = (l) => (Array.isArray(l) ? l.filter((x) => kurzTxt(x, 200)).slice(0, 50) : []);
         eigenNamen = namen(s.n.eigen); kopfNamen = namen(s.n.kopf);
         eigenNr = {}; if (plain(s.n.nr)) for (const p of PT) if (Array.isArray(s.n.nr[p])) eigenNr[p] = namen(s.n.nr[p]);
       }
-      for (const p of PT) if (plain(s[p])) teilLaden(p, s[p]);
-      zeigeBescheid(); zeigeGSA(); zeigeWG(); zeigeKiZ();
-      for (const p of PT) if (fristNeu[p]) fristNeu[p]();
+      const zeige = { bs: zeigeBescheid, ga: zeigeGSA, wg: zeigeWG, kz: zeigeKiZ, pf: () => { zeigePfWer(); zeigePfArt(); zeigePflege(); pfKartenIst(lesePflege()); }, nk: zeigeNK };
+      for (const p of PT) {
+        if (!plain(s[p]) || schlecht.includes(p)) continue;
+        try { teilLaden(p, s[p]); zeige[p](); if (fristNeu[p]) fristNeu[p](); } catch (e) { schlecht.push(p); return false; }
+      }
+      return true;
+    };
+    try {
+      while (!lade()); // ein Teil nicht lesbar: ohne ihn noch einmal von vorn (höchstens einmal je Teil), nichts Halbes bleibt stehen
+      if (schlecht.length) {
+        const weg = { v: 1 }, rest = Object.assign({}, s); for (const p of schlecht) { weg[p] = s[p]; delete rest[p]; }
+        pruefDefekt(JSON.stringify(weg), PT.some((p) => plain(rest[p])) ? rest : null, schlecht);
+      }
     } catch (e) {
       try { allesLeerenKern(); } catch (e2) { /* Anfangsstand */ }
       pruefDefekt(text);
@@ -3496,7 +3610,13 @@ Ergebnis: Pflegegrad 2`;
   window.PruefpaketNeuLaden = function () {
     const S = window.PruefpaketSpeicher; if (!S || !S.laden) return;
     pruefOffen = false;
-    S.laden((text) => { pruefLaden(text); pruefBereit = true; });
+    // K4: Bis der Fall geladen ist (App-Start, Speicher noch nicht bereit), nimmt keine Prüfung Eingaben an; das Laden ersetzte sie sonst
+    const zu = (an) => { for (const p of PT) if ($(ERK[p][0])) $(ERK[p][0]).inert = an; };
+    zu(true);
+    S.laden((text) => {
+      try { pruefLaden(text); } finally { pruefBereit = true; zu(false); }
+      if (!text && pruefStand()) pruefMerken(); // nichts gespeichert, aber schon etwas eingelesen: jetzt sichern
+    });
   };
   for (const p of PT) { const sec = $(ERK[p][0]); if (sec) for (const ev of ['input', 'change', 'click']) sec.addEventListener(ev, pruefMerken); }
 

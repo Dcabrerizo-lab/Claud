@@ -378,5 +378,6 @@
   "pb.aufr.hoch": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi way ka badan tahay caadiga (inta badan ugu badnaan 30 % baahida aasaasiga ah). Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka.",
   "pb.frage.netz": "Farqigu wuxuu la mid yahay lacag ku jirta go'aanka (tusaale ahaan jarid ama lacag dad kale la siiyo). Fadlan la hubi.",
   "pb.direkt": "Qayb ({wert}) ayaa si toos ah u aada dad kale, tusaale ahaan milkiilaha guriga. Akoonka waxaa soo gala wax ka yar.",
-  "pb.aufr.hochSa": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi waa lacag badan. Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka."
+  "pb.aufr.hochSa": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi waa lacag badan. Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka.",
+  "pb.defekt": "Xogta la kaydiyay ee warqaddan lama akhrin karin. Nuqul ayaa la kaydiyay. Fadlan qiimayaasha mar kale geli ama warqadda mar kale akhri."
 }
