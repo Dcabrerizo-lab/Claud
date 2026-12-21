@@ -4683,12 +4683,18 @@
     vgRender();
   }
   // Eingaben der Bescheid-Prüfung im Fall (Entscheidung David 20.12.2026, F7): erweiterungen/vorschau.js speichert ein Abbild (pruefStand) unter
-  // lotse.pruefung im geöffneten Vorgang (Vorgaenge.DATEN: mit PIN verschlüsselt, mit dem Vorgang kopiert und gelöscht, nie weitergegeben).
+  // lotse.pruefung im geöffneten Vorgang (Vorgaenge.DATEN: mit PIN verschlüsselt, mit dem Vorgang kopiert und gelöscht, weitergegeben nur mit eigenem Haken).
   // Nicht lesbarer Stand: Rohtext unter lotse.pruefung.defekt (wie beim Haushalt). Test [pruefung-fall]
   window.PruefpaketSpeicher = {
     laden: function (cb) { Store.get('lotse.pruefung', cb); },
     schreiben: function (text) { if (text) Store.set('lotse.pruefung', text); else Store.remove('lotse.pruefung'); },
-    defekt: function (text) { Store.set('lotse.pruefung.defekt', text); }
+    // Ein früher gesicherter Stand bleibt davor stehen (K2, je Stand eine Zeile); erst über 400 000 Zeichen gilt nur noch der neue
+    defekt: function (text) {
+      Store.get('lotse.pruefung.defekt', function (alt) {
+        if (alt && alt.indexOf(text) >= 0) return;
+        Store.set('lotse.pruefung.defekt', alt && alt.length + text.length < 400000 ? alt + '\n' + text : text);
+      });
+    }
   };
   // Alle vorgangsbezogenen Zustände außerhalb des Speichers (nur im Arbeitsspeicher oder in Feldern), die beim Wechsel des Vorgangs,
   // bei „Alle Angaben löschen“ und beim Löschen geleert werden. Gespeicherte Angaben lädt vgNeuLaden danach neu.

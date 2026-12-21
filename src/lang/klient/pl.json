@@ -178,5 +178,8 @@
   "kw.schreiben.pf": "Odwołanie od decyzji w sprawie opieki",
   "kw.schreiben.pfh": "Wniosek o wyższy Pflegegrad",
   "kw.teil.pSchreiben": "Bez imienia i adresu odwołania też nie zostaną przekazane – zawierają imię i adres.",
-  "kw.imp.rsAus": "W tym widoku nie można otworzyć pliku SoLo. Proszę otworzyć plik ponownie później."
+  "kw.imp.rsAus": "W tym widoku nie można otworzyć pliku SoLo. Proszę otworzyć plik ponownie później.",
+  "kw.teil.pruefung": "Wpisy z „Sprawdź pismo” (decyzja, opinia o potrzebie opieki, koszty dodatkowe)",
+  "kw.ft.pruefung": "Wpisy z „Sprawdź pismo” ({n})",
+  "kw.teil.pruefungT": "Należą do tego „Imię i adres” oraz „Dane i wpisy w formularzach”. Jedno i drugie też zostanie przekazane. Pisma innej osoby nie są przekazywane."
 }

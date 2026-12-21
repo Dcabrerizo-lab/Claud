@@ -178,5 +178,8 @@
   "kw.schreiben.pf": "Contestație împotriva deciziei privind îngrijirea",
   "kw.schreiben.pfh": "Cerere pentru un Pflegegrad mai mare",
   "kw.teil.pSchreiben": "Fără nume și adresă nu se trimit nici contestațiile – ele conțin numele și adresa.",
-  "kw.imp.rsAus": "În această vizualizare nu se poate deschide un fișier SoLo. Te rugăm să deschizi fișierul din nou mai târziu."
+  "kw.imp.rsAus": "În această vizualizare nu se poate deschide un fișier SoLo. Te rugăm să deschizi fișierul din nou mai târziu.",
+  "kw.teil.pruefung": "Datele din „Verifică o scrisoare” (decizie, raport de îngrijire, cheltuieli de întreținere)",
+  "kw.ft.pruefung": "Datele din „Verifică o scrisoare” ({n})",
+  "kw.teil.pruefungT": "De acestea țin „Nume și adresă” și „Date și completări din formulare”. Se trimit și ele. Scrisorile altei persoane nu se trimit."
 }

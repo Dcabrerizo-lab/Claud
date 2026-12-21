@@ -178,5 +178,8 @@
   "kw.schreiben.pf": "Objection to the care decision",
   "kw.schreiben.pfh": "Application for a higher care level (Pflegegrad)",
   "kw.teil.pSchreiben": "Without name and address, no objections are sent either – they contain the name and address.",
-  "kw.imp.rsAus": "SoLo files cannot be opened in this view. Please open the file again later."
+  "kw.imp.rsAus": "SoLo files cannot be opened in this view. Please open the file again later.",
+  "kw.teil.pruefung": "Entries from “Check a letter” (decision, care report, service charges)",
+  "kw.ft.pruefung": "Entries from “Check a letter” ({n})",
+  "kw.teil.pruefungT": "“Name and address” and “Details and form entries” belong to this. Both are then sent too. Letters for another person are not sent."
 }

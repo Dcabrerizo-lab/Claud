@@ -321,6 +321,10 @@ async function ersetzenNeustart(profi) {
     const g = Object.assign({ pgBescheid: 2 }, EIG({ stufen: Z({ '1.3': 3 }) })), h1 = await app(profi), mach = async (s) => { s.$('pf-wid-mach').click(); await K.warte(450); };
     h1.w.PruefpaketPflege.setze(g, 'hoeher'); haken(h1, 'pf-wer-v'); await mach(h1); K.tippe(h1, 'pf-gepflegt', 'Erna Beispiel'); await mach(h1); K.tippe(h1, 'pf-vnr', 'X999999999'); await mach(h1); K.tippe(h1, 'pf-datum', '2026-05-10'); await mach(h1);
     ck(`12 ${n} Gegenprobe: leeres Schreiben, danach Angaben ergänzt → keine Frage`, !h1.$('pf-ersetzen') && /X999999999/.test(text(h1)) && /10\.05\.2026/.test(text(h1)), text(h1).slice(0, 300));
+    // Seit F7 Schritt 2 stehen die Eingaben nach dem Neustart wieder da: dann ist es weiter der Antrag für Erna, erst ein anderer Name ist jemand anderes
+    { const h3 = await app(profi, Object.assign({}, h1.mem)); h3.w.PruefpaketPflege.setze(g, 'hoeher'); const da = h3.$('pf-gepflegt').value; await mach(h3); const ohne = !h3.$('pf-ersetzen'); K.tippe(h3, 'pf-gepflegt', 'Karl Beispiel'); await mach(h3);
+      ck(`12 ${n} nach Neustart: Angaben wieder da, gleiche Person → keine Frage, anderer Name → Frage`, da === 'Erna Beispiel' && ohne && !!h3.$('pf-ersetzen') && /Erna Beispiel/.test(text(h3)), [da, ohne]); h3.w.close(); }
+    delete h1.mem['lotse.pruefung']; // älterer oder empfangener Vorgang ohne gespeicherte Eingaben: es zählt nur das Schreiben
     const h2 = await app(profi, h1.mem); h2.w.PruefpaketPflege.setze(g, 'hoeher'); h2.$('pf-name').value = 'Karl Beispiel'; await mach(h2);
     ck(`12 ${n} nach Neustart: Höherstufung aus der Einschätzung für jemand anderen → Frage`, !!h2.$('pf-ersetzen') && /X999999999/.test(text(h2))); h1.w.close(); h2.w.close(); }
   const s = await app(profi); eigene(s, EIG({ stufen: Z({ '1.3': 3 }) })); await lese(s, brieftext('10.12.2026')); await brief(s, brieftext('12.12.2026').replace(/X999999999/g, 'Y123456789')); bestaetigen(s); s.$('pf-fremd-aus').click(); s.$('pf-wid-mach').click(); await K.warte(450);

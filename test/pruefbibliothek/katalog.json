@@ -6218,12 +6218,31 @@
   {
    "id": "bf-pruefung-fall",
    "bereich": "Brief/Fristen",
-   "pruefung": "Eingaben der Bescheid-Prüfung (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag) bleiben im Fall: Fall A mit Bescheid und Miet-Antworten → Fall B leer → zurück zu A mit allen Feldern, Antworten, gleichem Ergebnis und gleichem Schreiben (per Klick neu); unbestätigte Werte bleiben „bitte prüfen“; Kopie, Fall löschen und „Rückgängig“, „Angaben löschen“, Neustart der App, gesperrter Vorgang (nichts im Klartext, mit PIN wieder da); Ratsuchende ohne Bewertung; kaputter oder unbekannter Stand gesichert statt überschrieben; nie in der Weitergabe",
+   "pruefung": "Eingaben der Bescheid-Prüfung (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag) bleiben im Fall: Fall A mit Bescheid und Miet-Antworten → Fall B leer → zurück zu A mit allen Feldern, Antworten, gleichem Ergebnis und gleichem Schreiben (per Klick neu); unbestätigte Werte bleiben „bitte prüfen“; Kopie, Fall löschen und „Rückgängig“, „Angaben löschen“, Neustart der App, gesperrter Vorgang (nichts im Klartext, mit PIN wieder da); Ratsuchende ohne Bewertung; kaputter oder unbekannter Stand gesichert statt überschrieben; ohne eigenen Haken nie in der Weitergabe",
    "herkunft": "Entscheidung David 20.12.2026 (F7, Entwurf „Prüfung im Fall“)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-kette-pruefung-fall.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-pruefung-fall2",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Eingaben aus „Brief prüfen“ im Fall, Schritt 2: Pflege-Gutachten (Bewertungen, Kopf, Karten mit Alltagstext, Vertretung, andere Person) und Nebenkosten bleiben beim Wechsel und Neustart mit gleichem Ergebnis und Schreiben; unbestätigte Werte bleiben gesperrt; Brief einer anderen Person bleibt fremd (kein Vergleich mit der eigenen Einschätzung). Weitergabe [wg-pruefung]: eigener Haken, nie vorgewählt, nur zusammen mit Name/Anschrift und Check, Briefe einer anderen Person nie, ohne Pflege-Einschätzung auch ohne ihre Karten, Formatversion 3, fremde Dateien streng geprüft. K1 Haushalt/Name aus dem Brief nur bei „andere Person“, K2 nur der beschädigte Teil wird gesichert (früherer Stand bleibt, Hinweis), K3 Meldung ohne Haken, K4 keine Eingabe vor dem Laden, K5 nach dem Leeren wird immer geladen",
+   "herkunft": "Fahrplan Paket 3 (David 21.12.2026), kleine Liste aus der Prüfung von PR #416",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-pruefung-fall2.js"
    ],
    "fassungen": [
     "start"

@@ -178,5 +178,8 @@
   "kw.schreiben.pf": "Widerspruch gegen den Pflege-Bescheid",
   "kw.schreiben.pfh": "Antrag auf Höherstufung des Pflegegrades",
   "kw.teil.pSchreiben": "Ohne Name und Anschrift gehen auch keine Widersprüche mit – darin stehen Name und Anschrift.",
-  "kw.imp.rsAus": "In dieser Ansicht lässt sich keine SoLo-Datei öffnen. Bitte die Datei später noch einmal öffnen."
+  "kw.imp.rsAus": "In dieser Ansicht lässt sich keine SoLo-Datei öffnen. Bitte die Datei später noch einmal öffnen.",
+  "kw.teil.pruefung": "Eingaben aus „Brief prüfen“ (Bescheid, Pflege-Gutachten, Nebenkosten)",
+  "kw.ft.pruefung": "Eingaben aus „Brief prüfen“ ({n})",
+  "kw.teil.pruefungT": "Dazu gehören „Name und Anschrift“ und „Angaben und Formular-Eingaben“. Beides geht dann mit. Briefe einer anderen Person gehen nicht mit."
 }

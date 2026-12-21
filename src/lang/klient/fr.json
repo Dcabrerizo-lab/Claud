@@ -178,5 +178,8 @@
   "kw.schreiben.pf": "Recours contre la décision sur la dépendance",
   "kw.schreiben.pfh": "Demande de Pflegegrad plus élevé",
   "kw.teil.pSchreiben": "Sans nom ni adresse, les recours ne sont pas transmis non plus – ils contiennent le nom et l’adresse.",
-  "kw.imp.rsAus": "Impossible d’ouvrir un fichier SoLo dans cet affichage. Merci de rouvrir le fichier plus tard."
+  "kw.imp.rsAus": "Impossible d’ouvrir un fichier SoLo dans cet affichage. Merci de rouvrir le fichier plus tard.",
+  "kw.teil.pruefung": "Saisies de « Vérifier une lettre » (décision, rapport de dépendance, charges)",
+  "kw.ft.pruefung": "Saisies de « Vérifier une lettre » ({n})",
+  "kw.teil.pruefungT": "« Nom et adresse » et « Données et saisies des formulaires » en font partie. Les deux sont alors transmis aussi. Les lettres d’une autre personne ne sont pas transmises."
 }
