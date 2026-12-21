@@ -815,7 +815,7 @@ var Weitergabe = (function () {
     var id = ui.importieren(name, d, { quelle: quelleArt, l: o.l || null }); // quelle/l nur für die anonyme Statistik (src/statistik.js)
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
-    var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
+    var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: (ui.nameVon && ui.nameVon(id)) || name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
     gekapptHinweis(b, gekappt, 'kwImpOkGekappt');
     if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
     b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); }));

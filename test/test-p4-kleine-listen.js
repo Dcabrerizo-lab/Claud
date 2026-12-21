@@ -33,15 +33,18 @@ for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa
 // ---------- [p4-konto] ----------
 {
   const L = (t) => Konto.lesen(t).vorschlaege;
-  const eins = L('02.12.2026 Miete Dezember Huber -650,00')[0];
-  ck('[p4-konto] „Miete Dezember Huber“: keine unnötige Monatsfrage', eins.art === 'miete' && eins.betrag === 650 && !eins.hinweise.includes('einMonat'), eins);
-  for (const t of ['Miete August Maier', 'Miete Dezember und Januar Huber', 'Miete Huber', 'Miete Dezember Huber 2 Wo.', 'Miete Dezember Huber Rest']) { const v = L(`02.12.2026 ${t} -650,00`)[0]; ck('[p4-konto] Gegenprobe, Frage bleibt: ' + t, v.hinweise.includes('einMonat'), v); }
+  // Im Zweifel bleibt die Frage nach dem Monat (Prüfer-Fund PR #422): Text hinter dem Monat kann den Betrag ändern
+  for (const t of ['Miete Dezember bis 15. Huber', 'Miete Dezember Akonto Huber', 'Miete Dezember Huber gemindert', 'Heizung Dezember Heizoel Lieferung Huber', 'Miete Huber', 'Miete Januar Huber 2 Wo.']) { const v = L(`02.12.2026 ${t} -650,00`)[0]; ck('[p4-konto] Frage nach dem Monat bleibt: ' + t, v.hinweise.includes('einMonat'), v); }
+  { const v = L('15.12.2026 Lohn Dezember Akonto X GmbH +300,00')[0]; ck('[p4-konto] Frage nach dem Monat bleibt: Lohn Akonto', v.hinweise.includes('einMonat'), v); }
+  { const v = L('02.12.2026 X GmbH Lohn Dezember 2 Wo. +650,00')[0]; ck('[p4-konto] „2 Wo.“ ist kein ganzer Monat', v.hinweise.includes('einMonat'), v); }
   ck('[p4-konto] Verdienstausfall ist kein Lohn', L('02.12.2026 Verdienstausfall Muster Versicherung +900,00')[0].art === 'unklar');
   ck('[p4-konto] Gegenprobe: Verdienstabrechnung bleibt Lohn', L('02.12.2026 X GmbH Verdienstabrechnung 12/2026 +900,00')[0].art === 'lohn');
   const rueck = L('02.12.2026 Huber Miete Dezember -650,00\n05.12.2026 Rücklastschrift Huber mangels Deckung Konto des Zahlungspflichtigen gesperrt Entgelt der Bank +650,00');
   ck('[p4-konto] Rücklastschrift mit langem Grundtext: zurückgebuchte Miete zählt nicht', !rueck.some((v) => v.art === 'miete') && rueck.some((v) => v.vermutung === 'vRueck'), rueck);
   const fremd = L('02.12.2026 Huber Miete Dezember -650,00\n05.12.2026 Rücklastschrift Stadtwerke Erdgas mangels Deckung +650,00');
   ck('[p4-konto] Gegenprobe: anderer Name wird nicht mit der Miete gepaart', fremd.some((v) => v.art === 'miete' && v.betrag === 650), fremd);
+  const kontor = L('02.12.2026 Huber Miete Dezember -650,00\n05.12.2026 Rücklastschrift Kontor GmbH +650,00');
+  ck('[p4-konto] Gegenprobe: Firma „Kontor“ ist kein Fülltext, die Miete zählt weiter', kontor.some((v) => v.art === 'miete' && v.betrag === 650), kontor);
   const mi = L('01.12.2026 Bäckerei Muster 4,20\n02.12.2026 Miete inkl. Nebenkosten Huber 650,00');
   ck('[p4-konto] „Miete inkl. Nebenkosten“ ohne Vorzeichen bleibt Miete', mi.some((v) => v.art === 'miete' && v.betrag === 650), mi);
   const teil = L('02.12.2026 Huber Miete Dezember -650,00\nKaltmiete 500,00 Nebenkosten 150,00');
@@ -52,6 +55,8 @@ for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa
   ck('[p4-konto] Gegenprobe: dieselbe Buchung mit wiederholtem Datum zählt nicht doppelt', teil3.filter((v) => v.art === 'miete').reduce((a, v) => a + v.betrag, 0) === 650, teil3);
   const saldo = L('02.12.2026 X GmbH Lohn Dezember 1.850,00 -312,40');
   ck('[p4-konto] Lohn neben negativem Saldo: Betrag der Buchung, weiter „bitte prüfen“', saldo.length === 1 && saldo[0].betrag === 1850 && saldo[0].art === 'unklar' && saldo[0].vermutung === 'betragPruefen', saldo);
+  const std = L('02.12.2026 X GmbH Lohn Dezember 40,00 Std 1.850,00 -312,40');
+  ck('[p4-konto] mehrere Beträge vor dem Saldo: der direkt davor', std[0].betrag === 1850 && std[0].art === 'unklar', std);
 }
 
 // ---------- Oberfläche ----------
@@ -90,8 +95,14 @@ for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa
   if (!s.w.Kontoauszug) { const e = s.d.createElement('script'); e.textContent = lies('src/kontoauszug.js') + ';window.Kontoauszug = Kontoauszug;'; s.d.body.appendChild(e); }
   await kto({ adults: 2, ek1Art: 'lohn', ek1Netto: 1800, ek2Art: 'rente', ek2Netto: 900 }, '30.12.2026 Rente Deutsche Rentenversicherung Dezember +900,00');
   ck('[p4-konto] Rente von Person 2 beim zweiten Einlesen wieder bei Person 2', pers() === '2', pers()); s.w.Kontoauszug.zuruecksetzen();
-  await kto({ adults: 2 }, '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Dezember +1.200,00');
-  ck('[p4-konto] zwei Löhne beim Paar: auf beide Personen vorbelegt, nichts angehakt', pers() === '1,2' && ![...s.d.querySelectorAll('#ka [data-ka-an]')].some((e) => e.checked), pers());
+  const paar = async (name, state, text, soll) => { await kto(Object.assign({ adults: 2 }, state), text); ck('[p4-konto] Paar: ' + name, pers() === soll && ![...s.d.querySelectorAll('#ka [data-ka-an]')].some((e) => e.checked), pers()); s.w.Kontoauszug.zuruecksetzen(); };
+  const lohn2 = '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Dezember +300,00';
+  await paar('Check leer, nichts geraten', {}, lohn2, '1,1');
+  await paar('Person 2 ohne Einkommen, Gehalt und Minijob bleiben bei Person 1', { ek1Art: 'lohn', ek1Netto: 2150, ek2Art: 'ohne' }, lohn2, '1,1');
+  await paar('Lohn nur bei Person 2: beide dorthin', { ek1Art: 'rente', ek1Netto: 900, ek2Art: 'lohn', ek2Netto: 2150 }, lohn2, '2,2');
+  await paar('Lohn bei beiden: nach dem Betrag', { ek1Art: 'lohn', ek1Netto: 300, ek2Art: 'lohn', ek2Netto: 1850 }, lohn2, '2,1');
+  await paar('Weihnachtsgeld wird nicht auf Person 2 verteilt', { ek1Art: 'lohn', ek1Netto: 1850, ek2Art: 'lohn', ek2Netto: 900 }, '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Weihnachtsgeld +900,00', '1,1');
+  await kto({ adults: 2 }, lohn2);
   const sel = s.d.querySelector('#ka [data-ka-art]'); sel.value = 'rente'; sel.dispatchEvent(new s.w.Event('change')); await K.warte(10);
   ck('[p4-konto] andere Art gewählt: kein Haken ohne Zutun', !s.d.querySelector('#ka [data-ka-an="0"]').checked); s.w.Kontoauszug.zuruecksetzen();
   await kto({ adults: 1, ek1Art: 'lohn', ek1Netto: 1800 }, '30.12.2026 X GmbH Gehalt Dezember +1.850,00');

@@ -6728,6 +6728,7 @@
         return id;
       },
       oeffnen: function (id) { vgOeffnen(id); },
+      nameVon: function (id) { var v = tresor.liste().filter(function (x) { return x.id === id; })[0]; return v ? v.name : ''; }, // gespeicherter Name, z. B. „Name (2)“
       beratung: function () { return !!beratung; }, // Beratungsmodus: Kasten heißt „Von Ratsuchenden bekommen“ (2-W1)
       teilSichtbar: kwTeilSichtbar,
       importAus: function () { return !!rsAnsicht; }, // Ansicht für Ratsuchende: kein Empfang („Öffnen mit“ meldet es kurz)

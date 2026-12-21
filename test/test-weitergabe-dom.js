@@ -154,9 +154,9 @@ const dateiWaehlen = (w, input, text) => { Object.defineProperty(input, 'files',
   const liste = JSON.parse(store['lotse.vorgaenge']).klar.liste, neu = liste[liste.length - 1];
   check('Blatt als Daten im neuen Vorgang (lotse.klient-blatt)', !!neu.daten['lotse.klient-blatt'] && JSON.parse(neu.daten['lotse.klient-blatt']).abschnitte.length >= 1);
   // Dieselbe Datei noch einmal: zweiter Vorgang mit eindeutigem Namen „… (2)“, der erste bleibt [p4-ordner]
-  { const okAlt = $2('kwImpOk'); dateiWaehlen(w2, $2('kwDateiEin'), dateiOhne); await bis(() => $2('kwImpTeile') && $2('kwImpSpeichern')); $2('kwImpName').value = neu.name || 'Doppelt'; const namen = () => JSON.parse(store['lotse.vorgaenge']).klar.liste.map((v) => v.name);
+  { dateiWaehlen(w2, $2('kwDateiEin'), dateiOhne); await bis(() => $2('kwImpTeile') && $2('kwImpSpeichern')); $2('kwImpName').value = neu.name || 'Doppelt'; const namen = () => JSON.parse(store['lotse.vorgaenge']).klar.liste.map((v) => v.name);
     const davor = namen().length; if (!neu.name) check('Vorbedingung: Name da', false); $2('kwImpSpeichern').click(); await bis(() => namen().length > davor);
-    check('[p4-ordner] zweimal empfangen: kein doppelter Name', namen().length === davor + 1 && namen().filter((x) => x === neu.name).length === 1 && namen().includes(neu.name + ' (2)'), namen()); void okAlt; }
+    check('[p4-ordner] zweimal empfangen: kein doppelter Name', namen().length === davor + 1 && namen().filter((x) => x === neu.name).length === 1 && namen().includes(neu.name + ' (2)'), namen()); check('[p4-ordner] Meldung nennt den gespeicherten Namen', await bis(() => $2('kwImpOk')) && $2('kwImpOk').textContent.includes(neu.name + ' (2)'), $2('kwImpOk') && $2('kwImpOk').textContent); }
   // Öffnen → Mein Ordner zeigt „Von deiner Beratung“
   $2('kwImpOeffnen').click();
   d2.querySelector('#appnav [data-ansicht="ordner"]').click();

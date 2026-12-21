@@ -196,7 +196,7 @@ var Kontoauszug = (function () {
     // mehrere Beträge (Saldo-Spalte, Brutto/Netto, Teilbeträge): der einzige mit Vorzeichen oder S/H, immer mit Hinweis; sonst offen
     var mit = l.filter(function (x) { return x.richtung; }), gleich = l.every(function (x) { return x.wert === l[0].wert; });
     var w = mit.length === 1 ? mit[0] : l[0];
-    if (!gleich) { w.pruef = w.mehr = true; if (w !== l[0]) w.erster = l[0].wert; if (mit.length !== 1) w.offen = true; }
+    if (!gleich) { w.pruef = w.mehr = true; if (l.indexOf(w) > 0) w.erster = l[l.indexOf(w) - 1].wert; /* Betrag direkt vor dem Saldo */ if (mit.length !== 1) w.offen = true; }
     return w;
   }
   // Tabellen mit Kopfzeile (CSV aus dem Online-Banking, getrennt mit ; oder Tab): Es zählt nur die Spalte „Betrag“/„Umsatz“, nie der Saldo
@@ -260,8 +260,6 @@ var Kontoauszug = (function () {
     // zwei Monatszahlen vor einem Jahr: 1-2/2026, 01 bis 03/2026, 11 u. 12/2026, 11.+12.2026, 11 12/2026
     if (/(?:^|[^\d])(?:0?[1-9]|1[0-2])\.?\s*(?:[-+&\/,]|u\.?|und|bis|\s)\s*(?:0?[1-9]|1[0-2])\.?\s?[\/.\-]?\s?(?:20\d\d|2\d)(?!\d)/.test(o)) return 'nein';
     var alle = {}, sicher = false;
-    // „Miete Dezember Huber“: ausgeschriebene Monate, die kein Vorname sind, gelten auch vor einem Namen als Monat ([p4-konto])
-    if (new RegExp('(?:^|[^a-z])' + NEBEN + '[\\s:,.\\-\\/]*(?:januar|februar|september|oktober|november|dezember)(?![a-z])').test(o)) sicher = true;
     MONATE.forEach(function (n, i) {
       var re = new RegExp('(?:^|[^a-z])(?:' + n + ')(?:uar|ruar|z|il|i|y|e|ust|t|tember|ober|ember)?(?![a-z])', 'g'), x;
       while ((x = re.exec(o))) {
@@ -405,7 +403,7 @@ var Kontoauszug = (function () {
 
   // Welche Zahlung wurde zurückgebucht? (Runde 8) Gleicher Zahler vor allem anderen, dann die letzte Zahlung vor der Rückbuchung. Nennt die
   // Rückbuchung einen anderen Namen oder passen mehrere Zahler, wird nichts gepaart (die Rückbuchung bleibt als „unklar“ stehen).
-  var RUECK_FUELL = /^(ruecklastschrift|rueckbuchung|rueckbelastung|storno\w*|stornierung|lastschriftrueckgabe|rueckgabe|zurueck|zurueckgebucht|retoure|mangels|mangelnde\w*|deckung|widerspruch|grund|gebuehr|entgelt|wegen|konto|nicht|sonstige|gruende|zahler|keine|kein|konto\w*|kto|unbekannt|erloschen|gesperrt|aufgeloest|falsch|angabe\w*|ungueltig|fehlt|vorhanden|einreich\w*|zahlungspflichtig\w*|schuldner\w*|kunde\w*|bank\w*|institut\w*|abbuchung|belastung|betrag|mit|durch|des|dem|wurde|ist|sepa\w*|gmbh|mbh|ohg|und|co|ag|eg|kg|ev|gbr|deutsche|stadt)$/;
+  var RUECK_FUELL = /^(ruecklastschrift|rueckbuchung|rueckbelastung|storno\w*|stornierung|lastschriftrueckgabe|rueckgabe|zurueck|zurueckgebucht|retoure|mangels|mangelnde\w*|deckung|widerspruch|grund|gebuehr|entgelt|wegen|konto|nicht|sonstige|gruende|zahler|keine|kein|konto|kontos|kto|unbekannt|erloschen|gesperrt|aufgeloest|falsch|angabe\w*|ungueltig|fehlt|vorhanden|einreich\w*|zahlungspflichtig\w*|schuldner\w*|kunde|kunden|bank|institut|instituts|abbuchung|belastung|betrag|mit|durch|des|dem|wurde|ist|sepa\w*|gmbh|mbh|ohg|und|co|ag|eg|kg|ev|gbr|deutsche|stadt)$/;
   function namenIn(text) { return klein(maskieren(text)).replace(/[^a-z ]/g, ' ').split(/\s+/).filter(function (x) { return x.length >= 3 && !FUELL.test(x) && !RUECK_FUELL.test(x); }); }
   function tagZahl(d) { return d ? d.j * 10000 + d.m * 100 + d.t : 0; }
   function rueckPaar(b, l) {
@@ -471,7 +469,7 @@ var Kontoauszug = (function () {
       b = betragIn(roh);
       // Teilbetrag („Kaltmiete 500,00 NK 150,00“, „Lohn Brutto 2.600,00“) unter einer Buchung mit sicherem Betrag (Vorzeichen, S/H): Text, keine eigene
       // Buchung. Ist das nicht sicher, bleibt die Zeile eine eigene Buchung, aber offen. Wörter wie „Gutschrift“ beginnen immer eine neue Buchung.
-      var eigen = b ? datumIn(roh) : null, teil = b && TEILBETRAG.test(k) && !(eigen && /\bmiete\b[^\d]{0,20}\b(?:inkl|incl|einschl|mit|und|u\.|\+)[^\d]{0,6}(?:nebenkosten|betriebskosten|nk\b|heiz)|warmmiete|gesamtmiete/.test(k) && !/kaltmiete|grundmiete/.test(k)), neuB = b && (EIN_HINWEIS.test(k) || AUS_HINWEIS.test(k) || betraege(roh).some(function (x) { return x.richtung; }));
+      var eigen = b ? datumIn(roh) : null, teil = b && TEILBETRAG.test(k) && !(eigen && !/\bdavon\b/.test(k) && /\bmiete\b[^\d]{0,20}\b(?:inkl|incl|einschl|mit|und|u\.|\+)[^\d]{0,6}(?:nebenkosten|betriebskosten|nk\b|heiz)|warmmiete|gesamtmiete/.test(k) && !/kaltmiete|grundmiete/.test(k)), neuB = b && (EIN_HINWEIS.test(k) || AUS_HINWEIS.test(k) || betraege(roh).some(function (x) { return x.richtung; }));
       if (teil && !neuB && akt && akt.vz && rest > 0 && (!eigen || (akt.datum && tagZahl(eigen) === tagZahl(akt.datum)))) { akt.pruef = true; akt.teile.push(roh); rest--; return; }
       if (b) {
         var ohne = (roh.slice(0, b.start) + ' ' + roh.slice(b.ende)).replace(/\s+/g, ' ').trim();
@@ -754,19 +752,19 @@ var Kontoauszug = (function () {
     personVorbelegen(ergebnis, ctx && ctx.state ? ctx.state() : null);
     render(true);
   }
-  // Paar: Für wen? Steht dieses Einkommen im Check schon nur bei Person 2, gehört die Zeile dorthin (zweites Einlesen trug die Rente von Person 2
-  // sonst auch bei Person 1 ein). Zwei Zeilen derselben Art: die zweite bei Person 2, sonst zählte SoLo beide Löhne bei Person 1 zusammen.
-  // Nur Vorbelegung im Auswahlfeld, übernommen wird erst mit Haken. Test [p4-konto]
+  // Paar: Für wen? Nur nach dem Check, nie geraten: Steht diese Art dort nur bei Person 2, gehören die Zeilen dorthin (ein zweites Einlesen trug
+  // die Rente von Person 2 sonst auch bei Person 1 ein). Steht sie bei beiden und gibt es genau zwei Zeilen ohne Sonderzahlung, entscheidet der
+  // näher liegende Betrag. Sonst bleibt es bei Person 1 (Gehalt und Minijob können von einer Person sein). Test [p4-konto]
   function personVorbelegen(liste, s) {
     if (!s || Number(s.adults) !== 2) return;
     EINKOMMEN.forEach(function (a) {
       var l = liste.filter(function (z) { return z.art === a; }), hat = function (p) { return s['ek' + p + 'Art'] === a || s['ek' + p + 'bArt'] === a; };
-      if (!l.length) return;
-      if (l.length === 1) { if (hat(2) && !hat(1)) l[0].person = 2; return; }
-      if (l.length !== 2) return;
+      if (!l.length || !hat(2)) return;
+      if (!hat(1)) { l.forEach(function (z) { z.person = 2; }); return; }
+      if (l.length !== 2 || l.some(function (z) { return z.v.hinweise.indexOf('sonder') >= 0; })) return;
       var w = function (p) { return Number(s['ek' + p + 'Art'] === a ? s['ek' + p + 'Netto'] : s['ek' + p + 'bBetrag']) || 0; }, d = function (i, p) { return Math.abs(l[i].betrag - w(p)); };
-      var tausch = hat(1) && hat(2) && d(0, 2) + d(1, 1) < d(0, 1) + d(1, 2);
-      l[tausch ? 0 : 1].person = 2;
+      if (!w(1) || !w(2)) return; // Betrag fehlt im Check: kein Vergleich möglich
+      l[d(0, 2) + d(1, 1) < d(0, 1) + d(1, 2) ? 0 : 1].person = 2;
     });
   }
   function bisherWert(z, s) {
