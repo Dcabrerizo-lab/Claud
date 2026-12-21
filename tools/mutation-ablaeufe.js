@@ -179,8 +179,8 @@ for (const e of fs.readdirSync(ROOT)) {
   fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true });
 }
 const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|vorgang-speichern|weitergabe|fri-wort-alt|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
-// Nachtests je Datei: „Datei“ oder „Datei Argument“ (Teil eines langen Tests); eigenes, längeres Zeitlimit
-const NACHTESTS = { 'erweiterungen/vorschau.js': ['test-runde9.js', 'test-runde9-bescheid.js 1', 'test-runde9-bescheid.js 2', 'test-pflege-r8.js', 'test-fehlerarten-bescheid.js', 'test-miet-frage.js', 'test-reife-pflege-1213.js'] };
+// Nachtests je Datei (kurze zuerst): „Datei“ oder „Datei Argument“ (Teil eines langen Tests); eigenes, längeres Zeitlimit
+const NACHTESTS = { 'erweiterungen/vorschau.js': ['test-reife-pflege-1213.js', 'test-miet-frage.js', 'test-fehlerarten-bescheid.js', 'test-pflege-r8.js', 'test-runde9-bescheid.js 1', 'test-runde9-bescheid.js 2', 'test-runde9.js'] };
 const NACH_ZEIT = Math.max(ZEIT, 1200 * 1000);
 const NUR_TESTS = process.env.MUT_TESTS ? new Set(process.env.MUT_TESTS.split(',').map((x) => x.trim())) : null;
 const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()

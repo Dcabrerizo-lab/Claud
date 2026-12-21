@@ -89,6 +89,9 @@ const gleich = wx('Begriff\n(1) Text 30 Euro', 'Anlage 1 (zu § 12 Absatz 1)\nWe
 assert.deepStrictEqual([gleich.befunde, gleich.neu, gleich.fehler], [[], [], []]);
 const anders = wx('Begriff\n(1) Text 40 Euro', 'Anlage 1 (zu § 12 Absatz 1)\nWert 362');
 assert.deepStrictEqual([anders.befunde.map(b => `${b.k}:${b.art}`), anders.neu], [['A:geaendert', 'B:geaendert'], []]);
+// Quelle gewechselt und die Ersatzquelle kennt die Norm nicht (aufgehoben): Befund „weg“, nicht nur „nicht abrufbar“
+const auf = w.vergleichen({}, { normen: { A: { hash: '1', quelle: 'ris', text: 'x' } } }, { ergebnis: { A: { gefunden: false, quelle: 'gii', fehler: 'HTTP 404' } } });
+assert.deepStrictEqual([auf.befunde.map(b => `${b.k}:${b.art}`), auf.fehler], [['A:weg'], []]);
 assert.deepStrictEqual([w.wortlaut('§ 31a\nRechtsfolgen'), w.wortlaut('Bedarfe für Unterkunft'), w.wortlaut('§ 5 gilt entsprechend')], ['Rechtsfolgen', 'BedarfefürUnterkunft', '§5giltentsprechend']);
 assert.deepStrictEqual(w.unterschied('a\nb\nc', 'a\nB\nc'), ['  a', '- b', '+ B', '  c']);
 
