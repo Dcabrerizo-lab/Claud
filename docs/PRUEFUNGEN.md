@@ -369,6 +369,7 @@ nicht abrufbar, nicht geprüft).
 **Lokal prüfen (auch die Gesetze, die nur auf gesetze-im-internet.de stehen):** in einer Claude-Sitzung mit Proxy
 `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=~/.ccr/ca-bundle.crt node tools/gesetze-waechter.js --pruefen` (etwa 5 bis 8 Minuten).
 Ohne `GW_OHNE_GII=1` werden alle Quellen gelesen. Ein Befund erscheint dann nur im Bericht (kein Issue).
+Fehlt ein Gesetz im Portal und kommt der Text ersatzweise von gesetze-im-internet.de (oder umgekehrt), wird der reine Wortlaut verglichen (seit 21.12.2026; vorher galt es still als „neu zitiert“, so geschehen beim SGB XII).
 
 ## Bildvergleich
 
@@ -680,6 +681,8 @@ Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026
 **Fest verankert (David 15.12.2026, nach Bedarf seit 19.12.2026):** Vollerhebung einmal im Monat automatisch (`mutation-voll-monat.yml`, am 1. bis 6. jedes Monats, je Tag eine Datei, höchstens 12 Teile gleichzeitig; seit 35 Tagen unveränderte Dateien werden übersprungen), vor jeder Version von Hand für alle Dateien, nach großen Umbauten einer Datei nur für diese. Überlebende werden Issue `pruefung-mutation-voll` (je Datei eins, Folgeläufe kommentieren) und werden blockweise nach Funktion abgearbeitet.
 
 **Abarbeitung der Vollerhebung 18./19.12.2026 (Issues #390–#393):** vier Modultests laden je eine Quelldatei allein (Sekunden statt Minuten): `test-kette-tresor-schutz.js` (vorgaenge.js), `test-kette-klient-modul.js`, `test-kette-fristen-modul.js`, `test-kette-weitergabe-modul.js`. Neue Überlebende dieser Dateien zuerst dort ergänzen, nicht über die ganze App. Gleichwertige Fehler mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json`.
+
+**Nachtests für vorschau.js (21.12.2026, Issue #409):** Die Tests der Prüfrunden 8 und 9, der Miet-Frage und der Bescheid-Fehlerarten bedienen genau dieses Modul, liefen im Mutationslauf aber nicht mit. Sie laufen jetzt als `NACHTESTS` (in `tools/mutation-ablaeufe.js`) erst dann, wenn kein Ablauf-Test den Fehler gemerkt hat (je bis zu 7 Minuten). Kommt ein neuer Test für ein Modul der Abläufe dazu: Name `test-kette-…` wählen oder dort eintragen.
 
 **Hängende Tests (19.12.2026):** `test/haenger.js` ist jedem Test vorgeschaltet (`tools/tests.js`, Mutationswerkzeuge). Endet ein Test, ohne ein Ergebnis zu melden, ist er rot; vorher galt er als grün, weil Node sich beim Warten auf ein nie kommendes Versprechen mit 0 beendet. Ein neuer Test muss deshalb am Ende ein Ergebnis ausgeben (z. B. „… bestanden“).
 

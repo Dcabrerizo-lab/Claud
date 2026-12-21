@@ -455,6 +455,10 @@ function fundstellenText(f, maxDateien = 15) {
   return zeilen.join(', ');
 }
 
+// Reiner Wortlaut ohne Kopf („§ 82“, „Anlage 1“) und Leerraum: So ist derselbe Text aus dem Portal und von gesetze-im-internet.de gleich
+// (gemessen 21.12.2026 an allen 144 Normen aus dem Portal: 142 gleich, die 2 übrigen – WoGG Anlage 1 und 3 – nur wegen „Anlage n“ in der Titelzeile)
+const wortlaut = t => String(t || '').replace(/^\s*(?:§§?|Art\.?|Artikel|Anlage)\s*\d*\s*[a-z]?(?=\s*(?:\n|\())/i, '').replace(/\s+/g, '');
+
 function vergleichen(liste, stand, abruf) {
   const befunde = [], neu = [], fehler = [], ausgelassen = [];
   const alteNormen = (stand && stand.normen) || {};
@@ -462,8 +466,10 @@ function vergleichen(liste, stand, abruf) {
     const alt = alteNormen[k];
     if (e.ausgelassen) { ausgelassen.push(k); continue; }
     if (e.fehler && e.gefunden !== false) { fehler.push({ k, text: e.fehler }); continue; }
-    // Texte aus verschiedenen Quellen sind nicht vergleichbar (andere Aufbereitung): wie neu zitiert behandeln
+    // Quelle gewechselt (andere Aufbereitung, der Hash passt nie): reinen Wortlaut vergleichen. Früher galten solche Normen still als „neu
+    // zitiert“; am 21.12.2026 fehlte das ganze SGB XII im Portal, eine Änderung wäre nicht gemeldet worden. Ohne gespeicherten Text: wie neu.
     const andereQuelle = alt && e.quelle && (alt.quelle || 'gii') !== e.quelle;
+    if (andereQuelle && alt.text && e.text) { if (wortlaut(alt.text) !== wortlaut(e.text)) befunde.push({ k, art: 'geaendert', e, alt }); continue; }
     if (!alt || !alt.hash || andereQuelle) { if (e.gefunden) neu.push(k); else fehler.push({ k, text: e.fehler }); continue; }
     if (e.gefunden === false) { befunde.push({ k, art: 'weg', e, alt }); continue; }
     if (e.hash !== alt.hash) befunde.push({ k, art: 'geaendert', e, alt });
@@ -552,4 +558,4 @@ async function main() {
 }
 
 if (require.main === module) main().catch(e => { console.error(e); process.exit(1); });
-module.exports = { sammeln, normalisieren, zipLesen, xmlAuswerten, risAuswerten, giiSeiteAuswerten, bySeiteAuswerten, unterschied, vergleichen, normSchluessel, hash, RIS };
+module.exports = { sammeln, normalisieren, zipLesen, xmlAuswerten, risAuswerten, giiSeiteAuswerten, bySeiteAuswerten, unterschied, vergleichen, wortlaut, normSchluessel, hash, RIS };
