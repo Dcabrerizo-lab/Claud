@@ -110,7 +110,7 @@ async function lauf() {
   { const bb = (zeilen, regel) => `${KOPF}Regelbedarf ${eu(regel || RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu((regel || RB) + 600)}\n` + zeilen;
     const C = { miete: 500, heizkosten: 100, ek1Art: 'ohne' };
     for (const profi of [false, true]) {
-      const n = profi ? 'Profi' : 'privat', zuWenig = (e) => (profi ? /zu wenig/.test(e) : /weicht/.test(e)) && !/bitte prüfen.*Zahlbetrag|Zahlbetrag.*bitte prüfen/.test(e.replace(/Unterkunft und Heizung[^.]*/, ''));
+      const n = profi ? 'Profi' : 'privat';
       for (const [name, z] of [['A1 Gesamtanspruch 30 € zu niedrig', `Gesamtanspruch ${eu(RB + 570)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 570 - 56.3)}`],
         ['A2 Gesamtanspruch genau um die Aufrechnung zu niedrig', `Gesamtanspruch ${eu(RB + 600 - 56.3)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 600 - 112.6)}`],
         ['A3 Zahlbetrag vor der Aufrechnung 30 € zu niedrig', `Zahlbetrag ${eu(RB + 570)}\nAufrechnung -56,30\nverbleibender Auszahlungsbetrag ${eu(RB + 570 - 56.3)}`]]) {
