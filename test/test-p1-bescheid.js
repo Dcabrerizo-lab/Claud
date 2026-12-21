@@ -115,7 +115,9 @@ async function lauf() {
         ['A2 Gesamtanspruch genau um die Aufrechnung zu niedrig', `Gesamtanspruch ${eu(RB + 600 - 56.3)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 600 - 112.6)}`],
         ['A3 Zahlbetrag vor der Aufrechnung 30 € zu niedrig', `Zahlbetrag ${eu(RB + 570)}\nAufrechnung -56,30\nverbleibender Auszahlungsbetrag ${eu(RB + 570 - 56.3)}`]]) {
         const a = await app(C, 'bs', bb(z), { profi }), e = a.erg();
-        ck(`[p1-aufr] ${n} ${name} → Aufrechnung nicht noch einmal abgezogen, Fehlbetrag wird gefunden`, !/stimmt mit der allgemeinen Rechnung überein|Alles passt/.test(e) && (profi ? /zu wenig/.test(e) && a.gruende().length > 0 : /weicht/.test(e)), e.slice(0, 300)); a.s.w.close();
+        // A2: Der Fehlbetrag ist genau so groß wie die Aufrechnung im Brief → Sicherheitsnetz [p1-netz]: „bitte prüfen“ ohne Grund, aber nie „passt“
+        const netzFall = /^A2/.test(name);
+        ck(`[p1-aufr] ${n} ${name} → Aufrechnung nicht noch einmal abgezogen, Fehlbetrag wird ${netzFall ? 'als „bitte prüfen“ ' : ''}gefunden`, !/stimmt mit der allgemeinen Rechnung überein|Alles passt/.test(e) && (netzFall ? /Der Unterschied entspricht/.test(e) && !a.gruende().length : profi ? /zu wenig/.test(e) && a.gruende().length > 0 : /weicht/.test(e)), e.slice(0, 300)); a.s.w.close();
       }
       const g = await app(C, 'bs', bb(`Gesamtanspruch ${eu(RB + 600)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 543.7)}`), { profi });
       ck(`[p1-aufr] Gegenprobe ${n}: richtiger Gesamtanspruch mit Aufrechnung → kein Fehlbetrag`, !/zu wenig|weicht dein/.test(g.erg()) && !g.gruende().length, g.erg().slice(0, 300)); g.s.w.close();
@@ -192,6 +194,35 @@ async function lauf() {
       ck(`[p1-direkt] ${profi ? 'Profi' : 'privat'}: Direktzahlung an Vermieter → kein „600 € zu wenig“, kein Grund`, !/zu wenig|weicht dein/.test(a.erg()) && !a.gruende().length, [a.erg().slice(0, 300), a.gruende()]); a.s.w.close();
       const b = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + bb(`abzüglich Direktzahlung an Vermieter 600,00\nAuszahlungsbetrag ${eu(RB - 100)}`, RB - 100) + '\n', { profi });
       ck(`[p1-direkt] Gegenprobe ${profi ? 'Profi' : 'privat'}: Regelbedarf 100 € zu niedrig → wird trotz Direktzahlung gefunden`, profi ? /zu wenig/.test(b.erg()) && b.gruende().length > 0 : /weicht/.test(b.erg()), b.erg().slice(0, 300)); b.s.w.close();
+    } }
+  // ---------- Nachprüfung PR #420: Direktzahlung in allen Schreibweisen (D3/D7), hohe Aufrechnung von Hand (P8), Sicherheitsnetz für die ganze Fehlerart ----------
+  { const G = `Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\n`;
+    for (const z of [`Miete direkt an Vermieter 600,00\nAuszahlungsbetrag ${eu(RB)}`, `Überweisung der Miete an den Vermieter 600,00\nAuszahlung an Sie ${eu(RB)}`, `davon Zahlung der Miete an Vermieter 600,00\nZahlbetrag an Sie ${eu(RB)}`, `Direktzahlung an Vermieter 500,00\nDirektzahlung an Energieversorger 100,00\nAuszahlungsbetrag ${eu(RB)}`, `Zahlung an Stadtwerke (Abschlag Heizung) 100,00\nAuszahlungsbetrag ${eu(RB + 500)}`]) {
+      const f = lj(G + z); ck(`[p1-direkt] Lesen „${z.split('\n')[0]}“ → Anspruch 1.163 €, Direktzahlung erkannt`, f.felder['bs-b-zahl'] === RB + 600 && f.direkt > 0, [f.felder['bs-b-zahl'], f.direkt]);
+    }
+    for (const profi of [false, true]) for (const z of [`Miete direkt an Vermieter 600,00\nAuszahlungsbetrag ${eu(RB)}`, `davon Zahlung der Miete an Vermieter 600,00\nZahlbetrag an Sie ${eu(RB)}`]) {
+      const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + G + z + '\n', { profi });
+      ck(`[p1-direkt] ${profi ? 'Profi' : 'privat'} „${z.split('\n')[0]}“: kein „zu wenig“, kein Grund, Hinweis „geht direkt an andere“`, !/zu wenig|weicht dein/.test(a.erg()) && !a.gruende().length && /Ein Teil \(600,00 €\) geht direkt an andere/.test(a.erg()), [a.erg().slice(0, 300), a.gruende()]); a.s.w.close();
+    }
+    for (const profi of [false, true]) {
+      const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + G + `Aufrechnung 200,00\nAuszahlungsbetrag ${eu(RB + 400)}\n`, { profi }); a.tipp('bs-b-zahl', String(RB + 400));
+      ck(`[p1-aufr] ${profi ? 'Profi' : 'privat'} hohe Aufrechnung, Auszahlung von Hand eingetragen → nie ein Grund, nie „zu wenig“`, !a.gruende().length && !/zu wenig|weicht dein/.test(a.erg()), [a.erg().slice(0, 300), a.gruende()]); a.s.w.close();
+    }
+    const sa = await app({ gebJahr: 1950, miete: 500, heizkosten: 100, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 700 }, 'ga', SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Regelbedarf 563,00\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf 1.163,00\nanzurechnendes Einkommen 700,00\nAufrechnung -200,00\nAuszahlungsbetrag 263,00\n', {});
+    ck('[p1-aufr] Sozialamt: Hinweis zur hohen Aufrechnung ohne 30-%-Grenze', /Aufrechnung von 200,00 € im Monat\. Das ist ein hoher Betrag/.test(sa.erg()) && !/30 %/.test(sa.erg()), sa.erg().slice(0, 300)); sa.s.w.close();
+    // Sicherheitsnetz: Schreibweisen, die kein Muster kennt – der Fehlbetrag entspricht einer Zeile im Brief → nie ein Grund
+    const UNBEKANNT = [['Pfändung', 120], ['Erstattungsanspruch Krankenkasse', 75], ['Abschlag Abfall direkt', 40], ['Abtretung an Inkasso', 90], ['Weiterleitung Kita-Beitrag', 35], ['Vorschuss-Verrechnung', 60], ['abgeführt an Beitragsservice', 18.36], ['Unterhaltspfändung', 150]];
+    for (const profi of [false, true]) {
+      for (const [w, x] of UNBEKANNT) {
+        const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + G + `${w} ${eu(x)}\nAuszahlungsbetrag ${eu(r2(RB + 600 - x))}\n`, { profi });
+        ck(`[p1-netz] ${profi ? 'Profi' : 'privat'} „${w} ${eu(x)}“: Unterschied = Betrag im Brief → kein Grund, „bitte prüfen“`, !a.gruende().length && !/Vermutlich/.test(a.erg()) && /Der Unterschied entspricht einem Betrag im Bescheid/.test(a.erg()), [a.erg().slice(0, 300), a.gruende()]); a.s.w.close();
+      }
+      const zwei = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + G + `Pfändung 120,00\nAbtretung an Inkasso 90,00\nAuszahlungsbetrag ${eu(RB + 390)}\n`, { profi });
+      ck(`[p1-netz] ${profi ? 'Profi' : 'privat'}: Summe zweier Zeilen = Unterschied → kein Grund`, !zwei.gruende().length && /Der Unterschied entspricht/.test(zwei.erg()), zwei.gruende()); zwei.s.w.close();
+      const gp = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + G + `Pfändung 120,00\nAuszahlungsbetrag ${eu(RB + 523)}\n`, { profi });
+      ck(`[p1-netz] Gegenprobe ${profi ? 'Profi' : 'privat'}: Fehlbetrag 77 € ohne passende Zeile → bleibt „zu wenig“${profi ? ' mit Grund' : ''}`, profi ? /zu wenig/.test(gp.erg()) && gp.gruende().length > 0 : /weicht/.test(gp.erg()) && !/Der Unterschied entspricht/.test(gp.erg()), [gp.erg().slice(0, 300), gp.gruende()]); gp.s.w.close();
+      const sn = await app({ gebJahr: 1950, miete: 500, heizkosten: 100, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 700 }, 'ga', SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Regelbedarf 563,00\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf 1.163,00\nanzurechnendes Einkommen 700,00\nPfändung 120,00\nAuszahlungsbetrag 343,00\n', { profi });
+      ck(`[p1-netz] Sozialamt ${profi ? 'Profi' : 'privat'}: Unterschied = Zeile „Pfändung“ → kein Grund`, !sn.gruende().length && /Der Unterschied entspricht/.test(sn.erg()), [sn.erg().slice(0, 300), sn.gruende()]); sn.s.w.close();
     } }
   // ---------- Nachprüfung PR #420: „Unterkunft“ nur mit genau einem Betrag (N-E1) ----------
   { const z = (t) => lj(`Regelbedarf ${eu(RB)}\n` + t).felder;

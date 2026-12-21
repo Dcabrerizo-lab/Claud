@@ -375,5 +375,8 @@
   "pb.fri.ersetzt": "The deadline saved earlier for this decision has been replaced.",
   "pb.frage.aufr": "The decision lists an offset (Aufrechnung). Is the payment amount entered the amount after the offset? Then it is lower than the entitlement. A counselling service can check this.",
   "pb.frage.wgae": "Has the allowance for single parents been deducted from the income? The decision matches a calculation without it exactly. A counselling service can check this.",
-  "pb.aufr.hoch": "The decision lists an offset (Aufrechnung) of {wert} per month. That is more than usual (usually at most 30 % of the standard rate). Please check this with a counselling service. Enter the payment amount before the offset above."
+  "pb.aufr.hoch": "The decision lists an offset (Aufrechnung) of {wert} per month. That is more than usual (usually at most 30 % of the standard rate). Please check this with a counselling service. Enter the payment amount before the offset above.",
+  "pb.frage.netz": "The difference matches an amount in the decision (for example a deduction or a payment to others). Please check.",
+  "pb.direkt": "Part of it ({wert}) goes directly to others, for example to the landlord. Less arrives in the account.",
+  "pb.aufr.hochSa": "The decision lists an offset (Aufrechnung) of {wert} per month. That is a high amount. Please check this with a counselling service. Enter the payment amount before the offset above."
 }

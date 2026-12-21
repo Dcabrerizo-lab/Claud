@@ -289,5 +289,8 @@
   "pb.fri.ersetzt": "Die alte Frist zu diesem Bescheid ist ersetzt.",
   "pb.frage.aufr": "Im Bescheid steht eine Aufrechnung. Ist die Aufrechnung im Zahlbetrag oben schon abgezogen? Dann ist er kleiner als der Anspruch. Eine Beratungsstelle kann das prüfen.",
   "pb.frage.wgae": "Ist beim Einkommen der Freibetrag für Alleinerziehende abgezogen? Der Bescheid passt genau zu einer Rechnung ohne diesen Freibetrag. Eine Beratungsstelle kann das prüfen.",
-  "pb.aufr.hoch": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist mehr als sonst. Meistens sind es höchstens 30 % vom Regelbedarf. Bitte mit einer Beratung prüfen. Oben den Zahlbetrag vor der Aufrechnung eintragen."
+  "pb.aufr.hoch": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist mehr als sonst. Meistens sind es höchstens 30 % vom Regelbedarf. Bitte mit einer Beratung prüfen. Oben den Zahlbetrag vor der Aufrechnung eintragen.",
+  "pb.frage.netz": "Der Unterschied ist so groß wie ein Betrag im Bescheid. Das kann ein Abzug sein. Oder Geld, das an andere geht. Bitte prüfen.",
+  "pb.direkt": "Ein Teil ({wert}) geht direkt an andere. Zum Beispiel an den Vermieter. Auf dem Konto kommt weniger an.",
+  "pb.aufr.hochSa": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist viel. Bitte mit einer Beratung prüfen. Oben den Zahlbetrag vor der Aufrechnung eintragen."
 }

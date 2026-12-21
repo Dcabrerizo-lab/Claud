@@ -375,5 +375,8 @@
   "pb.fri.ersetzt": "Termin zapamiętany wcześniej dla tej decyzji został zastąpiony.",
   "pb.frage.aufr": "W decyzji jest potrącenie (Aufrechnung). Czy wpisana kwota wypłaty to kwota po potrąceniu? Wtedy jest niższa niż świadczenie. Może to sprawdzić poradnia.",
   "pb.frage.wgae": "Czy od dochodu odliczono kwotę wolną dla samotnie wychowujących? Decyzja dokładnie pasuje do wyliczenia bez niej. Może to sprawdzić poradnia.",
-  "pb.aufr.hoch": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (zwykle najwyżej 30 % stawki podstawowej). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem."
+  "pb.aufr.hoch": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (zwykle najwyżej 30 % stawki podstawowej). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
+  "pb.frage.netz": "Różnica odpowiada kwocie w decyzji (np. potrąceniu lub płatności na rzecz innych). Warto to sprawdzić.",
+  "pb.direkt": "Część ({wert}) trafia bezpośrednio do innych, np. do wynajmującego. Na konto wpływa mniej.",
+  "pb.aufr.hochSa": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To wysoka kwota. Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem."
 }

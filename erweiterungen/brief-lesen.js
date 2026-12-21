@@ -482,7 +482,7 @@ const BriefLesen = (function () {
       'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b|^Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'bs-b-eink': [[/(?:anzurechnende|zu berücksichtigende)[sn]? (Gesamt)?einkommen|Einkommen (gesamt|insgesamt)\b/i], { ohne: [/Kindergeld/i] }],
       'bs-b-kg': [[/Kindergeld/i]],
-      'bs-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|Leistungsanspruch|monatliche[rn]? Gesamtbetrag/i]],
+      'bs-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Auszahlung an Sie|Gesamtanspruch|Leistungsanspruch|monatliche[rn]? Gesamtbetrag/i]],
       'bs-heiz': [[/Heizkosten|Heizung\b/i], { ohne: [/Unterkunft und Heizung/i, /\bund Heizung\b/i, /zuzüglich|zzgl|insgesamt/i, /(?:inkl\.?|inklusive|einschließlich|einschl\.)\s+(?:der\s+)?Heiz/i, GRENZE, ANDERS], vor: [[/^(?:anerkannte|berücksichtigte)\S* Heizkosten\b/i], [/^Heizkosten\b/i]] }] // auch verlesen „Untcrkunft und Heizung“ (Generator-Testsatz)
     },
     sa: {
@@ -1096,16 +1096,24 @@ const BriefLesen = (function () {
     // nicht den Anspruch. Ohne Obergrenze. Anspruch = Auszahlung + Direktzahlung, wenn Gesamtbedarf − Einkommen das bestätigt; sonst steht der Zahlbetrag
     // unter der Zeile nicht sicher für den Anspruch: leer und nachfragen. Keine Aussage zur Direktzahlung selbst.
     if ((out.art === 'jc' || out.art === 'sa') && !opt.foto) {
-      const zid = (out.art === 'jc' ? 'bs' : 'ga') + '-b-zahl', di = zz.findIndex((l) => /^(?:(?:abzüglich|abzgl\.?)\s+)?(?:Direktzahlung|(?:direkte\s+)?Zahlung\b[^\n]*\b(?:Vermieter\w*|Energieversorger\w*|Stromanbieter\w*|Stadtwerke|Dritte\w*|Gasversorger\w*))/i.test(l) && zeilenBetraege(l).length);
+      // Alle Schreibweisen: „Direktzahlung …“, „(Miete) direkt an (den) Vermieter“, „(davon) Zahlung/Überweisung (der Miete) an …“, „überwiesen an …“ (Prüfung PR #420,
+      // D3/D7). Mehrere Zeilen zählen zusammen. Darlehen (einmalige Bedarfe) nicht.
+      const DIREKT = /^(?:(?:abzüglich|abzgl\.?|davon)\s+)?(?:Direktzahlung|(?:[^\n]*[^A-Za-zÄÖÜäöüß])?(?:direkt|Zahlung|Überweisung|überwiesen)(?![A-Za-zÄÖÜäöüß])[^\n]*\ban\s+(?:den\s+|die\s+|das\s+|Ihren?\s+)?(?:Vermieter\w*|Energieversorger\w*|Stromanbieter\w*|Stadtwerke|Dritte\w*|Gasversorger\w*))/i;
+      const zid = (out.art === 'jc' ? 'bs' : 'ga') + '-b-zahl', dl = zz.map((l, i) => i).filter((i) => DIREKT.test(zz[i]) && !/Darlehen|an Sie\b/i.test(zz[i]) && zeilenBetraege(zz[i]).length), di = dl.length ? dl[0] : -1;
       if (di >= 0) {
-        const D = Math.abs(gesamt(zeilenBetraege(zz[di]), vorn)), zi = zeile[zid], Z = out.felder[zid], spaet = Z != null && zi != null && (zi > di || /Auszahl/i.test(zz[zi] || ''));
+        const D = rund2(dl.reduce((x, i) => x + Math.abs(gesamt(zeilenBetraege(zz[i]), vorn)), 0)), zi = zeile[zid], Z = out.felder[zid], spaet = Z != null && zi != null && (zi > di || /Auszahl|an Sie\b/i.test(zz[zi] || ''));
         const gesI = nachI(zz, [/Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe/i], { ohne: [/Eltern/i] }), einI = nachI(zz, [/zu berücksichtigende[sn]? Gesamteinkommen|Einkommen (?:gesamt|insgesamt)|anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen/i]);
         const gesW = gesI && gesI.w != null && !gesI.n ? gesI.w : null, einW = !einI && !/Einkommen/i.test(satz) ? 0 : einI && einI.w != null && !einI.n ? einI.w : null, soll = gesW != null && einW != null ? rund2(Math.max(0, gesW - einW)) : null;
         if (D > 0 && spaet) {
-          if (soll != null && Math.abs(soll - (Z + D)) <= 0.03 && Math.abs(soll - Z) > 0.03) { abl(out, zid, Z, '+', D, 'Auszahlung', 'Direktzahlung'); delete zeile[zid]; }
+          if (soll != null && Math.abs(soll - (Z + D)) <= 0.03 && Math.abs(soll - Z) > 0.03) { abl(out, zid, Z, '+', D, 'Auszahlung', 'Direktzahlung'); delete zeile[zid]; out.direkt = D; }
           else if (!(soll != null && Math.abs(soll - Z) <= 0.03)) { delete out.felder[zid]; delete zeile[zid]; if (out.unsicher.indexOf(zid) < 0) out.unsicher.push(zid); }
         }
       }
+      // Sicherheitsnetz (Prüfung PR #420, Test [p1-netz]): weitere Beträge des Briefs, die keine bekannte Bedarfs-, Einkommens- oder Zahlbetragszeile sind
+      // (Abzüge, Zahlungen an andere in Schreibweisen, die SoLo nicht kennt). Erklärt einer davon (oder zwei zusammen) einen Fehlbetrag beim Zahlbetrag,
+      // gibt die Prüfung keinen Grund, nur „bitte prüfen“ (vorschau.js netz)
+      out.weitere = zz.filter((l) => !/Regelbedarf|Regelsatz|Regelleistung|Mehrbedarf|Unterkunft|Heiz|Grundmiete|Kaltmiete|Nebenkosten|Betriebskosten|Bedarf|Einkommen|Kindergeld|Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|Leistungsanspruch|Gesamtbetrag|Sofortzuschlag|Rente|Lohn|Gehalt|Freibetrag/i.test(l))
+        .map((l) => zeilenBetraege(l)).filter((b) => b.length).map((b) => Math.abs(gesamt(b, vorn))).filter((x) => x > 0 && x < 10000).slice(0, 20);
     }
     if ((out.art === 'jc' || out.art === 'sa') && !opt.foto) {
       // Nur der Betrag im Monat: Zeilen mit Gesamtforderung, Forderung, Restbetrag oder „insgesamt“ sind keine monatliche Aufrechnung (Prüfung PR #420, E2,
