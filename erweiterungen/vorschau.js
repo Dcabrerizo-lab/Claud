@@ -915,7 +915,9 @@
     // Wert des Gutachtens auf den Text-Karten immer frisch, auch ohne eigene Einschätzung
     for (const z of $('pf-wid-liste').children) if (z.dataset.typ) { z.dataset.ist = eingetragen ? textKarteIst(z.dataset.typ, z.dataset.id, g) : OHNE_WERT; z.querySelector('.pw-ist').textContent = 'Im Gutachten: ' + z.dataset.ist; }
     // Text der Karten aktualisieren (Gutachten-Wert kann sich geändert haben)
-    pfWidAuf();
+    pfWidAuf(); pfKartenIst(g);
+  }
+  function pfKartenIst(g) {
     for (const z of $('pf-wid-liste').children) { if (z.dataset.typ) continue; const k = P.kriterium(z.dataset.id), el = z.querySelector('.pw-ist'); if (k && el) { const gu = g.stufen[k.id]; el.textContent = 'Im Gutachten: ' + (gu == null ? 'nicht eingetragen' : `„${P.SKALA[k.s].kurz[gu]}“ (${P.SKALA[k.s].stufen[gu]})`); } }
   }
   let pwn = 0;
@@ -932,15 +934,19 @@
     liste.append(zeile);
   }
   // Eine Karte: Bewertung (bei „selbst hinzufügen“ wählbar), wie es tatsächlich ist, Beschreibung aus dem Alltag, Haken „aufnehmen“
-  function fuegeWiderspruchHinzu(id, soll, auto) {
+  // laden (gespeicherter Fall, pfLaden): Karte genau so wieder aufbauen, auch wenn es die Bewertung schon gibt (sonst ginge ihr Text verloren).
+  // Bewertung mit festem Titel: automatische Karten und solche, die in der Auswahl nicht vorkommen (4.13, Sonde) – nie steht dafür die erste
+  // Bewertung der Auswahl da (Fehlerart „erfundener Grund“, Prüfung PR #421, Funde 1 und 3, Test [pf-karten])
+  function fuegeWiderspruchHinzu(id, soll, auto, laden) {
     const liste = $('pf-wid-liste');
-    if (id && liste.querySelector(`[data-id="${id}"]`)) return;
+    if (id && !laden && liste.querySelector(`[data-id="${id}"]`)) return;
+    const fest = !!id && (auto || !!(laden && laden.fest) || P.kriterium(id).s === 'sonde');
     const n = ++pwn;
     const zeile = h('div', { class: 'opt pw', 'data-id': id || '', 'data-auto': auto ? '1' : '', 'data-eigen': auto && soll != null ? String(soll) : null });
     const sollSel = h('select', { id: `pw-s-${n}` });
     const fuellen = (kid, wert) => { const k = P.kriterium(kid); sollSel.replaceChildren(...P.SKALA[k.s].kurz.map((s, i) => h('option', { value: i, text: `${s.charAt(0).toUpperCase() + s.slice(1)} (${P.SKALA[k.s].stufen[i]})`, selected: wert != null && i === wert }))); };
     let kopf;
-    if (auto && id) {
+    if (fest) {
       const k = P.kriterium(id);
       kopf = h('div', {}, h('strong', { text: `${k.id} ${k.leicht}` }), h('p', { class: 'small pw-ist' }));
       fuellen(id, soll);
@@ -953,10 +959,10 @@
     const mit = h('input', { type: 'checkbox', id: `pw-m-${n}`, class: 'pw-mit', checked: true });
     const alltag = h('textarea', { id: `pw-a-${n}`, rows: '3', placeholder: 'z. B. „Sie kann nicht allein in die Dusche steigen und braucht jedes Mal Hilfe beim Abtrocknen.“' });
     zeile.append(...[kopf,
-      h('label', { for: `pw-s-${n}`, text: auto ? 'Deine Einschätzung: so ist es wirklich' : 'So ist es wirklich' }), sollSel,
+      h('label', { for: `pw-s-${n}`, text: auto || (laden && laden.fest) ? 'Deine Einschätzung: so ist es wirklich' : 'So ist es wirklich' }), sollSel,
       h('label', { for: `pw-a-${n}`, text: 'Wie ist es im Alltag wirklich? (in eigenen Worten)' }), alltag,
       h('label', { class: 'check' }, mit, h('span', { class: 'pw-mit-t', text: pfAufnehmen() })),
-      auto ? null : h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', onclick: () => zeile.remove() }, 'Entfernen'))].filter(Boolean));
+      auto || (laden && laden.fest) ? null : h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn', onclick: () => zeile.remove() }, 'Entfernen'))].filter(Boolean));
     liste.append(zeile); pfWidAuf();
   }
   const pfArt = () => ($('pf-art-h').checked ? 'hoeher' : 'widerspruch');
@@ -2098,6 +2104,11 @@ Ergebnis: Pflegegrad 2`;
   // Gehört der neue Bescheid wohl zu einem anderen Fall (andere Versichertennummer; ohne Nummer: andere Kasse und anderes Datum), verlieren die
   // Karten nur den Haken, mit Hinweis. Karten ohne Text gehen weg. Ergebnis: 'anders' = anderer Fall, 'text' = dazu eigener Text stehen geblieben, '' = gleicher Fall
   const pfNorm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
+  // Karte gehört zum Brief dieser Person (Schlüssel wie pfAkt); ohne Merker zum offenen Brief. Wer den Haken wieder setzt, nimmt sie für den offenen
+  // Brief (Hinweis pf.r8.karten). Weitergegeben werden nur Karten der eigenen Person (Weitergabe.pruefungAuszug; Prüfung PR #421, Fund 2)
+  const pfKarteVon = (z) => { if (!z.dataset.wer) z.dataset.wer = pfAkt || (pfNorm($('pf-vnr').value) ? 'n:' + pfNorm($('pf-vnr').value) : '?'); };
+  function pfKartePerson(z) { let k = z.dataset.wer, i = 0; while (k && pfGleich[k] && i++ < 60) k = pfGleich[k]; return k || ''; }
+  $('pf-wid-liste').addEventListener('change', (e) => { if (e.target.classList.contains('pw-mit') && e.target.checked) delete e.target.closest('.pw').dataset.wer; });
   function pfBriefReste(t, istBescheid) {
     pfSchreibenWeg();
     if (!istBescheid) return '';
@@ -2108,7 +2119,7 @@ Ergebnis: Pflegegrad 2`;
     const anders = (id, neu) => !!n($(id).value) && !!n(neu) && n($(id).value) !== n(neu);
     const nummern = !!n($('pf-vnr').value) && !!n(f['pf-vnr']);
     if (!(nummern ? anders('pf-vnr', f['pf-vnr']) : anders('pf-datum', b.datum) && anders('pf-kasse', f['pf-kasse']))) return '';
-    for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { z.querySelector('.pw-mit').checked = false; z.dataset.auto = ''; } else z.remove(); }
+    for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { pfKarteVon(z); z.querySelector('.pw-mit').checked = false; z.dataset.auto = ''; } else z.remove(); }
     return $('pf-wid-liste').children.length > 0 ? 'text' : 'anders';
   }
   $('pf-lesen').addEventListener('click', () => {
@@ -2281,15 +2292,15 @@ Ergebnis: Pflegegrad 2`;
           $('pf-4K').value = '';
           erkFertig('pf', false); pfM5Leeren(); setzePflege({ stufen: {}, m5: { '5.16': 0 }, inkontinenz: {}, bedarfskonstellation: false }); pfImport = null; pfM5Ok = true; pf16Offen = false; pfAusBrief = {};
           $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren();
-          for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) z.querySelector('.pw-mit').checked = false; else z.remove(); }
+          for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { pfKarteVon(z); z.querySelector('.pw-mit').checked = false; } else z.remove(); }
           if (pfEigenKey !== '?') pfWechsel(pfEigenKey); else { pfWechsel('leer'); pfAkt = null; pfEigenKey = null; }
         }
         eigenGanz = g; pfEigenSetzen(); pfSchreibenWeg();
         if (erkOffen.pf || (pfImport && !pfM5Ok)) { erkFertig('pf', false); pfM5Leeren(); setzePflege({ stufen: {}, m5: { '5.16': 0 }, inkontinenz: {}, bedarfskonstellation: false }); $('pf-4K').value = ''; $('pf-pgb').value = ''; $('pf-msg').textContent = ''; $('pf-gegen').replaceChildren(); pfImport = null; pfM5Ok = true; pf16Offen = false; }
         unterartStand.pf = null;
         if (g.pgBescheid != null && g.pgBescheid !== '') $('pf-pgb').value = g.pgBescheid;
-        if (g.alterJahre != null) $('pf-alter').value = g.alterJahre;
-        if (g.alterMonate != null) $('pf-monate').value = g.alterMonate;
+        if (g.alterJahre != null) $('pf-alter').dataset.ausCheck = $('pf-alter').value = String(g.alterJahre);
+        if (g.alterMonate != null) $('pf-monate').dataset.ausCheck = $('pf-monate').value = String(g.alterMonate);
         $('pf-art-h').checked = true; zeigePfArt(); zeigePflege();
         if ($('pf-wid-mehr')) $('pf-wid-mehr').open = true;
         return;
@@ -2309,8 +2320,8 @@ Ergebnis: Pflegegrad 2`;
       if (neu && pfFremd()) pfEigenKey = eigenGanz || eigenMerk ? '?' : pfAkt;
       eigenGanz = g || null; eigenMerk = null; pfEigenSetzen();
       // Alter aus der Einschätzung übernehmen, wenn noch keins eingetragen ist (UX-Audit D #3)
-      if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && !$('pf-alter').value) $('pf-alter').value = eigen.alterJahre;
-      if (eigen && eigen.alterMonate != null && eigen.alterMonate !== '' && !$('pf-monate').value) $('pf-monate').value = eigen.alterMonate;
+      if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && !$('pf-alter').value) $('pf-alter').dataset.ausCheck = $('pf-alter').value = String(eigen.alterJahre);
+      if (eigen && eigen.alterMonate != null && eigen.alterMonate !== '' && !$('pf-monate').value) $('pf-monate').dataset.ausCheck = $('pf-monate').value = String(eigen.alterMonate);
       zeigePflege();
     }
   };
@@ -3379,7 +3390,8 @@ Ergebnis: Pflegegrad 2`;
       const d = z.dataset, sel = z.querySelectorAll('select'), o = { id: d.id || '', t: z.querySelector('textarea').value, mit: z.querySelector('.pw-mit').checked };
       if (d.auto === '1') o.auto = true;
       for (const n of ['typ', 'titel', 'ist', 'soll', 'gilt', 'ohne', 'eigen']) if (d[n] != null) o[n] = d[n];
-      if (sel.length) o.w = sel[sel.length - 1].value;
+      if (sel.length) { o.w = sel[sel.length - 1].value; if (sel.length === 1 && !z.querySelector('.btns')) o.fest = true; }
+      const wer = pfKartePerson(z); if (wer) o.wer = wer;
       return o;
     });
     if (k.length) x.karten = k;
@@ -3389,7 +3401,7 @@ Ergebnis: Pflegegrad 2`;
   }
   // Zählt das als Angabe? Nicht: bloße Wahl der Art, Karten und Alter, die nur aus der eigenen Einschätzung kommen (die steht in lotse.pflegecheck)
   const pfVoll = (x) => !!x.im || (x.karten || []).some((k) => !k.auto || k.t.trim());
-  const pfAlterEigen = (el) => !!eigen && ((el.id === 'pf-alter' && String(eigen.alterJahre) === el.value) || (el.id === 'pf-monate' && String(eigen.alterMonate) === el.value));
+  const pfAlterEigen = (el) => /^pf-(alter|monate)$/.test(el.id) && el.dataset.ausCheck === el.value; // übernommen und nicht geändert
   function pfLaden(x) {
     if (!plain(x)) return;
     const liste = (l, max) => (Array.isArray(l) ? l.filter((y) => kurzTxt(y, 40)).slice(0, max || 80) : []), zahlOk = (v) => (Number.isFinite(v) ? v : null);
@@ -3405,17 +3417,14 @@ Ergebnis: Pflegegrad 2`;
     for (const id of liste(x.lab)) { const el = $(id), l = el && el.type === 'checkbox' && $('p-pflege').contains(el) && el.closest('label'); if (l) l.classList.add('pp-erkannt'); }
     if (plain(x.brief)) for (const id of PF_KOPF) if (kurzTxt(x.brief[id])) pfAusBrief[id] = x.brief[id];
     const box = $('pf-wid-liste');
-    for (const k of Array.isArray(x.karten) ? x.karten.slice(0, 120) : []) {
+    for (const k of Array.isArray(x.karten) ? x.karten.slice(0, 400) : []) {
       if (!plain(k)) continue;
-      const n = box.children.length, typ = PF_KARTEN.includes(k.typ), stufe = /^\d$/.test(String(k.w)) ? +k.w : null;
+      const n = box.children.length, typ = PF_KARTEN.includes(k.typ), krit = P.KRITERIEN.find((q) => q.id === k.id), w = /^\d$/.test(String(k.w)) ? +k.w : null;
       if (typ) { if (/^[\w.-]{1,20}$/.test(String(k.id))) fuegeTextKarte({ id: k.id, typ: k.typ, titel: kurzTxt(k.titel) ? k.titel : '', ist: kurzTxt(k.ist) ? k.ist : OHNE_WERT, soll: kurzTxt(k.soll) ? k.soll : '' }); }
-      else if (k.typ != null) continue;
-      else if (k.auto === true) { const y = P.KRITERIEN.find((q) => q.id === k.id); if (y && stufe != null && P.SKALA[y.s].kurz[stufe] != null) fuegeWiderspruchHinzu(k.id, stufe, true); }
-      else fuegeWiderspruchHinzu(null, null, false);
+      else if (k.typ == null && krit && w != null && P.SKALA[krit.s].kurz[w] != null) fuegeWiderspruchHinzu(k.id, w, k.auto === true, { fest: k.fest === true });
       if (box.children.length === n) continue;
-      const z = box.lastElementChild, sel = z.querySelectorAll('select');
-      if (!typ && k.auto !== true && [...sel[0].options].some((o) => o.value === k.id)) { sel[0].value = k.id; sel[0].dispatchEvent(new Event('change')); }
-      if (sel.length && stufe != null && [...sel[sel.length - 1].options].some((o) => o.value === String(stufe))) sel[sel.length - 1].value = String(stufe);
+      const z = box.lastElementChild;
+      if (kurzTxt(k.wer)) z.dataset.wer = k.wer;
       for (const f of ['gilt', 'ohne', 'eigen']) if (/^\d$/.test(String(k[f]))) z.dataset[f] = String(k[f]);
       z.querySelector('.pw-mit').checked = k.mit === true; if (kurzTxt(k.t, 5000)) z.querySelector('textarea').value = k.t;
     }
@@ -3573,7 +3582,7 @@ Ergebnis: Pflegegrad 2`;
         eigenNamen = namen(s.n.eigen); kopfNamen = namen(s.n.kopf);
         eigenNr = {}; if (plain(s.n.nr)) for (const p of PT) if (Array.isArray(s.n.nr[p])) eigenNr[p] = namen(s.n.nr[p]);
       }
-      const zeige = { bs: zeigeBescheid, ga: zeigeGSA, wg: zeigeWG, kz: zeigeKiZ, pf: () => { zeigePfWer(); zeigePfArt(); zeigePflege(); }, nk: zeigeNK };
+      const zeige = { bs: zeigeBescheid, ga: zeigeGSA, wg: zeigeWG, kz: zeigeKiZ, pf: () => { zeigePfWer(); zeigePfArt(); zeigePflege(); pfKartenIst(lesePflege()); }, nk: zeigeNK };
       for (const p of PT) {
         if (!plain(s[p]) || schlecht.includes(p)) continue;
         try { teilLaden(p, s[p]); zeige[p](); if (fristNeu[p]) fristNeu[p](); } catch (e) { schlecht.push(p); return false; }

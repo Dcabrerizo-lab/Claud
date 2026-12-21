@@ -90,6 +90,31 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
   ck('[pruefung-fall2] „Es ist dieselbe Person“ nach dem Laden: Name der Person zurück, Vergleich wieder da', A2.s.$('pf-gepflegt').value === 'Erna Beispiel' && /Deine Einschätzung/.test(txt(A2.s.$('pf-ab-info'))), [A2.s.$('pf-gepflegt').value, txt(A2.s.$('pf-ab-info')).slice(0, 200)]);
   ck('keine Skriptfehler (andere Person)', !A2.s.errors.length, A2.s.errors.slice(0, 2));
 
+  // ---------- 2b. Karten [pf-karten] (Prüfung PR #421, Funde 1 bis 5 und 7): je Bewertung und Form unverändert; Texte zu einer anderen Person bleiben hier ----------
+  { const KR = global.Pflege.KRITERIEN, SK = global.Pflege.SKALA, f = {}; KR.forEach((k) => { f['pf-' + k.id] = ['0']; });
+    const karten = KR.flatMap((k) => [{ id: k.id, auto: true, eigen: '1', fest: true, w: '1', mit: true, t: 'auto ' + k.id }, { id: k.id, fest: true, w: '1', mit: false, t: 'fest ' + k.id }].concat(k.s === 'sonde' ? [] : [{ id: k.id, w: String(SK[k.s].kurz.length - 1), mit: true, t: 'eigen ' + k.id }]));
+    const X = await app(true, fall({ 'lotse.pruefung': J({ v: 1, pf: { f, st: { pf: { karten } } } }) })); await X.kachel('pk');
+    const bild = () => [...X.s.$('pf-wid-liste').children].map((z) => [z.dataset.id, z.querySelector('textarea').value, z.querySelector('.pw-mit').checked, [...z.querySelectorAll('select')].pop().value]);
+    const soll = karten.map((k) => [k.id, k.t, k.mit, k.w]), falsch = soll.filter((x, i) => J(x) !== J(bild()[i]));
+    ck('[pf-karten] jede Bewertung in jeder Form: gleiche Bewertung, gleicher Text, nichts verloren', bild().length === karten.length && !falsch.length, [bild().length, karten.length, falsch.slice(0, 3)]);
+    ck('[pf-karten] Text zur Sonde (4.13) steht nie unter einer anderen Bewertung', bild().filter((x) => /4\.13$/.test(x[1])).every((x) => x[0] === '4.13'));
+    await X.neu('Zwei'); await X.oeffne('Fall A'); await X.kachel('pk'); ck('[pf-karten] zweites Speichern und Laden: gleich', J(bild()) === J(soll)); ck('[pf-karten] keine Skriptfehler', !X.s.errors.length, X.s.errors.slice(0, 1)); X.s.w.close(); }
+  { // eigener Brief → fremder Brief mit Text → eigener Brief: Der fremde Text bleibt ohne Haken da, geht aber nie mit
+    const X = await app(true, fall({ 'lotse.pflegecheck': J({ antworten: antworten(), schaetzung: null }) })), S = X.s;
+    const text = (id, t) => { let z = [...S.$('pf-wid-liste').children].find((q) => q.dataset.id === id && !q.querySelector('textarea').value); if (!z) { X.k('pf-wid-plus'); z = S.$('pf-wid-liste').lastElementChild; const q = z.querySelector('select'); q.value = id; K.fire(S, q, 'change'); } const a = z.querySelector('textarea'); a.value = t; K.fire(S, a, 'input'); };
+    await X.kachel('pk'); await X.lies(PK); bestaetigen(X); await K.warte(40); text('4.1', 'Text eigene Person'); await K.warte(40);
+    await X.lies(FREMD); bestaetigen(X); await K.warte(40); text('1.2', 'Text andere Person'); await K.warte(40);
+    await X.lies(PK); bestaetigen(X); await K.warte(60);
+    const aus = () => W.pruefungAuszug(X.mem['lotse.pruefung']) || '';
+    ck('[pf-karten] Vorbedingung: beide Texte im Fall, eigener Brief offen', /Text andere Person/.test(X.mem['lotse.pruefung']) && /Text eigene Person/.test(X.mem['lotse.pruefung']) && !S.$('pf-fremd'));
+    ck('[wg-pruefung] Text zu einer anderen Person geht nie mit, der eigene schon', !/andere Person/.test(aus()) && /Text eigene Person/.test(aus()), aus().slice(-600));
+    await X.neu('Zwei'); await X.oeffne('Fall A'); await X.kachel('pk'); ck('[wg-pruefung] ebenso nach dem Laden', !/andere Person/.test(aus()) && /Text eigene Person/.test(aus()) && /Text andere Person/.test(X.karten()));
+    const o = JSON.parse(W.pruefungAuszug(X.mem['lotse.pruefung'], true)); ck('[wg-pruefung] ohne Pflege-Einschätzung: Alter daraus bleibt hier', !o.pf.f['pf-alter'] && !!JSON.parse(aus()).pf.f['pf-alter'], o.pf.f['pf-alter']);
+    ck('[pf-karten] keine Skriptfehler (zwei Personen)', !S.errors.length, S.errors.slice(0, 1)); S.w.close(); }
+  { // Fund 7: gesperrtes Ergebnis, „Im Gutachten: …“ steht trotzdem auf der Karte
+    const X = await app(true, fall({ 'lotse.pruefung': J({ v: 1, pf: { f: { 'pf-4.1': ['1', null, 1] }, st: { pf: { karten: [{ id: '4.1', w: '3', mit: true, t: 'x' }] } } } }) })); await X.kachel('pk');
+    ck('[pf-karten] Wert des Gutachtens auf der Karte auch bei gesperrtem Ergebnis', /^Im Gutachten: ./.test(txt(X.s.d.querySelector('#pf-wid-liste .pw-ist')))); X.s.w.close(); }
+
   // ---------- 3. Nebenkosten ----------
   await A2.oeffne('Fall B'); await A2.kachel('vm'); A2.k('nk-beispiel'); A2.tipp('nk-verm', 'Hausverwaltung Test'); await K.warte(60);
   const n1 = { w: A2.nk(), erg: txt(A2.s.$('nk-erg')) }; A2.k('nk-ew-mach'); const nb = A2.s.$('nk-text').value; await K.warte(60);
@@ -135,6 +160,12 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
   R.k('kwImpSpeichern'); await K.warte(60); R.k('kwImpOeffnen'); await K.warte(100); await R.kachel('vm');
   ck('[wg-pruefung] Ratsuchende: Nebenkosten angekommen, ohne Bewertung der Beratung [ansicht-rs]', R.s.$('nk-posten').children.length === 6 && R.s.$('nk-voraus').value === '1800' && !/strittig|Fehler/.test(txt(R.s.$('nk-erg'))), txt(R.s.$('nk-erg')).slice(0, 200));
   ck('keine Skriptfehler (Empfang)', !R.s.errors.length, R.s.errors.slice(0, 2)); R.s.w.close();
+
+  { // Empfänger wählt die Pflege-Einschätzung ab: ihre Karten kommen nicht als Gründe an
+    const p2 = W.vorgangBauen(Object.assign({}, daten, { 'lotse.pruefung': pfAbbild }), { pruefung: true }, { name: 'C' }), c2 = W.codeVorschlag(), k2 = await W.packen(p2, c2), X = await app(false, { 'lotse.ack': '1' });
+    K.nav(X.s, 'ordner'); await K.warte(30); await X.s.w.Weitergabe.importStart(k2); X.s.$('kwImpPin').value = c2; K.submit(X.s, X.s.$('kwImpPin').closest('form')); await K.bis(() => X.s.$('kwImpSpeichern'), 40000);
+    const e = X.s.d.querySelector('[data-kwimp="lotse.pflegecheck"]'); e.checked = false; K.fire(X.s, e, 'change'); X.k('kwImpSpeichern'); await K.warte(60); X.k('kwImpOeffnen'); await K.warte(100); await X.kachel('pk');
+    ck('[wg-pruefung] Empfang ohne Pflege-Einschätzung: nur die selbst ergänzte Karte', X.s.$('pf-wid-liste').children.length === 1 && /Selbst ergänzt/.test(X.karten()), X.karten()); X.s.w.close(); }
 
   // K3: Fall nur mit Eingaben aus „Brief prüfen“
   { const X = await app(false, fall({ 'lotse.pruefung': J({ v: 1, nk: { f: { 'nk-voraus': ['900'] }, z: [], st: {} } }) }));

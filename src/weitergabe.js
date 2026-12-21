@@ -354,6 +354,9 @@ var Weitergabe = (function () {
       if (p === 'pf' && istObj(st.pf)) {
         var x = st.pf, w = x.wer;
         if (istObj(w)) { if (w.akt !== w.eig) return; w.pers = []; w.gleich = Array.isArray(w.gleich) ? w.gleich.filter(function (y) { return Array.isArray(y) && y[1] === w.akt; }) : []; }
+        // Texte, die zum Brief einer anderen Person geschrieben wurden (vorschau.js pfKartePerson), bleiben hier
+        if (Array.isArray(x.karten)) x.karten = x.karten.filter(function (k) { return istObj(k) && (!k.wer || (istObj(w) && k.wer === w.akt)); });
+        if (ohneEigen) ['pf-alter', 'pf-monate'].forEach(function (id) { var a = istObj(t.f) && t.f[id]; if (Array.isArray(a) && istObj(a[1]) && a[1].ausCheck === a[0]) delete t.f[id]; });
         if (ohneEigen) { delete x.eigen; if (Array.isArray(x.karten)) x.karten = x.karten.filter(function (k) { return istObj(k) && k.auto !== true; }); }
       }
       o[p] = t; n++;
@@ -795,7 +798,7 @@ var Weitergabe = (function () {
     var w = gewaehlteIds(), d = {}, gekappt = [];
     if (o.typ === 'vorgang') {
       FELDER.forEach(function (k) { if (w[k] && o.daten[k]) d[k] = k === 'lotse.fristliste' ? ui.fristen(fristenOhneRichtung(JSON.parse(o.daten[k]))) : o.daten[k]; });
-      if (d['lotse.pruefung']) d['lotse.pruefung'] = o.daten['lotse.state'] && !w['lotse.state'] ? null : pruefungAuszug(d['lotse.pruefung']);
+      if (d['lotse.pruefung']) d['lotse.pruefung'] = o.daten['lotse.state'] && !w['lotse.state'] ? null : pruefungAuszug(d['lotse.pruefung'], !!o.daten['lotse.pflegecheck'] && !w['lotse.pflegecheck']);
       if (d['lotse.state']) { var kp = stateTextKappen(d['lotse.state']); d['lotse.state'] = kp.v; gekappt = kp.teile; }
     } else {
       var ab = o.blatt.abschnitte.filter(function (a, i) { return w['a' + i]; });
