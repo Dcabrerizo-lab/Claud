@@ -11,6 +11,9 @@
 // dazu die schnellen Modultests von Fristen und Vorgängen: test-fristen, test-fristen-sprachneutral, test-vorgaenge, test-vorgang-pin, je unter 2 s).
 // Seit 19.12.2026 auch die übrigen Tests genau dieser Module, die vorher fehlten: vorgang-speichern, weitergabe, fri-wort-alt,
 // dazu die Modultests test-kette-{tresor-schutz,klient-modul,fristen-modul,weitergabe-modul} (Vollerhebung 18.12.2026 zählte deshalb Fehler als unentdeckt, die ein vorhandener Test findet).
+// Seit 21.12.2026 (Issue #409) für Fehler in erweiterungen/vorschau.js zusätzlich die Tests der Prüfrunden 8 und 9, Miet-Frage und Bescheid-Fehlerarten
+// (NACHTESTS): Sie bedienen genau dieses Modul, fehlten hier aber, die Vollerhebung zählte deshalb gefundene Fehler als unentdeckt. Sie dauern
+// je bis zu 7 Minuten und laufen erst, wenn kein Ablauf-Test den Fehler gemerkt hat.
 // Entdeckt = ein Test wird rot (oder hängt länger als MUT_ZEIT). Mutationsquote = entdeckt / geprüft. Überlebende mit Datei:Zeile.
 //
 // Aufruf: node tools/mutation-ablaeufe.js
@@ -176,15 +179,20 @@ for (const e of fs.readdirSync(ROOT)) {
   fs.cpSync(path.join(ROOT, e), path.join(tmp, e), { recursive: true });
 }
 const ABLAUF_TESTS = /^test-(kette-.*|weitergabe-.*|zufallsreisen|grundregeln|fristen-dom|fristen|fristen-sprachneutral|vorgaenge|vorgang-pin|vorgaenge-app|vorgang-pin-dom|vorgang-wechsel-dom|vorgang-speichern|weitergabe|fri-wort-alt|klient-dom|gespraech-dom|profi-dom|ansicht-ratsuchende|ansicht-rs-leck|statistik-dom)\.js$/;
+// Nachtests je Datei (kurze zuerst): „Datei“ oder „Datei Argument“ (Teil eines langen Tests); eigenes, längeres Zeitlimit
+const NACHTESTS = { 'erweiterungen/vorschau.js': ['test-reife-pflege-1213.js', 'test-miet-frage.js', 'test-fehlerarten-bescheid.js', 'test-pflege-r8.js', 'test-runde9-bescheid.js 1', 'test-runde9-bescheid.js 2', 'test-runde9.js'] };
+const NACH_ZEIT = Math.max(ZEIT, 1200 * 1000);
 const NUR_TESTS = process.env.MUT_TESTS ? new Set(process.env.MUT_TESTS.split(',').map((x) => x.trim())) : null;
 const TESTS = fs.readdirSync(path.join(tmp, 'test')).filter((f) => ABLAUF_TESTS.test(f) && (!NUR_TESTS || NUR_TESTS.has(f))).sort()
   // langsame zuerst starten (laufen parallel)
   .sort((a, b) => { const L = ['test-ansicht-rs-leck.js', 'test-zufallsreisen.js', 'test-weitergabe-rueckweg.js', 'test-grundregeln.js', 'test-kette-pflege.js']; const x = (t) => (L.indexOf(t) < 0 ? 99 : L.indexOf(t)); return x(a) - x(b); });
+const nachtests = (datei) => (NACHTESTS[datei] || []).filter((t) => !NUR_TESTS || NUR_TESTS.has(t.split(' ')[0]));
+for (const t of [].concat(...Object.values(NACHTESTS))) if (!fs.existsSync(path.join(tmp, 'test', t.split(' ')[0]))) { console.log('FEHLER: Nachtest fehlt: ' + t); process.exit(2); }
 const bauen = () => { for (const env of [{}, { UMFANG: 'start' }, { VARIANTE: 'pflege' }]) execSync('node scripts/build.js', { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, env) }); };
-function testLauf(t) {
+function testLauf(t, zeit = ZEIT) {
   return new Promise((res) => {
-    const k = spawn(process.execPath, ['-r', './test/haenger.js', 'test/' + t], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
-    const uhr = setTimeout(() => { k.kill('SIGKILL'); res({ t, rot: true, zeit: true }); }, ZEIT);
+    const k = spawn(process.execPath, ['-r', './test/haenger.js', ...('test/' + t).split(' ')], { cwd: tmp, stdio: 'ignore', env: Object.assign({}, process.env, TEST_ENV) });
+    const uhr = setTimeout(() => { k.kill('SIGKILL'); res({ t, rot: true, zeit: true }); }, zeit);
     k.on('exit', (code) => { clearTimeout(uhr); res({ t, rot: code !== 0 }); });
     laufend.add(k); k.on('exit', () => laufend.delete(k));
   });
@@ -194,20 +202,20 @@ const laufend = new Set();
 // Bestätigung allein: Ein roter Test läuft noch einmal ohne Last. Ist er dann grün, war er nur unter Last wackelig (feste Wartezeiten,
 // GitHub-Lauf 49222975327: test-kette-check.js im Grundlauf rot) – dann laufen die abgebrochenen Tests weiter. So zählt kein wackeliger
 // Test als „entdeckt“, und der Grundlauf bricht nicht grundlos ab.
-async function alleTests() {
+async function alleTests(tests = TESTS, zeit = ZEIT) {
   const fertig = new Set();
   for (let runde = 0; runde < 4; runde++) {
-    const reihe = TESTS.filter((t) => !fertig.has(t)); let rot = null;
+    const reihe = tests.filter((t) => !fertig.has(t)); let rot = null;
     const arbeiter = async () => {
       while (reihe.length && !rot) {
-        const t = reihe.shift(), r = await testLauf(t);
+        const t = reihe.shift(), r = await testLauf(t, zeit);
         if (rot) return; // von uns abgebrochen: nächste Runde
         if (r.rot) { rot = r; laufend.forEach((k) => k.kill('SIGKILL')); } else fertig.add(t);
       }
     };
     await Promise.all(Array.from({ length: PARALLEL }, arbeiter));
     if (!rot) return null;
-    const b = await testLauf(rot.t);
+    const b = await testLauf(rot.t, zeit);
     if (b.rot) return b;
     console.log('  Hinweis: ' + rot.t + ' war unter Last rot, allein grün – weiter');
     fertig.add(rot.t);
@@ -220,7 +228,9 @@ async function alleTests() {
   console.log('Mutationstest Abläufe: ' + ALLE.length + ' mögliche Fehler in ' + DATEIEN.length + ' Dateien, geprüft ' + AUSWAHL.length + (+SHARD[2] > 1 ? ' (Teil ' + SHARD[1] + '/' + SHARD[2] + ')' : '') + ', Startwert ' + SEED);
   console.log('Ablauf-Tests: ' + TESTS.join(', '));
   bauen();
-  const grund = await alleTests();
+  const nachDateien = [...new Set(AUSWAHL.map((f) => f.datei))].filter((d) => nachtests(d).length);
+  if (nachDateien.length) console.log('Nachtests: ' + nachDateien.map((d) => d + ' → ' + nachtests(d).join(', ')).join('; '));
+  const grund = await alleTests() || await alleTests([...new Set([].concat(...nachDateien.map(nachtests)))], NACH_ZEIT);
   if (grund) {
     console.log('Ohne Fehler laufen die Ablauf-Tests nicht durch (rot: ' + grund.t + (grund.zeit ? ', Zeitlimit' : '') + ') – erst reparieren.');
     fs.rmSync(tmp, { recursive: true, force: true }); process.exit(1);
@@ -233,7 +243,7 @@ async function alleTests() {
     if (neu === null) { console.log('UNGÜLTIG: ' + f.datei + ':' + f.zeile); continue; }
     fs.writeFileSync(p, neu);
     let r;
-    try { bauen(); r = await alleTests(); } catch (e) { r = { t: 'Bau', rot: true }; } // Bau bricht ab = Fehler sofort sichtbar
+    try { bauen(); r = await alleTests() || await alleTests(nachtests(f.datei), NACH_ZEIT); } catch (e) { r = { t: 'Bau', rot: true }; } // Bau bricht ab = Fehler sofort sichtbar
     fs.writeFileSync(p, ORIG[f.datei]);
     ergebnis.push({ f, r });
     console.log((r ? 'entdeckt' : 'NICHT ENTDECKT') + ': ' + f.datei + ':' + f.zeile + ' ' + f.art + (r ? ' (von ' + r.t + (r.zeit ? ', Zeitlimit' : '') + ')' : ''));

@@ -93,6 +93,9 @@ node test/test-weitergabe-werte.js
 node test/test-kette-klient.js
 node test/test-kette-bild-klient.js
 node test/test-kette-monatsfrist.js
+node test/test-kette-andere-brief.js
+node test/test-kette-brief-foto.js
+node test/test-kette-bescheid-luecken.js
 node test/test-kette-tresor.js
 node test/test-kette-leeren.js
 node test/test-kette-start.js
