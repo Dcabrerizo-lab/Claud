@@ -106,6 +106,30 @@ async function lauf() {
       ck(`[p1-aufr] Gegenprobe ${n}: Regelbedarf 100 € zu niedrig → wird trotz Aufrechnung gefunden`, profi ? /zu wenig/.test(q.erg()) && q.gruende().length > 0 : /weicht/.test(q.erg()), q.erg().slice(0, 300)); q.s.w.close();
     } }
 
+  // ---------- Prüfung PR #420: Aufrechnung nie doppelt, Gesamtforderung nie als Monatsbetrag (E1, E2) ----------
+  { const bb = (zeilen, regel) => `${KOPF}Regelbedarf ${eu(regel || RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu((regel || RB) + 600)}\n` + zeilen;
+    const C = { miete: 500, heizkosten: 100, ek1Art: 'ohne' };
+    for (const profi of [false, true]) {
+      const n = profi ? 'Profi' : 'privat', zuWenig = (e) => (profi ? /zu wenig/.test(e) : /weicht/.test(e)) && !/bitte prüfen.*Zahlbetrag|Zahlbetrag.*bitte prüfen/.test(e.replace(/Unterkunft und Heizung[^.]*/, ''));
+      for (const [name, z] of [['A1 Gesamtanspruch 30 € zu niedrig', `Gesamtanspruch ${eu(RB + 570)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 570 - 56.3)}`],
+        ['A2 Gesamtanspruch genau um die Aufrechnung zu niedrig', `Gesamtanspruch ${eu(RB + 600 - 56.3)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 600 - 112.6)}`],
+        ['A3 Zahlbetrag vor der Aufrechnung 30 € zu niedrig', `Zahlbetrag ${eu(RB + 570)}\nAufrechnung -56,30\nverbleibender Auszahlungsbetrag ${eu(RB + 570 - 56.3)}`]]) {
+        const a = await app(C, 'bs', bb(z), { profi }), e = a.erg();
+        ck(`[p1-aufr] ${n} ${name} → Aufrechnung nicht noch einmal abgezogen, Fehlbetrag wird gefunden`, !/stimmt mit der allgemeinen Rechnung überein|Alles passt/.test(e) && (profi ? /zu wenig/.test(e) && a.gruende().length > 0 : /weicht/.test(e)), e.slice(0, 300)); a.s.w.close();
+      }
+      const g = await app(C, 'bs', bb(`Gesamtanspruch ${eu(RB + 600)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 543.7)}`), { profi });
+      ck(`[p1-aufr] Gegenprobe ${n}: richtiger Gesamtanspruch mit Aufrechnung → kein Fehlbetrag`, !/zu wenig|weicht dein/.test(g.erg()) && !g.gruende().length, g.erg().slice(0, 300)); g.s.w.close();
+      const w = await app(C, 'bs', bb(`Aufrechnung Gesamtforderung 1.500,00\nAuszahlungsbetrag ${eu(RB + 600 - 256.3)}`), { profi }); w.tipp('bs-b-zahl', String(r2(RB + 600 - 256.3)));
+      ck(`[p1-aufr] ${n}: „Aufrechnung Gesamtforderung 1.500,00“ ist keine Monatsaufrechnung → echter Fehlbetrag 256,30 € wird gefunden`, !/1\.500,00 € im Monat/.test(w.erg()) && (profi ? /zu wenig/.test(w.erg()) : /weicht/.test(w.erg())), w.erg().slice(0, 300)); w.s.w.close();
+    }
+    const f = (z) => lj(`Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\n` + z);
+    ck('[p1-aufr] Lesen: Gesamtforderung, Restbetrag und Beträge über 30 % des Regelbedarfs sind keine Monatsaufrechnung', [f('Aufrechnung Gesamtforderung 1.500,00\nZahlbetrag 1.163,00'), f('Aufrechnung Restbetrag 800,00\nZahlbetrag 1.163,00'), f('Aufrechnung 400,00\nZahlbetrag 1.163,00')].every((x) => x.aufrechnung === undefined));
+    ck('[p1-aufr] Gegenprobe Lesen: „monatliche Tilgung 56,30“ neben der Gesamtforderung ist die Aufrechnung', f('Aufrechnung Gesamtforderung 1.500,00\nmonatliche Tilgung 56,30\nAuszahlungsbetrag ' + eu(RB + 543.7)).aufrechnung === 56.3); }
+  // ---------- Prüfung PR #420: „Unterkunft … Heizung …“ in einer Zeile (E3) ----------
+  { const f = lj(`Regelbedarf ${eu(RB)}\nUnterkunft 475,00 Heizung 85,00\nZahlbetrag ${eu(RB + 560)}`).felder;
+    ck('[p1-zeilen] eine Zeile „Unterkunft 475,00 Heizung 85,00“ → nie Unterkunft = 85', f['bs-b-kdu'] !== 85 && f['bs-miete'] !== 85, f);
+    for (const profi of [false, true]) { const a = await app({ miete: 475, heizkosten: 85, ek1Art: 'ohne' }, 'bs', `${KOPF}Regelbedarf ${eu(RB)}\nUnterkunft 475,00 Heizung 85,00\nZahlbetrag ${eu(RB + 560)}\n`, { profi });
+      ck(`[p1-zeilen] ${profi ? 'Profi' : 'privat'}: kein erfundener Grund „Anerkannt sind 85,00 €“`, !a.gruende().some((g) => /85,00 €/.test(g)) && !/Im Bescheid: 85,00 €/.test(a.erg()), [a.gruende(), a.erg().slice(0, 200)]); a.s.w.close(); } }
   // ---------- 5: „Tatsächliche Kosten der Unterkunft“ allein ----------
   { const k = (t) => lj(`Regelbedarf ${eu(RB)}\n` + t).felder['bs-b-kdu'];
     ck('[p1-tats] nur „Tatsächliche Kosten der Unterkunft 700“, Zahlbetrag passt nicht dazu → leer', k(`Tatsächliche Kosten der Unterkunft 700,00\nZahlbetrag ${eu(RB + 600)}`) === undefined);
@@ -145,7 +169,10 @@ async function lauf() {
     const a = fk('Kinderzuschlag für Lena: 297,00 Euro monatlich\nKinderzuschlag für Tim: 250,00 Euro monatlich'), b = fk('Kind Lena Kinderzuschlag monatlich 297,00 Euro\nKind Tim Kinderzuschlag monatlich 250,00 Euro'), c = fk('Kinderzuschlag je Kind 297,00 Euro'), d = fk('Kinderzuschlag monatlich insgesamt 594,00 Euro (297,00 Euro je Kind)');
     ck('[p1-kiz-kind] nur Beträge je Kind → Summe 547 € (abgeleitet), nie nur der erste', a.felder['kz-b-kiz'] === 547 && b.felder['kz-b-kiz'] === 547 && a.abgeleitet.includes('kz-b-kiz'), [a.felder, b.felder]);
     ck('[p1-kiz-kind] „je Kind“ ohne Zahl der Kinder → leer, wird nachgefragt', c.felder['kz-b-kiz'] == null && c.unsicher.includes('kz-b-kiz'), c);
-    ck('[p1-kiz-kind] Gegenprobe: Zeile „insgesamt“ bleibt', d.felder['kz-b-kiz'] === 594, d.felder); }
+    ck('[p1-kiz-kind] Gegenprobe: Zeile „insgesamt“ bleibt', d.felder['kz-b-kiz'] === 594, d.felder);
+    const m1 = fk('Kinderzuschlag für Januar 2027: 547,00 Euro\nKinderzuschlag für Februar 2027: 547,00 Euro'), m2 = fk('Kinderzuschlag für Ihr Kind Lena 297,00 Euro\nKinderzuschlag für Ihr Kind Tim 250,00 Euro');
+    ck('[p1-kiz-kind] Monate sind keine Kinder: nie 1.094 €', m1.felder['kz-b-kiz'] !== 1094, m1.felder);
+    ck('[p1-kiz-kind] „für Ihr Kind Lena“ zählt als Kind', m2.felder['kz-b-kiz'] === 547, m2.felder); }
 
   // ---------- 9: kurzer Bewilligungszeitraum ----------
   { const z = (satz) => lj(`auf Ihren Antrag bewillige ich Ihnen Leistungen ${satz}.\nRegelbedarf 563,00`).zeitraum;
@@ -176,8 +203,10 @@ async function lauf() {
     ck('[p1-frist] Datum berichtigt, noch einmal gemerkt → nur die neue Frist im Ordner', a.fristen().length === 1 && a.fristen()[0].basis.datum === '2026-12-11' && /ersetzt/.test(a.s.$('bs-fristbox').textContent), a.fristen());
     const rk = [...a.s.$('bs-fristbox').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent)); if (rk) rk.click(); await K.warte(100);
     ck('[p1-frist] „Rückgängig“ → die alte Frist ist wieder da', a.fristen().length === 1 && a.fristen()[0].basis.datum === B.DATUM.iso, a.fristen());
+    a.tipp('bs-datum', '2026-12-08'); a.tipp('bs-bg', '99999//0054321'); await K.warte(100); await merk();
+    ck('[p1-frist] von Hand anderer Bescheid (andere Nummer) → eigene Frist, die erste bleibt', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === B.DATUM.iso), [a.fristen().map((f) => f.basis.datum), a.s.$('bs-datum').value]);
     a.lies(A.replace(/Datum: [\d.]+/, 'Datum: 15.12.2026')); await K.warte(100); await merk();
-    ck('[p1-frist] Gegenprobe: neuer Brief mit anderem Datum → zweite Frist, die erste bleibt', a.fristen().length === 2, a.fristen().map((f) => f.basis.datum)); a.s.w.close(); }
+    ck('[p1-frist] Gegenprobe: neuer Brief mit anderem Datum → weitere Frist, die anderen bleiben', a.fristen().length === 3, a.fristen().map((f) => f.basis.datum)); a.s.w.close(); }
 
   // ---------- 11: Haken „nicht geprüft“ ----------
   { // Wohngeld, Person 2 ohne Angabe im Check (steht unter „nicht geprüft“, wie [r9-person-eink])

@@ -1170,7 +1170,9 @@
   // Zuletzt hier gemerkte Widerspruchsfrist je Prüfung: Wird für denselben Brief noch einmal gemerkt (z. B. Datum berichtigt), ersetzt die neue Frist die alte
   // (Paket 1, Punkt 10, Test [p1-frist]). Neuer Brief oder anderer Vorgang: vergessen (briefWeg, Vorgang laden)
   const fristGemerkt = {};
-  const fristOpt = (p) => ({ ersetze: () => fristGemerkt[p] || null, danach: (r) => { if (r && (r.s === 'neu' || r.s === 'da')) fristGemerkt[p] = r.id; }, ersetztText: tA('pb.fri.ersetzt', 'Die vorher gemerkte Frist zu diesem Bescheid ist ersetzt.') });
+  // Nur ersetzen, wenn Nummer bzw. Zeichen des Bescheids gleich geblieben sind (Datum berichtigt); andere Nummer = anderer Bescheid → eigene Frist (Prüfung PR #420)
+  const fristNr = (p) => { const id = { bs: 'bs-bg', ga: 'ga-az', wg: 'wg-az', kz: 'kz-kgnr' }[p]; return id && $(id) ? $(id).value.replace(/\s+/g, '').toLowerCase() : ''; };
+  const fristOpt = (p) => ({ ersetze: () => (fristGemerkt[p] && fristGemerkt[p].nr === fristNr(p) ? fristGemerkt[p].id : null), danach: (r) => { if (r && (r.s === 'neu' || r.s === 'da')) fristGemerkt[p] = { id: r.id, nr: fristNr(p) }; }, ersetztText: tA('pb.fri.ersetzt', 'Die vorher gemerkte Frist zu diesem Bescheid ist ersetzt.') });
   // ---------------- Widerspruchsfrist nach SoLos Rechnung vorbei ----------------
   // Rechtsprüfung docs/entwuerfe/rechtsfragen-rot.md, Frage 1 (21.11.2026; gesetze-im-internet.de, abgerufen 21.11.2026):
   // § 84 Abs. 1, §§ 66, 67 SGG; § 37 Abs. 2 SGB X; Wohngeld §§ 58, 60, 70 VwGO; § 44 SGB X; § 40 Abs. 1 SGB II; § 116a SGB XII.
@@ -1426,6 +1428,9 @@ Ergebnis: Pflegegrad 2`;
     else if (p === 'kz') [['kz-b-bedarf', 'Bedarf der Eltern'], ['kz-b-eink', 'Einkommen der Eltern'], ['kz-b-kiz', 'Kinderzuschlag im Monat (alle Kinder)']].forEach(([id, n]) => { if (leer(id)) L.push(n); });
     return L;
   }
+  // Aufrechnung an die Prüfung nur, wenn der Zahlbetrag im Feld nicht der gelesene Anspruch ist (sonst doppelt abgezogen, ein echtes „zu wenig“ verdeckt;
+  // Prüfung PR #420, E1, Test [p1-aufr]): Anspruch nicht sicher gelesen oder von Hand ein anderer Betrag (z. B. die Auszahlung) eingetragen
+  const aufrFuer = (p) => { const b = briefStand[p] || {}, z = wert(p + '-b-zahl'); return b.aufr > 0 && z != null && !(b.anspruch != null && Math.abs(z - b.anspruch) < 0.005) ? b.aufr : null; };
   // Hinweise beim Ergebnis aus dem Brief und zu leeren Feldern (Paket 1, Punkte 1, 4, 9)
   function briefHinweise(box, p, r) {
     const L = leerFelder(p), b = briefStand[p] || {}, de2 = (x) => x.split('-').reverse().join('.');
@@ -1456,7 +1461,7 @@ Ergebnis: Pflegegrad 2`;
     const rohK = [...$('bs-personen').children].filter((tr) => !zeileLeer(tr)).map((tr) => { const i = tr.querySelectorAll('input'); return tr.dataset.rolle === 'kind' && !(+i[0].value >= 18) ? i[3].value : null; });
     uvgKinder('bs', personen, rohK);
     return { kap: (checkAngaben.bs || {}).kap, wechsel: !!(checkAngaben.bs || {}).wechsel, eigentum: !!(checkAngaben.bs || {}).eigentum, andere: !!(checkAngaben.bs || {}).andere, personen, leereZeilen, gemischt: !!gemischt.bs, datum: isoGut($('bs-datum').value) ? $('bs-datum').value : '', warmwasserDezentral: $('bs-ww').checked, miete: { tatsaechlich: wert('bs-miete'), heizung: wert('bs-heiz') },
-      bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), mehrSonst: ['bs-b-ae', 'bs-b-schw', 'bs-b-ww'].every((id) => $(id).value === '') ? mehrStand.bs : null, kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl'), aufrechnung: (briefStand.bs || {}).aufr || null } };
+      bescheid: { regel: wert('bs-b-regel'), mehrAE: wert('bs-b-ae'), mehrSchwanger: wert('bs-b-schw'), mehrWW: wert('bs-b-ww'), mehrSonst: ['bs-b-ae', 'bs-b-schw', 'bs-b-ww'].every((id) => $(id).value === '') ? mehrStand.bs : null, kdu: wert('bs-b-kdu'), unterkunft: wert('bs-b-miete'), heizung: wert('bs-b-heiz'), einkommen: wert('bs-b-eink'), kindergeld: wert('bs-b-kg'), zahlbetrag: wert('bs-b-zahl'), aufrechnung: aufrFuer('bs') } };
   }
   // Angaben für Ergebnis und Widerspruch: fehlt (Liste) und e mit dem Alter aus der Altersgruppe, wenn sie für die Rechnung reicht
   function bescheidStand() {
@@ -1642,7 +1647,7 @@ Ergebnis: Pflegegrad 2`;
     const person = (i) => ({ wfbm: !!(cg.wfbm || [])[i - 1], da: voll(i, 'ga-rente', 'ga-brutto', 'ga-zus', 'ga-lohn', 'ga-lohnb', 'ga-sonst'), renteDa: voll(i, 'ga-rente'), lohnDa: voll(i, 'ga-lohn'), renteNetto: +$('ga-rente' + i).value || 0, renteBrutto: +$('ga-brutto' + i).value || 0, zusatzRente: +$('ga-zus' + i).value || 0, lohnNetto: +$('ga-lohn' + i).value || 0, lohnBrutto: +$('ga-lohnb' + i).value || 0, sonstiges: +$('ga-sonst' + i).value || 0, eg: egAus($('ga-sonst' + i).dataset, +$('ga-sonst' + i).value || 0), versicherungen: +$('ga-vers' + i).value || 0, grundrente33: $('ga-gr' + i).checked, mzG: $('ga-g' + i).checked });
     const einkDa = (zwei ? [1, 2] : [1]).some((i) => ['ga-rente', 'ga-brutto', 'ga-zus', 'ga-lohn', 'ga-lohnb', 'ga-sonst'].some((id) => $(id + i).value !== ''));
     return { personen: zwei ? [person(1), person(2)] : [person(1)], kap: cg.kap, eigentum: !!cg.eigentum, andere: !!cg.andere, einkDa, datum: isoGut($('ga-datum').value) ? $('ga-datum').value : '', gemischt: !!gemischt.ga, warmwasserDezentral: $('ga-ww').checked, miete: { tatsaechlich: wert('ga-miete'), heizung: wert('ga-heiz') },
-      bescheid: { regel: wert('ga-b-regel'), mehrG: wert('ga-b-g'), mehrWW: wert('ga-b-ww'), mehrSonst: ['ga-b-g', 'ga-b-ww'].every((id) => $(id).value === '') ? mehrStand.ga : null, kdu: wert('ga-b-kdu'), unterkunft: wert('ga-b-miete'), heizung: wert('ga-b-heiz'), einkommen: wert('ga-b-eink'), zahlbetrag: wert('ga-b-zahl'), aufrechnung: (briefStand.ga || {}).aufr || null } };
+      bescheid: { regel: wert('ga-b-regel'), mehrG: wert('ga-b-g'), mehrWW: wert('ga-b-ww'), mehrSonst: ['ga-b-g', 'ga-b-ww'].every((id) => $(id).value === '') ? mehrStand.ga : null, kdu: wert('ga-b-kdu'), unterkunft: wert('ga-b-miete'), heizung: wert('ga-b-heiz'), einkommen: wert('ga-b-eink'), zahlbetrag: wert('ga-b-zahl'), aufrechnung: aufrFuer('ga') } };
   }
   function fehltGSA(e) {
     const b = e.bescheid, f = [];
@@ -2862,7 +2867,7 @@ Ergebnis: Pflegegrad 2`;
         // Datum jetzt gelesen: Hinweis „Bitte eintragen: Das Datum … nicht sicher erkannt“ vom vorigen Brief weg (setze löst kein input aus)
         $(datumId).classList.remove('pp-fehlt'); if ($(datumId + '-fehlt')) $(datumId + '-fehlt').hidden = true;
       } else if (datumId && r && leer(datumId)) datumFehlt(datumId);
-      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { briefStand[up] = r ? { aufr: r.aufrechnung > 0 ? r.aufrechnung : null, zeit: r.zeitraum || null, leistung: r.leistung || null } : {}; mehrStand[up] = (r && r.felder && +r.felder[up + '-b-mehr']) || null; if (up === 'kz') mehrStand.kz = (r && r.zeitBetraege) || null; unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }
+      const up = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz' }[art]; if (up) { briefStand[up] = r ? { aufr: r.aufrechnung > 0 ? r.aufrechnung : null, anspruch: r.aufrechnung > 0 && Number.isFinite(r.anspruch) ? r.anspruch : null, zeit: r.zeitraum || null, leistung: r.leistung || null } : {}; mehrStand[up] = (r && r.felder && +r.felder[up + '-b-mehr']) || null; if (up === 'kz') mehrStand.kz = (r && r.zeitBetraege) || null; unterartStand[up] = r ? r.unterart || null : null; ohneRbbStand[up] = !!(r && r.ohneBelehrung); erstattungStand[up] = r && r.erstattung > 0 ? r.erstattung : null; rfAnsicht(up); }
       const teil = { jc: 'bs', sa: 'ga', wg: 'wg', fk: 'kz', vm: 'nk' }[art];
       // Herkunft je Feld (Datum unter der Feld-ID des Datums); nicht sicher gelesene leere Felder nur beim Foto
       const hkZeilen = Object.assign({}, (r && r.herkunft) || {}); if (datumId && hkZeilen.datum) hkZeilen[datumId] = hkZeilen.datum;
@@ -3415,7 +3420,7 @@ Ergebnis: Pflegegrad 2`;
     if (Number.isFinite(st.erst)) erstattungStand[p] = st.erst;
     if (Number.isFinite(st.mehr) || (Array.isArray(st.mehr) && st.mehr.every(Number.isFinite))) mehrStand[p] = st.mehr;
     if (plain(st.bz)) { const z = st.bz.zeit, ok = plain(z) && isoGut(z.von) && isoGut(z.bis) && Number.isInteger(z.monate) && z.monate >= 1 && z.monate <= 24;
-      briefStand[p] = { aufr: Number.isFinite(st.bz.aufr) && st.bz.aufr > 0 && st.bz.aufr < 2000 ? st.bz.aufr : null, zeit: ok ? { von: z.von, bis: z.bis, monate: z.monate } : null, leistung: st.bz.leistung === 'hlu' || st.bz.leistung === 'gsa' ? st.bz.leistung : null }; }
+      briefStand[p] = { aufr: Number.isFinite(st.bz.aufr) && st.bz.aufr > 0 && st.bz.aufr < 2000 ? st.bz.aufr : null, anspruch: Number.isFinite(st.bz.anspruch) ? st.bz.anspruch : null, zeit: ok ? { von: z.von, bis: z.bis, monate: z.monate } : null, leistung: st.bz.leistung === 'hlu' || st.bz.leistung === 'gsa' ? st.bz.leistung : null }; }
     if (plain(st.miet)) { const m = {}; for (const k of ['datum', 'aus', 'jahr', 'brief', 'grenze']) if (kurzTxt(st.miet[k], 20)) m[k] = st.miet[k]; if (st.miet.klein === true) m.klein = true; mietStand[p] = m; }
     if (st.wsb === true || st.wsb === 'ja' || st.wsb === 'nein') wsbFrage[p] = st.wsb;
     if (st.gem === true) gemischt[p] = true;

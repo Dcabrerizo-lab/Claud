@@ -287,6 +287,6 @@
   "pb.mind": "mindestens {wert}",
   "pb.hoechst": "höchstens {wert}",
   "pb.fri.ersetzt": "Die alte Frist zu diesem Bescheid ist ersetzt.",
-  "pb.frage.aufr": "Im Bescheid steht eine Aufrechnung. Ist der Zahlbetrag oben schon ohne die Aufrechnung? Dann ist er kleiner als der Anspruch. Eine Beratungsstelle kann das prüfen.",
+  "pb.frage.aufr": "Im Bescheid steht eine Aufrechnung. Ist die Aufrechnung im Zahlbetrag oben schon abgezogen? Dann ist er kleiner als der Anspruch. Eine Beratungsstelle kann das prüfen.",
   "pb.frage.wgae": "Ist beim Einkommen der Freibetrag für Alleinerziehende abgezogen? Der Bescheid passt genau zu einer Rechnung ohne diesen Freibetrag. Eine Beratungsstelle kann das prüfen."
 }

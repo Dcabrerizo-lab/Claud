@@ -61,7 +61,8 @@ const BETRAG = /Nach SoLo|stimmt mit der allgemeinen Rechnung|Bei den eingetrage
 const vis = (el) => { while (el) { if (el.hidden) return false; el = el.parentElement; } return true; };
 const R = (A) => A.w.eval('Rules');
 // Paket 1, Punkt 1 (21.12.2026): Fehlen Hauptbeträge des Bescheids, heißt es „Bei den eingetragenen Beträgen weicht … nicht ab“ (Test [p1-leer])
-const STIMMT = /stimmt mit der allgemeinen Rechnung überein|Bei den eingetragenen Beträgen weicht der Bescheid nicht von der allgemeinen Rechnung ab/;
+const STIMMT = { test: (e) => (/Betrag aus dem Bescheid fehlt/.test(e) ? /Bei den eingetragenen Beträgen weicht der Bescheid nicht von der allgemeinen Rechnung ab/.test(e) && !/stimmt mit der allgemeinen Rechnung überein/.test(e)
+  : /stimmt mit der allgemeinen Rechnung überein/.test(e) && !/Bei den eingetragenen Beträgen weicht/.test(e)) }; // voll geprüft: „stimmt überein“, teilweise: nur der neue Satz
 // erste Einkommenszeile Wohngeld (ohne Check gibt es noch keine: „Einkommen hinzufügen“)
 const wgZ = (A) => { if (!A.$('wg-mitglieder').children.length) A.klick(A.$('wg-plus')); return A.$('wg-mitglieder').children[0]; };
 

@@ -478,7 +478,7 @@ const BriefLesen = (function () {
       'bs-b-mehr': [[/Mehrbedarf/i], { ohne: [/Alleinerzieh|schwanger|Warmwasser|Summe|Regelbedarf/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
       // auch die Zeile „Unterkunft 475,00“ allein neben „Heizung 85,00“ (Paket 1, Punkt 2, Test [p1-zeilen]): zeilenSummen() behandelt sie wie
       // „Kosten der Unterkunft“ ohne Heizung (Teilbetrag Miete, Summe nur mit bestätigtem Gesamtbedarf)
-      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b|^Unterkunft(?:skosten)?\b/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
+      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b|^Unterkunft(?:skosten)?\b(?![^\n]*Heiz)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'bs-b-eink': [[/(?:anzurechnende|zu berücksichtigende)[sn]? (Gesamt)?einkommen|Einkommen (gesamt|insgesamt)\b/i], { ohne: [/Kindergeld/i] }],
       'bs-b-kg': [[/Kindergeld/i]],
       'bs-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|Leistungsanspruch|monatliche[rn]? Gesamtbetrag/i]],
@@ -489,7 +489,7 @@ const BriefLesen = (function () {
       'ga-b-g': [[/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung/i]],
       'ga-b-ww': [[/Warmwasser/i]],
       'ga-b-mehr': [[/Mehrbedarf/i], { ohne: [/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung|Warmwasser|Summe|Regelbedarf|Regelsatz/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
-      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^Unterkunft(?:skosten)?\b/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
+      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^Unterkunft(?:skosten)?\b(?![^\n]*Heiz)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)\b|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
       // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
       'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
@@ -1000,7 +1000,7 @@ const BriefLesen = (function () {
       // Kinder zusammen (Paket 1, Punkt 8, Test [p1-kiz-kind]): Ein einzelner Betrag ist nie die Summe. Ab zwei solchen Zeilen ohne Zeile „insgesamt“
       // zählt die Summe (abgeleitet, „bitte prüfen“); „je Kind“ ohne Namen bleibt leer und wird nachgefragt
       if (!m && !weg) {
-        const jeK = z.filter((l) => /Kinderzuschlag/i.test(l) && !/insgesamt|gesamt|Nachzahlung|höchst/i.test(l) && (/\b(?:[Ff]ür|Kind)\s+[A-ZÄÖÜ][a-zäöüß]+/.test(l) || /(?:je|pro|jedes) Kind/i.test(l)) && zeilenBetraege(l).length === 1);
+        const jeK = z.filter((l) => /Kinderzuschlag/i.test(l) && !/insgesamt|gesamt|Nachzahlung|höchst/i.test(l) && (/\b(?:[Ff]ür|Kind)\s+(?!(?:Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Monat|Monate|Ihr|Ihre|Ihren|Sie|Kinder|Euro)\b)[A-ZÄÖÜ][a-zäöüß]+/.test(l) || /(?:je|pro|jedes) Kind/i.test(l)) && zeilenBetraege(l).length === 1);
         const namen = jeK.filter((l) => !/(?:je|pro|jedes) Kind/i.test(l));
         const vonJe = out.felder[id] != null && zeile[id] != null && jeK.indexOf(z[zeile[id]]) >= 0;
         if (jeK.length && (out.felder[id] == null || vonJe || jeK.some((l) => zz[zeile[id]] === l || (zz[zeile[id]] || '').indexOf(l) === 0))) {
@@ -1088,10 +1088,12 @@ const BriefLesen = (function () {
     // Aufrechnung (Zeile „Auszahlungsbetrag“ oder unter der Aufrechnung), zählt der Anspruch: eine Zeile „Gesamtanspruch/Leistungsanspruch“, sonst
     // Auszahlung + Aufrechnung, wenn Gesamtbedarf − Einkommen das bestätigt (abgeleitet). Sonst bleibt der Wert, und die Prüfung weiß von der Aufrechnung.
     if ((out.art === 'jc' || out.art === 'sa') && !opt.foto) {
-      const v = out.art === 'jc' ? 'bs' : 'ga', zid = v + '-b-zahl', ai = zz.findIndex((l) => /^(?:abzüglich |Minderung durch |monatliche )?(?:Aufrechnung|Einbehalt(?:ung)?|Tilgung (?:des )?Darlehens)/i.test(l) && zeilenBetraege(l).length);
+      // Nur der Betrag im Monat: Zeilen mit Gesamtforderung, Forderung, Restbetrag oder „insgesamt“ sind keine monatliche Aufrechnung (Prüfung PR #420, E2,
+      // Test [p1-aufr]). Obergrenze 30 % der Regelbedarfsstufe 1 (§ 43 Abs. 2 SGB II: höchstens 30 % des maßgebenden Regelbedarfs); darüber nicht als Aufrechnung lesen
+      const v = out.art === 'jc' ? 'bs' : 'ga', zid = v + '-b-zahl', ai = zz.findIndex((l) => /^(?:abzüglich |Minderung durch |monatliche )?(?:Aufrechnung|Einbehalt(?:ung)?|Tilgung)\b/i.test(l) && !/Gesamt|Forderung|insgesamt|Rest|Summe|Erstattungsbetrag/i.test(l) && zeilenBetraege(l).length);
       if (ai >= 0) {
-        const A = Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn));
-        if (A > 0 && A < 2000) {
+        const A = Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn)), rb = regelbedarfe(), maxA = rb ? 0.3 * rb[0] : 170;
+        if (A > 0 && A <= maxA + 0.005) {
           out.aufrechnung = A;
           const zi = zeile[zid], Z = out.felder[zid], nachAufr = Z != null && zi != null && (zi > ai || /Auszahl/i.test(zz[zi] || ''));
           if (nachAufr) {
@@ -1103,6 +1105,9 @@ const BriefLesen = (function () {
             else if (soll != null && Math.abs(soll - (Z + A)) <= 0.03) { abl(out, zid, Z, '+', A, 'Auszahlung', 'Aufrechnung'); delete zeile[zid]; }
             else if (!(soll != null && Math.abs(soll - Z) <= 0.03)) { delete out.felder[zid]; delete zeile[zid]; if (out.unsicher.indexOf(zid) < 0) out.unsicher.push(zid); }
           }
+          // Steht der Anspruch (vor der Aufrechnung) im Feld, darf die Prüfung die Aufrechnung nicht noch einmal abziehen (Prüfung PR #420, E1): gemerkt
+          // wird der gelesene Anspruch; nur ein anderer, von Hand eingetragener Zahlbetrag kann die Auszahlung nach der Aufrechnung sein
+          if (out.felder[zid] != null) out.anspruch = out.felder[zid];
         }
       }
     }
