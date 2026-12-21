@@ -6321,9 +6321,8 @@
    "risiko": "mittel",
    "test": [
     "test/test-p4-kleine-listen.js",
-    "test/test-weitergabe-dom.js",
-    "test/test-kette-pflege.js",
-    "test/test-statistik-dom.js"
+    "test/test-kette-pflege.js#p4-pflege",
+    "test/test-statistik-dom.js#p4-stat"
    ],
    "fassungen": [
     "start"

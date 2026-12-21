@@ -61,7 +61,7 @@ for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa
 
 // ---------- Oberfläche ----------
 (async () => {
-  const UHR = Date.now(), vA = V.neu('Fall A', {}, UHR), vB = V.neu('Fall B', {}, UHR);
+  const UHR = new Date('2026-12-01T10:00:00').getTime(), vA = V.neu('Fall A', {}, UHR), vB = V.neu('Fall B', {}, UHR);
   const schreiben = (art) => J({ v: 1, e: [{ art, text: 'Text', datum: '2026-12-01' }] });
   const kind = PA.neu(); kind.alterJahre = '3';
   // Angaben des geöffneten Vorgangs liegen beim Start unter den eigenen Schlüsseln (src/vorgaenge.js)
