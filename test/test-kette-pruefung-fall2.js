@@ -108,8 +108,16 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
     const aus = () => W.pruefungAuszug(X.mem['lotse.pruefung']) || '';
     ck('[pf-karten] Vorbedingung: beide Texte im Fall, eigener Brief offen', /Text andere Person/.test(X.mem['lotse.pruefung']) && /Text eigene Person/.test(X.mem['lotse.pruefung']) && !S.$('pf-fremd'));
     ck('[wg-pruefung] Text zu einer anderen Person geht nie mit, der eigene schon', !/andere Person/.test(aus()) && /Text eigene Person/.test(aus()), aus().slice(-600));
+    const kB = () => [...S.$('pf-wid-liste').children].find((q) => /andere Person/.test(q.querySelector('textarea').value)).querySelector('.pw-mit'), hak = async (an) => { kB().checked = an; K.fire(S, kB(), 'change'); await K.warte(40); };
+    ck('[pf-karten] Text zur anderen Person ohne Haken, nicht im Schreiben', !kB().checked && !/andere Person/.test(X.brief()));
+    await hak(true); const mitH = /andere Person/.test(aus()); await hak(false);
+    ck('[wg-pruefung] Haken gesetzt: Text gilt für diesen Brief; wieder entfernt: geht nicht mit', mitH && !/andere Person/.test(aus()));
     await X.neu('Zwei'); await X.oeffne('Fall A'); await X.kachel('pk'); ck('[wg-pruefung] ebenso nach dem Laden', !/andere Person/.test(aus()) && /Text eigene Person/.test(aus()) && /Text andere Person/.test(X.karten()));
     const o = JSON.parse(W.pruefungAuszug(X.mem['lotse.pruefung'], true)); ck('[wg-pruefung] ohne Pflege-Einschätzung: Alter daraus bleibt hier', !o.pf.f['pf-alter'] && !!JSON.parse(aus()).pf.f['pf-alter'], o.pf.f['pf-alter']);
+    { // Nummer von Hand geleert, dann der eigene Brief: Person wechselt trotzdem, Haken fällt weg
+      X.tipp('pf-alter', '77'); await K.warte(40); const p = JSON.parse(W.pruefungAuszug(X.mem['lotse.pruefung'], true)).pf; ck('[wg-pruefung] ohne Pflege-Einschätzung: geändertes Alter ohne den Wert daraus, keine ihrer Karten', p.f['pf-alter'][0] === '77' && !(p.f['pf-alter'][1] || {}).ausCheck && !p.st.pf.karten.some((q) => q.fest || q.typ || q.auto), p.st.pf.karten);
+      await X.lies(FREMD); bestaetigen(X); await K.warte(40); await hak(true); X.tipp('pf-vnr', ''); await X.lies(PK); bestaetigen(X); await K.warte(60);
+      ck('[pf-karten] Nummer geleert, eigener Brief: Text zur anderen Person ohne Haken, nicht im Schreiben, nicht im Auszug, Hinweis da', !kB().checked && !/andere Person/.test(X.brief()) && !/andere Person/.test(aus()) && /anderen Fall/.test(txt(S.$('pf-gegen'))), [kB().checked, txt(S.$('pf-gegen')).slice(0, 200)]); }
     ck('[pf-karten] keine Skriptfehler (zwei Personen)', !S.errors.length, S.errors.slice(0, 1)); S.w.close(); }
   { // Fund 7: gesperrtes Ergebnis, „Im Gutachten: …“ steht trotzdem auf der Karte
     const X = await app(true, fall({ 'lotse.pruefung': J({ v: 1, pf: { f: { 'pf-4.1': ['1', null, 1] }, st: { pf: { karten: [{ id: '4.1', w: '3', mit: true, t: 'x' }] } } } }) })); await X.kachel('pk');

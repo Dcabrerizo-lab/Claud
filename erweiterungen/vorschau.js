@@ -2056,9 +2056,10 @@ Ergebnis: Pflegegrad 2`;
   const pfFremd = () => pfAkt !== null && pfAkt !== pfEigenKey;
   const pfEigenSetzen = () => { eigen = pfFremd() ? null : eigenGanz; };
   const pfWerte = () => PF_PERSON.map((id) => ($(id) ? $(id).value : ''));
+  let pfGewechselt = false; // beim letzten Einlesen wechselte die Person (Hinweis zu den stehen gebliebenen Texten)
   function pfWechsel(key) {
     if (key === pfAkt) return;
-    if (pfAkt !== null) pfPers[pfAkt] = pfWerte();
+    if (pfAkt !== null) { pfPers[pfAkt] = pfWerte(); pfKartenAb(); pfGewechselt = true; }
     const w = pfPers[key] || ['', '', '']; PF_PERSON.forEach((id, i) => { if ($(id)) $(id).value = w[i]; });
     pfAkt = key; pfEigenSetzen();
   }
@@ -2104,11 +2105,15 @@ Ergebnis: Pflegegrad 2`;
   // Gehört der neue Bescheid wohl zu einem anderen Fall (andere Versichertennummer; ohne Nummer: andere Kasse und anderes Datum), verlieren die
   // Karten nur den Haken, mit Hinweis. Karten ohne Text gehen weg. Ergebnis: 'anders' = anderer Fall, 'text' = dazu eigener Text stehen geblieben, '' = gleicher Fall
   const pfNorm = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9äöüß]/g, '');
-  // Karte gehört zum Brief dieser Person (Schlüssel wie pfAkt); ohne Merker zum offenen Brief. Wer den Haken wieder setzt, nimmt sie für den offenen
-  // Brief (Hinweis pf.r8.karten). Weitergegeben werden nur Karten der eigenen Person (Weitergabe.pruefungAuszug; Prüfung PR #421, Fund 2)
+  // Karte gehört zum Brief dieser Person (Schlüssel wie pfAkt); ohne Merker zum offenen Brief. Der Merker bleibt immer: Wer den Haken setzt, nimmt den
+  // Text für den offenen Brief, ohne Haken gehört er weiter zur anderen Person. Weitergegeben werden nur Karten der eigenen Person und angehakte
+  // (Weitergabe.pruefungAuszug; Prüfung PR #421, Funde 2, A und B)
   const pfKarteVon = (z) => { if (!z.dataset.wer) z.dataset.wer = pfAkt || (pfNorm($('pf-vnr').value) ? 'n:' + pfNorm($('pf-vnr').value) : '?'); };
   function pfKartePerson(z) { let k = z.dataset.wer, i = 0; while (k && pfGleich[k] && i++ < 60) k = pfGleich[k]; return k || ''; }
-  $('pf-wid-liste').addEventListener('change', (e) => { if (e.target.classList.contains('pw-mit') && e.target.checked) delete e.target.closest('.pw').dataset.wer; });
+  // Andere Person oder anderer Bescheid: Karten mit eigenem Text verlieren nur den Haken, leere gehen weg. Läuft bei jedem Wechsel der Person (pfWechsel)
+  function pfKartenAb() {
+    for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { pfKarteVon(z); z.querySelector('.pw-mit').checked = false; z.dataset.auto = ''; } else z.remove(); }
+  }
   function pfBriefReste(t, istBescheid) {
     pfSchreibenWeg();
     if (!istBescheid) return '';
@@ -2119,7 +2124,7 @@ Ergebnis: Pflegegrad 2`;
     const anders = (id, neu) => !!n($(id).value) && !!n(neu) && n($(id).value) !== n(neu);
     const nummern = !!n($('pf-vnr').value) && !!n(f['pf-vnr']);
     if (!(nummern ? anders('pf-vnr', f['pf-vnr']) : anders('pf-datum', b.datum) && anders('pf-kasse', f['pf-kasse']))) return '';
-    for (const z of [...$('pf-wid-liste').children]) { if (z.querySelector('textarea').value.trim()) { pfKarteVon(z); z.querySelector('.pw-mit').checked = false; z.dataset.auto = ''; } else z.remove(); }
+    pfKartenAb();
     return $('pf-wid-liste').children.length > 0 ? 'text' : 'anders';
   }
   $('pf-lesen').addEventListener('click', () => {
@@ -2134,8 +2139,9 @@ Ergebnis: Pflegegrad 2`;
     const kopfNeu = typeof BriefLesen !== 'undefined' ? BriefLesen.lies(t, 'pk') || {} : {}, kAlt = pfNorm($('pf-kasse').value), kNeu = pfNorm((kopfNeu.felder || {})['pf-kasse']);
     const kopfAnders = !(nrAlt && nrNeu) && !!kAlt && !!kNeu && !kAlt.includes(kNeu) && !kNeu.includes(kAlt) && !!$('pf-datum').value && !!kopfNeu.datum && $('pf-datum').value !== kopfNeu.datum;
     const istBescheid = kopfAnders || (!!nrAlt && !!nrNeu && nrAlt !== nrNeu) || typeof BriefLesen !== 'undefined' && !!BriefLesen.bescheidMerkmale && BriefLesen.bescheidMerkmale(t) && (!im.gefunden.length || /Rechtsbehelfsbelehrung|(?:innerhalb|binnen) (?:eines|von einem) Monats?/i.test(t));
-    const rest = pfBriefReste(t, istBescheid), fremdText = rest === 'text';
+    const rest = pfBriefReste(t, istBescheid); pfGewechselt = false;
     if (typeof BriefLesen !== 'undefined') pfPersonAus(t, rest, nrAlt, nrNeu);
+    const fremdText = rest === 'text' || (pfGewechselt && $('pf-wid-liste').children.length > 0);
     if (im.gefunden.length) { $('pf-4K').value = ''; $('pf-bk').checked = false; } // neues Gutachten: beide Angaben neu
     // Kopf (Pflegekasse, Nummer, Datum) noch gelb = ungeprüfter Rest des vorigen Briefs: merken, bevor erkFertig die Markierung löscht,
     // damit PruefpaketPflege.kopf ihn beim neuen Brief leert (Fund Mutationstest Abläufe 13.12.2026: der Rest blieb sonst im Schreiben stehen)

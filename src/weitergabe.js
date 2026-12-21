@@ -354,10 +354,11 @@ var Weitergabe = (function () {
       if (p === 'pf' && istObj(st.pf)) {
         var x = st.pf, w = x.wer;
         if (istObj(w)) { if (w.akt !== w.eig) return; w.pers = []; w.gleich = Array.isArray(w.gleich) ? w.gleich.filter(function (y) { return Array.isArray(y) && y[1] === w.akt; }) : []; }
-        // Texte, die zum Brief einer anderen Person geschrieben wurden (vorschau.js pfKartePerson), bleiben hier
-        if (Array.isArray(x.karten)) x.karten = x.karten.filter(function (k) { return istObj(k) && (!k.wer || (istObj(w) && k.wer === w.akt)); });
-        if (ohneEigen) ['pf-alter', 'pf-monate'].forEach(function (id) { var a = istObj(t.f) && t.f[id]; if (Array.isArray(a) && istObj(a[1]) && a[1].ausCheck === a[0]) delete t.f[id]; });
-        if (ohneEigen) { delete x.eigen; if (Array.isArray(x.karten)) x.karten = x.karten.filter(function (k) { return istObj(k) && k.auto !== true; }); }
+        // Texte, die zum Brief einer anderen Person geschrieben wurden (vorschau.js pfKartePerson), bleiben hier, außer der Haken
+        // nimmt sie ausdrücklich für den offenen Brief (bei jedem Wechsel der Person fällt er weg)
+        if (Array.isArray(x.karten)) x.karten = x.karten.filter(function (k) { return istObj(k) && (!k.wer || k.mit === true || (istObj(w) && k.wer === w.akt)); });
+        if (ohneEigen) ['pf-alter', 'pf-monate'].forEach(function (id) { var a = istObj(t.f) && t.f[id]; if (!Array.isArray(a) || !istObj(a[1]) || a[1].ausCheck == null) return; if (a[1].ausCheck === a[0]) delete t.f[id]; else delete a[1].ausCheck; });
+        if (ohneEigen) { delete x.eigen; if (Array.isArray(x.karten)) x.karten = x.karten.filter(function (k) { return istObj(k) && k.auto !== true && k.fest !== true && !k.typ; }); }
       }
       o[p] = t; n++;
     });
