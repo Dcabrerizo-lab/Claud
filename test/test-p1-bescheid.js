@@ -115,8 +115,8 @@ async function lauf() {
         ['A2 Gesamtanspruch genau um die Aufrechnung zu niedrig', `Gesamtanspruch ${eu(RB + 600 - 56.3)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 600 - 112.6)}`],
         ['A3 Zahlbetrag vor der Aufrechnung 30 € zu niedrig', `Zahlbetrag ${eu(RB + 570)}\nAufrechnung -56,30\nverbleibender Auszahlungsbetrag ${eu(RB + 570 - 56.3)}`]]) {
         const a = await app(C, 'bs', bb(z), { profi }), e = a.erg();
-        // A2: Der Fehlbetrag ist genau so groß wie die Aufrechnung im Brief → Sicherheitsnetz [p1-netz]: „bitte prüfen“ ohne Grund, aber nie „passt“
-        const netzFall = /^A2/.test(name);
+        // A2: Fehlbetrag so groß wie die Aufrechnung, aber der Anspruch ist ausdrücklich gelesen → kein Netz-Fall, Grund bleibt (Nachprüfung PR #420)
+        const netzFall = false;
         ck(`[p1-aufr] ${n} ${name} → Aufrechnung nicht noch einmal abgezogen, Fehlbetrag wird ${netzFall ? 'als „bitte prüfen“ ' : ''}gefunden`, !/stimmt mit der allgemeinen Rechnung überein|Alles passt/.test(e) && (netzFall ? /Der Unterschied entspricht/.test(e) && !a.gruende().length : profi ? /zu wenig/.test(e) && a.gruende().length > 0 : /weicht/.test(e)), e.slice(0, 300)); a.s.w.close();
       }
       const g = await app(C, 'bs', bb(`Gesamtanspruch ${eu(RB + 600)}\nAufrechnung -56,30\nAuszahlungsbetrag ${eu(RB + 543.7)}`), { profi });
@@ -218,12 +218,24 @@ async function lauf() {
         ck(`[p1-netz] ${profi ? 'Profi' : 'privat'} „${w} ${eu(x)}“: Unterschied = Betrag im Brief → kein Grund, „bitte prüfen“`, !a.gruende().length && !/Vermutlich/.test(a.erg()) && /Der Unterschied entspricht einem Betrag im Bescheid/.test(a.erg()), [a.erg().slice(0, 300), a.gruende()]); a.s.w.close();
       }
       const zwei = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + G + `Pfändung 120,00\nAbtretung an Inkasso 90,00\nAuszahlungsbetrag ${eu(RB + 390)}\n`, { profi });
-      ck(`[p1-netz] ${profi ? 'Profi' : 'privat'}: Summe zweier Zeilen = Unterschied → kein Grund`, !zwei.gruende().length && /Der Unterschied entspricht/.test(zwei.erg()), zwei.gruende()); zwei.s.w.close();
+      ck(`[p1-netz] Gegenprobe ${profi ? 'Profi' : 'privat'}: nur die Summe zweier Zeilen = Unterschied → keine Paarsummen, bleibt „zu wenig“`, !/Der Unterschied entspricht/.test(zwei.erg()) && (profi ? zwei.gruende().length > 0 : /weicht/.test(zwei.erg())), zwei.gruende()); zwei.s.w.close();
       const gp = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + G + `Pfändung 120,00\nAuszahlungsbetrag ${eu(RB + 523)}\n`, { profi });
       ck(`[p1-netz] Gegenprobe ${profi ? 'Profi' : 'privat'}: Fehlbetrag 77 € ohne passende Zeile → bleibt „zu wenig“${profi ? ' mit Grund' : ''}`, profi ? /zu wenig/.test(gp.erg()) && gp.gruende().length > 0 : /weicht/.test(gp.erg()) && !/Der Unterschied entspricht/.test(gp.erg()), [gp.erg().slice(0, 300), gp.gruende()]); gp.s.w.close();
       const sn = await app({ gebJahr: 1950, miete: 500, heizkosten: 100, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 700 }, 'ga', SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Regelbedarf 563,00\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf 1.163,00\nanzurechnendes Einkommen 700,00\nPfändung 120,00\nAuszahlungsbetrag 343,00\n', { profi });
       ck(`[p1-netz] Sozialamt ${profi ? 'Profi' : 'privat'}: Unterschied = Zeile „Pfändung“ → kein Grund`, !sn.gruende().length && /Der Unterschied entspricht/.test(sn.erg()), [sn.erg().slice(0, 300), sn.gruende()]); sn.s.w.close();
     } }
+  // ---------- Nachprüfung PR #420: Sicherheitsnetz darf echte Fehlbeträge nicht verschlucken ----------
+  { const fb = R.sgb2Freibetrag(1200, false), ein = r2(950 - fb);
+    const brief = (d, extra) => `${KOPF}Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\nBruttoeinkommen 1.200,00\nNettoeinkommen 950,00\nAbsetzbetrag nach § 11b Abs. 2 SGB II 100,00\nFahrtkosten 35,00\nWerbungskostenpauschale 15,33\n${extra || ''}Erwerbstätigenfreibetrag ${eu(r2(fb - 100))}\nanzurechnendes Einkommen ${eu(ein)}\nZahlbetrag ${eu(r2(RB + 600 - ein - d))}\n`;
+    ck('[p1-netz] Einkommensbereinigung (Fahrtkosten, Werbungskosten, Absetzbetrag, Freibetrag) zählt nie als Netz-Betrag', !(L.lies(brief(0), 'jc').weitere || []).length, L.lies(brief(0), 'jc').weitere);
+    for (const d of [15, 30, 50, 100]) {
+      const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'lohn', ek1Brutto: 1200, ek1Netto: 950 }, 'bs', brief(d), { profi: true });
+      ck(`[p1-netz] Gegenprobe: echter Fehlbetrag ${d} € neben Fahrtkosten/Werbungskosten → Grund bleibt`, a.gruende().length > 0 && !/Der Unterschied entspricht/.test(a.erg()), [a.gruende(), a.erg().slice(0, 200)]); a.s.w.close();
+    }
+    const mb = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', `${KOPF}Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nMehrbedarf Ernährung 50,00\nGesamtbedarf ${eu(RB + 650)}\nZahlbetrag ${eu(RB + 600)}\n`, { profi: true });
+    ck('[p1-netz] Gegenprobe: Mehrbedarf in Höhe des Unterschieds zählt nie als Netz-Betrag', !/Der Unterschied entspricht/.test(mb.erg()), mb.erg().slice(0, 300)); mb.s.w.close();
+    const UNB = [['Pfändung', 120], ['Erstattungsanspruch Krankenkasse', 75], ['Abschlag Abfall direkt', 40], ['Abtretung an Inkasso', 90], ['Weiterleitung Kita-Beitrag', 35], ['Vorschuss-Verrechnung', 60], ['abgeführt an Beitragsservice', 18.36], ['Unterhaltspfändung', 150]];
+    for (const [w, x] of UNB) { const f = L.lies(KOPF + `Regelbedarf ${eu(RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu(RB + 600)}\n${w} ${eu(x)}\nAuszahlungsbetrag ${eu(r2(RB + 600 - x))}`, 'jc'); ck(`[p1-netz] Lesen „${w}“ → Netz-Betrag ${eu(x)} (Stichwort oder Position)`, (f.weitere || []).includes(x), f.weitere); } }
   // ---------- Nachprüfung PR #420: „Unterkunft“ nur mit genau einem Betrag (N-E1) ----------
   { const z = (t) => lj(`Regelbedarf ${eu(RB)}\n` + t).felder;
     for (const [w, x] of [['Unterkunft 475,00 Nebenkosten 60,00', 60], ['Unterkunft 475,00 Warmwasser 13,00', 13], ['Unterkunft 475,00 Heizkosten 85,00', 85]]) {

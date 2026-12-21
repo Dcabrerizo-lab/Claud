@@ -1092,6 +1092,7 @@ const BriefLesen = (function () {
     // Aufrechnung (Paket 1, Punkt 4, Test [p1-aufr]): „Aufrechnung − 56,30“ mindert nur die Auszahlung, nicht den Anspruch. Steht der Zahlbetrag nach der
     // Aufrechnung (Zeile „Auszahlungsbetrag“ oder unter der Aufrechnung), zählt der Anspruch: eine Zeile „Gesamtanspruch/Leistungsanspruch“, sonst
     // Auszahlung + Aufrechnung, wenn Gesamtbedarf − Einkommen das bestätigt (abgeleitet). Sonst bleibt der Wert, und die Prüfung weiß von der Aufrechnung.
+    const abzugI = []; // schon erkannte Zeilen mit Aufrechnung oder Direktzahlung (für das Sicherheitsnetz)
     // Direktzahlung an Vermieter, Energieversorger oder andere (z. B. § 22 Abs. 7 SGB II; Prüfung PR #420, P9, Test [p1-direkt]): mindert die Auszahlung,
     // nicht den Anspruch. Ohne Obergrenze. Anspruch = Auszahlung + Direktzahlung, wenn Gesamtbedarf − Einkommen das bestätigt; sonst steht der Zahlbetrag
     // unter der Zeile nicht sicher für den Anspruch: leer und nachfragen. Keine Aussage zur Direktzahlung selbst.
@@ -1101,6 +1102,7 @@ const BriefLesen = (function () {
       const DIREKT = /^(?:(?:abzüglich|abzgl\.?|davon)\s+)?(?:Direktzahlung|(?:[^\n]*[^A-Za-zÄÖÜäöüß])?(?:direkt|Zahlung|Überweisung|überwiesen)(?![A-Za-zÄÖÜäöüß])[^\n]*\ban\s+(?:den\s+|die\s+|das\s+|Ihren?\s+)?(?:Vermieter\w*|Energieversorger\w*|Stromanbieter\w*|Stadtwerke|Dritte\w*|Gasversorger\w*))/i;
       const zid = (out.art === 'jc' ? 'bs' : 'ga') + '-b-zahl', dl = zz.map((l, i) => i).filter((i) => DIREKT.test(zz[i]) && !/Darlehen|an Sie\b/i.test(zz[i]) && zeilenBetraege(zz[i]).length), di = dl.length ? dl[0] : -1;
       if (di >= 0) {
+        abzugI.push(...dl);
         const D = rund2(dl.reduce((x, i) => x + Math.abs(gesamt(zeilenBetraege(zz[i]), vorn)), 0)), zi = zeile[zid], Z = out.felder[zid], spaet = Z != null && zi != null && (zi > di || /Auszahl|an Sie\b/i.test(zz[zi] || ''));
         const gesI = nachI(zz, [/Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe/i], { ohne: [/Eltern/i] }), einI = nachI(zz, [/zu berücksichtigende[sn]? Gesamteinkommen|Einkommen (?:gesamt|insgesamt)|anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen/i]);
         const gesW = gesI && gesI.w != null && !gesI.n ? gesI.w : null, einW = !einI && !/Einkommen/i.test(satz) ? 0 : einI && einI.w != null && !einI.n ? einI.w : null, soll = gesW != null && einW != null ? rund2(Math.max(0, gesW - einW)) : null;
@@ -1109,11 +1111,6 @@ const BriefLesen = (function () {
           else if (!(soll != null && Math.abs(soll - Z) <= 0.03)) { delete out.felder[zid]; delete zeile[zid]; if (out.unsicher.indexOf(zid) < 0) out.unsicher.push(zid); }
         }
       }
-      // Sicherheitsnetz (Prüfung PR #420, Test [p1-netz]): weitere Beträge des Briefs, die keine bekannte Bedarfs-, Einkommens- oder Zahlbetragszeile sind
-      // (Abzüge, Zahlungen an andere in Schreibweisen, die SoLo nicht kennt). Erklärt einer davon (oder zwei zusammen) einen Fehlbetrag beim Zahlbetrag,
-      // gibt die Prüfung keinen Grund, nur „bitte prüfen“ (vorschau.js netz)
-      out.weitere = zz.filter((l) => !/Regelbedarf|Regelsatz|Regelleistung|Mehrbedarf|Unterkunft|Heiz|Grundmiete|Kaltmiete|Nebenkosten|Betriebskosten|Bedarf|Einkommen|Kindergeld|Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|Leistungsanspruch|Gesamtbetrag|Sofortzuschlag|Rente|Lohn|Gehalt|Freibetrag/i.test(l))
-        .map((l) => zeilenBetraege(l)).filter((b) => b.length).map((b) => Math.abs(gesamt(b, vorn))).filter((x) => x > 0 && x < 10000).slice(0, 20);
     }
     if ((out.art === 'jc' || out.art === 'sa') && !opt.foto) {
       // Nur der Betrag im Monat: Zeilen mit Gesamtforderung, Forderung, Restbetrag oder „insgesamt“ sind keine monatliche Aufrechnung (Prüfung PR #420, E2,
@@ -1129,6 +1126,7 @@ const BriefLesen = (function () {
         const su = (x) => rund2(x.reduce((a, b) => a + b, 0));
         let A = bA.length === 1 ? bA[0] : null;
         if (bA.length > 1 && rbB.length === bA.length && RG != null) A = Math.abs(su(rbB) - RG) < 0.01 ? su(bA) : Math.abs(gesamt(rbB, vorn) - RG) < 0.01 && Math.abs(su(rbB) - RG) >= 0.01 && Math.abs(su(bA) - 2 * Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn))) < 0.01 ? Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn)) : null; // Spalte „Gesamt“ nur, wenn die Spalten sie ergeben
+        abzugI.push(ai);
         const zi0 = zeile[zid], spaet = out.felder[zid] != null && zi0 != null && (zi0 > ai || /Auszahl/i.test(zz[zi0] || ''));
         // Betrag nicht sicher (Spalten unklar) oder über der Grenze ohne gelesenen Regelbedarf: Zahlbetrag nach der Aufrechnung ist nicht sicher der Anspruch
         // Über der Grenze: nie still übergehen – ein Zahlbetrag unter der Zeile ist dann wohl die Auszahlung, nicht der Anspruch (Prüfung PR #420, P8/S4):
@@ -1153,6 +1151,21 @@ const BriefLesen = (function () {
           if (out.felder[zid] != null) out.anspruch = out.felder[zid];
         }
       }
+    }
+    // Sicherheitsnetz (Prüfung PR #420, Test [p1-netz]): Beträge des Briefs, die ein Abzug oder eine Zahlung an andere sein können – Zeilen unter dem letzten
+    // Bedarfs- bzw. Einkommensposten bis zum Zahlbetrag (Position) oder mit einem Abzugs-/Zahlungswort. Nie Bedarfe, Einkommensbereinigung (Fahrtkosten,
+    // Werbungskosten, Pauschale, Freibetrag, Versicherung), Vermögen, Datum, Nummern. Schon erkannte Aufrechnung/Direktzahlung nicht, wenn der Anspruch
+    // gelesen ist (dann hat die Prüfung sie schon berücksichtigt). Die Prüfung (vorschau.js netz) vergleicht nur Einzelbeträge mit ± 0,05 €.
+    if ((out.art === 'jc' || out.art === 'sa') && !opt.foto) {
+      const zid = (out.art === 'jc' ? 'bs' : 'ga') + '-b-zahl';
+      const NIE = /Regelbedarf|Regelsatz|Regelleistung|Mehrbedarf|Warmwasser|Unterkunft|Heiz|Grundmiete|Kaltmiete|Nebenkosten|Betriebskosten|Bedarf|Einkommen|Kindergeld|Fahrtkosten|Werbungskosten|Pauschale|Pauschbetrag|Freibetrag|Absetzbetrag|Versicherung|Vermögen|Zahlbetrag|Auszahl|Gesamtanspruch|Leistungsanspruch|Gesamtbetrag|Sofortzuschlag|Rente|Lohn|Gehalt|Datum|Nummer|Aktenzeichen|Zeichen|Telefon/i;
+      const WORT = /abzüglich|abzgl|Abzug|Einbehalt|Minderung|Sanktion|Rückforderung|Erstattung|Darlehen|Tilgung|Pfändung|Abtretung|Aufrechnung|Verrechnung|direkt|(?:Zahlung|Überweisung|überwiesen|abgeführt|Weiterleitung)[^\n]*\san\s/i;
+      const BE = /Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe|(?:anzurechnende|zu berücksichtigende|einzusetzende)[sn]? (?:Gesamt)?einkommen|Einkommen (?:gesamt|insgesamt)|^Kindergeld/i;
+      let letzt = -1; zz.forEach((l, i) => { if (BE.test(l)) letzt = i; });
+      const ende = zz.reduce((x, l, i) => (i > letzt && /Zahlbetrag|Auszahl|Gesamtanspruch|Leistungsanspruch/i.test(l) && zeilenBetraege(l).length ? i : x), -1);
+      const anspruchDa = out.felder[zid] != null;
+      out.weitere = zz.map((l, i) => i).filter((i) => !NIE.test(zz[i]) && zeilenBetraege(zz[i]).length && (WORT.test(zz[i]) || (letzt >= 0 && i > letzt && (ende < 0 || i < ende))) && !(anspruchDa && abzugI.indexOf(i) >= 0))
+        .map((i) => Math.abs(gesamt(zeilenBetraege(zz[i]), vorn))).filter((x) => x > 0 && x < 10000).slice(0, 20);
     }
     // Bewilligungszeitraum (Paket 1, Punkt 9, Test [p1-zeitraum]): nur, wenn er eindeutig im Brief steht (alle Angaben „vom … bis …“ in Sätzen zur
     // Bewilligung gleich) und volle Monate umfasst (vom Ersten bis zum Letzten eines Monats). Sonst nichts.

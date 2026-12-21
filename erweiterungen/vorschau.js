@@ -1432,13 +1432,13 @@ Ergebnis: Pflegegrad 2`;
   // Prüfung PR #420, E1, Test [p1-aufr]): Anspruch nicht sicher gelesen oder von Hand ein anderer Betrag (z. B. die Auszahlung) eingetragen
   // Auch eine Aufrechnung über der üblichen Grenze (aufrHoch, Zahlbetrag aus dem Brief geleert): Trägt man die Auszahlung von Hand ein, nie ein Grund (P8)
   const aufrFuer = (p) => { const b = briefStand[p] || {}, z = wert(p + '-b-zahl'), a = b.aufr > 0 ? b.aufr : b.aufrHoch > 0 ? b.aufrHoch : 0; return a > 0 && z != null && !(b.anspruch != null && Math.abs(z - b.anspruch) < 0.005) ? a : null; };
-  // Sicherheitsnetz (Prüfung PR #420, Test [p1-netz]): „zu wenig“ nur beim Zahlbetrag, kein einzelner Posten erklärt es, und ein weiterer Betrag im Brief
-  // (oder zwei zusammen) entspricht dem Unterschied (± 1 €) – dann wohl ein Abzug oder eine Zahlung an andere: nie ein Grund, nur „bitte prüfen“
+  // Sicherheitsnetz (Prüfung PR #420, Test [p1-netz]): „zu wenig“ nur beim Zahlbetrag, kein einzelner Posten erklärt es, und ein Betrag aus einer Abzugs-
+  // oder Zahlungszeile des Briefs (brief-lesen.js out.weitere) entspricht dem Unterschied (± 0,05 €) – dann wohl ein Abzug oder eine Zahlung an andere: nie ein Grund, nur „bitte prüfen“
   function netz(r, p) {
     const w = (briefStand[p] || {}).weitere, zp = r && r.posten ? r.posten.find((x) => x.key === 'zahlbetrag') : null;
     if (!w || !zp || zp.wirkung !== 'zuWenig' || r.posten.some((x) => x !== zp && (x.wirkung === 'zuWenig' || (x.wirkung === 'pruefen' && (x.grund || x.tKey))))) return r;
-    const d = Math.abs(zp.diff), nah = (x) => Math.abs(x - d) <= 1;
-    if (!(w.some(nah) || w.some((x, i) => w.some((y, j) => j > i && nah(x + y))))) return r;
+    const d = Math.abs(zp.diff), nah = (x) => Math.abs(x - d) <= 0.05; // nur Einzelbeträge, ± 0,05 € (Nachprüfung PR #420: keine Paarsummen)
+    if (!w.some(nah)) return r;
     const posten = r.posten.map((x) => (x === zp ? Object.assign({}, x, { wirkung: 'pruefen', grund: null, tKey: null, frageRs: 'netz', fragen: [tA('pb.frage.netz', 'Der Unterschied entspricht einem Betrag im Bescheid (zum Beispiel ein Abzug oder eine Zahlung an andere). Bitte prüfen.')] }) : x));
     return Object.assign({}, r, { posten, gruende: posten.filter((x) => (x.wirkung === 'zuWenig' || x.wirkung === 'pruefen') && (x.grund || x.tKey)), zuWenigImMonat: 0 });
   }
