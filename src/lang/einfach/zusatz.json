@@ -288,5 +288,6 @@
   "pb.hoechst": "höchstens {wert}",
   "pb.fri.ersetzt": "Die alte Frist zu diesem Bescheid ist ersetzt.",
   "pb.frage.aufr": "Im Bescheid steht eine Aufrechnung. Ist die Aufrechnung im Zahlbetrag oben schon abgezogen? Dann ist er kleiner als der Anspruch. Eine Beratungsstelle kann das prüfen.",
-  "pb.frage.wgae": "Ist beim Einkommen der Freibetrag für Alleinerziehende abgezogen? Der Bescheid passt genau zu einer Rechnung ohne diesen Freibetrag. Eine Beratungsstelle kann das prüfen."
+  "pb.frage.wgae": "Ist beim Einkommen der Freibetrag für Alleinerziehende abgezogen? Der Bescheid passt genau zu einer Rechnung ohne diesen Freibetrag. Eine Beratungsstelle kann das prüfen.",
+  "pb.aufr.hoch": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist mehr als sonst. Meistens sind es höchstens 30 % vom Regelbedarf. Bitte mit einer Beratung prüfen. Oben den Zahlbetrag vor der Aufrechnung eintragen."
 }

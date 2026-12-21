@@ -1092,6 +1092,21 @@ const BriefLesen = (function () {
     // Aufrechnung (Paket 1, Punkt 4, Test [p1-aufr]): „Aufrechnung − 56,30“ mindert nur die Auszahlung, nicht den Anspruch. Steht der Zahlbetrag nach der
     // Aufrechnung (Zeile „Auszahlungsbetrag“ oder unter der Aufrechnung), zählt der Anspruch: eine Zeile „Gesamtanspruch/Leistungsanspruch“, sonst
     // Auszahlung + Aufrechnung, wenn Gesamtbedarf − Einkommen das bestätigt (abgeleitet). Sonst bleibt der Wert, und die Prüfung weiß von der Aufrechnung.
+    // Direktzahlung an Vermieter, Energieversorger oder andere (z. B. § 22 Abs. 7 SGB II; Prüfung PR #420, P9, Test [p1-direkt]): mindert die Auszahlung,
+    // nicht den Anspruch. Ohne Obergrenze. Anspruch = Auszahlung + Direktzahlung, wenn Gesamtbedarf − Einkommen das bestätigt; sonst steht der Zahlbetrag
+    // unter der Zeile nicht sicher für den Anspruch: leer und nachfragen. Keine Aussage zur Direktzahlung selbst.
+    if ((out.art === 'jc' || out.art === 'sa') && !opt.foto) {
+      const zid = (out.art === 'jc' ? 'bs' : 'ga') + '-b-zahl', di = zz.findIndex((l) => /^(?:(?:abzüglich|abzgl\.?)\s+)?(?:Direktzahlung|(?:direkte\s+)?Zahlung\b[^\n]*\b(?:Vermieter\w*|Energieversorger\w*|Stromanbieter\w*|Stadtwerke|Dritte\w*|Gasversorger\w*))/i.test(l) && zeilenBetraege(l).length);
+      if (di >= 0) {
+        const D = Math.abs(gesamt(zeilenBetraege(zz[di]), vorn)), zi = zeile[zid], Z = out.felder[zid], spaet = Z != null && zi != null && (zi > di || /Auszahl/i.test(zz[zi] || ''));
+        const gesI = nachI(zz, [/Gesamtbedarf|Bedarf insgesamt|Summe (?:der )?Bedarfe/i], { ohne: [/Eltern/i] }), einI = nachI(zz, [/zu berücksichtigende[sn]? Gesamteinkommen|Einkommen (?:gesamt|insgesamt)|anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen/i]);
+        const gesW = gesI && gesI.w != null && !gesI.n ? gesI.w : null, einW = !einI && !/Einkommen/i.test(satz) ? 0 : einI && einI.w != null && !einI.n ? einI.w : null, soll = gesW != null && einW != null ? rund2(Math.max(0, gesW - einW)) : null;
+        if (D > 0 && spaet) {
+          if (soll != null && Math.abs(soll - (Z + D)) <= 0.03 && Math.abs(soll - Z) > 0.03) { abl(out, zid, Z, '+', D, 'Auszahlung', 'Direktzahlung'); delete zeile[zid]; }
+          else if (!(soll != null && Math.abs(soll - Z) <= 0.03)) { delete out.felder[zid]; delete zeile[zid]; if (out.unsicher.indexOf(zid) < 0) out.unsicher.push(zid); }
+        }
+      }
+    }
     if ((out.art === 'jc' || out.art === 'sa') && !opt.foto) {
       // Nur der Betrag im Monat: Zeilen mit Gesamtforderung, Forderung, Restbetrag oder „insgesamt“ sind keine monatliche Aufrechnung (Prüfung PR #420, E2,
       // Test [p1-aufr]). Obergrenze 30 % der Regelbedarfsstufe 1 (§ 43 Abs. 2 SGB II: höchstens 30 % des maßgebenden Regelbedarfs); darüber nicht als Aufrechnung lesen
@@ -1108,7 +1123,10 @@ const BriefLesen = (function () {
         if (bA.length > 1 && rbB.length === bA.length && RG != null) A = Math.abs(su(rbB) - RG) < 0.01 ? su(bA) : Math.abs(gesamt(rbB, vorn) - RG) < 0.01 && Math.abs(su(rbB) - RG) >= 0.01 && Math.abs(su(bA) - 2 * Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn))) < 0.01 ? Math.abs(gesamt(zeilenBetraege(zz[ai]), vorn)) : null; // Spalte „Gesamt“ nur, wenn die Spalten sie ergeben
         const zi0 = zeile[zid], spaet = out.felder[zid] != null && zi0 != null && (zi0 > ai || /Auszahl/i.test(zz[zi0] || ''));
         // Betrag nicht sicher (Spalten unklar) oder über der Grenze ohne gelesenen Regelbedarf: Zahlbetrag nach der Aufrechnung ist nicht sicher der Anspruch
-        if ((A == null || (A > maxA + 0.005 && !(RG > 0))) && spaet) { delete out.felder[zid]; delete zeile[zid]; if (out.unsicher.indexOf(zid) < 0) out.unsicher.push(zid); }
+        // Über der Grenze: nie still übergehen – ein Zahlbetrag unter der Zeile ist dann wohl die Auszahlung, nicht der Anspruch (Prüfung PR #420, P8/S4):
+        // leer und nachfragen, dazu der Hinweis (out.aufrHoch)
+        if ((A == null || A > maxA + 0.005) && spaet) { delete out.felder[zid]; delete zeile[zid]; if (out.unsicher.indexOf(zid) < 0) out.unsicher.push(zid); }
+        if (A != null && A > maxA + 0.005) out.aufrHoch = A;
         if (A != null && A > 0 && A <= maxA + 0.005) {
           out.aufrechnung = A;
           const zi = zeile[zid], Z = out.felder[zid], nachAufr = Z != null && zi != null && (zi > ai || /Auszahl/i.test(zz[zi] || ''));

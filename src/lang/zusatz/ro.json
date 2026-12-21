@@ -374,5 +374,6 @@
   "pb.hoechst": "cel mult {wert}",
   "pb.fri.ersetzt": "Termenul salvat anterior pentru această decizie a fost înlocuit.",
   "pb.frage.aufr": "În decizie apare o compensare (Aufrechnung). Suma introdusă este cea de după compensare? Atunci este mai mică decât dreptul. Poate verifica un serviciu de consiliere.",
-  "pb.frage.wgae": "A fost dedusă din venit scutirea pentru părinții singuri? Decizia corespunde exact unui calcul fără ea. Poate verifica un serviciu de consiliere."
+  "pb.frage.wgae": "A fost dedusă din venit scutirea pentru părinții singuri? Decizia corespunde exact unui calcul fără ea. Poate verifica un serviciu de consiliere.",
+  "pb.aufr.hoch": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este mai mult decât de obicei (de regulă cel mult 30 % din nevoia standard). Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare."
 }

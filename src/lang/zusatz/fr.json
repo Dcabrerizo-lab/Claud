@@ -374,5 +374,6 @@
   "pb.hoechst": "au plus {wert}",
   "pb.fri.ersetzt": "Le délai enregistré auparavant pour cette décision a été remplacé.",
   "pb.frage.aufr": "La décision mentionne une compensation (Aufrechnung). Le montant saisi est-il le montant après compensation ? Il est alors inférieur au droit. Un service de conseil peut le vérifier.",
-  "pb.frage.wgae": "L’abattement pour parent isolé a-t-il été déduit du revenu ? La décision correspond exactement à un calcul sans lui. Un service de conseil peut le vérifier."
+  "pb.frage.wgae": "L’abattement pour parent isolé a-t-il été déduit du revenu ? La décision correspond exactement à un calcul sans lui. Un service de conseil peut le vérifier.",
+  "pb.aufr.hoch": "La décision mentionne une compensation (Aufrechnung) de {wert} par mois. C’est plus que d’habitude (en général au plus 30 % du montant de base). À vérifier avec un service de conseil. Indiquer plus haut le montant avant la compensation."
 }

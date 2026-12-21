@@ -374,5 +374,6 @@
   "pb.hoechst": "en fazla {wert}",
   "pb.fri.ersetzt": "Bu karar için daha önce kaydedilen süre değiştirildi.",
   "pb.frage.aufr": "Kararda bir mahsup (Aufrechnung) var. Girilen ödeme tutarı mahsuptan sonraki tutar mı? O zaman haktan düşüktür. Bunu bir danışma merkezi kontrol edebilir.",
-  "pb.frage.wgae": "Gelirden tek ebeveyn muafiyeti düşüldü mü? Karar, bu muafiyet olmadan yapılan bir hesaplamaya tam olarak uyuyor. Bunu bir danışma merkezi kontrol edebilir."
+  "pb.frage.wgae": "Gelirden tek ebeveyn muafiyeti düşüldü mü? Karar, bu muafiyet olmadan yapılan bir hesaplamaya tam olarak uyuyor. Bunu bir danışma merkezi kontrol edebilir.",
+  "pb.aufr.hoch": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var. Bu olağandan fazla (genellikle en fazla temel ihtiyacın % 30'u). Bir danışma merkeziyle kontrol edilmeli. Yukarıya mahsuptan önceki tutar yazılmalı."
 }

@@ -170,6 +170,29 @@ async function lauf() {
         ck(`[p1-aufr] ${profi ? 'Profi' : 'privat'} ${name}: Auszahlung von Hand → kein „zu wenig“`, !/zu wenig|weicht dein/.test(a.erg()) && !a.gruende().length, a.erg().slice(0, 300)); a.s.w.close();
       }
     } }
+  // ---------- Nachprüfung PR #420: Aufrechnung über der Grenze (P8, S4) und Direktzahlung an Dritte (P9) ----------
+  { const bb = (z, regel) => `Regelbedarf ${eu(regel || RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu((regel || RB) + 600)}\n` + z;
+    const p8 = lj(bb(`Aufrechnung 200,00\nAuszahlungsbetrag ${eu(RB + 400)}`));
+    ck('[p1-aufr] Aufrechnung über 30 % (200 €) → Zahlbetrag nie die Auszahlung: leer, nachfragen, Hinweis', p8.felder['bs-b-zahl'] == null && p8.unsicher.includes('bs-b-zahl') && p8.aufrHoch === 200, [p8.felder['bs-b-zahl'], p8.aufrHoch]);
+    const s4 = L.lies(SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Bedarfe Person 1 Person 2\nRegelbedarf 506,00 506,00\nKosten der Unterkunft und Heizung 300,00 300,00\nGesamtbedarf 1.612,00\nanzurechnendes Einkommen 600,00 400,00\nAufrechnung -320,00\nAuszahlungsbetrag 292,00', 'sa');
+    ck('[p1-aufr] Sozialamt, Ehepaar, Aufrechnung 320 € über der Grenze → Zahlbetrag leer', s4.felder['ga-b-zahl'] == null && s4.unsicher.includes('ga-b-zahl'), s4.felder['ga-b-zahl']);
+    const vorHoch = lj(bb(`Zahlbetrag ${eu(RB + 570)}\nAufrechnung 200,00\nverbleibend ${eu(RB + 370)}`));
+    ck('[p1-aufr] Gegenprobe: Zahlbetrag über der hohen Aufrechnung ist der Anspruch → bleibt (Fehlbetrag sichtbar)', vorHoch.felder['bs-b-zahl'] === RB + 570, vorHoch.felder['bs-b-zahl']);
+    for (const profi of [false, true]) {
+      const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + bb(`Aufrechnung 200,00\nAuszahlungsbetrag ${eu(RB + 400)}`) + '\n', { profi });
+      ck(`[p1-aufr] ${profi ? 'Profi' : 'privat'} Aufrechnung 200 €: kein erfundenes „zu wenig“, Hinweis „mehr als üblich“`, !/zu wenig|weicht dein/.test(a.erg()) && !a.gruende().length && /Aufrechnung von 200,00 € im Monat\. Das ist mehr als üblich/.test(a.erg()), [a.erg().slice(0, 300), a.gruende()]); a.s.w.close();
+    }
+    const d = (z, regel) => lj(bb(z, regel));
+    const p9 = d(`abzüglich Direktzahlung an Vermieter 600,00\nAuszahlungsbetrag ${eu(RB)}`), p9b = d(`Zahlung an Energieversorger 60,00\nAuszahlungsbetrag ${eu(RB + 540)}`);
+    ck('[p1-direkt] Direktzahlung an Vermieter bzw. Energieversorger: Anspruch = Auszahlung + Direktzahlung (abgeleitet)', p9.felder['bs-b-zahl'] === RB + 600 && p9.abgeleitet.includes('bs-b-zahl') && p9b.felder['bs-b-zahl'] === RB + 600, [p9.felder['bs-b-zahl'], p9b.felder['bs-b-zahl']]);
+    const p9c = d(`abzüglich Direktzahlung an Vermieter 600,00\nAuszahlungsbetrag ${eu(RB - 30)}`);
+    ck('[p1-direkt] Gegenprobe: geht nicht auf → Zahlbetrag leer und nachfragen, nie die Auszahlung als Anspruch', p9c.felder['bs-b-zahl'] == null && p9c.unsicher.includes('bs-b-zahl'), p9c.felder['bs-b-zahl']);
+    for (const profi of [false, true]) {
+      const a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + bb(`abzüglich Direktzahlung an Vermieter 600,00\nAuszahlungsbetrag ${eu(RB)}`) + '\n', { profi });
+      ck(`[p1-direkt] ${profi ? 'Profi' : 'privat'}: Direktzahlung an Vermieter → kein „600 € zu wenig“, kein Grund`, !/zu wenig|weicht dein/.test(a.erg()) && !a.gruende().length, [a.erg().slice(0, 300), a.gruende()]); a.s.w.close();
+      const b = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', KOPF + bb(`abzüglich Direktzahlung an Vermieter 600,00\nAuszahlungsbetrag ${eu(RB - 100)}`, RB - 100) + '\n', { profi });
+      ck(`[p1-direkt] Gegenprobe ${profi ? 'Profi' : 'privat'}: Regelbedarf 100 € zu niedrig → wird trotz Direktzahlung gefunden`, profi ? /zu wenig/.test(b.erg()) && b.gruende().length > 0 : /weicht/.test(b.erg()), b.erg().slice(0, 300)); b.s.w.close();
+    } }
   // ---------- Nachprüfung PR #420: „Unterkunft“ nur mit genau einem Betrag (N-E1) ----------
   { const z = (t) => lj(`Regelbedarf ${eu(RB)}\n` + t).felder;
     for (const [w, x] of [['Unterkunft 475,00 Nebenkosten 60,00', 60], ['Unterkunft 475,00 Warmwasser 13,00', 13], ['Unterkunft 475,00 Heizkosten 85,00', 85]]) {
