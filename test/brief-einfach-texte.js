@@ -68,7 +68,7 @@ function ohneVorschau(n) {
   return false;
 }
 // Kennungen und Werte, die keine Texte sind (Element-IDs, Klassen-Werte)
-const KEINE = new Set(['pf-zeile-5K', 'zuWenig', 'pruefen', 'passt']);
+const KEINE = new Set(['pf-zeile-5K', 'zuWenig', 'pruefen', 'passt', 'ausBrief', 'ausCheck', 'egBetrag', 'egLo', 'egHi', 'egVorFehlt']); // Merker-Namen im gespeicherten Abbild (F7, DS_FELD)
 // Hinweise „Nicht geprüft: …“ der Rechenbausteine (erweiterungen/bescheid-*.js, nebenkosten.js: Feld grenzen), erscheinen unter jedem
 // Ergebnis (Verkaufsprüfung 03.12.2026: auch sie in Einfacher Sprache). Aus dem Quelltext gelesen, damit Wörterbuch und Code gleich bleiben.
 function modul() {

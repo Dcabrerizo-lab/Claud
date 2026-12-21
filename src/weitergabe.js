@@ -444,7 +444,8 @@ var Weitergabe = (function () {
   // Pflege, Anträge, Einfache Fragen, Pfändung, Haken, Haushalt, Schulden, Ausziehen, Blatt der Beratung, Herkunft. Dieselbe Funktion für
   // „Neuer Fall“ (leeren Standard-Vorgang nur benennen), Fallliste und Farbmarken (src/faelle.js über die App) und die Weitergabe (vorgangTeile).
   // Kontoauszug-Übernahmen landen im Check (lotse.state). Nicht gespeicherte Eingaben (Bescheid-/Gutachten-Prüfung) prüft die App zusätzlich.
-  var LEER_EXTRA = ['lotse.klient-blatt', 'lotse.beratung-haken', 'lotse.herkunft', 'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt']; // .defekt: gesicherter alter Stand zählt als Angabe
+  // lotse.pruefung: gespeicherte Eingaben der Bescheid-Prüfung (F7, 20.12.2026); zählt als Angabe, wird aber nie weitergegeben (nicht in FELDER)
+  var LEER_EXTRA = ['lotse.klient-blatt', 'lotse.beratung-haken', 'lotse.herkunft', 'lotse.pruefung', 'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt']; // .defekt: gesicherter alter Stand zählt als Angabe
   function tiefVoll(v) { return v != null && v !== '' && v !== false && !(typeof v === 'object' && !Object.keys(v).some(function (k) { return tiefVoll(v[k]); })); }
   function vorgangLeer(daten) {
     daten = daten || {};
