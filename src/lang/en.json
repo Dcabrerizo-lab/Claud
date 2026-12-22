@@ -891,7 +891,7 @@
   "alt.hinweis": "Note: The rules in this version are as of {stand}. Only some of the changes for 2027 have been added. Check amounts with the responsible office. Please update the app.",
   "cb.teilhabe": "Gets help for school, training or job preparation because of the disability (e.g. vocational training centre, school assistant). Not: workshop.",
   "bhWeitere.label": "Other people in the household with a severe disability",
-  "bhWeitere.hint": "Until the end of 2026: GdB 100, or GdB from 50 and a care level. From 2027 for Wohngeld: GdB 100 or care level 3 to 5. Important for Wohngeld and the Wohnberechtigungsschein.",
+  "bhWeitere.hint": "Until the end of 2026: GdB 100, or GdB from 50 and a care level. From 2027 for Wohngeld: GdB 100 or care level 3 to 5. Important for Wohngeld and the Wohnberechtigungsschein. For the Wohnberechtigungsschein the old rule still applies: GdB 100, or GdB from 50 and a care level.",
   "bhWeitere.0": "None",
   "t.mehr.teilhabe": "This includes an extra allowance of {betrag}: 35 % of the standard rate, because the person gets help for school, training or work due to the disability.",
   "t.ggeld.mehrBeh": "For a child with a disability aged 15 or over, an extra allowance may be added (35 % with help for school or training, 17 % with marker G). Mention it in the application.",

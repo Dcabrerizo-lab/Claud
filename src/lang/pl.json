@@ -891,7 +891,7 @@
   "alt.hinweis": "Uwaga: zasady tej wersji są aktualne na {stand}. Uwzględniono tylko część zmian na 2027 rok. Sprawdź kwoty we właściwym urzędzie. Zaktualizuj aplikację.",
   "cb.teilhabe": "Dostaje z powodu niepełnosprawności pomoc w szkole, nauce zawodu lub przygotowaniu zawodowym (np. Berufsbildungswerk, asystent szkolny). Nie: warsztat.",
   "bhWeitere.label": "Inne osoby w gospodarstwie z ciężką niepełnosprawnością",
-  "bhWeitere.hint": "Do końca 2026: GdB 100 albo GdB od 50 i stopień opieki. Od 2027 przy Wohngeld: GdB 100 albo stopień opieki od 3 do 5. Ważne dla Wohngeld i Wohnberechtigungsschein.",
+  "bhWeitere.hint": "Do końca 2026: GdB 100 albo GdB od 50 i stopień opieki. Od 2027 przy Wohngeld: GdB 100 albo stopień opieki od 3 do 5. Ważne dla Wohngeld i Wohnberechtigungsschein. Dla Wohnberechtigungsschein nadal: GdB 100 albo GdB od 50 i stopień opieki.",
   "bhWeitere.0": "Brak",
   "t.mehr.teilhabe": "Zawiera to dodatek (Mehrbedarf) {betrag}: 35 % stawki podstawowej (Regelsatz), bo osoba dostaje z powodu niepełnosprawności pomoc w szkole, nauce zawodu lub pracy.",
   "t.ggeld.mehrBeh": "Dla dziecka z niepełnosprawnością od 15 lat może dojść dodatek (35 % przy pomocy w szkole lub nauce zawodu, 17 % przy oznaczeniu G). Powiedz o tym we wniosku.",

@@ -925,7 +925,7 @@ const Rules = (function () {
     // über Mindestbetrag plus möglichem Geschwisterbonus (75 €, halb bei Plus) plus Mehrlingszuschlag, kann es ohne Einkommen vor der Geburt
     // entstanden sein: vorsichtig kein Freibetrag. Bis 24.11.2026: immer 300 € über dem Mindestbetrag (Geschwisterbonus und Plus nicht beachtet).
     const egVorN = blank(inp.egVor) ? null : num(inp.egVor);
-    // Geschwisterbonus (§ 2a Abs. 1 und 3 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, Abruf 22.12.2026): zwei Kinder unter 3 oder drei unter 6;
+    // Geschwisterbonus (§ 2a Abs. 1 und Abs. 2 Satz 3 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, Abruf 22.12.2026): zwei Kinder unter 3 oder drei unter 6;
     // für ein Kind mit Behinderung gilt die Altersgrenze 14. Ein Kind von 6–13 zählt also nur mit Behinderung (bhPerson „minder“) oder wenn das Alter
     // der Kinder nicht angegeben ist (vorsichtig: Bonus möglich). Fable-Prüfung Paket 5, A10, mit Korrektur des Opus-Prüfers (PR #423), Test [p5-egbonus]
     const egBonusMoegl = inp.baby === 'da' && (kidsU6 > egMehr || (kids - kidsU6 - kids14 > 0 && (!inp.kidsAlter || inp.bhPerson === 'minder')));

@@ -28,7 +28,7 @@ const ck = (name, bed, info) => { if (bed) ok++; else { fehler++; console.log('F
   ck('[p5-wfbm] 300 € ausgezahlt: 52 € Arbeitsförderungsgeld zählen nicht', gsa(300) === erw(248), [gsa(300), erw(248)]);
   ck('[p5-wfbm] 400 € ausgezahlt: kein Arbeitsförderungsgeld abgezogen (§ 59 Abs. 1 SGB IX)', gsa(400) === erw(400) && gsa(400) !== erw(348), [gsa(400), erw(400), erw(348)]);
   ck('[p5-wfbm] Regelwerte', R.R ? R.R.wfbm.afoeg === 52 && R.R.wfbm.afoegBis === 351 : /afoeg: 52, afoegBis: 351/.test(lies('src/rules.js')));
-  ck('[p5-wfbm] Bescheid-Prüfung nutzt dieselbe Grenze', /lohn < R\.wfbm\.afoegBis/.test(lies('erweiterungen/bescheid-gsa.js')));
+  ck('[p5-wfbm] Bescheid-Prüfung nutzt dieselbe Grenze', /lohn <= R\.wfbm\.afoegBis/.test(lies('erweiterungen/bescheid-gsa.js')));
 }
 // ---------- [p5-texte] ----------
 const L = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'];

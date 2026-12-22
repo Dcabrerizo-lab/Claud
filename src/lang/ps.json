@@ -891,7 +891,7 @@
   "alt.hinweis": "پام وکړئ: د دې نسخې قواعد د {stand} نېټې دي. د 2027 لپاره یوازې د بدلونونو یوه برخه شامله شوې. مبلغونه له مسؤل دفتر سره وګورئ. مهرباني وکړئ اپ تازه کړئ.",
   "cb.teilhabe": "د معلولیت له امله د ښوونځي، مسلکي زده کړې یا د مسلک د چمتووالي لپاره مرسته ترلاسه کوي (د بېلګې په توګه Berufsbildungswerk، Schulbegleitung). نه: ورکشاپ (Werkstatt).",
   "bhWeitere.label": "په کورنۍ کې نور کسان چې سخت معلولیت لري",
-  "bhWeitere.hint": "د ۲۰۲۶ تر پایه: GdB 100، یا له 50 څخه GdB او Pflegegrad. له ۲۰۲۷ څخه د Wohngeld لپاره: GdB 100 یا Pflegegrad له 3 تر 5. د Wohngeld او Wohnberechtigungsschein لپاره مهم دی.",
+  "bhWeitere.hint": "د ۲۰۲۶ تر پایه: GdB 100، یا له 50 څخه GdB او Pflegegrad. له ۲۰۲۷ څخه د Wohngeld لپاره: GdB 100 یا Pflegegrad له 3 تر 5. د Wohngeld او Wohnberechtigungsschein لپاره مهم دی. د Wohnberechtigungsschein لپاره لا هم: GdB 100، یا له 50 څخه GdB او Pflegegrad.",
   "bhWeitere.0": "هېڅ نه",
   "t.mehr.teilhabe": "په دې کې د {betrag} اضافي اړتیا (Mehrbedarf) شامله ده: د معیاري مبلغ (Regelsatz) 35 %، ځکه چې دا کس د معلولیت له امله د ښوونځي، مسلکي زده کړې یا کار لپاره مرسته ترلاسه کوي.",
   "t.ggeld.mehrBeh": "د 15 کالو څخه پورته معلولیت لرونکي ماشوم لپاره ښايي اضافي اړتیا (Mehrbedarf) ورزیاته شي (د ښوونځي یا مسلکي زده کړې د مرستې په حالت کې 35 %، د Merkzeichen G په حالت کې 17 %). دا په غوښتنلیک کې ووایاست.",
