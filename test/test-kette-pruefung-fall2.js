@@ -155,8 +155,35 @@ const abbild = (A) => { try { return JSON.parse(A.mem['lotse.pruefung']); } catc
   ck('[wg-pruefung] Beratung: Haken da, aus, mit Erklärung; nicht in der Übersicht', !!h('pruefung') && !h('pruefung').checked && txt(A2.s.$('kwV-PQ')) === DE['kw.teil.pruefungT'] && !txt(A2.s.$('kbSeite')).includes(DE['kw.teil.pruefung']));
   setz('state', false); setz('pruefung', true);
   ck('[wg-pruefung] Haken setzen: „Angaben“ geht sichtbar mit', h('state').checked && txt(A2.s.$('kbSeite')).includes(DE['kw.teil.pruefung']));
+  // Vollerhebung 22.12.2026 (#427): auch die Auswahl selbst (Übersicht „Was mitgeht“), nicht nur die Haken
+  const ueb = () => txt(A2.s.$('kbSeite'));
+  ck('[wg-pruefung] Haken setzen: „Angaben“ und „Name und Anschrift“ gehen auch in der Auswahl mit', (!h('p') || (h('p').checked && ueb().includes(DE['kw.teil.p']))) && ueb().includes(DE['kw.teil.state']), ueb().slice(0, 300));
   setz('state', false); ck('[wg-pruefung] „Angaben“ abwählen: „Brief prüfen“ sichtbar mit ab', !h('pruefung').checked);
+  ck('[wg-pruefung] „Angaben“ abwählen: bleibt ab, „Brief prüfen“ auch nicht mehr in der Auswahl', !h('state').checked && !ueb().includes(DE['kw.teil.pruefung']) && !ueb().includes(DE['kw.teil.state']), ueb().slice(0, 300));
+  if (h('p')) { setz('state', true); setz('pruefung', true); setz('p', false);
+    ck('[wg-pruefung] „Name und Anschrift“ abwählen: „Brief prüfen“ ab, auch in der Auswahl', !h('pruefung').checked && !ueb().includes(DE['kw.teil.pruefung']), ueb().slice(0, 300)); }
+  // „Angaben“ noch einmal an (schon an): „Brief prüfen“ bleibt an
+  setz('state', true); setz('pruefung', true); setz('state', true);
+  ck('[wg-pruefung] „Angaben“ bleibt an: „Brief prüfen“ bleibt an', h('pruefung').checked && ueb().includes(DE['kw.teil.pruefung']), ueb().slice(0, 300));
+  // Andere Haken ändern „Brief prüfen“ nicht
+  setz('state', true); setz('pruefung', true); { const anderer = ['fristliste', 'schreiben', 'haken', 'antraege'].find((x) => h(x)); if (anderer) { setz(anderer, !h(anderer).checked);
+    ck('[wg-pruefung] anderer Haken: „Brief prüfen“ bleibt an', h('pruefung').checked && ueb().includes(DE['kw.teil.pruefung'])); } }
   A2.s.w.Klient.schliessen(); A2.s.w.close();
+  // Mit Name und Anschrift: Kopplung auch mit „Name und Anschrift“, in den Haken und in der Auswahl (Vollerhebung klient.js #427)
+  { const mem3 = Object.assign({}, mem2); mem3['lotse.state'] = J(Object.assign(JSON.parse(mem3['lotse.state']), { p: { name: 'Mara Muster', geb: '', strasse: 'Testweg 1', ort: '90402 Nürnberg', tel: '' } }));
+    const A3 = await app(true, mem3); A3.s.w.Klient.oeffnen(); { const r = A3.s.$('kwModus-vorgang'); r.checked = true; K.fire(A3.s, r, 'change'); }
+    const h3 = (id) => A3.s.$('kwV-' + id), setz3 = (id, an) => { h3(id).checked = an; K.fire(A3.s, h3(id), 'change'); }, ueb3 = () => txt(A3.s.$('kbSeite'));
+    ck('[wg-pruefung] mit Name und Anschrift: Haken angeboten', !!h3('p') && !!h3('pruefung'));
+    if (h3('p') && h3('pruefung')) {
+      setz3('p', false); setz3('pruefung', true);
+      ck('[wg-pruefung] „Brief prüfen“ an: „Name und Anschrift“ geht mit, auch in der Auswahl', h3('p').checked && ueb3().includes(DE['kw.teil.p']) && ueb3().includes(DE['kw.teil.pruefung']), ueb3().slice(0, 300));
+      setz3('p', false);
+      ck('[wg-pruefung] „Name und Anschrift“ ab: „Brief prüfen“ ab, auch in der Auswahl', !h3('pruefung').checked && !ueb3().includes(DE['kw.teil.pruefung']), ueb3().slice(0, 300));
+      setz3('p', true); setz3('pruefung', true); setz3('p', true);
+      ck('[wg-pruefung] „Name und Anschrift“ bleibt an: „Brief prüfen“ bleibt an', h3('pruefung').checked && ueb3().includes(DE['kw.teil.pruefung']), ueb3().slice(0, 300));
+    }
+    ck('[wg-pruefung] mit Name und Anschrift: keine Skriptfehler', !A3.s.errors.length, A3.s.errors.slice(0, 2));
+    A3.s.w.Klient.schliessen(); A3.s.w.close(); }
 
   const R = await app(false, { 'lotse.ack': '1' });
   K.nav(R.s, 'ordner'); await K.warte(30);

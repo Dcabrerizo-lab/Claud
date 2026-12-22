@@ -175,6 +175,34 @@ const wert = (f) => { try { return f(); } catch (e) { return 'Ausnahme ' + e.mes
   }
   { const s = modul({ e: [eig('A', Z)], plugin: 1, roh: { 'lotse.fristPush': '1' }, ctx: { geraetAlle: () => [] } }); await s.laufen(); ck('keine Vorgangsliste: Fristen des geöffneten werden trotzdem erinnert', s.log.plan.length === 1 && s.log.plan[0].length === 3, s.log.plan); }
   { const s = modul({ roh: { 'lotse.fristPush': 'quatsch' } }); ck('unbekannter Schalterwert: wie nie gefragt', s.FO.pushStatus() === null); const r = modul({ plugin: 1, roh: { 'lotse.fristPush': '0' } }); delete r.ctx.roh.remove; await r.laufen(); ck('Gerätespeicher ohne Löschen: kein Fehler', r.FO.pushStatus() === '0' && !r.fehl.length && wert(() => r.FO.zuruecksetzen()) === undefined, r.fehl); }
+  // [fri-ersetzen] „Frist merken“ mit opt.ersetze/danach/ersetztText (Vollerhebung fristen.js 22.12.2026, Issue #428): wie „Brief prüfen“
+  // (vorschau.js fristOpt) – Datum berichtigt → neue Frist ersetzt die alte, „Rückgängig“ holt die alte zurück und meldet sie per danach.
+  {
+    const s = modul({ e: [eig('Miete', tag(30), { id: 'anders' })] });
+    let gemerkt = null, aufrufe = [];
+    const opt = { feld: 'datum', ersetze: () => (gemerkt ? gemerkt.id : null), danach: (r) => { aufrufe.push(r && r.s); if (r && (r.s === 'neu' || r.s === 'da')) gemerkt = { id: r.id }; }, ersetztText: 'ERSETZT' };
+    const box = s.FO.knopf((wert) => ({ quelle: 'bescheid', art: 'wid', stelle: 'jc', basis: { datum: wert } }), opt); s.d.body.appendChild(box);
+    const merk = (d) => { box.querySelector('input').value = d; s.klick(box.querySelector('.fri-merken-btn')); };
+    const msg = () => box.querySelector('.msg').textContent, offen = () => s.gespeichert().filter((x) => !x.erledigt), wid = () => offen().filter((x) => x.art === 'wid');
+    merk(tag(-5)); await s.laufen();
+    ck('[fri-ersetzen] erste Frist: gemerkt, kein „ersetzt“, danach gemeldet', wid().length === 1 && !msg().includes('ERSETZT') && aufrufe[0] === 'neu', [msg(), aufrufe]);
+    const id1 = wid()[0].id;
+    merk(tag(-3)); const rueckKnopf = s.knopf(box, 'fri.rueck'); await s.laufen();
+    ck('[fri-ersetzen] Datum berichtigt: nur die neue Frist, andere Frist bleibt, Text „ersetzt“', wid().length === 1 && wid()[0].id !== id1 && wid()[0].basis.datum === tag(-3) && offen().some((x) => x.id === 'anders') && msg().includes('ERSETZT'), [offen(), msg()]);
+    ck('[fri-ersetzen] „Rückgängig“ angeboten', !!rueckKnopf); if (rueckKnopf) s.klick(rueckKnopf); await s.laufen();
+    ck('[fri-ersetzen] „Rückgängig“: alte Frist wieder da (auch mit weiterer Frist im Ordner), danach mit „da“', wid().length === 1 && wid()[0].id === id1 && offen().some((x) => x.id === 'anders') && aufrufe[aufrufe.length - 1] === 'da' && gemerkt.id === id1, [offen().map((x) => x.id), aufrufe]);
+    merk(tag(-2)); await s.laufen();
+    ck('[fri-ersetzen] nach „Rückgängig“ wieder berichtigt: ersetzt die zurückgeholte Frist', wid().length === 1 && wid()[0].basis.datum === tag(-2) && offen().length === 2, offen().map((x) => x.basis));
+    ck('[fri-ersetzen] keine Skriptfehler', !s.fehl.length, s.fehl.slice(0, 2));
+  }
+  // Ohne ersetze: zwei verschiedene Fristen bleiben beide; erledigte alte Frist wird nicht angetastet
+  {
+    const s = modul({ e: [] });
+    const box = s.FO.knopf((wert) => ({ quelle: 'bescheid', art: 'wid', stelle: 'jc', basis: { datum: wert } }), { feld: 'datum', ersetztText: 'ERSETZT' }); s.d.body.appendChild(box);
+    const merk = (d) => { box.querySelector('input').value = d; s.klick(box.querySelector('.fri-merken-btn')); };
+    merk(tag(-5)); await s.laufen(); merk(tag(-3)); await s.laufen();
+    ck('[fri-ersetzen] ohne ersetze: beide Fristen bleiben, kein „ersetzt“', s.gespeichert().length === 2 && !box.querySelector('.msg').textContent.includes('ERSETZT'), s.gespeichert().map((x) => x.basis));
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[fristen-modul] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

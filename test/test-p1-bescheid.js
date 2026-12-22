@@ -328,15 +328,28 @@ async function lauf() {
   }
   { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
     const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
-    await merk(); ck('[p1-frist] Gegenprobe: erste Frist gemerkt', a.fristen().length === 1);
+    await merk(); ck('[p1-frist] Gegenprobe: erste Frist gemerkt', a.fristen().length === 1 && !/ersetzt/.test(a.s.$('bs-fristbox').textContent));
     a.tipp('bs-datum', '2026-12-11'); await K.warte(100); await merk();
     ck('[p1-frist] Datum berichtigt, noch einmal gemerkt → nur die neue Frist im Ordner', a.fristen().length === 1 && a.fristen()[0].basis.datum === '2026-12-11' && /ersetzt/.test(a.s.$('bs-fristbox').textContent), a.fristen());
     const rk = [...a.s.$('bs-fristbox').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent)); if (rk) rk.click(); await K.warte(100);
     ck('[p1-frist] „Rückgängig“ → die alte Frist ist wieder da', a.fristen().length === 1 && a.fristen()[0].basis.datum === B.DATUM.iso, a.fristen());
+    // Vollerhebung fristen.js 22.12.2026 (#428): nach „Rückgängig“ ersetzt ein neues Merken wieder die alte Frist (danach-Rückmeldung beim Zurückholen)
+    a.tipp('bs-datum', '2026-12-11'); await K.warte(100); await merk();
+    ck('[p1-frist] nach „Rückgängig“ noch einmal berichtigt → wieder nur eine Frist', a.fristen().length === 1 && a.fristen()[0].basis.datum === '2026-12-11', a.fristen());
+    { const rk2 = [...a.s.$('bs-fristbox').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent)); if (rk2) rk2.click(); await K.warte(100); }
     a.tipp('bs-datum', '2026-12-08'); a.tipp('bs-bg', '99999//0054321'); await K.warte(100); await merk();
     ck('[p1-frist] von Hand anderer Bescheid (andere Nummer) → eigene Frist, die erste bleibt', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === B.DATUM.iso), [a.fristen().map((f) => f.basis.datum), a.s.$('bs-datum').value]);
     a.lies(A.replace(/Datum: [\d.]+/, 'Datum: 15.12.2026')); await K.warte(100); await merk();
     ck('[p1-frist] Gegenprobe: neuer Brief mit anderem Datum → weitere Frist, die anderen bleiben', a.fristen().length === 3, a.fristen().map((f) => f.basis.datum)); a.s.w.close(); }
+  // [p1-frist] Zurückholen auch, wenn weitere Fristen im Ordner stehen (Vollerhebung #428)
+  { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
+    a.s.w.FristenOrdner.hinzu({ quelle: 'eigen', art: 'zahl', stelle: 'jc', bis: '2027-03-01', titel: 'Miete' });
+    const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
+    await merk(); a.tipp('bs-datum', '2026-12-11'); await K.warte(100); await merk();
+    ck('[p1-frist] mit weiterer Frist: berichtigt → alte ersetzt, andere bleibt', a.fristen().length === 2 && a.fristen().some((f) => f.basis && f.basis.datum === '2026-12-11'), a.fristen());
+    const rk = [...a.s.$('bs-fristbox').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent)); if (rk) rk.click(); await K.warte(100);
+    ck('[p1-frist] mit weiterer Frist: „Rückgängig“ → alte Frist wieder da', a.fristen().length === 2 && a.fristen().some((f) => f.basis && f.basis.datum === B.DATUM.iso), a.fristen());
+    ck('[p1-frist] mit weiterer Frist: keine Skriptfehler', !a.s.errors.length, a.s.errors.slice(0, 2)); a.s.w.close(); }
 
   // ---------- 11: Haken „nicht geprüft“ ----------
   { // Wohngeld, Person 2 ohne Angabe im Check (steht unter „nicht geprüft“, wie [r9-person-eink])
