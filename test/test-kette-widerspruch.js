@@ -145,5 +145,11 @@ for (const hoeher of [false, true]) for (const pg of [2, 0, '', null, undefined]
   const ph = W.punkteHoeher([{ id: '4.1', stufeIst: 0, stufeSoll: 3, alltag: 'seit März' }, { id: '1.2', stufeIst: 1, stufeSoll: 2 }], P);
   merke('Punkte Höherstufung: letzte Begutachtung/heute, sonst Bitte um Beschreibung', ph[0] === '4.1 Kriterium 4.1: bei der letzten Begutachtung „selbständig“, heute „unselbständig“. seit März' && ph[1].endsWith('[Bitte beschreiben, was sich verändert hat und seit wann.]'), ph);
 }
+// [wid-pg-offen] Pflegegrad aus dem Bescheid nicht bekannt (Vollerhebung 22.12.2026, Issue #425): Platzhalter „…“, nie „null“/„undefined“, kein Absturz
+for (const pflege of [{ pgBescheid: null, pgZiel: 3, module: [] }, {}, null, undefined]) {
+  let t = '';
+  try { t = W.text({ art: 'pflege', absender: ABS.ganz, stelle: STELLE.ganz, bescheidDatum: '2026-11-03', heute: '2026-12-14', punkte: ['Mobilität zu niedrig'], pflege }); } catch (e) { t = 'FEHLER ' + e.message; }
+  merke('[wid-pg-offen] Pflegegrad unbekannt → „Festgestellt wurde Pflegegrad ….“ ' + JSON.stringify(pflege), t.includes('Festgestellt wurde Pflegegrad ….') && !/null|undefined|FEHLER/.test(t), t.slice(0, 300));
+}
 ck('[wid-*] Listen für die Beratung und Punkte: alle Kombinationen bestanden (' + n + ' Prüfungen)', fehler === 0, fehler + ' Fehler');
 ende();
