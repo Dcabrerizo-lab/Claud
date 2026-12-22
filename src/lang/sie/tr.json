@@ -209,6 +209,7 @@
   "fri.fehler": "Bu olmadı. Lütfen tekrar deneyin.",
   "fri.feld.fest": "Mektuba göre süre (lütfen kontrol edin, günü değiştirebilirsiniz)",
   "fri.feld.fest.fehlt": "Lütfen sürenin gününü girin.",
+  "fri.feld.bekommen.h": "Yalnızca mektup uygulamanın hesapladığından daha geç geldiyse girin. Bir kanıt saklayın (örneğin tarihli zarf).",
   "fri.rechnung.feiertag": "Uygulama sadece tüm Almanya’da geçerli resmî tatilleri sayar. Eyaletinizde bir tatil varsa bir gün sonra olabilir. Uygulama asla fazla geç bir gün göstermez.",
   "fri.rechnung.wid.ohne": "Mektubun tarihi eksik. Uygulama mektubu aldığınız günden hesaplar: {bekannt}. O günden itibaren bir ay. Son gün cumartesi, pazar veya resmî tatile denk gelirse süre bir sonraki iş gününde biter.",
   "fri.rechnung.woche.ohne": "{datum} tarihli mektup. Ne zaman geldiğini girmediniz. Bu yüzden uygulama mektubun tarihinden itibaren dikkatli hesaplar: {dauer}. Mektubun ne zaman geldiğini girin, hesap kesinleşir.",

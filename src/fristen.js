@@ -559,13 +559,25 @@ var FristenOrdner = (function () {
     f.appendChild(l);
     // „Brief bekommen am“: nur eintragen, wenn der Brief später ankam als vermutet; Beleg aufheben (Nachprüfung Fable PR #377, Punkt 8)
     if (wieWid(e.art) && feld === 'zugang') { var hz = el('p', 'small hint fri-bekommen-h', t('fri.feld.bekommen.h')); hz.id = id + '-h'; i.setAttribute('aria-describedby', hz.id); f.appendChild(hz); }
-    f.appendChild(i); f.appendChild(s); f.appendChild(m);
+    f.appendChild(i);
+    // Widerspruchsfrist ohne Zugangstag: „Brief bekommen am“ zusätzlich anbieten. Sonst trugen Laien den Ankunftstag als Briefdatum ein, die App
+    // rechnete noch einmal die Tage bis zur Bekanntgabe dazu und die Frist lag zu spät (Reifeprüfung Paket 5, K5, Test [p5-zugang])
+    var iz = null;
+    if (wieWid(e.art) && feld === 'datum') {
+      var lz = el('label', null, t('fri.feld.bekommen')); lz.htmlFor = id + '-z';
+      var hz2 = el('p', 'small hint fri-bekommen-h', t('fri.feld.bekommen.h')); hz2.id = id + '-zh';
+      iz = el('input'); iz.type = 'date'; iz.id = id + '-z'; iz.setAttribute('aria-describedby', hz2.id);
+      f.appendChild(lz); f.appendChild(hz2); f.appendChild(iz);
+    }
+    f.appendChild(s); f.appendChild(m);
     f.addEventListener('submit', function (ev) {
       ev.preventDefault();
       if (!gueltigerTag(i.value)) { if (window.Bausteine) Bausteine.feldFehler(i, t('fri.eigen.fehlt')); else { m.textContent = t('fri.eigen.fehlt'); i.focus(); } return; } // Fehler am Feld (GOV.UK)
+      // Ankunft vor dem Briefdatum ist ein Tippfehler: nicht still übernehmen
+      if (iz && iz.value && (!gueltigerTag(iz.value) || iz.value < i.value)) { if (window.Bausteine) Bausteine.feldFehler(iz, t('fri.eigen.fehlt')); else { m.textContent = t('fri.eigen.fehlt'); iz.focus(); } return; }
       var x = findeId(e.id); if (!x) return;
       var vorher = x.bis;
-      x.basis[feld] = i.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
+      x.basis[feld] = i.value; if (iz && iz.value) x.basis.zugang = iz.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
       // Ändert sich das Ende nicht (z. B. derselbe Tag), sagt die App es, statt still zu schließen (Prüfrunde 6 F3, Test [fri-aendern-wirkt])
       if (vorher && r.bis === vorher) { aendern(); var nf = $('fri-' + e.id); if (nf) { var mm = el('p', 'msg fri-gleich', t('fri.aendern.gleich', { datum: datumText(r.bis) })); mm.setAttribute('role', 'status'); nf.appendChild(mm); } return; }
       aendern(); var neu = $('fri-' + e.id); var h3 = neu && neu.querySelector('h3'); if (h3) { h3.setAttribute('tabindex', '-1'); h3.focus(); }

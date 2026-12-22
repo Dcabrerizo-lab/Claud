@@ -6351,6 +6351,25 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "id": "fr-p5-zugang",
+   "bereich": "Brief/Fristen",
+   "pruefung": "„Datum ändern“ bei einer Widerspruchs- oder Klagefrist ohne Zugangstag bietet zusätzlich „Brief bekommen am“ an; der Ankunftstag ergibt dieselbe Frist wie ein Eintrag mit Zugangstag, eine Ankunft vor dem Briefdatum wird nicht übernommen (Fehlerart: Laien tragen den Ankunftstag als Briefdatum ein, Frist zu spät).",
+   "herkunft": "Opus-Reifeprüfung Paket 5, 22.12.2026, Fund K5",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fri-aendern-wirkt.js#p5-zugang"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }

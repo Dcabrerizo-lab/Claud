@@ -37,7 +37,10 @@ const FAELLE = [
     ck(`[fri-aendern-wirkt] ${name}: Feld ist das Datum, aus dem gerechnet wird (${feldKey})`, lab === DE[feldKey], [lab, DE[feldKey]]);
     // Nachprüfung Fable PR #377, Punkt 8: Hinweis am Feld „Brief bekommen am“ (nur eintragen, wenn später angekommen; Beleg aufheben)
     const hz = f.querySelector('.fri-bekommen-h');
-    ck(`[fri-aendern-wirkt] ${name}: Hinweis am Feld nur bei „Brief bekommen am“`, feldKey === 'fri.feld.bekommen' ? !!hz && hz.textContent === DE['fri.feld.bekommen.h'] && f.querySelector('input').getAttribute('aria-describedby') === hz.id : !hz);
+    // Seit Paket 5 (K5): Widerspruch/Klage nur mit Briefdatum bieten „Brief bekommen am“ als zweites Feld mit Hinweis an
+    const zweites = feldKey === 'fri.feld.datum' && ['wid', 'klage'].includes(eintrag.art);
+    ck(`[fri-aendern-wirkt] ${name}: Hinweis am Feld nur bei „Brief bekommen am“`, feldKey === 'fri.feld.bekommen' ? !!hz && hz.textContent === DE['fri.feld.bekommen.h'] && f.querySelector('input').getAttribute('aria-describedby') === hz.id
+      : zweites ? !!hz && f.querySelectorAll('input').length === 2 && f.querySelectorAll('input')[1].getAttribute('aria-describedby') === hz.id : !hz);
     // gleicher Tag → Meldung „bleibt gleich“
     const alt = inp.value;
     if (alt) {
@@ -55,6 +58,31 @@ const FAELLE = [
     ck(`[fri-aendern-wirkt] ${name}: anderes Datum → Fristende sichtbar geändert`, bis1 !== bis0, [bis0, bis1]);
     ck(`[fri-aendern-wirkt] ${name}: keine Skriptfehler`, s.errors.length === 0, s.errors.slice(0, 2));
     s.w.close();
+  }
+  // [p5-zugang] Widerspruchsfrist ohne Zugangstag: Ankunftstag eintragen ergibt dieselbe Frist wie ein Eintrag mit Zugangstag (nicht 4 Tage später)
+  {
+    const d0 = iso(-10), z0 = iso(-3);
+    const s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start', breite: 390 }); await K.warte(250);
+    const F = s.w.FristenOrdner;
+    F.hinzu({ quelle: 'bescheid', art: 'wid', stelle: 'jc', basis: { datum: d0 } });
+    s.w.__solo.unterseite('ordner', 'fristen'); await K.warte(150);
+    let art = s.d.querySelector('#friListe article.fri-e');
+    [...art.querySelectorAll('button')].find((x) => /Datum ändern/.test(x.textContent)).click(); await K.warte(30);
+    let f = art.querySelector('form'), ins = f.querySelectorAll('input');
+    ck('[p5-zugang] Feld „Brief bekommen am“ wird angeboten', ins.length === 2 && f.querySelectorAll('label')[1].textContent === DE['fri.feld.bekommen']);
+    const bisVor = art.querySelector('.fri-bis').textContent;
+    ins[1].value = iso(-12); K.submit(s, f); await K.warte(60);
+    art = s.d.querySelector('#friListe article.fri-e');
+    ck('[p5-zugang] Ankunft vor dem Briefdatum: nicht übernommen, Formular bleibt', !!art.querySelector('form') && art.querySelector('.fri-bis').textContent === bisVor);
+    f = art.querySelector('form'); ins = f.querySelectorAll('input'); ins[1].value = z0; K.submit(s, f); await K.warte(60);
+    const bis1 = s.d.querySelector('#friListe article.fri-e .fri-bis').textContent;
+    const s2 = K.seite({ 'lotse.ack': '1' }, { fassung: 'start', breite: 390 }); await K.warte(250);
+    s2.w.FristenOrdner.hinzu({ quelle: 'bescheid', art: 'wid', stelle: 'jc', basis: { datum: d0, zugang: z0 } });
+    s2.w.__solo.unterseite('ordner', 'fristen'); await K.warte(150);
+    const bis2 = s2.d.querySelector('#friListe article.fri-e .fri-bis').textContent;
+    ck('[p5-zugang] gleiche Frist wie mit Zugangstag, später als nur mit Briefdatum', bis1 === bis2 && bis1 !== bisVor, [bisVor, bis1, bis2]);
+    ck('[p5-zugang] keine Skriptfehler', !s.errors.length && !s2.errors.length, s.errors.concat(s2.errors).slice(0, 2));
+    s.w.close(); s2.w.close();
   }
   ende();
 })().catch((e) => { console.log('FAIL [fri-aendern-wirkt] Abbruch: ' + (e && e.stack)); process.exit(1); });
