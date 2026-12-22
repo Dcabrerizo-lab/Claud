@@ -211,6 +211,7 @@
   "fri.art.vb.t": "Deux semaines à partir de la remise. Ce délai n’est pas prolongé (Notfrist). Demandez tout de suite de l’aide à un service de conseil en surendettement ou à un conseil juridique.",
   "fri.art.zahl.t": "C’est ce que dit la lettre. Si vous ne pouvez pas payer, demandez avant un paiement échelonné ou un report.",
   "fri.eigen.fehlt": "Indiquez de quoi il s’agit et une date.",
+  "fri.zugang.vorDatum": "Le jour de réception est avant la date de la lettre. Vérifiez les dates.",
   "fri.eingang": "Votre courrier doit être arrivé au service avant la fin de ce jour. L’envoyer ne suffit pas. Moyens sûrs : le déposer en personne avec tampon d’entrée, fax avec rapport d’envoi ou dépôt dans la boîte aux lettres du service.",
   "fri.fehler": "Cela n’a pas fonctionné. Réessayez, s’il vous plaît.",
   "fri.feld.fest": "Délai selon la lettre (vérifiez, vous pouvez changer le jour)",

@@ -46,6 +46,7 @@
   "fri.eigen.titel": "Konu ne?",
   "fri.eigen.bis": "Ne zamana kadar?",
   "fri.eigen.fehlt": "Lütfen konuyu ve bir tarih gir.",
+  "fri.zugang.vorDatum": "Geliş günü mektubun tarihinden önce. Lütfen günleri kontrol et.",
   "fri.feld.datum": "Mektubun tarihi",
   "fri.feld.erhalten": "Mektubun alındığı gün (isteğe bağlı)",
   "fri.feld.zugang": "Tebliğ tarihi (sarı zarftaki tarih)",
@@ -132,5 +133,5 @@
   "fri.feld.bekommen": "Mektubun alındığı tarih",
   "fri.wort.zugang.t": "Mektubun ulaştığı günden hesaplandı. Şüphe halinde mektup geçerlidir.",
   "fri.aendern.gleich": "Sürenin sonu aynı kalıyor: {datum}.",
-  "fri.feld.bekommen.h": "Yalnızca mektup uygulamanın hesapladığından daha geç geldiyse girin. Bir kanıt saklayın (örneğin tarihli zarf)."
+  "fri.feld.bekommen.h": "Yalnızca mektup uygulamanın hesapladığından daha geç geldiyse gir. Bir kanıt sakla (örneğin tarihli zarf)."
 }

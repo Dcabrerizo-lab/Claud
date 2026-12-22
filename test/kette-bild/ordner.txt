@@ -1446,16 +1446,21 @@
 @@ 38 -1 +1
 -           button.btn.ghost.klein
 +           button.btn.ghost.klein aria-expanded="true"
-@@ 42 -0 +7
+@@ 42 -0 +12
 +         form.fri-form
 +           label
 +             "Datum des Briefs"
 +           input#friAendern-k1 ="2026-10-01"
++           label
++             "Brief bekommen am"
++           p#friAendern-k1-zh.fri-bekommen-h.hint.small
++             "Nur eintragen, wenn der Brief später ankam, als die App rechnet. Einen Beleg aufheben (zum Beispiel den Umschlag mit Datum)."
++           input#friAendern-k1-z =""
 +           button.btn.klein
 +             "Speichern"
 +           p.msg role="status"
 === rs 7b: Felder
-@@ 1 -405 +1
+@@ 1 -410 +1
 - section#v-ordner.ansicht
 -   div#ordnerHaupt [versteckt]
 -   div#ordnerFristen.unterseite data-seite="fristen"
@@ -1501,6 +1506,11 @@
 -           label
 -             "Datum des Briefs"
 -           input#friAendern-k1 ="2026-10-01"
+-           label
+-             "Brief bekommen am"
+-           p#friAendern-k1-zh.fri-bekommen-h.hint.small
+-             "Nur eintragen, wenn der Brief später ankam, als die App rechnet. Einen Beleg aufheben (zum Beispiel den Umschlag mit Datum)."
+-           input#friAendern-k1-z =""
 -           button.btn.klein
 -             "Speichern"
 -           p.msg role="status"
@@ -1861,10 +1871,10 @@
 -             button.linkbtn
 -               "Rückgängig"
 -   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
-+ friAendern-k1=2026-10-01
++ friAendern-k1=2026-10-01 | friAendern-k1-z=
 === rs 8: geändert
 @@ 1 -1 +398
-- friAendern-k1=2026-10-01
+- friAendern-k1=2026-10-01 | friAendern-k1-z=
 + section#v-ordner.ansicht
 +   div#ordnerHaupt [versteckt]
 +   div#ordnerFristen.unterseite data-seite="fristen"

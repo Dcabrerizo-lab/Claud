@@ -46,6 +46,7 @@
   "fri.eigen.titel": "O co chodzi?",
   "fri.eigen.bis": "Do kiedy?",
   "fri.eigen.fehlt": "Wpisz, o co chodzi, i datę.",
+  "fri.zugang.vorDatum": "Dzień otrzymania jest wcześniejszy niż data listu. Sprawdź daty.",
   "fri.feld.datum": "Data pisma",
   "fri.feld.erhalten": "Pismo otrzymane dnia (dobrowolnie)",
   "fri.feld.zugang": "Doręczono dnia (data na żółtej kopercie)",
