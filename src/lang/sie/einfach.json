@@ -699,6 +699,7 @@
   "pp.hk.unsicherOhne": "SoLo konnte das nicht sicher lesen. Schauen Sie im Brief nach. Tragen Sie den Wert selbst ein.",
   "pb.frage.ausb2b": "Das kommt darauf an: Sind Sie unter 25? Gehen Sie zur Schule, studieren Sie oder machen Sie eine Ausbildung? Dann bleibt mehr vom Lohn frei. Das gilt, wenn die Ausbildung gefördert werden kann.",
   "pb.frage.eigentum": "Im Check steht: Die Wohnung oder das Haus gehört Ihnen. Das Amt zahlt dann meist nur einen Teil der Kosten. Die Tilgung vom Kredit zahlt es meist nicht. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
+  "pb.frage.eigentumWg": "Im Check steht: Die Wohnung oder das Haus gehört Ihnen. Beim Wohngeld gibt es dafür eine eigene Rechnung (Lastenzuschuss). Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.heim": "Wohnen Sie in einem Wohnheim? Oder mit einem Partner? Dann ist der niedrigere Regelbedarf richtig. Sonst lassen Sie es von einer Beratungsstelle prüfen.",
   "pb.ug.unt": "Unterhalt oder Unterhalts-Vorschuss für die Kinder aus Ihrem Check ({wert} im Monat). Bitte {wo}",
   "pb.ug.waisen": "Waisen-Rente der Kinder aus Ihrem Check ({wert} im Monat). Bitte {wo}",

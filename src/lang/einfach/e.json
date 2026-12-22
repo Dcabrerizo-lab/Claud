@@ -51,7 +51,7 @@
   "lohnV.label": "Dein letztes Bruttogehalt im Monat",
   "lohnV.hint": "Die App braucht es, um die Höhe von Arbeitslosengeld oder Krankengeld grob zu schätzen. Du findest es auf der letzten Lohnabrechnung.",
   "alt.hinweis": "Achtung: Die Regeln in dieser Version haben den Stand {stand}. Für 2027 ist nur ein Teil der Änderungen eingebaut. Prüfe Beträge beim zuständigen Amt. Bitte aktualisiere die App.",
-  "bhWeitere.hint": "Zähle nur Personen mit GdB 100 (Grad der Behinderung). Zähle auch Personen mit GdB ab 50 und einem Pflegegrad. Das ist wichtig für Wohngeld und den Wohnberechtigungsschein.",
+  "bhWeitere.hint": "Bis Ende 2026 zählt: GdB 100. Oder GdB ab 50 und ein Pflegegrad. Ab 2027 beim Wohngeld: GdB 100 oder Pflegegrad 3, 4 oder 5. Wichtig für Wohngeld und Wohnberechtigungsschein.",
   "aufenthalt.label": "Dein Aufenthalt in Deutschland",
   "aufenthalt.hint": "Asylverfahren heißt: Du hast eine Aufenthaltsgestattung. Duldung heißt: Du musst Deutschland jetzt noch nicht verlassen. Das ist wichtig. Menschen im Asylverfahren, mit Duldung oder mit Ausreisepflicht bekommen eigene Leistungen.",
   "baby.label": "Ist ein Baby da oder kommt bald eins?",

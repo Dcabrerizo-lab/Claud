@@ -359,6 +359,7 @@
   "pb.ug.einkwg": "Revenus de la personne {n} : le test n’indique rien. S’il y en a, les saisir sur une ligne à part",
   "pb.frage.kind": "La pension ou le salaire, avec les allocations familiales (Kindergeld), suffisent-ils déjà pour un enfant ? Alors le Jobcenter ne compte pas cet enfant. Le besoin de base et le loyer sont donc à juste titre plus bas dans la décision. Un centre de conseil peut le vérifier.",
   "pb.frage.eigentum": "D’après le test, ton logement t’appartient. L’administration ne reconnaît en général qu’une partie des frais, et en général pas le remboursement du crédit. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
+  "pb.frage.eigentumWg": "D’après le test, ton logement t’appartient. Pour le Wohngeld, un calcul particulier s’applique (Lastenzuschuss). SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
   "pb.frage.kopf": "D’autres personnes vivent-elles aussi dans le logement ? Alors l’administration partage souvent les frais de logement ou compte aussi ces personnes. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
   "pb.frage.heim": "Vis-tu dans un foyer (Wohnheim) ou avec un partenaire ? Alors ce besoin de base plus bas est correct. Sinon, fais-le vérifier par un centre de conseil.",
   "pb.frage.mehrbedarf": "La décision indique-t-elle un montant sous « Mehrbedarf » (besoin supplémentaire) ? Alors merci de le saisir plus haut. SoLo compare ensuite plus précisément. Si ce montant manque dans la décision, un centre de conseil peut aider.",
@@ -369,6 +370,7 @@
   "pb.keine.teil": "Pour les montants saisis, la décision ne s’écarte pas du calcul général. Tous les montants n’ont pas été vérifiés.",
   "pb.aufr": "La décision mentionne une compensation (Aufrechnung) de {wert} par mois (par exemple pour un prêt ou un remboursement). Elle réduit le versement, pas le droit. SoLo compare le montant avant la compensation. Un service de conseil peut vérifier si la compensation est correcte.",
   "pb.zeitraum": "Accordé uniquement pour la période du {von} au {bis}. Pour la période suivante, une nouvelle demande est en général nécessaire.",
+  "pb.zeitraumSa": "Accordé uniquement pour la période du {von} au {bis}. Pour la suite, le service social décide à nouveau. Il envoie souvent un formulaire pour cela. Mieux vaut se renseigner à temps avant la fin.",
   "pb.ug.okNote": "Saisi soi-même ou clarifié avec un service de conseil : {liste}.",
   "pb.mind": "au moins {wert}",
   "pb.hoechst": "au plus {wert}",
@@ -378,6 +380,6 @@
   "pb.aufr.hoch": "La décision mentionne une compensation (Aufrechnung) de {wert} par mois. C’est plus que d’habitude (en général au plus 30 % du montant de base). À vérifier avec un service de conseil. Indiquer plus haut le montant avant la compensation.",
   "pb.frage.netz": "La différence correspond à un montant de la décision (par exemple une retenue ou un paiement à des tiers). À vérifier.",
   "pb.direkt": "Une partie ({wert}) est versée directement à d’autres, par exemple au bailleur. Le compte reçoit moins.",
-  "pb.aufr.hochSa": "La décision mentionne une compensation (Aufrechnung) de {wert} par mois. C’est un montant élevé. À vérifier avec un service de conseil. Indiquer plus haut le montant avant la compensation.",
+  "pb.aufr.hochSa": "La décision mentionne une compensation (Aufrechnung) de {wert} par mois. C’est plus que d’habitude (au service social, en général au maximum 30 % du niveau de besoins standard 1). À vérifier avec un service de conseil. Indiquer plus haut le montant avant la compensation.",
   "pb.defekt": "Les saisies enregistrées pour cette lettre n’ont pas pu être lues. Une copie a été conservée. Il faut saisir de nouveau les valeurs ou relire la lettre."
 }

@@ -359,6 +359,7 @@
   "pb.ug.einkwg": "{n}. kişinin geliri: Kontrolde bu konuda bir şey yok. Varsa ayrı bir satıra girilmeli",
   "pb.frage.kind": "Nafaka veya maaş, çocuk parasıyla (Kindergeld) birlikte bir çocuğun ihtiyacına zaten yetiyor mu? O zaman Jobcenter bu çocuğu hesaba katmaz. Karardaki temel ihtiyaç ve kira o zaman haklı olarak daha düşüktür. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.eigentum": "Kontrole göre konut senin mülkün. Daire genellikle masrafların yalnızca bir kısmını kabul eder, kredi geri ödemesini genellikle kabul etmez. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
+  "pb.frage.eigentumWg": "Kontrole göre konut senin mülkün. Wohngeld'de bunun için ayrı bir hesaplama vardır (Lastenzuschuss). SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.kopf": "Konutta başka kişiler de yaşıyor mu? O zaman daire konut masraflarını çoğu zaman böler veya bu kişileri de sayar. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.heim": "Bir yurtta (Wohnheim) veya bir partnerle mi yaşıyorsun? O zaman bu daha düşük temel ihtiyaç doğrudur. Değilse bir danışma merkezine kontrol ettir.",
   "pb.frage.mehrbedarf": "Kararda “Mehrbedarf” (ek ihtiyaç) satırında bir tutar var mı? O zaman yukarıya yazılması gerekir. Ardından SoLo daha doğru karşılaştırır. Bu tutar kararda yoksa bir danışma merkezi yardımcı olabilir.",
@@ -369,6 +370,7 @@
   "pb.keine.teil": "Girilen tutarlarda karar genel hesaplamadan farklı değil. Tüm tutarlar kontrol edilmedi.",
   "pb.aufr": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var (örneğin bir borç veya geri ödeme için). Bu, hakkı değil ödemeyi azaltır. SoLo mahsuptan önceki tutarı karşılaştırır. Mahsubun doğru olup olmadığını bir danışma merkezi kontrol edebilir.",
   "pb.zeitraum": "Yalnızca {von} – {bis} dönemi için onaylandı. Sonraki dönem için genellikle yeni bir başvuru gerekir.",
+  "pb.zeitraumSa": "Yalnızca {von} – {bis} dönemi için onaylandı. Sonraki dönem için sosyal yardım dairesi yeniden karar verir. Bunun için çoğu zaman bir form gönderir. Bitişten önce zamanında sormak en iyisidir.",
   "pb.ug.okNote": "Kendiniz girdiniz veya bir danışmanlıkla netleştirildi: {liste}.",
   "pb.mind": "en az {wert}",
   "pb.hoechst": "en fazla {wert}",
@@ -378,6 +380,6 @@
   "pb.aufr.hoch": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var. Bu olağandan fazla (genellikle en fazla temel ihtiyacın % 30'u). Bir danışma merkeziyle kontrol edilmeli. Yukarıya mahsuptan önceki tutar yazılmalı.",
   "pb.frage.netz": "Fark, karardaki bir tutara eşit (örneğin bir kesinti veya başkalarına yapılan bir ödeme). Kontrol edilmeli.",
   "pb.direkt": "Bir kısmı ({wert}) doğrudan başkalarına, örneğin ev sahibine gidiyor. Hesaba daha az geliyor.",
-  "pb.aufr.hochSa": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var. Bu yüksek bir tutar. Bir danışma merkeziyle kontrol edilmeli. Yukarıya mahsuptan önceki tutar yazılmalı.",
+  "pb.aufr.hochSa": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var. Bu olağandan fazla (sosyal yardım dairesinde genellikle en fazla 1. ihtiyaç kademesinin %30'u). Bir danışma merkeziyle kontrol edilmeli. Yukarıya mahsuptan önceki tutar yazılmalı.",
   "pb.defekt": "Bu mektup için kaydedilen girişler okunamadı. Bir kopyası saklandı. Değerlerin yeniden girilmesi veya mektubun bir kez daha okutulması gerekiyor."
 }

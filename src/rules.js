@@ -71,6 +71,8 @@ const Rules = (function () {
     // Minijob-Grenze 2026 (§ 8 Abs. 1a SGB IV): Erwerbseinkommen von Schülern und Azubis unter 25 bleibt bis dahin frei (§ 11b Abs. 2b SGB II)
     // Geprüft: Fünfte Mindestlohnanpassungsverordnung, BGBl. 2025 I Nr. 268, abgerufen 03.12.2026 (docs/WERTE-2027.md)
     minijob: 603,
+    // Minijob-Grenze 2025 (§ 8 Abs. 1a SGB IV: Mindestlohn 12,82 € × 130 / 3 = 555,53 €, aufgerundet 556 €), für Lohn aus 2025 beim Krankengeld (Paket 5, B1)
+    minijob2025: 556,
     // Ab 1.1.2027: 633 € (Mindestlohn 14,60 €, Mindestlohnanpassungsverordnung; § 8 Abs. 1a SGB IV). Die App schaltet am Stichtag selbst um.
     minijob2027: 633,
     // Geringverdienergrenze für Auszubildende (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV): bis 325 € im Monat trägt der Arbeitgeber die Beiträge zur Kranken-,
@@ -162,9 +164,12 @@ const Rules = (function () {
     elterngeldFrei: 300,
     // Werkstatt für behinderte Menschen (WfbM) und Grundsicherung nach dem SGB XII:
     // § 82 Abs. 3 Satz 2 SGB XII: vom Werkstattlohn bleiben ein Achtel der Regelbedarfsstufe 1 und die Hälfte des Rests frei;
-    // § 82 Abs. 2 Nr. 5 SGB XII i. V. m. § 59 SGB IX: Arbeitsförderungsgeld (52 €) zählt nicht; § 82 Abs. 3 Satz 1: sonst 30 % frei,
+    // § 59 Abs. 2 SGB IX (https://www.gesetze-im-internet.de/sgb_9_2018/__59.html, Abruf 22.12.2026): Arbeitsförderungsgeld zählt nicht als Einkommen.
+    // Es ist 52 €, solange Lohn und Arbeitsförderungsgeld zusammen 351 € nicht übersteigen, sonst die Differenz zu 351 € (§ 59 Abs. 1). Gefragt wird der
+    // ausgezahlte Betrag (mit Arbeitsförderungsgeld): unter 351 € sind es 52 €, ab 351 € vorsichtig 0 € (Fable-Prüfung Paket 5, A7, Test [p5-wfbm]).
+    // Bis 22.12.2026 zog SoLo immer 52 € ab (bei Werkstattlohn über 351 € Grundsicherung bis 52 € zu hoch). § 82 Abs. 3 Satz 1 SGB XII: sonst 30 % frei,
     // höchstens 50 % der Regelbedarfsstufe 1. Regelbedarfsstufe 1 auch bei den Eltern, Stufe 2 in einer besonderen Wohnform (Anlage zu § 28).
-    wfbm: { afoeg: 52, achtel: 1 / 8, rest: 0.5 }, gsaArbeit: { quote: 0.3, max: 0.5 },
+    wfbm: { afoeg: 52, afoegBis: 351, achtel: 1 / 8, rest: 0.5 }, gsaArbeit: { quote: 0.3, max: 0.5 },
     // Unsichere Teile ohne feste Zahl (die App rechnet sie nicht, sondern verbreitert den Bereich „möglich“):
     // Mittagessen in der Werkstatt (§ 42b Abs. 2 SGB XII), Wohnkosten bei den Eltern ohne Mietvertrag (§ 42a Abs. 3) oder im Wohnheim (§ 42a Abs. 5)
     offen: { essen: 90, elternKdu: 300, heimKdu: 700 },
@@ -922,7 +927,9 @@ const Rules = (function () {
     // über Mindestbetrag plus möglichem Geschwisterbonus (75 €, halb bei Plus) plus Mehrlingszuschlag, kann es ohne Einkommen vor der Geburt
     // entstanden sein: vorsichtig kein Freibetrag. Bis 24.11.2026: immer 300 € über dem Mindestbetrag (Geschwisterbonus und Plus nicht beachtet).
     const egVorN = blank(inp.egVor) ? null : num(inp.egVor);
-    const egBonusMoegl = inp.baby === 'da' && kidsU6 > egMehr;
+    // Geschwisterbonus (§ 2a Abs. 1 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, Abruf 22.12.2026): auch mit einem Geschwisterkind unter 14
+    // (bei Behinderung auch 14), nicht nur unter 6. Kinder 6–13 = alle ohne „unter 6“ und „ab 14“ (ohne Altersangabe: möglich). Fable-Prüfung Paket 5, A10, Test [p5-egbonus]
+    const egBonusMoegl = inp.baby === 'da' && (kidsU6 > egMehr || kids - kidsU6 - kids14 > 0);
     const egPlusMax = (R.eg.max / 2) * (1 + R.eg.bonus) + (R.eg.mehrling / 2) * (egMehr - 1);
     const egArtVon = (p) => (inp['egArt' + p] === 'basis' || inp['egArt' + p] === 'plus' ? inp['egArt' + p] : '');
     const egFrei = (b, p) => {
@@ -2196,7 +2203,7 @@ const Rules = (function () {
       const art = x[0], b = x[1];
       const n = nettos[i];
       if (art === 'wfbm') {
-        const e = Math.max(0, n - R.wfbm.afoeg);
+        const e = Math.max(0, n - (n < R.wfbm.afoegBis ? R.wfbm.afoeg : 0));
         const frei = Math.min(e, R.wfbm.achtel * rs1 + R.wfbm.rest * Math.max(0, e - R.wfbm.achtel * rs1));
         return a + e - frei;
       }
@@ -2830,6 +2837,9 @@ const Rules = (function () {
     // Selbstständige: Krankengeld nur mit Wahlerklärung oder Wahltarif der Krankenkasse (§ 44 Abs. 2 Nr. 2, § 53 Abs. 6 SGB V)
     if (h.selbst) return mk(id, 'vielleicht', 'vielleicht', [['krank.selbst'], ['krank.78']]);
     // Minijob (bis zur Minijob-Grenze): nicht krankenversichert über die Arbeit, daher kein Krankengeld (§ 7 SGB V, § 44 SGB V)
+    // Lohn über der Grenze 2025 und bis zur Grenze 2026: war 2025 versichert. Krankengeld bis 78 Wochen, darum bis Mitte 2027 „möglich“ (Fable-Prüfung
+    // Paket 5, B1, Test [p5-krank25])
+    if (h.lohnVorher > R.minijob2025 && h.lohnVorher <= R.minijob && h.heute < 2027.5) return mk(id, 'vielleicht', 'vielleicht', [['krank.minijob25', { alt: eur(R.minijob2025) }], ['krank.78']]);
     if (h.lohnVorher > 0 && h.lohnVorher <= R.minijob) return mk(id, 'nein', 'vorausFehlt', [['krank.minijob', { mini: eur(h.minijob) }]]);
     const zwischen = h.lohnVorher > 0 && h.lohnVorher <= h.minijob; // siehe miniUebergang
     const tx = (zwischen ? [miniUebergang(h)] : []).concat([[h.krankWochen === 'unter6' ? 'krank.lfz' : 'krank.ja']]);

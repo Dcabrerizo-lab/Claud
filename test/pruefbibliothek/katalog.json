@@ -6332,6 +6332,25 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "id": "rr-p5-fable",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Funde der Fable-Rechtsprüfung vor der Version: Geschwisterbonus (§ 2a BEEG) auch mit Kindern 6–13 im Leistungs-Check; Arbeitsförderungsgeld nur bis 351 € ausgezahltem Werkstattlohn (§ 59 SGB IX) im Check und in der Bescheid-Prüfung; Krankengeld bei Lohn zwischen den Minijob-Grenzen 2025 und 2026 möglich; Rechtssätze (Sozialamt entscheidet neu, Aufrechnung § 26 Abs. 2 SGB XII, Lastenzuschuss beim Wohngeld, § 17 Nr. 1 WoGG ab 2027) in 13 Sprachen – je mit Gegenprobe",
+   "herkunft": "Fable-Rechtsprüfung Paket 5, 22.12.2026 (claude/fable-paket5-2026-12-22.md)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-p5-fable.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
   }
  ]
 }
