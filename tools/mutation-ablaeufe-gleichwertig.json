@@ -1207,6 +1207,27 @@
    "art": "Bedingung vertauscht (&& → ||)",
    "nr": 0,
    "grund": "n() wird nur für Beträge der Spannen und der Summenprobe gefragt; BriefLesen liefert dort immer Zahlen (endlich) oder nichts. typeof … === number || isFinite(…) unterscheidet sich nur bei Text oder NaN/Infinity, die dort nie vorkommen (null ergibt in beiden Fällen null)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const r = pruefe(e), b = e.bescheid || {}, pb = teil === 'wg' && da(b.personen) ? Math.round(+b.personen) : 0, mehrPers = pb > r.rechnung?.personen;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Die Zahl der Personen im Bescheid gibt es nur beim Wohngeld (leseWG); bei Jobcenter und Sozialamt ist b.personen nie gesetzt, also in beiden Fällen 0. Wohngeld ohne Angabe: Math.round(NaN) > n ist falsch, wie 0 > n."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (zwei) eltern.push({ ...daK(2), brutto: +$('kz-b2').value || 0, netto: +$('kz-n2').value || 0, sonstiges: +$('kz-s2').value || 0, eg: egAus($('kz-s2').dataset, +$('kz-s2').value || 0) });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 3,
+   "grund": "Greift nur, wenn das Feld 0 oder leer ist: Dann ist sonstiges 0, und der Freibetrag vom Elterngeld (höchstens 1 €) wird mit Math.max(0, …) nie negativ, das Einkommen bleibt 0."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "for (const [el, v, ds] of x.felder) { if (behalten && (el.dataset.eigen || (el.type === 'checkbox' ? el.checked !== el.defaultChecked : el.tagName === 'SELECT' ? el.selectedIndex > 0 : el.value !== el.defaultValue))) continue; if (el.type === 'checkbox') el.checked = v === 'true'; else el.value = v; Object.assign(el.dataset, ds); }",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Auswahlfelder sind hier nur ga-zahl, kz-zahl und wg-stufe. Jede Auswahl durch die Person setzt dataset.eigen (change), das steht in der Bedingung davor; der Vergleich mit der ersten Stelle entscheidet dann nie."
   }
  ]
 }

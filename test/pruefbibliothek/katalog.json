@@ -6075,6 +6075,25 @@
    "stufe": 1
   },
   {
+   "id": "ab-vorschau-betraege",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Bescheid-Prüfung und Pflege, Beträge, Datum und Personenwechsel: zweites Einkommen, Elterngeld, Werkstattlohn, Aufrechnung und Direktzahlung, Kapitalerträge, Ausbildungsvergütung; Brief einer anderen Person und zurück (Eingetragenes bleibt, Rest kommt genau wieder); Fallwechsel (Offenes bleibt offen, fehlende Rechtsbehelfsbelehrung); Gutachten: kein erfundener Grund bei 5.16 oder fehlender Bewertung",
+   "herkunft": "Vollerhebung vorschau.js 22.12.2026 (Issue #409), Entscheidung David 22.12.2026: vor dem Pilot Lücken bei Beträgen, Fristen und Personenwechsel",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-vorschau-betraege.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "ab-weitergabe-modul",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Weitergabe-Modul für sich: fremde Daten streng, unmögliche Werte gekappt, Leer-Erkennung, Rückfall der Fristen-Arten, Vorschau, Code-Abfrage, spätes Ergebnis, Datei direkt aus Android/iOS; Auszug „Brief prüfen“: ohne Pflege-Einschätzung nur selbst geschriebene Karten, leer = kein Auszug (wg-auszug)",
