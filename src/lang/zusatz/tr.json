@@ -359,7 +359,7 @@
   "pb.ug.einkwg": "{n}. kişinin geliri: Kontrolde bu konuda bir şey yok. Varsa ayrı bir satıra girilmeli",
   "pb.frage.kind": "Nafaka veya maaş, çocuk parasıyla (Kindergeld) birlikte bir çocuğun ihtiyacına zaten yetiyor mu? O zaman Jobcenter bu çocuğu hesaba katmaz. Karardaki temel ihtiyaç ve kira o zaman haklı olarak daha düşüktür. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.eigentum": "Kontrole göre konut senin mülkün. Daire genellikle masrafların yalnızca bir kısmını kabul eder, kredi geri ödemesini genellikle kabul etmez. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
-  "pb.frage.eigentumWg": "Kontrole göre konut senin mülkün. Wohngeld'de bunun için ayrı bir hesaplama vardır (Lastenzuschuss). SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
+  "pb.frage.eigentumwg": "Kontrole göre konut senin mülkün. Wohngeld'de bunun için ayrı bir hesaplama vardır (Lastenzuschuss). SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.kopf": "Konutta başka kişiler de yaşıyor mu? O zaman daire konut masraflarını çoğu zaman böler veya bu kişileri de sayar. SoLo bunu hesaplamaz. Bir danışma merkezi kontrol edebilir.",
   "pb.frage.heim": "Bir yurtta (Wohnheim) veya bir partnerle mi yaşıyorsun? O zaman bu daha düşük temel ihtiyaç doğrudur. Değilse bir danışma merkezine kontrol ettir.",
   "pb.frage.mehrbedarf": "Kararda “Mehrbedarf” (ek ihtiyaç) satırında bir tutar var mı? O zaman yukarıya yazılması gerekir. Ardından SoLo daha doğru karşılaştırır. Bu tutar kararda yoksa bir danışma merkezi yardımcı olabilir.",

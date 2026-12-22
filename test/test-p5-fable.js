@@ -37,11 +37,11 @@ for (const l of L) {
   ck(`[p5-texte] ${l}: Sozialamt-Text zum Zeitraum da`, !!z['pb.zeitraumSa'] && z['pb.zeitraumSa'].includes('{von}') && z['pb.zeitraumSa'].includes('{bis}'));
   ck(`[p5-texte] ${l}: Amt heißt auch übersetzt „Sozialamt“`, l === 'de' || (z['pb.zeitraumSa'].includes('Sozialamt') && z['pb.aufr.hochSa'].includes('Sozialamt')));
   ck(`[p5-texte] ${l}: Aufrechnung Sozialamt nennt 30 %`, /30\s?%|%30|۳۰|30\s?Prozent/.test(z['pb.aufr.hochSa']) && z['pb.aufr.hochSa'].includes('{wert}'), z['pb.aufr.hochSa']);
-  ck(`[p5-texte] ${l}: Eigentum beim Wohngeld: Lastenzuschuss`, /Lastenzuschuss/.test(z['pb.frage.eigentumWg'] || ''));
+  ck(`[p5-texte] ${l}: Eigentum beim Wohngeld: Lastenzuschuss`, /Lastenzuschuss/.test(z['pb.frage.eigentumwg'] || ''));
   ck(`[p5-texte] ${l}: Schwerbehinderung nennt 2027 und Pflegegrad 3 bis 5`, /2027|۲۰۲۷/.test(h['bhWeitere.hint']) && /3/.test(h['bhWeitere.hint']) && /5/.test(h['bhWeitere.hint']), h['bhWeitere.hint']);
 }
 ck('[p5-texte] Vorschau: Sozialamt bekommt eigenen Zeitraum-Text', /p === 'ga' \? h\('p', \{ class: 'note pp-zeitraum', 'data-t': 'pb\.zeitraumSa'/.test(lies('erweiterungen/vorschau.js')));
-ck('[p5-texte] Vorschau: Eigentum beim Wohngeld mit eigener Frage', /teil === 'wg' \? 'eigentumWg' : 'eigentum'/.test(lies('erweiterungen/vorschau.js')));
+ck('[p5-texte] Vorschau: Eigentum beim Wohngeld mit eigener Frage', /teil === 'wg' \? 'eigentumwg' : 'eigentum'/.test(lies('erweiterungen/vorschau.js')));
 for (const f of ['datenschutz.html', 'datenschutz-ios.html', 'datenschutz-pflege.html', 'datenschutz-pflege-ios.html']) for (const o of ['', 'site/', 'docs/'])
   ck(`[p5-texte] ${o}${f}: Stand nach der letzten Änderung`, /Stand: 21\. Dezember 2026/.test(lies(o + f)));
 

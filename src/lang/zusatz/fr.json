@@ -359,7 +359,7 @@
   "pb.ug.einkwg": "Revenus de la personne {n} : le test n’indique rien. S’il y en a, les saisir sur une ligne à part",
   "pb.frage.kind": "La pension ou le salaire, avec les allocations familiales (Kindergeld), suffisent-ils déjà pour un enfant ? Alors le Jobcenter ne compte pas cet enfant. Le besoin de base et le loyer sont donc à juste titre plus bas dans la décision. Un centre de conseil peut le vérifier.",
   "pb.frage.eigentum": "D’après le test, ton logement t’appartient. L’administration ne reconnaît en général qu’une partie des frais, et en général pas le remboursement du crédit. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
-  "pb.frage.eigentumWg": "D’après le test, ton logement t’appartient. Pour le Wohngeld, un calcul particulier s’applique (Lastenzuschuss). SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
+  "pb.frage.eigentumwg": "D’après le test, ton logement t’appartient. Pour le Wohngeld, un calcul particulier s’applique (Lastenzuschuss). SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
   "pb.frage.kopf": "D’autres personnes vivent-elles aussi dans le logement ? Alors l’administration partage souvent les frais de logement ou compte aussi ces personnes. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
   "pb.frage.heim": "Vis-tu dans un foyer (Wohnheim) ou avec un partenaire ? Alors ce besoin de base plus bas est correct. Sinon, fais-le vérifier par un centre de conseil.",
   "pb.frage.mehrbedarf": "La décision indique-t-elle un montant sous « Mehrbedarf » (besoin supplémentaire) ? Alors merci de le saisir plus haut. SoLo compare ensuite plus précisément. Si ce montant manque dans la décision, un centre de conseil peut aider.",

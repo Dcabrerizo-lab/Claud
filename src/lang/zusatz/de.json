@@ -359,7 +359,7 @@
   "pb.ug.einkwg": "Einkommen von Person {n}: Im Check steht dazu nichts. Gibt es eins, bitte als eigene Zeile eintragen",
   "pb.frage.kind": "Reichen Unterhalt oder Lohn und Kindergeld für ein Kind schon aus? Dann rechnet das Jobcenter dieses Kind nicht mit. Regelbedarf und Miete sind im Bescheid dann zu Recht niedriger. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.eigentum": "Du wohnst laut Check im Eigentum. Das Amt erkennt meist nur einen Teil der Kosten an, die Tilgung des Kredits meist nicht. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
-  "pb.frage.eigentumWg": "Du wohnst laut Check im Eigentum. Beim Wohngeld gilt dafür eine eigene Rechnung (Lastenzuschuss). Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
+  "pb.frage.eigentumwg": "Du wohnst laut Check im Eigentum. Beim Wohngeld gilt dafür eine eigene Rechnung (Lastenzuschuss). Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.kopf": "Wohnen noch andere Personen mit in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf oder zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.heim": "Wohnst du in einem Wohnheim oder mit einem Partner? Dann ist dieser niedrigere Regelbedarf richtig. Sonst lass es von einer Beratungsstelle prüfen.",
   "pb.frage.mehrbedarf": "Steht im Bescheid ein Betrag bei „Mehrbedarf“? Dann bitte oben eintragen. Danach vergleicht SoLo genauer. Fehlt der Betrag im Bescheid, kann eine Beratungsstelle helfen.",

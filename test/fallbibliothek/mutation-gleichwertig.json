@@ -620,12 +620,6 @@
   },
   {
    "quelle": "eigen",
-   "mutation": "derive: > → >= in „const egBonusMoegl = inp.baby === 'da' && kidsU6 > egMehr;“",
-   "art": "Gleichstand ohne Wirkung",
-   "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
-  },
-  {
-   "quelle": "eigen",
    "mutation": "egFrei: > → >= in „const plusSicher = art ? art === 'plus' : b < egOhneArbeit, basisSicher = art ? art === 'basis' : b > egPlusMa“",
    "art": "Gleichstand ohne Wirkung",
    "grund": "Gleichstand in 57 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"

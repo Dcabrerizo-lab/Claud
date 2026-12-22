@@ -42,7 +42,9 @@ const kinderMitBaby = (e) => Math.max(Math.max(0, e.kids | 0), babyKinder(e));
 function elterngeldFrei(e, b) {
   if (!(b > 0)) return { lo: 0, hi: 0, wgLo: 0, wgHi: 0 };
   const m = egMehrlinge(e);
-  const bonus = e.baby === 'da' && Math.min(Math.max(0, e.kidsU6 | 0), kinderMitBaby(e)) > m;
+  // § 2a Abs. 1, Abs. 2 Satz 3 BEEG: Kind 6–13 zählt nur mit Behinderung; Alter unbekannt = möglich (Paket 5, A10)
+  const kmb = kinderMitBaby(e), u6 = Math.min(Math.max(1, e.kidsU6 | 0), kmb), k14 = Math.min(Math.max(0, e.kids14 | 0), kmb - u6);
+  const bonus = e.baby === 'da' && (Math.min(Math.max(0, e.kidsU6 | 0), kmb) > m || (kmb - u6 - k14 > 0 && (!e.kidsAlter || e.bhPerson === 'minder')));
   const vor = leer(e.egVor) ? null : zahl(e.egVor);
   const basisMin = 300 * m, plusMax = 900 * 1.1 + 150 * (m - 1);
   const nurPlus = b < basisMin, nurBasis = b > plusMax;
@@ -581,7 +583,7 @@ function kizBetrag0(h) {
 }
 
 // ---------- Grundsicherung im Alter und bei Erwerbsminderung (SGB XII, 4. Kapitel) ----------
-// Einkommen § 82: Werkstattlohn ohne Arbeitsförderungsgeld (52 €), davon frei: RS1/8 + 50 % des Rests (Abs. 3 Satz 2);
+// Einkommen § 82: Werkstattlohn ohne Arbeitsförderungsgeld (52 €, bei ausgezahlt ab 351 € keins, § 59 SGB IX), davon frei: RS1/8 + 50 % des Rests (Abs. 3 Satz 2);
 // Lohn: 30 % frei, höchstens RS1/2 (Abs. 3 Satz 1); Elterngeld über 300 €: 300 € frei; Renten, ALG, Krankengeld voll.
 // Lohn: Bezugsgröße der 30 % ist das Brutto (Fachanweisung Hamburg Ziff. 5.6, Prüfung 26.11.2026), ohne Brutto das Netto; nettoBasis = vorsichtige Seite
 function einkommenSGB12(e, h, nettoBasis) {
@@ -597,7 +599,7 @@ function einkommenSGB12(e, h, nettoBasis) {
   let offen = zahl(e.zusatzRente), offenB = zahl(e.zusatzRente);
   const staffel = (x) => (x <= 0 ? 0 : Math.min(x, 100 + 0.3 * Math.max(0, x - 100), 0.5 * rs1));
   for (const x of posten) {
-    if (x.art === 'wfbm') { const lohn = Math.max(0, x.n - 52); const frei = Math.min(lohn, rs1 / 8 + 0.5 * Math.max(0, lohn - rs1 / 8)); summe += lohn - frei; }
+    if (x.art === 'wfbm') { const lohn = Math.max(0, x.n - (x.n < 351 ? 52 : 0)); /* § 59 Abs. 1 SGB IX: 52 € nur, solange Lohn + AFöG unter 351 € */ const frei = Math.min(lohn, rs1 / 8 + 0.5 * Math.max(0, lohn - rs1 / 8)); summe += lohn - frei; }
     else if (x.art === 'lohn') summe += x.n - Math.min(0.3 * (nettoBasis ? x.n : Math.max(x.b || 0, x.n)), 0.5 * rs1, x.n);
     else if (x.art === 'eg') summe += Math.max(0, x.n - elterngeldFrei(e, x.b != null ? x.b : x.n).lo); // § 10 Abs. 5 BEEG, vorsichtig
     else if (x.art === 'rente') {
