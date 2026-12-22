@@ -46,6 +46,7 @@
   "fri.eigen.titel": "Konu ne?",
   "fri.eigen.bis": "Ne zamana kadar?",
   "fri.eigen.fehlt": "Lütfen konuyu ve bir tarih gir.",
+  "fri.zugang.vorDatum": "Geliş günü mektubun tarihinden önce. Lütfen günleri kontrol et.",
   "fri.feld.datum": "Mektubun tarihi",
   "fri.feld.erhalten": "Mektubun alındığı gün (isteğe bağlı)",
   "fri.feld.zugang": "Tebliğ tarihi (sarı zarftaki tarih)",

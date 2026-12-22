@@ -46,6 +46,7 @@
   "fri.eigen.titel": "What is it about?",
   "fri.eigen.bis": "By when?",
   "fri.eigen.fehlt": "Please enter what it is about and a date.",
+  "fri.zugang.vorDatum": "The day it arrived is before the date of the letter. Please check the dates.",
   "fri.feld.datum": "Date of the letter",
   "fri.feld.erhalten": "Letter received on (optional)",
   "fri.feld.zugang": "Delivered on (date on the yellow envelope)",

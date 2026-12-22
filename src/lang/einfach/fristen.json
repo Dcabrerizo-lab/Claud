@@ -29,6 +29,7 @@
   "fri.eigen": "Eigenen Termin dazuschreiben",
   "fri.eigen.titel": "Was ist das?",
   "fri.eigen.fehlt": "Schreib auf, was es ist. Und schreib ein Datum dazu.",
+  "fri.zugang.vorDatum": "Der Brief kann nicht vor seinem Datum ankommen. Bitte die Tage prüfen.",
   "fri.feld.datum": "Datum vom Brief",
   "fri.feld.erhalten": "Wann hast du den Brief bekommen? (Wenn du es weißt)",
   "fri.feld.zugang": "Wann kam der Brief? (Datum auf dem gelben Umschlag)",

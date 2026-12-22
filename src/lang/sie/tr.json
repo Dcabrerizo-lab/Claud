@@ -205,6 +205,7 @@
   "fri.art.zahl.t": "Mektupta böyle yazıyor. Ödeyemiyorsanız önceden taksit veya erteleme isteyin.",
   "fri.eigen": "Kendi sürenizi ekleyin",
   "fri.eigen.fehlt": "Lütfen konuyu ve bir tarih girin.",
+  "fri.zugang.vorDatum": "Geliş günü mektubun tarihinden önce. Lütfen günleri kontrol edin.",
   "fri.eingang": "Gönderdiğiniz yazı bu güne kadar kuruma ulaşmış olmalı. Sadece göndermek yetmez. Güvenli yollar: elden verip giriş damgası almak, gönderim raporlu faks veya kurumun posta kutusuna atmak.",
   "fri.fehler": "Bu olmadı. Lütfen tekrar deneyin.",
   "fri.feld.fest": "Mektuba göre süre (lütfen kontrol edin, günü değiştirebilirsiniz)",

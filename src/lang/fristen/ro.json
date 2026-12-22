@@ -46,6 +46,7 @@
   "fri.eigen.titel": "Despre ce este vorba?",
   "fri.eigen.bis": "Până când?",
   "fri.eigen.fehlt": "Te rugăm să scrii despre ce este vorba și o dată.",
+  "fri.zugang.vorDatum": "Ziua primirii este înainte de data scrisorii. Verifică datele.",
   "fri.feld.datum": "Data scrisorii",
   "fri.feld.erhalten": "Scrisoare primită pe (opțional)",
   "fri.feld.zugang": "Comunicat pe (data de pe plicul galben)",

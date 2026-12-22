@@ -574,10 +574,12 @@ var FristenOrdner = (function () {
       ev.preventDefault();
       if (!gueltigerTag(i.value)) { if (window.Bausteine) Bausteine.feldFehler(i, t('fri.eigen.fehlt')); else { m.textContent = t('fri.eigen.fehlt'); i.focus(); } return; } // Fehler am Feld (GOV.UK)
       // Ankunft vor dem Briefdatum ist ein Tippfehler: nicht still übernehmen
-      if (iz && iz.value && (!gueltigerTag(iz.value) || iz.value < i.value)) { if (window.Bausteine) Bausteine.feldFehler(iz, t('fri.eigen.fehlt')); else { m.textContent = t('fri.eigen.fehlt'); iz.focus(); } return; }
+      if (iz && iz.value && (!gueltigerTag(iz.value) || iz.value < i.value)) { var tz = t(gueltigerTag(iz.value) ? 'fri.zugang.vorDatum' : 'fri.eigen.fehlt'); if (window.Bausteine) Bausteine.feldFehler(iz, tz); else { m.textContent = tz; iz.focus(); } return; }
       var x = findeId(e.id); if (!x) return;
       var vorher = x.bis;
-      x.basis[feld] = i.value; if (iz && iz.value) x.basis.zugang = iz.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
+      // Früher angekommen als die Bekanntgabe-Fiktion (§ 37 Abs. 2 SGB X: 4. Tag; Landesbehörden vorsichtig 3. Tag): die Fiktion gilt weiter,
+      // der Ankunftstag wird nicht gespeichert (sonst Frist zu kurz; Opus-Prüfer PR #424, Test [p5-zugang])
+      x.basis[feld] = i.value; if (iz && iz.value && iz.value > plusTage(i.value, x.basis.post === 3 ? 3 : 4)) x.basis.zugang = iz.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
       // Ändert sich das Ende nicht (z. B. derselbe Tag), sagt die App es, statt still zu schließen (Prüfrunde 6 F3, Test [fri-aendern-wirkt])
       if (vorher && r.bis === vorher) { aendern(); var nf = $('fri-' + e.id); if (nf) { var mm = el('p', 'msg fri-gleich', t('fri.aendern.gleich', { datum: datumText(r.bis) })); mm.setAttribute('role', 'status'); nf.appendChild(mm); } return; }
       aendern(); var neu = $('fri-' + e.id); var h3 = neu && neu.querySelector('h3'); if (h3) { h3.setAttribute('tabindex', '-1'); h3.focus(); }

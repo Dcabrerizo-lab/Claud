@@ -46,6 +46,7 @@
   "fri.eigen.titel": "De quoi s’agit-il ?",
   "fri.eigen.bis": "Jusqu’à quand ?",
   "fri.eigen.fehlt": "Indique de quoi il s’agit et une date.",
+  "fri.zugang.vorDatum": "Le jour de réception est avant la date de la lettre. Vérifie les dates.",
   "fri.feld.datum": "Date de la lettre",
   "fri.feld.erhalten": "Lettre reçue le (facultatif)",
   "fri.feld.zugang": "Remise le (date sur l’enveloppe jaune)",

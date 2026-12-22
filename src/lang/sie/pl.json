@@ -202,6 +202,7 @@
   "fri.art.zahl.t": "Tak jest napisane w piśmie. Jeśli zapłata nie jest możliwa, proszę wcześniej zapytać o raty lub odroczenie.",
   "fri.belehrung": "Jeśli w decyzji brakuje pouczenia o środkach odwoławczych albo jest ono błędne, obowiązuje rok zamiast miesiąca.",
   "fri.eigen.fehlt": "Proszę wpisać, o co chodzi, i datę.",
+  "fri.zugang.vorDatum": "Dzień otrzymania jest wcześniejszy niż data listu. Proszę sprawdzić daty.",
   "fri.eingang": "Do tego dnia pismo musi dotrzeć do urzędu. Samo wysłanie nie wystarczy. Bezpiecznie: osobiście z pieczątką wpływu, faks z raportem wysłania albo wrzucenie do skrzynki pocztowej urzędu.",
   "fri.fehler": "To się nie udało. Proszę spróbować jeszcze raz.",
   "fri.feld.fest": "Termin według pisma (proszę sprawdzić, dzień można zmienić)",

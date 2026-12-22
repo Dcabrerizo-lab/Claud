@@ -46,6 +46,7 @@
   "fri.eigen.titel": "Worum geht es?",
   "fri.eigen.bis": "Bis wann?",
   "fri.eigen.fehlt": "Bitte trag ein, worum es geht, und ein Datum.",
+  "fri.zugang.vorDatum": "Der Tag der Ankunft liegt vor dem Datum des Briefs. Bitte die Tage prüfen.",
   "fri.feld.datum": "Datum des Briefs",
   "fri.feld.erhalten": "Brief bekommen am (freiwillig)",
   "fri.feld.zugang": "Zugestellt am (Datum auf dem gelben Umschlag)",

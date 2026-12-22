@@ -74,7 +74,21 @@ const FAELLE = [
     ins[1].value = iso(-12); K.submit(s, f); await K.warte(60);
     art = s.d.querySelector('#friListe article.fri-e');
     ck('[p5-zugang] Ankunft vor dem Briefdatum: nicht übernommen, Formular bleibt', !!art.querySelector('form') && art.querySelector('.fri-bis').textContent === bisVor);
-    f = art.querySelector('form'); ins = f.querySelectorAll('input'); ins[1].value = z0; K.submit(s, f); await K.warte(60);
+    f = art.querySelector('form'); ins = f.querySelectorAll('input');
+    ck('[p5-zugang] Fehlermeldung am Feld „Brief bekommen am“ passt', ins[1].getAttribute('aria-invalid') === 'true' && f.textContent.includes(DE['fri.zugang.vorDatum']), f.textContent.slice(0, 200));
+    // Gegenprobe: zweites Feld leer → Frist unverändert
+    ins[1].value = ''; K.submit(s, f); await K.warte(60);
+    art = s.d.querySelector('#friListe article.fri-e');
+    ck('[p5-zugang] zweites Feld leer: Frist unverändert', art.querySelector('.fri-bis').textContent === bisVor && !!art.querySelector('.fri-gleich'));
+    // Gegenprobe: früher angekommen als die 4-Tage-Fiktion (1 Tag nach Briefdatum) → Frist bleibt (§ 37 Abs. 2 SGB X), nicht kürzer
+    [...art.querySelectorAll('button')].find((x) => /Datum ändern/.test(x.textContent)).click(); await K.warte(30);
+    f = art.querySelector('form'); ins = f.querySelectorAll('input'); ins[1].value = iso(-9); K.submit(s, f); await K.warte(60);
+    art = s.d.querySelector('#friListe article.fri-e');
+    ck('[p5-zugang] früher Zugang (vor dem 4. Tag): Frist nicht kürzer', art.querySelector('.fri-bis').textContent === bisVor, [bisVor, art.querySelector('.fri-bis').textContent]);
+    [...art.querySelectorAll('button')].find((x) => /Datum ändern/.test(x.textContent)).click(); await K.warte(30);
+    f = art.querySelector('form'); ins = f.querySelectorAll('input');
+    ck('[p5-zugang] früher Zugang nicht gespeichert (Feld „Datum des Briefs“ bleibt)', ins.length === 2, ins.length);
+    ins[1].value = z0; K.submit(s, f); await K.warte(60);
     const bis1 = s.d.querySelector('#friListe article.fri-e .fri-bis').textContent;
     const s2 = K.seite({ 'lotse.ack': '1' }, { fassung: 'start', breite: 390 }); await K.warte(250);
     s2.w.FristenOrdner.hinzu({ quelle: 'bescheid', art: 'wid', stelle: 'jc', basis: { datum: d0, zugang: z0 } });
