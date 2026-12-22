@@ -370,7 +370,7 @@
   "pb.keine.teil": "Przy wpisanych kwotach decyzja nie odbiega od ogólnego wyliczenia. Nie wszystkie kwoty zostały sprawdzone.",
   "pb.aufr": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie (np. za pożyczkę lub zwrot nadpłaty). Zmniejsza ono wypłatę, a nie prawo do świadczenia. SoLo porównuje kwotę przed potrąceniem. Czy potrącenie jest prawidłowe, może sprawdzić poradnia.",
   "pb.zeitraum": "Przyznano tylko na okres od {von} do {bis}. Na czas po tym okresie zwykle potrzebny jest nowy wniosek.",
-  "pb.zeitraumSa": "Przyznano tylko na okres od {von} do {bis}. Na czas po tym okresie urząd socjalny decyduje na nowo. Często przysyła w tym celu formularz. Najlepiej zapytać odpowiednio wcześnie przed końcem.",
+  "pb.zeitraumSa": "Przyznano tylko na okres od {von} do {bis}. Na czas po tym okresie urząd socjalny (Sozialamt) decyduje na nowo. Często przysyła w tym celu formularz. Najlepiej zapytać odpowiednio wcześnie przed końcem.",
   "pb.ug.okNote": "Wpisane samodzielnie lub wyjaśnione z poradnią: {liste}.",
   "pb.mind": "co najmniej {wert}",
   "pb.hoechst": "najwyżej {wert}",
@@ -380,6 +380,6 @@
   "pb.aufr.hoch": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (zwykle najwyżej 30 % stawki podstawowej). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
   "pb.frage.netz": "Różnica odpowiada kwocie w decyzji (np. potrąceniu lub płatności na rzecz innych). Warto to sprawdzić.",
   "pb.direkt": "Część ({wert}) trafia bezpośrednio do innych, np. do wynajmującego. Na konto wpływa mniej.",
-  "pb.aufr.hochSa": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (w urzędzie socjalnym zwykle najwyżej 30 % stawki podstawowej 1). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
+  "pb.aufr.hochSa": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (w urzędzie socjalnym (Sozialamt) zwykle najwyżej 30 % stawki podstawowej 1). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
   "pb.defekt": "Nie udało się odczytać zapisanych wpisów do tego pisma. Kopia została zachowana. Trzeba wpisać wartości ponownie albo wczytać pismo jeszcze raz."
 }

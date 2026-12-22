@@ -370,7 +370,7 @@
   "pb.keine.teil": "Pentru sumele introduse, decizia nu se abate de la calculul general. Nu toate sumele au fost verificate.",
   "pb.aufr": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună (de exemplu pentru un împrumut sau o restituire). Ea reduce plata, nu dreptul. SoLo compară suma dinainte de compensare. Dacă compensarea este corectă poate verifica un serviciu de consiliere.",
   "pb.zeitraum": "Aprobat doar pentru perioada {von} – {bis}. Pentru perioada următoare este de regulă necesară o cerere nouă.",
-  "pb.zeitraumSa": "Aprobat doar pentru perioada {von} – {bis}. Pentru perioada următoare, oficiul de asistență socială decide din nou. Adesea trimite pentru asta un formular. Cel mai bine întrebați din timp, înainte de sfârșit.",
+  "pb.zeitraumSa": "Aprobat doar pentru perioada {von} – {bis}. Pentru perioada următoare, oficiul de asistență socială (Sozialamt) decide din nou. Adesea trimite pentru asta un formular. Cel mai bine întrebați din timp, înainte de sfârșit.",
   "pb.ug.okNote": "Introdus personal sau clarificat cu un serviciu de consiliere: {liste}.",
   "pb.mind": "cel puțin {wert}",
   "pb.hoechst": "cel mult {wert}",
@@ -380,6 +380,6 @@
   "pb.aufr.hoch": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este mai mult decât de obicei (de regulă cel mult 30 % din nevoia standard). Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare.",
   "pb.frage.netz": "Diferența corespunde unei sume din decizie (de exemplu o reținere sau o plată către alții). Trebuie verificat.",
   "pb.direkt": "O parte ({wert}) merge direct la alții, de exemplu la proprietar. În cont ajunge mai puțin.",
-  "pb.aufr.hochSa": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este mai mult decât de obicei (la oficiul de asistență socială de regulă cel mult 30 % din nivelul de necesar standard 1). Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare.",
+  "pb.aufr.hochSa": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este mai mult decât de obicei (la oficiul de asistență socială (Sozialamt) de regulă cel mult 30 % din nivelul de necesar standard 1). Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare.",
   "pb.defekt": "Datele salvate pentru această scrisoare nu au putut fi citite. O copie a fost păstrată. Valorile trebuie introduse din nou sau scrisoarea trebuie citită încă o dată."
 }

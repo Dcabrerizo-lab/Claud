@@ -886,7 +886,6 @@
   "t.kgBeh.hoch": "Własny dochód jest wyraźnie wyższy niż kwota wolna ({gfb} rocznie) i ryczałt. Wtedy osoba zwykle może się sama utrzymać, Kindergeld raczej nie przysługuje.",
   "t.ggeld.gemischt": "Jeśli jedna osoba osiągnęła wiek emerytalny lub jest trwale całkowicie niezdolna do pracy, właściwy dla niej jest Sozialamt (Grundsicherung). Jeśli druga osoba może pracować, należy do Jobcenter, podobnie jak dzieci w gospodarstwie domowym, jeśli są (gemischte Bedarfsgemeinschaft – mieszana wspólnota potrzeb). Jeśli całkowita niezdolność do pracy nie jest trwała, także ta osoba może należeć do Jobcenter. Zleć sprawdzenie obu.",
   "t.krank.minijob": "Minijob (do {mini} miesięcznie) nie daje ubezpieczenia zdrowotnego z pracy. Nie ma z niego Krankengeld.",
-  "t.krank.minijob25": "Do grudnia 2025 granica minijobu wynosiła {alt}. Wyższa pensja dawała wtedy ubezpieczenie zdrowotne z pracy. Kto choruje od 2025, może z niej otrzymać Krankengeld.",
   "t.mini.uebergang": "Limit minijob: do grudnia 2026 {alt}, od stycznia 2027 {mini} miesięcznie. Liczy się limit z okresu, z którego pochodzi wynagrodzenie.",
   "t.alg1.minijob": "Minijob (do {mini} miesięcznie) nie jest objęty ubezpieczeniem na wypadek bezrobocia i nie liczy się do zasiłku. Liczyć się mogą wcześniejsze prace z wyższym wynagrodzeniem.",
   "alt.hinweis": "Uwaga: zasady tej wersji są aktualne na {stand}. Uwzględniono tylko część zmian na 2027 rok. Sprawdź kwoty we właściwym urzędzie. Zaktualizuj aplikację.",

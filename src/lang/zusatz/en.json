@@ -370,7 +370,7 @@
   "pb.keine.teil": "For the amounts entered, the decision does not differ from the general calculation. Not all amounts have been checked.",
   "pb.aufr": "The decision lists an offset (Aufrechnung) of {wert} per month (for example for a loan or a repayment claim). It reduces the payout, not the entitlement. SoLo compares the amount before the offset. A counselling service can check whether the offset is correct.",
   "pb.zeitraum": "Granted only for the period from {von} to {bis}. For the time after that, a new application is usually needed.",
-  "pb.zeitraumSa": "Granted only for the period from {von} to {bis}. For the time after that, the social welfare office decides again. It often sends a form for this. Best to ask in good time before the end.",
+  "pb.zeitraumSa": "Granted only for the period from {von} to {bis}. For the time after that, the social welfare office (Sozialamt) decides again. It often sends a form for this. Best to ask in good time before the end.",
   "pb.ug.okNote": "Entered yourself or clarified with a counselling service: {liste}.",
   "pb.mind": "at least {wert}",
   "pb.hoechst": "at most {wert}",
@@ -380,6 +380,6 @@
   "pb.aufr.hoch": "The decision lists an offset (Aufrechnung) of {wert} per month. That is more than usual (usually at most 30 % of the standard rate). Please check this with a counselling service. Enter the payment amount before the offset above.",
   "pb.frage.netz": "The difference matches an amount in the decision (for example a deduction or a payment to others). Please check.",
   "pb.direkt": "Part of it ({wert}) goes directly to others, for example to the landlord. Less arrives in the account.",
-  "pb.aufr.hochSa": "The decision lists an offset (Aufrechnung) of {wert} per month. That is more than usual (at the social welfare office usually at most 30 % of standard needs level 1). Please check this with a counselling service. Enter the payment amount before the offset above.",
+  "pb.aufr.hochSa": "The decision lists an offset (Aufrechnung) of {wert} per month. That is more than usual (at the social welfare office (Sozialamt) usually at most 30 % of standard needs level 1). Please check this with a counselling service. Enter the payment amount before the offset above.",
   "pb.defekt": "The saved entries for this letter could not be read. A copy has been kept. Please enter the values again or read the letter in once more."
 }

@@ -886,7 +886,6 @@
   "t.kgBeh.hoch": "Das eigene Einkommen liegt deutlich über dem Grundfreibetrag ({gfb} im Jahr) und dem Pauschbetrag. Dann kann sich die Person in der Regel selbst unterhalten, Kindergeld gibt es eher nicht.",
   "t.ggeld.gemischt": "Hat eine Person die Regelaltersgrenze erreicht oder ist sie dauerhaft voll erwerbsgemindert, ist für sie das Sozialamt zuständig (Grundsicherung). Kann die andere Person arbeiten, gehört sie zum Jobcenter, Kinder im Haushalt auch (gemischte Bedarfsgemeinschaft). Ist die volle Erwerbsminderung nicht dauerhaft, kann auch diese Person zum Jobcenter gehören. Lass beides prüfen.",
   "t.krank.minijob": "Ein Minijob (bis {mini} im Monat) ist nicht krankenversichert über die Arbeit. Daraus gibt es kein Krankengeld.",
-  "t.krank.minijob25": "Bis Dezember 2025 lag die Minijob-Grenze bei {alt}. Ein höherer Lohn war damals über die Arbeit krankenversichert. Wer seit 2025 krank ist, kann daraus Krankengeld bekommen.",
   "t.mini.uebergang": "Minijob-Grenze: bis Dezember 2026 {alt}, ab Januar 2027 {mini} im Monat. Es zählt die Grenze aus der Zeit, aus der der Lohn ist.",
   "t.alg1.minijob": "Ein Minijob (bis {mini} im Monat) ist nicht arbeitslosenversichert und zählt nicht für das Arbeitslosengeld. Zählen können frühere Stellen mit höherem Lohn.",
   "alt.hinweis": "Achtung: Die Regeln dieser Version haben den Stand {stand}. Für 2027 ist nur ein Teil der Änderungen eingearbeitet. Prüfe Beträge bei der zuständigen Stelle. Bitte die App aktualisieren.",

@@ -71,8 +71,6 @@ const Rules = (function () {
     // Minijob-Grenze 2026 (§ 8 Abs. 1a SGB IV): Erwerbseinkommen von Schülern und Azubis unter 25 bleibt bis dahin frei (§ 11b Abs. 2b SGB II)
     // Geprüft: Fünfte Mindestlohnanpassungsverordnung, BGBl. 2025 I Nr. 268, abgerufen 03.12.2026 (docs/WERTE-2027.md)
     minijob: 603,
-    // Minijob-Grenze 2025 (§ 8 Abs. 1a SGB IV: Mindestlohn 12,82 € × 130 / 3 = 555,53 €, aufgerundet 556 €), für Lohn aus 2025 beim Krankengeld (Paket 5, B1)
-    minijob2025: 556,
     // Ab 1.1.2027: 633 € (Mindestlohn 14,60 €, Mindestlohnanpassungsverordnung; § 8 Abs. 1a SGB IV). Die App schaltet am Stichtag selbst um.
     minijob2027: 633,
     // Geringverdienergrenze für Auszubildende (§ 20 Abs. 3 S. 1 Nr. 1 SGB IV): bis 325 € im Monat trägt der Arbeitgeber die Beiträge zur Kranken-,
@@ -927,9 +925,10 @@ const Rules = (function () {
     // über Mindestbetrag plus möglichem Geschwisterbonus (75 €, halb bei Plus) plus Mehrlingszuschlag, kann es ohne Einkommen vor der Geburt
     // entstanden sein: vorsichtig kein Freibetrag. Bis 24.11.2026: immer 300 € über dem Mindestbetrag (Geschwisterbonus und Plus nicht beachtet).
     const egVorN = blank(inp.egVor) ? null : num(inp.egVor);
-    // Geschwisterbonus (§ 2a Abs. 1 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, Abruf 22.12.2026): auch mit einem Geschwisterkind unter 14
-    // (bei Behinderung auch 14), nicht nur unter 6. Kinder 6–13 = alle ohne „unter 6“ und „ab 14“ (ohne Altersangabe: möglich). Fable-Prüfung Paket 5, A10, Test [p5-egbonus]
-    const egBonusMoegl = inp.baby === 'da' && (kidsU6 > egMehr || kids - kidsU6 - kids14 > 0);
+    // Geschwisterbonus (§ 2a Abs. 1 und 3 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, Abruf 22.12.2026): zwei Kinder unter 3 oder drei unter 6;
+    // für ein Kind mit Behinderung gilt die Altersgrenze 14. Ein Kind von 6–13 zählt also nur mit Behinderung (bhPerson „minder“) oder wenn das Alter
+    // der Kinder nicht angegeben ist (vorsichtig: Bonus möglich). Fable-Prüfung Paket 5, A10, mit Korrektur des Opus-Prüfers (PR #423), Test [p5-egbonus]
+    const egBonusMoegl = inp.baby === 'da' && (kidsU6 > egMehr || (kids - kidsU6 - kids14 > 0 && (!inp.kidsAlter || inp.bhPerson === 'minder')));
     const egPlusMax = (R.eg.max / 2) * (1 + R.eg.bonus) + (R.eg.mehrling / 2) * (egMehr - 1);
     const egArtVon = (p) => (inp['egArt' + p] === 'basis' || inp['egArt' + p] === 'plus' ? inp['egArt' + p] : '');
     const egFrei = (b, p) => {
@@ -2837,9 +2836,6 @@ const Rules = (function () {
     // Selbstständige: Krankengeld nur mit Wahlerklärung oder Wahltarif der Krankenkasse (§ 44 Abs. 2 Nr. 2, § 53 Abs. 6 SGB V)
     if (h.selbst) return mk(id, 'vielleicht', 'vielleicht', [['krank.selbst'], ['krank.78']]);
     // Minijob (bis zur Minijob-Grenze): nicht krankenversichert über die Arbeit, daher kein Krankengeld (§ 7 SGB V, § 44 SGB V)
-    // Lohn über der Grenze 2025 und bis zur Grenze 2026: war 2025 versichert. Krankengeld bis 78 Wochen, darum bis Mitte 2027 „möglich“ (Fable-Prüfung
-    // Paket 5, B1, Test [p5-krank25])
-    if (h.lohnVorher > R.minijob2025 && h.lohnVorher <= R.minijob && h.heute < 2027.5) return mk(id, 'vielleicht', 'vielleicht', [['krank.minijob25', { alt: eur(R.minijob2025) }], ['krank.78']]);
     if (h.lohnVorher > 0 && h.lohnVorher <= R.minijob) return mk(id, 'nein', 'vorausFehlt', [['krank.minijob', { mini: eur(h.minijob) }]]);
     const zwischen = h.lohnVorher > 0 && h.lohnVorher <= h.minijob; // siehe miniUebergang
     const tx = (zwischen ? [miniUebergang(h)] : []).concat([[h.krankWochen === 'unter6' ? 'krank.lfz' : 'krank.ja']]);

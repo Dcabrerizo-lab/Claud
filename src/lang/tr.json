@@ -886,7 +886,6 @@
   "t.kgBeh.hoch": "Kendi geliri temel muafiyetin (yılda {gfb}) ve götürü indirimin açıkça üzerinde. O zaman kişi genellikle kendini geçindirebilir, Kindergeld pek olası değil.",
   "t.ggeld.gemischt": "Bir kişi yasal emeklilik yaşına ulaştıysa veya kalıcı olarak tamamen çalışamıyorsa, onun için Sozialamt yetkilidir (Grundsicherung). Diğer kişi çalışabiliyorsa Jobcenter'a bağlıdır; hanedeki çocuklar da öyle (gemischte Bedarfsgemeinschaft – karma ihtiyaç birliği). Tam çalışamama durumu kalıcı değilse bu kişi de Jobcenter'a bağlı olabilir. İkisini de kontrol ettir.",
   "t.krank.minijob": "Minijob (ayda {mini}'ya kadar) işten sağlık sigortası sağlamaz. Krankengeld yoktur.",
-  "t.krank.minijob25": "Aralık 2025'e kadar Minijob sınırı {alt} idi. Daha yüksek bir ücret o zaman işten sağlık sigortalıydı. 2025'ten beri hasta olan kişi bundan Krankengeld alabilir.",
   "t.mini.uebergang": "Minijob sınırı: Aralık 2026'ya kadar ayda {alt}, Ocak 2027'den itibaren ayda {mini}. Ücretin alındığı dönemin sınırı geçerlidir.",
   "t.alg1.minijob": "Minijob (ayda {mini}'ya kadar) işsizlik sigortalı değildir ve işsizlik parası için sayılmaz. Daha yüksek ücretli önceki işler sayılabilir.",
   "alt.hinweis": "Dikkat: Bu sürümün kuralları {stand} tarihlidir. 2027 için değişikliklerin yalnızca bir kısmı eklendi. Tutarları yetkili kurumda kontrol et. Lütfen uygulamayı güncelle.",
