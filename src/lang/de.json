@@ -891,7 +891,7 @@
   "alt.hinweis": "Achtung: Die Regeln dieser Version haben den Stand {stand}. Für 2027 ist nur ein Teil der Änderungen eingearbeitet. Prüfe Beträge bei der zuständigen Stelle. Bitte die App aktualisieren.",
   "cb.teilhabe": "Bekommt wegen der Behinderung Hilfe für Schule, Ausbildung oder Berufsvorbereitung (z. B. Berufsbildungswerk, Schulbegleitung). Nicht: Werkstatt.",
   "bhWeitere.label": "Weitere Personen im Haushalt mit Schwerbehinderung",
-  "bhWeitere.hint": "Nur wer GdB 100 hat, oder GdB ab 50 und einen Pflegegrad. Wichtig für Wohngeld und Wohnberechtigungsschein.",
+  "bhWeitere.hint": "Bis Ende 2026: GdB 100, oder GdB ab 50 und ein Pflegegrad. Ab 2027 beim Wohngeld: GdB 100 oder Pflegegrad 3 bis 5. Wichtig für Wohngeld und Wohnberechtigungsschein. Für den Wohnberechtigungsschein gilt weiter: GdB 100, oder GdB ab 50 und ein Pflegegrad.",
   "bhWeitere.0": "Keine",
   "t.mehr.teilhabe": "Darin ist ein Mehrbedarf von {betrag} enthalten: 35 % des Regelsatzes, weil die Person wegen der Behinderung Hilfe für Schule, Ausbildung oder Arbeit bekommt.",
   "t.ggeld.mehrBeh": "Für ein Kind mit Behinderung ab 15 Jahren kann ein Mehrbedarf dazukommen (35 % bei Hilfe für Schule oder Ausbildung, 17 % bei Merkzeichen G). Sag das beim Antrag.",

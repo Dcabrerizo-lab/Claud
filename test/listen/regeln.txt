@@ -128,3 +128,4 @@ node test/test-kette-tresor-schutz.js
 node test/test-kette-klient-modul.js
 node test/test-kette-fristen-modul.js
 node test/test-kette-weitergabe-modul.js
+node test/test-p5-fable.js

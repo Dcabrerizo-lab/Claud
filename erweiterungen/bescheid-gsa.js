@@ -64,7 +64,7 @@ const BescheidGSA = (function () {
       // brutto (Broschüre Rentenversicherung „Die Grundsicherung“ 5/2026, S. 18). Ohne Brutto aus dem Netto (kann zu klein sein, Hinweis in grenzen).
       const brutto = Math.max(rente, z(p.renteBrutto));
       const fG = p.grundrente33 ? Math.min(rente, freiGrundrente(brutto, R)) : 0, fV = freiVorsorge(zus, R), fA = p.wfbm ? werkstatt(lohn) : freiArbeit(lohn, R, lohnB), fAN = p.wfbm ? fA : freiArbeit(lohn, R);
-      if (p.wfbm) { const ohne = Math.max(0, lohn - R.wfbm.afoeg); afoeg += lohn - fA - (ohne - werkstatt(ohne)); }
+      if (p.wfbm) { const ohne = Math.max(0, lohn - (lohn <= R.wfbm.afoegBis ? R.wfbm.afoeg : 0)); /* § 59 SGB IX: genau 351 € kann bis 52 € enthalten (Toleranz), Test [p5-wfbm] */ afoeg += lohn - fA - (ohne - werkstatt(ohne)); }
       const anr = Math.max(0, rente - fG + zus - fV + lohn - fA + sonst - vers);
       einkommen += anr; einkommenN += Math.max(0, rente - fG + zus - fV + lohn - fAN + sonst - vers);
       teile.push({ freiGrundrente: c2(fG), freiVorsorge: c2(fV), freiArbeit: c2(fA), freiArbeitNetto: c2(fAN), versicherungen: c2(vers), anrechenbar: c2(anr) });

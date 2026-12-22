@@ -891,7 +891,7 @@
   "alt.hinweis": "Attention : les règles de cette version sont à jour au {stand}. Seule une partie des changements pour 2027 a été intégrée. Vérifie les montants auprès du service compétent. Mets l'appli à jour.",
   "cb.teilhabe": "Reçoit, à cause du handicap, une aide pour l'école, la formation ou la préparation à un métier (p. ex. Berufsbildungswerk, accompagnement scolaire). Pas : atelier (Werkstatt).",
   "bhWeitere.label": "Autres personnes du foyer gravement handicapées",
-  "bhWeitere.hint": "Uniquement les personnes avec un GdB de 100, ou un GdB d'au moins 50 et un degré de dépendance (Pflegegrad). Important pour l'aide au logement (Wohngeld) et le certificat d'accès au logement social (Wohnberechtigungsschein).",
+  "bhWeitere.hint": "Jusqu’à fin 2026 : GdB de 100, ou GdB d’au moins 50 et un degré de dépendance (Pflegegrad). À partir de 2027 pour le Wohngeld : GdB de 100 ou Pflegegrad 3 à 5. Important pour l’aide au logement (Wohngeld) et le certificat d’accès au logement social (Wohnberechtigungsschein). Pour le Wohnberechtigungsschein, la règle reste : GdB de 100, ou GdB d’au moins 50 et un Pflegegrad.",
   "bhWeitere.0": "Aucune",
   "t.mehr.teilhabe": "Ce montant comprend un besoin supplémentaire (Mehrbedarf) de {betrag} : 35 % du montant forfaitaire (Regelsatz), parce que la personne reçoit, à cause de son handicap, une aide pour l'école, la formation ou le travail.",
   "t.ggeld.mehrBeh": "Pour un enfant handicapé de 15 ans ou plus, un besoin supplémentaire (Mehrbedarf) peut s'ajouter (35 % en cas d'aide pour l'école ou la formation, 17 % avec la mention, Merkzeichen, G). Dis-le dans ta demande.",

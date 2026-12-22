@@ -64,7 +64,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
         : ['wie sie damit umgeht, muss sie dir selbst erklären. Frag sie danach.', 'Deine Angaben verlassen dein Gerät nur, wenn du sie selbst weitergibst oder teilst. Ausnahme: Soweit das Betriebssystem es zulässt, kann eine Sicherung oder ein Umzug des Geräts sie mitnehmen; ohne den Geräteschlüssel bleiben sie dort unlesbar (siehe „Verschlüsselung“). Wir erhalten sie nie.', 'nur mit ihrem Einverständnis oder wenn du sie rechtlich vertrittst.'];
       const fehlt = soll.filter((s) => !t.includes(s));
       ok(`[recht-datenschutz] ${ort || '.'}/${d}: neue Sätze (Beratungsstelle, Weitergabe, Vertretung)`, !fehlt.length, fehlt);
-      ok(`[recht-datenschutz] ${ort || '.'}/${d}: alte Sätze weg, Stand 13. Dezember 2026`, !/sagt sie (dir|Ihnen)\.|nicht verlassen, erhalten wir sie nie/.test(t) && t.includes('Stand: 13. Dezember 2026'));
+      ok(`[recht-datenschutz] ${ort || '.'}/${d}: alte Sätze weg, Stand 21. Dezember 2026`, !/sagt sie (dir|Ihnen)\.|nicht verlassen, erhalten wir sie nie/.test(t) && t.includes('Stand: 21. Dezember 2026'));
       if (sie) ok(`[recht-datenschutz] ${ort || '.'}/${d}: Pflege ohne Beratungsmodus`, !/Beratungsmodus/.test(t));
     }
   }

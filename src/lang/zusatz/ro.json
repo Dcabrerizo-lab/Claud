@@ -359,6 +359,7 @@
   "pb.ug.einkwg": "Venitul persoanei {n}: în verificare nu apare nimic. Dacă există, introdu-l pe un rând separat",
   "pb.frage.kind": "Pensia de întreținere sau salariul, împreună cu alocația pentru copii (Kindergeld), ajung deja pentru un copil? Atunci Jobcenter nu include acest copil. Necesarul de bază și chiria din decizie sunt atunci mai mici pe bună dreptate. Un centru de consiliere poate verifica.",
   "pb.frage.eigentum": "Conform verificării, locuința este proprietatea ta. Autoritatea recunoaște de obicei doar o parte din costuri, iar rambursarea creditului de obicei nu. SoLo nu recalculează acest lucru. Un centru de consiliere poate verifica.",
+  "pb.frage.eigentumwg": "Conform verificării, locuința este proprietatea ta. Pentru Wohngeld se aplică în acest caz un calcul separat (Lastenzuschuss). SoLo nu recalculează acest lucru. Un centru de consiliere poate verifica.",
   "pb.frage.kopf": "Mai locuiesc și alte persoane în locuință? Atunci autoritatea împarte adesea costurile locuinței sau ia în calcul și aceste persoane. SoLo nu recalculează acest lucru. Un centru de consiliere poate verifica.",
   "pb.frage.heim": "Locuiești într-un cămin (Wohnheim) sau cu un partener? Atunci acest necesar de bază mai mic este corect. Altfel, cere unui centru de consiliere să verifice.",
   "pb.frage.mehrbedarf": "Apare în decizie o sumă la „Mehrbedarf” (necesar suplimentar)? Atunci trebuie introdusă mai sus. După aceea SoLo compară mai exact. Dacă suma lipsește din decizie, poate ajuta un centru de consiliere.",
@@ -369,6 +370,7 @@
   "pb.keine.teil": "Pentru sumele introduse, decizia nu se abate de la calculul general. Nu toate sumele au fost verificate.",
   "pb.aufr": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună (de exemplu pentru un împrumut sau o restituire). Ea reduce plata, nu dreptul. SoLo compară suma dinainte de compensare. Dacă compensarea este corectă poate verifica un serviciu de consiliere.",
   "pb.zeitraum": "Aprobat doar pentru perioada {von} – {bis}. Pentru perioada următoare este de regulă necesară o cerere nouă.",
+  "pb.zeitraumSa": "Aprobat doar pentru perioada {von} – {bis}. Pentru perioada următoare, oficiul de asistență socială (Sozialamt) decide din nou. Adesea trimite pentru asta un formular. Cel mai bine întrebați din timp, înainte de sfârșit.",
   "pb.ug.okNote": "Introdus personal sau clarificat cu un serviciu de consiliere: {liste}.",
   "pb.mind": "cel puțin {wert}",
   "pb.hoechst": "cel mult {wert}",
@@ -378,6 +380,6 @@
   "pb.aufr.hoch": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este mai mult decât de obicei (de regulă cel mult 30 % din nevoia standard). Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare.",
   "pb.frage.netz": "Diferența corespunde unei sume din decizie (de exemplu o reținere sau o plată către alții). Trebuie verificat.",
   "pb.direkt": "O parte ({wert}) merge direct la alții, de exemplu la proprietar. În cont ajunge mai puțin.",
-  "pb.aufr.hochSa": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este o sumă mare. Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare.",
+  "pb.aufr.hochSa": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este mai mult decât de obicei (la oficiul de asistență socială (Sozialamt) de regulă cel mult 30 % din nivelul de necesar standard 1). Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare.",
   "pb.defekt": "Datele salvate pentru această scrisoare nu au putut fi citite. O copie a fost păstrată. Valorile trebuie introduse din nou sau scrisoarea trebuie citită încă o dată."
 }

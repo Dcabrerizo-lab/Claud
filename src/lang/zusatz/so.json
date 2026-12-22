@@ -359,6 +359,7 @@
   "pb.ug.einkwg": "Dakhliga qofka {n}: hubinta waxba kagama qorna. Haddii uu jiro, fadlan ku geli saf gaar ah",
   "pb.frage.kind": "Masruufka ama mushaharka iyo lacagta carruurta (Kindergeld) ma ku filan yihiin baahida ilmo? Markaas Jobcenter ilmahaas kuma daro xisaabta. Baahida aasaasiga ah iyo kirada go'aanka ku jira si sax ah ayay uga yar yihiin. Xarun la-talin ayaa hubin karta.",
   "pb.frage.eigentum": "Sida hubinta ku qoran, guriga adigaa iska leh. Xafiisku badanaa wuxuu aqbalaa qayb ka mid ah kharashka, dib-u-bixinta deyntana badanaa ma aqbalo. SoLo taas ma xisaabiyo. Xarun la-talin ayaa hubin karta.",
+  "pb.frage.eigentumwg": "Sida hubinta ku qoran, guriga adigaa iska leh. Wohngeld-ka waxaa loogu sameeyaa xisaab gaar ah (Lastenzuschuss). SoLo taas ma xisaabiyo. Xarun la-talin ayaa hubin karta.",
   "pb.frage.kopf": "Dad kale ma ku nool yihiin guriga? Markaas xafiisku badanaa wuu qaybiyaa kharashka guriga ama dadkaas ayuu xisaabta ku daraa. SoLo taas ma xisaabiyo. Xarun la-talin ayaa hubin karta.",
   "pb.frage.heim": "Ma waxaad ku nooshahay hoy (Wohnheim) ama lammaane? Markaas baahidan aasaasiga ah ee yar waa sax. Haddii kale, xarun la-talin ha hubiso.",
   "pb.frage.mehrbedarf": "Go'aanka ma ku qoran tahay lacag hoos timaada “Mehrbedarf” (baahi dheeraad ah)? Markaas waa in kor lagu qoraa. Kadib SoLo si sax ah ayuu u barbar dhigaa. Haddii lacagtu ka maqan tahay go'aanka, xarun la-talin ayaa caawin karta.",
@@ -369,6 +370,7 @@
   "pb.keine.teil": "Lacagaha la qoray, go'aanku kama duwana xisaabta guud. Lacagaha oo dhan lama hubin.",
   "pb.aufr": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii (tusaale ahaan deyn ama lacag dib loo celinayo). Waxay yaraysaa lacagta la bixiyo, ma aha xuquuqda. SoLo wuxuu is barbardhigaa lacagta ka hor isu-dheellitirka. Xarun la-talin ayaa hubin karta in isu-dheellitirku sax yahay.",
   "pb.zeitraum": "Waxaa la oggolaaday oo keliya muddada {von} ilaa {bis}. Wakhtiga ka dambeeya inta badan codsi cusub ayaa loo baahan yahay.",
+  "pb.zeitraumSa": "Waxaa la oggolaaday oo keliya muddada {von} ilaa {bis}. Wakhtiga ka dambeeya, xafiiska arrimaha bulshadu (Sozialamt) mar kale ayuu go'aan gaaraa, badanaana foom ayuu u soo diraa. Waxa fiican in la weydiiyo wakhti ku filan ka hor dhammaadka.",
   "pb.ug.okNote": "Adigu qortay ama la caddeeyay la-talin: {liste}.",
   "pb.mind": "ugu yaraan {wert}",
   "pb.hoechst": "ugu badnaan {wert}",
@@ -378,6 +380,6 @@
   "pb.aufr.hoch": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi way ka badan tahay caadiga (inta badan ugu badnaan 30 % baahida aasaasiga ah). Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka.",
   "pb.frage.netz": "Farqigu wuxuu la mid yahay lacag ku jirta go'aanka (tusaale ahaan jarid ama lacag dad kale la siiyo). Fadlan la hubi.",
   "pb.direkt": "Qayb ({wert}) ayaa si toos ah u aada dad kale, tusaale ahaan milkiilaha guriga. Akoonka waxaa soo gala wax ka yar.",
-  "pb.aufr.hochSa": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi waa lacag badan. Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka.",
+  "pb.aufr.hochSa": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi waa ka badan tahay caadiga (xafiiska arrimaha bulshada (Sozialamt) badanaa ugu badnaan 30 % heerka baahida aasaasiga ah 1). Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka.",
   "pb.defekt": "Xogta la kaydiyay ee warqaddan lama akhrin karin. Nuqul ayaa la kaydiyay. Fadlan qiimayaasha mar kale geli ama warqadda mar kale akhri."
 }

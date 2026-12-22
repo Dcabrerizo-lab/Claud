@@ -891,7 +891,7 @@
   "alt.hinweis": "Dikkat: Bu sürümün kuralları {stand} tarihlidir. 2027 için değişikliklerin yalnızca bir kısmı eklendi. Tutarları yetkili kurumda kontrol et. Lütfen uygulamayı güncelle.",
   "cb.teilhabe": "Engeli nedeniyle okul, meslek eğitimi veya mesleğe hazırlık için yardım alıyor (ör. Berufsbildungswerk, okul refakatçisi). Değil: atölye.",
   "bhWeitere.label": "Hanede ağır engelli başka kişiler",
-  "bhWeitere.hint": "Sadece GdB 100 olanlar veya GdB 50'den itibaren ve bakım derecesi olanlar. Wohngeld ve Wohnberechtigungsschein için önemli.",
+  "bhWeitere.hint": "2026 sonuna kadar: GdB 100 veya GdB 50'den itibaren ve bir bakım derecesi. 2027'den itibaren Wohngeld'de: GdB 100 veya bakım derecesi 3 ile 5 arası. Wohngeld ve Wohnberechtigungsschein için önemli. Wohnberechtigungsschein için eskisi gibi geçerli: GdB 100 veya GdB 50'den itibaren ve bir bakım derecesi.",
   "bhWeitere.0": "Yok",
   "t.mehr.teilhabe": "Buna {betrag} ek ihtiyaç dahildir: kişi engeli nedeniyle okul, eğitim veya iş için yardım aldığından standart tutarın %35'i.",
   "t.ggeld.mehrBeh": "15 yaşından itibaren engelli bir çocuk için ek ihtiyaç eklenebilir (okul veya eğitim yardımında %35, G işaretinde %17). Başvuruda söyle.",

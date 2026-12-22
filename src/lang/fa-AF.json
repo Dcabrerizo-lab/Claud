@@ -891,7 +891,7 @@
   "alt.hinweis": "توجه: قواعد این نسخه مطابق تاریخ {stand} است. برای 2027 فقط بخشی از تغییرات درج شده است. مبالغ را نزد اداره مسئول بررسی کنید. لطفاً اپ را به‌روز کنید.",
   "cb.teilhabe": "به دلیل معلولیت برای مکتب، آموزش مسلکی یا آمادگی برای مسلک کمک می‌گیرد (مثلاً Berufsbildungswerk، Schulbegleitung). نه: کارگاه (Werkstatt).",
   "bhWeitere.label": "اشخاص دیگر در خانوار با معلولیت شدید",
-  "bhWeitere.hint": "فقط کسی که GdB 100 دارد، یا GdB از 50 به بالا و یک Pflegegrad. برای Wohngeld و Wohnberechtigungsschein مهم است.",
+  "bhWeitere.hint": "تا ختم ۲۰۲۶: GdB 100، یا GdB از 50 به بالا و یک Pflegegrad. از ۲۰۲۷ برای Wohngeld: GdB 100 یا Pflegegrad 3 تا 5. برای Wohngeld و Wohnberechtigungsschein مهم است. برای Wohnberechtigungsschein مثل قبل: GdB 100، یا GdB از 50 به بالا و یک Pflegegrad.",
   "bhWeitere.0": "هیچ",
   "t.mehr.teilhabe": "در این مبلغ یک نیاز اضافی (Mehrbedarf) به اندازه {betrag} شامل است: 35 % مبلغ معیاری (Regelsatz)، چون شخص به دلیل معلولیت برای مکتب، آموزش مسلکی یا کار کمک می‌گیرد.",
   "t.ggeld.mehrBeh": "برای طفل دارای معلولیت از 15 سالگی به بالا، ممکن است یک نیاز اضافی (Mehrbedarf) اضافه شود (35 % در صورت کمک برای مکتب یا آموزش مسلکی، 17 % با Merkzeichen G). این را در درخواست بگویید.",

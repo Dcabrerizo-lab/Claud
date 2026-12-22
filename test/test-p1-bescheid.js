@@ -209,7 +209,7 @@ async function lauf() {
       ck(`[p1-aufr] ${profi ? 'Profi' : 'privat'} hohe Aufrechnung, Auszahlung von Hand eingetragen → nie ein Grund, nie „zu wenig“`, !a.gruende().length && !/zu wenig|weicht dein/.test(a.erg()), [a.erg().slice(0, 300), a.gruende()]); a.s.w.close();
     }
     const sa = await app({ gebJahr: 1950, miete: 500, heizkosten: 100, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 700 }, 'ga', SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Regelbedarf 563,00\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf 1.163,00\nanzurechnendes Einkommen 700,00\nAufrechnung -200,00\nAuszahlungsbetrag 263,00\n', {});
-    ck('[p1-aufr] Sozialamt: Hinweis zur hohen Aufrechnung ohne 30-%-Grenze', /Aufrechnung von 200,00 € im Monat\. Das ist ein hoher Betrag/.test(sa.erg()) && !/30 %/.test(sa.erg()), sa.erg().slice(0, 300)); sa.s.w.close();
+    ck('[p1-aufr] Sozialamt: Hinweis zur hohen Aufrechnung mit Grenze § 26 Abs. 2 SGB XII (Fable-Prüfung Paket 5, A3)', /Aufrechnung von 200,00 € im Monat\. Das ist mehr als üblich \(beim Sozialamt meist höchstens 30 % der Regelbedarfsstufe 1\)/.test(sa.erg()), sa.erg().slice(0, 300)); sa.s.w.close();
     // Sicherheitsnetz: Schreibweisen, die kein Muster kennt – der Fehlbetrag entspricht einer Zeile im Brief → nie ein Grund
     const UNBEKANNT = [['Pfändung', 120], ['Erstattungsanspruch Krankenkasse', 75], ['Abschlag Abfall direkt', 40], ['Abtretung an Inkasso', 90], ['Weiterleitung Kita-Beitrag', 35], ['Vorschuss-Verrechnung', 60], ['abgeführt an Beitragsservice', 18.36], ['Unterhaltspfändung', 150]];
     for (const profi of [false, true]) {

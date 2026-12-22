@@ -273,6 +273,7 @@
   "pb.ug.einkwg": "Einkommen von Person {n}: Im Check steht dazu nichts. Gibt es Einkommen? Dann bitte als eigene Zeile eintragen",
   "pb.frage.kind": "Hat ein Kind genug eigenes Geld? Zum Beispiel aus Unterhalt oder Lohn, zusammen mit dem Kindergeld? Dann rechnet das Jobcenter dieses Kind nicht mit. Dann ist der Betrag im Bescheid zu Recht niedriger. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.eigentum": "Im Check steht: Die Wohnung oder das Haus gehört dir. Das Amt zahlt dann meist nur einen Teil der Kosten. Die Tilgung vom Kredit zahlt es meist nicht. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
+  "pb.frage.eigentumwg": "Im Check steht: Die Wohnung oder das Haus gehört dir. Beim Wohngeld gibt es dafür eine eigene Rechnung (Lastenzuschuss). Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.kopf": "Wohnen noch andere Personen in der Wohnung? Dann teilt das Amt die Wohnkosten oft auf. Oder es zählt diese Personen mit. Das rechnet SoLo nicht nach. Eine Beratungsstelle kann es prüfen.",
   "pb.frage.heim": "Wohnst du in einem Wohnheim? Oder mit einem Partner? Dann ist der niedrigere Regelbedarf richtig. Sonst lass es von einer Beratungsstelle prüfen.",
   "pb.frage.mehrbedarf": "Steht im Bescheid ein Betrag bei „Mehrbedarf“? Dann bitte oben eintragen. Danach vergleicht SoLo genauer. Der Betrag fehlt im Bescheid? Dann hilft eine Beratungsstelle.",
@@ -283,6 +284,7 @@
   "pb.keine.teil": "Die eingetragenen Beträge passen zur allgemeinen Rechnung. Aber nicht alle Beträge sind geprüft.",
   "pb.aufr": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist zum Beispiel Geld für ein Darlehen oder eine Rückforderung. Dann kommt weniger Geld aufs Konto. Der Anspruch bleibt gleich. SoLo vergleicht den Betrag vor der Aufrechnung. Ist die Aufrechnung richtig? Das kann eine Beratungsstelle prüfen.",
   "pb.zeitraum": "Das Geld gibt es nur vom {von} bis {bis}. Danach braucht es meistens einen neuen Antrag.",
+  "pb.zeitraumSa": "Das Geld gibt es nur vom {von} bis {bis}. Danach entscheidet das Sozialamt neu. Oft kommt dazu ein Formular. Am besten vor dem Ende beim Sozialamt fragen.",
   "pb.ug.okNote": "Selbst eingetragen oder mit einer Beratung geklärt: {liste}.",
   "pb.mind": "mindestens {wert}",
   "pb.hoechst": "höchstens {wert}",
@@ -292,6 +294,6 @@
   "pb.aufr.hoch": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist mehr als sonst. Meistens sind es höchstens 30 % vom Regelbedarf. Bitte mit einer Beratung prüfen. Oben den Zahlbetrag vor der Aufrechnung eintragen.",
   "pb.frage.netz": "Der Unterschied ist so groß wie ein Betrag im Bescheid. Das kann ein Abzug sein. Oder Geld, das an andere geht. Bitte prüfen.",
   "pb.direkt": "Ein Teil ({wert}) geht direkt an andere. Zum Beispiel an den Vermieter. Auf dem Konto kommt weniger an.",
-  "pb.aufr.hochSa": "Im Bescheid steht eine Aufrechnung: {wert} im Monat. Das ist viel. Bitte mit einer Beratung prüfen. Oben den Zahlbetrag vor der Aufrechnung eintragen.",
+  "pb.aufr.hochSa": "Im Bescheid steht: Das Amt zieht {wert} im Monat ab (Aufrechnung). Das ist mehr als üblich. Beim Sozialamt sind es meist höchstens 30 % vom Regelsatz für eine Person. Bitte bei einer Beratung fragen. Oben den Betrag vor dem Abzug eintragen.",
   "pb.defekt": "Die App konnte die Eingaben zu diesem Brief nicht lesen. Eine Kopie ist gesichert. Bitte die Werte neu eintragen. Oder den Brief noch einmal einlesen."
 }

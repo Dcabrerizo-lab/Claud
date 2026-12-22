@@ -713,6 +713,7 @@
   "pp.hk.unsicherOhne": "Nu s-a citit sigur. Uitați-vă în scrisoare și introduceți singur valoarea.",
   "pb.frage.ausb2b": "Depinde: aveți sub 25 de ani și mergeți la școală, studiați sau faceți o formare profesională? Atunci o parte mai mare din salariu rămâne scutită, cu condiția ca formarea să fie eligibilă pentru sprijin.",
   "pb.frage.eigentum": "Conform verificării, locuința este proprietatea dumneavoastră. Autoritatea recunoaște de obicei doar o parte din costuri, iar rambursarea creditului de obicei nu. SoLo nu recalculează acest lucru. Un centru de consiliere poate verifica.",
+  "pb.frage.eigentumwg": "Conform verificării, locuința este proprietatea dumneavoastră. Pentru Wohngeld se aplică în acest caz un calcul separat (Lastenzuschuss). SoLo nu recalculează acest lucru. Un centru de consiliere poate verifica.",
   "pb.frage.heim": "Locuiți într-un cămin (Wohnheim) sau cu un partener? Atunci acest necesar de bază mai mic este corect. Altfel, cereți unui centru de consiliere să verifice.",
   "pb.ug.unt": "Pensie de întreținere sau avans de întreținere (Unterhaltsvorschuss) pentru copii din checkul dumneavoastră ({wert} pe lună), vă rugăm {wo}",
   "pb.ug.waisen": "Pensie de urmaș a copiilor din checkul dumneavoastră ({wert} pe lună), vă rugăm {wo}",

@@ -702,6 +702,7 @@
   "pp.hk.unsicherOhne": "Lecture incertaine. Regardez dans la lettre et saisissez la valeur vous-même.",
   "pb.frage.ausb2b": "Cela dépend : avez-vous moins de 25 ans et allez-vous à l'école, faites-vous des études ou une formation ? Alors une plus grande partie du salaire reste exonérée, à condition que la formation soit éligible à une aide.",
   "pb.frage.eigentum": "D’après le test, votre logement vous appartient. L’administration ne reconnaît en général qu’une partie des frais, et en général pas le remboursement du crédit. SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
+  "pb.frage.eigentumwg": "D’après le test, votre logement vous appartient. Pour le Wohngeld, un calcul particulier s’applique (Lastenzuschuss). SoLo ne recalcule pas cela. Un centre de conseil peut le vérifier.",
   "pb.frage.heim": "Vivez-vous dans un foyer (Wohnheim) ou avec un partenaire ? Alors ce besoin de base plus bas est correct. Sinon, faites-le vérifier par un centre de conseil.",
   "pb.ug.unt": "Pension alimentaire ou avance sur pension (Unterhaltsvorschuss) des enfants issue de votre check ({wert} par mois), merci de {wo}",
   "pb.ug.waisen": "Pension d'orphelin des enfants issue de votre check ({wert} par mois), merci de {wo}",

@@ -162,9 +162,12 @@ const Rules = (function () {
     elterngeldFrei: 300,
     // Werkstatt für behinderte Menschen (WfbM) und Grundsicherung nach dem SGB XII:
     // § 82 Abs. 3 Satz 2 SGB XII: vom Werkstattlohn bleiben ein Achtel der Regelbedarfsstufe 1 und die Hälfte des Rests frei;
-    // § 82 Abs. 2 Nr. 5 SGB XII i. V. m. § 59 SGB IX: Arbeitsförderungsgeld (52 €) zählt nicht; § 82 Abs. 3 Satz 1: sonst 30 % frei,
+    // § 59 Abs. 2 SGB IX (https://www.gesetze-im-internet.de/sgb_9_2018/__59.html, Abruf 22.12.2026): Arbeitsförderungsgeld zählt nicht als Einkommen.
+    // Es ist 52 €, solange Lohn und Arbeitsförderungsgeld zusammen 351 € nicht übersteigen, sonst die Differenz zu 351 € (§ 59 Abs. 1). Gefragt wird der
+    // ausgezahlte Betrag (mit Arbeitsförderungsgeld): unter 351 € sind es 52 €, ab 351 € vorsichtig 0 € (Fable-Prüfung Paket 5, A7, Test [p5-wfbm]).
+    // Bis 22.12.2026 zog SoLo immer 52 € ab (bei Werkstattlohn über 351 € Grundsicherung bis 52 € zu hoch). § 82 Abs. 3 Satz 1 SGB XII: sonst 30 % frei,
     // höchstens 50 % der Regelbedarfsstufe 1. Regelbedarfsstufe 1 auch bei den Eltern, Stufe 2 in einer besonderen Wohnform (Anlage zu § 28).
-    wfbm: { afoeg: 52, achtel: 1 / 8, rest: 0.5 }, gsaArbeit: { quote: 0.3, max: 0.5 },
+    wfbm: { afoeg: 52, afoegBis: 351, achtel: 1 / 8, rest: 0.5 }, gsaArbeit: { quote: 0.3, max: 0.5 },
     // Unsichere Teile ohne feste Zahl (die App rechnet sie nicht, sondern verbreitert den Bereich „möglich“):
     // Mittagessen in der Werkstatt (§ 42b Abs. 2 SGB XII), Wohnkosten bei den Eltern ohne Mietvertrag (§ 42a Abs. 3) oder im Wohnheim (§ 42a Abs. 5)
     offen: { essen: 90, elternKdu: 300, heimKdu: 700 },
@@ -922,7 +925,10 @@ const Rules = (function () {
     // über Mindestbetrag plus möglichem Geschwisterbonus (75 €, halb bei Plus) plus Mehrlingszuschlag, kann es ohne Einkommen vor der Geburt
     // entstanden sein: vorsichtig kein Freibetrag. Bis 24.11.2026: immer 300 € über dem Mindestbetrag (Geschwisterbonus und Plus nicht beachtet).
     const egVorN = blank(inp.egVor) ? null : num(inp.egVor);
-    const egBonusMoegl = inp.baby === 'da' && kidsU6 > egMehr;
+    // Geschwisterbonus (§ 2a Abs. 1 und Abs. 2 Satz 3 BEEG, https://www.gesetze-im-internet.de/beeg/__2a.html, Abruf 22.12.2026): zwei Kinder unter 3 oder drei unter 6;
+    // für ein Kind mit Behinderung gilt die Altersgrenze 14. Ein Kind von 6–13 zählt also nur mit Behinderung (bhPerson „minder“) oder wenn das Alter
+    // der Kinder nicht angegeben ist (vorsichtig: Bonus möglich). Fable-Prüfung Paket 5, A10, mit Korrektur des Opus-Prüfers (PR #423), Test [p5-egbonus]
+    const egBonusMoegl = inp.baby === 'da' && (kidsU6 > egMehr || (kids - kidsU6 - kids14 > 0 && (!inp.kidsAlter || inp.bhPerson === 'minder')));
     const egPlusMax = (R.eg.max / 2) * (1 + R.eg.bonus) + (R.eg.mehrling / 2) * (egMehr - 1);
     const egArtVon = (p) => (inp['egArt' + p] === 'basis' || inp['egArt' + p] === 'plus' ? inp['egArt' + p] : '');
     const egFrei = (b, p) => {
@@ -2196,7 +2202,7 @@ const Rules = (function () {
       const art = x[0], b = x[1];
       const n = nettos[i];
       if (art === 'wfbm') {
-        const e = Math.max(0, n - R.wfbm.afoeg);
+        const e = Math.max(0, n - (n < R.wfbm.afoegBis ? R.wfbm.afoeg : 0));
         const frei = Math.min(e, R.wfbm.achtel * rs1 + R.wfbm.rest * Math.max(0, e - R.wfbm.achtel * rs1));
         return a + e - frei;
       }

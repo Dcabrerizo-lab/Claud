@@ -359,6 +359,7 @@
   "pb.ug.einkwg": "Dochód osoby {n}: w sprawdzeniu nic o nim nie ma. Jeśli jest, wpisz go w osobnym wierszu",
   "pb.frage.kind": "Czy alimenty lub zarobki razem z zasiłkiem na dziecko (Kindergeld) wystarczają już na potrzeby dziecka? Wtedy Jobcenter nie wlicza tego dziecka. Podstawowe potrzeby i czynsz w decyzji są wtedy słusznie niższe. Może to sprawdzić poradnia.",
   "pb.frage.eigentum": "Według sprawdzenia mieszkasz we własnym mieszkaniu lub domu. Urząd uznaje zwykle tylko część kosztów, a spłaty kredytu zwykle nie. SoLo tego nie przelicza. Może to sprawdzić poradnia.",
+  "pb.frage.eigentumwg": "Według sprawdzenia mieszkasz we własnym mieszkaniu lub domu. Przy Wohngeld obowiązuje wtedy osobne wyliczenie (Lastenzuschuss). SoLo tego nie przelicza. Może to sprawdzić poradnia.",
   "pb.frage.kopf": "Czy w mieszkaniu mieszkają też inne osoby? Wtedy urząd często dzieli koszty mieszkania albo wlicza te osoby. SoLo tego nie przelicza. Może to sprawdzić poradnia.",
   "pb.frage.heim": "Czy mieszkasz w domu opieki lub ośrodku (Wohnheim) albo z partnerem? Wtedy ta niższa kwota podstawowych potrzeb jest prawidłowa. W innym razie poproś poradnię o sprawdzenie.",
   "pb.frage.mehrbedarf": "Czy w decyzji jest kwota przy „Mehrbedarf” (dodatkowe potrzeby)? Wtedy należy ją wpisać powyżej. Potem SoLo porówna dokładniej. Jeśli tej kwoty brakuje w decyzji, może pomóc poradnia.",
@@ -369,6 +370,7 @@
   "pb.keine.teil": "Przy wpisanych kwotach decyzja nie odbiega od ogólnego wyliczenia. Nie wszystkie kwoty zostały sprawdzone.",
   "pb.aufr": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie (np. za pożyczkę lub zwrot nadpłaty). Zmniejsza ono wypłatę, a nie prawo do świadczenia. SoLo porównuje kwotę przed potrąceniem. Czy potrącenie jest prawidłowe, może sprawdzić poradnia.",
   "pb.zeitraum": "Przyznano tylko na okres od {von} do {bis}. Na czas po tym okresie zwykle potrzebny jest nowy wniosek.",
+  "pb.zeitraumSa": "Przyznano tylko na okres od {von} do {bis}. Na czas po tym okresie urząd socjalny (Sozialamt) decyduje na nowo. Często przysyła w tym celu formularz. Najlepiej zapytać odpowiednio wcześnie przed końcem.",
   "pb.ug.okNote": "Wpisane samodzielnie lub wyjaśnione z poradnią: {liste}.",
   "pb.mind": "co najmniej {wert}",
   "pb.hoechst": "najwyżej {wert}",
@@ -378,6 +380,6 @@
   "pb.aufr.hoch": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (zwykle najwyżej 30 % stawki podstawowej). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
   "pb.frage.netz": "Różnica odpowiada kwocie w decyzji (np. potrąceniu lub płatności na rzecz innych). Warto to sprawdzić.",
   "pb.direkt": "Część ({wert}) trafia bezpośrednio do innych, np. do wynajmującego. Na konto wpływa mniej.",
-  "pb.aufr.hochSa": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To wysoka kwota. Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
+  "pb.aufr.hochSa": "W decyzji jest potrącenie (Aufrechnung) w wysokości {wert} miesięcznie. To więcej niż zwykle (w urzędzie socjalnym (Sozialamt) zwykle najwyżej 30 % stawki podstawowej 1). Warto sprawdzić to z poradnią. Powyżej trzeba wpisać kwotę przed potrąceniem.",
   "pb.defekt": "Nie udało się odczytać zapisanych wpisów do tego pisma. Kopia została zachowana. Trzeba wpisać wartości ponownie albo wczytać pismo jeszcze raz."
 }
