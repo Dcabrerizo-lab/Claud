@@ -320,6 +320,20 @@ async function kaputt(was, f) { const echt = sub[was]; sub[was] = () => Promise.
     const r = await t.nochmal();
     ck('„Erneut versuchen“: Angaben nachgeschrieben, gesichert gemeldet', r === true && s.mem[ST] === '{"x":2}' && !t.ungesichert() && gesichert > 0, [r, s.mem[ST], gesichert]);
   }
+  // Vollerhebung 22.12.2026 (Lauf 51055692853): zwei Überlebende. [tresor-klartext]
+  {
+    const s = speicher(), { t, o } = await mitGesperrt(s);
+    for (const [was, id] of [['nicht gesperrt', o], ['unbekannt', 'gibtsnicht']]) { const r = await faengt(() => t.gAufheben(id, PIN)); ck('[tresor-klartext] Sperre aufheben, Vorgang ' + was + ': nur ok false, kein PIN-Versuch', JSON.stringify(r) === '{"ok":false}', r); }
+  }
+  for (const appPin of [false, true]) {
+    // Sofort sperren: mit App-PIN darf nie etwas im Klartext in den Gerätespeicher; ohne App-PIN stehen dort sofort die Angaben des jetzt offenen Vorgangs
+    const s = speicher(), { t, o, g } = await mitGesperrt(s); if (appPin) { ck('[tresor-klartext] App-PIN an', (await t.pinSetzen(P2)) !== false); await t.fertig(); }
+    await t.gOeffnen(g, PIN); await t.fertig(); const ab = s.schreib.length; ck('[tresor-klartext] sofort sperren', t.gZuJetzt() === true && t.aktiv().id === o); const gleich = s.mem[ST];
+    await t.fertig(); await t.fertig();
+    // „"wer"“ mit Anführungszeichen suchen: die drei Buchstaben allein kommen zufällig auch im verschlüsselten Text (Base64) vor
+    if (appPin) ck('[tresor-klartext] mit App-PIN: Angaben nie im Klartext geschrieben', !s.schreib.slice(ab).includes(ST) && !/"wer\\*"/.test(JSON.stringify(s.mem)), [s.schreib.slice(ab), s.mem[ST]]);
+    else ck('[tresor-klartext] ohne App-PIN: sofort die Angaben des offenen Vorgangs, nicht die des gesperrten', gleich === '{"wer":"O"}' && s.mem[ST] === '{"wer":"O"}', [gleich, s.mem[ST]]);
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[kette-tresor-schutz] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

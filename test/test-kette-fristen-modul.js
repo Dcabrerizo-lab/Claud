@@ -175,6 +175,28 @@ const wert = (f) => { try { return f(); } catch (e) { return 'Ausnahme ' + e.mes
   }
   { const s = modul({ e: [eig('A', Z)], plugin: 1, roh: { 'lotse.fristPush': '1' }, ctx: { geraetAlle: () => [] } }); await s.laufen(); ck('keine Vorgangsliste: Fristen des geöffneten werden trotzdem erinnert', s.log.plan.length === 1 && s.log.plan[0].length === 3, s.log.plan); }
   { const s = modul({ roh: { 'lotse.fristPush': 'quatsch' } }); ck('unbekannter Schalterwert: wie nie gefragt', s.FO.pushStatus() === null); const r = modul({ plugin: 1, roh: { 'lotse.fristPush': '0' } }); delete r.ctx.roh.remove; await r.laufen(); ck('Gerätespeicher ohne Löschen: kein Fehler', r.FO.pushStatus() === '0' && !r.fehl.length && wert(() => r.FO.zuruecksetzen()) === undefined, r.fehl); }
+  // ---------- Frist ersetzen (opt.ersetze, opt.danach, opt.ersetztText): Datum berichtigt → alte Frist weg, „Rückgängig“ stellt sie wieder her ----------
+  // Vollerhebung 22.12.2026, Lauf 51055684451: 14 Überlebende in diesem Block. [fri-ersetzen]
+  {
+    const start = () => [eig('Andere', tag(3), { id: 'and' }), eig('Alt', tag(5), { id: 'alt' }), eig('Dritte', tag(7), { id: 'dri' })];
+    const bau = (x, e) => { const s = modul({ e: e || start() }), auf = []; const box = s.FO.knopf(() => ({ art: 'eigen', titel: 'Neu', basis: { fest: tag(9) } }), Object.assign({ ersetze: () => 'alt', danach: (r) => auf.push(r), ersetztText: 'ERSETZT' }, x)); s.$('box').appendChild(box);
+      return { s, auf, box, titel: () => s.gespeichert().map((y) => y.titel).sort().join(), text: () => box.textContent, merken: () => s.klick(box.querySelector('.fri-merken-btn')), rueck: () => s.klick(s.knopf(box, 'fri.rueck')) }; };
+    const a = bau(); a.merken();
+    ck('[fri-ersetzen] neue Frist ersetzt genau die alte, andere bleiben', a.titel() === 'Andere,Dritte,Neu', a.titel());
+    ck('[fri-ersetzen] Meldung nennt das Ersetzen, Aufrufer erfährt die neue Frist', a.text().includes('ERSETZT') && a.auf.length === 1 && a.auf[0].s === 'neu' && a.auf[0].id === a.s.gespeichert().find((y) => y.titel === 'Neu').id, [a.text(), a.auf]);
+    a.rueck();
+    ck('[fri-ersetzen] „Rückgängig“: neue weg, alte wieder da (gleiche Kennung), Aufrufer erfährt es', a.titel() === 'Alt,Andere,Dritte' && a.auf.length === 2 && a.auf[1].s === 'da' && a.auf[1].id === 'alt' && a.s.gespeichert().some((y) => y.id === 'alt'), [a.titel(), a.auf]);
+    const b = bau({ ersetztText: undefined, danach: undefined }); b.merken(); ck('[fri-ersetzen] ohne Zusatztext und ohne Rückruf: ersetzt, kein „undefined“', b.titel() === 'Andere,Dritte,Neu' && !b.text().includes('undefined'), b.text());
+    b.rueck(); ck('[fri-ersetzen] … „Rückgängig“ ebenso', b.titel() === 'Alt,Andere,Dritte' && !b.s.fehl.length, [b.titel(), b.s.fehl]);
+    for (const [was, x] of [['keine Kennung', { ersetze: () => null }], ['kein ersetze', { ersetze: undefined }], ['unbekannte Kennung', { ersetze: () => 'weg' }], ['Abfrage scheitert', { ersetze: () => { throw new Error('x'); } }]]) {
+      const c = bau(x); c.merken(); ck('[fri-ersetzen] ' + was + ': nichts wird entfernt, kein Hinweis auf Ersetzen', c.titel() === 'Alt,Andere,Dritte,Neu' && !c.text().includes('ERSETZT') && c.auf[0].s === 'neu', [c.titel(), c.text()]);
+      c.rueck(); ck('[fri-ersetzen] ' + was + ', „Rückgängig“: nur die neue geht', c.titel() === 'Alt,Andere,Dritte' && c.auf.length === 1, [c.titel(), c.auf]);
+    }
+    const e = start(); e[1].erledigt = tag(-1); const d = bau({}, e); d.merken(); ck('[fri-ersetzen] alte Frist schon erledigt: bleibt stehen, kein Hinweis auf Ersetzen', d.titel() === 'Alt,Andere,Dritte,Neu' && !d.text().includes('ERSETZT'), [d.titel(), d.text()]);
+    // Dieselbe Frist noch einmal gemerkt: „da“, nie die eigene oder eine andere entfernen
+    const f = bau(); f.merken(); const nid = f.auf[0].id; const g = f.s.FO.knopf(() => ({ art: 'eigen', titel: 'Neu', basis: { fest: tag(9) } }), { ersetze: () => 'and', danach: (r) => f.auf.push(r) }); f.s.$('box').appendChild(g); f.s.klick(g.querySelector('.fri-merken-btn'));
+    ck('[fri-ersetzen] Frist steht schon da: nichts wird ersetzt', f.titel() === 'Andere,Dritte,Neu' && f.auf[1].s === 'da' && f.auf[1].id === nid, [f.titel(), f.auf]);
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[fristen-modul] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });
