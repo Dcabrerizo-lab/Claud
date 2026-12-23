@@ -257,6 +257,24 @@ const wert = async (p) => { try { return await p; } catch (e) { return 'Ausnahme
     const r = (() => { try { return G.zeigen(o, (z) => { z.innerHTML = '<section><details id="n1"></details></section>'; }); } catch (e) { return e.message; } })(); s.$('n1').open = false; ev(s.$('n1'), true);
     ck('ohne Nachlade-Funktion: kein Fehler', r === true && !s.fehl.length, [r, s.fehl]);
   }
+  // ---------- Haken „Eingaben aus ‚Brief prüfen‘“: nur zusammen mit Name/Anschrift und Check, sichtbar in beide Richtungen ----------
+  // Vollerhebung 22.12.2026 (Issue #427): sechs Überlebende. [kw-pruefung-haken]
+  {
+    const T = (...ids) => ids.map((id) => ({ id, ok: true, n: 0 })), auf = (teile) => { const s = seite({ teile }); s.K.oeffnen(); s.aendern(s.$('kwModus-vorgang'), true); const h = (id) => s.$('kwV-' + id); return { s, h, wahl: () => s.K.inhaltFuerWeitergabe().wahl, an: () => ['p', 'state', 'pruefung'].filter((id) => h(id) && h(id).checked).join() }; };
+    const a = auf(T('state', 'p', 'pruefung'));
+    ck('[kw-pruefung-haken] „Brief prüfen“ nicht vorgewählt', a.an() === 'p,state' && a.wahl().pruefung !== true, [a.an(), a.wahl()]);
+    for (const id of ['p', 'state']) {
+      a.s.aendern(a.h(id), false); ck('[kw-pruefung-haken] „' + id + '“ ab: bleibt ab, der andere bleibt an', a.an() === (id === 'p' ? 'state' : 'p') && a.wahl()[id] === false, [a.an(), a.wahl()]);
+      a.s.aendern(a.h('pruefung'), true); ck('[kw-pruefung-haken] „Brief prüfen“ an: beide sichtbar und wirklich an', a.an() === 'p,state,pruefung' && a.wahl().p === true && a.wahl().state === true && a.wahl().pruefung === true, [a.an(), a.wahl()]);
+      a.s.aendern(a.h(id), false); ck('[kw-pruefung-haken] „' + id + '“ wieder ab: „Brief prüfen“ sichtbar ab und nicht dabei', a.an() === (id === 'p' ? 'state' : 'p') && a.wahl().pruefung === false, [a.an(), a.wahl()]);
+      a.s.aendern(a.h(id), true); ck('[kw-pruefung-haken] „' + id + '“ an: „Brief prüfen“ kommt nicht von selbst wieder', a.an() === 'p,state' && a.wahl().pruefung !== true, [a.an(), a.wahl()]);
+    }
+    for (const [fehlt, da] of [['state', 'p'], ['p', 'state']]) {
+      const b = auf(T(da, 'pruefung')); b.s.aendern(b.h('pruefung'), true); b.s.aendern(b.h(da), false); b.s.aendern(b.h(da), true);
+      ck('[kw-pruefung-haken] Teil „' + fehlt + '“ gibt es nicht: kein Fehler, Haken stimmen', !b.s.fehl.length && b.an() === da && b.wahl().pruefung === false && b.wahl()[da] === true, [b.s.fehl, b.an(), b.wahl()]);
+    }
+    const c = auf(T('state', 'p')); c.s.aendern(c.h('p'), false); c.s.aendern(c.h('state'), false); ck('[kw-pruefung-haken] ohne Teil „Brief prüfen“: kein Fehler', !c.s.fehl.length && c.an() === '', [c.s.fehl, c.an()]);
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[klient-modul] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

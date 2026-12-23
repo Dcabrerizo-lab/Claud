@@ -210,6 +210,25 @@ function modul(opt) {
     const a = nat({ dateien: ['r.solo'] }); await a.start(); ck('Android: Eingangsordner nie angefasst', a.N.verz.length === 0); const k = nat({ ios: true, ohne: ['deleteFile'], dateien: ['r.solo'] }); await k.start(); ck('iOS ohne Löschen: gar nicht erst lesen', k.N.verz.length === 0);
     ck('iOS ohne Dateizugriff: Start klappt', (await wert(() => nat({ ios: true, keinFs: true }).start())) === undefined && (await wert(() => nat({ ios: true, ohne: ['readdir'] }).start())) === undefined);
   }
+  // ---------- Auszug „Brief prüfen“ (lotse.pruefung) allein: was geht mit, was bleibt hier ----------
+  // Vollerhebung 22.12.2026 (Lauf 51055680288). [wg-auszug]
+  {
+    const P = (x, n) => J(Object.assign({ v: 1 }, x, n === undefined ? {} : { n })), aus = (v, ohne) => { const r = W0.pruefungAuszug(v, ohne); return r === null ? null : JSON.parse(r); };
+    const pf = (st) => ({ f: { 'pf-datum': ['2026-12-01', {}] }, st }), KARTEN = [{ id: 'hand', auto: false }, { id: 'ohne' }, { id: 'auto', auto: true }, { id: 'fest', fest: true }, { id: 'typ', typ: 'x' }];
+    const ids = (o) => o && o.pf.st.pf.karten.map((k) => k.id).join();
+    ck('[wg-auszug] nichts übrig: kein Auszug', aus(P({})) === null && aus(P({ bs: { f: {}, st: { fremd: true } } })) === null && aus(P({}, { eigen: 1 })) === null);
+    ck('[wg-auszug] Angabe zum Namen (n) geht mit, sonst fehlt sie', J(aus(P({ bs: { f: {} } }, { eigen: true })).n) === '{"eigen":true}' && !('n' in aus(P({ bs: { f: {} } }))) && !('n' in aus(P({ bs: { f: {} } }, 'text'))) && !('n' in aus(P({ bs: { f: {} } }, null))));
+    ck('[wg-auszug] mit Pflege-Einschätzung: alle Karten', ids(aus(P({ pf: pf({ pf: { eigen: { a: 1 }, karten: KARTEN } }) }), false)) === 'hand,ohne,auto,fest,typ');
+    const o = aus(P({ pf: pf({ pf: { eigen: { a: 1 }, karten: KARTEN } }) }), true); ck('[wg-auszug] ohne Pflege-Einschätzung: nur selbst geschriebene Karten', ids(o) === 'hand,ohne' && !('eigen' in o.pf.st.pf), o);
+    // Empfang: Teile abwählen
+    const daten = { 'lotse.state': ST({ miete: 500 }), 'lotse.pruefung': P({ pf: pf({ pf: { eigen: { a: 1 }, karten: KARTEN } }) }) }, pc = J({ schaetzung: { pg: 2, punkte: 30 } });
+    for (const [was, mit, ab, soll] of [['Einschätzung dabei und gewählt', true, false, 'hand,ohne,auto,fest,typ'], ['Einschätzung dabei, abgewählt', true, true, 'hand,ohne'], ['keine Einschätzung in der Datei', false, false, 'hand,ohne,auto,fest,typ']]) {
+      const d = Object.assign({}, daten, mit ? { 'lotse.pflegecheck': pc } : {}), s = modul(); const ok = await s.oeffnen(VG(d)), hak = [...s.d.querySelectorAll('#kwImpTeile input[data-kwimp]')];
+      hak.forEach((h) => { h.checked = !(ab && (h.getAttribute('data-ids') || h.getAttribute('data-kwimp')).split(' ').includes('lotse.pflegecheck')); });
+      s.klick('kwImpSpeichern');
+      const imp = s.log.imp[0]; ck('[wg-auszug] Empfang, ' + was, !!imp && ids(JSON.parse(imp.daten['lotse.pruefung'])) === soll, [ok, s.msg(), imp && imp.daten]);
+    }
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[weitergabe-modul] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });

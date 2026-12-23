@@ -5957,7 +5957,7 @@
   {
    "id": "ab-tresor-schutz",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Vorgänge-Tresor bei Störungen: beschädigter Gerätespeicher, Ausnahme beim Schreiben, Verschlüsseln scheitert, zwei gesperrte Vorgänge warten gleichzeitig, Löschen während Sperren/Öffnen/Aufheben, Rückgängig bei geöffnetem gesperrtem Vorgang, App-PIN aus während des Sperrens, Sofort-Sperren direkt nach einer Änderung, „Erneut versuchen“ schreibt die Angaben nach – keine Angabe verloren, nichts im Klartext",
+   "pruefung": "Vorgänge-Tresor bei Störungen: beschädigter Gerätespeicher, Ausnahme beim Schreiben, Verschlüsseln scheitert, zwei gesperrte Vorgänge warten gleichzeitig, Löschen während Sperren/Öffnen/Aufheben, Rückgängig bei geöffnetem gesperrtem Vorgang, App-PIN aus während des Sperrens, Sofort-Sperren direkt nach einer Änderung, „Erneut versuchen“ schreibt die Angaben nach, Sofort-Sperren mit App-PIN schreibt nie Klartext (tresor-klartext) – keine Angabe verloren, nichts im Klartext",
    "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Funde: Rückgängig verwarf die letzte Änderung eines geöffneten gesperrten Vorgangs, inzwischen geänderte Namen/Angaben anderer Vorgänge und inzwischen angelegte Vorgänge (Fehlerstufe ernst, behoben in src/vorgaenge.js sicherung/zurueck)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6035,7 +6035,7 @@
   {
    "id": "ab-klient-modul",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Klient-Blatt und Gesprächsansicht für sich: Vorgang und PIN, Haken Name/Widersprüche, spätes Ergebnis nach Änderung wird verworfen, QR zu groß, fehlende Seitenteile, nichts ohne Beratungsmodus weitergeben",
+   "pruefung": "Klient-Blatt und Gesprächsansicht für sich: Vorgang und PIN, Haken Name/Widersprüche, spätes Ergebnis nach Änderung wird verworfen, QR zu groß, fehlende Seitenteile, nichts ohne Beratungsmodus weitergeben, Haken „Brief prüfen“ nur zusammen mit Name/Anschrift und Check (kw-pruefung-haken)",
    "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3); Fund: leere Antwort beim Öffnen eines gesperrten Vorgangs blieb ohne Meldung (behoben)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6056,7 +6056,7 @@
   {
    "id": "ab-fristen-modul",
    "bereich": "Brief/Fristen",
-   "pruefung": "Fristen-Modul für sich: Arten und Rückfall-Felder, Reihenfolge, nie Fristen des vorigen Vorgangs beim Wechsel, Speicherfehler, „So gerechnet“, „Datum ändern“, Hinweis beim Öffnen, Erinnerungen auf dem Handy",
+   "pruefung": "Fristen-Modul für sich: Arten und Rückfall-Felder, Reihenfolge, nie Fristen des vorigen Vorgangs beim Wechsel, Speicherfehler, „So gerechnet“, „Datum ändern“, Hinweis beim Öffnen, Erinnerungen auf dem Handy, Frist mit berichtigtem Datum ersetzt genau die alte und „Rückgängig“ stellt sie wieder her (fri-ersetzen)",
    "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6077,7 +6077,7 @@
   {
    "id": "ab-weitergabe-modul",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Weitergabe-Modul für sich: fremde Daten streng, unmögliche Werte gekappt, Leer-Erkennung, Rückfall der Fristen-Arten, Vorschau, Code-Abfrage, spätes Ergebnis, Datei direkt aus Android/iOS",
+   "pruefung": "Weitergabe-Modul für sich: fremde Daten streng, unmögliche Werte gekappt, Leer-Erkennung, Rückfall der Fristen-Arten, Vorschau, Code-Abfrage, spätes Ergebnis, Datei direkt aus Android/iOS; Auszug „Brief prüfen“: ohne Pflege-Einschätzung nur selbst geschriebene Karten, leer = kein Auszug (wg-auszug)",
    "herkunft": "Vollerhebung Mutationstest 18./19.12.2026 (Issues #390–#393, Qualitätstor Punkt 3)",
    "art": "automatisch",
    "risiko": "hoch",
