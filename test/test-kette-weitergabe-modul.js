@@ -229,6 +229,50 @@ function modul(opt) {
       const imp = s.log.imp[0]; ck('[wg-auszug] Empfang, ' + was, !!imp && ids(JSON.parse(imp.daten['lotse.pruefung'])) === soll, [ok, s.msg(), imp && imp.daten]);
     }
   }
+  // ---------- Vollerhebung weitergabe.js, Rest (Lauf 51055680288, Issue #434). [wg-auszug2] ----------
+  {
+    const P = (x, n) => J(Object.assign({ v: 1 }, x, n === undefined ? {} : { n })), aus = (v, ohne) => { const r = W0.pruefungAuszug(v, ohne); return r === null ? null : JSON.parse(r); };
+    let r;
+    // Fremde Feldnamen in einem Teil fallen weg; Teil ohne Felder-Objekt: kein Absturz
+    r = aus(P({ bs: { f: { 'bs-zahl': ['500', {}], 'ga-zahl': ['9', {}] } } }));
+    ck('[wg-auszug2] Felder eines anderen Teils gehen nicht mit', !!r && J(Object.keys(r.bs.f)) === '["bs-zahl"]', r);
+    r = await wert(() => aus(P({ bs: { z: [], st: {} } })));
+    ck('[wg-auszug2] Teil ohne Felder: kein Absturz, Teil bleibt', !!r && typeof r === 'object' && 'bs' in r, r);
+    // Pflege-Teil ohne Angaben zur Person: kein Absturz; andere Teile mit Pflege-Angaben werden nicht als Pflege behandelt
+    r = await wert(() => aus(P({ pf: { f: { 'pf-datum': ['2026-12-01', {}] }, st: {} } }), true));
+    ck('[wg-auszug2] Pflege ohne st.pf: kein Absturz', !!r && typeof r === 'object' && 'pf' in r, r);
+    r = await wert(() => aus(P({ bs: { f: {}, st: { pf: { wer: { akt: 'A', eig: 'B' }, karten: [{ id: 'k', wer: 'X' }] } } } })));
+    ck('[wg-auszug2] Bescheid-Teil mit „pf“-Feld: nicht als Pflege gekürzt', !!r && typeof r === 'object' && J(r.bs.st.pf.karten) === '[{"id":"k","wer":"X"}]', r);
+    // Gleiche Personen: nur Paare zur offenen Person (zweiter Eintrag), kaputte Einträge fallen weg
+    r = aus(P({ pf: { f: {}, st: { pf: { wer: { akt: 'A', eig: 'A', pers: [{ n: 'B' }], gleich: [['x', 'A'], ['A', 'y'], ['z', 'B'], 'kaputt', null] } } } } }));
+    ck('[wg-auszug2] „gleich“: nur Paare mit der offenen Person an zweiter Stelle', !!r && J(r.pf.st.pf.wer.gleich) === '[["x","A"]]' && J(r.pf.st.pf.wer.pers) === '[]', r && r.pf.st.pf.wer);
+    // Ohne Pflege-Einschätzung: aus dem Check übernommene Felder (ausCheck) richtig behandeln, kaputte Einträge ohne Absturz
+    r = await wert(() => aus(P({ pf: { f: { 'pf-alter': ['70'], 'pf-monate': ['6', { ausCheck: '6' }] }, st: { pf: {} } } }), true));
+    ck('[wg-auszug2] ohne Einschätzung: Feld ohne Zusatz bleibt, aus dem Check übernommenes fällt weg, kein Absturz', !!r && typeof r === 'object' && J(r.pf.f['pf-alter']) === '["70"]' && !('pf-monate' in r.pf.f), r);
+    r = aus(P({ pf: { f: { 'pf-alter': ['71', { ausCheck: '70' }] }, st: { pf: {} } } }), true);
+    ck('[wg-auszug2] ohne Einschätzung: selbst geändertes Feld bleibt ohne Check-Merker', !!r && J(r.pf.f['pf-alter']) === '["71",{}]', r);
+    // Zusammenstellen: Prüf-Eingaben nur wegen „Angaben“, nicht wegen eines anderen ungültigen Teils abwählen; ohne Pflege-Einschätzung in den Daten bleiben alle Karten
+    const pr = P({ pf: { f: { 'pf-datum': ['2026-12-01', {}] }, st: { pf: { karten: [{ id: 'hand' }, { id: 'auto', auto: true }] } } } });
+    const dat = { 'lotse.state': ST({ miete: 500 }, { name: 'Mara Muster', strasse: 'Testweg 1', ort: '90402 Nürnberg' }), 'lotse.pruefung': pr, 'lotse.antraege': J({ a: { kaputt: 5 } }) };
+    const teile = W0.vorgangTeile(dat), kaputt = teile.find((x) => x.id === 'antraege');
+    ck('[wg-auszug2] Testaufbau: ein Teil ist ungültig, Angaben gültig', !!kaputt && kaputt.ok === false && teile.some((x) => x.id === 'state' && x.ok), teile);
+    const bau = (wahl) => { const v = W0.vorgangBauen(dat, wahl); return v && v.daten && v.daten['lotse.pruefung'] ? JSON.parse(v.daten['lotse.pruefung']) : null; };
+    const mit = bau({ p: true, state: true, pruefung: true, antraege: true });
+    ck('[wg-auszug2] anderer ungültiger Teil: Prüf-Eingaben gehen trotzdem mit', !!mit, W0.vorgangBauen(dat, { p: true, state: true, pruefung: true }));
+    ck('[wg-auszug2] keine Pflege-Einschätzung in den Daten, Haken dafür aus: alle Karten bleiben', !!mit && mit.pf.st.pf.karten.map((k) => k.id).join() === 'hand,auto' && (bau({ p: true, state: true, pruefung: true, pflegecheck: false }) || { pf: { st: { pf: { karten: [] } } } }).pf.st.pf.karten.length === 2);
+    ck('[wg-auszug2] Gegenprobe: „Angaben“ ab → keine Prüf-Eingaben', bau({ p: true, state: false, pruefung: true }) === null);
+    // Formatversion: nur mit Höherstufung (pfh) eine 2, sonst keine
+    const fv = async (sch) => { const p = await W0.packenProbe(VG({ 'lotse.schreiben': J({ v: 1, e: sch }) })), b = Buffer.from(W0.unb64url(p.slice(5)).subarray(2)); let t; try { t = require('zlib').inflateRawSync(b).toString('utf8'); } catch (e) { t = b.toString('utf8'); } const m = /"fv":(\d+)/.exec(t); return m ? +m[1] : 0; };
+    const WS = { art: 'pf', text: 'Widerspruch', datum: '2026-12-19' }, HS = { art: 'pfh', text: 'Antrag auf Höherstufung', datum: '2026-12-19' };
+    ck('[wg-auszug2] Formatversion: ohne Höherstufung keine fv, mit Höherstufung fv 2', (await fv([WS])) === 0 && (await fv([WS, HS])) === 2, [await fv([WS]), await fv([WS, HS])]);
+    // Empfang: Prüf-Eingaben ohne Namensangabe sind gültig, mit kaputter Namensangabe nicht
+    const hin = async (i) => { try { return await W0.auspacken(await W0.packenProbe(i), null); } catch (e) { return 'Fehler ' + (e.art || e.message); } };
+    const dP = (n) => VG({ 'lotse.state': ST({ miete: 500 }), 'lotse.pruefung': P({ bs: { f: { 'bs-zahl': ['500', {}] } } }, n) });
+    const ohneN = await hin(dP()), mitN = await hin(dP({ eigen: true })), kaputtN = await hin(dP('text')), fremdN = await hin(dP({ eigen: true, name: 'Mara Muster' }));
+    ck('[wg-auszug2] Empfang: Prüf-Eingaben ohne und mit gültiger Namensangabe kommen an', !!ohneN.daten && !!ohneN.daten['lotse.pruefung'] && !!mitN.daten && !!mitN.daten['lotse.pruefung'], [ohneN, mitN]);
+    ck('[wg-auszug2] Empfang: kaputte Namensangabe wird abgewiesen', typeof kaputtN === 'string' || !kaputtN.daten || !kaputtN.daten['lotse.pruefung'], kaputtN);
+    ck('[wg-auszug2] Empfang: Namensangabe mit fremdem Feld (z. B. Klarname) wird abgewiesen', typeof fremdN === 'string' || !fremdN.daten || !fremdN.daten['lotse.pruefung'], fremdN);
+  }
   console.log((fehler ? 'FEHLER: ' : 'OK: ') + '[weitergabe-modul] ' + (n - fehler) + ' von ' + n + ' Prüfungen bestanden');
   process.exit(fehler ? 1 : 0);
 })().catch((e) => { console.log('ABSTURZ', e.stack); process.exit(1); });
