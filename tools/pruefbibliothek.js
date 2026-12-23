@@ -198,6 +198,24 @@ const ohnePraefix = (n) => n.replace(/^[^/]+ \/ /, '');
 // passt der angezeigte Job-Name zum Namen aus der YAML-Datei? (mit ${{ … }} nur der feste Anfang)
 const nameRe = (yamlName) => { const fest = yamlName.split('${{')[0]; return yamlName.includes('${{') ? (n) => n.startsWith(fest.trimEnd()) : (n) => n === yamlName; };
 
+// Alle Jobs eines Laufs, über alle Seiten: GitHub liefert höchstens 100 je Seite, die Vollerhebung hat bis 250 Teile und ihr Abschluss-Job steht hinten.
+// Fehler der Abfrage (bei großen Läufen öfter HTTP 502) zweimal wiederholen, danach weitergeben statt still „keine Jobs“ zu melden.
+async function jobsVonLauf(g, id, pause = 3000) {
+  const alle = [];
+  for (let s = 1; s <= 20; s++) {
+    let r;
+    for (let v = 1; ; v++) {
+      try { r = await g.hol('/actions/runs/' + id + '/jobs?per_page=100&page=' + s); break; } catch (e) { if (v >= 3) throw e; await new Promise((ok) => setTimeout(ok, pause * v)); }
+    }
+    const j = r.jobs || []; alle.push(...j);
+    if (j.length < 100) break;
+  }
+  return alle;
+}
+// Abschluss-Job („if: always()“) in einem abgebrochenen Lauf: läuft trotz Abbruch und meldet Rot, nur weil Teile fehlen – sagt nichts aus.
+// Ein echter roter Test-Job in einem abgebrochenen Lauf zählt weiter.
+const nurAbbruch = (run, yaml) => run.conclusion === 'cancelled' && /^ {4}if:.*always\(\)/m.test(yaml.text);
+
 async function letzterLauf(g, wf, jobId, cache) {
   // jüngster abgeschlossener Lauf auf main, in dem der Job wirklich lief (nicht übersprungen/abgebrochen)
   const yaml = jobsVon(workflowTexte()[wf] || '')[jobId]; if (!yaml) return { fehler: 'Job unbekannt' };
@@ -205,7 +223,8 @@ async function letzterLauf(g, wf, jobId, cache) {
   cache.runs[wf] = cache.runs[wf] || await g.hol('/actions/workflows/' + wf + '/runs?branch=main&status=completed&per_page=12').then((r) => r.workflow_runs || []).catch((e) => ({ fehler: e.message }));
   if (cache.runs[wf].fehler) return cache.runs[wf];
   for (const run of cache.runs[wf]) {
-    cache.jobs[run.id] = cache.jobs[run.id] || await g.hol('/actions/runs/' + run.id + '/jobs?per_page=100').then((r) => r.jobs || []).catch(() => []);
+    if (nurAbbruch(run, yaml)) continue;
+    try { cache.jobs[run.id] = cache.jobs[run.id] || await jobsVonLauf(g, run.id, cache.pause); } catch (e) { return { fehler: 'Jobs von Lauf ' + run.id + ' nicht abrufbar (' + e.message + ')', unklar: true }; }
     const j = cache.jobs[run.id].filter((x) => passt(ohnePraefix(x.name)) && x.conclusion && !['skipped', 'cancelled'].includes(x.conclusion));
     if (j.length) return { run, jobs: j };
   }
@@ -218,7 +237,7 @@ async function ciStand() {
   const l = await letzterLauf(g, 'ci.yml', 'regeln', { runs: {}, jobs: {} });
   if (l.fehler) { out('ci', 'true'); out('grund', 'kein vollständiger CI-Lauf auf main (' + l.fehler + ')'); return 0; }
   const tage = (Date.now() - Date.parse(l.run.updated_at)) / 864e5;
-  const alleGruen = (await g.hol('/actions/runs/' + l.run.id + '/jobs?per_page=100')).jobs.filter((j) => j.conclusion && j.conclusion !== 'skipped').every((j) => j.conclusion === 'success');
+  const alleGruen = (await jobsVonLauf(g, l.run.id)).filter((j) => j.conclusion && j.conclusion !== 'skipped').every((j) => j.conclusion === 'success');
   let gleich = l.run.head_sha === process.env.GITHUB_SHA;
   if (!gleich) {
     try {
@@ -247,7 +266,7 @@ function roteZeilen(log) {
 async function bewerte(kat, offline) {
   const g = offline ? null : gh(), cache = { runs: {}, jobs: {} }, wfText = workflowTexte(), lauf = laeufe(), logs = {};
   let dieser = [];
-  if (g && process.env.GITHUB_RUN_ID) dieser = await g.hol('/actions/runs/' + process.env.GITHUB_RUN_ID + '/jobs?per_page=100').then((r) => r.jobs || []).catch(() => []);
+  if (g && process.env.GITHUB_RUN_ID) dieser = await jobsVonLauf(g, process.env.GITHUB_RUN_ID).catch(() => []);
   let issues = [];
   if (g) issues = await g.hol('/issues?state=open&per_page=100').then((r) => r.filter((i) => !i.pull_request)).catch(() => []);
   // Ergebnis eines Jobs (bzw. Schritts) – zuerst dieser Lauf (ci.yml als „CI / …“ aufgerufen, eigene Jobs), sonst letzter Lauf auf main
@@ -259,7 +278,7 @@ async function bewerte(kat, offline) {
     if (!jobs.length) {
       if (!g) return { s: 'gelb', w: 'nicht abgefragt (ohne GitHub)' };
       const l = await letzterLauf(g, wf, jobId, cache);
-      if (l.fehler) return hatZeitplan(wfText[wf]) ? { s: 'gelb', w: wf + ': ' + l.fehler } : { s: 'neutral', w: wf + ' lief noch nicht auf main (nur auf Anstoß, vor einer Version)' };
+      if (l.fehler) return l.unklar || hatZeitplan(wfText[wf]) ? { s: 'gelb', w: wf + ': ' + l.fehler } : { s: 'neutral', w: wf + ' lief noch nicht auf main (nur auf Anstoß, vor einer Version)' };
       jobs = l.jobs; datum = l.run.updated_at; wo = 'letzter Lauf auf main am ' + datum.slice(0, 10) + ' (' + l.run.html_url + ')';
     }
     let teil = jobs;
@@ -403,5 +422,5 @@ async function main() {
   console.log('Aufruf: node tools/pruefbibliothek.js --pruefen | --zaehlen | --rest [--seit <commit>] | --ci-stand | --bericht [--md f] [--json f] [--offline]');
   return 2;
 }
-module.exports = { KATALOG, BEREICHE, ARTEN, RISIKEN, FASSUNGEN, WER, ladeKatalog, verweis, laeufe, gruppe, jobsVon, workflowTexte, pruefe, zaehlen, roteZeilen, rest };
+module.exports = { KATALOG, BEREICHE, ARTEN, RISIKEN, FASSUNGEN, WER, ladeKatalog, verweis, laeufe, gruppe, jobsVon, workflowTexte, pruefe, zaehlen, roteZeilen, rest, letzterLauf };
 if (require.main === module) main().then((c) => process.exit(c), (e) => { console.error(e); process.exit(1); });

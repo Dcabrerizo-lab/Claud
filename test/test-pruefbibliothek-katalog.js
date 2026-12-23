@@ -4,6 +4,7 @@
 //    „im Bau“ übergangsweise erlaubt (gezählt), Testmarken #marke stehen in der Datei
 //  - jede laufende Testdatei steht in genau einem Eintrag (nichts doppelt, nichts vergessen: jeder neue Test braucht einen Katalogeintrag)
 //  - Zuordnung Testliste/npm-Skript → ci.yml-Job stimmt; der Wochenlauf .github/workflows/pruefbibliothek.yml baut alle drei Fassungen
+//  - [pb-lauf] letzter Lauf eines Workflows: abgebrochene Läufe zählen nicht als rot, Jobs ab dem 101. werden gelesen, Abfragefehler nicht verschluckt
 //  - Bericht und Rest-Prüfauftrag lassen sich ohne GitHub erzeugen; Auswertung roter Zeilen aus dem Protokoll von tools/tests.js
 'use strict';
 const fs = require('fs');
@@ -70,5 +71,37 @@ ck('[pb-katalog] Rest-Prüfauftrag ohne vollautomatische Prüfungen', E.filter((
 const z = PB.zaehlen();
 ck('[pb-katalog] Zählung stimmt', Object.values(z.art).reduce((a, b) => a + b, 0) === E.length);
 
-console.log(fails ? '\n' + fails + ' von ' + n + ' FEHLGESCHLAGEN' : 'Prüfbibliothek-Katalog in Ordnung: ' + E.length + ' Prüfungen (' + Object.entries(z.art).map(([k, v]) => v + ' ' + k).join(', ') + '), ' + r.imBau + ' im Bau, etwa ' + z.anteilAutomatisch + ' % automatisch; ' + n + ' Prüfungen bestanden');
-process.exit(fails ? 1 : 0);
+// Letzter Lauf eines Workflows (Fund 23.12.2026: abgebrochene Vollerhebung galt als rot, der grüne Lauf mit 140 Teilen wurde übersehen)
+async function laufTests() {
+  const ABSCHLUSS = 'Ergebnis und Liste der Überlebenden';
+  const teile = (k, c = 'success') => Array.from({ length: k }, (_, i) => ({ name: 'Teil ' + (i + 1), conclusion: c }));
+  const frage = async (laeufe, wf = 'mutation-voll.yml', job = 'gesamt', kaputt = 0) => {
+    let rest = kaputt;
+    const g = { hol: async (u) => {
+      if (/\/workflows\//.test(u)) return { workflow_runs: laeufe.map(({ id, conclusion }) => ({ id, conclusion })) };
+      if (rest-- > 0) throw new Error('HTTP 502');
+      const m = /\/runs\/(\d+)\/jobs\?per_page=(\d+)(?:&page=(\d+))?/.exec(u), je = +m[2], s = +(m[3] || 1);
+      return { jobs: laeufe.find((l) => l.id === +m[1]).jobs.slice((s - 1) * je, s * je) };
+    } };
+    return PB.letzterLauf(g, wf, job, { runs: {}, jobs: {}, pause: 0 });
+  };
+  const gruen = { id: 1, conclusion: 'success', jobs: [...teile(140), { name: ABSCHLUSS, conclusion: 'success' }] };
+  const abbruch = { id: 2, conclusion: 'cancelled', jobs: [...teile(12, 'cancelled'), { name: ABSCHLUSS, conclusion: 'failure' }] };
+  const echtRot = { id: 3, conclusion: 'failure', jobs: [...teile(250), { name: ABSCHLUSS, conclusion: 'failure' }] };
+  let l = await frage([abbruch, gruen]);
+  ck('[pb-lauf] abgebrochener Lauf zählt nicht, der grüne Lauf davor mit 140 Teilen wird gefunden', l.run && l.run.id === 1 && l.jobs[0].conclusion === 'success', l);
+  l = await frage([echtRot, gruen]);
+  ck('[pb-lauf] echtes Rot im 251. Job wird gefunden', l.run && l.run.id === 3 && l.jobs[0].conclusion === 'failure', l);
+  const regeln = PB.jobsVon(PB.workflowTexte()['ci.yml']).regeln.name;
+  l = await frage([{ id: 4, conclusion: 'cancelled', jobs: [{ name: regeln, conclusion: 'failure' }] }], 'ci.yml', 'regeln');
+  ck('[pb-lauf] roter Test-Job in einem abgebrochenen Lauf zählt weiter als rot', l.run && l.run.id === 4 && l.jobs[0].conclusion === 'failure', l);
+  l = await frage([gruen], undefined, undefined, 2);
+  ck('[pb-lauf] Abfragefehler wird wiederholt', l.run && l.run.id === 1, l);
+  l = await frage([echtRot, gruen], undefined, undefined, 3);
+  ck('[pb-lauf] dauerhafter Abfragefehler wird gemeldet, kein Ausweichen auf einen älteren Lauf', l.unklar === true && !l.run, l);
+}
+
+laufTests().catch((e) => ck('[pb-lauf] ohne Skriptfehler', false, e)).then(() => {
+  console.log(fails ? '\n' + fails + ' von ' + n + ' FEHLGESCHLAGEN' : 'Prüfbibliothek-Katalog in Ordnung: ' + E.length + ' Prüfungen (' + Object.entries(z.art).map(([k, v]) => v + ' ' + k).join(', ') + '), ' + r.imBau + ' im Bau, etwa ' + z.anteilAutomatisch + ' % automatisch; ' + n + ' Prüfungen bestanden');
+  process.exit(fails ? 1 : 0);
+});

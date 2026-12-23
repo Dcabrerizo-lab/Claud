@@ -3158,8 +3158,8 @@
   {
    "id": "ts-katalog",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Prüfbibliothek: Katalog vollständig (jede laufende Testdatei hat genau einen Eintrag), jeder Verweis zeigt auf einen laufenden Test",
-   "herkunft": "Auftrag David 12.12.2026",
+   "pruefung": "Prüfbibliothek: Katalog vollständig (jede laufende Testdatei hat genau einen Eintrag), jeder Verweis zeigt auf einen laufenden Test; der Wochenbericht wertet abgebrochene Läufe nicht als rot und liest auch Läufe mit mehr als 100 Jobs vollständig",
+   "herkunft": "Auftrag David 12.12.2026; Fund 23.12.2026 (abgebrochene Vollerhebung galt als rot, Marke [pb-lauf])",
    "art": "automatisch",
    "risiko": "mittel",
    "test": [
