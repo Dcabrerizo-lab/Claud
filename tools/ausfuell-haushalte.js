@@ -23,12 +23,14 @@ const HAUSHALT = {
     mensch('kind', 'Leo', 'Ahrens', '16.03.2018', { beziehung: 'leiblich', familienstand: 'ledig' }), mensch('kind', 'Ida', 'Ahrens', '10.10.2026', { beziehung: 'leiblich', familienstand: 'ledig' }),
     mensch('kind', 'Can', 'Yılmaz', '05.06.2007', { beziehung: 'leiblich', familienstand: 'ledig' }), mensch('andere', 'Olga', 'Brandt', '08.09.1950', { familienstand: 'verwitwet' })] })
 };
+// „groß“: dazu zwei Kinder und noch ein Erwachsener, damit auch die hinteren Zeilen der Tabellen vorkommen
+HAUSHALT.gross = () => { const a = HAUSHALT.voll(); a.personen.push(mensch('kind', 'Pia', 'Ahrens', '21.01.2015', { beziehung: 'leiblich', familienstand: 'ledig' }), mensch('kind', 'Tom', 'Ahrens', '02.12.2021', { beziehung: 'leiblich', familienstand: 'ledig' }), mensch('andere', 'Kurt', 'Seidel', '11.11.1962', { familienstand: 'geschieden' })); return a; };
 // Konto, Steuer-ID, Rentenversicherungsnummer: erfunden, mit gültiger Prüfziffer (die Prüfung der App sucht sie aus)
 const suche = (n, bau, gut) => { const l = []; for (let i = 0; l.length < n && i < 2e5; i++) { const v = bau(i); if (gut(v)) l.push(v); } return l; };
-const NUMMERN = { steuer: suche(6, (i) => String(47036892800 + i * 7), A.steuer), rv: suche(6, (i) => '65170839J' + String(i).padStart(3, '0'), A.rente) };
+const NUMMERN = { steuer: suche(9, (i) => String(47036892800 + i * 7), A.steuer), rv: suche(9, (i) => '65170839J' + String(i).padStart(3, '0'), A.rente) };
 function privat(a) {
   const pr = { iban: 'DE89370400440532013000', inhaber: '', fuer: null, personen: {} };
-  a.personen.forEach((p, i) => { const o = pr.personen[p.id] = { geschlecht: ['w', 'm', 'm', 'w', 'd', 'w'][i] || 'w', fuer: A.wer(p) }, s = NUMMERN.steuer[i], r = NUMMERN.rv[i]; if (s && A.steuer(s)) o.steuer = s; if (r && A.rente(r)) o.rv = r; });
+  a.personen.forEach((p, i) => { const o = pr.personen[p.id] = { geschlecht: ['w', 'm', 'm', 'w', 'd', 'w', 'w', 'm', 'm'][i] || 'w', fuer: A.wer(p) }, s = NUMMERN.steuer[i], r = NUMMERN.rv[i]; if (s && A.steuer(s)) o.steuer = s; if (r && A.rente(r)) o.rv = r; });
   pr.fuer = A.wer(a.personen[0]); return pr;
 }
 
@@ -65,10 +67,10 @@ function handText(T, kuerzel, k) { const H = Object.assign({}, G.hand, T.hand), 
 const SCHL = (q) => q.k || q.feld + (typeof q.ja === 'boolean' ? (q.ja ? '=ja' : '=nein') : '');
 // Ein Haushalt für einen Vordruck → { name, a, liste, hand(erg) → [[Kürzel, Text]], fuellen(w, bytes) } oder null
 function fall(k, g, art, start) {
-  const { T, N } = weg(g), z = zufall(start * 7919 + (art === 'voll' ? 13 : 0)), a = A.kennungen(HAUSHALT[art]()), land = LAND[k] || LAND[g] || k.replace(/^[^-]+-/, '').slice(0, 2);
+  const { T, N } = weg(g), z = zufall(start * 7919 + ({ voll: 13, gross: 29 }[art] || 0)), a = A.kennungen(HAUSHALT[art]()), land = LAND[k] || LAND[g] || k.replace(/^[^-]+-/, '').slice(0, 2);
   const e = { a, privat: null, tag: TAG, land: LAND[k] || LAND[g] ? land : /^(WG|WBS|SB)$/.test(g) ? land : 'NI', form: g === 'SGB12' ? k.slice(6) : '' };
   if (g === 'EG' && art === 'einfach') a.personen[1].geb = '10.10.2026';
-  if (g === 'BAF') a.personen[art === 'voll' ? 4 : 0].baf = { will: z() < 0.7 ? 'bafoeg' : z.aus(['bab', 'abg']) };
+  if (g === 'BAF') a.personen[art === 'einfach' ? 0 : 4].baf = { will: z() < 0.7 ? 'bafoeg' : z.aus(['bab', 'abg']) };
   if (g === 'KG' || g === 'KIZ' || g === 'UVG') a.personen.filter((p) => p.rolle === 'kind').forEach((p) => { if (z() < 0.8) p[g.toLowerCase()] = { status: 'beantragen' }; });
   if (g === 'SB' && z() < 0.9) a.personen[z() < 0.7 ? 0 : a.personen.length > 2 ? 2 : 1].sb = { antrag: 'ja' };
   e.privat = privat(a); if (!beantworte(T, N, e, z)) return null; if (T.freiwillig) { freiwillig(T, e, z); if (!beantworte(T, N, e, z)) return null; }
@@ -101,7 +103,7 @@ function faelle(id, versuche) {
     return auswahl(l);
   }
   const k = /^UVG/.test(id) ? 'UVG' : id, alle = [];
-  for (let s = 1; s <= (versuche || VERSUCHE); s++) for (const art of ['einfach', 'voll']) { const f = fall(k, g, art, s); if (f) alle.push(...f.filter((x) => x.liste.length)); }
+  for (let s = 1; s <= (versuche || VERSUCHE); s++) for (const art of ['einfach', 'voll', 'gross']) { const f = fall(k, g, art, s); if (f) alle.push(...f.filter((x) => x.liste.length)); }
   return auswahl(alle);
 }
 function auswahl(alle) {

@@ -348,7 +348,7 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 |---|---|
 | Werkzeug | `tools/ausfuell-nachweis.js` (`--nur ID`, `--teil 1/4`, `--bericht`, `--lager <Ordner außerhalb>`, `--dateien`, `--offen`, `--vorschlag`, `--stand-neu`) |
 | Liste der Vordrucke | aus dem Code, dieselbe wie beim Vordruck-Wächter; dazu ältere Fassungen (`weitere` in `tools/vordruck-seiten.json`) |
-| Haushalte | `tools/ausfuell-haushalte.js`: „einfach“ (eine Person, ein Kind) und „voll“ (Paar, drei Kinder, Großmutter, Lohn, Miete); die Fragen von SoLo werden dafür wirklich beantwortet. Jobcenter: `test/haushalt-jobcenter.js` |
+| Haushalte | `tools/ausfuell-haushalte.js`: „einfach“ (eine Person, ein Kind) und „voll“ (Paar, drei Kinder, Großmutter, Lohn, Miete) und „groß“ (dazu zwei Kinder und ein Erwachsener); die Fragen von SoLo werden dafür wirklich beantwortet. Jobcenter: `test/haushalt-jobcenter.js` |
 | Was mit jedem Feld ist | `tools/ausfuell-felder.json`: Muster → Punkt aus „selbst eintragen“ oder Grund |
 | Vergleichsstand | `tools/ausfuell-stand.json`: Prüfwert der Zuordnung, ungeklärte und nie gefüllte Felder je Fassung |
 | Workflow | `vordruck-waechter.yml`, Job `ausfuellen`; Bericht als Tabelle in der Zusammenfassung und als Artefakt `ausfuell-nachweis` |

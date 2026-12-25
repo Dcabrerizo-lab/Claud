@@ -159,7 +159,7 @@ async function einer(w, v, fassung, bytes, faelle, regeln) {
     let erg; try { erg = await f.fuellen(w, bytes); if (!erg.bytes) throw new Error('nichts ausgefüllt'); } catch (x) { melde(f.name, 'Füllen klappt nicht: ' + (x.code || '') + ' ' + x.message + (x.feld ? ' ' + x.feld : '')); continue; }
     const voll = await felder(w.lesen, erg.bytes), r = pruefe(erkannt, art, leer, voll, wl, woerter(erg.bytes, leer.seiten), f, erg, f.hand(erg)); e.haushalte++; e.unklar += r.unklar; r.fehler.forEach((t) => melde(f.name, t)); r.gefuellt.forEach((k) => gefuellt.add(k));
   }
-  if (e.haushalte < 2 && faelle.length >= 2) e.fehler.push('weniger als zwei Haushalte geprüft'); if (faelle.length < 2 && !/^ggeld-SV$/.test(v.id)) e.fehler.push('kein zweiter Haushalt für diesen Vordruck');
+  if (e.haushalte < 2 && faelle.length >= 2) e.fehler.push('weniger als zwei Haushalte geprüft'); if (faelle.length < 2) e.fehler.push('kein zweiter Haushalt für diesen Vordruck');
   Object.assign(e, einteilen(erkannt, art, leer, gefuellt, faelle.hand || new Map(), regeln)); e.zuordnung = zuordnung(erkannt); return e;
 }
 // Gegen den Stand: neue ungeklärte Felder, Felder, die kein Haushalt mehr füllt, geänderte Zuordnung → rot

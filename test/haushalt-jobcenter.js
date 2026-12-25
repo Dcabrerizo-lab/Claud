@@ -43,5 +43,7 @@ const alles = () => {
 };
 const jaSager = () => { const a = alles(); a.beginn = 'spaeter'; a.beginnAb = '01.03.2027'; a.warmwasser = 'dezentral'; a.wohnen = 'eigentum'; A.VMJN.forEach((x) => { a.vermoegen[x[0]] = 'ja'; }); a.personen.forEach((p) => { Object.keys(p.jn).forEach((k) => { p.jn[k] = p.jn[k] === 'ja' ? 'nein' : 'ja'; }); delete p.jn.keinWohnsitz; }); a.personen[0].staat = 'türkisch'; a.personen[0].geburtsland = 'Türkei'; return a; };
 const einfach = () => { const a = voll(); a.personen = a.personen.slice(0, 1); a.personenWohnung = '1'; Object.assign(a.personen[0], { familienstand: 'ledig', arbeit: 'nein', einnahmen: ['Keine'] }); a.pauschal = 'ja'; a.pauschalmiete = '610'; return a; };
-const faelle = () => [['einfach', einfach(), TAG], ['voll', alles(), TAG], ['voll Gegenteil', jaSager(), TAG], ['voll Anlagen', voll(), TAG]];
+// Zweite Person mit Anlage SV
+const privat = () => { const a = voll(); Object.assign(a.personen[0].jn, { gesetzlich: 'nein', nichtPflicht: 'ja' }); Object.assign(N.ablage(a, 0, 'SV', TAG), { privat: 'nein', hauptberuflichSelbst: 'ja', beihilfe: 'ja', versicherungsfrei: 'nein', zuschuss: 'nein' }); return a; };
+const faelle = () => [['einfach', einfach(), TAG], ['voll', alles(), TAG], ['voll Gegenteil', jaSager(), TAG], ['voll Anlagen', voll(), TAG], ['voll privat versichert', privat(), TAG]];
 module.exports = { TAG, nein, JNALLE, kopie, mensch, AUSSEN, VERTR, UH3, anlagen: voll, faelle };
