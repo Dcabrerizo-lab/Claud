@@ -6428,13 +6428,14 @@
     pdfAusgeben(seiten, titel, 'SoLo-Blatt.pdf', m, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', false);
   }
   // „Heute schon Bescheid geben“ (src/antragsweg-app.js): kurzer Antrag vorab aus den Bausteinen der Antragsmappe (ANTRAG, Empfänger, Absender).
-  // plz: Postleitzahl aus dem Antrag. null = bringt hier nichts oder schadet: Leistung läuft schon, passt laut Check nicht, ist schon abgeschickt, oder der Weg
+  // plz: Postleitzahl aus dem Antrag. null = bringt hier nichts: passt laut Check nicht, ist schon abgeschickt, oder der Weg
   // (Jobcenter oder Wohngeld/Kinderzuschlag) ist offen oder anders gewählt; ein Antrag beim Jobcenter sperrt den erweiterten Kinderzuschlag (§ 6a Abs. 1a Nr. 3 BKGG).
   // Empfänger mit Anschrift nur, wenn sie zur Postleitzahl des Antrags gehört (dort noch leer: Postleitzahl aus dem Check) und die Stelle sicher ist; sonst nur die Art der Stelle.
-  var VORAB_BEZUG = { ggeld: 'grundsicherungsgeld', wohngeld: 'wohngeld', kiz: 'kiz', gsa: 'sozialamt', hlu: 'sozialamt' };
+  // Laufende Leistungen prüft src/antragsweg-app.js (VORAB_LAEUFT) mit vorabLaeuft() und den Angaben im Antrag.
+  function vorabLaeuft() { return started && edited ? BEZUG.filter(function (k) { return !!(state.bezug || {})[k]; }) : []; }
   function vorabBrief(id, plz) {
     var a = ANTRAG[id], da = started && edited, r = da && lastOut ? lastOut.results.filter(function (x) { return x.id === id; })[0] : null, g = da ? wegGruppeVon(letzteWege, id) : null;
-    if (!a || (da && VORAB_BEZUG[id] && (state.bezug || {})[VORAB_BEZUG[id]]) || (r && r.level !== 'ja' && r.level !== 'vielleicht') || (g && wegIdsVon(g, wegAktiv(g)).indexOf(id) < 0)) return null;
+    if (!a || (r && r.level !== 'ja' && r.level !== 'vielleicht') || (g && wegIdsVon(g, wegAktiv(g)).indexOf(id) < 0)) return null;
     if (window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; })) return null;
     var hier = /^\d{5}$/.test(String(state.plz || '')) ? String(state.plz) : (String(person.ort || '').match(/\b\d{5}\b/) || [''])[0];
     var b = Behoerden.available() ? Behoerden.fuer(id, aktAgs()) : null, eigen = Object.prototype.hasOwnProperty.call(empfEdit, id), passt = !!hier && (!plz || plz === hier), sicher = passt && (eigen || !!(b && b.anschrift && b.anschrift.length && !b.weiter));
@@ -6461,7 +6462,7 @@
         if (NATIVE) return Promise.all([loadPdfLib(), fetch('fonts/pdf/NotoSans-Regular.ttf').then(datei)]).then(function (x) { return { fontkit: x[0].fontkit, schrift: new Uint8Array(x[1]) }; });
         return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
       },
-      ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken, vorab: vorabBrief,
+      ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken, vorab: vorabBrief, laeuft: vorabLaeuft,
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
