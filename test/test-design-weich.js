@@ -81,7 +81,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 
   // ---------- Texte: 13 Sprachen + Einfache Sprache ----------
   const KEYS = ['dw.hallo', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
-  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.kpi.beratungen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
+  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
   const SPR = ['de', 'en', 'ar', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json'), 'utf8')); const fehlt = KEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich] Texte vollständig: ' + l, !fehlt.length, fehlt); });
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'faelle', l + '.json'), 'utf8')); const fehlt = BKEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich-berater] Texte vollständig: ' + l, !fehlt.length, fehlt); });

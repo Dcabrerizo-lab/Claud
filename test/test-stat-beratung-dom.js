@@ -107,5 +107,16 @@ const M = S.monat(), VM = M.endsWith('-01') ? (+M.slice(0, 4) - 1) + '-12' : M.s
     const C = await los(liz); await fach(C); C.klick(C.$('stAnBtn')); await C.w.__solo.vgAnlegen('Erika'); await warte(20); ck('Vorbedingung: Knopf da', sicht(C.$('sbEnde'))); C.klick(C.$('sbEnde')); await warte(5); C.klick(C.$('rsAnBtn')); await warte(60);
     ck('Ansicht für Ratsuchende: Knopf und Seite weg, Zählen geht nicht', C.mem['lotse.rsAnsicht'] === '1' && !sicht(C.$('sbEnde')) && !sicht(C.$('sbBlatt')) && C.w.StatBeratung.oeffnen() === false, C.mem['lotse.rsAnsicht']); C.w.close();
   }
+  {
+    // Statistik nur auf Deutsch (Entscheidung David 25.12.2026): bei Arabisch deutscher Text, links nach rechts, die App bleibt arabisch
+    const R = await los(Object.assign({}, liz, { 'lotse-lang': 'ar' })); await bis(() => R.d.documentElement.dir === 'rtl'); R.w.__solo.vgAnlegen('Erika'); await fach(R); R.klick(R.$('stAnBtn')); await fach(R); R.w.NurDeutsch.jetzt();
+    const de = (e, txt) => !!e && txt.test(e.textContent) && !!e.closest('[lang="de"][dir="ltr"]') && !/[\u0600-\u06FF]/.test(e.textContent);
+    ck('Arabisch: App läuft von rechts nach links', R.d.documentElement.lang === 'ar' && R.d.documentElement.dir === 'rtl');
+    ck('Arabisch: Schalter, Hinweis und ganze Auswertung deutsch und von links nach rechts', de(R.d.querySelector('#stAnBtn .schalter-t'), /Statistik ohne Namen/) && de(R.$('stAnT'), /Beratung abschließen/) && de(R.$('stBereich'), /Zeitraum/), R.$('stBereich').textContent.slice(0, 300));
+    ck('Arabisch: Knopf am Fall', de(R.$('sbEnde'), /^Beratung abschließen$/), R.$('sbEnde') && R.$('sbEnde').outerHTML);
+    ck('Arabisch: Knopf und Kennzahl auf der Startseite', de(R.$('bwWz-ende'), /Beratung abschließen/) && de(R.$('bwKpiBeratungen'), /Abgeschlossene Beratungen/), (R.$('bwStart') || {}).textContent);
+    R.klick(R.$('sbEnde')); await warte(5); ck('Arabisch: Seite „Beratung abschließen“', de(R.d.querySelector('#sbBlatt .stb'), /Dauer/)); setz(R, 'sbDauer', '15'); R.klick(R.$('sbZaehlen')); await warte(5); ck('Arabisch: Meldung nach dem Zählen', de(R.$('sbGezaehlt'), /Beratung gezählt/) && b(R).length === 1);
+    ck('Arabisch: keine Skriptfehler', R.errors.length === 0, R.errors); R.w.close();
+  }
   console.log(f ? 'FEHLER [stat-beratung-dom] ' + (n - f) + '/' + n : 'OK [stat-beratung-dom] ' + n + ' Prüfungen'); process.exit(f ? 1 : 0);
 })().catch((e) => { console.log('FAIL [stat-beratung-dom] Ausnahme', e); process.exit(1); });

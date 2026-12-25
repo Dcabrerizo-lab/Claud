@@ -227,14 +227,14 @@ function roh() { const mem = {}; return { mem, get: (k, cb) => cb(k in mem ? mem
   ck('„Alles löschen“ löscht die Statistik', T3.stat() === null && !JSON.stringify(R.mem).includes('beratung'));
 
   // [stat-text-1412] Fable-Rechtsprüfung 14.12.2026 (F6): keine absolute Zusage „niemand erkennbar“ / „nichts zurückrechnen“ (Unterdrückung kleiner
-  // Werte senkt das Risiko, schließt Rückschlüsse über Summen anderer Merkmale aber nicht aus); alle Sprachen, Einfache Sprache, Datenschutzseiten.
+  // Werte senkt das Risiko, schließt Rückschlüsse über Summen anderer Merkmale aber nicht aus); Deutsch, Einfache Sprache, Datenschutzseiten.
   {
     const fs = require('fs'), path = require('path'), W = path.join(__dirname, '..');
     const de = JSON.parse(fs.readFileSync(path.join(W, 'src/lang/statistik/de.json'), 'utf8'));
     ck('[stat-text-1412] Deutsch: „damit einzelne Personen möglichst nicht erkennbar sind“', de['st.unter3'] === 'Werte unter 3 stehen als „unter 3“, damit einzelne Personen möglichst nicht erkennbar sind.', de['st.unter3']);
-    const ALT = /niemand erkennbar|no one can be identified|kimse tanınmasın|لا يمكن التعرف على أحد|никого нельзя|нікого не можна|nikogo nie|nimeni să nu|personne ne soit|کسی قابل شناسایی|کسی شناخته نشود|هېڅوک|aan qofna|erkennt man niemanden/;
+    const ALT = /niemand erkennbar|erkennt man niemanden/;
     const dateien = fs.readdirSync(path.join(W, 'src/lang/statistik')).map((d) => 'src/lang/statistik/' + d).concat(['src/lang/einfach/statistik.json']);
-    ck('[stat-text-1412] 13 Sprachen + Einfache Sprache vorhanden', dateien.length >= 14, dateien.length);
+    ck('[stat-text-1412] nur Deutsch und Einfache Sprache (Entscheidung David 25.12.2026)', dateien.length === 2, dateien);
     for (const d of dateien) { const t = JSON.parse(fs.readFileSync(path.join(W, d), 'utf8'))['st.unter3'] || ''; ck('[stat-text-1412] ' + d + ': keine absolute Zusage', t && !ALT.test(t) && /3/.test(t), t); }
     for (const d of ['datenschutz.html', 'datenschutz-ios.html', 'site/datenschutz.html', 'site/datenschutz-ios.html']) {
       const t = fs.readFileSync(path.join(W, d), 'utf8');

@@ -210,7 +210,7 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'ergebnis', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Sicherheitsnetz für Übersetzungen (src/denetz.js): Texte src/lang/denetz/<Sprache>.json, Schlüssel „dn.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'denetz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
-  // Anonyme Statistik für Beratungsstellen (src/statistik.js): src/lang/statistik/<Sprache>.json, Schlüssel „st.*“
+  // Anonyme Statistik für Beratungsstellen (src/statistik.js): src/lang/statistik/de.json, Schlüssel „st.*“; nur Deutsch (NUR_DEUTSCH)
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'statistik', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Berater-Startseite „Fälle“ (src/faelle.js, 13.12.2026): src/lang/faelle/<Sprache>.json, Schlüssel „bw.*“ (nur Berater, keine Einfache Sprache; nicht in SoLo Pflege & Rente: dort kein Beratungsmodus, keine Sie-Fassung nötig)
   if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'faelle', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
@@ -631,5 +631,8 @@ function build() {
   console.log('Web-Build (' + vari.name + (vari.umfang.id !== 'voll' ? ', Umfang ' + vari.umfang.id : '') + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
-module.exports = { ANTRAGSWEG, render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
+// Texte, die es bewusst nur auf Deutsch gibt (Entscheidung David 25.12.2026): Statistik der Beratungsstelle samt Knopf „Beratung abschließen“ und
+// Kennzahl. t() nimmt in anderen Sprachen den deutschen Text; die Stellen tragen lang="de" dir="ltr". Tests auf Vollständigkeit nehmen genau diese aus.
+const NUR_DEUTSCH = Object.keys(JSON.parse(fs.readFileSync(path.join(SRC, 'lang', 'statistik', 'de.json'), 'utf8'))).concat(['bw.kz.ende', 'bw.kpi.beratungen']);
+module.exports = { NUR_DEUTSCH, ANTRAGSWEG, render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
 if (require.main === module) build();

@@ -7292,7 +7292,7 @@
   {
    "id": "be-stat-beratung",
    "bereich": "Bedienung",
-   "pruefung": "„Beratung abschließen“ als Kette in der App: vorausgefüllt, ändern, zählen, rückgängig, nicht zählen, mehrere je Fall, Auswertung, Korrektur, Themen der Stelle auf zweitem Gerät, Zeitmessung samt Sperre; ohne Lizenz und in der Ansicht für Ratsuchende unsichtbar",
+   "pruefung": "„Beratung abschließen“ als Kette in der App: vorausgefüllt, ändern, zählen, rückgängig, nicht zählen, mehrere je Fall, Auswertung, Korrektur, Themen der Stelle auf zweitem Gerät, Zeitmessung samt Sperre; bei Arabisch bleibt die Statistik deutsch und von links nach rechts; ohne Lizenz und in der Ansicht für Ratsuchende unsichtbar",
    "herkunft": "Auftrag David 25.12.2026 (Themen, Dauer, Alter, anpassbar)",
    "art": "automatisch",
    "risiko": "hoch",

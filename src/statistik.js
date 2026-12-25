@@ -298,7 +298,7 @@ var Statistik = (function () {
       if (!rows.length) { var p = document.createElement('p'); p.className = 'small muted'; p.textContent = ui.t('st.leer'); box.appendChild(p); }
       else {
         var t = document.createElement('table'); t.className = 'st-tab'; t.setAttribute('lang', 'de');
-        var kopf = document.createElement('tr'); [ui.t('st.sp.merkmal'), zeit && !zeit.ganz ? zeit.text : ui.t('st.sp.jahr')].forEach(function (x) { var th = document.createElement('th'); th.textContent = x; th.setAttribute('lang', document.documentElement.lang || 'de'); kopf.appendChild(th); });
+        var kopf = document.createElement('tr'); [ui.t('st.sp.merkmal'), zeit && !zeit.ganz ? zeit.text : ui.t('st.sp.jahr')].forEach(function (x) { var th = document.createElement('th'); th.textContent = x; kopf.appendChild(th); });
         t.appendChild(kopf);
         var kat = null;
         rows.forEach(function (r) {

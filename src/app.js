@@ -1016,8 +1016,7 @@
     ['vgMsg', 'vgMsgS'].forEach(function (id) { var m = $(id); if (m) m.textContent = ''; });
     var teilweise = !!nutzer && typeof window.requestIdleCallback === 'function';
     applyLang(teilweise);
-    if (window.Statistik) Statistik.zeichnen(); // Spaltenköpfe der Statistik in der neuen Sprache
-    if (ohneFokus) return;
+    if (window.Statistik) Statistik.zeichnen();    if (ohneFokus) return;
     var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
 
@@ -4953,7 +4952,7 @@
     k.textContent = ''; k.hidden = false;
     k.appendChild(vgEl('span', 'vg-kreis', vgKuerzel(a))).setAttribute('aria-hidden', 'true');
     k.appendChild(vgEl('span', 'vg-aktiv-t', t('vg.kopf', { name: vgName(a) })));
-    if (ende) { var eb = vgEl('button', 'linkbtn stb-ende', t('bw.kz.ende')); eb.type = 'button'; eb.id = 'sbEnde'; eb.addEventListener('click', function () { StatBeratung.oeffnen('sbEnde'); }); k.appendChild(eb); } // Statistik eingeschaltet: Beratung abschließen
+    if (ende) { var eb = vgEl('button', 'linkbtn stb-ende', t('bw.kz.ende')); eb.type = 'button'; eb.id = 'sbEnde'; eb.lang = 'de'; eb.dir = 'ltr'; eb.addEventListener('click', function () { StatBeratung.oeffnen('sbEnde'); }); k.appendChild(eb); } // Statistik eingeschaltet: Beratung abschließen
   }
   // Zeit im Fall (src/fallzeit.js): beginnt mit dem geöffneten Vorgang; zählt nur im Beratungsmodus mit Lizenz und nach dem Einschalten
   function fzOeffnen() {

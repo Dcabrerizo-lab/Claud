@@ -21,7 +21,7 @@ const { JSDOM } = require('jsdom');
 const { testLizenzen, webcrypto } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const { render, UMFAENGE, LANGS, ORDNER_TEILE_ALLE } = require(path.join(ROOT, 'scripts', 'build.js'));
+const { render, UMFAENGE, LANGS, ORDNER_TEILE_ALLE, NUR_DEUTSCH } = require(path.join(ROOT, 'scripts', 'build.js'));
 
 let fails = 0, n = 0;
 const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [umfang-start] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 400))); } };
@@ -50,7 +50,7 @@ check('Bau: keine Sprache ausgeblendet (Start und voll)', Array.isArray(UMFAENGE
 check('Bau: Start-Datei und volle Fassung mit leerem SPRACHEN_AUS', /var SPRACHEN_AUS = \[\];/.test(start.html) && /var SPRACHEN_AUS = +\[\];/.test(voll.html));
 // SoLo Pflege & Rente bietet Paschtu und Somali seit 05.12.2026 nicht an (VARIANTEN.pflege.sprachenAus, test/test-variante-gruen.js): dort 10 Sprachdaten
 check('Bau: Start-Datei und volle Fassung mit allen 12 Sprachdaten, SoLo Pflege & Rente mit 10 (ohne Paschtu und Somali)', LANGS.filter((l) => l !== 'de').every((l) => start.html.includes('id="solo-sprache-' + l + '"') && voll.html.includes('id="solo-sprache-' + l + '"')) && (() => { const p = render({ variante: 'pflege', umfang: 'start' }); return LANGS.filter((l) => l !== 'de').every((l) => p.html.includes('id="solo-sprache-' + l + '"') === !['ps', 'so'].includes(l)) && /var SPRACHEN_AUS = \["ps","so"\];/.test(p.html); })());
-for (const l of SPR_NEU) { const fehlt = Object.keys(I18N.de).filter((k) => typeof I18N[l][k] !== 'string' || (!I18N[l][k].trim() && I18N.de[k].trim())); check('Texte ' + l + ' (Start): kein Schlüssel fehlt oder ist leer, auch Pflege (pfl.*)', fehlt.length === 0 && Object.keys(I18N.de).filter((k) => k.startsWith('pfl.')).length > 400, fehlt.slice(0, 8)); }
+for (const l of SPR_NEU) { const fehlt = Object.keys(I18N.de).filter((k) => !NUR_DEUTSCH.includes(k)).filter((k) => typeof I18N[l][k] !== 'string' || (!I18N[l][k].trim() && I18N.de[k].trim())); check('Texte ' + l + ' (Start): kein Schlüssel fehlt oder ist leer, auch Pflege (pfl.*)', fehlt.length === 0 && Object.keys(I18N.de).filter((k) => k.startsWith('pfl.')).length > 400, fehlt.slice(0, 8)); }
 { // Dari: ein Wort für „Bescheid“ (Amt): تصمیم رسمی; kein فیصله/حکم für Bescheide des Amts, kein Iran-Persisch دادگاه/فیش حقوقی (Entwurf 02.12.2026)
   const amt = Object.keys(I18N.de).filter((k) => /[Bb]escheid/.test(I18N.de[k]) && !/Mahnbescheid|Vollstreckungsbescheid|Mahn- und/.test(I18N.de[k]));
   const fs1 = amt.filter((k) => /فیصله(?! محکمه)/.test(I18N['fa-AF'][k])) // „فیصله محکمه“ = Beschluss des Gerichts, erlaubt;
