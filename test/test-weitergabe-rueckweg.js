@@ -179,7 +179,7 @@ function fristen(n, mitAr) {
     check(`[wg-rueckweg] [${fassung}] Kostensenkungs-Frist sprachneutral angekommen (Schlüssel, kein Text)`, fassung === 'start' || !!ks && !ks.titel, fl.e);
     zuCheck(B); await warte(300);
     const fpB = fingerabdruck(B);
-    check(`[wg-rueckweg] [${fassung}] Ergebnis beim Empfänger (Deutsch) identisch mit dem der Ratsuchenden (Arabisch): Einstufung und Beträge`, fpB.length > 0 && (fassung === 'pflege' ? fpR.every((x) => fpB.includes(x) || (/^rundfunk\|/.test(x) && !!B.d.querySelector('#cards .karte-rf'))) : JSON.stringify(fpB) === JSON.stringify(fpR)), // Rundfunkbeitrag steht in SoLo Start als Zeile bei der befreienden Leistung. Pflege zeigt eine Teilmenge der Karten, Beratung nutzt SoLo Start
+    check(`[wg-rueckweg] [${fassung}] Ergebnis beim Empfänger (Deutsch) identisch mit dem der Ratsuchenden (Arabisch): Einstufung und Beträge`, fpB.length > 0 && (fassung === 'pflege' ? fpR.every((x) => fpB.includes(x) || (/^rundfunk\|/.test(x) && !!B.d.querySelector('#cards .karte-rf'))) : JSON.stringify(fpB) === JSON.stringify(fpR)), // Pflege zeigt eine Teilmenge der Karten, Beratung nutzt SoLo Start
       { R: fpR, B: fpB });
     // Hinweis ausblenden: bleibt weg
     zuOrdner(B); await warte(200);

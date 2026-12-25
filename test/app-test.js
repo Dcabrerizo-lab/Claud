@@ -95,11 +95,13 @@ const MOCK = () => {
   ok('Erster Start: keine Karten, kein Kasten „So geht\'s“, keine Beispielwerte', (await p.locator('#cards > *').count()) === 0 && (await p.inputValue('#ek1Brutto')) === '');
   if (await p.isVisible('#schritte .sf-w2')) await p.click('#schritte .sf-w2'); // Leistungs-Check: Weg „Alles auf einer Seite“ wählen (src/schritte.js)
   await p.evaluate(() => document.getElementById('p1').click());
-  ok(KARTEN.length + ' Karten', (await p.locator('#cards .card').count()) + (await p.locator('#cards .karte-rf').count() ? 1 : 0) === KARTEN.length);
+  // Rundfunkbeitrag: eigene Karte oder Zeile bei der Hauptleistung, nie beides und nie keins ([rf-koppeln], wie test/dom-test.js)
+  const alleKarten = async () => { const n = await p.locator('#cards .card').count(), eigen = await p.locator('#c-rundfunk').count(), zeile = await p.locator('#cards .karte-rf').count(); return n + (zeile && !eigen ? 1 : 0) === KARTEN.length && !(zeile && eigen); };
+  ok(KARTEN.length + ' Karten', await alleKarten());
   ok('Schrift lokal geladen', await p.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => f.status === 'loaded'); }));
   ok('Hinweis zur Web-Version im Impressum ausgeblendet', await p.evaluate(() => { document.getElementById('legalBtn').click(); const h = document.getElementById('legalWeb').hidden; document.getElementById('legalClose').click(); return h; }));
   ok('Web-Scan (Tesseract/Claude, Dateifeld) nicht enthalten; Kamera-Scan und Text einfügen vorhanden', (await p.locator('#sc-file').count()) === 0 && (await p.locator('#sc-claudeBox').count()) === 0 && (await p.locator('#sc-take').count()) === 1 && (await p.locator('#sc-text').count()) === 1 && (await p.locator('#sc-local').count()) === 1);
-  for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so']) { await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, l); ok('Sprache ' + l, (await p.locator('#cards .card').count()) + (await p.locator('#cards .karte-rf').count() ? 1 : 0) === KARTEN.length); }
+  for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so']) { await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, l); ok('Sprache ' + l, await alleKarten()); }
   await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'de');
 
   // Sprachen nur bei Bedarf (src/sprachladen.js, Entscheidung David 21.11.2026): Startgröße, Dateien im Paket, Wechsel ohne Netz, Fehlerfall
