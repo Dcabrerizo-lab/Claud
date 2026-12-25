@@ -4782,7 +4782,7 @@
   {
    "id": "af-sozialhilfe-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag nach SGB XII (Grundsicherung im Alter und bei Erwerbsminderung, Hilfe zum Lebensunterhalt): Vordrucke Region Hannover und Landkreis Straubing-Bogen, sonst Datenblatt; jede offene Frage, Einnahme, Ausgabe und jedes Vermögen gemeldet und nie „nein“; „ja“ nie ohne Betrag, Summenzeilen nur vollständig, Jahresbeträge nie in der Monatsspalte; Gesundheitsangaben nie aus anderen Anträgen; Personen in der richtigen Spalte, minderjähriges Kind nur, wenn beantragt; fremdes Konto nirgends; Datei ohne XFA, damit Adobe dieselben Werte zeigt; nie Unterschrift oder Vollmacht",
+   "pruefung": "Haushaltsakte → Antrag nach SGB XII (Grundsicherung im Alter und bei Erwerbsminderung, Hilfe zum Lebensunterhalt): Vordrucke Region Hannover und Landkreis Straubing-Bogen, sonst Datenblatt; jede offene Frage, Einnahme, Ausgabe und jedes Vermögen gemeldet und nie „nein“; „ja“ nie ohne Betrag, Summenzeilen nur vollständig, Jahresbeträge nie in der Monatsspalte; Gesundheitsangaben nie aus anderen Anträgen; Personen in der richtigen Spalte, minderjähriges Kind nur, wenn beantragt; fremdes Konto nirgends; Datei ohne XFA, damit Adobe dieselben Werte zeigt; Wechselndes nur im Kalendermonat der Bestätigung; zu langer Name lässt die ganze Personenzeile leer; ohne feste Wohnung, Einzug später, Enkel und Mitbewohner ohne Sackgasse; nie Unterschrift oder Vollmacht",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4801,7 +4801,7 @@
   {
    "id": "af-rundfunk-datenblatt",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Befreiung vom Rundfunkbeitrag (Angaben in der Reihenfolge des Online-Formulars): Grund ausdrücklich gewählt und nie aus Akte oder Check geschlossen; ohne vorliegenden Bescheid kein Datenblatt; BAföG, BAB und Ausbildungsgeld gesperrt bei Wohnen im Elternhaus; Merkzeichen RF nur als Ermäßigung; Aktenzeichen nicht als Beitragsnummer; bei mehreren Personen gefragt, wer den Bescheid hat",
+   "pruefung": "Haushaltsakte → Befreiung vom Rundfunkbeitrag (Angaben in der Reihenfolge des Online-Formulars): Grund ausdrücklich gewählt und nie aus Akte oder Check geschlossen; ohne vorliegenden Bescheid kein Datenblatt; BAföG, BAB und Ausbildungsgeld gesperrt bei Wohnen im Elternhaus; Merkzeichen RF nur als Ermäßigung; Aktenzeichen nicht als Beitragsnummer; bei mehreren Personen gefragt, wer den Bescheid hat; Härtefälle Verzicht und Studium nur als formloses Schreiben mit den nötigen Nachweisen; Bestätigung gilt nur im Kalendermonat",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",

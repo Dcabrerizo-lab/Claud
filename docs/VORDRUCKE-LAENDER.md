@@ -51,12 +51,14 @@ Kein Bundesmuster und kein Landesvordruck gefunden, auch nicht für Bayern: Das 
 |---|---|---|
 | Region Hannover (NI) | ausfüllbar, zugeordnet (814 Felder, 567 Schlüssel) | 09-2026 |
 | Landkreis Straubing-Bogen (BY) | ausfüllbar, zugeordnet (573 Felder, 385 Schlüssel) | 01.03.2020, am 25.12.2026 noch so im Netz |
-| Landkreis Marburg-Biedenkopf (HE) | ausfüllbar (1.121 Felder), noch nicht zugeordnet → Datenblatt | |
+| Landkreis Marburg-Biedenkopf (HE) | ausfüllbar (1.121 Felder), bewusst nicht zugeordnet → Datenblatt | |
 | Stadt Schwabach (BY) | ausfüllbar, aber PDF von 2006 → Datenblatt | 2006 |
 | Bremen, Berlin, Landkreise Passau, Altenburger Land, Städte Traunstein, Neustadt | hier nicht abrufbar (403, 404, Zertifikat, Zeitüberschreitung) → Datenblatt, Datei nachreichen | |
 | alle anderen | Datenblatt | |
 
 - `src/sozialhilfe-antrag.js`: `fehlende()`, `eintraege()`, `vonHand()`, `datenblatt()`, `fuellen(P, L, …)`. Test am Original: `GSA_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-sozialhilfe-antrag.js`.
+- Beide Vordrucke gelten nur für das genannte Sozialamt (`nurStelle`). Andere Stelle oder unbekannte Fassung → Datenblatt. Marburg-Biedenkopf wird nicht zugeordnet (nur ein Landkreis, Entscheidung 25.12.2026).
+- Schwerbehindertenausweis: § 152 Abs. 5 SGB IX https://www.gesetze-im-internet.de/sgb_9_2018/__152.html (gelesen 25.12.2026).
 - Falle XFA: Die Datei Straubing-Bogen enthält eine zweite Fassung der Daten. pdf.js schreibt gleichnamige Felder dort falsch hinein (Vorname des Kindes beim Partner). Adobe zeigt bei solchen Dateien die XFA-Daten. Deshalb wird XFA vorher mit pdf-lib entfernt.
 - Falle Hannover: Frage 511 (Mittagessen), Person 2, „Nein“ hängt im PDF an Frage 510 (Ernährung) → von Hand. Feldnummern weichen ab Zeile 308 um eins ab, mehrere Betragsfelder tragen fremde Nummern. Die Betragsfelder in den Zeilen 313 bis 315 fassen nur vier Ziffern.
 - Falle Straubing-Bogen: Reihenfolge der Spalten wechselt je Zeile; Betrag „Strom in den Heizkosten“ heißt `Kabelfernsehen[2]`. Vermögen verlangt ein eigenes Formblatt.
@@ -71,10 +73,13 @@ Quellen (geladen 25.12.2026):
 ## Befreiung vom Rundfunkbeitrag (bundesweit, Stand 25.12.2026)
 Der Beitragsservice bietet auf seiner Seite keine leere PDF-Datei an. Der Antrag wird online ausgefüllt, ausgedruckt, unterschrieben und mit Kopie des Nachweises per Post geschickt. Das Papierformular gibt es laut Beitragsservice auch bei Städten und Gemeinden (Datei nachreichen, falls ausfüllbar vorhanden).
 - `src/rundfunk-antrag.js`: Datenblatt in der Reihenfolge des Online-Formulars (Gründe und Pflichtangaben am 25.12.2026 dort gelesen, nichts abgesendet). Ohne vorliegenden Bescheid kein Datenblatt.
-- Nicht im Online-Formular und deshalb nicht enthalten: Härtefall bei Verzicht auf eine bewilligte Leistung und bei Studierenden ohne BAföG-Anspruch.
+- Zwei Härtefälle stehen nicht im Online-Formular: Verzicht auf eine bewilligte Leistung und Studierende ohne BAföG-Anspruch. Dafür erzeugt `schreiben()` einen formlosen Antrag (§ 4 Abs. 6 RBStV: „gesonderter Antrag“).
+- Grund und Bescheid gelten nur im Monat der Bestätigung. Weitere volljährige Bewohner stehen im Datenblatt (§ 4 Abs. 7 Satz 4 RBStV).
 
 Quellen (gelesen 25.12.2026):
 - Formular https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare/befreiung-oder-ermaessigung-beantragen
 - Sozialleistungen https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/empfaenger-von-sozialleistungen
 - Behinderung https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/menschen-mit-behinderung
 - Infobroschüre (Stand Dezember 2025, Anschrift) https://www.rundfunkbeitrag.de/pxy/assets/4529007aa410988a5eb1ef46b440d342102bb3cf/Infobrosch%C3%BCre%20Befreiung%20%26%20Erm%C3%A4%C3%9Figung.pdf
+- Studierende https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/informationen-fuer-studierende
+- § 4 RBStV https://www.gesetze-bayern.de/Content/Document/RBeitrStV-4
