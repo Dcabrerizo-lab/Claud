@@ -43,7 +43,7 @@ for (const l of L) {
 ck('[p5-texte] Vorschau: Sozialamt bekommt eigenen Zeitraum-Text', /p === 'ga' \? h\('p', \{ class: 'note pp-zeitraum', 'data-t': 'pb\.zeitraumSa'/.test(lies('erweiterungen/vorschau.js')));
 ck('[p5-texte] Vorschau: Eigentum beim Wohngeld mit eigener Frage', /teil === 'wg' \? 'eigentumwg' : 'eigentum'/.test(lies('erweiterungen/vorschau.js')));
 for (const f of ['datenschutz.html', 'datenschutz-ios.html', 'datenschutz-pflege.html', 'datenschutz-pflege-ios.html']) for (const o of ['', 'site/', 'docs/'])
-  ck(`[p5-texte] ${o}${f}: Stand nach der letzten Änderung`, /Stand: 21\. Dezember 2026/.test(lies(o + f)));
+  ck(`[p5-texte] ${o}${f}: Stand nach der letzten Änderung`, (/pflege/.test(f) ? /Stand: 21\. Dezember 2026/ : /Stand: 25\. Dezember 2026/).test(lies(o + f)));
 
 console.log(`${fehler ? 'FAIL' : 'OK'} [p5-fable] ${ok} ok, ${fehler} Fehler`);
 process.exit(fehler ? 1 : 0);

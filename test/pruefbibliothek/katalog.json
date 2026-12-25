@@ -7151,6 +7151,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-vordruck-abruf",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "App holt leere amtliche Vordrucke selbst: keine Anfrage vor dem Tippen, nur Kürzel mit fester https-Adresse aus dem Paket, keine Angaben der Person, keine Weiterleitung, Größe und Zeit begrenzt; unbekannte Fassung wird nicht ausgefüllt und nicht behalten; ohne Netz klarer Satz und ein Weg weiter; Vorgang gewechselt → spätes Ergebnis verworfen; „Alles löschen“ löscht auch die behaltenen Vordrucke",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/app-test-vordruck.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
