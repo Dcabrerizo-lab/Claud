@@ -131,6 +131,13 @@ var Antragsweg = (function () {
       r2.appendChild(knopf('aw-chip', 'Stimmt nicht mehr', function () { A().stimmtNicht(a, x.fakt); sichern(); zeichnen('h'); })); b.appendChild(k);
     });
   }
+  // Datum gehört zu genau diesem Familienstand (Akte.seit); ein Datum von früher nur mit ausdrücklichem „Stimmt“
+  var SEIT = { getrennt: 'Seit wann getrennt?', geschieden: 'Seit wann geschieden?', aufgehoben: 'Seit wann aufgehoben?' };
+  function seitFeld(k, p) {
+    var s = p.familienstandSeit || {}, alt = A().seitAlt(p, tag()), w = feld({ getrenntSeit: s.stand === p.familienstand ? s.am : '' }, 'getrenntSeit', SEIT[p.familienstand], 'datum'), n = w.querySelector('input');
+    n.addEventListener('input', function () { A().seitSetzen(p, n.value); sichern(); }); k.appendChild(w);
+    if (alt) { k.appendChild(el('p', 'aw-klein aw-seit-alt', 'Bisher stand hier der ' + alt + '. Gilt dieses Datum auch für „' + FAMTEXT[p.familienstand] + '“?')); k.appendChild(knopf('aw-chip', 'Ja, dieses Datum stimmt', function () { A().seitSetzen(p, alt); sichern(); zeichnen('h'); })); }
+  }
   function karte(i, titel) { var k = el('div', 'aw-karte'); k.appendChild(el('h3', '', titel || rufname(i))); return k; }
   var S = {
     haushalt: { zeigen: function (b) {
@@ -160,7 +167,7 @@ var Antragsweg = (function () {
       if (ohne.length > 1) b.appendChild(knopf('aw-chip', 'Alle Kinder sind meine eigenen', function () { ohne.forEach(function (p) { p.beziehung = 'leiblich'; }); sichern(); zeichnen('h'); }));
       c.akte.personen.forEach(function (p, i) {
         var x = A().alter(p.geb, tag()), k = karte(i); if (p.rolle === 'andere') return;
-        if (p.rolle !== 'kind' || (x !== null && x >= 15 && x < 25)) { k.appendChild(wahl(p, 'familienstand', 'Familienstand', A().FAM, FAMTEXT)); if (/^(getrennt|geschieden|aufgehoben)$/.test(p.familienstand)) k.appendChild(feld(p, 'getrenntSeit', null, 'datum')); }
+        if (p.rolle !== 'kind' || (x !== null && x >= 15 && x < 25)) { k.appendChild(wahl(p, 'familienstand', 'Familienstand', A().FAM, FAMTEXT)); if (SEIT[p.familienstand]) seitFeld(k, p); }
         if (p.rolle === 'kind' && x !== null && x < 25) k.appendChild(wahl(p, 'beziehung', 'Dieses Kind ist', Object.keys(BEZ), BEZ));
         if (k.childNodes.length > 1) b.appendChild(k);
       });
