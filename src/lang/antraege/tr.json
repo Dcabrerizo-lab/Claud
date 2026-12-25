@@ -47,5 +47,10 @@
   "ant.n.nachfragen": "Uzun süredir cevap yok: {name}",
   "f.onlineLink": "Online başvuruyu aç",
   "ant.bescheid": "Kararı kontrol et",
-  "ant.wid.vorbei": "Bu hesaplamaya göre karara (Bescheid) itiraz etmek için son gün {datum} idi. Mektup daha geç geldiyse veya kararda nasıl itiraz edebileceğiniz yazmıyorsa (Rechtsbehelfsbelehrung), süre hâlâ devam ediyor olabilir. Bir danışma merkezi bunu kontrol edebilir – kararın hâlâ değiştirilip değiştirilemeyeceğini de."
+  "ant.wid.vorbei": "Bu hesaplamaya göre karara (Bescheid) itiraz etmek için son gün {datum} idi. Mektup daha geç geldiyse veya kararda nasıl itiraz edebileceğiniz yazmıyorsa (Rechtsbehelfsbelehrung), süre hâlâ devam ediyor olabilir. Bir danışma merkezi bunu kontrol edebilir – kararın hâlâ değiştirilip değiştirilemeyeceğini de.",
+  "ant.ausfuellen": "Başvuruyu doldurt",
+  "ant.nurDe": "Formlar Almancadır. Bu sayfalar da şimdilik yalnızca Almancadır.",
+  "ant.neuForm": "Formlar artık bilgilerine uymuyor. Onları yeniden oluştur.",
+  "ant.nichtMit": "Başvurudaki ad, adres ve doğum tarihi mektuplarında gönderen olarak yer alır; paylaşırken bunların seçimini kaldırabilirsin. Başvurudaki diğer hiçbir şey gönderilmez. Bunun için basılı formları yanına al.",
+  "ant.teil": "“Başvuruyu doldurt” bilgileri; banka hesabı, vergi kimlik numarası ve emeklilik sigortası numarası dahil"
 }

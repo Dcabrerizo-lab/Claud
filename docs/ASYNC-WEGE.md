@@ -22,6 +22,7 @@ Stand: 15.12.2026, ermittelt aus allen `.then(`, `await`, `setTimeout`, `FileRea
 | Formular verstehen: mit Claude auswerten | `async:formular-claude` | `scanNurAktuell` |
 | Kontoauszug: Bild | `async:kontoauszug-bild` | `laufNr` in src/kontoauszug.js |
 | Kontoauszug: PDF | `async:kontoauszug-pdf` | `laufNr` in src/kontoauszug.js |
+| Antrag ausfüllen lassen: gewählte Vordrucke lesen | `async:antragsweg-vordruck` | `lauf`, `holSeite` und Vorgang in `holen()`, src/antragsweg-app.js |
 | An meine Beratungsstelle geben (Ratsuchende): SoLo-Datei und QR-Code (Verschlüsselung) | `async:weitergabe-rs-datei` | `rs.gen` in src/klient.js (zählt bei rsNeu, also beim Wechsel, und beim Zuklappen des Kastens); neuer Weitergabe-Code bei anderem Vorgang |
 
 Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, aber mit demselben Schutz:
@@ -29,9 +30,14 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Weg | Schutz | Test |
 |---|---|---|
 | Brief prüfen: Dokument-Scanner bzw. Kamera der App (`fotoText`) | `elNurAktuell`; Scan-Ordner nur vom neuesten Scan geleert (`scanLaufNr` in `fotoText`) | [kette-bild-bescheid-scan] |
-| Amtliches PDF ausfüllen: Datei lesen, Fassung erkennen, neue Datei erzeugen (noch in keinem Paket) | `marke()` in src/pdf-ausfuellen.js (Lauf und Vorgang) | `test/test-pdf-ausfuellen.js` (Fall gewechselt beim Lesen und beim Füllen, Gegenprobe) |
-| Antragsweg: mehrere Formulare nacheinander füllen (noch in keinem Paket) | Laufzähler und Vorgang in `speichern()`, src/antragsweg.js | `test/test-antragsweg.js` (Fall gewechselt) |
-| Vordrucke mit pdf.js füllen: src/wohngeld-antrag.js (`lesen`, `fuellen`) und die Anträge, die darüber laufen: src/wbs-antrag.js, src/antrag-bogen.js, src/sozialhilfe-antrag.js, src/ausweis-antrag.js, src/bafoeg-antrag.js, src/elterngeld-antrag.js, src/uvg-antrag.js, src/but-antrag.js; ebenso src/akte-anlagen.js über src/pdf-ausfuellen.js (noch in keinem Paket und ohne Oberfläche) | Die Funktionen speichern und zeigen nichts, sie geben nur die neue Datei zurück. **Wer sie aufruft, muss Lauf und Vorgang prüfen** (wie `speichern()` in src/antragsweg.js), bevor er die Datei zeigt oder teilt | mit dem Einbau in die Oberfläche: Fall „Vorgang gewechselt“ je Aufrufer |
+| Fragen-Bildschirm: Formulare eines Antrags nacheinander füllen und speichern, vorher fehlende Vordrucke holen (danach Lauf, Vorgang, Stand und Sperren neu geprüft) | Laufzähler, Vorgang und ctx in `fuellenAlle()`, src/antragsfragen.js; jede Eingabe und jeder Seitenwechsel zählt weiter. src/fragen/verzeichnis.js reicht nur durch | `test/test-antragsfragen.js` (Vorgang gewechselt, Seite verlassen, Blatt geschlossen, Wechsel zwischen zwei Formularen, Gegenprobe) |
+| Antragsweg: leere Vordrucke beim Amt holen (nur App) | `lauf`, `holSeite`, Nummer der Öffnung und Vorgang in `abrufSeite()` (`ok()`), src/antragsweg-app.js | [vordruck-abruf] |
+| Antragsweg: Rückrufe eines Blatts (Speichern, Vordruck lesen und prüfen, fertige Datei ausgeben, Konto-Seite) nach Schließen oder Vorgangswechsel | Nummer der Öffnung und Vorgang in `starten()` (`meins()`), src/antragsweg-app.js | [antraege-einbau] (Wechsel während des Füllens, alter Knopf, alter Rückruf) |
+| Amtliches PDF ausfüllen: Datei lesen, Fassung erkennen, neue Datei erzeugen (Kontrollansicht `karte()`: in keinem Paket eingebunden; `lesen`/`fuellen` nutzt der Antragsweg mit eigenem Schutz) | `marke()` in src/pdf-ausfuellen.js (Lauf und Vorgang) | `test/test-pdf-ausfuellen.js` (Fall gewechselt beim Lesen und beim Füllen, Gegenprobe) |
+| Antragsweg: mehrere Formulare nacheinander füllen | Laufzähler und Vorgang in `fuellenAlle()`, src/antragsweg.js | `test/test-antragsweg.js` (Fall gewechselt) |
+| Antragsweg: Meldung „Alles ist gespeichert“ nach dem Schreiben | `standNr` und Vorgang in `stand()`, src/antragsweg-app.js | [antragsweg-app] |
+| Antragsweg: Modul laden (App: Datei im Paket) | `nr` und Vorgang in src/antragsweg-lader.js | [blaetter-vorgang] |
+| Vordrucke mit pdf.js füllen: src/wohngeld-antrag.js (`lesen`, `fuellen`) und die Anträge, die darüber laufen: src/wbs-antrag.js, src/antrag-bogen.js, src/sozialhilfe-antrag.js, src/ausweis-antrag.js, src/bafoeg-antrag.js, src/elterngeld-antrag.js, src/uvg-antrag.js, src/but-antrag.js; ebenso src/akte-anlagen.js über src/pdf-ausfuellen.js | Die Funktionen speichern und zeigen nichts, sie geben nur die neue Datei zurück. **Wer sie aufruft, muss Lauf und Vorgang prüfen** (wie `speichern()` in src/antragsweg.js), bevor er die Datei zeigt oder teilt | [antraege-einbau], `test/test-antragsfragen.js` |
 | Kontoauszug: Kamera der App (`ctx.foto`) | `laufNr` in src/kontoauszug.js (gleicher Weg wie Bild/PDF) | – |
 
 ## Wege ohne Ergebnis in einem anderen Vorgang (geprüft 15.12.2026)
@@ -55,6 +61,8 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Web-App-Update (neue Fassung) | src/pwa/registrierung.js, src/pwa/sw.js | sofort neu laden nur beim Start, solange nichts eingegeben ist; sonst nur ein Hinweis (Neuladen auf Knopfdruck); Zwischenspeicher der Dateien, kein Vorgangsinhalt |
 | Deutsche Fachwörter auszeichnen (Zeitgeber 30 ms nach Änderungen der Seite) | src/denetz.js | setzt nur Sprach-Attribute an der gerade sichtbaren Seite, kein Inhalt |
 | „Rückgängig“-Knopf nach dem Löschen einer Frist (verschwindet nach 10 s) | src/fristen.js | Rückgängig nur bei gleichem Ladestand (`nr === ladeNr`, zählt beim Vorgangswechsel) |
+| PC-Ansicht neu zeichnen, offene Fragen angefangener Anträge zählen | src/pc-ansicht.js | zeichnet immer aus dem dann geöffneten Vorgang; gezählt wird nur gelesen, und die Zahl gilt nur für denselben Vorgang und denselben Stand der Angaben (`zahlen.stand`) |
+| Arbeitsplatz am PC neu zeichnen, Rechenweg nachladen | src/arbeitsplatz.js, src/rechenweg-lader.js | zeichnet immer aus dem dann geöffneten Vorgang; Vorgangswechsel leert den Bereich sofort (`neu()`); Rechenweg nur, wenn der Aufklapper noch im Dokument steht und die Beratung noch aktiv ist |
 | Ausfüllhilfe und Kontoauszug nachladen (Programmteil beim ersten Öffnen) | src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js | lädt nur Code; der Inhalt entsteht beim Öffnen aus dem dann geöffneten Vorgang |
 | Schlüssel aus der PIN ableiten | src/krypto.js | Teil der PIN-Sperre (siehe oben) |
 | Ältere Browser: Ergänzungen (Promise, FileReader, Zeitgeber) | src/ergaenzung-alt.js | nur Ersatz fehlender Browser-Funktionen |

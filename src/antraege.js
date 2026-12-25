@@ -210,7 +210,9 @@ var Antraege = (function () {
     }
     // Abgeschickt / Widerspruch eingelegt: Nachfragen, später Untätigkeitsklage
     if (e.s === 'ab' || e.s === 'wid') art.appendChild(untaetigEl(id, e, h));
+    if (e.s === 'vor' && ctx.veraltet && ctx.veraltet(id)) art.appendChild(el('p', 'warn ant-neu', t('ant.neuForm'))); // Angaben nach dem Erzeugen der Formulare geändert
     var btns = el('div', 'btns');
+    if (e.s === 'vor' && ctx.ausfuellen && ctx.ausfuellen(id)) { var af = knopfEl('btn primary klein ant-ausfuellen', t('ant.ausfuellen'), function () { ctx.ausfuellen(id)(); }); btns.appendChild(af); }
     if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn klein', t('ant.mappe'), function () { ctx.mappe(id); }));
     // Bescheid da: direkt zur Bescheid-Prüfung („Brief prüfen“ mit der passenden Stelle, Datum des Bescheids übernommen; Prozesstest 13.12.2026)
     if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn primary klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null, nachWid); }); btns.appendChild(bp); }
@@ -310,14 +312,22 @@ var Antraege = (function () {
     box.textContent = '';
     if (!bereit()) return;
     var h = heute(), l = liste();
-    if (!l.length) { box.appendChild(el('p', 'muted', t('ant.leer'))); return; }
+    if (!l.length) { box.appendChild(el('p', 'muted', t('ant.leer'))); alleEl(box); return; }
     box.appendChild(el('p', 'small muted ant-intro', t('ant.intro')));
     l.forEach(function (x) { box.appendChild(eintragEl(x, h)); });
+    alleEl(box);
+  }
+  // Jeder Antrag auch ohne Check: „Antrag ausfüllen lassen“ mit allen Leistungen (src/antragsweg-app.js), zugeklappt; Suchziel o-ausfuellen
+  function alleEl(box) {
+    var ids = ctx.alleAusfuellen ? ctx.alleAusfuellen() : []; if (!ids.length || !ctx.ausfuellen) return;
+    var d = el('details', 'mehr ant-alle'), r = el('div', 'btns'); d.id = 'antAlle'; d.appendChild(el('summary', null, t('ant.ausfuellen')));
+    ids.forEach(function (id) { var f = ctx.ausfuellen(id); if (!f) return; var b = knopfEl('btn ghost klein', name(id), f); b.setAttribute('data-aw-alle', id); r.appendChild(b); }); d.appendChild(r); box.appendChild(d);
   }
   function neu() { if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} } render(); }
 
   // ctx = { t, datum(d), gewaehlt() → [id], altAbgeschickt(), mappeBegonnen(), name(id), nameDe(id), empfaenger(id) → [Zeilen], absender() → { zeilen, ort },
-  //         textAusgeben(text, titel, msg), mappe(id), neu() }
+  //         textAusgeben(text, titel, msg), mappe(id), neu(), alleAusfuellen() → [Leistungen, die der Antragsweg kann],
+  //         ausfuellen(id) → Funktion, die den Antragsweg öffnet, oder null }
   function init(c) {
     ctx = c;
     speicher.laden(function (v) { daten = normiere(v); geladen = true; neu(); });

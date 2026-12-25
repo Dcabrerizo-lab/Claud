@@ -21,7 +21,7 @@ Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rent
 | Bereiche | Rechnen und Brief/Pflege (Rechtsteil: Fable, Stufe 3; Rest Opus), Bedienung, Sprachen, Technik/Store, Recht/Markt (Opus, Stufe 4); Ampel 🟢/🟡/🔴 je Bereich |
 | Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
 | Abgleich amtliche Rechner | **Pflicht vor jeder Version und nach jeder Werte-Umstellung** (Vorgabe des Nutzers 12.12.2026): `gross-abgleich.yml` (3.000 Wohngeld-Haushalte gegen den Wohngeldrechner, 300 Familien gegen den KiZ-Lotsen) und `gross-schwer.yml` (Grenz- und Sonderfälle) auf main starten; Ergebnis in den Verkaufsreife-Bericht. Läuft auf GitHub, kostet kein Claude-Guthaben. Nach Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind |
-| Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (16 Blickwinkel, seit 11.12.2026, Nr. 15–16 seit 13.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
+| Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (17 Blickwinkel, seit 11.12.2026, Nr. 15–16 seit 13.12.2026, Nr. 17 seit 25.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
 | Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
 | Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
 
@@ -311,6 +311,59 @@ Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (son
 | Befund lesen | Summary des Laufs, Abschnitt „Verbindungen der App“: Ziel, TLS-Name (SNI), Bytes. Rohdaten im Artefakt `netz-mitschnitt` (pcap für Wireshark) |
 
 **Erste Läufe (03.12.2026, Läufe 47159635851 und 47173461669): Befund**, Issue #256. Die App (WebView im App-Prozess) hat Abfragen an `content-autofill.googleapis.com` geschickt (Autofill-Vorhersagen von Chromium zu Formularfeldern), ca. 8–10 s nach dem Start; Autofill-Dienst im Emulator: „Autofill mit Google“. ML Kit/Datatransport hat nichts gesendet (6 Ereignisse verworfen). Abhilfe (PR #258): Netzsperre für die WebView der App (androidx.webkit `ProxyController`); die Autofill-Ausnahme allein reichte nicht (Lauf 47176659015). Danach **kein Befund** (Lauf 47182100355, Testlauf auf dem Branch). Siehe `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
+
+## Vordruck-Wächter
+
+Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gibt“). Merkt jede Woche, ob ein Amt einen Vordruck geändert, verschoben oder ersetzt hat, den SoLo ausfüllt.
+
+| Was | Wo |
+|---|---|
+| Werkzeug | `tools/vordruck-waechter.js` (`--liste`, `--nur ID,ID`, `--bericht`, `--json`, `--stand-neu`, `--dateien <Ordner>`) |
+| Adressen und Fassungen | dort, wo die App sie liest: `src/antragsweg-app.js` (DATEIEN), `src/pdf-ausfuellen.js`, `src/ausfuellhilfe-daten.js`, Listen `FASSUNGEN` der Rechenteile |
+| Amtliche Seite je Vordruck | `tools/vordruck-seiten.json` (nur Seite und Suchwort, keine Datei-Adressen) |
+| Vergleichsstand (Felder, Text je Seite, Dateien auf der Amtsseite) | `docs/vordruck-stand.json`, vom Werkzeug erzeugt |
+| Workflow | `.github/workflows/vordruck-waechter.yml`: mittwochs 04:47 UTC und von Hand |
+| Meldung | ein offenes Issue mit Label `pruefung-vordrucke` (wird aktualisiert, nie doppelt; schließt sich nicht von selbst) |
+| Offline-Test | `test/test-vordruck-waechter.js`: Jede Fassung braucht Adresse, amtliche Seite (oder Grund) und Feldliste |
+
+| Befund | Bedeutung | Was tun |
+|---|---|---|
+| neue Fassung | SoLo erkennt die Datei nicht mehr und nimmt sie nicht an; der Bericht nennt neue, weggefallene und umbenannte Felder | Felder neu zuordnen, Fassung **zusätzlich** eintragen (alte Datei kann noch im Umlauf sein) |
+| Seite verlinkt unsere Datei nicht mehr | meist gibt es einen Nachfolger; der Wächter prüft die dort verlinkte Datei gleich mit | Adresse ändern, bei unbekannter Fassung vorher zuordnen |
+| neue Datei auf der Seite | zusätzlicher Vordruck, z. B. für das neue Jahr | ansehen, wenn nötig aufnehmen |
+| Felder gleich, Text geändert | Eine Frage, ein Betrag oder nur der Stand kann sich geändert haben | genannte Seiten lesen |
+| Adresse tot | 404 oder keine PDF mehr | neue Datei suchen |
+| nicht prüfbar | 403, Zeitlimit, Serverfehler (nach zweitem Versuch): kein Befund | im Browser laden, dann `node tools/vordruck-waechter.js --dateien <Ordner>` |
+
+**Vergleichsstand erneuern:** erst die Befunde abarbeiten, dann aus dem Artefakt `vordruck-pruefung` die Datei `vordruck-stand.json` nach `docs/` kopieren und per PR einreichen. Eine unbekannte Fassung überschreibt den alten Stand nie.
+**Neuer Vordruck in SoLo:** Der Test verlangt einen Eintrag in `tools/vordruck-seiten.json` und die Feldliste (`--dateien <Ordner> --stand-neu docs/vordruck-stand.json`).
+**Höflich:** nacheinander, 2 s Pause je Rechner, Kennung „SoLo-Vordruck-Waechter“, ein zweiter Versuch nach einer Minute. Sperren werden nicht umgangen. PDFs bleiben im Arbeitsspeicher.
+**Grenzen:** Der Wächter kennt nur Vordrucke, die SoLo schon ausfüllt. Neue Landesvordrucke für Länder ohne Eintrag, das Online-Formular zum Rundfunkbeitrag und reine Auswahllisten im Feldvergleich sieht er nicht.
+
+## Ausfüll-Nachweis
+
+Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angegebenen Formulare auch ausgefüllt werden?“). Füllt jede Woche und nach jeder Änderung an den Rechenteilen **jeden** Vordruck am amtlichen Original mit erfundenen Haushalten aus, öffnet die Datei neu und liest alles zurück.
+
+| Was | Wo |
+|---|---|
+| Werkzeug | `tools/ausfuell-nachweis.js` (`--nur ID`, `--teil 1/4`, `--bericht`, `--lager <Ordner außerhalb>`, `--dateien`, `--offen`, `--vorschlag`, `--stand-neu`) |
+| Liste der Vordrucke | aus dem Code, dieselbe wie beim Vordruck-Wächter; dazu ältere Fassungen (`weitere` in `tools/vordruck-seiten.json`) |
+| Haushalte | `tools/ausfuell-haushalte.js`: „einfach“ (eine Person, ein Kind) und „voll“ (Paar, drei Kinder, Großmutter, Lohn, Miete) und „groß“ (dazu zwei Kinder und ein Erwachsener); die Fragen von SoLo werden dafür wirklich beantwortet. Jobcenter: `test/haushalt-jobcenter.js` |
+| Was mit jedem Feld ist | `tools/ausfuell-felder.json`: Muster → Punkt aus „selbst eintragen“ oder Grund |
+| Vergleichsstand | `tools/ausfuell-stand.json`: Prüfwert der Zuordnung, ungeklärte, nie gefüllte Felder und übliche Einträge je Fassung |
+| Workflow | `vordruck-waechter.yml`, Job `ausfuellen`; Bericht als Tabelle in der Zusammenfassung und als Artefakt `ausfuell-nachweis` |
+| Meldung | ein offenes Issue mit Label `pruefung-ausfuellen` |
+| Offline-Test | `test/test-ausfuell-nachweis.js` mit eingebauten Fehlern (Feld vertauscht, Eintrag weggelassen, gekürzt, Unterschrift ausgefüllt …) |
+
+| Rot, wenn | Was tun |
+|---|---|
+| ein geplanter Eintrag fehlt, im falschen Feld steht, gekürzt oder im Ausdruck nicht zu lesen ist; etwas Ungeplantes oder die Unterschrift ausgefüllt ist | Rechenteil berichtigen |
+| etwas nicht passte und nicht in „selbst eintragen“ steht | `vonHand()` oder Text ergänzen |
+| Zuordnung der Felder geändert | am Original ansehen (gefüllte Seite als Bild), dann Stand erneuern |
+| neue ungeklärte Felder, oder ein sonst üblicher Eintrag (mindestens jeder fünfte Haushalt) kommt gar nicht mehr vor. Seltene Felder sind nur ein Hinweis | Feld zuordnen, Regel ergänzen oder den weggefallenen Eintrag zurückholen |
+
+**Stand erneuern:** Abweichungen ansehen, dann `ausfuell-stand.json` aus dem Artefakt nach `tools/` kopieren (oder örtlich `--nur ID --stand-neu`). **Nicht geprüft** (403, Zeitlimit, Datei holt die Person selbst) steht immer in der Tabelle, nie als grün; solche Dateien im Browser laden und mit `--dateien <Ordner>` prüfen.
+**Grenzen:** Ob ein Feld dasselbe fragt wie SoLo, sieht das Werkzeug nur bei Namen, Geburtsdatum, Anschrift, Telefon, IBAN und Ja/Nein an der Beschriftung. Alles andere sichert der Prüfwert der Zuordnung: Sie wurde einmal am Bild geprüft und darf sich nicht unbemerkt ändern. Umrisse für fremde Buchstaben sind kein lesbarer Text (`test/test-schriftzug.js`).
 
 ## Gesetzes-Wächter
 

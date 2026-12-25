@@ -261,7 +261,9 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
     const erwartet = soll.includes(id);
     const land = res[id] && res[id].level === 'nein' && res[id].hl === 'land'; // Landesleistung außerhalb des Landes: gewollt ohne Karte
     if (erwartet && land) { if (!einfach) hinweise.push(f.id + ' ' + fassung + ': ' + id + ' als Landesleistung außerhalb des Landes ohne Karte (gewollt)'); continue; }
-    pruefe(f.id, fassung, T + 'sichtbar:' + id, !!karten[id] === erwartet, erwartet ? 'Karte fehlt in der Ergebnisliste' : 'Karte erscheint, obwohl die Fassung sie nicht zeigt');
+    // Rundfunkbeitrag gekoppelt ([rf-koppeln]): statt der eigenen Karte steht die Zeile in der Karte der Leistung, die befreit
+    const zeile = id === 'rundfunk' && !karten[id] && ((res[id] || {}).an || []).some((x) => karten[x] && karten[x].querySelector('.karte-rf'));
+    pruefe(f.id, fassung, T + 'sichtbar:' + id, (!!karten[id] || zeile) === erwartet, erwartet ? 'Karte fehlt in der Ergebnisliste' : 'Karte erscheint, obwohl die Fassung sie nicht zeigt');
   }
   // Pflege-Variante: überhaupt keine Karte außerhalb VAR_KARTEN (mit Kindern auch VAR_KARTEN_KINDER)
   if (fassung === 'pflege') {

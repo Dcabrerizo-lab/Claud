@@ -38,7 +38,7 @@ var Suche = (function () {
     ['mappe', 'M', 'ordner.mappe'],
     ['einst', 'E', 'nav.einst'], ['e-sprache', 'E', 'lang.label'], ['e-anzeige', 'E', 'set.anzeige.h'], ['e-erinnern', 'E', 'set.erinnern.h'], ['e-sicher', 'E', 'set.sicher.h'],
     ['e-fach', 'E', 'set.fach.h'], ['e-about', 'E', 'set.about.h'],
-    ['ordner', 'O', 'nav.ordner'], ['o-fristen', 'O', 'fri.h'], ['o-ergebnis', 'O', 'ordner.ergebnis'], ['o-import', 'O', 'kw.imp.h']
+    ['ordner', 'O', 'nav.ordner'], ['o-fristen', 'O', 'fri.h'], ['o-ergebnis', 'O', 'ordner.ergebnis'], ['o-ausfuellen', 'O', 'ant.ausfuellen'], ['o-import', 'O', 'kw.imp.h']
   ]);
 
   // Sprache wechseln (Entscheidung David 13.12.2026: nur noch unter Einstellungen → Anzeige, kein Knopf oben): Wort „Sprache“ und alle
