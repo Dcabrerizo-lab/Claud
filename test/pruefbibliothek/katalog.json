@@ -5112,7 +5112,7 @@
     {
    "id": "af-kette-bescheid-abgleich",
    "bereich": "Bedienung",
-   "pruefung": "Antrag und Check verschieden bei Personen, Miete, Heizung oder Einkommen: Hinweis mit Knöpfen über der Bescheid-Prüfung und direkt über dem Ergebnis, nie „stimmt überein“ ohne ihn (4 Bescheidarten × privat/Beratung); Gegenprobe ohne Unterschied; nach dem Klären weg, nach neuer Änderung wieder da; nichts bleibt nach Vorgangswechsel oder Löschen",
+   "pruefung": "Antrag und Check verschieden bei Personen, Miete, Heizung oder Einkommen: Hinweis mit Knöpfen über der Bescheid-Prüfung und direkt über dem Ergebnis, nie „stimmt überein“ ohne ihn (4 Bescheidarten × privat/Beratung); Gegenprobe ohne Unterschied; nach dem Klären weg, nach neuer Änderung wieder da; jede Angabe, die die Bescheid-Prüfung aus dem Check liest, wird verglichen (Liste aus dem Code), auch „Antrag ja, Check ohne Haken“; nichts bleibt nach Vorgangswechsel oder Löschen",
    "herkunft": "Fund der Prozesskette [kette-antraege], 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

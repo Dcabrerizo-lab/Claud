@@ -925,7 +925,7 @@
     if (!$('mappe').hidden) buildMappe();
     if (!$('ergBlatt').hidden) ebBauen();
     renderScan();
-    if (window.AntragswegApp) AntragswegApp.sprache();
+    if (window.AntragswegApp) AntragswegApp.sprache(); if (briefArt && aktAnsicht === 'briefe') briefAbgleich();
     if (window.Ausfuellhilfe) Ausfuellhilfe.sprache(); // offene Ausfüllhilfe neu zeichnen
     if (window.Kontoauszug) Kontoauszug.sprache(); // Knopf und offenes Blatt „Werte vom Kontoauszug“
     if (esModus) esRender();
@@ -6452,7 +6452,12 @@
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
       check: function () { return started && edited ? state : null; },
       akte: function () { var r = null; Store.get('lotse.akte', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && Array.isArray(r.personen) && r.personen.length ? r : null; },
-      entschieden: function () { var r = null; Store.get('lotse.akte-check', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && r.v === 1 && r.entschieden || {}; }, // src/akte-check-app.js
+      // „Verglichen, der Check stimmt“ je Angabe: Teil „bescheid“ im Merker von src/akte-check-app.js
+      merker: function () { var r = null; Store.get('lotse.akte-check', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && r.v === 1 ? r : { v: 1, begonnen: started && edited, gesehen: {}, entschieden: {} }; },
+      verglichen: function () { return this.merker().bescheid || {}; },
+      merken: function (m) { return Store.set('lotse.akte-check', JSON.stringify(Object.assign(this.merker(), { bescheid: m }))) !== false; },
+      lang: function () { return lang; },
+      antragVom: function (id) { var x = window.Antraege ? Antraege.liste().filter(function (y) { return y.id === id && y.s !== 'vor' && /^\d{4}-\d{2}-\d{2}$/.test(y.ab); })[0] : null; return x ? Fmt.datum(new Date(x.ab + 'T12:00:00'), 'de') : ''; },
       geklaert: function () { if (briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } },
       heute: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
       laden: function (fn) { if (window.AntragswegApp.laden) AntragswegApp.laden(fn); else fn(); },

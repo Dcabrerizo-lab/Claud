@@ -344,7 +344,7 @@ var Antraege = (function () {
     rechtsweg: rechtsweg, untaetigAb: untaetigAb, normiere: normiere, brief: brief, STATUS: STATUS, RECHTSWEG: RECHTSWEG,
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, naechstes: naechstes,
-    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s }; }); },
+    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s, ab: x.e.ab || '' }; }); },
     sprache: function () { if (bereit()) render(); },
     uhr: function (s) { uhrTest = gueltigerTag(s) ? s : null; }
   };

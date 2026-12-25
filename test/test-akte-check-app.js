@@ -58,7 +58,7 @@ const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(
   s = await neu(akte()); s.w.__solo.set(CHECK); s.w.__solo.speichern(); await K.warte(100); aw = await blatt(s); aufhoeren(s); s.w.AntragswegApp.zurueck(); await K.warte(400); ck('ende: „Zurück“ auf der Seite führt hinaus, nichts übernommen', aw.hidden && st(s).miete === 480 && !s.errors.length, s.errors);
   // ---------- wechsel ----------
   K.nav(s, 'ordner'); await K.warte(30); K.anlegen(s, 'Zweiter Fall'); await K.warte(300); s.w.__solo.set(CHECK); await K.warte(300); ck('wechsel: neuer Vorgang: nichts davon', !karte(s) && s.w.AkteCheckApp.stand().liste.length === 0, tx(karte(s))); s.w.close();
-  ck('wechsel: Merker gehört zum Vorgang und geht nie mit', V.DATEN.includes('lotse.akte-check') && Array.isArray(WE.FELDER) && !WE.FELDER.some((x) => /akte/.test(J(x))));
+  ck('wechsel: Merker gehört zum Vorgang und geht nie mit', V.DATEN.includes('lotse.akte-check') && Array.isArray(WE.FELDER) && !WE.FELDER.some((x) => /akte-check/.test(J(x))));
   // Check gelöscht und neu begonnen: alte Entscheidungen gelten nicht weiter
   s = await neu(akte(), { 'lotse.akte-check': J({ v: 1, begonnen: true, gesehen: {}, entschieden: {} }) }); await setze(s); karte(s).querySelector('.ac-spaeter').click(); await K.warte(400); const m1 = merk(s), leer = Object.assign({}, s.mem); delete leer['lotse.state']; s.w.close();
   s = await neu(null, leer); await new Promise((r) => s.w.AntragswegApp.laden(r)); ck('wechsel: Check neu begonnen: Seite wieder fällig', !!m1.gesehen.miete && s.w.AkteCheckApp.stand().faellig && s.w.AkteCheckApp.stand().liste.some((x) => x.feld === 'miete' && x.art === 'leer'), m1); s.w.close();
