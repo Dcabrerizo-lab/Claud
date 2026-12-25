@@ -78,7 +78,7 @@ const UMFAENGE = {
 };
 const BEREICHE = ['geld', 'ausziehen'];
 // Antrag ausfüllen lassen: Reihenfolge im Modul (docs/ANTRAGSFRAGEN.md): Akte und Rechenteile, Fragen-Tabellen (unterhaltsvorschuss vor bildung), Bildschirme; zuletzt src/antragsweg-app.js
-const ANTRAGSWEG = ['gleich.js', 'gehoert.js', 'pdf-ausfuellen.js', 'akte.js', 'akte-anlagen.js', 'wohngeld-felder.js', 'wohngeld-antrag.js', 'antrag-bogen.js', 'wbs-felder.js', 'wbs-antrag.js', 'uvg-felder.js', 'uvg-antrag.js', 'but-antrag.js', 'kindergeld-antrag.js', 'kinderzuschlag-antrag.js',
+const ANTRAGSWEG = ['gleich.js', 'gehoert.js', 'personen-stand.js', 'pdf-ausfuellen.js', 'akte.js', 'akte-anlagen.js', 'wohngeld-felder.js', 'wohngeld-antrag.js', 'antrag-bogen.js', 'wbs-felder.js', 'wbs-antrag.js', 'uvg-felder.js', 'uvg-antrag.js', 'but-antrag.js', 'kindergeld-antrag.js', 'kinderzuschlag-antrag.js',
   'elterngeld-antrag.js', 'bafoeg-antrag.js', 'ausweis-antrag.js', 'pflegegrad-antrag.js', 'sozialhilfe-antrag.js', 'rundfunk-antrag.js', 'schriftzug.js', 'fragen/gemeinsam.js', 'fragen/verzeichnis.js', 'fragen/kindergeld.js', 'fragen/kinderzuschlag.js', 'fragen/elterngeld.js',
   'fragen/wohngeld.js', 'fragen/wbs.js', 'fragen/rundfunk.js', 'fragen/sozialhilfe.js', 'fragen/unterhaltsvorschuss.js', 'fragen/bildung.js', 'fragen/bafoeg.js', 'fragen/ausweis.js', 'fragen/pflegegrad.js', 'antragsfragen.js', 'antragsweg.js', 'antrag-konto.js'];
 // Dokument-Scanner (docs/DOKUMENT-SCANNER.md; Auftrag David 07.12.2026, in Start AN: Entscheidung David 13.12.2026): „Brief fotografieren“ öffnet in der App

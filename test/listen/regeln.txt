@@ -130,7 +130,6 @@ node test/test-schriftzug.js
 node test/test-kindergeld-antrag.js
 node test/test-gleich.js
 node test/test-fragen-kindergeld.js
-node test/test-gleich.js
 node test/test-bafoeg-antrag.js
 node test/test-fragen-bafoeg.js
 node test/test-elterngeld-antrag.js
@@ -143,7 +142,6 @@ node test/test-sozialhilfe-antrag.js
 node test/test-rundfunk-antrag.js
 node test/test-uvg-antrag.js
 node test/test-but-antrag.js
-node test/test-gleich.js
 node test/test-auskommentiert.js
 node test/test-fragen-wohngeld.js
 node test/test-fragen-rundfunk.js

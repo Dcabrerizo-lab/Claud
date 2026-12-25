@@ -11,7 +11,7 @@
 | `src/antragsweg-app.js` | Einbau: ein Eintrag je Leistung (`mitFragen`), amtliche Dateien je Wohnort (`DATEIEN`), Vordrucke wählen und prüfen, Speicher je Vorgang |
 | `src/vendor/pdfjs/` | repariertes pdf.js für den Browser, erzeugt mit `node tools/pdfjs-web.js`; in der App liegt dieselbe Fassung im Paket |
 
-Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
+Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, `personen-stand.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
 
 ## Schnittstelle
 `oeffnen(kasten, ctx, seite?)`, `zurueck()` (false auf der ersten Seite), `zuruecksetzen()`, `seite()`, `gehe(seite)` wie `src/antragsweg.js`. `ctx` steht im Kopf von `src/antragsfragen.js`.
