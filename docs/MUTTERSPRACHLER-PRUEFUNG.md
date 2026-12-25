@@ -97,6 +97,10 @@ Kennung = Kennung aus `node tools/antrag-risiko.js --vergleich pl` (ebenso `ro`,
 | fr | Gewinn | bénéfice | Passt das auch bei kleiner selbständiger Arbeit? |
 | fr | Stiefeltern (`4199ac`), Schwiegereltern (`551f81`) | nouveau conjoint d’un parent / parents du conjoint | „beaux-parents“ heißt beides; ist die Umschreibung klar? |
 | fr | rechtliche Betreuung | tutelle, tuteur | Zu streng gegenüber der deutschen Betreuung? |
+| fr | Heim | établissement d’accueil (Heim) | „foyer“ heißt auch „Haushalt“ und wurde ersetzt. Klingt der neue Ausdruck natürlich? |
+| fr | „Soll …?“ | Veux-tu que … ? | „doit“ klang nach „muss“. Ist „Veux-tu que …“ überall passend? |
+| ro | „Soll …?“ | Vrei ca … să … ? | „trebuie“ klang nach „muss“. Bei „wohin/auf welches Konto soll …“ steht es noch: verständlich? |
+| ro | Vaterschaft für dich (`28a595`) | paternitatea față de tine | Klar, dass gefragt ist, wer der Vater dieser Person ist? |
 | en | möglicherweise nicht | might not | „may not“ konnte auch „darf nicht“ heißen; noch andere Stellen? |
 | en | Wohnrecht | right to live in a home (Wohnrecht) | „right of residence“ klingt nach Aufenthaltsrecht. |
 | ar | der andere Elternteil | الوالد الآخر | „الوالد“ heißt auch „der Vater“. Ist klar, dass es auch die Mutter sein kann? |
@@ -146,4 +150,10 @@ Von Claude übersetzt, ohne Muttersprachler. Dari ist aus dem fertigen Persisch 
 | ar | Bedarfsgemeinschaft | جماعة الاحتياج | Verständlich? |
 | en | Bedarfsgemeinschaft, Beistand, Beihilfe | benefit community, Beistand, state aid for civil servants | Verständlich für Menschen, die Englisch nicht als Muttersprache haben? |
 | en | arbeitsuchend melden / arbeitslos melden | registering as seeking work / as unemployed | Zwei verschiedene Meldungen mit eigener Frist. Unterschied klar? |
+| en | füreinander einstehen (Anlage VE) | take responsibility for each other | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen. Klar genug? |
+| en | Regelsatz; „Ja“ gilt auch, wenn es um weniger als den Rundfunkbeitrag mehr ist | standard rate; the difference is less than the broadcasting fee | Ist die Rechnung verständlich? |
+| ar | Vaterschaft für das Kind anerkannt | اعترف أب بأبوّته لـ {1} | Klar, dass {1} das Kind ist und nicht der Vater? |
+| ar | Feststellung einer Behinderung | إثبات الإعاقة | Passend oder besser „تحديد“ (Festsetzung)? |
+| ar | Zeitstunden (20 Zeitstunden Unterricht) | ساعة كاملة | Klar, dass 60 Minuten gemeint sind und keine Schulstunde? |
+| ar | verschobener Zeitraum (Elterngeld 6.c) | الفترة المنقولة | Klar, dass eine frühere Zeit gemeint ist? |
 | fa-AF | alles | aus Persisch abgeleitet | Zuerst lesen: Rente (معاش تقاعد), Pension (معاش تقاعد مأموران دولت), Beruf (مسلک), Behördenwörter. Klingt ein Satz noch nach Iran-Persisch? |
