@@ -4767,7 +4767,7 @@
   {
    "id": "af-fragen-bildschirm",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Bildschirm aller Anträge: Person entfernt oder umsortiert → angekreuzte Person bleibt die richtige, nichts von der entfernten bleibt, kein leerer Bildschirm; Seite ohne „Weiter“ verlassen macht nie ein „nein“; Vordrucke spät geholt → nur derselbe Vorgang und Stand wird gefüllt; alles, was im Antrag steht, steht auch in „Stimmt alles?“, auch aus anderen Anträgen und einzelne „Nein“; Schluss nie ungeprüft; Kind lebt nicht hier → „Stimmt das noch?“ endet; Umzug einmal beantwortet gilt für alle Anträge, alte Miete nie unbestätigt im Antrag, Umentscheiden stellt alles wieder her",
+   "pruefung": "Fragen-Bildschirm aller Anträge: Person entfernt oder umsortiert → angekreuzte Person bleibt die richtige, nichts von der entfernten bleibt, kein leerer Bildschirm; Seite ohne „Weiter“ verlassen macht nie ein „nein“; Vordrucke spät geholt → nur derselbe Vorgang und Stand wird gefüllt; alles, was im Antrag steht, steht auch in „Stimmt alles?“, auch aus anderen Anträgen und einzelne „Nein“; Schluss nie ungeprüft; Kind lebt nicht hier → „Stimmt das noch?“ endet; Umzug einmal beantwortet gilt für alle Anträge, alte Miete nie unbestätigt im Antrag, Umentscheiden stellt alles wieder her; lange Listen: häufigste zuerst, verborgene Punkte einer Ankreuzliste vor „Weiter“ gezeigt; Fertiges links anspringbar",
    "herkunft": "Prüfung e2344d7d und Nachprüfung 6ebf4805 (25.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",
