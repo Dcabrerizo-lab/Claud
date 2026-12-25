@@ -6621,6 +6621,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-bildung",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Bildung und Teilhabe: zu jeder Angabe, die der Rechenteil verlangt, gibt es eine verständliche Frage in Du-Form; zufällige gültige Antworten führen immer zum fertigen Antrag; Stand je Leistung einzeln (bewilligt, beantragt, nein); bei zwei zuständigen Stellen alle Leistungen noch einmal, nie eine ausgewählt; Frage zum geheimen Ort wie beim Unterhaltsvorschuss; „Stimmen diese Angaben noch?“ zeigt alles mit Beträgen; keine Paragrafen, kein „Sie“",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-bildung.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-but-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Bildung und Teilhabe, je Kind ein Antrag (Datenblatt bundesweit, Vordruck Landkreis Heilbronn): Art der Stelle folgt aus der bezogenen Leistung (Jobcenter, Sozialamt, Stelle für Asylbewerberleistungen, kommunale Stelle), bei mehreren Widerspruch statt Auswahl; je Leistung bewilligt/beantragt/nein, nur Bewilligtes angekreuzt; nur beantragt bei verschiedenen Stellen: Hinweis ohne Stelle; geheimer Ort (Unterhaltsvorschuss) sperrt auch hier Anschrift und Schule, ebenso solange die Frage offen ist; Ausbildungsvergütung und ab 25 sperren nur Bildungsleistungen, nicht Teilhabe; jede offene Frage gemeldet, nie „nein“; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; Schulbedarf, Schulweg und Lernförderung nur mit Schule, Teilhabe nur unter 18; Zuschuss und Schule nie halb eingetragen; Angaben nie beim falschen Kind; „ist beigefügt“, Einwilligung und Unterschrift nie; Text im Ausdruck sichtbar",
