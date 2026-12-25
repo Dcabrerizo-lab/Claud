@@ -147,7 +147,7 @@ var AntragswegApp = (function () {
     var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; ende.appendChild(knopf('linkbtn', 'Aufhören und später weitermachen', schliessen)); vorabKnopf(ende); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
   }
   function starten() {
-    var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = null;
+    var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = absSeite = null;
     // Jedes Öffnen bekommt seine eigene Nummer: Ein Rückruf von vorher (Speichern, Vordruck, fertige Datei) darf nach Schließen oder Vorgangswechsel nichts mehr schreiben oder ausgeben
     var meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); };
     k = {
@@ -211,13 +211,29 @@ var AntragswegApp = (function () {
   function amEnde() { var h = box.querySelector('h2'); return /^(paket$|schluss:|blatt:)/.test(antrag.modul().seite() || '') && !/^(Noch nicht|Fast) fertig/.test(h ? h.textContent : ''); }
   function vorabKnopf(ende) {
     var k = knopf('linkbtn aw-vorab', 'Heute schon Bescheid geben', vorabZeigen); k.hidden = true; ende.appendChild(k); var w = el('p', 'aw-lauf'); w.setAttribute('role', 'note'); w.lang = 'de'; w.dir = 'ltr'; w.hidden = true; sek.insertBefore(w, box);
+    var a = el('div', 'aw-lauf aw-abs'); a.lang = 'de'; a.dir = 'ltr'; a.hidden = true; sek.insertBefore(a, box);
     if (typeof MutationObserver !== 'undefined') new MutationObserver(vorabStand).observe(box, { childList: true });
   }
   // Der ganze Antrag kann die laufende Leistung genauso beenden wie der kurze Brief: Hinweis oben auf der ersten Seite nach dem Öffnen (oder auf der nächsten, sobald die Person es im
   // Antrag angibt) und noch einmal am Schluss; dazwischen nicht, sonst liest ihn niemand mehr
-  var laufSeite = null;
+  var laufSeite = null, absSeite = null;
   function vorabStand() {
-    var w = sek && sek.querySelector('.aw-lauf'), t = box && !holSeite && !neben ? laufHinweis() : ''; if (t) { var z = antrag.modul().seite() || ''; if (laufSeite === null) laufSeite = z; if (z !== laufSeite && !/^(paket$|schluss:)/.test(z)) t = ''; } if (w) { w.hidden = !t; if (w.textContent !== t) w.textContent = t; } var k = sek && sek.querySelector('.aw-vorab'); if (k) k.hidden = !box || !offeneAkte || holSeite || !!neben || amEnde() || !vorabDaten();
+    absenderStand();
+    var w = sek && sek.querySelector('.aw-lauf:not(.aw-abs)'), t = box && !holSeite && !neben ? laufHinweis() : ''; if (t) { var z = antrag.modul().seite() || ''; if (laufSeite === null) laufSeite = z; if (z !== laufSeite && !/^(paket$|schluss:)/.test(z)) t = ''; } if (w) { w.hidden = !t; if (w.textContent !== t) w.textContent = t; } var k = sek && sek.querySelector('.aw-vorab'); if (k) k.hidden = !box || !offeneAkte || holSeite || !!neben || amEnde() || !vorabDaten();
+  }
+  // Name, Anschrift, Geburtsdatum aus dem Antrag füllen den Absender aller Schreiben. Gelesen wird der gespeicherte Stand (nur mit „Weiter“ Bestätigtes), nach jeder Seite und beim Schließen.
+  // Eigene, andere Angaben im Absender bleiben; die Frage dazu steht auf der ersten Seite nach dem Öffnen und am Schluss (Regeln: src/akte.js absenderAbgleich)
+  function absenderHolen() {
+    if (!ctx.absender || !offeneAkte || !gilt()) return []; var a = lies(AKTE, akteOk); if (!a) return []; var r = Akte.absenderAbgleich(a, ctx.absender());
+    if (Object.keys(r.setzen).length) ctx.absenderSetzen(r.setzen); if (r.geaendert) { offeneAkte.absender = a.absender; schreibe(AKTE, a); } return r.fragen;
+  }
+  function absenderStand() {
+    var w = sek && sek.querySelector('.aw-abs'), l = box ? absenderHolen() : [], z = antrag && offeneAkte ? antrag.modul().seite() || '' : ''; if (!w) return; if (absSeite === null) absSeite = z; w.textContent = ''; w.hidden = !l.length || holSeite || !!neben || (z !== absSeite && !/^(paket$|schluss:)/.test(z)); if (w.hidden) return;
+    var f = l[0], zeile = function (v) { return '„' + v.replace('\n', ', ') + '“'; }, los = function (nehmen) { return function () {
+      if (!gilt()) return; var a = lies(AKTE, akteOk); if (!a) return; Akte.absenderAntwort(a, f, nehmen); offeneAkte.absender = a.absender; schreibe(AKTE, a);
+      if (nehmen) ctx.absenderSetzen(f.feld === 'anschrift' ? { strasse: f.neu.split('\n')[0], ort: f.neu.split('\n')[1] || '' } : f.feld === 'name' ? { name: f.neu } : { geb: f.neu }); absenderStand(); }; };
+    w.appendChild(el('p', '', { name: 'In deinen Briefen steht ein anderer Name: ', anschrift: 'In deinen Briefen steht eine andere Anschrift: ', geb: 'In deinen Briefen steht ein anderes Geburtsdatum: ' }[f.feld] + zeile(f.alt) + '. Im Antrag steht ' + zeile(f.neu) + '. Was gilt für deine Briefe?'));
+    w.appendChild(knopf('aw-chip', 'Aus dem Antrag nehmen', los(true))); w.appendChild(knopf('aw-chip', 'So lassen', los(false)));
   }
   function vorabZeigen() {
     var r = vorabDaten(), w = antrag.modul(), s = w.seite(); if (!r || !gilt() || neben || holSeite || box.querySelector('.aw-weiter:disabled')) return; // SoLo füllt gerade aus
@@ -276,7 +292,7 @@ var AntragswegApp = (function () {
     (ziel || h).focus({ preventScroll: !ziel });
   }
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { lauf++; holSeite = false; neben = null; liestGerade = false; ausWahl = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  function zu() { absenderHolen(); lauf++; holSeite = false; neben = null; liestGerade = false; ausWahl = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   function schliessen() {
     if (!offen()) return;
     zu(); var m = $('mappe'), app = $('app');

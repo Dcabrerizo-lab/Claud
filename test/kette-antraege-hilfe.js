@@ -39,8 +39,9 @@ async function ueberMappe(s, id) {
 }
 const direkt = async (s, id) => { if (offen(s)) s.w.AntragswegApp.schliessen(); s.w.AntragswegApp.oeffnen(id); await bis(() => offen(s) && titel(s), 5000); };
 const FESTE = { str: 'Clarsbacher Straße', nr: '67', plz: '90419', ort: 'Nürnberg', staat: 'deutsch', geburtsort: 'Fürth', familienstand: 'ledig', zuMir: 'leiblich', beantragen: 'ja' };
+const anschrift = (o) => Object.assign({ anschrift: [{ fest: 'ja', str: o.str, nr: o.nr, plz: o.plz, ort: o.ort }] }, o); // Anträge, die die Anschrift in einem Kürzel fragen
 // Fragen-Bildschirm bis zum Schluss (test/antraege-fahrer.js)
-const fragen = (s, personen, antworten, start) => s.w.eval('(' + fahre.toString() + ')(' + JSON.stringify({ start: start || 1, personen, antworten: Object.assign({}, FESTE, antworten) }) + ')');
+const fragen = (s, personen, antworten, start) => s.w.eval('(' + fahre.toString() + ')(' + JSON.stringify({ start: start || 1, personen, antworten: anschrift(Object.assign({}, FESTE, antworten)) }) + ')');
 // Jobcenter: Seite für Seite. feste: { Feldname: Wert | [je Person] } für [data-aw]-Felder; tippen: { Seite: [Knopftext oder data-aw-id] } (je Seite einmal, wenn noch nicht gewählt)
 const JC_FELDER = { kasse: 'AOK Bayern', ag: 'Bäckerei Muster', agStr: 'Hauptstraße', agNr: '1', agPlz: '90419', agOrt: 'Nürnberg', geburtsland: 'Deutschland', personenWohnung: '3', grundmiete: '650', nebenkosten: '100', heizkosten: '100', brutto: '1000', netto: '800' };
 const JC_TIPPEN = { herkunft: [], familie: ['ledig', 'Alle Kinder sind meine eigenen'], arbeit: ['Im selben Monat'], lage: [], kasse: ['gesetzlich:0', 'gesetzlich:1', 'gesetzlich:2'], einnahmen: ['kindergeld:ja:1', 'kindergeld:ja:2', 'Kindergeld:0'], wohnen: ['Miete, Nebenkosten und Heizung einzeln', 'Über die Heizung im Haus', 'Nein'], vermoegen: ['Stimmt nicht mehr'], beginn: ['Ab sofort'] };
