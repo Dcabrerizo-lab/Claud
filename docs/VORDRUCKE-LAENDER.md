@@ -51,10 +51,11 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 - RP https://www.vg-hr.de/bilder-dokumente/dokumente-pdf-s-formulare/formulare-allgemein/9-vordruck-antrag-wohnberechtigungsschein-17-lwofg.pdf
 - Nicht abrufbar: HB https://bau.bremen.de/sixcms/media.php/13/Antrag%20auf%20den%20Wohnberechtigungsschein_ausf%C3%BCllbar.pdf (403), NW https://recht.nrw.de/system/files/BA/13805-10541-smbl_238_20091212_a_anlage1u2.pdf (Verbindungsabbruch)
 
-## Technik (gebaut 25.12.2026: A1, A2, B, C)
+## Technik (gebaut 25.12.2026: alle sechs Fassungen)
 - `src/wohngeld-antrag.js`: Fragen, `fehlende()`, `eintraege()`, `vonHand()`, `fuellen()` mit pdf.js (verschlüsselte, aber zum Ausfüllen freigegebene Dateien). `src/wohngeld-felder.js` erzeugt `tools/wohngeld-felder.js`.
 - Test am Original: `WG_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-wohngeld-antrag.js`.
 - Fallen: A2 nennt den Familienstand von Person 1 und 4 gleich (bleibt leer). A1 nennt „männlich“ bei Person 2 `Auswahl1`. Fragen 18 und 19: Feldnamen passen nicht zur Beschriftung (nicht genutzt). Dresden druckt die Anschrift der Behörde vor.
+- Bayern und Sachsen-Anhalt: eigene Fragenlisten (`HAUS_BY`, `HAUS_ST`), weil manche Fragen etwas anderes meinen (Bayern 11, 14, 15, 17, 23, 29; Sachsen-Anhalt 18: 3 Jahre statt 12 Monate). Sachsen-Anhalt: In der Tabelle zu Frage 6 passen Feldname und Spalte nicht zusammen.
 - Noch nicht in der App: Oberfläche, Texte, Paket.
 
 ## Quellen (geladen 25.12.2026)
