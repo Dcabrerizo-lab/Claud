@@ -50,7 +50,7 @@ async function lauf(id, rolle, lic) {
   const r = id === 'ggeld' ? A.jobcenter(s, f.personen, f.antw) : A.fragen(s, f.personen, f.antw, 3); ck(tag + ': Antrag bis zum Schluss', id === 'ggeld' ? r.ende === 'Dein Antrag ist vorbereitet' && !r.spaeter.length : !r.fehler.length && !!r.ende, id === 'ggeld' ? r : [r.ende, r.fehler, r.spaeter]);
   const ergebnis = await A.fuellen(s, id === 'ggeld');
   if (f.vordruck) ck(tag + ': Vordruck gefüllt', ergebnis.dateien.some((x) => x.vordruck === f.vordruck), [ergebnis.knopf, ergebnis.dateien.map((x) => x.vordruck), A.blatt(s).textContent.slice(0, 300)]);
-  const w = f.vordruck ? werte(ergebnis.dateien) : (klick(s, knopf(s, /Blatt zum Abschreiben|Brief ansehen/, A.blatt(s))), A.blatt(s).textContent); f.im.forEach((x) => ck(tag + ': „' + x + '“ steht im Antrag', w.includes(x), w.slice(0, 600))); ck(tag + ': nichts Kaputtes im Antrag', !/undefined|\[object|NaN/.test(w));
+  const w = f.vordruck ? werte(ergebnis.dateien) : (klick(s, knopf(s, /^Antrag ansehen|Blatt zum Abschreiben|Brief ansehen/, A.blatt(s))), A.blatt(s).textContent); f.im.forEach((x) => ck(tag + ': „' + x + '“ steht im Antrag', w.includes(x), w.slice(0, 600))); ck(tag + ': nichts Kaputtes im Antrag', !/undefined|\[object|NaN/.test(w));
   s.w.AntragswegApp.schliessen(); ck(tag + ': Schließen führt zur Mappe', !s.$('mappe').hidden); klick(s, s.$('mappeClose'));
   // abgeschickt → kein „Heute schon Bescheid geben“ mehr; Bescheid da → prüfen
   let z = stand(s, id, 'ab', isoVor(40)); ck(tag + ': steht in „Meine Anträge“', !!z); if (!z) return; ck(tag + ': abgeschickt: noch kein „Bescheid prüfen“', !z.querySelector('.ant-bescheid') && /Abgeschickt/i.test(z.textContent), z.textContent.slice(0, 200));

@@ -4860,6 +4860,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antrag-fertig",
+   "bereich": "Bedienung",
+   "pruefung": "Fertiger Antrag ohne amtliches Formular (Brief, Angaben zum Antrag, Unterlagen in einer PDF): jede Leistung × Haushalte, vollständig und lückenhaft. Stufe nach docs/ANTRAGSFORM.md, Offenes heißt „wird nachgereicht“, Datum und Unterschrift leer, keine Einwilligung, nichts an die Person Gerichtetes, unbekannte Anschrift nur als Art der Stelle, geheimer Ort ohne Anschrift, schon gestellter Antrag wird nur ergänzt; in der PDF fehlt keine Angabe, auch mit ş ł und Kyrillisch",
+   "herkunft": "Entscheidung David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-fertig.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-auszug",
    "bereich": "Bedienung",
    "pruefung": "Zieht die Person aus, für die ein Antrag läuft (Rundfunkbeitrag, Schwerbehindertenausweis, Pflegegrad, BAföG, Arbeitslosengeld, Asylbewerberleistungen; Partner, Kind ab 18, andere), bleibt keine für sie gegebene Antwort bei einer anderen Person; anderes Kind in derselben Zeile der Kinder-Liste erbt nichts; Berichtigung bleibt dasselbe Kind",

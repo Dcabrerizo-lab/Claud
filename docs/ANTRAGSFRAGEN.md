@@ -61,3 +61,7 @@ Einträge mit `weiter: true` sind Hinweise. `grund` „sperre“ und „pruefen�
 
 ## Tests im Browser
 `node test/test-antraege-einbau-browser.js` spielt jeden Antrag vom Check bis zum Ende durch. `AMT_PDF=<Ordner mit KG1.pdf, WG-BY.pdf …>` füllt echte Vordrucke (nicht im Repo), `START=<Zahl>` andere Zufallsantworten, `ZUFALL=1` auch widersprüchliche, `NUR=kindergeld,ketten` nur Teile.
+
+## Antrag ohne amtliches Formular
+
+Füllt SoLo kein Formular aus (kein Vordruck des Landes, unbekannte Fassung, Name passt nicht), macht `src/antrag-fertig.js` aus denselben Angaben einen Antrag zum Abgeben: Brief, „Angaben zum Antrag“, Unterlagenliste, eine PDF. Welche Leistung, welcher Satz, welche Belege: `docs/ANTRAGSFORM.md`. Seite `antrag:<Tabelle>` in `src/antragsfragen.js`. Neue Leistung: Eintrag in `LEISTUNG`, neue Nachweis-Kürzel in `PAPIER`. Test `test/test-antrag-fertig.js`.

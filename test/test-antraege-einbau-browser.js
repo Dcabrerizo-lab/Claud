@@ -103,11 +103,14 @@ const FAELLE = [
     if (/Noch nicht fertig/.test(r.ende)) { ck(name + ': fertig zum Füllen', false, [r.ende, await p.evaluate(() => (document.querySelector('#aw .aw-offen') || {}).textContent)]); await zu(); continue; }
     if (art === 'vordruck') await fuellen(f, name);
     // Blatt oder Brief: lesbar, druckbar, zurück
-    const bl = p.locator('#aw .aw-unten button', { hasText: art === 'brief' ? 'Brief' : 'Blatt zum Abschreiben' }).first();
+    const bl = p.locator('#aw .aw-unten button', { hasText: art === 'brief' ? 'Brief' : /^Antrag ansehen|^Blatt zum Abschreiben/ }).first();
     if (await bl.count()) {
       await bl.click(); const text = await p.textContent('#aw .aw-blatt'); ck(name + ': Blatt mit Inhalt, nichts Kaputtes', text.length > 80 && !/undefined|null|\[object|NaN/.test(text), text); await masse(name + ' Blatt'); await bild(name + ' Blatt');
-      const druck = await p.evaluate(() => { let x = 0, inhalt = ''; window.print = () => { x++; inhalt = document.getElementById('druckBrief').textContent; }; [...document.querySelectorAll('#aw .aw-weiter')].pop().click(); window.dispatchEvent(new Event('afterprint')); return [x, inhalt.length, document.getElementById('druckBrief').textContent]; });
-      ck(name + ': Drucken zeigt nur dieses Blatt und leert danach', druck[0] === 1 && druck[1] > 80 && druck[2] === '', druck); await p.click('#awClose');
+      const druck = await p.evaluate(() => { let x = 0, inhalt = ''; window.print = () => { x++; inhalt = document.getElementById('druckBrief').textContent; }; [...document.querySelectorAll('#aw .aw-unten button')].find((k) => k.textContent === 'Drucken').click(); window.dispatchEvent(new Event('afterprint')); return [x, inhalt.length, document.getElementById('druckBrief').textContent]; });
+      ck(name + ': Drucken zeigt nur dieses Blatt und leert danach', druck[0] === 1 && druck[1] > 80 && druck[2] === '', druck);
+      const los = p.locator('#aw .aw-weiter', { hasText: /^Antr[aä]ge? speichern$/ }); // Antrag ohne Formular: echte PDF
+      if (await los.count()) { const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }).catch(() => null), los.click()]); const w = d ? await d.path() : null, b = w ? fs.readFileSync(w) : null; ck(name + ': Antrag als PDF gespeichert', !!b && b.length > 1500 && b.subarray(0, 5).toString() === '%PDF-' && /^Antrag-auf-/.test(d.suggestedFilename()), [d && d.suggestedFilename(), b && b.length]); await p.waitForFunction(() => /gespeichert\. Jetzt ausdrucken/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 20000 }).catch(() => {}); ck(name + ': sagt, wie es weitergeht', /gespeichert\. Jetzt ausdrucken, unterschreiben und abgeben/.test(await p.textContent('#aw'))); }
+      await p.click('#awClose');
     }
     console.log('  ' + name + ': ' + r.seiten + ' Seiten, ' + r.ende + ', ' + art); await zu();
   }
