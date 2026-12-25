@@ -159,3 +159,10 @@ Von Claude übersetzt, ohne Muttersprachler. Persisch und Paschtu höflich (شم
 | so | arbeitsuchend melden / arbeitslos melden | „arbeitsuchend melden“ (sheegidda koowaad) / isu diiwaangeli shaqo la'aan ahaan | Unterschied zwischen erster und zweiter Meldung klar? |
 | so | füreinander einstehen | midba midka kale mas'uul ka yahay | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen. |
 | so | Personen allgemein ({1}) | männliche Form (ayuu, wuxuu) | Reicht die allgemeine männliche Form? |
+| so | bis zum / nach dem 18. Geburtstag | ilaa maalinta dhalashada 18-aad | Vorher ohne „maalinta“, das konnte „Geburt“ heißen. Eindeutig als Geburtstag verständlich? |
+| so | Untermiete, Untermieter | kiro hoose (Untermiete), kireyste hoose | Versteht man das als „niedrige Miete“? |
+| so | Fonds | sanduuqyo maalgashi (Fonds) | Verständlich? „sanduuq“ allein heißt Kiste oder Kasse. |
+| so | Vaterschaft anerkannt / festgestellt | aabbanimada aqoonsaday / xaqiijisay | Klar, dass es um den Vater dieses Kindes geht? |
+| so | verneinte Nebensätze | oo uusan ilmuhu … maareyn karin; Maxaadan … u helin? | Verneinung mit „uusan“/„aadan“ ergänzt. Grammatik und Wortstellung richtig? |
+| so | muss / soll / darf | waa inuu …; ma inuu …?; waa … karaan | Unterschied zwischen Pflicht, Wunsch und Erlaubnis klar? |
+| so | Regelsatz: weniger als den Rundfunkbeitrag mehr | haddii ay ka badan tahay wax ka yar Rundfunkbeitrag | Ist die Rechnung verständlich? |
