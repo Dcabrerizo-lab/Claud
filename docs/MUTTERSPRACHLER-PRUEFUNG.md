@@ -39,3 +39,30 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 | `bw.nurFristen` | Nur Fälle mit offener Frist | Only cases with an open deadline | Uniquement les cas avec un délai en cours | Tylko sprawy z otwartym terminem | Doar cazurile cu termen deschis | Только дела с открытым сроком | Лише справи з відкритим строком | Yalnızca açık süresi olan dosyalar | الحالات ذات المهلة المفتوحة فقط | فقط پرونده‌های دارای مهلت باز | فقط پرونده‌های دارای مهلت باز | یوازې هغه دوسیې چې خلاصه موده لري | Kaliya kiisaska leh muddo furan |
 | `bw.alle` | Alle Fälle zeigen | Show all cases | Afficher tous les cas | Pokaż wszystkie sprawy | Afișați toate cazurile | Показать все дела | Показати всі справи | Tüm dosyaları göster | عرض كل الحالات | نمایش همهٔ پرونده‌ها | نمایش همهٔ پرونده‌ها | ټولې دوسیې وښایئ | Muuji dhammaan kiisaska |
 | `bw.leer2` | Legen Sie oben einen neuen Fall an oder übernehmen Sie Angaben, die Ratsuchende Ihnen geschickt haben. | Create a new case above or take over details a client sent you. | Créez un nouveau cas ci-dessus ou reprenez les données qu’une personne conseillée vous a envoyées. | Proszę utworzyć nową sprawę powyżej lub przejąć dane przesłane przez klienta. | Creați mai sus un caz nou sau preluați datele trimise de un client. | Создайте новое дело выше или примите данные, которые прислал клиент. | Створіть нову справу вище або прийміть дані, які надіслав клієнт. | Yukarıdan yeni bir dosya açın veya danışanların size gönderdiği bilgileri alın. | أنشئ حالة جديدة في الأعلى أو استلم البيانات التي أرسلها إليك طالبو المشورة. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | پورته نوې دوسیه جوړه کړئ یا هغه معلومات واخلئ چې مراجعه کوونکو تاسو ته لېږلي. | Kor ka samee kiis cusub ama qaado xogta ay kuu soo direen dadka la taliyay. |
+
+## Antragsweg in Türkisch, Russisch, Ukrainisch (`src/lang/antragsweg/tr.json`, `ru.json`, `uk.json`, 25.12.2026)
+
+Alle Texte von „Antrag ausfüllen lassen“ sind neu und noch von keinem Muttersprachler geprüft. Diese Stellen sind unsicher und sollten zuerst gelesen werden:
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| tr | rechtliche Betreuung / Vormund | yasal vesayet görevlisi / vasi | Ist der Unterschied klar? Das deutsche Wort steht in Klammern. |
+| tr | Beistandschaft, Beistand | destek vesayeti, destek vasisi | Kein festes türkisches Wort. Klingt es nach Vormundschaft (falsch)? |
+| tr | Bedarfsgemeinschaft | ihtiyaç topluluğu | Verständlich? |
+| tr | Lebensmonat (Elterngeld) | yaşam ayı | Verständlich oder besser „bebeğin … ayı“? |
+| tr | füreinander einstehen (Anlage VE) | birbirinin sorumluluğunu üstlenmek | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen, nicht nur moralisch. |
+| tr | Heim (stationär) | yurt | „yurt“ heißt auch Wohnheim. Wird es bei Pflege und Behinderung richtig verstanden? |
+| tr | selbständig | serbest çalışan | Umfasst das auch ein Gewerbe? |
+| tr | Aufenthaltstitel / Aufenthaltserlaubnis | oturma belgesi / oturma izni | Ist der Unterschied klar? |
+| ru, uk | rechtliche Betreuung / Vormund | законный попечитель / опекун; законний піклувальник / опікун | In Russland und der Ukraine haben die Wörter eine andere Rechtsbedeutung. |
+| ru, uk | Amtspflegschaft, Beistandschaft | частичная опека ведомства, содействие Jugendamt; часткова опіка відомства, сприяння Jugendamt | Kein festes Wort. Bei Beistandschaft bleibt das Sorgerecht. |
+| ru, uk | Bedarfsgemeinschaft | общность нуждающихся; спільнота потребуючих | Klingt „bedürftig“ abwertend? |
+| ru, uk | füreinander einstehen (Anlage VE) | отвечать друг за друга; відповідати одне за одного | Rechtlich wichtig, wie oben. |
+| ru, uk | Heim (stationär) | интернат; інтернат | Wird es bei Pflege und Behinderung richtig verstanden? |
+| ru, uk | Standesamt | ЗАГС; РАЦС | Vergleich mit der Behörde im Herkunftsland, deutsches Wort steht dabei. |
+| ru, uk | Elternzeit | отпуск по уходу за ребёнком; відпустка для догляду за дитиною | Kann mit Elterngeld verwechselt werden? |
+| ru, uk | Lebensmonat (Elterngeld) | месяц жизни; місяць життя | Verständlich? |
+| ru, uk | Vergangenheit in der Du-Form | работал(а); працював/працювала | Gut lesbar oder zu schwer? |
+| tr, ru, uk | Fragen mit Namen | „{1}: …“, „Для этого ребёнка: {1}“ | Der Name steht wegen der Endungen oft mit Doppelpunkt. Klingt das natürlich? |
+| tr, ru, uk | arbeitsuchend melden / arbeitslos melden | iş arayan olarak bildirim / işsizlik bildirimi; заявить, что ищешь работу / о безработице; заявити, що шукаєш роботу / про безробіття | Zwei verschiedene Meldungen mit eigener Frist. Ist der Unterschied klar? |
+| tr, ru, uk | „beenden“, „verhindern“ (Hinweis zu Wohngeld und Kinderzuschlag) | sona erdirebilir, engelleyebilir; может прекратить, может помешать; може припинити, може завадити | Muss als Möglichkeit verstanden werden, nicht als sichere Folge. |
