@@ -184,7 +184,7 @@ function fristen(n, mitAr) {
     // Hinweis ausblenden: bleibt weg
     zuOrdner(B); await warte(200);
     B.$('kwHerkunftWeg').click(); await warte(100);
-    check(`[wg-rueckweg] [${fassung}] „Hinweis ausblenden“ entfernt lotse.herkunft`, B.$('kwHerkunft').hidden && !('lotse.herkunft' in B.store));
+    check(`[wg-rueckweg] [${fassung}] „Hinweis ausblenden“: weg, gemerkt bleibt nur „von Ratsuchenden“ (für den Nummern-Haken)`, B.$('kwHerkunft').hidden && B.store['lotse.herkunft'] === '{"v":1,"von":"rs","weg":true}', B.store['lotse.herkunft']);
     // Gleiche Datei noch einmal: zweiter neuer Vorgang, nichts überschrieben
     imp.open = true; dateiWaehlen(B.w, B.$('kwDateiEin'), datei); await bis(() => B.$('kwImpPin'));
     B.$('kwImpPin').value = code; fire(B.w, B.$('kwImpPin').form, 'submit'); await bis(() => B.$('kwImpSpeichern'));
