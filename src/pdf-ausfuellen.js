@@ -74,7 +74,38 @@ var PdfAusfuellen = (function () {
       knoepfe: ['rbtnBGBetreuer', 'rbtnAufenthalt', 'rbtnAsylbLG', 'rbtnKostenUebernahme', 'rbtnErwerbsfaehig', 'rbtnSchwanger', 'rbtnElternHaushalt', 'rbtnBGElternAusserhalb', 'rbtnSchueler', 'rbtnLeistungAndere',
         'rbtnMEB', 'rbtnMEBBehinderung', 'rbtnBehinderung', 'rbtnLeistungTeilhabe', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG', 'rbtnAngestellt', 'rbtnLohnanspruch', 'rbtnSelbstaendig', 'rbtnEntgeltersatz', 'rbtnWehrdienst', 'rbtnPflege',
         'rbtnAnspruchDritte', 'rbtnSchadenDritte', 'rbtnKVPV', 'rbtnPKV'] }
-  ];
+  ].concat(anlagen());
+  // Weiterbewilligung und Anlagen (Werte: src/akte-anlagen.js; Feldhilfen gelesen und am Seitenbild geprüft 25.12.2026). url statt q: SoLo verlinkt sie noch nirgends
+  function anlagen() {
+    var kopf = ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'];
+    var z = function (felder, von, n) { var l = []; for (var i = von; i < von + n; i++) felder.forEach(function (f) { l.push(f + 'Z' + i); }); return l; };
+    var aussen = function (f, geb) { return ['Vorname', 'Nachname', 'GebName', 'Str', 'HausNr', 'Plz', 'Ort', 'Land'].map(function (x) { return 'txtf' + f + x; }).concat(geb, 'txtarea' + f + 'Anschrift'); };
+    var vertr = ['Name', 'Str', 'HausNr', 'Plz', 'Ort'].map(function (x) { return 'txtfVertretung' + x; }), durch = ['chbxVertretungRechtsanwalt', 'chbxVertretungBetreuer', 'chbxVertretungSonstigeStelle'];
+    var fa = function (v, name, datei, anzahl, hash, akte, kreuze, knoepfe) { return { id: v + '-2026-10', antrag: 'ggeld', vordruck: v, name: name, stand: '10/2026', url: 'https://www.arbeitsagentur.de/datei/' + datei + '.pdf', abgerufen: '25.12.2026', anzahl: anzahl, hash: hash, sicher: kopf, akte: ['txtfBGNr'].concat(akte), kreuze: kreuze, knoepfe: knoepfe }; };
+    return [
+      fa('WBA', 'Weiterbewilligungsantrag WBA', 'weiterbewilligung-sgb2_ba042699', 135, 'f9e019513403e',
+        ['txtfWBAZeitraum'].concat(ANSCHRIFT, z(['txtfWohnenVorname', 'txtfWohnenName', 'dateWohnenGeb', 'txtfWohnenVerwandt'], 1, 7), ['numfBedarfGrundmiete', 'numfBedarfNebenkosten', 'numfBedarfHeizkosten', 'numfBedarfSonstiges', 'numfBedarfPauschalmiete'],
+          z(['txtfEinkName', 'txtfEinkAG', 'numfEinkEuro'], 1, 4), z(['txtfAusgabenName', 'txtfAusgabenArt', 'numfAusgabenEuro', 'dateAusgabenAenderung'], 1, 4), z(['txtfAufwandName', 'txtfAufwandArt', 'dateAufwandZahlung'], 1, 2),
+          z(['txtfEKSozialName', 'txtfEKSozialArt', 'txtfEKSozialStelle', 'numfEKSozialEuro'], 2, 4), ['txtfBGEinkommenAndere', 'txtfAenderungSonstiges'], z(['txtfAenderungName', 'txtfAenderungArt', 'dateAenderungTag'], 2, 4)),
+        ['chbxBedarfGrundmiete', 'chbxBedarfNebenkosten', 'chbxBedarfHeizkosten', 'chbxBedarfSonstiges', 'chbxBedarfPauschalmiete', 'chbxEigentumZinsen', 'chbxEigentumNebenkosten', 'chbxEigentumHeizkosten',
+          'chbxAenderungFamilie', 'chbxAenderungUmzug', 'chbxAenderungAuzug', 'chbxAenderungKV', 'chbxAenderungErwerb', 'chbxAenderungSonstiges'],
+        ['rbtnWohnsituation', 'rbtnBedarfUnterkunft', 'rbtnMiete', 'rbtnEigentum', 'rbtnBGEinkommen', 'rbtnAusgaben', 'rbtnBGEinkommenFreiberuf', 'rbtnBGEinkommenEhrenamt', 'rbtnBGEinkommenSozial', 'rbtnBGEinkommenAndere',
+          'rbtnBGAenderungAnspruch', 'rbtnBGAenderungUnfall', 'rbtnAenderungVergangen']),
+      fa('UH3', 'Anlage UH3', 'anlageuh3_ba033050', 66, '1561125b6dd0b5',
+        ['txtfUHBVorname', 'txtfUHBNachname', 'dateUHBGebDatum'].concat(aussen('Eltern', 'dateElternGebDatum'), aussen('Eltern2', 'dateEltern2GebDatum'), ['dateUHBVaterschaft', 'txtfUHBVerfahrenGericht', 'txtfUHBVerfahrenJugendamt', 'numfUHZahlung', 'numfUHZahlungVereinbart'], vertr,
+          ['txtfSchuleName', 'txtfAusbildungsberuf', 'txtfSchuleEnde', 'txtfAusbildungBeginn']),
+        ['chbxElternUnbekannt', 'chbxElternBekannt', 'chbxElternVerstorben', 'chbxEltern2Unbekannt', 'chbxEltern2Bekannt', 'chbxEltern2Verstorben', 'chbxVertretungJugendamt'].concat(durch),
+        ['rbtnUHBElternVerheiratet', 'rbtnUHBVaterschaft', 'rbtnUHBVerfahren', 'rbtnWechselmodell', 'rbtnUH', 'rbtnUHVereinbarung', 'rbtnUHVS', 'rbtnUHVSBeantragt', 'rbtnUHVSEingestellt', 'rbtnVertretung', 'rbtnBerufsausbildung', 'rbtnAusbildung']),
+      fa('VE', 'Anlage VE', 'anlageve_ba033130', 15, '6df4c4b983dc0', ['txtfVerwandterVorname', 'txtfVerwandterNachname', 'dateVerwandterGebDatum', 'txtfEinstehensgemeinschaft'], [],
+        ['rbtnPartner', 'rbtnGleicherHaushalt', 'rbtnGemeinsamesKind', 'rbtnAngehoeriger', 'rbtnVermoegen']),
+      fa('HG', 'Anlage HG', 'anlagehg_ba032950', 22, '629894903563f', ['txtfDritteVorname', 'txtfDritteNachname', 'txtfBGVorname', 'txtfBGNachname', 'txtfVerwandschaftsverhaeltnis', 'txtfUnterstuetzterVorname', 'txtfUnterstuetzterNachname', 'numfUnterstuetzung',
+        'txtfZahlungsrhythmus', 'numfUnterkunftKostenBeteiligung', 'numfUnterkunftKosten', 'numfUnterkunftGesamtzahlung'], [], ['rbtnUnterstuetzung', 'rbtnUnterkunftEigentuemer', 'rbtnUnterkunftKostenlos', 'rbtnBGUnterkunftKostenlos']),
+      fa('UH1', 'Anlage UH1', 'anlageuh1_ba032990', 41, '15fdeca7e93bdd',
+        ['txtfUHBVorname', 'txtfUHBNachname', 'dateUHBGebDatum', 'dateUHBVerheiratet', 'dateUHBGetrennt', 'dateUHBScheidungAntrag', 'dateUHBScheidung'].concat(aussen('UHBEhe', 'dataUHBEheGebDatum'), ['numfUHZahlung', 'numfUHZahlungVereinbart'], vertr),
+        ['chbxUHBVerheiratet', 'chbxUHBScheidungAntrag', 'chbxUHBScheidung', 'chbxUHBEheVerstorben'].concat(durch), ['rbtnUH', 'rbtnUHVereinbarung', 'rbtnVertretung']),
+      fa('SV', 'Anlage SV', 'anlagesv_ba033005', 14, 'f262e65404ad8', ['txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum'], [], ['rbtnPKV', 'rbtnSelbstaendig', 'rbtnBeihilfe', 'rbtnVersFrei', 'rbtnKVPVZuschuss'])
+    ];
+  }
   // privat (Entscheidung David 25.12.2026): Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht; nur mit aus: 'privat' (Akte.privatEintraege, wird nie gespeichert)
   var PRIVAT = { HA: ['txtfKonto', 'txtfKontoIBAN', 'numfStIDNr', 'txtfRVNr', 'chbxRVNrVorhanden', 'chbxMaennlich', 'chbxWeiblich', 'chbxDivers', 'chbxKeineAngabe'],
     WEP: ['numfStIDNr', 'txtfBGRVNr', 'chbxBGRVVorhanden', 'chbxBGMaennlich', 'chbxBGWeiblich', 'chbxBGDivers', 'chbxBGKeine'],
@@ -153,11 +184,11 @@ var PdfAusfuellen = (function () {
   function gueltig(feld, wert) {
     var v = String(wert == null ? '' : wert).trim();
     if (!v) return false;
-    if (/^date/.test(feld)) return /^\d{2}\.\d{2}\.\d{4}$/.test(v);
+    if (/^dat[ea](?=[A-Z])/.test(feld)) /* FALLE: UH1 Nr. 11 heißt im PDF „data…“ */ return /^\d{2}\.\d{2}\.\d{4}$/.test(v);
     if (/StIDNr$/.test(feld)) return /^\d{11}$/.test(v);
     if (/^numf/.test(feld)) return /^(\d{1,3}(\.\d{3})*|\d+)(,\d{1,2})?$/.test(v);
     if (/Plz$/.test(feld)) return /^\d{5}$/.test(v);
-    return v.length <= 200;
+    return v.length <= (/^txtarea|^txtfEinstehensgemeinschaft$/.test(feld) ? 2000 : 200); // mehrzeilige Felder: Platz prüft passt()
   }
   // Vorschläge für eine erkannte Fassung: [{ feld, w, wert, alt, vorschlag }] in der Reihenfolge von fassung.sicher.
   // alt = Wert, der schon im PDF steht. Steht dort schon etwas anderes, bleibt es (wert = alt) und SoLo zeigt den Vorschlag nur an.
@@ -178,11 +209,14 @@ var PdfAusfuellen = (function () {
     return aus;
   }
   function fehler(code, feld) { var e = new Error(code + (feld ? ': ' + feld : '')); e.code = code; e.feld = feld || ''; return e; }
-  // Passt der Text sichtbar ins Feld? Nur einzeilige Felder mit fester Schriftgröße (die BA-Vordrucke haben keine Höchstlänge, zu lange Texte würden abgeschnitten)
+  // Passt der Text sichtbar ins Feld? Nur Felder mit fester Schriftgröße (die BA-Vordrucke haben keine Höchstlänge, zu lange Texte würden abgeschnitten)
   function passt(f, v, font) {
-    if (f.isMultiline()) return true;
     var da = f.acroField.getDefaultAppearance && f.acroField.getDefaultAppearance(), m = /([\d.]+)\s+Tf/.exec(da || ''), g = m ? +m[1] : 0, w = f.acroField.getWidgets()[0];
-    return !g || !w || font.widthOfTextAtSize(v, g) <= w.getRectangle().width - 2;
+    if (!g || !w) return true;
+    var b = w.getRectangle().width - 2; if (!f.isMultiline()) return font.widthOfTextAtSize(v, g) <= b;
+    var zeilen = 1, z = '', ok = true; // mehrzeilig: Umbruch an Wortgrenzen wie pdf-lib (Zeilenhöhe 1,2-fach), etwas Rand
+    v.split(' ').forEach(function (x) { if (font.widthOfTextAtSize(x, g) > b - 4) ok = false; if (z && font.widthOfTextAtSize(z + ' ' + x, g) > b - 4) { zeilen++; z = x; } else z = z ? z + ' ' + x : x; });
+    return ok && zeilen * font.heightAtSize(g) * 1.2 <= w.getRectangle().height - 2;
   }
   // Neue Datei mit den Einträgen [{ feld, wert }] (aus der Kontrollansicht). Prüft die Fassung erneut; schreibt nur Felder aus
   // fassung.sicher, nur Textfelder; leerer Wert = Feld leeren. opt: { fontkit, schrift } für Zeichen, die Helvetica nicht kennt.
