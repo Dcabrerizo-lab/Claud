@@ -80,5 +80,11 @@ function pruefe(o, id, zahl) {
   const vor = JSON.stringify(o); W.fuer(o, 'wohngeld'); W.fuer(o, 'kiz'); W.fuer(o, 'ggeld');
   ck('[rw-still] Anzeigen des Rechenwegs ändert das Ergebnis nicht', JSON.stringify(o) === vor);
 }
+{ // Wohngeld ab 2027: Reform laut src/rules.js beschlossen, noch nicht verkündet; die Links zeigen das Gesetz von heute
+  const inp = { adults: 1, kids: 0, art1: 'lohn', brutto: 1500, netto: 1130, miete: 500, mietstufe: 3, vermoegen: 0, gebJahr: 1990, bezug: {} }, H = (heute, id) => { const x = W.fuer(Rules.evaluate(Object.assign({ heute }, inp)), id || 'wohngeld'); return x && x.hinweise; }, r = Rules.RULES.wogg2027, war = [r.verkuendet, r.fundstelle];
+  ck('[rw-text] Wohngeld 2027: Hinweis mit dem Stand aus dem Regelkern', !r.verkuendet && H(2027.1).length === 1 && H(2027.1)[0].text.includes(r.stand) && !/[{}]/.test(H(2027.1)[0].text), H(2027.1));
+  ck('[rw-text] 2026 und andere Leistungen: kein Hinweis', H(2026.95).length === 0 && (H(2027.1, 'ggeld') || []).length === 0);
+  r.verkuendet = true; r.fundstelle = 'BGBl. 2026 I Nr. 999'; const danach = H(2027.1); r.verkuendet = war[0]; if (war[1] === undefined) delete r.fundstelle; else r.fundstelle = war[1]; ck('[rw-text] nach der Verkündung entfällt der Hinweis', danach.length === 0, danach);
+}
 console.log(fails ? fails + ' von ' + n + ' Prüfungen fehlgeschlagen' : '[rechenweg] bestanden: ' + n + ' Prüfungen');
 process.exit(fails ? 1 : 0);

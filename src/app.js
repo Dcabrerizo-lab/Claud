@@ -1792,6 +1792,7 @@
     if (neinOpen) { var nb = document.querySelector('#cards .neinbox'); if (nb) nb.open = true; }
     if (spezOpen) { var sb = document.querySelector('#cards .spezbox'); if (sb) sb.open = true; }
     zsKarten(out); // Gesprächsansicht (zweisprachig, Profi-Lizenz): deutsche Fassung der Karten daneben (src/klient.js, Gespraech)
+    if (window.RechenwegKarten) RechenwegKarten.setzen($('cards')); // Rechenweg und „Was wäre, wenn?“: nur Beratungsmodus mit Lizenz (src/rechenweg-lader.js)
     $('overview').hidden = true; $('overview').innerHTML = ''; // keine Häkchen-Leiste mehr: die Karten selbst sind die Übersicht
     // Hinweise verteilen: zu einer Leistung gehörende in deren Karte, für alle Anträge geltende in „Gut zu wissen“, der Rest bleibt in „Beachten“
     var ww = out.wege, rest = out.zusammen.filter(function (z) { return !(ww && z[0] === (ww.rente ? 'z.gsaWg' : 'z.ggVsWg')) && !HINWEIS_KARTE[z[0]] && HINWEIS_ALLE.indexOf(z[0]) < 0; });
@@ -6756,6 +6757,17 @@
         if (window.Statistik && Statistik.aktiv()) w.push({ id: 'stat', t: 'bw.kz.stat', fn: fach(function () { var d = $('stBereich'); if (d) { d.open = true; try { d.scrollIntoView({ block: 'start' }); } catch (e) {} var s = d.querySelector('summary'); if (s) s.focus({ preventScroll: true }); } }) });
         w.push({ id: 'lizenz', t: 'bw.kz.lizenz', fn: fach(null) });
         return w;
+      }
+    });
+  }
+  // ----- „So haben wir gerechnet“ und „Was wäre, wenn?“ (src/rechenweg-lader.js, src/rechenweg-app.js, 25.12.2026) -----
+  // Nur lesen: Die Angaben gehen als Kopie hinein, übernommen wird nichts. ausbildungNein: Frage „Ist jemand in Ausbildung oder Studium?“ Schritt für Schritt mit „Nein“ beantwortet
+  if (window.RechenwegKarten) {
+    RechenwegKarten.init({
+      an: faelleAn, name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
+      ergebnis: function () {
+        if (!started || !lastOut) return null;
+        return { out: lastOut, angaben: Object.assign(JSON.parse(JSON.stringify(state)), { ausbildungNein: !state.ausbildung && !!window.Schritte && Schritte.weg() === 'schritt' && Schritte.stand().ja.indexOf('ausbildung') >= 0 }) };
       }
     });
   }

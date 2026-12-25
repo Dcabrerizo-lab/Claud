@@ -7216,7 +7216,7 @@
   {
    "id": "rw-rechenweg",
    "bereich": "Rechnen/Recht",
-   "pruefung": "So hat SoLo gerechnet: Die Zeilen ergeben auf den Cent den Betrag der Karte (Wohngeld, Kinderzuschlag, Grundsicherungsgeld, Grundsicherung im Alter, Hilfe zum Lebensunterhalt, Unterhaltsvorschuss), über die Fallbibliothek und 6.000 zufällige Haushalte; Zwischensummen sind die Werte des Regelkerns",
+   "pruefung": "So hat SoLo gerechnet: Die Zeilen ergeben auf den Cent den Betrag der Karte (Wohngeld, Kinderzuschlag, Grundsicherungsgeld, Grundsicherung im Alter, Hilfe zum Lebensunterhalt, Unterhaltsvorschuss), über die Fallbibliothek und 6.000 zufällige Haushalte; Zwischensummen sind die Werte des Regelkerns; Wohngeld ab 2027 mit Hinweis auf die noch nicht verkündete Reform",
    "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7235,7 +7235,7 @@
   {
    "id": "ww-wenn",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“",
+   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“; Summe über Fallbibliothek und 1.500 Zufallshaushalte mit je 6 Änderungen: gezählte Leistung ist nie nur der andere Weg, keine mögliche Karte (auch Grundsicherung im Alter, Hilfe zum Lebensunterhalt) fehlt still, ohne festen Betrag keine Summe; drei Rentnerfälle von Hand; Hilfe zum Lebensunterhalt nur nach Positivliste als enthalten (Wohnform und Mitbewohner × Kind ein/aus); zahlt das Amt nachher Miete und sie steigt, weniger Personen sind da oder das Amt zahlt neu: immer mit Hinweis und unsicher; Spanne „voraussichtlich zwischen … und …“ passt zu den einzeln nachgerechneten Karten (10 Änderungen); feste Zahl nur, wenn alle gezählten Karten „ja“ sind, sonst zwei Fälle bewilligt/nicht; Kind ab 18: Einzug ohne Angabe zur Ausbildung und jeder Auszug nie sicher (Obergrenze beim Auszug ohne Verlust des Kindergelds), bestehendes Kind bei Miete oder Lohn sicher; Baby ohne Lohn: Hinweis nur zum Elterngeld",
    "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

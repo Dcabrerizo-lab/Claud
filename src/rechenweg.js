@@ -1,9 +1,10 @@
 // „So hat SoLo gerechnet“ (Vorschlag aus dem Vergleich mit der Konkurrenz, von David übernommen 25.12.2026): je Leistung die einzelnen Rechenschritte als Zeilen.
-// NUR der Rechenteil: rein, ohne Oberfläche, läuft in Node. Noch nicht im Paket (scripts/build.js); die Ansicht folgt nach Davids OK zum PC-Entwurf.
+// NUR der Rechenteil: rein, ohne Oberfläche, läuft in Node. Ansicht: src/rechenweg-app.js (nur für Beratungsstellen).
 // Keine zweite Rechnung: Der Regelkern merkt sich zu jedem angezeigten Betrag die Zwischenwerte, mit denen er entstanden ist (Rules.rechenwerte, src/rules.js mitWeg). Dieses Modul
 // schreibt sie nur als Zeilen auf. Deshalb passt der Rechenweg immer zu genau dem Betrag auf der Karte; zeigt eine Karte keinen Betrag und keinen Grund aus der Rechnung, gibt es keinen.
 //
-// fuer(out, leistung) → null oder { leistung, seiten: [{ seite, zeilen, genau, angezeigt }], schaetzung: true }
+// fuer(out, leistung) → null oder { leistung, seiten: [{ seite, zeilen, genau, angezeigt }], schaetzung: true, hinweise: [{ key, text }] }
+//   hinweise: Wohngeld mit Rechentag ab 2027, solange die Reform nicht verkündet ist (Rules.RULES.wogg2027, nur dort gepflegt): Die Links führen zur Gesetzesfassung von heute, gerechnet wird mit den beschlossenen Regeln
 //   seite: eins (ein Betrag) | von | bis (Spanne; „bis“ auch allein) | mind (mindestens) | nein (Einkommen zu hoch) | offen (Karte ohne Betrag) | satz (Unterhaltsvorschuss je Altersgruppe)
 //   zeile: { block, key, text, betrag, art, paragraf, quelle, schaetzung }
 //   art: plus | abzug | summe (Zwischensumme des Blocks) | rundung (mit Vorzeichen) | ergebnis. Beträge in Euro auf den Cent; bei plus und abzug immer positiv.
@@ -36,6 +37,8 @@ var Rechenweg = (function () {
     kiLohn: 'Lohn der Kinder', kiFrei: 'Freibetrag für den Lohn der Kinder', kiMinderung: 'Abzug wegen Einkommen der Kinder', gmax: 'Höchster Kinderzuschlag für {n} Kinder', gmaxEins: 'Höchster Kinderzuschlag für 1 Kind', abEltern: 'Abzug wegen Einkommen der Eltern', abKinder: 'Abzug wegen Einkommen der Kinder', nichtUnter0: 'Der Betrag kann nicht unter 0 € sinken', hoechstens: 'Höchstens der ganze Kinderzuschlag wird abgezogen', kizMin: 'Angezeigt werden mindestens 10 €',
     mindestunterhalt: 'Mindestunterhalt für dieses Alter', abKindergeld: 'Kindergeld', uvgErgebnis: 'Unterhaltsvorschuss für ein Kind {p}', uvgGezahlt: 'Unterhalt und Waisenrente, die schon kommen', uvgKindLohn: 'Eigenes Einkommen des Kindes, soweit es zählt', uvgRest: 'So viel bleibt für dein Kind'
   };
+  // {stand}: Stand aus Rules.RULES.wogg2027
+  var HINWEISE = { reform27: 'SoLo rechnet hier mit den Wohngeld-Regeln ab 2027. Bundestag und Bundesrat haben sie beschlossen, im Bundesgesetzblatt standen sie am {stand} noch nicht. Die Links zeigen das Gesetz, wie es heute gilt.' };
   var cent = function (x) { return Math.round((x + (x < 0 ? -1e-9 : 1e-9)) * 100) / 100; };
 
   // Schreibt Zeilen; je Block laufende Summe (ungerundet und in Cent)
@@ -135,7 +138,7 @@ var Rechenweg = (function () {
   // out: Ergebnis von Rules.evaluate
   function fuer(out, id) {
     var karte = out && out.results ? out.results.filter(function (r) { return r.id === id; })[0] : null, werte = R().rechenwerte; if (!karte) return null;
-    var seiten = [], dazu = function (seite, e, betrag) { var w = werte(e), f = w && SCHREIBE[w.art]; if (f) { var s = f(w, betrag, id); s.seite = seite; s.ohneStufe = w.art === 'wohngeld' && !w.h.stufe; seiten.push(s); } };
+    var ab27 = false, seiten = [], dazu = function (seite, e, betrag) { var w = werte(e), f = w && SCHREIBE[w.art]; if (f) { if (w.art === 'wohngeld' && R().wg27(w.h.heute)) ab27 = true; var s = f(w, betrag, id); s.seite = seite; s.ohneStufe = w.art === 'wohngeld' && !w.h.stufe; seiten.push(s); } };
     var t = karte.tx.filter(function (x) { return /^schaetz\.(eins|spanne|bis|mind)$/.test(x[0]); })[0], ja = karte.tx.filter(function (x) { return x[0] === 'uvg.ja'; })[0];
     if (id === 'uvg') { var u = ja && werte(ja[1].a); if (u) seiten = uvgSeiten(u, ja[1]); } else if (t) {
       if (t[0] === 'schaetz.spanne') { dazu('von', t[1].a, t[1].a.eur); dazu('bis', t[1].b, t[1].b.eur); } else if (t[0] === 'schaetz.bis') dazu('bis', t[1].b, t[1].b.eur); else dazu(t[0] === 'schaetz.mind' ? 'mind' : 'eins', t[1].a, t[1].a.eur);
@@ -143,10 +146,11 @@ var Rechenweg = (function () {
       var e = werte(x) ? x : x[1] && x[1].bedarf && werte(x[1].bedarf) ? x[1].bedarf : karte.level === 'nein' && x[1] && x[1].hi && werte(x[1].hi) ? x[1].hi : null;
       if (e) dazu(karte.level === 'nein' ? 'nein' : 'offen', e, null); return !!e;
     });
-    return seiten.length ? { leistung: id, seiten: seiten, schaetzung: true } : null;
+    var reform = R().RULES.wogg2027, hin = ab27 && !reform.verkuendet ? [{ key: 'reform27', text: HINWEISE.reform27.replace('{stand}', reform.stand) }] : [];
+    return seiten.length ? { leistung: id, seiten: seiten, schaetzung: true, hinweise: hin } : null;
   }
 
-  return { fuer: fuer, TEXTE: TEXTE, QUELLEN: Q };
+  return { fuer: fuer, TEXTE: TEXTE, HINWEISE: HINWEISE, QUELLEN: Q };
 })();
 if (typeof globalThis !== 'undefined') globalThis.Rechenweg = Rechenweg;
 if (typeof module !== 'undefined') module.exports = Rechenweg;

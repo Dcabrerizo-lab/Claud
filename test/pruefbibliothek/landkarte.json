@@ -12,9 +12,9 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 528,
+    "gesamt": 529,
     "getestet": 528,
-    "prozent": 100,
+    "prozent": 99.8,
     "ausgeblendet": 14,
     "ausnahmen": 2
    },
@@ -30,9 +30,9 @@
      "prozent": 100
     },
     "Leistungs-Check": {
-     "gesamt": 119,
+     "gesamt": 120,
      "getestet": 119,
-     "prozent": 100
+     "prozent": 99.2
     },
     "Brief prüfen": {
      "gesamt": 222,
@@ -258,7 +258,7 @@
    "getestet": 375
   },
   "Bedienelement (dynamisch)": {
-   "gesamt": 114,
+   "gesamt": 115,
    "getestet": 104
   },
   "Briefart": {
@@ -284,7 +284,15 @@
    "grund": "Gehört zu #an-eingabe (siehe an-text): in der App immer ausgeblendet, kein Nutzerablauf; die Fristsuche im Brief läuft über das Einlesen oben (getestet: [kette-brief], [ks-frist])."
   }
  ],
- "luecken": [],
+ "luecken": [
+  {
+   "bereich": "Leistungs-Check",
+   "anzahl": 1,
+   "beispiele": [
+    "rw-*"
+   ]
+  }
+ ],
  "ablaeufe": [
   {
    "id": "A01",
@@ -9306,6 +9314,17 @@
     "test/test-kette-klient-modul.js",
     "test/test-kette-start.js"
    ]
+  },
+  {
+   "schluessel": "id:rw-*",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Leistungs-Check",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": false,
+   "tests": []
   },
   {
    "schluessel": "id:sfIn",
