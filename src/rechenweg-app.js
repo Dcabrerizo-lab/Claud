@@ -26,7 +26,7 @@ var RechenwegApp = (function () {
     'f.ausb': 'Geht das Kind zur Schule, macht es eine Ausbildung oder studiert es?', 'f.ausb.ja': 'Ja', 'f.ausb.nein': 'Nein', 'f.ausb.weiss': 'Weiß ich nicht', 'f.lohn': 'Neuer Lohn brutto im Monat (heute {b})',
     'ww.gehtNicht': 'Das passt nicht zu den Angaben im Fall. Bitte prüf die Eingabe.', 'ww.kindFehlt': 'Ein Kind in diesem Alter steht nicht im Fall.',
     'ww.lohnGeht': 'Das lässt sich hier nicht ausrechnen: Der Lohn ist gleich, oder im Fall steht schon ein anderes Einkommen.',
-    'erg.gesamt': 'Geld im Monat insgesamt', 'erg.nachMiete': 'Nach Abzug der Miete', 'erg.gleich': 'gleich viel', 'erg.mehr': '{b} mehr', 'erg.weniger': '{b} weniger',
+    'erg.gesamt': 'Geld im Monat insgesamt', 'erg.nachMiete': 'Nach Abzug der Miete', 'erg.nachMieteK': 'nach Abzug der Miete', 'erg.gleich': 'gleich viel', 'erg.mehr': '{b} mehr', 'erg.weniger': '{b} weniger',
     'erg.zwischen': 'voraussichtlich zwischen {von} und {bis}', 'erg.etwa': 'voraussichtlich etwa {von}', 'erg.etwaMiete': 'voraussichtlich etwa {von}, je nachdem, wie viel Miete das Amt anerkennt',
     'erg.ja': 'Wenn es bewilligt wird', 'erg.nein': 'Wenn es nicht bewilligt wird', 'erg.moeglich': 'Vorher und nachher nur möglich: {namen}. Darum zwei Fälle.',
     'erg.anders': 'Bei einer Ablehnung kann eine andere Leistung möglich sein. Prüf den Fall dann neu.', 'erg.keine': 'Eine Summe können wir hier nicht nennen. Der Betrag steht nicht fest bei: {namen}.',
@@ -52,14 +52,15 @@ var RechenwegApp = (function () {
   // ---------- Rechenweg ----------
   function wert(z) { return (z.art === 'abzug' || z.betrag < 0 ? '−' + NB : '') + cent(z.betrag); }
   function fett(z) { return z.art === 'summe' || z.art === 'ergebnis'; }
-  function text(z) { return z.text + (z.schaetzung && z.art !== 'ergebnis' ? ' (' + t('rw.geschaetzt') + ')' : ''); }
+  function text(z) { return z.text + (z.schaetzung && z.art !== 'ergebnis' && !/geschätzt/i.test(z.text) ? ' (' + t('rw.geschaetzt') + ')' : ''); }
   function kopfzeile(l) { var h = el('tr'), th = el('thead'); l.forEach(function (x) { var c = el('th', x[1], t(x[0])); c.scope = 'col'; h.appendChild(c); }); th.appendChild(h); return th; }
   function tabelle(s) {
     var w = el('div', 'rw-w'), tb = el('table', 'rw-tab'), body = null, block = null; tb.appendChild(kopfzeile([['rw.schritt', ''], ['rw.betrag', 'rw-z'], ['rw.paragraf', 'rw-p']]));
     s.zeilen.forEach(function (z) {
       if (z.block !== block) { block = z.block; body = el('tbody'); var k = el('tr', 'rw-block'), kc = el('th', '', t('block.' + block)); kc.colSpan = 3; kc.scope = 'rowgroup'; k.appendChild(kc); body.appendChild(k); tb.appendChild(body); }
       var r = el('tr', fett(z) ? 'rw-' + z.art : ''), a = el('th', '', text(z)), p = el('td', 'rw-p'); a.scope = 'row'; r.appendChild(a); r.appendChild(el('td', 'rw-z', wert(z)));
-      if (z.quelle) { var l = el('a', '', z.paragraf); l.href = z.quelle; l.target = '_blank'; l.rel = 'noopener noreferrer'; p.appendChild(l); }
+      // Schmale Anzeige (Handy): Paragraf unter dem Schritt statt in einer dritten Spalte (src/rechenweg.css)
+      if (z.quelle) [p, a.appendChild(el('span', 'rw-p-schmal'))].forEach(function (ziel) { var l = el('a', '', z.paragraf); l.href = z.quelle; l.target = '_blank'; l.rel = 'noopener noreferrer'; ziel.appendChild(l); });
       r.appendChild(p); body.appendChild(r);
     });
     w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', t('rw.h')); w.appendChild(tb); return w;
@@ -147,7 +148,7 @@ var RechenwegApp = (function () {
     var liste = el('dl', 'rw-erg'), dazu = function (titel, a, b) { var d = el('div'); d.appendChild(el('dt', '', titel)); d.appendChild(el('dd', '', a)); if (b) d.appendChild(el('dd', 'rw-klein', b)); liste.appendChild(d); };
     // Ändert sich die Miete, zählt zuerst, was nach der Miete bleibt
     var zeile = function (titel, von, bis, nVon, nBis) {
-      dazu(titel ? titel + (neu ? ' (' + t('erg.nachMiete') + ')' : '') : t(neu ? 'erg.nachMiete' : 'erg.gesamt'), neu ? spanne(nVon, nBis, miete) : spanne(von, bis, miete), neu ? t('erg.gesamt') + ': ' + spanne(von, bis, miete) : '');
+      dazu(titel ? titel + (neu ? ', ' + t('erg.nachMieteK') : '') : t(neu ? 'erg.nachMiete' : 'erg.gesamt'), neu ? spanne(nVon, nBis, miete) : spanne(von, bis, miete), neu ? t('erg.gesamt') + ': ' + spanne(von, bis, miete) : '');
     };
     if (r.bleibt != null) { if (neu) dazu(t('erg.nachMiete'), unterschied(r.bleibtNachMiete)); dazu(t('erg.gesamt'), unterschied(r.bleibt)); box.appendChild(liste); }
     else if (r.wennBewilligt && r.wennNicht) {

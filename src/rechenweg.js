@@ -18,9 +18,10 @@ var Rechenweg = (function () {
   var GII = 'https://www.gesetze-im-internet.de/';
   var Q = {
     regel2: ['§ 20, § 23 SGB II', 'sgb_2/__20.html'], kdu2: ['§ 22 SGB II', 'sgb_2/__22.html'], mehr2: ['§ 21 SGB II', 'sgb_2/__21.html'], eink2: ['§ 11 SGB II', 'sgb_2/__11.html'], frei2: ['§ 11b SGB II', 'sgb_2/__11b.html'], sofort: ['§ 72 SGB II', 'sgb_2/__72.html'], bed2: ['§ 19 SGB II', 'sgb_2/__19.html'],
-    regel12: ['§ 27a, § 28 SGB XII', 'sgb_12/__27a.html'], kdu12: ['§ 35 SGB XII', 'sgb_12/__35.html'], mehr12: ['§ 30 SGB XII', 'sgb_12/__30.html'], eink12: ['§ 82 SGB XII', 'sgb_12/__82.html'], grund12: ['§ 82a SGB XII', 'sgb_12/__82a.html'], bed12: ['§ 42 SGB XII', 'sgb_12/__42.html'], bed12h: ['§ 27 SGB XII', 'sgb_12/__27.html'],
+    regel12: ['§ 27a, § 28 SGB XII', 'sgb_12/__27a.html'], kdu12: ['§ 35 SGB XII', 'sgb_12/__35.html'], kdu12g: ['§ 42a, § 35 SGB XII', 'sgb_12/__42a.html'], pausch: ['§ 11b Abs. 1 Nr. 3 SGB II, § 6 GrusiGV', 'algiiv_2008/__6.html'], // GrusiGV: Grundsicherungsgeld-Verordnung. Wortlaut: docs/gesetze-stand.json
+    mehr12: ['§ 30 SGB XII', 'sgb_12/__30.html'], eink12: ['§ 82 SGB XII', 'sgb_12/__82.html'], grund12: ['§ 82a SGB XII', 'sgb_12/__82a.html'], bed12: ['§ 42 SGB XII', 'sgb_12/__42.html'], bed12h: ['§ 27 SGB XII', 'sgb_12/__27.html'],
     beeg: ['§ 10 BEEG', 'beeg/__10.html'], kg: ['§ 66 EStG', 'estg/__66.html'], kiz: ['§ 6a BKGG', 'bkgg_1996/__6a.html'],
-    wg11: ['§ 11, § 12 WoGG', 'wogg/__12.html'], wg14: ['§ 14 WoGG', 'wogg/__14.html'], wg16: ['§ 16 WoGG', 'wogg/__16.html'], wg17: ['§ 17 WoGG', 'wogg/__17.html'], wg17a: ['§ 17a WoGG', 'wogg/__17a.html'], wg18: ['§ 18 WoGG', 'wogg/__18.html'], wg19: ['§ 19 WoGG', 'wogg/__19.html'], wg21: ['§ 21 WoGG', 'wogg/__21.html'],
+    wg11: ['§ 11, § 12 WoGG', 'wogg/__12.html'], wg9: ['§ 9 Abs. 2 WoGG', 'wogg/__9.html'], wg13: ['§ 13 WoGG', 'wogg/__13.html'], wg14: ['§ 14 WoGG', 'wogg/__14.html'], wg16: ['§ 16 WoGG', 'wogg/__16.html'], wg17: ['§ 17 WoGG', 'wogg/__17.html'], wg17a: ['§ 17a WoGG', 'wogg/__17a.html'], wg18: ['§ 18 WoGG', 'wogg/__18.html'], wg19: ['§ 19 WoGG', 'wogg/__19.html'], wg21: ['§ 21 WoGG', 'wogg/__21.html'],
     uvg2: ['§ 2 UVG', 'uhvorschg/__2.html'], ohne: ['', '']
   };
   // Beschriftung: {n}, {p}, {q} werden ersetzt
@@ -69,7 +70,7 @@ var Rechenweg = (function () {
     var x = b.wert(); b.summe('bedarf', s.bed); return x;
   }
   function eltern2(b, w) { // bereinigtes Einkommen nach § 11b SGB II
-    var e = w.eink; b.neu('einkEltern').plus('netto', e.netto, 'eink2', { schaetzung: !!w.h.nettoGeschaetzt }).minus('frei', e.frei, 'frei2').minus('eg', e.eg, 'beeg').minus('pausch', e.pausch, 'frei2').minus('unterhalt', e.unterhalt, 'frei2').mind0('auf0');
+    var e = w.eink; b.neu('einkEltern').plus('netto', e.netto, 'eink2', { schaetzung: !!w.h.nettoGeschaetzt }).minus('frei', e.frei, 'frei2').minus('eg', e.eg, 'beeg').minus('pausch', e.pausch, 'pausch').minus('unterhalt', e.unterhalt, 'frei2').mind0('auf0');
     var x = b.wert(); b.summe('einkEltern', 'frei2'); return x;
   }
   function luecke(b, w, bedarf, eink, angezeigt) {
@@ -85,20 +86,20 @@ var Rechenweg = (function () {
       return luecke(b, w, bed, e, angezeigt);
     },
     gsa: function (w, angezeigt, id) {
-      var b = Blatt(), e = w.eink, bed = bedarfBlock(b, w, { regel: 'regel12', kdu: 'kdu12', mehr: 'mehr12', bed: id === 'hlu' ? 'bed12h' : 'bed12' });
+      var b = Blatt(), e = w.eink, bed = bedarfBlock(b, w, { regel: 'regel12', kdu: id === 'hlu' ? 'kdu12' : 'kdu12g', mehr: 'mehr12', bed: id === 'hlu' ? 'bed12h' : 'bed12' });
       b.neu('einkommen').plus('netto', e.netto, 'eink12', { schaetzung: !!w.h.nettoGeschaetzt }).minus('arbeit', e.arbeit, 'eink12', { schaetzung: true }).minus('wfbm', e.wfbm, 'eink12').minus('eg', e.eg, 'beeg').minus('grund', e.grund, 'grund12').minus('vorsorge', e.vorsorge, 'eink12').plus('kindergeld', w.kindergeld, 'eink12').plus('kinder', w.kinder, 'eink12', { schaetzung: w.h.uvgEst > 0 });
       var x = b.wert(); b.summe('einkommen', 'eink12');
       return luecke(b, w, bed, x, angezeigt);
     },
     wohngeld: function (w, angezeigt) {
       var b = Blatt(), h = w.h, r = R(), k = w.eink, hi = w.seite === 'hi', n = h.persons, heiz = h.heizkosten > 0 ? h.heizkosten : r.wgHeiz(n), kalt = Math.max(0, h.miete - heiz);
-      b.neu('miete').plus('warm', h.miete, 'wg11').minus('heiz', h.miete - kalt, 'wg11', { text: h.heizkosten > 0 ? 'heiz' : 'heizGesch', schaetzung: !(h.heizkosten > 0) }).minus('cap', Math.max(0, kalt - r.wgCap(w.stufe, n)), 'wg11', { schaetzung: !h.stufe }).plus('heizPlus', r.wgHeiz(n), 'wg11').summe('mieteM', 'wg11');
+      b.neu('miete').plus('warm', h.miete, 'wg11').minus('heiz', h.miete - kalt, 'wg9', { text: h.heizkosten > 0 ? 'heiz' : 'heizGesch', schaetzung: !(h.heizkosten > 0) }).minus('cap', Math.max(0, kalt - r.wgCap(w.stufe, n)), 'wg11', { schaetzung: !h.stufe }).plus('heizPlus', r.wgHeiz(n), 'wg11').summe('mieteM', 'wg11');
       b.neu('einkommen');
       k.teile.forEach(function (t) { var s = hi ? t.hi : t.lo; b.plus('eink_' + t.art, t.b, 'wg14', { text: t.selbst ? 'eink_selbst' : 'eink_' + t.art }).minus('eg', s.eg, 'beeg').minus('wk', s.wk, 'wg14').minus('quote', t.b - s.eg - s.wk - s.y, 'wg16', { q: Math.round(s.quote * 100), schaetzung: true }); });
       b.plus('kindZahl', h.kindZahl || 0, 'wg14', { schaetzung: h.uvgEst > 0 }).plus('kap', h.kapWG || 0, 'wg14').minus('freiHaus', k.freib, 'wg17').minus('grund', k.grFrei, 'wg17a');
       if (hi) b.minus('freiMoegl', k.freibOpt, 'wg17', { schaetzung: true }); else b.plus('uvgOffen', h.uvgOffen || 0, 'wg14', { schaetzung: true });
       var ke = h.kindEink || 0; b.plus('kindLohn', ke, 'wg14').minus('kindLohnFrei', ke - (hi ? k.kindOpt : k.kindPess), 'wg17', { schaetzung: true });
-      b.minus('unterhalt', (hi ? h.uzWGopt : h.uzWGpess) || 0, 'wg18', { schaetzung: true }).mind0('auf0').summe('einkY', 'wg14', { schaetzung: true });
+      b.minus('unterhalt', (hi ? h.uzWGopt : h.uzWGpess) || 0, 'wg18', { schaetzung: true }).mind0('auf0').summe('einkY', 'wg13', { schaetzung: true });
       var f = r.wgFormel(n, w.M, w.y), min = r.wgMin(h.heute), c = r.wgUeber12(n, f.betrag, w.M), e = r.wgEnde(n, f.betrag, w.M, h.heute);
       b.neu('ergebnis').plus('mieteM', w.M, 'wg11').plus('mMin', f.M - w.M, 'wg19').minus('abAnteil', f.anteil, 'wg19', { schaetzung: true });
       b.plus('zuschlag15', f.betrag - (f.M - f.anteil), 'wg19');

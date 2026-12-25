@@ -7214,6 +7214,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "rw-ansicht",
+   "bereich": "Bedienung",
+   "pruefung": "„So haben wir gerechnet“ und „Was wäre, wenn?“ in der gebauten App: ohne Lizenz, ohne Beratungsmodus und in der Ansicht für Ratsuchende nichts im DOM, auch nicht über Suche oder direkten Aufruf; Zeilen und Endbetrag wie im Rechenteil und auf der Karte; höchstens zwei Zusatzfragen; unsicher nie als fester Betrag; Angaben und Speicher unverändert; Fallwechsel leert alles; Druckfassung mit allen Zeilen",
+   "herkunft": "Auftrag David 25.12.2026 (Vergleich mit der Konkurrenz)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechenweg-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "fz-zeit",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Zeit je Fall: Standard aus, nur mit Lizenz im Beratungsmodus, nur aktive Minuten je Vorgang, Durchschnitt erst ab 5 Fällen, keine Auswertung einzelner Fachkräfte, geht bei der Weitergabe nie mit",

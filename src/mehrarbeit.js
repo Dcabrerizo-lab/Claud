@@ -241,6 +241,8 @@ var Mehrarbeit = (function () {
     return n;
   }
   // Miete beim Amt (§ 22 Abs. 1 SGB II, § 35 SGB XII, https://www.gesetze-im-internet.de/sgb_2/__22.html): nur angemessene Kosten; nach einem Umzug ohne Zusage vielleicht nur die alte Miete.
+  // Umzug beim Sozialamt: vorherige Zustimmung, sonst nur angemessene Kosten (§ 35a Abs. 2 SGB XII, https://www.gesetze-im-internet.de/sgb_12/__35a.html). Unter 25 beim Jobcenter: ohne Zusicherung vor dem
+  // Vertrag in der Regel gar keine Miete (§ 22 Abs. 5 SGB II), Hinweis ww.auszugU25 beim Auszug eines Kindes ab 18.
   // Die örtliche Grenze kennt die App nicht. Darum offen, sobald das Amt nachher Miete zahlt und sie steigt, weniger Personen da sind oder das Amt neu zahlt, auch unter der Orientierung.
   // Untergrenze der Spanne: Orientierung wie im Check (src/rules.js kduGrenze, kdu15). Gleiche Miete, gleich viele Personen und vorher schon beim Amt: kürzt es, dann vorher und nachher gleich.
   function mieteBeimAmt(o0, z0, o1, z1, R) {
@@ -274,7 +276,7 @@ var Mehrarbeit = (function () {
       j1 = Math.min(j0, o1.h.young) + (ab18 && !auszug && a.ausbildung !== true ? 1 : 0), z0 = zustand(o0, R, j0), z1 = zustand(o1, R, j1), mb = mieteBeimAmt(o0, z0, o1, z1, R), l0 = summeWW(o0, z0), l1 = summeWW(o1, z1);
     if (baby) { if ((o1.h.pers || []).some(function (x) { return x[0] === 'lohn' && x[1] > 0; })) hin.push('ww.baby'); else hin.push('ww.babyOhneLohn'); }
     if (mb.offen) { if (mb.steigt) hin.push('ww.mieteAngemessen'); else hin.push('ww.mieteGrenze'); }
-    if (auszug) hin.push('ww.kindAuszug18'); else if (j0 || j1) hin.push('ww.kindAb18');
+    if (auszug) { hin.push('ww.kindAuszug18'); hin.push('ww.auszugU25'); } else if (j0 || j1) hin.push('ww.kindAb18');
     // Neuer oder höherer Unterhaltsvorschuss: Geld gibt es erst nach Antrag und Bewilligung
     var uvgNeu = o1.h.uvgEst + o1.h.uvgOffen > o0.h.uvgEst + o0.h.uvgOffen + 0.005; if (uvgNeu) hin.push('ww.uvgAntrag');
     // Geld der Kinder neben den Karten: sicheres Kindergeld, Unterhalt, Waisenrente, sicherer Unterhaltsvorschuss, eigener Verdienst
@@ -318,7 +320,8 @@ var Mehrarbeit = (function () {
     'ww.mieteAngemessen': 'Das Amt zahlt nur eine angemessene Miete. Hol dir vor einem Umzug die Zusage, bevor du unterschreibst.',
     'ww.mieteGrenze': 'Das Amt zahlt nur eine angemessene Miete. Frag nach, welche Grenze an deinem Ort gilt.',
     'ww.kindAb18': 'Ab 18 gibt es Kindergeld nur unter Bedingungen, zum Beispiel in Schule oder Ausbildung.',
-    'ww.kindAuszug18': 'Zieht dein Kind in eine eigene Wohnung und macht eine Ausbildung, bekommst du das Kindergeld oft weiter. Frag bei der Familienkasse nach.',
+    'ww.kindAuszug18': 'Zieht dein Kind in eine eigene Wohnung, bekommt das Kindergeld der Elternteil, der dem Kind mehr Unterhalt zahlt. Frag bei der Familienkasse nach.',
+    'ww.auszugU25': 'Ist dein Kind unter 25 und zieht aus? Ohne Zusage vom Jobcenter vor dem Mietvertrag zahlt es dem Kind in der Regel keine Miete.',
     'ww.etwa': 'Voraussichtlich etwa {von}.', 'ww.etwaMiete': 'Voraussichtlich etwa {von}, je nachdem, wie viel Miete das Amt anerkennt.',
     'ww.spanne': 'Voraussichtlich zwischen {von} und {bis}.', 'ww.wennBewilligt': 'Wenn du die mögliche Leistung bekommst: voraussichtlich zwischen {von} und {bis}.', 'ww.wennNicht': 'Wenn du sie nicht bekommst: voraussichtlich zwischen {von} und {bis}.',
     'ww.partnerWer': 'Ist die Person der andere Elternteil oder seid ihr verheiratet? Davon hängt der Unterhaltsvorschuss ab.', 'ww.mietePruefen': 'Ändert sich auch die Miete? Bitte trag sie dann neu ein.'
