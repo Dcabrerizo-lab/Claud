@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-25",
- "testdateien": 446,
+ "testdateien": 447,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 532,
     "getestet": 532,
@@ -89,7 +89,7 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
+   "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
     "gesamt": 567,
     "getestet": 558,
@@ -5650,8 +5650,8 @@
     "test/dom-test.js",
     "test/test-akte.js",
     "test/test-antragsweg-bekannt.js",
-    "test/test-faelle.js",
-    "test/test-fragen-unterhaltsvorschuss.js"
+    "test/test-asylblg-antrag.js",
+    "test/test-faelle.js"
    ]
   },
   {
@@ -9279,8 +9279,8 @@
     "test/test-kette-klient-modul.js",
     "test/test-kette-profi.js",
     "test/test-kette-pruefung-fall2.js",
-    "test/test-weitergabe-dom.js",
-    "test/test-weitergabe-rueckweg.js"
+    "test/test-weitergabe-akte.js",
+    "test/test-weitergabe-dom.js"
    ]
   },
   {
@@ -9642,8 +9642,8 @@
     "test/test-code-hinter-kommentar.js",
     "test/test-kette-weitergabe-modul.js",
     "test/test-vorgang-wechsel-dom.js",
-    "test/test-weitergabe-dom.js",
-    "test/test-weitergabe-rueckweg.js"
+    "test/test-weitergabe-akte.js",
+    "test/test-weitergabe-dom.js"
    ]
   },
   {
@@ -10144,10 +10144,10 @@
    "getestet": true,
    "tests": [
     "test/referenz.js",
+    "test/test-akte-auszug.js",
     "test/test-antraege-einbau-browser.js",
     "test/test-antrag-sprache-browser.js",
-    "test/test-aufenthalt.js",
-    "test/test-ausweis-antrag.js"
+    "test/test-aufenthalt.js"
    ]
   },
   {
