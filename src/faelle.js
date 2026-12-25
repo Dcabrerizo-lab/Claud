@@ -266,6 +266,7 @@ var Faelle = (function () {
   }
   // „Beratungen diesen Monat“: nur aus der Statistik ohne Namen (eingeschaltet), sonst null (Karte entfällt)
   function beratungenMonat() {
+    try { var ab = typeof StatBeratung !== 'undefined' ? StatBeratung.imMonat() : null; if (ab != null) return ab; } catch (x) { /* sonst wie bisher */ } // sobald die Stelle Beratungen abschließt, zählen diese
     try { if (typeof Statistik === 'undefined' || !Statistik.aktiv || !Statistik.aktiv() || !Statistik.monatSumme) return null; var n = Statistik.monatSumme('beratung'); return typeof n === 'number' ? n : null; } catch (x) { return null; }
   }
   function nurFristen(x) { if (x === undefined) return nurFr; nurFr = !!x; zeigeAlle = false; if (ctx) zeichnen(); return nurFr; }

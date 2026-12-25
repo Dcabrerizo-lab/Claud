@@ -111,6 +111,7 @@ node test/test-fristen-dom.js start
 node test/test-herkunft-dom.js
 node test/test-lizenz-verwaltung.js
 node test/test-statistik-dom.js
+node test/test-stat-beratung-dom.js
 node test/test-berater-faelle.js
 node test/test-ausfuellhilfe-dom.js
 node test/test-kontoauszug-dom.js

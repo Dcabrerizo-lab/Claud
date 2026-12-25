@@ -1,8 +1,9 @@
 {
  "st.schalter": "Statistics without names (monthly totals)",
- "st.schalter.t": "Counts only numbers per month for the counselling service's annual overview: consultations, checked benefits, languages, letter types, applications, objections and transfers. Never names, dates of birth, amounts, postcodes or text. The numbers stay encrypted on this device. Default: off.",
+ "st.schalter.t": "Counts only numbers per month for the counselling service's annual overview: consultations, checked benefits, languages, letter types, applications, objections and transfers. Never names, dates of birth, amounts, postcodes or text. The numbers stay encrypted on this device. Default: off. With “Finish counselling session”, SoLo also counts topics, duration, age group and type for each session, without name, case, day or time.",
  "st.h": "View and export statistics",
  "st.jahr": "Year",
+ "st.zeit": "Period",
  "st.leer": "Nothing has been counted for this year yet.",
  "st.sp.merkmal": "Item",
  "st.sp.jahr": "In the year",

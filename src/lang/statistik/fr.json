@@ -1,8 +1,9 @@
 {
  "st.schalter": "Statistiques sans noms (totaux mensuels)",
- "st.schalter.t": "Compte uniquement des chiffres par mois pour le bilan annuel du service de conseil : entretiens, prestations vérifiées, langues, types de courrier, demandes, recours et transmissions. Jamais de noms, dates de naissance, montants, codes postaux ni texte. Les chiffres restent chiffrés sur cet appareil. Par défaut : désactivé.",
+ "st.schalter.t": "Compte uniquement des chiffres par mois pour le bilan annuel du service de conseil : entretiens, prestations vérifiées, langues, types de courrier, demandes, recours et transmissions. Jamais de noms, dates de naissance, montants, codes postaux ni texte. Les chiffres restent chiffrés sur cet appareil. Par défaut : désactivé. Avec « Terminer la consultation », SoLo compte aussi pour chaque consultation les thèmes, la durée, la tranche d’âge et le type, sans nom, dossier, jour ni heure.",
  "st.h": "Voir et exporter les statistiques",
  "st.jahr": "Année",
+ "st.zeit": "Période",
  "st.leer": "Rien n'a encore été compté pour cette année.",
  "st.sp.merkmal": "Élément",
  "st.sp.jahr": "Dans l'année",

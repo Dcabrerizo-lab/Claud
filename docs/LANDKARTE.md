@@ -1,8 +1,8 @@
 # Landkarte aller Funktionen und Abläufe
 
-Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-14). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
+Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-25). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
 
-Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (311 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
+Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (409 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
 
 ## Kurz
 
@@ -10,9 +10,9 @@ Pflicht (Qualitätstor, Schwelle 100 %) nur für die ausgelieferte Fassung: **St
 
 | Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |
 |---|---|---|---|---|---|---|---|
-| Start-Version | ja (Pflicht) | 513 | 513 | **100 %** | 27 | 27 | **100 %** |
-| Vollversion | nicht ausgeliefert | 552 | 543 | 98.4 % | 28 | 22 | 78.6 % |
-| SoLo Pflege & Rente | nicht ausgeliefert | 487 | 486 | 99.8 % | 17 | 11 | 64.7 % |
+| Start-Version | ja (Pflicht) | 528 | 527 | **99.8 %** | 27 | 27 | **100 %** |
+| Vollversion | nicht ausgeliefert | 567 | 557 | 98.2 % | 28 | 22 | 78.6 % |
+| SoLo Pflege & Rente | nicht ausgeliefert | 496 | 495 | 99.8 % | 17 | 11 | 64.7 % |
 
 Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.
 
@@ -23,8 +23,8 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Ansicht | 14 | 14 | 100 % |
 | Unterseite | 7 | 7 | 100 % |
 | Startkachel | 9 | 9 | 100 % |
-| Bedienelement | 371 | 369 | 99.5 % |
-| Bedienelement (dynamisch) | 105 | 95 | 90.5 % |
+| Bedienelement | 377 | 375 | 99.5 % |
+| Bedienelement (dynamisch) | 114 | 103 | 90.4 % |
 | Briefart | 12 | 12 | 100 % |
 | Leistung (Karte) | 32 | 32 | 100 % |
 | Brief-Erweiterung | 13 | 13 | 100 % |
@@ -33,14 +33,15 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 
 | Bereich | Start-Version | Vollversion | SoLo Pflege & Rente |
 |---|---|---|---|
-| Allgemein (src/app.js) | 100 % (32/32) | 100 % (32/32) | 97.1 % (34/35) |
+| Allgemein (src/app.js) | 100 % (34/34) | 100 % (34/34) | 97.3 % (36/37) |
+| Allgemein (src/stat-beratung.js) | 83.3 % (5/6) | 83.3 % (5/6) | – |
 | Beratung und Weitergabe | 100 % (28/28) | 100 % (28/28) | 100 % (17/17) |
-| Brief prüfen | 100 % (217/217) | 100 % (217/217) | 100 % (220/220) |
-| Einstellungen | 100 % (40/40) | 100 % (40/40) | 100 % (40/40) |
+| Brief prüfen | 100 % (222/222) | 100 % (222/222) | 100 % (225/225) |
+| Einstellungen | 100 % (41/41) | 100 % (41/41) | 100 % (41/41) |
 | Geld und Schulden | – | 73.5 % (25/34) | – |
 | Ich ziehe aus | – | 100 % (3/3) | – |
 | Leistungs-Check | 100 % (119/119) | 100 % (119/119) | 100 % (103/103) |
-| Mein Ordner | 100 % (16/16) | 100 % (16/16) | 100 % (13/13) |
+| Mein Ordner | 100 % (17/17) | 100 % (17/17) | 100 % (14/14) |
 | Pflege | 100 % (4/4) | 100 % (4/4) | 100 % (4/4) |
 | Pflege & Rente (Einstieg) | – | – | 100 % (1/1) |
 | Rahmen (Kopf, Leiste, Blätter) | 100 % (47/47) | 100 % (47/47) | 100 % (46/46) |
@@ -51,6 +52,7 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 
 | Bereich | ungetestet | Beispiele |
 |---|---|---|
+| Allgemein (src/stat-beratung.js) | 1 | `sbNeuBtn` |
 
 ## Ausnahmen
 
@@ -105,6 +107,10 @@ Je Bereich; dahinter die Fassungen, in denen die Funktion vorkommt (Pflicht nur,
 ### Allgemein (src/app.js) (1)
 
 - Bedienelement (dynamisch) `varErgMehr` (details) – pflege – src/app.js
+
+### Allgemein (src/stat-beratung.js) (1)
+
+- Bedienelement (dynamisch) `sbNeuBtn` (button) – start, voll – src/stat-beratung.js
 
 ### Geld und Schulden (9)
 

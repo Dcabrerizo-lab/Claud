@@ -1,8 +1,9 @@
 {
  "st.schalter": "İsimsiz istatistik (aylık toplamlar)",
- "st.schalter.t": "Danışma merkezinin yıllık özeti için ayda yalnızca sayıları sayar: danışmalar, kontrol edilen yardımlar, diller, mektup türleri, başvurular, itirazlar ve aktarımlar. Asla isim, doğum tarihi, tutar, posta kodu veya metin saymaz. Sayılar bu cihazda şifreli kalır. Varsayılan: kapalı.",
+ "st.schalter.t": "Danışma merkezinin yıllık özeti için ayda yalnızca sayıları sayar: danışmalar, kontrol edilen yardımlar, diller, mektup türleri, başvurular, itirazlar ve aktarımlar. Asla isim, doğum tarihi, tutar, posta kodu veya metin saymaz. Sayılar bu cihazda şifreli kalır. Varsayılan: kapalı. “Danışmanlığı tamamla” ile SoLo her danışmanlık için ayrıca konuları, süreyi, yaş grubunu ve türü sayar; ad, dosya, gün ve saat olmadan.",
  "st.h": "İstatistiği görüntüle ve dışa aktar",
  "st.jahr": "Yıl",
+ "st.zeit": "Dönem",
  "st.leer": "Bu yıl için henüz bir şey sayılmadı.",
  "st.sp.merkmal": "Özellik",
  "st.sp.jahr": "Yıl içinde",

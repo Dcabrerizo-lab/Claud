@@ -1,8 +1,9 @@
 {
  "st.schalter": "Statystyki bez nazwisk (sumy miesięczne)",
- "st.schalter.t": "Liczy tylko liczby w miesiącu do rocznego zestawienia poradni: porady, sprawdzone świadczenia, języki, rodzaje pism, wnioski, odwołania i przekazania. Nigdy imion, dat urodzenia, kwot, kodów pocztowych ani tekstu. Liczby pozostają zaszyfrowane na tym urządzeniu. Domyślnie: wyłączone.",
+ "st.schalter.t": "Liczy tylko liczby w miesiącu do rocznego zestawienia poradni: porady, sprawdzone świadczenia, języki, rodzaje pism, wnioski, odwołania i przekazania. Nigdy imion, dat urodzenia, kwot, kodów pocztowych ani tekstu. Liczby pozostają zaszyfrowane na tym urządzeniu. Domyślnie: wyłączone. Po wybraniu „Zakończ poradę” SoLo liczy dodatkowo dla każdej porady tematy, czas trwania, grupę wiekową i rodzaj, bez imienia, sprawy, dnia i godziny.",
  "st.h": "Zobacz i wyeksportuj statystyki",
  "st.jahr": "Rok",
+ "st.zeit": "Okres",
  "st.leer": "W tym roku nic jeszcze nie policzono.",
  "st.sp.merkmal": "Cecha",
  "st.sp.jahr": "W roku",

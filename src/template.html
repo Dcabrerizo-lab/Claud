@@ -976,10 +976,24 @@
   .st-tab td:last-child { text-align: end; white-space: nowrap; }
   .st-tab .st-kat { padding-top: 12px; }
   #stBlatt { display: none; }
+  /* Beratungen (src/stat-beratung.js): Seite „Beratung abschließen“, Auswertung mit Balken, Themen */
+  #sbBlatt { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 760px; margin-inline: auto; } #sbBlatt[hidden] { display: none; }
+  .sb, .sb-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; overflow-wrap: anywhere; } .sb h2, .sb > p { margin: 0; } .sb h2 { outline: none; } .sb-fall { font-weight: 700; }
+  .sb-feld { border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0; min-width: 0; background: var(--surface); } .sb-feld legend { font-weight: 700; padding: 0 4px; } .sb-feld p { margin: 0 0 8px; }
+  .sb-wahl { display: flex; flex-wrap: wrap; gap: 8px; } .sb-w { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .sb-w input, .sb-schalter input, .sb-themen input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); } .sb-w:has(input:checked) { border-color: var(--accent); font-weight: 600; } .sb-w:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sb-zahl { display: flex; align-items: center; gap: 8px; margin-top: 12px; } .sb-zahl[hidden] { display: none; } .sb-zahl input { width: 7em; }
+  .sb-teil { margin: 16px 0; } .sb-teil h4 { margin: 0 0 8px; } .sb-werte { margin: 0; display: grid; gap: 6px; } .sb-zeile { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 12px; align-items: center; } .sb-zeile dt { overflow-wrap: anywhere; } .sb-zeile dd { margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .sb-bahn { flex: 1; min-width: 0; } .sb-balken { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--accent); } .sb-text { flex: none; min-width: 6.5em; text-align: start; } .sb-kopf .sb-text { font-weight: 700; }
+  .sb-liste, .sb-themen { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .sb-liste li { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 4px; overflow-wrap: anywhere; } .sb-tun { display: flex; flex-wrap: wrap; gap: 4px 16px; } .sb-tun .linkbtn { min-height: 44px; }
+  .sb-schalter { display: flex; align-items: center; gap: 10px; min-height: 44px; } .sb-themen li { display: flex; align-items: center; gap: 12px; } .sb-themen input[type="checkbox"] { margin: 12px; } .sb-themen input[type="text"] { flex: 1; min-width: 0; } .sb-neu { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 12px 0; } .sb-neu label { flex: 1 1 200px; display: grid; gap: 4px; }
+  .vg-aktiv .sb-ende { margin-inline-start: auto; }
+  @media (max-width: 480px) { .sb-zeile { grid-template-columns: minmax(0, 1fr); } }
   @media print {
     html.st-druck body > *:not(#stBlatt) { display: none !important; }
     html.st-druck #stBlatt { display: block; color: #000; background: #fff; font-size: 10pt; }
     #stBlatt table { border-collapse: collapse; width: 100%; margin-bottom: 12pt; }
+    #stBlatt .sb-druck th { width: 32%; font-weight: 400; } #stBlatt .sb-druck td, #stBlatt .sb-druck th { border: 0; padding: 1.5pt 4pt; } .sb-dwert { width: 24%; } .sb-dbalken { border-top: 9pt solid #333; } .sb-druck h2 { font-size: 12pt; margin: 10pt 0 3pt; break-after: avoid; } .sb-druck table { break-inside: avoid; }
     #stBlatt th, #stBlatt td { border: 1px solid #999; padding: 2pt 4pt; text-align: start; }
   }
   .rs-zurueck-zeile { list-style: none; padding: var(--sp-2, 8px) 0; }
@@ -2875,7 +2889,8 @@
           <details class="mehr mehr-block" id="stBereich" hidden>
             <summary data-t="st.h"></summary>
             <div class="inner">
-              <p><label for="stJahr" data-t="st.jahr"></label> <select id="stJahr"></select></p>
+              <p><label for="stJahr" data-t="st.jahr"></label> <select id="stJahr"></select> <label for="stZeit" data-t="st.zeit"></label> <select id="stZeit" lang="de"><option value="j">Ganzes Jahr</option><option value="q1">1. Quartal</option><option value="q2">2. Quartal</option><option value="q3">3. Quartal</option><option value="q4">4. Quartal</option><option value="01">Januar</option><option value="02">Februar</option><option value="03">März</option><option value="04">April</option><option value="05">Mai</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">August</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></p>
+              <div id="stBer"></div>
               <div class="scroll" id="stTabelle"></div>
               <p class="small muted"><span data-t="st.unter3"></span> <span data-t="st.nurDe"></span></p>
               <div class="btns"><button type="button" class="btn" id="stDruck" data-t="st.druck"></button><button type="button" class="btn ghost" id="stCsv" data-t="st.csv"></button></div>

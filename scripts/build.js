@@ -470,7 +470,7 @@ function render(opts = {}) {
   // Weitergabe an den Klienten (src/weitergabe.js) mit QR-Code-Erzeugung (src/vendor/qrcode.js: qrcode-generator 2.0.4, MIT, Kazuhiko Arase), offline gebündelt
   parts.weitergabe = read('weitergabe.js'); parts.qrcode = read(path.join('vendor', 'qrcode.js'));
   // Gemeinsame Verschlüsselung (src/krypto.js) für Weitergabe und Vorgänge: steht vor beiden, im selben Skript wie die Weitergabe
-  parts.app = trennungJs(vari, [pp.js, briefEinfachJs()]) + read('bildlage.js') + read('statistik.js') + (vari && vari.id === 'pflege' ? '' : read('faelle.js')) + parts.app; // faelle.js (Berater-Startseite) nicht in SoLo Pflege & Rente: dort kein Beratungsmodus und keine bw.*-Texte (Zeile 211, test-sprachen-je-app)
+  parts.app = trennungJs(vari, [pp.js, briefEinfachJs()]) + read('bildlage.js') + (vari && vari.id === 'pflege' ? '' : read('fallzeit.js') + read('stat-beratung.js')) + read('statistik.js') + (vari && vari.id === 'pflege' ? '' : read('faelle.js')) + parts.app; // faelle.js (Berater-Startseite) nicht in SoLo Pflege & Rente: dort kein Beratungsmodus und keine bw.*-Texte (Zeile 211, test-sprachen-je-app)
   // Statistik für Beratungsstellen (src/statistik.js); Trennstellen (src/trennung.js) vor der App; Fotos für die Texterkennung im Browser vorbereiten (src/bildlage.js, von ocr() in src/app.js genutzt)
   parts.weitergabe = read('krypto.js') + read('geraet.js') + parts.weitergabe; // Geräteschlüssel (src/geraet.js): Speicher in src/app.js verschlüsselt
   vari.ohne.forEach((m) => { if (!(m in parts)) throw new Error('Variante: unbekanntes Modul ' + m); parts[m] = ''; });

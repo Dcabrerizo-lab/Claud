@@ -126,7 +126,7 @@ const TEST_PERS = ['Erika', 'Mustermann', '91054', '1.234,56', '1234', '1980-05-
 let m = { '2026-12': { 'beratung|neu': 5, 'leistung|wohngeld': 2, 'leistung|kiz': 3, 'brief|jc': 1 }, '2026-11': { 'beratung|neu': 4 } };
 const c = S.csv(m, '2026');
 ck('CSV: BOM, Kopfzeile, Semikolon, CRLF', c.charCodeAt(0) === 0xfeff && c.slice(1).startsWith('Monat;Kategorie;Merkmal;Wert\r\n') && c.endsWith('\r\n'));
-ck('CSV: Monatswerte und Jahressumme', c.includes('2026-12;Beratungen;Neuer Vorgang angelegt;5') && c.includes('2026 gesamt;Beratungen;Neuer Vorgang angelegt;9'));
+ck('CSV: Monatswerte und Jahressumme', c.includes('2026-12;Angelegte Vorgänge;Neuer Vorgang angelegt;5') && c.includes('2026 gesamt;Angelegte Vorgänge;Neuer Vorgang angelegt;9'));
 ck('CSV: unter 3 statt 1 und 2, 3 bleibt 3', c.includes(';Wohngeld;unter 3') && c.includes(';Jobcenter;unter 3') && c.includes(';Kinderzuschlag;3') && !/;[12]\r\n/.test(c), c);
 ck('anzeige: 1, 2 → unter 3; 3 → 3', S.anzeige(1) === 'unter 3' && S.anzeige(2) === 'unter 3' && S.anzeige(3) === '3' && S.anzeige(17) === '17');
 ck('Zelle: Formel-Injektion entschärft', ['=1+1', '+1', '-1', '@SUM(A1)', '\tx', '\rx'].every((x) => S.zelle(x)[0] === "'" || S.zelle(x)[1] === "'") && S.zelle('a;b') === '"a;b"' && S.zelle('a"b') === '"a""b"');
@@ -165,7 +165,7 @@ ck('Datei hin und zurück (auch mit BOM)', da.g === a.g && db.m['2026-10']['brie
 ck('Datei: nur format, v, g, stand, m', Object.keys(JSON.parse(S.datei(a))).sort().join() === 'format,g,m,stand,v');
 const sum = S.summe([a.m, da.m === a.m ? {} : {}, db.m]);
 ck('Zusammenzählen mehrerer Geräte', sum['2026-12']['beratung|neu'] === 3 && sum['2026-12']['sprache|ar'] === 1 && sum['2026-10']['brief|pk'] === 4);
-ck('zusammengezählt: aus 2+1 wird 3 (nicht mehr „unter 3“)', S.csv(sum, '2026').includes('2026-12;Beratungen;Neuer Vorgang angelegt;3'));
+ck('zusammengezählt: aus 2+1 wird 3 (nicht mehr „unter 3“)', S.csv(sum, '2026').includes('2026-12;Angelegte Vorgänge;Neuer Vorgang angelegt;3'));
 const gut = JSON.parse(S.datei(a));
 const boese = {
   'kein JSON': 'hallo', 'leer': '', 'Zahl': '42', 'Liste': '[]', 'null': 'null',

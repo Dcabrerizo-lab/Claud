@@ -177,7 +177,7 @@ var AntragswegApp = (function () {
   function oeffnen(id) {
     if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
     if (!neu || !ctx || !ctx.vorgang() || offen()) return;
-    antragId = neu; antrag = ANTRAEGE[neu];
+    antragId = neu; antrag = ANTRAEGE[neu]; if (typeof StatBeratung !== 'undefined') StatBeratung.benutzt('antrag', neu);
     lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
     var m = $('mappe'), app = $('app'); von = document.activeElement;
     geruest(); mappeWar = !!(m && !m.hidden); if (m) m.hidden = true;

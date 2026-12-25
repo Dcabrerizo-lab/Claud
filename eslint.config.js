@@ -13,6 +13,7 @@ const regeln = {
 const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
+  'Fallzeit', 'StatBeratung', // src/fallzeit.js, src/stat-beratung.js (Beratung abschließen)
   'Statistik', // src/statistik.js (anonyme Statistik für Beratungsstellen)
   'Krypto', // src/krypto.js (gemeinsame Verschlüsselung für Vorgänge und Weitergabe)
   'Geraet', // src/geraet.js (Geräteschlüssel: gespeicherte Angaben immer verschlüsselt)

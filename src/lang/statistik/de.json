@@ -1,8 +1,9 @@
 {
  "st.schalter": "Statistik ohne Namen (Monatssummen)",
- "st.schalter.t": "Zählt je Monat nur Zahlen für die Jahresübersicht der Beratungsstelle: Beratungen, geprüfte Leistungen, Sprachen, Briefarten, Anträge, Widersprüche und Weitergaben. Nie Namen, Geburtsdaten, Beträge, Postleitzahlen oder Text. Die Zahlen bleiben verschlüsselt auf diesem Gerät. Standard: aus.",
+ "st.schalter.t": "Zählt je Monat nur Zahlen für die Jahresübersicht der Beratungsstelle: Beratungen, geprüfte Leistungen, Sprachen, Briefarten, Anträge, Widersprüche und Weitergaben. Nie Namen, Geburtsdaten, Beträge, Postleitzahlen oder Text. Die Zahlen bleiben verschlüsselt auf diesem Gerät. Standard: aus. Mit „Beratung abschließen“ zählt SoLo je Beratung zusätzlich Themen, Dauer, Altersgruppe und Art, ohne Namen, Fall, Tag und Uhrzeit.",
  "st.h": "Statistik ansehen und exportieren",
  "st.jahr": "Jahr",
+ "st.zeit": "Zeitraum",
  "st.leer": "Für dieses Jahr ist noch nichts gezählt.",
  "st.sp.merkmal": "Merkmal",
  "st.sp.jahr": "Im Jahr",

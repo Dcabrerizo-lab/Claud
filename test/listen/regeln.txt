@@ -76,6 +76,7 @@ node test/test-rechtsmatrix-mehrarbeit.js
 node test/test-rechenweg.js
 node test/test-was-waere-wenn.js
 node test/test-fallzeit.js
+node test/test-stat-beratung.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
 node test/test-behoerden-pvog.js

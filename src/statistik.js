@@ -9,6 +9,8 @@
 // - Export auf Deutsch: CSV (UTF-8 mit BOM, Semikolon, Formel-Injektion entschärft), Jahresübersicht (Drucken/PDF) und „Datei für die Leitung“
 //   (genaue Monatssummen zum Zusammenzählen auf dem Gerät der Leitung; strenge Prüfung beim Einlesen, fremde/kaputte Dateien werden abgelehnt).
 //   In CSV und Jahresübersicht stehen Werte unter 3 als „unter 3“.
+// - Abgeschlossene Beratungen (Themen, Dauer, Alter, Art; Auftrag David 25.12.2026): src/stat-beratung.js. Dann v: 2 mit b (Zeilen je Beratung ohne Namen, Fall, Tag, Uhrzeit), t (Anpassung der Stelle),
+//   nr (Nummer der letzten Datei für die Leitung). Daten und Dateien der Version 1 bleiben lesbar. In die Datei gehen nur Summen (s), nie Zeilen.
 // Tests: test/test-statistik.js [statistik], test/test-statistik-dom.js [statistik-dom]. Anleitung: docs/DATENSCHUTZ-BERATUNGSSTELLEN.md.
 var Statistik = (function () {
   'use strict';
@@ -16,7 +18,7 @@ var Statistik = (function () {
   var MAX_DATEI = 512 * 1024, MAX_MONATE = 240, MAX_SCHLUESSEL = 400, MAX_N = 1000000;
   var KAT = ['beratung', 'leistung', 'sprache', 'brief', 'antrag', 'widerspruch', 'weitergabe'];
   var KAT_DE = {
-    beratung: 'Beratungen', leistung: 'Geprüfte Leistungen mit Ergebnis „wahrscheinlich“ oder „möglich“', sprache: 'App-Sprache bei der Beratung',
+    beratung: 'Angelegte Vorgänge', leistung: 'Geprüfte Leistungen mit Ergebnis „wahrscheinlich“ oder „möglich“', sprache: 'App-Sprache bei der Beratung',
     brief: 'Brief geprüft (Briefart)', antrag: 'Erstellte Anträge', widerspruch: 'Erstellte Widersprüche', weitergabe: 'Weitergaben per QR-Code oder SoLo-Datei'
   };
   // Feste Codes je Kategorie mit deutschem Namen für den Export (Leistungen und Anträge: Namen aus den Regeln, src/rules.js)
@@ -27,6 +29,7 @@ var Statistik = (function () {
     widerspruch: { bs: 'Bescheid Jobcenter (Grundsicherungsgeld)', ga: 'Bescheid Sozialamt (Grundsicherung)', wg: 'Bescheid Wohngeld', kz: 'Bescheid Kinderzuschlag', pf: 'Bescheid Pflegekasse' },
     weitergabe: { 'qr-aus': 'QR-Code an Ratsuchende gezeigt', 'datei-aus': 'SoLo-Datei an Ratsuchende gegeben', 'qr-ein': 'QR-Code von Ratsuchenden eingelesen', 'datei-ein': 'SoLo-Datei von Ratsuchenden eingelesen' }
   };
+  function SB() { return typeof StatBeratung !== 'undefined' ? StatBeratung : (typeof module !== 'undefined' && typeof require === 'function' ? require('./stat-beratung.js') : null); } // fehlt in SoLo Pflege & Rente
   var leistungen = null; // { id: Name } aus den Regeln
   function R() { return typeof Rules !== 'undefined' ? Rules : (typeof require === 'function' ? require('./rules.js') : null); }
   function leistungNamen() {
@@ -85,12 +88,16 @@ var Statistik = (function () {
   }
   function merkHash(g, vgId, code) { var t = String(g) + '|' + String(vgId) + '|' + String(code), h = 0x811c9dc5; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return (h + 0x100000000).toString(16).slice(-8); }
   function gueltig(d) {
-    if (!istObj(d) || !Object.keys(d).every(function (k) { return ['v', 'an', 'g', 'm', 'z'].indexOf(k) >= 0; }) || d.v !== 1) return null;
+    if (!istObj(d) || !Object.keys(d).every(function (k) { return ['v', 'an', 'g', 'm', 'z', 'b', 't', 'nr'].indexOf(k) >= 0; })) return null;
+    var zwei2 = d.b != null || d.t != null || d.nr != null; if (d.v !== (zwei2 ? 2 : 1) || (zwei2 && !SB())) return null;
     if (d.an != null && typeof d.an !== 'boolean') return null;
     if (d.g != null && !(typeof d.g === 'string' && RE_G.test(d.g))) return null;
     var m = monateOk(d.m == null ? {} : d.m, true); if (!m) return null;
     var z = merkerOk(d.z); if (z === null) return null;
-    var out = { v: 1, an: !!d.an, g: d.g || zufallG(), m: m }; if (z) out.z = z;
+    var out = { v: d.v, an: !!d.an, g: d.g || zufallG(), m: m }; if (z) out.z = z;
+    if (d.b != null) { out.b = SB().zeilen(d.b); if (!out.b) return null; }
+    if (d.t != null) { out.t = SB().anpassung(d.t); if (!out.t) return null; }
+    if (d.nr != null) { if (typeof d.nr !== 'number' || d.nr !== Math.floor(d.nr) || d.nr < 1 || d.nr > MAX_N) return null; out.nr = d.nr; }
     return out;
   }
   // Zähler direkt erhöhen (keine Einzelereignisse): neue Kopie
@@ -121,9 +128,11 @@ var Statistik = (function () {
   }
   function anzeige(n) { return n > 0 && n < 3 ? 'unter 3' : String(n); }
   // Zeilen eines Jahres: [{ kat, code, name, monate: [12 Zahlen], jahr }] in fester Reihenfolge (Kategorie, dann Name)
-  function tabelle(m, jahr) {
+  // zeit: Zeitraum aus StatBeratung.zeitraum (Quartal, Monat); ohne: ganzes Jahr
+  function tabelle(m, jahr, zeit) {
     var z = {};
     for (var i = 1; i <= 12; i++) {
+      if (zeit && zeit.monate.indexOf(i) < 0) continue;
       var mo = jahr + '-' + zwei(i), w = (m || {})[mo]; if (!w) continue;
       Object.keys(w).forEach(function (k) { var e = z[k] || (z[k] = { monate: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }); e.monate[i - 1] += w[k]; });
     }
@@ -135,11 +144,12 @@ var Statistik = (function () {
   // CSV für Excel: UTF-8 mit BOM, Semikolon, CRLF; Spalten Monat;Kategorie;Merkmal;Wert (Wert „unter 3“ bei 1 und 2). Je Merkmal eine Zeile
   // je Monat mit Wert und eine Zeile „JJJJ gesamt“. Zellen, die mit = + - @ Tab oder Wagenrücklauf beginnen, bekommen ein ' davor.
   function csvFeld(s) { s = String(s == null ? '' : s); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }
-  function csv(m, jahr) {
+  function csv(m, jahr, zeit, e, t) {
     var z = ['Monat;Kategorie;Merkmal;Wert'];
-    tabelle(m, jahr).forEach(function (r) {
+    if (e) SB().csvZeilen(e, zeit, t).forEach(function (x) { z.push(x.map(csvFeld).join(';')); });
+    tabelle(m, jahr, zeit).forEach(function (r) {
       r.monate.forEach(function (n, i) { if (n) z.push([jahr + '-' + zwei(i + 1), KAT_DE[r.kat], r.name, anzeige(n)].map(csvFeld).join(';')); });
-      z.push([jahr + ' gesamt', KAT_DE[r.kat], r.name, jahrAnzeige(r)].map(csvFeld).join(';'));
+      z.push([(zeit ? zeit.kurz : jahr) + ' gesamt', KAT_DE[r.kat], r.name, jahrAnzeige(r)].map(csvFeld).join(';'));
     });
     return '﻿' + z.join('\r\n') + '\r\n';
   }
@@ -148,28 +158,33 @@ var Statistik = (function () {
     var s = gueltig(d) || leer(false), m = {};
     // nur Codes, die das Gerät der Leitung kennt (es lehnt sonst die ganze Datei ab)
     Object.keys(s.m).forEach(function (k) { var z = {}; Object.keys(s.m[k]).forEach(function (c) { var p = c.split('|'); if (erlaubt(p[0], p[1]) || frueher(p[0], p[1])) z[c] = s.m[k][c]; }); if (Object.keys(z).length) m[k] = z; });
-    return JSON.stringify({ format: FORMAT, v: 1, g: s.g, stand: RE_MONAT.test(mo) ? mo : monat(), m: m });
+    var o = { format: FORMAT, v: 1, g: s.g, stand: RE_MONAT.test(mo) ? mo : monat(), m: m };
+    if (s.b || s.nr) { o.v = 2; o.nr = s.nr || 1; o.s = SB().summen(s.b || [], true); o.tn = SB().eigeneNamen(s.b || [], s.t); } // nur Summen, nie Zeilen
+    return JSON.stringify(o);
   }
   function fehler(art) { var e = new Error(art); e.art = art; return e; }
   function ausDatei(text) {
     if (typeof text !== 'string') throw fehler('format');
     if (text.length > MAX_DATEI) throw fehler('zuGross');
     var o; try { o = JSON.parse(text.replace(/^﻿/, '').trim()); } catch (e) { throw fehler('format'); }
-    if (!istObj(o) || !Object.keys(o).every(function (k) { return ['format', 'v', 'g', 'stand', 'm'].indexOf(k) >= 0; }) || o.format !== FORMAT || o.v !== 1) throw fehler('format');
+    if (!istObj(o) || !Object.keys(o).every(function (k) { return ['format', 'v', 'g', 'stand', 'm'].concat(o.v === 2 ? ['nr', 's', 'tn'] : []).indexOf(k) >= 0; }) || o.format !== FORMAT || (o.v !== 1 && !(o.v === 2 && SB()))) throw fehler('format');
     if (typeof o.g !== 'string' || !RE_G.test(o.g) || typeof o.stand !== 'string' || !RE_MONAT.test(o.stand)) throw fehler('kaputt');
     var m = monateOk(o.m); if (!m) throw fehler('kaputt');
-    return { g: o.g, stand: o.stand, m: m };
+    var aus = { g: o.g, stand: o.stand, m: m };
+    if (o.v === 2) { var b = SB().dateiOk(o.s, o.tn); if (!b || typeof o.nr !== 'number' || o.nr !== Math.floor(o.nr) || o.nr < 1 || o.nr > MAX_N) throw fehler('kaputt'); aus.nr = o.nr; aus.s = b.s; aus.tn = b.tn; }
+    return aus;
   }
   var MONATE = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
   // Jahresübersicht als PDF-Seiten (Format von pdfAusgeben in src/app.js: [{ blocks: [{ t, text }] }])
-  function pdfSeiten(m, jahr, geraete) {
-    var b = [{ t: 'h', text: 'SoLo – Statistik ohne Namen (Monatssummen), Jahresübersicht ' + jahr }, { t: 'small', text: hinweisDe(geraete) }];
-    var rows = tabelle(m, jahr), kat = null;
-    if (!rows.length) b.push({ t: 'p', text: 'Für ' + jahr + ' ist nichts gezählt.' });
+  function titelDe(jahr, zeit) { return 'SoLo – Statistik ohne Namen (Monatssummen), ' + (zeit && !zeit.ganz ? 'Übersicht ' + zeit.text : 'Jahresübersicht ' + jahr); }
+  function pdfSeiten(m, jahr, geraete, zeit, e, t) {
+    var b = [{ t: 'h', text: titelDe(jahr, zeit) }, { t: 'small', text: hinweisDe(geraete) }];
+    var rows = tabelle(m, jahr, zeit), kat = null, mehr = e ? SB().pdfTeile(e, zeit, t) : []; b = b.concat(mehr);
+    if (!rows.length && !mehr.length) b.push({ t: 'p', text: 'Für ' + (zeit ? zeit.text : jahr) + ' ist nichts gezählt.' });
     rows.forEach(function (r) {
       if (r.kat !== kat) { kat = r.kat; b.push({ t: 'h', text: KAT_DE[kat] }); }
       var mo = r.monate.map(function (n, i) { return n ? MONATE[i] + ' ' + anzeige(n) : ''; }).filter(Boolean).join(', ');
-      b.push({ t: 'li', text: r.name + ': ' + jahrAnzeige(r) + ' im Jahr (' + mo + ')' });
+      b.push({ t: 'li', text: r.name + ': ' + jahrAnzeige(r) + (zeit && !zeit.ganz ? ' (' : ' im Jahr (') + mo + ')' });
     });
     return [{ blocks: b }];
   }
@@ -177,17 +192,17 @@ var Statistik = (function () {
     return 'Nur Zählwerte je Monat, keine Angaben zu Personen. Werte unter 3 stehen als „unter 3“.' + (geraete > 1 ? ' Zusammengezählt aus ' + geraete + ' Geräten.' : '');
   }
   // Jahresübersicht als Tabelle (Drucken im Browser); nur mit textContent gebaut
-  function druckBlatt(doc, m, jahr, geraete) {
+  function druckBlatt(doc, m, jahr, geraete, zeit, e, t) {
     var el = function (tag, txt) { var e = doc.createElement(tag); if (txt != null) e.textContent = txt; return e; };
     var w = el('div'); w.id = 'stBlatt'; w.setAttribute('lang', 'de');
-    w.appendChild(el('h1', 'SoLo – Statistik ohne Namen (Monatssummen), Jahresübersicht ' + jahr));
+    w.appendChild(el('h1', titelDe(jahr, zeit)));
     w.appendChild(el('p', hinweisDe(geraete)));
-    var rows = tabelle(m, jahr), kat = null, tb = null;
-    if (!rows.length) w.appendChild(el('p', 'Für ' + jahr + ' ist nichts gezählt.'));
+    var rows = tabelle(m, jahr, zeit), kat = null, tb = null, hatB = !!(e && e.n); if (hatB) w.appendChild(SB().druck(doc, e, zeit, t));
+    if (!rows.length && !hatB) w.appendChild(el('p', 'Für ' + (zeit ? zeit.text : jahr) + ' ist nichts gezählt.'));
     rows.forEach(function (r) {
       if (r.kat !== kat) {
         kat = r.kat; w.appendChild(el('h2', KAT_DE[kat]));
-        var t = el('table'), kopf = el('tr'); kopf.appendChild(el('th', 'Merkmal')); MONATE.forEach(function (x) { kopf.appendChild(el('th', x)); }); kopf.appendChild(el('th', 'Jahr'));
+        var t = el('table'), kopf = el('tr'); kopf.appendChild(el('th', 'Merkmal')); MONATE.forEach(function (x) { kopf.appendChild(el('th', x)); }); kopf.appendChild(el('th', zeit && !zeit.ganz ? 'Zusammen' : 'Jahr'));
         var th = el('thead'); th.appendChild(kopf); t.appendChild(th); tb = el('tbody'); t.appendChild(tb); w.appendChild(t);
       }
       var tr = el('tr'); tr.appendChild(el('th', r.name)); r.monate.forEach(function (n) { tr.appendChild(el('td', n ? anzeige(n) : '–')); }); tr.appendChild(el('td', jahrAnzeige(r)));
@@ -214,6 +229,7 @@ var Statistik = (function () {
   // Ein Ereignis zählen. opt.einmal: je geöffnetem Vorgang, Kategorie und Code nur einmal je App-Sitzung (z. B. dieselbe Briefart mehrmals geöffnet)
   function zaehle(kat, code, opt) {
     if (!aktiv() || !erlaubt(kat, code)) return false;
+    if ((kat === 'brief' || kat === 'antrag' || kat === 'widerspruch') && SB()) SB().benutzt(kat, code); // Vorschlag für die Themen beim Abschließen
     if (opt && opt.einmal) { var k = (opt.vg || vg()) + '|' + kat + '|' + code; if (einmalSchon[k]) return false; einmalSchon[k] = 1; }
     var d = zaehlen(lesen(), kat, code, monat(ctx.jetzt ? ctx.jetzt() : new Date()));
     return ctx.schreiben(d) !== false;
@@ -258,25 +274,30 @@ var Statistik = (function () {
   function msg(k, p) { var m = $('stMsg'); if (m) m.textContent = k ? ui.t(k, p) : ''; }
   function jahrWahl() { var s = $('stJahr'); return s && s.value ? s.value : String(new Date().getFullYear()); }
   function anzeigeDaten() { var s = lesen(); var eigen = s ? s.m : {}; return fremdeDateien.length ? summe([eigen].concat(fremdeDateien.map(function (f) { return f.m; }))) : eigen; }
+  function zeitWahl() { var s = $('stZeit'); return SB() ? SB().zeitraum(jahrWahl(), s ? s.value : 'j') : null; }
+  function quellen() { var s = lesen(), l = [{ s: SB().summen(s && s.b || []), tn: {} }]; fremdeDateien.forEach(function (f) { if (f.s) l.push({ s: f.s, tn: f.tn }); }); return l; }
+  function beratungen(z) { var s = lesen(); return SB() ? SB().auswerten(quellen(), s && s.t, z) : null; }
+  function anpassungJetzt() { var s = lesen(); return s && s.t; }
   function zeichnen() {
     if (!ui || !$('stAnBtn')) return;
-    var s = lesen(), an = !!(s && s.an), hat = !!(s && Object.keys(s.m).length) || fremdeDateien.length > 0;
+    var s = lesen(), an = !!(s && s.an), hat = !!(s && (Object.keys(s.m).length || (s.b && s.b.length))) || fremdeDateien.length > 0;
     $('stAnBtn').setAttribute('aria-checked', String(an));
     var b = $('stBereich'); if (b) b.hidden = !(an || hat || unlesbar());
     var m = anzeigeDaten(), sel = $('stJahr');
     if (sel) {
-      var j = jahre(m), jetzt = String(new Date().getFullYear()), alt = sel.value; if (j.indexOf(jetzt) < 0) j.unshift(jetzt);
+      var j = jahre([m].concat(SB() ? quellen().map(function (q) { return q.s; }) : []).reduce(function (a, x) { Object.keys(x).forEach(function (k) { a[k] = 1; }); return a; }, {})), jetzt = String(new Date().getFullYear()), alt = sel.value; if (j.indexOf(jetzt) < 0) j.unshift(jetzt);
       sel.textContent = ''; j.forEach(function (x) { var o = document.createElement('option'); o.value = o.textContent = x; sel.appendChild(o); });
       sel.value = j.indexOf(alt) >= 0 ? alt : j[0];
     }
-    var box = $('stTabelle');
+    var box = $('stTabelle'), zeit = zeitWahl();
+    if (SB() && $('stBer')) SB().zeichnen($('stBer'), quellen, zeit);
     if (box) {
       box.textContent = '';
-      var rows = tabelle(m, jahrWahl());
+      var rows = tabelle(m, jahrWahl(), zeit);
       if (!rows.length) { var p = document.createElement('p'); p.className = 'small muted'; p.textContent = ui.t('st.leer'); box.appendChild(p); }
       else {
         var t = document.createElement('table'); t.className = 'st-tab'; t.setAttribute('lang', 'de');
-        var kopf = document.createElement('tr'); [ui.t('st.sp.merkmal'), ui.t('st.sp.jahr')].forEach(function (x) { var th = document.createElement('th'); th.textContent = x; th.setAttribute('lang', document.documentElement.lang || 'de'); kopf.appendChild(th); });
+        var kopf = document.createElement('tr'); [ui.t('st.sp.merkmal'), zeit && !zeit.ganz ? zeit.text : ui.t('st.sp.jahr')].forEach(function (x) { var th = document.createElement('th'); th.textContent = x; th.setAttribute('lang', document.documentElement.lang || 'de'); kopf.appendChild(th); });
         t.appendChild(kopf);
         var kat = null;
         rows.forEach(function (r) {
@@ -295,9 +316,11 @@ var Statistik = (function () {
     if (s.an) { abschluss(); s = lesen() || s; } // vor dem Ausschalten: laufenden Check noch zählen (Prüfer-Fund 6, 13.12.2026)
     s.an = !s.an;
     if (ctx.schreiben(s) === false) { msg('st.f.technik'); return; }
-    msg(''); zeichnen();
+    if (!s.an && SB()) SB().vergessen();
+    msg(''); zeichnen(); if (ui.geaendert) ui.geaendert();
   }
   function dateiAus(name, text, typ) {
+    letzteAusgabe = { name: name, text: text };
     var m = $('stMsg');
     if (ui.native() && ui.nativDatei) return Promise.resolve(ui.nativDatei(name, text, m)).then(function () { return 'app'; });
     try {
@@ -310,14 +333,14 @@ var Statistik = (function () {
     return Promise.resolve('download');
   }
   var letzteAusgabe = null; // nur für Tests: { name, text }
-  function csvAus() { abschluss(); var j = jahrWahl(), n = 'SoLo-Statistik-' + j + '.csv', x = csv(anzeigeDaten(), j); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'text/csv;charset=utf-8'); }
-  function leitungAus() { if (unlesbar()) { msg('st.f.technik'); return Promise.resolve(''); } abschluss(); var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(lesen() || leer(false)); letzteAusgabe = { name: n, text: x }; return dateiAus(n, x, 'application/json'); }
+  function csvAus() { abschluss(); var j = jahrWahl(), n = 'SoLo-Statistik-' + j + '.csv', zt = zeitWahl(), x; if (zt && !zt.ganz) n = 'SoLo-Statistik-' + zt.kurz.replace(' ', '-') + '.csv'; x = csv(anzeigeDaten(), j, zt, beratungen(zt), anpassungJetzt()); return dateiAus(n, x, 'text/csv;charset=utf-8'); }
+  function leitungAus() { if (unlesbar()) { msg('st.f.technik'); return Promise.resolve(''); } abschluss(); var d = lesen() || leer(false); if (d.b || d.nr) { d.nr = (d.nr || 0) + 1; d.v = 2; if (ctx.schreiben(d) === false) { msg('st.f.technik'); return Promise.resolve(''); } } var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(d); return dateiAus(n, x, 'application/json'); }
   function drucken() {
     abschluss();
-    var j = jahrWahl(), m = anzeigeDaten(), g = 1 + fremdeDateien.length, art = ui.druckArt();
-    if (art !== 'web') { ui.pdf(pdfSeiten(m, j, g), 'SoLo-Statistik ' + j, 'SoLo-Statistik-' + j + '.pdf', $('stMsg'), art); return; }
+    var j = jahrWahl(), m = anzeigeDaten(), g = 1 + fremdeDateien.length, art = ui.druckArt(), zt = zeitWahl(), e = beratungen(zt), t = anpassungJetzt(), nm = zt ? zt.kurz.replace(' ', '-') : j;
+    if (art !== 'web') { ui.pdf(pdfSeiten(m, j, g, zt, e, t), 'SoLo-Statistik ' + nm, 'SoLo-Statistik-' + nm + '.pdf', $('stMsg'), art); return; }
     var alt = $('stBlatt'); if (alt) alt.remove();
-    var blatt = druckBlatt(document, m, j, g); document.body.appendChild(blatt);
+    var blatt = druckBlatt(document, m, j, g, zt, e, t); document.body.appendChild(blatt);
     document.documentElement.classList.add('st-druck');
     var weg = function () { document.documentElement.classList.remove('st-druck'); var b = $('stBlatt'); if (b) b.remove(); window.removeEventListener('afterprint', weg); };
     window.addEventListener('afterprint', weg);
@@ -340,10 +363,12 @@ var Statistik = (function () {
         if (alt) {
           var m = JSON.parse(JSON.stringify(alt.m));
           Object.keys(o.m).forEach(function (k) { m[k] = m[k] || {}; Object.keys(o.m[k]).forEach(function (c) { if (o.m[k][c] > (m[k][c] || 0)) { m[k][c] = o.m[k][c]; mehr = true; } }); });
+          // Beratungen lassen sich ändern und löschen: Hier gilt die neuere Datei (höhere Nummer) ganz, nicht der höhere Wert
+          if (o.nr && o.nr > (alt.nr || 0)) { alt.nr = o.nr; alt.s = o.s; alt.tn = o.tn; mehr = true; }
           if (!mehr) { fehlerListe.push(['st.f.doppelt', name]); return null; }
           alt.m = m; alt.name = name; return o;
         }
-        fremdeDateien.push({ g: o.g, name: name, m: o.m }); return o;
+        fremdeDateien.push({ g: o.g, name: name, m: o.m, nr: o.nr, s: o.s, tn: o.tn }); return o;
       }, function () { fehlerListe.push(['st.f.datei', name]); return null; });
     })).then(function () {
       zeichnen();
@@ -353,10 +378,10 @@ var Statistik = (function () {
   }
   function zuruecksetzen() {
     if (!ui.frage(ui.t('st.reset.frage'))) return false;
-    var s = lesen() || leer(false), neu = { v: 1, an: s.an, g: zufallG(), m: {} }; // neue Gerätekennung: Zählung danach ist eigenständig, sonst nähme die Leitung je Monat nur den höheren Wert ([p4-stat])
+    var s = lesen() || leer(false), neu = Object.assign({ v: s.t ? 2 : 1, an: s.an, g: zufallG(), m: {} }, s.t ? { t: s.t } : null); // Themen der Stelle bleiben. Neue Gerätekennung: Zählung danach ist eigenständig, sonst nähme die Leitung je Monat nur den höheren Wert ([p4-stat])
     sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; einmalSchon = {};
     if (ctx.schreiben(neu) === false) { msg('st.f.technik'); return false; }
-    zeichnen(); msg('st.reset.ok'); return true;
+    zeichnen(); msg('st.reset.ok'); if (ui.geaendert) ui.geaendert(); return true;
   }
   function init(u) {
     ui = u;
@@ -364,6 +389,7 @@ var Statistik = (function () {
     an.addEventListener('click', schalten);
     var d = $('stBereich'); if (d) d.addEventListener('toggle', function () { if (d.open) { abschluss(); zeichnen(); } });
     if ($('stJahr')) $('stJahr').addEventListener('change', zeichnen);
+    if ($('stZeit')) $('stZeit').addEventListener('change', zeichnen);
     if ($('stCsv')) $('stCsv').addEventListener('click', csvAus);
     if ($('stDruck')) $('stDruck').addEventListener('click', drucken);
     if ($('stDatei')) $('stDatei').addEventListener('click', leitungAus);
@@ -381,7 +407,7 @@ var Statistik = (function () {
     FORMAT: FORMAT, KAT: KAT, KAT_DE: KAT_DE, FEST: FEST, namen: namen, erlaubt: erlaubt, leer: leer, gueltig: gueltig, zaehlen: zaehlen, summe: summe, jahre: jahre,
     anzeige: anzeige, jahrAnzeige: jahrAnzeige, tabelle: tabelle, zelle: csvFeld, csv: csv, datei: datei, ausDatei: ausDatei, pdfSeiten: pdfSeiten, druckBlatt: druckBlatt, monat: monat,
     verbinden: verbinden, aktiv: aktiv, monatSumme: monatSumme, zaehle: zaehle, ergebnis: ergebnis, abschluss: abschluss,
-    init: init, zeichnen: zeichnen, einlesen: einlesen, zuruecksetzen: zuruecksetzen, vergessen: vergessen, csvAus: csvAus, leitungAus: leitungAus, drucken: drucken,
+    init: init, zeichnen: zeichnen, einlesen: einlesen, zuruecksetzen: zuruecksetzen, lesen: lesen, dateiAus: dateiAus, vergessen: vergessen, csvAus: csvAus, leitungAus: leitungAus, drucken: drucken,
     letzteAusgabe: function () { return letzteAusgabe; }
   };
 })();
