@@ -296,7 +296,7 @@ var Antraege = (function () {
     var hint = el('p', 'small muted', t('ant.f.datum.t'));
     var zeigeFeld = function () {
       feldBox.hidden = wahl === 'vor';
-      if (wahl !== 'vor') { lab.textContent = t('ant.f.' + wahl); inp.value = x.e[wahl] || ''; inp.max = heute(); }
+      if (wahl !== 'vor') { lab.textContent = t('ant.f.' + wahl); inp.value = A() && !AntragsStand.datumGilt(x.e, wahl) ? '' : x.e[wahl] || ''; inp.max = heute(); }
     };
     STATUS.forEach(function (s) {
       var r = el('input'); r.type = 'radio'; r.name = 'antS-' + x.id; r.id = 'antS-' + x.id + '-' + s; r.value = s; r.checked = s === wahl;

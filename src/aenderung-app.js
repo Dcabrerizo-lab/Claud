@@ -1,6 +1,6 @@
 // Ansicht zu „Hat sich etwas geändert?“ (Rechenteil: src/aenderung.js). Auftrag David 25.12.2026. Nur in SoLo Start (scripts/build.js, mit antragsweg).
 //  - Merken: Stellt jemand in „Meine Anträge“ auf „abgeschickt“ oder „Bescheid da“, merkt SoLo die Angaben des Checks von heute (Aenderung.merken). Nach „Bescheid da“ fragt SoLo, ob
-//    bewilligt wurde; den Betrag nimmt es aus dem geprüften Bescheid, wenn dort dasselbe Datum steht. Wer schon etwas ohne SoLo bekommt: einmal freiwillig „Bekommst du schon etwas davon?“.
+//    bewilligt wurde. Wer schon etwas ohne SoLo bekommt: einmal freiwillig „Bekommst du schon etwas davon?“.
 //  - Zeigen: eine Karte auf der Startseite und in „Meine Anträge“, nur bei einem Ergebnis. Tippen öffnet die Seite „Das ändert sich für dich“ (Unterseite aenderung von „Mein Ordner“):
 //    Grund (alt → neu), je Leistung ein Knopf (Antrag vorbereiten oder Änderung melden mit Brief), Rückfragen mit Ja/Nein, Unverändertes klein in einer Zeile.
 //  - Wegklicken merkt sich genau diese Änderung (Prüfzahl ohne Inhalt); kommt etwas dazu, erscheint die Karte wieder.
@@ -21,20 +21,19 @@ var AenderungApp = (function () {
   var ctx = null, frage = {} /* je Leistung, was gerade offen ist (nur Anzeige, nie gespeichert): { nr } Ergebnis eines Antrags, { damals: nr }, { bis: true } */, offenBrief = '', eigen = '', letzte = { k: '', r: null };
   var SCHON = ['kindergeld', 'wohngeld', 'kiz', 'ggeld', 'gsa', 'uvg', 'elterngeld', 'pflege'];
   var BEZUG = { kindergeld: 'kindergeld', wohngeld: 'wohngeld', kiz: 'kiz', ggeld: 'grundsicherungsgeld', gsa: 'sozialamt' };
-  var PRUEF = { wohngeld: ['wg-b-wg', 'wg-datum', 'wg'], kiz: ['kz-b-kiz', 'kz-datum', 'fk'], ggeld: ['bs-b-zahl', 'bs-datum', 'jc'], gsa: ['ga-b-zahl', 'ga-datum', 'sa'] }; // Felder der Bescheid-Prüfung
   // Leistungen, die für eine bestimmte Zeit bewilligt werden: ohne Enddatum erinnert SoLo an den Bescheid
   var BEFRISTET = ['wohngeld', 'kiz', 'ggeld', 'gsa', 'hlu', 'bafoeg', 'bab', 'but', 'elterngeld', 'alg1', 'asylblg', 'rundfunk', 'zuzahl'];
   var T = {
-    selbst: 'SoLo merkt hier nicht, wenn sich etwas ändert. Melde Änderungen der Stelle selbst.', abJetzt: 'Ab jetzt vergleichen', auchDa: 'Auch dafür ist ein Bescheid da', ohneEin: 'Dafür ist kein früherer Stand gespeichert.', damalsJa: 'Deine Angaben waren damals dieselben.', damalsNein: 'Deine Angaben waren damals andere, oder du weißt es nicht.', laeuft: 'Dein neuer Antrag läuft.', laeuftN: '{namen}: Dein neuer Antrag läuft.',
+    selbst: 'SoLo merkt hier nicht, wenn sich etwas ändert. Melde Änderungen der Stelle selbst.', abJetzt: 'Ab jetzt vergleichen', auchDa: 'Auch dafür ist ein Bescheid da', ohneEin: 'Dafür ist kein früherer Stand gespeichert.', damalsJa: 'Deine Angaben waren damals schon dieselben.', damalsNein: 'Deine Angaben von damals kennt SoLo nicht.', laeuft: 'Dein neuer Antrag läuft.', laeuftN: '{namen}: Dein neuer Antrag läuft.',
     aendern: 'ändern', bisFrage: 'Bis wann gilt der Bescheid?', bisHilfe: 'Freiwillig. Das Datum steht im Bescheid beim Bewilligungszeitraum. SoLo erinnert dich dann rechtzeitig.', bisFalsch: 'Trage einen Tag nach deinem Antrag ein.', weissNicht: 'Weiß ich nicht', bisEintragen: 'Datum eintragen', bisAendern: 'Datum ändern',
     ohneBis: 'SoLo weiß nicht, wann deine Bewilligung endet. Sieh im Bescheid nach und stell den neuen Antrag rechtzeitig.', ohneBisN: '{namen}: SoLo weiß nicht, wann die Bewilligung endet. Sieh im Bescheid nach und stell den neuen Antrag rechtzeitig.',
-    fDamals: 'Dein Antrag{vom}: Waren deine Angaben{am} dieselben wie jetzt im Check?', fWid: 'Hat das Amt deinen Antrag{vom} nach dem Widerspruch bewilligt?', fWidBew: 'Gilt die Bewilligung zu deinem Antrag{vom} nach dem Widerspruch weiter?', schonNoch: 'Ich bekomme noch andere Leistungen', offenA: 'Bei {namen} hängt es von deiner Antwort oben ab.', nochmal: 'Das ändert sich für dich: noch einmal ansehen', antwU: 'Umgezogen', antwK: 'Noch dieselben Kinder', 
+    fDamals: '{antrag}: Waren deine Angaben{am} dieselben wie jetzt im Check?', fWid: 'Hat das Amt {antrag} nach dem Widerspruch bewilligt?', fWidBew: '{antrag}: Bekommst du die Leistung nach dem Widerspruch weiter?', fGegen: 'Gegen welchen Bescheid ist der Widerspruch?', schonNoch: 'Ich bekomme noch andere Leistungen', offenA: 'Bei {namen} hängt es von deiner Antwort oben ab.', nochmal: 'Das ändert sich für dich: noch einmal ansehen', antwU: 'Umgezogen', antwK: 'Noch dieselben Kinder', 
     h: 'Das ändert sich für dich', karte1: 'Bei {name} könnte sich etwas ändern', karteN: 'Bei {n} Leistungen könnte sich etwas ändern', karteF: 'Eine kurze Frage zu deinen Anträgen', ansehen: 'Ansehen', leer: 'Zurzeit gibt es hier nichts zu tun.',
     grund: 'Das ist anders als am {datum}:', grundZeit: 'Das ist neu:', melden: 'Bitte melde die Änderung', meldenV: 'Vielleicht musst du es melden', nichtBer: 'SoLo kann den Unterschied nicht berechnen',
     kAntrag: 'Antrag vorbereiten', kMelden: 'Änderung melden', kCheck: 'Angaben prüfen', auchMelden: 'Sag der Stelle die Änderung auch sofort.', auchMeldenV: 'Vielleicht musst du die Änderung auch melden.', auchBrief: 'Brief dafür öffnen', auchAntrag: 'Ein neuer Antrag ist danach auch möglich.', antragDaten: 'Deine Daten sind schon drin.', brief: 'SoLo schreibt den Brief für dich.',
     ruhig: 'Verglichen mit deinen früheren Angaben ändert sich nichts bei {namen}.', ohneSelbst: 'Melde Änderungen dort selbst.', ohne: 'Für {namen} ist kein früherer Stand gespeichert. SoLo kann nicht sagen, ob sich etwas geändert hat.', stand: 'Entscheiden muss das Amt.',
     weg: 'Erledigt, nicht mehr zeigen', wegOk: 'Der Hinweis ist weg. Ändert sich noch etwas, meldet sich SoLo wieder.', fehler: 'Das ließ sich nicht speichern.', ja: 'Ja', nein: 'Nein',
-    fUmzug: 'Bist du umgezogen?', fKinder: 'Leben noch dieselben Kinder bei dir?', fBew: 'Hat das Amt deinen Antrag{vom} bewilligt?', fWelcher: 'Zu welchem Antrag gehört der Bescheid?', fSchon: 'Bekommst du schon etwas davon?', fSchonT: 'Dann sagt dir SoLo später, ob sich etwas ändert. Die Antwort ist freiwillig.', merken: 'Merken', nichts: 'Nichts davon', gemerkt: 'Gemerkt.',
+    fUmzug: 'Bist du umgezogen?', fKinder: 'Leben noch dieselben Kinder bei dir?', fBew: 'Hat das Amt {antrag} bewilligt?', fWelcher: 'Zu welchem Antrag gehört der Bescheid?', fSchon: 'Bekommst du schon etwas davon?', fSchonT: 'Dann sagt dir SoLo später, ob sich etwas ändert. Die Antwort ist freiwillig.', merken: 'Merken', nichts: 'Nichts davon', gemerkt: 'Gemerkt.',
     bLabel: 'Brief an die Stelle', bT: 'Prüfe den Text. Lücken [ … ] füllst du selbst aus.', drucken: 'Drucken oder teilen'
   };
   function $(id) { return document.getElementById(id); }
@@ -91,11 +90,7 @@ var AenderungApp = (function () {
   function stand(id, angaben, tag) { var a = angaben || (ctx && ctx.angaben()); return a ? Aenderung.merken(angaben ? a : { angaben: a, anschrift: ctx.anschrift() }, id, tag || Antraege.heute(), 'abgeschickt') : null; }
   function beimSpeichern(id, alt, e) {
     var z = (alt.antr || []).slice(-1)[0], n = AntragsStand.ereignis(alt, e, { tag: Antraege.heute(), stand: function () { return stand(id); } }); delete frage[id];
-    if (e.s === 'ab' && (!z || z.ergebnis !== 'offen' || alt.s === 'vor')) { delete n.merkGez; delete n.wieder; } return n; // neuer Antrag: Die Stelle kennt jetzt den Stand von heute
-  }
-  function betragAusPruefung(id, tag) {
-    var p = PRUEF[id], b = p && $(p[0]), d = p && $(p[1]), L = window.PruefpaketLesen; if (!b || !d || !tag || d.value !== tag || !(Number(b.value) > 0)) return null;
-    return L && L.fremd && L.fremd(p[2]) ? null : Number(b.value); // Bescheid einer anderen Person: nie übernehmen
+    if (e.s === 'ab' && !(z && z.ergebnis === 'offen' && !z.widerspruch)) { delete n.merkGez; delete n.wieder; } return n; // neuer Antrag: Die Stelle kennt jetzt den Stand von heute
   }
   function janein(frage, ja, nein, weiss) {
     var f = deutsch(el('div', 'aend-frage')), id = 'aendF' + pruefzahl(frage), p = el('p', 'aend-frage-t', frage), b = el('div', 'btns'); p.id = id; f.setAttribute('role', 'group'); f.setAttribute('aria-labelledby', id);
@@ -106,25 +101,25 @@ var AenderungApp = (function () {
   // In „Meine Anträge“ unter dem Stand: höchstens eine offene Frage, sonst je Antrag eine Zeile mit „ändern“. Alles gerechnet aus AntragsStand.lage()
   function zusatz(id, e) {
     if (!ctx || !e.antr) return null; var x = AntragsStand.lage(e), l = x.antr, box = deutsch(el('div', 'aend-zusatz')), lesen = nurLesen(), auf = frage[id] || {}; if (!l.length) return null;
-    var datum = function (a) { return a.ab ? ' vom ' + tagDe(a.ab) : l.length > 1 ? ' (ohne Datum)' : ''; }, link = function (p, text, fn, nr) { if (lesen) return; p.appendChild(document.createTextNode(' ')); var b = knopf('linkbtn aend-aendern', text, fn); b.setAttribute('aria-label', text + ': ' + name(id) + datum(l[nr])); p.appendChild(b); };
+    var datum = function (a) { return a.ab ? ' vom ' + tagDe(a.ab) : ''; }, alt = function (a, endung) { return a.ab || l.length < 2 ? '' : (l.indexOf(a) === l.length - 1 ? 'neuerer' : 'älterer').replace(/er$/, endung) + ' '; }, dein = function (a) { return 'Dein ' + alt(a, 'er') + 'Antrag' + datum(a); }, deinen = function (a) { return 'deinen ' + alt(a, 'en') + 'Antrag' + datum(a); }, link = function (p, text, fn, nr) { if (lesen) return; p.appendChild(document.createTextNode(' ')); var b = knopf('linkbtn aend-aendern', text, fn); b.setAttribute('aria-label', text + ': ' + name(id) + datum(l[nr])); p.appendChild(b); };
     var oeffne = function (f) { frage[id] = f; Antraege.render(); var b = document.querySelector('#ant-' + id + ' .aend-zusatz .aend-frage button, #ant-' + id + ' .aend-zusatz .aend-frage input'); if (b) b.focus(); };
     if (x.damals >= 0 || auf.damals != null) { // rückdatiert: Der Stand von heute gilt nur, wenn die Person es sagt
       if (lesen) return null; var nr = auf.damals != null ? auf.damals : x.damals, am = l[nr].ab || e.bescheid, sag = function (ja) { return function () { delete frage[id]; var st = l[nr].stand, neu = ja && am && am < st.tag ? stand(id, st.f, am) : null; if (neu && st.ort) neu.ort = st.ort; sichere(id, AntragsStand.damals(e, nr, ja, neu)); }; };
-      box.appendChild(janein(s('fDamals', { vom: datum(l[nr]), am: am ? ' am ' + tagDe(am) : ' damals' }), sag(true), sag(false), sag(false))); return box;
+      box.appendChild(janein(s('fDamals', { antrag: dein(l[nr]), am: am ? ' am ' + tagDe(am) : ' damals' }), sag(true), sag(false), sag(false))); return box;
     }
     if (x.kandidaten.length || auf.nr != null) {
-      if (lesen) return null; var wahl = auf.nr != null ? auf.nr : x.kandidaten.length === 1 ? x.kandidaten[0] : -1;
-      if (wahl < 0) { // Bescheid da, mehrere Anträge laufen: erst zuordnen
-        var g = el('div', 'aend-frage'), gt = el('p', 'aend-frage-t', s('fWelcher')), gb = el('div', 'btns'); gt.id = 'aendW-' + id; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', gt.id); g.appendChild(gt);
-        x.kandidaten.forEach(function (i) { var b = knopf('btn ghost klein aend-welcher', 'Antrag' + datum(l[i]), function () { oeffne({ nr: i }); }); b.setAttribute('data-nr', i); gb.appendChild(b); }); g.appendChild(gb); box.appendChild(g); return box;
+      if (lesen) return null; var wahl = auf.nr != null ? auf.nr : x.kandidaten.length === 1 && x.frage === 'bescheid' ? x.kandidaten[0] : -1;
+      if (wahl < 0) { // mehrere Anträge möglich: erst zuordnen, nie raten
+        var g = el('div', 'aend-frage'), gt = el('p', 'aend-frage-t', s(x.frage === 'wid' ? 'fGegen' : 'fWelcher')), gb = el('div', 'btns'); gt.id = 'aendW-' + id; g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', gt.id); g.appendChild(gt);
+        x.kandidaten.forEach(function (i) { var w = alt(l[i], 'er') + 'Antrag' + datum(l[i]), erg = x.frage === 'wid' && l[i].ergebnis !== 'offen' ? (l[i].ergebnis === 'bewilligt' ? ' (bewilligt)' : ' (nicht bewilligt)') : '', b = knopf('btn ghost klein aend-welcher', w.charAt(0).toUpperCase() + w.slice(1) + erg, function () { if (x.frage === 'wid') sichere(id, AntragsStand.widerspruchGegen(e, i)); else oeffne({ nr: i }); }); b.setAttribute('data-nr', i); gb.appendChild(b); }); g.appendChild(gb); box.appendChild(g); return box;
       }
-      var a = l[wahl], gab = function (erg) { return function () { var betrag = erg === 'bewilligt' && x.kandidaten.length ? betragAusPruefung(id, e.bescheid) : null, n = AntragsStand.antwort(e, wahl, erg, betrag); if (erg === 'bewilligt' && ohneBis(id, AntragsStand.lage(n))) frage[id] = { bis: true }; else delete frage[id]; sichere(id, n); }; };
-      box.appendChild(janein(s(a.widerspruch ? (a.ergebnis === 'bewilligt' ? 'fWidBew' : 'fWid') : 'fBew', { vom: datum(a) }), gab('bewilligt'), gab('abgelehnt'))); return box;
+      var a = l[wahl], gab = function (erg) { return function () { var n = AntragsStand.antwort(e, wahl, erg), y = AntragsStand.lage(n); if (erg === 'bewilligt' && wahl === y.gilt && BEFRISTET.indexOf(id) >= 0 && (a.widerspruch || ohneBis(id, y))) frage[id] = { bis: true }; else delete frage[id]; sichere(id, n); }; };
+      box.appendChild(janein(s(a.widerspruch ? (a.ergebnis === 'bewilligt' ? 'fWidBew' : 'fWid') : 'fBew', { antrag: a.widerspruch && a.ergebnis === 'bewilligt' ? dein(a) : deinen(a) }), gab('bewilligt'), gab('abgelehnt'))); return box;
     }
     x.zeilen.forEach(function (z) {
       var a = l[z.nr], p = el('p', 'aend-antwort'), art = { bewilligt: 'bewilligt' + (a.bis ? ' bis ' + tagDe(a.bis) : ''), abgelehnt: 'nicht bewilligt', laeuft: 'läuft noch', widerspruch: (a.ergebnis === 'bewilligt' ? 'bewilligt' + (a.bis ? ' bis ' + tagDe(a.bis) : '') + ', ' : '') + 'Widerspruch läuft' }[z.art];
       var allein = l.length === 1 && z.art === 'laeuft'; if (!allein || a.basis === 'ja' || z.ohneStand) {
-        p.appendChild(document.createTextNode((z.frueher ? 'Früherer Bescheid: ' : (x.neuer && z.nr > x.gilt ? 'Dein neuer Antrag' : 'Dein Antrag') + datum(a) + ': ') + art + '.')); p.setAttribute('data-antrag', z.nr); box.appendChild(p);
+        p.appendChild(document.createTextNode((z.frueher ? 'Früherer Bescheid: ' : (x.neuer && z.nr > x.gilt ? 'Dein neuer Antrag' + datum(a) : dein(a)) + ': ') + art + '.')); p.setAttribute('data-antrag', z.nr); box.appendChild(p);
         if (z.art === 'bewilligt' || z.art === 'abgelehnt') link(p, s('aendern'), function () { oeffne({ nr: z.nr }); }, z.nr);
       }
       if (z.auch && !lesen) { var pa = el('p'); pa.appendChild(knopf('linkbtn aend-auch-da', s('auchDa'), function () { frage[id] = { nr: z.nr }; var ok = sichere(id, AntragsStand.auchDafuer(e)); if (ok) { var b = document.querySelector('#ant-' + id + ' .aend-frage button'); if (b) b.focus(); } })); box.appendChild(pa); }
