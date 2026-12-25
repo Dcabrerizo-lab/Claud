@@ -6638,6 +6638,63 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-pflegegrad-antrag",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflegegrad-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ausweis-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ausweis-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-elterngeld-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Antrag auf Elterngeld: jeder Wert im richtigen Feld und in der richtigen Spalte, jede offene Frage gemeldet und nie „nein“, Geschwister nur bei erfüllter Bedingung, unbekannter Elternteil ohne Sackgasse, zu lange Namen nie halb, veränderliche Angaben nur im Monat ihrer Bestätigung, nie Unterschrift, Ort, Datum oder Einwilligung in den Datenabruf",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-elterngeld-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
