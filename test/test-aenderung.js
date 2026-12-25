@@ -3,6 +3,7 @@
 //  [aend-gleich]  Gegenprobe: ohne Änderung keine Meldung (jeder Fall der Fallbibliothek); Rundung und kleine Beträge melden nichts
 //  [aend-faelle]  Miete, Lohn, Kind geboren, 6/18/25, Partner, Umzug, drei kleine Mieterhöhungen, Wege, Bewilligung endet, neue Werte
 //  [aend-folge]   Was zu tun ist, Schwellen § 27 WoGG, Kinderzuschlag nur alle sechs Monate, Quellen mit Datum
+//  [aend-melden]  Meldepflicht wird nie verschwiegen (Prüfung 25.12.2026, E1–E5), Regel über die Fallbibliothek
 //  [aend-ablage]  Ablage in „Meine Anträge“, alte Einträge, fremde Daten; [aend-weitergabe] geht nie mit
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -52,7 +53,7 @@ const alles = ['wohngeld', 'kiz', 'kindergeld'];
   const r = v(alles, mit({ miete: 620 })), w = r.je.wohngeld;
   ck('[aend-faelle] Miete rauf: Wohngeld könnte höher sein, Grund Miete alt → neu', w.art === 'mehr' && keys(w).join() === 'miete' && w.aenderungen[0].alt === 480 && w.aenderungen[0].neu === 620, kurz(r));
   ck('[aend-faelle] Miete rauf: Kindergeld unverändert, ohne Grund', r.je.kindergeld.art === 'gleich' && !r.je.kindergeld.aenderungen.length);
-  ck('[aend-folge] Miete über 10 %: Antrag auf mehr Wohngeld möglich', tun(w).join() === 'erhoehung' && !w.folge[0].vielleicht && w.folge[0].recht[0].norm === '§ 27 WoGG', w.folge);
+  ck('[aend-folge] Miete über 10 %: Antrag auf mehr Wohngeld möglich', tun(w).join() === 'erhoehung,melden' && !w.folge[0].vielleicht && w.folge[1].vielleicht && w.folge[0].recht[0].norm === '§ 27 WoGG', w.folge);
 }
 {
   const r = v(alles, mit({ brutto: 2900, netto: 2000 }));
@@ -82,6 +83,7 @@ const alles = ['wohngeld', 'kiz', 'kindergeld'];
   ck('[aend-faelle] Altersgruppen genau am Geburtstag: 12 und 14', g14('2026-10-04') === 0 && g14('2026-10-05') === 1 && !g12('2026-10-04').a.kinder12 && g12('2026-10-05').a.kinder12 && g12('2026-10-05').feiern[0].alter === 12);
   const S = Object.assign({}, V, { ausbildung: 'kind' }), rs = v('kindergeld', S, { alt: S, opt: { kinder: ['2008-10-05'] } });
   ck('[aend-faelle] Kind wird 18 und ist in der Ausbildung: Kindergeld unverändert, Hinweis bleibt', rs.je.kindergeld.art === 'gleich' && rs.je.kindergeld.hinweise.includes('aend.h.kind18') && !rs.nichts, kurz(rs));
+  ck('[aend-melden] E1 Kind wird 18, Betrag gleich: trotzdem „vielleicht melden“', rs.je.kindergeld.folge.length === 1 && rs.je.kindergeld.folge[0].tun === 'melden' && rs.je.kindergeld.folge[0].vielleicht, rs.je.kindergeld.folge);
   const Y = mit({ kids: 0, young: 1, ausbildung: 'kind', unterhalt: '' }), r25 = v(['kindergeld', 'wohngeld'], Y, { alt: Y, opt: { kinder: ['2001-10-05'] } });
   ck('[aend-faelle] Kind wird 25: Kindergeld fällt weg; Wohngeld ohne Behauptung', r25.je.kindergeld.art === 'weniger' && r25.je.kindergeld.wegfall && r25.je.wohngeld.art === 'gleich' && r25.je.wohngeld.hinweise.includes('aend.h.kind25'), kurz(r25));
   ck('[aend-faelle] Geburtsdaten passen nicht zur Zahl der Kinder: Angaben bleiben', v('kindergeld', B, { opt: { kinder: ['2001-10-05', '2020-10-05'] } }).nichts);
@@ -130,7 +132,7 @@ const alles = ['wohngeld', 'kiz', 'kindergeld'];
   ck('[aend-faelle] Rentenalter erreicht: ohne neue Eingabe genannt', zeit(re.je.gsa).includes('rentenalter'), kurz(re));
   const g2 = gem('wohngeld'); g2.a.wohngeld.merk.erg = { z: 'ja', lo: 10, hi: 20 };
   ck('[aend-faelle] SoLo rechnet anders als damals: eigener Grund, keine erfundene Angabe', zeit(A.vergleiche(g2, B, T1).eintraege[0]).join() === 'rechenstand');
-  ck('[aend-gleich] Uhr zurückgestellt: nichts', A.vergleiche(gem('wohngeld'), mit({ miete: 620 }), '2026-01-01').nichts);
+  { const u = A.vergleiche(gem('wohngeld'), mit({ miete: 620 }), '2026-01-01'); ck('[aend-gleich] Uhr zurückgestellt: nicht vergleichbar, nie „nichts geändert“', !u.nichts && !u.eintraege.length && u.ohneMerk.join() === 'wohngeld'); }
 }
 { // Stand des Antrags
   const st = (stand, neu) => v('wohngeld', neu, { stand }).je.wohngeld;
@@ -149,7 +151,7 @@ const alles = ['wohngeld', 'kiz', 'kindergeld'];
   ck('[aend-folge] Ab 2027 kommt die Fassung mit drei Monaten dazu, vorher nicht', f('wohngeld', 'weniger', { tag: '2027-02-01', schwelle: { melden: 'ja' } })[0].recht.length === 2 && f('wohngeld', 'weniger', { tag: '2026-12-01', schwelle: { melden: 'ja' } })[0].recht.length === 1);
   const still = v('wohngeld', mit({ brutto: 2400, netto: 1500 }), { alt: mit({ miete: 480 }) }).je.wohngeld;
   ck('[aend-folge] Einkommen über 15 % höher: melden steht immer dabei', tun(still).includes('melden'), kurz({ eintraege: [still] }));
-  ck('[aend-folge] ohne Beleg keine Pflicht behaupten: nachfragen', ['wbs', 'rundfunk', 'blindengeld', 'asylblg', 'lpg'].every((l) => { const x = f(l, 'weniger')[0]; return x.tun === 'fragen' && x.vielleicht && !x.recht[0].belegt; }));
+  ck('[aend-folge] ohne Beleg keine Pflicht behaupten: nachfragen', ['wbs', 'rundfunk', 'blindengeld', 'lpg'].every((l) => { const x = f(l, 'weniger')[0]; return x.tun === 'fragen' && x.vielleicht && !x.recht[0].belegt; }));
   ck('[aend-folge] unverändert: nichts zu tun', !f('wohngeld', 'gleich').length);
   const R = A.RECHT;
   ck('[aend-folge] jede Quelle amtlich, mit Abrufdatum; unbelegt ohne Zahl', Object.keys(R).every((k) => { const x = R[k]; return x.belegt ? /^https:\/\/(www\.gesetze-im-internet\.de|dserver\.bundestag\.de)\//.test(x.url) && /^\d{4}-\d\d-\d\d$/.test(x.abruf) : !Object.values(x).some((y) => typeof y === 'number'); }));
@@ -159,17 +161,109 @@ const alles = ['wohngeld', 'kiz', 'kindergeld'];
   ck('[aend-folge] alle Hinweis-Schlüssel haben einen Vorschlagstext', !fehlt.length, fehlt);
 }
 
+// ---------- [aend-melden] Prüfung 25.12.2026 (E1–E5): eine Meldepflicht wird nie verschwiegen ----------
+const mv = (e) => e.folge.filter((x) => /^(melden|fragen)$/.test(x.tun)).map((x) => (x.vielleicht ? '?' : '!') + x.tun).join();
+{ // Regel über die Fallbibliothek: abgeschickt oder bewilligt + Angabe geändert → nie leer, nie „nichts geändert“
+  const plus = (x, k, d) => Object.assign({}, x, { [k]: (Number(x[k]) || 0) + d }), leer = [];
+  const wege = [
+    ['brutto', (x) => (Array.isArray(x.einkommen) ? Object.assign({}, x, { einkommen: x.einkommen.concat([{ art: 'lohn', b: 137, n: 120, p: 1 }]) }) : plus(plus(x, 'brutto', 137), 'netto', 100))],
+    ['miete', (x) => plus(x, 'miete', 7)], ['vermoegen', (x) => plus(x, 'vermoegen', 900)], ['adults', (x) => Object.assign({}, x, { adults: x.adults === 2 ? 1 : 2 })], ['kids', (x) => plus(x, 'kids', 1)],
+    ['kids', (x) => (x.kids > 1 ? Object.assign({}, x, { kids: x.kids - 1, kidsU6: 0, kids14: 0 }) : plus(x, 'kids', 1))], ['plz', (x) => Object.assign({}, x, { plz: '91054' })], ['pflegegrad', (x) => Object.assign({}, x, { pflegegrad: x.pflegegrad === '4' ? '3' : '4' })]
+  ];
+  const ids = ['wohngeld', 'kiz', 'ggeld', 'kindergeld', 'uvg', 'pflege', 'elterngeld', 'alg1', 'gsa', 'bafoeg', 'wbs']; let nr = 0, zahl = 0;
+  const D = path.join(__dirname, 'fallbibliothek');
+  fs.readdirSync(D).filter((f) => /^faelle.*\.json$/.test(f)).forEach((f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')).faelle.forEach((x) => {
+    if (!x.eingaben || typeof x.eingaben !== 'object') return;
+    const alt = Object.assign({ plz: '90542' }, x.eingaben);
+    for (let k = 0; k < 3; k++) {
+      nr++; const id = ids[nr % ids.length], [feld, mach] = wege[Math.floor(nr / ids.length) % wege.length]; if (!(A.FELDER[id] || A.ALLE).includes(feld) || (id === 'kindergeld' && feld === 'brutto')) continue;
+      const stand = nr % 2 ? 'bewilligt' : 'abgeschickt', r = v(id, mach(alt), { alt, stand }); zahl++;
+      const personen = feld === 'adults' || feld === 'kids', m = mv(r.je[id]);
+      if (r.nichts || !m || (personen && !['wbs'].includes(id) && !m.includes('!'))) leer.push([x.id, id, feld, stand, m]);
+    }
+  }));
+  ck('[aend-melden] Regel: geändert → nie leer; andere Personen → ohne „vielleicht“', zahl > 800 && !leer.length, [zahl, leer.length, leer.slice(0, 12)]);
+}
+{ // E1 Betrag und Pflicht getrennt
+  const GG = mit({ brutto: 600, netto: 560, unterhalt: 0, unterhaltFehlt: true }), gg = (o, st) => v('ggeld', mit(Object.assign({}, GG, o)), { alt: GG, stand: st }).je.ggeld;
+  ck('[aend-melden] E1 Vermögen steigt, Betrag gleich: vielleicht melden, mit Hinweis', gg({ vermoegen: 9000 }).art === 'gleich' && mv(gg({ vermoegen: 9000 })) === '?melden' && gg({ vermoegen: 9000 }).hinweise.includes('aend.h.meldenTrotzdem'));
+  ck('[aend-melden] E1 auch bei abgeschickt', mv(gg({ vermoegen: 9000 }, 'abgeschickt')) === '?melden');
+  const AL = mit({ art1: 'alg', arbeitSit: 'arbeitslos', lohnVorher: 2500 });
+  ck('[aend-melden] E1 Arbeitslosengeld läuft, neue Arbeit: melden', mv(v('alg1', mit({ arbeitSit: '' }), { alt: AL }).je.alg1).includes('melden'));
+  const K = mit({ kids14: 1, kinder12: true }), k18 = v(['kiz', 'wohngeld'], K, { alt: K, opt: { kinder: ['2008-10-05'] } });
+  ck('[aend-melden] E1 Kind wird 18: melden auch ohne neue Eingabe', !k18.nichts && mv(k18.je.kiz).includes('melden') && mv(k18.je.wohngeld).includes('melden'), kurz(k18));
+  const Y = mit({ kids: 0, young: 1, unterhalt: '' }), k25 = v('wohngeld', Y, { alt: Y, opt: { kinder: ['2001-10-05'] } }).je.wohngeld;
+  ck('[aend-melden] E1 Kind wird 25: Wohngeld nur „vielleicht“ (wohnt vielleicht weiter dort)', mv(k25) === '?melden', k25.folge);
+  const U6 = mit({ kidsU6: 1 }); ck('[aend-gleich] Kind wird 6, sonst nichts: keine Meldepflicht erfinden', !mv(v('kindergeld', U6, { alt: U6, opt: { kinder: ['2020-10-05'] } }).je.kindergeld));
+  ck('[aend-gleich] Lohn ändert sich: beim Kindergeld nichts, mit Aufenthalt aus der EU schon', v('kindergeld', mit({ brutto: 2500 })).nichts && mv(v('kindergeld', mit({ brutto: 0, art1: 'ohne', aufenthalt: 'eu' }), { alt: mit({ aufenthalt: 'eu' }) }).je.kindergeld).includes('melden'));
+}
+{ // E2 Wohngeld: Schwelle unabhängig von der Richtung
+  const K2 = mit({ kids: 2, brutto: 2600, netto: 1850 }), w = v('wohngeld', mit({ brutto: 1500, netto: 1200 }), { alt: K2 }).je.wohngeld;
+  ck('[aend-melden] E2 Kind zieht aus und Lohn sinkt: mehr Wohngeld möglich UND melden', w.art === 'mehr' && tun(w).includes('erhoehung') && mv(w) === '!melden', w.folge);
+  const t = v('wohngeld', mit({ kids: 1, adults: 2, art2: 'ohne' }), { alt: mit({ kids: 2 }) }).je.wohngeld;
+  ck('[aend-melden] E2 Kind aus, Partner ein (gleich viele Personen): melden', mv(t) === '!melden', t.folge);
+  const a = v('wohngeld', mit({ brutto: 2020, netto: 1510 }), { stand: 'abgeschickt' }).je.wohngeld;
+  ck('[aend-melden] E2 abgeschickt: § 60 SGB I', mv(a) === '?melden' && a.folge[0].recht[0].norm.startsWith('§ 60'), a.folge);
+}
+{ // E3 Umzug
+  const alt = mit({ plz: '90542' });
+  [mit({ plz: '91054' }), mit({ plz: '91054', miete: 510 }), mit({ plz: '91054', miete: 400 })].forEach((neu, i) => { const w = v('wohngeld', neu, { alt }).je.wohngeld; ck('[aend-melden] E3 Umzug ' + i + ': melden und neuer Antrag, nie „später“', tun(w).join() === 'melden,antrag' && mv(w) === '!melden' && w.folge[0].recht[0].norm === '§ 28 WoGG', w.folge); });
+  ck('[aend-melden] E3 Umzug: auch die anderen Stellen', ['kindergeld', 'uvg', 'pflege', 'kiz'].every((id) => mv(v(id, mit({ plz: '91054', pflegegrad: '2' }), { alt: mit({ plz: '90542', pflegegrad: '2' }) }).je[id]).includes('melden')));
+  const w = (o, opt) => v('wohngeld', mit(o), { alt, opt }).je.wohngeld;
+  ck('[aend-melden] E3 andere Miete, gleiche Postleitzahl: „Bist du umgezogen?“', w({ plz: '90542', miete: 500 }).hinweise.includes('aend.h.umgezogen'));
+  ck('[aend-melden] E3 Antwort Ja → neuer Antrag; Nein → keine Frage, kein Umzug', tun(w({ plz: '90542', miete: 500 }, { umgezogen: true })).join() === 'melden,antrag' && !w({ plz: '90542', miete: 500 }, { umgezogen: false }).hinweise.some((h) => /umg?ez|umzug/.test(h)) && !tun(w({ plz: '91054' }, { umgezogen: false })).includes('antrag'));
+  const an = (str, nr) => ({ str, nr, plz: '90542', ort: 'Eckental' }), m = A.merken({ angaben: alt, anschrift: an('Hauptstraße', '1') }, 'wohngeld', T0, 'bewilligt'), g = { wohngeld: A.eintrag(null, m) }, x = (a) => A.vergleiche(g, mit({ plz: '90542', miete: 500 }), T1, { anschrift: a }).eintraege.find((e) => e.leistung === 'wohngeld');
+  ck('[aend-melden] E3 Umzug im selben Ort über die Anschrift erkannt, andere Schreibweise nicht', tun(x(an('Bergweg', '3'))).join() === 'melden,antrag' && !x(an('Hauptstr.', '1')).hinweise.some((h) => /umzug|umgezogen/.test(h)));
+  ck('[aend-auszug] Anschrift nur als Prüfzahl', /^[0-9a-f]{8}$/.test(m.ort) && !/Haupt/i.test(JSON.stringify(m)));
+}
+{ // E4
+  const w = v('wohngeld', mit({ brutto: 0, netto: 0, art1: 'ohne' })).je.wohngeld, x = w.folge.find((y) => y.tun === 'meldenWechsel');
+  ck('[aend-melden] E4 Wohngeld → Grundsicherungsgeld: der Wohngeldstelle sofort sagen (§ 28 WoGG)', !!x && x.recht[0].norm === '§ 28 WoGG' && !x.vielleicht && /sofort der Wohngeldstelle/.test(A.TEXTE[x.key]));
+}
+{ // E5 Stand und Folgeantrag
+  const auf = (s, stand) => { const x = A.standAus({ s }, { stand }); return x.stand + (x.unsicher ? '?' : ''); };
+  ck('[aend-melden] E5 der weitere Stand gilt; „Bescheid da“ nie als vorbereitet', auf('bescheid', 'vorbereitet') === 'bewilligt?' && auf('bescheid', 'abgeschickt') === 'bewilligt?' && auf('ab', 'vorbereitet') === 'abgeschickt' && auf('ab', 'bewilligt') === 'bewilligt' && auf('vor', 'abgeschickt') === 'abgeschickt' && auf('wid', 'bewilligt') === 'bewilligt' && auf('wid', 'abgelehnt') === 'abgeschickt' && auf('wid', 'vorbereitet') === 'bewilligt?' && auf('bescheid', 'abgelehnt') === 'abgelehnt' && auf('vor', 'vorbereitet') === 'vorbereitet');
+  const hoch = mit({ brutto: 2900, netto: 2000 }), bew = A.eintrag(null, A.merken(B, 'wohngeld', T0, 'bewilligt')), ui = gem('wohngeld', B, T0, 'vorbereitet'); ui.a.wohngeld.s = 'bescheid';
+  ck('[aend-melden] E5 „Bescheid da“ ohne Ergebnis: melden mit „vielleicht“', mv(A.vergleiche(ui, hoch, T1).eintraege[0]) === '?melden');
+  const zwei = A.eintrag(bew, A.merken(mit({ miete: 500 }), 'wohngeld', '2026-10-01', 'vorbereitet'));
+  ck('[aend-ablage] E5 Folgeantrag getrennt, Bewilligung bleibt', zwei.merk.stand === 'bewilligt' && zwei.merk.f.miete === 480 && zwei.merkNeu.f.miete === 500);
+  const r = A.vergleiche({ wohngeld: zwei }, hoch, T1).eintraege.filter((x) => x.leistung === 'wohngeld');
+  ck('[aend-melden] E5 beide verglichen: laufende Bewilligung melden, Folgeantrag anpassen', r.length === 2 && mv(r.find((x) => !x.folgeantrag)) === '!melden' && tun(r.find((x) => x.folgeantrag)).join() === 'anpassen', r.map((x) => [x.folgeantrag, tun(x)]));
+  const da = A.mitBescheid(zwei, 'wohngeld', { stand: 'bewilligt', betrag: 150, von: '2026-11-01', bis: '2027-10-31' });
+  ck('[aend-ablage] E5 neuer Bescheid tauscht', da.merk.f.miete === 500 && da.merk.betrag === 150 && !('merkNeu' in da) && zwei.merk.f.miete === 480);
+  const nein = A.mitBescheid(zwei, 'wohngeld', { stand: 'abgelehnt' });
+  ck('[aend-ablage] E5 Erhöhung abgelehnt: alte Bewilligung gilt weiter', nein.merk.stand === 'bewilligt' && nein.merk.f.miete === 480 && !('merkNeu' in nein));
+  const ab = A.eintrag(zwei, A.merken(mit({ miete: 510 }), 'wohngeld', '2026-10-05', 'abgeschickt')), spaet = A.eintrag(ab, A.merken(mit({ miete: 520 }), 'wohngeld', '2026-10-06', 'vorbereitet'));
+  ck('[aend-ablage] E5 abgeschickter Folgeantrag wird nicht von einem vorbereiteten überschrieben', spaet.merkNeu.f.miete === 510 && spaet.merk.f.miete === 480);
+  ck('[aend-ablage] merkNeu übersteht Speichern und Laden', JSON.stringify(Ant.normiere({ v: 1, a: { wohngeld: zwei } }).a.wohngeld.merkNeu) === JSON.stringify(zwei.merkNeu));
+  const raus = W.vorgangBauen({ 'lotse.antraege': JSON.stringify({ v: 1, a: { wohngeld: zwei } }) }, {}, {}), rein = W.pruefen({ s: 1, typ: 'vorgang', name: 'x', datum: null, daten: { 'lotse.antraege': JSON.stringify({ v: 1, a: { wohngeld: zwei } }) } });
+  ck('[aend-weitergabe] merk und merkNeu gehen nicht mit und werden beim Empfang entfernt', !/merk/.test(JSON.stringify(raus)) && !!rein && !/merk/.test(JSON.stringify(rein)) && JSON.parse(rein.daten['lotse.antraege']).a.wohngeld.s === 'bescheid');
+}
+{ // Kinderzuschlag, Schwellen, Fassung 2027
+  const k = (neu, o) => v('kiz', neu, o).je.kiz, runter = mit({ brutto: 1700, netto: 1300 });
+  ck('[aend-folge] Kinderzuschlag: „später“ nur bei Einkommen oder Miete in den sechs Monaten', tun(k(runter)).join() === 'spaeter,melden' && tun(k(runter, { tag: '2027-02-10' })).join() === 'antrag,melden' && tun(k(runter, { tag: '2027-01-31' })).includes('spaeter'), [k(runter).folge, k(runter, { tag: '2027-02-10' }).folge]);
+  ck('[aend-folge] Kinderzuschlag: Partner zieht ein → nie „später“', !tun(k(mit({ adults: 2, art2: 'ohne', uvgPartner: 'neu' }))).includes('spaeter'));
+  const n = v('wohngeld', B, { alt: mit({ brutto: 2900, netto: 2000 }) }).je.wohngeld;
+  ck('[aend-melden] „neu möglich“ bei schon bewilligt: Antrag und melden', n.art === 'neu' && tun(n).join() === 'antrag,melden', n);
+  const D = (o) => require('../src/rules.js').derive(Object.assign({ heute: 2026.8 }, B, o)), s = (o, a) => A.wohngeldSchwelle(D(a || {}), D(o));
+  ck('[aend-folge] Schwelle zählt Zinsen; Zusatzrente nur „knapp“ (kann in der Rente stecken)', s({ kapErtrag: 12000 }).melden === 'ja' && s({ zusatzRente: 600 }).melden === 'knapp');
+  ck('[aend-folge] Heizkosten erst jetzt eingetragen: höchstens „knapp“', s({ heizkosten: 200 }).melden === 'knapp' && s({ heizkosten: 200 }, { heizkosten: 60 }).melden === 'ja');
+  const H = mit({ brutto: 2900, netto: 2000 }), j27 = v('wohngeld', H, { tag: '2027-02-01' }).je.wohngeld.folge.find((x) => x.tun === 'melden');
+  ck('[aend-folge] ab 2027 „wenn es mindestens drei Monate so bleibt“', j27.key === 'aend.t.meldenDrei' && /drei Monate so bleibt/.test(A.TEXTE[j27.key]) && v('wohngeld', H).je.wohngeld.folge.find((x) => x.tun === 'melden').key === 'aend.t.melden');
+  ck('[aend-folge] Asylbewerberleistungen: melden, Quelle § 9 Abs. 3 AsylbLG noch als offen gekennzeichnet', A.folge('asylblg', 'weniger')[0].tun === 'melden' && A.folge('asylblg', 'weniger')[0].recht[0].norm === '§ 9 Abs. 3 AsylbLG' && !A.RECHT.asylblg9.belegt);
+}
+
 // ---------- [aend-ablage], [aend-weitergabe] ----------
 {
   const alt = { v: 1, a: { wohngeld: { s: 'ab', ab: '2026-08-10', bescheid: null, wid: null }, kiz: { s: 'vor' } } }, r = A.vergleiche(alt, mit({ miete: 620 }), T1);
-  ck('[aend-ablage] alte Einträge ohne Momentaufnahme: genannt, keine Meldung', r.nichts && !r.eintraege.length && r.ohneMerk.join() === 'wohngeld,kiz', r);
+  ck('[aend-ablage] alte Einträge ohne Momentaufnahme: genannt, nie „nichts geändert“', !r.nichts && !r.eintraege.length && r.ohneMerk.join() === 'wohngeld,kiz', r);
   ck('[aend-ablage] „Meine Anträge“ lädt alte Einträge unverändert', JSON.stringify(Ant.normiere(JSON.stringify(alt)).a.wohngeld) === JSON.stringify(alt.a.wohngeld));
   const e = A.eintrag(alt.a.wohngeld, A.merken(B, 'wohngeld', T0, 'abgeschickt')), d = { v: 1, a: { wohngeld: e } }, zu = Ant.normiere(JSON.stringify(d));
   ck('[aend-ablage] Momentaufnahme übersteht Speichern und Laden, Vergleich danach gleich', JSON.stringify(zu.a.wohngeld.merk) === JSON.stringify(e.merk) && JSON.stringify(A.vergleiche(zu, mit({ miete: 620 }), T1)) === JSON.stringify(A.vergleiche(d, mit({ miete: 620 }), T1)));
   ck('[aend-ablage] Stand geht nie zurück, Daten bleiben', (() => { const w = A.eintrag({ s: 'wid', ab: '2026-01-01', bescheid: '2026-02-01', wid: '2026-02-10' }, A.merken(B, 'wohngeld', T0, 'abgeschickt')); return w.s === 'wid' && w.ab === '2026-01-01' && w.wid === '2026-02-10'; })());
   const boese = Ant.normiere({ v: 1, a: { wohngeld: { s: 'ab', merk: { v: 1, tag: T0, stand: 'bewilligt', f: { miete: '<img>', boese: 1, kids: 1, einkommen: [{ art: 'lohn', b: 100, name: 'Maria' }] }, erg: { z: '<b>', lo: -5 }, m: ['<b>', '~kiz'], betrag: 1e9, von: '2026-09-01', bis: '2026-08-01' } }, kiz: { s: 'ab', merk: { v: 2 } } } }).a;
   ck('[aend-ablage] fremde Daten: nur bekannte Felder und Werte', JSON.stringify(boese.wohngeld.merk) === JSON.stringify({ v: 1, tag: T0, stand: 'bewilligt', f: { kids: 1, einkommen: [{ art: 'lohn', b: 100 }] }, erg: null, m: ['~kiz'], von: '2026-09-01' }) && !('merk' in boese.kiz), boese);
-  ck('[aend-ablage] unbrauchbare Eingaben: leeres Ergebnis', A.vergleiche(null, B, T1).nichts && A.vergleiche(alt, null, T1).nichts && A.vergleiche(alt, B, 'x').nichts);
+  ck('[aend-ablage] unbrauchbare Eingaben: leeres Ergebnis, aber nie „nichts geändert“', [A.vergleiche(null, B, T1), A.vergleiche(alt, null, T1), A.vergleiche(alt, B, 'x')].every((x) => !x.nichts && !x.eintraege.length));
   const daten = { 'lotse.antraege': JSON.stringify(d) }, raus = W.vorgangBauen(daten, {}, { name: 'x' });
   ck('[aend-weitergabe] Momentaufnahme (Miete, Einkommen) geht nie mit, der Antrag schon', !!raus && !/merk|480/.test(raus.daten['lotse.antraege']) && JSON.parse(raus.daten['lotse.antraege']).a.wohngeld.s === 'ab' && /merk/.test(daten['lotse.antraege']), raus);
 }

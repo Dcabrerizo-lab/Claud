@@ -428,7 +428,7 @@ var Weitergabe = (function () {
         // lotse.pruefung: zwei Ebenen tiefer (Zeilen mit Herkunft aus dem Check) und längere Texte (Stand des Checks als Vergleichswert)
         if (!tiefOk(j, k === 'lotse.pruefung' ? -2 : 0, k === 'lotse.schreiben' ? 20000 : k === 'lotse.pruefung' ? 50000 : 5000)) return null;
         if (!FELD_OK[k](j)) return null; // je Feld die bekannte Form (Haushalt, Haken, „Ich ziehe aus“, Schulden prüft zusätzlich das jeweilige Modul beim Laden)
-        d[k] = v; n++;
+        d[k] = k === 'lotse.antraege' ? ohneMerk(v) : v; n++; // fremde Momentaufnahmen auch beim Empfang nie übernehmen
       }
       if (!n) return null;
       r.daten = d;
@@ -499,8 +499,8 @@ var Weitergabe = (function () {
   // alle anderen Teile sind vorgewählt
   function teilAn(id, wahl) { return id === 'pruefung' ? !!wahl && wahl.pruefung === true : !wahl || wahl[id] !== false; }
   // Momentaufnahme je Antrag (src/aenderung.js): enthält Angaben aus dem Check (Miete, Einkommen, Gesundheit) und bleibt immer auf diesem Gerät, auch wenn
-  // nur „Meine Anträge“ gewählt ist. Test [aend-weitergabe]
-  function ohneMerk(v) { var j = jsonOder(v); if (!istObj(j) || !istObj(j.a)) return v; var neu = false; Object.keys(j.a).forEach(function (k) { if (istObj(j.a[k]) && 'merk' in j.a[k]) { delete j.a[k].merk; neu = true; } }); return neu ? JSON.stringify(j) : v; }
+  // nur „Meine Anträge“ gewählt ist; beim Empfang (pruefen) wird sie ebenfalls entfernt. Test [aend-weitergabe]
+  function ohneMerk(v) { var j = jsonOder(v); if (!istObj(j) || !istObj(j.a)) return v; var neu = false; Object.keys(j.a).forEach(function (k) { ['merk', 'merkNeu'].forEach(function (f) { if (istObj(j.a[k]) && f in j.a[k]) { delete j.a[k][f]; neu = true; } }); }); return neu ? JSON.stringify(j) : v; }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
   // Weitergabe an ältere Fassungen (Nachprüfung Fable PR #377, Entscheidung „sicherer Weg“): Fristen mit den neuen Arten (Einspruch, Klage gegen die

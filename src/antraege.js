@@ -72,6 +72,7 @@ var Antraege = (function () {
     var e = { s: x.s, ab: tagOderNull(x.ab), bescheid: tagOderNull(x.bescheid), wid: tagOderNull(x.wid) };
     if (x.hatWid === true) e.hatWid = true; // Stand war schon „Widerspruch“, auch ohne Datum ([r9-wsb])
     var ae = typeof Aenderung !== 'undefined' ? Aenderung : null, m = ae && x.merk ? ae.sauber(x.merk, id) : null; if (m) e.merk = m; // Momentaufnahme zum Vergleichen (src/aenderung.js)
+    var mn = ae && x.merkNeu ? ae.sauber(x.merkNeu, id) : null; if (mn) e.merkNeu = mn; // Folgeantrag, solange der alte Bescheid gilt
     return e;
   }
   function normiere(json) {
@@ -295,7 +296,7 @@ var Antraege = (function () {
       var e = { s: wahl, ab: x.e.ab || null, bescheid: x.e.bescheid || null, wid: x.e.wid || null };
       if (wahl === 'wid' || (wahl === 'bescheid' && (x.e.s === 'wid' || x.e.hatWid))) e.hatWid = true;
       if (wahl !== 'vor') e[wahl] = v || null;
-      if (x.e.merk) e.merk = x.e.merk;
+      if (x.e.merk) e.merk = x.e.merk; if (x.e.merkNeu) e.merkNeu = x.e.merkNeu;
       if (!setzen(x.id, e)) { m.textContent = t('fri.fehler'); return; }
       offenForm = null; neu();
       var neuArt = $('ant-' + x.id), h3 = neuArt && neuArt.querySelector('h3');
