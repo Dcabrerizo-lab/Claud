@@ -32,7 +32,7 @@ function jobcenter(v) {
   const liste = JSON.parse(fs.readFileSync(path.join(ORDNER, 'liste.json'), 'utf8')), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vm-')), bau = (name, vordrucke) => PWA.bauen('start', path.join(tmp, name), { render: B.render({ umfang: 'start', vordrucke }) }).ordner;
   const ordner = { an: bau('an', { art: 'daneben', ordner: ORDNER }), aus: bau('aus', null) }; ck('Schalter aus: keine Vordrucke im Paket', !fs.existsSync(path.join(ordner.aus, 'vordrucke')) && /var DABEI = \/\*VORDRUCKE-DABEI\*\/ null;/.test(B.render({ umfang: 'start', vordrucke: null }).antragswegCode));
   ck('Schalter an: jede Datei der Liste liegt daneben', Object.values(liste).every((e) => fs.existsSync(path.join(ordner.an, 'vordrucke', e.datei))));
-  let art = 'an', stoerung = ''; const zugriffe = [], TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.pdf': 'application/pdf', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
+  let art = 'an', stoerung = '', start = ''; const zugriffe = [], TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.pdf': 'application/pdf', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
   const srv = require('http').createServer((q, r) => {
     const u = q.url.split(/[?#]/)[0], f = path.join(ordner[art], u === '/' ? 'index.html' : path.normalize(u)), pdf = /\/vordrucke\//.test(u); if (pdf) zugriffe.push(u);
     if (!fs.existsSync(f) || (pdf && stoerung === 'weg')) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': TYP[path.extname(f)] || 'application/octet-stream' }); const b = fs.readFileSync(f); if (pdf && stoerung === 'anders') b[b.length - 2] ^= 1; r.end(b);
@@ -46,7 +46,7 @@ function jobcenter(v) {
   }
   // Haushalt in den geöffneten Antrag legen und bis zum Knopf „ausfüllen“ gehen
   async function bis(p, f, antrag) {
-    await p.goto('about:blank'); await p.clock.setFixedTime(new Date((f.tag || H.TAG) + 'T12:00:00')); await p.goto('http://127.0.0.1:' + srv.address().port + '/'); await p.waitForFunction(() => window.__solo && window.__solo.set && window.__solo.vgListe().length);
+    await p.goto('about:blank'); await p.clock.setFixedTime(new Date((f.tag || H.TAG) + 'T12:00:00')); await p.goto(start || 'http://127.0.0.1:' + srv.address().port + '/'); await p.waitForFunction(() => window.__solo && window.__solo.set && window.__solo.vgListe().length);
     await p.evaluate(() => window.__solo.vgAnlegen('Test')); await p.waitForFunction(() => window.__solo.aktiv() === 'Test'); await p.evaluate(() => window.__solo.fertig());
     await p.evaluate(() => new Promise((r) => (window.AntragswegApp.laden ? window.AntragswegApp.laden(() => r()) : r())));
     await p.evaluate(([a, privat, id]) => {
@@ -96,6 +96,8 @@ function jobcenter(v) {
   if (!nur.length && (!teil || teil[1] === '1') || nur.includes('stoerung')) {
     const id = 'WG-BY#1'; H.wohnt(...ort(id)); const f = H.faelle('WG-BY')[0]; art = 'an';
     for (const s of ['weg', 'anders']) { stoerung = s; const p = await seite(); await bis(p, f, 'wohngeld'); const r = await fuellen(p, f, id); ck('Datei ' + (s === 'weg' ? 'fehlt' : 'verändert') + ': Formular selbst holen, nichts wird ausgefüllt', r.grund === 'holen' && zugriffe.length > 0, r); await p.context().close(); } stoerung = '';
+    // Schalter „innen“: eine einzelne Datei vom Rechner geöffnet (file:), nur Bayern
+    { start = 'file://' + path.join(bau('innen', { art: 'innen', ordner: ORDNER, land: 'BY' }), 'index.html'); zugriffe.length = 0; const p = await seite(); await bis(p, f, 'wohngeld'); await vergleiche(f, id, await fuellen(p, f, id), 'Einzeldatei mit Vordrucken für Bayern'); ck('Einzeldatei: nichts vom Server', !zugriffe.length); await p.context().close(); start = ''; }
     // Kein Vordruck am Wohnort: Blatt zum Abschreiben, nie die Datei eines anderen Landes
     zugriffe.length = 0; H.wohnt('24103', 'Kiel'); const p = await seite(); const k = H.kopie(f.a); k.personen[0].plz = '24103'; k.personen[0].ort = 'Kiel'; await bis(p, { a: k, privat: f.privat }, 'wohngeld'); ck('Schleswig-Holstein: kein fremder Vordruck, sondern Blatt zum Abschreiben', /Blatt zum Abschreiben/.test(await p.locator('#aw .aw-weiter').last().textContent()) && !zugriffe.length); await p.context().close();
   }
