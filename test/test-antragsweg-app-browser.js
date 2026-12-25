@@ -160,16 +160,17 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
 
   // ===== Weitergabe =====
   d = await daten('Fall A');
-  check('Schlüssel stehen in Vorgaenge.DATEN, aber nicht in Weitergabe.FELDER', ['lotse.akte', 'lotse.akte-privat'].every((k) => V.DATEN.includes(k) && !W.FELDER.includes(k)));
-  const teile = W.vorgangTeile(d), alles = Object.fromEntries(teile.map((x) => [x.id, true]));
-  check('Weitergabe: kein Haken und kein Inhalt aus Akte oder Konto', !/akte/.test(JSON.stringify(teile.map((x) => x.id))) && !/DE89|86095742719|Musterkasse|lotse\.akte/.test(JSON.stringify(W.vorgangBauen({ daten: d, wahl: alles, name: 'Fall A', von: 'be', l: 'de' }) || {})), teile.map((x) => x.id));
-  check('Weitergabe/Klient bekommt die Schlüssel von der App gar nicht erst', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); return !Object.keys(o).some((k) => /akte/.test(k)) && !!o['lotse.state']; }));
+  check('Schlüssel stehen in Vorgaenge.DATEN, Konto und Nummern nicht in Weitergabe.FELDER', ['lotse.akte', 'lotse.akte-privat'].every((k) => V.DATEN.includes(k)) && !W.FELDER.includes('lotse.akte-privat'));
+  const teile = W.vorgangTeile(d), alles = Object.fromEntries(teile.map((x) => [x.id, true])), wgMeta = { name: 'Fall A', datum: '2026-12-25' };
+  check('Weitergabe: „Angaben für Anträge“ hat einen Haken, ohne ihn geht nichts aus der Akte mit', teile.some((x) => x.id === 'akte') && !/lotse\.akte/.test(JSON.stringify(W.vorgangBauen(d, {}, wgMeta))), teile.map((x) => x.id));
+  check('Weitergabe mit allen Haken: Akte dabei, Konto und Nummern nie', (() => { const x = JSON.stringify(W.vorgangBauen(d, alles, wgMeta)); return /"lotse\.akte"/.test(x) && !/DE89|86095742719|Musterkasse|lotse\.akte-privat/.test(x); })());
+  check('Konto und Nummern bekommt die Weitergabe von der App gar nicht erst', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); return !!o['lotse.akte'] && !o['lotse.akte-privat'] && !!o['lotse.state']; }));
   check('Vorgang mit Akte gilt nicht als leer', W.vorgangLeer({ 'lotse.akte': d['lotse.akte'] }) === false && W.vorgangLeer({ 'lotse.akte-privat': d['lotse.akte-privat'] }) === false);
 
   // Kasten „An meine Beratungsstelle geben“ sagt es; Löschfrage nennt Antrag und Nummern
   await p.evaluate(() => window.__solo.unterseite('ordner', '')); await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="ordner"]').click(); const k = document.getElementById('kwAus'); k.open = true; });
-  await p.waitForSelector('#kwAus .kw-ohne-antrag', { state: 'attached', timeout: 8000 }).catch(() => {});
-  check('Weitergabe-Kasten: Der ausgefüllte Antrag geht nicht mit', /geht nicht mit|gehen nicht mit/.test(await p.evaluate(() => (document.querySelector('#kwAus .kw-ohne-antrag') || {}).textContent || '')));
+  await p.waitForSelector('#kwAusT-akte', { state: 'attached', timeout: 8000 }).catch(() => {});
+  check('Weitergabe-Kasten: Haken „Angaben für Anträge“, nicht vorgewählt', await p.evaluate(() => { const c = document.getElementById('kwAusT-akte'); return !!c && !c.checked; }));
   check('Löschfrage nennt Antrag, Konto und Nummern', /Antrag ausfüllen lassen“ mit Konto, Steuer-ID/.test(await p.evaluate(() => window.__solo.loeschWas())));
 
   // ===== Meine Anträge, Neuladen =====

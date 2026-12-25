@@ -16,7 +16,7 @@ const Vorgaenge = (function () {
   // lotse.pruefung: Eingaben aus „Brief prüfen“: Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag, Pflege-Gutachten, Nebenkosten (erweiterungen/vorschau.js pruefStand; Entscheidung
   // David 20.12.2026, F7), ohne Brieftext und ohne Schreiben; weitergegeben nur mit eigenem Haken und als Auszug (src/weitergabe.js pruefungAuszug). Test [pruefung-fall]
   // lotse.akte: Haushaltsakte für „Antrag ausfüllen lassen“ (src/akte.js); lotse.akte-privat: Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht (eigener
-  // Schlüssel). Beide werden nie weitergegeben (src/weitergabe.js FELDER, src/app.js kwTeilSichtbar). Test [antragsweg-app]
+  // Schlüssel). Weitergabe: lotse.akte nur mit eigenem Haken und als Auszug (src/akte-auszug.js, Test [wg-akte]), lotse.akte-privat nie (Test [antragsweg-app])
   // lotse.herkunft: Hinweis zu einem Vorgang von Ratsuchenden (Sprache, Stellen mit fremder Schrift; src/weitergabe.js), wird nie weitergegeben
   // lotse.klient-blatt: Blatt, das die Beratung per QR-Code/SoLo-Datei weitergegeben hat (src/weitergabe.js), nur Daten, kein HTML
   var ITER = K.ITER; // PBKDF2-HMAC-SHA-256, 600 000 Durchläufe (src/krypto.js)

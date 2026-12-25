@@ -254,8 +254,10 @@ var Klient = (function () {
     }
     if (cbW) {
       cbW.parentNode.classList.add('kw-teil-unter'); var hw = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltT')); hw.id = idVor + 'AW'; cbW.parentNode.insertAdjacentElement('afterend', hw); cbW.setAttribute('aria-describedby', hw.id);
-      if (W().aufenthaltImCheck(daten)) { var hc = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltCheck')); hc.id = idVor + 'AC'; hw.insertAdjacentElement('afterend', hc); }
+      if (cbC && W().aufenthaltImCheck(daten)) { var hc = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltCheck')); hc.id = idVor + 'AC'; hw.insertAdjacentElement('afterend', hc); }
     }
+    // Kurzer Satz direkt am Check: Der Aufenthalt geht mit dem Check immer mit, sonst rechnete die Beratung falsch
+    if (cbC && W().aufenthaltImCheck(daten)) { var hs = el('p', 'small kw-teil-akte', t('kw.teil.aufenthaltHier')); hs.id = idVor + 'AS'; cbC.parentNode.insertAdjacentElement('afterend', hs); cbC.setAttribute('aria-describedby', hs.id); }
     function pKoppeln(id) {
       if (cbA) {
         if (id === 'p' && cbP && !cbP.checked) { cbA.checked = false; wahlObj.akte = false; }

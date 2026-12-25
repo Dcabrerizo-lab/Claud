@@ -181,5 +181,18 @@
   "kw.imp.rsAus": "SoLo files cannot be opened in this view. Please open the file again later.",
   "kw.teil.pruefung": "Entries from “Check a letter” (decision, care report, service charges)",
   "kw.ft.pruefung": "Entries from “Check a letter” ({n})",
-  "kw.teil.pruefungT": "“Name and address” and “Details and form entries” belong to this. Both are then sent too. Letters for another person are not sent."
+  "kw.teil.pruefungT": "“Name and address” and “Details and form entries” belong to this. Both are then sent too. Letters for another person are not sent.",
+  "kw.teil.akte": "Details for applications",
+  "kw.teil.akteT": "For example names, date and place of birth, nationality, income, rent and health of everyone. Bank account, tax ID and insurance numbers are never included.",
+  "kw.teil.akteThemen": "Topics: {themen}.",
+  "kw.th.person": "People ({n})",
+  "kw.th.geld": "Work and money",
+  "kw.th.wohnen": "Housing",
+  "kw.th.gesundheit": "Health",
+  "kw.teil.aufenthalt": "Also details about your residence status",
+  "kw.teil.aufenthaltT": "Without this tick they are left out. On opening, it only says: One detail was left out.",
+  "kw.teil.aufenthaltCheck": "Your residence status is also in “Details and form entries”. If it should not be sent, untick that box.",
+  "kw.imp.weggelassen": "At least one detail was left out of the details for applications. Ask if you need it.",
+  "kw.ft.akte": "Details for applications ({n})",
+  "kw.teil.aufenthaltHier": "Your residence status is included here."
 }

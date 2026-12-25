@@ -50,6 +50,5 @@
   "ant.wid.vorbei": "According to this calculation, {datum} was the last day to challenge the decision (Bescheid). If the letter arrived later or the decision does not explain how you can challenge it (Rechtsbehelfsbelehrung), the deadline may still be running. An advice centre can check this – and also whether the decision can still be changed.",
   "ant.ausfuellen": "Have the application filled in",
   "ant.nurDe": "The forms are in German. For now, these pages are too.",
-  "ant.nichtMit": "The filled-in application, bank account and ID numbers are not included. Bring the printed forms instead.",
   "ant.teil": "details from “Have the application filled in” with bank account, tax ID and pension insurance number"
 }

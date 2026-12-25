@@ -181,5 +181,18 @@
   "kw.imp.rsAus": "In dieser Ansicht geht das Öffnen von SoLo-Dateien nicht. Bitte die Datei später noch einmal öffnen.",
   "kw.teil.pruefung": "=",
   "kw.ft.pruefung": "=",
-  "kw.teil.pruefungT": "Dafür braucht es auch Name, Adresse und die Angaben aus dem Check. Sie gehen dann mit. Briefe von einer anderen Person gehen nicht mit."
+  "kw.teil.pruefungT": "Dafür braucht es auch Name, Adresse und die Angaben aus dem Check. Sie gehen dann mit. Briefe von einer anderen Person gehen nicht mit.",
+  "kw.teil.akte": "=",
+  "kw.teil.akteT": "Zum Beispiel: Namen, Geburtsdatum, Geburtsort, Staatsangehörigkeit, Einkommen, Miete und Gesundheit von allen Personen. Nie dabei: Kontonummer, Steuer-ID und Nummern von Versicherungen.",
+  "kw.teil.akteThemen": "=",
+  "kw.th.person": "=",
+  "kw.th.geld": "=",
+  "kw.th.wohnen": "=",
+  "kw.th.gesundheit": "=",
+  "kw.teil.aufenthalt": "=",
+  "kw.teil.aufenthaltT": "Ohne diesen Haken fehlen diese Angaben. Dann steht dort nur: Eine Angabe fehlt.",
+  "kw.teil.aufenthaltCheck": "Dein Aufenthalt steht auch hier: „Angaben und Formular-Eingaben“. Soll das nicht mitgehen? Dann nimm dort den Haken weg.",
+  "kw.imp.weggelassen": "Bei den Angaben für Anträge fehlt mindestens eine Angabe. Frag nach, wenn du sie brauchst.",
+  "kw.ft.akte": "=",
+  "kw.teil.aufenthaltHier": "="
 }

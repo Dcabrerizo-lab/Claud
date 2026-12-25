@@ -181,5 +181,18 @@
   "kw.imp.rsAus": "Bu görünümde SoLo dosyası açılamaz. Lütfen dosyayı daha sonra yeniden açın.",
   "kw.teil.pruefung": "“Mektup kontrol” girişleri (karar yazısı, bakım raporu, yan giderler)",
   "kw.ft.pruefung": "“Mektup kontrol” girişleri ({n})",
-  "kw.teil.pruefungT": "“Ad ve adres” ile “Bilgiler ve form girişleri” buna dahildir. İkisi de birlikte gönderilir. Başka bir kişiye ait mektuplar gönderilmez."
+  "kw.teil.pruefungT": "“Ad ve adres” ile “Bilgiler ve form girişleri” buna dahildir. İkisi de birlikte gönderilir. Başka bir kişiye ait mektuplar gönderilmez.",
+  "kw.teil.akte": "Başvurular için bilgiler",
+  "kw.teil.akteT": "Örneğin herkesin adı, doğum tarihi, doğum yeri, vatandaşlığı, geliri, kirası ve sağlığı. Hesap numarası, vergi kimlik numarası ve sigorta numaraları asla gönderilmez.",
+  "kw.teil.akteThemen": "Konular: {themen}.",
+  "kw.th.person": "Kişiler ({n})",
+  "kw.th.geld": "İş ve para",
+  "kw.th.wohnen": "Konut",
+  "kw.th.gesundheit": "Sağlık",
+  "kw.teil.aufenthalt": "Oturum durumu bilgileri de",
+  "kw.teil.aufenthaltT": "Bu işaret olmadan bunlar gönderilmez. Açılınca yalnızca şu yazar: Bir bilgi çıkarıldı.",
+  "kw.teil.aufenthaltCheck": "Oturum durumun “Bilgiler ve form girişleri” içinde de var. Gönderilmesini istemiyorsan oradaki işareti kaldır.",
+  "kw.imp.weggelassen": "Başvuru bilgilerinden en az bir bilgi çıkarıldı. Gerekirse sor.",
+  "kw.ft.akte": "Başvurular için bilgiler ({n})",
+  "kw.teil.aufenthaltHier": "Oturum durumun da bunun içinde."
 }

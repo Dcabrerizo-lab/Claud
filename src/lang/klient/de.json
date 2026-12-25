@@ -181,5 +181,18 @@
   "kw.imp.rsAus": "In dieser Ansicht lässt sich keine SoLo-Datei öffnen. Bitte die Datei später noch einmal öffnen.",
   "kw.teil.pruefung": "Eingaben aus „Brief prüfen“ (Bescheid, Pflege-Gutachten, Nebenkosten)",
   "kw.ft.pruefung": "Eingaben aus „Brief prüfen“ ({n})",
-  "kw.teil.pruefungT": "Dazu gehören „Name und Anschrift“ und „Angaben und Formular-Eingaben“. Beides geht dann mit. Briefe einer anderen Person gehen nicht mit."
+  "kw.teil.pruefungT": "Dazu gehören „Name und Anschrift“ und „Angaben und Formular-Eingaben“. Beides geht dann mit. Briefe einer anderen Person gehen nicht mit.",
+  "kw.teil.akte": "Angaben für Anträge",
+  "kw.teil.akteT": "Zum Beispiel Namen, Geburtsdatum, Geburtsort, Staatsangehörigkeit, Einkommen, Miete und Gesundheit aller Personen. Kontonummer, Steuer-ID und Versicherungsnummern gehen nie mit.",
+  "kw.teil.akteThemen": "Themen: {themen}.",
+  "kw.th.person": "Personen ({n})",
+  "kw.th.geld": "Arbeit und Geld",
+  "kw.th.wohnen": "Wohnen",
+  "kw.th.gesundheit": "Gesundheit",
+  "kw.teil.aufenthalt": "Auch Angaben zum Aufenthalt",
+  "kw.teil.aufenthaltT": "Ohne diesen Haken fehlen sie. Beim Öffnen steht dann nur: Eine Angabe wurde weggelassen.",
+  "kw.teil.aufenthaltCheck": "Dein Aufenthalt steht auch hier: „Angaben und Formular-Eingaben“. Soll er nicht mitgehen, nimm dort den Haken weg.",
+  "kw.imp.weggelassen": "Bei den Angaben für Anträge wurde mindestens eine Angabe weggelassen. Frag bei Bedarf nach.",
+  "kw.ft.akte": "Angaben für Anträge ({n})",
+  "kw.teil.aufenthaltHier": "Darin steht auch dein Aufenthalt."
 }

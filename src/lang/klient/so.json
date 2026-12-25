@@ -181,5 +181,18 @@
   "kw.imp.rsAus": "Muuqaalkan laguma furi karo fayl SoLo. Fadlan faylka mar kale fur goor dambe.",
   "kw.teil.pruefung": "Xogta “Hubi warqad” (go’aan, warbixinta daryeelka, kharashyada dheeraadka ah)",
   "kw.ft.pruefung": "Xogta “Hubi warqad” ({n})",
-  "kw.teil.pruefungT": "Waxaa ku jira “Magac iyo cinwaan” iyo “Xogta iyo xogta foomamka”. Labaduba way raacayaan. Warqadaha qof kale lama diro."
+  "kw.teil.pruefungT": "Waxaa ku jira “Magac iyo cinwaan” iyo “Xogta iyo xogta foomamka”. Labaduba way raacayaan. Warqadaha qof kale lama diro.",
+  "kw.teil.akte": "Xogta codsiyada",
+  "kw.teil.akteT": "Tusaale ahaan magacyada, taariikhda iyo goobta dhalashada, jinsiyadda, dakhliga, kirada iyo caafimaadka dadka oo dhan. Lambarka akoonka, lambarka canshuurta iyo lambarrada caymiska marna lama diro.",
+  "kw.teil.akteThemen": "Mawduucyada: {themen}.",
+  "kw.th.person": "Dadka ({n})",
+  "kw.th.geld": "Shaqo iyo lacag",
+  "kw.th.wohnen": "Guri",
+  "kw.th.gesundheit": "Caafimaad",
+  "kw.teil.aufenthalt": "Sidoo kale xogta degganaanshaha",
+  "kw.teil.aufenthaltT": "Calaamaddan la'aanteed lama dirayo. Marka la furo waxaa keliya oo qoran: hal xog ayaa laga tagay.",
+  "kw.teil.aufenthaltCheck": "Xaaladda degganaanshahaagu waxay sidoo kale ku jirtaa “Xogta iyo xogta foomamka”. Haddii aan la dirin, calaamadda halkaas ka saar.",
+  "kw.imp.weggelassen": "Ugu yaraan hal xog ayaa laga tagay xogta codsiyada. Weydii haddii loo baahdo.",
+  "kw.ft.akte": "Xogta codsiyada ({n})",
+  "kw.teil.aufenthaltHier": "Halkan waxaa sidoo kale ku jira xaaladda degganaanshahaaga."
 }

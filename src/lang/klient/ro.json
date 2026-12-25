@@ -181,5 +181,18 @@
   "kw.imp.rsAus": "În această vizualizare nu se poate deschide un fișier SoLo. Te rugăm să deschizi fișierul din nou mai târziu.",
   "kw.teil.pruefung": "Datele din „Verifică o scrisoare” (decizie, raport de îngrijire, cheltuieli de întreținere)",
   "kw.ft.pruefung": "Datele din „Verifică o scrisoare” ({n})",
-  "kw.teil.pruefungT": "De acestea țin „Nume și adresă” și „Date și completări din formulare”. Se trimit și ele. Scrisorile altei persoane nu se trimit."
+  "kw.teil.pruefungT": "De acestea țin „Nume și adresă” și „Date și completări din formulare”. Se trimit și ele. Scrisorile altei persoane nu se trimit.",
+  "kw.teil.akte": "Date pentru cereri",
+  "kw.teil.akteT": "De exemplu nume, data și locul nașterii, cetățenie, venit, chirie și sănătate pentru toate persoanele. Numărul de cont, codul fiscal și numerele de asigurare nu se trimit niciodată.",
+  "kw.teil.akteThemen": "Teme: {themen}.",
+  "kw.th.person": "Persoane ({n})",
+  "kw.th.geld": "Muncă și bani",
+  "kw.th.wohnen": "Locuință",
+  "kw.th.gesundheit": "Sănătate",
+  "kw.teil.aufenthalt": "Și date despre ședere",
+  "kw.teil.aufenthaltT": "Fără această bifă, ele lipsesc. La deschidere apare doar: o informație a fost omisă.",
+  "kw.teil.aufenthaltCheck": "Situația șederii tale apare și în „Date și completări din formulare”. Dacă nu vrei să fie trimisă, debifează acolo.",
+  "kw.imp.weggelassen": "Din datele pentru cereri lipsește cel puțin o informație. Întreabă dacă ai nevoie.",
+  "kw.ft.akte": "Date pentru cereri ({n})",
+  "kw.teil.aufenthaltHier": "Aici apare și situația șederii tale."
 }

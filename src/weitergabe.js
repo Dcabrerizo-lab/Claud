@@ -32,6 +32,7 @@ var Weitergabe = (function () {
   var FV = 4; // Formatversion des Inhalts (siehe oben). 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung; 4 (25.12.2026): lotse.akte (Angaben für Anträge)
   // Krypto-Bausteine aus src/krypto.js (in der App davor eingebunden, in Node per require); Parameter dort, unverändert
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
+  /* global AkteAuszug */
   var AZ = typeof AkteAuszug !== 'undefined' ? AkteAuszug : require('./akte-auszug.js');
   var ITER = K.ITER, SALZ = K.SALZ, IV = K.IV;
   var MAX_INHALT = 512 * 1024; // entpackter Inhalt (JSON) höchstens 512 KB
@@ -457,6 +458,7 @@ var Weitergabe = (function () {
       if (id === 'p') { var st = jsonOder(daten['lotse.state']); if (st && !pLeer(st.p)) out.push({ id: 'p', ok: true }); return; }
       if (id === 'aufenthalt') { if (!out.some(function (x) { return x.id === 'akte' && x.ok; })) return; var ak = jsonOder(daten['lotse.akte']); if (AZ.hatAufenthalt(ak)) out.push({ id: id, ok: true }); return; } // zweiter Haken zu „Angaben für Anträge“
       var k = 'lotse.' + id, v = daten[k];
+      if (id === 'antraege' || id === 'haken') v = ohneAsyl(id, v);
       if (typeof v !== 'string' || !v || v === '{}' || v === 'null') return;
       var j = jsonOder(v);
       if (id === 'fristliste' && !(j && Array.isArray(j.e) && j.e.length)) return;
@@ -476,6 +478,8 @@ var Weitergabe = (function () {
     });
     return out;
   }
+  // Sagt auch der Check etwas über den Aufenthalt? Er geht dort immer mit: Ohne ihn rechnete die Beratung falsch. Der Satz steht am Check und am zweiten Haken
+  function aufenthaltImCheck(daten) { var j = jsonOder((daten || {})['lotse.state']), s = (j && j.s) || {}; return !!s.aufenthalt || Object.keys(s).some(function (k) { return s[k] === 'asylblg'; }) || !!(Array.isArray(s.einkommen) && s.einkommen.some(function (e) { return e && e.art === 'asylblg'; })); }
   var STATE_GRUND = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0 };
   function stateBefuellt(j) {
     if (!istObj(j) || !istObj(j.s)) return false;
@@ -506,6 +510,8 @@ var Weitergabe = (function () {
   function teilAn(id, wahl) { return /^(pruefung|akte|aufenthalt)$/.test(id) ? !!wahl && wahl[id] === true : !wahl || wahl[id] !== false; }
   // Text der Akte → Auszug als Text; null: nicht lesbar
   function akteAuszug(v, mitAufenthalt) { var j = jsonOder(v); return istObj(j) && Array.isArray(j.personen) ? JSON.stringify(AZ.auszug(j, mitAufenthalt)) : null; }
+  // „Meine Anträge“ und Laufzettel: Ein Eintrag zu Asylbewerberleistungen verrät den Aufenthalt und geht nur mit dem Aufenthalts-Haken mit (Prüferfund G3, 25.12.2026). null: nichts übrig. Test [wg-asyl]
+  function ohneAsyl(id, v) { var j = jsonOder(v), o = id === 'antraege' ? j && j.a : j; if (!istObj(o)) return v; var k = Object.keys(o), w = k.filter(function (x) { return /asyl/i.test(x); }); if (!w.length) return v; if (w.length === k.length) return null; w.forEach(function (x) { delete o[x]; }); return JSON.stringify(j); }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
   // Weitergabe an ältere Fassungen (Nachprüfung Fable PR #377, Entscheidung „sicherer Weg“): Fristen mit den neuen Arten (Einspruch, Klage gegen die
@@ -552,6 +558,7 @@ var Weitergabe = (function () {
       if (id === 'akte') v = akteAuszug(v, an('aufenthalt')); // enthält Namen und Geburtsdaten: ohne „Name und Anschrift“ geht sie nicht mit (pAb oben)
       if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
       if (id === 'fristliste') v = fristenRueckfall(v);
+      if ((id === 'antraege' || id === 'haken') && !(an('akte') && an('aufenthalt') && !pAb)) v = ohneAsyl(id, v);
       if (id === 'pruefung') v = pruefungAuszug(v, alle.some(function (x) { return x.id === 'pflegecheck'; }) && !an('pflegecheck'));
       if (!v) return;
       d[k] = v; n++;
@@ -965,7 +972,7 @@ var Weitergabe = (function () {
     return start0.then(inboxAufraeumen, inboxAufraeumen);
   }
 
-  return { importModus: importModus, herkunftHinweis: herkunftHinweis, vorgangTeile: vorgangTeile, vorgangLeer: vorgangLeer, stateBefuellt: stateBefuellt, vorgangBauen: vorgangBauen, teilAn: teilAn, pruefungAuszug: pruefungAuszug, qrPasst: qrPasst,
+  return { importModus: importModus, herkunftHinweis: herkunftHinweis, vorgangTeile: vorgangTeile, aufenthaltImCheck: aufenthaltImCheck, vorgangLeer: vorgangLeer, stateBefuellt: stateBefuellt, vorgangBauen: vorgangBauen, teilAn: teilAn, pruefungAuszug: pruefungAuszug, qrPasst: qrPasst,
     schreibenOk: schreibenOk, SCHREIBEN_ARTEN: SCHREIBEN_ARTEN, fremdStellen: fremdStellen, fremdText: fremdText, ohneRichtung: ohneRichtung, TEIL_IDS: TEIL_IDS, LANGS: LANGS, MAX_LISTE: MAX_LISTE,
     importInit: importInit, importStart: start, importLeeren: importLeeren, ausBild: ausBild, ausDateiEin: ausDateiEin, importSpeichern: speichernImport, scanMoeglich: scanMoeglich,
     nativInit: nativInit, nativOeffnen: nativOeffnen, nativErlaubt: nativErlaubt, nativKopie: nativKopie,

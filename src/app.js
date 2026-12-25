@@ -6613,7 +6613,7 @@
       erlaubt: function (id) { return (id !== 'e-fach' || fachFrei()) && (id !== 'o-ausfuellen' || !!window.AntragswegApp) &&(!sucheErlaubt || sucheErlaubt(id)); } }); // „Für Fachkräfte“ nur mit gültiger Profi-Lizenz
     Suche.sprache();
   }
-  // Für Weitergabe und Klient: gespeicherte Eingaben des geöffneten Vorgangs, ohne Haushaltsakte, Konto und Nummern (kwTeilSichtbar)
+  // Für Weitergabe und Klient: gespeicherte Eingaben des geöffneten Vorgangs, ohne Konto und Nummern (kwTeilSichtbar)
   function vorgangDatenGeben(nurLesen) { // nurLesen: zum Anzeigen (Mein Ordner), nichts schreiben; vor dem Weitergeben erst speichern
     var o = {}; if (!tresor || !tresor.bereit()) return o;
     if (!nurLesen) flush(); var a = tresor.aktiv(); if (!a) return o;
@@ -6784,7 +6784,8 @@
   function kwTeilSichtbar(k) {
     if (VAR_PFLEGE && (VAR_IMPORT_AUS || []).indexOf(k) >= 0) return false; // kann vor der Festlegung von VAR_IMPORT_AUS laufen (Mein Ordner beim Start)
     if (umfangDatenSchluessel().indexOf(k) >= 0) return false;
-    if (/^lotse\.akte/.test(k)) return false; // Haushaltsakte, Konto und Nummern gehen nie mit (auch nicht in FELDER, src/weitergabe.js). Test [antragsweg-app]
+    if (k === 'lotse.akte') return !VAR_PFLEGE && !!window.AntragswegApp; // „Angaben für Anträge“: nur mit eigenem Haken und als Auszug (src/akte-auszug.js). Test [wg-akte]
+    if (/^lotse\.akte/.test(k)) return false; // Konto und Nummern (lotse.akte-privat) und nicht lesbare Stände gehen nie mit (auch nicht in FELDER, src/weitergabe.js). Test [antragsweg-app]
     if (k === 'lotse.fristliste') return ordnerTeil('fristen');
     if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
     return true;

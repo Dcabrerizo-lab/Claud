@@ -8,7 +8,7 @@
 var AkteAuszug = (function () {
   'use strict';
   var AUF_FELD = /asyl|aufenthalt|duldung|gestattung|einreise|kostenzusage|dritterzahlt|aussiedler|^seit15$|^asl$/i;
-  var AUF_WERT = /asyl|duldung|geduldet|gestattung|aufenthalts(erlaubnis|titel|status|recht)|niederlassungserlaubnis|ausl(ä|ae)nder(beh|amt)|abschieb|fiktionsbesch|ankunftsnachweis|fl(ü|ue)chtling|aussiedler|\bbamf\b/i;
+  var AUF_WERT = /asyl|duldung|geduldet|gestattung|aufenthalts(erlaubnis|titel|status|recht)|niederlassungserlaubnis|ausl(ä|ae)nder(beh|amt)|abschieb|fiktionsbesch|ankunftsnachweis|fl(ü|ue)chtling|aussiedler|bleiberecht|grenz(ü|ue)bertritt|ausweisersatz|25\s*\(?(abs(atz|\.)?\s*)?[45]\)?\s*aufenth|§\s*2[2-5]\s*(abs|a\b)|\bbamf\b/i;
   var NR_FELD = /iban|^bic$|^konto(nr|nummer)$|steuer(id|nr|nummer)|^(steuer|rv|az)$|vnr|nummer|aktenzeichen|kundennr|kassenr|bgnr|amtaz|bvaz|vtaz/i, NR_NICHT = /hausnummer|telefonnummer/i;
   // IBAN, Rentenversicherungsnummer, Krankenversichertennummer, Steuer-ID (11 Ziffern, nie mit 0 vorn; mit + davor ist es ein Telefon)
   var NR_WERT = [/\b[A-Z]{2}\d{2}(\s?[A-Z0-9]{4}){3,7}(\s?[A-Z0-9]{1,3})?\b/i, /\b\d{2}\s?\d{6}\s?[A-Z]\s?\d{3}\b/i, /\b[A-Z]\s?\d{9}\b/i, /(^|[^+\d])[1-9]\d(\s?\d{3}){3}(?!\d)/];

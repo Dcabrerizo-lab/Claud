@@ -181,5 +181,18 @@
   "kw.imp.rsAus": "W tym widoku nie można otworzyć pliku SoLo. Proszę otworzyć plik ponownie później.",
   "kw.teil.pruefung": "Wpisy z „Sprawdź pismo” (decyzja, opinia o potrzebie opieki, koszty dodatkowe)",
   "kw.ft.pruefung": "Wpisy z „Sprawdź pismo” ({n})",
-  "kw.teil.pruefungT": "Należą do tego „Imię i adres” oraz „Dane i wpisy w formularzach”. Jedno i drugie też zostanie przekazane. Pisma innej osoby nie są przekazywane."
+  "kw.teil.pruefungT": "Należą do tego „Imię i adres” oraz „Dane i wpisy w formularzach”. Jedno i drugie też zostanie przekazane. Pisma innej osoby nie są przekazywane.",
+  "kw.teil.akte": "Dane do wniosków",
+  "kw.teil.akteT": "Na przykład imiona, data i miejsce urodzenia, obywatelstwo, dochód, czynsz i zdrowie wszystkich osób. Numer konta, numer podatkowy i numery ubezpieczeń nigdy nie są przekazywane.",
+  "kw.teil.akteThemen": "Tematy: {themen}.",
+  "kw.th.person": "Osoby ({n})",
+  "kw.th.geld": "Praca i pieniądze",
+  "kw.th.wohnen": "Mieszkanie",
+  "kw.th.gesundheit": "Zdrowie",
+  "kw.teil.aufenthalt": "Także dane o pobycie",
+  "kw.teil.aufenthaltT": "Bez tego zaznaczenia ich nie będzie. Po otwarciu widać tylko: jedna informacja została pominięta.",
+  "kw.teil.aufenthaltCheck": "Twój status pobytu jest też w „Dane i wpisy w formularzach”. Jeśli nie ma być przekazany, odznacz to pole.",
+  "kw.imp.weggelassen": "W danych do wniosków pominięto co najmniej jedną informację. W razie potrzeby zapytaj.",
+  "kw.ft.akte": "Dane do wniosków ({n})",
+  "kw.teil.aufenthaltHier": "Jest tu też twój status pobytu."
 }
