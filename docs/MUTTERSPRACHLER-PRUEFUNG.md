@@ -162,6 +162,31 @@ Von Claude übersetzt, ohne Muttersprachler. Dari ist aus dem fertigen Persisch 
 | ar | verschobener Zeitraum (Elterngeld 6.c) | الفترة المنقولة | Klar, dass eine frühere Zeit gemeint ist? |
 | fa-AF | alles | aus Persisch abgeleitet | Zuerst lesen: Rente (معاش تقاعد), Pension (معاش تقاعد مأموران دولت), Beruf (مسلک), Behördenwörter. Klingt ein Satz noch nach Iran-Persisch? |
 
+### Dari: Vier-Augen-Prüfung der Risikosätze (25.12.2026)
+
+Kennung = Kennung aus `node tools/antrag-risiko.js --vergleich fa-AF`. Rund 300 Texte berichtigt (Iran-Wörter und Sinnfehler). Ein Muttersprachler hat sie noch nicht gelesen. Offene Wortfragen:
+
+| Deutsch | Dari in der App | Frage |
+|---|---|---|
+| Gewerbe | کاروبار | Oder تشبث? |
+| Schulden / Darlehen | قرض / قرضه | Ist der Unterschied klar? |
+| Jemand schuldet dir Geld | از کسی پول طلب دارید | Verständlich, oder besser mit قرض? |
+| Verein | کلب | Auch für Musik- oder Kulturvereine? |
+| Mittagessen | نان چاشت | Üblich für Kita und Schule? |
+| Zwillinge | دوگانگی | Richtige Form? |
+| Urenkel | کواسه | Üblich? |
+| Tagesmutter, Tagespflege | مراقب روزانه طفل | Verständlich? |
+| Freizeiten (Gruppenreisen) | سفرهای تفریحی گروهی | Verständlich? اردو heißt in Afghanistan Armee. |
+| Kinder ab 18 | فرزندان (sonst اطفال) | Klingt das natürlich? |
+| Stelle / Beruf | وظیفه / مسلک | Richtig getrennt? |
+| Lohn / Rente | معاش / معاش تقاعد | Wird beides nie verwechselt? |
+| Personalausweis | کارت هویت | Klar, dass nicht die Tazkira gemeint ist? |
+| Vollmacht | وکالت‌خط | Üblich? |
+| Heizung, Warmwassergerät | گرمایش, آبگرمکن | Klingt nach Iran. Besseres Wort? |
+| Erdgeschoss | طبقه همکف | Oder منزل اول? |
+| Kryptowährung | رمزارز | Oder کریپتو? |
+| Psychotherapie, Diabetes | روان‌درمانی, دیابت | Verständlich? |
+
 ## Antragsweg: Persisch, Paschtu, Somali (`src/lang/antragsweg/fa.json`, `ps.json`, `so.json`; Schlüssel = deutscher Text, 25.12.2026)
 
 Von Claude übersetzt, ohne Muttersprachler. Persisch und Paschtu höflich (شما / تاسو), Somali mit Du.
