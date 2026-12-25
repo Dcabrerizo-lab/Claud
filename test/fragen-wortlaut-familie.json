@@ -39,7 +39,7 @@
   },
   "auslandGeld": {
    "zeile": "KG 1 AnK Punkt 6",
-   "meint": "besteht oder bestand Anspruch, letzte 5 Jahre, kindbezogene Geldleistung aus dem Ausland oder zwischen-/überstaatlich"
+   "meint": "besteht oder bestand Anspruch, letzte 5 Jahre, kindbezogene Geldleistung aus dem Ausland oder zwischen-/überstaatlich; Leistung einer Stelle, nicht Unterhalt"
   },
   "arbeitAusland": {
    "zeile": "KG 1 AnK Punkt 7 a",
@@ -56,6 +56,14 @@
   "familienstandSeit": {
    "zeile": "KG 1 Punkt 1, Familienstand",
    "meint": "seit wann; bei allem außer ledig"
+  },
+  "kind": {
+   "zeile": "KG 1 Punkt 5, 6 und Anlage Kind",
+   "meint": "alle eigenen Kinder, auch außerhalb des Haushalts"
+  },
+  "wohnland": {
+   "zeile": "Anschrift",
+   "meint": "Staat, wenn nicht Deutschland"
   }
  },
  "kinderzuschlag": {
@@ -198,6 +206,14 @@
   "familienstandSeit": {
    "zeile": "KiZ 1 Punkt 1, Familienstand",
    "meint": "seit wann; bei allem außer ledig"
+  },
+  "wohnland": {
+   "zeile": "Anschrift",
+   "meint": "Staat, wenn nicht Deutschland"
+  },
+  "umgezogen": {
+   "zeile": "kein Feld",
+   "meint": "gelten die Antworten zur Wohnung noch für diese Anschrift"
   }
  },
  "elterngeld": {
@@ -388,6 +404,10 @@
   "urlaubZeit": {
    "zeile": "12.d",
    "meint": "Tage, Zeitraum, Wochenstunden vor der Geburt"
+  },
+  "familienstand": {
+   "zeile": "2.b",
+   "meint": "Familienstand beider Eltern"
   }
  }
 }
