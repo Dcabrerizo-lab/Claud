@@ -7,13 +7,13 @@
 //          | 'hinweis' (der Check fragt danach anders; im Check steht nichts dazu oder erkennbar etwas anderes). 'unklar' und 'hinweis' trägt nur die Person selbst im Check ein
 //     vorgewaehlt: Haken schon gesetzt; nur bei 'leer' und nur, wenn die Akte dasselbe meint. Sonst steht in hinweis die Frage, die vorher zu klären ist (Klasse 10, 13. Woche, Strom)
 //     nurMit: zeigt sich nur, wenn auch dieses Feld übernommen wird (zweites Einkommen und Geburtsjahr hängen an der Zahl der Erwachsenen)
-//     o (freiwillig): { begonnen: false = der Check ist noch leer, beantwortet: [Felder, die im Check ausdrücklich beantwortet sind], offen: [Felder, deren Frage noch offen ist], entschieden (Merker) }
+//     o (freiwillig): { begonnen: false = der Check ist noch leer, beantwortet: [Felder, die im Check ausdrücklich beantwortet sind], offen: [Felder, deren Frage noch offen ist], entschieden (Merker), alle: true = Arbeit ja/nein auch neben einem Unterschied beim Einkommen nennen }
 //   anwenden(check, liste, antworten)    → { check (neue Kopie), uebernommen: [feld], offen: [Eintrag], nachfragen, plzNeu }
 //     NICHTS wird still eingetragen (Entscheidung Leitung 25.12.2026): nur, was mit antworten[feld] === 'akte' bestätigt ist.
 //     nachfragen: ['miete'] = Wohnart hat gewechselt oder ist Eigentum ohne Kosten: im Check eintragen; ['babMehr'] = du bist in Ausbildung oder Studium: Ausbildung im Betrieb? bei den Eltern?
 //     plzNeu: Postleitzahl geändert → Ort und Mietenstufe neu bestimmen (macht die App), dann neu rechnen
 //   inAkte(akte, eintrag, check, tag)    → Gegenrichtung bei 'widerspruch': der Wert aus dem Check stimmt. { akte: geänderte Kopie } nur, wenn der Check genau dieselbe Angabe hat (Miete als ein Betrag, eine Einnahme, Wohnart,
-//     warmes Wasser) und danach wirklich kein Unterschied mehr da ist; sonst { frage: { ids: [Kennungen der Frage im Antrag], person: Nummer oder null, seite: Seite im Jobcenter-Antrag } } (Check ist gröber, z. B. Miete in drei Teilen)
+//     warmes Wasser) und danach wirklich kein Unterschied mehr da ist; sonst (oder dazu, wenn danach etwas fehlt) { frage: { ids: [Kennungen der Frage im Antrag], person: Nummer oder null, seite: Seite im Jobcenter-Antrag } } (Check ist gröber, z. B. Miete in drei Teilen)
 //   entscheide(entschieden, liste, antworten) → neuer Merker { feld: kennung }: „Check behalten“, Abgewähltes und gesehene Hinweise kommen nicht wieder, bis sich eine Angabe ändert
 //   gesehenVon(liste), neues(liste, gesehen) → Merker { feld: kennung } der gezeigten Liste und ob seitdem etwas Neues oder Geändertes dabei ist (fällt nur etwas weg: nein)
 //   abdruckVon(liste)                    → Kennung der ganzen Liste
@@ -38,7 +38,7 @@ var AkteCheck = (function () {
   function zahl(v) { if (leer(v)) return null; var x = Number(String(v).replace(',', '.')); return isFinite(x) ? x : null; }
 
   var TITEL = { erwachsene: 'Du und Partnerin oder Partner', kinder: 'Kinder im Haushalt', andere: 'Weitere Erwachsene in der Wohnung', gebJahr: 'Geburtsjahr der ältesten erwachsenen Person', plz: 'Postleitzahl', wohnart: 'Wohnung', miete: 'Miete mit Nebenkosten und Heizung', warmwasser: 'Warmes Wasser',
-    einkommen1: 'Dein Einkommen', einkommen2: 'Einkommen der zweiten Person', unterhalt: 'Unterhalt für die Kinder', schwanger: 'Schwangerschaft', ausbildung: 'Schule, Ausbildung oder Studium' };
+    einkommen1: 'Dein Einkommen', einkommen2: 'Einkommen der zweiten Person', unterhalt: 'Unterhalt für die Kinder', schwanger: 'Schwangerschaft', ausbildung: 'Schule, Ausbildung oder Studium', arbeit1: 'Deine Arbeit bei einem Arbeitgeber', arbeit2: 'Arbeit der zweiten Person bei einem Arbeitgeber' };
   var GRUND = { heizung: 'Im Antrag steht die Miete, aber nicht sicher mit Heizung.', dabei: 'In dieser Miete steckt noch etwas anderes, zum Beispiel Strom oder eine Garage.', alt: 'Die Miete im Antrag gilt vielleicht für eine andere Wohnung.', wg: 'In der Wohnung leben noch andere Personen. Im Check zählt nur euer Anteil an der Miete.', sonst: 'Zur Miete kommen noch andere Kosten für die Wohnung.',
     zwei: 'In den Anträgen stehen verschiedene Mieten.', mehrere: 'Im Antrag stehen mehrere Einnahmen.', zeitraum: 'Der Betrag im Antrag gilt nicht für einen Monat.', art: 'Diese Einnahme gibt es im Check so nicht.', netto: 'Im Antrag steht der Betrag vor Abzügen, im Check zählt der ausgezahlte Betrag.',
     dritte: 'Ein Teil der Wohnkosten geht direkt an andere, zum Beispiel für Müll oder Wasser.', fuerWen: 'Es ist nicht klar, ob dieser Unterhalt für dich selbst oder für die Kinder ist.', keins: 'Im Antrag steht dieses Einkommen nicht.', niemand: 'Im Antrag steht niemand sonst in der Wohnung.', minder: 'In der Wohnung lebt vielleicht noch ein Kind, das nicht als dein Kind eingetragen ist.', aelter: 'Eine andere erwachsene Person in der Wohnung ist vielleicht älter.',
@@ -50,7 +50,7 @@ var AkteCheck = (function () {
   // gefragt[Antrag] = [{ id, seite, person (Kennung) … }] aus dem Fragen-Bildschirm; gesehen[seite] = mit „Weiter“ bestätigt (src/akte.js)
   function bewusst(a, ids, seite, person, tag) {
     var g = a.gefragt || {}; if (Object.keys(g).some(function (k) { return (g[k] || []).some(function (x) { return x && ids.indexOf(x.id) >= 0 && (leer(x.person) || !person || x.person === person); }); })) return true;
-    return !!seite && A().bestaetigt(a, seite, tag);
+    return [].concat(seite || []).some(function (s) { return A().bestaetigt(a, s, tag); }); // seite: auch die Namen im Jobcenter-Antrag (src/antragsweg.js SEITEN)
   }
   // Lebt nicht hier: egal in welchem Antrag das steht (Kindergeld, Kinderzuschlag, Jobcenter)
   function woanders(p) { return p.rolle === 'kindAussen' || p.lebtWoanders === true || (p.rolle === 'kind' && ((p.kg || {}).beiMir === 'nein' || p.kindergeld === 'aussen' || (p.kiz || {}).status === 'nein')); }
@@ -62,7 +62,7 @@ var AkteCheck = (function () {
   function roh(a, f) {
     var pp = a.personen || [], leute = pp.map(function (p) { return [p.id, p.rolle, p.geb, p.lebtWoanders, p.kg && p.kg.beiMir, p.kindergeld, p.kiz && [p.kiz.status, p.kiz.staendig], p.wgVerwandt, (p.jn || {}).wechselmodell, (p.jn || {}).schueler, p.erwerb]; }), ich = pp[0] || {}, gilt = A().wohnungGilt(a), ort = gilt ? 'gilt' : [ich.str, ich.nr, ich.plz, ich.ort, (ich.jn || {}).keinWohnsitz, ich.imAusland]; // Tippfehler in der Straße ändert nichts, eine andere Wohnung schon
     if (/^einkommen/.test(f)) return pp.filter(function (p) { return f === 'einkommen1' ? p === ich : p.rolle === 'partner'; }).map(function (p) { return [p.brutto, p.bruttoKeine]; }).concat([leute.length]); if (f === 'unterhalt') return pp.map(function (p) { return p.rolle === 'kind' ? [p.id, p.brutto, p.bruttoKeine] : 0; });
-    if (f === 'schwanger') return pp.map(function (p) { return [p.id, (p.jn || {}).schwanger]; }); if (f === 'plz') return [ich.plz, (ich.jn || {}).keinWohnsitz, ich.imAusland]; if (f === 'wohnart' || f === 'warmwasser') return [a[f === 'wohnart' ? 'wohnen' : f], ort];
+    if (/^arbeit/.test(f)) return pp.filter(function (p) { return f === 'arbeit1' ? p === ich : p.rolle === 'partner'; }).map(function (p) { return p.arbeit; }); if (f === 'schwanger') return pp.map(function (p) { return [p.id, (p.jn || {}).schwanger]; }); if (f === 'plz') return [ich.plz, (ich.jn || {}).keinWohnsitz, ich.imAusland]; if (f === 'wohnart' || f === 'warmwasser') return [a[f === 'wohnart' ? 'wohnen' : f], ort];
     if (f === 'miete') return [ort, leute.length, a.wohnen, a.pauschal, a.pauschalmiete, a.grundmiete, a.nebenkosten, a.heizkosten, a.sonstigeKosten, a.sonstigerBetrag, a.personenWohnung, a.wg && [a.wg.gesamtmiete, a.wg.enthalten, a.wg.schonDa, a.wg.wohnung]];
     if (f === 'ausbildung') return pp.map(function (p) { return [p.id, p.rolle, p.geb, woanders(p), (p.jn || {}).schueler, p.erwerb === 'az', zeilen(p).map(function (x) { return x.art; }), p.bruttoKeine]; });
     // Wer hier lebt: nur Rolle, Geburtsdatum, lebt hier. Arbeit oder Schule ändern daran nichts, sonst fragte SoLo dasselbe noch einmal
@@ -132,13 +132,13 @@ var AkteCheck = (function () {
   }
   function wohnung(a, tag, aus) {
     var ich = (a.personen || [])[0] || {}, z = A().plz(ich.plz);
-    if (z && (ich.jn || {}).keinWohnsitz !== 'ja' && ich.imAusland !== 'ja' && bewusst(a, ['plz', 'anschrift', 'str', 'ort'], 'person', '', tag)) aus.plz = gut(z, { plz: z }, { seite: 'person' });
+    if (z && (ich.jn || {}).keinWohnsitz !== 'ja' && ich.imAusland !== 'ja' && bewusst(a, ['plz', 'anschrift', 'str', 'ort'], ['person', 'adresse'], '', tag)) aus.plz = gut(z, { plz: z }, { seite: 'person' });
     var selbst = bewusst(a, ['wohnen'], 'wohnen', '', tag) && A().wohnungGilt(a);
     if (selbst && /^(miete|eigentum)$/.test(a.wohnen)) aus.wohnart = gut(a.wohnen, { wohnart: a.wohnen === 'eigentum' ? 'eigentum' : '' }, { seite: 'wohnen' });
     var l = a.wohnen === 'eigentum' ? [] : mieten(a, tag, aus.kinder), s = l.filter(function (x) { return x.sicher; });
     if (s.length === 2 && Math.abs(s[0].wert - s[1].wert) >= 0.01) aus.miete = unklar('zwei', null, s[0].quelle); else if (l.length) aus.miete = s[0] || l[0];
     else if (selbst && a.wohnen === 'keine') aus.miete = unklar('keineMiete', 0, { seite: 'wohnen' });
-    if (/^(zentral|dezentral)$/.test(a.warmwasser) && bewusst(a, ['warmwasser'], 'heizung', '', tag) && A().wohnungGilt(a)) aus.warmwasser = gut(a.warmwasser === 'dezentral', { warmwasser: a.warmwasser === 'dezentral' }, { seite: 'heizung' });
+    if (/^(zentral|dezentral)$/.test(a.warmwasser) && bewusst(a, ['warmwasser'], ['heizung', 'wohnen'], '', tag) && A().wohnungGilt(a)) aus.warmwasser = gut(a.warmwasser === 'dezentral', { warmwasser: a.warmwasser === 'dezentral' }, { seite: 'heizung' });
   }
 
   // ---------- Einkommen ----------
@@ -160,6 +160,8 @@ var AkteCheck = (function () {
     if (b <= 0) { aus[f] = unklar('betragNull', { art: art[0], betrag: 0 }, q); return; } if (art[0] === 'unt' && a.personen.some(function (y) { return y.rolle === 'kind'; })) { aus[f] = unklar('fuerWen', { art: 'unt', betrag: b }, q); return; }
     aus[f] = gut({ art: art[0], betrag: b }, s, q); if (neben.length) aus[f].hinweis = 'Im Antrag stehen auch: ' + neben.filter(function (n, k) { return neben.indexOf(n) === k; }).join(', ') + '. Danach fragt der Check nicht. Beim Amt kann das zählen.'; if (extra) aus[f].hinweis = (aus[f].hinweis ? aus[f].hinweis + ' ' : '') + 'Weihnachts- und Urlaubsgeld steht im Antrag extra. Es zählt hier nicht als Lohn im Monat.';
   }
+  // Der Jobcenter-Antrag fragt nur, ob jemand bei einem Arbeitgeber arbeitet, keinen Betrag. Nur Widerspruch zum Check (Lohn ja oder nein); zu ändern ist das immer von Hand
+  function arbeit(a, i, nr, aus, tag) { var p = (a.personen || [])[i]; if (p && /^(ja|nein)$/.test(p.arbeit || '') && bewusst(a, ['arbeit'], 'arbeit', p.id, tag)) aus['arbeit' + nr] = gut(p.arbeit === 'ja', {}, { seite: 'arbeit', person: i }); }
   // Unterhalt für die Kinder zusammen: nur, wenn für jedes Kind im Haushalt die Einnahmen da sind
   function unterhalt(a, aus) {
     var k = (a.personen || []).filter(function (p) { return p.rolle === 'kind' && !woanders(p); }), da = false, summe = 0, offen = false, zeit = false; if (!k.length) return;
@@ -173,7 +175,7 @@ var AkteCheck = (function () {
   function ableiten(a, tag) {
     var aus = {}; if (!a || !Array.isArray(a.personen) || !a.personen.length) return aus;
     haushalt(a, tag, aus); if (aus.erwachsene) ausbildung(a, tag, aus); wohnung(a, tag, aus);
-    if (aus.erwachsene) { einkommen(a, 0, 1, aus); var pa = -1; a.personen.forEach(function (p, i) { if (p.rolle === 'partner' && !woanders(p) && pa < 0) pa = i; }); if (pa > 0) einkommen(a, pa, 2, aus); unterhalt(a, aus); }
+    if (aus.erwachsene) { einkommen(a, 0, 1, aus); var pa = -1; a.personen.forEach(function (p, i) { if (p.rolle === 'partner' && !woanders(p) && pa < 0) pa = i; }); if (pa > 0) einkommen(a, pa, 2, aus); unterhalt(a, aus); arbeit(a, 0, 1, aus, tag); if (pa > 0) arbeit(a, pa, 2, aus, tag); }
     Object.keys(aus).forEach(function (f) { aus[f].abdruck = abdruck(roh(a, f)); }); return aus;
   }
 
@@ -187,7 +189,7 @@ var AkteCheck = (function () {
     if (feld === 'wohnart') return s.wohnart === 'eigentum' ? 'eigentum' : fertig && (sagt || zahl(s.miete) !== null) ? 'miete' : null; // „Zur Miete“ ist voreingestellt
     if (feld === 'warmwasser' || feld === 'schwanger') return s[feld] ? true : sagt ? false : null; // kein Haken heißt nur mit ausdrücklicher Antwort „nein“
     if (feld === 'ausbildung') return s.ausbildung ? s.ausbildung : sagt ? '' : null;
-    var e = 'ek' + feld.slice(-1); art = s[e + 'Art']; if (!art) return null; b = zahl(s[e + 'Brutto']); n = zahl(s[e + 'Netto']); if (art === 'ohne') return { art: art, betrag: 0 };
+    var e = 'ek' + feld.slice(-1); art = s[e + 'Art']; if (!art) return null; if (/^arbeit/.test(feld)) return art === 'wfbm' || s[e + 'bArt'] === 'wfbm' ? null : art === 'lohn' || s[e + 'bArt'] === 'lohn'; b = zahl(s[e + 'Brutto']); n = zahl(s[e + 'Netto']); if (art === 'ohne') return { art: art, betrag: 0 };
     return { art: art, betrag: /^(lohn|rente|selbst)$/.test(art) ? b : n, netto: n, nur: /^(lohn|rente|selbst)$/.test(art) && b === null && n !== null ? 'netto' : '', zweit: !!s[e + 'bArt'] };
   }
   function gleich(feld, c, w) {
@@ -211,7 +213,7 @@ var AkteCheck = (function () {
   function wort(feld, w) {
     if (w == null) return 'nichts'; if (feld === 'miete' || feld === 'unterhalt') return euro(w);
     if (feld === 'erwachsene') return w === 2 ? 'zwei Personen' : 'eine Person'; if (feld === 'wohnart') return w === 'eigentum' ? 'eigene Wohnung oder eigenes Haus' : 'zur Miete';
-    if (feld === 'andere') return { wg: 'Mitbewohner', verwandte: 'Verwandte' }[w] || 'niemand sonst'; if (feld === 'warmwasser') return w ? 'Boiler oder Durchlauferhitzer' : 'über die Heizung'; if (feld === 'schwanger') return w ? 'ja' : 'nein';
+    if (feld === 'andere') return { wg: 'Mitbewohner', verwandte: 'Verwandte' }[w] || 'niemand sonst'; if (feld === 'warmwasser') return w ? 'Boiler oder Durchlauferhitzer' : 'über die Heizung'; if (feld === 'schwanger' || /^arbeit/.test(feld)) return w ? 'ja' : 'nein';
     if (feld === 'ausbildung') return { ich: 'du selbst', kind: 'ein Kind in Schule oder Studium', kindBetrieb: 'ein Kind in Ausbildung im Betrieb' }[w] || 'niemand';
     if (feld === 'kinder') {
       var u = w.kids - w.kidsU6 - w.kids14, t = [[w.kidsU6, 'unter 6'], [u, '6 bis 13'], [w.kids14, '14 bis 17'], [w.young, 'ab 18']].filter(function (x) { return x[0] > 0; }).map(function (x) { return x[0] + ' ' + x[1]; }), g = w.kids + w.young; return !g ? 'keine Kinder' : g + (g === 1 ? ' Kind' : ' Kinder') + ' (' + (w.alterOffen ? 'Alter nicht angegeben' : t.join(', ')) + ')';
@@ -227,7 +229,11 @@ var AkteCheck = (function () {
     var anders = zahlP !== null && (s.adults === 2 ? 2 : 1) !== zahlP, bleibt = anders && cErw !== null && ent.erwachsene === kennung(cErw, ab.erwachsene); // bleibt: im Check bleibt es bei dieser Zahl
     Object.keys(TITEL).forEach(function (f) {
       var x = ab[f]; if (!x) return; if ((f === 'gebJahr' || (f === 'einkommen2' && s.adults !== 2)) && bleibt) return; // älteste Person und zweites Einkommen: nur, wenn dieselben Erwachsenen gemeint sind
-      var c = imCheck(s, f, o), da = c !== null, art = x.sicher ? (da ? 'widerspruch' : 'leer') : 'unklar', ek = /^einkommen/.test(f);
+      if (f === 'arbeit2' && s.adults !== 2) return;
+      var andereArt = f === 'miete' && aus.some(function (y) { return y.feld === 'wohnart' && y.art === 'widerspruch'; }); // Miete und Kosten im Eigentum sind verschiedene Beträge: nur, wenn die Wohnart aus dem Antrag gilt
+      var c = andereArt ? null : imCheck(s, f, o), da = c !== null, art = x.sicher ? (da ? 'widerspruch' : 'leer') : 'unklar', ek = /^einkommen/.test(f);
+      // Arbeit: nur der Widerspruch zählt; steht das Einkommen schon in der Liste oder ist es im Jobcenter-Antrag schon entschieden („Stimmt nicht mehr“), nicht doppelt
+      if (/^arbeit/.test(f) && (!da || (!o.alle && aus.some(function (y) { return y.feld === 'einkommen' + f.slice(-1); })) || (c && (a.dochNicht || {})['arbeit|arbeit|' + f.slice(-1) + '|ja']))) return;
       // In der Akte steht niemand sonst bzw. kein eigenes Einkommen: nur melden, wenn der Check etwas anderes sagt
       if (x.niemand && (!da || (f === 'ausbildung' ? !c || !(c === 'ich' ? x.keinIch : x.keinKind) : f === 'andere' || f === 'schwanger' ? !c : c.art === 'ohne'))) return;
       if (f === 'andere' && x.grund === 'mitbewohner' && c) return; // der Check weiß schon, dass noch jemand da wohnt
@@ -240,13 +246,13 @@ var AkteCheck = (function () {
       if (f === 'kinder' && x.sicher && da && c.alterOffen && c.kids === x.wert.kids && c.young === x.wert.young) art = 'leer'; // gleiche Zahl, nur das Alter fehlte
       if (f === 'wohnart' && art === 'widerspruch') setzt = Object.assign({ miete: '', heizkosten: '' }, setzt); // Miete und Kosten im Eigentum sind verschiedene Beträge: neu fragen
       var g = x.sicher ? (art === 'unklar' ? 'mehrere' : '') : x.grund, kn = kennung(c, x); if (ent[f] === kn) return;
-      aus.push({ feld: f, titel: TITEL[f], art: art, imCheck: c, inAkte: x.wert, grund: g ? GRUND[g] : '', hinweis: x.hinweis || '', vorgewaehlt: art === 'leer' && !x.klaeren, kennung: kn, nurMit: anders && (f === 'gebJahr' || (f === 'einkommen2' && s.adults !== 2)) ? 'erwachsene' : '', erwachsene: zahlP, imFeld: IMFELD[f] || f, quelle: x.quelle, setzt: art === 'unklar' ? null : setzt,
+      aus.push({ feld: f, titel: TITEL[f], art: art, imCheck: c, inAkte: x.wert, grund: g ? GRUND[g] : '', hinweis: x.hinweis || '', vorgewaehlt: art === 'leer' && !x.klaeren, kennung: kn, nurMit: anders && (f === 'gebJahr' || (f === 'einkommen2' && s.adults !== 2)) ? 'erwachsene' : andereArt ? 'wohnart' : '', erwachsene: zahlP, imFeld: IMFELD[f] || f, quelle: x.quelle, setzt: art === 'unklar' ? null : setzt,
         frage: art === 'unklar' ? GRUND[g] + (da ? ' Im Check steht: ' + wort(f, c) + '.' : '') : '' });
     });
     themen(s, a, tag, ab).forEach(function (t) { var kn = JSON.stringify([t.feld, t.frage, t.abdruck]); if (ent[t.feld] !== kn) aus.push(Object.assign({ imCheck: null, inAkte: null, art: 'hinweis', hinweis: '', vorgewaehlt: false, kennung: kn, nurMit: '', grund: t.frage, setzt: null }, t)); });
     return aus;
   }
-  var IMFELD = { erwachsene: 'adults', kinder: 'kids', andere: 'hhAndere', einkommen1: 'ek1Art', einkommen2: 'ek2Art' }; // Frage im Check (src/schritte.js), sonst wie das Feld
+  var IMFELD = { erwachsene: 'adults', kinder: 'kids', andere: 'hhAndere', einkommen1: 'ek1Art', einkommen2: 'ek2Art', arbeit1: 'ek1Art', arbeit2: 'ek2Art' }; // Frage im Check (src/schritte.js), sonst wie das Feld
 
   // ---------- Der Check fragt anders, die Akte weiß aber etwas ----------
   function jaVon(p, k) { return (p.jn || {})[k] === 'ja' && (p._auto || {})[k] !== 'ja'; }
@@ -317,7 +323,7 @@ var AkteCheck = (function () {
     arbeitSit: ['ansehen', 'arbeitSit', 'der Check fragt genauer'], algZeit: ['ansehen', 'arbeitSit', 'Einzelheit dazu'], algMonate: ['ansehen', 'arbeitSit', 'Einzelheit dazu'], krankWochen: ['ansehen', 'arbeitSit', 'Einzelheit dazu'], lohnVorher: ['ansehen', 'arbeitSit', 'Einzelheit dazu'], baby: ['ansehen', 'baby', 'schaltet im Check die Fragen zum Elterngeld frei'],
     egVor: ['ansehen', 'baby', EG], egKinder: ['ansehen', 'baby', EG], egNach: ['ansehen', 'baby', EG], egArt1: ['ansehen', 'einkommen1', 'fragt der Check zum Elterngeld'], egArt2: ['ansehen', 'einkommen2', 'fragt der Check zum Elterngeld'], aufenthalt: ['ansehen', 'aufenthalt', 'die Anträge fragen nur die Staatsangehörigkeit und ob es einen Titel gibt'], euArbeit: ['ansehen', 'aufenthalt', 'Einzelheit dazu'], euJahre: ['ansehen', 'aufenthalt', 'Einzelheit dazu'], uvgWechsel: ['ansehen', 'uvgWechsel', 'der Check meint 40 % der Zeit oder mehr'],
     zusatzRente: ['ansehen', 'einkommen', GELDART], grundrente33: ['nicht', '', FEHLT], unterhaltFehlt: ['ansehen', 'unterhaltFehlt', 'die Anträge fragen es je Kind und mit anderer Grenze'], uvgPartner: ['ansehen', 'uvgPartner', 'die Anträge fragen das Verhältnis je Kind'], kindKrank: ['nicht', '', FEHLT], wfbm: ['ansehen', 'bhPerson', BH], wfbmEssen: ['ansehen', 'bhPerson', BH], wfbmSelbst: ['ansehen', 'bhPerson', BH], wfbmJahre: ['ansehen', 'bhPerson', BH],
-    plzPick: ['nicht', '', 'bestimmt die App aus der Postleitzahl'], plzOrt: ['nicht', '', 'bestimmt die App aus der Postleitzahl'], bundesland: ['nicht', '', 'bestimmt die App aus der Postleitzahl'], mietstufe: ['nicht', '', 'bestimmt die App aus der Postleitzahl'], brutto: ['nicht', '', RECHNET], brutto2: ['nicht', '', RECHNET], netto: ['nicht', '', RECHNET], art1: ['nicht', '', RECHNET], art2: ['nicht', '', RECHNET], einkommen: ['nicht', '', RECHNET], heute: ['nicht', '', 'heutiges Datum'],
+    plzPick: ['nicht', '', 'bestimmt die App aus der Postleitzahl'], plzOrt: ['nicht', '', 'bestimmt die App aus der Postleitzahl'], bundesland: ['nicht', '', 'bestimmt die App aus der Postleitzahl'], mietstufe: ['nicht', '', 'bestimmt die App aus der Postleitzahl'], brutto: ['nicht', '', RECHNET], brutto2: ['nicht', '', RECHNET], netto: ['nicht', '', RECHNET], art1: ['ansehen', 'arbeit1', 'Lohn ja oder nein: der Jobcenter-Antrag fragt keinen Betrag'], art2: ['ansehen', 'arbeit2', 'Lohn ja oder nein: der Jobcenter-Antrag fragt keinen Betrag'], einkommen: ['nicht', '', RECHNET], heute: ['nicht', '', 'heutiges Datum'],
     alter: ['nicht', '', RECHNET], alterGruppe: ['nicht', '', RECHNET], paarAlter: ['nicht', '', RECHNET], aus1: ['nicht', '', RECHNET], nichtArbeit: ['nicht', '', RECHNET], nichtArbeit2: ['nicht', '', RECHNET], ohneWege: ['nicht', '', RECHNET], wohnform: ['nicht', '', RECHNET], vermAV: ['nicht', '', RECHNET], vermLV: ['nicht', '', RECHNET], kapErtrag: ['nicht', '', 'fragt der Check nicht; Zinsen im Antrag sagt der Hinweis beim Einkommen']
   };
 
@@ -328,7 +334,7 @@ var AkteCheck = (function () {
       // Zweites Einkommen und älteste Person gehören zu den Erwachsenen der Akte: nur, wenn der Check dieselbe Zahl hat
       var passt = !(x.feld === 'einkommen2' || x.feld === 'gebJahr') || x.erwachsene === null || (n.adults === 2 ? 2 : 1) === x.erwachsene; if (w[x.feld] !== 'akte' || !x.setzt || !passt) { r.offen.push(x); return; }
       Object.keys(x.setzt).forEach(function (k) { n[k] = x.setzt[k]; }); r.uebernommen.push(x.feld);
-      if (x.feld === 'wohnart' && (x.art === 'widerspruch' || (x.setzt.wohnart === 'eigentum' && zahl(n.miete) === null))) r.nachfragen.push('miete'); if (x.feld === 'ausbildung' && x.setzt.ausbildung === 'ich') r.nachfragen.push('babMehr');
+      if (x.feld === 'wohnart' && (x.art === 'widerspruch' || (x.setzt.wohnart === 'eigentum' && zahl(n.miete) === null))) r.nachfragen.push('miete'); if (x.feld === 'ausbildung' && x.setzt.ausbildung === 'ich') r.nachfragen.push('babMehr'); if (/^arbeit/.test(x.feld)) r.nachfragen.push(IMFELD[x.feld]);
       if (x.feld === 'miete') { r.nachfragen = r.nachfragen.filter(function (y) { return y !== 'miete'; }); if (zahl(n.heizkosten) !== null) n.heizkosten = ''; } // „davon Heizkosten“ gehörte zur alten Miete
       if (x.feld === 'kinder' && n.baby === 'da' && !n.kidsU6) n.baby = ''; // sonst zählte der Check das Baby wieder dazu
       if (x.feld === 'plz') r.plzNeu = true;
@@ -340,26 +346,35 @@ var AkteCheck = (function () {
   function imAntrag(feld, a, x) {
     var pa = -1; (a.personen || []).forEach(function (p, i) { if (p.rolle === 'partner' && !woanders(p) && pa < 0) pa = i; });
     return { miete: { ids: ((x || {}).quelle || {}).seite === 'wgMiete' ? ['gesamtmiete'] : ['grundmiete', 'pauschalmiete', 'gesamtmiete'], seite: 'wohnen' }, wohnart: { ids: ['wohnen'], seite: 'wohnen' }, warmwasser: { ids: ['warmwasser'], seite: 'wohnen' }, plz: { ids: ['plz', 'anschrift', 'str'], person: 0, seite: 'adresse' },
-      einkommen1: { ids: ['brutto'], person: 0 }, einkommen2: { ids: ['brutto'], person: pa }, unterhalt: { ids: ['brutto'], person: (a.personen || []).map(function (p) { return p.rolle; }).indexOf('kind') }, schwanger: { ids: ['schwanger'], seite: 'lage' }, ausbildung: { ids: ['erwerb', 'schueler', 'ausbildung'], seite: 'lage' } }[feld] || { ids: [], seite: 'haushalt' };
+      einkommen1: { ids: ['brutto'], person: 0 }, einkommen2: { ids: ['brutto'], person: pa }, unterhalt: { ids: ['brutto'], person: (a.personen || []).map(function (p) { return p.rolle; }).indexOf('kind') }, schwanger: { ids: ['schwanger'], seite: 'lage' }, ausbildung: { ids: ['erwerb', 'schueler', 'ausbildung'], seite: 'lage' }, arbeit1: { ids: ['arbeit'], person: 0, seite: 'arbeit' }, arbeit2: { ids: ['arbeit'], person: pa, seite: 'arbeit' } }[feld] || { ids: [], seite: 'haushalt' };
   }
   function inAkte(a, x, s, tag) {
     var n = JSON.parse(JSON.stringify(a)), f = x.feld, c = x.imCheck, frage = { frage: imAntrag(f, a, x) }, de = function (v) { return (v % 1 ? v.toFixed(2) : String(v)).replace('.', ','); }; if (x.art !== 'widerspruch' || c === null) return frage;
     if (f === 'wohnart') n.wohnen = c; else if (f === 'warmwasser') n.warmwasser = c ? 'dezentral' : 'zentral';
     else if (f === 'miete' && (x.quelle || {}).seite === 'miete' && a.pauschal === 'ja') n.pauschalmiete = de(c);
     else if (/^einkommen/.test(f) && c.betrag !== null && !c.zweit && c.betrag > 0) { var p = n.personen[x.quelle.person], l = p && zeilen(p); if (!l || l.length !== 1 || (ART[txt(l[0].art)] || [])[0] !== c.art || l[0].turnus !== 'monat') return frage; l[0].betrag = de(c.betrag); } else return frage;
-    return unterschiede(s, n, tag, {}).some(function (y) { return y.feld === f; }) ? frage : { akte: n };
+    return unterschiede(s, n, tag, {}).some(function (y) { return y.feld === f; }) ? frage : f === 'wohnart' ? { akte: n, frage: { ids: ['wohnen'], seite: 'wohnen' } } : { akte: n }; // andere Wohnart: die Kosten fehlen dann noch
   }
+
+  // Rückgängig: War der Antrag seitdem schon wieder offen, nur zurücknehmen, was „Übernehmen“ geändert hat und noch so dasteht. Neuere Antworten bleiben
+  function zuruecknehmen(jetzt, vorher, nachher) {
+    var n = JSON.parse(JSON.stringify(jetzt)), J = JSON.stringify, ein = function (o, v, w, k) { if (J(v[k]) !== J(w[k]) && J(o[k]) === J(w[k])) { if (v[k] === undefined) delete o[k]; else o[k] = JSON.parse(J(v[k])); } };
+    ['wohnen', 'warmwasser', 'pauschalmiete'].forEach(function (k) { ein(n, vorher, nachher, k); });
+    n.personen.forEach(function (p) { var von = function (a) { return a.personen.filter(function (q) { return q.id === p.id; })[0]; }, v = von(vorher), w = von(nachher); if (v && w) ein(p, v, w, 'brutto'); }); return n;
+  }
+  // „Nein“ zu warmem Wasser oder Schwangerschaft sieht im Check aus wie leer: allein kein Grund für die Seite
+  function nurNein(x) { return x.art === 'leer' && x.inAkte === false; }
 
   // ---------- Wann kommt die Seite wieder? ----------
   function entscheide(entschieden, liste, antworten) {
     var n = Object.assign({}, entschieden), w = antworten || {}; (liste || []).forEach(function (x) { 
       // Übernommenes ist erledigt, weil Check und Akte gleich sind; merken nur, wenn „nein“ im Check wie leer aussieht. Was an einer anderen Wahl hängt und gar nicht drankam, bleibt offen
-      var dran = !x.nurMit || w[x.nurMit] === 'akte', nein = /^(warmwasser|schwanger)$/.test(x.feld) && x.inAkte === false;
+      var dran = !x.nurMit || w[x.nurMit] === 'akte', nein = (/^(warmwasser|schwanger)$/.test(x.feld) && x.inAkte === false) || /^arbeit/.test(x.feld);
       if (!x.setzt || (w[x.feld] === 'check' && dran) || (w[x.feld] === 'akte' && nein)) n[x.feld] = x.kennung; else if (w[x.feld]) delete n[x.feld]; }); return n;
   }
   function gesehenVon(liste) { var n = {}; (liste || []).forEach(function (x) { n[x.feld] = x.kennung; }); return n; }
   function neues(liste, gesehen) { return (liste || []).some(function (x) { return (gesehen || {})[x.feld] !== x.kennung; }); }
   function abdruckVon(liste) { return liste && liste.length ? abdruck(liste.map(function (x) { return [x.feld, x.kennung]; })) : ''; }
-  return { ableiten: ableiten, unterschiede: unterschiede, anwenden: anwenden, inAkte: inAkte, imAntrag: imAntrag, entscheide: entscheide, abdruckVon: abdruckVon, gesehenVon: gesehenVon, neues: neues, TITEL: TITEL, GRUND: GRUND, THEMEN: THEMEN, FELDER: FELDER, wort: wort };
+  return { ableiten: ableiten, unterschiede: unterschiede, anwenden: anwenden, inAkte: inAkte, imAntrag: imAntrag, zuruecknehmen: zuruecknehmen, nurNein: nurNein, entscheide: entscheide, abdruckVon: abdruckVon, gesehenVon: gesehenVon, neues: neues, TITEL: TITEL, GRUND: GRUND, THEMEN: THEMEN, FELDER: FELDER, wort: wort };
 })();
 if (typeof module !== 'undefined') module.exports = AkteCheck;
