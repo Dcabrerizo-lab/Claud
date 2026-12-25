@@ -31,7 +31,7 @@ function app(store, h) {
   const appEl = $('app');
   // Antwort auf die gezeigte Frage: Knopf mit Text, Zahl, Zähler, Mehrfachauswahl (Liste von Texten), oder 'skip'
   async function antworte(a) {
-    const box = $('schritte');
+    const box = $('schritte'), vorher = box.innerHTML;
     if (a === 'skip') { box.querySelector('#sfSkip').click(); }
     else if (a === 'weiter') box.querySelector('#sfWeiter').click();
     else if (Array.isArray(a)) {
@@ -49,6 +49,8 @@ function app(store, h) {
       if (!b) throw new Error('Antwort fehlt: ' + a + ' bei „' + frage() + '“: ' + [...box.querySelectorAll('[data-i]')].map((x) => x.textContent.trim()).join(' | '));
       b.click();
     }
+    // Die nächste Frage kommt etwas nach dem Klick: auf die Änderung warten statt feste 5 ms (zufällig rot auf langsamen Rechnern, 25.12.2026)
+    for (let i = 0; i < 60 && box.innerHTML === vorher; i++) await warte();
     await warte();
   }
   return { w, d, $, fire, warte, frage, antworte, errors, appEl, solo: () => w.__solo };
