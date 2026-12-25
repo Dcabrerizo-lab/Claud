@@ -400,7 +400,7 @@ var AkteAnlagen = (function () {
   function fehlendeVm(a, tag) { var sp = sperren(a, 'WBA'); if (sp.length) return personFragen(sp); if (wbaAlt(a, tag)) return [STANDFRAGE]; var w = wbaVon(a, tag); return K().fehlende(a, tag).filter(function (f) { return f.seite === 'vermoegen'; }).concat(jn(w.vermoegenStimmt) === 'ja' ? [] : [Object.assign({ id: 'vermoegenStimmt', seite: 'WBA' }, w.vermoegenStimmt === 'nein' ? { grund: 'aktualisieren' } : null)]); }
   // Bedarfsgemeinschaft sicher? Sonst darf nichts für alle verneint werden
   function sicher(a, tag) {
-    return !unklare(a, tag).length && !K().fehlende(a, tag).some(function (f) { return /^(wohnen|personenWohnung)$/.test(f.id); }) && a.personen.every(function (p, i) { return K().blatt(p, i, tag) !== null; }); // Rest nennt Akte.fehlende()
+    return !unklare(a, tag).length && !K().fehlende(a, tag).some(function (f) { return /^(wohnen|personenWohnung|umgezogen|wohnungPruefen)$/.test(f.id); }) && a.personen.every(function (p, i) { return K().blatt(p, i, tag) !== null; }); // Rest nennt Akte.fehlende()
   }
   // Leistungen für ein Kind stehen leicht zweimal da (beim Elternteil und beim Kind)
   var FUERKIND = ['Kindergeld', 'Kinderzuschlag', 'Unterhalt', 'Unterhaltsvorschuss'];
@@ -442,7 +442,7 @@ var AkteAnlagen = (function () {
       var ad = anschrift(a); s.t('txtfPersonStr', ad.str); s.t('txtfPersonHausNr', ad.nr); s.t('txtfPersonPlz', ad.plz); s.t('txtfPersonOrt', ad.ort); aus(ha, /^rbtnWohnsituation$/);
       tabelle(a.personen.map(function (p, i) { return i ? [txt(p.vor), txt(p.nach), datum(p.geb, true, tag), verhaeltnis(a, i, w)] : []; }).slice(1).filter(function (z) { return z.every(Boolean); }), ['txtfWohnenVorname', 'txtfWohnenName', 'dateWohnenGeb', 'txtfWohnenVerwandt'], 1, 7);
     }
-    if (jn(w.wohnungStimmt) === 'ja') {
+    if (jn(w.wohnungStimmt) === 'ja' && K().wohnungGilt(a)) { // nach einem Umzug erst bestätigen lassen
       aus(ha, /^rbtnBedarfUnterkunft$/); var miete = a.wohnen === 'miete', eigen = a.wohnen === 'eigentum';
       if (miete || eigen) { s.k('rbtnMiete', miete ? 'ja' : 'nein'); s.k('rbtnEigentum', eigen ? 'ja' : 'nein'); }
       if (miete) aus(kdu, /^(chbx|numf)Bedarf/);
@@ -462,7 +462,7 @@ var AkteAnlagen = (function () {
     s.k('rbtnAenderungVergangen', w.vergangen); if (w.vergangen === 'ja') tabelle(liste(a, w.aenderungen, ['art', 'tag'], tag).ganz, ['txtfAenderungName', 'txtfAenderungArt', 'dateAenderungTag'], 2, 4); // FALLE: Zeile 1 heißt im PDF Z2
     return s.aus;
   }
-  var AKTEWBA = GRUND.concat(ADR, ['familienstand', 'beziehung', 'keinWohnsitz', 'wohnen', 'personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'pauschalmiete', 'sonstigeKosten', 'sonstigerBetrag', 'arbeit', 'ag', 'selbstJetzt', 'zweiteStelle', 'ehrenamt', 'einnahmen', 'anspruchDritte', 'unfall']);
+  var AKTEWBA = GRUND.concat(ADR, ['familienstand', 'beziehung', 'keinWohnsitz', 'umgezogen', 'wohnungPruefen', 'wohnen', 'personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'pauschalmiete', 'sonstigeKosten', 'sonstigerBetrag', 'arbeit', 'ag', 'selbstJetzt', 'zweiteStelle', 'ehrenamt', 'einnahmen', 'anspruchDritte', 'unfall']);
   function fehlendeWba(a, tag) {
     var l = lage(a, tag), w = l.w, aus = grundlage(a, tag, function () { return true; }, AKTEWBA), da = function (id, i) { return aus.some(function (y) { return y.id === id && y.person === i; }); };
     var f = function (id, person, mehr) { var y = Object.assign({ id: id, seite: 'WBA' }, mehr); if (person != null) y.person = person; aus.push(y); };
@@ -491,7 +491,7 @@ var AkteAnlagen = (function () {
   }
   function vonHandWba(a, tag) {
     var l = lage(a, tag), w = l.w, aus = [], wenn = function (b, k) { if (b) aus.push(k); }, mehr = function (l1, sp, n) { return liste(a, l1, sp, tag).ganz.length > n; };
-    wenn(jn((a.personen[0].jn || {}).keinWohnsitz) === 'ja', 'anschrift'); wenn(unklare(a, tag).length, 'bgUnklar'); // Fragen 16 und 18 bis 21 können offen bleiben
+    wenn(!K().wohnungGilt(a), 'wohnungAlt'); wenn(jn((a.personen[0].jn || {}).keinWohnsitz) === 'ja', 'anschrift'); wenn(unklare(a, tag).length, 'bgUnklar'); // Fragen 16 und 18 bis 21 können offen bleiben
     wenn(w.vergangen !== 'ja' && a.personen.some(function (p) { return jn((p.jn || {}).schwanger) === 'ja'; }), 'schwangerschaft');
     wenn(mitbewohner(a, tag), 'mitbewohner'); wenn(a.personen.length > 8, 'mehrPersonen');
     wenn(l.gross.some(function (x) { return x.p.arbeit === 'ja' && x.jn('zweiteStelle') === 'ja'; }), 'zu:zweiteStelle'); wenn(l.lohn.length > 4, 'mehrArbeit'); wenn(l.selbst === 'ja', 'selbstEinkommen');
@@ -523,7 +523,7 @@ var AkteAnlagen = (function () {
     return versuch(liste);
   }
   // Texte zu vonHand() (Deutsch; Übersetzung mit der Einbindung)
-  var HAND = { ganz: 'Das ganze Formular', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
+  var HAND = { ganz: 'Das ganze Formular', wohnungAlt: 'Alles zur Wohnung: Die Angaben sind noch nicht für die neue Anschrift bestätigt', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
     erben: 'Wer geerbt hat, mit Kontaktdaten (unter „Sonstige Mitteilungen“)', landEltern: 'Land des Elternteils im Haushalt', geburtsnameEltern: 'Früherer Name des Elternteils im Haushalt, wenn anders', anschrift: 'Anschrift', gruende: 'Warum ihr nicht füreinander einsteht, falls das so ist',
     gesamtkosten: 'Kosten der ganzen Wohnung, wenn du sie kennst', kasseWaehlen: 'Eine gesetzliche Krankenkasse wählen und den Nachweis in zwei Wochen abgeben', merkblaetter: 'Vor der Unterschrift die zwei Merkblätter zur Krankenversicherung lesen (steht im Formular)', mitbewohner: 'Mit wem du sonst noch zusammenwohnst',
     mehrPersonen: 'Weitere Personen im Haushalt (die Tabelle hat 7 Zeilen)', 'zu:zweiteStelle': 'Zweiter Arbeitgeber mit Lohn', mehrArbeit: 'Weitere Personen mit Arbeit', selbstEinkommen: 'Einkommen aus Selbständigkeit (Anlage EKS)', kinderEinkommen: 'Fragen 16, 18, 19, 21 und 22: eigenes Geld eines Kindes unter 15', bgUnklar: 'Fragen 16 und 18 bis 21, soweit offen: Es ist nicht sicher, wer zu deiner Bedarfsgemeinschaft gehört. Frag das Jobcenter',

@@ -159,6 +159,8 @@ var FragenAusweis = (function () {
     erwj: 'Erwerbstätig: ja', erwn: 'Erwerbstätig: nein', awj: 'Schwerbehindertenausweis: ja', awn: 'Schwerbehindertenausweis: nein', dbj: 'Blutzucker-Tagebuch: ja', dbn: 'Blutzucker-Tagebuch: nein', frj: 'Früherer Antrag: ja', frn: 'Früherer Antrag: nein', erst: 'Erster Antrag', aend: 'Änderungsantrag', abhaengig: 'Angestellt beschäftigt' };
   function feldName(f) { var m = /^[en]?s(\d+)_/.exec(f); if (m) return 'Gesundheitsstörung Nr. ' + m[1]; m = /^p(\d)([akr])_/.exec(f); if (m) return 'Gesundheitsstörung Nr. ' + m[1] + ', ' + TEIL[m[2]]; m = /^([akr])(\d)_/.exec(f); if (m) return BLOCK[m[1]] + m[2]; m = /^([a-z]+2?)_/.exec(f); return m && GRUPPE[m[1]] || EINZELN[f] || 'eine Angabe aus deinem Datenblatt'; }
 
+  // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
+  fragen.merk.oft = ['G', 'aG', 'B', 'H', 'Bl', 'RF']; fragen.lage.oft = ['G', 'aG1', 'aG2', 'B', 'H', 'RF2']; fragen.stoerungen.felder.ursache.oft = ['09', '01', '04', '05', '10'];
   return {
     antrag: 'ausweis', name: 'Schwerbehindertenausweis', kurz: 'Das Amt prüft, wie stark eine Behinderung ist, und stellt möglicherweise einen Ausweis aus.', modul: M, laender: null,
     seiten: { sbWer: { titel: 'Für wen ist der Antrag?', hilfe: '' }, person: { titel: 'Zur Person', hilfe: '' }, sbAntrag: { titel: 'Zum Antrag', hilfe: '' }, sbGesundheit: { titel: 'Gesundheit', hilfe: 'Schreib nur auf, was das Amt wissen soll. Die Angaben gehen nur in diesen Antrag.' }, sbMerkzeichen: { titel: 'Was im Alltag schwerfällt', hilfe: '' },

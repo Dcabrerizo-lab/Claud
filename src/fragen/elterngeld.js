@@ -239,6 +239,8 @@ var FragenElterngeld = (function () {
   function grenze(k) { var S = modul().stufe(k.a) || 12; return { je: solo(k.a) ? S + 2 : S, beide: S + 2, ende: S + 2 }; }
   var zurueck = 'Elterngeld gibt es nur für die letzten 3 Lebensmonate vor dem Monat, in dem der Antrag ankommt.';
 
+  // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
+  fragen.kindIst.oft = ['leiblich', 'adoptiv', 'ehegatte', 'Enkelkind']; fragen.vorher.oft = ['lohn', 'mini', 'midi', 'ausbildung', 'selbst', 'gewerbe']; ['ersatz', 'ersatzNach'].forEach(function (id) { fragen[id].oft = ['alg', 'kranken', 'andere:Kurzarbeitergeld', 'elterngeld', 'buergergeld']; });
   return {
     antrag: 'elterngeld', name: 'Elterngeld', kurz: 'Geld für Eltern, die nach der Geburt weniger oder gar nicht arbeiten.', modul: modul, laender: null, // Bayern und Baden-Württemberg: eigener Vordruck, hier Blatt zum Abschreiben
     seiten: {
