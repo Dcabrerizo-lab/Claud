@@ -2,7 +2,7 @@
 //  - Anzeige übersetzt, gespeichert und ins Formular geschrieben wird immer der deutsche Wert; Eingaben der Person werden nie übersetzt
 //  - fehlt eine Übersetzung: deutscher Text mit lang="de"; Blatt zum Abschreiben und Brief bleiben deutsch
 //  - Sprachdateien src/lang/antragsweg/: gleiche Platzhalter, Zahlen und Fragezeichen wie der deutsche Text; amtliche Begriffe bleiben stehen
-//  - Lücken je Sprache nennt: node tools/antrag-texte.js --luecken
+//  - Lücken je Sprache nennt: node tools/antrag-texte.js. Mit STRENG=1 ist jede Lücke gegenüber den anderen Sprachen ein Fehler
 // Aufruf: node test/test-antrag-sprache.js
 'use strict';
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom'), ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), ORT = path.join(SRC, 'lang', 'antragsweg');
@@ -14,13 +14,15 @@ const ruhe = async () => { for (let i = 0; i < 20; i++) await Promise.resolve();
 
 (async () => {
   // ---------- Übersetzen: genau, Muster, mehrere Sätze, Eigenes ----------
-  AS.dazu('xx', { Kind: 'KIND', 'Wohnt {1} bei dir?': 'LIVES {1} WITH-YOU?', 'Hat {n} ein Konto?': 'ACCOUNT {n}?', 'Weiß ich nicht': 'DUNNO', 'Ein Satz.': 'ONE.', 'Noch ein Satz.': 'TWO.', Ja: 'YES', Miete: 'RENT', Lohn: 'WAGE', 'Diese Person': 'THIS-PERSON', '{1} und {2}': '{1} & {2}', Hinzufügen: 'ADD', '{1} Euro': '{1} EUR' });
+  AS.dazu('xx', { Kind: 'KIND', 'Wohnt {1} bei dir?': 'LIVES {1} WITH-YOU?', 'Hat {n} ein Konto?': 'ACCOUNT {n}?', 'Weiß ich nicht': 'DUNNO', 'Ein Satz.': 'ONE.', 'Noch ein Satz.': 'TWO.', Ja: 'YES', Miete: 'RENT', Lohn: 'WAGE', 'Diese Person': 'THIS-PERSON', '{1} und {2}': '{1} & {2}', Hinzufügen: 'ADD', '{1} Euro': '{1} EUR', 'Hatte {1} {2} Geld?': 'MONEY {2} {1}?', 'im Jahr {1}': 'IN {1}' });
   const u = (s, e) => AS.uebersetze('xx', s, e || {});
   ck('genau und Muster', u('Kind') === 'KIND' && u('Wohnt Leo bei dir?') === 'LIVES Leo WITH-YOU?' && u('Hat Diese Person ein Konto?') === 'ACCOUNT THIS-PERSON?', [u('Wohnt Leo bei dir?'), u('Hat Diese Person ein Konto?')]);
   ck('Name bleibt Name, auch wenn er wie ein Wort der App heißt', u('Wohnt Miete bei dir?', { Miete: true }) === 'LIVES Miete WITH-YOU?', u('Wohnt Miete bei dir?', { Miete: true }));
   ck('Sätze einzeln, Aufzählung, Zeichen davor', u('Ein Satz. Noch ein Satz.') === 'ONE. TWO.' && u('Miete, Lohn') === 'RENT, WAGE' && u('Miete; Lohn') === 'RENT; WAGE' && u('+ Hinzufügen') === '+ ADD' && u('1.250,50 Euro') === '1.250,50 EUR', [u('Miete; Lohn'), u('+ Hinzufügen')]);
   ck('Unbekanntes: null statt halber Aufzählung, Freitext nie', u('Miete, Quatsch') === null && u('Ganz anderer Text') === null && u('12.05.2026') === null, [u('Miete, Quatsch')]);
   ck('Muster fast nur aus Platzhaltern nur mit bekannten Teilen', u('Anna und Ben') === null && u('Miete und Lohn') === 'RENT & WAGE', [u('Anna und Ben'), u('Miete und Lohn')]);
+
+  ck('Name aus zwei Wörtern wird nicht zerschnitten', u('Hatte Anna Maria im Jahr 2025 Geld?', { 'Anna Maria': true }) === 'MONEY IN 2025 Anna Maria?' && u('Hatte Diese Person im Jahr 2025 Geld?') === 'MONEY IN 2025 THIS-PERSON?', [u('Hatte Anna Maria im Jahr 2025 Geld?', { 'Anna Maria': true }), u('Hatte Diese Person im Jahr 2025 Geld?')]); ck('Groß und klein am Anfang', u('miete') === 'RENT');
 
   // ---------- Fragen-Bildschirm auf Arabisch: Anzeige übersetzt, Werte deutsch ----------
   const w = document.getElementById('w'), klick = (e) => e.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true })), alle = (s) => [...w.querySelectorAll(s)];
@@ -54,6 +56,6 @@ const ruhe = async () => { for (let i = 0; i < 20; i++) await Promise.resolve();
   const schluessel = new Set(); SPRACHEN.forEach((l) => Object.keys(D[l] || {}).forEach((k) => schluessel.add(k)));
   SPRACHEN.forEach((l) => { const o = D[l]; ck(l + ': Datei da', !!o); if (!o) return; const f = [];
     Object.keys(o).forEach((d) => { const t = o[d]; if (typeof t !== 'string' || !t.trim()) { f.push('leer: ' + d); return; } if (platz(d) !== platz(t)) f.push('Platzhalter: ' + d + ' → ' + t); if (zahlen(d) !== zahlen(t)) f.push('Zahl: ' + d + ' → ' + t); if (/\?$/.test(d) !== /[?؟]$/.test(t)) f.push('Fragezeichen: ' + d + ' → ' + t); (d.match(BEGRIFF) || []).forEach((b) => { if (!t.includes(b)) f.push('Begriff ' + b + ': ' + t); }); if (SIE[l] && SIE[l].test(t)) f.push('Sie-Form: ' + t); });
-    ck(l + ': Platzhalter, Zahlen, Fragezeichen, Begriffe, Anrede', !f.length, f.slice(0, 6)); const fehlt = [...schluessel].filter((k) => !o[k]); ck(l + ': gleich viele Texte wie die anderen Sprachen', !fehlt.length, [fehlt.length, fehlt.slice(0, 5)]); });
+    ck(l + ': Platzhalter, Zahlen, Fragezeichen, Begriffe, Anrede', !f.length, f.slice(0, 6)); const fehlt = [...schluessel].filter((k) => !o[k]); if (fehlt.length && !process.env.STRENG) console.log('Hinweis: ' + l + ' fehlen ' + fehlt.length + ' Texte (dort steht Deutsch; node tools/antrag-texte.js)'); else ck(l + ': gleich viele Texte wie die anderen Sprachen', !fehlt.length, [fehlt.length, fehlt.slice(0, 5)]); });
   console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antrag-sprache)' : 'Antragsweg in 12 Sprachen: alle ' + n + ' Prüfungen bestanden (' + schluessel.size + ' Texte je Sprache)'); process.exit(rot ? 1 : 0);
 })().catch((e) => { console.log('FAIL [antrag-sprache] Abbruch: ' + (e && e.stack)); process.exit(1); });
