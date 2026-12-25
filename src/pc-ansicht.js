@@ -15,7 +15,7 @@ var PcAnsicht = (function () {
   function t(k, p) { return ctx.t(k, p); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn, id) { var b = el('button', cls, text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
-  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return breit ? breit.matches : window.innerWidth >= 1024; }
+  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return !!breit && breit.matches; } // ohne matchMedia: einfache Ansicht
   function klasse(e, n, ein) { if (e.classList.contains(n) !== !!ein) e.classList[ein ? 'add' : 'remove'](n); } // nur bei echter Änderung (Beobachter)
   function an() { return !!ctx && weit() && !document.documentElement.classList.contains('ber-an'); }
   function leeren(id, was) { var b = $(id); letzter[was] = ''; if (b && (b.firstChild || !b.hidden)) { b.textContent = ''; b.hidden = true; } }
