@@ -7216,7 +7216,7 @@
   {
    "id": "af-akte-check",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Haushaltsakte → Check: Haushalt nur einmal erfassen; hin und zurück über Fallbibliothek und 1.500 Zufallshaushalte ohne Unterschied und mit gleicher Rechnung; Leeres füllen, bei Widerspruch nur nach Bestätigung; brutto/netto, warm/kalt, einmalig/jährlich, Kind außerhalb des Haushalts, Mitbewohner, alte Wohnung und nur Vorbelegtes nie als sicher",
+   "pruefung": "Haushaltsakte → Check: Haushalt nur einmal erfassen; hin und zurück über Fallbibliothek und 1.500 Zufallshaushalte ohne Unterschied und mit gleicher Rechnung; still nur, was wörtlich dieselbe Frage beantwortet (Wortlaut festgehalten), Widerspruch nur nach Bestätigung; 4.000 Haushalte mit bekannter Wahrheit von der Akte aus; Geburtsjahr der ältesten Person; Brutto nur passend zum Netto; Entscheidung verfällt bei jeder Änderung der Rohangaben; brutto/netto, warm/kalt, einmalig/jährlich, Kind außerhalb des Haushalts, Mitbewohner, alte Wohnung und nur Vorbelegtes nie als sicher",
    "herkunft": "Auftrag David 25.12.2026 (Haushalt nur einmal erfassen)",
    "art": "automatisch",
    "risiko": "hoch",
