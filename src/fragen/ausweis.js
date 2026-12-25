@@ -4,8 +4,9 @@
 // Einwilligung und Schweigepflicht nie als Frage: Das entscheidet und unterschreibt die Person selbst (hand).
 var FragenAusweis = (function () {
   'use strict';
-  /* global AusweisAntrag */
+  /* global AusweisAntrag, Gleich */
   var node = typeof require === 'function', M = function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('../ausweis-antrag.js') : null; };
+  var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var g = function (k) { return (k.p.sb = k.p.sb || {}); }, F = function (k) { var L = M().LAND; return L[k.land] || L.DB; };
   function mitName(t, n) { return n !== 'Diese Person' ? t.replace(/\{n\}/g, n) : t.replace(/(von|bei|mit) \{n\}/g, '$1 dieser Person').replace(/\{n\}/g, function (m, stelle) { return stelle ? 'diese Person' : n; }); }
@@ -38,10 +39,10 @@ var FragenAusweis = (function () {
   function stoer(k) { return (Array.isArray(g(k).stoerungen) ? g(k).stoerungen : []).filter(function (x) { return txt(x.text); }); }
   // Praxen und Kliniken hängen an der Kennung der Krankheit (Rechenteil: kennungen()). Die Kennung reist in der Zeile mit (id). Steht dort später etwas ganz anderes, ist es eine andere Krankheit:
   // neue Kennung, und wofür die Behandlung war, wird neu gefragt. sText = Text, zu dem die Behandlungen angegeben wurden
-  function aehnlich(x, y) { return txt(x).slice(0, 3).toLowerCase() === txt(y).slice(0, 3).toLowerCase(); }
+  function aehnlich(x, y) { return GL().text(x).slice(0, 3) === GL().text(y).slice(0, 3); }
   function setzStoer(k, l) {
     var h = g(k); M().kennungen(h); var alt = stoer(k), da = {}, war = h.sText || {};
-    h.stoerungen = l.filter(function (x) { return txt(x.text); }).map(function (x) { var n = ohneLeer(x), a = n.id ? null : alt.filter(function (y) { return txt(y.text) === txt(n.text) && !da[y.id]; })[0]; if (a) n.id = a.id; if (n.id && (da[n.id] || (war[n.id] && !aehnlich(war[n.id], n.text)))) delete n.id; if (n.id) da[n.id] = true; return n; });
+    h.stoerungen = l.filter(function (x) { return txt(x.text); }).map(function (x) { var n = ohneLeer(x), a = n.id ? null : alt.filter(function (y) { return GL().name(y.text, n.text) && !da[y.id]; })[0]; if (a) n.id = a.id; if (n.id && (da[n.id] || (war[n.id] && !aehnlich(war[n.id], n.text)))) delete n.id; if (n.id) da[n.id] = true; return n; });
     M().kennungen(h); eine(h); // nur eine Krankheit: jede Behandlung gehört dazu, ohne Frage. Kommt eine zweite dazu, neu fragen
   }
   function eine(h) { var s = (h.stoerungen || []).filter(function (x) { return txt(x.text); }); if (s.length) [].concat(h.aerzte || [], h.kliniken || []).forEach(function (y) { if (s.length === 1 && (y.nr === undefined || y.nrAuto)) { y.nr = [s[0].id]; y.nrAuto = true; } else if (y.nrAuto) { delete y.nrAuto; delete y.nr; } }); }

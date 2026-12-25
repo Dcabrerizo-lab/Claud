@@ -4,8 +4,9 @@
 // wenn(k) an einer Frage: nur dann unter „ändern“ anbieten. „Du“ = Person 1 der Akte; über andere wird mit Namen gefragt.
 var FragenPflegegrad = (function () {
   'use strict';
-  /* global PflegegradAntrag */
+  /* global Gleich, PflegegradAntrag */
   var node = typeof require === 'function', M = function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('../pflegegrad-antrag.js') : null; };
+  var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var g = function (k) { return (k.p.pg = k.p.pg || {}); };
   // Name im Satz: {n}. „Diese Person“ mitten im Satz klein
@@ -82,7 +83,7 @@ var FragenPflegegrad = (function () {
   // Freiwilliges, das vonHand() als „offen:<Kürzel>“ nennt: Der Bildschirm fragt es unter „Mehr angeben (freiwillig)“
   var freiwillig = {
     // Die Anschrift gehört zu einer bestimmten Kasse: kasseFuer = Name der Kasse dazu. Nach einem Wechsel (auch in einem anderen Antrag) gilt sie nicht mehr
-    kasseAnschrift: { art: 'text', seite: 'pgAntrag', kurz: 'Anschrift der Pflegekasse', text: 'Wie ist die Anschrift der Pflegekasse?', hilfe: 'Straße, Hausnummer, Postleitzahl und Ort. Sie steht auf Briefen der Krankenkasse.', lies: function (k) { var o = g(k); return txt(o.kasseFuer).toLowerCase() === txt(k.p.kasse).toLowerCase() ? o.kasseAnschrift : undefined; }, setz: function (k, v) { var o = g(k); o.kasseAnschrift = v; o.kasseFuer = txt(k.p.kasse); } },
+    kasseAnschrift: { art: 'text', seite: 'pgAntrag', kurz: 'Anschrift der Pflegekasse', text: 'Wie ist die Anschrift der Pflegekasse?', hilfe: 'Straße, Hausnummer, Postleitzahl und Ort. Sie steht auf Briefen der Krankenkasse.', lies: function (k) { var o = g(k); return GL().name(o.kasseFuer, k.p.kasse) ? o.kasseAnschrift : undefined; }, setz: function (k, v) { var o = g(k); o.kasseAnschrift = v; o.kasseFuer = txt(k.p.kasse); } },
     termin: einfach('termin', { art: 'text', seite: 'pgAntrag', kurz: 'Kontakt für den Termin', text: 'Wer soll wegen des Termins zur Begutachtung angerufen werden?', hilfe: 'Name und Telefonnummer. Zum Beispiel, wer beim Besuch dabei sein möchte.' })
   };
   Object.keys(freiwillig).forEach(function (id) { fragen[id] = freiwillig[id]; }); // auch unter „ändern“ zu öffnen

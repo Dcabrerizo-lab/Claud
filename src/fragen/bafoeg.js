@@ -9,8 +9,9 @@
 // Zusatz in p.baf: dran: 'ja' = für diese Person soll ein Antrag gestellt werden, welcher ist noch offen. In e1, e2, ehe: von = [Name, Geburtsdatum], zu denen die Antworten gehören. In werdegang[]: was = Art der Zeit (nur für die Anzeige).
 var FragenBafoeg = (function () {
   'use strict';
-  /* global BafoegAntrag, Akte */
+  /* global BafoegAntrag, Akte, Gleich */
   var node = typeof require === 'function', M = function () { return typeof BafoegAntrag !== 'undefined' ? BafoegAntrag : node ? require('../bafoeg-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
+  var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; };
   var txt = function (v) { return typeof v === 'object' ? '' : String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, zwei = function (n) { return ('0' + n).slice(-2); }, kopie = function (o) { return JSON.parse(JSON.stringify(o)); };
   var NEBEN = ['kapital', 'minijob', 'erlass'], LISTEN = ['einkuenfte', 'renten', 'ausland', 'unterhalt', 'verordnung'], ADR = ['str', 'nr', 'plz', 'ort', 'land'], FAM = [['ledig', 'Ledig'], ['verheiratet', 'Verheiratet'], ['eingetragen', 'Eingetragene Lebenspartnerschaft'], ['getrennt', 'Dauernd getrennt lebend'], ['geschieden', 'Geschieden'], ['aufgehoben', 'Lebenspartnerschaft aufgehoben'], ['verwitwet', 'Verwitwet']];
 
@@ -131,7 +132,7 @@ var FragenBafoeg = (function () {
   // Anderer Mensch als vorher: Seine Antworten und sein Einkommen gehören nicht dazu. von = [Name, Geburtsdatum], zu denen die Antworten gehören. Name anders und das
   // Geburtsdatum bestätigt nicht denselben Menschen → fragen (mensch: 'offen'), nie still löschen: Es kann ein Schreibfehler sein. Bis dahin trägt der Rechenteil diese Antworten nicht ein
   function setzPerson(k, kern, z) {
-    var alt = oL(k), neu = Object.assign(setzZeile(z), kern), wer = function (y) { return [txt(txt(y.vor) + ' ' + txt(y.nach)), A().datum(y.geb)]; }, rest = Object.keys(alt).filter(function (f) { return STAMM.concat(['lage', 'wer', 'von', 'mensch', 'menschAntwort']).indexOf(f) < 0 && neu[f] === undefined; }), von = alt.von || wer(alt), jetzt = wer(neu), name = von[0].toLowerCase() !== jetzt[0].toLowerCase();
+    var alt = oL(k), neu = Object.assign(setzZeile(z), kern), wer = function (y) { return [txt(txt(y.vor) + ' ' + txt(y.nach)), A().datum(y.geb)]; }, rest = Object.keys(alt).filter(function (f) { return STAMM.concat(['lage', 'wer', 'von', 'mensch', 'menschAntwort']).indexOf(f) < 0 && neu[f] === undefined; }), von = alt.von || wer(alt), jetzt = wer(neu), name = !GL().name(von[0], jetzt[0]);
     if (rest.length && alt.lage === neu.lage && (alt.wer || '') === (neu.wer || '')) {
       rest.forEach(function (f) { neu[f] = alt[f]; }); if (neu.lage === 'aussen') { neu.von = von; if (name && von[0] && !(von[1] && von[1] === jetzt[1])) neu.mensch = 'offen'; }
     } b(k)[k.x.bei] = neu;

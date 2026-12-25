@@ -9,8 +9,9 @@
 //   vertreterIch ja|nein (Vormund, Vollmacht, Betreuung für eine andere Person der Akte: ist es Person 1? Nie still angenommen), vertreter { vor, nach, str, nr, plz, ort, tel } (bei „eltern“ leer = Person 1, wenn das Kind in der Akte ihr leibliches oder angenommenes ist), termin (Name und Telefon für den Termin)
 var PflegegradAntrag = (function () {
   'use strict';
-  /* global Akte */
+  /* global Akte, Gleich */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
+  var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var WO = { zuhause: 'zu Hause', krankenhaus: 'im Krankenhaus', reha: 'in einer stationären Rehabilitationseinrichtung', hospiz: 'in einem Hospiz', heim: 'in einem Pflegeheim' };
   var LEISTUNG = { geld: 'Pflegegeld', sach: 'Pflegesachleistung (Pflegedienst)', kombi: 'Kombination aus Pflegegeld und Pflegesachleistung', heim: 'Leistungen bei Pflege im Heim', beratung: 'Pflegeberatung' };
@@ -19,7 +20,7 @@ var PflegegradAntrag = (function () {
   // Abs. 3: nicht, wenn die Sorgeberechtigten etwas anderes erklären oder das Familiengericht es ausschließt), § 36 SGB I (ab 15 selbst; die Stelle soll die gesetzliche Vertretung unterrichten, diese kann es schriftlich
   // einschränken). § 36 SGB I gilt für Sozialleistungsträger, nicht für die private Pflegeversicherung
   function darf(g, x) { return x < 18 ? /^(eltern|vormund|pflegeeltern)$/.test(g.schreibt) || (g.schreibt === 'selbst' && x >= 15 && g.versicherung !== 'privat') : /^(selbst|bevollmaechtigt|betreuer)$/.test(g.schreibt); }
-  function kasseAn(p) { var g = p.pg || {}, n = function (v) { return txt(v).toLowerCase(); }; return txt(g.kasseAnschrift) && n(p.kasse) && n(g.kasseFuer) === n(p.kasse) ? txt(g.kasseAnschrift) : ''; }
+  function kasseAn(p) { var g = p.pg || {}; return txt(g.kasseAnschrift) && txt(p.kasse) && GL().name(g.kasseFuer, p.kasse) ? txt(g.kasseAnschrift) : ''; }
   var zeitGilt = function (g) { return !!WO[g.wo] && !/^(heim|hospiz)$/.test(g.wo); };
   // [id, Antworten, nur wenn]
   var FRAGEN = [['art', ['erst', 'hoeher']], ['versicherung', ['gesetzlich', 'privat', 'keine']], ['schreibt', Object.keys(SCHREIBT)], ['wo', Object.keys(WO)],
