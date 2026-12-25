@@ -105,7 +105,7 @@ var Antragsweg = (function () {
     haushalt: { zeigen: function (b) {
       c.akte.personen.forEach(function (p, i) {
         var k = karte(i, i ? ROLLE[p.rolle] : 'Du stellst den Antrag'); k.appendChild(feld(p, 'vor')); k.appendChild(feld(p, 'nach')); k.appendChild(feld(p, 'geb', null, 'datum')); if (c.scan) k.appendChild(knopf('aw-chip aw-foto', 'Ausweis fotografieren', function () { ausweisLesen(i); }));
-        if (i) k.appendChild(knopf('aw-link', 'Entfernen', function () { c.akte.personen.splice(i, 1); if (privat && privat.personen && privat.personen[p.id]) { delete privat.personen[p.id]; if (c.speichernPrivat) c.speichernPrivat({ inhaber: privat.inhaber, iban: privat.iban, personen: privat.personen }); } A().haushaltGeaendert(c.akte); sichern(); zeichnen('h'); })); b.appendChild(k);
+        if (i) k.appendChild(knopf('aw-link', 'Entfernen', function () { c.akte.personen.splice(i, 1); if (privat && privat.personen && privat.personen[p.id]) { delete privat.personen[p.id]; if (c.speichernPrivat) c.speichernPrivat(ablage()); } A().haushaltGeaendert(c.akte); sichern(); zeichnen('h'); })); b.appendChild(k);
       });
       var r = el('div', 'aw-reihe aw-dazu');
       Object.keys(ROLLE).forEach(function (x) { if (x === 'partner' && c.akte.personen.some(function (p) { return p.rolle === 'partner'; })) return; r.appendChild(knopf('aw-plus', '+ ' + ROLLE[x], function () { c.akte.personen.push({ rolle: x, jn: {} }); A().kennungen(c.akte); A().haushaltGeaendert(c.akte); sichern(); zeichnen('letzte'); })); });
@@ -235,37 +235,40 @@ var Antragsweg = (function () {
       if (ziel) { if (ziel.tagName === 'INPUT') ziel.setAttribute('aria-invalid', 'true'); var e = ziel.closest('.aw-feld, .aw-wahl, .aw-wer'); if (e) e.classList.add('fehlt'); erstes = erstes || ziel; } 
     });
     if (o.some(function (x) { return x.grund; })) { m.textContent = 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
-    // Keine Sackgasse: Was man nicht weiß, bleibt leer und steht am Ende in der Liste. Widersprüche müssen weg, Name und Geburtsdatum müssen da sein (davon hängen die Formulare ab).
-    var tr = box.querySelector('.aw-trotzdem'); tr.textContent = ''; if (seite !== 'haushalt' && !o.some(function (x) { return x.grund; })) tr.appendChild(knopf('aw-link', 'Weiß ich gerade nicht, ich trage es später selbst ein', bestaetigen));
+    // Keine Sackgasse: Was man nicht weiß, bleibt leer und steht am Ende in der Liste. Widersprüche müssen weg, Name, Geburtsdatum und Wohnform müssen da sein (davon hängen die Formulare ab).
+    var tr = box.querySelector('.aw-trotzdem'); tr.textContent = ''; if (seite !== 'haushalt' && !o.some(function (x) { return x.grund || x.id === 'wohnen'; })) tr.appendChild(knopf('aw-link', 'Weiß ich gerade nicht, ich trage es später selbst ein', bestaetigen));
     m.textContent = o.length === 1 ? 'Eine Angabe fehlt noch oder stimmt nicht.' : o.length + ' Angaben fehlen noch oder stimmen nicht.'; if (erstes) erstes.focus();
   }
   function name(x) { var n = FORMULAR[x.vordruck], p = x.person ? ' ' + rufname(x.person) : ''; return x.vordruck === 'WEP' ? n + p : n + (x.vordruck === 'KI' ? ':' + p : x.vordruck === 'EK' ? ' von ' + rufname(x.person || 0) : ''); }
   var PRTEXT = { m: 'männlich', w: 'weiblich', d: 'divers', k: 'keine Angabe' };
   // Freiwillig am Ende: spart das Eintragen von Hand. Falsch getippte Nummern erkennt SoLo an der Prüfziffer
+  function ablage() { return { inhaber: privat.inhaber, iban: privat.iban, fuer: privat.fuer, personen: privat.personen }; }
   function privatKarte() {
     var bl = blaetter(), k = el('details', 'aw-karte aw-privat'); k.appendChild(el('summary', '', 'Konto und Nummern auch eintragen lassen')); if (privat && privat.offen) k.open = true;
     k.addEventListener('toggle', function () { if (privat) privat.offen = k.open; });
     k.appendChild(el('p', 'aw-klein', 'SoLo merkt sie sich verschlüsselt in deinem Ordner auf diesem Gerät, damit du sie für den nächsten Antrag nicht neu eingibst. Was du nicht zur Hand hast, lässt du leer.'));
     privat = privat || { personen: {} }; privat.personen = privat.personen || {};
-    var merken = function () { if (c.speichernPrivat) c.speichernPrivat({ inhaber: privat.inhaber, iban: privat.iban, personen: privat.personen }); };
-    var vorher = JSON.stringify(privat.personen); A().privatPassend(c.akte, privat); if (JSON.stringify(privat.personen) !== vorher) merken();
+    var merken = function () { if (c.speichernPrivat) c.speichernPrivat(ablage()); };
+    var vorher = JSON.stringify(ablage()); A().privatPassend(c.akte, privat); if (JSON.stringify(ablage()) !== vorher) merken();
+    var geaendert = function (o, p) { if (o.fuer && JSON.stringify(o.fuer) !== JSON.stringify(A().wer(p))) k.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (String(p.vor || '').trim() || 'dieser Person') + ' gehört.')); };
+    geaendert(privat, c.akte.personen[0]);
     var f = function (o, id, text, pruef, falsch, p) {
       var w = el('div', 'aw-feld'), l = el('label', '', text), n = el('input'), m = el('p', 'aw-klein aw-falsch'); n.id = 'aw' + (++nr); l.htmlFor = n.id; m.id = n.id + 'm'; n.type = 'text'; n.setAttribute('autocomplete', 'off'); n.setAttribute('data-aw-privat', id); n.value = o[id] || '';
       var zeig = function () { var schlecht = !!n.value.trim() && !!pruef && !pruef(n.value); w.classList.toggle('fehlt', schlecht); m.textContent = schlecht ? falsch : ''; if (schlecht) { n.setAttribute('aria-invalid', 'true'); n.setAttribute('aria-describedby', m.id); } else { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby'); } };
-      n.addEventListener('input', function () { o[id] = n.value; if (p) o.fuer = A().wer(p); merken(); }); n.addEventListener('change', zeig); w.appendChild(l); w.appendChild(n); w.appendChild(m); if (n.value) zeig(); return w;
+      n.addEventListener('input', function () { o[id] = n.value; o.fuer = o.fuer || A().wer(p); merken(); }); n.addEventListener('change', zeig); w.appendChild(l); w.appendChild(n); w.appendChild(m); if (n.value) zeig(); return w;
     };
-    k.appendChild(f(privat, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)')); k.appendChild(f(privat, 'iban', 'IBAN', A().iban, 'Diese IBAN stimmt nicht. Vergleiche sie mit deiner Bankkarte.'));
+    k.appendChild(f(privat, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)', null, '', c.akte.personen[0])); k.appendChild(f(privat, 'iban', 'IBAN', A().iban, 'Diese IBAN stimmt nicht. Vergleiche sie mit deiner Bankkarte.', c.akte.personen[0]));
     c.akte.personen.forEach(function (p, i) {
       if (!bl[i]) return; var o = privat.personen[p.id] = privat.personen[p.id] || {}; k.appendChild(el('h3', '', rufname(i)));
-      var frei = function (v) { var x = A().steuer(v); return x && !Object.keys(privat.personen).some(function (id) { return id !== p.id && A().steuer(privat.personen[id].steuer) === x; }); };
-      k.appendChild(f(o, 'steuer', 'Steuer-ID (11 Ziffern)', frei, 'Diese Steuer-ID stimmt nicht oder steht schon bei einer anderen Person. Du findest sie zum Beispiel auf der Lohnabrechnung.', p));
-      k.appendChild(f(o, 'rv', 'Rentenversicherungsnummer', A().rente, 'Diese Nummer stimmt nicht. Sie hat 12 Zeichen und einen Buchstaben in der Mitte.', p));
+      geaendert(o, p); var frei = function (art, pruef) { return function (v) { return pruef(v) && !A().doppelt(privat, art, p.id); }; };
+      k.appendChild(f(o, 'steuer', 'Steuer-ID (11 Ziffern)', frei('steuer', A().steuer), 'Diese Steuer-ID stimmt nicht oder steht schon bei einer anderen Person. Du findest sie zum Beispiel auf der Lohnabrechnung.', p));
+      k.appendChild(f(o, 'rv', 'Rentenversicherungsnummer', frei('rv', A().rente), 'Diese Nummer stimmt nicht oder steht schon bei einer anderen Person. Sie hat 12 Zeichen und einen Buchstaben in der Mitte.', p));
       var w = el('fieldset', 'aw-wahl'); w.setAttribute('data-aw-geschlecht', i); w.appendChild(el('legend', '', 'Geschlecht')); var r = el('div', 'aw-reihe');
-      Object.keys(PRTEXT).forEach(function (x) { var b = knopf('aw-chip', PRTEXT[x], function () { o.geschlecht = o.geschlecht === x ? '' : x; o.fuer = A().wer(p); merken(); [].slice.call(r.children).forEach(function (y) { y.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', String(o.geschlecht === x)); }); b.setAttribute('aria-pressed', String(o.geschlecht === x)); r.appendChild(b); });
+      Object.keys(PRTEXT).forEach(function (x) { var b = knopf('aw-chip', PRTEXT[x], function () { o.geschlecht = o.geschlecht === x ? '' : x; o.fuer = o.fuer || A().wer(p); merken(); [].slice.call(r.children).forEach(function (y) { y.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', String(o.geschlecht === x)); }); b.setAttribute('aria-pressed', String(o.geschlecht === x)); r.appendChild(b); });
       w.appendChild(r); k.appendChild(w);
     });
     k.appendChild(knopf('aw-chip', 'Übernehmen', function () { privat.offen = false; zeichnen('h'); }));
-    k.appendChild(knopf('aw-link', 'Konto und Nummern löschen', function () { privat = null; if (c.speichernPrivat) c.speichernPrivat(null); zeichnen('h'); })); return k;
+    k.appendChild(knopf('aw-link', 'Konto und Nummern löschen', function () { if (this.textContent !== 'Wirklich löschen?') { this.textContent = 'Wirklich löschen?'; return; } privat = null; if (c.speichernPrivat) c.speichernPrivat(null); zeichnen('h'); })); return k;
   }
   function paket() {
     A().folgern(c.akte, tag());
@@ -273,14 +276,15 @@ var Antragsweg = (function () {
     streit().forEach(function (x) { var s = seiteVon(x); if (un.indexOf(s) < 0) un.push(s); });
     var k = el('div', 'aw-kopf'); k.appendChild(knopf('aw-zurueck', '← Angaben ändern', function () { seite = 'haushalt'; zeichnen('h'); })); box.appendChild(k);
     var h = el('h2', '', o.length || un.length ? 'Fast fertig' : 'Dein Antrag ist vorbereitet'); h.tabIndex = -1; box.appendChild(h); var b = el('div', 'aw-inhalt'); box.appendChild(b);
-    if (o.length) { var g = el('div', 'aw-karte aw-offen'); g.appendChild(el('h3', '', o.length === 1 ? 'Eine Angabe fehlt noch' : o.length + ' Angaben fehlen noch')); g.appendChild(el('p', '', un.length ? 'Sieh dir die offenen Seiten einmal an. Was du nicht weißt, darfst du überspringen.' : 'Diese Stellen bleiben im Formular leer. Du kannst sie jetzt ergänzen oder später von Hand eintragen.')); g.appendChild(knopf('aw-chip', un.length ? 'Jetzt ansehen' : 'Jetzt ergänzen', function () { seite = naechste(null, true); zeichnen('h'); })); b.appendChild(g); }
+    if (o.length) { var g = el('div', 'aw-karte aw-offen'); g.appendChild(el('h3', '', o.length === 1 ? 'Eine Angabe fehlt noch' : o.length + ' Angaben fehlen noch')); g.appendChild(el('p', '', un.length ? 'Sieh dir die offenen Seiten einmal an. Was du nicht weißt, darfst du überspringen.' : 'Diese Stellen bleiben im Formular leer. Du kannst sie jetzt ergänzen oder später von Hand eintragen.')); if (un.length) g.appendChild(knopf('aw-chip', 'Jetzt ansehen', function () { seite = naechste(null, true); zeichnen('h'); }));
+      else sichtbar().forEach(function (x) { var n = offenAuf(x[0]).length; if (n) g.appendChild(knopf('aw-chip aw-luecke', x[1] + (n > 1 ? ' (' + n + ')' : ''), function () { seite = x[0]; zeichnen('h'); })); }); b.appendChild(g); }
     else if (un.length) { var g2 = el('div', 'aw-karte aw-offen'); g2.appendChild(el('h3', '', un.length === 1 ? 'Eine Seite ist noch nicht bestätigt' : un.length + ' Seiten sind noch nicht bestätigt')); g2.appendChild(el('p', '', 'SoLo hat dort etwas vorausgefüllt oder etwas hat sich geändert. Schau kurz drüber.')); g2.appendChild(knopf('aw-chip', 'Jetzt ansehen', function () { seite = naechste(); zeichnen('h'); })); b.appendChild(g2); }
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status');
     var f = el('div', 'aw-karte'); f.appendChild(el('h3', '', kann.length + ' Formulare')); kann.forEach(function (x) {
       var z = el('details', 'aw-form'); z.setAttribute('data-aw-form', x.vordruck + (x.person || '')); z.appendChild(el('summary', '', name(x))); z.appendChild(el('p', 'aw-klein', 'Das trägst du selbst ein:')); var ul = el('ul');
       A().vonHand(a, x.vordruck, x.person, tag(), privat).forEach(function (y) { ul.appendChild(el('li', '', HAND[y] || 'Einzelheiten zu: ' + (FRAGE[y.slice(3)] || [y])[0])); }); z.appendChild(ul); z.appendChild(knopf('aw-link', 'Nur dieses Formular speichern', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern([x], m); })); f.appendChild(z);
     }); b.appendChild(f);
-    if (mehr.length) { var z = el('div', 'aw-karte'); z.appendChild(el('h3', '', 'Diese Formulare brauchst du auch')); z.appendChild(el('p', 'aw-klein', 'SoLo füllt sie noch nicht aus. Du bekommst sie beim Jobcenter.')); var ul = el('ul'); mehr.forEach(function (x) { ul.appendChild(el('li', '', x.mitbewohner ? 'Für Mitbewohner: Frag das Jobcenter, welche Anlage nötig ist' : ZUSATZ[x.vordruck] + ' (' + rufname(x.person || 0) + ')' + (x.vielleicht ? ', nur wenn der Vater nicht mit im Haushalt lebt' : ''))); }); z.appendChild(ul); b.appendChild(z); }
+    if (mehr.length) { var z = el('div', 'aw-karte'); z.appendChild(el('h3', '', 'Diese Formulare brauchst du auch')); z.appendChild(el('p', 'aw-klein', 'SoLo füllt sie noch nicht aus. Du bekommst sie beim Jobcenter.')); var ul = el('ul'); mehr.forEach(function (x) { ul.appendChild(el('li', '', x.mitbewohner ? 'Für Mitbewohner: Frag das Jobcenter, welche Anlage nötig ist' : ZUSATZ[x.vordruck] + ' (' + rufname(x.person || 0) + ')' + (x.vielleicht ? ', nur ' + x.vielleicht : ''))); }); z.appendChild(ul); b.appendChild(z); }
     if (!un.length) b.appendChild(privatKarte());
     b.appendChild(el('p', '', 'Lies alles einmal durch. Du unterschreibst den Antrag, nicht SoLo.'));
     var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Alles in einer Datei zum Drucken', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern(kann, m, true); }));
@@ -288,7 +292,7 @@ var Antragsweg = (function () {
   }
   // Nacheinander füllen; Fall gewechselt → Rest verwerfen (docs/ASYNC-WEGE.md)
   function speichern(liste, m, eine) {
-    var n = ++lauf, ctx = c, v = c.vorgang ? c.vorgang() : '', stand = JSON.parse(JSON.stringify(c.akte)), geheim = privat ? JSON.parse(JSON.stringify(privat)) : null, t = tag(), fertig = 0, fehlt = [], stapel = [];
+    var n = ++lauf, ctx = c, v = c.vorgang ? c.vorgang() : '', stand = JSON.parse(JSON.stringify(c.akte)), geheim = privat ? JSON.parse(JSON.stringify(privat)) : null, t = tag(), fertig = 0, fehlt = [], stapel = [], luecken = offen().length;
     var gilt = function () { return n === lauf && ctx === c && v === (c.vorgang ? c.vorgang() : ''); };
     m.textContent = 'Formulare werden ausgefüllt …';
     var namen = {}; liste.forEach(function (x) { namen[x.vordruck + (x.person || '')] = name(x); });
@@ -297,7 +301,7 @@ var Antragsweg = (function () {
         if (!gilt()) return null; var fa = P().FASSUNGEN.filter(function (f) { return f.vordruck === x.vordruck; })[0], nm = namen[x.vordruck + (x.person || '')];
         return ctx.pdf.vordruck(x.vordruck).then(function (roh) { if (!roh) { fehlt.push(nm); return null; } return P().fuellen(r[0], roh, fa.id, A().eintraege(stand, x.vordruck, x.person || 0, t).concat(A().privatEintraege(stand, geheim, x.vordruck, x.person || 0, t)), r[1] || {}).then(function (b) { if (!gilt()) return null; fertig++; if (eine) { stapel.push(b); return null; } return ctx.pdf.ausgeben(b, (nm.replace(/[ÄÖÜäöüß]/g, function (z) { return { 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue', 'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss' }[z]; }).replace(/[^A-Za-z0-9]+/g, '-') + '.pdf')); }); })
           .catch(function (e) { fehlt.push(nm + (e && e.code === 'zuLang' ? ' (zu lang: „' + String((A().eintraege(stand, x.vordruck, x.person || 0, t).filter(function (y) { return y.feld === e.feld; })[0] || {}).wert || '').slice(0, 40) + '“)' : '')); });
-      }); }, Promise.resolve()).then(function () { if (!eine || !stapel.length || !gilt()) return null; return P().zusammen(r[0], stapel).then(function (b) { return gilt() ? ctx.pdf.ausgeben(b, fehlt.length ? 'Antrag-unvollstaendig.pdf' : 'Antrag-komplett.pdf') : null; }); });
+      }); }, Promise.resolve()).then(function () { if (!eine || !stapel.length || !gilt()) return null; return P().zusammen(r[0], stapel).then(function (b) { return gilt() ? ctx.pdf.ausgeben(b, fehlt.length || luecken ? 'Antrag-unvollstaendig.pdf' : 'Antrag-komplett.pdf') : null; }); });
     }).then(function () { if (gilt()) m.textContent = (fertig ? fertig + (fertig === 1 ? ' Formular' : ' Formulare') + (eine ? ' in einer Datei gespeichert.' : ' gespeichert.') : '') + (fehlt.length ? ' Nicht geklappt: ' + fehlt.join(', ') + '.' : ''); }, function () { if (gilt()) m.textContent = 'Das hat nicht geklappt. Versuch es noch einmal.'; });
   }
   function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile); seite = s || naechste(); zeichnen('h'); }

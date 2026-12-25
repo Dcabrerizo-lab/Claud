@@ -61,7 +61,7 @@ var Akte = (function () {
   // jn: { id: 'ja' | 'nein' }. arbeit: 'ja' | 'nein' (jetzt); dazu ag, agStr, agNr, agPlz, agOrt, lohnMonat: 'laufend' | 'folge'.
   // einnahmen: [Kürzel wie im Vordruck EK Nr. 23], ['Keine'] = ausdrücklich keine. beziehung (Kind): leiblich | partnerkind | geschwister | sonstig
   // Feste Kennung je Person im Vorgang (Zuordnung von Konto und Nummern, auch wenn jemand dazukommt oder geht); nie wiederverwendet
-  function kennungen(a) { (a.personen || []).forEach(function (p) { if (!p.id) { a.zaehler = (a.zaehler || 0) + 1; p.id = 'p' + a.zaehler; } }); return a; }
+  function kennungen(a) { (a.personen || []).forEach(function (p) { a.zaehler = Math.max(a.zaehler || 0, +String(p.id || '').slice(1) || 0); }); (a.personen || []).forEach(function (p) { if (!p.id) { a.zaehler = (a.zaehler || 0) + 1; p.id = 'p' + a.zaehler; } }); return a; }
   function leer() { return { v: 1, zaehler: 1, personen: [{ id: 'p1', rolle: 'ich', jn: {} }], autos: [], vermoegen: {} }; }
   var FAM = ['ledig', 'verheiratet', 'verwitwet', 'eingetragen', 'getrennt', 'geschieden', 'aufgehoben'], ENDE = /^(getrennt|geschieden|aufgehoben)$/;
   // Welche Anlage beschreibt die Person? HA (antragstellend), WEP (Partner; unverheiratetes Kind 15 bis 24), KI (Kind unter 15), '' (gehört nicht sicher dazu),
@@ -140,7 +140,7 @@ var Akte = (function () {
     var aus = [], personen = a.personen || [];
     var pr = function (p, i, seite, liste) { liste.forEach(function (x) { if (!FORM[x[1]](p[x[0]])) aus.push({ id: x[0], seite: seite, person: i }); }); };
     personen.forEach(function (p, i) {
-      pr(p, i, 'person', NAME.slice(0, 2)); if (!datumLage(p.geb, 'vor', tag)) aus.push({ id: 'geb', seite: 'person', person: i });
+      pr(p, i, 'person', NAME.slice(0, 2)); if ((p.rolle !== 'andere' || txt(p.geb)) && !datumLage(p.geb, 'vor', tag)) aus.push({ id: 'geb', seite: 'person', person: i });
       if (!i && jnVon(p.jn, 'keinWohnsitz') !== 'ja') pr(p, i, 'person', ANSCHRIFT);
       var b = blatt(p, i, tag);
       if (b === null && datum(p.geb)) { if (FAM.indexOf(p.familienstand) < 0) aus.push({ id: 'familienstand', seite: 'familie', person: i }); if (!BEZIEHUNG[p.beziehung]) aus.push({ id: 'beziehung', seite: 'familie', person: i }); }
@@ -203,8 +203,8 @@ var Akte = (function () {
       if (bl[i] === 'KI') return;
       if (jnVon(p.jn, 'selbstJetzt') === 'ja') dazu('EKS', i);
       if (ENDE.test(p.familienstand)) dazu('UH1', i);
-      if (jnVon(p.jn, 'schwanger') === 'ja' && !/^(verheiratet)$/.test(p.familienstand)) { dazu('UH2', i); if (i) aus[aus.length - 1].vielleicht = true; } // WEP Nr. 27: nur, wenn der Vater nicht zur Bedarfsgemeinschaft gehört
-      if (p.rolle === 'partner' && !ehe(a)) dazu('VE', i); // WEP Nr. 13 „Partnerin/Partner (füllen Sie auch die Anlage VE aus)“
+      if (jnVon(p.jn, 'schwanger') === 'ja' && !/^(verheiratet)$/.test(p.familienstand)) { dazu('UH2', i); if (i) aus[aus.length - 1].vielleicht = 'wenn der Vater nicht mit im Haushalt lebt'; } // WEP Nr. 27: nur, wenn der Vater nicht zur Bedarfsgemeinschaft gehört
+      if (p.rolle === 'partner' && !ehe(a)) { dazu('VE', i); if (!p.familienstand || !(personen[0] || {}).familienstand) aus[aus.length - 1].vielleicht = 'wenn ihr nicht verheiratet seid'; } // WEP Nr. 13 „Partnerin/Partner (füllen Sie auch die Anlage VE aus)“
     });
     return aus;
   }
@@ -309,20 +309,28 @@ var Akte = (function () {
   // Karte überschrieben statt entfernt (Name UND Geburtsdatum anders als beim Eintippen): Nummern gehören einem anderen Menschen → verwerfen
   function wer(p) { return [(txt(p.vor) + ' ' + txt(p.nach)).toLowerCase(), datum(p.geb)]; }
   function privatPassend(a, privat) {
-    if (!privat || !privat.personen) return privat;
+    if (!privat) return privat; privat.personen = privat.personen || {};
+    var fremd = function (f, p) { var n = wer(p); return !!f && f[0] !== n[0] && f[1] !== n[1]; }, ich = (a.personen || [])[0];
+    // Konto: gehört zur antragstellenden Person beim Eintippen, auch wenn ein anderer Inhaber dasteht
+    if (ich && fremd(privat.fuer, ich)) { delete privat.iban; delete privat.inhaber; delete privat.fuer; }
     Object.keys(privat.personen).forEach(function (id) {
-      var p = (a.personen || []).filter(function (x) { return x.id === id; })[0], f = privat.personen[id].fuer, n = p && wer(p);
-      if (!p || (f && f[0] !== n[0] && f[1] !== n[1])) delete privat.personen[id];
+      var p = (a.personen || []).filter(function (x) { return x.id === id; })[0];
+      if (!p || fremd(privat.personen[id].fuer, p)) delete privat.personen[id];
     });
     return privat;
   }
+  // Dieselbe Steuer-ID oder Rentennummer bei zwei Personen: eine ist falsch, niemand weiß welche → bei beiden leer
+  function doppelt(privat, art, id) {
+    var lies = art === 'rv' ? rente : steuer, pp = (privat || {}).personen || {}, v = lies((pp[id] || {})[art]);
+    return !!v && Object.keys(pp).some(function (x) { return x !== id && lies(pp[x][art]) === v; });
+  }
   function privatEintraege(a, privat, vordruck, person, tag) {
-    privat = privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null); var aus = [], n = { HA: 0, WEP: 1, KI: 2 }[vordruck], i = person || 0, pr = ((privat || {}).personen || {})[((a.personen || [])[i] || {}).id] || {};
+    privat = privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null); var aus = [], n = { HA: 0, WEP: 1, KI: 2 }[vordruck], i = person || 0, id = ((a.personen || [])[i] || {}).id, pr = ((privat || {}).personen || {})[id] || {};
     if (!privat || n === undefined || blatt((a.personen || [])[i] || {}, i, tag) !== vordruck) return aus;
     var t = function (f, v) { if (v) aus.push({ feld: f, wert: v, aus: 'privat' }); }, x = function (f) { aus.push({ feld: f, kreuz: true, aus: 'privat' }); };
     if (vordruck === 'HA' && iban(privat.iban)) { t('txtfKonto', txt(privat.inhaber) || (txt(a.personen[0].vor) + ' ' + txt(a.personen[0].nach)).trim()); t('txtfKontoIBAN', iban(privat.iban)); }
-    t('numfStIDNr', steuer(pr.steuer));
-    if (rente(pr.rv)) { x(['chbxRVNrVorhanden', 'chbxBGRVVorhanden', 'chbxKindRVVorhanden'][n]); t(['txtfRVNr', 'txtfBGRVNr', 'txtfKindRVNr'][n], rente(pr.rv)); }
+    if (!doppelt(privat, 'steuer', id)) t('numfStIDNr', steuer(pr.steuer));
+    if (rente(pr.rv) && !doppelt(privat, 'rv', id)) { x(['chbxRVNrVorhanden', 'chbxBGRVVorhanden', 'chbxKindRVVorhanden'][n]); t(['txtfRVNr', 'txtfBGRVNr', 'txtfKindRVNr'][n], rente(pr.rv)); }
     if (GESCHLECHT[pr.geschlecht]) x(GESCHLECHT[pr.geschlecht][n]);
     return aus;
   }
@@ -429,6 +437,6 @@ var Akte = (function () {
   }
   var STAAT = { D: 'deutsch', TUR: 'türkisch', SYR: 'syrisch', UKR: 'ukrainisch', AFG: 'afghanisch', IRQ: 'irakisch', IRN: 'iranisch', POL: 'polnisch', ROU: 'rumänisch', BGR: 'bulgarisch', ITA: 'italienisch', GRC: 'griechisch', HRV: 'kroatisch', RUS: 'russisch', SOM: 'somalisch', ERI: 'eritreisch', AUT: 'österreichisch', ESP: 'spanisch', FRA: 'französisch', HUN: 'ungarisch' };
 
-  return { wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { doppelt: doppelt, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;
