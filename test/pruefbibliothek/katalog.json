@@ -5052,7 +5052,7 @@
   {
    "id": "af-alg-blatt",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Arbeitslosengeld (kein Vordruck, Blatt für den Online-Antrag): Fristen § 38 und § 141 SGB III einschließlich Monatsende, Schaltjahr und Jahreswechsel, keine frühe Meldung bei betrieblicher Ausbildung; Betriebseinnahmen nie als Gewinn; veraltete Angaben, fremdes Konto und Antworten einer anderen Person nie im Blatt; ohne feste Wohnung und Ausland keine Sackgasse",
+   "pruefung": "Haushaltsakte → Arbeitslosengeld (kein Vordruck, Blatt für den Online-Antrag): Fristen § 38 und § 141 SGB III einschließlich Monatsende, Schaltjahr und Jahreswechsel, keine frühe Meldung bei betrieblicher Ausbildung; Betriebseinnahmen nie als Gewinn; veraltete Angaben, fremdes Konto und Antworten einer anderen Person nie im Blatt; ohne feste Wohnung und Ausland keine Sackgasse. Arbeitslosengeld, zwei Erwachsene: Die Bestätigung gilt nur für die eine Person (Wechsel hin und zurück); Tag des Erfahrens gehört zu genau einem Ende; Frist heute, gestern und Ende vor Jahren richtig benannt",
    "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5090,7 +5090,7 @@
   {
    "id": "af-asylblg-blatt",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Asylbewerberleistungen (Blatt nach dem Antrag der Stadt Dresden): Aufenthaltsstatus und Einreise nur bei antragstellender Person und Partner, nie bei Kindern oder anderen, nie geraten; ohneAufenthalt() entfernt jede Spur; Weitergabe nimmt die Akte nicht oder nur so mit",
+   "pruefung": "Haushaltsakte → Asylbewerberleistungen (Blatt nach dem Antrag der Stadt Dresden): Aufenthaltsstatus und Einreise nur bei antragstellender Person und Partner, nie bei Kindern oder anderen, nie geraten; ohneAufenthalt() entfernt jede Spur; Weitergabe nimmt die Akte nicht oder nur so mit. Asylbewerberleistungen: „Ich habe kein Papier“ wird nicht gespeichert und steht nicht im Blatt, dafür Rat zur Beratung; für wen die Leistung ist; Vermögen ohne Betrag nicht fertig; Hinweis auf das Jobcenter bei Aufenthaltserlaubnis",
    "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5134,44 +5134,6 @@
    "risiko": "hoch",
    "test": [
     "test/test-fragen-rueckzug.js"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "af-al-stand",
-   "bereich": "Bedienung",
-   "pruefung": "Arbeitslosengeld, zwei Erwachsene: Die Bestätigung gilt nur für die eine Person (Wechsel hin und zurück); Tag des Erfahrens gehört zu genau einem Ende; Frist heute, gestern und Ende vor Jahren richtig benannt",
-   "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-alg-antrag.js"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "af-asl-papier",
-   "bereich": "Bedienung",
-   "pruefung": "Asylbewerberleistungen: „Ich habe kein Papier“ wird nicht gespeichert und steht nicht im Blatt, dafür Rat zur Beratung; für wen die Leistung ist; Vermögen ohne Betrag nicht fertig; Hinweis auf das Jobcenter bei Aufenthaltserlaubnis",
-   "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-asylblg-antrag.js"
    ],
    "fassungen": [
     "start"

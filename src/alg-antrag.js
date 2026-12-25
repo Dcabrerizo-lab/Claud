@@ -53,6 +53,7 @@ var AlgAntrag = (function () {
 
   // Letzter Tag vor mehr als 18 Monaten: Von den nötigen 12 Monaten in den letzten 30 können dann aus dieser Stelle keine 12 mehr übrig sein → nur Hinweis, kein altes Datum als Frist
   function lange(g, tag) { var e = iso(g.ende); return endet(g) && !!e && e < minusMonate(tag, 18); }
+  // Online nur mit Ausweis mit Online-Funktion (auch elektronischer Aufenthaltstitel, eID-Karte) und PIN: arbeitsagentur.de, „Wie Sie sich arbeitslos melden“, Abruf 24.12.2026; § 141 Abs. 1 Satz 2 SGB III
   // Schritte: [{ art, bis?, vorbei?, ab? }], art arbeitsuchend | arbeitslos | antrag. Tage ohne Verschiebung bei Wochenende oder Feiertag (sichere Seite)
   function schritte(a, tag) {
     var i = wer(a, tag), g = i < 0 ? {} : aktuell(a, tag).personen[i].al || {}, e = iso(g.ende), aus = [];
@@ -63,7 +64,7 @@ var AlgAntrag = (function () {
   function schrittText(s, tag) {
     if (s.art === 'antrag') return 'Antrag auf Arbeitslosengeld online stellen (www.arbeitsagentur.de, mit eigenem Online-Konto).';
     if (s.art === 'arbeitsuchend') return s.heute ? 'Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.' : s.vorbei ? 'Arbeitsuchend melden: Die Frist war wahrscheinlich am ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitsuchend melden: spätestens am ' + schoen(s.bis) + '.';
-    var wie = ' Das geht online auf www.arbeitsagentur.de oder persönlich bei der Agentur für Arbeit.';
+    var wie = ' Das geht persönlich bei der Agentur für Arbeit oder online auf www.arbeitsagentur.de. Online brauchst du einen Ausweis mit Online-Funktion und die PIN dazu. Klappt es online nicht, geh am selben Tag hin.';
     return (s.lange ? 'Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.' : s.heute ? 'Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.' : !s.bis ? 'Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.' : s.vorbei ? 'Arbeitslos melden: Dein erster Tag ohne Arbeit war der ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitslos melden: spätestens am ' + schoen(s.bis) + '.' + (s.ab > tag ? ' Möglich ab ' + schoen(s.ab) + '.' : '')) + wie;
   }
 

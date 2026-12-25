@@ -231,6 +231,7 @@ Kein öffentlicher Vordruck gefunden. Der Antrag läuft online; SoLo liefert ein
 | Agentur für Arbeit Iserlohn, Arbeitshilfe Antrag auf Arbeitslosengeld (ba262186, arbeitsagentur.de/vor-ort/datei) | August 2026 | Online-Konto; Schritt 4 „Werdegang“ mit Anforderung der Arbeitsbescheinigung beim Arbeitgeber und dessen Adresse; Punkt 11 speichern oder absenden |
 | Agentur für Arbeit Aschaffenburg, Arbeitslosengeld beantragen (ba229852) | Oktober 2024 | Punkt 4 „Werdegang“: Beschäftigungen und weitere Zeiten; Telefon 0800 4 5555 00 |
 | alg_online_anleitung_ba217874.pdf | Datei Juli 2025 | wie oben |
+| arbeitsagentur.de, „Wie Sie sich arbeitslos melden“ | Abruf 24.12.2026 | Online-Meldung nur mit Ausweis mit Online-Funktion und PIN; sonst persönlich, auch ohne Termin; frühestens 3 Monate vorher, spätestens am ersten Tag |
 | SGB III §§ 38, 136, 138, 141, 147, 149, 153, 155, 156, 159 (`docs/gesetze-stand.json`) | Abruf 03.12.2026 | Fristen und alle übrigen Fragen |
 
 Offen: Reihenfolge der übrigen Punkte des Online-Antrags (nicht öffentlich beschrieben). Das Blatt sagt das dazu.
