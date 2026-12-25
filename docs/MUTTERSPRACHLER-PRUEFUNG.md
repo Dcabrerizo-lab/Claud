@@ -83,6 +83,30 @@ Von Claude übersetzt, ohne Muttersprachler. Bitte zuerst diese unsicheren Stell
 | Anrede und Geschlecht | „-łeś/-łaś“, „-ł(a)“ | „(ă)“ | „(e)“ | Gut lesbar? |
 | Monat mit Jahr | Genitiv („stycznia 2027“) | – | – | Passt der Fall in jedem Satz? |
 
+## Antragsweg, Polnisch, Rumänisch, Französisch, Englisch, Arabisch: unsichere Stellen (Vier-Augen-Prüfung der Risikosätze, 25.12.2026)
+
+Kennung = Kennung aus `node tools/antrag-risiko.js --vergleich pl` (ebenso `ro`, `fr`, `en`, `ar`). Nicht aufgeführte Sätze waren in der Rückübersetzung ohne Sinnfehler; ein Muttersprachler hat sie noch nicht gelesen.
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| pl | rechtliche Betreuung (`f1770b`, `1126fd`) | kuratela, kurator | Trifft „kuratela“ die deutsche Betreuung, ohne an Entmündigung zu denken? |
+| pl | möglicherweise | możliwe, że … | Klingt der Satzbau natürlich, z. B. `b6794c`, `00ea21`? |
+| ro | Enkelkind (`cfb6ea`) | nepot (copilul copilului) | „nepot“ heißt auch Neffe. Ist der Zusatz verständlich? |
+| ro | Kündigung der Arbeit (`a3a3c0`, `2b2838`) | reziliere, ai reziliat | Besser „concediere“ / „demisie“? |
+| ro | rechtliche Betreuung | curatelă, curator | Wie im Polnischen. |
+| fr | Gewinn | bénéfice | Passt das auch bei kleiner selbständiger Arbeit? |
+| fr | Stiefeltern (`4199ac`), Schwiegereltern (`551f81`) | nouveau conjoint d’un parent / parents du conjoint | „beaux-parents“ heißt beides; ist die Umschreibung klar? |
+| fr | rechtliche Betreuung | tutelle, tuteur | Zu streng gegenüber der deutschen Betreuung? |
+| fr | Heim | établissement d’accueil (Heim) | „foyer“ heißt auch „Haushalt“ und wurde ersetzt. Klingt der neue Ausdruck natürlich? |
+| fr | „Soll …?“ | Veux-tu que … ? | „doit“ klang nach „muss“. Ist „Veux-tu que …“ überall passend? |
+| ro | „Soll …?“ | Vrei ca … să … ? | „trebuie“ klang nach „muss“. Bei „wohin/auf welches Konto soll …“ steht es noch: verständlich? |
+| ro | Vaterschaft für dich (`28a595`) | paternitatea față de tine | Klar, dass gefragt ist, wer der Vater dieser Person ist? |
+| en | möglicherweise nicht | might not | „may not“ konnte auch „darf nicht“ heißen; noch andere Stellen? |
+| en | Wohnrecht | right to live in a home (Wohnrecht) | „right of residence“ klingt nach Aufenthaltsrecht. |
+| ar | der andere Elternteil | الوالد الآخر | „الوالد“ heißt auch „der Vater“. Ist klar, dass es auch die Mutter sein kann? |
+| ar | alleinerziehend | والد وحيد | Üblicher Ausdruck, auch für Mütter? |
+| ar | verschobener Zeitraum (`7edf1f`) | الفترة المؤجلة | Klingt nach „aufgeschoben“; besserer Ausdruck? |
+
 ## Antragsweg in Türkisch, Russisch, Ukrainisch (`src/lang/antragsweg/tr.json`, `ru.json`, `uk.json`, 25.12.2026)
 
 Alle Texte von „Antrag ausfüllen lassen“ sind neu und noch von keinem Muttersprachler geprüft. Diese Stellen sind unsicher und sollten zuerst gelesen werden:
