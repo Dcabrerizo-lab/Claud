@@ -312,6 +312,34 @@ Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (son
 
 **Erste Läufe (03.12.2026, Läufe 47159635851 und 47173461669): Befund**, Issue #256. Die App (WebView im App-Prozess) hat Abfragen an `content-autofill.googleapis.com` geschickt (Autofill-Vorhersagen von Chromium zu Formularfeldern), ca. 8–10 s nach dem Start; Autofill-Dienst im Emulator: „Autofill mit Google“. ML Kit/Datatransport hat nichts gesendet (6 Ereignisse verworfen). Abhilfe (PR #258): Netzsperre für die WebView der App (androidx.webkit `ProxyController`); die Autofill-Ausnahme allein reichte nicht (Lauf 47176659015). Danach **kein Befund** (Lauf 47182100355, Testlauf auf dem Branch). Siehe `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
 
+## Vordruck-Wächter
+
+Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gibt“). Merkt jede Woche, ob ein Amt einen Vordruck geändert, verschoben oder ersetzt hat, den SoLo ausfüllt.
+
+| Was | Wo |
+|---|---|
+| Werkzeug | `tools/vordruck-waechter.js` (`--liste`, `--nur ID,ID`, `--bericht`, `--json`, `--stand-neu`, `--dateien <Ordner>`) |
+| Adressen und Fassungen | dort, wo die App sie liest: `src/antragsweg-app.js` (DATEIEN), `src/pdf-ausfuellen.js`, `src/ausfuellhilfe-daten.js`, Listen `FASSUNGEN` der Rechenteile |
+| Amtliche Seite je Vordruck | `tools/vordruck-seiten.json` (nur Seite und Suchwort, keine Datei-Adressen) |
+| Vergleichsstand (Felder, Text je Seite, Dateien auf der Amtsseite) | `docs/vordruck-stand.json`, vom Werkzeug erzeugt |
+| Workflow | `.github/workflows/vordruck-waechter.yml`: mittwochs 04:47 UTC und von Hand |
+| Meldung | ein offenes Issue mit Label `pruefung-vordrucke` (wird aktualisiert, nie doppelt; schließt sich nicht von selbst) |
+| Offline-Test | `test/test-vordruck-waechter.js`: Jede Fassung braucht Adresse, amtliche Seite (oder Grund) und Feldliste |
+
+| Befund | Bedeutung | Was tun |
+|---|---|---|
+| neue Fassung | SoLo erkennt die Datei nicht mehr und nimmt sie nicht an; der Bericht nennt neue, weggefallene und umbenannte Felder | Felder neu zuordnen, Fassung **zusätzlich** eintragen (alte Datei kann noch im Umlauf sein) |
+| Seite verlinkt unsere Datei nicht mehr | meist gibt es einen Nachfolger; der Wächter prüft die dort verlinkte Datei gleich mit | Adresse ändern, bei unbekannter Fassung vorher zuordnen |
+| neue Datei auf der Seite | zusätzlicher Vordruck, z. B. für das neue Jahr | ansehen, wenn nötig aufnehmen |
+| Felder gleich, Text geändert | Eine Frage, ein Betrag oder nur der Stand kann sich geändert haben | genannte Seiten lesen |
+| Adresse tot | 404 oder keine PDF mehr | neue Datei suchen |
+| nicht prüfbar | 403, Zeitlimit, Serverfehler (nach zweitem Versuch): kein Befund | im Browser laden, dann `node tools/vordruck-waechter.js --dateien <Ordner>` |
+
+**Vergleichsstand erneuern:** erst die Befunde abarbeiten, dann aus dem Artefakt `vordruck-pruefung` die Datei `vordruck-stand.json` nach `docs/` kopieren und per PR einreichen. Eine unbekannte Fassung überschreibt den alten Stand nie.
+**Neuer Vordruck in SoLo:** Der Test verlangt einen Eintrag in `tools/vordruck-seiten.json` und die Feldliste (`--dateien <Ordner> --stand-neu docs/vordruck-stand.json`).
+**Höflich:** nacheinander, 2 s Pause je Rechner, Kennung „SoLo-Vordruck-Waechter“, ein zweiter Versuch nach einer Minute. Sperren werden nicht umgangen. PDFs bleiben im Arbeitsspeicher.
+**Grenzen:** Der Wächter kennt nur Vordrucke, die SoLo schon ausfüllt. Neue Landesvordrucke für Länder ohne Eintrag, das Online-Formular zum Rundfunkbeitrag und reine Auswahllisten im Feldvergleich sieht er nicht.
+
 ## Gesetzes-Wächter
 
 Stand 03.12.2026. Erkennt jede Woche, ob sich der Wortlaut einer Vorschrift geändert hat, auf die SoLo sich stützt.

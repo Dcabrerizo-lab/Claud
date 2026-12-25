@@ -3267,6 +3267,29 @@
    "warumManuell": "Abruf und Tests laufen automatisch; den Pull Request mit den neuen Daten legt eine Sitzung an und sieht Stichproben an."
   },
   {
+   "id": "rr-vordrucke",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Gibt es neue Fassungen der amtlichen Vordrucke, die SoLo ausfüllt? Felder, Text je Seite und Link auf der amtlichen Seite; jede Fassung hat Adresse, Seite (oder Grund) und Feldliste (Issue „pruefung-vordrucke“)",
+   "herkunft": "Wunsch David 25.12.2026; docs/PRUEFUNGEN.md „Vordruck-Wächter“",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "test/test-vordruck-waechter.js",
+    "workflow:vordruck-waechter.yml#pruefen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "mittwochs, vor jeder Version, besonders Januar und Juli",
+   "label": "pruefung-vordrucke",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Einige Behördenserver sperren automatische Abrufe („nicht prüfbar“): im Browser laden und örtlich prüfen. Das Online-Formular zum Rundfunkbeitrag und neue Vordrucke anderer Länder sieht Claude vor jeder Version von Hand nach."
+  },
+  {
    "id": "ts-links",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Links auf amtliche Seiten und Formulare erreichbar (Issue „pruefung-links“)",
@@ -4744,7 +4767,7 @@
   {
    "id": "af-fragen-bildschirm",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Bildschirm aller Anträge: Person entfernt oder umsortiert → angekreuzte Person bleibt die richtige, nichts von der entfernten bleibt, kein leerer Bildschirm; Seite ohne „Weiter“ verlassen macht nie ein „nein“; Vordrucke spät geholt → nur derselbe Vorgang und Stand wird gefüllt; alles, was im Antrag steht, steht auch in „Stimmt alles?“, auch aus anderen Anträgen und einzelne „Nein“; Schluss nie ungeprüft; Kind lebt nicht hier → „Stimmt das noch?“ endet; Umzug einmal beantwortet gilt für alle Anträge, alte Miete nie unbestätigt im Antrag, Umentscheiden stellt alles wieder her",
+   "pruefung": "Fragen-Bildschirm aller Anträge: Person entfernt oder umsortiert → angekreuzte Person bleibt die richtige, nichts von der entfernten bleibt, kein leerer Bildschirm; Seite ohne „Weiter“ verlassen macht nie ein „nein“; Vordrucke spät geholt → nur derselbe Vorgang und Stand wird gefüllt; alles, was im Antrag steht, steht auch in „Stimmt alles?“, auch aus anderen Anträgen und einzelne „Nein“; Schluss nie ungeprüft; Kind lebt nicht hier → „Stimmt das noch?“ endet; Umzug einmal beantwortet gilt für alle Anträge, alte Miete nie unbestätigt im Antrag, Umentscheiden stellt alles wieder her; lange Listen: häufigste zuerst, verborgene Punkte einer Ankreuzliste vor „Weiter“ gezeigt; Fertiges links anspringbar",
    "herkunft": "Prüfung e2344d7d und Nachprüfung 6ebf4805 (25.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7142,6 +7165,44 @@
    "risiko": "mittel",
    "test": [
     "test/test-antraege-einbau.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-vordruck-abruf",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "App holt leere amtliche Vordrucke selbst: keine Anfrage vor dem Tippen, nur Kürzel mit fester https-Adresse aus dem Paket, keine Angaben der Person, keine Weiterleitung, Größe und Zeit begrenzt; unbekannte Fassung wird nicht ausgefüllt und nicht behalten; ohne Netz klarer Satz und ein Weg weiter; Vorgang gewechselt → spätes Ergebnis verworfen; „Alles löschen“ löscht auch die behaltenen Vordrucke",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/app-test-vordruck.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-wahl",
+   "bereich": "Bedienung",
+   "pruefung": "Startkachel „Antrag ausfüllen“: direkt zur Auswahl der Anträge; passende aus dem Check zuerst („Passt wahrscheinlich“ vor „Möglich“), übrige zugeklappt, je Antrag eine Zeile; Zurück aus dem Antrag führt zur Auswahl, von dort zur Startseite; Vorgangswechsel schließt die Auswahl, nichts vom vorigen Vorgang",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antrag-wahl-browser.js"
    ],
    "fassungen": [
     "start"
