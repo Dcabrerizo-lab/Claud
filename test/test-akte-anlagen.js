@@ -9,7 +9,7 @@ const FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'daten', 'pdf-fel
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [akte-anlagen] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 600))); } };
 const TAG = '2027-01-15', NEU = ['WBA', 'UH3', 'VE', 'HG', 'UH1', 'SV'];
-const { nein, JNALLE, kopie, mensch, AUSSEN, VERTR, UH3, anlagen: voll } = require('./haushalt-jobcenter.js'); // derselbe Haushalt wie im Ausfüll-Nachweis
+const { nein, kopie, mensch, AUSSEN, UH3, anlagen: voll } = require('./haushalt-jobcenter.js'); // derselbe Haushalt wie im Ausfüll-Nachweis
 const o = (l) => Object.fromEntries(l.map((e) => [e.feld, e.kreuz ? 'X' : typeof e.ja === 'boolean' ? (e.ja ? 'ja' : 'nein') : e.wert]));
 const e = (a, v, i) => o(N.eintraege(a, v, i || 0, TAG)), fehlt = (a, v, i) => N.fehlende(a, v, i || 0, TAG).map((x) => x.id + (x.person == null ? '' : x.person) + (x.grund ? '!' : '')).join(), hand = (a, v, i) => N.vonHand(a, v, i || 0, TAG);
 const mit = (fn) => { const a = voll(); fn(a); return a; };
