@@ -39,3 +39,24 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 | `bw.nurFristen` | Nur Fälle mit offener Frist | Only cases with an open deadline | Uniquement les cas avec un délai en cours | Tylko sprawy z otwartym terminem | Doar cazurile cu termen deschis | Только дела с открытым сроком | Лише справи з відкритим строком | Yalnızca açık süresi olan dosyalar | الحالات ذات المهلة المفتوحة فقط | فقط پرونده‌های دارای مهلت باز | فقط پرونده‌های دارای مهلت باز | یوازې هغه دوسیې چې خلاصه موده لري | Kaliya kiisaska leh muddo furan |
 | `bw.alle` | Alle Fälle zeigen | Show all cases | Afficher tous les cas | Pokaż wszystkie sprawy | Afișați toate cazurile | Показать все дела | Показати всі справи | Tüm dosyaları göster | عرض كل الحالات | نمایش همهٔ پرونده‌ها | نمایش همهٔ پرونده‌ها | ټولې دوسیې وښایئ | Muuji dhammaan kiisaska |
 | `bw.leer2` | Legen Sie oben einen neuen Fall an oder übernehmen Sie Angaben, die Ratsuchende Ihnen geschickt haben. | Create a new case above or take over details a client sent you. | Créez un nouveau cas ci-dessus ou reprenez les données qu’une personne conseillée vous a envoyées. | Proszę utworzyć nową sprawę powyżej lub przejąć dane przesłane przez klienta. | Creați mai sus un caz nou sau preluați datele trimise de un client. | Создайте новое дело выше или примите данные, которые прислал клиент. | Створіть нову справу вище або прийміть дані, які надіслав клієнт. | Yukarıdan yeni bir dosya açın veya danışanların size gönderdiği bilgileri alın. | أنشئ حالة جديدة في الأعلى أو استلم البيانات التي أرسلها إليك طالبو المشورة. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | پورته نوې دوسیه جوړه کړئ یا هغه معلومات واخلئ چې مراجعه کوونکو تاسو ته لېږلي. | Kor ka samee kiis cusub ama qaado xogta ay kuu soo direen dadka la taliyay. |
+
+## Antragsweg, Farsi und Paschtu: unsichere Stellen (Vier-Augen-Prüfung der Risikosätze, 25.12.2026)
+
+Kennung = Kennung aus `node tools/antrag-risiko.js --vergleich fa` (bzw. `ps`). Farsi-Fragen gelten meist auch für Dari. Nicht aufgeführte Sätze waren in der Rückübersetzung ohne Sinnfehler; ein Muttersprachler hat sie noch nicht gelesen.
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| fa | Zinsen | سود بانکی (Zinsen) | „سود“ steht auch für Gewinn. Ist der Zusatz klar genug, auch bei Zinsen ohne Bank? |
+| fa | Zeitstunden (`117603`) | ساعت کامل درس (نه زنگ درسی) | Versteht man volle Stunden statt Schulstunden? |
+| fa | Feststellung der Behinderung (`6b86a4`) | تعیین رسمی معلولیت | Üblicher Ausdruck? |
+| fa | Kündigung (`a3a3c0`, `2b2838`) | نامه فسخ / فسخ کرده‌اید | Klar als Kündigung der Arbeit, oder besser اخراج / استعفا? |
+| fa | deine Zeiten für Arbeitslosengeld (`4a32b4`) | زمان‌های شما | Klar als Versicherungs- oder Arbeitszeiten? |
+| fa | gelten als alleinerziehend | والد تنها حساب می‌شوید | Üblicher Ausdruck? |
+| ps | Zinsen | د بانک سود (Zinsen) | Wie bei Farsi; „ګټه“ steht für Gewinn. |
+| ps | Zeitstunden (`117603`) | پوره ساعته درس (نه درسي ساعتونه) | Versteht man volle Stunden statt Schulstunden? |
+| ps | alleinerziehend | یوازې مور یا پلار | Kann auch „nur Mutter oder Vater“ heißen. Gibt es einen klareren Ausdruck? |
+| ps | der andere Elternteil / ein Elternteil | بل مور یا پلار / مور یا پلار | Klar, dass eine Person gemeint ist? |
+| ps | Feststellung der Behinderung (`6b86a4`) | تثبیت | Üblicher Ausdruck? |
+| ps | Haushalt | کورنۍ | Heißt auch „Familie“. Ist klar, dass auch Mitbewohner gemeint sein können? |
+| ps | bis zum Ende des nächsten Monats (`f09403`) | تر ټولو وروسته د راتلونکې میاشتې تر پایه | Als späteste Frist eindeutig? |
+| ps | Verzicht auf eine Leistung (`b25fc7`, `504fc5`) | تېرېدل | Klar als Verzicht? |
