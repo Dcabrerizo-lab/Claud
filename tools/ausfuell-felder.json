@@ -101,6 +101,21 @@
   ["^Eingangsst| Eingangsst","=amt"],
   ["Familienname|Vorname|Name, V|^\\d+ \\||TEXTFIELD|TEXTAREA|=(Ja|Yes|nein|ja|j|n|off) |janein|Datum|Betrag|Anschrift|Angabe in E|Wann|VornameRow|Geburtsdatum|m²|m\\d|Höhe in","~"]
 ],
+"BUND-B": [
+  ["^12[2-6]( |=)","zu:verstorben"],
+  ["^(129|130) ","zu:anzahl"],
+  ["^131 ","umzugGeplant"],
+  ["^24[4-9] ","zu:werbung"],
+  ["^25[2-7] ","zu:betreuung"]
+],
+"BUND-C": [
+  ["p3\\.x(30|60)\\.y270|p4\\.x\\d+\\.y21 ","zu:verstorben"],
+  ["p4\\.x\\d+\\.y49 ","zu:anzahl"],
+  ["p4\\.x30\\.y63 ","umzugGeplant"],
+  ["p7\\.x\\d+\\.y(57|71) ","zu:werbung"],
+  ["p7\\.x\\d+\\.y(119|133) ","zu:betreuung"],
+  ["DUMMY","=technik"]
+],
 "BUT-HN": [
   ["beigefügt|Schulbesch|Antrag auf Zuschuss","=nachweis"],
   ["Bank","bank"],
@@ -119,6 +134,7 @@
   ["Ort, Datum","unterschrift"]
 ],
 "BY": [
+  ["^ja_13","abgaben"],
   ["^Wohngeldnummer|weiterleistung|erhöhung|^Erhöhung der|^Verringerung","=weiterantrag"],
   ["^Anschrift der Wohngeld","=behoerde"],
   ["Geburtsname.?Antrag|ggf\\. Geburtsname","geburtsname"],
@@ -444,6 +460,7 @@
   ["OrtDatum","unterschrift"]
 ],
 "ST": [
+  ["^(Nein|Ja)1[012]\\.","abgaben"],
   ["^Wer Familienname|^Wenn (Sie|die|Ihr)|^Welche Leistung","zu:transfer"],
   ["^Familienname Vornamen Anschrift \\|","=anderesKonto"],
   ["Umzug","umzugGeplant"],
