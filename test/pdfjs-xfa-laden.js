@@ -18,4 +18,13 @@ def w(e,p):
 w(d,[]); print(json.dumps(aus))`;
 // → [[Weg, Wert]] nur ausgefüllte Datenfelder
 function daten(datei) { return JSON.parse(require('child_process').execFileSync('python3', ['-I', '-c', PY, datei], { encoding: 'utf8' })).filter((x) => x[1] && x[1] !== '0'); }
-module.exports = { laden, daten };
+// eintraege: [[Feldname, Wert]] ('1' = Kreuz). Jeder Eintrag steht genau einmal im richtigen Zweig, sonst nichts → Liste der Abweichungen
+function abweichung(d, eintraege) {
+  const rest = d.slice(), fehl = [];
+  eintraege.forEach(([name, wert]) => {
+    const t = name.replace(/\\\./g, '\u0001').split('.').map((x) => x.replace(/\u0001/g, '.').replace(/\[\d+\]$/, '')), i = rest.findIndex(([weg, w]) => { const e = weg.split('/'); if (w !== wert || e.pop() !== t[t.length - 1]) return false; let j = 0; t.slice(0, -1).forEach((n) => { if (e[j] === n) j++; }); return j === e.length; });
+    if (i < 0) fehl.push('fehlt ' + name + '=' + wert); else rest.splice(i, 1);
+  });
+  return fehl.concat(rest.map((x) => 'zu viel ' + x.join('=')));
+}
+module.exports = { laden, daten, abweichung };

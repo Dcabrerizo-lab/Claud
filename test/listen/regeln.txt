@@ -120,6 +120,8 @@ node test/test-akte.js
 node test/test-antragsweg.js
 node test/test-wohngeld-antrag.js
 node test/test-wbs-antrag.js
+node test/test-kinderzuschlag-antrag.js
+node test/test-schriftzug.js
 node test/test-kindergeld-antrag.js
 node test/test-alt-webview.js
 node test/test-pflege-naechster.js
