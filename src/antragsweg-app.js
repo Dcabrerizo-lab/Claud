@@ -162,6 +162,7 @@ var AntragswegApp = (function () {
       form: function (a) { if (a !== 'sozialhilfe') return ''; var l = wo(akte).kreise; return l.length === 1 ? { '03241': 'H', '09278': 'SR' }[l[0]] || '' : ''; }, // eigene Vordrucke nur bei diesen zwei Sozialämtern
       pdf: Object.assign(k.pdf, { pdfjs: ctx.pdfjs, lib: ctx.lib, zeichner: function () { return sonderzeichen(k) ? ctx.schrift().then(function (x) { return Schriftzug.zeichner(x.fontkit.default || x.fontkit, x.schrift); }) : Promise.resolve(null); } })
     });
+    if (antrag.fragen) k.andererAntrag = function () { if (!meins()) return; var war = antragId; antrag.modul().zuruecksetzen(); ausWahl = true; wahlSeite(war); }; // Seite „Dieser Antrag passt im Moment nicht“
     k.akte = akte; antrag.modul().oeffnen(box, k);
   }
   // Seite „Konto und Nummern“ (src/antrag-konto.js) im selben Blatt; danach zeichnet der Fragen-Bildschirm seine Seite neu
@@ -246,13 +247,16 @@ var AntragswegApp = (function () {
   // Nie von selbst: erst Hinweis, dann Tippen. Unbekannte Fassung → nichts eintragen, auch nicht mit einer alten Datei vom Gerät.
   function abrufId(n) { if (!antrag.fragen) return AMT[n] ? 'JC-' + n : ''; var d = datei(n, wo(offeneAkte)); return d ? n + '#' + DATEIEN[n].indexOf(d) : ''; }
   function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i) l[n + '#' + i] = x.url; }); }); return l; }
+  // Rechner, von dem ein Formular kommt, aus der festen Adresse abgeleitet: steht je Formular auf der Seite („von arbeitsagentur.de“)
+  function rechner(url) { var m = /^https:\/\/(?:www\.)?([a-z0-9.-]+)\//i.exec(url || ''); return m ? m[1].toLowerCase().replace('xn--bafg-7qa', 'bafög') : ''; }
+  function vonWo(n) { return rechner(antrag.amt ? antrag.amt(n) : AMT[n]); }
   function vordruckName(n) { return antrag.vordruck ? antrag.vordruck(n) : antrag.vordrucke[n]; }
   function abrufSeite(alle, weiter) {
     holSeite = true; lauf++; box.textContent = ''; box.className = 'aw'; var nummer = oeffnung, stand1 = {};
     var h = el('h2', '', 'Formulare vom Amt holen'); h.tabIndex = -1; box.appendChild(h);
     box.appendChild(el('p', '', 'SoLo holt die leeren Original-Formulare ' + antrag.stelle + ' aus dem Internet und füllt sie auf deinem Gerät aus.'));
     var k = el('div', 'aw-karte'), ul = el('ul', 'aw-holen'); k.appendChild(ul); box.appendChild(k);
-    box.appendChild(el('p', 'aw-klein aw-abruf-hinweis', 'Von deinen Angaben wird dabei nichts gesendet. Das Amt sieht nur die Internetadresse deines Geräts, wie beim Besuch einer Internetseite.'));
+    box.appendChild(el('p', 'aw-klein aw-abruf-hinweis', 'Von deinen Angaben wird dabei nichts gesendet. Die genannten Internetseiten sehen nur die Internetadresse deines Geräts und welches Formular geholt wird.'));
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m);
     var u = el('div', 'aw-unten'), los = knopf('aw-weiter', 'Antrag erstellen', abrufen), ohne = knopf('aw-chip aw-zwei', 'Ohne die fehlenden weiter', fertig), selbst = knopf('aw-link', 'Formulare selbst auswählen', function () { if (nummer === oeffnung) holen(alle, weiter, true); });
     u.appendChild(los); u.appendChild(ohne); u.appendChild(selbst); ohne.hidden = true; selbst.hidden = true; box.appendChild(u); // selbst auswählen erst, wenn das Holen nicht geklappt hat
@@ -262,13 +266,14 @@ var AntragswegApp = (function () {
       ul.textContent = '';
       alle.forEach(function (n) {
         var s = daVon === vgId && da[n] ? 'da' : stand1[n] || '', li = el('li', s === 'da' ? 'da' : ''), t = el('span', 'aw-holen-t'); li.setAttribute('data-aw-vordruck', n);
-        t.appendChild(el('b', '', vordruckName(n)[0])); t.appendChild(el('span', 'aw-klein', TEXT[s] || vordruckName(n)[1])); li.appendChild(t); ul.appendChild(li);
+        t.appendChild(el('b', '', vordruckName(n)[0])); t.appendChild(el('span', 'aw-klein', TEXT[s] || vordruckName(n)[1])); if (vonWo(n)) t.appendChild(el('span', 'aw-klein aw-von', 'von ' + vonWo(n))); li.appendChild(t); ul.appendChild(li);
       });
     }
     function abrufen() {
-      if (nummer !== oeffnung) return; var n = ++lauf, ok = function () { return n === lauf && nummer === oeffnung && holSeite && gilt(); }, werk = antrag.werkzeug();
-      liestGerade = true; los.disabled = true; ohne.hidden = true; selbst.hidden = true; stand1 = {}; m.textContent = 'Einen Moment, SoLo holt die Formulare …';
-      fehlend(alle).reduce(function (vor, name) { return vor.then(function () {
+      if (nummer !== oeffnung) return; var n = ++lauf, ok = function () { return n === lauf && nummer === oeffnung && holSeite && gilt(); }, werk = Promise.resolve().then(function () { return antrag.werkzeug(); });
+      liestGerade = true; los.disabled = true; ohne.hidden = true; selbst.hidden = true; stand1 = {}; var ohneWerk = false; m.textContent = 'Einen Moment, SoLo holt die Formulare …';
+      // Erst das Werkzeug zum Lesen, dann das Netz: Lädt es nicht, liegt das nicht am Amt
+      werk.catch(function () { ohneWerk = true; }).then(function () { return ohneWerk ? null : fehlend(alle).reduce(function (vor, name) { return vor.then(function () {
         if (!ok()) return null; stand1[name] = 'holt'; liste(); var id = abrufId(name);
         return (id ? ctx.abruf.hole(id) : Promise.reject({ code: 'AMT' })).then(function (r) {
           return werk.then(function (L) { return antrag.pruefen(L, r.bytes); }).then(function (f) {
@@ -276,12 +281,13 @@ var AntragswegApp = (function () {
             da[name] = r.bytes; daVon = vgId; stand1[name] = 'da'; if (r.von === 'netz') ctx.abruf.behalte(id); // auf dem Gerät behalten: beim nächsten Mal auch ohne Netz
           });
         }).catch(function (e) { if (ok()) stand1[name] = e && e.code === 'NETZ' ? 'NETZ' : 'AMT'; });
-      }); }, Promise.resolve()).then(function () {
+      }); }, Promise.resolve()); }).then(function () {
         if (!ok()) return; liestGerade = false; liste(); var f = fehlend(alle); if (!f.length) { fertig(); return; }
         var neu = f.filter(function (x) { return stand1[x] === 'neu'; }).length, netz = f.some(function (x) { return stand1[x] === 'NETZ'; });
-        m.textContent = netz ? 'Dein Gerät hat gerade keine Verbindung zum Amt. Prüfe das Internet und versuch es noch einmal. Deine Angaben sind gespeichert.'
+        m.textContent = ohneWerk ? 'SoLo konnte das Programm zum Ausfüllen nicht starten. Am Amt liegt es nicht. Schließe SoLo, öffne es neu und versuch es noch einmal. Deine Angaben sind gespeichert.'
+          : netz ? 'Dein Gerät hat gerade keine Verbindung zum Amt. Prüfe das Internet und versuch es noch einmal. Deine Angaben sind gespeichert.'
           : neu ? 'Das Amt hat einen neuen Vordruck. Geh zurück und nimm das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.' : 'Das Amt liefert ein Formular gerade nicht. Versuch es später noch einmal oder wähle die Datei selbst aus.';
-        los.disabled = false; los.textContent = 'Noch einmal versuchen'; ohne.hidden = f.length === alle.length; selbst.hidden = neu === f.length; try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { /* alte WebView */ }
+        los.disabled = false; los.textContent = 'Noch einmal versuchen'; ohne.hidden = f.length === alle.length; selbst.hidden = ohneWerk || neu === f.length; try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { /* alte WebView */ }
       });
     }
     liste(); h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } return null;
@@ -344,5 +350,5 @@ var AntragswegApp = (function () {
   function text() { return ctx ? ctx.t('ant.ausfuellen') : ''; }
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
   function sprache() { if (!offen() || holSeite || neben) return; if (!gilt()) { zuruecksetzen(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
-  return { init: init, text: text, nichtMit: function () { return lies(AKTE, akteOk) ? ctx.t('ant.nichtMit') : ''; }, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, sprache: sprache };
+  return { init: init, text: text, nichtMit: function () { return lies(AKTE, akteOk) ? ctx.t('ant.nichtMit') : ''; }, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, rechner: rechner, sprache: sprache };
 })();
