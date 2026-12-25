@@ -232,7 +232,7 @@ var AntragswegApp = (function () {
     // Wortlaut aus der Rechtsprüfung 25.12.2026 (Nr. 2, Frage 10): Das Wohngeld bleibt auch nach einer Ablehnung beendet (§§ 7, 8, 28 Abs. 3 WoGG), neuer Antrag bis Ende des Folgemonats (§ 25 Abs. 3 WoGG);
     // Kinderzuschlag: Der laufende bleibt, der nächste kann am erweiterten Zugang scheitern (§ 6a Abs. 1a Nr. 3 BKGG, gilt für SGB II und SGB XII)
     return (w ? 'Du bekommst Wohngeld. Schon ein Antrag beim Jobcenter oder Sozialamt kann das Wohngeld beenden, auch wenn er später abgelehnt wird. Dann musst du Wohngeld neu beantragen, spätestens bis zum Ende des nächsten Monats. ' : '') +
-      (k ? 'Du bekommst ' + (w ? 'auch ' : '') + 'Kinderzuschlag. Ein Antrag beim ' + (antragId === 'ggeld' ? 'Jobcenter' : 'Sozialamt') + ' kann den nächsten Kinderzuschlag verhindern. ' : '') + 'Lass dich vorher beraten.';
+      (k ? 'Du bekommst ' + (w ? 'auch ' : '') + 'Kinderzuschlag. Er läuft bis zum Ende der Bewilligung meist weiter. Ein Antrag beim ' + (antragId === 'ggeld' ? 'Jobcenter' : 'Sozialamt') + ' kann aber den nächsten Kinderzuschlag verhindern. ' + (antragId === 'ggeld' ? 'Reicht dein Geld nicht, kannst du trotzdem dort einen Antrag stellen. ' : '') : '') + 'Lass dich vorher beraten.';
   }
   function vorabDaten() {
     var id = vorabId(); if (!ctx.vorab || !offeneAkte || !Object.prototype.hasOwnProperty.call(VORAB, id)) return null;

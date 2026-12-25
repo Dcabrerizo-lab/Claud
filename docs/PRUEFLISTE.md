@@ -1540,3 +1540,12 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | „Was wäre, wenn“: feste Zahl nur, wenn alle gezählten Leistungen „wahrscheinlich“ sind; ist dieselbe Leistung vorher und nachher nur möglich, zwei Fälle (bewilligt oder nicht) | ✓ | `ww-moeglich` |
 | „Was wäre, wenn“: Kind ab 18 zieht ein ohne Angabe zur Ausbildung: nie sicher, Untergrenze ohne Kindergeld und Kinderzuschlag; zieht es aus: nie sicher, Kindergeld kann bleiben (§ 64 Abs. 3 EStG), unter 25 Hinweis auf die Zusage vom Jobcenter vor dem Mietvertrag (§ 22 Abs. 5 SGB II); lebt es schon im Haushalt und bleibt, zählt das Kindergeld | ✓ | `ww-ab18` |
 | Zeit je Fall (`src/fallzeit.js`): Standard aus, nur mit Lizenz, nur Minuten, Durchschnitt ab 5 Fällen; Beschäftigtendatenschutz beim Anwalt offen (E25) | ◐ | `fz-zeit` `fz-schutz` |
+
+## Prüfvermerk (25.12.2026) – BAföG und laufender Kinderzuschlag, Belege nachgezogen (Marken `bafoegantrag`, `fragenbafoeg`)
+
+| Punkt | Stand | Beleg |
+|---|---|---|
+| Alter 30 und 5 Jahre Arbeit zählen am Beginn der Ausbildung, nicht am Beginn des Zeitraums; Frage nach dem Startmonat nur bei diesen zwei Gründen | ✓ | § 11 Abs. 3 Satz 1 Nr. 2 und 3 BAföG |
+| Formblatt 07: voraussichtlich niedrigeres Einkommen im Zeitraum, Frist bis zu dessen Ende, Vorbehalt der Rückforderung | ✓ | § 24 Abs. 3 BAföG |
+| Lohn ohne Steuerbescheid: Pauschale für Arbeitskosten, Aufstellung bei höheren Kosten; Betrag aus `bafoeg.wkJahr` | ✓ | § 21 Abs. 1 BAföG, § 9a Satz 1 Nr. 1 Buchst. a EStG |
+| Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; beim Jobcenter mit dem Satz für den Notfall, beim Sozialamt ohne | ✓ | § 6a Abs. 1a Nr. 3 BKGG |
