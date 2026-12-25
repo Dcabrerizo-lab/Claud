@@ -1,15 +1,17 @@
 // Kindergeld aus der Haushaltsakte: Hauptantrag KG 1 und je Kind eine Anlage Kind (Stand September 2025, bundesweit). Auftrag David 25.12.2026.
 // Fragen und Wortlaut am 25.12.2026 aus den amtlichen PDFs gelesen (arbeitsagentur.de: kg1-antrag-kindergeld_ba036550, kg1-anlagekind_ba013117). Füllen: WohngeldAntrag.fuellen (pdf.js).
 // Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, nie Unterschrift und ihr Datum. Angaben je Kind in p.kg:
+//   Bei status „andere“ zählt zuMir: KG 1 Punkt 6 meint nur eigene Kinder (leiblich, adoptiert); Pflegekind → von Hand prüfen; dort auch „keins“
 //   status: beantragen | beziehe | andere | nein     (für welches Kind soll Kindergeld beantragt werden; beziehe = läuft schon; andere = bekommt eine andere Person)
 //   zuMir, zuPartner: leiblich | adoptiv | pflege | stief | enkel | keins   (Punkt 2; „Kind“ in der Akte unterscheidet leiblich und adoptiert nicht → eigene Frage)
 //   beiMir: ja | nein (Wohnt das Kind bei dir?)
 //   anderer: { lage: angaben | unbekannt | verstorben | keine (nur bei Adoption allein), nach, vor, geb, anschrift, staat, zu }   vorher, oeffentlich, bund, ba, auslandGeld, arbeitAusland, stelleAusland, entsandt: ja | nein
 var KindergeldAntrag = (function () {
   'use strict';
-  /* global Akte, WohngeldAntrag */
+  /* global Akte, PersonenStand, WohngeldAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; };
+  var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var ART = { leiblich: 2, adoptiv: 3, pflege: 4, stief: 5, enkel: 6 }, STATUS = ['beantragen', 'beziehe', 'andere', 'nein'];
   // [id, Kreuz-Schlüssel, nur wenn, Einzelheiten von Hand bei „ja“]
@@ -30,15 +32,17 @@ var KindergeldAntrag = (function () {
   function brauchtAnderen(a, k) { return !!ART[k.zuMir] && !(eltern(k.zuMir) && partner(a) && eltern(k.zuPartner)); }
   function fragtAnderen(a, k) { return brauchtAnderen(a, k) && !partnerIstAndere(a, k); }
 
-  // „seit“ beim Familienstand (Vordruck: bei allem außer ledig). Trennung, Scheidung, Aufhebung stehen in getrenntSeit (src/akte.js); Heirat, Verpartnerung, Verwitwung in
-  // familienstandSeit { stand, am } und gelten nur für genau diesen Stand, damit nach einer Änderung nie das alte Datum dasteht; weiss: true = nicht bekannt → von Hand
-  function seit(p, tag) { var f = p.familienstand, s = p.familienstandSeit || {}; return /^(getrennt|geschieden|aufgehoben)$/.test(f) ? A().datumLage(p.getrenntSeit, 'vor', tag) : /^(verheiratet|eingetragen|verwitwet)$/.test(f) && s.stand === f ? A().datumLage(s.am, 'vor', tag) : ''; }
-  function seitFehlt(p, tag) { var f = p.familienstand, s = p.familienstandSeit || {}; return A().FAM.indexOf(f) < 0 || f === 'ledig' || seit(p, tag) || (s.weiss === true && s.stand === f) ? '' : /^(getrennt|geschieden|aufgehoben)$/.test(f) ? 'getrenntSeit' : 'familienstandSeit'; }
+  // Neue Partnerin, neuer Partner: Die Fragen zu Arbeit und Ausland meinen alle Eltern zusammen → neu fragen
+  var BEREICHE = function () { return [PS().FAMILIE, { bereich: 'kg', weg: function (a, w) { if (w.partner) kinder(a).forEach(function (x) { var k = x.p.kg; if (!k) return; FRAGEN.forEach(function (q) { delete k[q[0]]; }); if (k.status === 'andere') delete k.status; }); } }]; };
+  function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE()); }
+  function passend(a) { return PS().passend(a, BEREICHE()); }
+  function eigene(a) { return mit(a, 'andere').filter(function (x) { return eltern(x.p.kg.zuMir); }); }
 
   function fehlende(a, tag) {
+    a = passend(a);
     var aus = [], K = A(), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i) { aus.push(i == null ? { id: id, seite: seite } : { id: id, seite: seite, person: i }); };
-    var stamm = function (p, i, felder) { felder.forEach(function (f) { if (f === 'geb' ? !K.datumLage(p.geb, 'vor', tag) : f === 'plz' ? !K.plz(p.plz) : !txt(p[f])) dazu(f, 'person', i); }); };
-    stamm(ich, 0, ['nach', 'vor', 'geb', 'geburtsort', 'staat', 'str', 'nr', 'plz', 'ort']); if (K.FAM.indexOf(ich.familienstand) < 0) dazu('familienstand', 'familie', 0); else if (seitFehlt(ich, tag)) dazu(seitFehlt(ich, tag), 'familie', 0);
+    var stamm = function (p, i, felder) { felder.forEach(function (f) { if (f === 'geb' ? !K.datumLage(p.geb, 'vor', tag) : f === 'plz' ? !!PS().plzFehlt(p) : !txt(p[f])) dazu(f === 'plz' ? PS().plzFehlt(p) : f, 'person', i); }); };
+    stamm(ich, 0, ['nach', 'vor', 'geb', 'geburtsort', 'staat', 'str', 'nr', 'plz', 'ort']); if (K.FAM.indexOf(ich.familienstand) < 0) dazu('familienstand', 'familie', 0); else if (PS().seitFehlt(ich, tag)) dazu('familienstandSeit', 'familie', 0);
     var pa = partner(a); if (pa && K.FAM.indexOf(pa.familienstand) < 0) dazu('familienstand', 'familie', a.personen.indexOf(pa));
     if (!kinder(a).length) dazu('kind', 'haushalt');
     kinder(a).forEach(function (x) { if (STATUS.indexOf((x.p.kg || {}).status) < 0) dazu('status', 'kgKinder', x.i); });
@@ -47,10 +51,10 @@ var KindergeldAntrag = (function () {
       var k = x.p.kg; stamm(x.p, x.i, ['nach', 'vor', 'geb', 'geburtsort', 'staat']);
       if (!ART[k.zuMir]) dazu('zuMir', 'kgKinder', x.i); if (partner(a) && !ART[k.zuPartner] && k.zuPartner !== 'keins') dazu('zuPartner', 'kgKinder', x.i);
       if (!jn(k.beiMir)) dazu('beiMir', 'kgKinder', x.i);
-      if (fragtAnderen(a, k)) { var o = k.anderer || {}; if ((k.zuMir === 'adoptiv' ? ['angaben', 'unbekannt', 'verstorben', 'keine'] : ['angaben', 'unbekannt', 'verstorben']).indexOf(o.lage) < 0 || (o.lage === 'angaben' && (!txt(o.nach) || !txt(o.vor) || !ART[o.zu]))) dazu('anderer', 'kgKinder', x.i); }
+      if (fragtAnderen(a, k)) { var o = k.anderer || {}; if ((k.zuMir === 'adoptiv' ? ['angaben', 'unbekannt', 'verstorben', 'keine'] : ['angaben', 'unbekannt', 'verstorben']).indexOf(o.lage) < 0 || (o.lage === 'angaben' && ((!txt(o.nach) && !txt(o.vor)) || !ART[o.zu]))) dazu('anderer', 'kgKinder', x.i); }
       FRAGEN.forEach(function (q) { if ((!q[2] || k[q[2]] === 'ja') && !jn(k[q[0]])) dazu(q[0], 'kgFragen', x.i); });
     });
-    mit(a, 'beziehe').concat(mit(a, 'andere')).forEach(function (x) { stamm(x.p, x.i, ['vor', 'geb']); });
+    mit(a, 'andere').forEach(function (x) { if (!ART[x.p.kg.zuMir] && x.p.kg.zuMir !== 'keins') dazu('zuMir', 'kgKinder', x.i); }); mit(a, 'beziehe').concat(eigene(a)).forEach(function (x) { stamm(x.p, x.i, ['vor', 'geb']); });
     if (kinder(a).length && kinder(a).every(function (x) { return STATUS.indexOf((x.p.kg || {}).status) >= 0; }) && !mit(a, 'beantragen').length) aus.push({ id: 'status', seite: 'kgKinder', grund: 'widerspruch' }); // Antrag ohne Kind
     return aus;
   }
@@ -68,12 +72,12 @@ var KindergeldAntrag = (function () {
     var K = A(), w = werkzeug(a, privat, 'KG1'), t = w.t, ich = (a.personen || [])[0] || {}, n = mit(a, 'beantragen').length, p2 = punkt2(a);
     if (n) t('anzahl', n); w.steuer('steuer', ich); t('tel', ich.tel);
     t('nach', ich.nach); t('vor', ich.vor); t('geb', K.datumLage(ich.geb, 'vor', tag)); t('gebort', ortLand(ich)); t('g', w.g(ich)); t('staat', ich.staat);
-    if (txt(ich.str) && txt(ich.nr) && K.plz(ich.plz) && txt(ich.ort)) t('anschrift', txt(ich.str) + ' ' + txt(ich.nr) + ', ' + K.plz(ich.plz) + ' ' + txt(ich.ort));
-    if (K.FAM.indexOf(ich.familienstand) >= 0) w.x('fs_' + ich.familienstand); t('fsSeit', seit(ich, tag));
+    t('anschrift', PS().anschrift(ich));
+    if (K.FAM.indexOf(ich.familienstand) >= 0) w.x('fs_' + ich.familienstand); t('fsSeit', PS().seit(ich, tag));
     if (p2) { w.steuer('p_steuer', p2); t('p_nach', p2.nach); t('p_vor', p2.vor); t('p_geb', K.datumLage(p2.geb, 'vor', tag)); t('p_staat', p2.staat); t('p_g', w.g(p2)); }
     if (K.iban(w.pr.iban)) { t('iban', K.iban(w.pr.iban)); if (!W().fremdesKonto(w.pr, ich)) w.x('kontoIch'); else { w.x('kontoAndere'); t('kontoName', w.pr.inhaber); } }
     var zeile = function (v, l) { if (l.length > 5) return; l.forEach(function (x, z) { t(v + (z + 1) + 'vor', txt(x.p.nach) && txt(x.p.nach) !== txt(ich.nach) && txt(x.p.vor) ? txt(x.p.vor) + ' ' + txt(x.p.nach) : x.p.vor); t(v + (z + 1) + 'geb', K.datumLage(x.p.geb, 'vor', tag)); t(v + (z + 1) + 'g', w.g(x.p)); }); };
-    zeile('k', mit(a, 'beziehe')); zeile('z', mit(a, 'andere'));
+    zeile('k', mit(a, 'beziehe')); zeile('z', eigene(a));
     return w.aus;
   }
   // person = Index in a.personen; Nr. = Reihenfolge der beantragten Kinder
@@ -82,15 +86,16 @@ var KindergeldAntrag = (function () {
     var p = l[nr].p, k = p.kg, reihe = function (z, v) { if (ART[v]) w.x('ks' + z + '_' + v); };
     t('antragName', w.name(ich)); t('nr', nr + 1); w.steuer('steuer', p); t('nach', p.nach); t('vor', p.vor); t('geb', K.datumLage(p.geb, 'vor', tag)); t('gebort', ortLand(p)); t('g', w.g(p)); t('staat', p.staat);
     reihe(1, k.zuMir); if (verbunden(a)) reihe(2, k.zuPartner);
-    if (partnerIstAndere(a, k)) { var q = partner(a); reihe(3, k.zuPartner); t('o_nach', q.nach); t('o_vor', q.vor); t('o_geb', K.datumLage(q.geb, 'vor', tag)); t('o_staat', q.staat); if (txt(ich.str) && txt(ich.nr) && K.plz(ich.plz) && txt(ich.ort)) t('o_anschrift', txt(ich.str) + ' ' + txt(ich.nr) + ', ' + K.plz(ich.plz) + ' ' + txt(ich.ort)); }
+    if (partnerIstAndere(a, k)) { var q = partner(a); reihe(3, k.zuPartner); t('o_nach', q.nach); t('o_vor', q.vor); t('o_geb', K.datumLage(q.geb, 'vor', tag)); t('o_staat', q.staat); t('o_anschrift', PS().anschrift(ich)); }
     if (fragtAnderen(a, k)) { var o = k.anderer || {}; if (o.lage === 'verstorben') t('o_zusatz', 'verstorben'); if (o.lage === 'angaben' || o.lage === 'verstorben') { reihe(3, o.zu); t('o_nach', o.nach); t('o_vor', o.vor); t('o_geb', K.datumLage(o.geb, 'vor', tag)); t('o_anschrift', o.anschrift); t('o_staat', o.staat); } else if (o.lage === 'unbekannt') t('o_zusatz', 'unbekannt'); }
     FRAGEN.forEach(function (q) { if ((!q[2] || k[q[2]] === 'ja') && jn(k[q[0]])) w.x(q[1] + (k[q[0]] === 'ja' ? 'j' : 'n')); });
     return w.aus;
   }
   // [{ vordruck: 'KG1' }, { vordruck: 'KG1ANK', person }]
-  function formulare(a) { return [{ vordruck: 'KG1' }].concat(mit(a, 'beantragen').map(function (x) { return { vordruck: 'KG1ANK', person: x.i }; })); }
-  function eintraege(a, privat, tag, f) { return f.vordruck === 'KG1' ? hauptantrag(a, privat, tag) : anlage(a, privat, tag, f.person); }
+  function formulare(a) { a = passend(a); return [{ vordruck: 'KG1' }].concat(mit(a, 'beantragen').map(function (x) { return { vordruck: 'KG1ANK', person: x.i }; })); }
+  function eintraege(a, privat, tag, f) { a = passend(a); return f.vordruck === 'KG1' ? hauptantrag(a, privat, tag) : anlage(a, privat, tag, f.person); }
   function vonHand(a, privat, tag, f, ergebnis) {
+    a = passend(a);
     var w = werkzeug(a, privat, ''), aus = ['titel', 'kindergeldnummer', 'unterschrift'], K = A(), ich = (a.personen || [])[0] || {}, dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); };
     // Staatsangehörigkeit nicht deutsch: EU/EWR → Anlage EU, Schweiz → nichts, sonst Aufenthaltstitel. SoLo ordnet Staaten nicht selbst zu → beides mit Bedingung nennen
     var staat = function (p) { if (txt(p.staat) && !/^deutsch/i.test(txt(p.staat))) dazu('staatEuOderTitel'); };
@@ -98,9 +103,9 @@ var KindergeldAntrag = (function () {
     var ohne = function (p) { if (!K.steuer(((w.pr.personen || {})[p.id] || {}).steuer) || K.doppelt(w.pr, 'steuer', p.id)) dazu('steuer'); if (!w.g(p)) dazu('geschlecht'); };
     if (f.vordruck === 'KG1') {
       var p2 = punkt2(a); ohne(ich); if (p2) { ohne(p2); dazu('unterschriftPartner'); } dazu('geburtsname'); dazu('bank'); dazu('bescheidAnAndere'); if (!K.iban(w.pr.iban)) dazu('konto'); if (/^(verheiratet|eingetragen)$/.test(ich.familienstand) && !p2) dazu('ehepartner');
-      if (ich.familienstand && ich.familienstand !== 'ledig' && !seit(ich, tag)) dazu('familienstandSeit');
-      if (mit(a, 'beziehe').length) dazu('kindergeldnummerKinder'); if (mit(a, 'andere').length) dazu('werBezieht'); if (mit(a, 'beziehe').length > 5 || mit(a, 'andere').length > 5) dazu('mehrKinder');
-      [ich].concat(p2 || []).forEach(staat);
+      if (ich.familienstand && ich.familienstand !== 'ledig' && !PS().seit(ich, tag)) dazu('familienstandSeit');
+      if (mit(a, 'beziehe').length) dazu('kindergeldnummerKinder'); dazu('kinderAusserhalb'); if (eigene(a).length) dazu('werBezieht'); if (mit(a, 'andere').some(function (x) { return x.p.kg.zuMir === 'pflege'; })) dazu('pflegekindPruefen'); if (mit(a, 'beziehe').length > 5 || eigene(a).length > 5) dazu('mehrKinder');
+      [ich].concat(p2 || []).forEach(staat); if (PS().fremd(ich.wohnland)) dazu('anlageAusland');
       return aus;
     }
     var p = a.personen[f.person], k = p.kg || {}; dazu('antragVom'); dazu('geburtsname'); ohne(p); staat(p); if (ab18(p, tag)) dazu('ab18'); if (K.alter(p.geb, tag) >= 25) dazu('ab25');
@@ -135,6 +140,6 @@ var KindergeldAntrag = (function () {
     { id: 'KG1-2025-09', xfa: true, art: 'KG1', name: 'Antrag auf Kindergeld (KG 1)', stand: 'September 2025', pruef: [[92, '6efca1dee05b6']], felder: kg1() },
     { id: 'KG1ANK-2025-09', xfa: true, art: 'KG1ANK', name: 'Anlage Kind (KG 1 AnK)', stand: 'September 2025', pruef: [[124, '1fff98eb34ffd9']], felder: ank() }
   ];
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, ART: ART, STATUS: STATUS, kinder: kinder, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, ab18: ab18, brauchtAnderen: brauchtAnderen };
+  return { aufraeumen: aufraeumen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, ART: ART, STATUS: STATUS, kinder: kinder, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, ab18: ab18, brauchtAnderen: brauchtAnderen };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = KindergeldAntrag;
