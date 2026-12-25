@@ -7019,6 +7019,63 @@
    "test": [
     "test/test-auskommentiert.js"
    ]
+  },
+  {
+   "id": "af-einbau-ketten",
+   "bereich": "Bedienung",
+   "pruefung": "Alle zwölf Anträge im echten Browser: Check → Mappe → Fragen → Vordruck, Blatt oder Brief; höchstens fünf Hauptfragen je Seite, kein seitliches Scrollen (390 und 1280 px), kein kaputter Text, kein Skriptfehler; Angaben aus dem ersten Antrag stehen im zweiten; „Meine Anträge“ öffnet jeden Antrag auch ohne Check",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antraege-einbau-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-einbau-vorgang",
+   "bereich": "Datenschutz",
+   "pruefung": "Anträge und Vorgangswechsel: nichts vom vorigen Vorgang sichtbar, gespeichert oder ausgegeben, auch nicht aus einem späten Rückruf beim Füllen; Entwurf bleibt im eigenen Vorgang; Konto nur im eigenen Speicher; Löschen entfernt Angaben, Entwurf und Konto",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antraege-einbau-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-einbau-bau",
+   "bereich": "Technik",
+   "pruefung": "Paket der Anträge: jede benötigte Datei enthalten und in richtiger Reihenfolge, repariertes pdf.js wie im App-Paket, jeder bekannte Vordruck mit Amtsseite, Vordrucke einzelner Stellen nur dort; Postleitzahl wird nie zum Ortsnamen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antraege-einbau.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

@@ -81,7 +81,7 @@ const FAELLE = [
     if (!AMT) { await p.click('#awClose'); ck(name + ': Zurück führt zum Antrag', /Dein Antrag|Fast fertig/.test(await h()), await h()); return; }
     const dl = [], merke = (d) => dl.push(d); p.on('download', merke); const fehlt = noetig.filter((x) => !fs.existsSync(path.join(AMT, x[0] + '.pdf'))); ck(name + ': Testdateien da', !fehlt.length, fehlt);
     const m = await waehle(noetig.map((x) => path.join(AMT, x[0] + '.pdf'))); ck(name + ': alle Vordrucke erkannt', /Alle Formulare sind da/.test(m), m); await p.locator('#aw .aw-weiter').last().click();
-    await p.waitForSelector('#aw [data-af-teil="ergebnis"]', { timeout: 180000 }).catch(() => {}); await p.waitForTimeout(400); p.off('download', merke); await bild(name + ' gefüllt');
+    await p.waitForSelector('#aw [data-af-teil="ergebnis"]', { timeout: 180000 }).catch(() => {}); await p.waitForTimeout(400); p.off('download', merke); await bild(name + ' gefüllt'); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
     const t = await p.evaluate(() => (document.querySelector('#aw [data-af-teil="ergebnis"]') || document.querySelector('#aw .aw-meldung') || {}).textContent || ''), l = [];
     for (const d of dl) { const q = await d.path(); l.push([d.suggestedFilename(), fs.statSync(q).size]); if (process.env.AUS) { fs.mkdirSync(process.env.AUS, { recursive: true }); fs.copyFileSync(q, path.join(process.env.AUS, name.replace(' ', '-') + '-' + d.suggestedFilename())); } }
     ck(name + ': Formulare gefüllt und gespeichert', dl.length > 0 && /Gespeichert/.test(t) && !/nicht geklappt|Fassung|öffnen/.test(t), [t, l]);
@@ -90,7 +90,7 @@ const FAELLE = [
   await start(); await modul();
   const nur = (process.env.NUR || '').split(',').filter(Boolean), faelle = FAELLE.filter((f) => !nur.length || nur.includes(f.id));
   for (const f of faelle) for (const breite of f.id === 'kindergeld' || process.env.BREIT ? [390, 1280] : [390]) {
-    const name = f.id + ' ' + breite, t0 = Date.now(); await p.setViewportSize({ width: breite, height: 844 }); await anlegen(name); await check1(f.check);
+    const name = f.id + ' ' + breite; await p.setViewportSize({ width: breite, height: 844 }); await anlegen(name); await check1(f.check);
     if (!(await weg(f.id))) { ck(name + ': Knopf in der Mappe', false); await p.evaluate(() => { document.getElementById('mappe').hidden = true; }); continue; }
     ck(name + ': beginnt beim Haushalt', /Wer lebt bei dir/.test(await h()), await h()); await bild(name + ' Haushalt');
     const r = await fahren(f, START); ck(name + ': bis zum Schluss ohne Fehler', !r.fehler.length && !!r.ende, r); if (r.spaeter.length) console.log('  Hinweis ' + name + ': übersprungen ' + r.spaeter.join(' | ').slice(0, 600));
@@ -107,7 +107,7 @@ const FAELLE = [
       const druck = await p.evaluate(() => { let x = 0, inhalt = ''; window.print = () => { x++; inhalt = document.getElementById('druckBrief').textContent; }; [...document.querySelectorAll('#aw .aw-weiter')].pop().click(); window.dispatchEvent(new Event('afterprint')); return [x, inhalt.length, document.getElementById('druckBrief').textContent]; });
       ck(name + ': Drucken zeigt nur dieses Blatt und leert danach', druck[0] === 1 && druck[1] > 80 && druck[2] === '', druck); await p.click('#awClose');
     }
-    console.log('  ' + name + ': ' + r.seiten + ' Seiten, ' + r.ende + ', ' + art + ' (' + Math.round((Date.now() - t0) / 1000) + ' s)'); await zu();
+    console.log('  ' + name + ': ' + r.seiten + ' Seiten, ' + r.ende + ', ' + art); await zu();
   }
 
   if (!nur.length || nur.includes('ketten')) {
@@ -131,9 +131,9 @@ const FAELLE = [
       await p.evaluate(() => { window.__alt = [...document.querySelectorAll('#aw .aw-weiter')].pop(); });
       if (AMT) {
         await waehle(noetig.map((x) => path.join(AMT, x[0] + '.pdf')));
-        await p.evaluate(() => { window.__alt.click(); }); await oeffne('Anderer Fall'); await p.waitForTimeout(4000); ck('Wechsel während des Füllens: keine Datei mehr aus dem vorigen Vorgang', dl.length === 0, dl);
+        await p.evaluate(() => { window.__alt.click(); }); await oeffne('Anderer Fall'); await p.waitForTimeout(4000); ck('Wechsel während des Füllens: keine Datei mehr aus dem vorigen Vorgang', dl.length === 0, dl); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
       } else await oeffne('Anderer Fall');
-      await weg('gsa'); await p.evaluate(() => { window.__alt.click(); }); await p.waitForTimeout(1500); p.off('download', merke);
+      await weg('gsa'); await p.evaluate(() => { window.__alt.click(); }); await p.waitForTimeout(1500); p.off('download', merke); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
       ck('alter Knopf nach dem Wechsel: keine Datei, neuer Antrag bleibt stehen', !dl.length && /Wer lebt bei dir/.test(await h()) && !/Mira|Leo/.test(await p.innerHTML('#aw')), [dl, await h()]); await zu();
     } else ck('Kindergeld bereit für den Wechsel-Test', false, await h());
     // Ein alter Bildschirm (ctx des vorigen Vorgangs) darf nichts in den neuen Vorgang schreiben
@@ -154,8 +154,8 @@ const FAELLE = [
     const alle = await p.$$eval('#antAlle [data-aw-alle]', (l) => l.map((x) => x.getAttribute('data-aw-alle'))); ck('„Meine Anträge“: alle 13 Anträge auch ohne Check', alle.length === 13, alle); await masse('Meine Anträge'); await bild('Meine Anträge');
     await p.click('#antAlle [data-aw-alle="rundfunk"]'); await p.waitForSelector('#aw .aw h2'); for (let i = 0; i < 5 && await p.isVisible('#aw'); i++) await p.click('#awClose'); ck('Zurück führt zu „Meine Anträge“', await p.isVisible('#antAlle'));
     // ---------- Andere Sprache: übersetzter Hinweis, kein Skriptfehler ----------
-    await p.evaluate(() => window.__solo.lang('ar')); await p.waitForTimeout(600); await p.evaluate(() => { window.__solo.unterseite('ordner', 'antraege'); document.getElementById('antAlle').open = true; }); await p.click('#antAlle [data-aw-alle="gsa"]'); await p.waitForSelector('#aw .aw-nurde');
-    ck('Arabisch: übersetzter Hinweis, Fragen als deutsch ausgezeichnet', await p.evaluate(() => /[؀-ۿ]/.test(document.querySelector('#aw .aw-nurde').textContent) && document.querySelector('#aw .aw').lang === 'de')); await masse('Arabisch'); await p.evaluate(() => { window.AntragswegApp.zuruecksetzen(); window.__solo.lang('de'); }); await p.waitForTimeout(300);
+    await p.evaluate(() => window.__solo.lang('ar')); await p.waitForTimeout(600); await p.evaluate(() => { window.__solo.unterseite('ordner', 'antraege'); document.getElementById('antAlle').open = true; }); await p.click('#antAlle [data-aw-alle="gsa"]'); await p.waitForSelector('#aw .aw-nurde'); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
+    ck('Arabisch: übersetzter Hinweis, Fragen als deutsch ausgezeichnet', await p.evaluate(() => /[؀-ۿ]/.test(document.querySelector('#aw .aw-nurde').textContent) && document.querySelector('#aw .aw').lang === 'de')); await masse('Arabisch'); await p.evaluate(() => { window.AntragswegApp.zuruecksetzen(); window.__solo.lang('de'); }); await p.waitForTimeout(300); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
     // ---------- Löschen ----------
     await p.evaluate(() => window.__solo.loeschen(false)); await ruhe(); const d2 = await daten('Anderer Fall'); ck('Angaben löschen: Akte, Entwurf und Konto weg', !d2['lotse.akte'] && !d2['lotse.akte-privat'], Object.keys(d2));
     await p.evaluate(() => window.__solo.loeschen(true)); await ruhe(); ck('Alles löschen: kein Rest', await p.evaluate(() => !Object.keys(localStorage).some((k) => /akte/.test(k)) && !/Halbfertig|Bodo|Mira/.test(JSON.stringify(Object.assign({}, localStorage)))));

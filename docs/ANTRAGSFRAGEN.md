@@ -1,4 +1,4 @@
-# Fragen-Bildschirm für alle Anträge (Stand 25.12.2026, noch nicht in die App eingebaut)
+# Fragen-Bildschirm für alle Anträge (Stand 25.12.2026, eingebaut in SoLo Start über src/antragsweg-app.js)
 
 | Datei | Aufgabe |
 |---|---|
@@ -6,9 +6,12 @@
 | `src/fragen/gemeinsam.js` | Fragen, die mehrere Anträge gleich stellen (Person, Anschrift, Familie, Wohnung, Krankenkasse, Einkommen) |
 | `src/fragen/<antrag>.js` | Texte und Speicherorte je Antrag; ihre Frage geht der gemeinsamen vor |
 | `src/fragen/verzeichnis.js` | gleicht die verschiedenen Aufrufe der Rechenteile an |
-| `src/antragsfragen.css` | zusätzliche Stile, beim Einbau nach `src/template.html` |
+| `src/antragsfragen.css` | zusätzliche Stile, `scripts/build.js` setzt sie an der Marke `AFSTIL` in `src/template.html` ein |
+| `src/antrag-konto.js` | Seite „Konto und Nummern“ (IBAN, Steuer-ID, Geschlecht), gespeichert nur in `lotse.akte-privat` |
+| `src/antragsweg-app.js` | Einbau: ein Eintrag je Leistung (`mitFragen`), amtliche Dateien je Wohnort (`DATEIEN`), Vordrucke wählen und prüfen, Speicher je Vorgang |
+| `src/vendor/pdfjs/` | repariertes pdf.js für den Browser, erzeugt mit `node tools/pdfjs-web.js`; in der App liegt dieselbe Fassung im Paket |
 
-Ladereihenfolge: Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
+Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
 
 ## Schnittstelle
 `oeffnen(kasten, ctx, seite?)`, `zurueck()` (false auf der ersten Seite), `zuruecksetzen()`, `seite()`, `gehe(seite)` wie `src/antragsweg.js`. `ctx` steht im Kopf von `src/antragsfragen.js`.
@@ -40,3 +43,6 @@ In der Akte zusätzlich: `gefragt` (welche Fragen beantwortet sind, ohne Antwort
 `ctx.andererAntrag()` (freiwillig): Knopf „Anderen Antrag wählen“, sonst `ctx.schliessen()`.
 
 Einträge mit `weiter: true` sind Hinweise. `grund` „sperre“ und „pruefen“ halten die Seite nicht auf. Solange „widerspruch“, „veraltet“ oder „sperre“ offen ist, füllt SoLo nichts. `keinKind` beendet die Fragen dieses Antrags.
+
+## Tests im Browser
+`node test/test-antraege-einbau-browser.js` spielt jeden Antrag vom Check bis zum Ende durch. `AMT_PDF=<Ordner mit KG1.pdf, WG-BY.pdf …>` füllt echte Vordrucke (nicht im Repo), `START=<Zahl>` andere Zufallsantworten, `ZUFALL=1` auch widersprüchliche, `NUR=kindergeld,ketten` nur Teile.
