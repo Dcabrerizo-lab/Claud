@@ -96,21 +96,21 @@ var Arbeitsplatz = (function () {
   function zeichnen() {
     var app = $('app'); if (!ctx || !app || !$('apKopf')) return; var s = an() ? sicht() : ''; if (!s) { leeren(); return; }
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
-    klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
+    klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { kopf(s, f); platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
     kopf(s, f); var neu = warSicht !== s + f.id; warSicht = s + f.id; if (!flaeche) { if (!b.hidden) { b.textContent = ''; b.hidden = true; zu(); } return; }
     if (!neu && platz && platz.meins()) return; // steht schon: angefangene Eingaben nicht überschreiben
     b.hidden = false; aufbauen(s, true);
   }
   function kopf(s, f) {
     var k = $('apKopf'), fokus = document.activeElement && k.contains(document.activeElement) ? document.activeElement.id : '', z = el('div', 'pc-kopfzeile'), ha = haushaltAkte(akteLesen(), ctx.heute()), hc = ctx.haushalt(), h = ha ? haushaltText(ha) + (ctx.ort() ? ' · ' + ctx.ort() : '') : hc ? hc + (ctx.ort() ? ' · ' + ctx.ort() : '') + ' (laut Check)' : '', fr = fristText(ctx.fristen(), ctx.heute(), ctx.datum), neu; neu = [s, f.id, f.name, h, fr.alt, fr.neu].join('|'); if (neu === kopfStand && k.firstChild) return; kopfStand = neu; k.hidden = false; k.textContent = ''; k.lang = 'de'; k.dir = 'ltr';
-    z.appendChild(knopf('pc-link', '← Alle Fälle', function () { ctx.gehe('start'); }, 'apZurueck')); z.appendChild(el('h2', 'pc-titel', (/^fall\b/i.test(f.name) ? '' : 'Fall ') + f.name)); var inf = el('p', 'pc-info', h ? h + ' · ' : ''); if (fr.alt) { inf.appendChild(el('span', 'pc-abgelaufen', fr.alt)); inf.appendChild(document.createTextNode(' · ')); } inf.appendChild(document.createTextNode(fr.neu)); z.appendChild(inf);
-    z.appendChild(knopf('pc-knopf', 'Mit Klient ansehen', function () { ctx.gehe('klient'); }, 'apKlient')); k.appendChild(z);
+    z.appendChild(knopf('pc-link', '← Alle Fälle', function () { if (ctx.blaetterZu) ctx.blaetterZu(); ctx.gehe('start'); }, 'apZurueck')); z.appendChild(el('h2', 'pc-titel', (/^fall\b/i.test(f.name) ? '' : 'Fall ') + f.name)); var inf = el('p', 'pc-info', h ? h + ' · ' : ''); if (fr.alt) { inf.appendChild(el('span', 'pc-abgelaufen', fr.alt)); inf.appendChild(document.createTextNode(' · ')); } inf.appendChild(document.createTextNode(fr.neu)); z.appendChild(inf);
+    z.appendChild(knopf('pc-knopf', 'Mit Klient ansehen', function () { if (ctx.blaetterZu) ctx.blaetterZu(); ctx.gehe('klient'); }, 'apKlient')); k.appendChild(z);
     var n = el('nav', 'pc-reiter'); n.setAttribute('aria-label', 'Bereiche des Falls');
     REITER.forEach(function (r) { var b = knopf('pc-reiter-k', r[1], function () { waehlen(r[0]); }, 'apR-' + r[0]); if (r[0] === s || (s === 'antragsliste' && r[0] === 'antraege')) b.setAttribute('aria-current', 'page'); n.appendChild(b); });
     n.addEventListener('keydown', function (e) { pfeile(e, [].slice.call(n.children), 'ArrowLeft', 'ArrowRight'); }); k.appendChild(n); if (fokus) fokusAuf($(fokus));
   }
   function waehlen(r) {
-    zu(); warSicht = ''; if (r === 'angaben' || r === 'antraege') { tab = r; eigenerOrdner = false; ctx.gehe('flaeche'); } else { eigenerOrdner = r === 'ordner'; ctx.gehe(r); } planen();
+    if (ctx.blaetterZu && $('app').classList.contains('pm')) ctx.blaetterZu(); zu(); warSicht = ''; if (r === 'angaben' || r === 'antraege') { tab = r; eigenerOrdner = false; ctx.gehe('flaeche'); } else { eigenerOrdner = r === 'ordner'; ctx.gehe(r); } planen();
   }
 
   // ---------- Fläche: Angaben oder Anträge ----------
@@ -212,6 +212,7 @@ var Arbeitsplatz = (function () {
       var s = hh ? { offen: 1, ende: '' } : Antragsfragen.antragStand(platz.tabelle(id)), n = hh ? 'Personen noch offen' : s.offen === 1 ? '1 Frage offen' : s.offen + ' Fragen offen';
       if (s.ende) zeile(id, 'passt zurzeit nicht', 'pc-grau', s.ende, 'Ansehen', false, function () { A.oeffnen(id); });
       else if (s.offen) zeile(id, (st ? st + ', ' : '') + n, 'pc-offen', 'Fragen unter „Angaben“', 'Beantworten', false, function () { waehlen('angaben'); });
+      else if (A.veraltet(id) && (!st || st === 'Vorbereitet')) zeile(id, 'Angaben geändert', 'pc-offen', 'Formulare neu erstellen', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
       else zeile(id, (st ? st + ', ' : '') + 'Angaben vollständig', 'pc-gut', 'Prüfen, ausfüllen, unterschreiben', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
     });
     if (entfernt && entfernt.fall === ctx.fall().id) { var mz = el('div', 'pc-zeile pc-meldung'), alt = entfernt; entfernt = null; mz.appendChild(el('p', '', ctx.name(alt.id) + ' ist entfernt. Die Antworten bleiben im Fall.')); mz.firstChild.setAttribute('role', 'status'); mz.appendChild(knopf('pc-link', 'Rückgängig', function () { platz.akte.fallAntraege = alt.vor; platz.speichern(); aufbauen('antraege', true); }, 'apZurueckholen')); m.appendChild(mz); }

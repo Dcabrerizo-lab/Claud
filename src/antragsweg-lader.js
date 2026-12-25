@@ -49,6 +49,8 @@ var AntragswegApp = (function () {
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
     // Satz im Kasten „An meine Beratungsstelle geben“: nur, wenn es im geöffneten Vorgang einen ausgefüllten Antrag gibt
     nichtMit: function () { var v = null; if (ctx) ctx.laden('lotse.akte', function (x) { v = x; }); return v ? ctx.t('ant.nichtMit') : ''; },
+    // Passen erzeugte Formulare nicht mehr zu den Angaben? Geprüft wird im Modul, hier nur das gespeicherte Ergebnis gelesen
+    veraltet: function (id) { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } return !!(((a || {}).erzeugt || {})[{ hlu: 'gsa', bab: 'bafoeg' }[id] || id] || {}).alt; },
     laden: laden,
     offen: function () { return false; }, liest: function () { return false; }, schliessen: function () {}, sprache: function () {},
     zuruecksetzen: function () { nr++; },

@@ -455,15 +455,16 @@ var Antragsfragen = (function () {
     }); }); return g;
   }
   function themen(s) {
-    if (c.eingebettet) return; if (s.art !== 'fragen' && s.art !== 'stand') return; var l = offen().filter(function (e) { return hinweis(e) ? !gesehen[hinweisKey(e)] : !!e.q; }), rechts = el('div', 'aw-rechts'), links = el('nav', 'aw-themen'), wer = {}, da = {}; while (box.firstChild) rechts.appendChild(box.firstChild);
-    (s.liste || []).forEach(function (e) { if (!e.unter && !l.some(function (y) { return y.seite === e.seite; })) l.push(e); }); links.setAttribute('aria-label', 'Themen'); links.appendChild(el('p', 'aw-fett', 'Noch offen'));
+    if (c.eingebettet) return; var hh = haushaltOffen(), l = hh ? [] : offen().filter(function (e) { return hinweis(e) ? !gesehen[hinweisKey(e)] : !!e.q; }), rechts = el('div', 'aw-rechts'), links = el('nav', 'aw-themen'), wer = {}, da = {}; while (box.firstChild) rechts.appendChild(box.firstChild);
+    (s.liste || []).forEach(function (e) { if (!e.unter && !l.some(function (y) { return y.seite === e.seite; })) l.push(e); }); links.setAttribute('aria-label', 'Themen'); links.appendChild(el('p', 'aw-fett', antraege().length === 1 ? antraege()[0].name : 'Deine Anträge'));
+    if (s.art === 'haushalt') { var ha = el('ul'), hl = el('li'), hk = knopf('aw-thema', 'Wer bei dir lebt', function () {}); hk.setAttribute('aria-current', 'true'); hl.appendChild(hk); ha.appendChild(hl); links.appendChild(ha); } if (l.length) links.appendChild(el('p', 'aw-klein', 'Noch offen'));
     l.forEach(function (e) {
       if (da[e.seite] || kindFehlt(e)) return; da[e.seite] = true; var i = e.ziel == null ? 'alle' : String(e.ziel), g = wer[i]; if (!g) { g = wer[i] = el('div'); g.appendChild(el('p', 'aw-klein', e.ziel == null ? (antraege().length > 1 ? 'Allgemein' : e.T.name) : e.ziel < 0 ? 'Der andere Elternteil' : umschreibung(c.akte, e.ziel))); g.appendChild(el('ul')); links.appendChild(g); }
       var li = el('li'), b = knopf('aw-thema', titel(e, true), function () { if ((s.seiten || [s.schluessel]).indexOf(e.seite) >= 0) return; verlassen(s); var z = offen().filter(function (y) { return y.seite === e.seite; }); if (!z.length) { gehe(naechste()); return; } z.forEach(function (y) { delete weg[y.key]; }); gehe(fragenSeite(z)); });
       if ((s.seiten || [s.schluessel]).indexOf(e.seite) >= 0) b.setAttribute('aria-current', 'true'); li.appendChild(b); g.lastChild.appendChild(li);
     });
-    var fe = fertigeThemen(da), dz = el('details', 'aw-fertig'); dz.open = fertigAuf; dz.addEventListener('toggle', function () { fertigAuf = dz.open; }); dz.appendChild(el('summary', '', 'Fertig: ' + (fe.length + 1))); var fl = el('ul'); dz.appendChild(fl);
-    var eins = function (t, tun) { var li = el('li'); li.appendChild(knopf('aw-thema', t, function () { verlassen(s); tun(); })); fl.appendChild(li); }; eins('Wer bei dir lebt', function () { gehe({ art: 'haushalt' }); }); fe.forEach(function (x) { eins(titel(x[0]), function () { var z = fragenSeite(x); z.nochmal = true; gehe(z); }); }); links.appendChild(dz);
+    var fe = hh ? [] : fertigeThemen(da), dz = el('details', 'aw-fertig'); dz.open = fertigAuf; dz.addEventListener('toggle', function () { fertigAuf = dz.open; }); dz.hidden = s.art === 'haushalt' && !fe.length; dz.appendChild(el('summary', '', 'Fertig: ' + (fe.length + (s.art === 'haushalt' ? 0 : 1)))); var fl = el('ul'); dz.appendChild(fl);
+    var eins = function (t, tun) { var li = el('li'); li.appendChild(knopf('aw-thema', t, function () { verlassen(s); tun(); })); fl.appendChild(li); }; if (s.art !== 'haushalt') eins('Wer bei dir lebt', function () { gehe({ art: 'haushalt' }); }); fe.forEach(function (x) { eins(titel(x[0]), function () { var z = fragenSeite(x); z.nochmal = true; gehe(z); }); }); links.appendChild(dz); var pr = el('p', 'aw-pruefen' + (/^(schluss|blatt)$/.test(s.art) ? ' jetzt' : ''), 'Prüfen und fertig machen'); if (/^(schluss|blatt)$/.test(s.art)) pr.setAttribute('aria-current', 'step'); links.appendChild(pr);
     box.classList.add('aw-zwei-spalten'); box.appendChild(links); box.appendChild(rechts);
   }
 
@@ -660,7 +661,7 @@ var Antragsfragen = (function () {
         }).catch(function (f) { aus[platz] = { fehler: FEHLER[(f || {}).code === 'nameZuLang' ? 'name' : (f || {}).code] || 'Das hat nicht geklappt. Versuch es noch einmal oder nimm das Blatt zum Abschreiben.' }; });
       }); }, Promise.resolve());
     }).then(function () {
-      if (!gilt()) return; ergebnis[T.antrag] = aus; var gut = Object.keys(aus).filter(function (i) { return aus[i].name; }).length; s.meldung = (gut ? (gut === 1 ? 'Ein Formular' : gut + ' Formulare') + ' gespeichert. ' : '') + (gut < kann.length ? (kann.length - gut === 1 ? 'Ein Formular hat' : kann.length - gut + ' Formulare haben') + ' nicht geklappt. Der Grund steht oben.' : 'Sieh nach, was du noch selbst einträgst.');
+      if (!gilt()) return; ergebnis[T.antrag] = aus; if (ctx.erzeugt) ctx.erzeugt(T, alle.filter(function (x, i) { return aus[i] && aus[i].name; }), e); var gut = Object.keys(aus).filter(function (i) { return aus[i].name; }).length; s.meldung = (gut ? (gut === 1 ? 'Ein Formular' : gut + ' Formulare') + ' gespeichert. ' : '') + (gut < kann.length ? (kann.length - gut === 1 ? 'Ein Formular hat' : kann.length - gut + ' Formulare haben') + ' nicht geklappt. Der Grund steht oben.' : 'Sieh nach, was du noch selbst einträgst.');
       zeichnen(); s.meldung = ''; var z = box.querySelector('[data-af-teil="ergebnis"]'); if (z) { z.tabIndex = -1; z.focus(); }
     }, function () { if (!gilt()) return; k.disabled = false; melde('Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'); });
   }
@@ -683,6 +684,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
     if (s.briefe) s.briefe.forEach(function (r) { p.appendChild(briefBauen(r)); }); else {
       p.appendChild(el('p', 'aw-fett', s.titel)); var g = null, d = null; (s.zeilen || blattZeilen(s.t)).forEach(function (z) { if (z.gruppe !== g) { g = z.gruppe; p.appendChild(el('h3', '', g)); d = el('dl', 'aw-werte'); p.appendChild(d); } var w = el('div'); w.appendChild(el('dt', '', (z.zeile ? 'Zeile ' + z.zeile + ': ' : '') + z.name)); w.appendChild(el('dd', z.wert ? '' : 'aw-leer', z.wert || (z.fehlt ? 'fehlt noch' : 'bitte selbst eintragen'))); d.appendChild(w); });
     }
+    if (c.erzeugt && !s.zeilen) c.erzeugt(s.t, s.briefe ? 'brief' : 'blatt', umgebung(s.t)); // schon beim Anzeigen: Viele schreiben vom Bildschirm ab
     var m = meldung('status'); unten([knopf('aw-weiter', 'Drucken', function () { try { if (c.drucken) c.drucken(p, s.titel); else window.print(); } catch (_) { m.textContent = 'Drucken geht hier nicht. Du kannst das Blatt vom Bildschirm abschreiben.'; } })]);
   }
 

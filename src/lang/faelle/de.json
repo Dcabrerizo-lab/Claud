@@ -10,6 +10,8 @@
  "bw.such.label": "Fall suchen: Name oder Kennung",
  "bw.such.leeren": "Suche leeren",
  "bw.such.nichts": "Kein Fall passt zu „{q}“.",
+ "bw.res.h": "Ergebnis",
+ "bw.res.meist": "Bringt am meisten: {was}, {betrag}.",
  "bw.th.fall": "Fall (Name oder Kennung)",
  "bw.th.geaendert": "Letzte Änderung",
  "bw.th.frist": "Nächste Frist",

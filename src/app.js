@@ -1705,10 +1705,10 @@
   }
   function meistSatz(out) {
     var top = meistTop(out);
-    return top ? t('res.meist', { was: top.was, betrag: wegBetrag(top.b) }) : '';
+    return top ? t(faelleAn() ? 'bw.res.meist' : 'res.meist', { was: top.was, betrag: wegBetrag(top.b) }) : '';
   }
   function kopfErgebnis(ja, passend, out) {
-    var h = $('h-res'), key = ja > 0 ? 'res.h' : 'res.h';
+    var h = $('h-res'), key = faelleAn() ? 'bw.res.h' : 'res.h';
     h.setAttribute('data-t', key); h.textContent = t(key);
     var satz = $('resSatz'), meist = out ? meistSatz(out) : '';
     satz.hidden = !(passend > 0);
@@ -4474,6 +4474,11 @@
     if (!$('mappe').hidden) { closeMappe(); return true; }
     return false;
   }
+  // Am PC bleibt die Leiste auch über Antrag, Mappe und Ausfüllhilfe stehen (docs/SEITEN-AUFBAU.md): Wer dort wechselt, schließt das Blatt. Angefangenes ist gespeichert
+  function blaetterZu() {
+    if (!$('ergBlatt').hidden) ebSchliessen(); if (window.Klient && Klient.offen()) Klient.schliessen(); if (!$('legal').hidden) closeLegal(); if (window.Kontoauszug && Kontoauszug.offen()) Kontoauszug.schliessen();
+    if (window.AntragswegApp && AntragswegApp.offen()) AntragswegApp.schliessen(); if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) Ausfuellhilfe.schliessen(); if (!$('mappe').hidden) closeMappe();
+  }
   // Vorwärts (Browser, Wischen vom rechten Rand): die Ebene wieder öffnen, soweit sie sich aus dem Pfad ergibt
   function navVor(pfad) {
     var t2 = String(pfad || '').split('/'), a = t2[0], sub = t2[1] || '';
@@ -6363,6 +6368,7 @@
       absender: absender,
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
+      veraltet: function (id) { return !!window.AntragswegApp && AntragswegApp.veraltet(id); }, // Angaben nach dem Erzeugen der Formulare geändert (src/formular-stand.js)
       ausfuellen: antragswegFuer, alleAusfuellen: function () { return window.AntragswegApp ? AntragswegApp.alle() : []; },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
       bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
@@ -6471,6 +6477,7 @@
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
+      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); },
       zumCheck: function () { oeffneVon('leistungen', false); },
       mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { oeffneVon('leistungen', false); mappeOeffnenMit(); } : null; },
       // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
@@ -6752,6 +6759,8 @@
     var pcName = function (id) { return lang === 'de' ? Rules.NAMES[id] || id : t('n.' + id); }, PC_ANTRAG = { kinderzuschlag: 'kiz', pflegegrad: 'pflege', sozialhilfe: 'gsa', unterhaltsvorschuss: 'uvg', bildung: 'but' }; // Fragen-Tabelle → Leistung
     PcAnsicht.init({
       t: t, lang: function () { return lang + (einfachSprache ? '-e' : ''); }, ansicht: function () { return aktAnsicht; }, vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; },
+      blaetterZu: blaetterZu, unterseite: function (a) { return a === 'briefe' ? ($('checkBox').hidden ? '' : briefArt || '') : a === 'pflegestart' ? (pu.schritt === 'wahl' ? '' : pu.schritt) : a === 'einst' || a === 'ordner' ? usAktiv[a] || '' : ''; }, // Seitenliste links am PC
+      puGehe: function (z) { if (z === 'pg') puOeffnen('pg'); else paOeffnen(true); },
       berater: function () { return faelleAn(); }, angeben: angeben, // Reiter „Ergebnis“ im Arbeitsplatz: Sprung zu einer fehlenden Angabe
       stand: function () { var r = ''; ['lotse.akte', 'lotse.state'].forEach(function (k) { Store.get(k, function (v) { r += v || ''; }); }); return r; }, // hat sich etwas geändert? (Zahl der offenen Fragen neu zählen)
       ergebnis: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return { id: r.id, name: pcName(r.id), stufe: r.level, stufeText: t('lvl.' + r.level) }; }) : []; },
@@ -6776,6 +6785,7 @@
   if (window.Arbeitsplatz) {
     var apInhalt = function () { return started && edited && lastOut ? zsDe(function () { return kbInhalt(null); }) : null; };
     Arbeitsplatz.init({
+      blaetterZu: blaetterZu,
       an: faelleAn, ansicht: function () { return aktAnsicht; }, unterseite: function () { return usAktiv.ordner || ''; },
       fall: function () { var a = faelleAn() ? tresor.aktiv() : null; return a ? { id: a.id, name: (window.Faelle && a.name ? Faelle.anzeige(a.id) : '') || a.name || 'ohne Namen' } : null; }, // wie in der Fallliste: Kürzel und Unterscheidung bei gleichen Namen
       haushalt: function () { if (!started || !edited) return ''; var k = kinderZahl(); return (state.adults === 2 ? '2 Erwachsene' : '1 erwachsene Person') + (k ? ', ' + (k === 1 ? '1 Kind' : k + ' Kinder') : ''); },
@@ -6800,7 +6810,8 @@
   // Nur lesen: Die Angaben gehen als Kopie hinein, übernommen wird nichts. ausbildungNein: Frage „Ist jemand in Ausbildung oder Studium?“ Schritt für Schritt mit „Nein“ beantwortet
   if (window.RechenwegKarten) {
     RechenwegKarten.init({
-      an: faelleAn, name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
+      an: function () { return faelleAn() && !zsAn(); }, // nicht in der Gesprächsansicht: Die liest die Klientin mit, und der Rechenweg ist nur für die Beratung und nur Deutsch
+      name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
       ergebnis: function () {
         if (!started || !lastOut) return null;
         return { out: lastOut, angaben: Object.assign(JSON.parse(JSON.stringify(state)), { ausbildungNein: !state.ausbildung && !!window.Schritte && Schritte.weg() === 'schritt' && Schritte.stand().ja.indexOf('ausbildung') >= 0 }) };
