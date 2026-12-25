@@ -28,7 +28,9 @@ var AsylblgAntrag = (function () {
   function weitere(a) { return personen(a).filter(function (x) { return x.i && (x.p.rolle === 'kind' || x.p.rolle === 'andere'); }); } // kindAussen: lebt nicht hier, gehört nicht hinein
   function klein(p, tag, n) { var x = A().alter(p.geb, tag); return x !== null && x < n; }
 
-  var BEREICHE = function () { return [{ bereich: 'asl', weg: function (a, w) { (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.asl; }); if (w.partner && a.asl) delete a.asl.wer; } }]; };
+  var BEREICHE = function () { return [{ bereich: 'asl', weg: function (a, w) { (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.asl; }); if (!w.partner || !a.asl) return;
+    // Lief der Antrag nur für die Person, die nicht mehr da ist, gehen auch ihre Vertretung und die Bestätigung mit (Prüferfund 25.12.2026)
+    var x = a.asl.wer; if (x && x !== 'beide' && (w.karten.indexOf(x) >= 0 || !(a.personen || []).some(function (p) { return p.id === x; }))) ['vertreter', 'vertretung', 'stand'].forEach(function (k) { delete a.asl[k]; }); delete a.asl.wer; } }]; };
   function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE()); }
   function frisch(stand, tag) { var s = String(stand || ''), t = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}$/.test(t) && s <= t && s.slice(0, 7) === t.slice(0, 7); }
   function bestaetige(a, tag) { (a.asl = a.asl || {}).stand = tag; }

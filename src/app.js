@@ -6363,6 +6363,7 @@
       absender: absender,
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
+      veraltet: function (id) { return !!window.AntragswegApp && AntragswegApp.veraltet(id); }, // Angaben nach dem Erzeugen der Formulare geändert (src/formular-stand.js)
       ausfuellen: antragswegFuer, alleAusfuellen: function () { return window.AntragswegApp ? AntragswegApp.alle() : []; },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
       bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
@@ -6471,6 +6472,7 @@
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
+      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); },
       zumCheck: function () { oeffneVon('leistungen', false); },
       mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { oeffneVon('leistungen', false); mappeOeffnenMit(); } : null; },
       // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
@@ -6776,7 +6778,8 @@
   // Nur lesen: Die Angaben gehen als Kopie hinein, übernommen wird nichts. ausbildungNein: Frage „Ist jemand in Ausbildung oder Studium?“ Schritt für Schritt mit „Nein“ beantwortet
   if (window.RechenwegKarten) {
     RechenwegKarten.init({
-      an: faelleAn, name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
+      an: function () { return faelleAn() && !zsAn(); }, // nicht in der Gesprächsansicht: Die liest die Klientin mit, und der Rechenweg ist nur für die Beratung und nur Deutsch
+      name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
       ergebnis: function () {
         if (!started || !lastOut) return null;
         return { out: lastOut, angaben: Object.assign(JSON.parse(JSON.stringify(state)), { ausbildungNein: !state.ausbildung && !!window.Schritte && Schritte.weg() === 'schritt' && Schritte.stand().ja.indexOf('ausbildung') >= 0 }) };
