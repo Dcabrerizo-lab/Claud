@@ -5626,4 +5626,16 @@
 "In deinen Briefen steht ein anderes Geburtsdatum:":"Your letters show a different date of birth:",
 "Aus dem Antrag nehmen":"Take from the application",
 "So lassen":"Leave as it is",
-"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"For example from work, honorary work, renting out or online platforms."}
+"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"For example from work, honorary work, renting out or online platforms.",
+"Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.":"Register as seeking work (arbeitsuchend): The deadline ends today. Register today.",
+"Arbeitsuchend melden: Die Frist war wahrscheinlich am {1}. Melde dich noch heute.":"Register as seeking work (arbeitsuchend): The deadline was probably on {1}. Register today.",
+"Arbeitsuchend melden: spätestens am {1}.":"Register as seeking work (arbeitsuchend): on {1} at the latest.",
+"Das geht persönlich bei der Agentur für Arbeit oder online auf www.arbeitsagentur.de. Online brauchst du einen Ausweis mit Online-Funktion und die PIN dazu. Klappt es online nicht, geh am selben Tag hin.":"This can be done in person at the employment agency (Agentur für Arbeit) or online at www.arbeitsagentur.de. Online you need an ID card with the online function and its PIN. If it does not work online, go there on the same day.",
+"Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.":"Register as unemployed (arbeitslos): Register today if you are unemployed.",
+"Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.":"Register as unemployed (arbeitslos): Today is your first day without work. Register today.",
+"Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.":"Register as unemployed (arbeitslos): on the first day without work at the latest.",
+"Arbeitslos melden: Dein erster Tag ohne Arbeit war der {1}. Melde dich noch heute.":"Register as unemployed (arbeitslos): Your first day without work was {1}. Register today.",
+"Arbeitslos melden: spätestens am {1}. Möglich ab {2}.":"Register as unemployed (arbeitslos): on {1} at the latest. Possible from {2}.",
+"Arbeitslos melden: spätestens am {1}.":"Register as unemployed (arbeitslos): on {1} at the latest.",
+"kein fester Wohnsitz":"no fixed place of residence",
+"Du bist verheiratet oder verpartnert und lebst nicht getrennt: Unterhaltsvorschuss ist möglicherweise ausgeschlossen. Bitte beim Jugendamt klären.":"You are married or in a civil partnership and not living separately: Unterhaltsvorschuss may be excluded. Please clear this up with the Jugendamt."}

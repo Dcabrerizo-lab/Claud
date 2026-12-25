@@ -5626,4 +5626,16 @@
 "In deinen Briefen steht ein anderes Geburtsdatum:":"W Twoich pismach jest inna data urodzenia:",
 "Aus dem Antrag nehmen":"Przejmij z wniosku",
 "So lassen":"Zostaw bez zmian",
-"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"Na przykład z pracy, działalności społecznej, wynajmu lub platform internetowych."}
+"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"Na przykład z pracy, działalności społecznej, wynajmu lub platform internetowych.",
+"Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.":"Zgłoszenie jako osoba szukająca pracy (arbeitsuchend): Termin upływa dzisiaj. Zgłoś się jeszcze dzisiaj.",
+"Arbeitsuchend melden: Die Frist war wahrscheinlich am {1}. Melde dich noch heute.":"Zgłoszenie jako osoba szukająca pracy (arbeitsuchend): Termin prawdopodobnie minął {1}. Zgłoś się jeszcze dzisiaj.",
+"Arbeitsuchend melden: spätestens am {1}.":"Zgłoszenie jako osoba szukająca pracy (arbeitsuchend): najpóźniej {1}.",
+"Das geht persönlich bei der Agentur für Arbeit oder online auf www.arbeitsagentur.de. Online brauchst du einen Ausweis mit Online-Funktion und die PIN dazu. Klappt es online nicht, geh am selben Tag hin.":"Można to zrobić osobiście w Agentur für Arbeit lub online na www.arbeitsagentur.de. Online potrzebujesz dowodu z funkcją online i kodu PIN do niego. Jeśli online się nie uda, idź tam tego samego dnia.",
+"Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.":"Zgłoszenie bezrobocia (arbeitslos): Zgłoś się jeszcze dzisiaj, jeśli nie masz pracy.",
+"Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.":"Zgłoszenie bezrobocia (arbeitslos): Dzisiaj jest Twój pierwszy dzień bez pracy. Zgłoś się jeszcze dzisiaj.",
+"Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.":"Zgłoszenie bezrobocia (arbeitslos): najpóźniej w pierwszym dniu bez pracy.",
+"Arbeitslos melden: Dein erster Tag ohne Arbeit war der {1}. Melde dich noch heute.":"Zgłoszenie bezrobocia (arbeitslos): Twój pierwszy dzień bez pracy to {1}. Zgłoś się jeszcze dzisiaj.",
+"Arbeitslos melden: spätestens am {1}. Möglich ab {2}.":"Zgłoszenie bezrobocia (arbeitslos): najpóźniej {1}. Możliwe od {2}.",
+"Arbeitslos melden: spätestens am {1}.":"Zgłoszenie bezrobocia (arbeitslos): najpóźniej {1}.",
+"kein fester Wohnsitz":"bez stałego miejsca zamieszkania",
+"Du bist verheiratet oder verpartnert und lebst nicht getrennt: Unterhaltsvorschuss ist möglicherweise ausgeschlossen. Bitte beim Jugendamt klären.":"Jesteś w małżeństwie lub zarejestrowanym związku i nie żyjecie w separacji: Unterhaltsvorschuss może być wykluczony. Wyjaśnij to w Jugendamt."}

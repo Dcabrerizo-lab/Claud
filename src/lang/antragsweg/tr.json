@@ -5626,4 +5626,16 @@
 "In deinen Briefen steht ein anderes Geburtsdatum:":"Mektuplarında başka bir doğum tarihi yazıyor:",
 "Aus dem Antrag nehmen":"Başvurudakini al",
 "So lassen":"Olduğu gibi bırak",
-"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"Örneğin iş, gönüllü görev, kiraya verme veya çevrim içi platformlardan."}
+"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"Örneğin iş, gönüllü görev, kiraya verme veya çevrim içi platformlardan.",
+"Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.":"İş arayan olarak bildirim (arbeitsuchend): Süre bugün doluyor. Hemen bugün bildir.",
+"Arbeitsuchend melden: Die Frist war wahrscheinlich am {1}. Melde dich noch heute.":"İş arayan olarak bildirim (arbeitsuchend): Süre büyük olasılıkla {1} tarihindeydi. Hemen bugün bildir.",
+"Arbeitsuchend melden: spätestens am {1}.":"İş arayan olarak bildirim (arbeitsuchend): en geç {1} tarihinde.",
+"Das geht persönlich bei der Agentur für Arbeit oder online auf www.arbeitsagentur.de. Online brauchst du einen Ausweis mit Online-Funktion und die PIN dazu. Klappt es online nicht, geh am selben Tag hin.":"Bu, Agentur für Arbeit'ta şahsen veya www.arbeitsagentur.de adresinde çevrim içi yapılır. Çevrim içi için çevrim içi işlevli bir kimlik kartı ve PIN'i gerekir. Çevrim içi olmazsa aynı gün oraya git.",
+"Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.":"İşsizlik bildirimi (arbeitslos): İşsizsen hemen bugün bildir.",
+"Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.":"İşsizlik bildirimi (arbeitslos): Bugün işsiz ilk günün. Hemen bugün bildir.",
+"Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.":"İşsizlik bildirimi (arbeitslos): en geç işsiz ilk günde.",
+"Arbeitslos melden: Dein erster Tag ohne Arbeit war der {1}. Melde dich noch heute.":"İşsizlik bildirimi (arbeitslos): İşsiz ilk günün {1} idi. Hemen bugün bildir.",
+"Arbeitslos melden: spätestens am {1}. Möglich ab {2}.":"İşsizlik bildirimi (arbeitslos): en geç {1} tarihinde. {2} tarihinden itibaren mümkün.",
+"Arbeitslos melden: spätestens am {1}.":"İşsizlik bildirimi (arbeitslos): en geç {1} tarihinde.",
+"kein fester Wohnsitz":"sabit ikamet yok",
+"Du bist verheiratet oder verpartnert und lebst nicht getrennt: Unterhaltsvorschuss ist möglicherweise ausgeschlossen. Bitte beim Jugendamt klären.":"Evlisin veya kayıtlı birlikteliğin var ve ayrı yaşamıyorsun: Unterhaltsvorschuss belki mümkün değildir. Lütfen Jugendamt'a danış."}

@@ -27,6 +27,7 @@ var AntragSprache = (function () {
     f.muster.sort(function (a, b) { return b.fest - a.fest; }); return f; // das genaueste Muster zuerst
   }
   function fuer(l) { if (!fertige[l] && texte[l]) { fertige[l] = bereite(texte[l]); if (RTL.test(l)) { fertige[l].komma = '، '; fertige[l].strich = '؛ '; } } return fertige[l] || null; }
+  var SATZ = /[.!?…]“? [A-ZÄÖÜ„]/;
   var ZAHL = /^[\d\s.,:;/()–+€%-]*$/;
   // → Übersetzung oder null. eigen: Menge der Texte, die die Person selbst eingetragen hat (Namen, Orte …)
   // Namen aus mehreren Wörtern zählen als ein Wort (K statt Leerzeichen), sonst trennt „Hatte {1} {2} Einnahmen?“ mitten im Namen
@@ -36,12 +37,14 @@ var AntragSprache = (function () {
   function finde(f, s0, eigen, tiefe) {
     var s = loesen(s0); if (f.genau[s]) return f.genau[s]; if (ZAHL.test(s)) return s; if (eigen && eigen[s]) return null; var eu = /^([\d.,]+) Euro$/.exec(s); if (eu && f.genau.Euro) return eu[1] + ' ' + f.genau.Euro; if (tiefe > 4) return null;
     var gross = s.charAt(0), a = f.genau[(gross === gross.toLowerCase() ? gross.toUpperCase() : gross.toLowerCase()) + s.slice(1)]; if (a) return a; s = tiefe ? s0 : kleben(s0, eigen);
-    var vor = halb, r = muster(f, s, eigen, tiefe), auf; if (r !== null && halb > vor && tiefe < 4 && s.indexOf(', ') > 0 && (auf = aufzaehlung(f, s, eigen, tiefe)) !== null) { halb = vor; return auf; } if (r === null && s !== loesen(s)) r = muster(f, loesen(s), eigen, tiefe); return r === null ? teilen(f, s, eigen, tiefe) : r; // „der andere Elternteil“ steht auch fest in Mustern
+    // Reihenfolge: Muster, dessen Platzhalter keinen ganzen Satz schlucken; dann Teil für Teil, wenn alles bekannt ist; dann Muster mit Sätzen im Platzhalter („Wichtig: {1}“); zuletzt halb Übersetztes
+    var vor = halb, lose = loesen(s), arten = [function () { var r = muster(f, s, eigen, tiefe, true); return r === null && s !== lose ? muster(f, lose, eigen, tiefe, true) : r; }, function () { return teilen(f, s, eigen, tiefe); }, function () { return muster(f, s, eigen, tiefe, false); }], best = null, bestHalb = 0;
+    for (var i = 0; i < 3; i++) { halb = 0; var r = arten[i](); if (r !== null && !halb) { halb = vor; return r; } if (r !== null && (best === null || halb < bestHalb)) { best = r; bestHalb = halb; } } halb = vor + bestHalb; return best;
   }
-  function muster(f, s, eigen, tiefe) {
+  function muster(f, s, eigen, tiefe, streng) {
     for (var i = 0; i < f.muster.length; i++) {
       var m = f.muster[i]; if (s.lastIndexOf(m.anfang, 0) !== 0 || s.slice(s.length - m.ende.length) !== m.ende) continue;
-      var t = m.re.exec(s); if (!t) continue; if (m.fest < 5 && !m.namen.every(function (n, j) { return ganz(f, t[j + 1], eigen, tiefe + 1); })) continue; // fast nur Platzhalter: nur, wenn die Teile bekannt sind
+      var t = m.re.exec(s); if (!t || (streng && t.slice(1).some(function (x) { return SATZ.test(x); }))) continue; if (m.fest < 5 && !m.namen.every(function (n, j) { return ganz(f, t[j + 1], eigen, tiefe + 1); })) continue; // fast nur Platzhalter: nur, wenn die Teile bekannt sind
       return setzeEin(f, m, t, eigen, tiefe);
     }
     return null;
@@ -61,7 +64,7 @@ var AntragSprache = (function () {
     if (tiefe < 4 && s.indexOf(', ') > 0) { var auf = aufzaehlung(f, s, eigen, tiefe); if (auf !== null) return auf; }
     var saetze = s.split(/([.!?…]“?) (?=[A-ZÄÖÜ„])/), l = []; for (var i = 0; i < saetze.length; i += 2) l.push(saetze[i] + (saetze[i + 1] || ''));
     if (l.length > 1) { // längste bekannte Satzfolgen zuerst
-      var aus = [], treffer = 0; for (var a = 0; a < l.length;) { var b = l.length, u = null; for (; b > a; b--) { if (b - a === l.length) continue; u = finde(f, l.slice(a, b).join(' '), eigen, tiefe + 1); if (u !== null) break; } if (u !== null) { aus.push(u); treffer++; a = b; } else { aus.push(l[a]); if (!(eigen && eigen[loesen(l[a])])) halb++; a++; } }
+      var aus = [], treffer = 0; for (var a = 0; a < l.length;) { var b = l.length, u = null; for (; b > a; b--) { if (b - a === l.length) continue; var folge = l.slice(a, b).join(' '), merk = halb; halb = 0; u = b - a > 1 ? f.genau[loesen(folge)] || muster(f, folge, eigen, tiefe + 1, true) : finde(f, folge, eigen, tiefe + 1); if (u !== null && b - a > 1 && halb) u = null; halb += merk; if (u !== null) break; halb = merk; } if (u !== null) { aus.push(u); treffer++; a = b; } else { aus.push(l[a]); if (!(eigen && eigen[loesen(l[a])])) halb++; a++; } }
       return treffer ? aus.join(' ') : null;
     }
     var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || y !== null) { if ((x === null && !(eigen && eigen[loesen(p[1])])) || (y === null && !(eigen && eigen[loesen(p[2])]))) halb++; return (x || p[1]) + ': ' + (y || p[2]); } }

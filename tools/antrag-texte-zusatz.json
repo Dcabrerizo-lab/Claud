@@ -139,4 +139,16 @@
 "Agentur für Arbeit",
 "Amt",
 "Pflegegrad {1}",
-"Versichertennummer"]
+"Versichertennummer",
+"Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.",
+"Arbeitsuchend melden: Die Frist war wahrscheinlich am {1}. Melde dich noch heute.",
+"Arbeitsuchend melden: spätestens am {1}.",
+"Das geht persönlich bei der Agentur für Arbeit oder online auf www.arbeitsagentur.de. Online brauchst du einen Ausweis mit Online-Funktion und die PIN dazu. Klappt es online nicht, geh am selben Tag hin.",
+"Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.",
+"Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.",
+"Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.",
+"Arbeitslos melden: Dein erster Tag ohne Arbeit war der {1}. Melde dich noch heute.",
+"Arbeitslos melden: spätestens am {1}. Möglich ab {2}.",
+"Arbeitslos melden: spätestens am {1}.",
+"kein fester Wohnsitz",
+"Du bist verheiratet oder verpartnert und lebst nicht getrennt: Unterhaltsvorschuss ist möglicherweise ausgeschlossen. Bitte beim Jugendamt klären."]
