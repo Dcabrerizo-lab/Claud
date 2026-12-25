@@ -3357,7 +3357,7 @@ const Rules = (function () {
   // in deren Karte (r.rundfunk = Textschlüssel); die Karte Rundfunk trägt dann an: [ids], src/app.js blendet sie aus. Eigene Karte bleibt: Leistung läuft schon („ja“),
   // Merkzeichen RF, oder keine befreiende Leistung im Ergebnis. Befreiend nur § 4 Abs. 1 RBeitrStV (Nr. 1, 2, 3, 4, 5 a/b, 7, 10): nie Wohngeld, Kinderzuschlag, ALG I.
   // BAföG und BAB nur für die Person selbst und nicht bei den Eltern (Nr. 5); Leistung eines Kindes befreit die Eltern nicht (Abs. 3).
-  // rfk.knapp: Ablehnung, weil das Einkommen um weniger als den Beitrag über der Grenze liegt = Härtefall (Abs. 6 Satz 2). Stand: docs/gesetze-stand.json „RBeitrStV § 4“, Abruf 03.12.2026
+  // rfk.knapp: Ablehnung, weil das Einkommen um weniger als den Beitrag über der Grenze liegt = Härtefall (Abs. 6 Satz 2); nicht bei Ausbildung (dort scheitert es am Ausschluss, nicht am Einkommen). Stand: docs/gesetze-stand.json „RBeitrStV § 4“, Abruf 03.12.2026
   const RF_BEFREIT = ['ggeld', 'gsa', 'hlu', 'asylblg', 'hzp', 'blh', 'bafoeg', 'bab'], RF_KNAPP = ['ggeld', 'gsa', 'hlu'];
   function rundfunkKoppeln(h, results) {
     const rf = results.find((r) => r.id === 'rundfunk');
@@ -3367,7 +3367,7 @@ const Rules = (function () {
     const ziel = results.filter((r) => RF_BEFREIT.indexOf(r.id) >= 0 && (r.level === 'ja' || r.level === 'vielleicht') && eigen(r.id, r));
     if (!ziel.length) return;
     rf.an = ziel.map((r) => r.id);
-    ziel.forEach((r) => { r.rundfunk = r.level === 'vielleicht' && RF_KNAPP.indexOf(r.id) >= 0 ? 'rfk.knapp' : 'rfk.mit'; });
+    ziel.forEach((r) => { r.rundfunk = r.level === 'vielleicht' && RF_KNAPP.indexOf(r.id) >= 0 && !r.tx.some((t) => /^ggeld\.ausbildung/.test(t[0])) ? 'rfk.knapp' : 'rfk.mit'; });
   }
   // Antragszeit (Text s.rundfunk.tip): Die Befreiung beginnt mit dem Ersten des Monats, in dem der Nachweis gilt, rückwirkend höchstens drei Jahre vor dem
   // Ersten des Antragsmonats (§ 4 Abs. 4 Satz 1 und 2 RBeitrStV, gesetze-bayern.de Dokument RBeitrStV-4, abgerufen 21.11.2026) – keine Zwei-Monats-Frist.

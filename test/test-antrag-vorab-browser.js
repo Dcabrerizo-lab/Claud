@@ -13,25 +13,42 @@ const ALT = { adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 650
   const p = await c.newPage(), err = []; p.on('pageerror', (e) => err.push(e.message));
   // Neuer Vorgang mit diesem Check und dieser Anschrift im Antrag, dann Antrag öffnen
   let nr = 0;
-  const auf = async (s, id, ich) => {
+  const auf = async (s, id, ich, mehr) => {
     await p.evaluate(() => window.AntragswegApp.zuruecksetzen()); const name = 'V' + ++nr; await p.evaluate((x) => window.__solo.vgAnlegen(x), name); await p.waitForFunction((x) => window.__solo.aktiv() === x, name);
     await p.evaluate((x) => { window.__solo.set(x); location.hash = '#leistungen'; }, s); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen');
     await p.evaluate((x) => { window.SoloMappe.oeffnenMit(x); window.AntragswegApp.oeffnen(x); }, id); await p.waitForSelector('#aw .aw h2'); if (!ich) return;
-    await p.evaluate((x) => { window.AntragswegApp.schliessen(); const M = x.id === 'ggeld' ? window.Antragsweg : window.Antragsfragen, o = M.oeffnen; M.oeffnen = function (z, k, q) { Object.assign(k.akte.personen[0], x.ich); k.speichern(k.akte); M.oeffnen = o; return o.call(M, z, k, q); }; window.AntragswegApp.oeffnen(x.id); }, { id, ich }); await p.waitForSelector('#aw .aw h2');
+    await p.evaluate((x) => { window.AntragswegApp.schliessen(); const M = x.id === 'ggeld' ? window.Antragsweg : window.Antragsfragen, o = M.oeffnen; M.oeffnen = function (z, k, q) { Object.assign(k.akte.personen[0], x.ich); if (x.mehr && x.mehr.kinder) k.akte.personen = k.akte.personen.slice(0, 1).concat(x.mehr.kinder); if (x.mehr && x.mehr.kiz) k.akte.kiz = x.mehr.kiz; if (x.mehr && x.mehr.einnahmen) k.akte.personen[0].einnahmen = x.mehr.einnahmen; k.speichern(k.akte); M.oeffnen = o; return o.call(M, z, k, q); }; window.AntragswegApp.oeffnen(x.id); }, { id, ich, mehr }); await p.waitForSelector('#aw .aw h2');
   };
   const knopf = () => p.evaluate(() => new Promise((r) => { setTimeout(() => { const k = document.querySelector('#aw .aw-vorab'); r(!!k && !k.hidden); }, 0); }));
   const ICH = { vor: 'Mira', nach: 'Beispiel', str: 'Musterweg', nr: '4', plz: '30159', ort: 'Hannover' };
   try {
     await p.goto('http://127.0.0.1:' + srv.address().port + '/'); await p.waitForFunction(() => window.__solo && window.__solo.vgListe().length);
-    const SATZ = { wohngeld: 'hiermit beantrage ich Wohngeld', kiz: 'hiermit beantrage ich den Kinderzuschlag', ggeld: 'Leistungen zur Sicherung des Lebensunterhalts', gsa: 'hiermit beantrage ich Grundsicherung im Alter', uvg: 'hiermit beantrage ich Unterhaltsvorschuss' };
+    const SATZ = { wohngeld: 'hiermit beantrage ich Wohngeld', kiz: 'hiermit beantrage ich den Kinderzuschlag', ggeld: 'Leistungen zur Sicherung des Lebensunterhalts', gsa: 'hiermit beantrage ich Grundsicherung im Alter', uvg: 'hiermit beantrage ich Unterhaltsvorschuss für Leo Beispiel und Mia Beispiel.' };
+    const KIND = (st) => ({ id: 'p2', rolle: 'kind', jn: {}, vor: 'Leo', nach: 'Beispiel', geb: '14.03.2020', uvg: { status: st } });
     for (const id of Object.keys(SATZ)) {
-      const s = id === 'gsa' ? ALT : id === 'uvg' ? Object.assign({}, FAM, { unterhaltFehlt: true, kidsU6: 1 }) : id === 'ggeld' ? Object.assign({}, FAM, { ek1Brutto: 400, ek1Netto: 400 }) : FAM; await auf(s, id, ICH);
+      const s = id === 'gsa' ? ALT : id === 'uvg' ? Object.assign({}, FAM, { unterhaltFehlt: true, kidsU6: 1 }) : id === 'ggeld' ? Object.assign({}, FAM, { ek1Brutto: 400, ek1Netto: 400 }) : FAM; await auf(s, id, ICH, id === 'uvg' ? { kinder: [KIND('beantragen'), Object.assign(KIND('beantragen'), { id: 'p3', vor: 'Mia' }), Object.assign(KIND('beziehe'), { id: 'p4', vor: 'Tom' })] } : null);
       ck(id + ': Knopf da', await knopf()); if (!(await knopf())) continue; const vorher = await p.textContent('#aw .aw h2'); await p.click('#aw .aw-vorab'); const t = await p.innerText('#aw .aw-brief');
       ck(id + ': Satz, Absender, Datum leer, Unterschrift', t.includes(SATZ[id]) && /Mira Beispiel\s+Musterweg 4\s+30159 Hannover/.test(t) && /Ort, Datum: _{10}/.test(t) && /Unterschrift/.test(t) && !/\d{1,2}\.\d{1,2}\.\d{4}/.test(t), t);
       ck(id + ': Nachweis der Abgabe, kein seitliches Scrollen, Knopf weg', /Eingang mit Datum stempeln/.test(await p.innerText('#aw')) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && !(await knopf()));
       await p.click('#aw .aw-weiter'); ck(id + ': gedruckt wird nur der Brief', await p.evaluate(() => /Mira Beispiel/.test(window.__druck) && !/So geht es weiter/.test(window.__druck)));
       await p.click('#awClose'); ck(id + ': Zurück führt auf dieselbe Seite', (await p.textContent('#aw .aw h2')) === vorher && await knopf());
     }
+    // Unterhaltsvorschuss, den es schon gibt: kein Brief
+    await auf(Object.assign({}, FAM, { unterhaltFehlt: true, kidsU6: 1 }), 'uvg', ICH, { kinder: [KIND('beziehe')] }); ck('Unterhaltsvorschuss läuft: kein Knopf', !(await knopf()));
+    // Jede Leistung mit Brief × jede laufende Leistung aus dem Check: nie ein Brief, der eine laufende Leistung beenden kann oder sie doppelt beantragt; Hinweis oben im ganzen Antrag
+    const BASIS = { ggeld: Object.assign({}, FAM, { ek1Brutto: 400, ek1Netto: 400 }), wohngeld: FAM, kiz: FAM, gsa: ALT, hlu: { adults: 1, kids: 0, ek1Art: 'ohne', emStd: 'unter3', emDauer: 'nein', miete: 400, vermoegen: 500, plz: '30159', bundesland: 'NI', mietstufe: '5', gebJahr: '1985', bezug: {} }, uvg: Object.assign({}, FAM, { unterhaltFehlt: true, kidsU6: 1 }) };
+    const NIE = { ggeld: ['grundsicherungsgeld', 'sozialamt', 'wohngeld', 'kiz'], gsa: ['sozialamt', 'wohngeld', 'kiz'], hlu: ['sozialamt', 'grundsicherungsgeld', 'wohngeld', 'kiz'], wohngeld: ['wohngeld', 'grundsicherungsgeld', 'sozialamt'], kiz: ['kiz', 'grundsicherungsgeld', 'sozialamt'], uvg: [] }, WORT = { wohngeld: /^Du bekommst Wohngeld\. .* kann es beenden\. Lass dich vorher beraten\.$/, kiz: /^Du bekommst Kinderzuschlag\. .* kann ihn beenden\. Lass dich vorher beraten\.$/ };
+    const hinweis = () => p.evaluate(() => { const w = document.querySelector('#aw .aw-lauf'); return w && !w.hidden ? w.textContent : ''; });
+    for (const id of Object.keys(BASIS)) for (const lauft of ['grundsicherungsgeld', 'sozialamt', 'wohngeld', 'kiz', 'kindergeld']) {
+      await auf(Object.assign({}, BASIS[id], { bezug: { [lauft]: true } }), id, ICH, id === 'uvg' ? { kinder: [KIND('beantragen')] } : null); const k = await knopf(), w = await hinweis(), soll = /^(ggeld|gsa|hlu)$/.test(id) && WORT[lauft];
+      if (NIE[id].includes(lauft)) ck(id + ' bei laufend ' + lauft + ': kein Brief vorab', !k); ck(id + ' bei laufend ' + lauft + ': Hinweis ' + (soll ? 'da' : 'nicht'), soll ? soll.test(w) && w.includes(id === 'ggeld' ? 'Jobcenter' : 'Sozialamt') : !w, w);
+    }
+    await auf(Object.assign({}, BASIS.ggeld, { bezug: { wohngeld: true, kiz: true } }), 'ggeld', ICH); ck('Wohngeld und Kinderzuschlag laufen: ein Satz für beides', /Wohngeld und Kinderzuschlag\. .* kann beides beenden/.test(await hinweis()), await hinweis());
+    // Nur im Antrag angegeben, nicht im Check
+    await auf(BASIS.ggeld, 'ggeld', ICH, { einnahmen: ['Wohngeld'] }); ck('Wohngeld nur im Antrag angegeben: kein Brief, Hinweis', !(await knopf()) && WORT.wohngeld.test(await hinweis())); await auf(FAM, 'kiz', ICH, { kiz: { laeuft: 'ja' } }); ck('Kinderzuschlag läuft laut Antrag: kein Brief', !(await knopf()));
+    await auf(BASIS.ggeld, 'ggeld', ICH); await p.click('#aw .aw-vorab'); ck('Brief ans Jobcenter fragt nach Wohngeld und Kinderzuschlag', /Bekommst du schon Wohngeld oder Kinderzuschlag\?/.test(await p.innerText('#aw .aw')));
+    // Hilfe zum Lebensunterhalt über die Auswahl der Anträge: der richtige Brief
+    await auf(BASIS.hlu, 'hlu'); await p.evaluate(() => { window.AntragswegApp.zuruecksetzen(); window.AntragswegApp.oeffnen('wahl'); document.querySelector('#aw [data-aw-wahl="gsa"]').click(); }); ck('Auswahl „Hilfe zum Lebensunterhalt“: Knopf da', await knopf()); if (await knopf()) { await p.click('#aw .aw-vorab'); ck('Brief für Hilfe zum Lebensunterhalt', /Hilfe zum Lebensunterhalt/.test(await p.innerText('#aw .aw-brief')) && !/Grundsicherung im Alter/.test(await p.innerText('#aw .aw-brief')), await p.innerText('#aw .aw-brief')); }
     // Andere Postleitzahl im Antrag als im Check: keine Anschrift, nur die Art der Stelle
     await auf(FAM, 'wohngeld', Object.assign({}, ICH, { plz: '80331', ort: 'München' })); await p.click('#aw .aw-vorab'); { const t = await p.innerText('#aw .aw-brief'); ck('Umgezogen: nur Art der Stelle, keine alte Anschrift', /80331 München\s+Wohngeldstelle\s+_{10}/.test(t) && !/Hannover/.test(t) && await p.locator('#aw .aw a.aw-chip').count() === 1, t); }
     // Nicht anbieten, wo es nichts bringt
