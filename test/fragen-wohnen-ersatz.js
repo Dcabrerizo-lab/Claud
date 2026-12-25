@@ -16,13 +16,34 @@ function haushalt(z) {
   if (pa) personen.push({ rolle: 'partner', jn: {} }); for (let i = 0; i < kinder; i++) personen.push({ rolle: 'kind', jn: {} }); if (z() < 0.2) personen.push({ rolle: 'andere', jn: {} });
   personen.forEach((p, i) => {
     vielleicht(p, 'vor', ['Mira', 'Leo', 'Ada', 'Tom']); vielleicht(p, 'nach', ['Kaya', 'Müller']); vielleicht(p, 'staat', ['deutsch', 'türkisch']); vielleicht(p, 'geburtsort', ['Izmir', 'Kiel']); vielleicht(p, 'geburtsland', ['Türkei', 'Deutschland']);
-    vielleicht(p, 'geb', p.rolle === 'kind' ? ['01.02.2024', '03.04.2016', '05.06.2010', '07.08.2002'] : ['04.05.1990', '06.07.1955', '08.09.1999']); vielleicht(p, 'familienstand', p.rolle === 'kind' ? ['ledig'] : A.FAM); if (p.rolle === 'kind') vielleicht(p, 'beziehung', ['leiblich', 'partnerkind', 'geschwister', 'sonstig']);
+    vielleicht(p, 'geb', p.rolle === 'kind' ? ['01.02.2024', '03.04.2016', '05.06.2010', '07.08.2002'] : ['04.05.1990', '06.07.1955', '08.09.1999']); vielleicht(p, 'familienstand', p.rolle === 'kind' ? ['ledig'] : A.FAM); if (p.rolle === 'andere') vielleicht(p, 'wgVerwandt', ['eltern', 'nah', 'fern', 'nein']); if (p.rolle === 'kind') vielleicht(p, 'beziehung', ['leiblich', 'partnerkind', 'geschwister', 'sonstig']);
     if (!i) { vielleicht(p, 'str', ['Musterweg']); vielleicht(p, 'plz', ['10115', '1011']); }
     // Alte Angaben, auch halbe und widersprüchliche
     if (z() < 0.3) p.brutto = [{ art: z.aus(['Lohn', 'Trinkgeld', '']), betrag: z.aus(['1.850', '99,5', 'viel']), turnus: z.aus(['monat', 'woche', undefined]) }]; if (z() < 0.2) p.bruttoKeine = true;
     vielleicht(p.jn, 'zahltUnterhalt', ['ja', 'nein']); vielleicht(p.jn, 'betreuer', ['ja', 'nein']); if (p.rolle === 'kind') vielleicht(p, 'kg', [{ status: 'beziehe' }, { status: 'andere' }]);
   });
   return A.kennungen({ v: 1, personen });
+}
+// „Ehrlicher Nutzer“: ein Haushalt mit festen Tatsachen; wahr(k, id) gibt dazu die immer gleiche Antwort
+function ehrlicherHaushalt(z) {
+  const pa = z() < 0.5, zahl = z.aus([0, 0, 1, 2, 3, 4]), p = (rolle, geb, mehr) => Object.assign({ rolle, geb, jn: {} }, mehr), alt = z() < 0.2;
+  const personen = [p('ich', alt ? '04.05.1955' : '04.05.1990')].concat(pa ? [p('partner', alt ? '01.02.1950' : '01.02.1988')] : []); for (let i = 0; i < zahl; i++) personen.push(p('kind', z.aus(['01.02.2020', '03.04.2012'])));
+  if (z() < 0.4) personen.push(p('andere', '04.05.1949')); const a = A.kennungen({ v: 1, personen }), kinder = zahl, ehe = pa && z() < 0.6, schwanger = z() < 0.2, gast = personen.findIndex((x) => x.rolle === 'andere'), verwandt = z.aus(['eltern', 'nah', 'fern', 'nein']);
+  const wer = (l) => (l.length ? l.map(String) : ['Keine']), geld = personen.map((x) => x.rolle !== 'kind' && z() < 0.7), zahlt = personen.map((x) => x.rolle !== 'kind' && z() < 0.2), sb = personen.map(() => z() < 0.2), kg = personen.map((x) => x.rolle === 'kind' ? z.aus(['beziehe', 'andere']) : ''), ja = (b) => (b ? 'ja' : 'nein');
+  if (z() < 0.5) personen.forEach((x, i) => { x.jn.zahltUnterhalt = ja(zahlt[i]); }); if (z() < 0.5) personen.forEach((x, i) => { if (x.rolle === 'kind') x.kg = { status: kg[i] }; }); // schon in anderen Anträgen wahr beantwortet
+  const sicht = (k) => (k.a.personen || []).map((x, i) => i).filter((i) => !i || /partner|kind/.test(personen[i].rolle)), allein = !pa && kinder > 0, fest = {
+    vor: 'Mira', nach: 'Kaya', staat: 'deutsch', geburtsort: 'Kiel', geburtsland: 'Deutschland', str: 'Musterweg', nr: '4', plz: '10115', ort: 'Berlin', mitVerwandt: verwandt, geschwisterArt: 'neffe',
+    schonDa: ja(z() < 0.8), nichtHaushalt: ja(gast > 0 && /^(fern|nein)$/.test(verwandt)), unterhaltZahlen: undefined, flaeche: '72,5', gesamtmiete: '900', kindergeld: undefined, personenWohnung: String(personen.length + 1), transfer: ja(z() < 0.3), statusBE: z.aus(['haupt', 'ohne', 'eigentum']), ohneWohnung: ja(z() < 0.2),
+    schwanger: ja(schwanger), entbindung: '01.04.2027', alleinKind: ja(allein), alleinErwerb: ja(allein), DB_allein: ja(allein), BY_allein: ja(allein), BB_allein: ja(allein), BY_kinder3: ja(kinder >= 3), DB_kinder3: ja(kinder >= 3), BY_kinder: ja(kinder && kinder < 3), BB_kinder: ja(kinder), BY_alt: ja(alt || gast > 0), BB_alt: ja(alt || gast > 0), DB_alt: ja(alt || gast > 0), BY_schwanger: ja(schwanger), BB_schwanger: ja(schwanger) };
+  const wahr = (k, id, auswahl) => {
+    const i = k.i, id2 = id.replace(/^kreis:/, ''); if (id.startsWith('kreis:')) return undefined; // Bündel: je Auswahl
+    if (id === 'familienstand') return personen[i].rolle === 'kind' ? 'ledig' : ehe && personen[i].rolle !== 'andere' ? 'verheiratet' : 'ledig'; if (id === 'beziehung') return 'geschwister'; if (id === 'geb') return personen[i].geb;
+    if (id === 'unterhaltZahlen') return ja((k.a.personen).some((x, j) => zahlt[j] && (x.rolle !== 'andere' || /^(eltern|nah)$/.test(verwandt)))); if (id === 'status') return kg[i]; if (id === 'kindergeld') return k.land === 'BE' ? (auswahl ? ja(!i && kg.includes('beziehe')) : undefined) : ja(kg.includes('beziehe'));
+    if (id === 'brutto') return geld[i] ? [{ art: 'Lohn', betrag: '1850', turnus: 'monat' }] : []; if (id === 'einnahmen') return geld[i] ? [{ b: 8, jahr: '22200', monat: '1850' }] : [];
+    if (id === 'einkuenfte') return wer(sicht(k).filter((j) => geld[j] && (k.land !== 'BY' || j))); if (id === 'schwerbehindert') return wer(sicht(k).filter((j) => sb[j]));
+    return fest[id2];
+  };
+  return { akte: a, wahr };
 }
 // Alle Texte einer Tabelle, auch Auswahl, Erklärungen und Felder der Listen: nichts leer oder kaputt, keine Paragrafen, Längen
 function texte(T, kontexte) {
@@ -39,5 +60,9 @@ function texte(T, kontexte) {
 function leerbar(T, antworten, offen) {
   return antworten.filter(([id, k, v]) => { const q = T.fragen[id]; q.setz(k, v); if (offen(id, k)) return true; q.setz(k, Array.isArray(v) ? [] : ''); return !offen(id, k); }).map((x) => x[0]);
 }
+// Jeder Wert, der in den Antrag kommt, muss bei „Stimmt das noch?“ zu sehen sein. Übersetzte Auswahlwerte (Familienstand, Verhältnis, Beschäftigung, Zeitraum) stehen dort in Alltagssprache
+function ungesehen(eintraege, zeilen) {
+  const da = JSON.stringify(zeilen).toLowerCase(); return eintraege.filter((e) => e.wert !== undefined && !/(fs|zu|er|svt|mit|t\d)$/.test(e.k) && !/^(Familienstand|Verhältnis|Einnahmen)/.test(e.name || '')).filter((e) => String(e.wert).replace(/\((monatlich|jährlich|wöchentlich|täglich|einmalig|M|J|T)\)/g, '').replace(/monatlich|jährlich|wöchentlich|täglich|einmalig|brutto|keine einnahmen/gi, '').split(/[\s,;]+/).some((w) => w && !da.includes(w.toLowerCase()))).map((e) => (e.k || e.name) + '=' + e.wert);
+}
 const kontext = (a, i, land, x) => { const name = (j) => String((a.personen[j] || {}).vor || '').trim() || (j ? 'Diese Person' : 'Du'); return { a, i, p: a.personen[i], tag: TAG, land, x: x || {}, name: name(i), namen: name }; };
-module.exports = { TAG, gemeinsam, haushalt, texte, leerbar, kontext };
+module.exports = { TAG, gemeinsam, haushalt, ehrlicherHaushalt, texte, leerbar, ungesehen, kontext };
