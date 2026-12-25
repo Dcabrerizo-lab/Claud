@@ -228,6 +228,14 @@ Von Claude übersetzt, ohne Muttersprachler. Persisch und Paschtu höflich (شم
 | so | muss / soll / darf | waa inuu …; ma inuu …?; waa … karaan | Unterschied zwischen Pflicht, Wunsch und Erlaubnis klar? |
 | so | Regelsatz: weniger als den Rundfunkbeitrag mehr | haddii ay ka badan tahay wax ka yar Rundfunkbeitrag | Ist die Rechnung verständlich? |
 
+## Antragsweg: noch ohne Gegenprüfung (alle 12 Sprachen, 25.12.2026)
+
+Nach der Vier-Augen-Prüfung dazugekommen, nur automatisch geprüft (Platzhalter, Zahlen, Amtsbegriffe) und vom Übersetzer selbst gelesen:
+
+- Meldefristen beim Arbeitslosengeld („Arbeitsuchend melden: …“, „Arbeitslos melden: …“). **Zuerst prüfen.**
+- Bezeichnungen des Datenblatts zum Unterhaltsvorschuss auf der Seite „Stimmt das noch?“ (rund 190, `src/uvg-antrag.js`), besonders Vormund und rechtliche Betreuung, Unterhaltstitel, Vergleich.
+- Postfach, Grund für fehlendes Konto, AZR-Nummer, Anschrift der Partnerin oder des Partners, fehlende Angaben zu weiteren Personen.
+
 ## „Vom Papier übernehmen“ (Schlüssel = deutscher Text in `src/lang/antragsweg/<Sprache>.json`, 26.12.2026)
 
 159 Texte je Sprache, noch von keinem Muttersprachler gelesen. Bitte besonders ansehen:

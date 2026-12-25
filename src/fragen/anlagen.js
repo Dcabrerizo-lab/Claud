@@ -68,6 +68,9 @@ var FragenAnlagen = (function () {
   // Zwei Angaben zum Kind aus dem Hauptantrag
   fragen.schueler = { art: 'jn', text: du('Gehst du zur Schule, studierst du oder machst du eine Ausbildung?', 'Geht {n} zur Schule, studiert oder macht eine Ausbildung?'), hilfe: '', lies: function (k) { return (k.p.jn || {}).schueler; }, setz: function (k, v) { (k.p.jn = k.p.jn || {}).schueler = v; } };
   fragen.wechselmodell = { art: 'jn', text: du('Lebst du regelmäßig abwechselnd bei beiden Eltern?', 'Lebt {n} regelmäßig abwechselnd auch beim anderen Elternteil?'), hilfe: '', lies: function (k) { return (k.p.jn || {}).wechselmodell; }, setz: function (k, v) { (k.p.jn = k.p.jn || {}).wechselmodell = v; } };
+  // Zwei Antworten aus anderen Anträgen: Sie bestimmen mit, welche Blätter nötig sind (Anlage EKS, Anlage UF). Hier nie neu gefragt, aber unter „Stimmt alles?“ sichtbar und änderbar
+  [['selbstJetzt', 'Bist du selbständig?', 'Ist {n} selbständig?', 'Auch nebenbei, zum Beispiel mit einem Gewerbe.'], ['unfall', 'Wurdest du schon einmal durch andere verletzt?', 'Wurde {n} schon einmal durch andere verletzt?', 'Zum Beispiel bei einem Unfall.']].forEach(function (x) {
+    fragen[x[0]] = { art: 'jn', text: du(x[1], x[2]), hilfe: x[3], lies: function (k) { return (k.p.jn || {})[x[0]]; }, setz: function (k, v) { (k.p.jn = k.p.jn || {})[x[0]] = v; } }; });
 
   function buendeln(l) {
     var aus = [], da = {}; l.forEach(function (x0) {
@@ -75,7 +78,7 @@ var FragenAnlagen = (function () {
       var s = [x.id, x.person].join(); if (da[s]) { if (x.grund && !da[s].grund) da[s].grund = x.grund; return; } da[s] = x; aus.push(x);
     }); return aus;
   }
-  var seiten = { lage: { titel: 'Schule und Wohnen' } }; V.forEach(function (v) { seiten[v] = { titel: ZWEI[v] }; });
+  var seiten = { lage: { titel: 'Allgemeines' } }; V.forEach(function (v) { seiten[v] = { titel: ZWEI[v] }; });
   return {
     antrag: 'anlagen', name: 'Grundsicherungsgeld: Weitere Anlagen', kurz: 'Zum Hauptantrag gehören je nach Haushalt weitere Blätter, zum Beispiel zu Unterhalt oder Verwandten.', modul: M, laender: null, stelle: 'beim Jobcenter',
     seiten: seiten, fragen: fragen, buendeln: buendeln, hand: Object.assign({}, M() ? M().HAND : {}, { 'ganz:': J.ganz }),

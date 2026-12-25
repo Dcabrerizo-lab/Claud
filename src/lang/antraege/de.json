@@ -50,7 +50,6 @@
   "ant.wid.vorbei": "Nach dieser Rechnung war der {datum} der letzte Tag, um dich gegen den Bescheid zu wehren. Kam der Brief später an oder fehlt im Bescheid der Hinweis, wie du dich wehren kannst (Rechtsbehelfsbelehrung), kann die Frist noch laufen. Eine Beratungsstelle kann das prüfen – auch, ob sich am Bescheid noch etwas ändern lässt.",
   "ant.ausfuellen": "Antrag ausfüllen lassen",
   "ant.nurDe": "Die Formulare sind auf Deutsch. Diese Seiten sind es zurzeit auch.",
-  "ant.neuForm": "Deine Angaben haben sich geändert. Erstelle die Formulare neu.",
-  "ant.nichtMit": "Name, Anschrift und Geburtsdatum aus dem Antrag stehen als Absender in deinen Briefen; bei der Weitergabe kannst du sie abwählen. Alles andere aus dem Antrag geht nicht mit. Nimm dafür die gedruckten Formulare mit.",
+  "ant.neuForm": "Die Formulare passen nicht mehr. Erstelle sie neu.",
   "ant.teil": "Angaben zu „Antrag ausfüllen lassen“ mit Konto, Steuer-ID und Rentenversicherungsnummer"
 }

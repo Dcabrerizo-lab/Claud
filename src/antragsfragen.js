@@ -704,8 +704,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
     if (s.briefe) s.briefe.forEach(function (r) { p.appendChild(briefBauen(r)); }); else {
       p.appendChild(el('p', 'aw-fett', s.titel)); var g = null, d = null; (s.zeilen || blattZeilen(s.t)).forEach(function (z) { if (z.gruppe !== g) { g = z.gruppe; p.appendChild(el('h3', '', g)); d = el('dl', 'aw-werte'); p.appendChild(d); } var w = el('div'); w.appendChild(el('dt', '', (z.zeile ? 'Zeile ' + z.zeile + ': ' : '') + z.name)); w.appendChild(el('dd', z.wert ? '' : 'aw-leer', z.wert || (z.fehlt ? 'fehlt noch' : 'bitte selbst eintragen'))); d.appendChild(w); });
     }
-    if (c.erzeugt && !s.zeilen) c.erzeugt(s.t, s.briefe ? 'brief' : 'blatt', umgebung(s.t)); // schon beim Anzeigen: Viele schreiben vom Bildschirm ab
-    var m = meldung('status'); unten([knopf('aw-weiter', 'Drucken', function () { try { if (c.drucken) c.drucken(p, s.titel); else window.print(); } catch (_) { m.textContent = 'Drucken geht hier nicht. Du kannst das Blatt vom Bildschirm abschreiben.'; } })]);
+    var m = meldung('status'); unten([knopf('aw-weiter', 'Drucken', function () { try { if (c.drucken) c.drucken(p, s.titel); else window.print(); if (c.erzeugt && !s.zeilen) c.erzeugt(s.t, s.briefe ? 'brief' : 'blatt', umgebung(s.t)); } catch (_) { m.textContent = 'Drucken geht hier nicht. Du kannst das Blatt vom Bildschirm abschreiben.'; } })]);
   }
 
   // ---------- Schnittstelle für die App (wie src/antragsweg.js) ----------

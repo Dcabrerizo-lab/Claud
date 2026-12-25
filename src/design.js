@@ -173,6 +173,6 @@ var Design = (function () {
   document.documentElement.classList.add('design-weich');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
-  return { frist: frist, leiste: leiste };
+  return { frist: frist, leiste: leiste, merken: function () { merken(); setTimeout(zurueckZeigen, 0); } };
 })();
 if (typeof module !== 'undefined') module.exports = Design;

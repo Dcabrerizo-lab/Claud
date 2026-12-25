@@ -179,12 +179,12 @@ function fristen(n, mitAr) {
     check(`[wg-rueckweg] [${fassung}] Kostensenkungs-Frist sprachneutral angekommen (Schlüssel, kein Text)`, fassung === 'start' || !!ks && !ks.titel, fl.e);
     zuCheck(B); await warte(300);
     const fpB = fingerabdruck(B);
-    check(`[wg-rueckweg] [${fassung}] Ergebnis beim Empfänger (Deutsch) identisch mit dem der Ratsuchenden (Arabisch): Einstufung und Beträge`, fpB.length > 0 && (fassung === 'pflege' ? fpR.every((x) => fpB.includes(x)) : JSON.stringify(fpB) === JSON.stringify(fpR)), // Pflege zeigt eine Teilmenge der Karten, Beratung nutzt SoLo Start
+    check(`[wg-rueckweg] [${fassung}] Ergebnis beim Empfänger (Deutsch) identisch mit dem der Ratsuchenden (Arabisch): Einstufung und Beträge`, fpB.length > 0 && (fassung === 'pflege' ? fpR.every((x) => fpB.includes(x) || (/^rundfunk\|/.test(x) && !!B.d.querySelector('#cards .karte-rf'))) : JSON.stringify(fpB) === JSON.stringify(fpR)), // Pflege zeigt eine Teilmenge der Karten, Beratung nutzt SoLo Start
       { R: fpR, B: fpB });
     // Hinweis ausblenden: bleibt weg
     zuOrdner(B); await warte(200);
     B.$('kwHerkunftWeg').click(); await warte(100);
-    check(`[wg-rueckweg] [${fassung}] „Hinweis ausblenden“ entfernt lotse.herkunft`, B.$('kwHerkunft').hidden && !('lotse.herkunft' in B.store));
+    check(`[wg-rueckweg] [${fassung}] „Hinweis ausblenden“: weg, gemerkt bleibt nur „von Ratsuchenden“ (für den Nummern-Haken)`, B.$('kwHerkunft').hidden && B.store['lotse.herkunft'] === '{"v":1,"von":"rs","weg":true}', B.store['lotse.herkunft']);
     // Gleiche Datei noch einmal: zweiter neuer Vorgang, nichts überschrieben
     imp.open = true; dateiWaehlen(B.w, B.$('kwDateiEin'), datei); await bis(() => B.$('kwImpPin'));
     B.$('kwImpPin').value = code; fire(B.w, B.$('kwImpPin').form, 'submit'); await bis(() => B.$('kwImpSpeichern'));

@@ -214,6 +214,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'statistik', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Berater-Startseite „Fälle“ (src/faelle.js, 13.12.2026): src/lang/faelle/<Sprache>.json, Schlüssel „bw.*“ (nur Berater, keine Einfache Sprache; nicht in SoLo Pflege & Rente: dort kein Beratungsmodus, keine Sie-Fassung nötig)
   if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'faelle', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // PC-Ansicht für Ratsuchende (src/pc-ansicht.js, 25.12.2026): Schlüssel „pc.*“
+  if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'pc', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Datenschutz und Sicherheit (Geräteschlüssel, Weitergabe-Code, Angebot „automatisch löschen“; Dezember 2026): src/lang/sicherheit/<Sprache>.json, Schlüssel „sich.*“ und „kw.code.*“, „kw.imp.code*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'sicherheit', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // „Lohnt sich mehr Arbeit?“ (src/mehrarbeit.js, ma.*) und Beratungsstellen per PLZ (src/beratung.js, bst.*): src/lang/funktionen/<Sprache>.json
@@ -475,7 +477,7 @@ function render(opts = {}) {
     parts.app = parts.app.replace('/*NATIVE*/ false', 'true');
   }
   // Weitergabe an den Klienten (src/weitergabe.js) mit QR-Code-Erzeugung (src/vendor/qrcode.js: qrcode-generator 2.0.4, MIT, Kazuhiko Arase), offline gebündelt
-  parts.weitergabe = read('weitergabe.js'); parts.qrcode = read(path.join('vendor', 'qrcode.js'));
+  parts.weitergabe = read('akte-auszug.js') + read('weitergabe.js'); parts.qrcode = read(path.join('vendor', 'qrcode.js'));
   // Gemeinsame Verschlüsselung (src/krypto.js) für Weitergabe und Vorgänge: steht vor beiden, im selben Skript wie die Weitergabe
   parts.app = trennungJs(vari, [pp.js, briefEinfachJs()]) + read('bildlage.js') + read('statistik.js') + (vari && vari.id === 'pflege' ? '' : read('faelle.js')) + parts.app; // faelle.js (Berater-Startseite) nicht in SoLo Pflege & Rente: dort kein Beratungsmodus und keine bw.*-Texte (Zeile 211, test-sprachen-je-app)
   // Statistik für Beratungsstellen (src/statistik.js); Trennstellen (src/trennung.js) vor der App; Fotos für die Texterkennung im Browser vorbereiten (src/bildlage.js, von ocr() in src/app.js genutzt)
@@ -519,7 +521,7 @@ function render(opts = {}) {
     const aw = read('antragsweg-app.js');
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
-    parts.app = read('arbeitsplatz.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
+    parts.app = read('seitenrahmen.js') + read('arbeitsplatz.js') + read('pc-ansicht.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
     parts.ausfuellhilfe += read('antragsweg-lader.js') + read('rechenweg-lader.js'); // Rechenweg und „Was wäre, wenn?“ (nur Beratungsmodus mit Lizenz): Code im selben Modul
   }
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“

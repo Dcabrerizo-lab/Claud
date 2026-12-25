@@ -28,6 +28,12 @@ Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/te
 Nur mit gültiger Profi-Lizenz im Beratungsmodus ab 1024 px. Hülle um Vorhandenes: Reiter öffnen die bestehenden Seiten. „Angaben“ und „Anträge“ stehen anstelle von „Mein Ordner“ (`#apFlaeche`). Dieselbe Akte und dieselbe Fragen-Seite, eingebettet über `ctx.eingebettet` (`AntragswegApp.platz()`): Nach „Weiter“ oder „Später“ übernimmt der Arbeitsplatz. `Antragsfragen.zeilen()` liefert alle Angaben und offenen Fragen, `bearbeiten(key)` öffnet die passende Seite. Gewählte Anträge: `akte.fallAntraege` und „Meine Anträge“. Notiz: `lotse.fallnotiz` (nie in der Weitergabe). `#apRechenweg` ist der Platz für Rechenweg und „Was wäre, wenn“.
 Die Stile `.pc-…` sind allgemein gehalten und auch für die PC-Ansicht ohne Lizenz gedacht.
 
+## PC-Ansicht für Ratsuchende (`src/pc-ansicht.js`, `src/pc.css`, Texte `src/lang/pc/`)
+Ohne Beratungsmodus ab 1024 px (`html.pc-rs`); darunter und am Handy unverändert. Nur Aufbau, keine zweite Logik: Knöpfe lösen die vorhandenen Knöpfe aus.
+- Start: Check groß, drei Wege, rechts „Hier geht es weiter“ (Frist, angefangener Antrag, Check) oder „So funktioniert SoLo“.
+- Check: Abschnitte aus `Schritte.bereiche()` mit „ändern“. Ergebnis: Liste links, rechts die gewählte Karte; im Druck stehen wie bisher alle Karten.
+- Nie dabei: Rechenweg, „Was wäre, wenn“, Fallliste, Zeit, Statistik, zweisprachige Ansicht. Tests `[pc-rs]` und `[ansicht-rs]`.
+
 ## Schnittstelle
 `oeffnen(kasten, ctx, seite?)`, `zurueck()` (false auf der ersten Seite), `zuruecksetzen()`, `seite()`, `gehe(seite)` wie `src/antragsweg.js`. `ctx` steht im Kopf von `src/antragsfragen.js`.
 In der Akte zusätzlich: `gefragt` (welche Fragen beantwortet sind, ohne Antwort) und `fragenEntwurf` (noch nicht mit „Weiter“ übernommen).
@@ -77,6 +83,5 @@ Bildschirme und Tabellen bleiben deutsch. Gezeichnet wird deutsch, danach ersetz
 
 Datei zum Einlesen: eine Zeile je Text in derselben Reihenfolge, mindestens jede zehnte Zeile beginnt mit `@Nummer ` (Nummer aus `--offen`). Stimmt die Zeilenzahl eines Blocks nicht, wird nur dieser Block verworfen. `-` = bleibt deutsch.
 Nach einer Änderung eines deutschen Textes erscheint dieser Satz auf Deutsch, bis er neu übersetzt ist; nichts geht kaputt. Sätze aus Rechenteilen stehen in `tools/antrag-texte-zusatz.json`, Bruchstücke und Ortsnamen in `tools/antrag-texte-ohne.json`.
-**Bekannte Lücke (25.12.2026):** Unterhaltsvorschuss, Seite „Stimmt das noch?“ in einem späteren Monat: Dort stehen rund 190 Bezeichnungen des amtlichen Datenblatts (`src/uvg-antrag.js`) auf Deutsch. Fragen und Antworten des Antrags selbst sind übersetzt.
 Regeln: seriöses Du, in fa, fa-AF und ps die höfliche Form; amtliche Begriffe mit deutschem Wort in Klammern; „möglicherweise“ nie als sicher übersetzen; „bitte auf Deutsch“ steht bei Freitext automatisch.
 **Lese-Blatt** (`src/antrag-leseblatt.js`): Knopf auf dem Schluss-Bildschirm, zweisprachig, nur zum Lesen; ohne IBAN, Steuer-ID und Rentennummer.

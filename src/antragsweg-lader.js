@@ -47,8 +47,6 @@ var AntragswegApp = (function () {
     alle: function () { return KANN.slice(); }, // „Meine Anträge“: jeden Antrag auch ohne Check öffnen
     oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
-    // Satz im Kasten „An meine Beratungsstelle geben“: nur, wenn es im geöffneten Vorgang einen ausgefüllten Antrag gibt
-    nichtMit: function () { var v = null; if (ctx) ctx.laden('lotse.akte', function (x) { v = x; }); return v ? ctx.t('ant.nichtMit') : ''; },
     // Passen erzeugte Formulare nicht mehr zu den Angaben? Geprüft wird im Modul, hier nur das gespeicherte Ergebnis gelesen
     veraltet: function (id) { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } return !!(((a || {}).erzeugt || {})[{ hlu: 'gsa', bab: 'bafoeg' }[id] || id] || {}).alt; },
     laden: laden,
