@@ -112,7 +112,9 @@ for (let i = 0; i < N; i++) {
     const ist = [...d.querySelectorAll('#cards article.card')].map((a) => a.getAttribute('data-id'));
     if (ist.join() !== erwartet.join()) melde('Karten fehlen oder Reihenfolge falsch', { ...fall, ist: ist.join(), erwartet: erwartet.join() });
     // Unabhängig von der App-Funktion: jede Leistung genau einmal, alle passenden vor allen unpassenden
-    const ids = out.results.filter((r) => !(r.level === 'nein' && r.hl === 'land')).map((r) => r.id).sort().join(), lv = Object.fromEntries(out.results.map((r) => [r.id, r.level]));
+    const gekoppelt = (r) => r.id === 'rundfunk' && !!r.an; // Zeile bei der Leistung, die befreit, statt eigener Karte ([rf-koppeln])
+    if (out.results.some(gekoppelt) !== !!d.querySelector('#cards .karte-rf')) melde('Rundfunkbeitrag: weder Karte noch Zeile oder beides', { ...fall, ist: ist.join() });
+    const ids = out.results.filter((r) => !(r.level === 'nein' && r.hl === 'land') && !gekoppelt(r)).map((r) => r.id).sort().join(), lv = Object.fromEntries(out.results.map((r) => [r.id, r.level]));
     if ([...ist].sort().join() !== ids) melde('Karten fehlen oder doppelt', { ...fall, ist: ist.join() });
     for (const r of out.results) if (r.level === 'nein' && r.hl === 'land' && d.getElementById('c-' + r.id)) melde('Landesleistung außerhalb des Landes angezeigt', { ...fall, id: r.id });
     const ersteNein = ist.findIndex((id) => lv[id] === 'nein');
@@ -179,7 +181,7 @@ for (let i = 0; i < N; i++) {
     if (!beratung && /§|Art\. \d/.test(hinweise)) melde('Paragraf in „Gut zu wissen“ oder „Beachten“ (Laienansicht)', { ...fall, fund: hinweise.slice(0, 200) });
     // Zählung oben = Karten
     const n = { ja: 0, vielleicht: 0 };
-    out.results.forEach((r) => { if (r.level in n) n[r.level]++; });
+    out.results.forEach((r) => { if (r.level in n && !gekoppelt(r)) n[r.level]++; });
     const zahl = norm(d.getElementById('count').textContent);
     const sollZahl = norm([n.ja ? text(lang, 'c.ja', { n: n.ja }) : '', n.vielleicht ? text(lang, 'c.vielleicht', { n: n.vielleicht }) : ''].filter(Boolean).join(' · ') || text(lang, 'c.none'));
     if (zahl !== sollZahl) melde('Zählung oben passt nicht', { ...fall, ist: zahl, soll: sollZahl });

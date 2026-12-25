@@ -314,7 +314,7 @@ var Statistik = (function () {
   // Am PC im Beratungsmodus ist die Statistik eine eigene Seite (Menü links „Statistik“): links Zeitraum und Auswahl, rechts genau ein Teil. Darunter und am Handy bleibt
   // der aufklappbare Bereich unter „Für Fachkräfte“. Es sind dieselben Elemente; hier nur Rahmen und Auswahl.
   var TEILE = [['aus', 'Auswertung'], ['mehr', 'Weitere Zählungen'], ['liste', 'Gezählte Beratungen'], ['anpassen', 'Angaben und Themen'], ['geraete', 'Mehrere Geräte']], teil = 'aus', breit = null, warSeite = false;
-  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return breit ? breit.matches : window.innerWidth >= 1024; }
+  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return !!breit && breit.matches; }
   function pcKnopf(cls, text, id, fn) { var k = document.createElement('button'); k.type = 'button'; k.className = cls; k.textContent = text; k.id = id; k.addEventListener('click', fn); return k; }
   function fokus(e) { if (e) e.focus({ preventScroll: true }); }
   function teilWaehlen(x) { teil = x; msg(''); teilZeigen(); fokus($('stTeilH')); }

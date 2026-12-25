@@ -51,6 +51,5 @@
   "ant.ausfuellen": "Have the application filled in",
   "ant.nurDe": "The forms are in German. For now, these pages are too.",
   "ant.neuForm": "The forms no longer match your details. Create them again.",
-  "ant.nichtMit": "Your name, address and date of birth from the application appear as the sender in your letters; you can deselect them when sharing. Nothing else from the application is included. Bring the printed forms instead.",
   "ant.teil": "details from “Have the application filled in” with bank account, tax ID and pension insurance number"
 }
