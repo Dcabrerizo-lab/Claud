@@ -1040,7 +1040,7 @@
 
   // Was „Alle Angaben löschen“ löscht. Neue Teile hier ergänzen: Sprachschlüssel clear.teil.*
   // Ist ein gespeicherter Vorgang geöffnet, nennt der Text ihn: gelöscht wird nur in diesem Vorgang, andere bleiben.
-  var LOESCH_TEILE = ['clear.teil.form', 'clear.teil.person'].concat(window.Haushalt ? ['clear.teil.haushalt'] : [], window.Ausziehen ? ['az.h'] : [], window.FristenOrdner ? ['fri.karte'] : [], window.Antraege ? ['ant.ordner'] : [], window.Schulden && !VAR_PFLEGE ? ['sl.ordner'] : [], ['clear.teil.mehr']).filter(function (k) { return !bereichTeil('loeschen', k); }); // Umfang: ausgeblendete Bereiche nicht nennen (ihre Daten löscht „Alle Angaben löschen“ trotzdem mit)
+  var LOESCH_TEILE = ['clear.teil.form', 'clear.teil.person'].concat(window.Haushalt ? ['clear.teil.haushalt'] : [], window.Ausziehen ? ['az.h'] : [], window.FristenOrdner ? ['fri.karte'] : [], window.Antraege ? ['ant.ordner'] : [], window.AntragswegApp ? [AntragswegApp.LOESCHTEIL] : [], window.Schulden && !VAR_PFLEGE ? ['sl.ordner'] : [], ['clear.teil.mehr']).filter(function (k) { return !bereichTeil('loeschen', k); }); // Umfang: ausgeblendete Bereiche nicht nennen (ihre Daten löscht „Alle Angaben löschen“ trotzdem mit)
   function loeschWas() { return t('l.einsWas', { teile: LOESCH_TEILE.map(function (k) { return k === 'az.h' || k === 'sl.ordner' || k === 'ant.ordner' ? '„' + t(k) + '“' : t(k); }).join(', ') }); }
   function loeschEinsTitel(v) { return v && v.name ? t('l.eins', { name: v.name }) : t('l.einsOhne'); }
   // Einen Vorgang ganz löschen (Name und alle Angaben in Vorgaenge.DATEN); der letzte wird durch einen leeren ersetzt
@@ -3767,6 +3767,7 @@
     vgOeffnen: function (id) { vgOeffnen(id); },
     vgListe: function () { return tresor && tresor.bereit() ? tresor.liste() : []; },
     vgDaten: function (id) { return vgDaten(id); }, aktiv: function () { return tresor && tresor.bereit() ? tresor.aktiv().name : ''; }, fertig: function () { return tresor.fertig().then(function () { return true; }); }, pinSetzen: function (pin) { return tresor.pinSetzen(pin); }, // test/test-antragsweg-app-browser.js
+    loeschWas: function () { return loeschWas(); },
     weitergabeDaten: function () { return vorgangDatenGeben(true); },
     loeschen: function (alle) { angabenLoeschen(!!alle); }, // test/test-blaetter-vorgang.js
     haushaltZeile: function () { return haushaltZeile(); }, // Zeile „Haushalt“ der Briefe/Ausfüllhilfe (test/test-haushalt-derive.js)
@@ -6398,6 +6399,8 @@
       laden: function (k, cb) { Store.get(k, cb); },
       schreiben: function (k, text) { if (text == null) { Store.remove(k); return true; } return Store.set(k, text) !== false; },
       defekt: speicherDefekt,
+      gespeichert: function () { return tresor.fertig().then(function () { return !tresor.ungesichert(); }); },
+      sperrMinuten: function () { return tresor && (tresor.pinAn() || tresor.aktiv().gesperrt) ? Math.round(VG_SPERRE_MS / 60000) : 0; },
       // state.einkommen gibt es nur bei einem zweiten Einkommen: sonst die Hauptfelder je Person (Art und ob ein Betrag da ist; Beträge übernimmt die Akte nie)
       check: function () {
         if (!started || !edited) return null;

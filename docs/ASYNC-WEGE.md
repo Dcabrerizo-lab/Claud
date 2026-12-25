@@ -30,8 +30,9 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Weg | Schutz | Test |
 |---|---|---|
 | Brief prüfen: Dokument-Scanner bzw. Kamera der App (`fotoText`) | `elNurAktuell`; Scan-Ordner nur vom neuesten Scan geleert (`scanLaufNr` in `fotoText`) | [kette-bild-bescheid-scan] |
-| Amtliches PDF ausfüllen: Datei lesen, Fassung erkennen, neue Datei erzeugen (noch in keinem Paket) | `marke()` in src/pdf-ausfuellen.js (Lauf und Vorgang) | `test/test-pdf-ausfuellen.js` (Fall gewechselt beim Lesen und beim Füllen, Gegenprobe) |
+| Amtliches PDF ausfüllen: Datei lesen, Fassung erkennen, neue Datei erzeugen (Kontrollansicht `karte()`: in keinem Paket eingebunden; `lesen`/`fuellen` nutzt der Antragsweg mit eigenem Schutz) | `marke()` in src/pdf-ausfuellen.js (Lauf und Vorgang) | `test/test-pdf-ausfuellen.js` (Fall gewechselt beim Lesen und beim Füllen, Gegenprobe) |
 | Antragsweg: mehrere Formulare nacheinander füllen | Laufzähler und Vorgang in `fuellenAlle()`, src/antragsweg.js | `test/test-antragsweg.js` (Fall gewechselt) |
+| Antragsweg: Meldung „Alles ist gespeichert“ nach dem Schreiben | `standNr` und Vorgang in `stand()`, src/antragsweg-app.js | [antragsweg-app] |
 | Antragsweg: Modul laden (App: Datei im Paket) | `nr` und Vorgang in src/antragsweg-lader.js | [blaetter-vorgang] |
 | Vordrucke mit pdf.js füllen: src/wohngeld-antrag.js (`lesen`, `fuellen`) und die Anträge, die darüber laufen: src/wbs-antrag.js, src/antrag-bogen.js, src/sozialhilfe-antrag.js, src/ausweis-antrag.js, src/bafoeg-antrag.js, src/elterngeld-antrag.js, src/uvg-antrag.js, src/but-antrag.js; ebenso src/akte-anlagen.js über src/pdf-ausfuellen.js (noch in keinem Paket und ohne Oberfläche) | Die Funktionen speichern und zeigen nichts, sie geben nur die neue Datei zurück. **Wer sie aufruft, muss Lauf und Vorgang prüfen** (wie `speichern()` in src/antragsweg.js), bevor er die Datei zeigt oder teilt | mit dem Einbau in die Oberfläche: Fall „Vorgang gewechselt“ je Aufrufer |
 | Kontoauszug: Kamera der App (`ctx.foto`) | `laufNr` in src/kontoauszug.js (gleicher Weg wie Bild/PDF) | – |

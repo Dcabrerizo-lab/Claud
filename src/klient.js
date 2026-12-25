@@ -231,6 +231,7 @@ var Klient = (function () {
       cb.addEventListener('change', function () { wahlObj[x.id] = cb.checked; pKoppeln(x.id); neu(); });
       lab.appendChild(cb); lab.appendChild(el('span', null, teilText(x))); f.appendChild(lab);
     });
+    var nm = window.AntragswegApp ? AntragswegApp.nichtMit() : ''; if (nm) f.appendChild(el('p', 'small kw-ohne-antrag', nm)); // Antrag ausfüllen lassen geht nie mit
     // Widersprüche enthalten Name, Anschrift und Aktenzeichen: „Name und Anschrift“ ab → „Widersprüche“ sichtbar mit ab (Hinweis am Haken);
     // „Widersprüche“ wieder an → „Name und Anschrift“ wieder an (Prüfer-Fund 13.12.2026, beide Richtungen; Test [wg-p-schreiben])
     var cbP = f.querySelector('[data-teil="p"]'), cbS = f.querySelector('[data-teil="schreiben"]'), hp = null;

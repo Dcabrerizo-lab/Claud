@@ -12,7 +12,7 @@ const Vorgaenge = (function () {
   var zuletzt = null; // zuletzt angelegter Tresor (die App hat genau einen): für Vorgaenge.oeffneGesperrt
   var SCHLUESSEL = 'lotse.vorgaenge';
   var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben', 'lotse.pruefung', 'lotse.akte', 'lotse.akte-privat',
-    'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt', 'lotse.akte.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
+    'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt', 'lotse.akte.defekt', 'lotse.akte-privat.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
   // lotse.pruefung: Eingaben aus „Brief prüfen“: Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag, Pflege-Gutachten, Nebenkosten (erweiterungen/vorschau.js pruefStand; Entscheidung
   // David 20.12.2026, F7), ohne Brieftext und ohne Schreiben; weitergegeben nur mit eigenem Haken und als Auszug (src/weitergabe.js pruefungAuszug). Test [pruefung-fall]
   // lotse.akte: Haushaltsakte für „Antrag ausfüllen lassen“ (src/akte.js); lotse.akte-privat: Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht (eigener

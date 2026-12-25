@@ -106,8 +106,8 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   check('Mappe dahinter ausgeblendet, kein zweiter Zurück-Knopf', !(await p.isVisible('#mappe')) && !(await p.locator('#aw .aw-zurueck:visible').count()));
   await fi('vor', 'Mira'); await fi('nach', 'Beispiel'); await fi('geb', '04.05.1990'); await fi('vor', 'Leo', 1); await fi('nach', 'Beispiel', 1); await fi('geb', '14.03.2018', 1);
   await w(); check('Weiter führt zur Adresse', /Wo wohnst/.test(await h()), await h());
-  await p.click('#awClose'); check('Zurück geht erst eine Seite zurück', /Haushalt/.test(await h()));
-  await p.click('#awClose'); check('Zurück auf der ersten Seite schließt, Mappe wieder da', !(await p.isVisible('#aw')) && await p.isVisible('#mappe'));
+  await p.click('#awClose'); check('Zurück geht erst eine Seite zurück, Fokus auf der Überschrift', /Haushalt/.test(await h()) && await p.evaluate(() => document.activeElement === document.querySelector('#aw .aw h2')));
+  await p.click('#awClose'); check('Zurück auf der ersten Seite schließt, Mappe wieder da', !(await p.isVisible('#aw')) && await p.isVisible('#mappe') && await p.evaluate(() => document.activeElement.hasAttribute('data-aw-start')));
   await weg(); check('Nach dem Schließen: Angaben noch da, weiter bei der offenen Seite', /Wo wohnst/.test(await h()), await h());
   const seiten = await ausfuellen('Mira', true);
   check('Alle Seiten bis zum fertigen Antrag', /Dein Antrag ist vorbereitet/.test(await h()), seiten);
@@ -121,15 +121,17 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   if (!APP) check('Im Gerätespeicher nichts im Klartext', !roh.includes(IBAN) && !roh.includes('Musterweg'), roh.slice(0, 200));
 
   // ===== Vordrucke =====
-  await p.click('#aw >> text="Übernehmen"'); await p.click('#aw .aw-unten .aw-weiter');
+  await p.click('#aw >> text="Übernehmen"');
+  check('IBAN eingetragen, aber „kein Konto“ beantwortet: Seite wieder offen', /Fast fertig/.test(await h())); await p.click('#aw >> text="Jetzt ansehen"'); await chip('konto', 'Ja'); await w(); check('danach fertig', /Dein Antrag/.test(await h()), await h());
+  await p.click('#aw .aw-unten .aw-weiter');
   check('Ohne Vordrucke: Seite „Formulare vom Amt holen“', /Formulare vom Amt/.test(await h()));
   const links = await p.$$eval('#aw .aw-holen a', (l) => l.map((a) => a.href));
   check('Je Formular ein Link zur Amtsseite', links.length === 5 && links.every((u) => /^https:\/\/www\.arbeitsagentur\.de\/datei\/[a-z0-9_-]+\.pdf$/.test(u)), links);
-  await masse('Formulare holen');
+  await masse('Formulare holen'); check('Ohne PIN kein Hinweis auf die Sperre', !(await p.locator('#aw .aw-pin').count()));
   const waehle = async (l) => { await p.setInputFiles('#awDateien', l); await p.waitForFunction(() => !/geprüft …/.test(document.querySelector('#aw .aw-meldung').textContent) && document.querySelector('#aw .aw-meldung').textContent, null, { timeout: 60000 }); return p.textContent('#aw .aw-meldung'); };
   if (!APP) { netz = false; check('Ohne Netz: klare Meldung', /Internet/.test(await waehle([PDF('a.pdf', amt.HA)]))); netz = true; }
-  const m1 = await waehle([PDF('antrag.pdf', amt.HA), PDF('benutzt.pdf', benutzt), PDF('fremd.pdf', fremd), PDF('kaputt.pdf', Buffer.from('kein pdf'))]);
-  check('Erkannt wird nur der leere Vordruck, der Rest mit Grund abgelehnt', /4 Formulare fehlen/.test(m1) && /benutzt\.pdf“ ist schon ausgefüllt/.test(m1) && /fremd\.pdf“ kennt SoLo nicht/.test(m1) && /kaputt\.pdf“/.test(m1) && (await p.locator('#aw .aw-holen li.da').count()) === 1, m1);
+  const m1 = await waehle([PDF('antrag.pdf', amt.HA), PDF('benutzt.pdf', benutzt), PDF('fremd.pdf', fremd), PDF('kaputt.pdf', Buffer.from('kein pdf')), PDF('wep.pdf', amt.WEP)]);
+  check('Erkannt wird nur der leere Vordruck, der Rest mit Grund abgelehnt', /4 Formulare fehlen/.test(m1) && /benutzt\.pdf“ ist schon ausgefüllt/.test(m1) && /fremd\.pdf“ kennt SoLo nicht/.test(m1) && /kaputt\.pdf“/.test(m1) && /nicht nötig: Anlage WEP/.test(m1) && (await p.locator('#aw .aw-holen li.da').count()) === 1, m1);
   await p.click('#awClose'); check('Zurück von der Formular-Seite: Paket', /Dein Antrag/.test(await h())); await p.click('#aw .aw-unten .aw-weiter');
   check('Schon gewählter Vordruck bleibt', (await p.locator('#aw .aw-holen li.da').count()) === 1);
   await waehle(['KDU', 'EK', 'VM', 'KI'].map((k) => PDF(k + '.pdf', amt[k]))); check('Alle fünf da', (await p.locator('#aw .aw-holen li.da').count()) === 5); await masse('Formulare alle da');
@@ -163,6 +165,12 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   check('Weitergabe/Klient bekommt die Schlüssel von der App gar nicht erst', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); return !Object.keys(o).some((k) => /akte/.test(k)) && !!o['lotse.state']; }));
   check('Vorgang mit Akte gilt nicht als leer', W.vorgangLeer({ 'lotse.akte': d['lotse.akte'] }) === false && W.vorgangLeer({ 'lotse.akte-privat': d['lotse.akte-privat'] }) === false);
 
+  // Kasten „An meine Beratungsstelle geben“ sagt es; Löschfrage nennt Antrag und Nummern
+  await p.evaluate(() => window.__solo.unterseite('ordner', '')); await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="ordner"]').click(); const k = document.getElementById('kwAus'); k.open = true; });
+  await p.waitForSelector('#kwAus .kw-ohne-antrag', { state: 'attached', timeout: 8000 }).catch(() => {});
+  check('Weitergabe-Kasten: Der ausgefüllte Antrag geht nicht mit', /geht nicht mit|gehen nicht mit/.test(await p.evaluate(() => (document.querySelector('#kwAus .kw-ohne-antrag') || {}).textContent || '')));
+  check('Löschfrage nennt Antrag, Konto und Nummern', /Antrag ausfüllen lassen“ mit Konto, Steuer-ID/.test(await p.evaluate(() => window.__solo.loeschWas())));
+
   // ===== Meine Anträge, Neuladen =====
   await start();
   if ((await p.evaluate(() => window.__solo.aktiv())) !== 'Fall A') await oeffne('Fall A');
@@ -170,6 +178,19 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.click('#ant-ggeld .ant-ausfuellen'); await p.waitForSelector('#aw .aw h2');
   check('Nach dem Neuladen über „Meine Anträge“: alles noch da', /Dein Antrag/.test(await h()), await h());
   await p.click('#awClose'); check('Zurück führt zu „Meine Anträge“', await p.isVisible('#ant-ggeld') && !(await p.isVisible('#aw')));
+  check('Fokus wieder auf dem Knopf in „Meine Anträge“', await p.evaluate(() => document.activeElement.classList.contains('ant-ausfuellen')));
+  // Check geändert: Hinweis, nichts ersetzt
+  await check1(Object.assign({}, CHECK, { kids: 2 })); await weg(); await p.waitForSelector('#aw .aw-check');
+  check('Check geändert: Haushalt wieder offen, Hinweis, nichts ersetzt', /Haushalt/.test(await h()) && /Im Check steht jetzt: 2 Kinder/.test(await p.textContent('#aw .aw-check')) && (await p.locator('#aw [data-aw="vor"]').count()) === 2); await masse('Check geändert');
+  await w(); check('Hinweis nach „Weiter“ erledigt', /Dein Antrag/.test(await h()), await h());
+  // Speicher voll: nie „Alles ist gespeichert“
+  await p.waitForFunction(() => /Alles ist gespeichert/.test(document.querySelector('#aw .aw-stand').textContent));
+  await p.evaluate(() => { window.__setz = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new Error('QuotaExceededError'); }; });
+  await p.click('#aw >> text="← Angaben ändern"'); await fi('vor', 'Miranda');
+  check('Speicher voll: ehrliche Meldung', await p.waitForFunction(() => /ließen sich nicht speichern/.test(document.querySelector('#aw .aw-stand').textContent), null, { timeout: 8000 }).then(() => true, () => false));
+  await p.evaluate(() => { Storage.prototype.setItem = window.__setz; }); await fi('vor', 'Mira');
+  check('Wieder Platz: „Alles ist gespeichert“', await p.waitForFunction(() => /Alles ist gespeichert/.test(document.querySelector('#aw .aw-stand').textContent), null, { timeout: 8000 }).then(() => true, () => false));
+  await p.evaluate(() => window.AntragswegApp.zuruecksetzen());
   // PIN
   await p.evaluate(() => window.__solo.pinSetzen('482913')); await start().catch(() => {});
   check('Mit PIN gesperrt: nichts lesbar', await p.evaluate(() => !JSON.stringify(Object.assign({}, localStorage)).includes('Musterweg')));
@@ -186,7 +207,9 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   // ===== Zeichen außerhalb der eingebauten Schrift: Noto Sans wird geladen =====
   await ausfuellen('Łukasz', false);
   await p.click('#aw [data-aw-form="HA"] summary'); await p.click('#aw [data-aw-form="HA"] .aw-link'); await p.waitForSelector('#awDateien', { state: 'attached' }); await waehle([PDF('HA.pdf', amt.HA)]);
-  const [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#aw .aw-unten .aw-weiter')]);
+  if (!APP) { netz = false; await p.click('#aw .aw-unten .aw-weiter'); await p.waitForFunction(() => /geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 30000 }); check('Schrift fehlt ohne Netz: Grund genannt', /besondere Buchstaben.*Internet/.test(await p.textContent('#aw .aw-meldung')), await p.textContent('#aw .aw-meldung')); netz = true; }
+  const nochmal = APP ? '#aw .aw-unten .aw-weiter' : '#aw [data-aw-form="HA"] .aw-link'; if (!APP) await p.click('#aw [data-aw-form="HA"] summary');
+  const [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(nochmal)]);
   check('„Łukasz“ steht im Formular', (await L.PDFDocument.load(fs.readFileSync(await d3.path()))).getForm().getTextField('txtfPersonVorname').getText() === 'Łukasz');
   check(APP ? 'App: nichts aus dem Netz geladen' : 'Schrift nur bei Bedarf und mit Prüfsumme geladen', APP ? !draussen.length : draussen.some((u) => /NotoSans/.test(u)), draussen);
 

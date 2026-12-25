@@ -32,7 +32,7 @@ var AntragswegApp = (function () {
     }
   };
   var AKTE = 'lotse.akte', PRIVAT = 'lotse.akte-privat', MAX = 20 * 1024 * 1024;
-  var ctx = null, sek = null, box = null, vgId = null, mappeWar = false, lauf = 0, holSeite = false, liestGerade = false;
+  var ctx = null, sek = null, box = null, vgId = null, mappeWar = false, von = null, lauf = 0, holSeite = false, liestGerade = false;
   var antrag = null, antragId = ''; // geöffneter Eintrag aus ANTRAEGE
   var da = {}, daVon = null; // gewählte Vordrucke { HA: Bytes … } und der Vorgang, in dem sie gewählt wurden
 
@@ -49,12 +49,20 @@ var AntragswegApp = (function () {
     var v = null, o = null; ctx.laden(key, function (x) { v = x; });
     try { o = v ? JSON.parse(v) : null; } catch (e) { o = null; }
     if (o && ok(o)) return o;
-    if (v && key === AKTE) ctx.defekt(key, v); // nicht lesbar: sichern statt überschreiben
+    if (v) ctx.defekt(key, v); // nicht lesbar: sichern statt überschreiben
     return null;
   }
   function akteOk(o) { return istObj(o) && Array.isArray(o.personen) && o.personen.length > 0 && o.personen.every(istObj); }
   function privatOk(o) { return istObj(o) && (o.personen == null || istObj(o.personen)); }
-  function schreibe(key, o) { if (gilt()) ctx.schreiben(key, o == null ? null : JSON.stringify(o)); }
+  function schreibe(key, o) { if (!gilt()) return; var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); stand(ok); }
+  // Ehrlich sagen, ob wirklich gespeichert ist (Speicher voll oder gesperrt): erst nach dem Schreiben, nur der neueste Lauf
+  var standNr = 0;
+  function stand(ok) {
+    var n = ++standNr; return Promise.resolve(ok === false ? false : ctx.gespeichert()).catch(function () { return false; }).then(function (gut) {
+      var e = sek && sek.querySelector('.aw-stand'); if (n !== standNr || !e || !gilt()) return gut;
+      e.textContent = gut ? 'Alles ist gespeichert.' : 'Achtung: Deine Angaben ließen sich nicht speichern. Vielleicht ist der Speicher des Geräts voll. Mach Platz frei, bevor du aufhörst.'; e.classList.toggle('aw-nicht', !gut); return gut;
+    });
+  }
 
   // ---------- Blatt ----------
   function blatt() {
@@ -69,7 +77,7 @@ var AntragswegApp = (function () {
     var k = Navigation.kopf(document, ctx.t, { id: 'awClose' }); k.classList.add('no-print'); s.appendChild(k);
     if (ctx.lang() !== 'de') s.appendChild(el('p', 'small aw-nurde', ctx.t('ant.nurDe')));
     box = el('div', 'aw'); box.lang = 'de'; box.dir = 'ltr'; s.appendChild(box); // Fragen und Formulare sind deutsch
-    var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; ende.appendChild(knopf('linkbtn', 'Aufhören. Alles ist gespeichert.', schliessen)); s.appendChild(ende);
+    var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; ende.appendChild(knopf('linkbtn', 'Aufhören und später weitermachen', schliessen)); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
   }
   function starten() {
     var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check();
@@ -90,7 +98,7 @@ var AntragswegApp = (function () {
     if (!neu || !ctx || !ctx.vorgang() || offen()) return;
     antragId = neu; antrag = ANTRAEGE[neu];
     lauf++; holSeite = false; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
-    var m = $('mappe'), app = $('app');
+    var m = $('mappe'), app = $('app'); von = document.activeElement;
     geruest(); mappeWar = !!(m && !m.hidden); if (m) m.hidden = true;
     sek.hidden = false; if (app) app.classList.add('pm');
     starten();
@@ -102,7 +110,8 @@ var AntragswegApp = (function () {
     if (!offen()) return;
     zu(); var m = $('mappe'), app = $('app');
     if (mappeWar && m) { m.hidden = false; var b = m.querySelector('[data-aw-start="' + antragId + '"]'); if (b) b.focus(); } else if (app && (!m || m.hidden)) app.classList.remove('pm');
-    mappeWar = false; 
+    if (!mappeWar) { var z = von && von.isConnected && von !== document.body ? von : document.querySelector('#ant-' + antragId + ' .ant-ausfuellen'); if (z) z.focus(); } // Fokus dorthin zurück, wo der Weg begann
+    von = null; mappeWar = false; 
   }
   // Zurück-Knopf, Android-Taste, Wischen: erst eine Seite zurück, auf der ersten Seite und auf dem Paket schließen
   function zurueck() {
@@ -127,6 +136,7 @@ var AntragswegApp = (function () {
     box.appendChild(el('p', '', 'SoLo füllt die Original-Formulare ' + antrag.stelle + ' aus. Lade sie einmal herunter und wähle sie dann hier aus.'));
     var k1 = el('div', 'aw-karte'); k1.appendChild(el('h3', '', '1. Herunterladen')); var ul = el('ul', 'aw-holen'); k1.appendChild(ul); box.appendChild(k1);
     var k2 = el('div', 'aw-karte'); k2.appendChild(el('h3', '', '2. Auswählen')); k2.appendChild(el('p', 'aw-klein', 'Du kannst alle auf einmal auswählen. Meist liegen sie im Ordner „Downloads“.'));
+    var pin = ctx.sperrMinuten(); if (pin) k1.appendChild(el('p', 'aw-klein aw-pin', 'Deine PIN-Sperre: Bist du länger als ' + pin + ' Minuten woanders, sperrt sich SoLo. Deine Angaben bleiben gespeichert, die ausgewählten Dateien wählst du danach noch einmal.'));
     var inp = el('input', 'vh'); inp.type = 'file'; inp.id = 'awDateien'; inp.multiple = true; inp.accept = 'application/pdf,.pdf'; inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
     k2.appendChild(inp); k2.appendChild(knopf('aw-chip aw-dateien', 'Dateien auswählen', function () { inp.value = ''; inp.click(); })); box.appendChild(k2);
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m);
@@ -145,7 +155,7 @@ var AntragswegApp = (function () {
     liste();
     inp.addEventListener('change', function () {
       var fl = [].slice.call(inp.files || []); if (!fl.length) return;
-      var n = ++lauf, ok = function () { return n === lauf && holSeite && gilt(); }, nicht = []; m.textContent = 'Die Dateien werden geprüft …'; liestGerade = true;
+      var n = ++lauf, ok = function () { return n === lauf && holSeite && gilt(); }, nicht = [], unnoetig = []; m.textContent = 'Die Dateien werden geprüft …'; liestGerade = true;
       antrag.werkzeug().then(function (L) {
         return fl.reduce(function (vor, f) { return vor.then(function () {
           if (!ok()) return null;
@@ -154,12 +164,13 @@ var AntragswegApp = (function () {
             if (!ok()) return;
             if (r.grund === 'fremd') nicht.push('„' + f.name + '“ kennt SoLo nicht. Vielleicht ist es ein anderes Formular oder eine neue Fassung.');
             else if (r.grund) nicht.push('„' + f.name + '“ ist schon ausgefüllt. Lade das leere Formular noch einmal herunter.');
+            else if (alle.indexOf(r.vordruck) < 0) unnoetig.push(antrag.vordrucke[r.vordruck][0]);
             else da[r.vordruck] = b;
           }); }, function () { nicht.push('„' + f.name + '“ lässt sich nicht öffnen.'); });
         }); }, Promise.resolve());
       }).then(function () {
         if (!ok()) return; liestGerade = false; var f = liste();
-        m.textContent = (f ? (f === 1 ? 'Ein Formular fehlt noch.' : f + ' Formulare fehlen noch.') : 'Alle Formulare sind da.') + (nicht.length ? ' ' + nicht.join(' ') : '');
+        m.textContent = (f ? (f === 1 ? 'Ein Formular fehlt noch.' : f + ' Formulare fehlen noch.') : 'Alle Formulare sind da.') + (nicht.length ? ' ' + nicht.join(' ') : '') + (unnoetig.length ? ' Für deinen Haushalt nicht nötig: ' + unnoetig.join(', ') + '.' : '');
         if (!f) los.focus({ preventScroll: true });
         try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { /* alte WebView */ }
       }, function () { if (!ok()) return; liestGerade = false; m.textContent = 'Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'; });
@@ -173,5 +184,5 @@ var AntragswegApp = (function () {
   function text() { return ctx ? ctx.t('ant.ausfuellen') : ''; }
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
   function sprache() { if (!offen() || holSeite) return; if (!gilt()) { zuruecksetzen(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
-  return { init: init, text: text, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id); }, ANTRAEGE: ANTRAEGE, sprache: sprache };
+  return { init: init, text: text, nichtMit: function () { return lies(AKTE, akteOk) ? ctx.t('ant.nichtMit') : ''; }, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id); }, ANTRAEGE: ANTRAEGE, sprache: sprache };
 })();

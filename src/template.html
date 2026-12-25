@@ -1169,7 +1169,9 @@
   .aw-holen li:first-child { border-top: 0; }
   .aw-holen-t { display: grid; }
   .aw-holen .da .aw-klein { color: var(--accent); font-weight: 600; }
-  .aw-ende .linkbtn { min-height: 48px; }
+  .aw-ende { display: grid; gap: 4px; justify-items: start; } .aw-ende .linkbtn { min-height: 48px; }
+  .aw-stand { color: var(--muted); } .aw-stand.aw-nicht { color: var(--bad); font-weight: 600; }
+  .aw-check { background: var(--hint-bg); border-color: var(--hint-rand); color: var(--ink); } .aw-check.fehlt { border: 2px solid var(--bad); }
   @media (max-height: 480px) { .aw-unten { position: static; } } /* Querformat, große Schrift: der Knopf verdeckt nichts */
   .ant-zeile:first-child { border-top: 0; padding-top: 0; }
   .ant-zeile h4 { margin: 0; font-size: var(--fs-m); hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
@@ -2984,7 +2986,7 @@
         <li><strong>Antragsmappe:</strong> Wenn du die Mappe teilst oder kopierst, entscheidest du, wohin sie geht. Die App sendet sie nirgendwohin.</li>
         <li><strong>Rückmeldung per E-Mail:</strong> Der Knopf unter den Ergebnissen öffnet nur einen Entwurf in deinem E-Mail-Programm, mit App-Version und Einstufungen, ohne deine Angaben aus dem Formular. Gesendet wird erst, wenn du selbst auf Senden tippst. Ich nutze die Nachricht nur zur Prüfung der Berechnung und lösche sie spätestens nach 12 Monaten.</li>
       </ul>
-      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr, „Antrag ausfüllen lassen“ das Programm pdf-lib von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät.<span id="legalClaudeSatz"> Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</span></p>
+      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr, „Antrag ausfüllen lassen“ das Programm pdf-lib und bei besonderen Buchstaben fontkit und eine Schrift von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät.<span id="legalClaudeSatz"> Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</span></p>
       <p class="small" id="legalClaude"><strong>Auswertung mit Claude (nur Web-Version innerhalb von Claude):</strong> Wird die Web-Version als Seite in Claude (claude.ai, Anthropic PBC, USA) geöffnet, gibt es zusätzlich die Möglichkeit, ein Foto mit Claude auswerten zu lassen. Das Foto wird nur gesendet, wenn du das Häkchen zur Einwilligung setzt und auf „Mit Claude auswerten“ tippst (Art. 6 Abs. 1 Buchst. a und Art. 9 Abs. 2 Buchst. a DSGVO, weil Unterlagen Gesundheitsdaten enthalten können). Es wird dann an Anthropic in die USA übermittelt und dort nach den Datenschutzbestimmungen von Anthropic verarbeitet. Die Einwilligung ist freiwillig und gilt nur für dieses eine Foto. In der App für Android und iOS gibt es diese Funktion nicht.</p>
       <h3>Lizenzen</h3>
       <p id="rechteHinweis">© 2026 David Cabrerizo y Polo. Alle Rechte vorbehalten.</p>

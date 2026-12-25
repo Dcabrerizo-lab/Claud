@@ -504,7 +504,7 @@ function render(opts = {}) {
   let antragswegCode = '';
   if (vari.id === 'solo' && vari.umfang.antragsweg === true) {
     const Q = require(path.join(SRC, 'ausfuellhilfe-daten.js')).QUELLEN, FA = require(path.join(SRC, 'pdf-ausfuellen.js')).FASSUNGEN, seiten = {};
-    FA.filter((f) => f.antrag === 'ggeld').forEach((f) => { seiten[f.vordruck] = Q[f.q].url; });
+    FA.filter((f) => f.antrag === 'ggeld').forEach((f) => { const u = f.url || (Q[f.q] || {}).url; if (!u) throw new Error('Amtsseite fehlt für Vordruck ' + f.id); if (!seiten[f.vordruck]) seiten[f.vordruck] = u; });
     const aw = read('antragsweg-app.js');
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = read('pdf-ausfuellen.js') + read('akte.js') + read('antragsweg.js') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));

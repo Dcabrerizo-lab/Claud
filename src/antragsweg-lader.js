@@ -39,11 +39,14 @@ var AntragswegApp = (function () {
     (document.head || document.body).appendChild(s);
   }
   lader = {
+    LOESCHTEIL: 'ant.teil', // Rückfrage „Angaben löschen“ (src/app.js LOESCH_TEILE)
     init: function (c) { ctx = c; },
     // Wechselt der Vorgang, während noch geladen wird, öffnet sich danach nichts mehr
     kann: function (id) { return KANN.indexOf(id) >= 0; },
     oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
+    // Satz im Kasten „An meine Beratungsstelle geben“: nur, wenn es im geöffneten Vorgang einen ausgefüllten Antrag gibt
+    nichtMit: function () { var v = null; if (ctx) ctx.laden('lotse.akte', function (x) { v = x; }); return v ? ctx.t('ant.nichtMit') : ''; },
     laden: laden,
     offen: function () { return false; }, liest: function () { return false; }, schliessen: function () {}, sprache: function () {},
     zuruecksetzen: function () { nr++; },

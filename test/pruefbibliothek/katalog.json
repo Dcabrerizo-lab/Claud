@@ -4761,6 +4761,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antragsweg-bekannt",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Was aus Check, Konto oder anderer Seite bekannt ist, wird nie über „Weiter“ zum Gegenteil (jeder Fakt × Haushalt × neue/alte Akte), Gegenprobe ohne Fakt; Elternteil außerhalb und Anlage UH3; IBAN und Konto; Aufenthaltstitel nur mit eigener Antwort; Check später geändert → Hinweis, nichts still ersetzt; Person entfernen und zurückholen [aw-bekannt]",
+   "herkunft": "Prüfer-Funde E2, M1, M3 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie",
