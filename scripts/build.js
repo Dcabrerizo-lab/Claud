@@ -563,6 +563,8 @@ function render(opts = {}) {
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|KONTOAUSZUG|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|AFSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
+  // Adressen der amtlichen Vordrucke für das Plugin Vordruck (App): JavaScript nennt beim Abruf nur das Kürzel
+  if (opts.native && antragswegCode) datenDateien['vordruck-adressen.json'] = JSON.stringify(new Function(antragswegCode + '; return AntragswegApp.abrufListe();')());
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)
   const codeDateien = {};
   if (opts.native && ausfuellhilfeCode) codeDateien['ausfuellhilfe.js'] = ausfuellhilfeCode;

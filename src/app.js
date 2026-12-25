@@ -4818,6 +4818,7 @@
     clearTimeout(saveTimer); saveTimer = null;
     if (undoFn) undoWeg(); // „Rückgängig“ eines vorher gelöschten Vorgangs holte sonst alles zurück, ohne PIN unverschlüsselt (Prüfkette Ordner 13.12.2026)
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
+    if (alle && NATIVE && plug('Vordruck')) plug('Vordruck').loeschen().catch(function () {}); // behaltene leere Formulare: verrieten sonst, welche Anträge es gab
     if (alle && window.Statistik) Statistik.vergessen(); // „Alles löschen“ löscht die Statistik mit (Tresor) und vergisst eingelesene Dateien
     // „Alles auf diesem Gerät löschen“ hält, was es sagt (l.alleWas: „Sprache, Anzeige und Automatisch löschen bleiben“, l.alleWasProfi außer Pflege: Lizenz weg; Prüfbibliothek
     // test/pruefbibliothek/inhalte-technik.js [pb-loeschen], Liste BLEIBT): außer diesen Einstellungen geht jeder lotse-Schlüssel – Merker,
@@ -6445,6 +6446,11 @@
         return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
       },
       ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken,
+      // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
+      abruf: NATIVE && plug('Vordruck') ? {
+        hole: function (id) { return plug('Vordruck').hole({ id: id }).then(function (r) { var bin = atob(r.data), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i); return { bytes: z, von: r.von }; }); },
+        behalte: function (id) { return plug('Vordruck').behalte({ id: id }).catch(function () {}); }
+      } : null,
       scan: NATIVE && plug('Camera') && plug('TextRecognition') ? kameraText : null // Ausweis: Foto wird auf dem Gerät gelesen und gelöscht; im Browser liest Tesseract die Zeilen mit <<< nicht zuverlässig
     });
   }
