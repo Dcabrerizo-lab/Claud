@@ -6562,6 +6562,120 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-wbs-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Wohnberechtigungsschein (Berlin BauWohn 502/504, Bayern WBS I und Stabau III a/b, Brandenburg, Baden-Württemberg, Rheinland-Pfalz) und Datenblatt für alle übrigen Länder: jeder Schlüssel genau ein Feld; jede offene Haushalts- und Personenfrage einzeln weggelassen → gemeldet und kein neues Kreuz; Personenkreise nur bei „ja“, Widerspruch zum Haushalt gemeldet; Schwerbehinderung und Einkommen bei der richtigen Person, nie halbe Zeilen; mehr Personen als Zeilen gemeldet; im Original vorgedrucktes Unterschriftsdatum (Brandenburg) und falsch vorbelegte Auswahllisten (Rheinland-Pfalz) geleert; mehrfach benannte Felder bleiben leer; zu langer Text nie abgeschnitten; unbekannte oder benutzte Datei → nichts eintragen; Angaben aus einem früheren Kalendermonat nie eingetragen (eine Frage „stand“); andere Person im Haushalt → kein „nein“ für alle; Familienstand offen → Verhältnis leer; ungeborenes Kind gemeldet, vergangener Geburtstermin nur bei „noch nicht geboren“ und höchstens 4 Wochen verwendet, „nicht schwanger“ bleibt „nein“; ohne feste Wohnung keine alten Wohnungsangaben; Kindergeldliste nur vollständig; Zeile einer Person bzw. Blatt ohne Namen ganz oder gar nicht (lange und türkische Namen am Original; „ı“ und „Ş“ als Umrisse, ohne Zeichner gemeldet); alles nicht Eingetragene steht in vonHand; nie Unterschrift, Datum, Einwilligung",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-wbs-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-sozialhilfe-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Antrag nach SGB XII (Grundsicherung im Alter und bei Erwerbsminderung, Hilfe zum Lebensunterhalt): Vordrucke Region Hannover und Landkreis Straubing-Bogen, sonst Datenblatt; jede offene Frage, Einnahme, Ausgabe und jedes Vermögen gemeldet und nie „nein“; „ja“ nie ohne Betrag, Summenzeilen nur vollständig, Jahresbeträge nie in der Monatsspalte; Gesundheitsangaben nie aus anderen Anträgen; Personen in der richtigen Spalte, minderjähriges Kind nur, wenn beantragt; fremdes Konto nirgends; Datei ohne XFA, damit Adobe dieselben Werte zeigt; Wechselndes nur im Kalendermonat der Bestätigung; zu langer Name lässt die ganze Personenzeile leer; ohne feste Wohnung, Einzug später, Enkel und Mitbewohner ohne Sackgasse; jede Einnahme und Ausgabe einzeln in jeder Fassung eingetragen oder gemeldet, „Kein Einkommen“ nur bei allem verneint; bleibt eine Summenzeile leer (Monats- neben Jahresbetrag), werden alle Teile gemeldet; Hinweise zur Stelle immer „möglicherweise“; besondere Buchstaben (ı, ş) vollständig oder gemeldet; wer im Heim lebt, zählt nicht zur Wohnung; Hinweis auf die richtige Stelle nach Altersgrenze je Jahrgang, Erwerbsminderung und Kindesalter; nie Unterschrift oder Vollmacht",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-sozialhilfe-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-rundfunk-datenblatt",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Befreiung vom Rundfunkbeitrag (Angaben in der Reihenfolge des Online-Formulars): Grund ausdrücklich gewählt und nie aus Akte oder Check geschlossen; ohne vorliegenden Bescheid kein Datenblatt; BAföG, BAB und Ausbildungsgeld gesperrt bei Wohnen im Elternhaus; Merkzeichen RF nur als Ermäßigung; Aktenzeichen nicht als Beitragsnummer; bei mehreren Personen gefragt, wer den Bescheid hat; Härtefälle Verzicht und Studium nur als formloses Schreiben mit den nötigen Nachweisen; Hinweis, für wen die Befreiung vielleicht nicht gilt (§ 4 Abs. 3 RBStV); Minderjährige und Personen außerhalb der Wohnung bei jedem Grund gesperrt; Bestätigung gilt nur im Kalendermonat",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rundfunk-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-uvg-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Unterhaltsvorschuss, je Kind ein Antrag (gemeinsamer Vordruck in 3 technischen Fassungen: Niedersachsen, Baden-Württemberg, Rosenheim; sonst Datenblatt): richtiges Kind mit richtigem anderen Elternteil; jede Pflichtfrage offen → gemeldet und kein Eintrag, jede „sofern bekannt“-Frage offen → Von-Hand-Liste; Zahlung nie ohne Datum oder Betrag; Titel, Vaterschaft und Bemühungen nur nach Antwort; beantragte Leistung nie als laufend; fremdes Konto nur mit Name; jeder Text nennt eine Schrift, die in der Datei liegt; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; vergangene Termine nie als geplant; zu lange Namen → Name mit Geburtsdatum oder Blatt leer und gemeldet; „Mutter oder Vater?“ je Kind, sonst kein Vordruck (§ 9 Abs. 1 UVG); jedes andere Kind im Haushalt nach demselben Elternteil gefragt; geheimer Ort gilt für alle Kinder, keine ortsbezogene Angabe in Vordruck oder Datenblatt (Liste aus allen Feldern, je Fassung, mit Gegenprobe), jede einzeln gemeldet; Namen mit fremden Buchstaben als Umrisse, auch nach dem Ergänzen der Schrift; Ausschlüsse nach § 1 UVG und Altersgrenze 12 nur als Hinweis; Wechsel des Elternteils parkt abhängige Antworten je Elternteil und holt sie zurück, „geheim ja“ bleibt; lesende Funktionen ändern die Akte nie; Verstorbene: keine Fragen zu Arbeit und Partnerschaft; Vorgedrucktes geleert und gemeldet; ohne Wohnung und bei unbekanntem Elternteil keine Sackgasse; nie Unterschrift",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-uvg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-but-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Bildung und Teilhabe, je Kind ein Antrag (Datenblatt bundesweit, Vordruck Landkreis Heilbronn): Art der Stelle folgt aus der bezogenen Leistung (Jobcenter, Sozialamt, Stelle für Asylbewerberleistungen, kommunale Stelle), bei mehreren Widerspruch statt Auswahl; je Leistung bewilligt/beantragt/nein, nur Bewilligtes angekreuzt; nur beantragt bei verschiedenen Stellen: Hinweis ohne Stelle; geheimer Ort (Unterhaltsvorschuss) sperrt auch hier Anschrift und Schule, ebenso solange die Frage offen ist; Ausbildungsvergütung und ab 25 sperren nur Bildungsleistungen, nicht Teilhabe; jede offene Frage gemeldet, nie „nein“; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; Schulbedarf, Schulweg und Lernförderung nur mit Schule, Teilhabe nur unter 18; Zuschuss und Schule nie halb eingetragen; Angaben nie beim falschen Kind; „ist beigefügt“, Einwilligung und Unterschrift nie; Text im Ausdruck sichtbar",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-but-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-akte-anlagen",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Weiterbewilligungsantrag WBA und Anlagen UH3, VE, HG, UH1, SV (10/2026): richtige Anlage je Person, jeder Wert im richtigen Feld und sonst nichts; jede offene Angabe wird genannt, nie still „nein“ (auch nicht für Kinder unter 15); WBA-Abschnitte nur nach „stimmt heute noch“, „keine Änderung“ nur ausdrücklich; keine halben Tabellenzeilen, zu viele Zeilen und zu langer Text gemeldet; bei möglichem Personenwechsel (auch ohne Geburtsdatum oder in zwei Schritten) gesperrt und gefragt, nie still gelöscht; leerer Knopf in WBA 16/18–21 immer erklärt; „nein“ für alle nur bei sicherer Bedarfsgemeinschaft; Antworten aus einem früheren Monat gelten erst nach Bestätigung und werden nie still gelöscht; dieselbe Leistung bei Elternteil und Kind nur nach Rückfrage; Eltern vom Geschwisterkind nur nach Bestätigung; Unterschrift gesperrt",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-akte-anlagen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
