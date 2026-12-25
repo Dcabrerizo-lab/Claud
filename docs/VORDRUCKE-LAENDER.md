@@ -66,3 +66,19 @@ Kein Bundesmuster. `src/ausweis-antrag.js`, Test am Original: `SB_PDF=<Ordner mi
 | BW, MV, RP, SN, TH | keine amtliche Landesdatei gefunden | | Datenblatt | |
 
 Fallen: HE nennt Straße und Telefon gleich, BB beide Aktenzeichen (verschiedene Bedeutung), NI „beantragt am“ bei Unfall und Rente → von Hand. BB zeigt Antragsdatum, Pflegegrad und „ab“ (3.5) nur als leere Kästchen; das Feld „Rente ab“ heißt dort „Nein der Antrag wurde abgelehnt“. BE nennt „neu/verschlimmert“ auf der vierten Seite ja/nein. NI: Einverständnis zu weiteren Gesundheitsstörungen steht im Original schon auf „Ja“ → wird geleert; Geschlecht und Erwerbstätigkeit speichern den Wert nicht richtig → von Hand. Die Steuer-ID einzutragen heißt der Übermittlung an das Finanzamt zuzustimmen → nie ausfüllen.
+
+# Elterngeld (Stand 25.12.2026)
+Es gibt einen bundeseinheitlichen Antrag. `src/elterngeld-antrag.js`, Test am Original: `EG_PDF=<Ordner mit eg.pdf> node test/test-elterngeld-antrag.js`.
+
+| Land | Vordruck | Felder | Stand in SoLo | Quelle, geladen 25.12.2026 |
+|---|---|---|---|---|
+| SN (Landkreis Zwickau) | Bundeseinheitlich, Geburten ab 01.04.2025, „Antragsversion April 2025“ | 692 | ausfüllbar (Hauptantrag, Anlagen von Hand) | https://landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf |
+| BY | Eigener Antrag 01/2025, Hauptseiten ohne Felder, nennt noch die Grenze 200.000 Euro | – | Datenblatt | https://www.zbfs.bayern.de/imperia/md/content/zbfs_intranet/produktgruppe_i/formulare/beeg-antrag/2025_01_antragsunterlagen_gesamt.pdf |
+| BW | Eigener Antrag L-Bank 07.26, ab 01.05.2025, ohne Felder | – | Datenblatt | https://www.l-bank.de/download/version/b469c9f9-27c1-4f60-a819-677d2565b02f/20260729_antrag_elterngeld_07.26_01-05-2025.pdf |
+| BE (Pankow) | Bundeseinheitlich April 2024, ohne Felder, für Geburten bis 31.03.2025 | – | Datenblatt, neue Datei nachreichen | https://berlin.de/jugendamt-pankow/_assets/fachdienst-2/dokumente/240612-bundeseinheitlicher-antrag-fuer-geburten-ab-dem-01042024_1.pdf |
+| NI | Bundeseinheitlich 12/2023, veraltet | 24 Seiten | Datenblatt, neue Datei nachreichen | https://www.ms.niedersachsen.de/download/190608/Antrag_auf_Elterngeld.pdf |
+| BB, HB, NW, SH | nicht abrufbar (404, 403, 503, Verbindung abgebrochen) | | Datei nachreichen | brandenburg.de, buergerservice.bremen.de, bonn.de, schleswig-holstein.de |
+| HE, HH, MV, RP, SL, ST, TH | keine Datei gesucht oder gefunden | | Datei nachreichen | |
+
+Jede Datei mit demselben Fingerabdruck geht in jedem Land; unbekannte Datei → Datenblatt.
+Fallen: „männlich“ ist im PDF falsch kodiert; Feldnamen passen oft nicht zur Frage (6c „Ausklammern 2E1 bis 2E6“, 2e „Familienstand 23 bis 29“). poppler (pdftoppm) zeigt die Kreuze dieser Datei nicht an, PDFium (Chrome) und eingeebnete Fassung schon: am Bild nur mit PDFium prüfen.
