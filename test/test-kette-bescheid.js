@@ -400,7 +400,7 @@ async function pflegeLauf(html, rolle, lic) {
   }
   // Lizenzprüfung bleibt: eine fremd signierte Lizenz gibt keine Profi-Ansicht
   {
-    const A = starte(T.html(VOLL)); await warte(30);
+    const A = starte(T.html(VOLL)); for (let i = 0; i < 200 && !A.$('plCode'); i++) await warte(10); // Lizenzfeld entsteht erst nach dem Start der App
     A.klick(A.$('beratungBtn')); A.$('plCode').value = T.fremd; A.klick(A.$('plEinlesen')); await warte(300);
     A.w.__solo.set(JC_STATE); A.lies(B.jc(Object.assign({}, JC_OK, { heiz: 50 }))); A.bestaetige('bs'); A.klick(A.$('bs-wid-mach'));
     check('Fremde Lizenz: Privatansicht, fristwahrender Widerspruch', !/zu deinen Lasten/.test(A.txt('bs-erg')) && A.$('bs-wid-text').value.includes('Die Begründung reiche ich nach.'));
