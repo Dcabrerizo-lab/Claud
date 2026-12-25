@@ -50,6 +50,7 @@ const ARTEN = {
   'lotse.akte-privat': [J({ iban: 'DE89370400440532013000', personen: {} }), J({ personen: {} })],
   // Merker „auch für den Check nutzen?“ (src/akte-check-app.js, 25.12.2026): gibt es nur zusammen mit einem Antrag
   'lotse.akte-check': [J({ v: 1, gesehen: { miete: 'x' }, entschieden: { miete: 'x' } }), null],
+  'lotse.fallnotiz': ['Rückruf am Montag', null],
   'lotse.akte.defekt': ['{kaputt', null],
   'lotse.akte-privat.defekt': ['{kaputt', null]
 };

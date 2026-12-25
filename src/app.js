@@ -1795,6 +1795,7 @@
     if (neinOpen) { var nb = document.querySelector('#cards .neinbox'); if (nb) nb.open = true; }
     if (spezOpen) { var sb = document.querySelector('#cards .spezbox'); if (sb) sb.open = true; }
     zsKarten(out); // Gesprächsansicht (zweisprachig, Profi-Lizenz): deutsche Fassung der Karten daneben (src/klient.js, Gespraech)
+    if (window.RechenwegKarten) RechenwegKarten.setzen($('cards')); // Rechenweg und „Was wäre, wenn?“: nur Beratungsmodus mit Lizenz (src/rechenweg-lader.js)
     $('overview').hidden = true; $('overview').innerHTML = ''; // keine Häkchen-Leiste mehr: die Karten selbst sind die Übersicht
     // Hinweise verteilen: zu einer Leistung gehörende in deren Karte, für alle Anträge geltende in „Gut zu wissen“, der Rest bleibt in „Beachten“
     var ww = out.wege, rest = out.zusammen.filter(function (z) { return !(ww && z[0] === (ww.rente ? 'z.gsaWg' : 'z.ggVsWg')) && !HINWEIS_KARTE[z[0]] && HINWEIS_ALLE.indexOf(z[0]) < 0; });
@@ -5419,6 +5420,7 @@
       });
       ein.appendChild(fb);
     }
+    if (window.Arbeitsplatz) Arbeitsplatz.zeichnen(); // Fall gewechselt, umbenannt oder gelöscht: Kopf und Fläche am PC nachziehen
   }
   // Sperrbildschirm: deckt die App ab, bis die PIN stimmt
   // Prüfrunde 6 F2 (Fehlerart „Oberfläche vor dem Laden der Sprache gebaut und nicht neu beschriftet“): Der Sperrbildschirm entsteht beim Start,
@@ -6489,6 +6491,9 @@
         return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
       },
       ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken, vorab: vorabBrief, laeuft: vorabLaeuft,
+      // Absender aller Schreiben aus dem Antrag (Regeln: src/akte.js absenderAbgleich; Fund der Prozesskette [kette-antraege], 25.12.2026)
+      absender: function () { return { name: absenderWert('name'), strasse: absenderWert('strasse'), ort: absenderWert('ort'), geb: absenderWert('geb') }; },
+      absenderSetzen: function (o) { ['name', 'strasse', 'ort', 'geb'].forEach(function (f) { if (Object.prototype.hasOwnProperty.call(o, f) && absenderWert(f) !== o[f]) absenderSetzen(f, o[f]); }); if ($('mappe').hidden && pickedIds().length) buildMappe(); }, // die Mappe steht unsichtbar unter dem Antrag und erscheint beim Schließen wieder
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
@@ -6768,6 +6773,42 @@
       }
     });
   }
+  // ----- Arbeitsplatz am PC für Beratungsstellen (src/arbeitsplatz.js, Entwurf von David freigegeben 25.12.2026) -----
+  // Dieselbe Sperre wie „Fälle“ (faelleAn): ohne gültige Lizenz, ohne Beratungsmodus und in der Ansicht für Ratsuchende steht nichts davon im DOM. Test [arbeitsplatz]
+  if (window.Arbeitsplatz) {
+    var apInhalt = function () { return started && edited && lastOut ? zsDe(function () { return kbInhalt(null); }) : null; };
+    Arbeitsplatz.init({
+      an: faelleAn, ansicht: function () { return aktAnsicht; }, unterseite: function () { return usAktiv.ordner || ''; },
+      fall: function () { var a = faelleAn() ? tresor.aktiv() : null; return a ? { id: a.id, name: (window.Faelle && a.name ? Faelle.anzeige(a.id) : '') || a.name || 'ohne Namen' } : null; }, // wie in der Fallliste: Kürzel und Unterscheidung bei gleichen Namen
+      haushalt: function () { if (!started || !edited) return ''; var k = kinderZahl(); return (state.adults === 2 ? '2 Erwachsene' : '1 erwachsene Person') + (k ? ', ' + (k === 1 ? '1 Kind' : k + ' Kinder') : ''); },
+      ort: function () { return started && edited && person.ort ? String(person.ort).replace(/^\s*\d{5}\s*/, '') : ''; }, check: function () { return faelleAn() && started && edited ? state : null; },
+      heute: function () { return Faelle._intern.tagStr(new Date()); }, datum: function (d) { return Fmt.datum(new Date(d + 'T12:00:00'), 'de'); },
+      fristen: function () { var r = null; if (faelleAn()) Store.get('lotse.fristliste', function (v) { r = v; }); if (r == null || !window.FristenOrdner) return []; try { return FristenOrdner.normiere(r, Faelle._intern.tagStr(new Date())).e.filter(function (x) { return !x.erledigt; }); } catch (e) { return []; } },
+      ergebnis: function () { var i = apInhalt(), b = {}; if (!i) return null; i.hilfen.forEach(function (x) { b[x.id] = x.betrag; }); return lastOut.results.map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, stufe: r.level, betrag: b[r.id] || '' }; }); },
+      unterlagen: function () { var i = apInhalt(); return i ? i.unterlagen.filter(function (x) { return x.items.length; }) : []; },
+      schritte: function () { var i = apInhalt(); return i ? i.hilfen.filter(function (x) { return x.schritt; }).map(function (x) { return { id: x.id, text: x.name + ': ' + x.schritt }; }) : []; },
+      antraege: function () { return window.Antraege ? Antraege.liste().map(function (x) { return { id: x.id, text: I18N.de['ant.s.' + x.s] || '' }; }) : []; },
+      name: function (id) { return Rules.NAMES[id] || id; },
+      lesen: function (k) { var r = null; if (faelleAn()) Store.get(k, function (v) { r = v; }); return r; },
+      schreiben: function (k, v) { if (!faelleAn()) return false; if (v == null) { Store.remove(k); return true; } return Store.set(k, v) !== false; },
+      gehe: function (z) {
+        if (!faelleAn()) return; herkunft = {};
+        if (z === 'start') zeigeAnsicht('start', true); else if (z === 'klient') $('rsAnBand').click(); else if (z === 'ergebnis') oeffneVon('leistungen', true); else if (z === 'pflege') puOeffnen('wahl');
+        else if (z === 'briefe') { if (briefArt) briefOeffnen(null); oeffneVon('briefe', true); } else if (z === 'fristen' || z === 'antragsliste') { zeigeAnsicht('ordner', false); usZeigen('ordner', z === 'fristen' ? 'fristen' : 'antraege', true); } else bwZuOrdner(z === 'ordner');
+      }
+    });
+  }
+  // ----- „So haben wir gerechnet“ und „Was wäre, wenn?“ (src/rechenweg-lader.js, src/rechenweg-app.js, 25.12.2026) -----
+  // Nur lesen: Die Angaben gehen als Kopie hinein, übernommen wird nichts. ausbildungNein: Frage „Ist jemand in Ausbildung oder Studium?“ Schritt für Schritt mit „Nein“ beantwortet
+  if (window.RechenwegKarten) {
+    RechenwegKarten.init({
+      an: faelleAn, name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
+      ergebnis: function () {
+        if (!started || !lastOut) return null;
+        return { out: lastOut, angaben: Object.assign(JSON.parse(JSON.stringify(state)), { ausbildungNein: !state.ausbildung && !!window.Schritte && Schritte.weg() === 'schritt' && Schritte.stand().ja.indexOf('ausbildung') >= 0 }) };
+      }
+    });
+  }
   // ----- Gesprächsansicht (zweisprachig) für Beratungsstellen (Wunsch David 03.12.2026, gehört zur Profi-Lizenz) -----
   // Nur im Beratungsmodus mit gültiger Profi-Lizenz (erweiterungen/profi.js, SoloProfi.aktiv(): dieselbe Prüfung wie die volle
   // Bescheid-Auswertung) und nur, wenn die App-Sprache nicht Deutsch ist. Ansicht dieselbe, zweimal gezeichnet (src/klient.js, Gespraech).
@@ -6828,7 +6869,7 @@
   function kwTeilSichtbar(k) {
     if (VAR_PFLEGE && (VAR_IMPORT_AUS || []).indexOf(k) >= 0) return false; // kann vor der Festlegung von VAR_IMPORT_AUS laufen (Mein Ordner beim Start)
     if (umfangDatenSchluessel().indexOf(k) >= 0) return false;
-    if (/^lotse\.akte/.test(k)) return false; // Haushaltsakte, Konto und Nummern gehen nie mit (auch nicht in FELDER, src/weitergabe.js). Test [antragsweg-app]
+    if (/^lotse\.(akte|fallnotiz)/.test(k)) return false; // Notiz der Fachkraft zum Fall (src/arbeitsplatz.js) ebenso; Haushaltsakte, Konto und Nummern gehen nie mit (auch nicht in FELDER, src/weitergabe.js). Test [antragsweg-app]
     if (k === 'lotse.fristliste') return ordnerTeil('fristen');
     if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
     return true;
