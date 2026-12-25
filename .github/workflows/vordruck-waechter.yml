@@ -120,8 +120,8 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 2 # Rücksicht auf die Server der Ämter
-      matrix: { teil: [1, 2, 3, 4] }
+      max-parallel: 1 # Rücksicht auf die Server der Ämter
+      matrix: { teil: [1, 2] }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -131,11 +131,11 @@ jobs:
           npm ci --no-audit --no-fund
           cd app && npm ci --ignore-scripts --no-audit --no-fund && cd ..
           npx playwright install --with-deps chromium
-          sudo apt-get install -y -qq poppler-utils && pip3 install --quiet --break-system-packages pikepdf
+          sudo apt-get install -y -qq poppler-utils && sudo pip3 install --quiet --break-system-packages pikepdf lxml # sudo: der Test startet python3 -I (ohne Nutzer-Ordner)
       - name: Leere Vordrucke holen und prüfen
         run: |
           node tools/vordrucke-mitliefern.js --nach "$RUNNER_TEMP/vordrucke"
           node tools/vordrucke-mitliefern.js --zahlen "$RUNNER_TEMP/vordrucke" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Jeden Vordruck am PC ausfüllen, Schalter an und aus
-        env: { VORDRUCKE_PFLICHT: '1', TEIL: '${{ matrix.teil }}/4' }
+        env: { VORDRUCKE_PFLICHT: '1', TEIL: '${{ matrix.teil }}/2' }
         run: VORDRUCKE_ORDNER="$RUNNER_TEMP/vordrucke" node test/test-vordrucke-mitliefern-browser.js
