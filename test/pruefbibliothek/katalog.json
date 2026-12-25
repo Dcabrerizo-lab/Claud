@@ -7357,7 +7357,140 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-aenderung-app-browser.js"
+    "test/test-aenderung-app-browser.js#aend-app"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-widerspruch",
+   "bereich": "Bedienung",
+   "pruefung": "Neuer Bescheid nach Widerspruch: SoLo fragt neu, ob bewilligt wurde; bis zur Antwort wird die Meldepflicht nicht verschwiegen (vorher ja/nein × danach ja/nein)",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-widerspruch"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-korrigieren",
+   "bereich": "Bedienung",
+   "pruefung": "Jede Ja/Nein-Antwort zu einem Antrag steht am Eintrag, lässt sich sofort zurücknehmen und nach einem Neustart ändern, auch bei zwei Anträgen und „Nichts davon“",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-korrigieren"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-hin-zurueck",
+   "bereich": "Bedienung",
+   "pruefung": "Nach „Erledigt“ meldet sich jede weitere Änderung, auch zurück auf den alten Wert und wieder hin; der Stand des Antrags wird nie überschrieben",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-hin-zurueck"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-damals",
+   "bereich": "Bedienung",
+   "pruefung": "Vergleichstag je Leistung; rückdatiert abgeschickt: Vergleich nur, wenn die Angaben damals dieselben waren",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-damals"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-brief-anschrift",
+   "bereich": "Bedienung",
+   "pruefung": "Brief „Änderung mitteilen“ nennt nie die alte Anschrift als neue und nichts über Pflege oder Gesundheit",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-brief-anschrift"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-bis",
+   "bereich": "Bedienung",
+   "pruefung": "Ende der Bewilligung: freiwillig abgefragt, Hinweis vor dem Ende; ohne Datum immer der Satz, im Bescheid nachzusehen",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-bis"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-rs",
+   "bereich": "Bedienung",
+   "pruefung": "Ansicht für Ratsuchende im Beratungsmodus: Änderungs-Hinweis ansehen ja, beantworten, ändern und wegklicken nein",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-rs.js"
    ],
    "fassungen": [
     "start"

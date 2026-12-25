@@ -1523,5 +1523,11 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Ohne zwei vergleichbare Beträge: „SoLo kann den Unterschied nicht berechnen. Melde die Änderung sofort.“; offener Weg heißt „unklar“ (N3) | ✓ | `aend-unklar` |
 | Ansicht: Karte nur bei einem Ergebnis, Grund alt → neu, je Leistung genau ein Knopf, keine Zusage; nicht berechenbar: nur „Melde die Änderung sofort“; Wegklicken gilt genau für diese Änderung | ✓ | `aend-app` |
 | Ansicht: Betrag nur aus dem geprüften Bescheid mit demselben Datum und nie von einer anderen Person; zwei offene Anträge → Frage; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste | ✓ | `aend-app` |
+| Prüfung 10774294: Nach einem Widerspruch wird neu gefragt, bis dahin wird die Meldepflicht nicht verschwiegen (E1); jede Ja/Nein-Antwort steht am Eintrag, ist rücknehmbar und änderbar (E2) | ✓ | `aend-widerspruch` `aend-korrigieren` |
+| „Erledigt“ merkt den gezeigten Stand zusätzlich; jede Bewegung danach, auch zurück, meldet sich; der Stand des Antrags bleibt (E3) | ✓ | `aend-hin-zurueck` |
+| Vergleichstag je Leistung; rückdatierte Abgabe nur nach ausdrücklichem „Ja, dieselben Angaben“ (E4) | ✓ | `aend-damals` |
+| Brief: „neue Anschrift steht oben“ nur, wenn der Kopf sie trägt, sonst Lücke; nichts über Pflege oder Gesundheit (E5) | ✓ | `aend-brief-anschrift` |
+| Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
+| Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
 | „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
 | Momentaufnahme datensparsam, liegt am Eintrag von „Meine Anträge“ (alte Einträge laden unverändert), geht bei der Weitergabe nie mit und wird beim Empfang entfernt; Anschrift nur als Prüfzahl | ✓ | `aend-auszug` `aend-ablage` `aend-weitergabe` |

@@ -73,6 +73,10 @@ var Antraege = (function () {
     if (x.hatWid === true) e.hatWid = true; // Stand war schon „Widerspruch“, auch ohne Datum ([r9-wsb])
     var ae = typeof Aenderung !== 'undefined' ? Aenderung : null, m = ae && x.merk ? ae.sauber(x.merk, id) : null; if (m) e.merk = m; // Momentaufnahme zum Vergleichen (src/aenderung.js)
     var mn = ae && x.merkNeu ? ae.sauber(x.merkNeu, id) : null; if (mn) e.merkNeu = mn; // Folgeantrag, solange der alte Bescheid gilt
+    // Ansicht „Das ändert sich für dich“ (src/aenderung-app.js): merkGez = Stand bei „Erledigt“; vorAntwort = Merker vor der letzten Ja/Nein-Antwort (zum Ändern); neuFragen = neuer Bescheid nach Widerspruch;
+    // damals = noch offen, ob die Angaben beim Abschicken dieselben waren; ohneStand = waren sie nicht; wieder = nach „Erledigt“ hat sich noch einmal etwas geändert
+    var mg = ae && x.merkGez ? ae.sauber(x.merkGez, id) : null; if (mg) e.merkGez = mg; ['neuFragen', 'damals', 'ohneStand', 'wieder'].forEach(function (k) { if (x[k] === true) e[k] = true; });
+    if (ae && x.vorAntwort && typeof x.vorAntwort === 'object') { var v = {}; ['merk', 'merkNeu'].forEach(function (k) { var y = x.vorAntwort[k] && ae.sauber(x.vorAntwort[k], id); if (y) v[k] = y; }); ['neuFragen', 'damals'].forEach(function (k) { if (x.vorAntwort[k] === true) v[k] = true; }); if (v.merk || v.merkNeu) e.vorAntwort = v; }
     return e;
   }
   // Merker der Ansicht „Das ändert sich für dich“ (src/aenderung-app.js): f = „Bekommst du schon etwas?“ beantwortet, w = weggeklickte Änderungen (Prüfzahlen), q = Antworten auf Rückfragen
@@ -88,7 +92,7 @@ var Antraege = (function () {
     var e = { s: wahl, ab: alt.ab || null, bescheid: alt.bescheid || null, wid: alt.wid || null };
     if (wahl === 'wid' || (wahl === 'bescheid' && (alt.s === 'wid' || alt.hatWid))) e.hatWid = true;
     if (wahl !== 'vor') e[wahl] = v || null;
-    if (alt.merk) e.merk = alt.merk;
+    if (alt.merk) e.merk = alt.merk; ['merkGez', 'vorAntwort', 'neuFragen', 'damals', 'ohneStand', 'wieder'].forEach(function (k) { if (alt[k]) e[k] = alt[k]; });
     if (alt.merkNeu) e.merkNeu = wahl === 'ab' && alt.s !== 'ab' && alt.merkNeu.stand === 'vorbereitet' ? Object.assign({}, alt.merkNeu, { stand: 'abgeschickt' }) : alt.merkNeu;
     return e;
   }
@@ -287,7 +291,7 @@ var Antraege = (function () {
   }
   // „Stand ändern“: vier Möglichkeiten und (freiwillig) das Datum dazu
   function formEl(art, x, ausloeser) {
-    var alt = art.querySelector('form'); if (alt) { alt.remove(); offenForm = null; ausloeser.setAttribute('aria-expanded', 'false'); return; }
+    var alt = art.querySelector('form.ant-form'); if (alt) { alt.remove(); offenForm = null; ausloeser.setAttribute('aria-expanded', 'false'); return; }
     offenForm = x.id; ausloeser.setAttribute('aria-expanded', 'true');
     var f = el('form', 'ant-form'); f.setAttribute('novalidate', '');
     var fs = el('fieldset'); fs.appendChild(el('legend', null, t('ant.f.stand')));
@@ -339,6 +343,7 @@ var Antraege = (function () {
     if (!l.length) { box.appendChild(el('p', 'muted', t('ant.leer'))); alleEl(box); return; }
     box.appendChild(el('p', 'small muted ant-intro', t('ant.intro')));
     l.forEach(function (x) { box.appendChild(eintragEl(x, h)); });
+    if (A()) A().unten(box);
     alleEl(box);
   }
   // Jeder Antrag auch ohne Check: „Antrag ausfüllen lassen“ mit allen Leistungen (src/antragsweg-app.js), zugeklappt; Suchziel o-ausfuellen
@@ -349,10 +354,10 @@ var Antraege = (function () {
   }
   function neu() { if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} } render(); if (A()) A().render(); }
   // Für src/aenderung-app.js: Daten ändern und sichern; scheitert das Speichern, bleibt der alte Stand
-  function aendern(fn) {
+  function aendern(fn, still) { // still: ohne neu zu zeichnen
     if (!bereit()) return false; var alt = JSON.stringify(daten); fn(daten);
     if (!sichern()) { daten = JSON.parse(alt); return false; }
-    neu(); return true;
+    if (!still) neu(); return true;
   }
 
   // ctx = { t, datum(d), gewaehlt() → [id], altAbgeschickt(), mappeBegonnen(), name(id), nameDe(id), empfaenger(id) → [Zeilen], absender() → { zeilen, ort },
@@ -377,6 +382,7 @@ var Antraege = (function () {
     liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s }; }); },
     sprache: function () { if (bereit()) { render(); if (A()) A().render(); } },
     daten: function () { return bereit() ? daten : null; }, aendern: aendern, heute: heute, melde: function (text, rueck) { meldung($('antMsg'), text, rueck); },
+    fuelltAus: function (id) { return !!(ctx.ausfuellen && ctx.ausfuellen(id)); },
     absender: function () { return ctx.absender ? ctx.absender() : { zeilen: [], ort: '' }; },
     empfaenger: function (id) { try { return ctx.empfaenger ? (ctx.empfaenger(id) || []).filter(function (z) { return z.indexOf('____') < 0; }) : []; } catch (x) { return []; } },
     ausgeben: function (text, titel, m) { if (ctx.textAusgeben) ctx.textAusgeben(text, titel, m); },

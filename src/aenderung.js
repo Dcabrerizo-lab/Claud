@@ -136,6 +136,7 @@ var Aenderung = (function () {
   function standAus(e, m) {
     var s = e.s, ms = m.stand, entschieden = ms === 'bewilligt' || ms === 'abgelehnt';
     if (s === 'wid') return ms === 'abgelehnt' ? { stand: 'abgeschickt' } : { stand: 'bewilligt', unsicher: ms !== 'bewilligt' }; // Widerspruch: Verfahren läuft, bewilligt bleibt bewilligt
+    if (e.neuFragen && ms === 'abgelehnt' && s === 'bescheid') return { stand: 'bewilligt', unsicher: true }; // neuer Bescheid nach Widerspruch, Ergebnis noch nicht genannt: nie „läuft nichts“ (Prüfung 10774294, E1)
     if (entschieden) return { stand: ms };
     if (s === 'bescheid') return { stand: 'bewilligt', unsicher: true };
     return { stand: s === 'ab' || ms === 'abgeschickt' ? 'abgeschickt' : 'vorbereitet' };
@@ -163,10 +164,11 @@ var Aenderung = (function () {
   // Nur vorbereitete Folgeanträge können keinen Bescheid haben: Er gehört dann zu merk, merkNeu bleibt. Folgeantrag abgeschickt und merk entschieden → zum Folgeantrag. Beide offen → unklar.
   function mitBescheid(e, leistung, d, zu) {
     var n = e.merkNeu, m = e.merk, aus = Object.assign({}, e), neuDa = !!n && n.stand === 'abgeschickt';
-    if (neuDa && !zu) { if (m && (m.stand === 'bewilligt' || m.stand === 'abgelehnt')) zu = 'neu'; else return 'unklar'; }
-    if (!neuDa) zu = 'alt';
+    if (neuDa && !zu) { if (!e.neuFragen && m && (m.stand === 'bewilligt' || m.stand === 'abgelehnt')) zu = 'neu'; else return 'unklar'; }
+    if (!neuDa) zu = 'alt'; if (!(e.neuFragen && zu === 'neu' && (d || {}).stand === 'abgelehnt')) delete aus.neuFragen; // Folgeantrag abgelehnt: Das Ergebnis des Widerspruchs ist weiter offen
     var b = zu === 'neu' ? bescheid(n, leistung, d) : m ? bescheid(m, leistung, d) : null; if (!b) return aus;
-    if (zu === 'neu' && (!m || m.stand === 'bewilligt' || m.stand === 'abgelehnt')) return eintrag(e, b);
+    if (zu === 'neu' && e.neuFragen && b.stand === 'abgelehnt') { delete aus.merkNeu; return aus; }
+    if (zu === 'neu' && (!m || m.stand === 'bewilligt' || m.stand === 'abgelehnt')) return eintrag(aus, b);
     if (zu === 'neu') { if (b.stand === 'abgelehnt') delete aus.merkNeu; else { aus.merk = b; aus.merkNeu = m; } } // der ältere Antrag ist noch offen und bleibt gemerkt
     else if (b.stand === 'abgelehnt' && m.stand === 'bewilligt') return aus; // eine Ablehnung hebt die Bewilligung nicht auf
     else aus.merk = b;
@@ -325,7 +327,7 @@ var Aenderung = (function () {
     // Kinderzuschlag ohne Bescheid-Daten: sechs Monate ab dem Monat des Antrags (§ 6a Abs. 7 BKGG), danach läuft diese Bewilligung nicht mehr
     if (id === 'kiz' && endet == null && (+tag.slice(0, 4) - +m.tag.slice(0, 4)) * 12 + +tag.slice(5, 7) - +m.tag.slice(5, 7) >= RECHT.bkgg6a.monate) fo.laeuft = false;
     if (id === 'wohngeld') fo.schwelle = wohngeldSchwelle(damals.h, jetzt.h, nur25 ? wurde(25) : 0);
-    var x = { leistung: id, beantragt: true, stand: stand, unsicher: !!st.unsicher, art: r.r, wegfall: !!r.wegfall, weg: !!r.weg, vorher: vorher || null, nachher: nachher, aenderungen: aend, zeit: zeit, hinweise: hinweise, folge: folge(id, r.r, fo) };
+    var x = { leistung: id, beantragt: true, seit: m.tag, ortAnders: ortBekannt && m.ort !== jetztOrt, stand: stand, unsicher: !!st.unsicher, art: r.r, wegfall: !!r.wegfall, weg: !!r.weg, vorher: vorher || null, nachher: nachher, aenderungen: aend, zeit: zeit, hinweise: hinweise, folge: folge(id, r.r, fo) };
     // „kein großer Unterschied“ nur, wenn SoLo wirklich zwei Beträge vergleichen konnte (N3)
     var beide = vorher && kommt(vorher.z) && kommt(nachher.z) && ['lo', 'hi'].some(function (k) { return vorher[k] != null && nachher[k] != null; }), mel = x.folge.some(function (y) { return y.tun === 'melden'; });
     if (/^(gleich|unklar)$/.test(r.r) && mel && !beide) x.hinweise.push('aend.h.nichtBerechenbar');
