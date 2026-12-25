@@ -22,6 +22,6 @@ var AkteAuszug = (function () {
     gehe(a, [], function (o, k, v, w) { if (rest(w) && typeof v === 'string' && AUF_WERT.test(v)) ab[JSON.stringify(abschnitt(w))] = true; return false; });
     Object.keys(ab).forEach(function (s) { var w = JSON.parse(s), o = a; w.slice(0, -1).forEach(function (k) { o = o[k]; }); delete o[w[w.length - 1]]; n++; }); return n;
   }
-  return { ohneAufenthalt: function (a) { var b = kopie(a); aufenthalt(b); return b; }, hatAufenthalt: function (a) { return istObj(a) && aufenthalt(kopie(a)) > 0; }, AUF_FELD: AUF_FELD, AUF_WERT: AUF_WERT };
+  return { ohneAufenthalt: function (a) { var b = kopie(a); if (istObj(b)) delete b.erzeugt; /* Prüfzahlen der Formulare gehören zu diesem Gerät */ aufenthalt(b); return b; }, hatAufenthalt: function (a) { return istObj(a) && aufenthalt(kopie(a)) > 0; }, AUF_FELD: AUF_FELD, AUF_WERT: AUF_WERT };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AkteAuszug;

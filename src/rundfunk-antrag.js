@@ -49,14 +49,17 @@ var RundfunkAntrag = (function () {
   function weg(a) { var g = grund(a); return !g ? '' : g[1] === H || g[1] === B ? 'schreiben' : 'online'; }
   function frisch(stand, tag) { var s = String(stand || ''), t = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}$/.test(t) && s <= t && s.slice(0, 7) === t.slice(0, 7); }
   // Andere Person oder anderer Grund: Die Antworten dazu gelten nicht weiter. Sie werden je Person bzw. Person und Grund geparkt und kommen nur im selben Monat der Bestätigung zurück
-  var JE_PERSON = ['inWohnung', 'beiEltern', 'angemeldet', 'beitragsnummer', 'nummerUnbekannt'], JE_GRUND = ['nachweis', 'knapp', 'stationaer45', 'verzicht', 'leistung', 'studGrund', 'beduerftig'];
+  // grund gehört zum Bescheid einer Person: für eine andere wird er neu gefragt (Prüferfund 25.12.2026)
+  var JE_PERSON = ['grund', 'inWohnung', 'beiEltern', 'angemeldet', 'beitragsnummer', 'nummerUnbekannt'], JE_GRUND = ['nachweis', 'knapp', 'stationaer45', 'verzicht', 'leistung', 'studGrund', 'beduerftig'];
   function parken(r, key, l) { var o = {}; l.forEach(function (k) { if (r[k] !== undefined) o[k] = r[k]; delete r[k]; }); if (Object.keys(o).length) (r.geparkt = r.geparkt || {})[key] = { monat: String(r.stand || '').slice(0, 7), werte: o }; }
   function holen(r, key, l) { var g = (r.geparkt || {})[key]; if (!g) return; if (g.monat && g.monat === String(r.stand || '').slice(0, 7)) l.forEach(function (k) { if (g.werte[k] !== undefined) r[k] = g.werte[k]; }); delete r.geparkt[key]; }
+  // Die Person, für die der Antrag lief, lebt nicht mehr hier: Grund, Nachweis und alle Antworten gehörten zu ihr und gehen mit ihr (Prüferfund 25.12.2026)
+  function ausgezogen(a) { var r = a.rf; if (!r || !r.wer || (a.personen || []).some(function (p) { return p.id === r.wer && hier(p); })) return; JE_PERSON.concat(JE_GRUND, ['wer', 'grund', 'stand', 'zusatz']).forEach(function (k) { delete r[k]; }); aufraeumen(a); }
   // Geparktes von Personen, die nicht mehr da sind, wird gelöscht
   function aufraeumen(a) { var r = rf(a), ids = (a.personen || []).map(function (p) { return p.id; }); Object.keys(r.geparkt || {}).forEach(function (k) { if (ids.indexOf(k.split(':')[1]) < 0) delete r.geparkt[k]; }); if (r.geparkt && !Object.keys(r.geparkt).length) delete r.geparkt; }
   function wechsle(a, was, neu) {
-    var r = a.rf = a.rf || {}, alt = r[was], ich = ((a.personen || [])[0] || {}).id; if (alt === neu) return;
-    if (was === 'wer' && (alt || neu !== ich)) { parken(r, 'person:' + (alt || ich), JE_PERSON); parken(r, 'grund:' + (alt || ich) + ':' + (r.grund || ''), JE_GRUND); r.wer = neu; holen(r, 'person:' + neu, JE_PERSON); holen(r, 'grund:' + neu + ':' + (r.grund || ''), JE_GRUND); }
+    var r = a.rf = a.rf || {}, alt = r[was], ich = ((a.personen || [])[0] || {}).id; if (was === 'wer') ausgezogen(a); alt = r[was]; if (alt === neu) return;
+    if (was === 'wer' && (alt || neu !== ich)) { parken(r, 'grund:' + (alt || ich) + ':' + (r.grund || ''), JE_GRUND); parken(r, 'person:' + (alt || ich), JE_PERSON); r.wer = neu; holen(r, 'person:' + neu, JE_PERSON); holen(r, 'grund:' + neu + ':' + (r.grund || ''), JE_GRUND); }
     if (was === 'grund' && alt) { var w = r.wer || ich; parken(r, 'grund:' + w + ':' + alt, JE_GRUND); holen(r, 'grund:' + w + ':' + neu, JE_GRUND); } r[was] = neu; aufraeumen(a);
   }
   function bestaetige(a, tag) { (a.rf = a.rf || {}).stand = tag; }
@@ -125,6 +128,6 @@ var RundfunkAntrag = (function () {
     // Hinweise: bis drei Jahre rückwirkend (§ 4 Abs. 4); nach knapper Ablehnung nur ein Jahr (Abs. 6 Satz 4), Grenze „weniger als der Rundfunkbeitrag“ ohne Zahl; gilt nicht für Mitbewohner und bei Kindern nicht für die Eltern (Abs. 3)
     aus.push('hinweis:rueckwirkend'); if (rf(a).grund === 'knapp') aus.push('hinweis:einJahr'); if (w && w.p.rolle === 'kind') aus.push('hinweis:nichtFuerEltern'); if (w && (a.personen || []).some(function (p, i) { return i !== w.i && hier(p) && !erstreckt(a, tag, w, p, i); })) aus.push('hinweis:nichtFuerMitbewohner'); if (w && mitbewohner(a, tag, w).offen) aus.push('mitbewohner'); return aus;
   }
-  return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, HINWEIS: HINWEIS, weg: weg, wechsle: wechsle, aufraeumen: aufraeumen, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
+  return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, HINWEIS: HINWEIS, weg: weg, wechsle: wechsle, aufraeumen: aufraeumen, ausgezogen: ausgezogen, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RundfunkAntrag;
