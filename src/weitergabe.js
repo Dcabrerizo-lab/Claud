@@ -29,9 +29,10 @@
 var Weitergabe = (function () {
   'use strict';
   var PREFIX = 'SOLO:';
-  var FV = 3; // Formatversion des Inhalts (siehe oben). 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung
+  var FV = 4; // Formatversion des Inhalts (siehe oben). 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung; 4 (25.12.2026): lotse.akte (Angaben für Anträge)
   // Krypto-Bausteine aus src/krypto.js (in der App davor eingebunden, in Node per require); Parameter dort, unverändert
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
+  var AZ = typeof AkteAuszug !== 'undefined' ? AkteAuszug : require('./akte-auszug.js');
   var ITER = K.ITER, SALZ = K.SALZ, IV = K.IV;
   var MAX_INHALT = 512 * 1024; // entpackter Inhalt (JSON) höchstens 512 KB
   var MAX_CODE = 1024 * 1024; // Kode höchstens 1 MB Text
@@ -41,14 +42,14 @@ var Weitergabe = (function () {
   var QR_MAX = 25; // größte QR-Version, die noch sicher vom Bildschirm gescannt wird (Fehlerkorrektur L)
   var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
   // Gespeicherte Eingaben eines Vorgangs, die weitergegeben werden dürfen (Teil von Vorgaenge.DATEN; ohne die Haken der Beraterin)
-  var FELDER = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung'];
+  var FELDER = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung', 'lotse.akte'];
   // lotse.pruefung: Eingaben aus „Brief prüfen“ (F7 Schritt 2, 21.12.2026), nur mit ausdrücklich gesetztem Haken und nur als Auszug (pruefungAuszug)
   // lotse.schreiben: in „Brief prüfen“ erstellte Widersprüche (Text, immer deutsch; src/app.js schreibenMerken), seit 13.12.2026 Teil der Weitergabe
   // lotse.antraege („Meine Anträge“) seit 13.12.2026 (Entscheidung E4). lotse.herkunft (Hinweis „von Ratsuchenden“) wird bewusst NICHT weitergegeben.
-  // lotse.akte und lotse.akte-privat (Antrag ausfüllen lassen, 25.12.2026): NICHT in FELDER, gehen nie mit; eigener Haken folgt später: dann Akte nur über AkteAuszug.ohneAufenthalt(a), Aufenthalt nur mit zusätzlichem eigenen Haken. Test [antragsweg-app]
+  // lotse.akte („Angaben für Anträge“, 25.12.2026): nur mit eigenem Haken, nie vorgewählt, nur als Auszug (src/akte-auszug.js), Aufenthalt nur mit zweitem Haken. lotse.akte-privat (Konto, Nummern): NICHT in FELDER, geht nie mit. Test [wg-akte]
   // Teile beim Weitergeben (Haken): je Feld einer, dazu 'p' = Name, Geburtsdatum, Anschrift, Telefon aus lotse.state (einzeln abwählbar, Datensparsamkeit)
   // – ohne 'p' gehen auch keine Widersprüche ('schreiben') mit, weil darin Name und Anschrift stehen (vorgangBauen)
-  var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'schreiben', 'pruefung', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
+  var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'akte', 'aufenthalt', 'schreiben', 'pruefung', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
   var TEILE = ['hilfen', 'unterlagen', 'fristen', 'briefe'];
   var ZEILEN = ['h', 'h3', 'p', 'li', 'small', 'pre'];
   var MAX_BILD = 30 * 1024 * 1024; // Foto mit QR-Code höchstens 30 MB
@@ -145,8 +146,9 @@ var Weitergabe = (function () {
   }
   // Nur für die Größenprüfung vor dem QR-Code (ohne Schlüsselableitung, schnell, wird nie weitergegeben): unverschlüsselter Kode
   function packenProbe(inhalt) { return packenIntern(inhalt, null, 0); }
-  // Kleinste Formatversion, die diesen Inhalt lesen kann: 3 mit Eingaben aus „Brief prüfen“, 2 mit einem Antrag auf Höherstufung (Art „pfh“)
+  // Kleinste Formatversion, die diesen Inhalt lesen kann: 4 mit Angaben für Anträge, 3 mit Eingaben aus „Brief prüfen“, 2 mit einem Antrag auf Höherstufung (Art „pfh“)
   function fvNoetig(o) {
+    if (o && o.daten && o.daten['lotse.akte'] != null) return 4;
     if (o && o.daten && o.daten['lotse.pruefung'] != null) return 3;
     var s = o && o.daten && o.daten['lotse.schreiben'], j = null;
     try { j = typeof s === 'string' ? JSON.parse(s) : s; } catch (e) { j = null; }
@@ -367,7 +369,7 @@ var Weitergabe = (function () {
     if (istObj(j.n)) o.n = j.n;
     return JSON.stringify(o);
   }
-  var FELD_OK = { 'lotse.pruefung': pruefungOk, 'lotse.state': stateOk, 'lotse.einfach': einfachOk, 'lotse.pfaendung': pfaendungOk, 'lotse.pflegecheck': pflegeOk, 'lotse.fristliste': function (j) { return fristenOk(j); },
+  var FELD_OK = { 'lotse.akte': function (j) { return AZ.formOk(j); }, 'lotse.pruefung': pruefungOk, 'lotse.state': stateOk, 'lotse.einfach': einfachOk, 'lotse.pfaendung': pfaendungOk, 'lotse.pflegecheck': pflegeOk, 'lotse.fristliste': function (j) { return fristenOk(j); },
     'lotse.haushalt': istObj, 'lotse.haken': istObj, 'lotse.ausziehen': istObj, 'lotse.schulden': istObj, 'lotse.antraege': function (j) { return antraegeOk(j); }, 'lotse.schreiben': function (j) { return schreibenOk(j); } };
   // „Meine Anträge“ (src/antraege.js leer/normiere): { v: 1, a: { <Leistung>: { … } } }; Einzelheiten prüft Antraege.normiere beim Laden
   function antraegeOk(j) { return istObj(j) && nurFelder(j, ['v', 'a']) && j.v === 1 && istObj(j.a) && Object.keys(j.a).length <= 80 && Object.keys(j.a).every(function (k) { return istObj(j.a[k]); }); }
@@ -426,7 +428,7 @@ var Weitergabe = (function () {
         if (FELDER.indexOf(k) < 0 || typeof v !== 'string' || v.length > MAX_FELD) return null;
         try { j = JSON.parse(v); } catch (e) { return null; }
         // lotse.pruefung: zwei Ebenen tiefer (Zeilen mit Herkunft aus dem Check) und längere Texte (Stand des Checks als Vergleichswert)
-        if (!tiefOk(j, k === 'lotse.pruefung' ? -2 : 0, k === 'lotse.schreiben' ? 20000 : k === 'lotse.pruefung' ? 50000 : 5000)) return null;
+        if (!tiefOk(j, k === 'lotse.pruefung' || k === 'lotse.akte' ? -2 : 0, k === 'lotse.schreiben' ? 20000 : k === 'lotse.pruefung' ? 50000 : 5000)) return null;
         if (!FELD_OK[k](j)) return null; // je Feld die bekannte Form (Haushalt, Haken, „Ich ziehe aus“, Schulden prüft zusätzlich das jeweilige Modul beim Laden)
         d[k] = v; n++;
       }
@@ -453,6 +455,7 @@ var Weitergabe = (function () {
     var out = [];
     TEIL_IDS.forEach(function (id) {
       if (id === 'p') { var st = jsonOder(daten['lotse.state']); if (st && !pLeer(st.p)) out.push({ id: 'p', ok: true }); return; }
+      if (id === 'aufenthalt') { if (!out.some(function (x) { return x.id === 'akte' && x.ok; })) return; var ak = jsonOder(daten['lotse.akte']); if (AZ.hatAufenthalt(ak)) out.push({ id: id, ok: true }); return; } // zweiter Haken zu „Angaben für Anträge“
       var k = 'lotse.' + id, v = daten[k];
       if (typeof v !== 'string' || !v || v === '{}' || v === 'null') return;
       var j = jsonOder(v);
@@ -462,11 +465,13 @@ var Weitergabe = (function () {
       // Werden immer gespeichert, auch leer: nur echte Angaben zählen (sonst stünde „Pfändungsschutz“ bei jedem Vorgang)
       if (id === 'pfaendung' && !(j && (j.art || j.netto))) return;
       if (id === 'einfach' && !(j && istObj(j.es) && Object.keys(j.es).some(function (n) { var x = j.es[n]; return x !== '' && x != null && x !== false && !(istObj(x) && !Object.keys(x).length); }))) return;
+      if (id === 'akte') { if (!AZ.voll(j)) return; v = akteAuszug(v, true); }
       if (id === 'state' && !stateBefuellt(j)) return;
       if (id === 'pruefung') { v = pruefungAuszug(v); if (!v) return; }
       var probe = {}; probe[k] = id === 'state' ? ohneP(v) : v;
       var x = { id: id, ok: !!pruefen({ s: 1, typ: 'vorgang', daten: probe }) };
       if (id === 'fristliste' || id === 'schreiben') x.n = j.e.length;
+      if (id === 'akte') x.themen = AZ.themen(j);
       out.push(x);
     });
     return out;
@@ -497,7 +502,10 @@ var Weitergabe = (function () {
   }
   // Ist der Teil gewählt? Eingaben aus „Brief prüfen“ nur, wenn der Haken ausdrücklich gesetzt ist (Datensparsamkeit: Aktenzeichen, Gutachten);
   // alle anderen Teile sind vorgewählt
-  function teilAn(id, wahl) { return id === 'pruefung' ? !!wahl && wahl.pruefung === true : !wahl || wahl[id] !== false; }
+  // „Angaben für Anträge“ und Aufenthalt ebenso: nie vorgewählt
+  function teilAn(id, wahl) { return /^(pruefung|akte|aufenthalt)$/.test(id) ? !!wahl && wahl[id] === true : !wahl || wahl[id] !== false; }
+  // Text der Akte → Auszug als Text; null: nicht lesbar
+  function akteAuszug(v, mitAufenthalt) { var j = jsonOder(v); return istObj(j) && Array.isArray(j.personen) ? JSON.stringify(AZ.auszug(j, mitAufenthalt)) : null; }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
   // Weitergabe an ältere Fassungen (Nachprüfung Fable PR #377, Entscheidung „sicherer Weg“): Fristen mit den neuen Arten (Einspruch, Klage gegen die
@@ -536,11 +544,12 @@ var Weitergabe = (function () {
     var prAb = pAb || alle.some(function (x) { return x.id === 'state' && !(x.ok && an('state')); });
     // Widersprüche enthalten Absender (Name, Anschrift) und Aktenzeichen: ist „Name und Anschrift“ abgewählt, gehen sie nie mit (Prüfer-Fund 13.12.2026;
     // die Haken in src/klient.js wählen sie dann sichtbar mit ab). Test [wg-p-schreiben].
-    var teile = alle.filter(function (x) { return x.ok && an(x.id) && !(pAb && x.id === 'schreiben') && !(prAb && x.id === 'pruefung'); }).map(function (x) { return x.id; });
+    var teile = alle.filter(function (x) { return x.ok && an(x.id) && !(pAb && x.id === 'schreiben') && !(prAb && x.id === 'pruefung') && !(pAb && x.id === 'akte'); }).map(function (x) { return x.id; });
     var d = {}, n = 0;
     teile.forEach(function (id) {
-      if (id === 'p') return;
+      if (id === 'p' || id === 'aufenthalt') return;
       var k = 'lotse.' + id, v = daten[k];
+      if (id === 'akte') v = akteAuszug(v, an('aufenthalt')); // enthält Namen und Geburtsdaten: ohne „Name und Anschrift“ geht sie nicht mit (pAb oben)
       if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
       if (id === 'fristliste') v = fristenRueckfall(v);
       if (id === 'pruefung') v = pruefungAuszug(v, alle.some(function (x) { return x.id === 'pflegecheck'; }) && !an('pflegecheck'));
@@ -745,6 +754,8 @@ var Weitergabe = (function () {
     if (p) { p.setAttribute('data-t', be ? 'kw.imp.t.rs' : 'kw.imp.t'); p.textContent = tt(p.getAttribute('data-t')); }
   }
   // Hinweis „Einige Angaben waren so nicht möglich …“ mit den Bereichen zum Prüfen (Namen wie in der Übersicht des Checks)
+  // „Mindestens eine Angabe wurde weggelassen“: nie welche. v = JSON-Text der Akte
+  function wegHinweis(b, v, id) { var j = jsonOder(v); if (!j || !j.weggelassen) return; var w = el('p', 'small kw-imp-weg', tt('kw.imp.weggelassen')); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w); }
   function gekapptHinweis(b, teile, id) {
     if (!teile.length) return;
     var w = el('p', 'warn', tt('kw.imp.gekappt', { teile: teile.map(function (x) { return tt('sf.b.' + x); }).join(', ') })); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w);
@@ -757,6 +768,7 @@ var Weitergabe = (function () {
     // Von Ratsuchenden (2-W1): Sprache, in der ausgefüllt wurde (nur Hinweis), und Stellen mit Text in anderer Schrift – nie der Text selbst
     if (o.typ === 'vorgang') fremdHinweis(b, o, fremdStellen(o), 'kwImpFremd');
     if (o.typ === 'vorgang' && o.daten['lotse.state']) gekapptHinweis(b, stateTextKappen(o.daten['lotse.state']).teile, 'kwImpGekappt');
+    if (o.typ === 'vorgang') wegHinweis(b, o.daten['lotse.akte'], 'kwImpWeg');
     // Alte Datei ohne Verschlüsselung (vor dem Weitergabe-Code): Inhalt war unterwegs lesbar und könnte verändert sein. Warnung vor dem
     // Übernehmen (Vertriebsreife-Prüfung 12.12.2026, Fund 5). Übernommen werden trotzdem nur geprüfte Datenfelder (pruefen).
     if (code && geheimArt(code) === null) { var wn = el('p', 'warn kw-offen', tt('kw.imp.offen')); wn.id = 'kwImpOffen'; wn.setAttribute('role', 'note'); b.appendChild(wn); }
@@ -801,6 +813,7 @@ var Weitergabe = (function () {
     if (o.typ === 'vorgang') {
       FELDER.forEach(function (k) { if (w[k] && o.daten[k]) d[k] = k === 'lotse.fristliste' ? ui.fristen(fristenOhneRichtung(JSON.parse(o.daten[k]))) : o.daten[k]; });
       if (d['lotse.pruefung']) d['lotse.pruefung'] = o.daten['lotse.state'] && !w['lotse.state'] ? null : pruefungAuszug(d['lotse.pruefung'], !!o.daten['lotse.pflegecheck'] && !w['lotse.pflegecheck']);
+      if (d['lotse.akte']) d['lotse.akte'] = akteAuszug(d['lotse.akte'], true); // Nummern auch beim Empfang nie übernehmen
       if (d['lotse.state']) { var kp = stateTextKappen(d['lotse.state']); d['lotse.state'] = kp.v; gekappt = kp.teile; }
     } else {
       var ab = o.blatt.abschnitte.filter(function (a, i) { return w['a' + i]; });
@@ -817,7 +830,7 @@ var Weitergabe = (function () {
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
     var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: (ui.nameVon && ui.nameVon(id)) || name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
-    gekapptHinweis(b, gekappt, 'kwImpOkGekappt');
+    gekapptHinweis(b, gekappt, 'kwImpOkGekappt'); wegHinweis(b, d['lotse.akte'], 'kwImpOkWeg');
     if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
     b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); }));
     code = null; inhalt = null; meldung('');

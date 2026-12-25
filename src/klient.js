@@ -231,7 +231,6 @@ var Klient = (function () {
       cb.addEventListener('change', function () { wahlObj[x.id] = cb.checked; pKoppeln(x.id); neu(); });
       lab.appendChild(cb); lab.appendChild(el('span', null, teilText(x))); f.appendChild(lab);
     });
-    var nm = window.AntragswegApp ? AntragswegApp.nichtMit() : ''; if (nm) f.appendChild(el('p', 'small kw-ohne-antrag', nm)); // Antrag ausfüllen lassen geht nie mit
     // Widersprüche enthalten Name, Anschrift und Aktenzeichen: „Name und Anschrift“ ab → „Widersprüche“ sichtbar mit ab (Hinweis am Haken);
     // „Widersprüche“ wieder an → „Name und Anschrift“ wieder an (Prüfer-Fund 13.12.2026, beide Richtungen; Test [wg-p-schreiben])
     var cbP = f.querySelector('[data-teil="p"]'), cbS = f.querySelector('[data-teil="schreiben"]'), hp = null;
@@ -246,7 +245,24 @@ var Klient = (function () {
       var hq = el('p', 'small kw-teil-pq', t('kw.teil.pruefungT')); hq.id = idVor + 'PQ';
       cbQ.parentNode.insertAdjacentElement('afterend', hq); cbQ.setAttribute('aria-describedby', hq.id);
     }
+    // „Angaben für Anträge“ (Akte): nie vorgewählt; darunter, was drin ist. Aufenthalt nur mit zweitem Haken und nur zusammen mit dem ersten. Steht der
+    // Aufenthalt auch im Check oder in „Meine Anträge“, sagt das ein eigener Satz: Der zweite Haken schützt diese Teile nicht. Test [wg-akte]
+    var cbA = f.querySelector('[data-teil="akte"]'), cbW = f.querySelector('[data-teil="aufenthalt"]');
+    if (cbA) {
+      var ax = teile.filter(function (x) { return x.id === 'akte'; })[0], ha = el('p', 'small kw-teil-akte', t('kw.teil.akteT') + ' ' + t('kw.teil.akteThemen', { themen: ax.themen.map(function (y) { return t('kw.th.' + y.id, { n: String(y.n || '') }); }).join(', ') })); ha.id = idVor + 'AK';
+      cbA.parentNode.insertAdjacentElement('afterend', ha); cbA.setAttribute('aria-describedby', ha.id);
+    }
+    if (cbW) {
+      cbW.parentNode.classList.add('kw-teil-unter'); var hw = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltT')); hw.id = idVor + 'AW'; cbW.parentNode.insertAdjacentElement('afterend', hw); cbW.setAttribute('aria-describedby', hw.id);
+      if (W().aufenthaltImCheck(daten)) { var hc = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltCheck')); hc.id = idVor + 'AC'; hw.insertAdjacentElement('afterend', hc); }
+    }
     function pKoppeln(id) {
+      if (cbA) {
+        if (id === 'p' && cbP && !cbP.checked) { cbA.checked = false; wahlObj.akte = false; }
+        if (id === 'akte' && cbA.checked && cbP && !cbP.checked) { cbP.checked = true; wahlObj.p = true; pKoppeln('p'); }
+        if (cbW && id === 'aufenthalt' && cbW.checked && !cbA.checked) { cbA.checked = true; wahlObj.akte = true; pKoppeln('akte'); }
+        if (cbW && !cbA.checked) { cbW.checked = false; wahlObj.aufenthalt = false; }
+      }
       if (cbQ && (id === 'p' || id === 'state') && ((cbP && !cbP.checked) || (cbC && !cbC.checked))) { cbQ.checked = false; wahlObj.pruefung = false; }
       if (cbQ && id === 'pruefung' && cbQ.checked) { if (cbP) { cbP.checked = true; wahlObj.p = true; } if (cbC) { cbC.checked = true; wahlObj.state = true; } }
       if (!cbP || !cbS) return;
