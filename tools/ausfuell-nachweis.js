@@ -178,6 +178,20 @@ function bericht(L, erg, datum) {
   rot.forEach((e) => { z.push('', '### ' + e.id + ' ' + (e.fassung || '')); e.fehler.forEach((t) => z.push('- ' + zelle(t))); });
   z.push('', '„ungeklärt“: Das Feld bleibt leer, und es ist noch keinem Punkt der Liste „selbst eintragen“ zugeordnet. „kann SoLo, kam nicht vor“: zugeordnet, aber kein erfundener Haushalt brauchte es.'); return z.join('\n') + '\n';
 }
+// ---------------------------------------------------------------- Anträge ohne amtlichen Vordruck: Blatt zum Abschreiben, Brief, Online-Antrag
+// l: H.blaetter(); → { id, haushalte, zeilen, briefe, fehler }
+function pruefeBlatt(name, l) {
+  const e = { id: name, haushalte: l.length, zeilen: 0, briefe: 0, fehler: [] }, melde = (n, t) => { if (e.fehler.length < 20 && !e.fehler.some((x) => x.endsWith(t))) e.fehler.push('Haushalt ' + n + ': ' + t); }, kaputt = /undefined|null|NaN|\[object/;
+  l.forEach((f) => {
+    const z = f.zeilen, b = f.briefe, text = z.map((x) => x.wert).concat(...b.map((x) => [].concat(x.absender, x.absaetze))).join(' '); e.zeilen += z.length; e.briefe += b.length;
+    if (!z.length && !b.length && !f.online) melde(f.name, 'weder Blatt noch Brief noch Online-Antrag');
+    z.forEach((x) => { if (!String(x.name || '').trim() || kaputt.test(x.name + ' ' + x.wert)) melde(f.name, 'Zeile kaputt: ' + kurz(x.name + ': ' + x.wert)); if (x.fehlt) melde(f.name, 'Angabe fehlt, obwohl alle Fragen beantwortet sind: ' + kurz(x.name)); if (!x.fehlt && !x.offen && !String(x.wert || '').trim()) melde(f.name, 'Zeile ohne Wert und ohne Hinweis: ' + kurz(x.name)); if (UNTERSCHRIFT.test(x.name) && x.wert) melde(f.name, 'Unterschrift ausgefüllt'); });
+    b.forEach((x) => { if (!x.betreff || !(x.absaetze || []).length || !(x.absender || []).join('').trim() || !(x.empfaenger || []).join('').trim() || kaputt.test([].concat(x.betreff, x.absender, x.empfaenger, x.absaetze).join(' '))) melde(f.name, 'Brief unvollständig: ' + kurz(x.betreff)); });
+    if ((z.length || b.length) && !f.a.personen.some((p) => p.nach && text.includes(p.nach))) melde(f.name, 'kein Name aus dem Haushalt auf dem Blatt'); f.hand.filter((h) => !h[1] || kaputt.test(h[1])).forEach((h) => melde(f.name, '„selbst eintragen“ ohne Text: ' + h[0]));
+  });
+  if (l.length < 2) e.fehler.push('weniger als zwei Haushalte'); return e;
+}
+function blattBericht(l) { return ['', '### Anträge ohne amtlichen Vordruck (Blatt zum Abschreiben, Brief)', '', '| Antrag | Haushalte | Zeilen je Blatt | Briefe | Ergebnis |', '|---|---|---|---|---|'].concat(l.map((e) => '| ' + [e.id, e.haushalte, e.haushalte ? Math.round(e.zeilen / e.haushalte) : 0, e.briefe, e.fehler.length ? '🔴 ' + e.fehler.length : '✅'].join(' | ') + ' |'), l.filter((e) => e.fehler.length).flatMap((e) => ['', '#### ' + e.id].concat(e.fehler.map((t) => '- ' + zelle(t))))).join('\n') + '\n'; }
 // Alle Ziele: jeder Vordruck der Liste und weitere amtliche Adressen; jede Fassung, die nirgends vorkommt, steht als „nicht geprüft“ da
 function zieleListe(L) { return L.vordrucke.map((v) => ({ id: v.id, v, url: v.url })).concat(Object.entries(L.seiten.weitere || {}).map(([fa, [id, url]]) => ({ id: id + ' (' + fa + ')', v: L.vordrucke.find((x) => x.id === id), url, fassung: fa }))); }
 
@@ -197,8 +211,9 @@ async function main(a) {
     delete e.leer; erg.push(e); console.log(x.id + ' ' + e.fassung + ': ' + e.haushalte + ' Haushalte, ' + e.gesamt + ' Felder, ausgefüllt ' + e.gefuellt + ', selbst ' + e.selbst + ', Grund ' + e.grund + ', nie ' + (e.nie || []).length + ', ungeklärt ' + (e.ungeklaert || []).length + (e.fehler.length ? ', FEHLER ' + e.fehler.length : '')); e.fehler.forEach((t) => console.log('   ' + t));
   }
   if (a.includes('--stand-neu')) fs.writeFileSync(STAND, '{\n' + Object.keys(stand).sort().map((k) => JSON.stringify(k) + ': ' + JSON.stringify(stand[k])).join(',\n') + '\n}\n');
-  const t = bericht(L, erg, new Date().toISOString().slice(0, 10).split('-').reverse().join('.')), schlecht = erg.some((e) => e.fehler && e.fehler.length); if (wert('--bericht')) { fs.writeFileSync(wert('--bericht'), t); fs.writeFileSync(wert('--bericht') + '.status', schlecht ? 'befund' : 'ok'); } else if (nur.length !== 1) console.log('\n' + t);
+  const bl = nur.length || (teil && teil[1] !== '1') ? [] : H.blattTabellen().map((n) => pruefeBlatt(n, H.blaetter(n))); bl.forEach((e) => { console.log('Blatt ' + e.id + ': ' + e.haushalte + ' Haushalte, ' + e.zeilen + ' Zeilen, ' + e.briefe + ' Briefe' + (e.fehler.length ? ', FEHLER' : '')); e.fehler.forEach((x) => console.log('   ' + x)); });
+  const t = bericht(L, erg, new Date().toISOString().slice(0, 10).split('-').reverse().join('.')) + (bl.length ? blattBericht(bl) : ''), schlecht = erg.concat(bl).some((e) => e.fehler && e.fehler.length); if (wert('--bericht')) { fs.writeFileSync(wert('--bericht'), t); fs.writeFileSync(wert('--bericht') + '.status', schlecht ? 'befund' : 'ok'); } else if (nur.length !== 1) console.log('\n' + t);
   if (erg.filter((e) => e.nicht).length > erg.length / 2) { console.log('Mehr als die Hälfte war nicht prüfbar.'); return 1; } return schlecht ? 1 : 0;
 }
-module.exports = { koennen, einteilen, zuordnung, einer, vergleiche, standVon, bericht, zieleListe, GRUND, werkzeug, felder, woerter, neben, ziele, trifft, sinn, bekannt, pruefe, sichtbar, SINN, STAND, REGELN, kurz };
+module.exports = { pruefeBlatt, koennen, einteilen, zuordnung, einer, vergleiche, standVon, bericht, zieleListe, GRUND, werkzeug, felder, woerter, neben, ziele, trifft, sinn, bekannt, pruefe, sichtbar, SINN, STAND, REGELN, kurz };
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e); process.exit(2); });

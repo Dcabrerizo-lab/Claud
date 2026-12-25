@@ -14,5 +14,8 @@
   "erg.next.h": "Sonraki adım",
   "erg.next.fehlt": "Henüz eksik: {liste}. Bu bilgilerle SoLo yardımları daha doğru değerlendirir.",
   "erg.next.antrag": "İlk adım: {was} başvurusu.",
-  "erg.weg.h": "Ya – ya da: {a} veya {b}"
+  "erg.weg.h": "Ya – ya da: {a} veya {b}",
+  "rfk.mit": "Karar yazısıyla (Bescheid) yayın ücretinden (Rundfunkbeitrag) muafiyet de mümkündür.",
+  "rfk.knapp": "Karar yazısıyla (Bescheid) yayın ücretinden (Rundfunkbeitrag) muafiyet de mümkündür. Çok az farkla verilen bir ret kararından sonra da mümkün olabilir.",
+  "rfk.knopf": "Muafiyet başvurusu"
 }

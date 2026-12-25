@@ -160,7 +160,9 @@ var KinderzuschlagAntrag = (function () {
       if (s === 'zeitweise' && !txt(o.anwesend)) dazu('anwesend', 'kizKinder', x.i);
       if (s === 'beantragen') {
         var eigen = /^(leiblich|adoptiv)$/, da = verh(p, 'zuMir') && (!p2 || verh(p, 'zuPartner'));
-        if (/^(verheiratet|eingetragen|getrennt)$/.test(p.familienstand) || hat(p, 'lage', LAGE, 'K', 'verheiratet', tag) || (da && !eigen.test(verh(p, 'zuMir')) && !(p2 && eigen.test(verh(p, 'zuPartner'))))) dazu('status', 'kizKinder', x.i, 'widerspruch'); // Punkt 4: unverheiratet, eigenes Kind
+        if (/^(verheiratet|eingetragen|getrennt)$/.test(p.familienstand) || hat(p, 'lage', LAGE, 'K', 'verheiratet', tag)) dazu('status', 'kizKinder', x.i, 'widerspruch'); // Punkt 4: unverheiratet
+        // Kein leibliches oder adoptiertes Kind von einem von euch: nur ein Hinweis, der nie aufhält (§ 6a Abs. 1 BKGG schließt Pflege- und Enkelkinder nicht ausdrücklich aus)
+        else if (da && !eigen.test(verh(p, 'zuMir')) && !(p2 && eigen.test(verh(p, 'zuPartner')))) aus.push({ id: 'status', seite: 'kizKinder', person: x.i, grund: 'hinweis', weiter: true });
         if (p2 && ['ich', 'partner'].indexOf(o.kgAn) < 0) dazu('kgAn', 'kizKinder', x.i);
         if (!jn(o.staendig)) dazu('staendig', 'kizKinder', x.i); else if (o.staendig === 'nein' && !txt(o.abwesend)) dazu('abwesend', 'kizKinder', x.i);
       }

@@ -8,7 +8,7 @@ const A = src('akte.js'), P = src('pdf-ausfuellen.js'), AN = src('akte-anlagen.j
 const { zufall, antwort } = require(path.join(ROOT, 'test', 'fragen-lauf.js'));
 global.Akte = A; global.Gleich = src('gleich.js'); // wie in der App: beide sind da (spart das ständige Nachladen)
 const TAG = '2026-12-25', VERSUCHE = 40, MEHR = 8;
-const TABELLE = { KG: 'kindergeld', KIZ: 'kinderzuschlag', EG: 'elterngeld', BAF: 'bafoeg', WG: 'wohngeld', WBS: 'wbs', UVG: 'unterhaltsvorschuss', BUT: 'bildung', SGB12: 'sozialhilfe', SB: 'ausweis' };
+const TABELLE = { KG: 'kindergeld', KIZ: 'kinderzuschlag', EG: 'elterngeld', BAF: 'bafoeg', WG: 'wohngeld', WBS: 'wbs', UVG: 'unterhaltsvorschuss', BUT: 'bildung', SGB12: 'sozialhilfe', SB: 'ausweis', WBA: 'weiterbewilligung', ANL: 'anlagen' };
 const LAND = { UVG: 'NI', BUT: 'BW', 'SGB12-H': 'NI', 'SGB12-SR': 'BY' };
 const kopie = (o) => JSON.parse(JSON.stringify(o)), zwei = (n) => String(n).padStart(2, '0');
 
@@ -62,6 +62,7 @@ const T0 = {};
 function weg(g) { if (!T0[g]) { const T = src('fragen/' + TABELLE[g] + '.js'); T0[g] = { T: V.tabelle(T), N: V.fuer(T) }; } return T0[g]; }
 function handText(T, kuerzel, k) { const H = Object.assign({}, G.hand, T.hand), v = kuerzel.indexOf(':') < 0 ? '' : kuerzel.slice(0, kuerzel.indexOf(':') + 1), t = H[kuerzel] || (v && H[v]); try { return typeof t === 'function' ? t(kuerzel.slice(v.length), k) : t || ''; } catch (_) { return ''; } }
 
+const SCHL = (q) => q.k || q.feld + (typeof q.ja === 'boolean' ? (q.ja ? '=ja' : '=nein') : '');
 // Ein Haushalt für einen Vordruck → { name, a, liste, hand(erg) → [[Kürzel, Text]], fuellen(w, bytes) } oder null
 function fall(k, g, art, start) {
   const { T, N } = weg(g), z = zufall(start * 7919 + (art === 'voll' ? 13 : 0)), a = A.kennungen(HAUSHALT[art]()), land = LAND[k] || LAND[g] || k.replace(/^[^-]+-/, '').slice(0, 2);
@@ -72,7 +73,7 @@ function fall(k, g, art, start) {
   if (g === 'SB' && z() < 0.9) a.personen[z() < 0.7 ? 0 : a.personen.length > 2 ? 2 : 1].sb = { antrag: 'ja' };
   e.privat = privat(a); if (!beantworte(T, N, e, z)) return null; if (T.freiwillig) { freiwillig(T, e, z); if (!beantworte(T, N, e, z)) return null; }
   e.privat = privat(a); const x = N.formulare(e).filter((y) => y.vordruck === k); if (!x.length) return null;
-  return x.map((y) => ({ name: art + ' ' + start + (x.length > 1 ? '/' + ((y.f || {}).person || 0) : ''), a, privat: e.privat, liste: N.eintraege(e, y), schluessel: (q) => q.k,
+  return x.map((y) => ({ name: art + ' ' + start + (x.length > 1 ? '/' + ((y.f || {}).person || 0) : ''), a, privat: e.privat, liste: N.eintraege(e, y), schluessel: SCHL,
     hand: (erg) => N.vonHand(e, y, erg).map((h) => [h, handText(T, h, { a, privat: e.privat, tag: TAG, land: e.land, i: null, p: null, x: {}, name: '', namen: (j) => (a.personen[j] || {}).vor || '' })]), fuellen: (w, b) => N.fuellen(w, b, N.eintraege(e, y), y) }));
 }
 
@@ -83,7 +84,7 @@ function jobcenter(v) {
     const pr = privat(a), anlage = !AW.EIN || /^(WBA|UH3|VE|HG|UH1|SV)$/.test(v), l = (anlage ? AN.formulare(a, tag).concat(AN.formulareWba(a, tag)) : A.formulare(a, tag)).filter((x) => x.vordruck === v).filter((x, i, m) => m.findIndex((y) => (y.person || 0) === (x.person || 0)) === i);
     l.forEach((x) => {
       const i = x.person || 0, liste = anlage ? AN.eintraege(a, v, i, tag) : A.eintraege(a, v, i, tag).concat(A.privatEintraege(a, pr, v, i, tag)); if (!liste.length) return;
-      bau.push({ name: name + (i ? '/' + i : ''), a, privat: pr, liste, schluessel: (q) => q.feld + (typeof q.ja === 'boolean' ? (q.ja ? '=ja' : '=nein') : ''),
+      bau.push({ name: name + (i ? '/' + i : ''), a, privat: pr, liste, schluessel: SCHL,
         hand: (erg) => (anlage ? AN.vonHand(a, v, i, tag, erg) : A.vonHand(a, v, i, tag, pr)).map((h) => [h, anlage ? AN.HAND[h] || AW.HAND[h] || (h.indexOf(':') > 0 ? h.slice(h.indexOf(':') + 1) : '') : AW.HAND[h] || (AW.FRAGE[h.slice(3)] || [''])[0]]),
         fuellen: (w, b) => (anlage ? AN.fuellen(P, w.L, b, v, liste, w.schrift || {}) : P.fuellen(w.L, b, P.FASSUNGEN.find((f) => f.vordruck === v).id, liste, w.schrift || {}).then((y) => ({ bytes: y, zuLang: [], ohneFeld: [] }))) });
     });
@@ -93,7 +94,12 @@ function jobcenter(v) {
 
 // Haushalte für einen Vordruck: [einfach, voll …]; danach so viele volle, wie neue Felder dazukommen
 function faelle(id, versuche) {
-  const g = id.startsWith('ggeld-') ? 'ggeld' : Object.keys(TABELLE).filter((x) => id.startsWith(x)).sort((x, y) => y.length - x.length)[0]; if (g === 'ggeld') return auswahl(jobcenter(id.slice(6)));
+  const g = id.startsWith('ggeld-') ? 'ggeld' : Object.keys(TABELLE).filter((x) => id.startsWith(x)).sort((x, y) => y.length - x.length)[0]; 
+  if (g === 'ggeld') { // feste Haushalte; dazu die Fragen-Tabellen „Weiterbewilligung“ und „Weitere Anlagen“ wie in der App
+    const v = id.slice(6), t = /^(WBA|VM)$/.test(v) ? 'WBA' : /^(UH3|UH1|VE|HG|SV)$/.test(v) ? 'ANL' : '', l = jobcenter(v);
+    if (t) for (let s = 1; s <= Math.min(versuche || VERSUCHE, 25); s++) for (const art of ['einfach', 'voll']) { const f = fall(v, t, art, s); if (f) l.push(...f.filter((x) => x.liste.length)); }
+    return auswahl(l);
+  }
   const k = /^UVG/.test(id) ? 'UVG' : id, alle = [];
   for (let s = 1; s <= (versuche || VERSUCHE); s++) for (const art of ['einfach', 'voll']) { const f = fall(k, g, art, s); if (f) alle.push(...f.filter((x) => x.liste.length)); }
   return auswahl(alle);
@@ -105,5 +111,17 @@ function auswahl(alle) {
   while (aus.length < MEHR + 2) { const f = beste(alle); if (!f || !neu(f)) break; nimm(f); }
   aus.hand = hand; return aus;
 }
-module.exports = { faelle, fall, kopie, TAG, HAUSHALT, privat };
+// ---------- Anträge ohne amtlichen Vordruck: Blatt zum Abschreiben oder Brief ----------
+// Alle Fragen-Tabellen, die kein Vordruck-Kürzel haben (aus dem Ordner src/fragen, keine Handliste)
+function blattTabellen() { return require('fs').readdirSync(path.join(ROOT, 'src', 'fragen')).map((n) => n.replace(/\.js$/, '')).filter((n) => !/^(gemeinsam|verzeichnis|jobcenter)$/.test(n) && !Object.values(TABELLE).includes(n)); }
+function blaetter(name, wieviele) {
+  const T = V.tabelle(src('fragen/' + name + '.js')), N = V.fuer(src('fragen/' + name + '.js')), aus = [];
+  for (let s = 1; s <= (wieviele || 12); s++) for (const art of ['einfach', 'voll']) {
+    const a = A.kennungen(HAUSHALT[art]()), z = zufall(s * 104729 + (art === 'voll' ? 7 : 0)), e = { a, privat: privat(a), tag: TAG, land: 'NI', form: '' };
+    if (!beantworte(T, N, e, z)) continue; e.privat = privat(a); const x = N.formulare(e)[0]; if (!x) continue; // dieser Haushalt braucht den Antrag nicht
+    aus.push({ name: art + ' ' + s, a, zeilen: N.blatt(e) || [], briefe: N.schreiben(e) || [], online: N.online(e), hand: N.vonHand(e, x).map((h) => [h, handText(T, h, { a, privat: e.privat, tag: TAG, land: 'NI', i: null, p: null, x: {}, name: '', namen: (j) => (a.personen[j] || {}).vor || '' })]) });
+  }
+  return aus;
+}
+module.exports = { blattTabellen, blaetter, faelle, fall, kopie, TAG, HAUSHALT, privat };
 if (require.main === module) { const L = require('./vordruck-waechter.js').liste(); (process.argv.slice(2).length ? process.argv.slice(2) : L.vordrucke.map((v) => v.id)).forEach((id) => { const t = Date.now(), f = faelle(id); console.log(id, f.map((x) => x.name + ':' + x.liste.length).join(' '), new Set(f.flatMap((x) => x.liste.map(x.schluessel))).size, (Date.now() - t) + ' ms'); }); }

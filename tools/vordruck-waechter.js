@@ -44,6 +44,7 @@ function liste() {
   for (const x of alle.filter((y) => y.bogen)) dazu('ggeld-' + x.f.vordruck, 'ggeld', x.f.name, x.f.url || (Q[x.f.q] || {}).url || '', [x]);
   const D = dateien();
   for (const k of Object.keys(D)) {
+    if (alle.some((y) => y.bogen && y.f.vordruck === k)) continue; // Jobcenter: steht schon oben, mit derselben Adresse
     const [name, wozu] = D[k][0], orte = D[k].slice(1).filter((x, i, l) => l.findIndex((y) => y.url === x.url) === i);
     for (const o of orte) dazu(orte.length > 1 ? k + '-' + (o.kreis || o.land || ['BUND'])[0] : k, gruppe(k), name + (o.nurFuer || wozu ? ' (' + (o.nurFuer || wozu) + ')' : ''), o.url, passend(k, alle), o.seite);
   }
