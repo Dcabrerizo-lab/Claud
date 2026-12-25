@@ -111,6 +111,35 @@ var FragenWohngeld = (function () {
   ['wohngeldVor12', 'andereWohnung', 'zweitwohnsitz', 'mitgliedAndereWohnung', 'verstorben', 'aufgefordert'].forEach(function (id) { fragen[id] = SELTEN; });
   TEILE.forEach(function (y) { fragen['enthalten:' + y[0]] = enthalten; });
 
+  // ---------- „Stimmt das noch?“: alles, was nur im Monat der Bestätigung gilt, mit Beträgen. Je Zeile: [Name, Wert, Kürzel zum Ändern, Person] ----------
+  function euro(v) { var m = /^(\d[\d.]*)(,(\d{1,2}))?(\s?€)?$/.exec(txt(v)); return m ? m[1].replace(/\./g, '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + ((m[3] || '') + '00').slice(0, 2) + ' Euro' : txt(v) || 'Betrag fehlt'; }
+  var ERWERB = { an: 'Angestellt', be: 'Verbeamtet', se: 'Selbständig', az: 'Ausbildung oder Studium', re: 'Rente oder Pension', al: 'Arbeitslos', so: 'Nicht erwerbstätig' }, ZEIT = { monat: 'im Monat', woche: 'in der Woche', tag: 'am Tag', jahr: 'im Jahr', einmal: 'einmalig' };
+  function zeigt(k) {
+    var z = [], o = wg(k), heim = !by(k) && o.ichBin === 'heim', t = function (n, v, id, i) { if (txt(v)) z.push(i == null ? [n, txt(v), id] : [n, txt(v), id, i]); };
+    [{ p: (k.a.personen || [])[0] || {}, i: 0 }].concat(M().mitglieder(k.a)).forEach(function (x) {
+      var p = x.p, n = x.i ? k.namen(x.i) : 'Du'; if (p.erwerb || p.arbeit) t(n + ': Beschäftigung', ERWERB[M().erwerb(p, k.tag, by(k) ? 'BY' : '')], 'erwerb', x.i);
+      if (ein(p).length) ein(p).forEach(function (y) { t(n + ': ' + (txt(y.art) || 'Einnahme'), euro(y.betrag) + ' ' + (ZEIT[y.turnus] || ''), 'brutto', x.i); }); else if (p.bruttoKeine === true) t(n + ': Einnahmen', 'Keine', 'brutto', x.i);
+    });
+    if (!heim) {
+      if (txt(o.gesamtmiete)) t('Miete insgesamt', euro(o.gesamtmiete) + ' im Monat', 'gesamtmiete');
+      TEILE.forEach(function (y) { var e = (o.enthalten || {})[y[0]] || {}; t('In der Miete enthalten: ' + y[1], e.da === 'nein' ? 'Nein' : e.da !== 'ja' ? '' : e.ohne === true ? 'Ja, ohne eigenen Betrag' : euro(e.betrag) + ' im Monat', 'enthalten:' + y[0]); });
+      if (!by(k)) { var d = (o.enthalten || {}).anDritte || {}; t('Wohnkosten direkt an andere', d.da === 'nein' ? 'Nein' : d.da === 'ja' ? euro(d.betrag) + ' im Monat' : '', 'enthalten:anDritte'); }
+    }
+    M().veraenderlich(k.a, k.tag, k.land).forEach(function (y) {
+      var q = fragen[y.id], w = typeof q.wahl === 'function' ? q.wahl(k) : q.wahl || [['ja', 'Ja'], ['nein', 'Nein']], b = q.art === 'mehr', text = b ? (w.filter(function (x) { return x[0] === y.id; })[0] || [])[1] : typeof q.text === 'function' ? q.text(k) : q.text;
+      t(text, b ? { ja: 'Ja', nein: 'Nein' }[y.wert] : (w.filter(function (x) { return x[0] === y.wert; })[0] || [])[1], y.id);
+    });
+    return z;
+  }
+  // Ändern lässt sich genau das, was gezeigt wird, bei der richtigen Person; ein Bündel nur einmal
+  function aendern(k) {
+    var da = [], bald = M().ART[by(k) ? 'BY' : st(k) ? 'ST' : 'BUND'], g1 = by(k) ? 14 : 12, g2 = by(k) ? 22 : 21;
+    return zeigt(k).map(function (y) { var q = fragen[y[2]] || y[2], i = y[3], nr = bald.haus.concat(bald.aendert).filter(function (x) { return x[0] === y[2]; })[0]; if (da.some(function (x) { return x[0] === q && x[1] === i; })) return null; da.push([q, i]);
+      return Object.assign({ id: y[2], seite: y[2] === 'brutto' ? 'brutto' : y[2] === 'erwerb' ? 'arbeit' : !nr || nr[1] >= g2 ? 'wgMiete' : nr[1] < g1 ? 'wgHaushalt' : 'wgGeld' }, i == null ? {} : { person: i }); }).filter(Boolean);
+  }
+  // Still bestätigen nur, wenn noch gar nichts da ist: Einnahmen aus einem anderen Antrag können alt sein
+  fragen.stand = { art: 'stand', ersteMalStill: function (k) { return !zeigt(k).length; }, text: 'Stimmen diese Angaben zu Geld, Miete und Haushalt noch?', hilfe: 'Sieh dir jeden Betrag an und ändere, was nicht mehr stimmt.', zeigt: zeigt, aendern: aendern, lies: function (k) { return wg(k).stand === k.tag; }, setz: function (k) { M().bestaetige(k.a, k.tag); } };
+
   // Schlüssel des Vordrucks in Worten, für „passt nicht ins Feld“
   var FELD = { nach: 'Familienname', vor: 'Vorname', name: 'Name', gebort: 'Geburtsort', gebgebort: 'Geburtsdatum und Geburtsort', geb: 'Geburtsdatum', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', str: 'Straße', hnr: 'Hausnummer', strnr: 'Straße und Hausnummer', ort: 'Ort', plz: 'Postleitzahl', anschrift: 'Anschrift', neu: 'neue Anschrift',
     jetztStr: 'jetzige Straße', jetztNr: 'jetzige Hausnummer', jetztStrnr: 'jetzige Straße und Hausnummer', jetztOrt: 'jetziger Ort', jetztPlz: 'jetzige Postleitzahl', einzug: 'Tag des Einzugs', fs: 'Familienstand', zu: 'Verhältnis zu dir', er: 'Beschäftigung', flaeche: 'Wohnfläche', miete: 'Miete', iban: 'IBAN' };
@@ -134,8 +163,8 @@ var FragenWohngeld = (function () {
   };
   return {
     antrag: 'wohngeld', name: 'Wohngeld', kurz: 'Ein Zuschuss zur Miete, wenn das Einkommen niedrig ist.', modul: M, laender: null,
-    seiten: { person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Deine Familie', hilfe: '' }, wgWohnung: { titel: 'Deine Wohnung', hilfe: '' }, wgHaushalt: { titel: 'Dein Haushalt', hilfe: 'Zum Haushalt zählen du, dein Partner oder deine Partnerin und die Kinder, die bei dir leben.' }, arbeit: { titel: 'Arbeit und Ausbildung', hilfe: '' }, brutto: { titel: 'Einnahmen', hilfe: '' }, wgGeld: { titel: 'Weitere Fragen zum Geld', hilfe: 'Die Fragen gelten für alle in deinem Haushalt.' }, wgMiete: { titel: 'Deine Miete', hilfe: 'Leg am besten den Mietvertrag bereit.' } },
-    fragen: fragen, hand: hand, gruende: { widerspruch: 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.' }, lauf: function () { }
+    seiten: { person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Deine Familie', hilfe: '' }, wgWohnung: { titel: 'Deine Wohnung', hilfe: '' }, wgHaushalt: { titel: 'Dein Haushalt', hilfe: 'Zum Haushalt zählen du, dein Partner oder deine Partnerin und die Kinder, die bei dir leben.' }, arbeit: { titel: 'Arbeit und Ausbildung', hilfe: '' }, brutto: { titel: 'Einnahmen', hilfe: '' }, wgGeld: { titel: 'Weitere Fragen zum Geld', hilfe: 'Die Fragen gelten für alle in deinem Haushalt.' }, wgMiete: { titel: 'Deine Miete', hilfe: 'Leg am besten den Mietvertrag bereit.' }, wgStart: { titel: 'Stimmt das noch?', hilfe: '' } },
+    fragen: fragen, hand: hand, gruende: { widerspruch: 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.', veraltet: 'Diese Angaben sind aus einem früheren Monat.' }, lauf: function () { }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenWohngeld;

@@ -6752,6 +6752,46 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "bereich": "Bedienung",
+   "herkunft": "Fund 25.12.2026 beim Bau der Fragen-Tabellen",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung",
+   "id": "af-auskommentiert",
+   "pruefung": "Wächter: In src/*antrag*.js, src/akte*.js und src/fragen/*.js steht hinter einem Zeilenkommentar kein weiterer Code (Fehlerart: Regel läuft nie, falsches Kreuz im Antrag); dazu Personenkreis „Kinder“ ohne Kind → Widerspruch und kein Kreuz",
+   "test": [
+    "test/test-auskommentiert.js",
+    "test/test-wbs-antrag.js"
+   ]
+  },
+  {
+   "bereich": "Bedienung",
+   "herkunft": "Fund 25.12.2026 beim Bau der Fragen-Tabellen",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung",
+   "id": "af-wohngeld-stand",
+   "pruefung": "Wohngeldantrag (Bundesmuster, Bayern, Sachsen-Anhalt): Angaben aus einem früheren Kalendermonat nie eingetragen, genau eine Frage „stand“, gespeicherte Angaben bleiben, nach der Bestätigung alles wie zuvor; die Stand-Frage zeigt jede veränderliche Antwort mit Beträgen",
+   "test": [
+    "test/test-wohngeld-antrag.js",
+    "test/test-fragen-wohngeld.js"
+   ]
   }
  ]
 }

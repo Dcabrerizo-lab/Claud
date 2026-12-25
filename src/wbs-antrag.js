@@ -89,7 +89,8 @@ var WbsAntrag = (function () {
   function streit(a, k, tag) {
     var pp = a.personen || [], alt = function (p) { return A().alter(p.geb, tag); }, kinder = pp.filter(function (p) { return p.rolle === 'kind'; }), partner = pp.filter(function (p) { return p.rolle === 'partner'; }), bald = (a.wbs || {}).schwanger === 'ja', jung = kinder.filter(function (p) { var x = alt(p); return x === null || x <= 18; }).length;
     if (/_allein$|^alleinKind$|^alleinErwerb$/.test(k)) return partner.length > 0 || !(kinder.length || bald || andere(a));
-    if (/_kinder3$/.test(k)) return !andere(a) && (k === 'BW_kinder3' ? jung : kinder.length) + (bald ? 2 : 0) < 3; // Zwillinge möglich if (/_kinder$/.test(k)) return !kinder.length && !bald && !andere(a);
+    if (/_kinder3$/.test(k)) return !andere(a) && (k === 'BW_kinder3' ? jung : kinder.length) + (bald ? 2 : 0) < 3; // Zwillinge möglich
+    if (/_kinder$/.test(k)) return !kinder.length && !bald && !andere(a);
     if (k === 'BW_jung') return [pp[0] || {}].concat(partner).some(function (p) { var x = alt(p); return x !== null && x >= 40; }) || !jung;
     if (/_alt$/.test(k)) return !andere(a) && alle(a).every(function (p) { var x = alt(p); return x !== null && x < 60; }); if (/_schwanger$/.test(k)) return (a.wbs || {}).schwanger === 'nein'; return false;
   }
