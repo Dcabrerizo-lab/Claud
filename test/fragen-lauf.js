@@ -120,9 +120,9 @@ function rueckzug(o) {
   const T = o.tabelle, G = o.gemeinsam, N = o.weg, funde = {}, kopie = (x) => JSON.parse(JSON.stringify(x)), frage = (id) => (T.fragen || {})[id] || G.fragen[id]; let geprueft = 0;
   const e = (a) => ({ a, privat: { personen: {} }, tag: o.tag, land: o.land || '', form: o.form || '' }), ord = (a) => { if (T.lauf) T.lauf(a, o.tag, o.land || ''); return a; };
   const druck = (a) => { const x = e(ord(kopie(a))), l = N.formulare(x); return JSON.stringify([l.map((f) => [f.vordruck, f.person, f.vordruck ? N.eintraege(x, f) : 0]), N.schreiben(x), N.blatt(x)]); };
-  const kurz = (x) => JSON.stringify(Object.assign({}, x, { grund: undefined })), offen = (a) => N.fehlende(e(ord(a))).filter((x) => !x.weiter), k = (a, x, z) => Object.assign(kontext({ tag: o.tag, land: () => o.land || '' }, a, z, x), { form: o.form || '', privat: { personen: {} } });
+  const kurz = (x) => JSON.stringify(Object.assign({}, x, { grund: undefined })), offen = (a) => { const l = N.fehlende(e(ord(a))).filter((x) => !x.weiter); return T.buendeln ? T.buendeln(l, a) : l; }, k = (a, x, z) => Object.assign(kontext({ tag: o.tag, land: () => o.land || '' }, a, z, x), { form: o.form || '', privat: { personen: {} } });
   const setz = (a, x, v, z) => { const b = kopie(a), q = frage(x.id); q.setz(k(b, x, z), kopie(v)); return b; }, fehlt = (a, x) => offen(kopie(a)).some((y) => kurz(y) === kurz(x));
-  for (let n = 0; n < (o.n || 4); n++) {
+  for (let n = 0; n < (o.n || 4) || (geprueft < 8 && n < 40); n++) { // so lange, bis wirklich etwas geprüft ist
     const z = zufall((o.start || 1) * 9973 + n), a = o.akte(z), da = []; let fertig = false;
     for (let s = 0; s < 500; s++) { const l = offen(a); if (!l.length) { fertig = true; break; } const x = l[0], q = frage(x.id); if (!q) break; const v = antwort(q, k(a, x, z), z); if (v === undefined) break; q.setz(k(a, x, z), v); const y = JSON.parse(kurz(x)); if (q.art !== 'stand' && !/^(kind|personGewechselt)$/.test(x.id) && !da.some((w) => kurz(w) === kurz(y))) da.push(y); }
     if (!fertig) continue; const voll = kopie(a), nur = (f) => { try { return f(); } catch (x) { return null; } };
@@ -139,6 +139,6 @@ function rueckzug(o) {
       for (const [v, b] of neu) { if (!b || offen(kopie(b)).some((y) => y.grund)) continue; let d0 = null; const bO = offen(kopie(b)).map(kurz); for (const d of noetig) { if (kurz(d) === kurz(g) || bO.indexOf(kurz(d)) >= 0) continue; /* jetzt neu gefragt */ const weg = nur(() => { const qd = frage(d.id), leer = Array.isArray(qd.lies(k(kopie(b), d, z))) ? [] : ''; return offen(setz(b, d, leer, z)).every((y) => bO.indexOf(kurz(y)) >= 0); }); /* fragt SoLo danach etwas anderes, war die Angabe noch nötig */ if (!weg || !nur(() => { const w = frage(d.id).lies(k(kopie(b), d, z)); return w !== undefined && w !== null && /[A-Za-z0-9]/.test(JSON.stringify(typeof w === 'object' ? [].concat(w).map((y) => (y && typeof y === 'object' ? Object.values(y) : y)) : w)); })) continue; /* dort steht nichts mehr */ geprueft++; if (d0 === null) d0 = nur(() => druck(b)); const s = stoert(b, d, d0); if (s !== null) funde[g.id + '=' + JSON.stringify(v) + ' → ' + d.id] = true; } }
     }
   }
-  return { fehler: Object.keys(funde).filter((f) => !(o.erlaubt || []).includes(f)), geprueft };
+  return { fehler: Object.keys(funde).filter((f) => !(o.erlaubt || []).some((x) => (x.test ? x.test(f) : x === f))), geprueft };
 }
 module.exports = { rueckzug, textfunde, lauf, zufall, wortlaut, summeVon, alleTexte, setztKreuz, ehrlich, antwort };
