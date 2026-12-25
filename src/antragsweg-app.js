@@ -6,7 +6,7 @@
 //    Vordrucke in einer bekannten Fassung (PdfAusfuellen.erkennen) werden angenommen, beim Vorgangswechsel werden sie verworfen.
 // ctx (src/app.js): { t, lang, vorgang(), laden(key, cb), schreiben(key, text|null) → false wenn nicht gespeichert, defekt(key, text), check() → { state, person } | null,
 //   lib() → Promise<pdf-lib>, schrift() → Promise<{ schrift, fontkit }>, ausgeben(bytes, name) → Promise, scan (nur App) }
-/* global Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder */
+/* global Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder, AntragSprache, AntragLeseblatt */
 /* global FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad */
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
@@ -139,13 +139,38 @@ var AntragswegApp = (function () {
     if (m && m.parentNode) m.parentNode.insertBefore(sek, m.nextSibling); else app.appendChild(sek);
     return sek;
   }
+  // Sprache des Blatts (src/antrag-sprache.js): gezeichnet wird deutsch, angezeigt in der App-Sprache. Gibt es keine Übersetzung, bleiben die Seiten deutsch mit Hinweis
+  var anzeige = [];
+  function eigeneTexte() { return AntragSprache.eigene([offeneAkte, lesePrivat()]); }
+  function lesePrivat() { var v = null; if (gilt()) ctx.laden(PRIVAT, function (x) { v = x; }); try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  function uebersetzen(kaesten, hinweis) {
+    anzeige.forEach(function (f) { f(); }); anzeige = []; var l = ctx.lang(), b = box; if (l === 'de') return;
+    var los = function (ok) { if (b !== box || l !== ctx.lang()) return; kaesten.forEach(function (k) { k.style.visibility = ''; if (ok) anzeige.push(AntragSprache.anzeigen(k, l, eigeneTexte)); }); if (ok && hinweis) { hinweis.textContent = AntragSprache.uebersetze(l, 'Du liest die Fragen in deiner Sprache. In das amtliche Formular schreibt SoLo alles auf Deutsch.') || ctx.t('ant.nurDe'); } };
+    if (!AntragSprache.da(l)) kaesten.forEach(function (k) { k.style.visibility = 'hidden'; }); AntragSprache.laden(l, los); // kurz unsichtbar statt erst deutsch
+  }
   function geruest() {
     var s = blatt(); s.textContent = '';
     var k = Navigation.kopf(document, ctx.t, { id: 'awClose' }); k.classList.add('no-print'); s.appendChild(k);
-    if (ctx.lang() !== 'de') s.appendChild(el('p', 'small aw-nurde', ctx.t('ant.nurDe')));
-    box = el('div', 'aw'); box.lang = 'de'; box.dir = 'ltr'; s.appendChild(box); // Fragen und Formulare sind deutsch
+    var hin = ctx.lang() !== 'de' ? s.appendChild(el('p', 'small aw-nurde', ctx.t('ant.nurDe'))) : null;
+    box = el('div', 'aw'); box.lang = 'de'; box.dir = 'ltr'; s.appendChild(box); // deutsch gezeichnet, Anzeige: uebersetzen()
     var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; ende.appendChild(knopf('linkbtn', 'Aufhören und später weitermachen', schliessen)); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
+    leseKnopf(ende); uebersetzen([box, ende], hin);
   }
+  // ---------- Lese-Blatt (src/antrag-leseblatt.js): zweisprachig, nur auf dem Schluss-Bildschirm eines Antrags ----------
+  var wache = null;
+  function amSchluss() { return !!antrag && !neben && !holSeite && /^(schluss:.*|paket)$/.test(antrag.modul().seite() || ''); }
+  function leseKnopf(ende) {
+    if (wache) wache.disconnect(); var b = knopf('linkbtn aw-lese-los', 'Lese-Blatt in deiner Sprache', leseblatt), z = function () { b.hidden = !amSchluss(); }; ende.insertBefore(b, ende.firstChild); z();
+    if (typeof MutationObserver === 'undefined') return; wache = new MutationObserver(z); wache.observe(box, { childList: true });
+  }
+  function leseblatt() {
+    if (!amSchluss()) return; var m = antrag.modul(), T = antrag.fragen ? antrag.tabelle() : null, sprachen = Object.keys(I18N).filter(function (l) { return l !== 'de'; }).map(function (l) { return [l, I18N[l]['meta.name'] || l]; }), l = ctx.lang(), meine = oeffnung;
+    var d = AntragLeseblatt.sammeln({ box: box, modul: m, tabelle: T, name: T ? T.name : 'Hauptantrag', stelle: antrag.stelle.replace(/^(der|des) /, '') });
+    lauf++; neben = function () { neben = null; lauf++; if (!gilt()) return; if (antrag.fragen) m.nochmal(); else m.gehe('paket'); };
+    AntragLeseblatt.zeigen({ box: box, sprachen: sprachen, sprache: l !== 'de' ? l : letzteSprache || 'en', daten: d, eigen: eigeneTexte(), laden: function (x, f) { letzteSprache = x; AntragSprache.laden(x, f); },
+      drucken: function (e, titel) { if (!ctx.nativ) { ctx.drucken(e, titel); return null; } return ctx.lib().then(function (L) { return AntragLeseblatt.alsPdf(L, e, titel); }).then(function (b) { return meine === oeffnung && gilt() ? ctx.ausgeben(b, 'Lese-Blatt.pdf') : null; }); } });
+  }
+  var letzteSprache = '';
   function starten() {
     var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte;
     // Jedes Öffnen bekommt seine eigene Nummer: Ein Rückruf von vorher (Speichern, Vordruck, fertige Datei) darf nach Schließen oder Vorgangswechsel nichts mehr schreiben oder ausgeben
@@ -213,7 +238,7 @@ var AntragswegApp = (function () {
     (ziel || h).focus({ preventScroll: !ziel });
   }
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { lauf++; holSeite = false; neben = null; liestGerade = false; ausWahl = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  function zu() { anzeige.forEach(function (f) { f(); }); anzeige = []; if (wache) wache.disconnect(); lauf++; holSeite = false; neben = null; liestGerade = false; ausWahl = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   function schliessen() {
     if (!offen()) return;
     zu(); var m = $('mappe'), app = $('app');

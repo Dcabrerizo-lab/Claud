@@ -1,0 +1,123 @@
+// Sprachen für den Antragsweg (Auftrag David 25.12.2026): Alle Seiten von „Antrag ausfüllen lassen“ erscheinen in der gewählten App-Sprache.
+// Die Fragen-Tabellen (src/fragen/), Bildschirme und Rechenteile bleiben deutsch und unverändert. Schlüssel = der deutsche Text; zusammengesetzte Texte
+// stehen als Muster in den Sprachdateien („Wohnt {1} bei dir?“). Quelle: src/lang/antragsweg/<Sprache>.json, Liste der Texte: tools/antrag-texte.js.
+// So funktioniert es: Der Bildschirm zeichnet deutsch. Ein MutationObserver ersetzt danach, noch bevor der Browser zeichnet, die sichtbaren Texte.
+//  - Fehlt eine Übersetzung, bleibt der deutsche Text stehen (mit lang="de"). Was die Person selbst eingetragen hat (Felder, Namen), wird nie übersetzt.
+//  - Gespeichert, gerechnet und in den Vordruck geschrieben wird immer mit den deutschen Werten; hier ändert sich nur die Anzeige.
+//  - Vor jedem Tippen stehen auf dem Knopf kurz wieder die deutschen Worte: Einige Knöpfe vergleichen ihren eigenen Text („Entfernen“ → „Wirklich …?“).
+//  - Teile zum Abschreiben und Abschicken (.aw-blatt: Blatt, Beiblatt, Brief) bleiben deutsch.
+// Geladen wird eine Sprache erst beim Öffnen (Web: Datenblöcke solo-daten-awt-…, App: Dateien module/awt-….js; scripts/build.js antragsTexte).
+/* global SprachLaden */
+/* exported AntragSprache */
+var AntragSprache = (function () {
+  'use strict';
+  var RTL = /^(ar|fa|fa-AF|ps)$/, NUR_DE = '.aw-blatt, [data-nur-deutsch]', SCHON = '[data-schon]', ATTR = ['aria-label', 'placeholder', 'title'];
+  var texte = {}, fertige = {}, schluessel = null; // Sprache → { deutsch: Übersetzung }, Sprache → vorbereitete Muster
+  function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
+
+  // ---------- Übersetzen ----------
+  function maske(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+  function bereite(o) {
+    var f = { genau: Object.create(null), muster: [] };
+    Object.keys(o).forEach(function (d) {
+      if (!o[d]) return; var teile = d.split(/\{(\w+)\}/); if (teile.length === 1) { f.genau[d] = o[d]; return; }
+      var namen = [], re = '', fest = 0; teile.forEach(function (t, i) { if (i % 2) { var nr = namen.indexOf(t); if (nr >= 0) re += '\\' + (nr + 1); else { namen.push(t); re += '(.+?)'; } } else { re += maske(t); fest += t.replace(/[^A-Za-zÄÖÜäöüß]/g, '').length; } });
+      f.muster.push({ anfang: teile[0], ende: teile[teile.length - 1], fest: fest, namen: namen, re: new RegExp('^' + re + '$'), ziel: o[d] });
+    });
+    f.muster.sort(function (a, b) { return b.fest - a.fest; }); return f; // das genaueste Muster zuerst
+  }
+  function fuer(l) { if (!fertige[l] && texte[l]) fertige[l] = bereite(texte[l]); return fertige[l] || null; }
+  var ZAHL = /^[\d\s.,:;/()–+€%-]*$/;
+  // → Übersetzung oder null. eigen: Menge der Texte, die die Person selbst eingetragen hat (Namen, Orte …)
+  function finde(f, s, eigen, tiefe) {
+    if (f.genau[s]) return f.genau[s]; if (ZAHL.test(s)) return s; if (eigen && eigen[s]) return null; if (tiefe > 4) return null;
+    for (var i = 0; i < f.muster.length; i++) {
+      var m = f.muster[i]; if (s.lastIndexOf(m.anfang, 0) !== 0 || s.slice(s.length - m.ende.length) !== m.ende) continue;
+      var t = m.re.exec(s); if (!t) continue; if (m.fest < 5 && !m.namen.every(function (n, j) { return ganz(f, t[j + 1], eigen, tiefe + 1); })) continue; // fast nur Platzhalter: nur, wenn die Teile bekannt sind
+      return setzeEin(f, m, t, eigen, tiefe);
+    }
+    return teilen(f, s, eigen, tiefe);
+  }
+  function setzeEin(f, m, t, eigen, tiefe) { return m.ziel.replace(/\{(\w+)\}/g, function (x, n) { var j = m.namen.indexOf(n); if (j < 0) return x; var w = t[j + 1]; return eigen && eigen[w] ? w : finde(f, w, eigen, tiefe + 1) || w; }); }
+  function ganz(f, s, eigen, tiefe) { return !!(eigen && eigen[s]) || finde(f, s, eigen, tiefe) !== null; }
+  // Mehrere Sätze hintereinander, „Frage: Antwort“ oder eine Aufzählung: Teil für Teil. Aufzählungen nur, wenn jeder Teil bekannt ist
+  function teilen(f, s, eigen, tiefe) {
+    var saetze = s.split(/([.!?…]“?) (?=[A-ZÄÖÜ„])/), l = []; for (var i = 0; i < saetze.length; i += 2) l.push(saetze[i] + (saetze[i + 1] || ''));
+    if (l.length > 1) { // längste bekannte Satzfolgen zuerst
+      var aus = [], treffer = 0; for (var a = 0; a < l.length;) { var b = l.length, u = null; for (; b > a; b--) { if (b - a === l.length) continue; u = finde(f, l.slice(a, b).join(' '), eigen, tiefe + 1); if (u !== null) break; } if (u !== null) { aus.push(u); treffer++; a = b; } else { aus.push(l[a]); a++; } }
+      return treffer ? aus.join(' ') : null;
+    }
+    var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || (y !== null && eigen && eigen[p[1]])) return (x || p[1]) + ': ' + (y || p[2]); }
+    p = /^(.+) \(([^()]+)\)$/.exec(s); if (p) { x = finde(f, p[1], eigen, tiefe + 1); if (x !== null) return x + ' (' + (finde(f, p[2], eigen, tiefe + 1) || p[2]) + ')'; }
+    if (s.indexOf('; ') > 0) { var q = s.split('; ').map(function (v) { return eigen && eigen[v] ? v : finde(f, v, eigen, tiefe + 1); }); return q.some(function (v) { return v === null; }) ? null : q.join('; '); }
+    var k = s.split(', '); if (k.length > 1) { var alle = k.map(function (z) { return eigen && eigen[z] ? z : finde(f, z, eigen, 5); }), n = k.filter(function (z, i) { return alle[i] !== null && !ZAHL.test(z); }).length; if (n && alle.every(function (z) { return z !== null; })) return alle.join(', '); }
+    return null;
+  }
+  // Text mit Rand (Leerzeichen, Zeichen wie „+“, „←“, „✓“) übersetzen; null, wenn unbekannt
+  function uebersetze(l, s, eigen) {
+    var f = fuer(l); if (!f || l === 'de') return null; var n = norm(s); if (!n || !/[A-Za-zÄÖÜäöüß]{2}/.test(n)) return null;
+    var e = finde(f, n, eigen, 0), z; if (e === null && (z = /^([+←→✓•–-] ?)(.+)$/.exec(n))) { e = finde(f, z[2], eigen, 0); if (e !== null) e = z[1] + e; }
+    if (e === null || e === n) return e === null ? null : s; return (/^\s/.test(s) ? ' ' : '') + e + (/\s$/.test(s) ? ' ' : '');
+  }
+
+  // ---------- Laden ----------
+  function dazu(l, werte) { // werte: Liste in der Reihenfolge der Schlüssel (Auslieferung) oder { deutsch: Übersetzung } (Tests)
+    if (l === 'de-schluessel') { schluessel = werte; return; } if (!Array.isArray(werte)) { texte[l] = werte; delete fertige[l]; return; }
+    var o = {}; (schluessel || []).forEach(function (d, i) { if (werte[i]) o[d] = werte[i]; }); texte[l] = o; delete fertige[l];
+  }
+  function block(name) {
+    var e = typeof document !== 'undefined' && document.getElementById('solo-daten-awt-' + name); if (!e) return false;
+    try { var j = JSON.parse(e.textContent), bin = atob(j[2]), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i); dazu(name, JSON.parse(SprachLaden.utf8(SprachLaden.entpacke(z, j[1])))); if (e.parentNode) e.parentNode.removeChild(e); return true; } catch (_) { return false; }
+  }
+  function datei(name, weiter) {
+    var m = document.querySelector('meta[name="solo-awt"]'); if (!m || !/^[a-zA-Z-]+$/.test(name)) { weiter(); return; } var s = document.createElement('script'), zu = false, ende = function () { if (!zu) { zu = true; weiter(); } };
+    s.src = 'module/awt-' + name + '.js'; s.onload = ende; s.onerror = ende; setTimeout(ende, 8000); (document.head || document.body).appendChild(s);
+  }
+  function da(l) { return l === 'de' || !!texte[l]; }
+  // fertig(true | false) kommt immer; false = keine Übersetzung im Paket, die Seiten bleiben deutsch
+  function laden(l, fertig) {
+    if (da(l)) { fertig(true); return; } if (!schluessel) block('de-schluessel'); if (schluessel && block(l)) { fertig(true); return; }
+    if (typeof document === 'undefined') { fertig(false); return; }
+    var dann = function () { datei(l, function () { fertig(da(l)); }); }; if (schluessel) dann(); else datei('de-schluessel', dann);
+  }
+
+  // ---------- Anzeige ----------
+  var original = typeof WeakMap !== 'undefined' ? new WeakMap() : null; // Textknoten → { de, an }
+  // Deutscher Text eines Elements, auch wenn es gerade übersetzt angezeigt wird (Lese-Blatt)
+  function deutsch(e) { var s = ''; (function geh(n) { for (var x = n.firstChild; x; x = x.nextSibling) { if (x.nodeType === 3) { var o = original && original.get(x); s += o && o.an === x.nodeValue ? o.de : x.nodeValue; } else if (x.nodeType === 1) { geh(x); if (/^(SPAN|SMALL|P|LI|DT|DD|DIV)$/.test(x.tagName)) s += ' '; } } })(e); return s; }
+  function nurDeutsch(e) { return !!(e && e.closest && e.closest(NUR_DE)); }
+  function knoten(n, z) {
+    var alt = original.get(n), s = n.nodeValue; if (alt && alt.an === s) s = alt.de; // schon übersetzt
+    if (!norm(s)) return; var pa = n.parentElement; if (!pa || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.tagName) || nurDeutsch(pa) || pa.closest(SCHON)) return;
+    var u = uebersetze(z.l, s, z.eigen()), t = u === null ? s : u; original.set(n, { de: s, an: t }); if (n.nodeValue !== t) n.nodeValue = t;
+    // Deutsch Gebliebenes auszeichnen (Vorlesen, Schreibrichtung); Namen und Zahlen nicht
+    if (pa.childNodes.length === 1) { var fremd = u === null && /[a-zäöüß]{2}/.test(s) && !z.eigen()[norm(s)]; if (fremd) { if (!pa.hasAttribute('lang')) { pa.lang = 'de'; pa.dir = z.rtl ? 'auto' : ''; pa.setAttribute('data-awt-de', ''); } } else if (pa.hasAttribute('data-awt-de')) { pa.removeAttribute('lang'); pa.removeAttribute('dir'); pa.removeAttribute('data-awt-de'); } }
+  }
+  function attribute(e, z) { ATTR.forEach(function (a) { var s = e.getAttribute(a), m; if (!s || nurDeutsch(e)) return; m = 'data-awt-' + a; var de = e.getAttribute(m); if (de !== null && e.getAttribute(m + '-an') === s) return; var u = uebersetze(z.l, s, z.eigen()); if (u === null || u === s) return; e.setAttribute(m, s); e.setAttribute(m + '-an', u); e.setAttribute(a, u); }); }
+  function ganzer(e, z) {
+    if (e.nodeType === 3) { knoten(e, z); return; } if (e.nodeType !== 1 || e.closest(SCHON)) return; if (e.matches(NUR_DE)) { if (!e.lang) { e.lang = 'de'; e.dir = 'ltr'; } return; }
+    attribute(e, z); if (e.tagName === 'TEXTAREA' && z.freitext) freitext(e, z); for (var n = e.firstChild; n; n = n.nextSibling) ganzer(n, z);
+  }
+  // Freitext wird nicht übersetzt: Er steht später so im deutschen Formular
+  var FREI = 'Bitte auf Deutsch schreiben. Dieser Text kommt so in den Antrag.';
+  function freitext(e, z) { if (e.hasAttribute('data-awt-frei')) return; e.setAttribute('data-awt-frei', ''); e.lang = 'de'; e.dir = 'auto'; var p = document.createElement('p'); p.className = 'aw-klein aw-auf-deutsch'; p.textContent = FREI; if (e.parentNode) e.parentNode.insertBefore(p, e); knoten(p.firstChild, z); }
+  // Kasten in Sprache l anzeigen. eigen(): Texte der Person. → Funktion zum Beenden
+  function anzeigen(kasten, l, eigen) {
+    if (l === 'de' || !original || typeof MutationObserver === 'undefined' || !texte[l]) return function () {};
+    var z = { l: l, rtl: RTL.test(l), freitext: true, eigen: null }, obs = null, lies = eigen || function () { return {}; }, frisch = function () { var e = null; z.eigen = function () { return e || (e = lies()); }; }, lauf = function (r) {
+      frisch(); // eigene Texte je Durchgang nur einmal lesen
+      r.forEach(function (x) { if (x.type === 'characterData') { if (x.target.isConnected) knoten(x.target, z); } else if (x.type === 'attributes') attribute(x.target, z); else [].forEach.call(x.addedNodes, function (n) { if (n.isConnected) ganzer(n, z); }); });
+      obs.takeRecords(); // eigene Änderungen nicht noch einmal ansehen
+    };
+    frisch(); kasten.lang = l; kasten.dir = z.rtl ? 'rtl' : 'ltr'; ganzer(kasten, z); obs = new MutationObserver(lauf); obs.observe(kasten, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
+    var zurueck = function (ev) { // Knopf zeigt kurz wieder Deutsch, damit sein Klick-Code den eigenen Text vergleichen kann; der Beobachter übersetzt danach neu
+      var b = ev.target && ev.target.closest && ev.target.closest('button'); if (!b || !kasten.contains(b)) return; (function geh(n) { for (var x = n.firstChild; x; x = x.nextSibling) { if (x.nodeType === 3) { var o = original.get(x); if (o && o.an === x.nodeValue && o.de !== x.nodeValue) x.nodeValue = o.de; } else geh(x); } })(b);
+    };
+    kasten.addEventListener('click', zurueck, true);
+    return function () { obs.disconnect(); kasten.removeEventListener('click', zurueck, true); };
+  }
+  // Alle Texte aus der Akte (Namen, Orte, Freitext) als Menge: nie übersetzen
+  function eigene(o) { var m = Object.create(null); (function geh(x) { if (typeof x === 'string') { var t = norm(x); if (t && /[^a-z0-9_:.-]/.test(t)) m[t] = true; } else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { geh(x[k]); }); })(o); return m; }
+  return { laden: laden, da: da, dazu: dazu, uebersetze: uebersetze, anzeigen: anzeigen, eigene: eigene, deutsch: deutsch, rtl: function (l) { return RTL.test(l); }, bereite: bereite, finde: function (f, s, e) { return finde(f, norm(s), e || {}, 0); } };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = AntragSprache;
