@@ -20,6 +20,8 @@ var BelegeSeite = (function () {
   };
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function roh(e) { e.setAttribute('data-nur-deutsch', ''); return e; } // Werte vom Papier und aus dem Antrag: nie übersetzen (src/antrag-sprache.js)
+  function und(l) { return l.reduce(function (a, b) { return a + ' und ' + b; }); }
   function txt(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
   function rufname(o, i) { return txt(o.personen[i].vor) || (i ? 'Person ' + (i + 1) : 'Du'); }
   function kann(q, art) { return !!q && !!ART[art] && !!(q.foto || (q.datei && art !== 'ausweis')); } // im Browser liest die Texterkennung die Zeilen mit <<< nicht zuverlässig
@@ -65,7 +67,7 @@ var BelegeSeite = (function () {
   function blatt(text, datei) {
     verwerfen(); var d = el('details', 'beleg-papier'), breit = false; try { breit = window.matchMedia('(min-width: 1024px)').matches; } catch (e) { /* alte WebView */ } d.open = breit; d.appendChild(el('summary', '', 'Dein Papier'));
     if (datei && /^image\//.test(datei.type) && window.URL && URL.createObjectURL) { bild = URL.createObjectURL(datei); var i = el('img'); i.alt = 'Foto von deinem Papier'; i.src = bild; d.appendChild(i); }
-    else { var t = el('div', 'beleg-text'); d.appendChild(el('p', 'aw-klein', 'Das hat SoLo gelesen:')); String(text).split(/\n/).map(txt).filter(Boolean).forEach(function (z) { t.appendChild(el('p', '', z)); }); d.appendChild(t); }
+    else { var t = el('div', 'beleg-text'); t.setAttribute('data-nur-deutsch', ''); d.appendChild(el('p', 'aw-klein', 'Das hat SoLo gelesen:')); String(text).split(/\n/).map(txt).filter(Boolean).forEach(function (z) { t.appendChild(el('p', '', z)); }); d.appendChild(t); }
     papier = d; return d;
   }
   function markieren(d, wert) { if (!d) return; var erste = null; [].forEach.call(d.querySelectorAll('.beleg-text p'), function (z) { var da = !!wert && z.textContent.toLowerCase().indexOf(wert.toLowerCase()) >= 0; z.classList.toggle('beleg-da', da); if (da && !erste) erste = z; }); if (erste && d.open) { var t = erste.parentNode; t.scrollTop = Math.max(0, erste.offsetTop - t.offsetTop - 60); } }
@@ -98,18 +100,18 @@ var BelegeSeite = (function () {
     function weiter(i) { while (i < liste.length && weg(liste[i])) i++; if (i < liste.length) wert(i); else uebersicht(); }
     function davor(i) { for (i--; i >= 0; i--) if (!weg(liste[i])) return i; return -1; }
     // Zwei oder drei gleich starke Knöpfe, darunter klein, was dann im Antrag steht
-    function gleichstark(k, name, l) { var w = el('div', 'beleg-knoepfe'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', name); l.forEach(function (y) { var b = tippe('aw-chip beleg-' + y[0], '', y[3]); b.appendChild(el('b', '', y[1])); if (y[2]) b.appendChild(el('small', '', y[2])); w.appendChild(b); }); k.appendChild(w); }
+    function gleichstark(k, name, l) { var w = el('div', 'beleg-knoepfe'); w.setAttribute('role', 'group'); w.setAttribute('aria-label', name); l.forEach(function (y) { var b = tippe('aw-chip beleg-' + y[0], '', y[3]); b.appendChild(el('b', '', y[1])); [].concat(y[2] || []).forEach(function (t) { b.appendChild(el('small', '', t)); }); w.appendChild(b); }); k.appendChild(w); }
     // Einmal vorab statt bei jedem Wert: Gilt weiter der eine Betrag oder gelten die einzelnen?
     function vorab(spaeter) {
       var k = seite('Ein Betrag oder einzeln?', ART[o.art].h, 'pauschal'), sag = function (an) { return function () { var neu = an && einzeln === false; einzeln = an; if (spaeter && !(neu && liste.some(function (e) { return teil(e) && e.an === null; }))) uebersicht(); else weiter(0); }; };
       if (!spaeter) hinweise.forEach(function (t) { k.appendChild(el('p', 'beleg-tipp', t)); });
       k.classList.add('unsicher'); k.appendChild(el('p', 'aw-fett', 'Im Antrag steht ein Betrag für die ganze Miete' + (einbetrag.pauschal ? ': ' + schoen('grundmiete', einbetrag.pauschal) : '') + '. Auf dem Papier stehen die Beträge einzeln. Was soll gelten?'));
-      gleichstark(k, 'Ein Betrag oder einzeln?', [['einzeln', 'Die einzelnen Beträge', erg.werte.filter(function (x) { return teile.indexOf(x.id) >= 0 && x.wert; }).map(function (x) { return x.name + ' ' + schoen(x.id, x.wert); }).join(' · '), sag(true)], ['einer', 'Ein Betrag für alles', 'So steht es jetzt im Antrag', sag(false)]]);
+      gleichstark(k, 'Ein Betrag oder einzeln?', [['einzeln', 'Die einzelnen Beträge', erg.werte.filter(function (x) { return teile.indexOf(x.id) >= 0 && x.wert; }).map(function (x) { return x.name + ': ' + schoen(x.id, x.wert); }), sag(true)], ['einer', 'Ein Betrag für alles', 'So steht es jetzt im Antrag', sag(false)]]);
       markieren(pap, ''); unten(spaeter ? uebersicht : sperre ? passt : null);
     }
     // Der Lohn oder Arbeitgeber auf dem Papier ist ein anderer als im Antrag: neu, zweite Arbeit oder so lassen
     function zweite(e, k, weiterMit, zurueck) {
-      var x = e.x, lohn = x.id === 'brutto', da = e.z.zeilen(), alle = da.join(' und '), nimm = function (an, wie) { return function () { e.an = an; e.wie = wie; weiterMit(); }; };
+      var x = e.x, lohn = x.id === 'brutto', da = e.z.zeilen(), alle = und(da), nimm = function (an, wie) { return function () { e.an = an; e.wie = wie; weiterMit(); }; };
       k.appendChild(el('p', 'aw-fett', 'Auf dem Papier: ' + schoen(x.id, x.wert))); k.appendChild(el('p', 'aw-fett', 'Im Antrag: ' + alle));
       if (lohn && firma) k.appendChild(el('p', '', firmaDa ? 'Arbeitgeber auf dem Papier: ' + firma + '. Arbeitgeber im Antrag: ' + firmaDa + '.' : 'Arbeitgeber auf dem Papier: ' + firma + '.'));
       if (firma && firmaDa && !gleicheFirma(firma, firmaDa)) k.appendChild(el('p', 'beleg-tipp', 'Der Arbeitgeber ist ein anderer. Vielleicht ist das eine zweite Arbeit.'));
@@ -127,27 +129,27 @@ var BelegeSeite = (function () {
       var grund = txt((unsicher ? 'Bitte genau prüfen. ' : '') + (x.grund || '')); wahl.setAttribute('role', 'group'); wahl.setAttribute('aria-label', x.name);
       if (e.alt && e.z.zweite) { var drei = zweite(e, k, fertig, function () { wert(i, einzelne); }); if (grund) k.appendChild(el('p', 'aw-klein beleg-grund', grund)); gleichstark(k, x.name, drei); }
       else if (e.alt) { // schon eine andere Angabe: nie ohne Frage ersetzen
-        k.appendChild(el('p', 'aw-fett', 'Im Antrag steht schon etwas anderes. Was stimmt?')); [['neu', x.wert, 'steht auf dem Papier'], ['alt', e.alt, 'steht jetzt im Antrag']].forEach(function (y) { var b = tippe('aw-chip beleg-' + y[0], '', sag(y[0] === 'neu')); b.appendChild(el('b', '', schoen(x.id, y[1]))); b.appendChild(el('small', '', y[2])); wahl.appendChild(b); });
-      } else { k.appendChild(el('p', 'beleg-gross', schoen(x.id, x.wert))); wahl.appendChild(tippe((unsicher ? 'aw-chip' : 'aw-weiter') + ' beleg-ja', 'Ja, stimmt', sag(true))); wahl.appendChild(tippe('aw-chip beleg-nein', 'Nein, weglassen', sag(false))); }
+        k.appendChild(el('p', 'aw-fett', 'Im Antrag steht schon etwas anderes. Was stimmt?')); [['neu', x.wert, 'steht auf dem Papier'], ['alt', e.alt, 'steht jetzt im Antrag']].forEach(function (y) { var b = tippe('aw-chip beleg-' + y[0], '', sag(y[0] === 'neu')); b.appendChild(roh(el('b', '', schoen(x.id, y[1])))); b.appendChild(el('small', '', y[2])); wahl.appendChild(b); });
+      } else { k.appendChild(roh(el('p', 'beleg-gross', schoen(x.id, x.wert)))); wahl.appendChild(tippe((unsicher ? 'aw-chip' : 'aw-weiter') + ' beleg-ja', 'Ja, stimmt', sag(true))); wahl.appendChild(tippe('aw-chip beleg-nein', 'Nein, weglassen', sag(false))); }
       if (!(e.alt && e.z.zweite)) { if (grund) k.appendChild(el('p', 'aw-klein beleg-grund', grund)); k.appendChild(wahl); }
       markieren(pap, x.wert); unten(einzelne ? uebersicht : davorDa(i) ? function () { wert(davor(i)); } : erste());
     }
     function davorDa(i) { return davor(i) >= 0; }
     function erste() { return einbetrag && liste.concat(fertigDa).some(teil) ? function () { vorab(false); } : sperre ? passt : null; }
     function ergebnis(e) { // was die Übersicht zu einem Wert sagt: genau das, was gleich in der Akte steht
-      var v = schoen(e.x.id, e.x.wert), da = e.z.zeilen ? e.z.zeilen() : []; if (!e.an) return e.alt ? ['Bleibt: ' + (da.length ? da.join(' und ') : schoen(e.x.id, e.alt))] : ['Weggelassen'];
+      var v = schoen(e.x.id, e.x.wert), da = e.z.zeilen ? e.z.zeilen() : []; if (!e.an) return e.alt ? ['Bleibt: ' + (da.length ? und(da) : schoen(e.x.id, e.alt))] : ['Weggelassen'];
       if (!e.alt || !e.z.zweite) return [v]; var rest = da.filter(function (t, i) { return i !== e.wie; });
-      if (e.wie === 'dazu') return e.x.id === 'brutto' ? [da.join(' und ') + ' und ' + v, 'Zweite Arbeit: beides'] : ['Bleibt: ' + da.join(' und '), 'Zweite Arbeit: ' + v + '. Trage den Namen im fertigen Antrag selbst ein.'];
-      return [rest.concat(v).join(' und '), 'Statt: ' + da[e.wie] + (e.z.anschrift && e.z.anschrift() ? '. Die alte Anschrift fällt weg. Trage die neue ein.' : '')];
+      if (e.wie === 'dazu') return e.x.id === 'brutto' ? [und(da.concat(v)), 'Zweite Arbeit: beides'] : ['Bleibt: ' + und(da), 'Zweite Arbeit: ' + v + '. Trage den Namen im fertigen Antrag selbst ein.'];
+      return [und(rest.concat(v)), 'Statt: ' + da[e.wie] + (e.z.anschrift && e.z.anschrift() ? '. Die alte Anschrift fällt weg. Trage die neue ein.' : '')];
     }
     function uebersicht() {
-      var gut = liste.filter(function (e) { return e.an && !weg(e); }), um = !!einbetrag && einzeln === true && gut.concat(fertigDa).some(teil), k = seite(gut.length || um ? 'Das kommt in deinen Antrag' : 'Es kommt nichts Neues in deinen Antrag', ART[o.art].h + (wen ? ' · ' + wen : '')), rest = el('details', 'aw-mehr beleg-info'); k.classList.add('beleg-ende');
+      var gut = liste.filter(function (e) { return e.an && !weg(e); }), um = !!einbetrag && einzeln === true && gut.concat(fertigDa).some(teil), k = seite(gut.length || um ? 'Das kommt in deinen Antrag' : 'Es kommt nichts Neues in deinen Antrag', ART[o.art].h + (wen ? ': ' + wen : '')), rest = el('details', 'aw-mehr beleg-info'); k.classList.add('beleg-ende');
       if (!liste.length && !einbetrag) hinweise.forEach(function (t) { k.appendChild(el('p', 'beleg-tipp', t)); });
       if (einbetrag) { var ze = el('div', 'beleg-zeile'), te = el('div'), satz = 'Ein Betrag für alles' + (einbetrag.pauschal ? ': ' + schoen('grundmiete', einbetrag.pauschal) : ''); ze.setAttribute('data-beleg-zeile', 'pauschal'); te.appendChild(el('p', 'aw-klein', 'Miete')); te.appendChild(el('p', 'aw-fett', um ? 'Einzelne Beträge' : 'Bleibt: ' + satz)); if (um) te.appendChild(el('p', 'aw-klein', 'Statt: ' + satz)); ze.appendChild(te); if (liste.concat(fertigDa).some(teil)) { var be = tippe('aw-link beleg-aendern', 'ändern', function () { vorab(true); }); be.setAttribute('aria-label', 'ändern: Miete'); ze.appendChild(be); } k.appendChild(ze); }
       liste.forEach(function (e, i) { if (weg(e)) return; var z = el('div', 'beleg-zeile'), t = el('div'), b = tippe('aw-link beleg-aendern', 'ändern', function () { wert(i, true); }); z.setAttribute('data-beleg-zeile', e.x.id); b.setAttribute('aria-label', 'ändern: ' + e.x.name); t.appendChild(el('p', 'aw-klein', e.x.name)); ergebnis(e).forEach(function (s, j) { t.appendChild(el('p', j ? 'aw-klein' : 'aw-fett', s)); }); z.appendChild(t); z.appendChild(b); k.appendChild(z); });
-      leer.forEach(function (e) { if (einbetrag && !um && teil(e)) return; var z = el('div', 'beleg-zeile'), t = el('div'); z.setAttribute('data-beleg-zeile', e.x.id); t.appendChild(el('p', 'aw-klein', e.x.name)); t.appendChild(el('p', '', (e.alt ? 'Bleibt: ' + (e.z.zeilen ? e.z.zeilen().join(' und ') : schoen(e.x.id, e.alt)) + '. ' : 'Bleibt leer. ') + e.x.grund)); z.appendChild(t); k.appendChild(z); });
+      leer.forEach(function (e) { if (einbetrag && !um && teil(e)) return; var z = el('div', 'beleg-zeile'), t = el('div'); z.setAttribute('data-beleg-zeile', e.x.id); t.appendChild(el('p', 'aw-klein', e.x.name)); t.appendChild(el('p', 'aw-fett', e.alt ? 'Bleibt: ' + (e.z.zeilen ? und(e.z.zeilen()) : schoen(e.x.id, e.alt)) : 'Bleibt leer.')); t.appendChild(el('p', '', e.x.grund)); z.appendChild(t); k.appendChild(z); });
       var schon = fertigDa.filter(function (e) { return !(einbetrag && !um && teil(e)); });
-      if (schon.length) k.appendChild(el('p', 'aw-klein beleg-schon', '✓ Steht schon so im Antrag: ' + schon.map(function (e) { return e.x.name + ' ' + schoen(e.x.id, e.alt); }).join(', ')));
+      if (schon.length) { var sz = el('div', 'beleg-schon'); sz.appendChild(el('p', 'aw-klein', '✓ Steht schon so im Antrag:')); schon.forEach(function (e) { sz.appendChild(el('p', 'aw-klein', e.x.name + ': ' + schoen(e.x.id, e.alt))); }); k.appendChild(sz); }
       if (o.unterlage) { var a = ART[o.art], l = el('label', 'beleg-wahl beleg-liegt'), c = el('input'), s = el('span'); c.type = 'checkbox'; c.checked = liegt; c.addEventListener('change', function () { liegt = c.checked; }); l.appendChild(c); s.appendChild(el('b', '', a.liegt)); s.appendChild(el('span', 'aw-klein', (a.liegtT ? a.liegtT + ' ' : '') + 'Dann hakt SoLo es in deiner Unterlagenliste ab.')); l.appendChild(s); k.appendChild(l); }
       k.appendChild(tippe('aw-weiter beleg-ok', gut.length || um ? 'In den Antrag übernehmen' : 'Weiter', function () { nr++; verwerfen(); wartet(o, false); o.fertig(function () { if (um) einbetrag.umstellen(); gut.forEach(function (e) { e.z.setz(e.x.wert, e.wie); }); if (liegt) o.unterlage(ART[o.art].sache); }, gut.length || (um ? 1 : 0)); }));
       k.appendChild(tippe('aw-chip beleg-nochmal', o.quelle.foto ? 'Noch einmal fotografieren' : 'Anderes Foto wählen', function () { aufnehmen(box, o); }));
@@ -174,9 +176,9 @@ var BelegeSeite = (function () {
   }
   // Lohn in der Liste der Einnahmen (Wohngeld, Wohnberechtigungsschein): genau die Zeile „Lohn“, andere Einnahmen bleiben
   function zielBrutto(p) {
-    var alle = function () { return Array.isArray(p.brutto) ? p.brutto : []; }, lohn = function () { return alle().filter(function (x) { return x && x.art === 'Lohn' && txt(x.betrag); }); }, ZEIT = { woche: ' in der Woche', tag: ' am Tag', jahr: ' im Jahr', einmal: ' einmalig' };
-    return { id: 'brutto', zweite: true, voll: function () { return alle().length >= 8; }, gleich: function (x, y) { return lohn().some(function (z) { return !ZEIT[z.turnus] && cent(z.betrag) !== null && cent(z.betrag) === cent(y); }); },
-      zeilen: function () { return lohn().map(function (x) { return schoen('brutto', txt(x.betrag)) + (ZEIT[x.turnus] || ''); }); }, lies: function () { return lohn().map(function (x) { return txt(x.betrag) + (ZEIT[x.turnus] || ''); }).join(' und '); },
+    var alle = function () { return Array.isArray(p.brutto) ? p.brutto : []; }, lohn = function () { return alle().filter(function (x) { return x && x.art === 'Lohn' && txt(x.betrag); }); }, mit = function (t, x) { return x.turnus === 'woche' ? t + ' in der Woche' : x.turnus === 'tag' ? t + ' am Tag' : x.turnus === 'jahr' ? t + ' im Jahr' : x.turnus === 'einmal' ? t + ' einmalig' : t; };
+    return { id: 'brutto', zweite: true, voll: function () { return alle().length >= 8; }, gleich: function (x, y) { return lohn().some(function (z) { return mit('', z) === '' && cent(z.betrag) !== null && cent(z.betrag) === cent(y); }); },
+      zeilen: function () { return lohn().map(function (x) { return mit(schoen('brutto', txt(x.betrag)), x); }); }, lies: function () { return lohn().map(function (x) { return mit(txt(x.betrag), x); }).join(' und '); },
       // wie: Nummer der Lohnzeile, die wegfällt, oder 'dazu' (zweite Arbeit). Andere Lohnzeilen und Einnahmen bleiben immer
       setz: function (v, wie) { var weg = wie === 'dazu' ? null : lohn()[wie || 0], neu = { art: 'Lohn', betrag: v, turnus: 'monat' }, l = alle().filter(function (x) { return x && !(x.art === 'Lohn' && !txt(x.betrag)); }), i = weg ? l.indexOf(weg) : -1; if (i >= 0) l[i] = neu; else l.splice(lohn().length ? l.indexOf(lohn()[lohn().length - 1]) + 1 : 0, 0, neu); p.brutto = l; p.bruttoKeine = false; } };
   }
