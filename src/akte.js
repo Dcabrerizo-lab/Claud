@@ -281,6 +281,75 @@ var Akte = (function () {
     return aus.concat('unterschrift');
   }
 
-  return { FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  // ---------- So viel wie möglich von selbst (Auftrag David 25.12.2026: höchster Automatisierungsgrad) ----------
+  // Zwei Regeln: (1) Nur dieselbe Tatsache wird übernommen, nie ein ähnlicher Wert (Miete im Check = alles zusammen → keine Grundmiete).
+  // (2) Vorausgefülltes ist auf der Seite sichtbar und änderbar; eine eigene Antwort wird nie überschrieben.
+  function leerWert(v) { return v == null || v === ''; }
+  function setze(o, k, v) { if (leerWert(o[k]) && !leerWert(v)) o[k] = v; }
+  // s = Angaben im Check (lotse.state), p = „Meine Angaben“ { name, geb, strasse, ort, tel }, teile = src/formulare.js (teileName, teileStrasse, teileOrt)
+  function ausCheck(a, s, p, teile) {
+    s = s || {}; p = p || {}; if (!a.personen || !a.personen.length) a.personen = leer().personen;
+    var ich = a.personen[0], nm = txt(p.name), neu = a.personen.length === 1;
+    if (teile) {
+      if (nm && (nm.indexOf(',') >= 0 ? /^[^,]+,[^,]+$/.test(nm) : nm.split(' ').length === 2)) { var t1 = teile.teileName(nm); setze(ich, 'vor', t1.vor); setze(ich, 'nach', t1.nach); } // sonst wäre die Trennung geraten
+      var st = teile.teileStrasse(p.strasse), o = teile.teileOrt(p.ort); setze(ich, 'str', st.str); setze(ich, 'nr', st.nr); setze(ich, 'plz', plz(o.plz)); setze(ich, 'ort', o.ort);
+    }
+    setze(ich, 'geb', datum(p.geb)); setze(ich, 'tel', txt(p.tel));
+    // Haushalt nur anlegen, solange in der Akte noch niemand dazugekommen ist
+    if (neu) {
+      if (s.adults === 2) a.personen.push({ rolle: 'partner', jn: {} });
+      for (var i = 0; i < Math.min(12, Math.max(0, s.kids | 0) + Math.max(0, s.young | 0)); i++) a.personen.push({ rolle: 'kind', jn: {} });
+    }
+    var zwei = a.personen.filter(function (x) { return x.rolle === 'partner'; })[0];
+    (Array.isArray(s.einkommen) ? s.einkommen : []).forEach(function (e) {
+      var wer = e && Number(e.p) === 2 ? zwei : ich; if (!e || !wer || !(Number(String(e.b).replace(',', '.')) > 0)) return;
+      wer.jn = wer.jn || {};
+      if (e.art === 'lohn') setze(wer, 'arbeit', 'ja'); if (e.art === 'selbst') setze(wer.jn, 'selbstJetzt', 'ja');
+      var kz = { rente: 'Renten', alg: 'Arbeitslosengeld', kg: 'Krankengeld', eg: 'Elterngeld' }[e.art]; if (kz) { wer.einnahmen = (wer.einnahmen || []).filter(function (x) { return x !== 'Keine'; }); if (wer.einnahmen.indexOf(kz) < 0) wer.einnahmen.push(kz); }
+    });
+    if (s.wohnart === 'eigentum') setze(a, 'wohnen', 'eigentum'); else if (Number(s.miete) > 0) setze(a, 'wohnen', 'miete');
+    if (s.warmwasser) setze(a, 'warmwasser', 'dezentral');
+    return a;
+  }
+  // Was aus anderen Antworten schon sicher folgt oder fast immer gilt; je Seite beim Öffnen, immer sichtbar und änderbar
+  function folgern(a, tag) {
+    var pp = a.personen || [], allein = !pp.some(function (p) { return p.rolle === 'partner' || p.rolle === 'andere'; }), kind = false;
+    pp.forEach(function (p, i) {
+      p.jn = p.jn || {}; var x = alter(p.geb, tag);
+      if (i && p.rolle === 'kind') { if (x !== null && x < 18) { kind = true; if (x >= 15) setze(p, 'familienstand', 'ledig'); } if (x !== null && x >= 7 && x < 15) setze(p.jn, 'schueler', 'ja'); }
+    });
+    if (allein && kind) setze(pp[0].jn, 'alleinerziehend', 'ja');
+    if (a.wohnen && pp.length > 1) setze(a, 'personenWohnung', String(pp.length)); // allein: fragen, Mitbewohner werden leicht vergessen
+    return a;
+  }
+  // Maschinenlesbare Zeilen auf der Rückseite des Personalausweises oder Aufenthaltstitels (ICAO Doc 9303-5, 3 × 30 Zeichen) bzw. im Reisepass (9303-4, 2 × 44).
+  // Prüfziffern (9303-3, Gewichte 7-3-1) müssen stimmen, sonst nichts übernehmen. Namen haben keine Prüfziffer und stehen ohne Umlaute da (Ä = AE):
+  // deshalb namePruefen. Ausweisnummer und Bild werden nie zurückgegeben. Ergebnis null, wenn nicht sicher gelesen.
+  function ausweis(text, tag) {
+    var z = String(text || '').toUpperCase().split(/\r?\n/).map(function (l) { return l.replace(/[«‹]/g, '<').replace(/\s+/g, ''); });
+    var pz = function (t) { var g = [7, 3, 1], n = 0; for (var i = 0; i < t.length; i++) { var c = t.charAt(i), w = c === '<' ? 0 : /\d/.test(c) ? +c : /[A-Z]/.test(c) ? c.charCodeAt(0) - 55 : -1; if (w < 0) return -1; n += w * g[i % 3]; } return n % 10; };
+    var ok = function (t, c) { return /^\d$/.test(c) && pz(t) === +c; };
+    var zahl0 = function (t) { return t.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8'); }; // nur in reinen Ziffernfeldern; die Prüfziffer entscheidet
+    for (var i = 0; i < z.length; i++) {
+      var td1 = z[i].length === 30 && /^\D/.test(z[i]) === false && z[i + 1] && z[i + 1].length === 30, l2 = null, namen = '', gebF, staatF, gueltigF, gesamt;
+      if (td1 && z[i - 1] && z[i - 1].length === 30 && /^[IAC]/.test(z[i - 1])) {
+        l2 = z[i]; gebF = zahl0(l2.slice(0, 7)); gueltigF = zahl0(l2.slice(8, 15)); staatF = l2.slice(15, 18); namen = z[i + 1];
+        gesamt = z[i - 1].slice(5, 30) + gebF + gueltigF + l2.slice(18, 29); if (!ok(gesamt, zahl0(l2.charAt(29)))) continue;
+      } else if (z[i].length === 44 && z[i - 1] && z[i - 1].length === 44 && /^P/.test(z[i - 1])) {
+        l2 = z[i]; staatF = l2.slice(10, 13); gebF = zahl0(l2.slice(13, 20)); gueltigF = zahl0(l2.slice(21, 28)); namen = z[i - 1].slice(5);
+        gesamt = l2.slice(0, 10) + gebF + gueltigF + l2.slice(28, 43); if (!ok(gesamt, zahl0(l2.charAt(43)))) continue;
+      } else continue;
+      if (!ok(gebF.slice(0, 6), gebF.charAt(6)) || !ok(gueltigF.slice(0, 6), gueltigF.charAt(6))) continue;
+      var jj = +gebF.slice(0, 2), heute = +String(tag || '').slice(0, 4) || new Date().getFullYear(), jahr = Math.floor(heute / 100) * 100 + jj;
+      var d = datum(gebF.slice(4, 6) + '.' + gebF.slice(2, 4) + '.' + jahr); if (!d || !datumLage(d, 'vor', tag || heute + '-12-31')) d = datum(gebF.slice(4, 6) + '.' + gebF.slice(2, 4) + '.' + (jahr - 100)); if (!d) continue;
+      var t2 = namen.replace(/<+$/, '').split('<<'); if (t2.length !== 2 || !/^[A-Z<]+$/.test(t2[0] + t2[1])) continue;
+      var schoen = function (n) { return n.split('<').filter(Boolean).map(function (w) { return w.charAt(0) + w.slice(1).toLowerCase(); }).join(' '); };
+      return { nach: schoen(t2[0]), vor: schoen(t2[1]), geb: d, staat: STAAT[staatF.replace(/</g, '')] || '', namePruefen: /AE|OE|UE|SS/.test(namen) || namen.length - namen.replace(/<+$/, '').length === 0 };
+    }
+    return null;
+  }
+  var STAAT = { D: 'deutsch', TUR: 'türkisch', SYR: 'syrisch', UKR: 'ukrainisch', AFG: 'afghanisch', IRQ: 'irakisch', IRN: 'iranisch', POL: 'polnisch', ROU: 'rumänisch', BGR: 'bulgarisch', ITA: 'italienisch', GRC: 'griechisch', HRV: 'kroatisch', RUS: 'russisch', SOM: 'somalisch', ERI: 'eritreisch', AUT: 'österreichisch', ESP: 'spanisch', FRA: 'französisch', HUN: 'ungarisch' };
+
+  return { ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;

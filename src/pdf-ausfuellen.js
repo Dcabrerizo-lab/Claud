@@ -240,6 +240,22 @@ var PdfAusfuellen = (function () {
     });
   }
 
+  // Nach dem Festschreiben zeigen Seiten noch auf gelöschte Felder (pdf-lib 1.17): tote Verweise entfernen, sonst melden Prüfprogramme Fehler
+  function aufraeumen(doc) {
+    doc.getPages().forEach(function (pg) {
+      var an = pg.node.Annots(); if (!an) return;
+      for (var i = an.size() - 1; i >= 0; i--) { var o = doc.context.lookup(an.get(i)); if (!o || !o.entries || o.entries().some(function (e) { return String(e[0]) === '/Subtype' && String(e[1]) === '/Widget'; })) an.remove(i); }
+    });
+  }
+  // Alle ausgefüllten Formulare als eine Druckdatei: Felder werden zu festem Text (die einzelnen Dateien bleiben ausfüllbar)
+  function zusammen(L, dateien) {
+    return L.PDFDocument.create().then(function (ziel) {
+      return dateien.reduce(function (vor, b) { return vor.then(function () {
+        return laden(L, b).then(function (doc) { doc.getForm().flatten({ updateFieldAppearances: false }); aufraeumen(doc); return ziel.copyPages(doc, doc.getPageIndices()); }).then(function (s) { s.forEach(function (x) { ziel.addPage(x); }); });
+      }); }, Promise.resolve()).then(function () { return ziel.save(); });
+    });
+  }
+
   // =====================================================================
   // Oberfläche: Karte in der Ausfüllhilfe (src/ausfuellhilfe.js antragRender) → PDF öffnen → Kontrollansicht → neue Datei
   // =====================================================================
@@ -374,6 +390,6 @@ var PdfAusfuellen = (function () {
   }
 
   return { FASSUNGEN: FASSUNGEN, KOPF: KOPF, GESCHUETZT: GESCHUETZT, HINWEIS: HINWEIS, UI: UI, nameEindeutig: nameEindeutig, fingerabdruck: fingerabdruck, erkennen: erkennen, lesen: lesen,
-    vorschlag: vorschlag, fuellen: fuellen, gueltig: gueltig, karte: karte, verarbeiten: verarbeiten, neuerName: neuerName };
+    vorschlag: vorschlag, fuellen: fuellen, zusammen: zusammen, gueltig: gueltig, karte: karte, verarbeiten: verarbeiten, neuerName: neuerName };
 })();
 if (typeof module !== 'undefined') module.exports = PdfAusfuellen;

@@ -105,6 +105,25 @@ Object.keys(BLATT).forEach((v) => {
   ck(v + ': Unterschrift immer von Hand', A.vonHand(voll(), v, BLATT[v], TAG).includes('unterschrift'));
 });
 
+// So viel wie möglich von selbst: nur dieselbe Tatsache, nie Eigenes überschreiben
+const F = require(path.join(ROOT, 'src', 'formulare.js'));
+const CHECK = { adults: 2, kids: 2, young: 0, miete: 620, heizkosten: 90, warmwasser: true, autoWert: 3000, einkommen: [{ art: 'lohn', b: '900', p: 1 }, { art: 'alg', b: 700, p: 2 }] };
+const cc = A.ausCheck(A.leer(), CHECK, { name: 'Mira Beispiel', geb: '4.5.1990', strasse: 'Musterweg 4a', ort: '91054 Erlangen', tel: '0123' }, F);
+ck('aus dem Check: Haushalt, Name, Anschrift, Arbeit, Arbeitslosengeld, Mietwohnung, Boiler', cc.personen.map((p) => p.rolle).join() === 'ich,partner,kind,kind' && cc.personen[0].vor === 'Mira' && cc.personen[0].geb === '04.05.1990' && cc.personen[0].nr === '4a' && cc.personen[0].plz === '91054' && cc.personen[0].arbeit === 'ja' && cc.personen[1].einnahmen.join() === 'Arbeitslosengeld' && cc.wohnen === 'miete' && cc.warmwasser === 'dezentral', cc);
+ck('aus dem Check: keine Beträge, kein Auto, kein „nein“ erfunden', !['grundmiete', 'heizkosten', 'pauschalmiete', 'pauschal'].some((k) => k in cc) && !cc.autos.length && !JSON.stringify(cc).includes('nein'));
+ck('aus dem Check: eigene Antworten und Personen bleiben', (() => { const a = voll(), v = JSON.stringify(a); A.ausCheck(a, { adults: 1, kids: 5, miete: 0, wohnart: 'eigentum' }, { name: 'Andere Person', geb: '1.1.2000' }, F); return JSON.stringify(Object.assign({}, a, { personen: a.personen.map((p) => Object.assign({}, p, { tel: undefined })) })) === JSON.stringify(JSON.parse(v)); })());
+ck('mehrteiliger Name wird nicht geraten', !A.ausCheck(A.leer(), {}, { name: 'Ana García López' }, F).personen[0].vor);
+const fg = A.folgern({ personen: [{ rolle: 'ich' }, { rolle: 'kind', geb: '14.03.2018' }, { rolle: 'kind', geb: '01.01.2011' }], wohnen: 'miete' }, TAG);
+ck('Folgerungen: Schulkind, ledig unter 18, alleinerziehend, Personenzahl; nicht bei Erwachsenen im Haushalt; allein wird gefragt', fg.personen[1].jn.schueler === 'ja' && !fg.personen[2].jn.schueler && fg.personen[2].familienstand === 'ledig' && fg.personen[0].jn.alleinerziehend === 'ja' && fg.personenWohnung === '3' &&
+  !A.folgern({ personen: [{ rolle: 'ich' }, { rolle: 'andere' }, { rolle: 'kind', geb: '14.03.2018' }] }, TAG).personen[0].jn.alleinerziehend && !A.folgern({ personen: [{ rolle: 'ich' }], wohnen: 'miete' }, TAG).personenWohnung);
+ck('Folgerungen überschreiben nichts', (() => { const a = voll(); a.personen[2].jn.schueler = 'nein'; const v = JSON.stringify(a); A.folgern(a, TAG); return JSON.stringify(a) === v; })());
+// Ausweis: Prüfziffern selbst berechnet (ICAO Doc 9303-3), Muster ERIKSSON aus Doc 9303-5 (TD1) und 9303-4 (Reisepass)
+const TD1 = ['I<UTOD231458907<<<<<<<<<<<<<<<', '7408122F1204159UTO<<<<<<<<<<<6', 'ERIKSSON<<ANNA<MARIA<<<<<<<<<<'], TD3 = ['P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<', 'L898902C36UTO7408122F1204159ZE184226B<<<<<10'];
+const aw = A.ausweis('Rückseite\n' + TD1.join('\n'), TAG), pass = A.ausweis(TD3.join('\n'), TAG);
+ck('Ausweis und Reisepass gelesen, keine Ausweisnummer im Ergebnis', aw && aw.vor === 'Anna Maria' && aw.nach === 'Eriksson' && aw.geb === '12.08.1974' && pass && pass.geb === '12.08.1974' && pass.nach === 'Eriksson' && !/D23145890|L898902C3/.test(JSON.stringify([aw, pass])), [aw, pass]);
+ck('Ausweis: O statt 0 im Datum wird über die Prüfziffer gerettet, jede verfälschte Ziffer abgelehnt', !!A.ausweis([TD1[0], TD1[1].replace('7408122', '74O8122'), TD1[2]].join('\n'), TAG) && [0, 1, 2, 3, 4, 5].every((i) => { const l = TD1[1].split(''); l[i] = String((+l[i] + 1) % 10); return A.ausweis([TD1[0], l.join(''), TD1[2]].join('\n'), TAG) === null; }));
+ck('Ausweis: fehlende Zeile, Fließtext oder leer → nichts', A.ausweis(TD1.slice(1).join('\n'), TAG) === null && A.ausweis('Personalausweis Mira Beispiel 04.05.1990', TAG) === null && A.ausweis('', TAG) === null);
+
 (async () => {
   let L = null;
   for (const w of [process.env.PDFLIB_PFAD, path.join(ROOT, 'app', 'node_modules', 'pdf-lib')].filter(Boolean)) { try { L = L || require(w); } catch (e) { /* weiter */ } }
@@ -133,6 +152,14 @@ Object.keys(BLATT).forEach((v) => {
     // Schon benutzte Datei (Prüfer-Funde 25.12.2026): ablehnen, statt Angaben einer anderen Person stehen zu lassen oder Eigenes zu löschen
     const nochmal = async (v, i0, i1) => { const fa = P.FASSUNGEN.find((x) => x.vordruck === v), b1 = await P.fuellen(L, echt(v) || await pdf(v), fa.id, A.eintraege(voll(), v, i0, TAG)); try { await P.fuellen(L, b1, fa.id, A.eintraege(voll(), v, i1, TAG)); return ''; } catch (x) { return x.code; } };
     ck('schon ausgefüllte Datei wird abgelehnt (gleiche und andere Person)', await nochmal('EK', 0, 1) === 'nichtLeer' && await nochmal('WEP', 1, 3) === 'nichtLeer' && await nochmal('HA', 0, 0) === 'nichtLeer');
+    // Druckdatei: alle Seiten, Werte fest im Bild, keine Felder mehr
+    {
+      const teile = []; for (const v of ['HA', 'KDU']) teile.push(await P.fuellen(L, echt(v) || await pdf(v), P.FASSUNGEN.find((x) => x.vordruck === v).id, A.eintraege(voll(), v, 0, TAG)));
+      const n1 = (await Promise.all(teile.map((b) => L.PDFDocument.load(b)))).reduce((a, d) => a + d.getPageCount(), 0), eine = await P.zusammen(L, teile), d1 = await L.PDFDocument.load(eine);
+      if (process.env.AMT_AUS) fs.writeFileSync(path.join(process.env.AMT_AUS, 'komplett.pdf'), eine);
+      ck('eine Druckdatei: alle Seiten, keine offenen Felder', d1.getPageCount() === n1 && d1.getForm().getFields().length === 0);
+      ck('Druckdatei: keine toten Verweise auf den Seiten', d1.getPages().every((pg) => { const an = pg.node.Annots(); return !an || an.asArray().every((x) => d1.context.lookup(x)); }));
+    }
     const kduPdf = await pdf('KDU'), code = async (x1) => { try { await P.fuellen(L, kduPdf, 'KDU-2026-10', [x1]); return ''; } catch (x) { return x.code; } };
     ck('Betrag ohne Antwort aus der Akte bleibt gesperrt (Check-Wert)', await code({ feld: 'numfBedarfHeizkosten', wert: '90,00' }) === 'nichtErlaubt');
     ck('Kreuz ohne Antwort aus der Akte bleibt gesperrt', await code({ feld: 'chbxWohnenMiete', kreuz: true }) === 'nichtErlaubt');

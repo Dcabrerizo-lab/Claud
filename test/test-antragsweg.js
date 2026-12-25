@@ -32,7 +32,7 @@ weiter();
 ck('Weiter = ausdrücklich „nein“ für alle nicht angetippten', akte.personen[0].jn.betreuer === 'nein' && akte.personen[1].jn.betreuer === 'nein');
 setze('geburtsort', 'Fürth'); setze('geburtsland', 'Deutschland'); setze('staat', 'deutsch'); setze('geburtsort', 'Erlangen', 1); setze('geburtsland', 'Deutschland', 1); setze('staat', 'deutsch', 1); weiter();
 ck('deutsche Staatsangehörigkeit: keine Seite „Aufenthalt“', titel() === 'Familienstand'); waehle('familienstand', 'ledig'); waehle('beziehung', 'Mein leibliches oder adoptiertes Kind'); weiter();
-ck('Arbeitsfähigkeit umgekehrt gefragt', /weniger als 3 Stunden/.test($('[data-aw-frage="erwerbsfaehig"]').textContent)); chip('alleinerziehend', 'Mira'); chip('elternteilAussen', 'Leo'); chip('schueler', 'Leo'); weiter();
+ck('Arbeitsfähigkeit umgekehrt gefragt', /weniger als 3 Stunden/.test($('[data-aw-frage="erwerbsfaehig"]').textContent)); ck('Folgerungen sind sichtbar angetippt', knopf('Mira', $('[data-aw-frage="alleinerziehend"]')).getAttribute('aria-pressed') === 'true' && knopf('Leo', $('[data-aw-frage="schueler"]')).getAttribute('aria-pressed') === 'true'); chip('elternteilAussen', 'Leo'); weiter();
 ck('Vergessen heißt nie „kann nicht arbeiten“', akte.personen[0].jn.erwerbsfaehig === 'ja');
 weiter(); setze('kasse', 'Musterkasse'); klick(knopf('Alle wie Mira')); weiter();
 ck('weder gesetzlich noch anders versichert: Widerspruch wird gezeigt, Seite bleibt', titel() === 'Krankenkasse' && /passen nicht zusammen/.test($('.aw-meldung').textContent)); chip('gesetzlich', 'Mira'); chip('gesetzlich', 'Leo'); weiter();
@@ -54,6 +54,15 @@ ck('Paket: kein Schlüssel statt Text', !/zu:[a-z]|undefined|null/.test(w.textCo
   W.oeffnen(w, ctx(akte, { vorgang: () => fall, pdf: { lib: () => halt.then(() => ({})), vordruck: () => { aus++; return Promise.resolve(null); }, ausgeben: () => { aus++; } } }));
   klick($('.aw-weiter')); fall = 'B'; los(); for (let i = 0; i < 40; i++) await Promise.resolve();
   ck('Fall gewechselt: nichts wird mehr gefüllt oder ausgegeben', aus === 0);
+  // Aus dem Check gestartet: weniger Seiten; Ausweis nur mit sicherem Ergebnis; Fall gewechselt → nichts übernehmen
+  const neu = A.leer(); let text = 'unlesbar', fall2 = 'A';
+  W.oeffnen(w, ctx(neu, { vorgang: () => fall2, check: { state: { adults: 1, kids: 1, miete: 500 }, person: { name: 'Mira Beispiel', geb: '04.05.1990', strasse: 'Musterweg 4', ort: '91054 Erlangen' }, teile: require(path.join(SRC, 'formulare.js')) }, scan: () => Promise.resolve(text) }), 'haushalt');
+  ck('aus dem Check: Name steht da, Kind ist angelegt', $('[data-aw="vor"]').value === 'Mira' && alle('[data-aw="vor"]').length === 2);
+  const foto = async (i) => { klick(alle('.aw-foto')[i]); for (let k = 0; k < 10; k++) await Promise.resolve(); };
+  await foto(1); ck('Ausweis unlesbar: Meldung, nichts eingetragen', /nicht sicher lesbar/.test($('.aw-meldung').textContent) && !neu.personen[1].vor);
+  text = ['I<UTOD231458907<<<<<<<<<<<<<<<', '7408122F1204159UTO<<<<<<<<<<<6', 'ERIKSSON<<ANNA<MARIA<<<<<<<<<<'].join('\n');
+  klick(alle('.aw-foto')[1]); fall2 = 'B'; for (let k = 0; k < 10; k++) await Promise.resolve(); ck('Fall gewechselt beim Ausweis: nichts übernommen', !neu.personen[1].vor);
+  await foto(1); ck('Ausweis gelesen: Angaben sichtbar, Bitte zu prüfen', alle('[data-aw="vor"]')[1].value === 'Anna Maria' && /Prüfe bitte/.test($('.aw-meldung').textContent));
   W.zuruecksetzen(); ck('Zurücksetzen: keine Angaben mehr sichtbar', w.textContent === '');
   console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antragsweg)' : 'Antragsweg: alle ' + n + ' Prüfungen bestanden');
   process.exit(fails ? 1 : 0);
