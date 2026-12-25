@@ -3,7 +3,9 @@
 // Grundsätze:
 //  - Jede Frage meint genau das, was im Vordruck steht. Werte aus dem Check werden nie still übernommen (Prüfvermerk 03.12.2026: Heizkosten,
 //    Personenzahl und Auto-Wert meinen im Check etwas anderes). Was die Person hier beantwortet, darf ins Formular.
-//  - Nie gefragt und nie eingetragen: Konto/IBAN, Steuer-ID, Rentenversicherungsnummer, Unterschrift und ihr Datum → vonHand().
+//  - Nie eingetragen: Unterschrift und ihr Datum → vonHand().
+//  - Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht (Entscheidung David 25.12.2026): abfragen und eintragen, aber NIE speichern. Sie stehen nur im
+//    Objekt „privat“, das die Oberfläche im Arbeitsspeicher hält und getrennt übergibt, nie in der Akte.
 //  - „Nein“ steht nur dort, wo die Person „nein“ gesagt hat. Nicht beantwortet = Feld bleibt leer und die Frage steht in fehlende().
 //  - Nur fragen, was fehlt und was für diesen Haushalt gilt (fehlende()).
 // Bedeutung der Felder: Vordrucke 10/2026 der Bundesagentur für Arbeit (HA ba042689, KDU ba032980, EK ba032960, VM ba033055), Texte abgerufen
@@ -168,8 +170,9 @@ var Akte = (function () {
       if (jnVon(p.jn, 'selbstJetzt') === 'ja' && jnVon(p.jn, 'selbst5Jahre') === 'nein') w('selbst5Jahre', 'frueher', i); // EK 21, HA 67
       if (jnVon(p.jn, 'selbstJetzt') === 'ja' || jnVon(p.jn, 'selbst5Jahre') === 'ja') selbst = true;
     });
+    if (jnVon(((a.personen || [])[0] || {}).jn, 'alleinerziehend') === 'ja' && (a.personen || []).some(function (p) { return p.rolle === 'partner'; })) w('alleinerziehend', 'lage', 0); // HA 35
     if (selbst && jnVon(a.vermoegen, 'selbstImHaushalt') === 'nein') w('selbstImHaushalt', 'vermoegen'); // VM 26
-    if (a.wohnen === 'eigentum' && jnVon(a.vermoegen, 'eigenheim') === 'nein') w('eigenheim', 'vermoegen'); // KDU 19, VM 5
+    if ((a.wohnen === 'eigentum' && jnVon(a.vermoegen, 'eigenheim') === 'nein') || (a.wohnen === 'miete' && jnVon(a.vermoegen, 'eigenheim') === 'ja')) w('eigenheim', 'vermoegen'); // KDU 19, VM 5
     return aus;
   }
   // Mehr Personen in der Wohnung als erfasst: HA Nr. 80 und eine Anlage (HG, VE, WEP) sind noch offen
@@ -267,7 +270,9 @@ var Akte = (function () {
   // HA Nr. 73, WEP Nr. 66: nur, wenn in den letzten 5 Jahren nichts davon zutraf
   var nichts5 = function (p) { return ['angestellt5Jahre', 'selbst5Jahre', 'ersatzleistung5Jahre', 'dienst5Jahre', 'pflege5Jahre'].every(function (x) { return jnVon(p.jn, x) === 'nein'; }); };
   var FOLGE = ['schwanger', 'asylblg', 'schueler', 'andereLeistung', 'einrichtung', 'bezug3Jahre', 'angestellt5Jahre', 'lohnOffen', 'ersatzleistung5Jahre'];
-  function vonHand(a, vordruck, person, tag) {
+  function vonHand(a, vordruck, person, tag, privat) {
+    var da = {}; privatEintraege(a, privat, vordruck, person, tag).forEach(function (e) { da[e.feld] = true; });
+    var weg = { konto: da.txtfKontoIBAN, nummern: da.numfStIDNr && (da.txtfRVNr || da.txtfBGRVNr || da.txtfKindRVNr), geschlecht: Object.keys(da).some(function (f) { return Object.keys(GESCHLECHT).some(function (g) { return GESCHLECHT[g].indexOf(f) >= 0; }); }) };
     var aus = [], personen = a.personen || [], p = personen[person || 0] || {}, bl = blatt(p, person || 0, tag);
     var folge = function (b) { jnFragen(p, b, tag).forEach(function (q) { if (FOLGE.indexOf(q[0]) >= 0 && jnVon(p.jn, q[0]) === 'ja') aus.push('zu:' + q[0]); }); };
     if (vordruck === 'HA') { aus = ['konto', 'nummern', 'geschlecht', 'geburtsname']; if (jnVon(p.jn, 'keinWohnsitz') === 'ja') aus.push('wohnhaftBei'); if (ausland(p)) aus.push('einreise'); if (nichts5(p)) aus.push('lebensunterhalt');
@@ -278,7 +283,35 @@ var Akte = (function () {
     else if (vordruck === 'VM') VMJN.forEach(function (q) { if (jnVon(a.vermoegen, q[0]) === 'ja' && q[0] !== 'eigenheim') aus.push('zu:' + q[0]); });
     else aus = ['ganz'];
     if (vordruck === 'VM' && jnVon(a.vermoegen, 'auto') === 'ja' && (a.autos || []).length > 6) aus.push('mehrAutos');
-    return aus.concat('unterschrift');
+    return aus.filter(function (x) { return !weg[x]; }).concat('unterschrift');
+  }
+
+  // ---------- Nur für dieses Ausfüllen, nie speichern: { inhaber, iban, personen: [{ steuer, rv, geschlecht }] } ----------
+  // Prüfziffern fangen Tippfehler ab; nur Richtiges kommt ins Formular. IBAN: ISO 13616 (Rest 1 bei Teilung durch 97). Steuer-ID: 11 Ziffern, Prüfziffer nach ISO 7064
+  // Mod 11,10. Rentenversicherungsnummer: Bereich, Geburtsdatum, Buchstabe, Seriennummer, Prüfziffer (Faktoren 2 1 2 5 7 1 2 1 2 1 2 1, Quersummen, Rest bei 10).
+  function iban(v) {
+    var t = txt(v).replace(/\s/g, '').toUpperCase(); if (!/^DE\d{20}$/.test(t)) return ''; // Vordruck: 22-stellig
+    var n = (t.slice(4) + '1314' + t.slice(2, 4)), m = 0; for (var i = 0; i < n.length; i++) m = (m * 10 + +n.charAt(i)) % 97; return m === 1 ? t : '';
+  }
+  function steuer(v) {
+    var t = txt(v).replace(/\s/g, ''); if (!/^[1-9]\d{10}$/.test(t)) return '';
+    var x = 10; for (var i = 0; i < 10; i++) { var u = (+t.charAt(i) + x) % 10; if (!u) u = 10; x = (2 * u) % 11; } return (11 - x) % 10 === +t.charAt(10) ? t : '';
+  }
+  function rente(v) {
+    var t = txt(v).replace(/\s/g, '').toUpperCase(); if (!/^\d{8}[A-Z]\d{3}$/.test(t)) return '';
+    var z = t.slice(0, 8) + ('0' + (t.charCodeAt(8) - 64)).slice(-2) + t.slice(9, 11), f = [2, 1, 2, 5, 7, 1, 2, 1, 2, 1, 2, 1], q = 0;
+    for (var i = 0; i < 12; i++) { var y = +z.charAt(i) * f[i]; q += Math.floor(y / 10) + y % 10; } return q % 10 === +t.charAt(11) ? t : '';
+  }
+  var GESCHLECHT = { m: ['chbxMaennlich', 'chbxBGMaennlich', 'chbxKindMaennlich'], w: ['chbxWeiblich', 'chbxBGWeiblich', 'chbxKindWeiblich'], d: ['chbxDivers', 'chbxBGDivers', 'chbxKindDivers'], k: ['chbxKeineAngabe', 'chbxBGKeine', 'chbxKindKeine'] };
+  function privatEintraege(a, privat, vordruck, person, tag) {
+    var aus = [], n = { HA: 0, WEP: 1, KI: 2 }[vordruck], i = person || 0, pr = ((privat || {}).personen || [])[i] || {};
+    if (!privat || n === undefined || blatt((a.personen || [])[i] || {}, i, tag) !== vordruck) return aus;
+    var t = function (f, v) { if (v) aus.push({ feld: f, wert: v, aus: 'privat' }); }, x = function (f) { aus.push({ feld: f, kreuz: true, aus: 'privat' }); };
+    if (vordruck === 'HA' && iban(privat.iban) && txt(privat.inhaber)) { t('txtfKonto', txt(privat.inhaber)); t('txtfKontoIBAN', iban(privat.iban)); }
+    t('numfStIDNr', steuer(pr.steuer));
+    if (rente(pr.rv)) { x(['chbxRVNrVorhanden', 'chbxBGRVVorhanden', 'chbxKindRVVorhanden'][n]); t(['txtfRVNr', 'txtfBGRVNr', 'txtfKindRVNr'][n], rente(pr.rv)); }
+    if (GESCHLECHT[pr.geschlecht]) x(GESCHLECHT[pr.geschlecht][n]);
+    return aus;
   }
 
   // ---------- So viel wie möglich von selbst (Auftrag David 25.12.2026: höchster Automatisierungsgrad) ----------
@@ -289,6 +322,8 @@ var Akte = (function () {
   // s = Angaben im Check (lotse.state), p = „Meine Angaben“ { name, geb, strasse, ort, tel }, teile = src/formulare.js (teileName, teileStrasse, teileOrt)
   function ausCheck(a, s, p, teile) {
     s = s || {}; p = p || {}; if (!a.personen || !a.personen.length) a.personen = leer().personen;
+    if (a.ausCheck) return a; a.ausCheck = true; // nur einmal: Abgewähltes, Gelöschtes und entfernte Personen kommen nicht zurück
+    if (s.hhAndere && s.hhAndere !== 'nein') a.andereDa = true; // im Check: Verwandte oder Mitbewohner in der Wohnung
     var ich = a.personen[0], nm = txt(p.name), neu = a.personen.length === 1;
     if (teile) {
       if (nm && (nm.indexOf(',') >= 0 ? /^[^,]+,[^,]+$/.test(nm) : nm.split(' ').length === 2)) { var t1 = teile.teileName(nm); setze(ich, 'vor', t1.vor); setze(ich, 'nach', t1.nach); } // sonst wäre die Trennung geraten
@@ -312,16 +347,46 @@ var Akte = (function () {
     return a;
   }
   // Was aus anderen Antworten schon sicher folgt oder fast immer gilt; je Seite beim Öffnen, immer sichtbar und änderbar
+  // Merker _auto: { Feld: gefolgerter Wert }. Vor jedem Lauf werden unveränderte Folgerungen zurückgenommen und neu gezogen: Ändert sich Geburtsdatum,
+  // Haushalt oder Wohnung, bleibt keine alte Annahme als vermeintlich eigene Antwort stehen. Eine abweichende eigene Antwort bleibt immer.
+  function zurueck(o, halter) { var m = halter._auto || {}; Object.keys(m).forEach(function (k) { if (o[k] === m[k]) delete o[k]; }); }
+  function annahme(o, halter, k, v) { if (!leerWert(o[k])) return; o[k] = v; (halter._auto = halter._auto || {})[k] = v; }
   function folgern(a, tag) {
     var pp = a.personen || [], allein = !pp.some(function (p) { return p.rolle === 'partner' || p.rolle === 'andere'; }), kind = false;
+    zurueck(a, a); delete a._auto;
+    pp.forEach(function (p) { p.jn = p.jn || {}; zurueck(p, p); zurueck(p.jn, p); delete p._auto; });
     pp.forEach(function (p, i) {
-      p.jn = p.jn || {}; var x = alter(p.geb, tag);
-      if (i && p.rolle === 'kind') { if (x !== null && x < 18) { kind = true; if (x >= 15) setze(p, 'familienstand', 'ledig'); } if (x !== null && x >= 7 && x < 15) setze(p.jn, 'schueler', 'ja'); }
+      var x = alter(p.geb, tag);
+      if (i && p.rolle === 'kind') { if (x !== null && x < 18) { kind = true; if (x >= 15) annahme(p, p, 'familienstand', 'ledig'); } if (x !== null && x >= 7 && x < 15) annahme(p.jn, p, 'schueler', 'ja'); }
     });
-    if (allein && kind) setze(pp[0].jn, 'alleinerziehend', 'ja');
-    if (a.wohnen && pp.length > 1) setze(a, 'personenWohnung', String(pp.length)); // allein: fragen, Mitbewohner werden leicht vergessen
+    var selbst = false;
+    pp.forEach(function (p, i) {
+      var b = blatt(p, i, tag); if (b !== 'HA' && b !== 'WEP') return;
+      if (p.arbeit === 'ja') annahme(p.jn, p, 'angestellt5Jahre', 'ja'); if (jnVon(p.jn, 'selbstJetzt') === 'ja') annahme(p.jn, p, 'selbst5Jahre', 'ja'); // wer es jetzt ist, war es auch in den letzten 5 Jahren
+      if (jnVon(p.jn, 'selbst5Jahre') === 'ja') selbst = true;
+    });
+    a.vermoegen = a.vermoegen || {}; zurueck(a.vermoegen, a.vermoegen); delete a.vermoegen._auto;
+    if (selbst) annahme(a.vermoegen, a.vermoegen, 'selbstImHaushalt', 'ja'); if (a.wohnen === 'eigentum') annahme(a.vermoegen, a.vermoegen, 'eigenheim', 'ja');
+    if (allein && kind && !a.andereDa) annahme(pp[0].jn, pp[0], 'alleinerziehend', 'ja');
+    if (a.wohnen && pp.length > 1 && !a.andereDa) annahme(a, a, 'personenWohnung', String(pp.length)); // allein: fragen, Mitbewohner werden leicht vergessen
     return a;
   }
+  // ---------- Bestätigen: Jede Seite muss einmal mit „Weiter“ bestätigt sein (Prüfer-Funde 25.12.2026) ----------
+  // Fehlerart „Angenommenes ungesehen im Antrag“: Angaben aus Check, Ausweis oder Folgerung gelten erst, wenn die Person ihre Seite gesehen hat. Gemerkt wird, worauf
+  // die Seite beruhte; ändert sich das (Person dazu oder weg, Geburtsdatum, Wohnen, Arbeit …), ist sie wieder offen.
+  function grundlage(a, seite) {
+    var pp = a.personen || [], g = pp.map(function (p) { return [p.rolle, datum(p.geb)]; });
+    if (seite === 'haushalt' || seite === 'beginn') return '-';
+    if (seite === 'aufenthalt') g = [g, pp.map(fremd)];
+    if (seite === 'familie' || seite === 'lage' || seite === 'gesundheit') g = [g, pp.map(function (p) { return [p.familienstand || '', p.beziehung || '']; }).filter(function () { return seite !== 'familie'; })];
+    if (seite === 'frueher') g = [g, pp.map(function (p) { return [p.arbeit || '', jnVon(p.jn, 'selbstJetzt')]; })];
+    if (seite === 'vermoegen') g = [a.wohnen || '', pp.map(function (p) { return jnVon(p.jn, 'selbst5Jahre'); })];
+    return JSON.stringify(g);
+  }
+  function bestaetige(a, seite) { (a.gesehen = a.gesehen || {})[seite] = grundlage(a, seite); }
+  function bestaetigt(a, seite) { return !!a.gesehen && a.gesehen[seite] === grundlage(a, seite); }
+  // Haushalt geändert: Antworten, die am Haushalt hängen, neu fragen (sonst bliebe z. B. „alleinerziehend: nein“ nach dem Auszug des Partners)
+  function haushaltGeaendert(a) { (a.personen || []).forEach(function (p) { if (p.jn) delete p.jn.alleinerziehend; }); delete a.personenWohnung; }
   // Maschinenlesbare Zeilen auf der Rückseite des Personalausweises oder Aufenthaltstitels (ICAO Doc 9303-5, 3 × 30 Zeichen) bzw. im Reisepass (9303-4, 2 × 44).
   // Prüfziffern (9303-3, Gewichte 7-3-1) müssen stimmen, sonst nichts übernehmen. Namen haben keine Prüfziffer und stehen ohne Umlaute da (Ä = AE):
   // deshalb namePruefen. Ausweisnummer und Bild werden nie zurückgegeben. Ergebnis null, wenn nicht sicher gelesen.
@@ -344,12 +409,12 @@ var Akte = (function () {
       var d = datum(gebF.slice(4, 6) + '.' + gebF.slice(2, 4) + '.' + jahr); if (!d || !datumLage(d, 'vor', tag || heute + '-12-31')) d = datum(gebF.slice(4, 6) + '.' + gebF.slice(2, 4) + '.' + (jahr - 100)); if (!d) continue;
       var t2 = namen.replace(/<+$/, '').split('<<'); if (t2.length !== 2 || !/^[A-Z<]+$/.test(t2[0] + t2[1])) continue;
       var schoen = function (n) { return n.split('<').filter(Boolean).map(function (w) { return w.charAt(0) + w.slice(1).toLowerCase(); }).join(' '); };
-      return { nach: schoen(t2[0]), vor: schoen(t2[1]), geb: d, staat: STAAT[staatF.replace(/</g, '')] || '', namePruefen: /AE|OE|UE|SS/.test(namen) || namen.length - namen.replace(/<+$/, '').length === 0 };
+      return { nach: schoen(t2[0]), vor: schoen(t2[1]), geb: d, staat: STAAT[staatF.replace(/</g, '')] || '', namePruefen: /AE|OE|UE|SS/.test(namen), gekuerzt: !/<$/.test(namen) };
     }
     return null;
   }
   var STAAT = { D: 'deutsch', TUR: 'türkisch', SYR: 'syrisch', UKR: 'ukrainisch', AFG: 'afghanisch', IRQ: 'irakisch', IRN: 'iranisch', POL: 'polnisch', ROU: 'rumänisch', BGR: 'bulgarisch', ITA: 'italienisch', GRC: 'griechisch', HRV: 'kroatisch', RUS: 'russisch', SOM: 'somalisch', ERI: 'eritreisch', AUT: 'österreichisch', ESP: 'spanisch', FRA: 'französisch', HUN: 'ungarisch' };
 
-  return { ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;

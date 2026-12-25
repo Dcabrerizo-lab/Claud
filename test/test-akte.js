@@ -111,18 +111,41 @@ const CHECK = { adults: 2, kids: 2, young: 0, miete: 620, heizkosten: 90, warmwa
 const cc = A.ausCheck(A.leer(), CHECK, { name: 'Mira Beispiel', geb: '4.5.1990', strasse: 'Musterweg 4a', ort: '91054 Erlangen', tel: '0123' }, F);
 ck('aus dem Check: Haushalt, Name, Anschrift, Arbeit, Arbeitslosengeld, Mietwohnung, Boiler', cc.personen.map((p) => p.rolle).join() === 'ich,partner,kind,kind' && cc.personen[0].vor === 'Mira' && cc.personen[0].geb === '04.05.1990' && cc.personen[0].nr === '4a' && cc.personen[0].plz === '91054' && cc.personen[0].arbeit === 'ja' && cc.personen[1].einnahmen.join() === 'Arbeitslosengeld' && cc.wohnen === 'miete' && cc.warmwasser === 'dezentral', cc);
 ck('aus dem Check: keine Beträge, kein Auto, kein „nein“ erfunden', !['grundmiete', 'heizkosten', 'pauschalmiete', 'pauschal'].some((k) => k in cc) && !cc.autos.length && !JSON.stringify(cc).includes('nein'));
-ck('aus dem Check: eigene Antworten und Personen bleiben', (() => { const a = voll(), v = JSON.stringify(a); A.ausCheck(a, { adults: 1, kids: 5, miete: 0, wohnart: 'eigentum' }, { name: 'Andere Person', geb: '1.1.2000' }, F); return JSON.stringify(Object.assign({}, a, { personen: a.personen.map((p) => Object.assign({}, p, { tel: undefined })) })) === JSON.stringify(JSON.parse(v)); })());
+ck('aus dem Check: eigene Antworten und Personen bleiben', (() => { const a = voll(), v = JSON.stringify(a); A.ausCheck(a, { adults: 1, kids: 5, miete: 0, wohnart: 'eigentum' }, { name: 'Andere Person', geb: '1.1.2000' }, F); delete a.ausCheck; return JSON.stringify(a) === v; })());
+ck('aus dem Check nur einmal: Abgewähltes, Gelöschtes und entfernte Personen kommen nicht zurück', (() => { const a = A.ausCheck(A.leer(), CHECK, { name: 'Mira Beispiel', tel: '0123' }, F); a.personen.splice(1, 1); a.personen[0].tel = ''; a.personen[0].einnahmen = ['Keine']; A.ausCheck(a, CHECK, { name: 'Mira Beispiel', tel: '0123' }, F); return a.personen.length === 3 && !a.personen[0].tel && a.personen[0].einnahmen.join() === 'Keine'; })());
+ck('Verwandte oder Mitbewohner laut Check: weder Personenzahl noch alleinerziehend gefolgert', (() => { const a = A.ausCheck(A.leer(), { adults: 1, kids: 1, miete: 500, hhAndere: 'verwandte' }, {}, F); a.personen[1].geb = '14.03.2018'; A.folgern(a, TAG); return !a.personenWohnung && !a.personen[0].jn.alleinerziehend; })());
 ck('mehrteiliger Name wird nicht geraten', !A.ausCheck(A.leer(), {}, { name: 'Ana García López' }, F).personen[0].vor);
 const fg = A.folgern({ personen: [{ rolle: 'ich' }, { rolle: 'kind', geb: '14.03.2018' }, { rolle: 'kind', geb: '01.01.2011' }], wohnen: 'miete' }, TAG);
 ck('Folgerungen: Schulkind, ledig unter 18, alleinerziehend, Personenzahl; nicht bei Erwachsenen im Haushalt; allein wird gefragt', fg.personen[1].jn.schueler === 'ja' && !fg.personen[2].jn.schueler && fg.personen[2].familienstand === 'ledig' && fg.personen[0].jn.alleinerziehend === 'ja' && fg.personenWohnung === '3' &&
   !A.folgern({ personen: [{ rolle: 'ich' }, { rolle: 'andere' }, { rolle: 'kind', geb: '14.03.2018' }] }, TAG).personen[0].jn.alleinerziehend && !A.folgern({ personen: [{ rolle: 'ich' }], wohnen: 'miete' }, TAG).personenWohnung);
 ck('Folgerungen überschreiben nichts', (() => { const a = voll(); a.personen[2].jn.schueler = 'nein'; const v = JSON.stringify(a); A.folgern(a, TAG); return JSON.stringify(a) === v; })());
-// Ausweis: Prüfziffern selbst berechnet (ICAO Doc 9303-3), Muster ERIKSSON aus Doc 9303-5 (TD1) und 9303-4 (Reisepass)
+ck('Folgerungen veralten nicht: Geburtsdatum, Haushalt und Personenzahl geändert → neu gezogen; eigene Antwort bleibt', (() => {
+  const a = { personen: [{ rolle: 'ich' }, { rolle: 'kind', geb: '14.03.2018' }], wohnen: 'miete' }; A.folgern(a, TAG); const k = a.personen[1];
+  k.geb = '14.03.2024'; A.folgern(a, TAG); const klein = !k.jn.schueler; k.geb = '14.03.2010'; A.folgern(a, TAG); const teen = k.familienstand === 'ledig'; k.geb = '14.03.2001'; A.folgern(a, TAG); const gross = !k.familienstand && !a.personen[0].jn.alleinerziehend;
+  a.personen.push({ rolle: 'partner' }); A.folgern(a, TAG); const drei = a.personenWohnung === '3'; a.personenWohnung = '5'; a.personen.pop(); A.folgern(a, TAG);
+  return klein && teen && gross && drei && a.personenWohnung === '5';
+})());
+ck('abgeleitete Antworten verschwinden mit ihrem Grund (Arbeit, Selbständigkeit, Eigenheim)', (() => { const a = { personen: [{ rolle: 'ich', arbeit: 'ja', jn: { selbstJetzt: 'ja' } }], wohnen: 'eigentum' }; A.folgern(a, TAG); const p = a.personen[0], da = p.jn.angestellt5Jahre === 'ja' && p.jn.selbst5Jahre === 'ja' && a.vermoegen.selbstImHaushalt === 'ja' && a.vermoegen.eigenheim === 'ja';
+  p.arbeit = 'nein'; p.jn.selbstJetzt = 'nein'; a.wohnen = 'miete'; A.folgern(a, TAG); return da && !p.jn.angestellt5Jahre && !p.jn.selbst5Jahre && !a.vermoegen.selbstImHaushalt && !a.vermoegen.eigenheim; })());
+ck('Widerspruch: alleinerziehend mit Partner, Miete mit Eigenheim', fehlt(jn(0, { alleinerziehend: 'ja' })) === 'alleinerziehend' && (() => { const a = voll(); a.vermoegen.eigenheim = 'ja'; return fehlt(a) === 'eigenheim'; })());
+ck('Bestätigung gilt nur, solange die Grundlage gleich bleibt', (() => { const a = voll(), alle1 = ['haushalt', 'adresse', 'familie', 'lage', 'kasse', 'arbeit', 'einnahmen', 'frueher', 'wohnen', 'vermoegen', 'beginn']; const vorher = alle1.every((x) => !A.bestaetigt(a, x)); alle1.forEach((x) => A.bestaetige(a, x)); const ok = alle1.every((x) => A.bestaetigt(a, x));
+  a.personen[2].geb = '01.01.2023'; const geb = !A.bestaetigt(a, 'lage') && A.bestaetigt(a, 'beginn'); a.personen[2].geb = '16.01.2012'; a.wohnen = 'eigentum'; const w1 = !A.bestaetigt(a, 'vermoegen') && A.bestaetigt(a, 'lage'); a.personen[1].arbeit = 'ja'; const ar = !A.bestaetigt(a, 'frueher'); a.personen.pop(); return vorher && ok && geb && w1 && ar && !A.bestaetigt(a, 'wohnen') && !A.bestaetigt(a, 'einnahmen'); })());
 const TD1 = ['I<UTOD231458907<<<<<<<<<<<<<<<', '7408122F1204159UTO<<<<<<<<<<<6', 'ERIKSSON<<ANNA<MARIA<<<<<<<<<<'], TD3 = ['P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<', 'L898902C36UTO7408122F1204159ZE184226B<<<<<10'];
+ck('Ausweis: abgeschnittener Name wird gemeldet', (() => { const l = 'ERIKSSON<<ANNA<MARIA<JOSEFINEX'; return l.length === 30 && A.ausweis([TD1[0], TD1[1], l].join('\n'), TAG).gekuerzt && !A.ausweis(TD1.join('\n'), TAG).gekuerzt; })());
+// Ausweis: Prüfziffern selbst berechnet (ICAO Doc 9303-3), Muster ERIKSSON aus Doc 9303-5 (TD1) und 9303-4 (Reisepass)
 const aw = A.ausweis('Rückseite\n' + TD1.join('\n'), TAG), pass = A.ausweis(TD3.join('\n'), TAG);
 ck('Ausweis und Reisepass gelesen, keine Ausweisnummer im Ergebnis', aw && aw.vor === 'Anna Maria' && aw.nach === 'Eriksson' && aw.geb === '12.08.1974' && pass && pass.geb === '12.08.1974' && pass.nach === 'Eriksson' && !/D23145890|L898902C3/.test(JSON.stringify([aw, pass])), [aw, pass]);
 ck('Ausweis: O statt 0 im Datum wird über die Prüfziffer gerettet, jede verfälschte Ziffer abgelehnt', !!A.ausweis([TD1[0], TD1[1].replace('7408122', '74O8122'), TD1[2]].join('\n'), TAG) && [0, 1, 2, 3, 4, 5].every((i) => { const l = TD1[1].split(''); l[i] = String((+l[i] + 1) % 10); return A.ausweis([TD1[0], l.join(''), TD1[2]].join('\n'), TAG) === null; }));
 ck('Ausweis: fehlende Zeile, Fließtext oder leer → nichts', A.ausweis(TD1.slice(1).join('\n'), TAG) === null && A.ausweis('Personalausweis Mira Beispiel 04.05.1990', TAG) === null && A.ausweis('', TAG) === null);
+
+// Konto, Steuer-ID, Rentennummer, Geschlecht: Prüfziffern, eigener Weg, nie in der Akte. Muster: IBAN DE89… (ISO 13616), Steuer-ID 86095742719 und RV 15070649C103 (öffentliche Beispiele)
+ck('Prüfziffern: Muster gültig, jede geänderte Ziffer und Zahlendreher abgelehnt', A.iban('DE89 3704 0044 0532 0130 00') === 'DE89370400440532013000' && A.steuer('86 095 742 719') === '86095742719' && A.rente('15 070649 C 103') === '15070649C103' &&
+  [['iban', 'DE89370400440532013000'], ['steuer', '86095742719'], ['rente', '15070649C103']].every(([f, v]) => [...v].every((z, i) => !/\d/.test(z) || A[f](v.slice(0, i) + ((+z + 1) % 10) + v.slice(i + 1)) === '')) && A.iban('AT611904300234573201') === '');
+const GEHEIM = { inhaber: 'Ana von der Heide', iban: 'DE89370400440532013000', personen: [{ steuer: '86095742719', rv: '15070649C103', geschlecht: 'w' }, { geschlecht: 'm', steuer: '123' }, { geschlecht: 'k' }] };
+const pe = (v, i) => o(A.privatEintraege(voll(), GEHEIM, v, i, TAG));
+ck('privat: richtige Felder je Formular, Ungültiges bleibt leer, andere Formulare leer', pe('HA', 0).txtfKontoIBAN === 'DE89370400440532013000' && pe('HA', 0).chbxWeiblich === 'X' && pe('HA', 0).txtfRVNr === '15070649C103' && pe('WEP', 1).chbxBGMaennlich === 'X' && !pe('WEP', 1).numfStIDNr && pe('KI', 2).chbxKindKeine === 'X' && !pe('HA', 0).chbxMaennlich && A.privatEintraege(voll(), GEHEIM, 'EK', 0, TAG).length === 0 && A.privatEintraege(voll(), GEHEIM, 'KI', 1, TAG).length === 0 && A.privatEintraege(voll(), null, 'HA', 0, TAG).length === 0);
+ck('privat steht nie in den Einträgen der Akte', Object.keys(BLATT).every((v) => A.eintraege(Object.assign(voll(), GEHEIM.iban ? { iban: GEHEIM.iban } : {}), v, BLATT[v], TAG).every((x) => x.aus === 'akte' && !/IBAN|txtfKonto|StID|RVNr/.test(x.feld))));
+ck('von Hand: Erledigtes fällt weg, Unterschrift bleibt', A.vonHand(voll(), 'HA', 0, TAG, GEHEIM).every((x) => !['konto', 'nummern', 'geschlecht'].includes(x)) && A.vonHand(voll(), 'HA', 0, TAG, GEHEIM).includes('unterschrift') && A.vonHand(voll(), 'WEP', 1, TAG, GEHEIM).includes('nummern'));
 
 (async () => {
   let L = null;
@@ -159,6 +182,10 @@ ck('Ausweis: fehlende Zeile, Fließtext oder leer → nichts', A.ausweis(TD1.sli
       if (process.env.AMT_AUS) fs.writeFileSync(path.join(process.env.AMT_AUS, 'komplett.pdf'), eine);
       ck('eine Druckdatei: alle Seiten, keine offenen Felder', d1.getPageCount() === n1 && d1.getForm().getFields().length === 0);
       ck('Druckdatei: keine toten Verweise auf den Seiten', d1.getPages().every((pg) => { const an = pg.node.Annots(); return !an || an.asArray().every((x) => d1.context.lookup(x)); }));
+    }
+    for (const [v, i] of [['HA', 0], ['WEP', 1], ['KI', 2]]) {
+      const fa = P.FASSUNGEN.find((x) => x.vordruck === v), l = A.eintraege(voll(), v, i, TAG).concat(A.privatEintraege(voll(), GEHEIM, v, i, TAG)), soll = o(l), ist = await lies(await P.fuellen(L, echt(v) || await pdf(v), fa.id, l));
+      ck(v + ' mit Konto und Nummern: im PDF steht genau das', Object.keys(ist).every((k) => ist[k] === (soll[k] || '')) && P.PRIVAT[v].every((f) => arten(v)[f]), Object.keys(ist).filter((k) => ist[k] !== (soll[k] || '')));
     }
     const kduPdf = await pdf('KDU'), code = async (x1) => { try { await P.fuellen(L, kduPdf, 'KDU-2026-10', [x1]); return ''; } catch (x) { return x.code; } };
     ck('Betrag ohne Antwort aus der Akte bleibt gesperrt (Check-Wert)', await code({ feld: 'numfBedarfHeizkosten', wert: '90,00' }) === 'nichtErlaubt');

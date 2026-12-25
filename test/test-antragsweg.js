@@ -62,7 +62,24 @@ ck('Paket: kein Schlüssel statt Text', !/zu:[a-z]|undefined|null/.test(w.textCo
   await foto(1); ck('Ausweis unlesbar: Meldung, nichts eingetragen', /nicht sicher lesbar/.test($('.aw-meldung').textContent) && !neu.personen[1].vor);
   text = ['I<UTOD231458907<<<<<<<<<<<<<<<', '7408122F1204159UTO<<<<<<<<<<<6', 'ERIKSSON<<ANNA<MARIA<<<<<<<<<<'].join('\n');
   klick(alle('.aw-foto')[1]); fall2 = 'B'; for (let k = 0; k < 10; k++) await Promise.resolve(); ck('Fall gewechselt beim Ausweis: nichts übernommen', !neu.personen[1].vor);
-  await foto(1); ck('Ausweis gelesen: Angaben sichtbar, Bitte zu prüfen', alle('[data-aw="vor"]')[1].value === 'Anna Maria' && /Prüfe bitte/.test($('.aw-meldung').textContent));
+  await foto(1); ck('Ausweis gelesen: Angaben sichtbar, Bitte zu prüfen', alle('[data-aw="vor"]')[1].value === 'Anna Maria' && /Prüfe die Schreibweise/.test($('.aw-meldung').textContent));
+  await foto(0); ck('Ausweis weicht ab: eigene Eingabe bleibt, Unterschied wird genannt', $('[data-aw="vor"]').value === 'Mira' && /im Ausweis: Anna Maria/.test($('.aw-meldung').textContent), $('.aw-meldung').textContent);
+  // Fehlerart „Angenommenes ungesehen im Antrag“: vollständig vorausgefüllt, aber keine Seite bestätigt → kein Speichern, jede Seite wird gezeigt
+  const fertig = JSON.parse(JSON.stringify(akte)); delete fertig.gesehen; let gefuellt = 0; W.oeffnen(w, ctx(fertig, { pdf: { lib: () => Promise.resolve({}), vordruck: () => { gefuellt++; return Promise.resolve(null); }, ausgeben: () => {} } }), 'paket');
+  ck('nichts bestätigt: „Fast fertig“, Speichern gesperrt', titel() === 'Fast fertig' && /nicht bestätigt/.test(w.textContent)); klick($('.aw-weiter')); for (let k = 0; k < 20; k++) await Promise.resolve(); ck('nichts bestätigt: keine Datei', gefuellt === 0 && /vorausgefüllten Seiten/.test($('.aw-meldung').textContent));
+  klick(knopf('Jetzt ansehen')); const gezeigt = []; for (let k = 0; k < 20 && titel() !== 'Dein Antrag ist vorbereitet'; k++) { gezeigt.push(titel()); weiter(); }
+  ck('jede Seite einmal gezeigt, dann fertig', titel() === 'Dein Antrag ist vorbereitet' && gezeigt.length === new Set(gezeigt).size && gezeigt.length === 13, gezeigt);
+  W.oeffnen(w, ctx(fertig), 'wohnen'); waehle('wohnen', 'Im eigenen Haus oder in eigener Wohnung'); weiter();
+  ck('Wohnen geändert: Vermögen erscheint noch einmal, Eigenheim ist angetippt', titel() === 'Was besitzt ihr zusammen?' && $('[data-aw-frage="eigenheim"]').textContent.includes('Ja'), titel());
+  W.oeffnen(w, ctx(fertig), 'haushalt'); klick(knopf('+ Partnerin oder Partner')); ck('Partner dazu: alleinerziehend und Personenzahl neu', !fertig.personen[0].jn.alleinerziehend && fertig.personenWohnung === '3' && fertig.personen.length === 3, [fertig.personenWohnung, fertig.personen.length]);
+  // Konto und Nummern: eingetragen, nie gespeichert (Fehlerart „Geheimes im Speicher“)
+  { const ak = JSON.parse(JSON.stringify(akte)); const gespeichert = []; W.oeffnen(w, ctx(ak, { speichern: (x) => gespeichert.push(JSON.stringify(x)) }), 'paket');
+    const pf = (id, v, i) => { const e = alle(`[data-aw-privat="${id}"]`)[i || 0]; e.value = v; e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); e.dispatchEvent(new dom.window.Event('change', { bubbles: true })); };
+    pf('iban', 'DE89 3704 0044 0532 0130 01'); ck('falsche IBAN wird sofort gemeldet', /IBAN stimmt nicht/.test(w.textContent)); pf('iban', 'DE89 3704 0044 0532 0130 00'); ck('richtige IBAN: Meldung weg', !/IBAN stimmt nicht/.test(w.textContent));
+    pf('steuer', '86095742719'); klick(knopf('weiblich', $('[data-aw-geschlecht="0"]'))); klick(knopf('Übernehmen'));
+    const ha = $('[data-aw-form="HA"]').textContent; ck('Hauptantrag: Konto und Geschlecht nicht mehr von Hand, fehlende Rentennummer schon', !/Kontoverbindung|Geschlecht/.test(ha) && /Rentenversicherungsnummer/.test(ha), ha);
+    klick(knopf('← Angaben ändern')); setze('vor', 'Mira'); ck('nichts davon in der Akte oder beim Sichern', !/DE89|86095742719|geschlecht/.test(JSON.stringify(ak) + gespeichert.join()) && gespeichert.length > 0);
+    W.oeffnen(w, ctx(ak), 'paket'); ck('neu geöffnet: Konto und Nummern sind weg', $('[data-aw-privat="iban"]').value === '' && $('[data-aw-privat="steuer"]').value === ''); }
   W.zuruecksetzen(); ck('Zurücksetzen: keine Angaben mehr sichtbar', w.textContent === '');
   console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antragsweg)' : 'Antragsweg: alle ' + n + ' Prüfungen bestanden');
   process.exit(fails ? 1 : 0);

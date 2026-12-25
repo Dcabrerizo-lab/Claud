@@ -88,7 +88,9 @@ Stand 25.12.2026. David (25.12.2026): Die Automatisierung kommt vor den Pilot. B
 | `src/pdf-ausfuellen.js` | Fassung erkennen, Kontrollansicht, neue Datei. Je Fassung: `sicher` (Stammdaten), `akte`, `kreuze` und `knoepfe` (nur mit eigener Antwort aus der Haushaltsakte) |
 | Aus dem Check | weiterhin nur Stammdaten, nie Beträge: Heizkosten, Personenzahl und Auto-Wert meinen dort etwas anderes (Prüfvermerk 03.12.2026 im Zweig `claude/naechstes-update`) |
 | Falle | Hauptantrag Nr. 62 bis 66 meint den Arbeitgeber, der noch Lohn schuldet. Der jetzige gehört nur in die Anlage EK Nr. 9 bis 13 (Test `[akte]`) |
-| Nie | Konto/IBAN, Steuer-ID, Rentenversicherungsnummer, Unterschrift, Datum der Unterschrift |
+| Nie | Unterschrift, Datum der Unterschrift |
+| Nie speichern | Konto/IBAN, Steuer-ID, Rentenversicherungsnummer, Geschlecht (David 25.12.2026): eigenes Objekt `privat` im Arbeitsspeicher, Einträge mit `aus: 'privat'`, Prüfziffern Pflicht |
+| Bestätigen | `bestaetigt()`: jede Seite einmal mit „Weiter“, sonst kein Speichern; Merker `gesehen` mit Grundlage je Seite |
 | Ja/Nein-Knöpfe | nur mit eigener Antwort; offene Frage bleibt leer und steht in `fehlende()`, nie still „nein“ |
 | Test am Original | PDFs von arbeitsagentur.de in einen Ordner laden, `AMT_PDF=<Ordner> AMT_AUS=<Ordner> node test/test-akte.js` (zuletzt 25.12.2026, alle sechs Vordrucke grün) |
 | `src/antragsweg.js` | Oberfläche: 14 Themen, nur offene Seiten; bekommt alles über `ctx`. Erwerbsfähigkeit ist umgekehrt gefragt. Schon benutzte PDFs lehnt SoLo ab (`nichtLeer`) |

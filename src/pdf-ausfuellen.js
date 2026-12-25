@@ -75,6 +75,10 @@ var PdfAusfuellen = (function () {
         'rbtnMEB', 'rbtnMEBBehinderung', 'rbtnBehinderung', 'rbtnLeistungTeilhabe', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG', 'rbtnAngestellt', 'rbtnLohnanspruch', 'rbtnSelbstaendig', 'rbtnEntgeltersatz', 'rbtnWehrdienst', 'rbtnPflege',
         'rbtnAnspruchDritte', 'rbtnSchadenDritte', 'rbtnKVPV', 'rbtnPKV'] }
   ];
+  // privat (Entscheidung David 25.12.2026): Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht; nur mit aus: 'privat' (Akte.privatEintraege, wird nie gespeichert)
+  var PRIVAT = { HA: ['txtfKonto', 'txtfKontoIBAN', 'numfStIDNr', 'txtfRVNr', 'chbxRVNrVorhanden', 'chbxMaennlich', 'chbxWeiblich', 'chbxDivers', 'chbxKeineAngabe'],
+    WEP: ['numfStIDNr', 'txtfBGRVNr', 'chbxBGRVVorhanden', 'chbxBGMaennlich', 'chbxBGWeiblich', 'chbxBGDivers', 'chbxBGKeine'],
+    KI: ['numfStIDNr', 'txtfKindRVNr', 'chbxKindRVVorhanden', 'chbxKindMaennlich', 'chbxKindWeiblich', 'chbxKindDivers', 'chbxKindKeine'] };
   // akte, kreuze (Entscheidung David 25.12.2026): Felder, die SoLo nur mit einer Antwort aus der Haushaltsakte beschreibt (src/akte.js, Eintrag mit
   // aus: 'akte'). Dort meint jede Frage genau das Formularfeld. Aus dem Check kommt weiterhin nur, was in „sicher“ steht. Kreuze setzt SoLo nur,
   // es entfernt keine. knoepfe: Ja/Nein-Knöpfe, auch nur mit eigener Antwort. Ihre Werte beginnen in allen sechs Vordrucken mit „ja“ bzw. „nein“
@@ -150,6 +154,7 @@ var PdfAusfuellen = (function () {
     var v = String(wert == null ? '' : wert).trim();
     if (!v) return false;
     if (/^date/.test(feld)) return /^\d{2}\.\d{2}\.\d{4}$/.test(v);
+    if (/StIDNr$/.test(feld)) return /^\d{11}$/.test(v);
     if (/^numf/.test(feld)) return /^(\d{1,3}(\.\d{3})*|\d+)(,\d{1,2})?$/.test(v);
     if (/Plz$/.test(feld)) return /^\d{5}$/.test(v);
     return v.length <= 200;
@@ -190,9 +195,9 @@ var PdfAusfuellen = (function () {
       if (!bek || bek.id !== fa.id) throw fehler('fassung');
       var neu = [], kreuze = [], wahl = [];
       (eintraege || []).forEach(function (e) {
-        var ausAkte = e.aus === 'akte';
+        var ausAkte = e.aus === 'akte', ausPrivat = e.aus === 'privat' && (PRIVAT[fa.vordruck] || []).indexOf(e.feld) >= 0;
         if (e.kreuz) {
-          if (!ausAkte || (fa.kreuze || []).indexOf(e.feld) < 0) throw fehler('nichtErlaubt', e.feld);
+          if (!ausPrivat && (!ausAkte || (fa.kreuze || []).indexOf(e.feld) < 0)) throw fehler('nichtErlaubt', e.feld);
           var k = form.getField(e.feld);
           if (!(k instanceof L.PDFCheckBox)) throw fehler('nichtErlaubt', e.feld);
           if (!k.isChecked()) kreuze.push(k);
@@ -207,7 +212,7 @@ var PdfAusfuellen = (function () {
           if (g.getSelected() !== opt1[0]) wahl.push([g, opt1[0]]);
           return;
         }
-        if (fa.sicher.indexOf(e.feld) < 0 && !(ausAkte && (fa.akte || []).indexOf(e.feld) >= 0)) throw fehler('nichtErlaubt', e.feld);
+        if (fa.sicher.indexOf(e.feld) < 0 && !ausPrivat && !(ausAkte && (fa.akte || []).indexOf(e.feld) >= 0)) throw fehler('nichtErlaubt', e.feld);
         if (ausAkte && !gueltig(e.feld, e.wert)) throw fehler('ungueltig', e.feld);
         var f = form.getField(e.feld);
         if (!(f instanceof L.PDFTextField)) throw fehler('nichtErlaubt', e.feld);
@@ -389,7 +394,7 @@ var PdfAusfuellen = (function () {
     var h = f.querySelector('h4'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: false }); } catch (e) { /* alte WebView */ } }
   }
 
-  return { FASSUNGEN: FASSUNGEN, KOPF: KOPF, GESCHUETZT: GESCHUETZT, HINWEIS: HINWEIS, UI: UI, nameEindeutig: nameEindeutig, fingerabdruck: fingerabdruck, erkennen: erkennen, lesen: lesen,
+  return { FASSUNGEN: FASSUNGEN, PRIVAT: PRIVAT, KOPF: KOPF, GESCHUETZT: GESCHUETZT, HINWEIS: HINWEIS, UI: UI, nameEindeutig: nameEindeutig, fingerabdruck: fingerabdruck, erkennen: erkennen, lesen: lesen,
     vorschlag: vorschlag, fuellen: fuellen, zusammen: zusammen, gueltig: gueltig, karte: karte, verarbeiten: verarbeiten, neuerName: neuerName };
 })();
 if (typeof module !== 'undefined') module.exports = PdfAusfuellen;
