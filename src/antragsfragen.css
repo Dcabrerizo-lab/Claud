@@ -1,4 +1,4 @@
-/* Zusätze zu den aw-Klassen des Antragswegs (src/template.html) für src/antragsfragen.js. Beim Einbau in src/template.html übernehmen; bis dahin nur für die Probe-Seite. */
+/* Zusätze zu den aw-Klassen des Antragswegs (src/template.html) für src/antragsfragen.js. scripts/build.js setzt sie an der Marke AFSTIL ein (nur SoLo Start). */
 .af .aw-fragen { gap: 24px; }
 .af .aw-fragen > .kurz { flex: 0 1 11em; }
 .aw-frage { display: grid; gap: 8px; min-width: 0; }

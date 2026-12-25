@@ -77,6 +77,10 @@ const UMFAENGE = {
   start: { antragsweg: true, aus: ['geld', 'ausziehen'], ohne: OHNE_GELD, ordner: ['fristen', 'antraege', 'ergebnis', 'pflege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
 };
 const BEREICHE = ['geld', 'ausziehen'];
+// Antrag ausfüllen lassen: Reihenfolge im Modul (docs/ANTRAGSFRAGEN.md): Akte und Rechenteile, Fragen-Tabellen (unterhaltsvorschuss vor bildung), Bildschirme; zuletzt src/antragsweg-app.js
+const ANTRAGSWEG = ['pdf-ausfuellen.js', 'akte.js', 'akte-anlagen.js', 'wohngeld-felder.js', 'wohngeld-antrag.js', 'antrag-bogen.js', 'wbs-felder.js', 'wbs-antrag.js', 'uvg-felder.js', 'uvg-antrag.js', 'but-antrag.js', 'kindergeld-antrag.js', 'kinderzuschlag-antrag.js',
+  'elterngeld-antrag.js', 'bafoeg-antrag.js', 'ausweis-antrag.js', 'pflegegrad-antrag.js', 'sozialhilfe-antrag.js', 'rundfunk-antrag.js', 'schriftzug.js', 'fragen/gemeinsam.js', 'fragen/verzeichnis.js', 'fragen/kindergeld.js', 'fragen/kinderzuschlag.js', 'fragen/elterngeld.js',
+  'fragen/wohngeld.js', 'fragen/wbs.js', 'fragen/rundfunk.js', 'fragen/sozialhilfe.js', 'fragen/unterhaltsvorschuss.js', 'fragen/bildung.js', 'fragen/bafoeg.js', 'fragen/ausweis.js', 'fragen/pflegegrad.js', 'antragsfragen.js', 'antragsweg.js', 'antrag-konto.js'];
 // Dokument-Scanner (docs/DOKUMENT-SCANNER.md; Auftrag David 07.12.2026, in Start AN: Entscheidung David 13.12.2026): „Brief fotografieren“ öffnet in der App
 // zuerst den Dokument-Scanner (Android: Google ML Kit Document Scanner über die Play-Dienste, iOS: VisionKit), danach Texterkennung wie bisher. Web unverändert.
 // dokumentScanner: false = aus (bisherige Kamera, Hinweis- und Datenschutz-Absatz verborgen). Fehlt = an. SoLo Pflege & Rente: aus (VARIANTEN.pflege.dokumentScanner),
@@ -507,7 +511,7 @@ function render(opts = {}) {
     FA.filter((f) => f.antrag === 'ggeld').forEach((f) => { const u = f.url || (Q[f.q] || {}).url; if (!u) throw new Error('Amtsseite fehlt für Vordruck ' + f.id); if (!seiten[f.vordruck]) seiten[f.vordruck] = u; });
     const aw = read('antragsweg-app.js');
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
-    antragswegCode = read('pdf-ausfuellen.js') + read('akte.js') + read('antragsweg.js') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
+    antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
     parts.ausfuellhilfe += read('antragsweg-lader.js');
   }
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
@@ -553,9 +557,10 @@ function render(opts = {}) {
     .replace('<!--PRUEFPAKET-->', () => pp.teile)
     .replace('<!--LIZENZTEXTE-->', () => read('lizenzen.html')) // volle Lizenztexte der Drittbibliotheken (Prüfung 2.12.2026)
     .replace('/*PPSTIL*/\n', () => pp.css)
+    .replace('/*AFSTIL*/\n', () => (antragswegCode ? read('antragsfragen.css') : '')) // Fragen-Bildschirm der Anträge
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + briefSieJs(vari) + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(vari.version || require(path.join(ROOT, 'package.json')).version)));
-  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|KONTOAUSZUG|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
+  const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|KONTOAUSZUG|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|AFSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);
   if (left) throw new Error('Platzhalter nicht ersetzt: ' + left[0]);
   const datenDateien = opts.native && opts.plz !== false && behoerdenPvogMeta() ? { 'behoerden-pvog.json': jsonData('behoerden-pvog.json') } : {};
   // Datenblöcke der Sprachen ans Ende (nach allen Skripten): Die Startseite steht, bevor der Browser sie gelesen hat (src/sprachladen.js wartet beim Start darauf)
@@ -566,7 +571,9 @@ function render(opts = {}) {
   // Modul erst bei Bedarf: App <meta name="solo-<name>" content="module/<name>.js">, Web gepackter Datenblock id="solo-daten-<name>"
   const spaeter = (name, code) => !code ? '' : opts.native ? '<meta name="solo-' + name + '" content="module/' + name + '.js">\n' :
     '<script type="application/json" id="solo-daten-' + name + '">' + (() => { const roh = Buffer.from(code, 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); })() + '</script>\n';
-  const bloecke = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode) + spaeter('antragsweg', antragswegCode) + (sprachTeile.bloecke || '');
+  // Repariertes pdf.js (tools/pdfjs-web.js) im Browser selbst ausliefern: gepackte Datenblöcke, src/app.js ladePdfjs() startet sie als blob-Adressen. In der App liegt es in www/pdfjs
+  const pdfjsWeb = antragswegCode && !opts.native ? ['pdf.min', 'pdf.worker.min'].map((d) => spaeter(d === 'pdf.min' ? 'pdfjs' : 'pdfjs-worker', require('zlib').gunzipSync(fs.readFileSync(path.join(SRC, 'vendor', 'pdfjs', d + '.js.gz'))).toString('utf8'))).join('') : '';
+  const bloecke = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode) + spaeter('antragsweg', antragswegCode) + pdfjsWeb + (sprachTeile.bloecke || '');
   return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, kontoauszugCode, antragswegCode, variante: vari };
 }
 

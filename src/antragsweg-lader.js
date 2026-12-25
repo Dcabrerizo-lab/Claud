@@ -6,7 +6,8 @@
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
   'use strict';
-  var KANN = ['ggeld']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
+  var KANN = ['ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wohngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
+  var AUCH = ['hlu', 'bab']; // zweite Leistung mit demselben Antrag (AUCH dort)
   var ctx = null, echt = null, laeuft = false, warten = [], nr = 0, lader;
   function fertig() {
     laeuft = false;
@@ -42,7 +43,8 @@ var AntragswegApp = (function () {
     LOESCHTEIL: 'ant.teil', // Rückfrage „Angaben löschen“ (src/app.js LOESCH_TEILE)
     init: function (c) { ctx = c; },
     // Wechselt der Vorgang, während noch geladen wird, öffnet sich danach nichts mehr
-    kann: function (id) { return KANN.indexOf(id) >= 0; },
+    kann: function (id) { return KANN.indexOf(id) >= 0 || AUCH.indexOf(id) >= 0; },
+    alle: function () { return KANN.slice(); }, // „Meine Anträge“: jeden Antrag auch ohne Check öffnen
     oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
     // Satz im Kasten „An meine Beratungsstelle geben“: nur, wenn es im geöffneten Vorgang einen ausgefüllten Antrag gibt

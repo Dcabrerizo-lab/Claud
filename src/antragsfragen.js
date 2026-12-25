@@ -2,7 +2,7 @@
 // Eine Seite = ein Thema und höchstens eine Person, höchstens 5 Fragen. Nie raten: Offenes bleibt offen und steht am Ende in „Fehlt noch“. Vor dem Füllen sieht die Person ihre Angaben einmal ganz.
 // Aussehen und Bedienung wie src/antragsweg.js (Klassen aw-…). Kein eigener Speicher, kein Netz: alles kommt über ctx:
 //   { antraege: [Fragen-Tabelle, …], akte, speichern(akte), privat, speichernPrivat(privat), tag: () => 'jjjj-mm-tt', land: () => 'BY' | '', form(antrag) → 'H' | 'SR' | '' (nur Sozialhilfe), vorgang: () => id,
-//     kopf (true: Zurück-Knopf kommt von der App), schliessen(), vordrucke(namen, weiter) (holt fehlende PDFs, ruft dann weiter()), konto() (öffnet die Seite für IBAN, Steuer-ID, Geschlecht), drucken(element, titel),
+//     kopf (true: Zurück-Knopf kommt von der App), schliessen(), vordrucke(namen, weiter) (holt fehlende PDFs, ruft dann weiter()), konto(brauch, weiter) (öffnet die Seite für IBAN, Steuer-ID, Geschlecht: src/antrag-konto.js; danach weiter(privat)), drucken(element, titel),
 //     pdf: { pdfjs() → Promise<repariertes pdf.js>, lib() → Promise<pdf-lib>, zeichner() → Promise<Funktion aus src/schriftzug.js | null>, schrift() (nur Jobcenter-Anlagen), vordruck(name) → Promise<Bytes | null>, ausgeben(bytes, name) } }
 // Gemerkt in der Akte: akte.gefragt = { antrag: [Kürzel einer beantworteten Frage] } (nur welche Frage, nie die Antwort), damit „Meine Angaben“ jede Antwort wiederfindet.
 // akte.fragenEntwurf: Antworten einer Seite, die noch nicht mit „Weiter“ übernommen sind.
@@ -396,6 +396,12 @@ var Antragsfragen = (function () {
     });
     return aus;
   }
+  // Was die Seite „Konto und Nummern“ zeigen soll: { konto, steuer: [Personen], geschlecht: [Personen] }; null = dieser Antrag braucht nichts davon
+  function kontoBrauch(N, e, l) {
+    var o = { konto: false, steuer: [], geschlecht: [] }, ohne = Object.assign({}, e, { privat: { personen: {} } }); // ohne gespeicherte Nummern gefragt: Der Knopf bleibt zum Ändern da
+    l.forEach(function (x) { if (!x.vordruck) return; var h = []; try { h = N.vonHand(ohne, x); } catch (_) { /* erst nach den Pflichtangaben */ } var i = x.person || 0; if (h.indexOf('konto') >= 0) o.konto = true; ['steuer', 'geschlecht'].forEach(function (f) { if (h.indexOf(f) >= 0 && o[f].indexOf(i) < 0) o[f].push(i); }); });
+    return o.konto || o.steuer.length || o.geschlecht.length ? o : null;
+  }
   function fuellbar(x) { return !!x.vordruck && (!x.nurFuer || stelle[x.vordruck] === 'ja'); }
   function schlussZeigen(s) {
     var T = s.t, N = V().fuer(T), e = umgebung(T), alle = offen(T), off = alle.filter(function (y) { return !hinweis(y); }), stopp = off.filter(sperrt), l = N.formulare(e), erg = ergebnis[T.antrag] || {}; kopf();
@@ -420,7 +426,7 @@ var Antragsfragen = (function () {
       if (!teile[z[0]].length) return; var kt = el('div', 'aw-karte' + (z[0] === 'lesen' ? ' aw-offen' : '')); kt.setAttribute('data-af-teil', z[0]); kt.appendChild(el('h3', '', z[1])); var je = {}, u = el('ul'); teile[z[0]].forEach(function (y) { if (viele && y.wo.length === 1 && z[0] === 'hand') (je[y.wo[0]] = je[y.wo[0]] || []).push(y.t); else u.appendChild(el('li', '', y.t)); }); if (u.firstChild) kt.appendChild(u);
       l.forEach(function (x, i) { if (!je[i]) return; kt.appendChild(el('p', 'aw-fett', x.vordruck ? formularName(T, x) : 'Für ' + (vorname(c.akte, x.person || 0) || 'dich'))); var v = el('ul'); je[i].forEach(function (t) { v.appendChild(el('li', '', t)); }); kt.appendChild(v); }); b.appendChild(kt);
     });
-    if (c.konto && teile.hand.some(function (y) { return y.t === G().hand.konto || y.t === G().hand.geschlecht || y.t === G().hand.steuer; })) b.appendChild(knopf('aw-chip', 'Konto, Steuer-ID und Geschlecht auch eintragen lassen', function () { c.konto(); }));
+    var kb = c.konto ? kontoBrauch(N, e, l) : null; if (kb) b.appendChild(knopf('aw-chip', 'Konto, Steuer-ID und Geschlecht auch eintragen lassen', function () { c.konto(kb, function (p) { privat = p ? kopie(p) : { personen: {} }; privat.personen = privat.personen || {}; ergebnis = {}; lauf++; S = s; zeichnen('h'); }); }));
     var frei = freiwillige(T, l, e); if (frei.length && !stopp.length) b.appendChild(knopf('aw-chip', 'Freiwillige Angaben ergänzen (' + frei.length + ')', function () { gehe(fragenSeite(frei, s)); }));
     b.appendChild(knopf('aw-chip', 'Meine Angaben ansehen und ändern', function () { gehe({ art: 'angaben', t: T }); })); b.appendChild(el('p', '', 'Lies alles einmal durch. Du unterschreibst den Antrag, nicht SoLo.'));
 
@@ -484,7 +490,7 @@ var Antragsfragen = (function () {
   function vergessen() { S = null; verlauf = []; weg = {}; gesehen = {}; geprueft = {}; ergebnis = {}; stelle = {}; zeilenStand = {}; gemerkteAngaben = {}; }
   function oeffnen(ziel0, ctx, s) {
     c = ctx; box = ziel0; lauf++; vergessen(); privat = c.privat ? kopie(c.privat) : { personen: {} }; privat.personen = privat.personen || {};
-    if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile); S = null; if (s) geheZu(s); if (!S) gehe(naechste());
+    if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile, tag()); S = null; if (s) geheZu(s); if (!S) gehe(naechste());
   }
   // s: 'haushalt', 'angaben:<antrag>', 'schluss:<antrag>', 'liste' oder die Kennung einer Fragen-Seite aus seite()
   function geheZu(s) {
@@ -495,6 +501,8 @@ var Antragsfragen = (function () {
   }
   function zuruecksetzen() { lauf++; vergessen(); privat = null; if (box) box.textContent = ''; c = null; box = null; }
   function seite() { return !S ? '' : S.art === 'fragen' || S.art === 'stand' ? S.schluessel : S.t ? S.art + ':' + S.t.antrag : S.art; }
-  return { oeffnen: oeffnen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, seite: seite, gehe: function (s) { return c ? geheZu(s) : false; }, offen: function (T) { return c ? offen(T) : []; }, angaben: function (T) { return c ? angaben(T) : []; } };
+  // Dieselbe Seite noch einmal zeichnen (die App hatte im Kasten etwas anderes gezeigt: Vordrucke holen, Konto)
+  function nochmal() { if (!c || !S) return false; lauf++; zeichnen('h'); return true; }
+  return { oeffnen: oeffnen, zurueck: zurueck, nochmal: nochmal, zuruecksetzen: zuruecksetzen, seite: seite, gehe: function (s) { return c ? geheZu(s) : false; }, offen: function (T) { return c ? offen(T) : []; }, angaben: function (T) { return c ? angaben(T) : []; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Antragsfragen;
