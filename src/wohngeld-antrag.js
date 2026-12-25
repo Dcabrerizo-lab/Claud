@@ -239,10 +239,13 @@ var WohngeldAntrag = (function () {
   }
   // fassungen: andere Liste, z. B. src/kindergeld-antrag.js. Ziel { felder, teile: [2, 3, 3, 3] } verteilt einen Text auf mehrere Felder
   // → { bytes, fassung, zuLang: [Schlüssel], ohneFeld: [Schlüssel] }. Das Original bleibt unverändert.
-  function fuellen(P, bytes, liste, fassungen) {
+  // zeichner: Schriftzug.zeichner(…). Buchstaben außerhalb von Westeuropa (ı, ş, ł, kyrillisch) kennt die Schrift der Vordrucke nicht; ohne Zeichner → in zuLang (von Hand)
+  var FREMD = /[^\u0020-\u007e\u00a0-\u00ff\u20ac\u201a-\u201e\u2018-\u201d\u2013\u2014\u2026\u0160\u0161\u017d\u017e\u0152\u0153\u0178]/;
+  function fuellen(P, bytes, liste, fassungen, zeichner) {
     return lesen(P, bytes, fassungen).then(function (r) {
       if (!r.fassung) throw fehler('fassung');
       if ((r.fassung.art || 'BUND') !== liste.art) throw fehler('land'); // Antworten für einen anderen Vordruck: Fragen meinen nicht dasselbe
+      if (r.fassung.xfa && !P.soloXfa) throw fehler('nurApp'); // zweite Datenfassung im PDF (XFA), die Adobe anzeigt: nur mit repariertem pdf.js (scripts/pdfjs-xfa.js) richtig
       if (r.felder.some(function (w) { return w.wert && !VORGEDRUCKT.test(w.name); })) throw fehler('nichtLeer');
       var zuLang = [], ohne = [], setz = [], belegt = {};
       liste.forEach(function (e) {
@@ -254,7 +257,9 @@ var WohngeldAntrag = (function () {
           if (w.length !== 1 || (w[0].art === 'T') !== (e.wert != null) || belegt[w[0].id]) throw fehler('feld', e.k); // Zuordnung passt nicht genau einmal → gar nichts schreiben
           belegt[w[0].id] = true;
           if (e.wert != null && !passt(w[0], tl[1])) { zuLang.push(e.k); return; }
-          setz.push([w[0].id, e.wert != null ? { value: tl[1] } : { value: true }, e.k]);
+          var bild = e.wert != null && /[^\u0020-\u007e]/.test(tl[1]) && zeichner && P.soloXfa ? zeichner(tl[1], w[0]) : null;
+          if (e.wert != null && !bild && FREMD.test(tl[1].normalize('NFC'))) { zuLang.push(e.k); return; }
+          setz.push([w[0].id, e.wert == null ? { value: true } : bild ? { value: tl[1], soloPfad: bild } : { value: tl[1] }, e.k]);
         });
       });
       // Einnahmen einer Person nie halb: passt eine Angabe nicht, bleiben alle Zeilen dieser Person leer
