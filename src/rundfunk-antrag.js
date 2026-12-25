@@ -82,6 +82,17 @@ var RundfunkAntrag = (function () {
     grp = 'Zum Abschicken'; t('Weitere volljährige Personen in der Wohnung', m.namen.join(', ')); t('Kopie beilegen, kein Original', g[3]); t('An', AN);
     return aus;
   }
+  // Gilt die Befreiung sicher auch für diese Person (§ 4 Abs. 3 Nr. 1 bis 3 RBStV)? Ehe- und eingetragene Lebenspartner, Kinder unter 25. Minderjährige zahlen ohnehin nicht (§ 2 Abs. 2)
+  function erstreckt(a, tag, w, p, i) {
+    var x = A().alter(p.geb, tag), paar = function (y, n) { return !n || y.rolle === 'partner'; }; if (x !== null && x < 18) return true; if (!paar(w.p, w.i)) return !paar(p, i) ? false : true; // Kind beantragt: Eltern → eigener Hinweis
+    if (paar(p, i)) return /^(verheiratet|eingetragen)$/.test(p.familienstand) && p.familienstand === w.p.familienstand;
+    return p.rolle === 'kind' && x !== null && x < 25 && p.beziehung === (w.i ? 'partnerkind' : 'leiblich');
+  }
+  // Vorschläge für die Oberfläche. Nr. 4: gilt auch für Bewohner, deren Einkommen und Vermögen bei der Leistung berücksichtigt wurden → deshalb nie ein festes „nein“
+  var MIT = ' Sie gilt für sie nur, wenn ihr Einkommen und Vermögen bei der Leistung mitgerechnet wurde.';
+  var HINWEIS = {
+    rueckwirkend: 'Die Befreiung ist bis zu drei Jahre rückwirkend möglich, wenn der Bescheid so weit zurückreicht.', einJahr: 'Diese Befreiung gilt für ein Jahr. Danach ist ein neuer Antrag nötig.',
+    nichtFuerEltern: 'Die Befreiung gilt möglicherweise nicht für deine Eltern.' + MIT, nichtFuerMitbewohner: 'Die Befreiung gilt möglicherweise nicht für alle Erwachsenen in der Wohnung, zum Beispiel unverheiratete Partner, Kinder ab 25 oder Mitbewohner.' + MIT };
   // Formloser Antrag für die beiden Härtefälle: { an, betreff, absaetze }; null, solange Angaben fehlen oder das Online-Formular gilt
   function schreiben(a, privat, tag) {
     if (weg(a) !== 'schreiben' || fehlende(a, tag).length) return null; var r = rf(a), g = grund(a), w = wer(a), ich = a.personen[0], K = A(), m = mitbewohner(a, tag, w), ab = ['Sehr geehrte Damen und Herren,'];
@@ -97,8 +108,8 @@ var RundfunkAntrag = (function () {
     var w = wer(a), brief = weg(a) === 'schreiben', aus = [brief ? 'schreiben' : 'onlineFormular', 'unterschrift', 'nachweisKopie']; if (w && !brief && !anrede(a, privat, w.p)) aus.push('anrede'); if (w && !brief && !FAMTEXT[w.p.familienstand]) aus.push('familienstand');
     if (rf(a).grund === 'studium') aus.push('nachweisBedarf');
     // Hinweise: bis drei Jahre rückwirkend (§ 4 Abs. 4); nach knapper Ablehnung nur ein Jahr (Abs. 6 Satz 4), Grenze „weniger als der Rundfunkbeitrag“ ohne Zahl; gilt nicht für Mitbewohner und bei Kindern nicht für die Eltern (Abs. 3)
-    aus.push('hinweis:rueckwirkend'); if (rf(a).grund === 'knapp') aus.push('hinweis:einJahr'); if (w && w.p.rolle === 'kind') aus.push('hinweis:nichtFuerEltern'); if (w && (a.personen || []).some(function (p, i) { return i !== w.i && p.rolle === 'andere'; })) aus.push('hinweis:nichtFuerMitbewohner'); if (w && mitbewohner(a, tag, w).offen) aus.push('mitbewohner'); return aus;
+    aus.push('hinweis:rueckwirkend'); if (rf(a).grund === 'knapp') aus.push('hinweis:einJahr'); if (w && w.p.rolle === 'kind') aus.push('hinweis:nichtFuerEltern'); if (w && (a.personen || []).some(function (p, i) { return i !== w.i && !erstreckt(a, tag, w, p, i); })) aus.push('hinweis:nichtFuerMitbewohner'); if (w && mitbewohner(a, tag, w).offen) aus.push('mitbewohner'); return aus;
   }
-  return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, weg: weg, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
+  return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, HINWEIS: HINWEIS, weg: weg, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RundfunkAntrag;
