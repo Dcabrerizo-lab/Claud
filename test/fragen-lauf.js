@@ -104,7 +104,7 @@ function alleTexte(q, ks) {
 const summeVon = (q, ks) => require('crypto').createHash('sha256').update(JSON.stringify(alleTexte(q, ks))).digest('hex').slice(0, 10);
 function wortlaut(o) {
   const fehler = [], F = o.tabelle.fragen, L = o.liste || {};
-  Object.keys(F).filter((id) => setztKreuz(F[id])).forEach((id) => {
+  Object.keys(F).filter((id) => setztKreuz(F[id]) || L[id]).forEach((id) => {
     const e = L[id], summe = summeVon(F[id], o.kontexte(id, F[id])); if (!e) { fehler.push('„' + id + '“ fehlt in der Vergleichsliste (summe ' + summe + ')'); return; }
     if (!e.vordruck || !e.zeile || String(e.sinn || '').length < 8 || e.sinn.length > 200 || !/^\d{4}-\d{2}-\d{2}$/.test(e.geprueft || '')) fehler.push('„' + id + '“: Eintrag unvollständig');
     if (e.summe !== summe) fehler.push('„' + id + '“: Text geändert. Mit ' + e.vordruck + ', ' + e.zeile + ' vergleichen (' + e.sinn + '), dann geprueft und summe ' + summe + ' eintragen');

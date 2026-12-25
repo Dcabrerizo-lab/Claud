@@ -50,10 +50,12 @@ var RundfunkAntrag = (function () {
   var JE_PERSON = ['inWohnung', 'beiEltern', 'angemeldet', 'beitragsnummer', 'nummerUnbekannt'], JE_GRUND = ['nachweis', 'knapp', 'stationaer45', 'verzicht', 'leistung', 'studGrund', 'beduerftig'];
   function parken(r, key, l) { var o = {}; l.forEach(function (k) { if (r[k] !== undefined) o[k] = r[k]; delete r[k]; }); if (Object.keys(o).length) (r.geparkt = r.geparkt || {})[key] = { monat: String(r.stand || '').slice(0, 7), werte: o }; }
   function holen(r, key, l) { var g = (r.geparkt || {})[key]; if (!g) return; if (g.monat && g.monat === String(r.stand || '').slice(0, 7)) l.forEach(function (k) { if (g.werte[k] !== undefined) r[k] = g.werte[k]; }); delete r.geparkt[key]; }
+  // Geparktes von Personen, die nicht mehr da sind, wird gelöscht
+  function aufraeumen(a) { var r = rf(a), ids = (a.personen || []).map(function (p) { return p.id; }); Object.keys(r.geparkt || {}).forEach(function (k) { if (ids.indexOf(k.split(':')[1]) < 0) delete r.geparkt[k]; }); if (r.geparkt && !Object.keys(r.geparkt).length) delete r.geparkt; }
   function wechsle(a, was, neu) {
     var r = a.rf = a.rf || {}, alt = r[was], ich = ((a.personen || [])[0] || {}).id; if (alt === neu) return;
     if (was === 'wer' && (alt || neu !== ich)) { parken(r, 'person:' + (alt || ich), JE_PERSON); parken(r, 'grund:' + (alt || ich) + ':' + (r.grund || ''), JE_GRUND); r.wer = neu; holen(r, 'person:' + neu, JE_PERSON); holen(r, 'grund:' + neu + ':' + (r.grund || ''), JE_GRUND); }
-    if (was === 'grund' && alt) { var w = r.wer || ich; parken(r, 'grund:' + w + ':' + alt, JE_GRUND); holen(r, 'grund:' + w + ':' + neu, JE_GRUND); } r[was] = neu;
+    if (was === 'grund' && alt) { var w = r.wer || ich; parken(r, 'grund:' + w + ':' + alt, JE_GRUND); holen(r, 'grund:' + w + ':' + neu, JE_GRUND); } r[was] = neu; aufraeumen(a);
   }
   function bestaetige(a, tag) { (a.rf = a.rf || {}).stand = tag; }
   // Zusatzfragen zum gewählten Grund: [Frage, nötige Antwort]
@@ -76,7 +78,8 @@ var RundfunkAntrag = (function () {
   // [{ id, seite, person?, grund? }]; grund 'sperre' = so ist kein Antrag möglich
   function fehlende(a, tag) {
     var aus = [], K = A(), r = rf(a), g = grund(a), w = wer(a), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i, gr) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (gr) x.grund = gr; aus.push(x); };
-    if (!g) dazu('grund', 'rfGrund'); if (!w) dazu('wer', 'rfGrund'); if (!jn(r.nachweis)) dazu('nachweis', 'rfGrund'); if (!jn(r.inWohnung)) dazu('inWohnung', 'rfGrund'); if (g && g[0] === 'verzicht' && !LEISTUNG[r.leistung]) dazu('leistung', 'rfGrund'); zusatz(a).forEach(function (x) { if (!jn(r[x[0]])) dazu(x[0], 'rfGrund'); }); if (g && g[0] === 'studium' && !STUDIUM[r.studGrund]) dazu('studGrund', 'rfGrund'); if (!frisch(r.stand, tag)) dazu('stand', 'rfGrund', null, r.stand ? 'veraltet' : ''); if (sperre(a, tag)) dazu(sperre(a, tag), 'rfGrund', null, 'sperre');
+    if (!w && sperre(a, tag) !== 'keineWohnung') { dazu('wer', 'rfGrund'); return aus; } // zuerst die Person: alle übrigen Antworten gehören zu ihr
+    if (!g) dazu('grund', 'rfGrund'); if (!jn(r.nachweis)) dazu('nachweis', 'rfGrund'); if (!jn(r.inWohnung)) dazu('inWohnung', 'rfGrund'); if (g && g[0] === 'verzicht' && !LEISTUNG[r.leistung]) dazu('leistung', 'rfGrund'); zusatz(a).forEach(function (x) { if (!jn(r[x[0]])) dazu(x[0], 'rfGrund'); }); if (g && g[0] === 'studium' && !STUDIUM[r.studGrund]) dazu('studGrund', 'rfGrund'); if (!frisch(r.stand, tag)) dazu('stand', 'rfGrund', null, r.stand ? 'veraltet' : ''); if (sperre(a, tag)) dazu(sperre(a, tag), 'rfGrund', null, 'sperre');
     if (!jn(r.angemeldet)) dazu('angemeldet', 'rfKonto'); if (r.angemeldet === 'ja' && !bekannt(r) && r.nummerUnbekannt !== true) dazu('beitragsnummer', 'rfKonto');
     if (w) { ['vor', 'nach'].forEach(function (k) { if (!txt(w.p[k])) dazu(k, 'person', w.i); }); if (!K.datumLage(w.p.geb, 'vor', tag)) dazu('geb', 'person', w.i); }
     if (sperre(a, tag) !== 'keineWohnung') ['plz', 'ort', 'str', 'nr'].forEach(function (k) { if (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])) dazu(k, 'person', 0); });
@@ -120,6 +123,6 @@ var RundfunkAntrag = (function () {
     // Hinweise: bis drei Jahre rückwirkend (§ 4 Abs. 4); nach knapper Ablehnung nur ein Jahr (Abs. 6 Satz 4), Grenze „weniger als der Rundfunkbeitrag“ ohne Zahl; gilt nicht für Mitbewohner und bei Kindern nicht für die Eltern (Abs. 3)
     aus.push('hinweis:rueckwirkend'); if (rf(a).grund === 'knapp') aus.push('hinweis:einJahr'); if (w && w.p.rolle === 'kind') aus.push('hinweis:nichtFuerEltern'); if (w && (a.personen || []).some(function (p, i) { return i !== w.i && !erstreckt(a, tag, w, p, i); })) aus.push('hinweis:nichtFuerMitbewohner'); if (w && mitbewohner(a, tag, w).offen) aus.push('mitbewohner'); return aus;
   }
-  return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, HINWEIS: HINWEIS, weg: weg, wechsle: wechsle, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
+  return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, HINWEIS: HINWEIS, weg: weg, wechsle: wechsle, aufraeumen: aufraeumen, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = RundfunkAntrag;
