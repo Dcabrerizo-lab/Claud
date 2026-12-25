@@ -459,6 +459,8 @@ var Akte = (function () {
   // Was die Person selbst einträgt, je Formular (Schlüssel für die Texte der Oberfläche); 'zu:<Frage>' = Einzelheiten nach einem „ja“
   var ausland = function (p) { return fremd(p) || (!!txt(p.geburtsland) && !/^(deutsch|brd\b|bundesrepublik)/i.test(txt(p.geburtsland))); };
   // HA Nr. 73, WEP Nr. 66: nur, wenn in den letzten 5 Jahren nichts davon zutraf
+  // Nummern, nach denen das Formular nur Menschen ohne deutsche Staatsangehörigkeit fragt; SoLo erfasst sie nicht
+  var andererStaat = function (p) { return !!txt(p.staat) && !/^deutsch/i.test(txt(p.staat)) ? ['auslaenderNummern'] : []; };
   var nichts5 = function (p) { return ['angestellt5Jahre', 'selbst5Jahre', 'ersatzleistung5Jahre', 'dienst5Jahre', 'pflege5Jahre'].every(function (x) { return jnVon(p.jn, x) === 'nein'; }); };
   var FOLGE = ['schwanger', 'asylblg', 'schueler', 'andereLeistung', 'einrichtung', 'bezug3Jahre', 'angestellt5Jahre', 'lohnOffen', 'ersatzleistung5Jahre'];
   function vonHand(a, vordruck, person, tag, privat) {
@@ -466,9 +468,9 @@ var Akte = (function () {
     var weg = { konto: da.txtfKontoIBAN, nummern: da.numfStIDNr && (da.txtfRVNr || da.txtfBGRVNr || da.txtfKindRVNr), geschlecht: Object.keys(da).some(function (f) { return Object.keys(GESCHLECHT).some(function (g) { return GESCHLECHT[g].indexOf(f) >= 0; }); }) };
     var aus = [], personen = a.personen || [], p = personen[person || 0] || {}, bl = blatt(p, person || 0, tag);
     var folge = function (b) { jnFragen(p, b, tag).forEach(function (q) { if (FOLGE.indexOf(q[0]) >= 0 && jnVon(p.jn, q[0]) === 'ja') aus.push('zu:' + q[0]); }); };
-    if (vordruck === 'HA') { aus = ['konto', 'nummern', 'geschlecht', 'geburtsname']; if (jnVon(p.jn, 'keinWohnsitz') === 'ja') aus.push('wohnhaftBei'); if (ausland(p)) aus.push('einreise'); if (nichts5(p)) aus.push('lebensunterhalt');
+    if (vordruck === 'HA') { aus = ['konto', 'nummern', 'geschlecht', 'geburtsname', 'postfach'].concat(da.txtfKontoIBAN ? [] : ['kontoGrund'], andererStaat(p)); if (jnVon(p.jn, 'keinWohnsitz') === 'ja') aus.push('wohnhaftBei'); if (ausland(p)) aus.push('einreise'); if (nichts5(p)) aus.push('lebensunterhalt');
       if (mitbewohner(a, tag) || personen.some(function (y, i) { return i && !blatt(y, i, tag); })) aus.push('mitbewohner'); folge('HA'); }
-    else if (vordruck === 'WEP' || vordruck === 'KI') { aus = ['nummern', 'geschlecht', 'geburtsname'].concat(vordruck === 'KI' ? ['kindRest'] : [], ausland(p) ? ['einreise'] : [], vordruck === 'WEP' && nichts5(p) ? ['lebensunterhalt'] : []); if (bl === vordruck) folge(vordruck); }
+    else if (vordruck === 'WEP' || vordruck === 'KI') { aus = ['nummern', 'geschlecht', 'geburtsname'].concat(vordruck === 'KI' ? ['kindRest'] : [], andererStaat(p), ausland(p) ? ['einreise'] : [], vordruck === 'WEP' && nichts5(p) ? ['lebensunterhalt'] : []); if (bl === vordruck) folge(vordruck); }
     else if (vordruck === 'KDU') aus = ['flaeche', 'heizart'].concat(a.wohnen === 'eigentum' ? ['eigentum'] : [], a.warmwasser === 'dezentral' ? ['warmwasserBrennstoff'] : [], ['direktzahlung']);
     else if (vordruck === 'EK') aus = ['versicherungen', 'ausbildungsfoerderung'].concat(p.arbeit === 'ja' && jnVon(p.jn, 'zweiteStelle') === 'ja' ? ['zu:zweiteStelle'] : [], p.arbeit === 'ja' && jnVon(p.jn, 'fahrtkosten') === 'ja' ? ['zu:fahrtkosten'] : [], einnahmen(p).indexOf('Sonstige') >= 0 ? ['zu:sonstigeEinnahmen'] : [], kindergeldOffen(a, tag) ? ['kindergeld'] : []);
     else if (vordruck === 'VM') VMJN.forEach(function (q) { if (jnVon(a.vermoegen, q[0]) === 'ja' && q[0] !== 'eigenheim') aus.push('zu:' + q[0]); });
