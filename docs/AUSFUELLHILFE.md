@@ -85,6 +85,9 @@ Stand 25.12.2026. David (25.12.2026): Die Automatisierung kommt vor den Pilot. B
 | Teil | Inhalt |
 |---|---|
 | `src/akte.js` | Haushaltsakte: Fragen, die genau das meinen, was im Vordruck steht; `fehlende()` (nur was fehlt und gilt), `formulare()` (welche Anlagen), `eintraege()` (Werte je Formular), `vonHand()` |
+| `src/akte-anlagen.js` | Weiterbewilligungsantrag (WBA) und Anlagen UH3, VE, HG, UH1, SV: eigene Fragen (`FRAGEN`, `FRAGENWBA`), `formulare()` (löst „?“ über die Frage „verwandt?“), `formulareWba()`, `fehlende()`, `eintraege()`, `vonHand()` mit Texten `HAND`. Schreiben nur über `ablage()`/`ablageWba()`; neuer Zeitraum: `neuerWba()`. Test `[akte-anlagen]`, am Original mit `AMT_PDF` wie unten (25.12.2026 grün) |
+| WBA | Die Akte kann alt sein: Jeder Abschnitt erst nach „Stimmt das heute noch?“ = ja; „nein“ für alle nur, wenn auch Kinder unter 15 gefragt sind |
+| Fallen in den Vordrucken | WBA Nr. 20 und 26: erste Zeile heißt `…Z2`. UH1 Nr. 11 heißt `dataUHBEheGebDatum`. SV: Unterschrift bestätigt auch zwei gelesene Merkblätter |
 | `src/pdf-ausfuellen.js` | Fassung erkennen, Kontrollansicht, neue Datei. Je Fassung: `sicher` (Stammdaten), `akte`, `kreuze` und `knoepfe` (nur mit eigener Antwort aus der Haushaltsakte) |
 | Aus dem Check | weiterhin nur Stammdaten, nie Beträge: Heizkosten, Personenzahl und Auto-Wert meinen dort etwas anderes (Prüfvermerk 03.12.2026 im Zweig `claude/naechstes-update`) |
 | Falle | Hauptantrag Nr. 62 bis 66 meint den Arbeitgeber, der noch Lohn schuldet. Der jetzige gehört nur in die Anlage EK Nr. 9 bis 13 (Test `[akte]`) |

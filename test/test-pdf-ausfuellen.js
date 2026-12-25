@@ -57,9 +57,9 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
 
 (async () => {
   // ===== Fingerabdruck und Daten =====
-  ck('sechs Fassungen (HA, KDU, EK, VM, KI, WEP), jede mit Quelle, Abrufdatum, Stand und nur Feldern aus der Feldliste', P.FASSUNGEN.length === 6 && P.FASSUNGEN.every((f) => {
+  ck('zwölf Fassungen (HA, KDU, EK, VM, KI, WEP, WBA, UH3, VE, HG, UH1, SV), jede mit Quelle, Abrufdatum, Stand und nur Feldern aus der Feldliste', P.FASSUNGEN.length === 12 && P.FASSUNGEN.every((f) => {
     const fx = FIX.vordrucke[f.vordruck], namen = fx ? fx.felder.filter((x) => x[1] === 'T').map((x) => x[0]) : [];
-    return A.DATEN.QUELLEN[f.q] && /^\d{2}\.\d{2}\.\d{4}$/.test(f.abgerufen) && f.stand === fx.stand && f.sicher.length && f.sicher.every((s) => namen.includes(s));
+    return (f.q ? A.DATEN.QUELLEN[f.q] : f.url === fx.url) && /^\d{2}\.\d{2}\.\d{4}$/.test(f.abgerufen) && f.stand === fx.stand && f.sicher.length && f.sicher.every((s) => namen.includes(s));
   }));
   ck('sicher: keine Ankreuzfelder, keine Unterschrift/Datum der Unterschrift, kein Konto, keine Steuer-ID', P.FASSUNGEN.every((f) => f.sicher.every((s) => /^(txtf|numf|date)/.test(s) && !/Unterschrift|IBAN|Konto|StID|RVNr/.test(s))));
   const pdfs = {};

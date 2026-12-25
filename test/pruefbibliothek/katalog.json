@@ -4742,6 +4742,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-akte-anlagen",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Weiterbewilligungsantrag WBA und Anlagen UH3, VE, HG, UH1, SV (10/2026): richtige Anlage je Person, jeder Wert im richtigen Feld und sonst nichts; jede offene Angabe wird genannt, nie still „nein“ (auch nicht für Kinder unter 15); WBA-Abschnitte nur nach „stimmt heute noch“, „keine Änderung“ nur ausdrücklich; keine halben Tabellenzeilen, zu viele Zeilen und zu langer Text gemeldet; Antworten verschwinden, wenn die Person wechselt; Unterschrift gesperrt",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-akte-anlagen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ausfuellhilfe",
    "bereich": "Bedienung",
    "pruefung": "Ausfüllhilfe für die 5 häufigsten Anträge (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Pflegegrad, Grundsicherung im Alter) in SoLo Start: Inhalte mit Quelle und Stand je Frage, Werte nur aus dem Check (nichts erfunden), Kette Check → Antragsmappe → Ausfüllhilfe → zurück zur Mappe ohne Datenverlust, geänderte Werte erscheinen neu, ohne Lizenz sichtbar und ohne Berater-Inhalte [ansicht-rs]; Laden erst bei Bedarf (CSP über Prüfsumme); „PDF direkt ausfüllen“ nicht enthalten",
