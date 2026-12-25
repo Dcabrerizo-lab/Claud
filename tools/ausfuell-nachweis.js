@@ -117,6 +117,7 @@ const LATEIN = /^[\u0020-\u007e\u00a0-\u00ff\u20ac\u2013\u201e\u201c]*$/;
 function sichtbar(x, wLeer, wVoll, seiten, melde, k) {
   if (x.art !== 'T' || !LATEIN.test(x.wert) || (seiten[x.seite - 1] || {}).dreh) return; const [x0, y0, x1, y1] = x.rect; // fremde Buchstaben zeichnet SoLo als Umrisse: kein lesbarer Text im PDF, Test test-buchstaben
   const alt = new Set((wLeer[x.seite - 1] || []).map((w) => w.str + '@' + Math.round(w.x0) + '/' + Math.round(w.y0))), da = (wVoll[x.seite - 1] || []).filter((w) => !alt.has(w.str + '@' + Math.round(w.x0) + '/' + Math.round(w.y0)) && (w.y0 + w.y1) / 2 > y0 - 1 && (w.y0 + w.y1) / 2 < y1 + 1 && w.x1 > x0 - 1 && w.x0 < x1 + 1);
+  da.sort((a, b) => (Math.abs(a.y1 - b.y1) < 4 ? a.x0 - b.x0 : b.y1 - a.y1)); // Kästchenfelder liefert pdftotext nicht immer in Leserichtung
   if (!eng(da.map((w) => w.str).join('')).includes(eng(x.wert))) { melde('„' + k + '“ ist im Ausdruck nicht vollständig zu lesen: „' + kurz(da.map((w) => w.str).join(' ')) + '“ statt „' + kurz(x.wert) + '“ (' + kurz(x.name) + ')'); return; }
   const eigen = da.filter((w) => eng(x.wert).includes(eng(w.str))), rechts = Math.max(...eigen.map((w) => w.x1), 0), klein = Math.min(...eigen.map((w) => w.y1 - w.y0), 99);
   if (rechts > x1 + 2) melde('„' + k + '“ ragt ' + Math.round(rechts - x1) + ' Punkt aus dem Feld „' + kurz(x.name) + '“: „' + kurz(x.wert) + '“'); if (klein < 5) melde('„' + k + '“ ist zu klein gedruckt (' + klein.toFixed(1) + ' Punkt): „' + kurz(x.wert) + '“');
