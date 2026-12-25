@@ -251,7 +251,7 @@
   "kw.imp.offen": "Uwaga: ten plik nie jest zaszyfrowany. Prosimy otwierać go tylko wtedy, gdy pochodzi bezpośrednio z poradni.",
   "kw.intro": "Klient otwiera zawartość w swojej aplikacji SoLo w „Mój folder”. Tam zostaje zapisana jako nowa sprawa.",
   "kw.modus": "Co przekazać?",
-  "kw.modus.vorgang.t": "Klient dostaje wszystko, co jest zapisane w tej sprawie: dane, budżet domowy, terminy, listę dokumentów i wpisy w formularzach. Może dalej z tym pracować w swojej aplikacji SoLo.",
+  "kw.modus.vorgang.t": "Państwa klient dostaje to, co Państwo zaznaczą poniżej. Może dalej z tym pracować w swojej aplikacji SoLo. W danych do wniosków konto i numery nigdy nie są przekazywane od Państwa. Odwołania, pisma i notatki mogą zawierać sygnatury lub numery; prosimy je sprawdzić. Konto i numery od klienta dostają Państwo tylko, jeśli zaznaczy je osobno.",
   "kw.ordner": "Z poradni",
   "kw.pin.hinweis": "Proszę podać klientowi PIN ustnie. Proszę nie wysyłać go razem z kodem ani plikiem.",
   "kw.pin.sagen": "PIN dla klienta: {pin}",

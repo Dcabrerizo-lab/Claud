@@ -257,7 +257,7 @@
   "kw.imp.offen": "Attention : ce fichier n’est pas chiffré. Ouvrez-le seulement si vous l’avez reçu directement de votre service de conseil.",
   "kw.intro": "Votre client ouvre le contenu dans son appli SoLo, dans « Mon dossier ». Il y est enregistré comme nouveau dossier.",
   "kw.modus": "Que transmettez-vous ?",
-  "kw.modus.vorgang.t": "Votre client reçoit tout ce qui est enregistré dans ce dossier : données, budget du foyer, délais, liste de documents et saisies des formulaires. Il peut continuer à travailler avec dans son appli SoLo.",
+  "kw.modus.vorgang.t": "Votre client reçoit ce que vous cochez ci-dessous. Il peut continuer à travailler avec dans son appli SoLo. Dans les données pour les demandes, le compte et les numéros ne sont jamais transmis de votre part. Les recours, lettres et notes peuvent contenir des références de dossier ou des numéros ; vérifiez-les. Votre client vous transmet le compte et les numéros seulement s’il les coche à part.",
   "kw.ordner": "De votre service de conseil",
   "kw.pin.hinweis": "Dites le code PIN à votre client de vive voix. Ne l’envoyez pas avec le code ou le fichier.",
   "kw.pin.sagen": "PIN pour votre client : {pin}",
