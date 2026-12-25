@@ -1,0 +1,22 @@
+// Kleine Ersatztabelle für die Tests der Fragen-Tabellen Sozialhilfe, Unterhaltsvorschuss, Bildung: Fragen, die src/fragen/gemeinsam.js stellt. Gibt es die Datei, gelten ihre Fragen; hier bleibt nur, was dort fehlt.
+'use strict';
+const fs = require('fs'), path = require('path'), zwei = (n) => String(n).padStart(2, '0');
+const f = (id, art, text, mehr) => Object.assign({ art, text, lies: (k) => k.p[id], setz: (k, v) => { k.p[id] = v; } }, mehr), g = (id, art, text, mehr) => Object.assign({ art, text, lies: (k) => k.a[id], setz: (k, v) => { k.a[id] = v; } }, mehr);
+const FAM = ['ledig', 'verheiratet', 'getrennt', 'geschieden', 'verwitwet', 'eingetragen', 'aufgehoben'].map((x) => [x, x]);
+const geb = (k, z) => zwei(z.zahl(1, 28)) + '.' + zwei(z.zahl(1, 11)) + '.' + (k.p.rolle === 'kind' ? z.zahl(2003, 2026) : z.zahl(1945, 2000));
+const ERSATZ = {
+  seiten: { person: {}, familie: {}, haushalt: {}, wohnen: {}, heizung: {}, miete: {}, kasse: {} },
+  fragen: {
+    vor: f('vor', 'text', 'Vorname?'), nach: f('nach', 'text', 'Familienname?'), geb: f('geb', 'datum', 'Geboren am?', { zufall: geb }), geburtsort: f('geburtsort', 'text', 'Geburtsort?'), staat: f('staat', 'text', 'Staat?', { zufall: (k, z) => z.aus(['deutsch', 'deutsch', 'Syrien', 'Polen']) }),
+    str: f('str', 'text', 'Straße?'), nr: f('nr', 'text', 'Nummer?'), plz: f('plz', 'text', 'Postleitzahl?', { zufall: () => '91054' }), ort: f('ort', 'text', 'Ort?'), familienstand: f('familienstand', 'wahl', 'Familienstand?', { wahl: FAM }), getrenntSeit: f('getrenntSeit', 'datum', 'Seit wann?', { zufall: () => '01.02.2024' }),
+    wohnen: g('wohnen', 'wahl', 'Wie wohnt ihr?', { wahl: [['miete', 'Miete'], ['eigentum', 'Eigentum'], ['keine', 'keine Kosten']] }), personenWohnung: g('personenWohnung', 'zahl', 'Wie viele?', { zufall: (k, z) => String(k.a.personen.length + z.zahl(0, 2)) }), warmwasser: g('warmwasser', 'wahl', 'Warmwasser?', { wahl: [['zentral', 'zentral'], ['dezentral', 'dezentral']] })
+  }, hand: {}, gruende: {}
+};
+function gemeinsam() {
+  const p = path.join(__dirname, '../src/fragen/gemeinsam.js'), G = fs.existsSync(p) ? require(p) : {}, aus = {}; ['seiten', 'fragen', 'hand', 'gruende'].forEach((t) => { aus[t] = Object.assign({}, ERSATZ[t], G[t]); });
+  Object.keys(ERSATZ.fragen).forEach((id) => { const e = ERSATZ.fragen[id], q = aus.fragen[id]; if (e.zufall && q !== e) aus.fragen[id] = Object.assign({}, q, { zufall: e.zufall }); }); // Zufallsantworten passend zum Alter der Rolle
+  return aus;
+}
+// Alle Texte einer Tabelle auf Amtsdeutsch und kaputte Platzhalter prüfen → Liste der Funde
+function sprache(texte) { return texte.filter((t) => /§|undefined|null|\{|[a-zäöü,„] Sie\b|\bIhre?[mnrs]?\b|Person \d|falsche Leistung/.test(t)); }
+module.exports = { gemeinsam, sprache };
