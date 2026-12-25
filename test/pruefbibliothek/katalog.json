@@ -4780,6 +4780,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-kinderzuschlag",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Kinderzuschlag: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat mit veralteten Angaben), richtiger 6-Monats-Zeitraum mit und ohne laufenden Kinderzuschlag, genaue Tage bei 1 bis 12 Tagen, Bestätigung immer mit Datum, jeder Punkt „von Hand“ mit Text",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-kinderzuschlag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-bafoeg-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → BAföG (Formblatt 01, 03, 04) und Datenblatt BAB/Ausbildungsgeld: jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; antragstellende Person, Eltern und Ehegatte nicht vertauscht, unverheirateter Partner und Stiefelternteil nie als Elternteil oder Ehegatte; Elterneinkommen nur aus dem vorletzten Kalenderjahr vor dem Bewilligungszeitraum, eigene Einnahmen nur für diesen Zeitraum, Veränderliches nur aus dem laufenden Kalendermonat; Bewilligungszeitraum nie vor dem Antragsmonat; Werdegang ohne Lücke bis heute; Person mit unbekanntem Geburtsdatum oder Namen verschwindet nie; Vermögen und Alter am Tag des Antrags; Einkommen je Jahr (Geschwister mit verschiedenen Zeiträumen); alles Gefragte im BAB-Datenblatt; Widersprüche zur Akte; was nicht passt, aufs Beiblatt mit Kopf und Zeile; vertauschte Kreuzwerte ja/nein in Formblatt 04; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Einwilligung nie",
