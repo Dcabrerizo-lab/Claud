@@ -10,6 +10,7 @@
   "pc.so.2": "Regarde le résultat. Tu vois quelles aides sont possibles.",
   "pc.so.3": "Fais remplir la demande, signe-la et dépose-la au service compétent.",
   "pc.antrag": "Demande commencée",
+  "pc.antrag.offen": "Questions encore ouvertes : {n}",
   "pc.antrag.los": "Terminer la demande",
   "pc.erg.los": "Voir le résultat",
   "pc.check.offen": "Test commencé",

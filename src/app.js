@@ -6730,7 +6730,9 @@
   if (window.PcAnsicht) {
     var pcName = function (id) { return lang === 'de' ? Rules.NAMES[id] || id : t('n.' + id); }, PC_ANTRAG = { kinderzuschlag: 'kiz', pflegegrad: 'pflege', sozialhilfe: 'gsa', unterhaltsvorschuss: 'uvg', bildung: 'but' }; // Fragen-Tabelle → Leistung
     PcAnsicht.init({
-      t: t, lang: function () { return lang + (einfachSprache ? '-e' : ''); }, ansicht: function () { return aktAnsicht; },
+      t: t, lang: function () { return lang + (einfachSprache ? '-e' : ''); }, ansicht: function () { return aktAnsicht; }, vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; },
+      berater: function () { return faelleAn(); }, angeben: angeben, // Reiter „Ergebnis“ im Arbeitsplatz: Sprung zu einer fehlenden Angabe
+      stand: function () { var r = ''; ['lotse.akte', 'lotse.state'].forEach(function (k) { Store.get(k, function (v) { r += v || ''; }); }); return r; }, // hat sich etwas geändert? (Zahl der offenen Fragen neu zählen)
       ergebnis: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return { id: r.id, name: pcName(r.id), stufe: r.level, stufeText: t('lvl.' + r.level) }; }) : []; },
       // „Hier geht es weiter“: Frist zuerst, dann angefangene Anträge, dann der Check. Nur aus dem geöffneten Vorgang, nur lesen
       weiter: function () {

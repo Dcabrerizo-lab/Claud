@@ -10,6 +10,7 @@
   "pc.so.2": "Ergebnis ansehen. Du siehst, welche Hilfen möglich sind.",
   "pc.so.3": "Antrag ausfüllen lassen, unterschreiben und beim Amt abgeben.",
   "pc.antrag": "Antrag angefangen",
+  "pc.antrag.offen": "Noch offene Fragen: {n}",
   "pc.antrag.los": "Antrag fertig machen",
   "pc.erg.los": "Ergebnis ansehen",
   "pc.check.offen": "Check angefangen",

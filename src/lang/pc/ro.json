@@ -10,6 +10,7 @@
   "pc.so.2": "Vezi rezultatul. Afli ce ajutoare sunt posibile.",
   "pc.so.3": "Lasă SoLo să completeze cererea, semneaz-o și depune-o la autoritate.",
   "pc.antrag": "Cerere începută",
+  "pc.antrag.offen": "Întrebări rămase: {n}",
   "pc.antrag.los": "Termină cererea",
   "pc.erg.los": "Vezi rezultatul",
   "pc.check.offen": "Verificare începută",
