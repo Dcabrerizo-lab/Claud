@@ -121,7 +121,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich] „Pflege einschätzen“ öffnet Pflege', /^pflege/.test(ansicht(A) || ''), ansicht(A));
     nav(A, 'start'); await warte(30);
     A.klick(A.$('dwAntrag')); await bis(() => !!A.$('aw') && !A.$('aw').hidden, 8000); await warte(50);
-    check('[design-weich-antrag] „Antrag ausfüllen“ ohne Check-Ergebnis: Auswahl aller 13 Anträge, kein Link zu einer leeren Mappe, kein stummer Sprung zum Check', !!A.$('aw') && !A.$('aw').hidden && A.d.querySelectorAll('#aw [data-aw-wahl]').length === 13 && !A.d.querySelector('#aw .aw-zur-mappe') && !!A.d.querySelector('#aw .aw-zum-check') && A.$('mappe').hidden === true && ansicht(A) === 'start', ansicht(A));
+    check('[design-weich-antrag] „Antrag ausfüllen“ ohne Check-Ergebnis: Auswahl aller 14 Anträge, kein Link zu einer leeren Mappe, kein stummer Sprung zum Check', !!A.$('aw') && !A.$('aw').hidden && A.d.querySelectorAll('#aw [data-aw-wahl]').length === 14 && !A.d.querySelector('#aw .aw-zur-mappe') && !!A.d.querySelector('#aw .aw-zum-check') && A.$('mappe').hidden === true && ansicht(A) === 'start', ansicht(A));
     A.klick(A.$('awClose')); await warte(50);
     check('[design-weich-antrag] Zurück aus der Auswahl: wieder die Startseite', A.$('aw').hidden && ansicht(A) === 'start' && !A.$('app').classList.contains('pm'));
     nav(A, 'start'); await warte(30);
@@ -142,7 +142,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     const HH = { adults: 1, kids: 1, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '1600', ek1Netto: '1250', miete: '750', plz: '90402', vermoegen: '500', bezug: {} };
     const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.state': JSON.stringify({ s: HH, p: {}, e: true }), 'lotse.checkWeg': 'alles' }); await bereit(A); await warte(200);
     A.klick(A.$('dwAntrag')); await bis(() => !!A.d.querySelector('#aw .aw-zur-mappe'), 8000);
-    check('[design-weich-antrag] mit Check-Ergebnis: passende Anträge zuerst, übrige zugeklappt', !!A.d.querySelector('#aw .aw > .aw-antraege [data-aw-wahl]') && !!A.d.querySelector('#aw details.aw-mehr:not([open]) [data-aw-wahl]') && A.d.querySelectorAll('#aw [data-aw-wahl]').length === 13);
+    check('[design-weich-antrag] mit Check-Ergebnis: passende Anträge zuerst, übrige zugeklappt', !!A.d.querySelector('#aw .aw > .aw-antraege [data-aw-wahl]') && !!A.d.querySelector('#aw details.aw-mehr:not([open]) [data-aw-wahl]') && A.d.querySelectorAll('#aw [data-aw-wahl]').length === 14);
     A.klick(A.d.querySelector('#aw .aw-zur-mappe')); await bis(() => A.$('mappe').hidden === false, 4000);
     check('[design-weich-antrag] Link „Zur Antragsmappe“: Mappe offen, Auswahl zu', A.$('mappe').hidden === false && A.$('aw').hidden, ansicht(A));
     check('[design-weich] keine Skriptfehler (Antragsmappe)', !A.errors.length, A.errors);

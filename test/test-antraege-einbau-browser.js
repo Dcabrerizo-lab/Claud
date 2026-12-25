@@ -33,6 +33,7 @@ const FAELLE = [
   { id: 'gsa', check: ALT, personen: RENTE, plz: HN, weg: 'vordruck' },
   { id: 'uvg', check: BABY, personen: ELTERN, plz: HN, weg: 'offen', antworten: { beantragen: 'ja' } },
   { id: 'but', check: FAM, personen: MUTTER, plz: ER, weg: 'blatt', antworten: { beantragen: 'ja' } },
+  { id: 'wba', check: Object.assign({}, FAM, { bezug: { grundsicherungsgeld: true } }), personen: MUTTER, plz: ER, weg: 'vordruck' }, // Weiterbewilligung: kein Eintrag in der Mappe, Einstieg über die Auswahl
   { id: 'bafoeg', check: AZUBI, personen: JUNG, plz: ['10115', 'Berlin'], weg: 'offen', antworten: { will: 'bafoeg' } },
   { id: 'ausweis', check: Object.assign({}, ALT, { pflegegrad: 2 }), personen: RENTE, plz: HN, weg: 'vordruck', antworten: { antrag: 'ja' } },
   { id: 'pflege', check: Object.assign({}, ALT, { pflegegrad: 'antrag' }), personen: RENTE, plz: HN, weg: 'offen', antworten: { antrag: 'ja' } }
@@ -63,7 +64,7 @@ const FAELLE = [
   }));
   const weg = async (id) => {
     await p.evaluate(() => { location.hash = '#leistungen'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen'); await p.evaluate((x) => window.SoloMappe.oeffnenMit(x), id);
-    const k = p.locator('#mappe [data-aw-start="' + id + '"]'); if (!(await k.count())) return false;
+    if (id === 'wba') { await p.evaluate(() => window.AntragswegApp.oeffnen('wba')); await p.waitForSelector('#aw .aw h2'); return true; } const k = p.locator('#mappe [data-aw-start="' + id + '"]'); if (!(await k.count())) return false;
     await k.first().evaluate((e) => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }); await k.first().click(); await p.waitForSelector('#aw .aw h2'); return true;
   };
   const fahren = (f, start1) => p.evaluate('(' + fahre.toString() + ')(' + JSON.stringify({ start: start1, personen: f.personen, antworten: Object.assign(ADR(f.plz[0], f.plz[1]), f.antworten) }) + ')');
