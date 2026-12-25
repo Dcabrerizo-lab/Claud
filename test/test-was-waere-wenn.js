@@ -1,6 +1,7 @@
 // „Was wäre, wenn …?“ (src/mehrarbeit.js wasWaereWenn): Lohn, Miete, Unterhalt, Person zieht ein oder aus.
 //  [ww-gleich]  ohne Änderung kein Unterschied; bei mehr Lohn dasselbe wie „Lohnt sich mehr Arbeit?“ (rechne)
 //  [ww-check]   vorher und nachher sind die Karten des normalen Checks, Wege wie im Check, die Angaben selbst bleiben unverändert
+//  [ww-summe]   jede Leistung zum Leben ist gezählt, in der Grundsicherung enthalten, nur statt des üblichen Wegs möglich oder genannt; ohne festen Betrag keine Summe
 //  [ww-faelle]  einzelne Fälle, auch mit Liste der Einkommen; unmögliche Änderungen ergeben null
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -10,18 +11,33 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x
 const B = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, kidsAlter: true, young: 0, art1: 'lohn', brutto: 2000, netto: 1500, miete: 680, vermoegen: 0, mietstufe: 4, heute: 2026.95, unterhalt: 300, bezug: {} };
 const mit = (o) => Object.assign({}, B, o), w = (a, inp) => M.wasWaereWenn(inp || B, a, R), je = (r, id) => r.je.find((x) => x.id === id);
 {
-  const D = path.join(__dirname, 'fallbibliothek'), laut = [], anders = [], karten = []; let faelle = 0, lohn = 0;
+  const D = path.join(__dirname, 'fallbibliothek'), laut = [], anders = [], karten = []; let faelle = 0, lohn = 0, gleiche = 0;
   fs.readdirSync(D).filter((f) => /^faelle.*\.json$/.test(f)).forEach((f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')).faelle.forEach((x) => {
     if (!x.eingaben) return; const inp = Object.assign({ heute: x.rechentag || 2026.95 }, x.eingaben, { bezug: {} }), roh = JSON.stringify(inp); faelle++;
     const r = w({}, inp); if (r.bleibt || r.wechsel || r.je.some((y) => y.geaendert)) laut.push(x.id);
     const m = w({ miete: (Number(inp.miete) || 0) + 50 }, inp), o = R.evaluate(Object.assign({}, inp, { miete: (Number(inp.miete) || 0) + 50 }));
     if (JSON.stringify(m.wege.nachher) !== JSON.stringify(o.wege) || o.results.some((k) => { const z = je(m, k.id).nachher; return z.stand !== 'andererWeg' && z.stand !== 'fehlt' && z.stand !== k.level; })) karten.push(x.id);
     const p = M.rechne(inp, R, [200]);
-    if (p) { lohn++; const q = w({ lohn: 200 }, inp), z = p.zeilen[0]; if (Math.abs(q.netto.nachher - q.netto.vorher - z.nettoPlus) > 0.011 || Math.abs(q.leist.nachher.wert - q.leist.vorher.wert - z.leistPlus) > 0.011 || q.wechsel !== z.wechsel) anders.push([x.id, z.leistPlus, q.leist]); }
+    if (p) { lohn++; const q = w({ lohn: 200 }, inp), z = p.zeilen[0], sgb2 = q.leist.vorher.ok && q.leist.nachher.ok && !q.leist.vorher.ids.concat(q.leist.nachher.ids).some((y) => /^(gsa|hlu|asylblg)$/.test(y)); if (Math.abs(q.netto.nachher - q.netto.vorher - z.nettoPlus) > 0.011) anders.push([x.id, 'Netto']); if (sgb2) gleiche++; if (sgb2 && (Math.abs(q.leist.nachher.wert - q.leist.vorher.wert - z.leistPlus) > 0.011 || q.wechsel !== z.wechsel)) anders.push([x.id, z.leistPlus, q.leist]); }
     if (JSON.stringify(inp) !== roh) anders.push([x.id, 'Angaben verändert']);
   }));
   ck('[ww-gleich] ohne Änderung kein Unterschied (Fallbibliothek)', faelle > 400 && !laut.length, laut);
-  ck('[ww-gleich] mehr Lohn: dieselben Werte wie „Lohnt sich mehr Arbeit?“', lohn > 100 && !anders.length, [lohn, anders.slice(0, 3)]);
+  ck('[ww-gleich] mehr Lohn: dieselben Werte wie „Lohnt sich mehr Arbeit?“', lohn > 100 && gleiche > 100 && !anders.length, [lohn, gleiche, anders.slice(0, 3)]);
+  // W1 (Prüfung 25.12.2026): Grundsicherung im Alter fehlte in der Summe, gezählt wurde stattdessen Wohngeld
+  const LEBEN = ['wohngeld', 'kiz', 'ggeld', 'gsa', 'hlu', 'asylblg'], falsch = [], kam = {}; let sicher = 0;
+  const z = require('./zufall-angaben.js')(77), inps = []; for (let i = 0; i < 1500; i++) inps.push(z());
+  fs.readdirSync(D).filter((f) => /^faelle.*\.json$/.test(f)).forEach((f) => JSON.parse(fs.readFileSync(path.join(D, f), 'utf8')).faelle.forEach((x) => { if (x.eingaben) inps.push(Object.assign({ heute: x.rechentag || 2026.95 }, x.eingaben)); }));
+  inps.forEach((inp, nr) => [{}, { miete: (Number(inp.miete) || 0) + 100 }, { person: 'partnerAus' }, { person: 'partnerEin' }, { unterhalt: 0 }, { person: 'kindEin', alter: 0 }].forEach((a) => {
+    const r = w(a, inp), f = (t) => falsch.push([nr, Object.keys(a).join(), t]); if (!r) return;
+    ['vorher', 'nachher'].forEach((s) => { const l = r.leist[s], st = {}, karte = {}; r.je.forEach((y) => { st[y.id] = y[s].stand; karte[y.id] = y[s]; });
+      l.ids.forEach((id) => { kam[id] = (kam[id] || 0) + 1; if (st[id] === 'andererWeg') f('gezählt, aber nur anderer Weg: ' + id); if (karte[id].lo == null || karte[id].hi == null) f('gezählt ohne Betrag: ' + id); });
+      LEBEN.forEach((id) => { if (/^(ja|vielleicht|fehlt)$/.test(st[id]) && !l.ids.concat(l.enthalten, l.offen).includes(id)) f('fehlt still: ' + id); });
+      if (l.enthalten.length && (l.enthalten.join() !== 'hlu' || !(l.ids.concat(l.offen)).includes('gsa'))) f('enthalten ohne Grundsicherung'); if (l.ids.length > 1 && l.ids.join() !== 'wohngeld,kiz') f('zusammengezählt: ' + l.ids);
+      if (l.ok !== (l.wert !== null) || (l.ohneBetrag.length && l.ok) || (l.ok && l.offen.length && !l.wahl)) f('Summe trotz offener Karte'); });
+    if ((!r.leist.vorher.ok || !r.leist.nachher.ok) && !r.unsicher) f('nicht als unsicher gemeldet'); if (r.unsicher !== (r.bleibt === null) || r.unsicher !== (r.bleibtNachMiete === null)) f('Summe trotz unsicher'); if (!r.unsicher) sicher++;
+    r.je.forEach((y) => { if ((y.vorher.stand === 'andererWeg' || y.nachher.stand === 'andererWeg') && y.diff !== null) f('Unterschied bei anderem Weg: ' + y.id); });
+  }));
+  ck('[ww-summe] Fallbibliothek und 1.500 zufällige Haushalte: nie der andere Weg gezählt, keine Karte fehlt still, ohne Betrag keine Summe', !falsch.length && sicher > 1000 && ['wohngeld', 'kiz', 'ggeld', 'gsa', 'hlu'].every((id) => kam[id]), [falsch.length, falsch.slice(0, 5), sicher, kam]);
   ck('[ww-check] Miete + 50 €: Karten und Wege wie im normalen Check', !karten.length, karten);
 }
 {
@@ -31,11 +47,12 @@ const mit = (o) => Object.assign({}, B, o), w = (a, inp) => M.wasWaereWenn(inp |
   ck('[ww-faelle] Lohn fällt weg: Grundsicherungsgeld statt Wohngeld, nie zusammengezählt', weg.wechsel && weg.leist.nachher.ids.join() === 'ggeld' && je(weg, 'ggeld').nachher.stand === 'ja' && je(weg, 'wohngeld').nachher.stand === 'andererWeg' && weg.netto.nachher === 0, weg.leist);
   ck('[ww-faelle] Lohn kann nicht unter 0 sinken', JSON.stringify(w({ lohn: -9000 }).leist) === JSON.stringify(weg.leist) && w({ lohn: -9000 }).angaben.brutto === 0);
   const u = w({ unterhalt: 0 }, mit({ unterhaltFehlt: false }));
-  ck('[ww-faelle] Unterhalt fällt weg: Unterhaltsvorschuss möglich, 1 € weniger', /ja|vielleicht/.test(je(u, 'uvg').nachher.stand) && je(u, 'uvg').nachher.hi === 299 && u.kinder.nachher - u.kinder.vorher === -1, [je(u, 'uvg'), u.kinder]);
+  ck('[ww-faelle] Unterhalt fällt weg: Unterhaltsvorschuss möglich, 1 € weniger', /ja|vielleicht/.test(je(u, 'uvg').nachher.stand) && je(u, 'uvg').nachher.hi === 299 && u.kinder.nachher - u.kinder.vorher === -1 && u.unsicher && u.bleibt === null && u.hinweise.includes('ww.uvgAntrag'), [je(u, 'uvg'), u.kinder]);
   const k = w({ person: 'kindEin', alter: 0 });
-  ck('[ww-faelle] Baby: Kindergeld + 259 €, Kinderzuschlag steigt, Hinweis zum Unterhalt', je(k, 'kindergeld').diff === 259 && je(k, 'kiz').diff > 0 && k.angaben.kids === 2 && k.angaben.kidsU6 === 1 && k.hinweise.includes('ww.unterhaltPruefen') && k.bleibt === k.leist.nachher.wert - k.leist.vorher.wert + 259, k);
+  ck('[ww-faelle] Baby: Kindergeld + 259 €, Kinderzuschlag steigt, Hinweis zum Unterhalt', je(k, 'kindergeld').diff === 259 && je(k, 'kiz').diff > 0 && k.angaben.kids === 2 && k.angaben.kidsU6 === 1 && k.hinweise.includes('ww.unterhaltPruefen') && k.hinweise.includes('ww.baby') && k.bleibt === null, k);
+  const k8 = w({ person: 'kindEin', alter: 8 }); ck('[ww-faelle] älteres Kind: kein Hinweis zum Elterngeld', !k8.hinweise.includes('ww.baby'), k8.hinweise);
   const ka = w({ person: 'kindAus', alter: 8 });
-  ck('[ww-faelle] Kind zieht aus: kein Kindergeld, kein Kinderzuschlag, Kindergeld zählt im Unterschied mit', je(ka, 'kindergeld').nachher.stand === 'nein' && je(ka, 'kiz').nachher.stand === 'nein' && ka.kinder.nachher === 0 && ka.kinder.vorher === 559);
+  ck('[ww-faelle] Kind zieht aus: kein Kindergeld, kein Kinderzuschlag, Kindergeld zählt im Unterschied mit', je(ka, 'kindergeld').nachher.stand === 'nein' && je(ka, 'kiz').nachher.stand === 'nein' && ka.kinder.nachher === 0 && ka.kinder.vorher === 559 && ka.hinweise.includes('ww.selbstUnterhalt') && !w({ person: 'kindEin', alter: 8 }).hinweise.includes('ww.selbstUnterhalt'));
   ck('[ww-faelle] volljähriges Kind zieht ein; 14 und 12 Jahre richtig eingeordnet', w({ person: 'kindEin', alter: 19 }).angaben.young === 1 && w({ person: 'kindEin', alter: 14 }).angaben.kids14 === 1 && w({ person: 'kindEin', alter: 12 }).angaben.kinder12 === true && w({ person: 'kindEin', alter: 12 }).angaben.kids14 === 0);
   const bb = mit({ kids: 0, baby: 'da', egKinder: 1, kidsAlter: true, unterhalt: '' });
   ck('[ww-faelle] Baby da, bei „Kinder“ nicht mitgezählt: weiteres Kind und Auszug zählen richtig', je(w({ person: 'kindEin', alter: 5 }, bb), 'kindergeld').diff === 259 && je(w({ person: 'kindEin', alter: 9 }, bb), 'kindergeld').diff === 259 && je(w({ person: 'kindAus', alter: 0 }, bb), 'kindergeld').nachher.stand === 'nein');
@@ -46,6 +63,14 @@ const mit = (o) => Object.assign({}, B, o), w = (a, inp) => M.wasWaereWenn(inp |
   ck('[ww-faelle] Partner zieht wieder aus: eigenes Einkommen bleibt übrig (Netto auf 60 € genau, andere Steuerklasse)', zurueck.angaben.adults === 1 && zurueck.angaben.brutto === 2000 && Math.abs(zurueck.netto.nachher - 1500) < 60 && !('art2' in zurueck.angaben), zurueck.netto);
   const r = w({ person: 'partnerAus' }, mit({ adults: 2, art1: 'ohne', art2: 'rente', brutto: 900, brutto2: 900, netto: 800 }));
   ck('[ww-faelle] Partner mit dem einzigen Einkommen zieht aus: kein Einkommen übrig', r.netto.nachher === 0 && r.angaben.brutto === 0, r.netto);
+  // Von Hand: Grundsicherung = Bedarf − Einkommen, also gleicht sie die höhere Miete genau aus
+  const A = { adults: 1, kids: 0, art1: 'rente', brutto: 500, netto: 445, miete: 500, mietstufe: 3, vermoegen: 0, gebJahr: 1950, heute: 2026.95, bezug: {} }, alt = w({ miete: 700 }, A);
+  ck('[ww-summe] Rentner, Miete 500 → 700: Grundsicherung steigt mit, nach der Miete bleibt gleich viel', alt.leist.vorher.ids.join() === 'gsa' && alt.bleibt === 200 && alt.bleibtNachMiete === 0 && !alt.unsicher && je(alt, 'wohngeld').diff === null, [alt.leist, alt.bleibtNachMiete]);
+  const paar = w({ person: 'partnerAus' }, Object.assign({}, A, { adults: 2, art2: 'rente', brutto: 1100, brutto2: 800, netto: 980, miete: 600 }));
+  ck('[ww-summe] Rentnerpaar, Partner zieht aus: Grundsicherung 630 → 900, Hilfe zum Lebensunterhalt darin enthalten', paar.bleibt === -442.73 && paar.leist.vorher.enthalten.join() === 'hlu' && !paar.unsicher, [paar.leist, paar.bleibt]);
+  const em = w({ miete: 600 }, Object.assign({}, A, { art1: 'ohne', brutto: 0, netto: 0, gebJahr: 1980, emStd: 'unter3', emDauer: 'dauer' }));
+  ck('[ww-summe] voll erwerbsgemindert, Miete + 100: nach der Miete gleich viel', em.bleibtNachMiete === 0 && em.leist.nachher.ids.join() === 'gsa', [em.leist, em.bleibtNachMiete]);
+  const offen = w({ person: 'partnerEin' }, A); ck('[ww-summe] Karte ohne Betrag: unsicher, keine Summe', offen.unsicher && offen.bleibt === null && offen.bleibtNachMiete === null && offen.leist.nachher.wert === null && offen.leist.nachher.ohneBetrag.includes('ggeld'), offen.leist);
   const l = { adults: 1, kids: 1, kidsAlter: true, einkommen: [{ art: 'lohn', b: 1500, n: 1200, p: 1 }], miete: 600, vermoegen: 0, mietstufe: 4, heute: 2026.95, bezug: {} }, lp = w({ person: 'partnerEin', partner: { brutto: 1000 } }, l);
   ck('[ww-faelle] Liste der Einkommen: Partner mit Lohn dazu (Netto aus dem Netto-Rechner) und wieder weg', lp.angaben.einkommen.length === 2 && lp.angaben.einkommen[1].p === 2 && lp.angaben.einkommen[1].n > 600 && lp.angaben.einkommen[1].n < 1000 && l.einkommen.length === 1 && w({ person: 'partnerAus' }, lp.angaben).angaben.einkommen.length === 1, lp.angaben.einkommen);
   const neu = w({ lohn: 800 }, mit({ art1: 'ohne', brutto: 0, netto: 0 }));

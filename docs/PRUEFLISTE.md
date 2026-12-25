@@ -1512,5 +1512,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 |---|---|---|
 | „So hat SoLo gerechnet“ (`src/rechenweg.js`): Zeilen ergeben auf den Cent den Betrag der Karte; Zwischenwerte aus dem Regelkern (`Rules.rechenwerte`), keine zweite Rechnung; der Kern rechnet unverändert | ✓ | `rw-cent` `rw-kern` `rw-still` |
 | Zeilen mit Paragraf und Quelle (nur Quellen, die in `src/rules.js` oder der Prüfliste schon belegt sind), Schätzungen gekennzeichnet; Zuordnung der Paragrafen zu den Zeilen: Fable-Rechtsprüfung offen | ◐ | `rw-text` |
+| Rechenweg Wohngeld ab 2027: Hinweis, dass die Links das heutige Gesetz zeigen und die Reform laut `R.wogg2027` noch nicht verkündet ist; entfällt mit der Verkündung | ✓ | `rw-text` |
 | „Was wäre, wenn“ (`src/mehrarbeit.js`): Karten und Wege wie im normalen Check; geänderte Steuerklasse nicht eingerechnet, mit Hinweis | ✓ | `ww-gleich` `ww-check` `ww-faelle` |
+| „Was wäre, wenn“, Summe der Leistungen: Grundsicherung im Alter und bei Erwerbsminderung und Hilfe zum Lebensunterhalt zählen mit; nie eine Leistung gezählt, die nur statt des üblichen Wegs möglich ist; keine mögliche Leistung fehlt still; ohne festen Betrag keine Summe; Hinweise zu eigenem Unterhalt, Antrag auf Unterhaltsvorschuss und Elternzeit | ✓ | `ww-summe` `ww-faelle` |
 | Zeit je Fall (`src/fallzeit.js`): Standard aus, nur mit Lizenz, nur Minuten, Durchschnitt ab 5 Fällen; Beschäftigtendatenschutz beim Anwalt offen (E24) | ◐ | `fz-zeit` `fz-schutz` |

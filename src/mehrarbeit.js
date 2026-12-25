@@ -124,7 +124,9 @@ var Mehrarbeit = (function () {
   //   person: 'partnerEin' (dazu partner: { art, brutto, netto, wer: 'neu' | 'ehe' | 'eltern' }) | 'partnerAus' | 'kindEin' | 'kindAus' (dazu alter in Jahren)
   // Rechnet beide Seiten ohne die Haken „bekomme ich schon“ (sonst zeigt die Karte keinen Betrag). Ergebnis null: Änderung passt nicht (z. B. Partner zieht aus, aber niemand da).
   //   { angaben, netto, leist, kinder: je { vorher, nachher }, bleibt (Unterschied beim Geld im Monat insgesamt), bleibtNachMiete, wechsel, wege, unsicher, wahl, je: [{ id, vorher, nachher, diff, geaendert }], hinweise }
-  //   vorher/nachher: { stand: ja | vielleicht | nein | na | andererWeg | fehlt, lo, hi }; andererWeg = nur statt des üblichen Wegs. diff: Unterschied der Mitte oder null (kein Betrag)
+  //   leist: Summe der Leistungen zum Leben (summeWW): { lo, hi, wert, ok, ids, wahl, enthalten, offen, ohneBetrag }. unsicher: Eine beteiligte Leistung hat keinen festen Betrag, passt nicht sicher zu einer anderen
+  //   oder hängt an einem neuen Antrag (Unterhaltsvorschuss) → bleibt und bleibtNachMiete sind null. auchPruefen: andere Karten, die sich ändern und nicht in der Summe stehen
+  //   vorher/nachher: { stand: ja | vielleicht | nein | na | andererWeg | fehlt, lo, hi }; andererWeg = nur statt des üblichen Wegs. diff: Unterschied der Mitte oder null (kein Betrag oder nur statt des üblichen Wegs)
   function zustand(out, R) {
     var h = out.h, w = out.wege, neben = !w ? [] : w.lage === 'aVor' ? w.b : w.lage === 'bUeblich' ? w.a : [], je = {};
     out.results.forEach(function (r) {
@@ -135,6 +137,24 @@ var Mehrarbeit = (function () {
     if (je.kindergeld.stand === 'ja') je.kindergeld.lo = je.kindergeld.hi = R.kindergeldFuer(h.heute) * h.children;
     if (/^(ja|vielleicht)$/.test(je.uvg.stand) && h.uvgEst + h.uvgOffen > 0) { je.uvg.lo = r2(h.uvgEst); je.uvg.hi = r2(h.uvgEst + h.uvgOffen); }
     return je;
+  }
+  // Summe der Leistungen zum Leben für „Was wäre, wenn“, anders als leistungen() auch mit Grundsicherung im Alter und bei Erwerbsminderung, Hilfe zum Lebensunterhalt und Asylbewerberleistungen
+  // (Prüfung 25.12.2026, W1: bei Rentnern zählte das Wohngeld, obwohl die Grundsicherung der übliche Weg ist). Regeln:
+  //  - Eine Karte, die nur statt des üblichen Wegs in Frage kommt (andererWeg), zählt nie.
+  //  - Hilfe zum Lebensunterhalt ohne eigenen Betrag steckt im Betrag der Grundsicherung (src/rules.js hilfeLebensunterhalt: für Kinder und Partner enthalten, bei Erwerbsminderung auf Zeit dieselbe Rechnung),
+  //    außer Partner, ältere Kinder oder Verwandte machen sie unsicher (hlu.paar, hlu.kind15, hlu.verwandte).
+  //  - Zusammengezählt werden nur Wohngeld und Kinderzuschlag. Stehen sonst mehrere nebeneinander: höherer Weg und wahl, wenn der Check sie als zwei Wege nennt (out.wege) oder es Wohngeld und Hilfe zum Lebensunterhalt sind (gibt es nur statt); sonst ok: false.
+  //  - Eine beteiligte Karte ohne festen Betrag: ok: false. Bei ok: false gibt es keine Summe (wert null). offen: ja oder vielleicht, aber weder gezählt noch enthalten
+  var LEBEN = ['wohngeld', 'kiz', 'ggeld', 'gsa', 'hlu', 'asylblg'], HLU_UNSICHER = /^hlu\.(paar|kind15|verwandte)$/;
+  function summeWW(out, z) {
+    var g = {}, b = {}, w = out.wege, enthalten = []; out.results.forEach(function (r) { g[r.id] = r; }); LEBEN.forEach(function (id) { b[id] = betrag(g[id]); });
+    var da = LEBEN.filter(function (id) { return b[id].offen && z[id].stand !== 'andererWeg'; }), hat = function (id) { return da.indexOf(id) >= 0; };
+    if (hat('hlu') && hat('gsa') && !b.hlu.ok && b.gsa.ok && !g.hlu.tx.some(function (t) { return HLU_UNSICHER.test(t[0]); })) { enthalten = ['hlu']; da = da.filter(function (id) { return id !== 'hlu'; }); }
+    var ohneBetrag = da.filter(function (id) { return !b[id].ok; }), summe = function (ids) { var s = { lo: 0, hi: 0, ids: ids }; ids.forEach(function (id) { s.lo += b[id].lo; s.hi += b[id].hi; }); return s; };
+    var wegeListe = [da.filter(function (id) { return id === 'wohngeld' || id === 'kiz'; })].concat(da.filter(function (id) { return id !== 'wohngeld' && id !== 'kiz'; }).map(function (id) { return [id]; })).filter(function (l) { return l.length; }).map(summe);
+    var bekannt = wegeListe.length < 2 || (!!w && da.every(function (id) { return w.a.concat(w.b).indexOf(id) >= 0; })) || da.slice().sort().join() === 'hlu,wohngeld';
+    var best = wegeListe.reduce(function (x, y) { return mitte(y) > mitte(x) ? y : x; }, wegeListe[0] || summe([])), ok = bekannt && !ohneBetrag.length;
+    return { lo: ok ? best.lo : null, hi: ok ? best.hi : null, wert: ok ? r2(mitte(best)) : null, ok: ok, ids: ok ? best.ids : [], wahl: wegeListe.length > 1, enthalten: enthalten, offen: da.filter(function (id) { return !ok || best.ids.indexOf(id) < 0; }), ohneBetrag: ohneBetrag };
   }
   function kindZahl(inp, plus, alter, R) {
     // Ausgangszahl wie im Check (derive): ein Baby, das bei „Kinder“ nicht mitgezählt wurde, zählt mit
@@ -188,27 +208,34 @@ var Mehrarbeit = (function () {
       neu = a.person === 'partnerEin' ? mitPartner(neu, a.partner, R) : a.person === 'partnerAus' ? ohnePartner(neu, R) : kindZahl(neu, a.person === 'kindEin' ? 1 : -1, a.alter, R);
       if (!neu) return null;
       if (/^partner/.test(a.person)) hin.push('ww.steuerklasse'); else if (neu.unterhalt && leer(a.unterhalt)) hin.push('ww.unterhaltPruefen');
+      if (a.person === 'kindAus') hin.push('ww.selbstUnterhalt'); if (a.person === 'kindEin' && Number(a.alter) < 1) hin.push('ww.baby');
       if (a.person === 'partnerEin' && !(a.partner || {}).wer && zahl(neu.kids) > 0) hin.push('ww.partnerWer');
       if (a.person === 'partnerAus' && leer(a.miete)) hin.push('ww.mietePruefen');
     }
     if (!leer(a.lohn) && zahl(a.lohn)) { neu = mitLohn(neu, zahl(a.lohn), R); if (!neu) return null; }
     if (!leer(a.miete)) { if (zahl(a.miete) < 0) return null; neu = Object.assign({}, neu, { miete: zahl(a.miete) }); if (zahl(neu.heizkosten) >= zahl(a.miete)) neu.heizkosten = ''; }
     if (!leer(a.unterhalt)) { if (zahl(a.unterhalt) < 0) return null; neu = Object.assign({}, neu, { unterhalt: zahl(a.unterhalt) }); }
-    var o0 = R.evaluate(alt), o1 = R.evaluate(neu), l0 = leistungen(o0), l1 = leistungen(o1), z0 = zustand(o0, R), z1 = zustand(o1, R);
+    var o0 = R.evaluate(alt), o1 = R.evaluate(neu), z0 = zustand(o0, R), z1 = zustand(o1, R), l0 = summeWW(o0, z0), l1 = summeWW(o1, z1);
+    // Neuer oder höherer Unterhaltsvorschuss: Geld gibt es erst nach Antrag und Bewilligung
+    var uvgNeu = o1.h.uvgEst + o1.h.uvgOffen > o0.h.uvgEst + o0.h.uvgOffen + 0.005; if (uvgNeu) hin.push('ww.uvgAntrag');
     // Geld der Kinder neben den Karten: Kindergeld, Unterhalt, Waisenrente, sicherer Unterhaltsvorschuss, eigener Verdienst
     var kinder = function (o, z) { return r2((z.kindergeld.hi || 0) + (o.h.kindZahl || 0) + (o.h.kindEink || 0)); }, k0 = kinder(o0, z0), k1 = kinder(o1, z1);
     var mi = function (z) { return z.stand === 'nein' ? 0 : z.lo != null && z.hi != null ? (z.lo + z.hi) / 2 : null; };
     var je = o1.results.map(function (r) {
-      var v = z0[r.id], n = z1[r.id], m0 = mi(v), m1 = mi(n), diff = m0 == null || m1 == null || (v.stand === 'nein' && n.stand === 'nein') || (v.lo == null && n.lo == null) ? null : r2(m1 - m0);
+      var v = z0[r.id], n = z1[r.id], m0 = mi(v), m1 = mi(n), diff = v.stand === 'andererWeg' || n.stand === 'andererWeg' || m0 == null || m1 == null || (v.stand === 'nein' && n.stand === 'nein') || (v.lo == null && n.lo == null) ? null : r2(m1 - m0);
       return { id: r.id, vorher: v, nachher: n, diff: diff, geaendert: v.stand !== n.stand || !!diff || v.lo !== n.lo || v.hi !== n.hi };
     });
-    var leistPlus = r2(l1.wert - l0.wert), nettoPlus = r2(o1.h.netto - o0.h.netto);
-    return { angaben: neu, netto: { vorher: o0.h.netto, nachher: o1.h.netto }, leist: { vorher: l0, nachher: l1 }, kinder: { vorher: k0, nachher: k1 }, bleibt: r2(nettoPlus + leistPlus + k1 - k0), bleibtNachMiete: r2(nettoPlus + leistPlus + k1 - k0 - (o1.h.miete - o0.h.miete)), wechsel: l0.ids.join(',') !== l1.ids.join(','), wege: { vorher: o0.wege, nachher: o1.wege },
-      unsicher: !l0.ok || !l1.ok || o0.h.uvgOffen !== o1.h.uvgOffen, wahl: l0.wahl || l1.wahl, je: je, hinweise: hin };
+    var unsicher = !l0.ok || !l1.ok || uvgNeu || o0.h.uvgOffen !== o1.h.uvgOffen, bleibt = unsicher ? null : r2(o1.h.netto - o0.h.netto + l1.wert - l0.wert + k1 - k0);
+    var auch = je.filter(function (x) { return x.geaendert && LEBEN.concat(['kindergeld', 'uvg']).indexOf(x.id) < 0 && (/^(ja|vielleicht)$/.test(x.vorher.stand) || /^(ja|vielleicht)$/.test(x.nachher.stand)); }).map(function (x) { return x.id; });
+    return { angaben: neu, netto: { vorher: o0.h.netto, nachher: o1.h.netto }, leist: { vorher: l0, nachher: l1 }, kinder: { vorher: k0, nachher: k1 }, bleibt: bleibt, bleibtNachMiete: unsicher ? null : r2(bleibt - (o1.h.miete - o0.h.miete)), wechsel: l0.ids.join(',') !== l1.ids.join(','), wege: { vorher: o0.wege, nachher: o1.wege },
+      unsicher: unsicher, auchPruefen: auch, wahl: l0.wahl || l1.wahl, je: je, hinweise: hin };
   }
   // Vorschlag für die Texte der Hinweise; in src/lang kommen sie erst mit der Ansicht
   var WW_TEXTE = {
     'ww.steuerklasse': 'Die Steuerklasse kann sich ändern. Das ist hier nicht eingerechnet.', 'ww.unterhaltPruefen': 'Ändert sich auch der Unterhalt für die Kinder? Bitte trag ihn dann neu ein.',
+    'ww.selbstUnterhalt': 'Zieht das Kind zum anderen Elternteil, musst du möglicherweise selbst Unterhalt zahlen. Das ist hier nicht eingerechnet.',
+    'ww.uvgAntrag': 'Unterhaltsvorschuss gibt es nur, wenn du ihn beantragst und das Jugendamt ihn bewilligt. Rechne noch nicht fest damit.',
+    'ww.baby': 'In der Elternzeit fällt Lohn weg, dafür gibt es möglicherweise Elterngeld. Beides ist hier nicht eingerechnet.',
     'ww.partnerWer': 'Ist die Person der andere Elternteil oder seid ihr verheiratet? Davon hängt der Unterhaltsvorschuss ab.', 'ww.mietePruefen': 'Ändert sich auch die Miete? Bitte trag sie dann neu ein.'
   };
 
