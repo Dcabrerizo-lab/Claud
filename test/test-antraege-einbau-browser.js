@@ -33,9 +33,12 @@ const FAELLE = [
   { id: 'gsa', check: ALT, personen: RENTE, plz: HN, weg: 'vordruck' },
   { id: 'uvg', check: BABY, personen: ELTERN, plz: HN, weg: 'offen', antworten: { beantragen: 'ja' } },
   { id: 'but', check: FAM, personen: MUTTER, plz: ER, weg: 'blatt', antworten: { beantragen: 'ja' } },
+  { id: 'wba', check: Object.assign({}, FAM, { bezug: { grundsicherungsgeld: true } }), personen: MUTTER, plz: ER, weg: 'vordruck' }, // Weiterbewilligung: kein Eintrag in der Mappe, Einstieg über die Auswahl
   { id: 'bafoeg', check: AZUBI, personen: JUNG, plz: ['10115', 'Berlin'], weg: 'offen', antworten: { will: 'bafoeg' } },
   { id: 'ausweis', check: Object.assign({}, ALT, { pflegegrad: 2 }), personen: RENTE, plz: HN, weg: 'vordruck', antworten: { antrag: 'ja' } },
-  { id: 'pflege', check: Object.assign({}, ALT, { pflegegrad: 'antrag' }), personen: RENTE, plz: HN, weg: 'offen', antworten: { antrag: 'ja' } }
+  { id: 'pflege', check: Object.assign({}, ALT, { pflegegrad: 'antrag' }), personen: RENTE, plz: HN, weg: 'offen', antworten: { antrag: 'ja' } },
+  { id: 'alg1', check: Object.assign({}, AZUBI, { ausbildung: '', arbeitSit: 'arbeitslos' }), personen: JUNG, plz: ['10115', 'Berlin'], weg: 'blatt' },
+  { id: 'asylblg', check: Object.assign({}, AZUBI, { ausbildung: '', aufenthalt: 'asyl' }), personen: JUNG, plz: ['10115', 'Berlin'], weg: 'blatt', antworten: { staat: 'syrisch' } }
 ];
 
 (async () => {
@@ -63,7 +66,7 @@ const FAELLE = [
   }));
   const weg = async (id) => {
     await p.evaluate(() => { location.hash = '#leistungen'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen'); await p.evaluate((x) => window.SoloMappe.oeffnenMit(x), id);
-    const k = p.locator('#mappe [data-aw-start="' + id + '"]'); if (!(await k.count())) return false;
+    if (id === 'wba') { await p.evaluate(() => window.AntragswegApp.oeffnen('wba')); await p.waitForSelector('#aw .aw h2'); return true; } const k = p.locator('#mappe [data-aw-start="' + id + '"]'); if (!(await k.count())) return false;
     await k.first().evaluate((e) => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }); await k.first().click(); await p.waitForSelector('#aw .aw h2'); return true;
   };
   const fahren = (f, start1) => p.evaluate('(' + fahre.toString() + ')(' + JSON.stringify({ start: start1, personen: f.personen, antworten: Object.assign(ADR(f.plz[0], f.plz[1]), f.antworten) }) + ')');
@@ -151,7 +154,7 @@ const FAELLE = [
     // ---------- Neuladen, „Meine Anträge“ ----------
     await start(); await modul(); if ((await p.evaluate(() => window.__solo.aktiv())) !== 'Anderer Fall') await oeffne('Anderer Fall'); await weg('gsa'); ck('nach dem Neuladen: Entwurf wieder da', /Halbfertig/.test(await p.evaluate(() => [...document.querySelectorAll('#aw input')].map((i) => i.value).join())), await h()); await zu();
     await p.evaluate(() => { document.getElementById('mappe').hidden = true; document.getElementById('app').classList.remove('pm'); window.__solo.unterseite('ordner', 'antraege'); }); await p.click('#antAlle summary');
-    const alle = await p.$$eval('#antAlle [data-aw-alle]', (l) => l.map((x) => x.getAttribute('data-aw-alle'))); ck('„Meine Anträge“: alle 13 Anträge auch ohne Check', alle.length === 13, alle); await masse('Meine Anträge'); await bild('Meine Anträge');
+    const alle = await p.$$eval('#antAlle [data-aw-alle]', (l) => l.map((x) => x.getAttribute('data-aw-alle'))); ck('„Meine Anträge“: alle 15 Anträge auch ohne Check', alle.length === 15, alle); await masse('Meine Anträge'); await bild('Meine Anträge');
     await p.click('#antAlle [data-aw-alle="rundfunk"]'); await p.waitForSelector('#aw .aw h2'); for (let i = 0; i < 5 && await p.isVisible('#aw'); i++) await p.click('#awClose'); ck('Zurück führt zu „Meine Anträge“', await p.isVisible('#antAlle'));
     // ---------- Andere Sprache: übersetzter Hinweis, kein Skriptfehler ----------
     await p.evaluate(() => window.__solo.lang('ar')); await p.waitForTimeout(600); await p.evaluate(() => { window.__solo.unterseite('ordner', 'antraege'); document.getElementById('antAlle').open = true; }); await p.click('#antAlle [data-aw-alle="gsa"]'); await p.waitForSelector('#aw .aw-nurde'); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
