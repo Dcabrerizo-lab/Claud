@@ -37,7 +37,7 @@ var KindergeldAntrag = (function () {
     var pa = partner(a); if (pa && K.FAM.indexOf(pa.familienstand) < 0) dazu('familienstand', 'familie', a.personen.indexOf(pa));
     if (!kinder(a).length) dazu('kind', 'haushalt');
     kinder(a).forEach(function (x) { if (STATUS.indexOf((x.p.kg || {}).status) < 0) dazu('status', 'kgKinder', x.i); });
-    var p2 = punkt2(a); if (p2) stamm(p2, a.personen.indexOf(p2), ['nach', 'vor', 'geb', 'staat']);
+    var p2 = punkt2(a) || (mit(a, 'beantragen').some(function (x) { return partnerIstAndere(a, x.p.kg); }) ? partner(a) : null); if (p2) stamm(p2, a.personen.indexOf(p2), ['nach', 'vor', 'geb', 'staat']);
     mit(a, 'beantragen').forEach(function (x) {
       var k = x.p.kg; stamm(x.p, x.i, ['nach', 'vor', 'geb', 'geburtsort', 'staat']);
       if (!ART[k.zuMir]) dazu('zuMir', 'kgKinder', x.i); if (partner(a) && !ART[k.zuPartner] && k.zuPartner !== 'keins') dazu('zuPartner', 'kgKinder', x.i);
