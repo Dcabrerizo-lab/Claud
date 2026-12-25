@@ -63,7 +63,7 @@ var Antragsweg = (function () {
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   var nr = 0;
   function rufname(i) { var p = c.akte.personen[i]; return String(p.vor || '').trim() || (i ? 'Person ' + (i + 1) : 'Du'); }
-  function sichern() { if (c.speichern) c.speichern(c.akte); }
+  function sichern() { if (seite === 'wohnen') A().wohnungMerken(c.akte); if (c.speichern) c.speichern(c.akte); }
   function feld(o, id, text, art) {
     var w = el('div', 'aw-feld' + (/^(nr|agNr|plz|agPlz)$/.test(id) ? ' kurz' : '')), l = el('label', '', text || FELD[id]), n = el('input'); n.id = 'aw' + (++nr); l.htmlFor = n.id; n.type = 'text'; n.setAttribute('autocomplete', 'off'); n.setAttribute('data-aw', id);
     if (art === 'datum') n.placeholder = 'TT.MM.JJJJ'; if (art === 'datum' || art === 'zahl') n.setAttribute('inputmode', art === 'zahl' ? 'numeric' : 'text'); if (art === 'betrag') n.setAttribute('inputmode', 'decimal');
@@ -199,14 +199,14 @@ var Antragsweg = (function () {
         if (n >= EIN_OFT && w.some(function (i) { return l(i).indexOf(x) >= 0; })) m.open = true; (n < EIN_OFT ? b : m).appendChild(f); });
       b.appendChild(m);
     }, fertig: function () { erwachsene().forEach(function (i) { var p = c.akte.personen[i]; if (!(p.einnahmen || []).length) p.einnahmen = ['Keine']; }); } },
-    wohnen: { fertig: function () { A().wohnungBestaetigt(c.akte); }, zeigen: function (b) {
+    wohnen: { zeigen: function (b) {
       var a = c.akte;
       if (A().umzugOffen(a)) { // Anschrift geändert: erst klären, dann die Angaben zeigen
         var uk = el('div', 'aw-karte aw-umzug'); uk.appendChild(el('p', '', 'Bisher: ' + A().wohnortText(A().wohnungBisher(a)))); uk.appendChild(el('p', '', 'Jetzt: ' + A().wohnortText(A().wohnort(a))));
         uk.appendChild(wahl({}, 'umgezogen', 'Ist das eine andere Wohnung?', ['ja', 'nein'], { ja: 'Ja, andere Wohnung', nein: 'Nein, nur anders geschrieben' }, 0, function (v) { // eine Antwort für alle Anträge (src/fragen/verzeichnis.js)
           var setz = function () { A().wohnungNeu(a, v === 'ja', tag()); }, V = typeof FragenVerzeichnis !== 'undefined' ? FragenVerzeichnis : node ? require('./fragen/verzeichnis.js') : null; if (V) V.umzug(a, { modul: A }, v, tag(), setz); else setz(); })); b.appendChild(uk); return;
       }
-      if (a.wohnungPruefen) b.appendChild(el('p', 'aw-karte aw-umzug', 'Das sind die Angaben zur bisherigen Wohnung. Ändere alles, was für die neue nicht stimmt.')); b.appendChild(wahl(a, 'wohnen', 'Wie wohnst du?', ['miete', 'eigentum', 'keine'], { miete: 'Zur Miete, im Wohnheim, in einer Unterkunft', eigentum: 'Im eigenen Haus oder in eigener Wohnung', keine: 'Ich habe keine Kosten' }));
+      if (a.wohnungPruefen) b.appendChild(el('p', 'aw-karte aw-umzug', { bisher: 'Das sind die Angaben zur bisherigen Wohnung. Ändere alles, was für die neue nicht stimmt.', teils: 'Prüfe, ob alle Angaben zur neuen Wohnung passen.', unklar: 'Prüfe, ob diese Angaben zu deiner jetzigen Wohnung passen.' }[A().wohnungAngaben(a)])); b.appendChild(wahl(a, 'wohnen', 'Wie wohnst du?', ['miete', 'eigentum', 'keine'], { miete: 'Zur Miete, im Wohnheim, in einer Unterkunft', eigentum: 'Im eigenen Haus oder in eigener Wohnung', keine: 'Ich habe keine Kosten' }));
       if (!a.wohnen) return;
       var k = el('div', 'aw-karte'); k.appendChild(feld(a, 'personenWohnung', null, 'zahl')); k.appendChild(el('p', 'aw-klein', 'Alle zählen mit, auch du und Mitbewohner.'));
       if (a.wohnen === 'miete') {
@@ -276,10 +276,10 @@ var Antragsweg = (function () {
     var z = fokus === 'h' ? h : fokus === 'letzte' ? [].slice.call(b.querySelectorAll('[data-aw="vor"]')).pop() : fokus ? [].slice.call(b.querySelectorAll('[data-aw-id]')).filter(function (x) { return x.getAttribute('data-aw-id') === fokus; })[0] : null;
     if (z) { try { z.focus({ preventScroll: fokus !== 'letzte' }); } catch (e) { z.focus(); } } if (fokus === 'h') { try { if (c.kopf) window.scrollTo(0, 0); else box.scrollIntoView({ block: 'start' }); } catch (e) { /* alte WebView */ } }
   }
-  function bestaetigen() { A().bestaetige(c.akte, seite, tag()); sichern(); seite = naechste(seite); zeichnen('h'); }
+  function bestaetigen() { if (seite === 'wohnen') A().wohnungBestaetigt(c.akte); A().bestaetige(c.akte, seite, tag()); sichern(); seite = naechste(seite); zeichnen('h'); }
   function weiter(m) {
     A().folgern(c.akte, tag(), privat); if (S[seite].fertig) S[seite].fertig();
-    sichern(); var o = offenAuf(seite);
+    sichern(); var o = offenAuf(seite).filter(function (x) { return x.id !== 'wohnungPruefen'; }); // bestätigt erst, wenn sonst nichts fehlt oder die Person die Lücke bewusst lässt
     if (!o.length) { bestaetigen(); return; }
     if (S[seite].fertig) zeichnen(); // Folgefragen können neu dazugekommen sein
     m = box.querySelector('.aw-meldung');
@@ -371,7 +371,7 @@ var Antragsweg = (function () {
       }); }, Promise.resolve()).then(function () { if (!eine || !stapel.length || !gilt()) return null; return P().zusammen(r[0], stapel).then(function (b) { return gilt() ? ctx.pdf.ausgeben(b, fehlt.length || luecken ? 'Antrag-unvollstaendig.pdf' : 'Antrag-komplett.pdf') : null; }); });
     }).then(function () { if (gilt()) m.textContent = (fertig ? fertig + (fertig === 1 ? ' Formular' : ' Formulare') + (eine ? ' in einer Datei gespeichert.' : ' gespeichert.') : '') + (fehlt.length ? ' Nicht geklappt: ' + fehlt.join(', ') + '.' : ''); }, function () { if (gilt()) m.textContent = 'Das hat nicht geklappt. Versuch es noch einmal.'; });
   }
-  function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile, tag()); weg = null; seite = s || naechste(); zeichnen('h'); }
+  function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile, tag()); A().wohnungOhneMerker(c.akte); weg = null; seite = s || naechste(); zeichnen('h'); }
   // Eine Seite zurück; false auf der ersten Seite und auf dem Paket (dann schließt die App das Blatt)
   function zurueck() {
     if (!c || !box || seite === 'paket') return false;
