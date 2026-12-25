@@ -6620,7 +6620,7 @@
     // Teile, die diese Fassung nicht zeigt (Start: Haushalt, Schulden, Pfändung, Ausziehen aus alten Daten), gehen nie mit und erscheinen nie als
     // Haken (beide Richtungen; Prüfer-Fund 13.12.2026, Test [wg-unsichtbar])
     // Konto und Nummern gibt die App nur außerhalb des Beratungsmodus heraus: Rückweg Beratung → Ratsuchende nie (Entscheidung David 25.12.2026)
-    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k) || (k === 'lotse.akte-privat' && beratung)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
+    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k) || (k === 'lotse.akte-privat' && (beratung || rsAnsicht))) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
     return o;
   }
   if (window.Klient) {
