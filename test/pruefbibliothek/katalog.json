@@ -6697,6 +6697,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-gleich",
+   "bereich": "Bedienung",
+   "pruefung": "Gemeinsamer Vergleich von Anschriften und Namen: Schreibkorrektur ist kein Umzug und kein Wechsel, echte Änderung schon; Zahlen verschmelzen nie (1-2 ist nicht 12)",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-gleich.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-wohngeld",
    "bereich": "Bedienung",
    "pruefung": "Fragen-Tabelle Wohngeld: je Fassung 450 Zufallshaushalte ohne Sackgasse; gelesen = geschrieben; Texte ohne Platzhalter, Paragrafen und Überlänge; Bündel (mehrere Ja/Nein-Fragen auf einer Seite) schreiben „nein“ nur für die gezeigten Fragen des eigenen Vordrucks und wählen nichts vor; Widerspruch beim Unterhalt ist auflösbar; „Stimmt das noch?“ zeigt jede veränderliche Antwort mit Beträgen; ehrlicher Nutzer (feste wahre Antworten) ohne Widerspruch; jeder eingetragene Wert steht bei „Stimmt das noch?“; Wortlaut mit der Vordruckzeile verglichen",

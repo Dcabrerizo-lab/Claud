@@ -132,6 +132,7 @@ node test/test-sozialhilfe-antrag.js
 node test/test-rundfunk-antrag.js
 node test/test-uvg-antrag.js
 node test/test-but-antrag.js
+node test/test-gleich.js
 node test/test-auskommentiert.js
 node test/test-fragen-wohngeld.js
 node test/test-fragen-rundfunk.js
