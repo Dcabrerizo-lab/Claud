@@ -37,7 +37,7 @@ var AkteCheckApp = (function () {
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   // ---------- Die Seite ----------
-  function nurStreit(x, passt) { return x.l.filter(function (e) { return e.art === 'widerspruch' && !e.nurMit && passt(e, x.a); }); }
+  function nurStreit(x, passt) { return x.l.filter(function (e) { return e.art === 'widerspruch' && !e.nurMit && e.feld !== 'gebJahr' && passt(e, x.a); } /* Geburtsjahr: der Antrag hat das genaue Datum */); }
   function vorFormular(box, passt, fertig) { var x = lage(); if (!x || !AkteCheck.neues(nurStreit(x, passt), x.m.formular)) return false; return seite(box, fertig, true, passt); }
   // passt: nur vor dem Erstellen der Formulare
   function seite(box, fertig, fokus, passt) {
