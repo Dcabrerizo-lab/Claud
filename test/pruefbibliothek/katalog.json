@@ -6659,6 +6659,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-pflegegrad",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen zum Pflegegrad-Antrag: jede offene Angabe hat eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (600 Zufallshaushalte), Antworten bei der richtigen Person, Kinder nur mit Eltern oder Vormund, bei anderer Vertretung bleibt kein alter Name, „Stimmt das noch?“ zeigt alles Geltende",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-pflegegrad.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ausweis-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift",

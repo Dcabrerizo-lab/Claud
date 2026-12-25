@@ -128,6 +128,7 @@ node test/test-bafoeg-antrag.js
 node test/test-elterngeld-antrag.js
 node test/test-ausweis-antrag.js
 node test/test-pflegegrad-antrag.js
+node test/test-fragen-pflegegrad.js
 node test/test-sozialhilfe-antrag.js
 node test/test-rundfunk-antrag.js
 node test/test-uvg-antrag.js
