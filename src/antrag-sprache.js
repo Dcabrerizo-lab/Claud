@@ -26,7 +26,7 @@ var AntragSprache = (function () {
     });
     f.muster.sort(function (a, b) { return b.fest - a.fest; }); return f; // das genaueste Muster zuerst
   }
-  function fuer(l) { if (!fertige[l] && texte[l]) fertige[l] = bereite(texte[l]); return fertige[l] || null; }
+  function fuer(l) { if (!fertige[l] && texte[l]) { fertige[l] = bereite(texte[l]); if (RTL.test(l)) { fertige[l].komma = '، '; fertige[l].strich = '؛ '; } } return fertige[l] || null; }
   var ZAHL = /^[\d\s.,:;/()–+€%-]*$/;
   // → Übersetzung oder null. eigen: Menge der Texte, die die Person selbst eingetragen hat (Namen, Orte …)
   // Namen aus mehreren Wörtern zählen als ein Wort (K statt Leerzeichen), sonst trennt „Hatte {1} {2} Einnahmen?“ mitten im Namen
@@ -53,7 +53,7 @@ var AntragSprache = (function () {
     // Aufzählung: Ein Teil kann selbst ein Komma enthalten („Versicherung, die später Geld auszahlt“), der längste bekannte zuerst
     var k = s.split(', '), alle = [], n = 0; if (k.length < 2) return null; var vor = halb;
     for (var e = 0; e < k.length;) { var d = Math.min(k.length, e + 5), w = null, z = ''; for (; d > e; d--) { if (d - e === k.length) continue; z = k.slice(e, d).join(', '); halb = 0; w = eigen && eigen[loesen(z)] ? loesen(z) : finde(f, z, eigen, Math.max(4, tiefe + 1)); if (halb) w = null; if (w !== null) break; } if (w === null) { halb = vor; return null; } if (!ZAHL.test(z) && w !== z) n++; alle.push(w); e = d; }
-    halb = vor; return n ? alle.join(', ') : null;
+    halb = vor; return n ? alle.join(f.komma || ', ') : null;
   }
   // Mehrere Sätze hintereinander, „Frage: Antwort“ oder eine Aufzählung: Teil für Teil. Aufzählungen nur, wenn jeder Teil bekannt ist
   function teilen(f, s, eigen, tiefe) {
@@ -66,7 +66,7 @@ var AntragSprache = (function () {
     }
     var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || y !== null) { if ((x === null && !(eigen && eigen[loesen(p[1])])) || (y === null && !(eigen && eigen[loesen(p[2])]))) halb++; return (x || p[1]) + ': ' + (y || p[2]); } }
     p = /^(.+) \(([^()]+)\)$/.exec(s); if (p) { x = finde(f, p[1], eigen, tiefe + 1); if (x !== null) return x + ' (' + (finde(f, p[2], eigen, tiefe + 1) || p[2]) + ')'; }
-    if (s.indexOf('; ') > 0) { var q = s.split('; ').map(function (v) { return eigen && eigen[loesen(v)] ? loesen(v) : finde(f, v, eigen, tiefe + 1); }); return q.some(function (v) { return v === null; }) ? null : q.join('; '); }
+    if (s.indexOf('; ') > 0) { var q = s.split('; ').map(function (v) { return eigen && eigen[loesen(v)] ? loesen(v) : finde(f, v, eigen, tiefe + 1); }); return q.some(function (v) { return v === null; }) ? null : q.join(f.strich || '; '); }
     return null;
   }
   // Text mit Rand (Leerzeichen, Zeichen wie „+“, „←“, „✓“) übersetzen; null, wenn unbekannt
