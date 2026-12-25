@@ -64,23 +64,27 @@ var ElterngeldAntrag = (function () {
   // Früh geboren, volle Wochen vor dem errechneten Termin → Monatsbeträge Basiselterngeld (Abs. 5): ab 6 Wochen 13, ab 8: 14, ab 12: 15, ab 16: 16. Sonst 12. null = „früh“ gesagt, aber weniger als 6 Wochen
   function stufe(a) { var e = a.eg || {}, k = kindVon(a); if (e.frueh !== 'ja') return 12; if (!k || !A().datum(k.geb) || !A().datum(e.errechnet)) return null; var t = Math.round((Date.parse(iso(A().datum(e.errechnet))) - Date.parse(iso(A().datum(k.geb)))) / 864e5); return t >= 112 ? 16 : t >= 84 ? 15 : t >= 56 ? 14 : t >= 42 ? 13 : null; }
   function folge(l) { var x = l.slice().sort(function (y, z) { return y - z; }); return x.every(function (n, i) { return !i || n === x[i - 1] + 1; }); }
-  // → { verstoss: [{ wer, grund }], hinweise: [Kürzel] }. Bei einem Verstoß trägt SoLo keine Monate ein. grund 'klaeren' = Rechtslage im Einzelfall nicht sicher: „bitte bei der Elterngeldstelle klären“
+  // → { verstoss: [{ wer, grund }], hinweise: [Kürzel] }. Bei einem Verstoß trägt SoLo keine Monate ein. grund 'klaeren' = Rechtslage im Einzelfall nicht sicher: „bitte bei der Elterngeldstelle klären“, hält nie auf (weiter: true)
+  function mutterMonate(e, st) { var mm = []; mutter(e).forEach(function (y) { var z = zeitraum(y, 'von', 'bis'); if (!z) return; for (var n = Math.max(1, lebensmonat(st, iso(z[0]))); n <= Math.min(32, lebensmonat(st, iso(z[1]))); n++) if (mm.indexOf(n) < 0) mm.push(n); }); return mm; }
+  // [1, 2, 3, 5] → „1-3,5“
+  function spanne(l) { var x = l.slice().sort(function (y, z) { return y - z; }).filter(function (n, i, y) { return !i || n !== y[i - 1]; }), t = []; x.forEach(function (n) { var z = t[t.length - 1]; if (z && z[1] === n - 1) z[1] = n; else t.push([n, n]); }); return t.map(function (z) { return z[0] === z[1] ? String(z[0]) : z[0] + '-' + z[1]; }).join(','); }
   function pruefeMonate(a, tag) {
     var e = a.eg || {}, v = [], h = [], beide = e.wer === 'beide', b = beide && brauchtB(a) ? andere(a) : null, solo = (allein(a) || []).length > 0, offenB = e.wer === 'spaeter' || e.wer === 'schon', S = stufe(a), st = stichtag(a), T = {}, dazu = function (wer, grund) { if (!v.some(function (x) { return x.wer === wer && x.grund === grund; })) v.push({ wer: wer, grund: grund }); }, hin = function (k) { if (h.indexOf(k) < 0) h.push(k); };
     T.A = monate(((a.personen || [])[0] || {}).eg || {}); if (b) T.B = monate(b.eg || {}); var wer = Object.keys(T);
     wer.forEach(function (w) { if (!T[w].basis.concat(T[w].plus, T[w].bonus).length) dazu(w, ''); }); if (v.length) return { verstoss: v, hinweise: h };
     if (!st || !S || WER.indexOf(e.wer) < 0) { dazu('A', 'angabenFehlen'); return { verstoss: v, hinweise: h }; } // Stichtag, Frühgeburt oder „Wer beantragt?“ offen
     var ein = function (x, y) { return x.filter(function (n) { return y.indexOf(n) >= 0; }); }, wert = function (m) { return m.basis.length + m.plus.length / 2; }, ende = S + 2, k = kindVon(a) || {}, ausnahme = +e.mehrlinge > 1 || e.frueh === 'ja' || e.behinderung === 'ja' || geschwister(a).some(function (p) { return (p.eg || {}).gdb20 === 'ja'; });
-    if (arten(a).indexOf('adoptiv') >= 0) { if (arten(a).some(function (y) { return y !== 'adoptiv'; })) dazu('A', 'klaeren'); if (A().alter(k.geb, iso(st)) >= 8) dazu('A', 'alter8'); } // Stiefkind-Adoption: ab Geburt oder ab Aufnahme? Anspruch endet mit dem 8. Geburtstag
+    if (arten(a).indexOf('adoptiv') >= 0) { if (arten(a).some(function (y) { return y !== 'adoptiv'; }) && st !== A().datum(k.geb)) dazu('A', 'klaeren'); if (A().alter(k.geb, iso(st)) >= 8) dazu('A', 'alter8'); } // Stiefkind-Adoption: ab Geburt oder ab Aufnahme? Sind beide Tage gleich, ist es egal. Anspruch endet mit dem 8. Geburtstag
     // Mengen und gleichzeitiger Bezug: eigene Funktion, weil Mutterschaftsmonate unten noch einmal mitgerechnet werden
     var mengen = function (M, melde) {
       Object.keys(M).forEach(function (w) { if (wert(M[w]) > (solo ? S + 2 : S)) melde(w, M[w].plus.length ? 'mengePlus' : 'basisJe'); });
       if (!M.B) return; if (wert(M.A) + wert(M.B) > S + 2) { melde('A', 'gemeinsam'); melde('B', 'gemeinsam'); }
       var g = ein(M.A.basis, M.B.basis); if (!ausnahme && (g.length > 1 || g.some(function (n) { return n > 12; }))) { melde('A', 'gleichzeitig'); melde('B', 'gleichzeitig'); }
     };
+    var mm = mutterMonate(e, st), jetzt = lebensmonat(st, tag), zuSpaet = [];
     wer.forEach(function (w) {
       var m = T[w], alle = m.basis.concat(m.plus, m.bonus), o = m.bonus; if (alle.some(function (n, i) { return alle.indexOf(n) !== i; })) dazu(w, 'doppelt'); if (m.basis.some(function (n) { return n > ende; })) dazu(w, 'basisZuSpaet');
-      if (m.basis.length + m.plus.length < 2) dazu(w, o.length >= 2 ? 'klaeren' : 'mindestens2'); // zählt der Partnerschaftsbonus für den Mindestbezug? nicht sicher
+      if (m.basis.length + m.plus.length < 2) dazu(w, w === e.mutter && mm.some(function (n) { return alle.indexOf(n) < 0; }) && m.basis.concat(mm.filter(function (n) { return m.basis.indexOf(n) < 0; })).length + m.plus.length >= 2 ? 'mutterschaftAnkreuzen' : o.length >= 2 ? 'klaeren' : 'mindestens2'); // zählt der Partnerschaftsbonus für den Mindestbezug? nicht sicher
       if (!o.length) return; if (o.length < 2 || o.length > 4) dazu(w, 'bonusAnzahl'); if (!folge(o)) dazu(w, 'bonusFolge'); if (e.wer === 'ich' && !solo) dazu(w, 'bonusAllein'); if (offenB) hin('monateAbstimmen');
     });
     if (b && (ein(T.A.bonus, T.B.bonus).length !== T.A.bonus.length || T.A.bonus.length !== T.B.bonus.length)) { dazu('A', 'bonusGleichzeitig'); dazu('B', 'bonusGleichzeitig'); }
@@ -89,15 +93,15 @@ var ElterngeldAntrag = (function () {
     var spaet = []; wer.forEach(function (w) { T[w].plus.concat(T[w].bonus).forEach(function (n) { if (n > ende && spaet.indexOf(n) < 0) spaet.push(n); }); });
     if (spaet.length && (Math.min.apply(null, spaet) !== ende + 1 || !folge(spaet))) { if (offenB) hin('monateAbstimmen'); else wer.forEach(function (w) { if (T[w].plus.concat(T[w].bonus).some(function (n) { return n > ende; })) dazu(w, 'luecke'); }); }
     // Monate mit Mutterschaftsleistungen gelten bei der Mutter als Basiselterngeld (Abs. 4)
-    var mm = []; mutter(e).forEach(function (y) { var z = zeitraum(y, 'von', 'bis'); if (!z) return; for (var n = Math.max(1, lebensmonat(st, iso(z[0]))); n <= Math.min(32, lebensmonat(st, iso(z[1]))); n++) if (mm.indexOf(n) < 0) mm.push(n); });
     if (mm.length && (e.mutter === 'A' || e.mutter === 'B')) {
       var x = T[e.mutter]; if (x && ein(x.plus.concat(x.bonus), mm).length) dazu(e.mutter, 'mutterschaft');
       if (x && ein(x.basis, mm).length < mm.length) hin('mutterschaftMonate');
       if (!v.length && !(solo && e.mutter === 'B')) { var M = { A: T.A, B: T.B }, alt = x || { basis: [], plus: [], bonus: [] }; M[e.mutter] = { basis: alt.basis.concat(mm.filter(function (n) { return alt.basis.indexOf(n) < 0; })), plus: alt.plus, bonus: alt.bonus }; if (!M.B) delete M.B; mengen(M, function (w) { dazu(T[w] ? w : 'A', 'klaeren'); }); }
     }
-    var jetzt = lebensmonat(st, tag); if (wer.some(function (w) { return T[w].basis.concat(T[w].plus, T[w].bonus).some(function (n) { return n < jetzt - 3; }); })) hin('rueckwirkung'); // § 7 Abs. 1: nur die letzten drei Lebensmonate vor dem Monat des Antrags
+    // § 7 Abs. 1: nur die letzten drei Lebensmonate vor dem Monat des Antrags. Frühere gewählte Monate nennen; bleiben weniger als zwei zahlbare, ist es eine echte Rückfrage
+    var spaetJe = {}; wer.forEach(function (w) { var l = T[w].basis.concat(T[w].plus, T[w].bonus), alt = l.filter(function (n) { return n < jetzt - 3; }); if (!alt.length) return; spaetJe[w] = spanne(alt); zuSpaet = zuSpaet.concat(alt); if (l.length - alt.length < 2) dazu(w, 'rueckwirkung'); }); if (zuSpaet.length) hin('rueckwirkung:' + spanne(zuSpaet));
     if (wer.reduce(function (n, w) { return n + wert(T[w]); }, 0) > S) hin('einkommenMindern'); // die zwei Partnermonate gibt es nur, wenn ein Elternteil in zwei Monaten weniger verdient (§ 4 Abs. 3, § 4c Abs. 1)
-    return { verstoss: v, hinweise: h };
+    return { verstoss: v, hinweise: h, rueckwirkung: spaetJe };
   }
   function zeitraum(o, von, bis) { var v = A().datum(o[von]), b = A().datum(o[bis]); return v && b && iso(v) <= iso(b) ? [v, b] : null; }
   function stunden(g) { return /^\d{1,2}(,\d{1,2})?$/.test(txt(g.urlaubStunden)) ? txt(g.urlaubStunden) : ''; } // auch 38,5; ins Feld passen nur drei Zeichen, sonst von Hand
@@ -106,7 +110,7 @@ var ElterngeldAntrag = (function () {
   function passtVordruck(a) { var g = iso(stichtag(a)); return !g || g >= AB; } // gilt auch für Kinder, die ab dann zur Adoption aufgenommen wurden (§ 28 BEEG stellt auf Geburt oder Aufnahme ab)
   function formulare(a, land) { return [{ vordruck: EIGENE.indexOf(land) >= 0 || !passtVordruck(a) ? 'EG-DB' : 'EG-BUND' }]; }
 
-  // ---------- Was noch fehlt: [{ id, seite, wer?: 'A'|'B', person?, grund? }] ----------
+  // ---------- Was noch fehlt: [{ id, seite, wer?: 'A'|'B', person?, grund?, monate?, weiter? }]; weiter: true = nur Hinweis, die Oberfläche darf nicht aufhalten ----------
   // Gewinneinkünfte: Antwort 6.a und Auswahl 7.a müssen zusammenpassen, in beide Richtungen
   function gewinnOk(g, v) { var da = v.some(function (q) { return GEWINN.indexOf(q) >= 0; }); return !g.gewinn || (g.gewinn === 'nein') === !da; }
   function fehlende(a, tag) {
@@ -137,7 +141,8 @@ var ElterngeldAntrag = (function () {
       if (g.urlaub === 'ja') { var u = zeitraum(g, 'urlaubVon', 'urlaubBis'); f('urlaubZeit', u && /^\d{1,2}$/.test(txt(g.urlaubTage)) && stunden(g), 'egNachher'); if (u && iso(u[1]) < tag) f('urlaubZeit', false, 'egNachher', 'vergangen'); }
     });
     var m = mutter(e); if (!m.length && e.mutterschaftKeine !== true) dazu('mutterschaft', 'egMutter'); else if (m.some(function (y) { return !zeitraum(y, 'von', 'bis'); }) || (m.length && e.mutterschaftKeine === true)) dazu('mutterschaft', 'egMutter', m.length && e.mutterschaftKeine === true ? { grund: 'widerspruch' } : null);
-    if (m.length && e.mutter !== 'A' && e.mutter !== 'B') dazu('mutter', 'egMutter'); pruefeMonate(a, tag).verstoss.forEach(function (y) { if (y.grund !== 'angabenFehlen') dazu('monate', 'egMonate', y.grund ? { wer: y.wer, grund: y.grund } : { wer: y.wer }); });
+    if (m.length && e.mutter !== 'A' && e.mutter !== 'B') dazu('mutter', 'egMutter'); var pm = pruefeMonate(a, tag); pm.verstoss.forEach(function (y) { if (y.grund !== 'angabenFehlen') dazu('monate', 'egMonate', !y.grund ? { wer: y.wer } : y.grund === 'klaeren' ? { wer: y.wer, grund: y.grund, weiter: true } : { wer: y.wer, grund: y.grund }); });
+    Object.keys(pm.rueckwirkung || {}).forEach(function (w) { if (!pm.verstoss.some(function (y) { return y.wer === w && y.grund === 'rueckwirkung'; })) dazu('rueckwirkung', 'egMonate', { wer: w, monate: pm.rueckwirkung[w], grund: 'hinweis', weiter: true }); });
     weitere(a).forEach(function (p) { var n = a.personen.indexOf(p), am = iso(stichtag(a)); if (K.alter(p.geb, tag) === null) dazu('geb', 'person', { person: n }); else if (p.rolle === 'kind' && am && K.alter(p.geb, am) !== null && K.alter(p.geb, am) < 14) { var q = p.eg || {}; if (!jn(q.gdb20)) dazu('gdb20', 'egKinder', { person: n }); if (!jn(q.adoptiert)) dazu('adoptiert', 'egKinder', { person: n }); else if (q.adoptiert === 'ja' && !K.datumLage(q.aufgenommen, 'vor', tag)) dazu('geschwisterAufgenommen', 'egKinder', { person: n }); } });
     geschwister(a).slice(0, 3).forEach(function (p) { var g = p.eg || {}, n = a.personen.indexOf(p); if (!jn(g.leiblichA)) dazu('leiblichA', 'egKinder', { person: n }); if (brauchtB(a) && andere(a) && !jn(g.leiblichB)) dazu('leiblichB', 'egKinder', { person: n }); });
     if (!passtVordruck(a)) dazu('geb', 'egKind', { grund: 'andererVordruck' });
@@ -226,6 +231,7 @@ var ElterngeldAntrag = (function () {
     });
     gruppe = 'Mutterschaftsleistungen'; if (mutter(e).length) t('Leibliche Mutter', { A: 'ich', B: 'anderer Elternteil' }[e.mutter]); mutter(e).forEach(function (m) { var r = zeitraum(m, 'von', 'bis'); if (r) t(m.art === 'tagegeld' ? 'Krankentagegeld' : N[m.art], r[0] + ' bis ' + r[1]); }); if (!mutter(e).length && e.mutterschaftKeine === true) t('Mutterschaftsleistungen', 'keine');
     gruppe = 'Weitere Kinder im Haushalt'; var n = anzahl(a, tag); if (k && n !== null) t('Anzahl unter 18 Jahren', n); geschwister(a).forEach(function (p, i) { t('Geschwisterkind ' + (i + 1), txt(p.vor) + ' ' + txt(p.nach) + ', geboren ' + K.datum(p.geb) + ((p.eg || {}).gdb20 === 'ja' ? ', Grad der Behinderung ab 20' : '') + ((p.eg || {}).adoptiert === 'ja' && K.datum(p.eg.aufgenommen) ? ', aufgenommen ' + K.datum(p.eg.aufgenommen) : '') + ((p.eg || {}).leiblichA === 'ja' ? ', mein leibliches Kind' : '') + ((p.eg || {}).leiblichB === 'ja' ? ', leibliches Kind des anderen Elternteils' : '')); });
+    gruppe = 'Hinweise'; pruefeMonate(a, tag).hinweise.forEach(function (y) { if (/^rueckwirkung:/.test(y)) t('Lebensmonate ' + y.slice(13).replace(/,/g, ', '), 'zu weit zurück: Elterngeld gibt es nur für die letzten drei Lebensmonate vor dem Monat des Antrags'); if (y === 'mutterschaftMonate') t('Monate mit Mutterschaftsleistungen', 'gelten bei der Mutter als Basiselterngeld, auch wenn sie nicht angekreuzt sind'); if (y === 'einkommenMindern') t('Zwei Partnermonate', 'nur, wenn ein Elternteil in mindestens zwei Lebensmonaten weniger verdient als vorher'); });
     if (K.iban(pr.iban)) { gruppe = 'Konto'; t('Kontoinhaber', txt(pr.inhaber) || txt(txt(a.personen[0].vor) + ' ' + txt(a.personen[0].nach))); t('IBAN', K.iban(pr.iban)); }
     return { zeilen: z, fehlt: fehlende(roh, tag) };
   }
