@@ -292,6 +292,8 @@ var Schritte = (function () {
       var c = (opts(f, s).filter(function (o) { return o[0] === v; })[0] || [])[2];
       if (c && c.stufe) s.mietstufe = String(c.stufe);
     } else s[f.id] = v;
+    // „Nein“ ausdrücklich gewählt (leer heißt sonst auch „nicht gefragt“); danach neue Zahl der Kinder ab 18: gilt nicht mehr
+    if (f.id === 'ausbildung') s.ausbildungNein = v === ''; else if (f.id === 'young') s.ausbildungNein = false;
     ja[f.id] = true;
     ctx.geaendert(f.id);
   }

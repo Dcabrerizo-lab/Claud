@@ -1124,7 +1124,10 @@ const BriefLesen = (function () {
         // Haushalt mit mehreren Personen (Prüfung PR #420, M1/M2, Test [p1-aufr]): Grenze 30 % der Regelbedarfe aller Personen im Bescheid (gelesener
         // Regelbedarf; ohne ihn Stufe 1 für eine Person). Aufrechnung in Spalten je Person: Summe nur, wenn die Spalten zu denen des Regelbedarfs passen
         // (gleiche Zahl, Regelbedarf als Summe der Spalten gelesen oder mit eigener Spalte „Gesamt“); sonst kein Betrag und der Zahlbetrag wird nachgefragt
-        const rbS = regelbedarfe(), RG = out.felder[v + '-b-regel'], maxA = 0.3 * (RG > 0 ? RG : rbS ? rbS[0] : 563);
+        const rbS = regelbedarfe(), RG = out.felder[v + '-b-regel'], stufe1 = rbS ? rbS[0] : 563;
+        // Sozialamt: bis zu 30 % der Regelbedarfsstufe 1, gleich welche Stufe die Person hat (§ 26 Abs. 2 SGB XII, gesetze-im-internet.de/sgb_12/__26.html,
+        // abgerufen 25.12.2026). Nie weniger als das; mehrere Personen im Bescheid wie bisher nach der Summe ihrer Regelbedarfe. Test [kl-aufr]
+        const maxA = 0.3 * (out.art === 'sa' ? Math.max(stufe1, RG || 0) : RG > 0 ? RG : stufe1);
         const bA = zeilenBetraege(zz[ai]).map(Math.abs), rbZ = zz.find((l) => /^Regel(?:bedarf|satz)\w*\b/i.test(l) && !/Mehrbedarf|Summe/i.test(l) && zeilenBetraege(l).length) || '', rbB = rbZ ? zeilenBetraege(rbZ) : [];
         const su = (x) => rund2(x.reduce((a, b) => a + b, 0));
         let A = bA.length === 1 ? bA[0] : null;

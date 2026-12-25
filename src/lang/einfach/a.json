@@ -1,5 +1,6 @@
 {
  "t.kindergeld.ja": "Für jedes Kind gibt es {kg} im Monat. Das gilt, bis das Kind 18 ist. Ist das Kind in Ausbildung oder im Studium, gilt es bis 25.",
+ "t.kindergeld.jungOffen": "Du hast ein Kind von 18 bis 24 in Schule, Ausbildung oder Studium angegeben. Bei „Ist jemand in Ausbildung oder Studium?“ steht aber „Nein“. Bitte prüfe beide Angaben. Ab 18 gibt es Kindergeld nur manchmal.",
  "t.kindergeld.na": "Sage der Familienkasse Bescheid, wenn sich etwas ändert. Zum Beispiel, wenn die Ausbildung endet oder du umziehst.",
  "t.kindergeld.keinKind": "Kindergeld gibt es für Kinder bis 18. Ist das Kind in Ausbildung, bekommst du es bis 25.",
  "t.wohngeld.ausschluss": "Du bekommst Grundsicherungsgeld oder Grundsicherung vom Amt? Dann bekommst du kein Wohngeld. Dort wird die Miete schon mitgezahlt.",

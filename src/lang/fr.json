@@ -146,6 +146,7 @@
   "zu.bafoeg": "Amt für Ausbildungsförderung (service des aides aux études)",
   "zu.pflege": "Pflegekasse (caisse d'assurance dépendance)",
   "t.kindergeld.ja": "Pour chaque enfant, tu reçois {kg} par mois jusqu'à ses 18 ans, et jusqu'à 25 ans s'il est en formation ou en études.",
+  "t.kindergeld.jungOffen": "Tu as indiqué un enfant de 18 à 24 ans à l'école, en formation ou en études. Mais à la question « Quelqu'un est-il en formation ou en études ? », la réponse est « Non ». Vérifie les deux réponses. À partir de 18 ans, les allocations familiales (Kindergeld) ne sont versées que sous certaines conditions.",
   "t.kindergeld.na": "Signale à la Familienkasse les changements comme la fin d'une formation ou un déménagement.",
   "t.kindergeld.keinKind": "Les allocations familiales (Kindergeld) sont versées pour les enfants jusqu'à 18 ans, et jusqu'à 25 ans s'ils sont en formation.",
   "t.wohngeld.ausschluss": "Si tu reçois le revenu de base (Grundsicherungsgeld) ou le minimum social (Grundsicherung) d'un service public, tu ne reçois pas d'aide au logement (Wohngeld). Le loyer y est déjà pris en charge.",

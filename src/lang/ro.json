@@ -146,6 +146,7 @@
   "zu.bafoeg": "Amt für Ausbildungsförderung (oficiul de sprijin pentru educație)",
   "zu.pflege": "Pflegekasse (casa de asigurări de îngrijire)",
   "t.kindergeld.ja": "Primești {kg} pe lună pentru fiecare copil până la 18 ani, iar în formare profesională sau studii până la 25 de ani.",
+  "t.kindergeld.jungOffen": "Ai indicat un copil între 18 și 24 de ani la școală, în formare profesională sau la studii. Dar la întrebarea „Este cineva în formare profesională sau la studii?” răspunsul este „Nu”. Verifică ambele răspunsuri. De la 18 ani, alocația pentru copii (Kindergeld) se plătește numai în anumite condiții.",
   "t.kindergeld.na": "Anunță Familienkasse despre schimbări, de exemplu sfârșitul formării sau mutarea.",
   "t.kindergeld.keinKind": "Kindergeld se plătește pentru copii până la 18 ani și, în formare, până la 25 de ani.",
   "t.wohngeld.ausschluss": "Cine primește Grundsicherungsgeld sau asigurare de bază de la autorități nu primește Wohngeld. Chiria este deja acoperită acolo.",

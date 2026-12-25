@@ -99,6 +99,7 @@ var Kontoauszug = (function () {
     geschuetzt: ['Buchungstext ausgeblendet (Schutz besonderer Daten).', 'SoLo zeigt den Text nicht. Er ist besonders geschützt.'],
     betragPruefen: ['Der Betrag war nicht sicher zu lesen oder es standen mehrere Beträge bei dieser Buchung. Bitte mit dem Kontoauszug vergleichen.', 'SoLo konnte den Betrag nicht sicher lesen. Vergleich ihn bitte mit dem Konto-Auszug.'],
     mieteTeile: ['Im Check zählt die Miete mit Nebenkosten und Heizung. Ist beides in diesem Betrag enthalten? Sonst trage den ganzen Betrag ein.', 'Im Check gehören Neben-Kosten und Heizung zur Miete. Ist beides in diesem Betrag drin? Sonst trag den ganzen Betrag ein.'],
+    mieteStrom: ['Im Buchungstext steht auch „Strom“. Strom für den Haushalt gehört im Check nicht zur Miete. Kennst du den Anteil (zum Beispiel aus dem Mietvertrag), ziehe ihn ab.', 'Da steht auch „Strom“. Strom gehört im Check nicht zur Miete. Weißt du, wie viel der Strom kostet? Dann zieh ihn ab.'],
     zweiMieten: ['SoLo hat mehr als eine Zahlung als Miete erkannt. Setze nur dann bei beiden einen Haken, wenn beide zu deiner Wohnung gehören (zum Beispiel Miete und Nebenkosten getrennt). Mit beiden Haken zählt SoLo die Beträge zusammen.',
       'SoLo hat mehr als eine Miete gefunden. Mach nur bei beiden einen Haken, wenn beide für deine Wohnung sind. Dann zählt SoLo beide zusammen.'],
     rueck: ['Eine dieser Zahlungen wurde zurückgebucht. SoLo hat sie nicht mitgezählt. Bitte prüfen.', 'Eine Zahlung kam zurück. SoLo hat sie nicht mitgezählt. Bitte prüfen.'],
@@ -242,7 +243,7 @@ var Kontoauszug = (function () {
   var KEINE_HEIZUNG = /installat|wartung|reparatur|handwerk|kundendienst|montage|schornstein|kaminkehrer|sanitaer|badsanierung|ersatzteil/;
   var MONATE = ['jan', 'feb', 'mrz|maer', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
   // Wörter, neben denen ein Monatsname wirklich der Monat ist („Miete Januar“, nicht „August Maier“ oder „Jan Huber“)
-  var NEBEN = '(?:miete|\\w*miete|gehalt|\\w*gehalt|lohn|\\w*lohn|rente|\\w*rente|\\w*unterhalt|\\w*geld|alg|abschlag|\\w*abschlag|monat|fuer|bezuege|verguetung|besoldung|entgelt|erdgas|gas|fernwaerme|waerme|heizung|nebenkosten|abrechnung|pension|zahlung|dauerauftrag)';
+  var NEBEN = '(?:miete|\\w*miete|gehalt|\\w*gehalt|lohn|\\w*lohn|rente|\\w*rente|\\w*unterhalt|\\w*geld|alg|abschlag|\\w*abschlag|monat|fuer|bezuege|verguetung|besoldung|entgelt|erdgas|gas|fernwaerme|waerme|heizung|nebenkosten|strom|abrechnung|pension|zahlung|dauerauftrag)';
   // Gilt der Betrag sicher für genau einen Monat? 'ja' = der Text sagt es (ein Monat, Abschlag, Dauerauftrag, monatlich), 'nein' = der Text spricht
   // dagegen (mehrere Monate, Teilmonat, Rest, Quartal, Jahr), '' = offen. 'ja' nur bei klarem Text; im Zweifel bleibt die Frage auf der Seite.
   // „Abschlag“ heißt bei Heizung und Nebenkosten „jeden Monat“, beim Lohn aber Vorschuss. Fehlerart „falscher Monatsbetrag ohne Hinweis“, Test [kto-r8b]
@@ -282,6 +283,9 @@ var Kontoauszug = (function () {
   }
   // Sonderzahlung im Lohn (Weihnachtsgeld, Urlaubsgeld, Prämie): bleibt Lohn, aber immer mit Hinweis
   var SONDER = /sonder(zahlung|zuwendung|verguetung|leistung|bonus)|weihnachts|weihn\b|urlaubs(geld|abgeltung|zuwendung)|abgeltung|praemie|bonus(?!markt)|\b1[34]\.? ?(monats)?(gehalt|lohn|einkommen|bezug|bezuege)|jahres(sonder|leistung|zuwendung)|zuwendung|gratifikation|tantieme|provision|inflationsausgleich|jubilaeum|ueberstunden|mehrarbeit|erholungsbeihilfe|einmalbetrag/;
+  // „Miete inkl. Strom“: Strom für den Haushalt ist nicht Teil der Miete im Check (Wohngeld: § 9 Abs. 2 Nr. 3 WoGG, gesetze-im-internet.de/wogg/__9.html,
+  // abgerufen 25.12.2026). Nie still als ganze Miete vorschlagen, sondern mit Hinweis; „ohne Strom“, „Stromstr.“ nicht. Test [kl-konto]
+  var MIT_STROM = /(?:\binkl(?:usive)?|\bincl|\beinschl(?:iesslich)?|\bmit|\bund|\bu|\bzzgl|\bplus|\+|&|,|\/)[.\s]*(?:(?:nebenkosten|nk|bk|heizung|heizkosten|wasser|internet)[\s,.+&\/]*(?:und |u\. ?)?)*(?:strom|stromkosten|stromabschlag|haushaltsstrom)(?![a-z])/;
   var MIT_BETRAG = ['lohn', 'rente', 'alg', 'kg', 'eg', 'unt', 'unterhaltKind', 'waisen', 'miete', 'heizung', 'uz'];
   function zuordnen(text, richtung) {
     var z = zuordnenRoh(text, richtung), k = klein(text).replace(/(gehalts?|lohn|entgelt|bezuege|verdienst)-?abrechnung/g, '$1'); // die monatliche Gehaltsabrechnung ist keine Abrechnung im Sinn von EINMAL
@@ -289,6 +293,7 @@ var Kontoauszug = (function () {
     if (z && (z.art === 'miete' && (KEINE_WOHNUNG.test(k) || (VIELLEICHT_NAME.test(k) && !/\bmiete|warmmiete|kaltmiete/.test(k))) || z.art === 'heizung' && KEINE_HEIZUNG.test(k))) return { art: 'unklar', v: 'vMiete', ausgabe: true };
     if (z && MIT_BETRAG.indexOf(z.art) >= 0 && (EINMAL.test(k) || (z.art !== 'lohn' && /(reise|fahrt)kosten/.test(k)) || (AUSGANG.indexOf(z.art) >= 0 && (RECHNUNG.test(k) || (NUR_RECHNUNG.test(k) && !/abschlag/.test(k)))))) return { art: 'unklar', v: 'vEinmal', ausgabe: AUSGANG.indexOf(z.art) >= 0 };
     if (z && MIT_BETRAG.indexOf(z.art) >= 0 && SONDER.test(k)) z.sonder = true;
+    if (z && z.art === 'miete' && MIT_STROM.test(k)) z.strom = true;
     return z;
   }
   var WEG = /\bweg\b|hausgeld|eigentuemer|hausverwaltung|verwalter|\bhv\b/;
@@ -537,6 +542,7 @@ var Kontoauszug = (function () {
       g.anzahl++; g.summe = rund(g.summe + b.betrag);
       if (!b.richtung) g.richtungGeraten = true;
       if (z.sonder) g.sonder = true;
+      if (z.strom) g.strom = true;
       // Krankengeld wird nach Tagen gezahlt; nur der Name der Rentenversicherung sagt nicht, dass es die Rente ist
       var ms = z.art === 'kg' ? 'nein' : monatSicher(b.text, z.art); if (z.art === 'rente' && ms === 'ja' && !/\brente(?!nv)|rente\b|pension|versorgungsbezu|ruhegehalt/.test(klein(b.text))) ms = '';
       if (ms === 'nein') g.zeitraum = true; else if (ms !== 'ja') g.monatOffen = true;
@@ -585,6 +591,7 @@ var Kontoauszug = (function () {
       var gleichmaessig = ms.length > 1 && !g.ohneDatum && v.hinweise.indexOf('schwankt') < 0 && v.hinweise.indexOf('mehrfach') < 0 && v.hinweise.indexOf('nichtJeden') < 0;
       if (MIT_BETRAG.indexOf(g.art) >= 0 && (g.zeitraum || (g.monatOffen && !gleichmaessig)) && v.hinweise.indexOf('nichtJeden') < 0) v.hinweise.push('einMonat');
       if (g.sonder) v.hinweise.push('sonder');
+      if (g.strom && g.art === 'miete') v.hinweise.push('mieteStrom');
       if (g.pruef && !BEZUG_VON[g.art] && v.hinweise.indexOf('betragPruefen') < 0) v.hinweise.push('betragPruefen');
       if (g.rueck && g.art !== 'unklar') v.hinweise.push('rueck');
       if (g.richtungGeraten && g.art !== 'unklar') v.hinweise.push('richtung');
@@ -754,15 +761,17 @@ var Kontoauszug = (function () {
   }
   // Paar: Für wen? Nur nach dem Check, nie geraten: Steht diese Art dort nur bei Person 2, gehören die Zeilen dorthin (ein zweites Einlesen trug
   // die Rente von Person 2 sonst auch bei Person 1 ein). Steht sie bei beiden und gibt es genau zwei Zeilen ohne Sonderzahlung, entscheidet der
-  // näher liegende Betrag. Sonst bleibt es bei Person 1 (Gehalt und Minijob können von einer Person sein). Test [p4-konto]
+  // näher liegende Betrag (ebenso bei einer einzelnen Zeile). Sonst bleibt es bei Person 1 (Gehalt und Minijob können von einer Person sein). Test [p4-konto]
   function personVorbelegen(liste, s) {
     if (!s || Number(s.adults) !== 2) return;
     EINKOMMEN.forEach(function (a) {
       var l = liste.filter(function (z) { return z.art === a; }), hat = function (p) { return s['ek' + p + 'Art'] === a || s['ek' + p + 'bArt'] === a; };
       if (!l.length || !hat(2)) return;
       if (!hat(1)) { l.forEach(function (z) { z.person = 2; }); return; }
-      if (l.length !== 2 || l.some(function (z) { return z.v.hinweise.indexOf('sonder') >= 0; })) return;
       var w = function (p) { return Number(s['ek' + p + 'Art'] === a ? s['ek' + p + 'Netto'] : s['ek' + p + 'bBetrag']) || 0; }, d = function (i, p) { return Math.abs(l[i].betrag - w(p)); };
+      // Eine Zeile (Auszug nur einer Person): zur Person mit dem näher liegenden Betrag, bei gleichem Abstand Person 1 (Test [kl-konto])
+      if (l.length === 1 && w(1) && w(2) && l[0].v.hinweise.indexOf('sonder') < 0) { if (d(0, 2) < d(0, 1)) l[0].person = 2; return; }
+      if (l.length !== 2 || l.some(function (z) { return z.v.hinweise.indexOf('sonder') >= 0; })) return;
       if (!w(1) || !w(2)) return; // Betrag fehlt im Check: kein Vergleich möglich
       l[d(0, 2) + d(1, 1) < d(0, 1) + d(1, 2) ? 0 : 1].person = 2;
     });

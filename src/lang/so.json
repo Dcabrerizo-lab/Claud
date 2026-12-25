@@ -146,6 +146,7 @@
   "zu.bafoeg": "Amt für Ausbildungsförderung",
   "zu.pflege": "Pflegekasse",
   "t.kindergeld.ja": "Ilmo kasta waxaa la siiyaa {kg} bishii, ilaa ilmuhu ka gaadho 18, haddii uu ku jiro tababar xirfadeed ama jaamacad ilaa 25.",
+  "t.kindergeld.jungOffen": "Waxaad qortay ilmo 18 ilaa 24 jir ah oo ku jira dugsi, tababar xirfadeed ama jaamacad. Laakiin jawaabta su'aasha “Qof ma ku jiraa tababar xirfadeed ama jaamacad?” waa “Maya”. Fadlan labada jawaabood hubi. Laga bilaabo 18 jir, Kindergeld waxaa la bixiyaa oo keliya shuruudo gaar ah.",
   "t.kindergeld.na": "Isbeddellada sida dhammaadka tababarka ama guuritaanka u sheeg Familienkasse.",
   "t.kindergeld.keinKind": "Kindergeld waxaa la siiyaa carruurta ilaa 18 jir ah, iyo kuwa tababar ku jira ilaa 25.",
   "t.wohngeld.ausschluss": "Qofka hela Grundsicherungsgeld ama Grundsicherung oo xafiis ka timaada, ma helo Wohngeld. Kirada halkaas ayaa horay loogu bixiyaa.",

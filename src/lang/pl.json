@@ -146,6 +146,7 @@
   "zu.bafoeg": "Amt für Ausbildungsförderung (urząd wsparcia kształcenia)",
   "zu.pflege": "Pflegekasse (kasa ubezpieczenia opiekuńczego)",
   "t.kindergeld.ja": "Na każde dziecko przysługuje {kg} miesięcznie do 18. roku życia, a przy nauce zawodu lub studiach do 25. roku życia.",
+  "t.kindergeld.jungOffen": "Podano dziecko w wieku od 18 do 24 lat w szkole, w nauce zawodu lub na studiach. Ale przy pytaniu „Czy ktoś uczy się zawodu lub studiuje?” jest odpowiedź „Nie”. Sprawdź obie odpowiedzi. Od 18 lat zasiłek na dzieci (Kindergeld) przysługuje tylko pod pewnymi warunkami.",
   "t.kindergeld.na": "Zgłaszaj do Familienkasse zmiany, na przykład koniec nauki lub przeprowadzkę.",
   "t.kindergeld.keinKind": "Kindergeld wypłaca się na dzieci do 18 lat, a w trakcie nauki do 25 lat.",
   "t.wohngeld.ausschluss": "Kto otrzymuje Grundsicherungsgeld lub zabezpieczenie podstawowe z urzędu, nie dostaje Wohngeld. Czynsz jest tam już uwzględniony.",

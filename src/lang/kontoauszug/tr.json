@@ -88,5 +88,6 @@
  "kto.ui.rueck": "Bu ödemelerden biri geri iade edildi. SoLo onu saymadı. Lütfen kontrol et.",
  "kto.ui.art9": "SoLo bazı işlemleri bilerek göstermez, örneğin sağlık, din, sendika veya siyasi partiyle ilgili olanları. Gerekirse bu tutarları kendin gir.",
  "kto.ui.betragPruefen": "Tutar güvenilir biçimde okunamadı ya da bu işlemde birden fazla tutar vardı. Lütfen hesap özetiyle karşılaştır.",
- "kto.ui.mieteTeile": "Check'te kira, yan giderler ve ısınma ile birlikte sayılır. İkisi de bu tutara dahil mi? Değilse toplam tutarı gir."
+ "kto.ui.mieteTeile": "Check'te kira, yan giderler ve ısınma ile birlikte sayılır. İkisi de bu tutara dahil mi? Değilse toplam tutarı gir.",
+ "kto.ui.mieteStrom": "İşlem metninde “Strom” (elektrik) de yazıyor. Evde kullanılan elektrik Check'te kiraya dahil değildir. Payını biliyorsan (örneğin kira sözleşmesinden), onu çıkar."
 }

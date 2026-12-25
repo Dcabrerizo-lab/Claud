@@ -88,5 +88,6 @@
  "kto.ui.rueck": "Una dintre aceste plăți a fost returnată. SoLo nu a socotit-o. Te rog verifică.",
  "kto.ui.art9": "Unele tranzacții SoLo nu le arată intenționat, de exemplu cele legate de sănătate, religie, sindicat sau partid. Dacă e nevoie, introdu singur aceste sume.",
  "kto.ui.betragPruefen": "Suma nu a putut fi citită sigur sau la această tranzacție erau mai multe sume. Te rugăm să o compari cu extrasul de cont.",
- "kto.ui.mieteTeile": "În verificare, chiria se socotește cu cheltuielile suplimentare și încălzirea. Sunt ambele incluse în această sumă? Dacă nu, introdu suma întreagă."
+ "kto.ui.mieteTeile": "În verificare, chiria se socotește cu cheltuielile suplimentare și încălzirea. Sunt ambele incluse în această sumă? Dacă nu, introdu suma întreagă.",
+ "kto.ui.mieteStrom": "În textul plății apare și „Strom” (curent). Curentul pentru locuință nu face parte din chirie în verificare. Dacă știi partea lui (de exemplu din contractul de închiriere), scade-o."
 }

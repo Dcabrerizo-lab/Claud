@@ -146,6 +146,7 @@
   "zu.bafoeg": "Amt für Ausbildungsförderung",
   "zu.pflege": "Pflegekasse",
   "t.kindergeld.ja": "Für jedes Kind gibt es {kg} im Monat, bis das Kind 18 ist, in Ausbildung oder Studium bis 25.",
+  "t.kindergeld.jungOffen": "Du hast ein Kind von 18 bis 24 in Schule, Ausbildung oder Studium angegeben. Bei „Ist jemand in Ausbildung oder Studium?“ steht aber „Nein“. Bitte prüfe beide Angaben. Ab 18 gibt es Kindergeld nur unter bestimmten Bedingungen.",
   "t.kindergeld.na": "Melde Änderungen wie Ausbildungsende oder Umzug der Familienkasse.",
   "t.kindergeld.keinKind": "Kindergeld gibt es für Kinder bis 18 und in Ausbildung bis 25.",
   "t.wohngeld.ausschluss": "Wer Grundsicherungsgeld oder Grundsicherung vom Amt bekommt, bekommt kein Wohngeld. Die Miete wird dort schon mitgezahlt.",

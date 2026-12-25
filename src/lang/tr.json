@@ -146,6 +146,7 @@
   "zu.bafoeg": "Amt für Ausbildungsförderung (eğitim teşvik dairesi)",
   "zu.pflege": "Pflegekasse (bakım sigortası kasası)",
   "t.kindergeld.ja": "Çocuk 18 yaşına kadar, meslek eğitimi veya öğrenimde 25 yaşına kadar her çocuk için ayda {kg} alınır.",
+  "t.kindergeld.jungOffen": "Okulda, meslek eğitiminde veya öğrenimde olan 18 ile 24 yaş arası bir çocuk belirttin. Ama “Meslek eğitimi gören veya okuyan biri var mı?” sorusunun cevabı “Hayır”. Lütfen iki bilgiyi de kontrol et. 18 yaşından itibaren çocuk parası (Kindergeld) yalnızca belirli koşullarda verilir.",
   "t.kindergeld.na": "Eğitimin bitmesi veya taşınma gibi değişiklikleri Familienkasse’ye bildir.",
   "t.kindergeld.keinKind": "Çocuk parası 18 yaşına kadar, eğitimdeki çocuklar için 25 yaşına kadar ödenir.",
   "t.wohngeld.ausschluss": "Grundsicherungsgeld veya daireden temel güvence alanlar Wohngeld alamaz. Kira orada zaten karşılanır.",
