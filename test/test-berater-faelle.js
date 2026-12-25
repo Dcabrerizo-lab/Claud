@@ -160,11 +160,11 @@ async function mengen() {
   K.nav(g, 'einst'); g.w.__solo.unterseite('einst', 'fach'); await K.warte(10);
   g.$('bwKzBtn').click(); await K.warte(10);
   K.nav(g, 'start'); await K.warte(20);
-  const kz = zeilenNamen(g);
-  ck('[bw-faelle-kuerzel] nur Kürzel: keine vollen Namen auf der Startseite, Kürzel „FI“, „HP“', kz.includes('FI') && kz.includes('HP') && !K.sichtbar(bw(g)).includes('Petrov') && !K.sichtbar(bw(g)).includes('Ionescu'), kz.slice(0, 5));
+  const kz = zeilenNamen(g), kzDa = (l, x) => l.some((n) => n === x || n.startsWith(x + ' · ')); // gleiche Kürzel tragen den Tag des Anlegens
+  ck('[bw-faelle-kuerzel] nur Kürzel: keine vollen Namen auf der Startseite, Kürzel „FI“, „HP“', kzDa(kz, 'FI') && kzDa(kz, 'HP') && new Set(kz).size === kz.length && !K.sichtbar(bw(g)).includes('Petrov') && !K.sichtbar(bw(g)).includes('Ionescu'), kz.slice(0, 5));
   ck('[bw-faelle-kuerzel] gespeichert (lotse.faelleKuerzel = 1)', m50['lotse.faelleKuerzel'] === '1');
   const g2 = await berater(m50);
-  ck('[bw-faelle-kuerzel] bleibt nach Neustart', zeilenNamen(g2).includes('FI') && !K.sichtbar(bw(g2)).includes('Ionescu'));
+  ck('[bw-faelle-kuerzel] bleibt nach Neustart', kzDa(zeilenNamen(g2), 'FI') && !K.sichtbar(bw(g2)).includes('Ionescu'));
   K.nav(g2, 'einst'); g2.d.querySelector('#einstListe .zeile[data-seite="sicher"]').click(); await K.warte(20);
   g2.$('vgAlle').click(); g2.$('loeschJa').click(); await K.warte(150);
   ck('[bw-faelle-kuerzel] „Alles löschen“: Einstellung weg', !('lotse.faelleKuerzel' in m50) && g2.$('bwKzBtn').getAttribute('aria-checked') === 'false');

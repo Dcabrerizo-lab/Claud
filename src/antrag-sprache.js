@@ -47,15 +47,19 @@ var AntragSprache = (function () {
   function ganz(f, s, eigen, tiefe) { return !!(eigen && eigen[loesen(s)]) || finde(f, s, eigen, tiefe) !== null; }
   // Mehrere Sätze hintereinander, „Frage: Antwort“ oder eine Aufzählung: Teil für Teil. Aufzählungen nur, wenn jeder Teil bekannt ist
   function teilen(f, s, eigen, tiefe) {
+    var ab = s.indexOf(': '); if (ab > 0 && f.genau[loesen(s.slice(ab + 2))]) return (finde(f, s.slice(0, ab), eigen, tiefe + 1) || s.slice(0, ab)) + ': ' + f.genau[loesen(s.slice(ab + 2))]; // „Formular: ganzer bekannter Text“, auch mit mehreren Sätzen
     var saetze = s.split(/([.!?…]“?) (?=[A-ZÄÖÜ„])/), l = []; for (var i = 0; i < saetze.length; i += 2) l.push(saetze[i] + (saetze[i + 1] || ''));
     if (l.length > 1) { // längste bekannte Satzfolgen zuerst
       var aus = [], treffer = 0; for (var a = 0; a < l.length;) { var b = l.length, u = null; for (; b > a; b--) { if (b - a === l.length) continue; u = finde(f, l.slice(a, b).join(' '), eigen, tiefe + 1); if (u !== null) break; } if (u !== null) { aus.push(u); treffer++; a = b; } else { aus.push(l[a]); a++; } }
       return treffer ? aus.join(' ') : null;
     }
-    var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || (y !== null && eigen && eigen[loesen(p[1])])) return (x || p[1]) + ': ' + (y || p[2]); }
+    var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || y !== null) return (x || p[1]) + ': ' + (y || p[2]); }
     p = /^(.+) \(([^()]+)\)$/.exec(s); if (p) { x = finde(f, p[1], eigen, tiefe + 1); if (x !== null) return x + ' (' + (finde(f, p[2], eigen, tiefe + 1) || p[2]) + ')'; }
     if (s.indexOf('; ') > 0) { var q = s.split('; ').map(function (v) { return eigen && eigen[loesen(v)] ? loesen(v) : finde(f, v, eigen, tiefe + 1); }); return q.some(function (v) { return v === null; }) ? null : q.join('; '); }
-    var k = s.split(', '); if (k.length > 1) { var alle = k.map(function (z) { return eigen && eigen[loesen(z)] ? loesen(z) : finde(f, z, eigen, 5); }), n = k.filter(function (z, i) { return alle[i] !== null && !ZAHL.test(z); }).length; if (n && alle.every(function (z) { return z !== null; })) return alle.join(', '); }
+    // Aufzählung: Ein Teil kann selbst ein Komma enthalten („Versicherung, die später Geld auszahlt“), der längste bekannte zuerst
+    var k = s.split(', '), alle = [], n = 0; if (k.length < 2) return null;
+    for (var e = 0; e < k.length;) { var d = Math.min(k.length, e + 5), w = null, z = ''; for (; d > e; d--) { if (d - e === k.length) continue; z = k.slice(e, d).join(', '); w = eigen && eigen[loesen(z)] ? loesen(z) : d - e > 1 ? f.genau[loesen(z)] || null : finde(f, z, eigen, 5); if (w !== null) break; } if (w === null) return null; if (!ZAHL.test(z) && w !== z) n++; alle.push(w); e = d; }
+    return n ? alle.join(', ') : null;
     return null;
   }
   // Text mit Rand (Leerzeichen, Zeichen wie „+“, „←“, „✓“) übersetzen; null, wenn unbekannt
