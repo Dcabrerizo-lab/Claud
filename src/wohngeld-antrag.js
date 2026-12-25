@@ -40,7 +40,7 @@ var WohngeldAntrag = (function () {
   function art(land) { return land === 'BY' || land === 'ST' ? land : 'BUND'; }
   // Verpflichtungserklärung: nur für Haushalte mit einer Person ohne deutsche Staatsangehörigkeit
   function gilt(q, a, form) { if (q[0] === 'dritterZahlt' && alle(a).every(function (x) { return /^deutsch/i.test(txt(x.p.staat)); })) return false; return !(form !== 'BY' && heim(a) && q[1] >= 23); }
-  var TAETIG_BY = { an: 'Arbeitnehmer/in', be: 'Beamtin/Beamter', se: 'selbständig', az: 'Ausbildung/Studium', re: 'Rentner/in', al: 'arbeitslos', so: 'nicht erwerbstätig' };
+  var TAETIG_BY = { an: 'Arbeitnehmer/in', be: 'Beamtin/Beamter', se: 'selbständig', az: 'in Ausbildung', re: 'Rentner/in', al: 'arbeitslos', so: 'nicht erwerbstätig' };
   var ERWERB = { an: 'Arbeitnehmer/in', se: 'Selbständige/r', az: 'Auszubildende/r oder Student/in', re: 'Rentner/in oder Pensionär/in', al: 'zurzeit arbeitslos', so: 'sonstige Nichterwerbsperson', be: 'Arbeitnehmer/in' }; // be = Beamtin/Beamter: eigenes Kästchen nur in Bayern
   var FAMTEXT = { ledig: 'ledig', verheiratet: 'verheiratet', getrennt: 'getrennt lebend', eingetragen: 'eingetragene Lebenspartnerschaft', geschieden: 'geschieden', verwitwet: 'verwitwet', gemeinschaft: 'nichteheliche Lebensgemeinschaft' };
   var TURNUS = { monat: 'monatlich', jahr: 'jährlich', woche: 'wöchentlich', tag: 'täglich', einmal: 'einmalig' };
@@ -167,7 +167,7 @@ var WohngeldAntrag = (function () {
     x('erst'); t('nach', ich.nach); t('vor', ich.vor); t('geb', K.datumLage(ich.geb, 'vor', tag)); t('gebort', ort(ich)); t('staat', ich.staat); t('tel', ich.tel); g('', ich); t('anschrift', anschrift(ich.str, ich.nr, ich.plz, ich.ort));
     if (familienstand(ich, tag)) x('fs_' + familienstand(ich, tag)); if (erwerb(ich, tag, 'BY')) x('er_' + erwerb(ich, tag, 'BY'));
     ja('b3', wg.schonDa === 'nein' ? 'ja' : wg.schonDa === 'ja' ? 'nein' : ''); if (wg.schonDa === 'nein') { t('neu', anschrift(wg.neuStr, wg.neuNr, wg.neuPlz, wg.neuOrt)); t('einzug', K.datumLage(wg.einzug, 'nach', tag)); }
-    mitglieder(a).slice(0, 5).forEach(function (m, n) { var v = 'h' + (n + 1); t(v + 'name', name(m.p)); t(v + 'geb', K.datumLage(m.p.geb, 'vor', tag)); t(v + 'gebort', ort(m.p)); t(v + 'staat', m.p.staat); g(v, m.p); t(v + 'fs', FAMTEXT[familienstand(m.p, tag)]); t(v + 'zu', verhaeltnis(m.p, ich).replace('Ehepartner/in', 'Ehegatte')); t(v + 'er', TAETIG_BY[erwerb(m.p, tag, 'BY')]); });
+    mitglieder(a).slice(0, 5).forEach(function (m, n) { var v = 'h' + (n + 1); t(v + 'name', name(m.p)); t(v + 'geb', K.datumLage(m.p.geb, 'vor', tag)); t(v + 'gebort', ort(m.p)); t(v + 'staat', m.p.staat); g(v, m.p); t(v + 'fs', FAMTEXT[familienstand(m.p, tag)]); t(v + 'zu', ({ 'Ehepartner/in': 'Ehegatte', 'Lebenspartner/in': 'Partner/in', 'Bruder/Schwester': 'Geschwister' }[verhaeltnis(m.p, ich)] || verhaeltnis(m.p, ich))); t(v + 'er', TAETIG_BY[erwerb(m.p, tag, 'BY')]); });
     HAUS_BY.forEach(function (q) { if (gilt(q, a, 'BY')) ja(q[2], hausWert(a, q[0], tag)); });
     AENDERT_BY.forEach(function (q) { var v = { nein: 'n', weniger: 'w', mehr: 'm' }[wg[q[0]]]; if (v) x(q[2] + v); });
     // Frage 13: je Person zwei Zeilen, keine Spalte für den Turnus → steht bei der Art
@@ -182,7 +182,8 @@ var WohngeldAntrag = (function () {
     if (K.iban(pr.iban) && !fremdesKonto(pr, ich)) { x('zahlMich'); t('iban', K.iban(pr.iban)); }
     return aus;
   }
-  function fremdesKonto(pr, ich) { var i = txt(pr.inhaber).toLowerCase(); return !!i && i !== (txt(ich.vor) + ' ' + txt(ich.nach)).toLowerCase(); }
+  // Namensteile ohne Reihenfolge und Komma vergleichen: „Müller, Mira“ = „Mira Müller“
+  function fremdesKonto(pr, ich) { var teile = function (v) { return txt(v).toLowerCase().replace(/,/g, ' ').split(/\s+/).filter(Boolean).sort().join(' '); }, i = teile(pr.inhaber); return !!i && i !== teile(txt(ich.vor) + ' ' + txt(ich.nach)); }
 
   // ---------- Was SoLo nicht einträgt (Kürzel für die Oberfläche) ----------
   // ergebnis: Rückgabe von fuellen(); ihre Lücken (zu lang, Feld in dieser Fassung nicht benutzbar) gehören mit in die Liste
@@ -195,7 +196,7 @@ var WohngeldAntrag = (function () {
     if (wg.ichBin === 'sonst') aus.push('zu:ichBin'); if (form === 'BY' || !heim(a)) aus.push('nutzung'); // Untervermietung, Mitbewohner, berufliche Nutzung
     if (form === 'ST' && alle(a).length > 5) aus.push('weitereEinnahmen');
     if (form === 'BY') { var en = wg.enthalten || {}, h = en.heizung || {}, w = en.warmwasser || {}, zahl = function (y) { return y.da === 'ja' && !!A().betrag(y.betrag); }; if (zahl(h) !== zahl(w) && h.da === 'ja' && w.da === 'ja') aus.push('heizungWarmwasser'); }
-    if (ergebnis) { aus = aus.concat((ergebnis.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (ergebnis.ohneFeld || []).map(function (k) { return 'feld:' + k; })); if (ergebnis.fassung && !/^(BUND-A|ST)/.test(ergebnis.fassung)) aus = aus.filter(function (k) { return k !== 'antragAb'; }); }
+    if (ergebnis) { aus = aus.concat((ergebnis.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (ergebnis.ohneFeld || []).map(function (k) { return 'feld:' + k; })); if (ergebnis.fassung && !/^BUND-A/.test(ergebnis.fassung)) aus = aus.filter(function (k) { return k !== 'antragAb'; }); }
     if (!A().iban(pr.iban) || fremdesKonto(pr, ich)) aus.push('konto');
     return aus.filter(function (x, i) { return aus.indexOf(x) === i; });
   }
@@ -256,8 +257,8 @@ var WohngeldAntrag = (function () {
         });
       });
       // Einnahmen einer Person nie halb: passt eine Angabe nicht, bleiben alle Zeilen dieser Person leer
-      var halb = zuLang.map(function (k) { return (/^e\d(?=[abt]\d$)/.exec(k) || [''])[0]; }).filter(Boolean);
-      setz = setz.filter(function (x) { var h = (/^e\d(?=[abt]\d$)/.exec(x[2]) || [''])[0]; if (!h || halb.indexOf(h) < 0) return true; if (zuLang.indexOf(x[2]) < 0) zuLang.push(x[2]); return false; });
+      var halb = zuLang.map(function (k) { return (/^e\d(?=[abt]\d$|name$|nach$|vor$)/.exec(k) || [''])[0]; }).filter(Boolean);
+      setz = setz.filter(function (x) { var h = (/^e\d(?=[abt]\d$|name$|nach$|vor$)/.exec(x[2]) || [''])[0]; if (!h || halb.indexOf(h) < 0) return true; if (zuLang.indexOf(x[2]) < 0) zuLang.push(x[2]); return false; });
       setz.forEach(function (x) { r.doc.annotationStorage.setValue(x[0], x[1]); });
       return r.doc.saveDocument().then(function (b) { return { bytes: b, fassung: r.fassung.id, zuLang: zuLang, ohneFeld: ohne }; });
     });
@@ -265,6 +266,6 @@ var WohngeldAntrag = (function () {
   // IBAN auf mehrere Felder: laengen = [1,1,…] oder [4,8,10]
   function teilen(v, laengen, ziele) { var ab = 0; return laengen.map(function (n, i) { var s = v.slice(ab, ab + n); ab += n; return [ziele[i], s]; }).filter(function (x) { return x[1]; }); }
 
-  return { ART: ART, HAUS: HAUS, HAUS_BY: HAUS_BY, HAUS_ST: HAUS_ST, AENDERT: AENDERT, ENTHALTEN: ENTHALTEN, ERWERB: ERWERB, TURNUS: TURNUS, mitglieder: mitglieder, erwerb: erwerb, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, lesen: lesen, erkennen: erkennen, fingerabdruck: fingerabdruck, fuellen: fuellen, widgets: widgets };
+  return { ART: ART, HAUS: HAUS, HAUS_BY: HAUS_BY, HAUS_ST: HAUS_ST, AENDERT: AENDERT, ENTHALTEN: ENTHALTEN, ERWERB: ERWERB, TURNUS: TURNUS, mitglieder: mitglieder, erwerb: erwerb, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fremdesKonto: fremdesKonto, lesen: lesen, erkennen: erkennen, fingerabdruck: fingerabdruck, fuellen: fuellen, widgets: widgets };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = WohngeldAntrag;
