@@ -66,6 +66,28 @@ const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps
     await p.click('#awClose'); ck(id + ': Zurück führt zum Antrag', await p.evaluate(() => /^schluss/.test(window.Antragsfragen.seite()) && !document.querySelector('#aw .aw-lese')));
     const nachher = await p.evaluate(() => JSON.stringify(window.__awCtx.akte)); ck(id + ': Angaben im Antrag bleiben deutsch', !/[؀-ۿ]/.test(nachher) && nachher.length >= vorher.length * 0.95, [vorher.length, nachher.length]); await zu(); await sprache('de');
   }
+  // Zeilenlänge und Knöpfe je Sprache: Seiten des Kindergeldantrags (Auswahl, Schluss, „Meine Angaben“, jede Frageseite) am Handy, am Handy mit Schrift 200 % und am PC
+  if (!nur.length || nur.includes('kindergeld')) {
+    const pruefen = () => p.evaluate(() => {
+      const r = [], sicht = (e) => e.getClientRects().length > 0, t = (e) => e.textContent.trim().slice(0, 50); if (document.documentElement.scrollWidth > innerWidth) r.push('seitlich ' + document.documentElement.scrollWidth);
+      [...document.querySelectorAll('#aw button, #aw a, #aw h2, #aw h3, #aw legend, #aw label, #aw p, #aw li, #aw dt, #aw dd')].filter(sicht).forEach((e) => { const b = e.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(e); const x = g.getBoundingClientRect(); if (/^(BUTTON|A)$/.test(e.tagName) && b.height < 43.5 && !e.closest('p, li')) r.push('klein ' + t(e)); if (x.width && (x.left < b.left - 2 || x.right > b.right + 2 || b.right > innerWidth + 1 || b.left < -1)) r.push('ragt heraus ' + e.tagName + ' ' + t(e)); if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflowX !== 'visible') r.push('abgeschnitten ' + t(e)); });
+      return r.slice(0, 6);
+    });
+    const da = () => p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
+    await p.evaluate((x) => window.__solo.vgOeffnen(window.__solo.vgListe().find((v) => v.name === x).id), 'kindergeld'); await p.waitForFunction(() => window.__solo.aktiv() === 'kindergeld'); await ruhe();
+    for (const l of ['de'].concat(VOLL)) {
+      await p.setViewportSize({ width: 390, height: 844 }); await sprache(l); const schlecht = [], merke = async (name) => { await da(); const r = await pruefen(); if (r.length) schlecht.push([name].concat(r)); };
+      await oeffne('wahl'); await da(); for (const art of ['390', '390 Schrift 200 %', '1280']) {
+        await p.setViewportSize({ width: parseInt(art, 10), height: 844 }); await p.evaluate((x) => { document.documentElement.style.fontSize = x ? '200%' : ''; }, /200/.test(art)); await merke(art + ' Auswahl');
+        await zu(); await oeffne('kindergeld'); await p.evaluate(() => window.Antragsfragen.gehe('schluss:kindergeld')); await merke(art + ' Schluss'); if (/200/.test(art) && process.env.BILDER) await bild('laenge-' + l);
+        await p.evaluate(() => window.Antragsfragen.gehe('angaben:kindergeld')); await merke(art + ' Meine Angaben'); const n2 = await p.locator('#aw [data-af-gruppe] button').count();
+        for (let i = 0; i < n2; i++) { await p.evaluate((j) => { window.Antragsfragen.gehe('angaben:kindergeld'); document.querySelectorAll('#aw [data-af-gruppe] button')[j].click(); }, i); await merke(art + ' ' + await p.evaluate(() => window.Antragsfragen.seite())); }
+        await zu(); await oeffne('wahl');
+      }
+      await p.evaluate(() => { document.documentElement.style.fontSize = ''; }); await zu(); ck(l + ': Zeilenlänge und Knöpfe auf allen Seiten', !schlecht.length, [schlecht.length].concat(schlecht.slice(0, 4))); console.log('  Darstellung ' + l + ': ' + (schlecht.length || 'ok'));
+    }
+    await sprache('de');
+  }
   ck('keine Skriptfehler', !err.length, err); await b.close(); srv.close();
   console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antrag-sprache, Browser)' : 'Antragsweg in ' + VOLL.length + ' Sprachen und Lese-Blatt im Browser: alle ' + n + ' Prüfungen bestanden'); process.exit(rot ? 1 : 0);
 })().catch((e) => { console.log('FAIL [antrag-sprache] Abbruch: ' + (e && e.stack)); process.exit(1); });

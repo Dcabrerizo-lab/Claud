@@ -71,6 +71,9 @@ Bildschirme und Tabellen bleiben deutsch. Gezeichnet wird deutsch, danach ersetz
 | Fehlende Texte einer Sprache ausgeben (Nummer, Text) | `node tools/antrag-texte.js --offen tr 300` |
 | Übersetzung einlesen und prüfen | `node tools/antrag-texte.js --einlesen tr <Datei>` |
 | Übersetzungen ohne deutschen Text entfernen | `node tools/antrag-texte.js --aufraeumen` |
+| Risikosätze zählen (Fristen, muss/kann, möglich, Verneinung, Rechtsfolge, Betrag, Unterschrift, Aufenthalt, geheimer Ort) | `node tools/antrag-risiko.js` |
+| Vier-Augen-Prüfung 1: nur Übersetzung zeigen, zurückübersetzen | `node tools/antrag-risiko.js --blind tr --teil 1/6` |
+| Vier-Augen-Prüfung 2: danach mit Deutsch vergleichen | `node tools/antrag-risiko.js --vergleich tr --teil 1/6` (auch `--art frist,verneinung`) |
 
 Datei zum Einlesen: eine Zeile je Text in derselben Reihenfolge, mindestens jede zehnte Zeile beginnt mit `@Nummer ` (Nummer aus `--offen`). Stimmt die Zeilenzahl eines Blocks nicht, wird nur dieser Block verworfen. `-` = bleibt deutsch.
 Nach einer Änderung eines deutschen Textes erscheint dieser Satz auf Deutsch, bis er neu übersetzt ist; nichts geht kaputt. Sätze aus Rechenteilen stehen in `tools/antrag-texte-zusatz.json`, Bruchstücke und Ortsnamen in `tools/antrag-texte-ohne.json`.
