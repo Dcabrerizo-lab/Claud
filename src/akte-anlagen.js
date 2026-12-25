@@ -132,7 +132,9 @@ var AkteAnlagen = (function () {
   // Dieselbe Person: gleicher Name, gleicher Vorname oder alter Name im neuen enthalten (Heirat, Doppelname, nachgetragener Nachname)
   function verwandterName(alt, neu) { return alt === neu || alt.split(' ')[0] === neu.split(' ')[0] || (' ' + neu + ' ').indexOf(' ' + alt + ' ') >= 0 || !alt; }
   // Möglicher Wechsel: anderer Name und Geburtsdatum anders oder offen → sperren und fragen (id 'person', dieselbePerson()), nie still löschen
-  function fremd(alt, neu) { return !!alt && !verwandterName(alt[0], neu[0]) && (alt[1] !== neu[1] || !alt[1]); }
+  // Auch bei gleichem Namen (Vater und Sohn): Jahr anders oder zwei von Tag, Monat, Jahr anders. Ein Tippfehler nur im Tag oder Monat fragt nicht
+  function anderesGeb(x, y) { var p = K().datum(x), q = K().datum(y); if (!p || !q) return false; p = p.split('.'); q = q.split('.'); return p[2] !== q[2] || (p[0] !== q[0] && p[1] !== q[1]); }
+  function fremd(alt, neu) { return !!alt && ((!verwandterName(alt[0], neu[0]) && (alt[1] !== neu[1] || !alt[1])) || anderesGeb(alt[1], neu[1])); }
   var ELTERN = /^e[12]/;
   function elternVon(von, nach) { Object.keys(nach).forEach(function (k) { if (ELTERN.test(k)) delete nach[k]; }); Object.keys(von).forEach(function (k) { if (ELTERN.test(k)) nach[k] = von[k]; }); }
   // Person entfernt oder ausdrücklich „nein, jemand anderes“ (jemand = Kennung): alle Antworten zu ihr und Verweise auf sie verwerfen.
