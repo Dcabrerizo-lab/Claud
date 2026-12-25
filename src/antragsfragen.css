@@ -6,7 +6,7 @@
 .aw-schmal > input { max-width: 11em; }
 .aw .fehlt textarea { border-color: var(--bad); }
 .aw-wahl > .aw-klein { margin: 0 0 8px; }
-.aw-spalte { flex-direction: column; align-items: stretch; }
+.aw-spalte { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .aw-spalte > .aw-chip { width: 100%; }
 .aw-chip span { overflow-wrap: anywhere; }
 .aw-chip small { display: block; font-size: var(--fs-s); font-weight: 400; color: inherit; }
@@ -42,7 +42,7 @@
 /* Lange Listen, fertige Themen */
 .aw-weitere { flex: 1 1 100%; }
 .aw-weitere::before { content: "▾"; margin-inline-end: 8px; }
-.aw-spalte > .aw-link { align-self: flex-start; }
+.aw-spalte > .aw-link { flex: none; align-self: flex-start; }
 .aw-fertig { display: none; }
 /* PC: Platz nutzen. Lesereihenfolge bleibt zeilenweise, wie im Quelltext */
 @media (min-width: 900px) {
@@ -54,13 +54,13 @@
   .aw .aw-themen ul { list-style: none; padding: 0; display: grid; gap: 2px; } .aw .aw-themen li + li { margin-top: 0; }
   .aw-thema { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: start; padding: 8px 12px; cursor: pointer; overflow-wrap: anywhere; }
   .aw-thema:hover { background: var(--accent-soft); } .aw-thema[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .aw .aw-themen > .aw-fett { font-size: var(--fs-l); }
   .aw-fertig { display: block; border-top: 1px solid var(--line); padding-top: 8px; }
   .aw-fertig summary { min-height: 44px; display: flex; align-items: center; padding: 0 12px; font-weight: 700; cursor: pointer; }
-  .aw-fertig summary::before { content: "▸"; margin-inline-end: 8px; } .aw-fertig[open] > summary::before { content: "▾"; }
   .af .aw-fragen, .af .aw-zeilen > .aw-karte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; align-items: start; }
   .af .aw-fragen > *, .af .aw-zeilen > .aw-karte > * { grid-column: 1 / -1; }
-  .af .aw-fragen > .aw-halb, .af .aw-zeilen > .aw-karte > .aw-halb { grid-column: auto; }
+  .af .aw-fragen > .aw-halb, .af .aw-zeilen > .aw-karte > .aw-halb { grid-column: auto; align-self: end; } /* Felder nebeneinander auf einer Höhe, auch wenn nur eines einen Hinweis hat */
   .aw-spalte { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .aw-spalte > .aw-teil, .aw-spalte > .aw-folge, .aw-spalte > .aw-link { grid-column: 1 / -1; justify-self: start; }
+  .aw-spalte > .aw-teil, .aw-spalte > .aw-folge, .aw-spalte > .aw-weitere { grid-column: 1 / -1; justify-self: start; } .aw-spalte > .aw-link { align-self: center; }
   .aw-spalte > .aw-folge { justify-self: stretch; }
 }
