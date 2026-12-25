@@ -4841,6 +4841,44 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antrag-vorab",
+   "bereich": "Bedienung",
+   "pruefung": "„Heute schon Bescheid geben“: kurzer Antrag vorab nur für Jobcenter, Wohngeld, Sozialhilfe, Kinderzuschlag, Unterhaltsvorschuss; nie, wenn eine laufende Leistung enden könnte (jede Leistung × jede laufende aus dem Check und dem Antrag, stattdessen Hinweis zur Beratung); nicht, wenn sie laut Check nicht passt, schon abgeschickt oder der Weg offen ist; Datum leer, Unterschrift von Hand, unsicherer Empfänger nur Art der Stelle; dazu Rundfunk-Zeile in der Karte statt eigener Karte (Zahl der Hilfen, Mappe, Knopf)",
+   "herkunft": "Auftrag David 25.12.2026 (Anschreiben und Rundfunkbeitrag)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-vorab-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "re-rundfunk-koppeln",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Rundfunkbeitrag an die Leistung gekoppelt: Zeile nur an befreienden, sichtbaren Leistungen (§ 4 Abs. 1 RBeitrStV), nie Wohngeld oder ALG I; BAföG/BAB nicht bei den Eltern; eigene Karte bei laufender Leistung und Merkzeichen RF; Texte in 13 Sprachen",
+   "herkunft": "Auftrag David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rundfunk-koppeln.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antragsweg-bekannt",
    "bereich": "Bedienung",
    "pruefung": "Antragsweg: Was aus Check, Konto oder anderer Seite bekannt ist, wird nie über „Weiter“ zum Gegenteil (jeder Fakt × Haushalt × neue/alte Akte), Gegenprobe ohne Fakt; Elternteil außerhalb und Anlage UH3; IBAN und Konto; Aufenthaltstitel nur mit eigener Antwort; Check später geändert → Hinweis, nichts still ersetzt; Person entfernen und zurückholen [aw-bekannt]",
