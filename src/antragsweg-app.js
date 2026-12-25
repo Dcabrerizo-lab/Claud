@@ -407,7 +407,7 @@ var AntragswegApp = (function () {
     if (!offen()) return;
     if (!checkSeite && antrag && gilt() && AkteCheckApp.stand().faellig) {
       lauf++; oeffnung++; antrag.modul().zuruecksetzen(); holSeite = false; neben = null; geruest(); sek.querySelector('.aw-ende').hidden = true;
-      if (AkteCheckApp.seite(box, function () { schliessen(); }, true)) { checkSeite = true; try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } return; }
+      if (AkteCheckApp.seite(box, function () { schliessen(); }, true, true)) { checkSeite = true; try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } return; }
     }
     schliessen();
   }

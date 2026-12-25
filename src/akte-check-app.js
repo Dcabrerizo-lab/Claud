@@ -2,14 +2,14 @@
 // Nichts wird still eingetragen. Eine Seite mit allen Werten kommt am Ende des Antrags (src/antragsweg-app.js) und über dem Ergebnis, aber nur, wenn sich seit dem letzten Mal etwas geändert hat.
 //  stand()                 { liste: [Eintrag aus AkteCheck.unterschiede], faellig: Seite soll sich von selbst zeigen }
 //  beiAenderung(fn)        fn(stand()) kurz nach jeder gespeicherten Antwort im Antrag und nach jeder Übernahme (Arbeitsplatz am PC); gibt eine Funktion zum Abmelden zurück
-//  seite(kasten, fertig, fokus)  die Seite in einem eigenen Kasten (Ende des Antrags, rechte Spalte am PC); fertig(erg) nach „Übernehmen“ oder „Jetzt nicht“; erg = { akte: true = Antrag geändert, frage: im Antrag zu ändern (AkteCheck.inAkte) }. false: nichts zu zeigen
+//  seite(kasten, fertig, fokus)  die Seite in einem eigenen Kasten (Ende des Antrags, rechte Spalte am PC); fertig(erg) nach „Übernehmen“ oder „Später“; erg = { akte: true = Antrag geändert, frage: im Antrag zu ändern (AkteCheck.inAkte) }. false: nichts zu zeigen
 //  vorFormular(kasten, passt, fertig)  dieselbe Seite vor dem Erstellen der Formulare, nur mit Widersprüchen, die diesen Antrag betreffen (passt(eintrag, akte)); „So lassen“ gilt, bis sich etwas ändert. false: nichts zu klären
 //  karte(ziel)             über dem Ergebnis: die Seite, wenn fällig, sonst klein „Im Antrag stehen andere Angaben – ansehen“
 //  nachAntwort()           der Antrag hat gespeichert
 // Beide Richtungen: Bei einem Widerspruch wählt die Person den richtigen Wert. Stimmt der Antrag, ändert sich der Check. Stimmt der Check, ändert sich der Antrag oder die Frage im Antrag geht auf, wenn der Check gröber ist.
 // Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, PIN, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“) }
 // ctx (src/app.js): { an(), vorgang(), laden(key, cb), schreiben(key, text) → false wenn nicht gespeichert, check() → { state, begonnen, fragen: beantwortete Fragen }, setze(werte, fragen, plzNeu, zurueck), aendern(frage), frage(frage) öffnet die Frage im Antrag, tag(), neu() }
-/* global AkteCheck */
+/* global AkteCheck, Rahmen */
 /* exported AkteCheckApp */
 var AkteCheckApp = (function () {
   'use strict';
@@ -39,20 +39,24 @@ var AkteCheckApp = (function () {
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   // ---------- Die Seite ----------
   function nurStreit(x, passt) { return x.l.filter(function (e) { return e.art === 'widerspruch' && !e.nurMit && e.feld !== 'gebJahr' && passt(e, x.a); } /* Geburtsjahr: der Antrag hat das genaue Datum */); }
-  function vorFormular(box, passt, fertig) { var x = lage(true); if (!x || !AkteCheck.neues(nurStreit(x, passt), x.m.formular)) return false; return seite(box, fertig, true, passt); }
+  // Aufbau wie alle Seiten (docs/SEITEN-AUFBAU.md, src/seitenrahmen.js): am PC links die Themen, rechts die eine Sache; weit: im eigenen Blatt, sonst (über dem Ergebnis, rechte Spalte) nur eine Spalte
+  function vorFormular(box, passt, fertig) { var x = lage(true); if (!x || !AkteCheck.neues(nurStreit(x, passt), x.m.formular)) return false; return seite(box, fertig, true, passt, true); }
   // passt: nur vor dem Erstellen der Formulare
-  function seite(box, fertig, fokus, passt) {
+  function seite(box, fertig, fokus, passt, weit) {
     var lese = function () { var y = lage(!!passt); if (y && passt) { y.l = nurStreit(y, passt); y.kennung = AkteCheck.abdruckVon(y.l); } return y; }, x = lese(); if (!x || !x.l.length) return false; var v = ctx.vorgang(), w = {}, id = 'ac' + (++nr), zeilen = {}, waehlen = x.l.filter(function (e) { return e.setzt; }), selbst = x.l.filter(function (e) { return !e.setzt; });
-    box.textContent = ''; box.lang = 'de'; box.dir = 'ltr'; box.classList.add('ac');
+    box.lang = 'de'; box.dir = 'ltr'; box.classList.add('ac'); box.classList.toggle('ac-weit', !!weit); var aussen = box, ra = Rahmen.bauen(box, { name: 'Themen' }); box = ra.rechts;
     var h = el('h2', 'ac-h', passt ? 'Was stimmt?' : waehlen.length ? 'Diese Angaben auch für den Check nutzen?' : 'Bitte im Check ansehen'); h.tabIndex = -1; box.appendChild(h);
     if (passt) box.appendChild(el('p', '', 'Im Check steht etwas anderes als im Antrag. Wähle, was stimmt, bevor SoLo die Formulare macht.'));
     else if (waehlen.length) { box.appendChild(el('p', 'ac-frage', 'Stimmt das noch?')); box.appendChild(el('p', '', 'So steht es in deinem Antrag. Der Check rechnet damit aus, welche Hilfen möglich sind.')); }
     var m = el('p', 'ac-meldung'); m.setAttribute('role', 'alert');
-    var zeigen = function () { waehlen.forEach(function (e) { if (e.nurMit) zeilen[e.feld].hidden = w[e.nurMit] !== 'akte'; }); };
+    var themen = [], beruehrt = {}, zeigen = function () {
+      waehlen.forEach(function (e) { if (e.nurMit) zeilen[e.feld].hidden = w[e.nurMit] !== 'akte'; }); if (!weit) return;
+      Rahmen.schritte(ra.links, themen.map(function (y) { var offenDa = y[3].some(function (e) { return !e.setzt || (!zeilen[e.feld].hidden && (!w[e.feld] || (e.art === 'leer' && !e.vorgewaehlt && !beruehrt[e.feld]))); }); return { id: y[0], titel: y[1], text: y[4], stand: offenDa ? 'offen' : 'fertig', fn: function () { try { y[2].scrollIntoView({ block: 'center' }); } catch (e) { y[2].scrollIntoView(); } var z = y[2].querySelector('input, button'); if (z) z.focus({ preventScroll: true }); } }; }), { h: 'Themen', jetzt: '', aendern: 'ansehen', id: id + '-' });
+    };
     // Leeres im Check: ein Haken; vorgewählt nur, wenn nichts mehr zu klären ist
     var streit = waehlen.filter(function (e) { return e.art === 'widerspruch'; });
     var haken = function (e) {
-      var z = el('label', 'ac-zeile'), i = el('input'), t = el('span', 'ac-text'); i.type = 'checkbox'; i.checked = e.vorgewaehlt; w[e.feld] = e.vorgewaehlt ? 'akte' : 'check'; i.addEventListener('change', function () { w[e.feld] = i.checked ? 'akte' : 'check'; zeigen(); });
+      var z = el('label', 'ac-zeile'), i = el('input'), t = el('span', 'ac-text'); i.type = 'checkbox'; i.checked = e.vorgewaehlt; w[e.feld] = e.vorgewaehlt ? 'akte' : 'check'; i.addEventListener('change', function () { beruehrt[e.feld] = true; w[e.feld] = i.checked ? 'akte' : 'check'; zeigen(); });
       t.appendChild(el('span', 'ac-titel', e.titel)); t.appendChild(el('b', '', AkteCheck.wort(e.feld, e.inAkte))); if (e.hinweis) t.appendChild(el('span', 'ac-klein', e.hinweis)); z.appendChild(i); z.appendChild(t); z.setAttribute('data-ac', e.feld); return z;
     };
     // Widerspruch: beide Werte nebeneinander, nichts vorgewählt
@@ -63,20 +67,20 @@ var AkteCheckApp = (function () {
     };
     if (selbst.length) {
       var k1 = el('div', 'aw-karte ac-gruppe'), u = el('ul', 'ac-selbst'); if (waehlen.length) k1.appendChild(el('h3', '', 'Bitte selbst ansehen'));
-      selbst.forEach(function (e) { var li = el('li'); li.setAttribute('data-ac', e.feld); li.appendChild(el('b', '', e.titel)); li.appendChild(el('span', '', e.frage)); if (e.hinweis) li.appendChild(el('span', 'ac-klein', e.hinweis)); var b = knopf('ac-link', 'Im Check ansehen', function () { if (an() && ctx.vorgang() === v) ctx.aendern(e.imFeld); }); b.setAttribute('aria-label', 'Im Check ansehen: ' + e.titel); li.appendChild(b); u.appendChild(li); }); k1.appendChild(u); box.appendChild(k1);
+      selbst.forEach(function (e) { var li = el('li'); li.setAttribute('data-ac', e.feld); li.appendChild(el('b', '', e.titel)); li.appendChild(el('span', '', e.frage)); if (e.hinweis) li.appendChild(el('span', 'ac-klein', e.hinweis)); var b = knopf('ac-link', 'Im Check ansehen', function () { if (an() && ctx.vorgang() === v) ctx.aendern(e.imFeld); }); b.setAttribute('aria-label', 'Im Check ansehen: ' + e.titel); li.appendChild(b); u.appendChild(li); }); k1.appendChild(u); box.appendChild(k1); themen.push(['ansehen', 'Bitte selbst ansehen', k1, selbst, 'Im Check']);
     }
     GRUPPEN.forEach(function (g) {
       var l = waehlen.filter(function (e) { return g[1].indexOf(e.feld) >= 0; }), d = el('div', 'ac-liste'); if (!l.length) return;
-      var kg = el('div', 'aw-karte ac-gruppe'); kg.appendChild(el('h3', '', g[0])); l.forEach(function (e) { d.appendChild(zeilen[e.feld] = e.art === 'leer' ? haken(e) : zwei(e)); }); kg.appendChild(d); box.appendChild(kg);
+      var kg = el('div', 'aw-karte ac-gruppe'); kg.appendChild(el('h3', '', g[0])); l.forEach(function (e) { d.appendChild(zeilen[e.feld] = e.art === 'leer' ? haken(e) : zwei(e)); }); kg.appendChild(d); box.appendChild(kg); themen.push(['t' + themen.length, g[0], kg, l, l.length === 1 ? '1 Angabe' : l.length + ' Angaben']);
     });
     zeigen(); box.appendChild(m);
-    // „Jetzt nicht“ und „Übernehmen“: gemerkt wird, welche Liste gezeigt war; sie kommt erst nach einer Änderung wieder
+    // „Später“ und „Übernehmen“: gemerkt wird, welche Liste gezeigt war; sie kommt erst nach einer Änderung wieder
     // liste: ohne Ungelöstes. „Check stimmt“ gilt erst als erledigt, wenn der Antrag passt (Prüfer-Fund 26.12.2026)
     var merken = function (entschieden, liste) { var alt = merker(); return ctx.schreiben(KEY, JSON.stringify({ v: 1, begonnen: ctx.check().begonnen, gesehen: passt ? alt.gesehen : AkteCheck.gesehenVon(liste), entschieden: entschieden, formular: passt ? Object.assign({}, alt.formular, AkteCheck.gesehenVon(liste)) : alt.formular || {} })) !== false; };
     var schluss = function (erg) { if (fertig) fertig(erg || {}); ctx.neu(); if (!fertig) { var b = document.querySelector('#acKarte .ac-ansehen') || document.getElementById('ergebnis'); if (b) b.focus({ preventScroll: true }); } melden(); };
-    var los = knopf('aw-weiter ac-los', waehlen.length ? 'Übernehmen' : 'Gesehen', function () {
+    var uebernehmen = function () {
       if (!an() || ctx.vorgang() !== v) return; var y = lese();
-      if (!y || y.kennung !== x.kennung) { if (!seite(box, fertig, true, passt)) schluss({}); else box.querySelector('.ac-meldung').textContent = 'Deine Angaben haben sich geändert. Bitte sieh sie dir noch einmal an.'; return; }
+      if (!y || y.kennung !== x.kennung) { if (!seite(aussen, fertig, true, passt, weit)) schluss({}); else aussen.querySelector('.ac-meldung').textContent = 'Deine Angaben haben sich geändert. Bitte sieh sie dir noch einmal an.'; return; }
       var fehlt = streit.filter(function (e) { return !w[e.feld] && !zeilen[e.feld].hidden; });
       if (fehlt.length) { fehlt.forEach(function (e) { zeilen[e.feld].classList.add('fehlt'); }); m.textContent = 'Bitte wähle noch aus: ' + fehlt.map(function (e) { return e.titel; }).join(', ') + '.'; zeilen[fehlt[0].feld].querySelector('input').focus(); return; }
       var ant = {}; waehlen.forEach(function (e) { if (w[e.feld] && !zeilen[e.feld].hidden) ant[e.feld] = w[e.feld]; });
@@ -89,8 +93,9 @@ var AkteCheckApp = (function () {
       offen = null; if (r.uebernommen.length || akteAnders) ctx.setze(neu, fr, r.plzNeu, passt || frage ? null : function () { var j = akteAnders && lies('lotse.akte'); if (j) ctx.schreiben('lotse.akte', JSON.stringify(j) === JSON.stringify(akteNeu) ? altText : JSON.stringify(AkteCheck.zuruecknehmen(j, y.a, akteNeu))); merken(y.m.entschieden, y.l); melden(); }); // Rückgängig: Entscheidungen zurück, die Seite springt nicht gleich wieder auf
       var z = lese(); if (z && !passt) merken(ent, z.l.filter(function (e) { return !(e.art === 'widerspruch' && ant[e.feld] === 'check'); })); // was sonst noch übrig ist, wurde gerade gezeigt
       schluss({ akte: akteAnders, frage: frage }); if (passt) return; if (frage) ctx.frage(frage); else if (r.nachfragen.length) ctx.aendern(r.nachfragen[0]);
-    });
-    var k = el('div', 'ac-unten'); k.appendChild(los); k.appendChild(knopf('aw-link ac-spaeter', passt ? 'So lassen' : 'Jetzt nicht', function () { if (!an() || ctx.vorgang() !== v) return; var y = lese(); if (y) merken(x.m.entschieden, y.l); offen = null; schluss(); })); box.appendChild(k);
+    };
+    var spaeter = function () { if (!an() || ctx.vorgang() !== v) return; var y = lese(); if (y) merken(x.m.entschieden, y.l); offen = null; schluss(); }, k = Rahmen.fuss(box, { haupt: { text: waehlen.length ? 'Übernehmen' : 'Gesehen', fn: uebernehmen }, neben: [{ text: passt ? 'So lassen' : 'Später', fn: spaeter }] });
+    k.firstChild.classList.add('ac-los'); k.lastChild.classList.add('ac-spaeter');
     if (fokus) h.focus({ preventScroll: true }); return true;
   }
   // ---------- Über dem Ergebnis ----------
@@ -103,7 +108,7 @@ var AkteCheckApp = (function () {
     else { k.className = 'ac-klein-satz'; k.appendChild(el('span', '', 'Im Antrag stehen andere Angaben. ')); k.appendChild(knopf('ac-link ac-ansehen', 'Ansehen', function () { if (an() && ctx.vorgang() === v) zeige(true); })); }
     ziel.insertBefore(k, ziel.firstChild);
   }
-  return { init: function (c) { ctx = c; }, stand: stand, seite: function (box, fertig, fokus) { return seite(box, fertig, fokus); }, vorFormular: vorFormular, karte: karte, nachAntwort: nachAntwort, KEY: KEY,
+  return { init: function (c) { ctx = c; }, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, vorFormular: vorFormular, karte: karte, nachAntwort: nachAntwort, KEY: KEY,
     beiAenderung: function (fn) { hoerer.push(fn); return function () { hoerer = hoerer.filter(function (f) { return f !== fn; }); }; } };
 })();
 if (typeof module !== 'undefined') module.exports = AkteCheckApp;

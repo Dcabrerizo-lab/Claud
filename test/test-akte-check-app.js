@@ -1,7 +1,7 @@
 // „Diese Angaben auch für den Check nutzen?“ in der gebauten App SoLo Start [akte-check-app] (src/akte-check-app.js, src/antragsweg-app.js, src/antragsweg-lader.js). Auftrag: „Finde Fehler“.
 //  - ergebnis:    über dem Ergebnis nur, wenn es etwas Neues gibt; „Bitte selbst ansehen“ zuerst, dann drei Gruppen; Eindeutiges vorgewählt, Widerspruch nie; ohne Auswahl kein Übernehmen
 //  - uebernehmen: nur Bestätigtes im Check, neu gerechnet, Rückgängig; nur beantwortete Fragen gelten als beantwortet, der Rest bleibt offen
-//  - spaeter:     „Jetzt nicht“ → klein „Ansehen“; Seite erst nach einer Änderung wieder, auch nach einem Neustart
+//  - spaeter:     „Später“ → klein „Ansehen“; Seite erst nach einer Änderung wieder, auch nach einem Neustart
 //  - ende:        am Ende des Antrags dieselbe Seite; „Zurück“ und zweites Schließen führen hinaus
 //  - richtung:    beide Richtungen: Check stimmt → Antrag geändert (Miete als ein Betrag) oder Frage im Antrag offen (Miete in drei Teilen); auch vor dem Erstellen der Formulare; nichts still
 //  - wechsel:     anderer Vorgang sieht nichts davon; Merker im Vorgang, nie in der Weitergabe; Beratungsmodus gleich
@@ -30,6 +30,7 @@ const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(
   ck('ergebnis: Seite steht über den Karten', !!karte(s) && karte(s) === s.$('cards').firstChild && /Diese Angaben auch für den Check nutzen\?/.test(tx(karte(s))) && /Stimmt das noch\?/.test(tx(karte(s))) && !!s.$('c-wohngeld'), tx(karte(s)));
   ck('ergebnis: „Bitte selbst ansehen“ zuerst, dann die drei Gruppen', [...karte(s).querySelectorAll('h3')].map(tx).join('|') === 'Bitte selbst ansehen|Wer hier lebt|Wohnung|Geld', [...karte(s).querySelectorAll('h3')].map(tx));
   ck('ergebnis: Widerspruch zeigt beide Werte, nichts gewählt; zweites Einkommen erst mit der zweiten Person', /Check\s*480 €.*Antrag\s*680 €/.test(tx(zeile(s, 'miete'))) && ![...karte(s).querySelectorAll('input[type="radio"]')].some((i) => i.checked) && zeile(s, 'einkommen2').hidden && !zeile(s, 'erwachsene').hidden, tx(zeile(s, 'miete')));
+  ck('ergebnis: gleiche Wörter und ein Hauptknopf wie auf allen Seiten', karte(s).querySelectorAll('.pc-haupt').length === 1 && tx(los(s)) === 'Übernehmen' && tx(karte(s).querySelector('.ac-spaeter')) === 'Später' && !!karte(s).querySelector('.rahmen'));
   const vor = J(st(s)); los(s).click(); await K.warte(50);
   ck('ergebnis: ohne Auswahl wird nichts übernommen, es steht da, was fehlt', J(st(s)) === vor && /Bitte wähle noch aus: .*Miete/.test(tx(karte(s).querySelector('.ac-meldung'))) && zeile(s, 'miete').classList.contains('fehlt'), tx(karte(s).querySelector('.ac-meldung')));
   waehle(s, 'erwachsene', 'akte'); ck('ergebnis: „zwei Personen“ gewählt: zweites Einkommen erscheint', !zeile(s, 'einkommen2').hidden);
