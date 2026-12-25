@@ -19,7 +19,7 @@ var WbsFelder = (function () {
     [['betreuung', 16, 17], ['betreuungDritte', 18, 19], ['uhEx', 20, 21], ['uhAussen', 22, 23], ['uhAndere', 24, 25]].forEach(function (x) { jnPaar(f, x[0], KK + x[2], KK + x[1]); }); return f; // Spalten im Vordruck: erst „Nein“, dann „Ja“
   }
   function bayern() {
-    var f = { erteilung: ['Erteilung_Wohnberechtigungsschein', 'erteil'], name: '1_Name Vorname', geb: '1_Geburtsdatum', staat: '1_Staatsangehörigkeit', anschrift: '1_Anschrift', tel: '1_Telefon', seit: '1_Angemeldet seit', zimmer: '1_Zahl der Wohnräume', flaeche: '1_Wohnfläche m²', wunsch: '3_Ort Straße HausNr Stockwerk', wZimmer: '3_Zahl der Wohnräume', wFlaeche: '3_Wohnfläche m²', wVermieter: '3_Vermieter_Anschrift',
+    var f = { erteilung: ['Erteilung_Wohnberechtigungsschein', 'erteil'], benennung: ['Erteilung_Wohnberechtigungsschein', 'ben'], name: '1_Name Vorname', geb: '1_Geburtsdatum', staat: '1_Staatsangehörigkeit', anschrift: '1_Anschrift', tel: '1_Telefon', seit: '1_Angemeldet seit', zimmer: '1_Zahl der Wohnräume', flaeche: '1_Wohnfläche m²', wunsch: '3_Ort Straße HausNr Stockwerk', wZimmer: '3_Zahl der Wohnräume', wFlaeche: '3_Wohnfläche m²', wVermieter: '3_Vermieter_Anschrift',
       raum: '5_1_Begründung', behindertengerecht: '6_1_Begründung', dringend: '7_1_Begründung', nebenSeit: '8_Nebenwohnsitz_seit', nebenOrt: '8_Nebenwohnsitz_in', eigentumSeit: '8_Wohneigentum_seit', eigentumOrt: '8_Wohneigentum_in',
       k_BY_kinder3: 'Familien  Haushalte mit mindestens 3 Kindern', k_BY_kinder: 'Sonstige Familien  Haushalte mit Kindern', k_BY_allein: 'Allein erziehende Personen', k_BY_schwanger: 'Schwangere Frauen', k_BY_alt: 'Ältere Menschen 60 Jahre und älter', k_BY_notstand: 'Sonstige Wohnungssuchende', k_BY_gdb50: 'Menschen mit einem Grad der Behinderung von 50 und mehr', k_BY_ehe: 'Ehepaare_Lebenspartner' };
     f.sozialj = ['1_Ja_nein', 'ja']; f.sozialn = ['1_Ja_nein', 'n']; f.aussichtj = ['3_Nein_ja', 'j']; f.aussichtn = ['3_Nein_ja', 'n']; f.dauerhaftj = ['8_Ja_nein', 'j']; f.dauerhaftn = ['8_Ja_nein', 'n'];
@@ -48,17 +48,19 @@ var WbsFelder = (function () {
     for (var k = 0; k < 4; k++) { var b = 'b' + k, s = k ? '-' + (k - 1) : ''; f[b + 'name'] = 'Textfield-' + (7 + k); jnPaar(f, b + 'sb', k ? 'Ja-' + (2 * k - 1) : 'Ja', 'Nein-' + 2 * k); jnPaar(f, b + 'pf', 'Ja-' + 2 * k, 'Nein-' + (2 * k + 1)); f[b + 'gdb'] = 'GdB' + s; f[b + 'pg'] = 'Pflegegrad' + s; } return f;
   }
   var null0 = function (l) { return l.map(function (n) { return [n, '0']; }); };
-  return { FASSUNGEN: [
+  var LISTE = [
     { id: 'BE-2026-11', art: 'BE', name: 'Berlin: Antrag auf einen Wohnberechtigungsschein (BauWohn 502)', stand: '11.26', pruef: [[127, '54c3e8bb9511e']], felder: berlin() },
     { id: 'BE-EK-2026-08', art: 'BE_EK', name: 'Berlin: Einkommenserklärung (BauWohn 504)', stand: '08.26', pruef: [[145, '1f586e8f817e54']], felder: berlinEk() },
     { id: 'BY-2026-04', art: 'BY', name: 'Bayern: Antrag auf Feststellung der Wohnberechtigung (WBS I)', stand: 'April 2026', pruef: [[65, 'ae7eb1fa23b34']], felder: bayern() },
     { id: 'BY-3A-2018-05', art: 'BY_3A', name: 'Bayern: Einkommenserklärung des Antragstellers (Stabau III a)', stand: 'Mai 2018', pruef: [[98, '1508345bc4da45']], felder: stabauA(), vor: null0(['3-1_Zwischensumme_Jahresbetrag', '3_1_Summe_positive_Einkünfte', '3-2_Jahresbetrag_Zwischensumme', '3_2_Summe_positive_Einkünfte', '3_3_Summe_positive_Einkünfte', '4_Ergebnis', 'Summe5', 'SummeJe10Prozent', '7_Jahreseinkommen Antragsteller', 'Gesamteinkommen des Haushalts']) },
-    { id: 'BY-3B-2018', art: 'BY_3B', name: 'Bayern: Einkommenserklärung weiterer Haushaltsangehöriger (Stabau III b)', stand: 'geladen 25.12.2026', pruef: [[59, '1305dbfe9e6726']], felder: { antragName: 'Anlage', name: 'Name Vorname', geb: 'Geburtsdatum', anschrift: 'Anschrift' }, vor: null0(['2-1_Zwischensumme_Jahresbetrag', '2_1_Jahresbetrag_positive_Einkünfte', '2-2_Zwischensumme_Jahresbetrag', '2_2_Summe_positive_Einkünfte', '2_3_Gewinnsumme_positive_Einkünfte', '3_Jahresbetrag_Ergebnis', '4_Summe', 'SummeJe10Prozent', '6_Unter_4_ermittelte Summe']) },
+    { id: 'BY-3B-2018', art: 'BY_3B', name: 'Bayern: Einkommenserklärung weiterer Haushaltsangehöriger (Stabau III b)', stand: 'Mai 2018', pruef: [[59, '1305dbfe9e6726']], felder: { antragName: 'Anlage', name: 'Name Vorname', geb: 'Geburtsdatum', anschrift: 'Anschrift' }, vor: null0(['2-1_Zwischensumme_Jahresbetrag', '2_1_Jahresbetrag_positive_Einkünfte', '2-2_Zwischensumme_Jahresbetrag', '2_2_Summe_positive_Einkünfte', '2_3_Gewinnsumme_positive_Einkünfte', '3_Jahresbetrag_Ergebnis', '4_Summe', 'SummeJe10Prozent', '6_Unter_4_ermittelte Summe']) },
     // Im Original steht bei „Ort, Datum“ der 21.01.2020: Wer das übersieht, unterschreibt mit falschem Datum → leeren
     { id: 'BB-2020-02', art: 'BB', name: 'Brandenburg: Antrag auf Erteilung eines Wohnberechtigungsscheins (landeseinheitlich)', stand: 'ABl. 5/2020', pruef: [[398, 'ab86545b168b2']], felder: brandenburg(), vor: [['_pers', '######Lizenztext'], ['_ref', '#'], ['_pers4', ','], ['_pers6', ', ,'], ['_pers9', ', 21.01.2020'], ['_persa', ', 21.01.2020']], leeren: ['_pers9', '_persa'] },
     { id: 'BW-2010-08', art: 'BW', name: 'Baden-Württemberg: Antrag nach § 15 LWoFG (Anlage 4)', stand: '05.08.2010, Fassung Gemeinde Karlsbad', pruef: [[153, 'aef0784c3f622']], felder: bw() },
     // Die Datei nennt eine bestimmte Behörde. Auswahllisten sind falsch vorbelegt und bei allen Personen dasselbe Feld → leeren
     { id: 'RP-2025-05', art: 'RP', name: 'Rheinland-Pfalz: Antrag nach § 17 LWoFG (Anlage 3.1)', stand: '06.05.2025', behoerde: 'Nationalparkverbandsgemeinde Herrstein-Rhaunen', pruef: [[108, '10b88f9106cfe']], felder: rp(), leeren: ['Familienstand', 'Kombinationsfeld5'] }
-  ] };
+  ];
+  LISTE.forEach(function (f) { if (/^BY_3/.test(f.art)) f.leeren = f.vor.map(function (v) { return v[0]; }); }); // Summe 0,00 neben leeren Beträgen sähe wie eine Angabe aus; das PDF-Programm rechnet neu
+  return { FASSUNGEN: LISTE };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = WbsFelder;
