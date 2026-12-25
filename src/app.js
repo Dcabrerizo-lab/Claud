@@ -1704,7 +1704,7 @@
     return top ? t('res.meist', { was: top.was, betrag: wegBetrag(top.b) }) : '';
   }
   function kopfErgebnis(ja, passend, out) {
-    var h = $('h-res'), key = ja > 0 ? 'res.gut' : 'res.h';
+    var h = $('h-res'), key = ja > 0 ? 'res.h' : 'res.h';
     h.setAttribute('data-t', key); h.textContent = t(key);
     var satz = $('resSatz'), meist = out ? meistSatz(out) : '';
     satz.hidden = !(passend > 0);
@@ -5922,7 +5922,7 @@
     if (jcMehr) $('elMehrBox').appendChild($('elSelbst')); else $('elScan').parentNode.appendChild($('elSelbst'));
     $('elMehr').hidden = !jcMehr || $('elSelbst').hidden;
     elT($('elSelbstT'), jcMehr ? 'el.selbstBeratung' : 'el.selbst');
-    elT($('elScanT'), elGesammelt ? 'el.mehr' : briefArt ? 'el.scanHier' : 'el.scan');
+    elT($('elScanT'), elGesammelt ? 'el.mehr' : NATIVE ? 'el.scanHier' : 'el.fotoWeb'); // Browser: gleicher Name wie auf der Brief-Startseite (es öffnet sich die Dateiauswahl; Übersichtlichkeit Ü8, David 25.12.2026)
     // Nach dem ersten Scan ist „Weitere Seite scannen“ nur noch zweitrangig; Hauptaktion ist dann „Werte prüfen“ in der Meldung
     $('elScan').classList.toggle('primary', !elGesammelt); $('elScan').classList.toggle('ghost', !!elGesammelt);
   }

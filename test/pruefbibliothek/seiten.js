@@ -167,6 +167,8 @@ function findeSchritt(d) {
 }
 
 async function klick(s, d) {
+  // Absender-Liste auf der Brief-Startseite ist zugeklappt [brief-wahl-zu]: wie ein Nutzer erst aufklappen
+  if (/^brief-/.test(d.id || '')) await s.page.evaluate(() => { const b = document.getElementById('briefWahlBtn'); if (b && b.getClientRects().length && b.getAttribute('aria-expanded') !== 'true') b.click(); });
   if (!(await s.page.evaluate(findeSchritt, d))) return false;
   const loc = s.page.locator('[data-pb="1"]').first();
   await loc.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {});

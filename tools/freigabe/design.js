@@ -30,7 +30,7 @@ const HH = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn',
 // Hauptseiten: Adresse (#ansicht) und danach zu klickende Elemente
 const SEITEN = {
   solo: [
-    { id: 'start', hash: 'start' }, { id: 'leistungen', hash: 'leistungen', haushalt: true }, { id: 'briefe', hash: 'briefe' }, { id: 'brief-jobcenter', hash: 'briefe', klick: ['#brief-jc'] },
+    { id: 'start', hash: 'start' }, { id: 'leistungen', hash: 'leistungen', haushalt: true }, { id: 'briefe', hash: 'briefe' }, { id: 'brief-jobcenter', hash: 'briefe', klick: ['#briefWahlBtn', '#brief-jc'] },
     { id: 'pflegestart', hash: 'pflegestart' }, { id: 'ordner', hash: 'ordner' }, { id: 'ordner-fristen', hash: 'ordner', klick: ['#orFristNeu'] },
     { id: 'ordner-antraege', hash: 'ordner', haushalt: true, speicher: { 'lotse.antraege': '{"v":1,"a":{"wohngeld":{"s":"vor"}}}' }, klick: ['#or-antraege'] },
     { id: 'einst', hash: 'einst' }, ...['sicher', 'anzeige', 'erinnern', 'fach', 'about'].map((s) => ({ id: 'einst-' + s, hash: 'einst', klick: ['#einstListe .zeile[data-seite="' + s + '"]'] })),

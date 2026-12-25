@@ -40,8 +40,9 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Brief-Startseite: Foto-Knopf oben, „oder Text einfügen“, Beta-Hinweis', await p.isVisible('#elScan') && /oder Text einfügen/.test(await p.textContent('#elPaste')) && await p.isVisible('#elBeta') && /Beta/.test(await p.textContent('#elBeta')));
   ok('Brief-Startseite: Foto-Knopf steht vor der Absender-Liste', await p.evaluate(() => document.getElementById('elScan').getBoundingClientRect().bottom <= document.getElementById('briefKacheln').getBoundingClientRect().top));
   if (await p.isVisible('#firstOk')) await p.click('#firstOk'); // einmaliger Hinweis beim ersten Start
-  await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100);
-  ok('Brief-Startseite passt auf einen Handy-Bildschirm (390×844): letzter Absender über der Leiste', await p.evaluate(() => { const l = document.querySelector('#briefKacheln li:last-child button').getBoundingClientRect(), n = document.getElementById('appnav').getBoundingClientRect(); return l.bottom <= n.top + 1 && window.scrollY === 0; }));
+  // Zugeklappt passt die Seite auf einen Bildschirm; aufgeklappt darf man scrollen (seit 25.12.2026 ist die Liste der zweite Weg)
+  await p.click('#briefWahlBtn'); await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100);
+  ok('[brief-wahl-zu] zugeklappt passt die Brief-Startseite auf einen Handy-Bildschirm (390×844)', await p.evaluate(() => { const l = document.getElementById('briefWahlBtn').getBoundingClientRect(), n = document.getElementById('appnav').getBoundingClientRect(); return l.bottom <= n.top + 1 && window.scrollY === 0; }));
   await p.setViewportSize({ width: 360, height: 760 });
   const ERWARTET = { jc: 'p-bescheid', sa: 'p-gsa', wg: 'p-wg', fk: 'p-kiz', pk: 'p-pflege', vm: 'p-nk' };
   for (const [k, teil] of Object.entries(ERWARTET)) {
@@ -105,7 +106,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Datum des Bescheids übernommen', (await p.inputValue('#bs-datum')) === '2026-03-12');
   ok('Haushalt aus „Leistungen“: 1 Erwachsener, 2 Kinder', (await p.locator('#bs-personen tr').count()) === 3);
   ok('Meldung nennt Absender und Zahl der Werte', /Jobcenter.*\d Werte aus deinem Brief/.test(await p.textContent('#elMsg')), await p.textContent('#elMsg'));
-  ok('Einlesen sitzt in der geöffneten Prüfung', await p.evaluate(() => document.getElementById('checkBox').contains(document.getElementById('einlesen'))) && /Diesen Brief/.test(await p.textContent('#elScan')));
+  ok('Einlesen sitzt in der geöffneten Prüfung', await p.evaluate(() => document.getElementById('checkBox').contains(document.getElementById('einlesen'))) && /Foto vom Brief wählen/.test(await p.textContent('#elScan')));
   await p.click('#briefZurueck');
   // Wohngeld
   await kachel(p, '#brief-wg'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');

@@ -69,6 +69,10 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   const karten = [...d.querySelectorAll('#cards article.card')];
   check('Siegel „Geprüft“ auf jeder Karte', karten.every((a) => { const s = a.querySelector(':scope > .karte-fuss details.siegel summary'); return s && s.textContent.trim() === L['erg.siegel']; }));
   const sg = k.querySelector('details.siegel');
+  // [erg-ruhig] zugeklappte Karte ohne „Quelle und Stand“, aufgeklappt mit; oben steht der Stand einmal (Übersichtlichkeit, David 25.12.2026)
+  const anz = () => w.getComputedStyle(sg).display, zuVorher = anz(); k.querySelector('details.karte').open = true; const aufDann = anz(); k.querySelector('details.karte').open = false;
+  check('[erg-ruhig] „Quelle und Stand“ erst nach „Mehr anzeigen“', zuVorher === 'none' && aufDann !== 'none', [zuVorher, aufDann]);
+  check('[erg-ruhig] Überschrift „Dein Ergebnis“ statt „Gute Nachrichten!“', [...d.querySelectorAll('h2')].some((h) => h.textContent.trim() === L['res.h']));
   sg.querySelector('summary').click(); await warte(10);
   const st = sg.textContent;
   check('Siegel aufgeklappt: Stand der Zahlen und Rechtsgrundlage (WoGG)', sg.open && st.indexOf(L['erg.siegel.stand'].replace('{stand}', 'November 2026')) >= 0 && /WoGG/.test(st), st);

@@ -441,6 +441,10 @@
   .naechst .btn { width: 100%; }
   .card.auf > .karte-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: -14px 18px 2px; }
   .karte-angeben { flex-basis: 100%; margin: 0 0 4px; }
+  /* „Quelle und Stand“ erst mit „Mehr anzeigen“; zugeklappt genügt die Zeile „Stand: … nach amtlichen Quellen“ über den Karten (Übersichtlichkeit Ü2, David 25.12.2026) */
+  .card.auf > details.karte:not([open]) + .karte-fuss > details.siegel { display: none; }
+  @media print { .card.auf > details.karte:not([open]) + .karte-fuss > details.siegel { display: block; } }
+  .app.sf-erg .sf { max-width: none; } /* Ergebnis am PC: „← Zurück“ am linken Rand wie die Karten (Ü7) */
   details.siegel { margin: 0; border-top: 0; padding-top: 0; }
   details.siegel > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
   details.siegel > summary svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
