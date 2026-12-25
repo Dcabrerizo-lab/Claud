@@ -19,7 +19,7 @@ var WbsAntrag = (function () {
   // [id, Seite, Vordrucke, Art, wenn, Zusätze]. Art: jn, text, vorDatum, nachDatum, betrag, menge oder Liste. frei: Vordruck nennt die Angabe freiwillig → vonHand statt fehlende.
   // hand: bei „ja“ fragt der Vordruck Einzelheiten → vonHand 'zu:<id>'. name: Zeile im Datenblatt
   var HAUS = [
-    ['ohneWohnung', 'wbsWohnung', 'BY BB BW RP DB', 'jn', null, { name: 'Ohne feste Wohnung' }], ['alleHier', 'wbsWohnung', 'BE BB', 'jn', function (a) { return (a.personen || []).length > 1; }], ['statusBE', 'wbsWohnung', 'BE', ['haupt', 'unter', 'eltern', 'eigentum', 'ohne']], ['hauptmieter', 'wbsWohnung', 'BE', 'text', mieter],
+    ['ohneWohnung', 'wbsWohnung', 'BY BB BW RP DB', 'jn', null, { name: 'Ohne feste Wohnung' }], ['alleHier', 'wbsWohnung', 'BE BB', 'jn', function (a) { return W().hier(a).length > 1; }], ['statusBE', 'wbsWohnung', 'BE', ['haupt', 'unter', 'eltern', 'eigentum', 'ohne']], ['hauptmieter', 'wbsWohnung', 'BE', 'text', mieter],
     ['statusBB', 'wbsWohnung', 'BB', ['haupt', 'unter', 'elternBB', 'mitwohnend', 'heim', 'keins']], ['vermieterArt', 'wbsWohnung', 'BB', ['privat', 'kommunal', 'gesellschaft', 'genossenschaft']],
     ['sozialwohnung', 'wbsWohnung', 'BE BY BW DB', 'jn', null, { name: 'Jetzige Wohnung ist eine Sozialwohnung' }], ['gefoerdertBB', 'wbsWohnung', 'BB', 'jn'], ['wohntSeit', 'wbsWohnung', 'BE', 'vorDatum', null, { frei: 'BE' }], ['angemeldetSeit', 'wbsWohnung', 'BY DB', 'vorDatum', null, { name: 'Dort angemeldet seit' }],
     ['zimmer', 'wbsWohnung', 'BE BY BB BW DB', 'menge', function (a, l) { return l !== 'BW' || (a.wbs || {}).sozialwohnung === 'ja'; }, { frei: 'BE', name: 'Wohnräume' }], ['flaeche', 'wbsWohnung', 'BE BY BB BW DB', 'menge', function (a, l) { return l !== 'BW' || (a.wbs || {}).sozialwohnung === 'ja'; }, { frei: 'BE', name: 'Wohnfläche in m²' }],
@@ -146,7 +146,7 @@ var WbsAntrag = (function () {
     return aus;
   }
   // Kleiner als der Haushalt nur, wenn jemand erst einzieht
-  function personen(a) { var t = txt(a.personenWohnung); return /^\d{1,2}$/.test(t) && +t >= ((a.wbs || {}).alleHier === 'nein' ? 1 : (a.personen || []).length) ? String(+t) : ''; }
+  function personen(a) { var t = txt(a.personenWohnung); return /^\d{1,2}$/.test(t) && +t >= ((a.wbs || {}).alleHier === 'nein' ? 1 : W().hier(a).length) ? String(+t) : ''; }
 
   // ---------- Formulare und Einträge ----------
   // [{ land, vordruck, person? }]; leer = kein Vordruck, Datenblatt nutzen. BY: III b nur für Angehörige mit eigenen Einkünften, BE: Einkommenserklärung für jede Person
