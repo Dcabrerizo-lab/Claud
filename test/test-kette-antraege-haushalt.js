@@ -10,7 +10,7 @@ const P = [{ vor: 'Maria', nach: 'Beispiel', geb: '04.05.1990' }, { vor: 'Leo', 
 const ANTW = { gesamtmiete: '850', grundmiete: '650', nebenkosten: '100', heizkosten: '100', warmwasser: 'zentral', beziehung: 'leiblich', status: 'beantragen', beiMir: 'ja', staendig: 'ja', nichtHaushalt: 'nein', wohnt: 'ja' };
 const GEMEINSAM = /^(person|familie|kasse|arbeit|brutto|heizung)\//, JC = { vor: 'vor', nach: 'nach', geb: 'geb', str: 'str', nr: 'nr', plz: 'plz', ort: 'ort', geburtsort: 'geburtsort', geburtsland: 'geburtsland', staat: 'staat' };
 // Alles, was der Antrag enthält: gefangene Einträge für die Vordrucke oder das Blatt zum Abschreiben
-async function inhalt(s, id) { const f = await A.fuellen(s, id === 'ggeld'); if (f.dateien.length) return JSON.stringify(f.dateien.map((x) => x.werte)); const b = knopf(s, /Blatt zum Abschreiben|Brief ansehen/, A.blatt(s)); if (b) klick(s, b); return A.blatt(s).textContent; }
+async function inhalt(s, id) { const f = await A.fuellen(s, id === 'ggeld'); if (f.dateien.length) return JSON.stringify(f.dateien.map((x) => x.werte)); const b = knopf(s, /Blatt zum Abschreiben|Brief ansehen/, A.blatt(s)); if (b) klick(s, b); const d = knopf(s, 'Drucken', A.blatt(s)); if (d) klick(s, d); return A.blatt(s).textContent; }
 async function lauf(rolle, lic) {
   const s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start', html: rolle === 'profi' ? lic.html(K.roh('start')) : undefined }); await A.vorbereiten(s); if (rolle === 'profi') { await bis(() => s.$('plCode')); s.$('plCode').value = lic.gueltig; klick(s, s.$('plEinlesen')); await bis(() => s.w.SoloProfi.frei()); await bis(() => s.$('beratungBtn')); klick(s, s.$('beratungBtn')); }
   await A.check(s, CHECK); const gefragt = {}, alt = {};
@@ -29,7 +29,7 @@ async function lauf(rolle, lic) {
   { await A.direkt(s, 'ggeld'); s.w.Antragsweg.gehe('wohnen'); const u = knopf(s, 'Ja, andere Wohnung', A.blatt(s)); ck(rolle + ': SoLo fragt, ob es eine andere Wohnung ist', !!u, A.blatt(s).textContent.slice(0, 200)); if (u) klick(s, u); await warte(5); s.w.AntragswegApp.schliessen(); ck(rolle + ': danach neue Anschrift im Absender', s.$('bs-anschrift').value === 'Neuallee 9', s.$('bs-anschrift').value); }
   for (const id of ANTRAEGE) {
     const t = rolle + '/' + id + ' nach der Änderung'; await A.direkt(s, id); await K.warte(10); const hin = s.d.querySelector('#aw .aw-neu');
-    ck(t + ': Hinweis, dass die gespeicherten Formulare neu nötig sind', !!hin && !hin.hidden && /Erstelle die Formulare neu/.test(hin.textContent), hin && hin.textContent);
+    ck(t + ': Hinweis, dass die gespeicherten Formulare neu nötig sind', !!hin && !hin.hidden && /Erstelle sie neu/.test(hin.textContent), hin && hin.textContent);
     if (id === 'ggeld') A.jobcenter(s, P, { grundmiete: '700' }); else { const r = A.fragen(s, P, Object.assign({}, ANTW, { str: 'Neuallee', nr: '9' }), 3); ck(t + ': wieder bis zum Schluss', !!r.ende && !r.fehler.length, [r.ende, r.fehler]); }
     const w = await inhalt(s, id); ck(t + ': neuer Name und neue Straße', /Neumann/.test(w) && /Neuallee/.test(w), w.slice(0, 600)); ck(t + ': alter Name der Person und alte Straße nirgends', !/Beispiel, Maria|Maria Beispiel|Clarsbacher/.test(w), (w.match(/.{60}(Beispiel, Maria|Maria Beispiel|Clarsbacher).{40}/) || [])[0]); ck(t + ': Kinder behalten ihren Namen', !/Neumann, Leo|Leo Neumann|Neumann, Mia|Mia Neumann/.test(w)); s.w.AntragswegApp.schliessen();
   }

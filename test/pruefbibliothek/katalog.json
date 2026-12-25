@@ -4843,7 +4843,7 @@
   {
    "id": "af-formular-stand",
    "bereich": "Bedienung",
-   "pruefung": "Ändert sich nach dem Erzeugen der Formulare eine Angabe, die darin steht, sagen der Antrag und „Meine Anträge“: „Deine Angaben haben sich geändert. Erstelle die Formulare neu.“; auch wenn ein anderer Antrag die Angabe ändert; kein Hinweis ohne Änderung, im bloßen Monatswechsel, nach dem Abschicken oder in einem anderen Vorgang; gespeichert werden nur Prüfzahlen",
+   "pruefung": "Ändert sich nach dem Erzeugen der Formulare eine Angabe, die darin steht, sagen der Antrag und „Meine Anträge“: „Die Formulare passen nicht mehr. Erstelle sie neu.“; auch wenn ein anderer Antrag die Angabe ändert; kein Hinweis ohne Änderung, im bloßen Monatswechsel, nach dem Abschicken oder in einem anderen Vorgang; gespeichert werden nur Prüfzahlen mit getrennt liegendem Zufallswert; kein Urteil, solange „Stimmt das noch?“ offen ist",
    "herkunft": "Fund 25.12.2026 (K4)",
    "art": "automatisch",
    "risiko": "mittel",
