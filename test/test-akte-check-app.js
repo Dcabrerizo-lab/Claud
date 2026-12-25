@@ -81,6 +81,12 @@ const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(
   // Rückgängig nach neueren Antworten im Antrag
   s = await neu(akte(EINS)); await setze(s, C1); waehle(s, 'miete', 'check'); los(s).click(); await K.warte(500); s.w.AntragswegApp.oeffnen('ggeld'); await K.bis(() => s.w.Antragsweg.seite(), 5000); s.w.Antragsweg.gehe('adresse'); H.setzt(s, s.$('aw').querySelector('[data-aw="str"]'), 'Neue Allee'); H.klick(s, H.blatt(s).querySelector('.aw-weiter')); await K.warte(200);
   ck('richtung: Rückgängig noch da', !s.$('undoBar').hidden); s.$('undoBtn').click(); await K.warte(500); ck('richtung: Rückgängig: übernommene Miete zurück, neue Straße bleibt', lies(s).pauschalmiete === '650' && lies(s).personen[0].str === 'Neue Allee', [lies(s).pauschalmiete, lies(s).personen[0].str]); s.w.close();
+  // Neue Eingabe im Check (Formular oder Frage für Frage): die Leiste verschwindet, die Eingabe bleibt
+  for (const weg of ['alles', 'schritt']) {
+    s = await neu(akte(EINS), { 'lotse.checkWeg': weg }); await setze(s, Object.assign({}, C1, { ek1Brutto: 1500 })); waehle(s, 'einkommen1', 'akte'); if (zeile(s, 'miete')) waehle(s, 'miete', 'akte'); los(s).click(); await K.warte(500); const da = !s.$('undoBar').hidden;
+    if (weg === 'alles') K.tippe(s, 'vermoegen', '1234'); else { const kn = s.d.querySelector('#schritte button[data-i="0"]'); if (kn) kn.click(); else ck('richtung: Frage im Check gefunden', false, tx(s.$('schritte')).slice(0, 200)); }
+    await K.warte(400); ck('richtung: neue Eingabe im Check (' + weg + '): keine Leiste „Rückgängig“ mehr, Eingabe bleibt', da && s.$('undoBar').hidden && (weg !== 'alles' || st(s).vermoegen === 1234) && st(s).ek1Brutto === 1800, [da, s.$('undoBar').hidden, st(s).vermoegen, st(s).ek1Brutto]); s.w.close();
+  }
   // Ganze Kette mit den echten Knöpfen: Antrag ausfüllen, danach Check ändern, Formulare erstellen
   const werte = (l) => J(l.map((x) => x.werte)), ausCheck = async (x, o) => { x.w.__solo.set(Object.assign({}, x.w.__solo.state(), o)); x.w.__solo.speichern(); await H.gespeichert(x); }, streitSeite = (x) => /^Was stimmt\?/.test(H.titel(x));
   { const x = K.seite({ 'lotse.ack': '1' }, { fassung: 'start' }); await H.vorbereiten(x); await H.check(x, { adults: 1, kids: 0, ek1Art: 'lohn', ek1Brutto: 1000, ek1Netto: 800, miete: 850, heizkosten: 100, mietstufe: '3', vermoegen: 500, gebJahr: 1990, plz: '90419', bezug: {} }); await H.direkt(x, 'ggeld');

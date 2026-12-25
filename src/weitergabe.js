@@ -47,8 +47,8 @@ var Weitergabe = (function () {
   // lotse.pruefung: Eingaben aus „Brief prüfen“ (F7 Schritt 2, 21.12.2026), nur mit ausdrücklich gesetztem Haken und nur als Auszug (pruefungAuszug)
   // lotse.schreiben: in „Brief prüfen“ erstellte Widersprüche (Text, immer deutsch; src/app.js schreibenMerken), seit 13.12.2026 Teil der Weitergabe
   // lotse.antraege („Meine Anträge“) seit 13.12.2026 (Entscheidung E4). lotse.herkunft (Hinweis „von Ratsuchenden“) wird bewusst NICHT weitergegeben.
+  // lotse.akte-check (Merker der Seite „auch für den Check nutzen?“): nie in FELDER
   // lotse.akte („Angaben für Anträge“, 25.12.2026): nur mit eigenem Haken, nie vorgewählt, nur als Auszug (src/akte-auszug.js), Aufenthalt nur mit zweitem Haken. lotse.akte-privat (Konto, Nummern): nur mit drittem Haken „nummern“, nur von Ratsuchenden (von 'rs') und nur zusammen mit lotse.akte; steht der Schlüssel im Inhalt, war der Haken gesetzt (auch leer: dann stehen Nummern in lotse.akte). Rückweg nie. Test [wg-akte], [wg-nummern]
-  // lotse.akte-check (Merker zur Seite „auch für den Check nutzen?“) geht nie mit
   // Teile beim Weitergeben (Haken): je Feld einer, dazu 'p' = Name, Geburtsdatum, Anschrift, Telefon aus lotse.state (einzeln abwählbar, Datensparsamkeit)
   // – ohne 'p' gehen auch keine Widersprüche ('schreiben') mit, weil darin Name und Anschrift stehen (vorgangBauen)
   var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'akte', 'nummern', 'aufenthalt', 'schreiben', 'pruefung', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
