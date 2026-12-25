@@ -106,3 +106,35 @@ Von Claude übersetzt, ohne Muttersprachler. Dari ist aus dem fertigen Persisch 
 | en | Bedarfsgemeinschaft, Beistand, Beihilfe | benefit community, Beistand, state aid for civil servants | Verständlich für Menschen, die Englisch nicht als Muttersprache haben? |
 | en | arbeitsuchend melden / arbeitslos melden | registering as seeking work / as unemployed | Zwei verschiedene Meldungen mit eigener Frist. Unterschied klar? |
 | fa-AF | alles | aus Persisch abgeleitet | Zuerst lesen: Rente (معاش تقاعد), Pension (معاش تقاعد مأموران دولت), Beruf (مسلک), Behördenwörter. Klingt ein Satz noch nach Iran-Persisch? |
+
+## Antragsweg: Persisch, Paschtu, Somali (`src/lang/antragsweg/fa.json`, `ps.json`, `so.json`; Schlüssel = deutscher Text, 25.12.2026)
+
+Von Claude übersetzt, ohne Muttersprachler. Persisch und Paschtu höflich (شما / تاسو), Somali mit Du.
+
+**Selbstprüfung:** Platzhalter, Zahlen, Fragezeichen und Amtsbegriffe automatisch (`test/test-antrag-sprache.js`); „möglicherweise“, „muss“ und Verneinung per Skript abgeglichen und Auffälliges gelesen. Einzeln mit dem Deutschen verglichen: Persisch und Paschtu 181 Sätze zu Fristen, Beträgen, Aufenthalt und geheimem Ort; Somali rund 600 Sätze zu Verneinung, Rechtsfolgen, „möglich“, Aufenthalt und geheimem Ort sowie die Fristsätze. Gefunden und berichtigt unter anderem: Somali „seit wann“ stand als „bis wann“, „muss nicht zahlen“ klang wie „ist nicht so“; Paschtu „ab 15 Stunden“. Das ersetzt keine Prüfung durch Muttersprachler.
+
+**Somali: 2 Sätze bewusst offen (dort steht Deutsch):** „Warst du / War {1} in den letzten fünf Jahren nicht gesetzlich krankenversichert und davon mindestens zweieinhalb Jahre nicht versicherungspflichtig?“ Doppelte Verneinung, bitte von einem Muttersprachler übersetzen lassen.
+
+**Zuerst prüfen (alle drei Sprachen):** Warnung, dass ein Antrag Wohngeld beenden oder Kinderzuschlag verhindern kann; Arbeitslosengeld: zwei Meldungen (arbeitsuchend, arbeitslos); Elterngeld-Lebensmonate; Sätze zur Schweigepflicht; Sätze zu geheimem Ort und Ausländerbehörde.
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| fa | Pflegekind / Stiefkind | کودک تحت سرپرستی / فرزند ناتنی | Klar von „Mündel“ (Vormundschaft) unterscheidbar? |
+| fa | rechtliche Betreuung | قیم قانونی (rechtliche Betreuung) | Klingt „قیم“ nach Entmündigung? Unterschied zu Vormund klar? |
+| fa | Fernwärme | گرمایش مرکزی شهری (Fernwärme) | Verständlich? |
+| fa | sich melden (Arbeitslosengeld) | خود را معرفی کنید (melden) | Verständlich, dass man sich bei der Agentur melden muss? |
+| ps | Vormund / Pflegekind | سرپرست / تر سرپرستۍ لاندې ماشوم | Verwechslungsgefahr: Das Pflegekind klingt wie ein Kind mit Vormund. |
+| ps | Vollmacht / rechtliche Betreuung | وکالت خط / قانوني څارونکی | Üblich und klar unterscheidbar? |
+| ps | Haushalt | کورنۍ | Heißt auch „Familie“. Ist klar, dass alle in der Wohnung gemeint sind, die gemeinsam wirtschaften? |
+| ps | Adoption | زوی‌ولۍ / لوڼ‌ولۍ | Üblich? |
+| ps | erwerbsgemindert; ambulant / stationär; barrierefrei | د کار توان یې کم دی; بې له بستر کېدو / بستري | Verständlich? |
+| ps | wahrscheinlich / möglicherweise / voraussichtlich | احتمالاً / ښايي / ښايي | Reicht der Unterschied? |
+| so | seit wann / ab wann / bis wann | Tan iyo goorma / Laga bilaabo goorma / Ilaa goorma | Überall richtig verwendet? |
+| so | rechtliche Betreuung / Vormund | wakiil sharci ah / masuul (Vormund) | Klar unterscheidbar, auch von Vollmacht (wakaalad)? |
+| so | Pflegekind / Adoptivkind / Stiefkind | ilmo la hayo / ilmo la korsaday / ilmaha lammaanaha | „korsaday“ kann auch nur „großgezogen“ heißen. Eindeutig? |
+| so | verschwägert, Schwager | xidid, seeddi | Richtig für Mann und Frau? |
+| so | erwerbsgemindert | awoodda shaqada way yaraatay | Verständlich? |
+| so | Verzicht (auf Unterhalt, auf eine Leistung) | ka tanaasul | Klar, dass man etwas freiwillig aufgibt? |
+| so | arbeitsuchend melden / arbeitslos melden | „arbeitsuchend melden“ (sheegidda koowaad) / isu diiwaangeli shaqo la'aan ahaan | Unterschied zwischen erster und zweiter Meldung klar? |
+| so | füreinander einstehen | midba midka kale mas'uul ka yahay | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen. |
+| so | Personen allgemein ({1}) | männliche Form (ayuu, wuxuu) | Reicht die allgemeine männliche Form? |
