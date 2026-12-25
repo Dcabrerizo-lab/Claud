@@ -3,10 +3,12 @@
 // Füllen: WohngeldAntrag.fuellen (pdf.js) mit FASSUNGEN. Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, nie Unterschrift, Datum oder Einwilligung.
 // Einnahmen und Ausgaben meinen die letzten 6 Monate vor dem Antrag; die Akte fragt nach heute → eigene Fragen.
 // STAND: Einnahmen, Ausgaben und Belege gelten nur im Kalendermonat ihrer Bestätigung (bestaetige()); danach verschiebt sich der 6-Monats-Zeitraum → grund 'veraltet', nichts eintragen.
+//   Für die übrigen veränderlichen Angaben (WECHSELND) gibt es einen gemeinsamen Stand a.kiz.stand: „Sind deine Angaben noch aktuell?“ → id 'stand', Seite kizStart.
+// TEXT zu 'kindAnders': „Trage dieses Kind selbst ein. Lebt es zeitweise in deinem Haushalt und ist unter 25, kann auch eine Anlage Kind nötig sein.“ (Hinweise, Allgemeines)
 // FRAGETEXT Einnahmen/Ausgaben: ohne laufenden Kinderzuschlag (laeuft: nein) „in den letzten 6 Monaten vor dem Antragsmonat“; mit laufendem (laeuft: ja) „in den 6 Monaten vor dem neuen
 //   Bewilligungszeitraum“ (Hinweise, „nächster Antrag“). Dann kommt auch der Kurzantrag in Betracht, wenn sich nichts Wesentliches geändert hat → vonHand 'kurzantrag'.
 // FRAGETEXT anwesend: 13 bis 17 Tage im Monat genügt pauschal; bei 1 bis 12 Tagen verlangt der Vordruck die genaue Zahl der Tage (Punkt 6).
-// Haushalt a.kiz: laeuft: ja | nein (bekommt schon Kinderzuschlag), belegeStand, belege: [Kürzel aus BELEGE] | ['Keine'], kurzDa: ja | nein (Eigentum: dieses oder letztes Jahr eingezogen), einzug, vermoegen, mehrbedarf, schwanger, entbindung
+// Haushalt a.kiz: stand, laeuft: ja | nein (bekommt schon Kinderzuschlag), belegeStand, belege: [Kürzel aus BELEGE] | ['Keine'], kurzDa: ja | nein (Eigentum: dieses oder letztes Jahr eingezogen), einzug, vermoegen, mehrbedarf, schwanger, entbindung
 // Person p.kiz:
 //   Erwachsene: ausbildung, stationaer, auslandGeld: ja | nein; frueher: ja | nein, frueherName (abweichender Geburtsname; bei mir auch Name aus früherer Ehe)
 //   Kind: status: beantragen | wohnt (ständig hier, ohne Kinderzuschlag) | zeitweise (nicht ständig hier, kein Kindergeld für mich/Partner) | anders (z. B. zeitweise hier mit Kindergeld: von Hand) | nein (kein gemeinsamer Haushalt)
@@ -44,8 +46,15 @@ var KinderzuschlagAntrag = (function () {
   var STAND = { ein: 1, aus: 1, belege: 1 };
   // Auswahl, die eingetragen werden darf; alles, was daran hängt (Lohnnachweis, km, Ferienjob, Unterhalt), fragt über hat() mit
   function gueltig(o, feld, liste, tag) { var w = auswahl(o[feld], liste); if (w.l && STAND[feld] && !frisch(o[feld + 'Stand'], tag)) return { l: null, alt: true }; return w; }
-  // Für die Oberfläche beim „Weiter“ der Seite: feld 'ein' | 'aus' (person) oder 'belege' (ohne person)
-  function bestaetige(a, feld, tag, person) { if (!STAND[feld]) return; var h = feld === 'belege' ? a : (a.personen || [])[person]; if (h) (h.kiz = h.kiz || {})[feld + 'Stand'] = tag; }
+  // Für die Oberfläche beim „Weiter“ der Seite: feld 'ein' | 'aus' (person), 'belege' oder 'stand' (ohne person)
+  function bestaetige(a, feld, tag, person) { if (feld === 'stand') { (a.kiz = a.kiz || {}).stand = tag; return; } if (!STAND[feld]) return; var h = feld === 'belege' ? a : (a.personen || [])[person]; if (h) (h.kiz = h.kiz || {})[feld + 'Stand'] = tag; }
+  // Angaben, die sich bis zum Folgeantrag ändern können. elternteil gehört dazu, weil daran die Aussage „kein Unterhalt“ hängt
+  var WECHSELND = { haushalt: ['laeuft', 'vermoegen', 'mehrbedarf', 'schwanger', 'entbindung'], person: ['ausbildung', 'stationaer', 'auslandGeld', 'lage', 'mehrbedarf', 'schwanger', 'entbindung', 'elternteil', 'wenigUnterhalt', 'staendig', 'abwesend', 'anwesend'] };
+  // Kopie ohne diese Angaben, solange der gemeinsame Stand nicht aus diesem Kalendermonat ist: Was nicht da ist, kann nirgends eingetragen werden
+  function aktuell(a, tag) {
+    if (frisch((a.kiz || {}).stand, tag)) return a; var b = JSON.parse(JSON.stringify(a)), weg = function (o, l) { if (o) l.forEach(function (k) { delete o[k]; }); };
+    weg(b.kiz, WECHSELND.haushalt); (b.personen || []).forEach(function (p) { weg(p.kiz, WECHSELND.person); }); return b;
+  }
   var hat = function (p, feld, L, wer, k, tag) { return (gueltig(kz(p), feld, erlaubt(L, wer), tag).l || []).indexOf(k) >= 0; };
   function termin(v, tag) { var d = A().datum(v); return d && tag && d.split('.').reverse().join('-') >= tag ? d : ''; } // Entbindung: heute oder später
   function km(v) { var t = txt(v).replace(/\s*km$/i, ''); return /^\d{1,3}(,\d)?$/.test(t) && parseFloat(t.replace(',', '.')) > 0 ? t : ''; }
@@ -55,8 +64,14 @@ var KinderzuschlagAntrag = (function () {
   function unterhaltGrenze(p, tag) { var x = A().alter(p.geb, tag); return x === null || x > 17 ? 0 : x < 6 ? 227 : x < 12 ? 299 : 394; }
   // Lebt der andere leibliche Elternteil im Haushalt? Folgt nur, wenn das Kind zu beiden leiblich ist
   function elternteil(a, p) { if (partner(a) && verh(p, 'zuMir') === 'leiblich' && verh(p, 'zuPartner') === 'leiblich') return 'hier'; var v = kz(p).elternteil; return ['hier', 'woanders', 'verstorben'].indexOf(v) >= 0 ? v : ''; }
-  // „lebt hier“, aber niemand Erfasstes kann es sein: kein Partner oder nur Stiefelternteil, und keine andere Person im Haushalt
-  function elternteilFehlt(a, p) { var m = verh(p, 'zuMir'), q = verh(p, 'zuPartner'); return elternteil(a, p) === 'hier' && (!partner(a) || (m === 'leiblich' && q === 'stief') || (m === 'stief' && q === 'leiblich')) && !rolle(a, 'andere').some(function (x) { return kz(x.p).status === 'wohnt'; }); }
+  // „lebt hier“, aber niemand Erfasstes kann es sein. Der Partner zählt nur, wenn das Kind zu beiden leiblich oder adoptiert ist; sonst eine andere Person im Haushalt
+  // oder ein Kind, das mindestens 14 Jahre älter ist (Großmutter mit Tochter und Enkelkind). Offener Status oder fehlendes Geburtsdatum: wird ohnehin gefragt → kein Widerspruch
+  function elternteilFehlt(a, p) {
+    var eigen = /^(leiblich|adoptiv)$/, iso = function (y, plus) { var g = A().datum(y.geb); if (!g) return ''; g = g.split('.'); return (+g[2] + plus) + '-' + g[1] + '-' + g[0]; };
+    if (elternteil(a, p) !== 'hier' || (partner(a) && eigen.test(verh(p, 'zuMir')) && eigen.test(verh(p, 'zuPartner')))) return false;
+    if (rolle(a, 'andere').some(function (x) { return kz(x.p).status !== 'nein'; })) return false;
+    return !kinder(a).some(function (x) { var s = kz(x.p).status; return x.p !== p && (IM.test(s) || STATUS.indexOf(s) < 0) && (!iso(x.p, 0) || !iso(p, 0) || iso(x.p, 14) <= iso(p, 0)); });
+  }
   function wenigFrage(a, p, tag) { return elternteil(a, p) === 'woanders' && hat(p, 'ein', EIN, 'K', 'unterhalt', tag) && !hat(p, 'ein', EIN, 'K', 'vorschuss', tag) && unterhaltGrenze(p, tag) > 0; }
   // Anlage Kind: jedes Kind unter 25, das hier lebt, auch zeitweise und auch ohne Kindergeld (Hinweise, Allgemeines und zu 4)
   function anlagen(a, tag) { return kinder(a).filter(function (x) { var n = A().alter(x.p.geb, tag); return IM.test(kz(x.p).status) && (n === null || n < 25); }); }
@@ -83,7 +98,7 @@ var KinderzuschlagAntrag = (function () {
       if (!jn(o.frueher)) dazu('frueher', 'kizPerson', x.i); else if (o.frueher === 'ja' && !txt(o.frueherName)) dazu('frueherName', 'kizPerson', x.i);
       ['ausbildung', 'stationaer', 'auslandGeld'].forEach(function (f) { if (!jn(o[f])) dazu(f, 'kizPerson', x.i); }); geld(x, 'E');
     });
-    if (!jn(h.laeuft)) dazu('laeuft', 'kizStart'); if (!kinder(a).length) dazu('kind', 'haushalt');
+    if (!frisch(h.stand, tag)) dazu('stand', 'kizStart', null, h.stand ? 'veraltet' : ''); if (!jn(h.laeuft)) dazu('laeuft', 'kizStart'); if (!kinder(a).length) dazu('kind', 'haushalt');
     kinder(a).forEach(function (x) {
       var p = x.p, o = kz(p), s = o.status, n = K.alter(p.geb, tag); if (STATUS.indexOf(s) < 0) { dazu('status', 'kizKinder', x.i); return; }
       if (!IM.test(s)) return; // 'anders' von Hand, 'nein' gehört nicht in den Antrag
@@ -172,14 +187,14 @@ var KinderzuschlagAntrag = (function () {
 
   // [{ vordruck: 'KIZ1' }, { vordruck: 'KIZ1ANA' }, { vordruck: 'KIZ1ANK', person }]
   function formulare(a, tag) { return [{ vordruck: 'KIZ1' }, { vordruck: 'KIZ1ANA' }].concat(anlagen(a, tag).map(function (x) { return { vordruck: 'KIZ1ANK', person: x.i }; })); }
-  function eintraege(a, privat, tag, f) { return f.vordruck === 'KIZ1' ? hauptantrag(a, privat, tag) : f.vordruck === 'KIZ1ANA' ? anlageA(a, privat, tag) : anlageK(a, privat, tag, f.person); }
+  function eintraege(a, privat, tag, f) { a = aktuell(a, tag); return f.vordruck === 'KIZ1' ? hauptantrag(a, privat, tag) : f.vordruck === 'KIZ1ANA' ? anlageA(a, privat, tag) : anlageK(a, privat, tag, f.person); }
 
   // Was SoLo nicht einträgt. 'anlage:…' = weiterer Vordruck der Familienkasse nötig
   // 'aufenthaltstitel:nichtEU': Text immer mit der Bedingung „nur ohne EU-, EWR- oder Schweizer Staatsangehörigkeit“ (Hinweise 1, 2, 4); SoLo kennt nur „nicht deutsch“
   // 'anlage:kiz7': Text mit der Bedingung „bei Mehrbedarf wegen kostenaufwändiger Ernährung“ (Vordruck KiZ 7). 'kontoPartner': gemeinsamer Antrag, Konto der zweiten Person nur nötig,
   // wenn sie der Nutzung des Kontos aus der Kindergeldakte nicht zustimmt (Hinweise 1). ergebnis = Rückgabe von WohngeldAntrag.fuellen
   function vonHand(a, privat, tag, f, ergebnis) {
-    var e = ergebnis || {}; return liste(a, privat, tag, f).concat((e.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (e.ohneFeld || []).map(function (k) { return 'feld:' + k; }));
+    var e = ergebnis || {}; return liste(aktuell(a, tag), privat, tag, f).concat((e.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (e.ohneFeld || []).map(function (k) { return 'feld:' + k; }));
   }
   function liste(a, privat, tag, f) {
     var aus = ['unterschrift', 'datum', 'kindergeldnummer'], K = A(), ich = ichVon(a), p2 = partner(a), w = werkzeug(a, privat, ''), h = a.kiz || {}, dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); };
