@@ -126,13 +126,13 @@ function lb() {
   // Lastenzuschuss: Fassung 2 über die Lage der Felder aus Fassung 1
   const L1 = l1(), L2 = {}, LB = lb(); eins(L1, await lies('L_BW'), 'L1'); wa = await lies('L_BW'); wb = await lies('L_BE'); Object.keys(L1).forEach((k) => { L2[k] = k === 'iban' ? L1.iban.map((n) => um(n, k)) : um(L1[k], k); }); ['h1fs', 'h4fs', 'f27j', 'ggKj'].forEach((k) => { delete L2[k]; }); eins(L2, wb, 'L2'); eins(LB, await lies('L_RP'), 'LB');
   const Fs = [
-    { id: 'BUND-A1', name: 'Bundesmuster, Fassung v2.3', laender: ['BW', 'BB', 'SL'], pruef: await pr('SL', 'a_BW', 'a_BB'), iban: Array(22).fill(1), felder: A },
+    { id: 'BUND-A1', name: 'Bundesmuster, Fassung v2.3', laender: ['BW', 'BB', 'SL', 'NW', 'HB', 'HH'], pruef: await pr('SL', 'a_BW', 'a_BB'), iban: Array(22).fill(1), felder: A },
     { id: 'BUND-A2', name: 'Bundesmuster, Fassung Berlin und Sachsen', laender: ['BE', 'SN'], pruef: await pr('BE', 'DDMiet'), iban: Array(22).fill(1), felder: a2 },
     { id: 'BUND-B', name: 'Bundesmuster 01/2023', laender: ['HE', 'MV', 'RP'], pruef: await pr('RP', 'a_HE', 'a_MV', 'HE'), iban: [4, 8, 10], felder: B },
     { id: 'BUND-C', name: 'Bundesmuster, Formularservice', laender: ['NI', 'TH'], pruef: await pr('TH', 'a_NI'), iban: [22], felder: C },
     { id: 'BY-2023-01', art: 'BY', name: 'Bayern, Stand Januar 2023', laender: ['BY'], pruef: await pr('BY'), iban: [22], felder: Y },
     { id: 'ST-2023-01', art: 'ST', name: 'Sachsen-Anhalt, 251 001, 01.2023', laender: ['ST'], pruef: await pr('ST'), iban: [4, 4, 4, 4, 4, 2], felder: S },
-    { id: 'LAST-1', art: 'LAST', name: 'Lastenzuschuss, Bundesmuster 2024', laender: ['BW', 'BB', 'HB'], pruef: await pr('L_BW', 'L_BB', 'L_NW', 'L_HH'), iban: Array(22).fill(1), felder: L1 },
+    { id: 'LAST-1', art: 'LAST', name: 'Lastenzuschuss, Bundesmuster 2024', laender: ['BW', 'BB', 'NW', 'HB', 'HH'], pruef: await pr('L_BW', 'L_BB', 'L_NW', 'L_HH'), iban: Array(22).fill(1), felder: L1 },
     { id: 'LAST-2', art: 'LAST', name: 'Lastenzuschuss, Fassung Berlin und Sachsen', laender: ['BE', 'SN'], pruef: await pr('L_BE', 'L_SN'), iban: Array(22).fill(1), felder: L2 },
     { id: 'LAST-3', art: 'LAST', name: 'Lastenzuschuss 01/2023', laender: ['MV', 'RP'], pruef: await pr('L_RP', 'L_MV'), iban: [4, 8, 10], felder: LB }
   ];

@@ -57,7 +57,7 @@ ck('keine Angaben zum Haus im Mietzuschuss', (() => { const a = voll({ art: 'mie
 { const s = JSON.stringify(T.fragen.stand.zeigt(k(voll()))); ck('„Stimmt das noch?“: Kredite, Kosten, Nutzung mit Betrag', ['Eigenes Haus oder eigene Wohnung', '750,00 Euro im Monat', 'zählt nicht', '120,00 Euro alle drei Monate, also 40,00 Euro im Monat', 'Leibrente', 'Baukindergeld', '12,5 m²', 'Ada Beispiel, Seeweg 1', 'ab 05.2027'].every((x) => s.includes(x)) && !/undefined|NaN|\[object/.test(s), s); }
 
 // ---------- Zuordnung ----------
-const L = F.FASSUNGEN.filter((f) => f.art === 'LAST'); ck('drei Fassungen', L.length === 3 && L.map((f) => f.laender.join('/')).join() === 'BW/BB/HB,BE/SN,MV/RP');
+const L = F.FASSUNGEN.filter((f) => f.art === 'LAST'); ck('drei Fassungen', L.length === 3 && L.map((f) => f.laender.join('/')).join() === 'BW/BB/NW/HB/HH,BE/SN,MV/RP');
 L.forEach((f) => { const ziele = []; Object.keys(f.felder).forEach((x) => { if (x !== 'iban') ziele.push(JSON.stringify(f.felder[x])); }); ck(f.id + ': kein Feld für zwei Antworten', new Set(ziele).size === ziele.length, ziele.filter((x, i) => ziele.indexOf(x) !== i).join());
   const alle = Object.keys(e(voll({ eAufwand: ['grund', 'verw', 'erbb', 'buerg', 'nutz', 'rente'], eAufwandB: Object.fromEntries(['grund', 'verw', 'erbb', 'buerg', 'nutz', 'rente'].map((x) => [x, { betrag: '1', zeit: 'monat', art: 'x' }])) }))).filter((x) => !f.felder[x]); ck(f.id + ': nur die doppelt benannten Felder fehlen', alle.every((x) => f.id === 'LAST-2' && /^(f27j|ggKj|h1fs|h4fs)$/.test(x)), alle.join()); });
 

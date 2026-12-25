@@ -336,12 +336,14 @@ var WohngeldAntrag = (function () {
         teile.forEach(function (tl) {
           var name = Array.isArray(tl[0]) ? tl[0][0] : tl[0], wahl = Array.isArray(tl[0]) ? tl[0][1] : null;
           var w = r.felder.filter(function (x) { return x.name === name && (wahl === null || x.aus === wahl); });
-          if (w.length !== 1 || (w[0].art === 'T') !== (e.wert != null) || belegt[w[0].id]) throw fehler('feld', e.k); // Zuordnung passt nicht genau einmal → gar nichts schreiben
-          belegt[w[0].id] = true;
-          if (e.wert != null && !passt(w[0], tl[1])) { zuLang.push(e.k); return; }
-          var bild = e.wert != null && /[^\u0020-\u007e]/.test(tl[1]) && zeichner && P.soloXfa ? zeichner(tl[1], w[0]) : null;
-          if (e.wert != null && !bild && FREMD.test(tl[1].normalize('NFC'))) { zuLang.push(e.k); return; }
-          setz.push([w[0].id, e.wert == null ? { value: true } : bild ? { value: tl[1], soloPfad: bild } : { value: tl[1] }, e.k]);
+          // mehrfach { Feldname: Anzahl }: dasselbe Feld steht an mehreren Stellen und meint überall dasselbe (am Original geprüft) → überall eintragen, oder nirgends
+          var soll = (wahl === null && (r.fassung.mehrfach || {})[name]) || 1;
+          if (w.length !== soll || w.some(function (x) { return (x.art === 'T') !== (e.wert != null) || belegt[x.id]; })) throw fehler('feld', e.k); // Zuordnung passt nicht genau → gar nichts schreiben
+          w.forEach(function (x) { belegt[x.id] = true; });
+          if (e.wert != null && !w.every(function (x) { return passt(x, tl[1]); })) { zuLang.push(e.k); return; }
+          var bilder = w.map(function (x) { return e.wert != null && /[^\u0020-\u007e]/.test(tl[1]) && zeichner && P.soloXfa ? zeichner(tl[1], x) : null; });
+          if (e.wert != null && !bilder.every(Boolean) && FREMD.test(tl[1].normalize('NFC'))) { zuLang.push(e.k); return; }
+          w.forEach(function (x, i) { setz.push([x.id, e.wert == null ? { value: true } : bilder[i] ? { value: tl[1], soloPfad: bilder[i] } : { value: tl[1] }, e.k]); });
         });
       });
       // Einnahmen einer Person nie halb: passt eine Angabe nicht, bleiben alle Zeilen dieser Person leer

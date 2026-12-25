@@ -652,10 +652,11 @@ var FristenOrdner = (function () {
     if (!bereit()) return null;
     var offen = offeneSortiert(aktivListe());
     if (!offen.length) return null;
-    var e = offen[0], h = heute();
+    var e = offen[0], h = heute(), lf = e.bis && e.bis < h ? offen.filter(function (x) { return x.bis && x.bis >= h; })[0] : null; // laufend: nächste Frist, wenn die erste schon vorbei ist
     var text = e.bis ? t('fri.karte.naechste', { titel: titelVon(e), datum: datumText(e.bis), rest: restText(e.bis, h) }) : titelVon(e) + ': ' + t('fri.wort.offen');
     // titel/datum/vorbei: für die Karte „Als Nächstes“ in „Mein Ordner“ (datum: „Bis … (noch … Tage)“ oder „Datum fehlt“)
-    return { text: text, n: offen.length, bald: !!(e.bis && diff(h, e.bis) <= BALD), vorbei: !!(e.bis && e.bis < h), titel: titelVon(e), datum: e.bis ? t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) }) : t('fri.wort.offen') };
+    return { text: text, n: offen.length, bald: !!(e.bis && diff(h, e.bis) <= BALD), vorbei: !!(e.bis && e.bis < h), titel: titelVon(e), datum: e.bis ? t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) }) : t('fri.wort.offen'),
+      laufend: lf ? { titel: titelVon(lf), datum: t('fri.bis', { datum: datumText(lf.bis), rest: restText(lf.bis, h) }) } : null };
   }
 
   // Für „Für Klient zusammenstellen“ (src/klient.js): offene Fristen als Text, sortiert. Ohne Argument die des geöffneten Vorgangs,

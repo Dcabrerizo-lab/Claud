@@ -40,12 +40,13 @@ function passend(k, alle) {
 }
 function liste() {
   const alle = fassungen(), Q = src('ausfuellhilfe-daten.js').QUELLEN, S = JSON.parse(fs.readFileSync(path.join(__dirname, 'vordruck-seiten.json'), 'utf8')), aus = [];
-  const dazu = (id, g, name, url, fa) => { const s = S.seiten[S.zuordnung[id]]; aus.push({ id, antrag: ANTRAG[g], datei: RECHENTEIL[g], name, url, fassungen: fa, seite: s ? s.url : '', wort: s ? s.wort : '', ohneSeite: S.ohneSeite[id] || '' }); };
+  const dazu = (id, g, name, url, fa, nurSeite) => { const s = S.seiten[S.zuordnung[id]]; aus.push({ id, antrag: ANTRAG[g], datei: RECHENTEIL[g], name, url: url || '', fassungen: fa, seite: s ? s.url : '', wort: s ? s.wort : '', ohneSeite: S.ohneSeite[id] || '', nurSeite: nurSeite || '' }); };
   for (const x of alle.filter((y) => y.bogen)) dazu('ggeld-' + x.f.vordruck, 'ggeld', x.f.name, x.f.url || (Q[x.f.q] || {}).url || '', [x]);
   const D = dateien();
   for (const k of Object.keys(D)) {
+    if (alle.some((y) => y.bogen && y.f.vordruck === k)) continue; // Jobcenter: steht schon oben, mit derselben Adresse
     const [name, wozu] = D[k][0], orte = D[k].slice(1).filter((x, i, l) => l.findIndex((y) => y.url === x.url) === i);
-    for (const o of orte) dazu(orte.length > 1 ? k + '-' + (o.kreis || o.land || ['BUND'])[0] : k, gruppe(k), name + (o.nurFuer || wozu ? ' (' + (o.nurFuer || wozu) + ')' : ''), o.url, passend(k, alle));
+    for (const o of orte) dazu(orte.length > 1 ? k + '-' + (o.kreis || o.land || ['BUND'])[0] : k, gruppe(k), name + (o.nurFuer || wozu ? ' (' + (o.nurFuer || wozu) + ')' : ''), o.url, passend(k, alle), o.seite);
   }
   return { vordrucke: aus, fassungen: alle, seiten: S };
 }
@@ -55,7 +56,7 @@ function luecken(L, stand) {
   const da = new Set(L.vordrucke.flatMap((v) => v.fassungen.map((x) => x.id)));
   L.fassungen.filter((x) => !da.has(x.id)).forEach((x) => f.push('Fassung ohne Adresse: ' + x.id + ' (' + x.datei + ')'));
   L.vordrucke.forEach((v) => {
-    if (!/^https:\/\//.test(v.url)) f.push('ohne Adresse: ' + v.id);
+    if (!/^https:\/\//.test(v.url || v.nurSeite)) f.push('ohne Adresse: ' + v.id);
     if (!v.fassungen.length) f.push('Adresse ohne Fassung: ' + v.id);
     if (!v.seite === !v.ohneSeite) f.push('amtliche Seite oder Grund (ohneSeite) in tools/vordruck-seiten.json fehlt oder doppelt: ' + v.id);
   });
@@ -197,7 +198,7 @@ function bericht(L, urteile, datum) {
   const von = (id) => L.vordrucke.find((v) => v.id === id), mit = urteile.filter((u) => u.befunde.length), ohneDatei = urteile.filter((u) => u.nicht.some((x) => /^Datei/.test(x))), z = [];
   z.push('## Vordruck-Wächter ' + datum, '', 'Geprüft: **' + urteile.length + '** amtliche Vordrucke. Mit Befund: **' + mit.length + '**. Datei nicht prüfbar: **' + ohneDatei.length + '**.', '');
   mit.forEach((u) => {
-    const v = von(u.id); z.push('### ' + v.antrag + ': ' + v.name + ' `' + v.id + '`', '', '- Unsere Datei: ' + v.url, '- Amtliche Seite: ' + (v.seite || 'nicht bekannt'), '- SoLo kennt: ' + v.fassungen.map((x) => x.id + (x.f.stand ? ' (Stand ' + x.f.stand + ')' : '')).join(', '));
+    const v = von(u.id); z.push('### ' + v.antrag + ': ' + v.name + ' `' + v.id + '`', '', '- Unsere Datei: ' + (v.url || 'keine Adresse, Seite ' + v.nurSeite), '- Amtliche Seite: ' + (v.seite || 'nicht bekannt'), '- SoLo kennt: ' + v.fassungen.map((x) => x.id + (x.f.stand ? ' (Stand ' + x.f.stand + ')' : '')).join(', '));
     u.befunde.forEach((b) => {
       z.push('- **' + b.text + '**');
       if (b.diff) unterschied(b.diff).forEach((t) => z.push('  - ' + t));
@@ -223,7 +224,7 @@ async function pruefe(L, auswahl) {
   const noch = alleUrls.filter((u) => (roh[u].fehler && !/ENOTFOUND/.test(roh[u].fehler)) || roh[u].status >= 500);
   if (noch.length) { console.log('Zweiter Versuch für ' + noch.length + ' Adressen in ' + ZWEITER / 1000 + ' s'); await warte(ZWEITER); for (const u of noch) roh[u] = await hole(u); }
   for (const v of auswahl) {
-    const r = roh[v.url], e = { datei: lage(r, 'pdf') }; erg[v.id] = e;
+    const r = roh[v.url], e = { datei: v.url ? lage(r, 'pdf') : { nicht: 'Die Person holt die Datei selbst auf der Seite des Amts' } }; erg[v.id] = e;
     if (!e.datei) try { e.pdf = await lesen(w, r.bytes, L.fassungen); } catch (x) { e.datei = { nicht: 'Datei nicht lesbar (' + (x.code || x.message) + ')' }; }
     if (v.seite) { const s = seiten[v.seite] || (seiten[v.seite] = { lage: lage(roh[v.seite]), links: null }); if (!s.lage && !s.links) s.links = links(roh[v.seite].bytes.toString('utf8'), roh[v.seite].ziel); e.seite = s.lage; e.links = s.links; }
     // Unsere Datei ist dort nicht mehr verlinkt: die passenden Dateien der Stelle (höchstens drei, nur dieselbe Domain) gleich mitprüfen
@@ -252,5 +253,5 @@ async function main(a) {
   if (urteile.filter((u) => u.nicht.some((x) => /^Datei/.test(x))).length > urteile.length / 2) { console.log('Mehr als die Hälfte der Dateien war nicht prüfbar.'); return 1; }
   return 0;
 }
-module.exports = { liste, luecken, vergleich, gleicheDatei, links, passendeLinks, lage, bewerte, neuerStand, standText, bericht };
+module.exports = { hole, liste, luecken, vergleich, gleicheDatei, links, passendeLinks, lage, bewerte, neuerStand, standText, bericht };
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e); process.exit(2); });
