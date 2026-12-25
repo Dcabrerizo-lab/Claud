@@ -311,6 +311,27 @@ var Statistik = (function () {
     var zs = $('stZusammen'); if (zs) { zs.hidden = !fremdeDateien.length; zs.textContent = fremdeDateien.length ? ui.t('st.zusammen', { n: String(fremdeDateien.length) }) : ''; }
     var ng = $('stNurGeraet'); if (ng) ng.hidden = !fremdeDateien.length;
   }
+  // Am PC im Beratungsmodus ist die Statistik eine eigene Seite (Menü links „Statistik“): links Zeitraum und Auswahl, rechts genau ein Teil. Darunter und am Handy bleibt
+  // der aufklappbare Bereich unter „Für Fachkräfte“. Es sind dieselben Elemente; hier nur Rahmen und Auswahl.
+  var TEILE = [['aus', 'Auswertung'], ['mehr', 'Weitere Zählungen'], ['liste', 'Gezählte Beratungen'], ['anpassen', 'Angaben und Themen'], ['geraete', 'Mehrere Geräte']], teil = 'aus', breit = null, warSeite = false;
+  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return breit ? breit.matches : window.innerWidth >= 1024; }
+  function pcKnopf(cls, text, id, fn) { var k = document.createElement('button'); k.type = 'button'; k.className = cls; k.textContent = text; k.id = id; k.addEventListener('click', fn); return k; }
+  function fokus(e) { if (e) e.focus({ preventScroll: true }); }
+  function teilWaehlen(x) { teil = x; msg(''); teilZeigen(); fokus($('stTeilH')); }
+  function teilZeigen() { $('stBereich').setAttribute('data-teil', teil); TEILE.forEach(function (x) { var k = $('stT-' + x[0]); if (!k) return; if (x[0] === teil) { k.setAttribute('aria-current', 'true'); $('stTeilH').textContent = x[1]; } else k.removeAttribute('aria-current'); }); }
+  function seite() {
+    var d = $('stBereich'), h = document.documentElement, app = $('app'); if (!d || !$('es-fach')) return; var da = !!app && app.getAttribute('data-ansicht') === 'einst' && !$('es-fach').hidden, ja = da && d.open && !d.hidden && h.classList.contains('ber-an') && weit();
+    if (!da && warSeite) d.open = false; // verlassen: „Für Fachkräfte“ zeigt danach wieder die ganze Seite
+    if (ja === warSeite) return; warSeite = ja; h.classList.toggle('st-seite', ja); teil = 'aus';
+    [['stSpalten', 'pc-spalten'], ['stLinks', 'pc-links'], ['stRechts', 'pc-mitte'], ['stKopf', 'pc-kopf']].forEach(function (x) { $(x[0]).classList.toggle(x[1], ja); }); ['stKopf', 'stNav', 'stTeilH'].forEach(function (id) { $(id).hidden = !ja; });
+    var k = $('stKopf'), n = $('stNav'); k.textContent = ''; n.textContent = ''; if (ja) {
+      var z = document.createElement('div'), t = document.createElement('h2'); z.className = 'pc-kopfzeile'; t.className = 'pc-titel'; t.textContent = 'Statistik'; t.tabIndex = -1; t.id = 'stTitel';
+      z.appendChild(pcKnopf('pc-link pc-zurueck', '← Alle Fälle', 'stZurueck', function () { var b = document.querySelector('#appnav [data-ansicht="start"]'); if (b) b.click(); })); z.appendChild(t); k.appendChild(z);
+      TEILE.forEach(function (x) { n.appendChild(pcKnopf('pc-thema', x[1], 'stT-' + x[0], function () { teilWaehlen(x[0]); })); });
+      n.appendChild(pcKnopf('pc-link', 'Statistik ein- oder ausschalten', 'stSchalterZeigen', function () { d.open = false; seite(); fokus($('stAnBtn')); })); teilZeigen();
+    }
+    zeichnen(); if (ja) { window.scrollTo(0, 0); fokus($('stTitel')); }
+  }
   function schalten() {
     if (unlesbar()) { msg('st.f.technik'); return; } // Zurücksetzen (mit Nachfrage) bleibt möglich
     var s = lesen() || leer(false);
@@ -388,7 +409,8 @@ var Statistik = (function () {
     ui = u;
     var an = $('stAnBtn'); if (!an) return;
     an.addEventListener('click', schalten);
-    var d = $('stBereich'); if (d) d.addEventListener('toggle', function () { if (d.open) { abschluss(); zeichnen(); } });
+    var d = $('stBereich'); if (d) d.addEventListener('toggle', function () { if (d.open) { abschluss(); zeichnen(); } seite(); });
+    if (d && $('es-fach') && typeof MutationObserver === 'function' && $('app')) { var mo = new MutationObserver(seite); mo.observe($('app'), { attributes: true, attributeFilter: ['data-ansicht'] }); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); mo.observe($('es-fach'), { attributes: true, attributeFilter: ['hidden'] }); mo.observe(d, { attributes: true, attributeFilter: ['hidden'] }); weit(); if (breit && breit.addEventListener) breit.addEventListener('change', seite); }
     if ($('stJahr')) $('stJahr').addEventListener('change', zeichnen);
     if ($('stZeit')) $('stZeit').addEventListener('change', zeichnen);
     if ($('stCsv')) $('stCsv').addEventListener('click', csvAus);

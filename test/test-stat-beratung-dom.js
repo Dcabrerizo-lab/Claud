@@ -39,7 +39,12 @@ const M = S.monat(), VM = M.endsWith('-01') ? (+M.slice(0, 4) - 1) + '-12' : M.s
   await fach(A); A.klick(A.$('stAnBtn')); await warte(20); ck('eingeschaltet: Knopf am Fall', sicht(A.$('sbEnde')));
   A.w.__solo.set({ adults: 1, kids: 0, gebJahr: String(new Date().getFullYear() - 50), plz: '91054' }); A.w.__solo.brief('jc'); await warte(10); // testguete: ok Alter 50 gilt in jedem Jahr
   A.klick(A.$('sbEnde')); await warte(10);
-  ck('Seite offen, Fokus auf der Überschrift, Fall genannt', sicht(A.$('sbBlatt')) && A.d.activeElement === A.d.querySelector('#sbBlatt h2') && /Erika/.test(A.$('sbBlatt').textContent));
+  ck('Seite offen, Fokus auf der Überschrift, Fall genannt', sicht(A.$('sbBlatt')) && A.d.activeElement === A.d.querySelector('#sbBlatt h2') && /Erika/.test(A.$('apKopf').textContent));
+  // Vorgabe David 25.12.2026 (alle Seiten gleiche Logik): am PC im Rahmen des Falls, kein Blatt über allem; Menü oder Reiter verlassen die Seite, ohne zu zählen
+  const app = (k) => A.$('app').classList.contains(k); ck('PC: Rahmen des Falls mit Menü und Reitern, genau ein gefüllter Hauptknopf', app('ap-abschluss') && !app('pm') && sicht(A.$('apKopf')) && !!A.$('apR-angaben') && A.$('apEnde').getAttribute('aria-current') === 'page' && A.d.querySelectorAll('#sbBlatt .btn:not(.ghost)').length === 1);
+  A.klick(A.$('apR-angaben')); await warte(20); ck('Reiter: Seite zu, nichts gezählt, Reiter offen', !sicht(A.$('sbBlatt')) && !app('ap-abschluss') && b(A).length === 0 && A.$('apR-angaben').getAttribute('aria-current') === 'page');
+  A.klick(A.$('apEnde')); await warte(5); ck('wieder geöffnet aus dem Kopf des Falls', sicht(A.$('sbBlatt'))); A.klick(A.d.querySelector('#appnav [data-ansicht="start"]')); await warte(20); ck('Menü „Fälle“: Seite zu', !sicht(A.$('sbBlatt')) && !app('ap-abschluss') && b(A).length === 0);
+  A.klick(A.$('bwWz-ende')); await warte(5); A.klick(A.$('sbClose')); await warte(5); ck('von der Startseite: zurück mit Fokus am selben Knopf', A.d.activeElement.id === 'bwWz-ende', A.d.activeElement.id); A.w.__solo.unterseite('einst', 'sicher'); await warte(20); A.klick(A.$('sbEnde')); await warte(5);
   ck('vorausgefüllt: Themen aus dem Brief, Alter aus dem Fall; Dauer und Art nicht geraten', wahl(A, 'sbThema').join() === 'jc,br' && wahl(A, 'sbAlter').join() === 'a40' && wahl(A, 'sbDauer').join() === '' && wahl(A, 'sbArt').join() === '', [wahl(A, 'sbThema'), wahl(A, 'sbAlter')]);
   setz(A, 'sbThema', 'wi'); setz(A, 'sbArt', 'p'); ck('Dauer ohne Vorauswahl', !A.d.querySelector('#sbBlatt input[name="sbDauer"]:checked')); A.klick(A.$('sbZaehlen')); await warte(5); ck('Dauer nicht gewählt: Hinweis statt Zählen', b(A).length === 0 && /Bitte die Dauer wählen/.test(A.$('sbBlatt').textContent)); setz(A, 'sbDauer', 'x'); A.klick(A.$('sbZaehlen')); await warte(5);
   ck('eigene Zahl fehlt: Hinweis, nichts gezählt', b(A).length === 0 && /Bitte Minuten/.test(A.$('sbBlatt').textContent));
@@ -68,6 +73,15 @@ const M = S.monat(), VM = M.endsWith('-01') ? (+M.slice(0, 4) - 1) + '-12' : M.s
   A.klick(A.$('sbLoeschen0')); await warte(5); ck('Löschen einer Zeile', b(A).length === 3);
   A.klick(A.$('sbAendern0')); await warte(5); setz(A, 'sbDauer', '90', '#stBer'); A.klick(A.$('sbSpeichern')); await warte(5); ck('Ändern einer Zeile', b(A).length === 3 && b(A).filter((x) => x.d === 90).length === 1, b(A));
   aendere(A, A.$('stZeit'), M.slice(5) === '01' ? '02' : '01'); await warte(5); ck('anderer Monat: nichts gezählt', /noch keine abgeschlossene/.test(ber())); aendere(A, A.$('stZeit'), 'j'); await warte(5);
+
+  // Eigene Seite am PC: links Zeitraum und Auswahl, rechts ein Teil; Verlassen stellt „Für Fachkräfte“ wieder her
+  {
+    const h = A.d.documentElement.classList, da = (t) => A.$('stBereich').getAttribute('data-teil') === t; ck('Seite „Statistik“: Rahmen, Titel, fünf Teile, Auswertung zuerst', h.contains('st-seite') && A.$('stTitel').textContent === 'Statistik' && A.d.querySelectorAll('#stNav .pc-thema').length === 5 && da('aus') && A.$('stLinks').contains(A.$('stZeit')) && A.$('stRechts').contains(A.$('stBer')));
+    const ohne = [...A.d.querySelectorAll('#stRechts > *, #stBer > *')].filter((e) => !/^(stTeilH|stBer|stMsg|stEinDatei)$/.test(e.id) && !e.getAttribute('data-st')); ck('jedes Stück gehört zu einem Teil', !ohne.length, ohne.map((e) => e.outerHTML.slice(0, 80)));
+    A.klick(A.$('stT-liste')); ck('Teil gewählt: Überschrift, Fokus, aufgeklappt', da('liste') && A.d.activeElement.id === 'stTeilH' && A.$('stTeilH').textContent === 'Gezählte Beratungen' && A.$('sbListe').open);
+    A.klick(A.$('stSchalterZeigen')); await warte(20); ck('zum Schalter: Seite zu, Fokus dort', !h.contains('st-seite') && A.d.activeElement.id === 'stAnBtn'); await fach(A); A.klick(A.$('stZurueck')); await warte(30); ck('„Alle Fälle“: Start, Seite zu', A.$('app').getAttribute('data-ansicht') === 'start' && !h.contains('st-seite') && !A.$('stBereich').open);
+    A.klick(A.$('navStat')); await warte(120); ck('Menü „Statistik“ öffnet die Seite', h.contains('st-seite') && A.$('navStat').getAttribute('aria-current') === 'page');
+  }
 
   // Themen anpassen
   A.$('sbNeu').value = 'Mietschulden'; A.klick(A.$('sbNeuBtn')); await warte(5);

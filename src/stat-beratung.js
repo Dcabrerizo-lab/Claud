@@ -166,7 +166,7 @@ var StatBeratung = (function () {
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn, id) { var b = el('button', cls, text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
-  function init(x) { c = x; }
+  function init(x) { c = x; if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('click', wechsel, true); }
   function an() { return !!(c && c.an()); }
   function daten() { var d = c && c.lesen(); return d || null; }
   function sichern(d) { d.v = 2; if (c.schreiben(d) === false) return false; if (c.geaendert) c.geaendert(); return true; }
@@ -185,7 +185,7 @@ var StatBeratung = (function () {
   // neuAnlegen: Dauer ohne Vorauswahl (außer gemessen); ohne Wahl wird nicht gezählt, sondern gefragt
   function formular(z, t, gemessen, neuAnlegen) {
     var box = el('div', 'stb-form'), aus = t.aus, alle = themen(t).filter(function (x) { return x.da || z.t.indexOf(x.id) >= 0; }), zahl = null, meld = null;
-    if (aus.indexOf('themen') < 0) box.appendChild(auswahl('Themen', 'checkbox', 'sbThema', alle.map(function (x) { return [x.id, x.n]; }), z.t, 'Mehrere sind möglich.'));
+    if (aus.indexOf('themen') < 0) box.appendChild(auswahl('Themen', 'checkbox', 'sbThema', alle.map(function (x) { return [x.id, x.n]; }), z.t, 'Mehrere sind möglich.')).classList.add('stb-breit');
     if (aus.indexOf('dauer') < 0) {
       var fest = DAUERN.map(function (m) { return [String(m), m + ' Min.']; }), m0 = gemessen && DAUERN.indexOf(gemessen) < 0 ? [[String(gemessen), gemessen + ' Min. (gemessen)']] : [];
       var eigen = z.d && DAUERN.indexOf(z.d) < 0 && z.d !== gemessen, wahl = eigen ? 'x' : z.d ? String(z.d) : neuAnlegen ? 'offen' : '';
@@ -208,14 +208,20 @@ var StatBeratung = (function () {
   // ---------- Seite „Beratung abschließen“ ----------
   function offen() { return !!(sek && !sek.hidden); }
   function zu() { if (sek) { sek.hidden = true; sek.textContent = ''; } blattVg = null; }
-  function zuruecksetzen() { var war = offen(), a = $('app'), m = $('mappe'); zu(); meldungWeg(); vonKnopf = null; if (war && a && (!m || m.hidden)) a.classList.remove('pm'); }
+  // Am PC im Rahmen des Falls (src/arbeitsplatz.js): Menü links, Kopf und Reiter bleiben; sonst als Blatt über der Seite
+  var rahmen = false;
+  function imRahmen() { return rahmen && offen(); }
+  function rahmenNeu() { if (typeof Arbeitsplatz !== 'undefined' && Arbeitsplatz.jetzt) Arbeitsplatz.jetzt(); }
+  function zuruecksetzen() { var war = offen(), a = $('app'), m = $('mappe'), r = rahmen; zu(); meldungWeg(); vonKnopf = null; rahmen = false; if (!war || !a) return; if (r) { a.classList.remove('ap-abschluss'); rahmenNeu(); } else if (!m || m.hidden) a.classList.remove('pm'); }
+  // Im Rahmen sind Menü und Reiter bedienbar: Wer dort weitergeht, verlässt die Seite, ohne zu zählen
+  function wechsel(e) { var k = imRahmen() && e.target.closest && e.target.closest('#appnav button, #apKopf button'); if (k && k.id !== 'apEnde') zuruecksetzen(); }
   function schliessen() { if (!offen()) return; var id = vonKnopf; zuruecksetzen(); var z = $(id) || $('sbEnde'); if (z) z.focus(); }
   // knopfId: Knopf, über den die Seite geöffnet wurde (Fokus danach; die Leiste wird beim Zählen neu gezeichnet)
   function oeffnen(knopfId) {
     if (!an() || offen() || !c.vorgang()) return false;
     vonKnopf = knopfId || 'sbEnde'; blattVg = c.vorgang();
     if (!sek) { sek = el('section'); sek.id = 'sbBlatt'; sek.hidden = true; sek.setAttribute('aria-label', 'Beratung abschließen'); var m = $('mappe'), app = $('app') || document.body; if (m && m.parentNode) m.parentNode.insertBefore(sek, m.nextSibling); else app.appendChild(sek); }
-    sek.textContent = ''; sek.hidden = false; if ($('app')) $('app').classList.add('pm');
+    sek.textContent = ''; sek.hidden = false; rahmen = typeof Arbeitsplatz !== 'undefined' && !!Arbeitsplatz.an && Arbeitsplatz.an(); if ($('app')) $('app').classList.add(rahmen ? 'ap-abschluss' : 'pm'); if (rahmen) rahmenNeu();
     var kopf = Navigation.kopf(document, c.t, { id: 'sbClose' }); kopf.classList.add('no-print'); sek.appendChild(kopf);
     var box = el('div', 'stb'); box.lang = 'de'; box.dir = 'ltr'; sek.appendChild(box); seite(box);
     try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ }
@@ -224,8 +230,8 @@ var StatBeratung = (function () {
   function gilt() { return offen() && an() && blattVg !== null && c.vorgang() === blattVg; }
   function seite(box) {
     var d = daten(), t = anpassung(d.t || {}), v = blattVg, min = zeitAn() ? Fallzeit.minuten(v) || 0 : 0, gemessen = min ? runden(min) : 0;
-    var h = el('h2', '', 'Beratung abschließen'); h.tabIndex = -1; box.appendChild(h);
-    var fall = c.vorgangName(); if (fall) box.appendChild(el('p', 'stb-fall', 'Fall: ' + fall));
+    var h = el('h2', 'pc-h2', 'Beratung abschließen'); h.tabIndex = -1; box.appendChild(h);
+    var fall = c.vorgangName(); if (fall && !rahmen) box.appendChild(el('p', 'stb-fall', 'Fall: ' + fall));
     box.appendChild(el('p', '', 'Gezählt werden nur diese Angaben und der Monat. Der Name und der Fall werden nicht mitgezählt.'));
     var f = formular({ t: vorschlag(benutztVon[v] || [], c.gespeichert(), t), d: gemessen, a: c.alter() || '', p: letzteArt }, t, gemessen, true); box.appendChild(f.box);
     var jm = c.monat(), vm = vormonat(jm); box.appendChild(auswahl('Monat', 'radio', 'sbMonat', [[jm, 'dieser (' + monatText(jm) + ')'], [vm, 'voriger (' + monatText(vm) + ')']], [jm]));
@@ -269,23 +275,25 @@ var StatBeratung = (function () {
   // box: #stBer; quellen: [{ s, tn }]; z: Zeitraum. Aufgeklapptes und Bearbeitetes bleibt beim Neuzeichnen erhalten
   var auf = {}, bearbeitet = null, zeigeAlle = false, letzteZeichnung = null;
   function werte(teil) {
-    var s = el('div', 'stb-teil'); if (teil.titel !== 'Beratungen') s.appendChild(el('h4', '', teil.titel)); var max = Math.max.apply(null, teil.zeilen.map(function (x) { return x.w || 0; }).concat([1])), dl = el('dl', 'stb-werte');
+    var s = el('div', 'stb-teil'); s.setAttribute('data-st', 'aus'); if (teil.titel === 'Beratungen') s.classList.add('stb-kurz'); else s.appendChild(el('h4', '', teil.titel)); var max = Math.max.apply(null, teil.zeilen.map(function (x) { return x.w || 0; }).concat([1])), dl = el('dl', 'stb-werte');
     teil.zeilen.forEach(function (x) { var r = el('div', 'stb-zeile' + (x.w === undefined ? ' stb-kopf' : '')); r.appendChild(el('dt', '', x.n)); var dd = el('dd'); if (x.w !== undefined) { var b = el('span', 'stb-balken'); b.setAttribute('aria-hidden', 'true'); b.style.width = Math.max(1, Math.round(x.w / max * 100)) + '%'; var bw = el('span', 'stb-bahn'); bw.appendChild(b); dd.appendChild(bw); } dd.appendChild(el('span', 'stb-text', x.text)); r.appendChild(dd); dl.appendChild(r); });
     s.appendChild(dl); if (teil.hinweis) s.appendChild(el('p', 'small muted', teil.hinweis)); return s;
   }
-  function klappe(id, titel) { var d = el('details', 'mehr mehr-block'); d.id = id; d.open = !!auf[id]; d.appendChild(el('summary', '', titel)); d.addEventListener('toggle', function () { auf[id] = d.open; }); var i = el('div', 'inner'); d.appendChild(i); return { d: d, i: i }; }
+  function alsSeite() { return document.documentElement.classList.contains('st-seite'); }
+  function klappe(id, titel) { var d = el('details', 'mehr mehr-block'), ganz = alsSeite(); d.id = id; d.open = ganz || !!auf[id]; d.setAttribute('data-st', id === 'sbListe' ? 'liste' : 'anpassen'); d.appendChild(el('summary', '', titel)); d.addEventListener('toggle', function () { if (!ganz) auf[id] = d.open; }); var i = el('div', 'inner'); d.appendChild(i); return { d: d, i: i }; }
   function neu() { if (letzteZeichnung) zeichnen.apply(null, letzteZeichnung); }
   function zeichnen(box, quellen, z) {
     if (!box) return; letzteZeichnung = [box, quellen, z];
     var fokus = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : ''; box.textContent = ''; box.lang = 'de'; box.dir = 'ltr'; var d = daten(); if (!d) return;
     var t = anpassung(d.t || {}), l = teile(auswerten(quellen(), t, z), z, t);
-    if (!l.length) box.appendChild(el('p', 'small muted', z.text + ': noch keine abgeschlossene Beratung gezählt. Im Fall auf „Beratung abschließen“ tippen.')); else { box.appendChild(el('h3', '', 'Beratungen, ' + z.text)); l.forEach(function (x) { box.appendChild(werte(x)); }); }
+    if (!l.length) box.appendChild(el('p', 'small muted stb-leer', z.text + ': noch keine abgeschlossene Beratung gezählt. Im Fall auf „Beratung abschließen“ tippen.')); else { var hz = el('h3', '', 'Beratungen, ' + z.text); hz.setAttribute('data-st', 'aus'); box.appendChild(hz); l.forEach(function (x) { box.appendChild(werte(x)); }); }
+    if (!l.length) box.lastChild.setAttribute('data-st', 'aus');
     zeilenListe(box, d, t, z); anpassen(box, d, t);
     if (fokus && $(fokus)) $(fokus).focus({ preventScroll: true });
   }
   function meldung(text) { var m = $('stMsg'); if (m) m.textContent = text; }
   function zeilenListe(box, d, t, z) {
-    var eigene = (d.b || []).filter(function (x) { return x.m.slice(0, 4) === z.jahr && z.monate.indexOf(+x.m.slice(5)) >= 0; }).reverse(); if (!eigene.length) return;
+    var eigene = (d.b || []).filter(function (x) { return x.m.slice(0, 4) === z.jahr && z.monate.indexOf(+x.m.slice(5)) >= 0; }).reverse(); if (!eigene.length) { if (alsSeite()) { var le = el('p', '', z.text + ': auf diesem Gerät noch nichts gezählt.'); le.setAttribute('data-st', 'liste'); box.appendChild(le); } return; }
     var k = klappe('sbListe', 'Gezählte Beratungen ändern oder löschen (' + eigene.length + ')'), ul = el('ul', 'stb-liste'); k.i.appendChild(el('p', 'small', 'Nur auf diesem Gerät gezählte Beratungen, ohne Tag und ohne Namen. Die Reihenfolge sagt nichts über den Zeitpunkt.'));
     (zeigeAlle ? eigene : eigene.slice(0, 50)).forEach(function (x, i) {
       var li = el('li'); li.appendChild(el('span', '', monatText(x.m) + ': ' + zeileText(x, t)));
@@ -353,6 +361,6 @@ var StatBeratung = (function () {
 
   return { PRUEFEN: PRUEFEN, THEMEN: THEMEN, ALTER: ALTER, ART: ART, BAND: BAND, LEISTUNG: LEISTUNG, BRIEF: BRIEF, WIDER: WIDER, runden: runden, gruppe: gruppe, zeile: zeile, zeilen: zeilen, sortiert: sortiert, anpassung: anpassung, themen: themen, themenDatei: themenDatei, ausThemenDatei: ausThemenDatei, uebernehmen: uebernehmen,
     summen: summen, eigeneNamen: eigeneNamen, dateiOk: dateiOk, zeitraum: zeitraum, auswerten: auswerten, schutz: schutz, teile: teile, csvZeilen: csvZeilen, vorschlag: vorschlag, dauerText: dauerText,
-    init: init, an: an, benutzt: benutzt, oeffnen: oeffnen, offen: offen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, zeichnen: zeichnen, themenEinlesen: themenEinlesen, druck: druck, pdfTeile: pdfTeile, vergessen: vergessen, fallVergessen: fallVergessen, imMonat: imMonat };
+    init: init, an: an, benutzt: benutzt, oeffnen: oeffnen, offen: offen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, zeichnen: zeichnen, themenEinlesen: themenEinlesen, druck: druck, pdfTeile: pdfTeile, vergessen: vergessen, fallVergessen: fallVergessen, imMonat: imMonat, imRahmen: imRahmen };
 })();
 if (typeof module !== 'undefined') module.exports = StatBeratung;
