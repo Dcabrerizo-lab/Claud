@@ -4818,6 +4818,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antragsweg-seit",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg und Anlagen: „Seit wann getrennt/geschieden/aufgehoben?“ gilt nur für den Familienstand, zu dem es eingetragen wurde; ein Datum von früher oder ohne Stand steht nur zum Bestätigen da, nie still im Formular, nichts wird gelöscht",
+   "herkunft": "Fund bei Kindergeld/Kinderzuschlag, 25.12.2026 (gleiche Fehlerart in src/akte.js)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-seit"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie",

@@ -161,5 +161,14 @@ const IBAN = 'DE89370400440532013000', PRIV = { iban: IBAN, personen: {} };
   }
   ck('[aw-wer] genug Fälle geprüft', faelle > 300, faelle);
 }
+// [aw-seit] „Seit wann?“ gehört zum Familienstand: getrennt → geschieden übernimmt nie still das Trennungsdatum
+{ const DAT = '01.02.2020', feldD = (a) => A.eintraege(a, 'HA', 0, TAG).filter((e) => e.feld === 'dateGetrennt').map((e) => e.wert).join(), seitI = () => $('[data-aw="getrenntSeit"]');
+  for (const alt of ['getrennt', 'geschieden', 'aufgehoben']) for (const neu of ['getrennt', 'geschieden', 'aufgehoben']) for (const alteAkte of [false, true]) {
+    const wo = `[aw-seit] ${alt} → ${neu}${alteAkte ? ' (Akte ohne Stand)' : ''}`, a = grund(A.ausCheck(A.leer(), ALLEIN, PERSON, F, TAG)), p = a.personen[0]; if (alteAkte) { p.familienstand = neu; p.getrenntSeit = DAT; } else { p.familienstand = alt; W.oeffnen(w, ctx(a, ALLEIN), 'familie'); seitI().value = DAT; seitI().dispatchEvent(new dom.window.Event('input', { bubbles: true })); ck(wo + ': eingetragen', feldD(a) === DAT); p.familienstand = neu; }
+    const gilt = !alteAkte && alt === neu; W.oeffnen(w, ctx(a, ALLEIN), 'familie'); ck(wo + ': nur beim selben Stand im Formular', feldD(a) === (gilt ? DAT : '') && seitI().value === (gilt ? DAT : '') && A.fehlende(a, TAG).some((x) => x.id === 'getrenntSeit') === !gilt, [feldD(a), seitI().value]); if (gilt) continue;
+    weiter(); ck(wo + ': „Weiter“ übernimmt es nicht, altes Datum steht zum Bestätigen da und ist nicht gelöscht', titel() === 'Familienstand' && !feldD(a) && /Bisher stand hier der 01\.02\.2020/.test(w.textContent) && p.getrenntSeit === DAT); klick(knopf('Ja, dieses Datum stimmt')); ck(wo + ': bestätigt', feldD(a) === DAT && !knopf('Ja, dieses Datum stimmt'));
+    if (!alteAkte) { p.familienstand = alt; ck(wo + ' → zurück: wieder nur nach Bestätigung', !feldD(a) && A.seitAlt(p, TAG) === DAT); }
+  }
+}
 console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (aw-bekannt)' : 'Antragsweg, Bekanntes bleibt: alle ' + n + ' Prüfungen bestanden');
 process.exit(fails ? 1 : 0);

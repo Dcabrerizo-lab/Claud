@@ -67,6 +67,11 @@ var Akte = (function () {
   // Welche Anlage beschreibt die Person? HA (antragstellend), WEP (Partner; unverheiratetes Kind 15 bis 24), KI (Kind unter 15), '' (gehört nicht sicher dazu),
   // null = noch nicht zu sagen (Geburtsdatum, Familienstand oder Beziehung fehlt). WEP Nr. 13: ab 15 nur eigene Kinder und Kinder der Partnerin/des Partners;
   // Geschwister sind „Verwandte“ (HG), andere „Sonstige Person“ (VE)
+  // „Seit wann?“ gilt nur für genau den Familienstand, zu dem es eingetragen wurde: p.familienstandSeit = { stand, am } (wie src/personen-stand.js bei Kindergeld,
+  // Kinderzuschlag). Sonst stünde nach einer Scheidung das Datum der Trennung da. getrenntSeit ohne Stand (ältere Akten) wird nur zum Bestätigen gezeigt (seitAlt).
+  function seit(p, tag) { var s = p.familienstandSeit || {}; return ENDE.test(p.familienstand) && s.stand === p.familienstand ? datumLage(s.am, 'vor', tag) : ''; }
+  function seitSetzen(p, v) { p.familienstandSeit = { stand: p.familienstand, am: v }; p.getrenntSeit = v; }
+  function seitAlt(p, tag) { var s = p.familienstandSeit || {}; return s.stand === p.familienstand ? '' : datumLage(p.getrenntSeit, 'vor', tag) || datumLage(s.am, 'vor', tag); }
   function blatt(p, i, tag) {
     if (!i) return 'HA';
     if (p.rolle === 'partner') return 'WEP';
@@ -148,7 +153,7 @@ var Akte = (function () {
       if (!b) return;
       pr(p, i, 'person', HERKUNFT);
       if (b !== 'KI' && FAM.indexOf(p.familienstand) < 0) aus.push({ id: 'familienstand', seite: 'familie', person: i });
-      if (b !== 'KI' && ENDE.test(p.familienstand) && !datumLage(p.getrenntSeit, 'vor', tag)) aus.push({ id: 'getrenntSeit', seite: 'familie', person: i });
+      if (b !== 'KI' && ENDE.test(p.familienstand) && !seit(p, tag)) aus.push({ id: 'getrenntSeit', seite: 'familie', person: i });
       if (p.rolle === 'kind' && !BEZIEHUNG[p.beziehung]) aus.push({ id: 'beziehung', seite: 'familie', person: i });
       jnFragen(p, b, tag).forEach(function (q) { if (!jnVon(p.jn, q[0])) aus.push({ id: q[0], seite: q[1], person: i }); });
       if (!txt(p.kasse)) aus.push({ id: 'kasse', seite: 'kasse', person: i });
@@ -356,7 +361,7 @@ var Akte = (function () {
     var f = {}; FRAGEN.forEach(function (q) { f[q.id] = gilt(q, a) ? wert(q, a, tag) : ''; });
     var kopf = function () { t('txtfPersonVorname', txt(ich.vor)); t('txtfPersonNachname', txt(ich.nach)); t('datePersonGebDatum', datum(ich.geb)); };
     var adr = function () { if (jnVon(ich.jn, 'keinWohnsitz') === 'ja') return; t('txtfPersonStr', txt(ich.str)); t('txtfPersonHausNr', txt(ich.nr)); t('txtfPersonPlz', plz(ich.plz)); t('txtfPersonOrt', txt(ich.ort)); };
-    var fam = function () { if (STAND[p.familienstand]) x('chbxFamStand' + STAND[p.familienstand], true); if (ENDE.test(p.familienstand)) t('dateGetrennt', datumLage(p.getrenntSeit, 'vor', tag)); };
+    var fam = function () { if (STAND[p.familienstand]) x('chbxFamStand' + STAND[p.familienstand], true); if (ENDE.test(p.familienstand)) t('dateGetrennt', seit(p, tag)); };
     var jn = function (b) { jnFragen(p, b, tag).forEach(function (q) { k(q[SPALTE[b]], jnVon(p.jn, q[0])); }); };
     var bl = blatt(p, person || 0, tag);
     kopf(); if (vordruck !== 'HA') t('txtfBGNr', txt(a.bgNr));
@@ -568,6 +573,6 @@ var Akte = (function () {
   }
   var STAAT = { D: 'deutsch', TUR: 'türkisch', SYR: 'syrisch', UKR: 'ukrainisch', AFG: 'afghanisch', IRQ: 'irakisch', IRN: 'iranisch', POL: 'polnisch', ROU: 'rumänisch', BGR: 'bulgarisch', ITA: 'italienisch', GRC: 'griechisch', HRV: 'kroatisch', RUS: 'russisch', SOM: 'somalisch', ERI: 'eritreisch', AUT: 'österreichisch', ESP: 'spanisch', FRA: 'französisch', HUN: 'ungarisch' };
 
-  return { kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { seit: seit, seitSetzen: seitSetzen, seitAlt: seitAlt, kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;
