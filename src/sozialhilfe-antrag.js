@@ -130,7 +130,7 @@ var SozialhilfeAntrag = (function () {
   // Kopie ohne Angaben, bei denen offen ist, ob sie noch dazugehören
   function ohneOffene(a) {
     if (!bezuege(a).some(function (r) { return GE().wartet(r).length || GE().gewechselt(r).length; })) return a; var b = JSON.parse(JSON.stringify(a));
-    bezuege(b).forEach(function (r) { GE().wartet(r).concat(GE().gewechselt(r)).forEach(function (f) { if (f === 'miete') MIETE.forEach(function (k) { delete b[k]; }); else if (zeileMiete(f)) delete r.o.enthalten[zeileMiete(f)]; else delete r.o[f]; }); }); return b;
+    bezuege(b).forEach(function (r) { GE().wartet(r).concat(GE().gewechselt(r)).forEach(function (f) { if (f === 'miete') MIETE.concat('warmwasser').forEach(function (k) { delete b[k]; }); else if (zeileMiete(f)) delete r.o.enthalten[zeileMiete(f)]; else delete r.o[f]; }); }); return b;
   }
   // Kopie ohne alles Wechselnde, solange der Stand nicht aus diesem Kalendermonat ist: Was nicht da ist, kann nirgends eingetragen werden
   function aktuell(a, tag) {

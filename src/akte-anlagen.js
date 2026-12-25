@@ -491,7 +491,7 @@ var AkteAnlagen = (function () {
   }
   function vonHandWba(a, tag) {
     var l = lage(a, tag), w = l.w, aus = [], wenn = function (b, k) { if (b) aus.push(k); }, mehr = function (l1, sp, n) { return liste(a, l1, sp, tag).ganz.length > n; };
-    wenn(jn((a.personen[0].jn || {}).keinWohnsitz) === 'ja', 'anschrift'); wenn(unklare(a, tag).length, 'bgUnklar'); // Fragen 16 und 18 bis 21 können offen bleiben
+    wenn(!K().wohnungGilt(a), 'wohnungAlt'); wenn(jn((a.personen[0].jn || {}).keinWohnsitz) === 'ja', 'anschrift'); wenn(unklare(a, tag).length, 'bgUnklar'); // Fragen 16 und 18 bis 21 können offen bleiben
     wenn(w.vergangen !== 'ja' && a.personen.some(function (p) { return jn((p.jn || {}).schwanger) === 'ja'; }), 'schwangerschaft');
     wenn(mitbewohner(a, tag), 'mitbewohner'); wenn(a.personen.length > 8, 'mehrPersonen');
     wenn(l.gross.some(function (x) { return x.p.arbeit === 'ja' && x.jn('zweiteStelle') === 'ja'; }), 'zu:zweiteStelle'); wenn(l.lohn.length > 4, 'mehrArbeit'); wenn(l.selbst === 'ja', 'selbstEinkommen');
@@ -523,7 +523,7 @@ var AkteAnlagen = (function () {
     return versuch(liste);
   }
   // Texte zu vonHand() (Deutsch; Übersetzung mit der Einbindung)
-  var HAND = { ganz: 'Das ganze Formular', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
+  var HAND = { ganz: 'Das ganze Formular', wohnungAlt: 'Alles zur Wohnung: Die Angaben sind noch nicht für die neue Anschrift bestätigt', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
     erben: 'Wer geerbt hat, mit Kontaktdaten (unter „Sonstige Mitteilungen“)', landEltern: 'Land des Elternteils im Haushalt', geburtsnameEltern: 'Früherer Name des Elternteils im Haushalt, wenn anders', anschrift: 'Anschrift', gruende: 'Warum ihr nicht füreinander einsteht, falls das so ist',
     gesamtkosten: 'Kosten der ganzen Wohnung, wenn du sie kennst', kasseWaehlen: 'Eine gesetzliche Krankenkasse wählen und den Nachweis in zwei Wochen abgeben', merkblaetter: 'Vor der Unterschrift die zwei Merkblätter zur Krankenversicherung lesen (steht im Formular)', mitbewohner: 'Mit wem du sonst noch zusammenwohnst',
     mehrPersonen: 'Weitere Personen im Haushalt (die Tabelle hat 7 Zeilen)', 'zu:zweiteStelle': 'Zweiter Arbeitgeber mit Lohn', mehrArbeit: 'Weitere Personen mit Arbeit', selbstEinkommen: 'Einkommen aus Selbständigkeit (Anlage EKS)', kinderEinkommen: 'Fragen 16, 18, 19, 21 und 22: eigenes Geld eines Kindes unter 15', bgUnklar: 'Fragen 16 und 18 bis 21, soweit offen: Es ist nicht sicher, wer zu deiner Bedarfsgemeinschaft gehört. Frag das Jobcenter',

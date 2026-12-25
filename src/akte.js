@@ -155,7 +155,7 @@ var Akte = (function () {
     var ohneNr = !/\d/.test(alt.str + alt.nr) || !/\d/.test(neu.str + neu.nr), haus = function (o) { return ohneNr ? o.str.replace(/\s*\d+\s*[a-z]?$/i, '') : o.str + ' ' + o.nr; };
     return [[haus(alt), haus(neu)], [alt.plz, neu.plz], [alt.ort, neu.ort]].some(function (x) { return !!txt(x[0]) && !!txt(x[1]) && gl().text(x[0]) !== gl().text(x[1]); }); // leer = noch nicht eingetragen
   }
-  function hatWohnkosten(a) { return WOHNKOSTEN.some(function (k) { return !leerWert(a[k]) && (a._auto || {})[k] !== a[k]; }); } // selbst Gefolgertes zählt nicht
+  function hatWohnkosten(a) { return WOHNKOSTEN.some(function (k) { return !leerWert(a[k]) && (a._auto || {})[k] !== a[k]; }) || (!!a.wohnen && !!(a.gesehen || {}).wohnen); } // selbst Gefolgertes zählt nicht
   // Wofür gelten die Angaben? Eigener Merker, sonst der eines anderen Antrags, in dem die Miete zuerst eingegeben wurde
   function wohnungBisher(a) {
     if (a.wohnungFuer) return a.wohnungFuer; var gs = (((a.gs || {}).zu || {}).miete || {}).t, l = [(a.kiz || {}).wohnFuer, (a.wbs || {}).wohnung, (a.wg || {}).schonDa === 'ja' ? a.wg.wohnung : '', Array.isArray(gs) && gs[0] !== '?' ? gs[0] : ''], neu = wohnort(a);
@@ -168,10 +168,12 @@ var Akte = (function () {
   // Merker setzen bzw. um später Eingetragenes (z. B. Postleitzahl) ergänzen; nie, solange die Frage offen ist
   function wohnungMerken(a) { var o = wohnort(a); if (!hatWohnkosten(a) || umzugOffen(a) || !(o.ohne || (o.str && o.ort))) return; var alt = a.wohnungFuer; if (alt && !alt.ohne && !o.ohne) { if (!/\d/.test(o.str + o.nr) || !o.str) { o.str = alt.str; o.nr = alt.nr; } o.plz = o.plz || alt.plz; o.ort = o.ort || alt.ort; } a.wohnungFuer = o; }
   // Antwort: andere = true (andere Wohnung: Angaben zeigen und bestätigen lassen) oder false (nur anders geschrieben: alles gilt weiter)
-  function wohnungNeu(a, andere) {
-    a.wohnungFuer = wohnort(a); if (!andere) return a; a.wohnungPruefen = true; if (a.gesehen) delete a.gesehen.wohnen;
+  function wohnungNeu(a, andere, tag) {
+    a.wohnungFuer = wohnort(a); if (!andere) { nurOrtNeu(a, tag); return a; } a.wohnungPruefen = true; if (a.gesehen) delete a.gesehen.wohnen;
     ['wohnungStimmt', 'haushaltStimmt', 'zinsen', 'nebenkostenEigentum', 'heizkostenEigentum'].forEach(function (k) { if (a.wba) delete a.wba[k]; }); return a;
   }
+  // Nur anders geschrieben: Die Bestätigung der Seite gilt weiter, wenn sich außer der Schreibweise nichts geändert hat
+  function nurOrtNeu(a, tag) { var alt = (a.gesehen || {}).wohnen, neu = grundlage(a, 'wohnen', tag), ohne = function (t) { try { return JSON.stringify(JSON.parse(t)[0]); } catch (e) { return ''; } }; if (alt && ohne(alt) === ohne(neu)) a.gesehen.wohnen = neu; }
   function wohnungBestaetigt(a) { if (!umzugOffen(a)) delete a.wohnungPruefen; return a; }
 
   // Was noch fehlt: [{ id, seite, person? }] in fester Reihenfolge. Nichts, was für den Haushalt nicht gilt
@@ -461,6 +463,7 @@ var Akte = (function () {
     else if (vordruck === 'VM') VMJN.forEach(function (q) { if (jnVon(a.vermoegen, q[0]) === 'ja' && q[0] !== 'eigenheim') aus.push('zu:' + q[0]); });
     else aus = ['ganz'];
     if (vordruck === 'VM' && jnVon(a.vermoegen, 'auto') === 'ja' && (a.autos || []).length > 6) aus.push('mehrAutos');
+    if (/^(HA|KDU|VM)$/.test(vordruck) && !wohnungGilt(a)) aus.unshift('wohnungAlt'); // weggelassen, bis die Angaben für die neue Anschrift bestätigt sind
     return aus.filter(function (x) { return !weg[x]; }).concat('unterschrift');
   }
 
@@ -571,6 +574,7 @@ var Akte = (function () {
     var pp = a.personen || [], g = pp.map(function (p, i) { return [p.id || '', p.rolle, datum(p.geb), blatt(p, i, tag)]; }); // Kennung: Tausch bei gleicher Zahl; blatt: Kind wird 15 oder 25
     if (seite === 'haushalt' || seite === 'beginn') return '-';
     if (seite === 'aufenthalt') g = [g, pp.map(fremd)];
+    if (seite === 'wohnen') { var wo = wohnort(a); g = [g, wo.ohne ? 'ohne' : gl().schluessel(wo)]; } // andere Anschrift: Miete und Kosten noch einmal zeigen
     if (seite === 'familie' || seite === 'lage' || seite === 'gesundheit') g = [g, pp.map(function (p) { return [p.familienstand || '', p.beziehung || '']; }).filter(function () { return seite !== 'familie'; })];
     if (seite === 'frueher') g = [g, pp.map(function (p) { return [p.arbeit || '', jnVon(p.jn, 'selbstJetzt')]; })];
     if (seite === 'vermoegen') g = [g, a.wohnen || '', pp.map(function (p) { return jnVon(p.jn, 'selbst5Jahre'); })];
