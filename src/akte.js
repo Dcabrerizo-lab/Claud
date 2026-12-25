@@ -247,7 +247,14 @@ var Akte = (function () {
     var ja = kindergeldFragen(a, tag).some(function (k) { return a.personen[k].kindergeld === 'ja'; });
     if (ja && ein && !bekommtKindergeld(a)) { ein.einnahmen = einnahmen(ein).filter(function (x) { return x !== 'Keine'; }).concat('Kindergeld'); a.kindergeldAuto = ein.id; } // nur eine Person kommt in Frage
     if (!ja) autoWeg(a);
-    if (v === 'beantragt' && ein && jnVon(ein.jn, 'andereLeistung') !== 'ja') { ein.jn = ein.jn || {}; ein.jn.andereLeistung = 'ja'; if (a.gesehen) delete a.gesehen.lage; } // dieselbe Tatsache; die Seite wird noch einmal gezeigt
+    if (v === 'beantragt' && ein && jnVon(ein.jn, 'andereLeistung') !== 'ja') { ein.jn = ein.jn || {}; a.leistungAuto = { id: ein.id, vorher: jnVon(ein.jn, 'andereLeistung') }; ein.jn.andereLeistung = 'ja'; if (a.gesehen) delete a.gesehen.lage; } // dieselbe Tatsache; die Seite wird noch einmal gezeigt
+    leistungWeg(a);
+  }
+  // „Andere Leistung beantragt“ hat SoLo wegen des Kindergelds gesetzt: Ist bei keinem Kind mehr „beantragt“, kommt zurück, was vorher dastand (nichts = offen), und die Seite wird noch einmal gezeigt.
+  // Sagt die Person selbst „nein“, bleibt das
+  function leistungWeg(a) {
+    var m = a.leistungAuto; if (!m || (a.personen || []).some(function (p) { return p.rolle === 'kind' && p.kindergeld === 'beantragt'; })) return; delete a.leistungAuto;
+    var p = (a.personen || []).filter(function (x) { return x.id === m.id; })[0]; if (!p || jnVon(p.jn, 'andereLeistung') !== 'ja') return; if (m.vorher) p.jn.andereLeistung = m.vorher; else delete p.jn.andereLeistung; if (a.gesehen) delete a.gesehen.lage;
   }
   // Von SoLo gesetztes Kreuz zurücknehmen, wenn kein Kind mit „Ja“ mehr da ist; selbst Angetipptes bleibt
   function autoWeg(a) { (a.personen || []).forEach(function (p) { if (a.kindergeldAuto && p.id === a.kindergeldAuto) p.einnahmen = einnahmen(p).filter(function (x) { return x !== 'Kindergeld'; }); }); delete a.kindergeldAuto; }
@@ -588,7 +595,7 @@ var Akte = (function () {
   function bestaetigt(a, seite, tag) { return !!a.gesehen && a.gesehen[seite] === grundlage(a, seite, tag); }
   // Haushalt geändert: Antworten, die am Haushalt hängen, neu fragen (sonst bliebe z. B. „alleinerziehend: nein“ nach dem Auszug des Partners)
   function haushaltGeaendert(a) { (a.personen || []).forEach(function (p) { if (p.jn) delete p.jn.alleinerziehend; }); delete a.personenWohnung;
-    if (!(a.personen || []).some(function (p) { return p.rolle === 'kind' && p.kindergeld === 'ja'; })) autoWeg(a); }
+    if (!(a.personen || []).some(function (p) { return p.rolle === 'kind' && p.kindergeld === 'ja'; })) autoWeg(a); leistungWeg(a); }
   // Maschinenlesbare Zeilen auf der Rückseite des Personalausweises oder Aufenthaltstitels (ICAO Doc 9303-5, 3 × 30 Zeichen) bzw. im Reisepass (9303-4, 2 × 44).
   // Prüfziffern (9303-3, Gewichte 7-3-1) müssen stimmen, sonst nichts übernehmen. Namen haben keine Prüfziffer und stehen ohne Umlaute da (Ä = AE):
   // deshalb namePruefen. Ausweisnummer und Bild werden nie zurückgegeben. Ergebnis null, wenn nicht sicher gelesen.

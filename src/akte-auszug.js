@@ -5,7 +5,7 @@
 var AkteAuszug = (function () {
   'use strict';
   var AUF_FELD = /asyl|aufenthalt|duldung|gestattung|einreise|kostenzusage|dritterzahlt|aussiedler|^seit15$|^asl$/i;
-  var AUF_WERT = /asyl|duldung|geduldet|gestattung|aufenthalts(erlaubnis|titel|status|recht)|niederlassungserlaubnis|ausl(ä|ae)nder(beh|amt)|abschieb|fiktionsbesch|ankunftsnachweis|fl(ü|ue)chtling|aussiedler|\bbamf\b/i;
+  var AUF_WERT = /asyl|duldung|geduldet|gestattung|aufenthalts(erlaubnis|titel|status|recht)|niederlassungserlaubnis|ausl(ä|ae)nder(beh|amt)|abschieb|fiktionsbesch|ankunftsnachweis|fl(ü|ue)chtling|aussiedler|bleiberecht|grenz(ü|ue)bertritt|ausweisersatz|25\s*\(?(abs(atz|\.)?\s*)?[45]\)?\s*aufenth|§\s*2[2-5]\s*(abs|a\b)|\bbamf\b/i;
   var MERKER = /^(personenStand|gefragt|gesehen)$/;
   function istObj(o) { return !!o && typeof o === 'object'; }
   function kopie(o) { return JSON.parse(JSON.stringify(o)); }
