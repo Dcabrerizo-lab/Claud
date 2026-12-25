@@ -12,6 +12,7 @@ const regeln = {
 // (im Browser werden die Dateien zu einer Seite zusammengefügt, in Node per require geladen)
 const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
+  'Arbeitsplatz', // src/arbeitsplatz.js
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
   'Arbeitsplatz', // src/arbeitsplatz.js (PC-Arbeitsplatz für Anträge)
   'Statistik', // src/statistik.js (anonyme Statistik für Beratungsstellen)
