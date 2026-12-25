@@ -39,3 +39,25 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 | `bw.nurFristen` | Nur Fälle mit offener Frist | Only cases with an open deadline | Uniquement les cas avec un délai en cours | Tylko sprawy z otwartym terminem | Doar cazurile cu termen deschis | Только дела с открытым сроком | Лише справи з відкритим строком | Yalnızca açık süresi olan dosyalar | الحالات ذات المهلة المفتوحة فقط | فقط پرونده‌های دارای مهلت باز | فقط پرونده‌های دارای مهلت باز | یوازې هغه دوسیې چې خلاصه موده لري | Kaliya kiisaska leh muddo furan |
 | `bw.alle` | Alle Fälle zeigen | Show all cases | Afficher tous les cas | Pokaż wszystkie sprawy | Afișați toate cazurile | Показать все дела | Показати всі справи | Tüm dosyaları göster | عرض كل الحالات | نمایش همهٔ پرونده‌ها | نمایش همهٔ پرونده‌ها | ټولې دوسیې وښایئ | Muuji dhammaan kiisaska |
 | `bw.leer2` | Legen Sie oben einen neuen Fall an oder übernehmen Sie Angaben, die Ratsuchende Ihnen geschickt haben. | Create a new case above or take over details a client sent you. | Créez un nouveau cas ci-dessus ou reprenez les données qu’une personne conseillée vous a envoyées. | Proszę utworzyć nową sprawę powyżej lub przejąć dane przesłane przez klienta. | Creați mai sus un caz nou sau preluați datele trimise de un client. | Создайте новое дело выше или примите данные, которые прислал клиент. | Створіть нову справу вище або прийміть дані, які надіслав клієнт. | Yukarıdan yeni bir dosya açın veya danışanların size gönderdiği bilgileri alın. | أنشئ حالة جديدة في الأعلى أو استلم البيانات التي أرسلها إليك طالبو المشورة. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | پورته نوې دوسیه جوړه کړئ یا هغه معلومات واخلئ چې مراجعه کوونکو تاسو ته لېږلي. | Kor ka samee kiis cusub ama qaado xogta ay kuu soo direen dadka la taliyay. |
+
+## Antragsweg: Polnisch, Rumänisch, Französisch (`src/lang/antragsweg/pl.json`, `ro.json`, `fr.json`; Schlüssel = deutscher Text)
+
+Von Claude übersetzt, ohne Muttersprachler. Bitte zuerst diese unsicheren Stellen ansehen:
+
+| Deutsch | pl | ro | fr | Frage |
+|---|---|---|---|---|
+| Spätaussiedler | późny przesiedleniec | repatriat german târziu | rapatrié tardif d’origine allemande | Üblicher Begriff? |
+| rechtliche Betreuung, Beistand | opiekun prawny / kurator; osoba wspierająca | curator; persoană de sprijin | tuteur légal ; assistant | Nicht mit Vormundschaft für Kinder verwechselbar? |
+| Beistandschaft (Jugendamt) | pomoc prawna Jugendamt | asistență juridică de la Jugendamt | assistance du Jugendamt | Verständlich, dass es freiwillig ist und das Sorgerecht bleibt? |
+| voll erwerbsgemindert, arbeitsunfähig | całkowita niezdolność do pracy / niezdolność do pracy | incapacitate totală de muncă / incapacitate de muncă | incapacité de travail totale / incapacité de travail | Unterschied (dauerhaft, vorübergehend) klar? |
+| Beihilfe (Beamte) | dopłata urzędnicza | ajutorul pentru funcționari publici | aide pour fonctionnaires | Verständlich? |
+| Hort | świetlica | after-school | garderie | Passend? |
+| Kita | przedszkole (lub żłobek) | grădiniță (sau creșă) | crèche (ou maternelle) | Überall passend? |
+| Eingangs- und Berufsbildungsbereich, Tagesstruktur | dział wstępny / kształcenia zawodowego; zajęcia dzienne | secția de intrare / de formare profesională; program de zi | secteur d’entrée / de formation professionnelle ; structure de jour | Verständlich? |
+| Merkzeichen | oznaczenie | mențiunea | mention | Passend? |
+| Eine Person steht für die andere ein | sinngemäß übersetzt | sinngemäß übersetzt | sinngemäß übersetzt | Klar, dass gegenseitige Verantwortung gemeint ist? |
+| Aufhebungsvertrag | sinngemäß übersetzt | sinngemäß übersetzt | sinngemäß übersetzt | Klar getrennt von Kündigung? |
+| Unterhaltssicherung (USG) | zabezpieczenie utrzymania | asigurarea întreținerii | garantie de subsistance | Nicht mit Kindesunterhalt verwechselbar? |
+| Lebensmonat, Gewinn | – | – | mois de vie, gain | Natürlich im Französischen? |
+| Anrede und Geschlecht | „-łeś/-łaś“, „-ł(a)“ | „(ă)“ | „(e)“ | Gut lesbar? |
+| Monat mit Jahr | Genitiv („stycznia 2027“) | – | – | Passt der Fall in jedem Satz? |
