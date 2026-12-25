@@ -172,7 +172,7 @@ var AntragswegApp = (function () {
     var hin = ctx.lang() !== 'de' ? s.appendChild(el('p', 'small aw-nurde', ctx.t('ant.nurDe'))) : null;
     box = el('div', 'aw'); box.lang = 'de'; box.dir = 'ltr'; s.appendChild(box); // deutsch gezeichnet, Anzeige: uebersetzen()
     var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; ende.appendChild(knopf('linkbtn', 'Aufhören und später weitermachen', schliessen)); vorabKnopf(ende); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
-    leseKnopf(ende); uebersetzen([box, ende], hin);
+    leseKnopf(ende); uebersetzen([box, ende, s.querySelector('.aw-lauf')], hin);
   }
   // ---------- Lese-Blatt (src/antrag-leseblatt.js): zweisprachig, nur auf dem Schluss-Bildschirm eines Antrags ----------
   var wache = null;
@@ -253,7 +253,7 @@ var AntragswegApp = (function () {
     r.warnung = id === 'ggeld' || id === 'gsa' || id === 'hlu' ? 'Bekommst du schon Wohngeld oder Kinderzuschlag? Lass dich vor diesem Antrag beraten. Er kann das Wohngeld beenden, auch wenn er später abgelehnt wird, und den nächsten Kinderzuschlag verhindern.' : ''; return r;
   }
   // Am fertigen Antrag weg: Dann geht gleich der Antrag selbst raus. Fehlt am Schluss noch etwas, bleibt der Knopf
-  function amEnde() { var h = box.querySelector('h2'); return /^(paket$|schluss:|blatt:)/.test(antrag.modul().seite() || '') && !/^(Noch nicht|Fast) fertig/.test(h ? h.textContent : ''); }
+  function amEnde() { var h = box.querySelector('h2'); return /^(paket$|schluss:|blatt:)/.test(antrag.modul().seite() || '') && !/^(Noch nicht|Fast) fertig/.test(h ? AntragSprache.deutsch(h) : ''); }
   function vorabKnopf(ende) {
     var k = knopf('linkbtn aw-vorab', 'Heute schon Bescheid geben', vorabZeigen); k.hidden = true; ende.appendChild(k); var w = el('p', 'aw-lauf'); w.setAttribute('role', 'note'); w.lang = 'de'; w.dir = 'ltr'; w.hidden = true; sek.insertBefore(w, box);
     if (typeof MutationObserver !== 'undefined') new MutationObserver(vorabStand).observe(box, { childList: true });
