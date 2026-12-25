@@ -123,11 +123,11 @@ var AntragswegApp = (function () {
   function privatOk(o) { return istObj(o) && (o.personen == null || istObj(o.personen)); }
   function schreibe(key, o) { if (!gilt()) return; var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); stand(ok); }
   // Ehrlich sagen, ob wirklich gespeichert ist (Speicher voll oder gesperrt): erst nach dem Schreiben, nur der neueste Lauf
-  var standNr = 0;
+  var standNr = 0, wartend = false; // wartend: Werte vom Papier sind gelesen, aber noch nicht übernommen
   function stand(ok) {
     var n = ++standNr; return Promise.resolve(ok === false ? false : ctx.gespeichert()).catch(function () { return false; }).then(function (gut) {
       var e = sek && sek.querySelector('.aw-stand'); if (n !== standNr || !e || !gilt()) return gut;
-      e.textContent = gut ? 'Alles ist gespeichert.' : 'Achtung: Deine Angaben ließen sich nicht speichern. Vielleicht ist der Speicher des Geräts voll. Mach Platz frei, bevor du aufhörst.'; e.classList.toggle('aw-nicht', !gut); return gut;
+      e.textContent = gut ? (wartend ? 'Noch nicht übernommen.' : 'Alles ist gespeichert.') : 'Achtung: Deine Angaben ließen sich nicht speichern. Vielleicht ist der Speicher des Geräts voll. Mach Platz frei, bevor du aufhörst.'; e.classList.toggle('aw-nicht', !gut); return gut;
     });
   }
 
@@ -172,9 +172,9 @@ var AntragswegApp = (function () {
   }
   // Seite „Vom Papier übernehmen“ (src/belege-seite.js) im selben Blatt; weiter(tun, n): tun() schreibt die bestätigten Werte, null = nichts übernommen. Spätes Lesen nach Schließen oder Vorgangswechsel gilt nicht mehr
   function beleg(art, person, ziele, weiter) {
-    holSeite = false; lauf++; var meine = oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt() && !!neben; }, ende = function (tun, n) { neben = null; lauf++; liestGerade = false; BelegeSeite.abbrechen(); if (gilt()) weiter(tun, n); };
+    holSeite = false; lauf++; var meine = oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt() && !!neben; }, ende = function (tun, n) { neben = null; if (wartend) { wartend = false; stand(true); } lauf++; liestGerade = false; BelegeSeite.abbrechen(); if (gilt()) weiter(tun, n); };
     neben = function () { ende(null, 0); }; var o = wo(offeneAkte), p0 = offeneAkte.personen[0];
-    BelegeSeite.zeigen(box, { art: art, person: person || 0, personen: offeneAkte.personen, tag: heute(), quelle: ctx.beleg, ziele: ziele, gilt: meins, liest: function (an) { liestGerade = an; }, unterlage: ctx.unterlage && ctx.unterlage.kann(BelegeSeite.ART[art].sache) && !(art === 'ausweis' && offeneAkte.personen.length > 1) ? ctx.unterlage.ab : null, plz: Akte.plz(p0.plz) || (o && ctx.check() ? Akte.plz((ctx.check().state || {}).plz) : ''), fertig: function (tun, n) { if (meins()) ende(tun, n); } });
+    BelegeSeite.zeigen(box, { art: art, person: person || 0, personen: offeneAkte.personen, tag: heute(), quelle: ctx.beleg, ziele: ziele, gilt: meins, liest: function (an) { liestGerade = an; }, wartet: function (an) { if (wartend === an) return; wartend = an; stand(true); }, unterlage: ctx.unterlage && ctx.unterlage.kann(BelegeSeite.ART[art].sache) && !(art === 'ausweis' && offeneAkte.personen.length > 1) ? ctx.unterlage.ab : null, plz: Akte.plz(p0.plz) || (o && ctx.check() ? Akte.plz((ctx.check().state || {}).plz) : ''), fertig: function (tun, n) { if (meins()) ende(tun, n); } });
   }
   // Eigene Schrift (groß, im Browser aus dem Netz) nur bei Zeichen, die die eingebaute PDF-Schrift nicht kennt (z. B. ł, ğ, Kyrillisch)
   function sonderzeichen(k) { return /[^\u0000-\u007e\u00a0-\u00ff€]/.test(JSON.stringify([k.akte, k.privat])); }
@@ -184,7 +184,7 @@ var AntragswegApp = (function () {
     if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = id === 'wahl' || Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
     if (!neu || !ctx || !ctx.vorgang() || offen()) return;
     ausWahl = neu === 'wahl'; antragId = ausWahl ? '' : neu; antrag = ausWahl ? null : ANTRAEGE[neu];
-    lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
+    lauf++; holSeite = false; neben = null; wartend = false; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
     var m = $('mappe'), app = $('app'); von = document.activeElement;
     geruest(); mappeWar = !!(m && !m.hidden); if (m) m.hidden = true;
     sek.hidden = false; if (app) app.classList.add('pm');
@@ -219,7 +219,7 @@ var AntragswegApp = (function () {
     (ziel || h).focus({ preventScroll: !ziel });
   }
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { lauf++; BelegeSeite.abbrechen(); holSeite = false; neben = null; liestGerade = false; ausWahl = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  function zu() { lauf++; BelegeSeite.abbrechen(); holSeite = false; neben = null; liestGerade = false; wartend = false; ausWahl = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   function schliessen() {
     if (!offen()) return;
     zu(); var m = $('mappe'), app = $('app');

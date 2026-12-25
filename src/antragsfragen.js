@@ -462,7 +462,7 @@ var Antragsfragen = (function () {
     var l = BS().ziele({ akte: c.akte, privat: function () { return privat; }, setzPrivat: function (p, f, v) { privat = privat || {}; privat.personen = privat.personen || {}; var o = privat.personen[p.id] = privat.personen[p.id] || {}; o[f] = v; o.fuer = A().wer(p); if (c.speichernPrivat) c.speichernPrivat(kopie(privat)); } }, art, i);
     // Angaben, die nur einzelne Anträge kennen: nur, wenn die Frage hier wirklich dran ist oder gerade dasteht
     var da = offen().concat((S && S.liste) || []).filter(function (e) { return e.q && e.q.lies && !hinweis(e) && (e.ziel == null || e.ziel === i); }), frag = function (id, ohne) { return da.filter(function (e) { return e.x.id === id && e.T.antrag !== ohne; })[0]; };
-    if (art === 'lohn') { l = l.filter(function (z) { return z.id !== 'ag'; }); var br = frag('brutto'); if (br) { var z0 = BS().zielBrutto(c.akte.personen[i]), s0 = z0.setz; z0.setz = function (v) { s0(v); merken(br); }; l.unshift(z0); } }
+    if (art === 'lohn') { l = l.filter(function (z) { return z.id !== 'ag'; }); var br = frag('brutto'); if (br) { var z0 = BS().zielBrutto(c.akte.personen[i]), s0 = z0.setz; z0.setz = function (v, wie) { s0(v, wie); merken(br); }; l.unshift(z0); } }
     (art === 'miete' ? [['flaeche'], ['einzug', 'wohngeld']] : art === 'karte' ? [['vnr']] : []).forEach(function (x) { // Einzug beim Wohngeld heißt: Tag, der noch kommt
       var e = frag(x[0], x[1]); if (e) l.push({ id: x[0], lies: function () { var v = e.q.lies(kontext(c.akte, e.x)); return v === WEISS ? '' : v; }, setz: function (v) { e.q.setz(kontext(c.akte, e.x), v); merken(e); } }); }); return l;
   }

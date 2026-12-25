@@ -12,6 +12,7 @@ var Belege = (function () {
   var MONATE = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
   var NAME = { vor: 'Vorname', nach: 'Nachname', geb: 'Geburtsdatum', staat: 'Staatsangehörigkeit', brutto: 'Lohn brutto im Monat', netto: 'Lohn netto im Monat', monat: 'Monat der Abrechnung', ag: 'Arbeitgeber', rv: 'Rentenversicherungsnummer', steuer: 'Steuer-ID', steuerklasse: 'Steuerklasse',
     grundmiete: 'Miete ohne Nebenkosten und Heizung', nebenkosten: 'Nebenkosten', heizkosten: 'Heizung', gesamtmiete: 'Miete mit allen Kosten', flaeche: 'Wohnfläche in Quadratmetern', vermieter: 'Vermieter', einzug: 'Beginn der Miete', kasse: 'Krankenkasse', vnr: 'Versichertennummer' };
+  var NUR_BETRAG = /^[\s\d.,€-]+(eur|euro)?$/i;
   function txt(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
   function zeilen(t) { return String(t || '').split(/\r?\n/).map(txt).filter(Boolean); }
 
@@ -30,7 +31,7 @@ var Belege = (function () {
     var werte = [], zwei = false, ohne = false; zz.forEach(function (z, i) {
       var m = ja.exec(z); if (!m || (nein && nein.test(z))) return; var l = betraege(z).filter(function (b) { return b.an >= m.index; });
       // Betrag allein in der nächsten Zeile (Bezeichnung und Wert untereinander)
-      if (!l.length && zz[i + 1] && /^[\s\d.,€-]+(eur|euro)?$/i.test(zz[i + 1])) l = betraege(zz[i + 1]);
+      if (!l.length && zz[i + 1] && NUR_BETRAG.test(zz[i + 1])) l = betraege(zz[i + 1]);
       if (!l.length) { ohne = true; return; } if (l.length > 1 && l.some(function (b) { return b.cent !== l[0].cent; })) { zwei = true; return; } if (l[0].minus || !l[0].cent) { ohne = true; return; } werte.push(l[0].cent);
     });
     var v = werte.filter(function (x, i) { return werte.indexOf(x) === i; });
@@ -53,23 +54,40 @@ var Belege = (function () {
   // ---------- Lohnabrechnung ----------
   var KASSEN = /\b(aok|barmer|dak|techniker|ikk|bkk|kkh|hkk|knappschaft|krankenkasse|innungskrankenkasse|betriebskrankenkasse|finanzamt|sparkasse|volksbank|raiffeisen|bank|bic|iban|steuerberat\w*|lohnb[üu]ro|datev|lexware|sage|versicherung|bausparkasse)\b/i;
   var FIRMA = /(\bg?gmbh\b|\bmbh\b|\bag\b|\bkg\b|\bohg\b|\bug\b|\be\.\s?v\.?|\be\.\s?k\.?|\begn?\b|\bstadt [A-ZÄÖÜ]|\bgemeinde [A-ZÄÖÜ]|\blandkreis [A-ZÄÖÜ]|\bklinikum\b)/i;
-  var EINMAL = /weihnachtsgeld|urlaubsgeld|einmalzahlung|einmalbezug|einmalige?r? bez|sonderzahlung|gratifikation|pr[äa]mie|\bbonus|tantieme|13\.?\s?(monats)?gehalt|jubil[äa]um|abfindung|nachzahlung|r[üu]ckrechnung|urlaubsabgeltung|inflationsausgleich|sonstiger bezug|provision/i;
+  var EINMAL = /weihnachtsgeld|urlaubsgeld|zuwendung|einmalzahlung|einmalbez[üu]g|einmalig|sonderzahlung|\bjsz\b|jahresleistung|gratifikation|pr[äa]mie|\bbonus|tantieme|13\.?\s?(monats)?gehalt|jubil[äa]um|abfindung|nachzahlung|r[üu]ckrechnung|urlaubsabgeltung|inflationsausgleich|sonst(ige[rsn]?|\.)?\s?bez[üu]g|provision/i;
+  var SUMMEN = /kumul|aufgelaufen|jahres-?\s?(werte?|summen?|betr[äa]ge)|bisher/i; // Summen seit Januar sagen nichts über diesen Monat
+  // Einmalige Zahlungen: { da: Zeile mit Betrag, unklar: Zeile ohne lesbaren Betrag }. Betrag auch allein in der nächsten Zeile; 0,00 und Abzüge zählen nicht
+  function einmalig(zz) {
+    var aus = { da: '', unklar: '' }; zz.forEach(function (z, i) {
+      if (!EINMAL.test(z) || SUMMEN.test(z)) return; var l = betraege(z); if (!l.length && NUR_BETRAG.test(zz[i + 1] || '')) l = betraege(zz[i + 1]);
+      if (l.some(function (x) { return x.cent && !x.minus; })) aus.da = aus.da || z; else if (!l.length) aus.unklar = aus.unklar || z;
+    }); return aus;
+  }
+  // Gilt die Abrechnung für einen ganzen, normalen Monat? Sonst der Grund, warum die Beträge nur mit Vorsicht gelten
+  function keinMonat(zz, mo) {
+    var b = zz.findIndex(function (z) { return /brutto/i.test(z) && betraege(z).length; }), jahr = zz.findIndex(function (z) { return SUMMEN.test(z) && !betraege(z).length; }), voll = mo && mo.wert || '';
+    if (jahr >= 0 && b > jahr) return 'Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.';
+    if (zz.some(function (z) { return /wochenlohn|lohnwoche|abrechnungswoche|\bkw\s?\d{1,2}\b|(brutto|netto)\w*\s+(je |pro )?woche\b/i.test(z); })) return 'Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.';
+    if (zz.some(function (z) { var t = /\b(sv|st|steuer)-?\s?tage\s*:?\s*(\d{1,2})(?![\d,.])/i.exec(z), d = /(eintritt|austritt)/i.test(z) ? datumIn(z) : ''; return /teilmonat|rumpfmonat|anteilige?[rsn]?\s+(monat|gehalt|lohn|bez)|unbezahlt/i.test(z) || (t && +t[2] < 30) || (d && voll && d.slice(3) === voll && (/austritt/i.test(z) || d.slice(0, 2) !== '01')); })) return 'Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.';
+    return '';
+  }
   function lohn(zz, o) {
     var s = sammler(o), hin = [], ganz = zz.join('\n');
     var b = suche(zz, /(gesamt-?\s?brutto|brutto-?\s?gesamt|summe\s+brutto|brutto-?\s?(verdienst|bez[üu]ge|entgelt|lohn|gehalt|summe)|monatsbrutto|^brutto\b)/i, /steuer|sv-|sozialvers|\b[krap]v\b|kv-|rv-|av-|pv-|pflichtig|jahr|kumul|aufgelaufen|bisher|stunde|std|pausch|netto/i);
     var n = suche(zz, /(netto-?\s?(verdienst|lohn|gehalt|bez[üu]ge|entgelt)|gesetzliches\s+netto|summe\s+netto|^netto\b)/i, /abz[üu]g|be-?\s?(\/|und)\s?abz|auszahl|[üu]berweis|jahr|kumul|aufgelaufen|bisher|stunde/i);
     var a = suche(zz, /(auszahlung(sbetrag)?|auszuzahlen|[üu]berweisung(sbetrag)?|zahlbetrag)/i, /datum|jahr/i);
-    var einmal = zz.filter(function (z) { return EINMAL.test(z) && betraege(z).some(function (x) { return x.cent && !x.minus; }); });
+    var einmal = einmalig(zz), mo = monat(zz, o.tag);
     // Eine Einmalzahlung steckt im Brutto dieses Monats: Der Monatslohn ist dann ein anderer. Nicht ausrechnen, sondern leer lassen
-    if (einmal.length && b && b.cent) b = { grund: 'Darin steckt wahrscheinlich eine einmalige Zahlung (' + txt(einmal[0].replace(/[\d.,€%-]+/g, ' ')).slice(0, 40) + '). Trage den Lohn ohne sie ein.' };
-    if (einmal.length && n && n.cent) n = { grund: 'In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.' };
+    if (einmal.da && b && b.cent) b = { grund: 'Darin steckt wahrscheinlich eine einmalige Zahlung (' + txt(einmal.da.replace(/[\d.,€%-]+/g, ' ')).slice(0, 40) + '). Trage den Lohn ohne sie ein.' };
+    if (einmal.da && n && n.cent) n = { grund: 'In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.' };
     if (b && b.cent && n && n.cent && n.cent > b.cent) { b = n = { grund: 'Netto wäre höher als brutto. Da stimmt etwas nicht.' }; }
     var probe = !!(b && b.cent && n && n.cent && n.cent * 100 >= b.cent * 35); // ohne lesbares Netto fehlt die Gegenprobe
-    if (b) s.dazu('brutto', b.cent ? alsBetrag(b.cent) : '', probe, b.grund || (probe ? '' : 'Zur Probe fehlt der Nettolohn. Vergleiche den Betrag mit dem Papier.'));
-    if (n) s.dazu('netto', n.cent ? alsBetrag(n.cent) : '', probe, n.grund || (probe ? '' : 'Zur Probe fehlt der Bruttolohn. Vergleiche den Betrag mit dem Papier.'));
+    var zweifel = keinMonat(zz, mo) || (einmal.unklar ? 'Auf dem Papier steht „' + txt(einmal.unklar.replace(/[\d.,€%-]+/g, ' ')).slice(0, 40) + '“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.' : ''), ok = probe && !zweifel;
+    if (b) s.dazu('brutto', b.cent ? alsBetrag(b.cent) : '', ok, b.grund || zweifel || (probe ? '' : 'Zur Probe fehlt der Nettolohn. Vergleiche den Betrag mit dem Papier.'));
+    if (n) s.dazu('netto', n.cent ? alsBetrag(n.cent) : '', ok, n.grund || zweifel || (probe ? '' : 'Zur Probe fehlt der Bruttolohn. Vergleiche den Betrag mit dem Papier.'));
     else if (a && a.cent) s.dazu('netto', '', false, 'Lesbar war nur der Betrag, der ausgezahlt wird. Davon kann schon etwas abgezogen sein, zum Beispiel ein Vorschuss oder eine Pfändung.');
     if (n && n.cent && a && a.cent && a.cent !== n.cent) hin.push('Ausgezahlt wird ein anderer Betrag als der Nettolohn (' + alsBetrag(a.cent) + ' €). Oft liegt das an Vorschuss, Pfändung oder Sparen über die Firma.');
-    var mo = monat(zz, o.tag); if (mo) { s.dazu('monat', mo.wert, mo.sicher, mo.grund); if (mo.alt) hin.push('Diese Abrechnung ist schon älter. Das Amt will meist die neuesten sehen.'); if (mo.kommt) hin.push('Der Monat auf der Abrechnung liegt in der Zukunft. Prüfe, ob er richtig gelesen ist.'); }
+    if (mo) { s.dazu('monat', mo.wert, mo.sicher, mo.grund); if (mo.alt) hin.push('Diese Abrechnung ist schon älter. Das Amt will meist die neuesten sehen.'); if (mo.kommt) hin.push('Der Monat auf der Abrechnung liegt in der Zukunft. Prüfe, ob er richtig gelesen ist.'); }
     var ag = arbeitgeber(zz); if (ag) s.dazu('ag', ag.wert, ag.sicher, ag.grund);
     var rv = nummern(ganz, /\d{2}\s?\d{6}\s?[A-Z]\s?\d{2}\s?\d/g, A().rente); if (rv) s.dazu('rv', rv.length === 1 ? rv[0] : '', true, rv.length === 1 ? '' : 'Auf dem Papier stehen mehrere solche Nummern.');
     var st = nummern(zz.filter(function (z) { return /steuer|ident|id-?nr|idnr/i.test(z); }).join('\n'), /\d{2}\s?\d{3}\s?\d{3}\s?\d{3}/g, A().steuer); if (st) s.dazu('steuer', st.length === 1 ? st[0] : '', true, st.length === 1 ? '' : 'Auf dem Papier stehen mehrere solche Nummern.');
@@ -101,19 +119,24 @@ var Belege = (function () {
   // ---------- Mietvertrag, Mietbescheinigung ----------
   function miete(zz, o) {
     var s = sammler(o), hin = [], weg = /kaution|sicherheit|je\s?(m²|m2|qm)|pro\s?(m²|m2|qm|quadrat)|\/\s?(m²|m2|qm)|erh[öo]h|bisher|alte?\s+(miete|grund)|vergleich|j[äa]hrlich|im jahr|p\.\s?a\.|abrechnung|nachzahlung|guthaben|mahn|r[üu]ckstand/i;
-    var k = suche(zz, /(grund-?|(netto-?\s?)?kalt-?|nettokalt-?)miete/i, new RegExp(weg.source + '|brutto-?\\s?kalt|warm-?miete', 'i'));
+    // Schreiben zur Mieterhöhung: „derzeitige“ und „aktuelle“ Miete ist dort die alte, und die neue gilt oft erst später
+    var kopf = zz.slice(0, 12).join('\n'), neu = /mieterh[öo]hung|erh[öo]hung der (grund|kalt|netto)?-?miete|mietanpassung/i.test(kopf) && !/mietvertrag|bescheinigung/i.test(kopf); if (neu) weg = new RegExp(weg.source.replace('erh[öo]h|', 'erh[öo]hung|') + '|derzeit|aktuell|zurzeit|zur zeit|gegenw[äa]rtig', 'i');
+    // „Kaltmiete und Nebenkosten 750,00“: ein Betrag für beides; „Kaltmiete ohne Nebenkosten“ ist die Kaltmiete
+    var kaltNk = /^(?!.*ohne\s+(die\s+)?(neben|betriebs|heiz))(?=.*(grund|kalt)-?\s?miete)(?=.*(neben|betriebs)-?\s?kosten).*/i, eins = function (z) { return kaltNk.test(z) && betraege(z).length < 2; }, kaltMit = suche(zz.filter(function (z) { return eins(z) || NUR_BETRAG.test(z); }), kaltNk, weg), teile = zz.map(function (z) { return eins(z) ? '–' : z; });
+    var k = suche(teile, /(grund-?|(netto-?\s?)?kalt-?|nettokalt-?)miete/i, new RegExp(weg.source + '|brutto-?\\s?kalt|warm-?miete', 'i'));
     // Heizung und Nebenkosten in einer Zeile = ein Betrag für beides; „Nebenkosten ohne Heizung“ sind reine Nebenkosten
     var beides = '^(?!.*ohne\\s+(die\\s+)?heiz)(?=.*(neben|betriebs))(?=.*heiz).*', zusammen = suche(zz, new RegExp(beides, 'i'), weg);
-    var n = suche(zz, /(neben|betriebs)-?kosten/i, new RegExp(weg.source + '|' + beides, 'i')), h = suche(zz, /heiz(ung|kosten)/i, new RegExp(weg.source + '|neben|betriebs', 'i'));
+    var n = suche(teile, /(neben|betriebs)-?\s?kosten/i, new RegExp(weg.source + '|ohne\\s+(die\\s+)?(neben|betriebs)|' + beides, 'i')), h = suche(zz, /heiz(ung|kosten)/i, new RegExp(weg.source + '|neben|betriebs', 'i'));
     var g = suche(zz, /(gesamt-?\s?miete|warm-?\s?miete|miete\s+(gesamt|insgesamt|warm)|monatlich\s+(zu\s+zahlen|insgesamt)|gesamt(betrag|zahlung)?\b|insgesamt)/i, weg);
     if (/brutto-?\s?kalt-?miete/i.test(zz.join('\n')) && !k) { k = { grund: 'Auf dem Papier steht nur die Bruttokaltmiete. Darin stecken schon Nebenkosten.' }; }
     if (zusammen) { var z2 = 'Nebenkosten und Heizung stehen in einem Betrag' + (zusammen.cent ? ' (' + alsBetrag(zusammen.cent) + ' €)' : '') + '. Frag beim Vermieter nach, wie viel davon Heizung ist.'; if (!n || !n.cent) n = { grund: z2 }; if (!h || !h.cent) h = { grund: z2 }; }
+    if (kaltMit) { var z3 = 'Kaltmiete und Nebenkosten stehen in einem Betrag' + (kaltMit.cent ? ' (' + alsBetrag(kaltMit.cent) + ' €)' : '') + '. Trage beide einzeln ein.'; if (!k || !k.cent) k = { grund: z3 }; if (!n || !n.cent) n = { grund: z3 }; }
     var extra = zz.reduce(function (x, z) { if (!/garage|stellplatz|k[üu]che|m[öo]bel|zuschlag|kabel|strom/i.test(z) || weg.test(z)) return x; var l = betraege(z); if (l.length === 1 && l[0].cent) { hin.push('Extra auf dem Papier: ' + z.slice(0, 70) + '. Das gehört nicht zur Miete und wird extra gefragt.'); return x + l[0].cent; } return x; }, 0);
     // Probe: Teile zusammen = Gesamtmiete. Stimmt sie nicht, ist keiner der Beträge sicher
-    var teile = [k, n, h, zusammen].reduce(function (x, y) { return x + (y && y.cent || 0); }, 0), auf = !!(k && k.cent && g && g.cent && (teile === g.cent || teile + extra === g.cent)), falsch = !!(k && k.cent && g && g.cent && !auf);
+    var teile = [k, n, h, zusammen].reduce(function (x, y) { return x + (y && y.cent || 0); }, 0), auf = !!(k && k.cent && g && g.cent && (teile === g.cent || teile + extra === g.cent)), falsch = !!(k && k.cent && g && g.cent && !auf), spaeter = neu ? 'Das ist ein Schreiben zur Mieterhöhung. Prüfe, ab wann die neue Miete gilt.' : '';
     if (falsch) hin.push('Die einzelnen Beträge ergeben zusammen nicht die Gesamtmiete auf dem Papier (' + alsBetrag(g.cent) + ' €). Vergleiche jeden Betrag.');
-    [['grundmiete', k], ['nebenkosten', n], ['heizkosten', h]].forEach(function (x) { if (x[1]) s.dazu(x[0], x[1].cent ? alsBetrag(x[1].cent) : '', auf, x[1].grund || (auf ? '' : falsch ? 'Die Summe geht nicht auf.' : 'Zur Probe fehlt die Gesamtmiete. Vergleiche den Betrag mit dem Papier.')); });
-    if (g && g.cent) s.dazu('gesamtmiete', alsBetrag(g.cent), auf);
+    [['grundmiete', k], ['nebenkosten', n], ['heizkosten', h]].forEach(function (x) { if (x[1]) s.dazu(x[0], x[1].cent ? alsBetrag(x[1].cent) : '', auf && !neu, x[1].grund || spaeter || (auf ? '' : falsch ? 'Die Summe geht nicht auf.' : 'Zur Probe fehlt die Gesamtmiete. Vergleiche den Betrag mit dem Papier.')); });
+    if (g && g.cent) s.dazu('gesamtmiete', alsBetrag(g.cent), auf && !neu);
     if (/warm-?\s?wasser/i.test(zz.filter(function (z) { return /heiz/i.test(z); }).join('\n'))) hin.push('Im Betrag für die Heizung ist wahrscheinlich auch das warme Wasser.');
     var fl = [], flFest = []; zz.forEach(function (z) { if (/garten|keller|nutzfl|grundst|garage|balkon|terrasse|(€|eur)\s?(\/|je|pro)/i.test(z)) return; var re = /(\d{1,3}(?:[,.]\d{1,2})?)\s?(m²|m2|qm|quadratmeter)/gi, m; while ((m = re.exec(z))) { if (/[\d.,]/.test(z.charAt(m.index - 1))) continue; var v = m[1].replace('.', ',').replace(/,0+$/, '').replace(/(,\d)0$/, '$1').replace(/^0+/, ''); if (parseFloat(v.replace(',', '.')) < 8) continue; if (fl.indexOf(v) < 0) fl.push(v); if (/wohnfl|gr[öo](ß|ss)e|gesamtfl/i.test(z) && flFest.indexOf(v) < 0) flFest.push(v); } });
     var f2 = flFest.length ? flFest : fl; if (f2.length) s.dazu('flaeche', f2.length === 1 ? f2[0] : '', !!flFest.length, f2.length > 1 ? 'Auf dem Papier stehen verschiedene Größen.' : flFest.length ? '' : 'Es ist nicht klar, ob das die ganze Wohnung ist.');
@@ -169,7 +192,8 @@ var Belege = (function () {
     return { art: art, werte: r.werte, hinweise: r.hinweise, leer: !r.werte.some(function (w) { return w.wert; }), mrz: r.mrz || null, gebRv: r.gebRv || '', plz: art === 'miete' ? (String(text).match(/(^|[^\d])\d{5}(?=\s+[A-ZÄÖÜ][a-zäöü])/gm) || []).map(function (x) { return x.replace(/\D/g, ''); }) : [] };
   }
 
-  // Zu wem gehört das Papier? personen der Akte, gewählt: i. → { passt: true } | { andere: Nummer } | { fremd: true } | { offen: true }
+  // Zu wem gehört das Papier? personen der Akte, gewählt: i. → { passt: true } | { andere: Nummer } | { fremd: true } | { offen: true, ohneName: true, wenn der eigene Name bekannt ist, aber nicht dasteht }
+  // Mietvertrag: Es zählt die Wohnung, nicht der Name; steht er auf jemandem aus dem Haushalt, passt er
   // Vorname und Nachname müssen beide dastehen; gleiche Namen (Vater und Sohn) sind offen
   function glatt(t) { return String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
   function wem(erg, text, personen, i) {
@@ -178,8 +202,10 @@ var Belege = (function () {
     var da = personen.map(function (p) { var v = glatt(p.vor).split(' ')[0], n = glatt(p.nach); return !!v && !!n && t.indexOf(' ' + v + ' ') >= 0 && t.indexOf(' ' + n + ' ') >= 0; });
     // Geburtstag in der Rentenversicherungsnummer: schlägt den Namen (Vater und Sohn heißen gleich)
     if (erg.gebRv) { var nach = personen.map(function (p) { return !!g(p) && g(p) === erg.gebRv; }), wn = nach.indexOf(true); if (nach[i] && (da[i] || !da.some(Boolean))) return { passt: true }; if (wn >= 0 && !nach[i]) return { andere: wn }; if (g(personen[i]) && !nach[i]) return { fremd: true }; }
-    if (da[i]) return da.filter(Boolean).length > 1 && erg.art !== 'miete' ? { offen: true } : { passt: true }; var a = da.indexOf(true); if (a >= 0) return { andere: a };
-    return erg.mrz && txt(personen[i].vor) && txt(personen[i].nach) ? { fremd: true } : { offen: true };
+    if (da[i]) return da.filter(Boolean).length > 1 && erg.art !== 'miete' ? { offen: true } : { passt: true }; var a = da.indexOf(true); if (a >= 0) return erg.art === 'miete' ? { passt: true } : { andere: a };
+    if (!txt(personen[i].vor) || !txt(personen[i].nach) || erg.art === 'miete') return { offen: true };
+    // Anschrift einer anderen Person („Frau Erika Fremd“ als eigene Zeile): sicher nicht das eigene Papier
+    return erg.mrz || (erg.art === 'lohn' && /^\s*(herrn?|frau)\s+[A-ZÄÖÜ][\wäöüß-]+(\s+[A-ZÄÖÜ][\wäöüß-]+)+\s*$/im.test(text)) ? { fremd: true } : { offen: true, ohneName: true };
   }
   return { lesen: lesen, wem: wem, kvnr: kvnr, betraege: betraege, glatt: glatt, NAME: NAME };
 })();

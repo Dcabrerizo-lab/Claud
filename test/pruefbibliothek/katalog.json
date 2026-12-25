@@ -7233,6 +7233,83 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-zweite-arbeit",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Papier ersetzt still eine andere Angabe derselben Art“: Lohnabrechnung einer zweiten Firma → drei gleich starke Knöpfe (statt des alten, beides, so lassen), bei mehreren Löhnen Frage welcher, abweichender Arbeitgeber genannt; Übersicht = Akte; andere Löhne, Einnahmen und die Anschrift der ersten Arbeit bleiben; Gegenproben gleicher Lohn, gleiche Firma, kein Lohn",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-zweite"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-einmalzahlung",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „einmalige Zahlung steckt im Monatslohn“: elf weitere Bezeichnungen (Zuwendung, Einmalbezug, Sonstige Bezüge, JSZ, Jahresleistung …), Betrag in der Folgezeile, Wort ohne lesbaren Betrag → nur unsicher; Teilmonat, Wochenlohn, Jahreswerte → unsicher mit Grund; Gegenproben 0,00, Abzug, kumuliert, SV-Tage 30, Wochenstunden",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-lohn"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-pauschal",
+   "bereich": "Bedienung",
+   "pruefung": "„Ein Betrag für alles“ und Papier mit einzelnen Beträgen: einmal vorab gefragt, umgestellt erst beim Übernehmen und nur, wenn ein einzelner Betrag gilt; Übersicht stimmt in jedem Weg (bleibt, einzeln, teilweise, alle weggelassen, ändern hin und zurück) mit der Akte überein",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-pauschal"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-fremdes-papier",
+   "bereich": "Bedienung",
+   "pruefung": "Papier mit anderem Namen wird auch bei nur einer Person im Haushalt gemeldet; Mietvertrag auf den Partner ohne Sperrfrage; „Kaltmiete und Nebenkosten“ in einem Betrag bleibt leer; Mieterhöhung: derzeitige, aktuelle, zurzeit gezahlte Miete ist die alte, neue Miete nur unsicher",
+   "herkunft": "Opus-Prüfung 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-person",
+    "test/test-belege.js#beleg-miete"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-miete",
    "bereich": "Bedienung",
    "pruefung": "Mietvertrag vom Foto: Kaltmiete, Nebenkosten, Heizung mit Probe gegen die Gesamtmiete; Kaution, Preis je m², alte Miete, Abrechnung und Heizung in den Nebenkosten nie verwechselt",
@@ -7276,7 +7353,7 @@
   {
    "id": "be-uebernehmen",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Vom Papier übernehmen in der App: jeder Wert bestätigt, andere Angabe nie still ersetzt, Vorgangswechsel und Zurück beim Lesen ohne Folgen, vom Papier bleibt nichts gespeichert, Nummern nie in der Haushaltsakte, Unterlagenliste nur mit Haken",
+   "pruefung": "Vom Papier übernehmen in der App: jeder Wert bestätigt, andere Angabe nie still ersetzt, Vorgangswechsel und Zurück beim Lesen ohne Folgen, vom Papier bleibt nichts gespeichert, Nummern nie in der Haushaltsakte, Unterlagenliste nur mit Haken; zweite Firma im Jobcenter-Antrag; während der Bestätigung „Noch nicht übernommen“ statt „Alles ist gespeichert“; am PC Knöpfe gleich breit, ein linker Rand",
    "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
    "art": "automatisch",
    "risiko": "hoch",
