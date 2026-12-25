@@ -99,9 +99,10 @@ const entw = (t) => { try { return decodeURIComponent(t); } catch (e) { return t
 const pfad = (u) => entw(entw(new URL(u).pathname)).toLowerCase();
 // Selbe Datei? Rechnername und Zusätze nach dem Fragezeichen zählen nicht (www., Zeitstempel); manche Seiten verlinken mit kürzerem Pfad
 function gleicheDatei(a, b) { let x, y; try { x = pfad(a); y = pfad(b); } catch (e) { return false; } return x === y || (Math.min(x.length, y.length) > 12 && (x.endsWith(y) || y.endsWith(x))); }
+// Auch eigene Bausteine wie <muse-link href> (Sachsen-Anhalt, 25.12.2026)
 function links(html, basis) {
-  const aus = [], re = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi, zeichen = (t) => t.replace(/&amp;/g, '&').replace(/&#x2F;/gi, '/'); let m;
-  while ((m = re.exec(html))) { let u; try { u = new URL(zeichen(m[1] || m[2] || ''), basis); } catch (e) { continue; } if (/^https?:$/.test(u.protocol)) aus.push({ url: u.href, text: zeichen(m[3].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 120) }); }
+  const aus = [], re = /<(a|[a-z]+-[a-z-]*link)\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/\1>/gi, zeichen = (t) => t.replace(/&amp;/g, '&').replace(/&#x2F;/gi, '/').replace(/&nbsp;/g, ' '); let m;
+  while ((m = re.exec(html))) { let u; try { u = new URL(zeichen(m[2] || m[3] || ''), basis); } catch (e) { continue; } if (/^https?:$/.test(u.protocol)) aus.push({ url: u.href, text: zeichen(m[4].replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim().slice(0, 120) }); }
   return aus;
 }
 const istDatei = (u) => { const p = pfad(u); return /\.pdf$|\/download\/|\/eject\/pdf|\/get\/params/.test(p) || /__blob=publicationfile/i.test(u); };

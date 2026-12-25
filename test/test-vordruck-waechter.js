@@ -25,6 +25,7 @@ ck('andere Nummer oder anderer Name ist eine andere Datei', !V.gleicheDatei('htt
 const html = '<a class="x" href="/f/antrag-2027.pdf?ts=3&amp;v=1"><span>Antrag</span> 2027</a> <a href=\'/f/flyer.pdf\'>Flyer</a> <a href="/seite/antrag">Antrag online</a> <a href="mailto:a@b.de">Mail</a>', li = V.links(html, 'https://amt.de/seite');
 ck('Links lesen und passende Dateien wählen', li.length === 3 && li[0].url === 'https://amt.de/f/antrag-2027.pdf?ts=3&v=1' && V.passendeLinks(li, 'antrag').length === 1, li);
 
+ck('Link als eigener Baustein der Seite (muse-link)', V.links('<muse-link-list><muse-link href="/api/media/251001.pdf?collection=document" title="x"><b></b> Wohngeldantrag</muse-link></muse-link-list>', 'https://amt.de/').map((x) => x.url + x.text).join() === 'https://amt.de/api/media/251001.pdf?collection=documentWohngeldantrag');
 const pdf = Buffer.from('%PDF-1.7'), ok = { status: 200, typ: 'application/pdf', bytes: pdf };
 ck('Abruf: gut, tot, nicht prüfbar', V.lage(ok, 'pdf') === null && V.lage({ status: 404 }, 'pdf').tot && V.lage({ status: 403 }, 'pdf').nicht && V.lage({ status: 503 }, 'pdf').nicht && V.lage({ fehler: 'Zeitlimit' }, 'pdf').nicht && V.lage({ fehler: 'ENOTFOUND' }, 'pdf').tot);
 ck('Webseite statt PDF: tot, Sperrseite: nicht prüfbar', V.lage({ status: 200, typ: 'text/html', bytes: Buffer.from('<h1>Neu</h1>') }, 'pdf').tot && V.lage({ status: 200, typ: 'text/html', bytes: Buffer.from('Access Denied') }, 'pdf').nicht);
