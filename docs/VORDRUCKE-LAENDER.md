@@ -40,7 +40,7 @@ Fallen in den Dateien:
 - RP: Auswahllisten sind mit „nicht eheliche Lebensgemeinschaft“ und „Nichterwerbstätigkeit“ vorbelegt und bei allen Personen dasselbe Feld → werden geleert, von Hand.
 - BE: In Teil 3 der Einkommenserklärung steht „Nein“ links von „Ja“. BE BauWohn 502 hat Kästchen mit Tippfehler im Namen (`Kontrollkästche99`, `Kontrollkästche100`).
 - Lange Namen: feste Schriftgrößen (BE 12, BY 10) lassen sich beim Speichern nicht ändern. BE trennt am Bindestrich; passt es nicht, bleibt die ganze Zeile leer und steht in `vonHand()`.
-- Zeichen wie „ı“ oder „ş“ kennt die Schrift der Dateien nicht; dann zeichnet das Anzeigeprogramm. In schmalen Feldern wird deshalb strenger geprüft.
+- Zeichen wie „ı“ oder „ş“ zeichnet `src/schriftzug.js` als Umrisse (repariertes pdf.js nötig); ohne Zeichner bleibt die Zeile leer und wird gemeldet. „ı“, „Ł“, „ł“ hielt pdf.js für bekannt und ließ sie über den Feldrand laufen (behoben in `scripts/pdfjs-xfa.js`).
 - BW: „monatl. Betrag“, „Name“, „Begründung …“ und „Art und Wert des Vermögens …“ kommen mehrfach vor.
 
 Test am Original: `WBS_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-wbs-antrag.js`. Noch nicht in der App: Oberfläche, Texte, Paket.

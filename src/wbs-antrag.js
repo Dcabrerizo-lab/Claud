@@ -247,14 +247,9 @@ var WbsAntrag = (function () {
       v.split(/\s/).forEach(function (s) { var y = breite(s) * g; if (x && x + 0.33 * g + y > b) { z++; x = y; } else x += (x ? 0.33 * g : 0) + y; }); if ((vorn + z) * g <= h) return new Array(vorn + 1).join('\n') + v; }
     return v;
   }
-  // Zeichen, die die Schrift im PDF nicht kennt („ı“, „ş“, Arabisch): Dann zeichnet das Anzeigeprogramm, und manche rechnen diese Zeichen mit Breite 0 und schneiden ab. Leerzeichen am Ende gleichen das aus
-  var FREMD = /[^\x20-\x7e\u00a0-\u00ff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g;
-  function polster(l, r) { return l.map(function (e) { var w = e.wert == null || !r.fassung ? null : r.felder.filter(function (y) { return y.name === r.fassung.felder[e.k]; })[0], n = (String(e.wert).match(FREMD) || []).length; return w && n && !w.mehr && !w.groesse && !/ $/.test(e.wert) ? { k: e.k, wert: e.wert + new Array(2 * n + 1).join(' '), oder: e.oder } : e; }); }
-  // Einzelne Programme verkleinern dabei gar nicht: Was mit 11 Punkt nicht passt, gilt mit solchen Zeichen als zu lang (gesehen bei Rheinland-Pfalz, „Kaya-Yıldırım“)
-  function eng(l, r) { return l.filter(function (e) { var w = e.wert == null || !r.fassung || !String(e.wert).match(FREMD) ? null : r.felder.filter(function (y) { return y.name === r.fassung.felder[e.k]; })[0]; return !!w && !w.mehr && !w.groesse && breite(txt(e.wert)) * 11 > w.breite - 4; }).map(function (e) { return e.k; }); }
   function huelle(P, fassung) {
     if (!fassung) return P; var vor = {}, weg = [], feld = {}; (fassung.vor || []).forEach(function (x) { vor[x[0]] = x[1]; });
-    return { getDocument: function (o) { return { promise: P.getDocument(o).promise.then(function (doc) { return { numPages: doc.numPages, annotationStorage: { setValue: function (id, v) { var w = feld[id]; doc.annotationStorage.setValue(id, w && w.multiLine && !(w.defaultAppearanceData || {}).fontSize && v.value ? { value: v.value, formattedValue: bild(w, v.value) } : v); } },
+    return { soloXfa: P.soloXfa, getDocument: function (o) { return { promise: P.getDocument(o).promise.then(function (doc) { return { numPages: doc.numPages, annotationStorage: { setValue: function (id, v) { var w = feld[id]; doc.annotationStorage.setValue(id, w && !v.soloPfad && w.multiLine && !(w.defaultAppearanceData || {}).fontSize && v.value ? { value: v.value, formattedValue: bild(w, v.value) } : v); } },
       getPage: function (n) { return doc.getPage(n).then(function (pg) { return { getAnnotations: function () { return pg.getAnnotations().then(function (l) { return l.map(function (w) { if (w.subtype !== 'Widget') return w; feld[w.id] = w; if ((fassung.leeren || []).indexOf(w.fieldName) >= 0 && weg.indexOf(w.id) < 0) weg.push(w.id); if (vor[w.fieldName] === undefined || txt(w.fieldValue) !== vor[w.fieldName]) return w; var k = {}; Object.keys(w).forEach(function (y) { k[y] = w[y]; }); k.fieldValue = ''; return k; }); }); } }; }); },
       saveDocument: function () { weg.forEach(function (id) { doc.annotationStorage.setValue(id, { value: '' }); }); return doc.saveDocument(); } }; }) }; } };
   }
@@ -262,6 +257,7 @@ var WbsAntrag = (function () {
   // Passt in der Einkommenserklärung (504, III b) der Name nicht, bleibt das ganze Blatt leer: Ein Blatt ohne Namen gehört zu niemandem
   function gruppe(art, k) { var m = /^([phe]\d)[a-z]/.exec(k) || /^(b[0-3])(name|gdb|datum|sb|pf|pg)/.exec(k) || /^(grund|bedarf|raum|dringend)\d$/.exec(k); return m ? m[1] : art === 'BE_EK' && /^[ajmb]\d+$/.test(k) ? 'einnahmen' : ''; }
   // Feste Schriftgrößen im PDF kann pdf.js beim Speichern nicht ändern (Größe 0 verkleinert es selbst). Deshalb erst die andere Schreibweise (oder), dann leer lassen
+  // zeichner: src/schriftzug.js (Buchstaben wie „ı“ und „Ş“ als Umrisse, braucht repariertes pdf.js); ohne ihn steht der Schlüssel in zuLang
   function fuellen(P, bytes, liste, zeichner) {
     var weg = [], blatt = /^(BE_EK|BY_3B)$/.test(liste.art);
     var raus = function (l, zu) { var g = zu.map(function (k) { return gruppe(liste.art, k); }).filter(Boolean), ganz = blatt && zu.indexOf('name') >= 0; return l.filter(function (e) { if (!ganz && zu.indexOf(e.k) < 0 && g.indexOf(gruppe(liste.art, e.k)) < 0) return true; weg.push(e.k); return false; }); };
@@ -273,7 +269,7 @@ var WbsAntrag = (function () {
         return lauf(raus(l, Object.keys(sicht)));
       });
     }, fassung = null;
-    return W().lesen(P, bytes, F().FASSUNGEN).then(function (r) { fassung = r.fassung; return lauf(raus(polster(liste, r), eng(liste, r))); }).then(function (y) { y.behoerde = fassung.behoerde || ''; return y; }, // behoerde: Datei gehört zu dieser Stelle, bei anderen nicht verwenden
+    return W().lesen(P, bytes, F().FASSUNGEN).then(function (r) { fassung = r.fassung; return lauf(liste.slice()); }).then(function (y) { y.behoerde = fassung.behoerde || ''; return y; }, // behoerde: Datei gehört zu dieser Stelle, bei anderen nicht verwenden
       function (x) { if (x && x.code === 'fassung') x.datenblatt = true; throw x; }); // unbekannte Datei: Datenblatt anbieten
   }
   return { LAENDER: LAENDER, HAUS: HAUS, KREISE: KREISE, PERSON: PERSON, ARTEN: ARTEN, WECHSELND: WECHSELND, bestaetige: bestaetige, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, fuellen: fuellen };
