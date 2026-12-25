@@ -1551,6 +1551,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Vergleichstag je Leistung; rückdatierte Abgabe nur nach ausdrücklichem „Ja, dieselben Angaben“ (E4) | ✓ | `aend-damals` |
 | Brief: „neue Anschrift steht oben“ nur, wenn der Kopf sie trägt, sonst Lücke; nichts über Pflege oder Gesundheit (E5) | ✓ | `aend-brief-anschrift` |
 | „Nicht bewilligt“ steht nur nach ausdrücklichem „Nein“ da; Folgeantrag ohne früheren Stand läuft sichtbar weiter, beim Bescheid wird gefragt; „Ab jetzt vergleichen“ (Prüfung 92f12314, F1; alle erreichbaren Zustände) | ✓ | `aend-zustaende` |
+| Ende der Bewilligung, Art je Leistung: neuer Antrag, BAföG (100 Tage vorher), endet ohne Folgeantrag, Sozialamt prüft weiter, nachsehen, Rente auf Zeit; Unterhaltsvorschuss ohne Enddatum | ✓ | `aend-ende` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
 | Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
 | „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |

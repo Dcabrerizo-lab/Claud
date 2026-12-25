@@ -4801,7 +4801,8 @@
     "github"
    ],
    "turnus": "jede Änderung"
-  },  {
+  },
+  {
    "id": "bw-arbeitsplatz",
    "bereich": "Bedienung",
    "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
@@ -4820,7 +4821,6 @@
    ],
    "turnus": "jede Änderung"
   },
-
   {
    "id": "af-fragen-schleife",
    "bereich": "Bedienung",
@@ -7928,6 +7928,26 @@
    "risiko": "hoch",
    "test": [
     "test/test-aenderung-app-browser.js#aend-bis"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-ende",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Ende der Bewilligung: je Leistung die richtige Art (neuer Antrag, BAföG 100 Tage vorher, endet ohne Folgeantrag, Sozialamt prüft weiter, nachsehen, Rente auf Zeit); nie „neuer Antrag“, wo es keinen gibt; Unterhaltsvorschuss ohne Enddatum",
+   "herkunft": "Amtliche Prüfung 25.12.2026 (WoGG § 25, BKGG § 6a, SGB II § 41, SGB III § 69, BAföG § 50, SGB VI § 102 u. a.)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-ende",
+    "test/test-aenderung-app-browser.js#aend-ende"
    ],
    "fassungen": [
     "start"

@@ -23,7 +23,14 @@ var Aenderung = (function () {
   var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : require('./gleich.js'); };
   var STAND = ['vorbereitet', 'abgeschickt', 'bewilligt', 'abgelehnt'];
   var MIN_EUR = 20; // Produktentscheidung: kleinster gemeldeter Unterschied der Mitte im Monat
-  var VORLAUF = 60; // Produktentscheidung: so viele Tage vor dem Ende der Bewilligung kommt der Hinweis
+  // Ende der Bewilligung: je Leistung die Art, was dann zu tun ist (amtlich geprüft 25.12.2026). Vorlauf in Tagen: Produktentscheidung 60, BAföG 100.
+  //   antrag: neuer Antrag nötig – § 25 WoGG; § 6a Abs. 7 BKGG (6 Monate); § 41 Abs. 3 SGB II; § 69 SGB III; § 4 RBeitrStV; § 62 SGB V; § 27 Abs. 2 WoFG (1 Jahr)
+  //   bafoeg: § 50 Abs. 4 BAföG (im Wesentlichen vollständig zwei Kalendermonate vorher).  endet: Dauer steht fest, kein Folgeantrag.  gsa: Das Sozialamt prüft meist von selbst weiter
+  //   nachsehen: nicht immer befristet (Ausweis: § 152 Abs. 5 SGB IX).  rente: Erwerbsminderungsrente meist auf Zeit (§ 102 Abs. 2 SGB VI)
+  //   uvg steht bewusst nicht hier: Der Bescheid nennt keine feste Dauer
+  var VORLAUF = 60, ENDE = {};
+  [['antrag', ['wohngeld', 'kiz', 'ggeld', 'bab', 'rundfunk', 'zuzahl', 'wbs']], ['bafoeg', ['bafoeg'], 100], ['endet', ['alg1', 'elterngeld', 'krankengeld']], ['gsa', ['gsa']], ['nachsehen', ['hlu', 'asylblg', 'but', 'pflege', 'ausweis']], ['rente', ['emrente']]]
+    .forEach(function (x) { x[1].forEach(function (id) { ENDE[id] = { art: x[0], vorlauf: x[2] || VORLAUF }; }); });
   var RAND = 2; // Prozentpunkte um eine gesetzliche Schwelle: SoLo kennt Miete und Einkommen nur ungefähr, dann „knapp“ statt ja/nein
 
   var G = {
@@ -275,7 +282,7 @@ var Aenderung = (function () {
     // Abgelehnt: verlieren kann man nichts, „könnte höher sein“ heißt hier ein neuer Versuch
     if (stand === 'abgelehnt') r = r.r === 'mehr' || r.r === 'neu' ? { r: 'neu', weg: r.weg } : { r: 'gleich' };
     var endet = stand === 'bewilligt' && m.bis ? zahlTag(m.bis) - zahlTag(tag) : null;
-    if (endet != null && endet <= VORLAUF) { zeit.push({ key: endet < 0 ? 'aend.zeit.abgelaufen' : 'aend.zeit.endet', bis: m.bis }); hinweise.push('aend.h.weiterAntrag'); }
+    if (endet != null && ENDE[id] && endet <= ENDE[id].vorlauf) { zeit.push({ key: endet < 0 ? 'aend.zeit.abgelaufen' : 'aend.zeit.endet', bis: m.bis }); hinweise.push('aend.ende.' + ENDE[id].art + (endet < 0 ? 'Vorbei' : '')); }
     var kindWeniger = damals.h.children - jetzt.h.children, nur25 = kindWeniger > 0 && kindWeniger <= wurde(25);
     // Geändert heißt: der Mensch hat etwas anderes angegeben, oder ein Kind wurde 18 oder 25. Reines Älterwerden dazwischen und eine neue Mietenstufe des Orts kennt das Amt selbst.
     var geaendert = !!(wurde(18) || wurde(25)) || kinderAnders || (kinderFraglich && opt.dieselbenKinder !== true) || aend.some(function (x) { return !(x.key === 'aend.f.kindAlter' && (damalsPasst || opt.dieselbenKinder === true)) && !(x.key === 'aend.f.mietstufe' && !leer(m.f.plz) && !leer(al.a.plz)); });
@@ -368,13 +375,22 @@ var Aenderung = (function () {
     'aend.zeit.rentenalter': 'Das Rentenalter ist erreicht', 'aend.zeit.neueWerte': 'Seit {jahr} gelten neue Beträge', 'aend.zeit.rechenstand': 'SoLo rechnet inzwischen anders', 'aend.zeit.endet': 'Die Bewilligung endet am {bis}', 'aend.zeit.abgelaufen': 'Die Bewilligung ist am {bis} abgelaufen',
     'aend.h.kind18': 'Ab 18 gibt es Kindergeld nur noch unter Bedingungen, zum Beispiel in Schule oder Ausbildung.', 'aend.h.kind25': 'Wohnt dein Kind weiter bei dir, zählt es beim Wohnen meist weiter mit.', 'aend.h.alterPruefen': 'Sind deine Kinder in einer neuen Altersgruppe? Bitte prüfe die Angaben.',
     'aend.h.angabeFehlt': 'Es fehlt eine Angabe. Ohne sie kann SoLo nicht vergleichen.', 'aend.h.wegUnklar': 'Welcher Weg jetzt besser passt, ist offen. Lass dich beraten.', 'aend.h.umzug': 'Du bist umgezogen. Sag es allen Stellen, von denen du Geld bekommst.', 'aend.h.umgezogenAndere': 'Bist du umgezogen? Dann sag es der Stelle sofort.', 'aend.h.dieselbenKinder': 'Leben noch dieselben Kinder bei dir?', 'aend.h.nichtBerechenbar': 'SoLo kann den Unterschied nicht berechnen. Melde die Änderung sofort.', 'aend.h.umgezogen': 'Bist du umgezogen? Dann brauchst du einen neuen Antrag auf Wohngeld.',
-    'aend.h.weiterAntrag': 'Stelle rechtzeitig einen neuen Antrag, damit keine Lücke entsteht.', 'aend.h.meldenTrotzdem': 'SoLo sieht keinen großen Unterschied beim Geld. Melden musst du die Änderung vielleicht trotzdem.',
+    // Enddatum bekannt (ende), schon vorbei (…Vorbei) und unbekannt (ohneEnde)
+    'aend.ende.antragVorbei': 'Stell jetzt einen neuen Antrag, wenn du noch keinen gestellt hast.', 'aend.ende.bafoegVorbei': 'Stell jetzt einen neuen Antrag, wenn du noch keinen gestellt hast.', 'aend.ende.endetVorbei': 'Prüfe im Check, was dir jetzt zustehen könnte.',
+    'aend.ende.gsaVorbei': 'Frag bei der Stelle nach, wie es weitergeht.', 'aend.ende.nachsehenVorbei': 'Frag bei der Stelle nach, wie es weitergeht.', 'aend.ende.renteVorbei': 'Beantrage jetzt, dass die Rente weitergezahlt wird, wenn du es noch nicht getan hast.',
+    'aend.ende.antrag': 'Stelle rechtzeitig einen neuen Antrag, damit keine Lücke entsteht.', 'aend.ohneEnde.antrag': 'SoLo weiß nicht, wann deine Bewilligung endet. Sieh im Bescheid nach und stell den neuen Antrag rechtzeitig.',
+    'aend.ende.bafoeg': 'Stell den neuen Antrag möglichst vollständig mindestens 2 Monate, bevor die Bewilligung endet. Sonst kann eine Lücke entstehen.', 'aend.ohneEnde.bafoeg': 'Sieh im Bescheid nach, wann deine Bewilligung endet. Stell den neuen Antrag möglichst vollständig mindestens 2 Monate vorher. Sonst kann eine Lücke entstehen.',
+    'aend.ende.endet': 'Verlängern kannst du es meist nicht. Prüfe vorher im Check, was dir danach zustehen könnte.', 'aend.ohneEnde.endet': 'Sieh im Bescheid nach, wann das Geld endet. Verlängern kannst du es meist nicht. Prüfe vorher im Check, was dir danach zustehen könnte.',
+    'aend.ende.gsa': 'Meist prüft das Sozialamt dann von selbst weiter. Schickt es dir Formulare, schick sie schnell zurück. Hörst du nichts, frag nach.', 'aend.ohneEnde.gsa': 'Sieh im Bescheid nach, wann deine Bewilligung endet. Meist prüft das Sozialamt dann von selbst weiter. Schickt es dir Formulare, schick sie schnell zurück. Hörst du nichts, frag nach.',
+    'aend.ende.nachsehen': 'Frag vorher bei der Stelle, was du tun musst.', 'aend.ohneEnde.nachsehen': 'Sieh im Bescheid nach, ob ein Enddatum dabeisteht. Wenn ja, frag vorher bei der Stelle, was du tun musst.',
+    'aend.ende.rente': 'Beantrage rechtzeitig, dass die Rente weitergezahlt wird.', 'aend.ohneEnde.rente': 'Steht im Bescheid ein Enddatum? Dann beantrage rechtzeitig, dass die Rente weitergezahlt wird.',
+    'aend.h.meldenTrotzdem': 'SoLo sieht keinen großen Unterschied beim Geld. Melden musst du die Änderung vielleicht trotzdem.',
     'aend.t.antrag': 'Ein Antrag ist möglich. Bereite ihn vor.', 'aend.t.anpassen': 'Ändere die Angaben in deinem Antrag, bevor du ihn abschickst.', 'aend.t.erhoehung': 'Ein neuer Antrag auf mehr Geld ist möglich.', 'aend.t.melden': 'Teile die Änderung der Stelle sofort mit.',
     'aend.t.meldenVielleicht': 'Vielleicht musst du die Änderung melden. Melde sie im Zweifel lieber sofort.', 'aend.t.meldenDrei': 'Teile die Änderung der Stelle sofort mit, wenn es mindestens drei Monate so bleibt.', 'aend.t.meldenWechsel': 'Stellst du den anderen Antrag, sag es sofort der Wohngeldstelle.', 'aend.t.spaeter': 'Zählt voraussichtlich erst beim nächsten Antrag, wenn die Bewilligung endet.', 'aend.t.weg': 'Vielleicht passt jetzt eine andere Leistung besser. Beides zusammen geht nicht. Lass dich beraten.',
     'aend.t.fragen': 'Frag bei der Stelle nach, ob du die Änderung melden musst.'
   };
 
-  return { merken: merken, standAus: standAus, sauber: sauber, vergleiche: vergleiche, folge: folge, richtung: richtung, lage: lage, auszug: auszug, altern: altern, wohngeldSchwelle: wohngeldSchwelle, STAND: STAND, FELDER: FELDER, ALLE: ALLE, RECHT: RECHT, TEXTE: TEXTE, MIN_EUR: MIN_EUR };
+  return { merken: merken, standAus: standAus, sauber: sauber, vergleiche: vergleiche, folge: folge, richtung: richtung, lage: lage, auszug: auszug, altern: altern, wohngeldSchwelle: wohngeldSchwelle, STAND: STAND, FELDER: FELDER, ALLE: ALLE, RECHT: RECHT, TEXTE: TEXTE, ENDE: ENDE, MIN_EUR: MIN_EUR };
 })();
 if (typeof globalThis !== 'undefined') globalThis.Aenderung = Aenderung;
 if (typeof module !== 'undefined') module.exports = Aenderung;
