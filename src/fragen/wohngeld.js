@@ -1,6 +1,6 @@
 // Fragen zum Wohngeldantrag (src/wohngeld-antrag.js): Bundesmuster, Bayern (BY), Sachsen-Anhalt (ST). Form der Tabelle: gemeinsamer Fragen-Bildschirm src/antragsfragen.js, geprüft mit test/fragen-lauf.js.
 // Nur Texte und Speicherorte, kein Rechnen. Bedeutung je Frage aus den Vordrucken (gelesen am 25.12.2026, docs/VORDRUCKE-LAENDER.md).
-// Vereinbarungen: liste mit max: 1 = ein Satz zusammengehöriger Felder. keine: Beschriftung des Knopfs für die ausdrücklich leere Liste ([]). wenn(k) an einer Frage: nur dann unter „ändern“ anbieten.
+// Vereinbarungen: liste mit max: 1 = ein Satz zusammengehöriger Felder. keine: { text, ist, setz } = „Keine Einnahmen“ ausdrücklich. setz mit [] oder '' = Antwort leeren, nie „nein“. wenn(k) an einer Frage: nur dann unter „ändern“ anbieten.
 // buendel: Dasselbe Frage-Objekt steht bei mehreren Kürzeln und beantwortet alle auf einmal → nur einmal zeichnen. „Du“ = Person 1 der Akte.
 var FragenWohngeld = (function () {
   'use strict';
@@ -20,7 +20,7 @@ var FragenWohngeld = (function () {
     return { art: 'mehr', buendel: 'haushalt', text: text, hilfe: 'Kreuze alles an, was stimmt. Was du nicht ankreuzt, gilt als „nein“.',
       wahl: function (k) { return fuer(k).map(function (y) { return y.slice(0, 3); }).concat([['Keine', 'Nichts davon']]); },
       lies: function (k) { var l = fuer(k).map(function (y) { return y[0]; }), ja = l.filter(function (y) { return wg(k)[y] === 'ja'; }); return ja.length ? ja : l.every(function (y) { return wg(k)[y] === 'nein'; }) ? ['Keine'] : undefined; },
-      setz: function (k, v) { fuer(k).forEach(function (y) { wg(k)[y[0]] = v.indexOf(y[0]) >= 0 ? 'ja' : 'nein'; }); },
+      setz: function (k, v) { fuer(k).forEach(function (y) { if (v && v.length) wg(k)[y[0]] = v.indexOf(y[0]) >= 0 ? 'ja' : 'nein'; else delete wg(k)[y[0]]; }); },
       zufall: function (k, z) { var l = fuer(k).map(function (y) { return y[0]; }).filter(function () { return z() < 0.4; }); return l.length ? l : ['Keine']; } };
   }
   var AENDERT = [['nein', 'Nein, sie bleibt gleich'], ['weniger', 'Ja, sie wird niedriger'], ['mehr', 'Ja, sie wird höher']];
@@ -39,11 +39,11 @@ var FragenWohngeld = (function () {
     betrag: { art: 'betrag', text: 'Wie viel Euro sind es?', hilfe: 'Der Betrag vor allen Abzügen (brutto).' }, turnus: { art: 'wahl', text: 'Für welchen Zeitraum gilt der Betrag?', wahl: turnus }
   };
   var ein = function (p) { return Array.isArray(p.brutto) ? p.brutto.filter(function (x) { return txt(x.art) || txt(x.betrag); }) : []; };
-  var brutto = { art: 'liste', neu: 'Weitere Einnahme', max: 8, keine: 'Keine Einnahmen', felder: EINNAHME, text: du('Welche Einnahmen hast du?', 'Welche Einnahmen hat {n}?'),
+  var brutto = { art: 'liste', neu: 'Weitere Einnahme', max: 8, keine: { text: 'Keine Einnahmen', ist: function (k) { return k.p.bruttoKeine === true && !ein(k.p).length; }, setz: function (k, an) { if (an) { k.p.brutto = []; k.p.bruttoKeine = true; } else delete k.p.bruttoKeine; } }, felder: EINNAHME, text: du('Welche Einnahmen hast du?', 'Welche Einnahmen hat {n}?'),
     hilfe: function (k) { return streit(k) ? 'Hier steht „keine Einnahmen“, es sind aber auch Beträge eingetragen. Was stimmt?' : 'Trag alles ein, auch kleine Beträge, Minijobs und Hilfe von der Familie.'; },
     lies: function (k) { var l = ein(k.p); return l.length ? l.map(function (x) { var o = {}; if (txt(x.art)) o.art = kennt(x.art) ? x.art : 'anders'; if (o.art === 'anders') o.name = x.art; if (x.betrag !== undefined) o.betrag = x.betrag; if (x.turnus !== undefined) o.turnus = x.turnus; return o; }) : k.p.bruttoKeine === true ? [] : undefined; },
-    setz: function (k, l) { k.p.brutto = l.map(function (x) { return { art: x.art === 'anders' ? x.name : x.art, betrag: x.betrag, turnus: x.turnus }; }); k.p.bruttoKeine = !l.length; },
-    zufall: function (k, z) { var l = []; for (var n = z() < 0.3 ? 0 : z.zahl(1, 5); n; n--) { var o = { art: z.aus(ARTEN)[0] }; if (o.art === 'anders') o.name = 'Trinkgeld'; o.betrag = z.zahl(5, 2500) + cent2(z.zahl(0, 99)); o.turnus = z.aus(turnus(Object.assign({}, k, { eintrag: {} })))[0]; l.push(o); } return l; } };
+    setz: function (k, l) { k.p.brutto = l.map(function (x) { return { art: x.art === 'anders' ? x.name : x.art, betrag: x.betrag, turnus: x.turnus }; }); if (l.length) k.p.bruttoKeine = false; },
+    zufall: function (k, z) { var l = []; for (var n = z() < 0.3 ? 0 : z.zahl(1, 5); n; n--) { var o = { art: z.aus(ARTEN)[0] }; if (o.art === 'anders') o.name = 'Trinkgeld'; o.betrag = z.zahl(5, 2500) + cent2(z.zahl(0, 99)); o.turnus = z.aus(turnus(Object.assign({}, k, { eintrag: {} })))[0]; l.push(o); } if (!l.length) brutto.keine.setz(k, true); return l; } };
 
   // ---------- Was in der Miete steckt: fünf Fragen des Vordrucks auf einer Seite ----------
   var TEILE = [['heizung', 'Heizung'], ['warmwasser', 'Warmes Wasser'], ['strom', 'Strom oder Gas im Haushalt', 'Nur, wenn du es an den Vermieter zahlst'], ['garage', 'Garage oder Stellplatz'], ['service', 'Servicepauschale', 'Zum Beispiel für einen Notruf oder die Vermittlung von Pflege']];
@@ -64,8 +64,6 @@ var FragenWohngeld = (function () {
     ['mitgliedAndereWohnung', 'Jemand anderes aus dem Haushalt hat noch eine andere Wohnung', '', 'BY'], ['verstorben', 'Jemand aus dem Haushalt ist in den letzten 12 Monaten gestorben'], ['aufgefordert', 'Das Jobcenter oder Sozialamt hat uns aufgefordert, Wohngeld zu beantragen']]);
 
   var fragen = {
-    erwerb: { art: 'wahl', text: du('Was machst du zurzeit hauptsächlich?', 'Was macht {n} zurzeit hauptsächlich?'), wahl: function (k) { return [['an', 'Angestellt', 'Auch Teilzeit oder Minijob'], ['be', 'Verbeamtet'], ['se', 'Selbständig'], ['az', 'Ausbildung oder Studium'], ['re', 'In Rente oder Pension'], ['al', 'Zurzeit arbeitslos'], ['so', 'Nicht erwerbstätig', k.i && k.p.rolle === 'kind' ? 'Zum Beispiel Schule' : 'Zum Beispiel Haushalt, Elternzeit oder Schule']]; },
-      lies: function (k) { return k.p.erwerb; }, setz: function (k, v) { k.p.erwerb = v; } },
     brutto: brutto,
     schonDa: jn('schonDa', 'Wohnst du schon in der Wohnung, für die du Wohngeld möchtest?', 'Bei einem Umzug gilt der Antrag für die neue Wohnung.'),
     neuStr: einfach('neuStr', { art: 'text', text: 'In welcher Straße liegt die neue Wohnung?' }), neuNr: einfach('neuNr', { art: 'text', text: 'Welche Hausnummer hat die neue Wohnung?' }),

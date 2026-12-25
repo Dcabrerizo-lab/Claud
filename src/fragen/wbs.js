@@ -1,8 +1,8 @@
 // Fragen zum Wohnberechtigungsschein (src/wbs-antrag.js): BE, BY, BB, BW, RP, alle übrigen Länder Datenblatt (DB). Form der Tabelle: gemeinsamer Fragen-Bildschirm src/antragsfragen.js, geprüft mit test/fragen-lauf.js.
 // Nur Texte und Speicherorte, kein Rechnen. Bedeutung je Frage aus den Vordrucken (gelesen am 25.12.2026, docs/VORDRUCKE-LAENDER.md). „Du“ = Person 1 der Akte.
-// Vereinbarungen: liste mit max: 1 = ein Satz zusammengehöriger Felder. keine: Knopf für die ausdrücklich leere Liste ([]). wenn(k): nur dann unter „ändern“ anbieten.
+// Vereinbarungen: liste mit max: 1 = ein Satz zusammengehöriger Felder. keine: { text, ist, setz } = „Keine Einnahmen“ ausdrücklich. setz mit [] oder '' = Antwort leeren, nie „nein“. wenn(k): nur dann unter „ändern“ anbieten.
 // buendel: Dasselbe Frage-Objekt steht bei mehreren Kürzeln und beantwortet alle auf einmal → nur einmal zeichnen. 'haushalt' = gilt für alle Personen, also ohne Namen als Überschrift; 'person' = gilt für diese Person.
-// zuerst: vor den übrigen Fragen derselben Seite stellen (erledigt bei Kindern auch Steuern und Beiträge). frei(land): Fragen, die der Vordruck freiwillig nennt; fehlende() nennt sie nie.
+// verdeckt(k): Kürzel derselben Person, die erst nach diesem Bündel an der Reihe sind (bei Kindern erledigt es Steuern und Beiträge mit). frei(land): Fragen, die der Vordruck freiwillig nennt; fehlende() nennt sie nie.
 var FragenWbs = (function () {
   'use strict';
   /* global WbsAntrag */
@@ -28,7 +28,7 @@ var FragenWbs = (function () {
     var ids = function (k) { return punkte(k).map(function (y) { return y[0]; }); };
     return Object.assign({ art: 'mehr', buendel: 'haushalt', text: text, hilfe: REST, wahl: function (k) { return punkte(k).concat([['Keine', 'Nichts davon']]); },
       lies: function (k) { var o = ort(k), l = ids(k), ja = l.filter(function (y) { return o[y] === 'ja'; }); return ja.length ? ja : l.every(function (y) { return o[y] === 'nein'; }) ? ['Keine'] : undefined; },
-      setz: function (k, v) { var o = ort(k); ids(k).forEach(function (y) { o[y] = v.indexOf(y) >= 0 ? 'ja' : 'nein'; }); },
+      setz: function (k, v) { var o = ort(k); ids(k).forEach(function (y) { if (v && v.length) o[y] = v.indexOf(y) >= 0 ? 'ja' : 'nein'; else delete o[y]; }); },
       zufall: function (k, z) { if (z() < 0.4) return ['Keine']; var l = ids(k).filter(function () { return z() < 0.3; }); return l.length ? l : ['Keine']; } }, mehr || {});
   }
   // Eine Frage für alle Personen: „Wer …?“ statt derselben Frage je Person. allein: Text, wenn nur eine Person in Frage kommt
@@ -37,7 +37,7 @@ var FragenWbs = (function () {
     return { art: 'mehr', buendel: 'haushalt', wenn: function (k) { return imLand(id, k); }, text: function (k) { var y = l(k); return y.length > 1 ? text : y.length && y[0].i ? mitName(allein[1], k.namen(y[0].i)) : allein[0]; }, hilfe: hilfe,
       wahl: function (k) { var y = l(k); return y.length > 1 ? y.map(function (x) { return [String(x.i), x.i ? k.namen(x.i) : 'Ich']; }).concat([['Keine', 'Niemand']]) : y.map(function (x) { return [String(x.i), 'Ja']; }).concat([['Keine', 'Nein']]); },
       lies: function (k) { var y = l(k), a = y.filter(ja).map(function (x) { return String(x.i); }); return a.length ? a : y.every(function (x) { return pw(x.p)[id] === 'nein'; }) ? ['Keine'] : undefined; },
-      setz: function (k, v) { l(k).forEach(function (x) { pw(x.p)[id] = v.indexOf(String(x.i)) >= 0 ? 'ja' : 'nein'; if (setzen) setzen(k, x.p); }); },
+      setz: function (k, v) { l(k).forEach(function (x) { if (!v || !v.length) { delete pw(x.p)[id]; return; } pw(x.p)[id] = v.indexOf(String(x.i)) >= 0 ? 'ja' : 'nein'; if (setzen) setzen(k, x.p); }); },
       zufall: function (k, z) { var a = l(k).map(function (x) { return String(x.i); }).filter(function () { return z() < 0.4; }); return a.length ? a : ['Keine']; } };
   }
 
@@ -46,12 +46,13 @@ var FragenWbs = (function () {
     [17, 'Weihnachtsgeld oder Urlaubsgeld'], [4, 'Gewerbe oder selbständige Arbeit'], [9, 'Geld von Eltern, Großeltern oder Freunden'], [16, 'Miete, die jemand zahlt', 'Vermietung oder Verpachtung'], [5, 'Zinsen oder Dividenden'], [2, 'Einnahmen aus dem Ausland'], [13, 'Sachleistungen', 'Zum Beispiel regelmäßig kostenloses Essen'], [6, 'Land- und Forstwirtschaft'], [18, 'Etwas anderes', 'Zum Beispiel Geld für ein Ehrenamt']];
   var bName = function (x) { return txt(x.art) || (B.filter(function (y) { return y[0] === +x.b; })[0] || [])[1] || ''; }, genauer = function (b) { return +b === 14 || +b === 18; };
   var zeilenBE = function (p) { var l = (p.wbs || {}).einnahmen; return Array.isArray(l) ? l : []; };
-  var einnahmen = person('einnahmen', { art: 'liste', neu: 'Weitere Einnahme', max: 8, keine: 'Keine Einnahmen', text: du('Welche Einnahmen hattest du in den letzten 12 Monaten?', 'Welche Einnahmen hatte {n} in den letzten 12 Monaten?'), wenn: function (k) { return L(k) === 'BE'; },
+  var einnahmen = person('einnahmen', { art: 'liste', neu: 'Weitere Einnahme', max: 8, keine: { text: 'Keine Einnahmen', ist: function (k) { return pw(k.p).keineEinnahmen === true && !zeilenBE(k.p).length; }, setz: function (k, an) { var o = pw(k.p); if (an) { o.einnahmen = []; o.keineEinnahmen = true; o.einkuenfte = 'nein'; } else delete o.keineEinnahmen; } },
+    text: du('Welche Einnahmen hattest du in den letzten 12 Monaten?', 'Welche Einnahmen hatte {n} in den letzten 12 Monaten?'), wenn: function (k) { return L(k) === 'BE'; },
     hilfe: function (k) { return streit(k) ? 'Du hast hier „keine Einnahmen“ angegeben, es sind aber auch Beträge eingetragen. Was stimmt?' : 'Trag Beträge vor allen Abzügen ein (brutto). Nach Kindergeld fragen wir extra.'; },
     felder: { b: { art: 'wahl', text: 'Was für Geld ist das?', wahl: B }, art: { art: 'text', text: 'Wie heißt diese Einnahme genau?', wenn: function (k) { return genauer(k.eintrag.b); } }, jahr: { art: 'betrag', text: 'Wie viel Euro waren es in den letzten 12 Monaten zusammen?' }, monat: { art: 'betrag', text: 'Wie viel Euro sind es in diesem Monat?', hilfe: 'Kommt diesen Monat nichts, trag 0 ein.' } } });
   einnahmen.lies = function (k) { var l = zeilenBE(k.p); return l.length ? l : pw(k.p).keineEinnahmen === true ? [] : undefined; };
-  einnahmen.setz = function (k, l) { var o = pw(k.p); o.einnahmen = l; o.keineEinnahmen = !l.length; o.einkuenfte = l.length ? 'ja' : 'nein'; };
-  einnahmen.zufall = function (k, z) { var l = []; for (var n = z() < 0.3 ? 0 : z.zahl(1, 5); n; n--) { var o = { b: z.aus(B)[0] }; if (genauer(o.b)) o.art = 'Ehrenamt'; o.jahr = z.zahl(0, 30000) + ',50'; o.monat = String(z.zahl(0, 2500)); l.push(o); } return l; };
+  einnahmen.setz = function (k, l) { var o = pw(k.p); o.einnahmen = l; if (l.length) { o.keineEinnahmen = false; o.einkuenfte = 'ja'; } };
+  einnahmen.zufall = function (k, z) { var l = []; for (var n = z() < 0.3 ? 0 : z.zahl(1, 5); n; n--) { var o = { b: z.aus(B)[0] }; if (genauer(o.b)) o.art = 'Ehrenamt'; o.jahr = z.zahl(0, 30000) + ',50'; o.monat = String(z.zahl(0, 2500)); l.push(o); } if (!l.length) einnahmen.keine.setz(k, true); return l; };
   // Berlin: „hat keine“ hier erledigt auch die Einnahmenliste. Schon eingetragene Beträge werden nie still gelöscht: Dann fragt der Rechenteil nach (Widerspruch)
   var einkuenfte = werHat('einkuenfte', 'Wer aus deinem Haushalt hat eigene Einnahmen oder hatte in den letzten 12 Monaten welche?', ['Hast du eigene Einnahmen oder hattest du in den letzten 12 Monaten welche?', 'Hat {n} eigene Einnahmen oder gab es in den letzten 12 Monaten welche?'],
     'Zum Beispiel Lohn, Ausbildungsgeld, Rente, Geld vom Amt oder Unterhalt. Kindergeld zählt hier nicht.', function (k, p) { if (L(k) !== 'BE') return; var o = pw(p); if (o.einkuenfte === 'ja') o.keineEinnahmen = false; else if (!zeilenBE(p).length) o.keineEinnahmen = true; }, function (k) { return L(k) === 'BY'; });
@@ -63,11 +64,11 @@ var FragenWbs = (function () {
   var kennt = function (v) { return ARTEN.some(function (y) { return y[0] === v && v !== 'anders'; }); }, TURNUS = [['monat', 'im Monat'], ['woche', 'in der Woche'], ['tag', 'am Tag'], ['jahr', 'im Jahr'], ['einmal', 'einmalig']];
   var turnus = function (k) { return TURNUS.filter(function (y) { return y[0] !== 'einmal' || L(k) === 'DB' || (k.eintrag || {}).turnus === 'einmal'; }); }; // Brandenburg fragt Einmaliges eigens
   var ein = function (p) { return Array.isArray(p.brutto) ? p.brutto.filter(function (x) { return txt(x.art) || txt(x.betrag); }) : []; };
-  var brutto = { art: 'liste', neu: 'Weitere Einnahme', max: 8, keine: 'Keine Einnahmen', wenn: function (k) { return /BB|DB/.test(L(k)); }, text: du('Welche Einnahmen hast du?', 'Welche Einnahmen hat {n}?'), hilfe: function (k) { return streit(k) ? 'Hier steht „keine Einnahmen“, es sind aber auch Beträge eingetragen. Was stimmt?' : 'Trag alles ein, auch kleine Beträge und Minijobs.'; },
+  var brutto = { art: 'liste', neu: 'Weitere Einnahme', max: 8, keine: { text: 'Keine Einnahmen', ist: function (k) { return k.p.bruttoKeine === true && !ein(k.p).length; }, setz: function (k, an) { if (an) { k.p.brutto = []; k.p.bruttoKeine = true; } else delete k.p.bruttoKeine; } }, wenn: function (k) { return /BB|DB/.test(L(k)); }, text: du('Welche Einnahmen hast du?', 'Welche Einnahmen hat {n}?'), hilfe: function (k) { return streit(k) ? 'Hier steht „keine Einnahmen“, es sind aber auch Beträge eingetragen. Was stimmt?' : 'Trag alles ein, auch kleine Beträge und Minijobs.'; },
     felder: { art: { art: 'wahl', text: 'Was für Geld ist das?', wahl: ARTEN }, name: { art: 'text', text: 'Wie heißt diese Einnahme?', wenn: function (k) { return k.eintrag.art === 'anders'; } }, betrag: { art: 'betrag', text: 'Wie viel Euro sind es?', hilfe: 'Der Betrag vor allen Abzügen (brutto).' }, turnus: { art: 'wahl', text: 'Für welchen Zeitraum gilt der Betrag?', wahl: turnus } },
     lies: function (k) { var l = ein(k.p); return l.length ? l.map(function (x) { var o = {}; if (txt(x.art)) o.art = kennt(x.art) ? x.art : 'anders'; if (o.art === 'anders') o.name = x.art; if (x.betrag !== undefined) o.betrag = x.betrag; if (x.turnus !== undefined) o.turnus = x.turnus; return o; }) : k.p.bruttoKeine === true ? [] : undefined; },
-    setz: function (k, l) { k.p.brutto = l.map(function (x) { return { art: x.art === 'anders' ? x.name : x.art, betrag: x.betrag, turnus: x.turnus }; }); k.p.bruttoKeine = !l.length; },
-    zufall: function (k, z) { var l = []; for (var n = z() < 0.3 ? 0 : z.zahl(1, 5); n; n--) { var o = { art: z.aus(ARTEN)[0] }; if (o.art === 'anders') o.name = 'Trinkgeld'; o.betrag = z.zahl(5, 2500) + ',10'; o.turnus = z.aus(turnus(Object.assign({}, k, { eintrag: {} })))[0]; l.push(o); } return l; } };
+    setz: function (k, l) { k.p.brutto = l.map(function (x) { return { art: x.art === 'anders' ? x.name : x.art, betrag: x.betrag, turnus: x.turnus }; }); if (l.length) k.p.bruttoKeine = false; },
+    zufall: function (k, z) { var l = []; for (var n = z() < 0.3 ? 0 : z.zahl(1, 5); n; n--) { var o = { art: z.aus(ARTEN)[0] }; if (o.art === 'anders') o.name = 'Trinkgeld'; o.betrag = z.zahl(5, 2500) + ',10'; o.turnus = z.aus(turnus(Object.assign({}, k, { eintrag: {} })))[0]; l.push(o); } if (!l.length) brutto.keine.setz(k, true); return l; } };
 
   // ---------- Berlin je Person: 12 Ja/Nein-Fragen in drei Gruppen, bei Kindern unter 18 alles in einer Frage ----------
   var ABGABEN = ['steuern', 'rv', 'kv'], G = {
@@ -78,12 +79,12 @@ var FragenWbs = (function () {
   };
   var kind = function (k) { var x = k.i ? alter(k.p, k.tag) : null; return !!k.i && k.p.rolle === 'kind' && x !== null && x < 18; }, ALLE = G.geld.concat(G.besitz, G.kosten), SB = [['abgaben', 'Zahlt selbst Steuern oder Beiträge zur Krankenversicherung oder Rente', 'Zum Beispiel vom Ausbildungslohn']];
   function berlin(liste, text) {
-    var o = buendel(function (k) { return pw(k.p); }, function (k) { return kind(k) ? ALLE : liste; }, function (k) { return kind(k) ? mitName('Trifft davon etwas auf {n} zu?', k.name) : text(k); }, { buendel: 'person', zuerst: true, wenn: function (k) { return L(k) === 'BE'; } });
+    var o = buendel(function (k) { return pw(k.p); }, function (k) { return kind(k) ? ALLE : liste; }, function (k) { return kind(k) ? mitName('Trifft davon etwas auf {n} zu?', k.name) : text(k); }, { buendel: 'person', verdeckt: function (k) { return kind(k) ? ABGABEN : []; }, wenn: function (k) { return L(k) === 'BE'; } });
     var wahl = o.wahl, lies = o.lies, setz = o.setz, zufall = o.zufall;
     // Kinder: nichts angekreuzt = auch keine Steuern und Beiträge. Angekreuzt = der Rechenteil fragt die drei Punkte einzeln
     o.wahl = function (k) { return kind(k) ? SB.concat(wahl(k)) : wahl(k); };
     o.lies = function (k) { var v = lies(k); if (!v || !kind(k) || ABGABEN.every(function (y) { return pw(k.p)[y] === 'nein'; })) return v; return ['abgaben'].concat(v.filter(function (y) { return y !== 'Keine'; })); };
-    o.setz = function (k, v) { setz(k, v); if (!kind(k)) return; var q = pw(k.p), an = v.indexOf('abgaben') >= 0; if (!an) ABGABEN.forEach(function (y) { q[y] = 'nein'; }); else if (ABGABEN.every(function (y) { return q[y] === 'nein'; })) ABGABEN.forEach(function (y) { delete q[y]; }); };
+    o.setz = function (k, v) { setz(k, v); if (!kind(k) || !v || !v.length) return; var q = pw(k.p), an = v.indexOf('abgaben') >= 0; if (!an) ABGABEN.forEach(function (y) { q[y] = 'nein'; }); else if (ABGABEN.every(function (y) { return q[y] === 'nein'; })) ABGABEN.forEach(function (y) { delete q[y]; }); };
     o.zufall = function (k, z) { var v = zufall(k, z); return kind(k) && z() < 0.2 ? ['abgaben'].concat(v.filter(function (y) { return y !== 'Keine'; })) : v; };
     return o;
   }
@@ -128,7 +129,7 @@ var FragenWbs = (function () {
     mieteBW: haus('mieteBW', { art: 'betrag', text: 'Wie viel Miete zahlst du jetzt im Monat, mit Nebenkosten?', wenn: bei('mieteBW', 'sozialwohnung') }),
     heizung: haus('heizung', { art: 'wahl', text: 'Wie wird deine jetzige Wohnung geheizt?', wahl: [['sammel', 'Mit Heizkörpern', 'Eine Heizung für die ganze Wohnung oder das ganze Haus'], ['ofen', 'Mit Öfen']] }), etage: haus('etage', { art: 'text', text: 'In welchem Stockwerk liegt deine jetzige Wohnung?', hilfe: 'Zum Beispiel 2 oder EG für das Erdgeschoss.' }), aufzug: jn('aufzug', 'Gibt es im Haus einen Aufzug?'),
     ausstattung: { art: 'mehr', text: 'Was gibt es in deiner jetzigen Wohnung?', wenn: function (k) { return L(k) === 'BB' && w(k).ohneWohnung !== 'ja'; }, wahl: [['bad', 'Badezimmer'], ['dusche', 'Dusche'], ['zentral', 'Zentralheizung', 'Eine Heizung für das ganze Haus'], ['Keine', 'Nichts davon']],
-      lies: function (k) { var l = w(k).ausstattung; return Array.isArray(l) ? (l.length ? l : ['Keine']) : undefined; }, setz: function (k, v) { w(k).ausstattung = v.filter(function (y) { return y !== 'Keine'; }); } },
+      lies: function (k) { var l = w(k).ausstattung; return Array.isArray(l) ? (l.length ? l : ['Keine']) : undefined; }, setz: function (k, v) { if (v && v.length) w(k).ausstattung = v.filter(function (y) { return y !== 'Keine'; }); else delete w(k).ausstattung; } },
 
     // Gesuchte Wohnung
     zweckBY: haus('zweckBY', { art: 'wahl', text: 'Was möchtest du beim Amt beantragen?', hilfe: 'Frag im Zweifel beim Wohnungsamt, was in deinem Ort gilt.', wahl: [['erteilung', 'Einen Wohnberechtigungsschein', 'Du suchst selbst eine Sozialwohnung und zeigst dem Vermieter den Schein.'], ['benennung', 'Eine Benennung', 'In manchen Orten schlägt das Amt dem Vermieter mehrere Haushalte vor. Der Vermieter wählt einen aus.'], ['unklar', 'Das weiß ich noch nicht', 'Dann bleibt die Stelle frei, und du fragst beim Amt nach.']] }),
@@ -174,7 +175,6 @@ var FragenWbs = (function () {
     // Ehepaar im Haushalt: ein Hochzeitstag für beide, aber nie eine vorhandene Angabe überschreiben
     eheSeit: { art: 'datum', text: du('Seit wann bist du verheiratet oder verpartnert?', 'Seit wann ist {n} verheiratet oder verpartnert?'), hilfe: 'Der Tag steht in der Heiratsurkunde.', zufall: frueher, wenn: function (k) { return L(k) === 'BE' && /^(verheiratet|eingetragen)$/.test(k.p.familienstand); }, lies: function (k) { return pw(k.p).eheSeit; },
       setz: function (k, v) { var pp = k.a.personen, paar = pp.filter(function (p, i) { return !i || p.rolle === 'partner'; }); pw(k.p).eheSeit = v; if (paar.length === 2 && paar.indexOf(k.p) >= 0 && paar[0].familienstand === paar[1].familienstand) paar.forEach(function (p) { if (!txt(pw(p).eheSeit)) p.wbs.eheSeit = v; }); } },
-    erwerb: { art: 'wahl', wenn: nurBB.wenn, text: du('Was machst du zurzeit hauptsächlich?', 'Was macht {n} zurzeit hauptsächlich?'), wahl: function (k) { return [['an', 'Angestellt', 'Auch Teilzeit oder Minijob'], ['be', 'Verbeamtet'], ['se', 'Selbständig'], ['az', 'Ausbildung oder Studium'], ['re', 'In Rente oder Pension'], ['al', 'Zurzeit arbeitslos'], ['so', 'Nicht erwerbstätig', k.i && k.p.rolle === 'kind' ? 'Zum Beispiel Schule' : 'Zum Beispiel Haushalt, Elternzeit oder Schule']]; }, lies: function (k) { return k.p.erwerb; }, setz: function (k, v) { k.p.erwerb = v; } },
     taetigkeit: person('taetigkeit', { art: 'text', text: du('Welchen Beruf übst du zurzeit aus?', 'Welchen Beruf übt {n} zurzeit aus?'), hilfe: 'Zum Beispiel „Verkäuferin“ oder „Maler“.', wenn: function (k) { return L(k) === 'BB' && /^(an|be|se)$/.test(k.p.erwerb); } }),
     steuern: person('steuern', { art: 'jn', text: du('Zahlst du Steuern auf dein Einkommen?', 'Zahlt {n} Steuern auf das eigene Einkommen?'), hilfe: 'Zum Beispiel Lohnsteuer. Sie steht auf der Lohnabrechnung.', wenn: mitGeld }),
     rv: person('rv', { art: 'wahl', text: du('Zahlst du Beiträge zur Rentenversicherung?', 'Zahlt {n} Beiträge zur Rentenversicherung?'), wahl: STUFE('Zum Beispiel, wer selbständig ist und selbst überweist.'), wenn: mitGeld }), kv: person('kv', { art: 'wahl', text: du('Zahlst du Beiträge zur Krankenversicherung?', 'Zahlt {n} Beiträge zur Krankenversicherung?'), hilfe: 'Wer kostenlos über die Familie mitversichert ist, zahlt keine Beiträge.', wahl: STUFE('Zum Beispiel freiwillig gesetzlich oder privat versichert.'), wenn: mitGeld }),
@@ -187,7 +187,7 @@ var FragenWbs = (function () {
 
   // ---------- „Stimmt das noch?“: alles, was nur im Monat der Bestätigung gilt, mit Beträgen. Je Zeile: [Name, Wert, Kürzel zum Ändern, Person] ----------
   function euro(v) { var m = /^(\d[\d.]*)(,(\d{1,2}))?(\s?€)?$/.exec(txt(v)); return m ? m[1].replace(/\./g, '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + ((m[3] || '') + '00').slice(0, 2) + ' Euro' : txt(v); }
-  var JN = { ja: 'Ja', nein: 'Nein' }, stufe = { pflicht: 'Ja, Pflichtbeitrag', freiwillig: 'Ja, freiwillig', nein: 'Nein' };
+  var ERWERB = { an: 'Angestellt', be: 'Verbeamtet', se: 'Selbständig', az: 'Ausbildung oder Studium', re: 'Rente oder Pension', al: 'Arbeitslos', so: 'Nicht erwerbstätig' }, JN = { ja: 'Ja', nein: 'Nein' }, stufe = { pflicht: 'Ja, Pflichtbeitrag', freiwillig: 'Ja, freiwillig', nein: 'Nein' };
   function zeigt(k) {
     var z = [], l = L(k), o = w(k), t = function (n, v, id, i) { if (txt(v)) z.push(i == null ? [n, txt(v), id] : [n, txt(v), id, i]); };
     var gruppe = function (n, q, id, kk, i) { var v = q.lies(kk); if (!v) return; var wahl = q.wahl(kk); v.forEach(function (y) { t(n, (wahl.filter(function (x) { return x[0] === y; })[0] || [])[1], id, i); }); };
@@ -195,7 +195,7 @@ var FragenWbs = (function () {
     if (l === 'BE') t('Wohnberechtigungsschein in den letzten 12 Monaten', JN[o.wbs12], 'wbs12');
     leute(k).forEach(function (x) {
       var p = x.p, i = x.i, q = p.wbs || {}, n = i ? k.namen(i) : 'Du', kk = Object.assign({}, k, { p: p, i: i, name: k.namen(i), x: {} });
-      if (/BB|DB/.test(l)) { if (l === 'BB') { t(n + ': Beschäftigung', (fragen.erwerb.wahl(kk).filter(function (y) { return y[0] === p.erwerb; })[0] || [])[1], 'erwerb', i); if (/^(an|be|se)$/.test(p.erwerb)) t(n + ': Beruf', q.taetigkeit, 'taetigkeit', i); }
+      if (/BB|DB/.test(l)) { if (l === 'BB') { t(n + ': Beschäftigung', ERWERB[p.erwerb], 'erwerb', i); if (/^(an|be|se)$/.test(p.erwerb)) t(n + ': Beruf', q.taetigkeit, 'taetigkeit', i); }
         if (ein(p).length) ein(p).forEach(function (y) { t(n + ': ' + (txt(y.art) || 'Einnahme'), euro(y.betrag) + ' ' + ((TURNUS.filter(function (u) { return u[0] === y.turnus; })[0] || [])[1] || ''), 'brutto', i); }); else if (p.bruttoKeine === true) t(n + ': Einnahmen', 'Keine', 'brutto', i); }
       if (l === 'BY' && i) t(n + ': Eigene Einnahmen', JN[q.einkuenfte], 'einkuenfte', i);
       if (l === 'BE') { if (zeilenBE(p).length) zeilenBE(p).forEach(function (y) { t(n + ': ' + (bName(y) || 'Einnahme'), 'letzte 12 Monate: ' + euro(y.jahr) + ', dieser Monat: ' + euro(y.monat), 'einnahmen', i); }); else if (q.keineEinnahmen === true) t(n + ': Einnahmen', 'Keine', 'einnahmen', i); }
@@ -206,8 +206,14 @@ var FragenWbs = (function () {
     if (l === 'RP') { t('Alle im Haushalt bekommen eine Leistung vom Amt', JN[o.alleLeistung], 'alleLeistung'); t('Vermögen', JN[o.vermoegenRP], 'vermoegenRP'); }
     return z;
   }
-  fragen.stand = { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben zu Geld und Haushalt noch?', hilfe: 'Sie sind aus einem früheren Monat. Sieh dir jeden Betrag an und ändere, was nicht mehr stimmt.', zeigt: zeigt,
-    aendern: ['schwanger', 'entbindung', 'wbs12', 'erwerb', 'taetigkeit', 'einkuenfte', 'einnahmen', 'brutto', 'steuern', 'rv', 'kv', 'selbst', 'eigentum', 'werbung', 'beantragt', 'werbungBB', 'beitragKV', 'alleinErwerb', 'alleLeistung', 'vermoegenRP'], lies: function (k) { return w(k).stand === k.tag; }, setz: function (k) { M().bestaetige(k.a, k.tag); } };
+  // Ändern lässt sich genau das, was gezeigt wird, bei der richtigen Person; ein Bündel nur einmal
+  var SEITE = { brutto: 'brutto', erwerb: 'arbeit', taetigkeit: 'wbsPerson', einkuenfte: 'wbsPerson' };
+  function aendern(k) {
+    var da = []; return zeigt(k).map(function (y) { var q = fragen[y[2]], i = (q || {}).buendel === 'haushalt' ? null : y[3], h = M().HAUS.filter(function (x) { return x[0] === y[2]; })[0]; if (da.some(function (x) { return x[0] === (q || y[2]) && x[1] === i; })) return null; da.push([q || y[2], i]);
+      return Object.assign({ id: y[2], seite: SEITE[y[2]] || (h ? h[1] : 'wbsEinkommen') }, i == null ? {} : { person: i }); }).filter(Boolean);
+  }
+  // Still bestätigen nur, wenn noch gar nichts da ist: Einnahmen aus einem anderen Antrag können alt sein
+  fragen.stand = { art: 'stand', ersteMalStill: function (k) { return !zeigt(k).length; }, text: 'Stimmen diese Angaben zu Geld und Haushalt noch?', hilfe: 'Sieh dir jeden Betrag an und ändere, was nicht mehr stimmt.', zeigt: zeigt, aendern: aendern, lies: function (k) { return w(k).stand === k.tag; }, setz: function (k) { M().bestaetige(k.a, k.tag); } };
 
   // Schlüssel des Vordrucks in Worten, für „passt nicht ins Feld“
   var FELD = { nach: 'Familienname', vor: 'Vorname', name: 'Name', geb: 'Geburtsdatum', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', str: 'Straße', plzort: 'Postleitzahl und Ort', anschrift: 'Anschrift', fs: 'Familienstand', zu: 'Verhältnis zu dir', er: 'Beschäftigung', hauptmieter: 'Name im Mietvertrag', etage: 'Stockwerk', raum: 'Begründung für den Raum', behindertengerecht: 'Begründung für die behindertengerechte Wohnung', dringend: 'Warum es dringend ist',

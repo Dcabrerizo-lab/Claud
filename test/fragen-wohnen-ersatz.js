@@ -4,9 +4,9 @@
 const fs = require('fs'), path = require('path'), A = require('../src/akte.js');
 const TAG = '2026-12-25', echt = path.join(__dirname, '..', 'src', 'fragen', 'gemeinsam.js');
 const feld = (id, art, wahl, zufall) => ({ art, text: 'Ersatzfrage ' + id, wahl, zufall, lies: (k) => k.p[id], setz: (k, v) => { k.p[id] = v; } });
-const ersatz = { seiten: { person: { titel: 'x' }, familie: { titel: 'x' }, wohnen: { titel: 'x' } }, gruende: {}, hand: {}, fragen: {
+const ersatz = { seiten: { person: { titel: 'x' }, familie: { titel: 'x' }, wohnen: { titel: 'x' }, arbeit: { titel: 'x' } }, gruende: {}, hand: {}, fragen: {
   personenWohnung: { art: 'zahl', text: 'Ersatzfrage', lies: (k) => k.a.personenWohnung, setz: (k, v) => { k.a.personenWohnung = v; } },
-  familienstand: feld('familienstand', 'wahl', A.FAM.map((x) => [x, x])), beziehung: feld('beziehung', 'wahl', ['leiblich', 'partnerkind', 'geschwister', 'sonstig'].map((x) => [x, x])), plz: feld('plz', 'text', null, () => '10115'),
+  familienstand: feld('familienstand', 'wahl', A.FAM.map((x) => [x, x])), beziehung: feld('beziehung', 'wahl', ['leiblich', 'partnerkind', 'geschwister', 'sonstig'].map((x) => [x, x])), erwerb: feld('erwerb', 'wahl', ['an', 'be', 'se', 'az', 're', 'al', 'so'].map((x) => [x, x])), plz: feld('plz', 'text', null, () => '10115'),
   geb: feld('geb', 'datum', null, (k, z) => '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + (k.p.rolle === 'kind' ? z.zahl(2000, 2025) : z.zahl(1940, 2005))) } };
 ['vor', 'nach', 'geburtsort', 'geburtsland', 'staat', 'str', 'nr', 'ort', 'tel'].forEach((id) => { ersatz.fragen[id] = feld(id, 'text'); });
 const gemeinsam = fs.existsSync(echt) ? require(echt) : ersatz;
@@ -35,5 +35,9 @@ function texte(T, kontexte) {
   Object.keys(T.hand).forEach((h) => { if (typeof T.hand[h] !== 'function') pruef('von Hand ' + h, T.hand[h], 200); }); Object.keys(T.gruende).forEach((g) => pruef('Grund ' + g, T.gruende[g], 140)); [T.name, T.kurz].concat(Object.values(T.seiten).map((s) => s.titel)).forEach((t) => pruef('Kopf', t, 140));
   return [...fehler];
 }
+// „Meine Angaben“ leert eine Antwort probeweise mit setz(k, []) bzw. setz(k, ''): Danach muss sie offen sein, nie „nein“ oder „keine“
+function leerbar(T, antworten, offen) {
+  return antworten.filter(([id, k, v]) => { const q = T.fragen[id]; q.setz(k, v); if (offen(id, k)) return true; q.setz(k, Array.isArray(v) ? [] : ''); return !offen(id, k); }).map((x) => x[0]);
+}
 const kontext = (a, i, land, x) => { const name = (j) => String((a.personen[j] || {}).vor || '').trim() || (j ? 'Diese Person' : 'Du'); return { a, i, p: a.personen[i], tag: TAG, land, x: x || {}, name: name(i), namen: name }; };
-module.exports = { TAG, gemeinsam, haushalt, texte, kontext };
+module.exports = { TAG, gemeinsam, haushalt, texte, leerbar, kontext };

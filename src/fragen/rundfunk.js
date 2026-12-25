@@ -28,7 +28,7 @@ var FragenRundfunk = (function () {
   ];
   var name = function (id) { return (GRUENDE.filter(function (g) { return g[0] === id; })[0] || [])[1] || ''; };
   var STUDIUM = [['zweitstudium', 'Zweites Studium'], ['fachwechsel', 'Studienfach gewechselt'], ['alter', 'Zu alt für BAföG'], ['dauer', 'Zu lange studiert', 'Die Zeit, in der es BAföG gibt, ist vorbei.'], ['leistung', 'Leistungsnachweis fehlt', 'Das Amt wollte einen Nachweis über Prüfungen, und es gab ihn nicht.']];
-  var werId = { art: 'person', text: 'Auf welchen Namen ist der Bescheid ausgestellt?', aendern: ['grund'],
+  var werId = { art: 'person', text: 'Auf welchen Namen ist der Bescheid ausgestellt?', wenn: function (k) { return (k.a.personen || []).length > 1; },
     hilfe: function (k) { return sperre(k) ? 'Unter 18 geht kein Antrag. Minderjährige müssen selbst keinen Rundfunkbeitrag bezahlen.' : 'Diese Person stellt den Antrag. Sie muss mindestens 18 Jahre alt sein. Stehen mehrere im Bescheid, wähle eine davon.'; },
     wahl: function (k) { var l = k.a.personen || []; return l.map(function (p, i) { return [p.id, i ? k.namen(i) : 'Auf meinen Namen', '', '', alter(p, k.tag)]; }).filter(function (x) { return x[4] === null || x[4] >= 18; }).map(function (x) { return x.slice(0, 2); }); },
     lies: function (k) { return rf(k).wer; }, setz: function (k, v) { rf(k).wer = v; } };
@@ -40,7 +40,7 @@ var FragenRundfunk = (function () {
     nachweis: frage('nachweis', 'jn', 'Hast du den Bescheid oder Ausweis schon in der Hand?', 'Du brauchst davon eine Kopie. Ein Antrag, der noch läuft, reicht nicht.', 'Warte, bis der Bescheid da ist. Die Befreiung geht bis zu 3 Jahre zurück, wenn der Bescheid so weit zurückreicht.'),
     inWohnung: inWohnung, nichtInWohnung: inWohnung,
     keineWohnung: { art: 'jn', text: 'Hast du inzwischen eine feste Wohnung?', hilfe: 'Früher hast du „kein fester Wohnsitz“ angegeben. Ohne Wohnung musst du keinen Rundfunkbeitrag bezahlen.',
-      lies: function (k) { return { ja: 'nein', nein: 'ja' }[((k.a.personen[0] || {}).jn || {}).keinWohnsitz]; }, setz: function (k, v) { var p = k.a.personen[0]; (p.jn = p.jn || {}).keinWohnsitz = v === 'ja' ? 'nein' : 'ja'; } },
+      lies: function (k) { return { ja: 'nein', nein: 'ja' }[((k.a.personen[0] || {}).jn || {}).keinWohnsitz]; }, setz: function (k, v) { var p = k.a.personen[0]; (p.jn = p.jn || {}).keinWohnsitz = { ja: 'nein', nein: 'ja' }[v]; } },
     beiEltern: frage('beiEltern', 'jn', du('Wohnst du bei deinen Eltern?', 'Wohnt {n} bei den Eltern?'), 'Auch die Wohnung von nur einem Elternteil zählt.', 'Wer bei den Eltern wohnt, bekommt mit dieser Leistung keine eigene Befreiung.', { wenn: function (k) { return grundIst(ELTERN)(k) || (rf(k).grund === 'verzicht' && ELTERN.indexOf(rf(k).leistung) >= 0); } }),
     knapp: frage('knapp', 'jn', 'Lag das Einkommen nur ganz knapp über der Grenze?', 'Knapp heißt: um weniger als den Rundfunkbeitrag für einen Monat. Die Beträge stehen im Bescheid.', 'Der Antrag geht nur, wenn das Einkommen um weniger als den Rundfunkbeitrag über der Grenze liegt.', { wenn: grundIst(['knapp']) }),
     stationaer45: frage('stationaer45', 'jn', du('Wohnst du in einer Einrichtung der Jugendhilfe?', 'Wohnt {n} in einer Einrichtung der Jugendhilfe?'), 'Zum Beispiel in einer Wohngruppe. Hilfe, die nach Hause kommt, zählt nicht.', 'Jugendhilfe befreit nur, wenn man in einer solchen Einrichtung wohnt.', { wenn: grundIst(['jugendhilfe']) }),
