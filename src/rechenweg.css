@@ -1,11 +1,14 @@
 /* „So haben wir gerechnet“ und „Was wäre, wenn?“ (src/rechenweg-app.js), nach dem Entwurf „Beratung am PC: Anträge“. Farben nur über die Variablen der App (hell und dunkel). */
 .rw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; } .rw p, .rw dl, .rw dd { margin: 0; }
+@media print { .rw-auf { display: none !important; } } /* Ausdruck des Ergebnisses ist für Ratsuchende; der Rechenweg hat eine eigene Druckfassung */
 .rw-w { overflow-x: auto; } .rw-w:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.rw-tab { width: 100%; border-collapse: collapse; font-size: var(--fs-s); }
-.rw-tab th, .rw-tab td { padding: 6px 8px 6px 0; text-align: start; vertical-align: top; font-weight: 400; hyphens: manual; }
+.rw-tab { width: 100%; border-collapse: collapse; font-size: var(--fs-s); overflow-wrap: break-word; }
+.rw-tab th, .rw-tab td { padding: 6px 8px 6px 0; text-align: start; vertical-align: top; font-weight: 400; hyphens: auto; }
 .rw-tab thead th { color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); }
 .rw-tab .rw-z { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rw-tab .rw-p { padding-inline-end: 0; } .rw-tab td.rw-p a { display: inline-block; min-height: 24px; }
+.rw-p-schmal { display: none; } .rw-p-schmal a { display: inline-block; min-height: 24px; font-weight: 400; }
+@media (max-width: 600px) { .rw-tab .rw-p { display: none; } .rw-p-schmal { display: block; } .rw-tab .rw-z { padding-inline-end: 0; } }
 .rw-tab .rw-block th { padding-top: 14px; font-weight: 700; }
 .rw-tab .rw-summe > *, .rw-tab .rw-ergebnis > * { border-top: 2px solid var(--ink); font-weight: 700; } .rw-tab .rw-summe > .rw-p, .rw-tab .rw-ergebnis > .rw-p { font-weight: 400; }
 .rw-vgl th, .rw-vgl td { border-bottom: 1px solid var(--line); }

@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-25",
- "testdateien": 414,
+ "testdateien": 418,
  "ausgeliefert": [
   "start"
  ],
@@ -13,8 +13,8 @@
    "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 529,
-    "getestet": 528,
-    "prozent": 99.8,
+    "getestet": 529,
+    "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 2
    },
@@ -31,8 +31,8 @@
     },
     "Leistungs-Check": {
      "gesamt": 120,
-     "getestet": 119,
-     "prozent": 99.2
+     "getestet": 120,
+     "prozent": 100
     },
     "Brief prüfen": {
      "gesamt": 222,
@@ -259,7 +259,7 @@
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 115,
-   "getestet": 104
+   "getestet": 105
   },
   "Briefart": {
    "gesamt": 12,
@@ -284,15 +284,7 @@
    "grund": "Gehört zu #an-eingabe (siehe an-text): in der App immer ausgeblendet, kein Nutzerablauf; die Fristsuche im Brief läuft über das Einlesen oben (getestet: [kette-brief], [ks-frist])."
   }
  ],
- "luecken": [
-  {
-   "bereich": "Leistungs-Check",
-   "anzahl": 1,
-   "beispiele": [
-    "rw-*"
-   ]
-  }
- ],
+ "luecken": [],
  "ablaeufe": [
   {
    "id": "A01",
@@ -5482,9 +5474,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-pflege-alter.js",
+    "test/test-rechenweg-dom.js",
     "test/test-variante-pfad.js",
-    "test/test-variante-pflege.js",
-    "tools/fragen-zaehlen.js"
+    "test/test-variante-pflege.js"
    ]
   },
   {
@@ -7357,8 +7349,8 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
     "test/test-design-weich.js",
-    "test/test-stat-beratung-dom.js",
-    "test/test-statistik-dom.js"
+    "test/test-rechenweg-dom.js",
+    "test/test-stat-beratung-dom.js"
    ]
   },
   {
@@ -8003,7 +7995,7 @@
     "test/test-ansicht-rs-leck.js",
     "test/test-kette-geld.js",
     "test/test-ohne-geld.js",
-    "test/test-suche.js"
+    "test/test-rechenweg-dom.js"
    ]
   },
   {
@@ -9323,8 +9315,10 @@
     "start"
    ],
    "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
+   "getestet": true,
+   "tests": [
+    "test/test-rechenweg-dom.js"
+   ]
   },
   {
    "schluessel": "id:sfIn",

@@ -26,14 +26,20 @@ var RechenwegApp = (function () {
     'f.ausb': 'Geht das Kind zur Schule, macht es eine Ausbildung oder studiert es?', 'f.ausb.ja': 'Ja', 'f.ausb.nein': 'Nein', 'f.ausb.weiss': 'Weiß ich nicht', 'f.lohn': 'Neuer Lohn brutto im Monat (heute {b})',
     'ww.gehtNicht': 'Das passt nicht zu den Angaben im Fall. Bitte prüf die Eingabe.', 'ww.kindFehlt': 'Ein Kind in diesem Alter steht nicht im Fall.',
     'ww.lohnGeht': 'Das lässt sich hier nicht ausrechnen: Der Lohn ist gleich, oder im Fall steht schon ein anderes Einkommen.',
-    'erg.gesamt': 'Geld im Monat insgesamt', 'erg.nachMiete': 'Nach Abzug der Miete', 'erg.gleich': 'gleich viel', 'erg.mehr': '{b} mehr', 'erg.weniger': '{b} weniger',
+    'erg.gesamt': 'Geld im Monat insgesamt', 'erg.nachMiete': 'Nach Abzug der Miete', 'erg.nachMieteK': 'nach Abzug der Miete', 'erg.gleich': 'gleich viel', 'erg.mehr': '{b} mehr', 'erg.weniger': '{b} weniger',
     'erg.zwischen': 'voraussichtlich zwischen {von} und {bis}', 'erg.etwa': 'voraussichtlich etwa {von}', 'erg.etwaMiete': 'voraussichtlich etwa {von}, je nachdem, wie viel Miete das Amt anerkennt',
     'erg.ja': 'Wenn es bewilligt wird', 'erg.nein': 'Wenn es nicht bewilligt wird', 'erg.moeglich': 'Vorher und nachher nur möglich: {namen}. Darum zwei Fälle.',
     'erg.anders': 'Bei einer Ablehnung kann eine andere Leistung möglich sein. Prüf den Fall dann neu.', 'erg.keine': 'Eine Summe können wir hier nicht nennen. Der Betrag steht nicht fest bei: {namen}.',
     'erg.keineOhne': 'Eine Summe können wir hier nicht nennen, weil Angaben fehlen oder ein Betrag nicht feststeht.',
     'tab.was': 'Leistung', 'tab.heute': 'Heute', 'tab.danach': 'Danach', 'tab.netto': 'Einkommen netto', 'tab.miete': 'Miete mit Heizung', 'tab.nichts': 'Bei den Leistungen ändert sich nichts.',
     'st.nein': 'nein', 'st.moeglich': 'möglich', 'st.offen': 'ja, Betrag offen', 'st.weg': 'nur statt des üblichen Wegs', 'st.fehlt': 'Angabe fehlt', 'st.drin': 'in der Grundsicherung enthalten', 'st.bis': '{a} bis {b}', 'st.mbetrag': 'möglich, {b}',
-    'erg.wechsel': 'Danach zählt voraussichtlich {nach} statt {vor}. Dafür ist ein neuer Antrag nötig.', 'erg.auch': 'Auch neu prüfen: {namen}.', 'erg.hinweise': 'Bitte beachten'
+    'pf.kopf': 'Es hängt davon ab, welche Hilfe bewilligt wird:', 'pf.kopfKg': 'Es hängt davon ab, ob es für das Kind Kindergeld gibt:', 'pf.kopfUvg': 'Es hängt davon ab, ob der Unterhaltsvorschuss bewilligt wird:', 'pf.und': ' und ',
+    'pf.mit': 'Mit {nach}', 'pf.statt': '{nach} statt {vor}', 'pf.neu': '{nach}, neu dazu', 'pf.weg': 'Ohne {vor}', 'pf.ohne': 'Ohne diese Hilfen', 'pf.nur': 'Ohne weitere Hilfen',
+    'pf.kg.mit': 'mit Kindergeld für dieses Kind', 'pf.kg.ohne': 'ohne Kindergeld für dieses Kind', 'pf.uvg.mit': 'mit Unterhaltsvorschuss', 'pf.uvg.ohne': 'ohne Unterhaltsvorschuss',
+    'pf.etwa': 'etwa {x}', 'pf.mehr': 'etwa {a} bis {b} mehr', 'pf.weniger': 'etwa {a} bis {b} weniger', 'pf.beides': 'etwa {a} bis {b}', 'pf.ungenau': 'nicht genau berechenbar', 'pf.kuerzung': 'Erkennt das Amt die Miete nicht ganz an, sind es beim {name} bis zu {b} weniger.',
+    'pf.rest': 'Fällt eine Hilfe weg, die ihr heute bekommt, stimmt keiner dieser Beträge.', 'pf.keiner': 'Das lässt sich hier nicht genau berechnen. Zu viel hängt davon ab, welche Hilfen bewilligt werden.', 'erg.gesamtK': 'Vor Abzug der Miete: {x}',
+    'st.hoechstens': 'bis zu {b}', 'st.mhoechstens': 'möglich, bis zu {b}', 'st.mind': 'mindestens {a}', 'st.mmind': 'möglich, mindestens {a}',
+    'erg.neu': 'Voraussichtlich neu dazu: {namen}. Dafür ist ein Antrag nötig.', 'erg.weg': 'Fällt voraussichtlich weg: {namen}.', 'erg.auch': 'Auch neu prüfen: {namen}.', 'erg.hinweise': 'Bitte beachten'
   } };
   var SPRACHEN = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
   var ctx = null, nr = 0, NB = '\u00a0';
@@ -52,14 +58,15 @@ var RechenwegApp = (function () {
   // ---------- Rechenweg ----------
   function wert(z) { return (z.art === 'abzug' || z.betrag < 0 ? '−' + NB : '') + cent(z.betrag); }
   function fett(z) { return z.art === 'summe' || z.art === 'ergebnis'; }
-  function text(z) { return z.text + (z.schaetzung && z.art !== 'ergebnis' ? ' (' + t('rw.geschaetzt') + ')' : ''); }
+  function text(z) { return z.text + (z.schaetzung && z.art !== 'ergebnis' && !/geschätzt/i.test(z.text) ? ' (' + t('rw.geschaetzt') + ')' : ''); }
   function kopfzeile(l) { var h = el('tr'), th = el('thead'); l.forEach(function (x) { var c = el('th', x[1], t(x[0])); c.scope = 'col'; h.appendChild(c); }); th.appendChild(h); return th; }
   function tabelle(s) {
     var w = el('div', 'rw-w'), tb = el('table', 'rw-tab'), body = null, block = null; tb.appendChild(kopfzeile([['rw.schritt', ''], ['rw.betrag', 'rw-z'], ['rw.paragraf', 'rw-p']]));
     s.zeilen.forEach(function (z) {
       if (z.block !== block) { block = z.block; body = el('tbody'); var k = el('tr', 'rw-block'), kc = el('th', '', t('block.' + block)); kc.colSpan = 3; kc.scope = 'rowgroup'; k.appendChild(kc); body.appendChild(k); tb.appendChild(body); }
       var r = el('tr', fett(z) ? 'rw-' + z.art : ''), a = el('th', '', text(z)), p = el('td', 'rw-p'); a.scope = 'row'; r.appendChild(a); r.appendChild(el('td', 'rw-z', wert(z)));
-      if (z.quelle) { var l = el('a', '', z.paragraf); l.href = z.quelle; l.target = '_blank'; l.rel = 'noopener noreferrer'; p.appendChild(l); }
+      // Schmale Anzeige (Handy): Paragraf unter dem Schritt statt in einer dritten Spalte (src/rechenweg.css)
+      if (z.quelle) [p, a.appendChild(el('span', 'rw-p-schmal'))].forEach(function (ziel) { var l = el('a', '', z.paragraf); l.href = z.quelle; l.target = '_blank'; l.rel = 'noopener noreferrer'; ziel.appendChild(l); });
       r.appendChild(p); body.appendChild(r);
     });
     w.tabIndex = 0; w.setAttribute('role', 'region'); w.setAttribute('aria-label', t('rw.h')); w.appendChild(tb); return w;
@@ -127,13 +134,33 @@ var RechenwegApp = (function () {
     return t('erg.zwischen', { von: unterschied(Math.floor(von + 0.005)), bis: unterschied(Math.ceil(bis - 0.005)) });
   }
   function zelle(y, seite, l) {
-    var z = y[seite], m = z.stand === 'vielleicht', b = z.hi == null ? '' : z.lo != null && Math.round(z.lo) !== Math.round(z.hi) ? t('st.bis', { a: euro(z.lo), b: euro(z.hi) }) : euro(z.hi);
+    // Wie auf der Karte: ein Betrag, von … bis, „bis zu“ (nur obere Grenze) oder „mindestens“ (nur untere)
+    var z = y[seite], m = z.stand === 'vielleicht', b = z.lo == null || z.hi == null ? '' : Math.round(z.lo) !== Math.round(z.hi) ? t('st.bis', { a: euro(z.lo), b: euro(z.hi) }) : euro(z.hi);
     if (l.enthalten.indexOf(y.id) >= 0) return t('st.drin'); if (z.stand === 'andererWeg') return t('st.weg'); if (z.stand === 'fehlt') return t('st.fehlt'); if (z.stand !== 'ja' && !m) return t('st.nein');
+    if (!z.lo && z.hi) return t(m ? 'st.mhoechstens' : 'st.hoechstens', { b: euro(z.hi) }); if (z.hi == null && z.lo != null) return t(m ? 'st.mmind' : 'st.mind', { a: euro(z.lo) });
     return m ? (b ? t('st.mbetrag', { b: b }) : t('st.moeglich')) : b || t('st.offen');
+  }
+  // Benannte Wege statt einer breiten Spanne (src/mehrarbeit.js pfadeWW)
+  function und(l) { return l.map(name).join(t('pf.und')); }
+  function wegName(p, einzig) {
+    var vor = p.vor.length, nach = p.nach.length, geteilt = p.nach.some(function (id) { return p.vor.indexOf(id) >= 0; }), z = p.kg ? t('pf.kg.' + p.kg) : p.uvg ? t('pf.uvg.' + p.uvg) : '';
+    var s = !vor && !nach ? (z ? '' : t(einzig ? 'pf.nur' : 'pf.ohne')) : !nach ? t('pf.weg', { vor: und(p.vor) }) : !vor ? t('pf.neu', { nach: und(p.nach) }) : geteilt ? t('pf.mit', { nach: und(p.nach) }) : t('pf.statt', { nach: und(p.nach), vor: und(p.vor) });
+    s = [s, z].filter(Boolean).join(', '); return s.charAt(0).toUpperCase() + s.slice(1);
+  }
+  function wegBetrag(von, bis) {
+    von = Math.round(von); bis = Math.round(bis); if (von === bis) return von ? t('pf.etwa', { x: unterschied(von) }) : unterschied(0);
+    return von >= 0 ? t('pf.mehr', { a: euro(von), b: euro(bis) }) : bis <= 0 ? t('pf.weniger', { a: euro(bis), b: euro(von) }) : t('pf.beides', { a: unterschied(von), b: unterschied(bis) });
+  }
+  function pfade(box, r, dazu, liste, neu) {
+    var l = r.pfade, kopf = l.some(function (p) { return p.kg; }) ? 'pf.kopfKg' : l.some(function (p) { return p.uvg; }) ? 'pf.kopfUvg' : 'pf.kopf', k = l.filter(function (p) { return p.genau && p.kuerzung >= 1; })[0], leerer = function (p) { return !p.vor.length && !p.nach.length; }, einzig = l.every(leerer);
+    if (l.length > 1) box.appendChild(el('p', '', t(kopf)));
+    l.forEach(function (p, i) { dazu(wegName(p, einzig) + (neu && !i ? ', ' + t('erg.nachMieteK') : ''), p.genau ? (neu ? wegBetrag(p.nachMieteVon, p.nachMieteBis) : wegBetrag(p.von, p.bis)) : t('pf.ungenau')); }); box.appendChild(liste);
+    if (k) box.appendChild(el('p', '', t('pf.kuerzung', { name: und(k.nach), b: euro(Math.ceil(k.kuerzung)) })));
+    if (l.length > 1 && l.some(function (p) { return p.vor.length; })) box.appendChild(el('p', 'rw-klein', t('pf.rest')));
   }
   function vergleich(box, r, mieten) {
     var v = r.leist.vorher, n = r.leist.nachher, nein = t('st.nein');
-    var z = r.je.filter(function (x) { return ZEIGEN.indexOf(x.id) >= 0 && (x.geaendert || v.ids.concat(v.offen, n.ids, n.offen).indexOf(x.id) >= 0) && (zelle(x, 'vorher', v) !== nein || zelle(x, 'nachher', n) !== nein); });
+    var z = r.je.filter(function (x) { return ZEIGEN.indexOf(x.id) >= 0 && (x.geaendert || v.ids.concat(v.offen, n.ids, n.offen).indexOf(x.id) >= 0) && (zelle(x, 'vorher', v) !== nein || zelle(x, 'nachher', n) !== nein) && !(x.vorher.stand === 'vielleicht' && zelle(x, 'vorher', v) === zelle(x, 'nachher', n)); }); // unverändert nur möglich: sagt nichts Neues
     var zeilen = z.map(function (x) { return [name(x.id), zelle(x, 'vorher', v), zelle(x, 'nachher', n)]; });
     if (!z.some(function (x) { return x.geaendert; })) box.appendChild(el('p', '', t('tab.nichts')));
     if (Math.abs(r.netto.vorher - r.netto.nachher) >= 0.5) zeilen.unshift([t('tab.netto'), euro(r.netto.vorher), euro(r.netto.nachher)]);
@@ -144,20 +171,25 @@ var RechenwegApp = (function () {
   }
   function ergebnis(box, r, angaben) {
     var h = r.hinweise, miete = h.indexOf('ww.mieteAngemessen') >= 0 || h.indexOf('ww.mieteGrenze') >= 0, m0 = Rules.derive(angaben).miete, m1 = Rules.derive(r.angaben).miete, neu = m0 !== m1;
-    var liste = el('dl', 'rw-erg'), dazu = function (titel, a, b) { var d = el('div'); d.appendChild(el('dt', '', titel)); d.appendChild(el('dd', '', a)); if (b) d.appendChild(el('dd', 'rw-klein', b)); liste.appendChild(d); };
+    var liste = el('dl', 'rw-erg'), da = {}, dazu = function (titel, a, b) { if (da[titel + a]) return; da[titel + a] = true; var d = el('div'); d.appendChild(el('dt', '', titel)); d.appendChild(el('dd', '', a)); if (b) d.appendChild(el('dd', 'rw-klein', b)); liste.appendChild(d); };
     // Ändert sich die Miete, zählt zuerst, was nach der Miete bleibt
     var zeile = function (titel, von, bis, nVon, nBis) {
-      dazu(titel ? titel + (neu ? ' (' + t('erg.nachMiete') + ')' : '') : t(neu ? 'erg.nachMiete' : 'erg.gesamt'), neu ? spanne(nVon, nBis, miete) : spanne(von, bis, miete), neu ? t('erg.gesamt') + ': ' + spanne(von, bis, miete) : '');
+      dazu(titel ? titel + (neu ? ', ' + t('erg.nachMieteK') : '') : t(neu ? 'erg.nachMiete' : 'erg.gesamt'), neu ? spanne(nVon, nBis, miete) : spanne(von, bis, miete), neu ? t('erg.gesamtK', { x: spanne(von, bis, miete) }) : '');
     };
-    if (r.bleibt != null) { if (neu) dazu(t('erg.nachMiete'), unterschied(r.bleibtNachMiete)); dazu(t('erg.gesamt'), unterschied(r.bleibt)); box.appendChild(liste); }
+    if (r.bleibt != null) { if (neu) dazu(t('erg.nachMiete'), unterschied(r.bleibtNachMiete), t('erg.gesamtK', { x: unterschied(r.bleibt) })); else dazu(t('erg.gesamt'), unterschied(r.bleibt)); box.appendChild(liste); }
+    else if (r.pfade && r.pfade.length) pfade(box, r, dazu, liste, neu);
+    else if (r.pfade && r.bleibtVon != null) box.appendChild(el('p', 'rw-hinweis', t('pf.keiner')));
     else if (r.wennBewilligt && r.wennNicht) {
       box.appendChild(el('p', '', t('erg.moeglich', { namen: namen(r.moeglich) })));
       [['erg.ja', r.wennBewilligt], ['erg.nein', r.wennNicht]].forEach(function (x) { zeile(t(x[0]), x[1].von, x[1].bis, x[1].nachMieteVon, x[1].nachMieteBis); }); box.appendChild(liste); box.appendChild(el('p', '', t('erg.anders')));
     } else if (r.bleibtVon != null) { zeile('', r.bleibtVon, r.bleibtBis, r.bleibtNachMieteVon, r.bleibtNachMieteBis); box.appendChild(liste); }
     else { var o = r.leist.vorher.ohneBetrag.concat(r.leist.nachher.ohneBetrag).filter(function (x, i, a) { return a.indexOf(x) === i; }); box.appendChild(el('p', 'rw-hinweis', o.length ? t('erg.keine', { namen: namen(o) }) : t('erg.keineOhne'))); }
-    vergleich(box, r, neu ? [m0, m1] : null);
-    if (r.wechsel && r.leist.vorher.ids.length && r.leist.nachher.ids.length) box.appendChild(el('p', '', t('erg.wechsel', { nach: namen(r.leist.nachher.ids), vor: namen(r.leist.vorher.ids) })));
+    if (r.leist.vorher.ok && r.leist.nachher.ok) { // nur mit fester Rechnung auf beiden Seiten; genannt wird nur, was sich ändert
+      var a0 = r.leist.vorher.ids, a1 = r.leist.nachher.ids, dazuL = a1.filter(function (x) { return a0.indexOf(x) < 0; }), wegL = a0.filter(function (x) { return a1.indexOf(x) < 0; });
+      if (dazuL.length) box.appendChild(el('p', '', t('erg.neu', { namen: namen(dazuL) }))); if (wegL.length) box.appendChild(el('p', '', t('erg.weg', { namen: namen(wegL) })));
+    }
     if (h.length) { box.appendChild(el('p', 'rw-seite', t('erg.hinweise'))); var u = el('ul', 'rw-liste'); h.forEach(function (x) { u.appendChild(el('li', '', t(x))); }); box.appendChild(u); }
+    vergleich(box, r, neu ? [m0, m1] : null);
     if (r.auchPruefen.length) box.appendChild(el('p', 'rw-klein', t('erg.auch', { namen: namen(r.auchPruefen) })));
   }
   function wasWenn(box, e) {
@@ -196,6 +228,6 @@ var RechenwegApp = (function () {
     }
     var b = el('section', 'rw-teil'), wb = el('div'); b.appendChild(el('h3', 'rw-h', t('ww.h'))); b.appendChild(wb); wasWenn(wb, e); box.appendChild(b); return true;
   }
-  return { init: function (c) { ctx = c; }, zeige: zeige, rechenweg: rechenweg, wasWenn: wasWenn, TEXTE: TEXTE, SPRACHEN: SPRACHEN, aenderung: aenderung, spanne: spanne };
+  return { init: function (c) { ctx = c; }, zeige: zeige, rechenweg: rechenweg, wasWenn: wasWenn, TEXTE: TEXTE, SPRACHEN: SPRACHEN, aenderung: aenderung, spanne: spanne, zelle: zelle };
 })();
 if (typeof module !== 'undefined') module.exports = RechenwegApp;

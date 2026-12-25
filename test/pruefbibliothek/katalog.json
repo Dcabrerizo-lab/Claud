@@ -7235,7 +7235,7 @@
   {
    "id": "ww-wenn",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“; Summe über Fallbibliothek und 1.500 Zufallshaushalte mit je 6 Änderungen: gezählte Leistung ist nie nur der andere Weg, keine mögliche Karte (auch Grundsicherung im Alter, Hilfe zum Lebensunterhalt) fehlt still, ohne festen Betrag keine Summe; drei Rentnerfälle von Hand; Hilfe zum Lebensunterhalt nur nach Positivliste als enthalten (Wohnform und Mitbewohner × Kind ein/aus); zahlt das Amt nachher Miete und sie steigt, weniger Personen sind da oder das Amt zahlt neu: immer mit Hinweis und unsicher; Spanne „voraussichtlich zwischen … und …“ passt zu den einzeln nachgerechneten Karten (10 Änderungen); feste Zahl nur, wenn alle gezählten Karten „ja“ sind, sonst zwei Fälle bewilligt/nicht; Kind ab 18: Einzug ohne Angabe zur Ausbildung und jeder Auszug nie sicher (Obergrenze beim Auszug ohne Verlust des Kindergelds), bestehendes Kind bei Miete oder Lohn sicher; Baby ohne Lohn: Hinweis nur zum Elterngeld",
+   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“; Summe über Fallbibliothek und 1.500 Zufallshaushalte mit je 6 Änderungen: gezählte Leistung ist nie nur der andere Weg, keine mögliche Karte (auch Grundsicherung im Alter, Hilfe zum Lebensunterhalt) fehlt still, ohne festen Betrag keine Summe; drei Rentnerfälle von Hand; Hilfe zum Lebensunterhalt nur nach Positivliste als enthalten (Wohnform und Mitbewohner × Kind ein/aus); zahlt das Amt nachher Miete und sie steigt, weniger Personen sind da oder das Amt zahlt neu: immer mit Hinweis und unsicher; Spanne „voraussichtlich zwischen … und …“ passt zu den einzeln nachgerechneten Karten (10 Änderungen); feste Zahl nur, wenn alle gezählten Karten „ja“ sind, sonst zwei Fälle bewilligt/nicht; Kind ab 18: Einzug ohne Angabe zur Ausbildung und jeder Auszug nie sicher (Obergrenze beim Auszug ohne Verlust des Kindergelds), bestehendes Kind bei Miete oder Lohn sicher; Baby ohne Lohn: Hinweis nur zum Elterngeld; breite Spanne: höchstens drei benannte Wege, eng, Ausschlüsse beachtet, mit der Wohngeld-Formel nachgerechnet",
    "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7298,6 +7298,82 @@
    "risiko": "hoch",
    "test": [
     "test/test-stat-beratung-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-schleife",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Bildschirm: Wer nur weitertippt, läuft nie im Kreis (Kindergeld, Kinderzuschlag, Bildung und Teilhabe, Unterhaltsvorschuss; Kinder, die passen und nicht passen): dieselbe Seite mit denselben Antworten höchstens zweimal; „Für welches Kind?“ bietet nur Kinder an, die nicht gleich abgelehnt werden; Grund mit Namen; bei einem Widerspruch nur die auslösenden Antworten, beide umrandet",
+   "herkunft": "Fund 25.12.2026 (Schleife beim Kinderzuschlag mit Enkelkind)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsfragen-schleife.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-jobcenter",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabellen Weiterbewilligung und weitere Jobcenter-Anlagen: Zufallslauf immer fertig, jede Frage mit Text, „Stimmt das noch?“ zeigt jeden Text und Betrag, der im Antrag steht; ohne Bestätigung bleibt der Abschnitt leer; doppeltes Kindergeld fällt auf; Unbekanntes steht nie im Vordruck",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-jobcenter.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rw-ansicht",
+   "bereich": "Bedienung",
+   "pruefung": "„So haben wir gerechnet“ und „Was wäre, wenn?“ in der gebauten App: ohne Lizenz, ohne Beratungsmodus und in der Ansicht für Ratsuchende nichts im DOM, auch nicht über Suche oder direkten Aufruf; Zeilen und Endbetrag wie im Rechenteil und auf der Karte; höchstens zwei Zusatzfragen; unsicher nie als fester Betrag; Angaben und Speicher unverändert; Fallwechsel leert alles; Druckfassung mit allen Zeilen; Tabelle wie die Karte („bis zu“, „mindestens“); Antrag nur für neu Dazukommendes; benannte Wege statt Riesenspanne; kein Rechenweg im Ausdruck für Ratsuchende",
+   "herkunft": "Auftrag David 25.12.2026 (Vergleich mit der Konkurrenz)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechenweg-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-vordruck-plugin",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Android-Plugin Vordruck wirklich ausgeführt gegen einen eigenen https-Rechner: Ein Amt, das Cookies setzt, bekommt nie eins zurück (Gegenprobe ohne Weiche), Anfrage ohne Gerätedaten, keine Weiterleitung, neutrale Dateinamen, 403/429/503 mit behaltener Datei, 404 ohne, „Alles löschen“ leert den Ordner",
+   "herkunft": "Fund des Prüfers 25.12.2026 (Capacitor sammelt Cookies für die ganze App)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-vordruck-plugin.js"
    ],
    "fassungen": [
     "start"
