@@ -77,6 +77,5 @@ Bildschirme und Tabellen bleiben deutsch. Gezeichnet wird deutsch, danach ersetz
 
 Datei zum Einlesen: eine Zeile je Text in derselben Reihenfolge, mindestens jede zehnte Zeile beginnt mit `@Nummer ` (Nummer aus `--offen`). Stimmt die Zeilenzahl eines Blocks nicht, wird nur dieser Block verworfen. `-` = bleibt deutsch.
 Nach einer Änderung eines deutschen Textes erscheint dieser Satz auf Deutsch, bis er neu übersetzt ist; nichts geht kaputt. Sätze aus Rechenteilen stehen in `tools/antrag-texte-zusatz.json`, Bruchstücke und Ortsnamen in `tools/antrag-texte-ohne.json`.
-**Bekannte Lücke (25.12.2026):** Unterhaltsvorschuss, Seite „Stimmt das noch?“ in einem späteren Monat: Dort stehen rund 190 Bezeichnungen des amtlichen Datenblatts (`src/uvg-antrag.js`) auf Deutsch. Fragen und Antworten des Antrags selbst sind übersetzt.
 Regeln: seriöses Du, in fa, fa-AF und ps die höfliche Form; amtliche Begriffe mit deutschem Wort in Klammern; „möglicherweise“ nie als sicher übersetzen; „bitte auf Deutsch“ steht bei Freitext automatisch.
 **Lese-Blatt** (`src/antrag-leseblatt.js`): Knopf auf dem Schluss-Bildschirm, zweisprachig, nur zum Lesen; ohne IBAN, Steuer-ID und Rentennummer.
