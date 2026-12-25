@@ -4828,7 +4828,7 @@
     if (undoFn) undoWeg(); // „Rückgängig“ eines vorher gelöschten Vorgangs holte sonst alles zurück, ohne PIN unverschlüsselt (Prüfkette Ordner 13.12.2026)
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
     if (window.Fallzeit && !alle) Fallzeit.loeschen(tresor.aktiv() ? tresor.aktiv().id : ''); // geleerter Vorgang: auch seine Minuten weg (bei „Alles löschen“ mit dem Tresor)
-    if (alle && window.StatBeratung) StatBeratung.vergessen();
+    if (window.StatBeratung) { if (alle) StatBeratung.vergessen(); else StatBeratung.fallVergessen(tresor.aktiv() ? tresor.aktiv().id : ''); }
     if (alle && NATIVE && plug('Vordruck')) plug('Vordruck').loeschen().catch(function () {}); // behaltene leere Formulare: verrieten sonst, welche Anträge es gab
     if (alle && window.Statistik) Statistik.vergessen(); // „Alles löschen“ löscht die Statistik mit (Tresor) und vergisst eingelesene Dateien
     // „Alles auf diesem Gerät löschen“ hält, was es sagt (l.alleWas: „Sprache, Anzeige und Automatisch löschen bleiben“, l.alleWasProfi außer Pflege: Lizenz weg; Prüfbibliothek

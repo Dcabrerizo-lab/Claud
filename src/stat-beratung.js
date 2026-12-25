@@ -130,12 +130,13 @@ var StatBeratung = (function () {
     if (k && (h === k || h === 2 * k)) w.forEach(function (x, i) { if (x >= (h === k ? 4 : 3) && (partner < 0 || x < w[partner])) partner = i; });
     return { texte: w.map(function (x, i) { return i === partner ? 'mindestens 3' : x > 0 && x < KLEIN ? 'unter 3' : String(x); }), balken: w.map(function (x, i) { return i === partner ? KLEIN : x > 0 && x < KLEIN ? 1 : x; }), summeZu: !!k && (h === k || h === 2 * k) && partner < 0 };
   }
+  var MINDESTENS = '„mindestens 3“: Der genaue Wert steht nicht da, weil sich sonst eine Zahl „unter 3“ ausrechnen ließe.', PRUEFEN = 'Kleine Zahlen vor der Weitergabe nach außen prüfen.';
   function dauerText(min) { var h = Math.floor(min / 60), m = min % 60; return h ? h + ' Std.' + (m ? ' ' + m + ' Min.' : '') : m + ' Min.'; }
   // → [{ titel, zeilen: [{ n, text, w }], hinweis }]; w = Länge des Balkens (nie genauer als der Text), ohne w kein Balken
   function teile(e, z, t) {
     var aus = (anpassung(t || {}) || { aus: [] }).aus, l = [], mit = e.n - e.ohne;
     if (!e.n) return l;
-    var liste = function (titel, paare, hinweis) { var p = paare.filter(function (x) { return x[1] > 0; }), s = schutz(p.map(function (x) { return x[1]; })); l.push(s.summeZu ? { titel: titel, hinweis: 'Zu wenige Beratungen, um das aufzuteilen.', zeilen: [] } : { titel: titel, hinweis: hinweis || '', zeilen: p.map(function (x, i) { return { n: x[0], text: s.texte[i], w: s.balken[i] }; }) }); };
+    var liste = function (titel, paare, hinweis) { var p = paare.filter(function (x) { return x[1] > 0; }), s = schutz(p.map(function (x) { return x[1]; })); l.push(s.summeZu ? { titel: titel, hinweis: 'Zu wenige Beratungen, um das aufzuteilen.', zeilen: [] } : { titel: titel, hinweis: ((s.texte.indexOf('mindestens 3') >= 0 ? MINDESTENS + ' ' : '') + (hinweis || '')).trim(), zeilen: p.map(function (x, i) { return { n: x[0], text: s.texte[i], w: s.balken[i] }; }) }); };
     var fest = function (o, k) { var p = Object.keys(o).map(function (c) { return [o[c], e[k][c] || 0]; }), r = mit - p.reduce(function (a, x) { return a + x[1]; }, 0); return p.concat([['keine Angabe', r]]); };
     var hinweis = e.ohne ? 'Ohne Beratungen aus Monaten, in denen ein Gerät weniger als 3 gezählt hat.' : '';
     if (z.monate.length > 1) liste('Beratungen je Monat', z.monate.map(function (mo, i) { return [MONATE[mo - 1], e.monate[i]]; }));
@@ -148,7 +149,7 @@ var StatBeratung = (function () {
     l.unshift({ titel: 'Beratungen', zeilen: kopf, hinweis: e.dn >= KLEIN && e.dn < e.n ? 'Zeiten nur aus Beratungen mit Angabe der Dauer.' : '' });
     return l.filter(function (x) { return x.zeilen.length || x.hinweis; });
   }
-  function csvZeilen(e, z, t) { var r = []; teile(e, z, t).forEach(function (x) { x.zeilen.forEach(function (y) { r.push([z.kurz + ' gesamt', x.titel, y.n, y.text]); }); }); return r; }
+  function csvZeilen(e, z, t) { var r = []; teile(e, z, t).forEach(function (x) { x.zeilen.forEach(function (y) { r.push([z.kurz + ' gesamt', x.titel, y.n, y.text]); }); if (x.hinweis) r.push([z.kurz, 'Hinweis: ' + x.titel, x.hinweis, '']); }); return r; }
 
   // ---------- Vorschläge aus dem Fall ----------
   // benutzt: [[Kategorie, Code]] aus dieser Sitzung; gespeichert: { antraege: [ids], pflege, wid } nur, wenn in dieser Sitzung nichts auffiel
@@ -161,7 +162,7 @@ var StatBeratung = (function () {
 
   // ==================== Oberfläche ====================
   // c = { an(), lesen() → Statistik-Daten, schreiben(d) → false wenn nicht gespeichert, monat() → 'JJJJ-MM', vorgang(), vorgangName(), alter() → Altersgruppe oder '', gespeichert(), frage(text), datei(name, text), geaendert(), t }
-  var c = null, benutztVon = {}, letzteArt = '', sek = null, vonKnopf = null, blattVg = null, letzte = null;
+  var c = null, benutztVon = {}, letzteArt = '', sek = null, vonKnopf = null, blattVg = null;
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn, id) { var b = el('button', cls, text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
@@ -181,12 +182,13 @@ var StatBeratung = (function () {
   }
   function gewaehlt(box, n) { return Array.prototype.filter.call(box.querySelectorAll('input[name="' + n + '"]'), function (i) { return i.checked; }).map(function (i) { return i.value; }); }
   // Formular; z = Vorbelegung { t, d, a, p }, gemessen = Minuten oder 0. Rückgabe: { box, lesen() → Zeile ohne Monat oder null bei falscher Zahl }
-  function formular(z, t, gemessen) {
+  // neuAnlegen: Dauer ohne Vorauswahl (außer gemessen); ohne Wahl wird nicht gezählt, sondern gefragt
+  function formular(z, t, gemessen, neuAnlegen) {
     var box = el('div', 'stb-form'), aus = t.aus, alle = themen(t).filter(function (x) { return x.da || z.t.indexOf(x.id) >= 0; }), zahl = null, meld = null;
     if (aus.indexOf('themen') < 0) box.appendChild(auswahl('Themen', 'checkbox', 'sbThema', alle.map(function (x) { return [x.id, x.n]; }), z.t, 'Mehrere sind möglich.'));
     if (aus.indexOf('dauer') < 0) {
       var fest = DAUERN.map(function (m) { return [String(m), m + ' Min.']; }), m0 = gemessen && DAUERN.indexOf(gemessen) < 0 ? [[String(gemessen), gemessen + ' Min. (gemessen)']] : [];
-      var eigen = z.d && DAUERN.indexOf(z.d) < 0 && z.d !== gemessen, wahl = eigen ? 'x' : z.d ? String(z.d) : '';
+      var eigen = z.d && DAUERN.indexOf(z.d) < 0 && z.d !== gemessen, wahl = eigen ? 'x' : z.d ? String(z.d) : neuAnlegen ? 'offen' : '';
       var f = auswahl('Dauer', 'radio', 'sbDauer', m0.concat(fest, [['x', 'Andere'], ['', 'Keine Angabe']]), [wahl], gemessen ? 'SoLo hat ' + gemessen + ' Minuten im Fall gemessen. Zeit ohne das Gerät ist nicht dabei.' : '');
       var lz = el('label', 'stb-zahl', 'Minuten '); zahl = el('input'); zahl.type = 'number'; zahl.id = 'sbMinuten'; zahl.min = '1'; zahl.max = String(MAX_MIN); zahl.inputMode = 'numeric'; zahl.value = eigen ? String(z.d) : ''; lz.appendChild(zahl); lz.hidden = !eigen; f.appendChild(lz);
       meld = el('p', 'msg stb-meld'); meld.setAttribute('role', 'alert'); f.appendChild(meld);
@@ -196,7 +198,8 @@ var StatBeratung = (function () {
     if (aus.indexOf('alter') < 0) box.appendChild(auswahl('Alter der ratsuchenden Person', 'radio', 'sbAlter', paare(ALTER), [z.a]));
     if (aus.indexOf('art') < 0) box.appendChild(auswahl('Art der Beratung', 'radio', 'sbArt', paare(ART), [z.p]));
     return { box: box, lesen: function () {
-      var d = gewaehlt(box, 'sbDauer')[0] || '', min = d === 'x' ? Number(zahl.value) : Number(d);
+      var dw = gewaehlt(box, 'sbDauer'), d = dw[0] || ''; if (zahl && !dw.length) { meld.textContent = 'Bitte die Dauer wählen oder „Keine Angabe“.'; var erste = box.querySelector('input[name="sbDauer"]'); if (erste) erste.focus(); return null; }
+      var min = d === 'x' ? Number(zahl.value) : Number(d);
       if (d === 'x' && !(min >= 1 && min <= MAX_MIN)) { meld.textContent = 'Bitte Minuten von 1 bis ' + MAX_MIN + ' eintragen.'; zahl.focus(); return null; }
       return { t: aus.indexOf('themen') < 0 ? gewaehlt(box, 'sbThema') : z.t, d: aus.indexOf('dauer') < 0 ? runden(min) : z.d, a: aus.indexOf('alter') < 0 ? gewaehlt(box, 'sbAlter')[0] || '' : z.a, p: aus.indexOf('art') < 0 ? gewaehlt(box, 'sbArt')[0] || '' : z.p };
     } };
@@ -204,8 +207,8 @@ var StatBeratung = (function () {
 
   // ---------- Seite „Beratung abschließen“ ----------
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { if (sek) { sek.hidden = true; sek.textContent = ''; } blattVg = null; letzte = null; }
-  function zuruecksetzen() { var war = offen(), a = $('app'), m = $('mappe'); zu(); vonKnopf = null; if (war && a && (!m || m.hidden)) a.classList.remove('pm'); }
+  function zu() { if (sek) { sek.hidden = true; sek.textContent = ''; } blattVg = null; }
+  function zuruecksetzen() { var war = offen(), a = $('app'), m = $('mappe'); zu(); meldungWeg(); vonKnopf = null; if (war && a && (!m || m.hidden)) a.classList.remove('pm'); }
   function schliessen() { if (!offen()) return; var id = vonKnopf; zuruecksetzen(); var z = $(id) || $('sbEnde'); if (z) z.focus(); }
   // knopfId: Knopf, über den die Seite geöffnet wurde (Fokus danach; die Leiste wird beim Zählen neu gezeichnet)
   function oeffnen(knopfId) {
@@ -224,30 +227,37 @@ var StatBeratung = (function () {
     var h = el('h2', '', 'Beratung abschließen'); h.tabIndex = -1; box.appendChild(h);
     var fall = c.vorgangName(); if (fall) box.appendChild(el('p', 'stb-fall', 'Fall: ' + fall));
     box.appendChild(el('p', '', 'Gezählt werden nur diese Angaben und der Monat. Der Name und der Fall werden nicht mitgezählt.'));
-    var f = formular({ t: vorschlag(benutztVon[v] || [], c.gespeichert(), t), d: gemessen, a: c.alter() || '', p: letzteArt }, t, gemessen); box.appendChild(f.box);
+    var f = formular({ t: vorschlag(benutztVon[v] || [], c.gespeichert(), t), d: gemessen, a: c.alter() || '', p: letzteArt }, t, gemessen, true); box.appendChild(f.box);
+    var jm = c.monat(), vm = vormonat(jm); box.appendChild(auswahl('Monat', 'radio', 'sbMonat', [[jm, 'dieser (' + monatText(jm) + ')'], [vm, 'voriger (' + monatText(vm) + ')']], [jm]));
     var msg = el('p', 'msg stb-meld'); msg.setAttribute('role', 'alert'); box.appendChild(msg);
     var b = el('div', 'btns');
     b.appendChild(knopf('btn', 'Beratung zählen', function () {
       if (!gilt()) { zuruecksetzen(); return; }
-      var z = f.lesen(); if (!z) return; z.m = c.monat(); z = zeile(z); var x = daten(), l = x && (x.b || []);
+      var z = f.lesen(); if (!z) return; z.m = monatWahl() || c.monat(); z = zeile(z); var x = daten(), l = x && (x.b || []);
       if (!z || !x || l.length >= MAX_ZEILEN) { msg.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; return; }
       x.b = sortiert(l.concat([z])); if (!sichern(x)) { msg.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; return; }
-      if (z.p) letzteArt = z.p; letzte = { z: z, benutzt: benutztVon[v], minuten: min }; erledigt(v); fertig(box);
+      if (z.p) letzteArt = z.p; var alt = { z: z, vg: v, benutzt: benutztVon[v], minuten: min }; erledigt(v); schliessen(); gezaehlt(alt);
     }, 'sbZaehlen'));
-    b.appendChild(knopf('btn ghost', 'Nicht zählen', function () { if (gilt()) erledigt(v); schliessen(); }, 'sbNicht')); box.appendChild(b);
+    b.appendChild(knopf('btn ghost', 'Nicht zählen', function () { if (gilt()) erledigt(v); schliessen(); }, 'sbNicht'));
     box.appendChild(el('p', 'small muted', '„Nicht zählen“ verwirft die Angaben' + (gemessen ? ' und die gemessene Zeit' : '') + '. Der Fall bleibt, wie er ist.'));
-    h.focus({ preventScroll: true });
+    b.classList.add('stb-fuss'); box.appendChild(b); h.focus({ preventScroll: true });
   }
+  function vormonat(m) { var j = +m.slice(0, 4), n = +m.slice(5) - 1; if (!n) { j--; n = 12; } return j + '-' + (n < 10 ? '0' : '') + n; }
+  function monatWahl() { return sek ? gewaehlt(sek, 'sbMonat')[0] || '' : ''; }
   // Nächste Beratung im selben Fall beginnt neu: Vorschläge und gemessene Zeit weg
   function erledigt(v) { delete benutztVon[v]; if (typeof Fallzeit !== 'undefined') { Fallzeit.loeschen(v); Fallzeit.oeffnen(v); } }
-  function fertig(box) {
-    var z = letzte.z; box.textContent = ''; var h = el('h2', '', 'Beratung gezählt'); h.tabIndex = -1; box.appendChild(h);
-    box.appendChild(el('p', '', monatText(z.m) + ': ' + zeileText(z, daten().t))); var msg = el('p', 'msg'); msg.setAttribute('role', 'status');
-    var b = el('div', 'btns'); b.appendChild(knopf('btn', 'Fertig', schliessen, 'sbFertig'));
-    b.appendChild(knopf('btn ghost', 'Rückgängig', function () {
-      if (!gilt() || !letzte) { zuruecksetzen(); return; } if (!entfernen(letzte.z)) { msg.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; return; }
-      if (letzte.benutzt) benutztVon[blattVg] = letzte.benutzt; if (letzte.minuten && zeitAn()) Fallzeit.zurueck(blattVg, letzte.minuten); letzte = null; box.textContent = ''; seite(box);
-    }, 'sbZurueck')); box.appendChild(b); box.appendChild(msg); h.focus({ preventScroll: true });
+  // Zurück im Fall: Meldung mit „Rückgängig“ oben auf der Seite, bis die Ansicht oder der Fall wechselt
+  function meldungWeg() { var m = $('sbGezaehlt'); if (m) m.remove(); }
+  function gezaehlt(alt) {
+    meldungWeg(); var haupt = $('inhalt'); if (!haupt) return; var m = el('div', 'stb-gezaehlt'); m.id = 'sbGezaehlt'; m.lang = 'de'; m.dir = 'ltr'; m.setAttribute('role', 'status');
+    var leiste = $('vgAktiv'); haupt.insertBefore(m, leiste && leiste.parentNode === haupt ? leiste.nextSibling : haupt.firstChild);
+    var t = el('span', '', 'Beratung gezählt, ' + monatText(alt.z.m) + '.'); m.appendChild(t);
+    m.appendChild(knopf('linkbtn', 'Rückgängig', function () {
+      if (!an() || c.vorgang() !== alt.vg) { meldungWeg(); return; }
+      if (!entfernen(alt.z)) { t.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; return; }
+      if (alt.benutzt) benutztVon[alt.vg] = alt.benutzt; if (alt.minuten && zeitAn()) Fallzeit.zurueck(alt.vg, alt.minuten);
+      t.textContent = 'Rückgängig gemacht. Die Beratung zählt nicht.'; this.remove(); var k = $('sbEnde'); if (k) k.focus();
+    }, 'sbZurueck'));
   }
   function zeileText(z, t) { return [z.t.map(function (x) { return themaName(t, x); }).join(', ') || 'ohne Thema', z.d ? dauerText(z.d) : 'Dauer: keine Angabe', z.a ? ALTER[z.a] : 'Alter: keine Angabe', z.p ? ART[z.p] : 'Art: keine Angabe'].join(' · '); }
   function entfernen(z, statt) {
@@ -335,11 +345,14 @@ var StatBeratung = (function () {
     return w;
   }
   function pdfTeile(e, z, t) { var b = []; teile(e, z, t).forEach(function (x) { b.push({ t: 'h', text: x.titel }); var max = Math.max.apply(null, x.zeilen.map(function (y) { return y.w || 0; }).concat([1])); x.zeilen.forEach(function (y) { b.push({ t: y.w === undefined ? 'li' : 'balken', text: y.n + ': ' + y.text, anteil: y.w === undefined ? undefined : y.w / max }); }); if (x.hinweis) b.push({ t: 'small', text: x.hinweis }); }); return b; }
+  // Fall geleert: Vorschläge weg
+  function fallVergessen(v) { delete benutztVon[v]; meldungWeg(); }
   function vergessen() { benutztVon = {}; letzteArt = ''; auf = {}; bearbeitet = null; zeigeAlle = false; zuruecksetzen(); }
-  function imMonat() { var d = an() ? daten() : null; if (!d || !d.b || !d.b.length) return null; var m = c.monat(); return d.b.filter(function (x) { return x.m === m; }).length; }
+  // Kennzahl der Startseite: immer die abgeschlossenen Beratungen dieses Geräts im laufenden Monat (auch 0)
+  function imMonat() { var d = an() ? daten() : null; if (!d) return null; var m = c.monat(); return (d.b || []).filter(function (x) { return x.m === m; }).length; }
 
-  return { THEMEN: THEMEN, ALTER: ALTER, ART: ART, BAND: BAND, LEISTUNG: LEISTUNG, BRIEF: BRIEF, WIDER: WIDER, runden: runden, gruppe: gruppe, zeile: zeile, zeilen: zeilen, sortiert: sortiert, anpassung: anpassung, themen: themen, themenDatei: themenDatei, ausThemenDatei: ausThemenDatei, uebernehmen: uebernehmen,
+  return { PRUEFEN: PRUEFEN, THEMEN: THEMEN, ALTER: ALTER, ART: ART, BAND: BAND, LEISTUNG: LEISTUNG, BRIEF: BRIEF, WIDER: WIDER, runden: runden, gruppe: gruppe, zeile: zeile, zeilen: zeilen, sortiert: sortiert, anpassung: anpassung, themen: themen, themenDatei: themenDatei, ausThemenDatei: ausThemenDatei, uebernehmen: uebernehmen,
     summen: summen, eigeneNamen: eigeneNamen, dateiOk: dateiOk, zeitraum: zeitraum, auswerten: auswerten, schutz: schutz, teile: teile, csvZeilen: csvZeilen, vorschlag: vorschlag, dauerText: dauerText,
-    init: init, an: an, benutzt: benutzt, oeffnen: oeffnen, offen: offen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, zeichnen: zeichnen, themenEinlesen: themenEinlesen, druck: druck, pdfTeile: pdfTeile, vergessen: vergessen, imMonat: imMonat };
+    init: init, an: an, benutzt: benutzt, oeffnen: oeffnen, offen: offen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, zeichnen: zeichnen, themenEinlesen: themenEinlesen, druck: druck, pdfTeile: pdfTeile, vergessen: vergessen, fallVergessen: fallVergessen, imMonat: imMonat };
 })();
 if (typeof module !== 'undefined') module.exports = StatBeratung;

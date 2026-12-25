@@ -151,6 +151,7 @@ var Statistik = (function () {
       r.monate.forEach(function (n, i) { if (n) z.push([jahr + '-' + zwei(i + 1), KAT_DE[r.kat], r.name, anzeige(n)].map(csvFeld).join(';')); });
       z.push([(zeit ? zeit.kurz : jahr) + ' gesamt', KAT_DE[r.kat], r.name, jahrAnzeige(r)].map(csvFeld).join(';'));
     });
+    if (z.length > 1 && SB()) z.push([zeit ? zeit.kurz : jahr, 'Hinweis', SB().PRUEFEN, ''].map(csvFeld).join(';'));
     return '﻿' + z.join('\r\n') + '\r\n';
   }
   // Datei für die Leitung (genaue Summen, nur Zahlen) und strenges Einlesen
@@ -189,7 +190,7 @@ var Statistik = (function () {
     return [{ blocks: b }];
   }
   function hinweisDe(geraete) {
-    return 'Nur Zählwerte je Monat, keine Angaben zu Personen. Werte unter 3 stehen als „unter 3“.' + (geraete > 1 ? ' Zusammengezählt aus ' + geraete + ' Geräten.' : '');
+    return 'Nur Zählwerte je Monat, keine Angaben zu Personen. Werte unter 3 stehen als „unter 3“.' + (geraete > 1 ? ' Zusammengezählt aus ' + geraete + ' Geräten.' : '') + (SB() ? ' ' + SB().PRUEFEN : '');
   }
   // Jahresübersicht als Tabelle (Drucken im Browser); nur mit textContent gebaut
   function druckBlatt(doc, m, jahr, geraete, zeit, e, t) {

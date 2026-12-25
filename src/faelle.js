@@ -11,7 +11,7 @@
 //    7 Tagen“ nicht mit. Die Angaben sind ohne PIN nicht lesbar (tresor.ueberall liefert dafür null).
 //  - Der leere, unbenannte Standard-Vorgang zählt nicht als Fall („Noch keine Fälle“).
 // Skizze A (Entscheidung David 14.12.2026, Design „Stil 4“): oben Gruß nach Tageszeit und „+ Neuer Fall“; Kennzahlen „Fälle“, „Fristen in 7 Tagen“
-// (rot) und „Beratungen diesen Monat“ (NUR wenn die Statistik ohne Namen eingeschaltet ist: Monatssumme „beratung“ aus src/statistik.js, sonst
+// (rot) und „Abgeschlossene Beratungen diesen Monat“ (NUR wenn die Statistik ohne Namen eingeschaltet ist: src/stat-beratung.js imMonat, sonst
 // weggelassen); Farbmarken je Fall aus vorhandenen Angaben: Check (lotse.state mit Angaben), Pflege (lotse.pflegecheck mit Angaben), Bescheid
 // (Schritt „Bescheid da“/„Widerspruch“ in „Meine Anträge“ oder ein erstellter Widerspruch lotse.schreiben); Frist rot mit Datum. Gesperrte Fälle:
 // keine Marken. „Fristen“ in der Seitenleiste: nurFristen(true) zeigt nur Fälle mit offener Frist (gleiche Sortierung).
@@ -276,10 +276,7 @@ var Faelle = (function () {
     return tab;
   }
   // „Beratungen diesen Monat“: nur aus der Statistik ohne Namen (eingeschaltet), sonst null (Karte entfällt)
-  function beratungenMonat() {
-    try { var ab = typeof StatBeratung !== 'undefined' ? StatBeratung.imMonat() : null; if (ab != null) return ab; } catch (x) { /* sonst wie bisher */ } // sobald die Stelle Beratungen abschließt, zählen diese
-    try { if (typeof Statistik === 'undefined' || !Statistik.aktiv || !Statistik.aktiv() || !Statistik.monatSumme) return null; var n = Statistik.monatSumme('beratung'); return typeof n === 'number' ? n : null; } catch (x) { return null; }
-  }
+  function beratungenMonat() { try { return typeof StatBeratung !== 'undefined' ? StatBeratung.imMonat() : null; } catch (x) { return null; } }
   function nurFristen(x) { if (x === undefined) return nurFr; nurFr = !!x; zeigeAlle = false; if (ctx) zeichnen(); return nurFr; }
   function init(c) { ctx = c; }
   // Beim Verlassen der App-Sitzung (Sperren, Ansicht für Ratsuchende): Suche und Formular vergessen

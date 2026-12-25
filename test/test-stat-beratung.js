@@ -76,6 +76,7 @@ ck('abgeschaltete Angabe erscheint nicht', !B.teile(B.auswerten([{ s: B.summen([
   ck('Schutz greift nur, wenn nötig', gleich(B.schutz([5, 1, 7]).texte, ['mindestens 3', 'unter 3', '7']) && gleich(B.schutz([5, 1, 2, 7]).texte, ['5', 'unter 3', 'unter 3', '7']) && B.schutz([2, 2]).summeZu);
 }
 // ---------- Ausgabe ----------
+{ const m = Array.from({ length: 5 }, () => Z('2026-10', ['wo'], 30, 'a25', 'p')).concat(Z('2026-10', ['wo'], 30, 'a65', 'p')), e2 = B.auswerten([{ s: B.summen(m), tn: {} }], {}, J), c2 = S.csv({}, '2026', J, e2, {}); ck('„mindestens 3“ wird in CSV und PDF erklärt', /mindestens 3\r\n/.test(c2) && /ausrechnen ließe/.test(c2) && /ausrechnen ließe/.test(JSON.stringify(B.pdfTeile(e2, J, {}))), c2); }
 const csv = S.csv({}, '2026', B.zeitraum(2026, 'q4'), B.auswerten(eig, T, B.zeitraum(2026, 'q4')), T);
 ck('CSV: gleiche Spalten, Zeitraum, Themen; keine genaue 1 oder 2', csv.includes('2026 Q4 gesamt;Beratungen;Abgeschlossene Beratungen;6\r\n') && csv.includes('2026 Q4 gesamt;Themen;Mietschulden;unter 3') && !/;[12]\r\n/.test(csv), csv);
 ck('CSV: Thema wie eine Formel entschärft', S.csv({}, '2026', J, B.auswerten(eig, { eigen: [{ id: 'x00aa01', n: '=1+1' }] }, J), {}).includes(";'=1+1;"));

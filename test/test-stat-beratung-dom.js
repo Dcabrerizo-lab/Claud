@@ -26,7 +26,7 @@ const setz = (A, name, wert, wo) => { const i = [...A.d.querySelectorAll((wo || 
 const roh = (A) => A.w.__solo.statRoh(), b = (A) => (roh(A) || {}).b || [];
 const aendere = (A, e, v) => { if (typeof v === 'boolean') e.checked = v; else e.value = v; e.dispatchEvent(new A.w.Event('change', { bubbles: true })); };
 const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(20); A.$('stBereich').open = true; A.$('stBereich').dispatchEvent(new A.w.Event('toggle')); await warte(20); };
-const M = S.monat();
+const M = S.monat(), VM = M.endsWith('-01') ? (+M.slice(0, 4) - 1) + '-12' : M.slice(0, 5) + String(+M.slice(5) - 1).padStart(2, '0');
 (async () => {
   const T = await testLizenzen(), html = T.html(fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8')), liz = { 'lotse.beratung': '1', 'lotse.profi': T.gueltig };
   const los = async (mem) => { const A = starte(html, mem); await bis(() => A.w.SoloProfi && A.w.SoloProfi.geladen()); await warte(80); return A; };
@@ -41,22 +41,26 @@ const M = S.monat();
   A.klick(A.$('sbEnde')); await warte(10);
   ck('Seite offen, Fokus auf der Überschrift, Fall genannt', sicht(A.$('sbBlatt')) && A.d.activeElement === A.d.querySelector('#sbBlatt h2') && /Erika/.test(A.$('sbBlatt').textContent));
   ck('vorausgefüllt: Themen aus dem Brief, Alter aus dem Fall; Dauer und Art nicht geraten', wahl(A, 'sbThema').join() === 'jc,br' && wahl(A, 'sbAlter').join() === 'a40' && wahl(A, 'sbDauer').join() === '' && wahl(A, 'sbArt').join() === '', [wahl(A, 'sbThema'), wahl(A, 'sbAlter')]);
-  setz(A, 'sbThema', 'wi'); setz(A, 'sbArt', 'p'); setz(A, 'sbDauer', 'x'); A.klick(A.$('sbZaehlen')); await warte(5);
+  setz(A, 'sbThema', 'wi'); setz(A, 'sbArt', 'p'); ck('Dauer ohne Vorauswahl', !A.d.querySelector('#sbBlatt input[name="sbDauer"]:checked')); A.klick(A.$('sbZaehlen')); await warte(5); ck('Dauer nicht gewählt: Hinweis statt Zählen', b(A).length === 0 && /Bitte die Dauer wählen/.test(A.$('sbBlatt').textContent)); setz(A, 'sbDauer', 'x'); A.klick(A.$('sbZaehlen')); await warte(5);
   ck('eigene Zahl fehlt: Hinweis, nichts gezählt', b(A).length === 0 && /Bitte Minuten/.test(A.$('sbBlatt').textContent));
   A.$('sbMinuten').value = '47'; A.klick(A.$('sbZaehlen')); await warte(10);
-  ck('gezählt: genau eine Zeile ohne Name, Fall, Tag, Uhrzeit', JSON.stringify(b(A)) === JSON.stringify([{ m: M, t: ['br', 'jc', 'wi'], d: 45, a: 'a40', p: 'p' }]) && /Beratung gezählt/.test(A.$('sbBlatt').textContent), b(A));
+  ck('gezählt: genau eine Zeile ohne Name, Fall, Tag, Uhrzeit', JSON.stringify(b(A)) === JSON.stringify([{ m: M, t: ['br', 'jc', 'wi'], d: 45, a: 'a40', p: 'p' }]) && !sicht(A.$('sbBlatt')) && /Beratung gezählt/.test(A.$('sbGezaehlt').textContent) && A.d.activeElement.id === 'sbEnde', b(A));
   ck('nichts zur Person in der Statistik', !/Erika|Muster|91054/.test(JSON.stringify(roh(A))) && !A.w.__solo.vgListe().some((v) => JSON.stringify(roh(A)).includes(v.id)));
-  A.klick(A.$('sbZurueck')); await warte(10); ck('Rückgängig: weg, Vorschläge wieder da', b(A).length === 0 && wahl(A, 'sbThema').join() === 'jc,br');
-  setz(A, 'sbDauer', '30'); A.klick(A.$('sbZaehlen')); await warte(5); A.klick(A.$('sbFertig')); await warte(10);
-  ck('Fertig: Seite zu, Fokus zurück', !sicht(A.$('sbBlatt')) && b(A).length === 1 && A.d.activeElement.id === 'sbEnde', A.d.activeElement.id);
+  A.klick(A.$('sbZurueck')); await warte(10); ck('Rückgängig: weg und gesagt', b(A).length === 0 && /zählt nicht/.test(A.$('sbGezaehlt').textContent) && !A.$('sbZurueck')); A.klick(A.$('sbEnde')); await warte(5); ck('Vorschläge wieder da', wahl(A, 'sbThema').join() === 'jc,br');
+  setz(A, 'sbDauer', '30'); A.klick(A.$('sbZaehlen')); await warte(5);
+  ck('nach dem Zählen gleich zurück im Fall, Fokus am Knopf', !sicht(A.$('sbBlatt')) && b(A).length === 1 && A.d.activeElement.id === 'sbEnde', A.d.activeElement.id);
   A.klick(A.$('sbEnde')); await warte(5); ck('zweite Beratung im selben Fall: beginnt neu, Art wie zuletzt', wahl(A, 'sbThema').length === 0 && wahl(A, 'sbArt').join() === 'p', [wahl(A, 'sbThema'), wahl(A, 'sbArt')]);
+  setz(A, 'sbMonat', VM); setz(A, 'sbDauer', '15'); A.klick(A.$('sbZaehlen')); await warte(5); ck('voriger Monat wählbar', b(A).some((x) => x.m === VM && x.d === 15)); A.klick(A.$('sbZurueck')); await warte(5); ck('auch dort rückgängig', b(A).length === 1); A.klick(A.$('sbEnde')); await warte(5);
   A.klick(A.$('sbNicht')); await warte(5); ck('„Nicht zählen“: nichts gezählt, Seite zu', b(A).length === 1 && !sicht(A.$('sbBlatt')));
   A.klick(A.$('sbEnde')); await warte(5); A.w.__solo.vgAnlegen('Bernd'); await warte(20); ck('Fallwechsel schließt die Seite', !sicht(A.$('sbBlatt')) && !/Erika/.test((A.$('sbBlatt') || {}).textContent || ''));
   A.klick(A.$('sbEnde')); await warte(5); A.klick(A.$('sbClose')); await warte(20); ck('Zurück schließt ohne zu zählen', !sicht(A.$('sbBlatt')) && b(A).length === 1);
-  for (let i = 0; i < 3; i++) { A.klick(A.$('sbEnde')); await warte(5); setz(A, 'sbThema', 'wo'); setz(A, 'sbDauer', '60'); setz(A, 'sbAlter', 'a65'); setz(A, 'sbArt', 't'); A.klick(A.$('sbZaehlen')); await warte(5); A.klick(A.$('sbFertig')); await warte(5); }
+  for (let i = 0; i < 3; i++) { A.klick(A.$('sbEnde')); await warte(5); setz(A, 'sbThema', 'wo'); setz(A, 'sbDauer', '60'); setz(A, 'sbAlter', 'a65'); setz(A, 'sbArt', 't'); A.klick(A.$('sbZaehlen')); await warte(5); }
 
   A.w.AntragswegApp.oeffnen('wohngeld'); await bis(() => sicht(A.$('aw'))); A.klick(A.$('awClose')); await bis(() => !sicht(A.$('aw'))); await warte(20); A.klick(A.$('sbEnde')); await warte(5);
   ck('geöffneter Antrag wird als Thema vorgeschlagen', wahl(A, 'sbThema').join() === 'wo,an', wahl(A, 'sbThema')); A.klick(A.$('sbNicht')); await warte(5);
+
+  ck('Kennzahl zählt nur Abgeschlossene', A.w.StatBeratung.imMonat() === b(A).length);
+  A.w.__solo.unterseite('einst', 'sicher'); await warte(20); ck('Meldung weg nach Ansichtswechsel', !A.$('sbGezaehlt'));
 
   // Auswertung, ändern, löschen
   await fach(A); const ber = () => A.$('stBer').textContent;
@@ -71,10 +75,11 @@ const M = S.monat();
   const t = roh(A).t; ck('Themen: eigenes, umbenannt, ausgeblendet, Angabe aus', t.eigen[0].n === 'Mietschulden' && t.name.jc === 'Jobcenter' && t.weg.join() === 'rf' && t.aus.join() === 'art', t);
   aendere(A, A.$('sbName-wo'), 'Jobcenter'); await warte(5); ck('doppelter Name abgelehnt', !roh(A).t.name.wo && /gibt es schon/.test(A.$('stMsg').textContent));
   A.klick(A.$('sbEnde')); await warte(5); const seite = A.$('sbBlatt').textContent; ck('Seite folgt der Anpassung', /Mietschulden/.test(seite) && !/Rundfunkbeitrag/.test(seite) && !/Art der Beratung/.test(seite));
-  setz(A, 'sbThema', t.eigen[0].id); A.klick(A.$('sbZaehlen')); await warte(5); A.klick(A.$('sbFertig')); await fach(A);
+  setz(A, 'sbThema', t.eigen[0].id); setz(A, 'sbDauer', ''); A.klick(A.$('sbZaehlen')); await warte(5); await fach(A);
   A.klick(A.$('sbThemenAus')); const liste = A.w.Statistik.letzteAusgabe(); A.klick(A.$('stDatei')); const leitung = A.w.Statistik.letzteAusgabe(); A.klick(A.$('stCsv')); const csv = A.w.Statistik.letzteAusgabe(); A.klick(A.$('stDruck')); await warte(20);
   ck('Themenliste ohne Zahlen', /Themen\.json$/.test(liste.name) && !/"b"|"m"|"s"/.test(liste.text), liste.text);
   ck('Datei für die Leitung: Summen, keine Zeilen', S.ausDatei(leitung.text).s[M].n === 4 && !('b' in JSON.parse(leitung.text)) && S.ausDatei(leitung.text).nr === 1);
+  ck('Satz zu kleinen Zahlen in CSV, Druck und bei den Dateien', [csv.text, A.gedruckt, A.$('stBereich').textContent].every((x) => /Kleine Zahlen vor der Weitergabe nach außen prüfen/.test(x)));
   ck('CSV und Druck mit den Beratungen', csv.text.includes('Themen;Wohngeld und Wohnen;') && csv.text.includes('Abgeschlossene Beratungen;4') && /Abgeschlossene Beratungen/.test(A.gedruckt) && !/Erika|Bernd/.test(csv.text + A.gedruckt));
   {
     const L = await los(liz); await fach(L); L.klick(L.$('stAnBtn')); await warte(10); await fach(L);
@@ -92,7 +97,7 @@ const M = S.monat();
   aendere(A, A.$('sbZeit'), true); await warte(5); A.arbeite(20); ck('eingeschaltet: aktive Minuten', min() === 20, min()); A.vor(60); A.arbeite(1); ck('lange Pause zählt nur 2 Minuten', min() <= 23, min());
   ck('kein eigener Schlüssel im Speicher', !Object.keys(A.mem).some((k) => /fallzeit/.test(k)));
   A.klick(A.$('sbEnde')); await warte(5); ck('gemessene Zeit auf 5 Minuten vorgeschlagen und so bezeichnet', wahl(A, 'sbDauer').join() === '20' && /gemessen/.test(A.$('sbBlatt').textContent), wahl(A, 'sbDauer'));
-  A.klick(A.$('sbZaehlen')); await warte(5); ck('danach beginnt die Zeit neu', min() === 0 && b(A).some((x) => x.d === 20)); A.klick(A.$('sbZurueck')); await warte(5); ck('Rückgängig: Minuten wieder da', min() >= 20, min()); A.klick(A.$('sbClose')); await warte(10);
+  A.klick(A.$('sbZaehlen')); await warte(5); ck('danach beginnt die Zeit neu', min() === 0 && b(A).some((x) => x.d === 20)); A.klick(A.$('sbZurueck')); await warte(5); ck('Rückgängig: Minuten wieder da', min() >= 20, min());
   const vorher = min(); A.vor(1.5); A.w.__solo.sperren(); await bis(() => A.neustart > 0); ck('Sperre: letzte Minuten vorher gespeichert', A.neustart > 0 && min() >= vorher + 1, [vorher, min()]);
   await fach(A); A.frage = false; aendere(A, A.$('sbZeit'), false); await warte(5); ck('Ausschalten abgelehnt: bleibt an', A.$('sbZeit').checked && min() > 0);
   A.frage = true; aendere(A, A.$('sbZeit'), false); await warte(5); ck('Ausschalten löscht die Minuten, Beratungen bleiben', min() === null && b(A).length === 3); aendere(A, A.$('sbZeit'), true); await warte(5); ck('wieder an: beginnt bei 0', min() === 0, min());
