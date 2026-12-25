@@ -162,7 +162,7 @@ var WohngeldAntrag = (function () {
     if (!jn(wg.schonDa)) dazu('schonDa', 'wgWohnung');
     if (wg.schonDa === 'nein') { ['neuStr', 'neuNr', 'neuOrt'].forEach(function (k) { if (!txt(wg[k])) dazu(k, 'wgWohnung'); }); if (!K.plz(wg.neuPlz)) dazu('neuPlz', 'wgWohnung'); if (!K.datumLage(wg.einzug, 'nach', tag)) dazu('einzug', 'wgWohnung'); }
     var g1 = form === 'BY' ? 14 : 12, g2 = form === 'BY' ? 22 : 21;
-    ART[form].haus.forEach(function (q) { if (q[0] === 'vermoegenHoch' && aus.some(function (x) { return x.id === 'mitVerwandt'; })) return; if (gilt(q, a, form) && !hausWert(a, q[0], tag)) dazu(q[0], q[1] < g1 ? 'wgHaushalt' : q[1] < g2 ? 'wgGeld' : 'wgMiete'); });
+    ART[form].haus.forEach(function (q) { if (q[0] === 'vermoegenHoch' && aus.some(function (x) { return x.id === 'mitVerwandt'; })) return; if (gilt(q, a, form) && !hausWert(a, q[0], tag)) dazu(q[0], q[1] < g1 || q[0] === 'dritterZahlt' ? 'wgHaushalt' : q[1] < g2 ? 'wgGeld' : 'wgMiete'); });
     ART[form].aendert.forEach(function (q) { if (gilt(q, a, form) && ['nein', 'weniger', 'mehr'].indexOf(wg[q[0]]) < 0) dazu(q[0], q[1] < 21 ? 'wgGeld' : 'wgMiete'); });
     if (['haupt', 'unter', 'heim', 'eigenesMfh', 'sonst'].indexOf(wg.ichBin) < 0) dazu('ichBin', 'wgMiete');
     if (!flaeche(wg.flaeche)) dazu('flaeche', 'wgMiete');
