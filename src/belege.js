@@ -102,8 +102,9 @@ var Belege = (function () {
   function miete(zz, o) {
     var s = sammler(o), hin = [], weg = /kaution|sicherheit|je\s?(m²|m2|qm)|pro\s?(m²|m2|qm|quadrat)|\/\s?(m²|m2|qm)|erh[öo]h|bisher|alte?\s+(miete|grund)|vergleich|j[äa]hrlich|im jahr|p\.\s?a\.|abrechnung|nachzahlung|guthaben|mahn|r[üu]ckstand/i;
     var k = suche(zz, /(grund-?|(netto-?\s?)?kalt-?|nettokalt-?)miete/i, new RegExp(weg.source + '|brutto-?\\s?kalt|warm-?miete', 'i'));
-    var zusammen = suche(zz, /(neben|betriebs)-?(kosten)?\w*\s*(und|\+|\/|u\.|inkl\.?|einschl\w*\.?|mit)\s*(der\s+)?heiz|heiz\w*\s*(und|\+|\/|u\.)\s*(neben|betriebs)/i, weg);
-    var n = suche(zz, /(neben|betriebs)-?kosten/i, new RegExp(weg.source + '|heiz', 'i')), h = suche(zz, /heiz(ung|kosten)/i, new RegExp(weg.source + '|neben-?kosten|betriebs-?kosten|nebenk\\w*|betriebs-\\s', 'i'));
+    // Heizung und Nebenkosten in einer Zeile = ein Betrag für beides; „Nebenkosten ohne Heizung“ sind reine Nebenkosten
+    var beides = '^(?!.*ohne\\s+(die\\s+)?heiz)(?=.*(neben|betriebs))(?=.*heiz).*', zusammen = suche(zz, new RegExp(beides, 'i'), weg);
+    var n = suche(zz, /(neben|betriebs)-?kosten/i, new RegExp(weg.source + '|' + beides, 'i')), h = suche(zz, /heiz(ung|kosten)/i, new RegExp(weg.source + '|neben|betriebs', 'i'));
     var g = suche(zz, /(gesamt-?\s?miete|warm-?\s?miete|miete\s+(gesamt|insgesamt|warm)|monatlich\s+(zu\s+zahlen|insgesamt)|gesamt(betrag|zahlung)?\b|insgesamt)/i, weg);
     if (/brutto-?\s?kalt-?miete/i.test(zz.join('\n')) && !k) { k = { grund: 'Auf dem Papier steht nur die Bruttokaltmiete. Darin stecken schon Nebenkosten.' }; }
     if (zusammen) { var z2 = 'Nebenkosten und Heizung stehen in einem Betrag' + (zusammen.cent ? ' (' + alsBetrag(zusammen.cent) + ' €)' : '') + '. Frag beim Vermieter nach, wie viel davon Heizung ist.'; if (!n || !n.cent) n = { grund: z2 }; if (!h || !h.cent) h = { grund: z2 }; }
