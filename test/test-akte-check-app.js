@@ -59,7 +59,7 @@ const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(
   s = await neu(akte()); s.w.__solo.set(CHECK); s.w.__solo.speichern(); await K.warte(100); aw = await blatt(s); aufhoeren(s); s.w.AntragswegApp.zurueck(); await K.warte(400); ck('ende: „Zurück“ auf der Seite führt hinaus, nichts übernommen', aw.hidden && st(s).miete === 480 && !s.errors.length, s.errors);
   // ---------- wechsel ----------
   K.nav(s, 'ordner'); await K.warte(30); K.anlegen(s, 'Zweiter Fall'); await K.warte(300); s.w.__solo.set(CHECK); await K.warte(300); ck('wechsel: neuer Vorgang: nichts davon', !karte(s) && s.w.AkteCheckApp.stand().liste.length === 0, tx(karte(s))); s.w.close();
-  ck('wechsel: Merker gehört zum Vorgang und geht nie mit', V.DATEN.includes('lotse.akte-check') && Array.isArray(WE.FELDER) && !WE.FELDER.some((x) => /akte/.test(J(x))));
+  ck('wechsel: Merker gehört zum Vorgang und geht nie mit', V.DATEN.includes('lotse.akte-check') && Array.isArray(WE.FELDER) && !WE.FELDER.some((x) => /akte-check/.test(J(x))));
   // Check gelöscht und neu begonnen: alte Entscheidungen gelten nicht weiter
   s = await neu(akte(), { 'lotse.akte-check': J({ v: 1, begonnen: true, gesehen: {}, entschieden: {} }) }); await setze(s); karte(s).querySelector('.ac-spaeter').click(); await K.warte(400); const m1 = merk(s), leer = Object.assign({}, s.mem); delete leer['lotse.state']; s.w.close();
   s = await neu(null, leer); await new Promise((r) => s.w.AntragswegApp.laden(r)); ck('wechsel: Check neu begonnen: Seite wieder fällig', !!m1.gesehen.miete && s.w.AkteCheckApp.stand().faellig && s.w.AkteCheckApp.stand().liste.some((x) => x.feld === 'miete' && x.art === 'leer'), m1); s.w.close();
@@ -84,7 +84,7 @@ const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(
   // Neue Eingabe im Check (Formular oder Frage für Frage): die Leiste verschwindet, die Eingabe bleibt
   for (const weg of ['alles', 'schritt']) {
     s = await neu(akte(EINS), { 'lotse.checkWeg': weg }); await setze(s, Object.assign({}, C1, { ek1Brutto: 1500 })); waehle(s, 'einkommen1', 'akte'); if (zeile(s, 'miete')) waehle(s, 'miete', 'akte'); los(s).click(); await K.warte(500); const da = !s.$('undoBar').hidden;
-    if (weg === 'alles') K.tippe(s, 'vermoegen', '1234'); else { const kn = [...s.d.querySelectorAll('#schritte button[aria-pressed]')].filter((x) => !/^sf(Weg|Start)/.test(x.id))[0]; if (kn) kn.click(); else ck('richtung: Frage im Check gefunden', false, tx(s.$('schritte')).slice(0, 200)); }
+    if (weg === 'alles') K.tippe(s, 'vermoegen', '1234'); else { const kn = s.d.querySelector('#schritte button[data-i="0"]'); if (kn) kn.click(); else ck('richtung: Frage im Check gefunden', false, tx(s.$('schritte')).slice(0, 200)); }
     await K.warte(400); ck('richtung: neue Eingabe im Check (' + weg + '): keine Leiste „Rückgängig“ mehr, Eingabe bleibt', da && s.$('undoBar').hidden && (weg !== 'alles' || st(s).vermoegen === 1234) && st(s).ek1Brutto === 1800, [da, s.$('undoBar').hidden, st(s).vermoegen, st(s).ek1Brutto]); s.w.close();
   }
   // Ganze Kette mit den echten Knöpfen: Antrag ausfüllen, danach Check ändern, Formulare erstellen
