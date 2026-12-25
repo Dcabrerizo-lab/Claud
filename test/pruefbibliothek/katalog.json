@@ -7174,6 +7174,63 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-bescheid",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Bescheid gehört zum richtigen Antrag: nie zu einem nur vorbereiteten Folgeantrag, bei zwei offenen Anträgen „unklar“ statt raten; nur eine echte Bewilligung ist vor einer Ablehnung geschützt",
+   "herkunft": "Opus-Nachprüfung 25.12.2026 (6485c98b, N1–N3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-bescheid"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-kinder",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Andere Kinder im Haushalt werden nie als Älterwerden verschluckt: melden und fragen, ob noch dieselben Kinder da sind; echtes Älterwerden fragt nicht",
+   "herkunft": "Opus-Nachprüfung 25.12.2026 (6485c98b, N1–N3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-kinder"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-unklar",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Kein großer Unterschied“ nur bei zwei vergleichbaren Beträgen, sonst „kann den Unterschied nicht berechnen“; unklarer Weg heißt unklar, nicht unverändert",
+   "herkunft": "Opus-Nachprüfung 25.12.2026 (6485c98b, N1–N3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-unklar"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

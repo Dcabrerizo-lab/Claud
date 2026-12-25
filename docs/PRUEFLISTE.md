@@ -1519,5 +1519,8 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Meldepflicht hängt nicht am Betrag: abgeschickt oder bewilligt und Angabe geändert (oder Kind wird 18/25) → mindestens „vielleicht melden“, bei anderen Personen ohne „vielleicht“; über die Fallbibliothek geprüft (Prüfung 25.12.2026, E1, E2) | ◐ | `aend-melden` |
 | Umzug: Bescheid über Wohngeld wird unwirksam, melden und neuer Antrag (§ 28 Abs. 1 WoGG); Wechsel zu Grundsicherungsgeld der Wohngeldstelle melden (§ 28 Abs. 4 WoGG); Asylbewerberleistungen melden (§ 9 Abs. 3 AsylbLG). Vom Opus-Prüfer genannt, Wortlaut noch nicht abgerufen (E3, E4) | ◐ | `aend-melden` `aend-folge` |
 | „Bescheid da“ ohne Ergebnis gilt wie bewilligt mit „vielleicht“; Folgeantrag getrennt (merkNeu), bewilligter Stand geht nie verloren (E5); ohne Momentaufnahme nie „nichts geändert“ | ✓ | `aend-melden` `aend-ablage` |
+| Bescheid nur zu einem abgeschickten Antrag; zwei offene Anträge → „unklar“, die App muss fragen (N1) | ✓ | `aend-bescheid` |
+| Andere Kinder bei gleicher Zahl: melden (Kindergeld § 68 Abs. 1 EStG) und fragen „Leben noch dieselben Kinder bei dir?“ (N2) | ◐ | `aend-kinder` |
+| Ohne zwei vergleichbare Beträge: „SoLo kann den Unterschied nicht berechnen. Melde die Änderung sofort.“; offener Weg heißt „unklar“ (N3) | ✓ | `aend-unklar` |
 | „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
 | Momentaufnahme datensparsam, liegt am Eintrag von „Meine Anträge“ (alte Einträge laden unverändert), geht bei der Weitergabe nie mit und wird beim Empfang entfernt; Anschrift nur als Prüfzahl | ✓ | `aend-auszug` `aend-ablage` `aend-weitergabe` |

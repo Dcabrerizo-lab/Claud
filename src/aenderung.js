@@ -151,25 +151,39 @@ var Aenderung = (function () {
       return e;
     }
     // Neuer Antrag abgelehnt: Die alte Bewilligung gilt weiter, solange sie nicht abgelaufen ist
-    if (merk.stand === 'abgelehnt' && e.merk && standAus(e, e.merk).stand === 'bewilligt' && !(e.merk.bis && e.merk.bis < merk.tag)) { delete e.merkNeu; return e; }
+    var fertig = function () { if (e.merkNeu && e.merkNeu.tag === merk.tag) delete e.merkNeu; }; // ein anderer, noch offener Folgeantrag bleibt
+    if (merk.stand === 'abgelehnt' && e.merk && e.merk.stand === 'bewilligt' && !(e.merk.bis && e.merk.bis < merk.tag)) { fertig(); return e; } // „Bescheid da“ ohne Ergebnis schützt nicht
     var s = { vorbereitet: 'vor', abgeschickt: 'ab' }[merk.stand] || 'bescheid';
     if (folge.indexOf(s) > folge.indexOf(e.s)) e.s = s;
     if (merk.stand === 'abgeschickt' && !e.ab) e.ab = merk.tag;
-    if (!offen) delete e.merkNeu;
+    if (!offen) fertig();
     e.merk = merk; return e;
   }
-  // Bescheid zum Eintrag: gehört zum neuesten Antrag (merkNeu, sonst merk)
-  function mitBescheid(e, leistung, d) { var m = e.merkNeu || e.merk, b = m ? bescheid(m, leistung, d) : null; return b ? eintrag(e, b) : Object.assign({}, e); }
+  // Bescheid zum Eintrag → neuer Eintrag oder 'unklar' (N1: nie raten, zu welchem Antrag er gehört). zu: 'alt' | 'neu' = Antwort des Menschen.
+  // Nur vorbereitete Folgeanträge können keinen Bescheid haben: Er gehört dann zu merk, merkNeu bleibt. Folgeantrag abgeschickt und merk entschieden → zum Folgeantrag. Beide offen → unklar.
+  function mitBescheid(e, leistung, d, zu) {
+    var n = e.merkNeu, m = e.merk, aus = Object.assign({}, e), neuDa = !!n && n.stand === 'abgeschickt';
+    if (neuDa && !zu) { if (m && (m.stand === 'bewilligt' || m.stand === 'abgelehnt')) zu = 'neu'; else return 'unklar'; }
+    if (!neuDa) zu = 'alt';
+    var b = zu === 'neu' ? bescheid(n, leistung, d) : m ? bescheid(m, leistung, d) : null; if (!b) return aus;
+    if (zu === 'neu' && (!m || m.stand === 'bewilligt' || m.stand === 'abgelehnt')) return eintrag(e, b);
+    if (zu === 'neu') { if (b.stand === 'abgelehnt') delete aus.merkNeu; else { aus.merk = b; aus.merkNeu = m; } } // der ältere Antrag ist noch offen und bleibt gemerkt
+    else if (b.stand === 'abgelehnt' && m.stand === 'bewilligt') return aus; // eine Ablehnung hebt die Bewilligung nicht auf
+    else aus.merk = b;
+    if ((aus.s === 'vor' || aus.s === 'ab') && aus.merk === b) aus.s = 'bescheid';
+    return aus;
+  }
 
   // ---------- 2. Vergleichen ----------
-  // Richtung zwischen zwei Lagen einer Leistung: neu | mehr | weniger | gleich, dazu wegfall (gar nicht mehr) und weg (der andere Weg passt jetzt besser)
+  // Richtung zwischen zwei Lagen einer Leistung: neu | mehr | weniger | unklar | gleich, dazu wegfall (gar nicht mehr) und weg (der andere Weg passt jetzt besser)
   function richtung(v, n) {
     if (!v || !n || /^(fehlt|laeuft)$/.test(v.z) || /^(fehlt|laeuft)$/.test(n.z)) return { r: 'gleich' };
     if (v.z === 'nein') return { r: kommt(n.z) && !winzig(n) ? 'neu' : 'gleich' };
     if (n.z === 'nein') return { r: 'weniger', wegfall: true };
     if (v.z === 'anders' && n.z === 'ja') return { r: 'neu', weg: true };
     if (v.z === 'ja' && n.z === 'anders') return { r: 'weniger', weg: true };
-    if (v.z === 'anders' || n.z === 'anders') return { r: 'gleich' };
+    if (v.z !== n.z && (v.z === 'anders' || n.z === 'anders')) return { r: 'unklar', weg: n.z === 'anders' }; // offen ↔ anders: welcher Weg passt, ist nicht sicher
+    if (v.z === 'anders') return { r: 'gleich' };
     // nur Enden vergleichen, die beide Seiten kennen
     var d = []; ['lo', 'hi'].forEach(function (k) { if (v[k] != null && n[k] != null) d.push(n[k] - v[k]); });
     if (!d.length) return { r: 'gleich' };
@@ -189,10 +203,10 @@ var Aenderung = (function () {
   function altern(angaben, geb, seit, tag, nAlt) {
     geb = (Array.isArray(geb) ? geb : []).filter(gueltig);
     var a = Object.assign({}, angaben), n = num(a.kids) + num(a.young), jetzt = gruppen(geb, tag), damals = gruppen(geb, seit), feiern = [];
-    if (!geb.length || (jetzt.kids + jetzt.young !== n && damals.kids + damals.young !== n)) return { a: a, feiern: feiern, passt: false };
+    if (!geb.length || (jetzt.kids + jetzt.young !== n && damals.kids + damals.young !== n)) return { a: a, feiern: feiern, passt: false, damals: null };
     a.kids = jetzt.kids; a.young = jetzt.young; a.kidsU6 = jetzt.u6; a.kids14 = jetzt.ab14; a.kidsAlter = true; a.kinder12 = jetzt.ab12;
     [6, 12, 14, 18, 25].forEach(function (j) { var z = geb.filter(function (x) { return x <= seit && jahre(x, seit) < j && jahre(x, tag) >= j; }).length; if (j === 25 && nAlt != null && damals.kids + damals.young !== nAlt) z = 0; if (z) feiern.push({ key: 'aend.zeit.kind' + j, alter: j, anzahl: z }); });
-    return { a: a, feiern: feiern, passt: true };
+    return { a: a, feiern: feiern, passt: true, damals: damals };
   }
 
   // Geänderte Angaben in Worten-Schlüsseln (TEXTE): [{ key, feld, alt, neu }]. Einkommen immer als Summe, egal ob Liste oder Summenfelder.
@@ -234,10 +248,10 @@ var Aenderung = (function () {
   }
 
   // gemerkt: Daten von „Meine Anträge“ ({ v: 1, a: { Leistung: Eintrag } }) oder nur { Leistung: Eintrag }. opt (alles freiwillig):
-  //   kinder: Geburtsdaten der Kinder aus der Akte (nur zum Rechnen, nie gespeichert); anschrift: { str, nr, plz, ort } von heute; umgezogen: true | false, Antwort auf „Bist du umgezogen?“
+  //   kinder: Geburtsdaten der Kinder aus der Akte (nur zum Rechnen, nie gespeichert); anschrift: { str, nr, plz, ort } von heute; umgezogen: true | false, Antwort auf „Bist du umgezogen?“; dieselbenKinder: true | false, Antwort auf „Leben noch dieselben Kinder bei dir?“
   // Ergebnis: { eintraege: [{ leistung, art, wegfall, weg, statt, vorher, nachher, aenderungen, zeit, hinweise, folge, beantragt, folgeantrag, unsicher }], ohneMerk: [Leistung], nichts: true|false }
   //   Eine Leistung kann zweimal vorkommen: laufende Bewilligung und Folgeantrag (folgeantrag: true). ohneMerk: nicht vergleichbar, dann ist nichts nie true.
-  //   art: neu (neu möglich) | mehr (könnte höher sein) | weniger (könnte sinken oder wegfallen) | gleich
+  //   art: neu (neu möglich) | mehr (könnte höher sein) | weniger (könnte sinken oder wegfallen) | unklar (welcher Weg passt, ist offen) | gleich
   function vergleiche(gemerkt, angabenJetzt, tag, opt) {
     var leerErg = { eintraege: [], ohneMerk: [], nichts: false };
     if (!istObj(gemerkt) || !istObj(angabenJetzt) || !gueltig(tag)) return leerErg;
@@ -249,7 +263,7 @@ var Aenderung = (function () {
         var m = sauber(roh, id); if (i && !m) return;
         if (!m || m.tag > tag) { if (ohne.indexOf(id) < 0) ohne.push(id); return; } // auch bei zurückgestellter Uhr: nicht vergleichbar
         if (!letzte || m.tag > letzte.tag) { letzte = m; letzteId = id; }
-        var x = einzeln(id, i ? standAus({ s: 'vor' }, m) : standAus(e, m), m, neuRoh, geb, tag, opt || {}); if (i) x.folgeantrag = true; aus.push(x);
+        var x = einzeln(id, i ? standAus({ s: e.s === 'ab' && e.merk && /^(bewilligt|abgelehnt)$/.test(e.merk.stand) ? 'ab' : 'vor' }, m) : standAus(e, m), m, neuRoh, geb, tag, opt || {}); if (i) x.folgeantrag = true; aus.push(x);
       });
     });
     // Leistungen ohne Antrag: kamen beim letzten gemerkten Antrag nicht in Frage, jetzt schon. Der Grund ist nur mit den Feldern dieses Antrags bekannt.
@@ -265,8 +279,8 @@ var Aenderung = (function () {
     }
     // Wechsel des Wegs sichtbar machen: was statt der bisherigen Leistung in Frage kommt
     var neue = aus.filter(function (x) { return x.weg && x.art === 'neu'; }).map(function (x) { return x.leistung; });
-    aus.forEach(function (x) { if (x.weg && x.art === 'weniger') x.statt = neue; });
-    var rang = { neu: 0, mehr: 1, weniger: 2, gleich: 3 };
+    aus.forEach(function (x) { if (x.weg && /^(weniger|unklar)$/.test(x.art)) x.statt = neue; });
+    var rang = { neu: 0, mehr: 1, weniger: 2, unklar: 3, gleich: 4 };
     aus.sort(function (x, y) { return rang[x.art] - rang[y.art]; });
     return { eintraege: aus, ohneMerk: ohne, nichts: !ohne.length && !aus.some(function (x) { return x.art !== 'gleich' || x.hinweise.length || x.folge.length; }) };
   }
@@ -287,27 +301,35 @@ var Aenderung = (function () {
     if (nurZeit !== 'gleich' && m.tag.slice(0, 4) !== tag.slice(0, 4)) zeit.push({ key: 'aend.zeit.neueWerte', jahr: +tag.slice(0, 4) });
     if (r.r !== 'gleich' && !aend.length && !zeit.length) zeit.push({ key: 'aend.zeit.rechenstand' });
     if (nachher.z === 'fehlt' && vorher && vorher.z !== 'fehlt') hinweise.push('aend.h.angabeFehlt');
-    if (nachher.z === 'offen' && vorher && vorher.z !== 'offen') hinweise.push('aend.h.wegUnklar');
+    if (r.r === 'unklar' || (nachher.z === 'offen' && vorher && vorher.z !== 'offen')) hinweise.push('aend.h.wegUnklar');
     // Umzug: andere Postleitzahl, anderes Bundesland oder andere Anschrift; die Antwort auf „Bist du umgezogen?“ geht vor. Sonst bei anderer Miete oder Mietenstufe fragen.
     var jetztOrt = ortZahl(opt.anschrift), ortBekannt = !!(m.ort && jetztOrt), umzug = opt.umgezogen === true || (opt.umgezogen !== false && (hat(/\.umzug$/) || (ortBekannt && m.ort !== jetztOrt)));
     if (umzug && !hat(/\.umzug$/)) aend.push({ key: 'aend.f.umzug', feld: 'anschrift', alt: null, neu: null });
     if (!umzug) aend.forEach(function (x) { if (x.key === 'aend.f.umzug') x.key = 'aend.f.anschrift'; });
     if (umzug) hinweise.push('aend.h.umzug');
-    else if (id === 'wohngeld' && opt.umgezogen !== false && !ortBekannt && hat(/\.(miete|mietstufe)$/) && stand !== 'vorbereitet' && stand !== 'abgelehnt') hinweise.push('aend.h.umgezogen');
+    else if (opt.umgezogen !== false && !ortBekannt && hat(id === 'wohngeld' ? /\.(miete|mietstufe)$/ : /\.mietstufe$/) && stand !== 'vorbereitet' && stand !== 'abgelehnt') hinweise.push(id === 'wohngeld' ? 'aend.h.umgezogen' : 'aend.h.umgezogenAndere');
+    // Älterwerden oder andere Kinder (N2)? Älterwerden nur, wenn die Geburtsdaten schon am Tag des Merkens zu Zahl und Altersgruppen gepasst haben. Sonst fragen und melden.
+    var hd = damals.h, d0 = al.damals, neuKind = hatAlter && (Array.isArray(geb) ? geb : []).some(function (x) { return gueltig(x) && x > m.tag && x <= tag; });
+    var damalsPasst = !!d0 && d0.kids === hd.kids && d0.young === hd.young && ((!m.f.kidsAlter && !hd.kidsU6 && !hd.kids14) || (d0.u6 === hd.kidsU6 && d0.ab14 === hd.kids14));
+    var kinderFraglich = hatAlter && hd.children > 0 && hd.children === jetzt.h.children && !damalsPasst && (hat(/\.kindAlter$/) || al.passt), kinderAnders = neuKind || (kinderFraglich && opt.dieselbenKinder === false);
+    if (kinderFraglich && opt.dieselbenKinder == null && (stand === 'abgeschickt' || stand === 'bewilligt')) hinweise.push('aend.h.dieselbenKinder');
     // Abgelehnt: verlieren kann man nichts, „könnte höher sein“ heißt hier ein neuer Versuch
     if (stand === 'abgelehnt') r = r.r === 'mehr' || r.r === 'neu' ? { r: 'neu', weg: r.weg } : { r: 'gleich' };
     var endet = stand === 'bewilligt' && m.bis ? zahlTag(m.bis) - zahlTag(tag) : null;
     if (endet != null && endet <= VORLAUF) { zeit.push({ key: endet < 0 ? 'aend.zeit.abgelaufen' : 'aend.zeit.endet', bis: m.bis }); hinweise.push('aend.h.weiterAntrag'); }
     var kindWeniger = damals.h.children - jetzt.h.children, nur25 = kindWeniger > 0 && kindWeniger <= wurde(25);
     // Geändert heißt: der Mensch hat etwas anderes angegeben, oder ein Kind wurde 18 oder 25. Reines Älterwerden dazwischen und eine neue Mietenstufe des Orts kennt das Amt selbst.
-    var geaendert = !!(wurde(18) || wurde(25)) || aend.some(function (x) { return !(x.key === 'aend.f.kindAlter' && al.passt) && !(x.key === 'aend.f.mietstufe' && !leer(m.f.plz) && !leer(al.a.plz)); });
-    var fo = { stand: stand, unsicher: !!st.unsicher, tag: tag, laeuft: stand === 'bewilligt' && !(endet < 0), weg: !!r.weg, wegfall: !!r.wegfall, geaendert: geaendert, umzug: umzug, personen: hat(/\.partner(Dazu|Weg)$|\.kindDazu$/) || (hat(/\.kindWeniger$/) && !nur25),
+    var geaendert = !!(wurde(18) || wurde(25)) || kinderAnders || (kinderFraglich && opt.dieselbenKinder !== true) || aend.some(function (x) { return !(x.key === 'aend.f.kindAlter' && (damalsPasst || opt.dieselbenKinder === true)) && !(x.key === 'aend.f.mietstufe' && !leer(m.f.plz) && !leer(al.a.plz)); });
+    var fo = { stand: stand, unsicher: !!st.unsicher, tag: tag, laeuft: stand === 'bewilligt' && !(endet < 0), weg: !!r.weg, wegfall: !!r.wegfall, geaendert: geaendert, umzug: umzug, neuKind: neuKind, personen: kinderAnders || hat(/\.partner(Dazu|Weg)$|\.kindDazu$/) || (hat(/\.kindWeniger$/) && !nur25),
       nurGeld: geaendert && !wurde(18) && !wurde(25) && aend.every(function (x) { return /\.(einkommen\w*|miete|heizkosten|mietstufe)$/.test(x.key) || /^(kapErtrag|zusatzRente|unterhalt|unterhaltFehlt|kindEink|waisen)$/.test(x.feld); }), kurz: !!(m.von && m.bis) && zahlTag(m.bis) - zahlTag(m.von) <= 184 };
     // Kinderzuschlag ohne Bescheid-Daten: sechs Monate ab dem Monat des Antrags (§ 6a Abs. 7 BKGG), danach läuft diese Bewilligung nicht mehr
     if (id === 'kiz' && endet == null && (+tag.slice(0, 4) - +m.tag.slice(0, 4)) * 12 + +tag.slice(5, 7) - +m.tag.slice(5, 7) >= RECHT.bkgg6a.monate) fo.laeuft = false;
     if (id === 'wohngeld') fo.schwelle = wohngeldSchwelle(damals.h, jetzt.h, nur25 ? wurde(25) : 0);
     var x = { leistung: id, beantragt: true, stand: stand, unsicher: !!st.unsicher, art: r.r, wegfall: !!r.wegfall, weg: !!r.weg, vorher: vorher || null, nachher: nachher, aenderungen: aend, zeit: zeit, hinweise: hinweise, folge: folge(id, r.r, fo) };
-    if (r.r === 'gleich' && x.folge.some(function (y) { return y.vielleicht && (y.tun === 'melden' || y.tun === 'fragen'); })) x.hinweise.push('aend.h.meldenTrotzdem');
+    // „kein großer Unterschied“ nur, wenn SoLo wirklich zwei Beträge vergleichen konnte (N3)
+    var beide = vorher && kommt(vorher.z) && kommt(nachher.z) && ['lo', 'hi'].some(function (k) { return vorher[k] != null && nachher[k] != null; }), mel = x.folge.some(function (y) { return y.tun === 'melden'; });
+    if (/^(gleich|unklar)$/.test(r.r) && mel && !beide) x.hinweise.push('aend.h.nichtBerechenbar');
+    else if (r.r === 'gleich' && beide && x.folge.some(function (y) { return y.vielleicht && (y.tun === 'melden' || y.tun === 'fragen'); })) x.hinweise.push('aend.h.meldenTrotzdem');
     return x;
   }
 
@@ -341,19 +363,18 @@ var Aenderung = (function () {
   var MELDEN = { wohngeld: ['sgb1_60', 'sgb1_68'], kindergeld: ['estg68'], kgBeh: ['estg68'], uvg: ['uvg6'], kiz: ['sgb1_60', 'sgb1_68'], elterngeld: ['sgb1_60', 'sgb1_68'], bafoeg: ['sgb1_60', 'sgb1_68'], but: ['sgb1_60'], asylblg: ['asylblg9'] };
   ['ggeld', 'gsa', 'hlu', 'hzp', 'blh', 'alg1', 'bab', 'krankengeld', 'pflege', 'pflegeplus', 'emrente', 'eingl'].forEach(function (id) { MELDEN[id] = ['sgb1_60']; });
 
-  // leistung, richtung (neu | mehr | weniger | gleich), o (alles freiwillig): { stand, unsicher, tag, laeuft, weg, wegfall, geaendert, umzug, personen, nurGeld, schwelle, kurz } → [{ tun, key, recht: [RECHT], vielleicht }]
+  // leistung, richtung (neu | mehr | weniger | unklar | gleich), o (alles freiwillig): { stand, unsicher, tag, laeuft, weg, wegfall, geaendert, umzug, neuKind, personen, nurGeld, schwelle, kurz } → [{ tun, key, recht: [RECHT], vielleicht }]
   //   tun: antrag | anpassen | erhoehung | melden | meldenWechsel | spaeter | weg | fragen
   // Melden hängt an der Änderung, nicht am Betrag: geändert → mindestens „vielleicht“; andere Personen, Umzug beim Wohngeld oder spürbar anderer Betrag → ohne „vielleicht“.
   function folge(leistung, r, o) {
     o = o || {}; r = r || 'gleich';
     var aus = [], dazu = function (tun, recht, vielleicht, key) { aus.push({ tun: tun, key: 'aend.t.' + (key || (tun === 'melden' && vielleicht ? 'meldenVielleicht' : tun)), recht: (recht || []).map(function (k) { return RECHT[k]; }), vielleicht: !!vielleicht }); };
-    if (o.stand === 'vorbereitet') { if (r !== 'gleich') { if (o.weg && r === 'weniger') dazu('weg'); dazu('anpassen'); } return aus; } // noch nicht abgeschickt: nur die Angaben im Antrag erneuern
+    if (o.stand === 'vorbereitet') { if (r !== 'gleich') { if (o.weg && r !== 'neu') dazu('weg'); dazu('anpassen'); } return aus; } // noch nicht abgeschickt: nur die Angaben im Antrag erneuern
     if (o.stand === 'abgelehnt' || (!o.stand && r === 'neu')) { if (r === 'neu') { dazu('antrag'); if (o.weg) dazu('weg'); } return aus; } // hier läuft nichts, also nichts zu melden
-    var wg = leistung === 'wohngeld', s = o.schwelle || {}, anders = r !== 'gleich', wartet = o.stand === 'abgeschickt', ge = o.geaendert !== false;
+    var wg = leistung === 'wohngeld', s = o.schwelle || {}, anders = r !== 'gleich' && r !== 'unklar', wartet = o.stand === 'abgeschickt', ge = o.geaendert !== false;
+    if (r !== 'neu' && o.weg) { dazu('weg'); if (wg && !wartet) dazu('meldenWechsel', ['wogg28']); }
     if (!anders && !o.geaendert && !o.personen && !o.umzug && !(s.melden && s.melden !== 'nein')) return aus;
     var melden = function (sicher, recht, key) { var m = recht || MELDEN[leistung], v = !sicher || !!o.unsicher; if (m) dazu('melden', m, v, v ? '' : key); else dazu('fragen', ['offen'], true); };
-    if (r === 'weniger' && o.weg) { dazu('weg'); if (wg && !wartet) dazu('meldenWechsel', ['wogg28']); }
-
     if (wg && !wartet) {
       if (o.umzug) { melden(true, ['wogg28']); dazu('antrag', ['wogg28']); return aus; }
       if (r === 'neu') dazu('antrag'); else if (r === 'mehr') { if (o.laeuft && s.mehr === 'nein') dazu('spaeter', ['wogg27']); else dazu('erhoehung', ['wogg27'], s.mehr !== 'ja'); }
@@ -369,7 +390,7 @@ var Aenderung = (function () {
       melden(o.personen || (anders && ge && o.laeuft !== false)); return aus;
     }
     // Neues Kind: Kindergeld, Unterhaltsvorschuss, Bildung und Teilhabe je Kind beantragen
-    if (!wartet && (r === 'neu' || (r === 'mehr' && o.personen && /^(kindergeld|uvg|but)$/.test(leistung)))) dazu('antrag');
+    if (!wartet && (r === 'neu' || ((o.neuKind || (r === 'mehr' && o.personen)) && /^(kindergeld|uvg|but)$/.test(leistung)))) dazu('antrag');
     if (r === 'neu' && o.weg) dazu('weg');
     melden(o.personen || (wg && o.umzug) || (anders && ge)); // Betrag anders nur durch Zeit oder neue Werte: vielleicht
     return aus;
@@ -377,7 +398,7 @@ var Aenderung = (function () {
 
   // Vorschlag für die Texte (Deutsch, Du-Form). Noch NICHT in src/lang: kommt erst mit der Ansicht, nach Davids Blick.
   var TEXTE = {
-    'aend.art.neu': 'Neu möglich', 'aend.art.mehr': 'Könnte höher sein', 'aend.art.weniger': 'Könnte sinken oder wegfallen', 'aend.art.gleich': 'Unverändert',
+    'aend.art.neu': 'Neu möglich', 'aend.art.mehr': 'Könnte höher sein', 'aend.art.weniger': 'Könnte sinken oder wegfallen', 'aend.art.unklar': 'Unklar', 'aend.art.gleich': 'Unverändert',
     'aend.ohneMerk': 'Für diesen Antrag ist kein früherer Stand gespeichert. SoLo kann nicht sagen, ob sich etwas geändert hat.',
     'aend.f.partnerDazu': 'Eine erwachsene Person ist dazugekommen', 'aend.f.partnerWeg': 'Eine erwachsene Person ist ausgezogen', 'aend.f.kindDazu': 'Mehr Kinder im Haushalt', 'aend.f.kindWeniger': 'Weniger Kinder im Haushalt',
     'aend.f.kindAlter': 'Ein Kind ist in einer neuen Altersgruppe', 'aend.f.einkommen': 'Einkommen: {alt} → {neu}', 'aend.f.einkommenNetto': 'Ausgezahltes Einkommen: {alt} → {neu}', 'aend.f.einkommenArt': 'Andere Art von Einkommen',
@@ -387,7 +408,7 @@ var Aenderung = (function () {
     'aend.zeit.kind6': 'Ein Kind ist 6 geworden', 'aend.zeit.kind12': 'Ein Kind ist 12 geworden', 'aend.zeit.kind14': 'Ein Kind ist 14 geworden', 'aend.zeit.kind18': 'Ein Kind ist 18 geworden', 'aend.zeit.kind25': 'Ein Kind ist 25 geworden',
     'aend.zeit.rentenalter': 'Das Rentenalter ist erreicht', 'aend.zeit.neueWerte': 'Seit {jahr} gelten neue Beträge', 'aend.zeit.rechenstand': 'SoLo rechnet inzwischen anders', 'aend.zeit.endet': 'Die Bewilligung endet am {bis}', 'aend.zeit.abgelaufen': 'Die Bewilligung ist am {bis} abgelaufen',
     'aend.h.kind18': 'Ab 18 gibt es Kindergeld nur noch unter Bedingungen, zum Beispiel in Schule oder Ausbildung.', 'aend.h.kind25': 'Wohnt dein Kind weiter bei dir, zählt es beim Wohnen meist weiter mit.', 'aend.h.alterPruefen': 'Sind deine Kinder in einer neuen Altersgruppe? Bitte prüfe die Angaben.',
-    'aend.h.angabeFehlt': 'Es fehlt eine Angabe. Ohne sie kann SoLo nicht vergleichen.', 'aend.h.wegUnklar': 'Welcher Weg jetzt besser passt, ist offen. Lass dich beraten.', 'aend.h.umzug': 'Du bist umgezogen. Sag es allen Stellen, von denen du Geld bekommst.', 'aend.h.umgezogen': 'Bist du umgezogen? Dann brauchst du einen neuen Antrag auf Wohngeld.',
+    'aend.h.angabeFehlt': 'Es fehlt eine Angabe. Ohne sie kann SoLo nicht vergleichen.', 'aend.h.wegUnklar': 'Welcher Weg jetzt besser passt, ist offen. Lass dich beraten.', 'aend.h.umzug': 'Du bist umgezogen. Sag es allen Stellen, von denen du Geld bekommst.', 'aend.h.umgezogenAndere': 'Bist du umgezogen? Dann sag es der Stelle sofort.', 'aend.h.dieselbenKinder': 'Leben noch dieselben Kinder bei dir?', 'aend.h.nichtBerechenbar': 'SoLo kann den Unterschied nicht berechnen. Melde die Änderung sofort.', 'aend.h.umgezogen': 'Bist du umgezogen? Dann brauchst du einen neuen Antrag auf Wohngeld.',
     'aend.h.weiterAntrag': 'Stelle rechtzeitig einen neuen Antrag, damit keine Lücke entsteht.', 'aend.h.meldenTrotzdem': 'SoLo sieht keinen großen Unterschied beim Geld. Melden musst du die Änderung vielleicht trotzdem.',
     'aend.t.antrag': 'Ein Antrag ist möglich. Bereite ihn vor.', 'aend.t.anpassen': 'Ändere die Angaben in deinem Antrag, bevor du ihn abschickst.', 'aend.t.erhoehung': 'Ein neuer Antrag auf mehr Geld ist möglich.', 'aend.t.melden': 'Teile die Änderung der Stelle sofort mit.',
     'aend.t.meldenVielleicht': 'Vielleicht musst du die Änderung melden. Melde sie im Zweifel lieber sofort.', 'aend.t.meldenDrei': 'Teile die Änderung der Stelle sofort mit, wenn es mindestens drei Monate so bleibt.', 'aend.t.meldenWechsel': 'Stellst du den anderen Antrag, sag es sofort der Wohngeldstelle.', 'aend.t.spaeter': 'Zählt voraussichtlich erst beim nächsten Antrag, wenn die Bewilligung endet.', 'aend.t.weg': 'Vielleicht passt jetzt eine andere Leistung besser. Beides zusammen geht nicht. Lass dich beraten.',

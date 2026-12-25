@@ -75,6 +75,15 @@ var Antraege = (function () {
     var mn = ae && x.merkNeu ? ae.sauber(x.merkNeu, id) : null; if (mn) e.merkNeu = mn; // Folgeantrag, solange der alte Bescheid gilt
     return e;
   }
+  // Eintrag nach „Stand ändern“: Datum je Stand, Momentaufnahmen bleiben. Neu „abgeschickt“ gesetzt: Ein vorbereiteter Folgeantrag (merkNeu) ist damit auch abgeschickt
+  function ausFormular(alt, wahl, v) {
+    var e = { s: wahl, ab: alt.ab || null, bescheid: alt.bescheid || null, wid: alt.wid || null };
+    if (wahl === 'wid' || (wahl === 'bescheid' && (alt.s === 'wid' || alt.hatWid))) e.hatWid = true;
+    if (wahl !== 'vor') e[wahl] = v || null;
+    if (alt.merk) e.merk = alt.merk;
+    if (alt.merkNeu) e.merkNeu = wahl === 'ab' && alt.s !== 'ab' && alt.merkNeu.stand === 'vorbereitet' ? Object.assign({}, alt.merkNeu, { stand: 'abgeschickt' }) : alt.merkNeu;
+    return e;
+  }
   function normiere(json) {
     var d; try { d = typeof json === 'string' ? JSON.parse(json) : json; } catch (e) { d = null; }
     var x = leer();
@@ -293,10 +302,7 @@ var Antraege = (function () {
       var v = inp.value;
       if (wahl !== 'vor' && v && !gueltigerTag(v)) { m.textContent = t('ant.f.datum.t'); inp.focus(); return; }
       if (wahl !== 'vor' && v && v > heute()) { m.textContent = t('ant.datum.zukunft'); inp.focus(); return; }
-      var e = { s: wahl, ab: x.e.ab || null, bescheid: x.e.bescheid || null, wid: x.e.wid || null };
-      if (wahl === 'wid' || (wahl === 'bescheid' && (x.e.s === 'wid' || x.e.hatWid))) e.hatWid = true;
-      if (wahl !== 'vor') e[wahl] = v || null;
-      if (x.e.merk) e.merk = x.e.merk; if (x.e.merkNeu) e.merkNeu = x.e.merkNeu;
+      var e = ausFormular(x.e, wahl, v);
       if (!setzen(x.id, e)) { m.textContent = t('fri.fehler'); return; }
       offenForm = null; neu();
       var neuArt = $('ant-' + x.id), h3 = neuArt && neuArt.querySelector('h3');
@@ -344,7 +350,7 @@ var Antraege = (function () {
 
   return {
     // Rechnung (Tests)
-    rechtsweg: rechtsweg, untaetigAb: untaetigAb, normiere: normiere, brief: brief, STATUS: STATUS, RECHTSWEG: RECHTSWEG,
+    rechtsweg: rechtsweg, untaetigAb: untaetigAb, normiere: normiere, ausFormular: ausFormular, brief: brief, STATUS: STATUS, RECHTSWEG: RECHTSWEG,
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, naechstes: naechstes,
     liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s }; }); },
