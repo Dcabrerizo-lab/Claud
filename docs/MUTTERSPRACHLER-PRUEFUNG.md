@@ -141,7 +141,7 @@ Von Claude übersetzt, ohne Muttersprachler. Persisch und Paschtu höflich (شم
 | Sprache | Deutsch | Übersetzung | Frage |
 |---|---|---|---|
 | fa | Pflegekind / Stiefkind | کودک تحت سرپرستی / فرزند ناتنی | Klar von „Mündel“ (Vormundschaft) unterscheidbar? |
-| fa | rechtliche Betreuung | قیم قانونی (rechtliche Betreuung) | Klingt „قیم“ nach Entmündigung? Unterschied zu Vormund klar? |
+| fa | rechtliche Betreuung / Vormund / Pflegekind | سرپرست قانونی / قیم / کودک تحت سرپرستی | „سرپرست“ steckt in Betreuung und Pflegekind. Unterschied klar? |
 | fa | Fernwärme | گرمایش مرکزی شهری (Fernwärme) | Verständlich? |
 | fa | sich melden (Arbeitslosengeld) | خود را معرفی کنید (melden) | Verständlich, dass man sich bei der Agentur melden muss? |
 | ps | Vormund / Pflegekind | سرپرست / تر سرپرستۍ لاندې ماشوم | Verwechslungsgefahr: Das Pflegekind klingt wie ein Kind mit Vormund. |
