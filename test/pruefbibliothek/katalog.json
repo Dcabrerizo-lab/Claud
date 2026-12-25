@@ -6695,6 +6695,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-wohngeld",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Wohngeld: je Fassung 450 Zufallshaushalte ohne Sackgasse; gelesen = geschrieben; Texte ohne Platzhalter, Paragrafen und Überlänge; Bündel (mehrere Ja/Nein-Fragen auf einer Seite) schreiben „nein“ nur für die gezeigten Fragen des eigenen Vordrucks und wählen nichts vor; Widerspruch beim Unterhalt ist auflösbar",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-wohngeld.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
