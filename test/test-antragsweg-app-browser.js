@@ -164,7 +164,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   const teile = W.vorgangTeile(d), alles = Object.fromEntries(teile.map((x) => [x.id, true])), wgMeta = { name: 'Fall A', datum: '2026-12-25' };
   check('Weitergabe: „Angaben für Anträge“ hat einen Haken, ohne ihn geht nichts aus der Akte mit', teile.some((x) => x.id === 'akte') && !/lotse\.akte/.test(JSON.stringify(W.vorgangBauen(d, {}, wgMeta))), teile.map((x) => x.id));
   check('Weitergabe ohne Haken für Nummern (und auf dem Rückweg): Akte dabei, Konto und Nummern nie', (() => { const x = JSON.stringify(W.vorgangBauen(d, alles, wgMeta)); return /"lotse\.akte"/.test(x) && !/DE89|86095742719|lotse\.akte-privat/.test(x); })());
-  check('Im Beratungsmodus bekommt die Weitergabe Konto und Nummern gar nicht erst', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); window.__solo.beratung(true); const b = window.__solo.weitergabeDaten(); window.__solo.beratung(false); return !!o['lotse.akte'] && !!o['lotse.akte-privat'] && !!b['lotse.akte'] && !b['lotse.akte-privat']; }));
+  check('Ratsuchende: Konto und Nummern stehen für den eigenen Haken bereit (Beratungsmodus: nie, test-weitergabe-akte.js)', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); return !!o['lotse.akte'] && !!o['lotse.akte-privat'] && !!o['lotse.state']; }));
   check('Vorgang mit Akte gilt nicht als leer', W.vorgangLeer({ 'lotse.akte': d['lotse.akte'] }) === false && W.vorgangLeer({ 'lotse.akte-privat': d['lotse.akte-privat'] }) === false);
 
   // Kasten „An meine Beratungsstelle geben“ sagt es; Löschfrage nennt Antrag und Nummern
