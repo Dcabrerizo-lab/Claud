@@ -4860,6 +4860,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-kette-absender",
+   "bereich": "Bedienung",
+   "pruefung": "Name, Anschrift, Geburtsdatum aus dem Antrag stehen als Absender in allen Schreiben (jedes Schreiben × privat/Beratung); eigene Angaben nie still überschrieben, nur die antragstellende Person, neue Anschrift erst nach der Umzugsfrage, nichts bleibt nach Vorgangswechsel oder Löschen; andere Person im Antrag (Name und Geburtsdatum anders oder kein Namensteil gleich): fragen, nichts mischen",
+   "herkunft": "Fund der Prozesskette [kette-antraege], 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-absender.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "re-rundfunk-koppeln",
    "bereich": "Rechnen/Recht",
    "pruefung": "Rundfunkbeitrag an die Leistung gekoppelt: Zeile nur an befreienden, sichtbaren Leistungen (§ 4 Abs. 1 RBeitrStV), nie Wohngeld oder ALG I; BAföG/BAB nicht bei den Eltern; eigene Karte bei laufender Leistung und Merkzeichen RF; Texte in 13 Sprachen",
