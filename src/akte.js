@@ -215,7 +215,7 @@ var Akte = (function () {
   // ---------- Bekannt aus dem Check (Prüfer-Funde E2, M1 25.12.2026) ----------
   // Fehlerart „Weiter macht aus Bekanntem ein Nein“: Was im Check steht, wird als Fakt gemerkt. Sagt die Akte überall das Gegenteil, ist das ein Widerspruch,
   // bis jemand angetippt wird oder die Person ausdrücklich „Stimmt nicht mehr“ sagt (dochNicht). Fakt: 'art|id|wer|soll'; wer: 1 = antragstellende Person,
-  // 2 = Partner, 0 = jemand im Haushalt. Nur Tatsachen, die im Check und im Vordruck dasselbe meinen; nie Beträge.
+  // 2 = Partner, K = ein Kind (J unter 18, G ab 18), E = eine erwachsene Person, 0 = jemand im Haushalt. Nur Tatsachen, die im Check und im Vordruck dasselbe meinen; nie Beträge.
   var GELDVERMOEGEN = ['bargeld', 'konto', 'sparen', 'wertpapiere', 'bausparen', 'altersvorsorge', 'versicherung', 'sonstigesVermoegen'];
   function mehrAls0(v) { return Number(String(v == null ? '' : v).replace(',', '.')) > 0; }
   function faktenAus(s) {
@@ -228,22 +228,38 @@ var Akte = (function () {
     (Array.isArray(s.einkommen) ? s.einkommen : []).forEach(function (e) { if (e) eink(e.art, Number(e.p) === 2 ? 2 : 1, mehrAls0(e.b) || mehrAls0(e.n)); });
     if (b.kindergeld) dazu('ein', 'Kindergeld', 0); if (b.wohngeld) dazu('ein', 'Wohngeld', 0); if (b.kiz) dazu('ein', 'Kinderzuschlag', 0); if (b.sozialamt) dazu('ein', 'Sozialhilfe', 0);
     if (b.grundsicherungsgeld || b.sozialamt) dazu('jn', 'bezug3Jahre', 0);
-    if (mehrAls0(s.unterhalt)) dazu('ein', 'Unterhalt', 0); if (mehrAls0(s.waisen)) dazu('ein', 'Renten', 0); if (mehrAls0(s.uzBetrag)) dazu('jn', 'zahltUnterhalt', 1);
-    if (s.schwanger) dazu('jn', 'schwanger', 0); if (s.ernaehrung) dazu('jn', 'ernaehrung', 0); if (s.bhPerson || (s.gdb && s.gdb !== 'antrag')) dazu('jn', 'behinderung', 0); if (s.mzG) dazu('jn', 'merkzeichenG', 0);
-    if (s.emStd === 'unter3') dazu('jn', 'erwerbsfaehig', 0, 'nein'); if (s.ausbildung) dazu('jn', 'schueler', s.ausbildung === 'ich' ? 1 : 0);
+    if (mehrAls0(s.unterhalt)) dazu('ein', 'Unterhalt', 'K'); if (mehrAls0(s.waisen)) dazu('ein', 'Renten', 'K'); // im Check ausdrücklich „der Kinder“
+    if (mehrAls0(s.uzBetrag)) dazu('jn', 'zahltUnterhalt', 1);
+    if (s.schwanger) dazu('jn', 'schwanger', 0); if (s.ernaehrung) dazu('jn', 'ernaehrung', 0); var bh = s.bhPerson === 'minder' ? 'J' : s.bhPerson === 'erwVor25' ? 'G' : s.bhPerson === 'erwNach25' ? 'E' : 0;
+    if (s.bhPerson || (s.gdb && s.gdb !== 'antrag')) dazu('jn', 'behinderung', bh); if (s.mzG) dazu('jn', 'merkzeichenG', bh);
+    if (s.emStd === 'unter3') dazu('jn', 'erwerbsfaehig', 'E', 'nein'); if (s.ausbildung) dazu('jn', 'schueler', s.ausbildung === 'ich' ? 1 : 'K');
     if (mehrAls0(s.autoWert)) dazu('vm', 'auto', 0); if (mehrAls0(s.vermoegen)) dazu('vm', 'geld', 0);
     return l;
   }
   // Für welche Personen wird der Fakt überhaupt gefragt, und was steht in der Akte?
+  // li = Personen, bei denen die Antwort im Vordruck steht; andere = gemeint sein könnte auch jemand, den der Vordruck dazu nicht fragt (z. B. Kind unter 15).
+  // Dann erzwingt SoLo nie eine Antwort bei der falschen Person: „Gemeint ist …“ löst den Fakt (Prüfer-Funde N2, N3, 25.12.2026)
+  function gemeint(p, i, wer, id, tag) {
+    var x = alter(p.geb, tag); if (id === 'schwanger' && x !== null && x < 12) return false;
+    return wer === '1' ? !i : wer === '2' ? p.rolle === 'partner' : /^[KJG]$/.test(wer) ? p.rolle === 'kind' && (x === null || wer === 'K' || (x < 18) === (wer === 'J')) : wer === 'E' ? !(p.rolle === 'kind' && x !== null && x < 18) : true;
+  }
   function faktStand(a, fakt, tag) {
-    var t = fakt.split('|'), art = t[0], id = t[1], wer = +t[2], soll = t[3], pp = a.personen || [], q = JN.filter(function (x) { return x[0] === id; })[0], e = EKJN.filter(function (x) { return x[0] === id; })[0];
-    if (art === 'vm') { var v = a.vermoegen || {}, l = id === 'geld' ? GELDVERMOEGEN : [id]; return { fakt: fakt, art: art, id: id === 'geld' ? 'konto' : id, was: id, seite: 'vermoegen', ok: l.some(function (x) { return jnVon(v, x) === 'ja'; }), beantwortet: l.every(function (x) { return jnVon(v, x) === 'nein'; }), wer: [] }; }
-    var li = pp.map(function (p, i) { return i; }).filter(function (i) {
-      var p = pp[i], b = blatt(p, i, tag); if (!b || (wer === 1 && i) || (wer === 2 && p.rolle !== 'partner')) return false;
-      return art === 'jn' && q ? jnFragen(p, b, tag).indexOf(q) >= 0 : b !== 'KI' && (art !== 'jn' || (!!e && (!e[3] || e[3](p))));
-    });
+    var t = fakt.split('|'), art = t[0], id = t[1], wer = t[2], soll = t[3], pp = a.personen || [], q = JN.filter(function (x) { return x[0] === id; })[0], e = EKJN.filter(function (x) { return x[0] === id; })[0];
+    if (art === 'vm') { var v = a.vermoegen || {}, l = id === 'geld' ? GELDVERMOEGEN : [id]; return { fakt: fakt, art: art, id: id === 'geld' ? 'konto' : id, was: id, seite: 'vermoegen', ok: l.some(function (x) { return jnVon(v, x) === 'ja'; }), beantwortet: l.every(function (x) { return jnVon(v, x) === 'nein'; }), wer: [], andere: [] }; }
+    var alle = pp.map(function (p, i) { return i; }), bl = pp.map(function (p, i) { return blatt(p, i, tag); }), kandidaten = alle.filter(function (i) { return pp[i].rolle !== 'andere' && gemeint(pp[i], i, wer, id, tag); });
+    var li = kandidaten.filter(function (i) { return bl[i] && (art === 'jn' && q ? jnFragen(pp[i], bl[i], tag).indexOf(q) >= 0 : bl[i] !== 'KI' && (art !== 'jn' || (!!e && (!e[3] || e[3](pp[i]))))); });
+    var andere = wer === '0' && art === 'ein' ? [] : kandidaten.filter(function (i) { return li.indexOf(i) < 0; });
+    // Geld eines Kindes: ab 15 eigene Anlage EK, darunter in der Anlage der Eltern (EK Nr. 23)
+    if (art === 'ein' && wer === 'K' && kandidaten.some(function (i) { return bl[i] === 'KI'; })) { li = alle.filter(function (i) { return pp[i].rolle !== 'kind' && /^(HA|WEP)$/.test(bl[i] || ''); }).concat(li); andere = andere.filter(function (i) { return bl[i] !== 'KI'; }); }
     var ist = function (i) { var p = pp[i]; return art === 'jn' ? jnVon(p.jn, id) : art === 'arbeit' ? (p.arbeit === 'ja' || p.arbeit === 'nein' ? p.arbeit : '') : einnahmen(p).indexOf(id) >= 0 ? 'ja' : einnahmen(p).length ? 'nein' : ''; };
-    return { fakt: fakt, art: art, id: id, was: id, seite: art === 'ein' ? 'einnahmen' : art === 'arbeit' || (!q && e) ? 'arbeit' : q[1] === 'person' ? 'adresse' : q[1], wer: li, ok: !li.length || li.some(function (i) { return ist(i) === soll; }), beantwortet: li.length > 0 && li.every(function (i) { return !!ist(i) && ist(i) !== soll; }) };
+    return { fakt: fakt, art: art, id: id, was: id, kind: /^[KJG]$/.test(wer), kinder: wer === 'K' ? kandidaten : [], seite: art === 'ein' ? 'einnahmen' : art === 'arbeit' || (!q && e) ? 'arbeit' : q[1] === 'person' ? 'adresse' : q[1], wer: li, andere: andere,
+      ok: !li.length || li.some(function (i) { return ist(i) === soll; }), beantwortet: li.length > 0 && li.every(function (i) { return !!ist(i) && ist(i) !== soll; }) };
+  }
+  // „Für welches Kind?“ beantwortet: ab 15 beim Kind, darunter beim einzigen Elternteil; bei zwei Elternteilen tippt die Person an, wer es bekommt
+  function kindGeld(a, fakt, i, tag) {
+    var id = fakt.split('|')[1], b = blatt(a.personen[i], i, tag), er = a.personen.filter(function (p, k) { return p.rolle !== 'kind' && /^(HA|WEP)$/.test(blatt(p, k, tag) || ''); });
+    var o = b === 'WEP' ? a.personen[i] : b === 'KI' && er.length === 1 ? er[0] : null; if (!o) return false;
+    o.einnahmen = einnahmen(o).filter(function (x) { return x !== 'Keine' && x !== id; }).concat(id); return true;
   }
   function faktenOffen(a, tag) { return ((a.checkStand || {}).fakten || []).filter(function (f) { return !(a.dochNicht || {})[f]; }).map(function (f) { return faktStand(a, f, tag); }).filter(function (x) { return !x.ok; }); }
   function stimmtNicht(a, fakt) { (a.dochNicht = a.dochNicht || {})[fakt] = true; }
@@ -251,7 +267,7 @@ var Akte = (function () {
   function faktenEintragen(a, l) {
     var pp = a.personen, zwei = pp.filter(function (p) { return p.rolle === 'partner'; })[0];
     l.forEach(function (f) {
-      var t = f.split('|'), id = t[1], wer = +t[2], o = wer === 2 ? zwei : wer === 1 ? pp[0] : !zwei && (t[0] === 'ein' || id === 'bezug3Jahre' || pp.length === 1) ? pp[0] : null;
+      var t = f.split('|'), id = t[1], wer = t[2], o = wer === '2' ? zwei : wer === '1' ? pp[0] : !/^[KJG]$/.test(wer) && !zwei && (t[0] === 'ein' || id === 'bezug3Jahre' || pp.length === 1) ? pp[0] : null;
       if (t[0] === 'vm' || !o) return; // Auto und Vermögen: nur nachfragen (Wert und Art stehen im Check nur ungefähr)
       o.jn = o.jn || {};
       if (t[0] === 'arbeit') setze(o, 'arbeit', 'ja'); else if (t[0] === 'jn') setze(o.jn, id, t[3]);
@@ -270,7 +286,7 @@ var Akte = (function () {
     if (k === 'andere') return !c.andere || +zahl(a.personenWohnung) > pp.length || pp.some(function (p) { return p.rolle === 'andere'; });
     if (k === 'wohnen') return !c.wohnen || !a.wohnen || a.wohnen === c.wohnen;
     if (k === 'warmwasser') return !c.warmwasser || !a.warmwasser || a.warmwasser === 'dezentral';
-    if (k === 'name') return !c.name || !(ich.vor || ich.nach) || g(c.name) === g(ich.vor + ' ' + ich.nach) || g(c.name) === g(ich.nach + ' ' + ich.vor);
+    if (k === 'name') return !c.name || !txt(ich.vor) || !txt(ich.nach) || g(c.name) === g(ich.vor + ' ' + ich.nach) || g(c.name) === g(ich.nach + ' ' + ich.vor);
     if (k === 'geb') return !c.geb || !txt(ich.geb) || datum(ich.geb) === c.geb;
     if (k === 'anschrift') return !c.anschrift || !(ich.str || ich.ort) || g(c.anschrift) === g([ich.str, ich.nr, ich.plz, ich.ort].map(txt).join(' '));
     if (/^weg:/.test(k)) { var x = faktStand(a, k.slice(4), tag); return !x.ok || (!x.wer.length && x.art !== 'vm'); } // im Check gestrichen, in der Akte noch „ja“
@@ -545,6 +561,6 @@ var Akte = (function () {
   }
   var STAAT = { D: 'deutsch', TUR: 'türkisch', SYR: 'syrisch', UKR: 'ukrainisch', AFG: 'afghanisch', IRQ: 'irakisch', IRN: 'iranisch', POL: 'polnisch', ROU: 'rumänisch', BGR: 'bulgarisch', ITA: 'italienisch', GRC: 'griechisch', HRV: 'kroatisch', RUS: 'russisch', SOM: 'somalisch', ERI: 'eritreisch', AUT: 'österreichisch', ESP: 'spanisch', FRA: 'französisch', HUN: 'ungarisch' };
 
-  return { KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;
