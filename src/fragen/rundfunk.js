@@ -81,7 +81,7 @@ var FragenRundfunk = (function () {
       nachweisBedarf: 'Nachweise über Einkommen, Miete und Krankenkasse dazulegen', anrede: 'Im Formular die Anrede wählen', familienstand: 'Familienstand, freiwillig', mitbewohner: 'Namen der anderen Erwachsenen in der Wohnung dazuschreiben. SoLo kennt nicht alle.',
       'hinweis:': function (r) { return HINWEIS[r]; }
     },
-    gruende: { sperre: 'So ist kein Antrag möglich.', veraltet: 'Diese Angaben sind aus einem früheren Monat.' }, lauf: function (a) { M().aufraeumen(a); }
+    gruende: { sperre: 'So ist kein Antrag möglich.', veraltet: 'Diese Angaben sind aus einem früheren Monat.' }, lauf: function (a) { M().ausgezogen(a); M().aufraeumen(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenRundfunk;

@@ -131,6 +131,7 @@ node test/test-antragsfragen.js 5/5
 node test/test-antragsfragen-schleife.js
 node test/test-fragen-jobcenter.js
 node test/test-fragen-klartext.js
+node test/test-fragen-auszug.js
 node test/test-vordruck-plugin.js
 node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js

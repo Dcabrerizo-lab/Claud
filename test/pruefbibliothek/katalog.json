@@ -4860,6 +4860,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-auszug",
+   "bereich": "Bedienung",
+   "pruefung": "Zieht die Person aus, für die ein Antrag läuft (Rundfunkbeitrag, Schwerbehindertenausweis, Pflegegrad, BAföG, Arbeitslosengeld, Asylbewerberleistungen; Partner, Kind ab 18, andere), bleibt keine für sie gegebene Antwort bei einer anderen Person; anderes Kind in derselben Zeile der Kinder-Liste erbt nichts; Berichtigung bleibt dasselbe Kind",
+   "herkunft": "Prüferfund 25.12.2026 (R1, K1)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-auszug.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-klartext",
    "bereich": "Bedienung",
    "pruefung": "Kein Programmtext in den Fragen: Frage, Hilfe, Antworten, Kurzname, Felder, Seitentitel, Gründe und Handliste jeder Fragen-Tabelle ohne Funktionstext, „undefined“, „[object“, „=>“ oder offenen Platzhalter, für „du“ und jede andere Person; mit Gegenprobe",
