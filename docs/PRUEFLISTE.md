@@ -1519,4 +1519,4 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | „Was wäre, wenn“: ohne sicheren Betrag „voraussichtlich zwischen … und …“ (Miete beim Amt nach Orientierung, keine Zusage); keine Spanne nur, wenn eine Karte keine Ober- oder Untergrenze hat | ✓ | `ww-spanne` |
 | „Was wäre, wenn“: feste Zahl nur, wenn alle gezählten Leistungen „wahrscheinlich“ sind; ist dieselbe Leistung vorher und nachher nur möglich, zwei Fälle (bewilligt oder nicht) | ✓ | `ww-moeglich` |
 | „Was wäre, wenn“: Kind ab 18 ohne Angabe zu Schule oder Ausbildung nie sicher; Untergrenze ohne Kindergeld und Kinderzuschlag, mit Hinweis | ✓ | `ww-ab18` |
-| Zeit je Fall (`src/fallzeit.js`): Standard aus, nur mit Lizenz, nur Minuten, Durchschnitt ab 5 Fällen; Beschäftigtendatenschutz beim Anwalt offen (E24) | ◐ | `fz-zeit` `fz-schutz` |
+| Zeit je Fall (`src/fallzeit.js`): Standard aus, nur mit Lizenz, nur Minuten, Durchschnitt ab 5 Fällen; Beschäftigtendatenschutz beim Anwalt offen (E25) | ◐ | `fz-zeit` `fz-schutz` |
