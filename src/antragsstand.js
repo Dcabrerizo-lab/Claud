@@ -35,10 +35,11 @@ var AntragsStand = (function () {
   // „Stand ändern“: alt = Eintrag vorher, e = danach. o: { tag: heute, stand(): Momentaufnahme von heute oder null } → e mit antr
   function ereignis(alt, e, o) {
     var vor = alt.zurueck ? alt.zurueck.e : null, tag = e.s === 'vor' ? null : e[e.s] || null, istZurueck = !!vor && alt.s !== e.s && vor.s === e.s, heuteNoch = istZurueck && alt.zurueck.tag === o.tag, basis = ohneSchritt(alt), behauptet = alt.zweifel || (alt.s === 'wid' && liste(alt).some(function (a) { return a.widerspruch; }) ? 'wid' : alt.s === 'ab' && (e.s === 'bescheid' || e.s === 'wid') ? 'ab' : '');
-    if (istZurueck && ((tag && tag === vor[e.s]) || (!behauptet && (e.s === 'vor' || (!tag && !vor[e.s] && heuteNoch) || (alt.s === 'bescheid' && e.s === 'ab'))))) return schritt(vor, ziel(vor, e.s, tag), o); // derselbe Schritt zurück
+    var gleich = e.s === 'vor' || tag === (vor && vor[e.s] || null); // still nur am selben Tag: ein Versehen fällt sofort auf, später kann es ein echter neuer Schritt sein
+    if (heuteNoch && ((tag && gleich) || (!behauptet && (gleich || (alt.s === 'bescheid' && e.s === 'ab'))))) return schritt(vor, ziel(vor, e.s, tag), o); // derselbe Schritt zurück
     if (alt.zweifel && alt.zweifel === e.s && alt.s !== e.s) return Object.assign(schritt(vor, ziel(vor, e.s, tag), o), { zurueck: alt.zurueck }); // den bezweifelten Schritt noch einmal gewählt: Er gilt, der unbestätigte danach nicht
     var n = ohneSchritt(schritt(basis, Object.assign(ohneSchritt(e), { antr: alt.antr }), o)); if (alt.s === e.s) { ['zurueck', 'zweifel'].forEach(function (k) { if (alt[k]) n[k] = alt[k]; }); return n; }
-    var unklar = alt.zweifel || (alt.s === 'wid' && liste(alt).some(function (a) { return a.widerspruch && a.ergebnis === 'offen'; }) ? 'wid' : istZurueck && (e.s === 'vor' || (!tag && heuteNoch)) ? behauptet : '');
+    var unklar = alt.zweifel || (alt.s === 'wid' && liste(alt).some(function (a) { return a.widerspruch && a.ergebnis === 'offen'; }) ? 'wid' : istZurueck && (tag || e.s === 'vor' ? gleich : heuteNoch) ? behauptet : '');
     if (vor && unklar) { n.zurueck = alt.zurueck; n.zweifel = unklar; } else n.zurueck = { tag: o.tag, e: basis }; return n;
   }
   // „Hast du wirklich …?“: Ja – es bleibt dabei. Nein – der Schritt davor war ein Versehen: von dort aus neu gerechnet, ohne neues Datum gilt das alte
@@ -65,7 +66,7 @@ var AntragsStand = (function () {
   //  zeilen: [{ nr, art: 'bewilligt' | 'abgelehnt' | 'laeuft' | 'widerspruch', frueher, ohneStand, auch }] – auch: Bescheid da, dieser Antrag läuft aber noch
   function lage(e) {
     var l = liste(e), n = l.length - 1, g = letzter(l, bew), lauf = l.map(function (a, i) { return laeuft(a) ? i : -1; }).filter(function (i) { return i >= 0; }), d = letzter(l, function (a) { return a.dieser; }), warten = !e.zweifel && /^(bescheid|wid)$/.test(e.s) && n >= 0 && d < 0, alle = l.map(function (a, i) { return i; }), frei = alle.filter(function (i) { return !l[i].widerspruch; }), widOffen = !!e.zurueck && e.zurueck.e.s === 'wid' && lage(e.zurueck.e).frage === 'wid'; // „Gegen welchen Bescheid?“ blieb offen: Der neue Bescheid kann zu jedem gehören
-    var v = g >= 0 ? g : lauf.length ? lauf[lauf.length - 1] : n, neuer = g >= 0 && lauf.some(function (i) { return i > g; });
+    var v = g >= 0 ? g : lauf.length ? lauf[lauf.length - 1] : n, neuer = !e.zweifel && g >= 0 && lauf.some(function (i) { return i > g; });
     var zeilen = l.map(function (a, i) {
       return { nr: i, art: a.widerspruch ? 'widerspruch' : a.ergebnis === 'offen' ? 'laeuft' : a.ergebnis, frueher: bew(a) && i < n, ohneStand: (i === g || laeuft(a)) && !gueltig(a) && a.basis !== 'offen', auch: a.ergebnis === 'offen' && e.s === 'bescheid' && !warten };
     });
