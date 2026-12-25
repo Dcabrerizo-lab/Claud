@@ -28,15 +28,6 @@ var FragenGemeinsam = (function () {
   var plzZufall = function (k, z) { return String(z.zahl(10000, 99998)); }, geb = function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(1960, 2020); };
 
   var FAM = [['ledig', 'ledig', 'nie verheiratet'], ['verheiratet', 'verheiratet'], ['eingetragen', 'eingetragene Lebenspartnerschaft'], ['getrennt', 'getrennt lebend', 'noch verheiratet, aber dauerhaft getrennt'], ['geschieden', 'geschieden'], ['verwitwet', 'verwitwet'], ['aufgehoben', 'eingetragene Lebenspartnerschaft aufgehoben']];
-  // Einnahmen je Person: p.brutto = [{ art, betrag, turnus }], p.bruttoKeine (src/wohngeld-antrag.js; auch Wohnberechtigungsschein). Werte sind der Text, der im Vordruck steht
-  var ARTEN = [['Lohn', 'Lohn oder Gehalt', 'Auch Minijob oder Nebenjob'], ['Ausbildungsvergütung', 'Geld aus der Ausbildung'], ['Rente', 'Rente oder Pension'], ['Arbeitslosengeld', 'Arbeitslosengeld', 'Von der Agentur für Arbeit, nicht vom Jobcenter'], ['Krankengeld', 'Krankengeld'], ['Kurzarbeitergeld', 'Kurzarbeitergeld'],
-    ['Elterngeld', 'Elterngeld'], ['Mutterschaftsgeld', 'Mutterschaftsgeld'], ['Unterhalt', 'Unterhalt'], ['Unterhaltsvorschuss', 'Unterhaltsvorschuss', 'Vom Jugendamt, wenn der andere Elternteil nicht zahlt'], ['BAföG oder BAB', 'BAföG oder Berufsausbildungsbeihilfe'], ['Selbständige Arbeit', 'Selbständige Arbeit oder Gewerbe', 'Hier zählt der Gewinn'],
-    ['Weihnachts- oder Urlaubsgeld', 'Weihnachts- oder Urlaubsgeld'], ['Zinsen und Dividenden', 'Zinsen oder Dividenden'], ['Vermietung', 'Miete, die jemand an euch zahlt'], ['Geld von anderen Personen', 'Geld von Eltern, Großeltern oder Freunden'], ['Einnahmen aus dem Ausland', 'Einnahmen aus dem Ausland'], ['Sachleistungen', 'Sachleistungen', 'Zum Beispiel regelmäßig kostenloses Essen'], ['anders', 'Etwas anderes']];
-  var kennt = function (v) { return v !== 'anders' && ARTEN.some(function (y) { return y[0] === v; }); }, ein = function (p) { return Array.isArray(p.brutto) ? p.brutto.filter(function (x) { return txt(x.art) || txt(x.betrag); }) : []; };
-  // Sachsen-Anhalt nimmt nur monatlich, täglich, jährlich; Einmaliges hat eine eigene Frage
-  function turnus(k) { var l = [['monat', 'im Monat'], ['woche', 'in der Woche'], ['tag', 'am Tag'], ['jahr', 'im Jahr'], ['einmal', 'einmalig']], jetzt = (k.eintrag || {}).turnus; return l.filter(function (y) { return y[0] === jetzt || !(y[0] === 'einmal' || (y[0] === 'woche' && k.land === 'ST')); }); }
-  var EINNAHME = { art: { art: 'wahl', text: 'Welche Einnahme?', wahl: ARTEN }, name: { art: 'text', text: 'Wie heißt diese Einnahme?', wenn: function (k) { return k.eintrag.art === 'anders'; } },
-    betrag: { art: 'betrag', text: 'Wie hoch ist die Einnahme in Euro?', hilfe: 'Der Betrag vor allen Abzügen (brutto).' }, turnus: { art: 'wahl', text: 'Für welchen Zeitraum gilt der Betrag?', wahl: turnus } };
   var BETRAG = 'Zum Beispiel 450 oder 450,50. Der Betrag steht im Mietvertrag oder in der letzten Mieterhöhung.';
 
   var ADR = ['str', 'nr', 'plz', 'ort'], fest = function (k) { return k.eintrag.fest === 'ja'; };
@@ -64,9 +55,9 @@ var FragenGemeinsam = (function () {
       lies: function (k) { var p = wem(k), v = p.familienstandSeit || {}; return v.weiss && v.stand === p.familienstand ? 'weiss' : p.getrenntSeit; },
       setz: function (k, v) { seitSetzen(wem(k), v); },
       hilfe: function (k) { return wem(k).familienstand === 'getrennt' ? 'Der Tag, ab dem ihr nicht mehr als Paar zusammengelebt habt.' : 'Der Tag, an dem die Entscheidung des Gerichts gültig wurde (rechtskräftig).'; }, zufall: function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(2010, 2025); } }),
-    // Datum gilt nur für genau diesen Familienstand: p.familienstandSeit = { stand, am } oder { stand, weiss: true } (src/personen-stand.js: Kindergeld, Kinderzuschlag). Trennung, Scheidung, Aufhebung stehen dazu in getrenntSeit für die übrigen Anträge
+    // Datum gilt nur für genau diesen Familienstand: p.familienstandSeit = { stand, am } oder { stand, weiss: true } (src/personen-stand.js: Kindergeld, Kinderzuschlag). Trennung, Scheidung, Aufhebung stehen dazu in getrenntSeit für die übrigen Anträge; „Weiß ich nicht“ leert getrenntSeit nie
     familienstandSeit: { art: 'datum', weiss: true, zufall: function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(2010, 2025); }, aendern: ['familienstand'], text: function (k) { var t = { verheiratet: ['Seit wann bist du verheiratet?', 'Seit wann ist {name} verheiratet?'], eingetragen: ['Seit wann besteht deine Lebenspartnerschaft?', 'Seit wann besteht die Lebenspartnerschaft von {name}?'], verwitwet: ['Seit wann bist du verwitwet?', 'Seit wann ist {name} verwitwet?'], getrennt: ['Seit wann lebst du getrennt?', 'Seit wann lebt {name} getrennt?'], geschieden: ['Seit wann bist du geschieden?', 'Seit wann ist {name} geschieden?'] }[wem(k).familienstand] || ['Seit wann ist deine Lebenspartnerschaft aufgehoben?', 'Seit wann ist die Lebenspartnerschaft von {name} aufgehoben?']; return satz(t[0], t[1])(k); },
-      wenn: function (k) { var f = wem(k).familienstand; return !!f && f !== 'ledig'; }, lies: function (k) { var p = wem(k), v = p.familienstandSeit || {}; return v.stand !== p.familienstand ? (ENDE.test(p.familienstand) ? p.getrenntSeit : undefined) : v.weiss ? 'weiss' : v.am; }, setz: function (k, v) { seitSetzen(wem(k), v); } },
+      wenn: function (k) { var f = wem(k).familienstand; return !!f && f !== 'ledig'; }, lies: function (k) { var p = wem(k), v = p.familienstandSeit || {}; return v.stand !== p.familienstand ? undefined : v.weiss ? 'weiss' : v.am; }, setz: function (k, v) { seitSetzen(wem(k), v); } },
 geschwisterArt: feld('geschwisterArt', 'wahl', function (k) { return 'Wie ist ' + name(k) + ' mit dir verwandt?'; }, { wenn: function (k) { return wem(k).beziehung === 'geschwister'; }, wahl: [['geschwister', 'Mein Bruder oder meine Schwester'], ['neffe', 'Mein Neffe oder meine Nichte', 'Ein Kind meines Bruders oder meiner Schwester']] }),
     // Umzug nach Deutschland (Wohngeld, Wohnberechtigungsschein): freie Zeile statt Straße, Nummer, Postleitzahl
     imAusland: adresse('imAusland', 'Liegt deine jetzige Wohnung in Deutschland?', { art: 'wahl', wahl: [['nein', 'Ja, in Deutschland', 'Dann fehlt noch die vollständige Anschrift.'], ['ja', 'Nein, im Ausland']] }),
@@ -76,7 +67,7 @@ geschwisterArt: feld('geschwisterArt', 'wahl', function (k) { return 'Wie ist ' 
     kind: { art: 'liste', neu: 'Weiteres Kind', max: 12, nurNeu: true, text: 'Welche Kinder leben bei dir?', felder: { vor: { art: 'text', text: 'Vorname' }, nach: { art: 'text', text: 'Nachname' }, geb: { art: 'datum', text: 'Geburtsdatum', zufall: geb } }, lies: kinderLies, setz: kinderSetz },
 
     wohnen: haus('wohnen', 'wahl', 'Wie wohnst du?', { wahl: [['miete', 'Zur Miete', 'auch im Wohnheim oder in einer Unterkunft'], ['eigentum', 'Im eigenen Haus oder in der eigenen Wohnung'], ['keine', 'Ich habe keine Kosten für das Wohnen']] }),
-    personenWohnung: haus('personenWohnung', 'zahl', 'Wie viele Personen wohnen in der Wohnung?', { hilfe: 'Alle zählen mit, auch du, Kinder und Mitbewohner.', zufall: function (k, z) { return String((k.a.personen || []).length + z.zahl(0, 2)); } }),
+    personenWohnung: haus('personenWohnung', 'zahl', 'Wie viele Personen wohnen in der Wohnung?', { setz: function (k, v) { k.a.personenWohnung = v; k.a.personenWohnungFuer = { an: wohnhaft(k.a), zahl: txt(v) }; }, hilfe: 'Alle zählen mit, auch du, Kinder und Mitbewohner.', zufall: function (k, z) { return String((k.a.personen || []).length + z.zahl(0, 2)); } }),
     pauschal: haus('pauschal', 'wahl', 'Was steht im Mietvertrag?', { wahl: [['nein', 'Miete, Nebenkosten und Heizung einzeln'], ['ja', 'Ein Betrag für alles']] }),
     grundmiete: haus('grundmiete', 'betrag', 'Wie hoch ist die Miete im Monat ohne Nebenkosten und Heizung?', { hilfe: BETRAG }), nebenkosten: haus('nebenkosten', 'betrag', 'Wie hoch sind die Nebenkosten im Monat ohne Heizung?', { hilfe: 'Zum Beispiel Wasser, Müll und Hausreinigung.' }),
     heizkosten: haus('heizkosten', 'betrag', 'Wie viel zahlst du im Monat für die Heizung?'), pauschalmiete: haus('pauschalmiete', 'betrag', 'Wie hoch ist die Miete im Monat mit allen Kosten?', { hilfe: BETRAG }),
@@ -84,14 +75,8 @@ geschwisterArt: feld('geschwisterArt', 'wahl', function (k) { return 'Wie ist ' 
     warmwasser: haus('warmwasser', 'wahl', 'Woher kommt das warme Wasser?', { wahl: [['zentral', 'Über die Heizung im Haus'], ['dezentral', 'Aus einem Gerät in der Wohnung', 'Boiler oder Durchlauferhitzer']] }),
 
     kasse: feld('kasse', 'text', satz('Bei welcher Krankenkasse bist du versichert?', 'Bei welcher Krankenkasse ist {name} versichert?'), { hilfe: 'Der Name steht auf der Gesundheitskarte.' }),
-    // Wohngeld und Wohnberechtigungsschein; p.erwerb, p.brutto, p.bruttoKeine (src/wohngeld-antrag.js)
-    erwerb: feld('erwerb', 'wahl', satz('Was trifft zurzeit auf dich zu?', 'Was trifft zurzeit auf {name} zu?'), { hilfe: 'Trifft mehreres zu, wähle, was den größten Teil der Zeit ausmacht.', wahl: [['an', 'Angestellt', 'auch Teilzeit oder Minijob'], ['be', 'Verbeamtet'], ['se', 'Selbständig'], ['az', 'In Ausbildung oder im Studium'], ['re', 'In Rente oder Pension'], ['al', 'Arbeitslos'], ['so', 'Nichts davon', 'zum Beispiel Schulkind oder Hausfrau, Hausmann']] }),
-    brutto: { art: 'liste', neu: 'Weitere Einnahme', max: 8, felder: EINNAHME, text: satz('Welche Einnahmen hast du?', 'Welche Einnahmen hat {name}?'),
-      hilfe: function (k) { return (k.x || {}).grund === 'widerspruch' ? 'Hier steht „keine Einnahmen“, es sind aber auch Beträge eingetragen. Was stimmt?' : 'Trag alles ein, auch kleine Beträge, Minijobs und Hilfe von der Familie.'; },
-      keine: { text: 'Keine Einnahmen', ist: function (k) { return wem(k).bruttoKeine === true && !ein(wem(k)).length; }, setz: function (k, an) { var p = wem(k); if (an) { p.bruttoKeine = true; p.brutto = []; } else delete p.bruttoKeine; } },
-      lies: function (k) { return ein(wem(k)).map(function (x) { var o = {}; if (txt(x.art)) o.art = kennt(x.art) ? x.art : 'anders'; if (o.art === 'anders') o.name = x.art; if (x.betrag !== undefined) o.betrag = x.betrag; if (x.turnus !== undefined) o.turnus = x.turnus; return o; }); },
-      setz: function (k, v) { var p = wem(k); p.brutto = (v || []).map(function (x) { return { art: x.art === 'anders' ? x.name : x.art, betrag: x.betrag, turnus: x.turnus }; }); if (p.brutto.length) delete p.bruttoKeine; },
-      zufall: function (k, z) { var l = []; for (var n = z.zahl(1, 4); n; n--) { var o = { art: z.aus(ARTEN)[0] }; if (o.art === 'anders') o.name = 'Trinkgeld'; o.betrag = z.zahl(5, 2500) + ',50'; o.turnus = z.aus(turnus(Object.assign({}, k, { eintrag: {} })))[0]; l.push(o); } return l; } }
+    // Wohngeld und Wohnberechtigungsschein; p.erwerb (src/wohngeld-antrag.js). Die Einnahmen (brutto) fragt jede der beiden Tabellen selbst: Betrag vor oder nach Abzug der Kosten hängt vom Vordruck ab
+    erwerb: feld('erwerb', 'wahl', satz('Was trifft zurzeit auf dich zu?', 'Was trifft zurzeit auf {name} zu?'), { hilfe: 'Trifft mehreres zu, wähle, was den größten Teil der Zeit ausmacht.', wahl: [['an', 'Angestellt', 'auch Teilzeit oder Minijob'], ['be', 'Verbeamtet'], ['se', 'Selbständig'], ['az', 'In Ausbildung oder im Studium'], ['re', 'In Rente oder Pension'], ['al', 'Arbeitslos'], ['so', 'Nichts davon', 'zum Beispiel Schulkind oder Hausfrau, Hausmann']] })
   };
 
   // Baustein für Tabellen: Anschrift eines Menschen, der auch im Ausland wohnen kann. Dort gibt es Hausnummer und Postleitzahl nicht immer: Knopf „Gibt es nicht“, Wert 'weiss'
@@ -105,13 +90,16 @@ geschwisterArt: feld('geschwisterArt', 'wahl', function (k) { return 'Wie ist ' 
 
   // Datum der Trennung, Scheidung oder Aufhebung gilt nur für diesen Familienstand: Beim Wechsel (getrennt → geschieden) wird neu gefragt, das alte Datum bleibt in p.seitFrueher und kommt beim Zurückwechseln wieder
   var ENDE = /^(getrennt|geschieden|aufgehoben)$/;
+  // Für welche Anschrift die Zahl der Bewohner gilt (src/wohngeld-antrag.js bewohnerWeg): Nach einem Umzug bleibt die schon neu eingegebene Zahl stehen
+  /* global Gleich, WohngeldAntrag */
+  function wohnhaft(a) { var node = typeof module !== 'undefined' && typeof require === 'function', W = typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null, GL = null; try { GL = typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; } catch (_) { /* Teil nicht geladen */ } return W && W.inland && GL ? GL.text(W.inland(a)) : ''; }
   function standWechsel(p, neu) {
     var alt = p.familienstand; p.familienstand = neu; if (alt === neu || !neu) return; var f = p.seitFrueher || {};
     if (ENDE.test(alt) && txt(p.getrenntSeit)) { f[alt] = p.getrenntSeit; p.seitFrueher = f; p.getrenntSeit = ''; } if (ENDE.test(neu) && f[neu]) p.getrenntSeit = f[neu];
   }
 
   function seitSetzen(p, v) {
-    if (v === 'weiss') { if (ENDE.test(p.familienstand)) p.getrenntSeit = ''; p.familienstandSeit = { stand: p.familienstand, weiss: true }; return; }
+    if (v === 'weiss') { p.familienstandSeit = { stand: p.familienstand, weiss: true }; return; }
     if (ENDE.test(p.familienstand)) p.getrenntSeit = v; if (v) p.familienstandSeit = { stand: p.familienstand, am: v }; else delete p.familienstandSeit;
   }
 

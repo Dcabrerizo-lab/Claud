@@ -23,7 +23,7 @@ function antwort(q, k, z) {
   if (q.art === 'stand') return true;
   if (q.art === 'liste') {
     const l = [];
-    for (let n = z.zahl(1, 2); n; n--) { const e = {}; Object.keys(q.felder).forEach((f) => { const kk = Object.assign({}, k, { eintrag: e }); if (!q.felder[f].wenn || q.felder[f].wenn(kk)) e[f] = antwort(q.felder[f], kk, z); }); l.push(e); }
+    for (let n = z.zahl(1, Math.min(2, q.max || 2)); n; n--) { const e = {}; Object.keys(q.felder).forEach((f) => { const kk = Object.assign({}, k, { eintrag: e }); if (!q.felder[f].wenn || q.felder[f].wenn(kk)) e[f] = antwort(q.felder[f], kk, z); }); l.push(e); }
     return l;
   }
   return z.aus(['Muster', 'Beispiel', 'Demir', 'Kowalski']);

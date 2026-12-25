@@ -14,7 +14,7 @@
 //   hinweise(e)          → Sätze, die vor dem Drucken zu lesen sind;  online: Adresse, wenn der Antrag im Netz gestellt wird
 var FragenVerzeichnis = (function () {
   'use strict';
-  /* global Akte, AkteAnlagen, AntragBogen, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, KindergeldAntrag, KinderzuschlagAntrag, PdfAusfuellen, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WbsFelder, WohngeldAntrag */
+  /* global Akte, AkteAnlagen, AntragBogen, AusweisAntrag, BafoegAntrag, ButAntrag, ElterngeldAntrag, Gehoert, Gleich, KindergeldAntrag, KinderzuschlagAntrag, PdfAusfuellen, PflegegradAntrag, RundfunkAntrag, SozialhilfeAntrag, UvgAntrag, WbsAntrag, WbsFelder, WohngeldAntrag */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var K = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; }, W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null; }, B = function () { return typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('../antrag-bogen.js') : null; };
   var WF = function () { return typeof WbsFelder !== 'undefined' ? WbsFelder : node ? require('../wbs-felder.js') : null; }, PA = function () { return typeof PdfAusfuellen !== 'undefined' ? PdfAusfuellen : node ? require('../pdf-ausfuellen.js') : null; };
@@ -46,7 +46,7 @@ var FragenVerzeichnis = (function () {
     [function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('../but-antrag.js') : null; }, function (M) { return weg(M, { stelle: 'beim Jobcenter oder bei der Stadt oder dem Landkreis', ende: { status: 'Du hast bei keinem Kind angegeben, dass du für das Kind Bildung und Teilhabe beantragen möchtest oder kannst.' }, fuellen: bogen(M), formulare: function (e) { return M.formulare(e.a).map(function (f) { return f.vordruck ? eintrag(M, f, { name: M.FASSUNGEN[0].name }) : ohneVordruck(f); }); } }); }],
     [function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('../ausweis-antrag.js') : null; }, function (M) { return weg(M, { stelle: 'beim Versorgungsamt', fehlende: function (e) { return M.fehlende(e.a, e.tag, e.land); }, formulare: function (e) { return M.formulare(e.a, e.land).map(function (f) { return eintrag(M, f, f.vordruck === 'SB-DB' ? { vordruck: '' } : null); }); },
       eintraege: function (e, x) { return M.eintraege(e.a, e.privat, e.tag, e.land, x.f.person); }, vonHand: function (e, x, erg) { return M.vonHand(e.a, e.privat, e.tag, e.land, x.f.person, erg); }, fuellen: eigenesFuellen(M), blatt: function (e) { return zeilen(M.datenblatt(e.a, e.privat, e.tag, e.land)); } }); }],
-    [function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('../pflegegrad-antrag.js') : null; }, function (M) { return weg(M, { stelle: 'bei der Pflegekasse', formulare: function (e) { return M.formulare(e.a).map(ohneVordruck); }, vonHand: function (e, x) { return M.vonHand(e.a, x.f.person); }, eintraege: function () { return []; }, brief: function () { return true; },
+    [function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('../pflegegrad-antrag.js') : null; }, function (M) { return weg(M, { stelle: 'bei der Pflegekasse', formulare: function (e) { return M.formulare(e.a).map(ohneVordruck); }, vonHand: function (e, x) { return M.vonHand(e.a, x.f.person, e.tag); }, eintraege: function () { return []; }, brief: function () { return true; },
       schreiben: function (e) { return M.formulare(e.a).map(function (f) { return M.brief(e.a, e.tag, f.person); }).filter(Boolean); } }); }],
     [function () { return typeof ElterngeldAntrag !== 'undefined' ? ElterngeldAntrag : node ? require('../elterngeld-antrag.js') : null; }, function (M) { return weg(M, { stelle: 'bei der Elterngeldstelle', ende: { max32: 'Wer mehr als 32 Stunden in der Woche arbeitet, bekommt für diese Zeit in der Regel kein Elterngeld.' }, formulare: function (e) { return M.formulare(e.a, e.land).map(function (f) { return f.vordruck === 'EG-DB' ? ohneVordruck(f) : eintrag(M, f); }); }, fuellen: eigenesFuellen(M) }); }],
     [function () { return typeof RundfunkAntrag !== 'undefined' ? RundfunkAntrag : node ? require('../rundfunk-antrag.js') : null; }, function (M) { return weg(M, { stelle: 'beim Beitragsservice', formulare: function () { return [ohneVordruck()]; }, vonHand: function (e) { return M.vonHand(e.a, e.privat, e.tag); }, eintraege: function () { return []; }, online: function (e) { return M.weg(e.a) === 'online' ? M.ONLINE : ''; }, brief: function (e) { return M.weg(e.a) === 'schreiben'; },
@@ -70,11 +70,45 @@ var FragenVerzeichnis = (function () {
   // Ein Kind, das nicht hier lebt (p.lebtWoanders oder Antwort „nein“ auf „Wohnt … bei dir?“ beim Kindergeld), zählt nur in Anträgen mit kinderAussen: true. Für alle anderen heißt seine Rolle
   // während des Aufrufs kindAussen: So bleibt die Reihenfolge der Personen gleich und der Rechenteil sieht es nicht als Haushaltskind
   function woanders(p) { return p.rolle === 'kind' && (p.lebtWoanders === true || (p.kg || {}).beiMir === 'nein'); }
+  function alleKinder(N, T) { return !!(T.kinderAussen || (N.kinderAussen && T.kinderAussen === undefined)); }
+  function mitDemBlick(a, tun) { var l = (a.personen || []).filter(woanders); l.forEach(function (p) { p.rolle = 'kindAussen'; }); try { return tun(); } finally { l.forEach(function (p) { if (p.rolle === 'kindAussen') p.rolle = 'kind'; }); } }
   function mitBlick(N, T) {
-    if (T.kinderAussen || (N.kinderAussen && T.kinderAussen === undefined)) return N; var aus = Object.assign({}, N);
-    ['fehlende', 'formulare', 'eintraege', 'vonHand', 'blatt', 'schreiben', 'beiblatt', 'hinweise', 'online', 'brief'].forEach(function (f) { if (typeof N[f] !== 'function') return; aus[f] = function (e) { var l = (e.a.personen || []).filter(woanders); l.forEach(function (p) { p.rolle = 'kindAussen'; }); try { return N[f].apply(N, arguments); } finally { l.forEach(function (p) { p.rolle = 'kind'; }); } }; }); return aus;
+    if (alleKinder(N, T)) return N; var aus = Object.assign({}, N);
+    ['fehlende', 'formulare', 'eintraege', 'vonHand', 'blatt', 'schreiben', 'beiblatt', 'hinweise', 'online', 'brief'].forEach(function (f) { if (typeof N[f] !== 'function') return; aus[f] = function (e) { var w = arguments; return mitDemBlick(e.a, function () { return N[f].apply(N, w); }); }; }); return aus;
+  }
+  // Dieselbe Tabelle, aber jede ihrer Funktionen (lies, setz, wahl, wenn, zeigt, lauf, buendeln …) sieht die Akte wie der Rechenteil. Sonst merkt sich „Stimmt das noch?“ einen anderen Haushalt, als der Rechenteil prüft, und fragt endlos.
+  // Je Tabelle genau eine Fassung; dieselbe Frage bleibt dasselbe Objekt (Sammelfragen werden daran erkannt)
+  var fassungen = [];
+  function tabelle(T) {
+    for (var i = 0; i < fassungen.length; i++) if (fassungen[i][0] === T || fassungen[i][1] === T) return fassungen[i][1]; var N = T.weg || finden(T), neu = T; if (N && !alleKinder(N, T)) { var schon = []; neu = huelle(T, schon, true); } fassungen.push([T, neu]); return neu;
+  }
+  function akteIn(w) { for (var i = 0; i < w.length; i++) { var x = w[i]; if (x && x.a && Array.isArray(x.a.personen)) return x.a; if (x && Array.isArray(x.personen)) return x; } return null; }
+  function huelle(o, schon, oben) {
+    if (!o || (typeof o !== 'object' && typeof o !== 'function')) return o; for (var i = 0; i < schon.length; i++) if (schon[i][0] === o) return schon[i][1]; var neu;
+    if (typeof o === 'function') { neu = function () { var w = arguments, t = this, a = akteIn(w); return a ? mitDemBlick(a, function () { return o.apply(t, w); }) : o.apply(t, w); }; schon.push([o, neu]); return neu; }
+    if (Array.isArray(o)) return o; neu = {}; schon.push([o, neu]); Object.keys(o).forEach(function (f) { neu[f] = oben && /^(modul|weg)$/.test(f) ? o[f] : huelle(o[f], schon); }); return neu;
+  }
+  // ---------- Umzug: einmal beantwortet, gilt für alle Anträge ----------
+  // Mehrere Rechenteile merken sich, für welche Anschrift die Angaben zur Wohnung gemacht wurden, und fragen nach einem Umzug nach. Wer „andere Wohnung“ oder „nur anders geschrieben“ einmal beantwortet, soll es nicht noch einmal tun.
+  // Weitergegeben wird nur an Anträge, die genau dieselbe alte Anschrift gespeichert haben und selbst gerade danach fragen würden (auch nicht geöffnete).
+  function ist(M, w) { var y = null; try { y = w(); } catch (_) { /* Teil nicht geladen */ } return !!y && y === M; }
+  var KIZ = ALLE[1][0], WBS = ALLE[3][0], SOZ = ALLE[11][0];
+  function umzugsfrage(x) { return x.id === 'umgezogen' || x.id === 'gleich:wohnung'; }
+  function wohnungen(a, tag) {
+    var l = [], teil = function (w, alt, offen, setz) { try { var M = w(); if (M && offen(M)) l.push({ w: w, alt: alt(M), setz: function (andere) { setz(M, andere); } }); } catch (_) { /* Teil nicht geladen oder ohne diese Angaben */ } };
+    var neu = function (M, andere) { M.wohnungNeu(a, andere); };
+    teil(W, function () { return a.wg.wohnung; }, function (M) { return !!(a.wg || {}).wohnung && M.wohnungAb(a) && !!M.wohnungJetzt(a); }, neu); teil(WBS, function () { return a.wbs.wohnung; }, function (M) { return !!(a.wbs || {}).wohnung && M.wohnungAb(a) && !!W().akteAnschrift(a); }, neu);
+    teil(KIZ, function () { return a.kiz.wohnFuer; }, function (M) { return !!(a.kiz || {}).wohnFuer && M.fehlende(a, tag).some(umzugsfrage); }, neu);
+    var r = sozial(a); if (r) teil(SOZ, function () { return r.G.bisher(r.r); }, function () { return r.G.wartet(r.r).length > 0; }, function (M, andere) { r.G.antwort(r.r, andere); }); return l;
+  }
+  function sozial(a) { try { var M = SOZ(), H = typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null, r = a.gs && M && M.bezuege && H ? M.bezuege(a).filter(function (x) { return x.id === 'gleich:wohnung'; })[0] : null; return r ? { r: r, G: H } : null; } catch (_) { return null; } }
+  function umzug(a, T, wert, tag, setz) {
+    var M = T.modul && T.modul(), l = wohnungen(a, tag), q = l.filter(function (x) { return ist(M, x.w); })[0], andere = wert === 'ja' || wert === 'andere', gleich = function (x, y) { var GL = typeof Gleich !== 'undefined' ? Gleich : node ? require('../gleich.js') : null; return !!x && !!y && GL.anschrift(x, y); }; setz();
+    if (q) l.forEach(function (x) { if (x !== q && gleich(x.alt, q.alt)) x.setz(andere); });
+    // Sozialhilfe nutzt die Miete der Akte. Ist dort nicht vermerkt, für welche Wohnung Angaben gelten, bleibt die Miete sichtbar, aber der Stand fällt weg: erst bestätigen, dann eintragen. Quadratmeter, Heizung usw. fragt SoLo neu
+    var s = andere && !(ist(M, W) && (a.wg || {}).schonDa === 'nein') ? sozial(a) : null; if (!s) return; var zu = s.r.o.zu || {}, unklar = s.r.felder.filter(function (f) { return s.r.da(f) && !zu[f]; }); unklar.forEach(function (f) { s.r.weg(f); }); if (unklar.length) delete a.gs.stand;
   }
   function finden(T) { var M = T.modul && T.modul(), z = M ? ALLE.filter(function (x) { var y = null; try { y = x[0](); } catch (_) { /* Teil nicht geladen */ } return y === M; })[0] : null; return z ? z[1](M, T) : M && M.fehlende ? weg(M) : null; }
-  return { fuer: function (T) { var N = T.weg || finden(T); return N ? mitBlick(N, T) : null; }, woanders: woanders, weg: weg, akte: K };
+  return { fuer: function (T) { var N = T.weg || finden(T); return N ? mitBlick(N, T) : null; }, woanders: woanders, tabelle: tabelle, umzugsfrage: umzugsfrage, umzug: umzug, weg: weg, akte: K };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenVerzeichnis;
