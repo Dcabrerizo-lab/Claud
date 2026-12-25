@@ -236,17 +236,15 @@ var StatBeratung = (function () {
     var f = formular({ t: vorschlag(benutztVon[v] || [], c.gespeichert(), t), d: gemessen, a: c.alter() || '', p: letzteArt }, t, gemessen, true); box.appendChild(f.box);
     var jm = c.monat(), vm = vormonat(jm); box.appendChild(auswahl('Monat', 'radio', 'sbMonat', [[jm, 'dieser (' + monatText(jm) + ')'], [vm, 'voriger (' + monatText(vm) + ')']], [jm]));
     var msg = el('p', 'msg stb-meld'); msg.setAttribute('role', 'alert'); box.appendChild(msg);
-    var b = el('div', 'btns');
-    b.appendChild(knopf('btn', 'Beratung zählen', function () {
+    var zaehlen = function () {
       if (!gilt()) { zuruecksetzen(); return; }
       var z = f.lesen(); if (!z) return; z.m = monatWahl() || c.monat(); z = zeile(z); var x = daten(), l = x && (x.b || []);
       if (!z || !x || l.length >= MAX_ZEILEN) { msg.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; return; }
       x.b = sortiert(l.concat([z])); if (!sichern(x)) { msg.textContent = 'Das hat nicht geklappt. Bitte noch einmal versuchen.'; return; }
       if (z.p) letzteArt = z.p; var alt = { z: z, vg: v, benutzt: benutztVon[v], minuten: min }; erledigt(v); schliessen(); gezaehlt(alt);
-    }, 'sbZaehlen'));
-    b.appendChild(knopf('btn ghost', 'Nicht zählen', function () { if (gilt()) erledigt(v); schliessen(); }, 'sbNicht'));
+    };
     box.appendChild(el('p', 'small muted', '„Nicht zählen“ verwirft die Angaben' + (gemessen ? ' und die gemessene Zeit' : '') + '. Der Fall bleibt, wie er ist.'));
-    b.classList.add('stb-fuss'); box.appendChild(b); h.focus({ preventScroll: true });
+    Rahmen.fuss(box, { haupt: { text: 'Beratung zählen', fn: zaehlen, id: 'sbZaehlen' }, neben: [{ text: 'Nicht zählen', fn: function () { if (gilt()) erledigt(v); schliessen(); }, id: 'sbNicht' }] }).classList.add('stb-fuss'); h.focus({ preventScroll: true });
   }
   function vormonat(m) { var j = +m.slice(0, 4), n = +m.slice(5) - 1; if (!n) { j--; n = 12; } return j + '-' + (n < 10 ? '0' : '') + n; }
   function monatWahl() { return sek ? gewaehlt(sek, 'sbMonat')[0] || '' : ''; }
@@ -298,9 +296,8 @@ var StatBeratung = (function () {
     (zeigeAlle ? eigene : eigene.slice(0, 50)).forEach(function (x, i) {
       var li = el('li'); li.appendChild(el('span', '', monatText(x.m) + ': ' + zeileText(x, t)));
       if (bearbeitet === schluessel(x) && !ul.querySelector('.stb-form')) {
-        var f = formular(x, t, 0), b = el('div', 'btns'); li.appendChild(f.box);
-        b.appendChild(knopf('btn', 'Änderung speichern', function () { var y = f.lesen(); if (!y) return; y.m = x.m; y = zeile(y); if (!y || !entfernen(x, y)) { meldung('Das hat nicht geklappt. Bitte noch einmal versuchen.'); return; } bearbeitet = null; meldung('Beratung geändert.'); neu(); }, 'sbSpeichern'));
-        b.appendChild(knopf('btn ghost', 'Abbrechen', function () { bearbeitet = null; neu(); }, 'sbAbbrechen')); li.appendChild(b);
+        var f = formular(x, t, 0); li.appendChild(f.box); var speichern = function () { var y = f.lesen(); if (!y) return; y.m = x.m; y = zeile(y); if (!y || !entfernen(x, y)) { meldung('Das hat nicht geklappt. Bitte noch einmal versuchen.'); return; } bearbeitet = null; meldung('Beratung geändert.'); neu(); };
+        Rahmen.fuss(li, { haupt: { text: 'Änderung speichern', fn: speichern, id: 'sbSpeichern' }, neben: [{ text: 'Abbrechen', fn: function () { bearbeitet = null; neu(); }, id: 'sbAbbrechen' }] });
       } else {
         var r = el('span', 'stb-tun'), be = knopf('linkbtn', 'Ändern', function () { bearbeitet = schluessel(x); neu(); var e = box.querySelector('.stb-form input'); if (e) e.focus(); }, 'sbAendern' + i), lo = knopf('linkbtn', 'Löschen', function () { if (!c.frage('Diese gezählte Beratung löschen?')) return; meldung(entfernen(x) ? 'Beratung gelöscht.' : 'Das hat nicht geklappt. Bitte noch einmal versuchen.'); neu(); }, 'sbLoeschen' + i);
         [be, lo].forEach(function (q) { q.setAttribute('aria-label', q.textContent + ': ' + monatText(x.m) + ', ' + zeileText(x, t)); r.appendChild(q); }); li.appendChild(r);

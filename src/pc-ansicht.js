@@ -74,12 +74,7 @@ var PcAnsicht = (function () {
   // ---------- Check: Schritte links ----------
   function schritte() {
     var l = window.Schritte && window.Schritte.bereiche ? window.Schritte.bereiche() : []; if (!l.length) { leeren('pcSchritte', 'schritte'); return; }
-    var b = neu('pcSchritte', 'schritte', l); if (!b) return; b.setAttribute('aria-label', t('pc.check')); b.appendChild(el('h3', 'pc-h3', t('pc.check'))); var ol = el('ol', 'pc-schritte');
-    l.forEach(function (x) {
-      var li = el('li', 'pc-s-' + x.stand), tx = el('div', 'pc-s-t'); if (x.stand === 'jetzt') li.setAttribute('aria-current', 'step'); var p = el('span', 'pc-punkt', x.stand === 'fertig' ? '✓' : ''); p.setAttribute('aria-hidden', 'true'); li.appendChild(p);
-      tx.appendChild(el('b', '', x.titel)); var u = x.stand === 'jetzt' ? t('pc.jetzt') : x.text; if (u) tx.appendChild(el('span', 'pc-klein', u)); li.appendChild(tx);
-      if (x.stand === 'fertig') { var k = knopf('pc-link', t('sf.aendern'), function () { window.Schritte.aendern(x.ziel); }, 'pcS-' + x.b); k.appendChild(el('span', 'vh', ' ' + x.titel)); li.appendChild(k); } ol.appendChild(li);
-    }); b.appendChild(ol);
+    var b = neu('pcSchritte', 'schritte', l); if (!b) return; window.Rahmen.schritte(b, l.map(function (x) { return { id: x.b, titel: x.titel, text: x.text, stand: x.stand, fn: x.stand === 'fertig' ? function () { window.Schritte.aendern(x.ziel); } : null }; }), { h: t('pc.check'), jetzt: t('pc.jetzt'), aendern: t('sf.aendern'), id: 'pcS-' });
   }
 
   // ---------- Ergebnis: Liste links, Karte rechts ----------
