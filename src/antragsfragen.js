@@ -660,7 +660,7 @@ var Antragsfragen = (function () {
         }).catch(function (f) { aus[platz] = { fehler: FEHLER[(f || {}).code === 'nameZuLang' ? 'name' : (f || {}).code] || 'Das hat nicht geklappt. Versuch es noch einmal oder nimm das Blatt zum Abschreiben.' }; });
       }); }, Promise.resolve());
     }).then(function () {
-      if (!gilt()) return; ergebnis[T.antrag] = aus; var gut = Object.keys(aus).filter(function (i) { return aus[i].name; }).length; s.meldung = (gut ? (gut === 1 ? 'Ein Formular' : gut + ' Formulare') + ' gespeichert. ' : '') + (gut < kann.length ? (kann.length - gut === 1 ? 'Ein Formular hat' : kann.length - gut + ' Formulare haben') + ' nicht geklappt. Der Grund steht oben.' : 'Sieh nach, was du noch selbst einträgst.');
+      if (!gilt()) return; ergebnis[T.antrag] = aus; if (ctx.erzeugt) ctx.erzeugt(T, alle.filter(function (x, i) { return aus[i] && aus[i].name; }), e); var gut = Object.keys(aus).filter(function (i) { return aus[i].name; }).length; s.meldung = (gut ? (gut === 1 ? 'Ein Formular' : gut + ' Formulare') + ' gespeichert. ' : '') + (gut < kann.length ? (kann.length - gut === 1 ? 'Ein Formular hat' : kann.length - gut + ' Formulare haben') + ' nicht geklappt. Der Grund steht oben.' : 'Sieh nach, was du noch selbst einträgst.');
       zeichnen(); s.meldung = ''; var z = box.querySelector('[data-af-teil="ergebnis"]'); if (z) { z.tabIndex = -1; z.focus(); }
     }, function () { if (!gilt()) return; k.disabled = false; melde('Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'); });
   }
@@ -683,7 +683,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
     if (s.briefe) s.briefe.forEach(function (r) { p.appendChild(briefBauen(r)); }); else {
       p.appendChild(el('p', 'aw-fett', s.titel)); var g = null, d = null; (s.zeilen || blattZeilen(s.t)).forEach(function (z) { if (z.gruppe !== g) { g = z.gruppe; p.appendChild(el('h3', '', g)); d = el('dl', 'aw-werte'); p.appendChild(d); } var w = el('div'); w.appendChild(el('dt', '', (z.zeile ? 'Zeile ' + z.zeile + ': ' : '') + z.name)); w.appendChild(el('dd', z.wert ? '' : 'aw-leer', z.wert || (z.fehlt ? 'fehlt noch' : 'bitte selbst eintragen'))); d.appendChild(w); });
     }
-    var m = meldung('status'); unten([knopf('aw-weiter', 'Drucken', function () { try { if (c.drucken) c.drucken(p, s.titel); else window.print(); } catch (_) { m.textContent = 'Drucken geht hier nicht. Du kannst das Blatt vom Bildschirm abschreiben.'; } })]);
+    var m = meldung('status'); unten([knopf('aw-weiter', 'Drucken', function () { try { if (c.drucken) c.drucken(p, s.titel); else window.print(); if (c.erzeugt && !s.zeilen) c.erzeugt(s.t, s.briefe ? 'brief' : 'blatt', umgebung(s.t)); } catch (_) { m.textContent = 'Drucken geht hier nicht. Du kannst das Blatt vom Bildschirm abschreiben.'; } })]);
   }
 
   // ---------- Schnittstelle für die App (wie src/antragsweg.js) ----------

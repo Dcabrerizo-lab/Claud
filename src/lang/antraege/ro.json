@@ -50,6 +50,7 @@
   "ant.wid.vorbei": "Conform acestui calcul, ultima zi pentru a contesta decizia (Bescheid) a fost {datum}. Dacă scrisoarea a sosit mai târziu sau decizia nu explică cum o poți contesta (Rechtsbehelfsbelehrung), termenul poate fi încă în curs. Un centru de consiliere poate verifica acest lucru – și dacă decizia mai poate fi schimbată.",
   "ant.ausfuellen": "Completează cererea cu SoLo",
   "ant.nurDe": "Formularele sunt în germană. Deocamdată și aceste pagini sunt doar în germană.",
+  "ant.neuForm": "Datele tale s-au schimbat. Creează din nou formularele.",
   "ant.nichtMit": "Numele, adresa și data nașterii din cerere apar ca expeditor în scrisorile tale; la transmitere le poți deselecta. Nimic altceva din cerere nu se transmite. Ia cu tine formularele tipărite.",
   "ant.teil": "datele din „Completează cererea cu SoLo”, cu cont, număr fiscal și număr de asigurare de pensie"
 }
