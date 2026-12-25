@@ -47,7 +47,7 @@ Von Claude übersetzt, ohne Muttersprachler. Bitte zuerst diese unsicheren Stell
 | Deutsch | pl | ro | fr | Frage |
 |---|---|---|---|---|
 | Spätaussiedler | późny przesiedleniec | repatriat german târziu | rapatrié tardif d’origine allemande | Üblicher Begriff? |
-| rechtliche Betreuung, Beistand | opiekun prawny / kurator; osoba wspierająca | curator; persoană de sprijin | tuteur légal ; assistant | Nicht mit Vormundschaft für Kinder verwechselbar? |
+| rechtliche Betreuung, Beistand | kurator; osoba wspierająca | curator legal; persoană de sprijin | tuteur légal ; assistant | Nicht mit Vormundschaft für Kinder verwechselbar? |
 | Beistandschaft (Jugendamt) | pomoc prawna Jugendamt | asistență juridică de la Jugendamt | assistance du Jugendamt | Verständlich, dass es freiwillig ist und das Sorgerecht bleibt? |
 | voll erwerbsgemindert, arbeitsunfähig | całkowita niezdolność do pracy / niezdolność do pracy | incapacitate totală de muncă / incapacitate de muncă | incapacité de travail totale / incapacité de travail | Unterschied (dauerhaft, vorübergehend) klar? |
 | Beihilfe (Beamte) | dopłata urzędnicza | ajutorul pentru funcționari publici | aide pour fonctionnaires | Verständlich? |
@@ -55,8 +55,8 @@ Von Claude übersetzt, ohne Muttersprachler. Bitte zuerst diese unsicheren Stell
 | Kita | przedszkole (lub żłobek) | grădiniță (sau creșă) | crèche (ou maternelle) | Überall passend? |
 | Eingangs- und Berufsbildungsbereich, Tagesstruktur | dział wstępny / kształcenia zawodowego; zajęcia dzienne | secția de intrare / de formare profesională; program de zi | secteur d’entrée / de formation professionnelle ; structure de jour | Verständlich? |
 | Merkzeichen | oznaczenie | mențiunea | mention | Passend? |
-| Eine Person steht für die andere ein | sinngemäß übersetzt | sinngemäß übersetzt | sinngemäß übersetzt | Klar, dass gegenseitige Verantwortung gemeint ist? |
-| Aufhebungsvertrag | sinngemäß übersetzt | sinngemäß übersetzt | sinngemäß übersetzt | Klar getrennt von Kündigung? |
+| füreinander einstehen | odpowiadać za siebie nawzajem | a răspunde unul pentru celălalt | sinngemäß übersetzt | Klar, dass gegenseitige Verantwortung gemeint ist? |
+| Aufhebungsvertrag | umowa o rozwiązaniu | acord de încetare | sinngemäß übersetzt | Klar getrennt von Kündigung? |
 | Unterhaltssicherung (USG) | zabezpieczenie utrzymania | asigurarea întreținerii | garantie de subsistance | Nicht mit Kindesunterhalt verwechselbar? |
 | Lebensmonat, Gewinn | – | – | mois de vie, gain | Natürlich im Französischen? |
 | Anrede und Geschlecht | „-łeś/-łaś“, „-ł(a)“ | „(ă)“ | „(e)“ | Gut lesbar? |
