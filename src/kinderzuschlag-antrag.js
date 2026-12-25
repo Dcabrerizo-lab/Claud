@@ -22,7 +22,7 @@ var KinderzuschlagAntrag = (function () {
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var VERH = { leiblich: 'Kind', adoptiv: 'Adoptivkind', stief: 'Stiefkind', pflege: 'Pflegekind', enkel: 'Enkelkind', geschwister: 'Bruder/Schwester', keins: 'nicht verwandt' };
-  var STATUS = ['beantragen', 'wohnt', 'zeitweise', 'anders', 'nein'], IM = /^(beantragen|wohnt|zeitweise)$/, MAX = { beantragen: 6, abwesend: 3, zeitweise: 3, wohnt: 5 };
+  var STATUS = ['beantragen', 'wohnt', 'zeitweise', 'anders', 'nein'], IM = /^(beantragen|wohnt|zeitweise)$/, MAX = { beantragen: 6, abwesend: 3, zeitweise: 3, wohnt: 4 };
   // Kürzel → gilt für: E Erwachsene, K Kind
   var EIN = { lohn: 'EK', selbst: 'EK', dienst: 'EK', grundsicherung: 'EK', alg: 'EK', krankengeld: 'EK', rente: 'EK', elterngeld: 'E', bafoeg: 'EK', staatlich: 'EK', unterhalt: 'EK', vorschuss: 'K', vermietung: 'E', sonstige: 'EK' };
   var AUS = { bahn: 'EK', kfz: 'EK', doppelt: 'EK', verpflegung: 'EK', sonstige: 'EK', kfzVersicherung: 'EK', altersvorsorge: 'EK', kasse: 'EK', unterhalt: 'EK', betreuung: 'E' };
@@ -227,7 +227,8 @@ var KinderzuschlagAntrag = (function () {
     for (i = 1; i <= 6; i++) { z = s + 'Frage-4[0].Kindertabelle-P-4[0].Zeile' + i + '[0].Zelle'; f['k' + i + 'name'] = z + '1[0]'; f['k' + i + 'geb'] = z + '2[0]'; }
     for (i = 1; i <= 3; i++) { z = q + '5[0].Kindertabelle-P-5[0].Zeile' + i + '[0].Zelle'; f['a' + i + 'vor'] = z + '1[0]'; f['a' + i + 'grund'] = z + (i === 2 ? '1[1]' : '3[0]'); // Zeile 2: zweimal „Zelle1“
       z = q + '6[0].Kindertabelle-P-6[0].Zeile' + i + '[0].Zelle'; f['z' + i + 'name'] = z + '1[0]'; f['z' + i + 'geb'] = z + '2[0]'; f['z' + i + 'grund'] = z + '3[0]'; }
-    for (i = 1; i <= 5; i++) { z = q + '7[0].Tabelle-P-7[0].Zeile' + i + '[0].'; f['w' + i + 'name'] = z + 'Zelle1[0]'; f['w' + i + 'geb'] = z + 'Zelle2[0]'; f['w' + i + 'mir'] = z + (i === 3 ? '#field[2]' : 'Zelle3[0]'); f['w' + i + 'partner'] = z + 'Zelle4[0]'; }
+    // Zeile 3 bleibt frei: Ihr Feld „zu mir“ hat keinen Namen (#field[2]), die zweite Datenfassung im PDF (XFA, zeigt Adobe) kann es nicht speichern
+    for (i = 1; i <= 4; i++) { z = q + '7[0].Tabelle-P-7[0].Zeile' + (i < 3 ? i : i + 1) + '[0].'; f['w' + i + 'name'] = z + 'Zelle1[0]'; f['w' + i + 'geb'] = z + 'Zelle2[0]'; f['w' + i + 'mir'] = z + 'Zelle3[0]'; f['w' + i + 'partner'] = z + 'Zelle4[0]'; }
     return f;
   }
   function ana() {
@@ -257,9 +258,9 @@ var KinderzuschlagAntrag = (function () {
       a_kfzVersicherung: v + 'Kfz-Haftpflicht-Kind[0]', a_altersvorsorge: v + 'Altersvorsorge-Kind[0]', a_kasse: v + 'sonst-Versich-Kind[0]', a_unterhalt: g + 'Unterhaltszahlungen[0].Unterhaltszahl-Kind[0]' };
   }
   var FASSUNGEN = [
-    { id: 'KIZ1-2024-09', art: 'KIZ1', name: 'Antrag auf Kinderzuschlag (KiZ 1)', stand: 'September 2024', pruef: [[71, 'b6817489a2726']], felder: kiz1() },
-    { id: 'KIZ1ANA-2026-07', art: 'KIZ1ANA', name: 'Anlage Antragsteller(in) und Partner(in) (KiZ 1-AnA)', stand: 'Juli 2026', pruef: [[82, '163f1da78d0d2d']], felder: ana() },
-    { id: 'KIZ1ANK-2026-07', art: 'KIZ1ANK', name: 'Anlage Kind (KiZ 1-AnK)', stand: 'Juli 2026', pruef: [[45, '796c52384ca37']], felder: ank() }
+    { id: 'KIZ1-2024-09', xfa: true, art: 'KIZ1', name: 'Antrag auf Kinderzuschlag (KiZ 1)', stand: 'September 2024', pruef: [[71, 'b6817489a2726']], felder: kiz1() },
+    { id: 'KIZ1ANA-2026-07', xfa: true, art: 'KIZ1ANA', name: 'Anlage Antragsteller(in) und Partner(in) (KiZ 1-AnA)', stand: 'Juli 2026', pruef: [[82, '163f1da78d0d2d']], felder: ana() },
+    { id: 'KIZ1ANK-2026-07', xfa: true, art: 'KIZ1ANK', name: 'Anlage Kind (KiZ 1-AnK)', stand: 'Juli 2026', pruef: [[45, '796c52384ca37']], felder: ank() }
   ];
   return { FASSUNGEN: FASSUNGEN, VERH: VERH, STATUS: STATUS, EIN: EIN, AUS: AUS, LAGE: LAGE, BELEGE: BELEGE, unterhaltGrenze: unterhaltGrenze, formulare: formulare, bestaetige: bestaetige, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand };
 })();
