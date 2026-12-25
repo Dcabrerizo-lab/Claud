@@ -40,6 +40,7 @@ function fahre(o) {
     if (seite === 'haushalt') {
       c.akte.personen.forEach((p, j) => { const f = (o.personen || [])[j] || {}; ['vor', 'nach', 'geb'].forEach((x) => { const e = mit('data-af-id', 'haushalt.' + j + '.' + x); if (e && !e.value && f[x]) tippe(e, f[x]); }); }); klick(box().querySelector('.aw-weiter')); if (Antragsfragen.seite() === 'haushalt') { aus.fehler.push('Haushalt geht nicht weiter'); } continue;
     }
+    if (/^ende/.test(seite)) { klick($$('button').find((x) => x.textContent === 'Etwas ändern') || box().querySelector('.aw-weiter')); continue; } // sonst führt der Hauptknopf zur Auswahl der Anträge
     if (/^angaben/.test(seite) || !$$('.aw-frage').length) { klick(box().querySelector('.aw-weiter')); continue; }
     // Zwei Seiten mit einem Widerspruch wechseln sich ab, solange niemand die falsche Antwort ändert: wie ein Mensch „Später“ tippen
     const sig = seite + titel(); mal[sig] = (mal[sig] || 0) + 1; if (mal[sig] > 6) { const b = $$('.aw-link').find((x) => x.textContent === 'Später'); if (!b) { aus.fehler.push('Schleife ohne „Später“: ' + titel()); return aus; } aus.spaeter.push('Schleife ' + titel()); klick(b); continue; }

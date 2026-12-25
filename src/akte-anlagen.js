@@ -205,6 +205,8 @@ var AkteAnlagen = (function () {
   function wbaBestaetigen(a, tag) {
     merken(a); var w = a.wba = a.wba || {}, alt = w.endeStand, neu = w.ende;
     if (zeitraumVorbei(w, tag)) { neuerZeitraum(w); if (alt ? txt(neu) !== alt : endeNr(neu) >= monatNr(tag)) { w.ende = neu; if (w.frueher) w.frueher.ende = alt || ''; } }
+    // Anderer Monat: Die Seite „stand“ zeigt nur die Einzelantworten. Zuhause, Geld und Besitz bestätigt die Person auf ihren eigenen Seiten, dort stehen die Werte (Fund 25.12.2026)
+    if (!frisch(w.stand, tag)) Object.keys(STIMMT).forEach(function (k) { delete w[k]; });
     w.stand = tag; w.endeStand = txt(w.ende); delete w.endeFest; return w;
   }
   function sauber(a) { var k = JSON.parse(JSON.stringify(a || {})); if (!k.personen) k.personen = []; return putzen(K().kennungen(k)); } // Lesen ändert die Akte nie

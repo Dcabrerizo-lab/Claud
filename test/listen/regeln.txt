@@ -73,6 +73,9 @@ node test/test-abgeleitet.js
 node test/test-store-sprachen.js
 node test/test-store-start.js
 node test/test-rechtsmatrix-mehrarbeit.js
+node test/test-rechenweg.js
+node test/test-was-waere-wenn.js
+node test/test-fallzeit.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
 node test/test-aenderung.js
@@ -122,7 +125,16 @@ node test/test-pdf-ausfuellen.js
 node test/test-akte.js
 node test/test-akte-anlagen.js
 node test/test-antragsweg.js
-node test/test-antragsfragen.js
+node test/test-antragsfragen.js 1/5
+node test/test-antragsfragen.js 2/5
+node test/test-antragsfragen.js 3/5
+node test/test-antragsfragen.js 4/5
+node test/test-antragsfragen.js 5/5
+node test/test-antragsfragen-schleife.js
+node test/test-fragen-jobcenter.js
+node test/test-fragen-klartext.js
+node test/test-fragen-auszug.js
+node test/test-vordruck-plugin.js
 node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js
 node test/test-antragsweg-umzug-zufall.js
@@ -142,8 +154,15 @@ node test/test-ausweis-antrag.js
 node test/test-fragen-ausweis.js
 node test/test-pflegegrad-antrag.js
 node test/test-fragen-pflegegrad.js
+node test/test-alg-antrag.js
+node test/test-fragen-arbeitslosengeld.js
+node test/test-asylblg-antrag.js
+node test/test-fragen-asylbewerberleistungen.js
+node test/test-akte-auszug.js
+node test/test-fragen-rueckzug.js
 node test/test-sozialhilfe-antrag.js
 node test/test-rundfunk-antrag.js
+node test/test-rundfunk-koppeln.js
 node test/test-uvg-antrag.js
 node test/test-but-antrag.js
 node test/test-auskommentiert.js

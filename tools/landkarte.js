@@ -69,7 +69,7 @@ const DATEI_BEREICH = {
   'src/haushalt.js': 'Geld und Schulden', 'src/schulden.js': 'Geld und Schulden', 'src/geld.js': 'Geld und Schulden',
   'src/beratung.js': 'Beratung und Weitergabe', 'src/faelle.js': 'Beratung und Weitergabe', 'src/klient.js': 'Beratung und Weitergabe', 'src/weitergabe.js': 'Beratung und Weitergabe',
   'src/suche.js': 'Suche', 'src/navigation.js': 'Rahmen (Kopf, Leiste, Blätter)', 'src/plz.js': 'Stellen und Anschriften', 'src/behoerden.js': 'Stellen und Anschriften',
-  'src/denetz.js': 'Stellen und Anschriften', 'src/schritte.js': 'Leistungs-Check', 'src/formulare.js': 'Leistungs-Check', 'src/mehrarbeit.js': 'Leistungs-Check',
+  'src/denetz.js': 'Stellen und Anschriften', 'src/schritte.js': 'Leistungs-Check', 'src/formulare.js': 'Leistungs-Check', 'src/mehrarbeit.js': 'Leistungs-Check', 'src/rechenweg-app.js': 'Leistungs-Check', 'src/rechenweg-lader.js': 'Leistungs-Check',
   'src/senioren.js': 'Pflege & Rente (Einstieg)', 'src/bausteine.js': 'Rahmen (Kopf, Leiste, Blätter)', 'src/app.js': 'Allgemein (src/app.js)'
 };
 const BEREICH_ERW = 'Brief prüfen';

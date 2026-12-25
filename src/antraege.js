@@ -237,6 +237,7 @@ var Antraege = (function () {
     var zu = A() && x.eigen ? A().zusatz(id, e) : null; if (zu) art.appendChild(zu); // „Bescheid da“: bewilligt?
     // Abgeschickt / Widerspruch eingelegt: Nachfragen, später Untätigkeitsklage
     if (e.s === 'ab' || e.s === 'wid') art.appendChild(untaetigEl(id, e, h));
+    if (e.s === 'vor' && ctx.veraltet && ctx.veraltet(id)) art.appendChild(el('p', 'warn ant-neu', t('ant.neuForm'))); // Angaben nach dem Erzeugen der Formulare geändert
     var btns = el('div', 'btns');
     if (e.s === 'vor' && ctx.ausfuellen && ctx.ausfuellen(id)) { var af = knopfEl('btn primary klein ant-ausfuellen', t('ant.ausfuellen'), function () { ctx.ausfuellen(id)(); }); btns.appendChild(af); }
     if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn klein', t('ant.mappe'), function () { ctx.mappe(id); }));
