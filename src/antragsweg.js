@@ -379,6 +379,6 @@ var Antragsweg = (function () {
     seite = l[i - 1]; zeichnen('h'); return true;
   }
   function zuruecksetzen() { lauf++; privat = null; weg = null; if (box) box.textContent = ''; c = null; box = null; }
-  return { oeffnen: oeffnen, zuruecksetzen: zuruecksetzen, zurueck: zurueck, gehe: function (s) { if (c && (s === 'paket' || S[s])) { seite = s; zeichnen('h'); } }, FRAGE: FRAGE, SEITEN: SEITEN, EIN: EIN, HAND: HAND, ZUSATZ: ZUSATZ, seite: function () { return seite; } };
+  return { oeffnen: oeffnen, zuruecksetzen: zuruecksetzen, zurueck: zurueck, gehe: function (s) { if (c && (s === 'paket' || S[s])) { seite = s; zeichnen('h'); } }, FRAGE: FRAGE, SEITEN: SEITEN, EIN: EIN, HAND: HAND, ZUSATZ: ZUSATZ, seite: function () { return seite; }, sichtbar: function () { return c ? sichtbar().map(function (s) { return s[0]; }) : []; } };
 })();
 if (typeof module !== 'undefined') module.exports = Antragsweg;

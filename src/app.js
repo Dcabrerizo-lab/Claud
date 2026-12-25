@@ -6447,7 +6447,7 @@
   if (window.AntragswegApp) {
     AntragswegApp.init({
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
-      t: tL, lang: function () { return lang; },
+      t: tL, lang: function () { return lang; }, nativ: NATIVE,
       laden: function (k, cb) { Store.get(k, cb); },
       schreiben: function (k, text) { if (text == null) { Store.remove(k); return true; } return Store.set(k, text) !== false; },
       defekt: speicherDefekt,
