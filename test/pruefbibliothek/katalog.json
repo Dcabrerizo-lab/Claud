@@ -4803,6 +4803,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-jobcenter",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabellen Weiterbewilligung und weitere Jobcenter-Anlagen: Zufallslauf immer fertig, jede Frage mit Text, „Stimmt das noch?“ zeigt jeden Text und Betrag, der im Antrag steht; ohne Bestätigung bleibt der Abschnitt leer; doppeltes Kindergeld fällt auf; Unbekanntes steht nie im Vordruck",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-jobcenter.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antragsweg-app",
    "bereich": "Bedienung",
    "pruefung": "Antrag ausfüllen lassen in SoLo Start: Kette Check → Antragsmappe → Antragsweg → Vordrucke wählen → Druckdatei im echten Browser; Vorgang wechseln und zurück ohne Verlust und ohne Angaben des anderen Vorgangs; Neuladen, PIN, Löschen; Haushaltsakte, Konto und Nummern nie in der Weitergabe; benutzte, fremde und kaputte Dateien abgelehnt; Schrift 200 %, Arabisch, hell/dunkel, Handy/PC",

@@ -74,11 +74,12 @@ var Antragsfragen = (function () {
   function absage(T, x, i) { return probe(function (a) { frage(T, x).setz(kontext(a, x), String(i)); var y = streit(T, a, x.id, i); return y ? grundtext({ T: T, x: y }, a) || 'Das passt nicht zu deinen anderen Angaben.' : ''; }) || ''; }
   // Welche anderen Antworten können bei einem Widerspruch falsch sein (aendern)? Nur die, ohne die er verschwindet; findet sich keine, alle genannten
   function mitschuld(e, a) {
-    var k = kontext(a, e.x), l = [], aus = { haushalt: false, l: l }; if (kindWahl(e)) return aus;
+    var k = kontext(a, e.x), l = [], aus = { haushalt: false, l: l }; if (kindWahl(e) || e.x.weiter) return aus;
     (wert(e.q.aendern, k) || []).forEach(function (id) {
       if (id === 'haushalt') { aus.haushalt = true; return; }
       try { var y = eintrag(e.T, typeof id === 'object' ? Object.assign({}, id) : Object.assign({}, e.x, { id: id, grund: undefined, seite: G().fragen[id] && !(e.T.fragen || {})[id] ? (id === 'familienstand' || id === 'beziehung' ? 'familie' : 'person') : e.x.seite })); y.fuer = [e.T]; if (y.q && y.q.lies && (!y.q.wenn || y.q.wenn(kontext(a, y.x))) && beantwortet(y, kontext(a, y.x))) l.push(y); } catch (_) { /* passt hier nicht */ }
     });
+    if (e.x.grund !== 'widerspruch') return aus;
     var schuld = l.filter(function (y) { return probe(function () { var b = kopie(a); y.q.setz(kontext(b, y.x), /^(mehr|liste)$/.test(y.q.art) ? [] : /^(jn|wahl|person)$/.test(y.q.art) ? undefined : ''); return !streit(e.T, b, e.x.id, e.x.person); }); });
     if (schuld.length) { schuld.forEach(function (y) { y.streit = e.key; }); aus.l = schuld; } return aus;
   }
@@ -401,7 +402,7 @@ var Antragsfragen = (function () {
     // Kein Kind passt: je Kind der Grund und der Weg zu der Antwort, die ihn auslöst
     var auswahl = kindWahl(e) ? wert(frage(T, e.x).wahl, k) || [] : [], nein = auswahl.map(function (o) { return { i: +o[0], name: o[1], t: absage(T, e.x, o[0]) }; }).filter(function (o) { return o.t; }), frei = auswahl.length - nein.length;
     nein.forEach(function (o) {
-      g.appendChild(el('p', '', o.name + ': ' + o.t)); g.appendChild(knopf('aw-chip', 'Angaben zu ' + o.name + ' ändern', function () { var x = { id: 'status', seite: e.x.seite, person: o.i }, y = eintrag(T, x), l = probe(function (a) { y.q.setz(kontext(a, x), 'beantragen'); return mitschuld(y, a).l; }) || []; y.fuer = [T]; l.forEach(function (z) { delete z.streit; }); var se = fragenSeite([y]); se.liste = [y].concat(l).slice(0, MAX); gehe(se); }));
+      g.appendChild(el('p', '', o.name + ': ' + o.t)); g.appendChild(knopf('aw-chip', 'Angaben zu ' + o.name + ' ändern', function () { var x = { id: 'status', seite: e.x.seite, person: o.i }, y = eintrag(T, x), l = probe(function (a) { y.q.setz(kontext(a, x), 'beantragen'); return mitschuld(Object.assign({}, y, { x: Object.assign({ grund: 'widerspruch' }, x) }), a).l; }) || []; y.fuer = [T]; l.forEach(function (z) { delete z.streit; }); var se = fragenSeite([y]); se.liste = [y].concat(l).slice(0, MAX); gehe(se); }));
     });
     g.appendChild(el('p', 'aw-klein', 'Bist du unsicher? Frag ' + (an || 'bei der zuständigen Stelle') + ' nach. Deine Angaben bleiben gespeichert.')); b.appendChild(g);
     var andere = antraege().length > 1, wahl = c.andererAntrag || c.schliessen, aendern = function () { gehe(e.x.id === 'keinKind' || !e.q ? { art: 'haushalt' } : fragenSeite([e])); };
