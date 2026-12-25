@@ -6,7 +6,7 @@
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
   'use strict';
-  var KANN = ['ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wohngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
+  var KANN = ['ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wohngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege', 'alg1', 'asylblg']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
   var AUCH = ['hlu', 'bab']; // zweite Leistung mit demselben Antrag (AUCH dort)
   var ctx = null, echt = null, laeuft = false, warten = [], nr = 0, lader;
   function fertig() {
@@ -49,6 +49,8 @@ var AntragswegApp = (function () {
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
     // Satz im Kasten „An meine Beratungsstelle geben“: nur, wenn es im geöffneten Vorgang einen ausgefüllten Antrag gibt
     nichtMit: function () { var v = null; if (ctx) ctx.laden('lotse.akte', function (x) { v = x; }); return v ? ctx.t('ant.nichtMit') : ''; },
+    // Passen erzeugte Formulare nicht mehr zu den Angaben? Geprüft wird im Modul, hier nur das gespeicherte Ergebnis gelesen
+    veraltet: function (id) { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } return !!(((a || {}).erzeugt || {})[{ hlu: 'gsa', bab: 'bafoeg' }[id] || id] || {}).alt; },
     laden: laden,
     offen: function () { return false; }, liest: function () { return false; }, schliessen: function () {}, sprache: function () {},
     zuruecksetzen: function () { nr++; },

@@ -30,7 +30,10 @@ function fahre(o) {
     }
     const n = da().querySelector('input,textarea'); if (n.value !== String(v)) tippe(n, v);
   }
+  // o.texte: jeden sichtbaren Text mitnehmen (Textknoten, aria-label, placeholder, title), für die Übersetzungs-Prüfung (test/test-antrag-sprache-browser.js)
+  const gesehen = new Set(), sammle = () => { if (!o.texte) return; const w = document.createTreeWalker(document.querySelector('#aw'), 4); while (w.nextNode()) { const e = w.currentNode.parentElement; if (!e.closest('.aw-blatt, [data-nur-deutsch], [data-schon], .no-print, .aw-nurde, script, style, textarea')) gesehen.add(w.currentNode.nodeValue.replace(/\s+/g, ' ').trim()); } $$('[aria-label], [placeholder], [title]').forEach((e) => ['aria-label', 'placeholder', 'title'].forEach((x) => { if (e.getAttribute(x)) gesehen.add(e.getAttribute(x).trim()); })); aus.texte = [...gesehen]; };
   const pruefe = () => {
+    sammle();
     const t = box().textContent, m = /.{0,50}(undefined|\bnull\b|\[object|NaN).{0,30}/.exec(t); if (m) aus.fehler.push('kaputter Text auf „' + titel() + '“: ' + m[0]);
     if ($$('.aw-fragen > .aw-frage').length > 5) aus.fehler.push('mehr als fünf Fragen: ' + titel()); if (!$$('.aw-unten button').length && !/^liste/.test(Antragsfragen.seite())) aus.fehler.push('kein Weg weiter: ' + titel());
     if (document.documentElement.scrollWidth > innerWidth) aus.fehler.push('seitlich scrollen: ' + titel() + ' (' + document.documentElement.scrollWidth + ')'); if (/\bAkte\b/.test(t)) aus.fehler.push('Wort „Akte“ sichtbar: ' + titel());
@@ -40,6 +43,7 @@ function fahre(o) {
     if (seite === 'haushalt') {
       c.akte.personen.forEach((p, j) => { const f = (o.personen || [])[j] || {}; ['vor', 'nach', 'geb'].forEach((x) => { const e = mit('data-af-id', 'haushalt.' + j + '.' + x); if (e && !e.value && f[x]) tippe(e, f[x]); }); }); klick(box().querySelector('.aw-weiter')); if (Antragsfragen.seite() === 'haushalt') { aus.fehler.push('Haushalt geht nicht weiter'); } continue;
     }
+    if (/^ende/.test(seite)) { klick($$('button').find((x) => x.textContent === 'Etwas ändern') || box().querySelector('.aw-weiter')); continue; } // sonst führt der Hauptknopf zur Auswahl der Anträge
     if (/^angaben/.test(seite) || !$$('.aw-frage').length) { klick(box().querySelector('.aw-weiter')); continue; }
     // Zwei Seiten mit einem Widerspruch wechseln sich ab, solange niemand die falsche Antwort ändert: wie ein Mensch „Später“ tippen
     const sig = seite + titel(); mal[sig] = (mal[sig] || 0) + 1; if (mal[sig] > 6) { const b = $$('.aw-link').find((x) => x.textContent === 'Später'); if (!b) { aus.fehler.push('Schleife ohne „Später“: ' + titel()); return aus; } aus.spaeter.push('Schleife ' + titel()); klick(b); continue; }

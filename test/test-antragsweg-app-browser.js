@@ -135,8 +135,10 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   check('Erkannt wird nur der leere Vordruck, der Rest mit Grund abgelehnt', /4 Formulare fehlen/.test(m1) && /benutzt\.pdf“ ist schon ausgefüllt/.test(m1) && /fremd\.pdf“ kennt SoLo nicht/.test(m1) && /kaputt\.pdf“/.test(m1) && /nicht nötig: Anlage WEP/.test(m1) && (await p.locator('#aw .aw-holen li.da').count()) === 1, m1);
   await p.click('#awClose'); check('Zurück von der Formular-Seite: Paket', /Dein Antrag/.test(await h())); await p.click('#aw .aw-unten .aw-weiter');
   check('Schon gewählter Vordruck bleibt', (await p.locator('#aw .aw-holen li.da').count()) === 1);
-  await waehle(['KDU', 'EK', 'VM', 'KI'].map((k) => PDF(k + '.pdf', amt[k]))); check('Alle fünf da', (await p.locator('#aw .aw-holen li.da').count()) === 5); await masse('Formulare alle da');
-  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), p.click('#aw .aw-unten .aw-weiter')]);
+  await masse('Formulare ein Teil da');
+  // Hineinziehen wie am PC: SoLo erkennt jedes Formular und füllt ohne weiteren Knopf aus
+  const ziehen = async (l) => { const h1 = await p.evaluateHandle((x) => { const d = new DataTransfer(); x.forEach((f) => d.items.add(new File([Uint8Array.from(atob(f[1]), (c) => c.charCodeAt(0))], f[0], { type: 'application/pdf' }))); return d; }, l.map((f) => [f.name, f.buffer.toString('base64')])); await p.dispatchEvent('#aw .aw-ablage', 'drop', { dataTransfer: h1 }); };
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), ziehen(['KDU', 'EK', 'VM', 'KI'].map((k) => PDF(k + '.pdf', amt[k])))]);
   await p.waitForFunction(() => /gespeichert|geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 60000 });
   check('Eine Druckdatei mit allen Formularen', dl.suggestedFilename() === 'Antrag-komplett.pdf' && /5 Formulare in einer Datei/.test(await p.textContent('#aw .aw-meldung')), [dl.suggestedFilename(), await p.textContent('#aw .aw-meldung')]);
   const seitenZahl = (await L.PDFDocument.load(fs.readFileSync(await dl.path()))).getPageCount(); check('Druckdatei hat Seiten aller Formulare', seitenZahl >= 5, seitenZahl);
@@ -202,15 +204,17 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.setViewportSize({ width: 390, height: 844 }); await p.emulateMedia({ colorScheme: 'light' });
   await p.evaluate(() => { document.documentElement.style.fontSize = '200%'; window.dispatchEvent(new Event('resize')); }); await masse('Schrift 200'); await p.evaluate(() => { document.documentElement.style.fontSize = ''; window.dispatchEvent(new Event('resize')); });
   await fi('vor', 'Łukasz'); await p.evaluate(() => window.__solo.lang('ar')); await p.waitForFunction(() => /[؀-ۿ]/.test((document.querySelector('#aw .aw-nurde') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
-  check('Arabisch: Hinweis übersetzt, Kopf rechts nach links, Fragen deutsch von links, Eingabe bleibt', await p.evaluate(() => { const a = document.querySelector('#aw .aw'), x = document.querySelector('#aw .aw-nurde'); return !!x && /[؀-ۿ]/.test(x.textContent) && getComputedStyle(x).direction === 'rtl' && getComputedStyle(a).direction === 'ltr' && a.lang === 'de' && a.querySelector('[data-aw="vor"]').value === 'Łukasz'; }));
+  check('Arabisch: Hinweis übersetzt, Kopf und Fragen auf Arabisch von rechts nach links, Eingabe bleibt', await p.evaluate(() => { const a = document.querySelector('#aw .aw'), x = document.querySelector('#aw .aw-nurde'); return !!x && /[؀-ۿ]/.test(x.textContent) && getComputedStyle(x).direction === 'rtl' && getComputedStyle(a).direction === 'rtl' && a.lang === 'ar' && /[؀-ۿ]/.test(a.querySelector('h2').textContent) && a.querySelector('[data-aw="vor"]').value === 'Łukasz'; }));
   await masse('Arabisch'); await p.evaluate(() => window.__solo.lang('de')); await p.waitForFunction(() => !document.querySelector('#aw .aw-nurde'));
 
   // ===== Zeichen außerhalb der eingebauten Schrift: Noto Sans wird geladen =====
   await ausfuellen('Łukasz', false);
-  await p.click('#aw [data-aw-form="HA"] summary'); await p.click('#aw [data-aw-form="HA"] .aw-link'); await p.waitForSelector('#awDateien', { state: 'attached' }); await waehle([PDF('HA.pdf', amt.HA)]);
-  if (!APP) { netz = false; await p.click('#aw .aw-unten .aw-weiter'); await p.waitForFunction(() => /geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 30000 }); check('Schrift fehlt ohne Netz: Grund genannt', /besondere Buchstaben.*Internet/.test(await p.textContent('#aw .aw-meldung')), await p.textContent('#aw .aw-meldung')); netz = true; }
-  const nochmal = APP ? '#aw .aw-unten .aw-weiter' : '#aw [data-aw-form="HA"] .aw-link'; if (!APP) await p.click('#aw [data-aw-form="HA"] summary');
-  const [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(nochmal)]);
+  await p.click('#aw [data-aw-form="HA"] summary'); await p.click('#aw [data-aw-form="HA"] .aw-link'); await p.waitForSelector('#awDateien', { state: 'attached' }); let d3; const waehlt = () => p.setInputFiles('#awDateien', [PDF('HA.pdf', amt.HA)]);
+  if (APP) [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), waehlt()]);
+  else {
+    await waehle([PDF('fremd.pdf', fremd)]); netz = false; await waehlt(); await p.waitForFunction(() => /geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 60000 }); check('Schrift fehlt ohne Netz: Grund genannt', /besondere Buchstaben.*Internet/.test(await p.textContent('#aw .aw-meldung')), await p.textContent('#aw .aw-meldung')); netz = true;
+    await p.click('#aw [data-aw-form="HA"] summary'); [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#aw [data-aw-form="HA"] .aw-link')]);
+  }
   check('„Łukasz“ steht im Formular', (await L.PDFDocument.load(fs.readFileSync(await d3.path()))).getForm().getTextField('txtfPersonVorname').getText() === 'Łukasz');
   check(APP ? 'App: nichts aus dem Netz geladen' : 'Schrift nur bei Bedarf und mit Prüfsumme geladen', APP ? !draussen.length : draussen.some((u) => /NotoSans/.test(u)), draussen);
 

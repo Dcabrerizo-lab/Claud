@@ -12,6 +12,7 @@
 .aw-chip small { display: block; font-size: var(--fs-s); font-weight: 400; color: inherit; }
 .aw .aw-teil { font-weight: 600; color: var(--muted); padding-top: 8px; }
 .aw .aw-falsch:empty { display: none; }
+.aw .aw-streit { border: 2px solid var(--warn, var(--field)); border-radius: var(--r-ctl); padding: 12px; } /* beide Seiten eines Widerspruchs gleich umrandet */
 .aw .aw-warum { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; font-weight: 600; }
 .aw-zeilen > .aw-karte { box-shadow: none; margin-bottom: 12px; gap: 18px; }
 .aw-zwei { flex: 1 1 12em; min-height: 56px; border-radius: 28px; text-align: center; }
@@ -73,3 +74,12 @@
 .beleg-zeile { border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; } .beleg-zeile > div { min-width: 0; overflow-wrap: anywhere; } .beleg-zeile > button { flex: none; } .beleg-schritt > .beleg-zeile:first-child { border-top: 0; padding-top: 0; }
 .beleg-wahl { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; cursor: pointer; } .beleg-wahl input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: var(--accent); } .beleg-wahl > span { display: grid; min-width: 0; }
 @media (min-width: 1024px) { .beleg-zwei:not(.allein) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; } .beleg-zwei > .beleg-schritt { order: 2; } .beleg-zwei > .beleg-papier { order: 1; } #aw .af:has(> .aw-inhalt > .beleg-zwei:not(.allein)), #aw:has(.beleg-zwei:not(.allein)) > :not(.aw) { max-width: 1040px; } }
+/* Lese-Blatt (src/antrag-leseblatt.js): links Deutsch, daneben die Übersetzung; am Handy untereinander */
+.aw-lese-paar { display: grid; gap: 2px 20px; min-width: 0; }
+.aw-lese-paar > * { min-width: 0; overflow-wrap: anywhere; }
+.aw-lese-zeile { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; break-inside: avoid; }
+.aw-lese-uz { text-align: start; }
+.aw-lese-paar .aw-lese-punkt { padding-inline-start: 0; }
+.aw-lese-wahl { box-sizing: border-box; width: 100%; max-width: 22em; min-height: 52px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 0 14px; background: var(--surface); color: var(--ink); font: inherit; }
+@media (min-width: 700px) { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media print { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); break-inside: avoid; } }
