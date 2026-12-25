@@ -71,7 +71,7 @@ var Arbeitsplatz = (function () {
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn, id) { var b = el('button', cls, text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
-  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return breit ? breit.matches : window.innerWidth >= 1024; }
+  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return !!breit && breit.matches; } // ohne matchMedia: einfache Ansicht
   function mitModul(fn) { var a = window.AntragswegApp; if (!a) return; if (a.lader) a.laden(function (x) { if (x) fn(x); }); else fn(a); }
   function fokusAuf(e) { if (!e) return; try { e.focus({ preventScroll: true }); } catch (x) { e.focus(); } }
   // Pfeiltasten in Reitern, Themen und Tabellen; Pos1 und Ende springen an den Rand
