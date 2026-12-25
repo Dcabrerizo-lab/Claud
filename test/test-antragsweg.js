@@ -1,0 +1,60 @@
+// Geführter Antragsweg (src/antragsweg.js), Marke [antragsweg]: ganzer Ablauf in JSDOM, vom leeren Haushalt bis zu den Formularen.
+// Aufruf: node test/test-antragsweg.js
+'use strict';
+const path = require('path');
+const { JSDOM } = require('jsdom');
+const SRC = path.join(__dirname, '..', 'src');
+const A = require(path.join(SRC, 'akte.js')), W = require(path.join(SRC, 'antragsweg.js'));
+let n = 0, fails = 0;
+const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [antragsweg] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 400))); } };
+const dom = new JSDOM('<!doctype html><html lang="de"><body><main id="w"></main></body></html>'); global.document = dom.window.document;
+const d = dom.window.document, w = d.getElementById('w'), $ = (s) => w.querySelector(s), alle = (s) => [...w.querySelectorAll(s)];
+const klick = (e) => e.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+const knopf = (t, in1) => [...(in1 || w).querySelectorAll('button')].find((b) => b.textContent === t);
+const setze = (f, v, i) => { const e = alle(`[data-aw="${f}"]`)[i || 0]; e.value = v; e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
+const chip = (f, t) => klick(knopf(t, $(`[data-aw-frage="${f}"]`))), waehle = (f, t) => klick(knopf(t, $(`[data-aw-wahl="${f}"]`))), weiter = () => klick($('.aw-weiter')), titel = () => $('h2').textContent;
+const TAG = '2027-01-15'; let gesichert = 0;
+const ctx = (akte, mehr) => Object.assign({ akte, tag: () => TAG, vorgang: () => 'A', speichern: () => { gesichert++; }, pdf: { lib: () => Promise.resolve({}), vordruck: () => Promise.resolve(null), ausgeben: () => {} } }, mehr);
+
+const FRAGEN = [...A.JN, ...A.EKJN, ...A.VMJN].map((x) => x[0]);
+ck('jede Frage der Akte hat einen Text, jede Einnahme auch', FRAGEN.every((x) => W.FRAGE[x]) && A.EINNAHMEN.every((x) => W.EIN[x]));
+
+const akte = A.leer(); W.oeffnen(w, ctx(akte));
+ck('leer: beginnt beim Haushalt', titel() === 'Wer gehört zum Haushalt?');
+weiter();
+ck('leer weiter: bleibt, nennt die Lücke, markiert Felder', titel() === 'Wer gehört zum Haushalt?' && /fehlen noch/.test($('.aw-meldung').textContent) && alle('[aria-invalid]').length === 3);
+setze('vor', 'Mira'); setze('nach', 'Beispiel'); setze('geb', '04.05.1990'); klick(knopf('+ Kind')); setze('vor', 'Leo', 1); setze('nach', 'Beispiel', 1); setze('geb', '14.03.2018', 1); weiter();
+ck('nach dem Haushalt: Anschrift; jede Eingabe wird gesichert', titel() === 'Wo wohnst du?' && gesichert > 8);
+setze('str', 'Musterweg'); setze('nr', '4'); setze('plz', '91054'); setze('ort', 'Musterstadt');
+ck('Seite mit Ja/Nein: Knopf sagt, was er bedeutet, und steht am Seitenende', $('.aw-weiter').textContent === 'Weiter, sonst trifft nichts zu' && $('.aw-unten').classList.contains('ende'));
+ck('ohne Weiter ist nichts mit „nein“ beantwortet', !akte.personen[0].jn.betreuer);
+weiter();
+ck('Weiter = ausdrücklich „nein“ für alle nicht angetippten', akte.personen[0].jn.betreuer === 'nein' && akte.personen[1].jn.betreuer === 'nein');
+setze('geburtsort', 'Fürth'); setze('geburtsland', 'Deutschland'); setze('staat', 'deutsch'); setze('geburtsort', 'Erlangen', 1); setze('geburtsland', 'Deutschland', 1); setze('staat', 'deutsch', 1); weiter();
+ck('deutsche Staatsangehörigkeit: keine Seite „Aufenthalt“', titel() === 'Familienstand'); waehle('familienstand', 'ledig'); waehle('beziehung', 'Mein leibliches oder adoptiertes Kind'); weiter();
+ck('Arbeitsfähigkeit umgekehrt gefragt', /weniger als 3 Stunden/.test($('[data-aw-frage="erwerbsfaehig"]').textContent)); chip('alleinerziehend', 'Mira'); chip('elternteilAussen', 'Leo'); chip('schueler', 'Leo'); weiter();
+ck('Vergessen heißt nie „kann nicht arbeiten“', akte.personen[0].jn.erwerbsfaehig === 'ja');
+weiter(); setze('kasse', 'Musterkasse'); klick(knopf('Alle wie Mira')); weiter();
+ck('weder gesetzlich noch anders versichert: Widerspruch wird gezeigt, Seite bleibt', titel() === 'Krankenkasse' && /passen nicht zusammen/.test($('.aw-meldung').textContent)); chip('gesetzlich', 'Mira'); chip('gesetzlich', 'Leo'); weiter();
+chip('arbeit', 'Mira'); ck('Arbeit angetippt: Felder für den Arbeitgeber erscheinen', !!$('[data-aw="ag"]')); setze('ag', 'Bäckerei Beispiel'); setze('agStr', 'Marktplatz'); setze('agNr', '1'); setze('agPlz', '91054'); setze('agOrt', 'Musterstadt'); waehle('lohnMonat', 'Im selben Monat'); weiter();
+ck('jetzt angestellt: Frage nach den letzten 5 Jahren schon beantwortet', akte.personen[0].jn.angestellt5Jahre === 'ja'); chip('Kindergeld', 'Mira'); weiter(); weiter();
+ck('Wohnung: Beträge erst nach der Auswahl', titel() === 'Wohnung und Kosten' && !$('[data-aw="grundmiete"]')); waehle('wohnen', 'Zur Miete, im Wohnheim, in einer Unterkunft'); setze('personenWohnung', '3'); waehle('pauschal', 'Miete, Nebenkosten und Heizung einzeln');
+setze('grundmiete', '430'); setze('nebenkosten', '100'); setze('heizkosten', '9O'); waehle('sonstigeKosten', 'Nein'); waehle('warmwasser', 'Über die Heizung im Haus'); weiter();
+ck('unklarer Betrag: bleibt auf der Seite', titel() === 'Wohnung und Kosten' && $('[data-aw="heizkosten"]').getAttribute('aria-invalid') === 'true'); setze('heizkosten', '90'); weiter(); chip('konto', 'Ja'); weiter(); waehle('beginn', 'Ab sofort'); weiter();
+ck('am Ende fehlt nichts', titel() === 'Dein Antrag ist vorbereitet' && A.fehlende(akte, TAG).length === 0, A.fehlende(akte, TAG));
+ck('Paket: Formulare, was von Hand bleibt, weitere Anlagen, Mitbewohner', alle('[data-aw-form]').map((x) => x.getAttribute('data-aw-form')).join() === 'HA,KI1,KDU,EK,VM' && /Unterschrift/.test(w.textContent) && /Anlage UH3/.test(w.textContent) && /Mitbewohner/.test(w.textContent), w.textContent);
+ck('Paket: kein Schlüssel statt Text', !/zu:[a-z]|undefined|null/.test(w.textContent) && Object.keys(W.HAND).every((x) => W.HAND[x]));
+
+(async () => {
+  // Formular fehlt: ehrlich melden, nichts als gespeichert ausgeben
+  klick($('.aw-weiter')); for (let i = 0; i < 40; i++) await Promise.resolve();
+  ck('Vordruck fehlt: Meldung nennt die Formulare, kein „gespeichert“', /Nicht geklappt: Hauptantrag/.test($('.aw-meldung').textContent) && !/gespeichert/.test($('.aw-meldung').textContent), $('.aw-meldung').textContent);
+  // Fall gewechselt, während gefüllt wird
+  let fall = 'A', aus = 0, los; const halt = new Promise((r) => { los = r; });
+  W.oeffnen(w, ctx(akte, { vorgang: () => fall, pdf: { lib: () => halt.then(() => ({})), vordruck: () => { aus++; return Promise.resolve(null); }, ausgeben: () => { aus++; } } }));
+  klick($('.aw-weiter')); fall = 'B'; los(); for (let i = 0; i < 40; i++) await Promise.resolve();
+  ck('Fall gewechselt: nichts wird mehr gefüllt oder ausgegeben', aus === 0);
+  W.zuruecksetzen(); ck('Zurücksetzen: keine Angaben mehr sichtbar', w.textContent === '');
+  console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antragsweg)' : 'Antragsweg: alle ' + n + ' Prüfungen bestanden');
+  process.exit(fails ? 1 : 0);
+})();

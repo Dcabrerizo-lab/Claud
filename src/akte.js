@@ -46,7 +46,7 @@ var Akte = (function () {
     { id: 'beginn', seite: 'beginn', wahl: ['sofort', 'spaeter'] },
     { id: 'beginnAb', seite: 'beginn', art: 'datum', lage: 'nach', wenn: function (a) { return a.beginn === 'spaeter'; } },
     { id: 'wohnen', seite: 'wohnen', wahl: ['miete', 'eigentum', 'keine'] },
-    { id: 'personenWohnung', seite: 'wohnen', art: 'zahl', wenn: function (a) { return a.wohnen === 'miete' || a.wohnen === 'eigentum'; } },
+    { id: 'personenWohnung', seite: 'wohnen', art: 'zahl', wenn: function (a) { return !!a.wohnen; } },
     { id: 'pauschal', seite: 'miete', wahl: ['nein', 'ja'], wenn: W('miete') },
     { id: 'grundmiete', seite: 'miete', art: 'betrag', wenn: warm }, { id: 'nebenkosten', seite: 'miete', art: 'betrag', wenn: warm }, { id: 'heizkosten', seite: 'miete', art: 'betrag', wenn: warm },
     { id: 'pauschalmiete', seite: 'miete', art: 'betrag', wenn: function (a) { return a.wohnen === 'miete' && a.pauschal === 'ja'; } },
@@ -60,16 +60,18 @@ var Akte = (function () {
   function leer() { return { v: 1, personen: [{ rolle: 'ich', jn: {} }], autos: [], vermoegen: {} }; }
   var FAM = ['ledig', 'verheiratet', 'verwitwet', 'eingetragen', 'getrennt', 'geschieden', 'aufgehoben'], ENDE = /^(getrennt|geschieden|aufgehoben)$/;
   // Welche Anlage beschreibt die Person? HA (antragstellend), WEP (Partner; unverheiratetes Kind 15 bis 24), KI (Kind unter 15), '' (gehört nicht sicher dazu),
-  // null = noch nicht zu sagen (Geburtsdatum oder Familienstand des Kindes fehlt)
+  // null = noch nicht zu sagen (Geburtsdatum, Familienstand oder Beziehung fehlt). WEP Nr. 13: ab 15 nur eigene Kinder und Kinder der Partnerin/des Partners;
+  // Geschwister sind „Verwandte“ (HG), andere „Sonstige Person“ (VE)
   function blatt(p, i, tag) {
     if (!i) return 'HA';
     if (p.rolle === 'partner') return 'WEP';
     if (p.rolle !== 'kind') return '';
     var x = alter(p.geb, tag); if (x === null) return null;
     if (x < 15) return 'KI'; if (x >= 25) return '';
-    return FAM.indexOf(p.familienstand) < 0 ? null : p.familienstand === 'verheiratet' || p.familienstand === 'eingetragen' ? '' : 'WEP';
+    if (FAM.indexOf(p.familienstand) < 0 || !BEZIEHUNG[p.beziehung]) return null;
+    return /^(leiblich|partnerkind)$/.test(p.beziehung) && !/^(verheiratet|eingetragen|getrennt)$/.test(p.familienstand) ? 'WEP' : ''; // „getrennt“ = noch verheiratet
   }
-  var fremd = function (p) { return !!txt(p.staat) && !/^deutsch(land|e|er)?$/i.test(txt(p.staat)); };
+  var fremd = function (p) { return !!txt(p.staat) && !/^(deutsch|brd\b|bundesrepublik)/i.test(txt(p.staat)); };
   var unter = function (n) { return function (p, tag) { var x = alter(p.geb, tag); return x !== null && x < n; }; };
   var hat = function (id) { return function (p) { return (p.jn || {})[id] === 'ja'; }; };
   // Ja/Nein-Fragen je Person: [id, seite, Feld in HA, WEP, KI, Anlage bei „ja“, wenn]. Einmal gefragt, im passenden Vordruck eingetragen.
@@ -90,13 +92,14 @@ var Akte = (function () {
     ['ernaehrung', 'gesundheit', 'rbtnMEB', 'rbtnMEB', 'rbtnMEB', 'MEB'],
     ['behinderung', 'gesundheit', 'rbtnBehinderung', 'rbtnBehinderung', '', ''],
     ['teilhabe', 'gesundheit', 'rbtnLeistungTeilhabe', 'rbtnLeistungTeilhabe', '', '', hat('behinderung')],
+    ['merkzeichenG', 'gesundheit', '', 'rbtnMEBBehinderung', '', '', function (p) { return hat('behinderung')(p) && (p.jn || {}).erwerbsfaehig === 'nein'; }], // WEP Nr. 36
     ['besondererBedarf', 'gesundheit', 'rbtnBB', 'rbtnBB', 'rbtnBB', 'BB'],
     ['einrichtung', 'gesundheit', 'rbtnStationaer', 'rbtnStationaer', 'rbtnStationaer', ''],
     ['unfall', 'gesundheit', 'rbtnSchadenDritte', 'rbtnSchadenDritte', 'rbtnSchadenDritte', 'UF'],
     ['bezug3Jahre', 'frueher', 'rbtnBUEG', 'rbtnBUEG', 'rbtnBUEG', ''],
     ['angestellt5Jahre', 'frueher', 'rbtnAngestellt', 'rbtnAngestellt', '', ''],
     ['lohnOffen', 'frueher', 'rbtnLohnanspruch', 'rbtnLohnanspruch', '', '', hat('angestellt5Jahre')],
-    ['selbst5Jahre', 'frueher', 'rbtnSelbstaendig', 'rbtnSelbstaendig', '', 'EKS'],
+    ['selbst5Jahre', 'frueher', 'rbtnSelbstaendig', 'rbtnSelbstaendig', '', ''], // EKS nur bei jetzt ausgeübter Tätigkeit (HA Abschnitt H, EK Nr. 21)
     ['ersatzleistung5Jahre', 'frueher', 'rbtnEntgeltersatz', 'rbtnEntgeltersatz', '', ''],
     ['dienst5Jahre', 'frueher', 'rbtnWehrdienst', 'rbtnWehrdienst', '', ''],
     ['pflege5Jahre', 'frueher', 'rbtnPflege', 'rbtnPflege', '', ''],
@@ -135,7 +138,7 @@ var Akte = (function () {
       pr(p, i, 'person', NAME.slice(0, 2)); if (!datumLage(p.geb, 'vor', tag)) aus.push({ id: 'geb', seite: 'person', person: i });
       if (!i && jnVon(p.jn, 'keinWohnsitz') !== 'ja') pr(p, i, 'person', ANSCHRIFT);
       var b = blatt(p, i, tag);
-      if (b === null && datum(p.geb)) aus.push({ id: 'familienstand', seite: 'familie', person: i });
+      if (b === null && datum(p.geb)) { if (FAM.indexOf(p.familienstand) < 0) aus.push({ id: 'familienstand', seite: 'familie', person: i }); if (!BEZIEHUNG[p.beziehung]) aus.push({ id: 'beziehung', seite: 'familie', person: i }); }
       if (!b) return;
       pr(p, i, 'person', HERKUNFT);
       if (b !== 'KI' && FAM.indexOf(p.familienstand) < 0) aus.push({ id: 'familienstand', seite: 'familie', person: i });
@@ -152,8 +155,25 @@ var Akte = (function () {
     FRAGEN.forEach(function (f) { if (gilt(f, a) && !f.frei && !wert(f, a, tag)) aus.push({ id: f.id, seite: f.seite }); });
     VMJN.forEach(function (q) { if (!jnVon(a.vermoegen, q[0])) aus.push({ id: q[0], seite: 'vermoegen' }); });
     if (jnVon(a.vermoegen, 'auto') === 'ja' && (!(a.autos || []).length || a.autos.some(function (x) { return !txt(x.wem) || !txt(x.modell) || !betrag(x.wert); }))) aus.push({ id: 'autos', seite: 'vermoegen' });
+    return aus.concat(widersprueche(a, tag));
+  }
+  // Antworten, die nicht zusammenpassen (dieselbe Tatsache steht in mehreren Vordrucken): [{ id, seite, person?, grund: 'widerspruch' }]
+  function widersprueche(a, tag) {
+    var aus = [], w = function (id, seite, i) { aus.push(i == null ? { id: id, seite: seite, grund: 'widerspruch' } : { id: id, seite: seite, person: i, grund: 'widerspruch' }); }, selbst = false;
+    (a.personen || []).forEach(function (p, i) {
+      var b = blatt(p, i, tag); if (!b) return;
+      if (jnVon(p.jn, 'gesetzlich') === 'nein' && jnVon(p.jn, 'nichtPflicht') === 'nein') w('nichtPflicht', 'kasse', i); // HA 76/78
+      if (b === 'KI') return;
+      if (p.arbeit === 'ja' && jnVon(p.jn, 'angestellt5Jahre') === 'nein') w('angestellt5Jahre', 'frueher', i); // EK 8, HA 59
+      if (jnVon(p.jn, 'selbstJetzt') === 'ja' && jnVon(p.jn, 'selbst5Jahre') === 'nein') w('selbst5Jahre', 'frueher', i); // EK 21, HA 67
+      if (jnVon(p.jn, 'selbstJetzt') === 'ja' || jnVon(p.jn, 'selbst5Jahre') === 'ja') selbst = true;
+    });
+    if (selbst && jnVon(a.vermoegen, 'selbstImHaushalt') === 'nein') w('selbstImHaushalt', 'vermoegen'); // VM 26
+    if (a.wohnen === 'eigentum' && jnVon(a.vermoegen, 'eigenheim') === 'nein') w('eigenheim', 'vermoegen'); // KDU 19, VM 5
     return aus;
   }
+  // Mehr Personen in der Wohnung als erfasst: HA Nr. 80 und eine Anlage (HG, VE, WEP) sind noch offen
+  function mitbewohner(a, tag) { var f = FRAGEN.filter(function (q) { return q.id === 'personenWohnung'; })[0]; return +(wert(f, a, tag) || 0) > (a.personen || []).length; }
 
   // ---------- Welche Formulare ----------
   // [{ vordruck, person? }]; person = Index in personen. '?' = SoLo kann nicht sicher sagen, ob und welche Anlage nötig ist (Jobcenter fragen)
@@ -164,8 +184,10 @@ var Akte = (function () {
     personen.forEach(function (p, i) {
       if (!i) return;
       var x = alter(p.geb, tag); // HA Nr. 80: Kinder ab 25 und verheiratete Kinder sind „Verwandte“ → Anlage HG; andere Personen: '?'
-      aus.push({ vordruck: bl[i] || (p.rolle === 'kind' && bl[i] === '' && x !== null ? 'HG' : '?'), person: i });
+      var verwandt = p.rolle === 'kind' && bl[i] === '' && x !== null && p.familienstand !== 'getrennt';
+      aus.push({ vordruck: bl[i] || (verwandt ? (p.beziehung === 'sonstig' ? 'VE' : 'HG') : '?'), person: i });
     });
+    if (mitbewohner(a, tag)) aus.push({ vordruck: '?', mitbewohner: true });
     if (a.wohnen === 'miete' || a.wohnen === 'eigentum') aus.push({ vordruck: 'KDU' });
     personen.forEach(function (p, i) { if (bl[i] === 'HA' || bl[i] === 'WEP') aus.push({ vordruck: 'EK', person: i }); });
     aus.push({ vordruck: 'VM' });
@@ -175,7 +197,7 @@ var Akte = (function () {
       if (bl[i] === 'KI') return;
       if (jnVon(p.jn, 'selbstJetzt') === 'ja') dazu('EKS', i);
       if (ENDE.test(p.familienstand)) dazu('UH1', i);
-      if (jnVon(p.jn, 'schwanger') === 'ja' && p.familienstand !== 'verheiratet') dazu('UH2', i);
+      if (jnVon(p.jn, 'schwanger') === 'ja' && !/^(verheiratet)$/.test(p.familienstand)) { dazu('UH2', i); if (i) aus[aus.length - 1].vielleicht = true; } // WEP Nr. 27: nur, wenn der Vater nicht zur Bedarfsgemeinschaft gehört
       if (p.rolle === 'partner' && !ehe(a)) dazu('VE', i); // WEP Nr. 13 „Partnerin/Partner (füllen Sie auch die Anlage VE aus)“
     });
     return aus;
@@ -241,20 +263,24 @@ var Akte = (function () {
   }
 
   // Was die Person selbst einträgt, je Formular (Schlüssel für die Texte der Oberfläche); 'zu:<Frage>' = Einzelheiten nach einem „ja“
+  var ausland = function (p) { return fremd(p) || (!!txt(p.geburtsland) && !/^(deutsch|brd\b|bundesrepublik)/i.test(txt(p.geburtsland))); };
+  // HA Nr. 73, WEP Nr. 66: nur, wenn in den letzten 5 Jahren nichts davon zutraf
+  var nichts5 = function (p) { return ['angestellt5Jahre', 'selbst5Jahre', 'ersatzleistung5Jahre', 'dienst5Jahre', 'pflege5Jahre'].every(function (x) { return jnVon(p.jn, x) === 'nein'; }); };
   var FOLGE = ['schwanger', 'asylblg', 'schueler', 'andereLeistung', 'einrichtung', 'bezug3Jahre', 'angestellt5Jahre', 'lohnOffen', 'ersatzleistung5Jahre'];
   function vonHand(a, vordruck, person, tag) {
     var aus = [], personen = a.personen || [], p = personen[person || 0] || {}, bl = blatt(p, person || 0, tag);
     var folge = function (b) { jnFragen(p, b, tag).forEach(function (q) { if (FOLGE.indexOf(q[0]) >= 0 && jnVon(p.jn, q[0]) === 'ja') aus.push('zu:' + q[0]); }); };
-    if (vordruck === 'HA') { aus = ['konto', 'nummern', 'geschlecht']; if (personen.some(function (y, i) { return i && !blatt(y, i, tag); })) aus.push('mitbewohner'); folge('HA'); }
-    else if (vordruck === 'WEP' || vordruck === 'KI') { aus = ['nummern', 'geschlecht'].concat(vordruck === 'KI' ? ['kindRest'] : []); if (bl === vordruck) folge(vordruck); }
+    if (vordruck === 'HA') { aus = ['konto', 'nummern', 'geschlecht', 'geburtsname']; if (jnVon(p.jn, 'keinWohnsitz') === 'ja') aus.push('wohnhaftBei'); if (ausland(p)) aus.push('einreise'); if (nichts5(p)) aus.push('lebensunterhalt');
+      if (mitbewohner(a, tag) || personen.some(function (y, i) { return i && !blatt(y, i, tag); })) aus.push('mitbewohner'); folge('HA'); }
+    else if (vordruck === 'WEP' || vordruck === 'KI') { aus = ['nummern', 'geschlecht', 'geburtsname'].concat(vordruck === 'KI' ? ['kindRest'] : [], ausland(p) ? ['einreise'] : [], vordruck === 'WEP' && nichts5(p) ? ['lebensunterhalt'] : []); if (bl === vordruck) folge(vordruck); }
     else if (vordruck === 'KDU') aus = ['flaeche', 'heizart'].concat(a.wohnen === 'eigentum' ? ['eigentum'] : [], a.warmwasser === 'dezentral' ? ['warmwasserBrennstoff'] : [], ['direktzahlung']);
-    else if (vordruck === 'EK') aus = ['versicherungen'].concat(p.arbeit === 'ja' && jnVon(p.jn, 'zweiteStelle') === 'ja' ? ['zu:zweiteStelle'] : [], jnVon(p.jn, 'fahrtkosten') === 'ja' ? ['zu:fahrtkosten'] : [], einnahmen(p).indexOf('Sonstige') >= 0 ? ['zu:sonstigeEinnahmen'] : []);
+    else if (vordruck === 'EK') aus = ['versicherungen', 'ausbildungsfoerderung'].concat(p.arbeit === 'ja' && jnVon(p.jn, 'zweiteStelle') === 'ja' ? ['zu:zweiteStelle'] : [], jnVon(p.jn, 'fahrtkosten') === 'ja' ? ['zu:fahrtkosten'] : [], einnahmen(p).indexOf('Sonstige') >= 0 ? ['zu:sonstigeEinnahmen'] : []);
     else if (vordruck === 'VM') VMJN.forEach(function (q) { if (jnVon(a.vermoegen, q[0]) === 'ja' && q[0] !== 'eigenheim') aus.push('zu:' + q[0]); });
     else aus = ['ganz'];
     if (vordruck === 'VM' && jnVon(a.vermoegen, 'auto') === 'ja' && (a.autos || []).length > 6) aus.push('mehrAutos');
     return aus.concat('unterschrift');
   }
 
-  return { FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;

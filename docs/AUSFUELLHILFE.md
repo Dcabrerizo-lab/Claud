@@ -91,6 +91,7 @@ Stand 25.12.2026. David (25.12.2026): Die Automatisierung kommt vor den Pilot. B
 | Nie | Konto/IBAN, Steuer-ID, Rentenversicherungsnummer, Unterschrift, Datum der Unterschrift |
 | Ja/Nein-Knöpfe | nur mit eigener Antwort; offene Frage bleibt leer und steht in `fehlende()`, nie still „nein“ |
 | Test am Original | PDFs von arbeitsagentur.de in einen Ordner laden, `AMT_PDF=<Ordner> AMT_AUS=<Ordner> node test/test-akte.js` (zuletzt 25.12.2026, alle sechs Vordrucke grün) |
-| Offen | Oberfläche, Browser-Fassung (pdf-lib), Haftung (Anwalt), Vordrucke mitliefern oder selbst laden (Anwalt) |
+| `src/antragsweg.js` | Oberfläche: 14 Themen, nur offene Seiten; bekommt alles über `ctx`. Erwerbsfähigkeit ist umgekehrt gefragt. Schon benutzte PDFs lehnt SoLo ab (`nichtLeer`) |
+| Offen | Einbau in die App (Stile, Übersetzung, Einfache Sprache, Speicher `lotse.akte`, PC-Ansicht), Browser-Fassung (pdf-lib), Haftung (Anwalt), Vordrucke mitliefern oder selbst laden (Anwalt) |
 | Neue Fassung der BA | PDF laden, `node tools/pdf-fingerabdruck.js datei.pdf --liste`, Feldhilfen lesen, `FASSUNGEN` und `test/daten/pdf-feldnamen-ba.json` ergänzen |
 

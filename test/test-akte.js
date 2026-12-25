@@ -12,10 +12,10 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [akte] ' 
 const TAG = '2027-01-15';
 const nein = (ids, o) => Object.assign(Object.fromEntries(ids.map((x) => [x, 'nein'])), o || {});
 const EK = A.EKJN.map((x) => x[0]), alle = A.JN.map((x) => x[0]);
-const voll = () => ({ v: 1, bgNr: '12345BG0001234', beginn: 'sofort', wohnen: 'miete', personenWohnung: '6', pauschal: 'nein', grundmiete: '530', nebenkosten: '120,5', heizkosten: '90 €', sonstigeKosten: 'nein', warmwasser: 'dezentral',
+const voll = () => ({ v: 1, bgNr: '12345BG0001234', beginn: 'sofort', wohnen: 'miete', personenWohnung: '4', pauschal: 'nein', grundmiete: '530', nebenkosten: '120,5', heizkosten: '90 €', sonstigeKosten: 'nein', warmwasser: 'dezentral',
   personen: [
     { rolle: 'ich', vor: 'Ana María', nach: 'von der Heide', geb: '1.2.1990', str: 'Musterweg', nr: '4', plz: '91054', ort: 'Erlangen', geburtsort: 'Bamberg', geburtsland: 'Deutschland', staat: 'deutsch', familienstand: 'verheiratet',
-      kasse: 'Musterkasse', arbeit: 'ja', ag: 'Bäckerei Beispiel', agStr: 'Marktplatz', agNr: '1', agPlz: '91054', agOrt: 'Erlangen', lohnMonat: 'folge', einnahmen: ['Kindergeld'], jn: nein(alle.concat(EK), { erwerbsfaehig: 'ja', gesetzlich: 'ja' }) },
+      kasse: 'Musterkasse', arbeit: 'ja', ag: 'Bäckerei Beispiel', agStr: 'Marktplatz', agNr: '1', agPlz: '91054', agOrt: 'Erlangen', lohnMonat: 'folge', einnahmen: ['Kindergeld'], jn: nein(alle.concat(EK), { erwerbsfaehig: 'ja', gesetzlich: 'ja', angestellt5Jahre: 'ja' }) },
     { rolle: 'partner', vor: 'Ali', nach: 'Beispiel', geb: '03.04.1988', geburtsort: 'Izmir', geburtsland: 'Türkei', staat: 'türkisch', familienstand: 'verheiratet', kasse: 'Musterkasse', arbeit: 'nein', einnahmen: ['Keine'],
       jn: nein(alle.concat(EK), { erwerbsfaehig: 'ja', gesetzlich: 'ja', aufenthalt: 'ja', angestellt5Jahre: 'ja', lohnOffen: 'nein' }) },
     { rolle: 'kind', beziehung: 'leiblich', vor: 'Leo', nach: 'Beispiel', geb: '16.01.2012', geburtsort: 'Fürth', geburtsland: 'Deutschland', staat: 'deutsch', kasse: 'Musterkasse', jn: nein(alle, { schueler: 'ja', gesetzlich: 'ja' }) },
@@ -43,7 +43,7 @@ const fl = A.fehlende(A.leer(), TAG).map((x) => x.id);
 ck('leer: Miete, Trennungsdatum, Aufenthalt, Lohn erst fragen, wenn nötig', !['grundmiete', 'getrenntSeit', 'beginnAb', 'aufenthalt', 'lohnOffen', 'teilhabe', 'ag'].some((x) => fl.includes(x)) && fl.includes('wohnen') && fl.includes('arbeit'), fl);
 const fehlt = (a) => A.fehlende(a, TAG).map((x) => x.id + (x.person || '')).join();
 ck('eine Angabe weg: genau diese fehlt', ['grundmiete', 'warmwasser', 'personenWohnung', 'beginn'].every((k) => fehlt(mit(k, '')) === k) && ['geburtsort', 'kasse', 'familienstand', 'plz', 'ag'].every((k) => fehlt(person(0, { [k]: '' })) === k));
-ck('jede offene Ja/Nein-Frage fehlt, statt still „nein“ zu sein', A.JN.filter((q) => q[2] && !q[6]).every((q) => { const a = jn(0, { [q[0]]: '' }); return fehlt(a) === q[0] && !(q[2] in e(a, 'HA')); }));
+ck('jede offene Ja/Nein-Frage fehlt, statt still „nein“ zu sein', A.JN.filter((q) => q[2] && !q[6]).every((q) => { const a = jn(0, { [q[0]]: '' }); return fehlt(a).split(',')[0] === q[0] && !(q[2] in e(a, 'HA')); }));
 ck('Vermögen: offene Frage fehlt, statt still „nein“ zu sein', A.VMJN.every((q) => { const a = voll(); delete a.vermoegen[q[0]]; return fehlt(a) === q[0] && !(q[1] in e(a, 'VM')); }));
 ck('geschieden: Datum wird gefragt', fehlt(person(0, { familienstand: 'geschieden' })) === 'getrenntSeit');
 ck('Pauschalmiete: nur der eine Betrag', fehlt(mit('pauschal', 'ja')) === 'pauschalmiete');
@@ -56,17 +56,26 @@ ck('weniger Personen in der Wohnung als erfasst: noch einmal fragen, nichts eint
 ck('Auto mit unklarem Wert oder ohne Zeile: fehlt, statt still wegzufallen', fehlt(mit('autos', [{ wem: 'Ali', modell: 'X', wert: 'ca. 3500' }])) === 'autos' && fehlt(mit('autos', [])) === 'autos');
 ck('sonstige Wohnkosten: gefragt und eingetragen', fehlt(mit('sonstigeKosten', 'ja')) === 'sonstigerBetrag' && e(Object.assign(mit('sonstigeKosten', 'ja'), { sonstigerBetrag: '25' }), 'KDU').numfBedarfSonstiges === '25,00');
 ck('zweite Stelle: wird gefragt und als „von Hand“ genannt', fehlt(jn(0, { zweiteStelle: '' })) === 'zweiteStelle' && A.vonHand(jn(0, { zweiteStelle: 'ja' }), 'EK', 0, TAG).includes('zu:zweiteStelle'));
-ck('nur selbständig: Erwerbseinkommen „ja“, kein Arbeitgeber verlangt, Anlage EKS', (() => { const a = jn(1, { selbstJetzt: 'ja' }); return fehlt(a) === '' && e(a, 'EK', 1).rbtnEinkommen === 'ja' && blaetter(a).includes('EKS1'); })());
+ck('nur selbständig: Erwerbseinkommen „ja“, kein Arbeitgeber verlangt, Anlage EKS', (() => { const a = jn(1, { selbstJetzt: 'ja' }); return fehlt(a) === 'selbst5Jahre1,selbstImHaushalt' && e(a, 'EK', 1).rbtnEinkommen === 'ja' && blaetter(a).includes('EKS1'); })());
+
+ck('Widersprüche werden gemeldet: Arbeit, Versicherung, Eigenheim', fehlt(jn(0, { angestellt5Jahre: 'nein' })) === 'angestellt5Jahre' && fehlt(jn(2, { gesetzlich: 'nein' })) === 'nichtPflicht2' && fehlt(mit('wohnen', 'eigentum')) === 'eigenheim');
+ck('Merkzeichen G: nur bei Behinderung und nicht erwerbsfähig gefragt', (() => { const a = jn(1, { behinderung: 'ja', erwerbsfaehig: 'nein', merkzeichenG: '' }); return fehlt(a) === 'merkzeichenG1' && !('rbtnMEBBehinderung' in e(voll(), 'WEP', 1)); })());
 
 // Welche Formulare
 ck('Formulare des Haushalts (Kind 14: KI, Kind 15: WEP und EK)', blaetter(voll()).join() === 'HA,WEP1,KI2,WEP3,KDU,EK,EK1,EK3,VM', blaetter(voll()));
 ck('Kind ab 25 oder verheiratet: Anlage HG statt WEP; andere Person: Rückfrage', blaetter(person(3, { geb: '14.01.2002' })).includes('HG3') && blaetter(person(3, { familienstand: 'verheiratet' })).includes('HG3') && blaetter(person(3, { rolle: 'andere' })).includes('?3') && !blaetter(person(3, { geb: '14.01.2002' })).includes('EK3'));
 ck('ohne Wohnkosten: keine Anlage KDU, Hauptantrag Nr. 81 nein', !blaetter(mit('wohnen', 'keine')).includes('KDU') && e(mit('wohnen', 'keine'), 'HA').rbtnBedarfUnterkunft === 'nein');
-[['ernaehrung', 'MEB'], ['besondererBedarf', 'BB'], ['unfall', 'UF'], ['nichtPflicht', 'SV'], ['selbst5Jahre', 'EKS'], ['selbstJetzt', 'EKS']].forEach(([q, v]) => ck('Zusatzanlage ' + v + ' bei „ja“ (' + q + '), sonst nicht', blaetter(jn(1, { [q]: 'ja' })).includes(v + '1') && !blaetter(voll()).includes(v + '1')));
+[['ernaehrung', 'MEB'], ['besondererBedarf', 'BB'], ['unfall', 'UF'], ['nichtPflicht', 'SV'], ['selbstJetzt', 'EKS']].forEach(([q, v]) => ck('Zusatzanlage ' + v + ' bei „ja“ (' + q + '), sonst nicht', blaetter(jn(1, { [q]: 'ja' })).includes(v + '1') && !blaetter(voll()).includes(v + '1')));
 ck('UH1 bei Trennung, UH2 bei Schwangerschaft ohne Ehe, UH3 Kind mit Elternteil außerhalb', blaetter(person(0, { familienstand: 'geschieden' })).includes('UH1') && !blaetter(jn(0, { schwanger: 'ja' })).includes('UH2') &&
   blaetter((() => { const a = jn(0, { schwanger: 'ja' }); a.personen[0].familienstand = 'ledig'; return a; })()).includes('UH2') && blaetter(jn(2, { elternteilAussen: 'ja' })).includes('UH32'));
 const unverh = (() => { const a = voll(); a.personen[0].familienstand = a.personen[1].familienstand = 'ledig'; return a; })();
 ck('Partner ohne Ehe: Kreuz „Partner“ und Anlage VE; mit Ehe: keins davon', blaetter(unverh).includes('VE1') && e(unverh, 'WEP', 1).chbxPartner === 'X' && !e(unverh, 'WEP', 1).chbxEhegatte && !blaetter(voll()).includes('VE1') && e(voll(), 'WEP', 1).chbxEhegatte === 'X' && !e(voll(), 'WEP', 1).chbxPartner);
+
+ck('Geschwister und andere ab 15: kein Kreuz „Kinder“, keine WEP, keine EK, sondern HG bzw. VE', ['geschwister', 'sonstig'].every((b) => { const a = person(3, { beziehung: b }), l = blaetter(a); return !e(a, 'HA').chbxWohnenKind && !A.eintraege(a, 'WEP', 3, TAG).length && !l.includes('EK3') && l.includes((b === 'sonstig' ? 'VE' : 'HG') + '3') && A.vonHand(a, 'HA', 0, TAG).includes('mitbewohner'); }));
+ck('Kind ab 15, noch verheiratet (getrennt): Rückfrage statt WEP', blaetter(person(3, { familienstand: 'getrennt' })).includes('?3'));
+ck('Mitbewohner werden nicht verschwiegen (auch ohne Wohnkosten)', ['miete', 'keine'].every((w) => { const a = mit('personenWohnung', '6'); a.wohnen = w; return A.formulare(a, TAG).some((x) => x.mitbewohner) && A.vonHand(a, 'HA', 0, TAG).includes('mitbewohner') && fehlt(Object.assign(mit('personenWohnung', ''), { wohnen: w })) === 'personenWohnung'; }) && !A.formulare(voll(), TAG).some((x) => x.mitbewohner));
+ck('EKS nicht bei früherer Selbständigkeit; UH2 bei der Partnerin nur „vielleicht“', !blaetter(jn(0, { selbst5Jahre: 'ja' })).includes('EKS') && (() => { const a = jn(1, { schwanger: 'ja' }); a.personen[1].familienstand = 'ledig'; return A.formulare(a, TAG).some((x) => x.vordruck === 'UH2' && x.vielleicht); })());
+ck('von Hand: Einreise und Lebensunterhalt genannt, wenn es zutrifft', A.vonHand(voll(), 'WEP', 1, TAG).includes('einreise') && !A.vonHand(voll(), 'HA', 0, TAG).includes('einreise') && A.vonHand(voll(), 'WEP', 3, TAG).includes('lebensunterhalt') && !A.vonHand(voll(), 'WEP', 1, TAG).includes('lebensunterhalt'));
 
 // Werte im richtigen Feld
 const ha = e(voll(), 'HA'), kdu = e(voll(), 'KDU'), ek0 = e(voll(), 'EK'), ek1 = e(voll(), 'EK', 1), vm = e(voll(), 'VM'), wep = e(voll(), 'WEP', 1), ki = e(voll(), 'KI', 2);
@@ -77,7 +86,7 @@ ck('HA: der jetzige Arbeitgeber steht NIE im Feld für offenen Lohn (Nr. 62 bis 
 ck('WEP: Angaben des Partners, Kopf der antragstellenden Person', wep.txtfPersonVorname === 'Ana María' && wep.txtfBGVorname === 'Ali' && wep.txtfBGGebOrt === 'Izmir' && wep.rbtnAngestellt === 'ja' && wep.rbtnLohnanspruch === 'nein');
 ck('KI: Angaben des Kindes', ki.txtfKindVorname === 'Leo' && ki.dateKindGebDatum === '16.01.2012' && ki.chbxBeziehungAdoptiv === 'X' && ki.rbtnSchueler === 'ja' && ki.rbtnElternHaushalt === 'nein');
 ck('falsches Blatt für die Person bleibt leer', A.eintraege(voll(), 'KI', 1, TAG).length === 0 && A.eintraege(voll(), 'WEP', 2, TAG).length === 0 && A.eintraege(voll(), 'EK', 2, TAG).length === 0);
-ck('KDU: Beträge mit Kreuz, Personenzahl aus der eigenen Antwort (6, nicht 4)', kdu.numfBedarfGrundmiete === '530,00' && kdu.numfBedarfNebenkosten === '120,50' && kdu.numfBedarfHeizkosten === '90,00' && kdu.chbxBedarfHeizkosten === 'X' && kdu.numfUnterkunftAnzahlPersonen === '6' && kdu.chbxWasserDezentral === 'X' && !kdu.chbxWasserZentral, kdu);
+ck('KDU: Beträge mit Kreuz, Personenzahl aus der eigenen Antwort', kdu.numfBedarfGrundmiete === '530,00' && kdu.numfBedarfNebenkosten === '120,50' && kdu.numfBedarfHeizkosten === '90,00' && kdu.chbxBedarfHeizkosten === 'X' && kdu.numfUnterkunftAnzahlPersonen === '4' && kdu.chbxWasserDezentral === 'X' && !kdu.chbxWasserZentral, kdu);
 const kp = e(Object.assign(mit('pauschal', 'ja'), { pauschalmiete: '700' }), 'KDU'), ke = e(mit('wohnen', 'eigentum'), 'KDU');
 ck('KDU: Pauschalmiete verdrängt alte Einzelbeträge', kp.numfBedarfPauschalmiete === '700,00' && !kp.numfBedarfGrundmiete && !kp.chbxBedarfHeizkosten, kp);
 ck('KDU: Eigentum → keine Mietbeträge', ke.chbxWohnenEigentum === 'X' && !ke.chbxWohnenMiete && !Object.keys(ke).some((k) => /Bedarf/.test(k)), ke);
@@ -121,15 +130,9 @@ Object.keys(BLATT).forEach((v) => {
       if (process.env.AMT_AUS) fs.writeFileSync(path.join(process.env.AMT_AUS, v + '.pdf'), neu);
       ck(v + ': im PDF steht genau das, sonst nichts', Object.keys(ist).every((k) => ist[k] === (soll[k] || '')), Object.keys(ist).filter((k) => ist[k] !== (soll[k] || '')));
     }
-    // Schon ausgefüllte Datei noch einmal öffnen (Prüfer-Fund 25.12.2026): nichts Altes bleibt stehen, von Hand Eingetragenes schon
-    const nochmal = async (v, alt, neuA, i0, i1) => {
-      const fa = P.FASSUNGEN.find((x) => x.vordruck === v), b1 = await P.fuellen(L, echt(v) || await pdf(v), fa.id, A.eintraege(alt, v, i0, TAG)), l = A.eintraege(neuA, v, i1, TAG), soll = o(l), ist = await lies(await P.fuellen(L, b1, fa.id, l));
-      return Object.keys(ist).filter((k) => ist[k] !== (soll[k] || ''));
-    };
-    const ledig = Object.assign(person(0, { familienstand: 'ledig' }), { beginn: 'spaeter', beginnAb: '01.03.2027' });
-    ck('erneut füllen: EK andere Person, KDU Eigentum und Pauschalmiete, HA Familienstand und Beginn, VM ohne Auto', [
-      await nochmal('EK', voll(), voll(), 0, 1), await nochmal('KDU', voll(), mit('wohnen', 'eigentum'), 0, 0), await nochmal('KDU', voll(), Object.assign(mit('pauschal', 'ja'), { pauschalmiete: '700' }), 0, 0),
-      await nochmal('HA', voll(), ledig, 0, 0), await nochmal('VM', voll(), Object.assign(voll(), { vermoegen: {} }), 0, 0)].every((x) => x.length === 0));
+    // Schon benutzte Datei (Prüfer-Funde 25.12.2026): ablehnen, statt Angaben einer anderen Person stehen zu lassen oder Eigenes zu löschen
+    const nochmal = async (v, i0, i1) => { const fa = P.FASSUNGEN.find((x) => x.vordruck === v), b1 = await P.fuellen(L, echt(v) || await pdf(v), fa.id, A.eintraege(voll(), v, i0, TAG)); try { await P.fuellen(L, b1, fa.id, A.eintraege(voll(), v, i1, TAG)); return ''; } catch (x) { return x.code; } };
+    ck('schon ausgefüllte Datei wird abgelehnt (gleiche und andere Person)', await nochmal('EK', 0, 1) === 'nichtLeer' && await nochmal('WEP', 1, 3) === 'nichtLeer' && await nochmal('HA', 0, 0) === 'nichtLeer');
     const kduPdf = await pdf('KDU'), code = async (x1) => { try { await P.fuellen(L, kduPdf, 'KDU-2026-10', [x1]); return ''; } catch (x) { return x.code; } };
     ck('Betrag ohne Antwort aus der Akte bleibt gesperrt (Check-Wert)', await code({ feld: 'numfBedarfHeizkosten', wert: '90,00' }) === 'nichtErlaubt');
     ck('Kreuz ohne Antwort aus der Akte bleibt gesperrt', await code({ feld: 'chbxWohnenMiete', kreuz: true }) === 'nichtErlaubt');

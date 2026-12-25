@@ -72,7 +72,7 @@ var PdfAusfuellen = (function () {
       akte: ['txtfBGNr', 'txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'txtfBGGebOrt', 'txtfBGGebLand', 'txtfBGStaatsangehoerigkeit', 'dateGetrennt', 'txtfKV'],
       kreuze: ['chbxAdoptiv', 'chbxEhegatte', 'chbxPartner', 'chbxFamStandLedig', 'chbxFamStandVerheiratet', 'chbxFamStandVerwitwet', 'chbxFamStandEingetragen', 'chbxFamStandGetrennt', 'chbxFamStandGeschieden', 'chbxFamStandAufgehoben'],
       knoepfe: ['rbtnBGBetreuer', 'rbtnAufenthalt', 'rbtnAsylbLG', 'rbtnKostenUebernahme', 'rbtnErwerbsfaehig', 'rbtnSchwanger', 'rbtnElternHaushalt', 'rbtnBGElternAusserhalb', 'rbtnSchueler', 'rbtnLeistungAndere',
-        'rbtnMEB', 'rbtnBehinderung', 'rbtnLeistungTeilhabe', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG', 'rbtnAngestellt', 'rbtnLohnanspruch', 'rbtnSelbstaendig', 'rbtnEntgeltersatz', 'rbtnWehrdienst', 'rbtnPflege',
+        'rbtnMEB', 'rbtnMEBBehinderung', 'rbtnBehinderung', 'rbtnLeistungTeilhabe', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG', 'rbtnAngestellt', 'rbtnLohnanspruch', 'rbtnSelbstaendig', 'rbtnEntgeltersatz', 'rbtnWehrdienst', 'rbtnPflege',
         'rbtnAnspruchDritte', 'rbtnSchadenDritte', 'rbtnKVPV', 'rbtnPKV'] }
   ];
   // akte, kreuze (Entscheidung David 25.12.2026): Felder, die SoLo nur mit einer Antwort aus der Haushaltsakte beschreibt (src/akte.js, Eintrag mit
@@ -188,7 +188,7 @@ var PdfAusfuellen = (function () {
     return laden(L, bytes).then(function (doc) {
       var form = doc.getForm(), bek = erkennen(felderVon(form, L));
       if (!bek || bek.id !== fa.id) throw fehler('fassung');
-      var neu = [], kreuze = [], wahl = [], weg = [];
+      var neu = [], kreuze = [], wahl = [];
       (eintraege || []).forEach(function (e) {
         var ausAkte = e.aus === 'akte';
         if (e.kreuz) {
@@ -217,17 +217,12 @@ var PdfAusfuellen = (function () {
         if (ml && v.length > ml) throw fehler('zuLang', e.feld);
         neu.push([f, v]);
       });
-      // Einträge aus der Haushaltsakte beschreiben das Formular ganz: Was SoLo dort verwaltet und jetzt keinen Eintrag hat, wird geleert. Sonst bliebe
-      // beim erneuten Öffnen einer schon ausgefüllten Datei Altes stehen (Prüfer-Fund 25.12.2026: Arbeitgeber einer anderen Person, zwei Familienstände)
-      if ((eintraege || []).some(function (e) { return e.aus === 'akte'; })) {
-        var da = {}; eintraege.forEach(function (e) { da[e.feld] = true; });
-        fa.sicher.concat(fa.akte || [], fa.kreuze || [], fa.knoepfe || []).forEach(function (n) {
-          if (da[n]) return;
-          var f = form.getField(n);
-          if (f instanceof L.PDFTextField) { if (f.getText()) neu.push([f, '']); } else if (f instanceof L.PDFCheckBox) { if (f.isChecked()) weg.push(f); } else if (f instanceof L.PDFRadioGroup && f.getSelected()) weg.push(f);
-        });
-      }
-      if (!neu.length && !kreuze.length && !wahl.length && !weg.length) return doc.save({ updateFieldAppearances: false });
+      // Einträge aus der Haushaltsakte nur in ein leeres Formular (Prüfer-Funde 25.12.2026): In einer schon benutzten Datei blieben sonst Angaben einer
+      // anderen Person stehen, oder von Hand Eingetragenes ginge still verloren.
+      if ((eintraege || []).some(function (e) { return e.aus === 'akte'; }) && form.getFields().some(function (f) {
+        return f instanceof L.PDFTextField ? !!f.getText() : f instanceof L.PDFCheckBox ? f.isChecked() : f instanceof L.PDFRadioGroup ? !!f.getSelected() : false;
+      })) throw fehler('nichtLeer');
+      if (!neu.length && !kreuze.length && !wahl.length) return doc.save({ updateFieldAppearances: false });
       return doc.embedFont(L.StandardFonts.Helvetica).then(function (helv) {
         var ok = neu.every(function (x) { try { helv.encodeText(x[1]); return true; } catch (e) { return false; } });
         if (ok) return helv;
@@ -236,7 +231,6 @@ var PdfAusfuellen = (function () {
         return doc.embedFont(opt.schrift, { subset: false }); // subset: true zeichnet Formularfelder lückenhaft (pdf-lib 1.17, geprüft 03.12.2026)
       }).then(function (font) {
         neu.forEach(function (x) { if (x[1] && !passt(x[0], x[1], font)) throw fehler('zuLang', x[0].getName()); });
-        weg.forEach(function (f) { if (f instanceof L.PDFCheckBox) f.uncheck(); else f.clear(); });
         neu.forEach(function (x) { if (x[1]) x[0].setText(x[1]); else x[0].setText(undefined); });
         kreuze.forEach(function (k) { k.check(); });
         wahl.forEach(function (w) { w[0].select(w[1]); });
