@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"This may be the total for a year. The amount for one month is needed.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"This may be the wage for one week. The amount for one month is needed.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"This payslip may only cover part of the month. The amount for a full month is needed.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"This probably includes a one-time payment ({1}). Enter the wage without it.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"There was a one-time payment this month. The normal net wage is lower.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"Net would be higher than gross. Something is not right.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"The document says “{1}”, but the amount for it could not be read. A one-time payment may be included.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} per week",
 "{1} am Tag":"{1} per day",
 "{1} im Jahr":"{1} per year",
-"Vom Papier übernehmen: {1}":"Take over from the document: {1}"}
+"Vom Papier übernehmen: {1}":"Take over from the document: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"This probably includes a one-time payment ({1}). Enter the wage without it. Enter the one-time payment separately if the application asks for it.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"This payslip is more than a year old. Enter what you earn now.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"This month includes overtime or bonus pay. If you usually earn less, enter your usual wage."}

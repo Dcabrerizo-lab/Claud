@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"Возможно, это сумма за год. Нужна сумма за один месяц.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"Возможно, это зарплата за неделю. Нужна сумма за один месяц.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"Возможно, этот расчётный листок только за часть месяца. Нужна сумма за целый месяц.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"Вероятно, сюда входит разовая выплата ({1}). Укажи зарплату без неё.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"В этом месяце была разовая выплата. Обычная зарплата нетто ниже.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"Нетто получилось бы больше, чем брутто. Что-то не так.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"В документе написано «{1}», но сумму не удалось прочитать. Возможно, сюда входит разовая выплата.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} в неделю",
 "{1} am Tag":"{1} в день",
 "{1} im Jahr":"{1} в год",
-"Vom Papier übernehmen: {1}":"Взять из документа: {1}"}
+"Vom Papier übernehmen: {1}":"Взять из документа: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"Вероятно, сюда входит разовая выплата ({1}). Укажи зарплату без неё. Укажи разовую выплату отдельно, если в заявлении об этом спрашивают.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"Этому расчётному листку больше года. Укажи, сколько ты зарабатываешь сейчас.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"В этом месяце есть сверхурочные или надбавки. Если обычно ты зарабатываешь меньше, укажи обычную зарплату."}

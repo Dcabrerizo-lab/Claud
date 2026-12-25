@@ -5845,7 +5845,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"Waxaa laga yaabaa in tani tahay wadarta sannad. Waxaa loo baahan yahay lacagta hal bil.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"Waxaa laga yaabaa in tani tahay mushaharka hal toddobaad. Waxaa loo baahan yahay lacagta hal bil.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"Waxaa laga yaabaa in warqaddan mushaharku tahay qayb bisha ka mid ah oo keliya. Waxaa loo baahan yahay lacagta bil dhan.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"Waxay u badan tahay inay ku jirto lacag hal mar la bixiyay ({1}). Qor mushaharka iyada la’aanteed.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"Bishan waxaa la bixiyay lacag hal mar ah. Mushaharka saafiga ah ee caadiga ah wuu ka hooseeyaa.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"Saafiga ayaa ka badnaan lahaa guud ahaan. Wax baa khaldan.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"Dokumentiga waxaa ku qoran “{1}”, laakiin lacagtiisa lama akhriyi karin. Waxaa laga yaabaa inay ku jirto lacag hal mar la bixiyay.",
@@ -5982,4 +5981,7 @@
 "{1} in der Woche":"{1} toddobaadkii",
 "{1} am Tag":"{1} maalintii",
 "{1} im Jahr":"{1} sannadkii",
-"Vom Papier übernehmen: {1}":"Ka soo qaad dokumentiga: {1}"}
+"Vom Papier übernehmen: {1}":"Ka soo qaad dokumentiga: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"Waxay u badan tahay inay ku jirto lacag hal mar la bixiyay ({1}). Qor mushaharka iyada la’aanteed. Lacagta hal mar la bixiyay si gooni ah u sheeg haddii codsigu weydiiyo.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"Warqaddan mushaharku way ka duugsan tahay hal sano. Qor inta aad hadda hesho.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"Bishan waxaa ku jira saacado dheeraad ah ama gunno. Haddii aad caadi ahaan ka yar hesho, qor mushaharka caadiga ah."}

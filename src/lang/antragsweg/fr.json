@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"C’est peut-être le total d’une année. Il faut le montant pour un mois.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"C’est peut-être le salaire d’une semaine. Il faut le montant pour un mois.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"Cette fiche de paie ne couvre peut-être qu’une partie du mois. Il faut le montant pour un mois entier.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"Ce montant contient probablement un versement unique ({1}). Saisis le salaire sans ce versement.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"Il y a eu un versement unique ce mois-ci. Le salaire net normal est plus bas.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"Le net serait plus élevé que le brut. Quelque chose ne va pas.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"Le document indique « {1} », mais le montant n’était pas lisible. Un versement unique est peut-être compris.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} par semaine",
 "{1} am Tag":"{1} par jour",
 "{1} im Jahr":"{1} par an",
-"Vom Papier übernehmen: {1}":"Reprendre du document : {1}"}
+"Vom Papier übernehmen: {1}":"Reprendre du document : {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"Ce montant contient probablement un versement unique ({1}). Saisis le salaire sans ce versement. Indique le versement unique séparément si la demande le demande.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"Cette fiche de paie a plus d’un an. Saisis ce que tu gagnes maintenant.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"Ce mois-ci comprend des heures supplémentaires ou des majorations. Si tu gagnes moins d’habitude, saisis ton salaire habituel."}

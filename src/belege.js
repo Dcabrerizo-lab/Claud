@@ -63,6 +63,9 @@ var Belege = (function () {
       if (l.some(function (x) { return x.cent && !x.minus; })) aus.da = aus.da || z; else if (!l.length) aus.unklar = aus.unklar || z;
     }); return aus;
   }
+  // Überstunden und Zuschläge gehören zum Lohn dieses Monats, schwanken aber oft. Fester Familienzuschlag, Soli und Zuschlag zur Pflegeversicherung zählen nicht dazu
+  var MEHR = /mehrarbeit|[üu]berstunden|(nacht|sonn-?|feiertags?|samstags?|sonntags?|wochenend|schicht|sfn|sfz|erschwernis|sp[äa]t|akkord|bereitschafts?)[\wäöüß/-]*[\s-]?zuschl|bereitschaftsdienst|^\s*(\d+\s+)?zuschl[äa]ge?\b/i, KEIN_MEHR = /saldo|konto|stand\b|guthaben|vortrag|familien|solidar|kinderlos|pflegevers/i;
+  function schwankt(zz) { return zz.some(function (z, i) { if (!MEHR.test(z) || KEIN_MEHR.test(z) || SUMMEN.test(z)) return false; var l = betraege(z); if (!l.length && NUR_BETRAG.test(zz[i + 1] || '')) l = betraege(zz[i + 1]); return l.length > 0 && !l[l.length - 1].minus && l[l.length - 1].cent > 0; }); }
   // Gilt die Abrechnung für einen ganzen, normalen Monat? Sonst der Grund, warum die Beträge nur mit Vorsicht gelten
   function keinMonat(zz, mo) {
     var b = zz.findIndex(function (z) { return /brutto/i.test(z) && betraege(z).length; }), jahr = zz.findIndex(function (z) { return SUMMEN.test(z) && !betraege(z).length; }), voll = mo && mo.wert || '';
@@ -78,11 +81,11 @@ var Belege = (function () {
     var a = suche(zz, /(auszahlung(sbetrag)?|auszuzahlen|[üu]berweisung(sbetrag)?|zahlbetrag)/i, /datum|jahr/i);
     var einmal = einmalig(zz), mo = monat(zz, o.tag);
     // Eine Einmalzahlung steckt im Brutto dieses Monats: Der Monatslohn ist dann ein anderer. Nicht ausrechnen, sondern leer lassen
-    if (einmal.da && b && b.cent) b = { grund: 'Darin steckt wahrscheinlich eine einmalige Zahlung (' + txt(einmal.da.replace(/[\d.,€%-]+/g, ' ')).slice(0, 40) + '). Trage den Lohn ohne sie ein.' };
+    if (einmal.da && b && b.cent) b = { grund: 'Darin steckt wahrscheinlich eine einmalige Zahlung (' + txt(einmal.da.replace(/[\d.,€%-]+/g, ' ')).slice(0, 40) + '). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.' };
     if (einmal.da && n && n.cent) n = { grund: 'In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.' };
     if (b && b.cent && n && n.cent && n.cent > b.cent) { b = n = { grund: 'Netto wäre höher als brutto. Da stimmt etwas nicht.' }; }
     var probe = !!(b && b.cent && n && n.cent && n.cent * 100 >= b.cent * 35); // ohne lesbares Netto fehlt die Gegenprobe
-    var zweifel = keinMonat(zz, mo) || (einmal.unklar ? 'Auf dem Papier steht „' + txt(einmal.unklar.replace(/[\d.,€%-]+/g, ' ')).slice(0, 40) + '“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.' : ''), ok = probe && !zweifel;
+    var zweifel = keinMonat(zz, mo) || (mo && mo.uralt ? 'Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.' : '') || (einmal.unklar ? 'Auf dem Papier steht „' + txt(einmal.unklar.replace(/[\d.,€%-]+/g, ' ')).slice(0, 40) + '“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.' : '') || (schwankt(zz) ? 'In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.' : ''), ok = probe && !zweifel;
     if (b) s.dazu('brutto', b.cent ? alsBetrag(b.cent) : '', ok, b.grund || zweifel || (probe ? '' : 'Zur Probe fehlt der Nettolohn. Vergleiche den Betrag mit dem Papier.'));
     if (n) s.dazu('netto', n.cent ? alsBetrag(n.cent) : '', ok, n.grund || zweifel || (probe ? '' : 'Zur Probe fehlt der Bruttolohn. Vergleiche den Betrag mit dem Papier.'));
     else if (a && a.cent) s.dazu('netto', '', false, 'Lesbar war nur der Betrag, der ausgezahlt wird. Davon kann schon etwas abgezogen sein, zum Beispiel ein Vorschuss oder eine Pfändung.');
@@ -104,7 +107,7 @@ var Belege = (function () {
       da.forEach(function (x) { if (l.indexOf(x) < 0) l.push(x); if (/abrechnung|monat|zeitraum|f[üu]r\b|bez[üu]ge|entgelt|verdienst/i.test(z) && stark.indexOf(x) < 0) stark.push(x); });
     });
     var w = stark.length ? stark : l; if (!w.length) return null; if (w.length > 1) return { wert: '', grund: 'Auf dem Papier stehen mehrere Monate.' };
-    var p = w[0].split('.'), lage = tag ? (+tag.slice(0, 4) - +p[1]) * 12 + +tag.slice(5, 7) - +p[0] : 0; return { wert: ('0' + p[0]).slice(-2) + '.' + p[1], sicher: !!stark.length && lage >= 0, grund: '', alt: lage > 3, kommt: lage < 0 };
+    var p = w[0].split('.'), lage = tag ? (+tag.slice(0, 4) - +p[1]) * 12 + +tag.slice(5, 7) - +p[0] : 0; return { wert: ('0' + p[0]).slice(-2) + '.' + p[1], sicher: !!stark.length && lage >= 0, grund: '', alt: lage > 3, uralt: lage > 12, kommt: lage < 0 };
   }
   function arbeitgeber(zz) {
     var fest = '', l = []; zz.forEach(function (z, i) {

@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"قد يكون هذا مجموع سنة. المطلوب هو المبلغ لشهر واحد.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"قد يكون هذا أجر أسبوع. المطلوب هو المبلغ لشهر واحد.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"قد يشمل كشف الراتب هذا جزءاً من الشهر فقط. المطلوب هو المبلغ لشهر كامل.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"على الأرجح يحتوي هذا على دفعة لمرة واحدة ({1}). اكتب الأجر بدونها.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"في هذا الشهر كانت هناك دفعة لمرة واحدة. الأجر الصافي العادي أقل.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"سيكون الصافي أعلى من الإجمالي. هناك خطأ ما.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"في الوثيقة مكتوب «{1}»، لكن تعذّرت قراءة المبلغ. قد تكون فيه دفعة لمرة واحدة.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} في الأسبوع",
 "{1} am Tag":"{1} في اليوم",
 "{1} im Jahr":"{1} في السنة",
-"Vom Papier übernehmen: {1}":"نقل من الوثيقة: {1}"}
+"Vom Papier übernehmen: {1}":"نقل من الوثيقة: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"على الأرجح يحتوي هذا على دفعة لمرة واحدة ({1}). اكتب الأجر بدونها. اذكر الدفعة لمرة واحدة على حدة إذا سأل الطلب عنها.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"كشف الراتب هذا أقدم من سنة. اكتب ما تكسبه الآن.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"في هذا الشهر ساعات إضافية أو علاوات. إذا كنت تكسب عادةً أقل، فاكتب أجرك المعتاد."}

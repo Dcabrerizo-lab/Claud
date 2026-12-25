@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"Можливо, це сума за рік. Потрібна сума за один місяць.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"Можливо, це зарплата за тиждень. Потрібна сума за один місяць.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"Можливо, цей розрахунковий листок лише за частину місяця. Потрібна сума за цілий місяць.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"Імовірно, сюди входить разова виплата ({1}). Укажи зарплату без неї.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"У цьому місяці була разова виплата. Звичайна зарплата нетто нижча.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"Нетто було б більше, ніж брутто. Щось не так.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"У документі написано «{1}», але суму не вдалося прочитати. Можливо, сюди входить разова виплата.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} на тиждень",
 "{1} am Tag":"{1} на день",
 "{1} im Jahr":"{1} на рік",
-"Vom Papier übernehmen: {1}":"Узяти з документа: {1}"}
+"Vom Papier übernehmen: {1}":"Узяти з документа: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"Імовірно, сюди входить разова виплата ({1}). Укажи зарплату без неї. Укажи разову виплату окремо, якщо в заяві про це запитують.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"Цьому розрахунковому листку понад рік. Укажи, скільки ти заробляєш зараз.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"У цьому місяці є понаднормові або надбавки. Якщо зазвичай ти заробляєш менше, укажи звичайну зарплату."}

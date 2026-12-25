@@ -238,7 +238,7 @@ Nach der Vier-Augen-Prüfung dazugekommen, nur automatisch geprüft (Platzhalter
 
 ## „Vom Papier übernehmen“ (Schlüssel = deutscher Text in `src/lang/antragsweg/<Sprache>.json`, 26.12.2026)
 
-159 Texte je Sprache, noch von keinem Muttersprachler gelesen. Bitte besonders ansehen:
+161 Texte je Sprache, noch von keinem Muttersprachler gelesen. Bitte besonders ansehen:
 
 | Sprache | Stelle | Frage |
 |---|---|---|

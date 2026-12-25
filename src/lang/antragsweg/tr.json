@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"Bu belki bir yılın toplamıdır. Bir aylık tutar gerekiyor.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"Bu belki bir haftalık maaştır. Bir aylık tutar gerekiyor.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"Bu bordro belki ayın yalnızca bir bölümü içindir. Tam bir aylık tutar gerekiyor.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"İçinde muhtemelen bir defalık bir ödeme var ({1}). Maaşı onsuz yaz.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"Bu ay bir defalık bir ödeme oldu. Normal net maaş daha düşük.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"Net, brütten yüksek olurdu. Burada bir yanlışlık var.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"Belgede “{1}” yazıyor, ama tutarı okunamadı. İçinde belki bir defalık bir ödeme var.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"haftada {1}",
 "{1} am Tag":"günde {1}",
 "{1} im Jahr":"yılda {1}",
-"Vom Papier übernehmen: {1}":"Belgeden aktar: {1}"}
+"Vom Papier übernehmen: {1}":"Belgeden aktar: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"İçinde muhtemelen bir defalık bir ödeme var ({1}). Maaşı onsuz yaz. Başvuru soruyorsa bir defalık ödemeyi ayrıca belirt.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"Bu bordro bir yıldan eski. Şimdi ne kazandığını yaz.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"Bu ay fazla mesai veya ek ödeme var. Normalde daha az kazanıyorsan her zamanki maaşını yaz."}

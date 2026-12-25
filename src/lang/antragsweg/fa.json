@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"شاید این جمع یک سال باشد. مبلغ یک ماه لازم است.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"شاید این دستمزد یک هفته باشد. مبلغ یک ماه لازم است.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"شاید این فیش حقوقی فقط برای بخشی از ماه باشد. مبلغ یک ماه کامل لازم است.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"احتمالاً یک پرداخت یک‌باره در آن هست ({1}). دستمزد را بدون آن بنویسید.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"در این ماه یک پرداخت یک‌باره بوده است. دستمزد خالص عادی کمتر است.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"خالص از ناخالص بیشتر می‌شد. چیزی درست نیست.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"در سند «{1}» نوشته شده، اما مبلغ آن خوانا نبود. شاید یک پرداخت یک‌باره در آن باشد.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} در هفته",
 "{1} am Tag":"{1} در روز",
 "{1} im Jahr":"{1} در سال",
-"Vom Papier übernehmen: {1}":"انتقال از سند: {1}"}
+"Vom Papier übernehmen: {1}":"انتقال از سند: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"احتمالاً یک پرداخت یک‌باره در آن هست ({1}). دستمزد را بدون آن بنویسید. اگر درخواست درباره آن می‌پرسد، پرداخت یک‌باره را جداگانه بنویسید.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"این فیش حقوقی بیش از یک سال قدمت دارد. بنویسید اکنون چقدر درآمد دارید.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"در این ماه اضافه‌کاری یا مزایا هم هست. اگر معمولاً کمتر درآمد دارید، دستمزد معمول را بنویسید."}

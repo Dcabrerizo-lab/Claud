@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"To może być suma za rok. Potrzebna jest kwota za jeden miesiąc.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"To może być wynagrodzenie za tydzień. Potrzebna jest kwota za jeden miesiąc.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"Ten odcinek wypłaty może obejmować tylko część miesiąca. Potrzebna jest kwota za cały miesiąc.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"Prawdopodobnie zawiera to jednorazową wypłatę ({1}). Wpisz wynagrodzenie bez niej.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"W tym miesiącu była jednorazowa wypłata. Zwykłe wynagrodzenie netto jest niższe.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"Netto byłoby wyższe niż brutto. Coś się nie zgadza.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"W dokumencie jest „{1}”, ale kwoty nie udało się odczytać. Może to zawierać jednorazową wypłatę.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} tygodniowo",
 "{1} am Tag":"{1} dziennie",
 "{1} im Jahr":"{1} rocznie",
-"Vom Papier übernehmen: {1}":"Przejmij z dokumentu: {1}"}
+"Vom Papier übernehmen: {1}":"Przejmij z dokumentu: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"Prawdopodobnie zawiera to jednorazową wypłatę ({1}). Wpisz wynagrodzenie bez niej. Podaj jednorazową wypłatę osobno, jeśli wniosek o nią pyta.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"Ten odcinek wypłaty ma ponad rok. Wpisz, ile zarabiasz teraz.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"W tym miesiącu są nadgodziny lub dodatki. Jeśli zwykle zarabiasz mniej, wpisz zwykłe wynagrodzenie."}

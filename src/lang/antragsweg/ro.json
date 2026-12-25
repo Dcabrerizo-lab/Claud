@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"Poate fi suma pentru un an. Este nevoie de suma pentru o lună.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"Poate fi salariul pentru o săptămână. Este nevoie de suma pentru o lună.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"Acest fluturaș de salariu poate fi valabil doar pentru o parte din lună. Este nevoie de suma pentru o lună întreagă.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"Probabil conține o plată unică ({1}). Scrie salariul fără ea.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"În această lună a fost o plată unică. Salariul net obișnuit este mai mic.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"Netul ar fi mai mare decât brutul. Ceva nu este corect.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"În document scrie „{1}”, dar suma nu a putut fi citită. Poate conține o plată unică.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} pe săptămână",
 "{1} am Tag":"{1} pe zi",
 "{1} im Jahr":"{1} pe an",
-"Vom Papier übernehmen: {1}":"Preia din document: {1}"}
+"Vom Papier übernehmen: {1}":"Preia din document: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"Probabil conține o plată unică ({1}). Scrie salariul fără ea. Indică plata unică separat, dacă cererea întreabă de ea.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"Acest fluturaș de salariu este mai vechi de un an. Scrie cât câștigi acum.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"În această lună sunt ore suplimentare sau sporuri. Dacă de obicei câștigi mai puțin, scrie salariul obișnuit."}

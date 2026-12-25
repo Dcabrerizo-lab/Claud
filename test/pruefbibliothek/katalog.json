@@ -7808,7 +7808,7 @@
   {
    "id": "be-einmalzahlung",
    "bereich": "Bedienung",
-   "pruefung": "Fehlerart „einmalige Zahlung steckt im Monatslohn“: elf weitere Bezeichnungen (Zuwendung, Einmalbezug, Sonstige Bezüge, JSZ, Jahresleistung …), Betrag in der Folgezeile, Wort ohne lesbaren Betrag → nur unsicher; Teilmonat, Wochenlohn, Jahreswerte → unsicher mit Grund; Gegenproben 0,00, Abzug, kumuliert, SV-Tage 30, Wochenstunden",
+   "pruefung": "Fehlerart „einmalige Zahlung steckt im Monatslohn“: elf weitere Bezeichnungen (Zuwendung, Einmalbezug, Sonstige Bezüge, JSZ, Jahresleistung …), Betrag in der Folgezeile, Wort ohne lesbaren Betrag → nur unsicher; Teilmonat, Wochenlohn, Jahreswerte → unsicher mit Grund; Überstunden und Zuschläge → Betrag bleibt, unsicher mit Hinweis; Abrechnung älter als 12 Monate → unsicher; Gegenproben 0,00, Abzug, kumuliert, SV-Tage 30, Wochenstunden",
    "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7827,7 +7827,7 @@
   {
    "id": "be-pauschal",
    "bereich": "Bedienung",
-   "pruefung": "„Ein Betrag für alles“ und Papier mit einzelnen Beträgen: einmal vorab gefragt, umgestellt erst beim Übernehmen und nur, wenn ein einzelner Betrag gilt; Übersicht stimmt in jedem Weg (bleibt, einzeln, teilweise, alle weggelassen, ändern hin und zurück) mit der Akte überein",
+   "pruefung": "„Ein Betrag für alles“ und Papier mit einzelnen Beträgen: einmal vorab gefragt, umgestellt erst beim Übernehmen und nur, wenn ein einzelner Betrag gilt; verborgene alte Einzelbeträge nie als „steht jetzt im Antrag“ und beim Umstellen geleert; Übersicht stimmt in jedem Weg (bleibt, einzeln, teilweise, alle weggelassen, ändern hin und zurück) mit der Akte überein",
    "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
    "art": "automatisch",
    "risiko": "hoch",

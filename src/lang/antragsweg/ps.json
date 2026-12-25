@@ -5847,7 +5847,6 @@
 "Das ist vielleicht die Summe für ein Jahr. Gebraucht wird der Betrag für einen Monat.":"کېدای شي دا د یو کال مجموعه وي. د یوې میاشتې مبلغ ته اړتیا ده.",
 "Das ist vielleicht der Lohn für eine Woche. Gebraucht wird der Betrag für einen Monat.":"کېدای شي دا د یوې اونۍ معاش وي. د یوې میاشتې مبلغ ته اړتیا ده.",
 "Diese Abrechnung gilt vielleicht nur für einen Teil des Monats. Gebraucht wird der Betrag für einen ganzen Monat.":"کېدای شي د معاش دا پاڼه یوازې د میاشتې د یوې برخې لپاره وي. د بشپړې میاشتې مبلغ ته اړتیا ده.",
-"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein.":"ښايي په دې کې یو ځل ورکړل شوې پیسې وي ({1}). معاش پرته له هغې ولیکئ.",
 "In diesem Monat gab es eine einmalige Zahlung. Der normale Nettolohn ist niedriger.":"په دې میاشت کې یو ځل ورکړل شوې پیسې وې. عادي خالص معاش ټیټ دی.",
 "Netto wäre höher als brutto. Da stimmt etwas nicht.":"خالص به له ناخالص څخه زیات وای. یو څه سم نه دي.",
 "Auf dem Papier steht „{1}“, der Betrag dazu war nicht lesbar. Vielleicht steckt eine einmalige Zahlung darin.":"په سند کې «{1}» لیکل شوي، خو مبلغ یې د لوستلو وړ نه و. کېدای شي یو ځل ورکړل شوې پیسې پکې وي.",
@@ -5984,4 +5983,7 @@
 "{1} in der Woche":"{1} په اونۍ کې",
 "{1} am Tag":"{1} په ورځ کې",
 "{1} im Jahr":"{1} په کال کې",
-"Vom Papier übernehmen: {1}":"له سند څخه واخلئ: {1}"}
+"Vom Papier übernehmen: {1}":"له سند څخه واخلئ: {1}",
+"Darin steckt wahrscheinlich eine einmalige Zahlung ({1}). Trage den Lohn ohne sie ein. Gib die einmalige Zahlung extra an, wenn der Antrag danach fragt.":"ښايي په دې کې یو ځل ورکړل شوې پیسې وي ({1}). معاش پرته له هغې ولیکئ. که غوښتنلیک یې پوښتنه کوي، یو ځل ورکړل شوې پیسې جلا ولیکئ.",
+"Diese Abrechnung ist älter als ein Jahr. Trag ein, was du jetzt verdienst.":"د معاش دا پاڼه له یو کال څخه زړه ده. ولیکئ چې اوس څومره ګټئ.",
+"In diesem Monat sind Überstunden oder Zuschläge dabei. Verdienst du sonst weniger, trag den üblichen Lohn ein.":"په دې میاشت کې اضافه کاري یا اضافي پیسې هم دي. که معمولاً لږ ګټئ، خپل عادي معاش ولیکئ."}

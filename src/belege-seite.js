@@ -10,8 +10,9 @@
 //      derselbe Vorgang, liest(an) (Kamera oder Datei wird gelesen), wartet(an) (gelesene Werte sind noch nicht übernommen), unterlage(sache) oder null, plz (Wohnort), fertig(tun | null, Zahl) } – tun() schreibt die bestätigten Werte
 var BelegeSeite = (function () {
   'use strict';
-  /* global Belege, BriefLesen */
+  /* global Belege, BriefLesen, Rahmen */
   var B = function () { return typeof Belege !== 'undefined' ? Belege : typeof require === 'function' ? require('./belege.js') : null; }, nr = 0, bild = '', papier = null; // papier: das Feld mit Foto oder Text zum Vergleichen, bild: seine Adresse im Speicher
+  var R = function () { return typeof Rahmen !== 'undefined' ? Rahmen : require('./seitenrahmen.js'); }; // gemeinsamer Seitenrahmen (docs/SEITEN-AUFBAU.md)
   var ART = {
     ausweis: { h: 'Ausweis', t: 'Fotografiere die Rückseite des Personalausweises. Unten stehen drei Zeilen mit <<<. Beim Reisepass ist es die Seite mit dem Foto.', sache: 'ausweis', liegt: 'Der Ausweis liegt für den Antrag bereit' },
     lohn: { h: 'Lohnabrechnung', t: 'Nimm die neueste Abrechnung. Am besten aus einem Monat ohne Weihnachtsgeld oder andere einmalige Zahlungen.', sache: 'lohn', liegt: 'Alle Lohnabrechnungen, die das Amt haben will, liegen bereit', liegtT: 'Meist braucht das Amt mehrere Monate, nicht nur eine Abrechnung.' },
@@ -25,7 +26,9 @@ var BelegeSeite = (function () {
   function txt(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
   function rufname(o, i) { return txt(o.personen[i].vor) || (i ? 'Person ' + (i + 1) : 'Du'); }
   function kann(q, art) { return !!q && !!ART[art] && !!(q.foto || (q.datei && art !== 'ausweis')); } // im Browser liest die Texterkennung die Zeilen mit <<< nicht zuverlässig
-  function anfang(box, titel, unter) { box.textContent = ''; box.className = 'aw af'; var h = el('h2', '', titel); h.tabIndex = -1; box.appendChild(h); if (unter) box.appendChild(el('p', '', unter)); var b = el('div', 'aw-inhalt'); box.appendChild(b); return b; }
+  // Seitenrahmen: rechts Überschrift, eine Sache und die Knöpfe; links (falls da) das Papier zum Vergleichen, am Handy darunter
+  function anfang(box, titel, unter, papierBlatt) { box.className = 'aw af'; var f = R().bauen(box, { name: 'Dein Papier' }), h = el('h2', '', titel); f.rechts.parentNode.classList.add('beleg-rahmen'); if (papierBlatt) f.links.appendChild(papierBlatt); h.tabIndex = -1; f.rechts.appendChild(h); if (unter) f.rechts.appendChild(el('p', '', unter)); return f.rechts; }
+  function fuss(b, l) { var f = R().fuss(b, { neben: l.map(function (x) { return { text: x[1], fn: x[2] }; }) }); l.forEach(function (x, i) { f.children[i].classList.add('beleg-' + x[0]); }); }
   function oben(box) { try { box.querySelector('h2').focus({ preventScroll: true }); window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } }
 
   // Betrag und Fläche mit Einheit zeigen; gespeichert wird nur die Zahl
@@ -35,9 +38,9 @@ var BelegeSeite = (function () {
   function zeigen(box, o) { if (o.art !== 'miete' && o.personen.length > 1) wer(box, o); else aufnehmen(box, Object.assign({}, o, { person: o.art === 'miete' ? 0 : o.person || 0 })); }
   function wer(box, o) {
     var b = anfang(box, 'Wem gehört das Papier?', ART[o.art].h), r = el('div', 'aw-reihe'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', 'Wem gehört das Papier?');
-    o.personen.forEach(function (p, i) { var k = knopf('aw-chip', rufname(o, i), function () { aufnehmen(box, Object.assign({}, o, { person: i })); }); k.setAttribute('data-beleg-wer', i); r.appendChild(k); }); b.appendChild(r); selbst(box, o); oben(box);
+    o.personen.forEach(function (p, i) { var k = knopf('aw-chip', rufname(o, i), function () { aufnehmen(box, Object.assign({}, o, { person: i })); }); k.setAttribute('data-beleg-wer', i); r.appendChild(k); }); b.appendChild(r); selbst(b, o); oben(box);
   }
-  function selbst(box, o) { var u = el('div', 'aw-unten ende'); u.appendChild(knopf('aw-link beleg-zurueck', 'Lieber selbst eintippen', function () { abbrechen(); o.fertig(null, 0); })); box.appendChild(u); }
+  function selbst(b, o) { fuss(b, [['zurueck', 'Lieber selbst eintippen', function () { abbrechen(); o.fertig(null, 0); }]]); }
   function wartet(o, an) { if (o.wartet) o.wartet(an); }
   function aufnehmen(box, o, meldung) {
     verwerfen(); wartet(o, false); var a = ART[o.art], b = anfang(box, a.h, a.t), k = el('div', 'aw-karte'), m = el('p', 'aw-meldung'), q = o.quelle, meine = ++nr; m.setAttribute('role', 'status'); m.textContent = meldung || '';
@@ -56,7 +59,7 @@ var BelegeSeite = (function () {
       k.appendChild(knopf(q.foto ? 'aw-chip beleg-datei' : 'aw-weiter beleg-datei', q.nurPdf ? 'PDF auswählen' : 'Foto oder PDF auswählen', function () { if (meine === nr) { i.value = ''; i.click(); } }));
       i.addEventListener('change', function () { var f = i.files && i.files[0]; if (!f || meine !== nr) return; if (f.size > 20 * 1024 * 1024) { m.textContent = 'Die Datei ist zu groß.'; return; } lies(function (merk) { return q.datei(f, merk); }, f); });
     }
-    k.appendChild(el('p', 'aw-klein', 'Gelesen wird auf deinem Gerät. SoLo speichert das Foto nicht. Danach zeigt es dir jeden Wert einzeln, bevor er im Antrag steht.')); b.appendChild(k); b.appendChild(m); selbst(box, o); oben(box);
+    k.appendChild(el('p', 'aw-klein', 'Gelesen wird auf deinem Gerät. SoLo speichert das Foto nicht. Danach zeigt es dir jeden Wert einzeln, bevor er im Antrag steht.')); b.appendChild(k); b.appendChild(m); selbst(b, o); oben(box);
   }
   function gruende(erg) { return erg.werte.map(function (w) { return w.grund ? w.name + ': ' + w.grund : ''; }).filter(Boolean); }
   // Zwei Durchläufe der Texterkennung im Browser: erweiterungen/brief-lesen.js setzt Marken davor, dazwischen und dahinter
@@ -74,7 +77,7 @@ var BelegeSeite = (function () {
 
   // Ein Wert nach dem anderen, zum Schluss die Übersicht. liste: [{ x: Wert vom Papier, z: Ziel, alt, an: true | false | null (noch nicht gefragt) }]
   function pruefen(box, o, erg, wem, pap) {
-    var andere = wem.andere != null, ort = o.art === 'miete' && !!o.plz && erg.plz.length > 0 && erg.plz.indexOf(o.plz) < 0, sperre = andere || !!wem.fremd || ort, vage = sperre || !!wem.ohneName, ziele = o.ziele(o.art, o.person), liste = [], fertigDa = [], leer = [], info = [], liegt = false, einbetrag = null, teile = [], einzeln = null, firma = txt((erg.werte.filter(function (y) { return y.id === 'ag'; })[0] || {}).wert), firmaDa = txt(o.personen[o.person].ag), wen = o.person ? rufname(o, o.person) : '';
+    var andere = wem.andere != null, ort = o.art === 'miete' && !!o.plz && erg.plz.length > 0 && erg.plz.indexOf(o.plz) < 0, sperre = andere || !!wem.fremd || ort, vage = sperre || !!wem.ohneName, ziele = o.ziele(o.art, o.person), liste = [], fertigDa = [], leer = [], info = [], liegt = false, rechts = null, einbetrag = null, teile = [], einzeln = null, firma = txt((erg.werte.filter(function (y) { return y.id === 'ag'; })[0] || {}).wert), firmaDa = txt(o.personen[o.person].ag), wen = o.person ? rufname(o, o.person) : '';
     var hinweise = (wem.offen && !sperre && o.art !== 'miete' && o.personen.length < 2 && wem.ohneName ? ['SoLo findet deinen Namen nicht auf dem Papier. Prüfe, ob es wirklich deins ist.'] : wem.offen && !sperre && o.art !== 'miete' && o.personen.length > 1 ? ['SoLo kann nicht sicher erkennen, zu wem das Papier gehört. Achte auf den Namen.'] : []).concat(erg.hinweise);
     erg.werte.forEach(function (x) {
       var z = ziele.filter(function (y) { return y.id === x.id; })[0]; if (!z) { if (x.wert) info.push(x); return; } var alt = txt(z.lies());
@@ -86,10 +89,11 @@ var BelegeSeite = (function () {
     function teil(e) { return teile.indexOf(e.x.id) >= 0; }
     function weg(e) { return !!einbetrag && einzeln === false && teil(e); } // „ein Betrag für alles“ bleibt: Die einzelnen Beträge zählen nicht
     function seite(titel, unter, id) { wartet(o, true); // gleicher Rahmen für jede Seite: links das Papier, rechts eine Sache
-      nr++; var b = anfang(box, titel, unter), r = el('div', 'beleg-zwei'), k = el('div', 'aw-karte beleg-schritt'); if (id) k.setAttribute('data-beleg', id); if (pap) r.appendChild(pap); else r.classList.add('allein'); r.appendChild(k); b.appendChild(r); return k;
+      nr++; rechts = anfang(box, titel, unter, pap); var k = el('div', 'aw-karte beleg-schritt'); if (id) k.setAttribute('data-beleg', id); rechts.appendChild(k); return k;
     }
-    function tippe(cls, text, fn) { var meine = nr; return knopf(cls, text, function () { if (meine === nr && o.gilt()) fn(); }); }
-    function unten(zurueck) { var u = el('div', 'aw-unten ende'); if (zurueck) u.appendChild(tippe('aw-link beleg-vorher', 'Zurück', zurueck)); u.appendChild(tippe('aw-link beleg-zurueck', 'Nichts übernehmen', function () { abbrechen(); o.fertig(null, 0); })); box.appendChild(u); oben(box); }
+    function tippe(cls, text, fn) { return knopf(cls, text, nur(fn)); }
+    function nur(fn) { var meine = nr; return function () { if (meine === nr && o.gilt()) fn(); }; }
+    function unten(zurueck) { fuss(rechts, (zurueck ? [['vorher', 'Zurück', nur(zurueck)]] : []).concat([['zurueck', 'Nichts übernehmen', nur(function () { abbrechen(); o.fertig(null, 0); })]])); oben(box); }
     function passt() {
       var k = seite('Passt das Papier?', ART[o.art].h), nochmal = tippe(andere ? 'aw-chip beleg-nochmal' : 'aw-weiter beleg-nochmal', 'Anderes Papier nehmen', function () { aufnehmen(box, o); }); k.classList.add('beleg-hinweis');
       k.appendChild(el('p', 'aw-fett', andere ? 'Auf dem Papier steht ' + rufname(o, wem.andere) + ', nicht ' + (wen || txt(o.personen[0].vor) || 'du') + '.' : wem.fremd ? 'Dieses Papier gehört wahrscheinlich nicht zu ' + (wen || 'dir') + '. Prüfe Name und Geburtsdatum.' : 'Auf dem Papier steht eine andere Postleitzahl als deine. Ist das der Vertrag für deine jetzige Wohnung?'));
@@ -167,8 +171,9 @@ var BelegeSeite = (function () {
     if (art === 'ausweis') return ['vor', 'nach', 'geb', 'staat'].map(function (x) { return f(p, x); });
     if (art === 'karte') return [f(p, 'kasse')];
     if (art === 'miete') return a.wohnen && a.wohnen !== 'miete' ? [] : ['grundmiete', 'nebenkosten', 'heizkosten'].map(function (x) {
-      var z = f(a, x); z.gleich = zahl; z.umstellen = function () { a.wohnen = 'miete'; a.pauschal = 'nein'; }; z.setz = function (v) { z.umstellen(); a[x] = v; };
-      if (a.pauschal === 'ja') { z.pauschal = txt(a.pauschalmiete); z.einer = true; } return z; }); // „ein Betrag für alles“ steht schon da: einmal vorab fragen statt still umstellen
+      var z = f(a, x); z.gleich = zahl; z.umstellen = function () { if (a.pauschal === 'ja') ['grundmiete', 'nebenkosten', 'heizkosten'].forEach(function (y) { a[y] = ''; }); a.wohnen = 'miete'; a.pauschal = 'nein'; }; z.setz = function (v) { z.umstellen(); a[x] = v; };
+      if (a.pauschal === 'ja') { z.pauschal = txt(a.pauschalmiete); z.einer = true; z.lies = function () { return a.pauschal === 'ja' ? '' : a[x]; }; } // verborgene alte Einzelbeträge gelten nicht: nie als „steht jetzt im Antrag“ zeigen, beim Umstellen leeren
+      return z; }); // „ein Betrag für alles“ steht schon da: einmal vorab fragen statt still umstellen
     var nummer = function (x) { return { id: x, gleich: function (y, z) { return y.replace(/\s/g, '').toUpperCase() === z; }, lies: function () { return (((h.privat() || {}).personen || {})[p.id] || {})[x]; }, setz: function (v) { h.setzPrivat(p, x, v); } }; };
     var ag = f(p, 'ag'), ORT = ['agStr', 'agNr', 'agPlz', 'agOrt']; ag.zweite = true; ag.gleich = gleicheFirma; ag.zeilen = function () { return txt(p.ag) ? [txt(p.ag)] : []; }; ag.anschrift = function () { return ORT.some(function (x) { return txt(p[x]); }); };
     // Zweite Arbeit: Der Vordruck hat nur Platz für einen Arbeitgeber; „Hat noch eine zweite Stelle“ setzt den Rest auf die Liste „Fehlt noch“
