@@ -3,8 +3,9 @@
 // Antworten: p.but = je Kind. Platzhalter: {k} = Rufname des Kindes (sonst „dein Kind“), {d} = nach „von“, „bei“, „mit“ (sonst „deinem Kind“). Zusätze (freiwillig, grund) wie in src/fragen/unterhaltsvorschuss.js.
 var FragenBildung = (function () {
   'use strict';
-  /* global ButAntrag, Akte, FragenUnterhaltsvorschuss */
+  /* global ButAntrag, Akte, FragenUnterhaltsvorschuss, Gehoert */
   var node = typeof require === 'function', M = function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('../but-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
+  var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null; };
   var UV = typeof FragenUnterhaltsvorschuss !== 'undefined' ? FragenUnterhaltsvorschuss : node ? require('./unterhaltsvorschuss.js') : null;
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, ART = { jn: 'jn', w: 'wahl', l: 'mehr', t: 'text', da: 'datum', b: 'betrag' };
   function setze(t, k) { var n = k.p ? txt(k.p.vor) : ''; return String(t || '').replace(/\{k\}/g, n || 'dein Kind').replace(/\{d\}/g, n || 'deinem Kind').replace(/^d/, 'D'); }
@@ -35,7 +36,7 @@ var FragenBildung = (function () {
   function tagPlus(tag, tage) { return new Date(Date.parse(tag + 'T00:00:00Z') + tage * 864e5).toISOString().slice(0, 10).split('-').reverse().join('.'); }
   var fragen = {}, freiwillig = {};
   M().FRAGEN.forEach(function (q) {
-    var t = T[q.id], f = { art: ART[q.art], text: function (k) { return setze(t[0], k); }, hilfe: function (k) { return setze(t[1], k); }, lies: function (k) { return ort(k)[q.id]; }, setz: function (k, v) { var o = ort(k); o[q.id] = v; if (o.zu) delete o.zu[q.id]; } };
+    var t = T[q.id], f = { art: ART[q.art], text: function (k) { return setze(t[0], k); }, hilfe: function (k) { return setze(t[1], k); }, lies: function (k) { return ort(k)[q.id]; }, setz: function (k, v) { var o = ort(k); o[q.id] = v; GE().neu(o, q.id); } };
     if (q.wahl) f.wahl = wahl(q.id, q.wahl); if (q.art === 'da') f.zufall = function (k, z) { return tagPlus(k.tag, z.zahl(-60, 200)); };
     if (q.frei) { f.frei = true; freiwillig[q.k] = Object.assign({ seite: q.gruppe, bereich: '', id: q.id }, f); } fragen[q.id] = f;
   });
@@ -95,16 +96,18 @@ var FragenBildung = (function () {
     'hinweis:': function (r) { return HINWEIS[r]; }, 'beilage:': function (r) { return BEILAGE[r]; }, 'offen:': function (r) { return heisst(r); }, 'geheimLeer:': function (r) { return heisst(r) + ' (bleibt leer, weil euer Ort geheim ist)'; }, 'zuLang:': function (r) { return heisst(r) + ' (zu lang für das Feld)'; }, 'feld:': function (r) { return heisst(r) + ' (dieser Vordruck hat dafür kein Feld)'; }
   };
 
-  // Angaben, die zu einer anderen Antwort gehören (Anschrift zur Schule, Nummer zur Kasse): Ändert sich diese, fallen sie weg und werden neu gefragt. o.zu merkt sich, wozu eine Angabe gehört
-  function gehoertZu(o, quelle, felder) {
-    if (!o) return; var z = o.zu = o.zu || {}, q = (Array.isArray(quelle) ? quelle : [quelle]).map(txt).join('|').toLowerCase(); if (!q.replace(/\|/g, '')) return;
-    felder.forEach(function (f) { if (o[f] == null || o[f] === '') delete z[f]; else if (!z[f]) z[f] = q; else if (z[f] !== q) { delete o[f]; delete z[f]; } });
+  // „Etwas anderes oder nur anders geschrieben?“ (src/gehoert.js): eine Frage je Bezug, beide Schreibweisen stehen in der Hilfe
+  function gleichFrage(id, text, ja, nein) {
+    var bezug = function (k) { return M().bezuege(k.a).filter(function (r) { var x = k.x || {}; return r.id === id && r.person === (x.person == null ? undefined : x.person) && r.bereich === x.bereich && r.elternteil === x.elternteil; })[0]; };
+    fragen[id] = { art: 'wahl', zurueckAnders: true, text: text, wahl: [['andere', ja, 'Dann fragt SoLo die Angaben dazu neu.'], ['gleich', nein]],
+      hilfe: function (k) { var r = bezug(k), t = r ? 'Bisher: ' + (GE().bisher(r) || 'nicht mehr gespeichert') + '. Jetzt: ' + GE().txt(r.text.filter(Boolean).join(' ')) + '.' : ''; return t.length > 140 ? t.slice(0, 137) + '…' : t; },
+      lies: function () { return undefined; }, setz: function (k, v) { var r = bezug(k); if (r && v) GE().antwort(r, v === 'andere'); } };
   }
+  gleichFrage('gleich:schule', 'Ist das eine andere Einrichtung als vorher?', 'Ja, eine andere Einrichtung', 'Nein, der Name ist nur anders geschrieben');
   function lauf(a) {
-    UV.lauf(a); // Zuordnung des anderen Elternteils in Ordnung bringen: davon hängt ab, ob der Ort geheim ist
-    M().kinder(a).forEach(function (x) { var b = x.p.but; if (!b) return; gehoertZu(b, [b.einrichtung, b.einrName], ['einrAnschrift', 'klasse']); gehoertZu(b, [ARTEN.filter(function (y) { return b[y] === 'bewilligt'; }).join(), b.stelleWahl], ['bezugNr']); });
+    if (!Array.isArray(a.personen) || !a.personen.length) return; UV.lauf(a); // Zuordnung des anderen Elternteils in Ordnung bringen: davon hängt ab, ob der Ort geheim ist
+    M().bezuege(a).forEach(GE().nachfuehren);
   }
-  var ARTEN = ['sgb2', 'sgb12', 'asylblg', 'wohngeld', 'kiz'];
 
   return {
     antrag: 'bildung', name: 'Bildung und Teilhabe', kurz: 'Geld für Schulsachen, Ausflüge, Nachhilfe, Mittagessen oder den Verein deines Kindes.', modul: M, laender: null,

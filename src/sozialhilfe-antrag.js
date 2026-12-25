@@ -11,9 +11,10 @@
 //   Die beiden Vordrucke gelten nur für das genannte Sozialamt (nurStelle). Andere Stelle oder unbekannte Fassung (Fehler 'fassung') → datenblatt()
 var SozialhilfeAntrag = (function () {
   'use strict';
-  /* global Akte, WohngeldAntrag, Rules */
+  /* global Akte, WohngeldAntrag, Rules, Gehoert */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
+  var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
   var gs = function (o) { return (o && o.gs) || {}; }, hat = function (l, form) { return l.indexOf(form === 'H' ? 'H' : form === 'SR' ? 'S' : 'D') >= 0; }; // Kürzel: H, S (SR), D (Datenblatt)
   var LEISTUNG = { gsa: 'Grundsicherung im Alter und bei Erwerbsminderung', hlu: 'Hilfe zum Lebensunterhalt' };
   var WOHNART = { miete: 'zur Miete', untermiete: 'zur Untermiete', eigentum: 'im eigenen Haus oder in der eigenen Wohnung', mietfrei: 'mietfrei', wohnform: 'in einer besonderen Wohnform', heim: 'in einem Pflegeheim oder einer anderen stationären Einrichtung', ohne: 'ohne feste Wohnung' };
@@ -117,12 +118,26 @@ var SozialhilfeAntrag = (function () {
   // ---------- Stand ----------
   function frisch(stand, tag) { var s = String(stand || ''), t = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}$/.test(t) && s <= t && s.slice(0, 7) === t.slice(0, 7); }
   function bestaetige(a, tag) { (a.gs = a.gs || {}).stand = tag; }
+  // Angaben, die zur Wohnung oder zur Krankenkasse gehören (src/gehoert.js). „miete“ steht für die Beträge der Akte (a.grundmiete …): Nach einem Umzug bleiben sie stehen, aber der Stand fällt weg, damit alles noch einmal gezeigt und bestätigt wird
+  var MIETE = ['personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'sonstigeKosten', 'sonstigerBetrag', 'pauschalmiete'];
+  function bezuege(a) {
+    var i = (a.personen || [])[0] || {}, o = a.gs, teile = [i.str, i.nr, i.plz, i.ort].map(txt), voll0 = teile.every(Boolean), leer = !teile.some(Boolean), wo = teile[0] + ' ' + teile[1] + ', ' + teile[2] + ' ' + teile[3], l = [], mietDa = function () { return MIETE.some(function (k) { return !!txt(a[k]); }); };
+    if (o && (voll0 || leer)) l.push({ id: 'gleich:wohnung', seite: 'gsWohnung', o: o, fest: [], text: [voll0 ? wo : ''], leeren: true, felder: ['flaeche', 'einzug', 'baujahr', 'heizart', 'heizungAn', 'heizmittel', 'abfall', 'enthalten', 'miete'],
+      da: function (f) { return f === 'miete' ? mietDa() : !(o[f] == null || o[f] === ''); }, weg: function (f) { if (f !== 'miete') delete o[f]; }, danach: function () { delete o.stand; } });
+    (a.personen || []).forEach(function (p, n) { if (p.gs) l.push({ id: 'gleich:kasse', seite: 'kasse', person: n, o: p.gs, fest: [p.gs.kvArt], text: [p.kasse], felder: ['kvBeitrag'] }); }); return l;
+  }
+  // Kopie ohne Angaben, bei denen offen ist, ob sie noch dazugehören
+  function ohneOffene(a) {
+    if (!bezuege(a).some(function (r) { return GE().wartet(r).length || GE().gewechselt(r).length; })) return a; var b = JSON.parse(JSON.stringify(a));
+    bezuege(b).forEach(function (r) { GE().wartet(r).concat(GE().gewechselt(r)).forEach(function (f) { if (f === 'miete') MIETE.forEach(function (k) { delete b[k]; }); else delete r.o[f]; }); }); return b;
+  }
   // Kopie ohne alles Wechselnde, solange der Stand nicht aus diesem Kalendermonat ist: Was nicht da ist, kann nirgends eingetragen werden
   function aktuell(a, tag) {
+    a = ohneOffene(a);
     // Offene Nachfrage svPruefen: „keine Beiträge“ gilt noch nicht als beantwortet
     if (frisch(gs(a).stand, tag)) { if (!(a.personen || []).some(svFraglich)) return a; var o = JSON.parse(JSON.stringify(a)); o.personen.forEach(function (p) { if (svFraglich(p)) delete p.gs.abzug.sv; }); return o; }
     var b = JSON.parse(JSON.stringify(a)), nur = function (o, l) { var x = {}; l.forEach(function (k) { if (o && o[k] !== undefined) x[k] = o[k]; }); return x; };
-    b.gs = nur(b.gs, ['leistung', 'wohnart', 'flaeche', 'baujahr', 'einzug', 'heizart']); ['personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'sonstigeKosten', 'sonstigerBetrag', 'pauschalmiete'].forEach(function (k) { delete b[k]; });
+    b.gs = nur(b.gs, ['leistung', 'wohnart', 'flaeche', 'baujahr', 'einzug', 'heizart']); MIETE.forEach(function (k) { delete b[k]; });
     (b.personen || []).forEach(function (p) { p.gs = nur(p.gs, ['mit', 'verhaeltnis']); delete p.arbeit; if (p.jn) { delete p.jn.selbstJetzt; delete p.jn.alleinerziehend; } }); return b;
   }
   function ohneWohnung(a) { return gs(a).wohnart === 'ohne' || jn((((a.personen || [])[0] || {}).jn || {}).keinWohnsitz) === 'ja'; }
@@ -201,6 +216,7 @@ var SozialhilfeAntrag = (function () {
       ABZUG.forEach(function (q) { if (!ok(posten(gs(x.p).abzug, q[0]))) dazu('abzug:' + q[0], 'gsAbzug', x.i); });
       if (svFraglich(x.p)) dazu('svPruefen', 'gsAbzug', x.i);
     };
+    bezuege(a).forEach(function (r) { if (GE().wartet(r).length) dazu(r.id, r.seite, r.person); }); // Umzug oder nur anders geschrieben?
     if (!LEISTUNG[g.leistung]) dazu('leistung', 'gsArt');
     if (!frisch(g.stand, tag)) dazu('stand', 'gsArt', null, g.stand ? 'veraltet' : ''); if (!ohneWohnung(a)) stamm({ p: ich, i: 0 }, ['str', 'nr', 'plz', 'ort']);
     // Datenblatt: auch weitere Personen, für die beantragt wird, mit Lebenslage, Krankenkasse und Vermögen (H, SR: Ergänzungsbogen bzw. Zusatzblatt)
@@ -499,6 +515,6 @@ var SozialhilfeAntrag = (function () {
       if (/^u\d$/.test(k)) dazu(k); if (/^k\d_/.test(k)) dazu(k.slice(0, 3)); if (/_b$/.test(k)) dazu(k.slice(0, -1)); if (/_taetigkeit$/.test(k)) dazu(k.replace('taetigkeit', 'taetig_'));
     }); return weg;
   }
-  return { TAGSUEBER: TAGSUEBER, svFraglich: svFraglich, mitBeitrag: mitBeitrag, stelle: stelle, STELLE_TEXT: STELLE_TEXT, altErreicht: altErreicht, frisch: frisch, bestaetige: bestaetige, fuellen: fuellen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GELD: GELD, ABZUG: ABZUG, VERM: VERM, ENTHALTEN: ENTHALTEN, WOHNART: WOHNART, HEIZART: HEIZART, KV: KV, EX: EX, spalten: spalten, weitere: weitere, kosten: kosten, hat: hat, gilt: gilt, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { TAGSUEBER: TAGSUEBER, bezuege: bezuege, svFraglich: svFraglich, mitBeitrag: mitBeitrag, stelle: stelle, STELLE_TEXT: STELLE_TEXT, altErreicht: altErreicht, frisch: frisch, bestaetige: bestaetige, fuellen: fuellen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GELD: GELD, ABZUG: ABZUG, VERM: VERM, ENTHALTEN: ENTHALTEN, WOHNART: WOHNART, HEIZART: HEIZART, KV: KV, EX: EX, spalten: spalten, weitere: weitere, kosten: kosten, hat: hat, gilt: gilt, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SozialhilfeAntrag;

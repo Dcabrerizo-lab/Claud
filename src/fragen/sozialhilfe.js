@@ -6,14 +6,15 @@
 // form: k.form oder k.x.form, wenn der Bildschirm sie mitgibt; sonst wird beim Vermögen nach Anzahl und Betrag gefragt (reicht für jede Fassung).
 var FragenSozialhilfe = (function () {
   'use strict';
-  /* global SozialhilfeAntrag, Akte */
+  /* global SozialhilfeAntrag, Akte, Gehoert */
   var node = typeof require === 'function', M = function () { return typeof SozialhilfeAntrag !== 'undefined' ? SozialhilfeAntrag : node ? require('../sozialhilfe-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
+  var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, leer = function (v) { return v == null || v === '' || (Array.isArray(v) && !v.length); };
   function form(k) { return k.form != null ? k.form : (k.x || {}).form; } // undefined = nicht bekannt
   function name(p) { return txt((p || {}).vor) || 'diese Person'; }
   function satz(t) { return function (k) { return (k.i ? t[1] : t[0]).replace(/\{n\}/g, name(k.p)); }; }
   function gs(o) { return (o.gs = o.gs || {}); }
-  function setzWert(o, id, v) { if (o.zu) delete o.zu[id]; if (leer(v)) delete o[id]; else o[id] = v; }
+  function setzWert(o, id, v) { GE().neu(o, id); if (leer(v)) delete o[id]; else o[id] = v; }
   function tagPlus(tag, tage) { return new Date(Date.parse(tag + 'T00:00:00Z') + tage * 864e5).toISOString().slice(0, 10).split('-').reverse().join('.'); }
   function person(id, art, t, mehr) { return Object.assign({ art: art, text: satz(t), lies: function (k) { return ((k.p || {}).gs || {})[id]; }, setz: function (k, v) { setzWert(gs(k.p), id, v); } }, mehr); }
   function haus(id, art, text, mehr) { return Object.assign({ art: art, text: text, lies: function (k) { return (k.a.gs || {})[id]; }, setz: function (k, v) { setzWert(gs(k.a), id, v); } }, mehr); }
@@ -264,16 +265,15 @@ var FragenSozialhilfe = (function () {
     'enthalten:': function (r) { return suche(M().ENTHALTEN, r) + ': Der Betrag passt nicht in das Feld. Trage ihn selbst ein.'; }, 'zuLang:': function (r) { return heisst(r) + ' (zu lang für das Feld)'; }, 'feld:': function (r) { return heisst(r) + ' (dieser Vordruck hat dafür kein Feld)'; }
   };
 
-  // Angaben, die zu einer anderen Antwort gehören (Anschrift zur Schule, Nummer zur Kasse): Ändert sich diese, fallen sie weg und werden neu gefragt. o.zu merkt sich, wozu eine Angabe gehört
-  function gehoertZu(o, quelle, felder) {
-    if (!o) return; var z = o.zu = o.zu || {}, q = (Array.isArray(quelle) ? quelle : [quelle]).map(txt).join('|').toLowerCase(); if (!q.replace(/\|/g, '')) return;
-    felder.forEach(function (f) { if (o[f] == null || o[f] === '') delete z[f]; else if (!z[f]) z[f] = q; else if (z[f] !== q) { delete o[f]; delete z[f]; } });
+  // „Etwas anderes oder nur anders geschrieben?“ (src/gehoert.js): eine Frage je Bezug, beide Schreibweisen stehen in der Hilfe
+  function gleichFrage(id, text, ja, nein) {
+    var bezug = function (k) { return M().bezuege(k.a).filter(function (r) { var x = k.x || {}; return r.id === id && r.person === (x.person == null ? undefined : x.person) && r.bereich === x.bereich && r.elternteil === x.elternteil; })[0]; };
+    fragen[id] = { art: 'wahl', zurueckAnders: true, text: text, wahl: [['andere', ja, 'Dann fragt SoLo die Angaben dazu neu.'], ['gleich', nein]],
+      hilfe: function (k) { var r = bezug(k), t = r ? 'Bisher: ' + (GE().bisher(r) || 'nicht mehr gespeichert') + '. Jetzt: ' + GE().txt(r.text.filter(Boolean).join(' ')) + '.' : ''; return t.length > 140 ? t.slice(0, 137) + '…' : t; },
+      lies: function () { return undefined; }, setz: function (k, v) { var r = bezug(k); if (r && v) GE().antwort(r, v === 'andere'); } };
   }
-  // Umzug, Wechsel der Krankenkasse: Angaben zur alten Wohnung oder Kasse nicht weiterverwenden
-  function lauf(a) {
-    var ich = (a.personen || [])[0] || {}; if (a.gs && txt(ich.str) && txt(ich.nr) && txt(ich.plz) && txt(ich.ort)) gehoertZu(a.gs, [ich.str, ich.nr, ich.plz, ich.ort], ['flaeche', 'einzug', 'baujahr', 'heizart', 'heizungAn', 'heizmittel', 'abfall', 'enthalten']);
-    (a.personen || []).forEach(function (p) { if (p.gs) gehoertZu(p.gs, [p.kasse, p.gs.kvArt], ['kvBeitrag']); });
-  }
+  gleichFrage('gleich:wohnung', 'Hat sich deine Wohnung geändert?', 'Ja, das ist eine andere Wohnung', 'Nein, die Anschrift ist nur anders geschrieben'); gleichFrage('gleich:kasse', 'Ist das eine andere Krankenkasse als vorher?', 'Ja, eine andere Krankenkasse', 'Nein, der Name ist nur anders geschrieben');
+  function lauf(a) { if (Array.isArray(a.personen) && a.personen.length) M().bezuege(a).forEach(GE().nachfuehren); }
 
   return {
     antrag: 'sozialhilfe', name: 'Grundsicherung im Alter und Sozialhilfe', kurz: 'Geld zum Leben vom Sozialamt, wenn Rente oder Einkommen nicht reichen und du nicht arbeiten kannst.', modul: M, laender: null,

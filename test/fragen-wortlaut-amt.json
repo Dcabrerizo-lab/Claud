@@ -135,7 +135,9 @@
   "alle:versicherung": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 840 bis 844; SR 6","sinn":"Sammelfrage; Bedeutung je Zeile wie bei der Einzelfrage","geprueft":"2026-12-25","summe":"98d9bad023"},
   "alle:konten": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 902 bis 909","sinn":"Sammelfrage; Bedeutung je Zeile wie bei der Einzelfrage","geprueft":"2026-12-25","summe":"25c39ce95d"},
   "alle:besitz": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 910 bis 920","sinn":"Sammelfrage; Bedeutung je Zeile wie bei der Einzelfrage","geprueft":"2026-12-25","summe":"cf4093e5ca"},
-  "alle:miete": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 313 bis 315; SR 4.1.1, 4.2","sinn":"Sammelfrage; Bedeutung je Zeile wie bei der Einzelfrage","geprueft":"2026-12-25","summe":"dd25d1b50f"}
+  "alle:miete": {"vordruck":"H = Region Hannover 09-2026, SR = Straubing-Bogen 03-2020","zeile":"H 313 bis 315; SR 4.1.1, 4.2","sinn":"Sammelfrage; Bedeutung je Zeile wie bei der Einzelfrage","geprueft":"2026-12-25","summe":"dd25d1b50f"},
+  "gleich:wohnung": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"8863aeb8db"},
+  "gleich:kasse": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"dcc7ccfcba"}
  },
  "unterhaltsvorschuss": {
   "eigen": {"vordruck":"SoLo","zeile":"SoLo, wer den Antrag stellen darf","sinn":"leiblicher oder rechtlicher Elternteil des Kindes","geprueft":"2026-12-25","summe":"16b79ceda8"},
@@ -192,7 +194,15 @@
   "elternteil": {"vordruck":"SoLo","zeile":"SoLo, Zuordnung zu Punkt 3 und 6","sinn":"welche Kinder denselben anderen Elternteil haben","geprueft":"2026-12-25","summe":"796483645d"},
   "geschwister": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"6","sinn":"bei wem ein weiteres gemeinsames Kind lebt","geprueft":"2026-12-25","summe":"19fc286102"},
   "gemeinsame": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"6","sinn":"weitere gemeinsame Kinder mit dem anderen Elternteil","geprueft":"2026-12-25","summe":"a952727d61"},
-  "weitere": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"3.7","sinn":"Kinder des anderen Elternteils mit jemand anderem, soweit bekannt","geprueft":"2026-12-25","summe":"4e6dd3055a"}
+  "weitere": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"3.7","sinn":"Kinder des anderen Elternteils mit jemand anderem, soweit bekannt","geprueft":"2026-12-25","summe":"4e6dd3055a"},
+  "gleich:betreuung": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"924184b8fa"},
+  "gleich:firma": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"bfaec45afc"},
+  "gleich:jobcenter": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"6ffb69d9c3"},
+  "gleich:amt": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"3b11941ca5"},
+  "gleich:jugendamt": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"49a47c4c4b"},
+  "gleich:kasse": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"72c58cd8c8"},
+  "gleich:vertretung": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"42f3255e5f"},
+  "gleich:titelPerson": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"a037e095db"}
  },
  "bildung": {
   "folge": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Heilbronn Seite 1","sinn":"erster Antrag oder Folgeantrag","geprueft":"2026-12-25","summe":"e27c529190"},
@@ -213,6 +223,7 @@
   "teilhabeTurnus": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Freising","sinn":"Zeitraum, für den die Kosten gelten","geprueft":"2026-12-25","summe":"abd0e7d36f"},
   "status": {"vordruck":"SoLo","zeile":"SoLo, Auswahl der Kinder","sinn":"je Kind ein Antrag","geprueft":"2026-12-25","summe":"7674ffcbe7"},
   "stelleWahl": {"vordruck":"SoLo","zeile":"SoLo, Wahl der Stelle","sinn":"bei welcher Stelle der Antrag gestellt wird","geprueft":"2026-12-25","summe":"74bcda395b"},
-  "geheim": {"vordruck":"SoLo","zeile":"SoLo, aus dem Unterhaltsvorschuss 1.4","sinn":"Ort muss geheim bleiben, dann keine Ortsangaben","geprueft":"2026-12-25","summe":"ff53cfb61e"}
+  "geheim": {"vordruck":"SoLo","zeile":"SoLo, aus dem Unterhaltsvorschuss 1.4","sinn":"Ort muss geheim bleiben, dann keine Ortsangaben","geprueft":"2026-12-25","summe":"ff53cfb61e"},
+  "gleich:schule": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"001689b8a9"}
  }
 }

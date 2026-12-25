@@ -7,9 +7,10 @@
 // Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, nie Unterschrift, ihr Datum oder Einwilligung; „… ist beigefügt“ kreuzt SoLo nie an (weiß es nicht).
 var ButAntrag = (function () {
   'use strict';
-  /* global Akte, AntragBogen */
+  /* global Akte, AntragBogen, Gehoert */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var B = typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null, txt = B.txt, STATUS = ['beantragen', 'nein'];
+  var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
   var GRUPPEN = { butKind: 'Kind', butBezug: 'Leistung, die das Kind bezieht', butSchule: 'Schule oder Kita', butLeistungen: 'Beantragte Leistungen', butAusflug: 'Ausflug und Klassenfahrt', butWeg: 'Schulweg', butLernen: 'Lernförderung', butMittag: 'Mittagessen', butTeilhabe: 'Sport, Musik und Freizeit', butKonto: 'Konto' };
   var hat = function (v) { return function (c) { return Array.isArray(c.b.leistungen) && c.b.leistungen.indexOf(v) >= 0; }; }, ist = function (id, v) { return function (c) { return c.b[id] === v; }; };
   var und = function (x, y) { return function (c) { return x(c) && y(c); }; }, schule = ist('einrichtung', 'schule'), f = { frei: true };
@@ -60,7 +61,9 @@ var ButAntrag = (function () {
   // tag mitgegeben: veraltete Angaben fallen weg; nur ob beantragt wird, bleibt
   function bestaetige(a, tag) { (a.but = a.but || {}).stand = tag; }
   function ohneWohnung(ich) { return (ich.jn || {}).keinWohnsitz === 'ja'; }
-  function kontext(a, i, tag) { var p = a.personen[i], alt = tag !== undefined && !B.frisch((a.but || {}).stand, tag), v = alt ? B.nur(p.but, ['status']) : Object.assign({}, p.but); if (!txt(v.bezugNr) && txt(a.bgNr) && stelle(v).join() === 'jobcenter') v.bezugNr = a.bgNr; return { a: a, alt: alt, p: p, b: v, ich: a.personen[0] || {} }; }
+  // Angaben, die zu einer anderen gehören (src/gehoert.js). Rein lesend
+  function bezuege(a) { return kinder(a).filter(function (x) { return !!x.p.but; }).reduce(function (l, x) { var v = x.p.but; return l.concat({ id: 'gleich:schule', seite: 'butSchule', person: x.i, o: v, fest: [v.einrichtung], text: [v.einrName], felder: ['einrAnschrift', 'klasse'] }, { id: '', seite: 'butBezug', person: x.i, o: v, fest: [bezug(v, 'bewilligt').join(), v.stelleWahl], text: [], felder: ['bezugNr'] }); }, []); }
+  function kontext(a, i, tag) { var p = a.personen[i], alt = tag !== undefined && !B.frisch((a.but || {}).stand, tag), v = alt ? B.nur(p.but, ['status']) : Object.assign({}, p.but), wartet = []; bezuege(a).forEach(function (r) { if (r.person !== i) return; var w = GE().wartet(r); w.concat(GE().gewechselt(r)).forEach(function (f) { delete v[f]; }); wartet = wartet.concat(w); }); if (!txt(v.bezugNr) && txt(a.bgNr) && stelle(v).join() === 'jobcenter') v.bezugNr = a.bgNr; return { a: a, alt: alt, wartet: wartet, p: p, b: v, ich: a.personen[0] || {} }; }
 
   // Ort geheim (Antwort beim Unterhaltsvorschuss, gilt für den ganzen Haushalt): auch hier nichts, was die Gegend verrät
   function geheim(a) { return kinder(a).some(function (x) { return (x.p.uvg || {}).geheim === 'ja'; }); }
@@ -80,7 +83,8 @@ var ButAntrag = (function () {
     mit(a, 'beantragen').forEach(function (x) {
       var c = kontext(a, x.i), v = c.b, l = B.wert(FRAGEN.filter(function (q) { return q.id === 'leistungen'; })[0], v.leistungen, tag), alt = K.alter(x.p.geb, tag);
       ['vor', 'nach', 'geb'].forEach(function (k) { if (k === 'geb' ? !K.datumLage(x.p.geb, 'vor', tag) : !txt(x.p[k])) dazu(k, 'person', x.i); });
-      B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'fehlt' && !(geheim(a) && ORT.test(z.f.id))) dazu(z.f.id, z.f.gruppe, x.i); });
+      B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'fehlt' && c.wartet.indexOf(z.f.id) < 0 && !(geheim(a) && ORT.test(z.f.id))) dazu(z.f.id, z.f.gruppe, x.i); });
+      bezuege(a).forEach(function (r) { if (r.id && r.person === x.i && GE().wartet(r).length) dazu(r.id, r.seite, x.i); }); // nur anders geschrieben oder etwas anderes?
       if (stelle(v).length > 1) dazu('stelleWahl', 'butBezug', x.i); // zwei verschiedene Stellen: Die Person wählt
       if (ohneAlles(x.p, tag)) { aus = aus.filter(function (y) { return !(y.id === 'leistungen' && y.person === x.i); }); dazu('status', 'butKind', x.i, true); dazu('einrichtung', 'butSchule', x.i, true); return; } // „nein“ wählen oder die Einrichtung ändern
       if (v.einrichtung === 'keine' && l.some(function (y) { return /^(ausflug|fahrt|mittag)$/.test(y); })) dazu('einrichtung', 'butSchule', x.i, true); // gibt es nur über Schule, Kita, Hort oder Tagespflege
@@ -161,6 +165,6 @@ var ButAntrag = (function () {
     l_mittag: 'gemeinschaftliches Mittagessen', mittag_schule: 'eine allgemein- oder berufsbildenden Schule', mittag_kita: 'eine Kindertageseinrichtung', l_lernen: 'Lernförderung Nachhilfe', l_ausflug: 'eintägige Ausflüge', l_fahrt: 'mehrtägige Klassenfahrten', fahrt_schule: 'eine allgemein- oder berufsbildende Schule', fahrt_kita: 'eine Kindertageseinrichtung_1',
     l_teilhabe: 'Teilhabe am sozialen und kulturellen Leben', t_verein: 'Aktivitäten in den Bereichen Sport Spiel Kultur und Geselligkeit zum Beispiel Mitgliedsbeiträge', t_unterricht: 'Unterricht in künstlerischen Fächern zum Beispiel Musikunterricht', t_kultur: 'vergleichbare angeleitete Aktivitäten der kulturellen Bildung zum Beispiel Museumsbesuche',
     t_freizeit: 'Teilnahme an Freizeiten Bitte zunächst einen Antrag bei der wirtschaftlichen Jugendhilfe Land-' } }];
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, STATUS: STATUS, STELLENTEXT: STELLENTEXT, HINWEISE: HINWEISE, ORT: ORT, stelle: stelle, stellen: stellen, bestaetige: bestaetige, kinder: kinder, auswahl: auswahl, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, STATUS: STATUS, STELLENTEXT: STELLENTEXT, HINWEISE: HINWEISE, ORT: ORT, stelle: stelle, stellen: stellen, bezuege: bezuege, bestaetige: bestaetige, kinder: kinder, auswahl: auswahl, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ButAntrag;
