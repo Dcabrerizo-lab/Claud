@@ -1111,6 +1111,71 @@
   .afh-wert .sc-kopiert { flex-basis: 100%; }
   .afh-passt { font-weight: 600; }
   .afh-quelle a { overflow-wrap: anywhere; }
+  /* Antrag ausfüllen lassen (src/antragsweg.js, src/antragsweg-app.js): Blatt wie die Ausfüllhilfe, ein Thema je Seite */
+  #aw { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 760px; margin-inline: auto; }
+  #aw[hidden] { display: none; }
+  .aw { display: flex; flex-direction: column; gap: 16px; min-width: 0; overflow-wrap: anywhere; }
+  .aw h2, .aw h3, .aw p, .aw-nurde, .aw-ende { margin: 0; }
+  .aw h2 { outline: none; } .aw h3 { font-size: var(--fs-l); }
+  .aw ul { margin: 0; padding-inline-start: 20px; }
+  .aw [hidden] { display: none !important; }
+  .aw-kopf { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+  .aw-link, .aw-zurueck { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; min-height: 48px; padding: 0 4px; cursor: pointer; text-align: start; }
+  /* Auswahl der Anträge (Startkachel „Antrag ausfüllen“) */
+  .aw ul.aw-antraege { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17em), 1fr)); }
+  .aw .aw-antraege > li { display: flex; min-width: 0; margin: 0; }
+  .aw-antrag { flex: 1; min-width: 0; min-height: 64px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 16px; text-align: start; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: var(--r-item, 18px); cursor: pointer; overflow-wrap: anywhere; }
+  .aw-balken { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .aw-balken span { display: block; height: 8px; background: var(--accent); }
+  .aw-klein { font-size: var(--fs-s); color: var(--muted); }
+  .aw-inhalt { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .aw-karte, .aw-wer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card, 24px); padding: 16px; margin: 0; min-width: 0; box-shadow: var(--shadow-s); }
+  .aw-karte { display: flex; flex-wrap: wrap; gap: 12px; }
+  .aw-karte > * { flex: 1 1 100%; min-width: 0; }
+  .aw-karte > .kurz { flex: 0 1 9em; }
+  .aw-feld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .aw-feld label { font-weight: 600; }
+  .aw-feld input { box-sizing: border-box; width: 100%; min-height: 52px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 0 14px; background: var(--surface); color: var(--ink); font: inherit; }
+  .aw-euro { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .aw-euro input { max-width: 9em; }
+  .aw-euro span { color: var(--muted); }
+  .aw-wahl { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .aw .aw-wahl legend, .aw .aw-wer legend { border: 0; margin: 0; }
+  .aw-wahl legend { font-weight: 600; padding: 0 0 8px; }
+  .aw-wer legend { float: left; width: 100%; font-weight: 600; padding: 0 0 6px; }
+  .aw-wer .aw-klein { clear: both; padding-bottom: 6px; }
+  .aw-wer .aw-reihe { clear: both; }
+  .aw-reihe { display: flex; flex-wrap: wrap; gap: 8px; }
+  .aw-chip, .aw-plus { box-sizing: border-box; min-height: 48px; max-width: 100%; border-radius: 24px; padding: 8px 18px; border: 2px solid var(--field); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-align: start; }
+  a.aw-chip { display: inline-flex; align-items: center; text-decoration: none; }
+  .aw-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .aw-chip[aria-pressed="true"]::before { content: "✓ "; }
+  .aw-plus { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+  .aw .fehlt input, .aw-wahl.fehlt .aw-chip, .aw-wer.fehlt .aw-chip { border-color: var(--bad); }
+  .aw-meldung:not(:empty) { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; font-weight: 600; }
+  .aw-dateien { background: var(--accent-soft); border-color: var(--accent); }
+  .aw-meldung { scroll-margin-bottom: 110px; }
+  .aw-unten { position: sticky; bottom: 0; z-index: 4; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 10px; }
+  .aw-unten.ende { position: static; border: 0; padding: 0; }
+  .aw-weiter { flex: 1 1 12em; min-height: 56px; border: 0; border-radius: 28px; padding: 8px 18px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; }
+  .aw-mehr summary, .aw-form summary, .aw-privat summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+  details.aw-mehr, details.aw-privat { display: block; } /* Abstand über Ränder: neue Browser legen den Inhalt von details in einen eigenen Kasten, gap wirkt dort nicht */
+  .aw-mehr > * + *, .aw-privat > * + * { margin-top: 14px; }
+  .aw .aw-privat > h3 { margin-top: 24px; }
+  .aw-form { border-top: 1px solid var(--line); }
+  .aw-offen { background: var(--warn-bg); }
+  .aw-privat:not([open]) { padding: 4px 16px; }
+  .aw-falsch:not(:empty) { color: var(--bad); font-weight: 600; }
+  .aw .aw-holen { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .aw-holen li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 8px 0; }
+  .aw-holen li:first-child { border-top: 0; }
+  .aw-holen-t { display: grid; }
+  .aw-holen .da .aw-klein { color: var(--accent); font-weight: 600; }
+  .aw-ende { display: grid; gap: 4px; justify-items: start; } .aw-ende .linkbtn { min-height: 48px; }
+  .aw-stand { color: var(--muted); } .aw-stand.aw-nicht { color: var(--bad); font-weight: 600; }
+  .aw-check { background: var(--hint-bg); border-color: var(--hint-rand); color: var(--ink); } .aw-check.fehlt { border: 2px solid var(--bad); }
+  @media (max-height: 480px) { .aw-unten { position: static; } } /* Querformat, große Schrift: der Knopf verdeckt nichts */
+/*AFSTIL*/
   .ant-zeile:first-child { border-top: 0; padding-top: 0; }
   .ant-zeile h4 { margin: 0; font-size: var(--fs-m); hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
   .ant-zeile p { margin: 0; }
@@ -2922,9 +2987,10 @@
         <li><strong>Foto des Formulars (nur App):</strong> Die Texterkennung läuft auf deinem Gerät. Das Foto wird nicht gesendet und nach dem Lesen gelöscht.</li>
         <li><strong>Löschen:</strong> „Angaben löschen“ (oben im Leistungs-Check, ebenso in den Einstellungen unter „Sicherheit und Daten“) löscht den geöffneten Vorgang; „Alles auf diesem Gerät löschen“ (Einstellungen → Sicherheit und Daten) löscht alle Vorgänge und die PIN. Beim Deinstallieren der App werden alle Daten gelöscht.</li>
         <li><strong>Antragsmappe:</strong> Wenn du die Mappe teilst oder kopierst, entscheidest du, wohin sie geht. Die App sendet sie nirgendwohin.</li>
+        <li><strong>Leere Formulare vom Amt (nur App):</strong> Erst wenn du auf „Antrag erstellen“ tippst, holt die App das leere Formular von der Internetseite der Behörde. Von deinen Angaben wird dabei nichts gesendet; die Behörde sieht die Internetadresse (IP-Adresse) deines Geräts. Das leere Formular bleibt auf deinem Gerät, bis du „Alles auf diesem Gerät löschen“ wählst.</li>
         <li><strong>Rückmeldung per E-Mail:</strong> Der Knopf unter den Ergebnissen öffnet nur einen Entwurf in deinem E-Mail-Programm, mit App-Version und Einstufungen, ohne deine Angaben aus dem Formular. Gesendet wird erst, wenn du selbst auf Senden tippst. Ich nutze die Nachricht nur zur Prüfung der Berechnung und lösche sie spätestens nach 12 Monaten.</li>
       </ul>
-      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät.<span id="legalClaudeSatz"> Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</span></p>
+      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr, „Antrag ausfüllen lassen“ das Programm pdf-lib und bei besonderen Buchstaben fontkit und eine Schrift von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät.<span id="legalClaudeSatz"> Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</span></p>
       <p class="small" id="legalClaude"><strong>Auswertung mit Claude (nur Web-Version innerhalb von Claude):</strong> Wird die Web-Version als Seite in Claude (claude.ai, Anthropic PBC, USA) geöffnet, gibt es zusätzlich die Möglichkeit, ein Foto mit Claude auswerten zu lassen. Das Foto wird nur gesendet, wenn du das Häkchen zur Einwilligung setzt und auf „Mit Claude auswerten“ tippst (Art. 6 Abs. 1 Buchst. a und Art. 9 Abs. 2 Buchst. a DSGVO, weil Unterlagen Gesundheitsdaten enthalten können). Es wird dann an Anthropic in die USA übermittelt und dort nach den Datenschutzbestimmungen von Anthropic verarbeitet. Die Einwilligung ist freiwillig und gilt nur für dieses eine Foto. In der App für Android und iOS gibt es diese Funktion nicht.</p>
       <h3>Lizenzen</h3>
       <p id="rechteHinweis">© 2026 David Cabrerizo y Polo. Alle Rechte vorbehalten.</p>

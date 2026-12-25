@@ -55,6 +55,7 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 
 ## Technik (gebaut 25.12.2026: alle sechs Fassungen)
 - `src/wohngeld-antrag.js`: Fragen, `fehlende()`, `eintraege()`, `vonHand()`, `fuellen()` mit pdf.js (verschlüsselte, aber zum Ausfüllen freigegebene Dateien). `src/wohngeld-felder.js` erzeugt `tools/wohngeld-felder.js`.
+- Stand: `a.wg.stand` (`bestaetige()`) gilt nur im Kalendermonat; danach trägt SoLo nur ein, was in `FEST` steht, und die Stammdaten.
 - Test am Original: `WG_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-wohngeld-antrag.js`.
 - Fallen: A2 nennt den Familienstand von Person 1 und 4 gleich (bleibt leer). A1 nennt „männlich“ bei Person 2 `Auswahl1`. Fragen 18 und 19: Feldnamen passen nicht zur Beschriftung (nicht genutzt). Dresden druckt die Anschrift der Behörde vor.
 - Bayern und Sachsen-Anhalt: eigene Fragenlisten (`HAUS_BY`, `HAUS_ST`), weil manche Fragen etwas anderes meinen (Bayern 11, 14, 15, 17, 23, 29; Sachsen-Anhalt 18: 3 Jahre statt 12 Monate). Sachsen-Anhalt: In der Tabelle zu Frage 6 passen Feldname und Spalte nicht zusammen.
@@ -98,6 +99,7 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 # Pflegegrad beantragen (Stand 25.12.2026)
 Kein Einheitsformular, ein formloser Antrag genügt. `src/pflegegrad-antrag.js`: Schreiben an die Pflegekasse (`brief()`), Datenblatt für das Formular, das die Kasse danach schickt (`datenblatt()`). Test `test/test-pflegegrad-antrag.js`.
 Quellen, gelesen am 25.12.2026: § 33 Abs. 1 SGB XI https://www.gesetze-im-internet.de/sgb_11/__33.html · § 18a Abs. 5 und 6 https://www.gesetze-im-internet.de/sgb_11/__18a.html · § 18c Abs. 2 https://www.gesetze-im-internet.de/sgb_11/__18c.html
+Wer für Kinder und Jugendliche den Antrag stellt (Abruf 23. und 24.12.2026): § 1688 Abs. 1 und 3 BGB https://www.gesetze-im-internet.de/bgb/__1688.html · § 36 SGB I https://www.gesetze-im-internet.de/sgb_1/__36.html. Für die Feststellung einer Behinderung ist die Übertragbarkeit nicht geklärt (Rechtsprüfung offen): dort „Jemand anderes“ ohne Eintrag.
 
 # Feststellung einer Behinderung, Schwerbehindertenausweis (Stand 25.12.2026)
 Kein Bundesmuster. `src/ausweis-antrag.js`, Test am Original: `SB_PDF=<Ordner mit by.pdf, be.pdf, bb.pdf, he.pdf, ni.pdf> node test/test-ausweis-antrag.js`.

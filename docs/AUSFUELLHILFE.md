@@ -80,7 +80,7 @@ Offen: (1) Ob nach zwölf Monaten Grundsicherung im Alter rechtlich ein neuer An
 
 ## PDF direkt ausfüllen und Haushaltsakte
 
-Stand 25.12.2026. David (25.12.2026): Die Automatisierung kommt vor den Pilot. Baustein ist übernommen, **die Oberfläche fehlt noch**, deshalb in keinem Paket.
+Stand 25.12.2026. David (25.12.2026): Die Automatisierung kommt vor den Pilot. Seit 25.12.2026 in SoLo Start eingebaut (`UMFAENGE.start.antragsweg`), nicht in Voll und Pflege.
 
 | Teil | Inhalt |
 |---|---|
@@ -99,6 +99,7 @@ Stand 25.12.2026. David (25.12.2026): Die Automatisierung kommt vor den Pilot. B
 | `src/antragsweg.js` | Oberfläche: 14 Themen, nur offene Seiten; bekommt alles über `ctx`. Erwerbsfähigkeit ist umgekehrt gefragt. Schon benutzte PDFs lehnt SoLo ab (`nichtLeer`) |
 | Automatik (David 25.12.2026: „höchster Automatisierungsgrad“) | `ausCheck()` übernimmt nur dieselbe Tatsache (nie Beträge), `folgern()` füllt sichtbar voraus (Schulkind, ledig unter 18, alleinerziehend, Personenzahl), `ausweis()` liest die Zeilen auf der Rückseite (ICAO Doc 9303, Prüfziffern Pflicht; Nummer und Bild werden nicht behalten) |
 | Druckdatei | `zusammen()`: alle Formulare fest in einer Datei; die einzelnen Dateien bleiben ausfüllbar |
-| Offen | Einbau in die App (Stile, Übersetzung, Einfache Sprache, Speicher `lotse.akte`, PC-Ansicht), Browser-Fassung (pdf-lib), Haftung (Anwalt), Vordrucke mitliefern oder selbst laden (Anwalt) |
+| `src/antragsweg-app.js`, `src/antragsweg-lader.js` | Einbau: Blatt über Mappe oder „Meine Anträge“, Laden erst bei Bedarf, Speicher `lotse.akte` und `lotse.akte-privat` je Vorgang, Seite „Formulare vom Amt holen“ (Person lädt und wählt die PDFs; nur im Arbeitsspeicher). Browser: pdf-lib, fontkit, Noto Sans von jsDelivr mit Prüfsumme; App: aus dem Paket. Test `test/test-antragsweg-app-browser.js`, am Original mit `AMT_PDF=<Ordner>` |
+| Offen | Übersetzung und Einfache Sprache der Fragen, Weitergabe mit eigenem Haken, Ausweis-Foto auf echten Geräten prüfen (im Browser aus), Haftung (Anwalt), Vordrucke mitliefern oder selbst laden (Anwalt) |
 | Neue Fassung der BA | PDF laden, `node tools/pdf-fingerabdruck.js datei.pdf --liste`, Feldhilfen lesen, `FASSUNGEN` und `test/daten/pdf-feldnamen-ba.json` ergänzen |
 

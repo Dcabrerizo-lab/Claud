@@ -94,7 +94,6 @@ var AkteAnlagen = (function () {
     UH1: [
       // „Seit wann“ in der Akte kann noch die Trennung meinen: Tag der Scheidung immer eigens fragen
       { id: 'scheidungAm', art: 'datum', vergangen: true, wenn: function (w, x) { return /^(geschieden|aufgehoben)$/.test(x.p.familienstand); }, frage: 'An welchem Tag wurde die Ehe geschieden oder die Partnerschaft aufgehoben?' },
-      { id: 'seitNeu', art: 'datum', vergangen: true, wenn: function (w, x) { return x.datumAlt && offenGetrennt(w, x); }, frage: 'Seit wann lebt ihr dauernd getrennt?' },
       { id: 'eheSeit', art: 'datum', vergangen: true, feld: 'dateUHBVerheiratet', wenn: offenGetrennt, vorTrennung: true, frage: 'Seit wann verheiratet oder verpartnert?' },
       { id: 'scheidungsantrag', art: 'kreuz', feld: 'chbxUHBScheidungAntrag', wenn: offenGetrennt, frage: 'Ist die Scheidung oder Aufhebung schon beantragt?' },
       { id: 'scheidungsantragAm', art: 'datum', vergangen: true, feld: 'dateUHBScheidungAntrag', wenn: function (w, x) { return offenGetrennt(w, x) && w('scheidungsantrag') === 'ja'; }, frage: 'Wann beantragt?' },
@@ -171,7 +170,7 @@ var AkteAnlagen = (function () {
   function personFragen(l) { return l.map(function (j) { return { id: 'person', seite: 'haushalt', person: j, grund: 'personenwechsel' }; }); }
   function ablage(a, person, vordruck, tag) {
     merken(a); var p = a.personen[person || 0], s = a.anlagen[p.id] = a.anlagen[p.id] || {}; if (!vordruck) return s;
-    var o = s[vordruck] = s[vordruck] || {}; if (!Object.keys(o).some(function (k) { return !/^(stand|bez|fam|seit)$/.test(k); })) { o.stand = tag; o.bez = p.beziehung || ''; o.fam = p.familienstand || ''; o.seit = datum(p.getrenntSeit); }
+    var o = s[vordruck] = s[vordruck] || {}; if (!Object.keys(o).some(function (k) { return !/^(stand|bez|fam|seit)$/.test(k); })) { o.stand = tag; o.bez = p.beziehung || ''; }
     return o;
   }
   // „Stimmt noch“ zu einer Anlage bzw. zu übernommenen Eltern
@@ -252,7 +251,7 @@ var AkteAnlagen = (function () {
     if (q.art === 'jn' || q.art === 'kreuz') return jn(v);
     if (q.art === 'wahl') return Object.prototype.hasOwnProperty.call(q.kreuze, v) ? v : '';
     if (q.art === 'bg') return bgIndex(x.a, v, x.tag) >= 0 && v !== x.p.id ? v : '';
-    if (q.art === 'datum') { var d = datum(v, q.vergangen, x.tag), t = q.vorTrennung ? datum(x.p.getrenntSeit) : ''; return d && t && iso(d) > iso(t) ? '' : d; }
+    if (q.art === 'datum') { var d = datum(v, q.vergangen, x.tag), t = q.vorTrennung ? K().seit(x.p, x.tag) : ''; return d && t && iso(d) > iso(t) ? '' : d; }
     if (v === UNBEKANNT && q.unbekannt) return '';
     if (q.art === 'monat') { var mo = monat(v); return mo && q.kuenftig && x.tag && mo.slice(3) + '-' + mo.slice(0, 2) < x.tag.slice(0, 7) ? '' : mo; } // „voraussichtlich“ nie in der Vergangenheit
     return q.art === 'betrag' ? K().betrag(v) : q.art === 'plz' ? plz(v) : txt(v);
@@ -266,7 +265,6 @@ var AkteAnlagen = (function () {
   // Alles, was für eine Anlage gilt: { x, w, fragen: [{ q, person }], quelle, wahl }
   function stand(a, v, i, tag) {
     var x = sicht(a, i, tag), o = Object.assign({}, (a.anlagen[x.p.id] || {})[v]), quelle = i, wahl = [], liste = FRAGEN[v], pruefen1 = false, waise = false, quelleAlt = false;
-    x.datumAlt = v === 'UH1' && !!o.fam && o.fam !== x.p.familienstand && o.seit === datum(x.p.getrenntSeit);
     if (v === 'UH3') {
       wahl = elternWahl(a, i, tag); var wie = o.elternWie && o.elternWie !== 'andere' ? o.elternWie : '';
       if (wie) {
@@ -302,7 +300,7 @@ var AkteAnlagen = (function () {
     var s = stand(a, v, i, tag), x = s.x; if (s.alt) return aus.concat({ id: 'stand', seite: v, person: i, grund: 'veraltet' });
     var da = function (id, seite) { if (!x.jn(id)) aus.push({ id: id, seite: seite, person: i }); };
     if (v === 'VE' && !K().datum(p.geb) && !aus.some(function (y) { return y.id === 'geb' && y.person === i; })) aus.push({ id: 'geb', seite: 'person', person: i }); // die Akte verlangt es bei „andere“ nicht
-    if (v === 'UH1' && p.familienstand === 'getrennt' && !datum(p.getrenntSeit, true, tag)) aus.push({ id: 'getrenntSeit', seite: 'familie', person: i });
+    if (v === 'UH1' && p.familienstand === 'getrennt' && !K().seit(p, tag)) aus.push({ id: 'getrenntSeit', seite: 'familie', person: i });
     if (v === 'UH3') {
       if (x.imHaushalt) { aus = aus.concat(grundlage(a, tag, function (y) { return y.person === 0; }, ADR)); if (x.eltern) aus = aus.concat(grundlage(a, tag, function (y) { return y.person === x.eltern; }, GRUND)); }
       if (p.rolle === 'kind' && !p.beziehung) aus.push({ id: 'beziehung', seite: 'familie', person: i });
@@ -329,7 +327,7 @@ var AkteAnlagen = (function () {
     if (v === 'VE') { if (p.rolle === 'partner') s.k('rbtnPartner', 'ja'); else if (st.w('partner') === 'ja') return []; }
     if (v === 'HG' && x.imHaushalt) { var mit = a.personen[x.eltern]; s.t('txtfBGVorname', txt(mit.vor)); s.t('txtfBGNachname', txt(mit.nach)); s.t('txtfVerwandschaftsverhaeltnis', 'Kind'); }
     if (v === 'UH1') {
-      var g = p.familienstand === 'getrennt', seit = !g ? st.w('scheidungAm') : x.datumAlt ? st.w('seitNeu') : datum(p.getrenntSeit, true, tag);
+      var g = p.familienstand === 'getrennt', seit = !g ? st.w('scheidungAm') : K().seit(p, tag);
       s.x(g ? 'chbxUHBVerheiratet' : 'chbxUHBScheidung', true); s.t(g ? 'dateUHBGetrennt' : 'dateUHBScheidung', seit);
     }
     if (v === 'UH3') {
@@ -402,7 +400,7 @@ var AkteAnlagen = (function () {
   function fehlendeVm(a, tag) { var sp = sperren(a, 'WBA'); if (sp.length) return personFragen(sp); if (wbaAlt(a, tag)) return [STANDFRAGE]; var w = wbaVon(a, tag); return K().fehlende(a, tag).filter(function (f) { return f.seite === 'vermoegen'; }).concat(jn(w.vermoegenStimmt) === 'ja' ? [] : [Object.assign({ id: 'vermoegenStimmt', seite: 'WBA' }, w.vermoegenStimmt === 'nein' ? { grund: 'aktualisieren' } : null)]); }
   // Bedarfsgemeinschaft sicher? Sonst darf nichts für alle verneint werden
   function sicher(a, tag) {
-    return !unklare(a, tag).length && !K().fehlende(a, tag).some(function (f) { return /^(wohnen|personenWohnung)$/.test(f.id); }) && a.personen.every(function (p, i) { return K().blatt(p, i, tag) !== null; }); // Rest nennt Akte.fehlende()
+    return !unklare(a, tag).length && !K().fehlende(a, tag).some(function (f) { return /^(wohnen|personenWohnung|umgezogen|wohnungPruefen)$/.test(f.id); }) && a.personen.every(function (p, i) { return K().blatt(p, i, tag) !== null; }); // Rest nennt Akte.fehlende()
   }
   // Leistungen für ein Kind stehen leicht zweimal da (beim Elternteil und beim Kind)
   var FUERKIND = ['Kindergeld', 'Kinderzuschlag', 'Unterhalt', 'Unterhaltsvorschuss'];
@@ -444,7 +442,7 @@ var AkteAnlagen = (function () {
       var ad = anschrift(a); s.t('txtfPersonStr', ad.str); s.t('txtfPersonHausNr', ad.nr); s.t('txtfPersonPlz', ad.plz); s.t('txtfPersonOrt', ad.ort); aus(ha, /^rbtnWohnsituation$/);
       tabelle(a.personen.map(function (p, i) { return i ? [txt(p.vor), txt(p.nach), datum(p.geb, true, tag), verhaeltnis(a, i, w)] : []; }).slice(1).filter(function (z) { return z.every(Boolean); }), ['txtfWohnenVorname', 'txtfWohnenName', 'dateWohnenGeb', 'txtfWohnenVerwandt'], 1, 7);
     }
-    if (jn(w.wohnungStimmt) === 'ja') {
+    if (jn(w.wohnungStimmt) === 'ja' && K().wohnungGilt(a)) { // nach einem Umzug erst bestätigen lassen
       aus(ha, /^rbtnBedarfUnterkunft$/); var miete = a.wohnen === 'miete', eigen = a.wohnen === 'eigentum';
       if (miete || eigen) { s.k('rbtnMiete', miete ? 'ja' : 'nein'); s.k('rbtnEigentum', eigen ? 'ja' : 'nein'); }
       if (miete) aus(kdu, /^(chbx|numf)Bedarf/);
@@ -464,7 +462,7 @@ var AkteAnlagen = (function () {
     s.k('rbtnAenderungVergangen', w.vergangen); if (w.vergangen === 'ja') tabelle(liste(a, w.aenderungen, ['art', 'tag'], tag).ganz, ['txtfAenderungName', 'txtfAenderungArt', 'dateAenderungTag'], 2, 4); // FALLE: Zeile 1 heißt im PDF Z2
     return s.aus;
   }
-  var AKTEWBA = GRUND.concat(ADR, ['familienstand', 'beziehung', 'keinWohnsitz', 'wohnen', 'personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'pauschalmiete', 'sonstigeKosten', 'sonstigerBetrag', 'arbeit', 'ag', 'selbstJetzt', 'zweiteStelle', 'ehrenamt', 'einnahmen', 'anspruchDritte', 'unfall']);
+  var AKTEWBA = GRUND.concat(ADR, ['familienstand', 'beziehung', 'keinWohnsitz', 'umgezogen', 'wohnungPruefen', 'wohnen', 'personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'pauschalmiete', 'sonstigeKosten', 'sonstigerBetrag', 'arbeit', 'ag', 'selbstJetzt', 'zweiteStelle', 'ehrenamt', 'einnahmen', 'anspruchDritte', 'unfall']);
   function fehlendeWba(a, tag) {
     var l = lage(a, tag), w = l.w, aus = grundlage(a, tag, function () { return true; }, AKTEWBA), da = function (id, i) { return aus.some(function (y) { return y.id === id && y.person === i; }); };
     var f = function (id, person, mehr) { var y = Object.assign({ id: id, seite: 'WBA' }, mehr); if (person != null) y.person = person; aus.push(y); };
@@ -493,7 +491,7 @@ var AkteAnlagen = (function () {
   }
   function vonHandWba(a, tag) {
     var l = lage(a, tag), w = l.w, aus = [], wenn = function (b, k) { if (b) aus.push(k); }, mehr = function (l1, sp, n) { return liste(a, l1, sp, tag).ganz.length > n; };
-    wenn(jn((a.personen[0].jn || {}).keinWohnsitz) === 'ja', 'anschrift'); wenn(unklare(a, tag).length, 'bgUnklar'); // Fragen 16 und 18 bis 21 können offen bleiben
+    wenn(!K().wohnungGilt(a), 'wohnungAlt'); wenn(jn((a.personen[0].jn || {}).keinWohnsitz) === 'ja', 'anschrift'); wenn(unklare(a, tag).length, 'bgUnklar'); // Fragen 16 und 18 bis 21 können offen bleiben
     wenn(w.vergangen !== 'ja' && a.personen.some(function (p) { return jn((p.jn || {}).schwanger) === 'ja'; }), 'schwangerschaft');
     wenn(mitbewohner(a, tag), 'mitbewohner'); wenn(a.personen.length > 8, 'mehrPersonen');
     wenn(l.gross.some(function (x) { return x.p.arbeit === 'ja' && x.jn('zweiteStelle') === 'ja'; }), 'zu:zweiteStelle'); wenn(l.lohn.length > 4, 'mehrArbeit'); wenn(l.selbst === 'ja', 'selbstEinkommen');
@@ -525,7 +523,7 @@ var AkteAnlagen = (function () {
     return versuch(liste);
   }
   // Texte zu vonHand() (Deutsch; Übersetzung mit der Einbindung)
-  var HAND = { ganz: 'Das ganze Formular', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
+  var HAND = { ganz: 'Das ganze Formular', wohnungAlt: 'Alles zur Wohnung: Die Angaben sind noch nicht für die neue Anschrift bestätigt', unterschrift: 'Datum und Unterschrift', geburtsnameAussen: 'Früherer Name des Elternteils oder der früheren Partnerin oder des früheren Partners, wenn anders', wohnhaftBeiAussen: 'Bei wem diese Person wohnt, wenn du es weißt', plzAusland: 'Postleitzahl im Ausland',
     erben: 'Wer geerbt hat, mit Kontaktdaten (unter „Sonstige Mitteilungen“)', landEltern: 'Land des Elternteils im Haushalt', geburtsnameEltern: 'Früherer Name des Elternteils im Haushalt, wenn anders', anschrift: 'Anschrift', gruende: 'Warum ihr nicht füreinander einsteht, falls das so ist',
     gesamtkosten: 'Kosten der ganzen Wohnung, wenn du sie kennst', kasseWaehlen: 'Eine gesetzliche Krankenkasse wählen und den Nachweis in zwei Wochen abgeben', merkblaetter: 'Vor der Unterschrift die zwei Merkblätter zur Krankenversicherung lesen (steht im Formular)', mitbewohner: 'Mit wem du sonst noch zusammenwohnst',
     mehrPersonen: 'Weitere Personen im Haushalt (die Tabelle hat 7 Zeilen)', 'zu:zweiteStelle': 'Zweiter Arbeitgeber mit Lohn', mehrArbeit: 'Weitere Personen mit Arbeit', selbstEinkommen: 'Einkommen aus Selbständigkeit (Anlage EKS)', kinderEinkommen: 'Fragen 16, 18, 19, 21 und 22: eigenes Geld eines Kindes unter 15', bgUnklar: 'Fragen 16 und 18 bis 21, soweit offen: Es ist nicht sicher, wer zu deiner Bedarfsgemeinschaft gehört. Frag das Jobcenter',
