@@ -85,16 +85,17 @@ var Arbeitsplatz = (function () {
   // ---------- Angaben ----------
   // Eine Fragen-Seite ist fertig („Weiter“) oder verschoben („Später“): Steht die Frage noch offen, war es „Später“
   function nachSeite() { if (tab !== 'angaben' || !platz) return; var k = offenKey; offenKey = ''; if (k && Antragsfragen.zeilen().some(function (z) { return z.key === k && z.offen; })) spaeter[k] = true; angaben(true); }
+  // Offene Frage zuerst, darunter die Tabelle; ist nichts offen, steht die Tabelle oben
   function angaben(fokus) {
     var b = $('apFlaeche'), l = Antragsfragen.zeilen(), hh = Antragsfragen.haushaltOffen(), zahl = {}, da = { personen: true, konto: !hh }; b.textContent = ''; b.className = 'pc-spalten pc-drei';
     l.forEach(function (z) { var t = themaVon(z); da[t] = true; if (z.offen && !z.hinweis) zahl[t] = (zahl[t] || 0) + 1; }); if (hh) zahl.personen = 1; if (!da[thema]) thema = 'personen';
     b.appendChild(themen(da, zahl)); var m = el('div', 'pc-mitte'), h = el('h2', 'pc-h2', THEMEN.filter(function (t) { return t[0] === thema; })[0][1]), kz = el('div', 'pc-zeile'); h.tabIndex = -1; h.id = 'apH'; kz.appendChild(h); m.appendChild(kz);
     if (thema === 'personen' && !hh) kz.appendChild(knopf('pc-knopf', 'Personen ändern', function () { offenKey = ''; Antragsfragen.gehe('haushalt'); hin(); }, 'apPersonen'));
-    var mein = l.filter(function (z) { return themaVon(z) === thema; }); if (thema !== 'konto' && mein.length) m.appendChild(tabelle(mein));
+    var mein = l.filter(function (z) { return themaVon(z) === thema; }); var offen = !hh && thema !== 'konto' ? mein.filter(function (z) { return z.offen && !z.hinweis && !spaeter[z.key]; })[0] : null, tb = thema !== 'konto' && mein.length ? tabelle(mein) : null; if (tb && !offen) m.appendChild(tb);
     if (!platz.ids.length && !hh) { var p = el('div', 'pc-hinweis'); p.appendChild(el('p', '', 'Noch kein Antrag für diesen Fall gewählt. Danach stehen hier die passenden Fragen.')); p.appendChild(knopf('pc-knopf', 'Antrag wählen', function () { waehlen('antraege'); })); m.appendChild(p); }
-    kasten.textContent = ''; m.appendChild(kasten); b.appendChild(m); b.appendChild(moeglich());
+    kasten.textContent = ''; m.appendChild(kasten); if (tb && offen) { m.appendChild(el('h3', 'pc-h3', 'Alles zu diesem Thema')); m.appendChild(tb); } b.appendChild(m); b.appendChild(moeglich());
     if (thema === 'konto') { platz.konto(); if (fokus) hin(); return; } if (hh) { Antragsfragen.gehe('haushalt'); if (fokus) hin(); return; }
-    var offen = mein.filter(function (z) { return z.offen && !z.hinweis && !spaeter[z.key]; })[0]; if (offen) { offenKey = offen.key; Antragsfragen.bearbeiten(offen.key); } else fertigZeile(zahl, da); if (fokus) fokusAuf(h);
+    if (offen) { offenKey = offen.key; Antragsfragen.bearbeiten(offen.key); } else fertigZeile(zahl, da); if (fokus) fokusAuf(h);
   }
   function themen(da, zahl) {
     var links = el('nav', 'pc-links'); links.setAttribute('aria-label', 'Themen');
@@ -128,7 +129,7 @@ var Arbeitsplatz = (function () {
   function moeglich() {
     var r = el('aside', 'pc-rechts'), e = ctx.ergebnis(), ul = el('ul', 'pc-liste'), nein = []; r.id = 'apMoeglich'; r.setAttribute('aria-label', 'Was möglich ist'); r.appendChild(el('h3', 'pc-h3', 'Was möglich ist'));
     if (!e) { r.appendChild(el('p', '', 'Für diesen Fall gibt es noch keinen Leistungs-Check.')); r.appendChild(knopf('pc-knopf', 'Leistungs-Check starten', function () { waehlen('ergebnis'); })); r.appendChild(notiz()); return r; }
-    e.forEach(function (x) { if (!STUFE[x.stufe]) return; if (x.stufe === 'nein') { nein.push(x); return; } var li = el('li'), z = el('div', 'pc-zeile'); z.appendChild(el('b', '', x.name)); z.appendChild(el('span', STUFE[x.stufe][1], STUFE[x.stufe][0])); li.appendChild(z); if (x.betrag) li.appendChild(el('span', 'pc-klein', x.betrag)); ul.appendChild(li); });
+    e.forEach(function (x) { if (!STUFE[x.stufe]) return; if (x.stufe === 'nein') { nein.push(x); return; } var li = el('li'), z = el('div', 'pc-zeile'); z.appendChild(el('b', '', x.name)); z.appendChild(el('span', STUFE[x.stufe][1], STUFE[x.stufe][0])); li.appendChild(z); if (/\d/.test(x.betrag)) li.appendChild(el('span', 'pc-klein', x.betrag)); ul.appendChild(li); });
     r.appendChild(ul.firstChild ? ul : el('p', '', 'Nach dem Check zurzeit nichts wahrscheinlich oder möglich.'));
     if (nein.length) { var d = el('details', 'pc-mehr'), u2 = el('ul', 'pc-liste'); d.appendChild(el('summary', '', 'Eher nicht: ' + nein.length)); nein.forEach(function (x) { u2.appendChild(el('li', '', x.name)); }); d.appendChild(u2); r.appendChild(d); }
     r.appendChild(el('p', 'pc-klein', 'Aus dem Leistungs-Check. Was du hier unter „Angaben“ änderst, ändert den Check nicht von selbst.')); r.appendChild(knopf('pc-link', 'Check und Einzelheiten öffnen', function () { waehlen('ergebnis'); })); r.appendChild(notiz()); return r;

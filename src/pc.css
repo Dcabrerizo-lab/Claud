@@ -3,7 +3,7 @@
 .pc-kopf[hidden], .pc-spalten[hidden] { display: none; }
 .pc-kopf p, .pc-spalten p, .pc-spalten h2, .pc-spalten h3, .pc-kopf h2 { margin: 0; }
 .pc-kopf { --pc-r: 8px; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
-.pc-spalten { --pc-r: 8px; display: grid; gap: 32px; align-items: start; overflow-wrap: anywhere; }
+.pc-spalten { --pc-r: 8px; display: flex; flex-wrap: wrap; gap: 32px; align-items: start; overflow-wrap: anywhere; }
 .pc-kopfzeile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-height: 52px; }
 .pc-titel { font-size: var(--fs-l); font-weight: 800; }
 .pc-info { color: var(--muted); } .pc-kopfzeile > .pc-info { flex: 1 1 14em; }
@@ -25,6 +25,7 @@
 .pc-tabelle { width: 100%; border-collapse: collapse; text-align: start; }
 .pc-tabelle th, .pc-tabelle td { padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: middle; }
 .pc-tabelle thead th { color: var(--muted); font-size: var(--fs-s); font-weight: 600; } .pc-tabelle tbody th { font-weight: 700; }
+.pc-tabelle { overflow-wrap: break-word; } .pc-tabelle tbody th { min-width: 5em; } .pc-tabelle td:nth-child(3) { min-width: 8em; }
 .pc-tabelle .pc-gleich { color: var(--muted); font-weight: 400; } .pc-tabelle .pc-klein { display: block; }
 .pc-tabelle .pc-offen-z { background: var(--warn-bg); } .pc-tabelle .pc-rechtsb { text-align: end; white-space: nowrap; }
 .pc-gut { color: var(--accent); font-weight: 600; } .pc-offen { color: var(--warn); font-weight: 600; } .pc-grau, .pc-klein { color: var(--muted); } .pc-klein { font-size: var(--fs-s); } .pc-fett { font-weight: 700; }
@@ -36,10 +37,10 @@
 .pc-notiz { display: grid; gap: 6px; border-top: 1px solid var(--line); padding-top: 12px; } .pc-notiz label, .pc-wahl label { font-weight: 700; }
 .pc-notiz textarea, .pc-wahl select { box-sizing: border-box; min-height: 44px; border: 1px solid var(--field); border-radius: var(--pc-r); padding: 8px 12px; background: var(--surface); color: var(--ink); font: inherit; } .pc-notiz textarea { width: 100%; resize: vertical; }
 .pc-hinweis { display: grid; gap: 12px; justify-items: start; } .pc-halb { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr)); gap: 24px; border-top: 1px solid var(--line); padding-top: 20px; } .pc-halb ul, .pc-halb ol { margin: 4px 0 12px; padding-inline-start: 20px; }
-.pc-drei { grid-template-columns: minmax(0, 15em) minmax(0, 1fr); } .pc-drei > .pc-rechts { grid-column: 2; } .pc-zwei { grid-template-columns: minmax(0, 1fr); }
-@media (min-width: 88em) { .pc-drei { grid-template-columns: minmax(0, 15em) minmax(0, 1fr) minmax(0, 20em); } .pc-drei > .pc-rechts { grid-column: auto; } }
-@media (min-width: 72em) { .pc-zwei { grid-template-columns: minmax(0, 1fr) minmax(0, 22em); } }
+/* Spalten nach Platz statt nach Bildschirmbreite: Bei großer Schrift oder schmalem Fenster rutscht zuerst die rechte Spalte nach unten */
+.pc-links { flex: 1 1 14em; min-width: 0; } .pc-mitte { flex: 100 1 min(100%, 30em); } .pc-rechts { flex: 1 1 min(100%, 18em); }
 /* Arbeitsplatz: volle Breite, vorhandene Seite „Mein Ordner“ weicht „Angaben“ und „Anträge“; bei offenem Blatt ruht alles */
+.app.ap-an { background: var(--surface); min-height: 100vh; } .ap-an #vgAktiv { display: none !important; }
 .ap-an #inhalt > .werkzeuge { display: none !important; }
 .ap-flaeche:not(.pm) #v-ordner { display: none !important; }
 .app.pm #apKopf, .app.pm #apFlaeche { display: none; }
