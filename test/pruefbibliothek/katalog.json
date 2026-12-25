@@ -6486,6 +6486,25 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "id": "af-buchstaben",
+   "bereich": "Bedienung",
+   "pruefung": "Namen mit Buchstaben, die amtliche PDFs nicht kennen (ı, ş, ł, č, kyrillisch): als Umrisse im Feld vollständig lesbar, sonst als „von Hand“ gemeldet, nie verstümmelt",
+   "herkunft": "Prüfer-Fund Unterhaltsvorschuss 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-schriftzug.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
