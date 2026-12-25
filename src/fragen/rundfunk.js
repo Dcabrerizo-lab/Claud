@@ -69,6 +69,8 @@ var FragenRundfunk = (function () {
     nichtFuerEltern: 'Die Befreiung gilt möglicherweise nicht für die Eltern in der Wohnung. Bitte beim Beitragsservice klären, wer den Beitrag weiter bezahlen muss.',
     nichtFuerMitbewohner: 'Die Befreiung gilt möglicherweise nicht für alle Erwachsenen in der Wohnung. Bitte beim Beitragsservice klären, zum Beispiel für unverheiratete Paare, Kinder ab 25 und Mitbewohner.'
   };
+  // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
+  ['grund', 'leistung'].forEach(function (id) { fragen[id].oft = ['ggeld', 'gsa', 'hlu', 'asylblg', 'bafoeg', 'bab']; });
   return {
     antrag: 'rundfunk', name: 'Befreiung vom Rundfunkbeitrag', kurz: 'Mit bestimmten Bescheiden zahlst du keinen Rundfunkbeitrag oder weniger.', modul: M, laender: null,
     seiten: { rfGrund: { titel: 'Dein Bescheid', hilfe: 'Der Antrag geht erst, wenn der Bescheid da ist.' }, person: { titel: 'Zur Person', hilfe: '' }, rfKonto: { titel: 'Beitragsservice', hilfe: '' } },

@@ -54,7 +54,9 @@ var Design = (function () {
     // „Antrag ausfüllen“ (Wunsch David 13.12.2026): Mit Check-Ergebnis (Knopf „Antrag vorbereiten“ #mappeMake ist dann gebaut) wie bisher die
     // Antragsmappe (über das Suche-Ziel zum Check, dann der Knopf). Ohne Ergebnis direkt die Auswahl der Ausfüllhilfe (5 Anträge; Werte aus dem
     // Check fehlen dann, die Ausfüllhilfe erklärt das Formular trotzdem – wie der Einstieg „Brief → Antragsformular“). Zurück führt zur Startseite.
+    // SoLo Start (Entscheidung David 25.12.2026): direkt zur Auswahl der Anträge, passende aus dem Check zuerst (src/antragsweg-app.js wahlSeite); Mappe dort als Link
     if (id === 'dwAntrag') {
+      if (typeof AntragswegApp !== 'undefined' && AntragswegApp) { AntragswegApp.oeffnen('wahl'); return; }
       if (!$('mappeMake') && afh()) { afh().oeffnen(null); return; }
       if (typeof Suche !== 'undefined' && Suche.gehe) { Suche.gehe(ZIEL[id]); nachAnsicht('leistungen', mappeOeffnen); }
     }
