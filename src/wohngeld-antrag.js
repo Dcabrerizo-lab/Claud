@@ -172,7 +172,7 @@ var WohngeldAntrag = (function () {
     var g1 = form === 'BY' ? 14 : 12, g2 = form === 'BY' ? 22 : 21;
     ART[form].haus.forEach(function (q) { if (q[0] === 'vermoegenHoch' && aus.some(function (x) { return x.id === 'mitVerwandt'; })) return; if (last && q[0] === 'gefoerdertEigen') return; if (gilt(q, a, form) && !hausWert(a, q[0], tag)) dazu(q[0], q[1] < g1 || q[0] === 'dritterZahlt' ? 'wgHaushalt' : q[1] < g2 ? 'wgGeld' : 'wgMiete'); });
     ART[form].aendert.forEach(function (q) { if (last && q[0] === 'eAendert') return; if (gilt(q, a, form) && ['nein', 'weniger', 'mehr'].indexOf(wg[q[0]]) < 0) dazu(q[0], q[1] < 21 ? 'wgGeld' : 'wgMiete'); });
-    if (!last && !miete && jn(wg.schonDa)) dazu('wohnArt', 'wgWohnung');
+    if (!last && !miete && (jn(wg.schonDa) || a.wohnen !== 'miete')) dazu('wohnArt', 'wgWohnung');
     if (last) { if (!flaeche(wg.flaeche)) dazu('flaeche', 'wgEigen'); E().fehlende(a, tag, function (id, seite, grund) { dazu(id, seite, null, grund); }); }
     if (miete && ['haupt', 'unter', 'heim', 'eigenesMfh', 'sonst'].indexOf(wg.ichBin) < 0) dazu('ichBin', 'wgMiete');
     if (miete && !flaeche(wg.flaeche)) dazu('flaeche', 'wgMiete');

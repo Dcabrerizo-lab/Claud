@@ -4,7 +4,7 @@ var WohngeldEigentumFragen = (function () {
   'use strict';
   function teil(h) {
     var wg = h.wg, txt = h.txt, E = function () { return h.modul().EIGEN(); }, ob = function (v) { return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; }, streit = function (k) { return (k.x || {}).grund === 'widerspruch'; };
-    var kredit = function (k) { return wg(k).eKredit === 'ja'; }, bei = function (f, v) { return function (k) { return k.eintrag[f] === v; }; }, zahlt = function (k) { return !!k.eintrag.zweck && k.eintrag.zweck !== 'reparatur'; };
+    var kredit = function (k) { return E().zaehlt(wg(k)) === 'ja'; }, bei = function (f, v) { return function (k) { return k.eintrag[f] === v; }; }, zahlt = function (k) { return !!k.eintrag.zweck && k.eintrag.zweck !== 'reparatur'; };
     // Ein Satz zusammengehöriger Felder an einer Stelle (id, dazu key bei mehreren gleichartigen)
     function satz(id, key, q) {
       q.art = 'liste'; q.max = 1; q.lies = function (k) { var o = ob(wg(k)[id]); return [Object.assign({}, key ? ob(o[key]) : o)]; };
@@ -22,7 +22,7 @@ var WohngeldEigentumFragen = (function () {
     function leute(k) { return (k.a.personen || []).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return x.i && x.p.id && x.p.rolle !== 'kindAussen' && (x.p.rolle !== 'andere' || (txt(x.p.vor) && txt(x.p.nach))); }); }
 
     var F = {
-      wohnArt: { art: 'wahl', text: function (k) { return wg(k).schonDa === 'nein' ? 'Mietest du die neue Wohnung, oder gehört sie dir?' : 'Wohnst du zur Miete, oder gehört dir das Haus oder die Wohnung?'; }, hilfe: 'Davon hängt ab, welcher Antrag passt.',
+      wohnArt: { art: 'wahl', text: 'Mietest du die Wohnung, oder gehört sie dir?', hilfe: 'Gemeint ist die Wohnung oder das Haus, wofür du Wohngeld beantragst. Davon hängt ab, welcher Antrag passt.',
         wahl: [['miete', 'Zur Miete', 'Auch Untermiete, Heim oder Genossenschaftswohnung.'], ['eigentum', 'Eigenes Haus oder eigene Wohnung', 'Das Haus hat höchstens zwei Wohnungen. Auch mit Wohnrecht, Nießbrauch oder Erbbaurecht.'], ['mfh', 'Eigenes Haus mit mehr als zwei Wohnungen', 'Dann gilt derselbe Antrag wie bei Miete.']],
         lies: function (k) { var w = wg(k); return w.ichBin === 'eigenesMfh' && w.art !== 'eigentum' ? 'mfh' : w.art; }, setz: function (k, v) { wg(k); h.merke(k, 'art'); if (v) h.modul().wohnArtSetzen(k.a, v); else delete wg(k).art; } },
       eLage: h.einfach('eLage', { art: 'wahl', text: 'Was trifft auf dein Zuhause zu?', wahl: LAGE }),
@@ -59,16 +59,16 @@ var WohngeldEigentumFragen = (function () {
     E().DRIN.forEach(function (key) { geld[key] = { art: 'jn', text: DRIN[key][1], wenn: bei('da', 'ja') }; geld[key + 'B'] = { art: 'betrag', frei: true, text: DRIN[key][2], hilfe: 'Gibt es keinen eigenen Betrag, lass das Feld leer.', wenn: function (k) { return k.eintrag.da === 'ja' && k.eintrag[key] === 'ja'; }, zufall: function (k, z) { return einige(z, 5, 60); } }; });
     F.eEntgelt = satz('eEntgelt', '', { text: 'Bekommst du Miete oder anderes Geld für die überlassenen oder mitbewohnten Räume?', hilfe: function (k) { return streit(k) ? 'Die Beträge für Heizung und anderes sind zusammen höher als das ganze Geld. Prüfe beides.' : ''; }, felder: geld });
 
-    var SEITE = { wohnArt: 'wgWohnung', flaeche: 'wgEigen' }; ['eLage', 'gefoerdertEigen', 'eAllein', 'eMit'].forEach(function (x) { SEITE[x] = 'wgEigen'; }); ['eLast', 'eKredit', 'eKredite', 'eErsetzt', 'eErsatz', 'eVers', 'eVersicherung'].forEach(function (x) { SEITE[x] = 'wgKredit'; }); ['eNutzung', 'eFlaechen', 'eEntgelt'].forEach(function (x) { SEITE[x] = 'wgNutzung'; });
+    var SEITE = { wohnArt: 'wgWohnung', flaeche: 'wgEigen' }; ['eLage', 'gefoerdertEigen', 'eAllein', 'eMit', 'eLast'].forEach(function (x) { SEITE[x] = 'wgEigen'; }); ['eKredit', 'eKredite', 'eErsetzt', 'eErsatz', 'eVers', 'eVersicherung'].forEach(function (x) { SEITE[x] = 'wgKredit'; }); ['eNutzung', 'eFlaechen', 'eEntgelt'].forEach(function (x) { SEITE[x] = 'wgNutzung'; });
     function seite(id) { return SEITE[id] || SEITE[id.split(':')[0]] || (/^e[A-Z]/.test(id) ? 'wgKosten' : ''); }
     // „Stimmt das noch?“ und Blatt zum Abschreiben: jede Angabe mit Betrag. t(Name, Wert, Kürzel). w = a.wg ohne Angaben zu einer anderen Wohnung
     function zeigt(k, w, t) {
-      var name = function (l, v) { return (l.filter(function (x) { return x[0] === v; })[0] || [])[1]; }, jaN = { ja: 'Ja', nein: 'Nein' }, eu = function (v) { return txt(v) ? h.euro(v) : ''; }, W = E(), last = w.eLast === 'ja', kr = last && w.eKredit === 'ja', satzText = function (l) { return l.filter(Boolean).join(', '); };
+      var name = function (l, v) { return (l.filter(function (x) { return x[0] === v; })[0] || [])[1]; }, jaN = { ja: 'Ja', nein: 'Nein' }, eu = function (v) { return txt(v) ? h.euro(v) : ''; }, W = E(), last = w.eLast === 'ja', kr = last && w.eKredit === 'ja', kz = last && W.zaehlt(w) === 'ja', satzText = function (l) { return l.filter(Boolean).join(', '); };
       t('Dein Zuhause', name(LAGE, w.eLage), 'eLage'); t('Mit öffentlichem Geld gefördert', jaN[w.gefoerdertEigen], 'gefoerdertEigen'); t('Gehört dir allein', jaN[w.eAllein], 'eAllein');
       if (w.eAllein === 'nein') W.miteigentuemer(k.a).forEach(function (m) { if (m) t('Gehört auch', satzText([txt(m.vor + ' ' + m.nach), m.an]), 'eMit'); });
       t('Laufende Kosten für Haus oder Wohnung', jaN[w.eLast], 'eLast'); if (last) t('Kredit für Haus oder Wohnung', jaN[w.eKredit], 'eKredit');
       if (kr) (Array.isArray(w.eKredite) ? w.eKredite : []).forEach(function (x, i) { var weg = x.zweck === 'reparatur'; t('Kredit ' + (i + 1), weg ? 'Nur Reparatur oder Instandhaltung: zählt nicht' : satzText([W.zweck(x), txt(x.geber), eu(x.rate) && eu(x.rate) + ' im Monat', eu(x.ur) && 'am Anfang ' + eu(x.ur), eu(x.rest) && 'noch offen ' + eu(x.rest), W.ende(x.ende) && 'läuft bis ' + W.ende(x.ende)]), 'eKredite'); });
-      if (kr) {
+      if (kz) {
         var al = ob(w.eErsatz), vs = ob(w.eVersicherung); t('Kredit durch einen anderen ersetzt', jaN[w.eErsetzt], 'eErsetzt'); if (w.eErsetzt === 'ja') t('Alter Kredit beim Wechsel', satzText([eu(al.rest) && 'noch offen ' + eu(al.rest), eu(al.rate) && eu(al.rate) + ' im Monat']), 'eErsatz');
         t('Versicherung oder Bausparvertrag für den Kredit', jaN[w.eVers], 'eVers'); if (w.eVers === 'ja') t('Beitrag für Versicherung oder Bausparvertrag', satzText([txt(vs.fuer), eu(vs.betrag) && eu(vs.betrag) + ' im Monat']), 'eVersicherung');
       }
@@ -77,7 +77,7 @@ var WohngeldEigentumFragen = (function () {
         (au || []).forEach(function (x) { var y = ob(ob(w.eAufwandB)[x]), m = W.imMonat(y); t(KOSTEN[x][0], satzText([x === 'rente' && txt(y.art), !m ? 'Betrag fehlt' : y.zeit === 'monat' ? h.euro(m) + ' im Monat' : eu(y.betrag) + ' ' + name(ZEIT, y.zeit) + ', also ' + h.euro(m) + ' im Monat']), 'eAufwandB:' + x); });
         t('Zuschuss zu den Kosten', jaN[w.eZuschuss], 'eZuschuss'); if (w.eZuschuss === 'ja') t('Zuschuss von', satzText([txt(zu.von), eu(zu.betrag) ? eu(zu.betrag) + ' im Monat' : 'Betrag noch nicht bekannt']), 'eZuschuesse');
         if (ga) t('Platz für das Auto', ga.map(function (x) { return PLATZ[x][0]; }).join(', ') || 'Keiner', 'eGarage');
-        (ga || []).forEach(function (x) { var g = ob(ob(w.eGaragen)[x]); t(PLATZ[x][1], satzText([txt(g.anzahl) && 'Anzahl ' + txt(g.anzahl), w.eKredit === 'ja' && g.kredit && 'mit Kredit bezahlt: ' + jaN[g.kredit], g.vermietet && 'vermietet: ' + jaN[g.vermietet], g.vermietet === 'ja' && txt(g.vAnzahl) + ' für ' + eu(g.vBetrag) + ' im Monat']), 'eGaragen:' + x); });
+        (ga || []).forEach(function (x) { var g = ob(ob(w.eGaragen)[x]); t(PLATZ[x][1], satzText([txt(g.anzahl) && 'Anzahl ' + txt(g.anzahl), kz && g.kredit && 'mit Kredit bezahlt: ' + jaN[g.kredit], g.vermietet && 'vermietet: ' + jaN[g.vermietet], g.vermietet === 'ja' && txt(g.vAnzahl) + ' für ' + eu(g.vBetrag) + ' im Monat']), 'eGaragen:' + x); });
       }
       t('Kosten ändern sich in den nächsten 12 Monaten', name(F.eAendert.wahl, w.eAendert), 'eAendert'); if (w.eAendert === 'weniger' || w.eAendert === 'mehr') (Array.isArray(w.eAenderungen) ? w.eAenderungen : []).forEach(function (x) { t('Änderung', satzText([txt(x.art), W.ende(x.ab) && 'ab ' + W.ende(x.ab), txt(x.grund), eu(x.betrag) && 'dann ' + eu(x.betrag) + ' im Monat']), 'eAenderungen'); });
       var nu = W.wahl(w.eNutzung, W.NUTZUNG), e = ob(w.eEntgelt); if (nu) t('Andere Nutzung', nu.map(function (x) { return NUTZEN[x][0]; }).join(', ') || 'Nein', 'eNutzung'); (nu || []).forEach(function (x) { var f = txt(ob(w.eFlaechen)[x]); t(NUTZEN[x][0], f && f + ' m²', 'eFlaechen:' + x); });
