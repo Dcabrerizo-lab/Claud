@@ -1,0 +1,64 @@
+# Vordruck-Wächter: prüft wöchentlich, ob es neue Fassungen der amtlichen Vordrucke gibt, die SoLo ausfüllt (Wunsch David 25.12.2026).
+# Mittwochs 04:47 UTC und von Hand. Werkzeug tools/vordruck-waechter.js, Ablauf docs/PRUEFUNGEN.md, Abschnitt „Vordruck-Wächter“.
+# Befund: ein offenes Issue mit Label „pruefung-vordrucke“ wird angelegt bzw. aktualisiert. Die PDFs werden nie gespeichert.
+# docs/vordruck-stand.json ändert der Workflow nie selbst: Artefakt „vordruck-pruefung“, Datei vordruck-stand.json, nach dem Abarbeiten übernehmen.
+name: Vordruck-Wächter
+
+on:
+  schedule:
+    - cron: '47 4 * * 3'
+  workflow_dispatch:
+  # Auf Arbeitszweigen: Änderung am Werkzeug startet einen Probelauf ohne Issue
+  push:
+    branches-ignore: ['main']
+    paths: ['tools/vordruck-waechter.js', 'tools/vordruck-seiten.json', '.github/workflows/vordruck-waechter.yml']
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vordruck-waechter-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: pdf.js und pdf-lib
+        run: cd app && npm ci --ignore-scripts --no-audit --no-fund
+      - name: Offline-Test
+        run: node test/test-vordruck-waechter.js
+      - name: Vordrucke prüfen
+        run: |
+          mkdir -p ergebnis
+          node tools/vordruck-waechter.js --bericht ergebnis/bericht.md --json ergebnis/ergebnis.json --stand-neu ergebnis/vordruck-stand.json
+      - name: Bericht in die Zusammenfassung
+        if: always()
+        run: '[ -f ergebnis/bericht.md ] && cat ergebnis/bericht.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: vordruck-pruefung, path: ergebnis/, if-no-files-found: ignore, retention-days: 90 }
+      - name: Issue anlegen oder aktualisieren
+        if: always() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ "$(cat ergebnis/bericht.md.status 2>/dev/null)" = befund ] || { echo "Kein Befund."; exit 0; }
+          gh label create pruefung-vordrucke --color B60205 --description "Vordruck-Wächter: neuer oder verschobener amtlicher Vordruck" 2>/dev/null || true
+          { head -c 60000 ergebnis/bericht.md | iconv -c -f utf-8 -t utf-8; echo; echo; echo "Lauf: $LAUF"; } > /tmp/issue.md
+          nr=$(gh issue list --label pruefung-vordrucke --state open --json number --jq '.[0].number // empty')
+          titel="Vordruck-Wächter: neue oder verschobene Vordrucke ($(date -u +%d.%m.%Y))"
+          if [ -n "$nr" ]; then
+            gh issue edit "$nr" --title "$titel" --body-file /tmp/issue.md
+            gh issue comment "$nr" --body "Neuer Lauf am $(date -u +%d.%m.%Y): Befund aktualisiert (siehe Beschreibung). $LAUF"
+          else
+            gh issue create --title "$titel" --label pruefung-vordrucke --body-file /tmp/issue.md
+          fi

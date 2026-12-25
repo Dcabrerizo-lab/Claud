@@ -3267,6 +3267,29 @@
    "warumManuell": "Abruf und Tests laufen automatisch; den Pull Request mit den neuen Daten legt eine Sitzung an und sieht Stichproben an."
   },
   {
+   "id": "rr-vordrucke",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Gibt es neue Fassungen der amtlichen Vordrucke, die SoLo ausfüllt? Felder, Text je Seite und Link auf der amtlichen Seite; jede Fassung hat Adresse, Seite (oder Grund) und Feldliste (Issue „pruefung-vordrucke“)",
+   "herkunft": "Wunsch David 25.12.2026; docs/PRUEFUNGEN.md „Vordruck-Wächter“",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "test/test-vordruck-waechter.js",
+    "workflow:vordruck-waechter.yml#pruefen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "mittwochs, vor jeder Version, besonders Januar und Juli",
+   "label": "pruefung-vordrucke",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Einige Behördenserver sperren automatische Abrufe („nicht prüfbar“): im Browser laden und örtlich prüfen. Das Online-Formular zum Rundfunkbeitrag und neue Vordrucke anderer Länder sieht Claude vor jeder Version von Hand nach."
+  },
+  {
    "id": "ts-links",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Links auf amtliche Seiten und Formulare erreichbar (Issue „pruefung-links“)",
