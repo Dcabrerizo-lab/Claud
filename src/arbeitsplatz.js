@@ -212,6 +212,7 @@ var Arbeitsplatz = (function () {
       var s = hh ? { offen: 1, ende: '' } : Antragsfragen.antragStand(platz.tabelle(id)), n = hh ? 'Personen noch offen' : s.offen === 1 ? '1 Frage offen' : s.offen + ' Fragen offen';
       if (s.ende) zeile(id, 'passt zurzeit nicht', 'pc-grau', s.ende, 'Ansehen', false, function () { A.oeffnen(id); });
       else if (s.offen) zeile(id, (st ? st + ', ' : '') + n, 'pc-offen', 'Fragen unter „Angaben“', 'Beantworten', false, function () { waehlen('angaben'); });
+      else if (A.veraltet(id) && (!st || st === 'Vorbereitet')) zeile(id, 'Angaben geändert', 'pc-offen', 'Formulare neu erstellen', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
       else zeile(id, (st ? st + ', ' : '') + 'Angaben vollständig', 'pc-gut', 'Prüfen, ausfüllen, unterschreiben', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
     });
     if (entfernt && entfernt.fall === ctx.fall().id) { var mz = el('div', 'pc-zeile pc-meldung'), alt = entfernt; entfernt = null; mz.appendChild(el('p', '', ctx.name(alt.id) + ' ist entfernt. Die Antworten bleiben im Fall.')); mz.firstChild.setAttribute('role', 'status'); mz.appendChild(knopf('pc-link', 'Rückgängig', function () { platz.akte.fallAntraege = alt.vor; platz.speichern(); aufbauen('antraege', true); }, 'apZurueckholen')); m.appendChild(mz); }
