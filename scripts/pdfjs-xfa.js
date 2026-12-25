@@ -20,6 +20,7 @@ function soloXfa(wurzel, weg) {
 }
 const ALT = 'const r=parseXFAPath(t);let s=i.documentElement.searchNode(r,0);!s&&r.length>1&&(s=i.documentElement.searchNode([r.at(-1)],0));';
 // Zweite Reparatur: Kennt die Schrift des Feldes einen Buchstaben nicht, lässt pdf.js das Bild des Textes weg und jedes Programm rät. Liegen Umrisse bei (soloPfad, src/schriftzug.js), diese nehmen
+// ı, Ł und ł gelten in pdf.js als bekannt (PDFDocEncoding), haben in den Schriften der Vordrucke aber keine Breite: „Kaya-Yıldırım“ lief über den Feldrand → auch dann die Umrisse
 const ALT2 = 'if(m&&i&h)return{needAppearances:!0};';
 // datei: pdf.min.mjs (nur Kennzeichen, damit src/wohngeld-antrag.js solche Vordrucke nur mit der reparierten Fassung füllt) oder pdf.worker.min.mjs
 function repariere(code, datei) {
@@ -27,6 +28,6 @@ function repariere(code, datei) {
   if (datei !== 'pdf.worker.min.mjs') throw new Error('pdfjs-xfa: unbekannte Datei ' + datei);
   if (code.split(ALT).length !== 2) throw new Error('pdfjs-xfa: Stelle in pdf.js nicht gefunden (andere Fassung?)');
   if (code.split(ALT2).length !== 2) throw new Error('pdfjs-xfa: Stelle für fremde Buchstaben nicht gefunden (andere Fassung?)');
-  return code.replace(ALT2, () => 'if(m&&r?.soloPfad)return`/Tx BMC q ${g}0 g ${r.soloPfad} Q EMC`;' + ALT2).replace(ALT, () => 'let s=soloXfa(i.documentElement,t);') + '\n' + soloXfa.toString() + '\n';
+  return code.replace(ALT2, () => 'if((m||/[\\u0131\\u0141\\u0142]/.test(s))&&r?.soloPfad)return`/Tx BMC q ${g}0 g ${r.soloPfad} Q EMC`;' + ALT2).replace(ALT, () => 'let s=soloXfa(i.documentElement,t);') + '\n' + soloXfa.toString() + '\n';
 }
 module.exports = { repariere, soloXfa };
