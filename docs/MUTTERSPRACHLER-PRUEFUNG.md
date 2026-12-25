@@ -130,4 +130,10 @@ Von Claude übersetzt, ohne Muttersprachler. Dari ist aus dem fertigen Persisch 
 | ar | Bedarfsgemeinschaft | جماعة الاحتياج | Verständlich? |
 | en | Bedarfsgemeinschaft, Beistand, Beihilfe | benefit community, Beistand, state aid for civil servants | Verständlich für Menschen, die Englisch nicht als Muttersprache haben? |
 | en | arbeitsuchend melden / arbeitslos melden | registering as seeking work / as unemployed | Zwei verschiedene Meldungen mit eigener Frist. Unterschied klar? |
+| en | füreinander einstehen (Anlage VE) | take responsibility for each other | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen. Klar genug? |
+| en | Regelsatz; „Ja“ gilt auch, wenn es um weniger als den Rundfunkbeitrag mehr ist | standard rate; the difference is less than the broadcasting fee | Ist die Rechnung verständlich? |
+| ar | Vaterschaft für das Kind anerkannt | اعترف أب بأبوّته لـ {1} | Klar, dass {1} das Kind ist und nicht der Vater? |
+| ar | Feststellung einer Behinderung | إثبات الإعاقة | Passend oder besser „تحديد“ (Festsetzung)? |
+| ar | Zeitstunden (20 Zeitstunden Unterricht) | ساعة كاملة | Klar, dass 60 Minuten gemeint sind und keine Schulstunde? |
+| ar | verschobener Zeitraum (Elterngeld 6.c) | الفترة المنقولة | Klar, dass eine frühere Zeit gemeint ist? |
 | fa-AF | alles | aus Persisch abgeleitet | Zuerst lesen: Rente (معاش تقاعد), Pension (معاش تقاعد مأموران دولت), Beruf (مسلک), Behördenwörter. Klingt ein Satz noch nach Iran-Persisch? |
