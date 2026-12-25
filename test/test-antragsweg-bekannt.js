@@ -32,11 +32,11 @@ const FAKTEN = [
   ...[['rente', 'Renten'], ['alg', 'Arbeitslosengeld'], ['kg', 'Krankengeld'], ['eg', 'Elterngeld'], ['unt', 'Unterhalt']].map(([k, x]) => ['Einkommen ' + x, { einkommen: [{ art: k, b: 300, p: 1 }] }, 'ein|' + x + '|1|ja', ein(x), 'ja']),
   ...[['kindergeld', 'Kindergeld'], ['wohngeld', 'Wohngeld'], ['kiz', 'Kinderzuschlag'], ['sozialamt', 'Sozialhilfe']].map(([k, x]) => ['bekommt schon ' + x, { bezug: { [k]: true } }, 'ein|' + x + '|0|ja', ein(x), 'ja']),
   ['bekommt schon Grundsicherungsgeld', { bezug: { grundsicherungsgeld: true } }, 'jn|bezug3Jahre|0|ja', (a) => a.personen.some((p) => p.jn.bezug3Jahre === 'ja') ? 'ja' : 'nein', 'ja'],
-  ['Kindesunterhalt', { unterhalt: 250 }, 'ein|Unterhalt|0|ja', ein('Unterhalt'), 'ja'], ['Waisenrente', { waisen: 150 }, 'ein|Renten|0|ja', ein('Renten'), 'ja'],
+  ['Kindesunterhalt', { unterhalt: 250 }, 'ein|Unterhalt|K|ja', ein('Unterhalt'), 'ja', [KIND, PAAR]], ['Waisenrente', { waisen: 150 }, 'ein|Renten|K|ja', ein('Renten'), 'ja', [KIND, PAAR]],
   ['zahlt Unterhalt', { uzBetrag: 200 }, 'jn|zahltUnterhalt|1|ja', jn('zahltUnterhalt'), 'ja'],
   ...['schwanger', 'ernaehrung'].map((x) => [x, { [x]: true }, 'jn|' + x + '|0|ja', (a) => a.personen.some((p) => p.jn[x] === 'ja') ? 'ja' : 'nein', 'ja']),
-  ['Behinderung', { bhPerson: 'erwNach25', gdb: '50' }, 'jn|behinderung|0|ja', (a) => a.personen.some((p) => p.jn.behinderung === 'ja') ? 'ja' : 'nein', 'ja'],
-  ['kann unter 3 Stunden arbeiten', { emStd: 'unter3' }, 'jn|erwerbsfaehig|0|nein', (a) => a.personen.some((p) => p.jn.erwerbsfaehig === 'nein') ? 'nein' : 'ja', 'nein'],
+  ['Behinderung', { bhPerson: 'erwNach25', gdb: '50' }, 'jn|behinderung|E|ja', (a) => a.personen.some((p) => p.jn.behinderung === 'ja') ? 'ja' : 'nein', 'ja'],
+  ['kann unter 3 Stunden arbeiten', { emStd: 'unter3' }, 'jn|erwerbsfaehig|E|nein', (a) => a.personen.some((p) => p.jn.erwerbsfaehig === 'nein') ? 'nein' : 'ja', 'nein'],
   ['in Ausbildung', { ausbildung: 'ich' }, 'jn|schueler|1|ja', jn('schueler'), 'ja'],
   ['Auto', { autoWert: 3000 }, 'vm|auto|0|ja', vm('auto'), 'ja'], ['Vermögen', { vermoegen: 2000 }, 'vm|geld|0|ja', (a) => ['konto', 'sparen', 'bargeld'].some((x) => a.vermoegen[x] === 'ja') ? 'ja' : 'nein', 'ja']
 ];
@@ -86,7 +86,8 @@ const IBAN = 'DE89370400440532013000', PRIV = { iban: IBAN, personen: {} };
 { let a = grund(A.ausCheck(A.leer(), ALLEIN, PERSON, F, TAG)); W.oeffnen(w, ctx(a, ALLEIN, { privat: KOPIE(PRIV) })); durch(); ck('IBAN bekannt: Konto steht unter Vermögen', a.vermoegen.konto === 'ja');
   a = grund(A.ausCheck(A.leer(), ALLEIN, PERSON, F, TAG)); W.oeffnen(w, ctx(a, ALLEIN)); durch(); ck('ohne IBAN: kein Konto', a.vermoegen.konto === 'nein' && titel() === 'Dein Antrag ist vorbereitet');
   let geholt = 0; W.oeffnen(w, ctx(a, ALLEIN, { pdf: { lib: () => { geholt++; return Promise.resolve({}); }, vordruck: () => Promise.resolve(null), ausgeben: () => {} } })); const f = $('[data-aw-privat="iban"]'); f.value = IBAN; f.dispatchEvent(new dom.window.Event('input', { bubbles: true })); klick($('.aw-unten .aw-weiter'));
-  ck('IBAN erst am Ende eingetragen, vorher „kein Konto“: kein Speichern, Hinweis', geholt === 0 && /passen nicht zusammen/.test($('.aw-meldung').textContent) && titel() === 'Fast fertig'); klick(knopf('Jetzt ansehen')); weiter(); ck('Vermögen: Satz erklärt die IBAN', /IBAN eingetragen/.test($('.aw-meldung').textContent), titel());
+  ck('IBAN erst am Ende eingetragen, vorher „kein Konto“: kein Speichern, Hinweis', geholt === 0 && /passen nicht zusammen/.test($('.aw-meldung').textContent) && titel() === 'Fast fertig'); ck('N1: Karte „Konto und Nummern“ bleibt bei diesem Widerspruch sichtbar und offen', !!$('.aw-privat') && $('.aw-privat').open && !!$('[data-aw-privat="inhaber"]')); klick(knopf('Jetzt ansehen')); weiter(); ck('Vermögen: Satz erklärt die IBAN', /IBAN eingetragen/.test($('.aw-meldung').textContent), titel());
+  const inh = $('.aw-konto [data-aw="inhaber"]'); inh.value = 'Pat Anders'; inh.dispatchEvent(new dom.window.Event('input', { bubbles: true })); weiter(); ck('N1: Name dort eingetragen, keine Sackgasse, Konto bleibt „nein“', titel() === 'Dein Antrag ist vorbereitet' && a.vermoegen.konto === 'nein', [titel(), a.vermoegen.konto]);
   ck('Konto von jemand anderem: kein Widerspruch', !A.widersprueche(a, TAG, { iban: IBAN, inhaber: 'Pat Anders' }).length && A.widersprueche(a, TAG, { iban: IBAN, inhaber: 'mira beispiel' }).length === 1); }
 // Aufenthaltstitel nie über „Weiter“
 { const a = grund(A.ausCheck(A.leer(), KIND, PERSON, F, TAG), (x) => { x.personen.forEach((p) => { p.staat = 'syrisch'; }); }); W.oeffnen(w, ctx(a, KIND), 'aufenthalt'); weiter();
@@ -111,5 +112,40 @@ const IBAN = 'DE89370400440532013000', PRIV = { iban: IBAN, personen: {} };
   ck('Entfernt: Rückgängig wird angeboten, Nummern weg', a.personen.length === 2 && !!knopf('Rückgängig') && !JSON.stringify(platz).includes('86095742719')); klick(knopf('Rückgängig'));
   ck('Rückgängig: Person, Stelle, Antworten und Nummern wieder da', JSON.stringify(a.personen) === vorher && JSON.stringify(platz).includes('86095742719') && a.personenWohnung === '3' && !knopf('Rückgängig'), [a.personen.length, a.personenWohnung]);
   klick(alle('button').filter((b) => b.textContent === 'Entfernen')[0]); weiter(); W.gehe('haushalt'); ck('Nach dem Verlassen der Seite kein Rückgängig mehr', !knopf('Rückgängig')); }
+{ const S = PAAR, a = grund(A.ausCheck(A.leer(), S, PERSON, F, TAG)); W.oeffnen(w, ctx(a, S), 'haushalt'); klick(knopf('Entfernen')); klick(knopf('+ Partnerin oder Partner')); ck('Partner entfernt, neuer dazu: kein Rückgängig, nie zwei Partner', !knopf('Rückgängig') && a.personen.filter((p) => p.rolle === 'partner').length === 1); }
+{ const a = A.ausCheck(A.leer(), ALLEIN, {}, F, TAG); a.personen[0].vor = 'Mira'; A.ausCheck(a, ALLEIN, PERSON, F, TAG); ck('Nachname fehlt noch: kein Hinweis „Im Check steht jetzt“ zum Namen', !A.checkHinweise(a, 'haushalt', TAG).some((h) => h.k === 'name')); a.personen[0].nach = 'Anders'; A.ausCheck(a, ALLEIN, Object.assign({}, PERSON, { name: 'Mira B.' }), F, TAG); ck('Gegenprobe: anderer Name wird gemeldet', A.checkHinweise(a, 'haushalt', TAG).some((h) => h.k === 'name')); }
+
+// Fehlerart „Fakt meint eine Person, die der Vordruck nicht oder woanders fragt“ (Prüfer-Funde N2, N3), Marke [aw-wer]: jeder Fakt aus dem Check × Haushalt × Alter der Kinder.
+// Erwartung hier unabhängig vom Code: wer im Check gemeint ist und wo der Vordruck fragt (unter 15 Anlage KI, 15 bis 24 WEP und EK, ab 25 gar nicht)
+{ const GEB = { 8: '01.03.2018', 14: '16.01.2012', 15: '15.01.2012', 17: '16.01.2009', 20: '01.03.2006', 26: '01.03.2000' }, erw = (p) => p.rolle !== 'kind', jung = (p) => p.x < 15, mittel = (p) => p.x >= 15 && p.x < 25, ab18 = (p) => p.x >= 18, KIFRAGT = ['ernaehrung', 'schueler', 'bezug3Jahre'];
+  const M = [ // Check, Art, Frage, Antwort, gemeint
+    [{ einkommen: [{ art: 'lohn', b: 900, p: 1 }] }, 'arbeit', 'arbeit', 'ja', (p) => p.rolle === 'ich'], [{ einkommen: [{ art: 'lohn', b: 900, p: 2 }] }, 'arbeit', 'arbeit', 'ja', (p) => p.rolle === 'partner'], [{ einkommen: [{ art: 'selbst', b: 9, p: 1 }] }, 'jn', 'selbstJetzt', 'ja', (p) => p.rolle === 'ich'],
+    [{ einkommen: [{ art: 'rente', b: 9, p: 1 }] }, 'ein', 'Renten', 'ja', (p) => p.rolle === 'ich'], [{ einkommen: [{ art: 'alg', b: 9, p: 2 }] }, 'ein', 'Arbeitslosengeld', 'ja', (p) => p.rolle === 'partner'], [{ uzBetrag: 9 }, 'jn', 'zahltUnterhalt', 'ja', (p) => p.rolle === 'ich'],
+    [{ bhPerson: 'minder' }, 'jn', 'behinderung', 'ja', (p) => !erw(p) && p.x < 18], [{ bhPerson: 'erwVor25', gdb: '80' }, 'jn', 'behinderung', 'ja', (p) => !erw(p) && ab18(p)], [{ bhPerson: 'erwNach25' }, 'jn', 'behinderung', 'ja', (p) => erw(p) || ab18(p)], [{ gdb: '50' }, 'jn', 'behinderung', 'ja', () => true],
+    [{ emStd: 'unter3' }, 'jn', 'erwerbsfaehig', 'nein', (p) => erw(p) || ab18(p)], [{ schwanger: true }, 'jn', 'schwanger', 'ja', (p) => erw(p) || p.x >= 12], [{ ernaehrung: true }, 'jn', 'ernaehrung', 'ja', () => true], [{ ausbildung: 'ich' }, 'jn', 'schueler', 'ja', (p) => p.rolle === 'ich'], [{ ausbildung: 'kind' }, 'jn', 'schueler', 'ja', (p) => !erw(p)], [{ ausbildung: 'kindBetrieb' }, 'jn', 'schueler', 'ja', (p) => !erw(p)],
+    [{ bezug: { grundsicherungsgeld: true } }, 'jn', 'bezug3Jahre', 'ja', () => true], [{ unterhalt: 200 }, 'ein', 'Unterhalt', 'ja', (p) => !erw(p)], [{ waisen: 200 }, 'ein', 'Renten', 'ja', (p) => !erw(p)]];
+  let faelle = 0;
+  for (const [check, art, id, soll, gemeint] of M) for (const adults of [1, 2]) for (const alter of [[], [8], [14], [15], [17], [20], [26], [8, 16.5], [8, 20]]) {
+    const kinder = alter.map((x) => (x === 16.5 ? 17 : x)), S = Object.assign({ adults, kids: kinder.length, young: 0, miete: 500 }, check);
+    if ((check.einkommen || []).some((e) => e.p === 2) && adults === 1) continue;
+    const neu = () => { const a = A.ausCheck(A.leer(), S, PERSON, F, TAG); let k = 0; a.personen.forEach((p) => { if (p.rolle === 'kind') p.geb = GEB[kinder[k++]]; }); return grund(a); };
+    const a = neu(), pp = a.personen.map((p) => ({ rolle: p.rolle, x: A.alter(p.geb, TAG) })), G = pp.map((p, i) => i).filter((i) => gemeint(pp[i])), wo = `[aw-wer] ${JSON.stringify(check)}, ${adults} Erw., Kinder ${kinder.join('/') || '–'}`; faelle++;
+    // Wo steht die Antwort für die gemeinte Person? [Personen] oder [] = der Vordruck fragt sie nicht
+    const platz = (i) => { const p = pp[i]; if (erw(p) || mittel(p)) return [i]; if (!jung(p)) return []; return art === 'ein' ? pp.map((q, k) => k).filter((k) => erw(pp[k])) : KIFRAGT.includes(id) ? [i] : []; };
+    const lies = (x, i) => { const p = x.personen[i]; return art === 'arbeit' ? p.arbeit : art === 'jn' ? (p.jn || {})[id] : (p.einnahmen || []).includes(id) ? 'ja' : 'nein'; }, gefragt = [...new Set(G.flatMap(platz))];
+    const falsch = (x) => x.personen.map((p, i) => i).filter((i) => lies(x, i) === soll && !gefragt.includes(i)), streit = (x) => A.widersprueche(x, TAG).filter((y) => y.fakt);
+    const folge = art === 'jn' && id === 'schueler' && kinder.some((k) => k >= 7 && k < 15); // Schulkind wird unabhängig vom Check vorausgefüllt
+    if (!folge) ck(wo + ': nie bei einer nicht gemeinten Person vorausgefüllt', !falsch(a).length, falsch(a));
+    W.oeffnen(w, ctx(a, S)); durch(); const richtig = gefragt.some((i) => lies(a, i) === soll), st = streit(a);
+    ck(wo + (gefragt.length ? ': über „Weiter“ nie still das Gegenteil' : ': gemeinte Person wird nicht gefragt, kein Widerspruch'), gefragt.length ? richtig || st.length === 1 : !st.length, [gefragt, st]);
+    if (!st.length) continue;
+    for (const i of G) { // jede gemeinte Person lässt sich angeben, ohne etwas Falsches anzukreuzen
+      const x = KOPIE(a); W.oeffnen(w, ctx(x, S), st[0].seite); const karte = $('[data-aw-fakt]'), name = String(x.personen[i].vor), k = knopf('Gemeint ist ' + name, karte) || knopf('Für ' + name, karte), frage = $(`[data-aw-frage="${id}"]`), ziel = platz(i);
+      ck(wo + ', gemeint ' + name + ': Weg vorhanden', !!k || (!!frage && ziel.length > 0 && !!knopf(x.personen[ziel[0]].vor, frage))); if (k) klick(k); if (streit(x).length || !k) { const f = $(`[data-aw-frage="${id}"]`), z = f && ziel.length && knopf(x.personen[ziel[0]].vor, f); if (z && lies(x, ziel[0]) !== soll) klick(z); }
+      ck(wo + ', gemeint ' + name + ': gelöst, Kreuz nur dort, wo der Vordruck diese Person fragt', !streit(x).length && (ziel.length ? ziel.some((z) => lies(x, z) === soll) : true) && x.personen.every((p, z) => ziel.includes(z) || lies(x, z) !== soll || lies(a, z) === soll), [streit(x), ziel]);
+    }
+  }
+  ck('[aw-wer] genug Fälle geprüft', faelle > 300, faelle);
+}
 console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (aw-bekannt)' : 'Antragsweg, Bekanntes bleibt: alle ' + n + ' Prüfungen bestanden');
 process.exit(fails ? 1 : 0);

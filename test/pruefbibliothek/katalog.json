@@ -4768,7 +4768,26 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-antragsweg-bekannt.js"
+    "test/test-antragsweg-bekannt.js#aw-bekannt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-wer",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Fakt aus dem Check meint eine Person, die der Vordruck nicht oder woanders fragt (Kind unter 15 nur Anlage KI, 15 bis 24 eigene Anlage EK, ab 25 nicht im Antrag): jeder Fakt × Haushalt × Alter; nie bei der falschen Person vorausgefüllt, nie still das Gegenteil, kein erzwungener Widerspruch, jede gemeinte Person angebbar",
+   "herkunft": "Prüfer-Funde N2, N3 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-wer"
    ],
    "fassungen": [
     "start"
