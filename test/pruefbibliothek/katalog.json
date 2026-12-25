@@ -4782,7 +4782,7 @@
   {
    "id": "af-fragen-kinderzuschlag",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabelle Kinderzuschlag: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat mit veralteten Angaben), richtiger 6-Monats-Zeitraum mit und ohne laufenden Kinderzuschlag, genaue Tage bei 1 bis 12 Tagen, Bestätigung immer mit Datum, jeder Punkt „von Hand“ mit Text; stellt die zweite Person den Antrag, landet jede Antwort bei der echten Person; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); „Stimmt das noch?“ zeigt jede Angabe aus dem Antrag",
+   "pruefung": "Fragen-Tabelle Kinderzuschlag: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat mit veralteten Angaben), richtiger 6-Monats-Zeitraum mit und ohne laufenden Kinderzuschlag, genaue Tage bei 1 bis 12 Tagen, Bestätigung immer mit Datum, jeder Punkt „von Hand“ mit Text; stellt die zweite Person den Antrag, landet jede Antwort bei der echten Person; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); „Stimmt das noch?“ zeigt jede Angabe aus dem Antrag; anderer Vorname auf derselben Karte: fragen statt still löschen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -4839,7 +4839,7 @@
   {
    "id": "af-fragen-kindergeld",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabelle Kindergeld: 600 Zufallshaushalte werden immer fertig (keine Sackgasse), jede offene Frage und jeder Punkt „von Hand“ hat einen einfachen Text, „seit“ passt zum Familienstand, ab 25 nur mit Hinweis auf Behinderung; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json)",
+   "pruefung": "Fragen-Tabelle Kindergeld: 600 Zufallshaushalte werden immer fertig (keine Sackgasse), jede offene Frage und jeder Punkt „von Hand“ hat einen einfachen Text, „seit“ passt zum Familienstand, ab 25 nur mit Hinweis auf Behinderung; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); anderer Vorname auf derselben Karte: fragen statt still löschen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -6756,7 +6756,7 @@
   {
    "id": "af-fragen-elterngeld",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabelle Elterngeld: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat), anderer Elternteil im Haushalt oder außerhalb richtig zugeordnet, Lebensmonate mit richtigem Datum, jeder Grund aus pruefeMonate() in einfachen Worten, „keine“ nie aus einer leeren Liste gefolgert, jeder Punkt „von Hand“ mit Text; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); „Stimmt das noch?“ zeigt jede Angabe aus dem Antrag",
+   "pruefung": "Fragen-Tabelle Elterngeld: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat), anderer Elternteil im Haushalt oder außerhalb richtig zugeordnet, Lebensmonate mit richtigem Datum, jeder Grund aus pruefeMonate() in einfachen Worten, „keine“ nie aus einer leeren Liste gefolgert, jeder Punkt „von Hand“ mit Text; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); „Stimmt das noch?“ zeigt jede Angabe aus dem Antrag; anderer Vorname auf derselben Karte: fragen statt still löschen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "mittel",

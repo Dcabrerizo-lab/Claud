@@ -4,7 +4,7 @@
 // Zusätze zur Form: liste mit max 1 = ein zusammengehöriger Satz Angaben; Unterfrage frei: true = darf leer bleiben; gruende auch als function (k).
 var FragenKindergeld = (function () {
   'use strict';
-  /* global Akte, KindergeldAntrag */
+  /* global Akte, PersonenStand, KindergeldAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var modul = function () { return typeof KindergeldAntrag !== 'undefined' ? KindergeldAntrag : node ? require('../kindergeld-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
@@ -34,7 +34,9 @@ var FragenKindergeld = (function () {
   var SEIT = { verheiratet: ['Seit wann bist du verheiratet?', 'Seit wann ist {n} verheiratet?'], eingetragen: ['Seit wann lebst du in einer eingetragenen Lebenspartnerschaft?', 'Seit wann lebt {n} in einer eingetragenen Lebenspartnerschaft?'], verwitwet: ['Seit wann bist du verwitwet?', 'Seit wann ist {n} verwitwet?'],
     getrennt: ['Seit wann lebst du dauerhaft getrennt?', 'Seit wann lebt {n} dauerhaft getrennt?'], geschieden: ['Seit wann bist du geschieden?', 'Seit wann ist {n} geschieden?'], aufgehoben: ['Seit wann ist deine Lebenspartnerschaft aufgehoben?', 'Seit wann ist die Lebenspartnerschaft von {n} aufgehoben?'] };
 
+  var PST = typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('../personen-stand.js') : null;
   var fragen = {
+    personGewechselt: PST.frage(), // anderer Vorname auf derselben Karte: nie still löschen, fragen
     // Auch Kinder, die nicht im Haushalt leben (Punkt 5 und 6). Nur anfügen und berichtigen; entfernt wird auf der Haushaltsseite
     kind: { art: 'liste', nurNeu: true, neu: 'Weiteres Kind', max: 12, text: 'Für welche Kinder geht es?', hilfe: 'Trage alle eigenen Kinder ein, auch wenn du schon Kindergeld bekommst oder sie woanders leben.',
       felder: { vor: { art: 'text', text: 'Wie heißt das Kind mit Vornamen?' }, nach: { art: 'text', text: 'Wie heißt das Kind mit Nachnamen?' }, geb: { art: 'datum', text: 'Wann ist das Kind geboren?', zufall: function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(2008, 2025); } } },
@@ -104,7 +106,7 @@ var FragenKindergeld = (function () {
       anlageAusland: 'Zusätzlich die „Anlage Ausland“ der Familienkasse ausfüllen', weiterePerson: 'Es gibt noch einen weiteren Elternteil, die Zeile reicht nur für eine Person: Schreibe die Angaben auf ein Extrablatt', annahmebeschluss: 'Bei einem Adoptivkind: Beschluss des Familiengerichts über die Adoption beilegen',
       'zuLang:': function (rest, k) { return 'Zu lang für das Feld, bitte klein von Hand eintragen: ' + feld(rest) + wert(k); }, 'feld:': function (rest, k) { return 'Bitte selbst eintragen: ' + feld(rest) + wert(k); }
     },
-    gruende: { widerspruch: 'Bisher steht bei keinem Kind, dass du Kindergeld beantragen möchtest. Ohne Kind gibt es keinen Antrag.' },
+    gruende: { widerspruch: function (k) { return (k.x || {}).id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : 'Bisher steht bei keinem Kind, dass du Kindergeld beantragen möchtest. Ohne Kind gibt es keinen Antrag.'; } },
     lauf: function (a) { A().kennungen(a); modul().aufraeumen(a); } // neue Partnerin, neuer Partner, anderes Kind auf derselben Karte: alte Antworten weg
   };
 })();

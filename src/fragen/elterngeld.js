@@ -5,7 +5,7 @@
 //   aendern: [Kürzel] = was bei „widerspruch“ außer der Frage selbst falsch sein kann. Einträge mit weiter: true sind nur Hinweise und halten nie auf.
 var FragenElterngeld = (function () {
   'use strict';
-  /* global Akte, ElterngeldAntrag */
+  /* global Akte, PersonenStand, ElterngeldAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var modul = function () { return typeof ElterngeldAntrag !== 'undefined' ? ElterngeldAntrag : node ? require('../elterngeld-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, zwei = function (n) { return ('0' + n).slice(-2); };
@@ -40,7 +40,7 @@ var FragenElterngeld = (function () {
   function jahrVor(a) { var t = st(a); return t ? 'im Jahr ' + (t[2] - 1) : 'im Kalenderjahr vor der Geburt'; }
   function monateVor(a) { var t = st(a); if (!t) return 'in den 12 Monaten vor dem Monat der Geburt'; var m = t[2] * 12 + t[1] - 1, n = function (x) { return MONAT[x % 12] + ' ' + Math.floor(x / 12); }; return 'von ' + n(m - 12) + ' bis ' + n(m - 1); }
   // Mit einem Grund aus ausklammern verschiebt sich der Zeitraum: keine festen Monate nennen
-  function vorZeit(k) { if (!(k.x || {}).id || k.x.id !== 'ausklammern') { if (verschoben(k)) return ((wem(k) || {}).eg || {}).gewinn === 'ja' ? 'in dem Kalenderjahr, das zählt (ohne ein Jahr mit Mutterschutz oder Elterngeld),' : 'in den letzten 12 Monaten, die zählen (ohne die Monate mit Mutterschutz oder Elterngeld),'; } return ((wem(k) || {}).eg || {}).gewinn === 'ja' ? jahrVor(k.a) : monateVor(k.a); }
+  function vorZeit(k) { if (!(k.x || {}).id || k.x.id !== 'ausklammern') { if (verschoben(k)) return ((wem(k) || {}).eg || {}).gewinn === 'ja' ? 'in dem Kalenderjahr, das zählt (ohne ein Jahr mit den Gründen, die du gerade angegeben hast),' : 'in den letzten 12 Monaten, die zählen (ohne die Monate mit den Gründen, die du gerade angegeben hast),'; } return ((wem(k) || {}).eg || {}).gewinn === 'ja' ? jahrVor(k.a) : monateVor(k.a); }
   function mitZeit(ich, andere) { return function (k) { return je(ich, andere)(k).replace('{zeit}', vorZeit(k)); }; }
   // Antwort mit dem Zeitraum merken, für den sie gilt (Rechenteil: zeitAlt)
   function mitZeitraum(id, q) { var s = q.setz; q.setz = function (k, v) { s(k, v); var g = eg(k); (g.zeitFuer = g.zeitFuer || {})[id] = modul().zeitraumVor(g); }; q.aendern = ['ausklammern']; return q; }
@@ -104,7 +104,9 @@ var FragenElterngeld = (function () {
   function manchmal(q, p) { q.zufall = function (k, z) { if (z() < p) { q.keine.setz(k, true); return []; } var l = []; for (var n = z.zahl(1, Math.min(2, q.max)); n; n--) { var e = {}, kk = dazu({}, k); kk.eintrag = e; Object.keys(q.felder).forEach(function (f) { var u = q.felder[f]; e[f] = u.zufall ? u.zufall(kk, z) : u.wahl ? z.aus(u.wahl)[0] : 'Muster'; }); l.push(e); } return l; }; return q; } // nur für den Test
   function egVon(k) { return (k.a.eg = k.a.eg || {}); }
 
+  var PST = typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('../personen-stand.js') : null;
   var fragen = {
+    personGewechselt: PST.frage(), // anderer Vorname auf derselben Karte: nie still löschen, fragen
     stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Es geht um eure Lage jetzt und in der nächsten Zeit.', aendern: wechselnd, zeigt: zeigt, lies: function (k) { return (k.a.eg || {}).stand; }, setz: function (k) { modul().bestaetige(k.a, k.tag); } },
 
     // ---------- Das Kind ----------
@@ -267,6 +269,7 @@ var FragenElterngeld = (function () {
       widerspruch: function (k) {
         var id = (k.x || {}).id, e = k.a.eg || {};
         return {
+          personGewechselt: 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.',
           aufgenommen: 'Dieser Tag liegt vor der Geburt des Kindes. Bitte prüfe beide Daten.', geschwisterAufgenommen: 'Dieser Tag liegt vor der Geburt des Kindes. Bitte prüfe beide Daten.',
           frueh: 'Der errechnete Termin liegt weniger als 6 Wochen nach der Geburt. Bei „Ja“ fragen wir den Termin noch einmal.', mehrlinge: 'Im Haushalt stehen mehr Kinder mit diesem Geburtsdatum.', mutterschaft: 'Du hast „Keine“ und zugleich eine Leistung angegeben.',
           allein: e.entlastung === 'nein' ? 'Der erste Punkt gilt nur mit Steuerklasse II oder Anspruch auf den Entlastungsbetrag.' : 'Der erste Punkt gilt nur, wenn keine Partnerin, kein Partner und auch nicht der andere Elternteil bei dir wohnt.',

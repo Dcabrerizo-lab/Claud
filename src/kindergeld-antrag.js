@@ -35,12 +35,12 @@ var KindergeldAntrag = (function () {
   // Neue Partnerin, neuer Partner: Die Fragen zu Arbeit und Ausland meinen alle Eltern zusammen → neu fragen
   var BEREICHE = function () { return [PS().FAMILIE, { bereich: 'kg', weg: function (a, w) { if (w.partner) kinder(a).forEach(function (x) { var k = x.p.kg; if (!k) return; FRAGEN.forEach(function (q) { delete k[q[0]]; }); if (k.status === 'andere') delete k.status; }); } }]; };
   function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE()); }
-  function passend(a) { return PS().passend(a, BEREICHE()); }
+  function passend(a, nurSicher) { return PS().passend(a, BEREICHE(), nurSicher); }
   function eigene(a) { return mit(a, 'andere').filter(function (x) { return eltern(x.p.kg.zuMir); }); }
 
   function fehlende(a, tag) {
-    a = passend(a);
-    var aus = [], K = A(), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i) { aus.push(i == null ? { id: id, seite: seite } : { id: id, seite: seite, person: i }); };
+    a = passend(a, true);
+    var aus = PS().offene(a, BEREICHE()), K = A(), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i) { aus.push(i == null ? { id: id, seite: seite } : { id: id, seite: seite, person: i }); };
     var stamm = function (p, i, felder) { felder.forEach(function (f) { if (f === 'geb' ? !K.datumLage(p.geb, 'vor', tag) : f === 'plz' ? !!PS().plzFehlt(p) : !txt(p[f])) dazu(f === 'plz' ? PS().plzFehlt(p) : f, 'person', i); }); };
     stamm(ich, 0, ['nach', 'vor', 'geb', 'geburtsort', 'staat', 'str', 'nr', 'plz', 'ort']); if (K.FAM.indexOf(ich.familienstand) < 0) dazu('familienstand', 'familie', 0); else if (PS().seitFehlt(ich, tag)) dazu('familienstandSeit', 'familie', 0);
     var pa = partner(a); if (pa && K.FAM.indexOf(pa.familienstand) < 0) dazu('familienstand', 'familie', a.personen.indexOf(pa));

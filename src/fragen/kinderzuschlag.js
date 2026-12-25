@@ -4,7 +4,7 @@
 // Zusätze zur Form: liste mit max 1 = ein zusammengehöriger Satz Angaben; gruende auch als function (k); bei „widerspruch“ nennt aendern: [Kürzel], was außer der Frage selbst falsch sein kann.
 var FragenKinderzuschlag = (function () {
   'use strict';
-  /* global Akte, KinderzuschlagAntrag */
+  /* global Akte, PersonenStand, KinderzuschlagAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var modul = function () { return typeof KinderzuschlagAntrag !== 'undefined' ? KinderzuschlagAntrag : node ? require('../kinderzuschlag-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
@@ -75,7 +75,9 @@ var FragenKinderzuschlag = (function () {
     var h = a.kiz = a.kiz || {}, p = partner(a); A().kennungen(a); if (wer === 'partner' && p) h.steller = p.id; else delete h.steller;    
   }
 
+  var PST = typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('../personen-stand.js') : null;
   var fragen = {
+    personGewechselt: PST.frage(), // anderer Vorname auf derselben Karte: nie still löschen, fragen
     // Nur, wenn die Postleitzahl nicht 5 Ziffern hat (src/personen-stand.js, plzFehlt). Gleich in Kindergeld und Kinderzuschlag
     wohnland: { art: 'text', aendern: ['plz'], text: 'In welchem Land wohnst du?', hilfe: 'Eine deutsche Postleitzahl hat 5 Ziffern. Wohnst du in Deutschland, schreibe Deutschland und berichtige sie.', zufall: function (k, z) { return z.aus(['Österreich', 'Deutschland']); }, lies: function (k) { return k.a.personen[0].wohnland; }, setz: function (k, v) { k.a.personen[0].wohnland = v; } },
     // Der Vordruck verlangt „seit“ bei allem außer ledig. Gespeichert mit dem Stand, zu dem es gehört; getrenntSeit (andere Anträge) kennt ihn nicht, bekommt das Datum aber mit. Gleich in Kindergeld und Kinderzuschlag
@@ -174,7 +176,7 @@ var FragenKinderzuschlag = (function () {
     if (p.rolle === 'andere') return [['status', 'kizAndere', 'Wohnt ständig hier']].concat(s === 'wohnt' ? [['verhMir', 'kizAndere', 'Verwandt mit dir'], ['verhPartner', 'kizAndere', 'Verwandt mit ' + pName(a)]] : []);
     if (p.rolle !== 'kind') return (i === steller(a) ? [['familienstand', 'familie', 'Familienstand'], ['familienstandSeit', 'familie', 'Familienstand seit']] : []).concat([['frueher', 'kizPerson', 'Früherer Nachname'], ['frueherName', 'kizPerson', 'Früherer Nachname'], ['ausbildung', 'kizPerson', 'Ausbildung oder Studium'], ['stationaer', 'kizPerson', 'Stationäre Einrichtung'], ['auslandGeld', 'kizPerson', 'Geld aus dem Ausland statt Kindergeld']], geld);
     return [['status', 'kizKinder', 'Kinderzuschlag']].concat(!hier ? [] : [['zuMir', 'kizKinder', 'Verwandt mit dir']].concat(partner(a) ? [['zuPartner', 'kizKinder', 'Verwandt mit ' + pName(a)]] : [], s === 'beantragen' ? (partner(a) ? [['kgAn', 'kizKinder', 'Kindergeld bekommt']] : []).concat([['staendig', 'kizKinder', 'Lebt immer hier']], o.staendig === 'nein' ? [['abwesend', 'kizKinder', 'Wo in der übrigen Zeit']] : []) : s === 'zeitweise' ? [['anwesend', 'kizKinder', 'Zeitweise hier']] : [],
-      [['lage', 'kizKind', 'Lage']], bedarf, M.verh(p, 'zuMir') === 'leiblich' && M.verh(p, 'zuPartner') === 'leiblich' && partner(a) ? [] : [['elternteil', 'kizKind', 'Anderer leiblicher Elternteil']], geld, (o.ein || []).indexOf('unterhalt') >= 0 ? [['wenigUnterhalt', 'kizEinnahmen', 'Unterhalt unter ' + (o.wenigGrenze || '?') + ' Euro']] : []));
+      [['lage', 'kizKind', 'Lage']], bedarf, M.verh(p, 'zuMir') === 'leiblich' && M.verh(p, 'zuPartner') === 'leiblich' && partner(a) ? [] : [['elternteil', 'kizKind', 'Anderer leiblicher Elternteil']], geld, (o.ein || []).indexOf('unterhalt') >= 0 && o.wenigGrenze ? [['wenigUnterhalt', 'kizEinnahmen', 'Unterhalt unter ' + o.wenigGrenze + ' Euro']] : []));
   }
   function haushaltListe(a) { var h = kz(a); return [['laeuft', 'kizStart', 'Bekommt schon Kinderzuschlag'], ['vermoegen', 'kizVermoegen', 'Erhebliches Vermögen'], ['mehrbedarf', 'kizMehrbedarf', 'Mehrbedarf der Erwachsenen']].concat(h.mehrbedarf === 'ja' ? [['schwanger', 'kizMehrbedarf', 'Schwangerschaft']].concat(h.schwanger === 'ja' ? [['entbindung', 'kizMehrbedarf', 'Voraussichtliche Geburt']] : []) : [], [['wohnen', 'wohnen', 'Wohnen'], ['warmwasser', 'heizung', 'Warmes Wasser']], a.wohnen === 'eigentum' ? [['kurzDa', 'kizWohnen', 'Seit diesem oder letztem Jahr hier'], ['einzug', 'kizWohnen', 'Eingezogen am']] : [], /^(miete|eigentum)$/.test(a.wohnen) ? [['belege', 'kizWohnen', 'Nachweise zur Wohnung']] : []); }
   // Gemeinsame Kürzel (src/fragen/gemeinsam.js) hier nur zum Anzeigen
@@ -234,6 +236,7 @@ var FragenKinderzuschlag = (function () {
       vergangen: 'Dieser Termin ist mehr als 3 Wochen vorbei. Ist das Baby da, ändere die Antwort zur Schwangerschaft und trage das Kind ein.',
       widerspruch: function (k) {
         var id = (k.x || {}).id, p = k.p;
+        if (id === 'personGewechselt') return 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.';
         if (id === 'status' && !p) return 'Bisher steht bei keinem Kind, dass du Kinderzuschlag beantragen möchtest. Ohne Kind gibt es keinen Antrag.';
         if (id === 'status') return A().alter(p.geb, k.tag) >= 25 ? 'Ab 25 gibt es für ein Kind keinen Kinderzuschlag mehr.' : /^(verheiratet|eingetragen|getrennt)$/.test(p.familienstand) || (kz(p).lage || []).indexOf('verheiratet') >= 0 ? 'Für ein verheiratetes Kind gibt es keinen Kinderzuschlag.' : 'Kinderzuschlag gibt es nur für leibliche oder adoptierte Kinder von dir oder der Person, mit der du zusammenlebst.';
         if (id === 'kgAn') return 'Den Antrag muss die Person stellen, die das Kindergeld bekommt. Bisher steht hier: ' + (steller(k.a) ? 'Du bekommst' : pName(k.a) + ' bekommt') + ' es für alle Kinder.';
