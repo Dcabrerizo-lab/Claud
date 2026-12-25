@@ -32,7 +32,7 @@
   "kw.modus": "Was gibst du weiter?",
   "kw.modus.blatt": "Nur ausgewählte Teile (Ergebnis, Laufzettel, Fristen, Musterschreiben)",
   "kw.modus.vorgang": "Ganzer Vorgang mit allen gespeicherten Eingaben",
-  "kw.modus.vorgang.t": "Dein Klient bekommt, was du unten anhakst. Konto und Nummern gehen nie mit. Er kann in seiner SoLo-App damit weiterarbeiten.",
+  "kw.modus.vorgang.t": "Dein Klient bekommt, was du unten anhakst. Er kann in seiner SoLo-App damit weiterarbeiten. Konto und Nummern gehen von dir nie mit. Von deinem Klienten bekommst du sie nur, wenn er sie extra anhakt.",
   "kw.vorgang.h": "Das bekommt dein Klient:",
   "kw.h": "An die SoLo-App des Klienten geben",
   "kw.intro": "Dein Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert.",
@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "Eingaben aus „Brief prüfen“ ({n})",
   "kw.teil.pruefungT": "Dazu gehören „Name und Anschrift“ und „Angaben und Formular-Eingaben“. Beides geht dann mit. Briefe einer anderen Person gehen nicht mit.",
   "kw.teil.akte": "Angaben für Anträge",
-  "kw.teil.akteT": "Zum Beispiel Namen, Geburtsdatum, Geburtsort, Staatsangehörigkeit, Familienstand, Telefon, Arbeitgeber, Einkommen, Vermögen, Miete und Gesundheit aller Personen, auch über den anderen Elternteil. Kontonummer, Steuer-ID und Versicherungsnummern gehen nie mit.",
+  "kw.teil.akteT": "Zum Beispiel Namen, Geburtsdatum, Geburtsort, Staatsangehörigkeit, Familienstand, Telefon, Arbeitgeber, Einkommen, Vermögen, Miete und Gesundheit aller Personen, auch über den anderen Elternteil. Kontonummer, Steuer-ID und Versicherungsnummern sind hier nicht dabei.",
   "kw.teil.akteThemen": "Themen: {themen}.",
   "kw.th.person": "Personen ({n})",
   "kw.th.geld": "Arbeit und Geld",
@@ -196,5 +196,8 @@
   "kw.ft.akte": "Angaben für Anträge ({n})",
   "kw.teil.aufenthaltHier": "Darin steht auch dein Aufenthalt.",
   "kw.teil.defekt": "Lässt sich nicht weitergeben, bleibt hier: {teile}",
-  "kw.imp.altDa": "Deine eigenen Angaben sind im alten Vorgang noch da."
+  "kw.imp.altDa": "Deine eigenen Angaben sind im alten Vorgang noch da.",
+  "kw.teil.nummern": "Auch Kontonummer, Steuer-ID und Versicherungsnummern mitgeben",
+  "kw.teil.nummernT": "Dann muss die Beratungsstelle sie nicht noch einmal eintippen. Gib sie nur Stellen, denen du vertraust.",
+  "kw.imp.nummern": "Kontonummer, Steuer-ID und Versicherungsnummern"
 }

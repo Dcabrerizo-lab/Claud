@@ -43,14 +43,14 @@ var Weitergabe = (function () {
   var QR_MAX = 25; // größte QR-Version, die noch sicher vom Bildschirm gescannt wird (Fehlerkorrektur L)
   var LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
   // Gespeicherte Eingaben eines Vorgangs, die weitergegeben werden dürfen (Teil von Vorgaenge.DATEN; ohne die Haken der Beraterin)
-  var FELDER = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung', 'lotse.akte'];
+  var FELDER = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung', 'lotse.akte', 'lotse.akte-privat'];
   // lotse.pruefung: Eingaben aus „Brief prüfen“ (F7 Schritt 2, 21.12.2026), nur mit ausdrücklich gesetztem Haken und nur als Auszug (pruefungAuszug)
   // lotse.schreiben: in „Brief prüfen“ erstellte Widersprüche (Text, immer deutsch; src/app.js schreibenMerken), seit 13.12.2026 Teil der Weitergabe
   // lotse.antraege („Meine Anträge“) seit 13.12.2026 (Entscheidung E4). lotse.herkunft (Hinweis „von Ratsuchenden“) wird bewusst NICHT weitergegeben.
-  // lotse.akte („Angaben für Anträge“, 25.12.2026): nur mit eigenem Haken, nie vorgewählt, nur als Auszug (src/akte-auszug.js), Aufenthalt nur mit zweitem Haken. lotse.akte-privat (Konto, Nummern): NICHT in FELDER, geht nie mit. Test [wg-akte]
+  // lotse.akte („Angaben für Anträge“, 25.12.2026): nur mit eigenem Haken, nie vorgewählt, nur als Auszug (src/akte-auszug.js), Aufenthalt nur mit zweitem Haken. lotse.akte-privat (Konto, Nummern): nur mit drittem Haken „nummern“, nur von Ratsuchenden (von 'rs') und nur zusammen mit lotse.akte; steht der Schlüssel im Inhalt, war der Haken gesetzt (auch leer: dann stehen Nummern in lotse.akte). Rückweg nie. Test [wg-akte], [wg-nummern]
   // Teile beim Weitergeben (Haken): je Feld einer, dazu 'p' = Name, Geburtsdatum, Anschrift, Telefon aus lotse.state (einzeln abwählbar, Datensparsamkeit)
   // – ohne 'p' gehen auch keine Widersprüche ('schreiben') mit, weil darin Name und Anschrift stehen (vorgangBauen)
-  var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'akte', 'aufenthalt', 'schreiben', 'pruefung', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
+  var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'akte', 'nummern', 'aufenthalt', 'schreiben', 'pruefung', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
   var TEILE = ['hilfen', 'unterlagen', 'fristen', 'briefe'];
   var ZEILEN = ['h', 'h3', 'p', 'li', 'small', 'pre'];
   var MAX_BILD = 30 * 1024 * 1024; // Foto mit QR-Code höchstens 30 MB
@@ -370,7 +370,7 @@ var Weitergabe = (function () {
     if (istObj(j.n)) o.n = j.n;
     return JSON.stringify(o);
   }
-  var FELD_OK = { 'lotse.akte': function (j) { return AZ.formOk(j); }, 'lotse.pruefung': pruefungOk, 'lotse.state': stateOk, 'lotse.einfach': einfachOk, 'lotse.pfaendung': pfaendungOk, 'lotse.pflegecheck': pflegeOk, 'lotse.fristliste': function (j) { return fristenOk(j); },
+  var FELD_OK = { 'lotse.akte-privat': function (j) { return AZ.privatOk(j); }, 'lotse.akte': function (j) { return AZ.formOk(j); }, 'lotse.pruefung': pruefungOk, 'lotse.state': stateOk, 'lotse.einfach': einfachOk, 'lotse.pfaendung': pfaendungOk, 'lotse.pflegecheck': pflegeOk, 'lotse.fristliste': function (j) { return fristenOk(j); },
     'lotse.haushalt': istObj, 'lotse.haken': istObj, 'lotse.ausziehen': istObj, 'lotse.schulden': istObj, 'lotse.antraege': function (j) { return antraegeOk(j); }, 'lotse.schreiben': function (j) { return schreibenOk(j); } };
   // „Meine Anträge“ (src/antraege.js leer/normiere): { v: 1, a: { <Leistung>: { … } } }; Einzelheiten prüft Antraege.normiere beim Laden
   function antraegeOk(j) { return istObj(j) && nurFelder(j, ['v', 'a']) && j.v === 1 && istObj(j.a) && Object.keys(j.a).length <= 80 && Object.keys(j.a).every(function (k) { return istObj(j.a[k]); }); }
@@ -434,6 +434,7 @@ var Weitergabe = (function () {
         d[k] = v; n++;
       }
       if (!n) return null;
+      if (d['lotse.akte-privat'] != null && !(o.von === 'rs' && d['lotse.akte'] != null)) return null; // Konto und Nummern nur von Ratsuchenden und nur mit den Angaben, zu denen sie gehören
       r.daten = d;
       if (o.von != null) { if (o.von !== 'rs') return null; r.von = 'rs'; }
       if (o.l != null) { if (LANGS.indexOf(o.l) < 0) return null; r.l = o.l; }
@@ -451,11 +452,13 @@ var Weitergabe = (function () {
   function pLeer(p) { return !istObj(p) || !Object.keys(p).some(function (k) { return typeof p[k] === 'string' && p[k].trim(); }); }
   // daten = gespeicherte Werte des Vorgangs (Schlüssel → JSON-Text). Ergebnis: [{ id, n (Anzahl, nur Fristen), ok (Teil allein gültig) }] in fester Reihenfolge.
   // ok = false: der Teil allein besteht die Prüfung nicht (z. B. zu groß) – die App bietet ihn dann nicht an und sagt es.
-  function vorgangTeile(daten) {
+  // rs: Weg Ratsuchende → Beratung; nur dort gibt es den Haken „nummern“
+  function vorgangTeile(daten, rs) {
     daten = daten || {};
     var out = [];
     TEIL_IDS.forEach(function (id) {
       if (id === 'p') { var st = jsonOder(daten['lotse.state']); if (st && !pLeer(st.p)) out.push({ id: 'p', ok: true }); return; }
+      if (id === 'nummern') { if (rs && out.some(function (x) { return x.id === 'akte' && x.ok; }) && AZ.hatNummern(jsonOder(daten['lotse.akte']), jsonOder(daten['lotse.akte-privat']))) out.push({ id: id, ok: true }); return; }
       if (id === 'aufenthalt') { if (!out.some(function (x) { return x.id === 'akte' && x.ok; })) return; var ak = jsonOder(daten['lotse.akte']); if (AZ.hatAufenthalt(ak)) out.push({ id: id, ok: true }); return; } // zweiter Haken zu „Angaben für Anträge“
       var k = 'lotse.' + id, v = daten[k];
       if (id === 'antraege' || id === 'haken') v = ohneAsyl(id, v);
@@ -467,7 +470,7 @@ var Weitergabe = (function () {
       // Werden immer gespeichert, auch leer: nur echte Angaben zählen (sonst stünde „Pfändungsschutz“ bei jedem Vorgang)
       if (id === 'pfaendung' && !(j && (j.art || j.netto))) return;
       if (id === 'einfach' && !(j && istObj(j.es) && Object.keys(j.es).some(function (n) { var x = j.es[n]; return x !== '' && x != null && x !== false && !(istObj(x) && !Object.keys(x).length); }))) return;
-      if (id === 'akte') { if (!AZ.voll(j)) return; v = akteAuszug(v, true); }
+      if (id === 'akte') { if (!AZ.voll(j)) return; v = akteAuszug(v, true, true); }
       if (id === 'state' && !stateBefuellt(j)) return;
       if (id === 'pruefung') { v = pruefungAuszug(v); if (!v) return; }
       var probe = {}; probe[k] = id === 'state' ? ohneP(v) : v;
@@ -508,9 +511,9 @@ var Weitergabe = (function () {
   // Ist der Teil gewählt? Eingaben aus „Brief prüfen“ nur, wenn der Haken ausdrücklich gesetzt ist (Datensparsamkeit: Aktenzeichen, Gutachten);
   // alle anderen Teile sind vorgewählt
   // „Angaben für Anträge“ und Aufenthalt ebenso: nie vorgewählt
-  function teilAn(id, wahl) { return /^(pruefung|akte|aufenthalt)$/.test(id) ? !!wahl && wahl[id] === true : !wahl || wahl[id] !== false; }
+  function teilAn(id, wahl) { return /^(pruefung|akte|aufenthalt|nummern)$/.test(id) ? !!wahl && wahl[id] === true : !wahl || wahl[id] !== false; }
   // Text der Akte → Auszug als Text; null: nicht lesbar
-  function akteAuszug(v, mitAufenthalt) { var j = jsonOder(v); return istObj(j) && Array.isArray(j.personen) ? JSON.stringify(AZ.auszug(j, mitAufenthalt)) : null; }
+  function akteAuszug(v, mitAufenthalt, mitNr, fehltNoch) { var j = jsonOder(v); return istObj(j) && Array.isArray(j.personen) ? JSON.stringify(AZ.auszug(j, mitAufenthalt, mitNr, fehltNoch)) : null; }
   // „Meine Anträge“ und Laufzettel: Ein Eintrag zu Asylbewerberleistungen verrät den Aufenthalt und geht nur mit dem Aufenthalts-Haken mit (Prüferfund G3, 25.12.2026). null: nichts übrig. Test [wg-asyl]
   function ohneAsyl(id, v) { var j = jsonOder(v), o = id === 'antraege' ? j && j.a : j; if (!istObj(o)) return v; var k = Object.keys(o), w = k.filter(function (x) { return /asyl/i.test(x); }); if (!w.length) return v; if (w.length === k.length) return null; w.forEach(function (x) { delete o[x]; }); return JSON.stringify(j); }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
@@ -545,7 +548,7 @@ var Weitergabe = (function () {
   function vorgangBauen(daten, wahl, meta) {
     meta = meta || {}; wahl = wahl || {};
     var an = function (id) { return teilAn(id, wahl); };
-    var alle = vorgangTeile(daten), pAb = alle.some(function (x) { return x.id === 'p'; }) && !an('p');
+    var alle = vorgangTeile(daten, meta.von === 'rs'), pAb = alle.some(function (x) { return x.id === 'p'; }) && !an('p');
     // Eingaben aus „Brief prüfen“ enthalten Name, Anschrift und Werte aus dem Check: nur zusammen mit beiden (ohne den Check hielte die App beim
     // Empfänger die übernommenen Werte für überholt und leerte sie). Test [wg-pruefung].
     var prAb = pAb || alle.some(function (x) { return x.id === 'state' && !(x.ok && an('state')); });
@@ -553,16 +556,18 @@ var Weitergabe = (function () {
     // die Haken in src/klient.js wählen sie dann sichtbar mit ab). Test [wg-p-schreiben].
     var teile = alle.filter(function (x) { return x.ok && an(x.id) && !(pAb && x.id === 'schreiben') && !(prAb && x.id === 'pruefung') && !(pAb && x.id === 'akte'); }).map(function (x) { return x.id; });
     var d = {}, n = 0;
+    var mitNr = teile.indexOf('nummern') >= 0 && teile.indexOf('akte') >= 0;
     teile.forEach(function (id) {
-      if (id === 'p' || id === 'aufenthalt') return;
+      if (id === 'p' || id === 'aufenthalt' || id === 'nummern') return;
       var k = 'lotse.' + id, v = daten[k];
-      if (id === 'akte') v = akteAuszug(v, an('aufenthalt')); // enthält Namen und Geburtsdaten: ohne „Name und Anschrift“ geht sie nicht mit (pAb oben)
+      if (id === 'akte') v = akteAuszug(v, an('aufenthalt'), mitNr, !mitNr && AZ.privatVoll(AZ.privatAuszug(jsonOder(daten['lotse.akte-privat']), jsonOder(v)))); // enthält Namen und Geburtsdaten: ohne „Name und Anschrift“ geht sie nicht mit (pAb oben)
       if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
       if (id === 'fristliste') v = fristenRueckfall(v);
       if ((id === 'antraege' || id === 'haken') && !(an('akte') && an('aufenthalt') && !pAb)) v = ohneAsyl(id, v);
       if (id === 'pruefung') v = pruefungAuszug(v, alle.some(function (x) { return x.id === 'pflegecheck'; }) && !an('pflegecheck'));
       if (!v) return;
       d[k] = v; n++;
+      if (id === 'akte' && mitNr) d['lotse.akte-privat'] = JSON.stringify(AZ.privatAuszug(jsonOder(daten['lotse.akte-privat']), JSON.parse(v)));
     });
     if (!n && teile.indexOf('p') >= 0) { var st = jsonOder(daten['lotse.state']); if (st) { d['lotse.state'] = JSON.stringify({ s: {}, p: st.p }); n++; } } // nur Name und Anschrift
     if (!n) return null;
@@ -707,7 +712,7 @@ var Weitergabe = (function () {
       var seen = {};
       FELDER.forEach(function (k) {
         if (!o.daten[k]) return;
-        var key = 'kw.teil.' + k.replace('lotse.', '');
+        var key = k === 'lotse.akte-privat' ? 'kw.imp.nummern' : 'kw.teil.' + k.replace('lotse.', '');
         if (k === 'lotse.fristliste') { out.push({ id: k, text: tt('kw.imp.fristen') }); return; }
         // Teil, den diese Fassung nicht anzeigt (Start: Geld, Ausziehen; Pflege: Kinder-/Geld-Teile): wird gesagt statt verschwiegen (Zweitprüfung 13.12.2026)
         // und NICHT übernommen, ohne Haken (Prüfer-Fund 13.12.2026: unsichtbar gespeichert, erschien beim Rückweg als Haken; Test [wg-unsichtbar])
@@ -821,7 +826,10 @@ var Weitergabe = (function () {
     if (o.typ === 'vorgang') {
       FELDER.forEach(function (k) { if (w[k] && o.daten[k]) d[k] = k === 'lotse.fristliste' ? ui.fristen(fristenOhneRichtung(JSON.parse(o.daten[k]))) : o.daten[k]; });
       if (d['lotse.pruefung']) d['lotse.pruefung'] = o.daten['lotse.state'] && !w['lotse.state'] ? null : pruefungAuszug(d['lotse.pruefung'], !!o.daten['lotse.pflegecheck'] && !w['lotse.pflegecheck']);
-      if (d['lotse.akte']) d['lotse.akte'] = akteAuszug(d['lotse.akte'], true); // Nummern auch beim Empfang nie übernehmen
+      // Konto und Nummern nur, wenn die Datei von Ratsuchenden kommt, deren Haken trägt (Schlüssel da) und er hier nicht abgewählt ist; sonst auch beim Empfang entfernen
+      var nr = o.von === 'rs' && d['lotse.akte'] && d['lotse.akte-privat'] ? AZ.privatAuszug(jsonOder(d['lotse.akte-privat']), jsonOder(d['lotse.akte'])) : null;
+      if (d['lotse.akte']) d['lotse.akte'] = akteAuszug(d['lotse.akte'], true, !!nr, !nr && !!o.daten['lotse.akte-privat']);
+      if (nr && AZ.privatVoll(nr)) d['lotse.akte-privat'] = JSON.stringify(nr); else delete d['lotse.akte-privat'];
       if (d['lotse.state']) { var kp = stateTextKappen(d['lotse.state']); d['lotse.state'] = kp.v; gekappt = kp.teile; }
     } else {
       var ab = o.blatt.abschnitte.filter(function (a, i) { return w['a' + i]; });

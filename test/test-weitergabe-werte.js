@@ -71,7 +71,7 @@ const art = (p) => p.then(() => 'ok', (e) => (e && e.art) || 'ausnahme');
 const offen = (o) => 'SOLO:' + W.b64url(Uint8Array.from([1, 0, ...Buffer.from(J(o), 'utf8')]));
 const vg = (s, extra) => ({ s: 1, typ: 'vorgang', name: 'Familie A', datum: '2026-12-14', daten: { 'lotse.state': J({ s, p: { name: 'Anna' } }) }, ...extra });
 // Was FV 4 kennt. Wird hier etwas rot, hat sich das Format geändert: FV in src/weitergabe.js erhöhen und diese Liste anpassen.
-const FORMAT_4 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung', 'lotse.akte'], SCHREIBEN_ARTEN: ['bs', 'ga', 'wg', 'kz', 'pf', 'pfh'], LANGS: ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] };
+const FORMAT_4 = { FELDER: ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.antraege', 'lotse.schreiben', 'lotse.pruefung', 'lotse.akte', 'lotse.akte-privat'], SCHREIBEN_ARTEN: ['bs', 'ga', 'wg', 'kz', 'pf', 'pfh'], LANGS: ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'] };
 
 (async () => {
   ck('[wg-fv] Wächter: Formatänderung nur mit höherer Formatversion (FV)', W.FV === 4 && Object.keys(FORMAT_4).every((k) => J(W[k]) === J(FORMAT_4[k])));

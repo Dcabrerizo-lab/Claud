@@ -6613,13 +6613,14 @@
       erlaubt: function (id) { return (id !== 'e-fach' || fachFrei()) && (id !== 'o-ausfuellen' || !!window.AntragswegApp) &&(!sucheErlaubt || sucheErlaubt(id)); } }); // „Für Fachkräfte“ nur mit gültiger Profi-Lizenz
     Suche.sprache();
   }
-  // Für Weitergabe und Klient: gespeicherte Eingaben des geöffneten Vorgangs, ohne Konto und Nummern (kwTeilSichtbar)
+  // Für Weitergabe und Klient: gespeicherte Eingaben des geöffneten Vorgangs (Konto und Nummern nur für Ratsuchende)
   function vorgangDatenGeben(nurLesen) { // nurLesen: zum Anzeigen (Mein Ordner), nichts schreiben; vor dem Weitergeben erst speichern
     var o = {}; if (!tresor || !tresor.bereit()) return o;
     if (!nurLesen) flush(); var a = tresor.aktiv(); if (!a) return o;
     // Teile, die diese Fassung nicht zeigt (Start: Haushalt, Schulden, Pfändung, Ausziehen aus alten Daten), gehen nie mit und erscheinen nie als
     // Haken (beide Richtungen; Prüfer-Fund 13.12.2026, Test [wg-unsichtbar])
-    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
+    // Konto und Nummern gibt die App nur außerhalb des Beratungsmodus heraus: Rückweg Beratung → Ratsuchende nie (Entscheidung David 25.12.2026)
+    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k) || (k === 'lotse.akte-privat' && beratung)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
     return o;
   }
   if (window.Klient) {
@@ -6634,7 +6635,7 @@
       },
       daten: function (id) { // offener anderer Vorgang: Werte nur lesen
         var o = {}; if (!tresor || !tresor.bereit()) return o;
-        Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === id && v.wert != null) o[k] = v.wert; }); });
+        Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k) || k === 'lotse.akte-privat') return; tresor.ueberall(k).forEach(function (v) { if (v.id === id && v.wert != null) o[k] = v.wert; }); });
         return o;
       },
       // Gesperrter Vorgang: nur im Speicher entschlüsseln (Schnittstelle aus dem PIN-Zweig: tresor.oeffneGesperrt bzw. Vorgaenge.oeffneGesperrt), nie zurückschreiben
@@ -6785,7 +6786,7 @@
     if (VAR_PFLEGE && (VAR_IMPORT_AUS || []).indexOf(k) >= 0) return false; // kann vor der Festlegung von VAR_IMPORT_AUS laufen (Mein Ordner beim Start)
     if (umfangDatenSchluessel().indexOf(k) >= 0) return false;
     if (k === 'lotse.akte') return !VAR_PFLEGE && !!window.AntragswegApp; // „Angaben für Anträge“: nur mit eigenem Haken und als Auszug (src/akte-auszug.js). Test [wg-akte]
-    if (/^lotse\.akte/.test(k)) return false; // Konto und Nummern (lotse.akte-privat) und nicht lesbare Stände gehen nie mit (auch nicht in FELDER, src/weitergabe.js). Test [antragsweg-app]
+    if (/^lotse\.akte/.test(k)) return k === 'lotse.akte-privat' && !VAR_PFLEGE && !!window.AntragswegApp; // Konto und Nummern: nur Ratsuchende → Beratung mit eigenem Haken (vorgangDatenGeben, src/weitergabe.js); nicht lesbare Stände nie. Test [wg-nummern]
     if (k === 'lotse.fristliste') return ordnerTeil('fristen');
     if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
     return true;

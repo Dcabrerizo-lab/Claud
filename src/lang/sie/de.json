@@ -214,7 +214,7 @@
   "kw.imp.offen": "Achtung: Diese Datei ist nicht verschlüsselt. Nur öffnen, wenn Sie die Datei direkt von Ihrer Beratung haben.",
   "kw.intro": "Ihr Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert.",
   "kw.modus": "Was geben Sie weiter?",
-  "kw.modus.vorgang.t": "Ihr Klient bekommt, was Sie unten anhaken. Konto und Nummern gehen nie mit. Er kann in seiner SoLo-App damit weiterarbeiten.",
+  "kw.modus.vorgang.t": "Ihr Klient bekommt, was Sie unten anhaken. Er kann in seiner SoLo-App damit weiterarbeiten. Konto und Nummern gehen von Ihnen nie mit. Von Ihrem Klienten bekommen Sie sie nur, wenn er sie extra anhakt.",
   "kw.ordner": "Von Ihrer Beratung",
   "kw.pin.hinweis": "Sagen Sie die PIN Ihrem Klienten mündlich. Schicken Sie sie nicht zusammen mit dem Code oder der Datei.",
   "kw.pin.sagen": "PIN für Ihren Klienten: {pin}",

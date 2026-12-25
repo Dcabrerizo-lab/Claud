@@ -32,7 +32,7 @@
   "kw.modus": "=",
   "kw.modus.blatt": "Nur einige Teile (Ergebnis, Laufzettel, Fristen, Muster-Briefe)",
   "kw.modus.vorgang": "Den ganzen Vorgang mit allen Eingaben",
-  "kw.modus.vorgang.t": "Dein Klient bekommt, was du unten ankreuzt. Nie dabei: Konto und Nummern. Er kann damit in seiner SoLo-App weiter machen.",
+  "kw.modus.vorgang.t": "Dein Klient bekommt, was du unten ankreuzt. Er kann damit in seiner SoLo-App weiter machen. Konto und Nummern gehen von dir nie mit. Von deinem Klienten bekommst du sie nur, wenn er sie extra ankreuzt.",
   "kw.vorgang.h": "=",
   "kw.h": "=",
   "kw.intro": "Dein Klient öffnet das in seiner SoLo-App unter „Mein Ordner“. Dort wird es als neuer Vorgang gespeichert.",
@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "=",
   "kw.teil.pruefungT": "Dafür braucht es auch Name, Adresse und die Angaben aus dem Check. Sie gehen dann mit. Briefe von einer anderen Person gehen nicht mit.",
   "kw.teil.akte": "=",
-  "kw.teil.akteT": "Zum Beispiel: Namen, Geburtsdatum, Geburtsort, Staatsangehörigkeit, Familienstand, Telefon, Arbeitgeber, Einkommen, Vermögen, Miete und Gesundheit von allen Personen. Auch Angaben über den anderen Elternteil. Nie dabei: Kontonummer, Steuer-ID und Nummern von Versicherungen.",
+  "kw.teil.akteT": "Zum Beispiel: Namen, Geburtsdatum, Geburtsort, Staatsangehörigkeit, Familienstand, Telefon, Arbeitgeber, Einkommen, Vermögen, Miete und Gesundheit von allen Personen. Auch Angaben über den anderen Elternteil. Hier nicht dabei: Kontonummer, Steuer-ID und Nummern von Versicherungen.",
   "kw.teil.akteThemen": "=",
   "kw.th.person": "=",
   "kw.th.geld": "=",
@@ -196,5 +196,8 @@
   "kw.ft.akte": "=",
   "kw.teil.aufenthaltHier": "=",
   "kw.teil.defekt": "=",
-  "kw.imp.altDa": "="
+  "kw.imp.altDa": "=",
+  "kw.teil.nummern": "=",
+  "kw.teil.nummernT": "Dann muss die Beratung sie nicht noch einmal eintippen. Gib sie nur Stellen, denen du vertraust.",
+  "kw.imp.nummern": "="
 }

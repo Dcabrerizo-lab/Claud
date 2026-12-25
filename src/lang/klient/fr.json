@@ -32,7 +32,7 @@
   "kw.modus": "Que transmets-tu ?",
   "kw.modus.blatt": "Seulement certaines parties (résultat, liste de documents, délais, lettres types)",
   "kw.modus.vorgang": "Le dossier entier avec toutes les données enregistrées",
-  "kw.modus.vorgang.t": "Ton client reçoit ce que tu coches ci-dessous. Le compte et les numéros ne sont jamais transmis. Il peut continuer à travailler avec dans son appli SoLo.",
+  "kw.modus.vorgang.t": "Ton client reçoit ce que tu coches ci-dessous. Il peut continuer à travailler avec dans son appli SoLo. Le compte et les numéros ne sont jamais transmis de ta part. Ton client te les transmet seulement s’il les coche à part.",
   "kw.vorgang.h": "Ton client reçoit :",
   "kw.h": "Transmettre à l’appli SoLo du client",
   "kw.intro": "Ton client ouvre le contenu dans son appli SoLo, dans « Mon dossier ». Il y est enregistré comme nouveau dossier.",
@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "Saisies de « Vérifier une lettre » ({n})",
   "kw.teil.pruefungT": "« Nom et adresse » et « Données et saisies des formulaires » en font partie. Les deux sont alors transmis aussi. Les lettres d’une autre personne ne sont pas transmises.",
   "kw.teil.akte": "Données pour les demandes",
-  "kw.teil.akteT": "Par exemple noms, date et lieu de naissance, nationalité, situation familiale, téléphone, employeur, revenus, patrimoine, loyer et santé de toutes les personnes, aussi sur l’autre parent. Le compte bancaire, le numéro fiscal et les numéros d’assurance ne sont jamais transmis.",
+  "kw.teil.akteT": "Par exemple noms, date et lieu de naissance, nationalité, situation familiale, téléphone, employeur, revenus, patrimoine, loyer et santé de toutes les personnes, aussi sur l’autre parent. Le compte bancaire, le numéro fiscal et les numéros d’assurance n’en font pas partie.",
   "kw.teil.akteThemen": "Thèmes : {themen}.",
   "kw.th.person": "Personnes ({n})",
   "kw.th.geld": "Travail et argent",
@@ -196,5 +196,8 @@
   "kw.ft.akte": "Données pour les demandes ({n})",
   "kw.teil.aufenthaltHier": "Ton statut de séjour y figure aussi.",
   "kw.teil.defekt": "Ne peut pas être transmis, reste ici : {teile}",
-  "kw.imp.altDa": "Tes propres données sont toujours dans l’ancien dossier."
+  "kw.imp.altDa": "Tes propres données sont toujours dans l’ancien dossier.",
+  "kw.teil.nummern": "Transmettre aussi le compte bancaire, le numéro fiscal et les numéros d’assurance",
+  "kw.teil.nummernT": "Le service de conseil n’a alors pas besoin de les saisir à nouveau. Donne-les seulement à des services en qui tu as confiance.",
+  "kw.imp.nummern": "Compte bancaire, numéro fiscal et numéros d’assurance"
 }

@@ -32,7 +32,7 @@
   "kw.modus": "Co przekazujesz?",
   "kw.modus.blatt": "Tylko wybrane części (wynik, lista dokumentów, terminy, wzory pism)",
   "kw.modus.vorgang": "Cała sprawa ze wszystkimi zapisanymi danymi",
-  "kw.modus.vorgang.t": "Twój klient dostaje to, co zaznaczysz poniżej. Konto i numery nigdy nie są przekazywane. Może dalej z tym pracować w swojej aplikacji SoLo.",
+  "kw.modus.vorgang.t": "Twój klient dostaje to, co zaznaczysz poniżej. Może dalej z tym pracować w swojej aplikacji SoLo. Konto i numery nigdy nie są przekazywane od ciebie. Od klienta dostajesz je tylko, jeśli zaznaczy je osobno.",
   "kw.vorgang.h": "Twój klient dostaje:",
   "kw.h": "Przekaż do aplikacji SoLo klienta",
   "kw.intro": "Twój klient otwiera zawartość w swojej aplikacji SoLo w „Mój folder”. Tam zostaje zapisana jako nowa sprawa.",
@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "Wpisy z „Sprawdź pismo” ({n})",
   "kw.teil.pruefungT": "Należą do tego „Imię i adres” oraz „Dane i wpisy w formularzach”. Jedno i drugie też zostanie przekazane. Pisma innej osoby nie są przekazywane.",
   "kw.teil.akte": "Dane do wniosków",
-  "kw.teil.akteT": "Na przykład imiona, data i miejsce urodzenia, obywatelstwo, stan cywilny, telefon, pracodawca, dochód, majątek, czynsz i zdrowie wszystkich osób, także dane o drugim rodzicu. Numer konta, numer podatkowy i numery ubezpieczeń nigdy nie są przekazywane.",
+  "kw.teil.akteT": "Na przykład imiona, data i miejsce urodzenia, obywatelstwo, stan cywilny, telefon, pracodawca, dochód, majątek, czynsz i zdrowie wszystkich osób, także dane o drugim rodzicu. Numer konta, numer podatkowy i numery ubezpieczeń nie są tu zawarte.",
   "kw.teil.akteThemen": "Tematy: {themen}.",
   "kw.th.person": "Osoby ({n})",
   "kw.th.geld": "Praca i pieniądze",
@@ -196,5 +196,8 @@
   "kw.ft.akte": "Dane do wniosków ({n})",
   "kw.teil.aufenthaltHier": "Jest tu też twój status pobytu.",
   "kw.teil.defekt": "Nie można przekazać, zostaje tutaj: {teile}",
-  "kw.imp.altDa": "Twoje własne dane są nadal w starej sprawie."
+  "kw.imp.altDa": "Twoje własne dane są nadal w starej sprawie.",
+  "kw.teil.nummern": "Przekaż także numer konta, numer podatkowy i numery ubezpieczeń",
+  "kw.teil.nummernT": "Wtedy poradnia nie musi wpisywać ich jeszcze raz. Dawaj je tylko miejscom, którym ufasz.",
+  "kw.imp.nummern": "Numer konta, numer podatkowy i numery ubezpieczeń"
 }

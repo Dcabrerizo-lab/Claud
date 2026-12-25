@@ -32,7 +32,7 @@
   "kw.modus": "Ce transmiți?",
   "kw.modus.blatt": "Doar părți alese (rezultat, listă de acte, termene, scrisori model)",
   "kw.modus.vorgang": "Tot dosarul cu toate datele salvate",
-  "kw.modus.vorgang.t": "Clientul tău primește ce bifezi mai jos. Contul și numerele nu se trimit niciodată. Poate lucra mai departe cu ele în aplicația SoLo.",
+  "kw.modus.vorgang.t": "Clientul tău primește ce bifezi mai jos. Poate lucra mai departe cu ele în aplicația SoLo. Contul și numerele nu se trimit niciodată de la tine. De la client le primești doar dacă le bifează separat.",
   "kw.vorgang.h": "Clientul tău primește:",
   "kw.h": "Trimite în aplicația SoLo a clientului",
   "kw.intro": "Clientul tău deschide conținutul în aplicația SoLo, la „Dosarul meu”. Acolo se salvează ca dosar nou.",
@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "Datele din „Verifică o scrisoare” ({n})",
   "kw.teil.pruefungT": "De acestea țin „Nume și adresă” și „Date și completări din formulare”. Se trimit și ele. Scrisorile altei persoane nu se trimit.",
   "kw.teil.akte": "Date pentru cereri",
-  "kw.teil.akteT": "De exemplu nume, data și locul nașterii, cetățenie, stare civilă, telefon, angajator, venit, avere, chirie și sănătate pentru toate persoanele, inclusiv despre celălalt părinte. Numărul de cont, codul fiscal și numerele de asigurare nu se trimit niciodată.",
+  "kw.teil.akteT": "De exemplu nume, data și locul nașterii, cetățenie, stare civilă, telefon, angajator, venit, avere, chirie și sănătate pentru toate persoanele, inclusiv despre celălalt părinte. Numărul de cont, codul fiscal și numerele de asigurare nu sunt incluse aici.",
   "kw.teil.akteThemen": "Teme: {themen}.",
   "kw.th.person": "Persoane ({n})",
   "kw.th.geld": "Muncă și bani",
@@ -196,5 +196,8 @@
   "kw.ft.akte": "Date pentru cereri ({n})",
   "kw.teil.aufenthaltHier": "Aici apare și situația șederii tale.",
   "kw.teil.defekt": "Nu poate fi transmis, rămâne aici: {teile}",
-  "kw.imp.altDa": "Datele tale sunt în continuare în dosarul vechi."
+  "kw.imp.altDa": "Datele tale sunt în continuare în dosarul vechi.",
+  "kw.teil.nummern": "Trimite și numărul de cont, codul fiscal și numerele de asigurare",
+  "kw.teil.nummernT": "Atunci centrul de consiliere nu trebuie să le scrie din nou. Dă-le doar celor în care ai încredere.",
+  "kw.imp.nummern": "Numărul de cont, codul fiscal și numerele de asigurare"
 }

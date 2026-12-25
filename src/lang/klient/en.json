@@ -32,7 +32,7 @@
   "kw.modus": "What are you passing on?",
   "kw.modus.blatt": "Only selected parts (result, checklist, deadlines, sample letters)",
   "kw.modus.vorgang": "The whole case with all saved entries",
-  "kw.modus.vorgang.t": "Your client gets what you tick below. Bank account and numbers are never included. They can keep working with it in their SoLo app.",
+  "kw.modus.vorgang.t": "Your client gets what you tick below. They can keep working with it in their SoLo app. You never send bank account and numbers. You only receive them from your client if they tick them separately.",
   "kw.vorgang.h": "Your client gets:",
   "kw.h": "Give to the client's SoLo app",
   "kw.intro": "Your client opens the content in their SoLo app under “My folder”. It is saved there as a new case.",
@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "Entries from “Check a letter” ({n})",
   "kw.teil.pruefungT": "“Name and address” and “Details and form entries” belong to this. Both are then sent too. Letters for another person are not sent.",
   "kw.teil.akte": "Details for applications",
-  "kw.teil.akteT": "For example names, date and place of birth, nationality, marital status, phone, employer, income, assets, rent and health of everyone, also about the other parent. Bank account, tax ID and insurance numbers are never included.",
+  "kw.teil.akteT": "For example names, date and place of birth, nationality, marital status, phone, employer, income, assets, rent and health of everyone, also about the other parent. Bank account, tax ID and insurance numbers are not part of this.",
   "kw.teil.akteThemen": "Topics: {themen}.",
   "kw.th.person": "People ({n})",
   "kw.th.geld": "Work and money",
@@ -196,5 +196,8 @@
   "kw.ft.akte": "Details for applications ({n})",
   "kw.teil.aufenthaltHier": "Your residence status is included here.",
   "kw.teil.defekt": "Cannot be passed on, stays here: {teile}",
-  "kw.imp.altDa": "Your own details are still there in the old case."
+  "kw.imp.altDa": "Your own details are still there in the old case.",
+  "kw.teil.nummern": "Also include bank account, tax ID and insurance numbers",
+  "kw.teil.nummernT": "Then the counselling service does not have to type them in again. Only give them to services you trust.",
+  "kw.imp.nummern": "Bank account, tax ID and insurance numbers"
 }

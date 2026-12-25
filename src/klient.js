@@ -223,7 +223,7 @@ var Klient = (function () {
   // Haken je Teil des ganzen Vorgangs (beide Richtungen: Beratung → Klient und Ratsuchende → Beratung). Teile, die allein die Prüfung nicht
   // bestehen (zu groß, z. B. sehr langes Haushaltsbuch), werden nicht angeboten, sondern genannt (Zweitprüfung 13.12.2026).
   function teileHaken(box, daten, wahlObj, idVor, legende, neu) {
-    var teile = W().vorgangTeile(daten), f = el('fieldset', 'kb-gruppe kw-teile'); f.id = idVor + 'Teile';
+    var teile = W().vorgangTeile(daten, idVor === 'kwAusT-'), f = el('fieldset', 'kb-gruppe kw-teile'); f.id = idVor + 'Teile';
     f.appendChild(el('legend', null, legende));
     teile.filter(function (x) { return x.ok; }).forEach(function (x) {
       var lab = el('label', 'check'), cb = el('input');
@@ -253,6 +253,12 @@ var Klient = (function () {
       var ax = teile.filter(function (x) { return x.id === 'akte'; })[0], ha = el('p', 'small kw-teil-akte', t('kw.teil.akteT') + ' ' + t('kw.teil.akteThemen', { themen: ax.themen.map(function (y) { return t('kw.th.' + y.id, { n: String(y.n || '') }); }).join(', ') })); ha.id = idVor + 'AK';
       cbA.parentNode.insertAdjacentElement('afterend', ha); cbA.setAttribute('aria-describedby', ha.id);
     }
+    // Konto und Nummern: dritter Haken, nur Ratsuchende → Beratung, erst wählbar, wenn „Angaben für Anträge“ angehakt ist (David 25.12.2026). Test [wg-nummern]
+    var cbN = f.querySelector('[data-teil="nummern"]');
+    if (cbN) {
+      cbN.parentNode.classList.add('kw-teil-unter'); var hn = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.nummernT')); hn.id = idVor + 'AN'; cbN.parentNode.insertAdjacentElement('afterend', hn); cbN.setAttribute('aria-describedby', hn.id);
+      cbN.disabled = !cbA.checked;
+    }
     if (cbW) {
       cbW.parentNode.classList.add('kw-teil-unter'); var hw = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltT')); hw.id = idVor + 'AW'; cbW.parentNode.insertAdjacentElement('afterend', hw); cbW.setAttribute('aria-describedby', hw.id);
       if (cbC && W().aufenthaltImCheck(daten)) { var hc = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltCheck')); hc.id = idVor + 'AC'; hw.insertAdjacentElement('afterend', hc); }
@@ -265,6 +271,7 @@ var Klient = (function () {
         if (id === 'akte' && cbA.checked && cbP && !cbP.checked) { cbP.checked = true; wahlObj.p = true; pKoppeln('p'); }
         if (cbW && id === 'aufenthalt' && cbW.checked && !cbA.checked) { cbA.checked = true; wahlObj.akte = true; pKoppeln('akte'); }
         if (cbW && !cbA.checked) { cbW.checked = false; wahlObj.aufenthalt = false; }
+        if (cbN) { cbN.disabled = !cbA.checked; if (!cbA.checked) { cbN.checked = false; wahlObj.nummern = false; } }
       }
       if (cbQ && (id === 'p' || id === 'state') && ((cbP && !cbP.checked) || (cbC && !cbC.checked))) { cbQ.checked = false; wahlObj.pruefung = false; }
       if (cbQ && id === 'pruefung' && cbQ.checked) { if (cbP) { cbP.checked = true; wahlObj.p = true; } if (cbC) { cbC.checked = true; wahlObj.state = true; } }
@@ -527,7 +534,7 @@ var Klient = (function () {
   function rsQrWeg() { var q = $('kwAusQr'); if (q) { q.textContent = ''; q.hidden = true; } }
   function rsZeichnen() {
     var det = $('kwAus'), box = $('kwAusBox'); if (!det || !box || !ctx || !W()) return;
-    var daten = rsDaten(true), teile = W().vorgangTeile(daten), a = rsAktiv(); // nur lesen: Anzeigen darf nichts speichern
+    var daten = rsDaten(true), teile = W().vorgangTeile(daten, true), a = rsAktiv(); // nur lesen: Anzeigen darf nichts speichern
     // Nur außerhalb des Beratungsmodus und nur, wenn im geöffneten Vorgang etwas gespeichert ist (sonst weglassen statt ausgrauen)
     det.hidden = !!ctx.beratung() || !teile.some(function (x) { return x.ok; }) || !!(a && a.gesperrt);
     var vgId0 = a ? a.id : null;
@@ -618,7 +625,7 @@ var Klient = (function () {
   function rsNeu() { rs.gen++; rsHakenZurueck(); if (ctx) rsZeichnen(); }
   // Haken, die nie vorgewählt sind (Angaben für Anträge, Aufenthalt, „Brief prüfen“), gelten nur, solange der Kasten offen und der Vorgang derselbe ist:
   // sonst gingen später andere Angaben mit, ohne dass jemand sie noch einmal angehakt hat (Prüferfund D2, 25.12.2026, Test [wg-akte])
-  function rsHakenZurueck() { ['akte', 'aufenthalt', 'pruefung'].forEach(function (id) { delete rs.wahl[id]; }); }
+  function rsHakenZurueck() { ['akte', 'aufenthalt', 'nummern', 'pruefung'].forEach(function (id) { delete rs.wahl[id]; }); }
   function rsInit() {
     var det = $('kwAus'); if (!det) return;
     // Zuklappen: Code vergessen und einen noch laufenden QR-Code/Datei-Auftrag verwerfen (sonst erschiene der alte QR mit altem Code im neu

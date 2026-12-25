@@ -32,7 +32,7 @@
   "kw.modus": "Ne aktarıyorsun?",
   "kw.modus.blatt": "Sadece seçilen bölümler (sonuç, belge listesi, süreler, örnek yazılar)",
   "kw.modus.vorgang": "Tüm kayıtlı bilgilerle birlikte dosyanın tamamı",
-  "kw.modus.vorgang.t": "Danışanın aşağıda işaretlediklerini alır. Hesap ve numaralar asla gönderilmez. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir.",
+  "kw.modus.vorgang.t": "Danışanın aşağıda işaretlediklerini alır. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir. Hesap ve numaralar senden asla gönderilmez. Danışanından bunları yalnızca ayrıca işaretlerse alırsın.",
   "kw.vorgang.h": "Danışanın şunları alır:",
   "kw.h": "Danışanının SoLo uygulamasına aktar",
   "kw.intro": "Danışanın içeriği kendi SoLo uygulamasında “Klasörüm” altında açar. Orada yeni bir dosya olarak kaydedilir.",
@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "“Mektup kontrol” girişleri ({n})",
   "kw.teil.pruefungT": "“Ad ve adres” ile “Bilgiler ve form girişleri” buna dahildir. İkisi de birlikte gönderilir. Başka bir kişiye ait mektuplar gönderilmez.",
   "kw.teil.akte": "Başvurular için bilgiler",
-  "kw.teil.akteT": "Örneğin herkesin adı, doğum tarihi, doğum yeri, vatandaşlığı, medeni durumu, telefonu, işvereni, geliri, malvarlığı, kirası ve sağlığı, diğer ebeveyn hakkındaki bilgiler de. Hesap numarası, vergi kimlik numarası ve sigorta numaraları asla gönderilmez.",
+  "kw.teil.akteT": "Örneğin herkesin adı, doğum tarihi, doğum yeri, vatandaşlığı, medeni durumu, telefonu, işvereni, geliri, malvarlığı, kirası ve sağlığı, diğer ebeveyn hakkındaki bilgiler de. Hesap numarası, vergi kimlik numarası ve sigorta numaraları buna dahil değildir.",
   "kw.teil.akteThemen": "Konular: {themen}.",
   "kw.th.person": "Kişiler ({n})",
   "kw.th.geld": "İş ve para",
@@ -196,5 +196,8 @@
   "kw.ft.akte": "Başvurular için bilgiler ({n})",
   "kw.teil.aufenthaltHier": "Oturum durumun da bunun içinde.",
   "kw.teil.defekt": "Aktarılamaz, burada kalır: {teile}",
-  "kw.imp.altDa": "Kendi bilgilerin eski dosyada hâlâ duruyor."
+  "kw.imp.altDa": "Kendi bilgilerin eski dosyada hâlâ duruyor.",
+  "kw.teil.nummern": "Hesap numarasını, vergi kimlik numarasını ve sigorta numaralarını da ver",
+  "kw.teil.nummernT": "O zaman danışmanlık merkezi bunları yeniden yazmak zorunda kalmaz. Bunları yalnızca güvendiğin yerlere ver.",
+  "kw.imp.nummern": "Hesap numarası, vergi kimlik numarası ve sigorta numaraları"
 }

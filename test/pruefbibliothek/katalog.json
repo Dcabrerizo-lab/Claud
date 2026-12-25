@@ -4326,7 +4326,7 @@
   {
    "id": "ds-wg-akte",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Weitergabe „Angaben für Anträge“ (Haushaltsakte) in beide Richtungen: Haken nie vorgewählt, Aufenthalt nur mit zweitem Haken und ohne ihn keine Spur in Akte, „Meine Anträge“ und Laufzettel; Konto, Steuer-ID und Versicherungsnummern nie; Empfänger sieht nur, dass etwas fehlt; immer ein neuer Vorgang; ungültige Akten abgelehnt; zu groß für den QR-Code: Datei",
+   "pruefung": "Weitergabe „Angaben für Anträge“ (Haushaltsakte) in beide Richtungen: Haken nie vorgewählt, Aufenthalt nur mit zweitem Haken und ohne ihn keine Spur in Akte, „Meine Anträge“ und Laufzettel; Konto, Steuer-ID und Versicherungsnummern nur mit drittem Haken und nur zur Beratungsstelle, bei der richtigen Person; Empfänger sieht nur, dass etwas fehlt; immer ein neuer Vorgang; ungültige Akten abgelehnt; zu groß für den QR-Code: Datei",
    "herkunft": "Auftrag David 25.12.2026 (nichts doppelt eingeben)",
    "art": "automatisch",
    "risiko": "hoch",
