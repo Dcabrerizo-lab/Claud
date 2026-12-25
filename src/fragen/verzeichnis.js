@@ -98,6 +98,7 @@ var FragenVerzeichnis = (function () {
     var l = [], teil = function (w, alt, offen, setz) { try { var M = w(); if (M && offen(M)) l.push({ w: w, alt: alt(M), setz: function (andere) { setz(M, andere); } }); } catch (_) { /* Teil nicht geladen oder ohne diese Angaben */ } };
     var neu = function (M, andere) { M.wohnungNeu(a, andere); };
     teil(W, function () { return a.wg.wohnung; }, function (M) { return !!(a.wg || {}).wohnung && M.wohnungAb(a) && !!M.wohnungJetzt(a); }, neu); teil(WBS, function () { return a.wbs.wohnung; }, function (M) { return !!(a.wbs || {}).wohnung && M.wohnungAb(a) && !!W().akteAnschrift(a); }, neu);
+    teil(K, function (M) { return M.wohnortText(M.wohnungBisher(a)); }, function (M) { return M.umzugOffen(a); }, function (M, andere) { M.wohnungNeu(a, andere, tag); }); // Jobcenter: Miete und Wohnung in der Akte selbst
     teil(KIZ, function () { return a.kiz.wohnFuer; }, function (M) { return !!(a.kiz || {}).wohnFuer && M.fehlende(a, tag).some(umzugsfrage); }, neu);
     var r = sozial(a); if (r) teil(SOZ, function () { return r.G.bisher(r.r); }, function () { return r.G.wartet(r.r).length > 0; }, function (M, andere) { r.G.antwort(r.r, andere); }); return l;
   }
