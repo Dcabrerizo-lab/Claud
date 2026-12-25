@@ -1354,7 +1354,8 @@ const Rules = (function () {
     const andereRoh = pers.reduce((a, x, i) => a + (x[0] === 'lohn' || x[0] === 'wfbm' || x[0] === 'ohne' ? 0 : nettos[i]), 0);
     const andere = Math.min(gesamt, Math.max(0, andereRoh - (h.egFreiSGB || 0) - vPauschAndere(h)));
     const arbeit = gesamt - andere;
-    return { gesamt, andere, arbeit, voll: andere > bedarf, minderung: andere > bedarf ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt - bedarf) };
+    const voll = andere > bedarf;
+    return { gesamt, andere, arbeit, voll, minderung: voll ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt - bedarf) };
   }
   // Grobe Schätzung als Betrag, auf 10 € gerundet (kaufmännisch). Erst auf Cent runden: Summen und Differenzen in Gleitkomma ergeben sonst
   // z. B. 184,99999999999994 statt 185 € und runden falsch ab (Rastertest 3 Mio., main 877c63f, 01.12.2026; Ursache seit 02.12.2026 in
