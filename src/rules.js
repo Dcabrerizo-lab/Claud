@@ -533,11 +533,13 @@ const Rules = (function () {
   // Wohngeld im Monat nach § 19 Abs. 1 WoGG
   // Anlage 3 WoGG (Fassung ab 1.1.2025): Liegen M oder Y unter diesen Werten, wird mit ihnen gerechnet
   const WG_MMIN = [54, 67, 79, 92, 103, 103, 115, 128, 140, 152, 187, 298], WG_YMIN = [396, 679, 906, 1132, 1358, 1585, 1811, 2037, 2264, 2490, 2717, 2943];
-  function wgBetrag(n, M, Y) {
+  function wgFormel(n, M, Y) { // anteil: was der Haushalt nach der Formel selbst von der Miete trägt
     const [a, b, c] = WGF[wgIdx(n)];
     M = Math.max(M, WG_MMIN[wgIdx(n)]); Y = Math.max(Y, WG_YMIN[wgIdx(n)]);
-    return 1.15 * (M - (a + b * M + c * Y) * Y);
+    const anteil = (a + b * M + c * Y) * Y;
+    return { M, Y, anteil, betrag: 1.15 * (M - anteil) };
   }
+  function wgBetrag(n, M, Y) { return wgFormel(n, M, Y).betrag; }
   // Grenze bei 9,50 € ungerundetem Wohngeld: Unter 10 € im Monat gibt es kein Wohngeld (§ 21 Nr. 1 WoGG,
   // https://www.gesetze-im-internet.de/wogg/__21.html), gerundet wird kaufmännisch auf volle Euro (Anlage 3 Nr. 3 WoGG,
   // https://www.gesetze-im-internet.de/wogg/anlage_3.html; beides Abruf 21.11.2026). Abgleich: Einkommensgrenzen der Stadt München 2025
@@ -602,6 +604,11 @@ const Rules = (function () {
 
   // Beträge sind Zahlen, keine Texte: { eur: 1674 }. Die Anzeige formatiert sie je Sprache (format.js).
   const eur = (x) => ({ eur: Math.round(x) });
+  // Rechenweg (src/rechenweg.js): Zu einem angezeigten Betrag (dem eur-Objekt selbst) merkt sich der Kern, mit welchen Zwischenwerten er entstanden ist. Kein Einfluss auf Ergebnis,
+  // Texte oder Speicherstände (WeakMap, nicht im Ergebnis sichtbar); die Werte werden erst beim Nachfragen zusammengestellt. Test [rechenweg]
+  const WERTE = new WeakMap();
+  const mitWeg = (e, f) => { WERTE.set(e, f); return e; };
+  const rechenwerte = (e) => { const f = e && typeof e === 'object' ? WERTE.get(e) : null; return f ? f() : null; };
   // Betrag mit Cent, wenn nötig (z. B. 242,70 €); die Anzeige blendet Nullcent aus
   const eur2 = (x) => ({ eur: Math.round(x * 100) / 100 });
   function roman(n) { return ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII'][n] || String(n); }
@@ -1277,7 +1284,7 @@ const Rules = (function () {
     }
     const ern = h.ernaehrung ? R.mehr.ernaehrung * R.regelbedarf.alleinstehend : 0;
     const tx = (schw ? [['mehr.schwanger', { betrag: eur(schw) }]] : []).concat(ww ? [['mehr.warmwasser', { betrag: eur(ww) }]] : [], ern ? [['mehr.ernaehrung']] : []);
-    return { fest: schw + ww, eltern: schw + wwEltern, offen: ern, tx };
+    return { fest: schw + ww, eltern: schw + wwEltern, offen: ern, tx, schw, ww, wwEltern };
   }
 
   // Regelsatz der Person mit Behinderung: Kind unter 18 (Stufe 4), erwachsenes Kind im Haushalt (Stufe 3), erwachsene Person (Stufe 1 oder 2)
@@ -1300,6 +1307,7 @@ const Rules = (function () {
     return { fest, offen };
   }
   // Einkommen der Eltern nach Abzügen (§ 11b SGB II): Freibetrag für Arbeit, Versicherungspauschale, Elterngeld-Freibetrag
+  const einkTeile = (h) => ({ netto: h.netto, frei: haushaltsFreibetrag(h), eg: h.egFreiSGB || 0, pausch: h.vPausch || 0, unterhalt: h.uzSGB || 0, summe: elternEinkSGB2(h) }); // Rechenweg
   const elternEinkSGB2 = (h) => Math.max(0, h.netto - haushaltsFreibetrag(h) - (h.egFreiSGB || 0) - (h.vPausch || 0) - (h.uzSGB || 0));
   // Kinderzuschlag, § 6a Abs. 6 BKGG: Übersteigt das Einkommen der Eltern ihren Bedarf, mindert Einkommen aus Arbeit den Kinderzuschlag
   // um 45 %, anderes Einkommen (Rente, Arbeitslosengeld I, Krankengeld, Elterngeld) in voller Höhe. Die Überschreitung gilt als durch das
@@ -1338,14 +1346,15 @@ const Rules = (function () {
       return a + pausch * nichtArbeit / anders; // Werkstattlohn und Rente derselben Person: anteilig
     }, 0);
   }
-  function kizMinderungEltern(h, bedarf) {
+  function kizMinderungEltern(h, bedarf) { return kizMinderungTeile(h, bedarf).minderung; }
+  function kizMinderungTeile(h, bedarf) {
     const gesamt = elternEinkSGB2(h);
     const pers = h.pers || [['lohn', h.brutto]];
     const nettos = nettosJe(h);
     const andereRoh = pers.reduce((a, x, i) => a + (x[0] === 'lohn' || x[0] === 'wfbm' || x[0] === 'ohne' ? 0 : nettos[i]), 0);
     const andere = Math.min(gesamt, Math.max(0, andereRoh - (h.egFreiSGB || 0) - vPauschAndere(h)));
     const arbeit = gesamt - andere;
-    return andere > bedarf ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt - bedarf);
+    return { gesamt, andere, arbeit, voll: andere > bedarf, minderung: andere > bedarf ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt - bedarf) };
   }
   // Grobe Schätzung als Betrag, auf 10 € gerundet (kaufmännisch). Erst auf Cent runden: Summen und Differenzen in Gleitkomma ergeben sonst
   // z. B. 184,99999999999994 statt 185 € und runden falsch ab (Rastertest 3 Mio., main 877c63f, 01.12.2026; Ursache seit 02.12.2026 in
@@ -1503,6 +1512,7 @@ const Rules = (function () {
       const t = Math.min(topf[p], x[1]); topf[p] -= t; return t;
     });
     let wkSum = 0, wkSumLo = 0;
+    const teile = []; // je Einkommen für den Rechenweg: lo = yPess, hi = yOpt
     // Ab 2027 (§ 14 Abs. 1 Satz 3 Nr. 2 WoGG n. F.): pauschal besteuerter Minijob ohne Abzug von Werbungskosten. Ob der Minijob pauschal oder nach der
     // Steuerkarte besteuert wird, weiß die App nicht: Pauschbetrag dann nur für „möglich“
     const neu = wg27(h.heute), lohnP = {};
@@ -1522,6 +1532,9 @@ const Rules = (function () {
       let wkOpt = 0;
       if (x[0] === 'unt') { wkOpt = Math.min(wkR[p], x[1]); wkR[p] -= wkOpt; }
       sumB += zaehlt; yA += zaehlt * (1 - ab[0]); yB += (zaehltOpt - wkOpt) * (1 - ab[1]);
+      const eg = x[0] === 'eg';
+      teile.push({ art: x[0], selbst: !!x[4], person: p, b: x[1], lo: { wk: eg || mini ? 0 : wkHier, eg: eg ? x[1] - zaehlt : 0, quote: ab[0], y: zaehlt * (1 - ab[0]) },
+        hi: { wk: (eg ? 0 : wkHier) + wkOpt, eg: eg ? x[1] - zaehltOpt : 0, quote: ab[1], y: (zaehltOpt - wkOpt) * (1 - ab[1]) } });
     });
     const wA = sumB > 0 ? yA / sumB : 0.9, wB = sumB > 0 ? yB / sumB : 0.7;
     // Anzeige als Grenze für das Brutto (bzw. den ausgezahlten Betrag bei ALG I und Elterngeld), Werbungskosten wieder dazu
@@ -1566,7 +1579,7 @@ const Rules = (function () {
     // https://www.gesetze-im-internet.de/wogg/__14.html, Abruf 21.11.2026), deshalb in der vorsichtigen Schätzung (yPess) mit.
     const yPess = Math.max(0, yA + extra + (h.uvgOffen || 0) + kindPess - (h.uzWGpess || 0)), yOpt = Math.max(0, yB + extra - freibOpt + kindOpt - (h.uzWGopt || 0));
 
-    return { yMaxJa, yMaxHi, lo, hi, yPess, yOpt };
+    return { yMaxJa, yMaxHi, lo, hi, yPess, yOpt, teile, freib, grFrei, freibOpt, kindPess, kindOpt };
   }
   // Vorsichtige Schätzung des Wohngelds im Monat (0, wenn eher keins): Einkommen mit kleinem Pauschalabzug (yPess), ohne bekannte
   // Mietenstufe mit Stufe I (kleinster Höchstbetrag). Für die Plausibilitätsprüfung (Nr. 15.01 WoGVwV) und den Kinderzuschlag (§ 6a Abs. 1
@@ -1597,13 +1610,15 @@ const Rules = (function () {
     }
     if (h.miete <= 0) return mk(id, 'nein', 'vorausFehlt', [['wohngeld.keineMiete']]);
 
-    const { yMaxJa, yMaxHi, lo, hi, yPess, yOpt } = wgEinkommen(h);
+    const wgE = wgEinkommen(h), { yMaxJa, yMaxHi, lo, hi, yPess, yOpt } = wgE;
+    const wgWeg = (seite, stufe) => () => ({ art: 'wohngeld', h, seite, stufe, eink: wgE, y: seite === 'lo' ? yPess : yOpt, M: wgMiete(stufe, h.persons, h.miete, 1, h.heizkosten) });
 
     const grenze = h.stufe
       ? ['wohngeld.grenzeStufe', { n: h.persons, stufe: roman(h.stufe), lo: eur(lo), hi: eur(hi) }]
       : ['wohngeld.grenzeOhne', { n: h.persons, lo: eur(lo), hi: eur(hi) }];
     const unb = h.stufe ? [] : [['wohngeld.stufeUnbekannt']];
 
+    mitWeg(grenze[1].hi, wgWeg('hi', h.stufe || 7));
     if (yOpt > yMaxHi) return mk(id, 'nein', 'einkoHoch', [['wohngeld.hoch'], grenze].concat(unb));
 
     let level = yPess <= yMaxJa ? 'ja' : 'vielleicht';
@@ -1617,7 +1632,7 @@ const Rules = (function () {
       const roh = (y) => { const w = wgBetrag(h.persons, M, y); return w >= wgMin(h.heute).sicher ? wgEnde(h.persons, w, M, h.heute) : 0; };
       const a = Math.max(0, r10(roh(yPess))), b = Math.max(0, r10(roh(yOpt)));
       if (b >= 10) sch = a >= 10 && a < b ? ['schaetz.spanne', { a: eur(a), b: eur(b) }] : a >= 10 ? ['schaetz.eins', { a: eur(a) }] : ['schaetz.bis', { b: eur(b) }];
-      if (sch) tx.push(sch);
+      if (sch) { if (sch[1].a) mitWeg(sch[1].a, wgWeg('lo', h.stufe)); if (sch[1].b) mitWeg(sch[1].b, wgWeg('hi', h.stufe)); tx.push(sch); }
     }
 
     // Plausibilitätsprüfung Nr. 15.01 WoGVwV (Quelle bei R.wohngeld.mindestAnteil): Einnahmen plus vorsichtig geschätztes Wohngeld
@@ -1752,6 +1767,12 @@ const Rules = (function () {
     const bemHoch = bemessung - (h.mehrAE || 0) + (h.mehrAEhoch || 0);
     const estHoch = estMit(bemHoch, kindAnr, hEgHoch);
 
+    const kizWeg = (hoch) => () => {
+      const hh = hoch ? hEgHoch : h, bed = hoch ? bemHoch : bemessung;
+      return { art: 'kiz', h: hh, seite: hoch ? 'hi' : 'lo', regelElt: h.regelElt, mehrAE: hoch ? h.mehrAEhoch || 0 : h.mehrAE || 0, schw: maK.schw, ww: maK.wwEltern, mehrBeh: h.bhPerson === 'erwNach25' ? mbK.fest : 0, miete: h.miete, anteil: elternAnteil, bedarf: bed,
+        eink: einkTeile(hh), minderung: kizMinderungTeile(hh, bed), gmax, quote: R.kiz.anrechnung, kinder: { zahl: h.kindZahl || 0, lohn: h.kindEink || 0, frei: h.minijob + keEins, anr: kindAnr }, est: hoch ? estHoch : est };
+    };
+    const zuHoch = mitWeg(['kiz.zuHoch'], kizWeg(false));
     const mkE = (level, hl, tx) => Object.defineProperty(mk(id, level, hl, tx), 'est', { value: est }); // nicht aufzählbar: nur für kizRechnung
     if (est <= 0) {
       // Kind vielleicht erst 6 Jahre (Mehrbedarf 36 % statt 12 %): dann ist Kinderzuschlag möglich
@@ -1776,8 +1797,8 @@ const Rules = (function () {
         if (estMit(bemHoch, kzKnapp + Math.max(0, ke - nErw * (h.minijob + frei))) > 0) return mk(id, 'vielleicht', 'vielleicht', [['kiz.rand', { max: eur(R.kiz.max) }]]);
       }
       // Ohne Unterhalt der Kinder gäbe es Kinderzuschlag: bleibt „eher nicht“, mit Erklärung (Online-Rechner ohne dieses Einkommen zeigen mehr)
-      if (kz > 0 && estMit(bemHoch, keAnr) > 0) return mk(id, 'nein', 'einkoHoch', [['kiz.zuHoch'], ['kiz.kindEinkNein']]);
-      return mk(id, 'nein', 'einkoHoch', [['kiz.zuHoch']]);
+      if (kz > 0 && estMit(bemHoch, keAnr) > 0) return mk(id, 'nein', 'einkoHoch', [zuHoch, ['kiz.kindEinkNein']]);
+      return mk(id, 'nein', 'einkoHoch', [zuHoch]);
     }
     // Hilfebedürftigkeit muss mit dem Kinderzuschlag enden (§ 6a Abs. 1 Nr. 3 BKGG): bereinigtes Einkommen nach SGB II (mit Freibetrag
     // für Arbeit) plus Kindergeld, Einkommen der Kinder und geschätzter Kinderzuschlag. Dazu zählt ein (auch fiktives) Wohngeld
@@ -1791,6 +1812,7 @@ const Rules = (function () {
     // Reicht es nur mit zusätzlichem Wohngeld, ist der Kinderzuschlag offen: beides beantragen
     const lo = Math.max(10, r10(est)), hi = Math.max(10, r10(estHoch));
     const sch = hi > lo ? ['schaetz.spanne', { a: eur(lo), b: eur(hi) }] : ['schaetz.eins', { a: eur(lo) }];
+    mitWeg(sch[1].a, kizWeg(false)); if (sch[1].b) mitWeg(sch[1].b, kizWeg(true));
     if (mitKiz < gesamtBedarf) return mkE('vielleicht', 'vielleicht', [['kiz.mitWg', { max: eur(R.kiz.max) }], sch]);
     // Unterhaltsvorschuss möglich, aber nicht sicher (h.uvgOffen, siehe derive): 45 % davon mindern den Kinderzuschlag (§ 6a Abs. 3 Satz 1
     // und 3 BKGG, https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 21.11.2026); wer UVG nicht beantragt, riskiert nach Satz 4
@@ -1994,9 +2016,12 @@ const Rules = (function () {
     const sofortHi = kindDecktMit(freiHi) ? 0 : h.children * R.sofortzuschlag;
     const sofortTx = sofort > 0 ? [['ggeld.sofort', { sz: eur(R.sofortzuschlag) }]] : [];
     const bLo = r10(luecke + sofort), bHi = r10(lueckeHi + sofortHi);
-    if (luecke >= R.grundsicherung.sicherAb) r = mk(id, 'ja', 'ja', bedarfTx('ja', bedarf).concat([bHi > bLo ? ['schaetz.spanne', { a: eur(bLo), b: eur(bHi) }] : ['schaetz.eins', { a: eur(bLo) }]], sofortTx, behTx));
-    else if (luecke > -(R.grundsicherung.knappPuffer + mb.offen + (h.mehrAEhoch || 0) - (h.mehrAE || 0) + (h.egFreiOffen || 0) + pufferAlter + pufferUnt + puffer2b + pufferKind)) r = mk(id, 'vielleicht', 'vielleicht', bedarfTx('vielleicht', bedarf).concat(behTx));
-    else return mk(id, 'nein', 'einkoHoch', bedarfTx('nein', bedarf));
+    const ggWeg = (hoch) => () => ({ art: 'ggeld', h, seite: hoch ? 'hi' : 'lo', regelElt: h.regelElt, regelKind: h.regel - h.regelElt, miete: h.miete, mehrAE: h.mehrAE || 0, mehrBeh: mb.fest, schw: ma.schw, ww: ma.ww, bedarf,
+      eink: einkTeile(h), kindergeld: h.children * kindergeldFuer(h.heute), kinder: unterhaltAnrechenbar(h, false, hoch ? freiHi : freiLo), luecke: hoch ? lueckeHi : luecke, sofort: hoch ? sofortHi : sofort });
+    const bTx = (level) => { const t = bedarfTx(level, bedarf); mitWeg(t[0][1].bedarf, ggWeg(false)); return t; };
+    if (luecke >= R.grundsicherung.sicherAb) r = mk(id, 'ja', 'ja', bTx('ja').concat([bHi > bLo ? ['schaetz.spanne', { a: mitWeg(eur(bLo), ggWeg(false)), b: mitWeg(eur(bHi), ggWeg(true)) }] : ['schaetz.eins', { a: mitWeg(eur(bLo), ggWeg(false)) }]], sofortTx, behTx));
+    else if (luecke > -(R.grundsicherung.knappPuffer + mb.offen + (h.mehrAEhoch || 0) - (h.mehrAE || 0) + (h.egFreiOffen || 0) + pufferAlter + pufferUnt + puffer2b + pufferKind)) r = mk(id, 'vielleicht', 'vielleicht', bTx('vielleicht').concat(behTx));
+    else return mk(id, 'nein', 'einkoHoch', bTx('nein'));
     // Vorrangige Leistungen (§ 12a Satz 1 und Satz 2 Nr. 2 SGB II): Reichen Wohngeld und Kinderzuschlag zusammen mit dem Einkommen für den
     // Bedarf, gehen sie vor; dann gibt es kein Grundsicherungsgeld (https://www.gesetze-im-internet.de/sgb_2/__12a.html, Abruf 21.11.2026;
     // Fachliche Weisungen der BA zu § 12a SGB II, Stand 01.07.2026, Rz. 12a.11 bis 12a.13, https://www.arbeitsagentur.de/datei/dok_ba029240.pdf,
@@ -2137,6 +2162,7 @@ const Rules = (function () {
     // Wechselmodell (BVerwG 12.12.2023, 5 C 9.22): ab 40 % Betreuung durch den anderen Elternteil kein Anspruch
     if (h.uvgWechsel && h.kids === 1) return mk(id, 'nein', 'vorausFehlt', [['uvg.wechsel']]);
     const betrag = ['uvg.ja', { a: eur(uvgSatz(h.heute).bis5), b: eur(uvgSatz(h.heute).bis11), c: eur(uvgSatz(h.heute).bis17) }];
+    mitWeg(betrag[1].a, () => ({ art: 'uvg', h, satz: uvgSatz(h.heute), kindergeld: kindergeldFuer(h.heute) }));
     // Hinweise für jeden möglichen Anspruch: Rückwirkung höchstens ein Monat (§ 4 UVG), Mitwirkung (§ 1 Abs. 3 UVG), Änderungen melden
     // (§§ 5, 6 UVG), dauernd getrennt auch bei Klinik/Haft des Ehepartners (§ 1 Abs. 2 UVG), Aufenthaltstitel (§ 1 Abs. 2a UVG)
     const hinweise = [['uvg.frist'], ['uvg.mitwirken'], ['uvg.melden']].concat(h.adults === 1 ? [['uvg.getrennt']] : [], !h.eu && !h.asyl ? [['uvg.titel']] : []);
@@ -2177,7 +2203,8 @@ const Rules = (function () {
   const freiStaffel = (x, p, rs1) => (x > 0 ? Math.min(p.sockel + p.quote * Math.max(0, x - p.sockel), p.max * rs1, x) : 0);
 
   // Einkommen für die Grundsicherung nach dem SGB XII je Einkommen der Person(en) (§ 82 SGB XII)
-  function gsaEinkommen(h, nettoBasis) {
+  // t (nur für den Rechenweg): nimmt die Teile auf { netto, arbeit, wfbm, eg, grund, vorsorge }
+  function gsaEinkommen(h, nettoBasis, t) {
     const pers = h.pers || [['lohn', h.brutto]];
     const sumB = pers.reduce((a, x) => a + x[1], 0);
     const rs1 = R.regelbedarf.alleinstehend;
@@ -2198,22 +2225,24 @@ const Rules = (function () {
     const lohnP = {}, lohnPB = {};
     pers.forEach((x, i) => { if (x[0] === 'lohn') { const p = h.liste ? x[5] : i + 1; lohnP[p] = (lohnP[p] || 0) + nettos[i]; lohnPB[p] = (lohnPB[p] || 0) + Math.max(x[1] || 0, nettos[i]); } });
     const freiArbeit = Object.keys(lohnP).reduce((a, p) => a + Math.min(R.gsaArbeit.quote * (nettoBasis ? lohnP[p] : lohnPB[p]), R.gsaArbeit.max * rs1, lohnP[p]), 0);
+    if (t) Object.assign(t, { netto: pers.reduce((a, x, i) => a + (x[0] === 'ohne' ? 0 : nettos[i]), 0), arbeit: freiArbeit, wfbm: 0, eg: 0, grund: 0, vorsorge: 0 });
     return -freiArbeit + pers.reduce((a, x, i) => {
       const art = x[0], b = x[1];
       const n = nettos[i];
       if (art === 'wfbm') {
         const e = Math.max(0, n - (n < R.wfbm.afoegBis ? R.wfbm.afoeg : 0));
         const frei = Math.min(e, R.wfbm.achtel * rs1 + R.wfbm.rest * Math.max(0, e - R.wfbm.achtel * rs1));
+        if (t) t.wfbm += n - (e - frei);
         return a + e - frei;
       }
       if (art === 'lohn') return a + n;
       // Elterngeld: Freibetrag nach § 10 Abs. 5 BEEG wie beim Grundsicherungsgeld (vorsichtige Seite, siehe derive egFrei)
-      if (art === 'eg') return a + Math.max(0, n - (h.egFreiJe && h.egFreiJe[i] ? h.egFreiJe[i].sgbLo : 0));
+      if (art === 'eg') { const e = Math.max(0, n - (h.egFreiJe && h.egFreiJe[i] ? h.egFreiJe[i].sgbLo : 0)); if (t) t.eg += n - e; return a + e; }
       // Rente: Grundrentenfreibetrag nur auf die gesetzliche Rente (§ 82a), Freibetrag für zusätzliche Altersvorsorge auf Betriebs-, Riester- oder private Rente (§ 82 Abs. 4)
       // § 82a Abs. 1 SGB XII (https://www.gesetze-im-internet.de/sgb_12/__82a.html, Abruf 21.11.2026): 100 € + 30 % „aus der gesetzlichen Rente“,
       // also aus der Bruttorente (Broschüre der Rentenversicherung „Die Grundsicherung“, 5/2026, S. 18: „Brutto Rente 870,00“ -> 281,50 €).
       // Brutto der gesetzlichen Rente: Brutto des Eintrags minus Zusatzrente (anteilig wie beim Wohngeld), mindestens das Netto; höchstens das Netto abgezogen
-      if (art === 'rente') { const z = zus[i], gesetzlich = n - z, gesB = Math.max(gesetzlich, b - zusB[i]); return a + n - (h.grundrente33 ? Math.min(gesetzlich, freiStaffel(gesB, R.grundrente, rs1)) : 0) - freiStaffel(z, R.vorsorge, rs1); }
+      if (art === 'rente') { const z = zus[i], gesetzlich = n - z, gesB = Math.max(gesetzlich, b - zusB[i]); const fg = h.grundrente33 ? Math.min(gesetzlich, freiStaffel(gesB, R.grundrente, rs1)) : 0, fv = freiStaffel(z, R.vorsorge, rs1); if (t) { t.grund += fg; t.vorsorge += fv; } return a + n - fg - fv; }
       if (art === 'ohne') return a;
       return a + n;
     }, 0);
@@ -2341,6 +2370,12 @@ const Rules = (function () {
     const luecke = bedarf - eink;
     // Vorsichtige Seite (30 % vom Netto statt vom Brutto, § 82 Abs. 3 Satz 1 SGB XII, siehe gsaEinkommen)
     const lueckeN = bedarf - gsaEinkommen(h, true) - einkSonst;
+    const gsaWeg = (vorsichtig) => () => {
+      const t = {}, summe = gsaEinkommen(h, vorsichtig, t), haus = !eigen, kg = haus ? h.children * kindergeldFuer(h.heute) : 0;
+      return { art: 'gsa', h, seite: vorsichtig ? 'lo' : 'hi', regelElt: haus ? h.regelElt : regelP, regelKind: haus ? h.regel - h.regelElt : 0, miete: haus || (h.wohnform === 'eltern' && h.mieteGegeben) ? h.miete : 0, mehrAE: haus ? h.mehrAE || 0 : 0, mehrBeh,
+        schw: maG.schw, ww: maG.ww, bedarf, eink: Object.assign(t, { summe }), kindergeld: kg, kinder: einkSonst - kg, luecke: vorsichtig ? lueckeN : luecke };
+    };
+    const bTx = (level) => { const x = bedarfTx(level, bedarf); mitWeg(x[0][1].bedarf, gsaWeg(false)); return x; };
     // Rente nur brutto eingegeben, keine Kinder im Haushalt: Ob die Person Kinder hat (auch erwachsene), weiß die App nicht. Das geschätzte Netto
     // rechnet ohne Kinderlosen-Zuschlag (§ 55 Abs. 3 SGB XI: +0,6 Punkte, BMG „Finanzierung der Pflegeversicherung“, Stand 14.9.2026) und ist für
     // Kinderlose um 0,6 % der Rente zu hoch. „Unwahrscheinlich“ erst, wenn es auch mit dem kleineren Netto nicht reicht (Vollprüfung Z4, 26.11.2026).
@@ -2371,11 +2406,11 @@ const Rules = (function () {
     let r;
     if (luecke >= R.grundsicherung.sicherAb) {
       const lo = r10(Math.max(0, lueckeN)), hi = r10(luecke);
-      const sch = offen ? ['schaetz.mind', { a: eur(lo) }] : hi - lo >= 10 && lo >= 10 ? ['schaetz.spanne', { a: eur(lo), b: eur(hi) }] : hi - lo >= 10 ? ['schaetz.bis', { b: eur(hi) }] : ['schaetz.eins', { a: eur(hi) }];
+      const sch = offen ? ['schaetz.mind', { a: mitWeg(eur(lo), gsaWeg(true)) }] : hi - lo >= 10 && lo >= 10 ? ['schaetz.spanne', { a: mitWeg(eur(lo), gsaWeg(true)), b: mitWeg(eur(hi), gsaWeg(false)) }] : hi - lo >= 10 ? ['schaetz.bis', { b: mitWeg(eur(hi), gsaWeg(false)) }] : ['schaetz.eins', { a: mitWeg(eur(hi), gsaWeg(false)) }];
       const sicher = ja && lueckeN >= R.grundsicherung.sicherAb;
-      r = mk(id, sicher ? 'ja' : 'vielleicht', sicher ? 'ja' : 'vielleicht', bedarfTx(lueckeN >= R.grundsicherung.sicherAb ? 'ja' : 'vielleicht', bedarf).concat([sch], extra));
-    } else if (luecke > -(R.grundsicherung.knappPuffer + offen + pvOffen + (eigen || h.kidsAlter ? 0 : Math.max(0, h.kids - h.kidsU6 - h.kids14) * (R.regelbedarf.kind14 - R.regelbedarf.kind)))) r = mk(id, 'vielleicht', 'vielleicht', bedarfTx('vielleicht', bedarf).concat(extra));
-    else return mk(id, 'nein', 'einkoHoch', bedarfTx('nein', bedarf));
+      r = mk(id, sicher ? 'ja' : 'vielleicht', sicher ? 'ja' : 'vielleicht', bTx(lueckeN >= R.grundsicherung.sicherAb ? 'ja' : 'vielleicht').concat([sch], extra));
+    } else if (luecke > -(R.grundsicherung.knappPuffer + offen + pvOffen + (eigen || h.kidsAlter ? 0 : Math.max(0, h.kids - h.kidsU6 - h.kids14) * (R.regelbedarf.kind14 - R.regelbedarf.kind)))) r = mk(id, 'vielleicht', 'vielleicht', bTx('vielleicht').concat(extra));
+    else return mk(id, 'nein', 'einkoHoch', bTx('nein'));
     // Gemischtes Paar (Vollprüfung 24.11.2026, Befund Fable 17): Arbeitet die zweite Person, bezieht sie Arbeitslosengeld oder leben Kinder
     // im Haushalt, gehören diese in der Regel zum Jobcenter (§ 7 Abs. 2, 3 SGB II). Grundsicherung nach § 43 Abs. 1 SGB XII bekommt nur die
     // Person im Rentenalter bzw. voll erwerbsgemindert, für ihren eigenen Bedarf. Kinder: nur ab 14 Jahren bzw. volljährig (ab 15 erwerbsfähig möglich). Die Rechnung für den ganzen Haushalt passt dann nicht:
@@ -4016,7 +4051,7 @@ const Rules = (function () {
     const h = derive(inp || {});
     return { erw: h.adults, kids: h.kids, kidsU6: h.kidsU6, kids14: h.kids14, young: h.young, personen: h.persons, babyDa: h.babyDa || 0 };
   }
-  return { haushaltZahlen, evaluate, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, uvgSatz, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { haushaltZahlen, rechenwerte, wgFormel, evaluate, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, uvgSatz, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;

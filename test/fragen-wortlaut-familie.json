@@ -1,0 +1,425 @@
+{
+ "hinweis": "Frage → Zeile im Vordruck und was dort gemeint ist (in eigenen Worten). Verglichen am 25.12.2026 mit KG 1/Anlage Kind (September 2025), KiZ 1 (September 2024), Anlagen AnA und AnK (Juli 2026), Hinweisen (Juli 2026) und dem bundeseinheitlichen Antrag auf Elterngeld (April 2025). Frage geändert → Zeile neu vergleichen.",
+ "kindergeld": {
+  "status": {
+   "zeile": "KG 1 Kopf und Punkt 5, 6",
+   "meint": "Kind mit Anlage Kind (beantragt), Kind mit laufendem Kindergeld, Kind mit Kindergeld für eine andere Person"
+  },
+  "zuMir": {
+   "zeile": "KG 1 AnK Punkt 2, Zeile 1",
+   "meint": "Verhältnis zur antragstellenden Person: leiblich, Adoptiv-, Pflege-, Stief-, Enkelkind"
+  },
+  "zuPartner": {
+   "zeile": "KG 1 AnK Punkt 2, Zeile 2",
+   "meint": "dasselbe zur Ehe- oder Lebenspartnerin; unverheiratet: Zeile 3"
+  },
+  "beiMir": {
+   "zeile": "KG 1 AnK Punkt 1",
+   "meint": "Anschrift des Kindes, wenn sie abweicht, mit Grund"
+  },
+  "anderer": {
+   "zeile": "KG 1 AnK Punkt 2, Zeile 3 und Angaben zur anderen Person",
+   "meint": "Name, Geburtsdatum, letzte bekannte Anschrift, Staatsangehörigkeit, Zusatz verstorben/unbekannt/Vaterschaft nicht festgestellt"
+  },
+  "vorher": {
+   "zeile": "KG 1 AnK Punkt 4",
+   "meint": "ich oder eine Person aus Punkt 2, für dieses Kind, beantragt oder erhalten, ohne Zeitgrenze"
+  },
+  "oeffentlich": {
+   "zeile": "KG 1 AnK Punkt 5, Hinweise zu 5",
+   "meint": "ich oder eine Person aus Punkt 2; auch Versorgungsempfänger, nicht Kirchen und Wohlfahrtsverbände"
+  },
+  "bund": {
+   "zeile": "KG 1 AnK Punkt 5 a",
+   "meint": "Einrichtung des Bundes"
+  },
+  "ba": {
+   "zeile": "KG 1 AnK Punkt 5 b",
+   "meint": "Bundesagentur für Arbeit oder Jobcenter als gemeinsame Einrichtung"
+  },
+  "auslandGeld": {
+   "zeile": "KG 1 AnK Punkt 6",
+   "meint": "besteht oder bestand Anspruch, letzte 5 Jahre, kindbezogene Geldleistung aus dem Ausland oder zwischen-/überstaatlich; Leistung einer Stelle, nicht Unterhalt"
+  },
+  "arbeitAusland": {
+   "zeile": "KG 1 AnK Punkt 7 a",
+   "meint": "letzte 5 Jahre, außerhalb Deutschlands, angestellt, selbständig oder Entwicklungshilfe; auch diplomatischer Dienst"
+  },
+  "stelleAusland": {
+   "zeile": "KG 1 AnK Punkt 7 b",
+   "meint": "letzte 5 Jahre, in Deutschland, Dienststelle eines anderen Staates oder Angehörige der NATO-Streitkräfte"
+  },
+  "entsandt": {
+   "zeile": "KG 1 AnK Punkt 7 c",
+   "meint": "letzte 5 Jahre, in Deutschland, auf Veranlassung eines Arbeitgebers mit Sitz im Ausland"
+  },
+  "familienstandSeit": {
+   "zeile": "KG 1 Punkt 1, Familienstand",
+   "meint": "seit wann; bei allem außer ledig"
+  },
+  "kind": {
+   "zeile": "KG 1 Punkt 5, 6 und Anlage Kind",
+   "meint": "alle eigenen Kinder, auch außerhalb des Haushalts"
+  },
+  "wohnland": {
+   "zeile": "Anschrift",
+   "meint": "Staat, wenn nicht Deutschland"
+  },
+  "personGewechselt": {
+   "zeile": "kein Feld",
+   "meint": "gelten die Antworten noch für die Person auf dieser Karte"
+  }
+ },
+ "kinderzuschlag": {
+  "laeuft": {
+   "zeile": "Hinweise, Informationen zum nächsten Antrag",
+   "meint": "kein eigenes Feld; bestimmt den 6-Monats-Zeitraum und den Kurzantrag"
+  },
+  "stand": {
+   "zeile": "kein Feld",
+   "meint": "Bestätigung veränderlicher Angaben im Antragsmonat"
+  },
+  "frueher": {
+   "zeile": "KiZ 1 Punkt 1 und 2",
+   "meint": "ich: Geburtsname oder Name aus früherer Ehe/Lebenspartnerschaft; zweite Person: nur Geburtsname"
+  },
+  "frueherName": {
+   "zeile": "KiZ 1 Punkt 1 und 2",
+   "meint": "der Name dazu"
+  },
+  "ausbildung": {
+   "zeile": "AnA Punkt 1",
+   "meint": "derzeit in Schul-, Berufsausbildung oder Studium"
+  },
+  "stationaer": {
+   "zeile": "AnA Punkt 1",
+   "meint": "derzeit in stationärer Einrichtung"
+  },
+  "auslandGeld": {
+   "zeile": "AnA Punkt 1",
+   "meint": "statt Kindergeld Leistung von einer Stelle außerhalb Deutschlands, erhalten oder beantragt"
+  },
+  "status": {
+   "zeile": "KiZ 1 Punkt 4, 6 und 7",
+   "meint": "beantragt / zeitweise ohne Kindergeld für uns / ständig im Haushalt ohne Antrag"
+  },
+  "zuMir": {
+   "zeile": "KiZ 1 Punkt 7, AnK Punkt 1",
+   "meint": "Verwandtschaft zu mir"
+  },
+  "zuPartner": {
+   "zeile": "KiZ 1 Punkt 7, AnK Punkt 1",
+   "meint": "Verwandtschaft zur Partnerin oder zum Partner"
+  },
+  "kgAn": {
+   "zeile": "Hinweise 1 und 4",
+   "meint": "wer für dieses Kind Kindergeld erhält; Kopf und Unterschrift der Anlage Kind; ohne Kind: wer den Antrag stellt"
+  },
+  "staendig": {
+   "zeile": "KiZ 1 Punkt 5",
+   "meint": "hält sich nicht ständig im Haushalt auf"
+  },
+  "abwesend": {
+   "zeile": "KiZ 1 Punkt 5",
+   "meint": "Grund und Dauer; beim anderen Elternteil genügt 1-12 oder 13-17 Tage"
+  },
+  "anwesend": {
+   "zeile": "KiZ 1 Punkt 6",
+   "meint": "Grund und Dauer; 13-17 pauschal, 1-12 genaue Zahl; Tag zählt, wo das Kind zuerst ist"
+  },
+  "lage": {
+   "zeile": "AnK Punkt 1",
+   "meint": "sechs Kästchen oder keine der Angaben"
+  },
+  "elternteil": {
+   "zeile": "AnK Punkt 3, Unterhalt",
+   "meint": "anderer leiblicher Elternteil im gemeinsamen Haushalt oder nicht"
+  },
+  "wenigUnterhalt": {
+   "zeile": "AnK Punkt 3, Unterhalt",
+   "meint": "weniger als 227, 299 oder 394 Euro je nach Alter"
+  },
+  "ein": {
+   "zeile": "AnA Punkt 5, AnK Punkt 3",
+   "meint": "Einnahmen der 6 Monate, je Art ein Kästchen"
+  },
+  "aus": {
+   "zeile": "AnA Punkt 6, AnK Punkt 4",
+   "meint": "Ausgaben der 6 Monate, je Art ein Kästchen"
+  },
+  "lohnNachweis": {
+   "zeile": "AnA Punkt 5, AnK Punkt 3",
+   "meint": "Abrechnungen oder Verdienstbescheinigung"
+  },
+  "selbstNachweis": {
+   "zeile": "AnA Punkt 5",
+   "meint": "andere Nachweise über Betriebseinnahmen und -ausgaben"
+  },
+  "ferienjob": {
+   "zeile": "AnK Punkt 3",
+   "meint": "Schulausbildung und Erwerbseinkommen aus den Schulferien"
+  },
+  "ferienZeit": {
+   "zeile": "AnK Punkt 3",
+   "meint": "Zeitraum des Ferienjobs"
+  },
+  "km": {
+   "zeile": "AnA Punkt 6, AnK Punkt 4",
+   "meint": "einfache Wegstrecke mit Kfz in km"
+  },
+  "tage": {
+   "zeile": "AnA Punkt 6, AnK Punkt 4",
+   "meint": "Arbeitstage pro Woche mit Kfz"
+  },
+  "belege": {
+   "zeile": "AnA Punkt 2",
+   "meint": "beigefügte Nachweise: Miete für den Antragsmonat, Eigenheim für das letzte Kalenderjahr"
+  },
+  "kurzDa": {
+   "zeile": "AnA Punkt 2",
+   "meint": "Eigenheim: erst dieses oder letztes Jahr eingezogen"
+  },
+  "einzug": {
+   "zeile": "AnA Punkt 2",
+   "meint": "Einzugsdatum"
+  },
+  "vermoegen": {
+   "zeile": "AnA Punkt 3",
+   "meint": "ich, Partner und Kinder im Haushalt gemeinsam: 55.000 / 70.000 / je weitere Person 15.000 Euro"
+  },
+  "mehrbedarf": {
+   "zeile": "AnA Punkt 4, AnK Punkt 2",
+   "meint": "freiwillig; Kästchen nur für Ja"
+  },
+  "schwanger": {
+   "zeile": "AnA Punkt 4, AnK Punkt 2",
+   "meint": "kein eigenes Kästchen; öffnet den Termin"
+  },
+  "entbindung": {
+   "zeile": "AnA Punkt 4, AnK Punkt 2",
+   "meint": "voraussichtlicher Entbindungstermin"
+  },
+  "verhMir": {
+   "zeile": "KiZ 1 Punkt 7",
+   "meint": "Verwandtschaft zu mir"
+  },
+  "verhPartner": {
+   "zeile": "KiZ 1 Punkt 7",
+   "meint": "Verwandtschaft zur Partnerin oder zum Partner"
+  },
+  "familienstandSeit": {
+   "zeile": "KiZ 1 Punkt 1, Familienstand",
+   "meint": "seit wann; bei allem außer ledig"
+  },
+  "wohnland": {
+   "zeile": "Anschrift",
+   "meint": "Staat, wenn nicht Deutschland"
+  },
+  "umgezogen": {
+   "zeile": "kein Feld",
+   "meint": "gelten die Antworten zur Wohnung noch für diese Anschrift"
+  },
+  "personGewechselt": {
+   "zeile": "kein Feld",
+   "meint": "gelten die Antworten noch für die Person auf dieser Karte"
+  }
+ },
+ "elterngeld": {
+  "stand": {
+   "zeile": "kein Feld",
+   "meint": "Bestätigung veränderlicher Angaben im Antragsmonat"
+  },
+  "kind": {
+   "zeile": "1.a",
+   "meint": "Kind des Antrags, bei Mehrlingen das erste"
+  },
+  "geb": {
+   "zeile": "1.b, 2.b, 4.b",
+   "meint": "Geburtsdatum des Kindes, der Eltern, der Geschwister"
+  },
+  "mehrlinge": {
+   "zeile": "1.a",
+   "meint": "Zahl der insgesamt geborenen Kinder"
+  },
+  "frueh": {
+   "zeile": "1.b",
+   "meint": "mindestens 6 Wochen vor dem errechneten Termin"
+  },
+  "errechnet": {
+   "zeile": "1.b",
+   "meint": "ursprünglich errechneter Termin"
+  },
+  "behinderung": {
+   "zeile": "1.b",
+   "meint": "Kind hat eine Behinderung"
+  },
+  "aufgenommen": {
+   "zeile": "3.c",
+   "meint": "Aufnahme in den Haushalt zur Adoption"
+  },
+  "allein": {
+   "zeile": "2.a",
+   "meint": "drei Kästchen, einzeln oder mehrere"
+  },
+  "entlastung": {
+   "zeile": "2.a, erstes Kästchen",
+   "meint": "Steuerklasse II oder sonst Anspruch auf den Entlastungsbetrag"
+  },
+  "anderer": {
+   "zeile": "2.b, 2.c",
+   "meint": "kein eigenes Kästchen; gemeinsame oder eigene Anschrift des anderen Elternteils"
+  },
+  "wer": {
+   "zeile": "2.f",
+   "meint": "vier Möglichkeiten"
+  },
+  "kindBei": {
+   "zeile": "2.c",
+   "meint": "Adresse des Kindes"
+  },
+  "kindAnschrift": {
+   "zeile": "2.c",
+   "meint": "eigene Adresse des Kindes"
+  },
+  "gesamt": {
+   "zeile": "2.e",
+   "meint": "Kalenderjahr vor der Geburt, beide Eltern zusammen, nur bei 2.a allein; vier Möglichkeiten"
+  },
+  "ehe": {
+   "zeile": "2.b",
+   "meint": "verheiratet oder verpartnert mit dem anderen Elternteil"
+  },
+  "inD": {
+   "zeile": "2.c",
+   "meint": "dauerhafter Wohnsitz in Deutschland: seit Geburt, seit Datum, Ausland"
+  },
+  "seit": {
+   "zeile": "2.c",
+   "meint": "seit wann in Deutschland"
+  },
+  "arbeitAusland": {
+   "zeile": "2.d",
+   "meint": "Arbeit im Ausland, ausländischer Arbeitgeber oder Vertrag nach ausländischem Recht: welcher Staat"
+  },
+  "anschrift": {
+   "zeile": "2.c",
+   "meint": "Adresse"
+  },
+  "nato": {
+   "zeile": "2.h",
+   "meint": "Mitglied der NATO-Truppe oder des zivilen Gefolges"
+  },
+  "diplomat": {
+   "zeile": "2.h",
+   "meint": "Mitglied einer diplomatischen Mission/konsularischen Vertretung oder dort beschäftigt"
+  },
+  "kv": {
+   "zeile": "2.i",
+   "meint": "sechs Möglichkeiten"
+  },
+  "betreut": {
+   "zeile": "3.a",
+   "meint": "im selben Haushalt, betreut und erzogen"
+  },
+  "kindIst": {
+   "zeile": "3.b",
+   "meint": "leiblich, adoptiv, Kind der Ehe-/Lebenspartnerin, verwandt"
+  },
+  "mindest": {
+   "zeile": "5",
+   "meint": "nur Mindestbetrag, nicht nach Einkommen"
+  },
+  "max32": {
+   "zeile": "5",
+   "meint": "gar nicht oder höchstens 32 Stunden pro Woche"
+  },
+  "gewinn": {
+   "zeile": "6.a",
+   "meint": "Gewinneinkünfte im Kalenderjahr vor der Geburt oder den 12 Monaten davor, auch negative; steuerfrei"
+  },
+  "vorher": {
+   "zeile": "7.a",
+   "meint": "alle Einkünfte im Bemessungszeitraum"
+  },
+  "ausklammern": {
+   "zeile": "6.b, 6.c",
+   "meint": "sechs Gründe"
+  },
+  "abgaben": {
+   "zeile": "7.b",
+   "meint": "Kirchensteuer und Pflichtbeiträge"
+  },
+  "ersatz": {
+   "zeile": "8",
+   "meint": "Leistungen im Bemessungszeitraum"
+  },
+  "gdb20": {
+   "zeile": "4.b",
+   "meint": "Grad der Behinderung 20 oder höher"
+  },
+  "adoptiert": {
+   "zeile": "4.b",
+   "meint": "bei Adoption Tag der Haushaltsaufnahme"
+  },
+  "geschwisterAufgenommen": {
+   "zeile": "4.b",
+   "meint": "Tag der Haushaltsaufnahme"
+  },
+  "leiblichA": {
+   "zeile": "4.b",
+   "meint": "mein leibliches Kind"
+  },
+  "leiblichB": {
+   "zeile": "4.b",
+   "meint": "leibliches Kind des anderen Elternteils"
+  },
+  "mutterschaft": {
+   "zeile": "9",
+   "meint": "Anspruch der leiblichen Mutter, fünf Leistungen mit Zeitraum oder kein Anspruch"
+  },
+  "mutter": {
+   "zeile": "9",
+   "meint": "kein Feld; ordnet die Monate der Mutter zu"
+  },
+  "monate": {
+   "zeile": "10",
+   "meint": "Lebensmonate je Elternteil und Art"
+  },
+  "rueckwirkung": {
+   "zeile": "10",
+   "meint": "kein Feld; nur Hinweis"
+  },
+  "elternzeit": {
+   "zeile": "11",
+   "meint": "geplante Elternzeit, zwei Zeiträume"
+  },
+  "neben": {
+   "zeile": "12.a",
+   "meint": "voraussichtliche Einkünfte während des Elterngelds"
+  },
+  "ersatzNach": {
+   "zeile": "12.b",
+   "meint": "voraussichtliche Leistungen während des Elterngelds"
+  },
+  "ausbildung": {
+   "zeile": "12.c",
+   "meint": "Berufsausbildung, Umschulung oder andere Berufsbildung"
+  },
+  "urlaub": {
+   "zeile": "12.d",
+   "meint": "bezahlter Erholungs-, Sonder- oder Bildungsurlaub"
+  },
+  "urlaubZeit": {
+   "zeile": "12.d",
+   "meint": "Tage, Zeitraum, Wochenstunden vor der Geburt"
+  },
+  "familienstand": {
+   "zeile": "2.b",
+   "meint": "Familienstand beider Eltern"
+  },
+  "personGewechselt": {
+   "zeile": "kein Feld",
+   "meint": "gelten die Antworten noch für die Person auf dieser Karte"
+  }
+ }
+}

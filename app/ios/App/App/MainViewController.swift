@@ -11,6 +11,7 @@ class MainViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(TextRecognitionPlugin())
         bridge?.registerPluginInstance(DokumentScannerPlugin()) // VisionKit-Dokumentscanner vor der Texterkennung (in TextRecognitionPlugin.swift)
         bridge?.registerPluginInstance(SoloSpeicherPlugin()) // Angaben ohne iCloud-/Finder-Sicherung (SoloSpeicherPlugin.swift)
+        bridge?.registerPluginInstance(VordruckPlugin()) // leeren amtlichen Vordruck beim Amt holen (VordruckPlugin.swift)
         bridge?.registerPluginInstance(SoloSchutzPlugin()) // Abdeckung im App-Wechsler bei App-PIN
         bridge?.registerPluginInstance(SoloSchluesselPlugin()) // Geräteschlüssel im Schlüsselbund (verschlüsselte Ablage, src/geraet.js)
         // capacitorDidLoad läuft in loadView, nachdem die WebView erzeugt ist und bevor die Startseite lädt (viewDidLoad)
