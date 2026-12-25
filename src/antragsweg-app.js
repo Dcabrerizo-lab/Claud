@@ -215,7 +215,7 @@ var AntragswegApp = (function () {
   // Offene Fragen je Antrag, nur lesen: nichts wird gespeichert, geöffnet oder gezeichnet. { id: Zahl }; ohne Zahl, wenn der Haushalt noch nicht bestätigt ist oder der Antrag nicht passt
   function offeneFragen(ids) {
     var r = {}; if (platzAn || offen()) return r;
-    ids.forEach(function (id) { var P = null, s; try { P = platz(document.createElement('div'), [id], function () {}, true); if (P && P.ids.length && !Antragsfragen.haushaltOffen()) { s = Antragsfragen.antragStand(P.tabelle(id)); if (!s.ende) r[id] = s.offen; } } catch (e) { /* keine Zahl */ } finally { if (P) platzZu(true); } }); return r;
+    ids.forEach(function (id) { var P = null, s; try { P = platz(document.createElement('div'), [id], function () {}, true); if (P && P.ids.length && !Antragsfragen.haushaltOffen()) { s = Antragsfragen.antragStand(P.tabelle(id)); if (!s.ende) r[id] = s.offen; } } catch (e) { /* keine Zahl */ } finally { platzZu(true); /* auch wenn platz() mittendrin abbricht */ } }); return r;
   }
   function platz(kasten, ids, fertig, nurLesen) {
     if (!ctx || !ctx.vorgang() || offen()) return null; lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); platzAn = true; box = kasten;
@@ -256,7 +256,7 @@ var AntragswegApp = (function () {
       neben = null; lauf++; if (!gilt()) return; if (erg.frage) { neu(); frageOeffnen(erg.frage); return; }
       if (erg.akte) { neu(); antrag.modul().gehe(schluss); return; } if (antrag.fragen) antrag.modul().nochmal(); weiter();
     })) return false;
-    neben = function () { neben = null; lauf++; if (antrag.fragen && antrag.modul().nochmal()) return; neu(); antrag.modul().gehe(schluss); };
+    neben = function () { neben = null; lauf++; box.classList.remove('ac', 'ac-weit'); if (antrag.fragen && antrag.modul().nochmal()) return; neu(); antrag.modul().gehe(schluss); };
     try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } return true;
   }
   // Im geöffneten Antrag zu dieser Frage; false: Der Antrag fragt das nicht
@@ -585,5 +585,5 @@ var AntragswegApp = (function () {
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
   function sprache() { if (!offen() || holSeite || neben || checkSeite) return; if (!gilt()) { zuruecksetzen(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
   function platzZu(nurLesen) { if (!platzAn || offen()) return; if (nurLesen !== true) formularPruefen(); platzAn = false; oeffnung++; vgId = null; offeneAkte = null; box = null; Antragsfragen.zuruecksetzen(); } // Arbeitsplatz verlassen: Angefangenes bleibt als Entwurf
-  return { veraltet: veraltet, platz: platz, offeneFragen: offeneFragen, platzZu: platzZu, tabelleKann: tabelleKann, init: init, text: text, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE).filter(function (id) { return !zusatz(id); }); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, rechner: rechner, sprache: sprache, karte: function (ziel) { AkteCheckApp.karte(ziel); } };
+  return { checkFaellig: function () { return !!ctx && !!ctx.vorgang() && AkteCheckApp.stand().faellig; }, veraltet: veraltet, platz: platz, offeneFragen: offeneFragen, platzZu: platzZu, tabelleKann: tabelleKann, init: init, text: text, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE).filter(function (id) { return !zusatz(id); }); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, rechner: rechner, sprache: sprache, karte: function (ziel) { AkteCheckApp.karte(ziel); } };
 })();

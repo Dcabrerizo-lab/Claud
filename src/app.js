@@ -6376,7 +6376,7 @@
       anschrift: function () { return person.strasse ? { str: person.strasse, plz: state.plz, ort: String(person.ort || '').replace(/\d/g, '') } : null; },
       akte: function () { var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); return a; },
       zeigen: function () { herkunft = {}; zeigeAnsicht('ordner', false); usZeigen('ordner', 'aenderung', true); }, zurueck: function () { usZeigen('ordner', 'antraege', true); },
-      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }, nurLesen: function () { return !!rsAnsicht; } // Ansicht für Ratsuchende: nur ansehen
+      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }, warten: function () { return !!window.AntragswegApp && AntragswegApp.checkFaellig(function () { AenderungApp.render(); }); }, nurLesen: function () { return !!rsAnsicht; } // Ansicht für Ratsuchende: nur ansehen
     });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.

@@ -63,6 +63,7 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Deutsche Fachwörter auszeichnen (Zeitgeber 30 ms nach Änderungen der Seite) | src/denetz.js | setzt nur Sprach-Attribute an der gerade sichtbaren Seite, kein Inhalt |
 | „Rückgängig“-Knopf nach dem Löschen einer Frist (verschwindet nach 10 s) | src/fristen.js | Rückgängig nur bei gleichem Ladestand (`nr === ladeNr`, zählt beim Vorgangswechsel) |
 | Arbeitsplatz am PC neu zeichnen, Rechenweg nachladen | src/arbeitsplatz.js, src/rechenweg-lader.js | zeichnet immer aus dem dann geöffneten Vorgang; Vorgangswechsel leert den Bereich sofort (`neu()`); Rechenweg nur, wenn der Aufklapper noch im Dokument steht und die Beratung noch aktiv ist |
+| Antragsweg: Sprache nachladen, Lese-Blatt, PC-Ansicht neu zeichnen | src/antrag-sprache.js, src/antrag-leseblatt.js, src/pc-ansicht.js | Sprachdatei enthält keine Angaben; gezeichnet wird immer aus dem dann geöffneten Vorgang, nach einem Wechsel nichts vom vorigen |
 | Ausfüllhilfe und Kontoauszug nachladen (Programmteil beim ersten Öffnen) | src/ausfuellhilfe-lader.js, src/kontoauszug-lader.js | lädt nur Code; der Inhalt entsteht beim Öffnen aus dem dann geöffneten Vorgang |
 | Schlüssel aus der PIN ableiten | src/krypto.js | Teil der PIN-Sperre (siehe oben) |
 | Ältere Browser: Ergänzungen (Promise, FileReader, Zeitgeber) | src/ergaenzung-alt.js | nur Ersatz fehlender Browser-Funktionen |

@@ -77,7 +77,7 @@ var AkteCheckApp = (function () {
     // „Später“ und „Übernehmen“: gemerkt wird, welche Liste gezeigt war; sie kommt erst nach einer Änderung wieder
     // liste: ohne Ungelöstes. „Check stimmt“ gilt erst als erledigt, wenn der Antrag passt (Prüfer-Fund 26.12.2026)
     var merken = function (entschieden, liste) { var alt = merker(); return ctx.schreiben(KEY, JSON.stringify({ v: 1, begonnen: ctx.check().begonnen, gesehen: passt ? alt.gesehen : AkteCheck.gesehenVon(liste), entschieden: entschieden, formular: passt ? Object.assign({}, alt.formular, AkteCheck.gesehenVon(liste)) : alt.formular || {} })) !== false; };
-    var schluss = function (erg) { if (fertig) fertig(erg || {}); ctx.neu(); if (!fertig) { var b = document.querySelector('#acKarte .ac-ansehen') || document.getElementById('ergebnis'); if (b) b.focus({ preventScroll: true }); } melden(); };
+    var schluss = function (erg) { if (fertig) { aussen.classList.remove('ac', 'ac-weit'); fertig(erg || {}); } /* das Blatt gehört danach wieder dem Antrag */ ctx.neu(); if (!fertig) { var b = document.querySelector('#acKarte .ac-ansehen') || document.getElementById('ergebnis'); if (b) b.focus({ preventScroll: true }); } melden(); };
     var uebernehmen = function () {
       if (!an() || ctx.vorgang() !== v) return; var y = lese();
       if (!y || y.kennung !== x.kennung) { if (!seite(aussen, fertig, true, passt, weit)) schluss({}); else aussen.querySelector('.ac-meldung').textContent = 'Deine Angaben haben sich geändert. Bitte sieh sie dir noch einmal an.'; return; }
