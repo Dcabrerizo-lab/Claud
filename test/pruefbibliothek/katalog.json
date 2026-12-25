@@ -4761,6 +4761,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-pflegegrad-antrag",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflegegrad-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-kindergeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Kindergeld KG 1 und Anlage Kind: richtiges Kind mit laufender Nummer; Kindschaftsverhältnis gefragt, nie aus der Akte geraten; anderer Elternteil außerhalb des Haushalts gefragt oder als unbekannt vermerkt; Partner nur bei Ehe oder Kindschaft in Punkt 2; offene Frage nie „nein“; gleiche Steuer-ID nirgends; mehr als fünf laufende Kinder gemeldet; nie Unterschrift",

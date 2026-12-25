@@ -43,3 +43,7 @@ Regel: Landesvordruck → ausfüllen. Sonst Datenblatt mit denselben Angaben zum
 - TH https://thformular.thueringen.de/thueform/cfs/eject/pdf/4366.pdf?MANDANTID=18&FORMUID=WOHNG-113-DE-FL
 - BY https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/35_mz_antrag_bildschirm.pdf
 - ST https://mid.sachsen-anhalt.de/api/media/251001.pdf?collection=document
+
+# Pflegegrad beantragen (Stand 25.12.2026)
+Kein Einheitsformular, ein formloser Antrag genügt. `src/pflegegrad-antrag.js`: Schreiben an die Pflegekasse (`brief()`), Datenblatt für das Formular, das die Kasse danach schickt (`datenblatt()`). Test `test/test-pflegegrad-antrag.js`.
+Quellen, gelesen am 25.12.2026: § 33 Abs. 1 SGB XI https://www.gesetze-im-internet.de/sgb_11/__33.html · § 18a Abs. 5 und 6 https://www.gesetze-im-internet.de/sgb_11/__18a.html · § 18c Abs. 2 https://www.gesetze-im-internet.de/sgb_11/__18c.html
