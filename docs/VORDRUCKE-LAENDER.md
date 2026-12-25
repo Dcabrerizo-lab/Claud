@@ -59,5 +59,6 @@ Regel: Landesvordruck → ausfüllen. Sonst Datenblatt mit denselben Angaben zum
 - BAB: https://www.arbeitsagentur.de/bildung/ausbildung/berufsausbildungsbeihilfe-bab, https://www.arbeitsagentur.de/datei/merkblatt-bab_ba013469.pdf
 - Ausbildungsgeld: https://www.arbeitsagentur.de/datei/erlaeuterung-ausbildungsgeld_ba047268.pdf (Einkommen zählt nur während der beruflichen Ausbildung)
 - Reihenfolge des BAB-Datenblatts nach dem Vordruck „BAB01neu – 06/2021“ der Bundesagentur für Arbeit (veröffentlicht über FragDenStaat, nicht ausfüllbar, möglicherweise überholt): https://media.frag-den-staat.de/files/foi/836301/anlage2-antragaufberufsausbildungsbeihilfe0621.pdf
+- Recht (gesetze-im-internet.de, Abruf 25.12.2026): § 11 Abs. 2a, 3, § 28 Abs. 2, 4 BAföG; § 60, § 67 SGB III
 - Fallen: Formblatt 04 vertauscht die Kreuzwerte bei „wohnt mit mir in einem Haushalt“ (Kästchen „ja“ heißt „nein“). Formblatt 01 nennt „studentisch gesetzlich versichert“ intern „studentisch familienversichert“. Kopffelder haben auf mehreren Seiten denselben Namen. Datum in Kästchen TTMMJJJJ ohne Punkte. Schrift fest 12 pt: Die Spalten im Werdegang fassen nur etwa 15 Zeichen, sonst Beiblatt.
 - Test am Original: `BAF_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-bafoeg-antrag.js`.
