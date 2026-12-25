@@ -68,3 +68,21 @@ Einträge mit `weiter: true` sind Hinweise. `grund` „sperre“ und „pruefen�
 
 ## Tests im Browser
 `node test/test-antraege-einbau-browser.js` spielt jeden Antrag vom Check bis zum Ende durch. `AMT_PDF=<Ordner mit KG1.pdf, WG-BY.pdf …>` füllt echte Vordrucke (nicht im Repo), `START=<Zahl>` andere Zufallsantworten, `ZUFALL=1` auch widersprüchliche, `NUR=kindergeld,ketten` nur Teile.
+
+## Sprachen (src/antrag-sprache.js, seit 25.12.2026)
+Bildschirme und Tabellen bleiben deutsch. Gezeichnet wird deutsch, danach ersetzt `AntragSprache.anzeigen` die sichtbaren Texte in der App-Sprache. Gespeichert und ins Formular geschrieben wird immer der deutsche Wert. Schlüssel = deutscher Text in `src/lang/antragsweg/<Sprache>.json`; zusammengesetzte Texte sind Muster mit `{1}`, `{2}`. Fehlt eine Übersetzung, steht Deutsch da.
+
+| Aufgabe | Befehl |
+|---|---|
+| Lücken je Sprache zeigen | `node tools/antrag-texte.js` |
+| Fehlende Texte einer Sprache ausgeben (Nummer, Text) | `node tools/antrag-texte.js --offen tr 300` |
+| Übersetzung einlesen und prüfen | `node tools/antrag-texte.js --einlesen tr <Datei>` |
+| Übersetzungen ohne deutschen Text entfernen | `node tools/antrag-texte.js --aufraeumen` |
+| Risikosätze zählen (Fristen, muss/kann, möglich, Verneinung, Rechtsfolge, Betrag, Unterschrift, Aufenthalt, geheimer Ort) | `node tools/antrag-risiko.js` |
+| Vier-Augen-Prüfung 1: nur Übersetzung zeigen, zurückübersetzen | `node tools/antrag-risiko.js --blind tr --teil 1/6` |
+| Vier-Augen-Prüfung 2: danach mit Deutsch vergleichen | `node tools/antrag-risiko.js --vergleich tr --teil 1/6` (auch `--art frist,verneinung`) |
+
+Datei zum Einlesen: eine Zeile je Text in derselben Reihenfolge, mindestens jede zehnte Zeile beginnt mit `@Nummer ` (Nummer aus `--offen`). Stimmt die Zeilenzahl eines Blocks nicht, wird nur dieser Block verworfen. `-` = bleibt deutsch.
+Nach einer Änderung eines deutschen Textes erscheint dieser Satz auf Deutsch, bis er neu übersetzt ist; nichts geht kaputt. Sätze aus Rechenteilen stehen in `tools/antrag-texte-zusatz.json`, Bruchstücke und Ortsnamen in `tools/antrag-texte-ohne.json`.
+Regeln: seriöses Du, in fa, fa-AF und ps die höfliche Form; amtliche Begriffe mit deutschem Wort in Klammern; „möglicherweise“ nie als sicher übersetzen; „bitte auf Deutsch“ steht bei Freitext automatisch.
+**Lese-Blatt** (`src/antrag-leseblatt.js`): Knopf auf dem Schluss-Bildschirm, zweisprachig, nur zum Lesen; ohne IBAN, Steuer-ID und Rentennummer.

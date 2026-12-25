@@ -9,7 +9,7 @@
 const fs = require('fs'), path = require('path'), K = require('./kette-hilfe.js'), TL = require('./profi-testlizenz.js');
 const { ck, ende } = K.pruefer('pc-rs');
 const ST = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: 900, ek1Netto: 750, miete: 620, bezug: {}, plz: '91054', bundesland: 'BY', mietstufe: '3' };
-const inTagen = (n) => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+const inTagen = (n) => { const d = new Date(Date.now() + n * 864e5); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }; // testguete: ok Fristen relativ zu heute, die App rechnet hier mit dem echten Datum
 const voll = (x) => Object.assign({ 'lotse.ack': '1', 'lotse.state': JSON.stringify({ s: ST, p: {}, sf: { pos: 'ergebnis', ja: ['adults', 'kids'] } }), 'lotse.fristliste': JSON.stringify({ v: 1, e: [{ id: 'f1', art: 'eigen', titel: 'Widerspruch Wohngeld', basis: { fest: inTagen(20) }, neu: 1 }] }), 'lotse.akte': JSON.stringify({ v: 1, zaehler: 1, personen: [{ id: 'p1', rolle: 'ich', jn: {} }], autos: [], vermoegen: {}, gefragt: { kinderzuschlag: [{ id: 'x' }] } }) }, x);
 const auf = async (mem, breite, opt) => { const s = K.seite(mem, Object.assign({ fassung: 'start', breite: breite || 1280 }, opt)); await K.warte(150); return s; };
 const da = (s, id) => !!s.$(id) && !s.$(id).hidden && !!s.$(id).firstChild, klick = (e) => { if (!e) throw new Error('Knopf fehlt'); e.click(); }, rs = (s) => s.d.documentElement.classList.contains('pc-rs');
