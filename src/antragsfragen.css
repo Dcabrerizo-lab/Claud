@@ -65,6 +65,11 @@
   .aw-spalte > .aw-folge { justify-self: stretch; }
 }
 /* Vom Papier übernehmen (src/belege-seite.js) */
-.beleg-zeile { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 6px; } .beleg-werte > .beleg-zeile:first-child { border-top: 0; padding-top: 0; }
-.beleg-zeile.unsicher { border-inline-start: 4px solid var(--warn); padding-inline-start: 12px; }
-.beleg-wahl { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; cursor: pointer; } .beleg-wahl input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: var(--accent); } .beleg-wahl > span { display: grid; min-width: 0; } .beleg-wahl b { overflow-wrap: anywhere; }
+.beleg-zwei { display: grid; gap: 16px; align-items: start; } .beleg-zwei > * { min-width: 0; } .beleg-zwei > .beleg-schritt { order: 1; } .beleg-zwei > .beleg-papier { order: 2; }
+.beleg-papier { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 0 16px; } .beleg-papier summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; } .beleg-papier[open] { padding-bottom: 16px; }
+.beleg-papier img { display: block; max-width: 100%; height: auto; } .beleg-text { max-height: 60vh; overflow: auto; } .aw .beleg-text p { margin: 0; padding: 4px 8px; font-size: var(--fs-s); overflow-wrap: anywhere; border-radius: 6px; } .aw .beleg-text .beleg-da { background: var(--warn-bg); color: var(--ink); font-weight: 700; }
+.beleg-schritt.unsicher { border-inline-start: 4px solid var(--warn); } .aw .beleg-gross { font-size: 1.6rem; font-weight: 700; overflow-wrap: anywhere; } .aw .beleg-tipp { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; }
+.beleg-knoepfe { display: grid; gap: 12px; } .beleg-knoepfe > button, .beleg-schritt > button { width: 100%; max-width: none; } .beleg-knoepfe b { display: block; overflow-wrap: anywhere; }
+.beleg-zeile { border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; } .beleg-zeile > div { min-width: 0; overflow-wrap: anywhere; } .beleg-zeile > button { flex: none; } .beleg-schritt > .beleg-zeile:first-child { border-top: 0; padding-top: 0; }
+.beleg-wahl { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; cursor: pointer; } .beleg-wahl input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: var(--accent); } .beleg-wahl > span { display: grid; min-width: 0; }
+@media (min-width: 900px) { .beleg-zwei:not(.allein) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; } .beleg-zwei > .beleg-schritt { order: 2; } .beleg-zwei > .beleg-papier { order: 1; } #aw .af:has(> .aw-inhalt > .beleg-zwei:not(.allein)) { max-width: 1040px; } }
