@@ -5331,7 +5331,6 @@
 "Betrag im Monat":"المبلغ في الشهر",
 "Eigenes Geld eines Kindes unter 15":"مال خاص لطفل دون 15 سنة",
 "Hat ein Kind unter 15 eigenes Geld?":"هل لدى طفل دون 15 سنة مال خاص؟",
-"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen..":"مثلاً من عمل أو عمل تطوعي أو تأجير أو منصات على الإنترنت.",
 "Leistungen für ein Kind unter 15":"إعانات لطفل دون 15 سنة",
 "Bekommt ein Kind unter 15 Leistungen, die noch bei keinem von euch stehen?":"هل يحصل طفل دون 15 سنة على إعانات لم تُذكر بعد لدى أي منكم؟",
 "Zum Beispiel Unterhalt, Unterhaltsvorschuss, Kindergeld oder Rente. Was schon bei einem Elternteil steht, nicht noch einmal.":"مثلاً نفقة أو Unterhaltsvorschuss أو Kindergeld أو معاش. ما هو مذكور بالفعل لدى أحد الوالدين لا يُذكر مرة أخرى.",
@@ -5620,4 +5619,11 @@
 "beim Amt für Ausbildungsförderung oder bei der Agentur für Arbeit":"لدى مكتب دعم التدريب (مكتب BAföG) أو وكالة العمل",
 "Weitere Anlage: bitte beim Jobcenter fragen":"ملحق آخر: يرجى السؤال لدى Jobcenter",
 "vor Abzug der Kosten":"قبل خصم التكاليف",
-"nach Abzug der Kosten":"بعد خصم التكاليف"}
+"nach Abzug der Kosten":"بعد خصم التكاليف",
+"{1}. Im Antrag steht {2}. Was gilt für deine Briefe?":"{1}. في الطلب مكتوب {2}. ما الذي يسري على رسائلك؟",
+"In deinen Briefen steht ein anderer Name:":"في رسائلك اسم آخر:",
+"In deinen Briefen steht eine andere Anschrift:":"في رسائلك عنوان آخر:",
+"In deinen Briefen steht ein anderes Geburtsdatum:":"في رسائلك تاريخ ميلاد آخر:",
+"Aus dem Antrag nehmen":"الأخذ من الطلب",
+"So lassen":"تركه كما هو",
+"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"مثلاً من عمل أو عمل تطوعي أو تأجير أو منصات على الإنترنت."}

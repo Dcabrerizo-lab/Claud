@@ -5546,7 +5546,6 @@
 "Betrag im Monat":"Lacagta bishii",
 "Eigenes Geld eines Kindes unter 15":"Lacagta u gaarka ah ee ilmo ka yar 15",
 "Hat ein Kind unter 15 eigenes Geld?":"Ilmo ka yar 15 ma leeyahay lacag u gaar ah?",
-"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen..":"Tusaale shaqo, Ehrenamt, kiro bixin ama bogag internet..",
 "Leistungen für ein Kind unter 15":"Caawimaadda ilmo ka yar 15",
 "Bekommt ein Kind unter 15 Leistungen, die noch bei keinem von euch stehen?":"Ilmo ka yar 15 ma helaa caawimaad aan weli midkiinna u qornayn?",
 "Zum Beispiel Unterhalt, Unterhaltsvorschuss, Kindergeld oder Rente. Was schon bei einem Elternteil steht, nicht noch einmal.":"Tusaale masruuf (Unterhalt), Unterhaltsvorschuss, Kindergeld ama hawlgab (Rente). Waxa hore waalid ugu qoran mar kale ha qorin.",
@@ -5618,4 +5617,11 @@
 "Das kann nur das Jobcenter entscheiden.":"Taas Jobcenter oo keliya ayaa go'aamin kara.",
 "Diese Leistung könnte doppelt im Antrag stehen.":"Caawimaaddani laba jeer ayay codsiga ku qornaan kartaa.",
 "Vorher steht, dass jemand selbständig ist oder war. Hier fehlt der Haken bei „Jemand ist oder war selbständig“.":"Hore waxaa ugu qoran in qof shaqo madax-bannaan leeyahay ama lahaa. Halkan calaamaddii “Qof ayaa leh ama lahaa shaqo madax-bannaan” ayaa ka maqan.",
-"Deine Antwort zum Wohnen (Miete oder eigenes Haus) passt nicht zu dieser Liste.":"Jawaabtaada deganaanshaha (kiro ama guri aad leedahay) lama jaanqaadayso liiskan."}
+"Deine Antwort zum Wohnen (Miete oder eigenes Haus) passt nicht zu dieser Liste.":"Jawaabtaada deganaanshaha (kiro ama guri aad leedahay) lama jaanqaadayso liiskan.",
+"{1}. Im Antrag steht {2}. Was gilt für deine Briefe?":"{1}. Codsiga waxaa ku qoran {2}. Kee baa u ansaxsan waraaqahaaga?",
+"In deinen Briefen steht ein anderer Name:":"Waraaqahaaga waxaa ku qoran magac kale:",
+"In deinen Briefen steht eine andere Anschrift:":"Waraaqahaaga waxaa ku qoran cinwaan kale:",
+"In deinen Briefen steht ein anderes Geburtsdatum:":"Waraaqahaaga waxaa ku qoran taariikh dhalasho oo kale:",
+"Aus dem Antrag nehmen":"Ka qaado codsiga",
+"So lassen":"Sidaas u daa",
+"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"Tusaale ahaan shaqo, shaqo iskaa wax u qabso ah, kirayn ama goobaha internetka."}

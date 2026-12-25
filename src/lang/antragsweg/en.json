@@ -5329,7 +5329,6 @@
 "Betrag im Monat":"Amount per month",
 "Eigenes Geld eines Kindes unter 15":"Own money of a child under 15",
 "Hat ein Kind unter 15 eigenes Geld?":"Does a child under 15 have their own money?",
-"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen..":"For example from work, honorary work, renting out or online platforms.",
 "Leistungen für ein Kind unter 15":"Benefits for a child under 15",
 "Bekommt ein Kind unter 15 Leistungen, die noch bei keinem von euch stehen?":"Does a child under 15 receive benefits that are not yet entered for any of you?",
 "Zum Beispiel Unterhalt, Unterhaltsvorschuss, Kindergeld oder Rente. Was schon bei einem Elternteil steht, nicht noch einmal.":"For example maintenance, Unterhaltsvorschuss, Kindergeld or pension. Do not enter again what is already entered for a parent.",
@@ -5620,4 +5619,11 @@
 "beim Amt für Ausbildungsförderung oder bei der Agentur für Arbeit":"at the office for training support (BAföG office) or the employment agency",
 "Weitere Anlage: bitte beim Jobcenter fragen":"Further annex: please ask the Jobcenter",
 "vor Abzug der Kosten":"before deducting the costs",
-"nach Abzug der Kosten":"after deducting the costs"}
+"nach Abzug der Kosten":"after deducting the costs",
+"{1}. Im Antrag steht {2}. Was gilt für deine Briefe?":"{1}. The application says {2}. Which should apply to your letters?",
+"In deinen Briefen steht ein anderer Name:":"Your letters show a different name:",
+"In deinen Briefen steht eine andere Anschrift:":"Your letters show a different address:",
+"In deinen Briefen steht ein anderes Geburtsdatum:":"Your letters show a different date of birth:",
+"Aus dem Antrag nehmen":"Take from the application",
+"So lassen":"Leave as it is",
+"Zum Beispiel aus Arbeit, Ehrenamt, Vermietung oder Online-Plattformen.":"For example from work, honorary work, renting out or online platforms."}
