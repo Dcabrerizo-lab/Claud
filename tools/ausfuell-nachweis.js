@@ -6,7 +6,7 @@
 //   5. Jedes Feld des Vordrucks ist ausgefüllt worden, steht in der Liste „selbst eintragen“, bleibt mit Grund leer oder zählt als ungeklärt. Neue ungeklärte Felder und eine geänderte Zuordnung → rot.
 // Die Liste der Vordrucke kommt aus dem Code (wie beim Vordruck-Wächter). Nicht ladbare Dateien (403, Zeitlimit) heißen „nicht geprüft“, nie grün. PDFs bleiben im Arbeitsspeicher und in einem temporären Ordner, nie im Repo.
 //
-//   node tools/ausfuell-nachweis.js [--nur ID,ID] [--bericht datei.md] [--lager Ordner außerhalb des Repos] [--dateien Ordner] [--teil 1/4] [--offen] [--stand-neu]
+//   node tools/ausfuell-nachweis.js [--nur ID,ID] [--bericht datei.md] [--lager Ordner außerhalb des Repos] [--dateien Ordner] [--teil 1/4] [--offen] [--vorschlag datei.json] [--stand-neu]
 // --offen: ungeklärte Felder mit Beschriftung und alle Kürzel aus „selbst eintragen“ ausgeben (Hilfe für tools/ausfuell-felder.json).
 // --dateien: örtliche Originale (<Kennung>.pdf, alte Fassung <Kennung>@<Fassung>.pdf) für alte Fassungen oder gesperrte Adressen. --stand-neu: tools/ausfuell-stand.json übernehmen, erst nachdem jede Abweichung am Original angesehen ist.
 'use strict';
@@ -117,7 +117,7 @@ function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
 }
 const LATEIN = /^[\u0020-\u007e\u00a0-\u00ff\u20ac\u2013\u201e\u201c]*$/;
 function sichtbar(x, wLeer, wVoll, seiten, melde, k) {
-  if (x.art !== 'T' || !LATEIN.test(x.wert) || (seiten[x.seite - 1] || {}).dreh) return; const [x0, y0, x1, y1] = x.rect; // fremde Buchstaben zeichnet SoLo als Umrisse: kein lesbarer Text im PDF, Test test-buchstaben
+  if (x.art !== 'T' || !LATEIN.test(x.wert) || (seiten[x.seite - 1] || {}).dreh) return; const [x0, y0, x1, y1] = x.rect; // fremde Buchstaben zeichnet SoLo als Umrisse: kein lesbarer Text im PDF, Test test-schriftzug.js
   const alt = new Set((wLeer[x.seite - 1] || []).map((w) => w.str + '@' + Math.round(w.x0) + '/' + Math.round(w.y0))), da = (wVoll[x.seite - 1] || []).filter((w) => !alt.has(w.str + '@' + Math.round(w.x0) + '/' + Math.round(w.y0)) && (w.y0 + w.y1) / 2 > y0 - 1 && (w.y0 + w.y1) / 2 < y1 + 1 && w.x1 > x0 - 1 && w.x0 < x1 + 1);
   da.sort((a, b) => (Math.abs(a.y1 - b.y1) < 4 ? a.x0 - b.x0 : b.y1 - a.y1)); // Kästchenfelder liefert pdftotext nicht immer in Leserichtung
   if (!eng(da.map((w) => w.str).join('')).includes(eng(x.wert))) { melde('„' + k + '“ ist im Ausdruck nicht vollständig zu lesen: „' + kurz(da.map((w) => w.str).join(' ')) + '“ statt „' + kurz(x.wert) + '“ (' + kurz(x.name) + ')'); return; }
@@ -199,18 +199,18 @@ async function main(a) {
   const wert = (n) => { const i = a.indexOf(n); return i < 0 ? '' : a[i + 1]; }, L = V.liste(), stand = fs.existsSync(STAND) ? JSON.parse(fs.readFileSync(STAND, 'utf8')) : {}, regeln = JSON.parse(fs.readFileSync(REGELN, 'utf8')), nur = wert('--nur').split(',').filter(Boolean), lager = wert('--lager') || wert('--dateien');
   if (lager && !path.relative(ROOT, path.resolve(lager)).startsWith('..')) throw new Error('PDFs nie in den Projektordner: ' + lager);
   const teil = /^(\d+)\/(\d+)$/.exec(wert('--teil')), alle = zieleListe(L), ziel = alle.filter((x, i) => (!nur.length || nur.includes(x.id) || nur.includes(x.v.id)) && (!teil || i % +teil[2] === +teil[1] - 1)); if (nur.length && !ziel.length) throw new Error('unbekannte Kennung: ' + nur.join(', '));
-  const w = await werkzeug(), erg = [], roh = new Map(), haushalte = new Map();
+  const w = await werkzeug(), erg = [], neu = Object.assign({}, stand), roh = new Map(), haushalte = new Map();
   for (const x of ziel) {
     const datei = lager ? [path.join(lager, x.v.id + (x.fassung ? '@' + x.fassung : '') + '.pdf')].find((f) => fs.existsSync(f)) : ''; let b = datei ? fs.readFileSync(datei) : null, e;
     if (!b && !x.url) { erg.push({ id: x.id, nicht: 'keine Adresse, die Person holt die Datei selbst' }); continue; }
     if (!b) { if (!roh.has(x.url)) roh.set(x.url, wert('--dateien') ? { fehler: 'keine örtliche Datei' } : await V.hole(x.url)); const r = roh.get(x.url), l = V.lage(r, 'pdf'); if (l) { erg.push({ id: x.id, soll: x.fassung, nicht: l.tot || l.nicht }); console.log(x.id + ': nicht geprüft (' + (l.tot || l.nicht) + ')'); continue; } b = r.bytes; if (wert('--lager')) fs.writeFileSync(path.join(lager, x.v.id + (x.fassung ? '@' + x.fassung : '') + '.pdf'), b); }
     const h = /^UVG/.test(x.v.id) ? 'UVG' : x.v.id; if (!haushalte.has(h)) { haushalte.clear(); haushalte.set(h, H.faelle(x.v.id)); }
     try { e = await einer(w, x.v, x.fassung, b, haushalte.get(h), regeln); } catch (f) { e = { id: x.v.id, fassung: '', haushalte: 0, fehler: ['Prüfung abgebrochen: ' + f.message] }; } e.id = x.id;
-    if (a.includes('--stand-neu')) { if (e.fassung && e.zuordnung) stand[e.fassung + ' ' + x.v.id] = standVon(e); } else vergleiche(e, stand[e.fassung + ' ' + x.v.id]);
+    if (!a.includes('--stand-neu')) vergleiche(e, stand[e.fassung + ' ' + x.v.id]); if (e.fassung && e.zuordnung) neu[e.fassung + ' ' + x.v.id] = standVon(e);
     if (a.includes('--offen') && e.leer) { console.log('Kürzel: ' + [...haushalte.get(h).hand].map((y) => y[0] + ' (' + kurz(y[1], 50) + ')').join('; ')); const off = new Set(e.ungeklaert); e.leer.felder.filter((y) => off.has(kennung(y))).forEach((y) => console.log('  ' + y.seite + ' ' + kurz([kennung(y), kurz(y.tip, 60), kurz(neben(e.leer, y), 50)].filter((q, i, l) => q && l.indexOf(q) === i).join(' | '), 150))); }
     delete e.leer; erg.push(e); console.log(x.id + ' ' + e.fassung + ': ' + e.haushalte + ' Haushalte, ' + e.gesamt + ' Felder, ausgefüllt ' + e.gefuellt + ', selbst ' + e.selbst + ', Grund ' + e.grund + ', nie ' + (e.nie || []).length + ', ungeklärt ' + (e.ungeklaert || []).length + (e.fehler.length ? ', FEHLER ' + e.fehler.length : '')); e.fehler.forEach((t) => console.log('   ' + t));
   }
-  if (a.includes('--stand-neu')) fs.writeFileSync(STAND, '{\n' + Object.keys(stand).sort().map((k) => JSON.stringify(k) + ': ' + JSON.stringify(stand[k])).join(',\n') + '\n}\n');
+  const ziel1 = a.includes('--stand-neu') ? STAND : wert('--vorschlag'); if (ziel1) fs.writeFileSync(ziel1, '{\n' + Object.keys(neu).sort().map((k) => JSON.stringify(k) + ': ' + JSON.stringify(neu[k])).join(',\n') + '\n}\n');
   const bl = nur.length || (teil && teil[1] !== '1') ? [] : H.blattTabellen().map((n) => pruefeBlatt(n, H.blaetter(n))); bl.forEach((e) => { console.log('Blatt ' + e.id + ': ' + e.haushalte + ' Haushalte, ' + e.zeilen + ' Zeilen, ' + e.briefe + ' Briefe' + (e.fehler.length ? ', FEHLER' : '')); e.fehler.forEach((x) => console.log('   ' + x)); });
   const t = bericht(L, erg, new Date().toISOString().slice(0, 10).split('-').reverse().join('.')) + (bl.length ? blattBericht(bl) : ''), schlecht = erg.concat(bl).some((e) => e.fehler && e.fehler.length); if (wert('--bericht')) { fs.writeFileSync(wert('--bericht'), t); fs.writeFileSync(wert('--bericht') + '.status', schlecht ? 'befund' : 'ok'); } else if (nur.length !== 1) console.log('\n' + t);
   if (erg.filter((e) => e.nicht).length > erg.length / 2) { console.log('Mehr als die Hälfte war nicht prüfbar.'); return 1; } return schlecht ? 1 : 0;

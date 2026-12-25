@@ -85,18 +85,19 @@ jobs:
           cd app && npm ci --ignore-scripts --no-audit --no-fund
           sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
       - name: Offline-Test
+        env: { AUSFUELL_PFLICHT: '1' } # ohne pdf.js oder pdftotext rot statt übersprungen
         run: node test/test-ausfuell-nachweis.js
       - name: Jeden Vordruck ausfüllen und zurücklesen
         run: |
           mkdir -p ergebnis
-          node tools/ausfuell-nachweis.js --bericht ergebnis/ausfuellen.md
+          node tools/ausfuell-nachweis.js --bericht ergebnis/ausfuellen.md --vorschlag ergebnis/ausfuell-stand.json
       - name: Bericht in die Zusammenfassung
         if: always()
         run: '[ -f ergebnis/ausfuellen.md ] && cat ergebnis/ausfuellen.md >> "$GITHUB_STEP_SUMMARY" || true'
-      # Nur der Bericht, nie die PDFs
+      # Nur Bericht und Vorschlag für tools/ausfuell-stand.json, nie die PDFs
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: ausfuell-nachweis, path: ergebnis/ausfuellen.md*, if-no-files-found: ignore, retention-days: 90 }
+        with: { name: ausfuell-nachweis, path: ergebnis/, if-no-files-found: ignore, retention-days: 90 }
       - name: Issue anlegen oder aktualisieren
         if: always() && github.event_name != 'push'
         env:
