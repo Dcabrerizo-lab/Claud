@@ -8,3 +8,4 @@ node test/pruefbibliothek/oberflaeche-listen.js
 node test/test-trennung-browser.js
 node test/test-begruessung-browser.js
 node test/test-lizenz-neustart-browser.js
+node test/test-antragsweg-app-browser.js

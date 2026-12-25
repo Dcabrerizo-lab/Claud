@@ -60,6 +60,7 @@ Alle Fragen oben gelten auch für sie. Dazu kommen diese Fragen (Einzelheiten in
   Startkachel: „Bescheid, Abrechnung oder Gutachten prüfen und Frist merken.“
 - **Pflege:** Leistungen je Pflegegrad, Einschätzung des Pflegegrads nach § 15 SGB XI, Pflegegutachten-Check, Höherstufungsantrag, Widerspruch (siehe A2).
 - **Mein Ordner:** Fristen mit lokaler Erinnerung, Stand der Anträge.
+- **Antrag ausfüllen lassen** (neu 25.12.2026, noch nicht veröffentlicht): SoLo fragt die Angaben für die Jobcenter-Formulare ab und trägt sie auf dem Gerät in die Original-PDFs ein, die die Person selbst von arbeitsagentur.de lädt. Unterschrift und Prüfung bleiben bei der Person. Neu gespeichert (nur auf dem Gerät, verschlüsselt, nicht in der Weitergabe): Haushaltsangaben aller Personen, auch Gesundheit und Staatsangehörigkeit; freiwillig IBAN, Steuer-ID, Rentenversicherungsnummer, Geschlecht. Bitte prüfen: Haftung für Eintragungen, Angaben zu Dritten im Haushalt, Gesundheitsangaben (Art. 9 DSGVO), Wortlaut in der Datenschutzerklärung.
 - Ausgeblendet (gleicher Code, später freischaltbar): „Geld und Schulden“ (Pfändung, Schulden-Liste, Inkasso, Haushaltsplan), „Ich ziehe aus“,
   „Formular erklären lassen“, Liste gespeicherter Vorgänge.
 - 13 Sprachen + Einfache Sprache; Übersetzungen maschinell erstellt, Somali, Paschtu und Dari ohne muttersprachliche Prüfung (Hinweis in der App „Im Zweifel gilt die deutsche Fassung“).
