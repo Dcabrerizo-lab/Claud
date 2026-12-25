@@ -55,7 +55,7 @@ var AntragSprache = (function () {
   function aufzaehlung(f, s, eigen, tiefe) {
     // Aufzählung: Ein Teil kann selbst ein Komma enthalten („Versicherung, die später Geld auszahlt“), der längste bekannte zuerst
     var k = s.split(', '), alle = [], n = 0; if (k.length < 2) return null; var vor = halb;
-    for (var e = 0; e < k.length;) { var d = Math.min(k.length, e + 5), w = null, z = ''; for (; d > e; d--) { if (d - e === k.length) continue; z = k.slice(e, d).join(', '); halb = 0; w = eigen && eigen[loesen(z)] ? loesen(z) : finde(f, z, eigen, Math.max(4, tiefe + 1)); if (halb) w = null; if (w !== null) break; } if (w === null) { halb = vor; return null; } if (!ZAHL.test(z) && w !== z) n++; alle.push(w); e = d; }
+    for (var e = 0; e < k.length;) { var d = Math.min(k.length, e + 5), w = null, z = ''; for (; d > e; d--) { if (d - e === k.length) continue; z = k.slice(e, d).join(', '); halb = 0; w = eigen && eigen[loesen(z)] ? loesen(z) : finde(f, z, eigen, Math.max(4, tiefe + 1)); if (halb) w = null; if (w !== null) break; } if (w === null) { halb = vor; return null; } if (!ZAHL.test(z) && !(eigen && eigen[loesen(z)])) n++; alle.push(w); e = d; }
     halb = vor; return n ? alle.join(f.komma || ', ') : null;
   }
   // Mehrere Sätze hintereinander, „Frage: Antwort“ oder eine Aufzählung: Teil für Teil. Aufzählungen nur, wenn jeder Teil bekannt ist
