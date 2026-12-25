@@ -7155,7 +7155,7 @@
   {
    "id": "ww-wenn",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“; Summe über Fallbibliothek und 1.500 Zufallshaushalte mit je 6 Änderungen: gezählte Leistung ist nie nur der andere Weg, keine mögliche Karte (auch Grundsicherung im Alter, Hilfe zum Lebensunterhalt) fehlt still, ohne festen Betrag keine Summe; drei Rentnerfälle von Hand",
+   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“; Summe über Fallbibliothek und 1.500 Zufallshaushalte mit je 6 Änderungen: gezählte Leistung ist nie nur der andere Weg, keine mögliche Karte (auch Grundsicherung im Alter, Hilfe zum Lebensunterhalt) fehlt still, ohne festen Betrag keine Summe; drei Rentnerfälle von Hand; Hilfe zum Lebensunterhalt nur nach Positivliste als enthalten (Wohnform und Mitbewohner × Kind ein/aus); höhere oder zu hohe Miete beim Amt immer mit Hinweis und unsicher (Miete, Partner, Kind, Lohn); Spanne enthält jeden denkbaren Ausgang (Karten einzeln nachgerechnet, 8 Änderungen); Baby ohne Lohn: Hinweis nur zum Elterngeld",
    "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

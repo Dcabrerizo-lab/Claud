@@ -2,6 +2,9 @@
 //  [ww-gleich]  ohne Änderung kein Unterschied; bei mehr Lohn dasselbe wie „Lohnt sich mehr Arbeit?“ (rechne)
 //  [ww-check]   vorher und nachher sind die Karten des normalen Checks, Wege wie im Check, die Angaben selbst bleiben unverändert
 //  [ww-summe]   jede Leistung zum Leben ist gezählt, in der Grundsicherung enthalten, nur statt des üblichen Wegs möglich oder genannt; ohne festen Betrag keine Summe
+//  [ww-enthalten] Hilfe zum Lebensunterhalt gilt nur in belegten Fällen als in der Grundsicherung enthalten (nie bei Eltern, im Heim, mit Mitbewohnern oder Verwandten)
+//  [ww-miete]   höhere Miete oder zu hohe Miete beim Amt: immer unsicher mit Hinweis, nie „gleich viel übrig“ als sicher
+//  [ww-spanne]  die Spanne enthält jeden möglichen Ausgang; keine Spanne nur, wenn eine Karte keine Grenze hat
 //  [ww-faelle]  einzelne Fälle, auch mit Liste der Einkommen; unmögliche Änderungen ergeben null
 'use strict';
 const fs = require('fs'), path = require('path');
@@ -38,6 +41,27 @@ const mit = (o) => Object.assign({}, B, o), w = (a, inp) => M.wasWaereWenn(inp |
     r.je.forEach((y) => { if ((y.vorher.stand === 'andererWeg' || y.nachher.stand === 'andererWeg') && y.diff !== null) f('Unterschied bei anderem Weg: ' + y.id); });
   }));
   ck('[ww-summe] Fallbibliothek und 1.500 zufällige Haushalte: nie der andere Weg gezählt, keine Karte fehlt still, ohne Betrag keine Summe', !falsch.length && sicher > 1000 && ['wohngeld', 'kiz', 'ggeld', 'gsa', 'hlu'].every((id) => kam[id]), [falsch.length, falsch.slice(0, 5), sicher, kam]);
+  // Spanne: jeder denkbare Ausgang direkt aus den Karten (möglich = auch 0, „bis zu“ ab 0, Miete beim Amt nur bis zur alten Miete bzw. Orientierung) liegt darin
+  const raus = [], AMT = ['ggeld', 'gsa', 'hlu'], WEGE = [['wohngeld', 'kiz'], ['ggeld'], ['gsa'], ['hlu'], ['asylblg']]; let spannen = 0, neuNutzbar = 0, ohne = 0, gekuerzt = 0;
+  const lage = (o) => { const m = {}; o.results.forEach((k) => { m[k.id] = k; }); return m; }, offenK = (k) => /^(ja|vielleicht)$/.test(k.level) && k.hl !== 'vorrang';
+  const werte = (k) => { if (!offenK(k)) return [0]; const t = k.tx.find((y) => /^schaetz\./.test(y[0])); if (!t || t[0] === 'schaetz.mind') return null; const p = t[1], v = t[0] === 'schaetz.eins' ? [p.a.eur] : t[0] === 'schaetz.spanne' ? [p.a.eur, p.b.eur] : [0, p.b.eur]; return k.level === 'ja' ? v : [0].concat(v); };
+  inps.filter((x, i) => i % 3 === 0).forEach((inp, nr) => [{ miete: (Number(inp.miete) || 0) + 150 }, { lohn: 200 }, { lohn: -400 }, { person: 'partnerAus' }, { person: 'partnerEin' }, { person: 'kindAus', alter: 8 }, { person: 'kindEin', alter: 8 }, { unterhalt: 0 }].forEach((a) => {
+    const r = w(a, inp), alt = Object.assign({}, inp, { bezug: {} }); if (!r || JSON.stringify(r.angaben) === JSON.stringify(alt)) return; const o = [R.evaluate(alt), R.evaluate(r.angaben)], sum = [[], []]; let grenzenlos = false;
+    ['vorher', 'nachher'].forEach((s, i) => { const m = lage(o[i]), h = o[i].h, st = {}; r.je.forEach((y) => { st[y.id] = y[s].stand; });
+      const da = WEGE.map((l) => l.filter((id) => offenK(m[id]) && st[id] !== 'andererWeg')).filter((l) => l.length), enth = r.leist[s].enthalten; if (!da.length) sum[i].push(0);
+      da.forEach((l) => { if (enth.includes(l[0])) return; let ss = [0]; l.forEach((id) => { const v = st[id] === 'fehlt' ? null : werte(m[id]); if (!v) grenzenlos = true; else ss = [].concat(...ss.map((x) => v.map((y) => x + y))); }); sum[i].push(...ss); });
+      // Amt erkennt weniger Miete an: ganz neuer Check mit der anerkannten Miete
+      const cap = h.stufe && !h.eigentum && !h.wohnform ? R.wgCap(h.stufe, h.persons) * 1.1 + R.wgHeiz(h.persons) : Infinity, an = Math.min(cap, h.miete, i ? o[0].h.miete : Infinity);
+      if (i && an < h.miete && h.wohnform !== 'heim' && (o[0].h.miete !== h.miete || o[0].h.persons !== h.persons)) { const k = lage(R.evaluate(Object.assign({}, r.angaben, { miete: an, heizkosten: '' }))); AMT.forEach((id) => { if (st[id] === 'ja' && k[id].level === 'ja' && !enth.includes(id)) { gekuerzt++; sum[i].push(...(werte(k[id]) || [])); } }); } });
+    if (grenzenlos !== (r.bleibtVon === null) || (r.bleibtVon === null) !== (r.bleibtBis === null)) { raus.push([nr, a, 'Grenze', grenzenlos, r.bleibtVon]); return; } if (grenzenlos) { ohne++; return; } spannen++; if (r.unsicher) neuNutzbar++;
+    const fest = r.netto.nachher - r.netto.vorher + r.kinder.nachher - r.kinder.vorher, tol = 10.02; // Karten runden auf 10 €
+    sum[0].forEach((x) => sum[1].forEach((y) => { const t = fest + y - x; if (t < r.bleibtVon - tol || t > r.bleibtBis + tol) raus.push([nr, a, t, r.bleibtVon, r.bleibtBis]); }));
+    if (r.bleibt !== null && (r.bleibt < r.bleibtVon - 0.01 || r.bleibt > r.bleibtBis + 0.01)) raus.push([nr, a, 'fester Wert außerhalb']);
+    const dm = o[1].h.miete - o[0].h.miete; if (Math.abs(r.bleibtNachMieteVon - r.bleibtVon + dm) > 0.011 || Math.abs(r.bleibtNachMieteBis - r.bleibtBis + dm) > 0.011) raus.push([nr, a, 'nach Miete']);
+    const uv = (x) => x.h.uvgOffen; if (uv(o[0]) !== uv(o[1])) { const t = [fest + Math.max(...sum[1]) - Math.min(...sum[0]) + uv(o[1]), fest + Math.min(...sum[1]) - Math.max(...sum[0]) - uv(o[0])]; if (t[0] > r.bleibtBis + tol || t[1] < r.bleibtVon - tol) raus.push([nr, a, 'Unterhaltsvorschuss', t]); }
+  }));
+  ck('[ww-spanne] Fallbibliothek und Zufallshaushalte × 8 Änderungen: jeder denkbare Ausgang liegt in der Spanne', !raus.length && spannen > 1500 && neuNutzbar > 300 && ohne > 100 && gekuerzt > 100, [raus.length, raus.slice(0, 4), { spannen, neuNutzbar, ohne, gekuerzt }]);
+  if (process.env.WW_ZAHLEN) console.log({ spannen, neuNutzbar, ohne, gekuerzt });
   ck('[ww-check] Miete + 50 €: Karten und Wege wie im normalen Check', !karten.length, karten);
 }
 {
@@ -65,11 +89,31 @@ const mit = (o) => Object.assign({}, B, o), w = (a, inp) => M.wasWaereWenn(inp |
   ck('[ww-faelle] Partner mit dem einzigen Einkommen zieht aus: kein Einkommen übrig', r.netto.nachher === 0 && r.angaben.brutto === 0, r.netto);
   // Von Hand: Grundsicherung = Bedarf − Einkommen, also gleicht sie die höhere Miete genau aus
   const A = { adults: 1, kids: 0, art1: 'rente', brutto: 500, netto: 445, miete: 500, mietstufe: 3, vermoegen: 0, gebJahr: 1950, heute: 2026.95, bezug: {} }, alt = w({ miete: 700 }, A);
-  ck('[ww-summe] Rentner, Miete 500 → 700: Grundsicherung steigt mit, nach der Miete bleibt gleich viel', alt.leist.vorher.ids.join() === 'gsa' && alt.bleibt === 200 && alt.bleibtNachMiete === 0 && !alt.unsicher && je(alt, 'wohngeld').diff === null, [alt.leist, alt.bleibtNachMiete]);
+  ck('[ww-summe] Rentner, Miete 500 → 700: Grundsicherung steigt höchstens mit, nach der Miete bleiben 0 bis 200 € weniger', alt.leist.vorher.ids.join() === 'gsa' && alt.unsicher && alt.bleibt === null && alt.bleibtVon === 0 && alt.bleibtBis === 200 && alt.bleibtNachMieteVon === -200 && alt.bleibtNachMieteBis === 0 && je(alt, 'wohngeld').diff === null, [alt.leist, alt.bleibtNachMiete]);
   const paar = w({ person: 'partnerAus' }, Object.assign({}, A, { adults: 2, art2: 'rente', brutto: 1100, brutto2: 800, netto: 980, miete: 600 }));
   ck('[ww-summe] Rentnerpaar, Partner zieht aus: Grundsicherung 630 → 900, Hilfe zum Lebensunterhalt darin enthalten', paar.bleibt === -442.73 && paar.leist.vorher.enthalten.join() === 'hlu' && !paar.unsicher, [paar.leist, paar.bleibt]);
   const em = w({ miete: 600 }, Object.assign({}, A, { art1: 'ohne', brutto: 0, netto: 0, gebJahr: 1980, emStd: 'unter3', emDauer: 'dauer' }));
-  ck('[ww-summe] voll erwerbsgemindert, Miete + 100: nach der Miete gleich viel', em.bleibtNachMiete === 0 && em.leist.nachher.ids.join() === 'gsa', [em.leist, em.bleibtNachMiete]);
+  ck('[ww-summe] voll erwerbsgemindert, Miete + 100: nach der Miete höchstens gleich viel', em.bleibtNachMiete === null && em.bleibtNachMieteVon === -100 && em.bleibtNachMieteBis === 0 && em.leist.nachher.ids.join() === 'gsa', [em.leist, em.bleibtNachMiete]);
+  // W2 (Nachprüfung 25.12.2026): Bei den Eltern und im Heim rechnet die Grundsicherung nur für die Person selbst, das Kind steckt nicht darin. In der WG gilt § 39 SGB XII.
+  const E = { adults: 1, kids: 0, kidsAlter: true, art1: 'ohne', brutto: 0, netto: 0, miete: 200, mietstufe: 3, vermoegen: 0, gebJahr: 1995, emStd: 'unter3', emDauer: 'ja', unterhalt: '', heute: 2026.95, bezug: {} }, wf = [];
+  [{ wohnform: 'eltern' }, { wohnform: 'heim' }, { hhAndere: 'wg' }, { hhAndere: 'verwandte' }].forEach((o) => [['kindEin', 0, 'nachher'], ['kindAus', 1, 'vorher']].forEach(([p, kids, s]) => {
+    const q = w({ person: p, alter: 8 }, Object.assign({}, E, o, { kids })); if (q.leist[s].enthalten.length || q.leist[s].ok || !q.leist[s].ohneBetrag.includes('hlu') || !q.unsicher || q.bleibt !== null || q.bleibtVon !== null) wf.push([o, p, q.leist[s], q.bleibt]); }));
+  ck('[ww-enthalten] Wohnform und Mitbewohner × Kind ein/aus: nie enthalten, keine Summe', !wf.length, wf);
+  const pe = w({ person: 'partnerAus' }, Object.assign({}, A, { adults: 2, art2: 'rente', brutto: 1100, brutto2: 800, netto: 980, miete: 600, wohnform: 'eltern' }));
+  ck('[ww-enthalten] Rentnerpaar bei den Eltern: Partner steckt nicht in der Grundsicherung', !pe.leist.vorher.enthalten.length && (pe.leist.vorher.ids.length === 0 || !/gsa/.test(pe.leist.vorher.ids.join())) , pe.leist.vorher);
+  const ein = w({ person: 'kindEin', alter: 8 }, E), aus = w({ person: 'kindAus', alter: 8 }, Object.assign({}, E, { kids: 1 }));
+  ck('[ww-enthalten] eigene Wohnung × Kind ein/aus: enthalten, + 459 € und − 459 €', ein.leist.nachher.enthalten.join() === 'hlu' && ein.bleibt === 459 && aus.leist.vorher.enthalten.join() === 'hlu' && aus.bleibt === -459 && !ein.unsicher && !aus.unsicher, [ein.bleibt, aus.bleibt]);
+  const k15 = w({ person: 'kindEin', alter: 15 }, E); ck('[ww-enthalten] Kind ab 14 (vielleicht beim Jobcenter): nicht enthalten', !k15.leist.nachher.enthalten.length && k15.unsicher, k15.leist.nachher);
+  // W3: höhere Miete beim Amt
+  const G = { adults: 1, kids: 0, art1: 'ohne', brutto: 0, netto: 0, miete: 500, mietstufe: 3, vermoegen: 0, gebJahr: 1990, heute: 2026.95, bezug: {} }, hm = 'ww.mieteAngemessen';
+  ck('[ww-miete] Miete 500 → 1.500 bei Grundsicherung und Grundsicherungsgeld: Hinweis, unsicher, im schlechtesten Fall etwa 1.000 € weniger', [A, G].every((i) => { const q = w({ miete: 1500 }, i); return q.hinweise.includes(hm) && q.unsicher && q.bleibtNachMiete === null && q.bleibtNachMieteVon <= -1000 && q.bleibtNachMieteVon >= -1010; }), w({ miete: 1500 }, G));
+  ck('[ww-miete] Miete sinkt beim Amt oder steigt mit Wohngeld: kein Hinweis, sicher', [w({ miete: 450 }, G), w({ miete: 800 })].every((q) => !q.hinweise.includes(hm) && !q.unsicher), w({ miete: 450 }, G).hinweise);
+  const p2 = Object.assign({}, G, { adults: 2, art2: 'ohne', brutto2: 0 });
+  ck('[ww-miete] Partner oder Kind zieht aus, Miete bleibt und ist nun zu hoch: Hinweis, unsicher; kleine Miete: sicher', [[p2, { person: 'partnerAus' }], [Object.assign({}, G, { kids: 1, kidsAlter: true }), { person: 'kindAus', alter: 8 }]].every(([i, a]) => { const h = w(a, Object.assign({}, i, { miete: 720 })), t = w(a, i); return h.hinweise.includes(hm) && h.unsicher && h.bleibt === null && h.bleibtVon < h.bleibtBis && !t.hinweise.includes(hm) && !t.unsicher; }));
+  ck('[ww-miete] jemand zieht ein und die neue Miete ist höher: Hinweis, unsicher', [{ person: 'kindEin', alter: 8, miete: 650 }, { person: 'partnerEin', miete: 650 }].every((a) => { const q = w(a, G); return q.hinweise.includes(hm) && q.unsicher; }));
+  ck('[ww-miete] Lohn fällt weg, Miete über der Grenze: Hinweis; Mietstufe unbekannt und Person zieht aus: unsicher', w({ lohn: -4000 }, mit({ kids: 0, unterhalt: '', miete: 900, brutto: 4000, netto: 2600 })).hinweise.includes(hm) && w({ person: 'partnerAus' }, Object.assign({}, p2, { mietstufe: '' })).unsicher);
+  // Baby ohne Lohn im Haushalt
+  ck('[ww-faelle] Baby ohne Lohn: Hinweis nur zum Elterngeld', (() => { const x = w({ person: 'kindEin', alter: 0 }, G).hinweise, y = w({ person: 'kindEin', alter: 0, lohn: 900 }, G).hinweise; return x.includes('ww.babyOhneLohn') && !x.includes('ww.baby') && y.includes('ww.baby') && !/Lohn|Elternzeit/.test(M.WW_TEXTE['ww.babyOhneLohn']); })());
   const offen = w({ person: 'partnerEin' }, A); ck('[ww-summe] Karte ohne Betrag: unsicher, keine Summe', offen.unsicher && offen.bleibt === null && offen.bleibtNachMiete === null && offen.leist.nachher.wert === null && offen.leist.nachher.ohneBetrag.includes('ggeld'), offen.leist);
   const l = { adults: 1, kids: 1, kidsAlter: true, einkommen: [{ art: 'lohn', b: 1500, n: 1200, p: 1 }], miete: 600, vermoegen: 0, mietstufe: 4, heute: 2026.95, bezug: {} }, lp = w({ person: 'partnerEin', partner: { brutto: 1000 } }, l);
   ck('[ww-faelle] Liste der Einkommen: Partner mit Lohn dazu (Netto aus dem Netto-Rechner) und wieder weg', lp.angaben.einkommen.length === 2 && lp.angaben.einkommen[1].p === 2 && lp.angaben.einkommen[1].n > 600 && lp.angaben.einkommen[1].n < 1000 && l.einkommen.length === 1 && w({ person: 'partnerAus' }, lp.angaben).angaben.einkommen.length === 1, lp.angaben.einkommen);
