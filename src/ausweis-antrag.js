@@ -275,6 +275,6 @@ var AusweisAntrag = (function () {
       return los(raus);
     });
   }
-  return { FASSUNGEN: FASSUNGEN, LAND: LAND, MERK: MERK, LAGE: LAGE, URSACHE: URSACHE, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, kennungen: kennungen, fuellen: fuellen };
+  return { FASSUNGEN: FASSUNGEN, LAND: LAND, MERK: MERK, LAGE: LAGE, URSACHE: URSACHE, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, kennungen: kennungen, fuellen: fuellen, sonderziel: function (art, e) { return nach(art).ziel(e); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AusweisAntrag;
