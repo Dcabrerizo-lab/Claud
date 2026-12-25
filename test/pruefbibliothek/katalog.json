@@ -6733,6 +6733,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-wbs",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Wohnberechtigungsschein: je Land 420 Zufallshaushalte ohne Sackgasse; Bündel über mehrere Fragen oder Personen schreiben „ja“ und „nein“ nur für das Gezeigte; Beiträge eines Kindes werden nachgefragt statt geraten; Berlin mit „letzte 12 Monate“ und „dieser Monat“ in der Stand-Frage; Geburtstermin vorbei: verständliche Frage ohne Schleife; alles Veränderliche lässt sich bei der Stand-Frage ändern",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-wbs.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
