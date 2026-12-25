@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>SoLo – Aushang fürs Wartezimmer</title>
+<!-- Vorlage. Fertiges PDF: node docs/plakat/bauen.js (setzt Schriften, Logo und Adresse/QR-Code an den Stellen {{…}} ein). -->
+<style>
+{{SCHRIFTEN}}
+@page { size: 210mm 297mm; margin: 0; }
+/* Farben aus src/template.html, „Stil 4“ */
+:root { --bg:#FBF7F2; --surface:#fff; --line:#8c8174; --ink:#2b2a28; --accent:#0f6b5c; --gruen:#9FE1CB; --gruen-ink:#04342C; --amber:#FAC775; --amber-ink:#412402; --lila:#D3D0F7; --lila-ink:#26215C; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 210mm; height: 297mm; }
+body { background: var(--bg); color: var(--ink); font-family: 'Atkinson Hyperlegible', 'Noto Sans', 'Noto Sans Arabic', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.blatt { width: 210mm; height: 297mm; padding: 9mm 13mm 8mm; display: flex; flex-direction: column; gap: 3.4mm; overflow: hidden; }
+.kopf { display: flex; align-items: center; gap: 5mm; }
+.kopf svg { width: 18mm; height: 18mm; }
+.name { font: 800 38pt/1.1 'Nunito'; color: var(--accent); }
+.unter { font-size: 15pt; }
+h1 { font: 800 42pt/1.12 'Nunito'; letter-spacing: -.3pt; padding-bottom: 2mm; text-wrap: balance; }
+.mitte { display: grid; grid-template-columns: 66mm 1fr; gap: 7mm; }
+.code { background: var(--surface); border: .8mm solid var(--accent); border-radius: 5mm; height: 65mm; padding: 1mm; display: flex; align-items: center; justify-content: center; }
+.code svg { width: 100%; height: 100%; }
+.code.leer { border: 1.2mm dashed #000; flex-direction: column; gap: 3mm; text-align: center; background: repeating-linear-gradient(45deg, #fff 0 5mm, #e8e8e8 5mm 6mm); }
+.leer span { background: #fff; padding: 1mm 2.5mm; font-size: 13pt; line-height: 1.25; }
+.leer .gross { font: 800 22pt/1.1 'Nunito'; }
+ol { list-style: none; display: flex; flex-direction: column; gap: 3mm; }
+li { flex: 1; border: .5mm solid var(--line); border-radius: 5mm; padding: 2mm 4mm; display: flex; align-items: center; gap: 4mm; }
+li:nth-child(1) { background: var(--gruen); color: var(--gruen-ink); } li:nth-child(2) { background: var(--amber); color: var(--amber-ink); } li:nth-child(3) { background: var(--lila); color: var(--lila-ink); }
+.nr { flex: none; width: 13mm; height: 13mm; border-radius: 50%; background: #fff; border: .7mm solid currentColor; font: 800 25pt/11.4mm 'Nunito'; text-align: center; }
+li b { display: block; font: 800 23pt/1.1 'Nunito'; } li small { font-size: 12.5pt; line-height: 1.2; display: block; }
+.adresse { font-size: 15pt; line-height: 1.2; display: flex; align-items: center; gap: 4mm; } .adresse span { flex: none; width: 47mm; } .adresse b { font: 800 24pt/1.4 'Nunito'; overflow-wrap: anywhere; }
+.adresse b.leer { border: .8mm dashed #000; padding: 0 3mm; background: #fff; }
+.sprachen { flex: 1 0 auto; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(6, auto); align-content: space-between; column-gap: 7mm; border-top: .5mm solid var(--line); padding-top: 1.5mm; }
+.sprachen p { font-size: 12pt; line-height: 1.2; align-self: center; }
+.sprachen p[lang=ru], .sprachen p[lang=uk] { font-family: 'Noto Sans'; font-size: 11.5pt; }
+.sprachen p[dir=rtl] { font-family: 'Noto Sans Arabic', 'Noto Sans'; font-size: 12.5pt; line-height: 1.35; text-align: right; }
+.stempel { margin-left: auto; width: 82mm; height: 27mm; border: .5mm solid var(--ink); border-radius: 3mm; background: #fff; padding: 1.5mm 3mm; font-size: 10.5pt; }
+.hinweis { font-size: 11.5pt; line-height: 1.3; }
+</style>
+</head>
+<body>
+<div class="blatt">
+  <div class="kopf">{{LOGO}}<div><div class="name">SoLo</div><div class="unter">Sozialleistungslotse</div></div><div class="stempel">Beratungsstelle (Name oder Stempel)</div></div>
+  <h1>Prüfe schon vor dem Termin, was dir zustehen könnte</h1>
+  <div class="mitte">
+    {{CODE}}
+    <ol>
+      <li><span class="nr">1</span><div><b>Scannen</b><small>Halte die Handykamera auf den Code.</small></div></li>
+      <li><span class="nr">2</span><div><b>Check machen</b><small>Beantworte die Fragen in deiner Sprache.</small></div></li>
+      <li><span class="nr">3</span><div><b>Im Termin weitergeben</b><small>Du entscheidest, was du weitergibst.</small></div></li>
+    </ol>
+  </div>
+  <div class="adresse"><span>Ohne Scannen:<br>Adresse eintippen</span>{{ADRESSE}}</div>
+  <div class="sprachen">
+    <p lang="en">Check before your appointment what you might be entitled to.</p>
+    <p lang="fr">Vérifie avant ton rendez-vous à quoi tu pourrais avoir droit.</p>
+    <p lang="pl">Sprawdź jeszcze przed wizytą, co może ci przysługiwać.</p>
+    <p lang="ro">Verifică încă înainte de programare la ce ai putea avea dreptul.</p>
+    <p lang="ru">Проверь ещё до встречи, что тебе может быть положено.</p>
+    <p lang="uk">Перевір ще до зустрічі, що тобі може належати.</p>
+    <p lang="tr">Randevudan önce neye hakkın olabileceğini kontrol et.</p>
+    <p lang="so">Ballanta ka hor hubi waxa laga yaabo inaad xaq u leedahay.</p>
+    <p lang="ar" dir="rtl">تحقّق قبل موعدك مما قد يحقّ لك.</p>
+    <p lang="fa" dir="rtl">پیش از وقت ملاقات بررسی کنید چه چیزی ممکن است به شما تعلق بگیرد.</p>
+    <p lang="fa-AF" dir="rtl">پیش از وقت ملاقات بررسی کنید که شاید چه چیزی به شما تعلق بگیرد.</p>
+    <p lang="ps" dir="rtl">له ملاقات مخکې وګورئ چې کېدای شي تاسو ته څه ورسېږي.</p>
+  </div>
+  <p class="hinweis">SoLo gibt eine Orientierung und ist keine App einer Behörde. Über deinen Anspruch entscheidet immer die zuständige Stelle.</p>
+</div>
+</body>
+</html>
