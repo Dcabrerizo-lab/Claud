@@ -14,7 +14,7 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 | BY (eigener Vordruck, 8 Seiten) | BY | | 385 |
 | ST (eigener Vordruck 251001, 9 Seiten) | ST | | 377 |
 
-- NW, HB, HH: gleicher Prüfwert wie A1. NW und HB bytegleich mit BW. Hamburg (GS-4090-1, 07.24) weicht nur im letzten Hinweis ab (Absätze zum Datenschutz, Link statt Text) und trägt eine Formularnummer; alle 434 Felder an derselben Stelle. Die Dateien ließen sich hier nicht abrufen (mhkbd.nrw und hamburg.de keine Verbindung, bau.bremen.de 403) → SoLo nennt nur die Seite des Amts, die Person lädt die Datei selbst herunter. Seiten laut Suche 25.12.2026:
+- NW, HB, HH: gleicher Prüfwert wie A1. NW und HB bytegleich mit BW. Hamburg (GS-4090-1, 07.24) weicht nur im letzten Hinweis ab (Absätze zum Datenschutz, Link statt Text) und trägt eine Formularnummer; alle 434 Felder an derselben Stelle. Die Dateien ließen sich hier nicht abrufen (mhkbd.nrw und hamburg.de keine Verbindung, bau.bremen.de 403) → NW und HB: SoLo holt das bundesweite Muster von der Adresse Baden-Württembergs und sagt das (Bremen: bytegleich; NW verlinkt laut Suche denselben Dateinamen „… bund-bf-v2.3“). HH hat einen eigenen Datenschutz-Hinweis im Vordruck: nur die Seite des Amts, die Person lädt die Datei selbst herunter. Seiten laut Suche 25.12.2026:
   - NW https://www.mhkbd.nrw/themenportal/wohngeld (Datei dort: mietzuschuss-nach-dem-wohngeldgesetz-bund-bf-v2.3.pdf)
   - HB https://bau.bremen.de/bau/wohngeld-plus/antraege-anlagen-3573 (Datei: Antrag auf Mietzuschuss.pdf)
   - HH https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982
