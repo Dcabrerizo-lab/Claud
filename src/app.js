@@ -6456,7 +6456,7 @@
   if (window.AntragswegApp) {
     AntragswegApp.init({
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
-      t: tL, lang: function () { return lang; },
+      t: tL, lang: function () { return lang; }, nativ: NATIVE,
       laden: function (k, cb) { Store.get(k, cb); },
       schreiben: function (k, text) { if (text == null) { Store.remove(k); return true; } return Store.set(k, text) !== false; },
       defekt: speicherDefekt,
@@ -6756,6 +6756,30 @@
         w.push({ id: 'lizenz', t: 'bw.kz.lizenz', fn: fach(null) });
         return w;
       }
+    });
+  }
+  // ----- PC-Ansicht für Ratsuchende ab 1024 px (src/pc-ansicht.js, Entwurf von David freigegeben 25.12.2026). Nur Aufbau, nichts für Berater. Test [pc-rs] -----
+  if (window.PcAnsicht) {
+    var pcName = function (id) { return lang === 'de' ? Rules.NAMES[id] || id : t('n.' + id); }, PC_ANTRAG = { kinderzuschlag: 'kiz', pflegegrad: 'pflege', sozialhilfe: 'gsa', unterhaltsvorschuss: 'uvg', bildung: 'but' }; // Fragen-Tabelle → Leistung
+    PcAnsicht.init({
+      t: t, lang: function () { return lang + (einfachSprache ? '-e' : ''); }, ansicht: function () { return aktAnsicht; }, vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; },
+      berater: function () { return faelleAn(); }, angeben: angeben, // Reiter „Ergebnis“ im Arbeitsplatz: Sprung zu einer fehlenden Angabe
+      stand: function () { var r = ''; ['lotse.akte', 'lotse.state'].forEach(function (k) { Store.get(k, function (v) { r += v || ''; }); }); return r; }, // hat sich etwas geändert? (Zahl der offenen Fragen neu zählen)
+      ergebnis: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return { id: r.id, name: pcName(r.id), stufe: r.level, stufeText: t('lvl.' + r.level) }; }) : []; },
+      // „Hier geht es weiter“: Frist zuerst, dann angefangene Anträge, dann der Check. Nur aus dem geöffneten Vorgang, nur lesen
+      weiter: function () {
+        var l = [], f = null, a = null, weg = {}, n = { ja: 0, vielleicht: 0 }, p = window.Schritte ? Schritte.pos() : ''; try { f = window.FristenOrdner ? FristenOrdner.stand() : null; } catch (e) { f = null; }
+        if (f) l.push({ art: 'frist', titel: f.titel, text: f.datum, knopf: t('pc.frist.los') }); if (f && f.laufend) l.push({ art: 'frist', titel: f.laufend.titel, text: f.laufend.datum, knopf: t('pc.frist.los') }); // erste Frist vorbei: die nächste laufende dazu
+        if (window.Antraege) Antraege.liste().forEach(function (x) { if (x.s !== 'vor') weg[x.id] = true; });
+        Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } });
+        Object.keys((a && a.gefragt) || {}).map(function (x) { return PC_ANTRAG[x] || x; }).filter(function (x) { return Rules.NAMES[x] && !weg[x] && window.AntragswegApp && AntragswegApp.kann(x); }).slice(0, 3).forEach(function (x) { l.push({ art: 'antrag', id: x, titel: pcName(x), text: t('pc.antrag'), knopf: t('pc.antrag.los') }); });
+        if (started && edited && lastOut) {
+          if (window.Schritte && Schritte.weg() === 'schritt' && p && p !== 'ergebnis' && (p !== 'uebersicht' || Schritte.offen())) l.push({ art: 'check', titel: t('pc.check'), text: t('pc.check.offen'), knopf: t('pc.check.los') });
+          else { lastOut.results.forEach(function (r) { if (r.level in n) n[r.level]++; }); l.push({ art: 'check', titel: t('pc.check'), text: [n.ja ? t('c.ja', { n: n.ja }) : '', n.vielleicht ? t('c.vielleicht', { n: n.vielleicht }) : ''].filter(Boolean).join(' · ') || t('c.none'), knopf: t('pc.erg.los') }); }
+        }
+        return l;
+      },
+      gehe: function (art, id) { if (art === 'antrag') { AntragswegApp.oeffnen(id); return; } herkunft = {}; if (art === 'frist') { zeigeAnsicht('ordner', false); usZeigen('ordner', 'fristen', true); } else oeffneVon('leistungen', true); }
     });
   }
   // ----- Arbeitsplatz am PC für Beratungsstellen (src/arbeitsplatz.js, Entwurf von David freigegeben 25.12.2026) -----

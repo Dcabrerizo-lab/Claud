@@ -90,7 +90,7 @@ function st() {
   const eins = (f, w, n) => { Object.keys(f).forEach((k) => (k === 'iban' ? f.iban : [f[k]]).forEach((z) => { const l = w.filter((x) => (Array.isArray(z) ? x.name === z[0] && x.aus === z[1] : x.name === z)); if (l.length !== 1) throw new Error(n + ' ' + k + ' ' + JSON.stringify(z) + ' ' + l.length); })); const s = Object.values(f).flatMap((z) => (Array.isArray(z) && z.length > 2 ? z : [z])).map((z) => JSON.stringify(z)); if (new Set(s).size !== s.length) throw new Error(n + ': Feld doppelt'); };
   const B = b(), C = c(); eins(B, await lies('RP'), 'B'); eins(C, await lies('TH'), 'C'); eins(A, wa, 'A1'); eins(a2, wb, 'A2'); const Y = by(); eins(Y, await lies('BY'), 'BY'); const S = st(); eins(S, await lies('ST'), 'ST');
   const Fs = [
-    { id: 'BUND-A1', name: 'Bundesmuster, Fassung v2.3', laender: ['BW', 'BB', 'SL'], pruef: await pr('SL', 'a_BW', 'a_BB'), iban: Array(22).fill(1), felder: A },
+    { id: 'BUND-A1', name: 'Bundesmuster, Fassung v2.3', laender: ['BW', 'BB', 'SL', 'NW', 'HB', 'HH'], pruef: await pr('SL', 'a_BW', 'a_BB'), iban: Array(22).fill(1), felder: A },
     { id: 'BUND-A2', name: 'Bundesmuster, Fassung Berlin und Sachsen', laender: ['BE', 'SN'], pruef: await pr('BE', 'DDMiet'), iban: Array(22).fill(1), felder: a2 },
     { id: 'BUND-B', name: 'Bundesmuster 01/2023', laender: ['HE', 'MV', 'RP'], pruef: await pr('RP', 'a_HE', 'a_MV', 'HE'), iban: [4, 8, 10], felder: B },
     { id: 'BUND-C', name: 'Bundesmuster, Formularservice', laender: ['NI', 'TH'], pruef: await pr('TH', 'a_NI'), iban: [22], felder: C },
