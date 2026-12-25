@@ -74,9 +74,11 @@ var Antraege = (function () {
     var ae = typeof Aenderung !== 'undefined' ? Aenderung : null, m = ae && x.merk ? ae.sauber(x.merk, id) : null; if (m) e.merk = m; // Momentaufnahme zum Vergleichen (src/aenderung.js)
     var mn = ae && x.merkNeu ? ae.sauber(x.merkNeu, id) : null; if (mn) e.merkNeu = mn; // Folgeantrag, solange der alte Bescheid gilt
     // Ansicht „Das ändert sich für dich“ (src/aenderung-app.js): merkGez = Stand bei „Erledigt“; vorAntwort = Merker vor der letzten Ja/Nein-Antwort (zum Ändern); neuFragen = neuer Bescheid nach Widerspruch;
-    // damals = noch offen, ob die Angaben beim Abschicken dieselben waren; ohneStand = waren sie nicht; wieder = nach „Erledigt“ hat sich noch einmal etwas geändert
-    var mg = ae && x.merkGez ? ae.sauber(x.merkGez, id) : null; if (mg) e.merkGez = mg; ['neuFragen', 'damals', 'ohneStand', 'wieder'].forEach(function (k) { if (x[k] === true) e[k] = true; });
-    if (ae && x.vorAntwort && typeof x.vorAntwort === 'object') { var v = {}; ['merk', 'merkNeu'].forEach(function (k) { var y = x.vorAntwort[k] && ae.sauber(x.vorAntwort[k], id); if (y) v[k] = y; }); ['neuFragen', 'damals'].forEach(function (k) { if (x.vorAntwort[k] === true) v[k] = true; }); if (v.merk || v.merkNeu) e.vorAntwort = v; }
+    // damals = noch offen, ob die Angaben beim Abschicken dieselben waren; ohneStand = { ab, erg } waren sie nicht: Der neueste Antrag (neben merk: ein Folgeantrag) läuft ohne früheren Stand, erg = Ergebnis laut Bescheid;
+    // neuAbgelehnt = Tag des Folgeantrags, zu dem die Person ausdrücklich „Nein“ gesagt hat (nie aus dem Fehlen von merkNeu geschlossen, Prüfung 92f12314, F1); wieder = nach „Erledigt“ hat sich noch einmal etwas geändert
+    var mg = ae && x.merkGez ? ae.sauber(x.merkGez, id) : null; if (mg) e.merkGez = mg; ['neuFragen', 'damals', 'wieder'].forEach(function (k) { if (x[k] === true) e[k] = true; });
+    var os = function (y) { return y && typeof y === 'object' ? { ab: tagOderNull(y.ab), erg: y.erg === 'bewilligt' || y.erg === 'abgelehnt' ? y.erg : null } : null; }, o1 = os(x.ohneStand); if (o1) e.ohneStand = o1; if (x.neuAbgelehnt === true || tagOderNull(x.neuAbgelehnt)) e.neuAbgelehnt = x.neuAbgelehnt;
+    if (ae && x.vorAntwort && typeof x.vorAntwort === 'object') { var v = {}; ['merk', 'merkNeu'].forEach(function (k) { var y = x.vorAntwort[k] && ae.sauber(x.vorAntwort[k], id); if (y) v[k] = y; }); ['neuFragen', 'damals'].forEach(function (k) { if (x.vorAntwort[k] === true) v[k] = true; }); var o2 = os(x.vorAntwort.ohneStand); if (o2) v.ohneStand = o2; if (v.merk || v.merkNeu || v.ohneStand) e.vorAntwort = v; }
     return e;
   }
   // Merker der Ansicht „Das ändert sich für dich“ (src/aenderung-app.js): f = „Bekommst du schon etwas?“ beantwortet, w = weggeklickte Änderungen (Prüfzahlen), q = Antworten auf Rückfragen
@@ -92,7 +94,7 @@ var Antraege = (function () {
     var e = { s: wahl, ab: alt.ab || null, bescheid: alt.bescheid || null, wid: alt.wid || null };
     if (wahl === 'wid' || (wahl === 'bescheid' && (alt.s === 'wid' || alt.hatWid))) e.hatWid = true;
     if (wahl !== 'vor') e[wahl] = v || null;
-    if (alt.merk) e.merk = alt.merk; ['merkGez', 'vorAntwort', 'neuFragen', 'damals', 'ohneStand', 'wieder'].forEach(function (k) { if (alt[k]) e[k] = alt[k]; });
+    if (alt.merk) e.merk = alt.merk; ['merkGez', 'vorAntwort', 'neuFragen', 'damals', 'ohneStand', 'wieder', 'neuAbgelehnt'].forEach(function (k) { if (alt[k]) e[k] = alt[k]; });
     if (alt.merkNeu) e.merkNeu = wahl === 'ab' && alt.s !== 'ab' && alt.merkNeu.stand === 'vorbereitet' ? Object.assign({}, alt.merkNeu, { stand: 'abgeschickt' }) : alt.merkNeu;
     return e;
   }
