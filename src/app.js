@@ -6456,7 +6456,17 @@
         hole: function (id) { return plug('Vordruck').hole({ id: id }).then(function (r) { var bin = atob(r.data), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i); return { bytes: z, von: r.von }; }); },
         behalte: function (id) { return plug('Vordruck').behalte({ id: id }).catch(function () {}); }
       } : null,
-      scan: NATIVE && plug('Camera') && plug('TextRecognition') ? kameraText : null // Ausweis: Foto wird auf dem Gerät gelesen und gelöscht; im Browser liest Tesseract die Zeilen mit <<< nicht zuverlässig
+      // Vom Papier übernehmen (src/belege-seite.js): App = Dokument-Scanner bzw. Kamera (Karten: Kamera), Foto danach gelöscht; dazu PDF vom Gerät. Browser = Foto oder PDF, gelesen im Browser. Ausweis nur in der App:
+      // Tesseract liest die Zeilen mit <<< nicht zuverlässig. unsicher: Wörter, die die Texterkennung selbst für unsicher hält
+      beleg: {
+        foto: NATIVE && plug('Camera') && plug('TextRecognition') ? function (art) { return art === 'ausweis' || art === 'karte' ? kameraText() : fotoText(); } : null, nurPdf: NATIVE,
+        datei: function (f, merk) { return istPdf(f) ? pdfLesen(f, null, merk) : NATIVE ? Promise.reject(new Error('nur PDF')) : ocr(f, merk); }
+      },
+      // Unterlagenliste der Antragsmappe: nur ein Punkt, der genau diese eine Sache meint
+      unterlage: {
+        kann: function (sache) { return !!(started && edited && lastOut) && unterlagenPlan(pickedIds()).liste.some(function (p) { return p.sachen.length === 1 && p.sachen[0] === sache && !p.ab; }); },
+        ab: function (sache) { haken['u|' + sache] = true; Store.set('lotse.haken', JSON.stringify(haken)); if (lastOut) buildMappe(); }
+      }
     });
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.

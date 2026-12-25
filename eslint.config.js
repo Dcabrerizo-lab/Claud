@@ -17,7 +17,7 @@ const appNamen = Object.fromEntries([
   'Krypto', // src/krypto.js (gemeinsame Verschlüsselung für Vorgänge und Weitergabe)
   'Geraet', // src/geraet.js (Geräteschlüssel: gespeicherte Angaben immer verschlüsselt)
   'Kontoauszug', // src/kontoauszug.js (Werte vom Kontoauszug übernehmen)
-  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'Ausfuellhilfe', 'AusfuellhilfeDaten', 'AntragswegApp', 'Antragsweg', 'Akte', 'PdfAusfuellen', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
+  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'Ausfuellhilfe', 'AusfuellhilfeDaten', 'AntragswegApp', 'Antragsweg', 'Belege', 'BelegeSeite', 'Akte', 'PdfAusfuellen', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
   'BriefLesen', 'PflegeAssistent', 'Pflege', 'PflegeFragen', 'PflegeImport',
   'BescheidGSA', 'BescheidKiZ', 'BescheidSGB2', 'BescheidWG', 'Fristen', 'Nebenkosten',
   'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'BRIEF_SIE', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',

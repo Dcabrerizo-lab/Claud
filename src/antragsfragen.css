@@ -64,3 +64,7 @@
   .aw-spalte > .aw-teil, .aw-spalte > .aw-folge, .aw-spalte > .aw-weitere { grid-column: 1 / -1; justify-self: start; } .aw-spalte > .aw-link { align-self: center; }
   .aw-spalte > .aw-folge { justify-self: stretch; }
 }
+/* Vom Papier übernehmen (src/belege-seite.js) */
+.beleg-zeile { border-top: 1px solid var(--line); padding-top: 12px; display: grid; gap: 6px; } .beleg-werte > .beleg-zeile:first-child { border-top: 0; padding-top: 0; }
+.beleg-zeile.unsicher { border-inline-start: 4px solid var(--warn); padding-inline-start: 12px; }
+.beleg-wahl { display: flex; align-items: flex-start; gap: 12px; min-height: 48px; cursor: pointer; } .beleg-wahl input { width: 24px; height: 24px; margin: 2px 0 0; flex: none; accent-color: var(--accent); } .beleg-wahl > span { display: grid; min-width: 0; } .beleg-wahl b { overflow-wrap: anywhere; }
