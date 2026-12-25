@@ -1518,3 +1518,21 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Hinweis am Feld „Brief bekommen am“; laufende Wartemeldung des Sperrbildschirms beim Sprachwechsel neu beschriftet | ✓ | `fri-aendern-wirkt`, `sperre-sprache` |
 | Startseite: Grußwort bleibt in 13 Sprachen ganz (320/360/412 px, Schrift 100/200 %), Issue #383 | ✓ | `begruessung` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
+
+## Rechenweg, „Was wäre, wenn“, Zeit je Fall (25.12.2026, Rechenteile ohne Ansicht)
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| „So hat SoLo gerechnet“ (`src/rechenweg.js`): Zeilen ergeben auf den Cent den Betrag der Karte; Zwischenwerte aus dem Regelkern (`Rules.rechenwerte`), keine zweite Rechnung; der Kern rechnet unverändert | ✓ | `rw-cent` `rw-kern` `rw-still` |
+| Zeilen mit Paragraf und Quelle (nur Quellen, die in `src/rules.js` oder der Prüfliste schon belegt sind), Schätzungen gekennzeichnet; Zuordnung der Paragrafen zu den Zeilen: Fable-Rechtsprüfung offen | ◐ | `rw-text` |
+| Rechenweg Wohngeld ab 2027: Hinweis, dass die Links das heutige Gesetz zeigen und die Reform laut `R.wogg2027` noch nicht verkündet ist; entfällt mit der Verkündung | ✓ | `rw-text` |
+| „Was wäre, wenn“ (`src/mehrarbeit.js`): Karten und Wege wie im normalen Check; geänderte Steuerklasse nicht eingerechnet, mit Hinweis | ✓ | `ww-gleich` `ww-check` `ww-faelle` |
+| „So haben wir gerechnet“ und „Was wäre, wenn?“ in der App (`src/rechenweg-app.js`): nur Beratungsmodus mit Lizenz, sonst nichts im DOM, auch nicht bei direktem Aufruf; Beträge wie im Rechenteil und auf der Karte; unsicher nie als fester Betrag; Tabelle sagt „bis zu“ und „mindestens“ wie die Karte; Antrag nur für das, was neu dazukommt; nicht im Ausdruck für Ratsuchende; Angaben im Fall bleiben unverändert | ✓ | `rechenweg-app` |
+| „Was wäre, wenn“, Summe der Leistungen: Grundsicherung im Alter und bei Erwerbsminderung und Hilfe zum Lebensunterhalt zählen mit; nie eine Leistung gezählt, die nur statt des üblichen Wegs möglich ist; keine mögliche Leistung fehlt still; ohne festen Betrag keine Summe; Hinweise zu eigenem Unterhalt, Antrag auf Unterhaltsvorschuss und Elternzeit | ✓ | `ww-summe` `ww-faelle` |
+| „Was wäre, wenn“: Hilfe zum Lebensunterhalt gilt nur in belegten Fällen als in der Grundsicherung enthalten (Positivliste); bei den Eltern, im Heim, in der WG oder mit Verwandten keine Summe | ✓ | `ww-enthalten` |
+| „Was wäre, wenn“: Zahlt das Amt nachher die Miete und sie steigt, weniger Personen sind da oder das Amt zahlt neu, immer Hinweis auf die angemessene Miete (bei höherer Miete auch auf die Zusage vor dem Umzug), nie ein sicherer Betrag | ✓ | `ww-miete` |
+| „Was wäre, wenn“: ohne sicheren Betrag „voraussichtlich zwischen … und …“ (Miete beim Amt nach Orientierung, keine Zusage); keine Spanne nur, wenn eine Karte keine Ober- oder Untergrenze hat | ✓ | `ww-spanne` |
+| „Was wäre, wenn“: Spanne breiter als 150 € → höchstens drei benannte Wege mit engem Ergebnis (nie Wohngeld zusammen mit Hilfe vom Amt), sonst „nicht genau berechenbar“ | ✓ | `ww-pfade` |
+| „Was wäre, wenn“: feste Zahl nur, wenn alle gezählten Leistungen „wahrscheinlich“ sind; ist dieselbe Leistung vorher und nachher nur möglich, zwei Fälle (bewilligt oder nicht) | ✓ | `ww-moeglich` |
+| „Was wäre, wenn“: Kind ab 18 zieht ein ohne Angabe zur Ausbildung: nie sicher, Untergrenze ohne Kindergeld und Kinderzuschlag; zieht es aus: nie sicher, Kindergeld kann bleiben (§ 64 Abs. 3 EStG), unter 25 Hinweis auf die Zusage vom Jobcenter vor dem Mietvertrag (§ 22 Abs. 5 SGB II); lebt es schon im Haushalt und bleibt, zählt das Kindergeld | ✓ | `ww-ab18` |
+| Zeit je Fall (`src/fallzeit.js`): Standard aus, nur mit Lizenz, nur Minuten, Durchschnitt ab 5 Fällen; Beschäftigtendatenschutz beim Anwalt offen (E25) | ◐ | `fz-zeit` `fz-schutz` |

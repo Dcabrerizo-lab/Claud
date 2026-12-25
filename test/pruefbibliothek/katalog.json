@@ -7404,6 +7404,82 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "rw-rechenweg",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "So hat SoLo gerechnet: Die Zeilen ergeben auf den Cent den Betrag der Karte (Wohngeld, Kinderzuschlag, Grundsicherungsgeld, Grundsicherung im Alter, Hilfe zum Lebensunterhalt, Unterhaltsvorschuss), über die Fallbibliothek und 6.000 zufällige Haushalte; Zwischensummen sind die Werte des Regelkerns; Wohngeld ab 2027 mit Hinweis auf die noch nicht verkündete Reform",
+   "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechenweg.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ww-wenn",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“; Summe über Fallbibliothek und 1.500 Zufallshaushalte mit je 6 Änderungen: gezählte Leistung ist nie nur der andere Weg, keine mögliche Karte (auch Grundsicherung im Alter, Hilfe zum Lebensunterhalt) fehlt still, ohne festen Betrag keine Summe; drei Rentnerfälle von Hand; Hilfe zum Lebensunterhalt nur nach Positivliste als enthalten (Wohnform und Mitbewohner × Kind ein/aus); zahlt das Amt nachher Miete und sie steigt, weniger Personen sind da oder das Amt zahlt neu: immer mit Hinweis und unsicher; Spanne „voraussichtlich zwischen … und …“ passt zu den einzeln nachgerechneten Karten (10 Änderungen); feste Zahl nur, wenn alle gezählten Karten „ja“ sind, sonst zwei Fälle bewilligt/nicht; Kind ab 18: Einzug ohne Angabe zur Ausbildung und jeder Auszug nie sicher (Obergrenze beim Auszug ohne Verlust des Kindergelds), bestehendes Kind bei Miete oder Lohn sicher; Baby ohne Lohn: Hinweis nur zum Elterngeld; breite Spanne: höchstens drei benannte Wege, eng, Ausschlüsse beachtet, jeder Weg in der Gesamtspanne, kein Weg ohne heutige Hilfe, wenn heute eine sicher ist; mit der Wohngeld-Formel nachgerechnet",
+   "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-was-waere-wenn.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rw-ansicht",
+   "bereich": "Bedienung",
+   "pruefung": "„So haben wir gerechnet“ und „Was wäre, wenn?“ in der gebauten App: ohne Lizenz, ohne Beratungsmodus und in der Ansicht für Ratsuchende nichts im DOM, auch nicht über Suche oder direkten Aufruf; Zeilen und Endbetrag wie im Rechenteil und auf der Karte; höchstens zwei Zusatzfragen; unsicher nie als fester Betrag; Angaben und Speicher unverändert; Fallwechsel leert alles; Druckfassung mit allen Zeilen; Tabelle wie die Karte („bis zu“, „mindestens“); Antrag nur für neu Dazukommendes; benannte Wege statt Riesenspanne; kein Rechenweg im Ausdruck für Ratsuchende",
+   "herkunft": "Auftrag David 25.12.2026 (Vergleich mit der Konkurrenz)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rechenweg-dom.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "fz-zeit",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Zeit je Fall: Standard aus, nur mit Lizenz im Beratungsmodus, nur aktive Minuten je Vorgang, Durchschnitt erst ab 5 Fällen, keine Auswertung einzelner Fachkräfte, geht bei der Weitergabe nie mit",
+   "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fallzeit.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-vordruck-abruf",
    "bereich": "Technik/Sicherheit",
    "pruefung": "App holt leere amtliche Vordrucke selbst: keine Anfrage vor dem Tippen, nur Kürzel mit fester https-Adresse aus dem Paket, keine Angaben der Person, keine Weiterleitung, Größe und Zeit begrenzt; unbekannte Fassung wird nicht ausgefüllt und nicht behalten; ohne Netz klarer Satz und ein Weg weiter; Vorgang gewechselt → spätes Ergebnis verworfen; „Alles löschen“ löscht auch die behaltenen Vordrucke",
