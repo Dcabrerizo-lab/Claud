@@ -32,7 +32,7 @@
   "kw.modus": "=",
   "kw.modus.blatt": "Nur einige Teile (Ergebnis, Laufzettel, Fristen, Muster-Briefe)",
   "kw.modus.vorgang": "Den ganzen Vorgang mit allen Eingaben",
-  "kw.modus.vorgang.t": "Dein Klient bekommt, was du unten ankreuzt. Er kann damit in seiner SoLo-App weiter machen. Konto und Nummern gehen von dir nie mit. Von deinem Klienten bekommst du sie nur, wenn er sie extra ankreuzt.",
+  "kw.modus.vorgang.t": "Dein Klient bekommt, was du unten ankreuzt. Er kann damit in seiner SoLo-App weiter machen. Bei den Angaben für Anträge gehen Konto und Nummern von dir nie mit. In Widersprüchen, Briefen und Notizen können Aktenzeichen oder Nummern stehen. Prüfe sie selbst. Von deinem Klienten bekommst du Konto und Nummern nur, wenn er sie extra ankreuzt.",
   "kw.vorgang.h": "=",
   "kw.h": "=",
   "kw.intro": "Dein Klient öffnet das in seiner SoLo-App unter „Mein Ordner“. Dort wird es als neuer Vorgang gespeichert.",
@@ -198,6 +198,6 @@
   "kw.teil.defekt": "=",
   "kw.imp.altDa": "=",
   "kw.teil.nummern": "=",
-  "kw.teil.nummernT": "Dann muss die Beratung sie nicht noch einmal eintippen. Gib sie nur Stellen, denen du vertraust.",
+  "kw.teil.nummernT": "Auch dabei: Wem das Konto gehört, Geschlecht, Aktenzeichen und Autokennzeichen. Die Beratung muss sie dann nicht noch einmal eintippen. Gib sie nur Stellen, denen du vertraust. In deinen Notizen und Briefen können auch ohne diesen Haken Nummern stehen. Prüfe sie selbst.",
   "kw.imp.nummern": "="
 }

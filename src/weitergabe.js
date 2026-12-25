@@ -452,8 +452,10 @@ var Weitergabe = (function () {
   function pLeer(p) { return !istObj(p) || !Object.keys(p).some(function (k) { return typeof p[k] === 'string' && p[k].trim(); }); }
   // daten = gespeicherte Werte des Vorgangs (Schlüssel → JSON-Text). Ergebnis: [{ id, n (Anzahl, nur Fristen), ok (Teil allein gültig) }] in fester Reihenfolge.
   // ok = false: der Teil allein besteht die Prüfung nicht (z. B. zu groß) – die App bietet ihn dann nicht an und sagt es.
-  // rs: Weg Ratsuchende → Beratung; nur dort gibt es den Haken „nummern“
-  function vorgangTeile(daten, rs) {
+  // nr: Haken „nummern“ möglich (Weg Ratsuchende → Beratung auf dem eigenen Gerät, ctx.nummernErlaubt in src/klient.js). Nie bei einem Vorgang, der selbst von Ratsuchenden gekommen ist (lotse.herkunft)
+  function nrErlaubt(daten, nr) { return nr === true && (jsonOder((daten || {})['lotse.herkunft']) || {}).von !== 'rs'; }
+  function vorgangTeile(daten, nr) {
+    var rs = nrErlaubt(daten, nr);
     daten = daten || {};
     var out = [];
     TEIL_IDS.forEach(function (id) {
@@ -517,7 +519,7 @@ var Weitergabe = (function () {
   // „Meine Anträge“ und Laufzettel: Ein Eintrag zu Asylbewerberleistungen verrät den Aufenthalt und geht nur mit dem Aufenthalts-Haken mit (Prüferfund G3, 25.12.2026). null: nichts übrig. Test [wg-asyl]
   function ohneAsyl(id, v) { var j = jsonOder(v), o = id === 'antraege' ? j && j.a : j; if (!istObj(o)) return v; var k = Object.keys(o), w = k.filter(function (x) { return /asyl/i.test(x); }); if (!w.length) return v; if (w.length === k.length) return null; w.forEach(function (x) { delete o[x]; }); return JSON.stringify(j); }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
-  // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
+  // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l, nummern: true = Konto und Nummern erlaubt, kontoFehlt }. → Inhalt (ungeprüft) oder null (nichts gewählt)
   // Weitergabe an ältere Fassungen (Nachprüfung Fable PR #377, Entscheidung „sicherer Weg“): Fristen mit den neuen Arten (Einspruch, Klage gegen die
   // Einspruchsentscheidung, Klage ohne Vorverfahren; src/fristen.js) gehen zusätzlich als Rückfall mit: art 'wid', stelle 'andere' (ältere Apps
   // zeigen dann „Widerspruch, Einspruch oder Klage“ mit demselben Fristende) und art2/stelle2 mit der neuen Art (neue Apps lesen art2). Test [fri-wort-alt].
@@ -548,7 +550,7 @@ var Weitergabe = (function () {
   function vorgangBauen(daten, wahl, meta) {
     meta = meta || {}; wahl = wahl || {};
     var an = function (id) { return teilAn(id, wahl); };
-    var alle = vorgangTeile(daten, meta.von === 'rs'), pAb = alle.some(function (x) { return x.id === 'p'; }) && !an('p');
+    var nrDarf = meta.von === 'rs' && nrErlaubt(daten, meta.nummern), alle = vorgangTeile(daten, nrDarf), pAb = alle.some(function (x) { return x.id === 'p'; }) && !an('p');
     // Eingaben aus „Brief prüfen“ enthalten Name, Anschrift und Werte aus dem Check: nur zusammen mit beiden (ohne den Check hielte die App beim
     // Empfänger die übernommenen Werte für überholt und leerte sie). Test [wg-pruefung].
     var prAb = pAb || alle.some(function (x) { return x.id === 'state' && !(x.ok && an('state')); });
@@ -556,18 +558,18 @@ var Weitergabe = (function () {
     // die Haken in src/klient.js wählen sie dann sichtbar mit ab). Test [wg-p-schreiben].
     var teile = alle.filter(function (x) { return x.ok && an(x.id) && !(pAb && x.id === 'schreiben') && !(prAb && x.id === 'pruefung') && !(pAb && x.id === 'akte'); }).map(function (x) { return x.id; });
     var d = {}, n = 0;
-    var mitNr = teile.indexOf('nummern') >= 0 && teile.indexOf('akte') >= 0;
+    var mitNr = nrDarf && teile.indexOf('nummern') >= 0 && teile.indexOf('akte') >= 0;
     teile.forEach(function (id) {
       if (id === 'p' || id === 'aufenthalt' || id === 'nummern') return;
       var k = 'lotse.' + id, v = daten[k];
-      if (id === 'akte') v = akteAuszug(v, an('aufenthalt'), mitNr, !mitNr && AZ.privatVoll(AZ.privatAuszug(jsonOder(daten['lotse.akte-privat']), jsonOder(v)))); // enthält Namen und Geburtsdaten: ohne „Name und Anschrift“ geht sie nicht mit (pAb oben)
+      if (id === 'akte') v = akteAuszug(v, an('aufenthalt'), mitNr, !mitNr && (meta.kontoFehlt === true || AZ.privatVoll(AZ.privatAuszug(jsonOder(daten['lotse.akte-privat']), jsonOder(v))))); // kontoFehlt: Die App hat Konto und Nummern gar nicht erst herausgegeben // enthält Namen und Geburtsdaten: ohne „Name und Anschrift“ geht sie nicht mit (pAb oben)
       if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
       if (id === 'fristliste') v = fristenRueckfall(v);
       if ((id === 'antraege' || id === 'haken') && !(an('akte') && an('aufenthalt') && !pAb)) v = ohneAsyl(id, v);
       if (id === 'pruefung') v = pruefungAuszug(v, alle.some(function (x) { return x.id === 'pflegecheck'; }) && !an('pflegecheck'));
       if (!v) return;
       d[k] = v; n++;
-      if (id === 'akte' && mitNr) d['lotse.akte-privat'] = JSON.stringify(AZ.privatAuszug(jsonOder(daten['lotse.akte-privat']), JSON.parse(v)));
+      if (id === 'akte' && mitNr) d['lotse.akte-privat'] = JSON.stringify(AZ.privatAuszug(jsonOder(daten['lotse.akte-privat']), jsonOder(daten[k]))); // Kennungen der gespeicherten Akte: Wer dort noch keine hat, erbt nie Nummern
     });
     if (!n && teile.indexOf('p') >= 0) { var st = jsonOder(daten['lotse.state']); if (st) { d['lotse.state'] = JSON.stringify({ s: {}, p: st.p }); n++; } } // nur Name und Anschrift
     if (!n) return null;
@@ -746,7 +748,7 @@ var Weitergabe = (function () {
     if (!box || !ui) return false;
     box.textContent = ''; box.hidden = true;
     var h = jsonOder(roh);
-    if (!istObj(h) || h.v !== 1) return false;
+    if (!istObj(h) || h.v !== 1 || h.weg === true) return false; // weg: ausgeblendet, die Herkunft bleibt gemerkt
     var o = { l: LANGS.indexOf(h.l) >= 0 ? h.l : null, von: h.von === 'rs' ? 'rs' : null };
     var fremd = Array.isArray(h.fremd) ? h.fremd.filter(function (x) { return istObj(x) && (TEIL_IDS.indexOf(x.id) >= 0 || x.id === 'name') && typeof x.n === 'number' && x.n > 0 && x.n < 100000; }) : [];
     if (!o.von && !fremd.length && !o.l) return false;

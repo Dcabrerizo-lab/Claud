@@ -26,12 +26,17 @@ var AkteAuszug = (function () {
   function erlaubt(k) { return ERLAUBT[k] === true || /^\d+$|^[a-z]\d{1,4}$/.test(k) || (/^\w+(:\w+)+$/.test(k) && (ERLAUBT[k.split(':')[0]] === true || /^(grund|person):/.test(k))); }
   // Nummer in einem Text, auch mit Leerzeichen, Punkt, Strich oder Schrägstrich geschrieben oder als Zahl gespeichert. Datum und Beträge zählen nicht. Telefon- und Anschriftfelder nur nach den festen Mustern
   function hatNummer(v, k) {
-    if (typeof v === 'number') return Math.abs(v) >= 1e8; if (typeof v !== 'string' || !/\d/.test(v)) return false; if (NR_WERT.some(function (r) { return r.test(v); })) return true;
-    var t = v.replace(/\b\d{1,2}\.\s?\d{1,2}\.\s?\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,3}(\.\d{3})*,\d{1,2}\b/g, ' | '), T = '[\\s./_-]*', oft = function (z, n) { return '(?:' + z + T + '){' + n + '}'; };
-    if (new RegExp('(^|[^a-zäöüß])[a-z]{2}' + T + oft('\\d', '2') + oft('[\\da-z]', '11,30'), 'i').test(t) && /\d(\D{0,3}\d){9}/.test(t)) return true;
+    if (typeof v === 'number') return Math.abs(v) >= 1e7; if (typeof v !== 'string') return false;
+    // Arabische und persische Ziffern, besondere Bindestriche und geschützte Leerzeichen zuerst vereinheitlichen
+    v = v.replace(/[\u0660-\u0669]/g, function (c) { return String(c.charCodeAt(0) - 0x660); }).replace(/[\u06f0-\u06f9]/g, function (c) { return String(c.charCodeAt(0) - 0x6f0); }).replace(/[\u2010-\u2015\u2212\u00ad\ufe58\ufe63\uff0d]/g, '-').replace(/[\u00a0\u2000-\u200d\u202f\u205f\ufeff]/g, ' ');
+    if (!/\d/.test(v)) return false; if (NR_WERT.some(function (r) { return r.test(v); })) return true;
+    var t = v.replace(/\b\d{1,2}\.\s?\d{1,2}\.\s?\d{2,4}\b|\b\d{4}-\d{2}-\d{2}\b|\b\d{1,3}(\.\d{3})*,\d{1,2}\b/g, ' | '), T = '[\\s./_-]*', oft = function (z, n) { return '(?:' + z + T + '){' + n + '}'; }, ib = t.replace(/,/g, ' ');
+    if (new RegExp('(^|[^a-zäöüß])[a-z]{2}' + T + oft('\\d', '2') + oft('[\\da-z]', '11,30'), 'i').test(ib) && /\d(\D{0,3}\d){9}/.test(ib)) return true;
     if (new RegExp('(^|[^a-zäöüß])[a-z]' + T + oft('\\d', '9') + '(?!\\d)', 'i').test(t) || new RegExp('(^|\\D)' + oft('\\d', '8') + '[a-z]' + T + oft('\\d', '3'), 'i').test(t)) return true;
-    if (/(aktenzeichen|versicher(ten|ungs)nummer|kundennummer|mitgliedsnummer|kontonummer|bescheidnummer|f(ö|oe)rderungsnummer|kindergeldnummer|beitragsnummer|\bbg\b|\bbg-?nummer|steuer-?(id|nummer)|\biban\b|\baz\b)[^\d]{0,12}\d/i.test(t)) return true;
-    return !TELADR.test(k || '') && new RegExp(oft('\\d', '9')).test(t);
+    if (/(^|[^a-zäöüß])(kd|kunden|kv|rv|sv|vs|bg|vers|versicherungs|versicherten|versichertennummer|mitglieds?|mitgl|konto|steuer|akten|bescheid|f(ö|oe)rder(ungs)?|kindergeld|beitrags|vertrags?|renten|personal|sozialversicherungs)[.\s-]*(nr|nummer|zeichen|id)(?![a-zäöüß])[^\d]{0,12}\d/i.test(t) || /(^|[^a-zäöüß])(bg|iban|az|vnr|kvnr|steuerid)(?![a-zäöüß])[^\d]{0,12}\d/i.test(t) || /\d\s?bg\s?\d/i.test(t)) return true;
+    if (/(^|[^A-Za-zÄÖÜäöüß])[A-ZÄÖÜ]{1,3}-[A-Z]{1,2}\s?\d{1,4}[EH]?(?![\dA-Za-z])/.test(t)) return true; // Kennzeichen
+    if (TELADR.test(k || '')) return false;
+    var l = t.match(new RegExp(oft('\\d', '8,60'), 'g')) || []; return l.some(function (x) { return !/^((19|20)\d\d\D*)+$/.test(x); }); // „2019-2021“ ist keine Nummer
   }
   var TELADR = /^(tel|mobil|festnetz|fax|mail|str|ort|plz)$|tel$|mobil$|str$|plz$|ort$|adr|anschrift|adresse/i;
   // Nicht erlaubte Felder und Nummern weg. → Zahl der weggelassenen Angaben (ohne Ablagen)
@@ -78,12 +83,16 @@ var AkteAuszug = (function () {
     var a = kopie(akte), n; kennungen(a); ohneAltes(a); n = nummern(a, mitNr) + (fehltNoch ? 1 : 0); if (!mitAufenthalt) n += aufenthalt(a); if (n) a.weggelassen = 1; return a;
   }
   // Gibt es Konto oder Nummern, für die der Haken etwas bewirkt?
-  function hatNummern(akte, privat) { var a = kopie(akte); ohneAltes(a); nummern(a, true); return privatVoll(privatAuszug(privat, akte)) || nummern(a, false) > 0; }
-  // lotse.akte-privat: { inhaber, iban, fuer, personen: { <id>: { steuer, rv, geschlecht, fuer } } }. Nur Bekanntes und nur Personen, die in der Akte stehen: Eine Nummer landet nie bei jemand anderem
+  function hatNummern(akte, privat) { var a = kopie(akte); ohneAltes(a); nummern(a, true); var p = privatAuszug(privat, akte); return !!(p.iban || p.inhaber) || Object.keys(p.personen).some(function (id) { return !!(p.personen[id].steuer || p.personen[id].rv); }) || nummern(a, false) > 0; } // nur das Geschlecht: kein Haken für Nummern
+  // lotse.akte-privat: { inhaber, iban, fuer, personen: { <id>: { steuer, rv, geschlecht, fuer } } }. Nur Bekanntes und nur Personen, die in der Akte schon mit dieser Kennung stehen.
+  // Dieselbe Regel wie Akte.privatPassend: Wurde die Karte überschrieben (Name UND Geburtsdatum anders als beim Eintippen), gehören die Nummern einem anderen Menschen und gehen nicht mit. Test vergleicht beide
+  function tag(v) { var m = /^(\d{1,2})\.(\d{1,2})\.(\d{4})$/.exec(String(v == null ? '' : v).replace(/\s+/g, ' ').trim()), d; if (!m) return ''; d = new Date(Date.UTC(+m[3], m[2] - 1, +m[1])); return d.getUTCFullYear() === +m[3] && d.getUTCMonth() === m[2] - 1 && d.getUTCDate() === +m[1] && +m[3] >= 1900 ? ('0' + m[1]).slice(-2) + '.' + ('0' + m[2]).slice(-2) + '.' + m[3] : ''; }
+  function wer(p) { var t = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; return [(t(p.vor) + ' ' + t(p.nach)).toLowerCase(), tag(p.geb)]; }
+  function fremd(f, p) { var n = wer(p); return !!f && f[0] !== n[0] && f[1] !== n[1]; }
   function privatAuszug(privat, akte) {
     var p = istObj(privat) ? privat : {}, aus = { personen: {} }, text = function (z, q, k) { if (typeof q[k] === 'string' && q[k].trim()) z[k] = q[k]; }, fuer = function (z, q) { if (q.fuer != null) z.fuer = kopie(q.fuer); };
-    text(aus, p, 'inhaber'); text(aus, p, 'iban'); if (aus.iban || aus.inhaber) fuer(aus, p);
-    ((akte || {}).personen || []).forEach(function (x) { var q = x && x.id && istObj(p.personen) && Object.prototype.hasOwnProperty.call(p.personen, x.id) ? p.personen[x.id] : null, z = {}; if (!istObj(q)) return; ['steuer', 'rv', 'geschlecht'].forEach(function (k) { text(z, q, k); }); if (Object.keys(z).length) { fuer(z, q); aus.personen[x.id] = z; } });
+    var ich = ((akte || {}).personen || [])[0]; if (ich && !fremd(p.fuer, ich)) { text(aus, p, 'inhaber'); text(aus, p, 'iban'); } if (aus.iban || aus.inhaber) fuer(aus, p);
+    ((akte || {}).personen || []).forEach(function (x) { var q = x && x.id && istObj(p.personen) && Object.prototype.hasOwnProperty.call(p.personen, x.id) ? p.personen[x.id] : null, z = {}; if (!istObj(q) || fremd(q.fuer, x)) return; ['steuer', 'rv', 'geschlecht'].forEach(function (k) { text(z, q, k); }); if (Object.keys(z).length) { fuer(z, q); aus.personen[x.id] = z; } });
     return aus;
   }
   function privatVoll(p) { return !!(p.iban || p.inhaber || Object.keys(p.personen).length); }

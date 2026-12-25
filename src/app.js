@@ -5317,7 +5317,7 @@
     var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand() : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
     if (window.Antraege) Antraege.render();
     // Vorgang von Ratsuchenden: Hinweis oben (Sprache, Text in anderer Schrift), bis er ausgeblendet wird (2-W1)
-    if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { Store.remove('lotse.herkunft'); }); });
+    if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { if (/"von":"rs"/.test(v || '')) Store.set('lotse.herkunft', '{"v":1,"von":"rs","weg":true}'); else Store.remove('lotse.herkunft'); }); }); // ausgeblendet; dass der Vorgang von Ratsuchenden kam, bleibt gemerkt (kwNrErlaubt)
     if (window.Klient && Klient.rsNeu) Klient.rsNeu();
     // Ohne offene Frist: nächster Schritt eines Antrags (src/antraege.js: lange keine Antwort, sonst noch abschicken), Tippen öffnet „Meine Anträge“
     var an = null; if (!fo && window.Antraege && ordnerTeil('antraege')) { try { an = Antraege.naechstes(); } catch (e) {} }
@@ -6619,12 +6619,20 @@
     if (!nurLesen) flush(); var a = tresor.aktiv(); if (!a) return o;
     // Teile, die diese Fassung nicht zeigt (Start: Haushalt, Schulden, Pfändung, Ausziehen aus alten Daten), gehen nie mit und erscheinen nie als
     // Haken (beide Richtungen; Prüfer-Fund 13.12.2026, Test [wg-unsichtbar])
-    // Konto und Nummern gibt die App nur außerhalb des Beratungsmodus heraus: Rückweg Beratung → Ratsuchende nie (Entscheidung David 25.12.2026)
-    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k) || (k === 'lotse.akte-privat' && (beratung || rsAnsicht))) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
+    var nr = kwNrErlaubt(); // Konto und Nummern sonst gar nicht erst herausgeben
+    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k) || (k === 'lotse.akte-privat' && !nr)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
     return o;
+  }
+  // Dürfen Konto und Nummern (lotse.akte-privat und Nummernfelder der Akte) weitergegeben werden? Nur vom eigenen Gerät der Ratsuchenden (Entscheidung David 25.12.2026): nie im Beratungsmodus,
+  // nie in der Ansicht für Ratsuchende auf dem Beratungsgerät und nie bei einem Vorgang, der von Ratsuchenden gekommen ist (auch bei ausgeschaltetem Beratungsmodus). Test [wg-nummern]
+  function kwNrErlaubt() {
+    var a = tresor && tresor.bereit() ? tresor.aktiv() : null; if (!a || beratung || rsAnsicht) return false;
+    return !tresor.ueberall('lotse.herkunft').some(function (v) { if (v.id !== a.id || !v.wert) return false; try { return JSON.parse(v.wert).von === 'rs'; } catch (e) { return true; } });
   }
   if (window.Klient) {
     Klient.init({
+      nummernErlaubt: kwNrErlaubt,
+      kontoDa: function (id) { var a = tresor && tresor.bereit() ? id || (tresor.aktiv() || {}).id : ''; return !!a && tresor.ueberall('lotse.akte-privat').some(function (v) { return v.id === a && !!v.wert && /"(iban|inhaber|steuer|rv|geschlecht)":"[^"]/.test(v.wert); }); }, // nur ob, nie was
       t: t, lang: function () { return lang; }, beratung: function () { return beratung; },
       sprachen: function () { return Array.prototype.map.call($('lang').options, function (o) { return { code: o.value, name: o.textContent }; }); },
       inSprache: function (l, ein, fn) { var a = lang, e = einfachSprache; lang = I18N[l] && (typeof SprachLaden === 'undefined' || SprachLaden.da(l) || (SprachLaden.laden(l, function (ok) { if (ok) Klient.sprache(); }), false)) ? l : 'de'; einfachSprache = !!ein; try { return fn(); } finally { lang = a; einfachSprache = e; } },

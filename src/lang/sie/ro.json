@@ -249,7 +249,7 @@
   "kw.imp.offen": "Atenție: acest fișier nu este criptat. Deschideți-l doar dacă l-ați primit direct de la consilierea dumneavoastră.",
   "kw.intro": "Clientul dumneavoastră deschide conținutul în aplicația SoLo, la „Dosarul meu”. Acolo se salvează ca dosar nou.",
   "kw.modus": "Ce transmiteți?",
-  "kw.modus.vorgang.t": "Clientul dumneavoastră primește ce bifați mai jos. Poate lucra mai departe cu ele în aplicația SoLo. Contul și numerele nu se trimit niciodată de la dumneavoastră. De la client le primiți doar dacă le bifează separat.",
+  "kw.modus.vorgang.t": "Clientul dumneavoastră primește ce bifați mai jos. Poate lucra mai departe cu ele în aplicația SoLo. În datele pentru cereri, contul și numerele nu se trimit niciodată de la dumneavoastră. Contestațiile, scrisorile și notițele pot conține numere de dosar sau alte numere; verificați-le. Contul și numerele le primiți de la client doar dacă le bifează separat.",
   "kw.ordner": "De la consilierea dumneavoastră",
   "kw.pin.hinweis": "Spuneți-i clientului dumneavoastră PIN-ul prin viu grai. Nu-l trimiteți împreună cu codul sau fișierul.",
   "kw.pin.sagen": "PIN pentru clientul dumneavoastră: {pin}",

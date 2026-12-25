@@ -204,7 +204,7 @@ var Klient = (function () {
   // Was weitergegeben wird (Daten, aus denen die App des Klienten alles neu erzeugt; keine PDF)
   function inhaltFuerWeitergabe() {
     var w = W(), heute = new Date(), datum = heute.getFullYear() + '-' + ('0' + (heute.getMonth() + 1)).slice(-2) + '-' + ('0' + heute.getDate()).slice(-2);
-    if (modus === 'vorgang') return w.vorgangBauen(vorgangsDaten(), vwahl, { name: vorgangsName(), datum: datum });
+    if (modus === 'vorgang') return w.vorgangBauen(vorgangsDaten(), vwahl, { name: vorgangsName(), datum: datum, kontoFehlt: !!(ctx.kontoDa && ctx.kontoDa(vgId)) });
     var doc = dokument();
     if (!doc.abschnitte.length) return null;
     var o = { s: 1, typ: 'auswahl', name: vorgangsName(), datum: datum, blatt: JSON.parse(JSON.stringify(doc)) };
@@ -223,7 +223,7 @@ var Klient = (function () {
   // Haken je Teil des ganzen Vorgangs (beide Richtungen: Beratung → Klient und Ratsuchende → Beratung). Teile, die allein die Prüfung nicht
   // bestehen (zu groß, z. B. sehr langes Haushaltsbuch), werden nicht angeboten, sondern genannt (Zweitprüfung 13.12.2026).
   function teileHaken(box, daten, wahlObj, idVor, legende, neu) {
-    var teile = W().vorgangTeile(daten, idVor === 'kwAusT-'), f = el('fieldset', 'kb-gruppe kw-teile'); f.id = idVor + 'Teile';
+    var teile = W().vorgangTeile(daten, idVor === 'kwAusT-' && nrErlaubt()), f = el('fieldset', 'kb-gruppe kw-teile'); f.id = idVor + 'Teile';
     f.appendChild(el('legend', null, legende));
     teile.filter(function (x) { return x.ok; }).forEach(function (x) {
       var lab = el('label', 'check'), cb = el('input');
@@ -528,13 +528,14 @@ var Klient = (function () {
     var a = rsAktiv();
     var n = a && !a.gesperrt ? String(a.name || '').slice(0, 24) : '';
     if (n === t('kw.imp.standardName') || n === t('vg.ohneName')) n = ''; // von der App vergebene Namen nicht mitschicken (wären sonst „Text in anderer Sprache“)
-    return W().vorgangBauen(rsDaten(), rs.wahl, { name: n, datum: rsHeute(), von: 'rs', l: ctx.lang() });
+    return W().vorgangBauen(rsDaten(), rs.wahl, { name: n, datum: rsHeute(), von: 'rs', l: ctx.lang(), nummern: nrErlaubt(), kontoFehlt: !nrErlaubt() && !!(ctx.kontoDa && ctx.kontoDa(null)) });
   }
+  function nrErlaubt() { return !!(ctx.nummernErlaubt && ctx.nummernErlaubt()); } // nur auf dem eigenen Gerät der Ratsuchenden (src/app.js kwNrErlaubt)
   function rsMsg(x) { var m = $('kwAusMsg'); if (m) m.textContent = x || ''; }
   function rsQrWeg() { var q = $('kwAusQr'); if (q) { q.textContent = ''; q.hidden = true; } }
   function rsZeichnen() {
     var det = $('kwAus'), box = $('kwAusBox'); if (!det || !box || !ctx || !W()) return;
-    var daten = rsDaten(true), teile = W().vorgangTeile(daten, true), a = rsAktiv(); // nur lesen: Anzeigen darf nichts speichern
+    var daten = rsDaten(true), teile = W().vorgangTeile(daten, nrErlaubt()), a = rsAktiv(); // nur lesen: Anzeigen darf nichts speichern
     // Nur außerhalb des Beratungsmodus und nur, wenn im geöffneten Vorgang etwas gespeichert ist (sonst weglassen statt ausgrauen)
     det.hidden = !!ctx.beratung() || !teile.some(function (x) { return x.ok; }) || !!(a && a.gesperrt);
     var vgId0 = a ? a.id : null;

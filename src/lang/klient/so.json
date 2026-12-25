@@ -32,7 +32,7 @@
   "kw.modus": "Maxaad gudbinaysaa?",
   "kw.modus.blatt": "Qaybo la doortay oo keliya (natiijada, liiska dukumentiyada, muddooyinka, warqado tusaale ah)",
   "kw.modus.vorgang": "Kiiska oo dhan iyo dhammaan xogta la kaydiyay",
-  "kw.modus.vorgang.t": "Macmiilkaagu wuxuu helayaa waxa aad hoos ku calaamadiso. Wuu sii wadi karaa shaqada app-kiisa SoLo. Akoonka iyo lambarrada adigu marna ma dirto. Macmiilka waxaad ka helaysaa oo keliya haddii uu si gooni ah u calaamadiyo.",
+  "kw.modus.vorgang.t": "Macmiilkaagu wuxuu helayaa waxa aad hoos ku calaamadiso. Wuu sii wadi karaa shaqada app-kiisa SoLo. Xogta codsiyada, akoonka iyo lambarrada adigu marna ma dirto. Diidmooyinka, warqadaha iyo qoraallada waxaa ku jiri kara lambarro fayl ama lambarro kale; adigu hubi. Akoonka iyo lambarrada macmiilka waxaad ka helaysaa oo keliya haddii uu si gooni ah u calaamadiyo.",
   "kw.vorgang.h": "Macmiilkaagu wuxuu helayaa:",
   "kw.h": "U dir app-ka SoLo ee macmiilka",
   "kw.intro": "Macmiilkaagu wuxuu ku furayaa nuxurka app-kiisa SoLo, qaybta «Galkayga». Halkaas waxaa loogu kaydiyaa kiis cusub.",
@@ -198,6 +198,6 @@
   "kw.teil.defekt": "Lama gudbin karo, halkan ayay joogaysaa: {teile}",
   "kw.imp.altDa": "Xogtaada gaarka ah weli waxay ku jirtaa kiiskii hore.",
   "kw.teil.nummern": "Sidoo kale dir lambarka akoonka, lambarka canshuurta iyo lambarrada caymiska",
-  "kw.teil.nummernT": "Markaas xarunta latalintu uma baahna inay mar kale qorto. Sii oo keliya xarumaha aad ku kalsoon tahay.",
-  "kw.imp.nummern": "Lambarka akoonka, lambarka canshuurta iyo lambarrada caymiska"
+  "kw.teil.nummernT": "Sidoo kale milkiilaha akoonka, jinsiga, lambarrada faylka iyo taargooyinka gaariga. Markaas xarunta latalintu uma baahna inay mar kale qorto. Sii oo keliya xarumaha aad ku kalsoon tahay. Qoraalladaada iyo warqadahaaga waxaa ku jiri kara lambarro xitaa calaamaddan la'aanteed. Adigu hubi.",
+  "kw.imp.nummern": "Lambarka akoonka, lambarka canshuurta iyo lambarrada caymiska, sidoo kale milkiilaha akoonka, jinsiga, lambarrada faylka iyo taargooyinka"
 }

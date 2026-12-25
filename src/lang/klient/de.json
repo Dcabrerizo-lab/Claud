@@ -32,7 +32,7 @@
   "kw.modus": "Was gibst du weiter?",
   "kw.modus.blatt": "Nur ausgewählte Teile (Ergebnis, Laufzettel, Fristen, Musterschreiben)",
   "kw.modus.vorgang": "Ganzer Vorgang mit allen gespeicherten Eingaben",
-  "kw.modus.vorgang.t": "Dein Klient bekommt, was du unten anhakst. Er kann in seiner SoLo-App damit weiterarbeiten. Konto und Nummern gehen von dir nie mit. Von deinem Klienten bekommst du sie nur, wenn er sie extra anhakt.",
+  "kw.modus.vorgang.t": "Dein Klient bekommt, was du unten anhakst. Er kann in seiner SoLo-App damit weiterarbeiten. In den Angaben für Anträge gehen Konto und Nummern von dir nie mit. Widersprüche, Briefe und Notizen können Aktenzeichen oder Nummern enthalten; prüfe sie selbst. Von deinem Klienten bekommst du Konto und Nummern nur, wenn er sie extra anhakt.",
   "kw.vorgang.h": "Das bekommt dein Klient:",
   "kw.h": "An die SoLo-App des Klienten geben",
   "kw.intro": "Dein Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert.",
@@ -198,6 +198,6 @@
   "kw.teil.defekt": "Lässt sich nicht weitergeben, bleibt hier: {teile}",
   "kw.imp.altDa": "Deine eigenen Angaben sind im alten Vorgang noch da.",
   "kw.teil.nummern": "Auch Kontonummer, Steuer-ID und Versicherungsnummern mitgeben",
-  "kw.teil.nummernT": "Dann muss die Beratungsstelle sie nicht noch einmal eintippen. Gib sie nur Stellen, denen du vertraust.",
-  "kw.imp.nummern": "Kontonummer, Steuer-ID und Versicherungsnummern"
+  "kw.teil.nummernT": "Auch Kontoinhaber, Geschlecht, Aktenzeichen und Kennzeichen. Die Beratungsstelle muss sie dann nicht noch einmal eintippen. Gib sie nur Stellen, denen du vertraust. In eigenen Notizen und Briefen können auch ohne diesen Haken Nummern stehen. Prüfe sie selbst.",
+  "kw.imp.nummern": "Kontonummer, Steuer-ID und Versicherungsnummern, auch Kontoinhaber, Geschlecht, Aktenzeichen und Kennzeichen"
 }

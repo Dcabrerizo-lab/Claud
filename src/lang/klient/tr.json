@@ -32,7 +32,7 @@
   "kw.modus": "Ne aktarıyorsun?",
   "kw.modus.blatt": "Sadece seçilen bölümler (sonuç, belge listesi, süreler, örnek yazılar)",
   "kw.modus.vorgang": "Tüm kayıtlı bilgilerle birlikte dosyanın tamamı",
-  "kw.modus.vorgang.t": "Danışanın aşağıda işaretlediklerini alır. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir. Hesap ve numaralar senden asla gönderilmez. Danışanından bunları yalnızca ayrıca işaretlerse alırsın.",
+  "kw.modus.vorgang.t": "Danışanın aşağıda işaretlediklerini alır. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir. Başvuru bilgilerinde hesap ve numaralar senden asla gönderilmez. İtirazlar, mektuplar ve notlar dosya numarası veya başka numaralar içerebilir; onları kendin kontrol et. Danışanından hesap ve numaraları yalnızca ayrıca işaretlerse alırsın.",
   "kw.vorgang.h": "Danışanın şunları alır:",
   "kw.h": "Danışanının SoLo uygulamasına aktar",
   "kw.intro": "Danışanın içeriği kendi SoLo uygulamasında “Klasörüm” altında açar. Orada yeni bir dosya olarak kaydedilir.",
@@ -198,6 +198,6 @@
   "kw.teil.defekt": "Aktarılamaz, burada kalır: {teile}",
   "kw.imp.altDa": "Kendi bilgilerin eski dosyada hâlâ duruyor.",
   "kw.teil.nummern": "Hesap numarasını, vergi kimlik numarasını ve sigorta numaralarını da ver",
-  "kw.teil.nummernT": "O zaman danışmanlık merkezi bunları yeniden yazmak zorunda kalmaz. Bunları yalnızca güvendiğin yerlere ver.",
-  "kw.imp.nummern": "Hesap numarası, vergi kimlik numarası ve sigorta numaraları"
+  "kw.teil.nummernT": "Hesap sahibi, cinsiyet, dosya numaraları ve plakalar da dahil. O zaman danışmanlık merkezi bunları yeniden yazmak zorunda kalmaz. Bunları yalnızca güvendiğin yerlere ver. Kendi notlarında ve mektuplarında bu işaret olmadan da numaralar bulunabilir. Onları kendin kontrol et.",
+  "kw.imp.nummern": "Hesap numarası, vergi kimlik numarası ve sigorta numaraları, ayrıca hesap sahibi, cinsiyet, dosya numaraları ve plakalar"
 }
