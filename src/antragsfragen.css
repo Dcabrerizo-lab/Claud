@@ -12,6 +12,7 @@
 .aw-chip small { display: block; font-size: var(--fs-s); font-weight: 400; color: inherit; }
 .aw .aw-teil { font-weight: 600; color: var(--muted); padding-top: 8px; }
 .aw .aw-falsch:empty { display: none; }
+.aw .aw-streit { border: 2px solid var(--warn, var(--field)); border-radius: var(--r-ctl); padding: 12px; } /* beide Seiten eines Widerspruchs gleich umrandet */
 .aw .aw-warum { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; font-weight: 600; }
 .aw-zeilen > .aw-karte { box-shadow: none; margin-bottom: 12px; gap: 18px; }
 .aw-zwei { flex: 1 1 12em; min-height: 56px; border-radius: 28px; text-align: center; }

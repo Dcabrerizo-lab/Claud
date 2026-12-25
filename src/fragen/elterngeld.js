@@ -189,7 +189,7 @@ var FragenElterngeld = (function () {
     rueckwirkung: monatFrage(je('Möchtest du andere Lebensmonate wählen?', 'Möchte {n} andere Lebensmonate wählen?'), 'Du kannst auch einfach weitergehen.'),
 
     // ---------- Nach der Geburt ----------
-    elternzeit: manchmal(dazu({ art: 'liste', max: 6, neu: 'Weiterer Zeitraum', text: je('Wann möchtest du Elternzeit nehmen?', 'Wann möchte {n} Elternzeit nehmen?'), hilfe: 'Elternzeit ist die Auszeit vom Job. Melde sie auch beim Arbeitgeber an, spätestens 7 Wochen vorher.', felder: zeitFelder(geburt) }, zeilen('elternzeit', eg, 'elternzeitKeine', 'Keine Elternzeit')), 0.4),
+    elternzeit: manchmal(dazu({ art: 'liste', max: 6, neu: 'Weiterer Zeitraum', text: je('Wann möchtest du Elternzeit nehmen?', 'Wann möchte {n} Elternzeit nehmen?'), hilfe: 'Elternzeit ist die Auszeit vom Job. Melde sie beim Arbeitgeber 7 Wochen vorher an, ab dem 3. Geburtstag des Kindes 13 Wochen.', felder: zeitFelder(geburt) }, zeilen('elternzeit', eg, 'elternzeitKeine', 'Keine Elternzeit')), 0.4),
     neben: mehr('neben', 'keine', { text: je('Was wirst du voraussichtlich verdienen, während du Elterngeld bekommst?', 'Was wird {n} voraussichtlich verdienen, während das Elterngeld läuft?'), hilfe: 'Es geht nur um die Art. Die Beträge kommen in eine eigene Anlage.', wahl: [['lohn', 'Lohn oder Gehalt', 'Auch Minijob oder ein privat genutzter Dienstwagen'], ['gewinn', 'Gewinn aus Selbständigkeit, Gewerbe oder Landwirtschaft', 'Auch Verluste, auch ohne Arbeit in dieser Zeit'], ['Keine', 'Nichts davon']] }),
     ersatzNach: leistung('ersatzNach', 'nachRente', 'nachAndere', 'Welche Leistungen bekommst du voraussichtlich gleichzeitig mit dem Elterngeld?', 'Welche Leistungen bekommt {n} voraussichtlich gleichzeitig mit dem Elterngeld?'),
     ausbildung: ja('ausbildung', 'Machst du eine Berufsausbildung oder Umschulung, während du Elterngeld bekommst?', 'Macht {n} eine Berufsausbildung oder Umschulung, während das Elterngeld läuft?', 'Auch eine andere berufliche Weiterbildung zählt.'),
@@ -210,7 +210,7 @@ var FragenElterngeld = (function () {
   });
   freiwillig.kontoB = fest('B', 'konto', { art: 'wahl', seite: 'egNachher', ich: '', andere: 'Auf welches Konto soll das Elterngeld von {n} kommen?', hilfe: '', wahl: [['anderer', 'Auf dasselbe Konto wie mein Elterngeld'], ['eigen', 'Auf ein anderes Konto', 'Die Kontonummer trägst du selbst ein']] });
   function nurAngaben(k) { return (k.x || {}).wer === 'B' && (k.a.eg || {}).wer !== 'beide'; }
-  function weissSetz(k, p, feld, merker, v) { var g; if (v === 'weiss') { if (!txt(p[feld])) { p.eg = p.eg || {}; p.eg[merker] = true; } return; } p[feld] = v; g = p.eg; if (g) delete g[merker]; } // „Weiß ich nicht“ löscht nie Bekanntes
+  function weissSetz(k, p, feld, merker, v) { var g; if (v === 'weiss') { delete p[feld]; p.eg = p.eg || {}; p.eg[merker] = true; return; } p[feld] = v; g = p.eg; if (g) delete g[merker]; } // „Weiß ich nicht“ nimmt den alten Wert zurück: Er darf in keinem Antrag mehr stehen
   function gebVon(k) { var x = k.x || {}; return x.wer ? wem(k) : k.p || modul().kindVon(k.a) || k.a.personen[0]; }
 
   // Fragen zu „Stimmt das noch?“: nur schon beantwortete, je Elternteil mit wer
@@ -237,7 +237,7 @@ var FragenElterngeld = (function () {
 
   // ---------- Gründe: warum eine Aufteilung der Monate nicht geht ----------
   function grenze(k) { var S = modul().stufe(k.a) || 12; return { je: solo(k.a) ? S + 2 : S, beide: S + 2, ende: S + 2 }; }
-  var zurueck = 'Elterngeld gibt es nur für die letzten 3 Lebensmonate vor dem Monat, in dem der Antrag ankommt.';
+  var zurueck = 'Elterngeld gibt es rückwirkend nur für die 3 Lebensmonate vor dem Lebensmonat, in dem der Antrag ankommt.';
 
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
   fragen.kindIst.oft = ['leiblich', 'adoptiv', 'ehegatte', 'Enkelkind']; fragen.vorher.oft = ['lohn', 'mini', 'midi', 'ausbildung', 'selbst', 'gewerbe']; ['ersatz', 'ersatzNach'].forEach(function (id) { fragen[id].oft = ['alg', 'kranken', 'andere:Kurzarbeitergeld', 'elterngeld', 'buergergeld']; });
@@ -249,7 +249,7 @@ var FragenElterngeld = (function () {
     },
     fragen: fragen, freiwillig: freiwillig,
     hand: {
-      unterschrift: 'Ort, Datum und Unterschrift', unterschriftB: 'Unterschrift des anderen Elternteils. Sie ist auch nötig, wenn nur du Elterngeld beantragst', behoerde: 'Anschrift deiner Elterngeldstelle. Du findest sie unter familienportal.de', geburtsurkunde: 'Geburtsurkunde für das Elterngeld beilegen, im Original. Du bekommst sie beim Standesamt', nachweise: 'Die Nachweise beilegen, die im Vordruck neben deinen Antworten stehen',
+      unterschrift: 'Ort, Datum und Unterschrift', unterschriftB: 'Unterschrift des anderen Elternteils. Sie ist auch nötig, wenn nur du Elterngeld beantragst. Ausnahme: Du hast das Sorgerecht allein oder giltst als alleinerziehend', behoerde: 'Anschrift deiner Elterngeldstelle. Du findest sie unter familienportal.de', geburtsurkunde: 'Geburtsurkunde für das Elterngeld beilegen, im Original. Du bekommst sie beim Standesamt', nachweise: 'Die Nachweise beilegen, die im Vordruck neben deinen Antworten stehen',
       monate: 'Abschnitt 10: Die Monate passen noch nicht zusammen. Bitte mit der Elterngeldstelle klären und dann selbst ankreuzen', monateAbstimmen: 'Sprecht die Monate miteinander ab. Manches geht nur, wenn auch der andere Elternteil in den passenden Monaten Elterngeld bekommt',
       mutterschaftMonate: 'Monate mit Mutterschaftsleistungen zählen bei der Mutter als Monate mit Basiselterngeld, auch wenn sie nicht angekreuzt sind', einkommenMindern: 'Die zwei zusätzlichen Monate gibt es nur, wenn ein Elternteil in mindestens zwei Lebensmonaten weniger verdient als vorher',
       'rueckwirkung:': function (rest) { return 'Lebensmonate ' + monatListe(rest) + ' liegen zu weit zurück. ' + zurueck; },
