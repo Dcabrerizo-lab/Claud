@@ -74,15 +74,22 @@ var AntragBogen = (function () {
       return aus;
     });
   }
+  // Prüfung (Tests): Wie viele Feldtexte sind als Umrisse gezeichnet?
+  function umrisse(L, bytes) {
+    return L.PDFDocument.load(new Uint8Array(bytes).slice(), { updateMetadata: false }).then(function (doc) {
+      return doc.context.enumerateIndirectObjects().filter(function (x) { var s = x[1]; if (!s.dict || s.dict.get(L.PDFName.of('Subtype')) !== L.PDFName.of('Form')) return false; var t = ''; L.decodePDFRawStream(s).decode().forEach(function (c) { t += String.fromCharCode(c); }); return /^\/Tx BMC/.test(t) && !/ Tj/.test(t) && (t.match(/ [cl](?= )/g) || []).length > 20; }).length;
+    });
+  }
   // Immer so füllen: P = pdf.js, L = pdf-lib, W = WohngeldAntrag (erkennt die Fassung und trägt ein).
   // liste.blatt: Namen, ohne die das Blatt wertlos ist → passt einer nicht, bleibt alles leer. liste.gruppen: Angaben, die nur zusammen gelten → ganz oder gar nicht.
   // Ergebnis wie W.fuellen, dazu geleert [{ name, wert }] und schriftUngeprueft. Unbekannte Datei: Fehler mit datenblatt = true
-  function fuellen(P, L, W, bytes, liste, fassungen) {
+  // zeichner: Schriftzug.zeichner(…) für ı, ş, ł, Kyrillisch; die Schrift wird vorher ergänzt, die gezeichneten Umrisse entstehen danach und bleiben
+  function fuellen(P, L, W, bytes, liste, fassungen, zeichner) {
     var merke = [], offen = false, leeren = fassungen.reduce(function (l, f) { return l.concat(f.vorbelegt || []); }, []);
     var teil = function (l) { l.art = liste.art; return l; };
     return Promise.resolve().then(function () { return schriften(L, bytes, leeren, merke); }).catch(function () { offen = true; merke = []; return bytes; }).then(function (b) {
       var lauf = function (l, weg) {
-        return W.fuellen(P, b, l, fassungen).then(function (r) {
+        return W.fuellen(P, b, l, fassungen, zeichner).then(function (r) {
           var blatt = liste.blatt && r.zuLang.some(function (k) { return liste.blatt.test(k); }), raus = blatt ? /^/ : null;
           var neu = l.filter(function (e) { return raus || (liste.gruppen || []).some(function (g) { return g.test(e.k) && r.zuLang.some(function (k) { return g.test(k); }); }); }).map(function (e) { return e.k; });
           if (neu.length) return lauf(teil(l.filter(function (e) { return neu.indexOf(e.k) < 0; })), weg.concat(neu));
@@ -95,6 +102,7 @@ var AntragBogen = (function () {
   // Aus dem Füll-Ergebnis für vonHand()
   function nachFuellen(r) { return r ? (r.zuLang || []).map(function (k) { return 'zuLang:' + k; }).concat((r.ohneFeld || []).map(function (k) { return 'feld:' + k; }), r.blattLeer ? ['datenblatt'] : [], r.geleert && r.geleert.length ? ['geleert'] : [], r.schriftUngeprueft ? ['druckPruefen'] : []) : []; }
 
-  return { schriften: schriften, ohneSchrift: ohneSchrift, frisch: frisch, nur: nur, nachFuellen: nachFuellen, fuellen: fuellen, txt: txt, frage: frage, wert: wert, sammeln: sammeln, eintraege: eintraege, klartext: klartext, zeilen: zeilen, gleicherName: gleicherName, konto: konto, anschrift: anschrift, deutsch: deutsch };
+  var GEHEIM = 'bleibt leer: geheim, erst mit dem Jugendamt klären';
+  return { GEHEIM: GEHEIM, schriften: schriften, ohneSchrift: ohneSchrift, umrisse: umrisse, frisch: frisch, nur: nur, nachFuellen: nachFuellen, fuellen: fuellen, txt: txt, frage: frage, wert: wert, sammeln: sammeln, eintraege: eintraege, klartext: klartext, zeilen: zeilen, gleicherName: gleicherName, konto: konto, anschrift: anschrift, deutsch: deutsch };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AntragBogen;
