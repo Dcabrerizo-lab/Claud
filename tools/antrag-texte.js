@@ -6,7 +6,8 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 // Bildschirme und Fragen-Tabellen; dazu Rechenteile, deren Sätze auf dem Bildschirm erscheinen
 const DATEIEN = ['antragsfragen.js', 'antragsweg.js', 'antragsweg-app.js', 'antrag-konto.js', 'personen-stand.js', 'antrag-bogen.js']
-  .concat(fs.readdirSync(path.join(ROOT, 'src/fragen')).filter((d) => d.endsWith('.js')).sort().map((d) => 'fragen/' + d));
+  .concat('akte-anlagen.js', fs.readdirSync(path.join(ROOT, 'src/fragen')).filter((d) => d.endsWith('.js')).sort().map((d) => 'fragen/' + d));
+const NUR = { 'akte-anlagen.js': /^(HAND|ABSEHBAR)$/ }; // von dieser Datei stehen nur diese Listen auf dem Bildschirm
 const LUECKE = '\u0001';
 const MAX = 40; // Varianten je Ausdruck
 
@@ -27,7 +28,7 @@ function varianten(n) {
 function istText(s) {
   const t = s.replace(/\u0001|\{\w+\}/g, ' ').trim();
   if (!/[A-Za-zÄÖÜäöüß]{2}/.test(t)) return false;
-  if (/^(use strict|https?:|aw-|#|\.|\[)|^[\w-]+\.(js|pdf)$|\[data-|querySelector|^[a-z0-9_.:/-]+$|^[a-z][A-Za-z0-9_:.-]*$/.test(t)) return false;
+  if (/^(use strict|https?:|aw-|#|\.(?=\S)|\[)|^[\w-]+\.(js|pdf)$|\[data-|querySelector|^[a-z0-9_.:/-]+$|^[a-z][A-Za-z0-9_:.-]*$/.test(t)) return false;
   if (/^[A-Z0-9_-]+$/.test(t) && !/^(IBAN|EU)$/.test(t)) return false;
   return true;
 }
@@ -38,11 +39,13 @@ function muster(s) { // Platzhalter durchzählen: „Hat {n} …“ und 'Hat ' +
 function lies(datei, auchKlein) {
   const acorn = require('acorn'), code = fs.readFileSync(path.join(ROOT, 'src', datei), 'utf8'), aus = new Map();
   const baum = acorn.parse(code, { ecmaVersion: 2022, locations: true });
-  const dazu = (s, n) => { if (!istText(s) && !(auchKlein && /^[a-zäöüß]{4,}$/.test(s))) return; const m = muster(s); if (!aus.has(m)) aus.set(m, datei + ':' + n.loc.start.line); };
+  let drin = false;
+  const dazu = (s, n) => { if (NUR[datei] && !drin) return; if (!istText(s) && !(auchKlein && /^[a-zäöüß]{4,}$/.test(s))) return; const m = muster(s); if (!aus.has(m)) aus.set(m, datei + ':' + n.loc.start.line); };
   (function geh(n, eltern) {
     if (!n || typeof n !== 'object') return;
     if (Array.isArray(n)) { n.forEach((x) => geh(x, eltern)); return; }
     if (!n.type) return;
+    if (n.type === 'VariableDeclarator' && NUR[datei] && !drin) { if (NUR[datei].test(n.id.name)) { drin = true; geh(n.init, n); drin = false; } else if (/Function/.test((n.init || {}).type) || (n.init || {}).type === 'CallExpression') geh(n.init, n); return; }
     if (n.type === 'Property' && !n.computed) { geh(n.value, n); return; }
     if (n.type === 'BinaryExpression' && /^[!=]==?$/.test(n.operator)) { [n.left, n.right].forEach((x) => { if (x.type !== 'Literal') geh(x, n); }); return; }
     if (n.type === 'Literal' || n.type === 'TemplateLiteral' || (n.type === 'BinaryExpression' && n.operator === '+')) {
