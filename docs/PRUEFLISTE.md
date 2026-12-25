@@ -1517,8 +1517,9 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Änderungen unverzüglich mitteilen: § 60 Abs. 1 Satz 1 Nr. 2 SGB I (auch BKGG, WoGG, BAföG, Elterngeld über § 68 SGB I), § 68 Abs. 1 EStG, § 6 Abs. 4 UVG; übrige Leistungen ohne Beleg: nachfragen | ◐ | `aend-folge` |
 | Meldepflicht hängt nicht am Betrag: abgeschickt oder bewilligt und Angabe geändert (oder Kind wird 18/25) → mindestens „vielleicht melden“, bei anderen Personen ohne „vielleicht“; über die Fallbibliothek geprüft (Prüfung 25.12.2026, E1, E2) | ◐ | `aend-melden` |
 | Umzug: Bescheid über Wohngeld wird unwirksam, melden und neuer Antrag (§ 28 Abs. 1 WoGG); Wechsel zu Grundsicherungsgeld der Wohngeldstelle melden (§ 28 Abs. 4 WoGG); Asylbewerberleistungen melden (§ 9 Abs. 3 AsylbLG). Vom Opus-Prüfer genannt, Wortlaut noch nicht abgerufen (E3, E4) | ◐ | `aend-melden` `aend-folge` |
-| „Bescheid da“ ohne Ergebnis gilt wie bewilligt mit „vielleicht“; Folgeantrag getrennt (merkNeu), bewilligter Stand geht nie verloren (E5); ohne Momentaufnahme nie „nichts geändert“ | ✓ | `aend-melden` `aend-ablage` |
-| Bescheid nur zu einem abgeschickten Antrag; zwei offene Anträge → „unklar“, die App muss fragen (N1) | ✓ | `aend-bescheid` |
+| „Bescheid da“ ohne Ergebnis gilt wie bewilligt mit „vielleicht“; Folgeantrag getrennt, bewilligter Stand geht nie verloren (E5); ohne Momentaufnahme nie „nichts geändert“ | ✓ | `aend-melden` `aend-ablage` |
+| Ein Zustand je Leistung (Liste der Anträge, `src/antragsstand.js`): Frage, Text und Vergleich werden daraus gerechnet; Anzeige widerspricht nie der letzten Antwort (Prüfung 98fb5dba, F2) | ✓ | `stand-durchlauf` `stand-ablage` |
+| Mehrere offene Anträge: erst zuordnen, dann nach dem Ergebnis fragen, danach nicht sofort weiterfragen (N1) | ✓ | `aend-bescheid` |
 | Andere Kinder bei gleicher Zahl: melden (Kindergeld § 68 Abs. 1 EStG) und fragen „Leben noch dieselben Kinder bei dir?“ (N2) | ◐ | `aend-kinder` |
 | Ohne zwei vergleichbare Beträge: „SoLo kann den Unterschied nicht berechnen. Melde die Änderung sofort.“; offener Weg heißt „unklar“ (N3) | ✓ | `aend-unklar` |
 | Ansicht: Karte nur bei einem Ergebnis, Grund alt → neu, je Leistung genau ein Knopf, keine Zusage; nicht berechenbar: nur „Melde die Änderung sofort“; Wegklicken gilt genau für diese Änderung | ✓ | `aend-app` |

@@ -3,9 +3,9 @@
 // Keine eigenen Rechenregeln: vorher und nachher sind zwei ganz normale Checks (Rules.evaluate), Beträge liest Mehrarbeit.betrag aus den Karten, die zwei Wege (Wohngeld/Kinderzuschlag
 // oder Grundsicherungsgeld) kommen aus out.wege. Verglichen wird Schätzung mit Schätzung, nie Schätzung mit dem Betrag aus dem Bescheid (der wird nur gemerkt).
 //
-// Ablage: keine zweite. Die Momentaufnahme liegt als Feld „merk“ am Eintrag von „Meine Anträge“ (lotse.antraege, src/antraege.js), wird dort beim Laden mit sauber() geprüft und geht bei einer
+// Ablage: keine zweite. Die Momentaufnahme liegt je Antrag in der Liste „antr“ (src/antragsstand.js) am Eintrag von „Meine Anträge“ (lotse.antraege, src/antraege.js), wird dort beim Laden mit sauber() geprüft und geht bei einer
 // Weitergabe nie mit (src/weitergabe.js ohneMerk). Datensparsam: nur die Felder, von denen genau diese Leistung abhängt (FELDER), keine Namen, keine Geburtsdaten der Kinder.
-//   merkNeu: dasselbe für einen Folge- oder Erhöhungsantrag, solange der alte Bescheid gilt (mitBescheid() tauscht erst mit dem neuen Bescheid)
+//   Welcher von mehreren Anträgen verglichen wird, entscheidet src/antragsstand.js (letzter bewilligter, sonst laufender); hier kommt je Leistung genau ein Stand an.
 //   merk = { v: 1, tag, stand, ort (Prüfzahl der Anschrift, kein Klartext), f: { Check-Angaben }, erg: { z, lo, hi }, m: [Leistungen, die damals in Frage kamen], betrag, von, bis (aus dem Bescheid) }
 //
 // Vorsicht: Alles heißt „möglich“/„könnte“, nie „lohnt sich sicher“. Unterschiede unter MIN_EUR in der Mitte der Schätzung zählen nicht (die Karten runden auf 10 €: zwei Rundungen
@@ -136,46 +136,10 @@ var Aenderung = (function () {
   function standAus(e, m) {
     var s = e.s, ms = m.stand, entschieden = ms === 'bewilligt' || ms === 'abgelehnt';
     if (s === 'wid') return ms === 'abgelehnt' ? { stand: 'abgeschickt' } : { stand: 'bewilligt', unsicher: ms !== 'bewilligt' }; // Widerspruch: Verfahren läuft, bewilligt bleibt bewilligt
-    if (e.neuFragen && ms === 'abgelehnt' && s === 'bescheid') return { stand: 'bewilligt', unsicher: true }; // neuer Bescheid nach Widerspruch, Ergebnis noch nicht genannt: nie „läuft nichts“ (Prüfung 10774294, E1)
     if (entschieden) return { stand: ms };
     if (s === 'bescheid') return { stand: 'bewilligt', unsicher: true };
     return { stand: s === 'ab' || ms === 'abgeschickt' ? 'abgeschickt' : 'vorbereitet' };
   }
-  // Eintrag von „Meine Anträge“ mit Momentaufnahme. Der Stand dort geht nie zurück (z. B. von „Widerspruch“ auf „abgeschickt“), vorhandene Daten bleiben.
-  // Läuft schon ein Antrag oder eine Bewilligung, kommt ein weiterer Antrag nach merkNeu; der bewilligte Stand geht nie verloren (E5).
-  function eintrag(alt, merk) {
-    var e = Object.assign({ s: 'vor', ab: null, bescheid: null, wid: null }, alt || {}), folge = ['vor', 'ab', 'bescheid', 'wid'];
-    if (!merk) return e;
-    var offen = merk.stand === 'vorbereitet' || merk.stand === 'abgeschickt';
-    if (offen && (e.merk ? standAus(e, e.merk).stand !== 'vorbereitet' : folge.indexOf(e.s) >= 2)) {
-      if (!(e.merkNeu && e.merkNeu.stand === 'abgeschickt' && merk.stand === 'vorbereitet')) e.merkNeu = merk;
-      return e;
-    }
-    // Neuer Antrag abgelehnt: Die alte Bewilligung gilt weiter, solange sie nicht abgelaufen ist
-    var fertig = function () { if (e.merkNeu && e.merkNeu.tag === merk.tag) delete e.merkNeu; }; // ein anderer, noch offener Folgeantrag bleibt
-    if (merk.stand === 'abgelehnt' && e.merk && e.merk.stand === 'bewilligt' && !(e.merk.bis && e.merk.bis < merk.tag)) { fertig(); return e; } // „Bescheid da“ ohne Ergebnis schützt nicht
-    var s = { vorbereitet: 'vor', abgeschickt: 'ab' }[merk.stand] || 'bescheid';
-    if (folge.indexOf(s) > folge.indexOf(e.s)) e.s = s;
-    if (merk.stand === 'abgeschickt' && !e.ab) e.ab = merk.tag;
-    if (!offen) fertig();
-    e.merk = merk; return e;
-  }
-  // Bescheid zum Eintrag → neuer Eintrag oder 'unklar' (N1: nie raten, zu welchem Antrag er gehört). zu: 'alt' | 'neu' = Antwort des Menschen.
-  // Nur vorbereitete Folgeanträge können keinen Bescheid haben: Er gehört dann zu merk, merkNeu bleibt. Folgeantrag abgeschickt und merk entschieden → zum Folgeantrag. Beide offen → unklar.
-  function mitBescheid(e, leistung, d, zu) {
-    var n = e.merkNeu, m = e.merk, aus = Object.assign({}, e), neuDa = !!n && n.stand === 'abgeschickt';
-    if (neuDa && !zu) { if (!e.neuFragen && m && (m.stand === 'bewilligt' || m.stand === 'abgelehnt')) zu = 'neu'; else return 'unklar'; }
-    if (!neuDa) zu = 'alt'; if (!(e.neuFragen && zu === 'neu' && (d || {}).stand === 'abgelehnt')) delete aus.neuFragen; // Folgeantrag abgelehnt: Das Ergebnis des Widerspruchs ist weiter offen
-    var b = zu === 'neu' ? bescheid(n, leistung, d) : m ? bescheid(m, leistung, d) : null; if (!b) return aus;
-    if (zu === 'neu' && e.neuFragen && b.stand === 'abgelehnt') { delete aus.merkNeu; return aus; }
-    if (zu === 'neu' && (!m || m.stand === 'bewilligt' || m.stand === 'abgelehnt')) return eintrag(aus, b);
-    if (zu === 'neu') { if (b.stand === 'abgelehnt') delete aus.merkNeu; else { aus.merk = b; aus.merkNeu = m; } } // der ältere Antrag ist noch offen und bleibt gemerkt
-    else if (b.stand === 'abgelehnt' && m.stand === 'bewilligt') return aus; // eine Ablehnung hebt die Bewilligung nicht auf
-    else aus.merk = b;
-    if ((aus.s === 'vor' || aus.s === 'ab') && aus.merk === b) aus.s = 'bescheid';
-    return aus;
-  }
-
   // ---------- 2. Vergleichen ----------
   // Richtung zwischen zwei Lagen einer Leistung: neu | mehr | weniger | unklar | gleich, dazu wegfall (gar nicht mehr) und weg (der andere Weg passt jetzt besser)
   function richtung(v, n) {
@@ -251,8 +215,8 @@ var Aenderung = (function () {
 
   // gemerkt: Daten von „Meine Anträge“ ({ v: 1, a: { Leistung: Eintrag } }) oder nur { Leistung: Eintrag }. opt (alles freiwillig):
   //   kinder: Geburtsdaten der Kinder aus der Akte (nur zum Rechnen, nie gespeichert); anschrift: { str, nr, plz, ort } von heute; umgezogen: true | false, Antwort auf „Bist du umgezogen?“; dieselbenKinder: true | false, Antwort auf „Leben noch dieselben Kinder bei dir?“
-  // Ergebnis: { eintraege: [{ leistung, art, wegfall, weg, statt, vorher, nachher, aenderungen, zeit, hinweise, folge, beantragt, folgeantrag, unsicher }], ohneMerk: [Leistung], nichts: true|false }
-  //   Eine Leistung kann zweimal vorkommen: laufende Bewilligung und Folgeantrag (folgeantrag: true). ohneMerk: nicht vergleichbar, dann ist nichts nie true.
+  // Ergebnis: { eintraege: [{ leistung, art, wegfall, weg, statt, vorher, nachher, aenderungen, zeit, hinweise, folge, beantragt, unsicher }], ohneMerk: [Leistung], nichts: true|false }
+  //   ohneMerk: nicht vergleichbar, dann ist nichts nie true.
   //   art: neu (neu möglich) | mehr (könnte höher sein) | weniger (könnte sinken oder wegfallen) | unklar (welcher Weg passt, ist offen) | gleich
   function vergleiche(gemerkt, angabenJetzt, tag, opt) {
     var leerErg = { eintraege: [], ohneMerk: [], nichts: false };
@@ -261,12 +225,9 @@ var Aenderung = (function () {
     Object.keys(a).forEach(function (id) {
       var e = a[id]; if (!istObj(e) || !/^[a-zA-Z0-9]{1,24}$/.test(id)) return;
       da[id] = true;
-      [e.merk, e.merkNeu].forEach(function (roh, i) {
-        var m = sauber(roh, id); if (i && !m) return;
-        if (!m || m.tag > tag) { if (ohne.indexOf(id) < 0) ohne.push(id); return; } // auch bei zurückgestellter Uhr: nicht vergleichbar
-        if (!letzte || m.tag > letzte.tag) { letzte = m; letzteId = id; }
-        var x = einzeln(id, i ? standAus({ s: e.s === 'ab' && e.merk && /^(bewilligt|abgelehnt)$/.test(e.merk.stand) ? 'ab' : 'vor' }, m) : standAus(e, m), m, neuRoh, geb, tag, opt || {}); if (i) x.folgeantrag = true; aus.push(x);
-      });
+      var m = sauber(e.merk, id); if (!m || m.tag > tag) { ohne.push(id); return; } // auch bei zurückgestellter Uhr: nicht vergleichbar
+      if (!letzte || m.tag > letzte.tag) { letzte = m; letzteId = id; }
+      aus.push(einzeln(id, standAus(e, m), m, neuRoh, geb, tag, opt || {}));
     });
     // Leistungen ohne Antrag: kamen beim letzten gemerkten Antrag nicht in Frage, jetzt schon. Der Grund ist nur mit den Feldern dieses Antrags bekannt.
     if (letzte) {
@@ -417,7 +378,7 @@ var Aenderung = (function () {
     'aend.t.fragen': 'Frag bei der Stelle nach, ob du die Änderung melden musst.'
   };
 
-  return { merken: merken, bescheid: bescheid, eintrag: eintrag, mitBescheid: mitBescheid, standAus: standAus, sauber: sauber, vergleiche: vergleiche, folge: folge, richtung: richtung, lage: lage, auszug: auszug, altern: altern, wohngeldSchwelle: wohngeldSchwelle, STAND: STAND, FELDER: FELDER, ALLE: ALLE, RECHT: RECHT, TEXTE: TEXTE, MIN_EUR: MIN_EUR };
+  return { merken: merken, bescheid: bescheid, standAus: standAus, sauber: sauber, vergleiche: vergleiche, folge: folge, richtung: richtung, lage: lage, auszug: auszug, altern: altern, wohngeldSchwelle: wohngeldSchwelle, STAND: STAND, FELDER: FELDER, ALLE: ALLE, RECHT: RECHT, TEXTE: TEXTE, MIN_EUR: MIN_EUR };
 })();
 if (typeof globalThis !== 'undefined') globalThis.Aenderung = Aenderung;
 if (typeof module !== 'undefined') module.exports = Aenderung;

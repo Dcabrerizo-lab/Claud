@@ -26,7 +26,7 @@
 //    4 Tage (späteres Datum = sichere Seite).
 var Antraege = (function () {
   'use strict';
-  /* global Aenderung, AenderungApp */
+  /* global Aenderung, AenderungApp, AntragsStand */
   var RE_TAG = /^\d{4}-\d\d-\d\d$/;
   var STATUS = ['vor', 'ab', 'bescheid', 'wid'];
   var POST = 4;
@@ -71,14 +71,9 @@ var Antraege = (function () {
     if (!x || typeof x !== 'object' || STATUS.indexOf(x.s) < 0) return null;
     var e = { s: x.s, ab: tagOderNull(x.ab), bescheid: tagOderNull(x.bescheid), wid: tagOderNull(x.wid) };
     if (x.hatWid === true) e.hatWid = true; // Stand war schon „Widerspruch“, auch ohne Datum ([r9-wsb])
-    var ae = typeof Aenderung !== 'undefined' ? Aenderung : null, m = ae && x.merk ? ae.sauber(x.merk, id) : null; if (m) e.merk = m; // Momentaufnahme zum Vergleichen (src/aenderung.js)
-    var mn = ae && x.merkNeu ? ae.sauber(x.merkNeu, id) : null; if (mn) e.merkNeu = mn; // Folgeantrag, solange der alte Bescheid gilt
-    // Ansicht „Das ändert sich für dich“ (src/aenderung-app.js): merkGez = Stand bei „Erledigt“; vorAntwort = Merker vor der letzten Ja/Nein-Antwort (zum Ändern); neuFragen = neuer Bescheid nach Widerspruch;
-    // damals = noch offen, ob die Angaben beim Abschicken dieselben waren; ohneStand = { ab, erg } waren sie nicht: Der neueste Antrag (neben merk: ein Folgeantrag) läuft ohne früheren Stand, erg = Ergebnis laut Bescheid;
-    // neuAbgelehnt = Tag des Folgeantrags, zu dem die Person ausdrücklich „Nein“ gesagt hat (nie aus dem Fehlen von merkNeu geschlossen, Prüfung 92f12314, F1); wieder = nach „Erledigt“ hat sich noch einmal etwas geändert
-    var mg = ae && x.merkGez ? ae.sauber(x.merkGez, id) : null; if (mg) e.merkGez = mg; ['neuFragen', 'damals', 'wieder'].forEach(function (k) { if (x[k] === true) e[k] = true; });
-    var os = function (y) { return y && typeof y === 'object' ? { ab: tagOderNull(y.ab), erg: y.erg === 'bewilligt' || y.erg === 'abgelehnt' ? y.erg : null } : null; }, o1 = os(x.ohneStand); if (o1) e.ohneStand = o1; if (x.neuAbgelehnt === true || tagOderNull(x.neuAbgelehnt)) e.neuAbgelehnt = x.neuAbgelehnt;
-    if (ae && x.vorAntwort && typeof x.vorAntwort === 'object') { var v = {}; ['merk', 'merkNeu'].forEach(function (k) { var y = x.vorAntwort[k] && ae.sauber(x.vorAntwort[k], id); if (y) v[k] = y; }); ['neuFragen', 'damals'].forEach(function (k) { if (x.vorAntwort[k] === true) v[k] = true; }); var o2 = os(x.vorAntwort.ohneStand); if (o2) v.ohneStand = o2; if (v.merk || v.merkNeu || v.ohneStand) e.vorAntwort = v; }
+    // Anträge zu dieser Leistung mit Stand, Ergebnis und Vergleichsangaben (src/antragsstand.js); merkGez und wieder: Stand bei „Erledigt“ (src/aenderung-app.js)
+    var ae = typeof Aenderung !== 'undefined' ? Aenderung : null, as = typeof AntragsStand !== 'undefined' ? AntragsStand : null, l = as && ae ? as.sauber(x.antr, function (st) { return ae.sauber(st, id); }) : [];
+    if (l.length) e.antr = l; var mg = ae && x.merkGez ? ae.sauber(x.merkGez, id) : null; if (mg) { e.merkGez = mg; if (x.wieder === true) e.wieder = true; }
     return e;
   }
   // Merker der Ansicht „Das ändert sich für dich“ (src/aenderung-app.js): f = „Bekommst du schon etwas?“ beantwortet, w = weggeklickte Änderungen (Prüfzahlen), q = Antworten auf Rückfragen
@@ -89,13 +84,12 @@ var Antraege = (function () {
     ['u', 'k'].forEach(function (k) { var a = x.q && x.q[k]; if (Array.isArray(a) && RE.test(a[0]) && typeof a[1] === 'boolean') q[k] = [a[0], a[1]]; }); if (Object.keys(q).length) o.q = q;
     return Object.keys(o).length ? o : null;
   }
-  // Eintrag nach „Stand ändern“: Datum je Stand, Momentaufnahmen bleiben. Neu „abgeschickt“ gesetzt: Ein vorbereiteter Folgeantrag (merkNeu) ist damit auch abgeschickt
+  // Eintrag nach „Stand ändern“: Datum je Stand; die Liste der Anträge bleibt.
   function ausFormular(alt, wahl, v) {
     var e = { s: wahl, ab: alt.ab || null, bescheid: alt.bescheid || null, wid: alt.wid || null };
     if (wahl === 'wid' || (wahl === 'bescheid' && (alt.s === 'wid' || alt.hatWid))) e.hatWid = true;
     if (wahl !== 'vor') e[wahl] = v || null;
-    if (alt.merk) e.merk = alt.merk; ['merkGez', 'vorAntwort', 'neuFragen', 'damals', 'ohneStand', 'wieder', 'neuAbgelehnt'].forEach(function (k) { if (alt[k]) e[k] = alt[k]; });
-    if (alt.merkNeu) e.merkNeu = wahl === 'ab' && alt.s !== 'ab' && alt.merkNeu.stand === 'vorbereitet' ? Object.assign({}, alt.merkNeu, { stand: 'abgeschickt' }) : alt.merkNeu;
+    ['antr', 'merkGez', 'wieder'].forEach(function (k) { if (alt[k]) e[k] = alt[k]; });
     return e;
   }
   function normiere(json) {
@@ -222,7 +216,7 @@ var Antraege = (function () {
     var basis = e.s === 'ab' ? e.ab : e.s === 'wid' ? e.wid : e.s === 'bescheid' ? e.bescheid : null;
     var st = el('p', 'ant-stand');
     if (e.s === 'vor') st.textContent = t('ant.st.vor');
-    else if (e.s === 'bescheid' && !basis && e.merk && e.merk.stand === 'bewilligt') st.textContent = t('ant.s.bescheid'); // läuft schon: nicht nach dem Datum für eine Widerspruchsfrist fragen
+    else if (e.s === 'bescheid' && !basis && (e.antr || []).some(function (a) { return a.dieser && a.ergebnis === 'bewilligt'; })) st.textContent = t('ant.s.bescheid'); // läuft schon: nicht nach dem Datum für eine Widerspruchsfrist fragen
     else st.textContent = basis ? t('ant.st.' + e.s, { datum: datumText(basis) }) : t('ant.st.' + e.s + '.ohne');
     art.appendChild(st);
     if ((e.s === 'ab' || e.s === 'wid') && basis && diff(basis, h) > 0) art.appendChild(el('p', 'small muted ant-warten', t('ant.st.warten', { n: diff(basis, h) })));

@@ -513,7 +513,7 @@ function render(opts = {}) {
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
     parts.ausfuellhilfe += read('antragsweg-lader.js');
-    parts.antraege += read('gleich.js') + read('aenderung.js') + read('aenderung-app.js'); // „Das ändert sich für dich“ (nur SoLo Start; src/mehrarbeit.js steht im selben Skript dahinter)
+    parts.antraege += read('gleich.js') + read('aenderung.js') + read('antragsstand.js') + read('aenderung-app.js'); // „Das ändert sich für dich“ (nur SoLo Start; src/mehrarbeit.js steht im selben Skript dahinter)
   }
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
   if (vari.umfang.id === 'voll' && (vari.umfang.sprachenAus || []).length) parts.app = parts.app.replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus));

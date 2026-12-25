@@ -7295,12 +7295,12 @@
   {
    "id": "ae-bescheid",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Bescheid gehört zum richtigen Antrag: nie zu einem nur vorbereiteten Folgeantrag, bei zwei offenen Anträgen „unklar“ statt raten; nur eine echte Bewilligung ist vor einer Ablehnung geschützt",
+   "pruefung": "Bescheid gehört zum richtigen Antrag: bei mehreren offenen Anträgen erst zuordnen, Widerspruch und seine Antwort bleiben beim selben Antrag, Enddatum am bewilligten Antrag",
    "herkunft": "Opus-Nachprüfung 25.12.2026 (6485c98b, N1–N3)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-aenderung.js#aend-bescheid"
+    "test/test-antragsstand.js#aend-bescheid"
    ],
    "fassungen": [
     "start"
@@ -7510,6 +7510,26 @@
    "risiko": "hoch",
    "test": [
     "test/test-aenderung-zustaende.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-stand",
+   "bereich": "Bedienung",
+   "pruefung": "Zustand der Anträge je Leistung: jede Folge von Schritten bis Tiefe 7 gegen ein eigenes Modell – Anzeige widerspricht nie der letzten Antwort, nie abgelehnt oder bewilligt ohne Antwort, Vergleich immer mit dem letzten bewilligten, sonst laufenden Antrag; Speichern und Laden, fremde Daten",
+   "herkunft": "Opus-Prüfung 25.12.2026 (98fb5dba, F2)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-durchlauf",
+    "test/test-antragsstand.js#stand-ablage"
    ],
    "fassungen": [
     "start"

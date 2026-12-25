@@ -12,13 +12,16 @@ globalThis.FristenOrdner = require('../src/fristen.js');
 const A = require('../src/aenderung.js');
 const Ant = require('../src/antraege.js');
 const W = require('../src/weitergabe.js');
+require('../src/antragsstand.js');
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : JSON.stringify(x).slice(0, 700)); } };
 const T0 = '2026-08-10', T1 = '2026-11-20';
 // Alleinerziehend, Kind 8, Lohn; Mietenstufe VI, damit die Miete unter dem Höchstbetrag liegt und Änderungen wirken
 const B = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, kidsAlter: true, young: 0, art1: 'lohn', brutto: 2000, netto: 1500, miete: 480, vermoegen: 1000, mietstufe: 6, bundesland: 'BY', unterhalt: 300, gebJahr: 1990, bezug: {} };
 const mit = (o) => Object.assign({}, B, o);
-const gem = (ids, inp, tag, stand) => { const a = {}; [].concat(ids).forEach((id) => { a[id] = A.eintrag(null, A.merken(inp || B, id, tag || T0, stand || 'bewilligt')); }); return { v: 1, a }; };
+// Eintrag, wie ihn src/antragsstand.js (fuerVergleich) an den Vergleich gibt
+const ein = (m) => ({ s: { vorbereitet: 'vor', abgeschickt: 'ab' }[m.stand] || 'bescheid', ab: null, bescheid: null, wid: null, merk: m });
+const gem = (ids, inp, tag, stand) => { const a = {}; [].concat(ids).forEach((id) => { a[id] = ein(A.merken(inp || B, id, tag || T0, stand || 'bewilligt')); }); return { v: 1, a }; };
 const v = (ids, neu, o) => { o = o || {}; const g = gem(ids, o.alt, o.von, o.stand), r = A.vergleiche(g, neu, o.tag || T1, o.opt); r.je = {}; r.eintraege.forEach((e) => { r.je[e.leistung] = e; }); return r; };
 const keys = (e) => e.aenderungen.map((x) => x.key.replace('aend.f.', '')), zeit = (e) => e.zeit.map((x) => x.key.replace('aend.zeit.', '')), tun = (e) => e.folge.map((x) => x.tun);
 const kurz = (r) => r.eintraege.map((e) => [e.leistung, e.art, keys(e), zeit(e), tun(e), e.vorher && [e.vorher.z, e.vorher.lo, e.vorher.hi], [e.nachher.z, e.nachher.lo, e.nachher.hi]]);
@@ -214,7 +217,7 @@ const mv = (e) => e.folge.filter((x) => /^(melden|fragen)$/.test(x.tun)).map((x)
   const w = (o, opt) => v('wohngeld', mit(o), { alt, opt }).je.wohngeld;
   ck('[aend-melden] E3 andere Miete, gleiche Postleitzahl: „Bist du umgezogen?“', w({ plz: '90542', miete: 500 }).hinweise.includes('aend.h.umgezogen'));
   ck('[aend-melden] E3 Antwort Ja → neuer Antrag; Nein → keine Frage, kein Umzug', tun(w({ plz: '90542', miete: 500 }, { umgezogen: true })).join() === 'melden,antrag' && !w({ plz: '90542', miete: 500 }, { umgezogen: false }).hinweise.some((h) => /umg?ez|umzug/.test(h)) && !tun(w({ plz: '91054' }, { umgezogen: false })).includes('antrag'));
-  const an = (str, nr) => ({ str, nr, plz: '90542', ort: 'Eckental' }), m = A.merken({ angaben: alt, anschrift: an('Hauptstraße', '1') }, 'wohngeld', T0, 'bewilligt'), g = { wohngeld: A.eintrag(null, m) }, x = (a) => A.vergleiche(g, mit({ plz: '90542', miete: 500 }), T1, { anschrift: a }).eintraege.find((e) => e.leistung === 'wohngeld');
+  const an = (str, nr) => ({ str, nr, plz: '90542', ort: 'Eckental' }), m = A.merken({ angaben: alt, anschrift: an('Hauptstraße', '1') }, 'wohngeld', T0, 'bewilligt'), g = { wohngeld: ein(m) }, x = (a) => A.vergleiche(g, mit({ plz: '90542', miete: 500 }), T1, { anschrift: a }).eintraege.find((e) => e.leistung === 'wohngeld');
   ck('[aend-melden] E3 Umzug im selben Ort über die Anschrift erkannt, andere Schreibweise nicht', tun(x(an('Bergweg', '3'))).join() === 'melden,antrag' && !x(an('Hauptstr.', '1')).hinweise.some((h) => /umzug|umgezogen/.test(h)));
   ck('[aend-auszug] Anschrift nur als Prüfzahl', /^[0-9a-f]{8}$/.test(m.ort) && !/Haupt/i.test(JSON.stringify(m)));
 }
@@ -225,37 +228,8 @@ const mv = (e) => e.folge.filter((x) => /^(melden|fragen)$/.test(x.tun)).map((x)
 { // E5 Stand und Folgeantrag
   const auf = (s, stand) => { const x = A.standAus({ s }, { stand }); return x.stand + (x.unsicher ? '?' : ''); };
   ck('[aend-melden] E5 der weitere Stand gilt; „Bescheid da“ nie als vorbereitet', auf('bescheid', 'vorbereitet') === 'bewilligt?' && auf('bescheid', 'abgeschickt') === 'bewilligt?' && auf('ab', 'vorbereitet') === 'abgeschickt' && auf('ab', 'bewilligt') === 'bewilligt' && auf('vor', 'abgeschickt') === 'abgeschickt' && auf('wid', 'bewilligt') === 'bewilligt' && auf('wid', 'abgelehnt') === 'abgeschickt' && auf('wid', 'vorbereitet') === 'bewilligt?' && auf('bescheid', 'abgelehnt') === 'abgelehnt' && auf('vor', 'vorbereitet') === 'vorbereitet');
-  const hoch = mit({ brutto: 2900, netto: 2000 }), bew = A.eintrag(null, A.merken(B, 'wohngeld', T0, 'bewilligt')), ui = gem('wohngeld', B, T0, 'vorbereitet'); ui.a.wohngeld.s = 'bescheid';
+  const hoch = mit({ brutto: 2900, netto: 2000 }), ui = gem('wohngeld', B, T0, 'vorbereitet'); ui.a.wohngeld.s = 'bescheid';
   ck('[aend-melden] E5 „Bescheid da“ ohne Ergebnis: melden mit „vielleicht“', mv(A.vergleiche(ui, hoch, T1).eintraege[0]) === '?melden');
-  const zwei = A.eintrag(bew, A.merken(mit({ miete: 500 }), 'wohngeld', '2026-10-01', 'vorbereitet'));
-  ck('[aend-ablage] E5 Folgeantrag getrennt, Bewilligung bleibt', zwei.merk.stand === 'bewilligt' && zwei.merk.f.miete === 480 && zwei.merkNeu.f.miete === 500);
-  const r = A.vergleiche({ wohngeld: zwei }, hoch, T1).eintraege.filter((x) => x.leistung === 'wohngeld');
-  ck('[aend-melden] E5 beide verglichen: laufende Bewilligung melden, Folgeantrag anpassen', r.length === 2 && mv(r.find((x) => !x.folgeantrag)) === '!melden' && tun(r.find((x) => x.folgeantrag)).join() === 'anpassen', r.map((x) => [x.folgeantrag, tun(x)]));
-  const weg = A.eintrag(bew, A.merken(mit({ miete: 500 }), 'wohngeld', '2026-10-01', 'abgeschickt')), da = A.mitBescheid(weg, 'wohngeld', { stand: 'bewilligt', betrag: 150, von: '2026-11-01', bis: '2027-10-31' });
-  ck('[aend-ablage] E5 neuer Bescheid tauscht', da.merk.f.miete === 500 && da.merk.betrag === 150 && !('merkNeu' in da) && zwei.merk.f.miete === 480);
-  const nein = A.mitBescheid(weg, 'wohngeld', { stand: 'abgelehnt' });
-  ck('[aend-ablage] E5 Erhöhung abgelehnt: alte Bewilligung gilt weiter', nein.merk.stand === 'bewilligt' && nein.merk.f.miete === 480 && !('merkNeu' in nein));
-  const ab = A.eintrag(zwei, A.merken(mit({ miete: 510 }), 'wohngeld', '2026-10-05', 'abgeschickt')), spaet = A.eintrag(ab, A.merken(mit({ miete: 520 }), 'wohngeld', '2026-10-06', 'vorbereitet'));
-  ck('[aend-ablage] E5 abgeschickter Folgeantrag wird nicht von einem vorbereiteten überschrieben', spaet.merkNeu.f.miete === 510 && spaet.merk.f.miete === 480);
-  ck('[aend-ablage] merkNeu übersteht Speichern und Laden', JSON.stringify(Ant.normiere({ v: 1, a: { wohngeld: zwei } }).a.wohngeld.merkNeu) === JSON.stringify(zwei.merkNeu));
-  const raus = W.vorgangBauen({ 'lotse.antraege': JSON.stringify({ v: 1, a: { wohngeld: zwei } }) }, {}, {}), rein = W.pruefen({ s: 1, typ: 'vorgang', name: 'x', datum: null, daten: { 'lotse.antraege': JSON.stringify({ v: 1, a: { wohngeld: zwei } }) } });
-  ck('[aend-weitergabe] merk und merkNeu gehen nicht mit und werden beim Empfang entfernt', !/merk/.test(JSON.stringify(raus)) && !!rein && !/merk/.test(JSON.stringify(rein)) && JSON.parse(rein.daten['lotse.antraege']).a.wohngeld.s === 'bescheid');
-}
-{ // N1 Bescheid zum richtigen Antrag
-  const m = (miete, tag, st) => A.merken(mit({ miete }), 'wohngeld', tag, st), bew = { stand: 'bewilligt', betrag: 90 }, nein = { stand: 'abgelehnt' };
-  const offen = A.eintrag(null, m(480, T0, 'abgeschickt')), offenVor = A.eintrag(offen, m(500, '2026-10-01', 'vorbereitet')), beide = A.eintrag(offen, m(500, '2026-10-01', 'abgeschickt')), da = A.eintrag(A.eintrag(null, m(480, T0, 'bewilligt')), m(500, '2026-10-01', 'vorbereitet'));
-  const lies = (e) => (typeof e === 'string' ? e : [e.s, e.merk && e.merk.stand + e.merk.f.miete, e.merkNeu && e.merkNeu.stand + e.merkNeu.f.miete].join('|')), b = (e, d, zu) => lies(A.mitBescheid(e, 'wohngeld', d, zu));
-  ck('[aend-bescheid] N1 Folgeantrag nur vorbereitet: Bescheid gehört zum abgeschickten Antrag', b(offenVor, bew) === 'bescheid|bewilligt480|vorbereitet500' && b(offenVor, nein) === 'bescheid|abgelehnt480|vorbereitet500', [b(offenVor, bew), b(offenVor, nein)]);
-  ck('[aend-bescheid] N1 Daten zum laufenden Bescheid nachgetragen: Folgeantrag bleibt', b(da, bew) === 'bescheid|bewilligt480|vorbereitet500' && A.mitBescheid(da, 'wohngeld', bew).merk.betrag === 90);
-  ck('[aend-bescheid] N1 beide offen: „unklar“, nie raten; mit Antwort richtig', b(beide, bew) === 'unklar' && b(beide, nein) === 'unklar' && b(beide, bew, 'alt') === 'bescheid|bewilligt480|abgeschickt500' && b(beide, bew, 'neu') === 'bescheid|bewilligt500|abgeschickt480' && b(beide, nein, 'neu') === 'ab|abgeschickt480|', [b(beide, bew, 'alt'), b(beide, bew, 'neu'), b(beide, nein, 'neu')]);
-  const hoch = mit({ brutto: 2900, netto: 2000 }), danach = A.vergleiche({ wohngeld: A.mitBescheid(offenVor, 'wohngeld', bew) }, hoch, T1).eintraege.find((x) => x.leistung === 'wohngeld' && !x.folgeantrag);
-  ck('[aend-bescheid] N1 danach wird gegen den bewilligten Stand verglichen und gemeldet', danach.stand === 'bewilligt' && mv(danach) === '!melden');
-  const un = Object.assign({}, offen, { s: 'bescheid' });
-  ck('[aend-bescheid] „Bescheid da“, dann abgelehnt: abgelehnt gilt, nur echte Bewilligung ist geschützt', b(un, nein) === 'bescheid|abgelehnt480|' && lies(A.eintrag(un, m(480, T0, 'abgelehnt'))) === 'bescheid|abgelehnt480|' && b(A.eintrag(null, m(480, T0, 'bewilligt')), nein) === 'bescheid|bewilligt480|');
-  const f = Ant.ausFormular(da, 'ab', '2026-10-05'), nurS = A.vergleiche({ wohngeld: Object.assign({}, da, { s: 'ab' }) }, hoch, T1).eintraege.find((x) => x.folgeantrag);
-  ck('[aend-bescheid] Eintrag „abgeschickt“ neben entschiedenem Stand: Folgeantrag gilt als abgeschickt', nurS.stand === 'abgeschickt' && mv(nurS) === '!melden');
-  ck('[aend-bescheid] neuer Bescheid direkt gemerkt: anderer Folgeantrag bleibt', lies(A.eintrag(da, m(490, '2026-09-01', 'bewilligt'))) === 'bescheid|bewilligt490|vorbereitet500');
-  ck('[aend-bescheid] Formular „abgeschickt“: vorbereiteter Folgeantrag zieht mit, danach nimmt er den Bescheid', lies(f) === 'ab|bewilligt480|abgeschickt500' && b(f, bew) === 'bescheid|bewilligt500|' && da.merkNeu.stand === 'vorbereitet' && lies(Ant.ausFormular(offenVor, 'ab', '2026-08-11')) === 'ab|abgeschickt480|vorbereitet500', lies(f));
 }
 { // N2 andere Kinder sind kein Älterwerden
   const U3 = mit({ kidsU6: 1 }), k = (id, neu, opt, o) => v(id, neu, Object.assign({ opt }, o)), frage = (e) => e.hinweise.includes('aend.h.dieselbenKinder');
@@ -298,14 +272,14 @@ const mv = (e) => e.folge.filter((x) => /^(melden|fragen)$/.test(x.tun)).map((x)
   const alt = { v: 1, a: { wohngeld: { s: 'ab', ab: '2026-08-10', bescheid: null, wid: null }, kiz: { s: 'vor' } } }, r = A.vergleiche(alt, mit({ miete: 620 }), T1);
   ck('[aend-ablage] alte Einträge ohne Momentaufnahme: genannt, nie „nichts geändert“', !r.nichts && !r.eintraege.length && r.ohneMerk.join() === 'wohngeld,kiz', r);
   ck('[aend-ablage] „Meine Anträge“ lädt alte Einträge unverändert', JSON.stringify(Ant.normiere(JSON.stringify(alt)).a.wohngeld) === JSON.stringify(alt.a.wohngeld));
-  const e = A.eintrag(alt.a.wohngeld, A.merken(B, 'wohngeld', T0, 'abgeschickt')), d = { v: 1, a: { wohngeld: e } }, zu = Ant.normiere(JSON.stringify(d));
-  ck('[aend-ablage] Momentaufnahme übersteht Speichern und Laden, Vergleich danach gleich', JSON.stringify(zu.a.wohngeld.merk) === JSON.stringify(e.merk) && JSON.stringify(A.vergleiche(zu, mit({ miete: 620 }), T1)) === JSON.stringify(A.vergleiche(d, mit({ miete: 620 }), T1)));
-  ck('[aend-ablage] Stand geht nie zurück, Daten bleiben', (() => { const w = A.eintrag({ s: 'wid', ab: '2026-01-01', bescheid: '2026-02-01', wid: '2026-02-10' }, A.merken(B, 'wohngeld', T0, 'abgeschickt')); return w.s === 'wid' && w.ab === '2026-01-01' && w.wid === '2026-02-10'; })());
-  const boese = Ant.normiere({ v: 1, a: { wohngeld: { s: 'ab', merk: { v: 1, tag: T0, stand: 'bewilligt', f: { miete: '<img>', boese: 1, kids: 1, einkommen: [{ art: 'lohn', b: 100, name: 'Maria' }] }, erg: { z: '<b>', lo: -5 }, m: ['<b>', '~kiz'], betrag: 1e9, von: '2026-09-01', bis: '2026-08-01' } }, kiz: { s: 'ab', merk: { v: 2 } } } }).a;
-  ck('[aend-ablage] fremde Daten: nur bekannte Felder und Werte', JSON.stringify(boese.wohngeld.merk) === JSON.stringify({ v: 1, tag: T0, stand: 'bewilligt', f: { kids: 1, einkommen: [{ art: 'lohn', b: 100 }] }, erg: null, m: ['~kiz'], von: '2026-09-01' }) && !('merk' in boese.kiz), boese);
+  const antrag = (stand) => ({ ab: '2026-08-10', stand, basis: null, ergebnis: 'offen', bis: null, betrag: null, widerspruch: false, dieser: false }), d = { v: 1, a: { wohngeld: Object.assign({}, alt.a.wohngeld, { antr: [antrag(A.merken(B, 'wohngeld', T0, 'abgeschickt'))] }) } }, zu = Ant.normiere(JSON.stringify(d));
+  ck('[aend-ablage] Anträge mit Momentaufnahme überstehen Speichern und Laden', JSON.stringify(zu.a.wohngeld.antr) === JSON.stringify(d.a.wohngeld.antr), zu.a.wohngeld);
+  const boese = Ant.normiere({ v: 1, a: { wohngeld: { s: 'ab', antr: [Object.assign(antrag({ v: 1, tag: T0, stand: 'bewilligt', f: { miete: '<img>', boese: 1, kids: 1, einkommen: [{ art: 'lohn', b: 100, name: 'Maria' }] }, erg: { z: '<b>', lo: -5 }, m: ['<b>', '~kiz'], betrag: 1e9 }), { bis: '<b>', betrag: 1e9, fremd: 1, ab: 'x' }), { ergebnis: '<b>' }, null] }, kiz: { s: 'ab', antr: 'x' } } }).a;
+  ck('[aend-ablage] fremde Daten: nur bekannte Felder und Werte', JSON.stringify(boese.wohngeld.antr) === JSON.stringify([Object.assign(antrag({ v: 1, tag: T0, stand: 'abgeschickt', f: { kids: 1, einkommen: [{ art: 'lohn', b: 100 }] }, erg: null, m: ['~kiz'] }), { ab: null })]) && !('antr' in boese.kiz), boese);
   ck('[aend-ablage] unbrauchbare Eingaben: leeres Ergebnis, aber nie „nichts geändert“', [A.vergleiche(null, B, T1), A.vergleiche(alt, null, T1), A.vergleiche(alt, B, 'x')].every((x) => !x.nichts && !x.eintraege.length));
   const daten = { 'lotse.antraege': JSON.stringify(d) }, raus = W.vorgangBauen(daten, {}, { name: 'x' });
-  ck('[aend-weitergabe] Momentaufnahme (Miete, Einkommen) geht nie mit, der Antrag schon', !!raus && !/merk|480/.test(raus.daten['lotse.antraege']) && JSON.parse(raus.daten['lotse.antraege']).a.wohngeld.s === 'ab' && /merk/.test(daten['lotse.antraege']), raus);
+  ck('[aend-weitergabe] Momentaufnahme (Miete, Einkommen) geht nie mit, der Antrag schon', !!raus && !/antr"|stand|480/.test(raus.daten['lotse.antraege']) && JSON.parse(raus.daten['lotse.antraege']).a.wohngeld.s === 'ab' && /480/.test(daten['lotse.antraege']), raus);
+  const rein = W.pruefen({ s: 1, typ: 'vorgang', name: 'x', datum: null, daten: { 'lotse.antraege': JSON.stringify(d) } }); ck('[aend-weitergabe] beim Empfang nie übernommen', !rein || !/480/.test(JSON.stringify(rein)), rein);
 }
 
 console.log(fails ? fails + ' von ' + n + ' Prüfungen fehlgeschlagen' : '[aenderung] bestanden: ' + n + ' Prüfungen');
