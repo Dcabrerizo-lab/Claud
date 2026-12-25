@@ -110,8 +110,10 @@ geschwisterArt: feld('geschwisterArt', 'wahl', function (k) { return 'Wie ist ' 
   function kinderSetz(k, v) {
     var a = k.a, da = kinderVon(a), vorher = da.length, neu = (v || []).filter(function (o) { return txt(o.vor) || txt(o.nach) || txt(o.geb); }), n = 0;
     while (da.length > neu.length) { for (n = 0; n < neu.length && JSON.stringify(alsZeile(da[n])) === JSON.stringify(alsZeile(neu[n])); n++); a.personen.splice(a.personen.indexOf(da[n]), 1); da.splice(n, 1); }
+    // Anderer Vorname und anderes Geburtsdatum in derselben Zeile: ein anderes Kind, es erbt nichts (Prüferfund 25.12.2026)
+    var anders = false; neu.forEach(function (o, i) { var p = da[i]; if (!p || !txt(p.vor) || !txt(o.vor) || !txt(p.geb) || !txt(o.geb) || txt(p.vor).toLowerCase() === txt(o.vor).toLowerCase() || A().datum(p.geb) === A().datum(o.geb)) return; anders = true; a.personen[a.personen.indexOf(p)] = da[i] = { rolle: 'kind', jn: {} }; });
     neu.forEach(function (o, i) { var p = da[i]; if (!p) { p = { rolle: 'kind', jn: {} }; a.personen.push(p); } ['vor', 'nach', 'geb'].forEach(function (f) { if (o[f] !== undefined) p[f] = o[f]; }); });
-    A().kennungen(a); if (vorher !== neu.length) A().haushaltGeaendert(a);
+    A().kennungen(a); if (vorher !== neu.length || anders) A().haushaltGeaendert(a);
   }
 
   // Reihenfolge = Reihenfolge auf dem Bildschirm, vor den Seiten der einzelnen Anträge

@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-25",
- "testdateien": 431,
+ "testdateien": 416,
  "ausgeliefert": [
   "start"
  ],
@@ -12,15 +12,15 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 532,
-    "getestet": 532,
+    "gesamt": 520,
+    "getestet": 520,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 2
    },
    "ablaeufe": {
-    "gesamt": 27,
-    "abgedeckt": 27,
+    "gesamt": 31,
+    "abgedeckt": 31,
     "prozent": 100
    },
    "bereiche": {
@@ -30,8 +30,8 @@
      "prozent": 100
     },
     "Leistungs-Check": {
-     "gesamt": 120,
-     "getestet": 120,
+     "gesamt": 119,
+     "getestet": 119,
      "prozent": 100
     },
     "Brief prüfen": {
@@ -45,8 +45,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
+     "gesamt": 40,
+     "getestet": 40,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -60,23 +60,13 @@
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
-     "gesamt": 34,
-     "getestet": 34,
-     "prozent": 100
-    },
-    "Allgemein (src/arbeitsplatz.js)": {
-     "gesamt": 3,
-     "getestet": 3,
+     "gesamt": 33,
+     "getestet": 33,
      "prozent": 100
     },
     "Beratung und Weitergabe": {
      "gesamt": 28,
      "getestet": 28,
-     "prozent": 100
-    },
-    "Allgemein (src/stat-beratung.js)": {
-     "gesamt": 6,
-     "getestet": 6,
      "prozent": 100
     },
     "Suche": {
@@ -89,10 +79,10 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "dist/sozialleistungslotse.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
    "funktionen": {
-    "gesamt": 567,
-    "getestet": 558,
+    "gesamt": 559,
+    "getestet": 550,
     "prozent": 98.4,
     "ausgeblendet": 0,
     "ausnahmen": 2
@@ -124,8 +114,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
+     "gesamt": 40,
+     "getestet": 40,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -149,18 +139,13 @@
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
-     "gesamt": 34,
-     "getestet": 34,
+     "gesamt": 33,
+     "getestet": 33,
      "prozent": 100
     },
     "Beratung und Weitergabe": {
      "gesamt": 28,
      "getestet": 28,
-     "prozent": 100
-    },
-    "Allgemein (src/stat-beratung.js)": {
-     "gesamt": 6,
-     "getestet": 6,
      "prozent": 100
     },
     "Suche": {
@@ -173,10 +158,10 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "dist/solo-pflege.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
    "funktionen": {
-    "gesamt": 496,
-    "getestet": 495,
+    "gesamt": 494,
+    "getestet": 493,
     "prozent": 99.8,
     "ausgeblendet": 34,
     "ausnahmen": 2
@@ -208,8 +193,8 @@
      "prozent": 100
     },
     "Einstellungen": {
-     "gesamt": 41,
-     "getestet": 41,
+     "gesamt": 40,
+     "getestet": 40,
      "prozent": 100
     },
     "Mein Ordner": {
@@ -223,9 +208,9 @@
      "prozent": 100
     },
     "Allgemein (src/app.js)": {
-     "gesamt": 37,
-     "getestet": 36,
-     "prozent": 97.3
+     "gesamt": 36,
+     "getestet": 35,
+     "prozent": 97.2
     },
     "Beratung und Weitergabe": {
      "gesamt": 17,
@@ -259,12 +244,12 @@
    "getestet": 9
   },
   "Bedienelement": {
-   "gesamt": 377,
-   "getestet": 375
+   "gesamt": 376,
+   "getestet": 374
   },
   "Bedienelement (dynamisch)": {
-   "gesamt": 118,
-   "getestet": 108
+   "gesamt": 107,
+   "getestet": 97
   },
   "Briefart": {
    "gesamt": 12,
@@ -1145,6 +1130,103 @@
      "datei": "test/test-ansicht-ratsuchende.js"
     }
    ]
+  },
+  {
+   "id": "A33",
+   "ablauf": "Antrag ausfüllen lassen bis zum Widerspruch",
+   "rollen": [
+    "privat",
+    "berater"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "abgedeckt": {
+    "start": true
+   },
+   "tests": [
+    {
+     "ziel": "[kette-antraege]",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/test-kette-absender.js"
+    },
+    {
+     "ziel": "[kette-absender]",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/test-kette-absender.js"
+    }
+   ]
+  },
+  {
+   "id": "A34",
+   "ablauf": "Ein Haushalt, mehrere Anträge",
+   "rollen": [
+    "privat",
+    "berater"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "abgedeckt": {
+    "start": true
+   },
+   "tests": [
+    {
+     "ziel": "[kette-antraege-haushalt]",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/test-kette-antraege-haushalt.js"
+    }
+   ]
+  },
+  {
+   "id": "A35",
+   "ablauf": "Antrag unterbrechen und Haushalt ändern",
+   "rollen": [
+    "privat"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "abgedeckt": {
+    "start": true
+   },
+   "tests": [
+    {
+     "ziel": "[kette-antraege-stoerung]",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/test-kette-antraege-stoerung.js"
+    }
+   ]
+  },
+  {
+   "id": "A36",
+   "ablauf": "Heute schon Bescheid geben",
+   "rollen": [
+    "privat"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "abgedeckt": {
+    "start": true
+   },
+   "tests": [
+    {
+     "ziel": "[antrag-vorab]",
+     "fassungen": [
+      "start"
+     ],
+     "datei": "test/test-antrag-vorab-browser.js"
+    }
+   ]
   }
  ],
  "funktionen": [
@@ -1254,10 +1336,10 @@
    "getestet": true,
    "tests": [
     "test/e2e-pflege.js",
-    "test/test-arbeitsplatz.js",
     "test/test-berater-faelle.js",
     "test/test-navigation.js",
-    "test/test-ohne-geld.js"
+    "test/test-ohne-geld.js",
+    "test/test-pflege-einfach-dom.js"
    ]
   },
   {
@@ -1488,9 +1570,9 @@
    "tests": [
     "test/a11y-pflege.js",
     "test/a11y.js",
-    "test/test-alg-antrag.js",
     "test/test-ansicht-ratsuchende.js",
-    "test/test-ansicht-rs-leck.js"
+    "test/test-ansicht-rs-leck.js",
+    "test/test-berater-faelle.js"
    ]
   },
   {
@@ -1583,8 +1665,8 @@
     "test/dom-test.js",
     "test/test-design-weich.js",
     "test/test-gespraech-dom.js",
-    "test/test-kette-bild-pflege.js",
-    "test/test-kette-pflege.js"
+    "test/test-kette-antraege.js",
+    "test/test-kette-bild-pflege.js"
    ]
   },
   {
@@ -2534,9 +2616,9 @@
    "tests": [
     "test/e2e-pflege.js",
     "test/erweiterungen/e2e-vorschau.js",
+    "test/test-kette-antraege.js",
     "test/test-kette-bild-pflege.js",
-    "test/test-kette-pflege.js",
-    "test/test-kette-pruefung-fall2.js"
+    "test/test-kette-pflege.js"
    ]
   },
   {
@@ -2948,8 +3030,8 @@
     "test/dom-test.js",
     "test/test-altstaende.js",
     "test/test-kette-absender.js",
-    "test/test-kette-bescheid.js",
-    "test/test-vorgang-wechsel-dom.js"
+    "test/test-kette-antraege-haushalt.js",
+    "test/test-kette-antraege-stoerung.js"
    ]
   },
   {
@@ -2966,6 +3048,7 @@
    "tests": [
     "test/dom-test.js",
     "test/test-altstaende.js",
+    "test/test-kette-antraege-haushalt.js",
     "test/test-kette-bescheid.js",
     "test/test-vorgang-wechsel-dom.js"
    ]
@@ -5480,9 +5563,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-pflege-alter.js",
-    "test/test-rechenweg-dom.js",
     "test/test-variante-pfad.js",
-    "test/test-variante-pflege.js"
+    "test/test-variante-pflege.js",
+    "tools/fragen-zaehlen.js"
    ]
   },
   {
@@ -6001,10 +6084,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-arbeitsplatz.js",
     "test/test-fragen-sozialhilfe.js",
     "test/test-schritte.js",
-    "test/test-sozialhilfe-antrag.js"
+    "test/test-sozialhilfe-antrag.js",
+    "test/test-variante-pfad.js"
    ]
   },
   {
@@ -6091,8 +6174,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/dom-test.js",
-    "test/test-arbeitsplatz.js"
+    "test/dom-test.js"
    ]
   },
   {
@@ -7107,8 +7189,8 @@
     "test/pruefbibliothek/seiten.js",
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
-    "test/test-arbeitsplatz.js",
-    "test/test-berater-faelle.js"
+    "test/test-berater-faelle.js",
+    "test/test-beratung.js"
    ]
   },
   {
@@ -7179,7 +7261,6 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-berater-faelle.js",
     "test/test-design-weich.js",
-    "test/test-stat-beratung-dom.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -7198,7 +7279,6 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-berater-faelle.js",
     "test/test-design-weich.js",
-    "test/test-stat-beratung-dom.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -7218,21 +7298,6 @@
    ]
   },
   {
-   "schluessel": "id:stZeit",
-   "art": "Bedienelement",
-   "bereich": "Einstellungen",
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-stat-beratung-dom.js"
-   ]
-  },
-  {
    "schluessel": "id:stDruck",
    "art": "Bedienelement",
    "bereich": "Einstellungen",
@@ -7244,7 +7309,6 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-stat-beratung-dom.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -7260,7 +7324,6 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-stat-beratung-dom.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -7276,7 +7339,6 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-stat-beratung-dom.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -7307,7 +7369,6 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-stat-beratung-dom.js",
     "test/test-statistik-dom.js"
    ]
   },
@@ -7356,8 +7417,7 @@
     "test/test-ansicht-ratsuchende.js",
     "test/test-ansicht-rs-leck.js",
     "test/test-design-weich.js",
-    "test/test-rechenweg-dom.js",
-    "test/test-stat-beratung-dom.js"
+    "test/test-statistik-dom.js"
    ]
   },
   {
@@ -8003,7 +8063,7 @@
     "test/test-ansicht-rs-leck.js",
     "test/test-kette-geld.js",
     "test/test-ohne-geld.js",
-    "test/test-rechenweg-dom.js"
+    "test/test-suche.js"
    ]
   },
   {
@@ -8169,8 +8229,8 @@
     "test/test-antraege.js",
     "test/test-berater-faelle.js",
     "test/test-kette-absender.js",
-    "test/test-kette-bescheid.js",
-    "test/test-kette-start.js"
+    "test/test-kette-antraege.js",
+    "test/test-kette-bescheid.js"
    ]
   },
   {
@@ -8187,8 +8247,8 @@
     "test/test-antraege.js",
     "test/test-berater-faelle.js",
     "test/test-kette-absender.js",
-    "test/test-kette-bescheid.js",
-    "test/test-kette-check.js"
+    "test/test-kette-antraege.js",
+    "test/test-kette-bescheid.js"
    ]
   },
   {
@@ -8336,21 +8396,6 @@
    "tests": [
     "test/test-kette-bild-ordner.js",
     "test/test-vorgang-speichern.js"
-   ]
-  },
-  {
-   "schluessel": "id:sbEnde",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/app.js)",
-   "fassungen": [
-    "start",
-    "voll",
-    "pflege"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-stat-beratung-dom.js"
    ]
   },
   {
@@ -8575,10 +8620,10 @@
    "getestet": true,
    "tests": [
     "test/test-gespraech-dom.js",
+    "test/test-kette-antraege.js",
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
-    "test/test-navigation.js",
-    "test/test-oberflaeche-vr.js"
+    "test/test-navigation.js"
    ]
   },
   {
@@ -8593,11 +8638,11 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-kette-antraege.js",
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-navigation.js",
-    "test/test-pflege-alter.js",
-    "test/test-pflege-start.js"
+    "test/test-pflege-alter.js"
    ]
   },
   {
@@ -8845,45 +8890,6 @@
    "getestet": true,
    "tests": [
     "test/test-kette-start.js"
-   ]
-  },
-  {
-   "schluessel": "id:apOffen",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/arbeitsplatz.js)",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-arbeitsplatz.js"
-   ]
-  },
-  {
-   "schluessel": "id:apNotiz",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/arbeitsplatz.js)",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-arbeitsplatz.js"
-   ]
-  },
-  {
-   "schluessel": "id:apAnderer",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/arbeitsplatz.js)",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-arbeitsplatz.js"
    ]
   },
   {
@@ -9356,19 +9362,6 @@
    ]
   },
   {
-   "schluessel": "id:rw-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Leistungs-Check",
-   "fassungen": [
-    "start"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-rechenweg-dom.js"
-   ]
-  },
-  {
    "schluessel": "id:sfIn",
    "art": "Bedienelement (dynamisch)",
    "bereich": "Leistungs-Check",
@@ -9385,90 +9378,6 @@
     "test/test-kette-check.js",
     "test/test-kette-start.js",
     "test/test-schritte.js"
-   ]
-  },
-  {
-   "schluessel": "id:sbMinuten",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/stat-beratung.js)",
-   "fassungen": [
-    "start",
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-stat-beratung-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:sbDa-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/stat-beratung.js)",
-   "fassungen": [
-    "start",
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-stat-beratung-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:sbName-*",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/stat-beratung.js)",
-   "fassungen": [
-    "start",
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-stat-beratung-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:sbNeu",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/stat-beratung.js)",
-   "fassungen": [
-    "start",
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-stat-beratung-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:sbNeuBtn",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/stat-beratung.js)",
-   "fassungen": [
-    "start",
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-stat-beratung-dom.js"
-   ]
-  },
-  {
-   "schluessel": "id:sbThemenDatei",
-   "art": "Bedienelement (dynamisch)",
-   "bereich": "Allgemein (src/stat-beratung.js)",
-   "fassungen": [
-    "start",
-    "voll"
-   ],
-   "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/test-stat-beratung-dom.js"
    ]
   },
   {
@@ -9752,8 +9661,8 @@
     "test/test-brief-einfach.js",
     "test/test-infotexte-dom.js",
     "test/test-ohne-geld.js",
-    "test/test-stat-beratung.js",
-    "test/test-statistik-dom.js"
+    "test/test-statistik-dom.js",
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -9928,9 +9837,9 @@
    "tests": [
     "test/fragen-ersatz.js",
     "test/referenz.js",
-    "test/test-akte-auszug.js",
     "test/test-antraege-einbau-browser.js",
-    "test/test-antragsfragen.js"
+    "test/test-antragsfragen.js",
+    "test/test-aufenthalt.js"
    ]
   },
   {
@@ -10120,9 +10029,9 @@
    "tests": [
     "test/test-abhaengigkeiten.js",
     "test/test-akte.js",
-    "test/test-alg-antrag.js",
     "test/test-antragsfragen.js",
-    "test/test-antragsweg-bekannt.js"
+    "test/test-antragsweg-bekannt.js",
+    "test/test-antragsweg.js"
    ]
   },
   {
@@ -10177,10 +10086,10 @@
    "getestet": true,
    "tests": [
     "test/test-abhaengigkeiten.js",
-    "test/test-akte-auszug.js",
     "test/test-aufenthalt.js",
     "test/test-bafoeg-antrag.js",
-    "test/test-beh.js"
+    "test/test-beh.js",
+    "test/test-faelle.js"
    ]
   },
   {
@@ -10218,9 +10127,9 @@
    "tests": [
     "test/referenz.js",
     "test/test-alter-paar.js",
-    "test/test-antraege-einbau-browser.js",
     "test/test-aufenthalt.js",
-    "test/test-faelle.js"
+    "test/test-faelle.js",
+    "test/test-grenzen.js"
    ]
   },
   {
@@ -10236,11 +10145,11 @@
    ],
    "getestet": true,
    "tests": [
-    "test/test-alg-antrag.js",
     "test/test-faelle.js",
     "test/test-grenzen.js",
     "test/test-musterbescheide-2.js",
-    "test/test-raster.js"
+    "test/test-raster.js",
+    "test/test-runde9.js"
    ]
   },
   {
@@ -10373,8 +10282,8 @@
     "test/dom-test.js",
     "test/referenz.js",
     "test/test-abhaengigkeiten.js",
-    "test/test-akte-auszug.js",
-    "test/test-antraege-einbau-browser.js"
+    "test/test-aufenthalt.js",
+    "test/test-behoerden-pvog.js"
    ]
   },
   {
@@ -10555,10 +10464,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-pflege-fragen.js",
+    "test/kette-pflege-hilfe.js",
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
-    "test/test-kette-pruefung-fall2.js",
-    "test/test-kette-vorschau-betraege.js"
+    "test/test-kette-pruefung-fall2.js"
    ]
   },
   {
@@ -10574,10 +10483,10 @@
    "getestet": true,
    "tests": [
     "test/erweiterungen/test-pflege-fragen.js",
+    "test/kette-pflege-hilfe.js",
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
-    "test/test-kette-pruefung-fall2.js",
-    "test/test-kette-vorschau-betraege.js"
+    "test/test-kette-pruefung-fall2.js"
    ]
   },
   {
