@@ -40,6 +40,28 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 | `bw.alle` | Alle Fälle zeigen | Show all cases | Afficher tous les cas | Pokaż wszystkie sprawy | Afișați toate cazurile | Показать все дела | Показати всі справи | Tüm dosyaları göster | عرض كل الحالات | نمایش همهٔ پرونده‌ها | نمایش همهٔ پرونده‌ها | ټولې دوسیې وښایئ | Muuji dhammaan kiisaska |
 | `bw.leer2` | Legen Sie oben einen neuen Fall an oder übernehmen Sie Angaben, die Ratsuchende Ihnen geschickt haben. | Create a new case above or take over details a client sent you. | Créez un nouveau cas ci-dessus ou reprenez les données qu’une personne conseillée vous a envoyées. | Proszę utworzyć nową sprawę powyżej lub przejąć dane przesłane przez klienta. | Creați mai sus un caz nou sau preluați datele trimise de un client. | Создайте новое дело выше или примите данные, которые прислал клиент. | Створіть нову справу вище або прийміть дані, які надіслав клієнт. | Yukarıdan yeni bir dosya açın veya danışanların size gönderdiği bilgileri alın. | أنشئ حالة جديدة في الأعلى أو استلم البيانات التي أرسلها إليك طالبو المشورة. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | پورته نوې دوسیه جوړه کړئ یا هغه معلومات واخلئ چې مراجعه کوونکو تاسو ته لېږلي. | Kor ka samee kiis cusub ama qaado xogta ay kuu soo direen dadka la taliyay. |
 
+## Antragsweg: Polnisch, Rumänisch, Französisch (`src/lang/antragsweg/pl.json`, `ro.json`, `fr.json`; Schlüssel = deutscher Text)
+
+Von Claude übersetzt, ohne Muttersprachler. Bitte zuerst diese unsicheren Stellen ansehen:
+
+| Deutsch | pl | ro | fr | Frage |
+|---|---|---|---|---|
+| Spätaussiedler | późny przesiedleniec | repatriat german târziu | rapatrié tardif d’origine allemande | Üblicher Begriff? |
+| rechtliche Betreuung, Beistand | kurator; osoba wspierająca | curator legal; persoană de sprijin | tuteur légal ; assistant | Nicht mit Vormundschaft für Kinder verwechselbar? |
+| Beistandschaft (Jugendamt) | pomoc prawna Jugendamt | asistență juridică de la Jugendamt | assistance du Jugendamt | Verständlich, dass es freiwillig ist und das Sorgerecht bleibt? |
+| voll erwerbsgemindert, arbeitsunfähig | całkowita niezdolność do pracy / niezdolność do pracy | incapacitate totală de muncă / incapacitate de muncă | incapacité de travail totale / incapacité de travail | Unterschied (dauerhaft, vorübergehend) klar? |
+| Beihilfe (Beamte) | dopłata urzędnicza | ajutorul pentru funcționari publici | aide pour fonctionnaires | Verständlich? |
+| Hort | świetlica | after-school | garderie | Passend? |
+| Kita | przedszkole (lub żłobek) | grădiniță (sau creșă) | crèche (ou maternelle) | Überall passend? |
+| Eingangs- und Berufsbildungsbereich, Tagesstruktur | dział wstępny / kształcenia zawodowego; zajęcia dzienne | secția de intrare / de formare profesională; program de zi | secteur d’entrée / de formation professionnelle ; structure de jour | Verständlich? |
+| Merkzeichen | oznaczenie | mențiunea | mention | Passend? |
+| füreinander einstehen | odpowiadać za siebie nawzajem | a răspunde unul pentru celălalt | sinngemäß übersetzt | Klar, dass gegenseitige Verantwortung gemeint ist? |
+| Aufhebungsvertrag | umowa o rozwiązaniu | acord de încetare | sinngemäß übersetzt | Klar getrennt von Kündigung? |
+| Unterhaltssicherung (USG) | zabezpieczenie utrzymania | asigurarea întreținerii | garantie de subsistance | Nicht mit Kindesunterhalt verwechselbar? |
+| Lebensmonat, Gewinn | – | – | mois de vie, gain | Natürlich im Französischen? |
+| Anrede und Geschlecht | „-łeś/-łaś“, „-ł(a)“ | „(ă)“ | „(e)“ | Gut lesbar? |
+| Monat mit Jahr | Genitiv („stycznia 2027“) | – | – | Passt der Fall in jedem Satz? |
+
 ## Antragsweg in Türkisch, Russisch, Ukrainisch (`src/lang/antragsweg/tr.json`, `ru.json`, `uk.json`, 25.12.2026)
 
 Alle Texte von „Antrag ausfüllen lassen“ sind neu und noch von keinem Muttersprachler geprüft. Diese Stellen sind unsicher und sollten zuerst gelesen werden:
@@ -70,3 +92,21 @@ Alle Texte von „Antrag ausfüllen lassen“ sind neu und noch von keinem Mutte
 | tr | zählt schon der Tag, an dem das Sozialamt davon erfährt | öğrendiği günden itibaren sayılır | Ist klar, dass dieser Tag selbst mitzählt? |
 | ru, uk | „Ja“ gilt auch, wenn es um weniger als den Rundfunkbeitrag mehr ist (Regelsatz) | разница меньше, чем Rundfunkbeitrag; різниця менша, ніж Rundfunkbeitrag | Neu formuliert. Ist die Rechnung verständlich? |
 | ru, uk | rückwirkend; Die Befreiung geht bis zu 3 Jahre zurück | задним числом; до 3 лет назад / заднім числом; до 3 років назад | Klar, dass die Befreiung für vergangene Zeit gilt? |
+
+## Antragsweg: Englisch, Arabisch, Dari (`src/lang/antragsweg/en.json`, `ar.json`, `fa-AF.json`; Schlüssel = deutscher Text, 25.12.2026)
+
+Von Claude übersetzt, ohne Muttersprachler. Dari ist aus dem fertigen Persisch mit einer Wortliste (rund 120 Wörter, abgeglichen mit den vorhandenen Dari-Texten der App) abgeleitet, nicht Satz für Satz neu übersetzt.
+
+**Selbstprüfung (alle Sprachen):** Platzhalter, Zahlen, Fragezeichen, Amtsbegriffe und Anrede automatisch (`test/test-antrag-sprache.js`); jeder sichtbare Text der 15 Anträge im Browser (`test/test-antrag-sprache-browser.js`). Englisch und Arabisch zusätzlich: „möglicherweise“, Verneinung, „nur“, „spätestens“, „mindestens“, „höchstens“, „muss“, „darf“ in jedem Satz abgeglichen; die 83 Fristsätze auf Arabisch einzeln zurückgelesen. Gefunden und berichtigt: Geburtstage mit Ordnungszahl, „keinen Unterhalt zahlen muss“. Das ersetzt keine Prüfung durch Muttersprachler.
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| ar | Zahl neben dem Wort | شهران (2), بـ 2 شهر (شهرين) | Die Ziffer steht für die automatische Zahlenprüfung dabei. Gut lesbar? |
+| ar | Anrede | männliche Form (أنت، هل حصلت) | Reicht die allgemeine männliche Form, wie sonst in der App? |
+| ar | Heim, Pflegeheim, besondere Wohnform | دار, دار رعاية, سكن خاص | Wird „سكن خاص“ als Wohnform für Menschen mit Behinderung verstanden? |
+| ar | rechtliche Betreuung / Vormund | وصي قانوني / وصي | Unterschied klar? Das deutsche Wort steht dabei. |
+| ar | füreinander einstehen (Anlage VE) | يتحمل أحدكما مسؤولية الآخر | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen. |
+| ar | Bedarfsgemeinschaft | جماعة الاحتياج | Verständlich? |
+| en | Bedarfsgemeinschaft, Beistand, Beihilfe | benefit community, Beistand, state aid for civil servants | Verständlich für Menschen, die Englisch nicht als Muttersprache haben? |
+| en | arbeitsuchend melden / arbeitslos melden | registering as seeking work / as unemployed | Zwei verschiedene Meldungen mit eigener Frist. Unterschied klar? |
+| fa-AF | alles | aus Persisch abgeleitet | Zuerst lesen: Rente (معاش تقاعد), Pension (معاش تقاعد مأموران دولت), Beruf (مسلک), Behördenwörter. Klingt ein Satz noch nach Iran-Persisch? |
