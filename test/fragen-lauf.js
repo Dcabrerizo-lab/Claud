@@ -55,4 +55,26 @@ function lauf(o) {
   }
   return { fehler, gesehen: Object.keys(gesehen), nie: Object.keys(T.fragen || {}).filter((x) => !gesehen[x]) };
 }
-module.exports = { lauf, zufall };
+// ---------- Wortlaut: Fragt SoLo dasselbe wie der Vordruck, nicht enger und nicht weiter? ----------
+// Je Tabelle eine Vergleichsliste (JSON): Kürzel → { vordruck, zeile, sinn (Bedeutung im Vordruck, mit eigenen Worten), geprueft (jjjj-mm-tt), summe }. summe = Prüfsumme aller Texte der Frage.
+// Ändert sich ein Text, wird der Test rot. Dann: Vordruck aufschlagen, Bedeutung vergleichen, danach geprueft und summe neu eintragen (die Meldung nennt den Wert). Nie nur die Summe übernehmen.
+// Fragen, die kein Kreuz im Vordruck setzen (Ablauf in SoLo), bekommen vordruck 'SoLo'.
+// Aufruf: wortlaut({ tabelle, liste, kontexte: (id, q) => [k, …] (alle Fälle mit eigenem Text: du, andere Person, Fassung …) }) → Fehlerliste
+const setztKreuz = (q) => /^(jn|wahl|mehr|person)$/.test(q.art || '') || (q.art === 'liste' && Object.keys(q.felder || {}).some((f) => /^(jn|wahl|mehr)$/.test(q.felder[f].art)));
+function alleTexte(q, ks) {
+  const aus = [], dazu = (v, k) => { let t; try { t = wert(v, k); } catch (x) { return; } if (Array.isArray(t)) t.forEach((y) => aus.push(y.join(' / '))); else if (t) aus.push(String(t)); };
+  ks.forEach((k) => { ['text', 'hilfe', 'wahl'].forEach((f) => dazu(q[f], k)); Object.keys(q.felder || {}).forEach((f) => ['text', 'hilfe', 'wahl'].forEach((g) => dazu(q.felder[f][g], k))); });
+  return aus.filter((t, i) => aus.indexOf(t) === i);
+}
+const summeVon = (q, ks) => require('crypto').createHash('sha256').update(JSON.stringify(alleTexte(q, ks))).digest('hex').slice(0, 10);
+function wortlaut(o) {
+  const fehler = [], F = o.tabelle.fragen, L = o.liste || {};
+  Object.keys(F).filter((id) => setztKreuz(F[id])).forEach((id) => {
+    const e = L[id], summe = summeVon(F[id], o.kontexte(id, F[id])); if (!e) { fehler.push('„' + id + '“ fehlt in der Vergleichsliste (summe ' + summe + ')'); return; }
+    if (!e.vordruck || !e.zeile || String(e.sinn || '').length < 8 || e.sinn.length > 200 || !/^\d{4}-\d{2}-\d{2}$/.test(e.geprueft || '')) fehler.push('„' + id + '“: Eintrag unvollständig');
+    if (e.summe !== summe) fehler.push('„' + id + '“: Text geändert. Mit ' + e.vordruck + ', ' + e.zeile + ' vergleichen (' + e.sinn + '), dann geprueft und summe ' + summe + ' eintragen');
+  });
+  Object.keys(L).filter((id) => !F[id]).forEach((id) => fehler.push('„' + id + '“ steht in der Vergleichsliste, aber nicht in der Tabelle'));
+  return fehler;
+}
+module.exports = { lauf, zufall, wortlaut, summeVon, alleTexte, setztKreuz };
