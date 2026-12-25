@@ -1,11 +1,11 @@
 // Fragen zu BAföG, Berufsausbildungsbeihilfe und Ausbildungsgeld (src/bafoeg-antrag.js), Weg über p.baf.will. Form der Tabelle: gemeinsamer Fragen-Bildschirm src/antragsfragen.js, geprüft mit test/fragen-lauf.js.
 // Nur Texte und Speicherorte, kein Rechnen. Wortlaut nach Formblatt 01, 03, 04 („Stand 2025“) und dem Vordruck „BAB01neu – 06/2021“ (Quellen: docs/VORDRUCKE-LAENDER.md).
-// WICHTIG für den Bildschirm: immer modul().fehlende() nehmen, nicht BafoegAntrag.fehlende(). Der Rechenteil nennt Feldnamen, die je nach Ort etwas anderes meinen („art“, „ausland“, „unterhalt“, „riester“).
-//   ordne() macht daraus eindeutige Fragen und fasst zusammen, was zusammengehört (eine Liste statt vieler Einzelfelder). bei (e1, e2, ehe) und wen (Person der Akte) bleiben im Eintrag x. Stammdaten (stamm) gehen als
+// WICHTIG für den Bildschirm: Die Liste aus BafoegAntrag.fehlende() immer erst durch buendeln(liste, akte) schicken. Der Rechenteil nennt Feldnamen, die je nach Ort etwas anderes meinen („art“, „ausland“,
+//   „unterhalt“, „riester“). ordne() macht daraus eindeutige Fragen und fasst zusammen, was zusammengehört (eine Liste statt vieler Einzelfelder). bei (e1, e2, ehe) und wen (Person der Akte) bleiben im Eintrag x. Stammdaten (stamm) gehen als
 //   Frage zu DIESER Person hinaus (person = stamm), damit die gemeinsamen Fragen bei der richtigen Person speichern.
 // Vereinbarungen wie src/fragen/ausweis.js: liste mit max: 1 = ein Satz Felder, frei: true = darf leer bleiben, leer: 'Nein, …' = Knopf für die leere Liste (setz(k, [])), weiss: true → Wert 'weiss', wenn(k) = nur dann unter „ändern“.
-//   zurueckAnders: true = lies darf anders geordnet zurückkommen. zeigt() liefert je Zeile [Name, Wert, x]; x = Eintrag für die Frage, die man zum Ändern öffnet (auch bei Eltern).
-// Zusatz in p.baf: dran: 'ja' = für diese Person soll ein Antrag gestellt werden, welcher ist noch offen. In werdegang[]: was = Art der Zeit (nur für die Anzeige).
+//   zurueckAnders: true = lies darf anders geordnet zurückkommen. zeigt() liefert je Zeile [Name, Wert, x]; x = Eintrag für die Frage, die man zum Ändern öffnet (auch bei Eltern); aendern(k) liefert genau diese Einträge.
+// Zusatz in p.baf: dran: 'ja' = für diese Person soll ein Antrag gestellt werden, welcher ist noch offen. In e1, e2, ehe: von = [Name, Geburtsdatum], zu denen die Antworten gehören. In werdegang[]: was = Art der Zeit (nur für die Anzeige).
 var FragenBafoeg = (function () {
   'use strict';
   /* global BafoegAntrag, Akte */
@@ -106,10 +106,11 @@ var FragenBafoeg = (function () {
     return gut.concat([['aussen', 'Eine Person außerhalb der Akte', 'Sie steht noch nicht in SoLo, zum Beispiel weil sie woanders wohnt.'], ['verstorben', 'Die Person ist gestorben'], ['unbekannt', 'Ich weiß nicht, wer das ist']], gegen.lage === 'keine' ? [] : [['keine', 'Es gibt rechtlich nur einen Elternteil', 'Zum Beispiel nach einer Adoption durch eine Person allein.']]);
   }
   var STAMM = ['vor', 'nach', 'geb', 'staat', 'geschlecht', 'gestorben', 'anschriftLage', 'weiss'].concat(ADR);
-  // Anderer Mensch als vorher: seine Antworten und sein Einkommen gehören nicht dazu → neu anfangen
+  // Anderer Mensch als vorher: Seine Antworten und sein Einkommen gehören nicht dazu → neu anfangen. Der Bildschirm speichert beim Tippen, Name und Geburtsdatum ändern sich also nacheinander:
+  // von = [Name, Geburtsdatum], zu denen die Antworten gehören; stimmt beides nicht mehr, ist es ein anderer (gleiche Regel wie Akte.privatPassend)
   function setzPerson(k, kern, z) {
-    var alt = o(k), neu = Object.assign(setzZeile(z), kern), gleich = alt.lage === neu.lage && (alt.wer || '') === (neu.wer || '') && !(alt.lage === 'aussen' && txt(alt.vor) + txt(alt.nach) !== txt(neu.vor) + txt(neu.nach) && txt(alt.geb) !== txt(neu.geb) && txt(alt.vor));
-    if (gleich) Object.keys(alt).forEach(function (f) { if (STAMM.indexOf(f) < 0 && neu[f] === undefined) neu[f] = alt[f]; }); b(k)[k.x.bei] = neu;
+    var alt = o(k), neu = Object.assign(setzZeile(z), kern), wer = function (y) { return [txt(txt(y.vor) + ' ' + txt(y.nach)).toLowerCase(), txt(y.geb)]; }, rest = Object.keys(alt).filter(function (f) { return STAMM.concat(['lage', 'wer', 'von']).indexOf(f) < 0 && neu[f] === undefined; }), von = alt.von || wer(alt), jetzt = wer(neu);
+    if (rest.length && alt.lage === neu.lage && (alt.wer || '') === (neu.wer || '') && !(neu.lage === 'aussen' && von[0] && von[1] && von[0] !== jetzt[0] && von[1] !== jetzt[1])) { rest.forEach(function (f) { neu[f] = alt[f]; }); if (neu.lage === 'aussen') neu.von = von; } b(k)[k.x.bei] = neu;
   }
   var BERUF = [['arbeiter', 'Arbeiterin oder Arbeiter'], ['angestellt', 'Angestellt'], ['beamt', 'Beamtin oder Beamter'], ['selbst', 'Selbständig'], ['Keine', 'Zurzeit ohne Arbeit', 'Auch in Rente oder zu Hause bei den Kindern.']];
   var ALS = [['rv', 'Angestellt oder in Ausbildung', 'Mit Beiträgen zur gesetzlichen Rentenversicherung. Auch Arbeiterinnen und Arbeiter.'], ['nrv', 'Verbeamtet oder im Ruhestand', 'Im Ruhestand: mit Rente oder Pension aus früherer Arbeit.'], ['nichtAn', 'Selbständig', 'Oder auf eigenen Antrag von der Rentenversicherung befreit.'], ['ruhe', 'Ohne Arbeit']];
@@ -147,7 +148,7 @@ var FragenBafoeg = (function () {
     werWill: { art: 'mehr', text: 'Für wen soll Geld für eine Ausbildung beantragt werden?', hilfe: 'Gemeint ist die Person, die zur Schule geht, studiert oder eine Ausbildung macht.', wahl: function (k) { return k.a.personen.map(function (p, i) { return [String(i), i ? k.namen(i) : 'Für mich']; }); }, lies: function (k) { return k.a.personen.map(function (p, i) { return p.baf && p.baf.will !== 'nein' && (p.baf.dran === 'ja' || p.baf.will) ? String(i) : ''; }).filter(Boolean); },
       setz: function (k, v) { k.a.personen.forEach(function (p, i) { var h = p.baf = p.baf || {}; if (v.indexOf(String(i)) < 0) { h.will = 'nein'; delete h.dran; } else { h.dran = 'ja'; if (h.will === 'nein') delete h.will; } }); }, zufall: function (k, z) { var l = k.a.personen.map(function (p, i) { return String(i); }).filter(function () { return z() < 0.3; }); return l.length ? l : [String(z.zahl(0, k.a.personen.length - 1))]; } },
     will: { art: 'wahl', kurz: 'Antrag', text: du('Welche Ausbildung machst du oder hast du vor?', 'Welche Ausbildung macht {n} oder hat {n} vor?'), hilfe: 'Danach richtet sich, welcher Antrag passt. Ob es Geld gibt, entscheidet das Amt.', wahl: [['bafoeg', 'Schule oder Studium', 'Dafür gibt es möglicherweise BAföG. Auch für Berufsfachschulen.'], ['bab', 'Ausbildung im Betrieb oder Berufsvorbereitung', 'Dafür gibt es möglicherweise Berufsausbildungsbeihilfe (BAB), meist wenn man nicht bei den Eltern wohnt.'], ['abg', 'Ausbildung oder Maßnahme für Menschen mit Behinderung', 'Dafür gibt es möglicherweise Ausbildungsgeld, zum Beispiel in einer Werkstatt.']], lies: function (k) { return b(k).will; }, setz: function (k, v) { b(k).will = v; b(k).dran = 'ja'; } },
-    stand: { art: 'stand', ersteMalStill: true, text: du('Stimmen deine Angaben noch?', 'Stimmen die Angaben von {n} noch?'), hilfe: 'Sie sind aus einem früheren Monat. Ändere, was nicht mehr stimmt.', aendern: [], zeigt: zeigt, lies: function (k) { return b(k).stand === k.tag; }, setz: function (k) { M().bestaetige(k.a, k.i, 'stand', k.tag); } },
+    stand: { art: 'stand', ersteMalStill: true, text: du('Stimmen deine Angaben noch?', 'Stimmen die Angaben von {n} noch?'), hilfe: 'Sie sind aus einem früheren Monat. Ändere, was nicht mehr stimmt.', aendern: function (k) { return zeigt(k).map(function (z) { return z[2]; }); }, zeigt: zeigt, lies: function (k) { return b(k).stand === k.tag; }, setz: function (k) { M().bestaetige(k.a, k.i, 'stand', k.tag); } },
     zeitraum: { art: 'liste', max: 1, wo: 'b', keys: ['schonBeantragt', 'antragAm', 'bwzVon', 'bwzBis'], kurz: 'Zeitraum', text: 'Für welche Zeit soll es Geld geben?', felder: ZEITRAUM,
       hilfe: function (k) { return k.x.grund ? 'So geht es nicht: Der Zeitraum beginnt frühestens im Monat des Antrags. Das Ende darf nicht vorbei sein.' : istBafoeg(k) ? 'Meist ein Schuljahr oder zwei Semester. Geld gibt es frühestens ab dem Monat des Antrags.' : 'Meist 18 Monate ab Beginn der Ausbildung. Geld gibt es frühestens ab dem Monat des Antrags.'; },
       lies: function (k) { var h = b(k); return [liesZeile({ beantragt: h.schonBeantragt, am: h.schonBeantragt === 'ja' ? h.antragAm : undefined, von: h.bwzVon, bis: h.bwzBis }, ZEITRAUM)]; }, setz: function (k, l) { var h = b(k), z = l[0] || {}; h.schonBeantragt = z.beantragt; if (z.beantragt === 'ja') h.antragAm = z.am; else delete h.antragAm; h.bwzVon = z.von; h.bwzBis = z.bis; }, zufall: function (k, z) { return [z.aus([{ beantragt: 'nein', von: '02.2027', bis: '07.2027' }, { beantragt: 'ja', am: '05.10.2026', von: '10.2026', bis: '09.2027' }, { beantragt: 'nein', von: '08.2026', bis: '07.2027' }, { beantragt: 'nein', von: '08.2027', bis: '07.2027' }, { beantragt: 'nein', von: '12.2026', bis: '05.2028' }])]; } },
@@ -199,8 +200,8 @@ var FragenBafoeg = (function () {
     bahncard: jn('b', 'bahncard', 'BahnCard', 'Wird für die Anreise oder die Heimfahrten eine BahnCard genutzt?', ''), bahncardPreis: feld('betrag', 'b', 'bahncardPreis', 'Preis der BahnCard', 'Was hat die BahnCard gekostet?', ''), bahncardBis: feld('datum', 'b', 'bahncardBis', 'BahnCard gilt bis', 'Bis wann gilt die BahnCard?', '', { zufall: ende }),
 
     // Post, Konto, Krankenkasse
-    bescheid: wahl('b', 'bescheid', 'Post geht an', 'Wohin soll das Amt die Post schicken?', function (k) { var h = b(k), l = [['wohnsitz', 'An die feste Adresse'], ['ausbildung', 'An die Adresse während der Ausbildung'], ['e1', k.namen && h.e1 && h.e1.lage ? mitName('An {n}', nameE(Object.assign({}, k, { x: { bei: 'e1' } }))) : 'An Elternteil 1'], ['e2', h.e2 && h.e2.lage ? mitName('An {n}', nameE(Object.assign({}, k, { x: { bei: 'e2' } }))) : 'An Elternteil 2']].concat(h.schulart === 'schule' && h.sorge === 'ja' ? [['sorge', 'An die Person mit dem Sorgerecht']] : [], [['vollmacht', 'An eine Person mit Vollmacht', 'Dann gehört die Vollmacht zum Antrag.']]); return ohneStreit(k, 'bescheid', 'bescheid', l); }, ''),
-    konto: wahl('b', 'konto', 'Konto', 'Auf welches Konto soll das Geld gehen?', function (k) { return [['akte', mitName('Auf das Konto von {n}', k.namen(0)), 'Das ist das Konto, das in SoLo steht oder das du später einträgst.'], ['anderes', 'Auf ein anderes Konto', 'Das trägst du auf dem fertigen Antrag selbst ein.']]; }),
+    bescheid: wahl('b', 'bescheid', 'Post geht an', 'Wohin soll das Amt die Post schicken?', function (k) { var h = b(k), an = function (bei) { return zu('An dich', 'An {n}')(Object.assign({}, k, { x: { bei: bei } })); }, l = [['wohnsitz', 'An die feste Adresse'], ['ausbildung', 'An die Adresse während der Ausbildung'], ['e1', an('e1')], ['e2', an('e2')]].concat(h.schulart === 'schule' && h.sorge === 'ja' ? [['sorge', 'An die Person mit dem Sorgerecht']] : [], [['vollmacht', 'An eine Person mit Vollmacht', 'Dann gehört die Vollmacht zum Antrag.']]); return ohneStreit(k, 'bescheid', 'bescheid', l); }, ''),
+    konto: wahl('b', 'konto', 'Konto', 'Auf welches Konto soll das Geld gehen?', [['akte', 'Auf dein Konto', 'Das ist das Konto, das in SoLo steht oder das du später einträgst.'], ['anderes', 'Auf ein anderes Konto', 'Das trägst du auf dem fertigen Antrag selbst ein.']]),
     kv: wahl('b', 'kv', 'Krankenversicherung', du('Wie bist du während der Ausbildung krankenversichert?', 'Wie ist {n} während der Ausbildung krankenversichert?'), [['familie', 'Über die Familie, gesetzlich', 'Kostenlos mitversichert, zum Beispiel über einen Elternteil.'], ['student', 'Als Studentin oder Student, gesetzlich', 'Mit eigenem Beitrag.'], ['freiwillig', 'Freiwillig gesetzlich', 'Mit eigenem Beitrag.'], ['privat', 'Privat'], ['anders', 'Anders', 'Zum Beispiel über einen Arbeitsvertrag, eine Waisenrente oder das Jobcenter.']]),
     pvSelbst: jn('b', 'pvSelbst', 'Eigener Beitrag zur Pflegeversicherung', du('Zahlst du während der Ausbildung selbst Beiträge zur Pflegeversicherung?', 'Zahlt {n} während der Ausbildung selbst Beiträge zur Pflegeversicherung?'), 'Wer kostenlos über die Familie mitversichert ist, zahlt nichts selbst.'),
 
@@ -265,7 +266,7 @@ var FragenBafoeg = (function () {
   // ---------- Meldungen des Rechenteils → Fragen ----------
   var ZEITFELD = /^(schonBeantragt|antragAm|bwzVon|bwzBis)$/;
   function ordne(a, x) {
-    var pp = a.personen || [], n = { id: x.id, seite: x.seite, person: x.person }; ['bei', 'wen', 'grund', 'nr'].forEach(function (f) { if (x[f] !== undefined) n[f] = x[f]; });
+    var pp = a.personen || [], n = { id: x.id, seite: x.seite, person: x.person }; ['bei', 'wen', 'grund'].forEach(function (f) { if (x[f] !== undefined) n[f] = x[f]; });
     var als = function (id, seite) { n.id = id; if (seite) n.seite = seite; return n; }, ohneBei = function (id, seite) { delete n.bei; return als(id, seite); };
     if (x.id === 'will') { if (x.person === undefined ? pp.length === 1 : pp.length === 1 || (pp[x.person].baf || {}).dran === 'ja') { n.person = x.person || 0; return n; } delete n.person; return als('werWill'); }
     if (x.stamm !== undefined) { n = { id: x.id, seite: x.seite, person: x.stamm }; if (x.grund) n.grund = x.grund; return ADR.indexOf(x.id) >= 0 ? als('anschrift') : n; }
@@ -276,12 +277,12 @@ var FragenBafoeg = (function () {
     if (x.teil === 'posten') return als(NEBEN.indexOf(x.id) >= 0 ? 'eNebenbei' : 'eAbzuege'); var l = x.teil || x.id; if (LISTEN.indexOf(l) >= 0) return als('e' + l.charAt(0).toUpperCase() + l.slice(1));
     return als({ keine: 'eKeine', als: 'eAls', vl: 'eVl' }[x.id] || 'eSteuer');
   }
-  function fehlende(a, tag) {
-    var aus = [], da = {}; M().fehlende(a, tag).forEach(function (x) { var n = ordne(a, x), s = [n.id, n.person, n.bei, n.wen].join('|'); if (da[s]) { if (n.grund && !da[s].grund) da[s].grund = n.grund; return; } da[s] = n; aus.push(n); });
+  function buendeln(liste, a) {
+    var aus = [], da = {}; liste.forEach(function (x) { var n = ordne(a, x), s = [n.id, n.person, n.bei, n.wen].join('|'); if (da[s]) { if (n.grund && !da[s].grund) da[s].grund = n.grund; return; } da[s] = n; aus.push(n); });
     // Erst klären, welche Kinder der Akte dazugehören, dann die Liste zeigen
     return aus.filter(function (n) { return !(n.id === 'kinder' || n.id === 'geschwister') || !aus.some(function (y) { return y.id === 'kindDabei' && y.person === n.person && (y.bei || '') === (n.bei || ''); }); });
   }
-  function modul() { return Object.assign({}, M(), { fehlende: fehlende }); }
+  function fehlende(a, tag) { return buendeln(M().fehlende(a, tag), a); }
 
   // ---------- „Stimmt das noch?“: alle Antworten, die für diesen Antrag zählen ----------
   function gilt(k, id) { // Antwort in einer Kopie löschen: Fragt der Rechenteil dann danach, zählt sie
@@ -302,7 +303,7 @@ var FragenBafoeg = (function () {
       });
     }); return aus;
   }
-  Object.keys(fragen).forEach(function (id) { var q = fragen[id]; if (q.wo === 'b') { fragen.stand.aendern.push(id); q.wenn = function (k) { return gilt(Object.assign({}, k, { x: { id: id, person: k.i } }), id); }; } });
+  Object.keys(fragen).forEach(function (id) { var q = fragen[id]; if (q.wo === 'b') q.wenn = function (k) { return gilt(Object.assign({}, k, { x: { id: id, person: k.i } }), id); }; });
 
   // ---------- Von Hand ----------
   var WEN = { e1: 'Elternteil 1', e2: 'Elternteil 2', ehe: 'Ehe- oder Lebenspartner' };
@@ -315,7 +316,7 @@ var FragenBafoeg = (function () {
   var UNABH = { kolleg: 'weil es ein Abendgymnasium oder Kolleg ist', ueber30: 'weil die Ausbildung erst mit 30 Jahren oder später beginnt', erwerb5: 'wegen 5 Jahren Arbeit nach dem 18. Geburtstag', erwerb3: 'wegen der Ausbildung und der Arbeit danach' };
 
   return {
-    antrag: 'bafoeg', name: 'BAföG und Ausbildungshilfe', kurz: 'Geld für Schule, Studium oder Ausbildung.', modul: modul, laender: null,
+    antrag: 'bafoeg', name: 'BAföG und Ausbildungshilfe', kurz: 'Geld für Schule, Studium oder Ausbildung.', modul: M, buendeln: buendeln, laender: null,
     seiten: { bafStart: { titel: 'Welcher Antrag?', hilfe: '' }, person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Familienstand', hilfe: '' }, bafAusbildung: { titel: 'Zur Ausbildung', hilfe: '' }, babAusbildung: { titel: 'Zur Ausbildung', hilfe: '' }, bafZeitraum: { titel: 'Zeitraum', hilfe: 'Schick den Antrag früh ab. Für Monate vor dem Antrag gibt es in der Regel kein Geld.' }, bafWohnen: { titel: 'Wohnen', hilfe: '' }, babWohnen: { titel: 'Wohnen während der Ausbildung', hilfe: '' }, babFahrt: { titel: 'Fahrkosten', hilfe: '' }, bafKasse: { titel: 'Krankenversicherung', hilfe: '' }, bafKinder: { titel: 'Eigene Kinder', hilfe: '' },
       bafEltern: { titel: 'Eltern und Ehe', hilfe: '' }, bafSorge: { titel: 'Sorgerecht', hilfe: '' }, bafKontakt: { titel: 'Post und Konto', hilfe: '' }, bafEinnahmen: { titel: 'Eigenes Geld', hilfe: '' }, bafVermoegen: { titel: 'Vermögen', hilfe: 'Es zählt, was am Tag des Antrags da ist.' }, bafWerdegang: { titel: 'Schule und Beruf bisher', hilfe: '' }, bafErklaerung: { titel: 'Erklärung zum Einkommen', hilfe: 'Diesen Teil unterschreibt die Person, um die es geht.' }, bafGeschwister: { titel: 'Weitere Kinder', hilfe: '' }, bafEinkommen: { titel: 'Einkommen', hilfe: 'Es zählt das Jahr, das in der Frage steht, nicht das Einkommen von heute.' } },
     fragen: fragen,
