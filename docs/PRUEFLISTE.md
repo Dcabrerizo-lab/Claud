@@ -1505,3 +1505,12 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Hinweis am Feld „Brief bekommen am“; laufende Wartemeldung des Sperrbildschirms beim Sprachwechsel neu beschriftet | ✓ | `fri-aendern-wirkt`, `sperre-sprache` |
 | Startseite: Grußwort bleibt in 13 Sprachen ganz (320/360/412 px, Schrift 100/200 %), Issue #383 | ✓ | `begruessung` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
+
+## Rechenweg, „Was wäre, wenn“, Zeit je Fall (25.12.2026, Rechenteile ohne Ansicht)
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| „So hat SoLo gerechnet“ (`src/rechenweg.js`): Zeilen ergeben auf den Cent den Betrag der Karte; Zwischenwerte aus dem Regelkern (`Rules.rechenwerte`), keine zweite Rechnung; der Kern rechnet unverändert | ✓ | `rw-cent` `rw-kern` `rw-still` |
+| Zeilen mit Paragraf und Quelle (nur Quellen, die in `src/rules.js` oder der Prüfliste schon belegt sind), Schätzungen gekennzeichnet; Zuordnung der Paragrafen zu den Zeilen: Fable-Rechtsprüfung offen | ◐ | `rw-text` |
+| „Was wäre, wenn“ (`src/mehrarbeit.js`): Karten und Wege wie im normalen Check; geänderte Steuerklasse nicht eingerechnet, mit Hinweis | ✓ | `ww-gleich` `ww-check` `ww-faelle` |
+| Zeit je Fall (`src/fallzeit.js`): Standard aus, nur mit Lizenz, nur Minuten, Durchschnitt ab 5 Fällen; Beschäftigtendatenschutz beim Anwalt offen (E24) | ◐ | `fz-zeit` `fz-schutz` |

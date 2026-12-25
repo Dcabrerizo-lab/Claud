@@ -9,6 +9,7 @@
 // Reine Rechnung ohne Oberfläche läuft auch in Node (test/test-mehrarbeit.js, test/test-rechtsmatrix-mehrarbeit.js).
 var Mehrarbeit = (function () {
   'use strict';
+  /* global Rules */
   var STUFEN = [100, 300, 500];
   var LEIST = ['wohngeld', 'kiz', 'ggeld'];
   var leer = function (v) { return v === '' || v == null || (typeof v === 'string' && !v.trim()); };
@@ -117,6 +118,100 @@ var Mehrarbeit = (function () {
     return { basis: { netto: o0.h.netto, leist: l0 }, zeilen: zeilen };
   }
 
+  // ---------- „Was wäre, wenn …?“ (übernommen von David 25.12.2026) ----------
+  // Verallgemeinert rechne(): zwei ganz normale Checks, vorher und nachher. aenderung (auch mehreres zugleich):
+  //   lohn: ± € brutto im Monat (erste Person mit Lohn; ohne Lohn: neue Arbeit der ersten Person), miete: neue Warmmiete, unterhalt: neuer Unterhalt für die Kinder zusammen,
+  //   person: 'partnerEin' (dazu partner: { art, brutto, netto, wer: 'neu' | 'ehe' | 'eltern' }) | 'partnerAus' | 'kindEin' | 'kindAus' (dazu alter in Jahren)
+  // Rechnet beide Seiten ohne die Haken „bekomme ich schon“ (sonst zeigt die Karte keinen Betrag). Ergebnis null: Änderung passt nicht (z. B. Partner zieht aus, aber niemand da).
+  //   { angaben, netto, leist, kinder: je { vorher, nachher }, bleibt (Unterschied beim Geld im Monat insgesamt), bleibtNachMiete, wechsel, wege, unsicher, wahl, je: [{ id, vorher, nachher, diff, geaendert }], hinweise }
+  //   vorher/nachher: { stand: ja | vielleicht | nein | na | andererWeg | fehlt, lo, hi }; andererWeg = nur statt des üblichen Wegs. diff: Unterschied der Mitte oder null (kein Betrag)
+  function zustand(out, R) {
+    var h = out.h, w = out.wege, neben = !w ? [] : w.lage === 'aVor' ? w.b : w.lage === 'bUeblich' ? w.a : [], je = {};
+    out.results.forEach(function (r) {
+      var b = betrag(r), offen = r.level === 'ja' || r.level === 'vielleicht', stand = offen && r.hl === 'angabeFehlt' ? 'fehlt' : offen && (r.hl === 'vorrang' || neben.indexOf(r.id) >= 0) ? 'andererWeg' : r.level;
+      var hat = offen && b.ok && b.offen; je[r.id] = { stand: stand, lo: hat || b.lo > 0 ? b.lo : null, hi: hat || (b.hi > 0 && b.lo === 0) ? b.hi : null };
+    });
+    // Karten ohne eigene Schätzung: Kindergeld je Kind, Unterhaltsvorschuss aus dem Regelkern
+    if (je.kindergeld.stand === 'ja') je.kindergeld.lo = je.kindergeld.hi = R.kindergeldFuer(h.heute) * h.children;
+    if (/^(ja|vielleicht)$/.test(je.uvg.stand) && h.uvgEst + h.uvgOffen > 0) { je.uvg.lo = r2(h.uvgEst); je.uvg.hi = r2(h.uvgEst + h.uvgOffen); }
+    return je;
+  }
+  function kindZahl(inp, plus, alter, R) {
+    // Ausgangszahl wie im Check (derive): ein Baby, das bei „Kinder“ nicht mitgezählt wurde, zählt mit
+    var hz = R.haushaltZahlen(inp), a = alter == null || alter === '' ? NaN : Number(alter), n = Object.assign({}, inp, { kids: hz.kids, kidsU6: hz.kidsU6, kids14: hz.kids14, young: hz.young }), feld = a >= 18 ? 'young' : 'kids', get = function (k) { return zahl(n[k]) | 0; };
+    if (!(a >= 0 && a < 25) || get(feld) + plus < 0) return null;
+    var gruppe = a < 6 ? 'kidsU6' : a >= 14 && a < 18 ? 'kids14' : '';
+    if (plus < 0 && ((gruppe && get(gruppe) < 1) || (feld === 'kids' && !gruppe && get('kids') - get('kidsU6') - get('kids14') < 1))) return null; // so ein Kind gibt es nicht
+    n[feld] = get(feld) + plus; if (gruppe) n[gruppe] = get(gruppe) + plus;
+    if (plus < 0 && inp.baby === 'da' && gruppe === 'kidsU6' && n.kidsU6 < hz.babyDa) n.baby = ''; // das Baby selbst ist weg
+    if (plus > 0 && a >= 12 && a < 18) n.kinder12 = true;
+    if (plus < 0 && a >= 12 && a < 18) n.kinder12 = get('kids14') > 0; // ob noch ein Kind 12 oder 13 ist, sagt der Check nicht: ohne Haken
+    return n;
+  }
+  function mitLohn(inp, plus, R) {
+    var st = lohnStelle(inp), n = Object.assign({}, inp);
+    if (!st) { // neue Arbeit der ersten Person
+      if (plus <= 0) return null;
+      if (Array.isArray(inp.einkommen)) { n.einkommen = inp.einkommen.concat([{ art: 'lohn', b: plus, p: 1 }]); return liste(n, R); }
+      if ((inp.art1 || (inp.nichtArbeit ? 'rente' : 'lohn')) !== 'ohne' && zahl(inp.brutto) - (inp.adults === 2 ? zahl(inp.brutto2) : 0) > 0) return null; // hat schon Rente, Arbeitslosengeld …: dafür gibt es nur ein Feld
+      n.art1 = 'lohn'; delete n.nichtArbeit; n.brutto = zahl(inp.brutto) + plus;
+      if (zahl(inp.netto) > 0) n.netto = r2(zahl(inp.netto) + R.nettoLohn(plus, lohnOpts(n, 1, R, R.derive(n).heute)).netto);
+      return n;
+    }
+    return variante(inp, Math.max(plus, -st.b), R).inp;
+  }
+  // Liste (einfache Version): b ist ohne n der ausgezahlte Betrag. Neuer Lohn in brutto → Netto dazu aus dem Netto-Rechner
+  function liste(n, R) { var x = n.einkommen[n.einkommen.length - 1]; if (x.art === 'lohn' && leer(x.n)) x.n = R.nettoLohn(x.b, lohnOpts(n, x.p, R, R.derive(n).heute)).netto; return n; }
+  function mitPartner(inp, p, R) {
+    if (inp.adults === 2) return null;
+    p = p || {}; var art = p.art || (zahl(p.brutto) > 0 ? 'lohn' : 'ohne'), b = art === 'ohne' ? 0 : zahl(p.brutto), n = Object.assign({}, inp, { adults: 2, uvgPartner: p.wer || '' });
+    if (Array.isArray(inp.einkommen)) { if (art === 'ohne') return n; n.einkommen = inp.einkommen.concat([Object.assign({ art: art, b: b, p: 2 }, leer(p.netto) ? {} : { n: zahl(p.netto) })]); return liste(n, R); }
+    n.art2 = art; n.brutto2 = b; n.brutto = zahl(inp.brutto) + b;
+    if (!leer(inp.netto) && zahl(inp.netto) > 0) n.netto = r2(zahl(inp.netto) + (!leer(p.netto) ? zahl(p.netto) : art === 'lohn' ? R.nettoLohn(b, lohnOpts(n, 2, R, R.derive(n).heute)).netto : art === 'rente' ? R.derive(Object.assign({}, inp, { einkommen: undefined, adults: 1, art1: 'rente', brutto: b, netto: '' })).netto : b));
+    return n;
+  }
+  function ohnePartner(inp, R) {
+    if (inp.adults !== 2) return null;
+    var n = Object.assign({}, inp, { adults: 1 }); ['art2', 'brutto2', 'nichtArbeit2', 'stkl2', 'kirche2', 'egArt2', 'uvgPartner', 'paarAlter'].forEach(function (k) { delete n[k]; });
+    if (Array.isArray(inp.einkommen)) { n.einkommen = inp.einkommen.filter(function (x) { return !(x && Number(x.p) === 2); }); return n; }
+    var ges = zahl(inp.brutto), b2 = Math.min(zahl(inp.brutto2), ges); n.brutto = r2(ges - b2);
+    if (!leer(inp.netto) && zahl(inp.netto) > 0 && b2 > 0) { // Netto des Haushalts aufteilen: nach dem Netto-Rechner je Lohn, ausgezahlte Beträge voll
+      var heute = R.derive(inp).heute, teil = function (b, art, p) { return b > 0 && (art || 'lohn') === 'lohn' ? R.nettoLohn(b, lohnOpts(inp, p, R, heute)).netto : b; }, n1 = teil(ges - b2, inp.art1, 1), n2 = teil(b2, inp.art2, 2);
+      n.netto = n1 + n2 > 0 ? r2(zahl(inp.netto) * n1 / (n1 + n2)) : 0; if (!(n.netto > 0)) n.netto = '';
+    }
+    return n;
+  }
+  function wasWaereWenn(angaben, aenderung, R) {
+    R = R || Rules; var a = aenderung || {}, alt = Object.assign({}, angaben, { bezug: {} }), neu = alt, hin = [], P = { partnerEin: 1, partnerAus: 1, kindEin: 1, kindAus: 1 };
+    if (a.person) {
+      if (!P[a.person]) return null;
+      neu = a.person === 'partnerEin' ? mitPartner(neu, a.partner, R) : a.person === 'partnerAus' ? ohnePartner(neu, R) : kindZahl(neu, a.person === 'kindEin' ? 1 : -1, a.alter, R);
+      if (!neu) return null;
+      if (/^partner/.test(a.person)) hin.push('ww.steuerklasse'); else if (neu.unterhalt && leer(a.unterhalt)) hin.push('ww.unterhaltPruefen');
+      if (a.person === 'partnerEin' && !(a.partner || {}).wer && zahl(neu.kids) > 0) hin.push('ww.partnerWer');
+      if (a.person === 'partnerAus' && leer(a.miete)) hin.push('ww.mietePruefen');
+    }
+    if (!leer(a.lohn) && zahl(a.lohn)) { neu = mitLohn(neu, zahl(a.lohn), R); if (!neu) return null; }
+    if (!leer(a.miete)) { if (zahl(a.miete) < 0) return null; neu = Object.assign({}, neu, { miete: zahl(a.miete) }); if (zahl(neu.heizkosten) >= zahl(a.miete)) neu.heizkosten = ''; }
+    if (!leer(a.unterhalt)) { if (zahl(a.unterhalt) < 0) return null; neu = Object.assign({}, neu, { unterhalt: zahl(a.unterhalt) }); }
+    var o0 = R.evaluate(alt), o1 = R.evaluate(neu), l0 = leistungen(o0), l1 = leistungen(o1), z0 = zustand(o0, R), z1 = zustand(o1, R);
+    // Geld der Kinder neben den Karten: Kindergeld, Unterhalt, Waisenrente, sicherer Unterhaltsvorschuss, eigener Verdienst
+    var kinder = function (o, z) { return r2((z.kindergeld.hi || 0) + (o.h.kindZahl || 0) + (o.h.kindEink || 0)); }, k0 = kinder(o0, z0), k1 = kinder(o1, z1);
+    var mi = function (z) { return z.stand === 'nein' ? 0 : z.lo != null && z.hi != null ? (z.lo + z.hi) / 2 : null; };
+    var je = o1.results.map(function (r) {
+      var v = z0[r.id], n = z1[r.id], m0 = mi(v), m1 = mi(n), diff = m0 == null || m1 == null || (v.stand === 'nein' && n.stand === 'nein') || (v.lo == null && n.lo == null) ? null : r2(m1 - m0);
+      return { id: r.id, vorher: v, nachher: n, diff: diff, geaendert: v.stand !== n.stand || !!diff || v.lo !== n.lo || v.hi !== n.hi };
+    });
+    var leistPlus = r2(l1.wert - l0.wert), nettoPlus = r2(o1.h.netto - o0.h.netto);
+    return { angaben: neu, netto: { vorher: o0.h.netto, nachher: o1.h.netto }, leist: { vorher: l0, nachher: l1 }, kinder: { vorher: k0, nachher: k1 }, bleibt: r2(nettoPlus + leistPlus + k1 - k0), bleibtNachMiete: r2(nettoPlus + leistPlus + k1 - k0 - (o1.h.miete - o0.h.miete)), wechsel: l0.ids.join(',') !== l1.ids.join(','), wege: { vorher: o0.wege, nachher: o1.wege },
+      unsicher: !l0.ok || !l1.ok || o0.h.uvgOffen !== o1.h.uvgOffen, wahl: l0.wahl || l1.wahl, je: je, hinweise: hin };
+  }
+  // Vorschlag für die Texte der Hinweise; in src/lang kommen sie erst mit der Ansicht
+  var WW_TEXTE = {
+    'ww.steuerklasse': 'Die Steuerklasse kann sich ändern. Das ist hier nicht eingerechnet.', 'ww.unterhaltPruefen': 'Ändert sich auch der Unterhalt für die Kinder? Bitte trag ihn dann neu ein.',
+    'ww.partnerWer': 'Ist die Person der andere Elternteil oder seid ihr verheiratet? Davon hängt der Unterhaltsvorschuss ab.', 'ww.mietePruefen': 'Ändert sich auch die Miete? Bitte trag sie dann neu ein.'
+  };
+
   // ---------- Oberfläche (nur im Browser; ctx von src/app.js: t, esc, name(id), eur(x)) ----------
   var eigen = { betrag: '', std: '', lohn: '' };
   function eigeneStufe() {
@@ -171,6 +266,6 @@ var Mehrarbeit = (function () {
   }
   function zuruecksetzen() { eigen = { betrag: '', std: '', lohn: '' }; }
 
-  return { STUFEN: STUFEN, lohnStelle: lohnStelle, variante: variante, leistungen: leistungen, betrag: betrag, moeglich: moeglich, rechne: rechne, ergebnis: ergebnis, inhalt: inhalt, feldGeaendert: feldGeaendert, zuruecksetzen: zuruecksetzen };
+  return { STUFEN: STUFEN, lohnStelle: lohnStelle, variante: variante, leistungen: leistungen, betrag: betrag, moeglich: moeglich, rechne: rechne, wasWaereWenn: wasWaereWenn, WW_TEXTE: WW_TEXTE, ergebnis: ergebnis, inhalt: inhalt, feldGeaendert: feldGeaendert, zuruecksetzen: zuruecksetzen };
 })();
 if (typeof module !== 'undefined') module.exports = Mehrarbeit;
