@@ -26,4 +26,9 @@ function vorbelegt(T, a, l, tag) {
 }
 // Haushalt zufällig, aber gültig zu Ende beantworten (für Prüfungen am fertigen Antrag)
 function beantworte(T, G, a, fehlende, tag, z) { const { antwort } = require('./fragen-lauf.js'); let l, s = 0; while ((l = (T.lauf(a, tag, ''), fehlende(a))).length && s++ < 1500) { const x = l[0], q = T.fragen[x.id] || G.fragen[x.id], k = { a, privat: null, tag, land: '', x, form: x.form, i: x.person == null ? null : x.person, p: x.person == null ? null : a.personen[x.person], name: '' }; q.setz(k, antwort(q, k, z)); } return a; }
-module.exports = { gemeinsam, sprache, vorbelegt, beantworte };
+// Jede Frage steht für sich: „das“ und „es“ ohne Hauptwort („Wie viel ist das?“) → Liste der Funde. Dieselbe Regel wie textfunde() des Fragen-Bildschirms, hier über alle Fragen und Felder der Tabelle
+function unklar(T, kontexte) {
+  const aus = {}, pruefe = (q, id) => { kontexte(id).forEach((k) => { let t; try { t = typeof q.text === 'function' ? q.text(k) : q.text; } catch (x) { return; } if (/(?:^|\s)(?:das|dies|es|dafür)(?=[?.,]|\s(?!(?:[a-zäöüß]+(?:e|en|es|er) )?[A-ZÄÖÜ]))/i.test(String(t || '').replace(/(?:gibt|geht|gab) es/gi, ''))) aus[id + ': ' + t] = 1; }); Object.values(q.felder || {}).forEach((f) => pruefe(f, id)); };
+  Object.keys(T.fragen).forEach((id) => pruefe(T.fragen[id], id)); return Object.keys(aus);
+}
+module.exports = { gemeinsam, unklar, sprache, vorbelegt, beantworte };

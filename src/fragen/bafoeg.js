@@ -170,7 +170,6 @@ var FragenBafoeg = (function () {
     tage: { art: 'zahl', text: 'An wie vielen Tagen in der Woche gibt es diese Fahrt?', frei: true, zufall: function () { return '5'; }, wenn: function (k) { return /^Pendel/.test(k.eintrag.zweck || ''); } }, kosten: { art: 'betrag', text: 'Was kostet die Fahrt?', hilfe: 'Beim täglichen Weg der Preis im Monat. Bei Heimfahrten der Preis für einmal hin und zurück.', wenn: e('womit', 'Bus oder Bahn') }, km: { art: 'zahl', text: 'Wie viele Kilometer hat die Fahrt?', hilfe: 'Der kürzeste Weg, hin und zurück. Bei der einmaligen Anreise nur der Hinweg.', wenn: function (k) { return /^Kraft/.test(k.eintrag.womit || ''); } } };
   var ZEITRAUM = { beantragt: { art: 'jn', kurz: 'Antrag ist schon beim Amt', text: 'Ist der Antrag schon beim Amt?', hilfe: 'Auch ein kurzer Brief ohne Formular zählt.' }, am: { art: 'datum', text: 'An welchem Tag ist er dort angekommen?', wenn: e('beantragt', 'ja') }, von: { art: 'monat', text: 'Ab welchem Monat soll Geld gezahlt werden?' }, bis: { art: 'monat', text: 'Bis zu welchem Monat soll Geld gezahlt werden?' } };
   function spanne(k) { return txt(b(k).bwzVon) + ' bis ' + txt(b(k).bwzBis); }
-  function ist(id, v) { return function (k) { return b(k)[id] === v; }; }
 
   var fragen = {
     // Für wen, welcher Antrag
