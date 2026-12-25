@@ -15,7 +15,7 @@ const FAM = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 145
   const oben = (p) => p.$$eval('#aw .aw > .aw-antraege [data-aw-wahl]', (l) => l.map((x) => [x.dataset.awWahl, (x.querySelector('.aw-klein') || {}).textContent || '']));
   for (const breite of [390, 1280]) {
     const p = await seite(breite, FAM); await auf(p); const l = await oben(p), alle = await p.$$eval('#aw [data-aw-wahl]', (x) => x.map((y) => y.dataset.awWahl));
-    ck(breite + ': passende zuerst, jeder Antrag genau einmal', l.length > 1 && l.length < 13 && l.every((x) => x[1]) && alle.length === 13 && new Set(alle).size === 13, [l, alle]);
+    ck(breite + ': passende zuerst, jeder Antrag genau einmal', l.length > 1 && l.length < 15 && l.every((x) => x[1]) && alle.length === 15 && new Set(alle).size === 15, [l, alle]);
     ck(breite + ': „Passt wahrscheinlich“ steht vor „Möglich“', !/Möglich.*Passt/.test(l.map((x) => x[1]).join()), l); ck(breite + ': Kindergeld passt zur Familie, Pflegegrad nicht', l.some((x) => x[0] === 'kindergeld') && !l.some((x) => x[0] === 'pflege'), l);
     ck(breite + ': übrige zugeklappt, kein seitliches Scrollen', !(await p.isVisible('#aw [data-aw-wahl="pflege"]')) && await breit(p));
     if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, 'wahl-' + breite + '.png'), fullPage: true });
@@ -26,10 +26,10 @@ const FAM = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 145
     if (breite === 390) { // anderer Vorgang: Auswahl zu, nichts Passendes vom vorigen
       await p.evaluate(() => window.__solo.ansicht && window.__solo.ansicht('start')); if (!(await p.isVisible('#dwAntrag'))) await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await auf(p);
       const vor = await p.evaluate(() => window.__solo.aktiv()); await p.evaluate(() => window.__solo.vgAnlegen('Anderer')); await p.waitForFunction((v) => window.__solo.aktiv() !== v, vor); ck('Vorgangswechsel schließt die Auswahl', !(await p.isVisible('#aw')));
-      await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await auf(p); ck('neuer Vorgang: nichts Passendes vom vorigen', !(await p.$('#aw .aw-antrag .aw-klein')) && !(await p.$('#aw .aw-zur-mappe'))); await p.evaluate(() => window.__solo.lang('ar')); ck('Sprachwechsel: Auswahl bleibt', (await p.$$('#aw [data-aw-wahl]')).length === 13);
+      await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await auf(p); ck('neuer Vorgang: nichts Passendes vom vorigen', !(await p.$('#aw .aw-antrag .aw-klein')) && !(await p.$('#aw .aw-zur-mappe'))); await p.evaluate(() => window.__solo.lang('ar')); ck('Sprachwechsel: Auswahl bleibt', (await p.$$('#aw [data-aw-wahl]')).length === 15);
     }
   }
-  const q = await seite(390, null); await auf(q); ck('ohne Check: alle 13 sichtbar, Weg zum Check, kein Mappen-Link', (await oben(q)).length === 13 && await q.isVisible('#aw .aw-zum-check') && !(await q.$('#aw .aw-zur-mappe')));
+  const q = await seite(390, null); await auf(q); ck('ohne Check: alle 15 sichtbar, Weg zum Check, kein Mappen-Link', (await oben(q)).length === 15 && await q.isVisible('#aw .aw-zum-check') && !(await q.$('#aw .aw-zur-mappe')));
   if (process.env.BILDER) await q.screenshot({ path: path.join(process.env.BILDER, 'wahl-leer.png'), fullPage: true });
   await q.click('#aw .aw-zum-check'); ck('„Erst den Check machen“ öffnet den Check', !(await q.isVisible('#aw')) && await q.evaluate(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen'));
   ck('keine Skriptfehler', !err.length, err); await b.close(); if (!fs.existsSync(DATEI)) rot++;
