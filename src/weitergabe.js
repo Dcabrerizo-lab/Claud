@@ -45,7 +45,7 @@ var Weitergabe = (function () {
   // lotse.pruefung: Eingaben aus „Brief prüfen“ (F7 Schritt 2, 21.12.2026), nur mit ausdrücklich gesetztem Haken und nur als Auszug (pruefungAuszug)
   // lotse.schreiben: in „Brief prüfen“ erstellte Widersprüche (Text, immer deutsch; src/app.js schreibenMerken), seit 13.12.2026 Teil der Weitergabe
   // lotse.antraege („Meine Anträge“) seit 13.12.2026 (Entscheidung E4). lotse.herkunft (Hinweis „von Ratsuchenden“) wird bewusst NICHT weitergegeben.
-  // lotse.akte und lotse.akte-privat (Antrag ausfüllen lassen, 25.12.2026): NICHT in FELDER, gehen nie mit; eigener Haken folgt später. Test [antragsweg-app]
+  // lotse.akte und lotse.akte-privat (Antrag ausfüllen lassen, 25.12.2026): NICHT in FELDER, gehen nie mit; eigener Haken folgt später: dann Akte nur über AsylblgAntrag.ohneAufenthalt(a), Aufenthalt nur mit zusätzlichem eigenen Haken. Test [antragsweg-app]
   // Teile beim Weitergeben (Haken): je Feld einer, dazu 'p' = Name, Geburtsdatum, Anschrift, Telefon aus lotse.state (einzeln abwählbar, Datensparsamkeit)
   // – ohne 'p' gehen auch keine Widersprüche ('schreiben') mit, weil darin Name und Anschrift stehen (vorgangBauen)
   var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'schreiben', 'pruefung', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];

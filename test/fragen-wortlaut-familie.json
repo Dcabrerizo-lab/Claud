@@ -1,5 +1,5 @@
 {
- "hinweis": "Frage → Zeile im Vordruck und was dort gemeint ist (in eigenen Worten). Verglichen am 25.12.2026 mit KG 1/Anlage Kind (September 2025), KiZ 1 (September 2024), Anlagen AnA und AnK (Juli 2026), Hinweisen (Juli 2026) und dem bundeseinheitlichen Antrag auf Elterngeld (April 2025). Frage geändert → Zeile neu vergleichen.",
+ "hinweis": "Frage → Zeile im Vordruck und was dort gemeint ist (in eigenen Worten). Verglichen am 25.12.2026 mit KG 1/Anlage Kind (September 2025), KiZ 1 (September 2024), Anlagen AnA und AnK (Juli 2026), Hinweisen (Juli 2026) und dem bundeseinheitlichen Antrag auf Elterngeld (April 2025). Frage geändert → Zeile neu vergleichen. Arbeitslosengeld (kein Vordruck: Anleitungen der Bundesagentur und Gesetz) und Asylbewerberleistungen (Antrag der Stadt Dresden, Vdr. 50.539/1, 10/2021): ebenfalls 25.12.2026.",
  "kindergeld": {
   "status": {
    "zeile": "KG 1 Kopf und Punkt 5, 6",
@@ -420,6 +420,162 @@
   "personGewechselt": {
    "zeile": "kein Feld",
    "meint": "gelten die Antworten noch für die Person auf dieser Karte"
+  }
+ },
+ "arbeitslosengeld": {
+  "personGewechselt": {
+   "zeile": "kein Feld",
+   "meint": "anderer Vorname auf derselben Karte: fragen statt still löschen"
+  },
+  "wer": {
+   "zeile": "kein Feld",
+   "meint": "der Online-Antrag läuft über das Konto genau einer Person"
+  },
+  "stand": {
+   "zeile": "kein Feld",
+   "meint": "Bestätigung veränderlicher Angaben im Antragsmonat"
+  },
+  "zuletzt": {
+   "zeile": "SGB III § 38 Abs. 1",
+   "meint": "Arbeits- oder Ausbildungsverhältnis; betriebliche Ausbildung ohne Meldepflicht"
+  },
+  "ende": {
+   "zeile": "SGB III § 38 Abs. 1",
+   "meint": "Zeitpunkt, an dem das Arbeits- oder Ausbildungsverhältnis endet"
+  },
+  "kuendigung": {
+   "zeile": "SGB III § 159 Abs. 1 Nr. 1",
+   "meint": "wer das Beschäftigungsverhältnis gelöst hat (Sperrzeit bei Arbeitsaufgabe)"
+  },
+  "gemeldet": {
+   "zeile": "SGB III § 38 Abs. 1",
+   "meint": "Arbeitsuchendmeldung schon erfolgt"
+  },
+  "kenntnis": {
+   "zeile": "SGB III § 38 Abs. 1 Satz 2",
+   "meint": "Tag, an dem der Zeitpunkt des Endes bekannt wurde"
+  },
+  "alo": {
+   "zeile": "SGB III § 141 Abs. 1",
+   "meint": "Arbeitslosmeldung schon erfolgt"
+  },
+  "zeiten": {
+   "zeile": "Anleitung ba217874/ba229852, Punkt 4 „Werdegang“; SGB III § 147 Abs. 1",
+   "meint": "Beschäftigungen und weitere Zeiten vor dem Antrag; Adresse des Arbeitgebers für die Arbeitsbescheinigung (ba262186)"
+  },
+  "kann": {
+   "zeile": "SGB III § 138 Abs. 5 Nr. 1",
+   "meint": "kann eine Beschäftigung von mindestens 15 Stunden in der Woche ausüben"
+  },
+  "neben": {
+   "zeile": "SGB III § 138 Abs. 3, § 155",
+   "meint": "Erwerbstätigkeit neben der Arbeitslosigkeit: angestellt, selbständig, mithelfend in der Familie"
+  },
+  "nebenStunden": {
+   "zeile": "SGB III § 138 Abs. 3",
+   "meint": "Arbeitszeit aller Tätigkeiten zusammen, Grenze 15 Stunden"
+  },
+  "nebenArt": {
+   "zeile": "SGB III § 155 Abs. 1",
+   "meint": "selbständig und mithelfend: Betriebseinnahmen mit Pauschale; angestellt: Einkommen nach Abzügen"
+  },
+  "nebenLohn": {
+   "zeile": "SGB III § 155 Abs. 1 Satz 1",
+   "meint": "Einkommen nach Steuern und Sozialversicherungsbeiträgen"
+  },
+  "nebenEin": {
+   "zeile": "SGB III § 155 Abs. 1 Satz 2",
+   "meint": "Betriebseinnahmen vor Abzug der Ausgaben"
+  },
+  "nebenKosten": {
+   "zeile": "SGB III § 155 Abs. 1 Satz 2",
+   "meint": "Betriebsausgaben: 30 Prozent pauschal, höhere mit Nachweis"
+  },
+  "kindergeldKind": {
+   "zeile": "SGB III § 149 Nr. 1",
+   "meint": "mindestens ein steuerliches Kind, auch der Ehepartnerin oder des Ehepartners"
+  },
+  "klasse": {
+   "zeile": "SGB III § 153 Abs. 2",
+   "meint": "Lohnsteuerklasse zu Beginn des Jahres, in dem der Anspruch entsteht, mit Faktor"
+  },
+  "leistungen": {
+   "zeile": "SGB III § 156 Abs. 1",
+   "meint": "zuerkannte Leistungen, bei denen der Anspruch ruht; Teilrente mit eigener Regel"
+  }
+ },
+ "asylbewerberleistungen": {
+  "personGewechselt": {
+   "zeile": "kein Feld",
+   "meint": "anderer Vorname auf derselben Karte: fragen statt still löschen"
+  },
+  "stand": {
+   "zeile": "kein Feld",
+   "meint": "Bestätigung veränderlicher Angaben im Antragsmonat"
+  },
+  "vertreter": {
+   "zeile": "Dresden 3",
+   "meint": "antragstellende Person, wenn sie nicht selbst die Leistung bekommen soll"
+  },
+  "vertretung": {
+   "zeile": "Dresden 3",
+   "meint": "Name, Anschrift und Telefon dieser Person"
+  },
+  "beruf": {
+   "zeile": "Dresden 1, 2 und 7",
+   "meint": "Beruf; ohne Beruf ausdrücklich"
+  },
+  "einreise": {
+   "zeile": "Dresden 1 und 2",
+   "meint": "letzte Einreise nach Deutschland oder Aufenthalt in Deutschland seit"
+  },
+  "status": {
+   "zeile": "Dresden 1 und 2",
+   "meint": "Aufenthaltsgestattung, Aufenthaltserlaubnis, Duldung oder sonstiger Status"
+  },
+  "verwandt": {
+   "zeile": "Dresden 7",
+   "meint": "Grad der Verwandtschaft der übrigen Personen im Haushalt"
+  },
+  "kv": {
+   "zeile": "Dresden 5.1",
+   "meint": "Mitglied einer Krankenversicherung: nein, Pflicht, freiwillig, Familie, privat"
+  },
+  "kvBeitrag": {
+   "zeile": "Dresden 5.1",
+   "meint": "monatlicher Betrag"
+  },
+  "antraege": {
+   "zeile": "Dresden 5.2",
+   "meint": "Anträge auf Sozialleistungen bei anderen Behörden"
+  },
+  "antraegeBei": {
+   "zeile": "Dresden 5.2",
+   "meint": "bei welcher Behörde"
+  },
+  "arbeit": {
+   "zeile": "Dresden 6.1",
+   "meint": "Tätigkeit, für die es Geld gibt, auch Ausbildung und geringfügig"
+  },
+  "ag": {
+   "zeile": "Dresden 6.1",
+   "meint": "Adresse des Arbeitgebers"
+  },
+  "gelder": {
+   "zeile": "Dresden 6.2",
+   "meint": "andere Gelder mit Art und Betrag"
+  },
+  "verDe": {
+   "zeile": "Dresden 6.3",
+   "meint": "Vermögen in Deutschland"
+  },
+  "verAus": {
+   "zeile": "Dresden 6.3",
+   "meint": "Vermögen im Ausland"
+  },
+  "vermoegen": {
+   "zeile": "Dresden 6.3",
+   "meint": "Bargeld, Girokonto, andere Guthaben, Fahrzeug mit Art, Kennzeichen, Baujahr"
   }
  }
 }

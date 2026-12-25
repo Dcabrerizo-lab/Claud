@@ -7,7 +7,7 @@
 // ctx (src/app.js): { t, lang, vorgang(), laden(key, cb), schreiben(key, text|null) → false wenn nicht gespeichert, defekt(key, text), check() → { state, person } | null,
 //   lib() → Promise<pdf-lib>, schrift() → Promise<{ schrift, fontkit }>, ausgeben(bytes, name) → Promise, scan (nur App) }
 /* global Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder */
-/* global FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad */
+/* global FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen */
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
   'use strict';
@@ -97,6 +97,7 @@ var AntragswegApp = (function () {
   ANTRAEGE.wbs = mitFragen('wbs', function () { return FragenWbs; }, 'der Behörde', function () { return WbsFelder.FASSUNGEN; }); ANTRAEGE.rundfunk = mitFragen('rundfunk', function () { return FragenRundfunk; }, 'des Beitragsservice');
   ANTRAEGE.gsa = mitFragen('gsa', function () { return FragenSozialhilfe; }, 'des Sozialamts'); ANTRAEGE.uvg = mitFragen('uvg', function () { return FragenUnterhaltsvorschuss; }, JA); ANTRAEGE.but = mitFragen('but', function () { return FragenBildung; }, 'der Behörde');
   ANTRAEGE.bafoeg = mitFragen('bafoeg', function () { return FragenBafoeg; }, 'des BAföG-Amts'); ANTRAEGE.ausweis = mitFragen('ausweis', function () { return FragenAusweis; }, 'des Versorgungsamts'); ANTRAEGE.pflege = mitFragen('pflege', function () { return FragenPflegegrad; }, 'der Pflegekasse');
+  ANTRAEGE.alg1 = mitFragen('alg1', function () { return FragenArbeitslosengeld; }, 'der Agentur für Arbeit'); ANTRAEGE.asylblg = mitFragen('asylblg', function () { return FragenAsylbewerberleistungen; }, 'des Amts'); // beide ohne Vordruck: Blatt
   var AKTE = 'lotse.akte', PRIVAT = 'lotse.akte-privat', MAX = 20 * 1024 * 1024;
   var AUCH = { hlu: 'gsa', bab: 'bafoeg' }; // zweite Leistung mit demselben Antrag
   var ctx = null, sek = null, box = null, vgId = null, mappeWar = false, von = null, lauf = 0, holSeite = false, neben = null /* Seite „Konto und Nummern“: zurück zum Antrag */, liestGerade = false;

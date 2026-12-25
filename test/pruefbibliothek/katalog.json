@@ -4989,6 +4989,82 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-alg-blatt",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Arbeitslosengeld (kein Vordruck, Blatt für den Online-Antrag): Fristen § 38 und § 141 SGB III einschließlich Monatsende, Schaltjahr und Jahreswechsel, keine frühe Meldung bei betrieblicher Ausbildung; Betriebseinnahmen nie als Gewinn; veraltete Angaben, fremdes Konto und Antworten einer anderen Person nie im Blatt; ohne feste Wohnung und Ausland keine Sackgasse",
+   "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-arbeitslosengeld",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Arbeitslosengeld: 600 Zufallshaushalte werden immer fertig, jede Frage mit Quelle (Anleitung der Bundesagentur oder Gesetz) in fragen-wortlaut-familie.json, „Stimmt das noch?“ verschweigt nichts, was auf dem Blatt steht",
+   "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-arbeitslosengeld.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-asylblg-blatt",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Asylbewerberleistungen (Blatt nach dem Antrag der Stadt Dresden): Aufenthaltsstatus und Einreise nur bei antragstellender Person und Partner, nie bei Kindern oder anderen, nie geraten; ohneAufenthalt() entfernt jede Spur; Weitergabe nimmt die Akte nicht oder nur so mit",
+   "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-asylblg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-asylbewerberleistungen",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Asylbewerberleistungen: 600 Zufallshaushalte werden immer fertig, nur Fragen des Vordrucks (keine Fluchtgründe), „Weiß ich nicht“ löscht nie Bekanntes, leere Liste heißt nie „keine“, keine Drohung und keine Zusage",
+   "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-asylbewerberleistungen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ausfuellhilfe",
    "bereich": "Bedienung",
    "pruefung": "Ausfüllhilfe für die 5 häufigsten Anträge (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Pflegegrad, Grundsicherung im Alter) in SoLo Start: Inhalte mit Quelle und Stand je Frage, Werte nur aus dem Check (nichts erfunden), Kette Check → Antragsmappe → Ausfüllhilfe → zurück zur Mappe ohne Datenverlust, geänderte Werte erscheinen neu, ohne Lizenz sichtbar und ohne Berater-Inhalte [ansicht-rs]; Laden erst bei Bedarf (CSP über Prüfsumme); „PDF direkt ausfüllen“ nicht enthalten",
