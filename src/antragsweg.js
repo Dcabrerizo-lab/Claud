@@ -54,7 +54,7 @@ var Antragsweg = (function () {
   var ZUSATZ = { VE: 'Anlage VE: zusammen wohnen ohne Ehe', UH1: 'Anlage UH1: Unterhalt nach Trennung', UH2: 'Anlage UH2: Unterhalt bei Schwangerschaft', UH3: 'Anlage UH3: Elternteil außerhalb des Haushalts', SV: 'Anlage SV: Versicherung', EKS: 'Anlage EKS: Selbständige',
     MEB: 'Anlage MEB: teureres Essen aus medizinischen Gründen', BB: 'Anlage BB: besonderer Bedarf', UF: 'Anlage UF: Unfall', HG: 'Anlage HG: Verwandte im Haushalt', '?': 'Frag das Jobcenter, welche Anlage nötig ist' };
   var HAND = { konto: 'Kontoverbindung', nummern: 'Rentenversicherungsnummer und Steuer-ID', geschlecht: 'Geschlecht', mitbewohner: 'Mit wem du sonst noch zusammenwohnst', kindRest: 'Schulbedarf, Einnahmen und eine Schwangerschaft des Kindes', geburtsname: 'Früherer Name, falls es einen gibt', wohnhaftBei: 'Bei wem du gerade wohnst', einreise: 'Datum der Einreise nach Deutschland, falls vorher im Ausland gelebt',
-    lebensunterhalt: 'Wovon du in den letzten 5 Jahren gelebt hast', ausbildungsfoerderung: 'Ob BAföG oder Ähnliches für ein Kind vom Elterneinkommen abhängt', flaeche: 'Größe und Räume der Wohnung',
+    kindergeld: 'Ob jemand Kindergeld bekommt', lebensunterhalt: 'Wovon du in den letzten 5 Jahren gelebt hast', ausbildungsfoerderung: 'Ob BAföG oder Ähnliches für ein Kind vom Elterneinkommen abhängt', flaeche: 'Größe und Räume der Wohnung',
     heizart: 'Womit geheizt und gekocht wird', eigentum: 'Kosten des Eigenheims', warmwasserBrennstoff: 'Womit das Wasser warm wird', direktzahlung: 'Ob die Miete direkt an den Vermieter gehen soll', versicherungen: 'Beiträge zu Versicherungen', mehrAutos: 'Weitere Fahrzeuge',
     unterschrift: 'Datum und Unterschrift', 'zu:konto': 'Konten mit Kontostand', 'zu:auto': 'Baujahr und Kilometerstand', 'zu:zweiteStelle': 'Zweiter Arbeitgeber', 'zu:fahrtkosten': 'Weg zur Arbeit', 'zu:sonstigeEinnahmen': 'Welches andere Geld' };
 
@@ -72,9 +72,9 @@ var Antragsweg = (function () {
     return w;
   }
   // Auswahl als große Knöpfe; danach Seite neu zeichnen, weil Folgefragen davon abhängen
-  function wahl(o, id, frage, optionen, texte, wer) {
+  function wahl(o, id, frage, optionen, texte, wer, danach) {
     var w = el('fieldset', 'aw-wahl'); w.setAttribute('data-aw-wahl', id); if (frage) w.appendChild(el('legend', '', frage)); var r = el('div', 'aw-reihe');
-    optionen.forEach(function (x) { var b = knopf('aw-chip', texte[x], function () { o[id] = x; sichern(); zeichnen(b.getAttribute('data-aw-id')); }); b.setAttribute('aria-pressed', String(o[id] === x)); b.setAttribute('data-aw-id', id + ':' + x + ':' + (wer == null ? c.akte.personen.indexOf(o) : wer)); r.appendChild(b); });
+    optionen.forEach(function (x) { var b = knopf('aw-chip', texte[x], function () { o[id] = x; if (danach) danach(x); sichern(); zeichnen(b.getAttribute('data-aw-id')); }); b.setAttribute('aria-pressed', String(o[id] === x)); b.setAttribute('data-aw-id', id + ':' + x + ':' + (wer == null ? c.akte.personen.indexOf(o) : wer)); r.appendChild(b); });
     w.appendChild(r); return w;
   }
   // Eine Frage für alle: Namen antippen. liste: Personen, die die Frage betrifft; lies/setz: Wert je Person
@@ -178,6 +178,9 @@ var Antragsweg = (function () {
       ekListe().forEach(function (x) { b.appendChild(jnFrage(x)); });
     }, fertig: function () { erwachsene().forEach(function (i) { if (c.akte.personen[i].arbeit !== 'ja') c.akte.personen[i].arbeit = 'nein'; }); restNein(ekListe()); } },
     einnahmen: { rest: true, zeigen: function (b) {
+      // Kindergeld je Kind ausdrücklich, solange es weder im Check steht noch bei jemandem angetippt ist (oder schon beantwortet wurde)
+      var KG = { ja: 'Ja', nein: 'Nein', beantragt: 'Beantragt', unklar: 'Weiß ich nicht' }, kf = A().kindergeldFragen(c.akte, tag()).filter(function (i) { return c.akte.personen[i].kindergeld || !A().bekommtKindergeld(c.akte); });
+      if (kf.length) { var kk = el('div', 'aw-karte'); kf.forEach(function (i) { kk.appendChild(wahl(c.akte.personen[i], 'kindergeld', 'Bekommt jemand Kindergeld für ' + rufname(i) + '?', A().KINDERGELD, KG, i, function (v) { A().kindergeldAntwort(c.akte, i, v, tag()); })); }); b.appendChild(kk); }
       var w = erwachsene(), m = el('details', 'aw-mehr'); m.appendChild(el('summary', '', 'Weitere Arten von Geld')); b.appendChild(el('p', 'aw-klein', 'Kindergeld und anderes Geld für Kinder unter 15 bei der Person antippen, die es bekommt.'));
       Object.keys(EIN).forEach(function (x, n) { var l = function (i) { var p = c.akte.personen[i]; return p.einnahmen || (p.einnahmen = []); };
         var f = werTrifft(x, w, function (i) { return l(i).indexOf(x) >= 0; }, function (i, an) { c.akte.personen[i].einnahmen = l(i).filter(function (y) { return y !== x && y !== 'Keine'; }).concat(an ? [x] : []); }, [EIN[x]]);
@@ -267,7 +270,7 @@ var Antragsweg = (function () {
       if (!ziel && x.id === 'autos') ziel = [].slice.call(box.querySelectorAll('[data-aw="wem"],[data-aw="modell"],[data-aw="wert"]')).filter(function (y) { return !y.value.trim(); })[0] || box.querySelector('[data-aw="wert"]');
       if (ziel) { if (ziel.tagName === 'INPUT') ziel.setAttribute('aria-invalid', 'true'); var e = ziel.closest('.aw-feld, .aw-wahl, .aw-wer, .aw-check'); if (e) e.classList.add('fehlt'); erstes = erstes || ziel; } 
     });
-    if (o.some(function (x) { return x.grund; })) { m.textContent = o.some(function (x) { return x.fakt; }) ? 'Im Check steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Stimmt nicht mehr“.' : o.some(function (x) { return x.grund && x.id === 'konto'; }) ? 'Du hast eine IBAN eingetragen. Dann gehört auch das Konto zum Vermögen. Ist es das Konto von jemand anderem, trage am Ende bei der IBAN den Namen ein.' : 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
+    if (o.some(function (x) { return x.grund; })) { m.textContent = o.some(function (x) { return x.fakt; }) ? 'Im Check steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Stimmt nicht mehr“.' : o.some(function (x) { return x.grund && x.id === 'Kindergeld'; }) ? 'Tippe bei „Kindergeld“ an, wer es bekommt.' : o.some(function (x) { return x.grund && x.id === 'andereLeistung'; }) ? 'Kindergeld ist beantragt. Tippe bei „andere Leistungen“ an, wer es beantragt hat.' : o.some(function (x) { return x.grund && x.id === 'konto'; }) ? 'Du hast eine IBAN eingetragen. Dann gehört auch das Konto zum Vermögen. Ist es das Konto von jemand anderem, trage am Ende bei der IBAN den Namen ein.' : 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
     // Keine Sackgasse: Was man nicht weiß, bleibt leer und steht am Ende in der Liste. Widersprüche müssen weg, Name, Geburtsdatum und Wohnform müssen da sein (davon hängen die Formulare ab).
     var tr = box.querySelector('.aw-trotzdem'); tr.textContent = ''; if (seite !== 'haushalt' && !o.some(function (x) { return x.grund || x.id === 'wohnen'; })) tr.appendChild(knopf('aw-link', 'Weiß ich gerade nicht, ich trage es später selbst ein', bestaetigen));
     m.textContent = o.length === 1 ? 'Eine Angabe fehlt noch oder stimmt nicht.' : o.length + ' Angaben fehlen noch oder stimmen nicht.'; if (erstes) erstes.focus();
