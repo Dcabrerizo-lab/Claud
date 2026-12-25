@@ -50,7 +50,7 @@
   "ant.wid.vorbei": "Selon ce calcul, le dernier jour pour contester la décision (Bescheid) était le {datum}. Si la lettre est arrivée plus tard ou si la décision n’indique pas comment la contester (Rechtsbehelfsbelehrung), le délai peut encore courir. Un service de conseil peut le vérifier – et aussi si la décision peut encore être modifiée.",
   "ant.ausfuellen": "Faire remplir la demande",
   "ant.nurDe": "Les formulaires sont en allemand. Pour le moment, ces pages le sont aussi.",
-  "ant.neuForm": "Tes informations ont changé. Crée à nouveau les formulaires.",
+  "ant.neuForm": "Les formulaires ne correspondent plus à tes informations. Crée-les à nouveau.",
   "ant.nichtMit": "Le nom, l'adresse et la date de naissance de la demande figurent comme expéditeur dans tes lettres ; tu peux les décocher lors de la transmission. Rien d'autre de la demande n'est transmis. Apporte plutôt les formulaires imprimés.",
   "ant.teil": "les données de « Faire remplir la demande », avec compte, numéro fiscal et numéro d’assurance retraite"
 }
