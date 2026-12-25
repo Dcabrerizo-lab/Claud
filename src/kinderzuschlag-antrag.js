@@ -101,7 +101,7 @@ var KinderzuschlagAntrag = (function () {
   function wohnungLeer(a) { WOHNUNG.forEach(function (k) { delete a.kiz[k]; }); delete a.warmwasser; return a; }
   function wohnungNeu(a, andere) { var h = a.kiz = a.kiz || {}; if (andere) { wohnungLeer(a); delete a.wohnen; } h.wohnFuer = PS().anschrift(ichVon(a)); }
   function aufraeumen(a) { PS().aufraeumen(a, BEREICHE()); var o = PS().anschrift(ichVon(a)); if (o && !umzug(a)) (a.kiz = a.kiz || {}).wohnFuer = o; return a; }
-  function passend(a) { a = PS().passend(a, BEREICHE()); if (!umzug(a)) return a; a = wohnungLeer(PS().kopie(a)); a.kiz.umzugOffen = true; return a; }
+  function passend(a, nurSicher) { a = PS().passend(a, BEREICHE(), nurSicher); if (!umzug(a)) return a; a = wohnungLeer(PS().kopie(a)); a.kiz.umzugOffen = true; return a; }
 
   // ---------- Die zweite Person stellt den Antrag: Kopie der Akte mit vertauschten Rollen, alle Funktionen laufen darauf unverändert ----------
   function steller(a) { var id = (a.kiz || {}).steller, x = rolle(a, 'partner')[0]; return id && x && x.p.id === id ? x.i : 0; } // 0 = ich; Person nicht mehr im Haushalt → ich
@@ -124,8 +124,8 @@ var KinderzuschlagAntrag = (function () {
   // Was in der Ansicht fehlt, gehört in der echten Akte an die richtige Stelle
   var GEGEN = { zuMir: 'zuPartner', zuPartner: 'zuMir', verhMir: 'verhPartner', verhPartner: 'verhMir' };
   function fehlende(a, tag) {
-    a = passend(a); var i = steller(a); if (!i) return offen(a, tag);
-    return offen(sicht(a), tag).map(function (x) { var e = {}; Object.keys(x).forEach(function (k) { e[k] = x[k]; }); e.id = GEGEN[x.id] || x.id; if (x.person === 0) e.person = /^(str|nr|plz|ort|wohnland)$/.test(x.id) ? 0 : i; else if (x.person === i) e.person = 0; return e; });
+    var gew = PS().offene(a, BEREICHE()); a = passend(a, true); var i = steller(a); if (!i) return gew.concat(offen(a, tag));
+    return gew.concat(offen(sicht(a), tag).map(function (x) { var e = {}; Object.keys(x).forEach(function (k) { e[k] = x[k]; }); e.id = GEGEN[x.id] || x.id; if (x.person === 0) e.person = /^(str|nr|plz|ort|wohnland)$/.test(x.id) ? 0 : i; else if (x.person === i) e.person = 0; return e; }));
   }
 
   // ---------- Was noch fehlt: [{ id, seite, person?, grund? }] ----------

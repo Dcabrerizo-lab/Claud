@@ -64,6 +64,10 @@
   "wohnland": {
    "zeile": "Anschrift",
    "meint": "Staat, wenn nicht Deutschland"
+  },
+  "personGewechselt": {
+   "zeile": "kein Feld",
+   "meint": "gelten die Antworten noch für die Person auf dieser Karte"
   }
  },
  "kinderzuschlag": {
@@ -214,6 +218,10 @@
   "umgezogen": {
    "zeile": "kein Feld",
    "meint": "gelten die Antworten zur Wohnung noch für diese Anschrift"
+  },
+  "personGewechselt": {
+   "zeile": "kein Feld",
+   "meint": "gelten die Antworten noch für die Person auf dieser Karte"
   }
  },
  "elterngeld": {
@@ -408,6 +416,10 @@
   "familienstand": {
    "zeile": "2.b",
    "meint": "Familienstand beider Eltern"
+  },
+  "personGewechselt": {
+   "zeile": "kein Feld",
+   "meint": "gelten die Antworten noch für die Person auf dieser Karte"
   }
  }
 }
