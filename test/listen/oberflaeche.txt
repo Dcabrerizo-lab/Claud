@@ -26,6 +26,7 @@ node test/test-brief-einfach.js
 node test/test-brief-sg.js
 node test/test-brief-rot.js
 node test/test-navigation.js
+node test/test-navigation-ruecksprung.js
 node test/test-frisch-dom.js
 node test/test-profi-dom.js
 node test/test-rate-dom.js
@@ -100,6 +101,7 @@ node test/test-kette-vorschau-betraege.js
 node test/test-kette-tresor.js
 node test/test-kette-leeren.js
 node test/test-kette-start.js
+node test/test-kette-absender.js
 node test/test-kette-brief-felder.js
 node test/test-pflege-start.js start
 node test/test-suche.js start
@@ -113,6 +115,7 @@ node test/test-lizenz-verwaltung.js
 node test/test-statistik-dom.js
 node test/test-stat-beratung-dom.js
 node test/test-berater-faelle.js
+node test/test-arbeitsplatz.js
 node test/test-ausfuellhilfe-dom.js
 node test/test-kontoauszug-dom.js
 SOLO_DATEI=solo-start.html node test/test-kette-kontoauszug.js

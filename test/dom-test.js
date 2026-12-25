@@ -43,7 +43,9 @@ check('Start ohne Beispielwerte: leeres Formular', d.getElementById('ek1Brutto')
 check('[hilfen-aufraeumen] Start ohne Karten und ohne Kasten „So geht\'s“', d.getElementById('cards').innerHTML === '' && cards().length === 0, d.getElementById('cards').innerHTML.slice(0, 200));
 check('Start: Beispiel-Hinweis versteckt', d.getElementById('sampleNotice').hidden === true);
 beispiel('p1');
-check(KARTEN.length + ' Ergebnis-Karten', cards().length === KARTEN.length, cards().length);
+// Rundfunk ist an eine befreiende Leistung gekoppelt (Zeile in deren Karte) oder hat eine eigene Karte, nie beides und nie keins ([rf-koppeln])
+const alleKarten = () => cards().length + (d.querySelector('#c-rundfunk') ? 0 : d.querySelector('#cards .karte-rf') ? 1 : 0) === KARTEN.length;
+check(KARTEN.length + ' Ergebnis-Karten', alleKarten(), cards().length);
 check('Beispiel 1: Wohngeld, Kinderzuschlag, Kindergeld wahrscheinlich', ['Wohngeld', 'Kinderzuschlag', 'Kindergeld'].every((n) => level(n) === 'ja'), names() + ' | ' + pills());
 check('Zusammenfassung zeigt Anzahl', /\d+ wahrscheinlich/.test(d.getElementById('count').textContent), d.getElementById('count').textContent);
 check('Unwahrscheinliche Leistungen sind eingeklappt gruppiert', d.querySelector('.neinbox') !== null && d.querySelector('.neinbox').open === false);
@@ -120,7 +122,7 @@ setChk('b-grundsicherungsgeld', true);
 check('Grundsicherungsgeld: Hinweis in der Wohngeld-Karte', /Du bekommst Grundsicherungsgeld/.test(d.getElementById('c-wohngeld').textContent));
 beispiel('p1');
 d.getElementById('adults2').checked = true; fire(d.getElementById('adults2'), 'change');
-check('Zwei Erwachsene werden übernommen', cards().length === KARTEN.length);
+check('Zwei Erwachsene werden übernommen', alleKarten());
 
 // ---------- Einkommen je Person: nur passende Felder, verständliche Beschriftung ----------
 beispiel('p1');
@@ -158,7 +160,7 @@ check('Große Schrift schaltet Klasse', d.getElementById('app').classList.contai
 
 // Leere Eingaben
 ['miete', 'ek1Brutto', 'ek1Netto', 'vermoegen'].forEach((k) => setNum(k, ''));
-check('Leere Felder erzeugen keinen Fehler', errors.length === 0 && cards().length === KARTEN.length, errors.join('; '));
+check('Leere Felder erzeugen keinen Fehler', errors.length === 0 && alleKarten(), errors.join('; '));
 
 // ---------- Sprachen ----------
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];

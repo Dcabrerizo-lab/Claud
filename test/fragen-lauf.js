@@ -74,7 +74,7 @@ function lauf(o) {
       const x = z.aus(l), q = frage(x.id); if (!q) { melde('keine Frage für „' + x.id + '“ (Seite ' + x.seite + ')'); break; }
       gesehen[x.id] = true; if (!(T.seiten || {})[x.seite] && !(G.seiten || {})[x.seite]) melde('kein Titel für Seite „' + x.seite + '“');
       const k = kontext(o, a, z, x), text = wert(q.text, k), hilfe = wert(q.hilfe, k) || '';
-      if (!text || /undefined|null|NaN|\[object/.test(text + hilfe)) melde(x.id + ': Text fehlt oder kaputt: ' + text);
+      if (!text || /undefined|null|NaN|\[object|=>|function ?\(/.test(text + hilfe + JSON.stringify(wert(q.wahl, k) || '', (_, y) => (typeof y === 'function' ? String(y) : y)))) melde(x.id + ': Text fehlt oder kaputt: ' + text);
       if (String(text).length > 160) melde(x.id + ': Frage zu lang (' + text.length + ')'); if (hilfe.length > 140) melde(x.id + ': Hilfe zu lang (' + hilfe.length + ')');
       textfunde(text).concat(textfunde(hilfe, 'hilfe')).forEach((f) => { texte[x.id + ': ' + f] = true; });
       if (x.grund && !(T.gruende || {})[x.grund] && !(G.gruende || {})[x.grund]) melde('kein Text für Grund „' + x.grund + '“ (' + x.id + ')');
@@ -112,4 +112,38 @@ function wortlaut(o) {
   Object.keys(L).filter((id) => !F[id]).forEach((id) => fehler.push('„' + id + '“ steht in der Vergleichsliste, aber nicht in der Tabelle'));
   return fehler;
 }
-module.exports = { textfunde, lauf, zufall, wortlaut, summeVon, alleTexte, setztKreuz, ehrlich, antwort };
+// ---------- Zurückgenommen heißt weg (Fehlerart „alter Wert steht nach ‚Weiß ich nicht‘ oder ‚Nein‘ noch im Antrag“, Prüferfund 25.12.2026) ----------
+// Aufruf: rueckzug({ tabelle, gemeinsam, weg: FragenVerzeichnis.fuer(T), akte: (z) => Akte, tag, land, form, n }) → { fehler, geprueft }
+//  1. weiss: Erst eine Antwort, dann „Weiß ich nicht“ → Vordruck, Blatt und Brief hängen nicht davon ab, was vorher dastand.
+//  2. nein / keins: Was nur bei der alten Antwort nötig war und jetzt nicht mehr gefragt wird, ändert Vordruck, Blatt und Brief nicht mehr.
+function rueckzug(o) {
+  const T = o.tabelle, G = o.gemeinsam, N = o.weg, funde = {}, kopie = (x) => JSON.parse(JSON.stringify(x)), frage = (id) => (T.fragen || {})[id] || G.fragen[id]; let geprueft = 0;
+  const e = (a) => ({ a, privat: { personen: {} }, tag: o.tag, land: o.land || '', form: o.form || '' }), ord = (a) => { if (T.lauf) T.lauf(a, o.tag, o.land || ''); return a; };
+  const druck = (a) => { const x = e(ord(kopie(a))), l = N.formulare(x); return JSON.stringify([l.map((f) => [f.vordruck, f.person, f.vordruck ? N.eintraege(x, f) : 0]), N.schreiben(x), N.blatt(x)]); };
+  const kurz = (x) => JSON.stringify(Object.assign({}, x, { grund: undefined })), offen = (a) => { const l = N.fehlende(e(ord(a))).filter((x) => !x.weiter); return (T.buendeln ? T.buendeln(l, a) : l).filter((x) => !x.weiter); /* Hinweise halten nie auf, auch erst beim Bündeln erkannte */ }, k = (a, x, z) => Object.assign(kontext({ tag: o.tag, land: () => o.land || '' }, a, z, x), { form: o.form || '', privat: { personen: {} } });
+  const setz = (a, x, v, z) => { const b = kopie(a), q = frage(x.id); q.setz(k(b, x, z), kopie(v)); return b; }, fehlt = (a, x) => offen(kopie(a)).some((y) => kurz(y) === kurz(x));
+  for (let n = 0; n < (o.n || 4) || (geprueft < 8 && n < 40); n++) { // so lange, bis wirklich etwas geprüft ist
+    const z = zufall((o.start || 1) * 9973 + n), a = o.akte(z), da = []; let fertig = false;
+    for (let s = 0; s < 500; s++) { const l = offen(a); if (!l.length) { fertig = true; break; } const x = l[0], q = frage(x.id); if (!q) break; const v = antwort(q, k(a, x, z), z); if (v === undefined) break; q.setz(k(a, x, z), v); const y = JSON.parse(kurz(x)); if (q.art !== 'stand' && !/^(kind|personGewechselt)$/.test(x.id) && !da.some((w) => kurz(w) === kurz(y))) da.push(y); }
+    if (!fertig) continue; const voll = kopie(a), nur = (f) => { try { return f(); } catch (x) { return null; } };
+    const noetig = da.filter((d) => nur(() => { const q = frage(d.id), leer = Array.isArray(q.lies(k(kopie(voll), d, z))) ? [] : ''; return fehlt(setz(voll, d, leer, z), d); }));
+    const stoert = (b, d, d0) => nur(() => { for (let i = 0; i < 2; i++) { const q = frage(d.id), v = antwort(q, k(kopie(b), d, z), z); if (v === undefined) return null; if (druck(setz(b, d, v, z)) !== d0) return v; } return null; });
+    const wer = da.filter(() => z() < (o.gruendlich ? 1 : 25 / da.length)); // Stichprobe je Haushalt, sonst zu langsam
+    for (const g of wer) {
+      const q = frage(g.id), alt = nur(() => q.lies(k(kopie(voll), g, z))), neu = [];
+      if (q.weiss) { // Antwort 1 → weiß nicht  gegen  Antwort 2 → weiß nicht
+        const w = [0, 1, 2].map(() => nur(() => { const v = antwort(Object.assign({}, q, { zufall: undefined }), k(kopie(voll), g, z), z), w0 = q.zufall ? q.zufall(k(kopie(voll), g, z), z) : v; return [w0 === 'weiss' ? v : w0, druck(setz(setz(voll, g, w0 === 'weiss' ? v : w0, z), g, 'weiss', z))]; })).filter(Boolean);
+        geprueft++; if (new Set(w.map((y) => y[1])).size > 1) funde['weiss: ' + g.id] = true;
+      }
+      const wahlen = q.art === 'jn' ? ['nein', 'ja'] : q.art === 'wahl' ? (wert(q.wahl, k(kopie(voll), g, z)) || []).map((y) => y[0]) : q.art === 'mehr' && (wert(q.wahl, k(kopie(voll), g, z)) || []).some((y) => y[0] === 'Keine') ? [['Keine']] : []; wahlen.filter((v) => JSON.stringify(v) !== JSON.stringify(alt)).filter((v, i, l) => l.length < 4 || z() < 3 / l.length).forEach((v) => neu.push([v, nur(() => setz(voll, g, v, z))])); if (q.keine && typeof q.keine === 'object') neu.push(['keine', nur(() => { const b = kopie(voll); q.keine.setz(k(b, g, z), true); return b; })]);
+      for (const [v, b] of neu) { if (!b || offen(kopie(b)).some((y) => y.grund)) continue; let d0 = null; const bO = offen(kopie(b)).map(kurz); for (const d of noetig) { if (kurz(d) === kurz(g) || bO.indexOf(kurz(d)) >= 0) continue; /* jetzt neu gefragt */ const weg = nur(() => { const qd = frage(d.id), leer = Array.isArray(qd.lies(k(kopie(b), d, z))) ? [] : ''; return offen(setz(b, d, leer, z)).every((y) => bO.indexOf(kurz(y)) >= 0); }); /* fragt SoLo danach etwas anderes, war die Angabe noch nötig */ if (!weg || !nur(() => { const w = frage(d.id).lies(k(kopie(b), d, z)); return w !== undefined && w !== null && /[A-Za-z0-9]/.test(JSON.stringify(typeof w === 'object' ? [].concat(w).map((y) => (y && typeof y === 'object' ? Object.values(y) : y)) : w)); })) continue; /* dort steht nichts mehr */ geprueft++; if (d0 === null) d0 = nur(() => druck(b)); const s = stoert(b, d, d0); if (s !== null) funde[g.id + '=' + JSON.stringify(v) + ' → ' + d.id] = true; } }
+    }
+    // 3. auch Freiwilliges: Eine Frage, die nach der neuen Antwort gar nicht mehr gestellt wird (wenn ist falsch), ändert nichts mehr
+    const alles = [].concat(...Object.keys(T.fragen || {}).map((id) => [{ id }].concat(voll.personen.map((_, i) => ({ id, person: i }))))).concat(da).filter((x) => { const q = frage(x.id); return q && q.lies && q.setz && q.wenn && q.art !== 'stand' && !/^(kind|personGewechselt|gleich:.*)$/.test(x.id); }), gefuellt = kopie(voll), leerW = (w) => w === undefined || w === null || w === '' || (Array.isArray(w) && !w.length);
+    alles.forEach((x) => { const b = nur(() => { const q = frage(x.id), y = k(kopie(gefuellt), x, z); if (!q.wenn(y) || !leerW(q.lies(y))) return null; const c = setz(gefuellt, x, antwort(q, y, z), z); druck(c); return c; }); if (b) { Object.keys(gefuellt).forEach((f) => delete gefuellt[f]); Object.assign(gefuellt, b); } });
+    for (const g of wer) { const q = frage(g.id), ws = nur(() => (q.art === 'jn' ? ['ja', 'nein'] : /^(wahl|mehr)$/.test(q.art) ? wert(q.wahl, k(kopie(gefuellt), g, z)).map((y) => y[0]).filter((y, i, l) => l.length < 5 || z() < 4 / l.length) : [])) || [];
+      for (const v of ws) { const b = nur(() => ord(setz(gefuellt, g, q.art === 'mehr' ? [v] : v, z))); if (!b) continue; let d0 = null; for (const x of alles) { if (x.id === g.id) continue; nur(() => { const qd = frage(x.id), y = k(kopie(b), x, z); if (qd.wenn(y)) return; const w = qd.lies(y); if (leerW(w)) return; if (d0 === null) d0 = druck(b); geprueft++; if (druck(setz(b, x, Array.isArray(w) ? [] : '', z)) !== d0) funde[g.id + '=' + JSON.stringify(v) + ' → ' + x.id] = true; }); } } }
+  }
+  return { fehler: Object.keys(funde).filter((f) => !(o.erlaubt || []).some((x) => (x.test ? x.test(f) : x === f))), geprueft };
+}
+module.exports = { rueckzug, textfunde, lauf, zufall, wortlaut, summeVon, alleTexte, setztKreuz, ehrlich, antwort };

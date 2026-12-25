@@ -135,8 +135,10 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   check('Erkannt wird nur der leere Vordruck, der Rest mit Grund abgelehnt', /4 Formulare fehlen/.test(m1) && /benutzt\.pdf“ ist schon ausgefüllt/.test(m1) && /fremd\.pdf“ kennt SoLo nicht/.test(m1) && /kaputt\.pdf“/.test(m1) && /nicht nötig: Anlage WEP/.test(m1) && (await p.locator('#aw .aw-holen li.da').count()) === 1, m1);
   await p.click('#awClose'); check('Zurück von der Formular-Seite: Paket', /Dein Antrag/.test(await h())); await p.click('#aw .aw-unten .aw-weiter');
   check('Schon gewählter Vordruck bleibt', (await p.locator('#aw .aw-holen li.da').count()) === 1);
-  await waehle(['KDU', 'EK', 'VM', 'KI'].map((k) => PDF(k + '.pdf', amt[k]))); check('Alle fünf da', (await p.locator('#aw .aw-holen li.da').count()) === 5); await masse('Formulare alle da');
-  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), p.click('#aw .aw-unten .aw-weiter')]);
+  await masse('Formulare ein Teil da');
+  // Hineinziehen wie am PC: SoLo erkennt jedes Formular und füllt ohne weiteren Knopf aus
+  const ziehen = async (l) => { const h1 = await p.evaluateHandle((x) => { const d = new DataTransfer(); x.forEach((f) => d.items.add(new File([Uint8Array.from(atob(f[1]), (c) => c.charCodeAt(0))], f[0], { type: 'application/pdf' }))); return d; }, l.map((f) => [f.name, f.buffer.toString('base64')])); await p.dispatchEvent('#aw .aw-ablage', 'drop', { dataTransfer: h1 }); };
+  const [dl] = await Promise.all([p.waitForEvent('download', { timeout: 90000 }), ziehen(['KDU', 'EK', 'VM', 'KI'].map((k) => PDF(k + '.pdf', amt[k])))]);
   await p.waitForFunction(() => /gespeichert|geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 60000 });
   check('Eine Druckdatei mit allen Formularen', dl.suggestedFilename() === 'Antrag-komplett.pdf' && /5 Formulare in einer Datei/.test(await p.textContent('#aw .aw-meldung')), [dl.suggestedFilename(), await p.textContent('#aw .aw-meldung')]);
   const seitenZahl = (await L.PDFDocument.load(fs.readFileSync(await dl.path()))).getPageCount(); check('Druckdatei hat Seiten aller Formulare', seitenZahl >= 5, seitenZahl);
@@ -207,10 +209,12 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
 
   // ===== Zeichen außerhalb der eingebauten Schrift: Noto Sans wird geladen =====
   await ausfuellen('Łukasz', false);
-  await p.click('#aw [data-aw-form="HA"] summary'); await p.click('#aw [data-aw-form="HA"] .aw-link'); await p.waitForSelector('#awDateien', { state: 'attached' }); await waehle([PDF('HA.pdf', amt.HA)]);
-  if (!APP) { netz = false; await p.click('#aw .aw-unten .aw-weiter'); await p.waitForFunction(() => /geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 30000 }); check('Schrift fehlt ohne Netz: Grund genannt', /besondere Buchstaben.*Internet/.test(await p.textContent('#aw .aw-meldung')), await p.textContent('#aw .aw-meldung')); netz = true; }
-  const nochmal = APP ? '#aw .aw-unten .aw-weiter' : '#aw [data-aw-form="HA"] .aw-link'; if (!APP) await p.click('#aw [data-aw-form="HA"] summary');
-  const [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click(nochmal)]);
+  await p.click('#aw [data-aw-form="HA"] summary'); await p.click('#aw [data-aw-form="HA"] .aw-link'); await p.waitForSelector('#awDateien', { state: 'attached' }); let d3; const waehlt = () => p.setInputFiles('#awDateien', [PDF('HA.pdf', amt.HA)]);
+  if (APP) [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), waehlt()]);
+  else {
+    await waehle([PDF('fremd.pdf', fremd)]); netz = false; await waehlt(); await p.waitForFunction(() => /geklappt/.test(document.querySelector('#aw .aw-meldung').textContent), null, { timeout: 60000 }); check('Schrift fehlt ohne Netz: Grund genannt', /besondere Buchstaben.*Internet/.test(await p.textContent('#aw .aw-meldung')), await p.textContent('#aw .aw-meldung')); netz = true;
+    await p.click('#aw [data-aw-form="HA"] summary'); [d3] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#aw [data-aw-form="HA"] .aw-link')]);
+  }
   check('„Łukasz“ steht im Formular', (await L.PDFDocument.load(fs.readFileSync(await d3.path()))).getForm().getTextField('txtfPersonVorname').getText() === 'Łukasz');
   check(APP ? 'App: nichts aus dem Netz geladen' : 'Schrift nur bei Bedarf und mit Prüfsumme geladen', APP ? !draussen.length : draussen.some((u) => /NotoSans/.test(u)), draussen);
 
