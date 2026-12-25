@@ -84,6 +84,8 @@ var BafoegAntrag = (function () {
   // Zeilen einer Liste, die eingetragen werden: erst filtern, dann zählen
   function zeilenP(c, l) { return (l || []).filter(function (o) { return !(o.wer && o.wer === c.q.id) && gueltig(c, o); }); }
   function teilname(p) { return [p.nach, p.vor].map(txt).filter(Boolean).join(', '); }
+  // Person der Akte nur bei lage 'akte': Ein übrig gebliebenes wer darf nie Namen und Einkommen eines anderen Menschen neben die eingegebene Anschrift stellen
+  function nurAkte(o) { if (!o || o.lage === 'akte' || o.wer === undefined) return o; var n = Object.assign({}, o); delete n.wer; return n; }
   function lebt(o) { return !!o && (o.lage === 'akte' || o.lage === 'aussen'); }
   function ohneWohnung(a) { return (((a.personen || [])[0] || {}).jn || {}).keinWohnsitz === 'ja'; }
   // Die Antwort muss zum bekannten Familienstand jedes Elternteils passen
@@ -100,8 +102,8 @@ var BafoegAntrag = (function () {
   function lage(a, i, tag, privat, roh) {
     var q = (a.personen || [])[i] || {}, b = q.baf || {}, K = A(), c = { a: a, i: i, q: q, tag: tag, pr: K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} } }; c.gilt = frisch(b.stand, tag);
     if (!roh && !c.gilt) { b = JSON.parse(JSON.stringify(b)); WECHSEL.forEach(function (k) { delete b[k]; }); WO.forEach(function (w) { if (b[w]) WECHSELE.forEach(function (k) { delete b[w][k]; }); }); }
-    c.b = b; c.bafoeg = b.will === 'bafoeg'; c.e1 = b.e1 || {}; c.e2 = b.e2 || {};
-    c.ehe = null; if (verbunden(q)) { var g = eheAkte(a, q); c.ehe = g ? Object.assign({}, b.ehe, { lage: 'akte', wer: g.id }) : b.ehe || {}; }
+    c.b = b; c.bafoeg = b.will === 'bafoeg'; c.e1 = nurAkte(b.e1) || {}; c.e2 = nurAkte(b.e2) || {};
+    c.ehe = null; if (verbunden(q)) { var g = eheAkte(a, q); c.ehe = g ? Object.assign({}, b.ehe, { lage: 'akte', wer: g.id }) : nurAkte(b.ehe) || {}; }
     var von = monat(b.bwzVon), bis = monat(b.bwzBis), am = b.schonBeantragt === 'ja' ? K.datumLage(b.antragAm, 'vor', tag) : '', jetzt = String(tag || '').slice(0, 7);
     c.antragTag = b.schonBeantragt === 'ja' ? (am ? iso(am) : '') : b.schonBeantragt === 'nein' ? tag : '';
     // Zeile 48: Der Zeitraum beginnt frühestens mit dem Monat der Antragstellung. Wer schon (formlos) beantragt hat, nennt diesen Monat
@@ -185,8 +187,9 @@ var BafoegAntrag = (function () {
     if (c.i === 0 || b.wohnsitz === 'hier') akteAdresse(); else if (b.wohnsitz === 'anders') adresse(b, 'bafWohnen');
     if (b.ausbAnschrift === 'anders') adresse(b.aus || {}, 'bafWohnen', { bei: 'aus' });
     if (b.bescheid === 'ausbildung' && /^(gleich|offen)$/.test(b.ausbAnschrift)) dazu('bescheid', 'bafKontakt', null, 'widerspruch');
+    if (b.bescheid === 'sorge' && (b.schulart === 'hoch' || b.sorge === 'nein')) dazu('bescheid', 'bafKontakt', null, 'widerspruch'); // Sorgerecht nur bei Schülern gefragt und nur bei „ja“ mit Namen
     if (/^e[12]$/.test(b.bescheid) && c[b.bescheid].lage && !erreichbar(c[b.bescheid])) dazu('bescheid', 'bafKontakt', null, 'widerspruch');
-    if (monat(b.bwzVon) && monat(b.bwzBis) && !c.bwz && (!c.frueh || c.antragTag)) dazu('bwzVon', 'bafZeitraum', null, c.frueh ? 'veraltet' : 'widerspruch');
+    if (monat(b.bwzVon) && monat(b.bwzBis) && !c.bwz && (!c.frueh || c.antragTag)) ['bwzVon', 'bwzBis'].forEach(function (id) { dazu(id, 'bafZeitraum', null, c.frueh ? 'veraltet' : 'widerspruch'); }); // beide: Der Fehler kann am Anfang oder am Ende liegen
     if (c.bafoeg) { if (!auswahl(b.konkurrenz, KONK)) dazu('konkurrenz', 'bafEinnahmen'); var bt = reihe(b.beantragt); if (!bt || !bt.every(txt)) dazu('beantragt', 'bafEinnahmen'); }
     if (c.bafoeg && b.schulart === 'schule' && b.sorge === 'ja') { pr(b.sorgeP, 'name', 'text', 'bafSorge', { bei: 'sorgeP' }); adresse(b.sorgeP || {}, 'bafSorge', { bei: 'sorgeP' }); }
     if (!c.bafoeg) { var fa = reihe(b.fahrten); if (!fa) dazu('fahrten', 'babFahrt'); else fa.forEach(function (z, nr) { var m = { bei: 'fahrten', nr: nr }; ['zweck', 'womit', 'von', 'nach'].forEach(function (k) { pr(z, k, 'text', 'babFahrt', m); }); if (!lies(z, 'kosten', 'betrag') && !txt(z.km)) dazu('kosten', 'babFahrt', m); }); }
@@ -318,7 +321,7 @@ var BafoegAntrag = (function () {
     t('nach', q.nach); t('vor', q.vor); t('gebname', q.geburtsname); w.d('geb', q.geb, 'vor'); t('fs', FAM[q.familienstand], 'Familienstand', false, FAMTEXT[q.familienstand] || q.familienstand); t('gebort', q.geburtsort); t('g', geschlecht(c, q), 'Geschlecht', false, GTEXT[geschlecht(c, q)]); t('staat', q.staat); if (lebt(c.ehe)) t('eheStaat', person(c, c.ehe).da.staat); if (b.kinder === 'ja') x('kinder');
     anschrift(w, 'w_', wohnsitz(c)); jn('beiEltern', b.beiEltern); if (b.beiEltern === 'nein') jn('eigentum', b.eigentumEltern); if (b.ausbAnschrift === 'anders') anschrift(w, 'a_', b.aus || {});
     t('tel', telefon(c)); t('mail', b.mail);
-    if (lies(b, 'bescheid', ['wohnsitz', 'ausbildung', 'e1', 'e2', 'sorge', 'vollmacht']) && !(b.bescheid === 'ausbildung' && b.ausbAnschrift !== 'anders') && !(/^e[12]$/.test(b.bescheid) && !erreichbar(c[b.bescheid]))) x('an_' + b.bescheid);
+    if (lies(b, 'bescheid', ['wohnsitz', 'ausbildung', 'e1', 'e2', 'sorge', 'vollmacht']) && !(b.bescheid === 'ausbildung' && b.ausbAnschrift !== 'anders') && !(b.bescheid === 'sorge' && !(b.schulart === 'schule' && b.sorge === 'ja')) && !(/^e[12]$/.test(b.bescheid) && !erreichbar(c[b.bescheid]))) x('an_' + b.bescheid);
     var ko = konto(c); if (ko) { t('iban', ko.iban); t('inhaber', ko.inhaber); }
     if (KV.indexOf(b.kv) >= 0) x('kv_' + b.kv, 'Krankenversicherung', false, { familie: 'gesetzlich familienversichert', student: 'studentisch gesetzlich versichert', privat: 'privat versichert', freiwillig: 'freiwillig gesetzlich versichert', anders: 'anders versichert' }[b.kv]);
     jn('pv', b.pvSelbst, 'Selbst beitragspflichtig pflegeversichert'); if (b.pvSelbst === 'ja') { var st = K.steuer(((c.pr.personen || {})[q.id] || {}).steuer); if (st && !K.doppelt(c.pr, 'steuer', q.id)) t('steuer', st); }
@@ -446,6 +449,7 @@ var BafoegAntrag = (function () {
   // 'pruefen:babBeiEltern' (§ 60 Abs. 1), 'pruefen:babWeg' (§ 60 Abs. 1, 2), 'pruefen:babGestattung' und 'pruefen:babDuldung' (§ 60 Abs. 3 SGB III): Hinweis, dass die Förderung daran scheitern kann, nie als Absage
   // 'pruefen:formblatt07': Einkommen im Bewilligungszeitraum deutlich niedriger als im vorletzten Jahr → Aktualisierungsantrag. 'beiblatt' → beiblatt() ausdrucken und beilegen
   // 'bab:waisenrente': Der Vordruck fragt, ob die Waisenrente nach dem Bundesversorgungsgesetz gezahlt wird. 'bab:kinder': Die Agentur stellt zu eigenen Kindern ergänzende Fragen (Vordruck 15)
+  // 'offen:<Kürzel>' = freiwillige Angabe, die SoLo eintragen kann: telefon, mail (auszubildende Person, wenn nicht Person 1), e1_tel, e1_mail, … ehe_mail (p.baf.e1.tel …)
   function hatRente(b) { return !!cent((b.ein || {}).waise); }
   function vonHand(a, privat, tag, f, ergebnis) {
     var e = ergebnis || {}, c = lage(a, f.person, tag, privat), b = c.b, q = c.q, aus = ['unterschrift', 'datum'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, l = eintraege(a, privat, tag, f), hat = function (k) { return l.some(function (y) { return y.k === k; }); };
@@ -454,7 +458,7 @@ var BafoegAntrag = (function () {
     var ohne = function () { if (ohneWohnung(a)) dazu('ohneWohnung'); }, wer = function (y) { return c.mitGeld && gefragt(c).some(function (wo) { return c[wo].ausfuellen === y; }); };
     var weg = function () { if (c.mitGeld) ['e1', 'e2'].forEach(function (wo) { if (gefragt(c).indexOf(wo) >= 0 && unerreichbar(c[wo])) dazu('pruefen:nichtErreichbar:' + wo); }); }, monate = c.bwz ? (+c.bwz.bis.iso.slice(0, 4) - +c.bwz.von.iso.slice(0, 4)) * 12 + +c.bwz.bis.iso.slice(5) - +c.bwz.von.iso.slice(5) + 1 : 0;
     if (f.vordruck === 'BAF1') {
-      dazu('foerderungsnummer'); dazu('adresszusatz'); if (!hat('gebname')) dazu('geburtsname'); if (!hat('g')) dazu('geschlecht'); if (b.frueher === 'ja') dazu('familienstandSeit'); if (!hat('mail')) dazu('email'); if (!hat('tel')) dazu('telefon'); ohne();
+      dazu('foerderungsnummer'); dazu('adresszusatz'); if (!hat('gebname')) dazu('geburtsname'); if (!hat('g')) dazu('geschlecht'); if (b.frueher === 'ja') dazu('familienstandSeit'); if (!hat('mail')) dazu('offen:mail'); if (!hat('tel')) dazu(c.i ? 'offen:telefon' : 'telefon'); ohne();
       dazu(konto(c) ? 'bank' : 'konto'); if (b.pvSelbst === 'ja' && !hat('steuer')) dazu('steuerId'); unb(b, ''); unb(b.aus, 'aus.'); unb(b.sorgeP, 'sorge.'); eltern(); ['e1', 'e2'].forEach(function (wo) { if ((hat(wo + '_nach') || hat(wo + '_vor')) && !hat(wo + '_g')) dazu('geschlecht:' + wo); });
       if (b.ausbAnschrift === 'offen') dazu('ausbildungsanschrift'); if (c.alter !== null && (c.alter < 15 || (c.alter < 18 && b.schulart === 'hoch'))) dazu('unterschriftVertreter');
       dazu(b.schulart === 'hoch' ? 'anlage:immatrikulation' : 'anlage:formblatt02'); if (b.schulart === 'hoch') dazu('anlage:formblatt05'); if (b.ausland === 'ja') dazu('anlage:formblatt06'); if (wer('verweigert')) dazu('anlage:formblatt08'); if (frei(c)) dazu('pruefen:elternunabhaengig:' + b.unabhaengig); weg(); dazu('folgeantrag'); if (b.schulart === 'hoch' && b.frueher === 'ja' && b.unterbrochen === 'nein' && b.ausland === 'nein') dazu('anlage:formblatt09'); if (monate > 12) dazu('pruefen:zeitraum');
@@ -467,11 +471,11 @@ var BafoegAntrag = (function () {
     } else if (f.vordruck === 'BAF3') {
       var o = c[f.bei] || {}, p = person(c, o), ek = einkJahr(c, p); aus[0] = 'unterschriftErklaerende'; dazu('foerderungsnummer'); dazu('adresszusatz'); if (!p.g) dazu('geschlecht'); if (o.lage === 'akte') ohne(); if (!hat('str')) dazu('anschrift'); unb(o, f.bei + '.');
       if (o.ausfuellen !== 'hier') dazu('rest:' + (o.ausfuellen || 'offen')); else {
-        if (b.frueher === 'ja') dazu('familienstandSeit'); if (!hat('tel')) dazu('telefon'); if (!hat('mail')) dazu('email'); if (o.inAusbildung === 'ja') dazu('nachweis:ausbildung'); if (o.behFreibetrag === 'ja') dazu('nachweis:behinderung'); if (o.pflege === 'ja') dazu('nachweis:pflege');
+        if (b.frueher === 'ja') dazu('familienstandSeit'); if (!hat('tel')) dazu(p.i === 0 ? 'telefon' : 'offen:' + f.bei + '_tel'); if (!hat('mail')) dazu('offen:' + f.bei + '_mail'); if (o.inAusbildung === 'ja') dazu('nachweis:ausbildung'); if (o.behFreibetrag === 'ja') dazu('nachweis:behinderung'); if (o.pflege === 'ja') dazu('nachweis:pflege');
         (o.kinderDa === 'ja' ? zeilenP(c, o.kinder) : []).forEach(function (y, i) { unb(y, 'kind' + (i + 1) + '.'); if (y.ausb === 'ja' || y.einDa === 'ja') dazu('nachweis:kinder'); }); (o.unterhaltDa === 'ja' ? zeilenP(c, o.unterhalt) : []).forEach(function (y, i) { unb(y, 'unterhalt' + (i + 1) + '.'); });
         if (einkommenGilt(c, ek)) { unb(ek, 'eink.'); Object.keys(LISTEN).forEach(function (y) { (reihe(ek[y]) || []).forEach(function (r, i) { unb(r, 'eink.' + y + (i + 1) + '.'); }); }); if (ek.keine === 'nein') { dazu(ek.bescheid === 'ja' ? 'nachweis:steuerbescheid' : 'nachweis:einkommen'); if ((ek.als || []).indexOf('nichtAn') >= 0) dazu('nachweis:befreiung'); } } else dazu('einkommen'); dazu('pruefen:formblatt07'); }
     } else {
-      dazu('online'); dazu('kundennummer'); ohne(); if (!konto(c)) dazu('konto'); if (b.massnahme === 'ausbildung') dazu('anlage:ausbildungsvertrag'); if (c.mitGeld) { dazu('anlage:verguetung'); if (erklaerungen(c).length) dazu('nachweis:einkommenEltern'); } if (b.wohnheim === 'ja') dazu('anlage:wohnheim'); if (b.unfall === 'ja') dazu('anlage:unfall'); if (b.massnahme === 'bvb') dazu('pruefen:einkommen'); if (c.alter !== null && c.alter < 18) dazu('unterschriftVertreter');
+      dazu('online'); dazu('kundennummer'); ohne(); if (!telefon(c)) dazu(c.i ? 'offen:telefon' : 'telefon'); if (!txt(b.mail)) dazu('offen:mail'); if (!konto(c)) dazu('konto'); if (b.massnahme === 'ausbildung') dazu('anlage:ausbildungsvertrag'); if (c.mitGeld) { dazu('anlage:verguetung'); if (erklaerungen(c).length) dazu('nachweis:einkommenEltern'); } if (b.wohnheim === 'ja') dazu('anlage:wohnheim'); if (b.unfall === 'ja') dazu('anlage:unfall'); if (b.massnahme === 'bvb') dazu('pruefen:einkommen'); if (c.alter !== null && c.alter < 18) dazu('unterschriftVertreter');
       var ausb = b.will === 'bab' && b.massnahme === 'ausbildung'; if (ausb && b.beiEltern === 'ja') dazu('pruefen:babBeiEltern'); if (ausb && b.asyl === 'ja') dazu('pruefen:babGestattung'); if (ausb && b.duldung === 'ja' && b.seit15 === 'nein') dazu('pruefen:babDuldung'); if (wegGrund(c)) dazu('pruefen:babWeg'); if (b.wertmarke === 'ja') dazu('nachweis:wertmarke'); if (b.wohnheim === 'ja') dazu('wohnheimErstattung'); if (hatRente(b)) dazu('bab:waisenrente'); if (b.berufsabschluss === 'ja') dazu('pruefen:zweitausbildung'); if (monate > 18) dazu('pruefen:zeitraum'); dazu('folgeantrag');
       if (b.kinder === 'ja') { dazu('bab:kinder'); zeilenP(c, b.kinderListe).forEach(function (y, i) { unb(y, 'kind' + (i + 1) + '.'); }); } weg(); eltern(); unb(b, ''); if (wer('verweigert')) dazu('pruefen:vorausleistung'); if (wer('selbst')) dazu('rest:selbst'); return aus; // Vorausleistung: § 68 SGB III
     }

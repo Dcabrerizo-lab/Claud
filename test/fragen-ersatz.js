@@ -26,4 +26,11 @@ function texte(T, k) {
   const frage = (id, q, kk) => { let w = []; dazu(id, wert(q.text, kk)); dazu(id + '.hilfe', wert(q.hilfe, kk) || undefined); try { w = wert(q.wahl, kk) || []; } catch (e) { l.push([id, 'Fehler: ' + e.message + ' undefined']); } w.forEach((x) => { dazu(id + '.' + x[0], x[1]); dazu(id + '.' + x[0], x[2]); }); Object.keys(q.felder || {}).forEach((f) => frage(id + '/' + f, q.felder[f], Object.assign({}, kk, { eintrag: {} }))); };
   Object.keys(T.fragen).forEach((id) => frage(id, T.fragen[id], k)); Object.keys(T.seiten).forEach((s) => { dazu(s, T.seiten[s].titel); dazu(s, T.seiten[s].hilfe || undefined); }); Object.keys(T.gruende).forEach((s) => dazu(s, T.gruende[s])); Object.keys(T.hand).forEach((h) => dazu(h, typeof T.hand[h] === 'function' ? undefined : T.hand[h])); return l;
 }
-module.exports = { gemeinsam, tabelle, texte };
+// Fragetext jeder Frage in einem festen Musterfall (Kind Leo, Elternteil Ali) für die Vergleichsliste test/fragen-wortlaut-ausbildung.json
+function wortlaut(T) {
+  const pg = { schreibt: 'betreuer', wo: 'zuhause' }, a = { personen: [{ id: 'p1', rolle: 'ich', vor: 'Mira', geb: '04.05.1980', jn: {}, baf: { will: 'nein' } }, { id: 'p2', rolle: 'kind', vor: 'Leo', geb: '05.06.2007', jn: {}, pg, sb: {}, baf: { will: 'bafoeg', schonBeantragt: 'nein', bwzVon: '02.2027', bwzBis: '07.2027', e1: { lage: 'aussen', vor: 'Ali' }, e2: { lage: 'aussen', vor: 'Ali' }, ehe: { lage: 'aussen', vor: 'Ali' } } }, { id: 'p3', rolle: 'kind', vor: 'Ida', jn: {} }] };
+  const k = { a, tag: '2026-12-25', land: 'BY', i: 1, p: a.personen[1], x: { bei: 'e1', wen: 2 }, name: 'Leo', namen: (j) => a.personen[j].vor, eintrag: {} }, l = {}; [T.fragen, T.freiwillig || {}].forEach((F) => Object.keys(F).forEach((id) => { l[id] = wert(F[id].text, k); })); return l;
+}
+// Jede Frage steht mit ihrem heutigen Text in der Vergleichsliste → [Abweichungen]
+function gegenVordruck(T) { const L = require('./fragen-wortlaut-ausbildung.json')[T.antrag], w = wortlaut(T); return Object.keys(w).filter((id) => !L[id] || !L[id].vordruck || !L[id].bedeutung || L[id].frage !== w[id]).concat(Object.keys(L).filter((id) => !w[id])); }
+module.exports = { gemeinsam, tabelle, texte, wortlaut, gegenVordruck };

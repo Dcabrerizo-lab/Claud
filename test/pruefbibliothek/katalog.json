@@ -4782,7 +4782,7 @@
   {
    "id": "af-bafoeg-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → BAföG (Formblatt 01, 03, 04) und Datenblatt BAB/Ausbildungsgeld: jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; antragstellende Person, Eltern und Ehegatte nicht vertauscht, unverheirateter Partner und Stiefelternteil nie als Elternteil oder Ehegatte; Elterneinkommen nur aus dem vorletzten Kalenderjahr vor dem Bewilligungszeitraum, eigene Einnahmen nur für diesen Zeitraum, Veränderliches nur aus dem laufenden Kalendermonat; Bewilligungszeitraum nie vor dem Antragsmonat; Werdegang ohne Lücke bis heute; Person mit unbekanntem Geburtsdatum oder Namen verschwindet nie; Vermögen und Alter am Tag des Antrags; Einkommen je Jahr (Geschwister mit verschiedenen Zeiträumen); alles Gefragte im BAB-Datenblatt; Widersprüche zur Akte; was nicht passt, aufs Beiblatt mit Kopf und Zeile; vertauschte Kreuzwerte ja/nein in Formblatt 04; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Einwilligung nie",
+   "pruefung": "Haushaltsakte → BAföG (Formblatt 01, 03, 04) und Datenblatt BAB/Ausbildungsgeld: jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; antragstellende Person, Eltern und Ehegatte nicht vertauscht, unverheirateter Partner und Stiefelternteil nie als Elternteil oder Ehegatte; Elterneinkommen nur aus dem vorletzten Kalenderjahr vor dem Bewilligungszeitraum, eigene Einnahmen nur für diesen Zeitraum, Veränderliches nur aus dem laufenden Kalendermonat; Bewilligungszeitraum nie vor dem Antragsmonat; Werdegang ohne Lücke bis heute; Person mit unbekanntem Geburtsdatum oder Namen verschwindet nie; Vermögen und Alter am Tag des Antrags; Einkommen je Jahr (Geschwister mit verschiedenen Zeiträumen); alles Gefragte im BAB-Datenblatt; Widersprüche zur Akte; was nicht passt, aufs Beiblatt mit Kopf und Zeile; vertauschte Kreuzwerte ja/nein in Formblatt 04; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Einwilligung nie; Person außerhalb der Akte nie mit Namen oder Einkommen einer Person der Akte vermischt; Post an die Person mit Sorgerecht nur, wenn es eine gibt",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6661,7 +6661,7 @@
   {
    "id": "af-pflegegrad-antrag",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört",
+   "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört; wer für eine andere Person unterschreibt (Vormund, Vollmacht, Betreuung), wird gefragt und nie als Person 1 angenommen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6699,7 +6699,7 @@
   {
    "id": "af-ausweis-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift",
+   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, Behandlung hängt an der Krankheit statt an der Zeilennummer, Praxis ohne Anschrift mit Namen und gemeldet, Erwerbsminderungsrente erst ab 15 gefragt, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
