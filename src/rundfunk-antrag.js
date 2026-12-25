@@ -8,7 +8,7 @@
 // Stand: Grund und Bescheid gelten nur im Kalendermonat der Bestätigung (rf.stand, bestaetige()); danach eine Frage und kein Datenblatt.
 // Wer beantragt, muss volljährig sein und selbst in der Wohnung wohnen (§ 2 Abs. 2 RBStV, gesetze-bayern.de/Content/Document/RBeitrStV-2, gelesen 25.12.2026); die Befreiung eines Kindes
 //   wirkt nicht auf die Eltern (§ 4 Abs. 3). Landespflegegeld und der Freibetrag nach dem LAG (§ 4 Abs. 1 Nr. 7, 8) haben im Online-Formular keine Auswahl → ebenfalls Schreiben.
-//   a.rf = { wer: personen[].id (wer die Leistung bekommt), grund, nachweis: ja | nein, beiEltern, knapp, verzicht, leistung, stationaer45, inWohnung, studGrund, beduerftig, stand, angemeldet: ja | nein, beitragsnummer, zusatz }
+//   a.rf = { wer: personen[].id (wer die Leistung bekommt), grund, nachweis: ja | nein, beiEltern, knapp, verzicht, leistung, stationaer45, inWohnung, studGrund, beduerftig, stand, angemeldet: ja | nein, beitragsnummer ('weiss' = nicht bekannt → vonHand), zusatz }
 var RundfunkAntrag = (function () {
   'use strict';
   /* global Akte */
@@ -67,7 +67,7 @@ var RundfunkAntrag = (function () {
   function fehlende(a, tag) {
     var aus = [], K = A(), r = rf(a), g = grund(a), w = wer(a), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i, gr) { var x = { id: id, seite: seite }; if (i != null) x.person = i; if (gr) x.grund = gr; aus.push(x); };
     if (!g) dazu('grund', 'rfGrund'); if (!w) dazu('wer', 'rfGrund'); if (!jn(r.nachweis)) dazu('nachweis', 'rfGrund'); if (!jn(r.inWohnung)) dazu('inWohnung', 'rfGrund'); if (g && g[0] === 'verzicht' && !LEISTUNG[r.leistung]) dazu('leistung', 'rfGrund'); zusatz(a).forEach(function (x) { if (!jn(r[x[0]])) dazu(x[0], 'rfGrund'); }); if (g && g[0] === 'studium' && !STUDIUM[r.studGrund]) dazu('studGrund', 'rfGrund'); if (!frisch(r.stand, tag)) dazu('stand', 'rfGrund', null, r.stand ? 'veraltet' : ''); if (sperre(a, tag)) dazu(sperre(a, tag), 'rfGrund', null, 'sperre');
-    if (!jn(r.angemeldet)) dazu('angemeldet', 'rfKonto'); if (r.angemeldet === 'ja' && !nummer(r.beitragsnummer)) dazu('beitragsnummer', 'rfKonto');
+    if (!jn(r.angemeldet)) dazu('angemeldet', 'rfKonto'); if (r.angemeldet === 'ja' && !nummer(r.beitragsnummer) && r.beitragsnummer !== 'weiss') dazu('beitragsnummer', 'rfKonto');
     if (w) { ['vor', 'nach'].forEach(function (k) { if (!txt(w.p[k])) dazu(k, 'person', w.i); }); if (!K.datumLage(w.p.geb, 'vor', tag)) dazu('geb', 'person', w.i); }
     if (sperre(a, tag) !== 'keineWohnung') ['plz', 'ort', 'str', 'nr'].forEach(function (k) { if (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])) dazu(k, 'person', 0); });
     return aus;
@@ -99,14 +99,14 @@ var RundfunkAntrag = (function () {
     ab.push('hiermit beantrage ich die Befreiung von der Rundfunkbeitragspflicht' + (g[1] === H ? ' als besonderer Härtefall (§ 4 Abs. 6 Rundfunkbeitragsstaatsvertrag).' : ' nach § 4 Abs. 1 Rundfunkbeitragsstaatsvertrag.'));
     ab.push(g[1] === B ? 'Ich erhalte diese Leistung: ' + g[2] + '.' : g[0] === 'verzicht' ? 'Mir wurde diese Leistung bewilligt: ' + LEISTUNG[r.leistung] + '. Darauf habe ich gegenüber der Sozialbehörde schriftlich verzichtet (§ 46 Abs. 1 SGB I).'
       : 'Ich studiere und erhalte kein BAföG. Grund: ' + STUDIUM[r.studGrund] + '. Mein Einkommen liegt nach Abzug der Wohnkosten und der Krankenkassenbeiträge unter dem Regelsatz der Hilfe zum Lebensunterhalt oder überschreitet ihn um weniger als die Höhe des Rundfunkbeitrags.');
-    ab.push('Meine Angaben: ' + txt(w.p.vor) + ' ' + txt(w.p.nach) + ', geboren am ' + K.datumLage(w.p.geb, 'vor', tag) + ', ' + txt(ich.str) + ' ' + txt(ich.nr) + ', ' + K.plz(ich.plz) + ' ' + txt(ich.ort) + '. ' + (r.angemeldet === 'ja' ? 'Beitragsnummer: ' + nummer(r.beitragsnummer) + '.' : 'Ich bin noch nicht mit einer Wohnung angemeldet.'));
+    ab.push('Meine Angaben: ' + txt(w.p.vor) + ' ' + txt(w.p.nach) + ', geboren am ' + K.datumLage(w.p.geb, 'vor', tag) + ', ' + txt(ich.str) + ' ' + txt(ich.nr) + ', ' + K.plz(ich.plz) + ' ' + txt(ich.ort) + '. ' + (r.angemeldet === 'ja' ? (nummer(r.beitragsnummer) ? 'Beitragsnummer: ' + nummer(r.beitragsnummer) + '.' : 'Ich bin bereits angemeldet, meine Beitragsnummer liegt mir gerade nicht vor.') : 'Ich bin noch nicht mit einer Wohnung angemeldet.'));
     if (m.namen.length) ab.push('Weitere volljährige Personen in der Wohnung: ' + m.namen.join(', ') + '.');
     ab.push('Als Kopie lege ich bei: ' + g[3] + (g[0] === 'studium' ? ' sowie Nachweise über Einkommen, Wohnkosten und Krankenkassenbeiträge' : '') + '.'); ab.push('Mit freundlichen Grüßen');
     return { an: AN, betreff: 'Antrag auf Befreiung von der Rundfunkbeitragspflicht' + (g[1] === H ? ' (besonderer Härtefall)' : ''), absaetze: ab };
   }
   function vonHand(a, privat, tag) {
     var w = wer(a), brief = weg(a) === 'schreiben', aus = [brief ? 'schreiben' : 'onlineFormular', 'unterschrift', 'nachweisKopie']; if (w && !brief && !anrede(a, privat, w.p)) aus.push('anrede'); if (w && !brief && !FAMTEXT[w.p.familienstand]) aus.push('familienstand');
-    if (rf(a).grund === 'studium') aus.push('nachweisBedarf');
+    if (rf(a).grund === 'studium') aus.push('nachweisBedarf'); if (rf(a).angemeldet === 'ja' && !nummer(rf(a).beitragsnummer)) aus.push('beitragsnummer');
     // Hinweise: bis drei Jahre rückwirkend (§ 4 Abs. 4); nach knapper Ablehnung nur ein Jahr (Abs. 6 Satz 4), Grenze „weniger als der Rundfunkbeitrag“ ohne Zahl; gilt nicht für Mitbewohner und bei Kindern nicht für die Eltern (Abs. 3)
     aus.push('hinweis:rueckwirkend'); if (rf(a).grund === 'knapp') aus.push('hinweis:einJahr'); if (w && w.p.rolle === 'kind') aus.push('hinweis:nichtFuerEltern'); if (w && (a.personen || []).some(function (p, i) { return i !== w.i && !erstreckt(a, tag, w, p, i); })) aus.push('hinweis:nichtFuerMitbewohner'); if (w && mitbewohner(a, tag, w).offen) aus.push('mitbewohner'); return aus;
   }
