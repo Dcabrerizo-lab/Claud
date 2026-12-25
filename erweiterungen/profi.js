@@ -198,7 +198,7 @@ if (typeof module !== 'undefined') module.exports = Profi;
 // Start erst, wenn src/app.js fertig ist (window.SoloMehr.speicher, Beratungsschalter): Der Browser führt Zeitgeber auch ZWISCHEN zwei Skripten aus.
 // Mit einem einfachen setTimeout(…, 0) las der Start direkt aus dem localStorage (verschlüsselt, Status „format“): Die gespeicherte Lizenz galt nach
 // jedem Neustart nicht mehr, der Beratungsmodus war aus (ernst, Fund 25.12.2026, Fehlerart „Speicher vor der App gelesen“, Test [lizenz-neustart]).
-else if (typeof document !== 'undefined') (function warten() {
-  const bereit = window.SoloMehr && window.SoloMehr.speicher;
-  setTimeout(bereit || document.readyState !== 'loading' ? Profi.init : warten, bereit || document.readyState !== 'loading' ? 0 : 10);
-})();
+else if (typeof document !== 'undefined') (function warten(erster) {
+  const bereit = (window.SoloMehr && window.SoloMehr.speicher) || document.readyState !== 'loading';
+  if (bereit && !erster) Profi.init(); else setTimeout(warten, bereit ? 0 : 5);
+})(true);
