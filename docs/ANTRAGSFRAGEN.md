@@ -28,4 +28,15 @@ In der Akte zusätzlich: `gefragt` (welche Fragen beantwortet sind, ohne Antwort
 | `max: 1` | zusammengehörige Felder statt Liste |
 | Tabelle: `buendeln(liste, a)`, `freiwillig`, `frei(land)` | Sammelfragen; freiwillige Fragen unter „Mehr angeben (freiwillig)“ |
 
+| Tabelle: `ende: { Kürzel: Satz }`, `stelle` | Mit dieser Antwort passt der Antrag nicht (nur mit `grund`) → ruhige Seite „Dieser Antrag passt im Moment nicht“; „Frag … nach“ (Vorgaben in `verzeichnis.js`) |
+| Tabelle: `kinderAussen: true`, eigene Frage `kind` | Antrag betrifft auch Kinder, die nicht hier leben (`p.lebtWoanders` oder Kindergeld-Antwort „wohnt nicht bei dir“). In allen anderen Anträgen zählen sie nicht mit |
+| `weiss` als Text | eigener Wortlaut, zum Beispiel „Gibt es nicht“ |
+
+**Folgefragen** (Betrag, seit wann) stehen direkt unter dem Angetippten, auch wenn ihre `seite` eine andere ist: Der Bildschirm vergleicht, was vor und nach der Antwort offen ist. Mehr als vier auf einmal oder zehn auf der Seite kommen auf eigene Seiten. Darum muss jede Frage für sich stehen („Wie viel Altersrente im Monat?“); `textfunde` in `test/fragen-lauf.js` prüft das und das Wort „Akte“.
+**Kurze Themen** derselben Person kommen zusammen auf einen Bildschirm, höchstens fünf Fragen und etwa eine Handylänge.
+**Vorschläge** (`lies` gibt etwas, das noch nicht gespeichert ist): Geschriebenes übernimmt „Weiter“, Ja/Nein und Auswahl nie.
+**PC** ab 1000 px: links die offenen Themen, rechts die Seite.
+
+`ctx.andererAntrag()` (freiwillig): Knopf „Anderen Antrag wählen“, sonst `ctx.schliessen()`.
+
 Einträge mit `weiter: true` sind Hinweise. `grund` „sperre“ und „pruefen“ halten die Seite nicht auf. Solange „widerspruch“, „veraltet“ oder „sperre“ offen ist, füllt SoLo nichts. `keinKind` beendet die Fragen dieses Antrags.

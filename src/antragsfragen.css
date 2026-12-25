@@ -7,7 +7,7 @@
 .aw .fehlt textarea { border-color: var(--bad); }
 .aw-wahl > .aw-klein { margin: 0 0 8px; }
 .aw-spalte { flex-direction: column; align-items: stretch; }
-.aw-spalte .aw-chip { width: 100%; }
+.aw-spalte > .aw-chip { width: 100%; }
 .aw-chip span { overflow-wrap: anywhere; }
 .aw-chip small { display: block; font-size: var(--fs-s); font-weight: 400; color: inherit; }
 .aw .aw-teil { font-weight: 600; color: var(--muted); padding-top: 8px; }
@@ -34,3 +34,15 @@
 .af .aw-kopf { flex-wrap: wrap; }
 .af .aw-zurueck { white-space: nowrap; }
 .af .aw-balken { min-width: 48px; }
+.aw-folge { display: grid; gap: 16px; border-inline-start: 4px solid var(--accent); padding: 4px 0 4px 14px; margin: 4px 0 8px; min-width: 0; }
+.aw-reihe + .aw-folge { margin-top: 12px; }
+.aw-themen { display: none; }
+.aw-rechts { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+@media (min-width: 1000px) {
+  .af.aw-zwei-spalten { display: grid; grid-template-columns: 260px minmax(0, 720px); gap: 40px; align-items: start; justify-content: center; }
+  .aw-themen { display: grid; gap: 16px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; padding: 8px 4px; }
+  .aw .aw-themen ul { list-style: none; padding: 0; display: grid; gap: 2px; } .aw .aw-themen li + li { margin-top: 0; }
+  .aw-thema { width: 100%; min-height: 44px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: inherit; text-align: start; padding: 8px 12px; cursor: pointer; overflow-wrap: anywhere; }
+  .aw-thema:hover { background: var(--accent-soft); } .aw-thema[aria-current] { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+}
+@media print { .aw-themen { display: none; } }

@@ -148,12 +148,14 @@ var AntragswegApp = (function () {
   }
   function starten() {
     var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte;
+    // Jedes Öffnen bekommt seine eigene Nummer: Ein Rückruf von vorher (Speichern, Vordruck, fertige Datei) darf nach Schließen oder Vorgangswechsel nichts mehr schreiben oder ausgeben
+    var meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); };
     k = {
-      akte: akte, speichern: function (a) { schreibe(AKTE, a); },
-      privat: privat, speichernPrivat: function (p) { k.privat = kopie(p); schreibe(PRIVAT, p); },
-      tag: heute, vorgang: ctx.vorgang, kopf: true, vordrucke: holen, scan: ctx.scan || null,
+      akte: akte, speichern: function (a) { if (meins()) schreibe(AKTE, a); },
+      privat: privat, speichernPrivat: function (p) { if (!meins()) return; k.privat = kopie(p); schreibe(PRIVAT, p); },
+      tag: heute, vorgang: ctx.vorgang, kopf: true, vordrucke: function (n, w) { return meins() ? holen(n, function () { return meins() ? w() : null; }) : null; }, scan: ctx.scan || null,
       check: ch ? { state: ch.state, person: ch.person, teile: typeof Formulare !== 'undefined' ? Formulare : null } : null,
-      pdf: { lib: antrag.werkzeug, fuellen: antrag.fuellen, schrift: function () { return sonderzeichen(k) ? ctx.schrift() : Promise.resolve(null); }, vordruck: function (n) { return Promise.resolve(daVon === vgId && da[n] ? da[n] : null); }, ausgeben: ctx.ausgeben }
+      pdf: { lib: antrag.werkzeug, fuellen: antrag.fuellen, schrift: function () { return sonderzeichen(k) ? ctx.schrift() : Promise.resolve(null); }, vordruck: function (n) { return Promise.resolve(meins() && daVon === vgId && da[n] ? da[n] : null); }, ausgeben: function (b, n) { return meins() ? ctx.ausgeben(b, n) : Promise.reject(new Error('gewechselt')); } }
     };
     if (antrag.fragen) Object.assign(k, {
       antraege: [antrag.tabelle()], tabellen: ['kindergeld', 'uvg'].filter(function (x) { return x !== antragId; }).map(function (x) { return ANTRAEGE[x].tabelle(); }), land: function () { return wo(akte).land; }, konto: konto, drucken: function (e, titel) { return ctx.drucken(e, titel); },
@@ -171,7 +173,7 @@ var AntragswegApp = (function () {
   // Eigene Schrift (groß, im Browser aus dem Netz) nur bei Zeichen, die die eingebaute PDF-Schrift nicht kennt (z. B. ł, ğ, Kyrillisch)
   function sonderzeichen(k) { return /[^\u0000-\u007e\u00a0-\u00ff€]/.test(JSON.stringify([k.akte, k.privat])); }
 
-  var startId = ''; // Knopf, über den geöffnet wurde (hlu und gsa führen zum selben Antrag)
+  var oeffnung = 0, startId = ''; // Knopf, über den geöffnet wurde (hlu und gsa führen zum selben Antrag)
   function oeffnen(id) {
     if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
     if (!neu || !ctx || !ctx.vorgang() || offen()) return;
@@ -184,7 +186,7 @@ var AntragswegApp = (function () {
     try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ }
   }
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { lauf++; holSeite = false; neben = null; liestGerade = false; vgId = null; offeneAkte = null; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  function zu() { lauf++; holSeite = false; neben = null; liestGerade = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   function schliessen() {
     if (!offen()) return;
     zu(); var m = $('mappe'), app = $('app');
@@ -221,7 +223,7 @@ var AntragswegApp = (function () {
     var inp = el('input', 'vh'); inp.type = 'file'; inp.id = 'awDateien'; inp.multiple = true; inp.accept = 'application/pdf,.pdf'; inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
     k2.appendChild(inp); k2.appendChild(knopf('aw-chip aw-dateien', 'Dateien auswählen', function () { inp.value = ''; inp.click(); })); box.appendChild(k2);
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m);
-    var u = el('div', 'aw-unten'), los = knopf('aw-weiter', '', function () { holSeite = false; liestGerade = false; lauf++; weiter(); }); u.appendChild(los); box.appendChild(u);
+    var u = el('div', 'aw-unten'), nummer = oeffnung, los = knopf('aw-weiter', '', function () { if (nummer !== oeffnung) return; holSeite = false; liestGerade = false; lauf++; weiter(); }); u.appendChild(los); box.appendChild(u);
     var liste = function () {
       ul.textContent = '';
       alle.forEach(function (n) {
