@@ -6,7 +6,7 @@
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
   'use strict';
-  var KANN = ['ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wohngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
+  var KANN = ['ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wohngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege', 'alg1', 'asylblg']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
   var AUCH = ['hlu', 'bab']; // zweite Leistung mit demselben Antrag (AUCH dort)
   var ctx = null, echt = null, laeuft = false, warten = [], nr = 0, lader;
   function fertig() {

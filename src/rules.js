@@ -3348,8 +3348,26 @@ const Rules = (function () {
   // Befreiung vom Rundfunkbeitrag
   function rundfunk(h, gg, gsa, weitere) {
     const res = rundfunk0(h, gg, gsa, weitere || {});
+    // Merkzeichen RF: Die Ermäßigung gibt es schon heute, unabhängig von einer Leistung (§ 4 Abs. 2 RBeitrStV) → immer nennen
+    if (h.mzRF && res.level === 'vielleicht' && !res.tx.some((x) => x[0] === 'rundfunk.rf')) res.tx.push(['rundfunk.rf']);
     res.tx.push(['rundfunk.mehr']);
     return res;
+  }
+  // Rundfunkbeitrag an die Leistung koppeln (Auftrag David 25.12.2026): Steht eine befreiende Leistung im Ergebnis, gibt es keine eigene Karte, sondern eine Zeile
+  // in deren Karte (r.rundfunk = Textschlüssel); die Karte Rundfunk trägt dann an: [ids], src/app.js blendet sie aus. Eigene Karte bleibt: Leistung läuft schon („ja“),
+  // Merkzeichen RF, oder keine befreiende Leistung im Ergebnis. Befreiend nur § 4 Abs. 1 RBeitrStV (Nr. 1, 2, 3, 4, 5 a/b, 7, 10): nie Wohngeld, Kinderzuschlag, ALG I.
+  // BAföG und BAB nur für die Person selbst und nicht bei den Eltern (Nr. 5); Leistung eines Kindes befreit die Eltern nicht (Abs. 3).
+  // rfk.knapp: Ablehnung, weil das Einkommen um weniger als den Beitrag über der Grenze liegt = Härtefall (Abs. 6 Satz 2); nicht bei Ausbildung (dort scheitert es am Ausschluss, nicht am Einkommen). Stand: docs/gesetze-stand.json „RBeitrStV § 4“, Abruf 03.12.2026
+  const RF_BEFREIT = ['ggeld', 'gsa', 'hlu', 'asylblg', 'hzp', 'blh', 'bafoeg', 'bab'], RF_KNAPP = ['ggeld', 'gsa', 'hlu'];
+  function rundfunkKoppeln(h, results) {
+    const rf = results.find((r) => r.id === 'rundfunk');
+    if (!rf || rf.level !== 'vielleicht' || h.mzRF || h.bezug.grundsicherungsgeld || sozialamtEigen(h) || h.asylBezug) return;
+    const eigen = (id, r) => (id === 'bafoeg' || id === 'bab' ? h.ausbildung === 'ich' && h.wohnform !== 'eltern'
+      : id === 'hzp' || id === 'blh' ? h.bhPerson !== 'minder' : id === 'gsa' ? !kindNurEM(h) && !r.tx.some((t) => t[0] === 'gsa.eltern') : true);
+    const ziel = results.filter((r) => RF_BEFREIT.indexOf(r.id) >= 0 && (r.level === 'ja' || r.level === 'vielleicht') && eigen(r.id, r));
+    if (!ziel.length) return;
+    rf.an = ziel.map((r) => r.id);
+    ziel.forEach((r) => { r.rundfunk = r.level === 'vielleicht' && RF_KNAPP.indexOf(r.id) >= 0 && !r.tx.some((t) => /^ggeld\.ausbildung/.test(t[0])) ? 'rfk.knapp' : 'rfk.mit'; });
   }
   // Antragszeit (Text s.rundfunk.tip): Die Befreiung beginnt mit dem Ersten des Monats, in dem der Nachweis gilt, rückwirkend höchstens drei Jahre vor dem
   // Ersten des Antragsmonats (§ 4 Abs. 4 Satz 1 und 2 RBeitrStV, gesetze-bayern.de Dokument RBeitrStV-4, abgerufen 21.11.2026) – keine Zwei-Monats-Frist.
@@ -4003,6 +4021,7 @@ const Rules = (function () {
     }
     // „Darin sind … Sofortzuschlag“ nur zusammen mit einem Betrag (Vorrang, Wechselmodell u. a. entfernen ihn; Gegenprüfung 25.11.2026, Nr. 5)
     results.forEach((r) => { if (r.id === 'ggeld' && !r.tx.some((t) => /^(schaetz|zuk\.betrag)/.test(t[0]))) r.tx = r.tx.filter((t) => t[0] !== 'ggeld.sofort'); });
+    rundfunkKoppeln(h, results);
     const sorted = results.slice().sort((a, b) => ORDER[a.level] - ORDER[b.level] || a.order - b.order);
     const zus = zusammenspiel(h, results);
     // Hinweis zur vorrangigen Leistung vor den allgemeinen Hinweisen (nicht eingerechnet, Verfahren, Stichtag)

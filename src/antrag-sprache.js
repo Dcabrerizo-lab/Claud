@@ -29,8 +29,13 @@ var AntragSprache = (function () {
   function fuer(l) { if (!fertige[l] && texte[l]) fertige[l] = bereite(texte[l]); return fertige[l] || null; }
   var ZAHL = /^[\d\s.,:;/()–+€%-]*$/;
   // → Übersetzung oder null. eigen: Menge der Texte, die die Person selbst eingetragen hat (Namen, Orte …)
-  function finde(f, s, eigen, tiefe) {
-    if (f.genau[s]) return f.genau[s]; if (ZAHL.test(s)) return s; if (eigen && eigen[s]) return null; if (tiefe > 4) return null;
+  // Namen aus mehreren Wörtern zählen als ein Wort (K statt Leerzeichen), sonst trennt „Hatte {1} {2} Einnahmen?“ mitten im Namen
+  var K = '\u2007', FEST = ['Diese Person', 'diese Person', 'Der andere Elternteil', 'der andere Elternteil', 'das Kind'];
+  function kleben(s, eigen) { FEST.concat(Object.keys(eigen || {}).filter(function (n) { return n.length < 60 && n.indexOf(' ') > 0; })).forEach(function (n) { if (s.length > n.length && s.indexOf(n) >= 0) s = s.split(n).join(n.replace(/ /g, K)); }); return s; }
+  function loesen(s) { return s.replace(/\u2007/g, ' '); }
+  function finde(f, s0, eigen, tiefe) {
+    var s = loesen(s0); if (f.genau[s]) return f.genau[s]; if (ZAHL.test(s)) return s; if (eigen && eigen[s]) return null; if (tiefe > 4) return null;
+    var gross = s.charAt(0), a = f.genau[(gross === gross.toLowerCase() ? gross.toUpperCase() : gross.toLowerCase()) + s.slice(1)]; if (a) return a; s = tiefe ? s0 : kleben(s0, eigen);
     for (var i = 0; i < f.muster.length; i++) {
       var m = f.muster[i]; if (s.lastIndexOf(m.anfang, 0) !== 0 || s.slice(s.length - m.ende.length) !== m.ende) continue;
       var t = m.re.exec(s); if (!t) continue; if (m.fest < 5 && !m.namen.every(function (n, j) { return ganz(f, t[j + 1], eigen, tiefe + 1); })) continue; // fast nur Platzhalter: nur, wenn die Teile bekannt sind
@@ -38,8 +43,8 @@ var AntragSprache = (function () {
     }
     return teilen(f, s, eigen, tiefe);
   }
-  function setzeEin(f, m, t, eigen, tiefe) { return m.ziel.replace(/\{(\w+)\}/g, function (x, n) { var j = m.namen.indexOf(n); if (j < 0) return x; var w = t[j + 1]; return eigen && eigen[w] ? w : finde(f, w, eigen, tiefe + 1) || w; }); }
-  function ganz(f, s, eigen, tiefe) { return !!(eigen && eigen[s]) || finde(f, s, eigen, tiefe) !== null; }
+  function setzeEin(f, m, t, eigen, tiefe) { return m.ziel.replace(/\{(\w+)\}/g, function (x, n) { var j = m.namen.indexOf(n); if (j < 0) return x; var w = t[j + 1], frei = loesen(w); return eigen && eigen[frei] ? frei : finde(f, w, eigen, tiefe + 1) || frei; }); }
+  function ganz(f, s, eigen, tiefe) { return !!(eigen && eigen[loesen(s)]) || finde(f, s, eigen, tiefe) !== null; }
   // Mehrere Sätze hintereinander, „Frage: Antwort“ oder eine Aufzählung: Teil für Teil. Aufzählungen nur, wenn jeder Teil bekannt ist
   function teilen(f, s, eigen, tiefe) {
     var saetze = s.split(/([.!?…]“?) (?=[A-ZÄÖÜ„])/), l = []; for (var i = 0; i < saetze.length; i += 2) l.push(saetze[i] + (saetze[i + 1] || ''));
@@ -47,16 +52,16 @@ var AntragSprache = (function () {
       var aus = [], treffer = 0; for (var a = 0; a < l.length;) { var b = l.length, u = null; for (; b > a; b--) { if (b - a === l.length) continue; u = finde(f, l.slice(a, b).join(' '), eigen, tiefe + 1); if (u !== null) break; } if (u !== null) { aus.push(u); treffer++; a = b; } else { aus.push(l[a]); a++; } }
       return treffer ? aus.join(' ') : null;
     }
-    var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || (y !== null && eigen && eigen[p[1]])) return (x || p[1]) + ': ' + (y || p[2]); }
+    var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || (y !== null && eigen && eigen[loesen(p[1])])) return (x || p[1]) + ': ' + (y || p[2]); }
     p = /^(.+) \(([^()]+)\)$/.exec(s); if (p) { x = finde(f, p[1], eigen, tiefe + 1); if (x !== null) return x + ' (' + (finde(f, p[2], eigen, tiefe + 1) || p[2]) + ')'; }
-    if (s.indexOf('; ') > 0) { var q = s.split('; ').map(function (v) { return eigen && eigen[v] ? v : finde(f, v, eigen, tiefe + 1); }); return q.some(function (v) { return v === null; }) ? null : q.join('; '); }
-    var k = s.split(', '); if (k.length > 1) { var alle = k.map(function (z) { return eigen && eigen[z] ? z : finde(f, z, eigen, 5); }), n = k.filter(function (z, i) { return alle[i] !== null && !ZAHL.test(z); }).length; if (n && alle.every(function (z) { return z !== null; })) return alle.join(', '); }
+    if (s.indexOf('; ') > 0) { var q = s.split('; ').map(function (v) { return eigen && eigen[loesen(v)] ? loesen(v) : finde(f, v, eigen, tiefe + 1); }); return q.some(function (v) { return v === null; }) ? null : q.join('; '); }
+    var k = s.split(', '); if (k.length > 1) { var alle = k.map(function (z) { return eigen && eigen[loesen(z)] ? loesen(z) : finde(f, z, eigen, 5); }), n = k.filter(function (z, i) { return alle[i] !== null && !ZAHL.test(z); }).length; if (n && alle.every(function (z) { return z !== null; })) return alle.join(', '); }
     return null;
   }
   // Text mit Rand (Leerzeichen, Zeichen wie „+“, „←“, „✓“) übersetzen; null, wenn unbekannt
   function uebersetze(l, s, eigen) {
     var f = fuer(l); if (!f || l === 'de') return null; var n = norm(s); if (!n || !/[A-Za-zÄÖÜäöüß]{2}/.test(n)) return null;
-    var e = finde(f, n, eigen, 0), z; if (e === null && (z = /^([+←→✓•–-] ?)(.+)$/.exec(n))) { e = finde(f, z[2], eigen, 0); if (e !== null) e = z[1] + e; }
+    var e = finde(f, n, eigen, 0), z; if (e !== null) e = loesen(e); if (e === null && (z = /^([+←→✓•–-] ?)(.+)$/.exec(n))) { e = finde(f, z[2], eigen, 0); if (e !== null) e = z[1] + loesen(e); }
     if (e === null || e === n) return e === null ? null : s; return (/^\s/.test(s) ? ' ' : '') + e + (/\s$/.test(s) ? ' ' : '');
   }
 

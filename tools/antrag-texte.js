@@ -79,7 +79,7 @@ module.exports = { DATEIEN, SPRACHEN, ORT, alle, lies, ROOT };
 if (require.main === module) {
   const [was, l, x, y] = process.argv.slice(2), liste = [...alle().keys()].map((s, i) => [i + 1, s]);
   if (was === '--offen') { const o = json(path.join(ORT, l + '.json')) || {}, da = liste.filter((z) => !o[z[1]]).slice(0, +x || 400); console.log(da.map((z) => z[0] + ' ' + z[1]).join('\n')); }
-  else if (was === '--einlesen') einlesen(l, x, y === 'alle' ? liste : liste.filter((z) => !(json(path.join(ORT, l + '.json')) || {})[z[1]]));
+  else if (was === '--einlesen') { const o = json(path.join(ORT, l + '.json')) || {}; einlesen(l, x, y === 'alle' ? liste : liste.filter((z) => !o[z[1]])); }
   else { // --luecken (Standard); --aufraeumen entfernt Übersetzungen, deren deutscher Text nicht mehr vorkommt
     SPRACHEN.forEach((s) => { const o = json(path.join(ORT, s + '.json')) || {}, k = new Set(liste.map((z) => z[1])), alt = Object.keys(o).filter((d) => !k.has(d)); if (was === '--aufraeumen') { alt.forEach((d) => { delete o[d]; }); schreibe(s, o); } console.log(s.padEnd(6) + ' übersetzt ' + String(liste.filter((z) => o[z[1]]).length).padStart(5) + ' von ' + liste.length + ', nicht mehr gebraucht ' + alt.length); });
   }
