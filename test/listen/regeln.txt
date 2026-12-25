@@ -140,6 +140,7 @@ node test/test-pflegegrad-antrag.js
 node test/test-fragen-pflegegrad.js
 node test/test-sozialhilfe-antrag.js
 node test/test-rundfunk-antrag.js
+node test/test-rundfunk-koppeln.js
 node test/test-uvg-antrag.js
 node test/test-but-antrag.js
 node test/test-auskommentiert.js

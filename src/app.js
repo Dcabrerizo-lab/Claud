@@ -1537,7 +1537,7 @@
       '<p class="head2">' + esc(beratung ? zeile2(r) : Fmt.ohnePara(zeile2(r))) + '</p><span class="karte-mehr" aria-hidden="true" data-mehr="' + esc(t('karte.mehr')) + '" data-weniger="' + esc(t('karte.weniger')) + '"></span></summary>' +
       '<div class="body"><div class="txt"><p class="kern">' + esc(teile[0] || '') + '</p>' + wgStufeHtml(r) + '</div>' +
       (antragMoeglich(r) ? '<p class="btns karte-antrag"><button type="button" class="btn" data-antrag="' + esc(r.id) + '">' + esc(t('akt.antrag')) + '</button></p>' : '') +
-      (r.level === 'nein' ? '' : zustKurz(r)) +
+      (r.level === 'nein' ? '' : zustKurz(r)) + rfZeile(r) +
       '<details class="mehr karte-details"><summary>' + esc(t('karte.details')) + '</summary>' + mehr + '</details></div></details>' + karteFuss(r) + '</article>';
   }
 
@@ -1548,7 +1548,10 @@
   var KERN = ['ggeld', 'gsa', 'wohngeld', 'kiz', 'but', 'pflege', 'pflegeplus', 'uvg', 'rundfunk', 'kindergeld', 'elterngeld'];
   function istKern(r) { return KERN.indexOf(r.id) >= 0; }
   // Landesleistungen (zurzeit das Landespflegegeld, nur Bayern) erscheinen außerhalb des Landes gar nicht.
-  function ausgeblendet(r) { return r.level === 'nein' && r.hl === 'land'; }
+  function ausgeblendet(r) { return (r.level === 'nein' && r.hl === 'land') || gekoppelt(r); }
+  // Rundfunkbeitrag, wenn eine befreiende Leistung im Ergebnis steht: Zeile in deren Karte statt eigener Karte (rundfunkKoppeln in src/rules.js)
+  function gekoppelt(r) { return !VAR_PFLEGE && !!(r.an && r.an.length); }
+  function rfZeile(r) { return r.rundfunk && !VAR_PFLEGE ? '<p class="karte-stelle karte-rf">' + esc(t(r.rundfunk)) + ' <button type="button" class="linkbtn" data-antrag="rundfunk">' + esc(t('rfk.knopf')) + '</button></p>' : ''; }
   function kartenReihe(results) {
     results = results.filter(function (r) { return !ausgeblendet(r); });
     var bad = results.filter(function (r) { return r.level === 'nein'; });
@@ -1761,7 +1764,7 @@
     lastOut = out;
     if (window.Statistik) Statistik.ergebnis(out.results); // Statistik (nur Beratungsmodus mit Lizenz, eingeschaltet): gezählt erst beim Abschluss
     var n = { ja: 0, vielleicht: 0 };
-    out.results.forEach(function (r) { if (r.level in n) n[r.level]++; });
+    out.results.forEach(function (r) { if (r.level in n && !gekoppelt(r)) n[r.level]++; });
     var parts = [];
     if (n.ja) parts.push(t('c.ja', { n: n.ja }));
     if (n.vielleicht) parts.push(t('c.vielleicht', { n: n.vielleicht }));
@@ -2044,7 +2047,7 @@
   function renderPick(results, zusammen) {
     // Keine Briefe für Dinge, die schon da sind: Pflegegrad festgestellt, Grad der Behinderung festgestellt oder beantragt
     var schonDa = function (id) { return (id === 'pflege' && state.pflegegrad && state.pflegegrad !== 'antrag') || (id === 'ausweis' && !!state.gdb); };
-    var avail = results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && ANTRAG[r.id] && !schonDa(r.id); });
+    var avail = results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && ANTRAG[r.id] && !schonDa(r.id) && (!gekoppelt(r) || Object.prototype.hasOwnProperty.call(pickedUser, r.id)); }); // Rundfunk gekoppelt: erst mit dem Bescheid, über die Zeile in der Karte
     var wege = mappeWege(results, zusammen, avail);
     var next = {};
     avail.forEach(function (r) { next[r.id] = Object.prototype.hasOwnProperty.call(pickedUser, r.id) ? pickedUser[r.id] : pickVorschlag(r, wege); });
@@ -2546,8 +2549,8 @@
     return Rules.zustLand(r.id, state.bundesland) || t('zu.' + r.id);
   }
   function ebZeilen() {
-    return (lastOut ? lastOut.results : []).filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) {
-      return { r: r, name: r.name + (lang === 'de' ? '' : ' (' + t('n.' + r.id) + ')'), lvl: t('lvl.' + r.level), betrag: ebBetrag(r), stelle: ebStelle(r), schritt: tL(r.steps.wo) };
+    return (lastOut ? lastOut.results : []).filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) {
+      return { r: r, name: r.name + (lang === 'de' ? '' : ' (' + t('n.' + r.id) + ')'), lvl: t('lvl.' + r.level), betrag: ebBetrag(r), stelle: ebStelle(r), schritt: tL(r.steps.wo) + (r.rundfunk && !VAR_PFLEGE ? ' ' + t(r.rundfunk) : '') };
     });
   }
   function ebKuerzel() { return String($('ebKuerzel').value || '').replace(/\s+/g, ' ').trim().slice(0, 8); }
@@ -6423,6 +6426,19 @@
     var m = document.querySelector('#aw .aw-meldung') || {};
     pdfAusgeben(seiten, titel, 'SoLo-Blatt.pdf', m, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', false);
   }
+  // „Heute schon Bescheid geben“ (src/antragsweg-app.js): kurzer Antrag vorab aus den Bausteinen der Antragsmappe (ANTRAG, Empfänger, Absender).
+  // plz: Postleitzahl aus dem Antrag. null = bringt hier nichts oder schadet: Leistung läuft schon, passt laut Check nicht, ist schon abgeschickt, oder der Weg
+  // (Jobcenter oder Wohngeld/Kinderzuschlag) ist offen oder anders gewählt; ein Antrag beim Jobcenter sperrt den erweiterten Kinderzuschlag (§ 6a Abs. 1a Nr. 3 BKGG).
+  // Empfänger mit Anschrift nur, wenn sie zur Postleitzahl des Antrags gehört (dort noch leer: Postleitzahl aus dem Check) und die Stelle sicher ist; sonst nur die Art der Stelle.
+  var VORAB_BEZUG = { ggeld: 'grundsicherungsgeld', wohngeld: 'wohngeld', kiz: 'kiz', gsa: 'sozialamt', hlu: 'sozialamt' };
+  function vorabBrief(id, plz) {
+    var a = ANTRAG[id], da = started && edited, r = da && lastOut ? lastOut.results.filter(function (x) { return x.id === id; })[0] : null, g = da ? wegGruppeVon(letzteWege, id) : null;
+    if (!a || (da && VORAB_BEZUG[id] && (state.bezug || {})[VORAB_BEZUG[id]]) || (r && r.level !== 'ja' && r.level !== 'vielleicht') || (g && wegIdsVon(g, wegAktiv(g)).indexOf(id) < 0)) return null;
+    if (window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; })) return null;
+    var hier = /^\d{5}$/.test(String(state.plz || '')) ? String(state.plz) : (String(person.ort || '').match(/\b\d{5}\b/) || [''])[0];
+    var b = Behoerden.available() ? Behoerden.fuer(id, aktAgs()) : null, eigen = Object.prototype.hasOwnProperty.call(empfEdit, id), passt = !!hier && (!plz || plz === hier), sicher = passt && (eigen || !!(b && b.anschrift && b.anschrift.length && !b.weiter));
+    return { betreff: a.betreff, satz: a.satz.split(/\.\s+(?=[A-ZÄÖÜ])/)[0].replace(/\.$/, '') + '.', empfaenger: sicher ? empfZeilen(id) : [Rules.zustLand(id, state.bundesland) && passt ? Rules.zustLand(id, state.bundesland) : a.stelle], sicher: sicher, suche: empfSuchUrl(id), absender: [person.name, person.strasse, person.ort].map(function (x) { return String(x || '').trim(); }) };
+  }
   if (window.AntragswegApp) {
     AntragswegApp.init({
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
@@ -6444,7 +6460,7 @@
         if (NATIVE) return Promise.all([loadPdfLib(), fetch('fonts/pdf/NotoSans-Regular.ttf').then(datei)]).then(function (x) { return { fontkit: x[0].fontkit, schrift: new Uint8Array(x[1]) }; });
         return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
       },
-      ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken,
+      ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken, vorab: vorabBrief,
       scan: NATIVE && plug('Camera') && plug('TextRecognition') ? kameraText : null // Ausweis: Foto wird auf dem Gerät gelesen und gelöscht; im Browser liest Tesseract die Zeilen mit <<< nicht zuverlässig
     });
   }
@@ -6562,7 +6578,8 @@
     if (id === 'check') oeffneVon('leistungen', true);
     else if (k[0] === 'l') { // Leistung: Hilfen-Check; gibt es schon ein Ergebnis, direkt zur Karte der Leistung
       oeffneVon('leistungen', true);
-      var c = $('c-' + x); if (c && !c.closest('[hidden]')) { var d = c.closest('details:not(.karte)'); if (d) d.open = true; karteAuf('c-' + x); try { c.scrollIntoView({ block: 'start' }); } catch (e) {} var s = c.querySelector('summary'); if (s) s.focus({ preventScroll: true }); }
+      var c = $('c-' + x), rf = !c && x === 'rundfunk' && document.querySelector('#cards .karte-rf'); if (rf) c = rf.closest('article'); // gekoppelt: Karte der Leistung mit der Zeile
+      if (rf) x = c.getAttribute('data-id'); if (c && !c.closest('[hidden]')) { var d = c.closest('details:not(.karte)'); if (d) d.open = true; karteAuf('c-' + x); try { c.scrollIntoView({ block: 'start' }); } catch (e) {} var s = c.querySelector('summary'); if (s) s.focus({ preventScroll: true }); }
     }
     else if (id === 'brief') oeffneVon('briefe', true);
     else if (k[0] === 'b') { if (briefArt) briefOeffnen(null); oeffneVon('briefe', false); briefOeffnen(x); }

@@ -1,0 +1,49 @@
+// „Heute schon Bescheid geben“ (kurzer Antrag vorab, src/antragsweg-app.js) und Rundfunk-Zeile in der Karte, Marke [antrag-vorab]. Echter Browser, SoLo Start.
+// Vorher bauen: UMFANG=start node scripts/build.js. Aufruf: node test/test-antrag-vorab-browser.js
+'use strict';
+const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), DATEI = path.join(__dirname, '..', 'dist', 'solo-start.html');
+let n = 0, rot = 0; const ck = (t, ok, x) => { n++; if (!ok) { rot++; console.log('FAIL [antrag-vorab] ' + t + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 700))); } };
+const FAM = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 1450, miete: 620, plz: '30159', bundesland: 'NI', mietstufe: '5', gebJahr: '1990', bezug: {} };
+const ALT = { adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 650, miete: 450, vermoegen: 1000, plz: '30159', bundesland: 'NI', mietstufe: '5', gebJahr: '1950', alter: true, bezug: {} };
+(async () => {
+  if (!fs.existsSync(DATEI)) { console.log('FAIL [antrag-vorab] dist/solo-start.html fehlt (UMFANG=start node scripts/build.js)'); process.exit(1); }
+  const srv = require('http').createServer((q, r) => { const da = q.url.split(/[?#]/)[0] === '/'; r.writeHead(da ? 200 : 404, { 'content-type': 'text/html; charset=utf-8' }); r.end(da ? fs.readFileSync(DATEI) : ''); }); await new Promise((r) => srv.listen(0, '127.0.0.1', r));
+  const b = await chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {}), c = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE' });
+  await c.addInitScript(() => { window.__SOLO_TEST__ = true; window.print = () => { window.__druck = document.getElementById('druckBrief').innerText; }; try { localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); } catch (e) { /* ohne Speicher */ } });
+  const p = await c.newPage(), err = []; p.on('pageerror', (e) => err.push(e.message));
+  // Neuer Vorgang mit diesem Check und dieser Anschrift im Antrag, dann Antrag öffnen
+  let nr = 0;
+  const auf = async (s, id, ich) => {
+    await p.evaluate(() => window.AntragswegApp.zuruecksetzen()); const name = 'V' + ++nr; await p.evaluate((x) => window.__solo.vgAnlegen(x), name); await p.waitForFunction((x) => window.__solo.aktiv() === x, name);
+    await p.evaluate((x) => { window.__solo.set(x); location.hash = '#leistungen'; }, s); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen');
+    await p.evaluate((x) => { window.SoloMappe.oeffnenMit(x); window.AntragswegApp.oeffnen(x); }, id); await p.waitForSelector('#aw .aw h2'); if (!ich) return;
+    await p.evaluate((x) => { window.AntragswegApp.schliessen(); const M = x.id === 'ggeld' ? window.Antragsweg : window.Antragsfragen, o = M.oeffnen; M.oeffnen = function (z, k, q) { Object.assign(k.akte.personen[0], x.ich); k.speichern(k.akte); M.oeffnen = o; return o.call(M, z, k, q); }; window.AntragswegApp.oeffnen(x.id); }, { id, ich }); await p.waitForSelector('#aw .aw h2');
+  };
+  const knopf = () => p.evaluate(() => new Promise((r) => { setTimeout(() => { const k = document.querySelector('#aw .aw-vorab'); r(!!k && !k.hidden); }, 0); }));
+  const ICH = { vor: 'Mira', nach: 'Beispiel', str: 'Musterweg', nr: '4', plz: '30159', ort: 'Hannover' };
+  try {
+    await p.goto('http://127.0.0.1:' + srv.address().port + '/'); await p.waitForFunction(() => window.__solo && window.__solo.vgListe().length);
+    const SATZ = { wohngeld: 'hiermit beantrage ich Wohngeld', kiz: 'hiermit beantrage ich den Kinderzuschlag', ggeld: 'Leistungen zur Sicherung des Lebensunterhalts', gsa: 'hiermit beantrage ich Grundsicherung im Alter', uvg: 'hiermit beantrage ich Unterhaltsvorschuss' };
+    for (const id of Object.keys(SATZ)) {
+      const s = id === 'gsa' ? ALT : id === 'uvg' ? Object.assign({}, FAM, { unterhaltFehlt: true, kidsU6: 1 }) : id === 'ggeld' ? Object.assign({}, FAM, { ek1Brutto: 400, ek1Netto: 400 }) : FAM; await auf(s, id, ICH);
+      ck(id + ': Knopf da', await knopf()); if (!(await knopf())) continue; const vorher = await p.textContent('#aw .aw h2'); await p.click('#aw .aw-vorab'); const t = await p.innerText('#aw .aw-brief');
+      ck(id + ': Satz, Absender, Datum leer, Unterschrift', t.includes(SATZ[id]) && /Mira Beispiel\s+Musterweg 4\s+30159 Hannover/.test(t) && /Ort, Datum: _{10}/.test(t) && /Unterschrift/.test(t) && !/\d{1,2}\.\d{1,2}\.\d{4}/.test(t), t);
+      ck(id + ': Nachweis der Abgabe, kein seitliches Scrollen, Knopf weg', /Eingang mit Datum stempeln/.test(await p.innerText('#aw')) && await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth) && !(await knopf()));
+      await p.click('#aw .aw-weiter'); ck(id + ': gedruckt wird nur der Brief', await p.evaluate(() => /Mira Beispiel/.test(window.__druck) && !/So geht es weiter/.test(window.__druck)));
+      await p.click('#awClose'); ck(id + ': Zurück führt auf dieselbe Seite', (await p.textContent('#aw .aw h2')) === vorher && await knopf());
+    }
+    // Andere Postleitzahl im Antrag als im Check: keine Anschrift, nur die Art der Stelle
+    await auf(FAM, 'wohngeld', Object.assign({}, ICH, { plz: '80331', ort: 'München' })); await p.click('#aw .aw-vorab'); { const t = await p.innerText('#aw .aw-brief'); ck('Umgezogen: nur Art der Stelle, keine alte Anschrift', /80331 München\s+Wohngeldstelle\s+_{10}/.test(t) && !/Hannover/.test(t) && await p.locator('#aw .aw a.aw-chip').count() === 1, t); }
+    // Nicht anbieten, wo es nichts bringt
+    await auf(FAM, 'kindergeld'); ck('Kindergeld: kein Knopf', !(await knopf())); await auf(FAM, 'wbs'); ck('Wohnberechtigungsschein: kein Knopf', !(await knopf()));
+    await auf(Object.assign({}, FAM, { bezug: { wohngeld: true } }), 'wohngeld'); ck('Wohngeld läuft schon: kein Knopf', !(await knopf()));
+    // Rundfunk: Zeile statt Karte
+    await auf(ALT, 'gsa'); await p.evaluate(() => { window.AntragswegApp.zuruecksetzen(); document.getElementById('mappe').hidden = true; document.getElementById('app').classList.remove('pm'); document.querySelector('#c-gsa details.karte').open = true; });
+    ck('Rundfunk: keine eigene Karte, Zeile bei der Grundsicherung, nicht beim Wohngeld', await p.evaluate(() => !document.getElementById('c-rundfunk') && !!document.querySelector('#c-gsa .karte-rf') && !document.querySelector('#c-wohngeld .karte-rf')));
+    ck('Zahl der Hilfen passt zu den Karten', await p.evaluate(() => (document.getElementById('count').textContent.match(/\d+/g) || []).reduce((s, x) => s + +x, 0) === [...document.querySelectorAll('#cards article.card')].filter((a) => !a.closest('.neinbox') && a.querySelector('.pill.ja, .pill.vielleicht')).length));
+    ck('Mappe: Rundfunk noch nicht zur Auswahl', await p.evaluate(() => !document.querySelector('#pick [data-pick="rundfunk"]')));
+    await p.click('#c-gsa .karte-rf button'); ck('Knopf führt zum Antrag auf Befreiung', await p.evaluate(() => !document.getElementById('mappe').hidden && !!document.querySelector('#mappe [data-aw-start="rundfunk"]')));
+  } catch (e) { ck('Ablauf ohne Abbruch', false, e.stack.split('\n').slice(0, 4).join(' ')); }
+  ck('keine Skriptfehler', !err.length, err); await b.close(); srv.close();
+  console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antrag-vorab)' : 'Antrag vorab und Rundfunk-Zeile: alle ' + n + ' Prüfungen bestanden'); process.exit(rot ? 1 : 0);
+})();
