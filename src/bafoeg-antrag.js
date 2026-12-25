@@ -13,7 +13,9 @@
 //   wohnsitz: hier | anders (str, nr, plz, ort, land), beiEltern, eigentumEltern, ausbAnschrift: gleich | anders | offen, aus: { str, nr, plz, ort, land }, tel, mail
 //   bescheid: wohnsitz | ausbildung | e1 | e2 | sorge | vollmacht, konto: akte | anderes (nur wenn nicht Person 1), kv: Kürzel aus KV, pvSelbst
 //   e1, e2: { lage: akte | aussen | verstorben | unbekannt | keine, wer: 'p1', nach, vor, geb, staat, gestorben, geschlecht, anschriftLage: aktuell | zuletzt | unbekannt, str, nr, plz, ort, land }
-//   ehe: { lage: aussen, … }, nur gefragt, wenn sich die Ehe nicht aus der Akte ergibt. elternEhe: ja | getrennt | nein
+//   ehe: { lage: aussen, … }, nur gefragt, wenn sich die Ehe nicht aus der Akte ergibt. Steht die Person in der Akte: { wer: 'p2', … }; Antworten zu einer anderen Kennung (oder ohne) gelten nicht.
+//   mensch: offen (e1, e2, ehe außerhalb) = Name geändert, Geburtsdatum klärt es nicht: Ist es derselbe Mensch? Bis zur Antwort werden seine Angaben zu Beruf, Kindern und Einkommen nicht eingetragen
+//   wohnFuer: { Feld aus WOHN: Anschrift }, für die diese Antworten galten (merkeWohnort()); nach einem Umzug neu fragen. ohne: ['nr', 'plz'] bei jeder Anschrift im Ausland: gibt es dort nicht elternEhe: ja | getrennt | nein
 //   dazu je Elternteil/Ehegatte: ausfuellen: hier | selbst | verweigert | unerreichbar (nur Eltern), familienstand (nur außerhalb), beruf: [Kürzel aus BERUF], nichtSeit, inAusbildung, ausbildungArt, behFreibetrag, pflege, tel, mail,
 //     kinderDa, kinder: [{ wer | nach, vor, geb, wohnt, gemeinsam: ja | nur | stief, einDa, einArt, einBetrag, ausb, staette, art, klasse, beginn, ende, beh }],
 //     unterhaltDa, unterhalt: [{ nach, vor, geb, grund, einDa, einArt, einBetrag, ausb, art, ende }]
@@ -47,6 +49,11 @@ var BafoegAntrag = (function () {
   var G = { w: '1', m: '2', d: '3', k: '4' }, GTEXT = { 1: 'weiblich', 2: 'männlich', 3: 'divers', 4: 'ohne Angabe' };
 
   // ---------- Schreibweise ----------
+  // Länder: Unterscheidungszeichen, wie sie der Vordruck verlangt („z. B. NL für Niederlande“). Andere Länder: Name ausschreiben
+  var LAENDER = [['A', 'Österreich'], ['B', 'Belgien'], ['BG', 'Bulgarien'], ['CH', 'Schweiz'], ['CZ', 'Tschechien'], ['DK', 'Dänemark'], ['E', 'Spanien'], ['F', 'Frankreich'], ['GR', 'Griechenland'], ['H', 'Ungarn'], ['HR', 'Kroatien'], ['I', 'Italien'], ['IRL', 'Irland'], ['L', 'Luxemburg'], ['N', 'Norwegen'], ['NL', 'Niederlande'], ['P', 'Portugal'], ['PL', 'Polen'], ['RO', 'Rumänien'], ['S', 'Schweden'], ['TR', 'Türkei'], ['UA', 'Ukraine']];
+  function landCode(v) { var t = txt(v), n = t.toLowerCase(), l = LAENDER.filter(function (x) { return x[1].toLowerCase() === n; })[0]; return !t || /^(d|de|deutschland)$/.test(n) ? '' : l ? l[0] : /^[a-z]{1,3}$/.test(n) ? t.toUpperCase() : t; }
+  // ohne: ['nr', 'plz'] = gibt es dort nicht (nur im Ausland)
+  function ohneFeld(o, id) { return /^(nr|plz)$/.test(id) && !!landCode((o || {}).land) && Array.isArray(o.ohne) && o.ohne.indexOf(id) >= 0; }
   function monat(v) { var m = /^(\d{1,2})[./](\d{4})$/.exec(txt(v)); return m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1900 ? { iso: m[2] + '-' + ('0' + m[1]).slice(-2), lang: ('0' + m[1]).slice(-2) + m[2], kurz: ('0' + m[1]).slice(-2) + '/' + m[2].slice(2), zeig: ('0' + m[1]).slice(-2) + '/' + m[2] } : null; }
   function iso(d) { return d.split('.').reverse().join('-'); }
   function cent(v) { var b = A().betrag(v); return b ? Math.round(parseFloat(b.replace(/\./g, '').replace(',', '.')) * 100) : 0; }
@@ -57,8 +64,8 @@ var BafoegAntrag = (function () {
     if (Array.isArray(art)) return art.indexOf(v) >= 0 ? v : '';
     if (art === 'jn') return v === 'ja' || v === 'nein' ? v : '';
     if (art === 'vor') return K.datumLage(v, 'vor', tag); if (art === 'ab') return ab(v, tag); if (art === 'datum') return K.datum(v); if (art === 'monat') return monat(v) ? txt(v) : '';
-    if (art === 'betrag') return K.betrag(v); if (art === 'oderNein') return v === 'nein' ? v : K.betrag(v); if (art === 'plz') return txt((o || {}).land) ? txt(v) : K.plz(v);
-    if (art === 'land') return !txt(v) || /^[A-Za-z]{1,3}$/.test(txt(v)) ? txt(v).toUpperCase() || '-' : ''; // „nur die … gebräuchlichen Buchstaben (z. B. NL)“
+    if (art === 'betrag') return K.betrag(v); if (art === 'oderNein') return v === 'nein' ? v : K.betrag(v); if (art === 'plz') return landCode((o || {}).land) ? txt(v) : K.plz(v);
+    if (art === 'land') return /\d/.test(txt(v)) ? '' : landCode(v) || '-';
     if (art === 'nummer') { n = txt(v).replace(/\s/g, ''); return /^\d{1,15}$/.test(n) ? n : ''; }
     return txt(v);
   }
@@ -98,12 +105,20 @@ var BafoegAntrag = (function () {
   // Veränderliche Angaben mit gemeinsamem Stand (Kalendermonat); ohne gültigen Stand wird nichts davon eingetragen
   var WECHSEL = ['vollzeit', 'kinder', 'kinderListe', 'wohnsitz', 'beiEltern', 'eigentumEltern', 'ausbAnschrift', 'aus', 'bescheid', 'konto', 'kv', 'pvSelbst', 'elternEhe', 'konkurrenz', 'beantragt', 'riester', 'einnahmen', 'ein', 'vl', 'sorge', 'sorgeP', 'jugendhilfe', 'asyl', 'duldung', 'wohntBei', 'wohntSeit', 'ueber2h', 'wohnheim', 'wertmarke', 'fahrten', 'seit15', 'wegGrund', 'einEhe', 'einKinder', 'bahncard', 'bahncardPreis', 'bahncardBis'];
   var WECHSELE = ['anschriftLage', 'ausfuellen', 'familienstand', 'beruf', 'nichtSeit', 'inAusbildung', 'ausbildungArt', 'behFreibetrag', 'pflege', 'kinderDa', 'kinder', 'unterhaltDa', 'unterhalt'];
+  // Hängt an der Wohnung während der Ausbildung: nach einem Umzug neu fragen, auch wenn die Anschrift an anderer Stelle geändert wurde
+  var WOHN = ['wohntBei', 'wohntSeit', 'wohnheim', 'ueber2h', 'eigentumEltern', 'fahrten'];
+  function wohnKey(c) { var o = c.b.ausbAnschrift === 'gleich' ? wohnsitz(c) : c.b.ausbAnschrift === 'anders' ? c.b.aus || {} : null; return c.b.ausbAnschrift === 'offen' ? 'offen' : o && adresseGanz(o) ? anschriftText(o).toLowerCase() : ''; }
+  function umzug(c) { var k = wohnKey(c), f = c.b.wohnFuer || {}; return k ? WOHN.filter(function (x) { return !!f[x] && f[x] !== k && (c.b[x] !== undefined || weiss(c.b, x)); }) : []; }
+  // Nach jeder Antwort auf ein Feld aus WOHN (feld) und vor jedem Lesen (ohne feld: nur, was noch keine Anschrift hat)
+  function merkeWohnort(a, i, tag, feld) { var b = ((a.personen || [])[i] || {}).baf, k; if (!b) return; k = wohnKey(lage(a, i, tag, null, true)); WOHN.forEach(function (x) { if (b[x] === undefined && !weiss(b, x)) return; b.wohnFuer = b.wohnFuer || {}; if (x === feld) b.wohnFuer[x] = k; else if (!b.wohnFuer[x] && k) b.wohnFuer[x] = k; }); }
   // roh: für fehlende() und formulare() (Fragen auch bei altem Stand zeigen); sonst ohne veraltete Angaben
   function lage(a, i, tag, privat, roh) {
     var q = (a.personen || [])[i] || {}, b = q.baf || {}, K = A(), c = { a: a, i: i, q: q, tag: tag, pr: K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} } }; c.gilt = frisch(b.stand, tag);
     if (!roh && !c.gilt) { b = JSON.parse(JSON.stringify(b)); WECHSEL.forEach(function (k) { delete b[k]; }); WO.forEach(function (w) { if (b[w]) WECHSELE.forEach(function (k) { delete b[w][k]; }); }); }
+    if (!roh && WO.some(function (w) { return (b[w] || {}).mensch === 'offen'; })) { b = JSON.parse(JSON.stringify(b)); WO.forEach(function (w) { if ((b[w] || {}).mensch === 'offen') WECHSELE.concat(['eink', 'tel', 'mail']).forEach(function (k) { if (k !== 'anschriftLage') delete b[w][k]; }); }); }
     c.b = b; c.bafoeg = b.will === 'bafoeg'; c.e1 = nurAkte(b.e1) || {}; c.e2 = nurAkte(b.e2) || {};
-    c.ehe = null; if (verbunden(q)) { var g = eheAkte(a, q); c.ehe = g ? Object.assign({}, b.ehe, { lage: 'akte', wer: g.id }) : nurAkte(b.ehe) || {}; }
+    c.ehe = null; if (verbunden(q)) { var g = eheAkte(a, q); c.ehe = g ? Object.assign({}, (b.ehe || {}).wer === g.id ? b.ehe : {}, { lage: 'akte', wer: g.id }) : nurAkte(b.ehe) || {}; }
+    c.umzug = umzug(c); if (!roh && c.umzug.length) { b = c.b = JSON.parse(JSON.stringify(b)); c.umzug.forEach(function (k) { delete b[k]; b.weiss = (b.weiss || []).filter(function (y) { return y !== k; }); }); }
     var von = monat(b.bwzVon), bis = monat(b.bwzBis), am = b.schonBeantragt === 'ja' ? K.datumLage(b.antragAm, 'vor', tag) : '', jetzt = String(tag || '').slice(0, 7);
     c.antragTag = b.schonBeantragt === 'ja' ? (am ? iso(am) : '') : b.schonBeantragt === 'nein' ? tag : '';
     // Zeile 48: Der Zeitraum beginnt frühestens mit dem Monat der Antragstellung. Wer schon (formlos) beantragt hat, nennt diesen Monat
@@ -135,6 +150,8 @@ var BafoegAntrag = (function () {
   function volljaehrig(c, geb, o) { var d = A().datum(geb); if (!d && weiss(o, 'geb')) return (o || {}).voll18 === 'ja'; return !!(d && c.bwz) && (+d.slice(6) + 18) + '-' + d.slice(3, 5) <= c.bwz.bis.iso; }
   function unter14(c, geb) { var x = A().alter(geb, c.tag); return x !== null && x < 14; }
   // Für die Oberfläche beim „Weiter“ der Seite. feld: stand | verm | ein. Bei 'ein' vorher neu ausfüllen lassen, nicht nur bestätigen: Es ist ein anderer Zeitraum. Einkommen der Eltern steht je Jahr, dafür ist nichts zu bestätigen
+  // Gilt die gespeicherte Antwort nicht mehr (anderer Zeitraum, anderer Antragstag, Umzug)? Dann zeigt der Bildschirm sie nicht als Antwort
+  function veraltet(a, i, tag, id) { var c = lage(a, i, tag, null, true); return id === 'einnahmen' ? c.einAlt : id === 'wenigVermoegen' ? c.vermAlt : c.umzug.indexOf(id) >= 0; }
   function bestaetige(a, i, feld, tag) {
     var q = (a.personen || [])[i], b = q && q.baf; if (!b) return; var c = lage(a, i, tag, null, true);
     if (feld === 'stand') b.stand = tag; else if (feld === 'verm') { b.vermStand = c.antragTag; b.vermGrenze = c.grenze; } else if (feld === 'ein' && c.bwz) b.einFuer = c.bwz.key;
@@ -173,7 +190,7 @@ var BafoegAntrag = (function () {
     var b = c.b, q = c.q, tag = c.tag, ich = (c.a.personen || [])[0] || {};
     var dazu = function (id, seite, m, grund) { var e = Object.assign({ id: id, seite: seite, person: c.i }, m); if (grund) e.grund = grund; if (!aus.some(function (y) { return JSON.stringify(y) === JSON.stringify(e); })) aus.push(e); };
     var pr = function (o, id, art, seite, m) { if (!weiss(o, id) && !lies(o, id, art, tag)) dazu(id, seite, m); };
-    var adresse = function (o, seite, m) { ADR.concat([['land', 'land']]).forEach(function (f) { pr(o, f[0], f[1], seite, m); }); };
+    var adresse = function (o, seite, m) { ADR.concat([['land', 'land']]).forEach(function (f) { if (!ohneFeld(o, f[0])) pr(o, f[0], f[1], seite, m); }); };
     var akteAdresse = function () { if (!ohneWohnung(c.a)) ADR.forEach(function (f) { if (!lies(ich, f[0], f[1])) dazu(f[0], 'person', { stamm: 0 }); }); };
     var stamm = function (o, felder, seite, m) { var p = nachId(c.a, o.wer); felder.forEach(function (f) { var art = f === 'geb' ? 'vor' : 'text'; if (p) { if (!lies(p, f, art, tag)) dazu(f, 'person', { stamm: c.a.personen.indexOf(p) }); } else pr(o, f, art, seite, m); }); };
     // Art und Betrag gehören zusammen
@@ -183,6 +200,7 @@ var BafoegAntrag = (function () {
     if (!FAM[q.familienstand]) dazu('familienstand', 'familie', { stamm: c.i });
     if (!c.gilt) dazu('stand', 'bafStart', null, b.stand ? 'veraltet' : '');
     FRAGEN.forEach(function (f) { if (f[3] && !f[3](c)) return; if (PFLICHT.indexOf(f[0]) < 0) pr(b, f[0], f[2], f[1]); else if (!lies(b, f[0], f[2], tag)) dazu(f[0], f[1]); });
+    FRAGEN.concat([['fahrten', 'babFahrt', '', nurBa]]).forEach(function (f) { if (c.umzug.indexOf(f[0]) >= 0 && (!f[3] || f[3](c))) dazu(f[0], f[1], null, 'veraltet'); });
     if (c.bafoeg && c.alter >= 18 && unabhStreit(c)) dazu('unabhaengig', 'bafEltern', null, 'widerspruch');
     if (c.i === 0 || b.wohnsitz === 'hier') akteAdresse(); else if (b.wohnsitz === 'anders') adresse(b, 'bafWohnen');
     if (b.ausbAnschrift === 'anders') adresse(b.aus || {}, 'bafWohnen', { bei: 'aus' });
@@ -230,12 +248,12 @@ var BafoegAntrag = (function () {
       var o = c[wo], m = { bei: wo }; if (['akte', 'aussen', 'verstorben', 'unbekannt', 'keine'].indexOf(o.lage) < 0) { dazu('lage', 'bafEltern', m); return; }
       if (o.lage === 'unbekannt' || o.lage === 'keine') return;
       if (o.lage === 'akte') { var p = nachId(c.a, o.wer); if (!p) { dazu('wer', 'bafEltern', m); return; } if (keinElternteil(c, p, wo)) dazu('wer', 'bafEltern', Object.assign({ ausweg: 'aussen' }, m), 'widerspruch'); }
-      stamm(o, ['nach', 'vor', 'geb', 'staat'], 'bafEltern', m);
+      if (o.lage === 'aussen' && o.mensch === 'offen') dazu('mensch', 'bafEltern', m); stamm(o, ['nach', 'vor', 'geb', 'staat'], 'bafEltern', m);
       if (o.lage === 'verstorben') pr(o, 'gestorben', 'vor', 'bafEltern', m); else anschriftFehlt(o, m);
     });
     if (c.e1.lage === 'keine' && c.e2.lage === 'keine') dazu('lage', 'bafEltern', { bei: 'e2' }, 'widerspruch');
     if (lebt(c.e1) && lebt(c.e2)) { var ee = elternEhe(c); if (!ee.wert) dazu('elternEhe', 'bafEltern', null, ee.streit ? 'widerspruch' : ''); }
-    if (c.ehe) { if (!lebt(c.ehe)) dazu('lage', 'bafEltern', { bei: 'ehe' }); else { stamm(c.ehe, ['nach', 'vor', 'geb', 'staat'], 'bafEltern', { bei: 'ehe' }); anschriftFehlt(c.ehe, { bei: 'ehe' }); } }
+    if (c.ehe) { if (!lebt(c.ehe)) dazu('lage', 'bafEltern', { bei: 'ehe' }); else { if (c.ehe.lage === 'aussen' && c.ehe.mensch === 'offen') dazu('mensch', 'bafEltern', { bei: 'ehe' }); stamm(c.ehe, ['nach', 'vor', 'geb', 'staat'], 'bafEltern', { bei: 'ehe' }); anschriftFehlt(c.ehe, { bei: 'ehe' }); } }
     if (c.mitGeld) gefragt(c).forEach(function (wo) {
       var o = c[wo], x = person(c, o), m = { bei: wo }, s = 'bafErklaerung', f = function (id, art, seite) { pr(o, id, art, seite || s, m); };
       f('ausfuellen', wo === 'ehe' || o.lage === 'akte' ? ['hier', 'selbst', 'verweigert'] : ['hier', 'selbst', 'verweigert', 'unerreichbar']); if (o.ausfuellen !== 'hier') return;
@@ -297,10 +315,11 @@ var BafoegAntrag = (function () {
     return w;
   }
   function volle(p) { return txt(p.nach) && txt(p.vor) ? txt(p.nach) + ', ' + txt(p.vor) : ''; }
-  function adresseGanz(o) { return !!lies(o, 'land', 'land') && ADR.every(function (f) { return lies(o, f[0], f[1]); }); }
+  function adresseGanz(o) { return !!lies(o, 'land', 'land') && ADR.every(function (f) { return ohneFeld(o, f[0]) || lies(o, f[0], f[1]); }); }
+  function anschriftText(o) { return [txt(txt(o.str) + ' ' + (ohneFeld(o, 'nr') ? '' : txt(o.nr))), txt([landCode(o.land), ohneFeld(o, 'plz') ? '' : o.plz, o.ort].map(txt).join(' '))].join(', '); }
   function erreichbar(o) { return lebt(o) && (o.lage === 'akte' || o.anschriftLage === 'aktuell' || !o.anschriftLage); } // Bescheid nur an eine bekannte, aktuelle Anschrift
   // Anschrift nur ganz. zuletzt: Zusatz im Feld Ort (Hinweis zu Zeile 36 und 41)
-  function anschrift(w, v, o, zuletzt) { if (!adresseGanz(o)) return; w.t(v + 'str', o.str); w.t(v + 'nr', o.nr); w.t(v + 'plz', lies(o, 'plz', 'plz')); w.t(v + 'ort', txt(o.ort) + (zuletzt ? ', zuletzt' : '')); w.t(v + 'land', txt(o.land).toUpperCase()); }
+  function anschrift(w, v, o, zuletzt) { if (!adresseGanz(o)) return; w.t(v + 'str', o.str); if (!ohneFeld(o, 'nr')) w.t(v + 'nr', o.nr); if (!ohneFeld(o, 'plz')) w.t(v + 'plz', lies(o, 'plz', 'plz')); w.t(v + 'ort', txt(o.ort) + (zuletzt ? ', zuletzt' : '')); w.t(v + 'land', landCode(o.land)); }
   function akteWohnung(c) { return ohneWohnung(c.a) ? {} : (c.a.personen || [])[0] || {}; }
   function wohnsitz(c) { return c.i === 0 || c.b.wohnsitz === 'hier' ? akteWohnung(c) : c.b.wohnsitz === 'anders' ? c.b : {}; }
   function betrag(v) { return cent(v) ? A().betrag(v) : ''; } // 0 ist kein Betrag
@@ -490,7 +509,7 @@ var BafoegAntrag = (function () {
     var c = lage(a, i, tag, privat), b = c.b, q = c.q, K = A(), aus = [], g = ''; if (!/^(bafoeg|bab|abg)$/.test(b.will)) return aus;
     if (c.bafoeg) { formulare(a, tag).filter(function (f) { return f.person === i; }).forEach(function (f) { var l = eintraege(a, privat, tag, f), n = FASSUNGEN.filter(function (x) { return x.art === f.vordruck; })[0].name; l.concat(l.blatt).forEach(function (e) { if (/^kopf/.test(e.k)) return; var z = anzeige(e, f.vordruck); z.gruppe = n + (f.bei ? ' (' + { e1: '1. Elternteil', e2: '2. Elternteil', ehe: 'Ehe-/Lebenspartner' }[f.bei] + ')' : '') + ': ' + z.gruppe; aus.push(z); }); }); return aus; }
     var z = function (name, wert) { wert = txt(wert); if (wert) aus.push({ gruppe: g, name: name, wert: wert }); }, jn = function (name, v) { if (v === 'ja' || v === 'nein') z(name, v); }, euro = function (name, v) { var w = betrag(v); if (w) z(name, w + ' €'); };
-    var adr = function (o) { return adresseGanz(o) ? txt(o.str) + ' ' + txt(o.nr) + ', ' + (txt(o.land) ? txt(o.land) + ' ' : '') + txt(o.plz) + ' ' + txt(o.ort) : ''; }, gebe = function (p) { return lies(p, 'geb', 'vor', tag); };
+    var adr = function (o) { return adresseGanz(o) ? anschriftText(o) : ''; }, gebe = function (p) { return lies(p, 'geb', 'vor', tag); };
     g = 'Persönliche Angaben'; z('Name, Vorname', volle(q)); z('Frühere Namen', q.geburtsname); z('Geburtsdatum', gebe(q)); z('Geburtsort', q.geburtsort); z('Anschrift', adr(wohnsitz(c))); z('Telefon', telefon(c)); z('E-Mail', b.mail); if (FAM[q.familienstand]) z('Familienstand', FAMTEXT[q.familienstand] || q.familienstand); z('Staatsangehörigkeit', q.staat);
     if (fremd(q)) { jn('Asylverfahren mit Aufenthaltsgestattung', b.asyl); jn('Duldung', b.duldung); if (b.duldung === 'ja') jn('Seit mindestens 15 Monaten ununterbrochen in Deutschland (erlaubt, gestattet oder geduldet)', b.seit15); } var ko = konto(c); if (ko) { z('IBAN', ko.iban.replace(/(.{4})(?=.)/g, '$1 ')); z('Kontoinhaber', ko.inhaber || volle(q)); }
     jn('Früher schon beantragt', b.frueher); if (b.frueher === 'ja') z('Zuletzt bei', b.amt);
@@ -556,6 +575,6 @@ var BafoegAntrag = (function () {
     { id: 'BAF3-2025', art: 'BAF3', name: 'Formblatt 03 – Einkommenserklärung', stand: '2025', pruef: [[127, 'e276eda615c71']], kopf: { kopf: 'auszubildende Person', kopfE: 'erklärende Person' }, felder: fb3() },
     { id: 'BAF4-2025', art: 'BAF4', name: 'Formblatt 04 – Kinder der auszubildenden Person', stand: '2025', pruef: [[50, 'fefd72b65125d']], kopf: { kopf: 'auszubildende Person' }, felder: fb4() }
   ];
-  return { FASSUNGEN: FASSUNGEN, WILL: WILL, KV: KV, KONK: KONK, BERUF: BERUF, ALS: ALS, EIN: EIN, EINBA: EINBA, UNABH: UNABH, VERM: VERM, VERMX: VERMX, POSTEN: POSTEN, LISTEN: LISTEN, formulare: formulare, bestaetige: bestaetige, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fuellen: fuellen, beiblatt: beiblatt, datenblatt: datenblatt, jahr: function (a, i, tag) { var c = lage(a, i, tag, null, true); return c.bwz ? c.bwz.jahr : ''; } };
+  return { FASSUNGEN: FASSUNGEN, WILL: WILL, KV: KV, KONK: KONK, BERUF: BERUF, ALS: ALS, EIN: EIN, EINBA: EINBA, UNABH: UNABH, VERM: VERM, VERMX: VERMX, POSTEN: POSTEN, LISTEN: LISTEN, LAENDER: LAENDER, landCode: landCode, WOHN: WOHN, merkeWohnort: merkeWohnort, veraltet: veraltet, formulare: formulare, bestaetige: bestaetige, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fuellen: fuellen, beiblatt: beiblatt, datenblatt: datenblatt, jahr: function (a, i, tag) { var c = lage(a, i, tag, null, true); return c.bwz ? c.bwz.jahr : ''; } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = BafoegAntrag;
