@@ -21,6 +21,7 @@ const neu = async (a, mem, opt) => { const s = K.seite(Object.assign({ 'lotse.ac
 const karte = (s) => s.$('acKarte'), zeile = (s, f, wo) => (wo || karte(s)).querySelector('[data-ac="' + f + '"]'), st = (s) => JSON.parse(s.mem['lotse.state']).s, sf = (s) => JSON.parse(s.mem['lotse.state']).sf || {}, merk = (s) => (s.mem['lotse.akte-check'] ? JSON.parse(s.mem['lotse.akte-check']) : null);
 const setze = async (s, o) => { s.w.__solo.set(Object.assign({}, CHECK, o)); s.w.__solo.speichern(); await K.bis(() => karte(s), 5000); };
 const los = (s, wo) => (wo || karte(s)).querySelector('.ac-los'), waehle = (s, f, w, wo) => { const i = zeile(s, f, wo).querySelector('input[value="' + w + '"]'); i.checked = true; K.fire(s, i, 'change'); };
+const aufhoeren = (s) => [...s.$('aw').querySelectorAll('button')].find((b) => /^Aufhören/.test(b.textContent)).click();
 const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(() => s.$('aw') && !s.$('aw').hidden, 8000); return s.$('aw'); };
 (async () => {
   // ---------- ergebnis ----------
@@ -50,10 +51,10 @@ const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(
   s = await neu(null, mem); await K.bis(() => karte(s), 6000); ck('spaeter: nach dem Neustart weiter nur der Satz', !!karte(s) && karte(s).className === 'ac-klein-satz', tx(karte(s))); s.w.close();
   s = await neu(null, Object.assign({}, mem, { 'lotse.akte': J(akte((a) => { a.grundmiete = '500'; })) })); await K.bis(() => karte(s), 6000); ck('spaeter: neue Angabe im Antrag: Seite wieder da', !!karte(s) && !!los(s)); s.w.close();
   // ---------- ende ----------
-  s = await neu(akte()); s.w.__solo.set(CHECK); s.w.__solo.speichern(); await K.warte(100); let aw = await blatt(s); s.w.AntragswegApp.schliessen();
+  s = await neu(akte()); s.w.__solo.set(CHECK); s.w.__solo.speichern(); await K.warte(100); let aw = await blatt(s); aufhoeren(s);
   ck('ende: beim Schließen des Antrags kommt die Seite', !aw.hidden && /auch für den Check nutzen/.test(tx(aw)) && !!los(s, aw), tx(aw).slice(0, 200)); ['erwachsene', 'miete', 'gebJahr'].forEach((f) => { if (zeile(s, f, aw)) waehle(s, f, 'akte', aw); }); los(s, aw).click(); await K.warte(500);
-  ck('ende: übernommen, Blatt zu', aw.hidden && st(s).miete === 680 && st(s).adults === 2, [aw.hidden, st(s).miete]); await blatt(s); s.w.AntragswegApp.schliessen(); ck('ende: nichts Neues: Blatt schließt sofort', aw.hidden, tx(aw).slice(0, 200)); s.w.close();
-  s = await neu(akte()); s.w.__solo.set(CHECK); s.w.__solo.speichern(); await K.warte(100); aw = await blatt(s); s.w.AntragswegApp.schliessen(); s.w.AntragswegApp.zurueck(); await K.warte(400); ck('ende: „Zurück“ auf der Seite führt hinaus, nichts übernommen', aw.hidden && st(s).miete === 480 && !s.errors.length, s.errors);
+  ck('ende: übernommen, Blatt zu', aw.hidden && st(s).miete === 680 && st(s).adults === 2, [aw.hidden, st(s).miete]); await blatt(s); aufhoeren(s); ck('ende: nichts Neues: Blatt schließt sofort', aw.hidden, tx(aw).slice(0, 200)); s.w.close();
+  s = await neu(akte()); s.w.__solo.set(CHECK); s.w.__solo.speichern(); await K.warte(100); aw = await blatt(s); aufhoeren(s); s.w.AntragswegApp.zurueck(); await K.warte(400); ck('ende: „Zurück“ auf der Seite führt hinaus, nichts übernommen', aw.hidden && st(s).miete === 480 && !s.errors.length, s.errors);
   // ---------- wechsel ----------
   K.nav(s, 'ordner'); await K.warte(30); K.anlegen(s, 'Zweiter Fall'); await K.warte(300); s.w.__solo.set(CHECK); await K.warte(300); ck('wechsel: neuer Vorgang: nichts davon', !karte(s) && s.w.AkteCheckApp.stand().liste.length === 0, tx(karte(s))); s.w.close();
   ck('wechsel: Merker gehört zum Vorgang und geht nie mit', V.DATEN.includes('lotse.akte-check') && Array.isArray(WE.FELDER) && !WE.FELDER.some((x) => /akte/.test(J(x))));

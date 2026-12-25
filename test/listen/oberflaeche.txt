@@ -146,5 +146,5 @@ node test/test-kette-pruefung-fall.js
 node test/test-kette-pruefung-fall2.js
 node test/test-p1-bescheid.js
 node test/test-p4-kleine-listen.js
-node test/test-rechenweg-dom.js
 node test/test-akte-check-app.js
+node test/test-rechenweg-dom.js
