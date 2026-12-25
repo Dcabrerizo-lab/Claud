@@ -64,7 +64,7 @@ var PcAnsicht = (function () {
     b.appendChild(knopf('pc-link', t('sf.ueb.h') + ': ' + t('sf.aendern'), function () { window.Schritte.uebersicht(); }, 'pcAngaben'));
   }
   function anwenden(l) {
-    l.forEach(function (x) { var c = karte(x.id); klasse(c, 'pc-aus', x.id !== gewaehlt); if (x.id === gewaehlt) { var d = c.querySelector('details.karte'); if (d && !d.open) d.open = true; } });
+    l.forEach(function (x) { var c = karte(x.id); klasse(c, 'pc-aus', x.id !== gewaehlt); if (x.id === gewaehlt) { var d = c.querySelector('details.karte'); if (d && !d.open) d.open = true; var m = $('mappeKnopf'); if (m) klasse(m, 'pc-aus', !!c.querySelector('.karte-antrag .btn')); } }); // ein Knopf „Antrag vorbereiten“ reicht
     [].forEach.call(document.querySelectorAll('#cards .weg-gruppe'), function (g) { var k = g.querySelectorAll('article.card'); klasse(g, 'pc-aus', k.length > 0 && [].every.call(k, function (c) { return c.classList.contains('pc-aus'); })); });
   }
   function waehlen(id, fokus) { if (!karte(id)) return; gewaehlt = id; ergebnis(); if (fokus) { var s = karte(id).querySelector('summary'); if (s) { try { s.focus({ preventScroll: true }); karte(id).scrollIntoView({ block: 'nearest' }); } catch (e) { s.focus(); } } } }

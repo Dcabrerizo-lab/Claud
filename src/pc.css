@@ -48,20 +48,21 @@
 .pc-mitte > .af.aw { max-width: none; } .pc-mitte .aw h2 { font-size: var(--fs-l); }
 /* ===== PC-Ansicht für Ratsuchende (html.pc-rs, src/pc-ansicht.js) ===== */
 @media screen and (min-width: 1024px) {
-  html.pc-rs .app { background: var(--surface); --pc-rand: clamp(24px, 4.5vw, 72px); }
-  html.pc-rs .app > .shell { width: 100%; max-width: 1640px; padding-inline: var(--pc-rand); margin-inline: auto; }
+  html.pc-rs body { background: var(--surface); } html.pc-rs .app { background: var(--surface); min-height: 100vh; --pc-rand: max(clamp(24px, 4.5vw, 72px), calc((100vw - 1560px) / 2)); --pc-hoch: calc(100vh - 65px); }
+  html.design-weich.pc-rs:not(.ber-an) .app > .shell, html.design-weich.pc-rs:not(.ber-an) .app[data-ansicht="start"] > .shell { box-sizing: border-box; width: 100%; max-width: none; padding: 0 var(--pc-rand); margin: 0; }
+  html.pc-rs .app:not([data-ansicht="start"]):not(.sf-frage):not(.pm) > .shell { padding-top: 24px; padding-bottom: 48px; }
   /* Leiste über die ganze Breite: Start, Mein Ordner, Suchen; rechts Hilfe und Einstellungen */
-  html.design-weich.pc-rs .app > .appnav, html.design-weich.pc-rs .app[data-ansicht="start"] > .appnav { max-width: none; width: 100%; margin: 0; min-height: 64px; padding: 0 var(--pc-rand); gap: 0 28px; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+  html.design-weich.pc-rs:not(.ber-an) .app > .appnav, html.design-weich.pc-rs:not(.ber-an) .app[data-ansicht="start"] > .appnav { box-sizing: border-box; max-width: none; width: 100%; margin: 0; min-height: 64px; padding: 0 var(--pc-rand); gap: 0 28px; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
   html.design-weich.pc-rs .appnav button { min-height: 64px; padding: 3px 4px 0; border-radius: 0; background: none; color: var(--ink); border-bottom: 3px solid transparent; font-weight: 600; font-size: 1rem; }
   html.design-weich.pc-rs .appnav button[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); } html.design-weich.pc-rs .appnav button:hover { color: var(--accent); }
   html.design-weich.pc-rs .appnav button svg { display: none; }
-  html.design-weich.pc-rs .appnav [data-ansicht="einst"], html.design-weich.pc-rs .appnav .nav-hilfe { display: flex; } html.design-weich.pc-rs .appnav .nav-hilfe { order: 1; margin-inline-start: auto; } html.design-weich.pc-rs .appnav [data-ansicht="einst"] { order: 2; margin: 0; }
+  html.design-weich.pc-rs:not(.ber-an) .appnav [data-ansicht="einst"], html.design-weich.pc-rs .appnav .nav-hilfe { display: flex; } html.design-weich.pc-rs .appnav .nav-hilfe { order: 1; margin-inline-start: auto; } html.design-weich.pc-rs:not(.ber-an) .appnav [data-ansicht="einst"] { order: 2; margin: 0; }
   html.design-weich.pc-rs .app:not(.pm) .werkzeuge, html.pc-rs #dwStart, html.pc-rs .start-raster, html.pc-rs .start-sicher { display: none !important; }
   html.pc-rs .app:not([data-ansicht="start"]) { --wz: 0px; --wzh: 0px; }
   .pc-start p, .pc-start h2, .pc-start h3, .pc-seite h3, .pc-seite p, .pc-erg p { margin: 0; }
   /* Zweispalten-Grundform mit getöntem Rand */
   .pc-seite { box-sizing: border-box; background: var(--accent-soft); padding: 32px 28px; border-radius: 16px; min-width: 0; overflow-wrap: anywhere; }
-  .pc-start { display: flex; flex-wrap: wrap; gap: 48px; padding: 32px 0 48px; align-items: flex-start; } .pc-start-m { flex: 100 1 min(100%, 34em); min-width: 0; } .pc-start > .pc-seite { flex: 1 1 min(100%, 20em); }
+  .pc-start { display: flex; flex-wrap: wrap; gap: 0 64px; align-items: stretch; } .pc-start-m { flex: 100 1 min(100%, 30em); min-width: 0; box-sizing: border-box; padding: 56px 0 48px; } .pc-start > .pc-seite { flex: 1 1 19em; padding: 56px var(--pc-rand) 48px 40px; margin-inline-end: calc(0px - var(--pc-rand)); } [dir="rtl"] .pc-start > .pc-seite { padding: 56px 40px 48px var(--pc-rand); }
   .pc-h1 { font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 2.9rem); line-height: 1.14; font-weight: 800; max-width: 15em; } .pc-gross { font-size: 1.2rem; color: var(--muted); margin: 16px 0 28px !important; max-width: 34em; }
   .pc-riesig { min-height: 60px; padding: 8px 34px; font-size: 1.15rem; } .pc-los { margin-bottom: 48px; } .pc-los > :first-child { flex: 0 1 auto; }
   .pc-wege { list-style: none; margin: 8px 0 24px; padding: 0; border-top: 1px solid var(--line); max-width: 48em; } .pc-wege > li { border-bottom: 1px solid var(--line); }
@@ -71,16 +72,27 @@
   .pc-weg-antrag { background: #fbdcd3; color: #7a2a14; } .pc-weg-brief { background: var(--dw-lila-hell); color: var(--dw-lila-ink); } .pc-weg-pflege { background: var(--dw-gruen-hell); color: var(--dw-gruen-ink); }
   .pc-seite .pc-liste > li { padding: 18px 0; border-color: var(--line); } .pc-seite .pc-info, .pc-seite .pc-klein, .pc-seite .pc-offen { color: var(--ink); } .pc-so { display: grid; gap: 16px; margin: 16px 0 0; padding-inline-start: 22px; }
   /* Check: Schritte links, Frage rechts */
-  html.pc-rs .app.sf-frage:not(.pm) #v-leistungen { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 56px; align-items: start; padding: 24px 0 48px; } html.pc-rs .app.sf-frage #v-leistungen > :not(#pcSchritte) { grid-column: 2; } html.pc-rs .app.sf-frage #pcSchritte { grid-row: 1 / span 12; }
+  html.pc-rs .app.sf-frage:not(.pm) #v-leistungen { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 64px; grid-template-rows: auto; grid-auto-rows: auto; align-items: start; padding: 24px 0 48px; } html.pc-rs .app.sf-frage #v-leistungen > :not(#pcSchritte) { grid-column: 2; } html.pc-rs .app.sf-frage #pcSchritte { grid-row: 1 / span 12; align-self: stretch; }
+  #pcSchritte, .pc-start > .pc-seite { border-radius: 0; min-height: var(--pc-hoch); } #pcSchritte { margin: -24px 0 -48px; margin-inline-start: calc(0px - var(--pc-rand)); padding: 48px 32px 48px var(--pc-rand); } [dir="rtl"] #pcSchritte { padding: 48px var(--pc-rand) 48px 32px; }
+  html.pc-rs .app.sf-frage #schritte .es-nav1 .es-btn, html.pc-rs .app.sf-frage #schritte .es-weiter { width: auto; min-width: 11em; padding-inline: 40px; border-radius: 10px; }
   html.pc-rs .app.sf-frage #schritte { max-width: 760px; margin: 0; width: 100%; } html.pc-rs .app.sf-frage #schritte .es-wahl:not(.es-mehr) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17em), 1fr)); gap: 12px; }
   .pc-schritte { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 18px; } .pc-schritte > li { display: flex; gap: 12px; align-items: flex-start; } .pc-s-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
   .pc-punkt { box-sizing: border-box; flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--field); display: grid; place-items: center; font-size: 14px; font-weight: 800; } .pc-s-fertig .pc-punkt { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); } .pc-s-jetzt .pc-punkt { border: 7px solid var(--accent); background: var(--surface); }
   .pc-schritte .pc-link { min-height: 44px; margin-top: -10px; text-decoration: underline; font-size: var(--fs-s); }
   /* Ergebnis: Liste links, Karte rechts */
   html.pc-rs .app.sf-erg:not(.pm) #cols { display: block; max-width: none; } html.pc-rs .app.sf-erg:not(.pm) #ergebnis { display: grid; grid-template-columns: minmax(0, 23em) minmax(0, 1fr); gap: 0 48px; align-items: start; }
+  html.pc-rs .app.sf-erg #ergebnis > .summary, html.pc-rs .app.sf-erg #legende { margin: 0; padding: 0; } html.pc-rs .app.sf-erg #legende { margin-top: 10px; } html.pc-rs .app.sf-erg #h-res { font-size: 1.7rem; }
   html.pc-rs .app.sf-erg #ergebnis > * { grid-column: 1; } html.pc-rs .app.sf-erg #ergebnis > #cards { grid-column: 2; grid-row: 1 / span 40; min-width: 0; border-inline-start: 1px solid var(--line); padding-inline-start: 48px; }
   html.pc-rs .app.sf-erg #cards .pc-aus { display: none; }
+  /* Einzelheiten rechts als offene Seite statt Karte in der Karte; Knöpfe so breit wie ihr Text */
+  html.pc-rs .app.sf-erg #cards { max-width: 56em; } html.pc-rs .app.sf-erg #cards .weg-gruppe { border: 0; background: none; padding: 0; } html.pc-rs .app.sf-erg #cards article.card { border: 0; box-shadow: none; background: none; padding: 0; margin: 0 0 28px; border-radius: 0; }
+  html.pc-rs .app.sf-erg #cards article.card > .karte > summary { padding-inline: 0; } html.pc-rs .app.sf-erg #cards article.card .body, html.pc-rs .app.sf-erg #cards .karte-fuss { padding-inline: 0; } html.pc-rs .app.sf-erg #cards article.card > .karte h3 { font-size: 1.9rem; } html.pc-rs .app.sf-erg #cards article.card > .karte .head2 { font-size: 1.15rem; }
+  html.pc-rs .app.sf-erg #cards article.card > .karte > summary .karte-mehr { display: none; }
+  html.pc-rs .app.sf-erg #cards .btn { width: auto; flex: 0 1 auto; min-width: 12em; padding-inline: 28px; border-radius: 10px; } html.pc-rs .app.sf-erg #cards .erg-fest { position: static; background: none; }
   .pc-hilfen { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 4px; } .pc-hilfe { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; } .pc-hilfe:hover, .pc-hilfe[aria-current] { background: var(--accent-soft); }
   .pc-hilfe-t { flex: 1; min-width: 0; display: grid; gap: 2px; } .pc-hilfe-t span { font-size: var(--fs-s); } .pc-hilfe-b { font-weight: 700; text-align: end; max-width: 45%; }
   .pc-hilfe[aria-current] .pc-offen { color: var(--ink); }
+  /* Große Schrift: eine Spalte, nichts am Rand */
+  html.pc-rs.schrift-gross .app.sf-frage:not(.pm) #v-leistungen, html.pc-rs.schrift-gross .app.sf-erg:not(.pm) #ergebnis { display: block; } html.pc-rs.schrift-gross .app.sf-erg #ergebnis > #cards { border: 0; padding: 24px 0 0; }
+  html.pc-rs.schrift-gross .app #pcSchritte, html.pc-rs.schrift-gross .app .pc-start > .pc-seite { margin: 0 0 24px; padding: 24px; border-radius: 16px; min-height: 0; } html.pc-rs.schrift-gross .pc-start-m, html.pc-rs.schrift-gross .pc-start > .pc-seite { flex: 1 1 100%; }
 }
