@@ -150,3 +150,4 @@ node test/test-kette-pruefung-fall2.js
 node test/test-p1-bescheid.js
 node test/test-p4-kleine-listen.js
 node test/test-rechenweg-dom.js
+node test/test-weitergabe-akte.js

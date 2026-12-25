@@ -4366,6 +4366,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "ds-wg-akte",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe „Angaben für Anträge“ (Haushaltsakte) in beide Richtungen: Haken nie vorgewählt, Aufenthalt nur mit zweitem Haken und ohne ihn keine Spur in Akte, „Meine Anträge“ und Laufzettel; Konto, Steuer-ID und Versicherungsnummern nur mit drittem Haken und nur zur Beratungsstelle, bei der richtigen Person; Empfänger sieht nur, dass etwas fehlt; immer ein neuer Vorgang; ungültige Akten abgelehnt; zu groß für den QR-Code: Datei",
+   "herkunft": "Auftrag David 25.12.2026 (nichts doppelt eingeben)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-akte.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ds-wg-p-schreiben",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Weitergabe beider Richtungen: ohne „Name und Anschrift“ keine Widersprüche (Haken sichtbar gekoppelt, Hinweis, vorgangBauen sichert ab)",
@@ -5398,7 +5417,7 @@
   {
    "id": "af-asylblg-blatt",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Asylbewerberleistungen (Blatt nach dem Antrag der Stadt Dresden): Aufenthaltsstatus und Einreise nur bei antragstellender Person und Partner, nie bei Kindern oder anderen, nie geraten; ohneAufenthalt() entfernt jede Spur; Weitergabe nimmt die Akte nicht oder nur so mit. Asylbewerberleistungen: „Ich habe kein Papier“ wird nicht gespeichert und steht nicht im Blatt, dafür Rat zur Beratung; für wen die Leistung ist; Vermögen ohne Betrag nicht fertig; Hinweis auf das Jobcenter bei Aufenthaltserlaubnis",
+   "pruefung": "Haushaltsakte → Asylbewerberleistungen (Blatt nach dem Antrag der Stadt Dresden): Aufenthaltsstatus und Einreise nur bei antragstellender Person und Partner, nie bei Kindern oder anderen, nie geraten; ohneAufenthalt() entfernt jede Spur; Weitergabe nimmt die Akte nur mit eigenem Haken und ohne zweiten Haken nur so mit. Asylbewerberleistungen: „Ich habe kein Papier“ wird nicht gespeichert und steht nicht im Blatt, dafür Rat zur Beratung; für wen die Leistung ist; Vermögen ohne Betrag nicht fertig; Hinweis auf das Jobcenter bei Aufenthaltserlaubnis",
    "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
    "art": "automatisch",
    "risiko": "hoch",
