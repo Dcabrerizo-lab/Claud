@@ -7941,7 +7941,7 @@
   {
    "id": "ae-ende",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Ende der Bewilligung: je Leistung die richtige Art (neuer Antrag, BAföG 100 Tage vorher, endet ohne Folgeantrag, Sozialamt prüft weiter, nachsehen, Rente auf Zeit); nie „neuer Antrag“, wo es keinen gibt; Unterhaltsvorschuss ohne Enddatum",
+   "pruefung": "Ende der Bewilligung: je Leistung die richtige Art (neuer Antrag, BAföG 100 Tage vorher, Krankengeld: rechtzeitig wieder krankschreiben lassen, endet ohne Folgeantrag, Sozialamt prüft weiter, nachsehen, Rente auf Zeit); nie „neuer Antrag“, wo es keinen gibt; Unterhaltsvorschuss ohne Enddatum",
    "herkunft": "Amtliche Prüfung 25.12.2026 (WoGG § 25, BKGG § 6a, SGB II § 41, SGB III § 69, BAföG § 50, SGB VI § 102 u. a.)",
    "art": "automatisch",
    "risiko": "hoch",

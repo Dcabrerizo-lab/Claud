@@ -62,7 +62,7 @@ var AenderungApp = (function () {
     var e0 = {}, gez = {}, L = {}; Object.keys(d.a).forEach(function (id) { L[id] = AntragsStand.lage(d.a[id]); var x = AntragsStand.fuerVergleich(d.a[id]); if (!x) return; e0[id] = x.alt; if (x.seit) gez[id] = x.seit; });
     var r = Aenderung.vergleiche({ v: 1, a: e0 }, a, tag, o), weg = (d.x || {}).w || [], F = /umgezogen|dieselbenKinder/;
     var wichtig = function (x) { return x.art !== 'gleich' || x.folge.length || x.hinweise.some(function (h) { return !F.test(h); }); };
-    var sig = function (x) { return pruefzahl([x.leistung, x.art, x.aenderungen.map(function (y) { return [y.key, y.feld, y.alt, y.neu]; }), x.zeit, x.folge.map(function (y) { return [y.tun, y.vielleicht]; })]); };
+    var sig = function (x) { return pruefzahl([x.leistung, x.art, x.aenderungen.map(function (y) { return [y.key, y.feld, y.alt, y.neu]; }), x.zeit, x.folge.map(function (y) { return [y.tun, y.vielleicht]; })].concat(x.hinweise.filter(function (h) { return /^aend\.ende\..*Jetzt$/.test(h); }))); }; // „jetzt sofort“ meldet sich noch einmal, auch wenn der erste Hinweis weggeklickt ist
     // Seit „Erledigt“ hat sich wieder etwas geändert (auch zurück zum Stand des Antrags): zählt immer als neu
     var wieder = {}; if (Object.keys(gez).length) Aenderung.vergleiche({ v: 1, a: gez }, a, tag, o).eintraege.forEach(function (x) { if (x.beantragt && wichtig(x)) wieder[x.leistung] = x; });
     // Läuft schon ein neuer Antrag, nicht noch einmal zum Antrag raten: nur melden
@@ -187,7 +187,7 @@ var AenderungApp = (function () {
   function plan(x) {
     var f = {}, p0 = [], nb = x.hinweise.indexOf('aend.h.nichtBerechenbar') >= 0, sicher = x.folge.some(function (y) { return /^melden/.test(y.tun) && !y.vielleicht; }); x.folge.forEach(function (y) { f[y.tun] = y; });
     if (x.laeuft) p0 = [s('laeuft')];
-    var mel = f.melden || f.fragen, antrag = f.antrag || f.erhoehung || f.anpassen, ende = x.hinweise.filter(function (h) { return ENDET.test(h); })[0] || '', weiter = !!ende, folgeantrag = /\.(antrag|bafoeg)(Vorbei)?$/.test(ende), p = { saetze: p0 };
+    var mel = f.melden || f.fragen, antrag = f.antrag || f.erhoehung || f.anpassen, ende = x.hinweise.filter(function (h) { return ENDET.test(h); })[0] || '', weiter = !!ende, folgeantrag = /\.(antrag|bafoeg)(Vorbei|Jetzt)?$/.test(ende), p = { saetze: p0 };
     p.status = nb ? s('nichtBer') : x.art !== 'gleich' ? s('aend.art.' + x.art) : sicher ? s('melden') : mel ? s('meldenV') : weiter ? zeitText(x.zeit.filter(function (y) { return /endet|abgelaufen/.test(y.key); })[0]) : s('kCheck');
     p.art = nb ? 'melden' : f.antrag || f.anpassen || (f.erhoehung && !sicher) ? 'antrag' : mel ? 'melden' : folgeantrag ? 'antrag' : weiter && !/\.endet(Vorbei)?$/.test(ende) ? 'lesen' : 'check'; // lesen: nur der Satz, hier gibt es in SoLo nichts zu tippen
     if (nb) { p.saetze = ['Melde die Änderung sofort. ' + s('brief')]; } // nie „Unverändert“, nie zusätzlich „Vielleicht …“ (Prüfer 25.12.2026)
