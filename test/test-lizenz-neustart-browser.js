@@ -24,17 +24,22 @@ const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FEHLER [lizenz
   const b = await chromium.launch(), c = await b.newContext({ locale: 'de-DE' }), p = await c.newPage(), fehler = [];
   p.on('pageerror', (e) => fehler.push(e.message));
   const stand = () => p.evaluate(() => ({ frei: window.SoloProfi.frei(), grund: window.SoloProfi.status().grund, an: document.getElementById('beratungBtn').getAttribute('aria-checked') }));
-  const bereit = async () => { await p.waitForFunction(() => window.SoloProfi && window.SoloProfi.geladen(), null, { timeout: 10000 }); await p.waitForTimeout(300); };
+  const bereit = async (soll) => {
+    await p.waitForFunction(() => window.SoloProfi && window.SoloProfi.geladen(), null, { timeout: 10000 });
+    // Beratungsmodus schaltet die App nach dem Prüfen der Lizenz: auf den Soll-Zustand warten, bleibt er aus, meldet die Prüfung danach den Fehler
+    if (soll) await p.waitForFunction((x) => document.getElementById('beratungBtn').getAttribute('aria-checked') === x, soll, { timeout: 3000 }).catch(() => {});
+  };
   let s;
   await p.goto(url); await bereit();
   s = await stand(); ck('Gegenprobe: ohne Lizenz kein Beratungsmodus', !s.frei && s.an !== 'true', s);
   await p.evaluate((l) => { document.getElementById('plCode').value = l; document.getElementById('plEinlesen').click(); }, L.gueltig);
   await p.waitForFunction(() => window.SoloProfi.frei(), null, { timeout: 5000 }).catch(() => {});
-  await p.evaluate(() => document.getElementById('beratungBtn').click()); await p.waitForTimeout(600);
+  await p.evaluate(() => document.getElementById('beratungBtn').click());
+  await p.waitForFunction(() => document.getElementById('beratungBtn').getAttribute('aria-checked') === 'true' && /^SOLOG1:/.test(localStorage.getItem('lotse.beratung') || '') && /^SOLOG1:/.test(localStorage.getItem('lotse.profi') || ''), null, { timeout: 5000 }).catch(() => {});
   s = await stand(); ck('Lizenz eingelesen, Beratungsmodus an', s.frei && s.an === 'true', s);
   ck('Lizenz liegt verschlüsselt im Speicher', /^SOLOG1:/.test(await p.evaluate(() => localStorage.getItem('lotse.profi') || '')));
-  for (let i = 1; i <= 3; i++) { await p.reload(); await bereit(); s = await stand(); ck('nach Neuladen ' + i + ': Lizenz gilt, Beratungsmodus an', s.frei && s.an === 'true', s); }
-  await p.goto('about:blank'); await p.goto(url); await bereit();
+  for (let i = 1; i <= 3; i++) { await p.reload(); await bereit('true'); s = await stand(); ck('nach Neuladen ' + i + ': Lizenz gilt, Beratungsmodus an', s.frei && s.an === 'true', s); }
+  await p.goto('about:blank'); await p.goto(url); await bereit('true');
   s = await stand(); ck('nach Schließen und Öffnen: Lizenz gilt, Beratungsmodus an', s.frei && s.an === 'true', s);
   ck('keine Skriptfehler', !fehler.length, fehler);
   await b.close(); fs.rmSync(dir, { recursive: true, force: true });
