@@ -1724,6 +1724,25 @@
    "stufe": 1
   },
   {
+   "id": "be-lizenz-neustart",
+   "bereich": "Bedienung",
+   "pruefung": "Profi-Lizenz und Beratungsmodus gelten nach Neuladen und Neustart weiter (echter Browser, verschlüsselter Speicher); Fehlerart „Speicher vor der App gelesen“; Gegenprobe ohne Lizenz",
+   "herkunft": "Fund 25.12.2026 beim Bau der Berater-Testfassung für David (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-lizenz-neustart-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-browser",
    "bereich": "Bedienung",
    "pruefung": "Klicktests im echten Browser: Fälle, Einfache Version, Briefe, fester Rundgang durch jeden Bereich",
