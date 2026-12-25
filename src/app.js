@@ -4948,7 +4948,7 @@
     k.textContent = ''; k.hidden = false;
     k.appendChild(vgEl('span', 'vg-kreis', vgKuerzel(a))).setAttribute('aria-hidden', 'true');
     k.appendChild(vgEl('span', 'vg-aktiv-t', t('vg.kopf', { name: vgName(a) })));
-    if (ende) { var eb = vgEl('button', 'linkbtn sb-ende', t('bw.kz.ende')); eb.type = 'button'; eb.id = 'sbEnde'; eb.addEventListener('click', function () { StatBeratung.oeffnen('sbEnde'); }); k.appendChild(eb); } // Statistik eingeschaltet: Beratung abschließen
+    if (ende) { var eb = vgEl('button', 'linkbtn stb-ende', t('bw.kz.ende')); eb.type = 'button'; eb.id = 'sbEnde'; eb.addEventListener('click', function () { StatBeratung.oeffnen('sbEnde'); }); k.appendChild(eb); } // Statistik eingeschaltet: Beratung abschließen
   }
   // Zeit im Fall (src/fallzeit.js): beginnt mit dem geöffneten Vorgang; zählt nur im Beratungsmodus mit Lizenz und nach dem Einschalten
   function fzOeffnen() {

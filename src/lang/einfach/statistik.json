@@ -1,6 +1,6 @@
 {
  "st.schalter": "=",
- "st.schalter.t": "Zählt nur Zahlen je Monat. Zum Beispiel: Beratungen, Leistungen, Sprachen und Briefe. Nie Namen, Geld-Beträge, Postleitzahlen oder Text. Die Zahlen bleiben verschlüsselt auf diesem Gerät. Am Anfang ist die Statistik aus. Du kannst eine Beratung auch abschließen. Dann zählt SoLo: Um welche Themen ging es? Wie lange hat es gedauert? Wie alt ist die Person ungefähr? SoLo zählt keine Namen.",
+ "st.schalter.t": "Zählt nur Zahlen je Monat. Zum Beispiel: Beratungen, Leistungen, Sprachen und Briefe. Nie Namen, Geld-Beträge, Postleitzahlen oder Text. Die Zahlen bleiben verschlüsselt auf diesem Gerät. Am Anfang ist die Statistik aus. Eine Beratung lässt sich auch abschließen. Dann zählt SoLo: Um welche Themen ging es? Wie lange hat es gedauert? Wie alt ist die Person ungefähr? SoLo zählt keine Namen.",
  "st.h": "=",
  "st.jahr": "=",
  "st.zeit": "Zeitraum",

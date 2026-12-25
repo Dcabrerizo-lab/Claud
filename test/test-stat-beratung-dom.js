@@ -63,7 +63,7 @@ const M = S.monat();
   aendere(A, A.$('stZeit'), M.slice(5) === '01' ? '02' : '01'); await warte(5); ck('anderer Monat: nichts gezählt', /noch keine abgeschlossene/.test(ber())); aendere(A, A.$('stZeit'), 'j'); await warte(5);
 
   // Themen anpassen
-  A.$('sbNeu').value = 'Mietschulden'; A.$('sbNeu').form.dispatchEvent(new A.w.Event('submit', { bubbles: true, cancelable: true })); await warte(5);
+  A.$('sbNeu').value = 'Mietschulden'; A.klick(A.$('sbNeuBtn')); await warte(5);
   aendere(A, A.$('sbName-jc'), 'Jobcenter'); await warte(5); aendere(A, A.$('sbDa-rf'), false); await warte(5); aendere(A, A.$('sbFeld-art'), false); await warte(5);
   const t = roh(A).t; ck('Themen: eigenes, umbenannt, ausgeblendet, Angabe aus', t.eigen[0].n === 'Mietschulden' && t.name.jc === 'Jobcenter' && t.weg.join() === 'rf' && t.aus.join() === 'art', t);
   aendere(A, A.$('sbName-wo'), 'Jobcenter'); await warte(5); ck('doppelter Name abgelehnt', !roh(A).t.name.wo && /gibt es schon/.test(A.$('stMsg').textContent));

@@ -175,21 +175,21 @@ var StatBeratung = (function () {
 
   // Eine Angabe als Gruppe von Auswahlfeldern. werte: [[Wert, Text]]
   function auswahl(titel, art, nameFeld, werte, gewaehlt, hinweis) {
-    var f = el('fieldset', 'sb-feld'), g = el('div', 'sb-wahl'); f.appendChild(el('legend', '', titel)); if (hinweis) f.appendChild(el('p', 'small muted', hinweis));
-    werte.forEach(function (w) { var l = el('label', 'sb-w'), i = el('input'); i.type = art; i.name = nameFeld; i.value = w[0]; i.checked = gewaehlt.indexOf(w[0]) >= 0; l.appendChild(i); l.appendChild(el('span', '', w[1])); g.appendChild(l); });
+    var f = el('fieldset', 'stb-feld'), g = el('div', 'stb-wahl'); f.appendChild(el('legend', '', titel)); if (hinweis) f.appendChild(el('p', 'small muted', hinweis));
+    werte.forEach(function (w) { var l = el('label', 'stb-w'), i = el('input'); i.type = art; i.name = nameFeld; i.value = w[0]; i.checked = gewaehlt.indexOf(w[0]) >= 0; l.appendChild(i); l.appendChild(el('span', '', w[1])); g.appendChild(l); });
     f.appendChild(g); return f;
   }
   function gewaehlt(box, n) { return Array.prototype.filter.call(box.querySelectorAll('input[name="' + n + '"]'), function (i) { return i.checked; }).map(function (i) { return i.value; }); }
   // Formular; z = Vorbelegung { t, d, a, p }, gemessen = Minuten oder 0. Rückgabe: { box, lesen() → Zeile ohne Monat oder null bei falscher Zahl }
   function formular(z, t, gemessen) {
-    var box = el('div', 'sb-form'), aus = t.aus, alle = themen(t).filter(function (x) { return x.da || z.t.indexOf(x.id) >= 0; }), zahl = null, meld = null;
+    var box = el('div', 'stb-form'), aus = t.aus, alle = themen(t).filter(function (x) { return x.da || z.t.indexOf(x.id) >= 0; }), zahl = null, meld = null;
     if (aus.indexOf('themen') < 0) box.appendChild(auswahl('Themen', 'checkbox', 'sbThema', alle.map(function (x) { return [x.id, x.n]; }), z.t, 'Mehrere sind möglich.'));
     if (aus.indexOf('dauer') < 0) {
       var fest = DAUERN.map(function (m) { return [String(m), m + ' Min.']; }), m0 = gemessen && DAUERN.indexOf(gemessen) < 0 ? [[String(gemessen), gemessen + ' Min. (gemessen)']] : [];
       var eigen = z.d && DAUERN.indexOf(z.d) < 0 && z.d !== gemessen, wahl = eigen ? 'x' : z.d ? String(z.d) : '';
       var f = auswahl('Dauer', 'radio', 'sbDauer', m0.concat(fest, [['x', 'Andere'], ['', 'Keine Angabe']]), [wahl], gemessen ? 'SoLo hat ' + gemessen + ' Minuten im Fall gemessen. Zeit ohne das Gerät ist nicht dabei.' : '');
-      var lz = el('label', 'sb-zahl', 'Minuten '); zahl = el('input'); zahl.type = 'number'; zahl.id = 'sbMinuten'; zahl.min = '1'; zahl.max = String(MAX_MIN); zahl.inputMode = 'numeric'; zahl.value = eigen ? String(z.d) : ''; lz.appendChild(zahl); lz.hidden = !eigen; f.appendChild(lz);
-      meld = el('p', 'msg'); meld.setAttribute('role', 'alert'); f.appendChild(meld);
+      var lz = el('label', 'stb-zahl', 'Minuten '); zahl = el('input'); zahl.type = 'number'; zahl.id = 'sbMinuten'; zahl.min = '1'; zahl.max = String(MAX_MIN); zahl.inputMode = 'numeric'; zahl.value = eigen ? String(z.d) : ''; lz.appendChild(zahl); lz.hidden = !eigen; f.appendChild(lz);
+      meld = el('p', 'msg stb-meld'); meld.setAttribute('role', 'alert'); f.appendChild(meld);
       f.addEventListener('change', function (e) { if (e.target.name !== 'sbDauer') return; lz.hidden = e.target.value !== 'x'; meld.textContent = ''; if (!lz.hidden) zahl.focus(); }); box.appendChild(f);
     }
     var paare = function (o) { return Object.keys(o).map(function (k) { return [k, o[k]]; }).concat([['', 'Keine Angabe']]); };
@@ -214,7 +214,7 @@ var StatBeratung = (function () {
     if (!sek) { sek = el('section'); sek.id = 'sbBlatt'; sek.hidden = true; sek.setAttribute('aria-label', 'Beratung abschließen'); var m = $('mappe'), app = $('app') || document.body; if (m && m.parentNode) m.parentNode.insertBefore(sek, m.nextSibling); else app.appendChild(sek); }
     sek.textContent = ''; sek.hidden = false; if ($('app')) $('app').classList.add('pm');
     var kopf = Navigation.kopf(document, c.t, { id: 'sbClose' }); kopf.classList.add('no-print'); sek.appendChild(kopf);
-    var box = el('div', 'sb'); box.lang = 'de'; box.dir = 'ltr'; sek.appendChild(box); seite(box);
+    var box = el('div', 'stb'); box.lang = 'de'; box.dir = 'ltr'; sek.appendChild(box); seite(box);
     try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ }
     return true;
   }
@@ -222,10 +222,10 @@ var StatBeratung = (function () {
   function seite(box) {
     var d = daten(), t = anpassung(d.t || {}), v = blattVg, min = zeitAn() ? Fallzeit.minuten(v) || 0 : 0, gemessen = min ? runden(min) : 0;
     var h = el('h2', '', 'Beratung abschließen'); h.tabIndex = -1; box.appendChild(h);
-    var fall = c.vorgangName(); if (fall) box.appendChild(el('p', 'sb-fall', 'Fall: ' + fall));
+    var fall = c.vorgangName(); if (fall) box.appendChild(el('p', 'stb-fall', 'Fall: ' + fall));
     box.appendChild(el('p', '', 'Gezählt werden nur diese Angaben und der Monat. Der Name und der Fall werden nicht mitgezählt.'));
     var f = formular({ t: vorschlag(benutztVon[v] || [], c.gespeichert(), t), d: gemessen, a: c.alter() || '', p: letzteArt }, t, gemessen); box.appendChild(f.box);
-    var msg = el('p', 'msg'); msg.setAttribute('role', 'alert'); box.appendChild(msg);
+    var msg = el('p', 'msg stb-meld'); msg.setAttribute('role', 'alert'); box.appendChild(msg);
     var b = el('div', 'btns');
     b.appendChild(knopf('btn', 'Beratung zählen', function () {
       if (!gilt()) { zuruecksetzen(); return; }
@@ -259,8 +259,8 @@ var StatBeratung = (function () {
   // box: #stBer; quellen: [{ s, tn }]; z: Zeitraum. Aufgeklapptes und Bearbeitetes bleibt beim Neuzeichnen erhalten
   var auf = {}, bearbeitet = null, zeigeAlle = false, letzteZeichnung = null;
   function werte(teil) {
-    var s = el('div', 'sb-teil'); s.appendChild(el('h4', '', teil.titel)); var max = Math.max.apply(null, teil.zeilen.map(function (x) { return x.w || 0; }).concat([1])), dl = el('dl', 'sb-werte');
-    teil.zeilen.forEach(function (x) { var r = el('div', 'sb-zeile' + (x.w === undefined ? ' sb-kopf' : '')); r.appendChild(el('dt', '', x.n)); var dd = el('dd'); if (x.w !== undefined) { var b = el('span', 'sb-balken'); b.setAttribute('aria-hidden', 'true'); b.style.width = Math.max(1, Math.round(x.w / max * 100)) + '%'; var bw = el('span', 'sb-bahn'); bw.appendChild(b); dd.appendChild(bw); } dd.appendChild(el('span', 'sb-text', x.text)); r.appendChild(dd); dl.appendChild(r); });
+    var s = el('div', 'stb-teil'); if (teil.titel !== 'Beratungen') s.appendChild(el('h4', '', teil.titel)); var max = Math.max.apply(null, teil.zeilen.map(function (x) { return x.w || 0; }).concat([1])), dl = el('dl', 'stb-werte');
+    teil.zeilen.forEach(function (x) { var r = el('div', 'stb-zeile' + (x.w === undefined ? ' stb-kopf' : '')); r.appendChild(el('dt', '', x.n)); var dd = el('dd'); if (x.w !== undefined) { var b = el('span', 'stb-balken'); b.setAttribute('aria-hidden', 'true'); b.style.width = Math.max(1, Math.round(x.w / max * 100)) + '%'; var bw = el('span', 'stb-bahn'); bw.appendChild(b); dd.appendChild(bw); } dd.appendChild(el('span', 'stb-text', x.text)); r.appendChild(dd); dl.appendChild(r); });
     s.appendChild(dl); if (teil.hinweis) s.appendChild(el('p', 'small muted', teil.hinweis)); return s;
   }
   function klappe(id, titel) { var d = el('details', 'mehr mehr-block'); d.id = id; d.open = !!auf[id]; d.appendChild(el('summary', '', titel)); d.addEventListener('toggle', function () { auf[id] = d.open; }); var i = el('div', 'inner'); d.appendChild(i); return { d: d, i: i }; }
@@ -276,22 +276,22 @@ var StatBeratung = (function () {
   function meldung(text) { var m = $('stMsg'); if (m) m.textContent = text; }
   function zeilenListe(box, d, t, z) {
     var eigene = (d.b || []).filter(function (x) { return x.m.slice(0, 4) === z.jahr && z.monate.indexOf(+x.m.slice(5)) >= 0; }).reverse(); if (!eigene.length) return;
-    var k = klappe('sbListe', 'Gezählte Beratungen ändern oder löschen (' + eigene.length + ')'), ul = el('ul', 'sb-liste'); k.i.appendChild(el('p', 'small', 'Nur auf diesem Gerät gezählte Beratungen, ohne Tag und ohne Namen. Die Reihenfolge sagt nichts über den Zeitpunkt.'));
+    var k = klappe('sbListe', 'Gezählte Beratungen ändern oder löschen (' + eigene.length + ')'), ul = el('ul', 'stb-liste'); k.i.appendChild(el('p', 'small', 'Nur auf diesem Gerät gezählte Beratungen, ohne Tag und ohne Namen. Die Reihenfolge sagt nichts über den Zeitpunkt.'));
     (zeigeAlle ? eigene : eigene.slice(0, 50)).forEach(function (x, i) {
       var li = el('li'); li.appendChild(el('span', '', monatText(x.m) + ': ' + zeileText(x, t)));
-      if (bearbeitet === schluessel(x) && !ul.querySelector('.sb-form')) {
+      if (bearbeitet === schluessel(x) && !ul.querySelector('.stb-form')) {
         var f = formular(x, t, 0), b = el('div', 'btns'); li.appendChild(f.box);
         b.appendChild(knopf('btn', 'Änderung speichern', function () { var y = f.lesen(); if (!y) return; y.m = x.m; y = zeile(y); if (!y || !entfernen(x, y)) { meldung('Das hat nicht geklappt. Bitte noch einmal versuchen.'); return; } bearbeitet = null; meldung('Beratung geändert.'); neu(); }, 'sbSpeichern'));
         b.appendChild(knopf('btn ghost', 'Abbrechen', function () { bearbeitet = null; neu(); }, 'sbAbbrechen')); li.appendChild(b);
       } else {
-        var r = el('span', 'sb-tun'), be = knopf('linkbtn', 'Ändern', function () { bearbeitet = schluessel(x); neu(); var e = box.querySelector('.sb-form input'); if (e) e.focus(); }, 'sbAendern' + i), lo = knopf('linkbtn', 'Löschen', function () { if (!c.frage('Diese gezählte Beratung löschen?')) return; meldung(entfernen(x) ? 'Beratung gelöscht.' : 'Das hat nicht geklappt. Bitte noch einmal versuchen.'); neu(); }, 'sbLoeschen' + i);
+        var r = el('span', 'stb-tun'), be = knopf('linkbtn', 'Ändern', function () { bearbeitet = schluessel(x); neu(); var e = box.querySelector('.stb-form input'); if (e) e.focus(); }, 'sbAendern' + i), lo = knopf('linkbtn', 'Löschen', function () { if (!c.frage('Diese gezählte Beratung löschen?')) return; meldung(entfernen(x) ? 'Beratung gelöscht.' : 'Das hat nicht geklappt. Bitte noch einmal versuchen.'); neu(); }, 'sbLoeschen' + i);
         [be, lo].forEach(function (q) { q.setAttribute('aria-label', q.textContent + ': ' + monatText(x.m) + ', ' + zeileText(x, t)); r.appendChild(q); }); li.appendChild(r);
       }
       ul.appendChild(li);
     });
     k.i.appendChild(ul); if (!zeigeAlle && eigene.length > 50) k.i.appendChild(knopf('btn ghost', 'Alle ' + eigene.length + ' zeigen', function () { zeigeAlle = true; neu(); }, 'sbAlle')); box.appendChild(k.d);
   }
-  function schalter(id, text, an2, fn, hinweis) { var p = el('p'), l = el('label', 'sb-schalter'), i = el('input'); i.type = 'checkbox'; i.id = id; i.checked = an2; i.addEventListener('change', function () { fn(i.checked, i); }); l.appendChild(i); l.appendChild(el('span', '', text)); p.appendChild(l); if (hinweis) p.appendChild(el('span', 'small muted', hinweis)); return p; }
+  function schalter(id, text, an2, fn, hinweis) { var p = el('p'), l = el('label', 'stb-schalter'), i = el('input'); i.type = 'checkbox'; i.id = id; i.checked = an2; i.addEventListener('change', function () { fn(i.checked, i); }); l.appendChild(i); l.appendChild(el('span', '', text)); p.appendChild(l); if (hinweis) p.appendChild(el('span', 'small muted', hinweis)); return p; }
   function aendern(fn) { var d = daten(); if (!d) return false; d.t = anpassung(d.t || {}); if (fn(d.t, d) === false) return false; if (!anpassung(d.t) || !sichern(d)) { meldung('Das hat nicht geklappt. Bitte noch einmal versuchen.'); neu(); return false; } meldung('Gespeichert.'); neu(); return true; }
   function umschalten(l, x, drin) { var i = l.indexOf(x); if (drin && i < 0) l.push(x); if (!drin && i >= 0) l.splice(i, 1); }
   function anpassen(box, d, t) {
@@ -303,12 +303,12 @@ var StatBeratung = (function () {
       meldung(Fallzeit.einschalten(an2) ? (an2 ? 'Zeitmessung an.' : 'Zeitmessung aus, Minuten gelöscht.') : 'Das hat nicht geklappt. Bitte noch einmal versuchen.'); if (an2 && c.vorgang()) Fallzeit.oeffnen(c.vorgang()); neu();
     }, ' Standard: aus. SoLo merkt sich je Fall nur ganze Minuten, bis die Beratung abgeschlossen ist. Auf dem Gerät einer einzelnen Fachkraft zeigen Zeiten auch, wie sie arbeitet: vorher mit der Leitung und der Mitarbeitervertretung klären.'));
     i.appendChild(el('h4', '', 'Themen')); i.appendChild(el('p', 'small', 'Umbenennen: Text ändern. Ausblenden: Haken weg. Bitte keine Namen von Personen eintragen.'));
-    var ul = el('ul', 'sb-themen'); themen(t).forEach(function (x) {
+    var ul = el('ul', 'stb-themen'); themen(t).forEach(function (x) {
       var li = el('li'), h = el('input'), n = el('input'); h.type = 'checkbox'; h.id = 'sbDa-' + x.id; h.checked = x.da; h.setAttribute('aria-label', x.n + ' anzeigen'); h.addEventListener('change', function () { aendern(function (y) { umschalten(y.weg, x.id, !h.checked); }); });
       n.type = 'text'; n.id = 'sbName-' + x.id; n.maxLength = MAX_NAME; n.value = x.n; n.setAttribute('aria-label', 'Name des Themas ' + x.n);
       n.addEventListener('change', function () { var w = name(n.value); if (w && doppelt(t, w, x.id)) { meldung('„' + w + '“ gibt es schon.'); n.value = x.n; return; } aendern(function (y) { var e = y.eigen.filter(function (q) { return q.id === x.id; })[0]; if (e) { if (w) e.n = w; } else if (w && w !== THEMEN[x.id]) y.name[x.id] = w; else delete y.name[x.id]; }); });
       li.appendChild(h); li.appendChild(n); ul.appendChild(li); }); i.appendChild(ul);
-    var f = el('form', 'sb-neu'), nl = el('label', '', 'Eigenes Thema '), ni = el('input'); ni.type = 'text'; ni.id = 'sbNeu'; ni.maxLength = MAX_NAME; nl.appendChild(ni); f.appendChild(nl); var nb = el('button', 'btn ghost', 'Hinzufügen'); nb.type = 'submit'; nb.id = 'sbNeuBtn'; f.appendChild(nb);
+    var f = el('form', 'stb-neu'), nl = el('label', '', 'Eigenes Thema '), ni = el('input'); ni.type = 'text'; ni.id = 'sbNeu'; ni.maxLength = MAX_NAME; nl.appendChild(ni); f.appendChild(nl); var nb = el('button', 'btn ghost', 'Hinzufügen'); nb.type = 'submit'; nb.id = 'sbNeuBtn'; f.appendChild(nb);
     f.addEventListener('submit', function (e) { e.preventDefault(); var w = name(ni.value); if (!w) { ni.focus(); return; } if (doppelt(t, w)) { meldung('„' + w + '“ gibt es schon.'); return; } if (t.eigen.length >= MAX_EIGEN) { meldung('Mehr als ' + MAX_EIGEN + ' eigene Themen gehen nicht.'); return; } aendern(function (y) { y.eigen.push({ id: 'x' + zufall(), n: w }); }); }); i.appendChild(f);
     i.appendChild(el('h4', '', 'Gleiche Themen auf allen Geräten')); i.appendChild(el('p', 'small', 'Die Themenliste hier speichern und auf den anderen Geräten einlesen. Sie enthält nur Themen und Einstellungen, keine Zahlen.'));
     var b = el('div', 'btns'), inp = el('input'); inp.type = 'file'; inp.id = 'sbThemenDatei'; inp.accept = '.json,application/json,text/plain'; inp.hidden = true;
@@ -326,10 +326,10 @@ var StatBeratung = (function () {
   }
   // Drucken: Balken als Rahmen, weil Browser Hintergrundfarben beim Drucken weglassen
   function druck(doc, e, z, t) {
-    var w = doc.createElement('div'); w.className = 'sb-druck';
+    var w = doc.createElement('div'); w.className = 'stb-druck';
     teile(e, z, t).forEach(function (x) {
       var h = doc.createElement('h2'); h.textContent = x.titel; w.appendChild(h); var max = Math.max.apply(null, x.zeilen.map(function (y) { return y.w || 0; }).concat([1])), tab = doc.createElement('table'), tb = doc.createElement('tbody'); tab.appendChild(tb);
-      x.zeilen.forEach(function (y) { var tr = doc.createElement('tr'), th = doc.createElement('th'), td = doc.createElement('td'); th.textContent = y.n; tr.appendChild(th); if (y.w !== undefined) { var tb2 = doc.createElement('td'), b = doc.createElement('div'); tb2.className = 'sb-dbahn'; b.className = 'sb-dbalken'; b.style.width = Math.max(1, Math.round(y.w / max * 100)) + '%'; tb2.appendChild(b); tr.appendChild(tb2); } td.className = 'sb-dwert'; td.textContent = y.text; tr.appendChild(td); tb.appendChild(tr); });
+      x.zeilen.forEach(function (y) { var tr = doc.createElement('tr'), th = doc.createElement('th'), td = doc.createElement('td'); th.textContent = y.n; tr.appendChild(th); if (y.w !== undefined) { var tb2 = doc.createElement('td'), b = doc.createElement('div'); tb2.className = 'stb-dbahn'; b.className = 'stb-dbalken'; b.style.width = Math.max(1, Math.round(y.w / max * 100)) + '%'; tb2.appendChild(b); tr.appendChild(tb2); } td.className = 'stb-dwert'; td.textContent = y.text; tr.appendChild(td); tb.appendChild(tr); });
       w.appendChild(tab); if (x.hinweis) { var p = doc.createElement('p'); p.textContent = x.hinweis; w.appendChild(p); }
     });
     return w;
