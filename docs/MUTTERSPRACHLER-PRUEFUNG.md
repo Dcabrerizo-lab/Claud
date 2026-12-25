@@ -227,3 +227,17 @@ Von Claude übersetzt, ohne Muttersprachler. Persisch und Paschtu höflich (شم
 | so | verneinte Nebensätze | oo uusan ilmuhu … maareyn karin; Maxaadan … u helin? | Verneinung mit „uusan“/„aadan“ ergänzt. Grammatik und Wortstellung richtig? |
 | so | muss / soll / darf | waa inuu …; ma inuu …?; waa … karaan | Unterschied zwischen Pflicht, Wunsch und Erlaubnis klar? |
 | so | Regelsatz: weniger als den Rundfunkbeitrag mehr | haddii ay ka badan tahay wax ka yar Rundfunkbeitrag | Ist die Rechnung verständlich? |
+
+## „Vom Papier übernehmen“ (Schlüssel = deutscher Text in `src/lang/antragsweg/<Sprache>.json`, 26.12.2026)
+
+159 Texte je Sprache, noch von keinem Muttersprachler gelesen. Bitte besonders ansehen:
+
+| Sprache | Stelle | Frage |
+|---|---|---|
+| alle | „Teilmonat“, „einmalige Zahlung“, „Pfändung“ (Lohnabrechnung) | Versteht man es ohne Fachwissen? |
+| tr | „Angabe {1} von {2}“ als „Bilgi {1} / {2}“; „haciz“ für Pfändung | natürlich? |
+| ru, uk | „Холодная аренда“ / „Холодна оренда“ für Kaltmiete | üblich unter Zugewanderten? |
+| ar | „فئة ضريبية“, „حجز على الأجر“ | richtige Wörter? |
+| fa, fa-AF | „مساعده“ / „پیش‌پرداخت“ (Vorschuss), „توقیف حقوق“ / „توقیف معاش“ (Pfändung), „برگه معاش“ (Dari) | richtige Wörter? |
+| ps | „ناخالص / خالص معاش“ (brutto / netto), „د معاش بندول“ (Pfändung), „پېژندپاڼه“ (Ausweis) | richtige Wörter? |
+| so | „mushaharka guud / saafiga ah“ (brutto / netto), „kirada aasaasiga ah“ (Kaltmiete), „god“ (Ziffer) | richtige Wörter? |

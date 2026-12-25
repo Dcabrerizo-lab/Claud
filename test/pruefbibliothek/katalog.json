@@ -7765,6 +7765,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-beleg-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "„Vom Papier übernehmen“: jeder gezeigte Text, jeder Grund und Hinweis in allen 12 Sprachen übersetzt; Werte und Text vom Papier bleiben unverändert",
+   "herkunft": "Auftrag 25.12.2026 (Antragsweg in allen Sprachen)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-belege.js#beleg-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "be-fremdes-papier",
    "bereich": "Bedienung",
    "pruefung": "Papier mit anderem Namen wird auch bei nur einer Person im Haushalt gemeldet; Mietvertrag auf den Partner ohne Sperrfrage; „Kaltmiete und Nebenkosten“ in einem Betrag bleibt leer; Mieterhöhung: derzeitige, aktuelle, zurzeit gezahlte Miete ist die alte, neue Miete nur unsicher",
