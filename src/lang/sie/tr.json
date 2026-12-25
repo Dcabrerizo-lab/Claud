@@ -259,7 +259,7 @@
   "kw.imp.offen": "Dikkat: Bu dosya şifreli değil. Sadece dosyayı doğrudan danışmanınızdan aldıysanız açın.",
   "kw.intro": "Danışanınız içeriği kendi SoLo uygulamasında “Klasörüm” altında açar. Orada yeni bir dosya olarak kaydedilir.",
   "kw.modus": "Ne aktarıyorsunuz?",
-  "kw.modus.vorgang.t": "Danışanınız bu dosyada kayıtlı her şeyi alır: bilgiler, hane bütçesi, süreler, belge listesi ve form girişleri. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir.",
+  "kw.modus.vorgang.t": "Danışanınız aşağıda işaretlediklerinizi alır. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir. Başvuru bilgilerinde hesap ve numaralar sizden asla gönderilmez. İtirazlar, mektuplar ve notlar dosya numarası veya başka numaralar içerebilir; onları kendiniz kontrol edin. Danışanınızdan hesap ve numaraları yalnızca ayrıca işaretlerse alırsınız.",
   "kw.ordner": "Danışmanlığınızdan",
   "kw.pin.hinweis": "PIN'i danışanınıza sözlü olarak söyleyin. Kod veya dosya ile birlikte göndermeyin.",
   "kw.pin.sagen": "Danışanınız için PIN: {pin}",

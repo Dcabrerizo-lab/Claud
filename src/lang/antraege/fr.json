@@ -51,6 +51,5 @@
   "ant.ausfuellen": "Faire remplir la demande",
   "ant.nurDe": "Les formulaires sont en allemand. Pour le moment, ces pages le sont aussi.",
   "ant.neuForm": "Les formulaires ne correspondent plus à tes informations. Crée-les à nouveau.",
-  "ant.nichtMit": "Le nom, l'adresse et la date de naissance de la demande figurent comme expéditeur dans tes lettres ; tu peux les décocher lors de la transmission. Rien d'autre de la demande n'est transmis. Apporte plutôt les formulaires imprimés.",
   "ant.teil": "les données de « Faire remplir la demande », avec compte, numéro fiscal et numéro d’assurance retraite"
 }
