@@ -4784,6 +4784,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-schleife",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Bildschirm: Wer nur weitertippt, läuft nie im Kreis (Kindergeld, Kinderzuschlag, Bildung und Teilhabe, Unterhaltsvorschuss; Kinder, die passen und nicht passen): dieselbe Seite mit denselben Antworten höchstens zweimal; „Für welches Kind?“ bietet nur Kinder an, die nicht gleich abgelehnt werden; Grund mit Namen; bei einem Widerspruch nur die auslösenden Antworten, beide umrandet",
+   "herkunft": "Fund 25.12.2026 (Schleife beim Kinderzuschlag mit Enkelkind)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsfragen-schleife.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antragsweg-app",
    "bereich": "Bedienung",
    "pruefung": "Antrag ausfüllen lassen in SoLo Start: Kette Check → Antragsmappe → Antragsweg → Vordrucke wählen → Druckdatei im echten Browser; Vorgang wechseln und zurück ohne Verlust und ohne Angaben des anderen Vorgangs; Neuladen, PIN, Löschen; Haushaltsakte, Konto und Nummern nie in der Weitergabe; benutzte, fremde und kaputte Dateien abgelehnt; Schrift 200 %, Arabisch, hell/dunkel, Handy/PC",

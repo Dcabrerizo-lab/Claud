@@ -162,6 +162,7 @@ var AntragswegApp = (function () {
       form: function (a) { if (a !== 'sozialhilfe') return ''; var l = wo(akte).kreise; return l.length === 1 ? { '03241': 'H', '09278': 'SR' }[l[0]] || '' : ''; }, // eigene Vordrucke nur bei diesen zwei Sozialämtern
       pdf: Object.assign(k.pdf, { pdfjs: ctx.pdfjs, lib: ctx.lib, zeichner: function () { return sonderzeichen(k) ? ctx.schrift().then(function (x) { return Schriftzug.zeichner(x.fontkit.default || x.fontkit, x.schrift); }) : Promise.resolve(null); } })
     });
+    if (antrag.fragen) k.andererAntrag = function () { if (!meins()) return; var war = antragId; antrag.modul().zuruecksetzen(); ausWahl = true; wahlSeite(war); }; // Seite „Dieser Antrag passt im Moment nicht“
     k.akte = akte; antrag.modul().oeffnen(box, k);
   }
   // Seite „Konto und Nummern“ (src/antrag-konto.js) im selben Blatt; danach zeichnet der Fragen-Bildschirm seine Seite neu
