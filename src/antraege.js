@@ -330,7 +330,7 @@ var Antraege = (function () {
   function alleEl(box) {
     var ids = ctx.alleAusfuellen ? ctx.alleAusfuellen() : []; if (!ids.length || !ctx.ausfuellen) return;
     var d = el('details', 'mehr ant-alle'), r = el('div', 'btns'); d.id = 'antAlle'; d.appendChild(el('summary', null, t('ant.ausfuellen')));
-    ids.forEach(function (id) { var f = ctx.ausfuellen(id); if (!f) return; var b = knopfEl('btn klein', name(id), f); b.setAttribute('data-aw-alle', id); r.appendChild(b); }); d.appendChild(r); box.appendChild(d);
+    ids.forEach(function (id) { var f = ctx.ausfuellen(id); if (!f) return; var b = knopfEl('btn ghost klein', name(id), f); b.setAttribute('data-aw-alle', id); r.appendChild(b); }); d.appendChild(r); box.appendChild(d);
   }
   function neu() { if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} } render(); }
 

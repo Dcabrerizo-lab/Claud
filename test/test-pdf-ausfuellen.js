@@ -224,6 +224,12 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
     const da = Object.keys(new Function(start.antragswegCode + '; return AntragswegApp.ANTRAEGE;')());
     ck('Antragsweg: Liste im Lader = Einträge im Modul', kann.length > 0 && JSON.stringify(kann.sort()) === JSON.stringify(da.sort()), [kann, da]);
   }
+  {
+    const block = (fs.readFileSync(path.join(ROOT, 'src', 'app.js'), 'utf8').match(/var AW_CDN = \{[\s\S]*?\n {2}\};/) || [''])[0], MODA = path.join(ROOT, 'app', 'node_modules');
+    const teile = [...block.matchAll(/npm\/((?:@[^/]+\/)?[^/@]+)@(\d+\.\d+\.\d+)\/([^']+)', '(sha384-[^']+)'/g)];
+    ck('[sri] Browser-Fassung: Prüfsummen von pdf-lib, fontkit und Schrift stimmen mit den Dateien des App-Pakets', teile.length === 3 && teile.every(([, paket, ver, datei, sri]) => JSON.parse(fs.readFileSync(path.join(MODA, paket, 'package.json'), 'utf8')).version === ver &&
+      'sha384-' + require('crypto').createHash('sha384').update(fs.readFileSync(path.join(MODA, paket, datei))).digest('base64') === sri), teile.map((x) => x[1]));
+  }
   ck('App-Modul pdf.js gibt pdf-lib und fontkit weiter', /pdfLib, fontkit/.test(fs.readFileSync(path.join(ROOT, 'app', 'pdf', 'pdf-entry.js'), 'utf8')));
 
   console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (pdf-ausfuellen)' : 'PDF ausfüllen: alle ' + n + ' Prüfungen bestanden');

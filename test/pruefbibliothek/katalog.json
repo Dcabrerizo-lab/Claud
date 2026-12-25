@@ -4730,8 +4730,26 @@
    "test": [
     "test/test-akte.js",
     "test/test-antragsweg.js",
-    "test/test-antragsfragen.js",
     "test/test-pdf-ausfuellen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-bildschirm",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Bildschirm aller Anträge: Person entfernt oder umsortiert → angekreuzte Person bleibt die richtige, nichts von der entfernten bleibt, kein leerer Bildschirm; Seite ohne „Weiter“ verlassen macht nie ein „nein“; Vordrucke spät geholt → nur derselbe Vorgang und Stand wird gefüllt; alles, was im Antrag steht, steht auch in „Stimmt alles?“, auch aus anderen Anträgen und einzelne „Nein“; Schluss nie ungeprüft; Kind lebt nicht hier → „Stimmt das noch?“ endet; Umzug einmal beantwortet gilt für alle Anträge, alte Miete nie unbestätigt im Antrag, Umentscheiden stellt alles wieder her",
+   "herkunft": "Prüfung e2344d7d und Nachprüfung 6ebf4805 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsfragen.js"
    ],
    "fassungen": [
     "start"
@@ -4808,6 +4826,63 @@
    "risiko": "hoch",
    "test": [
     "test/test-antragsweg-bekannt.js#aw-kg-aussen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-seit",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg und Anlagen: „Seit wann getrennt/geschieden/aufgehoben?“ gilt nur für den Familienstand, zu dem es eingetragen wurde; ein Datum von früher oder ohne Stand steht nur zum Bestätigen da, nie still im Formular, nichts wird gelöscht",
+   "herkunft": "Fund bei Kindergeld/Kinderzuschlag, 25.12.2026 (gleiche Fehlerart in src/akte.js)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-seit"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-umzug",
+   "bereich": "Bedienung",
+   "pruefung": "Jobcenter-Antrag und Weiterbewilligung: Miete, Heizung, Personenzahl und Eigenheim gehören zur Anschrift. Wird sie irgendwo geändert (Jobcenter-Antrag, Check, anderer Antrag, kein Wohnsitz mehr), fragt SoLo einmal „andere Wohnung oder nur anders geschrieben?“; bis zur Antwort und Bestätigung steht nichts davon in HA, KDU, VM und WBA, die Beträge bleiben sichtbar",
+   "herkunft": "Fehlerart „alte Miete nach dem Umzug“, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-umzug"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-umzug-zufall",
+   "bereich": "Bedienung",
+   "pruefung": "Jobcenter-Antrag zufällig bedient, während die Anschrift wechselt (Antrag, Akte, anderer Antrag; mit und ohne Merker): nie alte Miete im Antrag, kein Speichern, immer ein Weg zum fertigen Paket; Akte ohne Merker einmal bestätigen; Lücke bestätigt die Seite nicht",
+   "herkunft": "Zufallstest des Prüfers, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-umzug-zufall.js"
    ],
    "fassungen": [
     "start"
@@ -7042,26 +7117,7 @@
   {
    "id": "af-einbau-ketten",
    "bereich": "Bedienung",
-   "pruefung": "Alle zwölf Anträge im echten Browser: Check → Mappe → Fragen → Vordruck, Blatt oder Brief; höchstens fünf Hauptfragen je Seite, kein seitliches Scrollen (390 und 1280 px), kein kaputter Text, kein Skriptfehler; Angaben aus dem ersten Antrag stehen im zweiten; „Meine Anträge“ öffnet jeden Antrag auch ohne Check",
-   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-antraege-einbau-browser.js"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "af-einbau-vorgang",
-   "bereich": "Datenschutz",
-   "pruefung": "Anträge und Vorgangswechsel: nichts vom vorigen Vorgang sichtbar, gespeichert oder ausgegeben, auch nicht aus einem späten Rückruf beim Füllen; Entwurf bleibt im eigenen Vorgang; Konto nur im eigenen Speicher; Löschen entfernt Angaben, Entwurf und Konto",
+   "pruefung": "Alle zwölf Anträge im echten Browser: Check → Mappe → Fragen → Vordruck, Blatt oder Brief; höchstens fünf Hauptfragen je Seite, kein seitliches Scrollen (390 und 1280 px), kein kaputter Text, kein Skriptfehler; Angaben aus dem ersten Antrag stehen im zweiten; „Meine Anträge“ öffnet jeden Antrag auch ohne Check. Anträge und Vorgangswechsel: nichts vom vorigen Vorgang sichtbar, gespeichert oder ausgegeben, auch nicht aus einem späten Rückruf beim Füllen; Entwurf bleibt im eigenen Vorgang; Konto nur im eigenen Speicher; Löschen entfernt Angaben, Entwurf und Konto",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7079,7 +7135,7 @@
   },
   {
    "id": "af-einbau-bau",
-   "bereich": "Technik",
+   "bereich": "Technik/Sicherheit",
    "pruefung": "Paket der Anträge: jede benötigte Datei enthalten und in richtiger Reihenfolge, repariertes pdf.js wie im App-Paket, jeder bekannte Vordruck mit Amtsseite, Vordrucke einzelner Stellen nur dort; Postleitzahl wird nie zum Ortsnamen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",

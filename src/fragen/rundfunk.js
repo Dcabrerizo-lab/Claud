@@ -7,7 +7,8 @@ var FragenRundfunk = (function () {
   var node = typeof require === 'function', M = function () { return typeof RundfunkAntrag !== 'undefined' ? RundfunkAntrag : node ? require('../rundfunk-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, rf = function (k) { return (k.a.rf = k.a.rf || {}); }, sperre = function (k) { return (k.x || {}).grund === 'sperre'; };
   // Wer beantragt (wie wer() im Rechenteil): allein ist es klar, sonst die gewählte Person; −1 = noch offen
-  function wer(k) { var l = k.a.personen || []; return l.length === 1 && (!rf(k).wer || rf(k).wer === l[0].id) ? 0 : rf(k).wer ? l.map(function (p) { return p.id; }).indexOf(rf(k).wer) : -1; }
+  function hier(p) { return p.rolle !== 'kindAussen'; } // Kind, das nicht hier lebt (src/fragen/verzeichnis.js)
+  function wer(k) { var l = k.a.personen || []; return l.filter(hier).length === 1 && (!rf(k).wer || rf(k).wer === l[0].id) ? 0 : rf(k).wer ? l.map(function (p) { return hier(p) ? p.id : null; }).indexOf(rf(k).wer) : -1; }
   function mitName(t, n) { return t.replace(/\{n\}/g, function (m, stelle) { return n === 'Diese Person' && stelle ? 'diese Person' : n; }); }
   function du(ich, andere) { return function (k) { var i = wer(k); return i > 0 ? mitName(andere, k.namen(i)) : ich; }; }
   function frage(id, art, text, hilfe, gesperrt, mehr) {
@@ -28,9 +29,9 @@ var FragenRundfunk = (function () {
   ];
   var name = function (id) { return (GRUENDE.filter(function (g) { return g[0] === id; })[0] || [])[1] || ''; };
   var STUDIUM = [['zweitstudium', 'Zweites Studium'], ['fachwechsel', 'Studienfach gewechselt'], ['alter', 'Zu alt für BAföG'], ['dauer', 'Zu lange studiert', 'Die Zeit, in der es BAföG gibt, ist vorbei.'], ['leistung', 'Leistungsnachweis fehlt', 'Das Amt wollte einen Nachweis über Prüfungen, und es gab ihn nicht.']];
-  var werId = { art: 'person', text: 'Auf welchen Namen ist der Bescheid ausgestellt?', wenn: function (k) { return (k.a.personen || []).length > 1 || wer(k) < 0; },
+  var werId = { art: 'person', text: 'Auf welchen Namen ist der Bescheid ausgestellt?', wenn: function (k) { return (k.a.personen || []).filter(hier).length > 1 || wer(k) < 0; },
     hilfe: function (k) { return sperre(k) ? 'Unter 18 geht kein Antrag. Minderjährige müssen selbst keinen Rundfunkbeitrag bezahlen.' : 'Diese Person stellt den Antrag. Sie muss mindestens 18 Jahre alt sein. Stehen mehrere im Bescheid, wähle eine davon.'; },
-    wahl: function (k) { var l = k.a.personen || []; return l.map(function (p, i) { return [p.id, i ? k.namen(i) : 'Auf meinen Namen', '', '', alter(p, k.tag)]; }).filter(function (x) { return x[4] === null || x[4] >= 18; }).map(function (x) { return x.slice(0, 2); }); },
+    wahl: function (k) { var l = k.a.personen || []; return l.map(function (p, i) { return [p.id, i ? k.namen(i) : 'Auf meinen Namen', '', '', alter(p, k.tag), hier(p)]; }).filter(function (x) { return x[5]; }).filter(function (x) { return x[4] === null || x[4] >= 18; }).map(function (x) { return x.slice(0, 2); }); },
     lies: function (k) { return rf(k).wer; }, setz: function (k, v) { rf(k); M().wechsle(k.a, 'wer', v); } };
   var inWohnung = frage('inWohnung', 'jn', du('Wohnst du selbst in der Wohnung, um die es geht?', 'Wohnt {n} selbst in der Wohnung, um die es geht?'), 'Gemeint ist die Wohnung, für die der Rundfunkbeitrag bezahlt wird.', 'Der Beitrag gehört zur Wohnung. Wer dort nicht wohnt, kann dafür keine Befreiung beantragen.');
 
@@ -59,7 +60,7 @@ var FragenRundfunk = (function () {
         j('Bescheid oder Ausweis liegt vor', 'nachweis'); j('Wohnt selbst in der Wohnung', 'inWohnung'); j('Wohnt bei den Eltern', 'beiEltern'); j('Einkommen nur knapp über der Grenze', 'knapp'); j('Wohnt in einer Einrichtung der Jugendhilfe', 'stationaer45'); j('Schriftlich verzichtet', 'verzicht'); j('Sehr wenig Geld nach Miete und Krankenkasse', 'beduerftig'); j('Beim Beitragsservice angemeldet', 'angemeldet'); if (r.angemeldet === 'ja') t('Beitragsnummer', r.nummerUnbekannt === true ? 'nicht bekannt' : txt(r.beitragsnummer).replace(/\s/g, ''), 'beitragsnummer');
         // Alles, was sonst noch in den Antrag kommt. Vierter Wert: Person
         if (z.length) { var pp = k.a.personen || [], p = pp[i >= 0 ? i : 0] || {}, h = pp[0] || {}, x = function (n, v, id, j) { if (txt(v)) z.push([n, txt(v), id, j]); }; if (i >= 0) { x('Name', txt(p.vor) + ' ' + txt(p.nach), 'vor', i); x('Geburtsdatum', p.geb, 'geb', i); }
-          x('Anschrift', txt(txt(h.str) + ' ' + txt(h.nr)) + (txt(h.plz) || txt(h.ort) ? ', ' : '') + txt(txt(h.plz) + ' ' + txt(h.ort)), 'str', 0); x('Adresszusatz', r.zusatz, 'str', 0); pp.forEach(function (y, j) { var u = alter(y, k.tag); if (j !== i && u !== null && u >= 18) x('Weitere erwachsene Person in der Wohnung', txt(y.vor) + ' ' + txt(y.nach), 'vor', j); }); }
+          x('Anschrift', txt(txt(h.str) + ' ' + txt(h.nr)) + (txt(h.plz) || txt(h.ort) ? ', ' : '') + txt(txt(h.plz) + ' ' + txt(h.ort)), 'str', 0); x('Adresszusatz', r.zusatz, 'str', 0); pp.forEach(function (y, j) { var u = alter(y, k.tag); if (j !== i && hier(y) && u !== null && u >= 18) x('Weitere erwachsene Person in der Wohnung', txt(y.vor) + ' ' + txt(y.nach), 'vor', j); }); }
         return z;
       }, lies: function (k) { return rf(k).stand === k.tag; }, setz: function (k) { M().bestaetige(k.a, k.tag); } }
   };
@@ -68,6 +69,8 @@ var FragenRundfunk = (function () {
     nichtFuerEltern: 'Die Befreiung gilt möglicherweise nicht für die Eltern in der Wohnung. Bitte beim Beitragsservice klären, wer den Beitrag weiter bezahlen muss.',
     nichtFuerMitbewohner: 'Die Befreiung gilt möglicherweise nicht für alle Erwachsenen in der Wohnung. Bitte beim Beitragsservice klären, zum Beispiel für unverheiratete Paare, Kinder ab 25 und Mitbewohner.'
   };
+  // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
+  ['grund', 'leistung'].forEach(function (id) { fragen[id].oft = ['ggeld', 'gsa', 'hlu', 'asylblg', 'bafoeg', 'bab']; });
   return {
     antrag: 'rundfunk', name: 'Befreiung vom Rundfunkbeitrag', kurz: 'Mit bestimmten Bescheiden zahlst du keinen Rundfunkbeitrag oder weniger.', modul: M, laender: null,
     seiten: { rfGrund: { titel: 'Dein Bescheid', hilfe: 'Der Antrag geht erst, wenn der Bescheid da ist.' }, person: { titel: 'Zur Person', hilfe: '' }, rfKonto: { titel: 'Beitragsservice', hilfe: '' } },

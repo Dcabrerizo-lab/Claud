@@ -51,7 +51,7 @@ ck('Kind unter 15: keine Fragen nach Arbeit, Einnahmen, Familienstand', !A.fehle
 ck('kein fester Wohnsitz: Anschrift wird nicht verlangt und nicht eingetragen', (() => { const a = jn(0, { keinWohnsitz: 'ja' }); a.personen[0].str = ''; return fehlt(a) === '' && !e(a, 'HA').txtfPersonPlz; })());
 
 ck('Datum passt zur Zeit: späterer Beginn nicht vorbei, Geburt und Trennung nicht in der Zukunft', fehlt(Object.assign(mit('beginn', 'spaeter'), { beginnAb: '01.01.2020' })) === 'beginnAb' && fehlt(Object.assign(mit('beginn', 'spaeter'), { beginnAb: '01.03.2027' })) === '' &&
-  fehlt(person(0, { familienstand: 'geschieden', getrenntSeit: '01.01.2090' })) === 'getrenntSeit' && fehlt(person(0, { geb: '01.01.2090' })).includes('geb'));
+  fehlt(person(0, { familienstand: 'geschieden', familienstandSeit: { stand: 'geschieden', am: '01.01.2090' } })) === 'getrenntSeit' && fehlt(person(0, { geb: '01.01.2090' })).includes('geb'));
 ck('weniger Personen in der Wohnung als erfasst: noch einmal fragen, nichts eintragen', fehlt(mit('personenWohnung', '1')) === 'personenWohnung' && !e(mit('personenWohnung', '1'), 'KDU').numfUnterkunftAnzahlPersonen);
 ck('Auto mit unklarem Wert oder ohne Zeile: fehlt, statt still wegzufallen', fehlt(mit('autos', [{ wem: 'Ali', modell: 'X', wert: 'ca. 3500' }])) === 'autos' && fehlt(mit('autos', [])) === 'autos');
 ck('sonstige Wohnkosten: gefragt und eingetragen', fehlt(mit('sonstigeKosten', 'ja')) === 'sonstigerBetrag' && e(Object.assign(mit('sonstigeKosten', 'ja'), { sonstigerBetrag: '25' }), 'KDU').numfBedarfSonstiges === '25,00');
