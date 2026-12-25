@@ -28,8 +28,19 @@ var FragenGemeinsam = (function () {
   var plzZufall = function (k, z) { return String(z.zahl(10000, 99998)); }, geb = function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(1960, 2020); };
 
   var FAM = [['ledig', 'ledig', 'nie verheiratet'], ['verheiratet', 'verheiratet'], ['eingetragen', 'eingetragene Lebenspartnerschaft'], ['getrennt', 'getrennt lebend', 'noch verheiratet, aber dauerhaft getrennt'], ['geschieden', 'geschieden'], ['verwitwet', 'verwitwet'], ['aufgehoben', 'eingetragene Lebenspartnerschaft aufgehoben']];
-  var TURNUS = [['monat', 'jeden Monat'], ['jahr', 'jedes Jahr'], ['woche', 'jede Woche'], ['tag', 'jeden Tag'], ['einmal', 'nur einmal']];
+  // Einnahmen je Person: p.brutto = [{ art, betrag, turnus }], p.bruttoKeine (src/wohngeld-antrag.js; auch Wohnberechtigungsschein). Werte sind der Text, der im Vordruck steht
+  var ARTEN = [['Lohn', 'Lohn oder Gehalt', 'Auch Minijob oder Nebenjob'], ['Ausbildungsvergütung', 'Geld aus der Ausbildung'], ['Rente', 'Rente oder Pension'], ['Arbeitslosengeld', 'Arbeitslosengeld', 'Von der Agentur für Arbeit, nicht vom Jobcenter'], ['Krankengeld', 'Krankengeld'], ['Kurzarbeitergeld', 'Kurzarbeitergeld'],
+    ['Elterngeld', 'Elterngeld'], ['Mutterschaftsgeld', 'Mutterschaftsgeld'], ['Unterhalt', 'Unterhalt'], ['Unterhaltsvorschuss', 'Unterhaltsvorschuss', 'Vom Jugendamt, wenn der andere Elternteil nicht zahlt'], ['BAföG oder BAB', 'BAföG oder Berufsausbildungsbeihilfe'], ['Selbständige Arbeit', 'Selbständige Arbeit oder Gewerbe', 'Hier zählt der Gewinn'],
+    ['Weihnachts- oder Urlaubsgeld', 'Weihnachts- oder Urlaubsgeld'], ['Zinsen und Dividenden', 'Zinsen oder Dividenden'], ['Vermietung', 'Miete, die jemand an euch zahlt'], ['Geld von anderen Personen', 'Geld von Eltern, Großeltern oder Freunden'], ['Einnahmen aus dem Ausland', 'Einnahmen aus dem Ausland'], ['Sachleistungen', 'Sachleistungen', 'Zum Beispiel regelmäßig kostenloses Essen'], ['anders', 'Etwas anderes']];
+  var kennt = function (v) { return v !== 'anders' && ARTEN.some(function (y) { return y[0] === v; }); }, ein = function (p) { return Array.isArray(p.brutto) ? p.brutto.filter(function (x) { return txt(x.art) || txt(x.betrag); }) : []; };
+  // Sachsen-Anhalt nimmt nur monatlich, täglich, jährlich; Einmaliges hat eine eigene Frage
+  function turnus(k) { var l = [['monat', 'im Monat'], ['woche', 'in der Woche'], ['tag', 'am Tag'], ['jahr', 'im Jahr'], ['einmal', 'einmalig']], jetzt = (k.eintrag || {}).turnus; return l.filter(function (y) { return y[0] === jetzt || !(y[0] === 'einmal' || (y[0] === 'woche' && k.land === 'ST')); }); }
+  var EINNAHME = { art: { art: 'wahl', text: 'Was für Geld ist das?', wahl: ARTEN }, name: { art: 'text', text: 'Wie heißt diese Einnahme?', wenn: function (k) { return k.eintrag.art === 'anders'; } },
+    betrag: { art: 'betrag', text: 'Wie viel Euro sind es?', hilfe: 'Der Betrag vor allen Abzügen (brutto).' }, turnus: { art: 'wahl', text: 'Für welchen Zeitraum gilt der Betrag?', wahl: turnus } };
   var BETRAG = 'Zum Beispiel 450 oder 450,50. Der Betrag steht im Mietvertrag oder in der letzten Mieterhöhung.';
+
+  var ADR = ['str', 'nr', 'plz', 'ort'], fest = function (k) { return k.eintrag.fest === 'ja'; };
+  var FESTE = { fest: { art: 'jn', text: 'Hast du eine feste Wohnung?' }, str: { art: 'text', text: 'Straße', wenn: fest }, nr: { art: 'text', text: 'Hausnummer', kurz: true, wenn: fest }, plz: { art: 'text', text: 'Postleitzahl', kurz: true, ziffern: true, zufall: plzZufall, wenn: fest }, ort: { art: 'text', text: 'Wohnort', wenn: fest } };
 
   var FRAGEN = {
     vor: feld('vor', 'text', 'Vorname', { hilfe: 'Alle Vornamen, wie sie im Ausweis stehen.' }), nach: feld('nach', 'text', 'Nachname'), geb: feld('geb', 'datum', 'Geburtsdatum', { zufall: geb }),
@@ -37,10 +48,11 @@ var FragenGemeinsam = (function () {
     staat: feld('staat', 'text', 'Staatsangehörigkeit', { hilfe: 'Zum Beispiel deutsch. Bei mehreren alle nennen.' }), geburtsname: feld('geburtsname', 'text', 'Früherer Nachname, zum Beispiel der Geburtsname', { hilfe: 'Nur, wenn er anders ist als heute.' }),
     str: adresse('str', 'Straße'), nr: adresse('nr', 'Hausnummer', { kurz: true }), plz: adresse('plz', 'Postleitzahl', { kurz: true, ziffern: true, zufall: plzZufall }), ort: adresse('ort', 'Wohnort'),
     tel: feld('tel', 'text', 'Telefonnummer', { hilfe: 'Freiwillig. Für Rückfragen des Amts.' }),
-    // „anschrift“ fragen Pflegegrad, Schwerbehindertenausweis und Elterngeld in einem Kürzel. statt: Der Bildschirm fragt die vier Felder einzeln, damit nichts doppelt kommt
-    anschrift: { art: 'liste', max: 1, text: 'Wo wohnst du?', statt: ['str', 'nr', 'plz', 'ort'], felder: { str: { art: 'text', text: 'Straße' }, nr: { art: 'text', text: 'Hausnummer', kurz: true }, plz: { art: 'text', text: 'Postleitzahl', kurz: true, ziffern: true, zufall: plzZufall }, ort: { art: 'text', text: 'Wohnort' } },
-      zufall: function (k, z) { return [{ str: 'Musterweg', nr: '4', plz: plzZufall(k, z), ort: 'Musterstadt' }]; },
-      lies: function (k) { var p = wohnt(k), o = {}; ['str', 'nr', 'plz', 'ort'].forEach(function (f) { if (txt(p[f])) o[f] = p[f]; }); return Object.keys(o).length ? [o] : []; }, setz: function (k, v) { var p = wohnt(k), o = (v || [])[0] || {}; ['str', 'nr', 'plz', 'ort'].forEach(function (f) { p[f] = o[f] || ''; }); } },
+    // „anschrift“ fragen Pflegegrad, Schwerbehindertenausweis und Elterngeld in einem Kürzel, mit Ausweg ohne feste Wohnung. Gleichzeitig offene Einzelfelder (str, nr …) lässt der Bildschirm dann weg
+    anschrift: { art: 'liste', max: 1, text: function (k) { return (k.a.personen || []).length > 1 ? 'Wo wohnt ihr?' : 'Wo wohnst du?'; }, felder: FESTE,
+      zufall: function (k, z) { return [z() < 0.2 ? { fest: 'nein' } : { fest: 'ja', str: 'Musterweg', nr: '4', plz: plzZufall(k, z), ort: 'Musterstadt' }]; },
+      lies: function (k) { var p = wohnt(k), w = (p.jn || {}).keinWohnsitz, o = {}; if (w === 'ja') return [{ fest: 'nein' }]; if (w === 'nein' || txt(p.str)) o.fest = 'ja'; ADR.forEach(function (f) { if (txt(p[f])) o[f] = p[f]; }); return Object.keys(o).length ? [o] : []; },
+      setz: function (k, v) { var p = wohnt(k), o = (v || [])[0] || {}; p.jn = p.jn || {}; if (o.fest === 'nein') { p.jn.keinWohnsitz = 'ja'; return; } if (o.fest === 'ja') p.jn.keinWohnsitz = 'nein'; else delete p.jn.keinWohnsitz; ADR.forEach(function (f) { p[f] = o[f] || ''; }); } },
 
     familienstand: feld('familienstand', 'wahl', satz('Wie ist dein Familienstand?', 'Wie ist der Familienstand von {name}?'), { wahl: FAM }),
     getrenntSeit: feld('getrenntSeit', 'datum', function (k) {
@@ -62,10 +74,12 @@ var FragenGemeinsam = (function () {
     kasse: feld('kasse', 'text', satz('Bei welcher Krankenkasse bist du versichert?', 'Bei welcher Krankenkasse ist {name} versichert?'), { hilfe: 'Der Name steht auf der Gesundheitskarte.' }),
     // Wohngeld und Wohnberechtigungsschein; p.erwerb, p.brutto, p.bruttoKeine (src/wohngeld-antrag.js)
     erwerb: feld('erwerb', 'wahl', satz('Was trifft zurzeit auf dich zu?', 'Was trifft zurzeit auf {name} zu?'), { hilfe: 'Trifft mehreres zu, wähle, was den größten Teil der Zeit ausmacht.', wahl: [['an', 'Angestellt', 'auch Teilzeit oder Minijob'], ['be', 'Verbeamtet'], ['se', 'Selbständig'], ['az', 'In Ausbildung oder im Studium'], ['re', 'In Rente oder Pension'], ['al', 'Arbeitslos'], ['so', 'Nichts davon', 'zum Beispiel Schulkind oder Hausfrau, Hausmann']] }),
-    brutto: { art: 'liste', neu: 'Weiteres Einkommen', max: 6, text: satz('Welches Geld bekommst du?', 'Welches Geld bekommt {name}?'), hilfe: 'Vor allen Abzügen (brutto). Zum Beispiel Lohn, Rente, Arbeitslosengeld, Unterhalt.',
-      felder: { art: { art: 'text', text: 'Was ist es?' }, betrag: { art: 'betrag', text: 'Wie viel, vor allen Abzügen?' }, turnus: { art: 'wahl', text: 'Wie oft kommt das Geld?', wahl: TURNUS } },
-      keine: { text: 'Kein eigenes Geld', ist: function (k) { return wem(k).bruttoKeine === true; }, setz: function (k, an) { var p = wem(k); if (an) { p.bruttoKeine = true; p.brutto = []; } else delete p.bruttoKeine; } },
-      lies: function (k) { return Array.isArray(wem(k).brutto) ? wem(k).brutto : []; }, setz: function (k, v) { var p = wem(k); p.brutto = v || []; if (p.brutto.some(function (e) { return txt(e.art) || txt(e.betrag); })) delete p.bruttoKeine; } }
+    brutto: { art: 'liste', neu: 'Weitere Einnahme', max: 8, felder: EINNAHME, text: satz('Welche Einnahmen hast du?', 'Welche Einnahmen hat {name}?'),
+      hilfe: function (k) { return (k.x || {}).grund === 'widerspruch' ? 'Hier steht „keine Einnahmen“, es sind aber auch Beträge eingetragen. Was stimmt?' : 'Trag alles ein, auch kleine Beträge, Minijobs und Hilfe von der Familie.'; },
+      keine: { text: 'Keine Einnahmen', ist: function (k) { return wem(k).bruttoKeine === true && !ein(wem(k)).length; }, setz: function (k, an) { var p = wem(k); if (an) { p.bruttoKeine = true; p.brutto = []; } else delete p.bruttoKeine; } },
+      lies: function (k) { return ein(wem(k)).map(function (x) { var o = {}; if (txt(x.art)) o.art = kennt(x.art) ? x.art : 'anders'; if (o.art === 'anders') o.name = x.art; if (x.betrag !== undefined) o.betrag = x.betrag; if (x.turnus !== undefined) o.turnus = x.turnus; return o; }); },
+      setz: function (k, v) { var p = wem(k); p.brutto = (v || []).map(function (x) { return { art: x.art === 'anders' ? x.name : x.art, betrag: x.betrag, turnus: x.turnus }; }); if (p.brutto.length) delete p.bruttoKeine; },
+      zufall: function (k, z) { var l = []; for (var n = z.zahl(1, 4); n; n--) { var o = { art: z.aus(ARTEN)[0] }; if (o.art === 'anders') o.name = 'Trinkgeld'; o.betrag = z.zahl(5, 2500) + ',50'; o.turnus = z.aus(turnus(Object.assign({}, k, { eintrag: {} })))[0]; l.push(o); } return l; } }
   };
 
   // Kinder als Zeilen. Fällt eine Zeile weg, verschwindet genau dieses Kind mit seinen Angaben, nie die Angaben eines anderen

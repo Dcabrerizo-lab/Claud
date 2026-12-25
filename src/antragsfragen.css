@@ -1,0 +1,36 @@
+/* Zusätze zu den aw-Klassen des Antragswegs (src/template.html) für src/antragsfragen.js. Beim Einbau in src/template.html übernehmen; bis dahin nur für die Probe-Seite. */
+.af .aw-fragen { gap: 24px; }
+.af .aw-fragen > .kurz { flex: 0 1 11em; }
+.aw-frage { display: grid; gap: 8px; min-width: 0; }
+.aw-feld textarea { box-sizing: border-box; width: 100%; min-height: 104px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 12px 14px; background: var(--surface); color: var(--ink); font: inherit; resize: vertical; }
+.aw-schmal > input { max-width: 11em; }
+.aw .fehlt textarea { border-color: var(--bad); }
+.aw-wahl > .aw-klein { margin: 0 0 8px; }
+.aw-spalte { flex-direction: column; align-items: stretch; }
+.aw-spalte .aw-chip { width: 100%; }
+.aw-chip span { overflow-wrap: anywhere; }
+.aw-chip small { display: block; font-size: var(--fs-s); font-weight: 400; color: inherit; }
+.aw .aw-teil { font-weight: 600; color: var(--muted); padding-top: 8px; }
+.aw .aw-falsch:empty { display: none; }
+.aw .aw-warum { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; font-weight: 600; }
+.aw-zeilen > .aw-karte { box-shadow: none; margin-bottom: 12px; gap: 18px; }
+.aw-zwei { flex: 1 1 12em; min-height: 56px; border-radius: 28px; text-align: center; }
+.aw-werte { margin: 0; display: grid; gap: 12px; }
+.aw-werte > div { border-top: 1px solid var(--line); padding-top: 12px; }
+.aw-werte > div:first-child { border-top: 0; padding-top: 0; }
+.aw-werte dt { color: var(--muted); font-size: var(--fs-s); }
+.aw-werte dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.aw-werte .aw-leer { font-weight: 400; font-style: italic; }
+.aw-karte > .aw-chip { flex: 0 1 auto; }
+.aw li + li { margin-top: 6px; }
+.aw-weiter:disabled { opacity: .6; }
+.aw-blatt { background: var(--papier, #fff); color: var(--papier-ink, #111); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 14px; min-width: 0; }
+.aw-blatt dt { color: var(--papier-ink2, #333); }
+.aw-brief { display: grid; gap: 10px; }
+.aw-brief .aw-luft { margin-top: 28px; }
+.aw-fett { font-weight: 700; }
+@media (min-width: 700px) { .aw-werte > div { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; } .aw-karte .aw-weiter { max-width: 24em; } }
+@media print { .aw-blatt { border: 0; padding: 0; } .aw-blatt h3 { break-after: avoid; } .aw-werte > div { break-inside: avoid; } .aw-brief + .aw-brief { break-before: page; } }
+.af .aw-kopf { flex-wrap: wrap; }
+.af .aw-zurueck { white-space: nowrap; }
+.af .aw-balken { min-width: 48px; }

@@ -29,7 +29,7 @@ module.exports = [
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   {
     // App und Erweiterungen: Browser/WebView und Node (Tests)
-    files: ['src/*.js', 'erweiterungen/*.js'],
+    files: ['src/*.js', 'src/fragen/*.js', 'erweiterungen/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'script',

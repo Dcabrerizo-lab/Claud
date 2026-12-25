@@ -119,6 +119,7 @@ node test/test-pdf-ausfuellen.js
 node test/test-akte.js
 node test/test-akte-anlagen.js
 node test/test-antragsweg.js
+node test/test-antragsfragen.js
 node test/test-wohngeld-antrag.js
 node test/test-wbs-antrag.js
 node test/test-kinderzuschlag-antrag.js

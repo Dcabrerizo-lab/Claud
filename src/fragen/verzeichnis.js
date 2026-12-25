@@ -8,6 +8,7 @@
 //   fuellen(w, bytes, liste, x) → Promise { bytes, zuLang, ohneFeld … }; w = { P: repariertes pdf.js, L: pdf-lib, zeichner, schrift }. Wer aufruft, prüft Lauf und Vorgang (docs/ASYNC-WEGE.md)
 //   blatt(e)             → [{ gruppe, name, wert, fehlt?, offen? }] zum Abschreiben; null: Der Rechenteil hat keines, der Bildschirm nimmt die eigenen Angaben
 //   schreiben(e)         → fertige Briefe [{ absender: [], empfaenger: [], betreff, bezug, absaetze, anlagen }]
+//   brief(e)             → true, wenn der Antrag ein Brief ist (auch solange noch Angaben fehlen)
 //   beiblatt(e, x, erg)  → Zeilen wie blatt; was im Vordruck keinen Platz hatte
 //   hinweise(e)          → Sätze, die vor dem Drucken zu lesen sind;  online: Adresse, wenn der Antrag im Netz gestellt wird
 var FragenVerzeichnis = (function () {
@@ -40,14 +41,14 @@ var FragenVerzeichnis = (function () {
     [function () { return typeof WbsAntrag !== 'undefined' ? WbsAntrag : node ? require('../wbs-antrag.js') : null; }, function (M) { return weg(M, { fehlende: function (e) { return M.fehlende(e.a, e.tag, e.land); }, fuellen: eigenesFuellen(M),
       formulare: function (e) { var l = M.formulare(e.a, e.land); return l.length ? l.map(function (f) { return { vordruck: 'WBS-' + f.vordruck, name: name(WF().FASSUNGEN, f.vordruck), person: f.person, f: f, nurFuer: (WF().FASSUNGEN.filter(function (x) { return x.art === f.vordruck; })[0] || {}).behoerde || '', vielleicht: !!f.vielleicht }; }) : [ohneVordruck()]; },
       vonHand: function (e, x, erg) { return x.vordruck ? M.vonHand(e.a, e.privat, e.tag, x.f, erg) : ['unterschrift']; } }); }],
-    [function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('../uvg-antrag.js') : null; }, function (M) { return weg(M, { fuellen: bogen(M) }); }],
-    [function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('../but-antrag.js') : null; }, function (M) { return weg(M, { fuellen: bogen(M) }); }],
+    [function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('../uvg-antrag.js') : null; }, function (M) { return weg(M, { fuellen: bogen(M), formulare: function (e) { return M.formulare(e.a).map(function (f) { return f.vordruck ? eintrag(M, f, { name: 'Antrag auf Unterhaltsvorschuss' }) : ohneVordruck(f); }); } }); }],
+    [function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('../but-antrag.js') : null; }, function (M) { return weg(M, { fuellen: bogen(M), formulare: function (e) { return M.formulare(e.a).map(function (f) { return f.vordruck ? eintrag(M, f, { name: M.FASSUNGEN[0].name }) : ohneVordruck(f); }); } }); }],
     [function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('../ausweis-antrag.js') : null; }, function (M) { return weg(M, { fehlende: function (e) { return M.fehlende(e.a, e.tag, e.land); }, formulare: function (e) { return M.formulare(e.a, e.land).map(function (f) { return eintrag(M, f, f.vordruck === 'SB-DB' ? { vordruck: '' } : null); }); },
       eintraege: function (e, x) { return M.eintraege(e.a, e.privat, e.tag, e.land, x.f.person); }, vonHand: function (e, x, erg) { return M.vonHand(e.a, e.privat, e.tag, e.land, x.f.person, erg); }, fuellen: eigenesFuellen(M), blatt: function (e) { return zeilen(M.datenblatt(e.a, e.privat, e.tag, e.land)); } }); }],
-    [function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('../pflegegrad-antrag.js') : null; }, function (M) { return weg(M, { formulare: function (e) { return M.formulare(e.a).map(ohneVordruck); }, vonHand: function (e, x) { return M.vonHand(e.a, x.f.person); }, eintraege: function () { return []; },
+    [function () { return typeof PflegegradAntrag !== 'undefined' ? PflegegradAntrag : node ? require('../pflegegrad-antrag.js') : null; }, function (M) { return weg(M, { formulare: function (e) { return M.formulare(e.a).map(ohneVordruck); }, vonHand: function (e, x) { return M.vonHand(e.a, x.f.person); }, eintraege: function () { return []; }, brief: function () { return true; },
       schreiben: function (e) { return M.formulare(e.a).map(function (f) { return M.brief(e.a, e.tag, f.person); }).filter(Boolean); } }); }],
     [function () { return typeof ElterngeldAntrag !== 'undefined' ? ElterngeldAntrag : node ? require('../elterngeld-antrag.js') : null; }, function (M) { return weg(M, { formulare: function (e) { return M.formulare(e.a, e.land).map(function (f) { return f.vordruck === 'EG-DB' ? ohneVordruck(f) : eintrag(M, f); }); }, fuellen: eigenesFuellen(M) }); }],
-    [function () { return typeof RundfunkAntrag !== 'undefined' ? RundfunkAntrag : node ? require('../rundfunk-antrag.js') : null; }, function (M) { return weg(M, { formulare: function () { return [ohneVordruck()]; }, vonHand: function (e) { return M.vonHand(e.a, e.privat, e.tag); }, eintraege: function () { return []; }, online: function (e) { return M.weg(e.a) === 'online' ? M.ONLINE : ''; },
+    [function () { return typeof RundfunkAntrag !== 'undefined' ? RundfunkAntrag : node ? require('../rundfunk-antrag.js') : null; }, function (M) { return weg(M, { formulare: function () { return [ohneVordruck()]; }, vonHand: function (e) { return M.vonHand(e.a, e.privat, e.tag); }, eintraege: function () { return []; }, online: function (e) { return M.weg(e.a) === 'online' ? M.ONLINE : ''; }, brief: function (e) { return M.weg(e.a) === 'schreiben'; },
       schreiben: function (e) {
         var s = M.schreiben(e.a, e.privat, e.tag), l = e.a.personen || []; if (!s) return []; var p = l.filter(function (x) { return x.id === (e.a.rf || {}).wer; })[0] || l[0], h = l[0];
         return [{ absender: [txt(p.vor) + ' ' + txt(p.nach), txt(h.str) + ' ' + txt(h.nr), txt(h.plz) + ' ' + txt(h.ort)], empfaenger: s.an.split(', '), betreff: s.betreff, bezug: '', absaetze: s.absaetze, anlagen: [] }]; // Anrede und Gruß stehen schon in absaetze
@@ -65,7 +66,7 @@ var FragenVerzeichnis = (function () {
     }]
   ];
   // Verzeichnis-Eintrag zur Tabelle; null = unbekannter Antrag
-  function fuer(T) { var M = T.modul && T.modul(), z = M ? ALLE.filter(function (x) { var y = null; try { y = x[0](); } catch (_) { /* Teil nicht geladen */ } return y === M; })[0] : null; return T.weg || (z ? z[1](M, T) : M && M.fehlende ? weg(M) : null); }
+  function fuer(T) { if (T.weg) return T.weg; var M = T.modul && T.modul(), z = M ? ALLE.filter(function (x) { var y = null; try { y = x[0](); } catch (_) { /* Teil nicht geladen */ } return y === M; })[0] : null; return z ? z[1](M, T) : M && M.fehlende ? weg(M) : null; }
   return { fuer: fuer, weg: weg, akte: K };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenVerzeichnis;

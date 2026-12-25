@@ -15,7 +15,7 @@ var ProbeAntrag = (function () {
     if (p.folge === 'nein' && t(p.nummer)) dazu('folge', 'prStart', { grund: 'widerspruch' }); if (p.weg === 'mail') dazu('mailHinweis', 'prStart', { grund: 'hinweis', weiter: true });
     return aus;
   }
-  return { FASSUNGEN: [], fehlende: fehlende, bestaetige: function (a, tag) { (a.probe = a.probe || {}).stand = tag.slice(0, 7); }, formulare: function (a) { return [{ vordruck: 'P1' }].concat(a.personen.map(function (q, i) { return { vordruck: 'P2', person: i }; }).filter(function (f) { return a.personen[f.person].rolle === 'kind'; })); },
+  return { FASSUNGEN: [{ art: 'P1', name: 'Probeformular' }, { art: 'P2', name: 'Anlage Kind' }], fehlende: fehlende, bestaetige: function (a, tag) { (a.probe = a.probe || {}).stand = tag.slice(0, 7); }, formulare: function (a) { return [{ vordruck: 'P1' }].concat(a.personen.map(function (q, i) { return { vordruck: 'P2', person: i }; }).filter(function (f) { return a.personen[f.person].rolle === 'kind'; })); },
     eintraege: function (a, privat, tag, f) { return f.vordruck === 'P1' ? [{ k: 'grund', wert: o(a).grundtext }] : [{ k: 'name', wert: a.personen[f.person].vor }]; }, vonHand: function (a, privat, tag, f, erg) { return ['unterschrift', 'hinweis:kopie', 'nachweis:lohn'].concat(f.vordruck === 'P1' ? ['konto'] : ['kindnummer'], erg ? (erg.zuLang || []).map(function (k) { return 'zuLang:' + k; }) : []); },
     datenblatt: function (a) { return [{ gruppe: 'Antrag', name: 'Folgeantrag', wert: o(a).folge }, { gruppe: 'Antrag', name: 'Nummer', wert: '', fehlt: true }, { gruppe: 'Geld', name: 'Lohn', wert: o(a).lohn }]; } };
 })();
@@ -33,7 +33,7 @@ var FragenProbe = (function () {
       keine: { text: 'Bei keiner', ist: function (k) { return !!o(k).keineAerzte; }, setz: function (k, an) { o(k).keineAerzte = an; if (an) o(k).aerzte = []; } } }),
     beiMir: { art: 'jn', text: function (k) { return 'Wohnt ' + k.name + ' die ganze Woche bei dir?'; }, lies: function (k) { return k.p.prBeiMir; }, setz: function (k, v) { k.p.prBeiMir = v; } },
     mailHinweis: { text: 'E-Mails können Fremde mitlesen. Schreib keine Kontonummer hinein.' },
-    stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen deine Angaben noch?', zeigt: function (k) { return [['Lohn', (o(k).lohn || '') + ' Euro im Monat'], ['Stunden', o(k).stunden || '']]; }, aendern: ['lohn', 'stunden'], lies: function (k) { return o(k).stand; }, setz: function (k) { ProbeAntrag.bestaetige(k.a, k.tag); } }
+    stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen deine Angaben noch?', zeigt: function (k) { return o(k).lohn ? [['Lohn', o(k).lohn + ' Euro im Monat'], ['Stunden', o(k).stunden || '']] : []; }, aendern: ['lohn', 'stunden'], lies: function (k) { return o(k).stand; }, setz: function (k) { ProbeAntrag.bestaetige(k.a, k.tag); } }
   };
   return { antrag: 'probe', name: 'Probeantrag', kurz: 'Nur zum Testen.', modul: function () { return ProbeAntrag; }, laender: null, seiten: { prStart: { titel: 'Zum Antrag' }, prGeld: { titel: 'Arbeit und Geld', hilfe: 'Alle Beträge für einen Monat.' }, prAerzte: { titel: 'Ärztinnen und Ärzte' }, prKind: { titel: 'Zu diesem Kind' } }, fragen: fragen,
     hand: { 'hinweis:': 'Behalte eine Kopie für dich.', 'nachweis:': 'Die letzte Lohnabrechnung', kindnummer: 'Nummer des Kindes beim Amt' }, gruende: { widerspruch: 'Du hast „Nein“ gesagt, aber eine Nummer vom letzten Bescheid eingetragen. Was stimmt?' }, lauf: function () {} };

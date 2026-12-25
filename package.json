@@ -30,7 +30,7 @@
     "test:erweiterungen": "node test/erweiterungen/test-pflege.js && node test/erweiterungen/test-pflege-fragen.js && node test/erweiterungen/test-brief-lesen.js && node test/erweiterungen/test-brief-briefe.js && node test/erweiterungen/test-kostensenkung.js && node test/erweiterungen/test-bescheid.js && node test/erweiterungen/test-gsa.js && node test/erweiterungen/test-wohngeld.js && node test/erweiterungen/test-kiz.js && node test/erweiterungen/test-nebenkosten.js && node test/erweiterungen/test-muster-bescheide.js && node test/erweiterungen/test-lizenz.js && node test/erweiterungen/e2e-vorschau.js",
     "build:pwa": "node scripts/build-pwa.js",
     "test:pwa": "node scripts/build-pwa.js && node test/e2e-pwa.js",
-    "lint": "eslint \"src/*.js\" \"src/pwa/*.js\" \"erweiterungen/*.js\" \"scripts/*.js\" \"tools/*.js\" \"tools/freigabe/*.js\" \"test/*.js\" \"test/erweiterungen/*.js\" eslint.config.js"
+    "lint": "eslint \"src/*.js\" \"src/fragen/*.js\" \"src/pwa/*.js\" \"erweiterungen/*.js\" \"scripts/*.js\" \"tools/*.js\" \"tools/freigabe/*.js\" \"test/*.js\" \"test/erweiterungen/*.js\" eslint.config.js"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
