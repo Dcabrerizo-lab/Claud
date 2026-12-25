@@ -7259,7 +7259,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-belege.js#beleg-lohn"
+    "test/test-belege.js#beleg-einmal"
    ],
    "fassungen": [
     "start"
@@ -7297,8 +7297,8 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-belege.js#beleg-person",
-    "test/test-belege.js#beleg-miete"
+    "test/test-belege.js#beleg-fremd",
+    "test/test-belege.js#beleg-mietbetrag"
    ],
    "fassungen": [
     "start"
