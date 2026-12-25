@@ -67,13 +67,15 @@ var Antraege = (function () {
 
   // ---------- Daten ----------
   function leer() { return { v: 1, a: {} }; }
-  function eintragSauber(x, id) {
+  function eintragSauber(x, id, innen) {
     if (!x || typeof x !== 'object' || STATUS.indexOf(x.s) < 0) return null;
     var e = { s: x.s, ab: tagOderNull(x.ab), bescheid: tagOderNull(x.bescheid), wid: tagOderNull(x.wid) };
     if (x.hatWid === true) e.hatWid = true; // Stand war schon „Widerspruch“, auch ohne Datum ([r9-wsb])
     // Anträge zu dieser Leistung mit Stand, Ergebnis und Vergleichsangaben (src/antragsstand.js); merkGez und wieder: Stand bei „Erledigt“ (src/aenderung-app.js)
     var ae = typeof Aenderung !== 'undefined' ? Aenderung : null, as = typeof AntragsStand !== 'undefined' ? AntragsStand : null, l = as && ae ? as.sauber(x.antr, function (st) { return ae.sauber(st, id); }) : [];
     if (l.length) e.antr = l; var mg = ae && x.merkGez ? ae.sauber(x.merkGez, id) : null; if (mg) { e.merkGez = mg; if (x.wieder === true) e.wieder = true; }
+    // Ein Schritt zurück (src/antragsstand.js): der Eintrag vor dem letzten Wechsel, darin nie noch einer
+    var zv = as && ae && x.zurueck && gueltigerTag(x.zurueck.tag) && !innen ? eintragSauber(x.zurueck.e, id, true) : null; if (zv) { e.zurueck = { tag: x.zurueck.tag, e: zv }; if (l.length && /^(wid|ab)$/.test(x.zweifel)) e.zweifel = x.zweifel; }
     return e;
   }
   // Merker der Ansicht „Das ändert sich für dich“ (src/aenderung-app.js): f = „Bekommst du schon etwas?“ beantwortet, w = weggeklickte Änderungen (Prüfzahlen), q = Antworten auf Rückfragen

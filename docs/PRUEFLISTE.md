@@ -1526,6 +1526,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Widerspruch nie raten: bei mehreren Anträgen „Gegen welchen Bescheid ist der Widerspruch?“, der abgelehnte bleibt wählbar; berichtigte frühere Antworten ziehen den neuen Bescheid nicht an sich (Prüfung 64c1e7e0, G1) | ✓ | `stand-widerspruch` `aend-gegen` |
 | „Abgeschickt“ zurückgenommen: läuft nicht, Erinnerung ans Ende der Bewilligung wieder da (G2) | ✓ | `stand-zurueck` `aend-vor` |
 | Altes Datum nie für neuen Antrag oder Bescheid vorbelegt, Widerspruchsfrist hängt daran (G3) | ✓ | `stand-datum` `aend-datum` |
+| Ein Schritt vor und derselbe zurück ergibt den vorigen Zustand (alle Paare); sonst Nachfrage „Hast du wirklich Widerspruch eingelegt?“ / „… einen neuen Antrag abgeschickt?“ (Prüfung 4a3a2214, H1/H2) | ✓ | `stand-schritt` `aend-schritt` |
 | Ansicht: zwei offene Anträge → Frage; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste | ✓ | `aend-app` |
 | Prüfung 10774294: Nach einem Widerspruch wird neu gefragt, bis dahin wird die Meldepflicht nicht verschwiegen (E1); jede Ja/Nein-Antwort steht am Eintrag, ist rücknehmbar und änderbar (E2) | ✓ | `aend-widerspruch` `aend-korrigieren` |
 | „Erledigt“ merkt den gezeigten Stand zusätzlich; jede Bewegung danach, auch zurück, meldet sich; der Stand des Antrags bleibt (E3) | ✓ | `aend-hin-zurueck` |

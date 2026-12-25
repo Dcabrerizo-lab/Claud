@@ -7599,6 +7599,26 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-schritt",
+   "bereich": "Bedienung",
+   "pruefung": "„Stand ändern“: ein Schritt vor und derselbe Schritt zurück ergibt für alle Paare genau den vorigen Zustand, direkt oder nach „Nein“ auf „Hast du wirklich …?“; ein Widerspruch oder neuer Antrag verschwindet nie still; nach „Vorbereitet“ kein altes Datum",
+   "herkunft": "Opus-Prüfung 25.12.2026 (4a3a2214, H1/H2)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-schritt",
+    "test/test-aenderung-app-browser.js#aend-schritt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
