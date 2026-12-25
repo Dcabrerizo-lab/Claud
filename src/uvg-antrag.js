@@ -128,16 +128,20 @@ var UvgAntrag = (function () {
   var FEST = { u: ['status', 'eigen', 'elternteil', 'fuer', 'frueher', 'ehelich', 'frueherUV', 'fuvAmt', 'fuvBis'], m: ['stand', 'frueher', 'anrede', 'eltern'], e: ['lage', 'vor', 'nach', 'geb', 'staat', 'frueher', 'gebort'] };
   // u.fuer: für welchen anderen Elternteil die Antworten in VOM_ELTERNTEIL gelten. Gewechselt → sie werden neu gefragt
   var VOM_ELTERNTEIL = ['geheim', 'lebtSeitAnderer', 'betreut', 'std1', 'std2', 'std3', 'std4', 'std5', 'std6', 'std7', 'ferien', 'kgAn', 'verstorben', 'waise', 'waiseAntrag', 'schaden', 'ehelich', 'vaterschaft', 'vaterAntrag', 'vaterGericht', 'vaterVor', 'vaterNach', 'titel', 'titelAntrag', 'vergleich', 'vergleichArt', 'titelOrt', 'tpVor', 'tpNach', 'tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand', 'gezahlt', 'zahlungen', 'voraus', 'vorausAm', 'vorausHoehe', 'vorausVon', 'vorausBis', 'bemueht', 'bemuehtWas'];
+  // Beim Wechsel wird nichts gelöscht: Die Antworten zu jedem Elternteil liegen geparkt in u.alt[id] und kommen beim Zurückwechseln wieder.
+  // geheim: Ein „ja“ bleibt in jedem Fall stehen, bis die Person es selbst ändert; nur ein „nein“ gilt für den neuen Elternteil nicht
   function gewechselt(u) { return !!u.fuer && u.fuer !== u.elternteil; }
-  // elternteil direkt geändert (nicht über elternteilWaehlen): alte Antworten einmal löschen und den neuen Elternteil merken; danach zählen neue Antworten.
-  // Ändert die Akte. Läuft in fehlende() und bestaetige(), also bevor neu gefragt wird
-  function abgleichen(a) { mit(a, 'beantragen').forEach(function (x) { var u = x.p.uvg; if (gewechselt(u) && u.elternteil) { VOM_ELTERNTEIL.forEach(function (k) { delete u[k]; }); u.fuer = u.elternteil; } }); }
-  function bestaetige(a, tag) { abgleichen(a); (a.uvg = a.uvg || {}).stand = tag; mit(a, 'beantragen').forEach(function (x) { var u = x.p.uvg; if (!u.fuer && u.elternteil) u.fuer = u.elternteil; }); }
-  // Für die Oberfläche: anderen Elternteil zuordnen; bei einem Wechsel alte Antworten löschen
-  function elternteilWaehlen(a, person, id) { var p = a.personen[person], u = p.uvg = p.uvg || {}; var alt = u.fuer || u.elternteil; if (alt && alt !== id) VOM_ELTERNTEIL.forEach(function (k) { delete u[k]; }); u.elternteil = id; u.fuer = id; }
+  function umstellen(u, von, nach) {
+    var park = {}, da = (u.alt || {})[nach] || {}, ja = u.geheim === 'ja'; u.alt = Object.assign({}, u.alt);
+    VOM_ELTERNTEIL.forEach(function (k) { if (u[k] !== undefined) park[k] = u[k]; delete u[k]; if (da[k] !== undefined) u[k] = da[k]; }); if (ja) u.geheim = 'ja';
+    u.alt[von] = park; delete u.alt[nach]; u.fuer = nach; return u;
+  }
+  // Für die Oberfläche: Nur diese beiden Funktionen ändern die Akte. Den Elternteil immer über elternteilWaehlen setzen; wurde er direkt geändert, holt bestaetige() das nach
+  function bestaetige(a, tag) { (a.uvg = a.uvg || {}).stand = tag; mit(a, 'beantragen').forEach(function (x) { var u = x.p.uvg; if (!u.elternteil) return; if (gewechselt(u)) umstellen(u, u.fuer, u.elternteil); else u.fuer = u.elternteil; }); }
+  function elternteilWaehlen(a, person, id) { var p = a.personen[person], u = p.uvg = p.uvg || {}, von = u.fuer || u.elternteil; if (von && von !== id) umstellen(u, von, id); u.elternteil = id; u.fuer = id; }
   // tag mitgegeben: veraltete Angaben fallen weg. Ohne tag: alle Antworten (zum Fragen)
   function kontext(a, i, tag) {
-    var p = a.personen[i], u = Object.assign({}, p.uvg), mm = a.uvg || {}; if (gewechselt(u)) VOM_ELTERNTEIL.forEach(function (k) { delete u[k]; });
+    var p = a.personen[i], u = Object.assign({}, p.uvg), mm = a.uvg || {}; if (gewechselt(u)) umstellen(u, u.fuer, u.elternteil); // nur in der Kopie
     var et = (mm.eltern || {})[u.elternteil] || {}; if (et.lage === 'bekannt' && et.tot === 'ja' && !u.verstorben) u.verstorben = 'ja'; if (!txt(u.bg) && txt(a.bgNr) && hat('u', 'sozial', 'sgb2')({ u: u })) u.bg = a.bgNr; if (u.verstorben === 'nein') u.schaden = 'nein';
     var c = { a: a, p: p, i: i, u: u, m: mm, e: (mm.eltern || {})[u.elternteil] || {}, ich: a.personen[0] || {} };
     if (tag !== undefined && !B.frisch(mm.stand, tag)) { c.alt = true; ['u', 'm', 'e'].forEach(function (o) { c[o] = B.nur(c[o], FEST[o]); }); }
@@ -206,7 +210,6 @@ var UvgAntrag = (function () {
   // Enkel und andere fremde Kinder (eigen 'nein') sind keine gemeinsamen Kinder
   function geschwisterOffen(a, i) { return kinder(a).some(function (x) { var v = x.p.uvg || {}; return x.i !== i && v.eigen !== 'nein' && !elternteilOk(a, v.elternteil); }); }
   function fehlende(a, tag) {
-    abgleichen(a);
     var K = A(), ich = (a.personen || [])[0] || {}, aus = [], da = {}, dazu = function (x) { var k = JSON.stringify(x); if (!da[k]) { da[k] = 1; aus.push(x); } };
     stamm(ich, 0, tag, geheim(a) ? 'geheim' : true).forEach(dazu); if (K.FAM.indexOf(ich.familienstand) < 0) dazu({ id: 'familienstand', seite: 'familie', person: 0 });
     if (!kinder(a).length) dazu({ id: 'kind', seite: 'haushalt' });
@@ -329,6 +332,6 @@ var UvgAntrag = (function () {
     { id: 'UVG-BW-2026-01', art: 'UVG', name: 'Antrag auf Leistungen nach dem UVG (EfA-Version), Baden-Württemberg', stand: 'Januar 2026', pruef: [[351, '5788e3585de7c']], vorbelegt: ['PDFOBJ92', 'PDFOBJ93'], felder: UF.felder(NR, NUR_2026, 'BW') },
     { id: 'UVG-BY-2026-01', art: 'UVG', name: 'Antrag auf Leistungen nach dem UVG (EfA-Version), Rosenheim', stand: 'Januar 2026', pruef: [[332, '43852d1ba45a4']], felder: UF.felder(NR, NUR_2026, 'BY') }
   ];
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, NR: NR, STATUS: STATUS, FEST: FEST, ORT: ORT, geheim: geheim, HINWEISE: HINWEISE, elternteilWaehlen: elternteilWaehlen, bestaetige: bestaetige, kinder: kinder, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, NR: NR, STATUS: STATUS, FEST: FEST, VOM_ELTERNTEIL: VOM_ELTERNTEIL, ORT: ORT, geheim: geheim, HINWEISE: HINWEISE, elternteilWaehlen: elternteilWaehlen, bestaetige: bestaetige, kinder: kinder, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = UvgAntrag;
