@@ -1795,6 +1795,7 @@
     if (neinOpen) { var nb = document.querySelector('#cards .neinbox'); if (nb) nb.open = true; }
     if (spezOpen) { var sb = document.querySelector('#cards .spezbox'); if (sb) sb.open = true; }
     zsKarten(out); // Gesprächsansicht (zweisprachig, Profi-Lizenz): deutsche Fassung der Karten daneben (src/klient.js, Gespraech)
+    if (window.RechenwegKarten) RechenwegKarten.setzen($('cards')); // Rechenweg und „Was wäre, wenn?“: nur Beratungsmodus mit Lizenz (src/rechenweg-lader.js)
     $('overview').hidden = true; $('overview').innerHTML = ''; // keine Häkchen-Leiste mehr: die Karten selbst sind die Übersicht
     // Hinweise verteilen: zu einer Leistung gehörende in deren Karte, für alle Anträge geltende in „Gut zu wissen“, der Rest bleibt in „Beachten“
     var ww = out.wege, rest = out.zusammen.filter(function (z) { return !(ww && z[0] === (ww.rente ? 'z.gsaWg' : 'z.ggVsWg')) && !HINWEIS_KARTE[z[0]] && HINWEIS_ALLE.indexOf(z[0]) < 0; });
@@ -6464,6 +6465,9 @@
         return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
       },
       ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken, vorab: vorabBrief, laeuft: vorabLaeuft,
+      // Absender aller Schreiben aus dem Antrag (Regeln: src/akte.js absenderAbgleich; Fund der Prozesskette [kette-antraege], 25.12.2026)
+      absender: function () { return { name: absenderWert('name'), strasse: absenderWert('strasse'), ort: absenderWert('ort'), geb: absenderWert('geb') }; },
+      absenderSetzen: function (o) { ['name', 'strasse', 'ort', 'geb'].forEach(function (f) { if (Object.prototype.hasOwnProperty.call(o, f) && absenderWert(f) !== o[f]) absenderSetzen(f, o[f]); }); if ($('mappe').hidden && pickedIds().length) buildMappe(); }, // die Mappe steht unsichtbar unter dem Antrag und erscheint beim Schließen wieder
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
@@ -6765,6 +6769,17 @@
         if (!faelleAn()) return; herkunft = {};
         if (z === 'start') zeigeAnsicht('start', true); else if (z === 'klient') $('rsAnBand').click(); else if (z === 'ergebnis') oeffneVon('leistungen', true); else if (z === 'pflege') puOeffnen('wahl');
         else if (z === 'briefe') { if (briefArt) briefOeffnen(null); oeffneVon('briefe', true); } else if (z === 'fristen' || z === 'antragsliste') { zeigeAnsicht('ordner', false); usZeigen('ordner', z === 'fristen' ? 'fristen' : 'antraege', true); } else bwZuOrdner(z === 'ordner');
+      }
+    });
+  }
+  // ----- „So haben wir gerechnet“ und „Was wäre, wenn?“ (src/rechenweg-lader.js, src/rechenweg-app.js, 25.12.2026) -----
+  // Nur lesen: Die Angaben gehen als Kopie hinein, übernommen wird nichts. ausbildungNein: Frage „Ist jemand in Ausbildung oder Studium?“ Schritt für Schritt mit „Nein“ beantwortet
+  if (window.RechenwegKarten) {
+    RechenwegKarten.init({
+      an: faelleAn, name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
+      ergebnis: function () {
+        if (!started || !lastOut) return null;
+        return { out: lastOut, angaben: Object.assign(JSON.parse(JSON.stringify(state)), { ausbildungNein: !state.ausbildung && !!window.Schritte && Schritte.weg() === 'schritt' && Schritte.stand().ja.indexOf('ausbildung') >= 0 }) };
       }
     });
   }
