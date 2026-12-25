@@ -78,6 +78,17 @@ Offen: (1) Ob nach zwölf Monaten Grundsicherung im Alter rechtlich ein neuer An
 (2) Die amtlichen Nummern der KiZ-Zusatzanlagen (Vermögen, Unterhalt, Verdienstbescheinigung) vor einer Wiederaufnahme auf der Formularseite der Familienkasse prüfen.
 (3) Wohngeld anderer Länder weiterhin ungeprüft (nur allgemeiner Hinweis).
 
-## PDF direkt ausfüllen
+## PDF direkt ausfüllen und Haushaltsakte
 
-Nicht übernommen (Entscheidung David 13.12.2026). Code und Prüfvermerk stehen im Zweig `claude/naechstes-update`.
+Stand 25.12.2026. David (25.12.2026): Die Automatisierung kommt vor den Pilot. Baustein ist übernommen, **die Oberfläche fehlt noch**, deshalb in keinem Paket.
+
+| Teil | Inhalt |
+|---|---|
+| `src/akte.js` | Haushaltsakte: Fragen, die genau das meinen, was im Vordruck steht; `fehlende()` (nur was fehlt und gilt), `formulare()` (welche Anlagen), `eintraege()` (Werte je Formular), `vonHand()` |
+| `src/pdf-ausfuellen.js` | Fassung erkennen, Kontrollansicht, neue Datei. Je Fassung drei Listen: `sicher` (Stammdaten), `akte` und `kreuze` (nur mit eigener Antwort aus der Haushaltsakte) |
+| Aus dem Check | weiterhin nur Stammdaten, nie Beträge: Heizkosten, Personenzahl und Auto-Wert meinen dort etwas anderes (Prüfvermerk 03.12.2026 im Zweig `claude/naechstes-update`) |
+| Falle | Hauptantrag Nr. 62 bis 66 meint den Arbeitgeber, der noch Lohn schuldet. Der jetzige gehört nur in die Anlage EK Nr. 9 bis 13 (Test `[akte]`) |
+| Nie | Konto/IBAN, Steuer-ID, Rentenversicherungsnummer, Unterschrift, Datum der Unterschrift. Ja/Nein-Knöpfe, bis ihre Werte am amtlichen PDF geprüft sind |
+| Offen | Oberfläche, Anlagen KI und WEP (Feldnamen), Browser-Fassung (pdf-lib), Haftung (Anwalt), Vordrucke mitliefern oder selbst laden (Anwalt) |
+| Neue Fassung der BA | PDF laden, `node tools/pdf-fingerabdruck.js datei.pdf --liste`, Feldhilfen lesen, `FASSUNGEN` und `test/daten/pdf-feldnamen-ba.json` ergänzen |
+
