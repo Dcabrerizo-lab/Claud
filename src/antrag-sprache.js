@@ -46,7 +46,7 @@ var AntragSprache = (function () {
     }
     return null;
   }
-  function setzeEin(f, m, t, eigen, tiefe) { return m.ziel.replace(/\{(\w+)\}/g, function (x, n) { var j = m.namen.indexOf(n); if (j < 0) return x; var w = t[j + 1], frei = loesen(w); if (eigen && eigen[frei]) return frei; var u = finde(f, w, eigen, tiefe + 1); if (u === null) halb++; return u || frei; }); }
+  function setzeEin(f, m, t, eigen, tiefe) { return m.ziel.replace(/\{(\w+)\}/g, function (x, n) { var j = m.namen.indexOf(n); if (j < 0) return x; var w = t[j + 1], frei = loesen(w); if (eigen && eigen[frei]) return frei; var rand = /^( ?)(.*?)( ?)$/.exec(w), u = finde(f, rand[2], eigen, tiefe + 1); if (u === null) { halb++; return frei; } return rand[1] + u + rand[3]; }); }
   function ganz(f, s, eigen, tiefe) { if (eigen && eigen[loesen(s)]) return true; var vor = halb, u; halb = 0; u = finde(f, s, eigen, tiefe); var ok = u !== null && !halb; halb = vor; return ok; }
   var halb = 0; // zählt Ergebnisse, in denen ein Teil deutsch geblieben ist; eine Aufzählung gilt nur, wenn jeder Teil ganz bekannt ist
   function aufzaehlung(f, s, eigen, tiefe) {
@@ -57,7 +57,7 @@ var AntragSprache = (function () {
   }
   // Mehrere Sätze hintereinander, „Frage: Antwort“ oder eine Aufzählung: Teil für Teil. Aufzählungen nur, wenn jeder Teil bekannt ist
   function teilen(f, s, eigen, tiefe) {
-    var ab = s.indexOf(': '); if (ab > 0 && f.genau[loesen(s.slice(ab + 2))]) { var kopf = finde(f, s.slice(0, ab), eigen, tiefe + 1); if (kopf === null && !(eigen && eigen[loesen(s.slice(0, ab))])) halb++; return (kopf || s.slice(0, ab)) + ': ' + f.genau[loesen(s.slice(ab + 2))]; } // „Formular: ganzer bekannter Text“, auch mit mehreren Sätzen
+    for (var ab = s.indexOf(': '); ab > 0; ab = s.indexOf(': ', ab + 1)) if (f.genau[loesen(s.slice(ab + 2))]) { var kopf = finde(f, s.slice(0, ab), eigen, tiefe + 1); if (kopf === null && !(eigen && eigen[loesen(s.slice(0, ab))])) halb++; return (kopf || s.slice(0, ab)) + ': ' + f.genau[loesen(s.slice(ab + 2))]; } // „Formular: ganzer bekannter Text“, auch mit mehreren Sätzen
     if (tiefe < 4 && s.indexOf(', ') > 0) { var auf = aufzaehlung(f, s, eigen, tiefe); if (auf !== null) return auf; }
     var saetze = s.split(/([.!?…]“?) (?=[A-ZÄÖÜ„])/), l = []; for (var i = 0; i < saetze.length; i += 2) l.push(saetze[i] + (saetze[i + 1] || ''));
     if (l.length > 1) { // längste bekannte Satzfolgen zuerst
