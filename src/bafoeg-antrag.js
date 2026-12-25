@@ -114,9 +114,13 @@ var BafoegAntrag = (function () {
     return c;
   }
   // Vermutlich elternunabhängig: keine Erklärung der Eltern verlangen, bis das Amt entschieden hat
-  function frei(c) { return c.bafoeg && UNABH.indexOf(c.b.unabhaengig) > 0; }
+  function frei(c) { return c.bafoeg && UNABH.indexOf(c.b.unabhaengig) > 0 && !unabhStreit(c); }
+  // Grund passt nicht zum Alter bei Beginn des Zeitraums: 30 vollendet; 5 Jahre Arbeit nach dem 18. Geburtstag → frühestens mit 23
+  function unabhStreit(c) { var n = c.bwz ? A().alter(c.q.geb, c.bwz.von.iso + '-31') : null, ab0 = { ueber30: 30, erwerb5: 23 }[c.b.unabhaengig]; return !!ab0 && n !== null && n < ab0; }
+  // Nicht erreichbar kann nur ein Elternteil außerhalb des Haushalts sein
+  function unerreichbar(o) { return o.lage === 'aussen' && o.ausfuellen === 'unerreichbar'; }
   function gefragt(c) { return WO.filter(function (w) { return lebt(c[w]) && !(w !== 'ehe' && frei(c)); }); }
-  function erklaerungen(c) { return gefragt(c).filter(function (w) { return w === 'ehe' || c[w].ausfuellen !== 'unerreichbar'; }); }
+  function erklaerungen(c) { return gefragt(c).filter(function (w) { return w === 'ehe' || !unerreichbar(c[w]); }); }
   function einArten(c) { return c.bafoeg ? EIN : EINBA; }
   // Einkommen des maßgeblichen Jahres; je Jahr gespeichert, damit Geschwister mit verschiedenen Zeiträumen sich nicht überschreiben
   function einkJahr(c, x) { return (c.bwz && x.eink && typeof x.eink[c.bwz.jahr] === 'object' && x.eink[c.bwz.jahr]) || {}; }
@@ -155,6 +159,7 @@ var BafoegAntrag = (function () {
     ['einEhe', 'bafEinnahmen', 'oderNein', function (c) { return !c.bafoeg && c.mitGeld && !!c.ehe; }], ['einKinder', 'bafEinnahmen', 'oderNein', function (c) { return !c.bafoeg && c.mitGeld && c.b.kinder === 'ja'; }],
     ['riester', 'bafEinnahmen', 'oderNein', function (c) { return c.mitGeld; }], ['sorge', 'bafSorge', 'jn', function (c) { return c.bafoeg && c.b.schulart === 'schule'; }]
   ];
+  var PFLICHT = ['schonBeantragt', 'antragAm', 'bwzVon', 'bwzBis']; // „weiß ich nicht“ gilt hier nicht: Daran hängen Einkommensjahr, Einnahmen und Vermögen
   var ADR = [['str', 'text'], ['nr', 'text'], ['plz', 'plz'], ['ort', 'text']];
 
   function fehlende(a, tag) {
@@ -175,7 +180,8 @@ var BafoegAntrag = (function () {
     ['nach', 'vor', 'geb', 'staat', 'geburtsort'].forEach(function (f) { if (!lies(q, f, f === 'geb' ? 'vor' : 'text', tag)) dazu(f, 'person', { stamm: c.i }); });
     if (!FAM[q.familienstand]) dazu('familienstand', 'familie', { stamm: c.i });
     if (!c.gilt) dazu('stand', 'bafStart', null, b.stand ? 'veraltet' : '');
-    FRAGEN.forEach(function (f) { if (!f[3] || f[3](c)) pr(b, f[0], f[2], f[1]); });
+    FRAGEN.forEach(function (f) { if (f[3] && !f[3](c)) return; if (PFLICHT.indexOf(f[0]) < 0) pr(b, f[0], f[2], f[1]); else if (!lies(b, f[0], f[2], tag)) dazu(f[0], f[1]); });
+    if (c.bafoeg && c.alter >= 18 && unabhStreit(c)) dazu('unabhaengig', 'bafEltern', null, 'widerspruch');
     if (c.i === 0 || b.wohnsitz === 'hier') akteAdresse(); else if (b.wohnsitz === 'anders') adresse(b, 'bafWohnen');
     if (b.ausbAnschrift === 'anders') adresse(b.aus || {}, 'bafWohnen', { bei: 'aus' });
     if (b.bescheid === 'ausbildung' && /^(gleich|offen)$/.test(b.ausbAnschrift)) dazu('bescheid', 'bafKontakt', null, 'widerspruch');
@@ -220,7 +226,7 @@ var BafoegAntrag = (function () {
     ['e1', 'e2'].forEach(function (wo) {
       var o = c[wo], m = { bei: wo }; if (['akte', 'aussen', 'verstorben', 'unbekannt', 'keine'].indexOf(o.lage) < 0) { dazu('lage', 'bafEltern', m); return; }
       if (o.lage === 'unbekannt' || o.lage === 'keine') return;
-      if (o.lage === 'akte') { var p = nachId(c.a, o.wer); if (!p) { dazu('wer', 'bafEltern', m); return; } if (keinElternteil(c, p, wo)) dazu('wer', 'bafEltern', m, 'widerspruch'); }
+      if (o.lage === 'akte') { var p = nachId(c.a, o.wer); if (!p) { dazu('wer', 'bafEltern', m); return; } if (keinElternteil(c, p, wo)) dazu('wer', 'bafEltern', Object.assign({ ausweg: 'aussen' }, m), 'widerspruch'); }
       stamm(o, ['nach', 'vor', 'geb', 'staat'], 'bafEltern', m);
       if (o.lage === 'verstorben') pr(o, 'gestorben', 'vor', 'bafEltern', m); else anschriftFehlt(o, m);
     });
@@ -229,7 +235,7 @@ var BafoegAntrag = (function () {
     if (c.ehe) { if (!lebt(c.ehe)) dazu('lage', 'bafEltern', { bei: 'ehe' }); else { stamm(c.ehe, ['nach', 'vor', 'geb', 'staat'], 'bafEltern', { bei: 'ehe' }); anschriftFehlt(c.ehe, { bei: 'ehe' }); } }
     if (c.mitGeld) gefragt(c).forEach(function (wo) {
       var o = c[wo], x = person(c, o), m = { bei: wo }, s = 'bafErklaerung', f = function (id, art, seite) { pr(o, id, art, seite || s, m); };
-      f('ausfuellen', wo === 'ehe' ? ['hier', 'selbst', 'verweigert'] : ['hier', 'selbst', 'verweigert', 'unerreichbar']); if (o.ausfuellen !== 'hier') return;
+      f('ausfuellen', wo === 'ehe' || o.lage === 'akte' ? ['hier', 'selbst', 'verweigert'] : ['hier', 'selbst', 'verweigert', 'unerreichbar']); if (o.ausfuellen !== 'hier') return;
       if (!FAM[x.familienstand]) { if (x.p) dazu('familienstand', 'familie', { stamm: x.i }); else dazu('familienstand', s, m); } else if (wo === 'ehe' && FAM[x.familienstand] !== '2') dazu('familienstand', s, m, 'widerspruch');
       if (c.bafoeg) {
         var be = berufe(o); if (!be.l.length) dazu('beruf', s, m, be.streit ? 'widerspruch' : ''); else if (be.l[0] === 'nicht') f('nichtSeit', 'vor');
@@ -261,6 +267,7 @@ var BafoegAntrag = (function () {
   }
   function artVon(g) { return g === 'betrag' ? 'betrag' : g === 'beginn' ? 'datum' : 'text'; }
   function berufe(o) { var l = (Array.isArray(o.beruf) ? o.beruf : []).filter(function (y) { return BERUF.indexOf(y) >= 0; }); return l.length > 1 && l.indexOf('nicht') >= 0 ? { l: [], streit: true } : { l: l }; }
+  // TEXT zum Widerspruch 'wer' (ausweg: 'aussen'): „Diese Person kann nach deinen Angaben kein Elternteil sein. Prüfe die Auswahl und das Geburtsdatum. Stimmt beides, trage den Elternteil als Person außerhalb der Akte ein.“
   // Dieselbe Person zweimal, die antragstellende Person selbst, ihr Ehegatte, oder jemand, zu dem das Kind schon als Stief-, Pflege- oder Enkelkind angegeben ist
   function keinElternteil(c, p, wo) {
     var q = c.q, r = p === (c.a.personen || [])[0] ? 'zuMir' : p.rolle === 'partner' ? 'zuPartner' : '', z = r && q.rolle === 'kind' ? (q.kg || {})[r] || (q.kiz || {})[r] : '', an = c[wo === 'e1' ? 'e2' : 'e1'];
@@ -294,6 +301,7 @@ var BafoegAntrag = (function () {
   function akteWohnung(c) { return ohneWohnung(c.a) ? {} : (c.a.personen || [])[0] || {}; }
   function wohnsitz(c) { return c.i === 0 || c.b.wohnsitz === 'hier' ? akteWohnung(c) : c.b.wohnsitz === 'anders' ? c.b : {}; }
   function betrag(v) { return cent(v) ? A().betrag(v) : ''; } // 0 ist kein Betrag
+  function keins(v) { return !!lies({ v: v }, 'v', 'oderNein') && !cent(v); } // „nein“ oder 0
   function konto(c) { // { iban, inhaber (nur, wenn nicht die antragstellende Person) }
     var ich = (c.a.personen || [])[0] || {}, i = A().iban(c.pr.iban); if (!i || (c.i > 0 && c.b.konto !== 'akte')) return null;
     var wer = txt(c.pr.inhaber) || volle(ich); (c.a.personen || []).forEach(function (p) { if (volle(p) && wer && !W().fremdesKonto({ inhaber: wer }, p)) wer = volle(p); }); return wer ? { iban: i, inhaber: W().fremdesKonto({ inhaber: wer }, c.q) ? wer : '' } : null;
@@ -444,7 +452,7 @@ var BafoegAntrag = (function () {
     var unb = function (o, v) { (Array.isArray((o || {}).weiss) ? o.weiss : []).forEach(function (k) { dazu('unbekannt:' + v + k); }); };
     var eltern = function () { ['e1', 'e2'].forEach(function (wo) { var o = c[wo]; if (o.lage === 'unbekannt' || o.lage === 'keine') dazu('elternteil:' + o.lage + ':' + wo); if (o.anschriftLage === 'unbekannt') dazu('unbekannt:' + wo + '.anschrift'); unb(o, wo + '.'); }); };
     var ohne = function () { if (ohneWohnung(a)) dazu('ohneWohnung'); }, wer = function (y) { return c.mitGeld && gefragt(c).some(function (wo) { return c[wo].ausfuellen === y; }); };
-    var weg = function () { if (c.mitGeld) ['e1', 'e2'].forEach(function (wo) { if (gefragt(c).indexOf(wo) >= 0 && c[wo].ausfuellen === 'unerreichbar') dazu('pruefen:nichtErreichbar:' + wo); }); }, monate = c.bwz ? (+c.bwz.bis.iso.slice(0, 4) - +c.bwz.von.iso.slice(0, 4)) * 12 + +c.bwz.bis.iso.slice(5) - +c.bwz.von.iso.slice(5) + 1 : 0;
+    var weg = function () { if (c.mitGeld) ['e1', 'e2'].forEach(function (wo) { if (gefragt(c).indexOf(wo) >= 0 && unerreichbar(c[wo])) dazu('pruefen:nichtErreichbar:' + wo); }); }, monate = c.bwz ? (+c.bwz.bis.iso.slice(0, 4) - +c.bwz.von.iso.slice(0, 4)) * 12 + +c.bwz.bis.iso.slice(5) - +c.bwz.von.iso.slice(5) + 1 : 0;
     if (f.vordruck === 'BAF1') {
       dazu('foerderungsnummer'); dazu('adresszusatz'); if (!hat('gebname')) dazu('geburtsname'); if (!hat('g')) dazu('geschlecht'); if (b.frueher === 'ja') dazu('familienstandSeit'); if (!hat('mail')) dazu('email'); if (!hat('tel')) dazu('telefon'); ohne();
       dazu(konto(c) ? 'bank' : 'konto'); if (b.pvSelbst === 'ja' && !hat('steuer')) dazu('steuerId'); unb(b, ''); unb(b.aus, 'aus.'); unb(b.sorgeP, 'sorge.'); eltern(); ['e1', 'e2'].forEach(function (wo) { if ((hat(wo + '_nach') || hat(wo + '_vor')) && !hat(wo + '_g')) dazu('geschlecht:' + wo); });
@@ -486,12 +494,12 @@ var BafoegAntrag = (function () {
     g = 'Schule und Beruf bisher'; werdegangDa(c).forEach(function (y) { z(monat(y.von).zeig + ' bis ' + (y.laufend === 'ja' ? 'heute' : monat(y.bis).zeig), zwischen(y) ? 'Zwischenzeit' : [y.name, y.art, y.abschluss].map(txt).filter(Boolean).join(' – ')); });
     g = 'Wohnen während der Ausbildung'; jn('Im Haushalt der Eltern oder eines Elternteils', b.beiEltern); if (b.beiEltern === 'nein') { z('Ich wohne bei/in', b.wohntBei); z('Seit', K.datum(b.wohntSeit)); jn('Weg von den Eltern zur Ausbildung hin und zurück über 2 Stunden', b.ueber2h); jn('Wohnheim oder Internat mit voller Verpflegung', b.wohnheim); if (wegGrund(c)) z('Warum nicht bei den Eltern', b.wegGrund); } z('Anschrift während der Ausbildung', b.ausbAnschrift === 'gleich' ? adr(wohnsitz(c)) : b.ausbAnschrift === 'anders' ? adr(b.aus || {}) : '');
     g = 'Fahrkosten'; jn('Wertmarke für kostenlosen Nahverkehr', b.wertmarke); if (mitFahrt(c)) { jn('BahnCard', b.bahncard); if (b.bahncard === 'ja') { euro('BahnCard Preis', b.bahncardPreis); z('BahnCard gültig bis', ab(b.bahncardBis, tag)); } } if (b.fahrten === 'nein') z('Fahrkosten', 'keine'); (reihe(b.fahrten) || []).forEach(function (y) { if (['zweck', 'womit', 'von', 'nach'].every(function (k) { return txt(y[k]); }) && (K.betrag(y.kosten) || txt(y.km))) z(txt(y.zweck), txt(y.womit) + ', ' + txt(y.von) + ' – ' + txt(y.nach) + (txt(y.tage) ? ', ' + txt(y.tage) + ' Tage je Woche' : '') + (K.betrag(y.kosten) ? ', ' + K.betrag(y.kosten) + ' €' : '') + (txt(y.km) ? ', ' + txt(y.km).replace(/\s*km$/i, '') + ' km' : '')); });
-    g = 'Eigenes Einkommen'; if (c.bwz) z('Bewilligungszeitraum', c.bwz.von.zeig + ' bis ' + c.bwz.bis.zeig); if (c.mitGeld && !c.einAlt && !einStreit(c)) { if (b.einnahmen === 'nein') z('Einkommen im Bewilligungszeitraum', 'keins'); if (b.einnahmen === 'ja') { Object.keys(EINBA).forEach(function (k) { euro(EINBA[k] + ' (gesamt)', (b.ein || {})[k]); }); if (cent((b.ein || {}).arbeit)) jn('Darin vermögenswirksame Leistungen des Arbeitgebers', b.vl); } } if (c.mitGeld) { if (b.riester === 'nein') z('Riester-Beiträge', 'keine'); else euro('Riester-Beiträge (Jahr)', b.riester); if (c.ehe) { if (b.einEhe === 'nein') z('Einnahmen für den Unterhalt meines Ehe-/Lebenspartners', 'keine'); else euro('Einnahmen für den Unterhalt meines Ehe-/Lebenspartners', b.einEhe); } if (b.kinder === 'ja') { if (b.einKinder === 'nein') z('Einnahmen für den Unterhalt meiner Kinder', 'keine'); else euro('Einnahmen für den Unterhalt meiner Kinder', b.einKinder); } }
+    g = 'Eigenes Einkommen'; if (c.bwz) z('Bewilligungszeitraum', c.bwz.von.zeig + ' bis ' + c.bwz.bis.zeig); if (c.mitGeld && !c.einAlt && !einStreit(c)) { if (b.einnahmen === 'nein') z('Einkommen im Bewilligungszeitraum', 'keins'); if (b.einnahmen === 'ja') { Object.keys(EINBA).forEach(function (k) { euro(EINBA[k] + ' (gesamt)', (b.ein || {})[k]); }); if (cent((b.ein || {}).arbeit)) jn('Darin vermögenswirksame Leistungen des Arbeitgebers', b.vl); } } if (c.mitGeld) { if (keins(b.riester)) z('Riester-Beiträge', 'keine'); else euro('Riester-Beiträge (Jahr)', b.riester); if (c.ehe) { if (keins(b.einEhe)) z('Einnahmen für den Unterhalt meines Ehe-/Lebenspartners', 'keine'); else euro('Einnahmen für den Unterhalt meines Ehe-/Lebenspartners', b.einEhe); } if (b.kinder === 'ja') { if (keins(b.einKinder)) z('Einnahmen für den Unterhalt meiner Kinder', 'keine'); else euro('Einnahmen für den Unterhalt meiner Kinder', b.einKinder); } }
     g = 'Eigene Kinder'; jn('Eigene Kinder', b.kinder); if (b.kinder === 'ja') zeilenP(c, b.kinderListe).forEach(function (o, i) { var p = person(c, o).da; z('Kind ' + (i + 1), (teilname(p) || 'Name unbekannt') + ', geboren ' + (gebe(p) || 'unbekannt') + (o.wohnt === 'ja' ? ', wohnt bei mir' : o.wohnt === 'nein' ? ', wohnt nicht bei mir' : '')); });
     g = 'Eltern'; if (lebt(c.e1) && lebt(c.e2)) z('Eltern miteinander verheiratet oder verpartnert', { ja: 'ja', getrennt: 'ja, aber dauernd getrennt lebend', nein: 'nein' }[elternEhe(c).wert]);
     WO.forEach(function (wo) {
       var o = c[wo]; if (!o || !(lebt(o) || o.lage === 'verstorben')) return; var p = person(c, o), s = p.da; if (!namenDa(o, p) || (wo !== 'ehe' && o.lage === 'akte' && (!p.p || keinElternteil(c, p.p, wo)))) return; g = { e1: '1. Elternteil', e2: '2. Elternteil', ehe: 'Ehe- oder Lebenspartner' }[wo]; z('Name, Vorname', teilname(s)); z('Geburtsdatum', gebe(s)); z('Staatsangehörigkeit', s.staat); if (o.lage === 'verstorben') { z('Verstorben am', lies(o, 'gestorben', 'vor', tag)); return; }
-      z(o.lage === 'aussen' && o.anschriftLage === 'zuletzt' ? 'Letzte bekannte Anschrift' : 'Anschrift', o.lage === 'akte' ? adr(akteWohnung(c)) : /^(aktuell|zuletzt)$/.test(o.anschriftLage) ? adr(o) : ''); if (c.mitGeld && wo !== 'ehe' && o.ausfuellen === 'unerreichbar') z('Erreichbar', 'nein'); if (!c.mitGeld || o.ausfuellen !== 'hier') return; if (FAM[p.familienstand]) z('Familienstand', FAMTEXT[p.familienstand] || p.familienstand);
+      z(o.lage === 'aussen' && o.anschriftLage === 'zuletzt' ? 'Letzte bekannte Anschrift' : 'Anschrift', o.lage === 'akte' ? adr(akteWohnung(c)) : /^(aktuell|zuletzt)$/.test(o.anschriftLage) ? adr(o) : ''); if (c.mitGeld && wo !== 'ehe' && unerreichbar(o)) z('Erreichbar', 'nein'); if (!c.mitGeld || o.ausfuellen !== 'hier') return; if (FAM[p.familienstand]) z('Familienstand', FAMTEXT[p.familienstand] || p.familienstand);
       if (o.kinderDa === 'nein') z('Weitere Kinder', 'keine'); if (o.kinderDa === 'ja') zeilenP(c, o.kinder).forEach(function (y, i) {
         var k = person(c, y).da, n = 'Weiteres Kind ' + (i + 1), m = K.betrag(y.einBetrag); z(n, (teilname(k) || 'Name unbekannt') + ', geboren ' + (gebe(k) || 'unbekannt')); z(n + ': Verhältnis', { ja: 'gemeinsames Kind der Eltern', nur: 'Kind nur dieser Person', stief: 'Stief-, Pflege- oder Enkelkind im Haushalt' }[y.gemeinsam]); jn(n + ': wohnt bei den Eltern/einem Elternteil', y.wohnt);
         jn(n + ': in Ausbildung oder Schule', y.ausb); if (y.ausb === 'ja') { z(n + ': Ausbildungsstätte', y.staette); z(n + ': Art, Klasse', [y.art, y.klasse].map(txt).filter(Boolean).join(', ')); z(n + ': Beginn', K.datum(y.beginn)); z(n + ': voraussichtliches Ende', ab(y.ende, tag)); jn(n + ': Maßnahme für Menschen mit Behinderung', y.beh); }
