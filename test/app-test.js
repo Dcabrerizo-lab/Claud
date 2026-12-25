@@ -116,6 +116,7 @@ const MOCK = () => {
     if (/name="solo-kontoauszug"/.test(idxHtml)) ok('Kontoauszug: Modul als eigene Datei im Paket (module/kontoauszug.js), nicht beim Start', fs.existsSync(path.join(WWW, 'module', 'kontoauszug.js')) && !/function zuordnen/.test(idxHtml) && !fs.readdirSync(path.join(WWW, 'js')).some((f) => /function zuordnen\(/.test(fs.readFileSync(path.join(WWW, 'js', f), 'utf8'))));
     if (/name="solo-ausfuellhilfe"/.test(idxHtml)) ok('Ausfüllhilfe: Modul als eigene Datei im Paket (module/ausfuellhilfe.js), nicht beim Start', fs.existsSync(path.join(WWW, 'module', 'ausfuellhilfe.js')) && !/var AusfuellhilfeDaten = /.test(idxHtml));
     if (process.argv[2] === 'start') ok('SoLo Start: Kontoauszug und Ausfüllhilfe im App-Paket', /name="solo-kontoauszug"/.test(idxHtml) && /name="solo-ausfuellhilfe"/.test(idxHtml));
+    if (process.argv[2] === 'start') ok('SoLo Start: Antrag ausfüllen lassen als Modul im App-Paket, nicht beim Start', /name="solo-antragsweg"/.test(idxHtml) && fs.existsSync(path.join(WWW, 'module', 'antragsweg.js')));
     ok('[sprachladen] 12 Sprachdateien im App-Paket (alle außer Deutsch)', langDateien.length === 12 && !langDateien.includes('de.js') && Object.keys(T).filter((l) => l !== 'de').every((l) => langDateien.includes(l + '.js')), langDateien.join());
     ok('[sprachladen] Sprachen nur aus dem App-Paket nachgeladen', reqs.some((u) => u === origin + '/lang/ar.js') && reqs.filter((u) => /\/lang\//.test(u)).every((u) => u.startsWith(origin + '/lang/')));
     // Ohne Netz (Flugmodus): jede Anfrage außerhalb des App-Pakets wird abgebrochen; gespeicherte Sprache Ukrainisch, App neu starten
@@ -251,7 +252,8 @@ const MOCK = () => {
   ok('Formular-Links für Wohngeld (Bayern) und Kindergeld in der Mappe', links.some((u) => /stmb\.bayern\.de/.test(u)) && links.some((u) => /formulare-kindergeld/.test(u)), links.join(' '));
   await p.evaluate(() => { document.getElementById('aufAbschickenD').open = true; }); // Ausgabe im letzten Schritt der Aufgabenliste
   ok('Ein Ausgabe-Knopf „Drucken oder teilen“ (gleicher Name wie in der Ergebnisliste), kein doppelter Teilen-Knopf', (await p.textContent('#mappePrint')) === 'Drucken oder teilen' && !(await p.isVisible('#mappeShare')));
-  ok('Nur ein Hauptknopf in der Mappe', (await p.evaluate(() => [...document.querySelectorAll('#mappe button.btn:not(.ghost)')].filter((b) => !b.hidden).length)) === 1);
+  // „Antrag ausfüllen lassen“ (SoLo Start) ist die Hauptaktion der einzelnen Zeile: höchstens eine je Antrag, der Link zum Amt daneben zurückgenommen
+  ok('Nur ein Hauptknopf in der Mappe, dazu höchstens einer je Antrag', (await p.evaluate(() => { const l = [...document.querySelectorAll('#mappe button.btn:not(.ghost)')].filter((b) => !b.hidden), aw = l.filter((b) => b.hasAttribute('data-aw-start')); return l.length - aw.length === 1 && [...document.querySelectorAll('#mappe .ant-zeile')].every((z) => z.querySelectorAll('button.btn:not(.ghost), a.btn:not(.ghost)').length <= 1); })));
   await p.click('#mappePrint');
   await p.waitForFunction(() => window.__calls.some((c) => c[0] === 'Share.share' && c[1].files && /Antragsmappe/.test(c[1].files[0])), null, { timeout: 15000 }).catch(() => {});
   const shared = (await calls('Share.share')).find((o) => o.files && /Antragsmappe/.test(o.files[0]));

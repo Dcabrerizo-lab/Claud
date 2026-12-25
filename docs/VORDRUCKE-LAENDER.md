@@ -55,6 +55,7 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 
 ## Technik (gebaut 25.12.2026: alle sechs Fassungen)
 - `src/wohngeld-antrag.js`: Fragen, `fehlende()`, `eintraege()`, `vonHand()`, `fuellen()` mit pdf.js (verschlüsselte, aber zum Ausfüllen freigegebene Dateien). `src/wohngeld-felder.js` erzeugt `tools/wohngeld-felder.js`.
+- Stand: `a.wg.stand` (`bestaetige()`) gilt nur im Kalendermonat; danach trägt SoLo nur ein, was in `FEST` steht, und die Stammdaten.
 - Test am Original: `WG_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-wohngeld-antrag.js`.
 - Fallen: A2 nennt den Familienstand von Person 1 und 4 gleich (bleibt leer). A1 nennt „männlich“ bei Person 2 `Auswahl1`. Fragen 18 und 19: Feldnamen passen nicht zur Beschriftung (nicht genutzt). Dresden druckt die Anschrift der Behörde vor.
 - Bayern und Sachsen-Anhalt: eigene Fragenlisten (`HAUS_BY`, `HAUS_ST`), weil manche Fragen etwas anderes meinen (Bayern 11, 14, 15, 17, 23, 29; Sachsen-Anhalt 18: 3 Jahre statt 12 Monate). Sachsen-Anhalt: In der Tabelle zu Frage 6 passen Feldname und Spalte nicht zusammen.
@@ -98,6 +99,7 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 # Pflegegrad beantragen (Stand 25.12.2026)
 Kein Einheitsformular, ein formloser Antrag genügt. `src/pflegegrad-antrag.js`: Schreiben an die Pflegekasse (`brief()`), Datenblatt für das Formular, das die Kasse danach schickt (`datenblatt()`). Test `test/test-pflegegrad-antrag.js`.
 Quellen, gelesen am 25.12.2026: § 33 Abs. 1 SGB XI https://www.gesetze-im-internet.de/sgb_11/__33.html · § 18a Abs. 5 und 6 https://www.gesetze-im-internet.de/sgb_11/__18a.html · § 18c Abs. 2 https://www.gesetze-im-internet.de/sgb_11/__18c.html
+Wer für Kinder und Jugendliche den Antrag stellt (Abruf 23. und 24.12.2026): § 1688 Abs. 1 und 3 BGB https://www.gesetze-im-internet.de/bgb/__1688.html · § 36 SGB I https://www.gesetze-im-internet.de/sgb_1/__36.html. Für die Feststellung einer Behinderung ist die Übertragbarkeit nicht geklärt (Rechtsprüfung offen): dort „Jemand anderes“ ohne Eintrag.
 
 # Feststellung einer Behinderung, Schwerbehindertenausweis (Stand 25.12.2026)
 Kein Bundesmuster. `src/ausweis-antrag.js`, Test am Original: `SB_PDF=<Ordner mit by.pdf, be.pdf, bb.pdf, he.pdf, ni.pdf> node test/test-ausweis-antrag.js`.
@@ -219,3 +221,29 @@ Quellen (geladen 25.12.2026):
 - Heilbronn https://www.landkreis-heilbronn.de/antrag-auf-leistungen-fuer-bildung-und-teilhabe-barrierefrei-pdf.128481.htm
 - Bielefeld https://www.bielefeld.de/sites/default/files/datei/2021/0A-Antrag-BuT-02-2021.pdf
 - Freising https://rs-fs.kreis-freising.de/images/static/Antrag_teilhabe.pdf
+
+## Arbeitslosengeld (SGB III, bundesweit, Suche 25.12.2026)
+
+Kein öffentlicher Vordruck gefunden. Der Antrag läuft online; SoLo liefert ein Blatt mit den Antworten und den Fristen (`src/alg-antrag.js`).
+
+| Quelle | Stand | Was daraus belegt ist |
+|---|---|---|
+| Agentur für Arbeit Iserlohn, Arbeitshilfe Antrag auf Arbeitslosengeld (ba262186, arbeitsagentur.de/vor-ort/datei) | August 2026 | Online-Konto; Schritt 4 „Werdegang“ mit Anforderung der Arbeitsbescheinigung beim Arbeitgeber und dessen Adresse; Punkt 11 speichern oder absenden |
+| Agentur für Arbeit Aschaffenburg, Arbeitslosengeld beantragen (ba229852) | Oktober 2024 | Punkt 4 „Werdegang“: Beschäftigungen und weitere Zeiten; Telefon 0800 4 5555 00 |
+| alg_online_anleitung_ba217874.pdf | Datei Juli 2025 | wie oben |
+| arbeitsagentur.de, „Wie Sie sich arbeitslos melden“ | Abruf 24.12.2026 | Online-Meldung nur mit Ausweis mit Online-Funktion und PIN; sonst persönlich, auch ohne Termin; frühestens 3 Monate vorher, spätestens am ersten Tag |
+| SGB III §§ 38, 136, 138, 141, 147, 149, 153, 155, 156, 159 (`docs/gesetze-stand.json`) | Abruf 03.12.2026 | Fristen und alle übrigen Fragen |
+
+Offen: Reihenfolge der übrigen Punkte des Online-Antrags (nicht öffentlich beschrieben). Das Blatt sagt das dazu.
+
+## Asylbewerberleistungen (AsylbLG, Suche 25.12.2026)
+
+Kein Landesvordruck gefunden; Städte und Landkreise haben eigene. SoLo liefert ein Blatt (`src/asylblg-antrag.js`) in der Reihenfolge des Dresdner Antrags.
+
+| Quelle | Stand | Ergebnis |
+|---|---|---|
+| Landeshauptstadt Dresden, Vdr. 50.539/1 | 10/2021 | gelesen, Grundlage des Blatts |
+| Main-Kinzig-Kreis, Druck-Nr. 400 | 01.01.2015 | gelesen, veraltet (nennt Arbeitslosengeld II), nicht verwendet |
+| Bremen, AntragAsylbLG.pdf | unbekannt | Server lehnt ab (403): Datei nachreichen, prüfen, ob sie landesweit gilt |
+| Potsdam 2024 | unbekannt | Verbindung abgebrochen: Datei nachreichen |
+| Berlin (service.berlin.de/dienstleistung/324475) | – | nicht geöffnet, offen |

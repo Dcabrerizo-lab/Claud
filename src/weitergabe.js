@@ -45,6 +45,7 @@ var Weitergabe = (function () {
   // lotse.pruefung: Eingaben aus „Brief prüfen“ (F7 Schritt 2, 21.12.2026), nur mit ausdrücklich gesetztem Haken und nur als Auszug (pruefungAuszug)
   // lotse.schreiben: in „Brief prüfen“ erstellte Widersprüche (Text, immer deutsch; src/app.js schreibenMerken), seit 13.12.2026 Teil der Weitergabe
   // lotse.antraege („Meine Anträge“) seit 13.12.2026 (Entscheidung E4). lotse.herkunft (Hinweis „von Ratsuchenden“) wird bewusst NICHT weitergegeben.
+  // lotse.akte und lotse.akte-privat (Antrag ausfüllen lassen, 25.12.2026): NICHT in FELDER, gehen nie mit; eigener Haken folgt später: dann Akte nur über AkteAuszug.ohneAufenthalt(a), Aufenthalt nur mit zusätzlichem eigenen Haken. Test [antragsweg-app]
   // Teile beim Weitergeben (Haken): je Feld einer, dazu 'p' = Name, Geburtsdatum, Anschrift, Telefon aus lotse.state (einzeln abwählbar, Datensparsamkeit)
   // – ohne 'p' gehen auch keine Widersprüche ('schreiben') mit, weil darin Name und Anschrift stehen (vorgangBauen)
   var TEIL_IDS = ['state', 'p', 'einfach', 'pflegecheck', 'pfaendung', 'antraege', 'schreiben', 'pruefung', 'fristliste', 'haken', 'schulden', 'haushalt', 'ausziehen'];
@@ -453,6 +454,7 @@ var Weitergabe = (function () {
     TEIL_IDS.forEach(function (id) {
       if (id === 'p') { var st = jsonOder(daten['lotse.state']); if (st && !pLeer(st.p)) out.push({ id: 'p', ok: true }); return; }
       var k = 'lotse.' + id, v = daten[k];
+      if (id === 'antraege' || id === 'haken') v = ohneAsyl(id, v);
       if (typeof v !== 'string' || !v || v === '{}' || v === 'null') return;
       var j = jsonOder(v);
       if (id === 'fristliste' && !(j && Array.isArray(j.e) && j.e.length)) return;
@@ -486,7 +488,7 @@ var Weitergabe = (function () {
   // „Neuer Fall“ (leeren Standard-Vorgang nur benennen), Fallliste und Farbmarken (src/faelle.js über die App) und die Weitergabe (vorgangTeile).
   // Kontoauszug-Übernahmen landen im Check (lotse.state). Nicht gespeicherte Eingaben (Bescheid-/Gutachten-Prüfung) prüft die App zusätzlich.
   // lotse.pruefung: gespeicherte Eingaben der Bescheid-Prüfung (F7, 20.12.2026); zählt als Angabe, auch wenn nur der Brief einer anderen Person darin steht (der nie weitergegeben wird)
-  var LEER_EXTRA = ['lotse.klient-blatt', 'lotse.beratung-haken', 'lotse.herkunft', 'lotse.pruefung', 'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt']; // .defekt: gesicherter alter Stand zählt als Angabe
+  var LEER_EXTRA = ['lotse.klient-blatt', 'lotse.beratung-haken', 'lotse.herkunft', 'lotse.pruefung', 'lotse.akte', 'lotse.akte-privat', 'lotse.akte.defekt', 'lotse.akte-privat.defekt', 'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt']; // .defekt: gesicherter alter Stand zählt als Angabe
   function tiefVoll(v) { return v != null && v !== '' && v !== false && !(typeof v === 'object' && !Object.keys(v).some(function (k) { return tiefVoll(v[k]); })); }
   function vorgangLeer(daten) {
     daten = daten || {};
@@ -497,6 +499,8 @@ var Weitergabe = (function () {
   // Ist der Teil gewählt? Eingaben aus „Brief prüfen“ nur, wenn der Haken ausdrücklich gesetzt ist (Datensparsamkeit: Aktenzeichen, Gutachten);
   // alle anderen Teile sind vorgewählt
   function teilAn(id, wahl) { return id === 'pruefung' ? !!wahl && wahl.pruefung === true : !wahl || wahl[id] !== false; }
+  // „Meine Anträge“ und Laufzettel: Ein Eintrag zu Asylbewerberleistungen verrät den Aufenthalt und geht nie mit (Prüferfund G3, 25.12.2026). null: nichts übrig. Test [wg-asyl]
+  function ohneAsyl(id, v) { var j = jsonOder(v), o = id === 'antraege' ? j && j.a : j; if (!istObj(o)) return v; var k = Object.keys(o), w = k.filter(function (x) { return /asyl/i.test(x); }); if (!w.length) return v; if (w.length === k.length) return null; w.forEach(function (x) { delete o[x]; }); return JSON.stringify(j); }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
   // Weitergabe an ältere Fassungen (Nachprüfung Fable PR #377, Entscheidung „sicherer Weg“): Fristen mit den neuen Arten (Einspruch, Klage gegen die
@@ -542,6 +546,7 @@ var Weitergabe = (function () {
       var k = 'lotse.' + id, v = daten[k];
       if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
       if (id === 'fristliste') v = fristenRueckfall(v);
+      if (id === 'antraege' || id === 'haken') v = ohneAsyl(id, v);
       if (id === 'pruefung') v = pruefungAuszug(v, alle.some(function (x) { return x.id === 'pflegecheck'; }) && !an('pflegecheck'));
       if (!v) return;
       d[k] = v; n++;
