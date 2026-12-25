@@ -109,6 +109,10 @@ Alle Texte von „Antrag ausfüllen lassen“ sind neu und noch von keinem Mutte
 | tr, ru, uk | Fragen mit Namen | „{1}: …“, „Для этого ребёнка: {1}“ | Der Name steht wegen der Endungen oft mit Doppelpunkt. Klingt das natürlich? |
 | tr, ru, uk | arbeitsuchend melden / arbeitslos melden | iş arayan olarak bildirim / işsizlik bildirimi; заявить, что ищешь работу / о безработице; заявити, що шукаєш роботу / про безробіття | Zwei verschiedene Meldungen mit eigener Frist. Ist der Unterschied klar? |
 | tr, ru, uk | „beenden“, „verhindern“ (Hinweis zu Wohngeld und Kinderzuschlag) | sona erdirebilir, engelleyebilir; может прекратить, может помешать; може припинити, може завадити | Muss als Möglichkeit verstanden werden, nicht als sichere Folge. |
+| tr | möglicherweise nur, möglicherweise erst | belki yalnızca …, belki ancak … | Klingt „belki“ in einem Amtstext gut? Vorher stand „yalnızca … verilebilir“: das liest sich wie „nur … möglich“, das „möglicherweise“ ging verloren. |
+| tr | zählt schon der Tag, an dem das Sozialamt davon erfährt | öğrendiği günden itibaren sayılır | Ist klar, dass dieser Tag selbst mitzählt? |
+| ru, uk | „Ja“ gilt auch, wenn es um weniger als den Rundfunkbeitrag mehr ist (Regelsatz) | разница меньше, чем Rundfunkbeitrag; різниця менша, ніж Rundfunkbeitrag | Neu formuliert. Ist die Rechnung verständlich? |
+| ru, uk | rückwirkend; Die Befreiung geht bis zu 3 Jahre zurück | задним числом; до 3 лет назад / заднім числом; до 3 років назад | Klar, dass die Befreiung für vergangene Zeit gilt? |
 
 ## Antragsweg: Englisch, Arabisch, Dari (`src/lang/antragsweg/en.json`, `ar.json`, `fa-AF.json`; Schlüssel = deutscher Text, 25.12.2026)
 
@@ -126,4 +130,67 @@ Von Claude übersetzt, ohne Muttersprachler. Dari ist aus dem fertigen Persisch 
 | ar | Bedarfsgemeinschaft | جماعة الاحتياج | Verständlich? |
 | en | Bedarfsgemeinschaft, Beistand, Beihilfe | benefit community, Beistand, state aid for civil servants | Verständlich für Menschen, die Englisch nicht als Muttersprache haben? |
 | en | arbeitsuchend melden / arbeitslos melden | registering as seeking work / as unemployed | Zwei verschiedene Meldungen mit eigener Frist. Unterschied klar? |
+| en | füreinander einstehen (Anlage VE) | take responsibility for each other | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen. Klar genug? |
+| en | Regelsatz; „Ja“ gilt auch, wenn es um weniger als den Rundfunkbeitrag mehr ist | standard rate; the difference is less than the broadcasting fee | Ist die Rechnung verständlich? |
+| ar | Vaterschaft für das Kind anerkannt | اعترف أب بأبوّته لـ {1} | Klar, dass {1} das Kind ist und nicht der Vater? |
+| ar | Feststellung einer Behinderung | إثبات الإعاقة | Passend oder besser „تحديد“ (Festsetzung)? |
+| ar | Zeitstunden (20 Zeitstunden Unterricht) | ساعة كاملة | Klar, dass 60 Minuten gemeint sind und keine Schulstunde? |
+| ar | verschobener Zeitraum (Elterngeld 6.c) | الفترة المنقولة | Klar, dass eine frühere Zeit gemeint ist? |
 | fa-AF | alles | aus Persisch abgeleitet | Zuerst lesen: Rente (معاش تقاعد), Pension (معاش تقاعد مأموران دولت), Beruf (مسلک), Behördenwörter. Klingt ein Satz noch nach Iran-Persisch? |
+
+### Dari: Vier-Augen-Prüfung der Risikosätze (25.12.2026)
+
+Kennung = Kennung aus `node tools/antrag-risiko.js --vergleich fa-AF`. Rund 300 Texte berichtigt (Iran-Wörter und Sinnfehler). Ein Muttersprachler hat sie noch nicht gelesen. Offene Wortfragen:
+
+| Deutsch | Dari in der App | Frage |
+|---|---|---|
+| Gewerbe | کاروبار | Oder تشبث? |
+| Schulden / Darlehen | قرض / قرضه | Ist der Unterschied klar? |
+| Jemand schuldet dir Geld | از کسی پول طلب دارید | Verständlich, oder besser mit قرض? |
+| Verein | کلب | Auch für Musik- oder Kulturvereine? |
+| Mittagessen | نان چاشت | Üblich für Kita und Schule? |
+| Zwillinge | دوگانگی | Richtige Form? |
+| Urenkel | کواسه | Üblich? |
+| Tagesmutter, Tagespflege | مراقب روزانه طفل | Verständlich? |
+| Freizeiten (Gruppenreisen) | سفرهای تفریحی گروهی | Verständlich? اردو heißt in Afghanistan Armee. |
+| Kinder ab 18 | فرزندان (sonst اطفال) | Klingt das natürlich? |
+| Stelle / Beruf | وظیفه / مسلک | Richtig getrennt? |
+| Lohn / Rente | معاش / معاش تقاعد | Wird beides nie verwechselt? |
+| Personalausweis | کارت هویت | Klar, dass nicht die Tazkira gemeint ist? |
+| Vollmacht | وکالت‌خط | Üblich? |
+| Heizung, Warmwassergerät | گرمایش, آبگرمکن | Klingt nach Iran. Besseres Wort? |
+| Erdgeschoss | طبقه همکف | Oder منزل اول? |
+| Kryptowährung | رمزارز | Oder کریپتو? |
+| Psychotherapie, Diabetes | روان‌درمانی, دیابت | Verständlich? |
+
+## Antragsweg: Persisch, Paschtu, Somali (`src/lang/antragsweg/fa.json`, `ps.json`, `so.json`; Schlüssel = deutscher Text, 25.12.2026)
+
+Von Claude übersetzt, ohne Muttersprachler. Persisch und Paschtu höflich (شما / تاسو), Somali mit Du.
+
+**Selbstprüfung:** Platzhalter, Zahlen, Fragezeichen und Amtsbegriffe automatisch (`test/test-antrag-sprache.js`); „möglicherweise“, „muss“ und Verneinung per Skript abgeglichen und Auffälliges gelesen. Einzeln mit dem Deutschen verglichen: Persisch und Paschtu 181 Sätze zu Fristen, Beträgen, Aufenthalt und geheimem Ort; Somali rund 600 Sätze zu Verneinung, Rechtsfolgen, „möglich“, Aufenthalt und geheimem Ort sowie die Fristsätze. Gefunden und berichtigt unter anderem: Somali „seit wann“ stand als „bis wann“, „muss nicht zahlen“ klang wie „ist nicht so“; Paschtu „ab 15 Stunden“. Das ersetzt keine Prüfung durch Muttersprachler.
+
+**Somali: 2 Sätze bewusst offen (dort steht Deutsch):** „Warst du / War {1} in den letzten fünf Jahren nicht gesetzlich krankenversichert und davon mindestens zweieinhalb Jahre nicht versicherungspflichtig?“ Doppelte Verneinung, bitte von einem Muttersprachler übersetzen lassen.
+
+**Zuerst prüfen (alle drei Sprachen):** Warnung, dass ein Antrag Wohngeld beenden oder Kinderzuschlag verhindern kann; Arbeitslosengeld: zwei Meldungen (arbeitsuchend, arbeitslos); Elterngeld-Lebensmonate; Sätze zur Schweigepflicht; Sätze zu geheimem Ort und Ausländerbehörde.
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| fa | Pflegekind / Stiefkind | کودک تحت سرپرستی / فرزند ناتنی | Klar von „Mündel“ (Vormundschaft) unterscheidbar? |
+| fa | rechtliche Betreuung / Vormund / Pflegekind | سرپرست قانونی / قیم / کودک تحت سرپرستی | „سرپرست“ steckt in Betreuung und Pflegekind. Unterschied klar? |
+| fa | Fernwärme | گرمایش مرکزی شهری (Fernwärme) | Verständlich? |
+| fa | sich melden (Arbeitslosengeld) | خود را معرفی کنید (melden) | Verständlich, dass man sich bei der Agentur melden muss? |
+| ps | Vormund / Pflegekind | سرپرست / تر سرپرستۍ لاندې ماشوم | Verwechslungsgefahr: Das Pflegekind klingt wie ein Kind mit Vormund. |
+| ps | Vollmacht / rechtliche Betreuung | وکالت خط / قانوني څارونکی | Üblich und klar unterscheidbar? |
+| ps | Haushalt | کورنۍ | Heißt auch „Familie“. Ist klar, dass alle in der Wohnung gemeint sind, die gemeinsam wirtschaften? |
+| ps | Adoption | زوی‌ولۍ / لوڼ‌ولۍ | Üblich? |
+| ps | erwerbsgemindert; ambulant / stationär; barrierefrei | د کار توان یې کم دی; بې له بستر کېدو / بستري | Verständlich? |
+| ps | wahrscheinlich / möglicherweise / voraussichtlich | احتمالاً / ښايي / ښايي | Reicht der Unterschied? |
+| so | seit wann / ab wann / bis wann | Tan iyo goorma / Laga bilaabo goorma / Ilaa goorma | Überall richtig verwendet? |
+| so | rechtliche Betreuung / Vormund | wakiil sharci ah / masuul (Vormund) | Klar unterscheidbar, auch von Vollmacht (wakaalad)? |
+| so | Pflegekind / Adoptivkind / Stiefkind | ilmo la hayo / ilmo la korsaday / ilmaha lammaanaha | „korsaday“ kann auch nur „großgezogen“ heißen. Eindeutig? |
+| so | verschwägert, Schwager | xidid, seeddi | Richtig für Mann und Frau? |
+| so | erwerbsgemindert | awoodda shaqada way yaraatay | Verständlich? |
+| so | Verzicht (auf Unterhalt, auf eine Leistung) | ka tanaasul | Klar, dass man etwas freiwillig aufgibt? |
+| so | arbeitsuchend melden / arbeitslos melden | „arbeitsuchend melden“ (sheegidda koowaad) / isu diiwaangeli shaqo la'aan ahaan | Unterschied zwischen erster und zweiter Meldung klar? |
+| so | füreinander einstehen | midba midka kale mas'uul ka yahay | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen. |
+| so | Personen allgemein ({1}) | männliche Form (ayuu, wuxuu) | Reicht die allgemeine männliche Form? |

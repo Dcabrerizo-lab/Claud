@@ -73,6 +73,9 @@ node test/test-abgeleitet.js
 node test/test-store-sprachen.js
 node test/test-store-start.js
 node test/test-rechtsmatrix-mehrarbeit.js
+node test/test-rechenweg.js
+node test/test-was-waere-wenn.js
+node test/test-fallzeit.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
 node test/test-behoerden-pvog.js
@@ -128,6 +131,7 @@ node test/test-antragsfragen.js 5/5
 node test/test-antragsfragen-schleife.js
 node test/test-antrag-sprache.js
 node test/test-fragen-jobcenter.js
+node test/test-fragen-klartext.js
 node test/test-vordruck-plugin.js
 node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js

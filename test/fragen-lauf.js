@@ -74,7 +74,7 @@ function lauf(o) {
       const x = z.aus(l), q = frage(x.id); if (!q) { melde('keine Frage für „' + x.id + '“ (Seite ' + x.seite + ')'); break; }
       gesehen[x.id] = true; if (!(T.seiten || {})[x.seite] && !(G.seiten || {})[x.seite]) melde('kein Titel für Seite „' + x.seite + '“');
       const k = kontext(o, a, z, x), text = wert(q.text, k), hilfe = wert(q.hilfe, k) || '';
-      if (!text || /undefined|null|NaN|\[object/.test(text + hilfe)) melde(x.id + ': Text fehlt oder kaputt: ' + text);
+      if (!text || /undefined|null|NaN|\[object|=>|function ?\(/.test(text + hilfe + JSON.stringify(wert(q.wahl, k) || '', (_, y) => (typeof y === 'function' ? String(y) : y)))) melde(x.id + ': Text fehlt oder kaputt: ' + text);
       if (String(text).length > 160) melde(x.id + ': Frage zu lang (' + text.length + ')'); if (hilfe.length > 140) melde(x.id + ': Hilfe zu lang (' + hilfe.length + ')');
       textfunde(text).concat(textfunde(hilfe, 'hilfe')).forEach((f) => { texte[x.id + ': ' + f] = true; });
       if (x.grund && !(T.gruende || {})[x.grund] && !(G.gruende || {})[x.grund]) melde('kein Text für Grund „' + x.grund + '“ (' + x.id + ')');
@@ -120,7 +120,7 @@ function rueckzug(o) {
   const T = o.tabelle, G = o.gemeinsam, N = o.weg, funde = {}, kopie = (x) => JSON.parse(JSON.stringify(x)), frage = (id) => (T.fragen || {})[id] || G.fragen[id]; let geprueft = 0;
   const e = (a) => ({ a, privat: { personen: {} }, tag: o.tag, land: o.land || '', form: o.form || '' }), ord = (a) => { if (T.lauf) T.lauf(a, o.tag, o.land || ''); return a; };
   const druck = (a) => { const x = e(ord(kopie(a))), l = N.formulare(x); return JSON.stringify([l.map((f) => [f.vordruck, f.person, f.vordruck ? N.eintraege(x, f) : 0]), N.schreiben(x), N.blatt(x)]); };
-  const kurz = (x) => JSON.stringify(Object.assign({}, x, { grund: undefined })), offen = (a) => { const l = N.fehlende(e(ord(a))).filter((x) => !x.weiter); return T.buendeln ? T.buendeln(l, a) : l; }, k = (a, x, z) => Object.assign(kontext({ tag: o.tag, land: () => o.land || '' }, a, z, x), { form: o.form || '', privat: { personen: {} } });
+  const kurz = (x) => JSON.stringify(Object.assign({}, x, { grund: undefined })), offen = (a) => { const l = N.fehlende(e(ord(a))).filter((x) => !x.weiter); return (T.buendeln ? T.buendeln(l, a) : l).filter((x) => !x.weiter); /* Hinweise halten nie auf, auch erst beim Bündeln erkannte */ }, k = (a, x, z) => Object.assign(kontext({ tag: o.tag, land: () => o.land || '' }, a, z, x), { form: o.form || '', privat: { personen: {} } });
   const setz = (a, x, v, z) => { const b = kopie(a), q = frage(x.id); q.setz(k(b, x, z), kopie(v)); return b; }, fehlt = (a, x) => offen(kopie(a)).some((y) => kurz(y) === kurz(x));
   for (let n = 0; n < (o.n || 4) || (geprueft < 8 && n < 40); n++) { // so lange, bis wirklich etwas geprüft ist
     const z = zufall((o.start || 1) * 9973 + n), a = o.akte(z), da = []; let fertig = false;
