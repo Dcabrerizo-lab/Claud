@@ -7,13 +7,18 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 
 | Fassung | Länder, Datei selbst geprüft | Vermutlich gleich, Datei hier nicht abrufbar | Felder |
 |---|---|---|---|
-| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL | HB, HH, NW | 434 |
+| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL; dazu NW, HB, HH: Datei geprüft (von David geschickt, 25.12.2026) | | 434 |
 | A2 (Bundesmuster, Namen `MZ1.3-…`) | BE, SN (Dresden) | | 434 |
 | B (Bundesmuster 01/2023, Feldnamen nur Zahlen) | HE, MV, RP (Datei bitgleich) | | 408 |
 | C (Formularservice) | NI, TH | | 404 |
 | BY (eigener Vordruck, 8 Seiten) | BY | | 385 |
 | ST (eigener Vordruck 251001, 9 Seiten) | ST | | 377 |
 
+- NW, HB, HH: gleicher Prüfwert wie A1. NW und HB bytegleich mit BW. Hamburg (GS-4090-1, 07.24) weicht nur im letzten Hinweis ab (Absätze zum Datenschutz, Link statt Text) und trägt eine Formularnummer; alle 434 Felder an derselben Stelle. Die Dateien ließen sich hier nicht abrufen (mhkbd.nrw und hamburg.de keine Verbindung, bau.bremen.de 403) → SoLo nennt nur die Seite des Amts, die Person lädt die Datei selbst herunter. Seiten laut Suche 25.12.2026:
+  - NW https://www.mhkbd.nrw/themenportal/wohngeld (Datei dort: mietzuschuss-nach-dem-wohngeldgesetz-bund-bf-v2.3.pdf)
+  - HB https://bau.bremen.de/bau/wohngeld-plus/antraege-anlagen-3573 (Datei: Antrag auf Mietzuschuss.pdf)
+  - HH https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982
+- Nicht aufgenommen: Vordruck NRW 2013 aus recht.nrw.de (13650-18884-mbl32-4anlage1.pdf): ohne Felder, mit Bankleitzahl, veraltet.
 - A1 und A2: 289 Felder auf den nummerierten Seiten, 288 davon an derselben Stelle.
 - Schleswig-Holstein: laut Übersicht kein Landesvordruck, Kommunen nutzen das Bundesmuster (Beispiel Kiel, Datei hier nicht abrufbar).
 - Viele Städte haben zusätzlich eigene Dateien; der Fingerabdruck entscheidet, unbekannte Datei → nichts eintragen.

@@ -43,6 +43,9 @@ var AntragswegApp = (function () {
     'EG-BUND': [['Antrag auf Elterngeld', 'bundeseinheitlicher Vordruck'], { url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf', ohne: ['SN'], vielleicht: true }, { land: ['SN'], url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf' }],
     BAF1: [['Formblatt 1', 'der BAföG-Antrag selbst'], { url: BAF + '1.pdf?__blob=publicationFile' }], BAF3: [['Formblatt 3', 'Einkommen der Eltern oder des Ehepartners'], { url: BAF + '3.pdf?__blob=publicationFile' }], BAF4: [['Formblatt 4', 'eigene Kinder'], { url: BAF + '4.pdf?__blob=publicationFile' }],
     'WG-BW': [[MZ, 'Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WG-BB': [[MZ, 'Brandenburg'], { url: 'https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf' }],
+    // seite statt url: Die Adresse der Datei ließ sich hier nicht prüfen (Sperre oder keine Verbindung, 25.12.2026). Die Person lädt die Datei auf der Seite des Amts und wählt sie aus; der Prüfwert entscheidet
+    'WG-NW': [[MZ, 'Nordrhein-Westfalen'], { seite: 'https://www.mhkbd.nrw/themenportal/wohngeld' }], 'WG-HB': [[MZ, 'Bremen'], { seite: 'https://bau.bremen.de/bau/wohngeld-plus/antraege-anlagen-3573' }],
+    'WG-HH': [[MZ, 'Hamburg'], { seite: 'https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982' }],
     'WG-SL': [[MZ, 'Saarland'], { url: 'https://www.saarland.de/SharedDocs/Downloads/DE/mibs/tp_bauen_und_wohnen/wohngeld/Antrag_Mietzuschuss.pdf?__blob=publicationFile&v=9' }], 'WG-BE': [[MZ, 'Berlin'], { url: BE + 'bauwohnwog1-1.pdf' }], 'WG-SN': [[MZ, 'Sachsen, Datei der Stadt Dresden'], { vielleicht: true, url: 'https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Mietzuschuss.pdf' }],
     'WG-RP': [[MZ, 'Rheinland-Pfalz'], { url: 'https://mkbwk.rlp.de/fileadmin/07/Bilder/Themen/Bauen_und_Wohnen/Wohngeld/Antrag_auf_Mietzuschuss.pdf' }], 'WG-MV': [[MZ, 'Mecklenburg-Vorpommern'], { url: 'https://land-mv.de/sites/default/files/documents/Antrag%2520auf%2520Mietzuschuss.pdf' }],
     'WG-HE': [[MZ, 'Hessen, Datei des Kreises Groß-Gerau'], { vielleicht: true, url: 'https://www.kreisgg.de/fileadmin/Soziale_Sicherung_Chancengleichheit/Wohngeldstelle/Formulare/MZAntrag2023Hessen.pdf' }], 'WG-NI': [[MZ, 'Niedersachsen'], { url: 'https://www.bus.formularservice.niedersachsen.de/cpa/cfs/eject/pdf?MANDANTID=4&FORMID=3692&INFODIENSTE_OE_ID=347453745' }],
@@ -79,7 +82,7 @@ var AntragswegApp = (function () {
       T = Object.assign({}, t, { weg: weg }); return T; };
     return {
       fragen: true, modul: function () { return Antragsfragen; }, tabelle: tab, stelle: stelle,
-      vordruck: function (v) { return (DATEIEN[v] || [['Formular', '']])[0]; }, amt: function (v) { return (datei(v, wo(akteNun())) || {}).url || ''; },
+      vordruck: function (v) { return (DATEIEN[v] || [['Formular', '']])[0]; }, amt: function (v) { var d = datei(v, wo(akteNun())) || {}; return d.url || d.seite || ''; }, nurSeite: function (v) { return !(datei(v, wo(akteNun())) || {}).url; },
       werkzeug: function () { return Promise.all([ctx.pdfjs(), ctx.lib()]).then(function (r) { return { P: r[0], L: r[1] }; }); },
       // Bekannte Fassung? Dann einmal leer füllen: Der Rechenteil lehnt schon benutzte Dateien selbst ab
       pruefen: function (w, b) {
@@ -245,7 +248,7 @@ var AntragswegApp = (function () {
   // Später möglich: dieselbe Form für mitgelieferte Vordrucke. id ist nur ein Kürzel; die Adressen kennt das Paket (abrufListe → scripts/build.js, vordruck-adressen.json).
   // Nie von selbst: erst Hinweis, dann Tippen. Unbekannte Fassung → nichts eintragen, auch nicht mit einer alten Datei vom Gerät.
   function abrufId(n) { if (!antrag.fragen) return AMT[n] ? 'JC-' + n : ''; var d = datei(n, wo(offeneAkte)); return d ? n + '#' + DATEIEN[n].indexOf(d) : ''; }
-  function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i) l[n + '#' + i] = x.url; }); }); return l; }
+  function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i && x.url) l[n + '#' + i] = x.url; }); }); return l; }
   function vordruckName(n) { return antrag.vordruck ? antrag.vordruck(n) : antrag.vordrucke[n]; }
   function abrufSeite(alle, weiter) {
     holSeite = true; lauf++; box.textContent = ''; box.className = 'aw'; var nummer = oeffnung, stand1 = {};
@@ -288,7 +291,7 @@ var AntragswegApp = (function () {
   }
   function holen(namen, weiter, selbst) {
     if (!fehlend(namen).length) return weiter();
-    if (ctx.abruf && !selbst) return abrufSeite(namen.filter(function (n, i) { return namen.indexOf(n) === i; }), weiter);
+    if (ctx.abruf && !selbst && !(antrag.nurSeite && namen.some(antrag.nurSeite))) return abrufSeite(namen.filter(function (n, i) { return namen.indexOf(n) === i; }), weiter);
     var alle = namen.filter(function (n, i) { return namen.indexOf(n) === i; });
     var name = vordruckName;
     holSeite = true; lauf++; box.textContent = ''; box.className = 'aw';
@@ -306,7 +309,7 @@ var AntragswegApp = (function () {
       alle.forEach(function (n) {
         var li = el('li', da[n] ? 'da' : ''), t = el('span', 'aw-holen-t'); li.setAttribute('data-aw-vordruck', n);
         t.appendChild(el('b', '', name(n)[0])); t.appendChild(el('span', 'aw-klein', da[n] ? '✓ ausgewählt' : name(n)[1])); li.appendChild(t);
-        if (!da[n]) { var a = el('a', 'aw-chip', 'Herunterladen'); a.href = antrag.amt ? antrag.amt(n) : AMT[n]; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', name(n)[0] + ' herunterladen'); li.appendChild(a); }
+        if (!da[n]) { var ns = antrag.nurSeite && antrag.nurSeite(n), a = el('a', 'aw-chip', ns ? 'Zur Seite des Amts' : 'Herunterladen'); a.href = antrag.amt ? antrag.amt(n) : AMT[n]; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', name(n)[0] + (ns ? ': zur Seite des Amts' : ' herunterladen')); if (ns) t.appendChild(el('span', 'aw-klein', 'Such dort „Wohngeldantrag für den Mietzuschuss“ und lade ihn herunter.')); li.appendChild(a); }
         ul.appendChild(li);
       });
       var f = fehlend(alle).length; los.hidden = f === alle.length; los.textContent = f ? 'Ohne die fehlenden weiter' : 'Jetzt ausfüllen';
