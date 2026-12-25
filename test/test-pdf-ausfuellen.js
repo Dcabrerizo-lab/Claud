@@ -219,6 +219,11 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
   const voll = render({ umfang: 'voll' }), start = render({ umfang: 'start' }), pfl = render({ variante: 'pflege' });
   const app = render({ umfang: 'start', native: true });
   ck('Bau: nur in SoLo Start (Web und App), erst bei Bedarf geladen; nicht in Voll und Pflege', /var PdfAusfuellen = /.test(start.antragswegCode) && /var Akte = /.test(start.antragswegCode) && start.html.includes('id="solo-daten-antragsweg"') && app.html.includes('module/antragsweg.js') && !!app.codeDateien['antragsweg.js'] && [voll, pfl].every((r) => !r.antragswegCode && !/AntragswegApp = \(function/.test(r.html)) && [voll, start, pfl, app].every((r) => !/var (PdfAusfuellen|Akte) = /.test(r.html)));
+  {
+    const kann = JSON.parse((fs.readFileSync(path.join(ROOT, 'src', 'antragsweg-lader.js'), 'utf8').match(/var KANN = (\[[^\]]*\])/) || ['', '[]'])[1].replace(/'/g, '"'));
+    const da = Object.keys(new Function(start.antragswegCode + '; return AntragswegApp.ANTRAEGE;')());
+    ck('Antragsweg: Liste im Lader = Einträge im Modul', kann.length > 0 && JSON.stringify(kann.sort()) === JSON.stringify(da.sort()), [kann, da]);
+  }
   ck('App-Modul pdf.js gibt pdf-lib und fontkit weiter', /pdfLib, fontkit/.test(fs.readFileSync(path.join(ROOT, 'app', 'pdf', 'pdf-entry.js'), 'utf8')));
 
   console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (pdf-ausfuellen)' : 'PDF ausfüllen: alle ' + n + ' Prüfungen bestanden');

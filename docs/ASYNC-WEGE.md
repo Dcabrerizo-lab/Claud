@@ -22,6 +22,7 @@ Stand: 15.12.2026, ermittelt aus allen `.then(`, `await`, `setTimeout`, `FileRea
 | Formular verstehen: mit Claude auswerten | `async:formular-claude` | `scanNurAktuell` |
 | Kontoauszug: Bild | `async:kontoauszug-bild` | `laufNr` in src/kontoauszug.js |
 | Kontoauszug: PDF | `async:kontoauszug-pdf` | `laufNr` in src/kontoauszug.js |
+| Antrag ausfüllen lassen: gewählte Vordrucke lesen | `async:antragsweg-vordruck` | `lauf`, `holSeite` und Vorgang in `holen()`, src/antragsweg-app.js |
 | An meine Beratungsstelle geben (Ratsuchende): SoLo-Datei und QR-Code (Verschlüsselung) | `async:weitergabe-rs-datei` | `rs.gen` in src/klient.js (zählt bei rsNeu, also beim Wechsel, und beim Zuklappen des Kastens); neuer Weitergabe-Code bei anderem Vorgang |
 
 Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, aber mit demselben Schutz:
@@ -31,7 +32,7 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Brief prüfen: Dokument-Scanner bzw. Kamera der App (`fotoText`) | `elNurAktuell`; Scan-Ordner nur vom neuesten Scan geleert (`scanLaufNr` in `fotoText`) | [kette-bild-bescheid-scan] |
 | Amtliches PDF ausfüllen: Datei lesen, Fassung erkennen, neue Datei erzeugen (noch in keinem Paket) | `marke()` in src/pdf-ausfuellen.js (Lauf und Vorgang) | `test/test-pdf-ausfuellen.js` (Fall gewechselt beim Lesen und beim Füllen, Gegenprobe) |
 | Antragsweg: mehrere Formulare nacheinander füllen | Laufzähler und Vorgang in `fuellenAlle()`, src/antragsweg.js | `test/test-antragsweg.js` (Fall gewechselt) |
-| Antragsweg: gewählte Vordrucke lesen; Modul laden | Laufzähler und Vorgang in `holen()`, src/antragsweg-app.js; `nr` und Vorgang in src/antragsweg-lader.js | `test/test-antragsweg-app-browser.js`, [blaetter-vorgang] |
+| Antragsweg: Modul laden (App: Datei im Paket) | `nr` und Vorgang in src/antragsweg-lader.js | [blaetter-vorgang] |
 | Kontoauszug: Kamera der App (`ctx.foto`) | `laufNr` in src/kontoauszug.js (gleicher Weg wie Bild/PDF) | – |
 
 ## Wege ohne Ergebnis in einem anderen Vorgang (geprüft 15.12.2026)

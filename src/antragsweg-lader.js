@@ -6,6 +6,7 @@
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
   'use strict';
+  var KANN = ['ggeld']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
   var ctx = null, echt = null, laeuft = false, warten = [], nr = 0, lader;
   function fertig() {
     laeuft = false;
@@ -40,10 +41,11 @@ var AntragswegApp = (function () {
   lader = {
     init: function (c) { ctx = c; },
     // Wechselt der Vorgang, während noch geladen wird, öffnet sich danach nichts mehr
-    oeffnen: function () { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(); }); },
+    kann: function (id) { return KANN.indexOf(id) >= 0; },
+    oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
     laden: laden,
-    offen: function () { return false; }, schliessen: function () {}, sprache: function () {},
+    offen: function () { return false; }, liest: function () { return false; }, schliessen: function () {}, sprache: function () {},
     zuruecksetzen: function () { nr++; },
     lader: true
   };

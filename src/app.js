@@ -2192,8 +2192,8 @@
     return Object.prototype.hasOwnProperty.call(I18N.de, k) ? { text: t(k), de: false } : { text: f.warum, de: lang !== 'de' };
   }
   var HINWEIS_FUER = { gsa: 'gsa', hlu: 'hlu', wg: 'wohngeld', wbs: 'wbs' };
-  // „Antrag ausfüllen lassen“ (src/antragsweg-app.js, nur SoLo Start): zurzeit nur Grundsicherungsgeld (Jobcenter)
-  function antragswegFuer(id) { return id === 'ggeld' && window.AntragswegApp ? function () { AntragswegApp.oeffnen(); } : null; }
+  // „Antrag ausfüllen lassen“ (src/antragsweg-app.js ANTRAEGE, nur SoLo Start): zurzeit nur Grundsicherungsgeld (Jobcenter)
+  function antragswegFuer(id) { return window.AntragswegApp && AntragswegApp.kann(id) ? function () { AntragswegApp.oeffnen(id); } : null; }
   function antraegeHtml(ids, briefe, ohneOrt) {
     var nameLang = function (r) { return '<span' + (lang === 'de' ? '' : ' lang="de"') + '>' + esc(r.name) + '</span>' + (lang === 'de' ? '' : ' <span class="small">(' + esc(t('n.' + r.id)) + ')</span>'); };
     var satzP = function (s) { return '<p class="small"' + (s.de ? ' lang="de" dir="ltr"' : '') + '>' + esc(s.text) + '</p>'; };
@@ -2207,7 +2207,7 @@
       if (f.art !== 'link') { if (HINWEIS_FUER[f.id]) hinweise[HINWEIS_FUER[f.id]] = f; return; }
       var r = g(LINK_FUER[f.id]);
       h += '<section class="ant-zeile ant-form" data-ant="f-' + esc(f.id) + '" data-leistung="' + esc(LINK_FUER[f.id] || f.id) + '"><h4 lang="de" dir="ltr">' + esc(f.titel) + '</h4>' +
-        (antragswegFuer(LINK_FUER[f.id]) ? '<p class="btns"><button type="button" class="btn primary" data-aw-start>' + esc(AntragswegApp.text()) + '</button></p>' : '') + // Antragsweg (src/antragsweg-app.js)
+        (antragswegFuer(LINK_FUER[f.id]) ? '<p class="btns"><button type="button" class="btn primary" data-aw-start="' + esc(LINK_FUER[f.id]) + '">' + esc(AntragswegApp.text()) + '</button></p>' : '') + // Antragsweg (src/antragsweg-app.js)
         '<p class="form-link"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + afh(f.id) + hilfe(f) + tipp(r) + '</section>';
     });
     briefe.forEach(function (r) {
@@ -2336,7 +2336,8 @@
     $('mappe').addEventListener('click', function (ev) {
       var ah = ev.target && ev.target.closest && ev.target.closest('[data-afh]');
       if (ah && window.Ausfuellhilfe) { Ausfuellhilfe.oeffnen(ah.getAttribute('data-afh')); return; } // Ausfüllhilfe
-      if (ev.target && ev.target.closest && ev.target.closest('[data-aw-start]')) { antragswegFuer('ggeld')(); return; }
+      var aw = ev.target && ev.target.closest && ev.target.closest('[data-aw-start]'), awAuf = aw && antragswegFuer(aw.getAttribute('data-aw-start'));
+      if (awAuf) { awAuf(); return; }
       var ww =ev.target && ev.target.closest && ev.target.closest('[data-weg-waehlen]');
       if (ww) { // „Weg wählen“: zur Weg-Wahl oben in der Mappe, Fokus auf die erste Möglichkeit
         var r1 = $('pick').querySelector('input[data-weg="' + ww.getAttribute('data-weg-waehlen') + '"]');
@@ -4725,7 +4726,7 @@
   function einleseResteLeeren() {
     // Lief gerade ein Einlesen (Brief prüfen, Formular-Scan, Kontoauszug)? Vor dem Zurücksetzen merken: Die Meldung zum Wechsel sagt dann
     // „Einlesen abgebrochen“ (vgMsg bzw. Beratungsliste; Fable-Fund B2 zu #374)
-    var laeuft = elBusy || scanBusy || !!(window.Kontoauszug && Kontoauszug.liest && Kontoauszug.liest());
+    var laeuft = elBusy || scanBusy || !!(window.Kontoauszug && Kontoauszug.liest && Kontoauszug.liest()) || !!(window.AntragswegApp && AntragswegApp.liest());
     blaetterZu(); // offene Blätter (Kontoauszug, Ausfüllhilfe, Suche, Hilfe, Ergebnisblatt, Klient) gehören zum vorigen Vorgang
     // Formular-Scan: laufendes Ergebnis verwerfen (scanNurAktuell), Knöpfe wieder frei
     scanLaufNr++; scanBusyOn(false);

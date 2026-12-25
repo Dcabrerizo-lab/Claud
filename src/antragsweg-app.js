@@ -11,10 +11,29 @@
 var AntragswegApp = (function () {
   'use strict';
   var AMT = /*AMTSSEITEN*/{}; // Vordruck → amtliches PDF (scripts/build.js aus src/ausfuellhilfe-daten.js QUELLEN)
-  var NAME = { HA: 'Hauptantrag', WEP: 'Anlage WEP', KI: 'Anlage KI', KDU: 'Anlage KDU', EK: 'Anlage EK', VM: 'Anlage VM' };
-  var WOZU = { HA: 'der Antrag selbst', WEP: 'für Personen ab 15 Jahren', KI: 'für Kinder unter 15 Jahren', KDU: 'Miete und Heizung', EK: 'Einkommen', VM: 'Vermögen' };
+  // Je Antrag ein Eintrag. Weiterer Antrag (z. B. Kindergeld): Eintrag hier, id in KANN (src/antragsweg-lader.js), Quelldateien in scripts/build.js (antragswegCode).
+  //  modul()    Seiten des Antrags: { oeffnen(box, k), zurueck(), zuruecksetzen(), seite(), gehe(seite) } wie src/antragsweg.js; die Akte ist für alle dieselbe
+  //  stelle     Wortlaut auf der Seite „Formulare vom Amt holen“
+  //  vordrucke  { KÜRZEL: [Name, wozu] }, Amtsseite aus AMT
+  //  werkzeug() Promise mit dem PDF-Werkzeug (Jobcenter: pdf-lib; Formulare der Familienkasse brauchen später pdf.js mit XFA)
+  //  pruefen(L, bytes) → Promise { vordruck } oder { grund: 'fremd' | 'voll' };  fuellen(L, bytes, fassung, eintraege, opt) → Promise<Bytes>
+  var ANTRAEGE = {
+    ggeld: {
+      modul: function () { return Antragsweg; }, stelle: 'der Arbeitsagentur',
+      vordrucke: { HA: ['Hauptantrag', 'der Antrag selbst'], WEP: ['Anlage WEP', 'für Personen ab 15 Jahren'], KI: ['Anlage KI', 'für Kinder unter 15 Jahren'], KDU: ['Anlage KDU', 'Miete und Heizung'], EK: ['Anlage EK', 'Einkommen'], VM: ['Anlage VM', 'Vermögen'] },
+      werkzeug: function () { return ctx.lib(); },
+      pruefen: function (L, b) {
+        return PdfAusfuellen.lesen(L, b).then(function (r) {
+          var fa = r.felder && PdfAusfuellen.erkennen(r.felder); if (!fa || fa.antrag !== 'ggeld') return { grund: 'fremd' };
+          return r.felder.some(function (x) { return x.voll; }) ? { grund: 'voll' } : { vordruck: fa.vordruck };
+        });
+      },
+      fuellen: function (L, b, fassung, eintraege, opt) { return PdfAusfuellen.fuellen(L, b, fassung, eintraege, opt); }
+    }
+  };
   var AKTE = 'lotse.akte', PRIVAT = 'lotse.akte-privat', MAX = 20 * 1024 * 1024;
-  var ctx = null, sek = null, box = null, vgId = null, mappeWar = false, lauf = 0, holSeite = false;
+  var ctx = null, sek = null, box = null, vgId = null, mappeWar = false, lauf = 0, holSeite = false, liestGerade = false;
+  var antrag = null, antragId = ''; // geöffneter Eintrag aus ANTRAEGE
   var da = {}, daVon = null; // gewählte Vordrucke { HA: Bytes … } und der Vorgang, in dem sie gewählt wurden
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -59,16 +78,17 @@ var AntragswegApp = (function () {
       privat: privat, speichernPrivat: function (p) { k.privat = kopie(p); schreibe(PRIVAT, p); },
       tag: heute, vorgang: ctx.vorgang, kopf: true, vordrucke: holen, scan: ctx.scan || null,
       check: ch ? { state: ch.state, person: ch.person, teile: typeof Formulare !== 'undefined' ? Formulare : null } : null,
-      pdf: { lib: ctx.lib, schrift: function () { return sonderzeichen(k) ? ctx.schrift() : Promise.resolve(null); }, vordruck: function (n) { return Promise.resolve(daVon === vgId && da[n] ? da[n] : null); }, ausgeben: ctx.ausgeben }
+      pdf: { lib: antrag.werkzeug, fuellen: antrag.fuellen, schrift: function () { return sonderzeichen(k) ? ctx.schrift() : Promise.resolve(null); }, vordruck: function (n) { return Promise.resolve(daVon === vgId && da[n] ? da[n] : null); }, ausgeben: ctx.ausgeben }
     };
-    Antragsweg.oeffnen(box, k);
+    antrag.modul().oeffnen(box, k);
   }
   // Eigene Schrift (groß, im Browser aus dem Netz) nur bei Zeichen, die die eingebaute PDF-Schrift nicht kennt (z. B. ł, ğ, Kyrillisch)
   function sonderzeichen(k) { return /[^\u0000-\u007e\u00a0-\u00ff€]/.test(JSON.stringify([k.akte, k.privat])); }
 
-  function oeffnen() {
-    if (!ctx || !ctx.vorgang()) return;
-    if (offen()) return;
+  function oeffnen(id) {
+    var neu = Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
+    if (!neu || !ctx || !ctx.vorgang() || offen()) return;
+    antragId = neu; antrag = ANTRAEGE[neu];
     lauf++; holSeite = false; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
     var m = $('mappe'), app = $('app');
     geruest(); mappeWar = !!(m && !m.hidden); if (m) m.hidden = true;
@@ -77,18 +97,18 @@ var AntragswegApp = (function () {
     try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ }
   }
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { lauf++; holSeite = false; vgId = null; if (typeof Antragsweg !== 'undefined') Antragsweg.zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  function zu() { lauf++; holSeite = false; liestGerade = false; vgId = null; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   function schliessen() {
     if (!offen()) return;
     zu(); var m = $('mappe'), app = $('app');
-    if (mappeWar && m) { m.hidden = false; var b = m.querySelector('[data-aw-start]'); if (b) b.focus(); } else if (app && (!m || m.hidden)) app.classList.remove('pm');
+    if (mappeWar && m) { m.hidden = false; var b = m.querySelector('[data-aw-start="' + antragId + '"]'); if (b) b.focus(); } else if (app && (!m || m.hidden)) app.classList.remove('pm');
     mappeWar = false; 
   }
   // Zurück-Knopf, Android-Taste, Wischen: erst eine Seite zurück, auf der ersten Seite und auf dem Paket schließen
   function zurueck() {
     if (!offen()) return;
-    if (holSeite) { holSeite = false; lauf++; geruest(); starten(); return; }
-    if (!Antragsweg.zurueck()) schliessen();
+    if (holSeite) { holSeite = false; liestGerade = false; lauf++; geruest(); starten(); return; }
+    if (!antrag.modul().zurueck()) schliessen();
   }
   // Vorgangswechsel, Löschen, Sperre, Ansichtswechsel: Blatt zu, Angaben und Vordrucke vergessen (gespeichert ist schon alles)
   // vordruckeBehalten: nur die Ansicht wechselt, der Vorgang bleibt
@@ -104,19 +124,19 @@ var AntragswegApp = (function () {
     var alle = namen.filter(function (n, i) { return namen.indexOf(n) === i; });
     holSeite = true; lauf++; box.textContent = ''; box.className = 'aw';
     var h = el('h2', '', 'Formulare vom Amt holen'); h.tabIndex = -1; box.appendChild(h);
-    box.appendChild(el('p', '', 'SoLo füllt die Original-Formulare der Arbeitsagentur aus. Lade sie einmal herunter und wähle sie dann hier aus.'));
+    box.appendChild(el('p', '', 'SoLo füllt die Original-Formulare ' + antrag.stelle + ' aus. Lade sie einmal herunter und wähle sie dann hier aus.'));
     var k1 = el('div', 'aw-karte'); k1.appendChild(el('h3', '', '1. Herunterladen')); var ul = el('ul', 'aw-holen'); k1.appendChild(ul); box.appendChild(k1);
     var k2 = el('div', 'aw-karte'); k2.appendChild(el('h3', '', '2. Auswählen')); k2.appendChild(el('p', 'aw-klein', 'Du kannst alle auf einmal auswählen. Meist liegen sie im Ordner „Downloads“.'));
     var inp = el('input', 'vh'); inp.type = 'file'; inp.id = 'awDateien'; inp.multiple = true; inp.accept = 'application/pdf,.pdf'; inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
     k2.appendChild(inp); k2.appendChild(knopf('aw-chip aw-dateien', 'Dateien auswählen', function () { inp.value = ''; inp.click(); })); box.appendChild(k2);
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m);
-    var u = el('div', 'aw-unten'), los = knopf('aw-weiter', '', function () { holSeite = false; lauf++; weiter(); }); u.appendChild(los); box.appendChild(u);
+    var u = el('div', 'aw-unten'), los = knopf('aw-weiter', '', function () { holSeite = false; liestGerade = false; lauf++; weiter(); }); u.appendChild(los); box.appendChild(u);
     var liste = function () {
       ul.textContent = '';
       alle.forEach(function (n) {
         var li = el('li', da[n] ? 'da' : ''), t = el('span', 'aw-holen-t'); li.setAttribute('data-aw-vordruck', n);
-        t.appendChild(el('b', '', NAME[n])); t.appendChild(el('span', 'aw-klein', da[n] ? '✓ ausgewählt' : WOZU[n])); li.appendChild(t);
-        if (!da[n]) { var a = el('a', 'aw-chip', 'Herunterladen'); a.href = AMT[n]; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', NAME[n] + ' herunterladen'); li.appendChild(a); }
+        t.appendChild(el('b', '', antrag.vordrucke[n][0])); t.appendChild(el('span', 'aw-klein', da[n] ? '✓ ausgewählt' : antrag.vordrucke[n][1])); li.appendChild(t);
+        if (!da[n]) { var a = el('a', 'aw-chip', 'Herunterladen'); a.href = AMT[n]; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', antrag.vordrucke[n][0] + ' herunterladen'); li.appendChild(a); }
         ul.appendChild(li);
       });
       var f = fehlend(alle).length; los.hidden = f === alle.length; los.textContent = f ? 'Ohne die fehlenden weiter' : 'Jetzt ausfüllen';
@@ -125,25 +145,24 @@ var AntragswegApp = (function () {
     liste();
     inp.addEventListener('change', function () {
       var fl = [].slice.call(inp.files || []); if (!fl.length) return;
-      var n = ++lauf, ok = function () { return n === lauf && holSeite && gilt(); }, nicht = []; m.textContent = 'Die Dateien werden geprüft …';
-      ctx.lib().then(function (L) {
+      var n = ++lauf, ok = function () { return n === lauf && holSeite && gilt(); }, nicht = []; m.textContent = 'Die Dateien werden geprüft …'; liestGerade = true;
+      antrag.werkzeug().then(function (L) {
         return fl.reduce(function (vor, f) { return vor.then(function () {
           if (!ok()) return null;
           if (f.size > MAX) { nicht.push('„' + f.name + '“ ist zu groß.'); return null; }
-          return bytes(f).then(function (b) { return PdfAusfuellen.lesen(L, b).then(function (r) {
+          return bytes(f).then(function (b) { return antrag.pruefen(L, b).then(function (r) {
             if (!ok()) return;
-            var fa = r.felder && PdfAusfuellen.erkennen(r.felder);
-            if (!fa || fa.antrag !== 'ggeld') nicht.push('„' + f.name + '“ kennt SoLo nicht. Vielleicht ist es ein anderes Formular oder eine neue Fassung.');
-            else if (r.felder.some(function (x) { return x.voll; })) nicht.push('„' + f.name + '“ ist schon ausgefüllt. Lade das leere Formular noch einmal herunter.');
-            else da[fa.vordruck] = b;
+            if (r.grund === 'fremd') nicht.push('„' + f.name + '“ kennt SoLo nicht. Vielleicht ist es ein anderes Formular oder eine neue Fassung.');
+            else if (r.grund) nicht.push('„' + f.name + '“ ist schon ausgefüllt. Lade das leere Formular noch einmal herunter.');
+            else da[r.vordruck] = b;
           }); }, function () { nicht.push('„' + f.name + '“ lässt sich nicht öffnen.'); });
         }); }, Promise.resolve());
       }).then(function () {
-        if (!ok()) return; var f = liste();
+        if (!ok()) return; liestGerade = false; var f = liste();
         m.textContent = (f ? (f === 1 ? 'Ein Formular fehlt noch.' : f + ' Formulare fehlen noch.') : 'Alle Formulare sind da.') + (nicht.length ? ' ' + nicht.join(' ') : '');
         if (!f) los.focus({ preventScroll: true });
         try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { /* alte WebView */ }
-      }, function () { if (ok()) m.textContent = 'Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'; });
+      }, function () { if (!ok()) return; liestGerade = false; m.textContent = 'Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'; });
     });
     h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }
     return null;
@@ -153,6 +172,6 @@ var AntragswegApp = (function () {
   function init(c) { ctx = c; }
   function text() { return ctx ? ctx.t('ant.ausfuellen') : ''; }
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
-  function sprache() { if (!offen() || holSeite) return; if (!gilt()) { zuruecksetzen(); return; } var s = Antragsweg.seite(); geruest(); starten(); if (s && s !== Antragsweg.seite()) Antragsweg.gehe(s); }
-  return { init: init, text: text, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, sprache: sprache };
+  function sprache() { if (!offen() || holSeite) return; if (!gilt()) { zuruecksetzen(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
+  return { init: init, text: text, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id); }, ANTRAEGE: ANTRAEGE, sprache: sprache };
 })();
