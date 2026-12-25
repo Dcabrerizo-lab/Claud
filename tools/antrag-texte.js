@@ -7,7 +7,7 @@ const ROOT = path.join(__dirname, '..');
 // Von diesen Dateien stehen nur die genannten Listen auf dem Bildschirm
 const NUR = { 'akte-anlagen.js': /^(HAND|ABSEHBAR)$/, 'sozialhilfe-antrag.js': /^(FRAGEN|TAGSUEBER|GELD|ABZUG|VERM|ENTHALTEN)$/, 'but-antrag.js': /^(FRAGEN|STELLENTEXT)$/, 'uvg-antrag.js': /^(FRAGEN|TITEL|tag7)$/ };
 // Bildschirme und Fragen-Tabellen; dazu Rechenteile, deren Sätze auf dem Bildschirm erscheinen
-const DATEIEN = ['antragsfragen.js', 'antragsweg.js', 'antragsweg-app.js', 'antrag-konto.js', 'personen-stand.js', 'antrag-bogen.js']
+const DATEIEN = ['antragsfragen.js', 'antragsweg.js', 'antragsweg-app.js', 'antrag-konto.js', 'personen-stand.js', 'antrag-bogen.js', 'wohngeld-eigentum-fragen.js']
   .concat(Object.keys(NUR), fs.readdirSync(path.join(ROOT, 'src/fragen')).filter((d) => d.endsWith('.js')).sort().map((d) => 'fragen/' + d));
 const LUECKE = '\u0001';
 const MAX = 40; // Varianten je Ausdruck
