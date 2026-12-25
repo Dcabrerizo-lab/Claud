@@ -109,6 +109,10 @@ Alle Texte von „Antrag ausfüllen lassen“ sind neu und noch von keinem Mutte
 | tr, ru, uk | Fragen mit Namen | „{1}: …“, „Для этого ребёнка: {1}“ | Der Name steht wegen der Endungen oft mit Doppelpunkt. Klingt das natürlich? |
 | tr, ru, uk | arbeitsuchend melden / arbeitslos melden | iş arayan olarak bildirim / işsizlik bildirimi; заявить, что ищешь работу / о безработице; заявити, що шукаєш роботу / про безробіття | Zwei verschiedene Meldungen mit eigener Frist. Ist der Unterschied klar? |
 | tr, ru, uk | „beenden“, „verhindern“ (Hinweis zu Wohngeld und Kinderzuschlag) | sona erdirebilir, engelleyebilir; может прекратить, может помешать; може припинити, може завадити | Muss als Möglichkeit verstanden werden, nicht als sichere Folge. |
+| tr | möglicherweise nur, möglicherweise erst | belki yalnızca …, belki ancak … | Klingt „belki“ in einem Amtstext gut? Vorher stand „yalnızca … verilebilir“: das liest sich wie „nur … möglich“, das „möglicherweise“ ging verloren. |
+| tr | zählt schon der Tag, an dem das Sozialamt davon erfährt | öğrendiği günden itibaren sayılır | Ist klar, dass dieser Tag selbst mitzählt? |
+| ru, uk | „Ja“ gilt auch, wenn es um weniger als den Rundfunkbeitrag mehr ist (Regelsatz) | разница меньше, чем Rundfunkbeitrag; різниця менша, ніж Rundfunkbeitrag | Neu formuliert. Ist die Rechnung verständlich? |
+| ru, uk | rückwirkend; Die Befreiung geht bis zu 3 Jahre zurück | задним числом; до 3 лет назад / заднім числом; до 3 років назад | Klar, dass die Befreiung für vergangene Zeit gilt? |
 
 ## Antragsweg: Englisch, Arabisch, Dari (`src/lang/antragsweg/en.json`, `ar.json`, `fa-AF.json`; Schlüssel = deutscher Text, 25.12.2026)
 
