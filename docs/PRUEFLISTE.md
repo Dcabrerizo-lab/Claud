@@ -1543,9 +1543,9 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 
 ## Prüfvermerk (25.12.2026) – BAföG und laufender Kinderzuschlag, Belege nachgezogen (Marken `bafoegantrag`, `fragenbafoeg`)
 
-| Punkt | Stand | Beleg |
+| Regel | Status | Test |
 |---|---|---|
-| Alter 30 und 5 Jahre Arbeit zählen am Beginn der Ausbildung, nicht am Beginn des Zeitraums; Frage nach dem Startmonat nur bei diesen zwei Gründen | ✓ | § 11 Abs. 3 Satz 1 Nr. 2 und 3 BAföG |
-| Formblatt 07: voraussichtlich niedrigeres Einkommen im Zeitraum, Frist bis zu dessen Ende, Vorbehalt der Rückforderung | ✓ | § 24 Abs. 3 BAföG |
-| Lohn ohne Steuerbescheid: Pauschale für Arbeitskosten, Aufstellung bei höheren Kosten; Betrag aus `bafoeg.wkJahr` | ✓ | § 21 Abs. 1 BAföG, § 9a Satz 1 Nr. 1 Buchst. a EStG |
-| Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt | ✓ | § 6a Abs. 1a Nr. 3 BKGG |
+| Alter 30 und 5 Jahre Arbeit zählen am Beginn der Ausbildung, nicht am Beginn des Zeitraums; Frage nach dem Startmonat nur bei diesen zwei Gründen (§ 11 Abs. 3 Satz 1 Nr. 2 und 3 BAföG) | ✓ | `bafoegantrag` |
+| Formblatt 07: voraussichtlich niedrigeres Einkommen im Zeitraum, Frist bis zu dessen Ende, Vorbehalt der Rückforderung (§ 24 Abs. 3 BAföG) | ✓ | `fragenbafoeg` |
+| Lohn ohne Steuerbescheid: Pauschale für Arbeitskosten, Aufstellung bei höheren Kosten; Betrag aus `bafoeg.wkJahr` (§ 21 Abs. 1 BAföG, § 9a Satz 1 Nr. 1 Buchst. a EStG) | ✓ | `fragenbafoeg` |
+| Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt (§ 6a Abs. 1a Nr. 3 BKGG) | ✓ | `antrag-vorab` |
