@@ -90,9 +90,10 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
       else if (/Familienstand/.test(t)) { await wa('familienstand', 'ledig'); await wa('beziehung', 'Mein leibliches oder adoptiertes Kind'); }
       else if (/Krankenkasse/.test(t)) { await fi('kasse', 'Musterkasse'); await p.click(`#aw >> text="Alle wie ${name}"`); await chip('gesetzlich', name); await chip('gesetzlich', 'Leo'); }
       else if (/^Arbeit/.test(t)) { await fi('ag', 'Bäckerei Beispiel'); await fi('agStr', 'Marktplatz'); await fi('agNr', '1'); await fi('agPlz', '91054'); await fi('agOrt', 'Musterstadt'); await wa('lohnMonat', 'Im selben Monat'); }
+      else if (/bekommt dieses Geld/.test(t)) { if (await p.locator('#aw [data-aw-wahl="kindergeld"]').count()) await wa('kindergeld', 'Nein'); }
       else if (/Wohnung/.test(t)) { await fi('personenWohnung', '2'); await wa('pauschal', 'Miete, Nebenkosten und Heizung einzeln'); await fi('grundmiete', '430'); await fi('nebenkosten', '100'); await fi('heizkosten', '90'); await wa('sonstigeKosten', 'Nein'); await wa('warmwasser', 'Über die Heizung im Haus'); }
       else if (/Ab wann/.test(t)) await wa('beginn', 'Ab sofort');
-      await masse('Seite ' + t, fotos && /Haushalt|Auf wen|Wohnung/.test(t));
+      await masse('Seite ' + t, fotos && /Haushalt|Auf wen|Wohnung|dieses Geld/.test(t));
       await w(); if (await h() === t) { check('Seite „' + t + '“ geht weiter', false, await p.textContent('#aw .aw-meldung')); break; }
     }
     return gesehen;

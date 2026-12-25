@@ -158,6 +158,7 @@ var Akte = (function () {
       EKJN.forEach(function (q) { if ((!q[3] || q[3](p)) && !jnVon(p.jn, q[0])) aus.push({ id: q[0], seite: 'arbeit', person: i }); });
       if (!einnahmen(p).length) aus.push({ id: 'einnahmen', seite: 'einnahmen', person: i });
     });
+    kindergeldFragen(a, tag).forEach(function (i) { if (KINDERGELD.indexOf(personen[i].kindergeld) < 0 && !bekommtKindergeld(a)) aus.push({ id: 'kindergeld', seite: 'einnahmen', person: i }); });
     FRAGEN.forEach(function (f) { if (gilt(f, a) && !f.frei && !wert(f, a, tag)) aus.push({ id: f.id, seite: f.seite }); });
     VMJN.forEach(function (q) { if (!jnVon(a.vermoegen, q[0])) aus.push({ id: q[0], seite: 'vermoegen' }); });
     if (jnVon(a.vermoegen, 'auto') === 'ja' && (!(a.autos || []).length || a.autos.some(function (x) { return !txt(x.wem) || !txt(x.modell) || !betrag(x.wert); }))) aus.push({ id: 'autos', seite: 'vermoegen' });
@@ -178,10 +179,30 @@ var Akte = (function () {
     if (selbst && jnVon(a.vermoegen, 'selbstImHaushalt') === 'nein') w('selbstImHaushalt', 'vermoegen'); // VM 26
     if ((a.wohnen === 'eigentum' && jnVon(a.vermoegen, 'eigenheim') === 'nein') || (a.wohnen === 'miete' && jnVon(a.vermoegen, 'eigenheim') === 'ja')) w('eigenheim', 'vermoegen'); // KDU 19, VM 5
     (a.personen || []).forEach(function (p, i) { if (elternteilWoanders(a, p, i, tag) && jnVon(p.jn, 'elternteilAussen') === 'nein') w('elternteilAussen', 'lage', i); }); // HA 35, KI/WEP Elternteil außerhalb → Anlage UH3
+    var er = erwachseneVon(a, tag), kg = kindergeldFragen(a, tag).map(function (i) { return a.personen[i].kindergeld; });
+    if (kg.indexOf('ja') >= 0 && !bekommtKindergeld(a) && er.every(function (p) { return einnahmen(p).length; })) w('Kindergeld', 'einnahmen'); // Kind bekommt es, aber niemand ist angetippt
+    if (kg.indexOf('beantragt') >= 0 && er.length && er.every(function (p) { return jnVon(p.jn, 'andereLeistung') === 'nein'; })) w('andereLeistung', 'lage', 0);
     if (eigenesKonto(a, privat) && jnVon(a.vermoegen, 'konto') === 'nein') w('konto', 'vermoegen'); // HA Konto, VM Konto
     faktenOffen(a, tag).filter(function (f) { return f.beantwortet; }).forEach(function (f) { aus.push({ id: f.id, seite: f.seite, grund: 'widerspruch', fakt: f.fakt }); });
     return aus;
   }
+  // Kindergeld (Entscheidung 25.12.2026): Kind unter 25 im Haushalt und nichts dazu im Check → ausdrücklich fragen, je Kind; „Weiter“ beantwortet es nie.
+  // Vordruck: EK Nr. 23 (Kreuz bei der Person, die es bekommt); beantragt → HA/WEP „andere Leistungen“; unklar oder offen → weder „Kindergeld“ noch „Keine“ ankreuzen
+  var KINDERGELD = ['ja', 'nein', 'beantragt', 'unklar'];
+  function erwachseneVon(a, tag) { return (a.personen || []).filter(function (p, i) { return /^(HA|WEP)$/.test(blatt(p, i, tag) || ''); }); }
+  function bekommtKindergeld(a) { return (a.personen || []).some(function (p) { return einnahmen(p).indexOf('Kindergeld') >= 0; }); }
+  function kindergeldFragen(a, tag) {
+    if (((a.checkStand || {}).fakten || []).indexOf('ein|Kindergeld|0|ja') >= 0) return [];
+    return (a.personen || []).map(function (p, i) { return i; }).filter(function (i) { return i && a.personen[i].rolle === 'kind' && unter(25)(a.personen[i], tag); });
+  }
+  function kindergeldAntwort(a, i, v, tag) {
+    var er = erwachseneVon(a, tag), ein = er.length === 1 ? er[0] : null; a.personen[i].kindergeld = v;
+    var ja = kindergeldFragen(a, tag).some(function (k) { return a.personen[k].kindergeld === 'ja'; });
+    if (ja && ein && !bekommtKindergeld(a)) { ein.einnahmen = einnahmen(ein).filter(function (x) { return x !== 'Keine'; }).concat('Kindergeld'); a.kindergeldAuto = true; } // nur eine Person kommt in Frage
+    if (!ja && a.kindergeldAuto) { er.forEach(function (p) { p.einnahmen = einnahmen(p).filter(function (x) { return x !== 'Kindergeld'; }); }); delete a.kindergeldAuto; }
+    if (v === 'beantragt' && ein && jnVon(ein.jn, 'andereLeistung') !== 'ja') { ein.jn = ein.jn || {}; ein.jn.andereLeistung = 'ja'; if (a.gesehen) delete a.gesehen.lage; } // dieselbe Tatsache; die Seite wird noch einmal gezeigt
+  }
+  function kindergeldOffen(a, tag) { return !bekommtKindergeld(a) && kindergeldFragen(a, tag).some(function (i) { return !/^(nein|beantragt)$/.test(a.personen[i].kindergeld || ''); }); }
   // Der andere Elternteil lebt sicher nicht im Haushalt: eigenes Kind und alleinerziehend, Kind nur der Partnerin/des Partners, oder das Kind lebt abwechselnd
   // beim anderen Elternteil. Ausnahme: gestorben (eigene Antwort elternteilTot)
   function elternteilWoanders(a, p, i, tag) {
@@ -349,7 +370,7 @@ var Akte = (function () {
         x('chbxEinkommenMonat', p.lohnMonat === 'laufend'); x('chbxEinkommenFolgemonat', p.lohnMonat === 'folge');
       }
       EKJN.forEach(function (q) { if (q[1] && (!q[3] || q[3](p))) k(q[1], jnVon(p.jn, q[0])); });
-      einnahmen(p).forEach(function (y) { x('chbxEinnahme' + y, true); });
+      einnahmen(p).forEach(function (y) { if (y !== 'Keine' || !kindergeldOffen(a, tag)) x('chbxEinnahme' + y, true); });
     } else if (vordruck === 'VM') {
       VMJN.forEach(function (q) { k(q[1], jnVon(a.vermoegen, q[0])); });
       if (jnVon(a.vermoegen, 'auto') === 'ja') (a.autos || []).slice(0, 6).forEach(function (au, i) {
@@ -373,7 +394,7 @@ var Akte = (function () {
       if (mitbewohner(a, tag) || personen.some(function (y, i) { return i && !blatt(y, i, tag); })) aus.push('mitbewohner'); folge('HA'); }
     else if (vordruck === 'WEP' || vordruck === 'KI') { aus = ['nummern', 'geschlecht', 'geburtsname'].concat(vordruck === 'KI' ? ['kindRest'] : [], ausland(p) ? ['einreise'] : [], vordruck === 'WEP' && nichts5(p) ? ['lebensunterhalt'] : []); if (bl === vordruck) folge(vordruck); }
     else if (vordruck === 'KDU') aus = ['flaeche', 'heizart'].concat(a.wohnen === 'eigentum' ? ['eigentum'] : [], a.warmwasser === 'dezentral' ? ['warmwasserBrennstoff'] : [], ['direktzahlung']);
-    else if (vordruck === 'EK') aus = ['versicherungen', 'ausbildungsfoerderung'].concat(p.arbeit === 'ja' && jnVon(p.jn, 'zweiteStelle') === 'ja' ? ['zu:zweiteStelle'] : [], p.arbeit === 'ja' && jnVon(p.jn, 'fahrtkosten') === 'ja' ? ['zu:fahrtkosten'] : [], einnahmen(p).indexOf('Sonstige') >= 0 ? ['zu:sonstigeEinnahmen'] : []);
+    else if (vordruck === 'EK') aus = ['versicherungen', 'ausbildungsfoerderung'].concat(p.arbeit === 'ja' && jnVon(p.jn, 'zweiteStelle') === 'ja' ? ['zu:zweiteStelle'] : [], p.arbeit === 'ja' && jnVon(p.jn, 'fahrtkosten') === 'ja' ? ['zu:fahrtkosten'] : [], einnahmen(p).indexOf('Sonstige') >= 0 ? ['zu:sonstigeEinnahmen'] : [], kindergeldOffen(a, tag) ? ['kindergeld'] : []);
     else if (vordruck === 'VM') VMJN.forEach(function (q) { if (jnVon(a.vermoegen, q[0]) === 'ja' && q[0] !== 'eigenheim') aus.push('zu:' + q[0]); });
     else aus = ['ganz'];
     if (vordruck === 'VM' && jnVon(a.vermoegen, 'auto') === 'ja' && (a.autos || []).length > 6) aus.push('mehrAutos');
@@ -524,6 +545,6 @@ var Akte = (function () {
   }
   var STAAT = { D: 'deutsch', TUR: 'türkisch', SYR: 'syrisch', UKR: 'ukrainisch', AFG: 'afghanisch', IRQ: 'irakisch', IRN: 'iranisch', POL: 'polnisch', ROU: 'rumänisch', BGR: 'bulgarisch', ITA: 'italienisch', GRC: 'griechisch', HRV: 'kroatisch', RUS: 'russisch', SOM: 'somalisch', ERI: 'eritreisch', AUT: 'österreichisch', ESP: 'spanisch', FRA: 'französisch', HUN: 'ungarisch' };
 
-  return { faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;
