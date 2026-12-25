@@ -41,7 +41,9 @@ var RundfunkAntrag = (function () {
   function rf(a) { return a.rf || {}; }
   function grund(a) { return GRUENDE.filter(function (g) { return g[0] === rf(a).grund; })[0] || null; }
   // Wer beantragt: die Person mit dem Bescheid. Allein im Haushalt ist es klar, sonst wird gefragt
-  function wer(a) { var l = a.personen || [], i = l.length === 1 && (!rf(a).wer || rf(a).wer === l[0].id) ? 0 : l.map(function (p) { return p.id; }).indexOf(rf(a).wer); return i >= 0 && (l.length === 1 || rf(a).wer) ? { p: l[i], i: i } : null; }
+  // Kinder, die nicht hier leben (Rolle kindAussen, src/fragen/verzeichnis.js), zählen nicht als Bewohner und können nicht beantragen
+  function hier(p) { return p.rolle !== 'kindAussen'; }
+  function wer(a) { var l = a.personen || [], allein = l.filter(hier).length === 1, i = allein && (!rf(a).wer || rf(a).wer === l[0].id) ? 0 : l.map(function (p) { return hier(p) ? p.id : null; }).indexOf(rf(a).wer); return i >= 0 && (allein || rf(a).wer) ? { p: l[i], i: i } : null; }
   function nummer(v) { var t = txt(v).replace(/\s/g, ''); return /^\d{9}$/.test(t) ? t : ''; } // Beitragsnummer: 9-stellig; das 10- oder 15-stellige Aktenzeichen ist etwas anderes
   function bekannt(r) { return r.nummerUnbekannt === true ? '' : nummer(r.beitragsnummer); } // „weiß ich nicht“ löscht eine eingetragene Nummer nicht
   function weg(a) { var g = grund(a); return !g ? '' : g[1] === H || g[1] === B ? 'schreiben' : 'online'; }
@@ -71,8 +73,8 @@ var RundfunkAntrag = (function () {
   }
   // § 4 Abs. 7 Satz 4 RBStV: Namen der weiteren volljährigen Bewohner. offen = Alter unbekannt oder mehr Menschen in der Wohnung als erfasst
   function mitbewohner(a, tag, w) {
-    var l = (a.personen || []).filter(function (p, i) { return i !== w.i; }), voll = l.filter(function (p) { var x = A().alter(p.geb, tag); return x !== null && x >= 18; }), n = txt(a.personenWohnung);
-    return { namen: voll.filter(function (p) { return txt(p.vor) && txt(p.nach); }).map(function (p) { return txt(p.vor) + ' ' + txt(p.nach); }), offen: l.some(function (p) { return A().alter(p.geb, tag) === null; }) || voll.some(function (p) { return !txt(p.vor) || !txt(p.nach); }) || !/^\d+$/.test(n) || +n !== (a.personen || []).length };
+    var l = (a.personen || []).filter(function (p, i) { return i !== w.i && hier(p); }), voll = l.filter(function (p) { var x = A().alter(p.geb, tag); return x !== null && x >= 18; }), n = txt(a.personenWohnung);
+    return { namen: voll.filter(function (p) { return txt(p.vor) && txt(p.nach); }).map(function (p) { return txt(p.vor) + ' ' + txt(p.nach); }), offen: l.some(function (p) { return A().alter(p.geb, tag) === null; }) || voll.some(function (p) { return !txt(p.vor) || !txt(p.nach); }) || !/^\d+$/.test(n) || +n !== (a.personen || []).filter(hier).length };
   }
 
   // [{ id, seite, person?, grund? }]; grund 'sperre' = so ist kein Antrag möglich
@@ -121,7 +123,7 @@ var RundfunkAntrag = (function () {
     var w = wer(a), brief = weg(a) === 'schreiben', aus = [brief ? 'schreiben' : 'onlineFormular', 'unterschrift', 'nachweisKopie']; if (w && !brief && !anrede(a, privat, w.p)) aus.push('anrede'); if (w && !brief && !FAMTEXT[w.p.familienstand]) aus.push('familienstand');
     if (rf(a).grund === 'studium') aus.push('nachweisBedarf'); if (rf(a).angemeldet === 'ja' && !bekannt(rf(a))) aus.push('beitragsnummer');
     // Hinweise: bis drei Jahre rückwirkend (§ 4 Abs. 4); nach knapper Ablehnung nur ein Jahr (Abs. 6 Satz 4), Grenze „weniger als der Rundfunkbeitrag“ ohne Zahl; gilt nicht für Mitbewohner und bei Kindern nicht für die Eltern (Abs. 3)
-    aus.push('hinweis:rueckwirkend'); if (rf(a).grund === 'knapp') aus.push('hinweis:einJahr'); if (w && w.p.rolle === 'kind') aus.push('hinweis:nichtFuerEltern'); if (w && (a.personen || []).some(function (p, i) { return i !== w.i && !erstreckt(a, tag, w, p, i); })) aus.push('hinweis:nichtFuerMitbewohner'); if (w && mitbewohner(a, tag, w).offen) aus.push('mitbewohner'); return aus;
+    aus.push('hinweis:rueckwirkend'); if (rf(a).grund === 'knapp') aus.push('hinweis:einJahr'); if (w && w.p.rolle === 'kind') aus.push('hinweis:nichtFuerEltern'); if (w && (a.personen || []).some(function (p, i) { return i !== w.i && hier(p) && !erstreckt(a, tag, w, p, i); })) aus.push('hinweis:nichtFuerMitbewohner'); if (w && mitbewohner(a, tag, w).offen) aus.push('mitbewohner'); return aus;
   }
   return { GRUENDE: GRUENDE, STUDIUM: STUDIUM, LEISTUNG: LEISTUNG, HINWEIS: HINWEIS, weg: weg, wechsle: wechsle, aufraeumen: aufraeumen, bestaetige: bestaetige, schreiben: schreiben, AN: AN, ONLINE: ONLINE, FASSUNGEN: [], sperre: sperre, bereit: bereit, fehlende: fehlende, datenblatt: datenblatt, vonHand: vonHand };
 })();
