@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Capacitor
 
@@ -13,6 +14,8 @@ public class VordruckPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "behalte", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "loeschen", returnType: CAPPluginReturnPromise)
     ]
+    /// Zählt „Alles löschen“: Eine Antwort, die erst danach eintrifft, legt keine Datei mehr an (nur in warteschlange benutzen)
+    private var geloescht = 0
     fileprivate static let max = 12 * 1024 * 1024
     private let warteschlange = DispatchQueue(label: "de.sozialleistungslotse.vordruck")
     private let adressen: [String: String] = {
@@ -43,6 +46,11 @@ public class VordruckPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    /// Kurzer Fingerabdruck statt Klartext: Dateinamen und gemerkte Adressen verraten nicht, um welches Formular es geht
+    private func kurz(_ t: String) -> String {
+        return SHA256.hash(data: Data(t.utf8)).prefix(10).map { String(format: "%02x", $0) }.joined()
+    }
+
     private func adresse(_ id: String?) -> URL? {
         guard let id = id, id.range(of: "^[A-Za-z0-9_#-]{1,24}$", options: .regularExpression) != nil, let s = adressen[id], s.hasPrefix("https://") else { return nil }
         return URL(string: s)
@@ -59,10 +67,10 @@ public class VordruckPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func datei(_ id: String, _ endung: String) -> URL? {
-        return ordner()?.appendingPathComponent(id.replacingOccurrences(of: "#", with: ".") + endung)
+        return ordner()?.appendingPathComponent(kurz(id) + endung)
     }
 
-    /// Adresse und ETag der behaltenen Datei
+    /// Fingerabdruck der Adresse und ETag der behaltenen Datei
     private func merkmal(_ id: String) -> [String] {
         guard let u = datei(id, ".txt"), let t = try? String(contentsOf: u, encoding: .utf8) else { return ["", ""] }
         let z = t.components(separatedBy: "\n")
@@ -70,7 +78,7 @@ public class VordruckPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     private func behalten(_ id: String, _ url: URL) -> Data? {
-        guard merkmal(id)[0] == url.absoluteString, let u = datei(id, ".pdf") else { return nil }
+        guard merkmal(id)[0] == kurz(url.absoluteString), let u = datei(id, ".pdf") else { return nil }
         return try? Data(contentsOf: u)
     }
 
@@ -82,6 +90,7 @@ public class VordruckPlugin: CAPPlugin, CAPBridgedPlugin {
         warteschlange.async {
             let tag = self.merkmal(id)[1]
             let alt = self.behalten(id, url)
+            let stand = self.geloescht
             let k = URLSessionConfiguration.ephemeral
             k.timeoutIntervalForRequest = 20
             k.timeoutIntervalForResource = 60
@@ -107,13 +116,18 @@ public class VordruckPlugin: CAPPlugin, CAPBridgedPlugin {
                         call.resolve(["data": x.base64EncodedString(), "von": "geraet"])
                         return
                     }
+                    // Seite lehnt gerade ab oder ist überlastet: behaltene gute Datei nehmen. 404 und 410 nicht, dann gibt es wohl einen neuen Vordruck
+                    if [401, 403, 429].contains(a.statusCode) || a.statusCode >= 500, let x = alt {
+                        call.resolve(["data": x.base64EncodedString(), "von": "geraet"])
+                        return
+                    }
                     if a.statusCode != 200 || d.count < 1000 || Data(d.prefix(4)) != Data("%PDF".utf8) {
                         call.reject("Das Amt liefert den Vordruck nicht: Antwort \(a.statusCode)", "AMT")
                         return
                     }
-                    if let neu = self.datei(id, ".neu"), let info = self.datei(id, ".neutxt") {
+                    if stand == self.geloescht, let neu = self.datei(id, ".neu"), let info = self.datei(id, ".neutxt") {
                         try? d.write(to: neu, options: .atomic)
-                        try? (url.absoluteString + "\n" + (a.value(forHTTPHeaderField: "ETag") ?? "")).write(to: info, atomically: true, encoding: .utf8)
+                        try? (self.kurz(url.absoluteString) + "\n" + (a.value(forHTTPHeaderField: "ETag") ?? "")).write(to: info, atomically: true, encoding: .utf8)
                     }
                     call.resolve(["data": d.base64EncodedString(), "von": "netz"])
                 }
@@ -141,6 +155,7 @@ public class VordruckPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func loeschen(_ call: CAPPluginCall) {
         warteschlange.async {
+            self.geloescht += 1
             if let o = self.ordner() { try? FileManager.default.removeItem(at: o) }
             call.resolve()
         }

@@ -226,7 +226,7 @@ var Arbeitsplatz = (function () {
     var nur = function (x) { return hier.indexOf(x.id) >= 0; }, un = ctx.unterlagen().filter(nur), sch = ctx.schritte().filter(nur), sp = el('div', 'pc-halb');
     if (un.length) { var d1 = el('section'); d1.appendChild(el('h3', 'pc-h3', 'Unterlagen, die noch fehlen')); un.forEach(function (x) { d1.appendChild(el('p', 'pc-fett', x.name)); var ul = el('ul'); x.items.forEach(function (i) { ul.appendChild(el('li', '', i)); }); d1.appendChild(ul); }); sp.appendChild(d1); }
     if (sch.length) { var d2 = el('section'), ol = el('ol'); d2.appendChild(el('h3', 'pc-h3', 'Nächste Schritte')); sch.forEach(function (x) { ol.appendChild(el('li', '', x.text)); }); d2.appendChild(ol); sp.appendChild(d2); }
-    if (sp.firstChild) m.appendChild(sp); b.appendChild(m); var r = moeglich(), rw = el('div'); rw.id = 'apRechenweg'; rw.hidden = true; r.insertBefore(rw, r.children[1]); b.appendChild(r); // Platz für Rechenweg und „Was wäre, wenn“ (Zweig claude/rechenweg): leer und versteckt, bis er fertig ist
+    if (sp.firstChild) m.appendChild(sp); b.appendChild(m); b.appendChild(moeglich()); // Rechenweg und „Was wäre, wenn?“ stehen im Reiter „Ergebnis“ an den Karten (src/rechenweg-lader.js), nicht doppelt hier
     if (fokus) fokusAuf(h);
   }
 

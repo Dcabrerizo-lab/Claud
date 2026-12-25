@@ -33,7 +33,7 @@ var SozialhilfeAntrag = (function () {
     ['stationaer', 'Lebt in einer stationären Pflegeeinrichtung oder besonderen Wohnform', 'HSD', null, 1], ['unterbringung', 'Voll- oder teilstationär untergebracht (z. B. Werkstatt, Tagesstätte, Heim, Krankenhaus)', 'S', null, 1],
     ['teilstationaer', 'Besucht eine Werkstatt für behinderte Menschen, Tagesstätte oder Tagesförderstätte', 'HD', null, 1], ['verlassen2Monate', 'In den letzten zwei Monaten eine stationäre Einrichtung verlassen', 'HSD', null, 1],
     ['minderjaehrigAussen', 'Bis vor zwei Monaten als Minderjährige/r außerhalb des elterlichen Haushalts gelebt', 'HSD', null, 1], ['umzug12', 'In den letzten 12 Monaten umgezogen', 'SD', null, 1], ['eingliederung', 'Bezieht ambulante Eingliederungshilfe', 'SD', null, 1],
-    ['angehoerige100000', 'Ein Elternteil oder ein Kind hat 100.000 € oder mehr Einkommen im Jahr', 'HSD', null, 1],
+    ['angehoerige100000', 'Ein Elternteil oder ein Kind hat mehr als 100.000 € Einkommen im Jahr', 'HSD', null, 1],
     ['erwerbsgemindert', 'Erwerbsgemindert oder arbeitsunfähig', 'HSD'], ['emDauer', 'Voll erwerbsgemindert auf Dauer', 'HSD', ja('erwerbsgemindert')], ['behindert', 'Behindert', 'SD'], ['pflegebeduerftig', 'Pflegebedürftig', 'SD'],
     ['fremdverschulden', 'Durch Fremdverschulden verursacht', 'SD', function (p) { return ja('erwerbsgemindert')(p) || ja('behindert')(p) || ja('pflegebeduerftig')(p); }, 1],
     ['ausweis', 'Schwerbehindertenausweis', 'HSD'], ['merkG', 'Merkzeichen G oder aG', 'HD', ja('ausweis')],
