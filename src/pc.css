@@ -27,9 +27,12 @@
 .pc-tabelle thead th { color: var(--muted); font-size: var(--fs-s); font-weight: 600; } .pc-tabelle tbody th { font-weight: 700; }
 .pc-tabelle { overflow-wrap: break-word; } .pc-tabelle tbody th { min-width: 5em; } .pc-tabelle td:nth-child(3) { min-width: 8em; }
 .pc-tabelle .pc-gleich { color: var(--muted); font-weight: 400; } .pc-tabelle .pc-klein { display: block; }
-.pc-tabelle .pc-offen-z { background: var(--warn-bg); } .pc-tabelle .pc-rechtsb { text-align: end; white-space: nowrap; }
+.pc-tabelle .pc-rechtsb { text-align: end; white-space: nowrap; }
 .pc-gut { color: var(--accent); font-weight: 600; } .pc-offen { color: var(--warn); font-weight: 600; } .pc-grau, .pc-klein { color: var(--muted); } .pc-klein { font-size: var(--fs-s); } .pc-fett { font-weight: 700; }
-.pc-offen-z .pc-offen, .pc-offen-z .pc-klein { color: var(--ink); }
+.pc-angaben { display: grid; gap: 12px; min-width: 0; }
+.pc-warn { display: grid; gap: 8px; justify-items: start; padding: 14px 16px; border-radius: 8px; background: var(--warn-bg); color: var(--ink); border-inline-start: 4px solid var(--warn); } .pc-warn ul { margin: 0; padding-inline-start: 20px; }
+.pc-abgelaufen { color: var(--bad, var(--warn)); font-weight: 700; } .pc-meldung { padding: 4px 12px; border-radius: 8px; background: var(--accent-soft); } .pc-rechtsb > .pc-link { margin-inline-start: 12px; font-size: var(--fs-s); }
+@media print { #apKopf, #apFlaeche { display: none !important; } } /* Notiz und Fallname nie auf Papier (Prüfer-Fund M1) */
 .pc-rechts { display: grid; gap: 12px; min-width: 0; padding: 20px 24px; border-radius: 12px; background: var(--accent-soft); } .pc-rechts > .pc-knopf, .pc-rechts > .pc-link { justify-self: start; }
 .pc-rechts .pc-grau, .pc-rechts .pc-klein, .pc-rechts .pc-offen { color: var(--ink); }
 .pc-liste { list-style: none; margin: 0; padding: 0; } .pc-liste > li { padding: 10px 0; border-bottom: 1px solid var(--line); }
@@ -45,6 +48,9 @@
 .ap-flaeche:not(.pm) #v-ordner { display: none !important; }
 .app.pm #apKopf, .app.pm #apFlaeche { display: none; }
 @media (min-width: 64em) { html.ber-an .app.ap-an > .shell { max-width: 1640px; } }
+.pc-rechts { align-self: stretch; align-content: start; min-height: calc(100vh - 170px); box-sizing: border-box; }
+.pc-mitte .aw-unten { position: static; background: none; border: 0; padding: 0; }
+.pc-mitte .aw-weiter { flex: 0 1 auto; min-width: 11em; min-height: 48px; border-radius: 8px; padding-inline: 32px; }
 .pc-mitte > .af.aw { max-width: none; } .pc-mitte .aw h2 { font-size: var(--fs-l); }
 /* ===== PC-Ansicht für Ratsuchende (html.pc-rs, src/pc-ansicht.js) ===== */
 @media screen and (min-width: 1024px) {

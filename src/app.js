@@ -6752,9 +6752,11 @@
     var apInhalt = function () { return started && edited && lastOut ? zsDe(function () { return kbInhalt(null); }) : null; };
     Arbeitsplatz.init({
       an: faelleAn, ansicht: function () { return aktAnsicht; }, unterseite: function () { return usAktiv.ordner || ''; },
-      fall: function () { var a = faelleAn() ? tresor.aktiv() : null; return a ? { id: a.id, name: bwKuerzel && a.name && window.Faelle ? Faelle.kuerzel(a.name) : a.name || 'ohne Namen' } : null; },
-      haushalt: function () { if (!started || !edited) return ''; var k = kinderZahl(); return (state.adults === 2 ? '2 Erwachsene' : '1 erwachsene Person') + (k ? ', ' + (k === 1 ? '1 Kind' : k + ' Kinder') : '') + (person.ort ? ' · ' + String(person.ort).replace(/^\s*\d{5}\s*/, '') : ''); },
-      frist: function () { var r = null, d = new Date(), f; Store.get('lotse.fristliste', function (v) { r = v; }); f = window.Faelle ? Faelle._intern.naechsteFrist(r, Faelle._intern.tagStr(d)) : null; return !f ? '' : f.bis ? Fmt.datum(new Date(f.bis + 'T12:00:00'), 'de') : 'ohne Datum'; },
+      fall: function () { var a = faelleAn() ? tresor.aktiv() : null; return a ? { id: a.id, name: (window.Faelle && a.name ? Faelle.anzeige(a.id) : '') || a.name || 'ohne Namen' } : null; }, // wie in der Fallliste: Kürzel und Unterscheidung bei gleichen Namen
+      haushalt: function () { if (!started || !edited) return ''; var k = kinderZahl(); return (state.adults === 2 ? '2 Erwachsene' : '1 erwachsene Person') + (k ? ', ' + (k === 1 ? '1 Kind' : k + ' Kinder') : ''); },
+      ort: function () { return started && edited && person.ort ? String(person.ort).replace(/^\s*\d{5}\s*/, '') : ''; }, check: function () { return faelleAn() && started && edited ? state : null; },
+      heute: function () { return Faelle._intern.tagStr(new Date()); }, datum: function (d) { return Fmt.datum(new Date(d + 'T12:00:00'), 'de'); },
+      fristen: function () { var r = null; if (faelleAn()) Store.get('lotse.fristliste', function (v) { r = v; }); if (r == null || !window.FristenOrdner) return []; try { return FristenOrdner.normiere(r, Faelle._intern.tagStr(new Date())).e.filter(function (x) { return !x.erledigt; }); } catch (e) { return []; } },
       ergebnis: function () { var i = apInhalt(), b = {}; if (!i) return null; i.hilfen.forEach(function (x) { b[x.id] = x.betrag; }); return lastOut.results.map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, stufe: r.level, betrag: b[r.id] || '' }; }); },
       unterlagen: function () { var i = apInhalt(); return i ? i.unterlagen.filter(function (x) { return x.items.length; }) : []; },
       schritte: function () { var i = apInhalt(); return i ? i.hilfen.filter(function (x) { return x.schritt; }).map(function (x) { return { id: x.id, text: x.name + ': ' + x.schritt }; }) : []; },
