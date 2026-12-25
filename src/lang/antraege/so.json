@@ -47,5 +47,7 @@
   "ant.n.nachfragen": "Muddo dheer jawaab la'aan: {name}",
   "f.onlineLink": "Fur codsiga onlaynka",
   "ant.bescheid": "Hubi go'aanka",
-  "ant.wid.vorbei": "Sida xisaabtan muujinayso, maalintii ugu dambaysay ee looga soo horjeesto go'aanka (Bescheid) waxay ahayd {datum}. Haddii warqaddu goor dambe timid ama go'aanku uusan sheegin sida aad uga soo horjeesan karto (Rechtsbehelfsbelehrung), waqtigu weli wuu socon karaa. Xarun la-talin ayaa hubin karta arrintan – iyo sidoo kale in go'aanka weli la beddeli karo."
+  "ant.wid.vorbei": "Sida xisaabtan muujinayso, maalintii ugu dambaysay ee looga soo horjeesto go'aanka (Bescheid) waxay ahayd {datum}. Haddii warqaddu goor dambe timid ama go'aanku uusan sheegin sida aad uga soo horjeesan karto (Rechtsbehelfsbelehrung), waqtigu weli wuu socon karaa. Xarun la-talin ayaa hubin karta arrintan – iyo sidoo kale in go'aanka weli la beddeli karo.",
+  "ant.ausfuellen": "Codsiga ku buuxi SoLo",
+  "ant.nurDe": "Foomamku waa af Jarmal. Boggaganna hadda waa af Jarmal oo keliya."
 }

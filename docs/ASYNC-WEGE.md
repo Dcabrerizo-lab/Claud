@@ -30,7 +30,8 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 |---|---|---|
 | Brief prüfen: Dokument-Scanner bzw. Kamera der App (`fotoText`) | `elNurAktuell`; Scan-Ordner nur vom neuesten Scan geleert (`scanLaufNr` in `fotoText`) | [kette-bild-bescheid-scan] |
 | Amtliches PDF ausfüllen: Datei lesen, Fassung erkennen, neue Datei erzeugen (noch in keinem Paket) | `marke()` in src/pdf-ausfuellen.js (Lauf und Vorgang) | `test/test-pdf-ausfuellen.js` (Fall gewechselt beim Lesen und beim Füllen, Gegenprobe) |
-| Antragsweg: mehrere Formulare nacheinander füllen (noch in keinem Paket) | Laufzähler und Vorgang in `speichern()`, src/antragsweg.js | `test/test-antragsweg.js` (Fall gewechselt) |
+| Antragsweg: mehrere Formulare nacheinander füllen | Laufzähler und Vorgang in `fuellenAlle()`, src/antragsweg.js | `test/test-antragsweg.js` (Fall gewechselt) |
+| Antragsweg: gewählte Vordrucke lesen; Modul laden | Laufzähler und Vorgang in `holen()`, src/antragsweg-app.js; `nr` und Vorgang in src/antragsweg-lader.js | `test/test-antragsweg-app-browser.js`, [blaetter-vorgang] |
 | Kontoauszug: Kamera der App (`ctx.foto`) | `laufNr` in src/kontoauszug.js (gleicher Weg wie Bild/PDF) | – |
 
 ## Wege ohne Ergebnis in einem anderen Vorgang (geprüft 15.12.2026)

@@ -4742,6 +4742,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antragsweg-app",
+   "bereich": "Bedienung",
+   "pruefung": "Antrag ausfüllen lassen in SoLo Start: Kette Check → Antragsmappe → Antragsweg → Vordrucke wählen → Druckdatei im echten Browser; Vorgang wechseln und zurück ohne Verlust und ohne Angaben des anderen Vorgangs; Neuladen, PIN, Löschen; Haushaltsakte, Konto und Nummern nie in der Weitergabe; benutzte, fremde und kaputte Dateien abgelehnt; Schrift 200 %, Arabisch, hell/dunkel, Handy/PC",
+   "herkunft": "Auftrag David 25.12.2026 (Antragsweg in die App)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-app-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster, 4 technische Fassungen für mindestens 10 Länder): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie",

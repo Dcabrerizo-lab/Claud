@@ -925,6 +925,7 @@
     if (!$('mappe').hidden) buildMappe();
     if (!$('ergBlatt').hidden) ebBauen();
     renderScan();
+    if (window.AntragswegApp) AntragswegApp.sprache();
     if (window.Ausfuellhilfe) Ausfuellhilfe.sprache(); // offene Ausfüllhilfe neu zeichnen
     if (window.Kontoauszug) Kontoauszug.sprache(); // Knopf und offenes Blatt „Werte vom Kontoauszug“
     if (esModus) esRender();
@@ -2191,6 +2192,8 @@
     return Object.prototype.hasOwnProperty.call(I18N.de, k) ? { text: t(k), de: false } : { text: f.warum, de: lang !== 'de' };
   }
   var HINWEIS_FUER = { gsa: 'gsa', hlu: 'hlu', wg: 'wohngeld', wbs: 'wbs' };
+  // „Antrag ausfüllen lassen“ (src/antragsweg-app.js, nur SoLo Start): zurzeit nur Grundsicherungsgeld (Jobcenter)
+  function antragswegFuer(id) { return id === 'ggeld' && window.AntragswegApp ? function () { AntragswegApp.oeffnen(); } : null; }
   function antraegeHtml(ids, briefe, ohneOrt) {
     var nameLang = function (r) { return '<span' + (lang === 'de' ? '' : ' lang="de"') + '>' + esc(r.name) + '</span>' + (lang === 'de' ? '' : ' <span class="small">(' + esc(t('n.' + r.id)) + ')</span>'); };
     var satzP = function (s) { return '<p class="small"' + (s.de ? ' lang="de" dir="ltr"' : '') + '>' + esc(s.text) + '</p>'; };
@@ -2204,6 +2207,7 @@
       if (f.art !== 'link') { if (HINWEIS_FUER[f.id]) hinweise[HINWEIS_FUER[f.id]] = f; return; }
       var r = g(LINK_FUER[f.id]);
       h += '<section class="ant-zeile ant-form" data-ant="f-' + esc(f.id) + '" data-leistung="' + esc(LINK_FUER[f.id] || f.id) + '"><h4 lang="de" dir="ltr">' + esc(f.titel) + '</h4>' +
+        (antragswegFuer(LINK_FUER[f.id]) ? '<p class="btns"><button type="button" class="btn primary" data-aw-start>' + esc(AntragswegApp.text()) + '</button></p>' : '') + // Antragsweg (src/antragsweg-app.js)
         '<p class="form-link"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + afh(f.id) + hilfe(f) + tipp(r) + '</section>';
     });
     briefe.forEach(function (r) {
@@ -2332,6 +2336,7 @@
     $('mappe').addEventListener('click', function (ev) {
       var ah = ev.target && ev.target.closest && ev.target.closest('[data-afh]');
       if (ah && window.Ausfuellhilfe) { Ausfuellhilfe.oeffnen(ah.getAttribute('data-afh')); return; } // Ausfüllhilfe
+      if (ev.target && ev.target.closest && ev.target.closest('[data-aw-start]')) { antragswegFuer('ggeld')(); return; }
       var ww =ev.target && ev.target.closest && ev.target.closest('[data-weg-waehlen]');
       if (ww) { // „Weg wählen“: zur Weg-Wahl oben in der Mappe, Fokus auf die erste Möglichkeit
         var r1 = $('pick').querySelector('input[data-weg="' + ww.getAttribute('data-weg-waehlen') + '"]');
@@ -3760,6 +3765,8 @@
     vgAnlegen: function (name) { var f = document.createElement('input'); f.value = name; vgAnlegen(f); },
     vgOeffnen: function (id) { vgOeffnen(id); },
     vgListe: function () { return tresor && tresor.bereit() ? tresor.liste() : []; },
+    vgDaten: function (id) { return vgDaten(id); }, aktiv: function () { return tresor && tresor.bereit() ? tresor.aktiv().name : ''; }, fertig: function () { return tresor.fertig().then(function () { return true; }); }, pinSetzen: function (pin) { return tresor.pinSetzen(pin); }, // test/test-antragsweg-app-browser.js
+    weitergabeDaten: function () { return vorgangDatenGeben(true); },
     loeschen: function (alle) { angabenLoeschen(!!alle); }, // test/test-blaetter-vorgang.js
     haushaltZeile: function () { return haushaltZeile(); }, // Zeile „Haushalt“ der Briefe/Ausfüllhilfe (test/test-haushalt-derive.js)
     sperren: function () { vgSperrenJetzt(); }
@@ -4440,6 +4447,7 @@
     if (window.Schulden && Schulden.blattOffen && Schulden.blattOffen() && aktAnsicht !== 'schulden') { Schulden.zurueck(); return true; }
     if (!$('legal').hidden) { closeLegal(); return true; }
     if (window.Kontoauszug && Kontoauszug.offen()) { Kontoauszug.schliessen(); return true; } // Werte vom Kontoauszug (Blatt über dem Check)
+    if (window.AntragswegApp && AntragswegApp.offen()) { AntragswegApp.zurueck(); return true; } // Antrag ausfüllen: eine Seite zurück, auf der ersten zu
     if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) { Ausfuellhilfe.schliessen(); return true; } // Ausfüllhilfe (Blatt über der Mappe)
     if (!$('mappe').hidden) { closeMappe(); return true; }
     return false;
@@ -4500,7 +4508,7 @@
     if (a === 'start') sucheRueck = '';
     if (window.Suche && Suche.offen()) Suche.schliessen(false); // Such-Fenster zu, wenn die App die Ansicht wechselt (z. B. Leiste, Link)
     if (window.Bausteine) Bausteine.hilfeSchliessen(false);
-    if (a !== vorA) { if (window.Kontoauszug && Kontoauszug.zuruecksetzen) Kontoauszug.zuruecksetzen(); if (window.Ausfuellhilfe && Ausfuellhilfe.zuruecksetzen) Ausfuellhilfe.zuruecksetzen(); if (!$('mappe').hidden) closeMappe(); } // Blätter gehören zur Ansicht (z. B. „Mein Ordner“ aus der Ausfüllhilfe)
+    if (a !== vorA) { if (window.Kontoauszug && Kontoauszug.zuruecksetzen) Kontoauszug.zuruecksetzen(); if (window.Ausfuellhilfe && Ausfuellhilfe.zuruecksetzen) Ausfuellhilfe.zuruecksetzen(); if (window.AntragswegApp) AntragswegApp.zuruecksetzen(true); if (!$('mappe').hidden) closeMappe(); } // Blätter gehören zur Ansicht (z. B. „Mein Ordner“ aus der Ausfüllhilfe)
     if (a === 'pflegeinfo' && !herkunft.pflegeinfo) herkunft.pflegeinfo = piZurueckZu; // z. B. über die Adresse #pflegeinfo geöffnet
     if (a !== vorA && herkunft[a] === vorA) herkunftT[a] = { von: vorA, t: vorT };
     $('app').setAttribute('data-ansicht', a);
@@ -4759,6 +4767,7 @@
   function blaetterZu() {
     if (window.Kontoauszug && Kontoauszug.zuruecksetzen) Kontoauszug.zuruecksetzen();
     if (window.Ausfuellhilfe && Ausfuellhilfe.zuruecksetzen) Ausfuellhilfe.zuruecksetzen();
+    if (window.AntragswegApp) AntragswegApp.zuruecksetzen(); // Haushaltsakte, Konto und Nummern, gewählte Vordrucke des vorigen Vorgangs
     if (window.Suche && Suche.offen && Suche.offen()) Suche.schliessen(false);
     if (window.Bausteine && Bausteine.hilfeSchliessen) Bausteine.hilfeSchliessen(false);
     if (window.Klient && Klient.offen && Klient.offen()) Klient.schliessen();
@@ -6330,6 +6339,7 @@
       absender: absender,
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
+      ausfuellen: antragswegFuer,
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
       bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
     });
@@ -6347,6 +6357,61 @@
     });
     var afhZiel = FORMULAR_AUS ? $('afStart') : $('scan');
     if (afhZiel) Ausfuellhilfe.einstieg(afhZiel);
+  }
+  // Antrag ausfüllen lassen (src/antragsweg-app.js, docs/AUSFUELLHILFE.md): Speicher je Vorgang, PDF-Werkzeug, Ausgabe. Nur SoLo Start.
+  // Browser: pdf-lib (MIT) und nur bei Bedarf fontkit (MIT) und Noto Sans (OFL) von jsDelivr mit Prüfsumme (am 25.12.2026 aus den npm-Dateien
+  // berechnet und mit den Dateien von jsDelivr verglichen, gleich); App: www/pdf.js und mitgelieferte Schrift, ohne Netz.
+  var AW_CDN = {
+    pdflib: ['https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js', 'sha384-weMABwrltA6jWR8DDe9Jp5blk+tZQh7ugpCsF3JwSA53WZM9/14PjS5LAJNHNjAI', 'PDFLib'],
+    fontkit: ['https://cdn.jsdelivr.net/npm/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js', 'sha384-2p6U+1mmqF10USehFeRiyG2ESG9FwIqN+jxULn5w9jjQIihSn9Pt13dVCn/Hawjn', 'fontkit'],
+    schrift: ['https://cdn.jsdelivr.net/npm/@expo-google-fonts/noto-sans@0.4.2/400Regular/NotoSans_400Regular.ttf', 'sha384-vGsL7WJCR/ohCuK3cVdWNI2hhL5CFlIIGTkIJfH2SzM29B+6MVXVDU72F6+T/AF5']
+  };
+  function awSkript(d) {
+    if (window[d[2]]) return Promise.resolve(window[d[2]]);
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script'); s.integrity = d[1]; s.crossOrigin = 'anonymous'; s.src = d[0];
+      s.onload = function () { if (window[d[2]]) res(window[d[2]]); else rej(new Error('laden')); };
+      s.onerror = function () { s.remove(); rej(new Error('laden')); };
+      document.head.appendChild(s);
+    });
+  }
+  // Fertige Datei: App Android in „Downloads“, iPhone über das Teilen-Menü; Browser als Download
+  function awAusgeben(bytes, name) {
+    if (!NATIVE) {
+      var a = document.createElement('a'), u = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+      return new Promise(function (r) { setTimeout(r, 350); }); // mehrere Dateien nacheinander: sonst verschluckt der Browser welche
+    }
+    var pa = plug('PdfAusgabe');
+    if (pa && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios')) return pa.speichern({ data: toBase64(bytes), name: name });
+    var fs = plug('Filesystem'), sh = plug('Share'); if (!fs || !sh) return Promise.reject(new Error('kein Plugin'));
+    return fs.writeFile({ path: name, data: toBase64(bytes), directory: 'CACHE' }).then(function (r) {
+      return sh.share({ title: name, files: [r.uri] }).then(function () {}, function () {});
+    }).then(function () { return fs.deleteFile({ path: name, directory: 'CACHE' }).catch(function () {}); });
+  }
+  if (window.AntragswegApp) {
+    AntragswegApp.init({
+      vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
+      t: tL, lang: function () { return lang; },
+      laden: function (k, cb) { Store.get(k, cb); },
+      schreiben: function (k, text) { if (text == null) { Store.remove(k); return true; } return Store.set(k, text) !== false; },
+      defekt: speicherDefekt,
+      // state.einkommen gibt es nur bei einem zweiten Einkommen: sonst die Hauptfelder je Person (Art und ob ein Betrag da ist; Beträge übernimmt die Akte nie)
+      check: function () {
+        if (!started || !edited) return null;
+        var liste = [1, 2].filter(function (i) { return i === 1 || state.adults === 2; }).map(function (i) { return { art: state['ek' + i + 'Art'], b: state['ek' + i + 'Brutto'] || state['ek' + i + 'Netto'], p: i }; });
+        return { state: state.einkommen ? state : Object.assign({}, state, { einkommen: liste }), person: person };
+      },
+      lib: function () { return NATIVE ? loadPdfLib().then(function (L) { return L.pdfLib; }) : awSkript(AW_CDN.pdflib); },
+      schrift: function () {
+        var datei = function (r) { if (!r.ok) throw new Error('laden'); return r.arrayBuffer(); };
+        if (NATIVE) return Promise.all([loadPdfLib(), fetch('fonts/pdf/NotoSans-Regular.ttf').then(datei)]).then(function (x) { return { fontkit: x[0].fontkit, schrift: new Uint8Array(x[1]) }; });
+        return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
+      },
+      ausgeben: awAusgeben,
+      scan: NATIVE && plug('Camera') && plug('TextRecognition') ? kameraText : null // Ausweis: Foto wird auf dem Gerät gelesen und gelöscht; im Browser liest Tesseract die Zeilen mit <<< nicht zuverlässig
+    });
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.
   // Das Blatt für die Beratung ist deutsch (tDe, ohne Einfache Sprache); App: PDF wie das Ergebnisblatt, Web: Druckdialog.
@@ -6501,6 +6566,15 @@
       erlaubt: function (id) { return (id !== 'e-fach' || fachFrei()) && (!sucheErlaubt || sucheErlaubt(id)); } }); // „Für Fachkräfte“ nur mit gültiger Profi-Lizenz
     Suche.sprache();
   }
+  // Für Weitergabe und Klient: gespeicherte Eingaben des geöffneten Vorgangs, ohne Haushaltsakte, Konto und Nummern (kwTeilSichtbar)
+  function vorgangDatenGeben(nurLesen) { // nurLesen: zum Anzeigen (Mein Ordner), nichts schreiben; vor dem Weitergeben erst speichern
+    var o = {}; if (!tresor || !tresor.bereit()) return o;
+    if (!nurLesen) flush(); var a = tresor.aktiv(); if (!a) return o;
+    // Teile, die diese Fassung nicht zeigt (Start: Haushalt, Schulden, Pfändung, Ausziehen aus alten Daten), gehen nie mit und erscheinen nie als
+    // Haken (beide Richtungen; Prüfer-Fund 13.12.2026, Test [wg-unsichtbar])
+    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
+    return o;
+  }
   if (window.Klient) {
     Klient.init({
       t: t, lang: function () { return lang; }, beratung: function () { return beratung; },
@@ -6529,14 +6603,7 @@
       pdf: function (seiten, titel, name, msg, art, rtlHinweis) { pdfAusgeben(seiten, titel, name, msg, art, rtlHinweis); },
       blatt: function (an) { $('app').classList.toggle('pm', !!an); if (an) { try { window.scrollTo(0, 0); } catch (e) {} } },
       // Weitergabe (src/weitergabe.js): gespeicherte Eingaben des geöffneten Vorgangs (nur lesen) und Datei über das Teilen-Menü der App
-      vorgangDaten: function (nurLesen) { // nurLesen: zum Anzeigen (Mein Ordner), nichts schreiben; vor dem Weitergeben erst speichern
-        var o = {}; if (!tresor || !tresor.bereit()) return o;
-        if (!nurLesen) flush(); var a = tresor.aktiv(); if (!a) return o;
-        // Teile, die diese Fassung nicht zeigt (Start: Haushalt, Schulden, Pfändung, Ausziehen aus alten Daten), gehen nie mit und erscheinen nie als
-        // Haken (beide Richtungen; Prüfer-Fund 13.12.2026, Test [wg-unsichtbar])
-        Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
-        return o;
-      },
+      vorgangDaten: vorgangDatenGeben,
       nativDatei: nativDateiTeilen
     });
   }
@@ -6670,6 +6737,7 @@
   function kwTeilSichtbar(k) {
     if (VAR_PFLEGE && (VAR_IMPORT_AUS || []).indexOf(k) >= 0) return false; // kann vor der Festlegung von VAR_IMPORT_AUS laufen (Mein Ordner beim Start)
     if (umfangDatenSchluessel().indexOf(k) >= 0) return false;
+    if (/^lotse\.akte/.test(k)) return false; // Haushaltsakte, Konto und Nummern gehen nie mit (auch nicht in FELDER, src/weitergabe.js). Test [antragsweg-app]
     if (k === 'lotse.fristliste') return ordnerTeil('fristen');
     if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
     return true;

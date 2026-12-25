@@ -1,7 +1,7 @@
 // Geführter Antragsweg (Entscheidung David 25.12.2026, Entwurf „Antrag fast von allein“): ein Thema je Seite, nur was fehlt, jedes Thema einmal für alle.
 // „Auf wen trifft das zu?“ mit Namen zum Antippen; „Weiter, sonst trifft nichts zu“ ist die ausdrückliche Antwort „nein“ für alle nicht angetippten Namen.
 // Inhalt und Regeln: src/akte.js. Formulare: src/pdf-ausfuellen.js. Kein eigener Speicher, kein Netz: alles kommt über ctx:
-//   { akte, speichern(akte), privat, speichernPrivat(privat oder null), tag: () => 'jjjj-mm-tt', vorgang: () => id, pdf: { lib, schrift, vordruck(name) → Promise<Bytes|null>, ausgeben(bytes, name) } }
+//   { akte, speichern(akte), privat, kopf (true: Zurück-Knopf und Schließen kommen von src/antragsweg-app.js), vordrucke(namen, weiter) (holt fehlende PDFs, ruft dann weiter()), speichernPrivat(privat oder null), tag: () => 'jjjj-mm-tt', vorgang: () => id, pdf: { lib, schrift, vordruck(name) → Promise<Bytes|null>, ausgeben(bytes, name) } }
 var Antragsweg = (function () {
   'use strict';
   /* global Akte, PdfAusfuellen */
@@ -211,13 +211,13 @@ var Antragsweg = (function () {
     box.textContent = ''; box.className = 'aw';
     if (seite === 'paket') { paket(); return; }
     var l = sichtbar(), i = Math.max(0, l.map(function (s) { return s[0]; }).indexOf(seite)), s = S[seite], neu = ungesehen(), fertigN = l.filter(function (x) { return !offenAuf(x[0]).length && neu.indexOf(x[0]) < 0; }).length;
-    var k = el('div', 'aw-kopf'); k.appendChild(knopf('aw-zurueck', '← Zurück', function () { if (i) { seite = l[i - 1][0]; zeichnen('h'); } else if (c.schliessen) c.schliessen(); })); if (!i && !c.schliessen) k.firstChild.hidden = true;
+    var k = el('div', 'aw-kopf'); k.appendChild(knopf('aw-zurueck', '← Zurück', function () { if (i) { seite = l[i - 1][0]; zeichnen('h'); } else if (c.schliessen) c.schliessen(); })); if (c.kopf || (!i && !c.schliessen)) k.firstChild.hidden = true;
     var f = el('div', 'aw-balken'); f.setAttribute('role', 'img'); f.setAttribute('aria-label', fertigN + ' von ' + l.length + ' Themen fertig'); var v = el('span'); v.style.width = Math.round(100 * fertigN / l.length) + '%'; f.appendChild(v); k.appendChild(f); k.appendChild(el('span', 'aw-klein', fertigN + ' von ' + l.length)); box.appendChild(k);
     var h = el('h2', '', l[i][1]); h.tabIndex = -1; box.appendChild(h); var b = el('div', 'aw-inhalt'); box.appendChild(b); s.zeigen(b);
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'alert'); box.appendChild(m); box.appendChild(el('div', 'aw-trotzdem'));
     var u = el('div', 'aw-unten' + (s.rest ? ' ende' : '')); u.appendChild(knopf('aw-weiter', s.rest ? 'Weiter, sonst trifft nichts zu' : 'Weiter', function () { weiter(m); })); u.appendChild(knopf('aw-link', 'Später', function () { seite = l[i + 1] ? l[i + 1][0] : 'paket'; zeichnen('h'); })); box.appendChild(u);
     var z = fokus === 'h' ? h : fokus === 'letzte' ? [].slice.call(b.querySelectorAll('[data-aw="vor"]')).pop() : fokus ? [].slice.call(b.querySelectorAll('[data-aw-id]')).filter(function (x) { return x.getAttribute('data-aw-id') === fokus; })[0] : null;
-    if (z) { try { z.focus({ preventScroll: fokus !== 'letzte' }); } catch (e) { z.focus(); } } if (fokus === 'h') { try { box.scrollIntoView({ block: 'start' }); } catch (e) { /* alte WebView */ } }
+    if (z) { try { z.focus({ preventScroll: fokus !== 'letzte' }); } catch (e) { z.focus(); } } if (fokus === 'h') { try { if (c.kopf) window.scrollTo(0, 0); else box.scrollIntoView({ block: 'start' }); } catch (e) { /* alte WebView */ } }
   }
   function bestaetigen() { A().bestaetige(c.akte, seite, tag()); sichern(); seite = naechste(seite); zeichnen('h'); }
   function weiter(m) {
@@ -291,8 +291,13 @@ var Antragsweg = (function () {
     var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Alles in einer Datei zum Drucken', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern(kann, m, true); }));
     b.appendChild(knopf('aw-link', 'Lieber ' + kann.length + ' einzelne Dateien, die ich am Gerät weiter ausfüllen kann', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern(kann, m); })); box.appendChild(m); box.appendChild(u); h.focus();
   }
-  // Nacheinander füllen; Fall gewechselt → Rest verwerfen (docs/ASYNC-WEGE.md)
+  // Fehlende Vordrucke zuerst holen (src/antragsweg-app.js: Seite „Formulare vom Amt holen“), danach zurück aufs Paket und sofort weiter
   function speichern(liste, m, eine) {
+    var ctx = c; if (!c.vordrucke) return fuellenAlle(liste, m, eine);
+    return c.vordrucke(liste.map(function (x) { return x.vordruck; }), function () { if (ctx !== c) return null; seite = 'paket'; zeichnen(); return fuellenAlle(liste, box.querySelector('.aw-meldung'), eine); });
+  }
+  // Nacheinander füllen; Fall gewechselt → Rest verwerfen (docs/ASYNC-WEGE.md)
+  function fuellenAlle(liste, m, eine) {
     var n = ++lauf, ctx = c, v = c.vorgang ? c.vorgang() : '', stand = JSON.parse(JSON.stringify(c.akte)), geheim = privat ? JSON.parse(JSON.stringify(privat)) : null, t = tag(), fertig = 0, fehlt = [], stapel = [], luecken = offen().length;
     var gilt = function () { return n === lauf && ctx === c && v === (c.vorgang ? c.vorgang() : ''); };
     m.textContent = 'Formulare werden ausgefüllt …';
@@ -306,7 +311,13 @@ var Antragsweg = (function () {
     }).then(function () { if (gilt()) m.textContent = (fertig ? fertig + (fertig === 1 ? ' Formular' : ' Formulare') + (eine ? ' in einer Datei gespeichert.' : ' gespeichert.') : '') + (fehlt.length ? ' Nicht geklappt: ' + fehlt.join(', ') + '.' : ''); }, function () { if (gilt()) m.textContent = 'Das hat nicht geklappt. Versuch es noch einmal.'; });
   }
   function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile); seite = s || naechste(); zeichnen('h'); }
+  // Eine Seite zurück; false auf der ersten Seite und auf dem Paket (dann schließt die App das Blatt)
+  function zurueck() {
+    if (!c || !box || seite === 'paket') return false;
+    var l = sichtbar().map(function (s) { return s[0]; }), i = l.indexOf(seite); if (i < 1) return false;
+    seite = l[i - 1]; zeichnen('h'); return true;
+  }
   function zuruecksetzen() { lauf++; privat = null; if (box) box.textContent = ''; c = null; box = null; }
-  return { oeffnen: oeffnen, zuruecksetzen: zuruecksetzen, FRAGE: FRAGE, SEITEN: SEITEN, EIN: EIN, HAND: HAND, ZUSATZ: ZUSATZ, seite: function () { return seite; } };
+  return { oeffnen: oeffnen, zuruecksetzen: zuruecksetzen, zurueck: zurueck, gehe: function (s) { if (c && (s === 'paket' || S[s])) { seite = s; zeichnen('h'); } }, FRAGE: FRAGE, SEITEN: SEITEN, EIN: EIN, HAND: HAND, ZUSATZ: ZUSATZ, seite: function () { return seite; } };
 })();
 if (typeof module !== 'undefined') module.exports = Antragsweg;

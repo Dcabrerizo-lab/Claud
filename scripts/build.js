@@ -64,6 +64,7 @@ const VARIANTEN = {
 //    Gespeicherte Sprache aus dieser Liste → App startet auf Deutsch mit Hinweis. Zurzeit leer: Somali, Paschtu und Dari sind komplett in der
 //    Start-Version (Entscheidung David 02.12.2026, ausdrücklich als Ausnahme ohne muttersprachliche Prüfung; hebt die Ausblendung aus PR #225 auf).
 //    Mechanismus bleibt für später (Sprache eintragen = ausblenden).
+//  - antragsweg: „Antrag ausfüllen lassen“ (src/antragsweg.js mit akte.js, pdf-ausfuellen.js, antragsweg-app.js; 25.12.2026): nur, wenn true (SoLo Start)
 //  - datei, i18n: Dateinamen der Web-Version (dist/solo-start.html), damit die volle Fassung daneben bestehen bleibt
 // Gilt nur für SoLo; SoLo Pflege & Rente nutzt UMFANG nicht, blendet aber über VARIANTEN.pflege.aus dieselben Bereiche aus (Geld, Ausziehen).
 //  - ohne: Module (wie VARIANTEN.ohne), die diese Fassung gar nicht einbaut. Start (Entscheidung David 13.12.2026, „komplett raus, da wurde noch
@@ -73,7 +74,7 @@ const VARIANTEN = {
 const OHNE_GELD = ['geld', 'schulden', 'haushalt', 'ausziehen'];
 const UMFAENGE = {
   voll: { aus: [] },
-  start: { aus: ['geld', 'ausziehen'], ohne: OHNE_GELD, ordner: ['fristen', 'antraege', 'ergebnis', 'pflege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
+  start: { antragsweg: true, aus: ['geld', 'ausziehen'], ohne: OHNE_GELD, ordner: ['fristen', 'antraege', 'ergebnis', 'pflege'], sprachenAus: [], sprachOrdner: ['start'], datei: 'solo-start.html', i18n: 'i18n-start.js' }
 };
 const BEREICHE = ['geld', 'ausziehen'];
 // Dokument-Scanner (docs/DOKUMENT-SCANNER.md; Auftrag David 07.12.2026, in Start AN: Entscheidung David 13.12.2026): „Brief fotografieren“ öffnet in der App
@@ -499,6 +500,16 @@ function render(opts = {}) {
   if (vari.id !== 'solo' || vari.umfang.kontoauszug === false) { parts.app = parts.app.replace('/*KONTOAUSZUG-AN*/ true', 'false'); parts.kontoauszug = ''; }
   const kontoauszugCode = parts.kontoauszug;
   if (kontoauszugCode) parts.kontoauszug = read('kontoauszug-lader.js');
+  // Antrag ausfüllen lassen (src/antragsweg.js): nur mit umfang.antragsweg (SoLo Start); beim Start nur der Lader, Code erst bei Bedarf (src/antragsweg-lader.js)
+  let antragswegCode = '';
+  if (vari.id === 'solo' && vari.umfang.antragsweg === true) {
+    const Q = require(path.join(SRC, 'ausfuellhilfe-daten.js')).QUELLEN, FA = require(path.join(SRC, 'pdf-ausfuellen.js')).FASSUNGEN, seiten = {};
+    FA.filter((f) => f.antrag === 'ggeld').forEach((f) => { seiten[f.vordruck] = Q[f.q].url; });
+    const aw = read('antragsweg-app.js');
+    if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
+    antragswegCode = read('pdf-ausfuellen.js') + read('akte.js') + read('antragsweg.js') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
+    parts.ausfuellhilfe += read('antragsweg-lader.js');
+  }
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
   if (vari.umfang.id === 'voll' && (vari.umfang.sprachenAus || []).length) parts.app = parts.app.replace('/*SPRACHEN-AUS*/ []', () => JSON.stringify(vari.umfang.sprachenAus));
   // Variante mit ausgeblendeten Bereichen (SoLo Pflege & Rente: Geld und Schulden, Ich ziehe aus), Umfang „voll“
@@ -551,11 +562,12 @@ function render(opts = {}) {
   const codeDateien = {};
   if (opts.native && ausfuellhilfeCode) codeDateien['ausfuellhilfe.js'] = ausfuellhilfeCode;
   if (opts.native && kontoauszugCode) codeDateien['kontoauszug.js'] = kontoauszugCode;
+  if (opts.native && antragswegCode) codeDateien['antragsweg.js'] = antragswegCode;
   // Modul erst bei Bedarf: App <meta name="solo-<name>" content="module/<name>.js">, Web gepackter Datenblock id="solo-daten-<name>"
   const spaeter = (name, code) => !code ? '' : opts.native ? '<meta name="solo-' + name + '" content="module/' + name + '.js">\n' :
     '<script type="application/json" id="solo-daten-' + name + '">' + (() => { const roh = Buffer.from(code, 'utf8'); return JSON.stringify(['deflate-raw', roh.length, zlib.deflateRawSync(roh, { level: 9 }).toString('base64')]); })() + '</script>\n';
-  const bloecke = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode) + (sprachTeile.bloecke || '');
-  return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, kontoauszugCode, variante: vari };
+  const bloecke = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode) + spaeter('antragsweg', antragswegCode) + (sprachTeile.bloecke || '');
+  return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, kontoauszugCode, antragswegCode, variante: vari };
 }
 
 // Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9; ohne 'unsafe-inline' seit Dezember 2026, Benchmark Sicherheit Punkt 11).
@@ -583,7 +595,7 @@ function ohneInline(html) {
   const hashes = [];
   html.replace(/<script>([\s\S]*?)<\/script>/g, (m, code) => { const h = "'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"; if (!hashes.includes(h)) hashes.push(h); return m; });
   // Ausfüllhilfe und Kontoauszug (src/*-lader.js): der gepackte Code wird bei Bedarf als Skript-Element eingefügt; erlaubt über seine Prüfsumme
-  ['ausfuellhilfe', 'kontoauszug'].forEach((name) => {
+  ['ausfuellhilfe', 'kontoauszug', 'antragsweg'].forEach((name) => {
     const m = html.match(new RegExp('<script type="application/json" id="solo-daten-' + name + '">([^<]*)</script>'));
     if (m) { const j = JSON.parse(m[1]), code = zlib.inflateRawSync(Buffer.from(j[2], 'base64')).toString('utf8'); hashes.push("'sha256-" + require('crypto').createHash('sha256').update(code, 'utf8').digest('base64') + "'"); }
   });

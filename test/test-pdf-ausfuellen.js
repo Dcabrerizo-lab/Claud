@@ -4,7 +4,7 @@
 //  - Werte korrekt eingetragen, nur erlaubte Textfelder; Ankreuzfelder und Ja/Nein-Knöpfe bleiben unberührt; Original unverändert
 //  - geschützte (verschlüsselte), kaputte und formularlose PDFs; Zeichen außerhalb von Helvetica; zu lange Werte; vorhandene Werte bleiben
 //  - Kontrollansicht (JSDOM): Hinweis zur Prüfpflicht, jeder Wert änderbar/leer, neue Datei; Kinderzuschlag nur Hinweis
-//  - Bau: noch in keiner Fassung eingebaut (Oberfläche folgt)
+//  - Bau: nur in SoLo Start (Antrag ausfüllen lassen), als Modul bei Bedarf
 // pdf-lib und fontkit aus app/node_modules (CI: npm ci in app/) oder PDFLIB_PFAD/FONTKIT_PFAD. Fehlen sie lokal: Test übersprungen, in CI rot.
 // Aufruf: node test/test-pdf-ausfuellen.js
 'use strict';
@@ -217,8 +217,8 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
   // ===== Bau =====
   const { render } = require(path.join(ROOT, 'scripts', 'build.js'));
   const voll = render({ umfang: 'voll' }), start = render({ umfang: 'start' }), pfl = render({ variante: 'pflege' });
-  // Baustein vor der Oberfläche (25.12.2026): noch in keiner Fassung eingebaut. Mit der Oberfläche umstellen auf „SoLo: an, Pflege: aus“
-  ck('Bau: noch in keinem Paket (kein halbfertiger Knopf)', [voll, start, pfl].every((r) => !/var (PdfAusfuellen|Akte) = /.test(r.html + (r.ausfuellhilfeCode || ''))));
+  const app = render({ umfang: 'start', native: true });
+  ck('Bau: nur in SoLo Start (Web und App), erst bei Bedarf geladen; nicht in Voll und Pflege', /var PdfAusfuellen = /.test(start.antragswegCode) && /var Akte = /.test(start.antragswegCode) && start.html.includes('id="solo-daten-antragsweg"') && app.html.includes('module/antragsweg.js') && !!app.codeDateien['antragsweg.js'] && [voll, pfl].every((r) => !r.antragswegCode && !/AntragswegApp = \(function/.test(r.html)) && [voll, start, pfl, app].every((r) => !/var (PdfAusfuellen|Akte) = /.test(r.html)));
   ck('App-Modul pdf.js gibt pdf-lib und fontkit weiter', /pdfLib, fontkit/.test(fs.readFileSync(path.join(ROOT, 'app', 'pdf', 'pdf-entry.js'), 'utf8')));
 
   console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (pdf-ausfuellen)' : 'PDF ausfüllen: alle ' + n + ' Prüfungen bestanden');
