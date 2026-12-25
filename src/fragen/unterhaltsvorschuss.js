@@ -5,8 +5,9 @@
 // Zusätze zur gemeinsamen Form: freiwillig = Fragen ohne Pflicht (Schlüssel wie in vonHand „offen:<k>“); allein = Antworten, die jede andere ausschließen; grund = Text bei einem Widerspruch an dieser Frage (gruende.widerspruch holt ihn dort).
 var FragenUnterhaltsvorschuss = (function () {
   'use strict';
-  /* global UvgAntrag, Akte, FragenGemeinsam */
+  /* global UvgAntrag, Akte, FragenGemeinsam, Gehoert */
   var node = typeof require === 'function', M = function () { return typeof UvgAntrag !== 'undefined' ? UvgAntrag : node ? require('../uvg-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
+  var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, kopie = function (x) { return JSON.parse(JSON.stringify(x)); };
   var ART = { jn: 'jn', w: 'wahl', l: 'mehr', t: 'text', d: 'datum', da: 'datum', dz: 'datum', b: 'betrag' }, ALLEIN = /^(keine|weissnicht|unbekannt)$/;
   // Gemeinsame Fragen (Vorname, Geburtsdatum …) stehen in src/fragen/gemeinsam.js; hier nur, weil der andere Elternteil dieselben Kürzel hat
@@ -14,6 +15,7 @@ var FragenUnterhaltsvorschuss = (function () {
   function gem(id) { var G = typeof FragenGemeinsam !== 'undefined' ? FragenGemeinsam : null; return ((G || {}).fragen || {})[id] || null; }
   function mitUvg(a) { return (a.personen || []).filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen'; }); }
   function eltern(a) { var m = a.uvg = a.uvg || {}; return (m.eltern = m.eltern || {}); }
+  function elternLesen(a) { return (a.uvg || {}).eltern || {}; } // legt nichts an
   function kindZu(a, id) { return mitUvg(a).filter(function (p) { return p.uvg.elternteil === id; })[0] || null; }
   function name(k) { if (k.x && k.x.bereich === 'elternteil') return txt((kindZu(k.a, k.x.elternteil) || {}).vor); return k.p ? txt(k.p.vor) : ''; }
   function setze(t, k) { var n = name(k); return String(t || '').replace(/\{k\}/g, n || 'dein Kind').replace(/\{d\}/g, n || 'deinem Kind').replace(/^d/, 'D'); }
@@ -96,7 +98,7 @@ var FragenUnterhaltsvorschuss = (function () {
   function tagPlus(tag, tage) { return iso(new Date(Date.parse(tag + 'T00:00:00Z') + tage * 864e5).toISOString()); }
   function machWahl(q, t) { return Object.keys(q.wahl).map(function (w) { var b = (t[2] || {})[w] || q.wahl[w]; return Array.isArray(b) ? [w].concat(b) : [w, b]; }); }
   function mach(q) {
-    var t = TEXTE[q.o][q.id], f = { art: ART[q.art], text: function (k) { return setze(t[0], k); }, hilfe: function (k) { return setze(t[1], k); }, lies: function (k) { return ort(q.o, k)[q.id]; }, setz: function (k, v) { var o = ort(q.o, k); o[q.id] = v; if (o.zu) delete o.zu[q.id]; } };
+    var t = TEXTE[q.o][q.id], f = { art: ART[q.art], text: function (k) { return setze(t[0], k); }, hilfe: function (k) { return setze(t[1], k); }, lies: function (k) { return ort(q.o, k)[q.id]; }, setz: function (k, v) { var o = ort(q.o, k); o[q.id] = v; GE().neu(o, q.id); } };
     if (q.wahl) f.wahl = machWahl(q, t);
     if (q.art === 'l') { f.allein = Object.keys(q.wahl).filter(function (x) { return ALLEIN.test(x); }); f.zufall = function (k, z) { var l = Object.keys(q.wahl).filter(function (x) { return !ALLEIN.test(x); }); return f.allein.length && z() < 0.4 ? [z.aus(f.allein)] : l.filter(function () { return z() < 0.4; }).concat(z.aus(l)).filter(function (x, i, m) { return m.indexOf(x) === i; }); }; }
     if (q.art === 'd') { f.lage = 'vor'; f.zufall = function (k, z) { return tagPlus(k.tag, -z.zahl(1, 4000)); }; }
@@ -138,7 +140,7 @@ var FragenUnterhaltsvorschuss = (function () {
   fragen.elternteil = {
     art: 'person', text: function (k) { return setze('Wer ist der andere Elternteil von {d}?', k); }, hilfe: 'Einmal reicht: Haben mehrere Kinder denselben anderen Elternteil, musst du alles nur einmal angeben.',
     wahl: function (k) {
-      var e = eltern(k.a), l = Object.keys(e).filter(function (id) { return id !== 'keiner' && (txt(e[id].vor) || txt(e[id].nach) || wieBei(k.a, id, k.i) || (k.p.uvg || {}).elternteil === id); }).map(function (id) { var n = txt(txt(e[id].vor) + ' ' + txt(e[id].nach)), w = wieBei(k.a, id, k.i); return [id, n || (w ? 'Der andere Elternteil von ' + w : 'Der andere Elternteil'), n && w ? 'Wie bei ' + w : '']; });
+      var e = elternLesen(k.a), l = Object.keys(e).filter(function (id) { return id !== 'keiner' && (txt(e[id].vor) || txt(e[id].nach) || wieBei(k.a, id, k.i) || (k.p.uvg || {}).elternteil === id); }).map(function (id) { var n = txt(txt(e[id].vor) + ' ' + txt(e[id].nach)), w = wieBei(k.a, id, k.i); return [id, n || (w ? 'Der andere Elternteil von ' + w : 'Der andere Elternteil'), n && w ? 'Wie bei ' + w : '']; });
       return l.concat((k.p.uvg || {}).status === 'beantragen' ? [['neu', 'Jemand anderes']] : [['keiner', 'Keine von diesen Personen']]);
     },
     lies: function (k) { var u = k.p.uvg || {}; return u.elternteil !== 'keiner' || (u.status !== 'beantragen' && M().elternteilOk(k.a, u)) ? u.elternteil : undefined; }, // „jemand anderes“ zählt nur, solange kein neuer Elternteil dazukommt
@@ -177,6 +179,17 @@ var FragenUnterhaltsvorschuss = (function () {
   fragen.heiratAm.grund = 'Der Tag muss in den nächsten 12 Monaten liegen. Steht er noch nicht fest oder liegt er später, ändere die Antwort zur Heirat.';
   fragen.post.grund = 'Du hast angegeben, dass du zurzeit keine feste Wohnung hast. Bitte wähle eine andere Anschrift für die Post.'; fragen.postAb.grund = 'Dieser Tag ist schon vorbei. Bist du schon umgezogen, ändere deine Anschrift und die Antwort zur Post.';
   fragen.postAb.zufall = function (k, z) { return tagPlus(k.tag, z.zahl(1, 200)); };
+
+  // „Etwas anderes oder nur anders geschrieben?“ (src/gehoert.js): eine Frage je Bezug, beide Schreibweisen stehen in der Hilfe
+  function gleichFrage(id, text, ja, nein) {
+    var bezug = function (k) { return M().bezuege(k.a).filter(function (r) { var x = k.x || {}; return r.id === id && r.person === (x.person == null ? undefined : x.person) && r.bereich === x.bereich && r.elternteil === x.elternteil; })[0]; };
+    fragen[id] = { art: 'wahl', zurueckAnders: true, text: text, wahl: [['andere', ja, 'Dann fragt SoLo die Angaben dazu neu.'], ['gleich', nein]],
+      hilfe: function (k) { var r = bezug(k), t = r ? 'Bisher: ' + (GE().bisher(r) || 'nicht mehr gespeichert') + '. Jetzt: ' + GE().txt(r.text.filter(Boolean).join(' ')) + '.' : ''; return t.length > 140 ? t.slice(0, 137) + '…' : t; },
+      lies: function () { return undefined; }, setz: function (k, v) { var r = bezug(k); if (r && v) GE().antwort(r, v === 'andere'); } };
+  }
+  gleichFrage('gleich:betreuung', 'Ist das eine andere Person oder Stelle als vorher?', 'Ja, jemand anderes', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:firma', 'Ist das eine andere Firma als vorher?', 'Ja, eine andere Firma', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:jobcenter', 'Ist das ein anderes Jobcenter als vorher?', 'Ja, ein anderes Jobcenter', 'Nein, der Name ist nur anders geschrieben');
+  gleichFrage('gleich:amt', 'Ist das ein anderes Sozialamt als vorher?', 'Ja, ein anderes Sozialamt', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:jugendamt', 'Ist das ein anderes Jugendamt als vorher?', 'Ja, ein anderes Jugendamt', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:kasse', 'Ist das eine andere Krankenkasse als vorher?', 'Ja, eine andere Krankenkasse', 'Nein, der Name ist nur anders geschrieben');
+  gleichFrage('gleich:vertretung', 'Ist das eine andere Vertretung als vorher?', 'Ja, eine andere Vertretung', 'Nein, der Name ist nur anders geschrieben'); gleichFrage('gleich:titelPerson', 'Ist das eine andere Person als vorher?', 'Ja, eine andere Person', 'Nein, der Name ist nur anders geschrieben');
 
   // ---------- „Stimmt das noch?“: alle Angaben, die sich ändern können, wie sie im Datenblatt stünden ----------
   function zeigt(k) {
@@ -221,28 +234,14 @@ var FragenUnterhaltsvorschuss = (function () {
     'hinweis:': function (r) { return HINWEIS[r]; }, 'beilage:': function (r) { return BEILAGE[r]; }, 'offen:': function (r) { return heisst(r); }, 'geheimLeer:': function (r) { return heisst(r) + ' (bleibt leer, weil euer Ort geheim ist)'; }, 'zuLang:': function (r) { return heisst(r) + ' (zu lang für das Feld)'; }, 'feld:': function (r) { return heisst(r) + ' (dieser Vordruck hat dafür kein Feld)'; }
   };
 
-  // Angaben, die zu einer anderen Antwort gehören (Anschrift zur Schule, Nummer zur Kasse): Ändert sich diese, fallen sie weg und werden neu gefragt. o.zu merkt sich, wozu eine Angabe gehört
-  function gehoertZu(o, quelle, felder) {
-    if (!o) return; var z = o.zu = o.zu || {}, q = (Array.isArray(quelle) ? quelle : [quelle]).map(txt).join('|').toLowerCase(); if (!q.replace(/\|/g, '')) return;
-    felder.forEach(function (f) { if (o[f] == null || o[f] === '') delete z[f]; else if (!z[f]) z[f] = q; else if (z[f] !== q) { delete o[f]; delete z[f]; } });
-  }
-  // Antworten über die Partnerin oder den Partner gelten nur für genau diese Person (Kennung) und diesen Familienstand
-  function partnerKennung(a) { var p = (a.personen || []).filter(function (x, i) { return i && x.rolle === 'partner'; })[0]; return [p ? p.id : 'keine', (a.personen[0] || {}).familienstand]; }
-  function bezuege(a) {
-    A().kennungen(a); var m = a.uvg = a.uvg || {}, wer = partnerKennung(a), e = eltern(a);
-    gehoertZu(m, wer, ['partnerHeim', 'lpGetrennt', 'steuerklasse']); gehoertZu(m, m.post, ['postStr', 'postOrt', 'postZusatz', 'postAb']); gehoertZu(m, [m.vertreter, m.bvStelle, m.bvName], ['bvStr', 'bvOrt', 'bvAz', 'bvTel', 'bvMail', 'bvZusatz']);
-    Object.keys(e).forEach(function (id) { var x = e[id]; gehoertZu(x, wer, ['ehe', 'zusammen']); gehoertZu(x, x.ag, ['agSitz']); gehoertZu(x, x.bgVon, ['bgNr']); gehoertZu(x, x.kasse, ['kasseNr']); gehoertZu(x, [x.vertreter, x.bvStelle, x.bvName], ['bvStr', 'bvOrt', 'bvAz', 'bvTel', 'bvMail', 'bvZusatz']); });
-    M().kinder(a).forEach(function (y) { var u = y.p.uvg; if (!u) return; gehoertZu(u, u.jobcenter, ['bg']); gehoertZu(u, u.amt, ['amtAz']); gehoertZu(u, u.fuvAmt, ['fuvBis']); gehoertZu(u, [(u.vertretung || []).join(), u.vtStelle, u.vtAnwalt], ['vtStr', 'vtOrt', 'vtAz', 'vtTel', 'vtMail']); gehoertZu(u, [u.titelOrt, u.tpVor, u.tpNach], ['tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand']); });
-  }
-
   // Vor jedem Lesen: Zuordnung des anderen Elternteils in Ordnung bringen, immer über elternteilWaehlen
   function lauf(a) {
-    var U0 = M(), kinder = U0.kinder(a); bezuege(a);
+    if (!Array.isArray(a.personen) || !a.personen.length) return; var U0 = M(), kinder = U0.kinder(a); A().kennungen(a); U0.bezuege(a).forEach(GE().nachfuehren); // legt a.uvg nie selbst an
     kinder.forEach(function (x) { var u = x.p.uvg; if (!u) return;
       if (u.fuer && u.elternteil && u.fuer !== u.elternteil) U0.elternteilWaehlen(a, x.i, u.elternteil); // direkt geändert: nachholen, sonst kämen dieselben Fragen immer wieder
     });
     // Noch gar kein anderer Elternteil erfasst: Für das erste Kind gibt es nichts auszuwählen
-    var erst = kinder.filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen === 'ja' && (!u.elternteil || u.elternteil === 'keiner'); })[0]; if (erst && !Object.keys(eltern(a)).length) U0.elternteilWaehlen(a, erst.i, neuerElternteil(a));
+    var erst = kinder.filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen === 'ja' && (!u.elternteil || u.elternteil === 'keiner'); })[0]; if (erst && !Object.keys(elternLesen(a)).length) U0.elternteilWaehlen(a, erst.i, neuerElternteil(a));
   }
 
   return {
