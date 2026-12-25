@@ -126,6 +126,7 @@ node test/test-antragsfragen.js 3/5
 node test/test-antragsfragen.js 4/5
 node test/test-antragsfragen.js 5/5
 node test/test-antragsfragen-schleife.js
+node test/test-vordruck-plugin.js
 node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js
 node test/test-antragsweg-umzug-zufall.js
