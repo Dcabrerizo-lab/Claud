@@ -1,0 +1,273 @@
+// Wohngeld (Mietzuschuss) aus der Haushaltsakte: Angaben einmal erfasst, in den Vordruck jedes Landes eingetragen (Auftrag David 25.12.2026).
+// Teil 1 (hier): Fragen, die nur das Wohngeld braucht, fehlende(), widersprueche(), eintraege() mit neutralen Schlüsseln, vonHand(). Ohne Oberfläche, ohne Speicher.
+// Teil 2: src/wohngeld-felder.js (Schlüssel → Feld je Fassung) und fuellen() mit pdf.js: Die meisten Vordrucke sind verschlüsselt gespeichert, erlauben
+// das Ausfüllen aber ausdrücklich; pdf-lib kann sie nicht öffnen, pdf.js füllt sie und lässt die Sperren bestehen.
+// Bedeutung der Fragen: Bundesmuster „Wohngeldantrag für den Mietzuschuss“ (11 Seiten, Fragen 1 bis 31), gelesen am 25.12.2026 (docs/VORDRUCKE-LAENDER.md).
+// Grundsätze wie src/akte.js: nie raten; „nein“ nur, wenn die Person „nein“ gesagt hat; nie Unterschrift, ihr Datum oder die Einwilligung (Frage 31);
+// unbekannte Datei → nichts eintragen. Bei „ja“ mit Einzelheiten setzt SoLo das Kreuz und nennt die Stelle in vonHand().
+var WohngeldAntrag = (function () {
+  'use strict';
+  /* global Akte, WohngeldFelder */
+  var node = typeof require === 'function';
+  var A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
+  var F = function () { return typeof WohngeldFelder !== 'undefined' ? WohngeldFelder : node ? require('./wohngeld-felder.js') : null; };
+  var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
+  var jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
+
+  // ---------- Fragen für den ganzen Haushalt: [id, Frage im Vordruck, Kreuz-Schlüssel, Rest von Hand bei „ja“] ----------
+  // Antworten in a.wg[id]. Texte für die Oberfläche folgen mit der Einbindung
+  var HAUS = [
+    ['gefoerdert', 3, 'f3'], ['andereWohnung', 4, 'f4'], ['zweitwohnsitz', 5, 'f5'], ['dritterZahlt', 6, 'f6', 'drittstaat'], ['nichtHaushalt', 7, 'f7', 'mitbewohner'],
+    ['verstorben', 8, 'f8', 'verstorben'], ['anzahlAendert', 9, 'f9', 'anzahl'], ['transfer', 10, 'f10', 'transfer'], ['aufgefordert', 11, 'f11'], ['werbungskosten', 13, 'f13', 'werbung'], ['betreuungskosten', 14, 'f14', 'betreuung'],
+    ['behinderungPflege', 15, 'f15', 'behinderung'], ['unterhaltZahlen', 16, 'f16', 'unterhalt'], ['unterhaltOffen', 17, 'f17', 'unterhaltOffen'], ['einmalig', 18, 'f18', 'einmalig'], ['vermoegenHoch', 20, 'f20', 'vermoegen'],
+    ['vermieterVerwandt', 21, 'f21v'], ['mietzuschussAndere', 26, 'f26', 'mieteAndere']
+  ];
+  var AENDERT = [['einnahmenAendern', 19, 'f19', 'einnahmenAendern'], ['mieteAendert', 27, 'f27', 'mieteAendert']]; // nein | weniger | mehr
+  // Frage 24, 25: in der Miete enthalten. a.wg.enthalten[id] = { da: ja|nein, betrag, ohne: true = „Höhe nicht gesondert vereinbart“ }
+  var ENTHALTEN = [['heizung', 'hz'], ['warmwasser', 'ww'], ['garage', 'ga'], ['service', 'sv'], ['strom', 'st'], ['anDritte', 'dr']];
+  // Bayern (eigener Vordruck, Stand Januar 2023, Fragen 1 bis 32). Gleiche Kennung nur, wenn die Frage dasselbe meint. Anders als im Bundesmuster:
+  // 11 zählt auch Jugendhilfe und keine abgelehnten Anträge, 17 fragt nach jedem Vermögen, 23 nach Verwandtschaft aller Haushaltsmitglieder, 29 auch nach beantragten Zuschüssen
+  var HAUS_BY = [
+    ['wohngeldVor12', 2, 'b2'], ['zweitwohnsitz', 3, 'b3z', 'zweitwohnsitz'], ['anzahlAendert', 5, 'b5', 'anzahl'], ['gesetzlicheBetreuung', 6, 'b6', 'gesetzlicheBetreuung'], ['mitgliedAndereWohnung', 7, 'b7', 'mitgliedAndereWohnung'],
+    ['nichtHaushalt', 8, 'b8', 'mitbewohner'], ['betreuungGeteilt', 9, 'b9', 'betreuungGeteilt'], ['verstorben', 10, 'b10', 'verstorben'], ['transferBY', 11, 'b11', 'transfer'], ['aufgefordert', 11, 'b11a'], ['ausgeschlossenAndere', 11, 'b11b'], ['leistungBY', 12, 'b12', 'leistung'],
+    ['einmaligVor', 14, 'b14', 'einmalig'], ['einmaligNach', 14, 'b14k', 'einmalig'], ['sonderzahlung', 15, 'b15', 'sonderzahlung'], ['vermoegenBY', 17, 'b17', 'vermoegen'], ['unterhaltOffen', 18, 'b18', 'unterhaltOffen'], ['kindergeld', 20, 'b20', 'kindergeld'],
+    ['unterhaltZahlen', 21, 'b21', 'unterhalt'], ['verwandtHaus', 23, 'b23'], ['mieteGemindert', 26, 'b26', 'mieteGemindert'], ['gefoerdert', 28, 'b28'], ['mietzuschussBY', 29, 'b29', 'mieteAndere'], ['wohnrecht', 30, 'b30', 'wohnrecht'], ['dritterZahlt', 31, 'b31', 'drittstaat']
+  ];
+  var AENDERT_BY = [['einnahmenAendern', 16, 'b16', 'einnahmenAendern']];
+  // Sachsen-Anhalt (Vordruck 251 001): Fragen wie im Bundesmuster, nur Frage 18 meint die letzten 3 Jahre statt 12 Monate
+  var HAUS_ST = HAUS.map(function (q) { return q[0] === 'einmalig' ? ['einmalig3Jahre', 18, 'f18', 'einmalig'] : q; }), TURNUS_ST = { monat: 'M', jahr: 'J', tag: 'T' };
+  var ART = { ST: { haus: HAUS_ST, aendert: AENDERT, mitglieder: 5 }, BUND: { haus: HAUS, aendert: AENDERT, mitglieder: 4 }, BY: { haus: HAUS_BY, aendert: AENDERT_BY, mitglieder: 5 } };
+  function art(land) { return land === 'BY' || land === 'ST' ? land : 'BUND'; }
+  // Verpflichtungserklärung: nur für Haushalte mit einer Person ohne deutsche Staatsangehörigkeit
+  function gilt(q, a, form) { if (q[0] === 'dritterZahlt' && alle(a).every(function (x) { return /^deutsch/i.test(txt(x.p.staat)); })) return false; return !(form !== 'BY' && heim(a) && q[1] >= 23); }
+  var TAETIG_BY = { an: 'Arbeitnehmer/in', be: 'Beamtin/Beamter', se: 'selbständig', az: 'in Ausbildung', re: 'Rentner/in', al: 'arbeitslos', so: 'nicht erwerbstätig' };
+  var ERWERB = { an: 'Arbeitnehmer/in', se: 'Selbständige/r', az: 'Auszubildende/r oder Student/in', re: 'Rentner/in oder Pensionär/in', al: 'zurzeit arbeitslos', so: 'sonstige Nichterwerbsperson', be: 'Arbeitnehmer/in' }; // be = Beamtin/Beamter: eigenes Kästchen nur in Bayern
+  var FAMTEXT = { ledig: 'ledig', verheiratet: 'verheiratet', getrennt: 'getrennt lebend', eingetragen: 'eingetragene Lebenspartnerschaft', geschieden: 'geschieden', verwitwet: 'verwitwet', gemeinschaft: 'nichteheliche Lebensgemeinschaft' };
+  var TURNUS = { monat: 'monatlich', jahr: 'jährlich', woche: 'wöchentlich', tag: 'täglich', einmal: 'einmalig' };
+  var GESCHLECHT = { w: 'w', m: 'm', d: 'd', k: 'k' };
+
+  // Haushaltsmitglieder: Partner und Kinder. „andere“ (Mitbewohner oder Verwandte) zählt SoLo nicht von selbst dazu → Hinweis in vonHand
+  function mitglieder(a) { return (a.personen || []).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return x.i && (x.p.rolle === 'partner' || x.p.rolle === 'kind'); }); }
+  function alle(a) { return [{ p: (a.personen || [])[0] || {}, i: 0 }].concat(mitglieder(a)); }
+  function kind15(p, tag) { var x = A().alter(p.geb, tag); return x !== null && x < 15; }
+  // Erwerbsstatus: eigene Antwort; sonst nur, was sicher folgt (unter 15 Jahren nicht erwerbstätig; Arbeit ohne Ausbildung und ohne Selbständigkeit)
+  function erwerb(p, tag, form) {
+    if (ERWERB[p.erwerb]) return p.erwerb;
+    if (p.rolle === 'kind' && kind15(p, tag)) return 'so';
+    if (form === 'BY') return ''; // Beamte haben dort ein eigenes Kästchen: fragen
+    var j = p.jn || {}; if ((p.einnahmen || []).some(function (x) { return x === 'Renten' || x === 'Arbeitslosengeld'; })) return ''; // Rentner oder Arbeitslose mit Minijob: fragen
+    return p.arbeit === 'ja' && j.schueler === 'nein' && j.selbstJetzt === 'nein' ? 'an' : '';
+  }
+  function familienstand(p, tag) { return FAMTEXT[p.familienstand] ? p.familienstand : p.rolle === 'kind' && kind15(p, tag) ? 'ledig' : ''; } // „aufgehoben“ steht nicht im Vordruck → von Hand
+  function verhaeltnis(p, ich) {
+    if (p.rolle === 'partner') return ich.familienstand === 'verheiratet' && p.familienstand === 'verheiratet' ? 'Ehepartner/in' : ich.familienstand === 'eingetragen' && p.familienstand === 'eingetragen' ? 'Lebenspartner/in' : 'Partner/in';
+    return { leiblich: 'Kind', partnerkind: 'Kind der Partnerin/des Partners', geschwister: 'Bruder/Schwester' }[p.beziehung] || '';
+  }
+  // Einnahmen für das Wohngeld (Frage 12): brutto mit Turnus. p.brutto = [{ art, betrag, turnus }], leer und p.bruttoKeine = ausdrücklich keine
+  function einnahmen(p) { return Array.isArray(p.brutto) ? p.brutto.filter(function (x) { return txt(x.art) || txt(x.betrag); }) : []; }
+  function einnahmeOk(x) { return !!txt(x.art) && !!A().betrag(x.betrag) && !!TURNUS[x.turnus]; }
+  // Frage 16 folgt aus derselben Frage in der Akte, wenn sie für alle ab 15 beantwortet ist
+  function hausWert(a, id, tag) {
+    var v = jn((a.wg || {})[id]); if (v) return v;
+    if (id === 'gesetzlicheBetreuung') return alle(a).every(function (x) { return jn((x.p.jn || {}).betreuer) === 'nein'; }) ? 'nein' : ''; // Akte fragt weiter (auch Bevollmächtigte): nur „nein“ ist sicher
+    if (id === 'kindergeld') return alle(a).some(function (x) { return (x.p.einnahmen || []).indexOf('Kindergeld') >= 0; }) ? 'ja' : '';
+    if (id !== 'unterhaltZahlen') return '';
+    var l = alle(a).filter(function (x) { return !kind15(x.p, tag); }).map(function (x) { return jn((x.p.jn || {}).zahltUnterhalt); });
+    return l.indexOf('ja') >= 0 ? 'ja' : l.length && l.indexOf('') < 0 ? 'nein' : '';
+  }
+  function heim(a) { return (a.wg || {}).ichBin === 'heim'; } // Fragen 23 bis 29 gelten im Heim nicht
+
+  // ---------- Was noch fehlt: [{ id, seite, person? }] ----------
+  function fehlende(a, tag, land) {
+    var form = art(land), aus = [], K = A(), wg = a.wg || {}, dazu = function (id, seite, i) { aus.push(i == null ? { id: id, seite: seite } : { id: id, seite: seite, person: i }); }, ich = (a.personen || [])[0] || {};
+    alle(a).forEach(function (x) {
+      var p = x.p, i = x.i;
+      ['vor', 'nach'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person', i); });
+      if (!K.datumLage(p.geb, 'vor', tag)) dazu('geb', 'person', i);
+      ['geburtsort', 'geburtsland', 'staat'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person', i); });
+      if (!familienstand(p, tag) && p.familienstand !== 'aufgehoben') dazu('familienstand', 'familie', i);
+      if (p.rolle === 'kind' && !p.beziehung) dazu('beziehung', 'familie', i);
+      if (!erwerb(p, tag, form)) dazu('erwerb', 'arbeit', i);
+      var e = einnahmen(p); if (e.length ? !e.every(einnahmeOk) : p.bruttoKeine !== true) dazu('brutto', 'brutto', i);
+      if (e.length && p.bruttoKeine === true) aus.push({ id: 'brutto', seite: 'brutto', person: i, grund: 'widerspruch' });
+    });
+    ['str', 'nr', 'plz', 'ort'].forEach(function (k) { if (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])) dazu(k, 'person', 0); });
+    if (!jn(wg.schonDa)) dazu('schonDa', 'wgWohnung');
+    if (wg.schonDa === 'nein') { ['neuStr', 'neuNr', 'neuOrt'].forEach(function (k) { if (!txt(wg[k])) dazu(k, 'wgWohnung'); }); if (!K.plz(wg.neuPlz)) dazu('neuPlz', 'wgWohnung'); if (!K.datumLage(wg.einzug, 'nach', tag)) dazu('einzug', 'wgWohnung'); }
+    var g1 = form === 'BY' ? 14 : 12, g2 = form === 'BY' ? 22 : 21;
+    ART[form].haus.forEach(function (q) { if (gilt(q, a, form) && !hausWert(a, q[0], tag)) dazu(q[0], q[1] < g1 ? 'wgHaushalt' : q[1] < g2 ? 'wgGeld' : 'wgMiete'); });
+    ART[form].aendert.forEach(function (q) { if (gilt(q, a, form) && ['nein', 'weniger', 'mehr'].indexOf(wg[q[0]]) < 0) dazu(q[0], q[1] < 21 ? 'wgGeld' : 'wgMiete'); });
+    if (['haupt', 'unter', 'heim', 'eigenesMfh', 'sonst'].indexOf(wg.ichBin) < 0) dazu('ichBin', 'wgMiete');
+    if (!flaeche(wg.flaeche)) dazu('flaeche', 'wgMiete');
+    if (form === 'BY' || !heim(a)) {
+      if (!K.betrag(wg.gesamtmiete)) dazu('gesamtmiete', 'wgMiete');
+      ENTHALTEN.forEach(function (q) { var e = (wg.enthalten || {})[q[0]] || {}; if (form === 'BY' && q[0] === 'anDritte') return; if (!jn(e.da) || (e.da === 'ja' && !K.betrag(e.betrag) && !(e.ohne === true && q[0] !== 'anDritte'))) dazu('enthalten:' + q[0], 'wgMiete'); });
+      // Ein Teil der Miete kann nicht höher sein als die ganze Miete
+      var cent = function (v) { var b = K.betrag(v); return b ? Math.round(+b.replace(/\./g, '').replace(',', '.') * 100) : 0; }, summe = 0;
+      ENTHALTEN.forEach(function (q) { var e = (wg.enthalten || {})[q[0]] || {}; if (e.da === 'ja' && q[0] !== 'anDritte') summe += cent(e.betrag); });
+      if (cent(wg.gesamtmiete) && summe > cent(wg.gesamtmiete)) aus.push({ id: 'gesamtmiete', seite: 'wgMiete', grund: 'widerspruch' });
+    }
+    var wider = function (id, seite, i) { aus.push(i == null ? { id: id, seite: seite, grund: 'widerspruch' } : { id: id, seite: seite, person: i, grund: 'widerspruch' }); };
+    if (wg.unterhaltZahlen === 'nein' && alle(a).some(function (x) { return jn((x.p.jn || {}).zahltUnterhalt) === 'ja'; })) wider('unterhaltZahlen', 'wgGeld');
+    if (wg.nichtHaushalt === 'nein' && (a.personen || []).some(function (p) { return p.rolle === 'andere'; })) wider('nichtHaushalt', 'wgHaushalt');
+    return aus;
+  }
+  function flaeche(v) { var t = txt(v).replace(/\s*(m²|qm)$/i, ''); return /^\d{1,3}(,\d{1,2})?$/.test(t) && parseFloat(t.replace(',', '.')) >= 5 ? t : ''; }
+
+  // ---------- Einträge mit neutralen Schlüsseln: { k, wert } Text, { k } Kreuz ----------
+  function eintraege(a, privat, tag, land) {
+    if (art(land) === 'BY') return eintraegeBY(a, privat, tag);
+    var form = art(land), max = ART[form].mitglieder;
+    var aus = [], K = A(), wg = a.wg || {}, t = function (k, v) { v = txt(v); if (v) aus.push({ k: k, wert: v }); }, x = function (k) { aus.push({ k: k }); };
+    var pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, ich = (a.personen || [])[0] || {}, da = wg.schonDa;
+    var ortLand = function (p) { var o = txt(p.geburtsort), l = txt(p.geburtsland); return o && l && !/^deutschland$/i.test(l) ? o + ', ' + l : o; };
+    x('erst');
+    var stamm = function (v, p) { t(v + 'nach', p.nach); t(v + 'vor', p.vor); t(v + 'gebort', ortLand(p)); t(v + 'geb', K.datumLage(p.geb, 'vor', tag)); t(v + 'staat', p.staat); var g = GESCHLECHT[((pr.personen || {})[p.id] || {}).geschlecht]; if (g) x(v + 'g_' + g); };
+    stamm('', ich); t('tel', ich.tel); if (familienstand(ich, tag)) x('fs_' + familienstand(ich, tag)); if (erwerb(ich, tag)) x('er_' + (erwerb(ich, tag) === 'be' ? 'an' : erwerb(ich, tag)));
+    if (da === 'ja') { t('str', ich.str); t('hnr', ich.nr); t('plz', K.plz(ich.plz)); t('ort', ich.ort); }
+    if (da === 'nein') { t('str', wg.neuStr); t('hnr', wg.neuNr); t('plz', K.plz(wg.neuPlz)); t('ort', wg.neuOrt); t('jetztStr', ich.str); t('jetztNr', ich.nr); t('jetztPlz', K.plz(ich.plz)); t('jetztOrt', ich.ort); t('einzug', K.datumLage(wg.einzug, 'nach', tag)); }
+    mitglieder(a).slice(0, max).forEach(function (m, n) { var v = 'h' + (n + 1); stamm(v, m.p); t(v + 'fs', FAMTEXT[familienstand(m.p, tag)]); t(v + 'zu', verhaeltnis(m.p, ich)); t(v + 'er', ERWERB[erwerb(m.p, tag)]); });
+    alle(a).slice(0, 5).forEach(function (m, n) {
+      var v = 'e' + n, e = einnahmen(m.p); if (!e.length && m.p.bruttoKeine !== true) return;
+      t(v + 'nach', m.p.nach); t(v + 'vor', m.p.vor); if (!e.length) { t(v + 'a1', 'keine Einnahmen'); return; }
+      if (e.length > 4 || !e.every(einnahmeOk)) return; // unvollständig eingetragen sähe vollständig aus → von Hand
+      e.forEach(function (y, z) { t(v + 'a' + (z + 1), y.art); t(v + 'b' + (z + 1), K.betrag(y.betrag)); t(v + 't' + (z + 1), TURNUS[y.turnus]); });
+    });
+    var ja = function (k, v) { if (jn(v)) x(k + (v === 'ja' ? 'j' : 'n')); };
+    ART[form].haus.forEach(function (q) { if (gilt(q, a, form)) ja(q[2], hausWert(a, q[0], tag)); });
+    AENDERT.forEach(function (q) { var v = { nein: 'n', weniger: 'w', mehr: 'm' }[wg[q[0]]]; if (v && gilt(q, a, form)) x(q[2] + v); });
+    if (['haupt', 'unter', 'heim', 'eigenesMfh', 'sonst'].indexOf(wg.ichBin) >= 0) x('ib_' + wg.ichBin);
+    t('flaeche', flaeche(wg.flaeche));
+    if (!heim(a)) {
+      t('miete', K.betrag(wg.gesamtmiete));
+      ENTHALTEN.forEach(function (q) { var e = (wg.enthalten || {})[q[0]] || {}; ja(q[1], e.da); if (e.da !== 'ja') return; if (K.betrag(e.betrag)) t(q[1] + 'b', K.betrag(e.betrag)); else if (e.ohne === true && q[0] !== 'anDritte') x(q[1] + 'o'); });
+    }
+    // Zahlung nur an die antragstellende Person: anderer Kontoinhaber → von Hand
+    if (K.iban(pr.iban) && !fremdesKonto(pr, ich)) { x('zahlMich'); t('iban', K.iban(pr.iban)); }
+    if (form === 'ST') aus = nachST(aus, a);
+    aus.art = form; return aus;
+  }
+  // Sachsen-Anhalt fasst Felder zusammen (Name, Vorname; Geburtsdatum und -ort; Straße und Nummer), schreibt den Turnus hinter den Betrag, und „ja“ hat bei der Miete zwei Kästchen
+  function nachST(l, a) {
+    var w = {}, aus = [], weg = {}, t = function (k, v) { if (v) aus.push({ k: k, wert: v }); }, da = function (k) { return Object.prototype.hasOwnProperty.call(w, k); };
+    l.forEach(function (e) { w[e.k] = e.wert === undefined ? true : e.wert; });
+    var zwei = function (neu, k1, k2, mit) { weg[k1] = weg[k2] = true; if (w[k1] && w[k2]) t(neu, w[k1] + mit + w[k2]); };
+    zwei('name', 'nach', 'vor', ', '); zwei('gebgebort', 'geb', 'gebort', ', '); zwei('strnr', 'str', 'hnr', ' '); zwei('jetztStrnr', 'jetztStr', 'jetztNr', ' ');
+    alle(a).slice(0, 5).forEach(function (m, n) { var v = 'e' + n, e = einnahmen(m.p), gut = e.every(function (y) { return TURNUS_ST[y.turnus]; }); zwei(v + 'name', v + 'nach', v + 'vor', ', ');
+      for (var z = 1; z <= 4; z++) { weg[v + 't' + z] = true; if (!gut) weg[v + 'a' + z] = true; weg[v + 'b' + z] = true; if (gut && da(v + 'b' + z)) t(v + 'b' + z, w[v + 'b' + z] + ' (' + TURNUS_ST[e[z - 1].turnus] + ')'); } }); // wöchentlich, einmalig: nicht vorgesehen → von Hand
+    ENTHALTEN.forEach(function (q) { if (da(q[1] + 'o') || !da(q[1] + 'b')) weg[q[1] + 'j'] = true; });
+    return l.filter(function (e) { return !weg[e.k]; }).concat(aus);
+  }
+  function eintraegeBY(a, privat, tag) {
+    var aus = [], K = A(), wg = a.wg || {}, t = function (k, v) { v = txt(v); if (v) aus.push({ k: k, wert: v }); }, x = function (k) { aus.push({ k: k }); }; aus.art = 'BY';
+    var pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, ich = (a.personen || [])[0] || {};
+    var name = function (p) { return txt(p.nach) && txt(p.vor) ? txt(p.nach) + ', ' + txt(p.vor) : ''; }, ort = function (p) { var o = txt(p.geburtsort), l = txt(p.geburtsland); return o && l && !/^deutschland$/i.test(l) ? o + ', ' + l : o; };
+    var anschrift = function (s, n, z, o) { return txt(s) && txt(n) && K.plz(z) && txt(o) ? txt(s) + ' ' + txt(n) + ', ' + K.plz(z) + ' ' + txt(o) : ''; };
+    var ja = function (k, v) { if (jn(v)) x(k + (v === 'ja' ? 'j' : 'n')); }, g = function (v, p) { var q = GESCHLECHT[((pr.personen || {})[p.id] || {}).geschlecht]; if (q) x(v + 'g_' + q); };
+    x('erst'); t('nach', ich.nach); t('vor', ich.vor); t('geb', K.datumLage(ich.geb, 'vor', tag)); t('gebort', ort(ich)); t('staat', ich.staat); t('tel', ich.tel); g('', ich); t('anschrift', anschrift(ich.str, ich.nr, ich.plz, ich.ort));
+    if (familienstand(ich, tag)) x('fs_' + familienstand(ich, tag)); if (erwerb(ich, tag, 'BY')) x('er_' + erwerb(ich, tag, 'BY'));
+    ja('b3', wg.schonDa === 'nein' ? 'ja' : wg.schonDa === 'ja' ? 'nein' : ''); if (wg.schonDa === 'nein') { t('neu', anschrift(wg.neuStr, wg.neuNr, wg.neuPlz, wg.neuOrt)); t('einzug', K.datumLage(wg.einzug, 'nach', tag)); }
+    mitglieder(a).slice(0, 5).forEach(function (m, n) { var v = 'h' + (n + 1); t(v + 'name', name(m.p)); t(v + 'geb', K.datumLage(m.p.geb, 'vor', tag)); t(v + 'gebort', ort(m.p)); t(v + 'staat', m.p.staat); g(v, m.p); t(v + 'fs', FAMTEXT[familienstand(m.p, tag)]); t(v + 'zu', ({ 'Ehepartner/in': 'Ehegatte', 'Lebenspartner/in': 'Partner/in', 'Bruder/Schwester': 'Geschwister' }[verhaeltnis(m.p, ich)] || verhaeltnis(m.p, ich))); t(v + 'er', TAETIG_BY[erwerb(m.p, tag, 'BY')]); });
+    HAUS_BY.forEach(function (q) { if (gilt(q, a, 'BY')) ja(q[2], hausWert(a, q[0], tag)); });
+    AENDERT_BY.forEach(function (q) { var v = { nein: 'n', weniger: 'w', mehr: 'm' }[wg[q[0]]]; if (v) x(q[2] + v); });
+    // Frage 13: je Person zwei Zeilen, keine Spalte für den Turnus → steht bei der Art
+    alle(a).slice(0, 6).forEach(function (m, n) { var v = 'e' + n, e = einnahmen(m.p); if (!e.length && m.p.bruttoKeine !== true) return; t(v + 'name', name(m.p)); if (!e.length) { t(v + 'a1', 'keine Einnahmen'); return; }
+      if (e.length > 2 || !e.every(einnahmeOk)) return; e.forEach(function (y, z) { t(v + 'a' + (z + 1), txt(y.art) + ' (' + TURNUS[y.turnus] + ')'); t(v + 'b' + (z + 1), K.betrag(y.betrag)); }); });
+    if (['haupt', 'unter', 'heim', 'eigenesMfh', 'sonst'].indexOf(wg.ichBin) >= 0) x('ib_' + wg.ichBin);
+    t('flaeche', flaeche(wg.flaeche)); t('miete', K.betrag(wg.gesamtmiete));
+    var en = wg.enthalten || {}, h = en.heizung || {}, w = en.warmwasser || {}, cent = function (b) { return Math.round(+b.replace(/\./g, '').replace(',', '.') * 100); };
+    // Heizung und Warmwasser stehen zusammen: Summe nur, wenn beide Teile bekannt sind; sonst nur ankreuzen (so sagt es der Vordruck)
+    if (h.da === 'ja' || w.da === 'ja') { x('hz'); var teil = [h, w].map(function (y) { return y.da === 'nein' ? 0 : y.da === 'ja' && K.betrag(y.betrag) ? cent(K.betrag(y.betrag)) : null; }); if (teil.indexOf(null) < 0) t('hzb', K.betrag(((teil[0] + teil[1]) / 100).toFixed(2).replace('.', ','))); }
+    [['strom', 'st'], ['garage', 'ga'], ['service', 'sv']].forEach(function (q) { var y = en[q[0]] || {}; if (y.da !== 'ja') return; x(q[1]); if (q[1] === 'sv') t('svt', 'Servicepauschale'); t(q[1] + 'b', K.betrag(y.betrag)); });
+    if (K.iban(pr.iban) && !fremdesKonto(pr, ich)) { x('zahlMich'); t('iban', K.iban(pr.iban)); }
+    return aus;
+  }
+  // Namensteile ohne Reihenfolge und Komma vergleichen: „Müller, Mira“ = „Mira Müller“
+  function fremdesKonto(pr, ich) { var teile = function (v) { return txt(v).toLowerCase().replace(/,/g, ' ').split(/\s+/).filter(Boolean).sort().join(' '); }, i = teile(pr.inhaber); return !!i && i !== teile(txt(ich.vor) + ' ' + txt(ich.nach)); }
+
+  // ---------- Was SoLo nicht einträgt (Kürzel für die Oberfläche) ----------
+  // ergebnis: Rückgabe von fuellen(); ihre Lücken (zu lang, Feld in dieser Fassung nicht benutzbar) gehören mit in die Liste
+  function vonHand(a, privat, tag, land, ergebnis) {
+    var form = art(land), aus = form === 'BY' ? ['geburtsname', 'taetigkeit', 'abgaben', 'freibetraege', 'vermieter', 'waermelieferung', 'lebensmittelpunkt', 'unterschrift'] : ['antragAb', 'umzugGeplant', 'geburtsname', 'abgaben', 'bank', 'einwilligung', 'unterschrift'], wg = a.wg || {}, pr = A().privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || {}, ich = (a.personen || [])[0] || {};
+    ART[form].haus.concat(ART[form].aendert).forEach(function (q) { var v = hausWert(a, q[0], tag) || wg[q[0]]; if (q[3] && v && v !== 'nein' && gilt(q, a, form)) aus.push('zu:' + q[3]); });
+    if (mitglieder(a).length > ART[form].mitglieder) aus.push('weitereMitglieder');
+    if ((a.personen || []).some(function (p) { return p.rolle === 'andere'; })) aus.push('anderePerson');
+    alle(a).forEach(function (m) { if (einnahmen(m.p).length > (form === 'BY' ? 2 : 4) || (form === 'ST' && !einnahmen(m.p).every(function (y) { return TURNUS_ST[y.turnus]; }))) aus.push('mehrEinnahmen'); if (m.p.familienstand === 'aufgehoben') aus.push('familienstand'); if (m.p.rolle === 'kind' && !verhaeltnis(m.p, ich)) aus.push('verhaeltnis'); if (!GESCHLECHT[((pr.personen || {})[m.p.id] || {}).geschlecht]) aus.push('geschlecht'); });
+    if (wg.ichBin === 'sonst') aus.push('zu:ichBin'); if (form === 'BY' || !heim(a)) aus.push('nutzung'); // Untervermietung, Mitbewohner, berufliche Nutzung
+    if (form === 'ST' && alle(a).length > 5) aus.push('weitereEinnahmen');
+    if (form === 'BY') { var en = wg.enthalten || {}, h = en.heizung || {}, w = en.warmwasser || {}, zahl = function (y) { return y.da === 'ja' && !!A().betrag(y.betrag); }; if (zahl(h) !== zahl(w) && h.da === 'ja' && w.da === 'ja') aus.push('heizungWarmwasser'); }
+    if (ergebnis) { aus = aus.concat((ergebnis.zuLang || []).map(function (k) { return 'zuLang:' + k; }), (ergebnis.ohneFeld || []).map(function (k) { return 'feld:' + k; })); if (ergebnis.fassung && !/^BUND-A/.test(ergebnis.fassung)) aus = aus.filter(function (k) { return k !== 'antragAb'; }); }
+    if (!A().iban(pr.iban) || fremdesKonto(pr, ich)) aus.push('konto');
+    return aus.filter(function (x, i) { return aus.indexOf(x) === i; });
+  }
+
+  // ---------- Datei erkennen und füllen (P = pdf.js) ----------
+  function cyrb53(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) { var ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+  function fehler(code, k) { var e = new Error(code + (k ? ': ' + k : '')); e.code = code; e.feld = k || ''; return e; }
+  // Alle Formularfelder als [{ id, name, art: T|K, aus (Wert des Kreuzes), wert, breite, groesse, max }]
+  function widgets(doc) {
+    var l = [], n = [], i; for (i = 1; i <= doc.numPages; i++) n.push(i);
+    return n.reduce(function (pr, s) { return pr.then(function () { return doc.getPage(s); }).then(function (pg) { return pg.getAnnotations(); }).then(function (an) {
+      an.forEach(function (w) {
+        if (w.subtype !== 'Widget' || w.pushButton || !w.fieldName) return; var k = w.checkBox || w.radioButton; if (!k && w.fieldType !== 'Tx') return;
+        l.push({ id: w.id, name: w.fieldName, art: k ? 'K' : 'T', radio: !!w.radioButton, aus: k ? String(w.exportValue || w.buttonValue || '') : '', wert: k ? (w.fieldValue && w.fieldValue !== 'Off' && w.fieldValue === (w.exportValue || w.buttonValue) ? 'x' : '') : txt(w.fieldValue),
+          breite: w.rect[2] - w.rect[0], hoehe: w.rect[3] - w.rect[1], groesse: (w.defaultAppearanceData || {}).fontSize || 0, mehr: !!w.multiLine, max: w.maxLen || 0, seite: s, rect: w.rect });
+      });
+    }); }, Promise.resolve()).then(function () { return l; });
+  }
+  function fingerabdruck(l) { var z = l.map(function (w) { return w.name + '\t' + w.art + '\t' + w.aus; }).sort(); return { anzahl: z.length, hash: cyrb53(z.join('\n')) }; }
+  function erkennen(l, fassungen) { var f = fingerabdruck(l); return (fassungen || F().FASSUNGEN).filter(function (x) { return x.pruef.some(function (y) { return y[0] === f.anzahl && y[1] === f.hash; }); })[0] || null; }
+  // Passt der Text in ein Feld mit fester Schriftgröße? Großzügig geschätzt (Helvetica); Größe 0 = das PDF verkleinert die Schrift selbst
+  function textBreite(v) { var b = 0; v.split('').forEach(function (c) { b += /[iljtf.,:;' ]/.test(c) ? 0.33 : /[mwMW@]/.test(c) ? 0.9 : /[A-ZÄÖÜ]/.test(c) ? 0.72 : 0.56; }); return b; }
+  // Mehrzeilig: am Wort umbrechen; ein zu langes Wort oder zu viele Zeilen passen nicht
+  function passt(w, v) {
+    if (w.max && v.length > w.max) return false; var platz = w.breite - 4, g = w.groesse;
+    if (!w.mehr) return textBreite(v) * (g || 6) <= platz;
+    g = g || 8; var zeilen = 1, x = 0, gut = true;
+    v.split(' ').forEach(function (wort) { var b = textBreite(wort) * g; if (b > platz) gut = false; if (x && x + 0.33 * g + b > platz) { zeilen++; x = b; } else x += (x ? 0.33 * g : 0) + b; });
+    return gut && zeilen * g * 1.2 <= w.hoehe + 2;
+  }
+  // Darf schon gefüllt sein: Anschrift der Wohngeldbehörde (Dresden druckt sie vor) und ein technisches Feld. Sonst ist die Datei schon benutzt
+  var VORGEDRUCKT = /_DUMMY$|^Hinweis$|^vdr$|^Anschrift der Wohngeldbehörde$|MTF_AllgAnschWoGB$|^5$|^TEXTAREA\.p1\.x24\.y52$/;
+  function lesen(P, bytes, fassungen) {
+    return Promise.resolve().then(function () { return P.getDocument({ data: new Uint8Array(bytes).slice(), isEvalSupported: false, verbosity: 0 }).promise; }).then(function (doc) { return widgets(doc).then(function (l) { return { doc: doc, felder: l, fassung: erkennen(l, fassungen) }; }); }, function () { throw fehler('kaputt'); });
+  }
+  // fassungen: andere Liste, z. B. src/kindergeld-antrag.js. Ziel { felder, teile: [2, 3, 3, 3] } verteilt einen Text auf mehrere Felder
+  // → { bytes, fassung, zuLang: [Schlüssel], ohneFeld: [Schlüssel] }. Das Original bleibt unverändert.
+  function fuellen(P, bytes, liste, fassungen) {
+    return lesen(P, bytes, fassungen).then(function (r) {
+      if (!r.fassung) throw fehler('fassung');
+      if ((r.fassung.art || 'BUND') !== liste.art) throw fehler('land'); // Antworten für einen anderen Vordruck: Fragen meinen nicht dasselbe
+      if (r.fassung.xfa && !P.soloXfa) throw fehler('nurApp'); // zweite Datenfassung im PDF (XFA), die Adobe anzeigt: nur mit repariertem pdf.js (scripts/pdfjs-xfa.js) richtig
+      if (r.felder.some(function (w) { return w.wert && !VORGEDRUCKT.test(w.name); })) throw fehler('nichtLeer');
+      var zuLang = [], ohne = [], setz = [], belegt = {};
+      liste.forEach(function (e) {
+        var ziel = r.fassung.felder[e.k]; if (!ziel) { ohne.push(e.k); return; }
+        var teile = e.k === 'iban' && r.fassung.iban ? teilen(e.wert, r.fassung.iban, ziel) : ziel.teile ? teilen(e.wert, ziel.teile, ziel.felder) : [[ziel, e.wert]];
+        teile.forEach(function (tl) {
+          var name = Array.isArray(tl[0]) ? tl[0][0] : tl[0], wahl = Array.isArray(tl[0]) ? tl[0][1] : null;
+          var w = r.felder.filter(function (x) { return x.name === name && (wahl === null || x.aus === wahl); });
+          if (w.length !== 1 || (w[0].art === 'T') !== (e.wert != null) || belegt[w[0].id]) throw fehler('feld', e.k); // Zuordnung passt nicht genau einmal → gar nichts schreiben
+          belegt[w[0].id] = true;
+          if (e.wert != null && !passt(w[0], tl[1])) { zuLang.push(e.k); return; }
+          setz.push([w[0].id, e.wert != null ? { value: tl[1] } : { value: true }, e.k]);
+        });
+      });
+      // Einnahmen einer Person nie halb: passt eine Angabe nicht, bleiben alle Zeilen dieser Person leer
+      var halb = zuLang.map(function (k) { return (/^e\d(?=[abt]\d$|name$|nach$|vor$)/.exec(k) || [''])[0]; }).filter(Boolean);
+      setz = setz.filter(function (x) { var h = (/^e\d(?=[abt]\d$|name$|nach$|vor$)/.exec(x[2]) || [''])[0]; if (!h || halb.indexOf(h) < 0) return true; if (zuLang.indexOf(x[2]) < 0) zuLang.push(x[2]); return false; });
+      setz.forEach(function (x) { r.doc.annotationStorage.setValue(x[0], x[1]); });
+      return r.doc.saveDocument().then(function (b) { return { bytes: b, fassung: r.fassung.id, zuLang: zuLang, ohneFeld: ohne }; });
+    });
+  }
+  // IBAN auf mehrere Felder: laengen = [1,1,…] oder [4,8,10]
+  function teilen(v, laengen, ziele) { var ab = 0; return laengen.map(function (n, i) { var s = v.slice(ab, ab + n); ab += n; return [ziele[i], s]; }).filter(function (x) { return x[1]; }); }
+
+  return { ART: ART, HAUS: HAUS, HAUS_BY: HAUS_BY, HAUS_ST: HAUS_ST, AENDERT: AENDERT, ENTHALTEN: ENTHALTEN, ERWERB: ERWERB, TURNUS: TURNUS, mitglieder: mitglieder, erwerb: erwerb, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, fremdesKonto: fremdesKonto, lesen: lesen, erkennen: erkennen, fingerabdruck: fingerabdruck, fuellen: fuellen, widgets: widgets };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = WohngeldAntrag;
