@@ -93,7 +93,7 @@ var FragenSozialhilfe = (function () {
   function zeile(fach, id, t, felder) {
     var ort = function (k) { var o = gs(fach === 'enthalten' ? k.a : k.p); return (o[fach] = o[fach] || {}); }, da = function (k) { return ((((fach === 'enthalten' ? k.a : k.p) || {}).gs || {})[fach] || {})[id]; };
     return { art: 'liste', max: 1, text: fach === 'enthalten' ? t[0] : satz(t), hilfe: fach === 'enthalten' ? '' : t[2], felder: Object.assign({ da: { art: 'wahl', text: EIN_JA, wahl: function (k) { return /^(geld|abzug)$/.test(fach) && darfUnbekannt(k) ? JANEIN.concat([['unbekannt', 'Weiß ich nicht']]) : JANEIN; } } }, felder),
-      lies: function (k) { var e = da(k); return e ? [e] : []; }, setz: function (k, l) { var e = (l || [])[0]; if (e && Object.keys(e).length) ort(k)[id] = e; else delete ort(k)[id]; } };
+      lies: function (k) { var e = da(k); return e ? [e] : []; }, setz: function (k, l) { var e = (l || [])[0]; if (fach === 'enthalten') GE().neu(gs(k.a), 'enthalten:' + id); if (e && Object.keys(e).length) ort(k)[id] = e; else delete ort(k)[id]; } };
   }
   var BETRAG = { art: 'betrag', text: 'Wie viel ist das?', hilfe: 'Wie auf dem Bescheid oder der Abrechnung. Steht dort brutto und netto, nimm brutto. Mehrere Beträge zähle zusammen.', wenn: istJa, zufall: betragZufall }, ABGANG = Object.assign({}, BETRAG, { hilfe: '' }), OFT = { art: 'wahl', text: 'Wie oft?', wahl: TURNUS, wenn: istJa };
   // Hannover fragt hier nach „Einkünften“, also nach dem Gewinn, nicht nach dem Umsatz
@@ -178,7 +178,7 @@ var FragenSozialhilfe = (function () {
   ];
   function traeger(b, k) { return b[2] === 'enthalten' ? k.a : k.p; }
   function daWert(b, o, id) { var g = (o || {}).gs || {}, v = b[2] === 'gs' ? g[id] : ((g[b[2]] || {})[id] || {}).da; return v === 'ja' || v === 'nein' || v === 'unbekannt' ? v : ''; }
-  function setzDa(b, o, id, v) { var g = gs(o); if (b[2] === 'gs') { setzWert(g, id, v); return; } var f = (g[b[2]] = g[b[2]] || {}); if (!v) delete f[id]; else if (v !== 'ja') f[id] = { da: v }; else f[id] = Object.assign({}, f[id], { da: 'ja' }); } // „nein“ nimmt den alten Betrag mit weg
+  function setzDa(b, o, id, v) { var g = gs(o); if (b[2] === 'enthalten') GE().neu(g, 'enthalten:' + id); if (b[2] === 'gs') { setzWert(g, id, v); return; } var f = (g[b[2]] = g[b[2]] || {}); if (!v) delete f[id]; else if (v !== 'ja') f[id] = { da: v }; else f[id] = Object.assign({}, f[id], { da: 'ja' }); } // „nein“ nimmt den alten Betrag mit weg
   function unbekanntErlaubt(b, k) { return /^(geld|abzug)$/.test(b[2]) && darfUnbekannt(k); }
   BUENDEL.forEach(function (b) {
     // x.ids = welche Zeilen dieser Vordruck verlangt (setzt buendeln); ohne x.ids zählt, was schon beantwortet ist

@@ -7,10 +7,10 @@
 // Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, nie Unterschrift, ihr Datum oder Einwilligung. Rentennummer des anderen Elternteils nur von Hand.
 var UvgAntrag = (function () {
   'use strict';
-  /* global Akte, AntragBogen, UvgFelder, Gehoert */
+  /* global Akte, AntragBogen, UvgFelder, Gehoert, PersonenStand */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var B = typeof AntragBogen !== 'undefined' ? AntragBogen : node ? require('./antrag-bogen.js') : null, UF = typeof UvgFelder !== 'undefined' ? UvgFelder : node ? require('./uvg-felder.js') : null;
-  var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
+  var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; }, GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
   var txt = B.txt, STATUS = ['beantragen', 'beziehe', 'nein'], WEISS = { ja: 'ja', nein: 'nein', weissnicht: 'weiß ich nicht' };
   var GRUPPEN = { person: 'Persönliche Angaben', uvgKind: 'Kind', uvgWohnen: 'Wo das Kind lebt', uvgLeistungen: 'Leistungen für das Kind', uvgIch: 'Antragstellender Elternteil', uvgFamilie: 'Familienstand', uvgKonto: 'Konto', uvgAnderer: 'Anderer Elternteil', uvgAndererGeld: 'Arbeit, Einkommen und Vermögen des anderen Elternteils',
     uvgVater: 'Elternschaft', uvgTitel: 'Unterhaltstitel', uvgZahlung: 'Unterhaltszahlungen', uvgBemuehen: 'Bemühungen um Unterhalt', uvgGeschwister: 'Weitere Kinder', hinweis: 'Bitte beachten' };
@@ -66,6 +66,8 @@ var UvgAntrag = (function () {
     m('bvStr', 'uvgIch', 't', 'Betreuung: Straße und Hausnummer', { wenn: ichVertreten }), m('bvOrt', 'uvgIch', 't', 'Betreuung: Postleitzahl und Ort', { wenn: ichVertreten }), m('bvAz', 'uvgIch', 't', 'Betreuung: Aktenzeichen', F(ichVertreten)), m('bvTel', 'uvgIch', 't', 'Betreuung: Telefon', F(ichVertreten)), m('bvMail', 'uvgIch', 't', 'Betreuung: E-Mail', F(ichVertreten)), m('bvZusatz', 'uvgIch', 't', 'Betreuung: zusätzliche Angaben', F(ichVertreten)),
     m('heirat', 'uvgFamilie', 'jn', 'Wollen Sie in den nächsten 12 Monaten heiraten?', { ohneKreuz: ['nein'], wenn: fam(/^ledig$/) }), m('heiratAm', 'uvgFamilie', 'dz', 'Geplante Heirat am', { frei: true, wenn: und(fam(/^ledig$/), ist('m', 'heirat', 'ja')) }),
     m('steuerklasse', 'uvgFamilie', 't', 'Steuerklasse', F(fam(/^(verheiratet|getrennt)$/))), m('lpGetrennt', 'uvgFamilie', 'jn', 'Leben Sie von Ihrer Lebenspartnerin/Ihrem Lebenspartner dauerhaft getrennt?', { ohneKreuz: ['nein'], wenn: fam(/^eingetragen$/) }),
+    // Lebenspartnerschaft besteht weiter, aber getrennt: ein anderes Datum als „seit wann eingetragen“ (p.familienstandSeit), darum eine eigene Frage
+    m('lpGetrenntSeit', 'uvgFamilie', 't', 'Getrennt von der Lebenspartnerin/dem Lebenspartner seit', { wenn: und(fam(/^eingetragen$/), ist('m', 'lpGetrennt', 'ja')) }),
     m('partnerHeim', 'uvgFamilie', 'jn', 'Lebt Ihre Ehe- oder Lebenspartnerin/Ihr Partner mindestens 6 Monate in einem Heim, einer Anstalt, im Krankenhaus oder in Haft?', { ohneKreuz: ['nein'], wenn: fam(/^(verheiratet|getrennt|eingetragen)$/) }),
     m('verwitwet', 'uvgFamilie', 'w', 'Verwitwet aus', { wahl: { ehe: 'Ehe', lp: 'eingetragener Lebenspartnerschaft' }, wenn: fam(/^verwitwet$/) }), m('verwitwetSeit', 'uvgFamilie', 'd', 'Verwitwet seit', { wenn: fam(/^verwitwet$/) }),
     // Anderer Elternteil
@@ -148,10 +150,10 @@ var UvgAntrag = (function () {
   function bezuege(a) {
     var l = [], m = a.uvg || null, e = (m || {}).eltern || {}, leute = a.personen || [], pa = leute.filter(function (p, i) { return i && p.rolle === 'partner'; })[0], wer = [pa ? pa.id || 'ohne Kennung' : 'keine', (leute[0] || {}).familienstand];
     var bv = ['bvStr', 'bvOrt', 'bvAz', 'bvTel', 'bvMail', 'bvZusatz'], dazu = function (o, x, id, seite, fest, text, felder) { l.push(Object.assign({ id: id, seite: seite, o: o, fest: fest, text: text, felder: felder }, x)); };
-    if (m) { var ich = { bereich: 'ich' }; dazu(m, ich, '', 'uvgFamilie', wer, [], ['partnerHeim', 'lpGetrennt', 'steuerklasse']); dazu(m, ich, '', 'uvgIch', [m.post], [], ['postStr', 'postOrt', 'postZusatz', 'postAb']); dazu(m, ich, 'gleich:betreuung', 'uvgIch', [m.vertreter], [m.bvStelle, m.bvName], bv); }
+    if (m) { var ich = { bereich: 'ich' }; dazu(m, ich, '', 'uvgFamilie', wer, [], ['partnerHeim', 'lpGetrennt', 'lpGetrenntSeit', 'steuerklasse']); dazu(m, ich, '', 'uvgIch', [m.post], [], ['postStr', 'postOrt', 'postZusatz', 'postAb']); dazu(m, ich, 'gleich:betreuung', 'uvgIch', [m.vertreter], [m.bvStelle, m.bvName], bv); }
     Object.keys(e).forEach(function (id) { var x = e[id], w = { bereich: 'elternteil', elternteil: id }; dazu(x, w, '', 'uvgFamilie', wer, [], ['ehe', 'zusammen']); dazu(x, w, 'gleich:firma', 'uvgAndererGeld', [], [x.ag], ['agSitz']); dazu(x, w, 'gleich:jobcenter', 'uvgAndererGeld', [], [x.bgVon], ['bgNr']); dazu(x, w, 'gleich:kasse', 'uvgAndererGeld', [], [x.kasse], ['kasseNr']); dazu(x, w, 'gleich:betreuung', 'uvgAnderer', [x.vertreter], [x.bvStelle, x.bvName], bv); });
     kinder(a).forEach(function (y) { var u = y.p.uvg, w = { person: y.i }; if (!u) return; dazu(u, w, 'gleich:jobcenter', 'uvgLeistungen', [], [u.jobcenter], ['bg']); dazu(u, w, 'gleich:amt', 'uvgLeistungen', [], [u.amt], ['amtAz']); dazu(u, w, 'gleich:jugendamt', 'uvgLeistungen', [], [u.fuvAmt], ['fuvBis']);
-      dazu(u, w, 'gleich:vertretung', 'uvgKind', [(Array.isArray(u.vertretung) ? u.vertretung : []).join()], [u.vtStelle, u.vtAnwalt], ['vtStr', 'vtOrt', 'vtAz', 'vtTel', 'vtMail']); dazu(u, w, 'gleich:titelPerson', 'uvgTitel', [u.titelOrt], [u.tpVor, u.tpNach], ['tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand']); });
+      dazu(u, w, 'gleich:vertretung', 'uvgKind', [(Array.isArray(u.vertretung) ? u.vertretung : []).join('+')], [u.vtStelle, u.vtAnwalt], ['vtStr', 'vtOrt', 'vtAz', 'vtTel', 'vtMail']); dazu(u, w, 'gleich:titelPerson', 'uvgTitel', [u.titelOrt], [u.tpVor, u.tpNach], ['tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand']); });
     return l;
   }
   // tag mitgegeben: veraltete Angaben fallen weg. Ohne tag: alle Antworten (zum Fragen). 'keiner' heißt nur „nicht derselbe wie bei den beantragten Kindern“: nie eine Person, die sich zwei Kinder teilen
@@ -188,7 +190,7 @@ var UvgAntrag = (function () {
   function geheim(a) { return geheimAntworten(a).indexOf('ja') >= 0; }
   function ohneOrt(c) { return geheim(c.a) || c.u.geheim !== 'nein'; }
   // Alles, was die Gegend verraten kann, auch Aktenzeichen und freie Texte (David/Koordination 25.12.2026: sichere Seite). Nicht dabei: Anschrift und Aufenthalt des anderen Elternteils (kennt er selbst, das Jugendamt braucht sie)
-  var ORT = /^(m_(str|ort|festnetz|mobil|mail|zusatz|post.*|bv.*)|vt(Stelle|Anwalt|Str|Ort|Az|Tel|Mail)|(jobcenter|bg|amt|amtAz)B?|fuvAmt|ferien|tp(Vor|Nach|Str|Ort|Zusatz|Land)|vaterGericht|bemuehtWas|et_(einsatz|ag|agSitz|selbstOrt|algVon|bgVon|bgNr|sozialVon|renteVon|trennung|hinweise|bv.*))$/;
+  var ORT = /^(m_(lpGetrenntSeit|str|ort|festnetz|mobil|mail|zusatz|post.*|bv.*)|vt(Stelle|Anwalt|Str|Ort|Az|Tel|Mail)|(jobcenter|bg|amt|amtAz)B?|fuvAmt|ferien|tp(Vor|Nach|Str|Ort|Zusatz|Land)|vaterGericht|bemuehtWas|et_(einsatz|ag|agSitz|selbstOrt|algVon|bgVon|bgNr|sozialVon|renteVon|trennung|hinweise|bv.*))$/;
   // Beantwortet, aber wegen Geheimhaltung nicht eingetragen → einzeln melden
   function geheimLeer(c, tag) { return ORTICH.filter(function (x) { return txt(c.ich[x[1]]); }).map(function (x) { return x[0]; }).concat(B.sammeln(FRAGEN, c, tag).filter(function (z) { return ORT.test(z.f.k) && z.lage === 'ok'; }).map(function (z) { return z.f.k; })); }
   var ORTICH = [['m_str', 'str'], ['m_ort', 'ort'], ['m_tel', 'tel']];
@@ -229,7 +231,7 @@ var UvgAntrag = (function () {
   function geschwisterOffen(a, i) { return kinder(a).some(function (x) { var v = x.p.uvg || {}; return x.i !== i && v.eigen !== 'nein' && (!elternteilOk(a, v) || (v.status === 'beantragen' && v.elternteil === 'keiner')); }); }
   function fehlende(a, tag) {
     var K = A(), ich = (a.personen || [])[0] || {}, aus = [], da = {}, dazu = function (x) { var k = JSON.stringify(x); if (!da[k]) { da[k] = 1; aus.push(x); } };
-    stamm(ich, 0, tag, geheim(a) ? 'geheim' : true).forEach(dazu); if (K.FAM.indexOf(ich.familienstand) < 0) dazu({ id: 'familienstand', seite: 'familie', person: 0 });
+    stamm(ich, 0, tag, geheim(a) ? 'geheim' : true).forEach(dazu); if (K.FAM.indexOf(ich.familienstand) < 0) dazu({ id: 'familienstand', seite: 'familie', person: 0 }); else if (mit(a, 'beantragen').length && /^(getrennt|geschieden|aufgehoben)$/.test(ich.familienstand) && PS().seitFehlt(ich, tag)) dazu({ id: 'familienstandSeit', seite: 'familie', person: 0 });
     if (!kinder(a).length) dazu({ id: 'kind', seite: 'haushalt' });
     if (mit(a, 'beantragen').length && !B.frisch((a.uvg || {}).stand, tag)) dazu((a.uvg || {}).stand ? { id: 'stand', seite: 'uvgStart', grund: 'veraltet' } : { id: 'stand', seite: 'uvgStart' });
     kinder(a).forEach(function (x) { if (STATUS.indexOf((x.p.uvg || {}).status) < 0) { if (!voll18(x.p, tag)) dazu({ id: 'status', seite: 'uvgKind', person: x.i }); } else if (x.p.uvg.status === 'beantragen' && K.datum(x.p.geb) && !minder(x.p, tag)) dazu({ id: 'status', seite: 'uvgKind', person: x.i, grund: 'widerspruch' }); }); // nur bis zum 18. Geburtstag (§ 1 Abs. 1a UVG)
@@ -262,10 +264,10 @@ var UvgAntrag = (function () {
   function ortLand(p) { var o = txt(p.geburtsort), l = txt(p.geburtsland); return o && l && !/^deutschland$/i.test(l) ? o + ', ' + l : o; }
   function privat0(a, privat) { return A().privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }; }
   function familie(c, tag) {
-    var K = A(), ich = c.ich, fs = ich.familienstand, aus = [], x = function (k) { aus.push({ k: k }); }, t = function (k, v) { if (v) aus.push({ k: k, wert: v }); }, seit = K.datumLage(ich.getrenntSeit, 'vor', tag), ehe = bekannt(c) && eheMitEt(c);
+    var K = A(), ich = c.ich, fs = ich.familienstand, aus = [], x = function (k) { aus.push({ k: k }); }, t = function (k, v) { if (v) aus.push({ k: k, wert: v }); }, seit = PS().seit(ich, tag), ehe = bekannt(c) && eheMitEt(c);
     if (fs === 'ledig') x('fs_ledig');
     if (fs === 'verheiratet' || fs === 'getrennt') { x('fs_verheiratet'); if (fs === 'getrennt') { x('fs_getrennt'); t('fs_trennung', seit && 'getrennt seit ' + seit); } if (c.m.partnerHeim === 'ja') x('fs_heim'); if (ehe) x('fs_ehe'); } // Akte: „getrennt“ = verheiratet und dauernd getrennt
-    if (fs === 'eingetragen') { x('fs_eingetragen'); if (c.m.lpGetrennt === 'ja') { x('lp_getrennt'); t('lp_trennung', seit && 'getrennt seit ' + seit); } if (c.m.partnerHeim === 'ja') x('lp_heim'); if (ehe) x('lp_ehe'); }
+    if (fs === 'eingetragen') { x('fs_eingetragen'); if (c.m.lpGetrennt === 'ja') { x('lp_getrennt'); if (!ohneOrt(c)) t('lp_trennung', c.m.lpGetrenntSeit); } if (c.m.partnerHeim === 'ja') x('lp_heim'); if (ehe) x('lp_ehe'); }
     if (fs === 'geschieden') { x('fs_geschieden'); t('fs_geschiedenSeit', seit); } if (fs === 'aufgehoben') { x('fs_aufgehoben'); t('fs_aufgehobenSeit', seit); }
     if (fs === 'verwitwet' && /^(ehe|lp)$/.test(c.m.verwitwet)) { var v = c.m.verwitwet === 'lp' ? 'lp_' : 'fs_'; x(v + 'verwitwet'); t(v + 'verwitwetSeit', K.datumLage(c.m.verwitwetSeit, 'vor', tag)); }
     return aus;
@@ -307,12 +309,12 @@ var UvgAntrag = (function () {
     return aus.map(function (x) { return 'beilage:' + x; });
   }
   function vonHand(a, privat, tag, fo, ergebnis) {
-    var c = kontext(a, fo.person), K = A(), aus = c.u.eigen === 'nein' ? ['hinweis:andererAntrag', 'datenblatt'] : ['unterschrift', 'stelle'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, ko = B.konto(a, privat0(a, privat)), fs = c.ich.familienstand; if (c.u.eigen === 'nein') return aus;
+    var c = kontext(a, fo.person), aus = c.u.eigen === 'nein' ? ['hinweis:andererAntrag', 'datenblatt'] : ['unterschrift', 'stelle'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, ko = B.konto(a, privat0(a, privat)), fs = c.ich.familienstand; if (c.u.eigen === 'nein') return aus;
     hinweise(c, tag).forEach(function (h) { dazu('hinweis:' + h); }); if (geheim(a)) { dazu('geheim'); geheimLeer(c, tag).forEach(function (k) { dazu('geheimLeer:' + k); }); } else if (ohneOrt(c)) dazu('geheimOffen');
     if (geschwisterOffen(a, c.i)) dazu('offen:geschwister');
     if (!ko || (!ko.eigen && !ko.inhaber)) dazu('konto'); dazu('bic'); if (!B.frisch(c.m.stand, tag)) dazu('stand'); if (ohneWohnung(c)) dazu('keinWohnsitz'); if (!txt(c.ich.tel) && !geheim(a)) dazu('offen:tel'); if (!txt(c.ich.geburtsort)) dazu('offen:m_gebort');
     if (c.e.lage === 'unbekannt') dazu('andererUnbekannt'); if (hat('e', 'einkuenfte', 'rente')(c) && bekannt(c)) dazu('offen:et_renteNr');
-    if (/^(getrennt|geschieden|aufgehoben)$/.test(fs) && !K.datumLage(c.ich.getrenntSeit, 'vor', tag) || (fs === 'eingetragen' && c.m.lpGetrennt === 'ja' && !K.datumLage(c.ich.getrenntSeit, 'vor', tag))) dazu('familienstandSeit');
+    if (/^(getrennt|geschieden|aufgehoben)$/.test(fs) && !PS().seit(c.ich, tag)) dazu('familienstandSeit');
     B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'offen' && !(geheim(a) && ORT.test(z.f.k))) dazu('offen:' + z.f.k); });
     if (bekannt(c) && !Array.isArray(c.e.weitere)) dazu('offen:weitere'); if (bekannt(c) && (c.e.weitere || []).some(function (k) { return !txt(k.vor) || !txt(k.nach) || !WEISS[k.dort] || !A().datumLage(k.geb, 'vor', tag); })) dazu('offen:weitereKinder'); if (bekannt(c) && (c.e.weitere || []).length > 3) dazu('mehrWeitere'); if (gemeinsame(c).length > 3) dazu('mehrGemeinsame'); if (c.u.gezahlt === 'ja' && zahlungen(c, tag).length > 3) dazu('mehrZahlungen');
     if (gemeinsame(c).some(function (k) { return /^(ausland|haft|ausbildung|heim)$/.test(k.bei); })) dazu('geschwisterWohnen');
@@ -335,7 +337,7 @@ var UvgAntrag = (function () {
     var kk = GRUPPEN.uvgKind + ': ' + wer; leute(kk, c.p); teil('uvgKind'); teil('uvgWohnen'); teil('uvgLeistungen');
     var g = GRUPPEN.uvgIch, an = B.anschrift(c.ich); leute(g, c.ich, true); if (zu) z(g, 'Anschrift, Telefon, Einrichtung und Postanschrift', geheim(a) ? B.GEHEIM : ''); else if (ohneWohnung(c)) z(g, 'Anschrift', 'zurzeit ohne feste Wohnung'); else { z(g, 'Straße und Hausnummer', an.str); z(g, 'Postleitzahl und Ort', an.ort); } if (!zu) z(g, 'Telefon', c.ich.tel, true); teil('uvgIch');
     var FS = { ledig: 'ledig', verheiratet: 'verheiratet', getrennt: 'verheiratet, dauernd getrennt lebend', geschieden: 'geschieden', verwitwet: 'verwitwet', eingetragen: 'eingetragene Lebenspartnerschaft', aufgehoben: 'aufgehobene Lebenspartnerschaft' };
-    g = GRUPPEN.uvgFamilie; z(g, 'Familienstand', FS[c.ich.familienstand]); if (/^(getrennt|geschieden|aufgehoben)$/.test(c.ich.familienstand)) z(g, 'seit', K.datumLage(c.ich.getrenntSeit, 'vor', tag)); teil('uvgFamilie');
+    g = GRUPPEN.uvgFamilie; z(g, 'Familienstand', FS[c.ich.familienstand]); if (/^(getrennt|geschieden|aufgehoben)$/.test(c.ich.familienstand)) z(g, 'seit', PS().seit(c.ich, tag)); teil('uvgFamilie');
     g = GRUPPEN.uvgKonto; z(g, 'IBAN', ko && ko.iban); if (ko) z(g, 'Kontoinhaber', ko.eigen ? txt(c.ich.vor) + ' ' + txt(c.ich.nach) : ko.name);
     if (c.e.lage === 'unbekannt') z(GRUPPEN.uvgAnderer, 'Anderer Elternteil', 'unbekannt'); else if (!c.e.lage) z(GRUPPEN.uvgAnderer, 'Anderer Elternteil', ''); teil('uvgAnderer'); teil('uvgAndererGeld'); teil('uvgVater'); teil('uvgTitel'); teil('uvgZahlung');
     if (c.u.gezahlt === 'ja') { var zl = zahlungen(c, tag); if (!zl.length) z(GRUPPEN.uvgZahlung, 'Letzte Zahlungen', ''); zl.forEach(function (x, i) { z(GRUPPEN.uvgZahlung, 'Zahlung ' + (i + 1), x.am && x.hoehe ? x.am + ': ' + x.hoehe + ' €' : ''); }); }
