@@ -52,19 +52,14 @@ var FragenBildung = (function () {
   fragen.einrichtung.grund = 'Ausflüge, Fahrten und Mittagessen gibt es nur über Schule, Kita, Hort oder Tagespflege. Bitte prüfe die Antwort oder die Auswahl der Leistungen.';
   fragen.status = {
     art: 'wahl', text: function (k) { return k.p ? setze('Möchtest du für {k} Bildung und Teilhabe beantragen?', k) : 'Für welches Kind möchtest du Bildung und Teilhabe beantragen?'; }, hilfe: 'Das ist Geld für Schulsachen, Ausflüge, Nachhilfe, Mittagessen oder den Verein.',
-    wahl: function (k) { return k.p ? [['beantragen', 'Ja'], ['nein', 'Nein']] : M().kinder(k.a).filter(function (x) { var j = A().alter(x.p.geb, k.tag); return j === null || j < 25; }).map(function (x) { return [String(x.i), txt(x.p.vor) || 'Kind ohne Namen']; }); },
+    wahl: function (k) { return k.p ? [['beantragen', 'Ja'], ['nein', 'Nein']] : M().auswahl(k.a, k.tag).map(function (x) { return [String(x.i), txt(x.p.vor) || 'Kind ohne Namen']; }); },
     lies: function (k) { return k.p ? (k.p.but || {}).status : M().kinder(k.a).filter(function (x) { return (x.p.but || {}).status === 'beantragen'; }).map(function (x) { return String(x.i); })[0]; }, zurueckAnders: true, // ohne Person: die Antwort nennt das Kind
-    setz: function (k, v) { var p = k.p || k.a.personen[+v]; if (!k.p && !v) return; (p.but = p.but || {}).status = k.p ? v : 'beantragen'; }, grund: 'Bisher ist kein Kind für den Antrag ausgewählt.'
+    setz: function (k, v) { var p = k.p || k.a.personen[+v]; if (!k.p && !v) return; (p.but = p.but || {}).status = k.p ? v : 'beantragen'; }, grund: function (k) { return k.p ? 'Ab 18 Jahren und ohne Schule, Kita, Hort oder Tagespflege kommt möglicherweise keine dieser Leistungen infrage. Stimmt das, wähle „Nein“.' : 'Bisher ist kein Kind für den Antrag ausgewählt.'; }
   };
-  // Zwei Leistungen mit verschiedenen zuständigen Stellen: alle fünf noch einmal zusammen, nie eine auswählen
-  var ARTEN = ['sgb2', 'sgb12', 'asylblg', 'wohngeld', 'kiz'], NAMEN = { sgb2: 'Bürgergeld oder Grundsicherungsgeld (Jobcenter)', sgb12: 'Sozialhilfe oder Grundsicherung (Sozialamt)', asylblg: 'Leistungen für Asylbewerber', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag' }, felder = {};
-  ARTEN.forEach(function (x) { felder[x] = { art: 'wahl', text: NAMEN[x], wahl: fragen[x].wahl }; });
-  fragen.bezug = {
-    art: 'liste', max: 1, text: function (k) { return setze('Welche Leistungen bekommt {k} zurzeit wirklich?', k); }, hilfe: 'Schau in die Bescheide. Es zählt nur, wo das Kind mit aufgeführt ist.', felder: felder,
-    grund: 'Für diese Leistungen sind verschiedene Stellen zuständig. Darum kann SoLo nicht sagen, wohin der Antrag geht.',
-    lies: function (k) { var e = {}; ARTEN.forEach(function (x) { if (ort(k)[x]) e[x] = ort(k)[x]; }); return [e]; }, setz: function (k, l) { var e = (l || [])[0] || {}; ARTEN.forEach(function (x) { if (e[x]) ort(k)[x] = e[x]; }); },
-    zufall: function (k, z) { var e = {}, ja = z.aus(ARTEN); ARTEN.forEach(function (x) { e[x] = x === ja ? 'bewilligt' : z.aus(['beantragt', 'nein']); }); return [e]; }
-  };
+  // Bewilligtes bei verschiedenen Stellen: Die Person wählt, SoLo nie
+  var STELLE = { jobcenter: ['Beim Jobcenter', 'Für Bürgergeld oder Grundsicherungsgeld'], sozialamt: ['Beim Sozialamt', 'Für Sozialhilfe oder Grundsicherung'], asyl: ['Bei der Stelle, die die Leistungen für Asylbewerber zahlt'], kommune: ['Bei der Stadt, der Gemeinde oder dem Landkreis', 'Für Wohngeld oder Kinderzuschlag'] };
+  fragen.stelleWahl = { art: 'wahl', text: function (k) { return setze('Wo möchtest du den Antrag für {k} stellen?', k); }, hilfe: 'Für die bewilligten Leistungen sind verschiedene Stellen zuständig. Frag im Zweifel dort nach.', wahl: function (k) { return M().stellen(ort(k)).map(function (x) { return [x].concat(STELLE[x]); }); }, lies: function (k) { return ort(k).stelleWahl; }, setz: function (k, v) { ort(k).stelleWahl = v; } };
+  fragen.keinKind = { text: 'In deinem Haushalt ist kein Kind eingetragen, für das diese Leistungen infrage kommen.', hilfe: 'Fehlt ein Kind, oder stimmt ein Geburtsdatum nicht? Dann ändere es bei „Wer lebt bei dir?“.' }; // keine Antwort nötig: nur Erklärung
   // Offene Frage aus dem Unterhaltsvorschuss: solange sie offen ist, bleiben auch hier alle Ortsangaben leer
   fragen.geheim = UV.fragen.geheim;
 
@@ -73,13 +68,13 @@ var FragenBildung = (function () {
     var B = M(), a = JSON.parse(JSON.stringify(k.a)), aus = [], g = B.GRUPPEN, da = {}; (a.but = a.but || {}).stand = k.tag;
     B.kinder(a).forEach(function (x) {
       if ((x.p.but || {}).status !== 'beantragen') return; var n = txt(x.p.vor);
-      B.datenblatt(a, null, k.tag, x.i).forEach(function (z) { if (!z.wert || /^(Antragstellende Person|Bitte beachten)$/.test(z.gruppe) || z.gruppe === g.butKonto || /^(Vorname|Familienname|Geburtsdatum|Antrag geht an)$/.test(z.name)) return; var l = (n ? n + ': ' : '') + z.name, s = l + '|' + z.wert; if (!da[s]) { da[s] = 1; aus.push([l, z.wert]); } });
+      B.datenblatt(a, null, k.tag, x.i).forEach(function (z) { if (!z.wert || /^(Antragstellende Person|Bitte beachten)$/.test(z.gruppe) || z.gruppe === g.butKonto || /^(Vorname|Familienname|Geburtsdatum)$/.test(z.name) || (z.name === 'Antrag geht an' && B.stellen(x.p.but).length < 2)) return; var l = (n ? n + ': ' : '') + z.name, s = l + '|' + z.wert; if (!da[s]) { da[s] = 1; aus.push([l, z.wert]); } });
     });
     return aus;
   }
   function aendern(k) {
     var B = M(), aus = []; B.kinder(k.a).forEach(function (y) { var b = y.p.but || {}, c = { a: k.a, p: y.p, b: b, ich: k.a.personen[0] || {} }; if (b.status !== 'beantragen') return;
-      B.FRAGEN.forEach(function (q) { var v = b[q.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length) || (q.wenn && !q.wenn(c))) return; aus.push({ id: q.id, seite: q.gruppe, person: y.i }); }); });
+      B.FRAGEN.forEach(function (q) { var v = b[q.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length) || (q.wenn && !q.wenn(c))) return; aus.push({ id: q.id, seite: q.gruppe, person: y.i }); }); if (b.stelleWahl && B.stellen(b).length > 1) aus.push({ id: 'stelleWahl', seite: 'butBezug', person: y.i }); });
     return aus;
   }
   fragen.stand = { art: 'stand', text: 'Stimmen diese Angaben noch?', hilfe: 'Hat sich etwas geändert, ändere es zuerst.', ersteMalStill: true, zeigt: zeigt, lies: function (k) { return !!(k.a.but || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag); }, aendern: aendern };
@@ -87,7 +82,8 @@ var FragenBildung = (function () {
   // ---------- Von Hand ----------
   var NAME = { tel: 'Deine Telefonnummer', str: 'Deine Straße und Hausnummer', ort: 'Deine Postleitzahl und dein Ort', name: 'Dein Name', iban: 'IBAN', kind: 'Name des Kindes', geb: 'Geburtsdatum des Kindes', kindAnschrift: 'Anschrift des Kindes', schule: 'Name und Anschrift der Schule', wegSchule: 'Name und Anschrift der Schule beim Schulweg', erst: 'Kreuz bei „Antrag“', folge: 'Kreuz bei „Folgeantrag“', wegZuschuss: 'Zuschuss zum Schulweg' };
   M().FRAGEN.forEach(function (q) { NAME[q.id] = NAME[q.id] || q.name; });
-  function heisst(k) { var s = txt(k), m = /^(bz|l|t|mittag|fahrt)_(\w+)$/.exec(s); if (NAME[s]) return NAME[s]; if (m && m[1] === 'bz') return 'Kreuz bei: ' + NAMEN[m[2]]; if (m) { var q = { l: 'leistungen', t: 'teilhabeArt', mittag: 'mittagOrt', fahrt: 'einrichtung' }[m[1]], w = fragen[q].wahl.filter(function (x) { return x[0] === m[2]; })[0]; if (w) return 'Kreuz bei: ' + w[1]; } return 'Eine Angabe im Vordruck'; }
+  var BEZUGNAME = { sgb2: 'Bürgergeld oder Grundsicherungsgeld (Jobcenter)', sgb12: 'Sozialhilfe oder Grundsicherung (Sozialamt)', asylblg: 'Leistungen für Asylbewerber', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag' };
+  function heisst(k) { var s = txt(k), m = /^(bz|l|t|mittag|fahrt)_(\w+)$/.exec(s); if (NAME[s]) return NAME[s]; if (m && m[1] === 'bz') return 'Kreuz bei: ' + BEZUGNAME[m[2]]; if (m) { var q = { l: 'leistungen', t: 'teilhabeArt', mittag: 'mittagOrt', fahrt: 'einrichtung' }[m[1]], w = fragen[q].wahl.filter(function (x) { return x[0] === m[2]; })[0]; if (w) return 'Kreuz bei: ' + w[1]; } return 'Eine Angabe im Vordruck'; }
   var BEILAGE = { bescheid: 'Bescheid über die Leistung, die das Kind bekommt', schulbescheinigung: 'Schulbescheinigung', bestaetigungFahrt: 'Bestätigung der Schule oder Kita über Ausflug oder Fahrt mit den Kosten', fahrkosten: 'Nachweis über die Kosten der Fahrkarte', bestaetigungSchule: 'Bestätigung der Schule, dass Nachhilfe nötig ist', bestaetigungMittag: 'Bestätigung über das Mittagessen', nachweisTeilhabe: 'Nachweis vom Verein oder Anbieter mit den Kosten' };
   var HINWEIS = Object.assign({}, M().HINWEISE, { lernGesondert: 'Beim Jobcenter musst du die Nachhilfe (Lernförderung) extra beantragen.' }); // ohne Paragrafen
   var hand = {
@@ -105,7 +101,7 @@ var FragenBildung = (function () {
       butStart: { titel: 'Deine Angaben', hilfe: '' }, butKind: { titel: 'Zu diesem Kind', hilfe: '' }, uvgWohnen: UV.seiten.uvgWohnen, butBezug: { titel: 'Was das Kind schon bekommt', hilfe: 'Davon hängt ab, welche Stelle zuständig ist.' }, butLeistungen: { titel: 'Wofür du Geld brauchst', hilfe: '' }, butSchule: { titel: 'Schule oder Kita', hilfe: '' },
       butAusflug: { titel: 'Ausflug und Klassenfahrt', hilfe: '' }, butWeg: { titel: 'Schulweg', hilfe: '' }, butLernen: { titel: 'Nachhilfe', hilfe: '' }, butMittag: { titel: 'Mittagessen', hilfe: '' }, butTeilhabe: { titel: 'Sport, Musik und Freizeit', hilfe: '' }
     },
-    fragen: fragen, freiwillig: freiwillig, hand: hand, gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
+    fragen: fragen, freiwillig: freiwillig, hand: hand, gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Bildung und Teilhabe gibt es möglicherweise nicht für erwachsene Kinder ohne Schule und ab 25 Jahren. Lass dich beraten, wenn du unsicher bist.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
     lauf: function (a) { UV.lauf(a); } // Zuordnung des anderen Elternteils in Ordnung bringen: davon hängt ab, ob der Ort geheim ist
   };
 })();

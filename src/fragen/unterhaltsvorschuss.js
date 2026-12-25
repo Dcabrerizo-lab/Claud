@@ -125,12 +125,13 @@ var FragenUnterhaltsvorschuss = (function () {
   geheim.grund = function (k) { var n = txt((k.x || {}).name); return n ? 'Bei ' + n + ' hast du „Ja“ gesagt. Der Ort muss dann für alle geheim bleiben.' : 'Bei einem anderen Kind hast du „Ja“ gesagt. Der Ort muss dann für alle geheim bleiben.'; };
   fragen.status = {
     art: 'wahl', text: function (k) { return k.p ? setze('Möchtest du für {k} Unterhaltsvorschuss beantragen?', k) : 'Für welches Kind möchtest du Unterhaltsvorschuss beantragen?'; }, hilfe: 'Unterhaltsvorschuss ist Geld vom Jugendamt, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt.',
-    wahl: function (k) { return k.p ? [['beantragen', 'Ja, beantragen'], ['beziehe', 'Nein, wir bekommen ihn schon'], ['nein', 'Nein']] : M().kinder(k.a).filter(function (x) { var j = A().alter(x.p.geb, k.tag); return j === null || j < 18; }).map(function (x) { return [String(x.i), txt(x.p.vor) || 'Kind ohne Namen']; }); },
+    wahl: function (k) { return k.p ? [['beantragen', 'Ja, beantragen'], ['beziehe', 'Nein, wir bekommen ihn schon'], ['nein', 'Nein']] : M().auswahl(k.a, k.tag).map(function (x) { return [String(x.i), txt(x.p.vor) || 'Kind ohne Namen']; }); },
     lies: function (k) { return k.p ? (k.p.uvg || {}).status : (M().kinder(k.a).filter(function (x) { return (x.p.uvg || {}).status === 'beantragen'; }).map(function (x) { return String(x.i); })[0]); },
     setz: function (k, v) { var p = k.p || k.a.personen[+v]; if (!k.p && !v) return; (p.uvg = p.uvg || {}).status = k.p ? v : 'beantragen'; }, zurueckAnders: true, // ohne Person: die Antwort nennt das Kind
     grund: function (k) { return k.p ? 'Unterhaltsvorschuss gibt es nur bis zum 18. Geburtstag. Bitte prüfe das Geburtsdatum oder wähle „Nein“.' : 'Bisher ist kein Kind für den Antrag ausgewählt.'; },
     zufall: function (k, z) { var j = k.p && A().alter(k.p.geb, k.tag); return k.p ? (j !== null && j >= 18 ? 'nein' : z.aus(['beantragen', 'beantragen', 'beziehe', 'nein'])) : (z.aus(fragen.status.wahl(k)) || [])[0]; }
   };
+  fragen.keinKind = { text: 'In deinem Haushalt ist kein Kind unter 18 eingetragen.', hilfe: 'Fehlt ein Kind, oder stimmt ein Geburtsdatum nicht? Dann ändere es bei „Wer lebt bei dir?“.' }; // keine Antwort nötig: nur Erklärung
   // Zuordnung nur über elternteilWaehlen: Beim Wechsel liegen die Antworten zum früheren Elternteil geparkt und kommen beim Zurückwechseln wieder
   function neuerElternteil(a) { var e = eltern(a), n = 1; while (e['e' + n]) n++; e['e' + n] = {}; return 'e' + n; }
   function wieBei(a, id, i) { return M().kinder(a).filter(function (x) { return x.i !== i && (x.p.uvg || {}).elternteil === id && txt(x.p.vor); }).map(function (x) { return txt(x.p.vor); })[0] || ''; }
@@ -167,8 +168,8 @@ var FragenUnterhaltsvorschuss = (function () {
   fragen.zahlungen = { art: 'liste', text: function (k) { return setze('Wann und wie viel hat der andere Elternteil zuletzt für {k} gezahlt?', k); }, hilfe: 'Trage die letzten Zahlungen ein. Auf dem Kontoauszug findest du Tag und Betrag.', neu: 'Zahlung hinzufügen', max: 3, felder: F3, zufall: zeilen(F3, 1, 3), lies: function (k) { return ort('u', k).zahlungen; }, setz: function (k, l) { ort('u', k).zahlungen = l; } };
 
   // Widersprüche und Ablage mit Folgen
-  var setzLebt = fragen.lebt.setz; fragen.lebt.setz = function (k, v) { var u = ort('u', k); if ((k.x || {}).grund && v === 'ausland') { delete u.auslandVon; delete u.auslandBis; } setzLebt(k, v); }; // Schuljahr war schon zu Ende: Daten neu fragen, sonst käme dieselbe Frage immer wieder
-  fragen.lebt.grund = 'Das Schuljahr im Ausland ist nach deinen Angaben schon zu Ende. Wo lebt das Kind jetzt?';
+  fragen.auslandBis.zufall = function (k, z) { return tagPlus(k.tag, z.zahl(1, 300)); };
+  fragen.lebt.grund = 'Das Schuljahr im Ausland ist nach deinen Angaben schon zu Ende. Ist das Kind zurück, ändere diese Antwort.'; fragen.auslandBis.grund = 'Dieser Tag ist schon vorbei. Dauert das Schuljahr länger, trage das neue Ende ein.';
   fragen.kindergeld.grund = 'Beim Kindergeld hast du angegeben, dass du es schon bekommst.'; fragen.gezahlt.grund = 'Du hast eine Zahlung im Voraus angegeben. Dann wurde schon einmal gezahlt.';
   fragen.verstorben.grund = 'Du hast angegeben, dass der andere Elternteil gestorben ist.'; fragen.vorausBis.grund = 'Das Ende liegt vor dem Anfang. Bitte prüfe das Datum.';
   fragen.vorausBis.zufall = function (k, z) { var g = A().datum(ort('u', k).vorausVon) || '01.01.2026'; return tagPlus(g.split('.').reverse().join('-'), z.zahl(20, 300)); };
@@ -224,9 +225,9 @@ var FragenUnterhaltsvorschuss = (function () {
     var U0 = M(), kinder = U0.kinder(a);
     kinder.forEach(function (x) { var u = x.p.uvg; if (!u) return;
       if (u.fuer && u.elternteil && u.fuer !== u.elternteil) U0.elternteilWaehlen(a, x.i, u.elternteil); // direkt geändert: nachholen, sonst kämen dieselben Fragen immer wieder
-      if (u.status === 'beantragen' && u.elternteil === 'keiner') U0.elternteilWaehlen(a, x.i, ''); }); // „jemand anderes“ reicht für ein Kind mit eigenem Antrag nicht → neu fragen
+    });
     // Noch gar kein anderer Elternteil erfasst: Für das erste Kind gibt es nichts auszuwählen
-    var erst = kinder.filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen === 'ja' && !u.elternteil; })[0]; if (erst && !Object.keys(eltern(a)).length) U0.elternteilWaehlen(a, erst.i, neuerElternteil(a));
+    var erst = kinder.filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen === 'ja' && (!u.elternteil || u.elternteil === 'keiner'); })[0]; if (erst && !Object.keys(eltern(a)).length) U0.elternteilWaehlen(a, erst.i, neuerElternteil(a));
   }
 
   return {
@@ -236,7 +237,7 @@ var FragenUnterhaltsvorschuss = (function () {
       uvgVater: { titel: 'Geburt und Vaterschaft', hilfe: 'Das Jugendamt braucht diese Angaben für den Unterhalt. Es bewertet dich nicht.' }, uvgTitel: { titel: 'Unterhalt: Was ist festgelegt?', hilfe: '' }, uvgZahlung: { titel: 'Unterhalt: Was wurde gezahlt?', hilfe: '' }, uvgBemuehen: { titel: 'Was du schon versucht hast', hilfe: '' }, uvgAndererGeld: { titel: 'Arbeit und Geld des anderen Elternteils', hilfe: 'Gib nur an, was du weißt.' }, uvgGeschwister: { titel: 'Geschwister', hilfe: '' }
     },
     fragen: fragen, freiwillig: freiwillig, hand: hand,
-    gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
+    gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Unterhaltsvorschuss gibt es nur bis zum 18. Geburtstag. Darum ist dieser Antrag so nicht möglich.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
     lauf: lauf
   };
 })();
