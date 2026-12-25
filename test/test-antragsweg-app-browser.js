@@ -162,16 +162,17 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
 
   // ===== Weitergabe =====
   d = await daten('Fall A');
-  check('Schlüssel stehen in Vorgaenge.DATEN, aber nicht in Weitergabe.FELDER', ['lotse.akte', 'lotse.akte-privat'].every((k) => V.DATEN.includes(k) && !W.FELDER.includes(k)));
-  const teile = W.vorgangTeile(d), alles = Object.fromEntries(teile.map((x) => [x.id, true]));
-  check('Weitergabe: kein Haken und kein Inhalt aus Akte oder Konto', !/akte/.test(JSON.stringify(teile.map((x) => x.id))) && !/DE89|86095742719|Musterkasse|lotse\.akte/.test(JSON.stringify(W.vorgangBauen({ daten: d, wahl: alles, name: 'Fall A', von: 'be', l: 'de' }) || {})), teile.map((x) => x.id));
-  check('Weitergabe/Klient bekommt die Schlüssel von der App gar nicht erst', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); return !Object.keys(o).some((k) => /akte/.test(k)) && !!o['lotse.state']; }));
+  check('Schlüssel stehen in Vorgaenge.DATEN', ['lotse.akte', 'lotse.akte-privat'].every((k) => V.DATEN.includes(k)));
+  const teile = W.vorgangTeile(d), alles = Object.fromEntries(teile.map((x) => [x.id, true])), wgMeta = { name: 'Fall A', datum: '2026-12-25' };
+  check('Weitergabe: „Angaben für Anträge“ hat einen Haken, ohne ihn geht nichts aus der Akte mit', teile.some((x) => x.id === 'akte') && !/lotse\.akte/.test(JSON.stringify(W.vorgangBauen(d, {}, wgMeta))), teile.map((x) => x.id));
+  check('Weitergabe ohne Haken für Nummern (und auf dem Rückweg): Akte dabei, Konto und Nummern nie', (() => { const x = JSON.stringify(W.vorgangBauen(d, alles, wgMeta)); return /"lotse\.akte"/.test(x) && !/DE89|86095742719|lotse\.akte-privat/.test(x); })());
+  check('Ratsuchende: Konto und Nummern stehen für den eigenen Haken bereit (Beratungsmodus: nie, test-weitergabe-akte.js)', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); return !!o['lotse.akte'] && !!o['lotse.akte-privat'] && !!o['lotse.state']; }));
   check('Vorgang mit Akte gilt nicht als leer', W.vorgangLeer({ 'lotse.akte': d['lotse.akte'] }) === false && W.vorgangLeer({ 'lotse.akte-privat': d['lotse.akte-privat'] }) === false);
 
   // Kasten „An meine Beratungsstelle geben“ sagt es; Löschfrage nennt Antrag und Nummern
   await p.evaluate(() => window.__solo.unterseite('ordner', '')); await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="ordner"]').click(); const k = document.getElementById('kwAus'); k.open = true; });
-  await p.waitForSelector('#kwAus .kw-ohne-antrag', { state: 'attached', timeout: 8000 }).catch(() => {});
-  check('Weitergabe-Kasten: Der ausgefüllte Antrag geht nicht mit', /geht nicht mit|gehen nicht mit/.test(await p.evaluate(() => (document.querySelector('#kwAus .kw-ohne-antrag') || {}).textContent || '')));
+  await p.waitForSelector('#kwAusT-akte', { state: 'attached', timeout: 8000 }).catch(() => {});
+  check('Weitergabe-Kasten: Haken „Angaben für Anträge“, nicht vorgewählt', await p.evaluate(() => { const c = document.getElementById('kwAusT-akte'); return !!c && !c.checked; }));
   check('Löschfrage nennt Antrag, Konto und Nummern', /Antrag ausfüllen lassen“ mit Konto, Steuer-ID/.test(await p.evaluate(() => window.__solo.loeschWas())));
 
   // ===== Meine Anträge, Neuladen =====
@@ -204,7 +205,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.setViewportSize({ width: 390, height: 844 }); await p.emulateMedia({ colorScheme: 'light' });
   await p.evaluate(() => { document.documentElement.style.fontSize = '200%'; window.dispatchEvent(new Event('resize')); }); await masse('Schrift 200'); await p.evaluate(() => { document.documentElement.style.fontSize = ''; window.dispatchEvent(new Event('resize')); });
   await fi('vor', 'Łukasz'); await p.evaluate(() => window.__solo.lang('ar')); await p.waitForFunction(() => /[؀-ۿ]/.test((document.querySelector('#aw .aw-nurde') || {}).textContent || ''), null, { timeout: 8000 }).catch(() => {});
-  check('Arabisch: Hinweis übersetzt, Kopf rechts nach links, Fragen deutsch von links, Eingabe bleibt', await p.evaluate(() => { const a = document.querySelector('#aw .aw'), x = document.querySelector('#aw .aw-nurde'); return !!x && /[؀-ۿ]/.test(x.textContent) && getComputedStyle(x).direction === 'rtl' && getComputedStyle(a).direction === 'ltr' && a.lang === 'de' && a.querySelector('[data-aw="vor"]').value === 'Łukasz'; }));
+  check('Arabisch: Hinweis übersetzt, Kopf und Fragen auf Arabisch von rechts nach links, Eingabe bleibt', await p.evaluate(() => { const a = document.querySelector('#aw .aw'), x = document.querySelector('#aw .aw-nurde'); return !!x && /[؀-ۿ]/.test(x.textContent) && getComputedStyle(x).direction === 'rtl' && getComputedStyle(a).direction === 'rtl' && a.lang === 'ar' && /[؀-ۿ]/.test(a.querySelector('h2').textContent) && a.querySelector('[data-aw="vor"]').value === 'Łukasz'; }));
   await masse('Arabisch'); await p.evaluate(() => window.__solo.lang('de')); await p.waitForFunction(() => !document.querySelector('#aw .aw-nurde'));
 
   // ===== Zeichen außerhalb der eingebauten Schrift: Noto Sans wird geladen =====

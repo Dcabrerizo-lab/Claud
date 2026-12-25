@@ -12,7 +12,7 @@ const regeln = {
 // (im Browser werden die Dateien zu einer Seite zusammengefügt, in Node per require geladen)
 const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
-  'Arbeitsplatz', // src/arbeitsplatz.js
+  'Arbeitsplatz', 'PcAnsicht', 'Rahmen', // src/arbeitsplatz.js, src/pc-ansicht.js, src/seitenrahmen.js
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
   'AntragFertig', // src/antrag-fertig.js (fertiger Antrag ohne amtliches Formular)
   'FormularStand', // src/formular-stand.js (passt ein erzeugtes Formular noch zu den Angaben?)
@@ -69,7 +69,7 @@ module.exports = [
   },
   {
     // Browsertests (Playwright): Code in page.evaluate() läuft in der Seite
-    files: ['test/a11y.js', 'test/a11y-pflege.js', 'test/a11y-pruefen.js', 'test/app-test.js', 'test/app-test-pflege.js', 'test/app-test-scanner.js', 'test/app-test-vordruck.js', 'test/test-antrag-wahl-browser.js', 'test/test-antrag-vorab-browser.js', 'test/e2e-*.js', 'test/test-trennung-browser.js', 'test/test-begruessung-browser.js', 'test/test-lizenz-neustart-browser.js', 'test/test-antraege-einbau-browser.js', 'test/antraege-fahrer.js', 'test/test-antragsweg-app-browser.js', 'test/erweiterungen/e2e-*.js',
+    files: ['test/a11y.js', 'test/a11y-pflege.js', 'test/a11y-pruefen.js', 'test/app-test.js', 'test/app-test-pflege.js', 'test/app-test-scanner.js', 'test/app-test-vordruck.js', 'test/test-antrag-wahl-browser.js', 'test/test-antrag-sprache-browser.js', 'test/test-antrag-vorab-browser.js', 'test/e2e-*.js', 'test/test-trennung-browser.js', 'test/test-begruessung-browser.js', 'test/test-lizenz-neustart-browser.js', 'test/test-antraege-einbau-browser.js', 'test/antraege-fahrer.js', 'test/test-antragsweg-app-browser.js', 'test/erweiterungen/e2e-*.js',
       'tools/emulator-bedienung.js', 'tools/emulator-fotos.js', 'tools/netz-bedienung.js', 'tools/store-bilder.js'],
     languageOptions: { globals: { ...globals.browser, ...appNamen } },
   },

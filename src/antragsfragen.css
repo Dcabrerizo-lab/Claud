@@ -71,3 +71,12 @@
 .aw-fertig ul { margin: 0; padding-inline-start: 1.2em; }
 .aw-unterschrift { display: grid; gap: 10px; }
 @media print { .aw-fertig { display: block; } .aw-fertig .aw-angaben, .aw-fertig + .aw-fertig { border: 0; padding: 0; break-before: page; } .aw-unterschrift { break-inside: avoid; } }
+/* Lese-Blatt (src/antrag-leseblatt.js): links Deutsch, daneben die Übersetzung; am Handy untereinander */
+.aw-lese-paar { display: grid; gap: 2px 20px; min-width: 0; }
+.aw-lese-paar > * { min-width: 0; overflow-wrap: anywhere; }
+.aw-lese-zeile { display: grid; gap: 4px; border-top: 1px solid var(--line); padding-top: 10px; break-inside: avoid; }
+.aw-lese-uz { text-align: start; }
+.aw-lese-paar .aw-lese-punkt { padding-inline-start: 0; }
+.aw-lese-wahl { box-sizing: border-box; width: 100%; max-width: 22em; min-height: 52px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 0 14px; background: var(--surface); color: var(--ink); font: inherit; }
+@media (min-width: 700px) { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+@media print { .aw-lese-paar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); break-inside: avoid; } }

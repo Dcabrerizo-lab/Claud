@@ -166,9 +166,12 @@ function findeSchritt(d) {
   return true;
 }
 
+const AM_PC = { goLeistungen: 'pcLos', goBriefe: 'pc-goBriefe', goPflege: 'pc-goPflege', dwAntrag: 'pc-dwAntrag', startSicher: 'pc-startSicher', hilfeStart: 'navHilfe' };
 async function klick(s, d) {
   // Absender-Liste auf der Brief-Startseite ist zugeklappt [brief-wahl-zu]: wie ein Nutzer erst aufklappen
   if (/^brief-/.test(d.id || '')) await s.page.evaluate(() => { const b = document.getElementById('briefWahlBtn'); if (b && b.getClientRects().length && b.getAttribute('aria-expanded') !== 'true') b.click(); });
+  // PC-Ansicht ab 1024 px (src/pc-ansicht.js): Die Knöpfe der Startseite heißen dort anders und lösen dieselben Knöpfe aus; die alten sind versteckt
+  if (AM_PC[d.id] && await s.page.evaluate(() => document.documentElement.classList.contains('pc-rs'))) d = Object.assign({}, d, { id: AM_PC[d.id] });
   if (!(await s.page.evaluate(findeSchritt, d))) return false;
   const loc = s.page.locator('[data-pb="1"]').first();
   await loc.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {});

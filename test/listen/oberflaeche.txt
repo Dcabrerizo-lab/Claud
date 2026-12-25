@@ -120,6 +120,8 @@ node test/test-lizenz-verwaltung.js
 node test/test-statistik-dom.js
 node test/test-berater-faelle.js
 node test/test-arbeitsplatz.js
+node test/test-pc-ansicht.js
+node test/test-kinderzahl.js
 node test/test-ausfuellhilfe-dom.js
 node test/test-kontoauszug-dom.js
 SOLO_DATEI=solo-start.html node test/test-kette-kontoauszug.js
@@ -147,3 +149,4 @@ node test/test-kette-pruefung-fall2.js
 node test/test-p1-bescheid.js
 node test/test-p4-kleine-listen.js
 node test/test-rechenweg-dom.js
+node test/test-weitergabe-akte.js
