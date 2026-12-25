@@ -4744,7 +4744,7 @@
   {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie",
+   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor)",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6528,7 +6528,7 @@
   {
    "id": "af-wbs-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Wohnberechtigungsschein (Berlin BauWohn 502/504, Bayern WBS I und Stabau III a/b, Brandenburg, Baden-Württemberg, Rheinland-Pfalz) und Datenblatt für alle übrigen Länder: jeder Schlüssel genau ein Feld; jede offene Haushalts- und Personenfrage einzeln weggelassen → gemeldet und kein neues Kreuz; Personenkreise nur bei „ja“, Widerspruch zum Haushalt gemeldet; Schwerbehinderung und Einkommen bei der richtigen Person, nie halbe Zeilen; mehr Personen als Zeilen gemeldet; im Original vorgedrucktes Unterschriftsdatum (Brandenburg) und falsch vorbelegte Auswahllisten (Rheinland-Pfalz) geleert; mehrfach benannte Felder bleiben leer; zu langer Text nie abgeschnitten; unbekannte oder benutzte Datei → nichts eintragen; Angaben aus einem früheren Kalendermonat nie eingetragen (eine Frage „stand“); andere Person im Haushalt → kein „nein“ für alle; Familienstand offen → Verhältnis leer; ungeborenes Kind gemeldet, vergangener Geburtstermin nur bei „noch nicht geboren“ und höchstens 4 Wochen verwendet, „nicht schwanger“ bleibt „nein“; ohne feste Wohnung keine alten Wohnungsangaben; Kindergeldliste nur vollständig; Zeile einer Person bzw. Blatt ohne Namen ganz oder gar nicht (lange und türkische Namen am Original; „ı“ und „Ş“ als Umrisse, ohne Zeichner gemeldet); alles nicht Eingetragene steht in vonHand; nie Unterschrift, Datum, Einwilligung",
+   "pruefung": "Haushaltsakte → Wohnberechtigungsschein (Berlin BauWohn 502/504, Bayern WBS I und Stabau III a/b, Brandenburg, Baden-Württemberg, Rheinland-Pfalz) und Datenblatt für alle übrigen Länder: jeder Schlüssel genau ein Feld; jede offene Haushalts- und Personenfrage einzeln weggelassen → gemeldet und kein neues Kreuz; Personenkreise nur bei „ja“, Widerspruch zum Haushalt gemeldet; Schwerbehinderung und Einkommen bei der richtigen Person, nie halbe Zeilen; mehr Personen als Zeilen gemeldet; im Original vorgedrucktes Unterschriftsdatum (Brandenburg) und falsch vorbelegte Auswahllisten (Rheinland-Pfalz) geleert; mehrfach benannte Felder bleiben leer; zu langer Text nie abgeschnitten; unbekannte oder benutzte Datei → nichts eintragen; Angaben aus einem früheren Kalendermonat nie eingetragen (eine Frage „stand“); andere Person im Haushalt → kein „nein“ für alle; Familienstand offen → Verhältnis leer; ungeborenes Kind gemeldet, vergangener Geburtstermin nur bei „noch nicht geboren“ und höchstens 4 Wochen verwendet, „nicht schwanger“ bleibt „nein“; ohne feste Wohnung keine alten Wohnungsangaben; Kindergeldliste nur vollständig; Zeile einer Person bzw. Blatt ohne Namen ganz oder gar nicht (lange und türkische Namen am Original; „ı“ und „Ş“ als Umrisse, ohne Zeichner gemeldet); alles nicht Eingetragene steht in vonHand; nie Unterschrift, Datum, Einwilligung; Personenkreis „Kinder“ ohne Kind → Widerspruch und kein Kreuz",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6566,7 +6566,7 @@
   {
    "id": "af-rundfunk-datenblatt",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Befreiung vom Rundfunkbeitrag (Angaben in der Reihenfolge des Online-Formulars): Grund ausdrücklich gewählt und nie aus Akte oder Check geschlossen; ohne vorliegenden Bescheid kein Datenblatt; BAföG, BAB und Ausbildungsgeld gesperrt bei Wohnen im Elternhaus; Merkzeichen RF nur als Ermäßigung; Aktenzeichen nicht als Beitragsnummer; bei mehreren Personen gefragt, wer den Bescheid hat; Härtefälle Verzicht und Studium nur als formloses Schreiben mit den nötigen Nachweisen; Hinweis, für wen die Befreiung vielleicht nicht gilt (§ 4 Abs. 3 RBStV); Minderjährige und Personen außerhalb der Wohnung bei jedem Grund gesperrt; Bestätigung gilt nur im Kalendermonat",
+   "pruefung": "Haushaltsakte → Befreiung vom Rundfunkbeitrag (Angaben in der Reihenfolge des Online-Formulars): Grund ausdrücklich gewählt und nie aus Akte oder Check geschlossen; ohne vorliegenden Bescheid kein Datenblatt; BAföG, BAB und Ausbildungsgeld gesperrt bei Wohnen im Elternhaus; Merkzeichen RF nur als Ermäßigung; Aktenzeichen nicht als Beitragsnummer; bei mehreren Personen gefragt, wer den Bescheid hat; Härtefälle Verzicht und Studium nur als formloses Schreiben mit den nötigen Nachweisen; Hinweis, für wen die Befreiung vielleicht nicht gilt (§ 4 Abs. 3 RBStV); Minderjährige und Personen außerhalb der Wohnung bei jedem Grund gesperrt; Bestätigung gilt nur im Kalendermonat; Beitragsnummer nicht bekannt → Schreiben und Datenblatt trotzdem, Nummer von Hand",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6699,7 +6699,7 @@
   {
    "id": "af-fragen-wohngeld",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabelle Wohngeld: je Fassung 450 Zufallshaushalte ohne Sackgasse; gelesen = geschrieben; Texte ohne Platzhalter, Paragrafen und Überlänge; Bündel (mehrere Ja/Nein-Fragen auf einer Seite) schreiben „nein“ nur für die gezeigten Fragen des eigenen Vordrucks und wählen nichts vor; Widerspruch beim Unterhalt ist auflösbar",
+   "pruefung": "Fragen-Tabelle Wohngeld: je Fassung 450 Zufallshaushalte ohne Sackgasse; gelesen = geschrieben; Texte ohne Platzhalter, Paragrafen und Überlänge; Bündel (mehrere Ja/Nein-Fragen auf einer Seite) schreiben „nein“ nur für die gezeigten Fragen des eigenen Vordrucks und wählen nichts vor; Widerspruch beim Unterhalt ist auflösbar; „Stimmt das noch?“ zeigt jede veränderliche Antwort mit Beträgen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -6754,26 +6754,7 @@
    "turnus": "jede Änderung"
   },
   {
-   "bereich": "Bedienung",
-   "herkunft": "Fund 25.12.2026 beim Bau der Fragen-Tabellen",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung",
    "id": "af-auskommentiert",
-   "pruefung": "Wächter: In src/*antrag*.js, src/akte*.js und src/fragen/*.js steht hinter einem Zeilenkommentar kein weiterer Code (Fehlerart: Regel läuft nie, falsches Kreuz im Antrag); dazu Personenkreis „Kinder“ ohne Kind → Widerspruch und kein Kreuz",
-   "test": [
-    "test/test-auskommentiert.js",
-    "test/test-wbs-antrag.js"
-   ]
-  },
-  {
    "bereich": "Bedienung",
    "herkunft": "Fund 25.12.2026 beim Bau der Fragen-Tabellen",
    "art": "automatisch",
@@ -6786,11 +6767,9 @@
     "github"
    ],
    "turnus": "jede Änderung",
-   "id": "af-wohngeld-stand",
-   "pruefung": "Wohngeldantrag (Bundesmuster, Bayern, Sachsen-Anhalt): Angaben aus einem früheren Kalendermonat nie eingetragen, genau eine Frage „stand“, gespeicherte Angaben bleiben, nach der Bestätigung alles wie zuvor; die Stand-Frage zeigt jede veränderliche Antwort mit Beträgen",
+   "pruefung": "Wächter: In src/*antrag*.js, src/akte*.js und src/fragen/*.js steht hinter einem Zeilenkommentar kein weiterer Code (Fehlerart: Regel läuft nie, falsches Kreuz im Antrag)",
    "test": [
-    "test/test-wohngeld-antrag.js",
-    "test/test-fragen-wohngeld.js"
+    "test/test-auskommentiert.js"
    ]
   }
  ]
