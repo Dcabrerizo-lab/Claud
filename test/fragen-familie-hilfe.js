@@ -1,0 +1,32 @@
+// Für die Tests der Fragen-Tabellen Kindergeld, Kinderzuschlag, Elterngeld: Ersatz für src/fragen/gemeinsam.js (nur Stammdaten; die echte Tabelle geht vor, sobald es sie gibt) und Zufallshaushalte.
+'use strict';
+const A = require('../src/akte.js');
+let echt = {}; try { echt = require('../src/fragen/gemeinsam.js'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND' || !/gemeinsam/.test(e.message)) throw e; }
+const zwei = (n) => String(n).padStart(2, '0'), datum = (z, von, bis) => zwei(z.zahl(1, 28)) + '.' + zwei(z.zahl(1, 12)) + '.' + z.zahl(von, bis);
+const p = (id, art, text, mehr) => Object.assign({ art, text, lies: (k) => k.p[id], setz: (k, v) => { k.p[id] = v; } }, mehr), h = (id, text, wahl) => ({ art: 'wahl', text, wahl, lies: (k) => k.a[id], setz: (k, v) => { k.a[id] = v; } });
+const ersatz = {
+  seiten: { person: { titel: 'Person' }, familie: { titel: 'Familie' }, haushalt: { titel: 'Haushalt' }, wohnen: { titel: 'Wohnen' }, heizung: { titel: 'Heizung' } }, hand: {}, gruende: {},
+  fragen: {
+    vor: p('vor', 'text', 'Vorname?'), nach: p('nach', 'text', 'Nachname?'), geburtsort: p('geburtsort', 'text', 'Geburtsort?'), staat: p('staat', 'text', 'Staat?'), str: p('str', 'text', 'Straße?'), nr: p('nr', 'text', 'Nummer?'), ort: p('ort', 'text', 'Ort?'), tel: p('tel', 'text', 'Telefon?'),
+    plz: p('plz', 'text', 'Postleitzahl?', { zufall: (k, z) => String(z.zahl(10000, 99998)) }), geb: p('geb', 'datum', 'Geburtsdatum?', { zufall: (k, z) => (k.p.rolle === 'kind' ? datum(z, 1998, 2026) : datum(z, 1970, 2000)) }),
+    familienstand: p('familienstand', 'wahl', 'Familienstand?', { wahl: A.FAM.map((x) => [x, x]) }), wohnen: h('wohnen', 'Wohnen?', [['miete', 'Miete'], ['eigentum', 'Eigentum'], ['keine', 'Keine']]), warmwasser: h('warmwasser', 'Warmwasser?', [['zentral', 'Zentral'], ['dezentral', 'Dezentral']])
+  }
+};
+const gemeinsam = {}; ['seiten', 'fragen', 'hand', 'gruende'].forEach((x) => { gemeinsam[x] = Object.assign({}, ersatz[x], echt[x]); });
+// Haushalt mit Lücken: jede Angabe fehlt manchmal. kindGeb: Geburtsdatum des ersten Kindes
+function haushalt(z, o) {
+  const m = (v) => (z() < 0.6 ? v : undefined), namen = ['Mira', 'Jan', 'Leo', 'Ida', 'Pia', 'Anna-Lena Marie', 'Ömer'], person = (rolle, geb) => ({ rolle, vor: m(z.aus(namen)), nach: m('Müller'), geb: m(geb), staat: m(z.aus(['deutsch', 'türkisch'])), geburtsort: m('Kiel'), familienstand: rolle === 'kind' ? m('ledig') : m(z.aus(A.FAM)), jn: {} });
+  const l = [Object.assign(person('ich', datum(z, 1970, 2000)), { str: m('Weg'), nr: m('4a'), plz: m('10115'), ort: m('Berlin'), tel: m('030 1') })]; if (z() < 0.55) l.push(person('partner', datum(z, 1970, 2000)));
+  const n = o && o.ohneKind ? z.zahl(0, 3) : z.zahl(1, 4); for (let i = 0; i < n; i++) { const k = person('kind', i ? datum(z, 1998, 2026) : o.kindGeb(z)); if (!i) { k.geb = k.geb || o.kindGeb(z); k.familienstand = undefined; } l.push(k); }
+  if (z() < 0.25) l.push(person('andere', datum(z, 1940, 2000))); return A.kennungen({ v: 1, personen: l });
+}
+// Kürzel, die vonHand() im Quelltext nennen kann; muster: Namen der Hilfsfunktionen
+function kuerzel(quelle, ab, bis, muster) { const t = quelle.slice(quelle.indexOf(ab), quelle.indexOf(bis, quelle.indexOf(ab))), aus = []; for (const m of t.matchAll(new RegExp('\\b(?:' + muster + ")\\('([A-Za-z0-9:]+)'", 'g'))) aus.push(m[1]); return [...new Set(aus)]; }
+// Alle Texte einer Tabelle: keine Paragrafen, kein „Sie“, keine Gedankenstriche, Unterfragen mit Text, Auswahl mit Beschriftung
+function texte(T, k) {
+  const aus = [], w = (v) => { try { return typeof v === 'function' ? v(k) : v; } catch (e) { return ''; } }, dazu = (wo, v) => { v = w(v); if (v) aus.push([wo, String(v)]); };
+  const frage = (id, q) => { dazu(id, q.text); dazu(id + ' Hilfe', q.hilfe); const l = w(q.wahl); (Array.isArray(l) ? l : []).forEach((y) => { dazu(id + ' Wahl', y[1]); dazu(id + ' Erklärung', y[2]); }); Object.keys(q.felder || {}).forEach((f) => frage(id + '.' + f, q.felder[f])); };
+  Object.keys(T.fragen).forEach((id) => frage(id, T.fragen[id])); Object.keys(T.hand).forEach((x) => dazu('hand ' + x, typeof T.hand[x] === 'function' ? T.hand[x]('A', k) : T.hand[x])); Object.keys(T.gruende).forEach((x) => dazu('grund ' + x, T.gruende[x])); Object.keys(T.seiten).forEach((x) => dazu('seite ' + x, T.seiten[x].titel)); dazu('kurz', T.kurz); return aus;
+}
+const schlecht = (l) => l.filter((x) => /§|\bNr\. |undefined|null|NaN|\[object|\{n\}|\s[–—]\s|\b(Ihr|Ihre|Ihren|Ihrem|Ihnen)\b/.test(x[1]) || (/Hilfe$/.test(x[0]) && x[1].length > 140) || (!/^(hand|grund)|Hilfe$|Erklärung$/.test(x[0]) && x[1].length > 160)).map((x) => x.join(': '));
+module.exports = { A, gemeinsam, haushalt, kuerzel, texte, schlecht, datum, zwei };
