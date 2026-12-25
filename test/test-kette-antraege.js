@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), K = require('./kette-hilfe.js'), A = require('./kette-antraege-hilfe.js'), B = require('./kette-bescheid/briefe.js'), T = require('./profi-testlizenz.js'), PI = require('../erweiterungen/pflege-import.js'), P = require('../erweiterungen/pflege.js');
 const { einschaetzen } = require('./kette-pflege-hilfe.js'), { ck, ende } = K.pruefer('kette-antraege'), { klick, knopf } = A, { warte, bis } = K;
 const VERBOTEN = /zu deinen Lasten|Fehler|falsch berechnet|zu wenig|zu niedrig|zu viel|zu hoch|Vermutlich|rechtswidrig|steht dir zu/i;
-const isoVor = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), deVor = (n) => isoVor(n).split('-').reverse().join('.');
+const isoVor = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10), deVor = (n) => isoVor(n).split('-').reverse().join('.'); // testguete: ok (Tag vor heute, damit Fristen im Test laufen)
 const GUTACHTEN = fs.readFileSync(path.join(__dirname, 'erweiterungen', 'muster', 'feste', 'pk-bescheid-gutachten-kette.txt'), 'utf8').replace(/\{BRIEFDATUM\}/g, deVor(9));
 const txt = (s, id) => (s.$(id) ? s.$(id).textContent.replace(/\s+/g, ' ').trim() : ''), werte = (f) => JSON.stringify(f.map((x) => x.werte));
 // Anschrift der Person mit dem Bescheid
