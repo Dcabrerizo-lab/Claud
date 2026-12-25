@@ -5275,6 +5275,7 @@
   function usOffen(a) { return !!usAktiv[a]; }
   function usZeigen(a, seite, fokus) {
     if (a === 'ordner' && seite && !ordnerTeil(seite)) seite = ''; // Umfang: ausgeblendete Unterseite (alte Adresse, Suche) → Übersicht
+    if (a === 'ordner' && !seite && fokus && usAktiv.ordner === 'aenderung') seite = 'antraege'; // „Das ändert sich für dich“: eine Ebene hoch ist „Meine Anträge“ (src/aenderung-app.js)
     var war = usAktiv[a]; usAktiv[a] = seite || '';
     var liste = a === 'einst' ? $('einstListe') : $('ordnerHaupt');
     liste.hidden = !!seite;
@@ -5315,7 +5316,7 @@
     // „Als Nächstes“ ganz oben: die nächste offene Frist (src/fristen.js) als auffällige weiße Karte; Tippen öffnet die Fristen-Unterseite.
     // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
     var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand() : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
-    if (window.Antraege) Antraege.render();
+    if (window.Antraege) { Antraege.render(); if (window.AenderungApp) AenderungApp.render(); }
     // Vorgang von Ratsuchenden: Hinweis oben (Sprache, Text in anderer Schrift), bis er ausgeblendet wird (2-W1)
     if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { Store.remove('lotse.herkunft'); }); });
     if (window.Klient && Klient.rsNeu) Klient.rsNeu();
@@ -6361,6 +6362,14 @@
       ausfuellen: antragswegFuer, alleAusfuellen: function () { return window.AntragswegApp ? AntragswegApp.alle() : []; },
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
       bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
+    });
+    // „Das ändert sich für dich“ (src/aenderung-app.js, nur SoLo Start): Vergleich mit dem Stand der Anträge
+    if (window.AenderungApp) AenderungApp.init({
+      t: t, lang: function () { return lang; }, angaben: function () { return started && edited ? state : null; },
+      anschrift: function () { return person.strasse ? { str: person.strasse, plz: state.plz, ort: String(person.ort || '').replace(/\d/g, '') } : null; },
+      akte: function () { var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); return a; },
+      zeigen: function () { herkunft = {}; zeigeAnsicht('ordner', false); usZeigen('ordner', 'aenderung', true); }, zurueck: function () { usZeigen('ordner', 'antraege', true); },
+      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }
     });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.

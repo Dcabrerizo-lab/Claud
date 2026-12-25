@@ -1506,7 +1506,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Startseite: Grußwort bleibt in 13 Sprachen ganz (320/360/412 px, Schrift 100/200 %), Issue #383 | ✓ | `begruessung` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
 
-## Hat sich etwas geändert? (25.12.2026, Rechenteil `src/aenderung.js`, noch ohne Ansicht)
+## Hat sich etwas geändert? (25.12.2026, Rechenteil `src/aenderung.js`, Ansicht `src/aenderung-app.js`)
 
 Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = Fable-Rechtsprüfung offen.
 
@@ -1522,5 +1522,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Bescheid nur zu einem abgeschickten Antrag; zwei offene Anträge → „unklar“, die App muss fragen (N1) | ✓ | `aend-bescheid` |
 | Andere Kinder bei gleicher Zahl: melden (Kindergeld § 68 Abs. 1 EStG) und fragen „Leben noch dieselben Kinder bei dir?“ (N2) | ◐ | `aend-kinder` |
 | Ohne zwei vergleichbare Beträge: „SoLo kann den Unterschied nicht berechnen. Melde die Änderung sofort.“; offener Weg heißt „unklar“ (N3) | ✓ | `aend-unklar` |
+| Ansicht: Karte nur bei einem Ergebnis, Grund alt → neu, je Leistung genau ein Knopf, keine Zusage; nicht berechenbar: nur „Melde die Änderung sofort“; Wegklicken gilt genau für diese Änderung | ✓ | `aend-app` |
+| Ansicht: Betrag nur aus dem geprüften Bescheid mit demselben Datum und nie von einer anderen Person; zwei offene Anträge → Frage; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste | ✓ | `aend-app` |
 | „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
 | Momentaufnahme datensparsam, liegt am Eintrag von „Meine Anträge“ (alte Einträge laden unverändert), geht bei der Weitergabe nie mit und wird beim Empfang entfernt; Anschrift nur als Prüfzahl | ✓ | `aend-auszug` `aend-ablage` `aend-weitergabe` |

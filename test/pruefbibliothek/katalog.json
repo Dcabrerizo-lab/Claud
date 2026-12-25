@@ -7287,6 +7287,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-ansicht",
+   "bereich": "Bedienung",
+   "pruefung": "„Das ändert sich für dich“ im echten Browser: Merken bei „abgeschickt“/„Bescheid da“, Karte nur bei einem Ergebnis, je Leistung ein Knopf, Brief, Rückfragen, Wegklicken genau für diese Änderung, nicht berechenbar nie „unverändert“; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste; Zurück, Arabisch, Schrift 200 %, Handy/PC",
+   "herkunft": "Auftrag David 25.12.2026 (Hinweis bei geänderten Angaben)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

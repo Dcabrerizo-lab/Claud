@@ -26,7 +26,7 @@
 //    4 Tage (späteres Datum = sichere Seite).
 var Antraege = (function () {
   'use strict';
-  /* global Aenderung */
+  /* global Aenderung, AenderungApp */
   var RE_TAG = /^\d{4}-\d\d-\d\d$/;
   var STATUS = ['vor', 'ab', 'bescheid', 'wid'];
   var POST = 4;
@@ -75,6 +75,14 @@ var Antraege = (function () {
     var mn = ae && x.merkNeu ? ae.sauber(x.merkNeu, id) : null; if (mn) e.merkNeu = mn; // Folgeantrag, solange der alte Bescheid gilt
     return e;
   }
+  // Merker der Ansicht „Das ändert sich für dich“ (src/aenderung-app.js): f = „Bekommst du schon etwas?“ beantwortet, w = weggeklickte Änderungen (Prüfzahlen), q = Antworten auf Rückfragen
+  function xSauber(x) {
+    if (!x || typeof x !== 'object') return null;
+    var RE = /^[0-9a-f]{8}$/, o = {}, q = {}; if (x.f === 1) o.f = 1;
+    var w = (Array.isArray(x.w) ? x.w : []).filter(function (s) { return RE.test(s); }).slice(-60); if (w.length) o.w = w;
+    ['u', 'k'].forEach(function (k) { var a = x.q && x.q[k]; if (Array.isArray(a) && RE.test(a[0]) && typeof a[1] === 'boolean') q[k] = [a[0], a[1]]; }); if (Object.keys(q).length) o.q = q;
+    return Object.keys(o).length ? o : null;
+  }
   // Eintrag nach „Stand ändern“: Datum je Stand, Momentaufnahmen bleiben. Neu „abgeschickt“ gesetzt: Ein vorbereiteter Folgeantrag (merkNeu) ist damit auch abgeschickt
   function ausFormular(alt, wahl, v) {
     var e = { s: wahl, ab: alt.ab || null, bescheid: alt.bescheid || null, wid: alt.wid || null };
@@ -92,6 +100,7 @@ var Antraege = (function () {
       if (!/^[a-zA-Z0-9]{1,24}$/.test(id)) return;
       var e = eintragSauber(d.a[id], id); if (e) x.a[id] = e;
     });
+    var m = xSauber(d.x); if (m) x.x = m;
     return x;
   }
 
@@ -174,6 +183,8 @@ var Antraege = (function () {
     return b.concat(['', 'Mit freundlichen Grüßen', '', '[Unterschrift]']).join('\n');
   }
 
+  function A() { return typeof AenderungApp !== 'undefined' && AenderungApp ? AenderungApp : null; }
+
   // ---------- Seite „Meine Anträge“ ----------
   var offenForm = null;
   function meldung(box, text, rueck) {
@@ -205,6 +216,7 @@ var Antraege = (function () {
     var basis = e.s === 'ab' ? e.ab : e.s === 'wid' ? e.wid : e.s === 'bescheid' ? e.bescheid : null;
     var st = el('p', 'ant-stand');
     if (e.s === 'vor') st.textContent = t('ant.st.vor');
+    else if (e.s === 'bescheid' && !basis && e.merk && e.merk.stand === 'bewilligt') st.textContent = t('ant.s.bescheid'); // läuft schon: nicht nach dem Datum für eine Widerspruchsfrist fragen
     else st.textContent = basis ? t('ant.st.' + e.s, { datum: datumText(basis) }) : t('ant.st.' + e.s + '.ohne');
     art.appendChild(st);
     if ((e.s === 'ab' || e.s === 'wid') && basis && diff(basis, h) > 0) art.appendChild(el('p', 'small muted ant-warten', t('ant.st.warten', { n: diff(basis, h) })));
@@ -220,6 +232,7 @@ var Antraege = (function () {
         if (r.bis >= h && fo.knopf) art.appendChild(fo.knopf(function () { return nachWid ? { art: 'frist', stelle: STELLE[id] || 'andere', bis: r.bis, quelle: 'antrag' } : { art: 'wid', stelle: STELLE[id] || 'andere', basis: post ? { datum: basis, post: 3 } : { datum: basis }, quelle: 'antrag' }; }));
       }
     }
+    var zu = A() && x.eigen ? A().zusatz(id, e) : null; if (zu) art.appendChild(zu); // „Bescheid da“: bewilligt?
     // Abgeschickt / Widerspruch eingelegt: Nachfragen, später Untätigkeitsklage
     if (e.s === 'ab' || e.s === 'wid') art.appendChild(untaetigEl(id, e, h));
     var btns = el('div', 'btns');
@@ -303,6 +316,7 @@ var Antraege = (function () {
       if (wahl !== 'vor' && v && !gueltigerTag(v)) { m.textContent = t('ant.f.datum.t'); inp.focus(); return; }
       if (wahl !== 'vor' && v && v > heute()) { m.textContent = t('ant.datum.zukunft'); inp.focus(); return; }
       var e = ausFormular(x.e, wahl, v);
+      if (A()) e = AenderungApp.beimSpeichern(x.id, x.e, e); // Angaben von heute merken
       if (!setzen(x.id, e)) { m.textContent = t('fri.fehler'); return; }
       offenForm = null; neu();
       var neuArt = $('ant-' + x.id), h3 = neuArt && neuArt.querySelector('h3');
@@ -321,6 +335,7 @@ var Antraege = (function () {
     box.textContent = '';
     if (!bereit()) return;
     var h = heute(), l = liste();
+    if (A()) A().oben(box);
     if (!l.length) { box.appendChild(el('p', 'muted', t('ant.leer'))); alleEl(box); return; }
     box.appendChild(el('p', 'small muted ant-intro', t('ant.intro')));
     l.forEach(function (x) { box.appendChild(eintragEl(x, h)); });
@@ -332,7 +347,13 @@ var Antraege = (function () {
     var d = el('details', 'mehr ant-alle'), r = el('div', 'btns'); d.id = 'antAlle'; d.appendChild(el('summary', null, t('ant.ausfuellen')));
     ids.forEach(function (id) { var f = ctx.ausfuellen(id); if (!f) return; var b = knopfEl('btn ghost klein', name(id), f); b.setAttribute('data-aw-alle', id); r.appendChild(b); }); d.appendChild(r); box.appendChild(d);
   }
-  function neu() { if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} } render(); }
+  function neu() { if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} } render(); if (A()) A().render(); }
+  // Für src/aenderung-app.js: Daten ändern und sichern; scheitert das Speichern, bleibt der alte Stand
+  function aendern(fn) {
+    if (!bereit()) return false; var alt = JSON.stringify(daten); fn(daten);
+    if (!sichern()) { daten = JSON.parse(alt); return false; }
+    neu(); return true;
+  }
 
   // ctx = { t, datum(d), gewaehlt() → [id], altAbgeschickt(), mappeBegonnen(), name(id), nameDe(id), empfaenger(id) → [Zeilen], absender() → { zeilen, ort },
   //         textAusgeben(text, titel, msg), mappe(id), neu(), alleAusfuellen() → [Leistungen, die der Antragsweg kann],
@@ -344,7 +365,7 @@ var Antraege = (function () {
   function neuLaden() {
     if (!ctx) return;
     ladeNr++; offenForm = null; geladen = false;
-    var m = $('antMsg'); if (m) m.textContent = '';
+    var m = $('antMsg'); if (m) m.textContent = ''; if (A()) A().zuruecksetzen();
     speicher.laden(function (v) { daten = normiere(v); geladen = true; neu(); });
   }
 
@@ -354,7 +375,12 @@ var Antraege = (function () {
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, naechstes: naechstes,
     liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s }; }); },
-    sprache: function () { if (bereit()) render(); },
+    sprache: function () { if (bereit()) { render(); if (A()) A().render(); } },
+    daten: function () { return bereit() ? daten : null; }, aendern: aendern, heute: heute, melde: function (text, rueck) { meldung($('antMsg'), text, rueck); },
+    absender: function () { return ctx.absender ? ctx.absender() : { zeilen: [], ort: '' }; },
+    empfaenger: function (id) { try { return ctx.empfaenger ? (ctx.empfaenger(id) || []).filter(function (z) { return z.indexOf('____') < 0; }) : []; } catch (x) { return []; } },
+    ausgeben: function (text, titel, m) { if (ctx.textAusgeben) ctx.textAusgeben(text, titel, m); },
+    vorbereiten: function (id) { var f = ctx.ausfuellen && ctx.ausfuellen(id); if (f) f(); else if (ctx.mappe) ctx.mappe(id); },
     uhr: function (s) { uhrTest = gueltigerTag(s) ? s : null; }
   };
 })();

@@ -453,7 +453,7 @@ var Weitergabe = (function () {
     var out = [];
     TEIL_IDS.forEach(function (id) {
       if (id === 'p') { var st = jsonOder(daten['lotse.state']); if (st && !pLeer(st.p)) out.push({ id: 'p', ok: true }); return; }
-      var k = 'lotse.' + id, v = daten[k];
+      var k = 'lotse.' + id, v = daten[k]; if (id === 'antraege') v = ohneMerk(v);
       if (typeof v !== 'string' || !v || v === '{}' || v === 'null') return;
       var j = jsonOder(v);
       if (id === 'fristliste' && !(j && Array.isArray(j.e) && j.e.length)) return;
@@ -500,7 +500,8 @@ var Weitergabe = (function () {
   function teilAn(id, wahl) { return id === 'pruefung' ? !!wahl && wahl.pruefung === true : !wahl || wahl[id] !== false; }
   // Momentaufnahme je Antrag (src/aenderung.js): enthält Angaben aus dem Check (Miete, Einkommen, Gesundheit) und bleibt immer auf diesem Gerät, auch wenn
   // nur „Meine Anträge“ gewählt ist; beim Empfang (pruefen) wird sie ebenfalls entfernt. Test [aend-weitergabe]
-  function ohneMerk(v) { var j = jsonOder(v); if (!istObj(j) || !istObj(j.a)) return v; var neu = false; Object.keys(j.a).forEach(function (k) { ['merk', 'merkNeu'].forEach(function (f) { if (istObj(j.a[k]) && f in j.a[k]) { delete j.a[k][f]; neu = true; } }); }); return neu ? JSON.stringify(j) : v; }
+  function ohneMerk(v) { var j = jsonOder(v); if (!istObj(j) || !istObj(j.a)) return v; var neu = 'x' in j; delete j.x; // x: Merker der Ansicht (weggeklickt, Antworten)
+    Object.keys(j.a).forEach(function (k) { ['merk', 'merkNeu'].forEach(function (f) { if (istObj(j.a[k]) && f in j.a[k]) { delete j.a[k][f]; neu = true; } }); }); return neu ? JSON.stringify(j) : v; }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
   // Weitergabe an ältere Fassungen (Nachprüfung Fable PR #377, Entscheidung „sicherer Weg“): Fristen mit den neuen Arten (Einspruch, Klage gegen die
