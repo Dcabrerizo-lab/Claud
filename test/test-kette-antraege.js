@@ -75,8 +75,15 @@ async function pflege(s, tag, rolle) {
   klick(s, s.$('pf-wid-mach')); const t = s.$('pf-wid-text').value; ck(tag + ': Absender aus dem Antrag im Widerspruch', t.startsWith('Erna Beispiel\nFürther Straße 12'), t.slice(0, 200));
   ck(tag + ': Widerspruch ' + rolle, t.includes('vom ' + deVor(9)) && (rolle === 'privat' ? /Die Begründung reiche ich nach\./.test(t) && !/Folgende Kriterien/.test(t) : /Folgende Kriterien/.test(t) && /Pflegegrad 3/.test(t)), t.slice(0, 1500));
 }
+// Miete im Antrag anders als im Check (800 + 120 + 90 statt 750 + 100): Der Bescheid mit der alten, niedrigeren Miete darf nicht als „stimmt überein“ gelten.
+// Gemeldeter, noch nicht behobener Fund (ernst): wird bei jedem Lauf genannt; behoben → Test rot, dann hier als normale Prüfung eintragen
+async function mieteAnders() {
+  const f = FAELLE.ggeld, s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start' }); await A.vorbereiten(s); await A.check(s, f.state); await A.ueberMappe(s, 'ggeld'); A.jobcenter(s, f.personen, { grundmiete: '800', nebenkosten: '120', heizkosten: '90' }); ck('Miete anders: steht so im Antrag', /800,00/.test(werte((await A.fuellen(s, true)).dateien))); s.w.AntragswegApp.schliessen(); klick(s, s.$('mappeClose'));
+  K.nav(s, 'start'); klick(s, s.$('goBriefe')); lies(s, f.richtig); werteOk(s, 'bs'); await warte(10); const e = txt(s, 'bs-erg'), ok = !/stimmt mit der allgemeinen Rechnung überein/.test(e);
+  if (ok) ck('OFFEN ist behoben, bitte als normale Prüfung eintragen: Bescheid-Prüfung kennt die Miete aus dem Antrag', false, e.slice(0, 300)); else console.log('OFFEN (gemeldet 25.12.2026, ernst) Bescheid-Prüfung rechnet mit der Miete aus dem Check (' + s.$('bs-miete').value + ' + ' + s.$('bs-heiz').value + '), obwohl der Antrag 920 + 90 nennt, und sagt „stimmt überein“'); s.w.close();
+}
 (async () => {
   const lic = await T.testLizenzen(), nur = (process.argv[2] || Object.keys(FAELLE).join()).split(','), rollen = (process.argv[3] || 'privat,profi').split(',');
   for (const id of nur) for (const rolle of rollen) await lauf(id, rolle, lic).catch((e) => ck(id + '/' + rolle + ': Abbruch', false, e.stack));
-  ende();
+  if (nur.includes('ggeld')) await mieteAnders().catch((e) => ck('Miete anders: Abbruch', false, e.stack)); ende();
 })();
