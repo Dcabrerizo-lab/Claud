@@ -1,6 +1,6 @@
 // Fragen-Tabelle Bildung und Teilhabe: Texte und Speicherorte zu allem, was ButAntrag.fehlende() nennt. Auftrag David 25.12.2026. Test: test/test-fragen-bildung.js
 // Auswahl und Art jeder Frage kommen aus ButAntrag.FRAGEN (nicht doppelt pflegen); hier stehen nur Wortlaut und Ablage. src/but-antrag.js und src/fragen/unterhaltsvorschuss.js müssen vorher geladen sein.
-// Antworten: p.but = je Kind. Platzhalter: {k} = Rufname des Kindes (sonst „dein Kind“), {d} = nach „von“, „bei“, „mit“ (sonst „deinem Kind“). Zusätze (freiwillig, grund, fest) wie in src/fragen/unterhaltsvorschuss.js.
+// Antworten: p.but = je Kind. Platzhalter: {k} = Rufname des Kindes (sonst „dein Kind“), {d} = nach „von“, „bei“, „mit“ (sonst „deinem Kind“). Zusätze (freiwillig, grund) wie in src/fragen/unterhaltsvorschuss.js.
 var FragenBildung = (function () {
   'use strict';
   /* global ButAntrag, Akte, FragenUnterhaltsvorschuss */
@@ -54,13 +54,13 @@ var FragenBildung = (function () {
     art: 'wahl', text: function (k) { return k.p ? setze('Möchtest du für {k} Bildung und Teilhabe beantragen?', k) : 'Für welches Kind möchtest du Bildung und Teilhabe beantragen?'; }, hilfe: 'Das ist Geld für Schulsachen, Ausflüge, Nachhilfe, Mittagessen oder den Verein.',
     wahl: function (k) { return k.p ? [['beantragen', 'Ja'], ['nein', 'Nein']] : M().kinder(k.a).filter(function (x) { var j = A().alter(x.p.geb, k.tag); return j === null || j < 25; }).map(function (x) { return [String(x.i), txt(x.p.vor) || 'Kind ohne Namen']; }); },
     lies: function (k) { return k.p ? (k.p.but || {}).status : M().kinder(k.a).filter(function (x) { return (x.p.but || {}).status === 'beantragen'; }).map(function (x) { return String(x.i); })[0]; }, zurueckAnders: true, // ohne Person: die Antwort nennt das Kind
-    setz: function (k, v) { var p = k.p || k.a.personen[+v]; (p.but = p.but || {}).status = k.p ? v : 'beantragen'; }, grund: 'Bisher ist kein Kind für den Antrag ausgewählt.'
+    setz: function (k, v) { var p = k.p || k.a.personen[+v]; if (!k.p && !v) return; (p.but = p.but || {}).status = k.p ? v : 'beantragen'; }, grund: 'Bisher ist kein Kind für den Antrag ausgewählt.'
   };
   // Zwei Leistungen mit verschiedenen zuständigen Stellen: alle fünf noch einmal zusammen, nie eine auswählen
   var ARTEN = ['sgb2', 'sgb12', 'asylblg', 'wohngeld', 'kiz'], NAMEN = { sgb2: 'Bürgergeld oder Grundsicherungsgeld (Jobcenter)', sgb12: 'Sozialhilfe oder Grundsicherung (Sozialamt)', asylblg: 'Leistungen für Asylbewerber', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag' }, felder = {};
   ARTEN.forEach(function (x) { felder[x] = { art: 'wahl', text: NAMEN[x], wahl: fragen[x].wahl }; });
   fragen.bezug = {
-    art: 'liste', max: 1, fest: true, text: function (k) { return setze('Welche Leistungen bekommt {k} zurzeit wirklich?', k); }, hilfe: 'Schau in die Bescheide. Es zählt nur, wo das Kind mit aufgeführt ist.', felder: felder,
+    art: 'liste', max: 1, text: function (k) { return setze('Welche Leistungen bekommt {k} zurzeit wirklich?', k); }, hilfe: 'Schau in die Bescheide. Es zählt nur, wo das Kind mit aufgeführt ist.', felder: felder,
     grund: 'Für diese Leistungen sind verschiedene Stellen zuständig. Darum kann SoLo nicht sagen, wohin der Antrag geht.',
     lies: function (k) { var e = {}; ARTEN.forEach(function (x) { if (ort(k)[x]) e[x] = ort(k)[x]; }); return [e]; }, setz: function (k, l) { var e = (l || [])[0] || {}; ARTEN.forEach(function (x) { if (e[x]) ort(k)[x] = e[x]; }); },
     zufall: function (k, z) { var e = {}, ja = z.aus(ARTEN); ARTEN.forEach(function (x) { e[x] = x === ja ? 'bewilligt' : z.aus(['beantragt', 'nein']); }); return [e]; }
@@ -77,7 +77,12 @@ var FragenBildung = (function () {
     });
     return aus;
   }
-  fragen.stand = { art: 'stand', text: 'Stimmen diese Angaben noch?', hilfe: 'Hat sich etwas geändert, ändere es zuerst.', ersteMalStill: true, zeigt: zeigt, lies: function (k) { return !!(k.a.but || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag); }, aendern: M().FRAGEN.map(function (q) { return q.id; }) };
+  function aendern(k) {
+    var B = M(), aus = []; B.kinder(k.a).forEach(function (y) { var b = y.p.but || {}, c = { a: k.a, p: y.p, b: b, ich: k.a.personen[0] || {} }; if (b.status !== 'beantragen') return;
+      B.FRAGEN.forEach(function (q) { var v = b[q.id]; if (v == null || v === '' || (Array.isArray(v) && !v.length) || (q.wenn && !q.wenn(c))) return; aus.push({ id: q.id, seite: q.gruppe, person: y.i }); }); });
+    return aus;
+  }
+  fragen.stand = { art: 'stand', text: 'Stimmen diese Angaben noch?', hilfe: 'Hat sich etwas geändert, ändere es zuerst.', ersteMalStill: true, zeigt: zeigt, lies: function (k) { return !!(k.a.but || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag); }, aendern: aendern };
 
   // ---------- Von Hand ----------
   var NAME = { tel: 'Deine Telefonnummer', str: 'Deine Straße und Hausnummer', ort: 'Deine Postleitzahl und dein Ort', name: 'Dein Name', iban: 'IBAN', kind: 'Name des Kindes', geb: 'Geburtsdatum des Kindes', kindAnschrift: 'Anschrift des Kindes', schule: 'Name und Anschrift der Schule', wegSchule: 'Name und Anschrift der Schule beim Schulweg', erst: 'Kreuz bei „Antrag“', folge: 'Kreuz bei „Folgeantrag“', wegZuschuss: 'Zuschuss zum Schulweg' };
@@ -100,7 +105,7 @@ var FragenBildung = (function () {
       butStart: { titel: 'Deine Angaben', hilfe: '' }, butKind: { titel: 'Zu diesem Kind', hilfe: '' }, uvgWohnen: UV.seiten.uvgWohnen, butBezug: { titel: 'Was das Kind schon bekommt', hilfe: 'Davon hängt ab, welche Stelle zuständig ist.' }, butLeistungen: { titel: 'Wofür du Geld brauchst', hilfe: '' }, butSchule: { titel: 'Schule oder Kita', hilfe: '' },
       butAusflug: { titel: 'Ausflug und Klassenfahrt', hilfe: '' }, butWeg: { titel: 'Schulweg', hilfe: '' }, butLernen: { titel: 'Nachhilfe', hilfe: '' }, butMittag: { titel: 'Mittagessen', hilfe: '' }, butTeilhabe: { titel: 'Sport, Musik und Freizeit', hilfe: '' }
     },
-    fragen: fragen, freiwillig: freiwillig, hand: hand, gruende: { widerspruch: 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
+    fragen: fragen, freiwillig: freiwillig, hand: hand, gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
     lauf: function (a) { UV.lauf(a); } // Zuordnung des anderen Elternteils in Ordnung bringen: davon hängt ab, ob der Ort geheim ist
   };
 })();

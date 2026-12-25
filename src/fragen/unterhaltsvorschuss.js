@@ -2,7 +2,7 @@
 // Auswahl und Art jeder Frage kommen aus UvgAntrag.FRAGEN (nicht doppelt pflegen); hier stehen nur Wortlaut und Ablage. src/uvg-antrag.js muss vorher geladen sein.
 // Bereiche: u = je Kind (p.uvg), ich = antragstellender Elternteil (a.uvg), elternteil = der andere Elternteil (a.uvg.eltern[<id>]). Dasselbe Kürzel kann in mehreren Bereichen vorkommen → text, wahl, lies und setz sehen in k.x.bereich nach.
 // Der andere Elternteil wird nur über UvgAntrag.elternteilWaehlen zugeordnet. Platzhalter: {k} = Rufname des Kindes (sonst „dein Kind“), {d} = nach „von“, „bei“, „mit“ (sonst „deinem Kind“).
-// Zusätze zur gemeinsamen Form: freiwillig = Fragen ohne Pflicht (Schlüssel wie in vonHand „offen:<k>“); allein = Antworten, die jede andere ausschließen; grund = Text bei einem Widerspruch an dieser Frage; leer = Knopf für eine leere Liste.
+// Zusätze zur gemeinsamen Form: freiwillig = Fragen ohne Pflicht (Schlüssel wie in vonHand „offen:<k>“); allein = Antworten, die jede andere ausschließen; grund = Text bei einem Widerspruch an dieser Frage (gruende.widerspruch holt ihn dort).
 var FragenUnterhaltsvorschuss = (function () {
   'use strict';
   /* global UvgAntrag, Akte, FragenGemeinsam */
@@ -127,7 +127,7 @@ var FragenUnterhaltsvorschuss = (function () {
     art: 'wahl', text: function (k) { return k.p ? setze('Möchtest du für {k} Unterhaltsvorschuss beantragen?', k) : 'Für welches Kind möchtest du Unterhaltsvorschuss beantragen?'; }, hilfe: 'Unterhaltsvorschuss ist Geld vom Jugendamt, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt.',
     wahl: function (k) { return k.p ? [['beantragen', 'Ja, beantragen'], ['beziehe', 'Nein, wir bekommen ihn schon'], ['nein', 'Nein']] : M().kinder(k.a).filter(function (x) { var j = A().alter(x.p.geb, k.tag); return j === null || j < 18; }).map(function (x) { return [String(x.i), txt(x.p.vor) || 'Kind ohne Namen']; }); },
     lies: function (k) { return k.p ? (k.p.uvg || {}).status : (M().kinder(k.a).filter(function (x) { return (x.p.uvg || {}).status === 'beantragen'; }).map(function (x) { return String(x.i); })[0]); },
-    setz: function (k, v) { var p = k.p || k.a.personen[+v]; (p.uvg = p.uvg || {}).status = k.p ? v : 'beantragen'; }, zurueckAnders: true, // ohne Person: die Antwort nennt das Kind
+    setz: function (k, v) { var p = k.p || k.a.personen[+v]; if (!k.p && !v) return; (p.uvg = p.uvg || {}).status = k.p ? v : 'beantragen'; }, zurueckAnders: true, // ohne Person: die Antwort nennt das Kind
     grund: function (k) { return k.p ? 'Unterhaltsvorschuss gibt es nur bis zum 18. Geburtstag. Bitte prüfe das Geburtsdatum oder wähle „Nein“.' : 'Bisher ist kein Kind für den Antrag ausgewählt.'; },
     zufall: function (k, z) { var j = k.p && A().alter(k.p.geb, k.tag); return k.p ? (j !== null && j >= 18 ? 'nein' : z.aus(['beantragen', 'beantragen', 'beziehe', 'nein'])) : (z.aus(fragen.status.wahl(k)) || [])[0]; }
   };
@@ -150,17 +150,18 @@ var FragenUnterhaltsvorschuss = (function () {
   // Kind im Haushalt mit demselben anderen Elternteil: Es steht im Antrag als Geschwister. Name und Geburtsdatum nur, wenn sie noch fehlen
   function ungueltig(id) { return function (k) { return id === 'geb' ? !A().datumLage(k.p.geb, 'vor', k.tag) : !txt(k.p[id]); }; }
   fragen.geschwister = {
-    art: 'liste', max: 1, fest: true, text: function (k) { return setze('Wo lebt {k} die meiste Zeit?', k); }, hilfe: 'Der Antrag fragt auch nach Geschwistern mit demselben anderen Elternteil.',
+    art: 'liste', max: 1, text: function (k) { return setze('Wo lebt {k} die meiste Zeit?', k); }, hilfe: 'Der Antrag fragt auch nach Geschwistern mit demselben anderen Elternteil.',
     felder: { vor: Object.assign({}, FELD.vor, { wenn: ungueltig('vor') }), nach: Object.assign({}, FELD.nach, { wenn: ungueltig('nach') }), geb: Object.assign({}, FELD.geb, { wenn: ungueltig('geb') }), lebt: { art: 'wahl', text: 'Wo lebt das Kind?', wahl: fragen.lebt.wahl } },
     lies: function (k) { var u = k.p.uvg || {}; return u.lebt ? [{ lebt: u.lebt }] : []; }, zurueckAnders: true,
-    setz: function (k, l) { var e = l[0] || {}; ['vor', 'nach', 'geb'].forEach(function (f) { if (txt(e[f])) k.p[f] = e[f]; }); if (e.lebt) (k.p.uvg = k.p.uvg || {}).lebt = e.lebt; }
+    setz: function (k, l) { var e = (l || [])[0] || {}; if (!(l || []).length && k.p.uvg) delete k.p.uvg.lebt; ['vor', 'nach', 'geb'].forEach(function (f) { if (txt(e[f])) k.p[f] = e[f]; }); if (e.lebt) (k.p.uvg = k.p.uvg || {}).lebt = e.lebt; }
   };
-  function liste(id, x) { return Object.assign({ art: 'liste', lies: function (k) { var l = ort('e', k)[id]; return Array.isArray(l) ? l : undefined; }, setz: function (k, l) { ort('e', k)[id] = l; } }, x); }
+  function liste(id, x) { return Object.assign({ art: 'liste', lies: function (k) { return ort('e', k)[id] || []; }, setz: function (k, l) { if (l && l.length) ort('e', k)[id] = l; else delete ort('e', k)[id]; }, // leer = noch offen; „keine“ nur über den eigenen Knopf
+    keine: { text: 'Nein, keine weiteren', ist: function (k) { var l = ort('e', k)[id]; return Array.isArray(l) && !l.length; }, setz: function (k, an) { if (an) ort('e', k)[id] = []; else delete ort('e', k)[id]; } } }, x); }
   function zeilen(felder, von, bis) { return function (k, z) { var l = []; for (var n = z.zahl(von, bis); n; n--) { var e = {}; Object.keys(felder).forEach(function (f) { var q = felder[f]; e[f] = q.zufall ? q.zufall(k, z) : q.wahl ? z.aus(q.wahl)[0] : z.aus(['Muster', 'Demir', 'Kowalski']); }); l.push(e); } return l; }; }
   var F1 = { vor: FELD.vor, nach: FELD.nach, geb: FELD.geb, frueher: FELD.frueher, bei: { art: 'wahl', text: 'Wo lebt das Kind?', wahl: BEI } };
   var F2 = { vor: FELD.vor, nach: FELD.nach, geb: Object.assign({ frei: true }, FELD.geb), frueher: FELD.frueher, dort: { art: 'wahl', text: 'Lebt das Kind beim anderen Elternteil?', wahl: [['ja', 'Ja'], ['nein', 'Nein'], ['weissnicht', 'Weiß ich nicht']] } };
-  fragen.gemeinsame = liste('gemeinsame', { text: function (k) { return setze('Hast du mit dem anderen Elternteil von {d} noch Kinder, die nicht in deinem Haushalt leben?', k); }, hilfe: 'Kinder in deinem Haushalt kennt SoLo schon.', neu: 'Kind hinzufügen', leer: 'Nein, keine weiteren', max: 10, felder: F1, zufall: zeilen(F1, 0, 2) });
-  fragen.weitere = liste('weitere', { text: function (k) { return setze('Hat der andere Elternteil von {d} noch Kinder mit jemand anderem?', k); }, hilfe: 'Nur, was du weißt. Trage den ganzen Namen ein.', neu: 'Kind hinzufügen', leer: 'Nein, keine weiteren', max: 10, felder: F2, zufall: zeilen(F2, 0, 2) });
+  fragen.gemeinsame = liste('gemeinsame', { text: function (k) { return setze('Hast du mit dem anderen Elternteil von {d} noch Kinder, die nicht in deinem Haushalt leben?', k); }, hilfe: 'Kinder in deinem Haushalt kennt SoLo schon.', neu: 'Kind hinzufügen', max: 10, felder: F1, zufall: zeilen(F1, 1, 2) });
+  fragen.weitere = liste('weitere', { text: function (k) { return setze('Hat der andere Elternteil von {d} noch Kinder mit jemand anderem?', k); }, hilfe: 'Nur, was du weißt. Trage den ganzen Namen ein.', neu: 'Kind hinzufügen', max: 10, felder: F2, zufall: zeilen(F2, 1, 2) });
   freiwillig.weitere = Object.assign({ seite: 'uvgGeschwister', bereich: 'elternteil', id: 'weitere' }, fragen.weitere, { frei: true });
   var F3 = { am: { art: 'datum', lage: 'vor', text: 'Wann?', zufall: function (k, z) { return tagPlus(k.tag, -z.zahl(1, 900)); } }, hoehe: { art: 'betrag', text: 'Wie viel?', zufall: function (k, z) { return z.zahl(10, 400) + ',00'; } } };
   fragen.zahlungen = { art: 'liste', text: function (k) { return setze('Wann und wie viel hat der andere Elternteil zuletzt für {k} gezahlt?', k); }, hilfe: 'Trage die letzten Zahlungen ein. Auf dem Kontoauszug findest du Tag und Betrag.', neu: 'Zahlung hinzufügen', max: 3, felder: F3, zufall: zeilen(F3, 1, 3), lies: function (k) { return ort('u', k).zahlungen; }, setz: function (k, l) { ort('u', k).zahlungen = l; } };
@@ -187,9 +188,19 @@ var FragenUnterhaltsvorschuss = (function () {
     });
     return aus;
   }
+  // Alle gespeicherten Antworten, die sich ändern können, mit Bereich und Kind, damit der Bildschirm genau diese Frage öffnen kann
+  function aendern(k) {
+    var U0 = M(), a = k.a, m = a.uvg || {}, aus = [], da = {}, dazu = function (x) { var s = JSON.stringify(x); if (!da[s]) { da[s] = 1; aus.push(x); } };
+    U0.kinder(a).forEach(function (y) {
+      var u = y.p.uvg || {}, id = u.elternteil; if (u.status !== 'beantragen' || u.eigen === 'nein') return; var c = { a: a, p: y.p, i: y.i, u: u, m: m, e: (m.eltern || {})[id] || {}, ich: a.personen[0] || {} };
+      U0.FRAGEN.forEach(function (q) { var v = c[q.o][q.id]; if (U0.FEST[q.o].indexOf(q.id) >= 0 || !fragen[q.id] || v == null || v === '' || (Array.isArray(v) && !v.length) || (q.wenn && !q.wenn(c))) return; dazu(q.o === 'u' ? { id: q.id, seite: q.gruppe, person: y.i } : q.o === 'm' ? { id: q.id, seite: q.gruppe, bereich: 'ich' } : { id: q.id, seite: q.gruppe, bereich: 'elternteil', elternteil: id }); });
+      if (u.gezahlt === 'ja') dazu({ id: 'zahlungen', seite: 'uvgZahlung', person: y.i }); ['gemeinsame', 'weitere'].forEach(function (x) { if (Array.isArray(c.e[x])) dazu({ id: x, seite: 'uvgGeschwister', bereich: 'elternteil', elternteil: id }); });
+    });
+    return aus;
+  }
   fragen.stand = {
     art: 'stand', text: 'Stimmen diese Angaben noch?', hilfe: 'Hat sich etwas geändert, ändere es zuerst.', ersteMalStill: true, zeigt: zeigt, lies: function (k) { return !!(k.a.uvg || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag); },
-    aendern: Object.keys(fragen).filter(function (id) { return !/^(status|eigen|elternteil|ehelich|frueherUV|fuvAmt|fuvBis|frueher|anrede|lage|vor|nach|geb|staat|gebort)$/.test(id); })
+    aendern: aendern
   };
 
   // ---------- Von Hand ----------
@@ -225,7 +236,7 @@ var FragenUnterhaltsvorschuss = (function () {
       uvgVater: { titel: 'Geburt und Vaterschaft', hilfe: 'Das Jugendamt braucht diese Angaben für den Unterhalt. Es bewertet dich nicht.' }, uvgTitel: { titel: 'Unterhalt: Was ist festgelegt?', hilfe: '' }, uvgZahlung: { titel: 'Unterhalt: Was wurde gezahlt?', hilfe: '' }, uvgBemuehen: { titel: 'Was du schon versucht hast', hilfe: '' }, uvgAndererGeld: { titel: 'Arbeit und Geld des anderen Elternteils', hilfe: 'Gib nur an, was du weißt.' }, uvgGeschwister: { titel: 'Geschwister', hilfe: '' }
     },
     fragen: fragen, freiwillig: freiwillig, hand: hand,
-    gruende: { widerspruch: 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
+    gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
     lauf: lauf
   };
 })();

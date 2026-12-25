@@ -9,7 +9,8 @@ const ERSATZ = {
   fragen: {
     vor: f('vor', 'text', 'Vorname?'), nach: f('nach', 'text', 'Familienname?'), geb: f('geb', 'datum', 'Geboren am?', { zufall: geb }), geburtsort: f('geburtsort', 'text', 'Geburtsort?'), staat: f('staat', 'text', 'Staat?', { zufall: (k, z) => z.aus(['deutsch', 'deutsch', 'Syrien', 'Polen']) }),
     str: f('str', 'text', 'Straße?'), nr: f('nr', 'text', 'Nummer?'), plz: f('plz', 'text', 'Postleitzahl?', { zufall: () => '91054' }), ort: f('ort', 'text', 'Ort?'), familienstand: f('familienstand', 'wahl', 'Familienstand?', { wahl: FAM }), getrenntSeit: f('getrenntSeit', 'datum', 'Seit wann?', { zufall: () => '01.02.2024' }),
-    wohnen: g('wohnen', 'wahl', 'Wie wohnt ihr?', { wahl: [['miete', 'Miete'], ['eigentum', 'Eigentum'], ['keine', 'keine Kosten']] }), personenWohnung: g('personenWohnung', 'zahl', 'Wie viele?', { zufall: (k, z) => String(k.a.personen.length + z.zahl(0, 2)) }), warmwasser: g('warmwasser', 'wahl', 'Warmwasser?', { wahl: [['zentral', 'zentral'], ['dezentral', 'dezentral']] })
+    wohnen: g('wohnen', 'wahl', 'Wie wohnt ihr?', { wahl: [['miete', 'Miete'], ['eigentum', 'Eigentum'], ['keine', 'keine Kosten']] }), personenWohnung: g('personenWohnung', 'zahl', 'Wie viele?', { zufall: (k, z) => String(k.a.personen.length + z.zahl(0, 2)) }), warmwasser: g('warmwasser', 'wahl', 'Warmwasser?', { wahl: [['zentral', 'zentral'], ['dezentral', 'dezentral']] }),
+    kasse: f('kasse', 'text', 'Krankenkasse?'), pauschal: g('pauschal', 'jn', 'Ein Betrag für alles?'), sonstigeKosten: g('sonstigeKosten', 'jn', 'Noch etwas?'), grundmiete: g('grundmiete', 'betrag', 'Miete?'), nebenkosten: g('nebenkosten', 'betrag', 'Nebenkosten?'), heizkosten: g('heizkosten', 'betrag', 'Heizung?'), pauschalmiete: g('pauschalmiete', 'betrag', 'Alles zusammen?'), sonstigerBetrag: g('sonstigerBetrag', 'betrag', 'Wie viel?')
   }, hand: {}, gruende: {}
 };
 function gemeinsam() {

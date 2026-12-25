@@ -134,6 +134,7 @@ node test/test-uvg-antrag.js
 node test/test-but-antrag.js
 node test/test-fragen-unterhaltsvorschuss.js
 node test/test-fragen-bildung.js
+node test/test-fragen-sozialhilfe.js
 node test/test-alt-webview.js
 node test/test-pflege-naechster.js
 node test/test-fri-wort-alt.js
