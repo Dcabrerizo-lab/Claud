@@ -48,9 +48,12 @@ var Arbeitsplatz = (function () {
     var l = [], h = haushaltAkte(a, heute), dazu = function (was, c, k) { l.push({ was: was, check: c, akte: k }); }; if (!a || !s) return l;
     if (h) {
       var e = s.adults === 2 ? 2 : 1, k = Math.max(0, s.kids | 0) + Math.max(0, s.young | 0); if (e !== h.erwachsene) dazu('Erwachsene', String(e), String(h.erwachsene)); if (k !== h.imCheck) dazu('Kinder', kinderText(k), kinderText(h.imCheck));
-      if (s.hhAndere === 'nein' && h.andere) dazu('Weitere Personen', 'niemand', String(h.andere));
+      if (!s.hhAndere && h.andere) dazu('Weitere Personen', 'niemand', String(h.andere));
     }
-    var m = mieteAkte(a, h), c = zahl(s.miete); if (s.wohnart !== 'eigentum' && m !== null && Math.abs(m - (c || 0)) >= 1) dazu('Miete im Monat mit allem', c === null ? 'keine Angabe' : euro(c), euro(m));
+    // Im Check heißt „Zur Miete“ leer (wohnart ''), „Niemand sonst“ auch (hhAndere ''); sonst eigentum bzw. wg/verwandte (src/schritte.js)
+    var eigen = s.wohnart === 'eigentum'; if ((a.wohnen === 'eigentum' && !eigen) || (a.wohnen === 'miete' && eigen)) dazu('Wohnen', eigen ? 'Eigentum' : 'zur Miete', eigen ? 'zur Miete' : 'Eigentum');
+    var m = mieteAkte(a, h), c = zahl(s.miete); if (!eigen && m !== null && Math.abs(m - (c || 0)) >= 1) dazu('Miete im Monat mit allem', c === null ? 'keine Angabe' : euro(c), euro(m));
+    if (a.wohnen === 'keine' && c > 0) dazu('Kosten für das Wohnen im Monat', euro(c), 'keine');
     var geld = Array.isArray(s.einkommen) ? s.einkommen : ['1', '1b', '2', '2b'].map(function (x) { return { p: +x.charAt(0), art: s['ek' + x + 'Art'], b: s['ek' + x + 'Brutto'], n: s['ek' + x + 'Netto'] }; }), // Felder im Check: ek1…, ek1b…, ek2…, ek2b…
       arbeitet = function (p) { return geld.some(function (x) { return x && (Number(x.p) === 2 ? 2 : 1) === p && (x.art === 'lohn' || x.art === 'selbst') && ((zahl(x.b) || 0) > 0 || (zahl(x.n) || 0) > 0); }); };
     (h ? a.personen : []).forEach(function (p, i) { var nr = !i ? 1 : p.rolle === 'partner' && s.adults === 2 ? 2 : 0; if (!nr || (p.arbeit !== 'ja' && p.arbeit !== 'nein')) return; var ist = arbeitet(nr), soll = p.arbeit === 'ja' || (p.jn || {}).selbstJetzt === 'ja'; if (ist !== soll) dazu('Arbeit' + (p.vor ? ' (' + p.vor + ')' : ''), ist ? 'arbeitet' : 'keine Arbeit', soll ? 'arbeitet' : 'keine Arbeit'); });
