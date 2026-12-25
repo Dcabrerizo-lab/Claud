@@ -4761,6 +4761,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-kiz-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kinderzuschlag-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-kindergeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Kindergeld KG 1 und Anlage Kind: richtiges Kind mit laufender Nummer; Kindschaftsverhältnis gefragt, nie aus der Akte geraten; anderer Elternteil außerhalb des Haushalts gefragt oder als unbekannt vermerkt; Partner nur bei Ehe oder Kindschaft in Punkt 2; offene Frage nie „nein“; gleiche Steuer-ID nirgends; mehr als fünf laufende Kinder gemeldet; nie Unterschrift",
@@ -6505,6 +6524,25 @@
     "github"
    ],
    "stufe": 1
+  },
+  {
+   "id": "af-buchstaben",
+   "bereich": "Bedienung",
+   "pruefung": "Namen mit Buchstaben, die amtliche PDFs nicht kennen (ı, ş, ł, č, kyrillisch): als Umrisse im Feld vollständig lesbar, sonst als „von Hand“ gemeldet, nie verstümmelt",
+   "herkunft": "Prüfer-Fund Unterhaltsvorschuss 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-schriftzug.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
