@@ -13,6 +13,14 @@
 
 Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, `personen-stand.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
 
+## Regeln, die leicht übersehen werden
+- **Umzug:** `umgezogen` (Wohngeld, Wohnberechtigungsschein, Kinderzuschlag) und `gleich:wohnung` (Sozialhilfe) sind dieselbe Frage. Eine Antwort gilt für alle Anträge mit derselben alten Anschrift, auch für nicht geöffnete (`umzug()` in `verzeichnis.js`). Die Miete der Akte bleibt sichtbar, der Stand der Sozialhilfe fällt weg: erst bestätigen, dann eintragen.
+- **Kind lebt nicht hier:** Der Rechenteil und jede Funktion der Tabelle sehen die Akte gleich (`tabelle()` in `verzeichnis.js`), außer bei `kinderAussen`. Sonst fragt „Stimmt das noch?“ endlos.
+- **Partnerin oder Partner dazu oder weg:** Der Familienstand wird bestätigt (`familienstandPruefen`).
+- **Entwurf:** Personen stehen darin mit ihrer Kennung (`@p3`), nie mit ihrer Nummer.
+- **Schluss, Blatt, Füllen:** erst, wenn alle Angaben in „Stimmt alles?“ gezeigt wurden. Dort steht alles, was in den Antrag kommt, auch aus anderen Anträgen.
+- **Einnahmen (`brutto`):** Wohngeld und Wohnberechtigungsschein haben eigene Fassungen, weil Vordrucke den Betrag vor oder nach Abzug der Kosten meinen.
+
 ## Schnittstelle
 `oeffnen(kasten, ctx, seite?)`, `zurueck()` (false auf der ersten Seite), `zuruecksetzen()`, `seite()`, `gehe(seite)` wie `src/antragsweg.js`. `ctx` steht im Kopf von `src/antragsfragen.js`.
 In der Akte zusätzlich: `gefragt` (welche Fragen beantwortet sind, ohne Antwort) und `fragenEntwurf` (noch nicht mit „Weiter“ übernommen).
