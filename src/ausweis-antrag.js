@@ -140,7 +140,7 @@ var AusweisAntrag = (function () {
     if (ae.length < zeilen(g.aerzte).length || kl.length < zeilen(g.kliniken).length || (g.hausarzt && g.hausarzt.keiner !== true && !voll(g.hausarzt)) || ae.some(function (y) { return !txt(y.fach) || !txt(y.besuch) || !jn(y.beimHausarzt); }) || kl.some(function (y) { return !txt(y.zeit) || !jn(y.beimHausarzt) || (L !== 'BY' && y.reha !== true && !txt(y.station)) || (y.reha === true && !(txt(y.traeger) && txt(y.vnr))); })) dazu('behandlungRest');
     var pf = g.pflege || {}, ps = stand(pf, PSTAND); if (ps === 'sozialamt') dazu('pflegeSozialamt'); else if (ps && ps !== 'kein') { if (!txt(pf.vnr || (p.pg || {}).vnr) || (ps === 'bewilligt' && !tagMonat(pf.ab)) || (ps === 'laeuft' && !K.datum(pf.untersuchung)) || !K.datum(pf.am) || L === 'HE') dazu('pflegeRest'); dazu('anschriftPflegekasse'); if (L === 'BE' && (ps === 'abgelehnt' || (ps === 'bewilligt' && pf.gutachten !== 'ja'))) dazu('pflegegutachten'); }
     if (F.rente && stand(g.rente, RSTAND) && g.rente.stand !== 'kein' && !(txt(g.rente.traeger) && txt(g.rente.vnr) && (K.datum(g.rente.am) || g.rente.stand !== 'laeuft') && (g.rente.stand !== 'bewilligt' || tagMonat(g.rente.ab)))) dazu('renteRest'); if (L === 'NI') { if (stand(g.rente, RSTAND) && g.rente.stand !== 'kein') dazu('begutachtungRente'); }
-    if (L !== 'DB') { var fe = FASSUNGEN.filter(function (y) { return y.art === 'SB-' + L; })[0].felder; var wa = nach('SB-' + L).ziel; l.forEach(function (e) { if (!fe[e.k] && !wa(e)) dazu('feld:' + e.k); }); }
+    if (L !== 'DB') { var alleF = FASSUNGEN.filter(function (y) { return y.art === 'SB-' + L; }), fa = alleF.filter(function (y) { return ergebnis && y.id === ergebnis.fassung; })[0] || alleF[0], wa = nach('SB-' + L).ziel; l.forEach(function (e) { if (!fa.felder[e.k] && (fa.wiederholt || []).indexOf(e.k) < 0 && !wa(e)) dazu('feld:' + e.k); }); }
     if (ergebnis) { (ergebnis.zuLang || []).forEach(function (k) { dazu('zuLang:' + k); }); (ergebnis.ohneFeld || []).forEach(function (k) { dazu('feld:' + k); }); }
     return aus;
   }
@@ -166,6 +166,7 @@ var AusweisAntrag = (function () {
 
   // ---------- Felder ----------
   function je(f, von, bis, m) { for (var i = von; i <= bis; i++) { var o = m(i); Object.keys(o).forEach(function (k) { f[k] = o[k]; }); } return f; }
+  function ohne(f, weg) { weg.forEach(function (k) { delete f[k]; }); return f; }
   function by() {
     var f = { nach: 'A1_Name_surname_nom', vor: 'A1_Vorname_first_name_prénom', geb: 'A1_Geburtsdatum', gebname: 'A1_Geburtsname_abweichend', g_w: 'A2_Geschlecht_weiblich', g_m: 'A2_Geschlecht_männlich', g_d: 'A2_Geschlecht_divers', g_k: 'A2_Geschlecht_kA', tel: 'A2_Telefon_tagsüber', strnr: 'A2_Straße_Hausnummer', plzort: 'A2_PLZ_Ort', staat: 'A3_Staatsangehörigkeit',
       v_art_bevollmaechtigt: 'A7_Art_Vertretung_1', v_art_betreuung: 'A7_Art_Vertretung_2', mk_G: 'B2_Beeinträchtigung_G', mk_aG1: 'B2_Beeinträchtigung_aG_1', mk_aG2: 'B2_Beeinträchtigung_aG_2', mk_B: 'B2_Beeinträchtigung_B', mk_H: 'B2_Beeinträchtigung_H', mk_Bl: 'B2_Beeinträchtigung_BI', mk_RF1: 'B2_Beeinträchtigung_RF_1', mk_Gl: 'B2_Beeinträchtigung_GI', mk_TBl: 'B2_Beeinträchtigung_TBI', mk_RF2: 'B2_Beeinträchtigung_RF_2',
@@ -206,11 +207,11 @@ var AusweisAntrag = (function () {
       .forEach(function (q, n) { var z = 'a' + (n + 1) + '_'; ['nach', 'vor', 'str', 'plzort', 'fach'].forEach(function (y, m) { f[z + y] = q[m]; }); q[5].forEach(function (y, m) { f[z + 'zu' + (m + 1)] = B + y; }); f[z + 'hj'] = B + q[6]; });
     return je(f, 1, 3, function (i) { var o = {}, z = 'k' + i + '_'; o[z + 'zeit'] = 'von  bisRow' + i; o[z + 'voll'] = 'Name und Anschr ft des KrankenhausesRow' + i; o[z + 'station'] = 'Abtei ung StationRow' + i; o[z + 'nr'] = 'Wegen der Be einträcht gung  fd Nr Pkt 2Row' + i; o[z + 'hj'] = 'Hausarzt-' + i; return o; });
   }
-  function he() {
+  function he(mehr) {
     var A1 = ' Antragsteller', V = ' Vertretung', f = { frj: ['Antrag bereits gestellt', 'ja, Antrag bereits gestellt'], frn: ['Antrag bereits gestellt', 'nein, kein Antrag gestellt'], behoerde: 'Versorgungsamt', az: 'Geschäftszeichen', nach: 'Nachname' + A1, vor: 'Vorname' + A1, geb: 'Geburtsdatum' + A1, gebname: 'Geburtsname' + A1, g_m: ['Geschlecht' + A1, 'm'], g_w: ['Geschlecht' + A1, 'w'], g_d: ['Geschlecht' + A1, 'd'],
       plz: 'PLZ' + A1, ort: 'Wohnort' + A1, staat: 'Staatsangehörigkeit' + A1, erwj: ['Erwerbstätig', 'ja'], erwn: ['Erwerbstätig', 'nein'], v_art_eltern: ['Angaben zur Vertretung', 'bei Minderjährigen'], v_art_bevollmaechtigt: ['Angaben zur Vertretung', 'Bevollmächtigte/r'], v_art_vormund: ['Angaben zur Vertretung', 'Vormund'], v_art_betreuung: ['Angaben zur Vertretung', 'Vormund'],
       v_nach: 'Nachname' + V, v_vor: 'Vorname' + V, v_strnr: 'Straße Hausnummer' + V, v_plz: 'PLZ' + V, v_ort: 'Wohnort' + V, v_tel: 'Telefon' + V, dbj: ['Diabetes mellitus', 'ja'], dbn: ['Diabetes mellitus', 'nein'], h_voll: 'Hausarzt/ärztin Name und Anschrift', pf_kein: 'Leistungen Pflegekasse - nein', pf_ja: 'Leistung Pflegekasse - ja', pf_kasse: 'Pflegekasse/versicherung, Anschrift', pf_vnr: 'Geschäftszeichen andere Stellen' };
-    MERK.forEach(function (m) { f['mk_' + m] = 'Merkzeichen - ' + m; }); je(f, 1, 5, function (i) { var o = {}; o['pf_grad' + i] = ['Pflegegrad', String(i)]; return o; });
+    Object.keys(mehr).forEach(function (k) { f[k] = mehr[k]; }); MERK.forEach(function (m) { f['mk_' + m] = 'Merkzeichen - ' + m; }); je(f, 1, 5, function (i) { var o = {}; o['pf_grad' + i] = ['Pflegegrad', String(i)]; return o; });
     je(f, 1, 8, function (i) { var o = {}, z = 's' + i + '_'; o[z + 'text'] = 'Gesundheitsstörung - ' + i; o[z + 'neu'] = 'Gesundheitsstörung ' + i + ' - neu'; o[z + 'schlimmer'] = 'Gesundheitsstörung ' + i + ' - verschlimmert'; return o; });
     return je(f, 1, 6, function (i) { var o = {}, z = 'a' + i + '_', k = 'k' + i + '_', F = 'Facharzt/ärztin '; o[z + 'voll'] = F + 'Name und Anschrift ' + i; o[z + 'fach'] = F + 'Fachrichtung ' + i; o[z + 'besuch'] = F + 'letzte Behandlung ' + i; o[z + 'nr'] = F + 'wg Nr ' + i; o[k + 'voll'] = 'Krankenhaus / Klinik ' + i; o[k + 'station'] = 'Station ' + i; o[k + 'zeit'] = 'Zeitraum ' + i; o[k + 'nr'] = 'Klinik wg Nr ' + i; return o; });
   }
@@ -222,17 +223,24 @@ var AusweisAntrag = (function () {
     return je(f, 1, 5, function (i) { var o = {}; o['s' + i + '_text'] = i + '. Gesundheitsstörung'; o['s' + i + '_bei'] = i + '. Anschrift Fachärztin/Arzt, Krankenhaus, Reha oder Kurklinik'; return o; });
   }
   // nicht: Schlüssel, nach denen dieser Vordruck nicht fragt (oder die er in anderer Form hat). Alles Übrige ohne Feld meldet vonHand() als „feld:…“
+  // wiederholt: Schlüssel ohne eigenes Feld, deren Angabe trotzdem dasteht (nicht als „von Hand“ melden)
+  var NICHT_BY = /^(erst|aend|behoerde|fr[jn]|str|nr|plz|ort|erw[jn]|abhaengig|sorge_.*|awj|[ev]_(nachvor|str|nr|plz|ort)|s\d_(neu|schlimmer)|h_(nach|vor|name|adr|str|plzort|besuch)|[ak]\d_(voll|nach|vor|str|plzort|station|zu\d|amb|sta|traeger|vnr)|pf_(ja|antrag|am|grad\d|gutachten)|rt_(antrag|am))$/;
+  var NICHT_HE = /^(erst|aend|str|nr|plzort|anschrift|name|abhaengig|sorge_.*|aw[jn]|v_(nachvor|str|nr|plzort)|s\d_ursache|h_(nach|vor|name|adr|str|plzort|besuch)|[ak]\d_(nach|vor|name|adr|str|plzort|zu\d|hj|hn|amb|sta|art|traeger|vnr)|pf_(antrag|laeuft|abgelehnt|bewilligt|am|grad|ab|untersuchung|gutachten)|rt_.*)$/;
   var FASSUNGEN = [
-    { id: 'SB-BY-2026-06', art: 'SB-BY', name: 'Antrag auf Feststellung einer Behinderung (ZBFS Nr. 1700)', stand: 'Juni 2026', pruef: [[187, '3c2f373643edd']], felder: by(), nicht: /^(erst|aend|behoerde|fr[jn]|str|nr|plz|ort|erw[jn]|abhaengig|sorge_.*|awj|[ev]_(nachvor|str|nr|plz|ort)|s\d_(neu|schlimmer)|h_(nach|vor|name|adr|str|plzort|besuch)|[ak]\d_(voll|nach|vor|str|plzort|station|zu\d|amb|sta|traeger|vnr)|pf_(ja|antrag|am|grad\d|gutachten)|rt_(antrag|am))$/ },
+    { id: 'SB-BY-2026-06', art: 'SB-BY', name: 'Antrag auf Feststellung einer Behinderung (ZBFS Nr. 1700)', stand: 'Juni 2026', pruef: [[187, '3c2f373643edd']], felder: by(), nicht: NICHT_BY },
+    // Barrierefreie Fassung, dieselben Fragen. Seite 5 hat keine eigenen Felder für Name und Anschrift, sondern wiederholt die von Seite 1 (Name, Vorname, Straße, Ort)
+    { id: 'SB-BY-2026-06-BF', art: 'SB-BY', name: 'Antrag auf Feststellung einer Behinderung (ZBFS Nr. 1700)', stand: 'Juni 2026, barrierefreie Datei', pruef: [[189, '1e9db392ee7a12']], felder: ohne(by(), ['name', 'anschrift']), nicht: NICHT_BY, wiederholt: ['name', 'anschrift'], mehrfach: { A1_Name_surname_nom: 2, 'A1_Vorname_first_name_prénom': 2, 'A2_Straße_Hausnummer': 2, A2_PLZ_Ort: 2 } },
     { id: 'SB-BE-2026-02', art: 'SB-BE', name: 'Antrag auf Feststellung einer Behinderung (LAGeSo Berlin)', stand: 'Februar 2026', pruef: [[173, '378217c414db0']], felder: be(), nicht: /^(fr[jn]|str|nr|plz|ort|strnr|plzort|name|erw[jn]|aw[jn]|s\d_ursache|h_(nach|vor|name|adr|str|plzort)|p\d[akr]_(nach|vor|name|adr|str|plzort|nr|zu\d|hn|art)|p\d[akr]_station|p\da_zeit|p\d[kr]_(hj|besuch|fach)|p\dr_(amb|sta)|pf_(kein|ja|antrag|abgelehnt|bewilligt|untersuchung|grad\d)|rt_.*)$/ },
     { id: 'SB-BB-2024-09', art: 'SB-BB', name: 'Antrag nach § 152 SGB IX (LASV Brandenburg)', stand: 'September 2024', pruef: [[174, '6449f1f8ccc6d']], felder: bb(), nicht: /^(frn|strnr|plzort|anschrift|name|abhaengig|sorge_.*|awn|db[jn]|v_(nachvor|strnr|plzort)|s\d_(neu|schlimmer|ursache)|h_(voll|name|adr|besuch)|a\d_(voll|name|adr|besuch|nr|hn)|[kr]\d_(nach|vor|name|adr|str|plzort|zu\d|hn|amb|sta|art)|r1_station|pf_(ja|grad\d|gutachten|untersuchung)|rt_(antrag|am|untersuchung))$/ },
-    { id: 'SB-HE-2025-04', art: 'SB-HE', name: 'Erstfeststellungs-/Änderungsantrag (Hessische Ämter für Versorgung und Soziales)', stand: 'April 2025', pruef: [[189, '178eadb74cc420']], felder: he(), nicht: /^(erst|aend|str|nr|plzort|anschrift|name|abhaengig|sorge_.*|aw[jn]|v_(nachvor|str|nr|plzort)|s\d_ursache|h_(nach|vor|name|adr|str|plzort|besuch)|[ak]\d_(nach|vor|name|adr|str|plzort|zu\d|hj|hn|amb|sta|art|traeger|vnr)|pf_(antrag|laeuft|abgelehnt|bewilligt|am|grad|ab|untersuchung|gutachten)|rt_.*)$/ },
+    // Die erste Fassung einer Art ist die, auf die die Adresse in src/antragsweg-app.js zeigt. Bis April 2025 hießen Straße und Telefon im PDF gleich → dort beides von Hand
+    { id: 'SB-HE-2026-03', art: 'SB-HE', name: 'Erstfeststellungs-/Änderungsantrag (Hessische Ämter für Versorgung und Soziales)', stand: 'März 2026', pruef: [[189, '1839661599d6ea']], felder: he({ strnr: 'Straße Hausnummer Antragsteller', tel: 'Telefonnummer Antragsteller' }), nicht: NICHT_HE },
+    { id: 'SB-HE-2025-04', art: 'SB-HE', name: 'Erstfeststellungs-/Änderungsantrag (Hessische Ämter für Versorgung und Soziales)', stand: 'April 2025', pruef: [[189, '178eadb74cc420']], felder: he({}), nicht: NICHT_HE },
     { id: 'SB-NI-2026-01', art: 'SB-NI', name: 'Antrag nach dem SGB IX (Niedersächsisches Landesamt für Soziales, Jugend und Familie)', stand: 'Januar 2026', pruef: [[84, '157d99d89eb447']], felder: ni(), nicht: /^(fr[jn]|str|nr|plz|ort|anschrift|abhaengig|aw[jn]|db[jn]|v_(nach|vor|str|nr|plz|ort|tel)|h_(nach|vor|name|adr|str|plzort|besuch)|pf_(kein|ja|laeuft|abgelehnt|bewilligt|ab|untersuchung|gutachten|grad\d)|rt_(kein|laeuft|abgelehnt|bewilligt|ab|untersuchung))$/ }
   ];
 
   // ---------- Füllen: WohngeldAntrag.fuellen, dazu was nur diese Dateien brauchen ----------
   // ziel(e) → [Feldname, Wert]: Auswahllisten (Niedersachsen) und ein Feld, das mehrmals vorkommt und überall dasselbe meint. leeren: amtliche Vorbelegung, die die Person selbst entscheiden muss.
-  // Nicht dabei: Felder gleichen Namens mit verschiedener Bedeutung (Hessen Straße/Telefon, Brandenburg Aktenzeichen, Niedersachsen „beantragt am“ bei Rente)
+  // Nicht dabei: Felder gleichen Namens mit verschiedener Bedeutung (Hessen Straße/Telefon bis April 2025, Brandenburg Aktenzeichen, Niedersachsen „beantragt am“ bei Rente)
   var URSACHE_NI = { '01': '3 angeborenes Leiden', '02': '1 Arbeitsunfall oder Berufskrankheit', '04': '5 Verkehrsunfall (nicht Arbeitsunfall)', '05': '6 häuslicher Unfall', '06': '7 sonstige oder mehrere Ursachen', '09': '2 Krankheit', '10': '7 sonstige oder mehrere Ursachen' }; // 07 meint in Bayern auch Gewalttaten: von Hand
   // FALLE: „Geschlecht“ und „Erwerbstätigkeit“ zeigen nach dem Füllen den neuen Text, der gespeicherte Wert bleibt aber „bitte auswählen“ (Aufbau der Datei) → von Hand
   var WAHL_NI = { v_art_eltern: ['Ihre Vertretung', 'gesetzliche Vertreter/in'], v_art_vormund: ['Ihre Vertretung', 'gesetzliche Vertreter/in'], v_art_bevollmaechtigt: ['Ihre Vertretung', 'Bevollmächtigte/r'], v_art_betreuung: ['Ihre Vertretung', 'Betreuer/in (gerichtlich bestellt)'] };
@@ -259,7 +267,7 @@ var AusweisAntrag = (function () {
   function fuellen(P, bytes, liste, zeichner) { // zeichner: src/schriftzug.js, für Buchstaben, die die Schrift des Vordrucks nicht kennt
     var extra = nach(liste.art), teil = function (l) { l.art = liste.art; return l; }, erste = liste.filter(function (e) { return !extra.ziel(e); }), los = function (weg) {
       var name = weg === true, raus = function (e) { return name || weg.indexOf(gruppe(e.k)) >= 0; }, zu = liste.filter(raus).map(function (e) { return e.k; });
-      return W().fuellen(P, bytes, teil(erste.filter(function (e) { return !raus(e); })), FASSUNGEN, zeichner).then(function (r) { r.zuLang = r.zuLang.concat(zu); if (name) r.nameZuLang = true; return zusatz(P, r, liste.filter(function (e) { return !raus(e) && extra.ziel(e); }).map(extra.ziel), extra.leeren); });
+      return W().fuellen(P, bytes, teil(erste.filter(function (e) { return !raus(e); })), FASSUNGEN, zeichner).then(function (r) { var fa = FASSUNGEN.filter(function (y) { return y.id === r.fassung; })[0]; r.ohneFeld = r.ohneFeld.filter(function (k) { return (fa.wiederholt || []).indexOf(k) < 0; }); r.zuLang = r.zuLang.concat(zu); if (name) r.nameZuLang = true; return zusatz(P, r, liste.filter(function (e) { return !raus(e) && extra.ziel(e); }).map(extra.ziel), extra.leeren); });
     };
     return W().fuellen(P, bytes, teil(erste), FASSUNGEN, zeichner).then(function (r) {
       if (r.zuLang.some(function (k) { return k === 'nach' || k === 'vor'; })) return los(true);
@@ -267,6 +275,6 @@ var AusweisAntrag = (function () {
       return los(raus);
     });
   }
-  return { FASSUNGEN: FASSUNGEN, LAND: LAND, MERK: MERK, LAGE: LAGE, URSACHE: URSACHE, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, kennungen: kennungen, fuellen: fuellen };
+  return { FASSUNGEN: FASSUNGEN, LAND: LAND, MERK: MERK, LAGE: LAGE, URSACHE: URSACHE, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, kennungen: kennungen, fuellen: fuellen, sonderziel: function (art, e) { return nach(art).ziel(e); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AusweisAntrag;

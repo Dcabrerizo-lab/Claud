@@ -340,6 +340,31 @@ Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gi
 **Höflich:** nacheinander, 2 s Pause je Rechner, Kennung „SoLo-Vordruck-Waechter“, ein zweiter Versuch nach einer Minute. Sperren werden nicht umgangen. PDFs bleiben im Arbeitsspeicher.
 **Grenzen:** Der Wächter kennt nur Vordrucke, die SoLo schon ausfüllt. Neue Landesvordrucke für Länder ohne Eintrag, das Online-Formular zum Rundfunkbeitrag und reine Auswahllisten im Feldvergleich sieht er nicht.
 
+## Ausfüll-Nachweis
+
+Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angegebenen Formulare auch ausgefüllt werden?“). Füllt jede Woche und nach jeder Änderung an den Rechenteilen **jeden** Vordruck am amtlichen Original mit erfundenen Haushalten aus, öffnet die Datei neu und liest alles zurück.
+
+| Was | Wo |
+|---|---|
+| Werkzeug | `tools/ausfuell-nachweis.js` (`--nur ID`, `--teil 1/4`, `--bericht`, `--lager <Ordner außerhalb>`, `--dateien`, `--offen`, `--vorschlag`, `--stand-neu`) |
+| Liste der Vordrucke | aus dem Code, dieselbe wie beim Vordruck-Wächter; dazu ältere Fassungen (`weitere` in `tools/vordruck-seiten.json`) |
+| Haushalte | `tools/ausfuell-haushalte.js`: „einfach“ (eine Person, ein Kind) und „voll“ (Paar, drei Kinder, Großmutter, Lohn, Miete) und „groß“ (dazu zwei Kinder und ein Erwachsener); die Fragen von SoLo werden dafür wirklich beantwortet. Jobcenter: `test/haushalt-jobcenter.js` |
+| Was mit jedem Feld ist | `tools/ausfuell-felder.json`: Muster → Punkt aus „selbst eintragen“ oder Grund |
+| Vergleichsstand | `tools/ausfuell-stand.json`: Prüfwert der Zuordnung, ungeklärte, nie gefüllte Felder und übliche Einträge je Fassung |
+| Workflow | `vordruck-waechter.yml`, Job `ausfuellen`; Bericht als Tabelle in der Zusammenfassung und als Artefakt `ausfuell-nachweis` |
+| Meldung | ein offenes Issue mit Label `pruefung-ausfuellen` |
+| Offline-Test | `test/test-ausfuell-nachweis.js` mit eingebauten Fehlern (Feld vertauscht, Eintrag weggelassen, gekürzt, Unterschrift ausgefüllt …) |
+
+| Rot, wenn | Was tun |
+|---|---|
+| ein geplanter Eintrag fehlt, im falschen Feld steht, gekürzt oder im Ausdruck nicht zu lesen ist; etwas Ungeplantes oder die Unterschrift ausgefüllt ist | Rechenteil berichtigen |
+| etwas nicht passte und nicht in „selbst eintragen“ steht | `vonHand()` oder Text ergänzen |
+| Zuordnung der Felder geändert | am Original ansehen (gefüllte Seite als Bild), dann Stand erneuern |
+| neue ungeklärte Felder, oder ein sonst üblicher Eintrag (mindestens jeder fünfte Haushalt) kommt gar nicht mehr vor. Seltene Felder sind nur ein Hinweis | Feld zuordnen, Regel ergänzen oder den weggefallenen Eintrag zurückholen |
+
+**Stand erneuern:** Abweichungen ansehen, dann `ausfuell-stand.json` aus dem Artefakt nach `tools/` kopieren (oder örtlich `--nur ID --stand-neu`). **Nicht geprüft** (403, Zeitlimit, Datei holt die Person selbst) steht immer in der Tabelle, nie als grün; solche Dateien im Browser laden und mit `--dateien <Ordner>` prüfen.
+**Grenzen:** Ob ein Feld dasselbe fragt wie SoLo, sieht das Werkzeug nur bei Namen, Geburtsdatum, Anschrift, Telefon, IBAN und Ja/Nein an der Beschriftung. Alles andere sichert der Prüfwert der Zuordnung: Sie wurde einmal am Bild geprüft und darf sich nicht unbemerkt ändern. Umrisse für fremde Buchstaben sind kein lesbarer Text (`test/test-schriftzug.js`).
+
 ## Gesetzes-Wächter
 
 Stand 03.12.2026. Erkennt jede Woche, ob sich der Wortlaut einer Vorschrift geändert hat, auf die SoLo sich stützt.
