@@ -384,9 +384,9 @@ var AntragswegApp = (function () {
     var name = vordruckName;
     holSeite = true; lauf++; box.textContent = ''; box.className = 'aw';
     var h = el('h2', '', 'Formulare vom Amt holen'); h.tabIndex = -1; box.appendChild(h);
-    box.appendChild(el('p', '', 'SoLo füllt die Original-Formulare ' + antrag.stelle + ' aus. Lade sie einmal herunter und wähle sie dann hier aus.'));
-    var k1 = el('div', 'aw-karte'); k1.appendChild(el('h3', '', '1. Herunterladen')); var ul = el('ul', 'aw-holen'); k1.appendChild(ul); box.appendChild(k1);
-    var k2 = el('div', 'aw-karte'); k2.appendChild(el('h3', '', '2. Auswählen')); k2.appendChild(el('p', 'aw-klein', 'Du kannst alle auf einmal auswählen. Meist liegen sie im Ordner „Downloads“.'));
+    box.appendChild(el('p', '', 'SoLo füllt die Original-Formulare ' + antrag.stelle + ' aus. Danach geht es von selbst weiter.'));
+    var k1 = el('div', 'aw-karte'); k1.appendChild(el('h3', '', '1. Leere Formulare herunterladen')); var ul = el('ul', 'aw-holen'); k1.appendChild(ul); box.appendChild(k1);
+    var k2 = el('div', 'aw-karte'); k2.className += ' aw-ablage'; k2.appendChild(el('h3', '', '2. Hier auswählen')); k2.appendChild(el('p', 'aw-klein', 'Alle auf einmal, die Reihenfolge ist egal. SoLo erkennt jedes Formular. Meist liegen sie im Ordner „Downloads“.' + (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches ? ' Du kannst sie auch hierher ziehen.' : '')));
     var pin = ctx.sperrMinuten(); if (pin) k1.appendChild(el('p', 'aw-klein aw-pin', 'Deine PIN-Sperre: Bist du länger als ' + pin + ' Minuten woanders, sperrt sich SoLo. Deine Angaben bleiben gespeichert, die ausgewählten Dateien wählst du danach noch einmal.'));
     var inp = el('input', 'vh'); inp.type = 'file'; inp.id = 'awDateien'; inp.multiple = true; inp.accept = 'application/pdf,.pdf'; inp.tabIndex = -1; inp.setAttribute('aria-hidden', 'true');
     k2.appendChild(inp); k2.appendChild(knopf('aw-chip aw-dateien', 'Dateien auswählen', function () { inp.value = ''; inp.click(); })); box.appendChild(k2);
@@ -405,7 +405,13 @@ var AntragswegApp = (function () {
     };
     liste();
     inp.addEventListener('change', function () {
-      var fl = [].slice.call(inp.files || []); if (!fl.length) return;
+      lesen([].slice.call(inp.files || []));
+    });
+    // Dateien hineinziehen (PC): dieselbe Prüfung. Daneben abgelegt soll der Browser die Datei nicht statt SoLo öffnen
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (y) { k2.addEventListener(y, function (e) { e.preventDefault(); e.stopPropagation(); k2.classList.toggle('drueber', y === 'dragenter' || y === 'dragover'); if (y === 'drop' && nummer === oeffnung && holSeite) lesen([].slice.call((e.dataTransfer || {}).files || [])); }); });
+    ['dragover', 'drop'].forEach(function (y) { [k1, u].forEach(function (z) { z.addEventListener(y, function (e) { e.preventDefault(); }); }); });
+    function lesen(fl) {
+      if (!fl.length) return;
       var n = ++lauf, ok = function () { return n === lauf && holSeite && gilt(); }, nicht = [], unnoetig = []; m.textContent = 'Die Dateien werden geprüft …'; liestGerade = true;
       antrag.werkzeug().then(function (L) {
         return fl.reduce(function (vor, f) { return vor.then(function () {
@@ -422,10 +428,11 @@ var AntragswegApp = (function () {
       }).then(function () {
         if (!ok()) return; liestGerade = false; var f = liste();
         m.textContent = (f ? (f === 1 ? 'Ein Formular fehlt noch.' : f + ' Formulare fehlen noch.') : 'Alle Formulare sind da.') + (nicht.length ? ' ' + nicht.join(' ') : '') + (unnoetig.length ? ' Für deinen Haushalt nicht nötig: ' + unnoetig.join(', ') + '.' : '');
+        if (!f && !nicht.length) { los.click(); return; } // alles da: ohne weiteren Knopf ausfüllen
         if (!f) los.focus({ preventScroll: true });
         try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { /* alte WebView */ }
       }, function () { if (!ok()) return; liestGerade = false; m.textContent = 'Das hat nicht geklappt. Prüfe deine Internetverbindung und versuch es noch einmal.'; });
-    });
+    }
     h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }
     return null;
   }
