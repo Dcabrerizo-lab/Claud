@@ -121,7 +121,7 @@ var Mehrarbeit = (function () {
   // ---------- „Was wäre, wenn …?“ (übernommen von David 25.12.2026) ----------
   // Verallgemeinert rechne(): zwei ganz normale Checks, vorher und nachher. aenderung (auch mehreres zugleich):
   //   lohn: ± € brutto im Monat (erste Person mit Lohn; ohne Lohn: neue Arbeit der ersten Person), miete: neue Warmmiete, unterhalt: neuer Unterhalt für die Kinder zusammen,
-  //   person: 'partnerEin' (dazu partner: { art, brutto, netto, wer: 'neu' | 'ehe' | 'eltern' }) | 'partnerAus' | 'kindEin' | 'kindAus' (dazu alter in Jahren), ausbildung: true = alle Kinder ab 18 sind in Schule, Ausbildung oder Studium
+  //   person: 'partnerEin' (dazu partner: { art, brutto, netto, wer: 'neu' | 'ehe' | 'eltern' }) | 'partnerAus' | 'kindEin' | 'kindAus' (dazu alter in Jahren), ausbildung: true = das Kind ab 18, das einzieht, ist in Schule, Ausbildung oder Studium
   // Rechnet beide Seiten ohne die Haken „bekomme ich schon“ (sonst zeigt die Karte keinen Betrag). Ergebnis null: Änderung passt nicht (z. B. Partner zieht aus, aber niemand da).
   //   { angaben, netto, leist, kinder: je { vorher, nachher }, bleibt (Unterschied beim Geld im Monat insgesamt), bleibtNachMiete, wechsel, wege, unsicher, wahl, je: [{ id, vorher, nachher, diff, geaendert }], hinweise }
   //   leist: Summe der Leistungen zum Leben (summeWW): { bekannt, lo, hi, wert, ok, ids, wahl, enthalten, offen, ohneBetrag }. unsicher: Eine beteiligte Leistung hat keinen festen Betrag, passt nicht sicher zu einer anderen
@@ -131,7 +131,9 @@ var Mehrarbeit = (function () {
   //   bleibtVon/bleibtBis, bleibtNachMieteVon/bleibtNachMieteBis: „voraussichtlich zwischen … und …“ (Miete beim Amt nach Orientierung, keine Zusage), auch bei unsicher; null nur, wenn eine beteiligte Karte keine Ober- oder Untergrenze hat (ohne Betrag, „mindestens“, Angabe fehlt).
   //     „bis zu“ und nur mögliche Karten zählen von 0 bis zum Betrag. Die Spanne gilt für den üblichen Weg und ohne das, was die Hinweise ausnehmen (z. B. Elterngeld).
   //   ww.mieteAngemessen (Miete steigt) und ww.mieteGrenze (ohne Umzug): Das Amt (Grundsicherungsgeld, Grundsicherung, Hilfe zum Lebensunterhalt) erkennt die Miete vielleicht nicht ganz an → immer unsicher
-  //   ww.kindAb18: Kindergeld ab 18 nur unter Bedingungen (§ 32 Abs. 4 EStG, https://www.gesetze-im-internet.de/estg/__32.html); ohne Angabe zählen Kindergeld und Kinderzuschlag nur als möglich
+  //   ww.kindAb18: Kindergeld ab 18 nur unter Bedingungen (§ 32 Abs. 4 EStG, https://www.gesetze-im-internet.de/estg/__32.html). Kinder ab 18, die schon im Haushalt stehen, sind im Check „in Ausbildung oder Studium“ eingetragen
+  //     und zählen; nur mit angaben.ausbildungNein (Frage „Ist jemand in Ausbildung oder Studium?“ ausdrücklich „Nein“) zählen Kindergeld und Kinderzuschlag nur als möglich, ebenso beim Einzug ohne ausbildung: true
+  //   ww.kindAuszug18: Zieht ein Kind ab 18 aus, bekommt das Kindergeld, wer ihm den höchsten Unterhalt zahlt (§ 64 Abs. 3 EStG, https://www.gesetze-im-internet.de/estg/__64.html): nie sicher, 0 bis volles Kindergeld weniger
   //   vorher/nachher: { stand: ja | vielleicht | nein | na | andererWeg | fehlt, lo, hi }; andererWeg = nur statt des üblichen Wegs. diff: Unterschied der Mitte oder null (kein Betrag oder nur statt des üblichen Wegs)
   // jungOffen: Zahl der Kinder ab 18 ohne Angabe zu Schule oder Ausbildung, ihr Kindergeld ist nur möglich (lo < hi)
   function zustand(out, R, jungOffen) {
@@ -268,29 +270,34 @@ var Mehrarbeit = (function () {
     if (!leer(a.lohn) && zahl(a.lohn)) { neu = mitLohn(neu, zahl(a.lohn), R); if (!neu) return null; }
     if (!leer(a.miete)) { if (zahl(a.miete) < 0) return null; neu = Object.assign({}, neu, { miete: zahl(a.miete) }); if (zahl(neu.heizkosten) >= zahl(a.miete)) neu.heizkosten = ''; }
     if (!leer(a.unterhalt)) { if (zahl(a.unterhalt) < 0) return null; neu = Object.assign({}, neu, { unterhalt: zahl(a.unterhalt) }); }
-    var o0 = R.evaluate(alt), o1 = R.evaluate(neu), ab18 = /^kind/.test(a.person || '') && Number(a.alter) >= 18, j0 = a.ausbildung === true ? 0 : Math.max(0, o0.h.young - (/^kind/.test(alt.ausbildung || '') && !o0.h.kids14 ? 1 : 0)),
-      j1 = a.ausbildung === true ? 0 : a.person === 'kindEin' && ab18 ? j0 + 1 : Math.min(j0, o1.h.young), z0 = zustand(o0, R, j0), z1 = zustand(o1, R, j1), mb = mieteBeimAmt(o0, z0, o1, z1, R), l0 = summeWW(o0, z0), l1 = summeWW(o1, z1);
+    var o0 = R.evaluate(alt), o1 = R.evaluate(neu), ab18 = /^kind/.test(a.person || '') && Number(a.alter) >= 18, auszug = ab18 && a.person === 'kindAus', j0 = alt.ausbildungNein === true ? o0.h.young : 0,
+      j1 = Math.min(j0, o1.h.young) + (ab18 && !auszug && a.ausbildung !== true ? 1 : 0), z0 = zustand(o0, R, j0), z1 = zustand(o1, R, j1), mb = mieteBeimAmt(o0, z0, o1, z1, R), l0 = summeWW(o0, z0), l1 = summeWW(o1, z1);
     if (baby) { if ((o1.h.pers || []).some(function (x) { return x[0] === 'lohn' && x[1] > 0; })) hin.push('ww.baby'); else hin.push('ww.babyOhneLohn'); }
     if (mb.offen) { if (mb.steigt) hin.push('ww.mieteAngemessen'); else hin.push('ww.mieteGrenze'); }
-    if (j0 || j1) hin.push('ww.kindAb18');
+    if (auszug) hin.push('ww.kindAuszug18'); else if (j0 || j1) hin.push('ww.kindAb18');
     // Neuer oder höherer Unterhaltsvorschuss: Geld gibt es erst nach Antrag und Bewilligung
     var uvgNeu = o1.h.uvgEst + o1.h.uvgOffen > o0.h.uvgEst + o0.h.uvgOffen + 0.005; if (uvgNeu) hin.push('ww.uvgAntrag');
     // Geld der Kinder neben den Karten: sicheres Kindergeld, Unterhalt, Waisenrente, sicherer Unterhaltsvorschuss, eigener Verdienst
     var kinder = function (o, z) { return r2((z.kindergeld.lo || 0) + (o.h.kindZahl || 0) + (o.h.kindEink || 0)); }, k0 = kinder(o0, z0), k1 = kinder(o1, z1);
     // Offenes Kindergeld (nur möglich): vorher und nachher gleich viel fällt weg, außer das Amt zahlt nur auf einer Seite (dort rechnet es das Kindergeld an)
     var kgOffen = function (z) { return (z.kindergeld.hi || 0) - (z.kindergeld.lo || 0); }, kg0 = kgOffen(z0), kg1 = kgOffen(z1), gemeinsam = mb.beide ? Math.min(kg0, kg1) : 0, kgAnders = kg0 - gemeinsam > 0.005 || kg1 - gemeinsam > 0.005;
+    // Kind ab 18 zieht aus: Das Kindergeld kann bleiben. War es vorher schon offen, bleibt es höchstens gleich
+    var kgBleibt = 0; if (auszug && /^(ja|vielleicht)$/.test(z0.kindergeld.stand)) {
+      var kgEins = R.kindergeldFuer(o1.h.heute), kn = z1.kindergeld; kgBleibt = j0 > j1 || z0.kindergeld.stand === 'vielleicht' ? 0 : kgEins;
+      z1.kindergeld = { stand: kn.lo > 0 ? kn.stand : 'vielleicht', lo: kn.lo || 0, hi: (kn.hi || 0) + kgEins };
+    }
     var uvgAnders = Math.abs(o0.h.uvgOffen - o1.h.uvgOffen) > 0.005, uvgMehr = Math.max(0, o1.h.uvgEst - o0.h.uvgEst);
     var mi = function (z) { return z.stand === 'nein' ? 0 : z.lo != null && z.hi != null ? (z.lo + z.hi) / 2 : null; };
     var je = o1.results.map(function (r) {
-      var v = z0[r.id], n = z1[r.id], m0 = mi(v), m1 = mi(n), diff = v.stand === 'andererWeg' || n.stand === 'andererWeg' || m0 == null || m1 == null || (v.stand === 'nein' && n.stand === 'nein') || (v.lo == null && n.lo == null) || (r.id === 'kindergeld' && (kg0 || kg1)) ? null : r2(m1 - m0);
+      var v = z0[r.id], n = z1[r.id], m0 = mi(v), m1 = mi(n), diff = v.stand === 'andererWeg' || n.stand === 'andererWeg' || m0 == null || m1 == null || (v.stand === 'nein' && n.stand === 'nein') || (v.lo == null && n.lo == null) || (r.id === 'kindergeld' && (kg0 || kg1 || auszug)) ? null : r2(m1 - m0);
       return { id: r.id, vorher: v, nachher: n, diff: diff, geaendert: v.stand !== n.stand || !!diff || v.lo !== n.lo || v.hi !== n.hi };
     });
-    var nurMoeglich = function (z) { return function (id) { return z[id].stand !== 'ja'; }; }, ohneSumme = !l0.ok || !l1.ok || uvgNeu || uvgAnders || kgAnders || !!j0 || !!j1 || mb.offen, moegl = l0.ids.some(nurMoeglich(z0)) || l1.ids.some(nurMoeglich(z1));
+    var nurMoeglich = function (z) { return function (id) { return z[id].stand !== 'ja'; }; }, ohneSumme = !l0.ok || !l1.ok || uvgNeu || uvgAnders || kgAnders || !!j0 || !!j1 || auszug || mb.offen, moegl = l0.ids.some(nurMoeglich(z0)) || l1.ids.some(nurMoeglich(z1));
     var mittel = ohneSumme ? null : r2(o1.h.netto - o0.h.netto + l1.wert - l0.wert + k1 - k0), unsicher = ohneSumme || moegl, bleibt = unsicher ? null : mittel;
     var fest = o1.h.netto - o0.h.netto + k1 - k0, dm = o1.h.miete - o0.h.miete, gleich = JSON.stringify(neu) === JSON.stringify(alt);
     var spanne = function (fall) {
       var s0 = spanneWW(o0, z0, l0, mb.vorher, kg0 > 0, fall), s1 = spanneWW(o1, z1, l1, mb.nachher, kg1 > 0, fall); if (!s0 || !s1) return null;
-      var von = r2(fest + s1.lo - s0.hi - uvgMehr - (kg0 - gemeinsam) - (uvgAnders ? o0.h.uvgOffen : 0)), bis = r2(fest + s1.hi - s0.lo + (kg1 - gemeinsam) + (uvgAnders ? o1.h.uvgOffen : 0));
+      var von = r2(fest + s1.lo - s0.hi - uvgMehr - (kg0 - gemeinsam) - (uvgAnders ? o0.h.uvgOffen : 0)), bis = r2(fest + s1.hi - s0.lo + (kg1 - gemeinsam) + kgBleibt + (uvgAnders ? o1.h.uvgOffen : 0));
       if (gleich) von = bis = 0;
       return { von: von, bis: bis, nachMieteVon: r2(von - dm), nachMieteBis: r2(bis - dm) };
     }, sp = spanne(null) || { von: null, bis: null, nachMieteVon: null, nachMieteBis: null };
@@ -311,6 +318,8 @@ var Mehrarbeit = (function () {
     'ww.mieteAngemessen': 'Das Amt zahlt nur eine angemessene Miete. Hol dir vor einem Umzug die Zusage, bevor du unterschreibst.',
     'ww.mieteGrenze': 'Das Amt zahlt nur eine angemessene Miete. Frag nach, welche Grenze an deinem Ort gilt.',
     'ww.kindAb18': 'Ab 18 gibt es Kindergeld nur unter Bedingungen, zum Beispiel in Schule oder Ausbildung.',
+    'ww.kindAuszug18': 'Zieht dein Kind in eine eigene Wohnung und macht eine Ausbildung, bekommst du das Kindergeld oft weiter. Frag bei der Familienkasse nach.',
+    'ww.etwa': 'Voraussichtlich etwa {von}.', 'ww.etwaMiete': 'Voraussichtlich etwa {von}, je nachdem, wie viel Miete das Amt anerkennt.',
     'ww.spanne': 'Voraussichtlich zwischen {von} und {bis}.', 'ww.wennBewilligt': 'Wenn du die mögliche Leistung bekommst: voraussichtlich zwischen {von} und {bis}.', 'ww.wennNicht': 'Wenn du sie nicht bekommst: voraussichtlich zwischen {von} und {bis}.',
     'ww.partnerWer': 'Ist die Person der andere Elternteil oder seid ihr verheiratet? Davon hängt der Unterhaltsvorschuss ab.', 'ww.mietePruefen': 'Ändert sich auch die Miete? Bitte trag sie dann neu ein.'
   };
