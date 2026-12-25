@@ -84,7 +84,7 @@ function fall(k, g, art, start) {
 function jobcenter(v) {
   const bau = [];
   for (const [name, a, tag] of require(path.join(ROOT, 'test', 'haushalt-jobcenter.js')).faelle()) {
-    const pr = privat(a), anlage = !AW.EIN || /^(WBA|UH3|VE|HG|UH1|SV)$/.test(v), l = (anlage ? AN.formulare(a, tag).concat(AN.formulareWba(a, tag)) : A.formulare(a, tag)).filter((x) => x.vordruck === v).filter((x, i, m) => m.findIndex((y) => (y.person || 0) === (x.person || 0)) === i);
+    const pr = privat(a); if (a.ohneKonto) { delete pr.iban; delete a.ohneKonto; } const anlage = !AW.EIN || /^(WBA|UH3|VE|HG|UH1|SV)$/.test(v), l = (anlage ? AN.formulare(a, tag).concat(AN.formulareWba(a, tag)) : A.formulare(a, tag)).filter((x) => x.vordruck === v).filter((x, i, m) => m.findIndex((y) => (y.person || 0) === (x.person || 0)) === i);
     l.forEach((x) => {
       const i = x.person || 0, liste = anlage ? AN.eintraege(a, v, i, tag) : A.eintraege(a, v, i, tag).concat(A.privatEintraege(a, pr, v, i, tag)); if (!liste.length) return;
       bau.push({ name: name + (i ? '/' + i : ''), a, privat: pr, liste, schluessel: SCHL,

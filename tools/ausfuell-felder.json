@@ -101,6 +101,9 @@
   ["^Eingangsst| Eingangsst","=amt"],
   ["Familienname|Vorname|Name, V|^\\d+ \\||TEXTFIELD|TEXTAREA|=(Ja|Yes|nein|ja|j|n|off) |janein|Datum|Betrag|Anschrift|Angabe in E|Wann|VornameRow|Geburtsdatum|m²|m\\d|Höhe in","~"]
 ],
+"BUND-A2": [
+  ["AN_IBAN33","=auslandskonto"]
+],
 "BUND-B": [
   ["^12[2-6]( |=)","zu:verstorben"],
   ["^(129|130) ","zu:anzahl"],
@@ -117,6 +120,7 @@
   ["DUMMY","=technik"]
 ],
 "BUT-HN": [
+  ["Nachweis über die Mitgl","=nachweis"],
   ["beigefügt|Schulbesch|Antrag auf Zuschuss","=nachweis"],
   ["Bank","bank"],
   ["Ort Datum|TextField","unterschrift"]
@@ -248,6 +252,10 @@
   ["Familienname|Vorname|Geburtsdatum|Straße|PLZ|Grund|Familienstand|Beruf|Anschrift","~"]
 ],
 "HA": [
+  ["Postfach","postfach"],
+  ["KontoGrund","kontoGrund"],
+  ["^txtareaWohnhaft","wohnhaftBei"],
+  ["^txtf(AZR|NatID)Nr","auslaenderNummern"],
   ["^txtf(Traeger|LeistungArt)|^dateLeistung(Von|Bis)","zu:bezug3Jahre"],
   ["^chbxLeistung|^txtfLeistungSonst","zu:andereLeistung"],
   ["^dateBeschaeftigt|^txtfAG(Name|Str|HausNr|Plz|Ort)","zu:angestellt5Jahre"],
@@ -295,6 +303,7 @@
   ["Datum-","unterschrift"]
 ],
 "KI": [
+  ["^txtf(AZR|NatID)Nr","auslaenderNummern"],
   ["^rbtn(Schulbedarf|Schwanger|Einnahmen)|^dateEntbindung","kindRest"],
   ["^dateEinschulung|^rbtnKostenBuecher","zu:schueler"],
   ["^txtf(Traeger|LeistungArt)|^dateLeistung(Von|Bis)","zu:bezug3Jahre"],
@@ -334,7 +343,8 @@
   ["S7$","unterschrift"],
   ["S4$","aufenthalt"],
   ["S5$","zu:alleLeistung"],
-  ["S6$","zu:vermoegenRP"]
+  ["S6$","zu:vermoegenRP"],
+  ["^Lfd","=vorgedruckt"]
 ],
 "SB-BB": [
   ["^(Titel Dr|Zusatz) \\|","titel"],
@@ -436,6 +446,8 @@
   ["nterschrift|^Datum","unterschrift"]
 ],
 "SR": [
+  ["Arbeitgeber_oder|^\\S*Page2\\S*\\.(Beruf|Derzeitige|Arbeitslos_seit)","mitgliederRest"],
+  ["Ort_Datum","unterschrift"],
   ["gültig_bis","aufenthalt"],
   ["Name_Partner|Anschrift_Partner|Page2.*(Anschrift|Geburtsdatum|name)\\b","unterhaltAngehoerige"],
   ["Privates_KFZ|Kosten_ÖPNV|Entfernung_Arbeit","arbeitsweg"],
@@ -460,6 +472,8 @@
   ["OrtDatum","unterschrift"]
 ],
 "ST": [
+  ["^Familienname VornamenRow1(_2)? |^Ausgaben in EURMonatRow1(_2)? ","zu:werbung"],
+  ["^Familienname VornamenRow1_[34] |^Ausgaben in EURMonatRow1_[34] ","zu:betreuung"],
   ["^(Nein|Ja)1[012]\\.","abgaben"],
   ["^Wer Familienname|^Wenn (Sie|die|Ihr)|^Welche Leistung","zu:transfer"],
   ["^Familienname Vornamen Anschrift \\|","=anderesKonto"],
@@ -508,12 +522,16 @@
 "UH1": [
   ["^txtareaSonstiges","erben"]
 ],
+"UH3": [
+  ["^txtareaSonstiges","=freiwillig"]
+],
 "UVG": [
   ["UV-?Stelle eingegangen|sachlich und rechnerisch","=amt"],
   ["Bezeichnung der UV","stelle"],
   ["DUMMY","=technik"],
   ["Aktenzeichen","=amt"],
-  ["Ort Datum|^PDFOBJ\\d+ \\|  \\|","unterschrift"]
+  ["Ort Datum|^PDFOBJ\\d+ \\|  \\|","unterschrift"],
+  ["anwaltliche|Jugendamt","offen:vtStelle"]
 ],
 "VM": [
   ["Immob","zu:weitereImmobilie"],
@@ -531,6 +549,7 @@
   ["Versicherung(Name|Art|Wert)Z","zu:versicherung"]
 ],
 "WEP": [
+  ["^txtf(AZR|NatID)Nr","auslaenderNummern"],
   ["^txtf(Traeger|LeistungArt)|^dateLeistung(Von|Bis)","zu:bezug3Jahre"],
   ["^chbxLeistung|^txtfLeistungSonst","zu:andereLeistung"],
   ["^dateBeschaeftigt|^txtfAG(Name|Str|HausNr|Plz|Ort)","zu:angestellt5Jahre"],
