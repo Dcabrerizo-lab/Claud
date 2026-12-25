@@ -23,10 +23,11 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 Kein Bundesmuster. Landesvordruck gefunden: BY (WBS I, Stabau III a/b), BE (BauWohn 502 + Einkommenserklärung), BB (landeseinheitlich vorgeschrieben), HB, SL, RP, ST. In BW, NW, NI, HE, SH, SN, MV, TH je Stadt/Kreis verschieden oder noch nicht geklärt.
 Regel: Landesvordruck → ausfüllen. Sonst Datenblatt mit denselben Angaben zum Beilegen/Abschreiben und zuständige Stelle.
 
-## Technik (gebaut 25.12.2026: A1, A2, B, C)
+## Technik (gebaut 25.12.2026: alle sechs Fassungen)
 - `src/wohngeld-antrag.js`: Fragen, `fehlende()`, `eintraege()`, `vonHand()`, `fuellen()` mit pdf.js (verschlüsselte, aber zum Ausfüllen freigegebene Dateien). `src/wohngeld-felder.js` erzeugt `tools/wohngeld-felder.js`.
 - Test am Original: `WG_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-wohngeld-antrag.js`.
 - Fallen: A2 nennt den Familienstand von Person 1 und 4 gleich (bleibt leer). A1 nennt „männlich“ bei Person 2 `Auswahl1`. Fragen 18 und 19: Feldnamen passen nicht zur Beschriftung (nicht genutzt). Dresden druckt die Anschrift der Behörde vor.
+- Bayern und Sachsen-Anhalt: eigene Fragenlisten (`HAUS_BY`, `HAUS_ST`), weil manche Fragen etwas anderes meinen (Bayern 11, 14, 15, 17, 23, 29; Sachsen-Anhalt 18: 3 Jahre statt 12 Monate). Sachsen-Anhalt: In der Tabelle zu Frage 6 passen Feldname und Spalte nicht zusammen.
 - Noch nicht in der App: Oberfläche, Texte, Paket.
 
 ## Quellen (geladen 25.12.2026)
