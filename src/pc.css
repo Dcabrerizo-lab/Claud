@@ -53,12 +53,12 @@
 .pc-mitte .aw-weiter { flex: 0 1 auto; min-width: 11em; min-height: 48px; border-radius: 8px; padding-inline: 32px; }
 .pc-mitte > .af.aw { max-width: none; } .pc-mitte .aw h2 { font-size: var(--fs-l); }
 /* ===== Gemeinsamer Seitenrahmen (src/seitenrahmen.js, docs/SEITEN-AUFBAU.md): links Schritte oder Liste, rechts eine Sache ===== */
-.rahmen { display: block; } .rahmen-links { display: none; } .rahmen-rechts { min-width: 0; overflow-wrap: anywhere; } .rahmen-rechts > :is(h2, p) { margin: 0 0 12px; }
+.rahmen { display: flex; flex-direction: column; } .rahmen-links { order: 2; margin-top: 24px; } .rahmen-links:empty, .rahmen-nur-pc > .rahmen-links { display: none; } .rahmen-rechts { min-width: 0; overflow-wrap: anywhere; } .rahmen-rechts > :is(h2, p) { margin: 0 0 12px; }
 .rahmen-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; } .rahmen-fuss .pc-haupt { min-height: 52px; min-width: 11em; padding-inline: 32px; }
 @media (max-width: 1023px) { .rahmen-fuss .pc-haupt { flex: 1 1 100%; } }
 @media screen and (min-width: 1024px) {
-  .rahmen { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 64px; align-items: start; } .rahmen:has(> .rahmen-links:empty) { display: block; } .rahmen-links:not(:empty) { display: block; }
-  html.schrift-gross .rahmen { display: block; } html.schrift-gross .rahmen-links { display: none; }
+  .rahmen { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 64px; align-items: start; } .rahmen:has(> .rahmen-links:empty) { display: block; } .rahmen-links { order: 0; margin-top: 0; } .rahmen-nur-pc > .rahmen-links:not(:empty) { display: block; }
+  html.schrift-gross .rahmen { display: flex; } html.schrift-gross .rahmen-links { order: 2; margin-top: 24px; } html.schrift-gross .rahmen-nur-pc > .rahmen-links { display: none; }
 }
 /* ===== PC-Ansicht für Ratsuchende (html.pc-rs, src/pc-ansicht.js) ===== */
 @media screen and (min-width: 1024px) {
@@ -121,6 +121,7 @@
   .app.pc-mit-liste:not(.pm) #inhalt { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 64px; align-items: start; } .app.pc-mit-liste:not(.pm) #inhalt > * { grid-column: 2; min-width: 0; } .app.pc-mit-liste:not(.pm) #inhalt > #pcSeiten { grid-column: 1; grid-row: 1 / span 60; align-self: stretch; }
   html.pc-rs #pcSeiten { border-radius: 0; min-height: var(--pc-hoch); margin: -24px 0 -48px; margin-inline-start: calc(0px - var(--pc-rand)); padding: 40px 20px 48px calc(var(--pc-rand) - 14px); } #pcSeiten .pc-h3 { padding-inline: 14px; } #pcSeiten .pc-hilfe { min-height: 48px; font-weight: 600; } #pcSeiten .pc-hilfe[aria-current] { background: var(--surface); color: var(--accent); }
   html.pc-rs .app.pc-mit-liste :is(#v-ordner, #v-einst, #v-briefe, #v-pflegestart, #v-pflege) { max-width: 56em; } html.pc-rs :is(#v-ordner, #v-einst, #v-briefe, #v-pflegestart, #v-pflege) :is(h2.ans-h, .unterseite > h2, .us-kopf + h2, #checkBox > h2) { font-size: 1.9rem; }
+  html.schrift-gross .app.pc-mit-liste:not(.pm) #inhalt { display: block; } html.schrift-gross #pcSeiten { display: none; } /* dieselbe Liste steht auf der Übersicht, eine Ebene höher */
   /* Blätter (Antrag, Mappe, Ausfüllhilfe, Ergebnisblatt): Leiste bzw. Menü und Reiter bleiben, gleicher linker Rand */
   html.pc-rs .app.pm > .appnav, html.ber-an .app.pm > .appnav { display: flex; } html.design-weich.pc-rs:not(.ber-an) .app.pm .werkzeuge, html.ber-an .app.pm .werkzeuge { display: none !important; } html.ber-an .app.pm.ap-an #apKopf:not([hidden]) { display: block; }
   html.design-weich.pc-rs:not(.ber-an) .app.pm > .shell { padding-top: 24px; padding-bottom: 48px; } html.pc-rs .app.pm #inhalt > :is(#mappe, #afh, #legal, #ergBlatt), html.ber-an .app.pm #inhalt > :is(#mappe, #afh, #legal, #ergBlatt) { max-width: 60em; margin-inline: 0; }
