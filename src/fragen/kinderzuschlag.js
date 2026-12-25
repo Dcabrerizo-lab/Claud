@@ -26,7 +26,7 @@ var FragenKinderzuschlag = (function () {
   var MONAT = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
   function monat(tag, minus) { var m = +tag.slice(0, 4) * 12 + (+tag.slice(5, 7) - 1) - minus; return MONAT[m % 12] + ' ' + Math.floor(m / 12); }
   function zeit(k) { return kz(k.a).laeuft === 'ja' ? 'in den 6 Monaten vor dem neuen Zeitraum' : 'in den letzten 6 Monaten vor dem Antragsmonat'; }
-  function zeitHilfe(k) { return kz(k.a).laeuft === 'ja' ? 'Der neue Zeitraum beginnt, wenn dein jetziger Kinderzuschlag endet. Das Ende steht in deinem Bescheid.' : k.tag ? 'Stellst du den Antrag in diesem Monat, sind das ' + monat(k.tag, 6) + ' bis ' + monat(k.tag, 1) + '.' : ''; }
+  function zeitHilfe(k) { return kz(k.a).laeuft === 'ja' ? 'Der neue Zeitraum beginnt, wenn dein jetziger Kinderzuschlag endet. Das Ende steht in deinem Bescheid.' : k.tag ? 'Bei einem Antrag in diesem Monat sind das ' + monat(k.tag, 6) + ' bis ' + monat(k.tag, 1) + '.' : ''; }
 
   var EIN = { lohn: ['Lohn oder Gehalt', 'Auch Minijob, Nebenjob, Ausbildungsvergütung und der Zuschuss vom Arbeitgeber zum Mutterschaftsgeld'], selbst: ['Einkommen aus selbständiger Arbeit'], dienst: ['Freiwilligendienst oder Ehrenamt', 'Zum Beispiel Jugendfreiwilligendienst (FSJ), Bundesfreiwilligendienst oder eine andere gemeinnützige Tätigkeit'], grundsicherung: ['Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber', 'Grundsicherungsgeld hieß früher Bürgergeld'],
     alg: ['Arbeitslosengeld'], krankengeld: ['Krankengeld, Verletztengeld oder Übergangsgeld', 'Auch Kinderkrankengeld'], rente: ['Rente', 'Auch Halbwaisenrente'], elterngeld: ['Elterngeld'], bafoeg: ['BAföG, Stipendium oder Berufsausbildungsbeihilfe'], staatlich: ['Andere Leistungen vom Staat', 'Alles vom Staat, was in dieser Liste nicht eigens steht'],
@@ -57,15 +57,29 @@ var FragenKinderzuschlag = (function () {
   function anwesendTeile(s) { var m = /^(.*), (\d+|13 bis 17|mehr als 17) Tage? im Monat$/.exec(s); return m ? { grund: m[1], tage: m[2] } : { grund: s, tage: undefined }; }
   function tageWahl() { var l = []; for (var i = 1; i <= 12; i++) l.push([String(i), i === 1 ? '1 Tag' : i + ' Tage']); return l.concat([['13 bis 17', '13 bis 17 Tage', 'Etwa die Hälfte der Zeit'], ['mehr als 17', 'Mehr als 17 Tage']]); }
 
+  var SEIT = { verheiratet: ['Seit wann bist du verheiratet?', 'Seit wann ist {n} verheiratet?'], eingetragen: ['Seit wann lebst du in einer eingetragenen Lebenspartnerschaft?', 'Seit wann lebt {n} in einer eingetragenen Lebenspartnerschaft?'], verwitwet: ['Seit wann bist du verwitwet?', 'Seit wann ist {n} verwitwet?'] };
+
+  // ---------- Stellt die zweite Person den Antrag? (a.kiz.steller, Rechenteil: sicht()) ----------
+  function steller(a) { return modul().steller(a); }
+  function istSteller(k) { return !!k.p && (k.i || 0) === steller(k.a); } // die Person, die im Vordruck „ich“ ist
+  // Rollen wechseln. Früherer Name: Beim Antragsteller zählt auch ein Name aus früherer Ehe, bei der zweiten Person nur der Geburtsname → nur was dadurch falsch werden kann, neu fragen
+  function stelltAntrag(a, wer) {
+    var h = a.kiz = a.kiz || {}, vorher = steller(a), p = partner(a); A().kennungen(a); if (wer === 'partner' && p) h.steller = p.id; else delete h.steller; if (steller(a) === vorher) return;
+    var neu = a.personen[steller(a)], alt = a.personen[vorher]; if (kz(neu).frueher === 'nein') delete neu.kiz.frueher; if (kz(alt).frueher === 'ja') { delete alt.kiz.frueher; delete alt.kiz.frueherName; }
+  }
+
   var fragen = {
+    // Heirat, Verpartnerung, Verwitwung: Der Vordruck verlangt „seit“. Trennung, Scheidung, Aufhebung: getrenntSeit in gemeinsam.js. Gleich in Kindergeld und Kinderzuschlag
+    familienstandSeit: { art: 'datum', weiss: true, aendern: ['familienstand'], wenn: function (k) { return !!SEIT[(k.p || {}).familienstand]; }, text: function (k) { var t = SEIT[(k.p || {}).familienstand]; return t ? t[k.i ? 1 : 0].replace('{n}', name(k)) : 'Seit wann gilt dieser Familienstand?'; }, hilfe: '',
+      lies: function (k) { var s = k.p.familienstandSeit || {}; return s.stand !== k.p.familienstand ? undefined : s.weiss ? 'weiss' : s.am; }, setz: function (k, v) { if (v !== 'weiss') k.p.familienstandSeit = { stand: k.p.familienstand, am: v }; else if (!(k.p.familienstandSeit || {}).am || k.p.familienstandSeit.stand !== k.p.familienstand) k.p.familienstandSeit = { stand: k.p.familienstand, weiss: true }; } },
     // ---------- Start ----------
-    laeuft: ja('laeuft', 'Bekommst du gerade schon Kinderzuschlag?', '', 'Kinderzuschlag ist etwas anderes als Kindergeld. Er wird immer für 6 Monate bewilligt.'),
+    laeuft: feld('laeuft', { art: 'jn', text: function (k) { return partner(k.a) ? 'Bekommt ihr gerade schon Kinderzuschlag?' : 'Bekommst du gerade schon Kinderzuschlag?'; }, hilfe: 'Kinderzuschlag ist etwas anderes als Kindergeld. Er wird immer für 6 Monate bewilligt.' }),
     stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Sie können sich seit dem letzten Mal geändert haben.', aendern: wechselnd,
       zeigt: zeigt, lies: function (k) { return kz(k.a).stand; }, setz: function (k) { modul().bestaetige(k.a, 'stand', k.tag); } },
 
     // ---------- Erwachsene ----------
-    frueher: ja('frueher', 'Hattest du früher einen anderen Nachnamen?', 'Ist {n} mit einem anderen Nachnamen geboren?', ''), // zweite Person: Der Vordruck fragt nur den Geburtsnamen
-    frueherName: feld('frueherName', { art: 'text', text: je('Wie war dein früherer Nachname?', 'Wie war der Nachname von {n} bei der Geburt?'), hilfe: function (k) { return k.i ? '' : 'Geburtsname oder Name aus einer früheren Ehe oder Lebenspartnerschaft.'; } }),
+    frueher: feld('frueher', { art: 'jn', text: function (k) { return (istSteller(k) ? je('Hattest du früher einen anderen Nachnamen?', 'Hatte {n} früher einen anderen Nachnamen?') : je('Bist du mit einem anderen Nachnamen geboren?', 'Ist {n} mit einem anderen Nachnamen geboren?'))(k); }, hilfe: '' }), // zweite Person: Der Vordruck fragt nur den Geburtsnamen
+    frueherName: feld('frueherName', { art: 'text', text: function (k) { return (istSteller(k) ? je('Wie war dein früherer Nachname?', 'Wie war der frühere Nachname von {n}?') : je('Wie war dein Nachname bei der Geburt?', 'Wie war der Nachname von {n} bei der Geburt?'))(k); }, hilfe: function (k) { return !istSteller(k) ? '' : 'Geburtsname oder Name aus einer früheren Ehe oder Lebenspartnerschaft.'; } }),
     ausbildung: ja('ausbildung', 'Machst du gerade eine Schul- oder Berufsausbildung oder ein Studium?', 'Macht {n} gerade eine Schul- oder Berufsausbildung oder ein Studium?'),
     stationaer: ja('stationaer', 'Bist du gerade in einer stationären Einrichtung?', 'Ist {n} gerade in einer stationären Einrichtung?', 'Zum Beispiel Klinik, Reha oder Pflegeheim.'),
     auslandGeld: ja('auslandGeld', 'Bekommst du statt Kindergeld Geld aus einem anderen Land für ein Kind, oder hast du das beantragt?', 'Bekommt {n} statt Kindergeld Geld aus einem anderen Land für ein Kind, oder ist das beantragt?'),
@@ -84,11 +98,12 @@ var FragenKinderzuschlag = (function () {
       zufall: function (k, z) { return !k.p ? String(kinder(k.a)[0].i) : istKind(k) ? z.aus(['beantragen', 'beantragen', 'wohnt', 'zeitweise', 'anders', 'nein']) : z.aus(['wohnt', 'nein']); } }),
     zuMir: verhaeltnis('zuMir', function (k) { return 'Was ist ' + name(k) + ' für dich?'; }),
     zuPartner: verhaeltnis('zuPartner', function (k) { return 'Was ist ' + name(k) + ' für ' + pName(k.a) + '?'; }),
-    // Ohne Person: Kindergeld geht bei allen Kindern an die zweite Person → dann muss sie den Antrag stellen
-    kgAn: feld('kgAn', { art: 'wahl', text: function (k) { return k.p ? 'Wer bekommt das Kindergeld für ' + name(k) + '?' : 'Für welches Kind bekommst du selbst das Kindergeld?'; }, hilfe: 'Es zählt, auf wessen Namen das Kindergeld bewilligt ist.',
-      wahl: function (k) { return k.p ? [['ich', 'Ich'], ['partner', txt((partner(k.a) || {}).vor) || 'Meine Partnerin oder mein Partner']] : kinder(k.a).filter(function (x) { return kz(x.p).status === 'beantragen'; }).map(function (x) { return [String(x.i), txt(x.p.vor) || 'Kind ohne Namen']; }); },
-      lies: function (k) { if (k.p) return kz(k.p).kgAn; var x = kinder(k.a).filter(function (y) { return kz(y.p).status === 'beantragen' && kz(y.p).kgAn === 'ich'; })[0]; return x ? String(x.i) : undefined; },
-      setz: function (k, v) { var p = k.p || k.a.personen[+v]; (p.kiz = p.kiz || {}).kgAn = k.p ? v : 'ich'; } }),
+    // Ohne Person: Kindergeld geht bei allen Kindern an die Person, die den Antrag nicht stellt → die andere stellt ihn, oder die Angabe zu einem Kind war falsch
+    kgAn: feld('kgAn', { art: 'wahl', zurueckAnders: true, text: function (k) { return k.p ? 'Wer bekommt das Kindergeld für ' + name(k) + '?' : 'Wer soll den Antrag stellen?'; }, hilfe: 'Es zählt, auf wessen Namen das Kindergeld bewilligt ist.',
+      wahl: function (k) { return k.p ? [['ich', 'Ich'], ['partner', txt((partner(k.a) || {}).vor) || 'Meine Partnerin oder mein Partner']] : [steller(k.a) ? ['ich', 'Dann stelle ich den Antrag', 'Du bekommst das Kindergeld'] : ['partner', 'Dann stellt ' + pName(k.a) + ' den Antrag', 'Deine Antworten bleiben, SoLo trägt sie an der richtigen Stelle ein']]
+        .concat(kinder(k.a).filter(function (x) { return kz(x.p).status === 'beantragen'; }).map(function (x) { var n = txt(x.p.vor) || 'ein Kind ohne Namen'; return [String(x.i), steller(k.a) ? 'Für ' + n + ' bekommt doch ' + pName(k.a) + ' das Kindergeld' : 'Für ' + n + ' bekomme doch ich das Kindergeld']; })); },
+      lies: function (k) { return k.p ? kz(k.p).kgAn : steller(k.a) ? 'partner' : undefined; },
+      setz: function (k, v) { if (!k.p && /^(ich|partner)$/.test(v)) { stelltAntrag(k.a, v); return; } var p = k.p || k.a.personen[+v]; (p.kiz = p.kiz || {}).kgAn = k.p ? v : steller(k.a) ? 'partner' : 'ich'; } }),
     staendig: ja('staendig', '', 'Lebt {n} immer bei dir?', '„Nein“ passt, wenn das Kind regelmäßig beim anderen Elternteil, im Internat oder im Wohnheim ist.'),
     abwesend: { art: 'liste', max: 1, text: function (k) { return 'Wo ist ' + name(k) + ' in der übrigen Zeit?'; }, hilfe: 'Beim anderen Elternteil reicht die ungefähre Zahl der Tage im Monat.',
       felder: { grund: { art: 'wahl', text: 'Wo ist das Kind dann?', wahl: WEG }, anders: { art: 'text', text: 'Was ist der Grund?', wenn: function (k) { return k.eintrag.grund === 'sonst'; } }, tage: { art: 'wahl', text: 'Wie viele Tage im Monat ungefähr?', wenn: function (k) { return k.eintrag.grund === 'eltern'; }, wahl: [['1 bis 12', '1 bis 12 Tage'], ['13 bis 17', '13 bis 17 Tage', 'Etwa die Hälfte der Zeit']] },
@@ -115,7 +130,7 @@ var FragenKinderzuschlag = (function () {
 
     // ---------- Wohnen, Vermögen, Mehrbedarf ----------
     belege: mitStand('belege', { art: 'mehr', text: function (k) { return k.a.wohnen === 'eigentum' ? 'Welche Nachweise zu deinem Haus oder deiner Wohnung legst du bei?' : 'Welche Nachweise zu deiner Mietwohnung legst du bei?'; },
-      hilfe: function (k) { return k.a.wohnen === 'eigentum' ? 'Für das ganze letzte Kalenderjahr. Bist du erst seit diesem oder letztem Jahr dort: die letzten Monate, höchstens 12.' : 'Es geht um die Kosten in dem Monat, in dem du den Antrag stellst.'; },
+      hilfe: function (k) { return k.a.wohnen === 'eigentum' ? 'Für das ganze letzte Kalenderjahr. Bist du erst seit diesem oder letztem Jahr dort: die letzten Monate, höchstens 12.' : 'Es geht um die Kosten in dem Monat, in dem der Antrag gestellt wird.'; },
       wahl: function (k) { var w = {}; (modul().BELEGE[k.a.wohnen] || []).forEach(function (x) { w[x] = true; }); return auswahl(BELEG, w, 'Ich habe gerade nichts davon'); } }),
     kurzDa: ja('kurzDa', 'Bist du erst in diesem oder im letzten Jahr in dein Haus oder deine Wohnung eingezogen?'),
     einzug: feld('einzug', { art: 'datum', text: 'An welchem Tag bist du eingezogen?', hilfe: '', zufall: function (k, z) { return '1' + z.zahl(0, 9) + '.0' + z.zahl(1, 9) + '.' + (+k.tag.slice(0, 4) - 1); } }),
@@ -129,7 +144,7 @@ var FragenKinderzuschlag = (function () {
     verhMir: feld('verhMir', { art: 'text', text: function (k) { return 'Wie ist ' + name(k) + ' mit dir verwandt?'; }, hilfe: 'Zum Beispiel: Mutter, Bruder, Enkelkind oder nicht verwandt.' }),
     verhPartner: feld('verhPartner', { art: 'text', text: function (k) { return 'Wie ist ' + name(k) + ' mit ' + pName(k.a) + ' verwandt?'; }, hilfe: 'Zum Beispiel: Schwiegermutter, Schwager oder nicht verwandt.' })
   };
-  fragen.wenigUnterhalt.text = function (k) { var g = modul().unterhaltGrenze(k.p || {}, k.tag); return 'Bekommst du für ' + name(k) + ' weniger als ' + (g || 394) + ' Euro Unterhalt im Monat?'; };
+  fragen.wenigUnterhalt.text = function (k) { var g = modul().unterhaltGrenze(k.p || {}, k.tag); return (partner(k.a) ? 'Bekommt ihr für ' : 'Bekommst du für ') + name(k) + ' weniger als ' + (g || 394) + ' Euro Unterhalt im Monat?'; };
   fragen.wenigUnterhalt.hilfe = 'Wenn ja, will die Familienkasse einen weiteren Vordruck. Möglicherweise gibt es dann Unterhaltsvorschuss vom Jugendamt.';
   // Anlage AnA Punkt 3: 55.000 Euro bei 2 Personen, 70.000 bei 3, je weitere 15.000. Wer genau zählt, ist nur klar, wenn für alle Kinder Kinderzuschlag beantragt wird
   fragen.vermoegen.text = function (k) {
@@ -154,7 +169,7 @@ var FragenKinderzuschlag = (function () {
   function zeigt(k) {
     if (!kz(k.a).stand) return [];
     var aus = [], a = k.a, h = kz(a), j = { ja: 'ja', nein: 'nein' }, z = function (n, v) { if (v) aus.push([n, v]); }, liste = function (L, l) { return (l || []).map(function (x) { return x === 'Keine' ? 'nichts davon' : (L[x] || [''])[0]; }).filter(Boolean).join(', '); };
-    z('Bekommt schon Kinderzuschlag', j[h.laeuft]); z('Erhebliches Vermögen', j[h.vermoegen]); z('Mehrbedarf der Erwachsenen', j[h.mehrbedarf]); if (h.mehrbedarf === 'ja') { z('Schwangerschaft', j[h.schwanger]); if (h.schwanger === 'ja') z('Voraussichtliche Geburt', A().datum(h.entbindung)); }
+    if (steller(a)) z('Den Antrag stellt', pName(a)); z('Bekommt schon Kinderzuschlag', j[h.laeuft]); z('Erhebliches Vermögen', j[h.vermoegen]); z('Mehrbedarf der Erwachsenen', j[h.mehrbedarf]); if (h.mehrbedarf === 'ja') { z('Schwangerschaft', j[h.schwanger]); if (h.schwanger === 'ja') z('Voraussichtliche Geburt', A().datum(h.entbindung)); }
     (a.personen || []).forEach(function (p, i) {
       var o = kz(p), n = i ? txt(p.vor) || 'Weitere Person' : 'Du', w = function (t, v) { z(n + ': ' + t, v); }; if (p.rolle === 'andere') return;
       if (p.rolle !== 'kind') { w('Ausbildung oder Studium', j[o.ausbildung]); w('stationäre Einrichtung', j[o.stationaer]); w('Geld aus dem Ausland statt Kindergeld', j[o.auslandGeld]); return; }
@@ -166,6 +181,8 @@ var FragenKinderzuschlag = (function () {
     return aus;
   }
 
+  // Texte „von Hand“: Stellt die zweite Person den Antrag, ist im Vordruck sie gemeint; {n} = ihr Name
+  function von(ohne, mit) { return function (rest, k) { return k && k.a && steller(k.a) ? mit.replace(/\{n\}/g, pName(k.a)) : ohne; }; }
   var FELD = { kopf: 'dein Name', name: 'Name', frueher: 'früherer Nachname', anschrift: 'Anschrift', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', inhaber: 'Name zum Konto', p_name: 'Name der Partnerin oder des Partners', p_staat: 'Staatsangehörigkeit der Partnerin oder des Partners', ferienZeit: 'Zeitraum des Ferienjobs', km: 'Kilometer zur Arbeit', i_km: 'Kilometer zur Arbeit', p_km: 'Kilometer zur Arbeit' };
   function feldName(r) { return FELD[r] || (/^k\dname$/.test(r) ? 'Name eines Kindes' : /^a\d/.test(r) ? 'Punkt 5: Kind, das nicht ständig bei dir ist' : /^z\d/.test(r) ? 'Punkt 6: Kind, das zeitweise bei dir ist' : /^w\d/.test(r) ? 'Punkt 7: weitere Person im Haushalt' : 'eine Angabe'); }
 
@@ -180,8 +197,8 @@ var FragenKinderzuschlag = (function () {
     },
     fragen: fragen,
     hand: {
-      unterschrift: 'Datum und Unterschrift', unterschriftPartner: 'Unterschrift der Partnerin oder des Partners', datum: 'Datum des Antrags', kindergeldnummer: 'Deine Kindergeldnummer (steht im Kindergeldbescheid und auf dem Kontoauszug)', kindergeldnummerPartner: 'Kindergeldnummer der Partnerin oder des Partners',
-      titel: 'Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)', geschlecht: 'Geschlecht', telefon: 'Telefonnummer für Rückfragen', bic: 'BIC der Bank', konto: 'Kontoverbindung: am besten das Konto, auf das auch das Kindergeld kommt', kontoPartner: 'Konto der Partnerin oder des Partners. Nur nötig, wenn die Familienkasse nicht das Konto vom Kindergeld nehmen soll',
+      unterschrift: von('Datum und Unterschrift', 'Datum und Unterschrift von {n}'), unterschriftPartner: von('Unterschrift der Partnerin oder des Partners', 'Deine Unterschrift als zweite Person'), datum: 'Datum des Antrags', kindergeldnummer: von('Deine Kindergeldnummer (steht im Kindergeldbescheid und auf dem Kontoauszug)', 'Kindergeldnummer von {n} (steht im Kindergeldbescheid und auf dem Kontoauszug)'), kindergeldnummerPartner: von('Kindergeldnummer der Partnerin oder des Partners', 'Deine Kindergeldnummer'),
+      titel: 'Akademischer Titel, zum Beispiel Dr. (nur wenn vorhanden)', geschlecht: von('Geschlecht', 'Geschlecht von {n}'), telefon: 'Telefonnummer für Rückfragen', telefonSteller: von('Telefonnummer für Rückfragen', 'Telefonnummer von {n} für Rückfragen'), bic: 'BIC der Bank', konto: von('Kontoverbindung: am besten das Konto, auf das auch das Kindergeld kommt', 'Kontoverbindung von {n}: am besten das Konto, auf das auch das Kindergeld kommt'), kontoPartner: 'Konto der zweiten Person. Nur nötig, wenn die Familienkasse nicht das Konto vom Kindergeld nehmen soll',
       familienstandSeit: 'Beim Familienstand das Datum bei „seit“', kurzantrag: 'Hat sich in den letzten 6 Monaten bei Familie und Einkommen nichts Wesentliches geändert? Dann reicht möglicherweise der kürzere „Kurzantrag“ der Familienkasse',
       mehrKinder: 'Mehr als sechs Kinder: Schreibe sie auf ein Extrablatt (Punkt 4)', mehrAbwesend: 'Mehr als drei Kinder, die nicht ständig bei dir sind: Schreibe sie auf ein Extrablatt (Punkt 5)', mehrZeitweise: 'Mehr als drei Kinder, die zeitweise bei dir sind: Schreibe sie auf ein Extrablatt (Punkt 6)', mehrPersonen: 'Mehr als vier weitere Personen im Haushalt: Schreibe sie auf ein Extrablatt (Punkt 7)',
       kindAnders: 'Bei einem Kind passt keine der Möglichkeiten. Trage dieses Kind selbst ein. Lebt es zeitweise in deinem Haushalt und ist unter 25, kann auch eine „Anlage Kind“ nötig sein', anderePerson: 'In der Wohnung leben noch Personen, die hier nicht erfasst sind: Trage sie unter Punkt 7 ein',
@@ -197,7 +214,7 @@ var FragenKinderzuschlag = (function () {
         var id = (k.x || {}).id, p = k.p;
         if (id === 'status' && !p) return 'Bisher steht bei keinem Kind, dass du Kinderzuschlag beantragen möchtest. Ohne Kind gibt es keinen Antrag.';
         if (id === 'status') return A().alter(p.geb, k.tag) >= 25 ? 'Ab 25 gibt es für ein Kind keinen Kinderzuschlag mehr.' : /^(verheiratet|eingetragen|getrennt)$/.test(p.familienstand) || (kz(p).lage || []).indexOf('verheiratet') >= 0 ? 'Für ein verheiratetes Kind gibt es keinen Kinderzuschlag.' : 'Kinderzuschlag gibt es nur für leibliche oder adoptierte Kinder von dir oder der Person, mit der du zusammenlebst.';
-        if (id === 'kgAn') return 'Den Antrag muss die Person stellen, die das Kindergeld bekommt. Bekommt ' + pName(k.a) + ' das Kindergeld für alle Kinder, muss sie oder er den Antrag stellen.';
+        if (id === 'kgAn') return 'Den Antrag muss die Person stellen, die das Kindergeld bekommt. Bisher steht hier: ' + (steller(k.a) ? 'Du bekommst' : pName(k.a) + ' bekommt') + ' es für alle Kinder.';
         if (id === 'elternteil') return 'Du hast niemanden im Haushalt eingetragen, der dieser Elternteil sein kann. Prüfe die Antwort oder trage die Person im Haushalt ein.';
         return 'Du hast „nichts davon“ und zugleich etwas anderes ausgewählt. Bitte wähle noch einmal.';
       }

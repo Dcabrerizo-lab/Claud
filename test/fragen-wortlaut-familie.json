@@ -52,6 +52,10 @@
   "entsandt": {
    "zeile": "KG 1 AnK Punkt 7 c",
    "meint": "letzte 5 Jahre, in Deutschland, auf Veranlassung eines Arbeitgebers mit Sitz im Ausland"
+  },
+  "familienstandSeit": {
+   "zeile": "KG 1 Punkt 1, Familienstand",
+   "meint": "seit wann; bei allem außer ledig"
   }
  },
  "kinderzuschlag": {
@@ -97,7 +101,7 @@
   },
   "kgAn": {
    "zeile": "Hinweise 1 und 4",
-   "meint": "wer für dieses Kind Kindergeld erhält; Kopf und Unterschrift der Anlage Kind"
+   "meint": "wer für dieses Kind Kindergeld erhält; Kopf und Unterschrift der Anlage Kind; ohne Kind: wer den Antrag stellt"
   },
   "staendig": {
    "zeile": "KiZ 1 Punkt 5",
@@ -190,6 +194,10 @@
   "verhPartner": {
    "zeile": "KiZ 1 Punkt 7",
    "meint": "Verwandtschaft zur Partnerin oder zum Partner"
+  },
+  "familienstandSeit": {
+   "zeile": "KiZ 1 Punkt 1, Familienstand",
+   "meint": "seit wann; bei allem außer ledig"
   }
  },
  "elterngeld": {

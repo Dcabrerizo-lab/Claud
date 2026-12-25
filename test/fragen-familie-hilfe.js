@@ -14,6 +14,7 @@ const ersatz = {
     plz: p('plz', 'text', 'Postleitzahl?', { zufall: (k, z) => String(z.zahl(10000, 99998)) }), geb: p('geb', 'datum', 'Geburtsdatum?', { zufall: (k, z) => (wem(k).rolle === 'kind' ? datum(z, 1998, 2026) : datum(z, 1970, 2000)) }),
     kind: { art: 'liste', text: 'Kinder?', felder: { vor: { art: 'text', text: 'Vorname?' }, nach: { art: 'text', text: 'Nachname?' }, geb: { art: 'datum', text: 'Geburtsdatum?', zufall: (k, z) => datum(z, 2008, 2025) } }, lies: (k) => kinder(k.a).map((x) => ({ vor: x.vor, nach: x.nach, geb: x.geb })), setz: (k, l) => { l.forEach((e) => k.a.personen.push(Object.assign({ rolle: 'kind', jn: {} }, e))); A.kennungen(k.a); } },
     kasse: p('kasse', 'text', 'Krankenkasse?'), anschrift: { art: 'liste', max: 1, text: 'Anschrift?', felder: {}, zufall: (k, z) => [{ str: 'Weg', nr: '1', plz: String(z.zahl(10000, 99998)), ort: 'Kiel' }], lies: (k) => [Object.fromEntries(ADR.map((x) => [x, wem(k)[x]]))], setz: (k, l) => { ADR.forEach((x) => { wem(k)[x] = l[0][x]; }); } },
+    getrenntSeit: p('getrenntSeit', 'datum', 'Seit wann?', { zufall: (k, z) => datum(z, 2010, 2025) }),
     familienstand: p('familienstand', 'wahl', 'Familienstand?', { wahl: A.FAM.map((x) => [x, x]) }), wohnen: h('wohnen', 'Wohnen?', [['miete', 'Miete'], ['eigentum', 'Eigentum'], ['keine', 'Keine']]), warmwasser: h('warmwasser', 'Warmwasser?', [['zentral', 'Zentral'], ['dezentral', 'Dezentral']])
   }
 };

@@ -45,7 +45,7 @@ var FragenElterngeld = (function () {
 
   // ---------- Lebensmonate ----------
 // Erster Tag des n-ten Lebensmonats nach §§ 187, 188 BGB: Gibt es den Tag im Monat nicht (Geburt am 31.), beginnt er am 1. des nächsten Monats.
-  function beginn(a, n) { var t = st(a), letzter = new Date(Date.UTC(t[2], t[1] - 1 + n, 0)).getUTCDate(); return new Date(Date.UTC(t[2], t[1] - 2 + n, Math.min(t[0], letzter + 1))); }
+  function beginn(a, n) { return new Date(modul().lebensmonatBeginn(modul().stichtag(a), n) + 'T00:00:00Z'); } // dieselbe Rechnung wie im Rechenteil
   function tagText(d) { return zwei(d.getUTCDate()) + '.' + zwei(d.getUTCMonth() + 1) + '.' + d.getUTCFullYear(); }
   function spanne(a, n) { return st(a) ? tagText(beginn(a, n)) + ' bis ' + tagText(new Date(+beginn(a, n + 1) - 864e5)) : ''; }
   function solo(a) { return (modul().allein(a) || []).length > 0; }
@@ -111,13 +111,13 @@ var FragenElterngeld = (function () {
       lies: function (k) { return (k.a.eg || {}).kind; }, setz: function (k, v) { if (v === 'neu') { var p = { rolle: 'kind', jn: {} }; k.a.personen.push(p); A().kennungen(k.a); v = p.id; } egVon(k).kind = v; },
       zufall: function (k, z) { var l = kinder(k.a).filter(function (p) { return !A().datum(p.geb) || A().alter(p.geb, k.tag) === 0; }); return l.length && z() < 0.85 ? z.aus(l).id : 'neu'; } },
     // Eigene Fassung: ohne Person und ohne wer ist das Kind des Antrags gemeint (Geburt vor dem 01.04.2025)
-    geb: { art: 'datum', aendern: ['aufgenommen'], text: function (k) { var p = gebVon(k), x = k.x || {}; return p === k.a.personen[0] ? 'Wann bist du geboren?' : 'Wann ist ' + (txt(p.vor) || (x.wer === 'B' ? 'der andere Elternteil' : p.rolle === 'kind' ? 'das Kind' : 'diese Person')) + ' geboren?'; }, hilfe: '', lies: function (k) { return gebVon(k).geb; }, setz: function (k, v) { gebVon(k).geb = v; },
+    geb: { art: 'datum', text: function (k) { var p = gebVon(k), x = k.x || {}; return p === k.a.personen[0] ? 'Wann bist du geboren?' : 'Wann ist ' + (txt(p.vor) || (x.wer === 'B' ? 'der andere Elternteil' : p.rolle === 'kind' ? 'das Kind' : 'diese Person')) + ' geboren?'; }, hilfe: '', lies: function (k) { return gebVon(k).geb; }, setz: function (k, v) { gebVon(k).geb = v; },
       zufall: function (k, z) { var p = gebVon(k); return p === modul().kindVon(k.a) ? plusTage(k.tag.split('-').reverse().join('.'), -z.zahl(1, 330)) : zwei(z.zahl(1, 28)) + '.' + zwei(z.zahl(1, 12)) + '.' + (p.rolle === 'kind' ? z.zahl(2010, 2024) : z.zahl(1970, 2000)); } },
     mehrlinge: haus('mehrlinge', { art: 'wahl', text: 'Wie viele Kinder sind bei dieser Geburt zur Welt gekommen?', hilfe: '', wahl: [['1', 'Ein Kind'], ['2', 'Zwillinge'], ['3', 'Drillinge'], ['4', 'Vierlinge'], ['5', 'Fünflinge']] }),
     frueh: haus('frueh', { art: 'jn', text: satz('Ist {k} mindestens 6 Wochen vor dem errechneten Termin geboren?'), hilfe: 'Bei „Ja“ gibt es möglicherweise länger Elterngeld.', setz: function (k, v) { egVon(k).frueh = v; if ((k.x || {}).grund) delete k.a.eg.errechnet; } }), // passte der Termin nicht: ihn neu fragen
     errechnet: haus('errechnet', { art: 'datum', text: 'Welcher Geburtstermin war errechnet?', hilfe: 'Er steht im Mutterpass.', zufall: function (k, z) { return plusTage(geburt(k), z.zahl(35, 130)); } }),
     behinderung: haus('behinderung', { art: 'jn', text: satz('Hat {k} eine Behinderung?'), hilfe: 'Wenn ja, brauchst du eine ärztliche Bescheinigung.' }),
-    aufgenommen: haus('aufgenommen', { art: 'datum', text: satz('Seit wann lebt {k} für die Adoption bei dir?'), hilfe: 'Der Tag, an dem du das Kind in deinen Haushalt aufgenommen hast.', zufall: function (k, z) { var g = geburt(k), n = Math.max(0, Math.round((Date.parse(k.tag) - Date.parse(iso(g))) / 864e5)); return plusTage(g, z.zahl(0, Math.min(n, 90))); } }),
+    aufgenommen: haus('aufgenommen', { art: 'datum', text: satz('Seit wann lebt {k} für die Adoption bei dir?'), hilfe: 'Der Tag, an dem du das Kind in deinen Haushalt aufgenommen hast.', aendern: ['geb'], zufall: function (k, z) { var g = geburt(k), n = Math.max(0, Math.round((Date.parse(k.tag) - Date.parse(iso(g))) / 864e5)); return plusTage(g, z.zahl(0, Math.min(n, 90))); } }),
 
     // ---------- Die Eltern ----------
     allein: { art: 'mehr', text: satz('Trifft einer dieser Punkte auf dich zu?'), hilfe: 'Dann giltst du beim Elterngeld als alleinerziehend und musst nichts zum anderen Elternteil angeben.', aendern: ['anderer', 'entlastung'],
@@ -163,7 +163,7 @@ var FragenElterngeld = (function () {
     // ---------- Weitere Kinder ----------
     gdb20: kindJa('gdb20', 'Hat {g} eine Behinderung mit einem Grad von mindestens 20?', 'Der Grad steht im Bescheid oder im Schwerbehindertenausweis.'),
     adoptiert: kindJa('adoptiert', 'Ist {g} adoptiert?', 'Auch, wenn die Adoption noch läuft.'),
-    geschwisterAufgenommen: { art: 'datum', text: satz('Seit wann lebt {g} für die Adoption bei euch?'), hilfe: 'Der Tag, an dem das Kind in den Haushalt aufgenommen wurde.', lies: function (k) { return (k.p.eg || {}).aufgenommen; }, setz: function (k, v) { (k.p.eg = k.p.eg || {}).aufgenommen = v; } },
+    geschwisterAufgenommen: { art: 'datum', text: satz('Seit wann lebt {g} für die Adoption bei euch?'), hilfe: 'Der Tag, an dem das Kind in den Haushalt aufgenommen wurde.', aendern: ['geb', 'adoptiert'], zufall: function (k, z) { return A().datum(k.p.geb) ? plusTage(k.p.geb, z.zahl(-20, 300)) : '01.01.2020'; }, lies: function (k) { return (k.p.eg || {}).aufgenommen; }, setz: function (k, v) { (k.p.eg = k.p.eg || {}).aufgenommen = v; } },
     leiblichA: kindJa('leiblichA', 'Ist {g} dein leibliches Kind?'), leiblichB: kindJa('leiblichB', 'Ist {g} ein leibliches Kind von {n}?'),
 
     // ---------- Mutterschaftsleistungen ----------
@@ -190,6 +190,14 @@ var FragenElterngeld = (function () {
   };
   function ohneAdresseIst(k) { var p = wem(k) || {}; return (k.x || {}).wer === 'B' ? p.anschriftUnbekannt === true : (p.jn || {}).keinWohnsitz === 'ja'; }
   function ohneAdresse(k, an) { var p = wem(k); if ((k.x || {}).wer === 'B') { if (an) p.anschriftUnbekannt = true; else delete p.anschriftUnbekannt; return; } p.jn = p.jn || {}; if (an) p.jn.keinWohnsitz = 'ja'; else if (p.jn.keinWohnsitz === 'ja') p.jn.keinWohnsitz = 'nein'; } // eine Anschrift widerlegt „kein fester Wohnsitz“
+  // Freiwillig, für beide Eltern einzeln (vonHand: offen:<Kürzel>); der Bildschirm kennt hier kein wer, deshalb steht es fest im Kürzel
+  function fest(w, id, q) { var kk = function (k) { return dazu(dazu({}, k), { x: { wer: w } }); }, ich = q.ich, andere = q.andere; delete q.ich; delete q.andere; q.id = id + w; q.text = function (k) { return je(ich, andere)(kk(k)); }; q.lies = q.lies ? (function (l) { return function (k) { return l(wem(kk(k)) || {}); }; })(q.lies) : function (k) { return ((wem(kk(k)) || {}).eg || {})[id]; }; q.setz = function (k, v) { eg(kk(k))[id] = v; }; return q; }
+  var freiwillig = {};
+  ['A', 'B'].forEach(function (w) {
+    freiwillig['vnr' + w] = fest(w, 'vnr', { art: 'text', seite: 'egPerson', ich: 'Wie ist deine Versichertennummer bei der Krankenkasse?', andere: 'Wie ist die Versichertennummer von {n} bei der Krankenkasse?', hilfe: 'Sie steht auf der Gesundheitskarte: ein Buchstabe und neun Ziffern.', lies: function (p) { return (p.eg || {}).vnr || (p.pg || {}).vnr; } });
+    freiwillig['kasseOrt' + w] = fest(w, 'kasseOrt', { art: 'text', seite: 'egPerson', ich: 'In welchem Ort hat deine Krankenkasse ihren Sitz?', andere: 'In welchem Ort hat die Krankenkasse von {n} ihren Sitz?', hilfe: 'Der Ort steht auf Briefen der Krankenkasse.' });
+  });
+  freiwillig.kontoB = fest('B', 'konto', { art: 'wahl', seite: 'egNachher', ich: '', andere: 'Auf welches Konto soll das Elterngeld von {n} kommen?', hilfe: '', wahl: [['anderer', 'Auf dasselbe Konto wie mein Elterngeld'], ['eigen', 'Auf ein anderes Konto', 'Die Kontonummer trägst du selbst ein']] });
   function gebVon(k) { var x = k.x || {}; return x.wer ? wem(k) : k.p || modul().kindVon(k.a) || k.a.personen[0]; }
 
   // Fragen zu „Stimmt das noch?“: nur schon beantwortete, je Elternteil mit wer
@@ -224,16 +232,16 @@ var FragenElterngeld = (function () {
       egStart: { titel: 'Zum Antrag', hilfe: '' }, egKind: { titel: 'Dein Kind', hilfe: '' }, egEltern: { titel: 'Die Eltern', hilfe: '' }, egPerson: { titel: 'Wohnen, Arbeit und Versicherung', hilfe: '' }, egVorher: { titel: 'Einkommen vor der Geburt', hilfe: 'Danach richtet sich, wie viel Elterngeld es gibt.' },
       egKinder: { titel: 'Weitere Kinder', hilfe: 'Mit kleinen Geschwistern gibt es möglicherweise einen Zuschlag.' }, egMutter: { titel: 'Mutterschaftsleistungen', hilfe: '' }, egMonate: { titel: 'Monate mit Elterngeld', hilfe: '' }, egNachher: { titel: 'Nach der Geburt', hilfe: '' }
     },
-    fragen: fragen,
+    fragen: fragen, freiwillig: freiwillig,
     hand: {
       unterschrift: 'Ort, Datum und Unterschrift', unterschriftB: 'Unterschrift des anderen Elternteils. Sie ist auch nötig, wenn nur du Elterngeld beantragst', behoerde: 'Anschrift deiner Elterngeldstelle. Du findest sie unter familienportal.de', geburtsurkunde: 'Geburtsurkunde für das Elterngeld beilegen, im Original. Du bekommst sie beim Standesamt', nachweise: 'Die Nachweise beilegen, die im Vordruck neben deinen Antworten stehen',
       monate: 'Abschnitt 10: Die Monate passen noch nicht zusammen. Bitte mit der Elterngeldstelle klären und dann selbst ankreuzen', monateAbstimmen: 'Sprecht die Monate miteinander ab. Manches geht nur, wenn auch der andere Elternteil in den passenden Monaten Elterngeld bekommt',
       mutterschaftMonate: 'Monate mit Mutterschaftsleistungen zählen bei der Mutter als Monate mit Basiselterngeld, auch wenn sie nicht angekreuzt sind', einkommenMindern: 'Die zwei zusätzlichen Monate gibt es nur, wenn ein Elternteil in mindestens zwei Lebensmonaten weniger verdient als vorher',
       'rueckwirkung:': function (rest) { return 'Lebensmonate ' + monatListe(rest) + ' liegen zu weit zurück. ' + zurueck; },
       andererElternteil: 'Abschnitt 2.b: Angaben zum anderen Elternteil. Kannst du nichts angeben, frage bei der Elterngeldstelle nach', anschrift: 'Deine Anschrift', mehrGeschwister: 'Der Vordruck hat nur Platz für drei Geschwister. Die drei jüngsten sind eingetragen', kind18: 'Ein Kind im Haushalt ist 18. Prüfe bei Abschnitt 4.a, ob die Elterngeldstelle es mitzählt',
-      datenabrufKrankenkasse: 'Abschnitt 9: Entscheide selbst, ob die Elterngeldstelle die Daten bei der Krankenkasse abrufen darf. Sonst lege die Bescheinigung der Krankenkasse bei', mehrMutterschaft: 'Abschnitt 9: Eine Leistung gibt es in zwei Zeiträumen. Eingetragen ist nur der erste', einkommensgrenze: 'Bei mehr als 175.000 Euro zu versteuerndem Einkommen gibt es kein Elterngeld. Steht der Betrag noch nicht fest, kannst du den Antrag trotzdem stellen',
+      datenabrufKrankenkasse: 'Abschnitt 9: Entscheide selbst, ob die Elterngeldstelle die Daten bei der Krankenkasse abrufen darf. Sonst lege die Bescheinigung der Krankenkasse bei', mehrMutterschaft: 'Abschnitt 9: Eine Leistung gibt es in zwei Zeiträumen. Eingetragen ist nur der erste', einkommensgrenzeFrueher: 'Für Kinder, die vor dem 01.04.2025 geboren sind, galt eine andere Einkommensgrenze. Frage deine Elterngeldstelle, wie viel ihr verdienen durftet', einkommensgrenze: 'Bei mehr als 175.000 Euro zu versteuerndem Einkommen gibt es kein Elterngeld. Steht der Betrag noch nicht fest, kannst du den Antrag trotzdem stellen',
       'geschlecht:': fuer('Geschlecht'), 'steuer:': fuer('Steuer-Identifikationsnummer (11 Ziffern)'), 'familienstand:': fuer('Familienstand: Für „getrennt lebend“ gibt es kein eigenes Kästchen. Bitte mit der Elterngeldstelle klären'), 'anlageWohnsitzAusland:': fuer('Zusätzlich die Anlage „Wohnsitz im Ausland“ ausfüllen'), 'anschrift:': fuer('Anschrift'),
-      'anlageStaatsangehoerigkeit:': fuer('Zusätzlich die Anlage „Staatsangehörigkeit“ ausfüllen'), 'krankenkasse:': fuer('Versichertennummer und Ort der Krankenkasse'), 'anlageEinkuenfte:': fuer('Zusätzlich die Anlage „Einkünfte neben dem Elterngeld“ ausfüllen'),
+      'anlageStaatsangehoerigkeit:': fuer('Zusätzlich die Anlage „Staatsangehörigkeit“ ausfüllen'), 'offen:': function (r, k) { return ({ vnr: 'Versichertennummer (steht auf der Gesundheitskarte)', kasseOrt: 'Ort, an dem die Krankenkasse ihren Sitz hat', konto: 'Angabe, auf welches Konto das Elterngeld kommen soll' }[r.slice(0, -1)] || 'Eine weitere Angabe') + (r.slice(-1) === 'B' ? fuer('')('B', k) : ''); }, 'anlageEinkuenfte:': fuer('Zusätzlich die Anlage „Einkünfte neben dem Elterngeld“ ausfüllen'),
       'gewinnUnter35:': fuer('Abschnitt 6.b: Lag der Gewinn im Durchschnitt unter 35 Euro im Monat, kannst du beantragen, dass er nicht zählt'), 'zeitraumVerschieben:': fuer('Abschnitt 6: Bei Selbständigkeit das Kalenderjahr eintragen, das stattdessen zählen soll'), 'monateAnrechnen:': fuer('Abschnitt 6.c: Nur ausfüllen, wenn Monate mit weniger Einkommen trotzdem zählen sollen'),
       'gewinnGeaendert:': fuer('Abschnitt 6.c: Ankreuzen, ob es im verschobenen Zeitraum Gewinn aus Selbständigkeit, Gewerbe oder Landwirtschaft gab'), 'ohneEinkuenfte:': fuer('Abschnitt 7.a: Ohne Einkommen vor der Geburt bleibt dieser Teil leer'), 'mehrElternzeit:': fuer('Abschnitt 11: Mehr als zwei Zeiträume mit Elternzeit bitte auf ein Extrablatt schreiben'), 'arbeitgeberbescheinigung:': fuer('Bescheinigung vom Arbeitgeber über die Elternzeit beilegen, falls die Elterngeldstelle sie verlangt'),
       'email:': fuer('E-Mail-Adresse (freiwillig)'), 'adresszusatz:': fuer('Adresszusatz, zum Beispiel „bei Müller“ (nur wenn nötig)'), 'weitereLeistungArt:': fuer('Bei Rente oder anderer Leistung die genaue Art prüfen. Bei mehreren die zweite in die nächste Zeile schreiben'), 'telefon:': fuer('Telefonnummer'), 'mitteilung:': fuer('Platz für eine Mitteilung an die Elterngeldstelle (nur wenn nötig)'), 'bank:': fuer('Name der Bank'),
@@ -242,11 +250,12 @@ var FragenElterngeld = (function () {
     },
     gruende: {
       veraltet: 'Deine Antworten sind aus einem früheren Monat.', ungeboren: 'Dieses Datum liegt in der Zukunft. Elterngeld kannst du erst nach der Geburt beantragen.', vergangen: 'Der Urlaub ist schon vorbei. Es zählt nur Urlaub ab heute. Planst du keinen mehr, wähle bei der Frage davor „Nein“.',
-      andererVordruck: 'Der Vordruck gilt für Kinder, die ab dem 01.04.2025 geboren oder zur Adoption aufgenommen wurden. Stimmt das Datum, frage deine Elterngeldstelle nach dem passenden Antrag.',
+      andererVordruck: 'Für Kinder, die vor dem 01.04.2025 geboren oder zur Adoption aufgenommen wurden, gibt es einen anderen Vordruck. Deine Elterngeldstelle hat ihn. SoLo macht dir ein Blatt zum Abschreiben.', bisVorVon: 'Das Ende liegt vor dem Anfang. Bitte prüfe die beiden Tage.', monatUngueltig: 'Elterngeld geht nur im 1. bis 32. Lebensmonat. Bitte wähle die Monate neu.',
       pruefen: 'Elterngeld gibt es in der Regel nur, wenn das Kind im selben Haushalt lebt und selbst betreut wird. Bitte bei der Elterngeldstelle klären.',
       widerspruch: function (k) {
         var id = (k.x || {}).id, e = k.a.eg || {};
         return {
+          aufgenommen: 'Dieser Tag liegt vor der Geburt des Kindes. Bitte prüfe beide Daten.', geschwisterAufgenommen: 'Dieser Tag liegt vor der Geburt des Kindes. Bitte prüfe beide Daten.',
           frueh: 'Der errechnete Termin liegt weniger als 6 Wochen nach der Geburt. Bei „Ja“ fragen wir den Termin noch einmal.', mehrlinge: 'Im Haushalt stehen mehr Kinder mit diesem Geburtsdatum.', mutterschaft: 'Du hast „Keine“ und zugleich eine Leistung angegeben.',
           allein: e.entlastung === 'nein' ? 'Der erste Punkt gilt nur mit Steuerklasse II oder Anspruch auf den Entlastungsbetrag.' : 'Der erste Punkt gilt nur, wenn keine Partnerin, kein Partner und auch nicht der andere Elternteil bei dir wohnt.',
           anderer: 'In deinem Haushalt ist keine Partnerin und kein Partner eingetragen. Trage die Person zuerst im Haushalt ein oder ändere die Antwort.', wer: 'Beide zusammen geht nur mit Angaben zum anderen Elternteil und nicht, wenn du als alleinerziehend giltst.',

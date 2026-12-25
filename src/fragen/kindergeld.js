@@ -31,7 +31,12 @@ var FragenKindergeld = (function () {
       lies: function (k) { return (k.p.kg || {})[id]; }, setz: function (k, v) { kg(k)[id] = v; if (k.p.kiz) delete k.p.kiz[id]; } };
   }
 
+  var SEIT = { verheiratet: ['Seit wann bist du verheiratet?', 'Seit wann ist {n} verheiratet?'], eingetragen: ['Seit wann lebst du in einer eingetragenen Lebenspartnerschaft?', 'Seit wann lebt {n} in einer eingetragenen Lebenspartnerschaft?'], verwitwet: ['Seit wann bist du verwitwet?', 'Seit wann ist {n} verwitwet?'] };
+
   var fragen = {
+    // Heirat, Verpartnerung, Verwitwung: Der Vordruck verlangt „seit“. Trennung, Scheidung, Aufhebung: getrenntSeit in gemeinsam.js. Gleich in Kindergeld und Kinderzuschlag
+    familienstandSeit: { art: 'datum', weiss: true, aendern: ['familienstand'], wenn: function (k) { return !!SEIT[(k.p || {}).familienstand]; }, text: function (k) { var t = SEIT[(k.p || {}).familienstand]; return t ? t[k.i ? 1 : 0].replace('{n}', txt(k.p.vor) || 'diese Person') : 'Seit wann gilt dieser Familienstand?'; }, hilfe: '',
+      lies: function (k) { var s = k.p.familienstandSeit || {}; return s.stand !== k.p.familienstand ? undefined : s.weiss ? 'weiss' : s.am; }, setz: function (k, v) { if (v !== 'weiss') k.p.familienstandSeit = { stand: k.p.familienstand, am: v }; else if (!(k.p.familienstandSeit || {}).am || k.p.familienstandSeit.stand !== k.p.familienstand) k.p.familienstandSeit = { stand: k.p.familienstand, weiss: true }; } },
     // Ohne Person: Bei keinem Kind steht „beantragen“ → ein Kind auswählen
     status: { art: 'wahl', text: function (k) { return k.p ? 'Was gilt beim Kindergeld für ' + kind(k) + '?' : 'Für welches Kind möchtest du Kindergeld beantragen?'; },
       hilfe: function (k) { var x = alter(k); return x === null || x < 18 ? '' : x >= 25 ? 'Ab 25 geht das nur bei einer Behinderung, die schon vorher da war und wegen der das Kind nicht für sich sorgen kann.' : 'Ab 18 geht das nur in bestimmten Fällen, zum Beispiel in Schule, Ausbildung oder Studium.'; },

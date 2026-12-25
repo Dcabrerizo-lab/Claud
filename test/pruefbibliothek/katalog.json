@@ -4763,7 +4763,7 @@
   {
    "id": "af-kiz-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie",
+   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie; Partner stellt den Antrag: gleiche Einträge wie direkt so erfasst, Konto nur bei eigenem Inhaber; Familienstand „seit“ nie vom falschen Stand",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4782,7 +4782,7 @@
   {
    "id": "af-fragen-kinderzuschlag",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabelle Kinderzuschlag: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat mit veralteten Angaben), richtiger 6-Monats-Zeitraum mit und ohne laufenden Kinderzuschlag, genaue Tage bei 1 bis 12 Tagen, Bestätigung immer mit Datum, jeder Punkt „von Hand“ mit Text",
+   "pruefung": "Fragen-Tabelle Kinderzuschlag: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat mit veralteten Angaben), richtiger 6-Monats-Zeitraum mit und ohne laufenden Kinderzuschlag, genaue Tage bei 1 bis 12 Tagen, Bestätigung immer mit Datum, jeder Punkt „von Hand“ mit Text; stellt die zweite Person den Antrag, landet jede Antwort bei der echten Person",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -6718,7 +6718,7 @@
   {
    "id": "af-elterngeld-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag auf Elterngeld: jeder Wert im richtigen Feld und in der richtigen Spalte, jede offene Frage gemeldet und nie „nein“, Geschwister nur bei erfüllter Bedingung, unbekannter Elternteil ohne Sackgasse, zu lange Namen nie halb, veränderliche Angaben nur im Monat ihrer Bestätigung, nie Unterschrift, Ort, Datum oder Einwilligung in den Datenabruf",
+   "pruefung": "Haushaltsakte → Antrag auf Elterngeld: jeder Wert im richtigen Feld und in der richtigen Spalte, jede offene Frage gemeldet und nie „nein“, Geschwister nur bei erfüllter Bedingung, unbekannter Elternteil ohne Sackgasse, zu lange Namen nie halb, veränderliche Angaben nur im Monat ihrer Bestätigung, nie Unterschrift, Ort, Datum oder Einwilligung in den Datenabruf; Lebensmonate bei Geburt am 29., 30., 31. nach §§ 187, 188 BGB (für die Fable-Rechtsprüfung vorgemerkt), Aufnahme vor der Geburt und Ende vor Anfang gemeldet, unmögliche Monate nie still weggelassen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
