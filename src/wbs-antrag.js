@@ -195,7 +195,16 @@ var WbsAntrag = (function () {
       getPage: function (n) { return doc.getPage(n).then(function (pg) { return { getAnnotations: function () { return pg.getAnnotations().then(function (l) { return l.map(function (w) { if (w.subtype !== 'Widget') return w; if ((fassung.leeren || []).indexOf(w.fieldName) >= 0 && weg.indexOf(w.id) < 0) weg.push(w.id); if (vor[w.fieldName] === undefined || txt(w.fieldValue) !== vor[w.fieldName]) return w; var k = {}; Object.keys(w).forEach(function (y) { k[y] = w[y]; }); k.fieldValue = ''; return k; }); }); } }; }); },
       saveDocument: function () { weg.forEach(function (id) { doc.annotationStorage.setValue(id, { value: '' }); }); return doc.saveDocument(); } }; }) }; } };
   }
+  // Zusammengehöriges nie halb: Einnahmen einer Person, Begründung über mehrere Zeilen, Zeile zur Schwerbehinderung
+  function gruppe(art, k) { var m = /^(e\d)(name|[ab]\d|steuern|rv|kv)/.exec(k) || /^(b[0-3])(name|gdb|datum|sb|pf|pg)/.exec(k) || /^(grund|bedarf|raum|dringend)\d$/.exec(k); return m ? m[1] : art === 'BE_EK' && /^[ajmb]\d+$/.test(k) ? 'einnahmen' : ''; }
   function fuellen(P, bytes, liste) {
+    return einmal(P, bytes, liste).then(function (y) {
+      var g = y.zuLang.map(function (k) { return gruppe(liste.art, k); }).filter(Boolean); if (!g.length) return y;
+      var weg = [], rest = liste.filter(function (e) { if (g.indexOf(gruppe(liste.art, e.k)) < 0) return true; weg.push(e.k); return false; }); rest.art = liste.art;
+      return einmal(P, bytes, rest).then(function (z) { z.zuLang = z.zuLang.concat(weg); return z; });
+    });
+  }
+  function einmal(P, bytes, liste) {
     var alleF = F().FASSUNGEN; return W().lesen(P, bytes, alleF).then(function (r) {
       var raus = [], rest = liste; if (r.fassung) { rest = liste.filter(function (e) { var w = e.wert == null ? null : r.felder.filter(function (y) { return y.name === r.fassung.felder[e.k]; })[0]; if (!w || !w.mehr || passtMehr(w, e.wert)) return true; raus.push(e.k); return false; }); rest.art = liste.art; }
       return W().fuellen(huelle(P, r.fassung), bytes, rest, alleF).then(function (y) { y.zuLang = y.zuLang.concat(raus); y.behoerde = r.fassung.behoerde || ''; return y; }); // behoerde: Datei gehört zu dieser Stelle, bei anderen nicht verwenden
