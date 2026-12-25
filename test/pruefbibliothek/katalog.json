@@ -4898,6 +4898,63 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-kette-antraege",
+   "bereich": "Bedienung",
+   "pruefung": "Ganzer Antragsweg am Stück: Check → Ergebnis → Mappe → Antrag → Vordruck → abgeschickt → Bescheid prüfen → Widerspruch, für Jobcenter, Wohngeld, Kinderzuschlag, Sozialhilfe und Pflegegrad, privat und Beratung; eingebaute Fehler (Miete gekürzt, Einkommen zu hoch, Pflegegrad zu niedrig) benannt, Gegenprobe ohne erfundenen Grund",
+   "herkunft": "Prozessketten Antragsweg, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-antraege.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-kette-antraege-haushalt",
+   "bereich": "Bedienung",
+   "pruefung": "Ein Haushalt, fünf Anträge hintereinander: keine gemeinsame Frage zweimal, überall dieselben Werte; einmal geändert (Name, Umzug) in allen Anträgen und im Absender neu, alter Wert nirgends; privat und Beratung",
+   "herkunft": "Prozessketten Antragsweg, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-antraege-haushalt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-kette-antraege-stoerung",
+   "bereich": "Bedienung",
+   "pruefung": "Unterbrechungen mitten im Antrag: Vorgangswechsel, Neustart, PIN-Sperre, Zurück, Alles löschen, Person ergänzen und entfernen, Trennung, Umzug: nichts verloren, nichts vom anderen Vorgang, nichts von Entfernten im fertigen Antrag",
+   "herkunft": "Prozessketten Antragsweg, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-antraege-stoerung.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-kette-absender",
    "bereich": "Bedienung",
    "pruefung": "Name, Anschrift, Geburtsdatum aus dem Antrag stehen als Absender in allen Schreiben (jedes Schreiben × privat/Beratung); eigene Angaben nie still überschrieben, nur die antragstellende Person, neue Anschrift erst nach der Umzugsfrage, nichts bleibt nach Vorgangswechsel oder Löschen; andere Person im Antrag (Name und Geburtsdatum anders oder kein Namensteil gleich): fragen, nichts mischen",
