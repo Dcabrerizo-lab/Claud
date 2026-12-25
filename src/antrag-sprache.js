@@ -34,32 +34,39 @@ var AntragSprache = (function () {
   function kleben(s, eigen) { FEST.concat(Object.keys(eigen || {}).filter(function (n) { return n.length < 60 && n.indexOf(' ') > 0; })).forEach(function (n) { if (s.length > n.length && s.indexOf(n) >= 0) s = s.split(n).join(n.replace(/ /g, K)); }); return s; }
   function loesen(s) { return s.replace(/\u2007/g, ' '); }
   function finde(f, s0, eigen, tiefe) {
-    var s = loesen(s0); if (f.genau[s]) return f.genau[s]; if (ZAHL.test(s)) return s; if (eigen && eigen[s]) return null; if (tiefe > 4) return null;
+    var s = loesen(s0); if (f.genau[s]) return f.genau[s]; if (ZAHL.test(s)) return s; if (eigen && eigen[s]) return null; var eu = /^([\d.,]+) Euro$/.exec(s); if (eu && f.genau.Euro) return eu[1] + ' ' + f.genau.Euro; if (tiefe > 4) return null;
     var gross = s.charAt(0), a = f.genau[(gross === gross.toLowerCase() ? gross.toUpperCase() : gross.toLowerCase()) + s.slice(1)]; if (a) return a; s = tiefe ? s0 : kleben(s0, eigen);
+    var vor = halb, r = muster(f, s, eigen, tiefe), auf; if (r !== null && halb > vor && tiefe < 4 && s.indexOf(', ') > 0 && (auf = aufzaehlung(f, s, eigen, tiefe)) !== null) { halb = vor; return auf; } if (r === null && s !== loesen(s)) r = muster(f, loesen(s), eigen, tiefe); return r === null ? teilen(f, s, eigen, tiefe) : r; // „der andere Elternteil“ steht auch fest in Mustern
+  }
+  function muster(f, s, eigen, tiefe) {
     for (var i = 0; i < f.muster.length; i++) {
       var m = f.muster[i]; if (s.lastIndexOf(m.anfang, 0) !== 0 || s.slice(s.length - m.ende.length) !== m.ende) continue;
       var t = m.re.exec(s); if (!t) continue; if (m.fest < 5 && !m.namen.every(function (n, j) { return ganz(f, t[j + 1], eigen, tiefe + 1); })) continue; // fast nur Platzhalter: nur, wenn die Teile bekannt sind
       return setzeEin(f, m, t, eigen, tiefe);
     }
-    return teilen(f, s, eigen, tiefe);
+    return null;
   }
-  function setzeEin(f, m, t, eigen, tiefe) { return m.ziel.replace(/\{(\w+)\}/g, function (x, n) { var j = m.namen.indexOf(n); if (j < 0) return x; var w = t[j + 1], frei = loesen(w); return eigen && eigen[frei] ? frei : finde(f, w, eigen, tiefe + 1) || frei; }); }
-  function ganz(f, s, eigen, tiefe) { return !!(eigen && eigen[loesen(s)]) || finde(f, s, eigen, tiefe) !== null; }
+  function setzeEin(f, m, t, eigen, tiefe) { return m.ziel.replace(/\{(\w+)\}/g, function (x, n) { var j = m.namen.indexOf(n); if (j < 0) return x; var w = t[j + 1], frei = loesen(w); if (eigen && eigen[frei]) return frei; var u = finde(f, w, eigen, tiefe + 1); if (u === null) halb++; return u || frei; }); }
+  function ganz(f, s, eigen, tiefe) { if (eigen && eigen[loesen(s)]) return true; var vor = halb, u; halb = 0; u = finde(f, s, eigen, tiefe); var ok = u !== null && !halb; halb = vor; return ok; }
+  var halb = 0; // zählt Ergebnisse, in denen ein Teil deutsch geblieben ist; eine Aufzählung gilt nur, wenn jeder Teil ganz bekannt ist
+  function aufzaehlung(f, s, eigen, tiefe) {
+    // Aufzählung: Ein Teil kann selbst ein Komma enthalten („Versicherung, die später Geld auszahlt“), der längste bekannte zuerst
+    var k = s.split(', '), alle = [], n = 0; if (k.length < 2) return null; var vor = halb;
+    for (var e = 0; e < k.length;) { var d = Math.min(k.length, e + 5), w = null, z = ''; for (; d > e; d--) { if (d - e === k.length) continue; z = k.slice(e, d).join(', '); halb = 0; w = eigen && eigen[loesen(z)] ? loesen(z) : finde(f, z, eigen, Math.max(4, tiefe + 1)); if (halb) w = null; if (w !== null) break; } if (w === null) { halb = vor; return null; } if (!ZAHL.test(z) && w !== z) n++; alle.push(w); e = d; }
+    halb = vor; return n ? alle.join(', ') : null;
+  }
   // Mehrere Sätze hintereinander, „Frage: Antwort“ oder eine Aufzählung: Teil für Teil. Aufzählungen nur, wenn jeder Teil bekannt ist
   function teilen(f, s, eigen, tiefe) {
-    var ab = s.indexOf(': '); if (ab > 0 && f.genau[loesen(s.slice(ab + 2))]) return (finde(f, s.slice(0, ab), eigen, tiefe + 1) || s.slice(0, ab)) + ': ' + f.genau[loesen(s.slice(ab + 2))]; // „Formular: ganzer bekannter Text“, auch mit mehreren Sätzen
+    var ab = s.indexOf(': '); if (ab > 0 && f.genau[loesen(s.slice(ab + 2))]) { var kopf = finde(f, s.slice(0, ab), eigen, tiefe + 1); if (kopf === null && !(eigen && eigen[loesen(s.slice(0, ab))])) halb++; return (kopf || s.slice(0, ab)) + ': ' + f.genau[loesen(s.slice(ab + 2))]; } // „Formular: ganzer bekannter Text“, auch mit mehreren Sätzen
+    if (tiefe < 4 && s.indexOf(', ') > 0) { var auf = aufzaehlung(f, s, eigen, tiefe); if (auf !== null) return auf; }
     var saetze = s.split(/([.!?…]“?) (?=[A-ZÄÖÜ„])/), l = []; for (var i = 0; i < saetze.length; i += 2) l.push(saetze[i] + (saetze[i + 1] || ''));
     if (l.length > 1) { // längste bekannte Satzfolgen zuerst
-      var aus = [], treffer = 0; for (var a = 0; a < l.length;) { var b = l.length, u = null; for (; b > a; b--) { if (b - a === l.length) continue; u = finde(f, l.slice(a, b).join(' '), eigen, tiefe + 1); if (u !== null) break; } if (u !== null) { aus.push(u); treffer++; a = b; } else { aus.push(l[a]); a++; } }
+      var aus = [], treffer = 0; for (var a = 0; a < l.length;) { var b = l.length, u = null; for (; b > a; b--) { if (b - a === l.length) continue; u = finde(f, l.slice(a, b).join(' '), eigen, tiefe + 1); if (u !== null) break; } if (u !== null) { aus.push(u); treffer++; a = b; } else { aus.push(l[a]); if (!(eigen && eigen[loesen(l[a])])) halb++; a++; } }
       return treffer ? aus.join(' ') : null;
     }
-    var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || y !== null) return (x || p[1]) + ': ' + (y || p[2]); }
+    var p = /^(.{2,}?): (.+)$/.exec(s), x, y; if (p) { x = finde(f, p[1], eigen, tiefe + 1); y = finde(f, p[2], eigen, tiefe + 1); if (x !== null || y !== null) { if ((x === null && !(eigen && eigen[loesen(p[1])])) || (y === null && !(eigen && eigen[loesen(p[2])]))) halb++; return (x || p[1]) + ': ' + (y || p[2]); } }
     p = /^(.+) \(([^()]+)\)$/.exec(s); if (p) { x = finde(f, p[1], eigen, tiefe + 1); if (x !== null) return x + ' (' + (finde(f, p[2], eigen, tiefe + 1) || p[2]) + ')'; }
     if (s.indexOf('; ') > 0) { var q = s.split('; ').map(function (v) { return eigen && eigen[loesen(v)] ? loesen(v) : finde(f, v, eigen, tiefe + 1); }); return q.some(function (v) { return v === null; }) ? null : q.join('; '); }
-    // Aufzählung: Ein Teil kann selbst ein Komma enthalten („Versicherung, die später Geld auszahlt“), der längste bekannte zuerst
-    var k = s.split(', '), alle = [], n = 0; if (k.length < 2) return null;
-    for (var e = 0; e < k.length;) { var d = Math.min(k.length, e + 5), w = null, z = ''; for (; d > e; d--) { if (d - e === k.length) continue; z = k.slice(e, d).join(', '); w = eigen && eigen[loesen(z)] ? loesen(z) : d - e > 1 ? f.genau[loesen(z)] || null : finde(f, z, eigen, 5); if (w !== null) break; } if (w === null) return null; if (!ZAHL.test(z) && w !== z) n++; alle.push(w); e = d; }
-    return n ? alle.join(', ') : null;
     return null;
   }
   // Text mit Rand (Leerzeichen, Zeichen wie „+“, „←“, „✓“) übersetzen; null, wenn unbekannt

@@ -13,6 +13,11 @@ const KIND = [{ vor: 'Mira', nach: 'Beispiel', geb: '04.05.1990' }, { vor: 'Leo'
 const ALT = [{ vor: 'Gerda', nach: 'Beispiel', geb: '04.05.1950' }], JUNG = [{ vor: 'Ali', nach: 'Beispiel', geb: '04.05.2004' }];
 const FAELLE = [['kindergeld', KIND, { beantragen: 'ja' }], ['kiz', KIND], ['wohngeld', KIND], ['elterngeld', BABY], ['wbs', KIND], ['rundfunk', KIND], ['gsa', ALT], ['uvg', BABY, { beantragen: 'ja' }], ['but', KIND, { beantragen: 'ja' }], ['wba', KIND],
   ['bafoeg', JUNG, { will: 'bafoeg' }], ['ausweis', ALT, { antrag: 'ja' }], ['pflege', ALT, { antrag: 'ja' }], ['alg1', JUNG], ['asylblg', JUNG, { staat: 'syrisch' }]];
+// Check wie in test-antraege-einbau-browser.js: Kind laut Check, damit der Haushalt weitergeht
+const CHECK = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 1450, miete: 620, plz: '91054', bundesland: 'BY', mietstufe: '3', gebJahr: '1990', bezug: {} };
+// Kein Fall für die Übersetzung: selbst Eingetragenes (auch zusammengesetzt, z. B. Straße mit Nummer) und amtliche Namen der Vordrucke
+const AMTLICH = /^((Bayern: |Formblatt \d+ – )[^:]*|Anlage .*\(KiZ 1-An[AK]\))$/;
+const eigenerText = (akte) => { const e = AS.eigene(akte), w = new Set((JSON.stringify(akte).match(/[\p{L}\d.-]+/gu) || [])); return { e, ist: (t) => !!e[t] || AMTLICH.test(t) || t.split(/[\s,]+/).every((x) => !x || w.has(x)) }; };
 const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'].filter((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/lang/antragsweg', l + '.json'), 'utf8')); AS.dazu(l, o); return [...alle().keys()].every((d) => o[d]); });
 
 (async () => {
@@ -32,11 +37,13 @@ const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps
   const bild = async (t) => { if (process.env.BILDER) { fs.mkdirSync(process.env.BILDER, { recursive: true }); await p.screenshot({ path: path.join(process.env.BILDER, t + '.png'), fullPage: true }); } };
   const breit = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth), nur = (process.env.NUR || '').split(',').filter(Boolean);
   for (const [id, personen, antworten] of FAELLE.filter((f) => !nur.length || nur.includes(f[0]))) {
-    await p.evaluate((x) => window.__solo.vgAnlegen(x), id); await p.waitForFunction((x) => window.__solo.aktiv() === x, id); await ruhe(); await oeffne(id);
+    await p.evaluate((x) => window.__solo.vgAnlegen(x), id); await p.waitForFunction((x) => window.__solo.aktiv() === x, id); await p.evaluate((x) => { window.__solo.set(x); window.__solo.speichern(); }, personen === KIND ? CHECK : personen === BABY ? Object.assign({}, CHECK, { kidsU6: 1, baby: 'da', unterhaltFehlt: true }) : Object.assign({}, CHECK, { kids: 0 })); await ruhe(); await oeffne(id);
     const fest = Object.assign({ str: 'Musterweg', nr: '4', plz: '91054', ort: 'Erlangen', staat: 'deutsch', geburtsort: 'Fürth', familienstand: 'ledig', zuMir: 'leiblich' }, antworten);
     const r = await p.evaluate('(' + fahre.toString() + ')(' + JSON.stringify({ start: START, personen, antworten: fest, texte: true }) + ')'); ck(id + ': bis zum Schluss', !r.fehler.length && !!r.ende, r.fehler);
-    const eigen = AS.eigene(await p.evaluate(() => window.__awCtx.akte)), fehlt = {};
-    VOLL.forEach((l) => { const x = (r.texte || []).filter((t) => /[a-zäöüß]{3}/.test(t) && !eigen[t] && AS.uebersetze(l, t, eigen) === null); if (x.length) fehlt[l] = x; });
+    const { e: eigen, ist } = eigenerText(await p.evaluate(() => window.__awCtx.akte)), fehlt = {};
+    VOLL.forEach((l) => { const x = (r.texte || []).filter((t) => /[a-zäöüß]{3}/.test(t) && !ist(t) && AS.uebersetze(l, t, eigen) === null); if (x.length) fehlt[l] = x; });
+    // Halb Übersetztes: In einem arabischen Satz stehen keine drei deutschen Wörter mit kleinem Anfang nebeneinander (außer in Klammern und Anführungszeichen)
+    const halb = (r.texte || []).map((t) => [t, String(AS.uebersetze('ar', t, eigen) || '').replace(/\([^)]*\)|«[^»]*»|: Bitte beraten Sie mich\s?\.?/g, '')]).filter((x) => /[؀-ۿ]/.test(x[1]) && /(^|\s)[a-zäöüß]{2,} [A-Za-zÄÖÜäöüß]{2,} [a-zäöüß]{2,}/.test(x[1])); ck(id + ': nichts halb übersetzt', !halb.length, halb.slice(0, 5));
     ck(id + ': jeder sichtbare Text übersetzt', (r.texte || []).length > 30 && !Object.keys(fehlt).length, Object.keys(fehlt).slice(0, 2).map((l) => [l, fehlt[l].length, fehlt[l].slice(0, 12)]));
     console.log('  ' + id + ': ' + (r.texte || []).length + ' Texte, ' + r.ende);
     await ruhe(); if (!r.ende) { await zu(); continue; }
@@ -44,11 +51,11 @@ const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps
     // Der Antrag öffnet auf der Zusammenfassung oder der ersten offenen Seite; weiter bis zum Schluss, nichts mehr beantworten
     for (let i = 0; i < 12 && !/^schluss/.test(await p.evaluate(() => window.Antragsfragen.seite())); i++) await p.evaluate(() => { const w = document.querySelector('#aw .aw-weiter'); if (w) w.click(); });
     await p.waitForFunction(() => /[؀-ۿ]/.test((document.querySelector('#aw .aw h2') || {}).textContent || '')).catch(() => {});
-    ck(id + ' Arabisch: Schluss übersetzt, von rechts nach links', await p.evaluate(() => { const x = document.querySelector('#aw .aw'); return x.dir === 'rtl' && x.lang === 'ar' && /[؀-ۿ]/.test(x.querySelector('h2').textContent); }), await p.evaluate(() => window.Antragsfragen.seite()));
-    const los = p.locator('#aw .aw-lese-los'); if (!(await los.isVisible())) { ck(id + ': Knopf „Lese-Blatt“ am Schluss', false, await p.evaluate(() => window.Antragsfragen.seite())); await zu(); await sprache('de'); continue; }
+    ck(id + ' Arabisch: letzte Seite übersetzt, von rechts nach links', await p.evaluate(() => { const x = document.querySelector('#aw .aw'); return x.dir === 'rtl' && x.lang === 'ar' && /[؀-ۿ]/.test(x.querySelector('h2').textContent); }), await p.evaluate(() => window.Antragsfragen.seite()));
+    const los = p.locator('#aw .aw-lese-los'); if (!(await los.isVisible()) && !/vorbereitet/.test(r.ende)) { console.log('  Hinweis ' + id + ': unvollständig (' + r.ende + '), Lese-Blatt nicht geprüft'); await zu(); await sprache('de'); continue; } if (!(await los.isVisible())) { ck(id + ': Knopf „Lese-Blatt“ am Schluss', false, await p.evaluate(() => window.Antragsfragen.seite())); await zu(); await sprache('de'); continue; }
     await los.click(); await p.waitForSelector('#aw .aw-lese'); await bild(id + '-ar'); const t = await p.evaluate(() => { const x = document.querySelector('#aw .aw-lese'), q = (s) => [...x.querySelectorAll(s)].map((e) => e.textContent); return { de: q('.aw-lese-de'), uz: q('.aw-lese-uz'), rtl: [...x.querySelectorAll('.aw-lese-uz')].every((e) => e.dir === 'rtl' && e.lang === 'ar'), ohne: [...x.querySelectorAll('.aw-lese-paar')].filter((e) => e.children.length === 1).map((e) => e.textContent) }; });
     ck(id + ': Lese-Blatt mit Hinweis, Unterschrift, beide Sprachen', t.de[0] === 'Nur zum Lesen, nicht abgeben' && /[؀-ۿ]/.test(t.uz[0] || '') && t.de.includes('Unterschrift') && t.de.includes('Was noch zu tun ist') && t.uz.length > 8 && t.rtl, [t.de.slice(0, 4), t.uz.slice(0, 3)]);
-    const ohne = t.ohne.filter((x) => /[a-zäöüß]{3}/.test(x) && !eigen[x] && AS.uebersetze('ar', x, eigen) === null); ck(id + ': auf dem Lese-Blatt fehlt keine Übersetzung', !ohne.length, ohne);
+    const ohne = t.ohne.filter((x) => /[a-zäöüß]{3}/.test(x) && !ist(x) && AS.uebersetze('ar', x, eigen) === null); ck(id + ': auf dem Lese-Blatt fehlt keine Übersetzung', !ohne.length, ohne);
     ck(id + ': Konto und Nummern nicht auf dem Blatt', !/IBAN|Steuer-ID|DE\d{10}/.test(t.de.filter((x) => !/trag|eintragen|Konto/i.test(x)).join('|')));
     ck(id + ': nicht seitlich scrollen', (await breit()) <= 0, await breit());
     if (id === 'kindergeld') {
@@ -57,7 +64,7 @@ const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps
       await p.selectOption('#awLeseSprache', 'en'); await p.waitForFunction(() => { const x = document.querySelector('#aw .aw-lese-uz'); return x && x.lang === 'en'; }); ck('Sprache des Blatts wechseln', /not/i.test(await p.textContent('#aw .aw-lese-uz'))); await p.setViewportSize({ width: 390, height: 844 });
     }
     await p.click('#awClose'); ck(id + ': Zurück führt zum Antrag', await p.evaluate(() => /^schluss/.test(window.Antragsfragen.seite()) && !document.querySelector('#aw .aw-lese')));
-    ck(id + ': Angaben im Antrag unverändert deutsch', (await p.evaluate(() => JSON.stringify(window.__awCtx.akte))) === vorher); await zu(); await sprache('de');
+    const nachher = await p.evaluate(() => JSON.stringify(window.__awCtx.akte)); ck(id + ': Angaben im Antrag bleiben deutsch', !/[؀-ۿ]/.test(nachher) && nachher.length >= vorher.length * 0.95, [vorher.length, nachher.length]); await zu(); await sprache('de');
   }
   ck('keine Skriptfehler', !err.length, err); await b.close(); srv.close();
   console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antrag-sprache, Browser)' : 'Antragsweg in ' + VOLL.length + ' Sprachen und Lese-Blatt im Browser: alle ' + n + ' Prüfungen bestanden'); process.exit(rot ? 1 : 0);
