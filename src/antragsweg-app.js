@@ -43,6 +43,10 @@ var AntragswegApp = (function () {
     'EG-BUND': [['Antrag auf Elterngeld', 'bundeseinheitlicher Vordruck'], { url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf', ohne: ['SN'], vielleicht: true }, { land: ['SN'], url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf' }],
     BAF1: [['Formblatt 1', 'der BAföG-Antrag selbst'], { url: BAF + '1.pdf?__blob=publicationFile' }], BAF3: [['Formblatt 3', 'Einkommen der Eltern oder des Ehepartners'], { url: BAF + '3.pdf?__blob=publicationFile' }], BAF4: [['Formblatt 4', 'eigene Kinder'], { url: BAF + '4.pdf?__blob=publicationFile' }],
     'WG-BW': [[MZ, 'Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WG-BB': [[MZ, 'Brandenburg'], { url: 'https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf' }],
+    // seite statt url: Die Adresse der Datei ließ sich hier nicht prüfen (Sperre oder keine Verbindung, 25.12.2026). Die Person lädt die Datei auf der Seite des Amts und wählt sie aus; der Prüfwert entscheidet
+    // HB: gleiche Datei wie Baden-Württemberg (docs/VORDRUCKE-LAENDER.md), bau.bremen.de lehnt den Abruf ab. NW: Datei nicht gesehen → nur die Seite des Amts
+    'WG-NW': [[MZ, 'Nordrhein-Westfalen'], { seite: 'https://www.mhkbd.nrw/themenportal/wohngeld' }], 'WG-HB': [[MZ, 'Bundesweites Muster, von sbwmedia.landbw.de (Baden-Württemberg)'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }],
+    'WG-HH': [[MZ, 'Hamburg'], { seite: 'https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982' }],
     'WG-SL': [[MZ, 'Saarland'], { url: 'https://www.saarland.de/SharedDocs/Downloads/DE/mibs/tp_bauen_und_wohnen/wohngeld/Antrag_Mietzuschuss.pdf?__blob=publicationFile&v=9' }], 'WG-BE': [[MZ, 'Berlin'], { url: BE + 'bauwohnwog1-1.pdf' }], 'WG-SN': [[MZ, 'Sachsen, Datei der Stadt Dresden'], { vielleicht: true, url: 'https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Mietzuschuss.pdf' }],
     'WG-RP': [[MZ, 'Rheinland-Pfalz'], { url: 'https://mkbwk.rlp.de/fileadmin/07/Bilder/Themen/Bauen_und_Wohnen/Wohngeld/Antrag_auf_Mietzuschuss.pdf' }], 'WG-MV': [[MZ, 'Mecklenburg-Vorpommern'], { url: 'https://land-mv.de/sites/default/files/documents/Antrag%2520auf%2520Mietzuschuss.pdf' }],
     'WG-HE': [[MZ, 'Hessen, Datei des Kreises Groß-Gerau'], { vielleicht: true, url: 'https://www.kreisgg.de/fileadmin/Soziale_Sicherung_Chancengleichheit/Wohngeldstelle/Formulare/MZAntrag2023Hessen.pdf' }], 'WG-NI': [[MZ, 'Niedersachsen'], { url: 'https://www.bus.formularservice.niedersachsen.de/cpa/cfs/eject/pdf?MANDANTID=4&FORMID=3692&INFODIENSTE_OE_ID=347453745' }],
@@ -51,12 +55,12 @@ var AntragswegApp = (function () {
     'WBS-BY': [['Antrag auf Wohnberechtigung (WBS I)', 'Bayern'], { url: 'https://stmb.bayern.de/assets/stmi/wohnen/wohnberechtigungundrecht/formblatt_wbs_i_ausf%C3%BCllbar.pdf' }], 'WBS-BY_3A': [['Einkommenserklärung (Stabau III a)', 'für dich'], { url: 'https://mobilitaet.bayern.de/assets/stmi/wohnen/foerderung/antrag_stabau_iiia.pdf' }], 'WBS-BY_3B': [['Einkommenserklärung (Stabau III b)', 'für weitere Personen'], { url: 'https://mobilitaet.bayern.de/assets/stmi/wohnen/wohnberechtigungundrecht/antrag_stabau_iiib_mai_2018.pdf' }],
     'WBS-BB': [['Antrag auf einen Wohnberechtigungsschein', 'Brandenburg'], { url: 'https://bravors.brandenburg.de/sixcms/media.php/66/Antrag%20WBS.pdf' }], 'WBS-BW': [['Antrag auf einen Wohnberechtigungsschein', 'Baden-Württemberg, Datei der Gemeinde Karlsbad'], { url: 'https://www.karlsbad.de/resources/ecics_3302.pdf' }],
     'WBS-RP': [['Antrag auf einen Wohnberechtigungsschein', 'Verbandsgemeinde Herrstein-Rhaunen'], { kreis: ['07134'], url: 'https://www.vg-hr.de/bilder-dokumente/dokumente-pdf-s-formulare/formulare-allgemein/9-vordruck-antrag-wohnberechtigungsschein-17-lwofg.pdf' }],
-    UVG: [['Antrag auf Unterhaltsvorschuss', 'für jedes Kind'], { land: ['NI'], vielleicht: true, url: 'https://www.ms.niedersachsen.de/download/153806/Antragsvordruck_Unterhaltsvorschuss.pdf' }, { kreis: ['08117'], nurFuer: 'Landkreis Göppingen', url: 'https://www.landkreis-goeppingen.de/site/LRA-GP-Internet-2024/get/params_E-1363055254/22289546/Antrag_Unterhaltsvorschuss_UA_aktual_07-2026.pdf' },
-      { kreis: ['08116'], nurFuer: 'Landkreis Esslingen', url: 'https://www.landkreis-esslingen.de/site/LRA-ES-Internet-2019/get/params_E-1513760983/17137560/UVG%20Antrag%2032-101%2812.2025%29.pdf' }, { kreis: ['09163'], nurFuer: 'Stadt Rosenheim', url: 'https://www.rosenheim.de/fileadmin/Buergerservice/Kinder-und-Jugendliche/Unterhaltsvorschuss/UVG_Antrag_2026.pdf' }],
+    UVG: [['Antrag auf Unterhaltsvorschuss', 'für jedes Kind'], { land: ['NI'], vielleicht: true, url: 'https://www.ms.niedersachsen.de/download/208763/Antragsvordruck_Unterhaltsvorschuss.pdf' }, { kreis: ['08117'], nurFuer: 'Landkreis Göppingen', url: 'https://www.landkreis-goeppingen.de/site/LRA-GP-Internet-2024/get/params_E-1363055254/22289546/Antrag_Unterhaltsvorschuss_UA_aktual_07-2026.pdf' },
+      { kreis: ['08116'], nurFuer: 'Landkreis Esslingen', url: 'https://www.landkreis-esslingen.de/site/LRA-ES-Internet-2019/get/params_E1505832370/17137560/UVG%20Antrag%20%2809.2026%29.pdf' }, { kreis: ['09163'], nurFuer: 'Stadt Rosenheim', url: 'https://www.rosenheim.de/fileadmin/Buergerservice/Kinder-und-Jugendliche/Unterhaltsvorschuss/UVG_Antrag_2026.pdf' }],
     BUT: [['Antrag auf Bildung und Teilhabe', 'Landkreis Heilbronn'], { kreis: ['08125'], url: 'https://www.landkreis-heilbronn.de/antrag-auf-leistungen-fuer-bildung-und-teilhabe-barrierefrei-pdf.128481.htm' }],
     'SGB12-H': [['Antrag auf Leistungen nach SGB XII', 'Region Hannover'], { url: 'https://www.hannover.de/Leichte-Sprache/content/download/753293/file/Antrag-auf-Leistungen-nach-SGB-XII_Stand-2026-10.pdf' }], 'SGB12-SR': [['Antrag auf Leistungen nach dem SGB XII', 'Landkreis Straubing-Bogen'], { url: 'https://www.landkreis-straubing-bogen.de/media/8579/erstantrag.pdf' }],
     'SB-BY': [['Antrag auf Feststellung einer Behinderung', 'Bayern'], { url: 'https://www.zbfs.bayern.de/imperia/md/content/stmas/zbfs_2022/fb_iii/schwbg-antrag_2026_barrierefrei.pdf' }], 'SB-BE': [['Antrag auf Feststellung einer Behinderung', 'Berlin'], { url: 'https://www.berlin.de/lageso/_assets/behinderung/schwerbehinderung-versorgungsamt/publikationen/antrag-auf-feststellung-einer-behinderung.pdf' }],
-    'SB-BB': [['Antrag nach § 152 SGB IX', 'Brandenburg'], { url: 'https://lasv.brandenburg.de/sixcms/media.php/9/11_09%20Antrag_SchwbR_barrierefrei.pdf' }], 'SB-HE': [['Antrag auf Feststellung einer Behinderung', 'Hessen'], { url: 'https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2025-04/erst_aenderungsantrag_sgb_ix_002_april_2025_bf.pdf' }], 'SB-NI': [['Antrag nach dem SGB IX', 'Niedersachsen'], { url: 'https://soziales.niedersachsen.de/download/227485' }]
+    'SB-BB': [['Antrag nach § 152 SGB IX', 'Brandenburg'], { url: 'https://lasv.brandenburg.de/sixcms/media.php/9/11_09%20Antrag_SchwbR_barrierefrei.pdf' }], 'SB-HE': [['Antrag auf Feststellung einer Behinderung', 'Hessen'], { url: 'https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2026-03/erst_neufeststellungsantrag-sgb-ix-und-anhang_2026_formular_bf.pdf' }], 'SB-NI': [['Antrag nach dem SGB IX', 'Niedersachsen'], { url: 'https://soziales.niedersachsen.de/download/227485' }]
   };
   // Wo wohnt die Person? Postleitzahl aus dem Ordner, sonst aus dem Check. Mehrere Kreise oder Länder zu einer Postleitzahl: offen lassen statt raten
   function wo(akte) {
@@ -79,7 +83,7 @@ var AntragswegApp = (function () {
       T = Object.assign({}, t, { weg: weg }); return T; };
     return {
       fragen: true, modul: function () { return Antragsfragen; }, tabelle: tab, stelle: stelle,
-      vordruck: function (v) { return (DATEIEN[v] || [['Formular', '']])[0]; }, amt: function (v) { return (datei(v, wo(akteNun())) || {}).url || ''; },
+      vordruck: function (v) { return (DATEIEN[v] || [['Formular', '']])[0]; }, amt: function (v) { var d = datei(v, wo(akteNun())) || {}; return d.url || d.seite || ''; }, nurSeite: function (v) { return !(datei(v, wo(akteNun())) || {}).url; },
       werkzeug: function () { return Promise.all([ctx.pdfjs(), ctx.lib()]).then(function (r) { return { P: r[0], L: r[1] }; }); },
       // Bekannte Fassung? Dann einmal leer füllen: Der Rechenteil lehnt schon benutzte Dateien selbst ab
       pruefen: function (w, b) {
@@ -406,7 +410,7 @@ var AntragswegApp = (function () {
   // Später möglich: dieselbe Form für mitgelieferte Vordrucke. id ist nur ein Kürzel; die Adressen kennt das Paket (abrufListe → scripts/build.js, vordruck-adressen.json).
   // Nie von selbst: erst Hinweis, dann Tippen. Unbekannte Fassung → nichts eintragen, auch nicht mit einer alten Datei vom Gerät.
   function abrufId(n) { if (!antrag.fragen) return AMT[n] ? 'JC-' + n : ''; var d = datei(n, wo(offeneAkte)); return d ? n + '#' + DATEIEN[n].indexOf(d) : ''; }
-  function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i) l[n + '#' + i] = x.url; }); }); return l; }
+  function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i && x.url) l[n + '#' + i] = x.url; }); }); return l; }
   // Rechner, von dem ein Formular kommt, aus der festen Adresse abgeleitet: steht je Formular auf der Seite („von arbeitsagentur.de“)
   function rechner(url) { var m = /^https:\/\/(?:www\.)?([a-z0-9.-]+)\//i.exec(url || ''); return m ? m[1].toLowerCase().replace('xn--bafg-7qa', 'bafög') : ''; }
   function vonWo(n) { return rechner(antrag.amt ? antrag.amt(n) : AMT[n]); }
@@ -454,7 +458,7 @@ var AntragswegApp = (function () {
   }
   function holen(namen, weiter, selbst) {
     if (!fehlend(namen).length) return weiter();
-    if (ctx.abruf && !selbst) return abrufSeite(namen.filter(function (n, i) { return namen.indexOf(n) === i; }), weiter);
+    if (ctx.abruf && !selbst && !(antrag.nurSeite && namen.some(antrag.nurSeite))) return abrufSeite(namen.filter(function (n, i) { return namen.indexOf(n) === i; }), weiter);
     var alle = namen.filter(function (n, i) { return namen.indexOf(n) === i; });
     var name = vordruckName;
     holSeite = true; lauf++; box.textContent = ''; box.className = 'aw';
@@ -472,7 +476,7 @@ var AntragswegApp = (function () {
       alle.forEach(function (n) {
         var li = el('li', da[n] ? 'da' : ''), t = el('span', 'aw-holen-t'); li.setAttribute('data-aw-vordruck', n);
         t.appendChild(el('b', '', name(n)[0])); t.appendChild(el('span', 'aw-klein', da[n] ? '✓ ausgewählt' : name(n)[1])); li.appendChild(t);
-        if (!da[n]) { var a = el('a', 'aw-chip', 'Herunterladen'); a.href = antrag.amt ? antrag.amt(n) : AMT[n]; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', name(n)[0] + ' herunterladen'); li.appendChild(a); }
+        if (!da[n]) { var ns = antrag.nurSeite && antrag.nurSeite(n), a = el('a', 'aw-chip', ns ? 'Zur Seite des Amts' : 'Herunterladen'); a.href = antrag.amt ? antrag.amt(n) : AMT[n]; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', name(n)[0] + (ns ? ': zur Seite des Amts' : ' herunterladen')); if (ns) t.appendChild(el('span', 'aw-klein', 'Such dort „Wohngeldantrag für den Mietzuschuss“ und lade ihn herunter.')); li.appendChild(a); }
         ul.appendChild(li);
       });
       var f = fehlend(alle).length; los.hidden = f === alle.length; los.textContent = f ? 'Ohne die fehlenden weiter' : 'Jetzt ausfüllen';
