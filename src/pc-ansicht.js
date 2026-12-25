@@ -1,0 +1,120 @@
+// PC-Ansicht für Ratsuchende ab 1024 px (Entwurf PCStart, PCCheck, PCErgebnis, von David freigegeben 25.12.2026, 19:44 Uhr). Darunter und am Handy bleibt alles, wie es ist.
+// Setzt html.pc-rs, solange nicht der Beratungsmodus läuft (html.ber-an); auch in der Ansicht für Ratsuchende. Zeigt nichts für Berater: keinen Rechenweg, kein „Was wäre, wenn“,
+// keine Fallliste, keine Zeit, keine Statistik (Test [pc-rs], test/test-pc-ansicht.js).
+// Nur Aufbau, keine zweite Logik: Knöpfe lösen die vorhandenen Knöpfe aus, Karten und Fragen bleiben dieselben.
+//  - Start (#pcStart): Check groß, drei Wege, rechts „Hier geht es weiter“ (Frist zuerst, dann angefangene Anträge, dann der Check); ohne Inhalt: So funktioniert SoLo.
+//  - Check (#pcSchritte): Abschnitte aus Schritte.bereiche() mit erledigt, „Du bist hier“ und „ändern“.
+//  - Dieselbe Aufteilung des Ergebnisses im Arbeitsplatz der Beratungsstelle (Reiter „Ergebnis“, nur dort mit „Fehlt noch“ und „Alle Fragen des Checks öffnen“).
+//  - Ergebnis (#pcErg): Liste links, rechts die gewählte Karte. Karten außerhalb der Liste (Wege, Hinweise, „passt nicht“) bleiben sichtbar.
+// Stile: src/pc.css. Texte: src/lang/pc/<Sprache>.json („pc.*“), sonst vorhandene Schlüssel.
+/* exported PcAnsicht */
+var PcAnsicht = (function () {
+  'use strict';
+  var ctx = null, breit = null, planung = null, gewaehlt = '', letzter = { start: '', schritte: '', erg: '' }, alleFragen = false, vorher = '', fall = '', zahlen = { stand: '', n: {} };
+  function $(id) { return document.getElementById(id); }
+  function t(k, p) { return ctx.t(k, p); }
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function knopf(cls, text, fn, id) { var b = el('button', cls, text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
+  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return breit ? breit.matches : window.innerWidth >= 1024; }
+  function klasse(e, n, ein) { if (e.classList.contains(n) !== !!ein) e.classList[ein ? 'add' : 'remove'](n); } // nur bei echter Änderung (Beobachter)
+  function an() { return !!ctx && weit() && !document.documentElement.classList.contains('ber-an'); }
+  function leeren(id, was) { var b = $(id); letzter[was] = ''; if (b && (b.firstChild || !b.hidden)) { b.textContent = ''; b.hidden = true; } }
+  function planen() { if (!planung) planung = setTimeout(function () { planung = null; zeichnen(); }, 0); }
+  function zeichnen() {
+    if (!ctx || !$('pcStart')) return; var ein = an(), a = ctx.ansicht(), app = $('app'), b = false; leiste(); if (a !== 'leistungen' || fall !== ctx.vorgang()) { alleFragen = false; fall = ctx.vorgang(); } klasse(document.documentElement, 'pc-rs', ein);
+    if (ein && a === 'start') start(); else leeren('pcStart', 'start');
+    b = beraterErg(app, a); klasse(app, 'pc-fragen', b && alleFragen);
+    if (ein && a === 'leistungen' && app.classList.contains('sf-frage')) schritte(); else if (b && alleFragen) zurueckLeiste(); else leeren('pcSchritte', 'schritte');
+    if ((ein && a === 'leistungen' && app.classList.contains('sf-erg')) || (b && !alleFragen)) ergebnis(b); else { leeren('pcErg', 'erg'); frei(); }
+  }
+  // Leiste oben (bzw. links) steht am PC auch für Tab-Taste und Vorleseprogramme vor dem Inhalt; am Handy steht sie unten und bleibt dahinter
+  function leiste() {
+    var n = $('appnav'), app = $('app'), s = app.querySelector(':scope > .shell'), vorn = weit(), f; if (!n || !s || n.parentNode !== app || !!(n.compareDocumentPosition(s) & 4) === vorn) return;
+    f = n.contains(document.activeElement) ? document.activeElement : null; app.insertBefore(n, vorn ? s : s.nextSibling); if (f) f.focus({ preventScroll: true });
+  }
+  // Reiter „Ergebnis“ im Arbeitsplatz der Beratungsstelle: dieselbe Aufteilung (Liste, eine Karte). Der ganze Fragebogen kommt nur auf Wunsch dazu: Die Angaben stehen im Reiter „Angaben“.
+  // Nicht in der zweisprachigen Ansicht (dort stehen beide Sprachen nebeneinander) und nicht, solange der Check Schritt für Schritt läuft.
+  function beraterErg(app, a) {
+    if (a !== 'leistungen' || !weit() || !ctx.berater() || !app.classList.contains('ap-an') || app.classList.contains('pm') || document.querySelector('#cards .zs-rechts')) return false;
+    var w = window.Schritte ? window.Schritte.weg() : ''; return (w === 'alles' || (w === 'schritt' && app.classList.contains('sf-erg'))) && ctx.ergebnis().some(function (x) { return !!karte(x.id); });
+  }
+  function fragenAuf(ein) { if (ein && !alleFragen) vorher = gewaehlt; if (!ein && !gewaehlt) gewaehlt = vorher; alleFragen = ein; if (!ein) letzter.schritte = ''; zeichnen(); } // danach wieder dieselbe Karte
+  function zurueckLeiste() {
+    var b = neu('pcSchritte', 'schritte', 'zurueck'); if (!b) return; b.lang = 'de'; b.dir = 'ltr'; b.appendChild(knopf('pc-knopf', '← Zurück zum Ergebnis', function () { fragenAuf(false); if ($('pcAngaben')) $('pcAngaben').focus(); }, 'pcFragenZu'));
+  }
+  // Fehlende Angaben des Checks: kurze Liste, jede mit Sprung zur Frage. Danach kommt das Ergebnis von selbst wieder
+  function fehlend() { var k = document.querySelector('#naechst [data-felder]'); return k ? { id: k.getAttribute('data-angeben'), felder: k.getAttribute('data-felder').split(' ').filter(Boolean) } : null; }
+  function springe(id, felder) {
+    if (window.Schritte.weg() === 'alles') { fragenAuf(true); setTimeout(function () { var f = document.activeElement; if (f && f.closest && f.closest('#form')) f.addEventListener('change', function () { setTimeout(function () { if (alleFragen) { gewaehlt = id; fragenAuf(false); } }, 0); }, { once: true }); }, 0); }
+    ctx.angeben(id, felder);
+  }
+  // Nur neu bauen, wenn sich der Inhalt ändert: Fokus und Vorlesen bleiben ungestört
+  function neu(id, was, stand) { var b = $(id), s = JSON.stringify([ctx.lang(), stand]); if (letzter[was] === s && b.firstChild) return null; letzter[was] = s; var f = document.activeElement && b.contains(document.activeElement) ? document.activeElement.id : ''; b.textContent = ''; b.hidden = false; if (f) setTimeout(function () { if ($(f)) $(f).focus({ preventScroll: true }); }, 0); return b; }
+
+  // ---------- Start ----------
+  var WEGE = [['dwAntrag', 'dw.antrag', 'dw.antrag.t', 'antrag'], ['goBriefe', 'dw.brief', 'dw.brief.t', 'brief'], ['goPflege', 'dw.pflege', 'dw.pflege.t', 'pflege']];
+  function start() {
+    var w = ctx.weiter(), b; zaehlen(w); w.forEach(function (x) { if (x.art === 'antrag' && zahlen.n[x.id] > 0) x.text = t('pc.antrag.offen', { n: zahlen.n[x.id] }); }); b = neu('pcStart', 'start', w); if (!b) return; var m = el('div', 'pc-start-m'), h = el('h2', 'pc-h1', t('pc.h1')), z = el('div', 'pc-zeile pc-los'), l = el('ul', 'pc-wege'), r = el('aside', 'pc-seite');
+    m.appendChild(h); m.appendChild(el('p', 'pc-gross', t('pc.t'))); z.appendChild(knopf('pc-knopf pc-haupt pc-riesig', t('dw.check.los'), function () { $('goLeistungen').click(); }, 'pcLos')); m.appendChild(z);
+    m.appendChild(el('h3', 'pc-h3', t('pc.direkt')));
+    WEGE.forEach(function (x) { var q = $(x[0]), li, k, s; if (!q || q.hidden) return; li = el('li'); k = knopf('pc-weg', null, function () { q.click(); }, 'pc-' + x[0]); s = q.querySelector('.sk-sym svg'); if (s) { var sy = el('span', 'pc-weg-s pc-weg-' + x[3]); sy.setAttribute('aria-hidden', 'true'); sy.appendChild(s.cloneNode(true)); k.appendChild(sy); } var tx = el('span', 'pc-weg-t'); tx.appendChild(el('b', '', t(x[1]))); tx.appendChild(el('span', 'pc-info', t(x[2]))); k.appendChild(tx); var pf = el('span', 'pc-pfeil', '→'); pf.setAttribute('aria-hidden', 'true'); k.appendChild(pf); li.appendChild(k); l.appendChild(li); });
+    m.appendChild(l); m.appendChild(knopf('pc-link pc-sicher', t('home.sicher'), function () { $('startSicher').click(); }, 'pc-startSicher')); r.setAttribute('aria-labelledby', 'pcWeiterH'); var rh = el('h3', 'pc-h3', t(w.length ? 'pc.weiter' : 'pc.so.h')); rh.id = 'pcWeiterH'; r.appendChild(rh);
+    if (w.length) { var ul = el('ul', 'pc-liste'); w.forEach(function (x, i) { var li2 = el('li'); li2.appendChild(el('b', '', x.titel)); if (x.text) li2.appendChild(el('p', x.art === 'frist' ? 'pc-offen' : 'pc-info', x.text)); li2.appendChild(knopf('pc-link', x.knopf, function () { ctx.gehe(x.art, x.id); }, 'pcW-' + i)); ul.appendChild(li2); }); r.appendChild(ul); }
+    else { var ol = el('ol', 'pc-so'); ['pc.so.1', 'pc.so.2', 'pc.so.3'].forEach(function (k) { ol.appendChild(el('li', '', t(k))); }); r.appendChild(ol); }
+    b.appendChild(m); b.appendChild(r);
+  }
+
+  // Offene Fragen angefangener Anträge zählt der Antragsweg selbst (nur lesen); er wird dafür erst nach dem Zeichnen geladen. Zahl nur für genau diesen Stand der Angaben
+  function zaehlen(w) {
+    var ids = w.filter(function (x) { return x.art === 'antrag'; }).map(function (x) { return x.id; }), s = ids.length ? [ctx.vorgang(), ids.join(), ctx.stand()].join('|') : '', A = window.AntragswegApp; if (s === zahlen.stand) return; zahlen = { stand: s, n: {} }; if (!s || !A) return;
+    var los = function (x) { if (!x || !x.offeneFragen || zahlen.stand !== s || ctx.ansicht() !== 'start') return; zahlen.n = x.offeneFragen(ids); planen(); };
+    setTimeout(function () { if (zahlen.stand !== s) return; if (A.lader) A.laden(los); else los(A); }, 300);
+  }
+
+  // ---------- Check: Schritte links ----------
+  function schritte() {
+    var l = window.Schritte && window.Schritte.bereiche ? window.Schritte.bereiche() : []; if (!l.length) { leeren('pcSchritte', 'schritte'); return; }
+    var b = neu('pcSchritte', 'schritte', l); if (!b) return; b.setAttribute('aria-label', t('pc.check')); b.appendChild(el('h3', 'pc-h3', t('pc.check'))); var ol = el('ol', 'pc-schritte');
+    l.forEach(function (x) {
+      var li = el('li', 'pc-s-' + x.stand), tx = el('div', 'pc-s-t'); if (x.stand === 'jetzt') li.setAttribute('aria-current', 'step'); var p = el('span', 'pc-punkt', x.stand === 'fertig' ? '✓' : ''); p.setAttribute('aria-hidden', 'true'); li.appendChild(p);
+      tx.appendChild(el('b', '', x.titel)); var u = x.stand === 'jetzt' ? t('pc.jetzt') : x.text; if (u) tx.appendChild(el('span', 'pc-klein', u)); li.appendChild(tx);
+      if (x.stand === 'fertig') { var k = knopf('pc-link', t('sf.aendern'), function () { window.Schritte.aendern(x.ziel); }, 'pcS-' + x.b); k.appendChild(el('span', 'vh', ' ' + x.titel)); li.appendChild(k); } ol.appendChild(li);
+    }); b.appendChild(ol);
+  }
+
+  // ---------- Ergebnis: Liste links, Karte rechts ----------
+  function karte(id) { return $('c-' + id); }
+  function frei() { klasse($('app'), 'pc-liste-an', false); gewaehlt = ''; [].forEach.call(document.querySelectorAll('.pc-aus'), function (e) { e.classList.remove('pc-aus'); }); }
+  function ergebnis(ber) {
+    var l = ctx.ergebnis().filter(function (x) { return !!karte(x.id); }); if (!l.length) { leeren('pcErg', 'erg'); frei(); return; } if (!l.some(function (x) { return x.id === gewaehlt; })) gewaehlt = l[0].id; klasse($('app'), 'pc-liste-an', true); anwenden(l);
+    var o = ber ? fehlend() : null, b = neu('pcErg', 'erg', [l, gewaehlt, !!ber, o, $('cards').textContent.length]); if (!b) return; b.setAttribute('aria-label', t('pc.liste')); var ul = el('ul', 'pc-hilfen');
+    l.forEach(function (x) { var li = el('li'), k = knopf('pc-hilfe', null, function () { waehlen(x.id, true); }, 'pcE-' + x.id), n = el('span', 'pc-hilfe-t'); if (x.id === gewaehlt) k.setAttribute('aria-current', 'true'); n.appendChild(el('b', '', x.name)); n.appendChild(el('span', x.stufe === 'ja' ? 'pc-gut' : 'pc-offen', x.stufeText)); k.appendChild(n); var hb = karte(x.id).querySelector('.head2'), bt = hb ? hb.textContent.split(' · ')[0].trim() : ''; if (/€/.test(bt) && bt.length < 32) k.appendChild(el('span', 'pc-hilfe-b', bt)); // Betrag wie auf der Karte
+      li.appendChild(k); ul.appendChild(li); });
+    ul.addEventListener('keydown', function (e) { var k = [].slice.call(ul.querySelectorAll('button')), i = k.indexOf(document.activeElement), j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1; if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return; e.preventDefault(); if (k[j]) k[j].focus(); }); b.appendChild(ul);
+    if (ber) { // Fachkraft: Texte deutsch wie im übrigen Arbeitsplatz
+      if (o) { var fp = el('div', 'pc-fehlt'); fp.id = 'pcFehlt'; fp.appendChild(el('b', '', 'Fehlt noch:')); fp.lang = 'de'; o.felder.forEach(function (f) { var fk = knopf('pc-link', t('erg.f.' + f), function () { springe(o.id, [f]); }, 'pcF-' + f); fk.lang = ctx.lang().replace(/-e$/, ''); fp.appendChild(fk); }); b.appendChild(fp); }
+      var af = knopf('pc-link', 'Alle Fragen des Checks öffnen', function () { if (window.Schritte.weg() === 'schritt') { window.Schritte.uebersicht(); return; } fragenAuf(true); if ($('pcFragenZu')) $('pcFragenZu').focus(); }, 'pcAngaben'); af.lang = 'de'; b.appendChild(af); return;
+    }
+    b.appendChild(knopf('pc-link', t('sf.ueb.h') + ': ' + t('sf.aendern'), function () { window.Schritte.uebersicht(); }, 'pcAngaben'));
+  }
+  function anwenden(l) {
+    l.forEach(function (x) { var c = karte(x.id); klasse(c, 'pc-aus', x.id !== gewaehlt); if (x.id === gewaehlt) { var d = c.querySelector('details.karte'); if (d && !d.open) d.open = true; var m = $('mappeKnopf'); if (m) klasse(m, 'pc-aus', !!c.querySelector('.karte-antrag .btn')); } }); // ein Knopf „Antrag vorbereiten“ reicht
+    [].forEach.call(document.querySelectorAll('#cards .weg-gruppe'), function (g) { var k = g.querySelectorAll('article.card'); klasse(g, 'pc-aus', k.length > 0 && [].every.call(k, function (c) { return c.classList.contains('pc-aus'); })); });
+  }
+  function waehlen(id, fokus) { if (!karte(id)) return; gewaehlt = id; ergebnis(beraterErg($('app'), ctx.ansicht())); if (fokus) { var s = karte(id).querySelector('summary'); if (s) { try { s.focus({ preventScroll: true }); karte(id).scrollIntoView({ block: 'nearest' }); } catch (e) { s.focus(); } } } }
+  // Öffnet die App selbst eine Karte (Suche, „Jetzt angeben“, Link), wird sie auch gewählt
+  function aufgeklappt(e) { var d = e.target, c; if (!$('pcErg') || $('pcErg').hidden || !d.open || !d.classList || !d.classList.contains('karte')) return; c = d.closest('article'); if (c && c.classList.contains('pc-aus')) waehlen(c.id.slice(2), false); }
+
+  function init(c) {
+    ctx = c; var M = window.MutationObserver, app = $('app'); if (!app || !M) return;
+    new M(planen).observe(app, { attributes: true, attributeFilter: ['data-ansicht', 'class', 'lang'] }); new M(planen).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    ['schritte', 'cards'].forEach(function (id) { if ($(id)) new M(planen).observe($(id), { childList: true }); }); if ($('cards')) { $('cards').addEventListener('toggle', aufgeklappt, true);
+      // „Jetzt angeben“ an einer Karte im Arbeitsplatz: Das Feld steht im Fragebogen, der erst aufgehen muss
+      $('cards').addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-angeben]'); if (!k || alleFragen || $('pcErg').hidden || !beraterErg(app, ctx.ansicht()) || window.Schritte.weg() !== 'alles') return; e.preventDefault(); e.stopPropagation(); springe(k.getAttribute('data-angeben'), k.getAttribute('data-felder').split(' ')); }, true); }
+    // Einstellungen aus der Leiste: Rückweg merken wie beim Zahnrad (src/design.js)
+    var e = document.querySelector('#appnav [data-ansicht="einst"]'); if (e) e.addEventListener('click', function () { if (document.documentElement.classList.contains('pc-rs') && window.Design && window.Design.merken) window.Design.merken(); }, true);
+    weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
+  }
+  return { init: init, zeichnen: planen, waehlen: waehlen };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = PcAnsicht;
