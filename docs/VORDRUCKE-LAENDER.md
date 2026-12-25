@@ -57,6 +57,8 @@ Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liege
 
 Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 8 MB, heute schon 7,0 MB: Auch ein einzelnes Land passt nicht hinein.
 
+**Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de lehnt den Abruf auch auf GitHub ab (403); mit örtlicher Kopie geprüft, im Bau ohne sie gilt dort der Weg mit eigenem Herunterladen.
+
 **Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde; auch Dateien der Kreise)? Reicht die Angabe der Herkunft?
 **Text für die Datenschutzerklärung (erst beim Einschalten eintragen):** „Mitgelieferte leere Formulare (Web-Version): Die leeren Formulare der Behörden liegen auf derselben Internetseite wie SoLo. Lässt du einen Antrag ausfüllen, lädt dein Browser die nötigen Formulare von dort. Der Betreiber der Internetseite (GitHub Pages) sieht dabei die Internetadresse deines Geräts und welche Formular-Dateien geladen werden. Das kann zeigen, um welche Leistung und welches Bundesland es geht. Deine Angaben werden nicht gesendet; ausgefüllt wird auf deinem Gerät.“
 
