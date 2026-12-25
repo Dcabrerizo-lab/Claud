@@ -41,6 +41,27 @@ function textfunde(t, art) {
   }
   return aus;
 }
+// Zusatzlauf „ehrlicher Nutzer“: Jeder Haushalt hat feste wahre Antworten, die nie geändert werden. Bei lauter wahren Antworten darf kein Widerspruch entstehen und keine Frage zweimal kommen.
+// Aufruf: ehrlich({ tabelle, gemeinsam, haushalt: (z) => ({ akte, wahr }), fehlende: (a) => Liste, tag, land: (a) => Land, n }) → { fehler, gesehen }
+// wahr(k, id) → wahre Antwort in der Form von setz. undefined: „mehr“ fragt wahr(k, Wert, true) je Auswahl ('ja' = ankreuzen), „jn“ gilt als 'nein', sonst eine einmal gewählte zufällige Antwort
+function wahreAntwort(q, k, id, wahr, z) {
+  const v = wahr(k, id); if (v !== undefined) return v;
+  if (q.art === 'mehr') { const an = wert(q.wahl, k).map((y) => y[0]).filter((y) => y !== 'Keine' && wahr(k, y, true) === 'ja'); return an.length ? an : ['Keine']; }
+  return q.art === 'jn' ? 'nein' : antwort(q, k, z);
+}
+function ehrlich(o) {
+  const fehler = [], gesehen = {}, T = o.tabelle, G = o.gemeinsam || {}, melde = (t) => { if (fehler.length < 12 && !fehler.includes(t)) fehler.push(t); };
+  for (let n = 0; n < (o.n || 200) && fehler.length < 12; n++) {
+    const z = zufall((o.start || 1) * 700001 + n), h = o.haushalt(z), a = h.akte, da = new Set(), spur = [];
+    for (let s = 0; s < (o.schritte || 400); s++) {
+      if (T.lauf) T.lauf(a, o.tag, o.land ? o.land(a) : ''); const l = o.fehlende(a).filter((x) => !x.weiter); if (!l.length) break;
+      const x = l.find((y) => y.grund) || z.aus(l), key = JSON.stringify(Object.assign({}, x, { grund: undefined })), q = (T.fragen || {})[x.id] || (G.fragen || {})[x.id], wo = ' (Haushalt ' + n + ', zuletzt ' + spur.slice(-4).join(' ') + ')';
+      if (x.grund) { melde('„' + x.grund + '“ trotz wahrer Antworten: ' + x.id + wo); break; } if (!q) { melde('keine Frage für „' + x.id + '“'); break; } if (da.has(key)) { melde('zweimal gefragt: ' + x.id + wo); break; }
+      da.add(key); gesehen[x.id] = true; const k = kontext(o, a, z, x), v = wahreAntwort(q, k, x.id, h.wahr, z); if (q.keine && q.keine.setz && Array.isArray(v) && !v.length) q.keine.setz(k, true); else q.setz(k, v); spur.push(x.id + (x.person == null ? '' : x.person) + '=' + JSON.stringify(v));
+    }
+  }
+  return { fehler, gesehen: Object.keys(gesehen) };
+}
 function lauf(o) {
   const fehler = [], gesehen = {}, T = o.tabelle, G = o.gemeinsam || {}, schritte = o.schritte || 400;
   const texte = {}, melde = (t) => { if (fehler.length < 12 && !fehler.includes(t)) fehler.push(t); }, frage = (id) => (T.fragen || {})[id] || (G.fragen || {})[id];
@@ -91,4 +112,4 @@ function wortlaut(o) {
   Object.keys(L).filter((id) => !F[id]).forEach((id) => fehler.push('„' + id + '“ steht in der Vergleichsliste, aber nicht in der Tabelle'));
   return fehler;
 }
-module.exports = { textfunde, lauf, zufall, wortlaut, summeVon, alleTexte, setztKreuz };
+module.exports = { textfunde, lauf, zufall, wortlaut, summeVon, alleTexte, setztKreuz, ehrlich };
