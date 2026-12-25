@@ -160,22 +160,24 @@ async function einer(w, v, fassung, bytes, faelle, regeln) {
     const voll = await felder(w.lesen, erg.bytes), liste = f.hand(erg), r = pruefe(erkannt, art, leer, voll, wl, woerter(erg.bytes, leer.seiten), f, erg, liste); liste.forEach((h) => { if (h[1]) hand.set(h[0], h[1]); }); e.haushalte++; e.unklar += r.unklar; r.fehler.forEach((t) => melde(f.name, t)); r.gefuellt.forEach((k) => gefuellt.add(k));
   }
   if (e.haushalte < 2 && faelle.length >= 2) e.fehler.push('weniger als zwei Haushalte geprüft'); if (faelle.length < 2) e.fehler.push('kein zweiter Haushalt für diesen Vordruck');
+  e.kommtVor = faelle.kommtVor || []; e.oft = faelle.oft || []; e.hinweise = [];
   Object.assign(e, einteilen(erkannt, art, leer, gefuellt, hand, regeln)); e.zuordnung = zuordnung(erkannt); return e;
 }
-// Gegen den Stand: neue ungeklärte Felder, Felder, die kein Haushalt mehr füllt, geänderte Zuordnung → rot
+// Gegen den Stand: neue ungeklärte Felder, ein sonst üblicher Eintrag, den kein Haushalt mehr erzeugt, geänderte Zuordnung → rot. Seltene Felder, die diesmal nicht vorkamen → nur Hinweis
 function vergleiche(e, s) {
   if (!e.fassung) return; if (!s) { e.fehler.push('noch kein Vergleichsstand in tools/ausfuell-stand.json'); return; }
-  const neu = (l, m) => (l || []).filter((x) => !(m || []).includes(x)), u = neu(e.ungeklaert, s.ungeklaert), n = neu(e.nie, s.nie);
-  if (u.length) e.fehler.push(u.length + ' neue ungeklärte Felder: ' + u.slice(0, 8).map((x) => kurz(x)).join(', ')); if (n.length) e.fehler.push(n.length + ' Felder füllt kein Haushalt mehr: ' + n.slice(0, 8).map((x) => kurz(x)).join(', ') + ' (Eintrag weggefallen?)');
+  const neu = (l, m) => (l || []).filter((x) => !(m || []).includes(x)), u = neu(e.ungeklaert, s.ungeklaert), n = neu(e.nie, s.nie), weg = (s.oft || []).filter((k) => !e.kommtVor.includes(k));
+  if (u.length) e.fehler.push(u.length + ' neue ungeklärte Felder: ' + u.slice(0, 8).map((x) => kurz(x)).join(', ')); if (weg.length) e.fehler.push(weg.length + ' sonst übliche Einträge erzeugt kein Haushalt mehr: ' + weg.slice(0, 8).join(', ') + ' (im Rechenteil weggefallen?)'); if (n.length) e.hinweise.push(n.length + ' seltene Felder kamen diesmal nicht vor');
   if (s.zuordnung !== e.zuordnung) e.fehler.push('Zuordnung der Felder geändert: am Original ansehen, dann --stand-neu');
 }
-const standVon = (e) => ({ zuordnung: e.zuordnung, ungeklaert: e.ungeklaert.slice().sort(), nie: e.nie.slice().sort() });
+const standVon = (e) => ({ zuordnung: e.zuordnung, ungeklaert: e.ungeklaert.slice().sort(), nie: e.nie.slice().sort(), oft: (e.oft || []).slice().sort() });
 const zelle = (t) => String(t).replace(/[\r\n]+/g, ' ').replace(/\|/g, '\\|').replace(/[<>`]/g, ' ').replace(/@/g, '(at)');
 function bericht(L, erg, datum) {
   const rot = erg.filter((e) => e.fehler && e.fehler.length), nicht = erg.filter((e) => e.nicht), gut = erg.filter((e) => !e.nicht && !e.fehler.length), z = ['## Ausfüll-Nachweis ' + datum, '', 'Vordrucke: **' + erg.length + '**. In Ordnung: **' + gut.length + '**. Mit Fehler: **' + rot.length + '**. Nicht geprüft: **' + nicht.length + '**.', '',
     '| Vordruck | Fassung | Haushalte | Felder | ausgefüllt | selbst eintragen | leer mit Grund | kann SoLo, kam nicht vor | ungeklärt | Ergebnis |', '|---|---|---|---|---|---|---|---|---|---|'];
   erg.forEach((e) => z.push(e.nicht ? '| ' + e.id + ' | ' + (e.soll || '–') + ' | – | – | – | – | – | – | – | ⚪ nicht geprüft: ' + zelle(e.nicht) + ' |' : '| ' + [e.id, e.fassung || '–', e.haushalte, e.gesamt || '–', e.gefuellt || 0, e.selbst || 0, e.grund || 0, (e.nie || []).length, (e.ungeklaert || []).length, e.fehler.length ? '🔴 ' + e.fehler.length : '✅'].join(' | ') + ' |'));
   rot.forEach((e) => { z.push('', '### ' + e.id + ' ' + (e.fassung || '')); e.fehler.forEach((t) => z.push('- ' + zelle(t))); });
+  const hin = erg.filter((e) => (e.hinweise || []).length); if (hin.length) z.push('', 'Hinweis: ' + hin.map((e) => e.id + ' (' + e.hinweise.join('; ') + ')').join(', ') + '. Kein Fehler: Die Auswahl der erfundenen Haushalte ändert sich mit den Fragen.');
   z.push('', '„ungeklärt“: Das Feld bleibt leer, und es ist noch keinem Punkt der Liste „selbst eintragen“ zugeordnet. „kann SoLo, kam nicht vor“: zugeordnet, aber kein erfundener Haushalt brauchte es.'); return z.join('\n') + '\n';
 }
 // ---------------------------------------------------------------- Anträge ohne amtlichen Vordruck: Blatt zum Abschreiben, Brief, Online-Antrag

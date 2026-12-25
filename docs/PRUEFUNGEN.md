@@ -350,7 +350,7 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 | Liste der Vordrucke | aus dem Code, dieselbe wie beim Vordruck-Wächter; dazu ältere Fassungen (`weitere` in `tools/vordruck-seiten.json`) |
 | Haushalte | `tools/ausfuell-haushalte.js`: „einfach“ (eine Person, ein Kind) und „voll“ (Paar, drei Kinder, Großmutter, Lohn, Miete) und „groß“ (dazu zwei Kinder und ein Erwachsener); die Fragen von SoLo werden dafür wirklich beantwortet. Jobcenter: `test/haushalt-jobcenter.js` |
 | Was mit jedem Feld ist | `tools/ausfuell-felder.json`: Muster → Punkt aus „selbst eintragen“ oder Grund |
-| Vergleichsstand | `tools/ausfuell-stand.json`: Prüfwert der Zuordnung, ungeklärte und nie gefüllte Felder je Fassung |
+| Vergleichsstand | `tools/ausfuell-stand.json`: Prüfwert der Zuordnung, ungeklärte, nie gefüllte Felder und übliche Einträge je Fassung |
 | Workflow | `vordruck-waechter.yml`, Job `ausfuellen`; Bericht als Tabelle in der Zusammenfassung und als Artefakt `ausfuell-nachweis` |
 | Meldung | ein offenes Issue mit Label `pruefung-ausfuellen` |
 | Offline-Test | `test/test-ausfuell-nachweis.js` mit eingebauten Fehlern (Feld vertauscht, Eintrag weggelassen, gekürzt, Unterschrift ausgefüllt …) |
@@ -360,7 +360,7 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 | ein geplanter Eintrag fehlt, im falschen Feld steht, gekürzt oder im Ausdruck nicht zu lesen ist; etwas Ungeplantes oder die Unterschrift ausgefüllt ist | Rechenteil berichtigen |
 | etwas nicht passte und nicht in „selbst eintragen“ steht | `vonHand()` oder Text ergänzen |
 | Zuordnung der Felder geändert | am Original ansehen (gefüllte Seite als Bild), dann Stand erneuern |
-| neue ungeklärte Felder, oder ein Feld füllt kein Haushalt mehr | Feld zuordnen, Regel ergänzen oder den weggefallenen Eintrag zurückholen |
+| neue ungeklärte Felder, oder ein sonst üblicher Eintrag (mindestens jeder fünfte Haushalt) kommt gar nicht mehr vor. Seltene Felder sind nur ein Hinweis | Feld zuordnen, Regel ergänzen oder den weggefallenen Eintrag zurückholen |
 
 **Stand erneuern:** Abweichungen ansehen, dann `ausfuell-stand.json` aus dem Artefakt nach `tools/` kopieren (oder örtlich `--nur ID --stand-neu`). **Nicht geprüft** (403, Zeitlimit, Datei holt die Person selbst) steht immer in der Tabelle, nie als grün; solche Dateien im Browser laden und mit `--dateien <Ordner>` prüfen.
 **Grenzen:** Ob ein Feld dasselbe fragt wie SoLo, sieht das Werkzeug nur bei Namen, Geburtsdatum, Anschrift, Telefon, IBAN und Ja/Nein an der Beschriftung. Alles andere sichert der Prüfwert der Zuordnung: Sie wurde einmal am Bild geprüft und darf sich nicht unbemerkt ändern. Umrisse für fremde Buchstaben sind kein lesbarer Text (`test/test-schriftzug.js`).

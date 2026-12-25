@@ -71,7 +71,8 @@ function fall(k, g, art, start) {
   const e = { a, privat: null, tag: TAG, land: LAND[k] || LAND[g] ? land : /^(WG|WBS|SB)$/.test(g) ? land : 'NI', form: g === 'SGB12' ? k.slice(6) : '' };
   if (g === 'EG' && art === 'einfach') a.personen[1].geb = '10.10.2026';
   if (g === 'BAF') a.personen[art === 'einfach' ? 0 : 4].baf = { will: z() < 0.7 ? 'bafoeg' : z.aus(['bab', 'abg']) };
-  if (g === 'KG' || g === 'KIZ' || g === 'UVG') a.personen.filter((p) => p.rolle === 'kind').forEach((p) => { if (z() < 0.8) p[g.toLowerCase()] = { status: 'beantragen' }; });
+  const viele = z.aus([1, 0.8, 0.3]);
+  if (g === 'KG' || g === 'KIZ' || g === 'UVG') a.personen.filter((p) => p.rolle === 'kind').forEach((p) => { if (z() < viele) p[g.toLowerCase()] = { status: 'beantragen' }; });
   if (g === 'SB' && z() < 0.9) a.personen[z() < 0.7 ? 0 : a.personen.length > 2 ? 2 : 1].sb = { antrag: 'ja' };
   e.privat = privat(a); if (!beantworte(T, N, e, z)) return null; if (T.freiwillig) { freiwillig(T, e, z); if (!beantworte(T, N, e, z)) return null; }
   e.privat = privat(a); const x = N.formulare(e).filter((y) => y.vordruck === k); if (!x.length) return null;
@@ -107,11 +108,13 @@ function faelle(id, versuche) {
   return auswahl(alle);
 }
 function auswahl(alle) {
+  // oft: Einträge, die in mindestens jedem fünften Haushalt vorkommen. Verschwindet einer davon ganz, ist er im Rechenteil weggefallen; bei seltenen kann es an den erfundenen Haushalten liegen
+  const zahl = new Map(), menge = alle.length; alle.forEach((f) => new Set(f.liste.map(f.schluessel)).forEach((k) => zahl.set(k, (zahl.get(k) || 0) + 1)));
   const hand = new Map(); alle.forEach((f) => f.hand().forEach((h) => { if (h[1]) hand.set(h[0], h[1]); })); // alles, was in „selbst eintragen“ stehen kann
   const da = new Set(), aus = [], nimm = (f) => { aus.push(f); f.liste.forEach((e) => da.add(f.schluessel(e))); alle.splice(alle.indexOf(f), 1); }, neu = (f) => f.liste.filter((e) => !da.has(f.schluessel(e))).length, beste = (l) => l.reduce((b, f) => (!b || neu(f) > neu(b) ? f : b), null);
   const e = beste(alle.filter((f) => /^einfach/.test(f.name))); if (e) nimm(e); const v = beste(alle.filter((f) => /^voll/.test(f.name))); if (v) nimm(v);
   while (aus.length < MEHR + 2) { const f = beste(alle); if (!f || !neu(f)) break; nimm(f); }
-  aus.hand = hand; return aus;
+  aus.hand = hand; aus.kommtVor = [...zahl.keys()]; aus.oft = aus.kommtVor.filter((k) => zahl.get(k) >= menge / 5); return aus;
 }
 // ---------- Anträge ohne amtlichen Vordruck: Blatt zum Abschreiben oder Brief ----------
 // Alle Fragen-Tabellen, die kein Vordruck-Kürzel haben (aus dem Ordner src/fragen, keine Handliste)
