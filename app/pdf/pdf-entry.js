@@ -3,8 +3,9 @@
 //   window.LotsePdf.buildPdf({ pages, title, loadFont }) -> Promise<Uint8Array>
 //   pages:    [{ blocks: [{ t: 'pre' | 'h' | 'p' | 'li' | 'small', text }] }]
 //   loadFont: (dateiname) -> Promise<Uint8Array>, Dateien liegen in www/fonts/pdf/
+//   window.LotsePdf.pdfLib, .fontkit: für src/pdf-ausfuellen.js (amtliche PDF-Formulare ausfüllen, Plan Punkt 10)
 // Schrift: Noto Sans (Latein, Kyrillisch, Griechisch). Arabisch setzt die App nicht ins PDF (src/app.js, pdfPages).
-import { PDFDocument, rgb } from 'pdf-lib';
+import { PDFDocument, rgb, PDFTextField, PDFCheckBox, PDFRadioGroup, PDFDropdown, PDFOptionList, PDFButton, PDFSignature, StandardFonts, EncryptedPDFError } from 'pdf-lib';
 import fontkit from '@pdf-lib/fontkit';
 
 const A4 = [595.28, 841.89];
@@ -89,6 +90,8 @@ async function buildPdf({ pages, title, loadFont }) {
   return doc.save();
 }
 
-const api = { buildPdf };
+// Ausfüllbare amtliche PDFs (src/pdf-ausfuellen.js, Plan Punkt 10): pdf-lib-Teile und fontkit für Lesen und Füllen der Formularfelder
+const pdfLib = { PDFDocument, PDFTextField, PDFCheckBox, PDFRadioGroup, PDFDropdown, PDFOptionList, PDFButton, PDFSignature, StandardFonts, EncryptedPDFError };
+const api = { buildPdf, pdfLib, fontkit };
 if (typeof window !== 'undefined') window.LotsePdf = api;
 export default api;

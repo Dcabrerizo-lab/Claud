@@ -1284,6 +1284,10 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Regel | Status | Test |
 |---|---|---|
 | Ausfüllhilfe: Kette Check → Antragsmappe → „Antragsformular ausfüllen“ → zurück zur Mappe; geänderte Miete erscheint neu, ohne Miete im Check wird kein Wert erfunden, Angaben bleiben erhalten; ohne Lizenz ohne Berater-Inhalte | ✓ | `kette-ausfuellhilfe` |
+| Haushaltsakte → Jobcenter-Formulare 10/2026: nur Fehlendes fragen, richtige Anlagen, jeder Wert im richtigen Feld, offene Frage nie als „nein“, schon benutzte Datei wird abgelehnt; Unterschrift und Beträge aus dem Check gesperrt (noch in keinem Paket) | ✓ | `akte` |
+| Vorausgefülltes gilt erst, wenn die Seite mit „Weiter“ bestätigt ist; ändert sich die Grundlage (Person, Geburtsdatum, Wohnen, Arbeit), ist die Seite wieder offen; vorher kein Speichern | ✓ | `antragsweg` |
+| Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht: freiwillig, mit Prüfziffer, im Vorgang gespeichert (eigener Platz, nie in der Akte), an der Person statt an der Reihenfolge, löschbar | ✓ | `antragsweg` |
+| Geführter Antragsweg: ein Thema je Seite, „Auf wen trifft das zu?“ mit Namen, „Weiter, sonst trifft nichts zu“ als ausdrückliche Antwort am Seitenende, Lücken und Widersprüche markiert, Paket nennt, was von Hand bleibt; Angaben aus Check und Ausweis vorausgefüllt, sichtbar und änderbar; alles in einer Druckdatei (noch in keinem Paket) | ✓ | `antragsweg` |
 | Kontoauszug, Gegenprobe ohne Fehler: Werte mit Herkunft („Vom Kontoauszug: Buchungen am …“), nichts vorab angehakt, kein Hinweis erfunden, Ergebnis gleich wie bei selbst eingetragenen Werten, nichts gespeichert | ✓ | `kette-kontoauszug`, `kto-herkunft` |
 | Kontoauszug, zwei Mieten (z. B. Miete und Nebenkosten getrennt): Hinweis an beiden, zusammengezählt nur Angehaktes | ✓ | `kette-kontoauszug-zwei`, `kto-zwei` |
 | Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |

@@ -4721,6 +4721,27 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-akte-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → amtliche Jobcenter-Formulare (HA, KDU, EK, VM, KI, WEP 10/2026): nur fragen, was fehlt, offene Frage nie als „nein“; richtige Anlagen je Haushalt; jeder Wert im richtigen Feld und sonst nichts, schon benutzte Datei wird abgelehnt; Mitbewohner, Geschwister und Zusatzanlagen nicht verschwiegen; widersprüchliche Antworten gemeldet; geführter Ablauf am Stück; Übernahme aus dem Check nur bei derselben Tatsache und nie über eigene Antworten; Ausweis nur mit richtigen Prüfziffern, ohne Ausweisnummer; eine Druckdatei ohne tote Verweise; Check-Beträge und Unterschrift gesperrt; Konto, Steuer-ID, Rentennummer und Geschlecht mit Prüfziffer, eigener Speicherplatz, an der Person; Konto beim Wechsel der antragstellenden Person verworfen, doppelte Nummern nirgends eingetragen; unbekannte Angabe überspringbar, ohne eine Anlage zu verschweigen; Vorausgefülltes erst nach Bestätigung jeder Seite, bei geänderter Grundlage erneut; jetziger Arbeitgeber nie im Feld für offenen Lohn; unbekannte Fassung → nichts eintragen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-akte.js",
+    "test/test-antragsweg.js",
+    "test/test-pdf-ausfuellen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ausfuellhilfe",
    "bereich": "Bedienung",
    "pruefung": "Ausfüllhilfe für die 5 häufigsten Anträge (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Pflegegrad, Grundsicherung im Alter) in SoLo Start: Inhalte mit Quelle und Stand je Frage, Werte nur aus dem Check (nichts erfunden), Kette Check → Antragsmappe → Ausfüllhilfe → zurück zur Mappe ohne Datenverlust, geänderte Werte erscheinen neu, ohne Lizenz sichtbar und ohne Berater-Inhalte [ansicht-rs]; Laden erst bei Bedarf (CSP über Prüfsumme); „PDF direkt ausfüllen“ nicht enthalten",

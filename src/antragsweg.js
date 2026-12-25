@@ -1,0 +1,312 @@
+// Geführter Antragsweg (Entscheidung David 25.12.2026, Entwurf „Antrag fast von allein“): ein Thema je Seite, nur was fehlt, jedes Thema einmal für alle.
+// „Auf wen trifft das zu?“ mit Namen zum Antippen; „Weiter, sonst trifft nichts zu“ ist die ausdrückliche Antwort „nein“ für alle nicht angetippten Namen.
+// Inhalt und Regeln: src/akte.js. Formulare: src/pdf-ausfuellen.js. Kein eigener Speicher, kein Netz: alles kommt über ctx:
+//   { akte, speichern(akte), privat, speichernPrivat(privat oder null), tag: () => 'jjjj-mm-tt', vorgang: () => id, pdf: { lib, schrift, vordruck(name) → Promise<Bytes|null>, ausgeben(bytes, name) } }
+var Antragsweg = (function () {
+  'use strict';
+  /* global Akte, PdfAusfuellen */
+  var node = typeof module !== 'undefined' && typeof require === 'function';
+  var A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
+  var P = function () { return typeof PdfAusfuellen !== 'undefined' ? PdfAusfuellen : node ? require('./pdf-ausfuellen.js') : null; };
+  var c = null, box = null, seite = '', lauf = 0, privat = null; // privat: Konto, Nummern, Geschlecht – eigener Speicherplatz (ctx.privat, ctx.speichernPrivat), nie in akte
+
+  // ---------- Texte (Deutsch; Übersetzung folgt mit der Einbindung in die App) ----------
+  var SEITEN = [
+    ['haushalt', 'Wer gehört zum Haushalt?'], ['adresse', 'Wo wohnst du?'], ['herkunft', 'Geburtsort und Staatsangehörigkeit'], ['familie', 'Familienstand'],
+    ['aufenthalt', 'Aufenthalt'], ['lage', 'Auf wen trifft das zu?'], ['gesundheit', 'Gesundheit: Auf wen trifft das zu?'], ['kasse', 'Krankenkasse'], ['arbeit', 'Arbeit'],
+    ['einnahmen', 'Wer bekommt dieses Geld?'], ['frueher', 'Die letzten Jahre: Auf wen trifft das zu?'], ['wohnen', 'Wohnung und Kosten'], ['vermoegen', 'Was besitzt ihr zusammen?'], ['beginn', 'Ab wann?']
+  ];
+  var FRAGE = {
+    keinWohnsitz: ['Hat keinen festen Wohnsitz'], betreuer: ['Hat eine rechtliche Betreuung, eine Bevollmächtigte oder einen Vormund'],
+    aufenthalt: ['Hat einen gültigen Aufenthaltstitel'], asylblg: ['Bekommt Leistungen nach dem Asylbewerberleistungsgesetz'], kostenzusage: ['Jemand hat der Behörde zugesagt, alle Kosten zu zahlen', 'Verpflichtungserklärung'],
+    erwerbsfaehig: ['Kann wegen der Gesundheit weniger als 3 Stunden am Tag arbeiten'], alleinerziehend: ['Ist alleinerziehend'], schwanger: ['Ist schwanger'],
+    wechselmodell: ['Lebt regelmäßig abwechselnd auch beim anderen Elternteil'], elternteilAussen: ['Ein Elternteil lebt nicht im Haushalt'], schueler: ['Geht zur Schule, studiert oder macht eine Ausbildung'],
+    andereLeistung: ['Hat andere Leistungen beantragt oder will sie beantragen', 'Zum Beispiel Wohngeld, Kindergeld, Rente'],
+    ernaehrung: ['Braucht aus medizinischen Gründen teureres Essen'], behinderung: ['Hat eine Behinderung'], teilhabe: ['Bekommt Leistungen zur Teilhabe am Arbeitsleben oder Eingliederungshilfe'],
+    merkzeichenG: ['Hat das Merkzeichen G im Schwerbehindertenausweis'], besondererBedarf: ['Hat besondere Kosten, die sich nicht vermeiden lassen', 'Zum Beispiel Fahrten zu einem Kind, das woanders lebt'], einrichtung: ['Ist oder kommt bald in ein Krankenhaus, Heim oder eine andere Einrichtung'],
+    unfall: ['Wurde schon einmal durch andere verletzt', 'Zum Beispiel bei einem Verkehrs- oder Arbeitsunfall'],
+    bezug3Jahre: ['Hat in den letzten 3 Jahren Bürgergeld, Grundsicherungsgeld oder Sozialhilfe beantragt oder bekommen'], angestellt5Jahre: ['War in den letzten 5 Jahren angestellt', 'Auch, wer es jetzt noch ist'],
+    lohnOffen: ['Bekommt von einem Arbeitgeber noch Lohn, der nicht gezahlt wurde'], selbst5Jahre: ['War in den letzten 5 Jahren selbständig'],
+    ersatzleistung5Jahre: ['Hat in den letzten 5 Jahren Krankengeld, Arbeitslosengeld, Übergangsgeld oder Elterngeld bekommen'], dienst5Jahre: ['Hat in den letzten 5 Jahren Wehrdienst oder einen Freiwilligendienst gemacht'],
+    pflege5Jahre: ['Hat in den letzten 5 Jahren Angehörige gepflegt'], anspruchDritte: ['Hat Ansprüche gegen andere', 'Zum Beispiel Schadensersatz oder ein Erbe'],
+    gesetzlich: ['Ist oder war zuletzt gesetzlich versichert', 'Familienversichert oder pflichtversichert'], nichtPflicht: ['Ist privat, freiwillig gesetzlich oder gar nicht versichert'],
+    selbstJetzt: ['Ist selbständig'], ehrenamt: ['Bekommt Geld für ein Ehrenamt'], fahrtkosten: ['Hat Kosten für den Weg zur Arbeit'], arbeitsausgaben: ['Hat andere Kosten für die Arbeit, die der Arbeitgeber nicht zahlt', 'Zum Beispiel Arbeitskleidung'],
+    zweiteStelle: ['Hat noch eine zweite Stelle'], kindAussen: ['Hat ein Kind unter 18, das woanders wohnt'], zahltUnterhalt: ['Zahlt Unterhalt'],
+    eigenheim: ['Haus oder Wohnung, in der ihr selbst wohnt'], weitereImmobilie: ['Weitere Häuser oder Wohnungen'], grundstueck: ['Unbebautes Grundstück'], auto: ['Auto, Motorrad oder Wohnmobil'],
+    schenkung10Jahre: ['In den letzten 10 Jahren etwas verschenkt oder übertragen', 'Geld oder Wertvolles'], bargeld: ['Bargeld'], konto: ['Konto', 'Auch Kreditkarte, PayPal oder Online-Konto'], sparen: ['Sparbuch, Sparkonto oder Tagesgeld'],
+    wertpapiere: ['Aktien, Fonds oder Sparbriefe'], bausparen: ['Bausparvertrag'], altersvorsorge: ['Altersvorsorge', 'Zum Beispiel Riester-Rente'], versicherung: ['Versicherung, die später Geld auszahlt', 'Zum Beispiel Sterbegeldversicherung'],
+    sonstigesVermoegen: ['Anderes Wertvolles', 'Zum Beispiel Schmuck, Gold, Kryptowährung'], selbstImHaushalt: ['Jemand ist oder war selbständig']
+  };
+  // Umgekehrt gefragt: angetippt = „nein“ im Vordruck. So heißt Vergessen nie „kann nicht arbeiten“ (HA Nr. 34, WEP Nr. 25)
+  var UMGEKEHRT = { erwerbsfaehig: true };
+  var EIN = { Kindergeld: 'Kindergeld', Unterhalt: 'Unterhalt', Unterhaltsvorschuss: 'Unterhaltsvorschuss', Wohngeld: 'Wohngeld', Kinderzuschlag: 'Kinderzuschlag', Arbeitslosengeld: 'Arbeitslosengeld', Renten: 'Rente', Elterngeld: 'Elterngeld',
+    Krankengeld: 'Krankengeld', BAfoeG: 'BAföG', BAB: 'Berufsausbildungsbeihilfe', Ausbildungsgeld: 'Ausbildungsgeld', Kurzarbeitergeld: 'Kurzarbeitergeld', 'Übergangsgeld': 'Übergangsgeld', Insolvenzgeld: 'Insolvenzgeld', Sozialhilfe: 'Sozialhilfe',
+    Vermietung: 'Geld aus Vermietung', Sachbezuege: 'Kostenloses Essen oder andere Sachleistungen vom Arbeitgeber', Digital: 'Geld aus Online-Plattformen', Sonstige: 'Anderes Geld (Trinkgeld, Pflegegeld, Zinsen, Geschenke)' };
+  var EIN_OFT = 8; // die ersten stehen offen, der Rest zum Aufklappen
+  var FAMTEXT = { ledig: 'ledig', verheiratet: 'verheiratet', verwitwet: 'verwitwet', eingetragen: 'eingetragene Lebenspartnerschaft', getrennt: 'dauernd getrennt lebend', geschieden: 'geschieden', aufgehoben: 'Lebenspartnerschaft aufgehoben' };
+  var ROLLE = { partner: 'Partnerin oder Partner', kind: 'Kind', andere: 'Andere Person' }, BEZ = { leiblich: 'Mein leibliches oder adoptiertes Kind', partnerkind: 'Kind meiner Partnerin oder meines Partners', geschwister: 'Mein Geschwister- oder Geschwisterkind', sonstig: 'Anderes' };
+  var FELD = { vor: 'Vorname', nach: 'Nachname', geb: 'Geburtsdatum', str: 'Straße', nr: 'Hausnummer', plz: 'Postleitzahl', ort: 'Ort', tel: 'Telefon (freiwillig)', geburtsort: 'Geburtsort', geburtsland: 'Geburtsland', staat: 'Staatsangehörigkeit',
+    kasse: 'Name der Krankenkasse', ag: 'Arbeitgeber', agStr: 'Straße', agNr: 'Hausnummer', agPlz: 'Postleitzahl', agOrt: 'Ort', getrenntSeit: 'Seit wann?', grundmiete: 'Grundmiete ohne Nebenkosten und Heizung', nebenkosten: 'Nebenkosten ohne Heizung',
+    heizkosten: 'Heizkosten', pauschalmiete: 'Miete mit allen Kosten', sonstigerBetrag: 'Sonstige Wohnkosten', personenWohnung: 'Wie viele Personen wohnen in der Wohnung?', beginnAb: 'Ab welchem Tag?' };
+  var FORMULAR = { HA: 'Hauptantrag', WEP: 'Anlage für', KI: 'Anlage Kind', KDU: 'Anlage Miete und Heizung', EK: 'Anlage Einkommen', VM: 'Anlage Vermögen' };
+  var ZUSATZ = { VE: 'Anlage VE: zusammen wohnen ohne Ehe', UH1: 'Anlage UH1: Unterhalt nach Trennung', UH2: 'Anlage UH2: Unterhalt bei Schwangerschaft', UH3: 'Anlage UH3: Elternteil außerhalb des Haushalts', SV: 'Anlage SV: Versicherung', EKS: 'Anlage EKS: Selbständige',
+    MEB: 'Anlage MEB: teureres Essen aus medizinischen Gründen', BB: 'Anlage BB: besonderer Bedarf', UF: 'Anlage UF: Unfall', HG: 'Anlage HG: Verwandte im Haushalt', '?': 'Frag das Jobcenter, welche Anlage nötig ist' };
+  var HAND = { konto: 'Kontoverbindung', nummern: 'Rentenversicherungsnummer und Steuer-ID', geschlecht: 'Geschlecht', mitbewohner: 'Mit wem du sonst noch zusammenwohnst', kindRest: 'Schulbedarf, Einnahmen und eine Schwangerschaft des Kindes', geburtsname: 'Früherer Name, falls es einen gibt', wohnhaftBei: 'Bei wem du gerade wohnst', einreise: 'Datum der Einreise nach Deutschland, falls vorher im Ausland gelebt',
+    lebensunterhalt: 'Wovon du in den letzten 5 Jahren gelebt hast', ausbildungsfoerderung: 'Ob BAföG oder Ähnliches für ein Kind vom Elterneinkommen abhängt', flaeche: 'Größe und Räume der Wohnung',
+    heizart: 'Womit geheizt und gekocht wird', eigentum: 'Kosten des Eigenheims', warmwasserBrennstoff: 'Womit das Wasser warm wird', direktzahlung: 'Ob die Miete direkt an den Vermieter gehen soll', versicherungen: 'Beiträge zu Versicherungen', mehrAutos: 'Weitere Fahrzeuge',
+    unterschrift: 'Datum und Unterschrift', 'zu:konto': 'Konten mit Kontostand', 'zu:auto': 'Baujahr und Kilometerstand', 'zu:zweiteStelle': 'Zweiter Arbeitgeber', 'zu:fahrtkosten': 'Weg zur Arbeit', 'zu:sonstigeEinnahmen': 'Welches andere Geld' };
+
+  // ---------- Bausteine ----------
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  var nr = 0;
+  function rufname(i) { var p = c.akte.personen[i]; return String(p.vor || '').trim() || (i ? 'Person ' + (i + 1) : 'Du'); }
+  function sichern() { if (c.speichern) c.speichern(c.akte); }
+  function feld(o, id, text, art) {
+    var w = el('div', 'aw-feld' + (/^(nr|agNr|plz|agPlz)$/.test(id) ? ' kurz' : '')), l = el('label', '', text || FELD[id]), n = el('input'); n.id = 'aw' + (++nr); l.htmlFor = n.id; n.type = 'text'; n.setAttribute('autocomplete', 'off'); n.setAttribute('data-aw', id);
+    if (art === 'datum') n.placeholder = 'TT.MM.JJJJ'; if (art === 'datum' || art === 'zahl') n.setAttribute('inputmode', art === 'zahl' ? 'numeric' : 'text'); if (art === 'betrag') n.setAttribute('inputmode', 'decimal');
+    n.value = o[id] || ''; n.addEventListener('input', function () { o[id] = n.value; w.classList.remove('fehlt'); n.removeAttribute('aria-invalid'); sichern(); });
+    w.appendChild(l); if (art === 'betrag') { var z = el('div', 'aw-euro'); z.appendChild(n); z.appendChild(el('span', '', '€ im Monat')); w.appendChild(z); } else w.appendChild(n);
+    return w;
+  }
+  // Auswahl als große Knöpfe; danach Seite neu zeichnen, weil Folgefragen davon abhängen
+  function wahl(o, id, frage, optionen, texte) {
+    var w = el('fieldset', 'aw-wahl'); w.setAttribute('data-aw-wahl', id); if (frage) w.appendChild(el('legend', '', frage)); var r = el('div', 'aw-reihe');
+    optionen.forEach(function (x) { var b = knopf('aw-chip', texte[x], function () { o[id] = x; sichern(); zeichnen(b.getAttribute('data-aw-id')); }); b.setAttribute('aria-pressed', String(o[id] === x)); b.setAttribute('data-aw-id', id + ':' + x + ':' + c.akte.personen.indexOf(o)); r.appendChild(b); });
+    w.appendChild(r); return w;
+  }
+  // Eine Frage für alle: Namen antippen. liste: Personen, die die Frage betrifft; lies/setz: Wert je Person
+  function werTrifft(id, liste, lies, setz, text) {
+    var t = text || FRAGE[id], w = el('fieldset', 'aw-wer'); w.setAttribute('data-aw-frage', id); var l = el('legend', '', t[0]); w.appendChild(l); if (t[1]) w.appendChild(el('p', 'aw-klein', t[1]));
+    var r = el('div', 'aw-reihe');
+    liste.forEach(function (i) {
+      var b = knopf('aw-chip', i < 0 ? 'Ja' : rufname(i), function () { var an = !lies(i); setz(i, an); b.setAttribute('aria-pressed', String(an)); sichern(); if (/^(behinderung|erwerbsfaehig|angestellt5Jahre|arbeit|auto|keinWohnsitz)$/.test(id)) zeichnen(b.getAttribute('data-aw-id')); });
+      b.setAttribute('aria-pressed', String(!!lies(i))); b.setAttribute('data-aw-id', id + ':' + i); r.appendChild(b);
+    });
+    w.appendChild(r); return w;
+  }
+  var ja = function (o, id) { return (o || {})[id] === 'ja'; };
+
+  // ---------- Welche Personen betrifft eine Frage ----------
+  function tag() { return c.tag(); }
+  function blaetter() { return c.akte.personen.map(function (p, i) { return A().blatt(p, i, tag()); }); }
+  function betroffen(q) { var bl = blaetter(), sp = { HA: 2, WEP: 3, KI: 4 }; return c.akte.personen.map(function (p, i) { return i; }).filter(function (i) { return bl[i] && q[sp[bl[i]]] && (!q[6] || q[6](c.akte.personen[i], tag())); }); }
+  function erwachsene() { var bl = blaetter(); return bl.map(function (b, i) { return b === 'HA' || b === 'WEP' ? i : -1; }).filter(function (i) { return i >= 0; }); }
+  function jnListe(s) { return A().JN.filter(function (q) { return q[1] === s || (s === 'adresse' && q[1] === 'person'); }).map(function (q) { return { id: q[0], wer: betroffen(q) }; }).filter(function (x) { return x.wer.length; }); }
+  function ekListe() { return A().EKJN.map(function (q) { return { id: q[0], wer: erwachsene().filter(function (i) { return !q[3] || q[3](c.akte.personen[i]); }) }; }).filter(function (x) { return x.wer.length; }); }
+  function jnFrage(x) { return werTrifft(x.id, x.wer, function (i) { return UMGEKEHRT[x.id] ? (c.akte.personen[i].jn || {})[x.id] === 'nein' : ja(c.akte.personen[i].jn, x.id); }, function (i, an) { var p = c.akte.personen[i]; (p.jn = p.jn || {})[x.id] = an !== !!UMGEKEHRT[x.id] ? 'ja' : 'nein'; }); }
+  // Weiter = ausdrückliche Antwort: nicht angetippt heißt nein (steht so auf dem Knopf)
+  function restNein(liste) { liste.forEach(function (x) { x.wer.forEach(function (i) { var p = c.akte.personen[i]; p.jn = p.jn || {}; if (p.jn[x.id] !== 'ja' && p.jn[x.id] !== 'nein') p.jn[x.id] = UMGEKEHRT[x.id] ? 'ja' : 'nein'; }); }); }
+
+  // ---------- Seiten: zeigen(b) und fertig() ----------
+  function jnSeite(s) { return { rest: true, da: function () { return jnListe(s).length > 0; }, zeigen: function (b) { jnListe(s).forEach(function (x) { b.appendChild(jnFrage(x)); }); }, fertig: function () { restNein(jnListe(s)); } }; }
+  function karte(i, titel) { var k = el('div', 'aw-karte'); k.appendChild(el('h3', '', titel || rufname(i))); return k; }
+  var S = {
+    haushalt: { zeigen: function (b) {
+      c.akte.personen.forEach(function (p, i) {
+        var k = karte(i, i ? ROLLE[p.rolle] : 'Du stellst den Antrag'); k.appendChild(feld(p, 'vor')); k.appendChild(feld(p, 'nach')); k.appendChild(feld(p, 'geb', null, 'datum')); if (c.scan) k.appendChild(knopf('aw-chip aw-foto', 'Ausweis fotografieren', function () { ausweisLesen(i); }));
+        if (i) k.appendChild(knopf('aw-link', 'Entfernen', function () { c.akte.personen.splice(i, 1); if (privat && privat.personen && privat.personen[p.id]) { delete privat.personen[p.id]; if (c.speichernPrivat) c.speichernPrivat(ablage()); } A().haushaltGeaendert(c.akte); sichern(); zeichnen('h'); })); b.appendChild(k);
+      });
+      var r = el('div', 'aw-reihe aw-dazu');
+      Object.keys(ROLLE).forEach(function (x) { if (x === 'partner' && c.akte.personen.some(function (p) { return p.rolle === 'partner'; })) return; r.appendChild(knopf('aw-plus', '+ ' + ROLLE[x], function () { c.akte.personen.push({ rolle: x, jn: {} }); A().kennungen(c.akte); A().haushaltGeaendert(c.akte); sichern(); zeichnen('letzte'); })); });
+      b.appendChild(r);
+    } },
+    adresse: { rest: true, zeigen: function (b) {
+      var p = c.akte.personen[0], k = el('div', 'aw-karte'); (ja(p.jn, 'keinWohnsitz') ? ['tel'] : ['str', 'nr', 'plz', 'ort', 'tel']).forEach(function (x) { k.appendChild(feld(p, x)); }); b.appendChild(k);
+      jnListe('adresse').forEach(function (x) { b.appendChild(jnFrage(x)); });
+    }, fertig: function () { restNein(jnListe('adresse')); } },
+    herkunft: { zeigen: function (b) {
+      var bl = blaetter(), offenD = c.akte.personen.filter(function (p, i) { return bl[i] && (!p.geburtsland || !p.staat); });
+      if (offenD.length) b.appendChild(knopf('aw-chip', offenD.length > 1 ? 'Alle in Deutschland geboren und deutsch' : 'In Deutschland geboren und deutsch', function () { offenD.forEach(function (p) { p.geburtsland = p.geburtsland || 'Deutschland'; p.staat = p.staat || 'deutsch'; }); sichern(); zeichnen('h'); })); c.akte.personen.forEach(function (p, i) {
+        if (!bl[i]) return; var k = karte(i); k.appendChild(feld(p, 'geburtsort')); k.appendChild(feld(p, 'geburtsland')); k.appendChild(feld(p, 'staat'));
+        if (i && c.akte.personen[0].geburtsland && !p.geburtsland) k.appendChild(knopf('aw-link', 'Land und Staatsangehörigkeit wie bei ' + rufname(0), function () { p.geburtsland = c.akte.personen[0].geburtsland; p.staat = c.akte.personen[0].staat; sichern(); zeichnen('h'); }));
+        b.appendChild(k);
+      });
+    } },
+    familie: { zeigen: function (b) {
+      var ohne = c.akte.personen.filter(function (p) { var x = A().alter(p.geb, tag()); return p.rolle === 'kind' && x !== null && x < 25 && !p.beziehung; });
+      if (ohne.length > 1) b.appendChild(knopf('aw-chip', 'Alle Kinder sind meine eigenen', function () { ohne.forEach(function (p) { p.beziehung = 'leiblich'; }); sichern(); zeichnen('h'); }));
+      c.akte.personen.forEach(function (p, i) {
+        var x = A().alter(p.geb, tag()), k = karte(i); if (p.rolle === 'andere') return;
+        if (p.rolle !== 'kind' || (x !== null && x >= 15 && x < 25)) { k.appendChild(wahl(p, 'familienstand', 'Familienstand', A().FAM, FAMTEXT)); if (/^(getrennt|geschieden|aufgehoben)$/.test(p.familienstand)) k.appendChild(feld(p, 'getrenntSeit', null, 'datum')); }
+        if (p.rolle === 'kind' && x !== null && x < 25) k.appendChild(wahl(p, 'beziehung', 'Dieses Kind ist', Object.keys(BEZ), BEZ));
+        if (k.childNodes.length > 1) b.appendChild(k);
+      });
+    } },
+    aufenthalt: jnSeite('aufenthalt'), lage: jnSeite('lage'), gesundheit: jnSeite('gesundheit'), frueher: jnSeite('frueher'),
+    kasse: { rest: true, zeigen: function (b) {
+      var bl = blaetter(), k = el('div', 'aw-karte'), ich = c.akte.personen[0]; c.akte.personen.forEach(function (p, i) { if (bl[i]) k.appendChild(feld(p, 'kasse', 'Krankenkasse von ' + rufname(i))); });
+      if (c.akte.personen.length > 1) k.appendChild(knopf('aw-link', 'Alle wie ' + rufname(0), function () { c.akte.personen.forEach(function (p, i) { if (bl[i]) p.kasse = ich.kasse; }); sichern(); zeichnen('h'); }));
+      b.appendChild(k); jnListe('kasse').forEach(function (x) { b.appendChild(jnFrage(x)); });
+    }, fertig: function () { restNein(jnListe('kasse')); } },
+    arbeit: { rest: true, zeigen: function (b) {
+      b.appendChild(werTrifft('arbeit', erwachsene(), function (i) { return c.akte.personen[i].arbeit === 'ja'; }, function (i, an) { c.akte.personen[i].arbeit = an ? 'ja' : 'nein'; }, ['Wer arbeitet gerade bei einem Arbeitgeber?', 'Auch Minijob, Ausbildung oder Ferienjob']));
+      erwachsene().forEach(function (i) { var p = c.akte.personen[i]; if (p.arbeit !== 'ja') return; var k = karte(i, 'Arbeit von ' + rufname(i)); ['ag', 'agStr', 'agNr', 'agPlz', 'agOrt'].forEach(function (x) { k.appendChild(feld(p, x)); });
+        k.appendChild(wahl(p, 'lohnMonat', 'Wann kommt der Lohn?', ['laufend', 'folge'], { laufend: 'Im selben Monat', folge: 'Erst im nächsten Monat' })); b.appendChild(k); });
+      ekListe().forEach(function (x) { b.appendChild(jnFrage(x)); });
+    }, fertig: function () { erwachsene().forEach(function (i) { if (c.akte.personen[i].arbeit !== 'ja') c.akte.personen[i].arbeit = 'nein'; }); restNein(ekListe()); } },
+    einnahmen: { rest: true, zeigen: function (b) {
+      var w = erwachsene(), m = el('details', 'aw-mehr'); m.appendChild(el('summary', '', 'Weitere Arten von Geld')); b.appendChild(el('p', 'aw-klein', 'Kindergeld und anderes Geld für Kinder unter 15 bei der Person antippen, die es bekommt.'));
+      Object.keys(EIN).forEach(function (x, n) { var l = function (i) { var p = c.akte.personen[i]; return p.einnahmen || (p.einnahmen = []); };
+        var f = werTrifft(x, w, function (i) { return l(i).indexOf(x) >= 0; }, function (i, an) { c.akte.personen[i].einnahmen = l(i).filter(function (y) { return y !== x && y !== 'Keine'; }).concat(an ? [x] : []); }, [EIN[x]]);
+        if (n >= EIN_OFT && w.some(function (i) { return l(i).indexOf(x) >= 0; })) m.open = true; (n < EIN_OFT ? b : m).appendChild(f); });
+      b.appendChild(m);
+    }, fertig: function () { erwachsene().forEach(function (i) { var p = c.akte.personen[i]; if (!(p.einnahmen || []).length) p.einnahmen = ['Keine']; }); } },
+    wohnen: { zeigen: function (b) {
+      var a = c.akte; b.appendChild(wahl(a, 'wohnen', 'Wie wohnst du?', ['miete', 'eigentum', 'keine'], { miete: 'Zur Miete, im Wohnheim, in einer Unterkunft', eigentum: 'Im eigenen Haus oder in eigener Wohnung', keine: 'Ich habe keine Kosten' }));
+      if (!a.wohnen) return;
+      var k = el('div', 'aw-karte'); k.appendChild(feld(a, 'personenWohnung', null, 'zahl')); k.appendChild(el('p', 'aw-klein', 'Alle zählen mit, auch du und Mitbewohner.'));
+      if (a.wohnen === 'miete') {
+        k.appendChild(wahl(a, 'pauschal', 'Was steht im Mietvertrag?', ['nein', 'ja'], { nein: 'Miete, Nebenkosten und Heizung einzeln', ja: 'Ein Betrag für alles' }));
+        if (a.pauschal === 'ja') k.appendChild(feld(a, 'pauschalmiete', null, 'betrag'));
+        if (a.pauschal === 'nein') { ['grundmiete', 'nebenkosten', 'heizkosten'].forEach(function (x) { k.appendChild(feld(a, x, null, 'betrag')); }); k.appendChild(wahl(a, 'sonstigeKosten', 'Gibt es weitere Wohnkosten?', ['nein', 'ja'], { nein: 'Nein', ja: 'Ja' })); if (a.sonstigeKosten === 'ja') k.appendChild(feld(a, 'sonstigerBetrag', null, 'betrag')); }
+      }
+      if (a.wohnen !== 'keine') k.appendChild(wahl(a, 'warmwasser', 'Woher kommt das warme Wasser?', ['zentral', 'dezentral'], { zentral: 'Über die Heizung im Haus', dezentral: 'Boiler oder Durchlauferhitzer in der Wohnung' })); b.appendChild(k);
+    } },
+    vermoegen: { rest: true, zeigen: function (b) {
+      var v = c.akte.vermoegen = c.akte.vermoegen || {}; b.appendChild(el('p', 'aw-klein', 'Alles zählt, auch kleine Beträge. Ob es angerechnet wird, prüft das Jobcenter.'));
+      A().VMJN.forEach(function (q) { b.appendChild(werTrifft(q[0], [-1], function () { return ja(v, q[0]); }, function (i, an) { v[q[0]] = an ? 'ja' : 'nein'; if (q[0] === 'auto' && an && !c.akte.autos.length) c.akte.autos.push({}); }));
+        if (q[0] === 'auto' && ja(v, 'auto')) { c.akte.autos.forEach(function (au, i) { var k = karte(0, 'Fahrzeug ' + (i + 1)); k.appendChild(feld(au, 'wem', 'Wem gehört es?')); k.appendChild(feld(au, 'modell', 'Marke und Modell')); k.appendChild(feld(au, 'wert', 'Wert in Euro (zum Beispiel aus einem Online-Rechner)')); if (i) k.appendChild(knopf('aw-link', 'Entfernen', function () { c.akte.autos.splice(i, 1); sichern(); zeichnen('h'); })); b.appendChild(k); });
+          b.appendChild(knopf('aw-plus', '+ Weiteres Fahrzeug', function () { c.akte.autos.push({}); sichern(); zeichnen('h'); })); } });
+    }, fertig: function () { var v = c.akte.vermoegen; A().VMJN.forEach(function (q) { if (v[q[0]] !== 'ja') v[q[0]] = 'nein'; }); } },
+    beginn: { zeigen: function (b) {
+      var a = c.akte; b.appendChild(wahl(a, 'beginn', 'Ab wann brauchst du das Geld?', ['sofort', 'spaeter'], { sofort: 'Ab sofort', spaeter: 'Ab einem späteren Tag' })); if (a.beginn === 'spaeter') b.appendChild(feld(a, 'beginnAb', null, 'datum'));
+    } }
+  };
+  // Seite für eine offene Angabe aus Akte.fehlende()
+  // Foto des Ausweises: nur geprüfte Angaben, auf der Seite sichtbar und änderbar; das Bild wird nicht gespeichert (c.scan() → Promise<Text>)
+  function ausweisLesen(i) {
+    var n = ++lauf, v = c.vorgang ? c.vorgang() : '', p = c.akte.personen[i], sag = function (t) { var m = box && box.querySelector('.aw-meldung'); if (m) m.textContent = t; };
+    sag('Der Ausweis wird gelesen …');
+    return c.scan().then(function (text) {
+      if (!c || n !== lauf || v !== (c.vorgang ? c.vorgang() : '') || c.akte.personen[i] !== p) return;
+      var r = A().ausweis(text, tag()); if (!r) { sag('Das war nicht sicher lesbar. Fotografiere die Rückseite mit den drei Zeilen aus Buchstaben und <<< noch einmal, oder tippe die Angaben ein.'); return; }
+      // Nur leere Felder füllen. Weicht der Ausweis ab, sagt SoLo es, statt eine Eingabe zu ersetzen (Ausweis ohne Umlaute: „Mueller“)
+      var glatt = function (t) { return String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss').normalize('NFD').replace(/[^a-z0-9]/g, ''); }, anders = [], x = A().alter(r.geb, tag());
+      if (p.rolle !== 'kind' && x !== null && x < 15) r.geb = ''; // Jahrhundert unklar (geboren 1925 oder 2025)
+      [['vor', 'Vorname'], ['nach', 'Nachname'], ['geb', 'Geburtsdatum']].forEach(function (k) { if (!r[k[0]]) { anders.push(k[1]); return; } if (!String(p[k[0]] || '').trim()) p[k[0]] = r[k[0]]; else if (glatt(p[k[0]]) !== glatt(k[0] === 'geb' ? r.geb : r[k[0]]) && glatt(A().datum(p[k[0]])) !== glatt(r[k[0]])) anders.push(k[1] + ' (im Ausweis: ' + r[k[0]] + ')'); });
+      if (r.staat && !p.staat) p.staat = r.staat; else if (String(r.staat).toLowerCase() !== String(p.staat).trim().toLowerCase()) p.staat = ''; // Staatsangehörigkeit hat keine Prüfziffer: bei Abweichung neu fragen
+      sichern(); zeichnen('h'); sag((anders.length ? 'Bitte selbst prüfen: ' + anders.join(', ') + '. ' : 'Gelesen. ') + (r.gekuerzt ? 'Der Name ist im Ausweis abgekürzt, ergänze ihn bitte. ' : '') + 'Prüfe die Schreibweise des Namens, besonders ä, ö, ü, ß und Bindestriche.');
+    }, function () { if (n === lauf) sag('Das Foto hat nicht geklappt.'); });
+  }
+  function seiteVon(x) {
+    if (x.seite === 'person') return /^(vor|nach|geb)$/.test(x.id) ? 'haushalt' : /^geburts|^staat$/.test(x.id) ? 'herkunft' : 'adresse';
+    return x.seite === 'miete' || x.seite === 'heizung' ? 'wohnen' : x.seite;
+  }
+  // Offen: Angaben, die fehlen, und Seiten, die noch niemand bestätigt hat (Akte.bestaetigt)
+  function offen() { return A().fehlende(c.akte, tag()); }
+  function ungesehen() { return sichtbar().map(function (s) { return s[0]; }).filter(function (s) { return !A().bestaetigt(c.akte, s, tag()); }); }
+  function offenAuf(s) { return offen().filter(function (x) { return seiteVon(x) === s; }); }
+  function sichtbar() { return SEITEN.filter(function (s) { return !S[s[0]].da || S[s[0]].da(); }); }
+  function streit() { return offen().filter(function (x) { return x.grund; }); }
+  function naechste(nach, luecken) {
+    A().folgern(c.akte, tag());
+    var l = sichtbar().map(function (s) { return s[0]; }), o = {}; ungesehen().forEach(function (x) { o[x] = true; }); (luecken ? offen() : streit()).forEach(function (x) { o[seiteVon(x)] = true; });
+    var ab = nach ? l.indexOf(nach) + 1 : 0; return l.slice(ab).concat(l.slice(0, ab)).filter(function (s) { return o[s]; })[0] || 'paket';
+  }
+
+  // ---------- Zeichnen ----------
+  function zeichnen(fokus) {
+    A().folgern(c.akte, tag());
+    box.textContent = ''; box.className = 'aw';
+    if (seite === 'paket') { paket(); return; }
+    var l = sichtbar(), i = Math.max(0, l.map(function (s) { return s[0]; }).indexOf(seite)), s = S[seite], neu = ungesehen(), fertigN = l.filter(function (x) { return !offenAuf(x[0]).length && neu.indexOf(x[0]) < 0; }).length;
+    var k = el('div', 'aw-kopf'); k.appendChild(knopf('aw-zurueck', '← Zurück', function () { if (i) { seite = l[i - 1][0]; zeichnen('h'); } else if (c.schliessen) c.schliessen(); })); if (!i && !c.schliessen) k.firstChild.hidden = true;
+    var f = el('div', 'aw-balken'); f.setAttribute('role', 'img'); f.setAttribute('aria-label', fertigN + ' von ' + l.length + ' Themen fertig'); var v = el('span'); v.style.width = Math.round(100 * fertigN / l.length) + '%'; f.appendChild(v); k.appendChild(f); k.appendChild(el('span', 'aw-klein', fertigN + ' von ' + l.length)); box.appendChild(k);
+    var h = el('h2', '', l[i][1]); h.tabIndex = -1; box.appendChild(h); var b = el('div', 'aw-inhalt'); box.appendChild(b); s.zeigen(b);
+    var m = el('p', 'aw-meldung'); m.setAttribute('role', 'alert'); box.appendChild(m); box.appendChild(el('div', 'aw-trotzdem'));
+    var u = el('div', 'aw-unten' + (s.rest ? ' ende' : '')); u.appendChild(knopf('aw-weiter', s.rest ? 'Weiter, sonst trifft nichts zu' : 'Weiter', function () { weiter(m); })); u.appendChild(knopf('aw-link', 'Später', function () { seite = l[i + 1] ? l[i + 1][0] : 'paket'; zeichnen('h'); })); box.appendChild(u);
+    var z = fokus === 'h' ? h : fokus === 'letzte' ? [].slice.call(b.querySelectorAll('[data-aw="vor"]')).pop() : fokus ? [].slice.call(b.querySelectorAll('[data-aw-id]')).filter(function (x) { return x.getAttribute('data-aw-id') === fokus; })[0] : null;
+    if (z) { try { z.focus({ preventScroll: fokus !== 'letzte' }); } catch (e) { z.focus(); } } if (fokus === 'h') { try { box.scrollIntoView({ block: 'start' }); } catch (e) { /* alte WebView */ } }
+  }
+  function bestaetigen() { A().bestaetige(c.akte, seite, tag()); sichern(); seite = naechste(seite); zeichnen('h'); }
+  function weiter(m) {
+    A().folgern(c.akte, tag()); if (S[seite].fertig) S[seite].fertig();
+    sichern(); var o = offenAuf(seite);
+    if (!o.length) { bestaetigen(); return; }
+    if (S[seite].fertig) zeichnen(); // Folgefragen können neu dazugekommen sein
+    m = box.querySelector('.aw-meldung');
+    var erstes = null; o.forEach(function (x) {
+      var n = [].slice.call(box.querySelectorAll('[data-aw="' + x.id + '"]')), ziel = null;
+      if (n.length === 1) ziel = n[0]; else n.forEach(function (y) { if (!ziel && !String(y.value).trim()) ziel = y; }); if (!ziel && n.length) ziel = n[Math.min(x.person || 0, n.length - 1)];
+      if (!ziel) { var w = [].slice.call(box.querySelectorAll('[data-aw-wahl="' + x.id + '"]')); ziel = w.filter(function (y) { return !y.querySelector('[aria-pressed="true"]'); })[0] || null; if (ziel) ziel = ziel.querySelector('button'); }
+      if (x.grund) ziel = box.querySelector('[data-aw-frage="' + x.id + '"] button');
+      if (!ziel && x.id === 'autos') ziel = [].slice.call(box.querySelectorAll('[data-aw="wem"],[data-aw="modell"],[data-aw="wert"]')).filter(function (y) { return !y.value.trim(); })[0] || box.querySelector('[data-aw="wert"]');
+      if (ziel) { if (ziel.tagName === 'INPUT') ziel.setAttribute('aria-invalid', 'true'); var e = ziel.closest('.aw-feld, .aw-wahl, .aw-wer'); if (e) e.classList.add('fehlt'); erstes = erstes || ziel; } 
+    });
+    if (o.some(function (x) { return x.grund; })) { m.textContent = 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
+    // Keine Sackgasse: Was man nicht weiß, bleibt leer und steht am Ende in der Liste. Widersprüche müssen weg, Name, Geburtsdatum und Wohnform müssen da sein (davon hängen die Formulare ab).
+    var tr = box.querySelector('.aw-trotzdem'); tr.textContent = ''; if (seite !== 'haushalt' && !o.some(function (x) { return x.grund || x.id === 'wohnen'; })) tr.appendChild(knopf('aw-link', 'Weiß ich gerade nicht, ich trage es später selbst ein', bestaetigen));
+    m.textContent = o.length === 1 ? 'Eine Angabe fehlt noch oder stimmt nicht.' : o.length + ' Angaben fehlen noch oder stimmen nicht.'; if (erstes) erstes.focus();
+  }
+  function name(x) { var n = FORMULAR[x.vordruck], p = x.person ? ' ' + rufname(x.person) : ''; return x.vordruck === 'WEP' ? n + p : n + (x.vordruck === 'KI' ? ':' + p : x.vordruck === 'EK' ? ' von ' + rufname(x.person || 0) : ''); }
+  var PRTEXT = { m: 'männlich', w: 'weiblich', d: 'divers', k: 'keine Angabe' };
+  // Freiwillig am Ende: spart das Eintragen von Hand. Falsch getippte Nummern erkennt SoLo an der Prüfziffer
+  function ablage() { return { inhaber: privat.inhaber, iban: privat.iban, fuer: privat.fuer, personen: privat.personen }; }
+  function privatKarte() {
+    var bl = blaetter(), k = el('details', 'aw-karte aw-privat'); k.appendChild(el('summary', '', 'Konto und Nummern auch eintragen lassen')); if (privat && privat.offen) k.open = true;
+    k.addEventListener('toggle', function () { if (privat) privat.offen = k.open; });
+    k.appendChild(el('p', 'aw-klein', 'SoLo merkt sie sich verschlüsselt in deinem Ordner auf diesem Gerät, damit du sie für den nächsten Antrag nicht neu eingibst. Was du nicht zur Hand hast, lässt du leer.'));
+    privat = privat || { personen: {} }; privat.personen = privat.personen || {};
+    var merken = function () { if (c.speichernPrivat) c.speichernPrivat(ablage()); };
+    var vorher = JSON.stringify(ablage()); A().privatPassend(c.akte, privat); if (JSON.stringify(ablage()) !== vorher) merken();
+    var geaendert = function (o, p) { if (o.fuer && JSON.stringify(o.fuer) !== JSON.stringify(A().wer(p))) k.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (String(p.vor || '').trim() || 'dieser Person') + ' gehört.')); else return;
+      k.open = true; k.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { o.fuer = A().wer(p); merken(); zeichnen('h'); })); };
+    geaendert(privat, c.akte.personen[0]);
+    var f = function (o, id, text, pruef, falsch, p) {
+      var w = el('div', 'aw-feld'), l = el('label', '', text), n = el('input'), m = el('p', 'aw-klein aw-falsch'); n.id = 'aw' + (++nr); l.htmlFor = n.id; m.id = n.id + 'm'; n.type = 'text'; n.setAttribute('autocomplete', 'off'); n.setAttribute('data-aw-privat', id); n.value = o[id] || '';
+      var zeig = function () { var schlecht = !!n.value.trim() && !!pruef && !pruef(n.value); w.classList.toggle('fehlt', schlecht); m.textContent = schlecht ? falsch : ''; if (schlecht) { n.setAttribute('aria-invalid', 'true'); n.setAttribute('aria-describedby', m.id); } else { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby'); } };
+      n.addEventListener('input', function () { o[id] = n.value; o.fuer = o.fuer || A().wer(p); merken(); }); n.addEventListener('change', zeig); w.appendChild(l); w.appendChild(n); w.appendChild(m); if (n.value) zeig(); return w;
+    };
+    k.appendChild(f(privat, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)', null, '', c.akte.personen[0])); k.appendChild(f(privat, 'iban', 'IBAN', A().iban, 'Diese IBAN stimmt nicht. Vergleiche sie mit deiner Bankkarte.', c.akte.personen[0]));
+    c.akte.personen.forEach(function (p, i) {
+      if (!bl[i]) return; var o = privat.personen[p.id] = privat.personen[p.id] || {}; k.appendChild(el('h3', '', rufname(i)));
+      geaendert(o, p); var frei = function (art, pruef) { return function (v) { return pruef(v) && !A().doppelt(privat, art, p.id); }; };
+      k.appendChild(f(o, 'steuer', 'Steuer-ID (11 Ziffern)', frei('steuer', A().steuer), 'Diese Steuer-ID stimmt nicht oder steht schon bei einer anderen Person. Du findest sie zum Beispiel auf der Lohnabrechnung.', p));
+      k.appendChild(f(o, 'rv', 'Rentenversicherungsnummer', frei('rv', A().rente), 'Diese Nummer stimmt nicht oder steht schon bei einer anderen Person. Sie hat 12 Zeichen und einen Buchstaben in der Mitte.', p));
+      var w = el('fieldset', 'aw-wahl'); w.setAttribute('data-aw-geschlecht', i); w.appendChild(el('legend', '', 'Geschlecht')); var r = el('div', 'aw-reihe');
+      Object.keys(PRTEXT).forEach(function (x) { var b = knopf('aw-chip', PRTEXT[x], function () { o.geschlecht = o.geschlecht === x ? '' : x; o.fuer = o.fuer || A().wer(p); merken(); [].slice.call(r.children).forEach(function (y) { y.setAttribute('aria-pressed', 'false'); }); b.setAttribute('aria-pressed', String(o.geschlecht === x)); }); b.setAttribute('aria-pressed', String(o.geschlecht === x)); r.appendChild(b); });
+      w.appendChild(r); k.appendChild(w);
+    });
+    k.appendChild(knopf('aw-chip', 'Übernehmen', function () { privat.offen = false; zeichnen('h'); }));
+    k.appendChild(knopf('aw-link', 'Konto und Nummern löschen', function () { if (this.textContent !== 'Wirklich löschen?') { this.textContent = 'Wirklich löschen?'; return; } privat = null; if (c.speichernPrivat) c.speichernPrivat(null); zeichnen('h'); })); return k;
+  }
+  function paket() {
+    A().folgern(c.akte, tag());
+    var o = offen(), un = ungesehen(), a = c.akte, alle = A().formulare(a, tag()), kann = alle.filter(function (x) { return FORMULAR[x.vordruck]; }), mehr = alle.filter(function (x) { return !FORMULAR[x.vordruck]; });
+    streit().forEach(function (x) { var s = seiteVon(x); if (un.indexOf(s) < 0) un.push(s); });
+    var k = el('div', 'aw-kopf'); k.appendChild(knopf('aw-zurueck', '← Angaben ändern', function () { seite = 'haushalt'; zeichnen('h'); })); box.appendChild(k);
+    var h = el('h2', '', o.length || un.length ? 'Fast fertig' : 'Dein Antrag ist vorbereitet'); h.tabIndex = -1; box.appendChild(h); var b = el('div', 'aw-inhalt'); box.appendChild(b);
+    if (o.length) { var g = el('div', 'aw-karte aw-offen'); g.appendChild(el('h3', '', o.length === 1 ? 'Eine Angabe fehlt noch' : o.length + ' Angaben fehlen noch')); g.appendChild(el('p', '', un.length ? 'Sieh dir die offenen Seiten einmal an. Was du nicht weißt, darfst du überspringen.' : 'Diese Stellen bleiben im Formular leer. Du kannst sie jetzt ergänzen oder später von Hand eintragen.')); if (un.length) g.appendChild(knopf('aw-chip', 'Jetzt ansehen', function () { seite = naechste(null, true); zeichnen('h'); }));
+      else sichtbar().forEach(function (x) { var n = offenAuf(x[0]).length; if (n) g.appendChild(knopf('aw-chip aw-luecke', x[1] + (n > 1 ? ' (' + n + ')' : ''), function () { seite = x[0]; zeichnen('h'); })); }); b.appendChild(g); }
+    else if (un.length) { var g2 = el('div', 'aw-karte aw-offen'); g2.appendChild(el('h3', '', un.length === 1 ? 'Eine Seite ist noch nicht bestätigt' : un.length + ' Seiten sind noch nicht bestätigt')); g2.appendChild(el('p', '', 'SoLo hat dort etwas vorausgefüllt oder etwas hat sich geändert. Schau kurz drüber.')); g2.appendChild(knopf('aw-chip', 'Jetzt ansehen', function () { seite = naechste(); zeichnen('h'); })); b.appendChild(g2); }
+    var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status');
+    var f = el('div', 'aw-karte'); f.appendChild(el('h3', '', kann.length + ' Formulare')); kann.forEach(function (x) {
+      var z = el('details', 'aw-form'); z.setAttribute('data-aw-form', x.vordruck + (x.person || '')); z.appendChild(el('summary', '', name(x))); z.appendChild(el('p', 'aw-klein', 'Das trägst du selbst ein:')); var ul = el('ul');
+      A().vonHand(a, x.vordruck, x.person, tag(), privat).forEach(function (y) { ul.appendChild(el('li', '', HAND[y] || 'Einzelheiten zu: ' + (FRAGE[y.slice(3)] || [y])[0])); }); z.appendChild(ul); z.appendChild(knopf('aw-link', 'Nur dieses Formular speichern', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern([x], m); })); f.appendChild(z);
+    }); b.appendChild(f);
+    if (mehr.length) { var z = el('div', 'aw-karte'); z.appendChild(el('h3', '', 'Diese Formulare brauchst du auch')); z.appendChild(el('p', 'aw-klein', 'SoLo füllt sie noch nicht aus. Du bekommst sie beim Jobcenter.')); var ul = el('ul'); mehr.forEach(function (x) { ul.appendChild(el('li', '', x.mitbewohner ? 'Für Mitbewohner: Frag das Jobcenter, welche Anlage nötig ist' : ZUSATZ[x.vordruck] + ' (' + rufname(x.person || 0) + ')' + (x.vielleicht ? ', nur ' + x.vielleicht : ''))); }); z.appendChild(ul); b.appendChild(z); }
+    if (!un.length) b.appendChild(privatKarte());
+    b.appendChild(el('p', '', 'Lies alles einmal durch. Du unterschreibst den Antrag, nicht SoLo.'));
+    var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Alles in einer Datei zum Drucken', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern(kann, m, true); }));
+    b.appendChild(knopf('aw-link', 'Lieber ' + kann.length + ' einzelne Dateien, die ich am Gerät weiter ausfüllen kann', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern(kann, m); })); box.appendChild(m); box.appendChild(u); h.focus();
+  }
+  // Nacheinander füllen; Fall gewechselt → Rest verwerfen (docs/ASYNC-WEGE.md)
+  function speichern(liste, m, eine) {
+    var n = ++lauf, ctx = c, v = c.vorgang ? c.vorgang() : '', stand = JSON.parse(JSON.stringify(c.akte)), geheim = privat ? JSON.parse(JSON.stringify(privat)) : null, t = tag(), fertig = 0, fehlt = [], stapel = [], luecken = offen().length;
+    var gilt = function () { return n === lauf && ctx === c && v === (c.vorgang ? c.vorgang() : ''); };
+    m.textContent = 'Formulare werden ausgefüllt …';
+    var namen = {}; liste.forEach(function (x) { namen[x.vordruck + (x.person || '')] = name(x); });
+    return Promise.all([ctx.pdf.lib(), ctx.pdf.schrift ? ctx.pdf.schrift().catch(function () { return null; }) : null]).then(function (r) {
+      return liste.reduce(function (vor, x) { return vor.then(function () {
+        if (!gilt()) return null; var fa = P().FASSUNGEN.filter(function (f) { return f.vordruck === x.vordruck; })[0], nm = namen[x.vordruck + (x.person || '')];
+        return ctx.pdf.vordruck(x.vordruck).then(function (roh) { if (!roh) { fehlt.push(nm); return null; } return P().fuellen(r[0], roh, fa.id, A().eintraege(stand, x.vordruck, x.person || 0, t).concat(A().privatEintraege(stand, geheim, x.vordruck, x.person || 0, t)), r[1] || {}).then(function (b) { if (!gilt()) return null; fertig++; if (eine) { stapel.push(b); return null; } return ctx.pdf.ausgeben(b, (nm.replace(/[ÄÖÜäöüß]/g, function (z) { return { 'Ä': 'Ae', 'Ö': 'Oe', 'Ü': 'Ue', 'ä': 'ae', 'ö': 'oe', 'ü': 'ue', 'ß': 'ss' }[z]; }).replace(/[^A-Za-z0-9]+/g, '-') + '.pdf')); }); })
+          .catch(function (e) { fehlt.push(nm + (e && e.code === 'zuLang' ? ' (zu lang: „' + String((A().eintraege(stand, x.vordruck, x.person || 0, t).filter(function (y) { return y.feld === e.feld; })[0] || {}).wert || '').slice(0, 40) + '“)' : '')); });
+      }); }, Promise.resolve()).then(function () { if (!eine || !stapel.length || !gilt()) return null; return P().zusammen(r[0], stapel).then(function (b) { return gilt() ? ctx.pdf.ausgeben(b, fehlt.length || luecken ? 'Antrag-unvollstaendig.pdf' : 'Antrag-komplett.pdf') : null; }); });
+    }).then(function () { if (gilt()) m.textContent = (fertig ? fertig + (fertig === 1 ? ' Formular' : ' Formulare') + (eine ? ' in einer Datei gespeichert.' : ' gespeichert.') : '') + (fehlt.length ? ' Nicht geklappt: ' + fehlt.join(', ') + '.' : ''); }, function () { if (gilt()) m.textContent = 'Das hat nicht geklappt. Versuch es noch einmal.'; });
+  }
+  function oeffnen(ziel, ctx, s) { c = ctx; box = ziel; lauf++; privat = c.privat ? JSON.parse(JSON.stringify(c.privat)) : null; if (!c.akte.personen || !c.akte.personen.length) Object.assign(c.akte, A().leer()); A().kennungen(c.akte); if (c.check) A().ausCheck(c.akte, c.check.state, c.check.person, c.check.teile); seite = s || naechste(); zeichnen('h'); }
+  function zuruecksetzen() { lauf++; privat = null; if (box) box.textContent = ''; c = null; box = null; }
+  return { oeffnen: oeffnen, zuruecksetzen: zuruecksetzen, FRAGE: FRAGE, SEITEN: SEITEN, EIN: EIN, HAND: HAND, ZUSATZ: ZUSATZ, seite: function () { return seite; } };
+})();
+if (typeof module !== 'undefined') module.exports = Antragsweg;

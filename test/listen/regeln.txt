@@ -115,6 +115,9 @@ node test/test-kontoauszug.js
 node test/test-kontoauszug-sprachen.js
 node test/test-vorschau-sprache.js
 node test/test-ausfuellhilfe-recht.js
+node test/test-pdf-ausfuellen.js
+node test/test-akte.js
+node test/test-antragsweg.js
 node test/test-alt-webview.js
 node test/test-pflege-naechster.js
 node test/test-fri-wort-alt.js
