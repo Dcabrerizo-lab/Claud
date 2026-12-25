@@ -351,9 +351,10 @@ var Antragsweg = (function () {
     b.appendChild(knopf('aw-link', 'Lieber ' + kann.length + ' einzelne Dateien, die ich am Gerät weiter ausfüllen kann', function () { if (un.length) { m.textContent = 'Sieh dir zuerst die offenen Seiten an. Oben auf „Jetzt ansehen“ tippen.'; return; } speichern(kann, m); })); box.appendChild(m); box.appendChild(u); h.focus();
   }
   // Fehlende Vordrucke zuerst holen (src/antragsweg-app.js: Seite „Formulare vom Amt holen“), danach zurück aufs Paket und sofort weiter
-  function speichern(liste, m, eine) {
+  function speichern(liste, m, eine, geklaert) {
     A().folgern(c.akte, tag(), privat); // Konto und Nummern können eben erst eingetragen worden sein
     if (streit().length) { if (privat) privat.offen = false; zeichnen(); box.querySelector('.aw-meldung').textContent = 'Eine Frage ist noch offen oder zwei Antworten passen nicht zusammen. Tippe oben auf „Jetzt ansehen“.'; return null; }
+    if (c.abgleich && !geklaert && c.abgleich(function () { seite = 'paket'; zeichnen(); speichern(liste, box.querySelector('.aw-meldung'), eine, true); })) return null; // Widerspruch zum Check zuerst klären (src/antragsweg-app.js)
     var ctx = c; if (!c.vordrucke) return fuellenAlle(liste, m, eine);
     return c.vordrucke(liste.map(function (x) { return x.vordruck; }), function () { if (ctx !== c) return null; seite = 'paket'; zeichnen(); return fuellenAlle(liste, box.querySelector('.aw-meldung'), eine); });
   }

@@ -8,7 +8,7 @@
 //   lib() → Promise<pdf-lib>, schrift() → Promise<{ schrift, fontkit }>, ausgeben(bytes, name) → Promise, scan (nur App) }
 /* global Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder */
 /* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen */
-/* global AkteCheckApp */
+/* global AkteCheck, AkteCheckApp */
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
   'use strict';
@@ -201,7 +201,33 @@ var AntragswegApp = (function () {
     if (antrag.fragen) fragenKontext(k, akte, [antragId]);
     if (antragId === 'ggeld') k.anlagen = function () { if (meins()) wechseln('anlagen', 'ggeld'); };
     if (antrag.fragen) k.andererAntrag = function () { if (!meins()) return; var war = antragId; antrag.modul().zuruecksetzen(); ausWahl = true; wahlSeite(war); }; // Seite „Dieser Antrag passt im Moment nicht“
+    k.abgleich = function (weiter) { return meins() && abgleich(weiter); };
     k.akte = akte; antrag.modul().oeffnen(box, k);
+  }
+  // ---------- Vor dem Erstellen: Steht im Check etwas anderes, zuerst fragen, was stimmt (Prüfer-Fund 25.12.2026: alte Miete ging an das Amt) ----------
+  // Nur, was dieser Antrag wirklich fragt. Danach: Antrag geändert → „Dein Antrag“ neu, die Person erstellt selbst; Frage nötig → dorthin; sonst weiter
+  function fragt(ziel, akte) {
+    if (!antrag.fragen) return !!ziel.seite; if (!ziel.ids.length) return true;
+    return Antragsfragen.zeilen().some(function (z) { return ziel.ids.indexOf(z.e.x.id) >= 0; });
+  }
+  function abgleich(weiter) {
+    var T = antrag.fragen ? antrag.tabelle().antrag : '', schluss = T ? 'schluss:' + T : 'paket', neu = function () { neben = null; geruest(); starten(); };
+    if (!AkteCheckApp.vorFormular(box, function (e, a) { return fragt(AkteCheck.imAntrag(e.feld, a, e)); }, function (erg) {
+      neben = null; lauf++; if (!gilt()) return; if (erg.frage) { neu(); frageOeffnen(erg.frage); return; }
+      if (erg.akte) { neu(); antrag.modul().gehe(schluss); return; } if (antrag.fragen) antrag.modul().nochmal(); weiter();
+    })) return false;
+    neben = function () { neben = null; lauf++; if (antrag.fragen && antrag.modul().nochmal()) return; neu(); antrag.modul().gehe(schluss); };
+    try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } return true;
+  }
+  // Im geöffneten Antrag zu dieser Frage; false: Der Antrag fragt das nicht
+  function frageOeffnen(ziel) {
+    var M = antrag.modul(); if (!antrag.fragen) { if (!ziel.seite) return false; M.gehe(ziel.seite); return true; } if (!ziel.ids.length) { M.gehe('haushalt'); return true; }
+    var l = Antragsfragen.zeilen().filter(function (z) { return ziel.ids.indexOf(z.e.x.id) >= 0; }), z = l.filter(function (x) { return ziel.person == null || (x.e.x.person || 0) === ziel.person; })[0] || l[0]; return !!z && Antragsfragen.bearbeiten(z.key);
+  }
+  // Vom Ergebnis oder vom Ende des Antrags aus: den Antrag öffnen, der diese Frage stellt (zuletzt geöffneter zuerst)
+  function frageImAntrag(ziel) {
+    var a = lies(AKTE, akteOk); if (!a) return; var l = [startId, a.gesehen && a.gesehen.wohnen !== undefined ? 'ggeld' : ''].concat(Object.keys(ANTRAEGE).filter(function (id) { return ANTRAEGE[id].fragen && (a.gefragt || {})[ANTRAEGE[id].tabelle().antrag]; }), ['ggeld']).filter(function (id, i, z) { return id && ANTRAEGE[id] && z.indexOf(id) === i; });
+    for (var i = 0; i < l.length; i++) { oeffnen(l[i]); if (offen() && antrag && frageOeffnen(ziel)) return; schliessen(); }
   }
   // Seite „Konto und Nummern“ (src/antrag-konto.js) im selben Blatt; danach zeichnet der Fragen-Bildschirm seine Seite neu
   function konto(brauch, weiter) {
@@ -509,7 +535,7 @@ var AntragswegApp = (function () {
   }
   function bytes(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(new Uint8Array(r.result)); }; r.onerror = function () { rej(new Error('lesen')); }; r.readAsArrayBuffer(f); }); }
 
-  function init(c) { ctx = c; AkteCheckApp.init(Object.assign({ an: function () { return !!c.akteCheck; }, vorgang: c.vorgang, laden: c.laden, schreiben: c.schreiben, tag: heute }, c.akteCheck)); }
+  function init(c) { ctx = c; AkteCheckApp.init(Object.assign({ an: function () { return !!c.akteCheck; }, vorgang: c.vorgang, laden: c.laden, schreiben: c.schreiben, tag: heute, frage: frageImAntrag }, c.akteCheck)); }
   function text() { return ctx ? ctx.t('ant.ausfuellen') : ''; }
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
   function sprache() { if (!offen() || holSeite || neben || checkSeite) return; if (!gilt()) { zuruecksetzen(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }

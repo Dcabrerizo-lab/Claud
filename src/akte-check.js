@@ -12,6 +12,8 @@
 //     NICHTS wird still eingetragen (Entscheidung Leitung 25.12.2026): nur, was mit antworten[feld] === 'akte' bestätigt ist.
 //     nachfragen: ['miete'] = Wohnart hat gewechselt oder ist Eigentum ohne Kosten: im Check eintragen; ['babMehr'] = du bist in Ausbildung oder Studium: Ausbildung im Betrieb? bei den Eltern?
 //     plzNeu: Postleitzahl geändert → Ort und Mietenstufe neu bestimmen (macht die App), dann neu rechnen
+//   inAkte(akte, eintrag, check, tag)    → Gegenrichtung bei 'widerspruch': der Wert aus dem Check stimmt. { akte: geänderte Kopie } nur, wenn der Check genau dieselbe Angabe hat (Miete als ein Betrag, eine Einnahme, Wohnart,
+//     warmes Wasser) und danach wirklich kein Unterschied mehr da ist; sonst { frage: { ids: [Kennungen der Frage im Antrag], person: Nummer oder null, seite: Seite im Jobcenter-Antrag } } (Check ist gröber, z. B. Miete in drei Teilen)
 //   entscheide(entschieden, liste, antworten) → neuer Merker { feld: kennung }: „Check behalten“, Abgewähltes und gesehene Hinweise kommen nicht wieder, bis sich eine Angabe ändert
 //   gesehenVon(liste), neues(liste, gesehen) → Merker { feld: kennung } der gezeigten Liste und ob seitdem etwas Neues oder Geändertes dabei ist (fällt nur etwas weg: nein)
 //   abdruckVon(liste)                    → Kennung der ganzen Liste
@@ -334,6 +336,20 @@ var AkteCheck = (function () {
     return r;
   }
 
+  // ---------- Gegenrichtung: Der Wert aus dem Check stimmt, der Antrag wird geändert ----------
+  function imAntrag(feld, a, x) {
+    var pa = -1; (a.personen || []).forEach(function (p, i) { if (p.rolle === 'partner' && !woanders(p) && pa < 0) pa = i; });
+    return { miete: { ids: ((x || {}).quelle || {}).seite === 'wgMiete' ? ['gesamtmiete'] : ['grundmiete', 'pauschalmiete', 'gesamtmiete'], seite: 'wohnen' }, wohnart: { ids: ['wohnen'], seite: 'wohnen' }, warmwasser: { ids: ['warmwasser'], seite: 'wohnen' }, plz: { ids: ['plz', 'anschrift', 'str'], person: 0, seite: 'adresse' },
+      einkommen1: { ids: ['brutto'], person: 0 }, einkommen2: { ids: ['brutto'], person: pa }, unterhalt: { ids: ['brutto'], person: (a.personen || []).map(function (p) { return p.rolle; }).indexOf('kind') }, schwanger: { ids: ['schwanger'], seite: 'lage' }, ausbildung: { ids: ['erwerb', 'schueler', 'ausbildung'], seite: 'lage' } }[feld] || { ids: [], seite: 'haushalt' };
+  }
+  function inAkte(a, x, s, tag) {
+    var n = JSON.parse(JSON.stringify(a)), f = x.feld, c = x.imCheck, frage = { frage: imAntrag(f, a, x) }, de = function (v) { return (v % 1 ? v.toFixed(2) : String(v)).replace('.', ','); }; if (x.art !== 'widerspruch' || c === null) return frage;
+    if (f === 'wohnart') n.wohnen = c; else if (f === 'warmwasser') n.warmwasser = c ? 'dezentral' : 'zentral';
+    else if (f === 'miete' && (x.quelle || {}).seite === 'miete' && a.pauschal === 'ja') n.pauschalmiete = de(c);
+    else if (/^einkommen/.test(f) && c.betrag !== null && !c.zweit && c.betrag > 0) { var p = n.personen[x.quelle.person], l = p && zeilen(p); if (!l || l.length !== 1 || (ART[txt(l[0].art)] || [])[0] !== c.art || l[0].turnus !== 'monat') return frage; l[0].betrag = de(c.betrag); } else return frage;
+    return unterschiede(s, n, tag, {}).some(function (y) { return y.feld === f; }) ? frage : { akte: n };
+  }
+
   // ---------- Wann kommt die Seite wieder? ----------
   function entscheide(entschieden, liste, antworten) {
     var n = Object.assign({}, entschieden), w = antworten || {}; (liste || []).forEach(function (x) { 
@@ -344,6 +360,6 @@ var AkteCheck = (function () {
   function gesehenVon(liste) { var n = {}; (liste || []).forEach(function (x) { n[x.feld] = x.kennung; }); return n; }
   function neues(liste, gesehen) { return (liste || []).some(function (x) { return (gesehen || {})[x.feld] !== x.kennung; }); }
   function abdruckVon(liste) { return liste && liste.length ? abdruck(liste.map(function (x) { return [x.feld, x.kennung]; })) : ''; }
-  return { ableiten: ableiten, unterschiede: unterschiede, anwenden: anwenden, entscheide: entscheide, abdruckVon: abdruckVon, gesehenVon: gesehenVon, neues: neues, TITEL: TITEL, GRUND: GRUND, THEMEN: THEMEN, FELDER: FELDER, wort: wort };
+  return { ableiten: ableiten, unterschiede: unterschiede, anwenden: anwenden, inAkte: inAkte, imAntrag: imAntrag, entscheide: entscheide, abdruckVon: abdruckVon, gesehenVon: gesehenVon, neues: neues, TITEL: TITEL, GRUND: GRUND, THEMEN: THEMEN, FELDER: FELDER, wort: wort };
 })();
 if (typeof module !== 'undefined') module.exports = AkteCheck;
