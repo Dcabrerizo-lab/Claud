@@ -444,13 +444,13 @@ var SozialhilfeAntrag = (function () {
   function ohneXfa(L, bytes) {
     return L.PDFDocument.load(new Uint8Array(bytes).slice(), { updateMetadata: false }).then(function (d) { var f = d.catalog.getAcroForm(); if (f) f.dict.delete(L.PDFName.of('XFA')); return d.save({ updateFieldAppearances: false }); }).catch(function () { var e = new Error('kaputt'); e.code = 'kaputt'; throw e; });
   }
-  function fuellen(P, L, bytes, liste) {
+  function fuellen(P, L, bytes, liste, zeichner) {
     var W = typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null;
     return Promise.resolve(liste.art === 'SR' ? ohneXfa(L, bytes) : bytes).then(function (b) { 
-      return W.fuellen(P, b, liste, FASSUNGEN).then(function (e) {
+      return W.fuellen(P, b, liste, FASSUNGEN, zeichner).then(function (e) {
         var weg = ganzeZeilen(e.zuLang); if (!weg.length) return e; if (weg.indexOf('p1_') >= 0) { var f = new Error('nameZuLang'); f.code = 'nameZuLang'; throw f; } // Name der antragstellenden Person passt nicht: Datenblatt nehmen
         var rest = liste.filter(function (x) { return !weg.some(function (v) { return x.k.indexOf(v) === 0; }); }); rest.art = liste.art;
-        return W.fuellen(P, b, rest, FASSUNGEN).then(function (e2) { e2.zuLang = e.zuLang.concat(weg.map(function (v) { return 'zeile:' + v.replace(/_$/, ''); })); return e2; });
+        return W.fuellen(P, b, rest, FASSUNGEN, zeichner).then(function (e2) { e2.zuLang = e.zuLang.concat(weg.map(function (v) { return 'zeile:' + v.replace(/_$/, ''); })); return e2; });
       });
     });
   }
