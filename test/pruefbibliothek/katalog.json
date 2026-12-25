@@ -4840,6 +4840,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "check-kinderzahl",
+   "bereich": "Bedienung",
+   "pruefung": "Check Schritt für Schritt: Ändert sich die Zahl der Kinder, werden die Altersfragen neu gestellt und alte Alter gelöscht; wer zur alten Zahl zurückkehrt, behält sie; ohne Kind bleibt nichts übrig (Handy und PC)",
+   "herkunft": "Prüfer-Fund M2 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kinderzahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-schleife",
    "bereich": "Bedienung",
    "pruefung": "Fragen-Bildschirm: Wer nur weitertippt, läuft nie im Kreis (Kindergeld, Kinderzuschlag, Bildung und Teilhabe, Unterhaltsvorschuss; Kinder, die passen und nicht passen): dieselbe Seite mit denselben Antworten höchstens zweimal; „Für welches Kind?“ bietet nur Kinder an, die nicht gleich abgelehnt werden; Grund mit Namen; bei einem Widerspruch nur die auslösenden Antworten, beide umrandet. Jeder Druck auf „Weiter“ hat eine sichtbare Folge (alle Tabellen, Zufallslauf); Kind lebt nicht hier: Grund und Knopf zum Ändern",

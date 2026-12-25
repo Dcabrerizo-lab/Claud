@@ -269,6 +269,15 @@ var Schritte = (function () {
   function felder(f, s) { return f.felder.filter(function (x) { return !x[2] || x[2](s); }); }
   function feldWert(f, s, k) { if (f.get) return !!f.get(s, k); return f.bezug ? !!(s.bezug && s.bezug[k]) : !!s[k]; } // f.get/f.set: eigene Ablage (Sammelfrage der Pflege-Variante)
 
+  // Andere Zahl der Kinder: Die Altersangaben passen nicht mehr sicher und werden neu gefragt, sonst rechnet SoLo mit alten Werten weiter (Prüfer-Fund M2).
+  // Wer nur hin und her tippt und bei der alten Zahl bleibt, behält seine Antworten.
+  var KINDALTER = ['kidsU6', 'kids14', 'kidsAlter', 'kinder12'], kidsVor = null;
+  function kidsMerken() { var s = S(), v = { kids: s.kids, werte: {}, ja: {} }; KINDALTER.forEach(function (k) { v.werte[k] = s[k]; v.ja[k] = ja[k]; }); kidsVor = v; }
+  function alterNeu(s) {
+    var alt = kidsVor && kidsVor.kids === s.kids ? kidsVor : null;
+    KINDALTER.forEach(function (k) { if (alt) { s[k] = alt.werte[k]; if (alt.ja[k]) ja[k] = true; return; } if (k === 'kidsU6' || k === 'kids14') s[k] = 0; else if (s[k]) s[k] = false; delete ja[k]; });
+  }
+
   // ---------- Werte setzen (wie die Bedienelemente des Formulars in app.js bind()) ----------
   function setze(f, v) {
     var s = S();
@@ -277,10 +286,12 @@ var Schritte = (function () {
       while (s.adults + s.kids + s.young > 12) { if (s.young > 0) s.young--; else s.kids--; }
       s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6);
     } else if (f.art === 'zaehler') {
+      var kidsAlt = s.kids;
       // Kurzer Kern: erst jetzt Kinder → Sammelfrage noch einmal (dann mit den Antworten zu Kindern), gesetzte Haken bleiben
       if (kurz && f.id === 'kids' && !(s.kids > 0) && Number(v) > 0) delete ja.kurzLage;
       s[f.id] = Math.max(0, Math.min(f.max(s), Number(v) || 0));
       if (f.id === 'kids' || f.id === 'kidsU6') { s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6); }
+      if (f.id === 'kids' && s.kids !== kidsAlt) alterNeu(s);
       if (f.id === 'kids14') s.kidsAlter = true; // wie im Formular: Frage „14 bis 17“ beantwortet
     } else if (f.id === 'plz') { s.plz = v; s.plzPick = typeof Plz !== 'undefined' && Plz.marke27 ? Plz.marke27(v, '') : ''; s.plzOrt = ''; } /* global Plz */
     else if (f.id === 'plzOrt') {
@@ -470,7 +481,7 @@ var Schritte = (function () {
   }
 
   function binden(f) {
-    var s = S(), q = function (sel) { return box.querySelector(sel); };
+    var s = S(), q = function (sel) { return box.querySelector(sel); }; if (f.id === 'kids') kidsMerken();
     var zb = q('#sfZurueck'); if (zb) zb.addEventListener('click', function () { geheZu(zb.getAttribute('data-zu')); });
     if (f.art === 'wahl') {
       var o = opts(f, s), weg2 = false;
