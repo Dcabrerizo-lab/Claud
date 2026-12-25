@@ -6464,6 +6464,9 @@
         return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
       },
       ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken, vorab: vorabBrief, laeuft: vorabLaeuft,
+      // Absender aller Schreiben aus dem Antrag (Regeln: src/akte.js absenderAbgleich; Fund der Prozesskette [kette-antraege], 25.12.2026)
+      absender: function () { return { name: absenderWert('name'), strasse: absenderWert('strasse'), ort: absenderWert('ort'), geb: absenderWert('geb') }; },
+      absenderSetzen: function (o) { ['name', 'strasse', 'ort', 'geb'].forEach(function (f) { if (Object.prototype.hasOwnProperty.call(o, f) && absenderWert(f) !== o[f]) absenderSetzen(f, o[f]); }); if ($('mappe').hidden && pickedIds().length) buildMappe(); }, // die Mappe steht unsichtbar unter dem Antrag und erscheint beim Schließen wieder
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
