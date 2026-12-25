@@ -288,7 +288,7 @@ var AntragswegApp = (function () {
     var a = kopie(a0), pr = kopie(privat) || { personen: {} }, m = {}, k = function (x) { return x.vordruck + ':' + ((a.personen[x.person || 0] || {}).id || ''); }, t = ANTRAEGE[id]; pr.personen = pr.personen || {};
     if (!t.fragen) { Akte.formulare(a, tag).forEach(function (x) { if (/^(HA|WEP|KI|KDU|EK|VM)$/.test(x.vordruck)) m[k(x)] = JSON.stringify(Akte.eintraege(a, x.vordruck, x.person || 0, tag).concat(Akte.privatEintraege(a, pr, x.vordruck, x.person || 0, tag))); }); return m; }
     var T = t.tabelle(), N = FragenVerzeichnis.fuer(T), e = { a: a, privat: pr, tag: tag, land: wo(a).land, form: formVon(a, T.antrag) }; if (T.lauf) T.lauf(a, tag, e.land);
-    N.formulare(e).forEach(function (x) { if (x.vordruck) m[k(x)] = JSON.stringify(N.eintraege(e, x)); }); m.blatt = JSON.stringify(N.blatt(e) || m); var b = N.schreiben(e); if (b.length) m.brief = JSON.stringify(b); return m;
+    var fo = N.formulare(e), bl = N.blatt(e); fo.forEach(function (x) { if (x.vordruck) m[k(x)] = JSON.stringify(N.eintraege(e, x)); }); m.blatt = JSON.stringify(bl || [m, fo.filter(function (x) { return !x.vordruck; }).map(function (x) { return N.eintraege(e, x); })]); /* Land ohne Datei: Das Blatt zeigt dieselben Einträge */ var b = N.schreiben(e); if (b.length) m.brief = JSON.stringify(b); return m;
   }
   // Eben erzeugt: Formulare (Liste aus formulare()) oder „blatt“/„brief“ (gedruckt); e: genau der Stand, der eingetragen wurde
   function erzeugtMerken(T, was, e) {
