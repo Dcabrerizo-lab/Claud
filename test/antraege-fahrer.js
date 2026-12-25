@@ -8,7 +8,7 @@ function fahre(o) {
   const box = () => document.querySelector('#aw .aw'), $$ = (q, w) => [...(w || box()).querySelectorAll(q)], wert = (v, k) => (typeof v === 'function' ? v(k) : v), zwei = (n) => String(n).padStart(2, '0');
   const klick = (b) => { if (b) b.dispatchEvent(new MouseEvent('click', { bubbles: true })); }, mit = (attr, v) => $$('[' + attr + ']').find((x) => x.getAttribute(attr) === v), titel = () => (box().querySelector('h2') || {}).textContent || '';
   const tippe = (e, v) => { if (!e) return; e.value = v; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); };
-  const c = window.__awCtx, T = c.antraege[0], aus = { ende: '', spaeter: [], seiten: 0, fehler: [], gefragt: [] };
+  const c = window.__awCtx, T = c.antraege[0], aus = { ende: '', spaeter: [], seiten: 0, fehler: [], gefragt: [], spur: [] }, mal = {};
   const name = (j) => String(((c.akte.personen || [])[j] || {}).vor || '').trim() || (j ? 'Diese Person' : 'Du');
   const kontext = (x) => { const i = x.person == null ? null : x.person; return { a: c.akte, privat: null, tag: c.tag(), land: c.land(), form: c.form(T.antrag), i, p: i == null ? null : c.akte.personen[i], x, name: i == null ? '' : name(i), namen: name }; };
   function antwort(q, k) {
@@ -32,7 +32,7 @@ function fahre(o) {
   }
   const pruefe = () => {
     const t = box().textContent, m = /.{0,50}(undefined|\bnull\b|\[object|NaN).{0,30}/.exec(t); if (m) aus.fehler.push('kaputter Text auf „' + titel() + '“: ' + m[0]);
-    if ($$('.aw-fragen .aw-frage').length > 5) aus.fehler.push('mehr als fünf Fragen: ' + titel()); if (!$$('.aw-unten button').length && !/^liste/.test(Antragsfragen.seite())) aus.fehler.push('kein Weg weiter: ' + titel());
+    if ($$('.aw-fragen > .aw-frage').length > 5) aus.fehler.push('mehr als fünf Fragen: ' + titel()); if (!$$('.aw-unten button').length && !/^liste/.test(Antragsfragen.seite())) aus.fehler.push('kein Weg weiter: ' + titel());
     if (document.documentElement.scrollWidth > innerWidth) aus.fehler.push('seitlich scrollen: ' + titel() + ' (' + document.documentElement.scrollWidth + ')'); if (/\bAkte\b/.test(t)) aus.fehler.push('Wort „Akte“ sichtbar: ' + titel());
   };
   for (let i = 0; i < 220 && !aus.fehler.length; i++) {
@@ -41,6 +41,9 @@ function fahre(o) {
       c.akte.personen.forEach((p, j) => { const f = (o.personen || [])[j] || {}; ['vor', 'nach', 'geb'].forEach((x) => { const e = mit('data-af-id', 'haushalt.' + j + '.' + x); if (e && !e.value && f[x]) tippe(e, f[x]); }); }); klick(box().querySelector('.aw-weiter')); if (Antragsfragen.seite() === 'haushalt') { aus.fehler.push('Haushalt geht nicht weiter'); } continue;
     }
     if (/^angaben/.test(seite) || !$$('.aw-frage').length) { klick(box().querySelector('.aw-weiter')); continue; }
+    // Zwei Seiten mit einem Widerspruch wechseln sich ab, solange niemand die falsche Antwort ändert: wie ein Mensch „Später“ tippen
+    const sig = seite + titel(); mal[sig] = (mal[sig] || 0) + 1; if (mal[sig] > 6) { const b = $$('.aw-link').find((x) => x.textContent === 'Später'); if (!b) { aus.fehler.push('Schleife ohne „Später“: ' + titel()); return aus; } aus.spaeter.push('Schleife ' + titel()); klick(b); continue; }
+    aus.spur.push(titel() + ' ' + $$('.aw-frage [data-af]').map((x) => x.getAttribute('data-af') + '=' + [...x.querySelectorAll('[aria-pressed="true"]')].map((y) => y.textContent)).join(' | ')); if (aus.spur.length > 8) aus.spur.shift();
     const vor = Antragsfragen.seite() + titel() + $$('.aw-frage [data-af]').map((x) => x.getAttribute('data-af')).join(); let gut = false;
     for (let versuch = 0; versuch < 14 && !gut; versuch++) {
       for (let runde = 0; runde < 4; runde++) Antragsfragen.offen(T).filter((e) => e.q && !e.x.weiter && mit('data-af', e.key)).forEach((e) => {
@@ -50,6 +53,6 @@ function fahre(o) {
     }
     if (!gut) { aus.spaeter.push(titel() + ': ' + $$('.fehlt').map((x) => x.getAttribute('data-af')).join(' ')); const b = $$('.aw-link').find((x) => x.textContent === 'Später'); if (!b) { aus.fehler.push('Sackgasse: ' + titel()); break; } klick(b); }
   }
-  if (!aus.ende && !aus.fehler.length) aus.fehler.push('kein Ende: ' + titel()); return aus;
+  if (!aus.ende && !aus.fehler.length) aus.fehler.push('kein Ende: ' + titel() + ' ' + aus.spur.slice(-3).join(' >> ')); return aus;
 }
 module.exports = { fahre };

@@ -16,11 +16,12 @@ if (!fs.existsSync(path.join(MOD, 'pdf-lib'))) {
 const { chromium } = require('playwright');
 const FAM = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 1450, miete: 620, plz: '91054', bundesland: 'BY', mietstufe: '3', gebJahr: '1990', bezug: {} };
 const BABY = Object.assign({}, FAM, { kidsU6: 1, baby: 'da', unterhaltFehlt: true, plz: '30159', bundesland: 'NI', mietstufe: '5' });
-const ALT = { adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 650, miete: 450, plz: '30159', bundesland: 'NI', mietstufe: '5', gebJahr: '1950', gdb: '50', bezug: {} };
+const ALT = { adults: 1, kids: 0, ek1Art: 'rente', ek1Brutto: 700, ek1Netto: 650, miete: 450, plz: '30159', bundesland: 'NI', mietstufe: '5', gebJahr: '1950', bezug: {} };
 const AZUBI = { adults: 1, kids: 0, ausbildung: 'ich', miete: 400, plz: '10115', bundesland: 'BE', mietstufe: '4', gebJahr: '2004', bezug: {} };
 const MUTTER = [{ vor: 'Mira', nach: 'Beispiel', geb: '04.05.1990' }, { vor: 'Leo', nach: 'Beispiel', geb: '14.03.2018' }], ELTERN = [MUTTER[0], { vor: 'Mia', nach: 'Beispiel', geb: '02.11.2026' }];
 const RENTE = [{ vor: 'Gerda', nach: 'Beispiel', geb: '04.05.1950' }], JUNG = [{ vor: 'Ali', nach: 'Beispiel', geb: '04.05.2004' }], ER = ['91054', 'Erlangen'], HN = ['30159', 'Hannover'];
-const ADR = (plz, ort) => ({ str: 'Musterweg', nr: '4', plz, ort, staat: 'deutsch', geburtsort: 'Fürth' });
+// Feste, zusammenpassende Antworten; ZUFALL=1 lässt Familienstand und Kindschaft offen (dann entstehen auch Widersprüche)
+const ADR = (plz, ort) => Object.assign({ str: 'Musterweg', nr: '4', plz, ort, staat: 'deutsch', geburtsort: 'Fürth' }, process.env.ZUFALL ? null : { familienstand: 'ledig', zuMir: 'leiblich' });
 // weg: 'vordruck' (mindestens eine amtliche Datei), 'blatt', 'brief' oder 'offen' (hängt von den Antworten ab)
 const FAELLE = [
   { id: 'kindergeld', check: FAM, personen: MUTTER, plz: ER, weg: 'vordruck', antworten: { beantragen: 'ja' } },
@@ -33,8 +34,8 @@ const FAELLE = [
   { id: 'uvg', check: BABY, personen: ELTERN, plz: HN, weg: 'offen', antworten: { beantragen: 'ja' } },
   { id: 'but', check: FAM, personen: MUTTER, plz: ER, weg: 'blatt', antworten: { beantragen: 'ja' } },
   { id: 'bafoeg', check: AZUBI, personen: JUNG, plz: ['10115', 'Berlin'], weg: 'offen', antworten: { will: 'bafoeg' } },
-  { id: 'ausweis', check: ALT, personen: RENTE, plz: HN, weg: 'vordruck', antworten: { antrag: 'ja' } },
-  { id: 'pflege', check: ALT, personen: RENTE, plz: HN, weg: 'offen', antworten: { antrag: 'ja' } }
+  { id: 'ausweis', check: Object.assign({}, ALT, { pflegegrad: 2 }), personen: RENTE, plz: HN, weg: 'vordruck', antworten: { antrag: 'ja' } },
+  { id: 'pflege', check: Object.assign({}, ALT, { pflegegrad: 'antrag' }), personen: RENTE, plz: HN, weg: 'offen', antworten: { antrag: 'ja' } }
 ];
 
 (async () => {
@@ -95,6 +96,7 @@ const FAELLE = [
     const r = await fahren(f, START); ck(name + ': bis zum Schluss ohne Fehler', !r.fehler.length && !!r.ende, r); if (r.spaeter.length) console.log('  Hinweis ' + name + ': übersprungen ' + r.spaeter.join(' | ').slice(0, 600));
     await masse(name + ' Schluss'); await bild(name + ' Schluss'); await ruhe(); ck(name + ': Angaben gespeichert', new RegExp(f.personen[0].vor).test((await daten(name))['lotse.akte'] || ''));
     if (!r.ende) { await zu(); continue; }
+    for (const q of await p.locator('#aw [data-af^="stelle."] button:has-text("Ja")').all()) await q.click(); // „Ist diese Stelle für dich zuständig?“
     const knopf = await p.locator('#aw .aw-weiter').last().textContent(), art = /Formular/.test(knopf) ? 'vordruck' : /Brief/.test(knopf) ? 'brief' : 'blatt'; ck(name + ': richtiger Weg am Ende', f.weg === 'offen' || f.weg === art, [f.weg, art]);
     if (/Noch nicht fertig/.test(r.ende)) { ck(name + ': fertig zum Füllen', false, [r.ende, await p.evaluate(() => (document.querySelector('#aw .aw-offen') || {}).textContent)]); await zu(); continue; }
     if (art === 'vordruck') await fuellen(f, name);

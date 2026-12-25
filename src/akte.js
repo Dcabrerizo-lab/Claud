@@ -460,7 +460,7 @@ var Akte = (function () {
     var ich = a.personen[0], nm = txt(p.name), neu = a.personen.length === 1;
     if (teile) {
       if (nm && (nm.indexOf(',') >= 0 ? /^[^,]+,[^,]+$/.test(nm) : nm.split(' ').length === 2)) { var t1 = teile.teileName(nm); setze(ich, 'vor', t1.vor); setze(ich, 'nach', t1.nach); } // sonst wäre die Trennung geraten
-      var st = teile.teileStrasse(p.strasse), o = teile.teileOrt(p.ort); setze(ich, 'str', st.str); setze(ich, 'nr', st.nr); setze(ich, 'plz', plz(o.plz)); setze(ich, 'ort', o.ort);
+      var st = teile.teileStrasse(p.strasse), o = teile.teileOrt(p.ort); if (plz(o.ort)) o = { plz: plz(o.ort), ort: '' }; /* nur die Postleitzahl da (Ort nicht eindeutig): nie als Ortsname */ setze(ich, 'str', st.str); setze(ich, 'nr', st.nr); setze(ich, 'plz', plz(o.plz)); setze(ich, 'ort', o.ort);
     }
     setze(ich, 'geb', datum(p.geb)); setze(ich, 'tel', txt(p.tel));
     // Haushalt nur anlegen, solange in der Akte noch niemand dazugekommen ist

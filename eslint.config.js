@@ -65,7 +65,7 @@ module.exports = [
   },
   {
     // Browsertests (Playwright): Code in page.evaluate() läuft in der Seite
-    files: ['test/a11y.js', 'test/a11y-pflege.js', 'test/a11y-pruefen.js', 'test/app-test.js', 'test/app-test-pflege.js', 'test/app-test-scanner.js', 'test/e2e-*.js', 'test/test-trennung-browser.js', 'test/test-begruessung-browser.js', 'test/test-lizenz-neustart-browser.js', 'test/test-antragsweg-app-browser.js', 'test/erweiterungen/e2e-*.js',
+    files: ['test/a11y.js', 'test/a11y-pflege.js', 'test/a11y-pruefen.js', 'test/app-test.js', 'test/app-test-pflege.js', 'test/app-test-scanner.js', 'test/e2e-*.js', 'test/test-trennung-browser.js', 'test/test-begruessung-browser.js', 'test/test-lizenz-neustart-browser.js', 'test/test-antraege-einbau-browser.js', 'test/antraege-fahrer.js', 'test/test-antragsweg-app-browser.js', 'test/erweiterungen/e2e-*.js',
       'tools/emulator-bedienung.js', 'tools/emulator-fotos.js', 'tools/netz-bedienung.js', 'tools/store-bilder.js'],
     languageOptions: { globals: { ...globals.browser, ...appNamen } },
   },
