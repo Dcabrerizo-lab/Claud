@@ -15,21 +15,22 @@ var AkteCheckApp = (function () {
   'use strict';
   var KEY = 'lotse.akte-check', ctx = null, hoerer = [], uhr = null, nr = 0, offen = null; // offen: { v, kennung, kasten } = gerade gezeigte Seite über dem Ergebnis (bleibt beim Neuzeichnen samt Auswahl stehen)
   // Feld → Fragen im Check (src/schritte.js), die damit beantwortet sind
-  var FRAGEN = { erwachsene: ['adults'], kinder: ['kids', 'kidsU6', 'kids14', 'kinder12', 'young'], andere: ['hhAndere'], einkommen1: ['ek1Art'], einkommen2: ['ek2Art'] };
+  var FRAGEN = { erwachsene: ['adults'], kinder: ['kids', 'kidsU6', 'kids14', 'kinder12', 'young'], andere: ['hhAndere'], einkommen1: ['ek1Art'], einkommen2: ['ek2Art'], arbeit1: ['ek1Art'], arbeit2: ['ek2Art'] };
   // Drei Gruppen auf der Seite
-  var GRUPPEN = [['Wer hier lebt', ['erwachsene', 'kinder', 'andere', 'gebJahr', 'schwanger', 'ausbildung']], ['Wohnung', ['plz', 'wohnart', 'miete', 'warmwasser']], ['Geld', ['einkommen1', 'einkommen2', 'unterhalt']]];
+  var GRUPPEN = [['Wer hier lebt', ['erwachsene', 'kinder', 'andere', 'gebJahr', 'schwanger', 'ausbildung']], ['Wohnung', ['plz', 'wohnart', 'miete', 'warmwasser']], ['Geld', ['einkommen1', 'einkommen2', 'arbeit1', 'arbeit2', 'unterhalt']]];
   function an() { return !!ctx && !!ctx.an() && !!ctx.vorgang(); }
   function lies(key) { var o = null; ctx.laden(key, function (v) { try { o = v ? JSON.parse(v) : null; } catch (e) { o = null; } }); return o && typeof o === 'object' && !Array.isArray(o) ? o : null; }
   function merker() { var m = lies(KEY); return m && m.v === 1 ? m : { v: 1, gesehen: {}, entschieden: {} }; }
   function fragenZu(f) { return FRAGEN[f] || [f]; }
-  function lage() {
+  function lage(alle) {
     var a = an() ? lies('lotse.akte') : null; if (!a) return null; var c = ctx.check(), m = merker(), ja = c.fragen || [];
     if (m.begonnen && !c.begonnen) m = { v: 1, gesehen: {}, entschieden: {} }; // Check neu begonnen: frühere Entscheidungen galten für den alten
     var felder = Object.keys(AkteCheck.TITEL), da = felder.filter(function (f) { return ja.indexOf(fragenZu(f)[0]) >= 0; });
-    var l = AkteCheck.unterschiede(c.state, a, ctx.tag(), { begonnen: c.begonnen, beantwortet: da, offen: c.begonnen && ja.length /* sonst Angaben aus dem Formular */ ? felder.filter(function (f) { return da.indexOf(f) < 0; }) : [], entschieden: m.entschieden });
+    var l = AkteCheck.unterschiede(c.state, a, ctx.tag(), { begonnen: c.begonnen, beantwortet: da, offen: c.begonnen && ja.length /* sonst Angaben aus dem Formular */ ? felder.filter(function (f) { return da.indexOf(f) < 0; }) : [], entschieden: m.entschieden, alle: alle });
+    if (l.every(AkteCheck.nurNein)) l = [];
     return { c: c, m: m, a: a, l: l, kennung: AkteCheck.abdruckVon(l) };
   }
-  function faellig(x) { return !!x && AkteCheck.neues(x.l.filter(function (e) { return e.art !== 'hinweis'; }), x.m.gesehen); } // nur Hinweise: der kleine Satz am Ergebnis genügt
+  function faellig(x) { return !!x && AkteCheck.neues(x.l.filter(function (e) { return e.art !== 'hinweis' && !AkteCheck.nurNein(e); }), x.m.gesehen); } // nur Hinweise: der kleine Satz am Ergebnis genügt
   function stand() { var x = lage(); return { liste: x ? x.l : [], faellig: faellig(x) }; }
   function melden() { var s = stand(); hoerer.slice().forEach(function (f) { try { f(s); } catch (e) { /* Anzeige des Zuhörers */ } }); }
   function nachAntwort() { if (!hoerer.length || !an()) return; var v = ctx.vorgang(); clearTimeout(uhr); uhr = setTimeout(function () { if (an() && ctx.vorgang() === v) melden(); }, 200); }
@@ -38,10 +39,10 @@ var AkteCheckApp = (function () {
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
   // ---------- Die Seite ----------
   function nurStreit(x, passt) { return x.l.filter(function (e) { return e.art === 'widerspruch' && !e.nurMit && e.feld !== 'gebJahr' && passt(e, x.a); } /* Geburtsjahr: der Antrag hat das genaue Datum */); }
-  function vorFormular(box, passt, fertig) { var x = lage(); if (!x || !AkteCheck.neues(nurStreit(x, passt), x.m.formular)) return false; return seite(box, fertig, true, passt); }
+  function vorFormular(box, passt, fertig) { var x = lage(true); if (!x || !AkteCheck.neues(nurStreit(x, passt), x.m.formular)) return false; return seite(box, fertig, true, passt); }
   // passt: nur vor dem Erstellen der Formulare
   function seite(box, fertig, fokus, passt) {
-    var lese = function () { var y = lage(); if (y && passt) { y.l = nurStreit(y, passt); y.kennung = AkteCheck.abdruckVon(y.l); } return y; }, x = lese(); if (!x || !x.l.length) return false; var v = ctx.vorgang(), w = {}, id = 'ac' + (++nr), zeilen = {}, waehlen = x.l.filter(function (e) { return e.setzt; }), selbst = x.l.filter(function (e) { return !e.setzt; });
+    var lese = function () { var y = lage(!!passt); if (y && passt) { y.l = nurStreit(y, passt); y.kennung = AkteCheck.abdruckVon(y.l); } return y; }, x = lese(); if (!x || !x.l.length) return false; var v = ctx.vorgang(), w = {}, id = 'ac' + (++nr), zeilen = {}, waehlen = x.l.filter(function (e) { return e.setzt; }), selbst = x.l.filter(function (e) { return !e.setzt; });
     box.textContent = ''; box.lang = 'de'; box.dir = 'ltr'; box.classList.add('ac');
     var h = el('h2', 'ac-h', passt ? 'Was stimmt?' : waehlen.length ? 'Diese Angaben auch für den Check nutzen?' : 'Bitte im Check ansehen'); h.tabIndex = -1; box.appendChild(h);
     if (passt) box.appendChild(el('p', '', 'Im Check steht etwas anderes als im Antrag. Wähle, was stimmt, bevor SoLo die Formulare macht.'));
@@ -56,9 +57,9 @@ var AkteCheckApp = (function () {
     };
     // Widerspruch: beide Werte nebeneinander, nichts vorgewählt
     var zwei = function (e) {
-      var f = el('fieldset', 'ac-streit'), r = el('div', 'ac-zwei'); f.setAttribute('data-ac', e.feld); f.appendChild(el('legend', '', e.titel)); if (e.hinweis) f.appendChild(el('p', 'ac-klein', e.hinweis));
+      var f = el('fieldset', 'ac-streit'), r = el('div', 'ac-zwei'); f.setAttribute('data-ac', e.feld); f.appendChild(el('legend', '', e.titel)); if (e.hinweis && !/\?$/.test(e.hinweis)) f.appendChild(el('p', 'ac-klein', e.hinweis));
       [['check', 'Check', e.imCheck], ['akte', 'Antrag', e.inAkte]].forEach(function (y) { var la = el('label', 'ac-wahl'), i = el('input'), t = el('span'); i.type = 'radio'; i.name = id + e.feld; i.value = y[0]; i.addEventListener('change', function () { w[e.feld] = y[0]; f.classList.remove('fehlt'); m.textContent = ''; zeilen[e.feld + '|folge'](); zeigen(); }); t.appendChild(el('span', 'ac-klein', y[1])); t.appendChild(el('b', '', AkteCheck.wort(e.feld, y[2]))); la.appendChild(i); la.appendChild(t); r.appendChild(la); });
-      var folge = el('p', 'ac-klein ac-folge'), ak = AkteCheck.inAkte(x.a, e, x.c.state, ctx.tag()); folge.setAttribute('role', 'status'); f.appendChild(r); f.appendChild(folge); zeilen[e.feld + '|folge'] = function () { folge.textContent = w[e.feld] === 'akte' ? 'SoLo ändert dann den Check.' : ak.akte ? 'SoLo ändert dann den Antrag.' : 'Danach geht die Frage im Antrag auf. Dort änderst du es.'; }; return f;
+      var folge = el('p', 'ac-klein ac-folge'), ak = AkteCheck.inAkte(x.a, e, x.c.state, ctx.tag()); folge.setAttribute('role', 'status'); f.appendChild(r); f.appendChild(folge); zeilen[e.feld + '|folge'] = function () { folge.textContent = w[e.feld] === 'akte' ? (/^arbeit/.test(e.feld) ? (passt ? 'Der Antrag bleibt so. Ändere danach auch das Einkommen im Check.' : 'Danach geht die Frage im Check auf. Dort änderst du es.') : 'SoLo ändert dann den Check.') : ak.akte && ak.frage ? 'SoLo ändert dann den Antrag. Danach geht dort die Frage nach den Kosten auf.' : ak.akte ? 'SoLo ändert dann den Antrag.' : 'Danach geht die Frage im Antrag auf. Dort änderst du es.'; }; return f;
     };
     if (selbst.length) {
       var k1 = el('div', 'aw-karte ac-gruppe'), u = el('ul', 'ac-selbst'); if (waehlen.length) k1.appendChild(el('h3', '', 'Bitte selbst ansehen'));
@@ -70,7 +71,8 @@ var AkteCheckApp = (function () {
     });
     zeigen(); box.appendChild(m);
     // „Jetzt nicht“ und „Übernehmen“: gemerkt wird, welche Liste gezeigt war; sie kommt erst nach einer Änderung wieder
-    var merken = function (entschieden, liste) { var alt = merker(); return ctx.schreiben(KEY, JSON.stringify({ v: 1, begonnen: ctx.check().begonnen, gesehen: passt ? alt.gesehen : AkteCheck.gesehenVon(liste), entschieden: entschieden, formular: passt ? AkteCheck.gesehenVon(liste) : alt.formular || {} })) !== false; };
+    // liste: ohne Ungelöstes. „Check stimmt“ gilt erst als erledigt, wenn der Antrag passt (Prüfer-Fund 26.12.2026)
+    var merken = function (entschieden, liste) { var alt = merker(); return ctx.schreiben(KEY, JSON.stringify({ v: 1, begonnen: ctx.check().begonnen, gesehen: passt ? alt.gesehen : AkteCheck.gesehenVon(liste), entschieden: entschieden, formular: passt ? Object.assign({}, alt.formular, AkteCheck.gesehenVon(liste)) : alt.formular || {} })) !== false; };
     var schluss = function (erg) { if (fertig) fertig(erg || {}); ctx.neu(); if (!fertig) { var b = document.querySelector('#acKarte .ac-ansehen') || document.getElementById('ergebnis'); if (b) b.focus({ preventScroll: true }); } melden(); };
     var los = knopf('aw-weiter ac-los', waehlen.length ? 'Übernehmen' : 'Gesehen', function () {
       if (!an() || ctx.vorgang() !== v) return; var y = lese();
@@ -80,15 +82,15 @@ var AkteCheckApp = (function () {
       var ant = {}; waehlen.forEach(function (e) { if (w[e.feld] && !zeilen[e.feld].hidden) ant[e.feld] = w[e.feld]; });
       // „Check stimmt“ bei einem Widerspruch: den Antrag ändern, soweit der Check genau genug ist; sonst danach die Frage im Antrag öffnen. Solange er nicht geändert ist, bleibt der Unterschied offen
       var altText = JSON.stringify(y.a), akteNeu = y.a, frage = null, ohneStreit = y.l.filter(function (e) { return !(e.art === 'widerspruch' && ant[e.feld] === 'check'); });
-      streit.forEach(function (e) { if (ant[e.feld] !== 'check') return; var g = AkteCheck.inAkte(akteNeu, e, y.c.state, ctx.tag()); if (g.akte) akteNeu = g.akte; else if (!frage) { frage = g.frage; frage.feld = e.feld; } });
-      var akteAnders = akteNeu !== y.a, r = AkteCheck.anwenden(y.c.state, y.l, ant), neu = {}, ent = AkteCheck.entscheide(y.m.entschieden, ohneStreit, ant), fr = []; Object.keys(r.check).forEach(function (k) { if (JSON.stringify(r.check[k]) !== JSON.stringify(y.c.state[k])) neu[k] = r.check[k]; });
+      streit.forEach(function (e) { if (ant[e.feld] !== 'check') return; var g = AkteCheck.inAkte(akteNeu, e, y.c.state, ctx.tag()); if (g.akte) akteNeu = g.akte; if (g.frage && !frage) { frage = g.frage; frage.feld = e.feld; } });
+      var akteAnders = akteNeu !== y.a, r = AkteCheck.anwenden(y.c.state, y.l, ant), neu = {}, ent = AkteCheck.entscheide(y.m.entschieden, ohneStreit, ant), fr = [], geloest = passt ? y.l.filter(function (e) { return ant[e.feld] === 'akte' && /^arbeit/.test(e.feld); }) : ohneStreit; Object.keys(r.check).forEach(function (k) { if (JSON.stringify(r.check[k]) !== JSON.stringify(y.c.state[k])) neu[k] = r.check[k]; });
       Object.keys(ant).forEach(function (f) { if (r.uebernommen.indexOf(f) >= 0) fr = fr.concat(fragenZu(f)); });
-      if (!merken(ent, y.l) || (akteAnders && ctx.schreiben('lotse.akte', JSON.stringify(akteNeu)) === false)) { m.textContent = 'Das ließ sich nicht speichern. Versuch es noch einmal.'; return; }
-      offen = null; if (r.uebernommen.length || akteAnders) ctx.setze(neu, fr, r.plzNeu, passt || frage ? null : function () { if (akteAnders) ctx.schreiben('lotse.akte', altText); merken(y.m.entschieden, y.l); melden(); }); // Rückgängig: Entscheidungen zurück, die Seite springt nicht gleich wieder auf
-      var z = lese(); if (z) merken(ent, z.l); // was jetzt noch übrig ist, wurde gerade gezeigt
+      if (!merken(ent, geloest) || (akteAnders && ctx.schreiben('lotse.akte', JSON.stringify(akteNeu)) === false)) { m.textContent = 'Das ließ sich nicht speichern. Versuch es noch einmal.'; return; }
+      offen = null; if (r.uebernommen.length || akteAnders) ctx.setze(neu, fr, r.plzNeu, passt || frage ? null : function () { var j = akteAnders && lies('lotse.akte'); if (j) ctx.schreiben('lotse.akte', JSON.stringify(j) === JSON.stringify(akteNeu) ? altText : JSON.stringify(AkteCheck.zuruecknehmen(j, y.a, akteNeu))); merken(y.m.entschieden, y.l); melden(); }); // Rückgängig: Entscheidungen zurück, die Seite springt nicht gleich wieder auf
+      var z = lese(); if (z && !passt) merken(ent, z.l.filter(function (e) { return !(e.art === 'widerspruch' && ant[e.feld] === 'check'); })); // was sonst noch übrig ist, wurde gerade gezeigt
       schluss({ akte: akteAnders, frage: frage }); if (passt) return; if (frage) ctx.frage(frage); else if (r.nachfragen.length) ctx.aendern(r.nachfragen[0]);
     });
-    var k = el('div', 'ac-unten'); k.appendChild(los); k.appendChild(knopf('aw-link ac-spaeter', passt ? 'So lassen' : 'Jetzt nicht', function () { if (!an() || ctx.vorgang() !== v) return; var y = lese(); merken(x.m.entschieden, y ? y.l : []); offen = null; schluss(); })); box.appendChild(k);
+    var k = el('div', 'ac-unten'); k.appendChild(los); k.appendChild(knopf('aw-link ac-spaeter', passt ? 'So lassen' : 'Jetzt nicht', function () { if (!an() || ctx.vorgang() !== v) return; var y = lese(); if (y) merken(x.m.entschieden, y.l); offen = null; schluss(); })); box.appendChild(k);
     if (fokus) h.focus({ preventScroll: true }); return true;
   }
   // ---------- Über dem Ergebnis ----------
