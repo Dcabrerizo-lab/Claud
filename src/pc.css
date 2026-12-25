@@ -52,6 +52,14 @@
 .pc-mitte .aw-unten { position: static; background: none; border: 0; padding: 0; }
 .pc-mitte .aw-weiter { flex: 0 1 auto; min-width: 11em; min-height: 48px; border-radius: 8px; padding-inline: 32px; }
 .pc-mitte > .af.aw { max-width: none; } .pc-mitte .aw h2 { font-size: var(--fs-l); }
+/* ===== Gemeinsamer Seitenrahmen (src/seitenrahmen.js, docs/SEITEN-AUFBAU.md): links Schritte oder Liste, rechts eine Sache ===== */
+.rahmen { display: block; } .rahmen-links { display: none; } .rahmen-rechts { min-width: 0; overflow-wrap: anywhere; } .rahmen-rechts > :is(h2, p) { margin: 0 0 12px; }
+.rahmen-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; } .rahmen-fuss .pc-haupt { min-height: 52px; min-width: 11em; padding-inline: 32px; }
+@media (max-width: 1023px) { .rahmen-fuss .pc-haupt { flex: 1 1 100%; } }
+@media screen and (min-width: 1024px) {
+  .rahmen { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 64px; align-items: start; } .rahmen:has(> .rahmen-links:empty) { display: block; } .rahmen-links:not(:empty) { display: block; }
+  html.schrift-gross .rahmen { display: block; } html.schrift-gross .rahmen-links { display: none; }
+}
 /* ===== PC-Ansicht für Ratsuchende (html.pc-rs, src/pc-ansicht.js) ===== */
 @media screen and (min-width: 1024px) {
   html.pc-rs body { background: var(--surface); } html.pc-rs .app { background: var(--surface); min-height: 100vh; --pc-rand: max(clamp(24px, 4.5vw, 72px), calc((100vw - 1560px) / 2)); --pc-hoch: calc(100vh - 65px); }
