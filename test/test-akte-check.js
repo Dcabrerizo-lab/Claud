@@ -5,6 +5,7 @@
 //  [akte-check-einzeln]  genau eine Änderung in der Akte: genau ein Unterschied, nichts ohne Antwort eingetragen
 //  [akte-check-verwechselt] brutto/netto, warm/kalt, einmalig/jährlich, Kind außerhalb, Mitbewohner, alte Wohnung, Vorbelegtes: nie als sicher
 //  [akte-check-felder]   jedes Feld des Checks (aus dem Code gelesen) hat eine Entscheidung nutzen / ansehen / nicht; bei „ansehen“ kommt der Hinweis, wenn im Check nichts oder erkennbar etwas anderes steht
+//  [akte-check-richtung] Gegenrichtung: stimmt der Check, wird der Antrag geändert oder seine Frage geöffnet, nie geraten
 //  [akte-check-zeit]     Entscheidung gilt nur für genau diese Angaben; die Seite kommt erst nach einer Änderung wieder
 'use strict';
 const fs = require('fs'), path = require('path'), R = require('../src/rules.js'), A = require('../src/akte.js'), C = require('../src/akte-check.js'), WG = require('../src/wohngeld-antrag.js');
@@ -185,6 +186,16 @@ ck('[akte-check-welt] 4.000 Haushalte mit bekannter Wahrheit: kein falscher Vors
   ck('[akte-check-verwechselt] verheiratet, aber keine zweite Person: „Lebt ihr zusammen?“; Geburtsjahr dann nicht vorschlagen', f(u(v), 'erwachsene').art === 'unklar' && /Lebt ihr zusammen\?/.test(f(u(v), 'erwachsene').frage) && !f(u(v, Object.assign({}, S, { gebJahr: '' })), 'gebJahr') && !f(u(v, Object.assign({}, S, { adults: 2 })), 'erwachsene') && !f(u(w), 'erwachsene') && !f(u(g), 'erwachsene')); }
 { const a = mit(() => {}), start = { adults: 1, kids: 0, kidsU6: 0, kids14: 0, young: 0, bezug: {} }, l = u(a, start, { offen: ['erwachsene', 'kinder'] }), l2 = u(a, Object.assign({}, start, { kids: 2, kidsAlter: true }), { offen: ['erwachsene', 'kinder'] });
   ck('[akte-check-einzeln] Startwert einer noch offenen Frage ist keine Antwort, eine eingetragene Zahl schon', f(l, 'erwachsene').art === 'leer' && f(l, 'kinder').art === 'leer' && f(l2, 'kinder').art === 'widerspruch' && f(u(a, start), 'kinder').art === 'widerspruch'); }
+
+// ---------- Gegenrichtung: Der Wert aus dem Check stimmt ----------
+{ const g = (a, s1, k) => C.inAkte(a, f(u(a, s1), k), s1, TAG), M9 = Object.assign({}, S, { miete: 990 }), eins = mit((a) => { a.pauschalmiete = '650'; }), vor = JSON.stringify(eins), r = g(eins, M9, 'miete'), drei = mit(() => {}, 'drei'), wgA = mit(() => {}, 'wg'), lohn = mit((a) => { a.personen[0].brutto[0].betrag = '1.900'; }), zentral = mit((a) => { a.warmwasser = 'zentral'; }), E = Object.assign({}, S, { wohnart: 'eigentum' });
+  ck('[akte-check-richtung] Check 990 €, Antrag 650 € in einem Betrag: Antrag wird 990 €, die übergebene Akte bleibt', !!r.akte && r.akte.pauschalmiete === '990' && JSON.stringify(eins) === vor && !f(u(r.akte, M9), 'miete'), r);
+  ck('[akte-check-richtung] Miete in drei Teilen oder aus dem Wohngeldantrag: nie aufteilen, Frage öffnen', [[drei, 'grundmiete'], [wgA, 'gesamtmiete']].every(([a, id]) => { const x = g(a, M9, 'miete'); return !x.akte && x.frage.ids[0] === id && x.frage.seite === 'wohnen'; }));
+  const l = g(lohn, S, 'einkommen1'), n = g(lohn, Object.assign({}, S, { ek1Brutto: '', ek1Netto: 400 }), 'einkommen1'), art = g(lohn, Object.assign({}, S, { ek1Art: 'rente' }), 'einkommen1');
+  ck('[akte-check-richtung] Lohn: derselbe Betrag vor Abzügen wird geändert; nur Netto oder andere Art: Frage öffnen', l.akte.personen[0].brutto[0].betrag === '1500' && l.akte.personen[0].brutto[0].art === 'Lohn' && !n.akte && n.frage.ids[0] === 'brutto' && n.frage.person === 0 && !art.akte, [l, n, art]);
+  ck('[akte-check-richtung] Wohnart und warmes Wasser direkt; Personen, Kinder, Postleitzahl nur über die Frage', g(mit(() => {}), E, 'wohnart').akte.wohnen === 'eigentum' && g(zentral, Object.assign({}, S, { warmwasser: true }), 'warmwasser').akte.warmwasser === 'dezentral' && g(mit(() => {}), Object.assign({}, S, { kids: 3 }), 'kinder').frage.seite === 'haushalt' && g(mit(() => {}), Object.assign({}, S, { plz: '10115' }), 'plz').frage.ids[0] === 'plz');
+  const falsch = []; alle.filter((x, i) => i % 7 === 0).forEach((s1, i) => { const s2 = zufall(), a = akteAus(s1, W[i % 3]); u(a, s2).filter((x) => x.art === 'widerspruch').forEach((x) => { const y = C.inAkte(a, x, s2, TAG); if (y.akte ? u(y.akte, s2).some((z1) => z1.feld === x.feld) || u(y.akte, s2).filter((z1) => z1.art === 'widerspruch').some((z1) => !u(a, s2).some((z2) => z2.feld === z1.feld)) : !y.frage) falsch.push([i, x.feld]); }); });
+  ck('[akte-check-richtung] Zufallspaare: danach kein Unterschied mehr und kein neuer, sonst eine Frage', !falsch.length, falsch.slice(0, 5)); }
 
 // ---------- Wortlaut der Fragen im Check ----------
 const DE = Object.assign({}, require('../src/lang/de.json'), require('../src/lang/schritte/de.json')), WORT = {
