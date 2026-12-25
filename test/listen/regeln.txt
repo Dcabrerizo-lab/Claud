@@ -83,6 +83,7 @@ node test/test-link-pruefung.js
 node test/test-gesetze-waechter.js
 node test/test-vordruck-waechter.js
 node test/test-ausfuell-nachweis.js
+node test/test-vordrucke-mitliefern.js
 node test/test-erw-rechtstexte.js
 node test/test-pflege-referenz.js
 node test/test-sprachpakete.js

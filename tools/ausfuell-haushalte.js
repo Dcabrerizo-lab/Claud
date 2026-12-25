@@ -87,7 +87,7 @@ function jobcenter(v) {
     const pr = privat(a); if (a.ohneKonto) { delete pr.iban; delete a.ohneKonto; } const anlage = !AW.EIN || /^(WBA|UH3|VE|HG|UH1|SV)$/.test(v), l = (anlage ? AN.formulare(a, tag).concat(AN.formulareWba(a, tag)) : A.formulare(a, tag)).filter((x) => x.vordruck === v).filter((x, i, m) => m.findIndex((y) => (y.person || 0) === (x.person || 0)) === i);
     l.forEach((x) => {
       const i = x.person || 0, liste = anlage ? AN.eintraege(a, v, i, tag) : A.eintraege(a, v, i, tag).concat(A.privatEintraege(a, pr, v, i, tag)); if (!liste.length) return;
-      bau.push({ name: name + (i ? '/' + i : ''), a, privat: pr, liste, schluessel: SCHL,
+      bau.push({ name: name + (i ? '/' + i : ''), tag, a, privat: pr, liste, schluessel: SCHL,
         hand: (erg) => (anlage ? AN.vonHand(a, v, i, tag, erg) : A.vonHand(a, v, i, tag, pr)).map((h) => [h, anlage ? AN.HAND[h] || AW.HAND[h] || (h.indexOf(':') > 0 ? h.slice(h.indexOf(':') + 1) : '') : AW.HAND[h] || (AW.FRAGE[h.slice(3)] || [''])[0]]),
         fuellen: (w, b) => (anlage ? AN.fuellen(P, w.L, b, v, liste, w.schrift || {}) : P.fuellen(w.L, b, P.FASSUNGEN.find((f) => f.vordruck === v).id, liste, w.schrift || {}).then((y) => ({ bytes: y, zuLang: [], ohneFeld: [] }))) });
     });
@@ -128,5 +128,7 @@ function blaetter(name, wieviele) {
   }
   return aus;
 }
-module.exports = { blattTabellen, blaetter, faelle, fall, kopie, TAG, HAUSHALT, privat };
+// Wohnort für alle erfundenen Haushalte ab jetzt (Test der mitgelieferten Vordrucke: Der Ort entscheidet, welcher Vordruck kommt)
+function wohnt(plz, ort) { Object.assign(ADRESSE, { plz, ort }); }
+module.exports = { wohnt, blattTabellen, blaetter, faelle, fall, kopie, TAG, HAUSHALT, privat };
 if (require.main === module) { const L = require('./vordruck-waechter.js').liste(); (process.argv.slice(2).length ? process.argv.slice(2) : L.vordrucke.map((v) => v.id)).forEach((id) => { const t = Date.now(), f = faelle(id); console.log(id, f.map((x) => x.name + ':' + x.liste.length).join(' '), new Set(f.flatMap((x) => x.liste.map(x.schluessel))).size, (Date.now() - t) + ' ms'); }); }

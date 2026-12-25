@@ -365,6 +365,8 @@ Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angege
 **Stand erneuern:** Abweichungen ansehen, dann `ausfuell-stand.json` aus dem Artefakt nach `tools/` kopieren (oder örtlich `--nur ID --stand-neu`). **Nicht geprüft** (403, Zeitlimit, Datei holt die Person selbst) steht immer in der Tabelle, nie als grün; solche Dateien im Browser laden und mit `--dateien <Ordner>` prüfen.
 **Grenzen:** Ob ein Feld dasselbe fragt wie SoLo, sieht das Werkzeug nur bei Namen, Geburtsdatum, Anschrift, Telefon, IBAN und Ja/Nein an der Beschriftung. Alles andere sichert der Prüfwert der Zuordnung: Sie wurde einmal am Bild geprüft und darf sich nicht unbemerkt ändern. Umrisse für fremde Buchstaben sind kein lesbarer Text (`test/test-schriftzug.js`).
 
+**Mitgelieferte Vordrucke** (Schalter, Standard aus; docs/VORDRUCKE-LAENDER.md „Mitliefern“): Job `mitliefern` in `vordruck-waechter.yml` holt die Dateien in einen temporären Ordner und lässt `test/test-vordrucke-mitliefern-browser.js` jeden Vordruck im echten Browser am PC ausfüllen, Schalter an und aus, Feld für Feld gleich wie der Ausfüll-Nachweis. Rot: gleiche Datei zuerst mit `tools/ausfuell-nachweis.js --nur ID` prüfen; ist sie dort grün, liegt es am Weg in der App. Örtlich: `VORDRUCKE_ORDNER=<Ordner> NUR=WG-BY node test/test-vordrucke-mitliefern-browser.js`. Ohne Dateien prüft `test/test-vordrucke-mitliefern.js` den Bau.
+
 ## Gesetzes-Wächter
 
 Stand 03.12.2026. Erkennt jede Woche, ob sich der Wortlaut einer Vorschrift geändert hat, auf die SoLo sich stützt.
