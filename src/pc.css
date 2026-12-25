@@ -67,8 +67,8 @@
   html.pc-rs .app:not([data-ansicht="start"]) { --wz: 0px; --wzh: 0px; }
   .pc-start p, .pc-start h2, .pc-start h3, .pc-seite h3, .pc-seite p, .pc-erg p { margin: 0; }
   /* Zweispalten-Grundform mit getöntem Rand */
-  .pc-seite { box-sizing: border-box; background: var(--accent-soft); padding: 32px 28px; border-radius: 16px; min-width: 0; overflow-wrap: anywhere; }
-  .pc-start { display: flex; flex-wrap: wrap; gap: 0 64px; align-items: stretch; } .pc-start-m { flex: 100 1 min(100%, 30em); min-width: 0; box-sizing: border-box; padding: 56px 0 48px; } .pc-start > .pc-seite { flex: 1 1 19em; padding: 56px var(--pc-rand) 48px 40px; margin-inline-end: calc(0px - var(--pc-rand)); } [dir="rtl"] .pc-start > .pc-seite { padding: 56px 40px 48px var(--pc-rand); }
+  .pc-seite { box-sizing: border-box; background: var(--accent-soft); background: color-mix(in srgb, var(--accent-soft) 50%, var(--surface)); padding: 32px 28px; border-radius: 16px; min-width: 0; overflow-wrap: anywhere; }
+  .pc-start { display: flex; flex-wrap: wrap; gap: 0 64px; align-items: stretch; } .pc-start-m { flex: 100 1 min(100%, 30em); min-width: 0; box-sizing: border-box; padding: 56px 0 48px; } .pc-start > .pc-seite { flex: 1 1 26em; padding: 56px var(--pc-rand) 48px 40px; margin-inline-end: calc(0px - var(--pc-rand)); } [dir="rtl"] .pc-start > .pc-seite { padding: 56px 40px 48px var(--pc-rand); }
   .pc-h1 { font-family: var(--font-display); font-size: clamp(1.9rem, 3.2vw, 2.9rem); line-height: 1.14; font-weight: 800; max-width: 15em; } .pc-gross { font-size: 1.2rem; color: var(--muted); margin: 16px 0 28px !important; max-width: 34em; }
   .pc-riesig { min-height: 60px; padding: 8px 34px; font-size: 1.15rem; } .pc-los { margin-bottom: 48px; } .pc-los > :first-child { flex: 0 1 auto; }
   .pc-wege { list-style: none; margin: 8px 0 24px; padding: 0; border-top: 1px solid var(--line); max-width: 48em; } .pc-wege > li { border-bottom: 1px solid var(--line); }
@@ -98,6 +98,11 @@
   .pc-hilfen { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 4px; } .pc-hilfe { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding: 10px 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: start; cursor: pointer; } .pc-hilfe:hover, .pc-hilfe[aria-current] { background: var(--accent-soft); }
   .pc-hilfe-t { flex: 1; min-width: 0; display: grid; gap: 2px; } .pc-hilfe-t span { font-size: var(--fs-s); } .pc-hilfe-b { font-weight: 700; text-align: end; max-width: 45%; }
   .pc-hilfe[aria-current] .pc-offen { color: var(--ink); }
+  .pc-seite .pc-link, #pcErg > .pc-link { padding: 0; text-decoration: underline; text-underline-offset: 3px; } #pcErg > .pc-link { margin-inline-start: 14px; }
+  html.pc-rs .app.sf-erg #cards article.card :is(.body, .karte-fuss) { margin-inline: 0; } html.pc-rs .app.sf-frage #schritte .es-nav1 { justify-items: start; } html.pc-rs .app.sf-frage #schritte .es-nichts { min-width: 11em; }
+  /* Mein Ordner, Einstellungen, Brief, Pflege: gleiche Leiste und linke Kante, Inhalt so breit, wie er sich gut liest */
+  html.pc-rs :is(#v-ordner, #v-einstellungen, #v-briefe, #v-pflegestart) { max-width: 64em; } html.pc-rs :is(#v-ordner, #v-einstellungen) ul.zeilen { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 12px 16px; } html.pc-rs :is(#v-ordner, #v-einstellungen) ul.zeilen > li { margin: 0; }
+  html.pc-rs #v-briefe #elScan { width: auto; min-width: 20em; padding-inline: 32px; border-radius: 10px; justify-self: start; flex: 0 1 auto; } html.pc-rs .ans-h { font-size: 1.9rem; }
   /* Große Schrift: eine Spalte, nichts am Rand */
   html.pc-rs.schrift-gross .app.sf-frage:not(.pm) #v-leistungen, html.pc-rs.schrift-gross .app.sf-erg:not(.pm) #ergebnis { display: block; } html.pc-rs.schrift-gross .app.sf-erg #ergebnis > #cards { border: 0; padding: 24px 0 0; }
   html.pc-rs.schrift-gross .app #pcSchritte, html.pc-rs.schrift-gross .app .pc-start > .pc-seite { margin: 0 0 24px; padding: 24px; border-radius: 16px; min-height: 0; } html.pc-rs.schrift-gross .pc-start-m, html.pc-rs.schrift-gross .pc-start > .pc-seite { flex: 1 1 100%; }
