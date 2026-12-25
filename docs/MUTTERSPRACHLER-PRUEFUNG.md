@@ -61,3 +61,48 @@ Von Claude übersetzt, ohne Muttersprachler. Bitte zuerst diese unsicheren Stell
 | Lebensmonat, Gewinn | – | – | mois de vie, gain | Natürlich im Französischen? |
 | Anrede und Geschlecht | „-łeś/-łaś“, „-ł(a)“ | „(ă)“ | „(e)“ | Gut lesbar? |
 | Monat mit Jahr | Genitiv („stycznia 2027“) | – | – | Passt der Fall in jedem Satz? |
+
+## Antragsweg in Türkisch, Russisch, Ukrainisch (`src/lang/antragsweg/tr.json`, `ru.json`, `uk.json`, 25.12.2026)
+
+Alle Texte von „Antrag ausfüllen lassen“ sind neu und noch von keinem Muttersprachler geprüft. Diese Stellen sind unsicher und sollten zuerst gelesen werden:
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| tr | rechtliche Betreuung / Vormund | yasal vesayet görevlisi / vasi | Ist der Unterschied klar? Das deutsche Wort steht in Klammern. |
+| tr | Beistandschaft, Beistand | destek vesayeti, destek vasisi | Kein festes türkisches Wort. Klingt es nach Vormundschaft (falsch)? |
+| tr | Bedarfsgemeinschaft | ihtiyaç topluluğu | Verständlich? |
+| tr | Lebensmonat (Elterngeld) | yaşam ayı | Verständlich oder besser „bebeğin … ayı“? |
+| tr | füreinander einstehen (Anlage VE) | birbirinin sorumluluğunu üstlenmek | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen, nicht nur moralisch. |
+| tr | Heim (stationär) | yurt | „yurt“ heißt auch Wohnheim. Wird es bei Pflege und Behinderung richtig verstanden? |
+| tr | selbständig | serbest çalışan | Umfasst das auch ein Gewerbe? |
+| tr | Aufenthaltstitel / Aufenthaltserlaubnis | oturma belgesi / oturma izni | Ist der Unterschied klar? |
+| ru, uk | rechtliche Betreuung / Vormund | законный попечитель / опекун; законний піклувальник / опікун | In Russland und der Ukraine haben die Wörter eine andere Rechtsbedeutung. |
+| ru, uk | Amtspflegschaft, Beistandschaft | частичная опека ведомства, содействие Jugendamt; часткова опіка відомства, сприяння Jugendamt | Kein festes Wort. Bei Beistandschaft bleibt das Sorgerecht. |
+| ru, uk | Bedarfsgemeinschaft | общность нуждающихся; спільнота потребуючих | Klingt „bedürftig“ abwertend? |
+| ru, uk | füreinander einstehen (Anlage VE) | отвечать друг за друга; відповідати одне за одного | Rechtlich wichtig, wie oben. |
+| ru, uk | Heim (stationär) | интернат; інтернат | Wird es bei Pflege und Behinderung richtig verstanden? |
+| ru, uk | Standesamt | ЗАГС; РАЦС | Vergleich mit der Behörde im Herkunftsland, deutsches Wort steht dabei. |
+| ru, uk | Elternzeit | отпуск по уходу за ребёнком; відпустка для догляду за дитиною | Kann mit Elterngeld verwechselt werden? |
+| ru, uk | Lebensmonat (Elterngeld) | месяц жизни; місяць життя | Verständlich? |
+| ru, uk | Vergangenheit in der Du-Form | работал(а); працював/працювала | Gut lesbar oder zu schwer? |
+| tr, ru, uk | Fragen mit Namen | „{1}: …“, „Для этого ребёнка: {1}“ | Der Name steht wegen der Endungen oft mit Doppelpunkt. Klingt das natürlich? |
+| tr, ru, uk | arbeitsuchend melden / arbeitslos melden | iş arayan olarak bildirim / işsizlik bildirimi; заявить, что ищешь работу / о безработице; заявити, що шукаєш роботу / про безробіття | Zwei verschiedene Meldungen mit eigener Frist. Ist der Unterschied klar? |
+| tr, ru, uk | „beenden“, „verhindern“ (Hinweis zu Wohngeld und Kinderzuschlag) | sona erdirebilir, engelleyebilir; может прекратить, может помешать; може припинити, може завадити | Muss als Möglichkeit verstanden werden, nicht als sichere Folge. |
+
+## Antragsweg: Englisch, Arabisch, Dari (`src/lang/antragsweg/en.json`, `ar.json`, `fa-AF.json`; Schlüssel = deutscher Text, 25.12.2026)
+
+Von Claude übersetzt, ohne Muttersprachler. Dari ist aus dem fertigen Persisch mit einer Wortliste (rund 120 Wörter, abgeglichen mit den vorhandenen Dari-Texten der App) abgeleitet, nicht Satz für Satz neu übersetzt.
+
+**Selbstprüfung (alle Sprachen):** Platzhalter, Zahlen, Fragezeichen, Amtsbegriffe und Anrede automatisch (`test/test-antrag-sprache.js`); jeder sichtbare Text der 15 Anträge im Browser (`test/test-antrag-sprache-browser.js`). Englisch und Arabisch zusätzlich: „möglicherweise“, Verneinung, „nur“, „spätestens“, „mindestens“, „höchstens“, „muss“, „darf“ in jedem Satz abgeglichen; die 83 Fristsätze auf Arabisch einzeln zurückgelesen. Gefunden und berichtigt: Geburtstage mit Ordnungszahl, „keinen Unterhalt zahlen muss“. Das ersetzt keine Prüfung durch Muttersprachler.
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| ar | Zahl neben dem Wort | شهران (2), بـ 2 شهر (شهرين) | Die Ziffer steht für die automatische Zahlenprüfung dabei. Gut lesbar? |
+| ar | Anrede | männliche Form (أنت، هل حصلت) | Reicht die allgemeine männliche Form, wie sonst in der App? |
+| ar | Heim, Pflegeheim, besondere Wohnform | دار, دار رعاية, سكن خاص | Wird „سكن خاص“ als Wohnform für Menschen mit Behinderung verstanden? |
+| ar | rechtliche Betreuung / Vormund | وصي قانوني / وصي | Unterschied klar? Das deutsche Wort steht dabei. |
+| ar | füreinander einstehen (Anlage VE) | يتحمل أحدكما مسؤولية الآخر | Rechtlich wichtig: gegenseitig für den Unterhalt sorgen. |
+| ar | Bedarfsgemeinschaft | جماعة الاحتياج | Verständlich? |
+| en | Bedarfsgemeinschaft, Beistand, Beihilfe | benefit community, Beistand, state aid for civil servants | Verständlich für Menschen, die Englisch nicht als Muttersprache haben? |
+| en | arbeitsuchend melden / arbeitslos melden | registering as seeking work / as unemployed | Zwei verschiedene Meldungen mit eigener Frist. Unterschied klar? |
+| fa-AF | alles | aus Persisch abgeleitet | Zuerst lesen: Rente (معاش تقاعد), Pension (معاش تقاعد مأموران دولت), Beruf (مسلک), Behördenwörter. Klingt ein Satz noch nach Iran-Persisch? |
