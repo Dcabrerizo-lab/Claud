@@ -2,6 +2,34 @@
 
 PDFs nie ins Repo. Vor dem Bau jeder Fassung die Datei neu laden und mit `tools/pdf-fingerabdruck.js` festhalten.
 
+## Lückenliste Leistung × Land (Stand 25.12.2026, 23:30)
+**V** vorhanden: SoLo füllt den amtlichen Vordruck aus. **K** nur für genannte Kreise oder Städte, sonst Blatt. **S** die Person holt die Datei auf der Seite des Amts und wählt sie aus. **F** Vordruck gibt es, die Datei fehlt noch (bis dahin Blatt). **B** Blatt zum Abschreiben, kein landesweiter Vordruck gefunden.
+
+| Land | Wohngeld (Miete) | Wohnberechtigungsschein | Schwerbehinderung | Elterngeld | Unterhaltsvorschuss | Bildung und Teilhabe | Sozialhilfe, Grundsicherung im Alter |
+|---|---|---|---|---|---|---|---|
+| BW | V | K (Anlage 4, Datei Karlsbad) | B | B (eigener Antrag ohne Felder) | K Göppingen, Esslingen | K Heilbronn | B |
+| BY | V | V | V | B (eigener Antrag ohne Felder) | K Rosenheim | B | K Straubing-Bogen |
+| BE | V | V | V | V | B | B | F |
+| BB | V | V | V | V | B | B | B |
+| HB | V (bundesweites Muster) | F (403) | F (403) | V | F | F (403) | F (403) |
+| HH | S | B | F | V | B | B | B |
+| HE | V (Datei Kreis Groß-Gerau) | B | V | V | B | B | B |
+| MV | V | B | B | V | B | B | B |
+| NI | V | B | V | V | V („möglich“) | B | K Region Hannover |
+| NW | S | F | F | V | B | F Recklinghausen | B |
+| RP | V | K Herrstein-Rhaunen | B | V | B | B | B |
+| SL | V | B | F | V | B | B | B |
+| SN | V (Datei Dresden) | B | B | V | B | B | B |
+| ST | V | B | F | V | F Jerichower Land | B | B |
+| SH | B | B | F | V | B | B | B |
+| TH | V | B | B | V | B | B | B |
+
+Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (12 Formulare) **V**, Kindergeld **V**, Kinderzuschlag **V**, BAföG **V**. Ohne Vordruck: Arbeitslosengeld und Rundfunkbeitrag (nur online, SoLo gibt Blatt oder Brief), Pflegegrad (Brief), Asylbewerberleistungen (Blatt). Lastenzuschuss: eigener Zweig.
+Elterngeld „V“: bundeseinheitlicher Antrag April 2025, Datei des Landkreises Zwickau; dass jedes dieser Länder ihn annimmt, ist nicht je Land belegt.
+
+- **Schleswig-Holstein, Wohngeld:** Das Bundesportal nennt für SH nur das „Formular Ihrer zuständigen Behörde“, keinen Landesvordruck (https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99107023037001/herausgeber/SH-279169726/region/010000000000, gelesen 25.12.2026). schleswig-holstein.de war hier nicht erreichbar → Blatt und zuständige Stelle.
+- **Bayern, Wohngeld:** Es gilt der eigene Vordruck mit 8 Seiten, Stand Januar 2023. Das Ministerium verlinkt am 25.12.2026 genau diese Datei (https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php). Die Bekanntmachung vom 17.02.2022 (BayMBl. Nr. 166) macht die Vordrucke auf der Seite des Ministeriums verbindlich; Behörden dürfen Name und Wappen einfügen, inhaltlich nichts ändern, andere Vordrucke nur mit Zulassung im Einzelfall. Sie gilt bis 28.02.2027: danach prüfen (https://www.gesetze-bayern.de/Content/Document/BayVV_2330_B_12834/true). Eine Fassung 2024 mit 11 Seiten fand sich bei keiner amtlichen Stelle in Bayern; 11 Seiten hat das Bundesmuster. Neu seit Februar 2024 ist nur der Online-Antrag.
+
 ## Wohngeld, Mietzuschuss (Erstantrag)
 Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technisch in vier Fassungen. Dazu zwei eigene Vordrucke.
 
