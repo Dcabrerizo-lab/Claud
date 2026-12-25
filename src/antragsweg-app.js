@@ -175,9 +175,9 @@ var AntragswegApp = (function () {
   //  ggeld § 37 Abs. 2 SGB II (Erster des Monats) · wohngeld § 25 Abs. 2 WoGG · gsa § 44 Abs. 2 SGB XII · hlu § 18 Abs. 1 SGB XII (sobald es dem Sozialamt bekannt ist)
   //  kiz § 5 Abs. 3, § 6a Abs. 7 BKGG · uvg § 4 UVG. Form: § 9 SGB X (keine, wenn nichts anderes bestimmt ist); schriftlich: § 9 Abs. 1 BKGG, § 9 Abs. 1 UVG → Unterschrift von Hand.
   //  Falsche Stelle: § 16 Abs. 2 SGB I. Mitwirken (Formular nachreichen): §§ 60, 66 SGB I.
-  var MONAT = 'Kommt er noch in diesem Monat an, zählt dieser Monat schon mit, wenn du Anspruch hast.', VORAB = { ggeld: MONAT, wohngeld: MONAT, kiz: MONAT, gsa: MONAT, uvg: MONAT, hlu: 'Hast du Anspruch, zählt schon der Tag, an dem das Sozialamt von deiner Lage erfährt.' };
+  var MONAT = 'Kommt er noch in diesem Monat an, zählt dieser Monat schon mit, wenn du Anspruch hast.', VORAB = { ggeld: MONAT, wohngeld: MONAT, kiz: MONAT, gsa: MONAT, uvg: MONAT + ' Unterhaltsvorschuss gibt es möglicherweise auch für den Monat davor.', hlu: 'Hast du Anspruch, zählt schon der Tag, an dem das Sozialamt von deiner Lage erfährt.' };
   // Läuft schon etwas? Dann kein Brief vorab. Schlüssel wie im Check (bezug): eigene Leistung, Ausschluss oder etwas, das der neue Antrag beenden kann.
-  //  Wohngeld: Schon der Antrag auf Grundsicherungsgeld oder Sozialhilfe schließt es aus (§ 8 Abs. 1 Satz 2 Nr. 1, § 7 Abs. 1 WoGG). Kinderzuschlag: § 6a Abs. 1 Nr. 3, Abs. 1a Nr. 3 BKGG.
+  //  Wohngeld: Schon der Antrag auf Grundsicherungsgeld oder Sozialhilfe schließt es aus (§ 8 Abs. 1 Satz 2 Nr. 1, § 7 Abs. 1 WoGG). Kinderzuschlag: § 6a Abs. 1a Nr. 3 BKGG (der nächste).
   //  Grundsicherungsgeld → Grundsicherung im Alter bleibt erlaubt (Übergang in die Rente); Unterhaltsvorschuss und Kindergeld beenden sich nicht gegenseitig.
   var VORAB_LAEUFT = { ggeld: ['grundsicherungsgeld', 'wohngeld', 'kiz', 'sozialamt'], gsa: ['sozialamt', 'wohngeld', 'kiz'], hlu: ['sozialamt', 'wohngeld', 'kiz', 'grundsicherungsgeld'], wohngeld: ['wohngeld', 'grundsicherungsgeld', 'sozialamt'], kiz: ['kiz', 'grundsicherungsgeld', 'sozialamt'], uvg: [] };
   // Aus dem Check und aus den Antworten im Antrag (Einnahmen beim Jobcenter und Sozialamt, „Bekommst du gerade schon Kinderzuschlag?“)
@@ -191,7 +191,10 @@ var AntragswegApp = (function () {
   // Hinweis im Jobcenter- und Sozialhilfe-Antrag, wenn Wohngeld oder Kinderzuschlag läuft ('' = keiner)
   function laufHinweis() {
     if (!offeneAkte || (antragId !== 'ggeld' && antragId !== 'gsa')) return ''; var l = laufend(), w = l.indexOf('wohngeld') >= 0, k = l.indexOf('kiz') >= 0; if (!w && !k) return '';
-    return 'Du bekommst ' + (w && k ? 'Wohngeld und Kinderzuschlag' : w ? 'Wohngeld' : 'Kinderzuschlag') + '. Ein Antrag beim ' + (antragId === 'ggeld' ? 'Jobcenter' : 'Sozialamt') + ' kann ' + (w && k ? 'beides' : w ? 'es' : 'ihn') + ' beenden. Lass dich vorher beraten.';
+    // Wortlaut aus der Rechtsprüfung 25.12.2026 (Nr. 2, Frage 10): Das Wohngeld bleibt auch nach einer Ablehnung beendet (§§ 7, 8, 28 Abs. 3 WoGG), neuer Antrag bis Ende des Folgemonats (§ 25 Abs. 3 WoGG);
+    // Kinderzuschlag: Der laufende bleibt, der nächste kann am erweiterten Zugang scheitern (§ 6a Abs. 1a Nr. 3 BKGG, gilt für SGB II und SGB XII)
+    return (w ? 'Du bekommst Wohngeld. Schon ein Antrag beim Jobcenter oder Sozialamt kann das Wohngeld beenden, auch wenn er später abgelehnt wird. Dann musst du Wohngeld neu beantragen, spätestens bis zum Ende des nächsten Monats. ' : '') +
+      (k ? 'Du bekommst ' + (w ? 'auch ' : '') + 'Kinderzuschlag. Ein Antrag beim ' + (antragId === 'ggeld' ? 'Jobcenter' : 'Sozialamt') + ' kann den nächsten Kinderzuschlag verhindern. ' : '') + 'Lass dich vorher beraten.';
   }
   function vorabDaten() {
     var id = vorabId(); if (!ctx.vorab || !offeneAkte || !Object.prototype.hasOwnProperty.call(VORAB, id)) return null;
@@ -202,7 +205,7 @@ var AntragswegApp = (function () {
     var p = offeneAkte.personen[0] || {}, plz = Akte.plz(p.plz) || '', r = ctx.vorab(id, plz), s = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; if (!r) return null;
     var name = s(s(p.vor) + ' ' + s(p.nach)), str = s(s(p.str) + ' ' + s(p.nr)), ort = s(plz + ' ' + s(p.ort)), zeile = function (v, alt) { return v || alt || '______________________________'; }, ganz = s(p.str) && plz && s(p.ort);
     r.zeilen = [zeile(s(p.vor) && s(p.nach) ? name : '', r.absender[0]), zeile(ganz ? str : '', ganz ? '' : r.absender[1]), zeile(ganz ? ort : '', ganz || !/[a-zäöü]{2}/i.test(r.absender[2]) ? '' : r.absender[2])]; r.wann = VORAB[id]; if (kinder) r.satz = 'hiermit beantrage ich Unterhaltsvorschuss für ' + (kinder.length > 1 ? kinder.slice(0, -1).join(', ') + ' und ' : '') + kinder[kinder.length - 1] + '.';
-    r.warnung = id === 'ggeld' || id === 'gsa' || id === 'hlu' ? 'Bekommst du schon Wohngeld oder Kinderzuschlag? Dieser Antrag kann das beenden. Lass dich vorher beraten.' : ''; return r;
+    r.warnung = id === 'ggeld' || id === 'gsa' || id === 'hlu' ? 'Bekommst du schon Wohngeld oder Kinderzuschlag? Lass dich vor diesem Antrag beraten. Er kann das Wohngeld beenden, auch wenn er später abgelehnt wird, und den nächsten Kinderzuschlag verhindern.' : ''; return r;
   }
   // Am fertigen Antrag weg: Dann geht gleich der Antrag selbst raus. Fehlt am Schluss noch etwas, bleibt der Knopf
   function amEnde() { var h = box.querySelector('h2'); return /^(paket$|schluss:|blatt:)/.test(antrag.modul().seite() || '') && !/^(Noch nicht|Fast) fertig/.test(h ? h.textContent : ''); }
