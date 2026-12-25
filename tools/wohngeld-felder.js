@@ -64,6 +64,20 @@ function by() {
   for (let i = 0; i < 6; i++) { const e = 'e' + i, n = '13-' + (i + 1); Object.assign(f, { [e + 'name']: i ? n + ' Haushaltsmitglied' : '13_1_antragsteller', [e + 'a1']: n + '-1', [e + 'b1']: n + '-2', [e + 'a2']: n + '-3', [e + 'b2']: n + '-4' }); }
   return f;
 }
+// Sachsen-Anhalt. FALLE: In der Tabelle zu Frage 6 passen die Feldnamen nicht zur Spalte: „GeburtsdatumRow1“ ist der Familienname der 1. Person, „GeburtsortRow1Vorname(n)“ ihr Vorname,
+// „GeschlechtRow1“ ihr Familienstand; Geburtsdatum und -ort stehen in Row2. Am Bild der Seite gelesen
+function st() {
+  const f = {}, jn = (k, n) => { f[k + 'j'] = 'Ja' + n; f[k + 'n'] = 'Nein' + n; }, B = 'Brutto in EUR monatlich M täglich T jährlich J1', E = 'Art der Einnahmen bzw keine Einnahmen', u = (z) => (z > 1 ? '_' + z : '');
+  Object.assign(f, { erst: 'Check Box1', name: 'Familienname ggf Geburtsname Vornamen', gebgebort: 'Geburtsdatum und ort', g_m: 'm1', g_w: 'w1', g_d: 'd1', g_k: 'k1', staat: 'Staatsangehörigkeiten', tel: 'Telefonnummer freiwillig', fs_ledig: 'ledig', fs_verheiratet: 'verheiratet', fs_getrennt: 'getrennt lebend', fs_geschieden: 'geschieden', fs_verwitwet: 'verwitwet', fs_eingetragen: 'eingetragene Lebenspartnerschaft', fs_gemeinschaft: 'nichteheliche Lebensgemeinschaft',
+    er_an: 'Arbeitnehmer/in', er_se: 'Selbständige/r', er_az: 'Auszubildende/r oder Student/in', er_re: 'Rentner/in oder Pensionär/in', er_al: 'zurzeit arbeitslos', er_so: 'sonstige Nichterwerbsperson', strnr: 'Straße Hausnummer ggf weitere Zusätze', plz: 'Postleitzahl', ort: 'Ort', jetztStrnr: 'Straße Hausnummer ggf weitere Zusätze_2', jetztPlz: 'Postleitzahl_2', jetztOrt: 'Ort_2', einzug: 'Einzugsdatum',
+    f8j: 'Ja6.0', f8n: 'Nein6.0', f19n: 'Nein26', f19w: 'Ja26', f19m: 'Ja, erhöhen26', f27n: 'Nein29', f27w: 'Ja29', f27m: 'Ja, erhöhen29', ib_haupt: 'Hauptmieter/in', ib_unter: 'Untermieter/in', ib_heim: 'Heimbewohner/in bzw. Bewohner/in in besonderer Wohnform', ib_eigenesMfh: 'Bewohner/in von Wohnraum im eigenen Mehrfamilienhaus (Haus mit mehr als 2 Wohnungen)', ib_sonst: 'Sonstiges', flaeche: 'Wie groß ist Ihre Wohnung?', miete: 'EUR',
+    drn: 'Nein48', drj: 'Ja, in Höhe von 24', drb: 'Ja in Höhe von_6', zahlMich: 'An mich', iban: ['IBAN1', 'IBAN2', 'IBAN3', 'IBAN4', 'IBAN5', 'IBAN6'] });
+  Object.entries({ f3: 1, f4: 2, f5: 3, f6: 4, f7: 5, f9: 7, f10: 8, f13: 20, f14: 21, f15: 22, f16: 23, f17: 24, f18: 25, f20: 27, f21v: 40, f26: 28 }).forEach(([k, n]) => jn(k, n));
+  [['hz', 50, 50, ''], ['ww', 44, 20, '_2'], ['ga', 45, 21, '_3'], ['sv', 46, 22, '_4'], ['st', 47, 23, '_5']].forEach(([k, n, j, b]) => { f[k + 'n'] = 'Nein' + n; f[k + 'j'] = 'Ja, in Höhe von ' + j; f[k + 'o'] = 'Ja, Höhe nicht gesondert vereinbart' + j; f[k + 'b'] = 'Ja in Höhe von' + b; });
+  for (let i = 0; i < 5; i++) { const h = 'h' + (i + 1), a = i * 2 + 1; Object.assign(f, { [h + 'nach']: 'GeburtsdatumRow' + a, [h + 'vor']: 'GeburtsortRow' + a + 'Vorname(n)', [h + 'geb']: 'GeburtsdatumRow' + (a + 1), [h + 'gebort']: 'GeburtsortRow' + (a + 1), [h + 'fs']: i ? 'm w divers kARow1' + u(i) : 'GeschlechtRow1', [h + 'staat']: 'Staatsangehörigkeit(en)_1.' + i, [h + 'zu']: 'Verhältnis zu Ihnen (z. B. (Ehe-)Partner/in, (Pflege-)Kind, Schwester)_1.' + i, [h + 'er']: 'Erwerbsstatus (Beispiele s. Seite 1 des Antrags)_1.' + i });
+    ['m', 'w', 'd', 'k'].forEach((g) => { f[h + 'g_' + g] = g + '2.' + i; }); const e = 'e' + i, p = i + 1; f[e + 'name'] = 'Familienname Vornamen_2.' + i; for (let z = 1; z <= 4; z++) { f[e + 'a' + z] = E + p + u(z); f[e + 'b' + z] = B + p + u(z); } }
+  return f;
+}
 (async () => {
   const P = await import('file://' + path.resolve(JS, 'legacy/build/pdf.mjs')), W = require('../src/wohngeld-antrag.js');
   const lies = async (n) => W.widgets(await P.getDocument({ data: new Uint8Array(fs.readFileSync(path.join(ORD, n + '.pdf'))), verbosity: 0 }).promise);
@@ -74,13 +88,14 @@ function by() {
   Object.keys(A).forEach((k) => { a2[k] = k === 'iban' ? A.iban.map((n) => um(n, k)) : um(A[k], k); });
   delete a2.h1fs; delete a2.h4fs; // Fehler im amtlichen PDF (Berlin, Dresden): beide Kästchen heißen gleich, der Familienstand von Person 1 stünde auch bei Person 4 → von Hand
   const eins = (f, w, n) => { Object.keys(f).forEach((k) => (k === 'iban' ? f.iban : [f[k]]).forEach((z) => { const l = w.filter((x) => (Array.isArray(z) ? x.name === z[0] && x.aus === z[1] : x.name === z)); if (l.length !== 1) throw new Error(n + ' ' + k + ' ' + JSON.stringify(z) + ' ' + l.length); })); const s = Object.values(f).flatMap((z) => (Array.isArray(z) && z.length > 2 ? z : [z])).map((z) => JSON.stringify(z)); if (new Set(s).size !== s.length) throw new Error(n + ': Feld doppelt'); };
-  const B = b(), C = c(); eins(B, await lies('RP'), 'B'); eins(C, await lies('TH'), 'C'); eins(A, wa, 'A1'); eins(a2, wb, 'A2'); const Y = by(); eins(Y, await lies('BY'), 'BY');
+  const B = b(), C = c(); eins(B, await lies('RP'), 'B'); eins(C, await lies('TH'), 'C'); eins(A, wa, 'A1'); eins(a2, wb, 'A2'); const Y = by(); eins(Y, await lies('BY'), 'BY'); const S = st(); eins(S, await lies('ST'), 'ST');
   const Fs = [
     { id: 'BUND-A1', name: 'Bundesmuster, Fassung v2.3', laender: ['BW', 'BB', 'SL'], pruef: await pr('SL', 'a_BW', 'a_BB'), iban: Array(22).fill(1), felder: A },
     { id: 'BUND-A2', name: 'Bundesmuster, Fassung Berlin und Sachsen', laender: ['BE', 'SN'], pruef: await pr('BE', 'DDMiet'), iban: Array(22).fill(1), felder: a2 },
     { id: 'BUND-B', name: 'Bundesmuster 01/2023', laender: ['HE', 'MV', 'RP'], pruef: await pr('RP', 'a_HE', 'a_MV', 'HE'), iban: [4, 8, 10], felder: B },
     { id: 'BUND-C', name: 'Bundesmuster, Formularservice', laender: ['NI', 'TH'], pruef: await pr('TH', 'a_NI'), iban: [22], felder: C },
-    { id: 'BY-2023-01', art: 'BY', name: 'Bayern, Stand Januar 2023', laender: ['BY'], pruef: await pr('BY'), iban: [22], felder: Y }
+    { id: 'BY-2023-01', art: 'BY', name: 'Bayern, Stand Januar 2023', laender: ['BY'], pruef: await pr('BY'), iban: [22], felder: Y },
+    { id: 'ST-2023-01', art: 'ST', name: 'Sachsen-Anhalt, 251 001, 01.2023', laender: ['ST'], pruef: await pr('ST'), iban: [4, 4, 4, 4, 4, 2], felder: S }
   ];
   const kopf = '// ERZEUGT von tools/wohngeld-felder.js – nicht von Hand ändern. Schlüssel (src/wohngeld-antrag.js) → Formularfeld; [Name, Wert] = Kreuz mit mehreren Kästchen.\n// pruef: Fingerabdruck der amtlichen Datei [Zahl der Felder, Prüfwert]; geladen am 25.12.2026, Quellen: docs/VORDRUCKE-LAENDER.md\n';
   fs.writeFileSync(path.join(__dirname, '../src/wohngeld-felder.js'), kopf + 'var WohngeldFelder = { FASSUNGEN: [\n' + Fs.map((x) => '  ' + JSON.stringify(x)).join(',\n') + '\n] };\nif (typeof module !== \'undefined\' && module.exports) module.exports = WohngeldFelder;\n');

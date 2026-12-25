@@ -53,6 +53,12 @@ ck('Bayern: Antworten aus dem Bundesmuster ersetzen die abweichenden Fragen nich
   ck('Bayern: Heizung und Warmwasser zusammen; ein Teil unbekannt → nur ankreuzen', x.hz === 'X' && !x.hzb); const a = vollBY(); a.wg.enthalten.warmwasser = en('ja', '30,50'); ck('Bayern: beide Teile bekannt → Summe', eBY(a).hzb === '125,50'); a.wg.enthalten.heizung = en('nein'); ck('Bayern: nur Warmwasser enthalten', eBY(a).hzb === '30,50'); }
 { const a = vollBY(); a.personen[0].brutto.push({ art: 'Minijob', betrag: '100', turnus: 'monat' }); ck('Bayern: mehr als zwei Einnahmen → von Hand, nicht abgeschnitten', !eBY(a).e0a1 && W.vonHand(a, PRIV(), TAG, 'BY').includes('mehrEinnahmen')); a.personen[1].jn.betreuer = 'ja'; ck('Bayern: Betreuung oder Vollmacht: gesetzliche Betreuung fragen', fBY(a).includes('gesetzlicheBetreuung') && !eBY(a).b6j && !eBY(a).b6n); }
 { const z = Object.entries(BYF.felder).flatMap(([k, v]) => (k === 'iban' ? v : [v])).map((v) => JSON.stringify(v)), a = vollBY(); a.wg.schonDa = 'nein'; Object.assign(a.wg, { neuStr: 'a', neuNr: '1', neuPlz: '20095', neuOrt: 'b', einzug: '1.2.2027' }); a.personen[1].staat = 'türkisch'; ck('Bayern: kein Feld doppelt, jeder Schlüssel hat ein Feld', new Set(z).size === z.length && W.eintraege(a, PRIV(), TAG, 'BY').every((x) => BYF.felder[x.k]) && W.HAUS_BY.every((q) => BYF.felder[q[2] + 'j'] && BYF.felder[q[2] + 'n'])); }
+// Sachsen-Anhalt
+const STF = F.FASSUNGEN.find((f) => f.art === 'ST'), vollST = () => { const a = voll(); a.wg.einmalig3Jahre = 'nein'; return a; }, eST = (a) => o(W.eintraege(a, PRIV(), TAG, 'ST'));
+ck('Sachsen-Anhalt: Frage 18 meint 3 Jahre, 12-Monats-Antwort reicht nicht', W.fehlende(voll(), TAG, 'ST').map((x) => x.id).join() === 'einmalig3Jahre' && !eST(voll()).f18n && !W.fehlende(vollST(), TAG, 'ST').length);
+{ const x = eST(vollST()); ck('Sachsen-Anhalt: zusammengefasste Felder, Turnus beim Betrag', x.name === 'Müller, Mira' && x.gebgebort === '04.05.1990, Izmir, Türkei' && x.strnr === 'Musterweg 4a' && x.e0b1 === '1.850,00 (M)' && x.e0b2 === '600,00 (J)' && x.e1a1 === 'keine Einnahmen' && !x.nach && !x.e0t1 && x.h1nach === 'Müller');
+  ck('Sachsen-Anhalt: „ja“ mit Betrag oder „nicht gesondert“, nie beide Kreuze', x.hzj && x.hzb === '95,00' && x.wwo && !x.wwj && x.gan); }
+{ const a = vollST(); a.personen[0].brutto[1].turnus = 'einmal'; ck('Sachsen-Anhalt: anderer Turnus → von Hand', !eST(a).e0a1 && !eST(a).e0b1 && W.vonHand(a, PRIV(), TAG, 'ST').includes('mehrEinnahmen')); a.wg.schonDa = 'nein'; Object.assign(a.wg, { neuStr: 'a', neuNr: '1', neuPlz: '20095', neuOrt: 'b', einzug: '1.2.2027' }); ck('Sachsen-Anhalt: jeder Schlüssel hat ein Feld', W.eintraege(a, PRIV(), TAG, 'ST').every((x) => STF.felder[x.k])); }
 { const alle = voll(); alle.wg.schonDa = 'nein'; Object.assign(alle.wg, { neuStr: 'a', neuNr: '1', neuPlz: '20095', neuOrt: 'b', einzug: '1.2.2027' }); ck('jeder erzeugte Schlüssel hat ein Feld', W.eintraege(alle, PRIV(), TAG).every((x) => KEYS.includes(x.k))); }
 
 // Füllen ohne echte Datei: nachgebautes pdf.js mit den Feldern der Fassung
@@ -70,13 +76,13 @@ const fehlerVon = (p) => p.then(() => '', (x) => x.code);
   // Amtliche Dateien
   if (process.env.WG_PDF) {
     const js = [process.env.PDFJS, path.join(__dirname, '../app/node_modules/pdfjs-dist')].filter(Boolean).find((x) => fs.existsSync(x)), P = await import('file://' + js + '/legacy/build/pdf.mjs');
-    for (const [datei, id] of [['SL', 'BUND-A1'], ['a_BW', 'BUND-A1'], ['a_BB', 'BUND-A1'], ['BE', 'BUND-A2'], ['DDMiet', 'BUND-A2'], ['RP', 'BUND-B'], ['a_HE', 'BUND-B'], ['a_MV', 'BUND-B'], ['TH', 'BUND-C'], ['a_NI', 'BUND-C'], ['BY', 'BY-2023-01']]) {
-      const b = fs.readFileSync(path.join(process.env.WG_PDF, datei + '.pdf')), a = datei === 'BY' ? vollBY() : voll(), l = W.eintraege(a, PRIV(), TAG, datei), r = await W.fuellen(P, b, l).catch((x) => ({ fehler: x.message }));
+    for (const [datei, id] of [['SL', 'BUND-A1'], ['a_BW', 'BUND-A1'], ['a_BB', 'BUND-A1'], ['BE', 'BUND-A2'], ['DDMiet', 'BUND-A2'], ['RP', 'BUND-B'], ['a_HE', 'BUND-B'], ['a_MV', 'BUND-B'], ['TH', 'BUND-C'], ['a_NI', 'BUND-C'], ['BY', 'BY-2023-01'], ['ST', 'ST-2023-01']]) {
+      const b = fs.readFileSync(path.join(process.env.WG_PDF, datei + '.pdf')), a = datei === 'BY' ? vollBY() : datei === 'ST' ? vollST() : voll(), l = W.eintraege(a, PRIV(), TAG, datei), r = await W.fuellen(P, b, l).catch((x) => ({ fehler: x.message }));
       if (r.fehler) { ck(datei + ': füllen', false, r.fehler); continue; }
       const f = F.FASSUNGEN.find((x) => x.id === id), neu = await W.widgets(await P.getDocument({ data: r.bytes.slice(), verbosity: 0 }).promise), such = (z) => neu.filter((w) => (Array.isArray(z) ? w.name === z[0] && w.aus === z[1] : w.name === z))[0];
       const falsch = l.filter((x) => { const z = f.felder[x.k]; if (!z) return false; return x.k === 'iban' ? z.map((q) => such(q).wert).join('') !== x.wert : x.wert == null ? such(z).wert !== 'x' : such(z).wert !== x.wert; });
       ck(datei + ': Fassung erkannt, alles wieder lesbar', r.fassung === id && !falsch.length && !r.zuLang.length, JSON.stringify(falsch.slice(0, 5)) + ' zu lang ' + r.zuLang);
-      const soll = l.filter((x) => f.felder[x.k] && x.k !== 'iban').length + f.felder.iban.length; ck(datei + ': kein Feld zusätzlich gefüllt', neu.filter((w) => w.wert && !/AnschWoGB|DUMMY/.test(w.name)).length === soll, neu.filter((w) => w.wert).length + ' statt ' + soll);
+      const soll = l.filter((x) => f.felder[x.k] && x.k !== 'iban').length + f.felder.iban.length; ck(datei + ': kein Feld zusätzlich gefüllt', neu.filter((w) => w.wert && !/AnschWoGB|DUMMY|^Hinweis$|^vdr$/.test(w.name)).length === soll, neu.filter((w) => w.wert).length + ' statt ' + soll);
       if (process.env.WG_AUS) fs.writeFileSync(path.join(process.env.WG_AUS, 'wg-' + datei + '.pdf'), r.bytes);
     }
   }
