@@ -221,3 +221,29 @@ Quellen (geladen 25.12.2026):
 - Heilbronn https://www.landkreis-heilbronn.de/antrag-auf-leistungen-fuer-bildung-und-teilhabe-barrierefrei-pdf.128481.htm
 - Bielefeld https://www.bielefeld.de/sites/default/files/datei/2021/0A-Antrag-BuT-02-2021.pdf
 - Freising https://rs-fs.kreis-freising.de/images/static/Antrag_teilhabe.pdf
+
+## Arbeitslosengeld (SGB III, bundesweit, Suche 25.12.2026)
+
+Kein öffentlicher Vordruck gefunden. Der Antrag läuft online; SoLo liefert ein Blatt mit den Antworten und den Fristen (`src/alg-antrag.js`).
+
+| Quelle | Stand | Was daraus belegt ist |
+|---|---|---|
+| Agentur für Arbeit Iserlohn, Arbeitshilfe Antrag auf Arbeitslosengeld (ba262186, arbeitsagentur.de/vor-ort/datei) | August 2026 | Online-Konto; Schritt 4 „Werdegang“ mit Anforderung der Arbeitsbescheinigung beim Arbeitgeber und dessen Adresse; Punkt 11 speichern oder absenden |
+| Agentur für Arbeit Aschaffenburg, Arbeitslosengeld beantragen (ba229852) | Oktober 2024 | Punkt 4 „Werdegang“: Beschäftigungen und weitere Zeiten; Telefon 0800 4 5555 00 |
+| alg_online_anleitung_ba217874.pdf | Datei Juli 2025 | wie oben |
+| arbeitsagentur.de, „Wie Sie sich arbeitslos melden“ | Abruf 24.12.2026 | Online-Meldung nur mit Ausweis mit Online-Funktion und PIN; sonst persönlich, auch ohne Termin; frühestens 3 Monate vorher, spätestens am ersten Tag |
+| SGB III §§ 38, 136, 138, 141, 147, 149, 153, 155, 156, 159 (`docs/gesetze-stand.json`) | Abruf 03.12.2026 | Fristen und alle übrigen Fragen |
+
+Offen: Reihenfolge der übrigen Punkte des Online-Antrags (nicht öffentlich beschrieben). Das Blatt sagt das dazu.
+
+## Asylbewerberleistungen (AsylbLG, Suche 25.12.2026)
+
+Kein Landesvordruck gefunden; Städte und Landkreise haben eigene. SoLo liefert ein Blatt (`src/asylblg-antrag.js`) in der Reihenfolge des Dresdner Antrags.
+
+| Quelle | Stand | Ergebnis |
+|---|---|---|
+| Landeshauptstadt Dresden, Vdr. 50.539/1 | 10/2021 | gelesen, Grundlage des Blatts |
+| Main-Kinzig-Kreis, Druck-Nr. 400 | 01.01.2015 | gelesen, veraltet (nennt Arbeitslosengeld II), nicht verwendet |
+| Bremen, AntragAsylbLG.pdf | unbekannt | Server lehnt ab (403): Datei nachreichen, prüfen, ob sie landesweit gilt |
+| Potsdam 2024 | unbekannt | Verbindung abgebrochen: Datei nachreichen |
+| Berlin (service.berlin.de/dienstleistung/324475) | – | nicht geöffnet, offen |

@@ -204,7 +204,7 @@ var Mehrarbeit = (function () {
   function pfadeWW(o0, z0, l0, o1, z1, l1, x) {
     var gruppen = function (l) { var da = l.ids.concat(l.offen), p = da.filter(function (id) { return id === 'wohngeld' || id === 'kiz'; }); return (p.length ? [p] : []).concat(da.filter(function (id) { return p.indexOf(id) < 0; }).map(function (id) { return [id]; })); };
     var wert = function (o, z, id, mehr) { return grenzen(o.results.filter(function (r) { return r.id === id; })[0], z[id].stand, { kuerz: 0, mehr: mehr }, true); };
-    var amt = function (l) { return l.some(function (id) { return AMT.indexOf(id) >= 0; }); }, G0 = gruppen(l0), G1 = gruppen(l1), heute = l0.ids.length ? l0.ids : G0[0] || [], ja1 = G1.some(function (g) { return g.some(function (id) { return z1[id].stand === 'ja'; }); });
+    var amt = function (l) { return l.some(function (id) { return AMT.indexOf(id) >= 0; }); }, G0 = gruppen(l0), G1 = gruppen(l1), ist = function (z) { return function (g) { return g.some(function (id) { return z[id].stand === 'ja'; }); }; }, ja0 = G0.filter(ist(z0))[0], heute = l0.ids.length ? l0.ids : ja0 || G0[0] || [], ja1 = G1.some(function (g) { return g.some(function (id) { return z1[id].stand === 'ja'; }); });
     var kgDa = x.kg0 + x.kg1 + x.kgBleibt > 0.005, uvgDa = x.uvgMehr > 0.005 || Math.abs(x.uvgOffen) > 0.005;
     function weg(vor, nach, kg, uvg) {
       var lo = 0, hi = 0, gut = true, mit = kg !== 'ohne';
@@ -236,8 +236,8 @@ var Mehrarbeit = (function () {
         if (g.length === 2 && varianten) g.forEach(function (id) { var rest = g.filter(function (y) { return y !== id; }); if (teil || z1[id].stand === 'ja' || z1[rest[0]].stand !== 'ja' || (kgDa && id === 'kiz')) return; teil = dazu(gleich && z0[id].stand !== 'ja' ? vor.filter(function (y) { return y !== id; }) : vor, rest); });
         if (teil && teil.length === 1 && voll.length === 1 && eng(voll[0], teil[0])) { l.push(eng(voll[0], teil[0])); return; } l = l.concat(voll, teil || []);
       });
-      if (!G1.length && heute.length) l = l.concat(dazu(heute, []));
-      if (!ja1) l = l.concat(dazu([], [])); return l;
+      // Danach nichts sicher: Bekommt jemand heute sicher eine Hilfe, fällt sie weg (Prüfung 25.12.2026, P1). Ganz ohne Hilfen auf beiden Seiten nur, wenn heute alles nur möglich ist
+      if (!ja1 && heute.length && (ja0 || !G1.length)) l = l.concat(dazu(ja0 && !l0.ids.length ? ja0 : heute, [])); if (!ja1 && !ja0) l = l.concat(dazu([], [])); return l;
     }
     var l = liste(true); if (l.length > 3) l = liste(false); return l.length && l.length <= 3 && l.some(function (p) { return p.genau; }) ? l : [];
   }

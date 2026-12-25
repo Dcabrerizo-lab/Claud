@@ -4135,7 +4135,7 @@
   {
    "id": "qt-mutation-ablaeufe",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden – Gesamtquote eines Laufs über alle Teile mindestens 90 % (128 Fehler je Lauf, 4 Teile × 32)",
+   "pruefung": "Mutationsquote der Abläufe: eingebaute Fehler in Weitergabe, Klient-Blatt, Vorschau/Bescheid-Prüfung, Widerspruch, Fristen und Vorgängen werden von den Ablauf-Tests gefunden – Gesamtquote eines Laufs über alle Teile mindestens 90 % (128 Fehler je Lauf, 4 Teile × 32); Eintrag zu Asylbewerberleistungen in „Meine Anträge“ und Laufzettel geht nie mit",
    "herkunft": "Qualitätstor Punkt 3 (CLAUDE.md, David 13.12.2026); tools/mutation-ablaeufe.js, sonntags und auf Knopfdruck. Testsatz seit 14.12.2026 (Issue #357): Ketten- und Weitergabe-Tests, Zufallsreisen, Grundregeln, Oberflächen-Tests der sechs Module, schnelle Modultests von Fristen/Vorgängen; rote Tests werden allein bestätigt (wackelige Tests zählen nicht); gleichwertige Fehler nur mit Begründung in tools/mutation-ablaeufe-gleichwertig.json. Seit 14.12.2026 (PR #364): Bild-Ablauftests je Modul (test/kette-bild/hilfe.js, feste Uhr, Referenz je Schritt); lokal schnell nachmessen mit tools/mutation-schnell.js (MUT_STELLEN), nie ausgeführte Zeilen mit tools/abdeckung-ablaeufe.js. Bewertung seit 14.12.2026 (Entscheidung David): Gesamtquote des Laufs (Job „Gesamtquote“, MUT_GESAMT), Probe 128 statt 64; Teile bewerten nicht mehr einzeln",
    "art": "teilweise",
    "risiko": "hoch",
@@ -4765,7 +4765,7 @@
   {
    "id": "af-akte-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → amtliche Jobcenter-Formulare (HA, KDU, EK, VM, KI, WEP 10/2026): nur fragen, was fehlt, offene Frage nie als „nein“; richtige Anlagen je Haushalt; jeder Wert im richtigen Feld und sonst nichts, schon benutzte Datei wird abgelehnt; Mitbewohner, Geschwister und Zusatzanlagen nicht verschwiegen; widersprüchliche Antworten gemeldet; geführter Ablauf am Stück; Übernahme aus dem Check nur bei derselben Tatsache und nie über eigene Antworten; Ausweis nur mit richtigen Prüfziffern, ohne Ausweisnummer; eine Druckdatei ohne tote Verweise; Check-Beträge und Unterschrift gesperrt; Konto, Steuer-ID, Rentennummer und Geschlecht mit Prüfziffer, eigener Speicherplatz, an der Person; Konto beim Wechsel der antragstellenden Person verworfen, doppelte Nummern nirgends eingetragen; unbekannte Angabe überspringbar, ohne eine Anlage zu verschweigen; Vorausgefülltes erst nach Bestätigung jeder Seite, bei geänderter Grundlage erneut; jetziger Arbeitgeber nie im Feld für offenen Lohn; unbekannte Fassung → nichts eintragen",
+   "pruefung": "Haushaltsakte → amtliche Jobcenter-Formulare (HA, KDU, EK, VM, KI, WEP 10/2026): nur fragen, was fehlt, offene Frage nie als „nein“; richtige Anlagen je Haushalt; jeder Wert im richtigen Feld und sonst nichts, schon benutzte Datei wird abgelehnt; Mitbewohner, Geschwister und Zusatzanlagen nicht verschwiegen; widersprüchliche Antworten gemeldet; geführter Ablauf am Stück; Übernahme aus dem Check nur bei derselben Tatsache und nie über eigene Antworten; Ausweis nur mit richtigen Prüfziffern, ohne Ausweisnummer; eine Druckdatei ohne tote Verweise; Check-Beträge und Unterschrift gesperrt; Konto, Steuer-ID, Rentennummer und Geschlecht mit Prüfziffer, eigener Speicherplatz, an der Person; Konto beim Wechsel der antragstellenden Person verworfen, doppelte Nummern nirgends eingetragen; unbekannte Angabe überspringbar, ohne eine Anlage zu verschweigen; Vorausgefülltes erst nach Bestätigung jeder Seite, bei geänderter Grundlage erneut; jetziger Arbeitgeber nie im Feld für offenen Lohn; unbekannte Fassung → nichts eintragen; Von SoLo Gesetztes (Kindergeld beantragt → andere Leistung, alle Folgerungen) wird zurückgenommen, wenn der Auslöser wegfällt",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4842,7 +4842,7 @@
   {
    "id": "af-fragen-schleife",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Bildschirm: Wer nur weitertippt, läuft nie im Kreis (Kindergeld, Kinderzuschlag, Bildung und Teilhabe, Unterhaltsvorschuss; Kinder, die passen und nicht passen): dieselbe Seite mit denselben Antworten höchstens zweimal; „Für welches Kind?“ bietet nur Kinder an, die nicht gleich abgelehnt werden; Grund mit Namen; bei einem Widerspruch nur die auslösenden Antworten, beide umrandet",
+   "pruefung": "Fragen-Bildschirm: Wer nur weitertippt, läuft nie im Kreis (Kindergeld, Kinderzuschlag, Bildung und Teilhabe, Unterhaltsvorschuss; Kinder, die passen und nicht passen): dieselbe Seite mit denselben Antworten höchstens zweimal; „Für welches Kind?“ bietet nur Kinder an, die nicht gleich abgelehnt werden; Grund mit Namen; bei einem Widerspruch nur die auslösenden Antworten, beide umrandet. Jeder Druck auf „Weiter“ hat eine sichtbare Folge (alle Tabellen, Zufallslauf); Kind lebt nicht hier: Grund und Knopf zum Ändern",
    "herkunft": "Fund 25.12.2026 (Schleife beim Kinderzuschlag mit Enkelkind)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4859,9 +4859,28 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-klartext",
+   "bereich": "Bedienung",
+   "pruefung": "Kein Programmtext in den Fragen: Frage, Hilfe, Antworten, Kurzname, Felder, Seitentitel, Gründe und Handliste jeder Fragen-Tabelle ohne Funktionstext, „undefined“, „[object“, „=>“ oder offenen Platzhalter, für „du“ und jede andere Person; mit Gegenprobe",
+   "herkunft": "Fund 25.12.2026 (Arbeitslosengeld: Programmtext statt Antwort)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-klartext.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-jobcenter",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabellen Weiterbewilligung und weitere Jobcenter-Anlagen: Zufallslauf immer fertig, jede Frage mit Text, „Stimmt das noch?“ zeigt jeden Text und Betrag, der im Antrag steht; ohne Bestätigung bleibt der Abschnitt leer; doppeltes Kindergeld fällt auf; Unbekanntes steht nie im Vordruck",
+   "pruefung": "Fragen-Tabellen Weiterbewilligung und weitere Jobcenter-Anlagen: Zufallslauf immer fertig, jede Frage mit Text, „Stimmt das noch?“ zeigt jeden Text und Betrag, der im Antrag steht; ohne Bestätigung bleibt der Abschnitt leer; doppeltes Kindergeld fällt auf; Unbekanntes steht nie im Vordruck. Neuer Monat: Jede Seite bestätigt nur, was sie zeigt. Kommt oder geht jemand (je Rolle, auch über die Kinder-Liste), gilt keine gemeinsame Antwort ungefragt weiter (Prüferfund 25.12.2026)",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4886,6 +4905,63 @@
    "risiko": "hoch",
    "test": [
     "test/test-antragsweg-app-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-vorab",
+   "bereich": "Bedienung",
+   "pruefung": "„Heute schon Bescheid geben“: kurzer Antrag vorab nur für Jobcenter, Wohngeld, Sozialhilfe, Kinderzuschlag, Unterhaltsvorschuss; nie, wenn eine laufende Leistung enden könnte (jede Leistung × jede laufende aus dem Check und dem Antrag, stattdessen Hinweis zur Beratung); nicht, wenn sie laut Check nicht passt, schon abgeschickt oder der Weg offen ist; Datum leer, Unterschrift von Hand, unsicherer Empfänger nur Art der Stelle; dazu Rundfunk-Zeile in der Karte statt eigener Karte (Zahl der Hilfen, Mappe, Knopf)",
+   "herkunft": "Auftrag David 25.12.2026 (Anschreiben und Rundfunkbeitrag)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-vorab-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-kette-absender",
+   "bereich": "Bedienung",
+   "pruefung": "Name, Anschrift, Geburtsdatum aus dem Antrag stehen als Absender in allen Schreiben (jedes Schreiben × privat/Beratung); eigene Angaben nie still überschrieben, nur die antragstellende Person, neue Anschrift erst nach der Umzugsfrage, nichts bleibt nach Vorgangswechsel oder Löschen; andere Person im Antrag (Name und Geburtsdatum anders oder kein Namensteil gleich): fragen, nichts mischen",
+   "herkunft": "Fund der Prozesskette [kette-antraege], 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-absender.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "re-rundfunk-koppeln",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Rundfunkbeitrag an die Leistung gekoppelt: Zeile nur an befreienden, sichtbaren Leistungen (§ 4 Abs. 1 RBeitrStV), nie Wohngeld oder ALG I; BAföG/BAB nicht bei den Eltern; eigene Karte bei laufender Leistung und Merkzeichen RF; Texte in 13 Sprachen",
+   "herkunft": "Auftrag David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-rundfunk-koppeln.js"
    ],
    "fassungen": [
     "start"
@@ -5133,6 +5209,120 @@
    "risiko": "mittel",
    "test": [
     "test/test-fragen-kindergeld.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-alg-blatt",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Arbeitslosengeld (kein Vordruck, Blatt für den Online-Antrag): Fristen § 38 und § 141 SGB III einschließlich Monatsende, Schaltjahr und Jahreswechsel, keine frühe Meldung bei betrieblicher Ausbildung; Betriebseinnahmen nie als Gewinn; veraltete Angaben, fremdes Konto und Antworten einer anderen Person nie im Blatt; ohne feste Wohnung und Ausland keine Sackgasse. Arbeitslosengeld, zwei Erwachsene: Die Bestätigung gilt nur für die eine Person (Wechsel hin und zurück); Tag des Erfahrens gehört zu genau einem Ende; Frist heute, gestern und Ende vor Jahren richtig benannt",
+   "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-arbeitslosengeld",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Arbeitslosengeld: 600 Zufallshaushalte werden immer fertig, jede Frage mit Quelle (Anleitung der Bundesagentur oder Gesetz) in fragen-wortlaut-familie.json, „Stimmt das noch?“ verschweigt nichts, was auf dem Blatt steht",
+   "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-arbeitslosengeld.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-asylblg-blatt",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Asylbewerberleistungen (Blatt nach dem Antrag der Stadt Dresden): Aufenthaltsstatus und Einreise nur bei antragstellender Person und Partner, nie bei Kindern oder anderen, nie geraten; ohneAufenthalt() entfernt jede Spur; Weitergabe nimmt die Akte nicht oder nur so mit. Asylbewerberleistungen: „Ich habe kein Papier“ wird nicht gespeichert und steht nicht im Blatt, dafür Rat zur Beratung; für wen die Leistung ist; Vermögen ohne Betrag nicht fertig; Hinweis auf das Jobcenter bei Aufenthaltserlaubnis",
+   "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-asylblg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-asylbewerberleistungen",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Asylbewerberleistungen: 600 Zufallshaushalte werden immer fertig, nur Fragen des Vordrucks (keine Fluchtgründe), „Weiß ich nicht“ nimmt den alten Wert zurück, leere Liste heißt nie „keine“, keine Drohung und keine Zusage",
+   "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-asylbewerberleistungen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-rueckzug",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Zurückgenommenes bleibt stehen“, alle Fragen-Tabellen: erst Wert, dann „Weiß ich nicht“, „Nein“ oder „Keine“ → Vordruck, Blatt und Brief hängen nicht mehr vom alten Wert ab",
+   "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-rueckzug.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-akte-auszug",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte für die Weitergabe ohne eigenen Haken: rekursiv keine Spur zu Aufenthalt, Asyl, Einreise, Kostenzusage, Spätaussiedler, geprüft mit ausgefüllten Anträgen aller Tabellen; Lücke verrät die Antwort nicht",
+   "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-akte-auszug.js"
    ],
    "fassungen": [
     "start"
@@ -7082,7 +7272,7 @@
   {
    "id": "af-ausweis-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, Behandlung hängt an der Krankheit statt an der Zeilennummer, Praxis ohne Anschrift mit Namen und gemeldet, Erwerbsminderungsrente erst ab 15 gefragt, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift",
+   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, Behandlung hängt an der Krankheit statt an der Zeilennummer, Praxis ohne Anschrift mit Namen und gemeldet, Erwerbsminderungsrente erst ab 15 gefragt, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift; ohne früheren Antrag keine alte Behörde und kein altes Aktenzeichen im Blatt",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7291,7 +7481,7 @@
   {
    "id": "ww-wenn",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“; Summe über Fallbibliothek und 1.500 Zufallshaushalte mit je 6 Änderungen: gezählte Leistung ist nie nur der andere Weg, keine mögliche Karte (auch Grundsicherung im Alter, Hilfe zum Lebensunterhalt) fehlt still, ohne festen Betrag keine Summe; drei Rentnerfälle von Hand; Hilfe zum Lebensunterhalt nur nach Positivliste als enthalten (Wohnform und Mitbewohner × Kind ein/aus); zahlt das Amt nachher Miete und sie steigt, weniger Personen sind da oder das Amt zahlt neu: immer mit Hinweis und unsicher; Spanne „voraussichtlich zwischen … und …“ passt zu den einzeln nachgerechneten Karten (10 Änderungen); feste Zahl nur, wenn alle gezählten Karten „ja“ sind, sonst zwei Fälle bewilligt/nicht; Kind ab 18: Einzug ohne Angabe zur Ausbildung und jeder Auszug nie sicher (Obergrenze beim Auszug ohne Verlust des Kindergelds), bestehendes Kind bei Miete oder Lohn sicher; Baby ohne Lohn: Hinweis nur zum Elterngeld; breite Spanne: höchstens drei benannte Wege, eng, Ausschlüsse beachtet, mit der Wohngeld-Formel nachgerechnet",
+   "pruefung": "Was wäre, wenn: Lohn, Miete, Unterhalt, Person zieht ein oder aus; Karten und Wege wie im normalen Check, ohne Änderung kein Unterschied, bei Lohn gleich mit „Lohnt sich mehr Arbeit?“; Summe über Fallbibliothek und 1.500 Zufallshaushalte mit je 6 Änderungen: gezählte Leistung ist nie nur der andere Weg, keine mögliche Karte (auch Grundsicherung im Alter, Hilfe zum Lebensunterhalt) fehlt still, ohne festen Betrag keine Summe; drei Rentnerfälle von Hand; Hilfe zum Lebensunterhalt nur nach Positivliste als enthalten (Wohnform und Mitbewohner × Kind ein/aus); zahlt das Amt nachher Miete und sie steigt, weniger Personen sind da oder das Amt zahlt neu: immer mit Hinweis und unsicher; Spanne „voraussichtlich zwischen … und …“ passt zu den einzeln nachgerechneten Karten (10 Änderungen); feste Zahl nur, wenn alle gezählten Karten „ja“ sind, sonst zwei Fälle bewilligt/nicht; Kind ab 18: Einzug ohne Angabe zur Ausbildung und jeder Auszug nie sicher (Obergrenze beim Auszug ohne Verlust des Kindergelds), bestehendes Kind bei Miete oder Lohn sicher; Baby ohne Lohn: Hinweis nur zum Elterngeld; breite Spanne: höchstens drei benannte Wege, eng, Ausschlüsse beachtet, jeder Weg in der Gesamtspanne, kein Weg ohne heutige Hilfe, wenn heute eine sicher ist; mit der Wohngeld-Formel nachgerechnet",
    "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

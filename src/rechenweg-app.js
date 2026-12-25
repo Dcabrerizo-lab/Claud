@@ -34,10 +34,10 @@ var RechenwegApp = (function () {
     'tab.was': 'Leistung', 'tab.heute': 'Heute', 'tab.danach': 'Danach', 'tab.netto': 'Einkommen netto', 'tab.miete': 'Miete mit Heizung', 'tab.nichts': 'Bei den Leistungen ändert sich nichts.',
     'st.nein': 'nein', 'st.moeglich': 'möglich', 'st.offen': 'ja, Betrag offen', 'st.weg': 'nur statt des üblichen Wegs', 'st.fehlt': 'Angabe fehlt', 'st.drin': 'in der Grundsicherung enthalten', 'st.bis': '{a} bis {b}', 'st.mbetrag': 'möglich, {b}',
     'pf.kopf': 'Es hängt davon ab, welche Hilfe bewilligt wird:', 'pf.kopfKg': 'Es hängt davon ab, ob es für das Kind Kindergeld gibt:', 'pf.kopfUvg': 'Es hängt davon ab, ob der Unterhaltsvorschuss bewilligt wird:', 'pf.und': ' und ',
-    'pf.mit': 'Mit {nach}', 'pf.statt': '{nach} statt {vor}', 'pf.neu': '{nach}, neu dazu', 'pf.weg': 'Ohne {vor}', 'pf.ohne': 'Ohne diese Hilfen', 'pf.nur': 'Ohne weitere Hilfen',
+    'pf.mit': 'Mit {nach}', 'pf.statt': '{nach} statt {vor}', 'pf.neu': '{nach}, neu dazu', 'pf.weg': 'Ohne {vor}', 'pf.ohne': 'Wenn du heute und danach keine dieser Hilfen bekommst', 'pf.danach0': 'Wenn danach keine Hilfe mehr bewilligt wird', 'pf.nachMiete': 'Geld im Monat nach Abzug der Miete:', 'pf.gesamt': 'Geld im Monat insgesamt:', 'pf.nur': 'Ohne weitere Hilfen',
     'pf.kg.mit': 'mit Kindergeld für dieses Kind', 'pf.kg.ohne': 'ohne Kindergeld für dieses Kind', 'pf.uvg.mit': 'mit Unterhaltsvorschuss', 'pf.uvg.ohne': 'ohne Unterhaltsvorschuss',
-    'pf.etwa': 'etwa {x}', 'pf.mehr': 'etwa {a} bis {b} mehr', 'pf.weniger': 'etwa {a} bis {b} weniger', 'pf.beides': 'etwa {a} bis {b}', 'pf.ungenau': 'nicht genau berechenbar', 'pf.kuerzung': 'Erkennt das Amt die Miete nicht ganz an, sind es beim {name} bis zu {b} weniger.',
-    'pf.rest': 'Fällt eine Hilfe weg, die ihr heute bekommt, stimmt keiner dieser Beträge.', 'pf.keiner': 'Das lässt sich hier nicht genau berechnen. Zu viel hängt davon ab, welche Hilfen bewilligt werden.', 'erg.gesamtK': 'Vor Abzug der Miete: {x}',
+    'pf.etwa': 'etwa {x}', 'pf.mehr': 'etwa {a} bis {b} mehr', 'pf.weniger': 'etwa {a} bis {b} weniger', 'pf.beides': 'etwa {a} bis {b}', 'pf.ungenau': 'nicht genau berechenbar', 'pf.ungenauBis': 'nicht genau berechenbar, auch bis zu {b} weniger möglich', 'pf.kuerzung': 'Erkennt das Amt die Miete nicht ganz an, hast du beim {name} zusätzlich bis zu {b} weniger.',
+    'pf.schlecht': 'Im ungünstigsten Fall hast du bis zu {b} weniger.', 'pf.schlechtHilfe': 'Im ungünstigsten Fall, wenn du heute Hilfen bekommst und danach nicht mehr alle bewilligt werden: bis zu {b} weniger.', 'pf.schlechtOffen': 'Wie viel im ungünstigsten Fall fehlt, lässt sich hier nicht sagen. Fällt eine Hilfe weg, die du heute bekommst, fehlt ihr ganzer Betrag.', 'pf.keiner': 'Das lässt sich hier nicht genau berechnen. Zu viel hängt davon ab, welche Hilfen bewilligt werden.', 'erg.gesamtK': 'Vor Abzug der Miete: {x}',
     'st.hoechstens': 'bis zu {b}', 'st.mhoechstens': 'möglich, bis zu {b}', 'st.mind': 'mindestens {a}', 'st.mmind': 'möglich, mindestens {a}',
     'erg.neu': 'Voraussichtlich neu dazu: {namen}. Dafür ist ein Antrag nötig.', 'erg.weg': 'Fällt voraussichtlich weg: {namen}.', 'erg.auch': 'Auch neu prüfen: {namen}.', 'erg.hinweise': 'Bitte beachten'
   } };
@@ -142,9 +142,9 @@ var RechenwegApp = (function () {
   }
   // Benannte Wege statt einer breiten Spanne (src/mehrarbeit.js pfadeWW)
   function und(l) { return l.map(name).join(t('pf.und')); }
-  function wegName(p, einzig) {
+  function wegName(p, einzig, danach) {
     var vor = p.vor.length, nach = p.nach.length, geteilt = p.nach.some(function (id) { return p.vor.indexOf(id) >= 0; }), z = p.kg ? t('pf.kg.' + p.kg) : p.uvg ? t('pf.uvg.' + p.uvg) : '';
-    var s = !vor && !nach ? (z ? '' : t(einzig ? 'pf.nur' : 'pf.ohne')) : !nach ? t('pf.weg', { vor: und(p.vor) }) : !vor ? t('pf.neu', { nach: und(p.nach) }) : geteilt ? t('pf.mit', { nach: und(p.nach) }) : t('pf.statt', { nach: und(p.nach), vor: und(p.vor) });
+    var s = !vor && !nach ? (z ? '' : t(einzig ? 'pf.nur' : 'pf.ohne')) : !nach ? (danach ? t('pf.danach0') : t('pf.weg', { vor: und(p.vor) })) : !vor ? t('pf.neu', { nach: und(p.nach) }) : geteilt ? t('pf.mit', { nach: und(p.nach) }) : t('pf.statt', { nach: und(p.nach), vor: und(p.vor) });
     s = [s, z].filter(Boolean).join(', '); return s.charAt(0).toUpperCase() + s.slice(1);
   }
   function wegBetrag(von, bis) {
@@ -153,14 +153,16 @@ var RechenwegApp = (function () {
   }
   function pfade(box, r, dazu, liste, neu) {
     var l = r.pfade, kopf = l.some(function (p) { return p.kg; }) ? 'pf.kopfKg' : l.some(function (p) { return p.uvg; }) ? 'pf.kopfUvg' : 'pf.kopf', k = l.filter(function (p) { return p.genau && p.kuerzung >= 1; })[0], leerer = function (p) { return !p.vor.length && !p.nach.length; }, einzig = l.every(leerer);
-    if (l.length > 1) box.appendChild(el('p', '', t(kopf)));
-    l.forEach(function (p, i) { dazu(wegName(p, einzig) + (neu && !i ? ', ' + t('erg.nachMieteK') : ''), p.genau ? (neu ? wegBetrag(p.nachMieteVon, p.nachMieteBis) : wegBetrag(p.von, p.bis)) : t('pf.ungenau')); }); box.appendChild(liste);
+    var danach = r.leist.nachher.ids.concat(r.leist.nachher.offen).length > 0, tief = neu ? r.bleibtNachMieteVon : r.bleibtVon; if (l.length > 1) box.appendChild(el('p', '', t(kopf))); box.appendChild(el('p', 'rw-seite', t(neu ? 'pf.nachMiete' : 'pf.gesamt')));
+    l.forEach(function (p) { var von = neu ? p.nachMieteVon : p.von, bis = neu ? p.nachMieteBis : p.bis; dazu(wegName(p, einzig, danach), p.genau ? wegBetrag(von, bis) : von != null && von < -0.5 ? t('pf.ungenauBis', { b: euro(Math.floor(von)) }) : t('pf.ungenau')); }); box.appendChild(liste);
     if (k) box.appendChild(el('p', '', t('pf.kuerzung', { name: und(k.nach), b: euro(Math.ceil(k.kuerzung)) })));
-    if (l.length > 1 && l.some(function (p) { return p.vor.length; })) box.appendChild(el('p', 'rw-klein', t('pf.rest')));
+    // Ohne Hilfe heute passt die Bedingung nicht: dann der kurze Satz
+    var hilfe = r.leist.vorher.ids.concat(r.leist.vorher.offen).length > 0;
+    if (tief == null) box.appendChild(el('p', '', t('pf.schlechtOffen'))); else if (tief < -0.5) box.appendChild(el('p', '', t(hilfe ? 'pf.schlechtHilfe' : 'pf.schlecht', { b: euro(Math.floor(tief + 0.005)) })));
   }
   function vergleich(box, r, mieten) {
-    var v = r.leist.vorher, n = r.leist.nachher, nein = t('st.nein');
-    var z = r.je.filter(function (x) { return ZEIGEN.indexOf(x.id) >= 0 && (x.geaendert || v.ids.concat(v.offen, n.ids, n.offen).indexOf(x.id) >= 0) && (zelle(x, 'vorher', v) !== nein || zelle(x, 'nachher', n) !== nein) && !(x.vorher.stand === 'vielleicht' && zelle(x, 'vorher', v) === zelle(x, 'nachher', n)); }); // unverändert nur möglich: sagt nichts Neues
+    var v = r.leist.vorher, n = r.leist.nachher, nein = t('st.nein'), genannt = (r.pfade || []).reduce(function (l, p) { return l.concat(p.vor, p.nach); }, []);
+    var z = r.je.filter(function (x) { return ZEIGEN.indexOf(x.id) >= 0 && (x.geaendert || v.ids.concat(v.offen, n.ids, n.offen).indexOf(x.id) >= 0) && (zelle(x, 'vorher', v) !== nein || zelle(x, 'nachher', n) !== nein) && !(genannt.indexOf(x.id) < 0 && x.vorher.stand === 'vielleicht' && zelle(x, 'vorher', v) === zelle(x, 'nachher', n)); }); // unverändert nur möglich: sagt nichts Neues
     var zeilen = z.map(function (x) { return [name(x.id), zelle(x, 'vorher', v), zelle(x, 'nachher', n)]; });
     if (!z.some(function (x) { return x.geaendert; })) box.appendChild(el('p', '', t('tab.nichts')));
     if (Math.abs(r.netto.vorher - r.netto.nachher) >= 0.5) zeilen.unshift([t('tab.netto'), euro(r.netto.vorher), euro(r.netto.nachher)]);
