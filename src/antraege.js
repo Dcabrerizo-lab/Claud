@@ -26,6 +26,7 @@
 //    4 Tage (späteres Datum = sichere Seite).
 var Antraege = (function () {
   'use strict';
+  /* global Aenderung */
   var RE_TAG = /^\d{4}-\d\d-\d\d$/;
   var STATUS = ['vor', 'ab', 'bescheid', 'wid'];
   var POST = 4;
@@ -66,10 +67,11 @@ var Antraege = (function () {
 
   // ---------- Daten ----------
   function leer() { return { v: 1, a: {} }; }
-  function eintragSauber(x) {
+  function eintragSauber(x, id) {
     if (!x || typeof x !== 'object' || STATUS.indexOf(x.s) < 0) return null;
     var e = { s: x.s, ab: tagOderNull(x.ab), bescheid: tagOderNull(x.bescheid), wid: tagOderNull(x.wid) };
     if (x.hatWid === true) e.hatWid = true; // Stand war schon „Widerspruch“, auch ohne Datum ([r9-wsb])
+    var ae = typeof Aenderung !== 'undefined' ? Aenderung : null, m = ae && x.merk ? ae.sauber(x.merk, id) : null; if (m) e.merk = m; // Momentaufnahme zum Vergleichen (src/aenderung.js)
     return e;
   }
   function normiere(json) {
@@ -78,7 +80,7 @@ var Antraege = (function () {
     if (!d || typeof d !== 'object' || !d.a || typeof d.a !== 'object') return x;
     Object.keys(d.a).slice(0, 60).forEach(function (id) {
       if (!/^[a-zA-Z0-9]{1,24}$/.test(id)) return;
-      var e = eintragSauber(d.a[id]); if (e) x.a[id] = e;
+      var e = eintragSauber(d.a[id], id); if (e) x.a[id] = e;
     });
     return x;
   }
@@ -293,6 +295,7 @@ var Antraege = (function () {
       var e = { s: wahl, ab: x.e.ab || null, bescheid: x.e.bescheid || null, wid: x.e.wid || null };
       if (wahl === 'wid' || (wahl === 'bescheid' && (x.e.s === 'wid' || x.e.hatWid))) e.hatWid = true;
       if (wahl !== 'vor') e[wahl] = v || null;
+      if (x.e.merk) e.merk = x.e.merk;
       if (!setzen(x.id, e)) { m.textContent = t('fri.fehler'); return; }
       offenForm = null; neu();
       var neuArt = $('ant-' + x.id), h3 = neuArt && neuArt.querySelector('h3');

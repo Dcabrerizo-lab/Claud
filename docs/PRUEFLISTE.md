@@ -1505,3 +1505,16 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Hinweis am Feld „Brief bekommen am“; laufende Wartemeldung des Sperrbildschirms beim Sprachwechsel neu beschriftet | ✓ | `fri-aendern-wirkt`, `sperre-sprache` |
 | Startseite: Grußwort bleibt in 13 Sprachen ganz (320/360/412 px, Schrift 100/200 %), Issue #383 | ✓ | `begruessung` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
+
+## Hat sich etwas geändert? (25.12.2026, Rechenteil `src/aenderung.js`, noch ohne Ansicht)
+
+Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = Fable-Rechtsprüfung offen.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Wohngeld im laufenden Zeitraum neu beantragen: mehr Personen, Miete über 10 % höher oder Einkommen über 10 % niedriger (§ 27 Abs. 1 WoGG); nahe an der Schwelle (2 Prozentpunkte) „knapp“ | ◐ | `aend-folge` |
+| Wohngeld melden: weniger Personen, Miete über 15 % niedriger oder Einnahmen über 15 % höher (§ 27 Abs. 3 WoGG); ab 2027 bei mindestens drei Monaten am Stück, bei Bewilligung bis sechs Monate gar nicht (BR-Drs. 738/26, Art. 1 Nr. 17, nicht verkündet) | ◐ | `aend-folge` |
+| Kinderzuschlag: sechs Monate fest, Änderungen dazwischen nur bei anderer Bedarfsgemeinschaft oder anderem Höchstbetrag (§ 6a Abs. 7 BKGG) | ◐ | `aend-folge` |
+| Änderungen unverzüglich mitteilen: § 60 Abs. 1 Satz 1 Nr. 2 SGB I (auch BKGG, WoGG, BAföG, Elterngeld über § 68 SGB I), § 68 Abs. 1 EStG, § 6 Abs. 4 UVG; übrige Leistungen ohne Beleg: nachfragen | ◐ | `aend-folge` |
+| Meldung erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
+| Momentaufnahme datensparsam, liegt am Eintrag von „Meine Anträge“ (alte Einträge laden unverändert), geht bei der Weitergabe nie mit | ✓ | `aend-auszug` `aend-ablage` `aend-weitergabe` |

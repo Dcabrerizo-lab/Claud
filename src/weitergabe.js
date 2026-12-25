@@ -498,6 +498,9 @@ var Weitergabe = (function () {
   // Ist der Teil gewählt? Eingaben aus „Brief prüfen“ nur, wenn der Haken ausdrücklich gesetzt ist (Datensparsamkeit: Aktenzeichen, Gutachten);
   // alle anderen Teile sind vorgewählt
   function teilAn(id, wahl) { return id === 'pruefung' ? !!wahl && wahl.pruefung === true : !wahl || wahl[id] !== false; }
+  // Momentaufnahme je Antrag (src/aenderung.js): enthält Angaben aus dem Check (Miete, Einkommen, Gesundheit) und bleibt immer auf diesem Gerät, auch wenn
+  // nur „Meine Anträge“ gewählt ist. Test [aend-weitergabe]
+  function ohneMerk(v) { var j = jsonOder(v); if (!istObj(j) || !istObj(j.a)) return v; var neu = false; Object.keys(j.a).forEach(function (k) { if (istObj(j.a[k]) && 'merk' in j.a[k]) { delete j.a[k].merk; neu = true; } }); return neu ? JSON.stringify(j) : v; }
   function ohneP(v) { var j = jsonOder(v); if (!istObj(j)) return v; delete j.p; return JSON.stringify(j); }
   // wahl = { id: true } (fehlt ein id, gilt er als gewählt). meta = { name, datum, von, l }. → Inhalt (ungeprüft) oder null (nichts gewählt)
   // Weitergabe an ältere Fassungen (Nachprüfung Fable PR #377, Entscheidung „sicherer Weg“): Fristen mit den neuen Arten (Einspruch, Klage gegen die
@@ -520,6 +523,10 @@ var Weitergabe = (function () {
   // durch packenIntern und bekommt hier den Rückfall – nicht nur vorgangBauen. Test [fri-wort-alt] (alle Wege).
   function mitRueckfall(o) {
     if (!istObj(o)) return o;
+    if (o.typ === 'vorgang' && istObj(o.daten) && typeof o.daten['lotse.antraege'] === 'string') {
+      var am = ohneMerk(o.daten['lotse.antraege']);
+      if (am !== o.daten['lotse.antraege']) { o = Object.assign({}, o, { daten: Object.assign({}, o.daten) }); o.daten['lotse.antraege'] = am; }
+    }
     if (o.typ === 'vorgang' && istObj(o.daten) && typeof o.daten['lotse.fristliste'] === 'string') {
       var v = fristenRueckfall(o.daten['lotse.fristliste']);
       if (v !== o.daten['lotse.fristliste']) { var d = Object.assign({}, o.daten); d['lotse.fristliste'] = v; return Object.assign({}, o, { daten: d }); }
@@ -542,6 +549,7 @@ var Weitergabe = (function () {
       if (id === 'p') return;
       var k = 'lotse.' + id, v = daten[k];
       if (id === 'state' && teile.indexOf('p') < 0) v = ohneP(v);
+      if (id === 'antraege') v = ohneMerk(v);
       if (id === 'fristliste') v = fristenRueckfall(v);
       if (id === 'pruefung') v = pruefungAuszug(v, alle.some(function (x) { return x.id === 'pflegecheck'; }) && !an('pflegecheck'));
       if (!v) return;

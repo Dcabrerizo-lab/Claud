@@ -7095,6 +7095,66 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-vergleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Hat sich etwas geändert? Vergleich mit dem Stand des Antrags (src/aenderung.js): Miete, Lohn, Kind geboren, 6/18/25, Partner, Umzug, mehrere kleine Änderungen zusammen, neue Werte; ohne Änderung meldet kein Fall der Fallbibliothek etwas, Rundung nie",
+   "herkunft": "Ideen von David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-gleich",
+    "test/test-aenderung.js#aend-faelle"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-folge",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Was nach einer Änderung zu tun ist: Schwellen § 27 WoGG (10 % und 15 %, ab 2027 drei Monate), Kinderzuschlag für sechs Monate fest (§ 6a Abs. 7 BKGG), Mitteilung nach § 60 SGB I, § 68 EStG, § 6 UVG; ohne amtlichen Beleg nur nachfragen",
+   "herkunft": "Ideen von David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-folge"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-datenschutz",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Momentaufnahme je Antrag: nur nötige Felder, keine Namen und Geburtsdaten, fremde Daten geprüft, geht bei der Weitergabe nie mit",
+   "herkunft": "Ideen von David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-auszug",
+    "test/test-aenderung.js#aend-ablage",
+    "test/test-aenderung.js#aend-weitergabe"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
