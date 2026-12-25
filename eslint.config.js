@@ -14,6 +14,7 @@ const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
   'Arbeitsplatz', // src/arbeitsplatz.js (PC-Arbeitsplatz für Anträge)
+  'BescheidAbgleich', // src/bescheid-abgleich.js (Hinweis vor der Bescheid-Prüfung)
   'Statistik', // src/statistik.js (anonyme Statistik für Beratungsstellen)
   'Krypto', // src/krypto.js (gemeinsame Verschlüsselung für Vorgänge und Weitergabe)
   'Geraet', // src/geraet.js (Geräteschlüssel: gespeicherte Angaben immer verschlüsselt)

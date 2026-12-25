@@ -79,8 +79,7 @@ async function pflege(s, tag, rolle) {
 // Gemeldeter, noch nicht behobener Fund (ernst): wird bei jedem Lauf genannt; behoben → Test rot, dann hier als normale Prüfung eintragen
 async function mieteAnders() {
   const f = FAELLE.ggeld, s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start' }); await A.vorbereiten(s); await A.check(s, f.state); await A.ueberMappe(s, 'ggeld'); A.jobcenter(s, f.personen, { grundmiete: '800', nebenkosten: '120', heizkosten: '90' }); ck('Miete anders: steht so im Antrag', /800,00/.test(werte((await A.fuellen(s, true)).dateien))); s.w.AntragswegApp.schliessen(); klick(s, s.$('mappeClose'));
-  K.nav(s, 'start'); klick(s, s.$('goBriefe')); lies(s, f.richtig); werteOk(s, 'bs'); await warte(10); const e = txt(s, 'bs-erg'), ok = !/stimmt mit der allgemeinen Rechnung überein/.test(e);
-  if (ok) ck('OFFEN ist behoben, bitte als normale Prüfung eintragen: Bescheid-Prüfung kennt die Miete aus dem Antrag', false, e.slice(0, 300)); else console.log('OFFEN (gemeldet 25.12.2026, ernst) Bescheid-Prüfung rechnet mit der Miete aus dem Check (' + s.$('bs-miete').value + ' + ' + s.$('bs-heiz').value + '), obwohl der Antrag 920 + 90 nennt, und sagt „stimmt überein“'); s.w.close();
+  K.nav(s, 'start'); klick(s, s.$('goBriefe')); lies(s, f.richtig); werteOk(s, 'bs'); await warte(10); ck('Miete im Antrag anders als im Check: Hinweis über Prüfung und Ergebnis, keine Entwarnung ohne ihn', !!s.$('baHinweis') && !!s.$('baErgebnis') && /Miete mit Nebenkosten und Heizung: im Antrag/.test(s.$('baHinweis').textContent) && s.$('baErgebnis').nextElementSibling === s.$('bs-erg'), txt(s, 'bs-erg').slice(0, 300)); s.w.close();
 }
 (async () => {
   const lic = await T.testLizenzen(), nur = (process.argv[2] || Object.keys(FAELLE).join()).split(','), rollen = (process.argv[3] || 'privat,profi').split(',');

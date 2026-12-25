@@ -103,6 +103,7 @@ node test/test-kette-leeren.js
 node test/test-kette-start.js
 node test/test-kette-antraege.js
 node test/test-kette-absender.js
+node test/test-kette-bescheid-abgleich.js
 node test/test-kette-antraege-haushalt.js
 node test/test-kette-antraege-stoerung.js
 node test/test-kette-brief-felder.js

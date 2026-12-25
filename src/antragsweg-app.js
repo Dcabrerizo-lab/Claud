@@ -336,7 +336,7 @@ var AntragswegApp = (function () {
     zu(); var m = $('mappe'), app = $('app');
     if (mappeWar && m) { m.hidden = false; var b = m.querySelector('[data-aw-start="' + startId + '"]'); if (b) b.focus(); } else if (app && (!m || m.hidden)) app.classList.remove('pm');
     if (!mappeWar) { var z = von && von.isConnected && von !== document.body ? von : document.querySelector('#ant-' + startId + ' .ant-ausfuellen'); if (z) z.focus(); } // Fokus dorthin zurück, wo der Weg begann
-    von = null; mappeWar = false; 
+    von = null; mappeWar = false; if (ctx.geschlossen) ctx.geschlossen();
   }
   // Zurück-Knopf, Android-Taste, Wischen: erst eine Seite zurück, auf der ersten Seite und auf dem Paket schließen
   function zurueck() {

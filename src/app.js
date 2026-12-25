@@ -4548,7 +4548,7 @@
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
     if (a === 'briefe' && a !== vorA) wahlSetzen(beratung);
-    if (a === 'briefe' && a !== vorA && briefArt) briefAuffrischen(briefArt);
+    if (a === 'briefe' && a !== vorA && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); }
     if (VAR_PFLEGE) varAnsicht(a);
     document.querySelectorAll('#appnav button').forEach(function (b) { if (b.getAttribute('data-ansicht') === navA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (navBereit) Navigation.melde(); else { try { if (location.hash !== '#' + a) history.replaceState(null, '', '#' + a); } catch (e) {} }
@@ -5877,6 +5877,8 @@
   var briefArt = null, briefTitel = null; // briefTitel: Überschrift nach dem Bestätigungsschritt (z. B. „Unterlagen nachreichen“)
   // Check inzwischen geändert: eigene Angaben der geöffneten Bescheid-Prüfung auffrischen (Prüfrunde 9, dritte Runde, Fund 2, Test [r9-check])
   function briefAuffrischen(art) { var P = window.PruefpaketLesen; if (P && P.auffrischen) P.auffrischen(art, haushalt()); }
+  // Antrag und Check verschieden: Hinweis über der Bescheid-Prüfung und über dem Ergebnis (src/bescheid-abgleich.js, Test [kette-bescheid-abgleich])
+  function briefAbgleich() { if (window.BescheidAbgleich) BescheidAbgleich.zeigen(briefArt); }
   function briefOeffnen(art) {
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
@@ -5887,7 +5889,7 @@
     $('ppNurDe').hidden = lang === 'de';
     if (briefArt !== (teil ? art : null)) { $('elMsg').textContent = ''; $('elErg').textContent = ''; }
     if (!teil) scanBilderSetzen([]);
-    briefArt = teil ? art : null; briefKopf();
+    briefArt = teil ? art : null; briefKopf(); briefAbgleich();
     if (teil && art !== 'ab') statZaehle('brief', art, { einmal: true }); // Statistik: Briefart, je Vorgang und Sitzung einmal
     // Pflege-Variante, Kacheln Rentenversicherung und Versorgungsamt: die Erklärung steht nicht mehr in der Kachel, sondern hier oben
     // (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 5). Nur Schlüssel, die es gibt (sux.briefe.rv.erkl, sux.briefe.va.erkl).
@@ -6442,8 +6444,27 @@
     var b = Behoerden.available() ? Behoerden.fuer(id, aktAgs()) : null, eigen = Object.prototype.hasOwnProperty.call(empfEdit, id), passt = !!hier && (!plz || plz === hier), sicher = passt && (eigen || !!(b && b.anschrift && b.anschrift.length && !b.weiter));
     return { betreff: a.betreff, satz: a.satz.split(/\.\s+(?=[A-ZÄÖÜ])/)[0].replace(/\.$/, '') + '.', empfaenger: sicher ? empfZeilen(id) : [Rules.zustLand(id, state.bundesland) && passt ? Rules.zustLand(id, state.bundesland) : a.stelle], sicher: sicher, suche: empfSuchUrl(id), absender: [person.name, person.strasse, person.ort].map(function (x) { return String(x || '').trim(); }) };
   }
+  if (window.BescheidAbgleich && window.AntragswegApp) {
+    BescheidAbgleich.init({
+      vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
+      check: function () { return started && edited ? state : null; },
+      akte: function () { var r = null; Store.get('lotse.akte', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && Array.isArray(r.personen) && r.personen.length ? r : null; },
+      speichern: function (a) { return Store.set('lotse.akte', JSON.stringify(a)) !== false; },
+      heute: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+      laden: function (fn) { if (window.AntragswegApp.laden) AntragswegApp.laden(fn); else fn(); },
+      antrag: function (id) { AntragswegApp.oeffnen(id); },
+      // Zu den Fragen im Check; nach der letzten zurück zur geöffneten Bescheid-Prüfung. „Alles auf einer Seite“: zum ersten der Felder
+      imCheck: function (ids) {
+        oeffneVon('leistungen', true);
+        if (window.Schritte && Schritte.kannAngeben(ids) && Schritte.angeben(ids, null, function () { if (briefArt) zeigeAnsicht('briefe', true); })) return;
+        var e = ids.map($).filter(function (x) { return x && x.offsetParent !== null; })[0]; if (!e) return;
+        try { e.scrollIntoView({ block: 'center' }); } catch (x) { /* ältere Browser */ } e.focus({ preventScroll: true });
+      }
+    });
+  }
   if (window.AntragswegApp) {
     AntragswegApp.init({
+      geschlossen: function () { if (aktAnsicht === 'briefe' && briefArt) briefAbgleich(); }, // im Antrag wurde vielleicht etwas geändert
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
       t: tL, lang: function () { return lang; },
       laden: function (k, cb) { Store.get(k, cb); },
