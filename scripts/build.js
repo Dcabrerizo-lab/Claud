@@ -512,6 +512,7 @@ function render(opts = {}) {
     const aw = read('antragsweg-app.js');
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
+    parts.app = read('arbeitsplatz.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
     parts.ausfuellhilfe += read('antragsweg-lader.js');
   }
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
@@ -557,7 +558,7 @@ function render(opts = {}) {
     .replace('<!--PRUEFPAKET-->', () => pp.teile)
     .replace('<!--LIZENZTEXTE-->', () => read('lizenzen.html')) // volle Lizenztexte der Drittbibliotheken (Prüfung 2.12.2026)
     .replace('/*PPSTIL*/\n', () => pp.css)
-    .replace('/*AFSTIL*/\n', () => (antragswegCode ? read('antragsfragen.css') : '')) // Fragen-Bildschirm der Anträge
+    .replace('/*AFSTIL*/\n', () => (antragswegCode ? read('antragsfragen.css') + read('pc.css') : '')) // Fragen-Bildschirm der Anträge
     .replace('/*PRUEFPAKET*/\n', () => briefEinfachJs() + briefSieJs(vari) + pp.js)
     .replace('/*APP*/\n', () => parts.app.replace("'/*VERSION*/'", () => JSON.stringify(vari.version || require(path.join(ROOT, 'package.json')).version)));
   const left = html.match(/\/\*(RULES|I18N|FMT|PLZ|PLZDATA|BEHOERDEN|BEHOERDENDATA|FORMULARE|AUSFUELLHILFE|KONTOAUSZUG|VORGAENGE|HAUSHALT|AUSZIEHEN|FRISTEN|ANTRAEGE|SCHULDEN|GELD|NAVIGATION|BAUSTEINE|SCHRITTE|KLIENT|SUCHE|DENETZ|MEHRARBEIT|BERATUNG|BERATUNGDATA|APP|PPSTIL|AFSTIL|PRUEFPAKET)\*\/|<!--PRUEFPAKET-->|<!--LIZENZTEXTE-->/);

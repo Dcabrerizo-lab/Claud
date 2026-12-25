@@ -1122,6 +1122,7 @@
   .aw [hidden] { display: none !important; }
   .aw-kopf { display: flex; align-items: center; gap: 12px; min-height: 28px; }
   .aw-link, .aw-zurueck { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; min-height: 48px; padding: 0 4px; cursor: pointer; text-align: start; }
+  .aw-ablage.drueber { outline: 3px dashed var(--accent); outline-offset: -6px; background: var(--accent-soft); }
   /* Auswahl der Anträge (Startkachel „Antrag ausfüllen“) */
   .aw ul.aw-antraege { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17em), 1fr)); }
   .aw .aw-antraege > li { display: flex; min-width: 0; margin: 0; }
@@ -2159,6 +2160,9 @@
       <!-- Stil 4 (src/design.js): Zahnrad neben Hilfe auf jeder Seite, auch in Antragsmappe und Ausfüllhilfe; nur mit html.design-weich -->
       <button type="button" class="dw-zahnrad dw-zahnrad-w" id="dwZahnradW" data-t-aria="nav.einst" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
+    <!-- Arbeitsplatz am PC (src/arbeitsplatz.js): Kopf mit Fall und Reitern, darunter „Angaben“ oder „Anträge“. Nur mit gültiger Lizenz im Beratungsmodus ab 1024 px, sonst leer und versteckt -->
+    <div id="apKopf" class="pc-kopf no-print" hidden></div>
+    <div id="apFlaeche" hidden></div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“. Nach dem ersten Wechsel der Ansicht auf Unterseiten
          nur noch eine Zeile (Klasse first-kurz, src/app.js firstKurz; Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4) -->
     <div class="notice info first" id="firstNotice" role="note" hidden>

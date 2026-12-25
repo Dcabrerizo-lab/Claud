@@ -76,14 +76,13 @@ const FAELLE = [
     const m = await p.evaluate(() => ({ breit: document.documentElement.scrollWidth - innerWidth, klein: [...document.querySelectorAll('#aw button, #aw a, #aw summary')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim().slice(0, 30)) }));
     ck('Darstellung: ' + t, m.breit <= 0 && !m.klein.length, m);
   };
-  const waehle = async (l) => { await p.setInputFiles('#awDateien', l); await p.waitForFunction(() => { const t = document.querySelector('#aw .aw-meldung').textContent; return t && !/geprüft …/.test(t); }, null, { timeout: 120000 }); return p.textContent('#aw .aw-meldung'); };
   const holSeite = async () => { await p.locator('#aw .aw-weiter').last().click(); await p.waitForSelector('#aw .aw-holen'); return p.$$eval('#aw .aw-holen li', (l) => l.map((x) => [x.getAttribute('data-aw-vordruck'), (x.querySelector('a') || {}).href || ''])); };
   // Vordrucke wählen und füllen
   async function fuellen(f, name) {
     const noetig = await holSeite(); ck(name + ': je Vordruck ein Link zum Amt', noetig.length > 0 && noetig.every((x) => /^https:\/\//.test(x[1])), noetig); await masse(name + ' Formulare holen'); await bild(name + ' Formulare holen');
     if (!AMT) { await p.click('#awClose'); ck(name + ': Zurück führt zum Antrag', /Dein Antrag|Fast fertig/.test(await h()), await h()); return; }
     const dl = [], merke = (d) => dl.push(d); p.on('download', merke); const fehlt = noetig.filter((x) => !fs.existsSync(path.join(AMT, x[0] + '.pdf'))); ck(name + ': Testdateien da', !fehlt.length, fehlt);
-    const m = await waehle(noetig.map((x) => path.join(AMT, x[0] + '.pdf'))); ck(name + ': alle Vordrucke erkannt', /Alle Formulare sind da/.test(m), m); await p.locator('#aw .aw-weiter').last().click();
+    await p.setInputFiles('#awDateien', noetig.map((x) => path.join(AMT, x[0] + '.pdf'))); // alle erkannt → füllt ohne weiteren Knopf
     await p.waitForSelector('#aw [data-af-teil="ergebnis"]', { timeout: 180000 }).catch(() => {}); await p.waitForTimeout(400); p.off('download', merke); await bild(name + ' gefüllt'); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
     const t = await p.evaluate(() => (document.querySelector('#aw [data-af-teil="ergebnis"]') || document.querySelector('#aw .aw-meldung') || {}).textContent || ''), l = [];
     for (const d of dl) { const q = await d.path(); l.push([d.suggestedFilename(), fs.statSync(q).size]); if (process.env.AUS) { fs.mkdirSync(process.env.AUS, { recursive: true }); fs.copyFileSync(q, path.join(process.env.AUS, name.replace(' ', '-') + '-' + d.suggestedFilename())); } }
@@ -133,8 +132,7 @@ const FAELLE = [
       const dl = [], merke = (d) => dl.push(d.suggestedFilename()); p.on('download', merke); const noetig = await holSeite();
       await p.evaluate(() => { window.__alt = [...document.querySelectorAll('#aw .aw-weiter')].pop(); });
       if (AMT) {
-        await waehle(noetig.map((x) => path.join(AMT, x[0] + '.pdf')));
-        await p.evaluate(() => { window.__alt.click(); }); await oeffne('Anderer Fall'); await p.waitForTimeout(4000); ck('Wechsel während des Füllens: keine Datei mehr aus dem vorigen Vorgang', dl.length === 0, dl); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
+        await p.setInputFiles('#awDateien', noetig.map((x) => path.join(AMT, x[0] + '.pdf'))); await p.waitForFunction(() => /füllt aus|geprüft/.test((document.querySelector('#aw .aw-meldung') || {}).textContent || '')); await oeffne('Anderer Fall'); await p.waitForTimeout(4000); ck('Wechsel während des Füllens: keine Datei mehr aus dem vorigen Vorgang', dl.length === 0, dl); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
       } else await oeffne('Anderer Fall');
       await weg('gsa'); await p.evaluate(() => { window.__alt.click(); }); await p.waitForTimeout(1500); p.off('download', merke); // testguete: ok (Browser: warten, dass NICHTS mehr passiert bzw. Downloads und Sprachwechsel ankommen)
       ck('alter Knopf nach dem Wechsel: keine Datei, neuer Antrag bleibt stehen', !dl.length && /Wer lebt bei dir/.test(await h()) && !/Mira|Leo/.test(await p.innerHTML('#aw')), [dl, await h()]); await zu();
