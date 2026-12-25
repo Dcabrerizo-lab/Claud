@@ -717,5 +717,12 @@
   "pb.f.einkWg": "Hanedeki gelir (kimsenin geliri yoksa „sadece nafaka / gelir yok“ seçin)",
   "pb.wg.lohn.h": "Ücret: SoLo ücret vergisi ödeyip ödemediğinizi bilmiyor. Konut yardımı dairesi (Wohngeldstelle) vergiler için %10’u yalnızca muhtemelen vergi ödüyorsanız düşer (§ 16 WoGG). SoLo %20 ile hesaplar (sağlık, bakım ve emeklilik sigortası) ve %30’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
   "pb.wg.waisen.h": "Yetim aylığı: Belirli bir yaş sınırına kadar bundan sağlık ve bakım sigortası primi ödenmez (§ 237 SGB V, yaş sınırı § 10 Abs. 2 SGB V). SoLo %0 ile hesaplar ve %10’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
-  "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğinizi bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştırın."
+  "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğinizi bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştırın.",
+  "kw.imp.weggelassen": "Başvuru bilgilerinden en az bir bilgi çıkarıldı. Gerekirse sorun.",
+  "kw.imp.altDa": "Kendi bilgileriniz eski dosyada hâlâ duruyor.",
+  "kw.teil.aufenthaltCheck": "Oturum durumunuz “Bilgiler ve form girişleri” içinde de var. Gönderilmesini istemiyorsanız oradaki işareti kaldırın.",
+  "kw.teil.aufenthaltHier": "Oturum durumunuz da bunun içinde.",
+  "kw.teil.aufenthaltT": "Bu işaret olmadan bunlar başvuru bilgilerinde yer almaz. Kendi yazdığınız notları ve mektupları lütfen kendiniz kontrol edin.",
+  "kw.teil.nummernT": "Hesap sahibi, cinsiyet, dosya numaraları ve plakalar da dahil. O zaman danışmanlık merkezi bunları yeniden yazmak zorunda kalmaz. Bunları yalnızca güvendiğiniz yerlere verin. Kendi notlarınızda ve mektuplarınızda bu işaret olmadan da numaralar bulunabilir. Onları kendiniz kontrol edin.",
+  "kw.teil.nummern": "Hesap numarasını, vergi kimlik numarasını ve sigorta numaralarını da verin"
 }
