@@ -90,7 +90,7 @@ var AntragBogen = (function () {
         });
       };
       return lauf(liste, []);
-    }).catch(function (e) { if (e && /^(fassung|land|kaputt|nichtLeer|feld)$/.test(e.code)) e.datenblatt = true; throw e; });
+    }).catch(function (e) { if (e && /^(fassung|land|kaputt|nichtLeer|feld|nurApp)$/.test(e.code)) e.datenblatt = true; throw e; });
   }
   // Aus dem Füll-Ergebnis für vonHand()
   function nachFuellen(r) { return r ? (r.zuLang || []).map(function (k) { return 'zuLang:' + k; }).concat((r.ohneFeld || []).map(function (k) { return 'feld:' + k; }), r.blattLeer ? ['datenblatt'] : [], r.geleert && r.geleert.length ? ['geleert'] : [], r.schriftUngeprueft ? ['druckPruefen'] : []) : []; }

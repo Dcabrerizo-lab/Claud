@@ -14,10 +14,11 @@ var ButAntrag = (function () {
   var hat = function (v) { return function (c) { return Array.isArray(c.b.leistungen) && c.b.leistungen.indexOf(v) >= 0; }; }, ist = function (id, v) { return function (c) { return c.b[id] === v; }; };
   var und = function (x, y) { return function (c) { return x(c) && y(c); }; }, schule = ist('einrichtung', 'schule'), f = { frei: true };
   var b = function (id, g, art, name, mehr) { return B.frage('b', id, g, art, name, mehr); }, F = function (wenn) { return { frei: true, wenn: wenn }; };
+  var BEZUG = { bewilligt: 'bewilligt', beantragt: 'beantragt, noch nicht bewilligt', nein: 'nein' };
   var FRAGEN = [
     b('folge', 'butKind', 'w', 'Antrag', { wahl: { nein: 'erster Antrag', ja: 'Folgeantrag' } }), b('anschrift', 'butKind', 't', 'Anschrift des Kindes, wenn abweichend', f),
-    b('bezug', 'butBezug', 'l', 'Das Kind bezieht', { wahl: { sgb2: 'Grundsicherungsgeld (SGB II)', sgb12: 'Sozialhilfe oder Grundsicherung (SGB XII)', asylblg: 'Asylbewerberleistungen', wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', keine: 'keine davon' }, ohneKreuz: ['keine'] }),
-    b('bescheid', 'butBezug', 'w', 'Ist diese Leistung schon bewilligt?', { wahl: { ja: 'ja, Bescheid liegt vor', beantragt: 'beantragt, noch kein Bescheid' }, wenn: function (c) { return !!stelle(c.b).length; } }), b('bezugNr', 'butBezug', 't', 'Aktenzeichen oder BG-Nummer', F(function (c) { return !!stelle(c.b).length; })),
+    b('sgb2', 'butBezug', 'w', 'Grundsicherungsgeld (SGB II)', { wahl: BEZUG }), b('sgb12', 'butBezug', 'w', 'Sozialhilfe oder Grundsicherung (SGB XII)', { wahl: BEZUG }), b('asylblg', 'butBezug', 'w', 'Asylbewerberleistungen', { wahl: BEZUG }), b('wohngeld', 'butBezug', 'w', 'Wohngeld', { wahl: BEZUG }), b('kiz', 'butBezug', 'w', 'Kinderzuschlag', { wahl: BEZUG }),
+    b('bezugNr', 'butBezug', 't', 'Aktenzeichen oder BG-Nummer', F(function (c) { return !!stelle(c.b).length; })),
     b('leistungen', 'butLeistungen', 'l', 'Beantragt wird', { wahl: { schulbedarf: 'persönlicher Schulbedarf', ausflug: 'eintägige Ausflüge', fahrt: 'mehrtägige Klassenfahrt oder Kitafahrt', weg: 'Schülerbeförderung', lernen: 'Lernförderung', mittag: 'gemeinschaftliches Mittagessen', teilhabe: 'soziale und kulturelle Teilhabe (15 € im Monat)' } }),
     b('einrichtung', 'butSchule', 'w', 'Das Kind besucht', { wahl: { schule: 'eine Schule', kita: 'eine Kita', tagespflege: 'eine Kindertagespflege', hort: 'einen Hort', keine: 'keine Einrichtung' } }),
     b('einrName', 'butSchule', 't', 'Name der Einrichtung', { wenn: function (c) { return /^(schule|kita|tagespflege|hort)$/.test(c.b.einrichtung); } }), b('einrAnschrift', 'butSchule', 't', 'Anschrift der Einrichtung', { wenn: function (c) { return /^(schule|kita|tagespflege|hort)$/.test(c.b.einrichtung); } }),
@@ -38,7 +39,14 @@ var ButAntrag = (function () {
   // Wohngeld oder Kinderzuschlag → Stelle für Bildung und Teilhabe nach Landesrecht (§ 6b BKGG), nicht Familienkasse oder Wohngeldstelle von selbst annehmen
   var STELLE = { sgb2: 'jobcenter', sgb12: 'sozialamt', asylblg: 'asyl', wohngeld: 'kommune', kiz: 'kommune' };
   var STELLENTEXT = { jobcenter: 'Jobcenter', sozialamt: 'Sozialamt', asyl: 'die Stelle, die die Asylbewerberleistungen zahlt', kommune: 'Stelle für Bildung und Teilhabe der Stadt, der Gemeinde oder des Landkreises (je nach Land verschieden)' };
-  function stelle(v) { return (Array.isArray((v || {}).bezug) ? v.bezug : []).map(function (x) { return STELLE[x]; }).filter(function (x, i, l) { return x && l.indexOf(x) === i; }); }
+  var ARTEN = Object.keys(STELLE);
+  function bezug(v, stand) { return ARTEN.filter(function (k) { return (v || {})[k] === stand; }); }
+  // Erst wenn alle fünf beantwortet sind. Bewilligtes geht vor; nur Beantragtes zählt, wenn nichts bewilligt ist
+  function stelle(v) { if (ARTEN.some(function (k) { return !BEZUG[(v || {})[k]]; })) return []; var l = bezug(v, 'bewilligt'); if (!l.length) l = bezug(v, 'beantragt'); return l.map(function (x) { return STELLE[x]; }).filter(function (x, i, m) { return m.indexOf(x) === i; }); }
+  var BILDUNG = /^(schulbedarf|ausflug|fahrt|weg|lernen)$/;
+  // Ohne Leistungen für Bildung: mit Ausbildungsvergütung oder ab 25 (§ 28 Abs. 1 Satz 2 SGB II). Teilhabe (Abs. 7) ist davon nicht betroffen; Mittagessen: Hinweis statt Sperre
+  function ohneBildung(c, tag) { var v = c.b, alt = A().alter(c.p.geb, tag); return /^(jobcenter|kommune)$/.test(stelle(v).join()) && ((v.verguetung === 'ja' && v.schulart === 'beruf' && v.einrichtung === 'schule') || (alt !== null && alt >= 25)); }
+  function vorbei(d, tag) { var g = A().datum(d); return !!g && !!tag && g.split('.').reverse().join('-') < tag; }
 
   function kinder(a) { return (a.personen || []).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return x.i && x.p.rolle === 'kind'; }); }
   function mit(a, s) { return kinder(a).filter(function (x) { return (x.p.but || {}).status === s; }); }
@@ -58,9 +66,10 @@ var ButAntrag = (function () {
       ['vor', 'nach', 'geb'].forEach(function (k) { if (k === 'geb' ? !K.datumLage(x.p.geb, 'vor', tag) : !txt(x.p[k])) dazu(k, 'person', x.i); });
       B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'fehlt') dazu(z.f.id, z.f.gruppe, x.i); });
       if (stelle(v).length > 1) dazu('bezug', 'butBezug', x.i, true); // zwei verschiedene Stellen: noch einmal fragen, nie eine auswählen
+      if (v.einrichtung === 'keine' && l.some(function (y) { return /^(ausflug|fahrt|mittag)$/.test(y); })) dazu('einrichtung', 'butSchule', x.i, true); // gibt es nur über Schule, Kita, Hort oder Tagespflege
       if (v.einrichtung && v.einrichtung !== 'schule' && l.some(function (y) { return /^(schulbedarf|weg|lernen)$/.test(y); })) dazu('leistungen', 'butLeistungen', x.i, true); // nur für Schülerinnen und Schüler (§ 28 Abs. 3 bis 5 SGB II)
       if (alt !== null && alt >= 18 && l.indexOf('teilhabe') >= 0) dazu('leistungen', 'butLeistungen', x.i, true); // nur unter 18 (§ 28 Abs. 7 SGB II)
-      if (v.verguetung === 'ja' && v.schulart === 'beruf' && v.einrichtung === 'schule' && /^(jobcenter|kommune)$/.test(stelle(v).join())) dazu('verguetung', 'butSchule', x.i, true); // Ausschluss § 28 Abs. 1 Satz 2 SGB II; Sozialamt: nur Angabe, keine Sperre
+      if (ohneBildung(c, tag) && l.some(function (y) { return BILDUNG.test(y); })) dazu('leistungen', 'butLeistungen', x.i, true); // Teilhabe und Mittagessen bleiben möglich
       var iso = function (d) { return K.datum(d).split('.').reverse().join(''); }; [['fahrtVon', 'fahrtBis', 'butAusflug'], ['mittagAb', 'mittagBis', 'butMittag'], ['teilhabeAb', 'teilhabeBis', 'butTeilhabe']].forEach(function (z) { if (iso(v[z[0]]) && iso(v[z[1]]) && iso(v[z[0]]) > iso(v[z[1]])) dazu(z[1], z[2], x.i, true); });
     });
     if (kinder(a).length && kinder(a).every(function (x) { return STATUS.indexOf((x.p.but || {}).status) >= 0 || K.alter(x.p.geb, tag) >= 25; }) && !mit(a, 'beantragen').length) dazu('status', 'butKind', null, true);
@@ -71,7 +80,7 @@ var ButAntrag = (function () {
   function eintraege(a, privat, tag, fo) {
     var c = kontext(a, fo.person, tag || ''), K = A(), aus = [], v = c.b, t = function (k, w) { w = txt(w); if (w) aus.push({ k: k, wert: w }); }, x = function (k) { aus.push({ k: k }); }; aus.art = 'BUT-HN'; aus.blatt = /^(name|kind)$/; aus.gruppen = [/^(str|ort)$/, /^(schule|klasse)$/, /^weg(Zuschuss|Betrag)$/]; if (v.status !== 'beantragen' || stelle((c.p.but || {})).join() === 'jobcenter') return aus; // Vordruck gilt nicht für das Jobcenter → Datenblatt
     var name = function (p) { return txt(p.nach) && txt(p.vor) ? txt(p.nach) + ', ' + txt(p.vor) : ''; }, an = B.anschrift(c.ich), da = {}; B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'ok') da[z.f.id] = z.wert; });
-    if (da.folge) x(da.folge === 'ja' ? 'folge' : 'erst'); if (stelle(v).length === 1) (da.bezug || []).forEach(function (y) { x('bz_' + y); });
+    if (da.folge) x(da.folge === 'ja' ? 'folge' : 'erst'); if (stelle(v).length === 1) bezug(v, 'bewilligt').forEach(function (y) { x('bz_' + y); }); // „Ich erhalte“: nur Bewilligtes
     t('name', name(c.ich)); if (an.str && an.ort && !ohneWohnung(c.ich)) { t('str', an.str); t('ort', an.ort); } t('tel', c.ich.tel); var ko = B.konto(a, privat0(a, privat)); if (ko && ko.eigen) t('iban', ko.iban.slice(2)); // „DE“ ist vorgedruckt
     t('kind', name(c.p)); t('geb', K.datumLage(c.p.geb, 'vor', tag)); t('kindAnschrift', da.anschrift);
     var l = da.leistungen || [], ein = { schule: 'schule', kita: 'kita', hort: 'kita' }, einr = da.einrName && da.einrAnschrift ? da.einrName + ', ' + da.einrAnschrift : ''; // Vordruck zählt den Hort zu den Kindertageseinrichtungen
@@ -85,11 +94,18 @@ var ButAntrag = (function () {
   // Nur der Vordruck eines Landkreises ist zugeordnet; fuellen erkennt die Datei. Für alle anderen Stellen: datenblatt()
   function formulare(a) { return mit(a, 'beantragen').map(function (x) { var st = stelle(x.p.but); return { vordruck: st.length === 1 && st[0] !== 'jobcenter' ? 'BUT' : '', person: x.i, stelle: st, datenblatt: true, nurFuer: 'Landkreis Heilbronn' }; }); }
 
+  var HINWEISE = {
+    mittagKlaeren: 'Mittagessen: Mit Ausbildungsvergütung oder ab 25 Jahren ist das möglicherweise ausgeschlossen. Bitte bei der Stelle klären.',
+    fahrtVorbei: 'Ein Ausflug oder eine Fahrt ist schon vorbei. Bitte bei der Stelle klären, ob das noch bezahlt wird.',
+    lernGesondert: 'Lernförderung beim Jobcenter gesondert beantragen (§ 37 Abs. 1 Satz 2 SGB II).',
+    freizeitJugendhilfe: 'Freizeiten: Manche Stellen verlangen zuerst einen Antrag auf Zuschuss bei der Jugendhilfe. Bitte nachfragen.'
+  };
   function vonHand(a, privat, tag, fo, ergebnis) {
     var c = kontext(a, fo.person), v = c.b, K = A(), aus = ['unterschrift', 'stelle', 'bankname'].concat(B.frisch((a.but || {}).stand, tag) ? [] : ['stand'], ohneWohnung(c.ich) ? ['keinWohnsitz'] : []), dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, ko = B.konto(a, privat0(a, privat)), alt = K.alter(c.p.geb, tag), l = Array.isArray(v.leistungen) ? v.leistungen : [], hatL = function (x) { return l.indexOf(x) >= 0; }, st = stelle(v);
     if (!ko || !ko.eigen) dazu('konto'); if (!txt(c.ich.tel)) dazu('offen:tel');
     B.sammeln(FRAGEN, c, tag).forEach(function (z) { if (z.lage === 'offen') dazu('offen:' + z.f.id); });
-    if (Array.isArray(v.bezug) && v.bezug.join() === 'keine') dazu('keinBezug'); if (v.bescheid === 'beantragt') dazu('bescheidNachreichen'); else if (st.length) dazu('beilage:bescheid');
+    if (bezug(v, 'nein').length === ARTEN.length) dazu('keinBezug'); if (bezug(v, 'beantragt').length) dazu('bescheidNachreichen'); if (bezug(v, 'bewilligt').length) dazu('beilage:bescheid');
+    if (hatL('mittag') && ohneBildung(c, tag)) dazu('hinweis:mittagKlaeren'); if ((hatL('ausflug') && vorbei(v.ausflugAm, tag)) || (hatL('fahrt') && vorbei(v.fahrtBis, tag))) dazu('hinweis:fahrtVorbei');
     if (st.join() === 'jobcenter') { if (hatL('lernen')) dazu('hinweis:lernGesondert'); } // § 37 Abs. 1 Satz 2 SGB II: Lernförderung gesondert beantragen
     if (hatL('schulbedarf') && alt !== null && (alt < 7 || alt >= 15)) dazu('beilage:schulbescheinigung'); // Vordrucke Heilbronn und Freising: unter 7 und ab 15 Jahren
     if (hatL('ausflug') || hatL('fahrt')) dazu('beilage:bestaetigungFahrt'); if (hatL('weg')) { dazu('beilage:schulbescheinigung'); dazu('beilage:fahrkosten'); } if (hatL('lernen')) dazu('beilage:bestaetigungSchule'); if (hatL('mittag')) dazu('beilage:bestaetigungMittag'); if (hatL('teilhabe')) dazu('beilage:nachweisTeilhabe');
@@ -108,8 +124,9 @@ var ButAntrag = (function () {
     if (c.alt) aus.push({ gruppe: kind, name: 'Sind die Angaben noch aktuell? Bitte in SoLo bestätigen', wert: '', fehlt: true });
     z(kind, 'Vorname', c.p.vor); z(kind, 'Familienname', c.p.nach); z(kind, 'Geburtsdatum', K.datumLage(c.p.geb, 'vor', tag)); teil('butKind');
     z(ich, 'Vorname', c.ich.vor); z(ich, 'Familienname', c.ich.nach); z(ich, 'Geburtsdatum', K.datumLage(c.ich.geb, 'vor', tag)); if (ohneWohnung(c.ich)) z(ich, 'Anschrift', 'zurzeit ohne feste Wohnung'); else { z(ich, 'Straße und Hausnummer', an.str); z(ich, 'Postleitzahl und Ort', an.ort); } z(ich, 'Telefon', c.ich.tel, true);
-    teil('butBezug'); if (Array.isArray(c.b.bezug) && c.b.bezug.length) z(GRUPPEN.butBezug, 'Antrag geht an', st.length === 1 ? STELLENTEXT[st[0]] : st.length ? '' : 'keine Stelle: ohne eine dieser Leistungen zuerst beraten lassen');
+    teil('butBezug'); z(GRUPPEN.butBezug, 'Antrag geht an', st.length === 1 ? STELLENTEXT[st[0]] : bezug(c.b, 'nein').length === ARTEN.length ? 'keine Stelle: ohne eine dieser Leistungen zuerst beraten lassen' : '');
     ['butLeistungen', 'butSchule', 'butAusflug', 'butWeg', 'butLernen', 'butMittag', 'butTeilhabe'].forEach(teil);
+    vonHand(a, privat, tag, { person: person }).forEach(function (h) { var t = HINWEISE[h.replace('hinweis:', '')]; if (/^hinweis:/.test(h) && t) z('Bitte beachten', 'Hinweis', t); });
     z(GRUPPEN.butKonto, 'IBAN', ko && ko.iban, true); if (ko) z(GRUPPEN.butKonto, 'Kontoinhaber', ko.eigen ? txt(c.ich.vor) + ' ' + txt(c.ich.nach) : ko.name); // vieles geht direkt an Schule, Kita oder Verein
     return aus;
   }
@@ -121,6 +138,6 @@ var ButAntrag = (function () {
     l_mittag: 'gemeinschaftliches Mittagessen', mittag_schule: 'eine allgemein- oder berufsbildenden Schule', mittag_kita: 'eine Kindertageseinrichtung', l_lernen: 'Lernförderung Nachhilfe', l_ausflug: 'eintägige Ausflüge', l_fahrt: 'mehrtägige Klassenfahrten', fahrt_schule: 'eine allgemein- oder berufsbildende Schule', fahrt_kita: 'eine Kindertageseinrichtung_1',
     l_teilhabe: 'Teilhabe am sozialen und kulturellen Leben', t_verein: 'Aktivitäten in den Bereichen Sport Spiel Kultur und Geselligkeit zum Beispiel Mitgliedsbeiträge', t_unterricht: 'Unterricht in künstlerischen Fächern zum Beispiel Musikunterricht', t_kultur: 'vergleichbare angeleitete Aktivitäten der kulturellen Bildung zum Beispiel Museumsbesuche',
     t_freizeit: 'Teilnahme an Freizeiten Bitte zunächst einen Antrag bei der wirtschaftlichen Jugendhilfe Land-' } }];
-  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, STATUS: STATUS, STELLENTEXT: STELLENTEXT, stelle: stelle, bestaetige: bestaetige, kinder: kinder, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GRUPPEN: GRUPPEN, STATUS: STATUS, STELLENTEXT: STELLENTEXT, HINWEISE: HINWEISE, stelle: stelle, bestaetige: bestaetige, kinder: kinder, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ButAntrag;
