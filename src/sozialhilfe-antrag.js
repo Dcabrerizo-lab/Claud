@@ -154,9 +154,10 @@ var SozialhilfeAntrag = (function () {
   function cent(b) { return Math.round(+A().betrag(b).replace(/\./g, '').replace(',', '.') * 100); }
   function euro(c) { return A().betrag((c / 100).toFixed(2).replace('.', ',')); }
   // { da, b } ; b nur bei „ja“ mit gültigem Betrag über 0; anders = nicht monatlich
-  function posten(o, k) { var e = (o || {})[k] || {}, da = jn(e.da), b = da === 'ja' ? A().betrag(e.betrag) : ''; if (b && !cent(b)) b = ''; return { da: da, u: e.da === 'unbekannt', b: b, anders: !!b && (e.turnus === 'jahr' || e.turnus === 'einmal') ? e.turnus : '' }; }
-  // Rente oder Lohn, aber keine Sozialversicherungsbeiträge: Oft gehen sie gleich ab und werden übersehen → einmal nachfragen (svOhne: ausdrücklich keine)
-  function svFraglich(p) { var q = gs(p); return posten(q.abzug, 'sv').da === 'nein' && q.svOhne !== 'ja' && ['altersrente', 'emrente', 'witwenrente', 'betriebsrente', 'lohn'].some(function (k) { return posten(q.geld, k).da === 'ja'; }); }
+  function posten(o, k) { var e = (o || {})[k] || {}, da = jn(e.da), b = da === 'ja' && e.ohneBetrag !== 'ja' ? A().betrag(e.betrag) : ''; if (b && !cent(b)) b = ''; return { da: da, u: e.da === 'unbekannt', b: b, anders: !!b && (e.turnus === 'jahr' || e.turnus === 'einmal') ? e.turnus : '' }; }
+  // Rente oder Lohn, aber keine Sozialversicherungsbeiträge: Oft gehen sie gleich ab und werden übersehen → einmal nachfragen (svOhne: Liste der Einnahmen, für die das ausdrücklich verneint ist; kommt eine dazu, wird neu gefragt)
+  function mitBeitrag(p) { return ['altersrente', 'emrente', 'witwenrente', 'betriebsrente', 'lohn'].filter(function (k) { return posten(gs(p).geld, k).da === 'ja'; }); }
+  function svFraglich(p) { var q = gs(p), ohne = Array.isArray(q.svOhne) ? q.svOhne : []; return posten(q.abzug, 'sv').da === 'nein' && mitBeitrag(p).some(function (k) { return ohne.indexOf(k) < 0; }); }
   function unbekannt(p) { var q = gs(p); return q.geldUnbekannt === 'ja' || GELD.some(function (x) { return posten(q.geld, x[0]).u; }) || ABZUG.some(function (x) { return posten(q.abzug, x[0]).u; }); }
   function ohneBetrag(g) { var e = ((g || {}).enthalten || {}).moebliert || {}; return e.da === 'ja' && e.ohneBetrag === 'ja'; } // möbliert, aber der Mietvertrag nennt keinen Betrag → von Hand
   function postenOk(x) { return x.da === 'nein' || !!x.b; }
@@ -345,7 +346,7 @@ var SozialhilfeAntrag = (function () {
       if (fs && fs !== 'ledig' && !ENDE.test(fs)) dazu('familienstandSeit'); if ((H && fs === 'aufgehoben') || (SR && fs === 'getrennt')) dazu('familienstand');
       if (fremd(p)) dazu('aufenthalt'); if (ENDE.test(fs)) dazu('zu:unterhaltEx');
       FRAGEN.forEach(function (f) { if (f[4] && gilt(f, p, form) && wert(p, f[0]) === 'ja' && !(f[0] === 'teilstationaer' && TAGSUEBER[q.tagsueber])) dazu('zu:' + f[0]); if (gilt(f, p, form) && f[0] === 'angehoerige100000' && wert(p, f[0]) === 'weiss') dazu('offen:angehoerige100000'); }); if (H && q.tagsueber === 'werkstattArbeit') dazu('werkstattArbeit');
-      if (H && ['stationaer', 'verlassen2Monate', 'teilstationaer', 'minderjaehrigAussen'].some(function (k) { return q[k] === 'ja'; })) dazu('kostentraeger');
+      if (H && ['stationaer', 'verlassen2Monate', 'teilstationaer', 'minderjaehrigAussen'].some(function (k) { return wert(p, k) === 'ja'; })) dazu('kostentraeger'); if (H && wert(p, 'ausland') === 'ja' && posten(q.geld, 'auslandsrente').da === 'nein') dazu('auslandsrente'); // Zeile 812 meint auch bloße Ansprüche
       if (H && q.ausweis === 'ja') { dazu('ursacheBehinderung'); dazu('drittverschulden'); } if (SR && q.ausweis === 'ja' && !txt(q.merkzeichen)) dazu('merkzeichen'); if (SR && q.schwanger === 'ja') dazu('schwangerschaftswoche'); if (SR && q.pflegegrad === 'beantragt') dazu('pflegegrad'); if (!H && q.pflegebeduerftig === 'ja' && q.pflegegrad === 'keiner') dazu('pflegekasse'); if (q.kvArt === 'weiss') dazu('offen:kvArt');
       if ((H && q.kvArt === 'rentner') || q.kvArt === 'keine') dazu('kvArt'); if (SR) dazu('kvBeitrag');
       if (['lohn', 'wfbm'].some(function (k) { return posten(q.geld, k).da === 'ja'; })) dazu('arbeitsweg'); if (H && posten(q.geld, 'kindergeld').da === 'ja') dazu('kindergeldAlter'); if (H) dazu('grundrentenzeiten');
@@ -498,6 +499,6 @@ var SozialhilfeAntrag = (function () {
       if (/^u\d$/.test(k)) dazu(k); if (/^k\d_/.test(k)) dazu(k.slice(0, 3)); if (/_b$/.test(k)) dazu(k.slice(0, -1)); if (/_taetigkeit$/.test(k)) dazu(k.replace('taetigkeit', 'taetig_'));
     }); return weg;
   }
-  return { TAGSUEBER: TAGSUEBER, stelle: stelle, STELLE_TEXT: STELLE_TEXT, altErreicht: altErreicht, frisch: frisch, bestaetige: bestaetige, fuellen: fuellen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GELD: GELD, ABZUG: ABZUG, VERM: VERM, ENTHALTEN: ENTHALTEN, WOHNART: WOHNART, HEIZART: HEIZART, KV: KV, EX: EX, spalten: spalten, weitere: weitere, kosten: kosten, hat: hat, gilt: gilt, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { TAGSUEBER: TAGSUEBER, svFraglich: svFraglich, mitBeitrag: mitBeitrag, stelle: stelle, STELLE_TEXT: STELLE_TEXT, altErreicht: altErreicht, frisch: frisch, bestaetige: bestaetige, fuellen: fuellen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GELD: GELD, ABZUG: ABZUG, VERM: VERM, ENTHALTEN: ENTHALTEN, WOHNART: WOHNART, HEIZART: HEIZART, KV: KV, EX: EX, spalten: spalten, weitere: weitere, kosten: kosten, hat: hat, gilt: gilt, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SozialhilfeAntrag;

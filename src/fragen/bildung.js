@@ -27,7 +27,7 @@ var FragenBildung = (function () {
     lernFach: ['In welchen Fächern braucht {k} Nachhilfe?'], lernAnbieter: ['Wer gibt die Nachhilfe?', 'Nur, wenn du es schon weißt.'], lernUmfang: ['Wie viele Stunden Nachhilfe sind geplant?', 'Zum Beispiel „2 Stunden in der Woche“.'], lernJugendamt: ['Hilft das Jugendamt {k} schon beim Lernen, oder bezahlt es dafür etwas?'],
     mittagOrt: ['Wo isst {k} zu Mittag?', '', { schule: 'In der Schule', kita: 'In der Kita', tagespflege: 'In der Tagespflege', hort: 'Im Hort' }], mittagAb: ['Ab wann isst {k} dort zu Mittag?', 'Das Datum darf auch in der Zukunft liegen.'], mittagBis: ['Bis wann isst {k} dort zu Mittag?', 'Nur, wenn das Ende schon feststeht.'],
     mittagZuschuss: ['Zahlt jemand anderes etwas zum Mittagessen dazu?'], mittagBetrag: ['Wie viel wird im Monat zum Mittagessen dazugezahlt?'],
-    teilhabeArt: ['Was möchte {k} machen?', 'Du kannst mehreres ankreuzen.', { verein: ['Sport, Spiel oder Geselligkeit', 'Zum Beispiel Mitglied in einem Verein'], unterricht: ['Kurs in Musik oder Kunst', 'Zum Beispiel Musikschule'], kultur: ['Kultur mit Anleitung', 'Zum Beispiel ein Museumsbesuch mit Führung'], freizeit: ['Freizeit mit einer Gruppe', 'Zum Beispiel ein Ferienlager'] }],
+    teilhabeArt: ['Was möchte {k} machen?', 'Du kannst mehreres ankreuzen.', { verein: ['Sport, Spiel, Kultur und Geselligkeit', 'Zum Beispiel Mitglied in einem Verein'], unterricht: ['Kurs in Musik oder Kunst', 'Zum Beispiel Musikschule'], kultur: ['Kultur mit Anleitung', 'Zum Beispiel ein Museumsbesuch mit Führung'], freizeit: ['Freizeit mit einer Gruppe', 'Zum Beispiel ein Ferienlager'] }],
     teilhabeWas: ['Was genau ist das?', 'Zum Beispiel „Fußball“ oder „Gitarre“.'], teilhabeAnbieter: ['Wie heißt der Verein oder Anbieter, und wo ist er?', 'Name und Anschrift.'], teilhabeAb: ['Ab wann macht {k} mit?'], teilhabeBis: ['Bis wann macht {k} mit?', 'Nur, wenn das Ende schon feststeht.'], teilhabeKosten: ['Wie viel kostet das für {k}?'], teilhabeTurnus: ['Wie oft musst du diesen Betrag zahlen?', '', { monat: 'Jeden Monat', quartal: 'Alle drei Monate', halbjahr: 'Jedes halbe Jahr', jahr: 'Einmal im Jahr', einmal: 'Nur einmal' }]
   };
   function ort(k) { return (k.p.but = k.p.but || {}); }
@@ -35,7 +35,7 @@ var FragenBildung = (function () {
   function tagPlus(tag, tage) { return new Date(Date.parse(tag + 'T00:00:00Z') + tage * 864e5).toISOString().slice(0, 10).split('-').reverse().join('.'); }
   var fragen = {}, freiwillig = {};
   M().FRAGEN.forEach(function (q) {
-    var t = T[q.id], f = { art: ART[q.art], text: function (k) { return setze(t[0], k); }, hilfe: function (k) { return setze(t[1], k); }, lies: function (k) { return ort(k)[q.id]; }, setz: function (k, v) { ort(k)[q.id] = v; } };
+    var t = T[q.id], f = { art: ART[q.art], text: function (k) { return setze(t[0], k); }, hilfe: function (k) { return setze(t[1], k); }, lies: function (k) { return ort(k)[q.id]; }, setz: function (k, v) { var o = ort(k); o[q.id] = v; if (o.zu) delete o.zu[q.id]; } };
     if (q.wahl) f.wahl = wahl(q.id, q.wahl); if (q.art === 'da') f.zufall = function (k, z) { return tagPlus(k.tag, z.zahl(-60, 200)); };
     if (q.frei) { f.frei = true; freiwillig[q.k] = Object.assign({ seite: q.gruppe, bereich: '', id: q.id }, f); } fragen[q.id] = f;
   });
@@ -95,6 +95,17 @@ var FragenBildung = (function () {
     'hinweis:': function (r) { return HINWEIS[r]; }, 'beilage:': function (r) { return BEILAGE[r]; }, 'offen:': function (r) { return heisst(r); }, 'geheimLeer:': function (r) { return heisst(r) + ' (bleibt leer, weil euer Ort geheim ist)'; }, 'zuLang:': function (r) { return heisst(r) + ' (zu lang für das Feld)'; }, 'feld:': function (r) { return heisst(r) + ' (dieser Vordruck hat dafür kein Feld)'; }
   };
 
+  // Angaben, die zu einer anderen Antwort gehören (Anschrift zur Schule, Nummer zur Kasse): Ändert sich diese, fallen sie weg und werden neu gefragt. o.zu merkt sich, wozu eine Angabe gehört
+  function gehoertZu(o, quelle, felder) {
+    if (!o) return; var z = o.zu = o.zu || {}, q = (Array.isArray(quelle) ? quelle : [quelle]).map(txt).join('|').toLowerCase(); if (!q.replace(/\|/g, '')) return;
+    felder.forEach(function (f) { if (o[f] == null || o[f] === '') delete z[f]; else if (!z[f]) z[f] = q; else if (z[f] !== q) { delete o[f]; delete z[f]; } });
+  }
+  function lauf(a) {
+    UV.lauf(a); // Zuordnung des anderen Elternteils in Ordnung bringen: davon hängt ab, ob der Ort geheim ist
+    M().kinder(a).forEach(function (x) { var b = x.p.but; if (!b) return; gehoertZu(b, [b.einrichtung, b.einrName], ['einrAnschrift', 'klasse']); gehoertZu(b, [ARTEN.filter(function (y) { return b[y] === 'bewilligt'; }).join(), b.stelleWahl], ['bezugNr']); });
+  }
+  var ARTEN = ['sgb2', 'sgb12', 'asylblg', 'wohngeld', 'kiz'];
+
   return {
     antrag: 'bildung', name: 'Bildung und Teilhabe', kurz: 'Geld für Schulsachen, Ausflüge, Nachhilfe, Mittagessen oder den Verein deines Kindes.', modul: M, laender: null,
     seiten: {
@@ -102,7 +113,7 @@ var FragenBildung = (function () {
       butAusflug: { titel: 'Ausflug und Klassenfahrt', hilfe: '' }, butWeg: { titel: 'Schulweg', hilfe: '' }, butLernen: { titel: 'Nachhilfe', hilfe: '' }, butMittag: { titel: 'Mittagessen', hilfe: '' }, butTeilhabe: { titel: 'Sport, Musik und Freizeit', hilfe: '' }
     },
     fragen: fragen, freiwillig: freiwillig, hand: hand, gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Bildung und Teilhabe gibt es möglicherweise nicht für erwachsene Kinder ohne Schule und ab 25 Jahren. Lass dich beraten, wenn du unsicher bist.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
-    lauf: function (a) { UV.lauf(a); } // Zuordnung des anderen Elternteils in Ordnung bringen: davon hängt ab, ob der Ort geheim ist
+    lauf: lauf
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenBildung;
