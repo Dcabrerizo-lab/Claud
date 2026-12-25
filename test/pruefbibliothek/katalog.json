@@ -7404,6 +7404,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-akte-check-app",
+   "bereich": "Bedienung",
+   "pruefung": "Seite „Diese Angaben auch für den Check nutzen?“ in der gebauten App: Ende des Antrags und über dem Ergebnis, nur bei neuen oder geänderten Zeilen; Widerspruch nie vorgewählt, ohne Auswahl kein Übernehmen; nur Bestätigtes im Check, übrige Fragen bleiben offen, Rückgängig; Neustart, Vorgangswechsel, neu begonnener Check, Beratungsmodus; Merker im Vorgang, nie in der Weitergabe",
+   "herkunft": "Auftrag David 25.12.2026 (Haushalt nur einmal erfassen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-akte-check-app.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-vordruck-plugin",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Android-Plugin Vordruck wirklich ausgeführt gegen einen eigenen https-Rechner: Ein Amt, das Cookies setzt, bekommt nie eins zurück (Gegenprobe ohne Weiche), Anfrage ohne Gerätedaten, keine Weiterleitung, neutrale Dateinamen, 403/429/503 mit behaltener Datei, 404 ohne, „Alles löschen“ leert den Ordner",
