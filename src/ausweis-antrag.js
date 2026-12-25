@@ -4,12 +4,12 @@
 // Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, nie Unterschrift und ihr Datum. Dazu hier:
 //  - Gesundheitsangaben nur aus p.sb (für diesen Antrag eingegeben), nie aus der Akte oder der Pflege-Einschätzung.
 //  - Nie Schweigepflicht-Entbindung oder Einwilligung. Die Steuer-ID bleibt leer: Sie einzutragen heißt in diesen Vordrucken, der Übermittlung an das Finanzamt zuzustimmen → von Hand.
-// Angaben je Person in p.sb: stand (Tag der letzten Bestätigung), antrag ja|nein, art erst|aenderung, frueher ja|nein, behoerde, az, ausweis ja|nein, erwerb ja|nein, diabetes ja|nein|entfaellt,
+// Angaben je Person in p.sb: stand (Tag der letzten Bestätigung), antrag ja|nein, art erst|aenderung|merkzeichen (nur Brandenburg: allein Merkzeichen), frueher ja|nein, behoerde, az, ausweis ja|nein, erwerb ja|nein, diabetes ja|nein|entfaellt,
 //   merk [G, aG, B, H, Bl, RF, Gl, TBl] oder ['keine'] (beantragte Merkzeichen), lage [G, aG1, aG2, B, H, Bl, RF1, Gl, TBl, RF2] oder ['keine'] (nur Bayern: dort kreuzt man an, was zutrifft),
 //   stoerungen [{ id: 's1' (feste Kennung, siehe kennungen()), text, neu: neu|verschlimmert, ursache: 01|02|04|05|06|07|09|10 (Ziffern Bayern) }],
 //   hausarzt { nach, vor, praxis, str, plz, ort } oder { keiner: true }, aerzte [{ …, fach, besuch, nr: [1], beimHausarzt: ja|nein }], aerzteKeine, kliniken [{ praxis, str, plz, ort, station, zeit, art: ambulant|stationaer,
 //   nr, beimHausarzt, reha: true, traeger, vnr }], klinikenKeine, pflege { stand: kein|sozialamt|laeuft|abgelehnt|bewilligt, grad, ab, am, untersuchung, kasse, vnr, gutachten }, rente { stand: kein|laeuft|abgelehnt|bewilligt, ab, am,
-//   untersuchung, traeger, vnr } (nur Rente wegen Erwerbsminderung), vertretung { art: keine|eltern|vormund|bevollmaechtigt|betreuung, sorge: gemeinsam|allein, nach, vor, str, nr, plz, ort, tel }, vertretung2 { … }
+//   untersuchung, traeger, vnr } (nur Rente wegen Erwerbsminderung), vertretung { art: keine|eltern|vormund|bevollmaechtigt|betreuung|anders (jemand anderes, mit dem Amt zu klären: nichts eintragen), ich: ja|nein (Vormund, Vollmacht, Betreuung für eine andere Person der Akte: ist es Person 1?), sorge: gemeinsam|allein, nach, vor, str, nr, plz, ort, tel }, vertretung2 { … }
 //   „str“ bei Ärzten und Kliniken enthält die Hausnummer. nr: Kennungen der Krankheiten (['s1']); ältere Akten: Zeilennummern ([1]). anschriftUnbekannt: true → nur der Name wird eingetragen, vonHand meldet 'anschriftPraxis'
 var AusweisAntrag = (function () {
   'use strict';
@@ -47,7 +47,7 @@ var AusweisAntrag = (function () {
   // Eltern: ohne eigene Angaben die antragstellende Person, wenn das Kind in der Akte ihr eigenes ist
   function vertretung(a, i) {
     var p = a.personen[i], v = (p.sb || {}).vertretung || {}, ich = a.personen[0]; if (['eltern', 'vormund', 'bevollmaechtigt', 'betreuung'].indexOf(v.art) < 0) return null;
-    var q = v; if (v.art === 'eltern' && i && p.rolle === 'kind' && p.beziehung === 'leiblich' && !txt(v.nach) && !txt(v.vor) && haus(a)) { q = haus(a); q.nach = ich.nach; q.vor = ich.vor; q.tel = ich.tel; }
+    var q = v; if (i && v.art !== 'eltern' && v.ich === 'ja') { q = haus(a) || {}; q.nach = ich.nach; q.vor = ich.vor; q.tel = ich.tel; } else if (v.art === 'eltern' && i && p.rolle === 'kind' && p.beziehung === 'leiblich' && !txt(v.nach) && !txt(v.vor) && haus(a)) { q = haus(a); q.nach = ich.nach; q.vor = ich.vor; q.tel = ich.tel; }
     return { art: v.art, sorge: v.art === 'eltern' && /^(gemeinsam|allein)$/.test(v.sorge) ? v.sorge : '', p: q, ok: vertreterOk(q) };
   }
   function vertreterOk(q) { return !!(txt(q.nach) && txt(q.vor) && txt(q.str) && txt(q.nr) && A().plz(q.plz) && txt(q.ort)); }
@@ -65,13 +65,15 @@ var AusweisAntrag = (function () {
   }
   function ohneWohnung(a) { return (((a.personen || [])[0] || {}).jn || {}).keinWohnsitz === 'ja'; }
 
+  function artOk(g, land) { return g.art === 'erst' || g.art === 'aenderung' || (g.art === 'merkzeichen' && land === 'BB'); }
+
   // ---------- Was noch fehlt: [{ id, seite, person, grund? }] ----------
   function fehlende(a, tag, land) {
     var F = LAND[form(land)], K = A(), aus = [], l = formulare(a, land); if (!l.length) return [{ id: 'antrag', seite: 'sbWer' }];
     l.forEach(function (f) {
       var i = f.person, p = a.personen[i], g = p.sb, x = K.alter(p.geb, tag), dazu = function (id, seite, grund) { var y = { id: id, seite: seite, person: i }; if (grund) y.grund = grund; aus.push(y); };
       ['nach', 'vor', 'staat'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person'); }); if (!K.datumLage(p.geb, 'vor', tag)) dazu('geb', 'person'); if (!haus(a) && !ohneWohnung(a)) dazu('anschrift', 'person'); if (!frisch(g.stand, tag)) dazu('stand', 'sbAntrag', g.stand ? 'veraltet' : '');
-      if (g.art !== 'erst' && g.art !== 'aenderung') dazu('art', 'sbAntrag'); if (F.frueher && !jn(g.frueher)) dazu('frueher', 'sbAntrag'); if (F.frueher && g.art === 'aenderung' && g.frueher === 'nein') { dazu('frueher', 'sbAntrag', 'widerspruch'); dazu('art', 'sbAntrag', 'widerspruch'); } // beide Seiten zeigen
+      if (!artOk(g, land)) dazu('art', 'sbAntrag'); if (F.frueher && !jn(g.frueher)) dazu('frueher', 'sbAntrag'); if (F.frueher && /^(aenderung|merkzeichen)$/.test(g.art) && g.frueher === 'nein') { dazu('frueher', 'sbAntrag', 'widerspruch'); dazu('art', 'sbAntrag', 'widerspruch'); } // beide Seiten zeigen
       if (F.ausweis && !jn(g.ausweis)) dazu('ausweis', 'sbAntrag'); if (F.erwerb && !erwerb(p) && !(x !== null && x < 15)) dazu('erwerb', 'sbAntrag');
       if (F.merk && !wahl(g.merk, MERK).length) dazu('merk', 'sbMerkzeichen'); if (F.lage && !wahl(g.lage, LAGE).length) dazu('lage', 'sbMerkzeichen');
       var s = stoer(g); if (!s.length) dazu('stoerungen', 'sbGesundheit'); if (F.diabetes && ['ja', 'nein', 'entfaellt'].indexOf(g.diabetes) < 0) dazu('diabetes', 'sbGesundheit');
@@ -79,8 +81,8 @@ var AusweisAntrag = (function () {
       var h = g.hausarzt || {}; if (h.keiner !== true && !voll(h)) dazu('hausarzt', 'sbAerzte');
       ['aerzte', 'kliniken'].forEach(function (k) { var z = zeilen(g[k]); if (z.length ? z.some(function (y) { return !(voll(y) && nrOk(y, g)); }) : g[k + 'Keine'] !== true) dazu(k, 'sbAerzte'); else if (z.length && g[k + 'Keine'] === true) dazu(k, 'sbAerzte', 'widerspruch'); });
       var ps = stand(g.pflege, PSTAND); if (!ps || (ps === 'bewilligt' && !/^[1-5]$/.test(txt(g.pflege.grad)))) dazu('pflege', 'sbStellen'); if (F.rente && !stand(g.rente, RSTAND) && !(x !== null && x < 15)) dazu('rente', 'sbStellen'); // Rente wegen Erwerbsminderung gibt es für Kinder nicht
-      var va = (g.vertretung || {}).art, v = vertretung(a, i); if (!v && va !== 'keine') dazu('vertretung', 'sbVertretung'); if (v && !v.ok && !(ohneWohnung(a) && txt(v.p.nach) && txt(v.p.vor))) dazu('vertretungPerson', 'sbVertretung'); if (v && F.sorge && v.art === 'eltern' && !v.sorge) dazu('sorge', 'sbVertretung');
-      if (x !== null && va && (x < 18) !== /^(eltern|vormund)$/.test(va)) dazu('vertretung', 'sbVertretung', 'widerspruch'); // Kinder: Eltern oder Vormund; Erwachsene nie
+      var va = (g.vertretung || {}).art, v = vertretung(a, i); if (!v && va !== 'keine' && va !== 'anders') dazu('vertretung', 'sbVertretung'); var u = g.vertretung || {}; if (v && i && v.art !== 'eltern' && u.ich !== 'ja' && u.ich !== 'nein' && !txt(u.nach) && !txt(u.vor)) dazu('vertretungIch', 'sbVertretung'); else if (v && u.ich === 'ja' && i) ['nach', 'vor'].forEach(function (k) { if (!txt(a.personen[0][k])) aus.push({ id: k, seite: 'person', person: 0 }); }); else if (v && !v.ok && !(ohneWohnung(a) && txt(v.p.nach) && txt(v.p.vor))) dazu('vertretungPerson', 'sbVertretung'); if (v && F.sorge && v.art === 'eltern' && !v.sorge) dazu('sorge', 'sbVertretung');
+      if (x !== null && va && (x < 18) !== /^(eltern|vormund|anders)$/.test(va)) dazu('vertretung', 'sbVertretung', 'widerspruch'); // unter 18: Eltern oder Vormund; Erwachsene nie. Pflegeeltern und selbst ab 15: nicht geklärt → 'anders'
     });
     return aus;
   }
@@ -120,14 +122,15 @@ var AusweisAntrag = (function () {
   }
 
   // ---------- Was SoLo nicht einträgt (Kürzel für die Oberfläche); ergebnis = Rückgabe von fuellen() ----------
-  var IMMER = { BY: ['gdbErwartung', 'gehhilfen', 'schmerztagebuch', 'hoertest', 'blindengeld', 'behandlungGeplant', 'grenzarbeit', 'passfoto', 'erwerbFreiwillig', 'einschraenkungAuskunft'], BE: ['kontaktmoeglichkeit', 'arbeitgeber', 'sonderfahrdienst', 'gutachtenAndere', 'kenntnisnahme'],
-    BB: ['aktenzeichen', 'titel', 'email', 'informationsmaterial', 'beigefuegt', 'einschraenkungAuskunft'], HE: ['email', 'bemerkungen', 'amtWaehlen', 'tagebuecher', 'sehhilfe', 'blindengeld', 'beigefuegt', 'datenweitergabe'], NI: ['weitereStoerungen', 'blindengeld', 'tagebuecher', 'unterlagenHausarzt', 'beigefuegt', 'datenweitergabe', 'einschraenkungAuskunft'], DB: [] };
+  var IMMER = { BY: ['gdbErwartung', 'gehhilfen', 'schmerztagebuch', 'hoertest', 'blindengeld', 'behandlungGeplant', 'grenzarbeit', 'passfoto', 'erwerbFreiwillig', 'einschraenkungAuskunft'], BE: ['schweigepflichtVerfahren', 'kontaktmoeglichkeit', 'arbeitgeber', 'sonderfahrdienst', 'gutachtenAndere', 'kenntnisnahme'],
+    BB: ['aktenzeichen', 'titel', 'email', 'informationsmaterial', 'beigefuegt', 'einschraenkungAuskunft'], HE: ['einschraenkungErklaerung', 'email', 'bemerkungen', 'amtWaehlen', 'tagebuecher', 'sehhilfe', 'blindengeld', 'beigefuegt', 'datenweitergabe'], NI: ['weitereStoerungen', 'blindengeld', 'tagebuecher', 'unterlagenHausarzt', 'beigefuegt', 'datenweitergabe', 'einschraenkungAuskunft'], DB: [] };
   function v0(a, i) { var v = vertretung(a, i); return !!v && !v.ok; }
   function vonHand(a, privat, tag, land, i, ergebnis) {
     a = aktuell(a, tag); var L = form(land), F = LAND[L], p = a.personen[i], g = p.sb || {}, aus = ['unterschrift', 'schweigepflicht', 'steuerId', 'rueckwirkend', 'ausschluss', 'andereStellen'].concat(IMMER[L]), l = eintraege(a, privat, tag, land, i), K = A(), dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
     var pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || {}; if (!/^[wmdk]$/.test(((pr.personen || {})[p.id] || {}).geschlecht || '') ) dazu('geschlecht'); if (!haus(a)) dazu('anschrift'); if (v0(a, i)) dazu('vertretungPerson'); if (!txt(p.geburtsname)) dazu('geburtsname'); if (!txt(p.tel)) dazu('telefon');
-    if (txt(p.staat) && !/^deutsch/i.test(txt(p.staat))) dazu('aufenthaltstitel'); if (g.art === 'aenderung' || g.frueher === 'ja') { if (!txt(g.behoerde) && L !== 'BY') dazu('offen:behoerde'); if (!txt(g.az)) dazu('offen:az'); } if (L === 'HE' && (g.art === 'aenderung' || g.frueher === 'ja')) dazu('bisherigerGdb');
-    var v = vertretung(a, i); if (L === 'NI' && (g.art === 'aenderung' || g.frueher === 'ja')) dazu('anschriftFruehereBehoerde');
+    if (txt(p.staat) && !/^deutsch/i.test(txt(p.staat))) dazu('aufenthaltstitel'); if (/^(aenderung|merkzeichen)$/.test(g.art) || g.frueher === 'ja') { if (!txt(g.behoerde) && L !== 'BY') dazu('offen:behoerde'); if (!txt(g.az)) dazu('offen:az'); } if (L === 'HE' && (/^(aenderung|merkzeichen)$/.test(g.art) || g.frueher === 'ja')) dazu('bisherigerGdb');
+    if ((g.vertretung || {}).art === 'anders') dazu('vertretungKlaeren'); if (g.art === 'merkzeichen') dazu('merkzeichenNur');
+    var v = vertretung(a, i); if (L === 'NI' && (/^(aenderung|merkzeichen)$/.test(g.art) || g.frueher === 'ja')) dazu('anschriftFruehereBehoerde');
     if (v) { dazu('nachweisVertretung'); if (L === 'BY' && v.art === 'betreuung') dazu('betreuerBis'); if (L === 'BB' || L === 'HE') dazu('emailVertretung'); if (L === 'BB') dazu('titelVertretung'); if (L === 'NI' && v.art === 'bevollmaechtigt') dazu('schweigepflichtPersoenlich'); // Punkt 9: nicht von Bevollmächtigten zu unterschreiben
       if (L !== 'BE' && L !== 'NI') dazu('geschlechtVertretung'); if (v.sorge === 'gemeinsam') { dazu('unterschriftEltern'); if (L !== 'BE' && L !== 'DB') dazu('zweiterElternteil'); else if (!vertreterOk(g.vertretung2 || {})) dazu('offen:vertretung2'); } if (v.art === 'eltern') dazu('sorgeErklaerung'); }
     var s = stoer(g), ae = gut(g.aerzte, g), kl = gut(g.kliniken, g), reha = kl.filter(function (y) { return y.reha === true; }), kh = kl.length - reha.length; if (F.s && s.length > F.s) dazu('mehrStoerungen');
@@ -148,7 +151,7 @@ var AusweisAntrag = (function () {
     alleF.forEach(function (f) {
       var p = a.personen[f.person], g = p.sb, zu = alleF.length > 1 ? ' (' + txt(txt(p.vor) + ' ' + txt(p.nach)) + ')' : '', q = (pr.personen || {})[p.id] || {}, v = vertretung(a, f.person), m = wahl(g.merk, MERK);
       gruppe = 'Antragstellende Person' + zu; t('Nachname', p.nach); t('Vorname', p.vor); t('Geburtsname', p.geburtsname); t('Geburtsdatum', K.datumLage(p.geb, 'vor', tag)); t('Geschlecht', { w: 'weiblich', m: 'männlich', d: 'divers', k: 'keine Angabe' }[q.geschlecht]); t('Staatsangehörigkeit', p.staat); if (an) t('Anschrift', an.str + ' ' + an.nr + ', ' + an.plz + ' ' + an.ort); t('Telefon', p.tel); t('Erwerbstätig', erwerb(p));
-      gruppe = 'Antrag' + zu; t('Art', { erst: 'erste Feststellung', aenderung: 'Änderung (verschlimmert oder neu hinzugekommen)' }[g.art]); t('Früherer Antrag', jn(g.frueher)); t('Frühere Behörde', g.behoerde); t('Aktenzeichen', g.az); t('Schwerbehindertenausweis gewünscht', jn(g.ausweis)); if (m.length) t('Beantragte Merkzeichen', m.join(', '));
+      gruppe = 'Antrag' + zu; t('Art', { erst: 'erste Feststellung', aenderung: 'Änderung (verschlimmert oder neu hinzugekommen)', merkzeichen: 'nur Merkzeichen' }[g.art]); t('Früherer Antrag', jn(g.frueher)); t('Frühere Behörde', g.behoerde); t('Aktenzeichen', g.az); t('Schwerbehindertenausweis gewünscht', jn(g.ausweis)); if (m.length) t('Beantragte Merkzeichen', m.join(', '));
       if (v && v.ok) { gruppe = 'Vertretung' + zu; t('Art', { eltern: 'Eltern', vormund: 'Vormundschaft', bevollmaechtigt: 'Vollmacht', betreuung: 'rechtliche Betreuung' }[v.art]); t('Sorgerecht', { gemeinsam: 'gemeinsam', allein: 'allein' }[v.sorge]); t('Name und Anschrift', vertreterText(v.p)); t('Telefon', v.p.tel); if (v.sorge === 'gemeinsam' && vertreterOk(g.vertretung2 || {})) t('Zweiter Elternteil', vertreterText(g.vertretung2)); }
       gruppe = 'Gesundheitsstörungen' + zu; stoer(g).forEach(function (y, n) { t('Nr. ' + (n + 1), txt(y.text) + (URSACHE[y.ursache] ? ' – Ursache: ' + URSACHE[y.ursache] : '') + (y.neu === 'neu' || y.neu === 'verschlimmert' ? ' – ' + y.neu : '')); }); t('Blutzucker-Tagebuch', jn(g.diabetes));
       gruppe = 'Ärztliche Behandlung' + zu; var h = g.hausarzt || {}; t('Hausarztpraxis', h.keiner === true ? 'keine' : voll(h));

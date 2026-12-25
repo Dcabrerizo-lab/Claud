@@ -4859,7 +4859,7 @@
   {
    "id": "af-fragen-bafoeg",
    "bereich": "Bedienung",
-   "pruefung": "Fragen zu BAföG, Berufsausbildungsbeihilfe und Ausbildungsgeld: jede offene Angabe hat eine verständliche Frage bei der richtigen Person (Stammdaten, Eltern in der Akte oder außerhalb), der Ablauf wird aus jedem Haushalt heraus fertig (720 Zufallshaushalte, auch mit alten und widersprüchlichen Angaben), Einkommen der Eltern mit Jahreszahl und je Jahr gespeichert, Vermögen am Tag des Antrags, unmöglicher Elternteil mit Ausweg „außerhalb der Akte“, anderer Mensch übernimmt keine Antworten des vorigen, „Stimmt das noch?“ zeigt alle geltenden Angaben mit Beträgen",
+   "pruefung": "Fragen zu BAföG, Berufsausbildungsbeihilfe und Ausbildungsgeld: jede offene Angabe hat eine verständliche Frage bei der richtigen Person (Stammdaten, Eltern in der Akte oder außerhalb), der Ablauf wird aus jedem Haushalt heraus fertig (720 Zufallshaushalte, auch mit alten und widersprüchlichen Angaben), Einkommen der Eltern mit Jahreszahl und je Jahr gespeichert, Vermögen am Tag des Antrags, unmöglicher Elternteil mit Ausweg „außerhalb der Akte“, anderer Mensch übernimmt keine Antworten des vorigen, „Stimmt das noch?“ zeigt alle geltenden Angaben mit Beträgen; nach Partnerwechsel, Namensänderung oder Umzug neu gefragt; Anschriften im Ausland ohne Hausnummer oder Postleitzahl",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6814,7 +6814,7 @@
   {
    "id": "af-fragen-pflegegrad",
    "bereich": "Bedienung",
-   "pruefung": "Fragen zum Pflegegrad-Antrag: jede offene Angabe hat eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (600 Zufallshaushalte), Antworten bei der richtigen Person, Kinder nur mit Eltern oder Vormund, bei anderer Vertretung bleibt kein alter Name, „Stimmt das noch?“ zeigt alles Geltende",
+   "pruefung": "Fragen zum Pflegegrad-Antrag: jede offene Angabe hat eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (600 Zufallshaushalte), Antworten bei der richtigen Person, Kinder nur mit Eltern oder Vormund, bei anderer Vertretung bleibt kein alter Name, „Stimmt das noch?“ zeigt alles Geltende; Anschrift der Pflegekasse gilt nur für diese Kasse",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6852,7 +6852,7 @@
   {
    "id": "af-fragen-ausweis",
    "bereich": "Bedienung",
-   "pruefung": "Fragen zum Schwerbehindertenausweis: jede offene Angabe hat in allen Ländern eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (6 × 400 Zufallshaushalte), Praxis und Krankenhaus bleiben beim richtigen Leiden, auch wenn sich die Liste ändert, bei anderer Vertretung bleibt kein alter Name, Einwilligung und Schweigepflicht nie als Frage, jedes Feld „von Hand“ mit Namen in Alltagssprache",
+   "pruefung": "Fragen zum Schwerbehindertenausweis: jede offene Angabe hat in allen Ländern eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (6 × 400 Zufallshaushalte), Praxis und Krankenhaus bleiben beim richtigen Leiden, auch wenn sich die Liste ändert, bei anderer Vertretung bleibt kein alter Name, Einwilligung und Schweigepflicht nie als Frage, jedes Feld „von Hand“ mit Namen in Alltagssprache; alles aus dem Antrag steht in „Stimmt das noch?“, Schweigepflicht je Land wie im Vordruck erklärt",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
