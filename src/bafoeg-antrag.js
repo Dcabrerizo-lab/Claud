@@ -26,9 +26,10 @@
 //   BAB/Ausbildungsgeld: massnahme, beruf, betrieb, beginn, ende, studium, berufsabschluss, jugendhilfe, asyl, duldung, seit15, wegGrund, einEhe, einKinder: 'nein' | Betrag, bahncard, bahncardPreis, bahncardBis, unfall, wohntBei, wohntSeit, ueber2h, wohnheim, wertmarke, fahrten: 'nein' | [{ zweck, womit, von, nach, kosten, km, tage }]
 var BafoegAntrag = (function () {
   'use strict';
-  /* global Akte, WohngeldAntrag */
+  /* global Akte, Gleich, WohngeldAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; };
+  var GL = function () { return typeof Gleich !== 'undefined' ? Gleich : node ? require('./gleich.js') : null; };
   var txt = function (v) { return typeof v === 'object' ? '' : String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var WILL = ['bafoeg', 'bab', 'abg', 'nein'], KV = ['familie', 'student', 'privat', 'freiwillig', 'anders'], KONK = ['anwaerter', 'sgb', 'begabten'], BERUF = ['arbeiter', 'angestellt', 'beamt', 'selbst', 'nicht'], ALS = ['rv', 'nrv', 'nichtAn', 'ruhe'];
   var EIN = { arbeit: 'Bruttoeinnahmen aus Arbeitsverhältnissen, Ferien- und Minijobs', verguetung: 'Ausbildungs- und Praktikumsvergütung brutto', selbst: 'Selbständige Arbeit, Gewerbe, Vermietung, Landwirtschaft', kapital: 'Kapitalvermögen', waise: 'Waisenrente, Waisengeld, sonstige Renten',
@@ -51,7 +52,14 @@ var BafoegAntrag = (function () {
   // ---------- Schreibweise ----------
   // Länder: Unterscheidungszeichen, wie sie der Vordruck verlangt („z. B. NL für Niederlande“). Andere Länder: Name ausschreiben
   var LAENDER = [['A', 'Österreich'], ['B', 'Belgien'], ['BG', 'Bulgarien'], ['CH', 'Schweiz'], ['CZ', 'Tschechien'], ['DK', 'Dänemark'], ['E', 'Spanien'], ['F', 'Frankreich'], ['GR', 'Griechenland'], ['H', 'Ungarn'], ['HR', 'Kroatien'], ['I', 'Italien'], ['IRL', 'Irland'], ['L', 'Luxemburg'], ['N', 'Norwegen'], ['NL', 'Niederlande'], ['P', 'Portugal'], ['PL', 'Polen'], ['RO', 'Rumänien'], ['S', 'Schweden'], ['TR', 'Türkei'], ['UA', 'Ukraine']];
-  function landCode(v) { var t = txt(v), n = t.toLowerCase(), l = LAENDER.filter(function (x) { return x[1].toLowerCase() === n; })[0]; return !t || /^(d|de|deutschland)$/.test(n) ? '' : l ? l[0] : /^[a-z]{1,3}$/.test(n) ? t.toUpperCase() : t; }
+  // Kürzel der ISO-Norm und des alltäglichen Gebrauchs (auch aus älteren Akten) → Unterscheidungszeichen für den Vordruck. Wo sich beide unterscheiden, zählt ISO („ES“ = Spanien)
+  var LANDNAME = { A: 'at aut republikösterreich', B: 'be bel', BG: 'bgr', CH: 'che', CZ: 'cze tschechischerepublik', DK: 'dnk', E: 'es esp', F: 'fr fra', GR: 'grc el', H: 'hu hun', HR: 'hrv', I: 'it ita', IRL: 'ie', L: 'lu lux', N: 'no nor', NL: 'nld holland', P: 'pt prt', PL: 'pol', RO: 'rou rom', S: 'se swe', TR: 'tur türkiye', UA: 'ukr' }, LANDVON = null;
+  // '' = Deutschland. Kennzeichen für bekannte Länder, sonst das Kürzel oder der Name, wie er da steht
+  function landCode(v) {
+    var t = txt(v), n = GL().text(t); if (!n || /^(d|de|deu|ger|brd|deutschland|bundesrepublikdeutschland)$/.test(n)) return '';
+    if (!LANDVON) { LANDVON = {}; LAENDER.forEach(function (x) { [x[0], x[1]].concat((LANDNAME[x[0]] || '').split(' ')).forEach(function (y) { LANDVON[GL().text(y)] = x[0]; }); }); }
+    return Object.prototype.hasOwnProperty.call(LANDVON, n) ? LANDVON[n] : /^[a-z]{1,3}$/.test(n) ? t.toUpperCase() : t;
+  }
   // ohne: ['nr', 'plz'] = gibt es dort nicht (nur im Ausland)
   function ohneFeld(o, id) { return /^(nr|plz)$/.test(id) && !!landCode((o || {}).land) && Array.isArray(o.ohne) && o.ohne.indexOf(id) >= 0; }
   function monat(v) { var m = /^(\d{1,2})[./](\d{4})$/.exec(txt(v)); return m && +m[1] >= 1 && +m[1] <= 12 && +m[2] >= 1900 ? { iso: m[2] + '-' + ('0' + m[1]).slice(-2), lang: ('0' + m[1]).slice(-2) + m[2], kurz: ('0' + m[1]).slice(-2) + '/' + m[2].slice(2), zeig: ('0' + m[1]).slice(-2) + '/' + m[2] } : null; }
@@ -107,7 +115,7 @@ var BafoegAntrag = (function () {
   var WECHSELE = ['anschriftLage', 'ausfuellen', 'familienstand', 'beruf', 'nichtSeit', 'inAusbildung', 'ausbildungArt', 'behFreibetrag', 'pflege', 'kinderDa', 'kinder', 'unterhaltDa', 'unterhalt'];
   // Hängt an der Wohnung während der Ausbildung: nach einem Umzug neu fragen, auch wenn die Anschrift an anderer Stelle geändert wurde
   var WOHN = ['wohntBei', 'wohntSeit', 'wohnheim', 'ueber2h', 'eigentumEltern', 'fahrten'];
-  function wohnKey(c) { var o = c.b.ausbAnschrift === 'gleich' ? wohnsitz(c) : c.b.ausbAnschrift === 'anders' ? c.b.aus || {} : null; return c.b.ausbAnschrift === 'offen' ? 'offen' : o && adresseGanz(o) ? anschriftText(o).toLowerCase() : ''; }
+  function wohnKey(c) { var o = c.b.ausbAnschrift === 'gleich' ? wohnsitz(c) : c.b.ausbAnschrift === 'anders' ? c.b.aus || {} : null; return c.b.ausbAnschrift === 'offen' ? 'offen' : o && adresseGanz(o) ? GL().schluessel({ str: o.str, nr: ohneFeld(o, 'nr') ? '' : o.nr, plz: ohneFeld(o, 'plz') ? '' : o.plz, ort: o.ort, land: landCode(o.land) }) : ''; }
   function umzug(c) { var k = wohnKey(c), f = c.b.wohnFuer || {}; return k ? WOHN.filter(function (x) { return !!f[x] && f[x] !== k && (c.b[x] !== undefined || weiss(c.b, x)); }) : []; }
   // Nach jeder Antwort auf ein Feld aus WOHN (feld) und vor jedem Lesen (ohne feld: nur, was noch keine Anschrift hat)
   function merkeWohnort(a, i, tag, feld) { var b = ((a.personen || [])[i] || {}).baf, k; if (!b) return; k = wohnKey(lage(a, i, tag, null, true)); WOHN.forEach(function (x) { if (b[x] === undefined && !weiss(b, x)) return; b.wohnFuer = b.wohnFuer || {}; if (x === feld) b.wohnFuer[x] = k; else if (!b.wohnFuer[x] && k) b.wohnFuer[x] = k; }); }

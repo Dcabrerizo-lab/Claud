@@ -6678,6 +6678,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-gleich",
+   "bereich": "Bedienung",
+   "pruefung": "Gemeinsamer Vergleich von Anschriften und Namen: Schreibkorrektur ist kein Umzug und kein Wechsel, echte Änderung schon; Zahlen verschmelzen nie (1-2 ist nicht 12)",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-gleich.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-pflegegrad",
    "bereich": "Bedienung",
    "pruefung": "Fragen zum Pflegegrad-Antrag: jede offene Angabe hat eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (600 Zufallshaushalte), Antworten bei der richtigen Person, Kinder nur mit Eltern oder Vormund, bei anderer Vertretung bleibt kein alter Name, „Stimmt das noch?“ zeigt alles Geltende; Anschrift der Pflegekasse gilt nur für diese Kasse",
