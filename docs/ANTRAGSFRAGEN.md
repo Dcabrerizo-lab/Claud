@@ -9,6 +9,7 @@
 | `src/antragsfragen.css` | zusätzliche Stile, `scripts/build.js` setzt sie an der Marke `AFSTIL` in `src/template.html` ein |
 | `src/antrag-konto.js` | Seite „Konto und Nummern“ (IBAN, Steuer-ID, Geschlecht), gespeichert nur in `lotse.akte-privat` |
 | `src/antragsweg-app.js` | Einbau: ein Eintrag je Leistung (`mitFragen`), amtliche Dateien je Wohnort (`DATEIEN`), Vordrucke wählen und prüfen, Speicher je Vorgang |
+| `src/akte-check.js` | Haushaltsakte → Check: Unterschiede finden, Leeres füllen, bei Widerspruch fragen; Schnittstelle im Kopf der Datei, Anzeige im Arbeitsplatz am PC |
 | `src/vendor/pdfjs/` | repariertes pdf.js für den Browser, erzeugt mit `node tools/pdfjs-web.js`; in der App liegt dieselbe Fassung im Paket |
 
 Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, `personen-stand.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.

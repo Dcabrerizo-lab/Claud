@@ -7195,6 +7195,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-akte-check",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Haushaltsakte → Check: Haushalt nur einmal erfassen; hin und zurück über Fallbibliothek und 1.500 Zufallshaushalte ohne Unterschied und mit gleicher Rechnung; Leeres füllen, bei Widerspruch nur nach Bestätigung; brutto/netto, warm/kalt, einmalig/jährlich, Kind außerhalb des Haushalts, Mitbewohner, alte Wohnung und nur Vorbelegtes nie als sicher",
+   "herkunft": "Auftrag David 25.12.2026 (Haushalt nur einmal erfassen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-akte-check.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antrag-wahl",
    "bereich": "Bedienung",
    "pruefung": "Startkachel „Antrag ausfüllen“: direkt zur Auswahl der Anträge; passende aus dem Check zuerst („Passt wahrscheinlich“ vor „Möglich“), übrige zugeklappt, je Antrag eine Zeile; Zurück aus dem Antrag führt zur Auswahl, von dort zur Startseite; Vorgangswechsel schließt die Auswahl, nichts vom vorigen Vorgang",
