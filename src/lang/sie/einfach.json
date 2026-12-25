@@ -185,7 +185,7 @@
   "kw.imp.pinT": "Das ist mit einer PIN geschützt. Die PIN hat Ihnen Ihre Beratung gesagt.",
   "kw.imp.t": "Haben Sie von Ihrer Beratung eine Datei aus der App SoLo oder einen QR-Code bekommen? Hier können Sie das öffnen. Es wird ein neuer Eintrag gemacht. Ihre anderen Angaben bleiben gleich.",
   "kw.intro": "Ihr Klient öffnet das in seiner SoLo-App unter „Mein Ordner“. Dort wird es als neuer Vorgang gespeichert.",
-  "kw.modus.vorgang.t": "Ihr Klient bekommt alles aus diesem Vorgang: Angaben, Haushalt, Fristen, Laufzettel und Formulare. Er kann damit in seiner SoLo-App weiter machen.",
+  "kw.modus.vorgang.t": "Ihr Klient bekommt, was Sie unten ankreuzen. Nie dabei: Konto und Nummern. Er kann damit in seiner SoLo-App weiter machen.",
   "kw.pin.hinweis": "Sagen Sie die PIN Ihrem Klienten. Schicken Sie die PIN nicht mit dem Code oder mit der Datei.",
   "kw.qr.hilfe": "Ihr Klient macht SoLo auf. Dann: „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“.",
   "kw.qr.zuViel": "Das ist zu viel für einen QR-Code. Teilen Sie es als SoLo-Datei. Oder machen Sie weniger Haken.",

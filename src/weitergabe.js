@@ -472,6 +472,7 @@ var Weitergabe = (function () {
       if (id === 'pruefung') { v = pruefungAuszug(v); if (!v) return; }
       var probe = {}; probe[k] = id === 'state' ? ohneP(v) : v;
       var x = { id: id, ok: !!pruefen({ s: 1, typ: 'vorgang', daten: probe }) };
+      if (!x.ok && id === 'akte' && !AZ.formOk(jsonOder(v))) x.defekt = true; // nicht zu groß, sondern beschädigt: eigener Satz (src/klient.js)
       if (id === 'fristliste' || id === 'schreiben') x.n = j.e.length;
       if (id === 'akte') x.themen = AZ.themen(j);
       out.push(x);
@@ -833,11 +834,13 @@ var Weitergabe = (function () {
     // Herkunft im neuen Vorgang merken (nur Hinweis, wird nie weitergegeben): von Ratsuchenden, Sprache, Stellen mit fremder Schrift der übernommenen Teile
     var fremd = o.typ === 'vorgang' ? fremdStellen({ typ: 'vorgang', name: name, daten: d }) : [];
     if (o.typ === 'vorgang' && (o.von === 'rs' || fremd.length || (o.l && o.l !== 'de'))) d['lotse.herkunft'] = JSON.stringify({ v: 1, von: o.von || null, l: o.l || null, datum: o.datum || null, fremd: fremd });
+    var eigene = o.von !== 'rs' && !!ui.akteDa && ui.akteDa(); // vor dem Speichern: gibt es schon eigene „Angaben für Anträge“?
     var id = ui.importieren(name, d, { quelle: quelleArt, l: o.l || null }); // quelle/l nur für die anonyme Statistik (src/statistik.js)
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
     var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: (ui.nameVon && ui.nameVon(id)) || name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
     gekapptHinweis(b, gekappt, 'kwImpOkGekappt'); wegHinweis(b, d['lotse.akte'], 'kwImpOkWeg');
+    if (d['lotse.akte'] && eigene) { var ma = el('p', 'small', tt('kw.imp.altDa')); ma.id = 'kwImpOkAlt'; b.appendChild(ma); } // Rückweg: Der eigene Vorgang bleibt, mit Konto und Nummern
     if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
     b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); }));
     code = null; inhalt = null; meldung('');

@@ -245,8 +245,9 @@ var Klient = (function () {
       var hq = el('p', 'small kw-teil-pq', t('kw.teil.pruefungT')); hq.id = idVor + 'PQ';
       cbQ.parentNode.insertAdjacentElement('afterend', hq); cbQ.setAttribute('aria-describedby', hq.id);
     }
-    // „Angaben für Anträge“ (Akte): nie vorgewählt; darunter, was drin ist. Aufenthalt nur mit zweitem Haken und nur zusammen mit dem ersten. Steht der
-    // Aufenthalt auch im Check oder in „Meine Anträge“, sagt das ein eigener Satz: Der zweite Haken schützt diese Teile nicht. Test [wg-akte]
+    // „Angaben für Anträge“ (Akte): nie vorgewählt; darunter, was drin ist. Aufenthalt nur mit zweitem Haken und nur zusammen mit dem ersten. Einträge zu
+    // Asylbewerberleistungen in „Meine Anträge“ und im Laufzettel hängen am selben Haken (Weitergabe ohneAsyl). Den Check schützt er nicht: Steht der
+    // Aufenthalt dort, sagt das ein eigener Satz. Test [wg-akte]
     var cbA = f.querySelector('[data-teil="akte"]'), cbW = f.querySelector('[data-teil="aufenthalt"]');
     if (cbA) {
       var ax = teile.filter(function (x) { return x.id === 'akte'; })[0], ha = el('p', 'small kw-teil-akte', t('kw.teil.akteT') + ' ' + t('kw.teil.akteThemen', { themen: ax.themen.map(function (y) { return t('kw.th.' + y.id, { n: String(y.n || '') }); }).join(', ') })); ha.id = idVor + 'AK';
@@ -274,7 +275,9 @@ var Klient = (function () {
     }
     if (cbP && cbS) { if (!cbP.checked) { cbS.checked = false; wahlObj.schreiben = false; } hp.hidden = cbP.checked; }
     box.appendChild(f);
-    var gross = teile.filter(function (x) { return !x.ok; });
+    var kaputt = teile.filter(function (x) { return x.defekt; }); // beschädigt, nicht zu groß
+    if (kaputt.length) { var gk = el('p', 'small kw-teil-gross', t('kw.teil.defekt', { teile: kaputt.map(teilText).join(', ') })); gk.id = idVor + 'Defekt'; box.appendChild(gk); }
+    var gross = teile.filter(function (x) { return !x.ok && !x.defekt; });
     if (gross.length) { var g = el('p', 'small kw-teil-gross', t('kw.teil.zuGross', { teile: gross.map(teilText).join(', ') })); g.id = idVor + 'Gross'; box.appendChild(g); }
     return f;
   }
@@ -612,12 +615,15 @@ var Klient = (function () {
       function (e) { return gen === rs.gen ? rsFehler(e) : false; });
   }
   // Von außen (src/app.js): Vorgang gewechselt, Beratungsmodus umgeschaltet, Sprache gewechselt, Angaben gelöscht
-  function rsNeu() { rs.gen++; if (ctx) rsZeichnen(); }
+  function rsNeu() { rs.gen++; rsHakenZurueck(); if (ctx) rsZeichnen(); }
+  // Haken, die nie vorgewählt sind (Angaben für Anträge, Aufenthalt, „Brief prüfen“), gelten nur, solange der Kasten offen und der Vorgang derselbe ist:
+  // sonst gingen später andere Angaben mit, ohne dass jemand sie noch einmal angehakt hat (Prüferfund D2, 25.12.2026, Test [wg-akte])
+  function rsHakenZurueck() { ['akte', 'aufenthalt', 'pruefung'].forEach(function (id) { delete rs.wahl[id]; }); }
   function rsInit() {
     var det = $('kwAus'); if (!det) return;
     // Zuklappen: Code vergessen und einen noch laufenden QR-Code/Datei-Auftrag verwerfen (sonst erschiene der alte QR mit altem Code im neu
     // geöffneten Kasten; Prüferfund #376)
-    det.addEventListener('toggle', function () { if (!det.open) { rs.pin = ''; rs.gen++; rsQrWeg(); } rsZeichnen(); });
+    det.addEventListener('toggle', function () { if (!det.open) { rs.pin = ''; rs.gen++; rsQrWeg(); rsHakenZurueck(); } rsZeichnen(); });
     rsZeichnen();
   }
 
