@@ -4780,6 +4780,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-uvg-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Unterhaltsvorschuss, je Kind ein Antrag (gemeinsamer Vordruck in 3 technischen Fassungen: Niedersachsen, Baden-Württemberg, Rosenheim; sonst Datenblatt): richtiges Kind mit richtigem anderen Elternteil; jede Pflichtfrage offen → gemeldet und kein Eintrag, jede „sofern bekannt“-Frage offen → Von-Hand-Liste; Zahlung nie ohne Datum oder Betrag; Titel, Vaterschaft und Bemühungen nur nach Antwort; beantragte Leistung nie als laufend; fremdes Konto nur mit Name; jeder Text nennt eine Schrift, die in der Datei liegt; nie Unterschrift",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-uvg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ausfuellhilfe",
    "bereich": "Bedienung",
    "pruefung": "Ausfüllhilfe für die 5 häufigsten Anträge (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Pflegegrad, Grundsicherung im Alter) in SoLo Start: Inhalte mit Quelle und Stand je Frage, Werte nur aus dem Check (nichts erfunden), Kette Check → Antragsmappe → Ausfüllhilfe → zurück zur Mappe ohne Datenverlust, geänderte Werte erscheinen neu, ohne Lizenz sichtbar und ohne Berater-Inhalte [ansicht-rs]; Laden erst bei Bedarf (CSP über Prüfsumme); „PDF direkt ausfüllen“ nicht enthalten",
