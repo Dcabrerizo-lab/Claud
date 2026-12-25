@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-25",
- "testdateien": 439,
+ "testdateien": 446,
  "ausgeliefert": [
   "start"
  ],
@@ -5718,7 +5718,7 @@
     "test/e2e-beh.js",
     "test/e2e-pflege.js",
     "test/fallbibliothek/pruefe.js",
-    "test/test-beh.js"
+    "test/test-ausfuell-nachweis.js"
    ]
   },
   {
@@ -6049,9 +6049,9 @@
    "tests": [
     "test/dom-test.js",
     "test/e2e-beh.js",
+    "test/haushalt-jobcenter.js",
     "test/test-akte-anlagen.js",
-    "test/test-bafoeg-antrag.js",
-    "test/test-elterngeld-antrag.js"
+    "test/test-bafoeg-antrag.js"
    ]
   },
   {
@@ -9972,8 +9972,8 @@
     "test/dom-test.js",
     "test/e2e-variante-kinder.js",
     "test/test-antraege-einbau-browser.js",
-    "test/test-anzeige.js",
-    "test/test-aufenthalt.js"
+    "test/test-antrag-sprache-browser.js",
+    "test/test-anzeige.js"
    ]
   },
   {
@@ -10032,7 +10032,7 @@
     "test/referenz.js",
     "test/test-akte-auszug.js",
     "test/test-antraege-einbau-browser.js",
-    "test/test-antragsfragen.js"
+    "test/test-antrag-sprache-browser.js"
    ]
   },
   {
@@ -10145,9 +10145,9 @@
    "tests": [
     "test/referenz.js",
     "test/test-antraege-einbau-browser.js",
+    "test/test-antrag-sprache-browser.js",
     "test/test-aufenthalt.js",
-    "test/test-ausweis-antrag.js",
-    "test/test-beh.js"
+    "test/test-ausweis-antrag.js"
    ]
   },
   {
@@ -10242,8 +10242,8 @@
     "test/dom-test.js",
     "test/test-antraege-einbau-browser.js",
     "test/test-antraege.js",
-    "test/test-antrag-vorab-browser.js",
-    "test/test-aufenthalt.js"
+    "test/test-antrag-sprache-browser.js",
+    "test/test-antrag-vorab-browser.js"
    ]
   },
   {
@@ -10302,7 +10302,7 @@
     "test/e2e-einfach.js",
     "test/referenz.js",
     "test/test-antraege-einbau-browser.js",
-    "test/test-antrag-vorab-browser.js"
+    "test/test-antrag-sprache-browser.js"
    ]
   },
   {
@@ -10321,8 +10321,8 @@
     "test/referenz.js",
     "test/test-alter-paar.js",
     "test/test-antraege-einbau-browser.js",
-    "test/test-aufenthalt.js",
-    "test/test-faelle.js"
+    "test/test-antrag-sprache-browser.js",
+    "test/test-aufenthalt.js"
    ]
   },
   {
@@ -10380,8 +10380,8 @@
     "test/test-amtlich.js",
     "test/test-antraege-einbau-browser.js",
     "test/test-antraege.js",
-    "test/test-behoerden-pvog.js",
-    "test/test-faelle.js"
+    "test/test-antrag-sprache-browser.js",
+    "test/test-behoerden-pvog.js"
    ]
   },
   {
