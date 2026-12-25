@@ -97,7 +97,18 @@ var Faelle = (function () {
     if (z.zu) return z.v.name || t('bw.gespName');
     return z.v.name || t('bw.ohneName');
   }
-  function sichtName(z) { return ctx.nurKuerzel() && !(z.zu && !z.v.name) ? kuerzel(nameVon(z)) : nameVon(z); }
+  function grundName(z) { return ctx.nurKuerzel() && !(z.zu && !z.v.name) ? kuerzel(nameVon(z)) : nameVon(z); }
+  // Zwei Fälle sehen gleich aus (Mira Bauer und Max Berg sind beide „MB“): Tag des Anlegens dazu, am selben Tag auch die Uhrzeit, zur Not eine Nummer
+  // (Prüfer-Fund M3, 25.12.2026). Der Tag bleibt gleich, auch wenn andere Fälle gelöscht werden.
+  function unterscheidung(z, alle) {
+    var g = alle.filter(function (x) { return x.v.id !== z.v.id && grundName(x) === grundName(z); }), e = z.v.erstellt; if (!g.length) return ''; var d = new Date(e || 0), tag = tagStr(d), uhr = function (y) { return zwei(y.getHours()) + ':' + zwei(y.getMinutes()); };
+    var amTag = g.filter(function (x) { return tagStr(new Date(x.v.erstellt || 0)) === tag; }), gleich = amTag.filter(function (x) { return uhr(new Date(x.v.erstellt || 0)) === uhr(d); }), nr = 1 + alle.filter(function (x) { return gleich.indexOf(x) >= 0 && ((x.v.erstellt || 0) < (e || 0) || ((x.v.erstellt || 0) === (e || 0) && x.v.id < z.v.id)); }).length;
+    return ctx.datum(d) + (amTag.length ? ' ' + uhr(d) : '') + (gleich.length ? ' (' + nr + ')' : '');
+  }
+  function eintraege() { return ctx.liste().map(function (v) { return { v: v, zu: v.gesperrt && !v.offen }; }); }
+  function sichtName(z) { var u = unterscheidung(z, eintraege()); return grundName(z) + (u ? ' · ' + u : ''); }
+  // Name des Falls wie in der Liste, auch für den Kopf am PC
+  function anzeige(id) { var z = eintraege().filter(function (x) { return x.v.id === id; })[0]; return z ? sichtName(z) : ''; }
   function geaendertText(ms) {
     var d = new Date(ms), h = new Date(); h.setHours(0, 0, 0, 0);
     if (ms >= h.getTime()) return t('bw.heuteUm', { zeit: zwei(d.getHours()) + ':' + zwei(d.getMinutes()) });
@@ -272,6 +283,6 @@ var Faelle = (function () {
   function init(c) { ctx = c; }
   // Beim Verlassen der App-Sitzung (Sperren, Ansicht für Ratsuchende): Suche und Formular vergessen
   function zuruecksetzen() { suche = ''; formAuf = false; zeigeAlle = false; meldung = ''; nurFr = false; }
-  return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, nurFristen: nurFristen, kuerzel: kuerzel, MAX: MAX, _intern: { widerspruchDa: widerspruchDa, naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr, mitAngaben: mitAngaben } };
+  return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, nurFristen: nurFristen, kuerzel: kuerzel, anzeige: anzeige, MAX: MAX, _intern: { widerspruchDa: widerspruchDa, naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr, mitAngaben: mitAngaben } };
 })();
 if (typeof module !== 'undefined') module.exports = Faelle;
