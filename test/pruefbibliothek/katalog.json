@@ -6697,6 +6697,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-ausweis",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen zum Schwerbehindertenausweis: jede offene Angabe hat in allen Ländern eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (6 × 400 Zufallshaushalte), Praxis und Krankenhaus bleiben beim richtigen Leiden, auch wenn sich die Liste ändert, bei anderer Vertretung bleibt kein alter Name, Einwilligung und Schweigepflicht nie als Frage, jedes Feld „von Hand“ mit Namen in Alltagssprache",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-ausweis.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-elterngeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Antrag auf Elterngeld: jeder Wert im richtigen Feld und in der richtigen Spalte, jede offene Frage gemeldet und nie „nein“, Geschwister nur bei erfüllter Bedingung, unbekannter Elternteil ohne Sackgasse, zu lange Namen nie halb, veränderliche Angaben nur im Monat ihrer Bestätigung, nie Unterschrift, Ort, Datum oder Einwilligung in den Datenabruf",
