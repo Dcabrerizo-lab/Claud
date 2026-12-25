@@ -7,6 +7,8 @@
 - Korrektheit hat dieselbe Priorität wie Bedienbarkeit. Unsichere Fälle „möglich“, nie falsche Zusagen. Jede Zahl, Grenze und Anschrift braucht eine amtliche Quelle mit Datum.
 - Nie einen unsicheren Empfänger einsetzen. Dann nur die Art der Stelle nennen.
 - App-Nutzer sind Laien ohne Bürokratiewissen: erst das, was jetzt zählt, Details zum Aufklappen.
+- **Übersichtlichkeit und leichte Nutzbarkeit haben immer hohen Stellenwert (David 25.12.2026):** eine Sache pro Seite, nur fragen, was fehlt, nichts doppelt eingeben. PC-Fassung für Beratungsstellen einfach und klar.
+- **Besser als die Konkurrenz (David 25.12.2026):** SoLo soll die Konkurrenz (u. a. CIVIS/SO12, MeinLeistungsCheck) schon mit der ersten öffentlichen Version übertreffen. Aus deren Erfahrungen lernen und daraus ableiten, was noch fehlt (Projekt-Dokument `claude/konkurrenz-civis-2026-12-23.md`). Korrektheit geht dabei nie verloren.
 
 - **Eine App (Entscheidung des Nutzers 13.12.2026):** Ausgeliefert wird nur noch **SoLo** (`UMFANG=start`, ohne „Geld und Schulden“ und „Ich ziehe aus“). Die Vollversion (`UMFANG=voll`) und **SoLo Pflege & Rente** (`VARIANTE=pflege`, nie veröffentlicht) werden nicht mehr ausgeliefert; ihr Code bleibt im Repo, ihre bestehenden Tests laufen weiter (gemeinsamer Code), neue Funktionen, Ablauf-Tests und das Qualitätstor nur für SoLo (Start). Keine Store-Pakete für Pflege. Eine mögliche Ansicht „Pflege und Rente“ (Sie-Form, große Schrift, zwei Einstiege) innerhalb von SoLo ist eine Idee für nach dem Qualitätstor, nur mit Entwurf und Davids OK.
 
