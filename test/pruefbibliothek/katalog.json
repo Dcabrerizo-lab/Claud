@@ -4761,6 +4761,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-wbs-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Wohnberechtigungsschein (Berlin BauWohn 502/504, Bayern WBS I und Stabau III a/b, Brandenburg, Baden-Württemberg, Rheinland-Pfalz) und Datenblatt für alle übrigen Länder: jeder Schlüssel genau ein Feld; jede offene Haushalts- und Personenfrage einzeln weggelassen → gemeldet und kein neues Kreuz; Personenkreise nur bei „ja“, Widerspruch zum Haushalt gemeldet; Schwerbehinderung und Einkommen bei der richtigen Person, nie halbe Zeilen; mehr Personen als Zeilen gemeldet; im Original vorgedrucktes Unterschriftsdatum (Brandenburg) und falsch vorbelegte Auswahllisten (Rheinland-Pfalz) geleert; mehrfach benannte Felder bleiben leer; zu langer Text nie abgeschnitten; unbekannte oder benutzte Datei → nichts eintragen; nie Unterschrift, Datum, Einwilligung",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-wbs-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ausfuellhilfe",
    "bereich": "Bedienung",
    "pruefung": "Ausfüllhilfe für die 5 häufigsten Anträge (Grundsicherungsgeld, Wohngeld, Kinderzuschlag, Pflegegrad, Grundsicherung im Alter) in SoLo Start: Inhalte mit Quelle und Stand je Frage, Werte nur aus dem Check (nichts erfunden), Kette Check → Antragsmappe → Ausfüllhilfe → zurück zur Mappe ohne Datenverlust, geänderte Werte erscheinen neu, ohne Lizenz sichtbar und ohne Berater-Inhalte [ansicht-rs]; Laden erst bei Bedarf (CSP über Prüfsumme); „PDF direkt ausfüllen“ nicht enthalten",

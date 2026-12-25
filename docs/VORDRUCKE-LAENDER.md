@@ -19,9 +19,37 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 - Viele Städte haben zusätzlich eigene Dateien; der Fingerabdruck entscheidet, unbekannte Datei → nichts eintragen.
 - Offen: Lastenzuschuss (Eigentum), Weiterleistungsantrag, neue Vordrucke zur Wohngeldreform 2027.
 
-## Wohnberechtigungsschein
-Kein Bundesmuster. Landesvordruck gefunden: BY (WBS I, Stabau III a/b), BE (BauWohn 502 + Einkommenserklärung), BB (landeseinheitlich vorgeschrieben), HB, SL, RP, ST. In BW, NW, NI, HE, SH, SN, MV, TH je Stadt/Kreis verschieden oder noch nicht geklärt.
-Regel: Landesvordruck → ausfüllen. Sonst Datenblatt mit denselben Angaben zum Beilegen/Abschreiben und zuständige Stelle.
+## Wohnberechtigungsschein (Stand 25.12.2026)
+Kein Bundesmuster. Landesvordruck → ausfüllen (`src/wbs-antrag.js`, Felder `src/wbs-felder.js`). Sonst `datenblatt()`: dieselben Angaben geordnet zum Abschreiben oder Beilegen.
+
+| Land | Stand | Was SoLo einträgt | Von Hand |
+|---|---|---|---|
+| BE | gebaut: BauWohn 502 (11.26) und Einkommenserklärung BauWohn 504 (08.26) je Person | fast alles | Einzelheiten bei „ja“, zweite Anschrift |
+| BY | gebaut: WBS I (April 2026), Stabau III a und III b | WBS I fast alles; III a/b nur Personen und „eigene Einnahmen“ | Beträge in III a/b (Datei rechnet Summen nur im PDF-Programm), Miete je m² |
+| BB | gebaut: landeseinheitlich vorgeschriebener Vordruck (ABl. 5/2020) | fast alles, Einkommen bis 4 Zeilen je Person | laufende Nummern bei Personenkreisen, Einzelheiten bei „ja“ |
+| BW | gebaut: Anlage 4 zu § 15 LWoFG (2010, Datei der Gemeinde Karlsbad); viele Städte nutzen eigene Fassungen | Personen, Merkmale, jetzige Sozialwohnung | Einkommen, Vermögen, Raumbedarf (Felder mehrfach gleich benannt) |
+| RP | gebaut: Anlage 3.1 zu § 17 LWoFG (Datei der Verbandsgemeinde Herrstein-Rhaunen, deren Anschrift vorgedruckt ist → `behoerde`, anderswo nicht verwenden) | Personen, Behinderung, Pflege, Ja/Nein-Fragen; 3 weitere Personen | Familienstand, Erwerb, Verhältnis (Auswahllisten), Anlage Einkommen (Datei fehlt) |
+| HB | Datenblatt; Vordruck vorhanden, bau.bremen.de und buergerservice.bremen.de antworten hier mit 403 | | **Datei nachreichen** (Antrag „ausfüllbar“, Anlage 1 Stand Juli 2024) |
+| NW | Datenblatt; Anlage 1 und 2 zum Runderlass vom 12.12.2009 (recht.nrw.de), Verbindung hier abgebrochen; Städte haben eigene Vordrucke | | **Datei nachreichen**, dann prüfen, ob noch gültig |
+| SL, ST, MV, NI, SH, HE, SN, TH, HH | Datenblatt; in der Suche am 25.12.2026 nur Vordrucke einzelner Städte und Kreise oder keiner gefunden (kein Beweis, dass es keinen Landesvordruck gibt) | | |
+
+Fallen in den Dateien:
+- BB: Bei „Ort, Datum“ steht im leeren Original „, 21.01.2020“ → wird geleert. Name und Vorname sind ein Feld.
+- BY Stabau III a/b: Summen mit „0,00“ vorbelegt; beim Ausfüllen durch SoLo rechnet die Datei nicht. Deshalb keine Beträge.
+- BY WBS I: Feld „Datuum Beginn“ (Ehe) nimmt nur Tag/Monat an → von Hand.
+- RP: Auswahllisten sind mit „nicht eheliche Lebensgemeinschaft“ und „Nichterwerbstätigkeit“ vorbelegt und bei allen Personen dasselbe Feld → werden geleert, von Hand.
+- BE: In Teil 3 der Einkommenserklärung steht „Nein“ links von „Ja“. BE BauWohn 502 hat Kästchen mit Tippfehler im Namen (`Kontrollkästche99`, `Kontrollkästche100`).
+- BW: „monatl. Betrag“, „Name“, „Begründung …“ und „Art und Wert des Vermögens …“ kommen mehrfach vor.
+
+Test am Original: `WBS_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-wbs-antrag.js`. Noch nicht in der App: Oberfläche, Texte, Paket.
+
+Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, Fundstelle laut Suche, übrige Dateien neu geladen):
+- BE https://www.berlin.de/sen/stadt/_assets/service/formular-center/bereich-wohnen/bauwohn502.pdf und …/bauwohn-504---einkommenserklaerung.pdf
+- BY https://stmb.bayern.de/assets/stmi/wohnen/wohnberechtigungundrecht/formblatt_wbs_i_ausfüllbar.pdf (genaue Adresse von Stabau III a/b noch nachtragen)
+- BB https://bravors.brandenburg.de/verwaltungsvorschriften/wbs_2020 (Vorschrift: Vordruck ist landeseinheitlich zu verwenden), Datei https://bravors.brandenburg.de/sixcms/media.php/66/Antrag%20WBS.pdf
+- BW https://www.karlsbad.de/resources/ecics_3302.pdf
+- RP https://www.vg-hr.de/bilder-dokumente/dokumente-pdf-s-formulare/formulare-allgemein/9-vordruck-antrag-wohnberechtigungsschein-17-lwofg.pdf
+- Nicht abrufbar: HB https://bau.bremen.de/sixcms/media.php/13/Antrag%20auf%20den%20Wohnberechtigungsschein_ausf%C3%BCllbar.pdf (403), NW https://recht.nrw.de/system/files/BA/13805-10541-smbl_238_20091212_a_anlage1u2.pdf (Verbindungsabbruch)
 
 ## Technik (gebaut 25.12.2026: A1, A2, B, C)
 - `src/wohngeld-antrag.js`: Fragen, `fehlende()`, `eintraege()`, `vonHand()`, `fuellen()` mit pdf.js (verschlüsselte, aber zum Ausfüllen freigegebene Dateien). `src/wohngeld-felder.js` erzeugt `tools/wohngeld-felder.js`.
