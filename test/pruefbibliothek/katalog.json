@@ -4843,7 +4843,7 @@
   {
    "id": "af-fragen-jobcenter",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabellen Weiterbewilligung und weitere Jobcenter-Anlagen: Zufallslauf immer fertig, jede Frage mit Text, „Stimmt das noch?“ zeigt jeden Text und Betrag, der im Antrag steht; ohne Bestätigung bleibt der Abschnitt leer; doppeltes Kindergeld fällt auf; Unbekanntes steht nie im Vordruck",
+   "pruefung": "Fragen-Tabellen Weiterbewilligung und weitere Jobcenter-Anlagen: Zufallslauf immer fertig, jede Frage mit Text, „Stimmt das noch?“ zeigt jeden Text und Betrag, der im Antrag steht; ohne Bestätigung bleibt der Abschnitt leer; doppeltes Kindergeld fällt auf; Unbekanntes steht nie im Vordruck. Neuer Monat: Jede Seite bestätigt nur, was sie zeigt. Kommt oder geht jemand (je Rolle, auch über die Kinder-Liste), gilt keine gemeinsame Antwort ungefragt weiter (Prüferfund 25.12.2026)",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",

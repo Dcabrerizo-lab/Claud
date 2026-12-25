@@ -221,7 +221,7 @@ var AntragswegApp = (function () {
     var l = (ctx.laeuft ? ctx.laeuft() : []).slice(), a = offeneAkte || {}, dazu = function (k) { if (l.indexOf(k) < 0) l.push(k); };
     (a.personen || []).forEach(function (p) { [['Wohngeld', 'wohngeld'], ['Kinderzuschlag', 'kiz'], ['Sozialhilfe', 'sozialamt']].forEach(function (x) { if ((p.einnahmen || []).indexOf(x[0]) >= 0) dazu(x[1]); });
       var g = (p.gs || {}).geld || {}; if ((g.wohngeld || {}).da === 'ja') dazu('wohngeld'); if ((g.kinderzuschlag || {}).da === 'ja') dazu('kiz'); });
-    if ((a.kiz || {}).laeuft === 'ja') dazu('kiz'); if (a.wba && Object.keys(a.wba).length) dazu('grundsicherungsgeld'); return l; // Weiterbewilligung begonnen: Geld vom Jobcenter läuft
+    if ((a.kiz || {}).laeuft === 'ja') dazu('kiz'); var bis = /^\s*(\d{1,2})\D+(\d{4})\s*$/.exec(String((a.wba || {}).ende || '')); if (bis && bis[2] + '-' + ('0' + bis[1]).slice(-2) >= heute().slice(0, 7)) dazu('grundsicherungsgeld'); return l; // Erst ein Bescheid, der heute noch gilt, zeigt: Geld vom Jobcenter läuft. Nur hineingeschaut oder abgelaufen zählt nicht, sonst fehlt das Schreiben, das den Monat sichert
   }
   function vorabId() { return Object.prototype.hasOwnProperty.call(VORAB, startId) ? startId : antragId; }
   // Hinweis im Jobcenter- und Sozialhilfe-Antrag, wenn Wohngeld oder Kinderzuschlag läuft ('' = keiner)

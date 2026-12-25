@@ -10,7 +10,7 @@ const akte = (z) => { const p = (rolle, vor, geb, m) => Object.assign({ rolle, j
 const ERLAUBT = ['geheim="ja" → fuvAmt', 'geheim="ja" → einrName', 'geheim="ja" → jobcenter', 'geheim="ja" → amt', 'geheim="ja" → post', /^lage="teilweise" →/, /^stationaer="ja" →/, /→ (geburtsort|staat|geb|vor|nach|svPruefen)$/];
 let summe = 0;
 fs.readdirSync(path.join(__dirname, '../src/fragen')).filter((f) => !/^(gemeinsam|verzeichnis)\.js$/.test(f)).forEach((f) => {
-  const T = require('../src/fragen/' + f); if (process.env.NUR && !process.env.NUR.split(',').includes(T.antrag)) return;
+  const T = require('../src/fragen/' + f); if (!T.antrag) return; if (process.env.NUR && !process.env.NUR.split(',').includes(T.antrag)) return;
   (LAND[T.antrag] || ['HE']).forEach((land) => { const r = rueckzug({ tabelle: V.tabelle ? V.tabelle(T) : T, gemeinsam: G, weg: V.fuer(T), akte, tag: TAG, land, form: T.antrag === 'sozialhilfe' ? FORM[land] || '' : '', n: +(process.env.N || 3), start: +(process.env.START || 1), erlaubt: ERLAUBT }); summe += r.geprueft; if (process.env.LAUT) console.log(T.antrag, land, r.geprueft); ck(T.antrag + ' ' + land + ': nichts Zurückgenommenes im Antrag', !r.fehler.length, r.fehler.join(' | ')); ck(T.antrag + ' ' + land + ': Test prüft etwas', r.geprueft > 0); });
 });
 console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (fragen-rueckzug)' : 'Zurückgenommen heißt weg: alle ' + n + ' Prüfungen bestanden (' + summe + ' Fälle)'); process.exit(rot ? 1 : 0);

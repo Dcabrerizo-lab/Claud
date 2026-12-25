@@ -595,6 +595,9 @@ var Akte = (function () {
   function bestaetigt(a, seite, tag) { return !!a.gesehen && a.gesehen[seite] === grundlage(a, seite, tag); }
   // Haushalt geändert: Antworten, die am Haushalt hängen, neu fragen (sonst bliebe z. B. „alleinerziehend: nein“ nach dem Auszug des Partners)
   function haushaltGeaendert(a) { (a.personen || []).forEach(function (p) { if (p.jn) delete p.jn.alleinerziehend; }); delete a.personenWohnung;
+    // Weiterbewilligung: Diese Antworten gelten für alle im Haushalt. Kommt oder geht jemand, zeigt SoLo die Seiten noch einmal (Fund 25.12.2026: „Nein“ für ein Kind, nach dem niemand gefragt hatte)
+    ['haushaltStimmt', 'wohnungStimmt', 'geldStimmt', 'anspruchStimmt', 'vermoegenStimmt', 'kinderEinkommen', 'kinderSozial'].forEach(function (k) { if (a.wba) delete a.wba[k]; });
+    ['absetzung', 'vergangen'].forEach(function (k) { if (a.wba && a.wba[k] === 'nein') delete a.wba[k]; }); if (a.wba && String(a.wba.absehbar) === 'Keine') delete a.wba.absehbar; // „nichts geändert“ passt dann nicht mehr von selbst
     if (!(a.personen || []).some(function (p) { return p.rolle === 'kind' && p.kindergeld === 'ja'; })) autoWeg(a); leistungWeg(a); }
   // Maschinenlesbare Zeilen auf der Rückseite des Personalausweises oder Aufenthaltstitels (ICAO Doc 9303-5, 3 × 30 Zeichen) bzw. im Reisepass (9303-4, 2 × 44).
   // Prüfziffern (9303-3, Gewichte 7-3-1) müssen stimmen, sonst nichts übernehmen. Namen haben keine Prüfziffer und stehen ohne Umlaute da (Ä = AE):
