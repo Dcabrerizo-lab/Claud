@@ -14,5 +14,8 @@
   "erg.next.h": "Nächster Schritt",
   "erg.next.fehlt": "Noch offen: {liste}. Mit diesen Angaben kann SoLo die Hilfen genauer einschätzen.",
   "erg.next.antrag": "Als Erstes: {was} beantragen.",
-  "erg.weg.h": "Entweder – oder: {a} oder {b}"
+  "erg.weg.h": "Entweder – oder: {a} oder {b}",
+  "rfk.mit": "Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich.",
+  "rfk.knapp": "Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich. Das kann auch nach einer ganz knappen Ablehnung klappen.",
+  "rfk.knopf": "Antrag auf Befreiung"
 }

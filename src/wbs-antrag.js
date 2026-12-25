@@ -13,7 +13,7 @@ var WbsAntrag = (function () {
   var LAENDER = ['BE', 'BY', 'BB', 'BW', 'RP'], land = function (l) { return LAENDER.indexOf(l) >= 0 ? l : 'DB'; };
   // STAND: a.wbs.stand (bestaetige()) gilt nur im Kalendermonat; danach sind Einkommen und andere Veränderliche (WECHSELND) nicht eintragbar → fehlende 'stand', grund 'veraltet'
   // Ohne feste Wohnung: Fragen zur Wohnung und Anschrift entfallen
-  var ohne = function (a, l) { var w = a.wbs || {}; return l === 'BE' ? w.statusBE === 'ohne' : w.ohneWohnung === 'ja'; };
+  var ohne = function (a, l) { var w = a.wbs || {}; return l === 'BE' ? w.statusBE === 'ohne' : w.ohneWohnung === 'ja' || (l === 'DB' && w.ohneWohnung == null && w.statusBE === 'ohne'); }; // Blatt für Berlin: Dort heißt die Frage statusBE
   var ist = function (id, w) { return function (a) { return (a.wbs || {})[id] === w; }; };
   var mieter = function (a) { return /^(haupt|unter|eltern)$/.test((a.wbs || {}).statusBE); };
   // [id, Seite, Vordrucke, Art, wenn, Zusätze]. Art: jn, text, vorDatum, nachDatum, betrag, menge oder Liste. frei: Vordruck nennt die Angabe freiwillig → vonHand statt fehlende.

@@ -189,6 +189,7 @@ var FragenBafoeg = (function () {
     klasse: feld('text', 'b', 'klasse', 'Klasse oder Fach', du('In welche Klasse gehst du oder welches Fach studierst du?', 'In welche Klasse geht {n} oder welches Fach studiert {n}?'), 'Gemeint ist die Klasse in der Zeit, für die es Geld geben soll.'),
     abschluss: feld('text', 'b', 'abschluss', 'Ziel', 'Welchen Abschluss gibt es am Ende?', 'Zum Beispiel Abitur, staatlich geprüfte Erzieherin oder Bachelor.'),
     ausland: jn('b', 'ausland', 'Im Ausland', 'Ist die Ausbildung im Ausland?', 'Auch ein Praktikum oder Semester im Ausland zählt.'),
+    // 20 Zeitstunden, 30 ECTS-Punkte und „nicht mehr als 14 Tage“ beim Vermögen stehen so im Formblatt 1 (gelesen 25.12.2026)
     vollzeit: jn('b', 'vollzeit', 'In Vollzeit', 'Ist die Ausbildung in Vollzeit?', 'Schule: mindestens 20 Zeitstunden Unterricht in der Woche. Studium: meist 30 ECTS-Punkte im Semester.'),
     // Ausbildung (Agentur für Arbeit)
     massnahme: wahl('b', 'massnahme', 'Art der Maßnahme', du('Was genau machst du?', 'Was genau macht {n}?'), [['ausbildung', 'Eine Berufsausbildung'], ['bvb', 'Eine berufsvorbereitende Maßnahme', 'Sie heißt oft BvB und kommt vor der Ausbildung.'], ['ub', 'Unterstützte Beschäftigung', 'Lernen direkt im Betrieb, mit einer Begleitung.'], ['wfbm', 'Werkstatt für behinderte Menschen', 'Eingangsverfahren oder Berufsbildungsbereich, auch bei einem anderen Anbieter.']]),
