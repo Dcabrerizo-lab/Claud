@@ -193,6 +193,8 @@ Von Claude übersetzt, ohne Muttersprachler. Persisch und Paschtu höflich (شم
 
 **Selbstprüfung:** Platzhalter, Zahlen, Fragezeichen und Amtsbegriffe automatisch (`test/test-antrag-sprache.js`); „möglicherweise“, „muss“ und Verneinung per Skript abgeglichen und Auffälliges gelesen. Einzeln mit dem Deutschen verglichen: Persisch und Paschtu 181 Sätze zu Fristen, Beträgen, Aufenthalt und geheimem Ort; Somali rund 600 Sätze zu Verneinung, Rechtsfolgen, „möglich“, Aufenthalt und geheimem Ort sowie die Fristsätze. Gefunden und berichtigt unter anderem: Somali „seit wann“ stand als „bis wann“, „muss nicht zahlen“ klang wie „ist nicht so“; Paschtu „ab 15 Stunden“. Das ersetzt keine Prüfung durch Muttersprachler.
 
+> **Somali: vor der Nutzung unbedingt von einer Muttersprachlerin oder einem Muttersprachler prüfen lassen.** In der Gegenprüfung wurden 52 Sätze berichtigt, darunter Sinnfehler (zum Beispiel „seit wann“ als „bis wann“). Weitere sind wahrscheinlich.
+
 **Somali: 2 Sätze bewusst offen (dort steht Deutsch):** „Warst du / War {1} in den letzten fünf Jahren nicht gesetzlich krankenversichert und davon mindestens zweieinhalb Jahre nicht versicherungspflichtig?“ Doppelte Verneinung, bitte von einem Muttersprachler übersetzen lassen.
 
 **Zuerst prüfen (alle drei Sprachen):** Warnung, dass ein Antrag Wohngeld beenden oder Kinderzuschlag verhindern kann; Arbeitslosengeld: zwei Meldungen (arbeitsuchend, arbeitslos); Elterngeld-Lebensmonate; Sätze zur Schweigepflicht; Sätze zu geheimem Ort und Ausländerbehörde.
