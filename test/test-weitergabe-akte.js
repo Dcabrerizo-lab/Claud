@@ -7,7 +7,7 @@ if (!globalThis.crypto) globalThis.crypto = nodeCrypto.webcrypto;
 const { testLizenzen, lizenzEinlesen } = require('./profi-testlizenz.js'), W = require('../src/weitergabe.js');
 const DE = require('../src/lang/klient/de.json'), ROH = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8'), J = JSON.stringify, kopie = (o) => JSON.parse(J(o));
 let n = 0, fails = 0; const check = (name, ok, info) => { n++; if (!ok) { fails++; console.log('FAIL [wg-akte] ' + name + (info !== undefined ? ' -> ' + J(info).slice(0, 500) : '')); } };
-const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0)), bis = async (fn, ms = 9000) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) return false; await warte(25); } return true; };
+const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0)), bis = async (fn, ms = 9000) => { const t0 = Date.now(); while (!fn()) { if (Date.now() - t0 > ms) return false; await warte(25); } return true; }; // testguete: ok (Wartegrenze, kein Datum im Ergebnis)
 class FakeFile { constructor(parts, name, o) { this.parts = parts; this.name = name; this.type = (o && o.type) || ''; this.size = parts.join('').length; } text() { return Promise.resolve(this.parts.join('')); } }
 function app(html, store) {
   const errors = [], aus = { geteilt: null }, dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', { runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start', beforeParse(w) {
