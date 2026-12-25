@@ -1,5 +1,5 @@
 {
-  "pc.h1": "Află ce ajutoare ți se cuvin",
+  "pc.h1": "Află ce ajutoare sunt posibile pentru tine",
   "pc.t": "Răspunzi la întrebări simple. Durează cam 5 minute, fără înregistrare.",
   "pc.direkt": "Sau mergi direct la",
   "pc.weiter": "Continuă aici",
@@ -16,5 +16,24 @@
   "pc.check.offen": "Verificare începută",
   "pc.check.los": "Continuă verificarea",
   "pc.liste": "Ajutoarele posibile pentru tine",
-  "pc.frist.los": "Vezi termenele"
+  "pc.frist.los": "Vezi termenele",
+  "pc.k.kids": "Copii sub 18 ani",
+  "pc.k.kidsU6": "dintre care sub 6 ani",
+  "pc.k.kids14": "dintre care 14–17 ani",
+  "pc.k.young": "Copii 18–24 ani",
+  "pc.k.gebJahr": "Anul nașterii",
+  "pc.k.miete": "Chirie",
+  "pc.k.heizkosten": "Încălzire",
+  "pc.k.plz": "Cod poștal",
+  "pc.k.ek1Brutto": "Brut",
+  "pc.k.ek1Netto": "Sumă",
+  "pc.k.ek2Brutto": "Brut partener/ă",
+  "pc.k.ek2Netto": "Sumă partener/ă",
+  "pc.k.zusatzRente": "Din care pensie suplimentară",
+  "pc.k.unterhalt": "Pensie de întreținere pentru copii",
+  "pc.k.waisen": "Pensie de urmaș",
+  "pc.k.kindEink": "Venitul copiilor",
+  "pc.k.uzBetrag": "Pensie de întreținere plătită",
+  "pc.k.vermoegen": "Economii",
+  "pc.k.autoWert": "Mașină"
 }

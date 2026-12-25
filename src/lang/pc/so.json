@@ -1,5 +1,5 @@
 {
-  "pc.h1": "Ogow caawimaadda aad xaq u leedahay",
+  "pc.h1": "Ogow caawimaadda kuu suurtagalka ah",
   "pc.t": "Waxaad ka jawaabaysaa su’aalo fudud. Waxay qaadataa qiyaastii 5 daqiiqo, isdiiwaangelin la’aan.",
   "pc.direkt": "Ama si toos ah u tag",
   "pc.weiter": "Halkan ka sii wad",
@@ -16,5 +16,24 @@
   "pc.check.offen": "Hubin la bilaabay",
   "pc.check.los": "Sii wad hubinta",
   "pc.liste": "Caawimaadda kuu suurtagalka ah",
-  "pc.frist.los": "Arag waqtiyada kama dambaysta ah"
+  "pc.frist.los": "Arag waqtiyada kama dambaysta ah",
+  "pc.k.kids": "Carruurta ka yar 18",
+  "pc.k.kidsU6": "Ka yar 6",
+  "pc.k.kids14": "14 ilaa 17 jir",
+  "pc.k.young": "Carruurta 18 ilaa 24",
+  "pc.k.gebJahr": "Sanadka dhalashada",
+  "pc.k.miete": "Kirada",
+  "pc.k.heizkosten": "Kharashka kuleylka",
+  "pc.k.plz": "Koodhka boostada",
+  "pc.k.ek1Brutto": "Mushaharka guud",
+  "pc.k.ek1Netto": "Lacagta",
+  "pc.k.ek2Brutto": "Mushaharka guud ee lammaanaha",
+  "pc.k.ek2Netto": "Lacagta lammaanaha",
+  "pc.k.zusatzRente": "Hawlgab dheeraad ah",
+  "pc.k.unterhalt": "Masruufka carruurta",
+  "pc.k.waisen": "Hawlgabka agoonta",
+  "pc.k.kindEink": "Dakhliga carruurta",
+  "pc.k.uzBetrag": "Masruufka la bixiyo",
+  "pc.k.vermoegen": "Kaydka",
+  "pc.k.autoWert": "Gaariga"
 }

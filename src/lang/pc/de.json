@@ -1,5 +1,5 @@
 {
-  "pc.h1": "Finde heraus, welche Hilfen dir zustehen",
+  "pc.h1": "Finde heraus, welche Hilfen für dich möglich sind",
   "pc.t": "Du beantwortest einfache Fragen. Das dauert etwa 5 Minuten, ohne Anmeldung.",
   "pc.direkt": "Oder direkt zu",
   "pc.weiter": "Hier geht es weiter",
@@ -16,5 +16,24 @@
   "pc.check.offen": "Check angefangen",
   "pc.check.los": "Check fortsetzen",
   "pc.liste": "Deine möglichen Hilfen",
-  "pc.frist.los": "Fristen ansehen"
+  "pc.frist.los": "Fristen ansehen",
+  "pc.k.kids": "Kinder unter 18",
+  "pc.k.kidsU6": "Kinder unter 6",
+  "pc.k.kids14": "Kinder 14 bis 17",
+  "pc.k.young": "Kinder 18 bis 24",
+  "pc.k.gebJahr": "Geburtsjahr",
+  "pc.k.miete": "Miete",
+  "pc.k.heizkosten": "Heizkosten",
+  "pc.k.plz": "Postleitzahl",
+  "pc.k.ek1Brutto": "Brutto",
+  "pc.k.ek1Netto": "Betrag",
+  "pc.k.ek2Brutto": "Brutto Partner/in",
+  "pc.k.ek2Netto": "Betrag Partner/in",
+  "pc.k.zusatzRente": "Davon Zusatzrente",
+  "pc.k.unterhalt": "Unterhalt für die Kinder",
+  "pc.k.waisen": "Waisenrente",
+  "pc.k.kindEink": "Einkommen der Kinder",
+  "pc.k.uzBetrag": "Gezahlter Unterhalt",
+  "pc.k.vermoegen": "Erspartes",
+  "pc.k.autoWert": "Auto"
 }

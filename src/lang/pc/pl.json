@@ -1,5 +1,5 @@
 {
-  "pc.h1": "Sprawdź, jaka pomoc ci przysługuje",
+  "pc.h1": "Sprawdź, jaka pomoc jest dla ciebie możliwa",
   "pc.t": "Odpowiadasz na proste pytania. Trwa to około 5 minut, bez rejestracji.",
   "pc.direkt": "Albo przejdź od razu do",
   "pc.weiter": "Tutaj kontynuujesz",
@@ -16,5 +16,24 @@
   "pc.check.offen": "Sprawdzenie rozpoczęte",
   "pc.check.los": "Kontynuuj sprawdzenie",
   "pc.liste": "Możliwa pomoc dla ciebie",
-  "pc.frist.los": "Zobacz terminy"
+  "pc.frist.los": "Zobacz terminy",
+  "pc.k.kids": "Dzieci poniżej 18 lat",
+  "pc.k.kidsU6": "w tym poniżej 6 lat",
+  "pc.k.kids14": "w tym 14–17 lat",
+  "pc.k.young": "Dzieci 18–24 lata",
+  "pc.k.gebJahr": "Rok urodzenia",
+  "pc.k.miete": "Czynsz",
+  "pc.k.heizkosten": "Ogrzewanie",
+  "pc.k.plz": "Kod pocztowy",
+  "pc.k.ek1Brutto": "Brutto",
+  "pc.k.ek1Netto": "Kwota",
+  "pc.k.ek2Brutto": "Brutto partnera/ki",
+  "pc.k.ek2Netto": "Kwota partnera/ki",
+  "pc.k.zusatzRente": "W tym renta dodatkowa",
+  "pc.k.unterhalt": "Alimenty na dzieci",
+  "pc.k.waisen": "Renta sieroca",
+  "pc.k.kindEink": "Dochód dzieci",
+  "pc.k.uzBetrag": "Płacone alimenty",
+  "pc.k.vermoegen": "Oszczędności",
+  "pc.k.autoWert": "Samochód"
 }

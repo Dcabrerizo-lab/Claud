@@ -6758,11 +6758,12 @@
       // „Hier geht es weiter“: Frist zuerst, dann angefangene Anträge, dann der Check. Nur aus dem geöffneten Vorgang, nur lesen
       weiter: function () {
         var l = [], f = null, a = null, weg = {}, n = { ja: 0, vielleicht: 0 }, p = window.Schritte ? Schritte.pos() : ''; try { f = window.FristenOrdner ? FristenOrdner.stand() : null; } catch (e) { f = null; }
-        if (f) l.push({ art: 'frist', titel: f.titel, text: f.datum, knopf: t('pc.frist.los') }); if (window.Antraege) Antraege.liste().forEach(function (x) { if (x.s !== 'vor') weg[x.id] = true; });
+        if (f) l.push({ art: 'frist', titel: f.titel, text: f.datum, knopf: t('pc.frist.los') }); if (f && f.laufend) l.push({ art: 'frist', titel: f.laufend.titel, text: f.laufend.datum, knopf: t('pc.frist.los') }); // erste Frist vorbei: die nächste laufende dazu
+        if (window.Antraege) Antraege.liste().forEach(function (x) { if (x.s !== 'vor') weg[x.id] = true; });
         Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } });
         Object.keys((a && a.gefragt) || {}).map(function (x) { return PC_ANTRAG[x] || x; }).filter(function (x) { return Rules.NAMES[x] && !weg[x] && window.AntragswegApp && AntragswegApp.kann(x); }).slice(0, 3).forEach(function (x) { l.push({ art: 'antrag', id: x, titel: pcName(x), text: t('pc.antrag'), knopf: t('pc.antrag.los') }); });
         if (started && edited && lastOut) {
-          if (window.Schritte && Schritte.weg() === 'schritt' && p && p !== 'ergebnis' && p !== 'uebersicht') l.push({ art: 'check', titel: t('pc.check'), text: t('pc.check.offen'), knopf: t('pc.check.los') });
+          if (window.Schritte && Schritte.weg() === 'schritt' && p && p !== 'ergebnis' && (p !== 'uebersicht' || Schritte.offen())) l.push({ art: 'check', titel: t('pc.check'), text: t('pc.check.offen'), knopf: t('pc.check.los') });
           else { lastOut.results.forEach(function (r) { if (r.level in n) n[r.level]++; }); l.push({ art: 'check', titel: t('pc.check'), text: [n.ja ? t('c.ja', { n: n.ja }) : '', n.vielleicht ? t('c.vielleicht', { n: n.vielleicht }) : ''].filter(Boolean).join(' · ') || t('c.none'), knopf: t('pc.erg.los') }); }
         }
         return l;

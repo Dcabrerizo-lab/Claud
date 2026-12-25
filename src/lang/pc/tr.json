@@ -1,5 +1,5 @@
 {
-  "pc.h1": "Hangi yardımlara hakkın olduğunu öğren",
+  "pc.h1": "Senin için hangi yardımların mümkün olduğunu öğren",
   "pc.t": "Basit soruları yanıtlarsın. Yaklaşık 5 dakika sürer, kayıt gerekmez.",
   "pc.direkt": "Ya da doğrudan şuraya git",
   "pc.weiter": "Buradan devam et",
@@ -16,5 +16,24 @@
   "pc.check.offen": "Kontrole başlandı",
   "pc.check.los": "Kontrole devam et",
   "pc.liste": "Senin için mümkün yardımlar",
-  "pc.frist.los": "Süreleri gör"
+  "pc.frist.los": "Süreleri gör",
+  "pc.k.kids": "18 yaş altı çocuklar",
+  "pc.k.kidsU6": "bunlardan 6 yaş altı",
+  "pc.k.kids14": "bunlardan 14–17 yaş",
+  "pc.k.young": "18–24 yaş çocuklar",
+  "pc.k.gebJahr": "Doğum yılı",
+  "pc.k.miete": "Kira",
+  "pc.k.heizkosten": "Isınma gideri",
+  "pc.k.plz": "Posta kodu",
+  "pc.k.ek1Brutto": "Brüt",
+  "pc.k.ek1Netto": "Tutar",
+  "pc.k.ek2Brutto": "Brüt, eş/partner",
+  "pc.k.ek2Netto": "Tutar, eş/partner",
+  "pc.k.zusatzRente": "Bunun ek emekli maaşı",
+  "pc.k.unterhalt": "Çocuklar için nafaka",
+  "pc.k.waisen": "Yetim aylığı",
+  "pc.k.kindEink": "Çocukların geliri",
+  "pc.k.uzBetrag": "Ödenen nafaka",
+  "pc.k.vermoegen": "Birikim",
+  "pc.k.autoWert": "Araba"
 }
