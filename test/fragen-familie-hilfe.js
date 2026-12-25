@@ -35,4 +35,6 @@ function texte(T, k) {
   Object.keys(T.fragen).forEach((id) => frage(id, T.fragen[id])); Object.keys(T.hand).forEach((x) => dazu('hand ' + x, typeof T.hand[x] === 'function' ? T.hand[x]('A', k) : T.hand[x])); Object.keys(T.gruende).forEach((x) => dazu('grund ' + x, T.gruende[x])); Object.keys(T.seiten).forEach((x) => dazu('seite ' + x, T.seiten[x].titel)); dazu('kurz', T.kurz); return aus;
 }
 const schlecht = (l) => l.filter((x) => /§|\bNr\. |undefined|null|NaN|\[object|\{n\}|\s[–—]\s|\b(Ihr|Ihre|Ihren|Ihrem|Ihnen)\b/.test(x[1]) || (/Hilfe$/.test(x[0]) && x[1].length > 140) || (!/^(hand|grund)|Hilfe$|Erklärung$/.test(x[0]) && x[1].length > 160)).map((x) => x.join(': '));
-module.exports = { A, gemeinsam, haushalt, kuerzel, texte, schlecht, datum, zwei };
+// Jede Frage steht in der Vergleichsliste mit dem Vordruck, und keine fragt verneint. → Liste der Fehler
+const wortlaut = (T, k) => { const L = require('./fragen-wortlaut-familie.json')[T.antrag], ids = Object.keys(T.fragen); return ids.filter((x) => !L[x] || !L[x].zeile || !L[x].meint).map((x) => 'fehlt ' + x).concat(Object.keys(L).filter((x) => !ids.includes(x)).map((x) => 'zu viel ' + x), texte(T, k).filter((x) => /^[a-zA-Z0-9.]+$/.test(x[0]) && x[0] !== 'kurz' && /\b(nicht|kein\w*|nie)\b/.test(x[1])).map((x) => 'verneint ' + x.join(': '))); };
+module.exports = { wortlaut, A, gemeinsam, haushalt, kuerzel, texte, schlecht, datum, zwei };

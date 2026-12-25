@@ -1,6 +1,6 @@
 // Fragen-Tabelle Kindergeld: jede offene Frage hat eine Frage, keine Sackgasse, alles in einfacher Sprache. Aufruf: node test/test-fragen-kindergeld.js
 'use strict';
-const fs = require('fs'), path = require('path'), { lauf } = require('./fragen-lauf.js'), { gemeinsam, haushalt, kuerzel, texte, schlecht, datum } = require('./fragen-familie-hilfe.js');
+const fs = require('fs'), path = require('path'), { lauf } = require('./fragen-lauf.js'), { gemeinsam, haushalt, kuerzel, texte, schlecht, datum, wortlaut } = require('./fragen-familie-hilfe.js');
 const K = require('../src/kindergeld-antrag.js'), T = require('../src/fragen/kindergeld.js'), TAG = '2026-12-25';
 let n = 0, rot = 0; const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [fragen-kindergeld] ' + t + (info ? ' – ' + info : '')); } };
 const hand = (a) => K.formulare(a).flatMap((f) => K.vonHand(a, null, TAG, f, { zuLang: ['nach', 'k1vor', 'xx'], ohneFeld: ['staat'] }));
@@ -13,4 +13,5 @@ ck('ab 25: nur bei Behinderung', /Behinderung/.test(T.fragen.status.hilfe(k(2)))
 ck('gemeinte Personen mit Namen', /du, Jan und Ole/.test(T.fragen.vorher.hilfe(k(2))) && /jemand von euch/.test(T.fragen.vorher.text(k(2)))); { const b = JSON.parse(JSON.stringify(a)); b.personen.splice(1, 1); b.personen[1].kg.anderer = { lage: 'unbekannt' }; const y = { a: b, tag: TAG, i: 1, p: b.personen[1], x: {} }; ck('nur du gemeint: Frage nur an dich', /^Hast du /.test(T.fragen.vorher.text(y)) && !T.fragen.vorher.hilfe(y)); }
 a.personen[2].kiz = { zuMir: 'enkel' }; T.fragen.zuMir.setz(k(2), 'leiblich'); ck('Verhältnis zum Kind nur einmal gespeichert', a.personen[2].kg.zuMir === 'leiblich' && a.personen[2].kiz.zuMir === undefined);
 ck('nur bei Adoption: „allein adoptiert“ wählbar', !T.fragen.anderer.felder.lage.wahl(k(2)).some((x) => x[0] === 'keine')); a.personen[2].kg.zuMir = 'adoptiv'; ck('Adoption: „allein adoptiert“ wählbar', T.fragen.anderer.felder.lage.wahl(k(2)).some((x) => x[0] === 'keine'));
+{ const w = wortlaut(T, k(2)); ck('jede Frage mit dem Vordruck verglichen, keine verneint', !w.length, w.join(' | ')); }
 console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (fragen-kindergeld)' : 'Fragen Kindergeld: alle ' + n + ' Prüfungen bestanden (' + Object.keys(T.fragen).length + ' Fragen)'); process.exit(rot ? 1 : 0);

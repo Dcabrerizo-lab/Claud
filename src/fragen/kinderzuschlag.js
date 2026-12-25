@@ -28,13 +28,13 @@ var FragenKinderzuschlag = (function () {
   function zeit(k) { return kz(k.a).laeuft === 'ja' ? 'in den 6 Monaten vor dem neuen Zeitraum' : 'in den letzten 6 Monaten vor dem Antragsmonat'; }
   function zeitHilfe(k) { return kz(k.a).laeuft === 'ja' ? 'Der neue Zeitraum beginnt, wenn dein jetziger Kinderzuschlag endet. Das Ende steht in deinem Bescheid.' : k.tag ? 'Stellst du den Antrag in diesem Monat, sind das ' + monat(k.tag, 6) + ' bis ' + monat(k.tag, 1) + '.' : ''; }
 
-  var EIN = { lohn: ['Lohn oder Gehalt', 'Auch Minijob, Nebenjob und Ausbildungsvergütung'], selbst: ['Einkommen aus selbständiger Arbeit'], dienst: ['Freiwilligendienst oder Ehrenamt', 'Zum Beispiel FSJ, Bundesfreiwilligendienst'], grundsicherung: ['Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber', 'Grundsicherungsgeld hieß früher Bürgergeld'],
-    alg: ['Arbeitslosengeld'], krankengeld: ['Krankengeld, Verletztengeld oder Übergangsgeld', 'Auch Kinderkrankengeld'], rente: ['Rente', 'Auch Halbwaisenrente'], elterngeld: ['Elterngeld'], bafoeg: ['BAföG, Stipendium oder Berufsausbildungsbeihilfe'], staatlich: ['Andere Leistungen vom Staat', 'Ohne Kindergeld und Kinderzuschlag'],
+  var EIN = { lohn: ['Lohn oder Gehalt', 'Auch Minijob, Nebenjob, Ausbildungsvergütung und der Zuschuss vom Arbeitgeber zum Mutterschaftsgeld'], selbst: ['Einkommen aus selbständiger Arbeit'], dienst: ['Freiwilligendienst oder Ehrenamt', 'Zum Beispiel Jugendfreiwilligendienst (FSJ), Bundesfreiwilligendienst oder eine andere gemeinnützige Tätigkeit'], grundsicherung: ['Grundsicherungsgeld, Sozialhilfe oder Geld für Asylbewerber', 'Grundsicherungsgeld hieß früher Bürgergeld'],
+    alg: ['Arbeitslosengeld'], krankengeld: ['Krankengeld, Verletztengeld oder Übergangsgeld', 'Auch Kinderkrankengeld'], rente: ['Rente', 'Auch Halbwaisenrente'], elterngeld: ['Elterngeld'], bafoeg: ['BAföG, Stipendium oder Berufsausbildungsbeihilfe'], staatlich: ['Andere Leistungen vom Staat', 'Alles vom Staat, was in dieser Liste nicht eigens steht'],
     unterhalt: ['Unterhalt'], vorschuss: ['Unterhaltsvorschuss vom Jugendamt'], vermietung: ['Miete oder Pacht aus eigenem Besitz'], sonstige: ['Andere Einnahmen', 'Zum Beispiel Zinsen, Steuererstattung, Abfindung, Trinkgeld'] };
   var AUS = { bahn: ['Fahrkarten für den Weg zur Arbeit', 'Bus und Bahn'], kfz: ['Fahrten zur Arbeit mit dem Auto', 'Auch Motorrad'], doppelt: ['Zweite Wohnung wegen der Arbeit'], verpflegung: ['Essen unterwegs bei langen Arbeitstagen', 'Mindestens 12 Stunden weg von Wohnung und Arbeitsort'], sonstige: ['Andere Ausgaben für die Arbeit', 'Zum Beispiel Beitrag zur Gewerkschaft'],
     kfzVersicherung: ['Haftpflicht für Auto oder Motorrad', 'Ohne Vollkasko und Teilkasko'], altersvorsorge: ['Private Altersvorsorge', 'Zum Beispiel Riester-Rente'], kasse: ['Beiträge zu Kranken-, Pflege- oder Rentenversicherung', 'Nur wer nicht gesetzlich pflichtversichert ist'], unterhalt: ['Unterhalt, der gezahlt wurde'], betreuung: ['Kinderbetreuung', 'Zum Beispiel Kita oder Tagesmutter, ohne Essensgeld'] };
-  var LAGE = { verheiratet: ['Ist verheiratet'], eigenesKind: ['Hat selbst ein Kind'], zusammen: ['Lebt mit Partnerin oder Partner zusammen'], berufsschule: ['Besucht eine berufsbildende Schule oder studiert'], wohnheim: ['Wohnt wegen der Ausbildung woanders', 'Zum Beispiel im Wohnheim, Internat oder beim Ausbilder, mit bezahlter Unterkunft und Essen'], stationaer: ['Lebt in einer stationären Einrichtung', 'Zum Beispiel Klinik oder Heim'] };
-  var BELEG = { mietvertrag: ['Mietvertrag oder aktuelle Mietbescheinigung', 'Die Bescheinigung ist nötig, wenn die Miete heute anders ist als im Vertrag'], kontoauszug: ['Kontoauszug mit der Miete', 'Nötig, wenn Vertrag oder Bescheinigung älter als ein Jahr ist'], heizkosten: ['Belege über Heizkosten'], nebenkosten: ['Belege über Nebenkosten', 'Zum Beispiel Wasser und Müll'], wohngeld: ['Wohngeldbescheid', 'Alle Seiten, auch bei Ablehnung'], mietzuschuss: ['Bescheid über einen Mietzuschuss der Stadt oder Gemeinde'],
+  var LAGE = { verheiratet: ['Ist verheiratet'], eigenesKind: ['Hat selbst ein Kind'], zusammen: ['Lebt mit Partnerin oder Partner zusammen'], berufsschule: ['Besucht eine berufsbildende Schule oder studiert', 'Berufsbildend ist zum Beispiel eine Berufsschule oder Berufsfachschule'], wohnheim: ['Ist während der Ausbildung im Wohnheim oder Internat untergebracht', 'Auch in einer Einrichtung für Menschen mit Behinderung, beim Ausbilder mit vollem Essen oder anderswo, wenn Unterkunft und Essen erstattet werden'], stationaer: ['Lebt in einer stationären Einrichtung', 'Zum Beispiel Klinik oder Heim'] };
+  var BELEG = { mietvertrag: ['Mietvertrag oder aktuelle Mietbescheinigung', 'Die Bescheinigung ist nötig, wenn die Miete heute anders ist als im Vertrag'], kontoauszug: ['Kontoauszug mit der Miete', 'Nötig, wenn Vertrag oder Bescheinigung älter als ein Jahr ist'], heizkosten: ['Belege über Heizkosten', 'Bei Miete nur nötig, wenn sie nicht im Mietvertrag stehen'], nebenkosten: ['Belege über Nebenkosten', 'Zum Beispiel Wasser und Müll. Bei Miete nur nötig, wenn sie nicht im Mietvertrag stehen'], wohngeld: ['Wohngeldbescheid', 'Alle Seiten, auch bei Ablehnung'], mietzuschuss: ['Bescheid über einen Mietzuschuss der Stadt oder Gemeinde'],
     schuldzinsen: ['Nachweis über Zinsen für den Kredit', 'Ohne Tilgung'], grundsteuer: ['Grundsteuer und Gebäudeversicherung'] };
   function auswahl(L, wer, keine) { return Object.keys(L).filter(function (x) { return !wer || wer[x]; }).map(function (x) { return [x].concat(L[x]); }).concat([['Keine', keine]]); }
   function fuer(L, erlaubt, keine) { return function (k) { var w = {}, z = istKind(k) ? 'K' : 'E'; Object.keys(erlaubt).forEach(function (x) { w[x] = erlaubt[x].indexOf(z) >= 0; }); return auswahl(L, w, keine).map(function (y) { return y[0] === 'unterhalt' && L === EIN ? ['unterhalt', istKind(k) ? 'Unterhalt vom anderen Elternteil' : 'Unterhalt für dich selbst', istKind(k) ? '' : 'Ohne den Unterhalt für die Kinder'].map(function (t) { return k.i ? t.replace('für dich selbst', 'für die Person selbst') : t; }) : y; }); }; }
@@ -60,7 +60,7 @@ var FragenKinderzuschlag = (function () {
   var fragen = {
     // ---------- Start ----------
     laeuft: ja('laeuft', 'Bekommst du gerade schon Kinderzuschlag?', '', 'Kinderzuschlag ist etwas anderes als Kindergeld. Er wird immer für 6 Monate bewilligt.'),
-    stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Sie können sich seit dem letzten Mal geändert haben.', aendern: ['laeuft', 'vermoegen', 'mehrbedarf', 'schwanger', 'entbindung', 'ausbildung', 'stationaer', 'auslandGeld', 'lage', 'elternteil', 'wenigUnterhalt', 'staendig', 'abwesend', 'anwesend'],
+    stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Sie können sich seit dem letzten Mal geändert haben.', aendern: wechselnd,
       zeigt: zeigt, lies: function (k) { return kz(k.a).stand; }, setz: function (k) { modul().bestaetige(k.a, 'stand', k.tag); } },
 
     // ---------- Erwachsene ----------
@@ -90,7 +90,7 @@ var FragenKinderzuschlag = (function () {
       lies: function (k) { if (k.p) return kz(k.p).kgAn; var x = kinder(k.a).filter(function (y) { return kz(y.p).status === 'beantragen' && kz(y.p).kgAn === 'ich'; })[0]; return x ? String(x.i) : undefined; },
       setz: function (k, v) { var p = k.p || k.a.personen[+v]; (p.kiz = p.kiz || {}).kgAn = k.p ? v : 'ich'; } }),
     staendig: ja('staendig', '', 'Lebt {n} immer bei dir?', '„Nein“ passt, wenn das Kind regelmäßig beim anderen Elternteil, im Internat oder im Wohnheim ist.'),
-    abwesend: { art: 'liste', max: 1, text: function (k) { return 'Wo ist ' + name(k) + ', wenn das Kind nicht bei dir ist?'; }, hilfe: 'Beim anderen Elternteil reicht die ungefähre Zahl der Tage im Monat.',
+    abwesend: { art: 'liste', max: 1, text: function (k) { return 'Wo ist ' + name(k) + ' in der übrigen Zeit?'; }, hilfe: 'Beim anderen Elternteil reicht die ungefähre Zahl der Tage im Monat.',
       felder: { grund: { art: 'wahl', text: 'Wo ist das Kind dann?', wahl: WEG }, anders: { art: 'text', text: 'Was ist der Grund?', wenn: function (k) { return k.eintrag.grund === 'sonst'; } }, tage: { art: 'wahl', text: 'Wie viele Tage im Monat ungefähr?', wenn: function (k) { return k.eintrag.grund === 'eltern'; }, wahl: [['1 bis 12', '1 bis 12 Tage'], ['13 bis 17', '13 bis 17 Tage', 'Etwa die Hälfte der Zeit']] },
         dauer: { art: 'text', text: 'Wie oft oder wie lange?', hilfe: 'Zum Beispiel: Montag bis Freitag, seit September 2026.', wenn: function (k) { return k.eintrag.grund !== 'eltern'; } } },
       lies: function (k) { var s = txt(kz(k.p).abwesend); return s ? [abwesendTeile(s)] : undefined; }, setz: function (k, l) { if (l[0]) ort(k).abwesend = abwesendText(l[0]); else delete ort(k).abwesend; } },
@@ -119,9 +119,9 @@ var FragenKinderzuschlag = (function () {
       wahl: function (k) { var w = {}; (modul().BELEGE[k.a.wohnen] || []).forEach(function (x) { w[x] = true; }); return auswahl(BELEG, w, 'Ich habe gerade nichts davon'); } }),
     kurzDa: ja('kurzDa', 'Bist du erst in diesem oder im letzten Jahr in dein Haus oder deine Wohnung eingezogen?'),
     einzug: feld('einzug', { art: 'datum', text: 'An welchem Tag bist du eingezogen?', hilfe: '', zufall: function (k, z) { return '1' + z.zahl(0, 9) + '.0' + z.zahl(1, 9) + '.' + (+k.tag.slice(0, 4) - 1); } }),
-    vermoegen: ja('vermoegen', '', '', ''),
-    mehrbedarf: feld('mehrbedarf', { art: 'jn', text: function (k) { return !k.p ? (partner(k.a) ? 'Hat jemand von euch beiden wegen einer besonderen Lage höhere Kosten, die zählen sollen?' : 'Hast du wegen einer besonderen Lage höhere Kosten, die zählen sollen?') : 'Hat ' + name(k) + ' wegen einer besonderen Lage höhere Kosten, die zählen sollen?'; },
-      hilfe: function (k) { return (k.p ? 'Zum Beispiel: Schwangerschaft, schwere Behinderung oder teure Ernährung wegen einer Krankheit.' : 'Zum Beispiel: alleinerziehend, schwanger, schwere Behinderung, teure Ernährung wegen Krankheit.') + ' Freiwillige Angabe.'; } }),
+    vermoegen: feld('vermoegen', { art: 'wahl', wahl: [['nein', 'Nein, es ist weniger'], ['ja', 'Ja, so viel oder mehr', 'Mitzählen: auch Häuser und Grundstücke, in denen ihr nicht wohnt, und ein Auto oder Motorrad über 15.000 Euro']] }), // schwere Folge: Antworten ausgeschrieben
+    mehrbedarf: feld('mehrbedarf', { art: 'jn', text: function (k) { return !k.p ? (partner(k.a) ? 'Hat jemand von euch beiden einen Mehrbedarf, der zählen soll?' : 'Hast du einen Mehrbedarf, der zählen soll?') : 'Hat ' + name(k) + ' einen Mehrbedarf, der zählen soll?'; },
+      hilfe: function (k) { return (k.p ? 'Zum Beispiel: schwanger, schwerbehindert, erwerbsunfähig oder teure Ernährung wegen Krankheit.' : 'Zum Beispiel: alleinerziehend, schwanger, schwerbehindert, erwerbsunfähig oder teure Ernährung wegen Krankheit.') + ' Freiwillig.'; } }),
     schwanger: feld('schwanger', { art: 'jn', text: function (k) { return k.p ? 'Geht es bei ' + name(k) + ' um eine Schwangerschaft?' : partner(k.a) ? 'Geht es bei euch um eine Schwangerschaft?' : 'Geht es um eine Schwangerschaft?'; }, hilfe: '' }),
     entbindung: feld('entbindung', { art: 'datum', aendern: ['schwanger'], text: 'Wann soll das Baby zur Welt kommen?', hilfe: 'Der Termin steht im Mutterpass. Er muss heute oder später sein.', zufall: function (k, z) { return '1' + z.zahl(0, 9) + '.0' + z.zahl(1, 6) + '.' + (+k.tag.slice(0, 4) + 1); } }),
 
@@ -134,12 +134,25 @@ var FragenKinderzuschlag = (function () {
   // Anlage AnA Punkt 3: 55.000 Euro bei 2 Personen, 70.000 bei 3, je weitere 15.000. Wer genau zählt, ist nur klar, wenn für alle Kinder Kinderzuschlag beantragt wird
   fragen.vermoegen.text = function (k) {
     var l = kinder(k.a), klar = l.length && l.every(function (x) { var n = A().alter(x.p.geb, k.tag); return kz(x.p).status === 'beantragen' && n !== null && n < 25; }) && !(k.a.personen || []).some(function (p, i) { return i && p.rolle !== 'kind' && p.rolle !== 'partner'; }), n = 1 + (partner(k.a) ? 1 : 0) + l.length;
-    return klar ? 'Habt ihr zusammen ein Vermögen von ' + (55 + (n - 2) * 15) + '.000 Euro oder mehr?' : 'Habt ihr zusammen ein erhebliches Vermögen? Das sind bei 2 Personen 55.000 Euro, bei 3 Personen 70.000 Euro und je weitere Person 15.000 Euro mehr.';
+    return klar ? 'Habt ihr mit allen Kindern hier zusammen ein Vermögen von ' + (55 + (n - 2) * 15) + '.000 Euro oder mehr?' : 'Habt ihr mit allen Kindern hier zusammen viel Vermögen? 2 Personen: ab 55.000 Euro, 3 Personen: ab 70.000 Euro, je weitere Person 15.000 Euro mehr.';
   };
-  fragen.vermoegen.hilfe = 'Zählt: Konten, Bargeld, Aktien, Bausparen, Lebensversicherung, Auto über 15.000 Euro. Nicht: die eigene Wohnung, in der ihr lebt.';
+  fragen.vermoegen.hilfe = 'Konten, Bargeld, Aktien, Kryptowährung, Bausparen, Lebensversicherung, Gold, Schmuck und anderes. Auch im Ausland.';
+
+  // Welche Fragen zu „Stimmt das noch?“ gehören, je Person nur die passenden und nur schon beantwortete
+  function wechselnd(k) {
+    var aus = [], dazu = function (id, seite, o, i) { if (o[id] !== undefined) aus.push(i == null ? { id: id, seite: seite } : { id: id, seite: seite, person: i }); }, h = kz(k.a), bedarf = function (o, seite, i) { dazu('mehrbedarf', seite, o, i); if (o.mehrbedarf === 'ja') { dazu('schwanger', seite, o, i); if (o.schwanger === 'ja') dazu('entbindung', seite, o, i); } };
+    dazu('laeuft', 'kizStart', h); dazu('vermoegen', 'kizVermoegen', h); bedarf(h, 'kizMehrbedarf');
+    (k.a.personen || []).forEach(function (p, i) {
+      var o = kz(p); if (p.rolle === 'andere') return; if (p.rolle !== 'kind') { ['ausbildung', 'stationaer', 'auslandGeld'].forEach(function (x) { dazu(x, 'kizPerson', o, i); }); return; } if (!/^(beantragen|wohnt|zeitweise)$/.test(o.status)) return;
+      if (o.status === 'beantragen') { dazu('staendig', 'kizKinder', o, i); if (o.staendig === 'nein') dazu('abwesend', 'kizKinder', o, i); } if (o.status === 'zeitweise') dazu('anwesend', 'kizKinder', o, i); dazu('lage', 'kizKind', o, i); bedarf(o, 'kizKind', i); dazu('elternteil', 'kizKind', o, i); dazu('wenigUnterhalt', 'kizEinnahmen', o, i);
+    });
+    return aus;
+  }
 
   // Gespeicherte Angaben, die sich seit dem letzten Antrag geändert haben können
+  // Beim ersten Mal (noch nie bestätigt) gibt es nichts zu zeigen → der Bildschirm bestätigt still
   function zeigt(k) {
+    if (!kz(k.a).stand) return [];
     var aus = [], a = k.a, h = kz(a), j = { ja: 'ja', nein: 'nein' }, z = function (n, v) { if (v) aus.push([n, v]); }, liste = function (L, l) { return (l || []).map(function (x) { return x === 'Keine' ? 'nichts davon' : (L[x] || [''])[0]; }).filter(Boolean).join(', '); };
     z('Bekommt schon Kinderzuschlag', j[h.laeuft]); z('Erhebliches Vermögen', j[h.vermoegen]); z('Mehrbedarf der Erwachsenen', j[h.mehrbedarf]); if (h.mehrbedarf === 'ja') { z('Schwangerschaft', j[h.schwanger]); if (h.schwanger === 'ja') z('Voraussichtliche Geburt', A().datum(h.entbindung)); }
     (a.personen || []).forEach(function (p, i) {
