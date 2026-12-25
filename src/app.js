@@ -6825,7 +6825,8 @@
   // Nur lesen: Die Angaben gehen als Kopie hinein, übernommen wird nichts. ausbildungNein: Frage „Ist jemand in Ausbildung oder Studium?“ Schritt für Schritt mit „Nein“ beantwortet
   if (window.RechenwegKarten) {
     RechenwegKarten.init({
-      an: faelleAn, name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
+      an: function () { return faelleAn() && !zsAn(); }, // nicht in der Gesprächsansicht: Die liest die Klientin mit, und der Rechenweg ist nur für die Beratung und nur Deutsch
+      name: function (id) { return Rules.NAMES[id] || id; }, drucken: awDrucken, vorgang: function () { return faelleAn() ? tresor.aktiv().id : ''; },
       ergebnis: function () {
         if (!started || !lastOut) return null;
         return { out: lastOut, angaben: Object.assign(JSON.parse(JSON.stringify(state)), { ausbildungNein: !state.ausbildung && !!window.Schritte && Schritte.weg() === 'schritt' && Schritte.stand().ja.indexOf('ausbildung') >= 0 }) };

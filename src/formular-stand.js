@@ -1,6 +1,6 @@
 // Passt ein schon erzeugtes Formular noch zu den Angaben? (K4, 25.12.2026) Rein, ohne DOM. Test: test/test-formular-stand.js
 // Gespeichert wird je Formular nur eine Prüfzahl, nie der Inhalt: a.erzeugt = { <Antrag>: { f: { <Formular>: [Tag, Prüfzahl] }, o: [Formulare, die damals nicht erzeugt wurden], alt: true } }
-// teile(tag) → { <Formular>: Text aller Einträge }, gerechnet mit den Regeln dieses Tages. Schlüssel „blatt“ und „brief“ für gedruckte Blätter
+// teile(tag) → { <Formular>: Text aller Einträge }, gerechnet mit den Regeln dieses Tages. Schlüssel „blatt“ und „brief“ für angezeigte oder gedruckte Blätter
 var FormularStand = (function () {
   'use strict';
   function zahl(s) { // cyrb53: 53 Bit, reicht zum Vergleichen; der Inhalt lässt sich daraus nicht zurückrechnen

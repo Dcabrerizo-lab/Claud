@@ -1,12 +1,10 @@
 // [kette-antraege-haushalt] Ein Haushalt, fünf Anträge hintereinander (Kindergeld, Wohngeld, Kinderzuschlag, Unterhaltsvorschuss, Jobcenter), SoLo Start in JSDOM, Rollen privat und Beratung:
 //  - keine gemeinsame Frage zweimal, in jedem Antrag dieselben Namen, Geburtsdaten und dieselbe Anschrift
 //  - danach Name und Anschrift einmal ändern: in allen fünf Anträgen neu, der alte Wert nirgends mehr, der Absender der Briefe auch
-//  - schon gespeicherte Dateien sind nach der Änderung veraltet: Die App muss es sagen (OFFEN: bekannter, gemeldeter Fund, siehe unten)
+//  - schon gespeicherte Dateien sind nach der Änderung veraltet: Die App muss es sagen ([formular-stand])
 // Aufruf: node test/test-kette-antraege-haushalt.js [privat|profi]   (vorher UMFANG=start node scripts/build.js)
 'use strict';
 const K = require('./kette-hilfe.js'), A = require('./kette-antraege-hilfe.js'), T = require('./profi-testlizenz.js'), { ck, ende } = K.pruefer('kette-antraege-haushalt'), { klick, knopf } = A, { bis, warte } = K;
-// Gemeldete, noch nicht behobene Funde: werden bei jedem Lauf genannt; sind sie behoben, wird der Test rot, damit der Eintrag verschwindet
-const offen = (t, ok) => { if (ok) ck('OFFEN ist behoben, bitte als normale Prüfung eintragen: ' + t, false); else console.log('OFFEN (gemeldet 25.12.2026) ' + t); };
 const CHECK = { adults: 1, kids: 2, kidsU6: 1, kidsAlter: true, unterhaltFehlt: true, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 1450, miete: 850, heizkosten: 100, mietstufe: '3', vermoegen: 500, gebJahr: 1990, plz: '90419', bezug: {} };
 const P = [{ vor: 'Maria', nach: 'Beispiel', geb: '04.05.1990' }, { vor: 'Leo', nach: 'Beispiel', geb: '14.03.2018' }, { vor: 'Mia', nach: 'Beispiel', geb: '02.11.2022' }], ANTRAEGE = ['kindergeld', 'wohngeld', 'kiz', 'uvg', 'ggeld'];
 const ANTW = { gesamtmiete: '850', grundmiete: '650', nebenkosten: '100', heizkosten: '100', warmwasser: 'zentral', beziehung: 'leiblich', status: 'beantragen', beiMir: 'ja', staendig: 'ja', nichtHaushalt: 'nein', wohnt: 'ja' };
@@ -30,8 +28,8 @@ async function lauf(rolle, lic) {
   ck(rolle + ': Absender: neuer Name, alte Anschrift bis zur Umzugsfrage', s.$('bs-name').value === 'Maria Neumann' && s.$('bs-anschrift').value === 'Clarsbacher Straße 67', [s.$('bs-name').value, s.$('bs-anschrift').value]);
   { await A.direkt(s, 'ggeld'); s.w.Antragsweg.gehe('wohnen'); const u = knopf(s, 'Ja, andere Wohnung', A.blatt(s)); ck(rolle + ': SoLo fragt, ob es eine andere Wohnung ist', !!u, A.blatt(s).textContent.slice(0, 200)); if (u) klick(s, u); await warte(5); A.zu(s); ck(rolle + ': danach neue Anschrift im Absender', s.$('bs-anschrift').value === 'Neuallee 9', s.$('bs-anschrift').value); }
   for (const id of ANTRAEGE) {
-    const t = rolle + '/' + id + ' nach der Änderung'; await A.direkt(s, id); const hin = (s.$('aw').textContent.match(/veraltet|noch einmal (speichern|ausfüllen|drucken)|seit dem Speichern|nicht mehr aktuell/i) || [])[0];
-    offen(t + ': Hinweis, dass die gespeicherten Formulare veraltet sind', !!hin);
+    const t = rolle + '/' + id + ' nach der Änderung'; await A.direkt(s, id); await K.warte(10); const hin = s.d.querySelector('#aw .aw-neu');
+    ck(t + ': Hinweis, dass die gespeicherten Formulare neu nötig sind', !!hin && !hin.hidden && /Erstelle die Formulare neu/.test(hin.textContent), hin && hin.textContent);
     if (id === 'ggeld') A.jobcenter(s, P, { grundmiete: '700' }); else { const r = A.fragen(s, P, Object.assign({}, ANTW, { str: 'Neuallee', nr: '9' }), 3); ck(t + ': wieder bis zum Schluss', !!r.ende && !r.fehler.length, [r.ende, r.fehler]); }
     const w = await inhalt(s, id); ck(t + ': neuer Name und neue Straße', /Neumann/.test(w) && /Neuallee/.test(w), w.slice(0, 600)); ck(t + ': alter Name der Person und alte Straße nirgends', !/Beispiel, Maria|Maria Beispiel|Clarsbacher/.test(w), (w.match(/.{60}(Beispiel, Maria|Maria Beispiel|Clarsbacher).{40}/) || [])[0]); ck(t + ': Kinder behalten ihren Namen', !/Neumann, Leo|Leo Neumann|Neumann, Mia|Mia Neumann/.test(w)); A.zu(s);
   }
