@@ -639,6 +639,12 @@ var Akte = (function () {
     var hat = { name: txt(ist.name), geb: datum(txt(ist.geb).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1')) || txt(ist.geb), anschrift: txt(ist.strasse) ? txt(ist.strasse) + '\n' + txt(ist.ort) : '' }; // nur PLZ und Ort (aus dem Check vorbelegt) ist noch keine Anschrift
     var gleich = function (f, x, y) { return G.text(x) === G.text(y) || (f === 'name' && /^[^,]+,[^,]+$/.test(x) && G.text(x.split(',').reverse().join(' ')) === G.text(y)); };
     var setze1 = function (f, v) { if (f === 'anschrift') { aus.setzen.strasse = v.split('\n')[0] || ''; aus.setzen.ort = v.split('\n')[1] || ''; } else aus.setzen[f] = v; if (v) m[f] = v; else delete m[f]; };
+    // Andere Person statt Korrektur: kein Namensteil gleich, oder Name und Geburtsdatum anders (Antrag für jemand anderen, Akte umgeschrieben). Dann nie still folgen und nichts mischen: nur
+    // nach dem Namen fragen; bei „So lassen“ bleiben auch Anschrift und Geburtsdatum
+    var teileVon = function (v) { return v.split(/[\s,-]+/).map(G.text).filter(Boolean); }, nt = teileVon(w.name);
+    if (hat.name && w.name && !gleich('name', hat.name, w.name) && (!teileVon(hat.name).some(function (x) { return nt.indexOf(x) >= 0; }) || (hat.geb && w.geb && hat.geb !== w.geb))) {
+      if ((m.nein || {}).name !== w.name) aus.fragen.push({ feld: 'name', alt: hat.name, neu: w.name }); return aus;
+    }
     ['name', 'anschrift', 'geb'].forEach(function (f) {
       var neu = w[f], alt = hat[f]; if (!neu) { if (w[f + 'Leer'] && m[f] && alt === m[f]) setze1(f, ''); return; }
       if (!alt) { if (m[f] !== neu) setze1(f, neu); return; } if (gleich(f, alt, neu)) return;

@@ -4919,7 +4919,7 @@
   {
    "id": "af-kette-absender",
    "bereich": "Bedienung",
-   "pruefung": "Name, Anschrift, Geburtsdatum aus dem Antrag stehen als Absender in allen Schreiben (jedes Schreiben × privat/Beratung); eigene Angaben nie still überschrieben, nur die antragstellende Person, neue Anschrift erst nach der Umzugsfrage, nichts bleibt nach Vorgangswechsel oder Löschen",
+   "pruefung": "Name, Anschrift, Geburtsdatum aus dem Antrag stehen als Absender in allen Schreiben (jedes Schreiben × privat/Beratung); eigene Angaben nie still überschrieben, nur die antragstellende Person, neue Anschrift erst nach der Umzugsfrage, nichts bleibt nach Vorgangswechsel oder Löschen; andere Person im Antrag (Name und Geburtsdatum anders oder kein Namensteil gleich): fragen, nichts mischen",
    "herkunft": "Fund der Prozesskette [kette-antraege], 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
