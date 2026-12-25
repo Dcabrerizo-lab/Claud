@@ -4841,6 +4841,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-klartext",
+   "bereich": "Bedienung",
+   "pruefung": "Kein Programmtext in den Fragen: Frage, Hilfe, Antworten, Kurzname, Felder, Seitentitel, Gründe und Handliste jeder Fragen-Tabelle ohne Funktionstext, „undefined“, „[object“, „=>“ oder offenen Platzhalter, für „du“ und jede andere Person; mit Gegenprobe",
+   "herkunft": "Fund 25.12.2026 (Arbeitslosengeld: Programmtext statt Antwort)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-klartext.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-jobcenter",
    "bereich": "Bedienung",
    "pruefung": "Fragen-Tabellen Weiterbewilligung und weitere Jobcenter-Anlagen: Zufallslauf immer fertig, jede Frage mit Text, „Stimmt das noch?“ zeigt jeden Text und Betrag, der im Antrag steht; ohne Bestätigung bleibt der Abschnitt leer; doppeltes Kindergeld fällt auf; Unbekanntes steht nie im Vordruck. Neuer Monat: Jede Seite bestätigt nur, was sie zeigt. Kommt oder geht jemand (je Rolle, auch über die Kinder-Liste), gilt keine gemeinsame Antwort ungefragt weiter (Prüferfund 25.12.2026)",
