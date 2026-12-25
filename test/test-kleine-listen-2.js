@@ -47,14 +47,14 @@ const SPR = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF'
 
 (async () => {
   const DE = JSON.parse(lies('src/lang/fristen/de.json'));
-  const heute = new Date(), iso = (n) => { const d = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + n, 12); return d.toISOString().slice(0, 10); }, de = (i) => i.split('-').reverse().join('.');
+  const heute = new Date(), iso = (n) => { const d = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + n, 12); return d.toISOString().slice(0, 10); }, de = (i) => i.split('-').reverse().join('.'); // testguete: ok alle Tage relativ zu heute, Abstände größer als jede Wochenend- und Feiertagsverschiebung
   // ---------- [kl-frist] „Frist merken“ zweimal im selben Kasten ----------
   {
     const mem = { 'lotse.ack': '1' }, s = K.seite(mem, { fassung: 'start' }); await K.warte(250);
     const F = s.w.FristenOrdner, liste = () => JSON.parse(mem['lotse.fristliste'] || '{"e":[]}').e;
     for (const [name, text, neu] of [
       ['fester Tag', `Jobcenter Musterstadt\nDatum: ${de(iso(-3))}\nBitte reichen Sie die Unterlagen bis zum ${de(iso(20))} ein.`, iso(24)],
-      ['Dauer', `Jobcenter Musterstadt\nDatum: ${de(iso(-3))}\nBitte reichen Sie die Unterlagen innerhalb von zwei Wochen ein.`, iso(-1)]]) {
+      ['Dauer', `Jobcenter Musterstadt\nDatum: ${de(iso(-12))}\nBitte reichen Sie die Unterlagen innerhalb von zwei Wochen ein.`, iso(-1)]]) {
       const vor = liste().length, box = F.briefKnopf(text, 'mit', 'jc'); s.d.body.appendChild(box);
       const b = box.querySelector('.fri-merken-btn'), i = box.querySelector('input[type=date]');
       b.click(); await K.warte(40); const alt = liste();
