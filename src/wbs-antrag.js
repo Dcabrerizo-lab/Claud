@@ -262,11 +262,11 @@ var WbsAntrag = (function () {
   // Passt in der Einkommenserklärung (504, III b) der Name nicht, bleibt das ganze Blatt leer: Ein Blatt ohne Namen gehört zu niemandem
   function gruppe(art, k) { var m = /^([phe]\d)[a-z]/.exec(k) || /^(b[0-3])(name|gdb|datum|sb|pf|pg)/.exec(k) || /^(grund|bedarf|raum|dringend)\d$/.exec(k); return m ? m[1] : art === 'BE_EK' && /^[ajmb]\d+$/.test(k) ? 'einnahmen' : ''; }
   // Feste Schriftgrößen im PDF kann pdf.js beim Speichern nicht ändern (Größe 0 verkleinert es selbst). Deshalb erst die andere Schreibweise (oder), dann leer lassen
-  function fuellen(P, bytes, liste) {
+  function fuellen(P, bytes, liste, zeichner) {
     var weg = [], blatt = /^(BE_EK|BY_3B)$/.test(liste.art);
     var raus = function (l, zu) { var g = zu.map(function (k) { return gruppe(liste.art, k); }).filter(Boolean), ganz = blatt && zu.indexOf('name') >= 0; return l.filter(function (e) { if (!ganz && zu.indexOf(e.k) < 0 && g.indexOf(gruppe(liste.art, e.k)) < 0) return true; weg.push(e.k); return false; }); };
     var lauf = function (l) {
-      l.art = liste.art; return W().fuellen(huelle(P, fassung), bytes, l, F().FASSUNGEN).then(function (y) {
+      l.art = liste.art; return W().fuellen(huelle(P, fassung), bytes, l, F().FASSUNGEN, zeichner).then(function (y) {
         var neu = y.zuLang.filter(function (k) { return weg.indexOf(k) < 0; }), sicht = {}, aendert = false; if (!neu.length) { y.zuLang = weg.slice(); y.leer = blatt && !l.length; return y; }
         neu.forEach(function (k) { sicht[k] = 1; });
         var rest = l.map(function (e) { if (!sicht[e.k] || e.wert == null || !(e.oder || []).length) return e; delete sicht[e.k]; aendert = true; return { k: e.k, wert: e.oder[0], oder: e.oder.slice(1) }; }); if (aendert) return lauf(rest); // erst alle Schreibweisen probieren
