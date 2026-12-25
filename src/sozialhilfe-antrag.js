@@ -321,7 +321,7 @@ var SozialhilfeAntrag = (function () {
     } else {
       if (rest.length) x('w_j'); else if (personenzahl(a) === String(bewohner(a))) x('w_n');
       rest.slice(0, 4).forEach(function (s, n) { var p = s.p, v = 'w' + (n + 1) + '_', geb = K.datumLage(p.geb, 'vor', tag), gn = txt(p.geburtsname), fs = familienstand(p, tag);
-        t(v + 'nach', gn && txt(p.nach) && gn !== txt(p.nach) ? txt(p.nach) + ', geb. ' + gn : p.nach); t(v + 'vor', p.vor); t(v + 'gebgebort', geb && ortLand(p) ? geb + ', ' + ortLand(p) : ''); t(v + 'staat', p.staat); if (fs && fs !== 'aufgehoben') x(v + 'fs_' + fs); t(v + 'zu', verhaeltnis(p, a)); });
+        t(v + 'nach', gn && txt(p.nach) && gn !== txt(p.nach) ? txt(p.nach) + ', geb. ' + gn : p.nach); t(v + 'vor', p.vor); t(v + 'gebgebort', geb && ortLand(p) ? geb + ', ' + ortLand(p) : ''); t(v + 'staat', p.staat); if (fs && fs !== 'aufgehoben') x(v + 'fs_' + fs); t(v + 'zu', verhaeltnis(p, a)); if (p.arbeit === 'ja') t(v + 'ag', p.ag); if (wert(p, 'taetig') === 'ja') t(v + 'taetigkeit', gs(p).taetigkeit); });
       weitereGeld(a, tag, form).forEach(function (s, n) { if (gs(s.p).geldUnbekannt !== 'ja') geldSR(s.p, 'p' + (n + 3) + '_'); });
     }
     function geldH(p, v) {
@@ -485,7 +485,7 @@ var SozialhilfeAntrag = (function () {
       var v = 'p' + (s + 1) + '_', w = 'w' + (s + 1) + '_', um = function (r) { return '[' + (UM[r] || '3201').charAt(s) + ']'; };
       GELD.forEach(function (q) { if (q[3]) f[v + 'g_' + q[3]] = d + q[3] + um(q[3]); }); ABZUG.forEach(function (q) { f[v + 'a_' + q[3]] = e + q[3] + '[' + (q[3] === 'Steuern' ? '0321' : '3201').charAt(s) + ']'; }); f[v + 'g_kein'] = d + 'kein_einkommen' + um('kein'); f[v + 'a_kein'] = e + 'kein_einkommen' + um('kein');
       jnf(v + 'weitergabe', d + 'Weitergabe_Kinder' + (s ? s + 1 : ''));
-      [['nach', 'Familienname', '0321'], ['vor', 'Vorname', '3201'], ['gebgebort', 'Geburtsdatum_Ort', '3201'], ['staat', 'Staatsangehörigkeit', '3201'], ['zu', 'Verwandschaftverhältnis', '0312']].forEach(function (q) { f[w + q[0]] = b + q[1] + '[' + q[2].charAt(s) + ']'; });
+      [['nach', 'Familienname', '0321'], ['vor', 'Vorname', '3201'], ['gebgebort', 'Geburtsdatum_Ort', '3201'], ['staat', 'Staatsangehörigkeit', '3201'], ['zu', 'Verwandschaftverhältnis', '0312'], ['ag', 'Arbeitgeber_oder_art_der_Rende', '0321'], ['taetigkeit', 'Derzeitige_Tätogkeit', '3201']].forEach(function (q) { f[w + q[0]] = b + q[1] + '[' + q[2].charAt(s) + ']'; });
       ['ledig', 'verheiratet', 'verwitwet', 'getrennt', 'geschieden', 'eingetragen'].forEach(function (x, k) { f[w + 'fs_' + x] = [b + 'Familienstand' + (s ? s + 1 : '') + '[0]', s ? String(k + 1) : x === 'eingetragen' ? 'Lebenspartnerschaft' : x]; });
     });
     return f;

@@ -3286,6 +3286,29 @@
    "warumManuell": "Abruf und Tests laufen automatisch; den Pull Request mit den neuen Daten legt eine Sitzung an und sieht Stichproben an."
   },
   {
+   "id": "rr-ausfuellen",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Wird jeder Vordruck wirklich ausgefüllt? Alle Vordrucke aus dem Code am amtlichen Original mit erfundenen Haushalten gefüllt, neu geöffnet und zurückgelesen: jeder Eintrag im richtigen Feld, ungekürzt, im Ausdruck lesbar, nichts Ungeplantes, Unterschrift leer; jedes übrige Feld in „selbst eintragen“, mit Grund leer oder als ungeklärt gezählt; Blätter und Briefe ohne Vordruck vollständig (Issue „pruefung-ausfuellen“)",
+   "herkunft": "Frage David 25.12.2026; docs/PRUEFUNGEN.md „Ausfüll-Nachweis“",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ausfuell-nachweis.js",
+    "workflow:vordruck-waechter.yml#ausfuellen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "mittwochs, bei jeder Änderung an den Rechenteilen, vor jeder Version",
+   "label": "pruefung-ausfuellen",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Dateien hinter einer Sperre stehen als „nicht geprüft“ in der Tabelle: im Browser laden und örtlich prüfen. Eine geänderte Zuordnung sieht Claude am Bild des Originals an."
+  },
+  {
    "id": "rr-vordrucke",
    "bereich": "Rechnen/Recht",
    "pruefung": "Gibt es neue Fassungen der amtlichen Vordrucke, die SoLo ausfüllt? Felder, Text je Seite und Link auf der amtlichen Seite; jede Fassung hat Adresse, Seite (oder Grund) und Feldliste (Issue „pruefung-vordrucke“)",
@@ -4804,7 +4827,7 @@
   },  {
    "id": "bw-arbeitsplatz",
    "bereich": "Bedienung",
-   "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
+   "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Reiter „Ergebnis“ als Liste mit einer Karte, Fragebogen nur auf Wunsch, „Fehlt noch“ mit Sprung, nichts klebt; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
    "herkunft": "Entwurf von David freigegeben (25.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4820,7 +4843,44 @@
    ],
    "turnus": "jede Änderung"
   },
-
+  {
+   "id": "pc-ansicht-rs",
+   "bereich": "Bedienung",
+   "pruefung": "PC-Ansicht ohne Lizenz ab 1024 px: Start mit Frist zuerst, dann angefangener Antrag, dann Check, jeder Knopf führt richtig; getippte Zahl geht bei „ändern“ und „Zurück“ nie still verloren (auch Handy); „ändern“ zeigt alle Fragen des Abschnitts; Zahlen nie ohne Beschriftung; abgelaufene Frist mit der nächsten laufenden; Zahl offener Fragen wie im Antrag und nur gelesen; Leiste am PC vor dem Inhalt; leer mit kurzer Erklärung; Check mit Schritten und „ändern“; Ergebnis als Liste mit genau einer offenen Karte; nichts für Berater auf keiner Seite, über Suche oder Adresse; unter 1024 px und im Beratungsmodus unverändert; anderer Vorgang zeigt nichts vom vorigen; kein ständiges Neuzeichnen; 13 Sprachen vollständig",
+   "herkunft": "Entwurf von David freigegeben (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pc-ansicht.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rs-kinderzahl",
+   "bereich": "Bedienung",
+   "pruefung": "Check Schritt für Schritt: Ändert sich die Zahl der Kinder, werden die Altersfragen neu gestellt und alte Alter gelöscht; wer zur alten Zahl zurückkehrt, behält sie; ohne Kind bleibt nichts übrig (Handy und PC)",
+   "herkunft": "Prüfer-Fund M2 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kinderzahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
   {
    "id": "af-fragen-schleife",
    "bereich": "Bedienung",
@@ -7368,7 +7428,7 @@
   {
    "id": "af-ausweis-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, Behandlung hängt an der Krankheit statt an der Zeilennummer, Praxis ohne Anschrift mit Namen und gemeldet, Erwerbsminderungsrente erst ab 15 gefragt, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift; ohne früheren Antrag keine alte Behörde und kein altes Aktenzeichen im Blatt",
+   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in sieben Fassungen aus fünf Ländern und Datenblatt: jeder Wert im richtigen Feld (steht dasselbe Feld zweimal im Vordruck, an beiden Stellen), neue Fassung zusätzlich und alte weiter ausfüllbar, „von Hand“ je Fassung richtig, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, Behandlung hängt an der Krankheit statt an der Zeilennummer, Praxis ohne Anschrift mit Namen und gemeldet, Erwerbsminderungsrente erst ab 15 gefragt, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift; ohne früheren Antrag keine alte Behörde und kein altes Aktenzeichen im Blatt",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7716,6 +7776,44 @@
    "risiko": "mittel",
    "test": [
     "test/test-antrag-wahl-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "Antragsweg in 12 Sprachen: gleiche Platzhalter, Zahlen, Fragezeichen und Amtsbegriffe je Übersetzung, richtige Anrede, Namen und Eingaben nie übersetzt, Fehlendes bleibt deutsch und wird gezählt, Aufzählungen nur ganz oder gar nicht übersetzt; Klick-Code vergleicht weiter den deutschen Text",
+   "herkunft": "Auftrag David 25.12.2026 (Antragsweg in allen Sprachen)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antrag-sprache.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-sprache-browser",
+   "bereich": "Sprachen",
+   "pruefung": "Alle 15 Anträge im Browser: jeder sichtbare Text findet in jeder vollständigen Sprache eine Übersetzung, nichts halb übersetzt; Arabisch von rechts nach links; Lese-Blatt zweisprachig ohne Lücke, „nicht abgeben“, Unterschrift und Stelle, Konto und Nummern nie; Angaben im Antrag bleiben deutsch; kein seitliches Scrollen",
+   "herkunft": "Auftrag David 25.12.2026 (Zweisprachiges Lese-Blatt); Fund 25.12.2026: Texte aus Rechenteilen blieben deutsch",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antrag-sprache-browser.js"
    ],
    "fassungen": [
     "start"

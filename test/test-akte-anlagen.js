@@ -9,39 +9,7 @@ const FIX = JSON.parse(fs.readFileSync(path.join(ROOT, 'test', 'daten', 'pdf-fel
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [akte-anlagen] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 600))); } };
 const TAG = '2027-01-15', NEU = ['WBA', 'UH3', 'VE', 'HG', 'UH1', 'SV'];
-const nein = (l, o) => Object.assign(Object.fromEntries(l.map((x) => [x, 'nein'])), o || {});
-const JNALLE = A.JN.map((x) => x[0]).concat(A.EKJN.map((x) => x[0]));
-const kopie = (x) => JSON.parse(JSON.stringify(x));
-const mensch = (rolle, vor, nach, geb, mehr, j) => Object.assign({ rolle, vor, nach, geb, geburtsort: 'Bamberg', geburtsland: 'Deutschland', staat: 'deutsch', kasse: 'Musterkasse', arbeit: 'nein', einnahmen: ['Keine'], jn: nein(JNALLE, Object.assign({ erwerbsfaehig: 'ja', gesetzlich: 'ja' }, j)) }, mehr);
-// 0 ich (geschieden, arbeitet), 1 Partner (getrennt, 55, privat versichert), 2 Kind 8 und 3 Kind 11 (gleicher Vater außerhalb), 4 Kind 16 des Partners, 5 Kind 25 (HG), 6 Oma (andere, verwandt), 7 Mitbewohner (nicht verwandt)
-const AUSSEN = (v, o) => Object.fromEntries(Object.entries(Object.assign({ Vor: 'Cem', Nach: 'Muster', Geb: '5.6.1985', GebName: 'Alt', Str: 'Fernweg', Nr: '9', Plz: '04109', Ort: 'Leipzig', Land: 'Deutschland', Bei: 'Familie Muster' }, o)).map(([k, w]) => [v + k, w]));
-const VERTR = { vertretung: 'ja', vertretungDurch: 'anwalt', vertretungName: 'Kanzlei Beispiel', vertretungStr: 'Hof', vertretungNr: '2', vertretungPlz: '91054', vertretungOrt: 'Erlangen' };
-const UH3 = Object.assign({ e2Stand: 'bekannt', elternEhe: 'nein', vaterschaft: 'ja', vaterschaftAm: '1.2.2019', unterhalt: 'ja', unterhaltBetrag: '100', vereinbarung: 'ja', vereinbartBetrag: '300,5', vorschuss: 'nein', vorschussAntrag: 'ja', vorschussEnde: 'nein',
-  lernort: 'schule', schule: 'Grundschule Mitte', schuleEnde: '7.2029', ausbildungGeplant: 'nein' }, AUSSEN('e2'), VERTR, { vertretungDurch: 'jugendamt' });
-const voll = () => {
-  const a = { v: 1, bgNr: '12345BG0001234', beginn: 'sofort', wohnen: 'miete', personenWohnung: '8', pauschal: 'nein', grundmiete: '530', nebenkosten: '120', heizkosten: '90', sonstigeKosten: 'ja', sonstigerBetrag: '25', warmwasser: 'zentral', autos: [], vermoegen: nein(A.VMJN.map((x) => x[0])),
-    personen: [
-      mensch('ich', 'Ana', 'Beispiel', '1.2.1990', { str: 'Musterweg', nr: '4', plz: '91054', ort: 'Erlangen', familienstand: 'geschieden', familienstandSeit: { stand: 'geschieden', am: '3.4.2022' }, arbeit: 'ja', ag: 'Bäckerei Beispiel', agStr: 'M', agNr: '1', agPlz: '91054', agOrt: 'Erlangen', lohnMonat: 'laufend', einnahmen: ['Kindergeld', 'Wohngeld', 'Sonstige'] }, { angestellt5Jahre: 'ja', ehrenamt: 'ja' }),
-      mensch('partner', 'Ali', 'Muster', '03.04.1971', { familienstand: 'getrennt', familienstandSeit: { stand: 'getrennt', am: '5.5.2025' }, einnahmen: ['Renten'] }, { nichtPflicht: 'ja', gesetzlich: 'nein' }),
-      mensch('kind', 'Leo', 'Beispiel', '16.01.2018', { beziehung: 'leiblich' }, { schueler: 'ja', elternteilAussen: 'ja' }), mensch('kind', 'Mia', 'Beispiel', '14.03.2015', { beziehung: 'leiblich' }, { schueler: 'ja', elternteilAussen: 'ja', wechselmodell: 'ja' }),
-      mensch('kind', 'Tom', 'Muster', '10.10.2010', { beziehung: 'partnerkind', familienstand: 'ledig' }, { schueler: 'ja', elternteilAussen: 'ja' }), mensch('kind', 'Jan', 'Beispiel', '10.10.2001', { beziehung: 'leiblich', familienstand: 'ledig' }),
-      { rolle: 'andere', vor: 'Uta', nach: 'Alt', geb: '1.1.1950' }, { rolle: 'andere', vor: 'Kim', nach: 'Dritt', geb: '2.2.1992' }] };
-  A.kennungen(a);
-  Object.assign(N.ablage(a, 2, 'UH3', TAG), UH3); Object.assign(N.ablage(a, 3, 'UH3', TAG), UH3, { elternWie: 'p3', schule: 'Mittelschule' });
-  Object.assign(N.ablage(a, 4, 'UH3', TAG), UH3, { e2Stand: 'unbekannt', elternEhe: 'ja', vorschuss: 'ja', unterhalt: 'nein', vereinbarung: 'nein', vertretung: 'nein', lernort: 'ausbildung', schule: 'Berufsschule', beruf: 'Koch', ausbildungGeplant: 'ja', ausbildungAb: '9.2027' });
-  Object.assign(N.ablage(a, 0, 'UH1', TAG), { scheidungAm: '4.4.2022', exVerstorben: 'nein', unterhalt: 'nein', vereinbarung: 'nein', vertretung: 'nein' }, AUSSEN('ex'));
-  Object.assign(N.ablage(a, 1, 'UH1', TAG), { eheSeit: '1.1.2000', scheidungsantrag: 'ja', scheidungsantragAm: '1.6.2026', exVerstorben: 'ja', unterhalt: 'ja', unterhaltBetrag: '50', vereinbarung: 'ja', vereinbartBetrag: '60' }, VERTR, AUSSEN('ex', { Vor: 'Eva' }));
-  Object.assign(N.ablage(a, 1, 'VE', TAG), { ueberEinJahr: 'nein', gemeinsamesKind: 'nein', versorgen: 'nein', verfuegen: 'nein', gruende: 'Wir haben getrennte Kassen.' });
-  Object.assign(N.ablage(a, 1, 'SV', TAG), { privat: 'ja', hauptberuflichSelbst: 'nein', beihilfe: 'nein', versicherungsfrei: 'ja', zuschuss: 'ja' });
-  Object.assign(N.ablage(a, 5, 'HG', TAG), { hilfe: 'nein', wohnungInhaber: 'nein', wohntKostenlos: 'nein', beteiligung: '150' });
-  N.ablage(a, 6).verwandt = 'ja'; Object.assign(N.ablage(a, 6, 'HG', TAG), { mitWem: 'p1', verhaeltnis: 'Großmutter', hilfe: 'ja', hilfeWer: 'p1', hilfeBetrag: '50', hilfeWann: 'monatlich', wohnungInhaber: 'ja', wirKostenlos: 'nein', wirZahlen: '400', gesamtkosten: '900' });
-  N.ablage(a, 7).verwandt = 'nein'; Object.assign(N.ablage(a, 7, 'VE', TAG), { partner: 'nein', ueberEinJahr: 'ja', gemeinsamesKind: 'nein', versorgen: 'nein', verfuegen: 'nein' });
-  Object.assign(N.ablageWba(a, TAG), { ende: '2.2027', haushaltStimmt: 'ja', wohnungStimmt: 'ja', geldStimmt: 'ja', anspruchStimmt: 'ja', vermoegenStimmt: 'ja', verhaeltnis: { p7: 'Großmutter', p8: 'nicht verwandt' }, lohn: { p1: '520' }, kinderEinkommen: 'nein', kinderSozial: 'nein',
-    leistungen: { p1: { Kindergeld: { stelle: 'Familienkasse', betrag: '518' }, Wohngeld: { stelle: 'Stadt Erlangen', betrag: '100' } }, p2: { Renten: { stelle: 'DRV Bund', betrag: '400' } } }, andereArt: 'Trinkgeld',
-    absetzung: 'ja', absetzungen: [{ wem: 'p1', art: 'Fahrtkosten', betrag: '49', tag: '1.12.2026' }], ehrenaemter: [{ wem: 'p1', art: 'Trainerin', tag: '15.12.2026' }], absehbar: ['Umzug', 'Sonstiges'], absehbarText: 'Beginn einer Ausbildung',
-    vergangen: 'ja', aenderungen: [{ wem: 'p2', art: 'neues Konto', tag: '1.10.2026' }] });
-  return a;
-};
+const { nein, kopie, mensch, AUSSEN, UH3, anlagen: voll } = require('./haushalt-jobcenter.js'); // derselbe Haushalt wie im Ausfüll-Nachweis
 const o = (l) => Object.fromEntries(l.map((e) => [e.feld, e.kreuz ? 'X' : typeof e.ja === 'boolean' ? (e.ja ? 'ja' : 'nein') : e.wert]));
 const e = (a, v, i) => o(N.eintraege(a, v, i || 0, TAG)), fehlt = (a, v, i) => N.fehlende(a, v, i || 0, TAG).map((x) => x.id + (x.person == null ? '' : x.person) + (x.grund ? '!' : '')).join(), hand = (a, v, i) => N.vonHand(a, v, i || 0, TAG);
 const mit = (fn) => { const a = voll(); fn(a); return a; };

@@ -67,6 +67,8 @@ var KindergeldAntrag = (function () {
     w.name = function (p) { return txt(p.nach) && txt(p.vor) ? txt(p.nach) + ', ' + txt(p.vor) : ''; };
     return w;
   }
+  // Punkt 2: Anschrift nur, „wenn abweichend von antragstellender Person“
+  function andereAnschrift(p, ich) { var x = PS().anschrift(p), eng = function (s) { return s.toLowerCase().replace(/[\s,.]/g, ''); }; return x && eng(x) !== eng(PS().anschrift(ich)) ? x : ''; }
   function ortLand(p) { var o = txt(p.geburtsort), l = txt(p.geburtsland); return o && l && !/^deutschland$/i.test(l) ? o + ', ' + l : o; }
   function hauptantrag(a, privat, tag) {
     var K = A(), w = werkzeug(a, privat, 'KG1'), t = w.t, ich = (a.personen || [])[0] || {}, n = mit(a, 'beantragen').length, p2 = punkt2(a);
@@ -74,7 +76,7 @@ var KindergeldAntrag = (function () {
     t('nach', ich.nach); t('vor', ich.vor); t('geb', K.datumLage(ich.geb, 'vor', tag)); t('gebort', ortLand(ich)); t('g', w.g(ich)); t('staat', ich.staat);
     t('anschrift', PS().anschrift(ich));
     if (K.FAM.indexOf(ich.familienstand) >= 0) w.x('fs_' + ich.familienstand); t('fsSeit', PS().seit(ich, tag));
-    if (p2) { w.steuer('p_steuer', p2); t('p_nach', p2.nach); t('p_vor', p2.vor); t('p_geb', K.datumLage(p2.geb, 'vor', tag)); t('p_staat', p2.staat); t('p_g', w.g(p2)); }
+    if (p2) { w.steuer('p_steuer', p2); t('p_nach', p2.nach); t('p_vor', p2.vor); t('p_geb', K.datumLage(p2.geb, 'vor', tag)); t('p_staat', p2.staat); t('p_g', w.g(p2)); t('p_anschrift', andereAnschrift(p2, ich)); }
     if (K.iban(w.pr.iban)) { t('iban', K.iban(w.pr.iban)); if (!W().fremdesKonto(w.pr, ich)) w.x('kontoIch'); else { w.x('kontoAndere'); t('kontoName', w.pr.inhaber); } }
     var zeile = function (v, l) { if (l.length > 5) return; l.forEach(function (x, z) { t(v + (z + 1) + 'vor', txt(x.p.nach) && txt(x.p.nach) !== txt(ich.nach) && txt(x.p.vor) ? txt(x.p.vor) + ' ' + txt(x.p.nach) : x.p.vor); t(v + (z + 1) + 'geb', K.datumLage(x.p.geb, 'vor', tag)); t(v + (z + 1) + 'g', w.g(x.p)); }); };
     zeile('k', mit(a, 'beziehe')); zeile('z', eigene(a));
@@ -102,7 +104,7 @@ var KindergeldAntrag = (function () {
     if (ergebnis) (ergebnis.zuLang || []).forEach(function (k) { dazu('zuLang:' + k); }); if (ergebnis) (ergebnis.ohneFeld || []).forEach(function (k) { dazu('feld:' + k); });
     var ohne = function (p) { if (!K.steuer(((w.pr.personen || {})[p.id] || {}).steuer) || K.doppelt(w.pr, 'steuer', p.id)) dazu('steuer'); if (!w.g(p)) dazu('geschlecht'); };
     if (f.vordruck === 'KG1') {
-      var p2 = punkt2(a); ohne(ich); if (p2) { ohne(p2); dazu('unterschriftPartner'); } dazu('geburtsname'); dazu('bank'); dazu('bescheidAnAndere'); if (!K.iban(w.pr.iban)) dazu('konto'); if (/^(verheiratet|eingetragen)$/.test(ich.familienstand) && !p2) dazu('ehepartner');
+      var p2 = punkt2(a); ohne(ich); if (p2) { ohne(p2); dazu('unterschriftPartner'); if (!andereAnschrift(p2, ich)) dazu('anschriftPartner'); } dazu('geburtsname'); dazu('bank'); dazu('bescheidAnAndere'); if (!K.iban(w.pr.iban)) dazu('konto'); if (/^(verheiratet|eingetragen)$/.test(ich.familienstand) && !p2) dazu('ehepartner');
       if (ich.familienstand && ich.familienstand !== 'ledig' && !PS().seit(ich, tag)) dazu('familienstandSeit');
       if (mit(a, 'beziehe').length) dazu('kindergeldnummerKinder'); dazu('kinderAusserhalb'); if (eigene(a).length) dazu('werBezieht'); if (mit(a, 'andere').some(function (x) { return x.p.kg.zuMir === 'pflege'; })) dazu('pflegekindPruefen'); if (mit(a, 'beziehe').length > 5 || eigene(a).length > 5) dazu('mehrKinder');
       [ich].concat(p2 || []).forEach(staat); if (PS().fremd(ich.wohnland)) dazu('anlageAusland');
@@ -122,7 +124,7 @@ var KindergeldAntrag = (function () {
     var a = S1 + 'Punkt-1[0].', z = a + 'Pkt-1-Zeile-', b = S1 + 'Punkt-2[0].#area[15].', c = S1 + 'Punkt-3[0].', fs = a + 'Familienstand[0].#area[12].', f = {
       tel: S1 + '#area[0].Kopfzeile[0].#area[3].Telefon[0]', anzahl: S1 + '#area[0].Überschrift[0].Anzahl-Anlagen[0]', nach: z + '1[0].Name-Antragsteller[0]', vor: z + '2[0].Vorname-Antragsteller[0]', geb: z + '3[0].Geburtsdatum-Antragsteller[0]', gebort: z + '3[0].Geburtsort-Antragsteller[0]', g: z + '3[0].Geschlecht-Antragsteller[0]',
       staat: z + '3[0].Staatsangehörigkeit-Antragsteller[0]', anschrift: a + 'Anschrift-Antragsteller[0]', fsSeit: fs + 'seit[0]', fs_ledig: fs + 'ledig[0]', fs_verheiratet: fs + 'verheiratet[0]', fs_eingetragen: fs + 'Partner[0]', fs_geschieden: fs + 'geschieden[0]', fs_aufgehoben: fs + 'aufgehoben[0]', fs_verwitwet: fs + 'verwitwet[0]', fs_getrennt: fs + 'getrennt[0]',
-      p_nach: b + 'Name-Partner[0]', p_vor: b + 'Vorname-Partner[0]', p_geb: b + 'Geburtsdatum-Partner[0]', p_staat: b + 'Staatsangehörigkeit-Partner[0]', p_g: b + 'Geschlecht-Partner[0]', iban: c + 'IBAN[0]', kontoIch: c + 'Antragsteller[0]', kontoAndere: c + 'andere-Person[0]', kontoName: c + 'Name-Kontoinhaber[0]' };
+      p_nach: b + 'Name-Partner[0]', p_vor: b + 'Vorname-Partner[0]', p_geb: b + 'Geburtsdatum-Partner[0]', p_staat: b + 'Staatsangehörigkeit-Partner[0]', p_g: b + 'Geschlecht-Partner[0]', p_anschrift: b + 'Anschrift-Partner[0]', iban: c + 'IBAN[0]', kontoIch: c + 'Antragsteller[0]', kontoAndere: c + 'andere-Person[0]', kontoName: c + 'Name-Kontoinhaber[0]' };
     f.steuer = { teile: [2, 3, 3, 3], felder: [1, 2, 3, 4].map(function (i) { return a + 'Steuer-ID[0].Steuer-ID-' + i + '[0]'; }) }; f.p_steuer = { teile: [2, 3, 3, 3], felder: [1, 2, 3, 4].map(function (i) { return S1 + 'Punkt-2[0].Steuer-ID-2[1].Steuer-ID-2\\.' + i + '[0]'; }) };
     for (var i = 1; i <= 5; i++) [['k', '5[0].Tabelle1-Kinder[0].Zeile'], ['z', '6[0].Tabelle2-Zählkinder[0].Zeile']].forEach(function (q) { var v = S2 + 'Punkt-' + q[1] + i + '[0].Zelle'; f[q[0] + i + 'vor'] = v + '1[0]'; f[q[0] + i + 'geb'] = v + '2[0]'; f[q[0] + i + 'g'] = v + '3[0]'; });
     return f;
