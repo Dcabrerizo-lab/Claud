@@ -184,7 +184,9 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     A.klick(A.$('mappeClose')); await warte(30);
     // Einstellungen anders verlassen (Leiste): Rückweg verfällt
     nav(A, 'ordner'); await warte(30); A.klick(A.$('dwZahnradW')); await warte(50); nav(A, 'start'); await warte(50); nav(A, 'einst'); await warte(30);
-    check('[design-weich-zahnrad] Einstellungen über die Leiste/anders verlassen: kein alter Rückweg', A.$('dwEinstZurueckZeile').hidden);
+    if (A.d.documentElement.classList.contains('pc-rs')) { // PC-Ansicht ab 1024 px: „Einstellungen“ steht in der Leiste, „Zurück“ führt zur Seite davor (hier Start), nie zum alten Rückweg
+      check('[design-weich-zahnrad] PC: Einstellungen über die Leiste haben „Zurück“', !A.$('dwEinstZurueckZeile').hidden); A.klick(A.$('dwEinstZurueckZeile').querySelector('button')); await warte(60); check('[design-weich-zahnrad] PC: Rückweg zur Seite davor, kein alter', ansicht(A) === 'start', ansicht(A));
+    } else check('[design-weich-zahnrad] Einstellungen über die Leiste/anders verlassen: kein alter Rückweg', A.$('dwEinstZurueckZeile').hidden);
     // PIN-Sperre: App dahinter inert → Zahnrad öffnet nichts
     nav(A, 'ordner'); await warte(30); A.$('app').inert = true; A.klick(A.$('dwZahnradW')); await warte(50);
     check('[design-weich-zahnrad] PIN-Sperre (App inert): Zahnrad öffnet nichts', ansicht(A) === 'ordner'); A.$('app').inert = false;
