@@ -17,7 +17,23 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 - A1 und A2: 289 Felder auf den nummerierten Seiten, 288 davon an derselben Stelle.
 - Schleswig-Holstein: laut Übersicht kein Landesvordruck, Kommunen nutzen das Bundesmuster (Beispiel Kiel, Datei hier nicht abrufbar).
 - Viele Städte haben zusätzlich eigene Dateien; der Fingerabdruck entscheidet, unbekannte Datei → nichts eintragen.
-- Offen: Lastenzuschuss (Eigentum), Weiterleistungsantrag, neue Vordrucke zur Wohngeldreform 2027.
+- Offen: Weiterleistungsantrag, neue Vordrucke zur Wohngeldreform 2027.
+
+## Wohngeld, Lastenzuschuss (eigenes Haus, eigene Wohnung; Stand 25.12.2026)
+Fragen 1 bis 20 wie beim Mietzuschuss, 21 bis 33 zum Eigentum (`src/wohngeld-eigentum.js`, Texte `src/wohngeld-eigentum-fragen.js`). Weiche `a.wg.art`: mehr als zwei Wohnungen im eigenen Haus und Genossenschaft → Mietzuschuss (Hinweis im Vordruck selbst).
+
+| Fassung | Länder | Felder | Von Hand |
+|---|---|---|---|
+| LAST-1 (Bundesmuster barrierefrei) | BW, BB (geladen); HB (Datei von David; bau.bremen.de lehnt den Abruf hier ab, Adresse nur aus der Suche → „möglich“) | 477 | |
+| LAST-2 | BE, SN (Datei der Stadt Dresden → „möglich“) | 477 | Frage 27 „ja“, Frage 30 Garage aus Kredit „ja“, Familienstand Person 1 und 4 (Felder doppelt benannt) |
+| LAST-3 (01/2023, Feldnamen nur Zahlen) | RP, MV | 450 | |
+| Blatt zum Abschreiben | BY (Datei hat keine ausfüllbaren Felder), ST (404), SL (403), HE, NI, TH, SH, HH, NW (keine amtliche Adresse gefunden) | | alles |
+
+- Hamburg und NRW: Davids Dateien haben den Fingerabdruck von LAST-1. SoLo füllt sie aus, wenn man sie auswählt; eine geprüfte Adresse fehlt.
+- Kredit nur für Instandhaltung oder Reparatur: laut Vordruck nicht berücksichtigungsfähig → nie eingetragen, Hinweis.
+- Nebenkosten zu Frage 28 darf man je Monat, Vierteljahr, Halbjahr oder Jahr nennen; SoLo rechnet auf den Monat um.
+- Fallen (nach Lage auf der Seite zugeordnet, nicht nach Feldnamen): Namen von „Verhältnis“ und „Erwerbsstatus“ vertauscht; „Erbbauberechtigter“ und „Landwirtschaft“ vertauscht; Geburtsdatum von Person 4 heißt „Geburtsname“; Garage und Stellplatz in LAST-2 vertauscht; Dresden druckt die Anschrift der Behörde vor.
+- Test am Original: `WG_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-lastenzuschuss.js` (L_BW, L_BB, L_HH, L_NW, L_BE, L_SN, L_RP, L_MV).
 
 ## Wohnberechtigungsschein (Stand 25.12.2026)
 Kein Bundesmuster. Landesvordruck → ausfüllen (`src/wbs-antrag.js`, Felder `src/wbs-felder.js`). Sonst `datenblatt()`: dieselben Angaben geordnet zum Abschreiben oder Beilegen.
@@ -62,6 +78,7 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 - Noch nicht in der App: Oberfläche, Texte, Paket.
 
 ## Quellen (geladen 25.12.2026)
+- Lastenzuschuss: BW https://sbwmedia.landbw.de/documents/wm/wohngeld/Lastenzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf · BB https://mil.brandenburg.de/sixcms/media.php/9/Lastenzuschuss_nach_WoGG_BUND.pdf · BE https://www.berlin.de/sen/stadt/_assets/service/formular-center/bereich-wohnen/bauwohnwog1-2.pdf · SN https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Lastenzuschuss.pdf · RP https://mkbwk.rlp.de/fileadmin/07/Bilder/Themen/Bauen_und_Wohnen/Wohngeld/Antrag_auf_Lastenzuschuss.pdf · MV https://land-mv.de/sites/default/files/documents/Antrag%2520auf%2520Lastenzuschuss.pdf · BY https://www.bauministerium.bayern.de/assets/stmi/wohnen/wohngeld/35_lz_antrag.pdf (nicht ausfüllbar)
 - BW https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf
 - BB https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf
 - SL https://www.saarland.de/SharedDocs/Downloads/DE/mibs/tp_bauen_und_wohnen/wohngeld/Antrag_Mietzuschuss.pdf?__blob=publicationFile&v=9

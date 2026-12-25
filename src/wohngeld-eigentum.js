@@ -51,7 +51,7 @@ var WohngeldEigentum = (function () {
     }
     if (['nein', 'weniger', 'mehr'].indexOf(w.eAendert) < 0) dazu('eAendert', 'wgKosten'); else if (w.eAendert !== 'nein') { var v = liste(w.eAenderungen); if (!v.length || !v.every(function (x) { return txt(x.art) && ende(x.ab) && txt(x.grund) && cent(x.betrag) !== null; })) dazu('eAenderungen', 'wgKosten'); }
     var nu = wahl(w.eNutzung, NUTZUNG); if (!nu) { dazu('eNutzung', 'wgNutzung'); return; }
-    var alleDa = nu.every(function (k) { if (flaeche(ob(w.eFlaechen)[k])) return true; dazu('eFlaechen:' + k, 'wgNutzung'); return false; });
+    var alleDa = !nu.filter(function (k) { if (flaeche(ob(w.eFlaechen)[k])) return false; dazu('eFlaechen:' + k, 'wgNutzung'); return true; }).length;
     if ((nu.length && alleDa && flaeche(w.flaeche) && nu.reduce(function (s, k) { return s + qm(w.eFlaechen[k]); }, 0) > qm(w.flaeche)) || (nu.indexOf('mit') >= 0 && w.nichtHaushalt === 'nein')) dazu('eNutzung', 'wgNutzung', 'widerspruch');
     if (nu.indexOf('ueber') >= 0 || nu.indexOf('mit') >= 0) { var e = ob(w.eEntgelt); if (!entgeltOk(e)) dazu('eEntgelt', 'wgNutzung'); else if (e.da === 'ja' && DRIN.reduce(function (s, k) { return s + (e[k] === 'ja' ? cent(e[k + 'B']) || 0 : 0); }, 0) > cent(e.betrag)) dazu('eEntgelt', 'wgNutzung', 'widerspruch'); }
   }
