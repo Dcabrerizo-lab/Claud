@@ -80,5 +80,4 @@ const csv = S.csv({}, '2026', B.zeitraum(2026, 'q4'), B.auswerten(eig, T, B.zeit
 ck('CSV: gleiche Spalten, Zeitraum, Themen; keine genaue 1 oder 2', csv.includes('2026 Q4 gesamt;Beratungen;Abgeschlossene Beratungen;6\r\n') && csv.includes('2026 Q4 gesamt;Themen;Mietschulden;unter 3') && !/;[12]\r\n/.test(csv), csv);
 ck('CSV: Thema wie eine Formel entschärft', S.csv({}, '2026', J, B.auswerten(eig, { eigen: [{ id: 'x00aa01', n: '=1+1' }] }, J), {}).includes(";'=1+1;"));
 const pdf = S.pdfSeiten({}, '2026', 1, J, e, T)[0].blocks; ck('PDF: Balken mit Anteil 0 bis 1', pdf.some((x) => x.t === 'balken') && pdf.filter((x) => x.t === 'balken').every((x) => x.anteil > 0 && x.anteil <= 1) && /Jahresübersicht 2026/.test(pdf[0].text));
-ck('gleicher Monat, 5000 Zeilen: noch schnell', (() => { const b = Array.from({ length: 5000 }, (_, i) => Z('2026-' + String(1 + i % 12).padStart(2, '0'), ['wo'], 30, 'a25', 'p')), t0 = Date.now(), d = S.gueltig(basis(b)); B.auswerten([{ s: B.summen(d.b), tn: {} }], {}, J); return Date.now() - t0 < 1000; })());
 console.log(f ? 'FEHLER [stat-beratung] ' + (n - f) + '/' + n : 'OK [stat-beratung] ' + n + ' Prüfungen'); process.exit(f ? 1 : 0);

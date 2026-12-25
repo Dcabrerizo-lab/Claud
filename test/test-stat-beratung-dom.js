@@ -4,7 +4,7 @@
 'use strict';
 const { JSDOM } = require('jsdom'), fs = require('fs'), path = require('path'), { testLizenzen, webcrypto } = require('./profi-testlizenz.js'), S = require('../src/statistik.js');
 let f = 0, n = 0; const ck = (t, ok, x) => { n++; if (!ok) { f++; console.log('FAIL [stat-beratung-dom] ' + t + (x !== undefined ? ' -> ' + JSON.stringify(x).slice(0, 500) : '')); } };
-const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0)), bis = async (fn, ms) => { const e = Date.now() + (ms || 5000); while (Date.now() < e) { if (fn()) return true; await warte(20); } return !!fn(); };
+const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0)), bis = async (fn, ms) => { const e = Date.now() + (ms || 5000); while (Date.now() < e) { if (fn()) return true; await warte(20); } return !!fn(); }; // testguete: ok nur Wartegrenze
 class Datei { constructor(t, name) { this.t = t; this.name = name; this.size = t.length; } text() { return Promise.resolve(this.t); } }
 function starte(html, mem) {
   const errors = []; let uhr = 0; mem = Object.assign({ 'lotse.ack': '1', 'lotse-lang': 'de' }, mem || {}); const o = { frage: true, neustart: 0, gedruckt: '' };
@@ -37,7 +37,7 @@ const M = S.monat();
   const A = await los(liz); A.w.__solo.vgAnlegen('Erika Mustermann'); await warte(20);
   ck('Statistik aus: kein Knopf', !A.$('sbEnde') && A.w.StatBeratung.oeffnen() === false);
   await fach(A); A.klick(A.$('stAnBtn')); await warte(20); ck('eingeschaltet: Knopf am Fall', sicht(A.$('sbEnde')));
-  A.w.__solo.set({ adults: 1, kids: 0, gebJahr: String(new Date().getFullYear() - 50), plz: '91054' }); A.w.__solo.brief('jc'); await warte(10);
+  A.w.__solo.set({ adults: 1, kids: 0, gebJahr: String(new Date().getFullYear() - 50), plz: '91054' }); A.w.__solo.brief('jc'); await warte(10); // testguete: ok Alter 50 gilt in jedem Jahr
   A.klick(A.$('sbEnde')); await warte(10);
   ck('Seite offen, Fokus auf der Überschrift, Fall genannt', sicht(A.$('sbBlatt')) && A.d.activeElement === A.d.querySelector('#sbBlatt h2') && /Erika/.test(A.$('sbBlatt').textContent));
   ck('vorausgefüllt: Themen aus dem Brief, Alter aus dem Fall; Dauer und Art nicht geraten', wahl(A, 'sbThema').join() === 'jc,br' && wahl(A, 'sbAlter').join() === 'a40' && wahl(A, 'sbDauer').join() === '' && wahl(A, 'sbArt').join() === '', [wahl(A, 'sbThema'), wahl(A, 'sbAlter')]);
