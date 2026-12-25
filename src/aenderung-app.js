@@ -12,13 +12,13 @@
 //  - Speicher: keine eigene Ablage. Antworten, Weggeklicktes und „schon gefragt“ stehen als Feld x in lotse.antraege (src/antraege.js), je Vorgang, mit PIN verschlüsselt, mit dem Vorgang
 //    kopiert und gelöscht. Geht bei der Weitergabe nie mit (src/weitergabe.js ohneMerk).
 // Texte zurzeit nur Deutsch (lang="de"), in anderen Sprachen mit dem übersetzten Hinweis ant.nurDe. Der Brief ist immer Deutsch.
-/* global Aenderung, Antraege, AntragsStand, Rules */
+/* global Aenderung, Antraege, AntragsStand, Rahmen, Rules */
 /* exported AenderungApp */
 var AenderungApp = (function () {
   'use strict';
   // ctx = { t, lang(), datumDe(Date), angaben() → Angaben des Checks oder null, anschrift() → { str, plz, ort } oder null, akte() → Haushaltsakte oder null,
   //         zeigen() (öffnet die Seite), zurueck() (zu „Meine Anträge“), check() (öffnet den Check), startAus() → true: Karte auf der Startseite nicht zeigen, nurLesen() → Ansicht für Ratsuchende im Beratungsmodus }
-  var ctx = null, frage = {} /* je Leistung, was gerade offen ist (nur Anzeige, nie gespeichert): { nr } Ergebnis eines Antrags, { damals: nr }, { bis: true } */, offenBrief = '', eigen = '', letzte = { k: '', r: null };
+  var ctx = null, frage = {} /* je Leistung, was gerade offen ist (nur Anzeige, nie gespeichert): { nr } Ergebnis eines Antrags, { damals: nr }, { bis: true } */, offenBrief = '', eigen = {} /* selbst geänderter Brieftext je Leistung */, gewaehlt = '' /* Leistung, die gerade zu sehen ist (nur Anzeige) */, letzte = { k: '', r: null };
   var SCHON = ['kindergeld', 'wohngeld', 'kiz', 'ggeld', 'gsa', 'uvg', 'elterngeld', 'pflege'];
   var BEZUG = { kindergeld: 'kindergeld', wohngeld: 'wohngeld', kiz: 'kiz', ggeld: 'grundsicherungsgeld', gsa: 'sozialamt' };
   var ENDET = /^aend\.ende\./; // Hinweis zum Ende der Bewilligung, Art je Leistung: Aenderung.ENDE
@@ -30,7 +30,7 @@ var AenderungApp = (function () {
     grund: 'Das ist anders als am {datum}:', grundZeit: 'Das ist neu:', melden: 'Bitte melde die Änderung', meldenV: 'Vielleicht musst du es melden', nichtBer: 'SoLo kann den Unterschied nicht berechnen',
     kAntrag: 'Antrag vorbereiten', kMelden: 'Änderung melden', kCheck: 'Angaben prüfen', auchMelden: 'Sag der Stelle die Änderung auch sofort.', auchMeldenV: 'Vielleicht musst du die Änderung auch melden.', auchBrief: 'Brief dafür öffnen', auchAntrag: 'Ein neuer Antrag ist danach auch möglich.', antragDaten: 'Deine Daten sind schon drin.', brief: 'SoLo schreibt den Brief für dich.',
     ruhig: 'Verglichen mit deinen früheren Angaben ändert sich nichts bei {namen}.', ohneSelbst: 'Melde Änderungen dort selbst.', ohne: 'Für {namen} ist kein früherer Stand gespeichert. SoLo kann nicht sagen, ob sich etwas geändert hat.', stand: 'Entscheiden muss das Amt.',
-    weg: 'Erledigt, nicht mehr zeigen', wegOk: 'Der Hinweis ist weg. Ändert sich noch etwas, meldet sich SoLo wieder.', fehler: 'Das ließ sich nicht speichern.', ja: 'Ja', nein: 'Nein',
+    weg: 'Erledigt, nicht mehr zeigen', wegAlle: 'Alles erledigt, nicht mehr zeigen', liste: 'Was sich ändern könnte', hier: 'Das siehst du gerade', kurz: 'Eine kurze Frage', mehr: 'Weitere Hinweise', wegOk: 'Der Hinweis ist weg. Ändert sich noch etwas, meldet sich SoLo wieder.', fehler: 'Das ließ sich nicht speichern.', ja: 'Ja', nein: 'Nein',
     fUmzug: 'Bist du umgezogen?', fKinder: 'Leben noch dieselben Kinder bei dir?', fBew: 'Hat das Amt {antrag} bewilligt?', fWelcher: 'Zu welchem Antrag gehört der Bescheid?', fSchon: 'Bekommst du schon etwas davon?', fSchonT: 'Dann sagt dir SoLo später, ob sich etwas ändert. Die Antwort ist freiwillig.', merken: 'Merken', nichts: 'Nichts davon', gemerkt: 'Gemerkt.',
     bLabel: 'Brief an die Stelle', bT: 'Prüfe den Text. Lücken [ … ] füllst du selbst aus.', drucken: 'Drucken oder teilen'
   };
@@ -160,7 +160,7 @@ var AenderungApp = (function () {
     var r = sichtbar(), nurFrage = r && !((r.zeig.length || r.fragen.length) && r.neu); if (!r || (nurFrage && id === 'aendAntraege') || (nurLesen() && (nurFrage || !r.zeig.length))) return null; // Ansicht für Ratsuchende: keine Karte, die nur aus einer Frage besteht; // die Frage selbst steht dort am Eintrag
     // Einmal gezeigt: Auch wenn die Angaben danach wieder so sind wie bei „Erledigt“, meldet sich SoLo (hin, zurück und wieder hin)
     if (r.wieder.some(function (x) { return !Antraege.daten().a[x].wieder; })) Antraege.aendern(function (d) { r.wieder.forEach(function (x) { d.a[x].wieder = true; }); }, true);
-    var b = deutsch(knopf('or-naechst aend-karte', null, function () { offenBrief = ''; eigen = ''; ctx.zeigen(); if (nurFrage) ctx.zurueck(); })), t = el('span', 'or-naechst-txt'), n = (nurFrage ? [] : r.zeig).map(function (x) { return x.leistung; }).filter(function (x, i, l) { return l.indexOf(x) === i; }); b.id = id;
+    var b = deutsch(knopf('or-naechst aend-karte', null, function () { offenBrief = ''; eigen = {}; ctx.zeigen(); if (nurFrage) ctx.zurueck(); })), t = el('span', 'or-naechst-txt'), n = (nurFrage ? [] : r.zeig).map(function (x) { return x.leistung; }).filter(function (x, i, l) { return l.indexOf(x) === i; }); b.id = id;
     t.appendChild(el('b', 'or-naechst-titel', !n.length ? s('karteF') : n.length === 1 ? s('karte1', { name: name(n[0]) }) : s('karteN', { n: n.length }))); t.appendChild(el('span', 'or-naechst-d', s('ansehen')));
     b.appendChild(t); b.appendChild(el('span', 'zeile-pfeil', '›')).setAttribute('aria-hidden', 'true'); return b;
   }
@@ -171,7 +171,7 @@ var AenderungApp = (function () {
   function oben(box) { if (!ctx) return; var k = karte('aendAntraege'), f = ((Antraege.daten() || {}).x || {}).f ? null : schonFrage(); if (k) box.appendChild(k); if (f) box.appendChild(f); }
   // Unter der Liste: weggeklickte Änderungen noch einmal ansehen, weitere laufende Leistungen nachtragen
   function unten(box) {
-    if (!ctx) return; var r = ergebnis(); if (r && !r.neu && (r.zeig.length || r.fragen.length)) { var p = deutsch(el('p')); p.appendChild(knopf('linkbtn aend-nochmal', s('nochmal'), function () { offenBrief = ''; eigen = ''; ctx.zeigen(); })); box.appendChild(p); }
+    if (!ctx) return; var r = ergebnis(); if (r && !r.neu && (r.zeig.length || r.fragen.length)) { var p = deutsch(el('p')); p.appendChild(knopf('linkbtn aend-nochmal', s('nochmal'), function () { offenBrief = ''; eigen = {}; ctx.zeigen(); })); box.appendChild(p); }
     if (((Antraege.daten() || {}).x || {}).f) { var f = schonFrage(); if (f) { f.classList.add('aend-nachtrag'); box.appendChild(f); } }
   }
   function zurueckAuf(text) { var alt = JSON.parse(text); return Antraege.aendern(function (d) { d.a = alt.a; if (alt.x) d.x = alt.x; else delete d.x; }); }
@@ -217,42 +217,53 @@ var AenderungApp = (function () {
       z.map(function (y) { return '- ' + y; }), ['', 'Bitte prüfen Sie, ob sich dadurch meine Leistung ändert, und teilen Sie mir mit, welche Nachweise Sie brauchen.', '', 'Mit freundlichen Grüßen', '', '[Unterschrift]']).join('\n');
   }
   function briefBox(x) {
-    var d = el('div', 'aend-brief'), ta = el('textarea', 'ms-text ant-brief-text'), l = el('label', '', s('bLabel')), m = el('p', 'small'); ta.id = 'aendBrief'; ta.rows = 16; l.htmlFor = ta.id; ta.value = eigen || brief(x); ta.addEventListener('input', function () { eigen = ta.value; }); // eigene Änderungen am Text überstehen jedes Neuzeichnen
+    var d = el('div', 'aend-brief'), ta = el('textarea', 'ms-text ant-brief-text'), l = el('label', '', s('bLabel')), m = el('p', 'small'); ta.id = 'aendBrief'; ta.rows = 16; l.htmlFor = ta.id; ta.value = eigen[x.leistung] || brief(x); ta.addEventListener('input', function () { eigen[x.leistung] = ta.value; }); // eigene Änderungen am Text überstehen jedes Neuzeichnen
     m.setAttribute('role', 'status');
     d.appendChild(l); d.appendChild(el('p', 'small', s('bT'))); d.appendChild(ta); var b = el('div', 'btns'); b.appendChild(knopf('btn klein', s('drucken'), function () { Antraege.ausgeben(ta.value, 'Aenderung-mitteilen', m); })); d.appendChild(b); d.appendChild(m); return d;
   }
   function eintragEl(x) {
-    var p = plan(x), k = x.leistung, a = el('article', 'ant-e aend-e'), melden = function () { offenBrief = offenBrief === k ? '' : k; eigen = ''; render(); var t = offenBrief ? $('aendBrief') : null, w = $('aend-' + k); if (t) t.focus(); else if (w) w.querySelector('.aend-knopf').focus(); }, antrag = function () { Antraege.vorbereiten(x.leistung); };
-    a.id = 'aend-' + k; a.appendChild(el('h3', 'ant-titel', name(x.leistung))); a.appendChild(el('p', 'aend-status aend-' + (/^(neu|mehr)$/.test(x.art) && p.status !== s('nichtBer') ? 'gut' : 'acht'), p.status));
+    var p = plan(x), k = x.leistung, a = el('article', 'ant-e aend-e'), melden = function () { offenBrief = offenBrief === k ? '' : k; delete eigen[k]; render(); var t = offenBrief ? $('aendBrief') : null, w = $('aend-' + k); if (t) t.focus(); else if (w) w.querySelector('.aend-knopf').focus(); }, antrag = function () { Antraege.vorbereiten(x.leistung); };
+    a.id = 'aend-' + k; a.appendChild(el('h3', 'ant-titel', name(x.leistung))); a.appendChild(el('p', 'aend-status aend-' + (/^(neu|mehr)$/.test(x.art) && p.status !== s('nichtBer') ? 'gut' : 'acht'), p.status)); var gr = grund(x, p.status); if (gr) a.appendChild(gr);
     p.saetze.forEach(function (t) { a.appendChild(el('p', '', t)); });
     if (p.auch) { var au = el('p', 'aend-auch', s(p.auch === 'melden' ? (p.sicher ? 'auchMelden' : 'auchMeldenV') : 'auchAntrag') + ' '); au.appendChild(knopf('linkbtn', s(p.auch === 'melden' ? 'auchBrief' : 'kAntrag'), p.auch === 'melden' ? melden : antrag)); a.appendChild(au); }
-    var b = knopf('btn aend-knopf' + (p.art === 'antrag' ? ' primary' : ' ghost'), s(p.art === 'antrag' ? 'kAntrag' : p.art === 'melden' ? 'kMelden' : 'kCheck'), p.art === 'antrag' ? antrag : p.art === 'melden' ? melden : ctx.check);
+    var b = knopf('btn aend-knopf ' + (offenBrief === k ? 'ghost' : 'primary'), s(p.art === 'antrag' ? 'kAntrag' : p.art === 'melden' ? 'kMelden' : 'kCheck'), p.art === 'antrag' ? antrag : p.art === 'melden' ? melden : ctx.check);
     if (p.art === 'melden') b.setAttribute('aria-expanded', String(offenBrief === k)); if (p.art !== 'lesen') a.appendChild(b); if (offenBrief === k) a.appendChild(briefBox(x)); return a;
   }
   function antwort(f, ja) { var r = ergebnis(); if (!r) return; merkeX(function (x) { x.q = Object.assign({}, x.q); x.q[f] = [r.sk[f], ja]; }); fokus('aendInhalt'); }
+  // Was zu dieser Leistung anders ist: gegenüber dem Tag des Vergleichs, dazu reine Zeitgründe
+  function grund(x, status) { // was schon als Überschrift dasteht, nicht noch einmal
+    var g = eindeutig(x.aenderungen.map(grundText)), z = eindeutig(x.zeit.map(zeitText)).filter(function (t) { return t !== status; }), k = el('div', 'aend-grund'); if (g.length) k.appendChild(liste(x.beantragt && x.seit ? s('grund', { datum: tagDe(x.seit) }) : s('grundZeit'), g)); if (z.length) k.appendChild(liste(s('grundZeit'), z)); return k.firstChild ? k : null;
+  }
+  // Schon beantwortete Rückfragen, änderbar
+  function antworten(ziel, r, lesen) {
+    r.antw.forEach(function (x) { var p = el('p', 'aend-antwort', s(x[0] === 'u' ? 'antwU' : 'antwK') + ': ' + (x[1] ? 'ja' : 'nein')); if (!lesen) { p.appendChild(document.createTextNode(' ')); var b = knopf('linkbtn aend-aendern', s('aendern'), function () { gewaehlt = ''; merkeX(function (y) { y.q = Object.assign({}, y.q); delete y.q[x[0]]; }); fokus('aendInhalt'); }); b.setAttribute('aria-label', s('aendern') + ': ' + s(x[0] === 'u' ? 'antwU' : 'antwK')); p.appendChild(b); } ziel.appendChild(p); });
+  }
   function render() {
-    startKarte(); var seite = $('ordnerAenderung'), box = $('aendInhalt'); if (!seite || !box) return; box.textContent = ''; if (seite.hidden || !ctx) return;
-    nurDe(box); var in1 = deutsch(el('div', 'aend')), r = ergebnis(); box.appendChild(in1); $('aendH').textContent = s('h'); deutsch($('aendH'));
-    if (!r || !(r.zeig.length || r.fragen.length)) { in1.appendChild(el('p', 'muted', s('leer'))); if (r) klein(in1, r); return; }
-    var g = eindeutig([].concat.apply([], r.zeig.map(function (x) { return x.aenderungen.map(grundText); }))), z = eindeutig([].concat.apply([], r.zeig.map(function (x) { return x.zeit.map(zeitText); })));
-    if (g.length || z.length) { var k = el('div', 'aend-grund'); eindeutig(r.zeig.map(function (x) { return x.beantragt && x.aenderungen.length ? x.seit : ''; })).sort().forEach(function (tag) { var l = eindeutig([].concat.apply([], r.zeig.filter(function (x) { return (x.beantragt ? x.seit : '') === tag; }).map(function (x) { return x.aenderungen.map(grundText); }))); if (l.length && (tag || !r.zeig.some(function (x) { return x.beantragt && x.aenderungen.length; }))) k.appendChild(liste(tag ? s('grund', { datum: tagDe(tag) }) : s('grundZeit'), l)); }); if (z.length) k.appendChild(liste(s('grundZeit'), z)); in1.appendChild(k); }
-    var lesen = nurLesen(); r.antw.forEach(function (x) { var p = el('p', 'aend-antwort', s(x[0] === 'u' ? 'antwU' : 'antwK') + ': ' + (x[1] ? 'ja' : 'nein')); if (!lesen) { p.appendChild(document.createTextNode(' ')); var b = knopf('linkbtn aend-aendern', s('aendern'), function () { merkeX(function (y) { y.q = Object.assign({}, y.q); delete y.q[x[0]]; }); fokus('aendInhalt'); }); b.setAttribute('aria-label', s('aendern') + ': ' + s(x[0] === 'u' ? 'antwU' : 'antwK')); p.appendChild(b); } in1.appendChild(p); });
-    if (r.fragen.indexOf('u') >= 0 && !lesen) in1.appendChild(janein(s('fUmzug'), function () { antwort('u', true); }, function () { antwort('u', false); }));
-    if (r.fragen.indexOf('k') >= 0 && !lesen) in1.appendChild(janein(s('fKinder'), function () { antwort('k', true); }, function () { antwort('k', false); }));
-    r.zeig.forEach(function (x) { in1.appendChild(eintragEl(x)); }); klein(in1, r);
-    if (r.neu && r.zeig.length && !lesen) in1.appendChild(knopf('btn ghost aend-weg', s('weg'), function () {
+    startKarte(); var seite = $('ordnerAenderung'), box = $('aendInhalt'); if (!seite || !box) return; box.textContent = ''; if (seite.hidden) gewaehlt = ''; if (seite.hidden || !ctx) return;
+    nurDe(box); var in1 = deutsch(el('div', 'aend')), r = ergebnis(), lesen = nurLesen(); box.appendChild(in1); $('aendH').textContent = s('h'); deutsch($('aendH'));
+    if (!r || !(r.zeig.length || r.fragen.length)) { in1.appendChild(el('p', 'muted', s('leer'))); if (r) { klein(in1, r); antworten(in1, r, lesen); } return; }
+    // Aufbau wie überall (docs/SEITEN-AUFBAU.md): eine Sache – zuerst eine offene Frage, sonst eine Leistung; die übrigen stehen in der Liste daneben (PC) oder darunter (Handy)
+    var F = { u: 'fUmzug', k: 'fKinder' }, offen = lesen ? [] : r.fragen, da = r.zeig.filter(function (x) { return x.leistung === gewaehlt; })[0], frageJetzt = !da && offen.length ? offen[0] : '', x0 = da || (frageJetzt ? null : r.zeig[0]);
+    var rahmen = Rahmen.bauen(in1, { name: s('liste') }), re = rahmen.rechts, gehe = function (id) { return function () { gewaehlt = id; render(); var h = re2(); if (h) { h.tabIndex = -1; h.focus(); } }; }, re2 = function () { return document.querySelector('#aendInhalt .aend-e h3, #aendInhalt .aend-frage-t'); };
+    var l = (offen.length ? [{ id: 'frage', titel: s('kurz'), text: '', stand: frageJetzt ? 'jetzt' : 'offen', fn: gehe('') }] : []).concat(r.zeig.map(function (x) { return { id: x.leistung, titel: name(x.leistung), text: plan(x).status, stand: x === x0 ? 'jetzt' : 'offen', fn: gehe(x.leistung) }; }));
+    if (l.length > 1) Rahmen.schritte(rahmen.links, l, { h: s('liste'), jetzt: s('hier'), aendern: s('ansehen'), id: 'aendZ-' });
+    if (frageJetzt) re.appendChild(janein(s(F[frageJetzt]), function () { antwort(frageJetzt, true); }, function () { antwort(frageJetzt, false); }));
+    if (x0) re.appendChild(eintragEl(x0)); klein(re, r); antworten(re, r, lesen);
+    if (r.neu && r.zeig.length && !lesen) re.appendChild(knopf('linkbtn aend-weg', s(r.zeig.length > 1 ? 'wegAlle' : 'weg'), function () {
       var vor = JSON.stringify(Antraege.daten()), jetzt = ctx.angaben(), ok = Antraege.aendern(function (d) {
         d.x = Object.assign({}, d.x); d.x.w = (d.x.w || []).filter(function (y) { return r.sigs.indexOf(y) < 0; }).concat(r.sigs).slice(-60);
         Object.keys(d.a).forEach(function (id) { var e = d.a[id], m = (e.antr || []).length && AntragsStand.lage(e).damals < 0 && jetzt ? stand(id) : null; if (m) d.a[id] = Object.assign({}, e, { merkGez: m }); if (m) delete d.a[id].wieder; });
       });
-      if (!ok) { in1.appendChild(el('p', 'msg', s('fehler'))).setAttribute('role', 'alert'); return; }
+      if (!ok) { re.appendChild(el('p', 'msg', s('fehler'))).setAttribute('role', 'alert'); return; }
       ctx.zurueck(); Antraege.melde(s('wegOk'), function () { zurueckAuf(vor); });
     }));
   }
   function liste(titel, l) { var d = el('div'), u = el('ul'); d.appendChild(el('p', '', titel)); l.forEach(function (t) { u.appendChild(el('li', '', t)); }); d.appendChild(u); return d; }
   function klein(box, r) {
-    if (r.ruhig.length) box.appendChild(el('p', 'small muted aend-ruhig', s('ruhig', { namen: aufzaehlen(r.ruhig.filter(function (x, i, l) { return l.map(function (y) { return y.leistung; }).indexOf(x.leistung) === i; }).map(function (x) { return name(x.leistung) + (x.seit ? ' (seit ' + tagDe(x.seit) + ')' : ''); })) }))); if (r.offen.length) box.appendChild(el('p', 'small muted aend-offen', s('offenA', { namen: namen(r.offen) }))); if (r.laeuft.length) box.appendChild(el('p', 'small muted aend-laeuft', s('laeuftN', { namen: namen(r.laeuft) }))); r.ohneBis.map(function (id) { return Aenderung.ENDE[id].art; }).filter(function (x, i, l) { return l.indexOf(x) === i; }).forEach(function (art) { box.appendChild(el('p', 'aend-ohnebis', namen(r.ohneBis.filter(function (id) { return Aenderung.ENDE[id].art === art; })) + ': ' + s('aend.ohneEnde.' + art))); }); if (r.ohne.length) box.appendChild(el('p', 'small muted aend-ohne', s('ohne', { namen: namen(r.ohne) }) + ' ' + s('ohneSelbst')));
+    var allein = !r.zeig.length && !r.fragen.length, d = allein ? box : el('details', 'aend-mehr'); // Unverändertes ist Beiwerk: zum Aufklappen, außer es steht sonst nichts da
+    if (r.ruhig.length) d.appendChild(el('p', 'small muted aend-ruhig', s('ruhig', { namen: aufzaehlen(r.ruhig.filter(function (x, i, l) { return l.map(function (y) { return y.leistung; }).indexOf(x.leistung) === i; }).map(function (x) { return name(x.leistung) + (x.seit ? ' (seit ' + tagDe(x.seit) + ')' : ''); })) }))); if (r.offen.length) d.appendChild(el('p', 'small muted aend-offen', s('offenA', { namen: namen(r.offen) }))); if (r.laeuft.length) d.appendChild(el('p', 'small muted aend-laeuft', s('laeuftN', { namen: namen(r.laeuft) }))); r.ohneBis.map(function (id) { return Aenderung.ENDE[id].art; }).filter(function (x, i, l) { return l.indexOf(x) === i; }).forEach(function (art) { box.appendChild(el('p', 'aend-ohnebis', namen(r.ohneBis.filter(function (id) { return Aenderung.ENDE[id].art === art; })) + ': ' + s('aend.ohneEnde.' + art))); }); if (r.ohne.length) box.appendChild(el('p', 'small muted aend-ohne', s('ohne', { namen: namen(r.ohne) }) + ' ' + s('ohneSelbst')));
     if (r.zeig.length) box.appendChild(el('p', 'small muted', s('stand')));
+    if (!allein && d.firstChild) { d.insertBefore(el('summary', '', s('mehr')), d.firstChild); box.appendChild(d); }
   }
 
   function init(c) {
@@ -261,6 +272,6 @@ var AenderungApp = (function () {
     render();
   }
   // Vorgangswechsel, Löschen, Sperre: offener Brief zu
-  function zuruecksetzen() { frage = {}; offenBrief = ''; eigen = ''; letzte = { k: '', r: null }; render(); }
+  function zuruecksetzen() { frage = {}; gewaehlt = ''; offenBrief = ''; eigen = {}; letzte = { k: '', r: null }; render(); }
   return { init: init, render: render, oben: oben, unten: unten, zusatz: zusatz, beimSpeichern: beimSpeichern, zuruecksetzen: zuruecksetzen, brief: brief, plan: plan, TEXTE: T };
 })();
