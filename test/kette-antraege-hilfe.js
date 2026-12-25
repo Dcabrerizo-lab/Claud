@@ -60,8 +60,6 @@ function jobcenter(s, personen, feste, tippen) {
   }
   return { gefragt, spaeter, runden: k, ende: titel(s) };
 }
-// Vor dem Erstellen fragt SoLo „Was stimmt?“, wenn Check und Antrag sich widersprechen (src/akte-check-app.js vorFormular): „So lassen“
-const soLassen = (s) => { const b = blatt(s) && blatt(s).querySelector('.ac-spaeter'); if (b) klick(s, b); };
 // Vordrucke füllen lassen und die gefangenen Sätze liefern; je = true: Jobcenter, Formular für Formular (die gemeinsame Druckdatei braucht echte PDFs)
 // „Was stimmt?“ (Check und Antrag verschieden, src/akte-check-app.js) kommt vor dem Erstellen: hier „So lassen“, gemerkt in s.streit. Beide Richtungen prüft test/test-akte-check-app.js
 function soLassen(s) { if (!/^Was stimmt\?/.test(titel(s))) return; (s.streit = s.streit || []).push([...blatt(s).querySelectorAll('.ac-streit')].map((z) => z.dataset.ac)); klick(s, blatt(s).querySelector('.ac-spaeter')); }
