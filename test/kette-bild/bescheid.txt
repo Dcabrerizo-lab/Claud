@@ -14,8 +14,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -964,8 +964,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -1439,8 +1439,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -2865,8 +2865,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -3238,8 +3238,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -4490,8 +4490,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -4876,8 +4876,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -5872,8 +5872,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -6244,8 +6244,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -7902,8 +7902,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -8653,8 +8653,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -10571,8 +10571,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -11149,8 +11149,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -12758,8 +12758,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -13419,8 +13419,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -14768,8 +14768,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -15325,8 +15325,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -15915,8 +15915,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -17454,8 +17454,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -17520,8 +17520,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -18896,8 +18896,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -21220,8 +21220,8 @@
 -           "Werte prüfen"
 -       div.btns
 -         button#elScan.btn.primary
--           span#elScanT data-t="el.scanHier"
--             "Diesen Brief scannen"
+-           span#elScanT data-t="el.fotoWeb"
+-             "Foto vom Brief wählen"
 -         button#elPdf.btn.ghost
 -           span data-t="el.pdf"
 -             "PDF wählen"
@@ -21286,8 +21286,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"
@@ -23167,8 +23167,8 @@
 +           "Werte prüfen"
 +       div.btns
 +         button#elScan.btn.primary
-+           span#elScanT data-t="el.scanHier"
-+             "Diesen Brief scannen"
++           span#elScanT data-t="el.fotoWeb"
++             "Foto vom Brief wählen"
 +         button#elPdf.btn.ghost
 +           span data-t="el.pdf"
 +             "PDF wählen"

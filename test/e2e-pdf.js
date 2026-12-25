@@ -2,6 +2,7 @@
 // pdf.js 4.10.38 (legacy) kommt im Browser von jsDelivr (mit Prüfsumme); im Test liefert eine Weiterleitung dieselbe Version aus app/node_modules (gleiche Datei, kein Netz nötig).
 // Eingescannte PDFs (Seite als Bild → Texterkennung) prüft test/app-test.js mit der Texterkennung der App.
 'use strict';
+const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
@@ -24,7 +25,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.route('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/legacy/build/**', (r) => { geladen++; const name = r.request().url().split('/').pop(); r.fulfill({ path: path.join(PDFJS, name), contentType: 'application/javascript', headers: { 'Access-Control-Allow-Origin': '*' } }); });
   await p.goto(APP + '#briefe'); await p.waitForTimeout(300);
   ok('Übersicht: „PDF wählen“ klein unter dem Foto-Knopf (Scan zuerst)', await p.isVisible('#elPdf') && await p.evaluate(() => document.getElementById('einlesen').classList.contains('el-start')));
-  await p.click('#brief-jc');
+  await kachel(p, '#brief-jc');
   ok('In der Kachel: Knopf „PDF wählen“', await p.isVisible('#elPdf'));
   ok('pdf.js wird erst bei Bedarf geladen', geladen === 0);
   await p.setInputFiles('#elPdfFile', jc);
@@ -34,12 +35,12 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Digitales PDF: Beträge übernommen', (await p.inputValue('#bs-b-regel')) === '920' && (await p.inputValue('#bs-b-zahl')) === '1501.33' && (await p.inputValue('#bs-datum')) === '2026-03-12');
   ok('Digitales PDF: Formular nach dem Einlesen offen', await p.isVisible('#p-bescheid > :nth-child(2)'));
   ok('pdf.js aus der festen Version 4.10.38 geladen (Programm und Worker)', geladen >= 2, geladen);
-  await p.click('#briefZurueck'); await p.click('#brief-wg');
+  await p.click('#briefZurueck'); await kachel(p, '#brief-wg');
   await p.setInputFiles('#elPdfFile', kaputt);
   await p.waitForFunction(() => /nicht lesen/.test(document.getElementById('elMsg').textContent), null, { timeout: 30000 }).catch(() => {});
   ok('Keine PDF-Datei: verständliche Meldung', /Passwort/.test(await p.textContent('#elMsg')), await p.textContent('#elMsg'));
   await p.click('#briefZurueck');
-  await p.click('#brief-ab'); await p.click('#brief-af');
+  await kachel(p, '#brief-ab'); await kachel(p, '#brief-af');
   ok('Antragsformular: Knopf „PDF-Datei wählen“', await p.isVisible('label[for=sc-pdf]'));
   await p.setInputFiles('#sc-pdf', form);
   await p.waitForFunction(() => document.getElementById('sc-out').textContent.length > 20, null, { timeout: 30000 }).catch(() => {});

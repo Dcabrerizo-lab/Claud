@@ -40,6 +40,7 @@
   "bp.w.bg": "Toutes les personnes que le Jobcenter compte ensemble : vous, votre conjoint ou partenaire et vos enfants non mariés de moins de 25 ans dans le foyer (§ 7 Abs. 3 SGB II).",
   "bp.wg.p": "Scannez la décision de Wohngeld. SoLo recalcule selon la loi sur l’aide au logement.",
   "bp.wid.fehlt": "Il manque encore : {liste}. C’est pourquoi le recours n’a pas encore de motifs chiffrés. Il respecte quand même le délai. Vous enverrez les motifs plus tard.",
+  "briefe.wahl": "Sans photo : choisissez vous-même l'expéditeur",
   "briefe.ab.lead": "Scannez la lettre ou le formulaire. SoLo reconnaît ce que c’est.",
   "briefe.ab.wahl": "Ou choisissez vous-même :",
   "dn.set.t": "Sous les délais, avertissements et remarques, la phrase originale en allemand apparaît en petit. Vous pouvez la comparer avec le courrier ou la montrer à quelqu’un.",

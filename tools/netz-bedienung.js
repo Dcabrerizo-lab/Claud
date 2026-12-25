@@ -75,7 +75,7 @@ const bild = (name) => adb('exec-out screencap -p > netz/' + name + '.png');
   bild('2-check');
 
   // 3. Brief prüfen mit Text (Jobcenter, Aufforderung mit Frist), Frist übernehmen
-  await ansicht('briefe'); await klick('#brief-jc'); await warte(800);
+  await ansicht('briefe'); await klick('#briefWahlBtn'); await klick('#brief-jc'); await warte(800);
   await js(() => { const b = document.getElementById('elPasteBox'); if (b && b.hidden) document.getElementById('elPaste').click(); });
   await tippe('#elText', 'Jobcenter Musterstadt\nDatum: 01.12.2026\nAufforderung zur Mitwirkung\nBitte reichen Sie diese Unterlagen bis spätestens 15.12.2026 ein.\n§§ 60, 66 SGB I');
   await klick('#elLesen'); await warte(1500);

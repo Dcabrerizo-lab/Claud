@@ -1704,7 +1704,7 @@
     return top ? t('res.meist', { was: top.was, betrag: wegBetrag(top.b) }) : '';
   }
   function kopfErgebnis(ja, passend, out) {
-    var h = $('h-res'), key = ja > 0 ? 'res.gut' : 'res.h';
+    var h = $('h-res'), key = ja > 0 ? 'res.h' : 'res.h';
     h.setAttribute('data-t', key); h.textContent = t(key);
     var satz = $('resSatz'), meist = out ? meistSatz(out) : '';
     satz.hidden = !(passend > 0);
@@ -4483,6 +4483,11 @@
     ['af', 'briefe.formular', 'briefe.formular.t', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 8h8M8 12h5M8 16h3"/><path d="M13.5 16l1.8 1.8 3.2-3.6"/>']
   ];
   var abVon = false; // „Anderer Brief“ oder „Formular“ über die gemeinsame Kachel geöffnet: „Zurück“ führt dorthin
+  // Absender-Liste auf der Brief-Startseite: zugeklappt, Foto zuerst (Entscheidung David 25.12.2026). Offen im Beratungsmodus und wenn
+  // Foto oder PDF nicht lesbar war (elFehler), damit niemand feststeckt. Test [brief-wahl-zu].
+  var wahlAuf = false;
+  function wahlSetzen(auf) { wahlAuf = !!auf; $('v-briefe').classList.toggle('wahl-zu', !wahlAuf); $('briefWahlBtn').setAttribute('aria-expanded', String(wahlAuf)); }
+  $('briefWahlBtn').addEventListener('click', function () { wahlSetzen(!wahlAuf); });
   function zeigeAnsicht(a, fokus) {
     if (langRest) langNachholen(); // Übersetzung verborgener Ansichten (Sprachwechsel) vor dem Zeigen fertig machen
     if (ANSICHTEN.indexOf(a) < 0) a = 'start';
@@ -4513,6 +4518,7 @@
     if (a === 'sparen') spRender(false);
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
+    if (a === 'briefe' && a !== vorA) wahlSetzen(beratung);
     if (a === 'briefe' && a !== vorA && briefArt) briefAuffrischen(briefArt);
     if (VAR_PFLEGE) varAnsicht(a);
     document.querySelectorAll('#appnav button').forEach(function (b) { if (b.getAttribute('data-ansicht') === navA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -5916,7 +5922,7 @@
     if (jcMehr) $('elMehrBox').appendChild($('elSelbst')); else $('elScan').parentNode.appendChild($('elSelbst'));
     $('elMehr').hidden = !jcMehr || $('elSelbst').hidden;
     elT($('elSelbstT'), jcMehr ? 'el.selbstBeratung' : 'el.selbst');
-    elT($('elScanT'), elGesammelt ? 'el.mehr' : briefArt ? 'el.scanHier' : 'el.scan');
+    elT($('elScanT'), elGesammelt ? 'el.mehr' : NATIVE ? 'el.scanHier' : 'el.fotoWeb'); // Browser: gleicher Name wie auf der Brief-Startseite (es öffnet sich die Dateiauswahl; Übersichtlichkeit Ü8, David 25.12.2026)
     // Nach dem ersten Scan ist „Weitere Seite scannen“ nur noch zweitrangig; Hauptaktion ist dann „Werte prüfen“ in der Meldung
     $('elScan').classList.toggle('primary', !elGesammelt); $('elScan').classList.toggle('ghost', !!elGesammelt);
   }
@@ -6188,7 +6194,7 @@
   function elMerker() { var nr = elLaufNr; elAbbruchHinweis = false; return { unsicher: [], mitBild: false, aktuell: function () { return nr === elLaufNr; } }; }
   function elQuelleNeu(foto) { if (!elGesammelt) elQuelle = { foto: false, unsicher: [] }; if (foto) elQuelle.foto = true; return elMerker(); }
   function elFertig(text, merk) { elQuelle.unsicher = elQuelle.unsicher.concat((merk && merk.unsicher) || []); elBusy = false; $('elScan').disabled = false; elGesammelt = (elGesammelt ? elGesammelt + '\n' : '') + text; elPlatz(); textLesen(elGesammelt); }
-  function elFehler(e) { elBusy = false; $('elScan').disabled = false; elNachricht(/cancel/i.test(String(e && (e.message || e) || '')) ? '' : t('el.fehler')); }
+  function elFehler(e) { var ab = /cancel/i.test(String(e && (e.message || e) || '')); elBusy = false; $('elScan').disabled = false; if (!ab) wahlSetzen(true); elNachricht(ab ? '' : t('el.fehler')); }
   $('elScan').addEventListener('click', function () {
     if (elBusy) return;
     if (NATIVE) { elBusy = true; $('elScan').disabled = true; elNachricht(t('el.lese')); elQuelleNeu(true); fotoText().then(elNurAktuell(elFertig), elNurAktuell(elFehler)); return; }
@@ -6202,7 +6208,7 @@
     var nurAktuell = elNurAktuell(function (fn) { fn(); });
     pdfLesen(f, function (i, n) { nurAktuell(function () { elNachricht(t('el.pdfSeite', { n: String(i), m: String(n) })); }); }, merk).then(elNurAktuell(function (text) {
       $('elPdf').disabled = false; elGesammelt = ''; if (merk.mitBild) elQuelle.foto = true; elFertig(text, merk);
-    }), elNurAktuell(function () { elQuelle = vorher; elBusy = false; $('elScan').disabled = false; $('elPdf').disabled = false; elNachricht(t('el.pdfFehler')); }));
+    }), elNurAktuell(function () { elQuelle = vorher; elBusy = false; $('elScan').disabled = false; $('elPdf').disabled = false; wahlSetzen(true); elNachricht(t('el.pdfFehler')); }));
   });
   $('elFile').addEventListener('change', function () {
     var f = $('elFile').files && $('elFile').files[0]; if (!f) return;
@@ -6232,7 +6238,7 @@
     for (k in BRIEF_TEIL) if (BRIEF_TEIL[k] === war) art = k;
     if (abVon && (art === 'an' || art === 'af')) { briefOeffnen('ab'); var u = $('brief-' + art); if (u) u.focus(); return; } // eine Ebene hoch: zur gemeinsamen Kachel
     briefOeffnen(null);
-    var z = $('brief-' + (art === 'an' || art === 'af' ? 'ab' : art)); if (z) z.focus();
+    var z = wahlAuf ? $('brief-' + (art === 'an' || art === 'af' ? 'ab' : art)) : $('briefWahlBtn'); if (z) z.focus(); // Liste zugeklappt (Brief kam per Foto): Fokus auf dem Knopf darüber
   } // „← Zurück“ in einer Kachel (über src/navigation.js)
   if ($('navHilfe')) $('navHilfe').addEventListener('click', function () { if (window.Bausteine) Bausteine.hilfeOeffnen(); }); // Menü links (PC, Beratungsmodus)
   document.querySelectorAll('#appnav button[data-ansicht]').forEach(function (b) { b.addEventListener('click', function () {

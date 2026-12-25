@@ -98,7 +98,7 @@ var Ausfuellhilfe = (function () {
   // geöffnete Vorgang nicht mehr dazu, schließt das Blatt, statt Werte eines anderen Vorgangs zu zeigen
   function vorgang() { try { return ctx && ctx.vorgang ? String(ctx.vorgang() || '') : ''; } catch (e) { return ''; } }
   var UI = {
-    h: ['Ausfüllhilfe', 'Hilfe beim Ausfüllen'],
+    h: ['Antrag ausfüllen', 'Antrag ausfüllen'], // gleicher Name wie die Startkachel dw.antrag (Übersichtlichkeit Ü5, David 25.12.2026)
     wahlT: ['SoLo erklärt das amtliche Formular Abschnitt für Abschnitt. Ausfüllen und unterschreiben musst du selbst.', 'SoLo erklärt das Formular Schritt für Schritt. Du füllst es selbst aus. Du unterschreibst selbst.'],
     wahlH: ['Für welchen Antrag?', 'Für welchen Antrag?'],
     passt: ['passt laut deinem Check', 'passt zu deinem Check'],
