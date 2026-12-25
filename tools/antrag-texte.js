@@ -31,9 +31,9 @@ function istText(s) {
   if (/^[A-Z0-9_-]+$/.test(t) && !/^(IBAN|EU)$/.test(t)) return false;
   return true;
 }
-function muster(s) { // Platzhalter durchzählen; {n}, {name} aus dem Quelltext bleiben mit eigenem Namen
-  let i = 0;
-  return s.replace(/\u0001+/g, () => '{' + (++i) + '}').replace(/\s+/g, ' ').trim();
+function muster(s) { // Platzhalter durchzählen: „Hat {n} …“ und 'Hat ' + name + ' …' werden derselbe Schlüssel „Hat {1} …“
+  const da = {}; let i = 0;
+  return s.replace(/\u0001+/g, () => '{_' + (++i) + '}').replace(/\{(\w+)\}/g, (x, n) => '{' + (da[n] = da[n] || Object.keys(da).length + 1) + '}').replace(/\s+/g, ' ').trim();
 }
 function lies(datei, auchKlein) {
   const acorn = require('acorn'), code = fs.readFileSync(path.join(ROOT, 'src', datei), 'utf8'), aus = new Map();
@@ -58,9 +58,29 @@ function lies(datei, auchKlein) {
   })(baum, null);
   return aus;
 }
-function alle() { const aus = new Map(); DATEIEN.forEach((d) => lies(d).forEach((ort, s) => { if (!aus.has(s)) aus.set(s, ort); })); return aus; }
-module.exports = { DATEIEN, alle, lies, ROOT };
+const ZUSATZ = path.join(__dirname, 'antrag-texte-zusatz.json'); // Sätze der Rechenteile, die auf dem Bildschirm stehen; dazu die Texte aus src/antrag-leseblatt.js und src/antrag-sprache.js
+const OHNE = path.join(__dirname, 'antrag-texte-ohne.json'); // nicht übersetzen: Bruchstücke, Bundesländer, Bezeichnungen nur für das deutsche Blatt
+const ORT = path.join(ROOT, 'src', 'lang', 'antragsweg'), SPRACHEN = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'];
+const json = (d) => (fs.existsSync(d) ? JSON.parse(fs.readFileSync(d, 'utf8')) : null);
+function alle() { const aus = new Map(); json(ZUSATZ).forEach((s) => aus.set(s, 'zusatz')); DATEIEN.forEach((d) => lies(d).forEach((ort, s) => { if (!aus.has(s)) aus.set(s, ort); })); json(OHNE).forEach((s) => aus.delete(s)); return aus; }
+function schreibe(l, o) { fs.writeFileSync(path.join(ORT, l + '.json'), JSON.stringify(o, null, 0).replace(/","/g, '",\n"') + '\n'); }
+const platz = (s) => (s.match(/\{\w+\}/g) || []).sort().join(), zahlen = (s) => [...new Set(s.replace(/\{\w+\}/g, '').match(/\d+/g) || [])].sort().join();
+const BEGRIFF = /\b(Familienkasse|Jobcenter|Jugendamt|Sozialamt|BAföG|SGB|IBAN|Wohngeld|Kinderzuschlag|Kindergeld|Elterngeld|Unterhaltsvorschuss)\b/g;
+// Übersetzte Datei einlesen: eine Zeile je Text in der Reihenfolge von --offen; die erste und jede zehnte Zeile beginnt mit „@Nummer “. „-“ = bleibt deutsch
+function einlesen(l, datei, liste) {
+  const nr = new Map(), o = json(path.join(ORT, l + '.json')) || {}, f = [], teile = []; liste.forEach((x, k) => nr.set(x[0], k));
+  fs.readFileSync(datei, 'utf8').replace(/\n+$/, '').split('\n').forEach((z) => { const m = /^@(\d+) (.*)$/.exec(z); if (m) teile.push({ a: nr.get(+m[1]), n: +m[1], z: [m[2]] }); else if (teile.length) teile[teile.length - 1].z.push(z); });
+  let neu = 0; teile.forEach((b, i) => { const c = teile[i + 1], soll = c ? c.a - b.a : null; if (b.a === undefined || (soll !== null && soll !== b.z.length)) { f.push('Block @' + b.n + ': ' + b.z.length + ' Zeilen statt ' + soll + ', nicht übernommen'); return; }
+    b.z.forEach((t, j) => { t = t.trim(); if (!t || t === '-' || !liste[b.a + j]) return; const [n, d] = liste[b.a + j], m = (w) => f.push(n + ' ' + w + ': ' + d + ' → ' + t);
+      if (platz(d) !== platz(t)) { m('Platzhalter'); return; } if (zahlen(d) !== zahlen(t)) m('Zahl'); if (/\?$/.test(d) !== /[?؟]$/.test(t)) m('Fragezeichen'); (d.match(BEGRIFF) || []).forEach((w) => { if (!t.includes(w)) m('Begriff ' + w); }); o[d] = t; neu++; }); });
+  schreibe(l, o); console.log(l + ': ' + neu + ' übernommen, gesamt ' + Object.keys(o).length + (f.length ? '\nPrüfen:\n  ' + f.slice(0, 60).join('\n  ') : ', keine Auffälligkeit'));
+}
+module.exports = { DATEIEN, SPRACHEN, ORT, alle, lies, ROOT };
 if (require.main === module) {
-  let n = 0, z = 0; DATEIEN.forEach((d) => { const l = lies(d); let c = 0; l.forEach((o, s) => { c += s.length; }); console.log(d, l.size, c); n += l.size; });
-  const a = alle(); a.forEach((o, s) => { z += s.length; }); console.log('gesamt', n, 'verschieden', a.size, 'Zeichen', z);
+  const [was, l, x, y] = process.argv.slice(2), liste = [...alle().keys()].map((s, i) => [i + 1, s]);
+  if (was === '--offen') { const o = json(path.join(ORT, l + '.json')) || {}, da = liste.filter((z) => !o[z[1]]).slice(0, +x || 400); console.log(da.map((z) => z[0] + ' ' + z[1]).join('\n')); }
+  else if (was === '--einlesen') einlesen(l, x, y === 'alle' ? liste : liste.filter((z) => !(json(path.join(ORT, l + '.json')) || {})[z[1]]));
+  else { // --luecken (Standard); --aufraeumen entfernt Übersetzungen, deren deutscher Text nicht mehr vorkommt
+    SPRACHEN.forEach((s) => { const o = json(path.join(ORT, s + '.json')) || {}, k = new Set(liste.map((z) => z[1])), alt = Object.keys(o).filter((d) => !k.has(d)); if (was === '--aufraeumen') { alt.forEach((d) => { delete o[d]; }); schreibe(s, o); } console.log(s.padEnd(6) + ' übersetzt ' + String(liste.filter((z) => o[z[1]]).length).padStart(5) + ' von ' + liste.length + ', nicht mehr gebraucht ' + alt.length); });
+  }
 }
