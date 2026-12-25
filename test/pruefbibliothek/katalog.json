@@ -4801,6 +4801,25 @@
    ],
    "turnus": "jede Änderung"
   },
+  {
+   "id": "pc-ansicht-rs",
+   "bereich": "Bedienung",
+   "pruefung": "PC-Ansicht ohne Lizenz ab 1024 px: Start mit Frist zuerst, dann angefangener Antrag, dann Check, jeder Knopf führt richtig; leer mit kurzer Erklärung; Check mit Schritten und „ändern“; Ergebnis als Liste mit genau einer offenen Karte; nichts für Berater auf keiner Seite, über Suche oder Adresse; unter 1024 px und im Beratungsmodus unverändert; anderer Vorgang zeigt nichts vom vorigen; kein ständiges Neuzeichnen; 13 Sprachen vollständig",
+   "herkunft": "Entwurf von David freigegeben (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pc-ansicht.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
 
   {
    "id": "af-antragsweg-app",

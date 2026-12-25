@@ -27,6 +27,7 @@ async function bis(fn, ms) { const ende = Date.now() + (ms || 3000); while (Date
 const BERATER_IDS = ['beratungBtn', 'beratungT', 'sfAllesBtn', 'sfAllesT', 'zsBtn', 'zsT', 'setFach', 'stFach', 'kbOpen', 'klientBlatt', 'vgAktiv', 'kwHerkunft', 'ergBlatt',
   'beratungBand', 'rsAnBand', 'rsAnBtn', 'hilfeBerTeil', 'rsZurueckZeile', 'rsPinForm',
   'stAnBtn', 'stAnT', 'stBereich', // Statistik ohne Namen (Monatssummen) (src/statistik.js, 13.12.2026; eigener Test test/test-statistik-dom.js [statistik-dom])
+  'apKopf', 'apFlaeche', 'apRechenweg', // Arbeitsplatz am PC (src/arbeitsplatz.js, 25.12.2026; eigener Test test/test-arbeitsplatz.js)
   'bwStart', 'bwKzBtn', 'bwKzT']; // Berater-Startseite „Fälle“ und Schalter „nur Kürzel“ (src/faelle.js, 13.12.2026; eigener Test test/test-berater-faelle.js [bw-faelle])
 const FASSUNGEN = [
   // Vollversion wird seit 13.12.2026 nicht mehr ausgeliefert (Entscheidung David): neue Tests nur für Start und Pflege
@@ -89,7 +90,7 @@ function sichtbarText(A, wurzel) {
       A.w.__solo.beratung(true); A.klick(A.$('beratungBtn')); await warte(20);
       check(N + 'ohne Lizenz: Einschalten über Regler/Test-Hilfe bleibt wirkungslos', A.w.SoloBeratung.an() === false && A.mem['lotse.beratung'] === '0');
       // Suche: keine Treffer zu Berater-Inhalten
-      for (const q of ['Beratungsmodus', 'Fachkraft', 'Berater', 'Für Fachkräfte']) check(N + 'ohne Lizenz: Suche „' + q + '“ ohne Treffer „Für Fachkräfte“', !suche(A, q).includes('e-fach'));
+      for (const q of ['Beratungsmodus', 'Fachkraft', 'Berater', 'Für Fachkräfte', 'Rechenweg', 'Was wäre wenn', 'Zweisprachig', 'Fallliste', 'Statistik', 'Beratungszeit']) check(N + 'ohne Lizenz: Suche „' + q + '“ ohne Treffer „Für Fachkräfte“', !suche(A, q).includes('e-fach'));
       // Kleiner Link in „Über die App“
       A.w.__solo.unterseite('einst', 'about'); await warte(10);
       const link = A.$('fachLizenzBtn');
