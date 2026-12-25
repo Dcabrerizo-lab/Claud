@@ -1,5 +1,6 @@
 // Fragen-Tabelle Kindergeld (Hauptantrag KG 1 und Anlage Kind). Rechenteil: src/kindergeld-antrag.js. Form: Kopf von test/fragen-lauf.js und Bauvorschrift 25.12.2026.
 // Bedeutung der Fragen am 25.12.2026 mit dem Vordruck (Stand September 2025) und seinen Hinweisen verglichen. Ohne Bildschirm, ohne Speicher.
+// Stammdaten, „seit“ beim Familienstand, Kinder anlegen und deren Seiten: src/fragen/gemeinsam.js.
 // Zusätze zur Form: liste mit max 1 = ein zusammengehöriger Satz Angaben; Unterfrage frei: true = darf leer bleiben; gruende auch als function (k).
 var FragenKindergeld = (function () {
   'use strict';
@@ -29,14 +30,8 @@ var FragenKindergeld = (function () {
     return { art: 'wahl', text: text, wahl: function () { return [['leiblich', 'Leibliches Kind'], ['adoptiv', 'Adoptivkind'], ['stief', 'Stiefkind', 'Kind aus einer anderen Beziehung'], ['pflege', 'Pflegekind'], ['enkel', 'Enkelkind']].concat(id === 'zuPartner' ? [['keins', 'Nichts davon']] : []); },
       lies: function (k) { return (k.p.kg || {})[id]; }, setz: function (k, v) { kg(k)[id] = v; if (k.p.kiz) delete k.p.kiz[id]; } };
   }
-  var SEIT = { getrennt: ['Seit wann lebst du dauerhaft getrennt?', 'Seit wann lebt {n} dauerhaft getrennt?'], geschieden: ['Seit wann bist du geschieden?', 'Seit wann ist {n} geschieden?'], aufgehoben: ['Seit wann ist deine Lebenspartnerschaft aufgehoben?', 'Seit wann ist die Lebenspartnerschaft von {n} aufgehoben?'] };
 
   var fragen = {
-    // Noch kein Kind in der Akte. Nur anfügen, nie jemanden entfernen
-    kind: { art: 'liste', text: 'Welche Kinder hast du?', hilfe: 'Trage alle Kinder ein, auch die, für die du schon Kindergeld bekommst.', neu: 'Weiteres Kind', max: 12,
-      felder: { vor: { art: 'text', text: 'Wie heißt das Kind mit Vornamen?' }, nach: { art: 'text', text: 'Wie heißt das Kind mit Nachnamen?' }, geb: { art: 'datum', text: 'Wann ist das Kind geboren?' } },
-      lies: function (k) { return kinder(k.a).map(function (x) { return { vor: x.p.vor, nach: x.p.nach, geb: x.p.geb }; }); },
-      setz: function (k, l) { var da = kinder(k.a); l.forEach(function (e, i) { var p = da[i] ? da[i].p : { rolle: 'kind', jn: {} }; p.vor = e.vor; p.nach = e.nach; p.geb = e.geb; if (!da[i]) k.a.personen.push(p); }); A().kennungen(k.a); } },
     // Ohne Person: Bei keinem Kind steht „beantragen“ → ein Kind auswählen
     status: { art: 'wahl', text: function (k) { return k.p ? 'Was gilt beim Kindergeld für ' + kind(k) + '?' : 'Für welches Kind möchtest du Kindergeld beantragen?'; },
       hilfe: function (k) { var x = alter(k); return x === null || x < 18 ? '' : x >= 25 ? 'Ab 25 geht das nur bei einer Behinderung, die schon vorher da war und wegen der das Kind nicht für sich sorgen kann.' : 'Ab 18 geht das nur in bestimmten Fällen, zum Beispiel in Schule, Ausbildung oder Studium.'; },
@@ -62,10 +57,7 @@ var FragenKindergeld = (function () {
     auslandGeld: jaNein('auslandGeld', 'Hattest du in den letzten 5 Jahren Anspruch auf Geld für {n} aus dem Ausland oder zum Beispiel von der EU?', 'Hatte jemand von euch in den letzten 5 Jahren Anspruch auf Geld für {n} aus dem Ausland oder zum Beispiel von der EU?', 'Zum Beispiel ausländisches Kindergeld.'),
     arbeitAusland: jaNein('arbeitAusland', 'Hast du in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?', 'Hat jemand von euch in den letzten 5 Jahren außerhalb von Deutschland gearbeitet?', 'Auch selbständig oder in der Entwicklungshilfe.'),
     stelleAusland: jaNein('stelleAusland', 'Hast du in den letzten 5 Jahren in Deutschland für einen anderen Staat oder die NATO-Streitkräfte gearbeitet?', 'Hat jemand von euch in den letzten 5 Jahren in Deutschland für einen anderen Staat oder die NATO-Streitkräfte gearbeitet?', 'Zum Beispiel in einer Botschaft oder einem Konsulat.'),
-    entsandt: jaNein('entsandt', 'Hast du in den letzten 5 Jahren in Deutschland im Auftrag eines Arbeitgebers mit Sitz im Ausland gearbeitet?', 'Hat jemand von euch in den letzten 5 Jahren in Deutschland im Auftrag eines Arbeitgebers mit Sitz im Ausland gearbeitet?', 'Zum Beispiel von der Firma hierher geschickt.'),
-    // Nennt fehlende() nicht (der Antrag geht auch ohne, dann von Hand). Der Bildschirm kann sie direkt nach dem Familienstand zeigen
-    getrenntSeit: { art: 'datum', nach: 'familienstand', frei: true, wenn: function (k) { return !!SEIT[(k.p || {}).familienstand]; }, text: function (k) { var s = SEIT[(k.p || {}).familienstand] || ['Seit wann gilt dieser Familienstand?', 'Seit wann gilt dieser Familienstand?']; return s[k.i ? 1 : 0].replace('{n}', txt(k.p.vor) || 'diese Person'); }, hilfe: function (k) { return (k.p || {}).familienstand === 'getrennt' ? 'Getrennt heißt: Mindestens einer von beiden will die Trennung auf Dauer.' : ''; },
-      lies: function (k) { return k.p.getrenntSeit; }, setz: function (k, v) { k.p.getrenntSeit = v; } }
+    entsandt: jaNein('entsandt', 'Hast du in den letzten 5 Jahren in Deutschland im Auftrag eines Arbeitgebers mit Sitz im Ausland gearbeitet?', 'Hat jemand von euch in den letzten 5 Jahren in Deutschland im Auftrag eines Arbeitgebers mit Sitz im Ausland gearbeitet?', 'Zum Beispiel von der Firma hierher geschickt.')
   };
   function bekannt(k) { return /^(angaben|verstorben)$/.test(k.eintrag.lage); }
 
@@ -73,10 +65,11 @@ var FragenKindergeld = (function () {
   var FELD = { nach: 'Nachname', vor: 'Vorname', gebort: 'Geburtsort', anschrift: 'Anschrift', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', kontoName: 'Name zum Konto', antragName: 'dein Name', p_nach: 'Nachname der Partnerin oder des Partners', p_vor: 'Vorname der Partnerin oder des Partners', p_staat: 'Staatsangehörigkeit der Partnerin oder des Partners', o_nach: 'Nachname des anderen Elternteils', o_vor: 'Vorname des anderen Elternteils', o_anschrift: 'Anschrift des anderen Elternteils', o_staat: 'Staatsangehörigkeit des anderen Elternteils' };
   function feld(rest) { return FELD[rest] || (/^[kz]\dvor$/.test(rest) ? 'Name eines weiteren Kindes' : 'eine Angabe'); }
 
+  function wert(k) { return txt((k || {}).wert) ? ' (' + txt(k.wert) + ')' : ''; } // k.wert setzt der Bildschirm ein, wenn er ihn kennt
+
   return {
     antrag: 'kindergeld', name: 'Kindergeld', kurz: 'Monatliches Geld für dein Kind, egal wie viel du verdienst.', modul: modul, laender: null,
     seiten: {
-      haushalt: { titel: 'Deine Kinder', hilfe: '' }, person: { titel: 'Angaben zur Person', hilfe: '' }, familie: { titel: 'Familienstand', hilfe: '' },
       kgKinder: { titel: 'Zu diesem Kind', hilfe: '' }, kgFragen: { titel: 'Arbeit und Geld der Eltern', hilfe: 'Die Familienkasse fragt das bei jedem Kind.' }
     },
     fragen: fragen,
@@ -91,7 +84,7 @@ var FragenKindergeld = (function () {
       'zu:anschriftKind': 'Anschrift des Kindes und der Grund, warum es nicht bei dir wohnt', 'zu:anderer': 'Fehlende Angaben zum anderen Elternteil', 'zu:vorher': 'Punkt 4: wer wann Kindergeld beantragt oder bekommen hat, Familienkasse und Kindergeldnummer',
       'zu:dienst': 'Punkt 5: Name und Geburtsdatum der Person im öffentlichen Dienst', 'zu:auslandGeld': 'Punkt 6: wer das Geld bekommen hat, Art, Höhe, Zeitraum und Stelle', 'zu:ausland': 'Punkt 7: wer gearbeitet hat, Zeitraum, Arbeitgeber mit Anschrift und Ort',
       anlageAusland: 'Zusätzlich die „Anlage Ausland“ der Familienkasse ausfüllen', weiterePerson: 'Es gibt noch einen weiteren Elternteil, die Zeile reicht nur für eine Person: Schreibe die Angaben auf ein Extrablatt', annahmebeschluss: 'Bei einem Adoptivkind: Beschluss des Familiengerichts über die Adoption beilegen',
-      'zuLang:': function (rest) { return 'Zu lang für das Feld, bitte selbst eintragen: ' + feld(rest); }, 'feld:': function (rest) { return 'Bitte selbst eintragen: ' + feld(rest); }
+      'zuLang:': function (rest, k) { return 'Zu lang für das Feld, bitte klein von Hand eintragen: ' + feld(rest) + wert(k); }, 'feld:': function (rest, k) { return 'Bitte selbst eintragen: ' + feld(rest) + wert(k); }
     },
     gruende: { widerspruch: 'Bisher steht bei keinem Kind, dass du Kindergeld beantragen möchtest. Ohne Kind gibt es keinen Antrag.' },
     lauf: function () { }

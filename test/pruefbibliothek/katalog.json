@@ -6733,6 +6733,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-elterngeld",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Elterngeld: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat), anderer Elternteil im Haushalt oder außerhalb richtig zugeordnet, Lebensmonate mit richtigem Datum, jeder Grund aus pruefeMonate() in einfachen Worten, „keine“ nie aus einer leeren Liste gefolgert, jeder Punkt „von Hand“ mit Text",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-elterngeld.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

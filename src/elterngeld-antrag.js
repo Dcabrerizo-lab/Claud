@@ -276,6 +276,6 @@ var ElterngeldAntrag = (function () {
       return noch(rest).then(function (s) { s.zuLang = s.zuLang.concat(weg); if (name) s.nameZuLang = true; return s; });
     });
   }
-  return { FASSUNGEN: FASSUNGEN, AB: AB, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, geschwister: geschwister, pruefeMonate: pruefeMonate, lebensmonat: lebensmonat, fuellen: fuellen };
+  return { kindVon: kindVon, andere: andere, brauchtB: brauchtB, allein: allein, stichtag: stichtag, stufe: stufe, FASSUNGEN: FASSUNGEN, AB: AB, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, bestaetige: bestaetige, geschwister: geschwister, pruefeMonate: pruefeMonate, lebensmonat: lebensmonat, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = ElterngeldAntrag;

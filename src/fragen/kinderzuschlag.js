@@ -1,5 +1,6 @@
 // Fragen-Tabelle Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, Anlage Kind). Rechenteil: src/kinderzuschlag-antrag.js. Form: Kopf von test/fragen-lauf.js und Bauvorschrift 25.12.2026.
 // Bedeutung der Fragen am 25.12.2026 mit den Vordrucken (September 2024 und Juli 2026) und den Hinweisen (Juli 2026) verglichen. Ohne Bildschirm, ohne Speicher.
+// Stammdaten, Kinder anlegen, Wohnen, Warmwasser und deren Seiten: src/fragen/gemeinsam.js.
 // Zusätze zur Form: liste mit max 1 = ein zusammengehöriger Satz Angaben; gruende auch als function (k); bei „widerspruch“ nennt aendern: [Kürzel], was außer der Frage selbst falsch sein kann.
 var FragenKinderzuschlag = (function () {
   'use strict';
@@ -57,12 +58,6 @@ var FragenKinderzuschlag = (function () {
   function tageWahl() { var l = []; for (var i = 1; i <= 12; i++) l.push([String(i), i === 1 ? '1 Tag' : i + ' Tage']); return l.concat([['13 bis 17', '13 bis 17 Tage', 'Etwa die Hälfte der Zeit'], ['mehr als 17', 'Mehr als 17 Tage']]); }
 
   var fragen = {
-    // Noch kein Kind in der Akte. Nur anfügen, nie jemanden entfernen
-    kind: { art: 'liste', text: 'Welche Kinder gehören zu deiner Familie?', hilfe: 'Trage alle Kinder ein, die bei dir leben, auch wenn sie nur manchmal da sind.', neu: 'Weiteres Kind', max: 12,
-      felder: { vor: { art: 'text', text: 'Wie heißt das Kind mit Vornamen?' }, nach: { art: 'text', text: 'Wie heißt das Kind mit Nachnamen?' }, geb: { art: 'datum', text: 'Wann ist das Kind geboren?', zufall: function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(2008, 2025); } } },
-      lies: function (k) { return kinder(k.a).map(function (x) { return { vor: x.p.vor, nach: x.p.nach, geb: x.p.geb }; }); },
-      setz: function (k, l) { var da = kinder(k.a); l.forEach(function (e, i) { var p = da[i] ? da[i].p : { rolle: 'kind', jn: {} }; p.vor = e.vor; p.nach = e.nach; p.geb = e.geb; if (!da[i]) k.a.personen.push(p); }); A().kennungen(k.a); } },
-
     // ---------- Start ----------
     laeuft: ja('laeuft', 'Bekommst du gerade schon Kinderzuschlag?', '', 'Kinderzuschlag ist etwas anderes als Kindergeld. Er wird immer für 6 Monate bewilligt.'),
     stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Sie können sich seit dem letzten Mal geändert haben.', aendern: ['laeuft', 'vermoegen', 'mehrbedarf', 'schwanger', 'entbindung', 'ausbildung', 'stationaer', 'auslandGeld', 'lage', 'elternteil', 'wenigUnterhalt', 'staendig', 'abwesend', 'anwesend'],
@@ -128,7 +123,7 @@ var FragenKinderzuschlag = (function () {
     mehrbedarf: feld('mehrbedarf', { art: 'jn', text: function (k) { return !k.p ? (partner(k.a) ? 'Hat jemand von euch beiden wegen einer besonderen Lage höhere Kosten, die zählen sollen?' : 'Hast du wegen einer besonderen Lage höhere Kosten, die zählen sollen?') : 'Hat ' + name(k) + ' wegen einer besonderen Lage höhere Kosten, die zählen sollen?'; },
       hilfe: function (k) { return (k.p ? 'Zum Beispiel: Schwangerschaft, schwere Behinderung oder teure Ernährung wegen einer Krankheit.' : 'Zum Beispiel: alleinerziehend, schwanger, schwere Behinderung, teure Ernährung wegen Krankheit.') + ' Freiwillige Angabe.'; } }),
     schwanger: feld('schwanger', { art: 'jn', text: function (k) { return k.p ? 'Geht es bei ' + name(k) + ' um eine Schwangerschaft?' : partner(k.a) ? 'Geht es bei euch um eine Schwangerschaft?' : 'Geht es um eine Schwangerschaft?'; }, hilfe: '' }),
-    entbindung: feld('entbindung', { art: 'datum', text: 'Wann soll das Baby zur Welt kommen?', hilfe: 'Der voraussichtliche Termin steht im Mutterpass.', zufall: function (k, z) { return '1' + z.zahl(0, 9) + '.0' + z.zahl(1, 6) + '.' + (+k.tag.slice(0, 4) + 1); } }),
+    entbindung: feld('entbindung', { art: 'datum', aendern: ['schwanger'], text: 'Wann soll das Baby zur Welt kommen?', hilfe: 'Der Termin steht im Mutterpass. Er muss heute oder später sein.', zufall: function (k, z) { return '1' + z.zahl(0, 9) + '.0' + z.zahl(1, 6) + '.' + (+k.tag.slice(0, 4) + 1); } }),
 
     // ---------- Andere Personen im Haushalt ----------
     verhMir: feld('verhMir', { art: 'text', text: function (k) { return 'Wie ist ' + name(k) + ' mit dir verwandt?'; }, hilfe: 'Zum Beispiel: Mutter, Bruder, Enkelkind oder nicht verwandt.' }),
@@ -161,12 +156,14 @@ var FragenKinderzuschlag = (function () {
   var FELD = { kopf: 'dein Name', name: 'Name', frueher: 'früherer Nachname', anschrift: 'Anschrift', staat: 'Staatsangehörigkeit', tel: 'Telefonnummer', inhaber: 'Name zum Konto', p_name: 'Name der Partnerin oder des Partners', p_staat: 'Staatsangehörigkeit der Partnerin oder des Partners', ferienZeit: 'Zeitraum des Ferienjobs', km: 'Kilometer zur Arbeit', i_km: 'Kilometer zur Arbeit', p_km: 'Kilometer zur Arbeit' };
   function feldName(r) { return FELD[r] || (/^k\dname$/.test(r) ? 'Name eines Kindes' : /^a\d/.test(r) ? 'Punkt 5: Kind, das nicht ständig bei dir ist' : /^z\d/.test(r) ? 'Punkt 6: Kind, das zeitweise bei dir ist' : /^w\d/.test(r) ? 'Punkt 7: weitere Person im Haushalt' : 'eine Angabe'); }
 
+  function wert(k) { return txt((k || {}).wert) ? ' (' + txt(k.wert) + ')' : ''; } // k.wert setzt der Bildschirm ein, wenn er ihn kennt
+
   return {
     antrag: 'kinderzuschlag', name: 'Kinderzuschlag', kurz: 'Geld zusätzlich zum Kindergeld, wenn dein Einkommen für die ganze Familie nicht reicht.', modul: modul, laender: null,
     seiten: {
-      haushalt: { titel: 'Deine Familie', hilfe: '' }, kizStart: { titel: 'Zum Antrag', hilfe: '' }, person: { titel: 'Angaben zur Person', hilfe: '' }, familie: { titel: 'Familienstand', hilfe: '' }, kizPerson: { titel: 'Weitere Angaben', hilfe: '' },
+      kizStart: { titel: 'Zum Antrag', hilfe: '' }, kizPerson: { titel: 'Weitere Angaben', hilfe: '' },
       kizKinder: { titel: 'Zu diesem Kind', hilfe: '' }, kizAndere: { titel: 'Wer wohnt noch bei dir?', hilfe: '' }, kizKind: { titel: 'Lage des Kindes', hilfe: '' }, kizEinnahmen: { titel: 'Einnahmen', hilfe: 'Es geht nur um die Art. Die Beträge stehen in den Nachweisen.' }, kizAusgaben: { titel: 'Ausgaben', hilfe: 'Es geht nur um die Art. Die Beträge stehen in den Nachweisen.' },
-      wohnen: { titel: 'Wohnen', hilfe: '' }, kizWohnen: { titel: 'Nachweise zur Wohnung', hilfe: '' }, heizung: { titel: 'Heizung', hilfe: '' }, kizVermoegen: { titel: 'Vermögen', hilfe: '' }, kizMehrbedarf: { titel: 'Mehrbedarf', hilfe: '' }
+      kizWohnen: { titel: 'Nachweise zur Wohnung', hilfe: '' }, kizVermoegen: { titel: 'Vermögen', hilfe: '' }, kizMehrbedarf: { titel: 'Mehrbedarf', hilfe: '' }
     },
     fragen: fragen,
     hand: {
@@ -179,7 +176,7 @@ var FragenKinderzuschlag = (function () {
       'anlage:vermoegen': 'Zusätzlich die „Anlage zum erheblichen Vermögen“ ausfüllen', 'anlage:selbst': 'Zusätzlich die „Anlage zum Einkommen aus selbständiger Tätigkeit“ ausfüllen', 'anlage:kiz7': 'Nur bei teurer Ernährung wegen einer Krankheit: Vordruck KiZ 7 mit ärztlicher Bescheinigung', 'anlage:unterhalt': 'Zusätzlich die „Anlage zu Unterhalt und Unterhaltsvorschuss“ ausfüllen',
       'nachweis:mehrbedarf': 'Nachweis über den Mehrbedarf beilegen, zum Beispiel Mutterpass oder Schwerbehindertenausweis. Nur alleinerziehend: kein Nachweis nötig', 'nachweis:person': 'Nachweis über Ausbildung, stationäre Einrichtung oder das Geld aus dem Ausland beilegen', 'nachweis:lage': 'Nachweis über Schule, Studium, Wohnheim oder stationäre Einrichtung des Kindes beilegen',
       verwandtschaft: 'Punkt 1 der Anlage Kind: Der Vordruck hat nur Kästchen für leibliche Kinder und Stiefkinder. Schreibe das Verhältnis dazu, zum Beispiel Adoptivkind', 'pruefen:unterhalt': 'Frage bei der Familienkasse, ob du die „Anlage zu Unterhalt und Unterhaltsvorschuss“ brauchst',
-      'zuLang:': function (rest) { return 'Zu lang für das Feld, bitte selbst eintragen: ' + feldName(rest); }, 'feld:': function (rest) { return 'Bitte selbst eintragen: ' + feldName(rest); }
+      'zuLang:': function (rest, k) { return 'Zu lang für das Feld, bitte klein von Hand eintragen: ' + feldName(rest) + wert(k); }, 'feld:': function (rest, k) { return 'Bitte selbst eintragen: ' + feldName(rest) + wert(k); }
     },
     gruende: {
       veraltet: function (k) { var id = (k.x || {}).id; return id === 'stand' ? 'Der Antrag fragt nach deiner Lage jetzt. Deine Antworten sind aus einem früheren Monat.' : id === 'belege' ? 'Deine Antwort ist aus einem früheren Monat. Schau kurz, ob sie noch stimmt.' : 'Deine Antwort ist aus einem früheren Monat. Es zählen jetzt andere 6 Monate.'; },
