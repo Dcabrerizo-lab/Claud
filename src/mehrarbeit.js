@@ -127,7 +127,7 @@ var Mehrarbeit = (function () {
   //   leist: Summe der Leistungen zum Leben (summeWW): { bekannt, lo, hi, wert, ok, ids, wahl, enthalten, offen, ohneBetrag }. unsicher: Eine beteiligte Leistung hat keinen festen Betrag, passt nicht sicher zu einer anderen
   //   oder hängt an einem neuen Antrag (Unterhaltsvorschuss) → bleibt und bleibtNachMiete sind null. auchPruefen: andere Karten, die sich ändern und nicht in der Summe stehen
   //   Feste Zahl (bleibt) nur, wenn alle gezählten Karten „ja“ sind, sonst unsicher. schaetzung: Mittelwert, wenn nur das der Grund ist (nie als sicherer Betrag zeigen), sonst null.
-  //   wennBewilligt/wennNicht: { von, bis, nachMieteVon, nachMieteBis }, wenn dieselbe Leistung vorher und nachher nur möglich ist: beide Male bewilligt oder beide Male nicht. Die Ansicht zeigt dann diese zwei Fälle statt der breiten Spanne.
+  //   moeglich: diese Karten; wennBewilligt/wennNicht: { von, bis, nachMieteVon, nachMieteBis }, wenn dieselbe Leistung vorher und nachher nur möglich ist: beide Male bewilligt oder beide Male nicht. Die Ansicht zeigt dann diese zwei Fälle statt der breiten Spanne.
   //   bleibtVon/bleibtBis, bleibtNachMieteVon/bleibtNachMieteBis: „voraussichtlich zwischen … und …“ (Miete beim Amt nach Orientierung, keine Zusage), auch bei unsicher; null nur, wenn eine beteiligte Karte keine Ober- oder Untergrenze hat (ohne Betrag, „mindestens“, Angabe fehlt).
   //     „bis zu“ und nur mögliche Karten zählen von 0 bis zum Betrag. Die Spanne gilt für den üblichen Weg und ohne das, was die Hinweise ausnehmen (z. B. Elterngeld).
   //   ww.mieteAngemessen (Miete steigt) und ww.mieteGrenze (ohne Umzug): Das Amt (Grundsicherungsgeld, Grundsicherung, Hilfe zum Lebensunterhalt) erkennt die Miete vielleicht nicht ganz an → immer unsicher
@@ -305,7 +305,7 @@ var Mehrarbeit = (function () {
     var beide = l0.ids.concat(l0.offen).filter(function (id) { return l1.ids.concat(l1.offen).indexOf(id) >= 0 && z0[id].stand === 'vielleicht' && z1[id].stand === 'vielleicht'; });
     var auch = je.filter(function (x) { return x.geaendert && LEBEN.concat(['kindergeld', 'uvg']).indexOf(x.id) < 0 && (/^(ja|vielleicht)$/.test(x.vorher.stand) || /^(ja|vielleicht)$/.test(x.nachher.stand)); }).map(function (x) { return x.id; });
     return { angaben: neu, netto: { vorher: o0.h.netto, nachher: o1.h.netto }, leist: { vorher: l0, nachher: l1 }, kinder: { vorher: k0, nachher: k1 }, bleibt: bleibt, bleibtNachMiete: unsicher ? null : r2(bleibt - dm), schaetzung: !ohneSumme && moegl ? mittel : null, bleibtVon: sp.von, bleibtBis: sp.bis, bleibtNachMieteVon: sp.nachMieteVon, bleibtNachMieteBis: sp.nachMieteBis,
-      wennBewilligt: beide.length ? spanne({ ids: beide, ja: true }) : null, wennNicht: beide.length ? spanne({ ids: beide, ja: false }) : null, wechsel: l0.ids.join(',') !== l1.ids.join(','), wege: { vorher: o0.wege, nachher: o1.wege },
+      moeglich: beide, wennBewilligt: beide.length ? spanne({ ids: beide, ja: true }) : null, wennNicht: beide.length ? spanne({ ids: beide, ja: false }) : null, wechsel: l0.ids.join(',') !== l1.ids.join(','), wege: { vorher: o0.wege, nachher: o1.wege },
       unsicher: unsicher, auchPruefen: auch, wahl: l0.wahl || l1.wahl, je: je, hinweise: hin };
   }
   // Vorschlag für die Texte der Hinweise; in src/lang kommen sie erst mit der Ansicht

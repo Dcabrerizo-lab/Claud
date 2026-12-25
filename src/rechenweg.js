@@ -1,5 +1,5 @@
 // „So hat SoLo gerechnet“ (Vorschlag aus dem Vergleich mit der Konkurrenz, von David übernommen 25.12.2026): je Leistung die einzelnen Rechenschritte als Zeilen.
-// NUR der Rechenteil: rein, ohne Oberfläche, läuft in Node. Noch nicht im Paket (scripts/build.js); die Ansicht folgt nach Davids OK zum PC-Entwurf.
+// NUR der Rechenteil: rein, ohne Oberfläche, läuft in Node. Ansicht: src/rechenweg-app.js (nur für Beratungsstellen).
 // Keine zweite Rechnung: Der Regelkern merkt sich zu jedem angezeigten Betrag die Zwischenwerte, mit denen er entstanden ist (Rules.rechenwerte, src/rules.js mitWeg). Dieses Modul
 // schreibt sie nur als Zeilen auf. Deshalb passt der Rechenweg immer zu genau dem Betrag auf der Karte; zeigt eine Karte keinen Betrag und keinen Grund aus der Rechnung, gibt es keinen.
 //
