@@ -59,6 +59,8 @@ Kein Bundesmuster und kein Landesvordruck gefunden, auch nicht für Bayern: Das 
 - `src/sozialhilfe-antrag.js`: `fehlende()`, `eintraege()`, `vonHand()`, `datenblatt()`, `fuellen(P, L, …)`. Test am Original: `GSA_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-sozialhilfe-antrag.js`.
 - Beide Vordrucke gelten nur für das genannte Sozialamt (`nurStelle`). Andere Stelle oder unbekannte Fassung → Datenblatt. Marburg-Biedenkopf wird nicht zugeordnet (nur ein Landkreis, Entscheidung 25.12.2026).
 - Schwerbehindertenausweis: § 152 Abs. 5 SGB IX https://www.gesetze-im-internet.de/sgb_9_2018/__152.html (gelesen 25.12.2026).
+- In jeder Fassung werden alle Einnahmearten gefragt. Arten ohne eigene Zeile zählen unter „Sonstige Einkünfte“ mit und werden in `vonHand()` genannt; „Kein Einkommen“ nur, wenn alles verneint ist.
+- `stelle()`: Hinweis, ob vielleicht eine andere Stelle oder Leistung passt (§ 41 Abs. 2, 3 und 3a, § 21 SGB XII, gelesen 25.12.2026: https://www.gesetze-im-internet.de/sgb_12/__41.html, https://www.gesetze-im-internet.de/sgb_12/__21.html). Keine Sperre, keine Zusage.
 - Falle XFA: Die Datei Straubing-Bogen enthält eine zweite Fassung der Daten. pdf.js schreibt gleichnamige Felder dort falsch hinein (Vorname des Kindes beim Partner). Adobe zeigt bei solchen Dateien die XFA-Daten. Deshalb wird XFA vorher mit pdf-lib entfernt.
 - Falle Hannover: Frage 511 (Mittagessen), Person 2, „Nein“ hängt im PDF an Frage 510 (Ernährung) → von Hand. Feldnummern weichen ab Zeile 308 um eins ab, mehrere Betragsfelder tragen fremde Nummern. Die Betragsfelder in den Zeilen 313 bis 315 fassen nur vier Ziffern.
 - Falle Straubing-Bogen: Reihenfolge der Spalten wechselt je Zeile; Betrag „Strom in den Heizkosten“ heißt `Kabelfernsehen[2]`. Vermögen verlangt ein eigenes Formblatt.
@@ -73,6 +75,7 @@ Quellen (geladen 25.12.2026):
 ## Befreiung vom Rundfunkbeitrag (bundesweit, Stand 25.12.2026)
 Der Beitragsservice bietet auf seiner Seite keine leere PDF-Datei an. Der Antrag wird online ausgefüllt, ausgedruckt, unterschrieben und mit Kopie des Nachweises per Post geschickt. Das Papierformular gibt es laut Beitragsservice auch bei Städten und Gemeinden (Datei nachreichen, falls ausfüllbar vorhanden).
 - `src/rundfunk-antrag.js`: Datenblatt in der Reihenfolge des Online-Formulars (Gründe und Pflichtangaben am 25.12.2026 dort gelesen, nichts abgesendet). Ohne vorliegenden Bescheid kein Datenblatt.
+- Nur für Volljährige, die selbst in der Wohnung wohnen (§ 2 Abs. 2 RBStV https://www.gesetze-bayern.de/Content/Document/RBeitrStV-2, gelesen 25.12.2026). Landespflegegeld und LAG-Freibetrag (§ 4 Abs. 1 Nr. 7, 8) haben im Online-Formular keine Auswahl → Schreiben.
 - Zwei Härtefälle stehen nicht im Online-Formular: Verzicht auf eine bewilligte Leistung und Studierende ohne BAföG-Anspruch. Dafür erzeugt `schreiben()` einen formlosen Antrag (§ 4 Abs. 6 RBStV: „gesonderter Antrag“).
 - Grund und Bescheid gelten nur im Monat der Bestätigung. Weitere volljährige Bewohner stehen im Datenblatt (§ 4 Abs. 7 Satz 4 RBStV).
 

@@ -11,12 +11,12 @@
 //   Die beiden Vordrucke gelten nur für das genannte Sozialamt (nurStelle). Andere Stelle oder unbekannte Fassung (Fehler 'fassung') → datenblatt()
 var SozialhilfeAntrag = (function () {
   'use strict';
-  /* global Akte, WohngeldAntrag */
+  /* global Akte, WohngeldAntrag, Rules */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var gs = function (o) { return (o && o.gs) || {}; }, hat = function (l, form) { return l.indexOf(form === 'H' ? 'H' : form === 'SR' ? 'S' : 'D') >= 0; }; // Kürzel: H, S (SR), D (Datenblatt)
   var LEISTUNG = { gsa: 'Grundsicherung im Alter und bei Erwerbsminderung', hlu: 'Hilfe zum Lebensunterhalt' };
-  var WOHNART = { miete: 'zur Miete', untermiete: 'zur Untermiete', eigentum: 'im eigenen Haus oder in der eigenen Wohnung', mietfrei: 'mietfrei', wohnform: 'in einer besonderen Wohnform', ohne: 'ohne feste Wohnung' };
+  var WOHNART = { miete: 'zur Miete', untermiete: 'zur Untermiete', eigentum: 'im eigenen Haus oder in der eigenen Wohnung', mietfrei: 'mietfrei', wohnform: 'in einer besonderen Wohnform', heim: 'in einem Pflegeheim oder einer anderen stationären Einrichtung', ohne: 'ohne feste Wohnung' };
   var HEIZART = { oel: 'Öl', gas: 'Gas', strom: 'Strom', fern: 'Fernwärme', wp: 'Wärmepumpe', holz: 'Holz', kohle: 'Kohle', sonst: 'Sonstiges' };
   var KV = { pflicht: 'pflichtversichert', freiwillig: 'freiwillig versichert', familie: 'familienversichert', privat: 'privat versichert', rentner: 'versichert als Rentnerin/Rentner', keine: 'zurzeit nicht krankenversichert' };
   var FAMTEXT = { ledig: 'ledig', verheiratet: 'verheiratet', getrennt: 'getrennt lebend', eingetragen: 'eingetragene Lebenspartnerschaft', geschieden: 'geschieden', verwitwet: 'verwitwet', aufgehoben: 'Lebenspartnerschaft aufgehoben' };
@@ -29,11 +29,11 @@ var SozialhilfeAntrag = (function () {
     ['sozialleistungen', 'Schon früher Sozialleistungen erhalten', 'H', null, 1], ['sgb2oder12', 'Schon früher Grundsicherung oder andere Leistungen nach SGB II oder SGB XII erhalten', 'SD', null, 1],
     ['spaetaussiedler', 'Spätaussiedlerin/Spätaussiedler', 'HSD', null, 1], ['ausland', 'Zeiten im Ausland gelebt', 'HD', null, 1], ['arbeitAusland', 'Früher im Ausland gearbeitet', 'HSD', function (p, form) { return form !== 'H' || ja('ausland')(p); }, 1],
     ['betreuung', 'Rechtliche Betreuung, Bevollmächtigte oder Beistand', 'HSD', null, 1],
-    ['stationaer', 'Lebt in einer stationären Pflegeeinrichtung oder besonderen Wohnform', 'HD', null, 1], ['unterbringung', 'Voll- oder teilstationär untergebracht (z. B. Werkstatt, Tagesstätte, Heim, Krankenhaus)', 'S', null, 1],
+    ['stationaer', 'Lebt in einer stationären Pflegeeinrichtung oder besonderen Wohnform', 'HSD', null, 1], ['unterbringung', 'Voll- oder teilstationär untergebracht (z. B. Werkstatt, Tagesstätte, Heim, Krankenhaus)', 'S', null, 1],
     ['teilstationaer', 'Besucht eine Werkstatt für behinderte Menschen, Tagesstätte oder Tagesförderstätte', 'HD', null, 1], ['verlassen2Monate', 'In den letzten zwei Monaten eine stationäre Einrichtung verlassen', 'HSD', null, 1],
     ['minderjaehrigAussen', 'Bis vor zwei Monaten als Minderjährige/r außerhalb des elterlichen Haushalts gelebt', 'HSD', null, 1], ['umzug12', 'In den letzten 12 Monaten umgezogen', 'SD', null, 1], ['eingliederung', 'Bezieht ambulante Eingliederungshilfe', 'SD', null, 1],
-    ['angehoerige100000', 'Ein Elternteil oder ein Kind hat mehr als 100.000 € Einkommen im Jahr', 'HSD', null, 1],
-    ['erwerbsgemindert', 'Erwerbsgemindert oder arbeitsunfähig', 'SD'], ['behindert', 'Behindert', 'SD'], ['pflegebeduerftig', 'Pflegebedürftig', 'SD'],
+    ['angehoerige100000', 'Ein Elternteil oder ein Kind hat 100.000 € oder mehr Einkommen im Jahr', 'HSD', null, 1],
+    ['erwerbsgemindert', 'Erwerbsgemindert oder arbeitsunfähig', 'HSD'], ['emDauer', 'Voll erwerbsgemindert auf Dauer', 'HSD', ja('erwerbsgemindert')], ['behindert', 'Behindert', 'SD'], ['pflegebeduerftig', 'Pflegebedürftig', 'SD'],
     ['fremdverschulden', 'Durch Fremdverschulden verursacht', 'SD', function (p) { return ja('erwerbsgemindert')(p) || ja('behindert')(p) || ja('pflegebeduerftig')(p); }, 1],
     ['ausweis', 'Schwerbehindertenausweis', 'HSD'], ['merkG', 'Merkzeichen G oder aG', 'HD', ja('ausweis')],
     ['schwanger', 'Schwanger', 'HSD'], ['alleinerziehend', 'Allein erziehend', 'HD'], ['ernaehrung', 'Braucht wegen Krankheit oder Behinderung eine besondere, teure Ernährung', 'HSD', null, 1],
@@ -41,19 +41,23 @@ var SozialhilfeAntrag = (function () {
     ['beihilfe', 'Beihilfeberechtigt bei Krankheit oder Pflege', 'HD', null, 1], ['taetig', 'Übt zurzeit eine Tätigkeit aus', 'HD'],
     ['leistungOffen', 'Leistung beantragt, aber noch keine Zahlung erhalten', 'HD', null, 1], ['uebertragen', 'In den letzten zehn Jahren Vermögen auf andere übertragen (z. B. Schenkung)', 'HSD', null, 1]
   ];
-  // ---------- Einnahmen je Monat: [Art, Wortlaut, Vordrucke, Zeile in SR] ----------
+  // Nur gefragt, im Vordruck kein eigenes Feld: H erwerbsgemindert, SR stationaer, beide emDauer (für stelle() und die Zahl der Bewohner)
+  var OHNE_FELD = { H: ['erwerbsgemindert', 'emDauer'], SR: ['stationaer', 'emDauer'] };
+  // ---------- Einnahmen je Monat: [Art, Wortlaut, Vordrucke mit eigener Zeile, Zeile in SR] ----------
+  // Gefragt werden in JEDER Fassung alle Arten: „Kein Einkommen“ stimmt nur, wenn alles verneint ist. Art ohne eigene Zeile → in H und SR unter „Sonstige Einkünfte“ mitgezählt
+  // und in vonHand genannt ('unterSonstige:…'). Ausnahme Grundrentenzuschlag in SR: steckt meist schon in der Rente → nicht zählen, nur nennen ('nichtEingetragen:…')
   var GELD = [
-    ['emrente', 'Erwerbsminderungsrente', 'HSD', 'Renten'], ['altersrente', 'Altersrente oder Pension', 'HSD', 'Renten'], ['grundrente', 'Grundrentenzuschlag', 'H'], ['landwirt', 'Landwirtschaftliches Altersgeld', 'HSD', 'Renten'],
+    ['emrente', 'Erwerbsminderungsrente', 'HSD', 'Renten'], ['altersrente', 'Altersrente oder Pension', 'HSD', 'Renten'], ['grundrente', 'Grundrentenzuschlag (steckt meist schon in der Rente)', 'HD'], ['landwirt', 'Landwirtschaftliches Altersgeld', 'HSD', 'Renten'],
     ['unfallrente', 'Unfallrente', 'HSD', 'Renten'], ['witwenrente', 'Witwen-, Witwer- oder Waisenrente', 'HSD', 'Renten'], ['betriebsrente', 'Betriebs- oder Werksrente', 'HSD', 'Renten'], ['auslandsrente', 'Ausländische Rente', 'HSD', 'Renten'],
     ['sonstrente', 'Sonstige Rente', 'HSD', 'Renten'], ['privatrente', 'Private Rente (z. B. Riester)', 'HSD', 'Altersvorsorge'], ['kindergeld', 'Kindergeld', 'HSD', 'Kindergeld'], ['kinderzuschlag', 'Kinderzuschlag', 'HSD', 'Kindergeld'],
     ['elterngeld', 'Elterngeld oder Familiengeld', 'HSD', 'Elterngeld'], ['mutterschaft', 'Mutterschaftsgeld', 'SD', 'Mutterschaftsgeld'], ['wohngeld', 'Wohngeld', 'HSD', 'Wohngeld'], ['krankenkasse', 'Leistung der Krankenkasse (z. B. Krankengeld)', 'HSD', 'Krankenversicherung'],
     ['pflegekasse', 'Leistung der Pflegekasse (z. B. Pflegegeld)', 'HSD', 'Pflegeversicherung'], ['uebergangsgeld', 'Übergangsgeld', 'SD', 'Übergangsgeld'], ['ggeld', 'Grundsicherungsgeld (SGB II)', 'HSD', 'GrundsicherungSGBII'],
     ['alg', 'Leistung der Arbeitsagentur (z. B. Arbeitslosengeld, Berufsausbildungsbeihilfe)', 'HSD', 'Arbeitsförderung_SGBIII'], ['bafoeg', 'BAföG', 'HSD', 'Bafög'], ['uvg', 'Unterhaltsvorschuss', 'HSD', 'UVG'], ['unterhalt', 'Unterhalt', 'HSD', 'Unterhalt'],
     ['lohn', 'Lohn, Gehalt oder Ausbildungsvergütung', 'HSD', 'Einkommen'], ['wfbm', 'Entgelt der Werkstatt für behinderte Menschen', 'HSD', 'Einkommen'], ['gewerbe', 'Gewerbe oder selbständige Tätigkeit', 'HSD', 'Selbstständig'],
-    ['landforst', 'Land- und Forstwirtschaft', 'HSD', 'Land_Forst'], ['ehrenamt', 'Ehrenamtliche Tätigkeit', 'SD', 'Ehrenamt'], ['sonstTaetig', 'Sonstige Tätigkeit (z. B. Kinderbetreuung, Unterricht)', 'H'], ['vermietung', 'Vermietung und Verpachtung (ohne Untermiete)', 'HSD', 'Vermietung'],
+    ['landforst', 'Land- und Forstwirtschaft', 'HSD', 'Land_Forst'], ['ehrenamt', 'Ehrenamtliche Tätigkeit', 'SD', 'Ehrenamt'], ['sonstTaetig', 'Sonstige Tätigkeit (z. B. Kinderbetreuung, Unterricht)', 'HD', 'Sonstige'], ['vermietung', 'Vermietung und Verpachtung (ohne Untermiete)', 'HSD', 'Vermietung'],
     ['kapital', 'Zinsen und andere Kapitalerträge', 'HSD', 'Kapitalerträge'], ['steuer', 'Steuererstattung', 'HSD', 'Steuererstattung'], ['geldwert', 'Geldwerte Ansprüche (z. B. freies Essen, Wohnrecht, Leibrente)', 'HSD', 'Geldwerte_Ansprüche'],
-    ['asylblg', 'Asylbewerberleistungen', 'SD', 'Asylbewerberleistungen'], ['versorgung', 'Leistungen nach dem Bundesversorgungsgesetz', 'SD', 'Bundesversorgungsgesetz'], ['lastenausgleich', 'Leistungen des Lastenausgleichsamts', 'SD', 'Lastenausgleichsamt'], ['usg', 'Unterhaltssicherung (USG)', 'S', 'USG'],
-    ['online', 'Einnahmen aus Onlineverkäufen', 'H'], ['sonst', 'Sonstige Einkünfte', 'HSD', 'Sonstige']
+    ['asylblg', 'Asylbewerberleistungen', 'SD', 'Asylbewerberleistungen'], ['versorgung', 'Leistungen nach dem Bundesversorgungsgesetz', 'SD', 'Bundesversorgungsgesetz'], ['lastenausgleich', 'Leistungen des Lastenausgleichsamts', 'SD', 'Lastenausgleichsamt'], ['usg', 'Unterhaltssicherung (USG)', 'SD', 'USG'],
+    ['online', 'Einnahmen aus Onlineverkäufen', 'HD', 'Sonstige'], ['sonst', 'Sonstige Einkünfte', 'HSD', 'Sonstige']
   ];
   var ABZUG = [
     ['steuern', 'Steuern auf das Einkommen', 'HSD', 'Steuern'], ['sv', 'Sozialversicherungsbeiträge', 'HSD', 'SV-Beiträge'], ['arbeitsmittel', 'Arbeitsmittel', 'HSD', 'Arbeitsmittel'], ['verbaende', 'Beiträge für Gewerkschaft oder Verbände', 'HSD', 'Berufsverbände'],
@@ -79,11 +83,19 @@ var SozialhilfeAntrag = (function () {
   function weitere(a, tag, form) { var s = spalten(a, tag, form).map(function (x) { return x.i; }); return (a.personen || []).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return s.indexOf(x.i) < 0; }); }
   // Weitere Personen mit Angaben zum Einkommen: Datenblatt alle, SR zwei Spalten, Hannover keine (Ergänzungsbogen)
   function weitereGeld(a, tag, form) { return form === 'H' ? [] : weitere(a, tag, form).slice(0, form === 'SR' ? 2 : 99); }
+  // Wer in einer stationären Einrichtung lebt, wohnt nicht in der Wohnung: zählt nicht zur Personenzahl und steht nicht in der Bewohnerliste
+  function imHeim(p) { return gs(p).stationaer === 'ja'; }
+  function bewohner(a) { return (a.personen || []).filter(function (p) { return !imHeim(p); }).length; }
+  function ichImHeim(a) { return imHeim((a.personen || [])[0]); }
+  // Antragstellende Person im Heim, Partner zu Hause: Die Angaben zur Wohnung gehören dem Partner (H Seite 4, Hinweis 1) → von Hand
+  function wohnungPartner(a) { var z = partner(a); return ichImHeim(a) && !!z && gs(z.p).stationaer === 'nein' && !/^(heim|wohnform|ohne)$/.test(gs(a).wohnart); }
   function ehe(a) { var i = (a.personen || [])[0] || {}, z = partner(a); return z && /^(verheiratet|eingetragen)$/.test(i.familienstand) && z.p.familienstand === i.familienstand ? i.familienstand : ''; }
   function kind15(p, tag) { var x = A().alter(p.geb, tag); return p.rolle === 'kind' && x !== null && x < 15; }
   function familienstand(p, tag) { return FAMTEXT[p.familienstand] ? p.familienstand : kind15(p, tag) ? 'ledig' : ''; }
-  // Verhältnis erst, wenn der Familienstand beider bekannt ist
-  function standKlar(a) { var z = partner(a); return !!z && !!FAMTEXT[((a.personen || [])[0] || {}).familienstand] && !!FAMTEXT[z.p.familienstand]; }
+  // Verhältnis erst, wenn der Familienstand beider bekannt ist und zusammenpasst
+  function standKlar(a) { var z = partner(a); var i = ((a.personen || [])[0] || {}).familienstand; return !!z && !!FAMTEXT[i] && !!FAMTEXT[z.p.familienstand] && !eheUnklar(a); }
+  // Nur eine Person des Paars ist verheiratet oder verpartnert: passt nicht zusammen
+  function eheUnklar(a) { var z = partner(a), i = ((a.personen || [])[0] || {}).familienstand, e = /^(verheiratet|eingetragen)$/; return !!z && !!FAMTEXT[i] && !!FAMTEXT[z.p.familienstand] && i !== z.p.familienstand && (e.test(i) || e.test(z.p.familienstand)); }
   function verhaeltnis(p, a) {
     if (p.rolle === 'partner') return !standKlar(a) ? '' : { verheiratet: 'Ehepartner/in', eingetragen: 'Lebenspartner/in' }[ehe(a)] || 'Partner/in';
     return p.rolle === 'kind' ? { leiblich: 'Kind', partnerkind: 'Kind der Partnerin/des Partners', geschwister: 'Bruder/Schwester' }[p.beziehung] || txt(gs(p).verhaeltnis) : txt(gs(p).verhaeltnis);
@@ -108,6 +120,24 @@ var SozialhilfeAntrag = (function () {
   }
   function ohneWohnung(a) { return gs(a).wohnart === 'ohne' || jn((((a.personen || [])[0] || {}).jn || {}).keinWohnsitz) === 'ja'; }
 
+  // ---------- Richtige Stelle? (nur Hinweis: keine Sperre, keine Zusage) ----------
+  // Altersgrenze § 41 Abs. 2 SGB XII (gesetze-im-internet.de/sgb_12/__41.html, gelesen 25.12.2026) = Tabelle RULES.rag in src/rules.js: Monate über 65 je Jahrgang
+  function altErreicht(geb, tag) {
+    var g = A().datum(geb), R = typeof Rules !== 'undefined' ? Rules : node ? require('./rules.js') : null; if (!g || !tag || !R) return null; var t = g.split('.'), j = +t[2], m = j < 1947 ? 0 : j >= 1964 ? 24 : R.RULES.rag[j];
+    var monat = +t[1] - 1 + m, tage = new Date(Date.UTC(j + 65, monat + 1, 0)).getUTCDate(); return new Date(Date.UTC(j + 65, monat, Math.min(+t[0], tage))) <= new Date(tag + 'T00:00:00Z');
+  }
+  // → [{ person, grund }] für jede Person, für die beantragt wird. jobcenter: erwerbsfähig im Alter von 15 bis zur Altersgrenze (§ 21 SGB XII). zeit: erwerbsgemindert, aber nicht auf Dauer.
+  // kind: unter 18 gibt es keine Grundsicherung nach § 41; Kinder erwerbsfähiger Eltern gehören meist zum Jobcenter. gsa: beantragt ist Hilfe zum Lebensunterhalt, möglich ist Grundsicherung
+  function stelle(a, tag) {
+    var l = (a.personen || []).map(function (p, i) { return { p: p, i: i }; }).filter(function (x) { return !x.i || gs(x.p).mit === 'ja'; }), hlu = gs(a).leistung === 'hlu';
+    var art = l.map(function (x) {
+      var q = gs(x.p), j = A().alter(x.p.geb, tag), alt = altErreicht(x.p.geb, tag); if (j === null || alt === null) return ''; if (j < 15) return 'u15'; if (alt) return hlu ? 'gsa' : '';
+      if (j >= 18 && (q.emDauer === 'ja' && q.erwerbsgemindert === 'ja')) return hlu ? 'gsa' : ''; if (j >= 18 && (q.teilstationaer === 'ja' || q.unterbringung === 'ja' || posten(q.geld, 'wfbm').da === 'ja')) return ''; // Werkstatt: § 41 Abs. 3a möglich
+      if (j < 18 && !hlu) return 'kind'; return q.erwerbsgemindert === 'ja' ? (q.emDauer === 'nein' ? 'zeit' : '') : q.erwerbsgemindert === 'nein' ? 'jobcenter' : '';
+    });
+    return l.map(function (x, n) { return { person: x.i, grund: art[n] === 'u15' ? (!hlu || art.indexOf('jobcenter') >= 0 ? 'kind' : '') : art[n] }; }).filter(function (x) { return x.grund; });
+  }
+
   // ---------- Beträge ----------
   function cent(b) { return Math.round(+A().betrag(b).replace(/\./g, '').replace(',', '.') * 100); }
   function euro(c) { return A().betrag((c / 100).toFixed(2).replace('.', ',')); }
@@ -128,7 +158,7 @@ var SozialhilfeAntrag = (function () {
   function schmal(q, form) { return form === 'H' || (form === 'SR' && q[0] === 'untermieter'); }
   function kurz(b) { var t = b.replace(/\./g, '').replace(/,00$/, ''); return t.length <= 4 ? t : ''; }
   function flaeche(v) { var t = txt(v).replace(/\s*(m²|qm)$/i, ''); return /^\d{1,3}(,\d{1,2})?$/.test(t) && parseFloat(t.replace(',', '.')) >= 5 ? t : ''; }
-  function personenzahl(a) { var t = txt(a.personenWohnung); return /^\d{1,2}$/.test(t) && +t >= (a.personen || []).length && +t > 0 ? String(+t) : ''; }
+  function personenzahl(a) { var t = txt(a.personenWohnung); return /^\d{1,2}$/.test(t) && +t >= bewohner(a) && +t > 0 ? String(+t) : ''; }
   function jahr(v, tag) { var t = txt(v); return /^\d{4}$/.test(t) && +t >= 1200 && (!tag || t <= tag.slice(0, 4)) ? t : ''; }
 
   // ---------- Was noch fehlt: [{ id, seite, person?, grund? }] ----------
@@ -137,22 +167,24 @@ var SozialhilfeAntrag = (function () {
     var ich = (a.personen || [])[0] || {}, sp = spalten(a, tag, form), rest = weitere(a, tag, form), mitGeld = weitereGeld(a, tag, form);
     var stamm = function (x, l) { l.forEach(function (f) { if (f === 'geb' ? !K.datumLage(x.p.geb, 'vor', tag) : f === 'plz' ? !K.plz(x.p.plz) : !txt(x.p[f])) dazu(f, 'person', x.i); }); };
     var geld = function (x) {
-      GELD.forEach(function (q) { if (hat(q[2], form) && !postenOk(posten(gs(x.p).geld, q[0]))) dazu('geld:' + q[0], 'gsGeld', x.i); });
+      GELD.forEach(function (q) { if (!postenOk(posten(gs(x.p).geld, q[0]))) dazu('geld:' + q[0], 'gsGeld', x.i); });
       if (posten(gs(x.p).geld, 'kindergeld').da === 'ja' && !jn(gs(x.p).weitergabe)) dazu('weitergabe', 'gsGeld', x.i);
-      ABZUG.forEach(function (q) { if (hat(q[2], form) && !postenOk(posten(gs(x.p).abzug, q[0]))) dazu('abzug:' + q[0], 'gsAbzug', x.i); });
+      ABZUG.forEach(function (q) { if (!postenOk(posten(gs(x.p).abzug, q[0]))) dazu('abzug:' + q[0], 'gsAbzug', x.i); });
     };
     if (!LEISTUNG[g.leistung]) dazu('leistung', 'gsArt');
     if (!frisch(g.stand, tag)) dazu('stand', 'gsArt', null, g.stand ? 'veraltet' : ''); if (!ohneWohnung(a)) stamm({ p: ich, i: 0 }, ['str', 'nr', 'plz', 'ort']);
-    sp.forEach(function (x) {
-      var p = x.p, q = gs(p); stamm(x, ['nach', 'vor', 'geb', 'geburtsort', 'staat']); if (!familienstand(p, tag)) dazu('familienstand', 'familie', x.i);
+    // Datenblatt: auch weitere Personen, für die beantragt wird, mit Lebenslage, Krankenkasse und Vermögen (H, SR: Ergänzungsbogen bzw. Zusatzblatt)
+    sp.concat(form ? [] : rest.filter(function (x) { return gs(x.p).mit === 'ja'; })).forEach(function (x) {
+      var p = x.p, q = gs(p), haupt = sp.indexOf(x) >= 0; if (haupt) stamm(x, ['nach', 'vor', 'geb', 'geburtsort', 'staat']); if (haupt && !familienstand(p, tag)) dazu('familienstand', 'familie', x.i);
       if (ENDE.test(p.familienstand)) { if (!K.datumLage(p.getrenntSeit, 'vor', tag)) dazu('getrenntSeit', 'familie', x.i); if (!EX[q.unterhaltEx]) dazu('unterhaltEx', 'gsPerson', x.i); }
       FRAGEN.forEach(function (f) { if (gilt(f, p, form) && !wert(p, f[0])) dazu(f[0], 'gsPerson', x.i); });
-      if (q.ausweis === 'ja') { if (!gdb(q.gdb)) dazu('gdb', 'gsPerson', x.i); if (form !== 'SR' && !gueltig(q.ausweisBis)) dazu('ausweisBis', 'gsPerson', x.i); }
+      if (q.ausweis === 'ja') { if (!gdb(q.gdb)) dazu('gdb', 'gsPerson', x.i); if (form !== 'SR' && !gueltig(q.ausweisBis, tag)) dazu('ausweisBis', 'gsPerson', x.i, gueltig(q.ausweisBis) ? 'widerspruch' : ''); if (form !== 'H' && q.behindert === 'nein') dazu('behindert', 'gsPerson', x.i, 'widerspruch'); }
+      if (form === 'SR' && q.stationaer === 'ja' && q.unterbringung === 'nein') dazu('unterbringung', 'gsPerson', x.i, 'widerspruch');
       if (q.pflegebeduerftig === 'ja' && hat('SD', form) && !/^([1-5]|beantragt)$/.test(txt(q.pflegegrad))) dazu('pflegegrad', 'gsPerson', x.i);
       if (q.schwanger === 'ja' && form !== 'SR' && !K.datumLage(q.entbindung, 'nach', tag)) dazu('entbindung', 'gsPerson', x.i, K.datum(q.entbindung) ? 'widerspruch' : '');
       if (form !== 'SR' && wert(p, 'taetig') === 'ja' && !txt(q.taetigkeit)) dazu('taetigkeit', 'gsPerson', x.i);
       if (q.kvArt !== 'keine' && !txt(p.kasse)) dazu('kasse', 'kasse', x.i); if (!KV[q.kvArt]) dazu('kvArt', 'kasse', x.i); if (form !== 'SR' && /^(freiwillig|privat)$/.test(q.kvArt) && !K.betrag(q.kvBeitrag)) dazu('kvBeitrag', 'kasse', x.i);
-      geld(x);
+      if (haupt) geld(x);
       if (form !== 'SR') { VERM.forEach(function (v) { if (!vermOk(verm(p, v), v, form)) dazu('verm:' + v[0], 'gsVermoegen', x.i); }); if (hatLand(p) && !jn(q.ertragLand)) dazu('ertragLand', 'gsVermoegen', x.i); }
     });
     rest.forEach(function (x) {
@@ -160,10 +192,14 @@ var SozialhilfeAntrag = (function () {
       if (x.p.rolle !== 'andere' && !familienstand(x.p, tag)) dazu('familienstand', 'familie', x.i); if (!verhaeltnis(x.p, a)) dazu('verhaeltnis', 'familie', x.i);
     });
     mitGeld.forEach(function (x) { if (gs(x.p).geldUnbekannt !== 'ja') geld(x); });
-    if (form !== 'SR') (a.personen || []).forEach(function (p, i) { if (i && !jn(gs(p).mit)) dazu('mit', 'gsArt', i); });
+    (a.personen || []).forEach(function (p, i) { if (i && !jn(gs(p).mit)) dazu('mit', 'gsArt', i); });
     if (partner(a) && form !== 'SR') sp.forEach(function (x) { if (wert(x.p, 'alleinerziehend') === 'ja') dazu('alleinerziehend', 'gsPerson', x.i, 'widerspruch'); });
+    if (eheUnklar(a)) dazu('familienstand', 'familie', partner(a).i, 'widerspruch');
     if (ohneWohnung(a)) return aus; // keine Fragen zur Wohnung
     if (!WOHNART[g.wohnart]) dazu('wohnart', 'gsWohnung');
+    else if (ichImHeim(a) && !/^(heim|wohnform)$/.test(g.wohnart) && !wohnungPartner(a)) dazu('wohnart', 'gsWohnung', null, 'widerspruch'); else if (/^(heim|wohnform)$/.test(g.wohnart) && gs(ich).stationaer === 'nein') dazu('stationaer', 'gsPerson', 0, 'widerspruch');
+    if (g.wohnart === 'heim') return aus;
+    if ((g.wohnart === 'eigentum' && a.wohnen === 'miete') || (g.wohnart === 'mietfrei' && /^(miete|eigentum)$/.test(a.wohnen))) dazu('wohnen', 'wohnen', null, 'widerspruch');
     if (g.wohnart !== 'wohnform') { if (!personenzahl(a)) dazu('personenWohnung', 'wohnen'); if (!flaeche(g.flaeche)) dazu('flaeche', 'gsWohnung'); }
     if (mieter(a)) {
       if (a.wohnen !== 'miete') dazu('wohnen', 'wohnen', null, a.wohnen ? 'widerspruch' : '');
@@ -178,7 +214,9 @@ var SozialhilfeAntrag = (function () {
     return aus;
   }
   function gdb(v) { var t = txt(v).replace(/\s*%$/, ''); return /^(50|60|70|80|90|100)$/.test(t) ? t : ''; } // Ausweis nur für schwerbehinderte Menschen (§ 152 Abs. 5 SGB IX, gesetze-im-internet.de/sgb_9_2018/__152.html, gelesen 25.12.2026); schwerbehindert erst ab GdB 50 (§ 2 Abs. 2 SGB IX)
-  function gueltig(v) { return /^unbefristet$/i.test(txt(v)) ? 'unbefristet' : /^\d{1,2}[./]\d{4}$/.test(txt(v)) ? txt(v) : A().datum(v); }
+  // tag: abgelaufener Ausweis zählt nicht
+  function gueltig(v, tag) { var g = gueltig0(v), t = g.split(/[./]/); if (!tag || !g || g === 'unbefristet') return g; var iso = t.length === 2 ? t[1] + '-' + ('0' + t[0]).slice(-2) : t.reverse().join('-'); return iso >= tag.slice(0, iso.length) ? g : ''; }
+  function gueltig0(v) { return /^unbefristet$/i.test(txt(v)) ? 'unbefristet' : /^\d{1,2}[./]\d{4}$/.test(txt(v)) ? txt(v) : A().datum(v); }
   function hatLand(p) { return ['haus', 'grund', 'garten'].some(function (k) { return posten(gs(p).vermoegen, k).da === 'ja'; }); }
 
   // ---------- Privates (Konto, Geschlecht) ----------
@@ -195,8 +233,8 @@ var SozialhilfeAntrag = (function () {
   function ortLand(p) { var o = txt(p.geburtsort), l = txt(p.geburtsland); return o && l && !/^deutschland$/i.test(l) ? o + ', ' + l : o; }
   function strasse(p) { return txt(p.str) && txt(p.nr) ? txt(p.str) + ' ' + txt(p.nr) : ''; }
   function plzOrt(p) { return A().plz(p.plz) && txt(p.ort) ? A().plz(p.plz) + ' ' + txt(p.ort) : ''; }
-  // Gleiche Anschrift nur, wenn die zweite Person ausdrücklich nicht in einer Einrichtung lebt
-  function gleicheAnschrift(p, form) { return gs(p)[form === 'SR' ? 'unterbringung' : 'stationaer'] === 'nein'; }
+  // Gleiche Anschrift nur, wenn die zweite Person ausdrücklich nicht (und die erste nicht) in einer Einrichtung lebt
+  function gleicheAnschrift(p, a) { return gs(p).stationaer === 'nein' && !ichImHeim(a); }
 
   // ---------- Einträge mit neutralen Schlüsseln: { k, wert } Text, { k } Kreuz ----------
   function eintraege(a, privat, tag, form) {
@@ -208,11 +246,11 @@ var SozialhilfeAntrag = (function () {
       var p = s.p, q = gs(p), v = 'p' + (n + 1) + '_', geb = K.datumLage(p.geb, 'vor', tag), gn = txt(p.geburtsname), fs = familienstand(p, tag), sg = geschlecht(pr, p);
       t(v + 'nach', H || !gn || !txt(p.nach) || gn === txt(p.nach) ? p.nach : txt(p.nach) + ', geb. ' + gn); if (H) t(v + 'gn', gn); t(v + 'vor', p.vor); if (sg) x(v + 'g_' + sg);
       if (H) t(v + 'gebgebort', geb && ortLand(p) ? geb + ', ' + ortLand(p) : ''); else { t(v + 'geb', geb); t(v + 'gebort', ortLand(p)); }
-      if (!ohne && (!n || gleicheAnschrift(p, form))) { t(v + 'str', strasse(ich)); t(v + 'ort', plzOrt(ich)); } t(v + 'tel', p.tel); t(v + 'staat', p.staat);
+      if (!ohne && (!n || gleicheAnschrift(p, a))) { t(v + 'str', strasse(ich)); t(v + 'ort', plzOrt(ich)); } t(v + 'tel', p.tel); t(v + 'staat', p.staat);
       if (fs && (H ? fs !== 'aufgehoben' : fs !== 'getrennt')) x(v + 'fs_' + fs); if (ENDE.test(fs)) t(v + 'seit', K.datumLage(p.getrenntSeit, 'vor', tag));
       if (n && (p.rolle === 'kind' || standKlar(a))) x('z_' + (p.rolle === 'kind' ? 'kind' : ehe(a) || 'partner'));
-      FRAGEN.forEach(function (f) { var w = gilt(f, p, form) ? wert(p, f[0]) : ''; if (!w || (f[0] === 'alleinerziehend' && w === 'ja' && partner(a)) || (!H && /^(betreuung|spaetaussiedler)$/.test(f[0])) || (!H && f[0] === 'uebertragen' && w === 'ja') || (H && (f[0] === 'ausweis' || (f[0] === 'taetig' && w === 'ja')))) return; x(v + f[0] + '_' + (w === 'ja' ? 'j' : 'n')); });
-      if (q.ausweis === 'ja') { if (H && gueltig(q.ausweisBis)) { x(v + 'ausweis_j'); t(v + 'ausweisBis', gueltig(q.ausweisBis)); } t(v + 'gdb', gdb(q.gdb)); if (!H) t(v + 'merk', q.merkzeichen); }
+      FRAGEN.forEach(function (f) { var w = gilt(f, p, form) ? wert(p, f[0]) : ''; if (!w || OHNE_FELD[form].indexOf(f[0]) >= 0 || (f[0] === 'alleinerziehend' && w === 'ja' && partner(a)) || (!H && (f[0] === 'betreuung' || (f[0] === 'spaetaussiedler' && w === 'ja'))) || (!H && f[0] === 'uebertragen' && w === 'ja') || (H && (f[0] === 'ausweis' || (f[0] === 'taetig' && w === 'ja')))) return; x(v + f[0] + '_' + (w === 'ja' ? 'j' : 'n')); });
+      if (q.ausweis === 'ja') { if (H && gueltig(q.ausweisBis, tag)) { x(v + 'ausweis_j'); t(v + 'ausweisBis', gueltig(q.ausweisBis, tag)); } t(v + 'gdb', gdb(q.gdb)); if (!H) t(v + 'merk', q.merkzeichen); }
       if (!H && q.pflegebeduerftig === 'ja' && /^[1-5]$/.test(txt(q.pflegegrad))) t(v + 'grad', q.pflegegrad);
       if (H && q.schwanger === 'ja') t(v + 'entbindung', K.datumLage(q.entbindung, 'nach', tag)); if (H && wert(p, 'taetig') === 'ja' && txt(q.taetigkeit)) { x(v + 'taetig_j'); t(v + 'taetigkeit', q.taetigkeit); }
       if (ENDE.test(fs) && EX[q.unterhaltEx] && (H || q.unterhaltEx !== 'erhalte')) x(v + 'ex_' + q.unterhaltEx);
@@ -226,28 +264,33 @@ var SozialhilfeAntrag = (function () {
     });
     if (H) {
       // Zeile „In der Unterkunft leben“: Kreuz = auch für diese Person beantragen
-      sp.concat(rest).slice(0, 6).forEach(function (s, n) { if (!voll(s.p)) return; t('u' + (n + 1), voll(s.p)); if (!s.i || gs(s.p).mit === 'ja') x('u' + (n + 1) + 'x'); });
+      sp.concat(rest).slice(0, 6).forEach(function (s, n) { if (!voll(s.p) || imHeim(s.p)) return; t('u' + (n + 1), voll(s.p)); if (!s.i || gs(s.p).mit === 'ja') x('u' + (n + 1) + 'x'); });
     } else {
-      if (rest.length) x('w_j'); else if (personenzahl(a) === String((a.personen || []).length)) x('w_n');
+      if (rest.length) x('w_j'); else if (personenzahl(a) === String(bewohner(a))) x('w_n');
       rest.slice(0, 4).forEach(function (s, n) { var p = s.p, v = 'w' + (n + 1) + '_', geb = K.datumLage(p.geb, 'vor', tag), gn = txt(p.geburtsname), fs = familienstand(p, tag);
         t(v + 'nach', gn && txt(p.nach) && gn !== txt(p.nach) ? txt(p.nach) + ', geb. ' + gn : p.nach); t(v + 'vor', p.vor); t(v + 'gebgebort', geb && ortLand(p) ? geb + ', ' + ortLand(p) : ''); t(v + 'staat', p.staat); if (fs && fs !== 'aufgehoben') x(v + 'fs_' + fs); t(v + 'zu', verhaeltnis(p, a)); });
       weitereGeld(a, tag, form).forEach(function (s, n) { if (gs(s.p).geldUnbekannt !== 'ja') geldSR(s.p, 'p' + (n + 3) + '_'); });
     }
     function geldH(p, v) {
-      var alle = []; GELD.concat(ABZUG).forEach(function (q) { if (!hat(q[2], 'H')) return; var ab = ABZUG.indexOf(q) >= 0, e = posten(gs(p)[ab ? 'abzug' : 'geld'], q[0]), s = v + (ab ? 'a_' : 'g_') + q[0]; if (!ab) alle.push(e.da);
+      var alle = GELD.map(function (q) { return posten(gs(p).geld, q[0]).da; }); GELD.concat(ABZUG).forEach(function (q) { if (!hat(q[2], 'H')) return; var ab = ABZUG.indexOf(q) >= 0, e = !ab && q[0] === 'sonst' ? sonstH(p) : posten(gs(p)[ab ? 'abzug' : 'geld'], q[0]), s = v + (ab ? 'a_' : 'g_') + q[0];
         if (e.da === 'nein') x(s + '_n'); else if (e.b && !e.anders) { x(s + '_j'); t(s + '_b', e.b); } });
       if (alle.indexOf('ja') >= 0) x(v + 'g_kein_n'); else if (alle.indexOf('') < 0) x(v + 'g_kein_j'); weiter(p, v);
+    }
+    // Zeile 831 „Sonstige Einkünfte“: mit allen Arten ohne eigene Zeile; offen, solange eine davon offen ist
+    function sonstH(p) {
+      var l = GELD.filter(function (q) { return q[0] === 'sonst' || !hat(q[2], 'H'); }).map(function (q) { return posten(gs(p).geld, q[0]); }); if (l.some(function (e) { return !postenOk(e) || e.anders; })) return { da: '' };
+      var c = l.reduce(function (n, e) { return n + (e.b ? cent(e.b) : 0); }, 0); return { da: c ? 'ja' : 'nein', b: c ? euro(c) : '' };
     }
     function weiter(p, v) { if (posten(gs(p).geld, 'kindergeld').da === 'ja' && jn(gs(p).weitergabe)) x(v + 'weitergabe_' + (gs(p).weitergabe === 'ja' ? 'j' : 'n')); }
     // SR hat eine Zeile je Gruppe: Summe nur, wenn alle Teile beantwortet und monatlich sind; „Kein Einkommen“ nur, wenn alles verneint ist
     function geldSR(p, v) {
       [[GELD, 'geld', 'g_'], [ABZUG, 'abzug', 'a_']].forEach(function (b) {
-        var z = {}, alle = []; b[0].forEach(function (q) { if (q[3]) { var e = posten(gs(p)[b[1]], q[0]); (z[q[3]] = z[q[3]] || []).push(e); alle.push(e.da); } });
+        var z = {}, alle = []; b[0].forEach(function (q) { var e = posten(gs(p)[b[1]], q[0]); alle.push(e.da); if (q[3]) (z[q[3]] = z[q[3]] || []).push(e); });
         Object.keys(z).forEach(function (r) { if (z[r].every(function (e) { return postenOk(e) && !e.anders; })) { var c = z[r].reduce(function (s, e) { return s + (e.b ? cent(e.b) : 0); }, 0); if (c) t(v + b[2] + r, euro(c)); } });
         if (alle.every(function (d) { return d === 'nein'; })) x(v + b[2] + 'kein');
       }); weiter(p, v);
     }
-    if (ohne) { bank(); return aus; }
+    if (ohne || g.wohnart === 'heim' || wohnungPartner(a)) { bank(); return aus; }
     if (WOHNART[g.wohnart] && !(H && /^(untermiete|mietfrei)$/.test(g.wohnart)) && !(!H && g.wohnart === 'wohnform')) x('wa_' + g.wohnart);
     if (H && g.wohnart === 'mietfrei') x('mietfrei_j'); if (H && mieter(a)) x('mietfrei_n');
     t('personen', personenzahl(a)); t('flaeche', flaeche(g.flaeche)); t('baujahr', jahr(g.baujahr, tag)); if (H) t('einzug', K.datumLage(g.einzug, 'vor', tag));
@@ -268,22 +311,24 @@ var SozialhilfeAntrag = (function () {
     (H ? ['vollmachtPartner', 'direktzahlung', 'datenschutz'] : SR ? ['datenschutz', 'anlageVermoegen', 'streitigeAnsprueche'] : ['streitigeAnsprueche']).forEach(dazu); dazu('unterhaltAngehoerige'); dazu('bank'); if (!jahr(g.baujahr, tag)) dazu('baujahr');
     sp.forEach(function (s, n) {
       var p = s.p, q = gs(p), fs = familienstand(p, tag);
-      if (n) { dazu('unterschriftPartner'); if (!gleicheAnschrift(p, form)) dazu('anschriftPartner'); } if (!geschlecht(pr, p)) dazu('geschlecht'); if (!txt(p.geburtsname)) dazu('geburtsname'); if (!txt(p.tel)) dazu('telefon');
+      if (n) { if (p.rolle === 'partner' || (A().alter(p.geb, tag) || 0) >= 18) dazu('unterschriftPartner'); if (!gleicheAnschrift(p, a)) dazu('anschriftPartner'); } if (!geschlecht(pr, p)) dazu('geschlecht'); if (!txt(p.geburtsname)) dazu('geburtsname'); if (!txt(p.tel)) dazu('telefon');
       if (fs && fs !== 'ledig' && !ENDE.test(fs)) dazu('familienstandSeit'); if ((H && fs === 'aufgehoben') || (SR && fs === 'getrennt')) dazu('familienstand');
       if (fremd(p)) dazu('aufenthalt'); if (ENDE.test(fs)) dazu('zu:unterhaltEx');
       FRAGEN.forEach(function (f) { if (f[4] && gilt(f, p, form) && wert(p, f[0]) === 'ja') dazu('zu:' + f[0]); });
       if (H && ['stationaer', 'verlassen2Monate', 'teilstationaer', 'minderjaehrigAussen'].some(function (k) { return q[k] === 'ja'; })) dazu('kostentraeger');
-      if (H && q.ausweis === 'ja') dazu('ursacheBehinderung'); if (SR && q.ausweis === 'ja' && !txt(q.merkzeichen)) dazu('merkzeichen'); if (SR && q.schwanger === 'ja') dazu('schwangerschaftswoche'); if (SR && q.pflegegrad === 'beantragt') dazu('pflegegrad');
+      if (H && q.ausweis === 'ja') { dazu('ursacheBehinderung'); dazu('drittverschulden'); } if (SR && q.ausweis === 'ja' && !txt(q.merkzeichen)) dazu('merkzeichen'); if (SR && q.schwanger === 'ja') dazu('schwangerschaftswoche'); if (SR && q.pflegegrad === 'beantragt') dazu('pflegegrad');
       if ((H && q.kvArt === 'rentner') || q.kvArt === 'keine') dazu('kvArt'); if (SR) dazu('kvBeitrag');
       if (['lohn', 'wfbm'].some(function (k) { return posten(q.geld, k).da === 'ja'; })) dazu('arbeitsweg'); if (H && posten(q.geld, 'kindergeld').da === 'ja') dazu('kindergeldAlter'); if (H) dazu('grundrentenzeiten');
       if (H && verm(p, ['kfz', '', 'a']).da === 'ja') dazu('kilometerstand');
     });
-    if (form) sp.concat(weitereGeld(a, tag, form)).forEach(function (s) { ['geld', 'abzug'].forEach(function (b) { (b === 'geld' ? GELD : ABZUG).forEach(function (q) { if (hat(q[2], form) && posten(gs(s.p)[b], q[0]).anders) dazu('andererZeitraum:' + q[0]); }); }); });
+    if (form) sp.concat(weitereGeld(a, tag, form)).forEach(function (s) { ['geld', 'abzug'].forEach(function (b) { (b === 'geld' ? GELD : ABZUG).forEach(function (q) {
+      var e = posten(gs(s.p)[b], q[0]); if (e.anders) dazu('andererZeitraum:' + q[0]); if (e.da !== 'ja' || hat(q[2], form)) return; dazu((SR && !q[3]) || b === 'abzug' ? 'nichtEingetragen:' + q[0] : 'unterSonstige:' + q[0]); }); }); });
+    if (stelle(a, tag).length) dazu('stellePruefen'); if (form && rest.some(function (s) { return gs(s.p).mit === 'ja'; })) dazu('weitereAntragsteller');
     if (rest.length && H) dazu('ergaenzungsbogen'); if (rest.length && SR) dazu('mitgliederRest'); if (rest.length > 4) dazu('mehrPersonen'); if (SR && rest.length > 2) dazu('zusatzblattEinkommen');
     if (rest.some(function (s) { return s.p.rolle === 'andere' && (!A().datum(s.p.geb) || !txt(s.p.geburtsort) || !txt(s.p.staat) || !familienstand(s.p, tag)); }) && !H) dazu('mitgliederRest'); if (rest.some(function (s) { return gs(s.p).geldUnbekannt === 'ja'; })) dazu('einkommenAndere');
     if (ohneWohnung(a)) dazu('zu:ohneWohnung'); if (H && A().datumLage(g.einzug, 'nach', tag)) dazu('zu:einzug'); // zieht erst ein
-    if (+personenzahl(a) > (a.personen || []).length) dazu('mitbewohner');
-    if (H) dazu('flaecheAufteilung'); if (H && g.wohnart === 'untermiete') dazu('wohnart'); if (g.wohnart === 'eigentum') dazu('kostenEigentum'); if (g.wohnart === 'mietfrei') dazu('zu:mietfrei'); if (g.wohnart === 'wohnform') dazu('kostenWohnform'); if (form && mieter(a) && a.pauschal === 'ja') dazu('pauschalmiete');
+    if (+personenzahl(a) > bewohner(a)) dazu('mitbewohner');
+    if (H) dazu('flaecheAufteilung'); if (H && g.wohnart === 'untermiete') dazu('wohnart'); if (g.wohnart === 'eigentum') dazu('kostenEigentum'); if (g.wohnart === 'mietfrei') dazu('zu:mietfrei'); if (g.wohnart === 'wohnform') dazu('kostenWohnform'); if (g.wohnart === 'heim') dazu('kostenHeim'); if (wohnungPartner(a)) dazu('wohnungPartner'); if (H && (a.personen || []).some(imHeim)) dazu('bewohnerliste'); if (form && mieter(a) && a.pauschal === 'ja') dazu('pauschalmiete');
     if (H && posten(g.enthalten, 'untermieter').da === 'ja') dazu('zu:untermieter'); if (form && mieter(a)) ENTHALTEN.forEach(function (q) { var e = posten(g.enthalten, q[0]); if (hat(q[2], form) && schmal(q, form) && e.b && !kurz(e.b)) dazu('enthalten:' + q[0]); }); if (!konto(a, pr)) dazu('konto');
     if (ergebnis) { (ergebnis.zuLang || []).forEach(function (k) { dazu('zuLang:' + k); }); (ergebnis.ohneFeld || []).forEach(function (k) { dazu('feld:' + k); }); }
     return aus;
@@ -295,25 +340,28 @@ var SozialhilfeAntrag = (function () {
     var eu = function (b) { return b ? b + ' €' : ''; }, seit = function (p) { return ENDE.test(p.familienstand) ? K.datumLage(p.getrenntSeit, 'vor', tag) : ''; };
     var stamm = function (p) { t('Familienname', p.nach); t('Geburtsname', p.geburtsname); t('Vorname', p.vor); t('Geburtsdatum', K.datumLage(p.geb, 'vor', tag)); t('Geburtsort', ortLand(p)); t('Staatsangehörigkeit', p.staat); t('Geschlecht', { w: 'weiblich', m: 'männlich', d: 'divers' }[geschlecht(pr, p)]); t('Familienstand', (FAMTEXT[familienstand(p, tag)] || '') + (seit(p) ? ' seit ' + seit(p) : '')); };
     var geld = function (p, wer) {
-      [[GELD, 'geld', 'Einnahmen: '], [ABZUG, 'abzug', 'Ausgaben, die vom Einkommen abgehen: ']].forEach(function (b) { grp = b[2] + wer; var l = b[0].filter(function (q) { return hat(q[2], ''); }).map(function (q) { return [q[1], posten(gs(p)[b[1]], q[0])]; });
+      [[GELD, 'geld', 'Einnahmen: '], [ABZUG, 'abzug', 'Ausgaben, die vom Einkommen abgehen: ']].forEach(function (b) { grp = b[2] + wer; var l = b[0].map(function (q) { return [q[1], posten(gs(p)[b[1]], q[0])]; });
         if (l.every(function (e) { return e[1].da === 'nein'; })) { t(b[1] === 'geld' ? 'Einkommen' : 'Ausgaben', 'keine'); return; } l.forEach(function (e) { if (e[1].b) t(e[0], eu(e[1].b) + ' ' + TURNUS[e[1].anders || 'monat']); }); });
       if (posten(gs(p).geld, 'kindergeld').da === 'ja') { grp = 'Einnahmen: ' + wer; t('Kindergeld wird an das Kind weitergegeben', gs(p).weitergabe && jn(gs(p).weitergabe)); }
     };
     grp = 'Antrag'; t('Beantragte Leistung', LEISTUNG[g.leistung]);
     spalten(a, tag, '').forEach(function (s, n) {
       var p = s.p, q = gs(p), wer = n ? 'Partnerin/Partner' : 'Antragstellende Person'; grp = wer; stamm(p); if (n) { t('Verhältnis zur antragstellenden Person', verhaeltnis(p, a)); t('Auch für diese Person beantragt', jn(q.mit)); }
-      if (!ohne && (!n || gleicheAnschrift(p, ''))) { t('Straße, Hausnummer', strasse(ich)); t('PLZ, Ort', plzOrt(ich)); } t('Telefon', p.tel);
+      if (!ohne && (!n || gleicheAnschrift(p, a))) { t('Straße, Hausnummer', strasse(ich)); t('PLZ, Ort', plzOrt(ich)); } t('Telefon', p.tel);
       if (ENDE.test(p.familienstand)) t('Unterhaltsanspruch gegen die frühere Partnerin/den früheren Partner', EX[q.unterhaltEx]);
-      grp = 'Lebenslage: ' + wer;
-      FRAGEN.forEach(function (f) { if (!gilt(f, p, '') || (f[0] === 'alleinerziehend' && wert(p, f[0]) === 'ja' && partner(a))) return; t(f[1], wert(p, f[0])); if (f[0] === 'ausweis' && q.ausweis === 'ja') { t('Grad der Behinderung', gdb(q.gdb)); t('Merkzeichen', q.merkzeichen); t('Ausweis gültig bis', gueltig(q.ausweisBis)); }
+      lage(p, wer);
+    });
+    function lage(p, wer) {
+      var q = gs(p); grp = 'Lebenslage: ' + wer;
+      FRAGEN.forEach(function (f) { if (!gilt(f, p, '') || (f[0] === 'alleinerziehend' && wert(p, f[0]) === 'ja' && partner(a))) return; t(f[1], wert(p, f[0])); if (f[0] === 'ausweis' && q.ausweis === 'ja') { t('Grad der Behinderung', gdb(q.gdb)); t('Merkzeichen', q.merkzeichen); t('Ausweis gültig bis', gueltig(q.ausweisBis, tag)); }
         if (f[0] === 'pflegebeduerftig' && q.pflegebeduerftig === 'ja' && /^([1-5]|beantragt)$/.test(txt(q.pflegegrad))) t('Pflegegrad', q.pflegegrad); if (f[0] === 'schwanger' && q.schwanger === 'ja') t('Voraussichtlicher Entbindungstermin', K.datumLage(q.entbindung, 'nach', tag)); if (f[0] === 'taetig' && wert(p, 'taetig') === 'ja') t('Tätigkeit', q.taetigkeit); });
       grp = 'Kranken- und Pflegeversicherung: ' + wer; if (q.kvArt !== 'keine') t('Kasse', p.kasse); t('Art der Versicherung', KV[q.kvArt]); if (/^(freiwillig|privat)$/.test(q.kvArt)) t('Beitrag im Monat', eu(K.betrag(q.kvBeitrag)));
-      geld(p, wer); grp = 'Vermögen: ' + wer; var vl = VERM.map(function (d) { return [d, verm(p, d)]; });
+      if (gs(p).geldUnbekannt === 'ja' && p !== ich) { grp = 'Einnahmen: ' + wer; t('Einkommen', 'nicht bekannt'); } else geld(p, wer); grp = 'Vermögen: ' + wer; var vl = VERM.map(function (d) { return [d, verm(p, d)]; });
       if (vl.every(function (e) { return e[1].da === 'nein'; })) t('Vermögen', 'keines'); else vl.forEach(function (e) { if (e[1].da === 'ja' && vermOk(e[1], e[0], '')) t(e[0][1], e[0][2] === 'j' ? 'ja' : eu(e[1].b) + (e[1].n && e[0][2] === 'a' ? ' (Anzahl: ' + e[1].n + ')' : '')); });
       if (hatLand(p)) t('Einkünfte aus dem Grundbesitz', jn(q.ertragLand));
-    });
-    weitere(a, tag, '').forEach(function (s, n) { var wer = 'Weitere Person ' + (n + 1); grp = wer; stamm(s.p); t('Verhältnis zur antragstellenden Person', verhaeltnis(s.p, a)); t('Auch für diese Person beantragt', jn(gs(s.p).mit)); if (gs(s.p).geldUnbekannt === 'ja') t('Einkommen', 'nicht bekannt'); else geld(s.p, voll(s.p) || wer); });
-    grp = 'Wohnung'; t('Wohnt', WOHNART[ohne ? 'ohne' : g.wohnart]); if (!ohne) wohnung(); if (nk) { grp = 'Bankverbindung'; t('Kontoinhaber', nk.inhaber); t('IBAN', nk.iban.replace(/(.{4})(?=.)/g, '$1 ')); }
+    }
+    weitere(a, tag, '').forEach(function (s, n) { var wer = 'Weitere Person ' + (n + 1); grp = wer; stamm(s.p); t('Verhältnis zur antragstellenden Person', verhaeltnis(s.p, a)); t('Auch für diese Person beantragt', jn(gs(s.p).mit)); if (gs(s.p).mit === 'ja') lage(s.p, voll(s.p) || wer); else if (gs(s.p).geldUnbekannt === 'ja') t('Einkommen', 'nicht bekannt'); else geld(s.p, voll(s.p) || wer); });
+    grp = wohnungPartner(a) ? 'Wohnung der Partnerin/des Partners' : 'Wohnung'; t('Wohnt', WOHNART[ohne ? 'ohne' : g.wohnart]); if (!ohne && g.wohnart !== 'heim') wohnung(); if (nk) { grp = 'Bankverbindung'; t('Kontoinhaber', nk.inhaber); t('IBAN', nk.iban.replace(/(.{4})(?=.)/g, '$1 ')); }
     return aus;
     function wohnung() {
     t('Personen in der Wohnung', personenzahl(a)); t('Wohnfläche', flaeche(g.flaeche) && flaeche(g.flaeche) + ' m²'); t('Eingezogen am', K.datumLage(g.einzug, 'vor', tag)); t('Zieht ein am', K.datumLage(g.einzug, 'nach', tag)); t('Baujahr des Hauses', jahr(g.baujahr, tag));
@@ -370,6 +418,7 @@ var SozialhilfeAntrag = (function () {
       [['nach', 'Familienname', 0], ['vor', 'Vorname', 1], ['str', 'Strasse', 1], ['ort', 'Ort', 1], ['tel', 'Telefon', 1], ['gebort', 'Geburtsort', 1], ['geb', 'Geburtsdatum', 1], ['seit', 'seit', 0], ['staat', 'Staatsangehörigkeit', 0], ['grad', 'Grad', 1], ['gdb', 'GdB', 0], ['merk', 'Merkzeichen', 1]].forEach(function (q) { f[v + q[0]] = a + i(q[1], q[2]); });
       [['ledig', 1], ['verheiratet', 2], ['eingetragen', 3], ['verwitwet', 4], ['geschieden', 7], ['aufgehoben', 8]].forEach(function (q) { f[v + 'fs_' + q[0]] = [a + i('Familienstand1'), String(q[1])]; });
       [['arbeitAusland', 'Erwerbstätigkeit_im_ausland' + z], ['fremdverschulden', 'Fremdverschulden' + p], ['ausweis', 'Schwerbehindertenausweis' + p], ['unterbringung', 'Unterbringung' + p]].forEach(function (q) { jnf(v + q[0], a + q[1]); });
+      f[v + 'spaetaussiedler_n'] = [a + (p === 1 ? 'Spätaussiedler1[1]' : 'Spätaussiedler1[0]'), '2'];
       [['erwerbsgemindert', 'Erwerbsgemindert', 0], ['behindert', 'Behindert1', 1], ['pflegebeduerftig', 'pflegebedürftig1', 1]].forEach(function (q) { f[v + q[0] + '_j'] = [a + i(q[1], q[2]), '1']; f[v + q[0] + '_n'] = [a + i(q[1], q[2]), '2']; });
       jnf(v + 'angehoerige100000', b + 'erhebliches_einkommen' + z); f[v + 'ex_nein'] = b + i('Nein'); [['verzicht', 1], ['offen', 3], ['geltend', 4], ['titel', 5]].forEach(function (q) { f[v + 'ex_' + q[0]] = [b + i('Unterhaltsansprüche'), String(q[1])]; });
       f[v + 'kasse'] = c + i('Krankekasse'); ['pflicht', 'freiwillig', 'rentner', 'privat', 'familie'].forEach(function (s, k) { f[v + 'kv_' + s] = [c + 'Versicherungsart' + p + '[0]', String(k + 1)]; }); jnf(v + 'ernaehrung', c + 'Ernährung' + p); jnf(v + 'schwanger', c + 'Schwangerschaft' + z);
@@ -413,6 +462,6 @@ var SozialhilfeAntrag = (function () {
       if (/^u\d$/.test(k)) dazu(k); if (/^k\d_/.test(k)) dazu(k.slice(0, 3)); if (/_b$/.test(k)) dazu(k.slice(0, -1)); if (/_taetigkeit$/.test(k)) dazu(k.replace('taetigkeit', 'taetig_'));
     }); return weg;
   }
-  return { frisch: frisch, bestaetige: bestaetige, fuellen: fuellen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GELD: GELD, ABZUG: ABZUG, VERM: VERM, ENTHALTEN: ENTHALTEN, WOHNART: WOHNART, HEIZART: HEIZART, KV: KV, EX: EX, spalten: spalten, weitere: weitere, kosten: kosten, hat: hat, gilt: gilt, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
+  return { stelle: stelle, altErreicht: altErreicht, frisch: frisch, bestaetige: bestaetige, fuellen: fuellen, FASSUNGEN: FASSUNGEN, FRAGEN: FRAGEN, GELD: GELD, ABZUG: ABZUG, VERM: VERM, ENTHALTEN: ENTHALTEN, WOHNART: WOHNART, HEIZART: HEIZART, KV: KV, EX: EX, spalten: spalten, weitere: weitere, kosten: kosten, hat: hat, gilt: gilt, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = SozialhilfeAntrag;
