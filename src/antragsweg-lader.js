@@ -8,7 +8,7 @@ var AntragswegApp = (function () {
   'use strict';
   var KANN = ['ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wohngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege', 'alg1', 'asylblg']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
   var AUCH = ['hlu', 'bab']; // zweite Leistung mit demselben Antrag (AUCH dort)
-  var ctx = null, echt = null, laeuft = false, warten = [], nr = 0, lader;
+  var ctx = null, echt = null, laeuft = false, warten = [], nr = 0, karteUhr = null, lader;
   function fertig() {
     laeuft = false;
     if (!echt && window.AntragswegApp && window.AntragswegApp !== lader) { echt = window.AntragswegApp; if (ctx) echt.init(ctx); }
@@ -50,6 +50,11 @@ var AntragswegApp = (function () {
     // Passen erzeugte Formulare nicht mehr zu den Angaben? Geprüft wird im Modul, hier nur das gespeicherte Ergebnis gelesen
     veraltet: function (id) { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } return !!(((a || {}).erzeugt || {})[{ hlu: 'gsa', bab: 'bafoeg' }[id] || id] || {}).alt; },
     laden: laden,
+    // Über dem Ergebnis: Angaben aus dem Antrag auch für den Check nutzen (src/akte-check-app.js). Nur laden, wenn es im Vorgang einen Antrag gibt; nach einem Vorgangswechsel zeigt das neue Ergebnis selbst
+    karte: function (ziel, mal) {
+      var v = null; clearTimeout(karteUhr); if (document.readyState === 'loading' || !ctx || !ctx.vorgang()) { if ((mal || 0) < 40) karteUhr = setTimeout(function () { lader.karte(ziel, (mal || 0) + 1); }, 250); return; } // beim Start ist das Ergebnis schon gezeichnet, bevor der Vorgang bereit ist und der Datenblock am Ende der Seite da ist
+      ctx.laden('lotse.akte', function (x) { v = x; }); if (!v || !ziel) return; var id = ctx.vorgang(); laden(function (a) { if (a && ctx.vorgang() === id && ziel.isConnected && ziel.firstChild) a.karte(ziel); });
+    },
     offen: function () { return false; }, liest: function () { return false; }, schliessen: function () {}, sprache: function () {},
     zuruecksetzen: function () { nr++; },
     lader: true
