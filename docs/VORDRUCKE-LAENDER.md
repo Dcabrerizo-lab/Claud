@@ -7,14 +7,17 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 
 | Fassung | Länder, Datei selbst geprüft | Vermutlich gleich, Datei hier nicht abrufbar | Felder |
 |---|---|---|---|
-| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL; dazu NW, HB, HH: Datei geprüft (von David geschickt, 25.12.2026) | | 434 |
+| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL; dazu HB und HH: Datei geprüft (von David geschickt, 25.12.2026) | NW: vermutlich gleich (gleicher Dateiname wie BW), Datei nicht gesehen | 434 |
 | A2 (Bundesmuster, Namen `MZ1.3-…`) | BE, SN (Dresden) | | 434 |
 | B (Bundesmuster 01/2023, Feldnamen nur Zahlen) | HE, MV, RP (Datei bitgleich) | | 408 |
 | C (Formularservice) | NI, TH | | 404 |
 | BY (eigener Vordruck, 8 Seiten) | BY | | 385 |
 | ST (eigener Vordruck 251001, 9 Seiten) | ST | | 377 |
 
-- NW, HB, HH: gleicher Prüfwert wie A1. NW und HB bytegleich mit BW. Hamburg (GS-4090-1, 07.24) weicht nur im letzten Hinweis ab (Absätze zum Datenschutz, Link statt Text) und trägt eine Formularnummer; alle 434 Felder an derselben Stelle. Die Dateien ließen sich hier nicht abrufen (mhkbd.nrw und hamburg.de keine Verbindung, bau.bremen.de 403) → NW und HB: SoLo holt das bundesweite Muster von der Adresse Baden-Württembergs und sagt das (Bremen: bytegleich; NW verlinkt laut Suche denselben Dateinamen „… bund-bf-v2.3“). HH hat einen eigenen Datenschutz-Hinweis im Vordruck: nur die Seite des Amts, die Person lädt die Datei selbst herunter. Seiten laut Suche 25.12.2026:
+- HB: bytegleich mit BW. Dass die Datei aus Bremen kommt, ist aus dem Dateinamen geschlossen („Antrag auf Mietzuschuss“ steht laut Suche auf bau.bremen.de; der Abruf dort wird mit 403 abgelehnt). SoLo holt deshalb das bundesweite Muster von der Adresse Baden-Württembergs und sagt das.
+- HH (GS-4090-1, 07.24): gleicher Prüfwert wie A1, alle 434 Felder an derselben Stelle. Abweichend nur der letzte Hinweis (Absätze zum Datenschutz, Link statt Text) und die Formularnummer. hamburg.de war hier nicht erreichbar → SoLo nennt nur die Seite des Amts, die Person lädt die Datei selbst herunter.
+- NW: aktuelle Datei nicht gesehen, mhkbd.nrw hier nicht erreichbar → nur die Seite des Amts, die Person wählt die Datei aus, der Prüfwert entscheidet.
+- Seiten laut Suche 25.12.2026:
   - NW https://www.mhkbd.nrw/themenportal/wohngeld (Datei dort: mietzuschuss-nach-dem-wohngeldgesetz-bund-bf-v2.3.pdf)
   - HB https://bau.bremen.de/bau/wohngeld-plus/antraege-anlagen-3573 (Datei: Antrag auf Mietzuschuss.pdf)
   - HH https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982
@@ -200,7 +203,7 @@ Zuständig: Jugendamt (Unterhaltsvorschussstelle). Kein amtlich vorgeschriebenes
 
 - Nur Datenblatt: Dresden (eigener Vordruck 51.506/1, 221 Felder, andere Fragen), Ludwigsburg und Paderborn (keine Formularfelder), Dortmund (XFA, Stand 2017, Ändern gesperrt) und alle Stellen mit eigenem Vordruck.
 - Datei nachreichen: Bremen (zwei Dateien, Abruf abgelehnt), Jerichower Land (Verbindung abgebrochen). Nicht mehr unter der gefundenen Adresse: Nordsachsen, Ahrweiler, Aurich, Tübingen. Nicht geprüft: BE, BB, HE, HH, MV, SL, SH, TH.
-- Technik: `src/uvg-antrag.js` (Fragen, `fehlende`, `eintraege`, `vonHand`, `datenblatt`), `src/uvg-felder.js` (Feldnummern), `src/antrag-bogen.js` (gemeinsamer Rechenteil). Test am Original: `UVG_PDF=<Ordner mit ni.pdf, bw.pdf, by.pdf> node test/test-uvg-antrag.js`.
+- Technik: `src/uvg-antrag.js` (Fragen, `fehlende`, `eintraege`, `vonHand`, `datenblatt`), `src/uvg-felder.js` (Feldnummern), `src/antrag-bogen.js` (gemeinsamer Rechenteil). Test am Original: `UVG_PDF=<Ordner mit ni.pdf (neu), ni-alt.pdf, bw.pdf, by.pdf, es.pdf> node test/test-uvg-antrag.js`.
 
 Quellen (geladen 25.12.2026):
 - NI https://www.ms.niedersachsen.de/download/208763/Antragsvordruck_Unterhaltsvorschuss.pdf
