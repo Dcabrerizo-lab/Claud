@@ -4390,6 +4390,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "ds-wg-akte",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe „Angaben für Anträge“ (Haushaltsakte) in beide Richtungen: Haken nie vorgewählt, Aufenthalt nur mit zweitem Haken und ohne ihn keine Spur in Akte, „Meine Anträge“ und Laufzettel; Konto, Steuer-ID und Versicherungsnummern nur mit drittem Haken und nur zur Beratungsstelle, bei der richtigen Person; Empfänger sieht nur, dass etwas fehlt; immer ein neuer Vorgang; ungültige Akten abgelehnt; zu groß für den QR-Code: Datei",
+   "herkunft": "Auftrag David 25.12.2026 (nichts doppelt eingeben)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-weitergabe-akte.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ds-wg-p-schreiben",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Weitergabe beider Richtungen: ohne „Name und Anschrift“ keine Widersprüche (Haken sichtbar gekoppelt, Hinweis, vorgangBauen sichert ab)",
@@ -4851,7 +4870,7 @@
   },  {
    "id": "bw-arbeitsplatz",
    "bereich": "Bedienung",
-   "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
+   "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Reiter „Ergebnis“ als Liste mit einer Karte, Fragebogen nur auf Wunsch, „Fehlt noch“ mit Sprung, nichts klebt; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
    "herkunft": "Entwurf von David freigegeben (25.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4867,7 +4886,44 @@
    ],
    "turnus": "jede Änderung"
   },
-
+  {
+   "id": "pc-ansicht-rs",
+   "bereich": "Bedienung",
+   "pruefung": "PC-Ansicht ohne Lizenz ab 1024 px: Start mit Frist zuerst, dann angefangener Antrag, dann Check, jeder Knopf führt richtig; getippte Zahl geht bei „ändern“ und „Zurück“ nie still verloren (auch Handy); „ändern“ zeigt alle Fragen des Abschnitts; Zahlen nie ohne Beschriftung; abgelaufene Frist mit der nächsten laufenden; Zahl offener Fragen wie im Antrag und nur gelesen; Leiste am PC vor dem Inhalt; leer mit kurzer Erklärung; Check mit Schritten und „ändern“; Ergebnis als Liste mit genau einer offenen Karte; nichts für Berater auf keiner Seite, über Suche oder Adresse; unter 1024 px und im Beratungsmodus unverändert; anderer Vorgang zeigt nichts vom vorigen; kein ständiges Neuzeichnen; 13 Sprachen vollständig",
+   "herkunft": "Entwurf von David freigegeben (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pc-ansicht.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rs-kinderzahl",
+   "bereich": "Bedienung",
+   "pruefung": "Check Schritt für Schritt: Ändert sich die Zahl der Kinder, werden die Altersfragen neu gestellt und alte Alter gelöscht; wer zur alten Zahl zurückkehrt, behält sie; ohne Kind bleibt nichts übrig (Handy und PC)",
+   "herkunft": "Prüfer-Fund M2 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kinderzahl.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
   {
    "id": "af-fragen-schleife",
    "bereich": "Bedienung",
@@ -4890,7 +4946,7 @@
   {
    "id": "af-formular-stand",
    "bereich": "Bedienung",
-   "pruefung": "Ändert sich nach dem Erzeugen der Formulare eine Angabe, die darin steht, sagen der Antrag und „Meine Anträge“: „Deine Angaben haben sich geändert. Erstelle die Formulare neu.“; auch wenn ein anderer Antrag die Angabe ändert; kein Hinweis ohne Änderung, im bloßen Monatswechsel, nach dem Abschicken oder in einem anderen Vorgang; gespeichert werden nur Prüfzahlen",
+   "pruefung": "Ändert sich nach dem Erzeugen der Formulare eine Angabe, die darin steht, sagen der Antrag und „Meine Anträge“: „Die Formulare passen nicht mehr. Erstelle sie neu.“; auch wenn ein anderer Antrag die Angabe ändert; kein Hinweis ohne Änderung, im bloßen Monatswechsel, nach dem Abschicken oder in einem anderen Vorgang; gespeichert werden nur Prüfzahlen mit getrennt liegendem Zufallswert; kein Urteil, solange „Stimmt das noch?“ offen ist",
    "herkunft": "Fund 25.12.2026 (K4)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -5384,7 +5440,7 @@
   {
    "id": "af-asylblg-blatt",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Asylbewerberleistungen (Blatt nach dem Antrag der Stadt Dresden): Aufenthaltsstatus und Einreise nur bei antragstellender Person und Partner, nie bei Kindern oder anderen, nie geraten; ohneAufenthalt() entfernt jede Spur; Weitergabe nimmt die Akte nicht oder nur so mit. Asylbewerberleistungen: „Ich habe kein Papier“ wird nicht gespeichert und steht nicht im Blatt, dafür Rat zur Beratung; für wen die Leistung ist; Vermögen ohne Betrag nicht fertig; Hinweis auf das Jobcenter bei Aufenthaltserlaubnis",
+   "pruefung": "Haushaltsakte → Asylbewerberleistungen (Blatt nach dem Antrag der Stadt Dresden): Aufenthaltsstatus und Einreise nur bei antragstellender Person und Partner, nie bei Kindern oder anderen, nie geraten; ohneAufenthalt() entfernt jede Spur; Weitergabe nimmt die Akte nur mit eigenem Haken und ohne zweiten Haken nur so mit. Asylbewerberleistungen: „Ich habe kein Papier“ wird nicht gespeichert und steht nicht im Blatt, dafür Rat zur Beratung; für wen die Leistung ist; Vermögen ohne Betrag nicht fertig; Hinweis auf das Jobcenter bei Aufenthaltserlaubnis",
    "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7706,6 +7762,44 @@
    "risiko": "mittel",
    "test": [
     "test/test-antrag-wahl-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "Antragsweg in 12 Sprachen: gleiche Platzhalter, Zahlen, Fragezeichen und Amtsbegriffe je Übersetzung, richtige Anrede, Namen und Eingaben nie übersetzt, Fehlendes bleibt deutsch und wird gezählt, Aufzählungen nur ganz oder gar nicht übersetzt; Klick-Code vergleicht weiter den deutschen Text",
+   "herkunft": "Auftrag David 25.12.2026 (Antragsweg in allen Sprachen)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antrag-sprache.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-sprache-browser",
+   "bereich": "Sprachen",
+   "pruefung": "Alle 15 Anträge im Browser: jeder sichtbare Text findet in jeder vollständigen Sprache eine Übersetzung, nichts halb übersetzt; Arabisch von rechts nach links; Lese-Blatt zweisprachig ohne Lücke, „nicht abgeben“, Unterschrift und Stelle, Konto und Nummern nie; Angaben im Antrag bleiben deutsch; kein seitliches Scrollen",
+   "herkunft": "Auftrag David 25.12.2026 (Zweisprachiges Lese-Blatt); Fund 25.12.2026: Texte aus Rechenteilen blieben deutsch",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antrag-sprache-browser.js"
    ],
    "fassungen": [
     "start"
