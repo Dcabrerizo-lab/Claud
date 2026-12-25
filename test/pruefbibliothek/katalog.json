@@ -5109,12 +5109,88 @@
   {
    "id": "af-fragen-asylbewerberleistungen",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabelle Asylbewerberleistungen: 600 Zufallshaushalte werden immer fertig, nur Fragen des Vordrucks (keine Fluchtgründe), „Weiß ich nicht“ löscht nie Bekanntes, leere Liste heißt nie „keine“, keine Drohung und keine Zusage",
+   "pruefung": "Fragen-Tabelle Asylbewerberleistungen: 600 Zufallshaushalte werden immer fertig, nur Fragen des Vordrucks (keine Fluchtgründe), „Weiß ich nicht“ nimmt den alten Wert zurück, leere Liste heißt nie „keine“, keine Drohung und keine Zusage",
    "herkunft": "Auftrag David 25.12.2026 (Arbeitslosengeld und Asylbewerberleistungen beim Ausfüllen)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-fragen-asylbewerberleistungen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-rueckzug",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Zurückgenommenes bleibt stehen“, alle Fragen-Tabellen: erst Wert, dann „Weiß ich nicht“, „Nein“ oder „Keine“ → Vordruck, Blatt und Brief hängen nicht mehr vom alten Wert ab",
+   "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-rueckzug.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-al-stand",
+   "bereich": "Bedienung",
+   "pruefung": "Arbeitslosengeld, zwei Erwachsene: Die Bestätigung gilt nur für die eine Person (Wechsel hin und zurück); Tag des Erfahrens gehört zu genau einem Ende; Frist heute, gestern und Ende vor Jahren richtig benannt",
+   "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-alg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-asl-papier",
+   "bereich": "Bedienung",
+   "pruefung": "Asylbewerberleistungen: „Ich habe kein Papier“ wird nicht gespeichert und steht nicht im Blatt, dafür Rat zur Beratung; für wen die Leistung ist; Vermögen ohne Betrag nicht fertig; Hinweis auf das Jobcenter bei Aufenthaltserlaubnis",
+   "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-asylblg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-akte-auszug",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte für die Weitergabe ohne eigenen Haken: rekursiv keine Spur zu Aufenthalt, Asyl, Einreise, Kostenzusage, Spätaussiedler, geprüft mit ausgefüllten Anträgen aller Tabellen; Lücke verrät die Antwort nicht",
+   "herkunft": "Prüferfund zu 274e2bb7 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-akte-auszug.js"
    ],
    "fassungen": [
     "start"

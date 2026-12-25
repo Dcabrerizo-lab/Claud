@@ -210,7 +210,7 @@ var FragenElterngeld = (function () {
   });
   freiwillig.kontoB = fest('B', 'konto', { art: 'wahl', seite: 'egNachher', ich: '', andere: 'Auf welches Konto soll das Elterngeld von {n} kommen?', hilfe: '', wahl: [['anderer', 'Auf dasselbe Konto wie mein Elterngeld'], ['eigen', 'Auf ein anderes Konto', 'Die Kontonummer trägst du selbst ein']] });
   function nurAngaben(k) { return (k.x || {}).wer === 'B' && (k.a.eg || {}).wer !== 'beide'; }
-  function weissSetz(k, p, feld, merker, v) { var g; if (v === 'weiss') { if (!txt(p[feld])) { p.eg = p.eg || {}; p.eg[merker] = true; } return; } p[feld] = v; g = p.eg; if (g) delete g[merker]; } // „Weiß ich nicht“ löscht nie Bekanntes
+  function weissSetz(k, p, feld, merker, v) { var g; if (v === 'weiss') { delete p[feld]; p.eg = p.eg || {}; p.eg[merker] = true; return; } p[feld] = v; g = p.eg; if (g) delete g[merker]; } // „Weiß ich nicht“ nimmt den alten Wert zurück: Er darf in keinem Antrag mehr stehen
   function gebVon(k) { var x = k.x || {}; return x.wer ? wem(k) : k.p || modul().kindVon(k.a) || k.a.personen[0]; }
 
   // Fragen zu „Stimmt das noch?“: nur schon beantwortete, je Elternteil mit wer

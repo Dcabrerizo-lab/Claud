@@ -3,7 +3,8 @@
 // Belegt ist daraus: Anmeldung mit Online-Konto; Punkt 4 „Werdegang“ (Beschäftigungen und weitere Zeiten vor dem Antrag, dort auch die Adresse des alten Arbeitgebers, wenn die Agentur die Arbeitsbescheinigung anfordern soll);
 //   Punkt 11 speichern oder absenden. Die übrigen Punkte sind nicht belegt: Das Blatt behauptet keine Reihenfolge. Was es sonst enthält, folgt aus dem Gesetz (docs/gesetze-stand.json, Abruf 03.12.2026):
 //   § 38 Abs. 1 (arbeitsuchend melden), § 141 Abs. 1 (arbeitslos melden), § 138 Abs. 3 und 5 (15 Stunden), § 147 (Zeiten, Alter), § 149 (Kind), § 153 Abs. 2 (Steuerklasse), § 155 (Nebenjob), § 156 (andere Leistungen), § 159 (Grund für das Ende)
-// Haushalt a.al: wer (Kennung der Person; nur gefragt, wenn mehrere Erwachsene da sind), stand (Tag der letzten Bestätigung). Person p.al:
+// Haushalt a.al: wer (Kennung der Person; nur gefragt, wenn mehrere Erwachsene da sind). Person p.al:
+//   stand (Tag der letzten Bestätigung, je Person: Wer die eine bestätigt, bestätigt nicht die andere)
 //   zuletzt: arbeit | betrieb (betriebliche Ausbildung) | schule (andere Ausbildung) | keine;  ende (Datum), kuendigung: arbeitgeber | ich | aufhebung | befristet | anders
 //   gemeldet: ja | nein (arbeitsuchend), kenntnis (Datum: seit wann das Ende bekannt ist), alo: ja | nein (arbeitslos gemeldet)
 //   zeiten: [{ art, was, adr, land, von, laeuft: ja | nein, bis }], kann: ja | nein, neben: ja | nein, nebenArt: lohn | selbst, nebenStunden, nebenLohn (nach Abzügen), nebenEin (Einnahmen vor Kosten), nebenKosten
@@ -11,9 +12,10 @@
 // WECHSELND gilt nur im Kalendermonat der Bestätigung; danach steht es nicht im Blatt, bis „Stimmt noch“ bestätigt ist
 var AlgAntrag = (function () {
   'use strict';
-  /* global Akte, PersonenStand */
+  /* global Akte, Gehoert, PersonenStand */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
   var PS = function () { return typeof PersonenStand !== 'undefined' ? PersonenStand : node ? require('./personen-stand.js') : null; };
+  var GH = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('./gehoert.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var ONLINE = 'https://www.arbeitsagentur.de';
   var ZULETZT = { arbeit: 'Arbeit', betrieb: 'Ausbildung in einem Betrieb', schule: 'andere Ausbildung', keine: 'keine Arbeit und keine Ausbildung' };
@@ -21,7 +23,7 @@ var AlgAntrag = (function () {
   var ZEIT = { arbeit: 'Arbeit', ausbildung: 'Ausbildung oder Studium', selbst: 'selbständig', krank: 'Krankengeld oder Reha', kind: 'Kind betreut', pflege: 'Angehörige gepflegt', dienst: 'Wehrdienst oder Freiwilligendienst', ohne: 'ohne Arbeit', sonst: 'etwas anderes' };
   var KLASSE = { 1: '1', 2: '2', 3: '3', 4: '4', '4f': '4 mit Faktor', 5: '5', 6: '6' };
   var LEISTUNG = { krankengeld: 'Krankengeld', verletztengeld: 'Verletztengeld', mutterschaft: 'Mutterschaftsgeld', uebergang: 'Übergangsgeld', bab: 'Berufsausbildungsbeihilfe', volleEm: 'Rente wegen voller Erwerbsminderung', teilEm: 'Rente wegen teilweiser Erwerbsminderung', altersrente: 'Altersrente' };
-  var WECHSELND = ['gemeldet', 'alo', 'kann', 'neben', 'nebenArt', 'nebenStunden', 'nebenLohn', 'nebenEin', 'nebenKosten', 'kind', 'klasse', 'klasseWeiss', 'leistungen'];
+  var WECHSELND = ['zeiten', 'gemeldet', 'alo', 'kann', 'neben', 'nebenArt', 'nebenStunden', 'nebenLohn', 'nebenEin', 'nebenKosten', 'kind', 'klasse', 'klasseWeiss', 'leistungen'];
   var hat = function (L, v) { return Object.prototype.hasOwnProperty.call(L, v); };
 
   // ---------- Wer stellt den Antrag? ----------
@@ -31,12 +33,14 @@ var AlgAntrag = (function () {
 
   // Neue Partnerin, neuer Partner, anderer Mensch auf derselben Karte. „kind“ meint auch das Kind der Ehepartnerin oder des Ehepartners
   var BEREICHE = function () { return [{ bereich: 'al', weg: function (a, w) { (a.personen || []).forEach(function (p) { if (w.karten.indexOf(p.id) >= 0) delete p.al; else if (w.partner && p.al) delete p.al.kind; }); if (a.al && w.karten.indexOf(a.al.wer) >= 0) delete a.al.wer; } }]; };
-  function aufraeumen(a) { return PS().aufraeumen(a, BEREICHE()); }
+  // Der Tag des Erfahrens gehört zu genau diesem Ende: anderes Ende (neue Stelle, neue Kündigung) → neu fragen
+  function bezug(g) { return { o: g, fest: [iso(g.ende)], text: [], felder: ['kenntnis'] }; }
+  function aufraeumen(a) { PS().aufraeumen(a, BEREICHE()); (a.personen || []).forEach(function (p) { if (p.al) GH().nachfuehren(bezug(p.al)); }); return a; }
 
   // ---------- Stand und Datum ----------
   function frisch(stand, tag) { var s = String(stand || ''), t = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}$/.test(t) && s <= t && s.slice(0, 7) === t.slice(0, 7); }
-  function bestaetige(a, tag) { (a.al = a.al || {}).stand = tag; }
-  function aktuell(a, tag) { if (frisch((a.al || {}).stand, tag)) return a; var b = PS().kopie(a); (b.personen || []).forEach(function (p) { if (p.al) WECHSELND.forEach(function (f) { delete p.al[f]; }); }); return b; }
+  function bestaetige(a, tag, i) { var p = (a.personen || [])[i == null ? wer(a, tag) : i]; if (p) (p.al = p.al || {}).stand = tag; }
+  function aktuell(a, tag) { var alt = function (p) { return p.al && !frisch(p.al.stand, tag); }; if (!(a.personen || []).some(alt)) return a; var b = PS().kopie(a); b.personen.filter(alt).forEach(function (p) { WECHSELND.forEach(function (f) { delete p.al[f]; }); }); return b; }
   function iso(v) { var d = A().datum(v); return d ? d.split('.').reverse().join('-') : ''; }
   function schoen(i) { return i ? i.split('-').reverse().join('.') : ''; }
   function plusTage(i, n) { var t = i.split('-'), d = new Date(Date.UTC(+t[0], +t[1] - 1, +t[2] + n)); return d.toISOString().slice(0, 10); }
@@ -45,20 +49,22 @@ var AlgAntrag = (function () {
   function endet(g) { return hat(ZULETZT, g.zuletzt) && g.zuletzt !== 'keine'; }
   // „Seit wann weißt du es?“ zählt nur, wenn das Ende noch bevorsteht und keine drei Monate mehr entfernt ist
   function kenntnisNoetig(g, tag) { var e = iso(g.ende); return pflichtFrueh(g) && g.gemeldet === 'nein' && !!e && e >= tag && minusMonate(e, 3) < tag; }
-  function kenntnis(g, tag) { return A().datumLage(g.kenntnis, 'vor', tag); }
+  function kenntnis(g, tag) { return GH().gewechselt(bezug(g)).length ? '' : A().datumLage(g.kenntnis, 'vor', tag); }
 
+  // Letzter Tag vor mehr als 18 Monaten: Von den nötigen 12 Monaten in den letzten 30 können dann aus dieser Stelle keine 12 mehr übrig sein → nur Hinweis, kein altes Datum als Frist
+  function lange(g, tag) { var e = iso(g.ende); return endet(g) && !!e && e < minusMonate(tag, 18); }
   // Schritte: [{ art, bis?, vorbei?, ab? }], art arbeitsuchend | arbeitslos | antrag. Tage ohne Verschiebung bei Wochenende oder Feiertag (sichere Seite)
   function schritte(a, tag) {
     var i = wer(a, tag), g = i < 0 ? {} : aktuell(a, tag).personen[i].al || {}, e = iso(g.ende), aus = [];
-    if (endet(g) && e && pflichtFrueh(g) && g.gemeldet !== 'ja' && e >= tag) { var f = minusMonate(e, 3), k = iso(kenntnis(g, tag)), bis = f < tag && k ? (k > f ? plusTage(k, 3) : f) : f; if (f >= tag || k || g.gemeldet) aus.push({ art: 'arbeitsuchend', bis: bis, vorbei: bis < tag }); }
-    if (g.alo !== 'ja') { var erster = endet(g) && e ? plusTage(e, 1) : ''; aus.push({ art: 'arbeitslos', bis: erster, ab: erster ? minusMonate(erster, 3) : '', vorbei: !!erster && erster <= tag }); } // § 141 Abs. 1 Satz 3: frühestens drei Monate vorher
+    if (endet(g) && e && pflichtFrueh(g) && g.gemeldet !== 'ja' && e >= tag) { var f = minusMonate(e, 3), k = iso(kenntnis(g, tag)), bis = f < tag && k ? (k > f ? plusTage(k, 3) : f) : f; if (f >= tag || k || g.gemeldet) aus.push({ art: 'arbeitsuchend', bis: bis, vorbei: bis < tag, heute: bis === tag }); }
+    if (g.alo !== 'ja') { var erster = endet(g) && e && !lange(g, tag) ? plusTage(e, 1) : ''; aus.push({ art: 'arbeitslos', bis: erster, ab: erster ? minusMonate(erster, 3) : '', vorbei: !!erster && erster < tag, heute: erster === tag, lange: lange(g, tag) }); } // § 141 Abs. 1 Satz 3: frühestens drei Monate vorher
     aus.push({ art: 'antrag' }); return aus;
   }
   function schrittText(s, tag) {
     if (s.art === 'antrag') return 'Antrag auf Arbeitslosengeld online stellen (www.arbeitsagentur.de, mit eigenem Online-Konto).';
-    if (s.art === 'arbeitsuchend') return s.vorbei ? 'Arbeitsuchend melden: Die Frist war wahrscheinlich am ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitsuchend melden: spätestens am ' + schoen(s.bis) + '.';
+    if (s.art === 'arbeitsuchend') return s.heute ? 'Arbeitsuchend melden: Die Frist endet heute. Melde dich noch heute.' : s.vorbei ? 'Arbeitsuchend melden: Die Frist war wahrscheinlich am ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitsuchend melden: spätestens am ' + schoen(s.bis) + '.';
     var wie = ' Das geht online auf www.arbeitsagentur.de oder persönlich bei der Agentur für Arbeit.';
-    return (!s.bis ? 'Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.' : s.vorbei ? 'Arbeitslos melden: Dein erster Tag ohne Arbeit war der ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitslos melden: spätestens am ' + schoen(s.bis) + '.' + (s.ab > tag ? ' Möglich ab ' + schoen(s.ab) + '.' : '')) + wie;
+    return (s.lange ? 'Arbeitslos melden: Melde dich noch heute, wenn du arbeitslos bist.' : s.heute ? 'Arbeitslos melden: Heute ist dein erster Tag ohne Arbeit. Melde dich noch heute.' : !s.bis ? 'Arbeitslos melden: spätestens am ersten Tag ohne Arbeit.' : s.vorbei ? 'Arbeitslos melden: Dein erster Tag ohne Arbeit war der ' + schoen(s.bis) + '. Melde dich noch heute.' : 'Arbeitslos melden: spätestens am ' + schoen(s.bis) + '.' + (s.ab > tag ? ' Möglich ab ' + schoen(s.ab) + '.' : '')) + wie;
   }
 
   // ---------- Was noch fehlt ----------
@@ -73,7 +79,7 @@ var AlgAntrag = (function () {
     var p = a.personen[i], g = p.al || {}, ich = a.personen[0], dazu = function (id, seite, grund, weiter) { var x = { id: id, seite: seite, person: i }; if (grund) x.grund = grund; if (weiter) x.weiter = true; aus.push(x); }, wahl = function (L, id, seite) { if (!hat(L, g[id])) dazu(id, seite); };
     ['vor', 'nach'].forEach(function (f) { if (!txt(p[f])) dazu(f, 'person'); }); if (!K.datumLage(p.geb, 'vor', tag)) dazu('geb', 'person');
     if ((ich.jn || {}).keinWohnsitz !== 'ja') ['str', 'nr', 'plz', 'ort'].forEach(function (f) { var id = f === 'plz' ? PS().plzFehlt(ich) : txt(ich[f]) ? '' : f; if (id) aus.push({ id: id, seite: 'person', person: 0 }); });
-    if (!frisch((a.al || {}).stand, tag)) { var s = { id: 'stand', seite: 'alStart' }; if ((a.al || {}).stand) s.grund = 'veraltet'; aus.push(s); }
+    if (!frisch(g.stand, tag)) dazu('stand', 'alStart', g.stand ? 'veraltet' : '');
     wahl(ZULETZT, 'zuletzt', 'alEnde');
     if (endet(g)) { if (!iso(g.ende)) dazu('ende', 'alEnde'); wahl(ENDE, 'kuendigung', 'alEnde'); if (pflichtFrueh(g) && !jn(g.gemeldet)) dazu('gemeldet', 'alEnde'); if (kenntnisNoetig(g, tag) && !kenntnis(g, tag)) dazu('kenntnis', 'alEnde'); }
     if (!jn(g.alo)) dazu('alo', 'alEnde');
@@ -84,7 +90,7 @@ var AlgAntrag = (function () {
     if (!auswahl(g.leistungen)) dazu('leistungen', 'alGeld', auswahl(g.leistungen) === null ? 'widerspruch' : '');
     // Hinweise, halten nichts auf. Eigenes Kürzel ohne Frage, sonst hängt die Schluss-Seite den Fragetext an
     var n = K.alter(p.geb, tag); if (n !== null && n >= 67) dazu('hinweis', 'alStart', 'alter', true); // § 136 Abs. 2; vor 67 hängt die Grenze vom Jahrgang ab
-    if (g.neben === 'ja' && zahl(g.nebenStunden) && +zahl(g.nebenStunden) >= 15) dazu('hinweis', 'alStart', 'stunden', true); if (g.kann === 'nein') dazu('hinweis', 'alStart', 'kannNicht', true);
+    if (lange(g, tag)) dazu('hinweis', 'alStart', 'lange', true); if (g.neben === 'ja' && zahl(g.nebenStunden) && +zahl(g.nebenStunden) >= 15) dazu('hinweis', 'alStart', 'stunden', true); if (g.kann === 'nein') dazu('hinweis', 'alStart', 'kannNicht', true);
     return aus;
   }
 
@@ -93,7 +99,7 @@ var AlgAntrag = (function () {
   function zeilen(a, privat, tag, alles) {
     a = PS().passend(a, BEREICHE()); var i = wer(a, tag), z = [], K = A(); if (i < 0) return z; if (!alles) a = aktuell(a, tag);
     var p = a.personen[i], g = p.al || {}, ich = a.personen[0], gruppe = '', t = function (name, v, id, seite, person) { v = txt(v); if (!v) return; var x = { gruppe: gruppe, name: name, wert: v }; if (id) x.q = { id: id, seite: seite, person: person == null ? i : person }; z.push(x); }, von = function (L, v) { return hat(L, v) ? L[v] : ''; };
-    if (!alles) { gruppe = 'Was du zuerst tust'; schritte(a, tag).forEach(function (s, n) { t('Schritt ' + (n + 1), schrittText(s, tag)); }); }
+    if (!alles) { gruppe = 'Zu diesem Blatt'; t('Dieses Blatt', 'ist kein amtliches Formular. Es hilft dir beim Online-Antrag.'); gruppe = 'Was du zuerst tust'; schritte(a, tag).forEach(function (s, n) { t('Schritt ' + (n + 1), schrittText(s, tag)); }); }
     gruppe = 'Zur Person'; t('Vorname', p.vor, 'vor', 'person'); t('Nachname', p.nach, 'nach', 'person'); t('Geburtsdatum', K.datumLage(p.geb, 'vor', tag), 'geb', 'person'); if ((ich.jn || {}).keinWohnsitz !== 'ja') t('Anschrift', PS().anschrift(ich), 'str', 'person', 0); t('Telefon', p.tel, 'tel', 'person');
     gruppe = 'Ende der Arbeit'; t('Zuletzt', von(ZULETZT, g.zuletzt), 'zuletzt', 'alEnde');
     if (endet(g)) { t('Letzter Tag', schoen(iso(g.ende)), 'ende', 'alEnde'); t('Wie die Arbeit endet', von(ENDE, g.kuendigung), 'kuendigung', 'alEnde'); if (pflichtFrueh(g)) t('Arbeitsuchend gemeldet', jn(g.gemeldet), 'gemeldet', 'alEnde'); if (kenntnisNoetig(g, tag)) t('Vom Ende erfahren am', kenntnis(g, tag), 'kenntnis', 'alEnde'); }

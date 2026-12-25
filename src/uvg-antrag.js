@@ -21,7 +21,7 @@ var UvgAntrag = (function () {
   var bekannt = function (c) { return /^(bekannt|teilweise)$/.test(c.e.lage); }, teils = ist('e', 'lage', 'teilweise'), fam = function (re) { return function (c) { return re.test(c.ich.familienstand || ''); }; };
   var u = function (id, g, art, name, mehr) { return B.frage('u', id, g, art, name, mehr); }, m = function (id, g, art, name, mehr) { return B.frage('m', id, g, art, name, Object.assign({ vor: 'm_' }, mehr)); };
   var e = function (id, g, art, name, mehr) { mehr = Object.assign({ vor: 'et_' }, mehr); mehr.wenn = mehr.wenn ? und(bekannt, mehr.wenn) : bekannt; return B.frage('e', id, g, art, name, mehr); };
-  var lebtNoch = function (c) { return c.e.tot !== 'ja'; }; // verstorben: Arbeit, neue Partnerschaft, Aufenthalt, Betreuung nicht fragen
+  var lebtNoch = function (c) { return c.e.tot !== 'ja' || c.e.lage === 'unbekannt'; }; // verstorben: Arbeit, neue Partnerschaft, Aufenthalt, Betreuung nicht fragen
   var el = function (id, g, art, name, mehr) { mehr = Object.assign({}, mehr); mehr.wenn = mehr.wenn ? und(lebtNoch, mehr.wenn) : lebtNoch; return e(id, g, art, name, mehr); }; // nur solange der andere Elternteil lebt
   var TITEL = { niederlassung: 'Niederlassungserlaubnis', titel: 'Aufenthaltstitel', anders: 'keins von beiden (z. B. EU, Aufenthaltsgestattung)' };
   var f = { frei: true }, F = function (wenn) { return { frei: true, wenn: wenn }; };
@@ -171,7 +171,7 @@ var UvgAntrag = (function () {
   function gemeinsame(c) {
     if (c.alt) return [];
     var l = kinder(c.a).filter(function (x) { return x.i !== c.i && c.u.elternteil && (x.p.uvg || {}).eigen !== 'nein' && (x.p.uvg || {}).elternteil === c.u.elternteil; }).map(function (x) { return { vor: x.p.vor, nach: x.p.nach, frueher: x.p.uvg.frueher, geb: x.p.geb, bei: x.p.uvg.lebt, i: x.i }; });
-    (Array.isArray(c.e.gemeinsame) ? c.e.gemeinsame : []).forEach(function (k) { if (!gleichesKind(k, c.p) && !l.some(function (y) { return gleichesKind(k, y); })) l.push(k); }); // im Haushalt schon erfasst: nicht doppelt
+    (Array.isArray(c.e.gemeinsame) && c.e.lage !== 'unbekannt' ? c.e.gemeinsame : []).forEach(function (k) { if (!gleichesKind(k, c.p) && !l.some(function (y) { return gleichesKind(k, y); })) l.push(k); }); // im Haushalt schon erfasst: nicht doppelt
     return l;
   }
   function kindOk(k, tag) { return !!(txt(k.vor) && txt(k.nach) && A().datumLage(k.geb, 'vor', tag)); }

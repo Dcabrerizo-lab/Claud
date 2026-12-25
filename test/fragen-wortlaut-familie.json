@@ -576,6 +576,10 @@
   "vermoegen": {
    "zeile": "Dresden 6.3",
    "meint": "Bargeld, Girokonto, andere Guthaben, Fahrzeug mit Art, Kennzeichen, Baujahr"
+  },
+  "wer": {
+   "zeile": "Dresden 1 und 2",
+   "meint": "Person, die die Leistung erhalten soll; die zweite Person steht unter 2"
   }
  }
 }

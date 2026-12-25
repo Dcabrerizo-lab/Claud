@@ -18,7 +18,7 @@ var FragenArbeitslosengeld = (function () {
     personGewechselt: PST.frage(),
     wer: { art: 'wahl', text: 'Für wen ist das Arbeitslosengeld?', hilfe: 'Jede Person stellt ihren eigenen Antrag.', wahl: function (k) { return M().erwachsene(k.a, k.tag).map(function (x) { return [x.p.id, x.i ? txt(x.p.vor) || 'Person ohne Namen' : 'Für mich']; }); },
       lies: function (k) { return (k.a.al || {}).wer; }, setz: function (k, v) { (k.a.al = k.a.al || {}).wer = v; } },
-    stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Sie sind aus einem früheren Monat. Ändere, was nicht mehr stimmt.', zeigt: zeigt, aendern: function (k) { return zeigt(k).map(function (z) { return z[2]; }); }, lies: function (k) { return (k.a.al || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag); } },
+    stand: { art: 'stand', ersteMalStill: true, text: 'Stimmen diese Angaben noch?', hilfe: 'Sie sind aus einem früheren Monat. Ändere, was nicht mehr stimmt.', zeigt: zeigt, aendern: function (k) { return zeigt(k).map(function (z) { return z[2]; }); }, lies: function (k) { return ((k.p || {}).al || {}).stand; }, setz: function (k) { M().bestaetige(k.a, k.tag, k.i); } },
 
     // ---------- Ende der Arbeit ----------
     zuletzt: feld('zuletzt', { art: 'wahl', text: je('Was endet gerade oder ist zuletzt zu Ende gegangen?', 'Was endet bei {n} gerade oder ist zuletzt zu Ende gegangen?'), hilfe: 'Wir zeigen dir danach, bis wann du dich melden musst.',
@@ -51,16 +51,19 @@ var FragenArbeitslosengeld = (function () {
     // ---------- Kind, Steuer, andere Leistungen ----------
     kindergeldKind: feld('kind', { art: 'jn', text: je('Hast du ein Kind, für das es Kindergeld gibt?', 'Hat {n} ein Kind, für das es Kindergeld gibt?'), hilfe: 'Auch ein Kind, das nur die Ehepartnerin oder der Ehepartner hat. Es muss nicht hier wohnen.' }),
     klasse: feld('klasse', { art: 'wahl', weiss: true, text: je('Welche Steuerklasse hast du?', 'Welche Steuerklasse hat {n}?'), hilfe: 'Sie steht auf der Lohnabrechnung. Wichtig ist die Klasse am 1. Januar des Jahres, in dem die Arbeitslosigkeit beginnt.', wahl: wahl(M().KLASSE, { 1: ['1'], 2: ['2'], 3: ['3'], 4: ['4'], '4f': ['4 mit Faktor', 'Nur, wenn auf der Abrechnung ein Faktor steht.'], 5: ['5'], 6: ['6'] }),
-      lies: function (k) { var o = k.p.al || {}; return o.klasseWeiss === true ? 'weiss' : o.klasse; }, setz: function (k, v) { var o = al(k); if (v === 'weiss') { o.klasseWeiss = true; return; } delete o.klasseWeiss; o.klasse = v; } }), // „Weiß ich nicht“ löscht nie Bekanntes
+      lies: function (k) { var o = k.p.al || {}; return o.klasseWeiss === true ? 'weiss' : o.klasse; }, setz: function (k, v) { var o = al(k); if (v === 'weiss') { o.klasseWeiss = true; delete o.klasse; return; } delete o.klasseWeiss; o.klasse = v; } }), // „Weiß ich nicht“ nimmt den alten Wert zurück
     leistungen: feld('leistungen', { art: 'mehr', text: je('Welche dieser Leistungen bekommst du zurzeit?', 'Welche dieser Leistungen bekommt {n} zurzeit?'), hilfe: 'Neben vielen davon gibt es kein Arbeitslosengeld. Die Agentur prüft das.',
       wahl: wahl(M().LEISTUNG, { krankengeld: ['Krankengeld'], verletztengeld: ['Verletztengeld', 'Nach einem Arbeitsunfall'], mutterschaft: ['Mutterschaftsgeld'], uebergang: ['Übergangsgeld', 'Während einer Reha oder Umschulung'], bab: ['Berufsausbildungsbeihilfe'], volleEm: ['Rente wegen voller Erwerbsminderung'], teilEm: ['Rente wegen teilweiser Erwerbsminderung'], altersrente: ['Altersrente'] }).concat([['Keine', 'Nichts davon']]) })
   };
   // „Stimmt das noch?“ zeigt alles, was auf das Blatt kommt, aus denselben Zeilen. Noch nie bestätigt: nichts zu zeigen
-  function zeigt(k) { return !(k.a.al || {}).stand ? [] : M().zeilen(k.a, null, k.tag, true).filter(function (z) { return z.q; }).map(function (z) { return [z.name, z.wert, z.q]; }); }
+  function zeigt(k) { return !((k.p || {}).al || {}).stand ? [] : M().zeilen(k.a, null, k.tag, true).filter(function (z) { return z.q; }).map(function (z) { return [z.name, z.wert, z.q]; }); }
+
+  // Gleich nach den Fragen zum Ende der Arbeit, nicht erst am Schluss: bis wann melden?
+  function fristen(k) { var l = M().schritte(k.a, k.tag).filter(function (s) { return s.art !== 'antrag'; }).map(function (s) { return M().schrittText(s, k.tag); }); return (l.length ? 'Wichtig: ' + l.join(' ') + ' ' : '') + 'Jetzt fehlt noch, was du vorher gemacht hast. Der Online-Antrag nennt das „Werdegang“.'; }
 
   return {
     antrag: 'arbeitslosengeld', name: 'Arbeitslosengeld', kurz: 'Geld nach dem Ende einer Arbeit. Du musst dich dafür rechtzeitig melden.', modul: M, laender: null,
-    seiten: { alStart: { titel: 'Arbeitslosengeld', hilfe: '' }, alEnde: { titel: 'Ende der Arbeit', hilfe: '' }, alZeit: { titel: 'Werdegang', hilfe: 'Der Online-Antrag fragt das im Punkt „Werdegang“.' }, alArbeit: { titel: 'Arbeit neben dem Arbeitslosengeld', hilfe: '' }, alGeld: { titel: 'Kind, Steuer und andere Leistungen', hilfe: '' } },
+    seiten: { alStart: { titel: 'Arbeitslosengeld', hilfe: '' }, alEnde: { titel: 'Ende der Arbeit', hilfe: '' }, alZeit: { titel: 'Werdegang', hilfe: fristen }, alArbeit: { titel: 'Arbeit neben dem Arbeitslosengeld', hilfe: '' }, alGeld: { titel: 'Kind, Steuer und andere Leistungen', hilfe: '' } },
     fragen: fragen,
     hand: {
       onlineKonto: 'Für den Antrag brauchst du ein Online-Konto auf www.arbeitsagentur.de. Hilfe am Telefon: 0800 4 5555 00, kostenlos', reihenfolge: 'Der Online-Antrag führt dich Schritt für Schritt. Er kann mehr fragen, als auf dem Blatt steht, und in anderer Reihenfolge',
@@ -71,7 +74,7 @@ var FragenArbeitslosengeld = (function () {
     gruende: {
       widerspruch: function (k) { var id = (k.x || {}).id; return id === 'personGewechselt' ? 'Auf dieser Karte steht jetzt ein anderer Vorname. Sag uns kurz, was stimmt. Bis dahin füllen wir nichts aus.' : id === 'zeiten' ? 'Bei einem Abschnitt liegt der letzte Tag vor dem ersten. Bitte berichtige die Daten.' : 'Hier ist „Nichts davon“ und zugleich eine Leistung gewählt.'; },
       veraltet: 'Deine Angaben sind aus einem früheren Monat.', alter: 'Ab der Altersgrenze für die normale Rente gibt es kein Arbeitslosengeld mehr. Frag bei der Rentenversicherung nach der Altersrente.',
-      stunden: 'Ab 15 Stunden Arbeit in der Woche gibt es in der Regel kein Arbeitslosengeld. Frag bei der Agentur für Arbeit nach.', kannNicht: 'Weniger als 15 Stunden: Oft gibt es dann kein Arbeitslosengeld. Bei langer Krankheit gibt es Ausnahmen. Frag bei der Agentur für Arbeit nach.'
+      lange: 'Deine Arbeit ist schon länger zu Ende. Möglicherweise reichen deine Zeiten für Arbeitslosengeld nicht mehr. Frag bei der Agentur für Arbeit nach.', stunden: 'Ab 15 Stunden Arbeit in der Woche gibt es in der Regel kein Arbeitslosengeld. Frag bei der Agentur für Arbeit nach.', kannNicht: 'Weniger als 15 Stunden: Oft gibt es dann kein Arbeitslosengeld. Bei langer Krankheit gibt es Ausnahmen. Frag bei der Agentur für Arbeit nach.'
     },
     lauf: function (a) { A().kennungen(a); M().aufraeumen(a); }
   };

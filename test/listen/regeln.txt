@@ -144,6 +144,8 @@ node test/test-alg-antrag.js
 node test/test-fragen-arbeitslosengeld.js
 node test/test-asylblg-antrag.js
 node test/test-fragen-asylbewerberleistungen.js
+node test/test-akte-auszug.js
+node test/test-fragen-rueckzug.js
 node test/test-sozialhilfe-antrag.js
 node test/test-rundfunk-antrag.js
 node test/test-uvg-antrag.js
