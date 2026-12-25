@@ -50,7 +50,7 @@ var Antragsfragen = (function () {
     var t = c.antraege.concat(c.tabellen || []).filter(function (y) { return hatSeite(y, x.seite) && (y.fragen || {})[x.id]; })[0]; return t ? t.fragen[x.id] : G().fragen[x.id] || null;
   }
   function ziel(a, x) { return hatSeite(G(), x.seite) ? G().index({ a: a, x: x, i: x.person == null ? null : x.person }) : x.person == null ? null : x.person; }
-  function anschrift(x) { return /^(str|nr|plz|ort|anschrift|tel)$/.test(x.id) && x.seite === 'person'; } // eigene Seite, auch wenn der Rechenteil sie zu „person“ zählt
+  function anschrift(x) { return /^(str|nr|plz|ort|anschrift|tel|wohnland)$/.test(x.id) && x.seite === 'person'; } // eigene Seite, auch wenn der Rechenteil sie zu „person“ zählt
   // Kennung einer Seite und einer Frage. Auf den gemeinsamen Seiten zählt nur, um welche Person es geht: Mehrere Anträge fragen dort dasselbe
   function seitenKey(e) {
     if (e.q && e.q.buendel === 'haushalt') return hatSeite(G(), e.x.seite) ? e.x.seite + '/' : [e.T.antrag, e.x.seite, ''].join('/') + '//////'; // eine Frage für alle Personen
@@ -89,7 +89,7 @@ var Antragsfragen = (function () {
         var y = x, e = eintrag(T, y), alt = da[e.key]; if (alt) { if (y.grund && !alt.x.grund) alt.x = y; if (!y.weiter) delete alt.x.weiter; if (alt.fuer.indexOf(T) < 0) alt.fuer.push(T); return; } e.x = Object.assign({}, y); e.fuer = [T]; da[e.key] = e; l.push(e);
       });
     });
-    if (l.some(function (e) { return e.x.id === 'anschrift' && anschrift(e.x); })) l = l.filter(function (e) { return !(anschrift(e.x) && !/^(anschrift|tel)$/.test(e.x.id)); }); // eine Frage nach der ganzen Anschrift genügt
+    if (l.some(function (e) { return e.x.id === 'anschrift' && anschrift(e.x); })) l = l.filter(function (e) { return !(anschrift(e.x) && !/^(anschrift|tel|wohnland)$/.test(e.x.id)); }); // eine Frage nach der ganzen Anschrift genügt
     var gleiche = {}; l = l.filter(function (e) { if (!e.q || !e.q.buendel) return true; var k = kontext(c.akte, e.x), t = e.seite + txt(wert(e.q.text, k)) + JSON.stringify(wert(e.q.wahl, k)); if (gleiche[t]) return false; return (gleiche[t] = true); });
     var platz = {}, n = 0; Object.keys(G().seiten).forEach(function (s) { platz['*' + s] = n++; }); c.antraege.forEach(function (T) { Object.keys(T.seiten || {}).forEach(function (s) { if (!hatSeite(G(), s)) platz[T.antrag + '*' + s] = n++; }); });
     var rang = function (e) { var p = platz['*' + e.x.seite]; if (p === undefined) p = platz[e.T.antrag + '*' + e.x.seite]; return p === undefined ? 9999 : p; }, folge = Object.keys(G().fragen);
@@ -203,7 +203,7 @@ var Antragsfragen = (function () {
   // ---------- Überschrift ----------
   function titel(e, ohneName) {
     if (anschrift(e.x)) return e.ziel < 0 ? 'Der andere Elternteil: Anschrift' : c.akte.personen.length > 1 ? 'Wo wohnt ihr?' : 'Wo wohnst du?';
-    var T = e.T, s = hatSeite(G(), e.x.seite) ? G().seiten[e.x.seite] : (T.seiten || {})[e.x.seite] || (c.tabellen || []).concat(c.antraege).map(function (y) { return (y.seiten || {})[e.x.seite]; }).filter(Boolean)[0] || {};
+    var T = e.T, s = hatSeite(G(), e.x.seite) && !(e.x.seite === 'haushalt' && hatSeite(T, 'haushalt')) ? G().seiten[e.x.seite] : (T.seiten || {})[e.x.seite] || (c.tabellen || []).concat(c.antraege).map(function (y) { return (y.seiten || {})[e.x.seite]; }).filter(Boolean)[0] || {};
     var i = anschrift(e.x) && e.ziel >= 0 ? 0 : e.ziel, x = i == null || i < 0 ? e.x : Object.assign({}, e.x, hatSeite(G(), e.x.seite) ? { person: i, stamm: undefined } : {}), t = txt(wert(s.titel, kontext(c.akte, x))) || T.name;
     if (i == null) return t; if (ohneName) return t; if (i < 0) return 'Der andere Elternteil: ' + t; var n = i ? umschreibung(c.akte, i) : ''; return i && t.indexOf(n) < 0 && c.akte.personen.length > 1 ? n + ': ' + t : t;
   }

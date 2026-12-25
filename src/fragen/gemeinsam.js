@@ -46,7 +46,9 @@ var FragenGemeinsam = (function () {
     vor: feld('vor', 'text', 'Vorname', { hilfe: 'Alle Vornamen, wie sie im Ausweis stehen.' }), nach: feld('nach', 'text', 'Nachname'), geb: feld('geb', 'datum', 'Geburtsdatum', { zufall: geb }),
     geburtsort: feld('geburtsort', 'text', 'Geburtsort'), geburtsland: feld('geburtsland', 'text', 'Geburtsland', { hilfe: 'Zum Beispiel Deutschland.' }),
     staat: feld('staat', 'text', 'Staatsangehörigkeit', { hilfe: 'Zum Beispiel deutsch. Bei mehreren alle nennen.' }), geburtsname: feld('geburtsname', 'text', 'Früherer Nachname, zum Beispiel der Geburtsname', { hilfe: 'Nur, wenn er anders ist als heute.' }),
-    str: adresse('str', 'Straße'), nr: adresse('nr', 'Hausnummer', { kurz: true }), plz: adresse('plz', 'Postleitzahl', { kurz: true, ziffern: true, zufall: plzZufall }), ort: adresse('ort', 'Wohnort'),
+    str: adresse('str', 'Straße'), // Wohnland fragt nur das Kindergeld, wenn die Postleitzahl nicht deutsch aussieht (src/personen-stand.js). Dort heißt „ohne“ bei der Hausnummer: gibt es nicht
+    wohnland: adresse('wohnland', 'In welchem Land ist diese Anschrift?', { hilfe: 'Eine deutsche Postleitzahl hat fünf Ziffern. Stimmt sie nicht, ändere sie.', aendern: ['plz'] }),
+    nr: adresse('nr', 'Hausnummer', { kurz: true, weiss: function (k) { var l = txt(wohnt(k).wohnland); return l && !/^(deutsch|brd\b|bundesrepublik)/i.test(l) ? 'Gibt es nicht' : false; }, lies: function (k) { var v = wohnt(k).nr; return v === 'ohne' ? 'weiss' : v; }, setz: function (k, v) { wohnt(k).nr = v === 'weiss' ? 'ohne' : v; } }), plz: adresse('plz', 'Postleitzahl', { kurz: true, ziffern: true, zufall: plzZufall }), ort: adresse('ort', 'Wohnort'),
     tel: feld('tel', 'text', 'Telefonnummer', { hilfe: 'Freiwillig. Für Rückfragen des Amts.' }),
     // „anschrift“ fragen Pflegegrad, Schwerbehindertenausweis und Elterngeld in einem Kürzel, mit Ausweg ohne feste Wohnung. Gleichzeitig offene Einzelfelder (str, nr …) lässt der Bildschirm dann weg
     anschrift: { art: 'liste', max: 1, text: function (k) { return (k.a.personen || []).length > 1 ? 'Wo wohnt ihr?' : 'Wo wohnst du?'; }, felder: FESTE,
@@ -60,11 +62,11 @@ var FragenGemeinsam = (function () {
       return satz(t[0], t[1])(k);
     }, { weiss: true, aendern: ['familienstand'], wenn: function (k) { return ENDE.test(wem(k).familienstand); },
       lies: function (k) { var p = wem(k), v = p.familienstandSeit || {}; return v.weiss && v.stand === p.familienstand ? 'weiss' : p.getrenntSeit; },
-      setz: function (k, v) { var p = wem(k); if (v === 'weiss') { p.getrenntSeit = ''; p.familienstandSeit = { stand: p.familienstand, weiss: true }; return; } p.getrenntSeit = v; if ((p.familienstandSeit || {}).weiss) delete p.familienstandSeit; },
+      setz: function (k, v) { seitSetzen(wem(k), v); },
       hilfe: function (k) { return wem(k).familienstand === 'getrennt' ? 'Der Tag, ab dem ihr nicht mehr als Paar zusammengelebt habt.' : 'Der Tag, an dem die Entscheidung des Gerichts gültig wurde (rechtskräftig).'; }, zufall: function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(2010, 2025); } }),
-    // Datum gilt nur für genau diesen Familienstand: p.familienstandSeit = { stand, am, weiss } (Kindergeld, Kinderzuschlag; wie src/fragen/kindergeld.js)
-    familienstandSeit: { art: 'datum', weiss: true, zufall: geb, aendern: ['familienstand'], text: function (k) { var t = { verheiratet: ['Seit wann bist du verheiratet?', 'Seit wann ist {name} verheiratet?'], eingetragen: ['Seit wann besteht deine Lebenspartnerschaft?', 'Seit wann besteht die Lebenspartnerschaft von {name}?'], verwitwet: ['Seit wann bist du verwitwet?', 'Seit wann ist {name} verwitwet?'] }[wem(k).familienstand] || ['Seit wann gilt dein Familienstand?', 'Seit wann gilt der Familienstand von {name}?']; return satz(t[0], t[1])(k); },
-      wenn: function (k) { return /^(verheiratet|eingetragen|verwitwet)$/.test(wem(k).familienstand); }, lies: function (k) { var p = wem(k), v = p.familienstandSeit || {}; return v.stand !== p.familienstand ? undefined : v.weiss ? 'weiss' : v.am; }, setz: function (k, v) { var p = wem(k); if (!v) delete p.familienstandSeit; else p.familienstandSeit = v === 'weiss' ? { stand: p.familienstand, weiss: true } : { stand: p.familienstand, am: v }; } },
+    // Datum gilt nur für genau diesen Familienstand: p.familienstandSeit = { stand, am } oder { stand, weiss: true } (src/personen-stand.js: Kindergeld, Kinderzuschlag). Trennung, Scheidung, Aufhebung stehen dazu in getrenntSeit für die übrigen Anträge
+    familienstandSeit: { art: 'datum', weiss: true, zufall: function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(2010, 2025); }, aendern: ['familienstand'], text: function (k) { var t = { verheiratet: ['Seit wann bist du verheiratet?', 'Seit wann ist {name} verheiratet?'], eingetragen: ['Seit wann besteht deine Lebenspartnerschaft?', 'Seit wann besteht die Lebenspartnerschaft von {name}?'], verwitwet: ['Seit wann bist du verwitwet?', 'Seit wann ist {name} verwitwet?'], getrennt: ['Seit wann lebst du getrennt?', 'Seit wann lebt {name} getrennt?'], geschieden: ['Seit wann bist du geschieden?', 'Seit wann ist {name} geschieden?'] }[wem(k).familienstand] || ['Seit wann ist deine Lebenspartnerschaft aufgehoben?', 'Seit wann ist die Lebenspartnerschaft von {name} aufgehoben?']; return satz(t[0], t[1])(k); },
+      wenn: function (k) { var f = wem(k).familienstand; return !!f && f !== 'ledig'; }, lies: function (k) { var p = wem(k), v = p.familienstandSeit || {}; return v.stand !== p.familienstand ? (ENDE.test(p.familienstand) ? p.getrenntSeit : undefined) : v.weiss ? 'weiss' : v.am; }, setz: function (k, v) { seitSetzen(wem(k), v); } },
     geschwisterArt: feld('geschwisterArt', 'wahl', function (k) { return 'Wie genau ist ' + name(k) + ' mit dir verwandt?'; }, { wenn: function (k) { return wem(k).beziehung === 'geschwister'; }, wahl: [['geschwister', 'Mein Bruder oder meine Schwester'], ['neffe', 'Kind von meinem Bruder oder meiner Schwester']] }),
     beziehung: feld('beziehung', 'wahl', function (k) { return 'Wie bist du mit ' + name(k) + ' verwandt?'; }, { wahl: [['leiblich', 'Mein leibliches oder adoptiertes Kind'], ['partnerkind', 'Kind meiner Partnerin oder meines Partners'], ['geschwister', 'Mein Bruder, meine Schwester oder deren Kind'], ['sonstig', 'Anders', 'zum Beispiel Enkel oder Pflegekind']] }),
 
@@ -103,6 +105,11 @@ var FragenGemeinsam = (function () {
   function standWechsel(p, neu) {
     var alt = p.familienstand; p.familienstand = neu; if (alt === neu || !neu) return; var f = p.seitFrueher || {};
     if (ENDE.test(alt) && txt(p.getrenntSeit)) { f[alt] = p.getrenntSeit; p.seitFrueher = f; p.getrenntSeit = ''; } if (ENDE.test(neu) && f[neu]) p.getrenntSeit = f[neu];
+  }
+
+  function seitSetzen(p, v) {
+    if (v === 'weiss') { if (ENDE.test(p.familienstand)) p.getrenntSeit = ''; p.familienstandSeit = { stand: p.familienstand, weiss: true }; return; }
+    if (ENDE.test(p.familienstand)) p.getrenntSeit = v; if (v) p.familienstandSeit = { stand: p.familienstand, am: v }; else delete p.familienstandSeit;
   }
 
   // Kinder als Zeilen. Fällt eine Zeile weg, verschwindet genau dieses Kind mit seinen Angaben, nie die Angaben eines anderen
