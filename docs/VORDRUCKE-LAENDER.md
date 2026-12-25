@@ -47,3 +47,22 @@ Regel: Landesvordruck → ausfüllen. Sonst Datenblatt mit denselben Angaben zum
 # Pflegegrad beantragen (Stand 25.12.2026)
 Kein Einheitsformular, ein formloser Antrag genügt. `src/pflegegrad-antrag.js`: Schreiben an die Pflegekasse (`brief()`), Datenblatt für das Formular, das die Kasse danach schickt (`datenblatt()`). Test `test/test-pflegegrad-antrag.js`.
 Quellen, gelesen am 25.12.2026: § 33 Abs. 1 SGB XI https://www.gesetze-im-internet.de/sgb_11/__33.html · § 18a Abs. 5 und 6 https://www.gesetze-im-internet.de/sgb_11/__18a.html · § 18c Abs. 2 https://www.gesetze-im-internet.de/sgb_11/__18c.html
+
+# Feststellung einer Behinderung, Schwerbehindertenausweis (Stand 25.12.2026)
+Kein Bundesmuster. `src/ausweis-antrag.js`, Test am Original: `SB_PDF=<Ordner mit by.pdf, be.pdf, bb.pdf, he.pdf, ni.pdf> node test/test-ausweis-antrag.js`.
+
+| Land | Vordruck | Felder | Stand in SoLo | Quelle, geladen 25.12.2026 |
+|---|---|---|---|---|
+| BY | ZBFS Nr. 1700, Juni 2026 | 187 | ausfüllbar | https://www.zbfs.bayern.de/imperia/md/content/stmas/zbfs_2022/fb_iii/schwbg-antrag_2026_barrierefrei.pdf |
+| BE | LAGeSo, Datei 20.02.2026 | 173 | ausfüllbar | https://www.berlin.de/lageso/_assets/behinderung/schwerbehinderung-versorgungsamt/publikationen/antrag-auf-feststellung-einer-behinderung.pdf |
+| BB | LASV 09/2024 | 174 | ausfüllbar | https://lasv.brandenburg.de/sixcms/media.php/9/11_09%20Antrag_SchwbR_barrierefrei.pdf |
+| HE | HAVS, April 2025 | 189 | ausfüllbar | https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2025-04/erst_aenderungsantrag_sgb_ix_002_april_2025_bf.pdf |
+| NI | SGB IX 10 LS, 01/26 | 84 + Auswahllisten | ausfüllbar | https://soziales.niedersachsen.de/download/227485 |
+| ST | 432001 | | Datei nachreichen (Verbindung abgebrochen) | https://landesverwaltungsamt.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/LVWA/LVwA/Dokumente/5_famgesjugvers/511_schwb/432001.pdf |
+| HH | Erstantrag | | Datei nachreichen (Verbindung abgebrochen) | https://www.hamburg.de/resource/blob/43364/3ef22c23eca266455113330c3c3217d0/erstantrag-nach-dem-schwerbehindertenrecht-data.pdf |
+| HB | Erstantrag | | Datei nachreichen (403) | https://www.avib.bremen.de/sixcms/media.php/13/Erstantragformular-mit-EV-und-DSGVO.pdf |
+| SH, SL | Seite nicht abrufbar | | Datei nachreichen | schleswig-holstein.de (LASG), saarland.de (LAS) |
+| NW | Datei der Stadt Bielefeld nicht abrufbar | | Datei nachreichen | https://service.bielefeld.de/detail/-/vr-bis-detail/dokument/768278/download |
+| BW, MV, RP, SN, TH | keine amtliche Landesdatei gefunden | | Datenblatt | |
+
+Fallen: HE nennt Straße und Telefon gleich, BB beide Aktenzeichen (verschiedene Bedeutung), NI „beantragt am“ bei Unfall und Rente → von Hand. BB zeigt Antragsdatum, Pflegegrad und „ab“ (3.5) nur als leere Kästchen; das Feld „Rente ab“ heißt dort „Nein der Antrag wurde abgelehnt“. BE nennt „neu/verschlimmert“ auf der vierten Seite ja/nein. NI: Einverständnis zu weiteren Gesundheitsstörungen steht im Original schon auf „Ja“ → wird geleert; Geschlecht und Erwerbstätigkeit speichern den Wert nicht richtig → von Hand. Die Steuer-ID einzutragen heißt der Übermittlung an das Finanzamt zuzustimmen → nie ausfüllen.
