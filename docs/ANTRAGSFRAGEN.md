@@ -28,6 +28,12 @@ Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/te
 Nur mit gültiger Profi-Lizenz im Beratungsmodus ab 1024 px. Hülle um Vorhandenes: Reiter öffnen die bestehenden Seiten. „Angaben“ und „Anträge“ stehen anstelle von „Mein Ordner“ (`#apFlaeche`). Dieselbe Akte und dieselbe Fragen-Seite, eingebettet über `ctx.eingebettet` (`AntragswegApp.platz()`): Nach „Weiter“ oder „Später“ übernimmt der Arbeitsplatz. `Antragsfragen.zeilen()` liefert alle Angaben und offenen Fragen, `bearbeiten(key)` öffnet die passende Seite. Gewählte Anträge: `akte.fallAntraege` und „Meine Anträge“. Notiz: `lotse.fallnotiz` (nie in der Weitergabe). `#apRechenweg` ist der Platz für Rechenweg und „Was wäre, wenn“.
 Die Stile `.pc-…` sind allgemein gehalten und auch für die PC-Ansicht ohne Lizenz gedacht.
 
+## PC-Ansicht für Ratsuchende (`src/pc-ansicht.js`, `src/pc.css`, Texte `src/lang/pc/`)
+Ohne Beratungsmodus ab 1024 px (`html.pc-rs`); darunter und am Handy unverändert. Nur Aufbau, keine zweite Logik: Knöpfe lösen die vorhandenen Knöpfe aus.
+- Start: Check groß, drei Wege, rechts „Hier geht es weiter“ (Frist, angefangener Antrag, Check) oder „So funktioniert SoLo“.
+- Check: Abschnitte aus `Schritte.bereiche()` mit „ändern“. Ergebnis: Liste links, rechts die gewählte Karte; im Druck stehen wie bisher alle Karten.
+- Nie dabei: Rechenweg, „Was wäre, wenn“, Fallliste, Zeit, Statistik, zweisprachige Ansicht. Tests `[pc-rs]` und `[ansicht-rs]`.
+
 ## Schnittstelle
 `oeffnen(kasten, ctx, seite?)`, `zurueck()` (false auf der ersten Seite), `zuruecksetzen()`, `seite()`, `gehe(seite)` wie `src/antragsweg.js`. `ctx` steht im Kopf von `src/antragsfragen.js`.
 In der Akte zusätzlich: `gefragt` (welche Fragen beantwortet sind, ohne Antwort) und `fragenEntwurf` (noch nicht mit „Weiter“ übernommen).
