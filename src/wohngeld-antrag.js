@@ -197,24 +197,25 @@ var WohngeldAntrag = (function () {
     }); }, Promise.resolve()).then(function () { return l; });
   }
   function fingerabdruck(l) { var z = l.map(function (w) { return w.name + '\t' + w.art + '\t' + w.aus; }).sort(); return { anzahl: z.length, hash: cyrb53(z.join('\n')) }; }
-  function erkennen(l) { var f = fingerabdruck(l); return F().FASSUNGEN.filter(function (x) { return x.pruef.some(function (y) { return y[0] === f.anzahl && y[1] === f.hash; }); })[0] || null; }
+  function erkennen(l, fassungen) { var f = fingerabdruck(l); return (fassungen || F().FASSUNGEN).filter(function (x) { return x.pruef.some(function (y) { return y[0] === f.anzahl && y[1] === f.hash; }); })[0] || null; }
   // Passt der Text in ein Feld mit fester Schriftgröße? Großzügig geschätzt (Helvetica); Größe 0 = das PDF verkleinert die Schrift selbst
   function passt(w, v) { if (w.max && v.length > w.max) return false; if (w.mehr) return true; if (!w.groesse) return v.length * 6 * 0.56 <= w.breite; var b = 0; v.split('').forEach(function (c) { b += /[iljtf.,:;' ]/.test(c) ? 0.33 : /[mwMW@]/.test(c) ? 0.9 : /[A-ZÄÖÜ]/.test(c) ? 0.72 : 0.56; }); return b * w.groesse <= w.breite - 4; }
   // Darf schon gefüllt sein: Anschrift der Wohngeldbehörde (Dresden druckt sie vor) und ein technisches Feld. Sonst ist die Datei schon benutzt
   var VORGEDRUCKT = /_DUMMY$|^Anschrift der Wohngeldbehörde$|MTF_AllgAnschWoGB$|^5$|^TEXTAREA\.p1\.x24\.y52$/;
-  function lesen(P, bytes) {
-    return Promise.resolve().then(function () { return P.getDocument({ data: new Uint8Array(bytes).slice(), isEvalSupported: false, verbosity: 0 }).promise; }).then(function (doc) { return widgets(doc).then(function (l) { return { doc: doc, felder: l, fassung: erkennen(l) }; }); }, function () { throw fehler('kaputt'); });
+  function lesen(P, bytes, fassungen) {
+    return Promise.resolve().then(function () { return P.getDocument({ data: new Uint8Array(bytes).slice(), isEvalSupported: false, verbosity: 0 }).promise; }).then(function (doc) { return widgets(doc).then(function (l) { return { doc: doc, felder: l, fassung: erkennen(l, fassungen) }; }); }, function () { throw fehler('kaputt'); });
   }
+  // fassungen: andere Liste, z. B. src/kindergeld-antrag.js. Ziel { felder, teile: [2, 3, 3, 3] } verteilt einen Text auf mehrere Felder
   // → { bytes, fassung, zuLang: [Schlüssel], ohneFeld: [Schlüssel] }. Das Original bleibt unverändert.
-  function fuellen(P, bytes, liste) {
-    return lesen(P, bytes).then(function (r) {
+  function fuellen(P, bytes, liste, fassungen) {
+    return lesen(P, bytes, fassungen).then(function (r) {
       if (!r.fassung) throw fehler('fassung');
       if ((r.fassung.art || 'BUND') !== liste.art) throw fehler('land'); // Antworten für einen anderen Vordruck: Fragen meinen nicht dasselbe
       if (r.felder.some(function (w) { return w.wert && !VORGEDRUCKT.test(w.name); })) throw fehler('nichtLeer');
       var zuLang = [], ohne = [], setz = [], belegt = {};
       liste.forEach(function (e) {
         var ziel = r.fassung.felder[e.k]; if (!ziel) { ohne.push(e.k); return; }
-        var teile = e.k === 'iban' && r.fassung.iban ? teilen(e.wert, r.fassung.iban, ziel) : [[ziel, e.wert]];
+        var teile = e.k === 'iban' && r.fassung.iban ? teilen(e.wert, r.fassung.iban, ziel) : ziel.teile ? teilen(e.wert, ziel.teile, ziel.felder) : [[ziel, e.wert]];
         teile.forEach(function (tl) {
           var name = Array.isArray(tl[0]) ? tl[0][0] : tl[0], wahl = Array.isArray(tl[0]) ? tl[0][1] : null;
           var w = r.felder.filter(function (x) { return x.name === name && (wahl === null || x.aus === wahl); });
