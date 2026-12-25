@@ -1,5 +1,6 @@
 /* „So haben wir gerechnet“ und „Was wäre, wenn?“ (src/rechenweg-app.js), nach dem Entwurf „Beratung am PC: Anträge“. Farben nur über die Variablen der App (hell und dunkel). */
 .rw { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; } .rw p, .rw dl, .rw dd { margin: 0; }
+@media print { .rw-auf { display: none !important; } } /* Ausdruck des Ergebnisses ist für Ratsuchende; der Rechenweg hat eine eigene Druckfassung */
 .rw-w { overflow-x: auto; } .rw-w:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .rw-tab { width: 100%; border-collapse: collapse; font-size: var(--fs-s); overflow-wrap: break-word; }
 .rw-tab th, .rw-tab td { padding: 6px 8px 6px 0; text-align: start; vertical-align: top; font-weight: 400; hyphens: auto; }

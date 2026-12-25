@@ -128,6 +128,7 @@ var Mehrarbeit = (function () {
   //   oder hängt an einem neuen Antrag (Unterhaltsvorschuss) → bleibt und bleibtNachMiete sind null. auchPruefen: andere Karten, die sich ändern und nicht in der Summe stehen
   //   Feste Zahl (bleibt) nur, wenn alle gezählten Karten „ja“ sind, sonst unsicher. schaetzung: Mittelwert, wenn nur das der Grund ist (nie als sicherer Betrag zeigen), sonst null.
   //   moeglich: diese Karten; wennBewilligt/wennNicht: { von, bis, nachMieteVon, nachMieteBis }, wenn dieselbe Leistung vorher und nachher nur möglich ist: beide Male bewilligt oder beide Male nicht. Die Ansicht zeigt dann diese zwei Fälle statt der breiten Spanne.
+  //   pfade: null (nicht nötig) | [] (nicht genau berechenbar) | höchstens drei { vor, nach, kg, uvg, von, bis, nachMieteVon, nachMieteBis, genau, kuerzung }, wenn die Spanne breiter als 150 € ist oder fehlt (pfadeWW)
   //   bleibtVon/bleibtBis, bleibtNachMieteVon/bleibtNachMieteBis: „voraussichtlich zwischen … und …“ (Miete beim Amt nach Orientierung, keine Zusage), auch bei unsicher; null nur, wenn eine beteiligte Karte keine Ober- oder Untergrenze hat (ohne Betrag, „mindestens“, Angabe fehlt).
   //     „bis zu“ und nur mögliche Karten zählen von 0 bis zum Betrag. Die Spanne gilt für den üblichen Weg und ohne das, was die Hinweise ausnehmen (z. B. Elterngeld).
   //   ww.mieteAngemessen (Miete steigt) und ww.mieteGrenze (ohne Umzug): Das Amt (Grundsicherungsgeld, Grundsicherung, Hilfe zum Lebensunterhalt) erkennt die Miete vielleicht nicht ganz an → immer unsicher
@@ -194,6 +195,51 @@ var Mehrarbeit = (function () {
     var paar = da.filter(function (id) { return id === 'wohngeld' || id === 'kiz'; }), je = (paar.length ? [paar] : []).concat(da.filter(function (id) { return paar.indexOf(id) < 0; }).map(function (id) { return [id]; }));
     return !je.length ? { lo: 0, hi: 0 } : je.map(function (ids) { return ids.reduce(function (s, id) { return { lo: s.lo + gr[id].lo, hi: s.hi + gr[id].hi }; }, { lo: 0, hi: 0 }); })
       .reduce(function (x, y) { return { lo: Math.min(x.lo, y.lo), hi: l.bekannt ? Math.max(x.hi, y.hi) : x.hi + y.hi }; });
+  }
+  // Benannte Wege statt einer breiten Spanne (David 25.12.2026): höchstens drei, jeder nur unter seiner Bedingung richtig: vor = Leistungen heute, nach = Leistungen danach, beide bewilligt.
+  //  Dieselbe Karte vorher und nachher: gleiche Annahme auf beiden Seiten (untere mit unterer, obere mit oberer Schätzung). Wohngeld und Kinderzuschlag zusammen, alle anderen nur statt einander.
+  //  kg/uvg: 'mit' | 'ohne' offenes Kindergeld bzw. neuen Unterhaltsvorschuss. Beim Amt ist das Kindergeld Einkommen: fällt es weg, zahlt das Amt entsprechend mehr. Ohne Unterhaltsvorschuss ändern sich Wohngeld und Kinderzuschlag: nicht genau
+  //  Miete beim Amt voll anerkannt; kuerzung = so viel weniger, wenn nur die Orientierung oder die alte Miete zählt. x: { fest, dm, kg0, kg1, kgBleibt, uvgMehr, uvgOffen, mb }
+  var BREIT = 150;
+  function pfadeWW(o0, z0, l0, o1, z1, l1, x) {
+    var gruppen = function (l) { var da = l.ids.concat(l.offen), p = da.filter(function (id) { return id === 'wohngeld' || id === 'kiz'; }); return (p.length ? [p] : []).concat(da.filter(function (id) { return p.indexOf(id) < 0; }).map(function (id) { return [id]; })); };
+    var wert = function (o, z, id, mehr) { return grenzen(o.results.filter(function (r) { return r.id === id; })[0], z[id].stand, { kuerz: 0, mehr: mehr }, true); };
+    var amt = function (l) { return l.some(function (id) { return AMT.indexOf(id) >= 0; }); }, G0 = gruppen(l0), G1 = gruppen(l1), heute = l0.ids.length ? l0.ids : G0[0] || [], ja1 = G1.some(function (g) { return g.some(function (id) { return z1[id].stand === 'ja'; }); });
+    var kgDa = x.kg0 + x.kg1 + x.kgBleibt > 0.005, uvgDa = x.uvgMehr > 0.005 || Math.abs(x.uvgOffen) > 0.005;
+    function weg(vor, nach, kg, uvg) {
+      var lo = 0, hi = 0, gut = true, mit = kg !== 'ohne';
+      // Ohne Kindergeld kein Kinderzuschlag für dieses Kind. Bekommen andere Kinder weiter Kindergeld, bleibt ein Teil: Betrag nicht genau
+      if (kg === 'ohne') [[x.kg0, vor, z0], [x.kg1, nach, z1]].forEach(function (y) { if (y[0] && y[1].indexOf('kiz') >= 0 && y[2].kindergeld.lo > 0) gut = false; });
+      if (kg === 'ohne' && gut) { if (x.kg0) vor = vor.filter(function (id) { return id !== 'kiz'; }); if (x.kg1) nach = nach.filter(function (id) { return id !== 'kiz'; }); }
+      vor.concat(nach).filter(function (id, i, l) { return l.indexOf(id) === i; }).forEach(function (id) {
+        var beide = vor.indexOf(id) >= 0 && nach.indexOf(id) >= 0, d = [];
+        // Sehr hohe Miete: Die Karte rechnet nur einen Teil. Einmal wie die Karte, einmal mit der ganzen Miete, auf beiden Seiten gleich
+        [false, true].forEach(function (ganz) {
+          var v = vor.indexOf(id) >= 0 ? wert(o0, z0, id, ganz ? x.mb.vorher.mehr : 0) : { lo: 0, hi: 0 }, n = nach.indexOf(id) >= 0 ? wert(o1, z1, id, ganz ? x.mb.nachher.mehr : 0) : { lo: 0, hi: 0 };
+          if (!v || !n) gut = false; else d.push(beide ? n.lo - v.lo : n.lo - v.hi, beide ? n.hi - v.hi : n.hi - v.lo);
+        });
+        if (gut) { lo += Math.min.apply(null, d); hi += Math.max.apply(null, d); }
+      });
+      var kgeld = (mit || amt(nach) ? x.kg1 : 0) + (mit && !amt(nach) ? x.kgBleibt : 0) - (mit || amt(vor) ? x.kg0 : 0), f = x.fest + kgeld + (uvg === 'mit' ? x.uvgOffen : 0); if (uvg === 'ohne' && !amt(nach)) gut = false; if (uvg === 'ohne' && amt(vor) !== amt(nach)) gut = false;
+      var r = { vor: vor, nach: nach, kg: kg, uvg: uvg, von: null, bis: null, nachMieteVon: null, nachMieteBis: null, genau: false, kuerzung: amt(nach) ? r2(x.mb.nachher.kuerz) : 0 };
+      if (gut) { r.von = r2(f + lo); r.bis = r2(f + hi); r.nachMieteVon = r2(r.von - x.dm); r.nachMieteBis = r2(r.bis - x.dm); r.genau = r.bis - r.von <= BREIT + 0.005; } return r;
+    }
+    function eng(a, b) { if (!a.genau || !b.genau || Math.max(a.bis, b.bis) - Math.min(a.von, b.von) > BREIT) return null; var r = Object.assign({}, a); ['von', 'nachMieteVon'].forEach(function (k) { r[k] = Math.min(a[k], b[k]); }); ['bis', 'nachMieteBis'].forEach(function (k) { r[k] = Math.max(a[k], b[k]); }); return r; }
+    function liste(varianten) {
+      var l = [], dazu = function (vor, nach) {
+        var teile = kgDa ? ['mit', 'ohne'].map(function (k) { return weg(vor, nach, k, uvgDa ? 'mit' : ''); }) : uvgDa ? ['mit', 'ohne'].map(function (u) { return weg(vor, nach, '', u); }) : [weg(vor, nach, '', '')];
+        if (teile.length === 2) { var zus = eng(teile[0], teile[1]); if (zus) { zus.kg = zus.uvg = ''; teile = [zus]; } } return teile;
+      };
+      G1.forEach(function (g) {
+        var gleich = G0.filter(function (h) { return h.some(function (id) { return g.indexOf(id) >= 0; }); })[0], vor = gleich || heute, voll = dazu(vor, g), teil = null;
+        // Wohngeld und Kinderzuschlag, einer davon nur möglich: auch ohne ihn. Liegt das eng beieinander, ein gemeinsamer Weg
+        if (g.length === 2 && varianten) g.forEach(function (id) { var rest = g.filter(function (y) { return y !== id; }); if (teil || z1[id].stand === 'ja' || z1[rest[0]].stand !== 'ja' || (kgDa && id === 'kiz')) return; teil = dazu(gleich && z0[id].stand !== 'ja' ? vor.filter(function (y) { return y !== id; }) : vor, rest); });
+        if (teil && teil.length === 1 && voll.length === 1 && eng(voll[0], teil[0])) { l.push(eng(voll[0], teil[0])); return; } l = l.concat(voll, teil || []);
+      });
+      if (!G1.length && heute.length) l = l.concat(dazu(heute, []));
+      if (!ja1) l = l.concat(dazu([], [])); return l;
+    }
+    var l = liste(true); if (l.length > 3) l = liste(false); return l.length && l.length <= 3 && l.some(function (p) { return p.genau; }) ? l : [];
   }
   function kindZahl(inp, plus, alter, R) {
     // Ausgangszahl wie im Check (derive): ein Baby, das bei „Kinder“ nicht mitgezählt wurde, zählt mit
@@ -305,9 +351,11 @@ var Mehrarbeit = (function () {
     }, sp = spanne(null) || { von: null, bis: null, nachMieteVon: null, nachMieteBis: null };
     // Dieselbe Leistung vorher und nachher nur möglich: zwei Fälle statt einer breiten Spanne
     var beide = l0.ids.concat(l0.offen).filter(function (id) { return l1.ids.concat(l1.offen).indexOf(id) >= 0 && z0[id].stand === 'vielleicht' && z1[id].stand === 'vielleicht'; });
+    // Zu breit für eine Aussage: benannte Wege. pfade: null = nicht nötig, [] = nicht genau berechenbar
+    var breit = !unsicher || gleich ? false : sp.von == null || sp.bis - sp.von > BREIT, pfade = breit ? pfadeWW(o0, z0, l0, o1, z1, l1, { fest: fest, dm: dm, kg0: kg0 - gemeinsam, kg1: kg1 - gemeinsam, kgBleibt: kgBleibt, uvgMehr: uvgMehr, uvgOffen: uvgAnders ? o1.h.uvgOffen - o0.h.uvgOffen : 0, mb: mb }) : null;
     var auch = je.filter(function (x) { return x.geaendert && LEBEN.concat(['kindergeld', 'uvg']).indexOf(x.id) < 0 && (/^(ja|vielleicht)$/.test(x.vorher.stand) || /^(ja|vielleicht)$/.test(x.nachher.stand)); }).map(function (x) { return x.id; });
     return { angaben: neu, netto: { vorher: o0.h.netto, nachher: o1.h.netto }, leist: { vorher: l0, nachher: l1 }, kinder: { vorher: k0, nachher: k1 }, bleibt: bleibt, bleibtNachMiete: unsicher ? null : r2(bleibt - dm), schaetzung: !ohneSumme && moegl ? mittel : null, bleibtVon: sp.von, bleibtBis: sp.bis, bleibtNachMieteVon: sp.nachMieteVon, bleibtNachMieteBis: sp.nachMieteBis,
-      moeglich: beide, wennBewilligt: beide.length ? spanne({ ids: beide, ja: true }) : null, wennNicht: beide.length ? spanne({ ids: beide, ja: false }) : null, wechsel: l0.ids.join(',') !== l1.ids.join(','), wege: { vorher: o0.wege, nachher: o1.wege },
+      pfade: pfade, moeglich: beide, wennBewilligt: beide.length ? spanne({ ids: beide, ja: true }) : null, wennNicht: beide.length ? spanne({ ids: beide, ja: false }) : null, wechsel: l0.ids.join(',') !== l1.ids.join(','), wege: { vorher: o0.wege, nachher: o1.wege },
       unsicher: unsicher, auchPruefen: auch, wahl: l0.wahl || l1.wahl, je: je, hinweise: hin };
   }
   // Vorschlag für die Texte der Hinweise; in src/lang kommen sie erst mit der Ansicht

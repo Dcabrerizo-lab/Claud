@@ -5,6 +5,7 @@
 //  [ww-enthalten] Hilfe zum Lebensunterhalt gilt nur in belegten Fällen als in der Grundsicherung enthalten (nie bei Eltern, im Heim, mit Mitbewohnern oder Verwandten)
 //  [ww-miete]   Amt zahlt nachher Miete und sie steigt, weniger Personen oder Amt neu: immer unsicher mit Hinweis, nie „gleich viel übrig“ als sicher
 //  [ww-spanne]  „voraussichtlich zwischen … und …“: passt zu den Karten einzeln nachgerechnet (Miete beim Amt nach Orientierung); keine Spanne nur, wenn eine Karte keine Grenze hat
+//  [ww-pfade]   breite Spanne: höchstens drei benannte Wege, je höchstens 150 € breit, nie Wohngeld mit Hilfe vom Amt; bei gleicher Annahme liegt das Ergebnis im Weg
 //  [ww-moeglich] feste Zahl nur, wenn alle gezählten Karten „ja“ sind; vorher und nachher nur möglich: zwei Fälle
 //  [ww-ab18]    Kind ab 18 zieht ein ohne Angabe zur Ausbildung oder zieht aus: nie sicher; Kind ab 18, das schon da ist und bleibt, zählt (außer ausdrücklich „Nein“)
 //  [ww-faelle]  einzelne Fälle, auch mit Liste der Einkommen; unmögliche Änderungen ergeben null
@@ -73,7 +74,23 @@ const mit = (o) => Object.assign({}, B, o), w = (a, inp) => M.wasWaereWenn(inp |
     const uv = (x) => x.h.uvgOffen; if (uv(o[0]) !== uv(o[1])) { const t = [fest + Math.max(...sum[1]) - Math.min(...sum[0]) + uv(o[1]), fest + Math.min(...sum[1]) - Math.max(...sum[0]) - uv(o[0])]; if (t[0] > r.bleibtBis + tol || t[1] < r.bleibtVon - tol) raus.push([nr, a, 'Unterhaltsvorschuss', t]); }
   }));
   ck('[ww-spanne] Fallbibliothek und Zufallshaushalte × 10 Änderungen: Ausgänge aus den einzelnen Karten liegen in der Spanne', !raus.length && spannen > 1500 && neuNutzbar > 300 && ohne > 100 && gekuerzt > 100, [raus.length, raus.slice(0, 4), { spannen, neuNutzbar, ohne, gekuerzt }]);
-  if (process.env.WW_ZAHLEN) console.log({ spannen, neuNutzbar, ohne, gekuerzt, faelle2, jungN, mieteN, schaetz });
+  // Benannte Wege: aus den Karten einzeln nachgerechnet; Wohngeld zusätzlich mit der Formel bei fünf gleichen Annahmen zum Einkommen auf beiden Seiten
+  const pfF = [], VOM_AMT = /^(ggeld|gsa|hlu|asylblg)$/; let wegeN = 0, formel = 0, ungenau = 0, pfFest = 0;
+  const kv = (o, id) => { const k = lage(o)[id], t = k.tx.find((y) => /^schaetz\./.test(y[0])), p = t[1]; return t[0] === 'schaetz.eins' ? [p.a.eur, p.a.eur] : t[0] === 'schaetz.spanne' ? [p.a.eur, p.b.eur] : [0, p.b.eur]; };
+  const wgWert = (o, t) => { const s = lage(o).wohngeld.tx.find((y) => y[0] === 'schaetz.spanne'); if (!s) return null; const a = R.rechenwerte(s[1].a), b = R.rechenwerte(s[1].b); if (!a || !b || a.M !== b.M) return null; const y = a.y + (b.y - a.y) * t, n1 = a.h.persons, f = R.wgFormel(n1, a.M, y); return R.wgEnde(n1, f.betrag, a.M, a.h.heute); };
+  inps.filter((x, i) => i % 3 === 1).forEach((inp, nr) => [{ miete: (Number(inp.miete) || 0) + 150 }, { lohn: -300 }, { person: 'partnerAus' }, { person: 'partnerEin' }, { person: 'kindAus', alter: 8 }, { person: 'kindEin', alter: 8 }, { person: 'kindEin', alter: 19 }, { unterhalt: 0 }].forEach((a) => {
+    const r = w(a, inp); if (!r) return; const f = (...x) => pfF.push([nr, a, ...x]), breit = r.bleibtVon === null || r.bleibtBis - r.bleibtVon > 150; if (!r.unsicher) { pfFest++; if (r.pfade !== null) f('Wege trotz fester Zahl'); return; }
+    if (breit !== (r.pfade !== null) && JSON.stringify(r.angaben) !== JSON.stringify(Object.assign({}, inp, { bezug: {} }))) f('breit ohne Wege', r.bleibtVon, r.bleibtBis); if (!r.pfade) return; if (!r.pfade.length) { ungenau++; return; } if (r.pfade.length > 3 || !r.pfade.some((p) => p.genau)) f('Zahl der Wege');
+    const o = [R.evaluate(Object.assign({}, inp, { bezug: {} })), R.evaluate(r.angaben)], H = o.map((x) => x.h), nam = r.pfade.map((p) => JSON.stringify([p.vor, p.nach, p.kg, p.uvg])), kgO = ['vorher', 'nachher'].some((s) => { const y = je(r, 'kindergeld')[s]; return y.hi !== y.lo; }), uvO = Math.abs(H[0].uvgOffen - H[1].uvgOffen) > 0.005 || H[1].uvgEst > H[0].uvgEst + 0.005; if (new Set(nam).size !== nam.length) f('Weg doppelt', nam);
+    r.pfade.forEach((p) => {
+      [p.vor, p.nach].forEach((l, i) => { if (l.some((x) => VOM_AMT.test(x)) && l.length > 1) f('Ausschluss', l); l.forEach((id) => { if (!offenK(lage(o[i])[id]) || je(r, id)[i ? 'nachher' : 'vorher'].stand === 'andererWeg') f('Karte gibt es nicht', id); }); });
+      if (!p.genau) return; wegeN++; if (p.bis - p.von > 150.01 || p.von > p.bis || Math.abs(p.nachMieteVon - p.von + H[1].miete - H[0].miete) > 0.011) f('Breite', p); if (p.kg || p.uvg || kgO || uvO) return;
+      const fest = r.netto.nachher - r.netto.vorher + r.kinder.nachher - r.kinder.vorher, d = [0, 1].map((s) => p.vor.concat(p.nach).filter((x, i, l) => l.indexOf(x) === i).reduce((z1, id) => z1 + (p.nach.includes(id) ? kv(o[1], id)[s] : 0) - (p.vor.includes(id) ? kv(o[0], id)[p.nach.includes(id) ? s : 1 - s] : 0), fest)); d.forEach((x) => { if (x < p.von - 0.02 || x > p.bis + 0.02) f('gleiche Annahme außerhalb', p, x); });
+      if (p.vor.join() === 'wohngeld' && p.nach.join() === 'wohngeld') [0, 0.25, 0.5, 0.75, 1].forEach((t) => { const x = wgWert(o[0], t), y = wgWert(o[1], t); if (x === null || y === null) return; formel++; const e = fest + y - x; if (e < p.von - 11 || e > p.bis + 11) f('Formel außerhalb', p, e); });
+    });
+  }));
+  ck('[ww-pfade] benannte Wege: höchstens drei, eng, Ausschlüsse beachtet, gleiche Annahme liegt darin', !pfF.length && wegeN > 800 && formel > 100 && pfFest > 300, [pfF.length, pfF.slice(0, 4), { wegeN, formel, ungenau, pfFest }]);
+  if (process.env.WW_ZAHLEN) console.log({ wegeN, formel, ungenau, pfFest }, { spannen, neuNutzbar, ohne, gekuerzt, faelle2, jungN, mieteN, schaetz });
   ck('[ww-moeglich] feste Zahl nur, wenn alle gezählten Karten „ja“ sind; Mittelwert nur als Schätzung', !festMoeglich.length && schaetz > 100, [festMoeglich.length, festMoeglich.slice(0, 4), schaetz]);
   ck('[ww-moeglich] dieselbe Karte vorher und nachher nur möglich: zwei Fälle, beide in der Spanne', !zwei.length && faelle2 > 100, [zwei.length, zwei.slice(0, 4), faelle2]);
   ck('[ww-ab18] Kind ab 18 zieht ein ohne Angabe oder zieht aus: nie sicher, immer mit Hinweis; sonst kein Hinweis', !jungFest.length && jungN > 100, [jungFest.length, jungFest.slice(0, 4), jungN]);
@@ -140,6 +157,11 @@ const mit = (o) => Object.assign({}, B, o), w = (a, inp) => M.wasWaereWenn(inp |
   // Dieselbe Leistung vorher und nachher nur möglich, von Hand: unter 25 bei den Eltern
   const mg = w({ miete: 450 }, Object.assign({}, G, { gebJahr: 2002, wohnform: 'eltern' })), f2 = [mg.wennBewilligt, mg.wennNicht];
   ck('[ww-moeglich] Grundsicherungsgeld nur möglich, Miete sinkt um 50 €: bewilligt 50 € weniger, sonst gleich viel; nach der Miete 0 oder 50 € mehr', mg.bleibt === null && mg.schaetzung === -50 && f2[0].von === -50 && f2[0].bis === -50 && f2[0].nachMieteVon === 0 && f2[1].von === 0 && f2[1].bis === 0 && f2[1].nachMieteBis === 50, [mg.leist, mg.schaetzung, f2]);
+  // Benannte Wege, von Hand (Bild vom 25.12.2026): Alleinerziehend, Lohn 1.500 €, Miete 700 → 850 €. Wohngeld 270–380 → 310–440 €, Kinderzuschlag 160 € gleich, Grundsicherungsgeld danach 510 €
+  const bp = w({ miete: 850 }, { adults: 1, kids: 1, kidsAlter: true, art1: 'lohn', brutto: 1500, netto: 1200, miete: 700, unterhalt: 300, mietstufe: 4, vermoegen: 0, gebJahr: 1990, heute: 2026.95, bezug: {} }).pfade.map((p) => [p.vor.join('+'), p.nach.join('+'), p.nachMieteVon, p.nachMieteBis, p.kuerzung]);
+  ck('[ww-pfade] Miete 700 → 850 €: drei Wege von Hand', JSON.stringify(bp) === JSON.stringify([['wohngeld+kiz', 'wohngeld+kiz', -110, -90, 0], ['wohngeld+kiz', 'ggeld', -180, -70, 150], ['', '', -150, -150, 0]]), bp);
+  const gp = w({ miete: 700 }, G).pfade; ck('[ww-pfade] Grundsicherungsgeld, Miete + 200 €: ein Weg, gleich viel, bis zu 200 € weniger bei gekürzter Miete', gp.length === 1 && gp[0].nachMieteVon === 0 && gp[0].nachMieteBis === 0 && gp[0].kuerzung === 200, gp);
+  const kp = v1.pfade; ck('[ww-pfade] Kind 19 zieht ein: mit Kindergeld 259 € mehr, ohne gleich viel', kp.length === 2 && kp[0].kg === 'mit' && kp[0].von === 259 && kp[1].kg === 'ohne' && kp[1].bis === 0, kp);
   // Baby ohne Lohn im Haushalt
   ck('[ww-faelle] Baby ohne Lohn: Hinweis nur zum Elterngeld', (() => { const x = w({ person: 'kindEin', alter: 0 }, G).hinweise, y = w({ person: 'kindEin', alter: 0, lohn: 900 }, G).hinweise; return x.includes('ww.babyOhneLohn') && !x.includes('ww.baby') && y.includes('ww.baby') && !/Lohn|Elternzeit/.test(M.WW_TEXTE['ww.babyOhneLohn']); })());
   const offen = w({ person: 'partnerEin' }, A); ck('[ww-summe] Karte ohne Betrag: unsicher, keine Summe', offen.unsicher && offen.bleibt === null && offen.bleibtNachMiete === null && offen.leist.nachher.wert === null && offen.leist.nachher.ohneBetrag.includes('ggeld'), offen.leist);
