@@ -43,3 +43,21 @@ Regel: Landesvordruck → ausfüllen. Sonst Datenblatt mit denselben Angaben zum
 - TH https://thformular.thueringen.de/thueform/cfs/eject/pdf/4366.pdf?MANDANTID=18&FORMUID=WOHNG-113-DE-FL
 - BY https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/35_mz_antrag_bildschirm.pdf
 - ST https://mid.sachsen-anhalt.de/api/media/251001.pdf?collection=document
+
+## BAföG, Berufsausbildungsbeihilfe, Ausbildungsgeld (bundesweit, Abruf 25.12.2026)
+| Vordruck | Stand | Lösung |
+|---|---|---|
+| Formblatt 01 Antrag | „Stand 2025“, Datei vom 02.06.2026, 235 Felder | ausfüllbar |
+| Formblatt 03 Einkommenserklärung (je Elternteil/Ehegatte) | „Stand 2025“, Datei vom 12.05.2026, 127 Felder | ausfüllbar |
+| Formblatt 04 eigene Kinder | „Stand 2025“, Datei vom 05.05.2025, 50 Felder | ausfüllbar |
+| Formblatt 02 | – | füllt die Ausbildungsstätte aus, nur genannt |
+| Formblätter 05 bis 10 | „v2025“ | nur genannt (05, 06, 07, 08), nicht gebaut |
+| Berufsausbildungsbeihilfe | kein öffentlicher Vordruck gefunden | Datenblatt; Antrag online, persönlich oder telefonisch 0800 4 5555 00 |
+| Ausbildungsgeld | „Formulare: auf Anfrage“, online möglich | Datenblatt |
+
+- Übersicht: https://www.xn--bafg-7qa.de/bafoeg/de/bafoeg-foerderung/antrag-stellen/bafoeg-formblaetter-und-unterlagen/bafoeg-formblaetter-und-unterlagen_node.html (Dateien unter /bafoeg/shareddocs/downloads/formblaetter/v2025/formblatt_1.pdf, _3.pdf, _4.pdf)
+- BAB: https://www.arbeitsagentur.de/bildung/ausbildung/berufsausbildungsbeihilfe-bab, https://www.arbeitsagentur.de/datei/merkblatt-bab_ba013469.pdf
+- Ausbildungsgeld: https://www.arbeitsagentur.de/datei/erlaeuterung-ausbildungsgeld_ba047268.pdf (Einkommen zählt nur während der beruflichen Ausbildung)
+- Reihenfolge des BAB-Datenblatts nach dem Vordruck „BAB01neu – 06/2021“ der Bundesagentur für Arbeit (veröffentlicht über FragDenStaat, nicht ausfüllbar, möglicherweise überholt): https://media.frag-den-staat.de/files/foi/836301/anlage2-antragaufberufsausbildungsbeihilfe0621.pdf
+- Fallen: Formblatt 04 vertauscht die Kreuzwerte bei „wohnt mit mir in einem Haushalt“ (Kästchen „ja“ heißt „nein“). Formblatt 01 nennt „studentisch gesetzlich versichert“ intern „studentisch familienversichert“. Kopffelder haben auf mehreren Seiten denselben Namen. Datum in Kästchen TTMMJJJJ ohne Punkte. Schrift fest 12 pt: Die Spalten im Werdegang fassen nur etwa 15 Zeichen, sonst Beiblatt.
+- Test am Original: `BAF_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-bafoeg-antrag.js`.

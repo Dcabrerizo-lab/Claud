@@ -4780,6 +4780,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-bafoeg-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → BAföG (Formblatt 01, 03, 04) und Datenblatt BAB/Ausbildungsgeld: jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; antragstellende Person, Eltern und Ehegatte nicht vertauscht, unverheirateter Partner und Stiefelternteil nie als Elternteil oder Ehegatte; Elterneinkommen nur aus dem vorletzten Kalenderjahr vor dem Bewilligungszeitraum, eigene Einnahmen nur für diesen Zeitraum, Veränderliches nur aus dem laufenden Kalendermonat; Bewilligungszeitraum nie vor dem Antragsmonat; Werdegang ohne Lücke; Zeile oder Person nie halb, Rest aufs Beiblatt; vertauschte Kreuzwerte ja/nein in Formblatt 04; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Einwilligung nie",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-bafoeg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-kindergeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Kindergeld KG 1 und Anlage Kind: richtiges Kind mit laufender Nummer; Kindschaftsverhältnis gefragt, nie aus der Akte geraten; anderer Elternteil außerhalb des Haushalts gefragt oder als unbekannt vermerkt; Partner nur bei Ehe oder Kindschaft in Punkt 2; offene Frage nie „nein“; gleiche Steuer-ID nirgends; mehr als fünf laufende Kinder gemeldet; nie Unterschrift",
