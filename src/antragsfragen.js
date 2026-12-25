@@ -468,7 +468,8 @@ var Antragsfragen = (function () {
   }
   function belegKnopf(b, art, i) {
     if (!c.beleg || !c.beleg.kann(art)) return; var s = S, k = knopf('aw-chip aw-foto', BS().knopfText(art), function () {
-      c.beleg.oeffnen(art, i, belegZiele, function (tun, n) { if (!c || S !== s) return; if (tun) { verlassen(s); tun(); sichern(); beginnen(s); } lauf++; zeichnen('h'); if (tun) { var m = box.querySelector('.aw-meldung'); if (m) m.textContent = n ? (n === 1 ? 'Eine Angabe' : n + ' Angaben') + ' vom Papier übernommen.' : 'Es wurde nichts übernommen.'; } });
+      verlassen(s); // Antworten dieser Seite erst sichern: Danach sind Akte und Personen dieselben Objekte, in die übernommen wird
+      c.beleg.oeffnen(art, i, belegZiele, function (tun, n) { if (!c || S !== s) return; if (tun) { tun(); sichern(); } beginnen(s); lauf++; zeichnen('h'); if (tun) { var m = box.querySelector('.aw-meldung'); if (m) m.textContent = n ? (n === 1 ? 'Eine Angabe' : n + ' Angaben') + ' vom Papier übernommen.' : 'Es wurde nichts übernommen.'; } });
     }); k.setAttribute('data-aw-beleg', art + ':' + (i || 0)); b.appendChild(k);
   }
 

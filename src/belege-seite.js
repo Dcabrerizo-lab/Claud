@@ -23,6 +23,9 @@ var BelegeSeite = (function () {
   function anfang(box, titel, unter) { box.textContent = ''; box.className = 'aw af'; var h = el('h2', '', titel); h.tabIndex = -1; box.appendChild(h); if (unter) box.appendChild(el('p', '', unter)); var b = el('div', 'aw-inhalt'); box.appendChild(b); return b; }
   function oben(box) { try { box.querySelector('h2').focus({ preventScroll: true }); window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } }
 
+  // Betrag und Fläche mit Einheit zeigen; gespeichert wird nur die Zahl
+  function schoen(id, v) { return /^(grundmiete|nebenkosten|heizkosten|gesamtmiete|brutto|netto)$/.test(id) && cent(v) !== null ? v + ' €' : id === 'flaeche' && /^[\d,]+$/.test(v) ? v + ' m²' : v; }
+
   function zeigen(box, o) { if (o.art !== 'miete' && o.personen.length > 1) wer(box, o); else aufnehmen(box, Object.assign({}, o, { person: o.art === 'miete' ? 0 : o.person || 0 })); }
   function wer(box, o) {
     var b = anfang(box, 'Wem gehört das Papier?', ART[o.art].h), r = el('div', 'aw-reihe'); r.setAttribute('role', 'group'); r.setAttribute('aria-label', 'Wem gehört das Papier?');
@@ -64,17 +67,17 @@ var BelegeSeite = (function () {
     var k = el('div', 'aw-karte beleg-werte'); erg.werte.forEach(function (x) {
       var z = ziele.filter(function (y) { return y.id === x.id; })[0]; if (!z) { if (x.wert) info.push(x); return; }
       var alt = txt(z.lies()), gleich = !!x.wert && !!alt && (z.gleich ? z.gleich(alt, x.wert) : B().glatt(alt) === B().glatt(x.wert)), zeile = el('div', 'beleg-zeile'); zeile.setAttribute('data-beleg', x.id); k.appendChild(zeile);
-      if (!x.wert) { zeile.appendChild(el('p', 'aw-fett', x.name)); zeile.appendChild(el('p', 'aw-klein', (alt ? 'Bleibt, wie es ist: ' + alt + '. ' : 'Bleibt leer. ') + x.grund)); return; }
-      if (gleich) { zeile.appendChild(el('p', 'aw-klein', x.name)); zeile.appendChild(el('p', 'aw-fett', alt)); zeile.appendChild(el('p', 'aw-klein', '✓ Steht schon so im Antrag')); return; }
+      if (!x.wert) { zeile.appendChild(el('p', 'aw-fett', x.name)); zeile.appendChild(el('p', 'aw-klein', (alt ? 'Bleibt, wie es ist: ' + schoen(x.id, alt) + '. ' : 'Bleibt leer. ') + x.grund)); return; }
+      if (gleich) { zeile.appendChild(el('p', 'aw-klein', x.name)); zeile.appendChild(el('p', 'aw-fett', schoen(x.id, alt))); zeile.appendChild(el('p', 'aw-klein', '✓ Steht schon so im Antrag')); return; }
       if (!x.sicher || sperre) zeile.classList.add('unsicher'); var n = ++nr; meine = nr; var hin = el('p', 'aw-klein beleg-grund', txt((x.sicher ? '' : 'Bitte genau prüfen. ') + (x.grund || ''))), e = { z: z, wert: x.wert, an: false }; hin.id = 'beleg' + n + 'h'; wahl.push(e);
       if (alt) { // schon eine andere Angabe: nie ohne Frage ersetzen
         var fs = el('fieldset', 'aw-wahl beleg-streit'); fs.appendChild(el('legend', '', x.name + ': Was stimmt?'));
-        [['alt', alt, 'steht jetzt im Antrag'], ['neu', x.wert, 'steht auf dem Papier']].forEach(function (y) { var l = el('label', 'beleg-wahl'), r = el('input'), s = el('span'); r.type = 'radio'; r.name = 'beleg' + n; r.value = y[0]; r.checked = y[0] === 'alt'; r.addEventListener('change', function () { e.an = y[0] === 'neu'; }); l.appendChild(r); s.appendChild(el('b', '', y[1])); s.appendChild(el('span', 'aw-klein', y[2])); l.appendChild(s); fs.appendChild(l); }); zeile.appendChild(fs);
-      } else { var l = el('label', 'beleg-wahl'), c = el('input'), s = el('span'); c.type = 'checkbox'; c.checked = e.an = x.sicher && !sperre; c.addEventListener('change', function () { e.an = c.checked; }); if (hin.textContent) c.setAttribute('aria-describedby', hin.id); l.appendChild(c); s.appendChild(el('span', 'aw-klein', x.name)); s.appendChild(el('b', '', x.wert)); l.appendChild(s); zeile.appendChild(l); }
+        [['alt', alt, 'steht jetzt im Antrag'], ['neu', x.wert, 'steht auf dem Papier']].forEach(function (y) { var l = el('label', 'beleg-wahl'), r = el('input'), s = el('span'); r.type = 'radio'; r.name = 'beleg' + n; r.value = y[0]; r.checked = y[0] === 'alt'; r.addEventListener('change', function () { e.an = y[0] === 'neu'; }); l.appendChild(r); s.appendChild(el('b', '', schoen(x.id, y[1]))); s.appendChild(el('span', 'aw-klein', y[2])); l.appendChild(s); fs.appendChild(l); }); zeile.appendChild(fs);
+      } else { var l = el('label', 'beleg-wahl'), c = el('input'), s = el('span'); c.type = 'checkbox'; c.checked = e.an = x.sicher && !sperre; c.addEventListener('change', function () { e.an = c.checked; }); if (hin.textContent) c.setAttribute('aria-describedby', hin.id); l.appendChild(c); s.appendChild(el('span', 'aw-klein', x.name)); s.appendChild(el('b', '', schoen(x.id, x.wert))); l.appendChild(s); zeile.appendChild(l); }
       if (hin.textContent) zeile.appendChild(hin);
     });
     if (k.firstChild) b.appendChild(k);
-    if (info.length) { var d = el('details', 'aw-karte aw-mehr beleg-info'); d.appendChild(el('summary', '', 'Auch auf dem Papier (' + info.length + ')')); d.appendChild(el('p', 'aw-klein', 'Das braucht dieser Antrag gerade nicht. SoLo speichert es nicht.')); info.forEach(function (x) { d.appendChild(el('p', '', x.name + ': ' + x.wert)); }); b.appendChild(d); }
+    if (info.length) { var d = el('details', 'aw-karte aw-mehr beleg-info'); d.appendChild(el('summary', '', 'Auch auf dem Papier (' + info.length + ')')); d.appendChild(el('p', 'aw-klein', 'Das braucht dieser Antrag gerade nicht. SoLo speichert es nicht.')); info.forEach(function (x) { d.appendChild(el('p', '', x.name + ': ' + schoen(x.id, x.wert))); }); b.appendChild(d); }
     var liegt = null; if (o.unterlage) { var a = ART[o.art], lk = el('div', 'aw-karte beleg-liegt'), ll = el('label', 'beleg-wahl'), ls = el('span'); liegt = el('input'); liegt.type = 'checkbox'; ll.appendChild(liegt); ls.appendChild(el('b', '', a.liegt)); ls.appendChild(el('span', 'aw-klein', (a.liegtT ? a.liegtT + ' ' : '') + 'Dann hakt SoLo es in deiner Unterlagenliste ab.')); ll.appendChild(ls); lk.appendChild(ll); b.appendChild(lk); }
     var u = el('div', 'aw-unten ende'); u.appendChild(knopf('aw-weiter beleg-ok', 'Weiter', function () {
       if (meine !== nr || !o.gilt()) return; nr++; var gut = wahl.filter(function (e) { return e.an; }), ab = !!(liegt && liegt.checked); o.fertig(function () { gut.forEach(function (e) { e.z.setz(e.wert); }); if (ab) o.unterlage(ART[o.art].sache); }, gut.length); }));

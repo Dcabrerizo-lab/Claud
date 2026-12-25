@@ -7212,6 +7212,86 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-lohn",
+   "bereich": "Bedienung",
+   "pruefung": "Lohnabrechnung vom Foto: viele Layouts, jede Verwechslungsart (Steuer-Brutto, Auszahlung, Jahreswert, Stunden, Einmalzahlung, mehrere Firmen) ergibt nie einen falschen Wert, sondern leer mit Grund",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-lohn"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-miete",
+   "bereich": "Bedienung",
+   "pruefung": "Mietvertrag vom Foto: Kaltmiete, Nebenkosten, Heizung mit Probe gegen die Gesamtmiete; Kaution, Preis je m², alte Miete, Abrechnung und Heizung in den Nebenkosten nie verwechselt",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-miete"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-karte-ausweis",
+   "bereich": "Bedienung",
+   "pruefung": "Gesundheitskarte und Ausweis vom Foto: Nummern und Ausweis nur mit gültiger Prüfziffer, Papier einer anderen Person erkannt, unsicher Gelesenes nie vorausgewählt",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-karte",
+    "test/test-belege.js#beleg-ausweis",
+    "test/test-belege.js#beleg-person",
+    "test/test-belege.js#beleg-unsicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-uebernehmen",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Vom Papier übernehmen in der App: jeder Wert bestätigt, andere Angabe nie still ersetzt, Vorgangswechsel und Zurück beim Lesen ohne Folgen, vom Papier bleibt nichts gespeichert, Nummern nie in der Haushaltsakte, Unterlagenliste nur mit Haken",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-ziele",
+    "test/test-belege-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

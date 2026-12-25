@@ -120,6 +120,7 @@ node test/test-pdf-ausfuellen.js
 node test/test-akte.js
 node test/test-akte-anlagen.js
 node test/test-antragsweg.js
+node test/test-belege.js
 node test/test-antragsfragen.js
 node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js
