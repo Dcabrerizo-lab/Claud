@@ -216,7 +216,7 @@ var AkteCheck = (function () {
     if (feld === 'andere') return { wg: 'Mitbewohner', verwandte: 'Verwandte' }[w] || 'niemand sonst'; if (feld === 'warmwasser') return w ? 'Boiler oder Durchlauferhitzer' : 'über die Heizung'; if (feld === 'schwanger' || /^arbeit/.test(feld)) return w ? 'ja' : 'nein';
     if (feld === 'ausbildung') return { ich: 'du selbst', kind: 'ein Kind in Schule oder Studium', kindBetrieb: 'ein Kind in Ausbildung im Betrieb' }[w] || 'niemand';
     if (feld === 'kinder') {
-      var u = w.kids - w.kidsU6 - w.kids14, t = [[w.kidsU6, 'unter 6'], [u, '6 bis 13'], [w.kids14, '14 bis 17'], [w.young, 'ab 18']].filter(function (x) { return x[0] > 0; }).map(function (x) { return x[0] + ' ' + x[1]; }), g = w.kids + w.young; return !g ? 'keine Kinder' : g + (g === 1 ? ' Kind' : ' Kinder') + ' (' + (w.alterOffen ? 'Alter nicht angegeben' : t.join(', ')) + ')';
+      var u = w.kids - w.kidsU6 - w.kids14, t = [[w.kidsU6, 'unter 6 Jahre'], [u, '6 bis 13 Jahre'], [w.kids14, '14 bis 17 Jahre'], [w.young, 'ab 18 Jahre']].filter(function (x) { return x[0] > 0; }), g = w.kids + w.young; return !g ? 'keine Kinder' : g + (g === 1 ? ' Kind' : ' Kinder') + (w.alterOffen ? ', Alter nicht angegeben' : t.length === 1 ? ', ' + t[0][1] : ': ' + t.map(function (x) { return x[0] + ' × ' + x[1]; }).join(', '));
     }
     if (/^einkommen/.test(feld)) return (ARTNAME[w.art] || w.art) + (w.art === 'ohne' ? '' : w.betrag !== null ? ' ' + euro(w.betrag) + (/^(lohn|rente)$/.test(w.art) ? ' brutto' : '') : w.nur ? ' mit ' + euro(w.netto) + ' netto' : ' ohne Betrag') + (w.zweit ? ' und ein zweites Einkommen' : '');
     return String(w);
