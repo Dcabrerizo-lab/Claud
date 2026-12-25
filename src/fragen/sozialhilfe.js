@@ -13,7 +13,7 @@ var FragenSozialhilfe = (function () {
   function name(p) { return txt((p || {}).vor) || 'diese Person'; }
   function satz(t) { return function (k) { return (k.i ? t[1] : t[0]).replace(/\{n\}/g, name(k.p)); }; }
   function gs(o) { return (o.gs = o.gs || {}); }
-  function setzWert(o, id, v) { if (leer(v)) delete o[id]; else o[id] = v; }
+  function setzWert(o, id, v) { if (o.zu) delete o.zu[id]; if (leer(v)) delete o[id]; else o[id] = v; }
   function tagPlus(tag, tage) { return new Date(Date.parse(tag + 'T00:00:00Z') + tage * 864e5).toISOString().slice(0, 10).split('-').reverse().join('.'); }
   function person(id, art, t, mehr) { return Object.assign({ art: art, text: satz(t), lies: function (k) { return ((k.p || {}).gs || {})[id]; }, setz: function (k, v) { setzWert(gs(k.p), id, v); } }, mehr); }
   function haus(id, art, text, mehr) { return Object.assign({ art: art, text: text, lies: function (k) { return (k.a.gs || {})[id]; }, setz: function (k, v) { setzWert(gs(k.a), id, v); } }, mehr); }
@@ -51,7 +51,7 @@ var FragenSozialhilfe = (function () {
     emrente: ['Bekommst du eine Erwerbsminderungsrente?', 'Bekommt {n} eine Erwerbsminderungsrente?', '', 'Erwerbsminderungsrente'], altersrente: ['Bekommst du eine Altersrente oder Pension?', 'Bekommt {n} eine Altersrente oder Pension?', '', 'Altersrente oder Pension'],
     grundrente: ['Bekommst du einen Grundrentenzuschlag?', 'Bekommt {n} einen Grundrentenzuschlag?', 'Er steht im Rentenbescheid und steckt meist schon in der Rente.', 'Grundrentenzuschlag', 'Steht im Rentenbescheid'], landwirt: ['Bekommst du Altersgeld aus der Landwirtschaft?', 'Bekommt {n} Altersgeld aus der Landwirtschaft?', '', 'Altersgeld aus der Landwirtschaft'],
     unfallrente: ['Bekommst du eine Unfallrente?', 'Bekommt {n} eine Unfallrente?', 'Zum Beispiel von der Berufsgenossenschaft.', 'Unfallrente', 'Zum Beispiel von der Berufsgenossenschaft'], witwenrente: ['Bekommst du eine Witwenrente, Witwerrente oder Waisenrente?', 'Bekommt {n} eine Witwenrente, Witwerrente oder Waisenrente?', '', 'Witwenrente, Witwerrente oder Waisenrente'],
-    betriebsrente: ['Bekommst du eine Betriebsrente?', 'Bekommt {n} eine Betriebsrente?', '', 'Betriebsrente'], auslandsrente: ['Bekommst du eine Rente aus dem Ausland?', 'Bekommt {n} eine Rente aus dem Ausland?', 'Hast du nur einen Anspruch darauf, schreibe es später dazu.', 'Rente aus dem Ausland'], sonstrente: ['Bekommst du noch eine andere Rente?', 'Bekommt {n} noch eine andere Rente?', 'Zum Beispiel eine Rente für Opfer von Gewalt oder nach dem Wehrdienst.', 'Andere Rente'], privatrente: ['Bekommst du Geld aus einer privaten Rente?', 'Bekommt {n} Geld aus einer privaten Rente?', 'Zum Beispiel Riester-Rente.', 'Private Rente', 'Zum Beispiel Riester-Rente'],
+    betriebsrente: ['Bekommst du eine Betriebsrente?', 'Bekommt {n} eine Betriebsrente?', '', 'Betriebsrente'], auslandsrente: ['Bekommst du eine Rente aus dem Ausland?', 'Bekommt {n} eine Rente aus dem Ausland?', 'Hier zählt nur Geld, das schon kommt.', 'Rente aus dem Ausland'], sonstrente: ['Bekommst du noch eine andere Rente?', 'Bekommt {n} noch eine andere Rente?', 'Zum Beispiel eine Rente für Opfer von Gewalt oder nach dem Wehrdienst.', 'Andere Rente'], privatrente: ['Bekommst du Geld aus einer privaten Rente?', 'Bekommt {n} Geld aus einer privaten Rente?', 'Zum Beispiel Riester-Rente.', 'Private Rente', 'Zum Beispiel Riester-Rente'],
     kindergeld: ['Bekommst du Kindergeld?', 'Bekommt {n} Kindergeld?', '', 'Kindergeld'], kinderzuschlag: ['Bekommst du Kinderzuschlag?', 'Bekommt {n} Kinderzuschlag?', '', 'Kinderzuschlag'], elterngeld: ['Bekommst du Elterngeld oder Familiengeld?', 'Bekommt {n} Elterngeld oder Familiengeld?', '', 'Elterngeld oder Familiengeld'], mutterschaft: ['Bekommst du Mutterschaftsgeld?', 'Bekommt {n} Mutterschaftsgeld?', '', 'Mutterschaftsgeld'],
     uvg: ['Bekommst du Unterhaltsvorschuss?', 'Bekommt {n} Unterhaltsvorschuss?', 'Das Geld kommt vom Jugendamt.', 'Unterhaltsvorschuss', 'Vom Jugendamt'], unterhalt: ['Bekommst du Unterhalt?', 'Bekommt {n} Unterhalt?', 'Auch, wenn Eltern Geld oder Leistungen aus dem Kindergeld geben.', 'Unterhalt'],
     wohngeld: ['Bekommst du Wohngeld?', 'Bekommt {n} Wohngeld?', 'Bei eigenem Haus oder eigener Wohnung heißt es Lastenzuschuss.', 'Wohngeld'], krankenkasse: ['Bekommst du Geld von der Krankenkasse?', 'Bekommt {n} Geld von der Krankenkasse?', 'Zum Beispiel Krankengeld.', 'Geld von der Krankenkasse', 'Zum Beispiel Krankengeld'], pflegekasse: ['Bekommst du Geld von der Pflegekasse?', 'Bekommt {n} Geld von der Pflegekasse?', 'Zum Beispiel Pflegegeld.', 'Geld von der Pflegekasse', 'Zum Beispiel Pflegegeld'],
@@ -95,7 +95,9 @@ var FragenSozialhilfe = (function () {
       lies: function (k) { var e = da(k); return e ? [e] : []; }, setz: function (k, l) { var e = (l || [])[0]; if (e && Object.keys(e).length) ort(k)[id] = e; else delete ort(k)[id]; } };
   }
   var BETRAG = { art: 'betrag', text: 'Wie viel ist das?', hilfe: 'Wie auf dem Bescheid oder der Abrechnung. Steht dort brutto und netto, nimm brutto. Mehrere Beträge zähle zusammen.', wenn: istJa, zufall: betragZufall }, ABGANG = Object.assign({}, BETRAG, { hilfe: '' }), OFT = { art: 'wahl', text: 'Wie oft?', wahl: TURNUS, wenn: istJa };
-  M().GELD.forEach(function (q) { fragen['geld:' + q[0]] = zeile('geld', q[0], GELD[q[0]], { betrag: BETRAG, turnus: OFT }); });
+  // Hannover fragt hier nach „Einkünften“, also nach dem Gewinn, nicht nach dem Umsatz
+  var G0 = 'Gemeint ist der Gewinn: Einnahmen minus Ausgaben, vor Steuern.', GEWINN = { gewerbe: G0, landforst: G0, sonstTaetig: G0, vermietung: 'Gemeint ist, was nach Abzug der Kosten übrig bleibt, vor Steuern.' };
+  M().GELD.forEach(function (q) { fragen['geld:' + q[0]] = zeile('geld', q[0], GELD[q[0]], { betrag: Object.assign({}, BETRAG, GEWINN[q[0]] ? { hilfe: GEWINN[q[0]] } : null), turnus: OFT }); });
   M().ABZUG.forEach(function (q) { fragen['abzug:' + q[0]] = zeile('abzug', q[0], ABZUG[q[0]], { betrag: ABGANG, turnus: OFT }); });
   // Vermögen: Region Hannover will die Anzahl, das Datenblatt den Betrag; bei manchem genügt Ja oder Nein
   M().VERM.forEach(function (q) {
@@ -118,7 +120,7 @@ var FragenSozialhilfe = (function () {
   function betreuungText(k) { return BETREUUNG[form(k)] || LAGE.betreuung; } fragen.betreuung.text = function (k) { return satz(betreuungText(k))(k); }; fragen.betreuung.hilfe = function (k) { return betreuungText(k)[2]; };
   // Rente oder Lohn, aber keine Beiträge angegeben: einmal nachfragen
   fragen.svPruefen = { art: 'wahl', text: satz(['Gehen von deiner Rente oder deinem Lohn Beiträge für Krankenkasse und Pflege ab?', 'Gehen von der Rente oder dem Lohn von {n} Beiträge für Krankenkasse und Pflege ab?']), hilfe: 'Schau in den Rentenbescheid oder auf die Lohnabrechnung.', wahl: [['ja', 'Ja', 'Den Betrag fragt SoLo danach'], ['nein', 'Nein, es geht nichts ab']],
-    lies: function (k) { var g = (k.p || {}).gs || {}; return g.svOhne === 'ja' ? 'nein' : ((g.abzug || {}).sv || {}).da === 'ja' ? 'ja' : undefined; }, setz: function (k, v) { var g = gs(k.p), a = g.abzug = g.abzug || {}; delete g.svOhne; if (v === 'nein') { g.svOhne = 'ja'; a.sv = { da: 'nein' }; } else if (v === 'ja') a.sv = Object.assign({}, a.sv, { da: 'ja' }); } };
+    lies: function (k) { var g = (k.p || {}).gs || {}; return Array.isArray(g.svOhne) && k.p && !M().svFraglich(k.p) && ((g.abzug || {}).sv || {}).da === 'nein' ? 'nein' : ((g.abzug || {}).sv || {}).da === 'ja' ? 'ja' : undefined; }, setz: function (k, v) { var g = gs(k.p), a = g.abzug = g.abzug || {}; delete g.svOhne; if (v === 'nein') { g.svOhne = M().mitBeitrag(k.p); a.sv = { da: 'nein' }; } else if (v === 'ja') a.sv = Object.assign({}, a.sv, { da: 'ja' }); } };
   fragen.alleinerziehend.grund = 'Du hast eine Partnerin oder einen Partner im Haushalt angegeben. Dann zählt das Amt dich möglicherweise nicht als alleinerziehend.';
   fragen.behindert.grund = 'Es gibt einen Schwerbehindertenausweis. Dann liegt auch eine Behinderung vor.'; fragen.stationaer.grund = 'Bei der Wohnung hast du angegeben, dass du in einem Heim oder einer besonderen Wohnform lebst.'; fragen.unterbringung.grund = 'Vorher steht: Leben in einem Heim oder einer besonderen Wohnform. Das zählt hier mit.';
 
@@ -136,7 +138,7 @@ var FragenSozialhilfe = (function () {
     kvBeitrag: person('kvBeitrag', 'betrag', ['Wie viel zahlst du im Monat an die Krankenkasse und Pflegekasse?', 'Wie viel zahlt {n} im Monat an die Krankenkasse und Pflegekasse?'], { hilfe: kvZahlt }),
     weitergabe: person('weitergabe', 'jn', ['Gibst du das Kindergeld an das Kind weiter?', 'Gibt {n} das Kindergeld an das Kind weiter?']),
     ertragLand: person('ertragLand', 'jn', ['Verdienst du Geld mit dem Haus, Grundstück oder Garten?', 'Verdient {n} Geld mit dem Haus, Grundstück oder Garten?'], { hilfe: 'Zum Beispiel Miete oder Pacht.' }),
-    // Verhältnis: eigenes Kind und Kind des Partners stehen in der Akte (p.beziehung, gilt für alle Anträge). „geschwister“ ist dort mehrdeutig (auch deren Kinder): die Antwort steht in p.geschwisterArt, das lesen auch Wohngeld und Wohnberechtigungsschein
+    // Verhältnis: eigenes Kind und Kind des Partners stehen in der Akte (p.beziehung, gilt für alle Anträge). beziehung 'geschwister' meint dort auch deren Kinder; welches von beiden, steht in p.geschwisterArt ('geschwister' | 'neffe'), gemeinsam für alle Anträge. Übriges (Enkel, Pflegekind, Mitbewohner …) in p.gs.verhaeltnis
     verhaeltnis: {
       art: 'wahl', text: function (k) { return 'Wer ist ' + name(k.p) + ' für dich?'; },
       wahl: function (k) { var g = [['Bruder/Schwester', 'Mein Bruder oder meine Schwester'], ['Neffe/Nichte', 'Mein Neffe oder meine Nichte']], r = [['leiblich', 'Mein Kind', 'Auch adoptiert'], ['partnerkind', 'Kind meiner Partnerin oder meines Partners']], x = [['Enkelkind', 'Mein Enkelkind'], ['Pflegekind', 'Mein Pflegekind'], ['andere Person', 'Jemand anderes']]; return k.p.rolle === 'kind' ? (k.p.beziehung === 'geschwister' ? g.concat(r, x) : r.concat(g, x))
@@ -208,10 +210,14 @@ var FragenSozialhilfe = (function () {
       if (m && !(m[1] === 'Lebenslage' && x.wert === 'nein')) aus.push([w + ': ' + x.name, x.wert]); else if (/^Wohnung/.test(x.gruppe) && !/^(Wohnfläche|Eingezogen|Zieht ein|Baujahr des Hauses)$/.test(x.name)) aus.push([x.name, x.wert]); else if (/^Weitere Person/.test(x.gruppe) && x.name === 'Einkommen') aus.push([x.gruppe + ': Einkommen', x.wert]);
     });
     (a.personen || []).forEach(function (p, i) {
-      var g = p.gs || {}, w = i ? name(p) : 'Du', nein = function (l, o) { return l.filter(function (q) { return ((o || {})[q[0]] || {}).da === 'nein'; }).map(function (q) { return q[1]; }); }, alle = function (l, o, t) { var n = nein(l, o); if (n.length && n.length < l.length) aus.push([w + ': ' + t, n.join('; ')]); };
+      var g = p.gs || {}, w = i ? name(p) : 'Du', ex = S.EX[g.unterhaltEx]; if (ex && /^(getrennt|geschieden|aufgehoben)$/.test(p.familienstand)) aus.push([w + ': Unterhalt von der früheren Partnerin oder dem früheren Partner', ex]);
+      var nein = function (l, o) { return l.filter(function (q) { return ((o || {})[q[0]] || {}).da === 'nein'; }).map(function (q) { return q[1]; }); }, alle = function (l, o, t) { var n = nein(l, o); if (n.length && n.length < l.length) aus.push([w + ': ' + t, n.join('; ')]); };
       S.FRAGEN.forEach(function (q) { if (q[2].indexOf('D') < 0 && g[q[0]] === 'ja') aus.push([w + ': ' + q[1], 'ja']); }); var n = S.FRAGEN.filter(function (q) { return g[q[0]] === 'nein'; }).map(function (q) { return q[1]; }); if (n.length) aus.push([w + ': Das trifft nicht zu', n.join('; ')]);
       alle(S.GELD, g.geld, 'Keine Einnahmen aus'); alle(S.ABZUG, g.abzug, 'Keine Ausgaben für'); alle(S.VERM, g.vermoegen, 'Kein Vermögen bei');
     });
+    // Nur in einem Vordruck gefragt, darum nicht im Datenblatt: Anzahl der Konten (Hannover), Fragen zur Miete ohne eigene Zeile dort
+    (a.personen || []).forEach(function (p, i) { S.VERM.forEach(function (q) { var e = ((p.gs || {}).vermoegen || {})[q[0]] || {}; if (e.da === 'ja' && txt(e.anzahl) && !K.betrag(e.betrag)) aus.push([(i ? name(p) : 'Du') + ': ' + q[1], 'Anzahl: ' + txt(e.anzahl)]); }); });
+    S.ENTHALTEN.forEach(function (q) { var e = (gs(a).enthalten || {})[q[0]] || {}; if (q[2].indexOf('D') >= 0 || !e.da) return; aus.push([q[1], e.da === 'nein' ? 'nein' : K.betrag(e.betrag) ? 'ja, ' + K.betrag(e.betrag) + ' € im Monat' : 'ja']); });
     var g0 = gs(a); if (g0.abfall) aus.push(['Müll', { tonne: 'Mülltonne', saecke: 'Müllsäcke' }[g0.abfall] || '']); if (g0.heizmittel) aus.push(['Brennstoff für die Heizung kauft', { mieter: 'du selbst', vermieter: 'Vermieterin oder Vermieter' }[g0.heizmittel] || '']);
     // Beträge zur Miete, die das Datenblatt nur vollständig zeigt
     [['grundmiete', 'Kaltmiete im Monat'], ['nebenkosten', 'Nebenkosten im Monat (ohne Heizung)'], ['heizkosten', 'Heizkosten im Monat'], ['pauschalmiete', 'Pauschalmiete im Monat (alles zusammen)']].forEach(function (x) { var b = K.betrag(a[x[0]]), an = x[0] === 'pauschalmiete' ? a.pauschal === 'ja' : a.pauschal === 'nein'; if (b && an && /miete$/.test(g0.wohnart) && !aus.some(function (y) { return y[0] === x[1]; })) aus.push([x[1], b + ' €']); });
@@ -248,6 +254,7 @@ var FragenSozialhilfe = (function () {
     kostentraeger: 'Wer die Einrichtung bezahlt', ursacheBehinderung: 'Ursache der Behinderung', drittverschulden: 'Ob jemand anderes die Behinderung verursacht hat', merkzeichen: 'Merkzeichen im Schwerbehindertenausweis', schwangerschaftswoche: 'Schwangerschaftswoche', pflegegrad: 'Pflegegrad: Schreibe dazu, dass er beantragt ist.', kvArt: 'Krankenversicherung: Der Vordruck hat dafür kein passendes Kreuz. Schreibe es dazu.', kvBeitrag: 'Beitrag zur Krankenversicherung', arbeitsweg: 'Weg zur Arbeit: Kilometer oder Kosten der Fahrkarte', kindergeldAlter: 'Alter der Kinder, für die du Kindergeld bekommst', grundrentenzeiten: 'Kein Grundrentenzuschlag, aber 33 Jahre Grundrentenzeiten? Frag bei der Rentenversicherung nach und trage es ein.', kilometerstand: 'Kilometerstand des Fahrzeugs',
     personImHeim: 'Eine Person aus dem Haushalt lebt im Heim. Schreibe es dazu.', weitereAntragsteller: 'Der Antrag soll auch für weitere Personen gelten. Frag beim Sozialamt nach dem Blatt für weitere Personen.', ergaenzungsbogen: 'Weitere Personen im Haushalt: Frag beim Sozialamt nach dem Ergänzungsbogen.', mitgliederRest: 'Fehlende Angaben zu weiteren Personen im Haushalt', mehrPersonen: 'Mehr Personen, als der Vordruck Platz hat: Lege ein Blatt dazu.', zusatzblattEinkommen: 'Einkommen weiterer Personen: Lege ein Blatt dazu.', einkommenAndere: 'Einkommen einer weiteren Person, das du nicht kennst', mitbewohner: 'Namen der Personen, die auch in der Wohnung wohnen',
     flaecheAufteilung: 'Wie viele Quadratmeter du selbst nutzt', wohnart: 'Untermiete: Der Vordruck hat dafür kein passendes Kreuz. Schreibe es dazu.', kostenEigentum: 'Kosten für das eigene Haus oder die eigene Wohnung, zum Beispiel Zinsen und Grundsteuer', kostenWohnform: 'Kosten der besonderen Wohnform. Sie stehen im Vertrag.', kostenHeim: 'Kosten des Heims. Sie stehen in der Heimrechnung.', wohnungPartner: 'Du lebst im Heim, deine Partnerin oder dein Partner zu Hause: Trage die Angaben zur Wohnung bei der zweiten Person ein.', bewohnerliste: 'Personen im Heim stehen nicht in der Liste der Bewohner. Prüfe die Liste.', pauschalmiete: 'Miete mit allen Kosten in einem Betrag: Der Vordruck hat dafür kein Feld. Schreibe sie dazu.',
+    auslandsrente: 'Hast du im Ausland gearbeitet? Dann hast du dort möglicherweise einen Anspruch auf Rente. Der Vordruck fragt auch danach. Schreibe es dazu.',
     werkstattArbeit: 'Arbeitsbereich der Werkstatt: Der Vordruck nennt ihn nicht. Schreibe dazu, dass du dort arbeitest.',
     pflegekasse: 'Es gibt noch keinen Pflegegrad. Du kannst ihn bei der Pflegekasse beantragen. Schreibe dazu, dass noch keiner festgestellt ist.', 'offen:': function (r) { return heisst(r) + ' (weißt du noch nicht: bitte nachfragen und eintragen)'; },
     stand: 'Bestätige zuerst in SoLo, dass deine Angaben noch stimmen. Bis dahin bleiben sie leer.',
@@ -256,6 +263,17 @@ var FragenSozialhilfe = (function () {
     'zu:': function (r) { return ZU[r] || 'Einzelheiten zu: ' + suche(M().FRAGEN, r); }, 'andererZeitraum:': function (r) { return posten(r) + ': kommt nicht jeden Monat. Schreibe Betrag und Zeitraum dazu.'; }, 'nichtEingetragen:': function (r) { return posten(r) + ': Der Vordruck hat dafür keine eigene Zeile. Schreibe es dazu.'; }, 'zeileVonHand:': function (r) { return posten(r) + ': Trage den Betrag selbst ein, SoLo konnte die Zeile nicht ganz ausfüllen.'; }, 'unterSonstige:': function (r) { return posten(r) + ': steht unter „Sonstige“. Schreibe dazu, was es ist.'; },
     'enthalten:': function (r) { return suche(M().ENTHALTEN, r) + ': Der Betrag passt nicht in das Feld. Trage ihn selbst ein.'; }, 'zuLang:': function (r) { return heisst(r) + ' (zu lang für das Feld)'; }, 'feld:': function (r) { return heisst(r) + ' (dieser Vordruck hat dafür kein Feld)'; }
   };
+
+  // Angaben, die zu einer anderen Antwort gehören (Anschrift zur Schule, Nummer zur Kasse): Ändert sich diese, fallen sie weg und werden neu gefragt. o.zu merkt sich, wozu eine Angabe gehört
+  function gehoertZu(o, quelle, felder) {
+    if (!o) return; var z = o.zu = o.zu || {}, q = (Array.isArray(quelle) ? quelle : [quelle]).map(txt).join('|').toLowerCase(); if (!q.replace(/\|/g, '')) return;
+    felder.forEach(function (f) { if (o[f] == null || o[f] === '') delete z[f]; else if (!z[f]) z[f] = q; else if (z[f] !== q) { delete o[f]; delete z[f]; } });
+  }
+  // Umzug, Wechsel der Krankenkasse: Angaben zur alten Wohnung oder Kasse nicht weiterverwenden
+  function lauf(a) {
+    var ich = (a.personen || [])[0] || {}; if (a.gs && txt(ich.str) && txt(ich.nr) && txt(ich.plz) && txt(ich.ort)) gehoertZu(a.gs, [ich.str, ich.nr, ich.plz, ich.ort], ['flaeche', 'einzug', 'baujahr', 'heizart', 'heizungAn', 'heizmittel', 'abfall', 'enthalten']);
+    (a.personen || []).forEach(function (p) { if (p.gs) gehoertZu(p.gs, [p.kasse, p.gs.kvArt], ['kvBeitrag']); });
+  }
 
   return {
     antrag: 'sozialhilfe', name: 'Grundsicherung im Alter und Sozialhilfe', kurz: 'Geld zum Leben vom Sozialamt, wenn Rente oder Einkommen nicht reichen und du nicht arbeiten kannst.', modul: M, laender: null,
@@ -266,7 +284,7 @@ var FragenSozialhilfe = (function () {
     },
     fragen: fragen, freiwillig: freiwillig, buendeln: buendeln, hand: hand,
     gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}; return q.grund || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
-    lauf: function () { }
+    lauf: lauf
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenSozialhilfe;

@@ -112,4 +112,4 @@ function wortlaut(o) {
   Object.keys(L).filter((id) => !F[id]).forEach((id) => fehler.push('„' + id + '“ steht in der Vergleichsliste, aber nicht in der Tabelle'));
   return fehler;
 }
-module.exports = { textfunde, lauf, zufall, wortlaut, summeVon, alleTexte, setztKreuz, ehrlich };
+module.exports = { textfunde, lauf, zufall, wortlaut, summeVon, alleTexte, setztKreuz, ehrlich, antwort };

@@ -20,4 +20,10 @@ function gemeinsam() {
 }
 // Alle Texte einer Tabelle auf Amtsdeutsch und kaputte Platzhalter prüfen → Liste der Funde
 function sprache(texte) { return texte.filter((t) => /§|undefined|null|\{|[a-zäöü,„] Sie\b|\bIhre?[mnrs]?\b|Person \d|falsche Leistung/.test(t)); }
-module.exports = { gemeinsam, sprache };
+// Eine Auswahl, die schon gespeichert und gültig ist, darf fehlende() nicht noch einmal ohne Grund nennen: Auf dem Bildschirm sähe die Frage beantwortet aus und „Weiter“ ginge trotzdem nicht → Liste der Funde
+function vorbelegt(T, a, l, tag) {
+  return l.filter((x) => { const q = T.fragen[x.id]; if (!q || x.grund || !/^(jn|wahl|person|mehr)$/.test(q.art || '')) return false; const k = { a, tag, x, form: x.form, i: x.person == null ? null : x.person, p: x.person == null ? null : a.personen[x.person] }, v = q.lies(k), w = q.art === 'jn' ? ['ja', 'nein'] : (typeof q.wahl === 'function' ? q.wahl(k) : q.wahl).map((y) => y[0]); return Array.isArray(v) ? v.length > 0 : v != null && v !== '' && w.includes(v); }).map((x) => x.id);
+}
+// Haushalt zufällig, aber gültig zu Ende beantworten (für Prüfungen am fertigen Antrag)
+function beantworte(T, G, a, fehlende, tag, z) { const { antwort } = require('./fragen-lauf.js'); let l, s = 0; while ((l = (T.lauf(a, tag, ''), fehlende(a))).length && s++ < 1500) { const x = l[0], q = T.fragen[x.id] || G.fragen[x.id], k = { a, privat: null, tag, land: '', x, form: x.form, i: x.person == null ? null : x.person, p: x.person == null ? null : a.personen[x.person], name: '' }; q.setz(k, antwort(q, k, z)); } return a; }
+module.exports = { gemeinsam, sprache, vorbelegt, beantworte };
