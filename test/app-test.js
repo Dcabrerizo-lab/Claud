@@ -2,6 +2,7 @@
 // Prüft: kein Netz, keine CSP-Verstöße, Schriften lokal, Sprachen, Antragsmappe (Teilen, PDF), Foto-Scan, Speichern.
 // Aufruf: npm run test:app (baut vorher app/www)
 'use strict';
+const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
@@ -81,7 +82,7 @@ const MOCK = () => {
   ok('Start: Startseite mit den drei Reitern', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 3 && !(await p.isVisible('#navHilfe'))); // „Hilfe“ nur im Beratungsmodus am PC sichtbar
   ok('Alte Fristen werden über Preferences gelöscht', (await calls('Preferences.remove')).some((c) => c.key === 'lotse.fristen'));
   // Prüfpaket läuft unter der CSP der App
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await p.click('#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
+  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
   ok('Brief prüfen rechnet in der App', ((await p.textContent('#p-bescheid')) || '').includes('€'));
   // Widerspruch als PDF teilen (wie die Antragsmappe), mit Hinweis zur Abgabe
   await p.click('#bs-wid-mach'); await p.waitForSelector('#p-bescheid .schreiben-aus:not([hidden]) [data-aus="teilen"]', { state: 'visible', timeout: 5000 }).catch(() => {});
@@ -176,7 +177,7 @@ const MOCK = () => {
     if (await p.isVisible('#afFinden')) { await p.click('#afFinden'); await warte(() => { const v = document.getElementById('v-leistungen'); return !!v && v.offsetParent !== null; }); }
     ok('[app-start] „Formular finden“ führt zum Leistungs-Check', await p.isVisible('#v-leistungen'));
   } else {
-    await p.click('#brief-ab'); await p.click('#brief-af'); await p.click('#sc-take');
+    await kachel(p, '#brief-ab'); await kachel(p, '#brief-af'); await p.click('#sc-take');
     await p.waitForSelector('#scan:not([hidden])', { timeout: 5000 }).catch(() => {});
     ok('Kachel Antragsformular offen', await p.isVisible('#scan'));
     await p.waitForSelector('#sc-out .sc-row', { timeout: 5000 }).catch(() => {});

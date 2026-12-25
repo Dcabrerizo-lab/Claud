@@ -86,7 +86,7 @@ function app(html, lang) {
       const weiter = [...d.querySelectorAll('#pflegeAssist button')].find((b) => sichtbar(b) && b.classList.contains('primary')); klick(weiter); await warte(40);
     }, wurzel: () => $('v-pflege') },
     { name: 'Was steht mir zu? (erste Frage)', weg: async () => { await start(); klick($('goSelbst')); await warte(30); klick($('sen-selbst-check')); await warte(30); const s = d.querySelector('.sen-start'); if (s && sichtbar(s)) { klick(s); await warte(30); } }, wurzel: () => $('v-leistungen') },
-    { name: 'Brief bekommen', weg: async () => { await start(); klick($('goSelbst')); await warte(30); klick($('sen-selbst-brief')); await warte(30); }, wurzel: () => $('v-briefe') },
+    { name: 'Brief bekommen', weg: async () => { await start(); klick($('goSelbst')); await warte(30); klick($('sen-selbst-brief')); await warte(30); klick($('briefWahlBtn')); await warte(10); }, wurzel: () => $('v-briefe') },
     { name: 'Mein Ordner', weg: async () => { await nav('ordner'); }, wurzel: () => $('v-ordner') },
     { name: 'Einstellungen', weg: async () => { await nav('einst'); }, wurzel: () => $('v-einst') },
     { name: 'Einstellungen: Anzeige und Sprache', weg: async () => { await nav('einst'); klick(d.querySelector('#einstListe .zeile[data-seite="anzeige"]')); await warte(30); }, wurzel: () => $('v-einst') }

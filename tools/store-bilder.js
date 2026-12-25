@@ -11,6 +11,7 @@
 // Daten, nur iOS: Arabisch), Bildtexte in Sie-Form, Pflege-Blau, Symbol mit Herz (wie tools/mkicon-pflege.js). Musterdaten: allein lebend, Jahrgang 1948,
 // Pflegegrad 2, Rente 850 €, Miete 480 €, Muster-PLZ 04109 Leipzig; kein Name, keine echte Person. Formate wie SoLo: play 8 Bilder, ios je 9.
 // CHROME_PFAD=<Datei> nimmt einen eigenen Chromium statt den von Playwright.
+const { kachel } = require('../test/brief-wahl.js');
 const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
@@ -138,14 +139,14 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
   // Brief prüfen: Musterbescheid nachrechnen (Beispiel), dann zwei Fristen merken (Unterlagen nachreichen, Widerspruch gegen Bescheid)
   await start(); await p.click('#goBriefe');
   await roh('4-bescheid', async () => {
-    await p.click('#brief-jc'); if (await p.isVisible('#elSelbst')) await p.click('#elSelbst');
+    await kachel(p, '#brief-jc'); if (await p.isVisible('#elSelbst')) await p.click('#elSelbst');
     await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
     await zu('#bs-erg', 10);
   });
-  await p.click('#briefZurueck'); await p.click('#brief-jc'); await p.check('input[value=mit]');
+  await p.click('#briefZurueck'); await kachel(p, '#brief-jc'); await p.check('input[value=mit]');
   await p.fill('#bs-art-tag', datum(12).toISOString().slice(0, 10)); await p.press('#bs-art-tag', 'Tab');
   await p.click('.fri-merken button:has-text("Frist merken")');
-  await p.click('#briefZurueck'); await p.click('#brief-jc'); await p.check('input[value=bescheid]'); await p.click('#elPaste');
+  await p.click('#briefZurueck'); await kachel(p, '#brief-jc'); await p.check('input[value=bescheid]'); await p.click('#elPaste');
   await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: ' + tt(datum(-3)) + '\nBescheid über Leistungen zur Sicherung des Lebensunterhalts\nRechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.');
   await p.click('#elLesen'); await p.waitForTimeout(300);
   await p.click('.fri-merken button:has-text("Frist merken")');

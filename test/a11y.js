@@ -1,4 +1,5 @@
 // Barrierefreiheit (axe-core, WCAG 2.2 AA + Best Practice; Tippflächen mind. 44 px nach Apple/Google): Startseite, Brief prüfen, ausführliche Version (leer, mit Beispiel, Arabisch), Antragsmappe, einfache Version
+const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
@@ -16,8 +17,8 @@ const file = path.resolve(process.argv[2] || path.join(__dirname, '..', 'dist', 
     const pruefe = async (name) => { out.push({ name: schema + ': ' + name, r: await pruefeSeite(p) }); };
     await pruefe('Startseite');
     await p.click('#goBriefe'); await pruefe('Brief prüfen');
-    await p.click('#brief-pk'); await pruefe('Brief prüfen: Wahl scannen, einfügen, selbst eingeben'); await p.click('#elSelbst'); await p.evaluate(() => document.getElementById('pf-beispiel').click()); await pruefe('Brief prüfen: Pflegegutachten');
-    await p.click('#briefZurueck'); await p.click('#brief-vm'); await pruefe('Brief prüfen: Nebenkosten'); await p.click('#briefZurueck');
+    await kachel(p, '#brief-pk'); await pruefe('Brief prüfen: Wahl scannen, einfügen, selbst eingeben'); await p.click('#elSelbst'); await p.evaluate(() => document.getElementById('pf-beispiel').click()); await pruefe('Brief prüfen: Pflegegutachten');
+    await p.click('#briefZurueck'); await kachel(p, '#brief-vm'); await pruefe('Brief prüfen: Nebenkosten'); await p.click('#briefZurueck');
     await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
     await pruefe('Leistungen (leer)');
     await p.click('#paStart'); await pruefe('Pflegegrad: Alter');

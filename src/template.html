@@ -1253,6 +1253,10 @@
   .el-beta-pill { background: var(--accent-soft); color: var(--accent); font-weight: 700; padding: 1px 8px; border-radius: 999px; font-size: .85em; }
   .el-mehr { margin-top: 6px; }
   .brief-wahl-h { font-size: 1em; margin: 14px 0 8px; color: var(--muted); font-weight: 600; }
+  .brief-wahl-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; color: var(--ink); text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-item); cursor: pointer; }
+  .brief-wahl-pfeil { flex: none; font-size: 1.3em; line-height: 1; color: var(--muted); transform: rotate(90deg); }
+  .brief-wahl-btn[aria-expanded="true"] .brief-wahl-pfeil { transform: rotate(-90deg); }
+  #v-briefe.wahl-zu #briefKacheln { display: none; }
   .brief-liste { gap: 6px; max-width: none; }
   .brief-liste .zeile { min-height: 52px; padding: 6px 14px; gap: 12px; }
   .brief-liste .zeile-sym { width: 34px; height: 34px; border-radius: 10px; }
@@ -2145,7 +2149,8 @@
         <p class="small muted" data-t="el.privat"></p>
         <div id="elErg"></div>
       </div>
-      <h3 class="brief-wahl-h" id="briefWahlH" data-t="briefe.wahl"></h3>
+      <!-- Absender-Liste zugeklappt, Foto zuerst (Entscheidung David 25.12.2026); offen im Beratungsmodus und wenn Foto/PDF nicht lesbar war (wahlSetzen) -->
+      <h3 class="brief-wahl-h" id="briefWahlH"><button type="button" class="brief-wahl-btn" id="briefWahlBtn" aria-expanded="false" aria-controls="briefKacheln"><span data-t="briefe.wahl"></span><span class="brief-wahl-pfeil" aria-hidden="true">›</span></button></h3>
       <ul class="zeilen brief-liste" id="briefKacheln"></ul>
       <div id="checkBox" class="pp" hidden>
         <p class="pp-hinweis small no-denetz nur-de-hinweis" id="ppNurDe" data-t="briefe.nurDe" hidden></p>
