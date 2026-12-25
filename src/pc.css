@@ -49,5 +49,6 @@
 .app.pm #apKopf, .app.pm #apFlaeche { display: none; }
 @media (min-width: 64em) { html.ber-an .app.ap-an > .shell { max-width: 1640px; } }
 .pc-rechts { align-self: stretch; align-content: start; min-height: calc(100vh - 170px); box-sizing: border-box; }
+.pc-mitte .aw-unten { position: static; background: none; border: 0; padding: 0; }
 .pc-mitte .aw-weiter { flex: 0 1 auto; min-width: 11em; min-height: 48px; border-radius: 8px; padding-inline: 32px; }
 .pc-mitte > .af.aw { max-width: none; } .pc-mitte .aw h2 { font-size: var(--fs-l); }
