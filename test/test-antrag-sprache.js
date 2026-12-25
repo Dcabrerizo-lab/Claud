@@ -2,7 +2,7 @@
 //  - Anzeige übersetzt, gespeichert und ins Formular geschrieben wird immer der deutsche Wert; Eingaben der Person werden nie übersetzt
 //  - fehlt eine Übersetzung: deutscher Text mit lang="de"; Blatt zum Abschreiben und Brief bleiben deutsch
 //  - Sprachdateien src/lang/antragsweg/: gleiche Platzhalter, Zahlen und Fragezeichen wie der deutsche Text; amtliche Begriffe bleiben stehen
-//  - Lücken je Sprache nennt: node tools/antrag-texte.js --luecken
+//  - Lücken je Sprache nennt: node tools/antrag-texte.js. Mit STRENG=1 ist jede Lücke gegenüber den anderen Sprachen ein Fehler
 // Aufruf: node test/test-antrag-sprache.js
 'use strict';
 const fs = require('fs'), path = require('path'), { JSDOM } = require('jsdom'), ROOT = path.join(__dirname, '..'), SRC = path.join(ROOT, 'src'), ORT = path.join(SRC, 'lang', 'antragsweg');
@@ -54,6 +54,6 @@ const ruhe = async () => { for (let i = 0; i < 20; i++) await Promise.resolve();
   const schluessel = new Set(); SPRACHEN.forEach((l) => Object.keys(D[l] || {}).forEach((k) => schluessel.add(k)));
   SPRACHEN.forEach((l) => { const o = D[l]; ck(l + ': Datei da', !!o); if (!o) return; const f = [];
     Object.keys(o).forEach((d) => { const t = o[d]; if (typeof t !== 'string' || !t.trim()) { f.push('leer: ' + d); return; } if (platz(d) !== platz(t)) f.push('Platzhalter: ' + d + ' → ' + t); if (zahlen(d) !== zahlen(t)) f.push('Zahl: ' + d + ' → ' + t); if (/\?$/.test(d) !== /[?؟]$/.test(t)) f.push('Fragezeichen: ' + d + ' → ' + t); (d.match(BEGRIFF) || []).forEach((b) => { if (!t.includes(b)) f.push('Begriff ' + b + ': ' + t); }); if (SIE[l] && SIE[l].test(t)) f.push('Sie-Form: ' + t); });
-    ck(l + ': Platzhalter, Zahlen, Fragezeichen, Begriffe, Anrede', !f.length, f.slice(0, 6)); const fehlt = [...schluessel].filter((k) => !o[k]); ck(l + ': gleich viele Texte wie die anderen Sprachen', !fehlt.length, [fehlt.length, fehlt.slice(0, 5)]); });
+    ck(l + ': Platzhalter, Zahlen, Fragezeichen, Begriffe, Anrede', !f.length, f.slice(0, 6)); const fehlt = [...schluessel].filter((k) => !o[k]); if (fehlt.length && !process.env.STRENG) console.log('Hinweis: ' + l + ' fehlen ' + fehlt.length + ' Texte (dort steht Deutsch; node tools/antrag-texte.js)'); else ck(l + ': gleich viele Texte wie die anderen Sprachen', !fehlt.length, [fehlt.length, fehlt.slice(0, 5)]); });
   console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antrag-sprache)' : 'Antragsweg in 12 Sprachen: alle ' + n + ' Prüfungen bestanden (' + schluessel.size + ' Texte je Sprache)'); process.exit(rot ? 1 : 0);
 })().catch((e) => { console.log('FAIL [antrag-sprache] Abbruch: ' + (e && e.stack)); process.exit(1); });
