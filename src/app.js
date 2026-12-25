@@ -2209,7 +2209,7 @@
       var r = g(LINK_FUER[f.id]);
       h += '<section class="ant-zeile ant-form" data-ant="f-' + esc(f.id) + '" data-leistung="' + esc(LINK_FUER[f.id] || f.id) + '"><h4 lang="de" dir="ltr">' + esc(f.titel) + '</h4>' +
         aw(LINK_FUER[f.id]) +
-        '<p class="form-link"><a class="btn" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + afh(f.id) + hilfe(f) + tipp(r) + '</section>';
+        '<p class="form-link"><a class="btn' + (antragswegFuer(LINK_FUER[f.id]) ? ' ghost' : '') + '" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + afh(f.id) + hilfe(f) + tipp(r) + '</section>';
     });
     briefe.forEach(function (r) {
       var bekannt = empfBekannt(r.id) || Object.prototype.hasOwnProperty.call(empfEdit, r.id);
