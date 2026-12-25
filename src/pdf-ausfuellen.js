@@ -303,9 +303,9 @@ var PdfAusfuellen = (function () {
     var ziel = el('div', 'afh-pdf-kontrolle');
     inp.addEventListener('change', function () {
       var f = inp.files && inp.files[0]; if (!f) return;
-      var r = new FileReader();
-      r.onload = function () { verarbeiten(new Uint8Array(r.result), f.name, id, msg, ziel); };
-      r.onerror = function () { msg.textContent = ui('kaputt'); };
+      var gilt = marke(), r = new FileReader();
+      r.onload = function () { if (gilt()) verarbeiten(new Uint8Array(r.result), f.name, id, msg, ziel); };
+      r.onerror = function () { if (gilt()) msg.textContent = ui('kaputt'); };
       r.readAsArrayBuffer(f);
     });
     var bp = el('p', 'btns'); bp.appendChild(b); k.appendChild(bp); k.appendChild(inp); k.appendChild(msg); k.appendChild(ziel);
@@ -314,11 +314,18 @@ var PdfAusfuellen = (function () {
     return k;
   }
   // Datei gelesen → Fassung erkennen → Kontrollansicht (auch für Tests aufrufbar)
+  // Fall gewechselt, während das PDF gelesen oder gefüllt wird: Ergebnis verwerfen, nie Angaben des einen Falls im anderen zeigen oder teilen
+  // (docs/ASYNC-WEGE.md; Marke = c.vorgang() beim Start). Neuere Datei gewinnt: laufNr.
+  var laufNr = 0;
+  function marke() { var ctx = c, v = vorgangId(), n = ++laufNr; return function () { return ctx === c && n === laufNr && v === vorgangId(); }; }
+  function vorgangId() { try { return c && c.vorgang ? String(c.vorgang() || '') : ''; } catch (e) { return ''; } }
   function verarbeiten(bytes, name, id, msg, ziel) {
+    var gilt = marke();
     ziel.textContent = ''; msg.textContent = ui('liest');
     var orig = new Uint8Array(bytes); // nur lesen; pdf-lib bekommt Kopien
     return c.pdf.lib().then(function (L) {
       return lesen(L, orig).then(function (r) {
+        if (!gilt()) return null;
         if (r.fehler) { msg.textContent = ui(r.fehler); return null; }
         var fa = erkennen(r.felder);
         if (!fa) { msg.textContent = ui('unbekannt'); var p = el('p', 'small muted', ui('bekannt') + ': ' + bekanntListe()); ziel.appendChild(p); return null; }
@@ -330,7 +337,7 @@ var PdfAusfuellen = (function () {
         kontrolle(ziel, L, orig, name, fa, vs);
         return fa;
       });
-    }, function () { msg.textContent = ui('fehler'); return null; });
+    }, function () { if (gilt()) msg.textContent = ui('fehler'); return null; });
   }
   function kontrolle(ziel, L, orig, name, fa, vs) {
     ziel.textContent = '';
@@ -353,10 +360,12 @@ var PdfAusfuellen = (function () {
     var msg = el('p', 'small afh-pdf-msg2'); msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite');
     var los = function (art) {
       msg.textContent = '';
+      var gilt = marke();
       var eintraege = felder.map(function (x) { return { feld: x[0], wert: x[1].value }; });
       (c.pdf.schrift ? c.pdf.schrift().catch(function () { return null; }) : Promise.resolve(null)).then(function (sch) {
         return fuellen(L, orig, fa.id, eintraege, sch ? { schrift: sch.schrift, fontkit: sch.fontkit } : {});
-      }).then(function (bytes) { return c.pdf.ausgeben(bytes, neuerName(name), art, msg); }, function (e) {
+      }).then(function (bytes) { if (gilt()) return c.pdf.ausgeben(bytes, neuerName(name), art, msg); return null; }, function (e) {
+        if (!gilt()) return;
         if (e && e.code === 'zuLang') { var z = felder.filter(function (x) { return x[0] === e.feld; })[0]; msg.textContent = ui('zuLang') + (z ? ': ' + z[1].value : ''); if (z) z[1].focus(); }
         else msg.textContent = e && e.code === 'zeichen' ? ui('zeichen') : ui('fehler');
       });

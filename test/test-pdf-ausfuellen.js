@@ -191,6 +191,21 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
   ck('Kontrollansicht: geänderter Wert, geleerter Wert, übrige Werte eingetragen', wk.txtfPersonVorname === 'Marianne' && wk.txtfPersonTel === '' && wk.txtfPersonNachname === 'Muster' && wk.txtfPersonPlz === '91054', wk);
   ck('Kontrollansicht: Original unverändert', Buffer.compare(Buffer.from(pdfs.HA), Buffer.from(kopieHA)) === 0);
   ck('Kontrollansicht: Knopf „Downloads“ nur, wenn möglich (Android)', !!form.querySelector('[data-afh-pdf-download]'));
+  // Fall gewechselt, während gelesen bzw. gefüllt wird (eingebauter Fehler: Prüfung weg → Angaben des alten Falls erscheinen)
+  {
+    let fall = 'A'; const cw = Object.assign(ctx(), { vorgang: () => fall }); box.textContent = '';
+    const kw = P.karte(box, 'ggeld', cw), mw = kw.querySelector('.afh-pdf-msg'), zw = kw.querySelector('.afh-pdf-kontrolle');
+    const lauf = P.verarbeiten(pdfs.HA, 'x.pdf', 'ggeld', mw, zw); fall = 'B'; await lauf;
+    ck('Fall gewechselt beim Lesen: keine Kontrollansicht mit Angaben des alten Falls', !zw.querySelector('form'));
+    await P.verarbeiten(pdfs.HA, 'x.pdf', 'ggeld', mw, zw); geteilt = null;
+    zw.querySelector('[data-afh-pdf-teilen]').click(); fall = 'C';
+    for (let i = 0; i < 100; i++) await new Promise((r) => setImmediate(r));
+    await P.fuellen(L, pdfs.HA, 'HA-2026-10', []); // so lange wie das Füllen selbst
+    ck('Fall gewechselt beim Füllen: keine Datei', geteilt === null);
+    geteilt = null; zw.querySelector('[data-afh-pdf-teilen]').click();
+    for (let i = 0; i < 200 && !geteilt; i++) await new Promise((r) => setTimeout(r, 10));
+    ck('Gegenprobe ohne Wechsel: Datei kommt', !!geteilt);
+  }
   // anderer Antrag / Einfache Sprache
   box.textContent = '';
   const ke = P.karte(box, 'ggeld', ctx(true));
