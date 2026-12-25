@@ -61,3 +61,23 @@ Von Claude übersetzt, ohne Muttersprachler. Bitte zuerst diese unsicheren Stell
 | Lebensmonat, Gewinn | – | – | mois de vie, gain | Natürlich im Französischen? |
 | Anrede und Geschlecht | „-łeś/-łaś“, „-ł(a)“ | „(ă)“ | „(e)“ | Gut lesbar? |
 | Monat mit Jahr | Genitiv („stycznia 2027“) | – | – | Passt der Fall in jedem Satz? |
+
+## Antragsweg, Polnisch, Rumänisch, Französisch, Englisch, Arabisch: unsichere Stellen (Vier-Augen-Prüfung der Risikosätze, 25.12.2026)
+
+Kennung = Kennung aus `node tools/antrag-risiko.js --vergleich pl` (ebenso `ro`, `fr`, `en`, `ar`). Nicht aufgeführte Sätze waren in der Rückübersetzung ohne Sinnfehler; ein Muttersprachler hat sie noch nicht gelesen.
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| pl | rechtliche Betreuung (`f1770b`, `1126fd`) | kuratela, kurator | Trifft „kuratela“ die deutsche Betreuung, ohne an Entmündigung zu denken? |
+| pl | möglicherweise | możliwe, że … | Klingt der Satzbau natürlich, z. B. `b6794c`, `00ea21`? |
+| ro | Enkelkind (`cfb6ea`) | nepot (copilul copilului) | „nepot“ heißt auch Neffe. Ist der Zusatz verständlich? |
+| ro | Kündigung der Arbeit (`a3a3c0`, `2b2838`) | reziliere, ai reziliat | Besser „concediere“ / „demisie“? |
+| ro | rechtliche Betreuung | curatelă, curator | Wie im Polnischen. |
+| fr | Gewinn | bénéfice | Passt das auch bei kleiner selbständiger Arbeit? |
+| fr | Stiefeltern (`4199ac`), Schwiegereltern (`551f81`) | nouveau conjoint d’un parent / parents du conjoint | „beaux-parents“ heißt beides; ist die Umschreibung klar? |
+| fr | rechtliche Betreuung | tutelle, tuteur | Zu streng gegenüber der deutschen Betreuung? |
+| en | möglicherweise nicht | might not | „may not“ konnte auch „darf nicht“ heißen; noch andere Stellen? |
+| en | Wohnrecht | right to live in a home (Wohnrecht) | „right of residence“ klingt nach Aufenthaltsrecht. |
+| ar | der andere Elternteil | الوالد الآخر | „الوالد“ heißt auch „der Vater“. Ist klar, dass es auch die Mutter sein kann? |
+| ar | alleinerziehend | والد وحيد | Üblicher Ausdruck, auch für Mütter? |
+| ar | verschobener Zeitraum (`7edf1f`) | الفترة المؤجلة | Klingt nach „aufgeschoben“; besserer Ausdruck? |
