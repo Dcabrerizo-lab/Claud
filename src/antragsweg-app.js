@@ -172,7 +172,7 @@ var AntragswegApp = (function () {
     var hin = ctx.lang() !== 'de' ? s.appendChild(el('p', 'small aw-nurde', ctx.t('ant.nurDe'))) : null;
     box = el('div', 'aw'); box.lang = 'de'; box.dir = 'ltr'; s.appendChild(box); // deutsch gezeichnet, Anzeige: uebersetzen()
     var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; ende.appendChild(knopf('linkbtn', 'Aufhören und später weitermachen', schliessen)); vorabKnopf(ende); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
-    leseKnopf(ende); uebersetzen([box, ende].concat([].slice.call(s.querySelectorAll('.aw-lauf'))), hin);
+    leseKnopf(ende); uebersetzen([box, ende].concat([].slice.call(s.querySelectorAll('.aw-lauf, .aw-neu'))), hin);
   }
   // ---------- Lese-Blatt (src/antrag-leseblatt.js): zweisprachig, nur auf dem Schluss-Bildschirm eines Antrags ----------
   var wache = null;
