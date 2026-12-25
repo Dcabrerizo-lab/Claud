@@ -6,7 +6,7 @@
 .aw-schmal > input { max-width: 11em; }
 .aw .fehlt textarea { border-color: var(--bad); }
 .aw-wahl > .aw-klein { margin: 0 0 8px; }
-.aw-spalte { flex-direction: column; align-items: stretch; }
+.aw-spalte { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
 .aw-spalte > .aw-chip { width: 100%; }
 .aw-chip span { overflow-wrap: anywhere; }
 .aw-chip small { display: block; font-size: var(--fs-s); font-weight: 400; color: inherit; }
