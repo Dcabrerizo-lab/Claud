@@ -288,6 +288,8 @@ var FragenWbs = (function () {
     'zuLang:': function (r, k) { return 'Der Text ist zu lang für das Feld oder enthält besondere Buchstaben: ' + feldName(r, k) + '. Bitte mit der Hand eintragen.'; }, 'feld:': function (r, k) { return 'In diesem Vordruck konnte SoLo ein Feld nicht ausfüllen: ' + feldName(r, k) + '. Bitte mit der Hand eintragen.'; },
     tel: 'Telefonnummer, freiwillig'
   };
+  // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
+  fragen.brutto.felder.art.oft = ['Lohn', 'Rente', 'Arbeitslosengeld', 'Grundsicherungsgeld', 'Ausbildungsvergütung', 'Unterhalt']; fragen.einnahmen.felder.b.oft = ['8', '12', '14', '1', '7', '15']; fragen.selbst.oft = ['abgaben', 'kindergeld', 'selbst', 'einmalig', 'vermoegen', 'betreuung'];
   return {
     antrag: 'wbs', name: 'Wohnberechtigungsschein (WBS)', kurz: 'Mit diesem Schein kannst du eine Sozialwohnung mieten.', modul: M, laender: null,
     seiten: { person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Deine Familie', hilfe: '' }, wbsWohnung: { titel: 'Deine jetzige Wohnung', hilfe: '' }, wohnen: { titel: 'Wer in der Wohnung wohnt', hilfe: '' }, wbsNeu: { titel: 'Die Wohnung, die du suchst', hilfe: '' }, wbsHaushalt: { titel: 'Dein Haushalt', hilfe: 'Gemeint sind alle, die mit in die neue Wohnung ziehen.' }, wbsPerson: { titel: 'Einnahmen, Behinderung und Pflege', hilfe: '' }, wbsKreis: { titel: 'Besondere Haushalte', hilfe: '' },
