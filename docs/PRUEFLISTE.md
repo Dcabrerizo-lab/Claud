@@ -1284,7 +1284,7 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Regel | Status | Test |
 |---|---|---|
 | Ausfüllhilfe: Kette Check → Antragsmappe → „Antragsformular ausfüllen“ → zurück zur Mappe; geänderte Miete erscheint neu, ohne Miete im Check wird kein Wert erfunden, Angaben bleiben erhalten; ohne Lizenz ohne Berater-Inhalte | ✓ | `kette-ausfuellhilfe` |
-| Haushaltsakte → Jobcenter-Formulare 10/2026: nur Fehlendes fragen, richtige Anlagen, jeder Wert im richtigen Feld; Konto, Unterschrift, Ja/Nein-Knöpfe und Beträge aus dem Check gesperrt (noch ohne Oberfläche) | ✓ | `akte` |
+| Haushaltsakte → Jobcenter-Formulare 10/2026: nur Fehlendes fragen, richtige Anlagen, jeder Wert im richtigen Feld, offene Frage nie als „nein“, erneutes Ausfüllen lässt nichts Altes stehen; Konto, Unterschrift und Beträge aus dem Check gesperrt (noch ohne Oberfläche) | ✓ | `akte` |
 | Kontoauszug, Gegenprobe ohne Fehler: Werte mit Herkunft („Vom Kontoauszug: Buchungen am …“), nichts vorab angehakt, kein Hinweis erfunden, Ergebnis gleich wie bei selbst eingetragenen Werten, nichts gespeichert | ✓ | `kette-kontoauszug`, `kto-herkunft` |
 | Kontoauszug, zwei Mieten (z. B. Miete und Nebenkosten getrennt): Hinweis an beiden, zusammengezählt nur Angehaktes | ✓ | `kette-kontoauszug-zwei`, `kto-zwei` |
 | Kontoauszug, Rücklastschrift/Storno: weder Rückbuchung noch zurückgebuchte Zahlung zählen (Richtung nur aus dem Vorzeichen), Hinweis „zurückgebucht“; nur zurückgebucht → „unklar“ ohne Haken | ✓ | `kette-kontoauszug-rueck`, `kto-rueck` |

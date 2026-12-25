@@ -57,7 +57,7 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
 
 (async () => {
   // ===== Fingerabdruck und Daten =====
-  ck('vier Fassungen (HA, KDU, EK, VM), jede mit Quelle, Abrufdatum, Stand und nur Feldern aus der Feldliste', P.FASSUNGEN.length === 4 && P.FASSUNGEN.every((f) => {
+  ck('sechs Fassungen (HA, KDU, EK, VM, KI, WEP), jede mit Quelle, Abrufdatum, Stand und nur Feldern aus der Feldliste', P.FASSUNGEN.length === 6 && P.FASSUNGEN.every((f) => {
     const fx = FIX.vordrucke[f.vordruck], namen = fx ? fx.felder.filter((x) => x[1] === 'T').map((x) => x[0]) : [];
     return A.DATEN.QUELLEN[f.q] && /^\d{2}\.\d{2}\.\d{4}$/.test(f.abgerufen) && f.stand === fx.stand && f.sicher.length && f.sicher.every((s) => namen.includes(s));
   }));

@@ -85,10 +85,12 @@ Stand 25.12.2026. David (25.12.2026): Die Automatisierung kommt vor den Pilot. B
 | Teil | Inhalt |
 |---|---|
 | `src/akte.js` | Haushaltsakte: Fragen, die genau das meinen, was im Vordruck steht; `fehlende()` (nur was fehlt und gilt), `formulare()` (welche Anlagen), `eintraege()` (Werte je Formular), `vonHand()` |
-| `src/pdf-ausfuellen.js` | Fassung erkennen, Kontrollansicht, neue Datei. Je Fassung drei Listen: `sicher` (Stammdaten), `akte` und `kreuze` (nur mit eigener Antwort aus der Haushaltsakte) |
+| `src/pdf-ausfuellen.js` | Fassung erkennen, Kontrollansicht, neue Datei. Je Fassung: `sicher` (Stammdaten), `akte`, `kreuze` und `knoepfe` (nur mit eigener Antwort aus der Haushaltsakte) |
 | Aus dem Check | weiterhin nur Stammdaten, nie Beträge: Heizkosten, Personenzahl und Auto-Wert meinen dort etwas anderes (Prüfvermerk 03.12.2026 im Zweig `claude/naechstes-update`) |
 | Falle | Hauptantrag Nr. 62 bis 66 meint den Arbeitgeber, der noch Lohn schuldet. Der jetzige gehört nur in die Anlage EK Nr. 9 bis 13 (Test `[akte]`) |
-| Nie | Konto/IBAN, Steuer-ID, Rentenversicherungsnummer, Unterschrift, Datum der Unterschrift. Ja/Nein-Knöpfe, bis ihre Werte am amtlichen PDF geprüft sind |
-| Offen | Oberfläche, Anlagen KI und WEP (Feldnamen), Browser-Fassung (pdf-lib), Haftung (Anwalt), Vordrucke mitliefern oder selbst laden (Anwalt) |
+| Nie | Konto/IBAN, Steuer-ID, Rentenversicherungsnummer, Unterschrift, Datum der Unterschrift |
+| Ja/Nein-Knöpfe | nur mit eigener Antwort; offene Frage bleibt leer und steht in `fehlende()`, nie still „nein“ |
+| Test am Original | PDFs von arbeitsagentur.de in einen Ordner laden, `AMT_PDF=<Ordner> AMT_AUS=<Ordner> node test/test-akte.js` (zuletzt 25.12.2026, alle sechs Vordrucke grün) |
+| Offen | Oberfläche, Browser-Fassung (pdf-lib), Haftung (Anwalt), Vordrucke mitliefern oder selbst laden (Anwalt) |
 | Neue Fassung der BA | PDF laden, `node tools/pdf-fingerabdruck.js datei.pdf --liste`, Feldhilfen lesen, `FASSUNGEN` und `test/daten/pdf-feldnamen-ba.json` ergänzen |
 

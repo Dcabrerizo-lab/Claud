@@ -3,8 +3,8 @@
 // Fassung am Fingerabdruck der Feldnamen, zeigt alle Einträge zur Kontrolle (jeder Wert änderbar oder leer) und speichert eine NEUE Datei.
 // Grundsätze (Entscheidung David 02.12.2026):
 //  - unbekannte Fassung → nichts eintragen, klarer Hinweis; nur Textfelder aus der Liste SICHER der erkannten Fassung
-//  - nie Ja/Nein-Knöpfe, Datum der Unterschrift oder Unterschrift; aus dem Check nur Stammdaten („Meine Angaben“). Weitere Textfelder und
-//    Ankreuzfelder nur mit einer eigenen Antwort aus der Haushaltsakte (src/akte.js; Entscheidung David 25.12.2026).
+//  - nie Datum der Unterschrift oder Unterschrift; aus dem Check nur Stammdaten („Meine Angaben“). Weitere Textfelder,
+//    Ankreuzfelder und Ja/Nein-Knöpfe nur mit einer eigenen Antwort aus der Haushaltsakte (src/akte.js; Entscheidung David 25.12.2026).
 //    Keine Beträge und keine Zahlen aus dem Check (Prüfung 03.12.2026, docs/AUSFUELLHILFE.md „Prüfvermerk“): Heizkosten, Personenzahl und
 //    Auto-Wert meinen im Vordruck etwas anderes als im Check oder hängen an einem Ankreuzfeld. Dafür bleiben die Kopier-Knöpfe.
 //  - offline, nichts verlässt das Gerät; das Original bleibt unverändert (gelesen wird eine Kopie der Bytes)
@@ -20,6 +20,10 @@ var PdfAusfuellen = (function () {
   // „3 - Geburtsdatum (TT.MM.JJJJ) der antragstellenden Person“; ausgelesen am 03.12.2026 aus den Vordrucken 10/2026)
   var KOPF = [{ w: 'vorname', pdf: 'txtfPersonVorname' }, { w: 'nachname', pdf: 'txtfPersonNachname' }, { w: 'geb', pdf: 'datePersonGebDatum' }];
   var ANSCHRIFT = ['txtfPersonStr', 'txtfPersonHausNr', 'txtfPersonPlz', 'txtfPersonOrt'];
+
+  // Anlage EK Nr. 23, Reihenfolge wie im Vordruck
+  var EINNAHMEN = ['Wohngeld', 'Arbeitslosengeld', 'Krankengeld', 'Übergangsgeld', 'Kurzarbeitergeld', 'Insolvenzgeld', 'Elterngeld', 'Kindergeld', 'Kinderzuschlag', 'Unterhalt', 'Unterhaltsvorschuss', 'BAfoeG', 'BAB',
+    'Ausbildungsgeld', 'Renten', 'Vermietung', 'Sozialhilfe', 'Sachbezuege', 'Digital', 'Sonstige', 'Keine'].map(function (x) { return 'chbxEinnahme' + x; });
 
   // Bekannte Fassungen. anzahl/hash: Fingerabdruck aller Formularfelder (Name und Art, siehe fingerabdruck()), berechnet mit
   // tools/pdf-fingerabdruck.js aus den amtlichen PDFs, abgerufen am 03.12.2026 von arbeitsagentur.de (Quelle: src/ausfuellhilfe-daten.js QUELLEN[q]).
@@ -39,22 +43,42 @@ var PdfAusfuellen = (function () {
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'].concat(ANSCHRIFT, ['txtfPersonTel']),
       akte: ['txtfPersonGebName', 'txtfPersonGebOrt', 'txtfPersonGebLand', 'txtfPersonStaat', 'dateGetrennt', 'dateBUEGSpaeter', 'txtfKV'],
       kreuze: ['chbxFamStandLedig', 'chbxFamStandVerheiratet', 'chbxFamStandVerwitwet', 'chbxFamStandEingetragen', 'chbxFamStandGetrennt', 'chbxFamStandGeschieden', 'chbxFamStandAufgehoben',
-        'chbxBUEGSofort', 'chbxBUEGSpaeter', 'chbxWohnenEhegatte', 'chbxWohnenKindU15'] },
+        'chbxBUEGSofort', 'chbxBUEGSpaeter', 'chbxWohnenEhegatte', 'chbxWohnenKind', 'chbxWohnenKindU15'],
+      knoepfe: ['rbtnWohnsitz', 'rbtnBetreuer', 'rbtnAufenthalt', 'rbtnAsylbLG', 'rbtnKostenUebernahme', 'rtbnErwerbsfaehig', 'rbtnAlleinerziehend', 'rbtnSchwanger', 'rbtnElternAusserhalb', 'rbtnSchueler',
+        'rbtnLeistungAndere', 'rbtnMEB', 'rbtnBehinderung', 'rbtnLeistungTeilhabe', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG', 'rbtnAngestellt', 'rbtnLohnanspruch', 'rbtnSelbstaendig', 'rbtnEntgeltersatz',
+        'rbtnWehrdienst', 'rbtnPflege', 'rbtnAnspruchDritte', 'rbtnSchadenDritte', 'rbtnKVPV', 'rbtnPKV', 'rbtnWohnsituation', 'rbtnBedarfUnterkunft'] },
     { id: 'KDU-2026-10', antrag: 'ggeld', vordruck: 'KDU', name: 'Anlage KDU', stand: '10/2026', q: 'baKDU', abgerufen: '03.12.2026', anzahl: 77, hash: '1599c25526145a',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'].concat(ANSCHRIFT),
-      akte: ['txtfBGNr', 'numfUnterkunftAnzahlPersonen', 'numfBedarfGrundmiete', 'numfBedarfNebenkosten', 'numfBedarfHeizkosten', 'numfBedarfPauschalmiete'],
-      kreuze: ['chbxWohnenMiete', 'chbxWohnenEigentum', 'chbxBedarfGrundmiete', 'chbxBedarfNebenkosten', 'chbxBedarfHeizkosten', 'chbxBedarfPauschalmiete', 'chbxWasserZentral', 'chbxWasserDezentral'] },
+      akte: ['txtfBGNr', 'numfUnterkunftAnzahlPersonen', 'numfBedarfGrundmiete', 'numfBedarfNebenkosten', 'numfBedarfHeizkosten', 'numfBedarfPauschalmiete', 'numfBedarfSonstiges'],
+      kreuze: ['chbxWohnenMiete', 'chbxWohnenEigentum', 'chbxBedarfGrundmiete', 'chbxBedarfNebenkosten', 'chbxBedarfHeizkosten', 'chbxBedarfPauschalmiete', 'chbxBedarfSonstiges', 'chbxWasserZentral', 'chbxWasserDezentral'] },
     { id: 'EK-2026-10', antrag: 'ggeld', vordruck: 'EK', name: 'Anlage EK', stand: '10/2026', q: 'baEK', abgerufen: '03.12.2026', anzahl: 68, hash: '5a60b04d7c673',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'],
       akte: ['txtfBGNr', 'txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'txtfAGName', 'txtfAGStr', 'txtfAGHausNr', 'txtfAGPlz', 'txtfAGOrt'],
-      kreuze: ['chbxEinkommenMonat', 'chbxEinkommenFolgemonat'] },
+      kreuze: ['chbxEinkommenMonat', 'chbxEinkommenFolgemonat'].concat(EINNAHMEN),
+      knoepfe: ['rbtnEinkommen', 'rbtnEinkommenFreiberuflich', 'rbtnAufwandEhrenamtlich', 'rbtnAusgabeFahrt', 'rbtnAusgabe', 'rbtnKind', 'rbtnUnterhaltszahlung'] },
     { id: 'VM-2026-10', antrag: 'ggeld', vordruck: 'VM', name: 'Anlage VM', stand: '10/2026', q: 'baVM', abgerufen: '03.12.2026', anzahl: 196, hash: '6fd0b9354dcf5',
       sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'],
-      akte: ['txtfBGNr'].concat([1, 2, 3, 4, 5, 6].reduce(function (l, i) { return l.concat(['txtfKfZNameZ' + i, 'txtfKfZModellZ' + i, 'numfKfZWertZ' + i]); }, [])), kreuze: [] }
+      akte: ['txtfBGNr'].concat([1, 2, 3, 4, 5, 6].reduce(function (l, i) { return l.concat(['txtfKfZNameZ' + i, 'txtfKfZModellZ' + i, 'numfKfZWertZ' + i]); }, [])), kreuze: [],
+      knoepfe: ['rbtnBGImmobBewohnt', 'rbtnBGImmobWeitere', 'rbtnBGGrund', 'rbtnBGKfZ', 'rbtnSchenkung', 'rbtnBargeld', 'rbtnKonto', 'rbtnSparEinlagen', 'rbtnSparBrief', 'rbtnBauspar', 'rbtnAltersvorsorge',
+        'rbtnVersicherung', 'rbtnVermoegen', 'rbtnSelbstaendig'] },
+    { id: 'KI-2026-10', antrag: 'ggeld', vordruck: 'KI', name: 'Anlage KI', stand: '10/2026', q: 'baKI', abgerufen: '25.12.2026', anzahl: 63, hash: 'f53246e0912ce',
+      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'],
+      akte: ['txtfBGNr', 'txtfKindVorname', 'txtfKindNachname', 'dateKindGebDatum', 'txtfKindGebOrt', 'txtfKindGebLand', 'txtfKindStaatsangehoerigkeit', 'txtfKV'],
+      kreuze: ['chbxBeziehungAdoptiv', 'chbxBeziehungPartner', 'chbxBeziehungBruder', 'chbxBeziehungSonstiges'],
+      knoepfe: ['rbtnKindVormund', 'rbtnAufenthalt', 'rbtnAsylbLG', 'rbtnKostenUebernahme', 'rbtnBGElternAusserhalb', 'rbtnElternHaushalt', 'rbtnSchueler', 'rbtnMEB', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG',
+        'rbtnAnspruchDritte', 'rbtnSchadenDritte', 'rbtnKVPV', 'rbtnPKV'] },
+    { id: 'WEP-2026-10', antrag: 'ggeld', vordruck: 'WEP', name: 'Anlage WEP', stand: '10/2026', q: 'baWEP', abgerufen: '25.12.2026', anzahl: 104, hash: 'd2b38d6a8e476',
+      sicher: ['txtfPersonVorname', 'txtfPersonNachname', 'datePersonGebDatum'],
+      akte: ['txtfBGNr', 'txtfBGVorname', 'txtfBGNachname', 'dateBGGebDatum', 'txtfBGGebOrt', 'txtfBGGebLand', 'txtfBGStaatsangehoerigkeit', 'dateGetrennt', 'txtfKV'],
+      kreuze: ['chbxAdoptiv', 'chbxEhegatte', 'chbxPartner', 'chbxFamStandLedig', 'chbxFamStandVerheiratet', 'chbxFamStandVerwitwet', 'chbxFamStandEingetragen', 'chbxFamStandGetrennt', 'chbxFamStandGeschieden', 'chbxFamStandAufgehoben'],
+      knoepfe: ['rbtnBGBetreuer', 'rbtnAufenthalt', 'rbtnAsylbLG', 'rbtnKostenUebernahme', 'rbtnErwerbsfaehig', 'rbtnSchwanger', 'rbtnElternHaushalt', 'rbtnBGElternAusserhalb', 'rbtnSchueler', 'rbtnLeistungAndere',
+        'rbtnMEB', 'rbtnBehinderung', 'rbtnLeistungTeilhabe', 'rbtnBB', 'rbtnStationaer', 'rbtnBUEG', 'rbtnAngestellt', 'rbtnLohnanspruch', 'rbtnSelbstaendig', 'rbtnEntgeltersatz', 'rbtnWehrdienst', 'rbtnPflege',
+        'rbtnAnspruchDritte', 'rbtnSchadenDritte', 'rbtnKVPV', 'rbtnPKV'] }
   ];
   // akte, kreuze (Entscheidung David 25.12.2026): Felder, die SoLo nur mit einer Antwort aus der Haushaltsakte beschreibt (src/akte.js, Eintrag mit
   // aus: 'akte'). Dort meint jede Frage genau das Formularfeld. Aus dem Check kommt weiterhin nur, was in „sicher“ steht. Kreuze setzt SoLo nur,
-  // es entfernt keine. Ja/Nein-Knöpfe (rbtn…) bleiben von Hand, bis ihre Werte am amtlichen PDF geprüft sind.
+  // es entfernt keine. knoepfe: Ja/Nein-Knöpfe, auch nur mit eigener Antwort. Ihre Werte beginnen in allen sechs Vordrucken mit „ja“ bzw. „nein“
+  // (ausgelesen am 25.12.2026 aus den amtlichen PDFs); passt das nicht genau einmal, trägt SoLo nichts ein. Frage im PDF je Feld gelesen.
   // Hinweis unter einem Feld in der Kontrollansicht (Vordruck:Feld → [Deutsch, Einfach]). Feldhilfe im PDF: HA Nr. 14 „Telefon der
   // antragstellenden Person (freiwillige Angabe für Rückfragen)“; KDU Nr. 5–8 „Straße/Hausnummer/Postleitzahl/Ort der Unterkunft“.
   var HINWEIS = {
@@ -149,6 +173,12 @@ var PdfAusfuellen = (function () {
     return aus;
   }
   function fehler(code, feld) { var e = new Error(code + (feld ? ': ' + feld : '')); e.code = code; e.feld = feld || ''; return e; }
+  // Passt der Text sichtbar ins Feld? Nur einzeilige Felder mit fester Schriftgröße (die BA-Vordrucke haben keine Höchstlänge, zu lange Texte würden abgeschnitten)
+  function passt(f, v, font) {
+    if (f.isMultiline()) return true;
+    var da = f.acroField.getDefaultAppearance && f.acroField.getDefaultAppearance(), m = /([\d.]+)\s+Tf/.exec(da || ''), g = m ? +m[1] : 0, w = f.acroField.getWidgets()[0];
+    return !g || !w || font.widthOfTextAtSize(v, g) <= w.getRectangle().width - 2;
+  }
   // Neue Datei mit den Einträgen [{ feld, wert }] (aus der Kontrollansicht). Prüft die Fassung erneut; schreibt nur Felder aus
   // fassung.sicher, nur Textfelder; leerer Wert = Feld leeren. opt: { fontkit, schrift } für Zeichen, die Helvetica nicht kennt.
   function fuellen(L, bytes, fassungId, eintraege, opt) {
@@ -158,7 +188,7 @@ var PdfAusfuellen = (function () {
     return laden(L, bytes).then(function (doc) {
       var form = doc.getForm(), bek = erkennen(felderVon(form, L));
       if (!bek || bek.id !== fa.id) throw fehler('fassung');
-      var neu = [], kreuze = [];
+      var neu = [], kreuze = [], wahl = [], weg = [];
       (eintraege || []).forEach(function (e) {
         var ausAkte = e.aus === 'akte';
         if (e.kreuz) {
@@ -166,6 +196,15 @@ var PdfAusfuellen = (function () {
           var k = form.getField(e.feld);
           if (!(k instanceof L.PDFCheckBox)) throw fehler('nichtErlaubt', e.feld);
           if (!k.isChecked()) kreuze.push(k);
+          return;
+        }
+        if (typeof e.ja === 'boolean') {
+          if (!ausAkte || (fa.knoepfe || []).indexOf(e.feld) < 0) throw fehler('nichtErlaubt', e.feld);
+          var g = form.getField(e.feld);
+          if (!(g instanceof L.PDFRadioGroup)) throw fehler('nichtErlaubt', e.feld);
+          var opt1 = g.getOptions().filter(function (o) { return (e.ja ? /^ja\b/i : /^nein\b/i).test(o); });
+          if (opt1.length !== 1) throw fehler('knopf', e.feld);
+          if (g.getSelected() !== opt1[0]) wahl.push([g, opt1[0]]);
           return;
         }
         if (fa.sicher.indexOf(e.feld) < 0 && !(ausAkte && (fa.akte || []).indexOf(e.feld) >= 0)) throw fehler('nichtErlaubt', e.feld);
@@ -178,7 +217,17 @@ var PdfAusfuellen = (function () {
         if (ml && v.length > ml) throw fehler('zuLang', e.feld);
         neu.push([f, v]);
       });
-      if (!neu.length && !kreuze.length) return doc.save({ updateFieldAppearances: false });
+      // Einträge aus der Haushaltsakte beschreiben das Formular ganz: Was SoLo dort verwaltet und jetzt keinen Eintrag hat, wird geleert. Sonst bliebe
+      // beim erneuten Öffnen einer schon ausgefüllten Datei Altes stehen (Prüfer-Fund 25.12.2026: Arbeitgeber einer anderen Person, zwei Familienstände)
+      if ((eintraege || []).some(function (e) { return e.aus === 'akte'; })) {
+        var da = {}; eintraege.forEach(function (e) { da[e.feld] = true; });
+        fa.sicher.concat(fa.akte || [], fa.kreuze || [], fa.knoepfe || []).forEach(function (n) {
+          if (da[n]) return;
+          var f = form.getField(n);
+          if (f instanceof L.PDFTextField) { if (f.getText()) neu.push([f, '']); } else if (f instanceof L.PDFCheckBox) { if (f.isChecked()) weg.push(f); } else if (f instanceof L.PDFRadioGroup && f.getSelected()) weg.push(f);
+        });
+      }
+      if (!neu.length && !kreuze.length && !wahl.length && !weg.length) return doc.save({ updateFieldAppearances: false });
       return doc.embedFont(L.StandardFonts.Helvetica).then(function (helv) {
         var ok = neu.every(function (x) { try { helv.encodeText(x[1]); return true; } catch (e) { return false; } });
         if (ok) return helv;
@@ -186,8 +235,11 @@ var PdfAusfuellen = (function () {
         doc.registerFontkit(opt.fontkit);
         return doc.embedFont(opt.schrift, { subset: false }); // subset: true zeichnet Formularfelder lückenhaft (pdf-lib 1.17, geprüft 03.12.2026)
       }).then(function (font) {
+        neu.forEach(function (x) { if (x[1] && !passt(x[0], x[1], font)) throw fehler('zuLang', x[0].getName()); });
+        weg.forEach(function (f) { if (f instanceof L.PDFCheckBox) f.uncheck(); else f.clear(); });
         neu.forEach(function (x) { if (x[1]) x[0].setText(x[1]); else x[0].setText(undefined); });
         kreuze.forEach(function (k) { k.check(); });
+        wahl.forEach(function (w) { w[0].select(w[1]); });
         form.updateFieldAppearances(font);
         return doc.save({ updateFieldAppearances: false });
       });
