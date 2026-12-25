@@ -103,6 +103,8 @@
   /* Mein Ordner, Einstellungen, Brief, Pflege: gleiche Leiste und linke Kante, Inhalt so breit, wie er sich gut liest */
   html.pc-rs :is(#v-ordner, #v-einstellungen, #v-briefe, #v-pflegestart) { max-width: 64em; } html.pc-rs :is(#v-ordner, #v-einstellungen) ul.zeilen { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 12px 16px; } html.pc-rs :is(#v-ordner, #v-einstellungen) ul.zeilen > li { margin: 0; }
   html.pc-rs #v-briefe #elScan { width: auto; min-width: 20em; padding-inline: 32px; border-radius: 10px; justify-self: start; flex: 0 1 auto; } html.pc-rs .ans-h { font-size: 1.9rem; }
+  html.pc-rs .app:not(.pm) :is(#suLupeStart, #hilfeStart) { display: none; } /* stehen in der Leiste; hier wären es unsichtbare Halte für die Tab-Taste */
+  html.pc-rs .app.sf-an:not(.sf-frage):not(.sf-erg) :is(#v-leistungen, #v-leistungen > *, #schritte) { margin-inline: 0; }
   /* Große Schrift: eine Spalte, nichts am Rand */
   html.pc-rs.schrift-gross .app.sf-frage:not(.pm) #v-leistungen { display: flex; flex-direction: column; align-items: stretch; } html.pc-rs.schrift-gross .app.sf-frage #pcSchritte { order: 9; } html.pc-rs.schrift-gross .app.sf-erg:not(.pm) #ergebnis { display: block; } html.pc-rs.schrift-gross .app.sf-erg #ergebnis > #cards { border: 0; padding: 24px 0 0; }
   html.pc-rs.schrift-gross .app.sf-frage #pcSchritte, html.pc-rs.schrift-gross .app .pc-start > .pc-seite { margin: 0 0 24px; padding: 24px; border-radius: 16px; min-height: 0; } html.pc-rs.schrift-gross .pc-start-m, html.pc-rs.schrift-gross .pc-start > .pc-seite { flex: 1 1 100%; }
