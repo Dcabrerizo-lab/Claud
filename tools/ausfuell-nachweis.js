@@ -8,7 +8,7 @@
 //
 //   node tools/ausfuell-nachweis.js [--nur ID,ID] [--bericht datei.md] [--lager Ordner außerhalb des Repos] [--dateien Ordner] [--teil 1/4] [--offen] [--stand-neu]
 // --offen: ungeklärte Felder mit Beschriftung und alle Kürzel aus „selbst eintragen“ ausgeben (Hilfe für tools/ausfuell-felder.json).
-// --dateien: örtliche Originale (<Fassung>.pdf) für alte Fassungen oder gesperrte Adressen. --stand-neu: tools/ausfuell-stand.json übernehmen, erst nachdem jede Abweichung am Original angesehen ist.
+// --dateien: örtliche Originale (<Kennung>.pdf, alte Fassung <Kennung>@<Fassung>.pdf) für alte Fassungen oder gesperrte Adressen. --stand-neu: tools/ausfuell-stand.json übernehmen, erst nachdem jede Abweichung am Original angesehen ist.
 'use strict';
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), src = (n) => require(path.join(ROOT, 'src', n)), V = require('./vordruck-waechter.js'), H = require('./ausfuell-haushalte.js');
@@ -78,6 +78,8 @@ const UNTERSCHRIFT = /unterschrift|signatur|ort,? ?datum|datum,? ?ort/i;
 
 // ---------------------------------------------------------------- Ein ausgefülltes Blatt prüfen
 // leer, voll: felder(); blatt: Wörter; f: Haushalt; erg: Rückgabe von fuellen(); hand: [[Kürzel, Text]] → { fehler: [], gefuellt: Set('Name=Kreuz'), sicher, unklar }
+// Felder ohne eigene Beschriftung, deren Name täuscht: am Bild angesehen (RP: Tabelle, unter „Name“ steht „Vorname“; 25.12.2026)
+const ANGESEHEN = { 'RP-2025-05': ['Name-2', 'Name-4', 'Name-6'] };
 function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
   const fehler = [], gefuellt = new Map(), weg = new Set([].concat(erg.zuLang || [], erg.ohneFeld || [])), kennung = (x) => x.name + (x.art === 'K' ? '=' + x.aus : ''), kuerzel = hand.map((h) => h[0]), melde = (t) => fehler.push(t);
   const war = new Map(leer.felder.map((x) => [kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round), x.wert])), an = voll.felder.filter((x) => x.wert && x.wert !== war.get(kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round)));
@@ -98,7 +100,7 @@ function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
       l.forEach((x) => gefuellt.set(x, k));
       const jn = !y.werte && /(?:_|^)(ja|j|nein|n)$/.exec(k); if (jn) l.forEach((x) => { const t = neben(leer, x); if ((jn[1][0] === 'j' ? /^nein\b/i : /^ja\b/i).test(t)) melde('Kreuz „' + k + '“ steht neben „' + kurz(t, 40) + '“'); });
       if (y.werte) for (const x of l) {
-        const arten = wissen.get(eng(x.wert)); if (arten && z.length === 1) { const s = sinn(arten, [x.tip, x.name.replace(/_/g, ' '), neben(leer, x)]); if (s === 'nein') melde('„' + kurz(x.wert, 30) + '“ (' + arten[0] + ') steht in einem Feld, das etwas anderes fragt: ' + kurz([x.tip, x.name, neben(leer, x)].filter(Boolean).join(' / '), 140)); if (s === 'unklar') unklar++; }
+        const arten = wissen.get(eng(x.wert)); if (arten && z.length === 1 && !(ANGESEHEN[fa.id] || []).includes(x.name)) { const s = sinn(arten, [x.tip, x.name.replace(/_/g, ' '), neben(leer, x)]); if (s === 'nein') melde('„' + kurz(x.wert, 30) + '“ (' + arten[0] + ') steht in einem Feld, das etwas anderes fragt: ' + kurz([x.tip, x.name, neben(leer, x)].filter(Boolean).join(' / '), 140)); if (s === 'unklar') unklar++; }
         sichtbar(x, wLeer, wVoll, voll.seiten, melde, k);
       }
     }
@@ -131,14 +133,18 @@ function koennen(fa) {
   if (fa.vordruck) [].concat(fa.sicher || [], fa.akte || [], fa.kreuze || [], fa.knoepfe || [], (src('pdf-ausfuellen.js').PRIVAT || {})[fa.vordruck] || []).forEach(dazu);
   Object.keys(fa.felder || {}).forEach((k) => dazu(k === 'iban' && Array.isArray(fa.felder[k]) ? { felder: fa.felder[k] } : fa.felder[k])); Object.values(fa.kopf || {}).forEach(dazu); return s;
 }
-// Regeln tools/ausfuell-felder.json: { Fassung oder Art: [[Muster, Kürzel aus „selbst eintragen“ oder „=Grund“], …] }. Muster gegen „Name=Kreuz | Feldhilfe | Beschriftung“. Grund: GRUND
-const GRUND = { '=amt': 'füllt das Amt aus', '=technik': 'technisches Feld, für Menschen nicht zu sehen', '=vorgedruckt': 'schon vorgedruckt', '=folge': 'nur nötig nach einer Antwort, bei der SoLo die Einzelheiten schon in „selbst eintragen“ nennt', '=summe': 'Summe, die das Amt ausrechnet', '=weiterePerson': 'Platz für weitere Personen oder Zeilen: leer, solange es sie nicht gibt; sonst nennt SoLo sie' };
+// Regeln tools/ausfuell-felder.json: { Fassung oder Art: [[Muster, Kürzel aus „selbst eintragen“ oder „=Grund“ oder „~“], …] }. Muster gegen „Name=Kreuz | Feldhilfe | Beschriftung“. Grund: GRUND
+const GRUND = { '=amt': 'füllt das Amt aus', '=technik': 'technisches Feld, für Menschen nicht zu sehen', '=vorgedruckt': 'schon vorgedruckt', '=folge': 'nur nötig nach einer Antwort, bei der SoLo die Einzelheiten schon in „selbst eintragen“ nennt', '=summe': 'Summe, die das Amt ausrechnet', '=weiterantrag': 'nur bei einem Weiterleistungs- oder Erhöhungsantrag oder mit schon vorhandener Nummer', '=behoerde': 'Briefkopf mit der Anschrift der Stelle, keine Angabe zur Person', '=freiwillig': 'freiwillige Angabe', '=anderesKonto': 'nur, wenn das Geld an jemand anderen gehen soll', '=auslandskonto': 'nur für ein Konto im Ausland', '=zweck': 'Zweck der Erklärung: SoLo füllt sie nur zum Wohnberechtigungsschein aus', '=nachweis': 'Ankreuzen, was beigelegt wird: erst beim Einpacken bekannt', '=rvnr': 'nur ohne Rentenversicherungsnummer: Die Nummer steht in „selbst eintragen“, wenn sie fehlt', '=weiterePerson': 'Platz für weitere Personen oder Zeilen: leer, solange es sie nicht gibt; sonst nennt SoLo sie' };
 function einteilen(fa, art, leer, gefuellt, hand, regeln) {
-  const kann = koennen(fa), l = (regeln[fa.id] || []).concat(regeln[art || fa.vordruck] || [], regeln['*'] || []).map((r) => [new RegExp(r[0], 'i'), r[1]]), aus = { gesamt: 0, gefuellt: 0, selbst: 0, grund: 0, nie: [], ungeklaert: [], regeln: new Set() };
+  const kann = koennen(fa), l = (regeln[fa.id] || []).concat(regeln[art || fa.vordruck] || [], regeln['*'] || []).map((r) => [new RegExp(r[0], 'i'), r[1]]), aus = { gesamt: 0, gefuellt: 0, selbst: 0, grund: 0, nie: [], ungeklaert: [] };
+  const dazu = (x, ziel) => { if (ziel[0] === '=') aus.grund++; else aus.selbst++; }, sicher = [], nah = [], mitte = (x) => (x.rect[1] + x.rect[3]) / 2;
   leer.felder.forEach((x) => {
     aus.gesamt++; const k = kennung(x); if (gefuellt.has(k)) { aus.gefuellt++; return; } if (kann.has(k) || kann.has(x.name)) { aus.nie.push(k); return; }
-    const t = k + ' | ' + x.tip + ' | ' + neben(leer, x), r = l.find((y) => y[0].test(t) && (y[1][0] === '=' ? GRUND[y[1]] : hand.has(y[1]))); if (!r) aus.ungeklaert.push(k); else { aus.regeln.add(r[0].source); if (r[1][0] === '=') aus.grund++; else aus.selbst++; }
+    const t = k + ' | ' + x.tip + ' | ' + neben(leer, x) + ' | S' + x.seite, r = l.find((y) => y[0].test(t) && (y[1] === '~' || (y[1][0] === '=' ? GRUND[y[1]] : hand.has(y[1])))); if (!r) { aus.ungeklaert.push(k); return; }
+    if (r[1] === '~') nah.push(x); else { dazu(x, r[1]); sicher.push([x, r[1]]); }
   });
+  // „~“: Felder wie „Familienname“ oder „Datum“ sagen allein nicht, wozu sie gehören. Sie zählen zum nächsten eindeutigen Feld derselben Seite, höchstens 90 Punkt entfernt
+  nah.forEach((x) => { const n = sicher.filter((y) => y[0].seite === x.seite && Math.abs(mitte(y[0]) - mitte(x)) <= 90).sort((a, b) => Math.abs(mitte(a[0]) - mitte(x)) - Math.abs(mitte(b[0]) - mitte(x)))[0]; if (n) dazu(x, n[1]); else aus.ungeklaert.push(kennung(x)); });
   aus.nie = [...new Set(aus.nie)]; return aus;
 }
 const zuordnung = (fa) => crypto.createHash('sha256').update(JSON.stringify([fa.felder, fa.kopf, fa.iban, fa.mehrfach, fa.wiederholt, fa.sicher, fa.akte, fa.kreuze, fa.knoepfe])).digest('hex').slice(0, 12);
@@ -181,9 +187,9 @@ async function main(a) {
   const teil = /^(\d+)\/(\d+)$/.exec(wert('--teil')), alle = zieleListe(L), ziel = alle.filter((x, i) => (!nur.length || nur.includes(x.id) || nur.includes(x.v.id)) && (!teil || i % +teil[2] === +teil[1] - 1)); if (nur.length && !ziel.length) throw new Error('unbekannte Kennung: ' + nur.join(', '));
   const w = await werkzeug(), erg = [], roh = new Map(), haushalte = new Map();
   for (const x of ziel) {
-    const datei = lager ? [x.fassung, x.v.id].filter(Boolean).map((n) => path.join(lager, n + '.pdf')).slice(0, x.fassung ? 1 : 2).find((f) => fs.existsSync(f)) : ''; let b = datei ? fs.readFileSync(datei) : null, e;
+    const datei = lager ? [path.join(lager, x.v.id + (x.fassung ? '@' + x.fassung : '') + '.pdf')].find((f) => fs.existsSync(f)) : ''; let b = datei ? fs.readFileSync(datei) : null, e;
     if (!b && !x.url) { erg.push({ id: x.id, nicht: 'keine Adresse, die Person holt die Datei selbst' }); continue; }
-    if (!b) { if (!roh.has(x.url)) roh.set(x.url, wert('--dateien') ? { fehler: 'keine örtliche Datei' } : await V.hole(x.url)); const r = roh.get(x.url), l = V.lage(r, 'pdf'); if (l) { erg.push({ id: x.id, soll: x.fassung, nicht: l.tot || l.nicht }); console.log(x.id + ': nicht geprüft (' + (l.tot || l.nicht) + ')'); continue; } b = r.bytes; if (wert('--lager')) fs.writeFileSync(path.join(lager, (x.fassung || x.v.id) + '.pdf'), b); }
+    if (!b) { if (!roh.has(x.url)) roh.set(x.url, wert('--dateien') ? { fehler: 'keine örtliche Datei' } : await V.hole(x.url)); const r = roh.get(x.url), l = V.lage(r, 'pdf'); if (l) { erg.push({ id: x.id, soll: x.fassung, nicht: l.tot || l.nicht }); console.log(x.id + ': nicht geprüft (' + (l.tot || l.nicht) + ')'); continue; } b = r.bytes; if (wert('--lager')) fs.writeFileSync(path.join(lager, x.v.id + (x.fassung ? '@' + x.fassung : '') + '.pdf'), b); }
     const h = /^UVG/.test(x.v.id) ? 'UVG' : x.v.id; if (!haushalte.has(h)) { haushalte.clear(); haushalte.set(h, H.faelle(x.v.id)); }
     try { e = await einer(w, x.v, x.fassung, b, haushalte.get(h), regeln); } catch (f) { e = { id: x.v.id, fassung: '', haushalte: 0, fehler: ['Prüfung abgebrochen: ' + f.message] }; } e.id = x.id;
     if (a.includes('--stand-neu')) { if (e.fassung && e.zuordnung) stand[e.fassung + ' ' + x.v.id] = standVon(e); } else vergleiche(e, stand[e.fassung + ' ' + x.v.id]);
