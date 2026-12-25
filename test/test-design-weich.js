@@ -8,7 +8,7 @@
 //   Beratungsmodus bleibt die Berater-Startseite (Stil-Regel html.ber-an blendet #dwStart aus). Alle Texte dw.* in 13 Sprachen + Einfache Sprache.
 // [design-weich-zahnrad] Zahnrad auf jeder Seite oben rechts neben „Hilfe“ (auch Antragsmappe, Ausfüllhilfe, Unterseiten): öffnet die Einstellungen,
 //   „← Zurück“ führt zur selben Stelle mit denselben Eingaben; PIN-Sperre und Ansicht für Ratsuchende werden nicht umgangen.
-// [design-weich-antrag] „Antrag ausfüllen“: ohne Check-Ergebnis Auswahl der Ausfüllhilfe, mit Ergebnis die Antragsmappe.
+// [design-weich-antrag] „Antrag ausfüllen“: direkt die Auswahl der Anträge (src/antragsweg-app.js wahlSeite); mit Check-Ergebnis passende zuerst und ein Link zur Antragsmappe.
 // [design-weich-wechsel] Fehlerart „Daten anderer sichtbar“ (Fund 14.12.2026, ansicht-rs-leck zeitweise rot): Die Frist-Kachel zeigt nach einem
 //   Vorgangswechsel sofort nichts mehr vom vorigen Vorgang (Gegenprobe: zurück zum Vorgang mit Frist zeigt sie wieder).
 // [design-weich-kontrast] Farbpaare erfüllen WCAG AA (Text mind. 4,5 : 1), auch Seitenleiste, Kennzahlen und Farbmarken der Berater-Ansicht.
@@ -120,10 +120,10 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     A.klick(A.$('goPflege')); await warte(30);
     check('[design-weich] „Pflege einschätzen“ öffnet Pflege', /^pflege/.test(ansicht(A) || ''), ansicht(A));
     nav(A, 'start'); await warte(30);
-    A.klick(A.$('dwAntrag')); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); await warte(50);
-    check('[design-weich-antrag] „Antrag ausfüllen“ ohne Check-Ergebnis: Auswahl der Ausfüllhilfe (5 Anträge), keine leere Mappe, kein stummer Sprung zum Check', !!A.$('afh') && !A.$('afh').hidden && A.d.querySelectorAll('[data-afh-wahl]').length === 5 && A.$('mappe').hidden === true && ansicht(A) === 'start', ansicht(A));
-    A.klick(A.$('afhClose')); await warte(50);
-    check('[design-weich-antrag] Zurück aus der Ausfüllhilfe: wieder die Startseite', A.$('afh').hidden && ansicht(A) === 'start' && !A.$('app').classList.contains('pm'));
+    A.klick(A.$('dwAntrag')); await bis(() => !!A.$('aw') && !A.$('aw').hidden, 8000); await warte(50);
+    check('[design-weich-antrag] „Antrag ausfüllen“ ohne Check-Ergebnis: Auswahl aller 13 Anträge, kein Link zu einer leeren Mappe, kein stummer Sprung zum Check', !!A.$('aw') && !A.$('aw').hidden && A.d.querySelectorAll('#aw [data-aw-wahl]').length === 13 && !A.d.querySelector('#aw .aw-zur-mappe') && !!A.d.querySelector('#aw .aw-zum-check') && A.$('mappe').hidden === true && ansicht(A) === 'start', ansicht(A));
+    A.klick(A.$('awClose')); await warte(50);
+    check('[design-weich-antrag] Zurück aus der Auswahl: wieder die Startseite', A.$('aw').hidden && ansicht(A) === 'start' && !A.$('app').classList.contains('pm'));
     nav(A, 'start'); await warte(30);
     A.klick(A.$('navSuche')); await warte(30);
     check('[design-weich] Suche in der Leiste öffnet das Such-Fenster', A.$('suFenster').hidden === false);
@@ -137,12 +137,14 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich] keine Skriptfehler (Bedienung)', !A.errors.length, A.errors);
     A.w.close();
   }
-  // ---------- „Antrag ausfüllen“ mit Check-Ergebnis: Antragsmappe öffnet ----------
+  // ---------- „Antrag ausfüllen“ mit Check-Ergebnis: Auswahl mit passenden Anträgen, von dort zur Antragsmappe ----------
   {
     const HH = { adults: 1, kids: 1, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '1600', ek1Netto: '1250', miete: '750', plz: '90402', vermoegen: '500', bezug: {} };
     const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.state': JSON.stringify({ s: HH, p: {}, e: true }), 'lotse.checkWeg': 'alles' }); await bereit(A); await warte(200);
-    A.klick(A.$('dwAntrag')); await bis(() => A.$('mappe').hidden === false, 4000);
-    check('[design-weich-antrag] „Antrag ausfüllen“ mit Check-Ergebnis: Antragsmappe öffnet (wie bisher)', A.$('mappe').hidden === false, ansicht(A));
+    A.klick(A.$('dwAntrag')); await bis(() => !!A.d.querySelector('#aw .aw-zur-mappe'), 8000);
+    check('[design-weich-antrag] mit Check-Ergebnis: passende Anträge zuerst, übrige zugeklappt', !!A.d.querySelector('#aw .aw > .aw-antraege [data-aw-wahl]') && !!A.d.querySelector('#aw details.aw-mehr:not([open]) [data-aw-wahl]') && A.d.querySelectorAll('#aw [data-aw-wahl]').length === 13);
+    A.klick(A.d.querySelector('#aw .aw-zur-mappe')); await bis(() => A.$('mappe').hidden === false, 4000);
+    check('[design-weich-antrag] Link „Zur Antragsmappe“: Mappe offen, Auswahl zu', A.$('mappe').hidden === false && A.$('aw').hidden, ansicht(A));
     check('[design-weich] keine Skriptfehler (Antragsmappe)', !A.errors.length, A.errors);
     A.w.close();
   }
@@ -173,9 +175,9 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     await rundreise('Mein Ordner', async () => { await zuStart(); nav(A, 'ordner'); });
     await rundreise('Mein Ordner → Fristen', async () => { await zuStart(); nav(A, 'ordner'); await warte(50); A.klick(A.$('or-fristliste')); });
     await rundreise('Mein Ordner → Meine Anträge', async () => { await zuStart(); nav(A, 'ordner'); await warte(50); A.klick(A.$('or-antraege')); });
-    await rundreise('Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !A.$('mappe').hidden, 3000); });
+    await rundreise('Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !!A.d.querySelector('#aw .aw-zur-mappe'), 8000); A.klick(A.d.querySelector('#aw .aw-zur-mappe')); await bis(() => !A.$('mappe').hidden, 3000); });
     await rundreise('Ausfüllhilfe Auswahl', async () => { await zuStart(); A.w.Ausfuellhilfe.oeffnen(null); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); });
-    await rundreise('Ausfüllhilfe Wohngeld über der Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !A.$('mappe').hidden, 3000); A.w.Ausfuellhilfe.oeffnen('wohngeld'); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); });
+    await rundreise('Ausfüllhilfe Wohngeld über der Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !!A.d.querySelector('#aw .aw-zur-mappe'), 8000); A.klick(A.d.querySelector('#aw .aw-zur-mappe')); await bis(() => !A.$('mappe').hidden, 3000); A.w.Ausfuellhilfe.oeffnen('wohngeld'); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); });
     // nach der Ausfüllhilfe über der Mappe: Zurück aus dem Blatt führt wieder in die Mappe
     A.klick(A.$('afhClose')); await warte(50);
     check('[design-weich-zahnrad] nach dem Rückweg: Ausfüllhilfe schließen führt wieder in die Antragsmappe', !A.$('mappe').hidden);

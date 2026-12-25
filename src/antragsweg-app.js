@@ -191,18 +191,45 @@ var AntragswegApp = (function () {
 
   var oeffnung = 0, startId = ''; // Knopf, über den geöffnet wurde (hlu und gsa führen zum selben Antrag)
   function oeffnen(id) {
-    if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
+    if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = id === 'wahl' || Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
     if (!neu || !ctx || !ctx.vorgang() || offen()) return;
-    antragId = neu; antrag = ANTRAEGE[neu];
+    ausWahl = neu === 'wahl'; antragId = ausWahl ? '' : neu; antrag = ausWahl ? null : ANTRAEGE[neu];
     lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
     var m = $('mappe'), app = $('app'); von = document.activeElement;
     geruest(); mappeWar = !!(m && !m.hidden); if (m) m.hidden = true;
     sek.hidden = false; if (app) app.classList.add('pm');
-    starten();
+    if (ausWahl) wahlSeite(); else starten();
     try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ }
   }
+  // ---------- Auswahl der Anträge (Startkachel „Antrag ausfüllen“): passende aus dem Check zuerst, die übrigen darunter ----------
+  var ausWahl = false;
+  function wahlSeite(zuletzt) {
+    var nummer = ++oeffnung, alt = zuletzt || ''; antrag = null; antragId = ''; offeneAkte = null; holSeite = false; lauf++; geruest();
+    sek.querySelector('.aw-ende').hidden = true; // hier gibt es noch nichts zu speichern
+    var h = el('h2', '', 'Welchen Antrag möchtest du ausfüllen?'), da1 = {}, passt = [], ziel = null; h.tabIndex = -1; box.appendChild(h);
+    var los = function (id) { if (nummer !== oeffnung || !gilt()) return; startId = id; antragId = id; antrag = ANTRAEGE[id]; lauf++; geruest(); starten(); try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } };
+    var liste = function (l, wohin) {
+      var u = el('ul', 'aw-antraege'); l.forEach(function (x) {
+        var li = el('li'), b = knopf('aw-antrag', '', function () { los(x.id); }); b.setAttribute('data-aw-wahl', x.id); b.appendChild(el('b', '', ctx.name(x.zeig || x.id))); if (x.level) b.appendChild(el('span', 'aw-klein', x.level === 'ja' ? 'Passt wahrscheinlich' : 'Möglich'));
+        li.appendChild(b); u.appendChild(li); if (x.id === alt) ziel = b;
+      }); wohin.appendChild(u);
+    };
+    // Zwei Leistungen mit demselben Antrag (hlu/gsa, bab/bafoeg): eine Zeile, mit dem Namen der passenden Leistung
+    (ctx.passend() || []).forEach(function (x) { var id = Object.prototype.hasOwnProperty.call(AUCH, x.id) ? AUCH[x.id] : x.id; if (!Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || da1[id]) return; da1[id] = true; passt.push({ id: id, zeig: x.id, level: x.level }); });
+    passt = passt.filter(function (x) { return x.level === 'ja'; }).concat(passt.filter(function (x) { return x.level !== 'ja'; }));
+    var rest = Object.keys(ANTRAEGE).filter(function (id) { return !da1[id]; }).map(function (id) { return { id: id }; });
+    if (passt.length) {
+      box.appendChild(el('p', 'aw-klein', 'Das passt zu deinen Angaben im Check:')); liste(passt, box);
+      if (rest.length) { var d = el('details', 'aw-mehr'); d.appendChild(el('summary', '', 'Andere Anträge (' + rest.length + ')')); liste(rest, d); box.appendChild(d); if (ziel && d.contains(ziel)) d.open = true; }
+    } else {
+      if (ctx.zumCheck) { var p = el('p', 'aw-klein', 'Weißt du noch nicht, was dir zusteht? '); p.appendChild(knopf('aw-link aw-zum-check', 'Erst den Check machen', ctx.zumCheck)); box.appendChild(p); }
+      liste(rest, box);
+    }
+    var m = ctx.mappe && ctx.mappe(); if (m) box.appendChild(knopf('aw-link aw-zur-mappe', 'Zur Antragsmappe mit Unterlagen und Briefen', m));
+    (ziel || h).focus({ preventScroll: !ziel });
+  }
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { lauf++; holSeite = false; neben = null; liestGerade = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (platzAn) { platzAn = false; Antragsfragen.zuruecksetzen(); } if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  function zu() { lauf++; holSeite = false; neben = null; liestGerade = false; ausWahl = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (platzAn) { platzAn = false; Antragsfragen.zuruecksetzen(); } if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   function schliessen() {
     if (!offen()) return;
     zu(); var m = $('mappe'), app = $('app');
@@ -213,9 +240,12 @@ var AntragswegApp = (function () {
   // Zurück-Knopf, Android-Taste, Wischen: erst eine Seite zurück, auf der ersten Seite und auf dem Paket schließen
   function zurueck() {
     if (!offen()) return;
+    if (!antrag) { schliessen(); return; }
     if (neben) { neben(); return; }
     if (holSeite) { holSeite = false; liestGerade = false; lauf++; if (antrag.fragen && antrag.modul().nochmal()) return; geruest(); starten(); return; }
-    if (!antrag.modul().zurueck()) schliessen();
+    if (antrag.modul().zurueck()) return;
+    if (!ausWahl) { schliessen(); return; }
+    var war = antragId; antrag.modul().zuruecksetzen(); wahlSeite(war); // zurück zur Auswahl der Anträge
   }
   // Vorgangswechsel, Löschen, Sperre, Ansichtswechsel: Blatt zu, Angaben und Vordrucke vergessen (gespeichert ist schon alles)
   // vordruckeBehalten: nur die Ansicht wechselt, der Vorgang bleibt
@@ -329,7 +359,7 @@ var AntragswegApp = (function () {
   function init(c) { ctx = c; }
   function text() { return ctx ? ctx.t('ant.ausfuellen') : ''; }
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
-  function sprache() { if (!offen() || holSeite || neben) return; if (!gilt()) { zuruecksetzen(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
+  function sprache() { if (!offen() || holSeite || neben) return; if (!gilt()) { zuruecksetzen(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
   function platzZu() { if (!platzAn || offen()) return; platzAn = false; oeffnung++; vgId = null; offeneAkte = null; box = null; Antragsfragen.zuruecksetzen(); } // Arbeitsplatz verlassen: Angefangenes bleibt als Entwurf
   return { platz: platz, platzZu: platzZu, tabelleKann: tabelleKann, init: init, text: text, nichtMit: function () { return lies(AKTE, akteOk) ? ctx.t('ant.nichtMit') : ''; }, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, sprache: sprache };
 })();

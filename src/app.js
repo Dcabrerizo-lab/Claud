@@ -6447,6 +6447,11 @@
         return Promise.all([awSkript(AW_CDN.fontkit), geprueftLaden(AW_CDN.schrift)]).then(function (x) { return { fontkit: x[0], schrift: new Uint8Array(x[1]) }; });
       },
       ausgeben: awAusgeben, pdfjs: ladePdfjs, drucken: awDrucken,
+      // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
+      name: function (id) { return Rules.NAMES[id] || id; },
+      passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
+      zumCheck: function () { oeffneVon('leistungen', false); },
+      mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { oeffneVon('leistungen', false); mappeOeffnenMit(); } : null; },
       // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
       abruf: NATIVE && plug('Vordruck') ? {
         hole: function (id) { return plug('Vordruck').hole({ id: id }).then(function (r) { var bin = atob(r.data), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i); return { bytes: z, von: r.von }; }); },
