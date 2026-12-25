@@ -154,13 +154,13 @@ async function einer(w, v, fassung, bytes, faelle, regeln) {
   const W = src('wohngeld-antrag.js'), leer = await felder(w.lesen, bytes, true), wl = woerter(bytes, leer.seiten), alt = v.fassungen.find((x) => x.bogen), erkannt = alt ? alt.f : (await W.lesen(w.lesen, bytes, v.fassungen.map((x) => x.f))).fassung;
   const e = { id: v.id, fassung: erkannt ? erkannt.id : '', fehler: [], haushalte: 0, unklar: 0 }; if (!erkannt) { e.fehler.push('SoLo erkennt diese Datei nicht und füllt sie nicht aus'); return e; }
   e.leer = leer; if (fassung && fassung !== erkannt.id) e.fehler.push('unter dieser Adresse liegt ' + erkannt.id + ' statt ' + fassung);
-  const gefuellt = new Set(), art = erkannt.art || (erkannt.vordruck ? '' : 'BUND'), melde = (n, t) => { if (e.fehler.length < 30 && !e.fehler.some((x) => x.endsWith(t))) e.fehler.push('Haushalt ' + n + ': ' + t); };
+  const gefuellt = new Set(), hand = new Map(faelle.hand || []), art = erkannt.art || (erkannt.vordruck ? '' : 'BUND'), melde = (n, t) => { if (e.fehler.length < 30 && !e.fehler.some((x) => x.endsWith(t))) e.fehler.push('Haushalt ' + n + ': ' + t); };
   for (const f of faelle) {
     let erg; try { erg = await f.fuellen(w, bytes); if (!erg.bytes) throw new Error('nichts ausgefüllt'); } catch (x) { melde(f.name, 'Füllen klappt nicht: ' + (x.code || '') + ' ' + x.message + (x.feld ? ' ' + x.feld : '')); continue; }
-    const voll = await felder(w.lesen, erg.bytes), r = pruefe(erkannt, art, leer, voll, wl, woerter(erg.bytes, leer.seiten), f, erg, f.hand(erg)); e.haushalte++; e.unklar += r.unklar; r.fehler.forEach((t) => melde(f.name, t)); r.gefuellt.forEach((k) => gefuellt.add(k));
+    const voll = await felder(w.lesen, erg.bytes), liste = f.hand(erg), r = pruefe(erkannt, art, leer, voll, wl, woerter(erg.bytes, leer.seiten), f, erg, liste); liste.forEach((h) => { if (h[1]) hand.set(h[0], h[1]); }); e.haushalte++; e.unklar += r.unklar; r.fehler.forEach((t) => melde(f.name, t)); r.gefuellt.forEach((k) => gefuellt.add(k));
   }
   if (e.haushalte < 2 && faelle.length >= 2) e.fehler.push('weniger als zwei Haushalte geprüft'); if (faelle.length < 2) e.fehler.push('kein zweiter Haushalt für diesen Vordruck');
-  Object.assign(e, einteilen(erkannt, art, leer, gefuellt, faelle.hand || new Map(), regeln)); e.zuordnung = zuordnung(erkannt); return e;
+  Object.assign(e, einteilen(erkannt, art, leer, gefuellt, hand, regeln)); e.zuordnung = zuordnung(erkannt); return e;
 }
 // Gegen den Stand: neue ungeklärte Felder, Felder, die kein Haushalt mehr füllt, geänderte Zuordnung → rot
 function vergleiche(e, s) {

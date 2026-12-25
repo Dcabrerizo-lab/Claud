@@ -255,6 +255,7 @@
   ["MieteDirekt|^txtfVermieter","direktzahlung"]
 ],
 "KG1": [
+  ["BIC","=auslandskonto"],
   ["KG-Nr\\[","kindergeldnummer"],
   ["Titel-","titel"],
   ["Geburtsname-","geburtsname"],
@@ -320,6 +321,9 @@
   ["S6$","zu:vermoegenRP"]
 ],
 "SB-BB": [
+  ["^(Titel Dr|Zusatz) \\|","titel"],
+  ["^(a am|egegrad|ab) \\|","feld:pf_ab"],
+  ["^Sonstige-ents","andereStellen"],
   ["^Aktenzeichen","aktenzeichen"],
   ["^(Titel Dr|Zusatz)$","titel"],
   ["^(Titel Dr_2|Zusatz-2)","titelVertretung"],
@@ -369,6 +373,11 @@
   ["^Datum|^Unterschrift","unterschrift"]
 ],
 "SB-HE": [
+  ["^\\S.* Gutachten","andereStellen"],
+  ["^(HAVS|Straße|PLZ|Ort) \\|","amtWaehlen"],
+  ["^GdB","bisherigerGdb"],
+  ["Hausnummer Antragsteller \\| .*Telefon","feld:tel"],
+  ["Hausnummer Antragsteller","feld:strnr"],
   ["^(Straße|PLZ|Ort)$","amtWaehlen"],
   ["^GdB$","bisherigerGdb"],
   ["^Straße Hausnummer Antrag","feld:strnr"],
@@ -388,6 +397,16 @@
   ["^Ort, Datum|^Unterschrift","unterschrift"]
 ],
 "SB-NI": [
+  ["^neu oder verschl","=weiterePerson"],
+  ["^Geschlecht","feld:g_w"],
+  ["^Erwerbst","feld:erwn"],
+  ["Landesblindengeld","blindengeld"],
+  ["^Unterlagen beim Haus","unterlagenHausarzt"],
+  ["^Ursache","feld:s1_ursache"],
+  ["^Einverständnis","weitereStoerungen"],
+  ["tagebuch|kalender|^Anpass","tagebuecher"],
+  ["^(Steuer|Rente|Krankenkasse)=","rueckwirkend"],
+  ["Schädigungsfolgen","andereStellen"],
   ["^Anschrift der Beh","anschriftFruehereBehoerde"],
   ["^Steuer-Id","steuerId"],
   ["^Ab Antrag|ückwirkend|^(Steuer|Rente|Krankenkasse|Sonstiges|Grund Sonstiges)$","rueckwirkend"],
