@@ -7539,6 +7539,66 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-gegen",
+   "bereich": "Bedienung",
+   "pruefung": "Widerspruch wird nie ohne Grundlage einem Bescheid zugeordnet: bei mehreren Anträgen fragt SoLo „Gegen welchen Bescheid ist der Widerspruch?“; ein abgelehnter Antrag bleibt dafür wählbar; eine berichtigte frühere Antwort zieht den neuen Bescheid nicht an sich",
+   "herkunft": "Opus-Prüfung 25.12.2026 (64c1e7e0, G1–G3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-widerspruch",
+    "test/test-aenderung-app-browser.js#aend-gegen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-zurueck",
+   "bereich": "Bedienung",
+   "pruefung": "„Abgeschickt“ zurück auf „Vorbereitet“: der Antrag läuft nicht mehr, die Erinnerung ans Ende der Bewilligung ist wieder da",
+   "herkunft": "Opus-Prüfung 25.12.2026 (64c1e7e0, G1–G3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-zurueck",
+    "test/test-aenderung-app-browser.js#aend-vor"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-datum",
+   "bereich": "Bedienung",
+   "pruefung": "Datumsfelder: ein altes „Abgeschickt am“ oder „Bescheid vom“ wird nie für einen neuen Antrag oder Bescheid vorbelegt (daran hängen Fristen); beim Berichtigen bleibt es stehen",
+   "herkunft": "Opus-Prüfung 25.12.2026 (64c1e7e0, G1–G3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-datum",
+    "test/test-aenderung-app-browser.js#aend-datum"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }

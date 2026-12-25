@@ -22,7 +22,7 @@ var AntragsStand = (function () {
   // Fremde oder alte Daten: nur bekannte Felder. pruefStand(stand) → geprüfte Momentaufnahme oder null (Aenderung.sauber)
   function sauber(l, pruefStand) {
     var dieser = false; return (Array.isArray(l) ? l : []).filter(function (a) { return a && typeof a === 'object' && ERG.indexOf(a.ergebnis) >= 0; }).slice(-MAX).map(function (a) {
-      var st = a.stand && pruefStand ? pruefStand(a.stand) : null, d = a.dieser === true && !dieser && !offen(a); if (d) dieser = true; if (st) { st.stand = 'abgeschickt'; ['betrag', 'von', 'bis'].forEach(function (k) { delete st[k]; }); }
+      var st = a.stand && pruefStand ? pruefStand(a.stand) : null, d = a.dieser === true && !dieser && !offen(a); if (d) dieser = true; if (st) { st.stand = 'abgeschickt'; delete st.bis; }
       return { ab: tagOk(a.ab) ? a.ab : null, stand: st, basis: st && ['offen', 'ja', 'nein'].indexOf(a.basis) >= 0 ? a.basis : null, ergebnis: a.ergebnis, bis: bew(a) && tagOk(a.bis) ? a.bis : null, widerspruch: a.widerspruch === true, dieser: d };
     });
   }

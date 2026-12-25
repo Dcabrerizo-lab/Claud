@@ -1,12 +1,12 @@
 // „Hat sich etwas geändert?“ (Ideen von David, 25.12.2026): vergleicht den Stand, zu dem ein Antrag gemerkt wurde, mit den Angaben von heute und sagt je Leistung, ob sich etwas ändern
 // könnte und was dann zu tun ist. NUR der Rechenteil: rein, ohne Oberfläche, läuft in Node. Noch nicht im Paket (scripts/build.js); die Ansicht folgt nach Davids Blick.
 // Keine eigenen Rechenregeln: vorher und nachher sind zwei ganz normale Checks (Rules.evaluate), Beträge liest Mehrarbeit.betrag aus den Karten, die zwei Wege (Wohngeld/Kinderzuschlag
-// oder Grundsicherungsgeld) kommen aus out.wege. Verglichen wird Schätzung mit Schätzung, nie Schätzung mit dem Betrag aus dem Bescheid (der wird nur gemerkt).
+// oder Grundsicherungsgeld) kommen aus out.wege. Verglichen wird Schätzung mit Schätzung, nie Schätzung mit dem Betrag aus dem Bescheid (der wird nicht gemerkt).
 //
 // Ablage: keine zweite. Die Momentaufnahme liegt je Antrag in der Liste „antr“ (src/antragsstand.js) am Eintrag von „Meine Anträge“ (lotse.antraege, src/antraege.js), wird dort beim Laden mit sauber() geprüft und geht bei einer
 // Weitergabe nie mit (src/weitergabe.js ohneMerk). Datensparsam: nur die Felder, von denen genau diese Leistung abhängt (FELDER), keine Namen, keine Geburtsdaten der Kinder.
 //   Welcher von mehreren Anträgen verglichen wird, entscheidet src/antragsstand.js (letzter bewilligter, sonst laufender); hier kommt je Leistung genau ein Stand an.
-//   merk = { v: 1, tag, stand, ort (Prüfzahl der Anschrift, kein Klartext), f: { Check-Angaben }, erg: { z, lo, hi }, m: [Leistungen, die damals in Frage kamen], betrag, von, bis (aus dem Bescheid) }
+//   merk = { v: 1, tag, stand, ort (Prüfzahl der Anschrift, kein Klartext), f: { Check-Angaben }, erg: { z, lo, hi }, m: [Leistungen, die damals in Frage kamen], bis (Ende der Bewilligung) }
 //
 // Vorsicht: Alles heißt „möglich“/„könnte“, nie „lohnt sich sicher“. Unterschiede unter MIN_EUR in der Mitte der Schätzung zählen nicht (die Karten runden auf 10 €: zwei Rundungen
 // machen höchstens knapp 10 € aus), ebenso wenn sich die Spanne nur verbreitert. Viele kleine Änderungen zählen zusammen, weil immer mit dem Stand des Antrags verglichen wird.
@@ -86,9 +86,7 @@ var Aenderung = (function () {
     if (!istObj(m) || m.v !== 1 || !gueltig(m.tag) || STAND.indexOf(m.stand) < 0 || !istObj(m.f)) return null;
     var x = { v: 1, tag: m.tag, stand: m.stand, f: auszug(m.f, id), erg: ergSauber(m.erg), m: (Array.isArray(m.m) ? m.m : []).filter(function (s) { return typeof s === 'string' && /^[~?]?[a-zA-Z0-9]{1,24}$/.test(s); }).slice(0, 60) };
     if (typeof m.ort === 'string' && /^[0-9a-f]{8}$/.test(m.ort)) x.ort = m.ort;
-    if (betragOk(m.betrag)) x.betrag = m.betrag;
-    if (gueltig(m.von)) x.von = m.von;
-    if (gueltig(m.bis) && (!x.von || m.bis >= x.von)) x.bis = m.bis;
+    if (gueltig(m.bis)) x.bis = m.bis;
     return x;
   }
 
@@ -130,8 +128,6 @@ var Aenderung = (function () {
     var l = lage(a, tag);
     return sauber({ v: 1, tag: tag, stand: stand, f: auszug(a, leistung), erg: l.je[leistung] || null, m: moegliche(l), ort: ortZahl(vorgang.anschrift) }, leistung);
   }
-  // Später aus dem Bescheid: d = { stand: 'bewilligt' | 'abgelehnt', betrag, von, bis }. Die Angaben bleiben die vom Antrag.
-  function bescheid(merk, leistung, d) { return sauber(Object.assign({}, merk, d), leistung); }
   // Stand für den Vergleich: der weitere von Eintrag (e.s, setzt der Nutzer) und Momentaufnahme. Bescheid ohne „bewilligt/abgelehnt“ → wie bewilligt, unsicher (E5)
   function standAus(e, m) {
     var s = e.s, ms = m.stand, entschieden = ms === 'bewilligt' || ms === 'abgelehnt';
@@ -378,7 +374,7 @@ var Aenderung = (function () {
     'aend.t.fragen': 'Frag bei der Stelle nach, ob du die Änderung melden musst.'
   };
 
-  return { merken: merken, bescheid: bescheid, standAus: standAus, sauber: sauber, vergleiche: vergleiche, folge: folge, richtung: richtung, lage: lage, auszug: auszug, altern: altern, wohngeldSchwelle: wohngeldSchwelle, STAND: STAND, FELDER: FELDER, ALLE: ALLE, RECHT: RECHT, TEXTE: TEXTE, MIN_EUR: MIN_EUR };
+  return { merken: merken, standAus: standAus, sauber: sauber, vergleiche: vergleiche, folge: folge, richtung: richtung, lage: lage, auszug: auszug, altern: altern, wohngeldSchwelle: wohngeldSchwelle, STAND: STAND, FELDER: FELDER, ALLE: ALLE, RECHT: RECHT, TEXTE: TEXTE, MIN_EUR: MIN_EUR };
 })();
 if (typeof globalThis !== 'undefined') globalThis.Aenderung = Aenderung;
 if (typeof module !== 'undefined') module.exports = Aenderung;

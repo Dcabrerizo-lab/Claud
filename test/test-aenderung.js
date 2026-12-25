@@ -128,8 +128,8 @@ const alles = ['wohngeld', 'kiz', 'kindergeld'];
   ck('[aend-gleich] Haken „bekomme ich schon“ ist keine Änderung', v(alles, mit({ bezug: { wohngeld: true, kiz: true, kindergeld: true } })).nichts, kurz(v(alles, mit({ bezug: { wohngeld: true, kiz: true, kindergeld: true } }))));
 }
 { // ohne neue Eingabe: Zeit
-  const g = gem('kiz'); g.a.kiz.merk = A.bescheid(g.a.kiz.merk, 'kiz', { betrag: 160, von: '2026-08-01', bis: '2027-01-31' });
-  ck('[aend-faelle] Betrag und Zeitraum aus dem Bescheid gemerkt, Angaben bleiben', g.a.kiz.merk.betrag === 160 && g.a.kiz.merk.bis === '2027-01-31' && g.a.kiz.merk.f.miete === 480);
+  const g = gem('kiz'); g.a.kiz.merk = A.sauber(Object.assign({}, g.a.kiz.merk, { betrag: 160, bis: '2027-01-31' }), 'kiz');
+  ck('[aend-faelle] Ende der Bewilligung gemerkt, kein Betrag, Angaben bleiben', !('betrag' in g.a.kiz.merk) && g.a.kiz.merk.bis === '2027-01-31' && g.a.kiz.merk.f.miete === 480);
   ck('[aend-faelle] Bewilligung endet: 60 Tage vorher ein Hinweis, früher nicht', A.vergleiche(g, B, '2026-11-20').nichts && zeit(A.vergleiche(g, B, '2026-12-10').eintraege[0]).includes('endet') && zeit(A.vergleiche(g, B, '2027-02-01').eintraege[0]).includes('abgelaufen'));
   const U = mit({ kids: 2, unterhalt: '', unterhaltFehlt: true }), j = v('uvg', U, { alt: U, von: '2026-12-01', tag: '2027-01-05' });
   ck('[aend-faelle] Jahreswechsel: neue Werte beim Unterhaltsvorschuss, ohne neue Eingabe', j.je.uvg.art === 'mehr' && zeit(j.je.uvg).join() === 'neueWerte' && !j.je.uvg.aenderungen.length, kurz(j));
@@ -272,7 +272,7 @@ const mv = (e) => e.folge.filter((x) => /^(melden|fragen)$/.test(x.tun)).map((x)
   const alt = { v: 1, a: { wohngeld: { s: 'ab', ab: '2026-08-10', bescheid: null, wid: null }, kiz: { s: 'vor' } } }, r = A.vergleiche(alt, mit({ miete: 620 }), T1);
   ck('[aend-ablage] alte Einträge ohne Momentaufnahme: genannt, nie „nichts geändert“', !r.nichts && !r.eintraege.length && r.ohneMerk.join() === 'wohngeld,kiz', r);
   ck('[aend-ablage] „Meine Anträge“ lädt alte Einträge unverändert', JSON.stringify(Ant.normiere(JSON.stringify(alt)).a.wohngeld) === JSON.stringify(alt.a.wohngeld));
-  const antrag = (stand) => ({ ab: '2026-08-10', stand, basis: null, ergebnis: 'offen', bis: null, betrag: null, widerspruch: false, dieser: false }), d = { v: 1, a: { wohngeld: Object.assign({}, alt.a.wohngeld, { antr: [antrag(A.merken(B, 'wohngeld', T0, 'abgeschickt'))] }) } }, zu = Ant.normiere(JSON.stringify(d));
+  const antrag = (stand) => ({ ab: '2026-08-10', stand, basis: null, ergebnis: 'offen', bis: null, widerspruch: false, dieser: false }), d = { v: 1, a: { wohngeld: Object.assign({}, alt.a.wohngeld, { antr: [antrag(A.merken(B, 'wohngeld', T0, 'abgeschickt'))] }) } }, zu = Ant.normiere(JSON.stringify(d));
   ck('[aend-ablage] Anträge mit Momentaufnahme überstehen Speichern und Laden', JSON.stringify(zu.a.wohngeld.antr) === JSON.stringify(d.a.wohngeld.antr), zu.a.wohngeld);
   const boese = Ant.normiere({ v: 1, a: { wohngeld: { s: 'ab', antr: [Object.assign(antrag({ v: 1, tag: T0, stand: 'bewilligt', f: { miete: '<img>', boese: 1, kids: 1, einkommen: [{ art: 'lohn', b: 100, name: 'Maria' }] }, erg: { z: '<b>', lo: -5 }, m: ['<b>', '~kiz'], betrag: 1e9 }), { bis: '<b>', betrag: 1e9, fremd: 1, ab: 'x' }), { ergebnis: '<b>' }, null] }, kiz: { s: 'ab', antr: 'x' } } }).a;
   ck('[aend-ablage] fremde Daten: nur bekannte Felder und Werte', JSON.stringify(boese.wohngeld.antr) === JSON.stringify([Object.assign(antrag({ v: 1, tag: T0, stand: 'abgeschickt', f: { kids: 1, einkommen: [{ art: 'lohn', b: 100 }] }, erg: null, m: ['~kiz'] }), { ab: null })]) && !('antr' in boese.kiz), boese);
