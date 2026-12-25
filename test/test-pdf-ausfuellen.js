@@ -221,7 +221,7 @@ const PERSON = { name: 'Maria Muster', geb: '01.02.1980', strasse: 'Hauptstr. 1a
   ck('Bau: nur in SoLo Start (Web und App), erst bei Bedarf geladen; nicht in Voll und Pflege', /var PdfAusfuellen = /.test(start.antragswegCode) && /var Akte = /.test(start.antragswegCode) && start.html.includes('id="solo-daten-antragsweg"') && app.html.includes('module/antragsweg.js') && !!app.codeDateien['antragsweg.js'] && [voll, pfl].every((r) => !r.antragswegCode && !/AntragswegApp = \(function/.test(r.html)) && [voll, start, pfl, app].every((r) => !/var (PdfAusfuellen|Akte) = /.test(r.html)));
   {
     const kann = JSON.parse((fs.readFileSync(path.join(ROOT, 'src', 'antragsweg-lader.js'), 'utf8').match(/var KANN = (\[[^\]]*\])/) || ['', '[]'])[1].replace(/'/g, '"'));
-    const da = Object.keys(new Function(start.antragswegCode + '; return AntragswegApp.ANTRAEGE;')());
+    const da = Object.keys(new Function(start.antragswegCode + '; return AntragswegApp;')().alle().reduce((o, x) => Object.assign(o, { [x]: 1 }), {})); // ohne Weiterbewilligung und Anlagen: keine eigene Leistung im Check
     ck('Antragsweg: Liste im Lader = Einträge im Modul', kann.length > 0 && JSON.stringify(kann.sort()) === JSON.stringify(da.sort()), [kann, da]);
   }
   {

@@ -430,6 +430,7 @@
   .karte-antrag { margin: 10px 0 0; }
   .karte-antrag .btn { width: 100%; }
   .karte-stelle { margin: 8px 0 0; color: var(--muted); }
+  .karte-rf .linkbtn { display: block; min-height: 48px; text-align: start; }
   details.karte-details { margin-top: 6px; }
   details.karte-details > :not(summary) { margin-bottom: 8px; }
   .karte-hinweis { background: var(--hint-bg); color: var(--hint); border-radius: 14px; padding: 8px 12px; margin: 8px 0 0; }
@@ -1121,6 +1122,7 @@
   .aw [hidden] { display: none !important; }
   .aw-kopf { display: flex; align-items: center; gap: 12px; min-height: 28px; }
   .aw-link, .aw-zurueck { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; min-height: 48px; padding: 0 4px; cursor: pointer; text-align: start; }
+  .aw-ablage.drueber { outline: 3px dashed var(--accent); outline-offset: -6px; background: var(--accent-soft); }
   /* Auswahl der Anträge (Startkachel „Antrag ausfüllen“) */
   .aw ul.aw-antraege { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17em), 1fr)); }
   .aw .aw-antraege > li { display: flex; min-width: 0; margin: 0; }
@@ -1171,6 +1173,8 @@
   .aw-holen li:first-child { border-top: 0; }
   .aw-holen-t { display: grid; }
   .aw-holen .da .aw-klein { color: var(--accent); font-weight: 600; }
+  .aw-ende[hidden], .aw-vorab[hidden], .aw-lauf[hidden] { display: none; }
+  .aw-lauf { background: var(--hint-bg); color: var(--hint); border-inline-start: 4px solid var(--hint-rand); border-radius: var(--r-feld); padding: 10px 14px; margin: 0 0 12px; }
   .aw-ende { display: grid; gap: 4px; justify-items: start; } .aw-ende .linkbtn { min-height: 48px; }
   .aw-stand { color: var(--muted); } .aw-stand.aw-nicht { color: var(--bad); font-weight: 600; }
   .aw-check { background: var(--hint-bg); border-color: var(--hint-rand); color: var(--ink); } .aw-check.fehlt { border: 2px solid var(--bad); }

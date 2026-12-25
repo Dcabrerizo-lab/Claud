@@ -65,7 +65,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
       const fehlt = soll.filter((s) => !t.includes(s));
       ok(`[recht-datenschutz] ${ort || '.'}/${d}: neue Sätze (Beratungsstelle, Weitergabe, Vertretung)`, !fehlt.length, fehlt);
       ok(`[recht-datenschutz] ${ort || '.'}/${d}: alte Sätze weg, Stand ${sie ? 21 : 25}. Dezember 2026`, !/sagt sie (dir|Ihnen)\.|nicht verlassen, erhalten wir sie nie/.test(t) && t.includes(`Stand: ${sie ? 21 : 25}. Dezember 2026`));
-      if (!sie) ok(`[recht-datenschutz] ${ort || '.'}/${d}: Abruf leerer Formulare beim Amt offen genannt (IP-Adresse, erst nach Tippen, keine Angaben)`, /<strong>Leere Formulare vom Amt<\/strong>/.test(t) && /von selbst ruft sie nichts ab\. Angaben aus deinem Fall sendet sie dabei nicht\./.test(t) && /deine IP-Adresse, den Zeitpunkt, welches leere Formular/.test(t) && !/SoLo selbst baut keine Verbindung/.test(t));
+      if (!sie) ok(`[recht-datenschutz] ${ort || '.'}/${d}: Abruf leerer Formulare beim Amt offen genannt (IP-Adresse, erst nach Tippen, keine Angaben)`, /<strong>Leere Formulare vom Amt<\/strong>/.test(t) && /[Vv]on selbst ruft sie nichts ab\. Angaben aus deinem Fall sendet sie dabei nicht\./.test(t) && /deine IP-Adresse, den Zeitpunkt, welches leere Formular/.test(t) && /Alle deine Angaben liegen verschlüsselt/.test(t) && /leeren Formulare .{0,200}unverschlüsselt/.test(t) && /keine Cookies/.test(t) && !/SoLo selbst baut keine Verbindung/.test(t));
       if (sie) ok(`[recht-datenschutz] ${ort || '.'}/${d}: Pflege ohne Beratungsmodus`, !/Beratungsmodus/.test(t));
     }
   }
