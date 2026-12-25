@@ -109,7 +109,7 @@ function hatStaticBlock(code) {
   return ja;
 }
 for (const f of ['pdf.min.mjs', 'pdf.worker.min.mjs']) {
-  const quelle = fs.readFileSync(need(path.join(MODS, 'pdfjs-dist', 'legacy', 'build', f), 'cd app && npm install'), 'utf8');
+  const quelle = require('./pdfjs-xfa.js').repariere(fs.readFileSync(need(path.join(MODS, 'pdfjs-dist', 'legacy', 'build', f), 'cd app && npm install'), 'utf8'), f); // XFA-Daten richtig eintragen (Familienkasse)
   const code = require(need(path.join(MODS, 'esbuild'))).transformSync(quelle, { format: 'esm', target: ZIEL_ALT, minify: true, legalComments: 'inline', charset: 'utf8' }).code;
   if (hatStaticBlock(code)) throw new Error('App-Build: pdf.js enthält noch einen static-Block (' + f + ')');
   fs.writeFileSync(path.join(WWW, 'pdfjs', f.replace(/\.mjs$/, '.js')), code); // Endung .js: Capacitor (Android/iOS) liefert .mjs nicht sicher mit JavaScript-MIME-Typ aus; Module brauchen ihn
