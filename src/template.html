@@ -2170,6 +2170,8 @@
     <section id="v-start" class="ansicht" aria-labelledby="h-start" hidden>
       <!-- Berater-Startseite „Fälle“ (src/faelle.js): nur mit gültiger Lizenz im Beratungsmodus, nie in der Ansicht für Ratsuchende; sonst leer und versteckt -->
       <div id="bwStart" class="bw-start" hidden></div>
+      <!-- PC-Ansicht für Ratsuchende ab 1024 px (src/pc-ansicht.js); sonst leer und versteckt -->
+      <div id="pcStart" class="pc-start" hidden></div>
       <h2 id="h-start" class="ans-h gruss" data-t="home.gruss"></h2>
       <!-- Kopf der Startseite (Stil 4, src/design.js; nie im Beratungsmodus): „Hallo“, Hilfe und Zahnrad (Einstellungen) oben rechts -->
       <div class="dw-start" id="dwStart" hidden>
@@ -2333,6 +2335,7 @@
     </section>
 
     <div id="v-leistungen" class="ansicht">
+    <nav id="pcSchritte" class="pc-seite" hidden></nav>
     <!--ZURUECK kid=leistungenKopf-->
     <div class="notices" id="notices">
       <div class="notice" id="sampleNotice" role="note" data-t="sample"></div>
@@ -2747,6 +2750,7 @@
         <p class="legende" id="legende" data-t="legende"></p>
         <nav id="overview" class="overview" hidden></nav>
         <div id="together"></div>
+        <nav id="pcErg" class="pc-erg" hidden></nav>
         <div id="cards" class="results"></div>
         <p class="small muted rb-satz" id="resRb" data-t="rb.satz"></p>
 

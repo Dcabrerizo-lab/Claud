@@ -214,6 +214,8 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'statistik', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Berater-Startseite „Fälle“ (src/faelle.js, 13.12.2026): src/lang/faelle/<Sprache>.json, Schlüssel „bw.*“ (nur Berater, keine Einfache Sprache; nicht in SoLo Pflege & Rente: dort kein Beratungsmodus, keine Sie-Fassung nötig)
   if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'faelle', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
+  // PC-Ansicht für Ratsuchende (src/pc-ansicht.js, 25.12.2026): Schlüssel „pc.*“
+  if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'pc', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Datenschutz und Sicherheit (Geräteschlüssel, Weitergabe-Code, Angebot „automatisch löschen“; Dezember 2026): src/lang/sicherheit/<Sprache>.json, Schlüssel „sich.*“ und „kw.code.*“, „kw.imp.code*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'sicherheit', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // „Lohnt sich mehr Arbeit?“ (src/mehrarbeit.js, ma.*) und Beratungsstellen per PLZ (src/beratung.js, bst.*): src/lang/funktionen/<Sprache>.json
@@ -512,7 +514,7 @@ function render(opts = {}) {
     const aw = read('antragsweg-app.js');
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
-    parts.app = read('arbeitsplatz.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
+    parts.app = read('arbeitsplatz.js') + read('pc-ansicht.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
     parts.ausfuellhilfe += read('antragsweg-lader.js');
   }
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“

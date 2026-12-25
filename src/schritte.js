@@ -685,6 +685,14 @@ var Schritte = (function () {
       return Math.max(1, l.indexOf(pos));
     },
     pos: function () { return pos; },
+    // PC-Ansicht (src/pc-ansicht.js): Abschnitte mit Stand; text = gegebene Antworten ohne „Nein“, 0 und Leeres
+    bereiche: function () {
+      if (weg !== 'schritt' || (ctx.kurzAn && ctx.kurzAn())) return []; var s = S(), aus = [], f0 = fr(pos);
+      liste().forEach(function (f) { var x = aus.filter(function (y) { return y.b === f.b; })[0]; if (!x) aus.push(x = { b: f.b, titel: t('sf.b.' + f.b), ziel: f.id, offen: 0, werte: [] }); if (!ja[f.id]) x.offen++; else if (!leer(f, s) && s[f.id] !== 'nein') { var v = anzeigeWert(f, s); if (v) x.werte.push(v); } });
+      return aus.map(function (x) { return { b: x.b, titel: x.titel, ziel: x.ziel, stand: f0 && f0.b === x.b ? 'jetzt' : x.offen ? 'offen' : 'fertig', text: x.offen ? '' : x.werte.slice(0, 2).join(' · ') }; });
+    },
+    aendern: function (id) { if (fr(id)) { zurUeb = true; geheZu(id); } },
+    uebersicht: function () { geheZu('uebersicht'); },
     // „Jetzt angeben“ im Ergebnis: springt zur ersten gezeigten, noch offenen Frage aus ids (Reihenfolge wie im Ablauf), fragt die übrigen
     // offenen davon nacheinander und kehrt danach zum Ergebnis zurück (zurueck() danach, z. B. Karte zeigen). false: keine passende Frage.
     angeben: function (ids, offen, zurueck) {

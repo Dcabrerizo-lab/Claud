@@ -1,0 +1,19 @@
+{
+  "pc.h1": "Hangi yardımlara hakkın olduğunu öğren",
+  "pc.t": "Basit soruları yanıtlarsın. Yaklaşık 5 dakika sürer, kayıt gerekmez.",
+  "pc.direkt": "Ya da doğrudan şuraya git",
+  "pc.weiter": "Buradan devam et",
+  "pc.check": "Kontrolün",
+  "pc.jetzt": "Buradasın",
+  "pc.so.h": "SoLo nasıl çalışır",
+  "pc.so.1": "Soruları yanıtla. SoLo yalnızca gerekeni sorar.",
+  "pc.so.2": "Sonuca bak. Hangi yardımların mümkün olduğunu görürsün.",
+  "pc.so.3": "Başvuruyu doldurt, imzala ve daireye teslim et.",
+  "pc.antrag": "Başvuruya başlandı",
+  "pc.antrag.los": "Başvuruyu tamamla",
+  "pc.erg.los": "Sonucu gör",
+  "pc.check.offen": "Kontrole başlandı",
+  "pc.check.los": "Kontrole devam et",
+  "pc.liste": "Senin için mümkün yardımlar",
+  "pc.frist.los": "Süreleri gör"
+}
