@@ -40,7 +40,7 @@ var AntragswegApp = (function () {
   var DATEIEN = {
     KG1: [['Antrag auf Kindergeld (KG 1)', 'der Antrag selbst'], { url: BA + 'kg1-antrag-kindergeld_ba036550.pdf' }], KG1ANK: [['Anlage Kind (KG 1 AnK)', 'für jedes Kind'], { url: BA + 'kg1-anlagekind_ba033765.pdf' }],
     KIZ1: [['Antrag auf Kinderzuschlag (KiZ 1)', 'der Antrag selbst'], { url: BA + 'kiz1-antrag_ba036540.pdf' }], KIZ1ANA: [['Anlage Antragsteller (KiZ 1-AnA)', 'Wohnung und Einkommen'], { url: BA + 'kiz1-ana_ba034980.pdf' }], KIZ1ANK: [['Anlage Kind (KiZ 1-AnK)', 'für jedes Kind'], { url: BA + 'kiz1-ank_ba035005.pdf' }],
-    'EG-BUND': [['Antrag auf Elterngeld', 'bundeseinheitlicher Vordruck'], { url: 'https://landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf', ohne: ['SN'], vielleicht: true }, { land: ['SN'], url: 'https://landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf' }],
+    'EG-BUND': [['Antrag auf Elterngeld', 'bundeseinheitlicher Vordruck'], { url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf', ohne: ['SN'], vielleicht: true }, { land: ['SN'], url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf' }],
     BAF1: [['Formblatt 1', 'der BAföG-Antrag selbst'], { url: BAF + '1.pdf?__blob=publicationFile' }], BAF3: [['Formblatt 3', 'Einkommen der Eltern oder des Ehepartners'], { url: BAF + '3.pdf?__blob=publicationFile' }], BAF4: [['Formblatt 4', 'eigene Kinder'], { url: BAF + '4.pdf?__blob=publicationFile' }],
     'WG-BW': [[MZ, 'Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WG-BB': [[MZ, 'Brandenburg'], { url: 'https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf' }],
     'WG-SL': [[MZ, 'Saarland'], { url: 'https://www.saarland.de/SharedDocs/Downloads/DE/mibs/tp_bauen_und_wohnen/wohngeld/Antrag_Mietzuschuss.pdf?__blob=publicationFile&v=9' }], 'WG-BE': [[MZ, 'Berlin'], { url: BE + 'bauwohnwog1-1.pdf' }], 'WG-SN': [[MZ, 'Sachsen, Datei der Stadt Dresden'], { vielleicht: true, url: 'https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Mietzuschuss.pdf' }],
@@ -147,6 +147,7 @@ var AntragswegApp = (function () {
     var ende = el('p', 'aw-ende'); ende.lang = 'de'; ende.dir = 'ltr'; ende.appendChild(knopf('linkbtn', 'Aufhören und später weitermachen', schliessen)); var st = el('span', 'small aw-stand'); st.setAttribute('role', 'status'); ende.appendChild(st); s.appendChild(ende); stand(true);
   }
   function starten() {
+    if (antragId && typeof StatBeratung !== 'undefined') StatBeratung.benutzt('antrag', antragId); // Vorschlag für die Themen (src/stat-beratung.js)
     var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte;
     // Jedes Öffnen bekommt seine eigene Nummer: Ein Rückruf von vorher (Speichern, Vordruck, fertige Datei) darf nach Schließen oder Vorgangswechsel nichts mehr schreiben oder ausgeben
     var meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); };
@@ -175,18 +176,45 @@ var AntragswegApp = (function () {
 
   var oeffnung = 0, startId = ''; // Knopf, über den geöffnet wurde (hlu und gsa führen zum selben Antrag)
   function oeffnen(id) {
-    if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
+    if (!offen()) startId = id || 'ggeld'; id = Object.prototype.hasOwnProperty.call(AUCH, id) ? AUCH[id] : id; var neu = id === 'wahl' || Object.prototype.hasOwnProperty.call(ANTRAEGE, id || 'ggeld') ? id || 'ggeld' : '';
     if (!neu || !ctx || !ctx.vorgang() || offen()) return;
-    antragId = neu; antrag = ANTRAEGE[neu]; if (typeof StatBeratung !== 'undefined') StatBeratung.benutzt('antrag', neu);
+    ausWahl = neu === 'wahl'; antragId = ausWahl ? '' : neu; antrag = ausWahl ? null : ANTRAEGE[neu];
     lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); if (daVon !== vgId) { da = {}; daVon = vgId; }
     var m = $('mappe'), app = $('app'); von = document.activeElement;
     geruest(); mappeWar = !!(m && !m.hidden); if (m) m.hidden = true;
     sek.hidden = false; if (app) app.classList.add('pm');
-    starten();
+    if (ausWahl) wahlSeite(); else starten();
     try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ }
   }
+  // ---------- Auswahl der Anträge (Startkachel „Antrag ausfüllen“): passende aus dem Check zuerst, die übrigen darunter ----------
+  var ausWahl = false;
+  function wahlSeite(zuletzt) {
+    var nummer = ++oeffnung, alt = zuletzt || ''; antrag = null; antragId = ''; offeneAkte = null; holSeite = false; lauf++; geruest();
+    sek.querySelector('.aw-ende').hidden = true; // hier gibt es noch nichts zu speichern
+    var h = el('h2', '', 'Welchen Antrag möchtest du ausfüllen?'), da1 = {}, passt = [], ziel = null; h.tabIndex = -1; box.appendChild(h);
+    var los = function (id) { if (nummer !== oeffnung || !gilt()) return; startId = id; antragId = id; antrag = ANTRAEGE[id]; lauf++; geruest(); starten(); try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } };
+    var liste = function (l, wohin) {
+      var u = el('ul', 'aw-antraege'); l.forEach(function (x) {
+        var li = el('li'), b = knopf('aw-antrag', '', function () { los(x.id); }); b.setAttribute('data-aw-wahl', x.id); b.appendChild(el('b', '', ctx.name(x.zeig || x.id))); if (x.level) b.appendChild(el('span', 'aw-klein', x.level === 'ja' ? 'Passt wahrscheinlich' : 'Möglich'));
+        li.appendChild(b); u.appendChild(li); if (x.id === alt) ziel = b;
+      }); wohin.appendChild(u);
+    };
+    // Zwei Leistungen mit demselben Antrag (hlu/gsa, bab/bafoeg): eine Zeile, mit dem Namen der passenden Leistung
+    (ctx.passend() || []).forEach(function (x) { var id = Object.prototype.hasOwnProperty.call(AUCH, x.id) ? AUCH[x.id] : x.id; if (!Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || da1[id]) return; da1[id] = true; passt.push({ id: id, zeig: x.id, level: x.level }); });
+    passt = passt.filter(function (x) { return x.level === 'ja'; }).concat(passt.filter(function (x) { return x.level !== 'ja'; }));
+    var rest = Object.keys(ANTRAEGE).filter(function (id) { return !da1[id]; }).map(function (id) { return { id: id }; });
+    if (passt.length) {
+      box.appendChild(el('p', 'aw-klein', 'Das passt zu deinen Angaben im Check:')); liste(passt, box);
+      if (rest.length) { var d = el('details', 'aw-mehr'); d.appendChild(el('summary', '', 'Andere Anträge (' + rest.length + ')')); liste(rest, d); box.appendChild(d); if (ziel && d.contains(ziel)) d.open = true; }
+    } else {
+      if (ctx.zumCheck) { var p = el('p', 'aw-klein', 'Weißt du noch nicht, was dir zusteht? '); p.appendChild(knopf('aw-link aw-zum-check', 'Erst den Check machen', ctx.zumCheck)); box.appendChild(p); }
+      liste(rest, box);
+    }
+    var m = ctx.mappe && ctx.mappe(); if (m) box.appendChild(knopf('aw-link aw-zur-mappe', 'Zur Antragsmappe mit Unterlagen und Briefen', m));
+    (ziel || h).focus({ preventScroll: !ziel });
+  }
   function offen() { return !!(sek && !sek.hidden); }
-  function zu() { lauf++; holSeite = false; neben = null; liestGerade = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
+  function zu() { lauf++; holSeite = false; neben = null; liestGerade = false; ausWahl = false; vgId = null; offeneAkte = null; oeffnung++; if (antrag) antrag.modul().zuruecksetzen(); if (sek) { sek.hidden = true; sek.textContent = ''; } box = null; }
   function schliessen() {
     if (!offen()) return;
     zu(); var m = $('mappe'), app = $('app');
@@ -197,9 +225,12 @@ var AntragswegApp = (function () {
   // Zurück-Knopf, Android-Taste, Wischen: erst eine Seite zurück, auf der ersten Seite und auf dem Paket schließen
   function zurueck() {
     if (!offen()) return;
+    if (!antrag) { schliessen(); return; }
     if (neben) { neben(); return; }
     if (holSeite) { holSeite = false; liestGerade = false; lauf++; if (antrag.fragen && antrag.modul().nochmal()) return; geruest(); starten(); return; }
-    if (!antrag.modul().zurueck()) schliessen();
+    if (antrag.modul().zurueck()) return;
+    if (!ausWahl) { schliessen(); return; }
+    var war = antragId; antrag.modul().zuruecksetzen(); wahlSeite(war); // zurück zur Auswahl der Anträge
   }
   // Vorgangswechsel, Löschen, Sperre, Ansichtswechsel: Blatt zu, Angaben und Vordrucke vergessen (gespeichert ist schon alles)
   // vordruckeBehalten: nur die Ansicht wechselt, der Vorgang bleibt
@@ -210,10 +241,57 @@ var AntragswegApp = (function () {
 
   // ---------- Seite „Formulare vom Amt holen“ ----------
   function fehlend(namen) { return namen.filter(function (n, i) { return namen.indexOf(n) === i && !(daVon === vgId && da[n]); }); }
-  function holen(namen, weiter) {
+  // ---------- App: SoLo holt die leeren Formulare selbst beim Amt (Entscheidung David 25.12.2026) ----------
+  // Quelle austauschbar: ctx.abruf = { hole(id) → Promise<{ bytes, von: 'netz' | 'geraet' }>, Fehler mit code NETZ | AMT; behalte(id) } (App: Plugin Vordruck, src/app.js). Browser: null → selbst laden und auswählen.
+  // Später möglich: dieselbe Form für mitgelieferte Vordrucke. id ist nur ein Kürzel; die Adressen kennt das Paket (abrufListe → scripts/build.js, vordruck-adressen.json).
+  // Nie von selbst: erst Hinweis, dann Tippen. Unbekannte Fassung → nichts eintragen, auch nicht mit einer alten Datei vom Gerät.
+  function abrufId(n) { if (!antrag.fragen) return AMT[n] ? 'JC-' + n : ''; var d = datei(n, wo(offeneAkte)); return d ? n + '#' + DATEIEN[n].indexOf(d) : ''; }
+  function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i) l[n + '#' + i] = x.url; }); }); return l; }
+  function vordruckName(n) { return antrag.vordruck ? antrag.vordruck(n) : antrag.vordrucke[n]; }
+  function abrufSeite(alle, weiter) {
+    holSeite = true; lauf++; box.textContent = ''; box.className = 'aw'; var nummer = oeffnung, stand1 = {};
+    var h = el('h2', '', 'Formulare vom Amt holen'); h.tabIndex = -1; box.appendChild(h);
+    box.appendChild(el('p', '', 'SoLo holt die leeren Original-Formulare ' + antrag.stelle + ' aus dem Internet und füllt sie auf deinem Gerät aus.'));
+    var k = el('div', 'aw-karte'), ul = el('ul', 'aw-holen'); k.appendChild(ul); box.appendChild(k);
+    box.appendChild(el('p', 'aw-klein aw-abruf-hinweis', 'Von deinen Angaben wird dabei nichts gesendet. Das Amt sieht nur die Internetadresse deines Geräts, wie beim Besuch einer Internetseite.'));
+    var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m);
+    var u = el('div', 'aw-unten'), los = knopf('aw-weiter', 'Antrag erstellen', abrufen), ohne = knopf('aw-chip aw-zwei', 'Ohne die fehlenden weiter', fertig), selbst = knopf('aw-link', 'Formulare selbst auswählen', function () { if (nummer === oeffnung) holen(alle, weiter, true); });
+    u.appendChild(los); u.appendChild(ohne); u.appendChild(selbst); ohne.hidden = true; selbst.hidden = true; box.appendChild(u); // selbst auswählen erst, wenn das Holen nicht geklappt hat
+    function fertig() { if (nummer !== oeffnung) return; holSeite = false; liestGerade = false; lauf++; weiter(); }
+    var TEXT = { da: '✓ ist da', holt: 'wird geholt …', neu: 'Das Amt hat einen neuen Vordruck. SoLo kennt ihn noch nicht und trägt nichts ein.', AMT: 'Die Seite des Amts liefert das Formular gerade nicht.', NETZ: 'Keine Verbindung.' };
+    function liste() {
+      ul.textContent = '';
+      alle.forEach(function (n) {
+        var s = daVon === vgId && da[n] ? 'da' : stand1[n] || '', li = el('li', s === 'da' ? 'da' : ''), t = el('span', 'aw-holen-t'); li.setAttribute('data-aw-vordruck', n);
+        t.appendChild(el('b', '', vordruckName(n)[0])); t.appendChild(el('span', 'aw-klein', TEXT[s] || vordruckName(n)[1])); li.appendChild(t); ul.appendChild(li);
+      });
+    }
+    function abrufen() {
+      if (nummer !== oeffnung) return; var n = ++lauf, ok = function () { return n === lauf && nummer === oeffnung && holSeite && gilt(); }, werk = antrag.werkzeug();
+      liestGerade = true; los.disabled = true; ohne.hidden = true; selbst.hidden = true; stand1 = {}; m.textContent = 'Einen Moment, SoLo holt die Formulare …';
+      fehlend(alle).reduce(function (vor, name) { return vor.then(function () {
+        if (!ok()) return null; stand1[name] = 'holt'; liste(); var id = abrufId(name);
+        return (id ? ctx.abruf.hole(id) : Promise.reject({ code: 'AMT' })).then(function (r) {
+          return werk.then(function (L) { return antrag.pruefen(L, r.bytes); }).then(function (f) {
+            if (!ok()) return; if (f.vordruck !== name) { stand1[name] = 'neu'; return; }
+            da[name] = r.bytes; daVon = vgId; stand1[name] = 'da'; if (r.von === 'netz') ctx.abruf.behalte(id); // auf dem Gerät behalten: beim nächsten Mal auch ohne Netz
+          });
+        }).catch(function (e) { if (ok()) stand1[name] = e && e.code === 'NETZ' ? 'NETZ' : 'AMT'; });
+      }); }, Promise.resolve()).then(function () {
+        if (!ok()) return; liestGerade = false; liste(); var f = fehlend(alle); if (!f.length) { fertig(); return; }
+        var neu = f.filter(function (x) { return stand1[x] === 'neu'; }).length, netz = f.some(function (x) { return stand1[x] === 'NETZ'; });
+        m.textContent = netz ? 'Dein Gerät hat gerade keine Verbindung zum Amt. Prüfe das Internet und versuch es noch einmal. Deine Angaben sind gespeichert.'
+          : neu ? 'Das Amt hat einen neuen Vordruck. Geh zurück und nimm das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.' : 'Das Amt liefert ein Formular gerade nicht. Versuch es später noch einmal oder wähle die Datei selbst aus.';
+        los.disabled = false; los.textContent = 'Noch einmal versuchen'; ohne.hidden = f.length === alle.length; selbst.hidden = neu === f.length; try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { /* alte WebView */ }
+      });
+    }
+    liste(); h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } return null;
+  }
+  function holen(namen, weiter, selbst) {
     if (!fehlend(namen).length) return weiter();
+    if (ctx.abruf && !selbst) return abrufSeite(namen.filter(function (n, i) { return namen.indexOf(n) === i; }), weiter);
     var alle = namen.filter(function (n, i) { return namen.indexOf(n) === i; });
-    var name = function (n) { return antrag.vordruck ? antrag.vordruck(n) : antrag.vordrucke[n]; };
+    var name = vordruckName;
     holSeite = true; lauf++; box.textContent = ''; box.className = 'aw';
     var h = el('h2', '', 'Formulare vom Amt holen'); h.tabIndex = -1; box.appendChild(h);
     box.appendChild(el('p', '', 'SoLo füllt die Original-Formulare ' + antrag.stelle + ' aus. Lade sie einmal herunter und wähle sie dann hier aus.'));
@@ -266,6 +344,6 @@ var AntragswegApp = (function () {
   function init(c) { ctx = c; }
   function text() { return ctx ? ctx.t('ant.ausfuellen') : ''; }
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
-  function sprache() { if (!offen() || holSeite || neben) return; if (!gilt()) { zuruecksetzen(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
-  return { init: init, text: text, nichtMit: function () { return lies(AKTE, akteOk) ? ctx.t('ant.nichtMit') : ''; }, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, sprache: sprache };
+  function sprache() { if (!offen() || holSeite || neben) return; if (!gilt()) { zuruecksetzen(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
+  return { init: init, text: text, nichtMit: function () { return lies(AKTE, akteOk) ? ctx.t('ant.nichtMit') : ''; }, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, sprache: sprache };
 })();

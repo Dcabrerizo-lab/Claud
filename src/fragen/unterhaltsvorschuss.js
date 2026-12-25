@@ -245,6 +245,8 @@ var FragenUnterhaltsvorschuss = (function () {
     var erst = kinder.filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen === 'ja' && (!u.elternteil || u.elternteil === 'keiner'); })[0]; if (erst && !Object.keys(elternLesen(a)).length) U0.elternteilWaehlen(a, erst.i, neuerElternteil(a));
   }
 
+  // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
+  fragen.titelOrt.oft = ['mir', 'beistand', 'anwalt', 'jobcenter', 'person'];
   return {
     antrag: 'unterhaltsvorschuss', name: 'Unterhaltsvorschuss', kurz: 'Geld vom Jugendamt für dein Kind, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt.', modul: M, laender: null,
     seiten: {

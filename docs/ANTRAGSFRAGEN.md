@@ -21,6 +21,9 @@ Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/te
 - **Schluss, Blatt, Füllen:** erst, wenn alle Angaben in „Stimmt alles?“ gezeigt wurden. Dort steht alles, was in den Antrag kommt, auch aus anderen Anträgen.
 - **Einnahmen (`brutto`):** Wohngeld und Wohnberechtigungsschein haben eigene Fassungen, weil Vordrucke den Betrag vor oder nach Abzug der Kosten meinen.
 
+- **Lange Listen (mehr als 7 Möglichkeiten):** `oft: [Werte]` an der Frage nennt die 5–6 häufigsten (ohne `oft`: die ersten fünf), der Rest steht hinter „Weitere anzeigen“. Nach der Wahl bleibt die Antwort mit „Ändern“; in einer Zeile erscheinen die übrigen Felder erst dann. Ankreuzlisten: Vor „Weiter“ werden immer erst alle Punkte gezeigt. Antworten wie „nein“ bei einer Auswahl gehören in `oft`.
+- **PC ab 900 px:** Antworten und kurze Felder zweispaltig, links „Noch offen“ und zugeklappt „Fertig“ (nur, was auf diesem Bildschirm beantwortet wurde).
+
 ## Schnittstelle
 `oeffnen(kasten, ctx, seite?)`, `zurueck()` (false auf der ersten Seite), `zuruecksetzen()`, `seite()`, `gehe(seite)` wie `src/antragsweg.js`. `ctx` steht im Kopf von `src/antragsfragen.js`.
 In der Akte zusätzlich: `gefragt` (welche Fragen beantwortet sind, ohne Antwort) und `fragenEntwurf` (noch nicht mit „Weiter“ übernommen).

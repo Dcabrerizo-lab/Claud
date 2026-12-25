@@ -6,7 +6,7 @@
 // - Speicherort: im verschlüsselten Tresor neben den Vorgängen (src/vorgaenge.js zeit/zeitSetzen), kein eigener Schlüssel, geht nie bei der Weitergabe mit. Löschen eines Vorgangs (von Hand oder
 //   automatisch nach 30/90 Tagen) und „Alles löschen“ löschen seine Minuten; Ausschalten löscht alle.
 // - Beschäftigtendatenschutz: Auf einem persönlichen Gerät sagen Zeiten auch etwas über die Fachkraft. Deshalb Standard aus, getrennt von der Statistik schaltbar, keine Auswertung je Fachkraft,
-//   keine Rangliste, kein Export je Fall. Rechtliche Prüfung vorgemerkt: docs/PRUEFUNG-ANWALT.md E24.
+//   keine Rangliste, kein Export je Fall. Rechtliche Prüfung vorgemerkt: docs/PRUEFUNG-ANWALT.md E25.
 var Fallzeit = (function () {
   'use strict';
   var PAUSE = 2 * 60 * 1000, MIN = 60 * 1000, MAX_MIN = 100000, MAX_FAELLE = 5000;

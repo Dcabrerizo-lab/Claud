@@ -55,6 +55,9 @@ const M = S.monat();
   A.klick(A.$('sbEnde')); await warte(5); A.klick(A.$('sbClose')); await warte(20); ck('Zurück schließt ohne zu zählen', !sicht(A.$('sbBlatt')) && b(A).length === 1);
   for (let i = 0; i < 3; i++) { A.klick(A.$('sbEnde')); await warte(5); setz(A, 'sbThema', 'wo'); setz(A, 'sbDauer', '60'); setz(A, 'sbAlter', 'a65'); setz(A, 'sbArt', 't'); A.klick(A.$('sbZaehlen')); await warte(5); A.klick(A.$('sbFertig')); await warte(5); }
 
+  A.w.AntragswegApp.oeffnen('wohngeld'); await bis(() => sicht(A.$('aw'))); A.klick(A.$('awClose')); await bis(() => !sicht(A.$('aw'))); await warte(20); A.klick(A.$('sbEnde')); await warte(5);
+  ck('geöffneter Antrag wird als Thema vorgeschlagen', wahl(A, 'sbThema').join() === 'wo,an', wahl(A, 'sbThema')); A.klick(A.$('sbNicht')); await warte(5);
+
   // Auswertung, ändern, löschen
   await fach(A); const ber = () => A.$('stBer').textContent;
   ck('Auswertung: 4 Beratungen, Wohngeld 3, kleine Zahl verdeckt', b(A).length === 4 && /Abgeschlossene Beratungen4/.test(ber()) && /Wohngeld und Wohnen3/.test(ber()) && /Brief oder Bescheidunter 3/.test(ber()), ber().slice(0, 400));

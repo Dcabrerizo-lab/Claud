@@ -82,6 +82,7 @@ node test/test-antraege.js
 node test/test-behoerden-pvog.js
 node test/test-link-pruefung.js
 node test/test-gesetze-waechter.js
+node test/test-vordruck-waechter.js
 node test/test-erw-rechtstexte.js
 node test/test-pflege-referenz.js
 node test/test-sprachpakete.js
@@ -126,6 +127,7 @@ node test/test-antragsweg.js
 node test/test-antragsfragen.js
 node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js
+node test/test-antragsweg-umzug-zufall.js
 node test/test-wohngeld-antrag.js
 node test/test-wbs-antrag.js
 node test/test-kinderzuschlag-antrag.js

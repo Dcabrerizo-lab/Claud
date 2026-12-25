@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-25",
- "testdateien": 409,
+ "testdateien": 414,
  "ausgeliefert": [
   "start"
  ],
@@ -13,8 +13,8 @@
    "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 528,
-    "getestet": 527,
-    "prozent": 99.8,
+    "getestet": 528,
+    "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 2
    },
@@ -71,8 +71,8 @@
     },
     "Allgemein (src/stat-beratung.js)": {
      "gesamt": 6,
-     "getestet": 5,
-     "prozent": 83.3
+     "getestet": 6,
+     "prozent": 100
     },
     "Suche": {
      "gesamt": 1,
@@ -87,8 +87,8 @@
    "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
     "gesamt": 567,
-    "getestet": 557,
-    "prozent": 98.2,
+    "getestet": 558,
+    "prozent": 98.4,
     "ausgeblendet": 0,
     "ausnahmen": 2
    },
@@ -155,8 +155,8 @@
     },
     "Allgemein (src/stat-beratung.js)": {
      "gesamt": 6,
-     "getestet": 5,
-     "prozent": 83.3
+     "getestet": 6,
+     "prozent": 100
     },
     "Suche": {
      "gesamt": 1,
@@ -259,7 +259,7 @@
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 114,
-   "getestet": 103
+   "getestet": 104
   },
   "Briefart": {
    "gesamt": 12,
@@ -284,15 +284,7 @@
    "grund": "Gehört zu #an-eingabe (siehe an-text): in der App immer ausgeblendet, kein Nutzerablauf; die Fristsuche im Brief läuft über das Einlesen oben (getestet: [kette-brief], [ks-frist])."
   }
  ],
- "luecken": [
-  {
-   "bereich": "Allgemein (src/stat-beratung.js)",
-   "anzahl": 1,
-   "beispiele": [
-    "sbNeuBtn"
-   ]
-  }
- ],
+ "luecken": [],
  "ablaeufe": [
   {
    "id": "A01",
@@ -1622,6 +1614,7 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
+    "test/test-antrag-wahl-browser.js",
     "test/test-design-weich.js",
     "test/test-umfang-start-dom.js"
    ]
@@ -6058,7 +6051,7 @@
     "test/fragen-ersatz-amt.js",
     "test/test-akte.js",
     "test/test-antragsweg-app-browser.js",
-    "test/test-antragsweg.js"
+    "test/test-antragsweg-umzug-zufall.js"
    ]
   },
   {
@@ -9398,8 +9391,10 @@
     "voll"
    ],
    "ausgeblendet": [],
-   "getestet": false,
-   "tests": []
+   "getestet": true,
+   "tests": [
+    "test/test-stat-beratung-dom.js"
+   ]
   },
   {
    "schluessel": "id:sbThemenDatei",
@@ -9791,11 +9786,11 @@
    ],
    "getestet": true,
    "tests": [
+    "test/app-test-vordruck.js",
     "test/dom-test.js",
     "test/referenz.js",
     "test/test-alter-paar.js",
-    "test/test-antraege.js",
-    "test/test-antragsweg-app-browser.js"
+    "test/test-antraege.js"
    ]
   },
   {
