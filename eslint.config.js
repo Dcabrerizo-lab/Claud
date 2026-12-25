@@ -12,6 +12,7 @@ const regeln = {
 // (im Browser werden die Dateien zu einer Seite zusammengefügt, in Node per require geladen)
 const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
+  'Arbeitsplatz', // src/arbeitsplatz.js
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
   'Arbeitsplatz', // src/arbeitsplatz.js (PC-Arbeitsplatz für Anträge)
   'BescheidAbgleich', // src/bescheid-abgleich.js (Hinweis vor der Bescheid-Prüfung)
@@ -23,6 +24,7 @@ const appNamen = Object.fromEntries([
   'BriefLesen', 'PflegeAssistent', 'Pflege', 'PflegeFragen', 'PflegeImport',
   'BescheidGSA', 'BescheidKiZ', 'BescheidSGB2', 'BescheidWG', 'Fristen', 'Nebenkosten',
   'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'BRIEF_SIE', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',
+  'Rechenweg', 'RechenwegApp', 'RechenwegKarten', 'Mehrarbeit', // src/rechenweg*.js, src/mehrarbeit.js
   'Bildlage', // src/bildlage.js (Fotos für die Texterkennung im Browser vorbereiten)
   'SprachLaden', 'SPRACH_QUELLE', // src/sprachladen.js (Sprachen nur bei Bedarf; SPRACH_QUELLE setzt scripts/build.js)
 ].map((n) => [n, 'readonly']));
