@@ -4838,6 +4838,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antragsweg-umzug",
+   "bereich": "Bedienung",
+   "pruefung": "Jobcenter-Antrag und Weiterbewilligung: Miete, Heizung, Personenzahl und Eigenheim gehören zur Anschrift. Wird sie irgendwo geändert (Jobcenter-Antrag, Check, anderer Antrag, kein Wohnsitz mehr), fragt SoLo einmal „andere Wohnung oder nur anders geschrieben?“; bis zur Antwort und Bestätigung steht nichts davon in HA, KDU, VM und WBA, die Beträge bleiben sichtbar",
+   "herkunft": "Fehlerart „alte Miete nach dem Umzug“, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-umzug"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor); Umzug: nichts von der alten Wohnung unter der neuen Anschrift; Verwandte im Haushalt nach § 5 WoGG; neue Person → neu bestätigen",

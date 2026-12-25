@@ -170,5 +170,34 @@ const IBAN = 'DE89370400440532013000', PRIV = { iban: IBAN, personen: {} };
     if (!alteAkte) { p.familienstand = alt; ck(wo + ' → zurück: wieder nur nach Bestätigung', !feldD(a) && A.seitAlt(p, TAG) === DAT); }
   }
 }
+// [aw-umzug] Miete und Wohnung gehören zur Anschrift: Nach einem Umzug nie still im Antrag, egal wo die Anschrift geändert wurde
+{ const N = require(path.join(SRC, 'akte-anlagen.js')), S = Object.assign({}, KIND), P2 = Object.assign({}, PERSON, { strasse: 'Neue Allee 9', ort: '90402 Nürnberg' });
+  const fertig = (mehr) => { const a = grund(A.ausCheck(A.leer(), S, PERSON, F, TAG), (x) => { Object.assign(x, { pauschal: 'nein', grundmiete: '430', nebenkosten: '100', heizkosten: '90', sonstigeKosten: 'nein' }); delete x.pauschalmiete; x.personen[1].kindergeld = 'nein'; if (mehr) mehr(x); }); W.oeffnen(w, ctx(a, S)); durch(); a.wba = { stand: TAG, haushaltStimmt: 'ja', wohnungStimmt: 'ja' }; return a; };
+  const spur = (a) => ['HA', 'KDU'].flatMap((v) => A.eintraege(a, v, 0, TAG)).concat(N.eintraege(a, 'WBA', 0, TAG)).filter((e) => /Bedarf|AnzahlPersonen|chbxWohnenMiete|chbxWohnenEigentum|chbxWasser|rbtnMiete|rbtnEigentum/.test(e.feld)).map((e) => e.feld), betraege = (a) => [a.grundmiete, a.nebenkosten, a.heizkosten].join();
+  { const a = fertig(); ck('[aw-umzug] Aufbau: fertig, Miete in KDU und Weiterbewilligung', titel() === 'Dein Antrag ist vorbereitet' && spur(a).filter((f) => f === 'numfBedarfGrundmiete').length === 2 && A.wohnungGilt(a), [titel(), spur(a)]); }
+  const setzt = (id, v) => { const e = $(`[data-aw="${id}"]`); e.value = v; e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); };
+  const WEGE = { // wo wird die Anschrift geändert?
+    'im Jobcenter-Antrag': (a) => { W.oeffnen(w, ctx(a, S), 'adresse'); setzt('str', 'Neue Allee'); setzt('nr', '9'); setzt('plz', '90402'); setzt('ort', 'Nürnberg'); weiter(); },
+    'im Check geändert und danach hier berichtigt': (a) => { const k = Object.assign(ctx(a, S), { check: { state: S, person: P2, teile: F } }); W.oeffnen(w, k); ck('[aw-umzug] Check: Hinweis auf die neue Anschrift', /Im Check steht jetzt: Neue Allee 9/.test(w.textContent), titel()); setzt('str', 'Neue Allee'); setzt('nr', '9'); setzt('plz', '90402'); setzt('ort', 'Nürnberg'); weiter(); },
+    'in einem anderen Antrag (dieselbe Akte)': (a) => { Object.assign(a.personen[0], { str: 'Neue Allee', nr: '9', plz: '90402', ort: 'Nürnberg' }); a.kiz = { wohnFuer: 'Neue Allee 9, 90402 Nürnberg' }; W.oeffnen(w, ctx(a, S)); },
+    'nur die Hausnummer': (a) => { a.personen[0].nr = '40'; W.oeffnen(w, ctx(a, S)); },
+    'erst Hausnummer gelöscht, dann eine andere': (a) => { a.personen[0].nr = ''; W.oeffnen(w, ctx(a, S)); ck('[aw-umzug] nur gelöscht: keine Umzugsfrage', !A.umzugOffen(a)); a.personen[0].nr = '7'; W.oeffnen(w, ctx(a, S)); },
+    'kein fester Wohnsitz mehr': (a) => { a.personen[0].jn.keinWohnsitz = 'ja'; W.oeffnen(w, ctx(a, S)); }
+  };
+  for (const [name, tun] of Object.entries(WEGE)) for (const andere of [true, false]) {
+    const wo = `[aw-umzug] ${name}, ${andere ? 'andere Wohnung' : 'nur anders geschrieben'}`, a = fertig(), alt = betraege(a); tun(a); W.gehe('wohnen');
+    ck(wo + ': Frage mit alter und neuer Anschrift', /Ist das eine andere Wohnung\?/.test(w.textContent) && /Bisher: Musterweg 4, 91054 Musterstadt/.test(w.textContent) && !$('[data-aw="grundmiete"]'), w.textContent.slice(0, 200));
+    ck(wo + ': bis zur Antwort nichts von der Wohnung eingetragen, nichts gelöscht', !spur(a).length && betraege(a) === alt && A.formulare(a, TAG).some((x) => x.vordruck === 'KDU') && N.fehlende(a, 'WBA', 0, TAG).some((x) => x.id === 'umgezogen'), spur(a));
+    weiter(); ck(wo + ': „Weiter“ beantwortet es nicht', A.umzugOffen(a) && /andere Wohnung/.test($('.aw-meldung').textContent)); W.gehe('paket'); klick($('.aw-unten .aw-weiter')); ck(wo + ': kein Speichern', titel() === 'Fast fertig'); W.gehe('wohnen');
+    klick(knopf(andere ? 'Ja, andere Wohnung' : 'Nein, nur anders geschrieben'));
+    if (!andere) { ck(wo + ': alles gilt weiter, keine zweite Frage', A.wohnungGilt(a) && spur(a).filter((f) => f === 'numfBedarfGrundmiete').length === 2 && !A.widersprueche(a, TAG).length, spur(a)); continue; }
+    ck(wo + ': Beträge sichtbar, noch nichts eingetragen', $('[data-aw="grundmiete"]').value === '430' && /bisherigen Wohnung/.test(w.textContent) && !spur(a).length); setzt('grundmiete', '555'); weiter();
+    ck(wo + ': nach „Weiter“ bestätigt; neue Miete in KDU, Weiterbewilligung fragt eigens nach', A.wohnungGilt(a) && A.eintraege(a, 'KDU', 0, TAG).some((e) => e.feld === 'numfBedarfGrundmiete' && e.wert === '555,00') && !N.eintraege(a, 'WBA', 0, TAG).some((e) => /BedarfGrundmiete/.test(e.feld)) && N.fehlende(a, 'WBA', 0, TAG).some((x) => x.id === 'wohnungStimmt'), titel());
+    W.oeffnen(w, ctx(a, S)); ck(wo + ': nicht noch einmal gefragt', A.wohnungGilt(a));
+  }
+  for (const [str, nr, ort] of [['Musterweg', ' 4', 'Musterstadt'], ['musterweg 4', '', 'Musterstadt'], ['Muster-Weg', '4', 'MUSTERSTADT']]) { const a = fertig(); Object.assign(a.personen[0], { str, nr, ort }); ck(`[aw-umzug] nur andere Schreibweise „${str}${nr}“: keine Frage`, A.wohnungGilt(a)); }
+  { const a = A.leer(); Object.assign(a.personen[0], { str: 'Neue Allee', nr: '9', plz: '90402', ort: 'Nürnberg' }); Object.assign(a, { wohnen: 'miete', pauschal: 'nein', grundmiete: '430', kiz: { wohnFuer: 'Musterweg 4, 91054 Musterstadt' } }); ck('[aw-umzug] Miete nur in einem anderen Antrag eingegeben, dort andere Anschrift gemerkt: gefragt', A.umzugOffen(a) && !A.eintraege(a, 'KDU', 0, TAG).some((e) => /Bedarf/.test(e.feld))); }
+  { const a = fertig((x) => { x.wohnen = 'eigentum'; }), vm = () => A.eintraege(a, 'VM', 0, TAG).some((e) => e.feld === 'rbtnBGImmobBewohnt'); ck('[aw-umzug] Eigenheim steht im Vermögen', vm()); a.personen[0].str = 'Neue Allee'; ck('[aw-umzug] nach dem Umzug erst nach der Antwort', !vm()); }
+}
 console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (aw-bekannt)' : 'Antragsweg, Bekanntes bleibt: alle ' + n + ' Prüfungen bestanden');
 process.exit(fails ? 1 : 0);

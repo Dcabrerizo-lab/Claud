@@ -199,8 +199,13 @@ var Antragsweg = (function () {
         if (n >= EIN_OFT && w.some(function (i) { return l(i).indexOf(x) >= 0; })) m.open = true; (n < EIN_OFT ? b : m).appendChild(f); });
       b.appendChild(m);
     }, fertig: function () { erwachsene().forEach(function (i) { var p = c.akte.personen[i]; if (!(p.einnahmen || []).length) p.einnahmen = ['Keine']; }); } },
-    wohnen: { zeigen: function (b) {
-      var a = c.akte; b.appendChild(wahl(a, 'wohnen', 'Wie wohnst du?', ['miete', 'eigentum', 'keine'], { miete: 'Zur Miete, im Wohnheim, in einer Unterkunft', eigentum: 'Im eigenen Haus oder in eigener Wohnung', keine: 'Ich habe keine Kosten' }));
+    wohnen: { fertig: function () { A().wohnungBestaetigt(c.akte); }, zeigen: function (b) {
+      var a = c.akte;
+      if (A().umzugOffen(a)) { // Anschrift geändert: erst klären, dann die Angaben zeigen
+        var uk = el('div', 'aw-karte aw-umzug'); uk.appendChild(el('p', '', 'Bisher: ' + A().wohnortText(A().wohnungBisher(a)))); uk.appendChild(el('p', '', 'Jetzt: ' + A().wohnortText(A().wohnort(a))));
+        uk.appendChild(wahl({}, 'umgezogen', 'Ist das eine andere Wohnung?', ['ja', 'nein'], { ja: 'Ja, andere Wohnung', nein: 'Nein, nur anders geschrieben' }, 0, function (v) { A().wohnungNeu(a, v === 'ja'); })); b.appendChild(uk); return;
+      }
+      if (a.wohnungPruefen) b.appendChild(el('p', 'aw-karte aw-umzug', 'Das sind die Angaben zur bisherigen Wohnung. Ändere alles, was für die neue nicht stimmt.')); b.appendChild(wahl(a, 'wohnen', 'Wie wohnst du?', ['miete', 'eigentum', 'keine'], { miete: 'Zur Miete, im Wohnheim, in einer Unterkunft', eigentum: 'Im eigenen Haus oder in eigener Wohnung', keine: 'Ich habe keine Kosten' }));
       if (!a.wohnen) return;
       var k = el('div', 'aw-karte'); k.appendChild(feld(a, 'personenWohnung', null, 'zahl')); k.appendChild(el('p', 'aw-klein', 'Alle zählen mit, auch du und Mitbewohner.'));
       if (a.wohnen === 'miete') {
@@ -258,7 +263,7 @@ var Antragsweg = (function () {
 
   // ---------- Zeichnen ----------
   function zeichnen(fokus) {
-    A().folgern(c.akte, tag(), privat); if (seite !== 'haushalt') weg = null;
+    A().folgern(c.akte, tag(), privat); A().wohnungMerken(c.akte); if (seite !== 'haushalt') weg = null;
     box.textContent = ''; box.className = 'aw';
     if (seite === 'paket') { paket(); return; }
     var l = sichtbar(), i = Math.max(0, l.map(function (s) { return s[0]; }).indexOf(seite)), s = S[seite], neu = ungesehen(), fertigN = l.filter(function (x) { return !offenAuf(x[0]).length && neu.indexOf(x[0]) < 0; }).length;
@@ -281,12 +286,12 @@ var Antragsweg = (function () {
       var n = [].slice.call(box.querySelectorAll('[data-aw="' + x.id + '"]')), ziel = null;
       if (n.length === 1) ziel = n[0]; else n.forEach(function (y) { if (!ziel && !String(y.value).trim()) ziel = y; }); if (!ziel && n.length) ziel = n[Math.min(x.person || 0, n.length - 1)];
       if (!ziel) { var w = [].slice.call(box.querySelectorAll('[data-aw-wahl="' + x.id + '"]')); ziel = w.filter(function (y) { return !y.querySelector('[aria-pressed="true"]'); })[0] || null; if (ziel) ziel = ziel.querySelector('button'); }
-      if (x.grund) ziel = box.querySelector('[data-aw-frage="' + x.id + '"] button');
+      if (x.grund && x.grund !== 'umzug') ziel = box.querySelector('[data-aw-frage="' + x.id + '"] button');
       if (x.fakt) ziel = [].slice.call(box.querySelectorAll('[data-aw-fakt]')).filter(function (y) { return y.getAttribute('data-aw-fakt') === x.fakt; }).map(function (y) { return y.querySelector('button'); })[0] || ziel;
       if (!ziel && x.id === 'autos') ziel = [].slice.call(box.querySelectorAll('[data-aw="wem"],[data-aw="modell"],[data-aw="wert"]')).filter(function (y) { return !y.value.trim(); })[0] || box.querySelector('[data-aw="wert"]');
       if (ziel) { if (ziel.tagName === 'INPUT') ziel.setAttribute('aria-invalid', 'true'); var e = ziel.closest('.aw-feld, .aw-wahl, .aw-wer, .aw-check'); if (e) e.classList.add('fehlt'); erstes = erstes || ziel; } 
     });
-    if (o.some(function (x) { return x.grund; })) { m.textContent = o.some(function (x) { return x.fakt; }) ? 'Im Check steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Stimmt nicht mehr“.' : o.some(function (x) { return x.grund && x.id === 'Kindergeld'; }) ? 'Tippe bei „Kindergeld“ an, wer es bekommt. Bekommt es jemand außerhalb, wähle das oben aus.' : o.some(function (x) { return x.grund && x.id === 'andereLeistung'; }) ? 'Kindergeld ist beantragt. Tippe bei „andere Leistungen“ an, wer es beantragt hat.' : o.some(function (x) { return x.grund && x.id === 'konto'; }) ? 'Du hast eine IBAN eingetragen. Dann gehört auch das Konto zum Vermögen. Ist es das Konto von jemand anderem, trage oben den Namen ein.' : 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
+    if (o.some(function (x) { return x.grund; })) { m.textContent = o.some(function (x) { return x.id === 'umgezogen'; }) ? 'Sag zuerst, ob das eine andere Wohnung ist.' : o.some(function (x) { return x.fakt; }) ? 'Im Check steht etwas anderes. Tippe an, auf wen es zutrifft, oder „Stimmt nicht mehr“.' : o.some(function (x) { return x.grund && x.id === 'Kindergeld'; }) ? 'Tippe bei „Kindergeld“ an, wer es bekommt. Bekommt es jemand außerhalb, wähle das oben aus.' : o.some(function (x) { return x.grund && x.id === 'andereLeistung'; }) ? 'Kindergeld ist beantragt. Tippe bei „andere Leistungen“ an, wer es beantragt hat.' : o.some(function (x) { return x.grund && x.id === 'konto'; }) ? 'Du hast eine IBAN eingetragen. Dann gehört auch das Konto zum Vermögen. Ist es das Konto von jemand anderem, trage oben den Namen ein.' : 'Zwei Antworten passen nicht zusammen. Schau die markierte Stelle noch einmal an.'; if (erstes) erstes.focus(); return; }
     // Keine Sackgasse: Was man nicht weiß, bleibt leer und steht am Ende in der Liste. Widersprüche müssen weg, Name, Geburtsdatum und Wohnform müssen da sein (davon hängen die Formulare ab).
     var tr = box.querySelector('.aw-trotzdem'); tr.textContent = ''; if (seite !== 'haushalt' && !o.some(function (x) { return x.grund || x.id === 'wohnen'; })) tr.appendChild(knopf('aw-link', 'Weiß ich gerade nicht, ich trage es später selbst ein', bestaetigen));
     m.textContent = o.length === 1 ? 'Eine Angabe fehlt noch oder stimmt nicht.' : o.length + ' Angaben fehlen noch oder stimmen nicht.'; if (erstes) erstes.focus();
@@ -347,7 +352,7 @@ var Antragsweg = (function () {
   // Fehlende Vordrucke zuerst holen (src/antragsweg-app.js: Seite „Formulare vom Amt holen“), danach zurück aufs Paket und sofort weiter
   function speichern(liste, m, eine) {
     A().folgern(c.akte, tag(), privat); // Konto und Nummern können eben erst eingetragen worden sein
-    if (streit().length) { if (privat) privat.offen = false; zeichnen(); box.querySelector('.aw-meldung').textContent = 'Zwei Antworten passen nicht zusammen. Tippe oben auf „Jetzt ansehen“.'; return null; }
+    if (streit().length) { if (privat) privat.offen = false; zeichnen(); box.querySelector('.aw-meldung').textContent = 'Eine Frage ist noch offen oder zwei Antworten passen nicht zusammen. Tippe oben auf „Jetzt ansehen“.'; return null; }
     var ctx = c; if (!c.vordrucke) return fuellenAlle(liste, m, eine);
     return c.vordrucke(liste.map(function (x) { return x.vordruck; }), function () { if (ctx !== c) return null; seite = 'paket'; zeichnen(); return fuellenAlle(liste, box.querySelector('.aw-meldung'), eine); });
   }

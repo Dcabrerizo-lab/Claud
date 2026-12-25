@@ -400,7 +400,7 @@ var AkteAnlagen = (function () {
   function fehlendeVm(a, tag) { var sp = sperren(a, 'WBA'); if (sp.length) return personFragen(sp); if (wbaAlt(a, tag)) return [STANDFRAGE]; var w = wbaVon(a, tag); return K().fehlende(a, tag).filter(function (f) { return f.seite === 'vermoegen'; }).concat(jn(w.vermoegenStimmt) === 'ja' ? [] : [Object.assign({ id: 'vermoegenStimmt', seite: 'WBA' }, w.vermoegenStimmt === 'nein' ? { grund: 'aktualisieren' } : null)]); }
   // Bedarfsgemeinschaft sicher? Sonst darf nichts für alle verneint werden
   function sicher(a, tag) {
-    return !unklare(a, tag).length && !K().fehlende(a, tag).some(function (f) { return /^(wohnen|personenWohnung)$/.test(f.id); }) && a.personen.every(function (p, i) { return K().blatt(p, i, tag) !== null; }); // Rest nennt Akte.fehlende()
+    return !unklare(a, tag).length && !K().fehlende(a, tag).some(function (f) { return /^(wohnen|personenWohnung|umgezogen|wohnungPruefen)$/.test(f.id); }) && a.personen.every(function (p, i) { return K().blatt(p, i, tag) !== null; }); // Rest nennt Akte.fehlende()
   }
   // Leistungen für ein Kind stehen leicht zweimal da (beim Elternteil und beim Kind)
   var FUERKIND = ['Kindergeld', 'Kinderzuschlag', 'Unterhalt', 'Unterhaltsvorschuss'];
@@ -442,7 +442,7 @@ var AkteAnlagen = (function () {
       var ad = anschrift(a); s.t('txtfPersonStr', ad.str); s.t('txtfPersonHausNr', ad.nr); s.t('txtfPersonPlz', ad.plz); s.t('txtfPersonOrt', ad.ort); aus(ha, /^rbtnWohnsituation$/);
       tabelle(a.personen.map(function (p, i) { return i ? [txt(p.vor), txt(p.nach), datum(p.geb, true, tag), verhaeltnis(a, i, w)] : []; }).slice(1).filter(function (z) { return z.every(Boolean); }), ['txtfWohnenVorname', 'txtfWohnenName', 'dateWohnenGeb', 'txtfWohnenVerwandt'], 1, 7);
     }
-    if (jn(w.wohnungStimmt) === 'ja') {
+    if (jn(w.wohnungStimmt) === 'ja' && K().wohnungGilt(a)) { // nach einem Umzug erst bestätigen lassen
       aus(ha, /^rbtnBedarfUnterkunft$/); var miete = a.wohnen === 'miete', eigen = a.wohnen === 'eigentum';
       if (miete || eigen) { s.k('rbtnMiete', miete ? 'ja' : 'nein'); s.k('rbtnEigentum', eigen ? 'ja' : 'nein'); }
       if (miete) aus(kdu, /^(chbx|numf)Bedarf/);
@@ -462,7 +462,7 @@ var AkteAnlagen = (function () {
     s.k('rbtnAenderungVergangen', w.vergangen); if (w.vergangen === 'ja') tabelle(liste(a, w.aenderungen, ['art', 'tag'], tag).ganz, ['txtfAenderungName', 'txtfAenderungArt', 'dateAenderungTag'], 2, 4); // FALLE: Zeile 1 heißt im PDF Z2
     return s.aus;
   }
-  var AKTEWBA = GRUND.concat(ADR, ['familienstand', 'beziehung', 'keinWohnsitz', 'wohnen', 'personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'pauschalmiete', 'sonstigeKosten', 'sonstigerBetrag', 'arbeit', 'ag', 'selbstJetzt', 'zweiteStelle', 'ehrenamt', 'einnahmen', 'anspruchDritte', 'unfall']);
+  var AKTEWBA = GRUND.concat(ADR, ['familienstand', 'beziehung', 'keinWohnsitz', 'umgezogen', 'wohnungPruefen', 'wohnen', 'personenWohnung', 'pauschal', 'grundmiete', 'nebenkosten', 'heizkosten', 'pauschalmiete', 'sonstigeKosten', 'sonstigerBetrag', 'arbeit', 'ag', 'selbstJetzt', 'zweiteStelle', 'ehrenamt', 'einnahmen', 'anspruchDritte', 'unfall']);
   function fehlendeWba(a, tag) {
     var l = lage(a, tag), w = l.w, aus = grundlage(a, tag, function () { return true; }, AKTEWBA), da = function (id, i) { return aus.some(function (y) { return y.id === id && y.person === i; }); };
     var f = function (id, person, mehr) { var y = Object.assign({ id: id, seite: 'WBA' }, mehr); if (person != null) y.person = person; aus.push(y); };
