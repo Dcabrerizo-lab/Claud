@@ -86,7 +86,7 @@ var AusweisAntrag = (function () {
     var t = function (k, v) { v = txt(v); if (v) aus.push({ k: k, wert: v }); }, x = function (k, an) { if (an !== false) aus.push({ k: k }); }, ja = function (k, v) { if (jn(v)) x(k + (v === 'ja' ? 'j' : 'n')); };
     var pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, q = (pr.personen || {})[p.id] || {}, an = haus(a), erst = g.art === 'erst', aend = g.art === 'aenderung', s = stoer(g);
     x('erst', erst); x('aend', aend); if (aend || g.frueher === 'ja') { t('behoerde', g.behoerde); t('az', g.az); } ja('fr', g.frueher);
-    t('nach', p.nach); t('vor', p.vor); t('name', txt(p.nach) && txt(p.vor) ? txt(p.vor) + ' ' + txt(p.nach) : ''); t('gebname', p.geburtsname); t('geb', K.datumLage(p.geb, 'vor', tag)); if ('wmdk'.indexOf(q.geschlecht || '-') >= 0) x('g_' + q.geschlecht); t('staat', p.staat); t('tel', p.tel);
+    t('nach', p.nach); t('vor', p.vor); t('name', txt(p.nach) && txt(p.vor) ? (L === 'NI' ? txt(p.nach) + ', ' + txt(p.vor) : txt(p.vor) + ' ' + txt(p.nach)) : ''); t('gebname', p.geburtsname); t('geb', K.datumLage(p.geb, 'vor', tag)); if ('wmdk'.indexOf(q.geschlecht || '-') >= 0) x('g_' + q.geschlecht); t('staat', p.staat); t('tel', p.tel);
     if (an) { t('str', an.str); t('nr', an.nr); t('plz', an.plz); t('ort', an.ort); t('strnr', an.str + ' ' + an.nr); t('plzort', an.plz + ' ' + an.ort); t('anschrift', an.str + ' ' + an.nr + ', ' + an.plz + ' ' + an.ort); }
     ja('erw', erwerb(p)); x('abhaengig', p.arbeit === 'ja' && !!txt(p.ag) && !/landesamt für gesundheit|lageso|auswärtig/i.test(p.ag) && jn((p.jn || {}).selbstJetzt) !== 'ja');
     var v = vertretung(a, i); if (v && v.ok) {
@@ -106,20 +106,23 @@ var AusweisAntrag = (function () {
     else { ae.slice(0, F.a).forEach(function (y, n) { rest('a' + (n + 1) + '_', y); }); (F.r ? kh : kl).slice(0, F.k).forEach(function (y, n) { rest('k' + (n + 1) + '_', y); }); if (F.r && reha.length === 1) rest('r1_', reha[0]); if (L === 'BY' && reha.length === 1 && kl.indexOf(reha[0]) < F.k) { t('traeger', reha[0].traeger); t('traegerNr', reha[0].vnr); } }
     var pf = g.pflege || {}, ps = stand(pf, PSTAND), beiKasse = /^(laeuft|abgelehnt|bewilligt)$/.test(ps); if (ps && ps !== 'sozialamt') x('pf_' + ps); x('pf_ja', beiKasse || ps === 'sozialamt'); x('pf_antrag', beiKasse);
     if (beiKasse) { if (L !== 'BE' || ps === 'laeuft') t('pf_am', K.datum(pf.am)); // Berlin: Datum gehört nur zu „noch keinen Pflegegrad, aber beantragt“
-       t('pf_kasse', pf.kasse || p.kasse); t('pf_vnr', pf.vnr || (p.pg || {}).vnr); if (ps === 'laeuft') t('pf_untersuchung', K.datum(pf.untersuchung)); if (ps === 'bewilligt') { if (/^[1-5]$/.test(txt(pf.grad))) { t('pf_grad', pf.grad); x('pf_grad' + txt(pf.grad)); if (pf.gutachten === 'ja') x('pf_gutachten'); } t('pf_ab', tagMonat(pf.ab)); } }
+       t('pf_kasse', pf.kasse || p.kasse); t('pf_vnr', pf.vnr || (p.pg || {}).vnr); if (ps === 'laeuft') t('pf_untersuchung', K.datum(pf.untersuchung)); if (ps === 'bewilligt' && (L !== 'BE' || pf.gutachten === 'ja')) { if (/^[1-5]$/.test(txt(pf.grad))) { t('pf_grad', pf.grad); // Berlin: Grad und Datum gehören zum Kästchen „Ich habe ein Pflegegutachten“, nie ohne dieses Kreuz
+      x('pf_grad' + txt(pf.grad)); if (pf.gutachten === 'ja') x('pf_gutachten'); } t('pf_ab', tagMonat(pf.ab)); } }
     var r = g.rente || {}, rs = stand(r, RSTAND); if (rs) x('rt_' + rs); x('rt_antrag', !!rs && rs !== 'kein'); if (rs && rs !== 'kein') { t('rt_am', K.datum(r.am)); t('rt_traeger', r.traeger); t('rt_vnr', r.vnr); if (rs === 'laeuft') t('rt_untersuchung', K.datum(r.untersuchung)); if (rs === 'bewilligt') t('rt_ab', tagMonat(r.ab)); }
     var nicht = FASSUNGEN.filter(function (y) { return y.art === aus.art; })[0].nicht, neu = aus.filter(function (e) { return !nicht.test(e.k); }); neu.art = aus.art; return neu;
   }
 
   // ---------- Was SoLo nicht einträgt (Kürzel für die Oberfläche); ergebnis = Rückgabe von fuellen() ----------
-  var IMMER = { BY: ['gdbErwartung', 'gehhilfen', 'schmerztagebuch', 'hoertest', 'blindengeld', 'behandlungGeplant', 'grenzarbeit', 'passfoto', 'erwerbFreiwillig'], BE: ['kontaktmoeglichkeit', 'arbeitgeber', 'sonderfahrdienst', 'gutachtenAndere', 'kenntnisnahme'],
-    BB: ['aktenzeichen', 'titel', 'email', 'informationsmaterial'], HE: ['amtWaehlen', 'tagebuecher', 'sehhilfe', 'blindengeld', 'beigefuegt', 'datenweitergabe'], NI: ['weitereStoerungen', 'blindengeld', 'tagebuecher', 'unterlagenHausarzt', 'beigefuegt', 'datenweitergabe'], DB: [] };
+  var IMMER = { BY: ['gdbErwartung', 'gehhilfen', 'schmerztagebuch', 'hoertest', 'blindengeld', 'behandlungGeplant', 'grenzarbeit', 'passfoto', 'erwerbFreiwillig', 'einschraenkungAuskunft'], BE: ['kontaktmoeglichkeit', 'arbeitgeber', 'sonderfahrdienst', 'gutachtenAndere', 'kenntnisnahme'],
+    BB: ['aktenzeichen', 'titel', 'email', 'informationsmaterial', 'beigefuegt', 'einschraenkungAuskunft'], HE: ['email', 'bemerkungen', 'amtWaehlen', 'tagebuecher', 'sehhilfe', 'blindengeld', 'beigefuegt', 'datenweitergabe'], NI: ['weitereStoerungen', 'blindengeld', 'tagebuecher', 'unterlagenHausarzt', 'beigefuegt', 'datenweitergabe', 'einschraenkungAuskunft'], DB: [] };
   function v0(a, i) { var v = vertretung(a, i); return !!v && !v.ok; }
   function vonHand(a, privat, tag, land, i, ergebnis) {
     a = aktuell(a, tag); var L = form(land), F = LAND[L], p = a.personen[i], g = p.sb || {}, aus = ['unterschrift', 'schweigepflicht', 'steuerId', 'rueckwirkend', 'ausschluss', 'andereStellen'].concat(IMMER[L]), l = eintraege(a, privat, tag, land, i), K = A(), dazu = function (k) { if (aus.indexOf(k) < 0) aus.push(k); };
     var pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || {}; if (!/^[wmdk]$/.test(((pr.personen || {})[p.id] || {}).geschlecht || '') ) dazu('geschlecht'); if (!haus(a)) dazu('anschrift'); if (v0(a, i)) dazu('vertretungPerson'); if (!txt(p.geburtsname)) dazu('geburtsname'); if (!txt(p.tel)) dazu('telefon');
     if (txt(p.staat) && !/^deutsch/i.test(txt(p.staat))) dazu('aufenthaltstitel'); if ((g.art === 'aenderung' || g.frueher === 'ja') && !(txt(g.behoerde) && txt(g.az))) dazu('fruehererBescheid'); if (L === 'HE' && (g.art === 'aenderung' || g.frueher === 'ja')) dazu('bisherigerGdb');
-    var v = vertretung(a, i); if (v) { dazu('nachweisVertretung'); if (L !== 'BE' && L !== 'NI') dazu('geschlechtVertretung'); if (v.sorge === 'gemeinsam' && !(L === 'BE' && vertreterOk(g.vertretung2 || {}))) dazu('zweiterElternteil'); if (v.art === 'eltern') dazu('sorgeErklaerung'); }
+    var v = vertretung(a, i); if (L === 'NI' && (g.art === 'aenderung' || g.frueher === 'ja')) dazu('anschriftFruehereBehoerde');
+    if (v) { dazu('nachweisVertretung'); if (L === 'BY' && v.art === 'betreuung') dazu('betreuerBis'); if (L === 'BB' || L === 'HE') dazu('emailVertretung'); if (L === 'BB') dazu('titelVertretung'); if (L === 'NI' && v.art === 'bevollmaechtigt') dazu('schweigepflichtPersoenlich'); // Punkt 9: nicht von Bevollmächtigten zu unterschreiben
+      if (L !== 'BE' && L !== 'NI') dazu('geschlechtVertretung'); if (v.sorge === 'gemeinsam' && !(L === 'BE' && vertreterOk(g.vertretung2 || {}))) dazu('zweiterElternteil'); if (v.art === 'eltern') dazu('sorgeErklaerung'); }
     var s = stoer(g), ae = gut(g.aerzte, g), kl = gut(g.kliniken, g), reha = kl.filter(function (y) { return y.reha === true; }), kh = kl.length - reha.length; if (F.s && s.length > F.s) dazu('mehrStoerungen');
     if (F.a && (ae.length > F.a || (F.r ? kh : kl.length) > F.k)) dazu('mehrBehandlungen'); if ((L === 'BB' || L === 'BY') && reha.length > 1) dazu('reha'); if (L === 'BY' && ae.concat(kl).some(function (y) { return y.nr.length > 1; })) dazu('zuNummer');
     if (L === 'BE' && s.some(function (y, n) { return [ae, reha, kl.filter(function (z) { return z.reha !== true; })].some(function (w) { return w.filter(function (z) { return z.nr.indexOf(n + 1) >= 0; }).length > 1; }); })) dazu('mehrBehandlungen');
@@ -241,13 +244,13 @@ var AusweisAntrag = (function () {
     });
   }
   // Nie halbe Zeilen: Passt ein Teil einer Gruppe nicht ins Feld, bleibt die ganze Gruppe leer und steht in zuLang. Passt der Name der Person nicht, bleibt das ganze Blatt leer (nameZuLang)
-  function gruppe(k) { var m = /^(?:[en]?(s\d)|([akr]\d|p\d[akr]|h|v|e|e2))_/.exec(k); return m ? m[1] || m[2] : /^(str|nr|plz|ort|strnr|plzort|anschrift)$/.test(k) ? 'adr' : ''; }
-  function fuellen(P, bytes, liste) {
+  function gruppe(k) { var m = /^(?:[en]?(s\d)|(pf|rt|[akr]\d|p\d[akr]|h|v|e|e2))_/.exec(k); return m ? m[1] || m[2] : /^(str|nr|plz|ort|strnr|plzort|anschrift)$/.test(k) ? 'adr' : ''; }
+  function fuellen(P, bytes, liste, zeichner) { // zeichner: src/schriftzug.js, für Buchstaben, die die Schrift des Vordrucks nicht kennt
     var extra = nach(liste.art), teil = function (l) { l.art = liste.art; return l; }, erste = liste.filter(function (e) { return !extra.ziel(e); }), los = function (weg) {
       var name = weg === true, raus = function (e) { return name || weg.indexOf(gruppe(e.k)) >= 0; }, zu = liste.filter(raus).map(function (e) { return e.k; });
-      return W().fuellen(P, bytes, teil(erste.filter(function (e) { return !raus(e); })), FASSUNGEN).then(function (r) { r.zuLang = r.zuLang.concat(zu); if (name) r.nameZuLang = true; return zusatz(P, r, liste.filter(function (e) { return !raus(e) && extra.ziel(e); }).map(extra.ziel), extra.leeren); });
+      return W().fuellen(P, bytes, teil(erste.filter(function (e) { return !raus(e); })), FASSUNGEN, zeichner).then(function (r) { r.zuLang = r.zuLang.concat(zu); if (name) r.nameZuLang = true; return zusatz(P, r, liste.filter(function (e) { return !raus(e) && extra.ziel(e); }).map(extra.ziel), extra.leeren); });
     };
-    return W().fuellen(P, bytes, teil(erste), FASSUNGEN).then(function (r) {
+    return W().fuellen(P, bytes, teil(erste), FASSUNGEN, zeichner).then(function (r) {
       if (r.zuLang.some(function (k) { return k === 'nach' || k === 'vor'; })) return los(true);
       var raus = r.zuLang.map(gruppe).filter(Boolean); raus.forEach(function (g) { if (/^s\d$/.test(g)) ['a', 'k', 'r'].forEach(function (x) { raus.push('p' + g.charAt(1) + x); }); }); // Berlin: Behandlung steht auf der Seite der Gesundheitsstörung
       return los(raus);

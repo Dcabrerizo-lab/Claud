@@ -5,8 +5,8 @@
 // Nicht doppelt: Die Kachel „Pflegegrad beantragen“ der App führt in die Antragsmappe, die Einschätzung steht in erweiterungen/pflege.js. Dieses Modul liefert nur das Schreiben mit den Daten
 // der Akte. Gesundheitsangaben und das Ergebnis der Einschätzung stehen nie darin (reiner Antrag).
 // Angaben je Person in p.pg: stand (Tag der letzten Bestätigung; Aufenthalt und Pflegezeit gelten nur im selben Kalendermonat), vnrUnbekannt, post { str, nr, plz, ort } (Postanschrift ohne feste Wohnung), antrag ja|nein, art erst|hoeher, versicherung gesetzlich|privat, vnr, kasseAnschrift, leistungen [geld, sach, kombi, heim, beratung], keine Wahl = ['offen'],
-//   wo zuhause|krankenhaus|reha|hospiz|heim, weiter ja|nein (Begutachtung dort für die Zeit danach nötig), palliativ, pflegezeit, familienpflegezeit ja|nein, schreibt selbst|eltern|bevollmaechtigt|betreuer,
-//   vertreter { vor, nach, str, nr, plz, ort, tel } (leer = antragstellende Person der Akte), termin (Name und Telefon für den Termin)
+//   wo zuhause|krankenhaus|reha|hospiz|heim, weiter ja|nein (Begutachtung dort für die Zeit danach nötig), palliativ, pflegezeit, familienpflegezeit ja|nein, schreibt selbst|eltern|vormund|bevollmaechtigt|betreuer, heimAnschrift (nur bei wo = heim),
+//   vertreter { vor, nach, str, nr, plz, ort, tel } (leer = antragstellende Person der Akte; bei „eltern“ nur, wenn das Kind in der Akte ihr leibliches oder angenommenes ist), termin (Name und Telefon für den Termin)
 var PflegegradAntrag = (function () {
   'use strict';
   /* global Akte */
@@ -14,7 +14,7 @@ var PflegegradAntrag = (function () {
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var WO = { zuhause: 'zu Hause', krankenhaus: 'im Krankenhaus', reha: 'in einer stationären Rehabilitationseinrichtung', hospiz: 'in einem Hospiz', heim: 'in einem Pflegeheim' };
   var LEISTUNG = { geld: 'Pflegegeld', sach: 'Pflegesachleistung (Pflegedienst)', kombi: 'Kombination aus Pflegegeld und Pflegesachleistung', heim: 'Leistungen bei Pflege im Heim', beratung: 'Pflegeberatung' };
-  var SCHREIBT = { selbst: '', eltern: 'als Elternteil', bevollmaechtigt: 'mit Vollmacht', betreuer: 'als rechtliche Betreuung' };
+  var SCHREIBT = { selbst: '', eltern: 'als Elternteil', vormund: 'als Vormund', bevollmaechtigt: 'mit Vollmacht', betreuer: 'als rechtliche Betreuung' };
   var zeitGilt = function (g) { return !!WO[g.wo] && !/^(heim|hospiz)$/.test(g.wo); };
   // [id, Antworten, nur wenn]
   var FRAGEN = [['art', ['erst', 'hoeher']], ['versicherung', ['gesetzlich', 'privat']], ['schreibt', Object.keys(SCHREIBT)], ['wo', Object.keys(WO)],
@@ -34,6 +34,7 @@ var PflegegradAntrag = (function () {
   function vertreter(a, i) {
     var g = a.personen[i].pg || {}; if (!gw(g, 'schreibt') || g.schreibt === 'selbst') return null;
     var v = g.vertreter || {}; if (txt(v.vor) || txt(v.nach)) return { p: v, an: anschrift(v) };
+    if (g.schreibt === 'eltern' && !(a.personen[i].rolle === 'kind' && a.personen[i].beziehung === 'leiblich')) return { p: {}, an: null }; // Kind der Partnerin, Enkel, Pflegekind: Elternteil fragen, nie „mein Kind“ behaupten
     return i ? { p: a.personen[0], an: haus(a, i) } : { p: {}, an: null }; // Vertretung der antragstellenden Person selbst: eigene Angaben nötig
   }
   function leistungen(g) { var l = Array.isArray(g.leistungen) ? g.leistungen : [], w = Object.keys(LEISTUNG).filter(function (k) { return l.indexOf(k) >= 0; }); return w.length ? w : l.indexOf('offen') >= 0 ? ['offen'] : []; }
@@ -49,7 +50,8 @@ var PflegegradAntrag = (function () {
       FRAGEN.forEach(function (q) { if ((!q[2] || q[2](g)) && !wert(g, q)) dazu(q[0], 'pgAntrag'); });
       if (!leistungen(g).length) dazu('leistungen', 'pgAntrag');
       var v = vertreter(a, i); if (v && (!name(v.p) || !v.an)) dazu('vertreter', 'pgAntrag');
-      if (x !== null && gw(g, 'schreibt') && (x < 18 ? g.schreibt === 'selbst' : g.schreibt === 'eltern')) dazu('schreibt', 'pgAntrag', 'widerspruch'); // Kinder nie selbst, Eltern nicht für Erwachsene
+      if (x !== null && gw(g, 'schreibt') && (x < 18) !== /^(eltern|vormund)$/.test(g.schreibt)) dazu('schreibt', 'pgAntrag', 'widerspruch'); // Kinder: Eltern oder Vormund. Erwachsene: selbst, mit Vollmacht oder rechtliche Betreuung (§ 1814 BGB: nur Volljährige)
+      if (gw(g, 'wo') === 'heim' && !txt(g.heimAnschrift)) dazu('heimAnschrift', 'pgAntrag');
       if (gw(g, 'versicherung') === 'gesetzlich' && (p.jn || {}).gesetzlich === 'nein') dazu('versicherung', 'pgAntrag', 'widerspruch');
     });
     return aus;
@@ -69,21 +71,22 @@ var PflegegradAntrag = (function () {
   function brief(a, tag, i) {
     var p = a.personen[i] || {}, g = p.pg || {}; if (g.antrag !== 'ja' || fehlende(a, tag).some(function (f) { return f.person === i; })) return null;
     var v = vertreter(a, i), an = haus(a, i), ges = g.versicherung === 'gesetzlich', hoeher = g.art === 'hoeher', n = name(p), e = eilig(g), l = leistungen(g), s = ['Sehr geehrte Damen und Herren,'];
-    var fuer = v ? { eltern: 'für mein Kind ' + n, bevollmaechtigt: 'mit Vollmacht für ' + n, betreuer: 'als rechtliche Betreuung für ' + n }[g.schreibt] + ' ' : '';
+    var fuer = v ? { eltern: 'für mein Kind ' + n, vormund: 'als Vormund für ' + n, bevollmaechtigt: 'mit Vollmacht für ' + n, betreuer: 'als rechtliche Betreuung für ' + n }[g.schreibt] + ' ' : '';
     s.push('hiermit beantrage ich ' + fuer + (ges ? 'Leistungen der sozialen Pflegeversicherung nach dem SGB XI' : 'Leistungen aus der privaten Pflegepflichtversicherung') + (hoeher ? ' und die Einstufung in einen höheren Pflegegrad.' : ' und die Feststellung des Pflegegrades.'));
     s.push(l[0] !== 'offen' ? 'Gewünscht: ' + l.map(function (k) { return LEISTUNG[k]; }).join(', ') + '.' : 'Welche Leistungen gewünscht sind, teile ich nach der Entscheidung mit. Bitte beraten Sie mich dazu.');
-    if (g.wo !== 'zuhause') s.push((v ? n + ' ist zurzeit ' : 'Ich bin zurzeit ') + WO[g.wo] + '.');
+    if (g.wo !== 'zuhause') s.push((v ? n + ' ist zurzeit ' : 'Ich bin zurzeit ') + WO[g.wo] + (g.wo === 'heim' ? ': ' + txt(g.heimAnschrift) : '') + '.');
     if (e) s.push('Bitte lassen Sie die Begutachtung beschleunigt durchführen' + (ges ? ' (§ 18a Abs. ' + e.absatz + ' SGB XI)' : '') + '. Grund: ' + e.gruende.join('; ') + '.');
     if (txt(g.termin)) s.push('Kontakt für den Termin der Begutachtung: ' + txt(g.termin) + '.');
     s.push('Bitte senden Sie mir eine Bestätigung über den Eingang dieses Antrags und mit dem Bescheid das vollständige Gutachten zu.');
     return { absender: v ? [name(v.p)].concat(v.an) : [n].concat(an), empfaenger: [(ges ? 'Pflegekasse bei: ' : 'Private Pflegepflichtversicherung: ') + txt(p.kasse)].concat(txt(g.kasseAnschrift) ? [txt(g.kasseAnschrift)] : []),
       betreff: hoeher ? 'Antrag auf einen höheren Pflegegrad' : 'Antrag auf Leistungen der Pflegeversicherung und Feststellung des Pflegegrades',
       bezug: 'Versicherte Person: ' + n + ', geboren am ' + A().datumLage(p.geb, 'vor', tag) + (txt(g.vnr) ? ', Versichertennummer ' + txt(g.vnr) : '') + (v ? ', wohnhaft ' + an.join(', ') : ''),
-      absaetze: s, gruss: 'Mit freundlichen Grüßen', anlagen: g.schreibt === 'bevollmaechtigt' ? ['Kopie der Vollmacht'] : g.schreibt === 'betreuer' ? ['Kopie des Betreuerausweises'] : [], offen: vonHand(a, i) };
+      absaetze: s, gruss: 'Mit freundlichen Grüßen', anlagen: g.schreibt === 'bevollmaechtigt' ? ['Kopie der Vollmacht'] : g.schreibt === 'betreuer' ? ['Kopie des Betreuerausweises'] : g.schreibt === 'vormund' ? ['Kopie der Bestallungsurkunde'] : [], offen: vonHand(a, i) };
   }
   function vonHand(a, i) {
-    var g = (a.personen[i] || {}).pg || {}, aus = ['ortDatum', 'unterschrift']; if (!txt(g.kasseAnschrift)) aus.push('anschriftKasse'); if (!txt(g.vnr)) aus.push('vnr');
-    if (g.art === 'hoeher') aus.push('bisherigerPflegegrad'); if (g.schreibt === 'bevollmaechtigt') aus.push('vollmacht'); if (g.schreibt === 'betreuer') aus.push('betreuerausweis');
+    var g = (a.personen[i] || {}).pg || {}, aus = ['ortDatum', 'unterschrift', 'sofortAbschicken']; // Geld gibt es erst ab dem Monat, in dem der Antrag bei der Kasse ist (§ 33 Abs. 1 SGB XI)
+    if (!txt(g.kasseAnschrift)) aus.push('anschriftKasse'); if (!txt(g.vnr)) aus.push('vnr');
+    if (g.art === 'hoeher') aus.push('bisherigerPflegegrad'); if (g.schreibt === 'bevollmaechtigt') aus.push('vollmacht'); if (g.schreibt === 'betreuer') aus.push('betreuerausweis'); if (g.schreibt === 'vormund') aus.push('bestallungsurkunde'); if (g.wo === 'heim' && mitGeld(g)) aus.push('pflegegeldImHeim'); // Pflegegeld ist für die Pflege zu Hause (§ 37 SGB XI)
     if (mitGeld(g)) aus.push('konto'); return aus.concat('formularDerKasse'); // die Kasse schickt danach meist ihr eigenes Formular: dafür das Datenblatt
   }
 
@@ -95,7 +98,7 @@ var PflegegradAntrag = (function () {
       an = haus(a, f.person); gruppe = 'Pflegebedürftige Person' + zu; t('Nachname', p.nach); t('Vorname', p.vor); t('Geburtsname', p.geburtsname); t('Geburtsdatum', K.datumLage(p.geb, 'vor', tag)); t('Geschlecht', { w: 'weiblich', m: 'männlich', d: 'divers' }[q.geschlecht]);
       t('Familienstand', { eingetragen: 'eingetragene Lebenspartnerschaft', getrennt: 'getrennt lebend', aufgehoben: 'Lebenspartnerschaft aufgehoben' }[p.familienstand] || (K.FAM.indexOf(p.familienstand) >= 0 ? p.familienstand : ''));
       if (an) t('Anschrift', an.join(', ')); t('Telefon', p.tel); t('Kranken- und Pflegekasse', p.kasse); t('Versicherung', gw(g, 'versicherung')); t('Versichertennummer', g.vnr);
-      gruppe = 'Antrag' + zu; t('Art', { erst: 'erster Antrag', hoeher: 'höherer Pflegegrad' }[gw(g, 'art')]); if (l.length) t('Gewünschte Leistungen', l[0] === 'offen' ? 'noch offen' : l.map(function (k) { return LEISTUNG[k]; }).join(', ')); if (neu) { t('Aufenthalt zurzeit', WO[gw(g, 'wo')]); t('Begutachtung in der Einrichtung nötig', gw(g, 'weiter')); t('Ambulante palliative Versorgung', gw(g, 'palliativ')); t('Pflegezeit angekündigt', gw(g, 'pflegezeit')); t('Familienpflegezeit vereinbart', gw(g, 'familienpflegezeit')); } t('Kontakt für den Termin', g.termin);
+      gruppe = 'Antrag' + zu; t('Art', { erst: 'erster Antrag', hoeher: 'höherer Pflegegrad' }[gw(g, 'art')]); if (l.length) t('Gewünschte Leistungen', l[0] === 'offen' ? 'noch offen' : l.map(function (k) { return LEISTUNG[k]; }).join(', ')); if (neu) { t('Aufenthalt zurzeit', WO[gw(g, 'wo')]); if (gw(g, 'wo') === 'heim') t('Anschrift des Heims', g.heimAnschrift); t('Begutachtung in der Einrichtung nötig', gw(g, 'weiter')); t('Ambulante palliative Versorgung', gw(g, 'palliativ')); t('Pflegezeit angekündigt', gw(g, 'pflegezeit')); t('Familienpflegezeit vereinbart', gw(g, 'familienpflegezeit')); } t('Kontakt für den Termin', g.termin);
       if (v) { gruppe = 'Vertretung' + zu; t('Name', name(v.p)); t('Art der Vertretung', SCHREIBT[g.schreibt]); if (v.an) t('Anschrift', v.an.join(', ')); t('Telefon', v.p.tel); }
       if (p === ich && K.iban(pr.iban) && mitGeld(g)) { gruppe = 'Konto für Pflegegeld' + zu; t('Kontoinhaber', txt(pr.inhaber) || name(ich)); t('IBAN', K.iban(pr.iban)); } // Konto nur bei der Person, der es gehört
     });

@@ -82,3 +82,6 @@ Es gibt einen bundeseinheitlichen Antrag. `src/elterngeld-antrag.js`, Test am Or
 
 Jede Datei mit demselben Fingerabdruck geht in jedem Land; unbekannte Datei → Datenblatt.
 Fallen: „männlich“ ist im PDF falsch kodiert; Feldnamen passen oft nicht zur Frage (6c „Ausklammern 2E1 bis 2E6“, 2e „Familienstand 23 bis 29“). poppler (pdftoppm) zeigt die Kreuze dieser Datei nicht an, PDFium (Chrome) und eingeebnete Fassung schon: am Bild nur mit PDFium prüfen.
+
+Regeln für die Lebensmonate (`pruefeMonate()`), gelesen am 25.12.2026 auf gesetze-im-internet.de: § 4 BEEG (Basis je Elternteil höchstens 12, zusammen 12 + 2; Basis bis Monat 14; ab Monat 15 ohne Lücke; Mindestbezug 2; Frühgeburt 13/14/15/16 ab 6/8/12/16 Wochen; gleichzeitig nur ein Monat in den ersten zwölf, Ausnahmen Abs. 6), § 4b (Bonus 2 bis 4 Monate, gleichzeitig, am Stück), § 4c (allein), § 7 Abs. 1 (rückwirkend drei Lebensmonate), § 2a (Geschwister, angenommene Kinder ab Aufnahme).
+Nicht sicher und deshalb nie eingetragen (Grund `klaeren`): zählt der Partnerschaftsbonus für den Mindestbezug, Mutterschaftsmonate der Mutter im gemeinsamen Umfang, Stiefkind-Adoption (ab Geburt oder ab Aufnahme).
