@@ -1,0 +1,56 @@
+// „Antrag ausfüllen lassen“ erst bei Bedarf laden (Startgröße; gleicher Weg wie src/ausfuellhilfe-lader.js, dort ausführlich erklärt).
+// Beim Start steht nur dieser Lader. scripts/build.js (antragswegCode) legt src/pdf-ausfuellen.js, src/akte.js, src/antragsweg.js und
+// src/antragsweg-app.js ab: Web als gepackter Datenblock id="solo-daten-antragsweg" (CSP über Prüfsumme), App als module/antragsweg.js.
+// Das geladene Modul ersetzt die globale Variable AntragswegApp. Nur in SoLo Start (UMFAENGE.start.antragsweg).
+/* global SprachLaden */
+/* exported AntragswegApp */
+var AntragswegApp = (function () {
+  'use strict';
+  var KANN = ['ggeld']; // Anträge aus ANTRAEGE in src/antragsweg-app.js (test/test-pdf-ausfuellen.js vergleicht)
+  var ctx = null, echt = null, laeuft = false, warten = [], nr = 0, lader;
+  function fertig() {
+    laeuft = false;
+    if (!echt && window.AntragswegApp && window.AntragswegApp !== lader) { echt = window.AntragswegApp; if (ctx) echt.init(ctx); }
+    var w = warten; warten = [];
+    w.forEach(function (f) { f(echt); });
+  }
+  function ausBlock(el) {
+    try {
+      var j = JSON.parse(el.textContent), bin = atob(j[2]), z = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i);
+      var s = document.createElement('script');
+      s.textContent = SprachLaden.utf8(SprachLaden.entpacke(z, j[1]));
+      (document.head || document.body).appendChild(s);
+      if (el.parentNode) el.parentNode.removeChild(el);
+    } catch (e) { /* bleibt ungeladen */ }
+    fertig();
+  }
+  function laden(fn) {
+    if (echt) { fn(echt); return; }
+    warten.push(fn);
+    if (laeuft) return;
+    laeuft = true;
+    var el = document.getElementById('solo-daten-antragsweg');
+    if (el) { ausBlock(el); return; }
+    var m = document.querySelector('meta[name="solo-antragsweg"]'), src = m && m.getAttribute('content');
+    if (!src || !/^module\/[a-z-]+\.js$/.test(src)) { fertig(); return; }
+    var s = document.createElement('script');
+    s.src = src; s.onload = fertig; s.onerror = fertig;
+    (document.head || document.body).appendChild(s);
+  }
+  lader = {
+    LOESCHTEIL: 'ant.teil', // Rückfrage „Angaben löschen“ (src/app.js LOESCH_TEILE)
+    init: function (c) { ctx = c; },
+    // Wechselt der Vorgang, während noch geladen wird, öffnet sich danach nichts mehr
+    kann: function (id) { return KANN.indexOf(id) >= 0; },
+    oeffnen: function (id) { var n = ++nr, v = ctx ? ctx.vorgang() : ''; laden(function (a) { if (a && ctx && n === nr && v === ctx.vorgang()) a.oeffnen(id); }); },
+    text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
+    // Satz im Kasten „An meine Beratungsstelle geben“: nur, wenn es im geöffneten Vorgang einen ausgefüllten Antrag gibt
+    nichtMit: function () { var v = null; if (ctx) ctx.laden('lotse.akte', function (x) { v = x; }); return v ? ctx.t('ant.nichtMit') : ''; },
+    laden: laden,
+    offen: function () { return false; }, liest: function () { return false; }, schliessen: function () {}, sprache: function () {},
+    zuruecksetzen: function () { nr++; },
+    lader: true
+  };
+  return lader;
+})();

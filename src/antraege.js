@@ -211,6 +211,7 @@ var Antraege = (function () {
     // Abgeschickt / Widerspruch eingelegt: Nachfragen, später Untätigkeitsklage
     if (e.s === 'ab' || e.s === 'wid') art.appendChild(untaetigEl(id, e, h));
     var btns = el('div', 'btns');
+    if (e.s === 'vor' && ctx.ausfuellen && ctx.ausfuellen(id)) { var af = knopfEl('btn primary klein ant-ausfuellen', t('ant.ausfuellen'), function () { ctx.ausfuellen(id)(); }); btns.appendChild(af); }
     if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn klein', t('ant.mappe'), function () { ctx.mappe(id); }));
     // Bescheid da: direkt zur Bescheid-Prüfung („Brief prüfen“ mit der passenden Stelle, Datum des Bescheids übernommen; Prozesstest 13.12.2026)
     if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn primary klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null, nachWid); }); btns.appendChild(bp); }
@@ -317,7 +318,8 @@ var Antraege = (function () {
   function neu() { if (ctx && ctx.neu) { try { ctx.neu(); } catch (e) {} } render(); }
 
   // ctx = { t, datum(d), gewaehlt() → [id], altAbgeschickt(), mappeBegonnen(), name(id), nameDe(id), empfaenger(id) → [Zeilen], absender() → { zeilen, ort },
-  //         textAusgeben(text, titel, msg), mappe(id), neu() }
+  //         textAusgeben(text, titel, msg), mappe(id), neu(),
+  //         ausfuellen(id) → Funktion, die den Antragsweg öffnet, oder null }
   function init(c) {
     ctx = c;
     speicher.laden(function (v) { daten = normiere(v); geladen = true; neu(); });

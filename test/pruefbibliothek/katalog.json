@@ -4742,6 +4742,101 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antragsweg-app",
+   "bereich": "Bedienung",
+   "pruefung": "Antrag ausfüllen lassen in SoLo Start: Kette Check → Antragsmappe → Antragsweg → Vordrucke wählen → Druckdatei im echten Browser; Vorgang wechseln und zurück ohne Verlust und ohne Angaben des anderen Vorgangs; Neuladen, PIN, Löschen; Haushaltsakte, Konto und Nummern nie in der Weitergabe; benutzte, fremde und kaputte Dateien abgelehnt; Schrift 200 %, Arabisch, hell/dunkel, Handy/PC",
+   "herkunft": "Auftrag David 25.12.2026 (Antragsweg in die App)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-app-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-bekannt",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Was aus Check, Konto oder anderer Seite bekannt ist, wird nie über „Weiter“ zum Gegenteil (jeder Fakt × Haushalt × neue/alte Akte), Gegenprobe ohne Fakt; Elternteil außerhalb und Anlage UH3; IBAN und Konto; Aufenthaltstitel nur mit eigener Antwort; Check später geändert → Hinweis, nichts still ersetzt; Person entfernen und zurückholen [aw-bekannt]",
+   "herkunft": "Prüfer-Funde E2, M1, M3 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-bekannt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-wer",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Fakt aus dem Check meint eine Person, die der Vordruck nicht oder woanders fragt (Kind unter 15 nur Anlage KI, 15 bis 24 eigene Anlage EK, ab 25 nicht im Antrag): jeder Fakt × Haushalt × Alter; nie bei der falschen Person vorausgefüllt, nie still das Gegenteil, kein erzwungener Widerspruch, jede gemeinte Person angebbar",
+   "herkunft": "Prüfer-Funde N2, N3 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-wer"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-kg-aussen",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Kindergeld bekommt jemand außerhalb des Haushalts (getrennte Eltern, Wechselmodell): eigene Antwort, zählt im Vordruck wie Nein, nie ein Widerspruch, auch nicht nach einer anderen Antwort oder geändertem Check",
+   "herkunft": "Prüfer-Fund K1 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-kg-aussen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-seit",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg und Anlagen: „Seit wann getrennt/geschieden/aufgehoben?“ gilt nur für den Familienstand, zu dem es eingetragen wurde; ein Datum von früher oder ohne Stand steht nur zum Bestätigen da, nie still im Formular, nichts wird gelöscht",
+   "herkunft": "Fund bei Kindergeld/Kinderzuschlag, 25.12.2026 (gleiche Fehlerart in src/akte.js)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-seit"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie",

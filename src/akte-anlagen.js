@@ -94,7 +94,6 @@ var AkteAnlagen = (function () {
     UH1: [
       // „Seit wann“ in der Akte kann noch die Trennung meinen: Tag der Scheidung immer eigens fragen
       { id: 'scheidungAm', art: 'datum', vergangen: true, wenn: function (w, x) { return /^(geschieden|aufgehoben)$/.test(x.p.familienstand); }, frage: 'An welchem Tag wurde die Ehe geschieden oder die Partnerschaft aufgehoben?' },
-      { id: 'seitNeu', art: 'datum', vergangen: true, wenn: function (w, x) { return x.datumAlt && offenGetrennt(w, x); }, frage: 'Seit wann lebt ihr dauernd getrennt?' },
       { id: 'eheSeit', art: 'datum', vergangen: true, feld: 'dateUHBVerheiratet', wenn: offenGetrennt, vorTrennung: true, frage: 'Seit wann verheiratet oder verpartnert?' },
       { id: 'scheidungsantrag', art: 'kreuz', feld: 'chbxUHBScheidungAntrag', wenn: offenGetrennt, frage: 'Ist die Scheidung oder Aufhebung schon beantragt?' },
       { id: 'scheidungsantragAm', art: 'datum', vergangen: true, feld: 'dateUHBScheidungAntrag', wenn: function (w, x) { return offenGetrennt(w, x) && w('scheidungsantrag') === 'ja'; }, frage: 'Wann beantragt?' },
@@ -171,7 +170,7 @@ var AkteAnlagen = (function () {
   function personFragen(l) { return l.map(function (j) { return { id: 'person', seite: 'haushalt', person: j, grund: 'personenwechsel' }; }); }
   function ablage(a, person, vordruck, tag) {
     merken(a); var p = a.personen[person || 0], s = a.anlagen[p.id] = a.anlagen[p.id] || {}; if (!vordruck) return s;
-    var o = s[vordruck] = s[vordruck] || {}; if (!Object.keys(o).some(function (k) { return !/^(stand|bez|fam|seit)$/.test(k); })) { o.stand = tag; o.bez = p.beziehung || ''; o.fam = p.familienstand || ''; o.seit = datum(p.getrenntSeit); }
+    var o = s[vordruck] = s[vordruck] || {}; if (!Object.keys(o).some(function (k) { return !/^(stand|bez|fam|seit)$/.test(k); })) { o.stand = tag; o.bez = p.beziehung || ''; }
     return o;
   }
   // „Stimmt noch“ zu einer Anlage bzw. zu übernommenen Eltern
@@ -252,7 +251,7 @@ var AkteAnlagen = (function () {
     if (q.art === 'jn' || q.art === 'kreuz') return jn(v);
     if (q.art === 'wahl') return Object.prototype.hasOwnProperty.call(q.kreuze, v) ? v : '';
     if (q.art === 'bg') return bgIndex(x.a, v, x.tag) >= 0 && v !== x.p.id ? v : '';
-    if (q.art === 'datum') { var d = datum(v, q.vergangen, x.tag), t = q.vorTrennung ? datum(x.p.getrenntSeit) : ''; return d && t && iso(d) > iso(t) ? '' : d; }
+    if (q.art === 'datum') { var d = datum(v, q.vergangen, x.tag), t = q.vorTrennung ? K().seit(x.p, x.tag) : ''; return d && t && iso(d) > iso(t) ? '' : d; }
     if (v === UNBEKANNT && q.unbekannt) return '';
     if (q.art === 'monat') { var mo = monat(v); return mo && q.kuenftig && x.tag && mo.slice(3) + '-' + mo.slice(0, 2) < x.tag.slice(0, 7) ? '' : mo; } // „voraussichtlich“ nie in der Vergangenheit
     return q.art === 'betrag' ? K().betrag(v) : q.art === 'plz' ? plz(v) : txt(v);
@@ -266,7 +265,6 @@ var AkteAnlagen = (function () {
   // Alles, was für eine Anlage gilt: { x, w, fragen: [{ q, person }], quelle, wahl }
   function stand(a, v, i, tag) {
     var x = sicht(a, i, tag), o = Object.assign({}, (a.anlagen[x.p.id] || {})[v]), quelle = i, wahl = [], liste = FRAGEN[v], pruefen1 = false, waise = false, quelleAlt = false;
-    x.datumAlt = v === 'UH1' && !!o.fam && o.fam !== x.p.familienstand && o.seit === datum(x.p.getrenntSeit);
     if (v === 'UH3') {
       wahl = elternWahl(a, i, tag); var wie = o.elternWie && o.elternWie !== 'andere' ? o.elternWie : '';
       if (wie) {
@@ -302,7 +300,7 @@ var AkteAnlagen = (function () {
     var s = stand(a, v, i, tag), x = s.x; if (s.alt) return aus.concat({ id: 'stand', seite: v, person: i, grund: 'veraltet' });
     var da = function (id, seite) { if (!x.jn(id)) aus.push({ id: id, seite: seite, person: i }); };
     if (v === 'VE' && !K().datum(p.geb) && !aus.some(function (y) { return y.id === 'geb' && y.person === i; })) aus.push({ id: 'geb', seite: 'person', person: i }); // die Akte verlangt es bei „andere“ nicht
-    if (v === 'UH1' && p.familienstand === 'getrennt' && !datum(p.getrenntSeit, true, tag)) aus.push({ id: 'getrenntSeit', seite: 'familie', person: i });
+    if (v === 'UH1' && p.familienstand === 'getrennt' && !K().seit(p, tag)) aus.push({ id: 'getrenntSeit', seite: 'familie', person: i });
     if (v === 'UH3') {
       if (x.imHaushalt) { aus = aus.concat(grundlage(a, tag, function (y) { return y.person === 0; }, ADR)); if (x.eltern) aus = aus.concat(grundlage(a, tag, function (y) { return y.person === x.eltern; }, GRUND)); }
       if (p.rolle === 'kind' && !p.beziehung) aus.push({ id: 'beziehung', seite: 'familie', person: i });
@@ -329,7 +327,7 @@ var AkteAnlagen = (function () {
     if (v === 'VE') { if (p.rolle === 'partner') s.k('rbtnPartner', 'ja'); else if (st.w('partner') === 'ja') return []; }
     if (v === 'HG' && x.imHaushalt) { var mit = a.personen[x.eltern]; s.t('txtfBGVorname', txt(mit.vor)); s.t('txtfBGNachname', txt(mit.nach)); s.t('txtfVerwandschaftsverhaeltnis', 'Kind'); }
     if (v === 'UH1') {
-      var g = p.familienstand === 'getrennt', seit = !g ? st.w('scheidungAm') : x.datumAlt ? st.w('seitNeu') : datum(p.getrenntSeit, true, tag);
+      var g = p.familienstand === 'getrennt', seit = !g ? st.w('scheidungAm') : K().seit(p, tag);
       s.x(g ? 'chbxUHBVerheiratet' : 'chbxUHBScheidung', true); s.t(g ? 'dateUHBGetrennt' : 'dateUHBScheidung', seit);
     }
     if (v === 'UH3') {
