@@ -70,8 +70,11 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   // Über Start wieder zu „Brief bekommen“: „Zurück“ führt zur Auswahl
   await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
   ok('Start → Brief bekommen → Zurück: Auswahl, wieder zugeklappt', await p.isVisible('#briefWahlBtn') && !(await p.isVisible('#briefKacheln')));
+  const vorPdf = fehler.length;
   await p.setInputFiles('#elPdfFile', { name: 'kaputt.pdf', mimeType: 'application/pdf', buffer: Buffer.from('kein PDF') });
   await p.waitForSelector('#briefKacheln', { state: 'visible', timeout: 15000 }).catch(() => {});
+  // WebKit sperrt bei file:// (Ursprung null) den blob-Worker des PDF-Lesers; nur diese zwei Meldungen und nur aus diesem Schritt zählen nicht
+  fehler.push(...fehler.splice(vorPdf).filter((x) => !/^Cannot load blob:null\/|^Cross-origin script load denied/.test(String(x))));
   ok('[brief-wahl-zu] PDF nicht lesbar: Absender-Liste geht von selbst auf, niemand steckt fest', await p.isVisible('#briefKacheln'));
   // Widerspruch mit Bescheiddatum: die Frist steht beim Schreiben, eine Liste gibt es nicht
   await kachel(p, '#brief-pk');

@@ -42,6 +42,7 @@
   "bp.w.bz": "Lunile pentru care este valabilă decizia. După aceea aveți nevoie de o cerere de prelungire (Weiterbewilligungsantrag). Nu este data deciziei.",
   "bp.wg.p": "Scanați decizia privind Wohngeld. SoLo recalculează după Legea ajutorului pentru locuință.",
   "bp.wid.fehlt": "Mai lipsesc: {liste}. De aceea contestația nu are încă o motivare cu cifre. Totuși respectă termenul. Motivarea o trimiteți mai târziu.",
+  "briefe.wahl": "Fără fotografie: alegeți dumneavoastră expeditorul",
   "briefe.ab.lead": "Încărcați scrisoarea sau formularul. SoLo recunoaște ce este.",
   "briefe.ab.wahl": "Sau alegeți dumneavoastră:",
   "dn.set.t": "Sub termene, avertismente și indicații apare cu litere mici propoziția originală în germană. O puteți compara cu scrisoarea sau o puteți arăta cuiva.",
