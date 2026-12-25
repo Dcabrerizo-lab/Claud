@@ -4799,6 +4799,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antragsweg-kg-aussen",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Kindergeld bekommt jemand außerhalb des Haushalts (getrennte Eltern, Wechselmodell): eigene Antwort, zählt im Vordruck wie Nein, nie ein Widerspruch, auch nicht nach einer anderen Antwort oder geändertem Check",
+   "herkunft": "Prüfer-Fund K1 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-kg-aussen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie",

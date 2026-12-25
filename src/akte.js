@@ -188,21 +188,24 @@ var Akte = (function () {
   }
   // Kindergeld (Entscheidung 25.12.2026): Kind unter 25 im Haushalt und nichts dazu im Check → ausdrücklich fragen, je Kind; „Weiter“ beantwortet es nie.
   // Vordruck: EK Nr. 23 (Kreuz bei der Person, die es bekommt); beantragt → HA/WEP „andere Leistungen“; unklar oder offen → weder „Kindergeld“ noch „Keine“ ankreuzen
-  var KINDERGELD = ['ja', 'nein', 'beantragt', 'unklar'];
+  var KINDERGELD = ['ja', 'aussen', 'nein', 'beantragt', 'unklar']; // aussen: jemand außerhalb des Haushalts bekommt es (getrennte Eltern) → im Vordruck wie „nein“
   function erwachseneVon(a, tag) { return (a.personen || []).filter(function (p, i) { return /^(HA|WEP)$/.test(blatt(p, i, tag) || ''); }); }
+  function elternVon(a, tag) { return erwachseneVon(a, tag).filter(function (p) { return p.rolle !== 'kind'; }); }
   function bekommtKindergeld(a) { return (a.personen || []).some(function (p) { return einnahmen(p).indexOf('Kindergeld') >= 0; }); }
   function kindergeldFragen(a, tag) {
     if (((a.checkStand || {}).fakten || []).indexOf('ein|Kindergeld|0|ja') >= 0) return [];
     return (a.personen || []).map(function (p, i) { return i; }).filter(function (i) { return i && a.personen[i].rolle === 'kind' && unter(25)(a.personen[i], tag); });
   }
   function kindergeldAntwort(a, i, v, tag) {
-    var er = erwachseneVon(a, tag), ein = er.length === 1 ? er[0] : null; a.personen[i].kindergeld = v;
+    var er = elternVon(a, tag), ein = er.length === 1 ? er[0] : null; a.personen[i].kindergeld = v;
     var ja = kindergeldFragen(a, tag).some(function (k) { return a.personen[k].kindergeld === 'ja'; });
-    if (ja && ein && !bekommtKindergeld(a)) { ein.einnahmen = einnahmen(ein).filter(function (x) { return x !== 'Keine'; }).concat('Kindergeld'); a.kindergeldAuto = true; } // nur eine Person kommt in Frage
-    if (!ja && a.kindergeldAuto) { er.forEach(function (p) { p.einnahmen = einnahmen(p).filter(function (x) { return x !== 'Kindergeld'; }); }); delete a.kindergeldAuto; }
+    if (ja && ein && !bekommtKindergeld(a)) { ein.einnahmen = einnahmen(ein).filter(function (x) { return x !== 'Keine'; }).concat('Kindergeld'); a.kindergeldAuto = ein.id; } // nur eine Person kommt in Frage
+    if (!ja) autoWeg(a);
     if (v === 'beantragt' && ein && jnVon(ein.jn, 'andereLeistung') !== 'ja') { ein.jn = ein.jn || {}; ein.jn.andereLeistung = 'ja'; if (a.gesehen) delete a.gesehen.lage; } // dieselbe Tatsache; die Seite wird noch einmal gezeigt
   }
-  function kindergeldOffen(a, tag) { return !bekommtKindergeld(a) && kindergeldFragen(a, tag).some(function (i) { return !/^(nein|beantragt)$/.test(a.personen[i].kindergeld || ''); }); }
+  // Von SoLo gesetztes Kreuz zurücknehmen, wenn kein Kind mit „Ja“ mehr da ist; selbst Angetipptes bleibt
+  function autoWeg(a) { (a.personen || []).forEach(function (p) { if (a.kindergeldAuto && p.id === a.kindergeldAuto) p.einnahmen = einnahmen(p).filter(function (x) { return x !== 'Kindergeld'; }); }); delete a.kindergeldAuto; }
+  function kindergeldOffen(a, tag) { return !bekommtKindergeld(a) && kindergeldFragen(a, tag).some(function (i) { return !/^(nein|aussen|beantragt)$/.test(a.personen[i].kindergeld || ''); }); }
   // Der andere Elternteil lebt sicher nicht im Haushalt: eigenes Kind und alleinerziehend, Kind nur der Partnerin/des Partners, oder das Kind lebt abwechselnd
   // beim anderen Elternteil. Ausnahme: gestorben (eigene Antwort elternteilTot)
   function elternteilWoanders(a, p, i, tag) {
@@ -251,13 +254,16 @@ var Akte = (function () {
     var andere = wer === '0' && art === 'ein' ? [] : kandidaten.filter(function (i) { return li.indexOf(i) < 0; });
     // Geld eines Kindes: ab 15 eigene Anlage EK, darunter in der Anlage der Eltern (EK Nr. 23)
     if (art === 'ein' && wer === 'K' && kandidaten.some(function (i) { return bl[i] === 'KI'; })) { li = alle.filter(function (i) { return pp[i].rolle !== 'kind' && /^(HA|WEP)$/.test(bl[i] || ''); }).concat(li); andere = andere.filter(function (i) { return bl[i] !== 'KI'; }); }
-    var ist = function (i) { var p = pp[i]; return art === 'jn' ? jnVon(p.jn, id) : art === 'arbeit' ? (p.arbeit === 'ja' || p.arbeit === 'nein' ? p.arbeit : '') : einnahmen(p).indexOf(id) >= 0 ? 'ja' : einnahmen(p).length ? 'nein' : ''; };
+    // Kinder unter und ab 15: „Renten“ beim Elternteil kann die eigene Rente sein → zählt erst nach der Antwort „Für welches Kind?“ (fuerKind)
+    var gemischt = art === 'ein' && wer === 'K' && !(a.fuerKind || {})[fakt] && li.some(function (i) { return pp[i].rolle === 'kind'; });
+    var ist = function (i) { var p = pp[i]; if (gemischt && p.rolle !== 'kind' && einnahmen(p).length) return 'nein'; return art === 'jn' ? jnVon(p.jn, id) : art === 'arbeit' ? (p.arbeit === 'ja' || p.arbeit === 'nein' ? p.arbeit : '') : einnahmen(p).indexOf(id) >= 0 ? 'ja' : einnahmen(p).length ? 'nein' : ''; };
     return { fakt: fakt, art: art, id: id, was: id, kind: /^[KJG]$/.test(wer), kinder: wer === 'K' ? kandidaten : [], seite: art === 'ein' ? 'einnahmen' : art === 'arbeit' || (!q && e) ? 'arbeit' : q[1] === 'person' ? 'adresse' : q[1], wer: li, andere: andere,
-      ok: !li.length || li.some(function (i) { return ist(i) === soll; }), beantwortet: li.length > 0 && li.every(function (i) { return !!ist(i) && ist(i) !== soll; }) };
+      ok: !li.length || (fakt === 'ein|Kindergeld|0|ja' && pp.some(function (p) { return p.rolle === 'kind' && p.kindergeld === 'aussen'; })) || li.some(function (i) { return ist(i) === soll; }), beantwortet: li.length > 0 && li.every(function (i) { return !!ist(i) && ist(i) !== soll; }) };
   }
   // „Für welches Kind?“ beantwortet: ab 15 beim Kind, darunter beim einzigen Elternteil; bei zwei Elternteilen tippt die Person an, wer es bekommt
   function kindGeld(a, fakt, i, tag) {
     var id = fakt.split('|')[1], b = blatt(a.personen[i], i, tag), er = a.personen.filter(function (p, k) { return p.rolle !== 'kind' && /^(HA|WEP)$/.test(blatt(p, k, tag) || ''); });
+    if (b === 'KI') (a.fuerKind = a.fuerKind || {})[fakt] = true;
     var o = b === 'WEP' ? a.personen[i] : b === 'KI' && er.length === 1 ? er[0] : null; if (!o) return false;
     o.einnahmen = einnahmen(o).filter(function (x) { return x !== 'Keine' && x !== id; }).concat(id); return true;
   }
@@ -532,7 +538,8 @@ var Akte = (function () {
   function bestaetige(a, seite, tag) { (a.gesehen = a.gesehen || {})[seite] = grundlage(a, seite, tag); if (a.checkNeu) a.checkNeu = a.checkNeu.filter(function (k) { return eckSeite(a, k, tag) !== seite; }); }
   function bestaetigt(a, seite, tag) { return !!a.gesehen && a.gesehen[seite] === grundlage(a, seite, tag); }
   // Haushalt geändert: Antworten, die am Haushalt hängen, neu fragen (sonst bliebe z. B. „alleinerziehend: nein“ nach dem Auszug des Partners)
-  function haushaltGeaendert(a) { (a.personen || []).forEach(function (p) { if (p.jn) delete p.jn.alleinerziehend; }); delete a.personenWohnung; }
+  function haushaltGeaendert(a) { (a.personen || []).forEach(function (p) { if (p.jn) delete p.jn.alleinerziehend; }); delete a.personenWohnung;
+    if (!(a.personen || []).some(function (p) { return p.rolle === 'kind' && p.kindergeld === 'ja'; })) autoWeg(a); }
   // Maschinenlesbare Zeilen auf der Rückseite des Personalausweises oder Aufenthaltstitels (ICAO Doc 9303-5, 3 × 30 Zeichen) bzw. im Reisepass (9303-4, 2 × 44).
   // Prüfziffern (9303-3, Gewichte 7-3-1) müssen stimmen, sonst nichts übernehmen. Namen haben keine Prüfziffer und stehen ohne Umlaute da (Ä = AE):
   // deshalb namePruefen. Ausweisnummer und Bild werden nie zurückgegeben. Ergebnis null, wenn nicht sicher gelesen.
@@ -561,6 +568,6 @@ var Akte = (function () {
   }
   var STAAT = { D: 'deutsch', TUR: 'türkisch', SYR: 'syrisch', UKR: 'ukrainisch', AFG: 'afghanisch', IRQ: 'irakisch', IRN: 'iranisch', POL: 'polnisch', ROU: 'rumänisch', BGR: 'bulgarisch', ITA: 'italienisch', GRC: 'griechisch', HRV: 'kroatisch', RUS: 'russisch', SOM: 'somalisch', ERI: 'eritreisch', AUT: 'österreichisch', ESP: 'spanisch', FRA: 'französisch', HUN: 'ungarisch' };
 
-  return { kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  return { kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;
