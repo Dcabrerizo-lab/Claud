@@ -250,7 +250,8 @@ var Antragsweg = (function () {
     privat = privat || { personen: {} }; privat.personen = privat.personen || {};
     var merken = function () { if (c.speichernPrivat) c.speichernPrivat(ablage()); };
     var vorher = JSON.stringify(ablage()); A().privatPassend(c.akte, privat); if (JSON.stringify(ablage()) !== vorher) merken();
-    var geaendert = function (o, p) { if (o.fuer && JSON.stringify(o.fuer) !== JSON.stringify(A().wer(p))) k.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (String(p.vor || '').trim() || 'dieser Person') + ' gehört.')); };
+    var geaendert = function (o, p) { if (o.fuer && JSON.stringify(o.fuer) !== JSON.stringify(A().wer(p))) k.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (String(p.vor || '').trim() || 'dieser Person') + ' gehört.')); else return;
+      k.open = true; k.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { o.fuer = A().wer(p); merken(); zeichnen('h'); })); };
     geaendert(privat, c.akte.personen[0]);
     var f = function (o, id, text, pruef, falsch, p) {
       var w = el('div', 'aw-feld'), l = el('label', '', text), n = el('input'), m = el('p', 'aw-klein aw-falsch'); n.id = 'aw' + (++nr); l.htmlFor = n.id; m.id = n.id + 'm'; n.type = 'text'; n.setAttribute('autocomplete', 'off'); n.setAttribute('data-aw-privat', id); n.value = o[id] || '';
