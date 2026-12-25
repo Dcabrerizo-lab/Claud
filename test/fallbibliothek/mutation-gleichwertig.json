@@ -770,7 +770,7 @@
   },
   {
    "quelle": "eigen",
-   "mutation": "kizMinderungEltern: > → >= in „return andere > bedarf ? andere - bedarf + R.kiz.anrechnung * arbeit : R.kiz.anrechnung * Math.max(0, gesamt -“",
+   "mutation": "kizMinderungTeile: > → >= in „const voll = andere > bedarf;“",
    "art": "Gleichstand ohne Wirkung",
    "grund": "Gleichstand in 5 Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
   },
