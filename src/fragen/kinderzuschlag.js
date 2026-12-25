@@ -210,6 +210,8 @@ var FragenKinderzuschlag = (function () {
 
   function wert(k) { return txt((k || {}).wert) ? ' (' + txt(k.wert) + ')' : ''; } // k.wert setzt der Bildschirm ein, wenn er ihn kennt
 
+  // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
+  fragen.ein.oft = ['lohn', 'selbst', 'alg', 'grundsicherung', 'elterngeld', 'unterhalt']; fragen.aus.oft = ['bahn', 'kfz', 'kfzVersicherung', 'altersvorsorge', 'betreuung', 'unterhalt'];
   return {
     antrag: 'kinderzuschlag', name: 'Kinderzuschlag', kurz: 'Geld zusätzlich zum Kindergeld, wenn dein Einkommen für die ganze Familie nicht reicht.', modul: modul, laender: null,
     seiten: {

@@ -290,6 +290,8 @@ var FragenSozialhilfe = (function () {
   gleichFrage('gleich:wohnung', 'Hat sich deine Wohnung geändert?', 'Ja, das ist eine andere Wohnung', 'Nein, die Anschrift ist nur anders geschrieben'); gleichFrage('gleich:kasse', 'Hat die Krankenkasse gewechselt?', 'Ja, eine andere Krankenkasse', 'Nein, der Name ist nur anders geschrieben');
   function lauf(a) { if (Array.isArray(a.personen) && a.personen.length) M().bezuege(a).forEach(GE().nachfuehren); }
 
+  // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
+  fragen.heizart.oft = ['gas', 'oel', 'fern', 'strom', 'wp']; fragen.teilstationaer.oft = ['nein', 'werkstattArbeit', 'werkstattEb', 'foerder', 'tagesstaette'];
   return {
     antrag: 'sozialhilfe', name: 'Grundsicherung im Alter und Sozialhilfe', kurz: 'Geld zum Leben vom Sozialamt, wenn Rente oder Einkommen nicht reichen und du nicht arbeiten kannst.', modul: M, laender: null,
     seiten: {

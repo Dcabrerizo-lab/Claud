@@ -11,3 +11,4 @@ node test/test-lizenz-neustart-browser.js
 node test/test-antragsweg-app-browser.js
 node test/test-antrag-vorab-browser.js
 node test/test-antraege-einbau-browser.js
+node test/test-antrag-wahl-browser.js
