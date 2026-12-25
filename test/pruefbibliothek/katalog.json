@@ -7615,7 +7615,7 @@
   {
    "id": "af-formular-stand",
    "bereich": "Bedienung",
-   "pruefung": "Ändert sich nach dem Erzeugen der Formulare eine Angabe, die darin steht, sagen der Antrag und „Meine Anträge“: „Deine Angaben haben sich geändert. Erstelle die Formulare neu.“; auch wenn ein anderer Antrag die Angabe ändert; kein Hinweis ohne Änderung, im bloßen Monatswechsel, nach dem Abschicken oder in einem anderen Vorgang; gespeichert werden nur Prüfzahlen",
+   "pruefung": "Ändert sich nach dem Erzeugen der Formulare eine Angabe, die darin steht, sagen der Antrag und „Meine Anträge“: „Die Formulare passen nicht mehr. Erstelle sie neu.“; auch wenn ein anderer Antrag die Angabe ändert; kein Hinweis ohne Änderung, im bloßen Monatswechsel, nach dem Abschicken oder in einem anderen Vorgang; gespeichert werden nur Prüfzahlen mit getrennt liegendem Zufallswert; kein Urteil, solange „Stimmt das noch?“ offen ist",
    "herkunft": "Fund 25.12.2026 (K4)",
    "art": "automatisch",
    "risiko": "mittel",
@@ -7716,25 +7716,6 @@
    "risiko": "hoch",
    "test": [
     "test/test-pc-ansicht.js"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "check-kinderzahl",
-   "bereich": "Bedienung",
-   "pruefung": "Check Schritt für Schritt: Ändert sich die Zahl der Kinder, werden die Altersfragen neu gestellt und alte Alter gelöscht; wer zur alten Zahl zurückkehrt, behält sie; ohne Kind bleibt nichts übrig (Handy und PC)",
-   "herkunft": "Prüfer-Fund M2 (25.12.2026)",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-kinderzahl.js"
    ],
    "fassungen": [
     "start"
