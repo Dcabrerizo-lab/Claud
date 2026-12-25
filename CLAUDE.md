@@ -8,6 +8,7 @@
 - Nie einen unsicheren Empfänger einsetzen. Dann nur die Art der Stelle nennen.
 - App-Nutzer sind Laien ohne Bürokratiewissen: erst das, was jetzt zählt, Details zum Aufklappen.
 - **Übersichtlichkeit und leichte Nutzbarkeit haben immer hohen Stellenwert (David 25.12.2026):** eine Sache pro Seite, nur fragen, was fehlt, nichts doppelt eingeben. PC-Fassung für Beratungsstellen einfach und klar.
+- **Alle Seiten nach derselben Logik (David 25.12.2026):** Regeln und Bausteine in `docs/SEITEN-AUFBAU.md`, neue und geänderte Seiten nur damit; `test/test-seiten-aufbau.js` meldet Abweichungen.
 - **Höchster möglicher Automatisierungsgrad (David 25.12.2026):** So viel wie möglich macht SoLo selbst, der Nutzer bestätigt nur noch. Vorausgefülltes ist immer sichtbar und änderbar und gilt erst nach der Bestätigung; nie raten. Konto, Steuer-ID, Rentennummer und Geschlecht einmal abfragen, verschlüsselt im Vorgang speichern und für weitere Anträge nutzen; bei der Weitergabe nur mit eigenem Haken.
 - **Besser als die Konkurrenz (David 25.12.2026):** SoLo soll die Konkurrenz (u. a. CIVIS/SO12, MeinLeistungsCheck) schon mit der ersten öffentlichen Version übertreffen. Aus deren Erfahrungen lernen und daraus ableiten, was noch fehlt (Projekt-Dokument `claude/konkurrenz-civis-2026-12-23.md`). Korrektheit geht dabei nie verloren.
 
