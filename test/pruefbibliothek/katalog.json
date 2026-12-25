@@ -6714,6 +6714,25 @@
     "github"
    ],
    "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-rundfunk",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Rundfunkbeitrag: 900 Zufallshaushalte ohne Sackgasse; alle Gründe des Rechenteils genau einmal wählbar; antragstellende Person nur ab 18 wählbar; Sperren (kein Bescheid, nicht in der Wohnung, minderjährig, ohne Wohnung) mit Erklärung; „Stimmt das noch?“ zeigt nur Angaben zum gewählten Grund",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-rundfunk.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
   }
  ]
 }
