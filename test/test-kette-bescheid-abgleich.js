@@ -10,7 +10,7 @@ const STATE = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, kidsAlter: true, ek1Ar
 const ARTEN = { jc: ['bs', 'p-bescheid'], sa: ['ga', 'p-gsa'], wg: ['wg', 'p-wg'], fk: ['kz', 'p-kiz'] };
 // [Name, Änderung am Check, erwarteter Text, echter Widerspruch]
 const FAELLE = [['Miete', { miete: 700 }, /Miete mit Nebenkosten und Heizung: im Antrag 850 €, im Check 700 €\./, true], ['Personen: Partner', { adults: 2, ek2Art: 'ohne' }, /im Antrag eine Person, im Check zwei Personen\./, true],
-  ['Personen: Kinder', { kids: 2 }, /Kinder im Haushalt: im Antrag 1 Kind .*, im Check 2 Kinder/, true], ['Heizung', { heizkosten: 40 }, /Heizkosten: im Antrag ein anderer Betrag, im Check 40 €\./, true], ['Einkommen: keins im Check', { ek1Art: 'ohne', ek1Brutto: '', ek1Netto: '' }, /Einkommen: Im Antrag stehen Einnahmen/, false]];
+  ['Personen: Kinder', { kids: 2 }, /Kinder im Haushalt: im Antrag 1 Kind, 6 bis 13 Jahre, im Check 2 Kinder/, true], ['Heizung', { heizkosten: 40 }, /Heizkosten: im Antrag ein anderer Betrag, im Check 40 €\./, true], ['Einkommen: keins im Check', { ek1Art: 'ohne', ek1Brutto: '', ek1Netto: '' }, /Einkommen: Im Antrag stehen Einnahmen/, false]];
 const hinweis = (s) => s.$('baHinweis'), ueber = (s) => s.$('baErgebnis'), da = (s) => !!hinweis(s) && !!ueber(s), glatt = (t) => t.replace(/\u00a0|\u202f/g, ' '), klein = (s) => (hinweis(s) ? glatt(hinweis(s).textContent) : 'kein Hinweis').slice(0, 400);
 async function brief(s, art) { K.nav(s, 'start'); klick(s, s.$('goBriefe')); klick(s, s.$('brief-' + art)); await warte(15); }
 async function seite(rolle, lic, state) { const s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start', html: rolle === 'profi' ? lic.html(K.roh('start')) : undefined }); await A.vorbereiten(s);
