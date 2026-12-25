@@ -51,6 +51,12 @@
   "UVG-08117": "keine Seite des Landkreises Göppingen mit diesem Link gefunden",
   "BUT": "keine Seite des Landkreises Heilbronn mit diesem Link gefunden"
  },
+ "weitereHinweis": "Weitere amtliche Adressen für den Ausfüll-Nachweis (tools/ausfuell-nachweis.js): Fassungen, die SoLo auch ausfüllt, zu denen die App aber nicht verlinkt. Fassung: [Vordruck, Adresse]",
+ "weitere": {
+  "SB-BY-2026-06-BF": ["SB-BY", "https://www.zbfs.bayern.de/imperia/md/content/stmas/zbfs_2022/fb_iii/schwerbehinderten-antrag_barrierefrei.pdf"],
+  "SB-HE-2025-04": ["SB-HE", "https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2025-04/erst_aenderungsantrag_sgb_ix_002_april_2025_bf.pdf"],
+  "UVG-NI": ["UVG-NI", "https://www.ms.niedersachsen.de/download/153806/Antragsvordruck_Unterhaltsvorschuss.pdf"]
+ },
  "nurOnline": {
   "Rundfunkbeitrag": "kein Vordruck als Datei, nur Online-Formular des Beitragsservice: https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare/befreiung-oder-ermaessigung-beantragen",
   "Pflegegrad": "formloser Antrag, kein amtlicher Vordruck"

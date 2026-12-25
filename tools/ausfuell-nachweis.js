@@ -6,13 +6,13 @@
 //   5. Jedes Feld des Vordrucks ist ausgefüllt worden, steht in der Liste „selbst eintragen“, bleibt mit Grund leer oder zählt als ungeklärt. Neue ungeklärte Felder und eine geänderte Zuordnung → rot.
 // Die Liste der Vordrucke kommt aus dem Code (wie beim Vordruck-Wächter). Nicht ladbare Dateien (403, Zeitlimit) heißen „nicht geprüft“, nie grün. PDFs bleiben im Arbeitsspeicher und in einem temporären Ordner, nie im Repo.
 //
-//   node tools/ausfuell-nachweis.js [--nur ID,ID] [--bericht datei.md] [--lager Ordner außerhalb des Repos] [--dateien Ordner] [--stand-neu]
+//   node tools/ausfuell-nachweis.js [--nur ID,ID] [--bericht datei.md] [--lager Ordner außerhalb des Repos] [--dateien Ordner] [--teil 1/4] [--offen] [--stand-neu]
+// --offen: ungeklärte Felder mit Beschriftung und alle Kürzel aus „selbst eintragen“ ausgeben (Hilfe für tools/ausfuell-felder.json).
 // --dateien: örtliche Originale (<Fassung>.pdf) für alte Fassungen oder gesperrte Adressen. --stand-neu: tools/ausfuell-stand.json übernehmen, erst nachdem jede Abweichung am Original angesehen ist.
 'use strict';
-const fs = require('fs'), os = require('os'), path = require('path'), { execFileSync } = require('child_process');
+const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto'), { execFileSync } = require('child_process');
 const ROOT = path.join(__dirname, '..'), src = (n) => require(path.join(ROOT, 'src', n)), V = require('./vordruck-waechter.js'), H = require('./ausfuell-haushalte.js');
 const STAND = path.join(__dirname, 'ausfuell-stand.json'), REGELN = path.join(__dirname, 'ausfuell-felder.json');
-const W = src('wohngeld-antrag.js'), PA = src('pdf-ausfuellen.js');
 const kurz = (t, n) => { const s = String(t).replace(/\s+/g, ' ').trim(); return s.length > (n || 60) ? s.slice(0, (n || 60) - 1) + '…' : s; }, eng = (t) => String(t == null ? '' : t).normalize('NFC').replace(/[\s\u200b]+/g, '');
 
 // ---------------------------------------------------------------- Lesen, unabhängig vom Füll-Code
@@ -104,7 +104,7 @@ function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
     }
   }
   an.filter((x) => !gefuellt.has(x)).forEach((x) => melde('nicht geplant, aber eingetragen: „' + kurz(kennung(x)) + '“ = ' + kurz(x.wert, 40)));
-  an.filter((x) => UNTERSCHRIFT.test(x.name + ' ' + x.tip)).forEach((x) => melde('Unterschrift oder ihr Datum ausgefüllt: „' + kurz(kennung(x)) + '“'));
+  an.filter((x) => UNTERSCHRIFT.test(x.name + ' ' + x.tip + ' ' + (x.art === 'T' ? neben(leer, x) : ''))).forEach((x) => melde('Unterschrift oder ihr Datum ausgefüllt: „' + kurz(kennung(x)) + '“'));
   // Nicht eingetragen → der Mensch muss es erfahren
   if (blattLeer) { if (!hand.length) melde('Blatt leer, aber keine Liste „selbst eintragen“'); }
   else weg.forEach((k) => { if (!kuerzel.some((h) => h === k || h.endsWith(':' + k) || /^zuLang/.test(h)) && !(erg.ohneFeld || []).includes(k)) melde('„' + k + '“ passte nicht ins Feld und steht nicht in „selbst eintragen“'); });
@@ -122,4 +122,77 @@ function sichtbar(x, wLeer, wVoll, seiten, melde, k) {
   const eigen = da.filter((w) => eng(x.wert).includes(eng(w.str))), rechts = Math.max(...eigen.map((w) => w.x1), 0), klein = Math.min(...eigen.map((w) => w.y1 - w.y0), 99);
   if (rechts > x1 + 2) melde('„' + k + '“ ragt ' + Math.round(rechts - x1) + ' Punkt aus dem Feld „' + kurz(x.name) + '“: „' + kurz(x.wert) + '“'); if (klein < 5) melde('„' + k + '“ ist zu klein gedruckt (' + klein.toFixed(1) + ' Punkt): „' + kurz(x.wert) + '“');
 }
-module.exports = { werkzeug, felder, woerter, neben, ziele, trifft, sinn, bekannt, pruefe, sichtbar, SINN, STAND, REGELN, kurz };
+
+// ---------------------------------------------------------------- Vollständigkeit: Was ist mit jedem Feld des Vordrucks?
+const kennung = (x) => x.name + (x.art === 'K' ? '=' + x.aus : '');
+// Felder, die SoLo in dieser Fassung füllen kann. ggeld: Namen aus src/pdf-ausfuellen.js; Knopfgruppen zählen je Name
+function koennen(fa) {
+  const s = new Set(), dazu = (z) => { if (!z) return; if (z.felder) z.felder.forEach((n) => s.add(n)); else if (Array.isArray(z)) { if (z.length === 2) s.add(z[0] + '=' + z[1]); else z.forEach((n) => s.add(n)); } else s.add(z); };
+  if (fa.vordruck) [].concat(fa.sicher || [], fa.akte || [], fa.kreuze || [], fa.knoepfe || [], (src('pdf-ausfuellen.js').PRIVAT || {})[fa.vordruck] || []).forEach(dazu);
+  Object.keys(fa.felder || {}).forEach((k) => dazu(k === 'iban' && Array.isArray(fa.felder[k]) ? { felder: fa.felder[k] } : fa.felder[k])); Object.values(fa.kopf || {}).forEach(dazu); return s;
+}
+// Regeln tools/ausfuell-felder.json: { Fassung oder Art: [[Muster, Kürzel aus „selbst eintragen“ oder „=Grund“], …] }. Muster gegen „Name=Kreuz | Feldhilfe | Beschriftung“. Grund: GRUND
+const GRUND = { '=amt': 'füllt das Amt aus', '=technik': 'technisches Feld, für Menschen nicht zu sehen', '=vorgedruckt': 'schon vorgedruckt', '=folge': 'nur nötig nach einer Antwort, bei der SoLo die Einzelheiten schon in „selbst eintragen“ nennt', '=summe': 'Summe, die das Amt ausrechnet', '=weiterePerson': 'Platz für weitere Personen oder Zeilen: leer, solange es sie nicht gibt; sonst nennt SoLo sie' };
+function einteilen(fa, art, leer, gefuellt, hand, regeln) {
+  const kann = koennen(fa), l = (regeln[fa.id] || []).concat(regeln[art || fa.vordruck] || [], regeln['*'] || []).map((r) => [new RegExp(r[0], 'i'), r[1]]), aus = { gesamt: 0, gefuellt: 0, selbst: 0, grund: 0, nie: [], ungeklaert: [], regeln: new Set() };
+  leer.felder.forEach((x) => {
+    aus.gesamt++; const k = kennung(x); if (gefuellt.has(k)) { aus.gefuellt++; return; } if (kann.has(k) || kann.has(x.name)) { aus.nie.push(k); return; }
+    const t = k + ' | ' + x.tip + ' | ' + neben(leer, x), r = l.find((y) => y[0].test(t) && (y[1][0] === '=' ? GRUND[y[1]] : hand.has(y[1]))); if (!r) aus.ungeklaert.push(k); else { aus.regeln.add(r[0].source); if (r[1][0] === '=') aus.grund++; else aus.selbst++; }
+  });
+  aus.nie = [...new Set(aus.nie)]; return aus;
+}
+const zuordnung = (fa) => crypto.createHash('sha256').update(JSON.stringify([fa.felder, fa.kopf, fa.iban, fa.mehrfach, fa.wiederholt, fa.sicher, fa.akte, fa.kreuze, fa.knoepfe])).digest('hex').slice(0, 12);
+
+// ---------------------------------------------------------------- Ein Vordruck
+async function einer(w, v, fassung, bytes, faelle, regeln) {
+  const W = src('wohngeld-antrag.js'), leer = await felder(w.lesen, bytes, true), wl = woerter(bytes, leer.seiten), alt = v.fassungen.find((x) => x.bogen), erkannt = alt ? alt.f : (await W.lesen(w.lesen, bytes, v.fassungen.map((x) => x.f))).fassung;
+  const e = { id: v.id, fassung: erkannt ? erkannt.id : '', fehler: [], haushalte: 0, unklar: 0 }; if (!erkannt) { e.fehler.push('SoLo erkennt diese Datei nicht und füllt sie nicht aus'); return e; }
+  e.leer = leer; if (fassung && fassung !== erkannt.id) e.fehler.push('unter dieser Adresse liegt ' + erkannt.id + ' statt ' + fassung);
+  const gefuellt = new Set(), art = erkannt.art || (erkannt.vordruck ? '' : 'BUND'), melde = (n, t) => { if (e.fehler.length < 30 && !e.fehler.some((x) => x.endsWith(t))) e.fehler.push('Haushalt ' + n + ': ' + t); };
+  for (const f of faelle) {
+    let erg; try { erg = await f.fuellen(w, bytes); if (!erg.bytes) throw new Error('nichts ausgefüllt'); } catch (x) { melde(f.name, 'Füllen klappt nicht: ' + (x.code || '') + ' ' + x.message + (x.feld ? ' ' + x.feld : '')); continue; }
+    const voll = await felder(w.lesen, erg.bytes), r = pruefe(erkannt, art, leer, voll, wl, woerter(erg.bytes, leer.seiten), f, erg, f.hand(erg)); e.haushalte++; e.unklar += r.unklar; r.fehler.forEach((t) => melde(f.name, t)); r.gefuellt.forEach((k) => gefuellt.add(k));
+  }
+  if (e.haushalte < 2 && faelle.length >= 2) e.fehler.push('weniger als zwei Haushalte geprüft'); if (faelle.length < 2 && !/^ggeld-SV$/.test(v.id)) e.fehler.push('kein zweiter Haushalt für diesen Vordruck');
+  Object.assign(e, einteilen(erkannt, art, leer, gefuellt, faelle.hand || new Map(), regeln)); e.zuordnung = zuordnung(erkannt); return e;
+}
+// Gegen den Stand: neue ungeklärte Felder, Felder, die kein Haushalt mehr füllt, geänderte Zuordnung → rot
+function vergleiche(e, s) {
+  if (!e.fassung) return; if (!s) { e.fehler.push('noch kein Vergleichsstand in tools/ausfuell-stand.json'); return; }
+  const neu = (l, m) => (l || []).filter((x) => !(m || []).includes(x)), u = neu(e.ungeklaert, s.ungeklaert), n = neu(e.nie, s.nie);
+  if (u.length) e.fehler.push(u.length + ' neue ungeklärte Felder: ' + u.slice(0, 8).map((x) => kurz(x)).join(', ')); if (n.length) e.fehler.push(n.length + ' Felder füllt kein Haushalt mehr: ' + n.slice(0, 8).map((x) => kurz(x)).join(', ') + ' (Eintrag weggefallen?)');
+  if (s.zuordnung !== e.zuordnung) e.fehler.push('Zuordnung der Felder geändert: am Original ansehen, dann --stand-neu');
+}
+const standVon = (e) => ({ zuordnung: e.zuordnung, ungeklaert: e.ungeklaert.slice().sort(), nie: e.nie.slice().sort() });
+const zelle = (t) => String(t).replace(/[\r\n]+/g, ' ').replace(/\|/g, '\\|').replace(/[<>`]/g, ' ').replace(/@/g, '(at)');
+function bericht(L, erg, datum) {
+  const rot = erg.filter((e) => e.fehler && e.fehler.length), nicht = erg.filter((e) => e.nicht), gut = erg.filter((e) => !e.nicht && !e.fehler.length), z = ['## Ausfüll-Nachweis ' + datum, '', 'Vordrucke: **' + erg.length + '**. In Ordnung: **' + gut.length + '**. Mit Fehler: **' + rot.length + '**. Nicht geprüft: **' + nicht.length + '**.', '',
+    '| Vordruck | Fassung | Haushalte | Felder | ausgefüllt | selbst eintragen | leer mit Grund | kann SoLo, kam nicht vor | ungeklärt | Ergebnis |', '|---|---|---|---|---|---|---|---|---|---|'];
+  erg.forEach((e) => z.push(e.nicht ? '| ' + e.id + ' | ' + (e.soll || '–') + ' | – | – | – | – | – | – | – | ⚪ nicht geprüft: ' + zelle(e.nicht) + ' |' : '| ' + [e.id, e.fassung || '–', e.haushalte, e.gesamt || '–', e.gefuellt || 0, e.selbst || 0, e.grund || 0, (e.nie || []).length, (e.ungeklaert || []).length, e.fehler.length ? '🔴 ' + e.fehler.length : '✅'].join(' | ') + ' |'));
+  rot.forEach((e) => { z.push('', '### ' + e.id + ' ' + (e.fassung || '')); e.fehler.forEach((t) => z.push('- ' + zelle(t))); });
+  z.push('', '„ungeklärt“: Das Feld bleibt leer, und es ist noch keinem Punkt der Liste „selbst eintragen“ zugeordnet. „kann SoLo, kam nicht vor“: zugeordnet, aber kein erfundener Haushalt brauchte es.'); return z.join('\n') + '\n';
+}
+// Alle Ziele: jeder Vordruck der Liste und weitere amtliche Adressen; jede Fassung, die nirgends vorkommt, steht als „nicht geprüft“ da
+function zieleListe(L) { return L.vordrucke.map((v) => ({ id: v.id, v, url: v.url })).concat(Object.entries(L.seiten.weitere || {}).map(([fa, [id, url]]) => ({ id: id + ' (' + fa + ')', v: L.vordrucke.find((x) => x.id === id), url, fassung: fa }))); }
+
+async function main(a) {
+  const wert = (n) => { const i = a.indexOf(n); return i < 0 ? '' : a[i + 1]; }, L = V.liste(), stand = fs.existsSync(STAND) ? JSON.parse(fs.readFileSync(STAND, 'utf8')) : {}, regeln = JSON.parse(fs.readFileSync(REGELN, 'utf8')), nur = wert('--nur').split(',').filter(Boolean), lager = wert('--lager') || wert('--dateien');
+  if (lager && !path.relative(ROOT, path.resolve(lager)).startsWith('..')) throw new Error('PDFs nie in den Projektordner: ' + lager);
+  const teil = /^(\d+)\/(\d+)$/.exec(wert('--teil')), alle = zieleListe(L), ziel = alle.filter((x, i) => (!nur.length || nur.includes(x.id) || nur.includes(x.v.id)) && (!teil || i % +teil[2] === +teil[1] - 1)); if (nur.length && !ziel.length) throw new Error('unbekannte Kennung: ' + nur.join(', '));
+  const w = await werkzeug(), erg = [], roh = new Map(), haushalte = new Map();
+  for (const x of ziel) {
+    const datei = lager ? [x.fassung, x.v.id].filter(Boolean).map((n) => path.join(lager, n + '.pdf')).slice(0, x.fassung ? 1 : 2).find((f) => fs.existsSync(f)) : ''; let b = datei ? fs.readFileSync(datei) : null, e;
+    if (!b && !x.url) { erg.push({ id: x.id, nicht: 'keine Adresse, die Person holt die Datei selbst' }); continue; }
+    if (!b) { if (!roh.has(x.url)) roh.set(x.url, wert('--dateien') ? { fehler: 'keine örtliche Datei' } : await V.hole(x.url)); const r = roh.get(x.url), l = V.lage(r, 'pdf'); if (l) { erg.push({ id: x.id, soll: x.fassung, nicht: l.tot || l.nicht }); console.log(x.id + ': nicht geprüft (' + (l.tot || l.nicht) + ')'); continue; } b = r.bytes; if (wert('--lager')) fs.writeFileSync(path.join(lager, (x.fassung || x.v.id) + '.pdf'), b); }
+    const h = /^UVG/.test(x.v.id) ? 'UVG' : x.v.id; if (!haushalte.has(h)) { haushalte.clear(); haushalte.set(h, H.faelle(x.v.id)); }
+    try { e = await einer(w, x.v, x.fassung, b, haushalte.get(h), regeln); } catch (f) { e = { id: x.v.id, fassung: '', haushalte: 0, fehler: ['Prüfung abgebrochen: ' + f.message] }; } e.id = x.id;
+    if (a.includes('--stand-neu')) { if (e.fassung && e.zuordnung) stand[e.fassung + ' ' + x.v.id] = standVon(e); } else vergleiche(e, stand[e.fassung + ' ' + x.v.id]);
+    if (a.includes('--offen') && e.leer) { console.log('Kürzel: ' + [...haushalte.get(h).hand].map((y) => y[0] + ' (' + kurz(y[1], 50) + ')').join('; ')); const off = new Set(e.ungeklaert); e.leer.felder.filter((y) => off.has(kennung(y))).forEach((y) => console.log('  ' + y.seite + ' ' + kurz([kennung(y), kurz(y.tip, 60), kurz(neben(e.leer, y), 50)].filter((q, i, l) => q && l.indexOf(q) === i).join(' | '), 150))); }
+    delete e.leer; erg.push(e); console.log(x.id + ' ' + e.fassung + ': ' + e.haushalte + ' Haushalte, ' + e.gesamt + ' Felder, ausgefüllt ' + e.gefuellt + ', selbst ' + e.selbst + ', Grund ' + e.grund + ', nie ' + (e.nie || []).length + ', ungeklärt ' + (e.ungeklaert || []).length + (e.fehler.length ? ', FEHLER ' + e.fehler.length : '')); e.fehler.forEach((t) => console.log('   ' + t));
+  }
+  if (a.includes('--stand-neu')) fs.writeFileSync(STAND, '{\n' + Object.keys(stand).sort().map((k) => JSON.stringify(k) + ': ' + JSON.stringify(stand[k])).join(',\n') + '\n}\n');
+  const t = bericht(L, erg, new Date().toISOString().slice(0, 10).split('-').reverse().join('.')), schlecht = erg.some((e) => e.fehler && e.fehler.length); if (wert('--bericht')) { fs.writeFileSync(wert('--bericht'), t); fs.writeFileSync(wert('--bericht') + '.status', schlecht ? 'befund' : 'ok'); } else if (nur.length !== 1) console.log('\n' + t);
+  if (erg.filter((e) => e.nicht).length > erg.length / 2) { console.log('Mehr als die Hälfte war nicht prüfbar.'); return 1; } return schlecht ? 1 : 0;
+}
+module.exports = { koennen, einteilen, zuordnung, einer, vergleiche, standVon, bericht, zieleListe, GRUND, werkzeug, felder, woerter, neben, ziele, trifft, sinn, bekannt, pruefe, sichtbar, SINN, STAND, REGELN, kurz };
+if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e); process.exit(2); });

@@ -40,6 +40,7 @@ function antworte(q, k, z, id) {
   if (id === 'antrag' && q.art === 'jn' && z() < 0.8) return 'ja';
   if (id === 'geb') return zwei(z.zahl(1, 28)) + '.' + zwei(z.zahl(1, 11)) + '.' + ((k.p || {}).rolle === 'kind' ? z.zahl(2005, 2025) : z.zahl(1955, 1998));
   if (id === 'plz') return '31134';
+  if (q.art === 'liste' && !q.zufall && z() < 0.35) { let l = []; for (let i = 0; i < 6 && l.length < Math.min(q.max || 3, 8); i++) l = l.concat(antwort(q, k, z)); return l.slice(0, q.max || 3); } // auch die hinteren Zeilen der Tabellen
   const v = antwort(q, k, z); return v === undefined && q.art === 'text' ? z.aus(WORT) : v;
 }
 function beantworte(T, N, e, z) {
@@ -92,16 +93,17 @@ function jobcenter(v) {
 
 // Haushalte für einen Vordruck: [einfach, voll …]; danach so viele volle, wie neue Felder dazukommen
 function faelle(id, versuche) {
-  const g = id.startsWith('ggeld-') ? 'ggeld' : Object.keys(TABELLE).filter((x) => id.startsWith(x)).sort((x, y) => y.length - x.length)[0]; if (g === 'ggeld') return auswahl(jobcenter(id.slice(6)), 'ggeld');
+  const g = id.startsWith('ggeld-') ? 'ggeld' : Object.keys(TABELLE).filter((x) => id.startsWith(x)).sort((x, y) => y.length - x.length)[0]; if (g === 'ggeld') return auswahl(jobcenter(id.slice(6)));
   const k = /^UVG/.test(id) ? 'UVG' : id, alle = [];
   for (let s = 1; s <= (versuche || VERSUCHE); s++) for (const art of ['einfach', 'voll']) { const f = fall(k, g, art, s); if (f) alle.push(...f.filter((x) => x.liste.length)); }
-  return auswahl(alle, g);
+  return auswahl(alle);
 }
 function auswahl(alle) {
+  const hand = new Map(); alle.forEach((f) => f.hand().forEach((h) => { if (h[1]) hand.set(h[0], h[1]); })); // alles, was in „selbst eintragen“ stehen kann
   const da = new Set(), aus = [], nimm = (f) => { aus.push(f); f.liste.forEach((e) => da.add(f.schluessel(e))); alle.splice(alle.indexOf(f), 1); }, neu = (f) => f.liste.filter((e) => !da.has(f.schluessel(e))).length, beste = (l) => l.reduce((b, f) => (!b || neu(f) > neu(b) ? f : b), null);
   const e = beste(alle.filter((f) => /^einfach/.test(f.name))); if (e) nimm(e); const v = beste(alle.filter((f) => /^voll/.test(f.name))); if (v) nimm(v);
   while (aus.length < MEHR + 2) { const f = beste(alle); if (!f || !neu(f)) break; nimm(f); }
-  return aus;
+  aus.hand = hand; return aus;
 }
 module.exports = { faelle, fall, kopie, TAG, HAUSHALT, privat };
 if (require.main === module) { const L = require('./vordruck-waechter.js').liste(); (process.argv.slice(2).length ? process.argv.slice(2) : L.vordrucke.map((v) => v.id)).forEach((id) => { const t = Date.now(), f = faelle(id); console.log(id, f.map((x) => x.name + ':' + x.liste.length).join(' '), new Set(f.flatMap((x) => x.liste.map(x.schluessel))).size, (Date.now() - t) + ' ms'); }); }

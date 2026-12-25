@@ -252,5 +252,5 @@ async function main(a) {
   if (urteile.filter((u) => u.nicht.some((x) => /^Datei/.test(x))).length > urteile.length / 2) { console.log('Mehr als die Hälfte der Dateien war nicht prüfbar.'); return 1; }
   return 0;
 }
-module.exports = { liste, luecken, vergleich, gleicheDatei, links, passendeLinks, lage, bewerte, neuerStand, standText, bericht };
+module.exports = { hole, liste, luecken, vergleich, gleicheDatei, links, passendeLinks, lage, bewerte, neuerStand, standText, bericht };
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e); process.exit(2); });
