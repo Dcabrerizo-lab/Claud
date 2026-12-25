@@ -66,20 +66,29 @@ ck('Paket: kein Schlüssel statt Text', !/zu:[a-z]|undefined|null/.test(w.textCo
   await foto(0); ck('Ausweis weicht ab: eigene Eingabe bleibt, Unterschied wird genannt', $('[data-aw="vor"]').value === 'Mira' && /im Ausweis: Anna Maria/.test($('.aw-meldung').textContent), $('.aw-meldung').textContent);
   // Fehlerart „Angenommenes ungesehen im Antrag“: vollständig vorausgefüllt, aber keine Seite bestätigt → kein Speichern, jede Seite wird gezeigt
   const fertig = JSON.parse(JSON.stringify(akte)); delete fertig.gesehen; let gefuellt = 0; W.oeffnen(w, ctx(fertig, { pdf: { lib: () => Promise.resolve({}), vordruck: () => { gefuellt++; return Promise.resolve(null); }, ausgeben: () => {} } }), 'paket');
-  ck('nichts bestätigt: „Fast fertig“, Speichern gesperrt', titel() === 'Fast fertig' && /nicht bestätigt/.test(w.textContent)); klick($('.aw-weiter')); for (let k = 0; k < 20; k++) await Promise.resolve(); ck('nichts bestätigt: keine Datei', gefuellt === 0 && /vorausgefüllten Seiten/.test($('.aw-meldung').textContent));
+  ck('nichts bestätigt: „Fast fertig“, Speichern gesperrt', titel() === 'Fast fertig' && /nicht bestätigt/.test(w.textContent)); klick($('.aw-weiter')); for (let k = 0; k < 20; k++) await Promise.resolve(); ck('nichts bestätigt: keine Datei', gefuellt === 0 && /offenen Seiten/.test($('.aw-meldung').textContent));
   klick(knopf('Jetzt ansehen')); const gezeigt = []; for (let k = 0; k < 20 && titel() !== 'Dein Antrag ist vorbereitet'; k++) { gezeigt.push(titel()); weiter(); }
   ck('jede Seite einmal gezeigt, dann fertig', titel() === 'Dein Antrag ist vorbereitet' && gezeigt.length === new Set(gezeigt).size && gezeigt.length === 13, gezeigt);
   W.oeffnen(w, ctx(fertig), 'wohnen'); waehle('wohnen', 'Im eigenen Haus oder in eigener Wohnung'); weiter();
   ck('Wohnen geändert: Vermögen erscheint noch einmal, Eigenheim ist angetippt', titel() === 'Was besitzt ihr zusammen?' && $('[data-aw-frage="eigenheim"]').textContent.includes('Ja'), titel());
   W.oeffnen(w, ctx(fertig), 'haushalt'); klick(knopf('+ Partnerin oder Partner')); ck('Partner dazu: alleinerziehend und Personenzahl neu', !fertig.personen[0].jn.alleinerziehend && fertig.personenWohnung === '3' && fertig.personen.length === 3, [fertig.personenWohnung, fertig.personen.length]);
-  // Konto und Nummern: eingetragen, nie gespeichert (Fehlerart „Geheimes im Speicher“)
+  // Konto und Nummern: eigener Speicherplatz, nie in der Akte (sonst gingen sie bei der Weitergabe ungefragt mit)
   { const ak = JSON.parse(JSON.stringify(akte)); const gespeichert = []; W.oeffnen(w, ctx(ak, { speichern: (x) => gespeichert.push(JSON.stringify(x)) }), 'paket');
     const pf = (id, v, i) => { const e = alle(`[data-aw-privat="${id}"]`)[i || 0]; e.value = v; e.dispatchEvent(new dom.window.Event('input', { bubbles: true })); e.dispatchEvent(new dom.window.Event('change', { bubbles: true })); };
     pf('iban', 'DE89 3704 0044 0532 0130 01'); ck('falsche IBAN wird sofort gemeldet', /IBAN stimmt nicht/.test(w.textContent)); pf('iban', 'DE89 3704 0044 0532 0130 00'); ck('richtige IBAN: Meldung weg', !/IBAN stimmt nicht/.test(w.textContent));
     pf('steuer', '86095742719'); klick(knopf('weiblich', $('[data-aw-geschlecht="0"]'))); klick(knopf('Übernehmen'));
     const ha = $('[data-aw-form="HA"]').textContent; ck('Hauptantrag: Konto und Geschlecht nicht mehr von Hand, fehlende Rentennummer schon', !/Kontoverbindung|Geschlecht/.test(ha) && /Rentenversicherungsnummer/.test(ha), ha);
-    klick(knopf('← Angaben ändern')); setze('vor', 'Mira'); ck('nichts davon in der Akte oder beim Sichern', !/DE89|86095742719|geschlecht/.test(JSON.stringify(ak) + gespeichert.join()) && gespeichert.length > 0);
-    W.oeffnen(w, ctx(ak), 'paket'); ck('neu geöffnet: Konto und Nummern sind weg', $('[data-aw-privat="iban"]').value === '' && $('[data-aw-privat="steuer"]').value === ''); }
+    klick(knopf('← Angaben ändern')); setze('vor', 'Mira'); ck('nichts davon in der Akte', !/DE89|86095742719|geschlecht/.test(JSON.stringify(ak) + gespeichert.join()) && gespeichert.length > 0);
+    let platz = 'unbenutzt'; const mitP = () => ctx(ak, { privat: platz === 'unbenutzt' ? null : platz, speichernPrivat: (x) => { platz = x && JSON.parse(JSON.stringify(x)); } });
+    W.oeffnen(w, mitP(), 'paket'); ck('anderer Aufruf ohne gemerkte Nummern: Felder leer', $('[data-aw-privat="iban"]').value === ''); pf('iban', 'DE89 3704 0044 0532 0130 00'); pf('steuer', '86095742719', 1);
+    W.oeffnen(w, mitP(), 'paket'); ck('nächster Antrag: Konto und Nummern sind wieder da, bei derselben Person', $('[data-aw-privat="iban"]').value === 'DE89 3704 0044 0532 0130 00' && alle('[data-aw-privat="steuer"]')[1].value === '86095742719' && !alle('[data-aw-privat="steuer"]')[0].value);
+    W.oeffnen(w, mitP(), 'haushalt'); klick(knopf('Entfernen')); ck('Person entfernt: ihre Nummern sind auch weg', !JSON.stringify(platz).includes('86095742719') && platz.iban);
+    delete ak.gesehen; W.oeffnen(w, mitP(), 'haushalt'); for (let k = 0; k < 30 && !/vorbereitet|Fast fertig/.test(titel()); k++) { const t = knopf('Weiß ich gerade nicht, ich trage es später selbst ein'); if (t) klick(t); else weiter(); } klick(knopf('Konto und Nummern löschen')); ck('Löschen: Speicherplatz leer, Felder leer', platz === null && $('[data-aw-privat="iban"]').value === '', titel()); }
+  // Keine Sackgasse: unbekannte Angabe überspringen → Formulare lassen sich speichern, Lücke wird genannt; Widerspruch lässt sich nicht überspringen
+  { const ak = JSON.parse(JSON.stringify(akte)); ak.personen[0].nr = ''; delete ak.gesehen; let geholt = 0; const wn = 'Weiß ich gerade nicht, ich trage es später selbst ein';
+    W.oeffnen(w, ctx(ak, { pdf: { lib: () => Promise.resolve({}), vordruck: () => { geholt++; return Promise.resolve(null); }, ausgeben: () => {} } }), 'adresse'); weiter();
+    ck('Hausnummer fehlt: Ausweg wird angeboten', !!knopf(wn), titel()); klick(knopf(wn)); for (let k = 0; k < 30 && titel() !== 'Fast fertig'; k++) weiter();
+    ck('danach nennt das Paket die Lücke', titel() === 'Fast fertig' && /Eine Angabe fehlt noch/.test(w.textContent), titel()); klick($('.aw-weiter')); for (let k = 0; k < 30; k++) await Promise.resolve(); ck('und die Formulare lassen sich speichern', geholt > 0, w.textContent.slice(-300)); }
   W.zuruecksetzen(); ck('Zurücksetzen: keine Angaben mehr sichtbar', w.textContent === '');
   console.log(fails ? fails + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (antragsweg)' : 'Antragsweg: alle ' + n + ' Prüfungen bestanden');
   process.exit(fails ? 1 : 0);
