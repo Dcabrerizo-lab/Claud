@@ -78,6 +78,8 @@ node test/test-was-waere-wenn.js
 node test/test-fallzeit.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
+node test/test-aenderung.js
+node test/test-antragsstand.js
 node test/test-behoerden-pvog.js
 node test/test-link-pruefung.js
 node test/test-gesetze-waechter.js

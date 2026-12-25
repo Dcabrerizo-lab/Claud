@@ -1527,6 +1527,39 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Startseite: Grußwort bleibt in 13 Sprachen ganz (320/360/412 px, Schrift 100/200 %), Issue #383 | ✓ | `begruessung` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
 
+## Hat sich etwas geändert? (25.12.2026, Rechenteil `src/aenderung.js`, Ansicht `src/aenderung-app.js`)
+
+Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = Fable-Rechtsprüfung offen.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Wohngeld im laufenden Zeitraum neu beantragen: mehr Personen, Miete über 10 % höher oder Einkommen über 10 % niedriger (§ 27 Abs. 1 WoGG); nahe an der Schwelle (2 Prozentpunkte) „knapp“ | ◐ | `aend-folge` |
+| Wohngeld melden: weniger Personen, Miete über 15 % niedriger oder Einnahmen über 15 % höher (§ 27 Abs. 3 WoGG); ab 2027 bei mindestens drei Monaten am Stück, bei Bewilligung bis sechs Monate gar nicht (BR-Drs. 738/26, Art. 1 Nr. 17, nicht verkündet) | ◐ | `aend-folge` |
+| Kinderzuschlag: sechs Monate fest, Änderungen dazwischen nur bei anderer Bedarfsgemeinschaft oder anderem Höchstbetrag (§ 6a Abs. 7 BKGG) | ◐ | `aend-folge` |
+| Änderungen unverzüglich mitteilen: § 60 Abs. 1 Satz 1 Nr. 2 SGB I (auch BKGG, WoGG, BAföG, Elterngeld über § 68 SGB I), § 68 Abs. 1 EStG, § 6 Abs. 4 UVG; übrige Leistungen ohne Beleg: nachfragen | ◐ | `aend-folge` |
+| Meldepflicht hängt nicht am Betrag: abgeschickt oder bewilligt und Angabe geändert (oder Kind wird 18/25) → mindestens „vielleicht melden“, bei anderen Personen ohne „vielleicht“; über die Fallbibliothek geprüft (Prüfung 25.12.2026, E1, E2) | ◐ | `aend-melden` |
+| Umzug: Bescheid über Wohngeld wird unwirksam, melden und neuer Antrag (§ 28 Abs. 1 WoGG); Wechsel zu Grundsicherungsgeld der Wohngeldstelle melden (§ 28 Abs. 4 WoGG); Asylbewerberleistungen melden (§ 9 Abs. 3 AsylbLG). Vom Opus-Prüfer genannt, Wortlaut noch nicht abgerufen (E3, E4) | ◐ | `aend-melden` `aend-folge` |
+| „Bescheid da“ ohne Ergebnis gilt wie bewilligt mit „vielleicht“; Folgeantrag getrennt, bewilligter Stand geht nie verloren (E5); ohne Momentaufnahme nie „nichts geändert“ | ✓ | `aend-melden` `aend-ablage` |
+| Ein Zustand je Leistung (Liste der Anträge, `src/antragsstand.js`): Frage, Text und Vergleich werden daraus gerechnet; Anzeige widerspricht nie der letzten Antwort (Prüfung 98fb5dba, F2) | ✓ | `stand-durchlauf` `stand-ablage` |
+| Mehrere offene Anträge: erst zuordnen, dann nach dem Ergebnis fragen, danach nicht sofort weiterfragen (N1) | ✓ | `aend-bescheid` |
+| Andere Kinder bei gleicher Zahl: melden (Kindergeld § 68 Abs. 1 EStG) und fragen „Leben noch dieselben Kinder bei dir?“ (N2) | ◐ | `aend-kinder` |
+| Ohne zwei vergleichbare Beträge: „SoLo kann den Unterschied nicht berechnen. Melde die Änderung sofort.“; offener Weg heißt „unklar“ (N3) | ✓ | `aend-unklar` |
+| Ansicht: Karte nur bei einem Ergebnis, Grund alt → neu, je Leistung genau ein Knopf, keine Zusage; nicht berechenbar: nur „Melde die Änderung sofort“; Wegklicken gilt genau für diese Änderung | ✓ | `aend-app` |
+| Widerspruch nie raten: bei mehreren Anträgen „Gegen welchen Bescheid ist der Widerspruch?“, der abgelehnte bleibt wählbar; berichtigte frühere Antworten ziehen den neuen Bescheid nicht an sich (Prüfung 64c1e7e0, G1) | ✓ | `stand-widerspruch` `aend-gegen` |
+| „Abgeschickt“ zurückgenommen: läuft nicht, Erinnerung ans Ende der Bewilligung wieder da (G2) | ✓ | `stand-zurueck` `aend-vor` |
+| Altes Datum nie für neuen Antrag oder Bescheid vorbelegt, Widerspruchsfrist hängt daran (G3) | ✓ | `stand-datum` `aend-datum` |
+| Ein Schritt vor und derselbe zurück ergibt den vorigen Zustand (alle Paare); sonst Nachfrage „Hast du wirklich Widerspruch eingelegt?“ / „… einen neuen Antrag abgeschickt?“ (Prüfung 4a3a2214, H1/H2) | ✓ | `stand-schritt` `aend-schritt` |
+| Ansicht: zwei offene Anträge → Frage; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste | ✓ | `aend-app` |
+| Prüfung 10774294: Nach einem Widerspruch wird neu gefragt, bis dahin wird die Meldepflicht nicht verschwiegen (E1); jede Ja/Nein-Antwort steht am Eintrag, ist rücknehmbar und änderbar (E2) | ✓ | `aend-widerspruch` `aend-korrigieren` |
+| „Erledigt“ merkt den gezeigten Stand zusätzlich; jede Bewegung danach, auch zurück, meldet sich; der Stand des Antrags bleibt (E3) | ✓ | `aend-hin-zurueck` |
+| Vergleichstag je Leistung; rückdatierte Abgabe nur nach ausdrücklichem „Ja, dieselben Angaben“ (E4) | ✓ | `aend-damals` |
+| Brief: „neue Anschrift steht oben“ nur, wenn der Kopf sie trägt, sonst Lücke; nichts über Pflege oder Gesundheit (E5) | ✓ | `aend-brief-anschrift` |
+| „Nicht bewilligt“ steht nur nach ausdrücklichem „Nein“ da; Folgeantrag ohne früheren Stand läuft sichtbar weiter, beim Bescheid wird gefragt; „Ab jetzt vergleichen“ (Prüfung 92f12314, F1; alle erreichbaren Zustände) | ✓ | `aend-zustaende` |
+| Ende der Bewilligung, Art je Leistung: neuer Antrag, BAföG (100 Tage vorher, ab 60 Tagen „jetzt sofort“), Krankengeld (rechtzeitig wieder krankschreiben lassen), endet ohne Folgeantrag, Sozialamt prüft weiter, nachsehen, Rente auf Zeit; Unterhaltsvorschuss ohne Enddatum | ✓ | `aend-ende` |
+| Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
+| Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
+| „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
+| Momentaufnahme datensparsam, liegt am Eintrag von „Meine Anträge“ (alte Einträge laden unverändert), geht bei der Weitergabe nie mit und wird beim Empfang entfernt; Anschrift nur als Prüfzahl | ✓ | `aend-auszug` `aend-ablage` `aend-weitergabe` |
 ## Rechenweg, „Was wäre, wenn“, Zeit je Fall (25.12.2026, Rechenteile ohne Ansicht)
 
 | Regel | Stand | Testmarke |
