@@ -1,4 +1,4 @@
-# Vordrucke Wohngeld und Wohnberechtigungsschein je Land (Stand 25.12.2026)
+# Vordrucke Wohngeld, Wohnberechtigungsschein, Sozialhilfe und Rundfunkbeitrag je Land (Stand 25.12.2026)
 
 PDFs nie ins Repo. Vor dem Bau jeder Fassung die Datei neu laden und mit `tools/pdf-fingerabdruck.js` festhalten.
 
@@ -43,3 +43,38 @@ Regel: Landesvordruck → ausfüllen. Sonst Datenblatt mit denselben Angaben zum
 - TH https://thformular.thueringen.de/thueform/cfs/eject/pdf/4366.pdf?MANDANTID=18&FORMUID=WOHNG-113-DE-FL
 - BY https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/35_mz_antrag_bildschirm.pdf
 - ST https://mid.sachsen-anhalt.de/api/media/251001.pdf?collection=document
+
+## Grundsicherung im Alter und bei Erwerbsminderung, Hilfe zum Lebensunterhalt (SGB XII, Stand 25.12.2026)
+Kein Bundesmuster und kein Landesvordruck gefunden, auch nicht für Bayern: Das BayernPortal verlinkt keinen Vordruck. Jede Stadt und jeder Landkreis hat einen eigenen, meist einen für beide Leistungen. Verglichene Dateien stimmen technisch nicht überein.
+
+| Sozialamt | Datei | Stand |
+|---|---|---|
+| Region Hannover (NI) | ausfüllbar, zugeordnet (814 Felder, 567 Schlüssel) | 09-2026 |
+| Landkreis Straubing-Bogen (BY) | ausfüllbar, zugeordnet (573 Felder, 385 Schlüssel) | 01.03.2020, am 25.12.2026 noch so im Netz |
+| Landkreis Marburg-Biedenkopf (HE) | ausfüllbar (1.121 Felder), noch nicht zugeordnet → Datenblatt | |
+| Stadt Schwabach (BY) | ausfüllbar, aber PDF von 2006 → Datenblatt | 2006 |
+| Bremen, Berlin, Landkreise Passau, Altenburger Land, Städte Traunstein, Neustadt | hier nicht abrufbar (403, 404, Zertifikat, Zeitüberschreitung) → Datenblatt, Datei nachreichen | |
+| alle anderen | Datenblatt | |
+
+- `src/sozialhilfe-antrag.js`: `fehlende()`, `eintraege()`, `vonHand()`, `datenblatt()`, `fuellen(P, L, …)`. Test am Original: `GSA_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-sozialhilfe-antrag.js`.
+- Falle XFA: Die Datei Straubing-Bogen enthält eine zweite Fassung der Daten. pdf.js schreibt gleichnamige Felder dort falsch hinein (Vorname des Kindes beim Partner). Adobe zeigt bei solchen Dateien die XFA-Daten. Deshalb wird XFA vorher mit pdf-lib entfernt.
+- Falle Hannover: Frage 511 (Mittagessen), Person 2, „Nein“ hängt im PDF an Frage 510 (Ernährung) → von Hand. Feldnummern weichen ab Zeile 308 um eins ab, mehrere Betragsfelder tragen fremde Nummern. Die Betragsfelder in den Zeilen 313 bis 315 fassen nur vier Ziffern.
+- Falle Straubing-Bogen: Reihenfolge der Spalten wechselt je Zeile; Betrag „Strom in den Heizkosten“ heißt `Kabelfernsehen[2]`. Vermögen verlangt ein eigenes Formblatt.
+
+Quellen (geladen 25.12.2026):
+- Hannover https://www.hannover.de/Leichte-Sprache/content/download/753293/file/Antrag-auf-Leistungen-nach-SGB-XII_Stand-2026-10.pdf
+- Straubing-Bogen https://www.landkreis-straubing-bogen.de/media/8579/erstantrag.pdf
+- Marburg-Biedenkopf https://www.marburg-biedenkopf.de/soziales/Antrag_SGB_XII.pdf
+- Schwabach https://schwabach.de/images/referate/referat_2/downloads/Formulare/FamilieundSoziales/Antrag_Grundsicherung.pdf
+- BayernPortal https://www.bayernportal.de/dokumente/leistung/295757274442
+
+## Befreiung vom Rundfunkbeitrag (bundesweit, Stand 25.12.2026)
+Der Beitragsservice bietet auf seiner Seite keine leere PDF-Datei an. Der Antrag wird online ausgefüllt, ausgedruckt, unterschrieben und mit Kopie des Nachweises per Post geschickt. Das Papierformular gibt es laut Beitragsservice auch bei Städten und Gemeinden (Datei nachreichen, falls ausfüllbar vorhanden).
+- `src/rundfunk-antrag.js`: Datenblatt in der Reihenfolge des Online-Formulars (Gründe und Pflichtangaben am 25.12.2026 dort gelesen, nichts abgesendet). Ohne vorliegenden Bescheid kein Datenblatt.
+- Nicht im Online-Formular und deshalb nicht enthalten: Härtefall bei Verzicht auf eine bewilligte Leistung und bei Studierenden ohne BAföG-Anspruch.
+
+Quellen (gelesen 25.12.2026):
+- Formular https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare/befreiung-oder-ermaessigung-beantragen
+- Sozialleistungen https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/empfaenger-von-sozialleistungen
+- Behinderung https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/informationen/menschen-mit-behinderung
+- Infobroschüre (Stand Dezember 2025, Anschrift) https://www.rundfunkbeitrag.de/pxy/assets/4529007aa410988a5eb1ef46b440d342102bb3cf/Infobrosch%C3%BCre%20Befreiung%20%26%20Erm%C3%A4%C3%9Figung.pdf
