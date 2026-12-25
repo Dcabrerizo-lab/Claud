@@ -13,3 +13,4 @@ node test/test-antrag-vorab-browser.js
 node test/test-antraege-einbau-browser.js
 node test/test-antrag-wahl-browser.js
 node test/test-seiten-aufbau.js
+node test/test-antrag-sprache-browser.js

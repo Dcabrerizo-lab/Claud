@@ -110,7 +110,7 @@
   html .app.pc-liste-an.pc-liste-an #cards article.card :is(.body, .karte-fuss) { margin-inline: 0; } html.pc-rs .app.sf-frage #schritte .es-nav1 { justify-items: start; } html.pc-rs .app.sf-frage #schritte .es-nichts { min-width: 11em; }
   /* Mein Ordner, Einstellungen, Brief, Pflege: gleiche Leiste und linke Kante, Inhalt so breit, wie er sich gut liest */
   html.pc-rs :is(#v-ordner, #v-einst, #v-briefe, #v-pflegestart) { max-width: 64em; } html.pc-rs :is(#v-ordner, #v-einst) ul.zeilen { max-width: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 12px 16px; } html.pc-rs :is(#v-ordner, #v-einst) ul.zeilen > li { margin: 0; }
-  html.pc-rs #v-briefe #elScan { width: auto; min-width: 20em; padding-inline: 32px; border-radius: 10px; justify-self: start; flex: 0 1 auto; } html.pc-rs .ans-h { font-size: 1.9rem; }
+  html.pc-rs #v-briefe #elScan { width: auto; min-width: min(20em, 100%); max-width: 100%; padding-inline: 32px; border-radius: 10px; justify-self: start; flex: 0 1 auto; } html.pc-rs .ans-h { font-size: 1.9rem; }
   html.pc-rs .app:not(.pm) :is(#suLupeStart, #hilfeStart) { display: none; } /* stehen in der Leiste; hier wären es unsichtbare Halte für die Tab-Taste */
   html.pc-rs .app.sf-an:not(.sf-frage):not(.sf-erg) :is(#v-leistungen, #v-leistungen > *, #schritte) { margin-inline: 0; }
   /* Arbeitsplatz, Reiter „Ergebnis“: Fragebogen nur auf Wunsch, nichts klebt über den Karten */
