@@ -68,7 +68,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   const oeffne = (name) => p.evaluate((x) => window.__solo.vgOeffnen(window.__solo.vgListe().find((v) => v.name === x).id), name).then(() => da(name));
   const check1 = (s) => p.evaluate((x) => { window.__solo.set(x); window.__solo.speichern(); }, s).then(ruhe);
   const mappe = async () => { await p.evaluate(() => { location.hash = '#leistungen'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'leistungen'); await p.evaluate(() => window.SoloMappe.oeffnenMit('ggeld')); };
-  const weg = async () => { await mappe(); await p.locator('#mappe [data-aw-start]').evaluate((e) => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }); await p.click('#mappe [data-aw-start]'); await p.waitForSelector('#aw .aw h2'); };
+  const weg = async () => { await mappe(); await p.locator('#mappe [data-aw-start="ggeld"]').evaluate((e) => { for (let d = e.closest('details'); d; d = d.parentElement.closest('details')) d.open = true; }); await p.click('#mappe [data-aw-start="ggeld"]'); await p.waitForSelector('#aw .aw h2'); };
   const h = () => p.textContent('#aw .aw h2'), w = () => p.click('#aw .aw-weiter');
   const chip = (f, t) => p.click(`#aw [data-aw-frage="${f}"] >> text="${t}"`), wa = (f, t) => p.click(`#aw [data-aw-wahl="${f}"] >> text="${t}"`), fi = (f, v, i = 0) => p.locator(`#aw [data-aw="${f}"]`).nth(i).fill(v);
   // Darstellung: nichts ragt heraus, Knöpfe mindestens 44 px, Fokus sichtbar
