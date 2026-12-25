@@ -4799,6 +4799,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-bafoeg",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen zu BAföG, Berufsausbildungsbeihilfe und Ausbildungsgeld: jede offene Angabe hat eine verständliche Frage bei der richtigen Person (Stammdaten, Eltern in der Akte oder außerhalb), der Ablauf wird aus jedem Haushalt heraus fertig (720 Zufallshaushalte, auch mit alten und widersprüchlichen Angaben), Einkommen der Eltern mit Jahreszahl und je Jahr gespeichert, Vermögen am Tag des Antrags, unmöglicher Elternteil mit Ausweg „außerhalb der Akte“, anderer Mensch übernimmt keine Antworten des vorigen, „Stimmt das noch?“ zeigt alle geltenden Angaben mit Beträgen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-bafoeg.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-kindergeld-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Kindergeld KG 1 und Anlage Kind: richtiges Kind mit laufender Nummer; Kindschaftsverhältnis gefragt, nie aus der Akte geraten; anderer Elternteil außerhalb des Haushalts gefragt oder als unbekannt vermerkt; Partner nur bei Ehe oder Kindschaft in Punkt 2; offene Frage nie „nein“; gleiche Steuer-ID nirgends; mehr als fünf laufende Kinder gemeldet; nie Unterschrift",

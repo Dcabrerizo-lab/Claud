@@ -2,7 +2,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), datei = path.join(__dirname, '../src/fragen/gemeinsam.js');
 const feld = (id, art, mehr) => Object.assign({ art, text: 'Ersatzfrage ' + id, lies: (k) => k.p[id], setz: (k, v) => { k.p[id] = v; } }, mehr);
-const ersatz = { seiten: { person: { titel: 'Person' }, familie: { titel: 'Familie' } }, fragen: { vor: feld('vor', 'text'), nach: feld('nach', 'text'), staat: feld('staat', 'text', { zufall: (k, z) => z.aus(['deutsch', 'türkisch']) }), geb: feld('geb', 'datum') }, hand: {}, gruende: {} };
+const ersatz = { seiten: { person: { titel: 'Person' }, familie: { titel: 'Familie' } }, fragen: { vor: feld('vor', 'text'), nach: feld('nach', 'text'), geburtsort: feld('geburtsort', 'text'), familienstand: feld('familienstand', 'wahl', { wahl: ['ledig', 'verheiratet', 'verwitwet', 'eingetragen', 'getrennt', 'geschieden', 'aufgehoben'].map((x) => [x, x]) }), staat: feld('staat', 'text', { zufall: (k, z) => z.aus(['deutsch', 'türkisch']) }), geb: feld('geb', 'datum') }, hand: {}, gruende: {} };
 const gemeinsam = () => (fs.existsSync(datei) ? require(datei) : ersatz);
 // Antworten, die der gemeinsame Prüfer nicht kennt: höchstens max Zeilen, leere Liste („leer“), „weiß ich nicht“, freie Felder
 const wert = (v, k) => (typeof v === 'function' ? v(k) : v), zwei = (n) => String(n).padStart(2, '0');

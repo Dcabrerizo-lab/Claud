@@ -9,7 +9,7 @@ var FragenPflegegrad = (function () {
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var g = function (k) { return (k.p.pg = k.p.pg || {}); };
   // Name im Satz: {n}. „Diese Person“ mitten im Satz klein
-  function mitName(t, n) { return t.replace(/\{n\}/g, function (m, stelle) { return n === 'Diese Person' && stelle ? 'diese Person' : n; }); }
+  function mitName(t, n) { return n !== 'Diese Person' ? t.replace(/\{n\}/g, n) : t.replace(/(von|bei|mit) \{n\}/g, '$1 dieser Person').replace(/\{n\}/g, function (m, stelle) { return stelle ? 'diese Person' : n; }); }
   function du(ich, andere) { return function (k) { return k.i ? mitName(andere, k.name) : ich; }; }
   function auszug(o, felder) { var l = {}; o = o || {}; Object.keys(felder).forEach(function (f) { if (o[f] !== undefined) l[f] = o[f]; }); return l; }
   function einfach(id, q) { q.lies = function (k) { return g(k)[id]; }; q.setz = function (k, v) { g(k)[id] = v; }; return q; }

@@ -8,7 +8,7 @@ var FragenAusweis = (function () {
   var node = typeof require === 'function', M = function () { return typeof AusweisAntrag !== 'undefined' ? AusweisAntrag : node ? require('../ausweis-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); };
   var g = function (k) { return (k.p.sb = k.p.sb || {}); }, F = function (k) { var L = M().LAND; return L[k.land] || L.DB; };
-  function mitName(t, n) { return t.replace(/\{n\}/g, function (m, stelle) { return n === 'Diese Person' && stelle ? 'diese Person' : n; }); }
+  function mitName(t, n) { return n !== 'Diese Person' ? t.replace(/\{n\}/g, n) : t.replace(/(von|bei|mit) \{n\}/g, '$1 dieser Person').replace(/\{n\}/g, function (m, stelle) { return stelle ? 'diese Person' : n; }); }
   function du(ich, andere) { return function (k) { return k.i ? mitName(andere, k.name) : ich; }; }
   function auszug(o, felder) { var l = {}; o = o || {}; Object.keys(felder).forEach(function (f) { if (o[f] !== undefined) l[f] = o[f]; }); return l; }
   function ohneLeer(o) { var n = {}; Object.keys(o || {}).forEach(function (f) { if (Array.isArray(o[f]) ? o[f].length : txt(o[f])) n[f] = o[f]; }); return n; }
