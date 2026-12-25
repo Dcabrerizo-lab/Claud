@@ -106,6 +106,7 @@ node test/test-kette-absender.js
 node test/test-kette-bescheid-abgleich.js
 node test/test-kette-antraege-haushalt.js
 node test/test-kette-antraege-stoerung.js
+node test/test-formular-stand.js
 node test/test-kette-brief-felder.js
 node test/test-pflege-start.js start
 node test/test-suche.js start
