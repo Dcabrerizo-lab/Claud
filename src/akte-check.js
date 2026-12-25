@@ -12,7 +12,7 @@
 //     NICHTS wird still eingetragen (Entscheidung Leitung 25.12.2026): nur, was mit antworten[feld] === 'akte' bestätigt ist.
 //     nachfragen: ['miete'] = Wohnart hat gewechselt oder ist Eigentum ohne Kosten: im Check eintragen; ['babMehr'] = du bist in Ausbildung oder Studium: Ausbildung im Betrieb? bei den Eltern?
 //     plzNeu: Postleitzahl geändert → Ort und Mietenstufe neu bestimmen (macht die App), dann neu rechnen
-//   entscheide(entschieden, liste, antworten) → neuer Merker { feld: kennung }: Beantwortetes (übernommen, „Check behalten“, abgewählt) und gesehene Hinweise kommen nicht wieder, bis sich eine Angabe ändert
+//   entscheide(entschieden, liste, antworten) → neuer Merker { feld: kennung }: „Check behalten“, Abgewähltes und gesehene Hinweise kommen nicht wieder, bis sich eine Angabe ändert
 //   gesehenVon(liste), neues(liste, gesehen) → Merker { feld: kennung } der gezeigten Liste und ob seitdem etwas Neues oder Geändertes dabei ist (fällt nur etwas weg: nein)
 //   abdruckVon(liste)                    → Kennung der ganzen Liste
 //
@@ -42,7 +42,7 @@ var AkteCheck = (function () {
     dritte: 'Ein Teil der Wohnkosten geht direkt an andere, zum Beispiel für Müll oder Wasser.', fuerWen: 'Es ist nicht klar, ob dieser Unterhalt für dich selbst oder für die Kinder ist.', keins: 'Im Antrag steht dieses Einkommen nicht.', niemand: 'Im Antrag steht niemand sonst in der Wohnung.', minder: 'In der Wohnung lebt vielleicht noch ein Kind, das nicht als dein Kind eingetragen ist.', aelter: 'Eine andere erwachsene Person in der Wohnung ist vielleicht älter.',
     alter: 'Bei einem Kind fehlt das Geburtsdatum.', ab18: 'Ein Kind ab 18 zählt im Check nur in Schule, Ausbildung oder Studium.', ab25: 'Ein Kind ist 25 oder älter.', wechsel: 'Ein Kind lebt nur einen Teil der Zeit hier.', verwandt: 'Es fehlt noch, ob ihr verwandt seid.', teil: 'Bei einem Kind fehlen die Einnahmen noch.', keineMiete: 'Im Antrag stehen keine Kosten für das Wohnen.',
     zusammen: 'Im Antrag steht, dass du verheiratet oder verpartnert bist, aber keine zweite Person. Lebt ihr zusammen?', mitbewohner: 'Im Antrag steht, dass in der Wohnung noch jemand lebt. Wer das ist, steht dort nicht.', gemischt: 'In der Wohnung leben Verwandte und andere Personen. Der Check kennt nur eine Antwort.', betragNull: 'Im Antrag steht bei dieser Einnahme 0 Euro.',
-    kindLernt: 'Ein Kind geht zur Schule, studiert oder macht eine Ausbildung. Im Check ist wichtig, ob es eine Ausbildung im Betrieb ist.', partnerLernt: 'Im Antrag ist deine Partnerin oder dein Partner in Schule, Ausbildung oder Studium. Der Check fragt nur nach dir und den Kindern.', mehrereLernen: 'Im Antrag sind mehrere Personen in Schule, Ausbildung oder Studium. Der Check kennt nur eine Antwort.', niemandLernt: 'Im Antrag steht: nicht in Schule, Ausbildung oder Studium.', niemandSchwanger: 'Im Antrag steht: nicht schwanger.' };
+    kindLernt: 'Ein Kind geht zur Schule, studiert oder macht eine Ausbildung. Im Check ist wichtig, ob es eine Ausbildung im Betrieb ist.', partnerLernt: 'Im Antrag ist deine Partnerin oder dein Partner in Schule, Ausbildung oder Studium. Der Check fragt nur nach dir und den Kindern.', mehrereLernen: 'Im Antrag sind mehrere Personen in Schule, Ausbildung oder Studium. Der Check kennt nur eine Antwort.', niemandLernt: 'Im Antrag steht: nicht in Schule, Ausbildung oder Studium.', niemandSchwanger: 'Im Antrag hat eine Person „nicht schwanger“ angegeben.' };
 
   // ---------- Hat die Person das in der Akte selbst beantwortet? ----------
   // gefragt[Antrag] = [{ id, seite, person (Kennung) … }] aus dem Fragen-Bildschirm; gesehen[seite] = mit „Weiter“ bestätigt (src/akte.js)
@@ -109,7 +109,7 @@ var AkteCheck = (function () {
     if (!lernt.length) { var nicht = function (p) { var x = A().alter(p.geb, tag); return (x !== null && x < 15 && p.rolle === 'kind') || (p.jn || {}).schueler === 'nein' || /^(an|be|se|re|al)$/.test(p.erwerb || ''); }, ki = hier.filter(function (p) { return p.rolle === 'kind'; });
       var kIch = nicht(a.personen[0]), kKind = ki.length > 0 && ki.every(nicht); if (kIch || kKind) aus.ausbildung = { niemand: true, keinIch: kIch, keinKind: kKind, wert: '', setzt: null, sicher: false, grund: 'niemandLernt', quelle: q }; return; }
     if (lernt.length > k.length + (lernt[0] === a.personen[0] ? 1 : 0)) aus.ausbildung = unklar(lernt.length > 1 ? 'mehrereLernen' : 'partnerLernt', null, q);
-    else if (lernt[0] === a.personen[0]) aus.ausbildung = k.length ? unklar('mehrereLernen', null, q) : gut('ich', { ausbildung: 'ich' }, q, '', 'Klasse 10 oder höher, Studium oder Ausbildung?');
+    else if (lernt[0] === a.personen[0]) aus.ausbildung = k.length ? unklar('mehrereLernen', null, q) : gut('ich', { ausbildung: 'ich' }, q, '', 'Bist du in Klasse 10 oder höher, im Studium oder in Ausbildung?');
     else aus.ausbildung = art.indexOf('') >= 0 || art.some(function (x) { return x !== art[0]; }) ? unklar(k.length > 1 && art.indexOf('') < 0 ? 'mehrereLernen' : 'kindLernt', null, q) : gut(art[0], { ausbildung: art[0] }, q, '', jung && art[0] === 'kind' ? 'Ist dein Kind in Klasse 10 oder höher?' : art[0] === 'kind' ? 'Ist es noch in Schule oder Studium?' : 'Ist es eine Ausbildung im Betrieb?');
     if (jung && !aus.ausbildung.hinweis) aus.ausbildung.hinweis = 'Schule zählt im Check erst ab Klasse 10.';
   }
@@ -119,7 +119,7 @@ var AkteCheck = (function () {
     var l = [], q = { seite: 'miete' }, pp = a.personen || [], g = function (k) { return geld(a[k]); }, w = a.wg || {}, e = w.enthalten || {}, voll = null;
     if (a.wohnen === 'miete' && a.pauschal === 'ja') voll = g('pauschalmiete');
     else if (a.wohnen === 'miete' && a.pauschal === 'nein' && g('grundmiete') !== null && g('nebenkosten') !== null && g('heizkosten') !== null) voll = r2(g('grundmiete') + g('nebenkosten') + g('heizkosten'));
-    if (voll !== null) l.push(!A().wohnungGilt(a) ? unklar('alt', null, q) : a.sonstigeKosten === 'ja' ? unklar('sonst', voll, q) : gut(voll, { miete: voll }, q, '', a.pauschal === 'ja' ? 'Ist Strom dabei?' : '')); // ein Betrag „mit allen Kosten“ kann auch Strom meinen
+    if (voll !== null) l.push(!A().wohnungGilt(a) ? unklar('alt', null, q) : a.sonstigeKosten === 'ja' ? unklar('sonst', voll, q) : gut(voll, { miete: voll }, q, '', a.pauschal === 'ja' ? 'Ist der Betrag ohne Strom?' : '')); // ein Betrag „mit allen Kosten“ kann auch Strom meinen
     var ge = geld(w.gesamtmiete); q = { seite: 'wgMiete' };
     if (ge !== null) {
       var da = function (k) { return (e[k] || {}).da; };
@@ -336,7 +336,10 @@ var AkteCheck = (function () {
 
   // ---------- Wann kommt die Seite wieder? ----------
   function entscheide(entschieden, liste, antworten) {
-    var n = Object.assign({}, entschieden), w = antworten || {}; (liste || []).forEach(function (x) { if (w[x.feld] || !x.setzt) n[x.feld] = x.kennung; }); return n;
+    var n = Object.assign({}, entschieden), w = antworten || {}; (liste || []).forEach(function (x) { 
+      // Übernommenes ist erledigt, weil Check und Akte gleich sind; merken nur, wenn „nein“ im Check wie leer aussieht. Was an einer anderen Wahl hängt und gar nicht drankam, bleibt offen
+      var dran = !x.nurMit || w[x.nurMit] === 'akte', nein = /^(warmwasser|schwanger)$/.test(x.feld) && x.inAkte === false;
+      if (!x.setzt || (w[x.feld] === 'check' && dran) || (w[x.feld] === 'akte' && nein)) n[x.feld] = x.kennung; else if (w[x.feld]) delete n[x.feld]; }); return n;
   }
   function gesehenVon(liste) { var n = {}; (liste || []).forEach(function (x) { n[x.feld] = x.kennung; }); return n; }
   function neues(liste, gesehen) { return (liste || []).some(function (x) { return (gesehen || {})[x.feld] !== x.kennung; }); }

@@ -65,3 +65,37 @@
   .aw-spalte > .aw-teil, .aw-spalte > .aw-folge, .aw-spalte > .aw-weitere { grid-column: 1 / -1; justify-self: start; } .aw-spalte > .aw-link { align-self: center; }
   .aw-spalte > .aw-folge { justify-self: stretch; }
 }
+/* „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js): Ende des Antrags, über dem Ergebnis, rechte Spalte am PC */
+.ac-karte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 16px; margin-bottom: 16px; }
+.ac { display: grid; gap: 14px; min-width: 0; }
+.ac p, .ac h2, .ac h3 { margin: 0; }
+.ac h2 { font-size: var(--fs-l); }
+.ac h3 { font-size: inherit; }
+.ac-liste { display: grid; min-width: 0; }
+.ac-zeile { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; min-height: 48px; }
+.ac-zeile[hidden], .ac-streit[hidden] { display: none; }
+.ac-liste > :first-child { border-top: 0; }
+.ac input { width: 24px; height: 24px; flex: none; margin: 2px 0 0; accent-color: var(--accent); }
+.ac-text { display: grid; gap: 2px; min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.ac-titel { color: var(--muted); }
+.ac-klein { font-size: var(--fs-s); color: var(--muted); }
+.ac-streit { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 12px 0; min-width: 0; }
+#app .ac .ac-streit legend { padding: 0; float: left; width: 100%; font-size: inherit; font-weight: 400; color: var(--muted); margin: 0 0 8px; border: 0; }
+.ac .ac-frage { font-weight: 700; }
+.ac-streit legend + * { clear: both; }
+.ac-zwei { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 10px; }
+.ac-wahl { display: flex; gap: 10px; align-items: flex-start; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 12px; min-height: 48px; cursor: pointer; min-width: 0; }
+.ac-wahl > span { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.ac-wahl:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }
+.ac-streit.fehlt .ac-wahl { border-color: var(--bad); }
+#app .ac .ac-selbst, .ac .ac-selbst { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.ac-selbst li { display: grid; gap: 2px; justify-items: start; min-width: 0; margin: 0; }
+.ac-link { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; text-decoration: underline; min-height: 48px; padding: 0; cursor: pointer; text-align: start; }
+.ac-klein-satz { font-size: var(--fs-s); color: var(--muted); margin-bottom: 8px; }
+.ac-klein-satz .ac-link { font-size: inherit; }
+.ac-meldung { color: var(--bad); font-weight: 600; }
+.ac-meldung:empty { display: none; }
+.ac-unten { display: flex; flex-wrap: wrap; gap: 12px; }
+.ac-unten .btn { flex: 1 1 10em; }
+@media (min-width: 700px) { .ac-karte .ac-liste:has(> .ac-zeile) { grid-template-columns: 1fr 1fr; column-gap: 28px; } .ac-karte .ac-liste > .ac-zeile:nth-child(2) { border-top: 0; } .ac-unten .btn { flex: 0 1 16em; } }
+@media print { .ac-karte, .ac-klein-satz { display: none; } }

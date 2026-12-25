@@ -1,9 +1,9 @@
 // Hinweis vor der Bescheid-Prüfung: Im Antrag steht etwas anderes als im Check (Fund der Prozesskette [kette-antraege], 25.12.2026, ernst).
 // Die Bescheid-Prüfung (erweiterungen/vorschau.js) übernimmt Personen, Miete und Einkommen aus dem Check. Steht im Antrag etwas anderes, wäre
 // „stimmt überein“ eine falsche Entwarnung. Verglichen wird nur mit AkteCheck.unterschiede() (src/akte-check.js, mit dem Antragsweg nachgeladen).
-// Der Hinweis steht über der Prüfung und noch einmal direkt über dem Ergebnis. „Im Check stimmt es“ merkt sich die Akte (checkEntschieden),
-// bis sich eine der beiden Angaben ändert. Texte deutsch wie die ganze Bescheid-Prüfung. Test: test/test-kette-bescheid-abgleich.js
-/* global AkteCheck */
+// Der Hinweis steht über der Prüfung und noch einmal direkt über dem Ergebnis. Geklärt wird auf der gemeinsamen Seite aus src/akte-check-app.js; ihr Merker
+// (lotse.akte-check) gilt auch hier. „Gesehen“ ohne Wahl zählt nicht als geklärt: Die Prüfung rechnet dann weiter mit dem anderen Betrag. Texte deutsch wie die ganze Bescheid-Prüfung. Test: test/test-kette-bescheid-abgleich.js
+/* global AkteCheck, AkteCheckApp */
 /* exported BescheidAbgleich */
 var BescheidAbgleich = (function () {
   'use strict';
@@ -34,12 +34,13 @@ var BescheidAbgleich = (function () {
     return x.titel + ': ' + x.frage;
   }
   // → { zeilen: [Text], klar: mindestens ein echter Widerspruch, ids: Fragen im Check, liste } oder null
-  function vergleich(modul, s, akte, tag) {
+  function vergleich(modul, s, akte, tag, entschieden) {
     if (!s || !akte) return null;
-    var l = modul.unterschiede(s, akte, tag, { entschieden: akte.checkEntschieden }).filter(function (x) { return zaehlt(x, s); }), ids = [];
+    var offen = modul.unterschiede(s, akte, tag, { entschieden: entschieden }).map(function (x) { return x.feld; }), ids = [];
+    var l = modul.unterschiede(s, akte, tag, {}).filter(function (x) { return zaehlt(x, s) && (!x.setzt || offen.indexOf(x.feld) >= 0); });
     if (!l.length) return null;
     l.forEach(function (x) { FELDER[x.feld].forEach(function (id) { if (ids.indexOf(id) < 0) ids.push(id); }); });
-    return { zeilen: l.map(function (x) { return satz(x, s, modul.wort); }), klar: l.some(function (x) { return x.art === 'widerspruch' || x.feld === 'heizkosten'; }), ids: ids, liste: l };
+    return { zeilen: l.map(function (x) { return satz(x, s, modul.wort); }), klar: l.some(function (x) { return x.art === 'widerspruch' || x.feld === 'heizkosten'; }), ids: ids, wahl: l.some(function (x) { return !!x.setzt; }) };
   }
 
   // ---------- Zeigen ----------
@@ -55,23 +56,20 @@ var BescheidAbgleich = (function () {
       h.appendChild(el('p', '', stand.klar ? 'Kläre das zuerst, sonst stimmt die Prüfung nicht. Sie rechnet mit den Angaben aus dem Check.' : 'Die Prüfung rechnet mit den Angaben aus dem Check. Sind sie falsch, stimmt auch das Ergebnis nicht.'));
     }
     var b = el('div', 'btns'), a = ART[art][1];
-    b.appendChild(knopf('btn primary', 'Im Check ändern', 'baCheck', function () { ctx.imCheck(stand.ids || FELDER.miete, art); }));
+    var check = function () { ctx.imCheck(stand.ids || FELDER.miete); };
+    b.appendChild(stand.wahl ? knopf('btn primary', 'Jetzt klären', 'baKlaeren', function () { if (!klaeren(h)) check(); }) : knopf('btn primary', 'Im Check ändern', 'baCheck', check));
     b.appendChild(knopf('btn', 'Antrag öffnen', 'baAntrag', function () { ctx.antrag(a); }));
-    if (!stand.fehlt) b.appendChild(knopf('linkbtn', 'Die Angaben im Check stimmen', 'baStimmt', stimmt));
     h.appendChild(b); box.insertBefore(h, box.firstChild);
     var k = kasten('baErgebnis'); k.appendChild(el('p', '', stand.klar ? 'Vorsicht: Dieses Ergebnis kann falsch sein. Im Antrag steht etwas anderes als im Check.' : 'Vorsicht: Vergleiche zuerst die Angaben im Antrag und im Check.'));
     k.appendChild(knopf('linkbtn', 'Ansehen', 'baAnsehen', function () { var z = $('baHinweis'); if (!z) return; try { z.scrollIntoView({ block: 'center' }); } catch (e) { /* ältere Browser */ } z.querySelector('h3').focus({ preventScroll: true }); }));
     erg.parentNode.insertBefore(k, erg);
     if (/^ba[A-Z]/.test(fokus || '') && $(fokus)) $(fokus).focus({ preventScroll: true });
   }
-  // „Die Angaben im Check stimmen“: gilt, bis sich im Antrag oder im Check etwas an diesen Angaben ändert
-  function stimmt() {
-    var akte = ctx.akte(), w = {}; if (!akte || !stand || typeof AkteCheck === 'undefined') return;
-    stand.liste.forEach(function (x) { w[x.feld] = 'check'; }); akte.checkEntschieden = AkteCheck.entscheide(akte.checkEntschieden, stand.liste, w);
-    if (!ctx.speichern(akte)) return;
-    stand = null; weg(); var p = kasten('baHinweis'); p.classList.add('info'); p.setAttribute('role', 'status'); p.tabIndex = -1;
-    p.appendChild(el('p', '', 'Gut, die Prüfung rechnet mit den Angaben aus dem Check. Berichtige sie auch im Antrag. Ist er schon abgeschickt, sag der Stelle Bescheid.'));
-    $('checkBox').insertBefore(p, $('checkBox').firstChild); p.focus({ preventScroll: true });
+  // Gemeinsame Seite „auch für den Check nutzen?“ im Hinweis: je Angabe Check oder Antrag wählen, danach rechnet die Prüfung neu
+  function klaeren(h) {
+    var k = el('div'), v = ctx.vorgang(), a = art;
+    if (typeof AkteCheckApp === 'undefined' || !AkteCheckApp.seite(k, function () { if (v === ctx.vorgang() && a === art) { ctx.geklaert(); var z = $('baHinweis') || $('checkBox'), f = z.querySelector('h3, h2'); if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); } } })) return false;
+    h.textContent = ''; h.classList.add('offen'); h.appendChild(k); k.querySelector('h2').focus({ preventScroll: true }); return true;
   }
   // a: Art des geöffneten Bescheids oder null. Aufruf beim Öffnen, bei der Rückkehr in die Ansicht und nach dem Schließen des Antrags
   function zeigen(a) {
@@ -80,7 +78,7 @@ var BescheidAbgleich = (function () {
     ctx.laden(function () {
       if (n !== nr || v !== ctx.vorgang()) return; // inzwischen anderer Bescheid oder Vorgang
       var akte = ctx.akte(); s = ctx.check(); if (!akte || !s) return;
-      if (typeof AkteCheck === 'undefined') stand = { fehlt: true }; else { try { stand = vergleich(AkteCheck, s, akte, ctx.heute()); } catch (e) { stand = { fehlt: true }; } }
+      if (typeof AkteCheck === 'undefined') stand = { fehlt: true }; else { try { stand = vergleich(AkteCheck, s, akte, ctx.heute(), ctx.entschieden()); } catch (e) { stand = { fehlt: true }; } }
       zeichnen();
     });
   }

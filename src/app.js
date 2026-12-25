@@ -1809,6 +1809,7 @@
     if (VAR_PFLEGE) varErgebnis(out); // Pflege-Variante: kürzeres Ergebnis (src/app.js, Variantenblock)
     $('feedback').hidden = false; $('feedbackMail').setAttribute('href', feedbackMail(out.results));
     if (typeof paAnzeigen === 'function') paAnzeigen();
+    if (window.AntragswegApp && AntragswegApp.karte) AntragswegApp.karte($('cards')); // Angaben aus einem Antrag auch für den Check nutzen (src/akte-check-app.js)
   }
 
   // ----- Ausfüllhilfe: Antragsmappe (Brief und Angabenblatt auf Deutsch) -----
@@ -6450,7 +6451,8 @@
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
       check: function () { return started && edited ? state : null; },
       akte: function () { var r = null; Store.get('lotse.akte', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && Array.isArray(r.personen) && r.personen.length ? r : null; },
-      speichern: function (a) { return Store.set('lotse.akte', JSON.stringify(a)) !== false; },
+      entschieden: function () { var r = null; Store.get('lotse.akte-check', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && r.v === 1 && r.entschieden || {}; }, // src/akte-check-app.js
+      geklaert: function () { if (briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } },
       heute: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
       laden: function (fn) { if (window.AntragswegApp.laden) AntragswegApp.laden(fn); else fn(); },
       antrag: function (id) { AntragswegApp.oeffnen(id); },
@@ -6465,7 +6467,7 @@
   }
   if (window.AntragswegApp) {
     AntragswegApp.init({
-      geschlossen: function () { if (aktAnsicht === 'briefe' && briefArt) briefAbgleich(); }, // im Antrag wurde vielleicht etwas geändert
+      geschlossen: function () { if (aktAnsicht === 'briefe' && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } }, // im Antrag oder auf der Seite danach wurde vielleicht etwas geändert
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
       t: tL, lang: function () { return lang; },
       laden: function (k, cb) { Store.get(k, cb); },
@@ -6478,6 +6480,31 @@
         if (!started || !edited) return null;
         var liste = [1, 2].filter(function (i) { return i === 1 || state.adults === 2; }).map(function (i) { return { art: state['ek' + i + 'Art'], b: state['ek' + i + 'Brutto'] || state['ek' + i + 'Netto'], p: i }; });
         return { state: state.einkommen ? state : Object.assign({}, state, { einkommen: liste }), person: person };
+      },
+      // „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js): nach „Übernehmen“ in den Check, mit Rückgängig-Leiste
+      akteCheck: {
+        check: function () { return { state: started && edited ? state : blankState(), begonnen: started && edited, fragen: started && edited && window.Schritte ? Schritte.stand().ja : [] }; },
+        neu: function () { render(); if (window.Schritte) Schritte.render(); },
+        setze: function (werte, fragen, plzNeu, zurueck) {
+          var vor = { s: JSON.stringify(state), st: started, ed: edited, sf: window.Schritte ? Schritte.stand() : null }, v = tresor.aktiv().id;
+          if (!started || !edited) state = blankState();
+          Object.assign(state, werte); if (plzNeu) { state.plzPick = ''; state.plzOrt = ''; }
+          writeForm(); buildSelects(); if (plzNeu) plzUpdate(true);
+          if (window.Schritte) Schritte.beantworten(fragen);
+          touched(); if (window.Schritte) Schritte.render();
+          undoZeigen('Die Angaben aus dem Antrag sind im Check.', function () {
+            if (tresor.aktiv().id !== v) return;
+            state = JSON.parse(vor.s); started = vor.st; edited = vor.ed; writeForm(); buildSelects(); if (plzNeu) plzUpdate(false); zurueck();
+            if (window.Schritte) Schritte.laden(vor.sf); render(); save();
+          });
+        },
+        // Zur Frage im Check: Frage für Frage direkt dorthin, sonst im Formular zum Feld
+        aendern: function (f) {
+          oeffneVon('leistungen', false);
+          if (window.Schritte && Schritte.weg() === 'schritt') { if (!Schritte.kannAngeben([f])) f = 'kurzLage'; if (Schritte.kannAngeben([f]) && Schritte.angeben([f])) return; }
+          var e = $({ adults: 'adults1', kinderMehr: 'unterhaltFehlt', bhMehr: 'mzG', babMehr: 'babBetrieb', bezug: 'b-kindergeld' }[f] || f); if (f === 'kids') e = document.querySelector('[data-step="kids"]'); if (!e) return;
+          try { e.scrollIntoView({ block: 'center' }); } catch (x) { e.scrollIntoView(); } e.focus({ preventScroll: true });
+        }
       },
       lib: function () { return NATIVE ? loadPdfLib().then(function (L) { return L.pdfLib; }) : awSkript(AW_CDN.pdflib); },
       schrift: function () {
