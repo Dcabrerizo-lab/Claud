@@ -35,8 +35,8 @@ var FragenGemeinsam = (function () {
   var kennt = function (v) { return v !== 'anders' && ARTEN.some(function (y) { return y[0] === v; }); }, ein = function (p) { return Array.isArray(p.brutto) ? p.brutto.filter(function (x) { return txt(x.art) || txt(x.betrag); }) : []; };
   // Sachsen-Anhalt nimmt nur monatlich, täglich, jährlich; Einmaliges hat eine eigene Frage
   function turnus(k) { var l = [['monat', 'im Monat'], ['woche', 'in der Woche'], ['tag', 'am Tag'], ['jahr', 'im Jahr'], ['einmal', 'einmalig']], jetzt = (k.eintrag || {}).turnus; return l.filter(function (y) { return y[0] === jetzt || !(y[0] === 'einmal' || (y[0] === 'woche' && k.land === 'ST')); }); }
-  var EINNAHME = { art: { art: 'wahl', text: 'Was für Geld ist das?', wahl: ARTEN }, name: { art: 'text', text: 'Wie heißt diese Einnahme?', wenn: function (k) { return k.eintrag.art === 'anders'; } },
-    betrag: { art: 'betrag', text: 'Wie viel Euro sind es?', hilfe: 'Der Betrag vor allen Abzügen (brutto).' }, turnus: { art: 'wahl', text: 'Für welchen Zeitraum gilt der Betrag?', wahl: turnus } };
+  var EINNAHME = { art: { art: 'wahl', text: 'Welche Einnahme?', wahl: ARTEN }, name: { art: 'text', text: 'Wie heißt diese Einnahme?', wenn: function (k) { return k.eintrag.art === 'anders'; } },
+    betrag: { art: 'betrag', text: 'Wie hoch ist die Einnahme in Euro?', hilfe: 'Der Betrag vor allen Abzügen (brutto).' }, turnus: { art: 'wahl', text: 'Für welchen Zeitraum gilt der Betrag?', wahl: turnus } };
   var BETRAG = 'Zum Beispiel 450 oder 450,50. Der Betrag steht im Mietvertrag oder in der letzten Mieterhöhung.';
 
   var ADR = ['str', 'nr', 'plz', 'ort'], fest = function (k) { return k.eintrag.fest === 'ja'; };
@@ -54,11 +54,18 @@ var FragenGemeinsam = (function () {
       lies: function (k) { var p = wohnt(k), w = (p.jn || {}).keinWohnsitz, o = {}; if (w === 'ja') return [{ fest: 'nein' }]; if (w === 'nein' || txt(p.str)) o.fest = 'ja'; ADR.forEach(function (f) { if (txt(p[f])) o[f] = p[f]; }); return Object.keys(o).length ? [o] : []; },
       setz: function (k, v) { var p = wohnt(k), o = (v || [])[0] || {}; p.jn = p.jn || {}; if (o.fest === 'nein') { p.jn.keinWohnsitz = 'ja'; return; } if (o.fest === 'ja') p.jn.keinWohnsitz = 'nein'; else delete p.jn.keinWohnsitz; ADR.forEach(function (f) { p[f] = o[f] || ''; }); } },
 
-    familienstand: feld('familienstand', 'wahl', satz('Wie ist dein Familienstand?', 'Wie ist der Familienstand von {name}?'), { wahl: FAM }),
+    familienstand: feld('familienstand', 'wahl', satz('Wie ist dein Familienstand?', 'Wie ist der Familienstand von {name}?'), { wahl: FAM, setz: function (k, v) { standWechsel(wem(k), v); } }),
     getrenntSeit: feld('getrenntSeit', 'datum', function (k) {
       var f = wem(k).familienstand, t = { getrennt: ['Seit wann lebst du getrennt?', 'Seit wann lebt {name} getrennt?'], geschieden: ['Seit wann bist du geschieden?', 'Seit wann ist {name} geschieden?'] }[f] || ['Seit wann ist deine Lebenspartnerschaft aufgehoben?', 'Seit wann ist die Lebenspartnerschaft von {name} aufgehoben?'];
       return satz(t[0], t[1])(k);
-    }, { hilfe: function (k) { return wem(k).familienstand === 'getrennt' ? 'Der Tag, ab dem ihr nicht mehr als Paar zusammengelebt habt.' : 'Der Tag, an dem die Entscheidung des Gerichts gültig wurde (rechtskräftig).'; }, zufall: function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(2010, 2025); } }),
+    }, { weiss: true, aendern: ['familienstand'], wenn: function (k) { return ENDE.test(wem(k).familienstand); },
+      lies: function (k) { var p = wem(k), v = p.familienstandSeit || {}; return v.weiss && v.stand === p.familienstand ? 'weiss' : p.getrenntSeit; },
+      setz: function (k, v) { var p = wem(k); if (v === 'weiss') { p.getrenntSeit = ''; p.familienstandSeit = { stand: p.familienstand, weiss: true }; return; } p.getrenntSeit = v; if ((p.familienstandSeit || {}).weiss) delete p.familienstandSeit; },
+      hilfe: function (k) { return wem(k).familienstand === 'getrennt' ? 'Der Tag, ab dem ihr nicht mehr als Paar zusammengelebt habt.' : 'Der Tag, an dem die Entscheidung des Gerichts gültig wurde (rechtskräftig).'; }, zufall: function (k, z) { return '0' + z.zahl(1, 9) + '.0' + z.zahl(1, 9) + '.' + z.zahl(2010, 2025); } }),
+    // Datum gilt nur für genau diesen Familienstand: p.familienstandSeit = { stand, am, weiss } (Kindergeld, Kinderzuschlag; wie src/fragen/kindergeld.js)
+    familienstandSeit: { art: 'datum', weiss: true, zufall: geb, aendern: ['familienstand'], text: function (k) { var t = { verheiratet: ['Seit wann bist du verheiratet?', 'Seit wann ist {name} verheiratet?'], eingetragen: ['Seit wann besteht deine Lebenspartnerschaft?', 'Seit wann besteht die Lebenspartnerschaft von {name}?'], verwitwet: ['Seit wann bist du verwitwet?', 'Seit wann ist {name} verwitwet?'] }[wem(k).familienstand] || ['Seit wann gilt dein Familienstand?', 'Seit wann gilt der Familienstand von {name}?']; return satz(t[0], t[1])(k); },
+      wenn: function (k) { return /^(verheiratet|eingetragen|verwitwet)$/.test(wem(k).familienstand); }, lies: function (k) { var p = wem(k), v = p.familienstandSeit || {}; return v.stand !== p.familienstand ? undefined : v.weiss ? 'weiss' : v.am; }, setz: function (k, v) { var p = wem(k); if (!v) delete p.familienstandSeit; else p.familienstandSeit = v === 'weiss' ? { stand: p.familienstand, weiss: true } : { stand: p.familienstand, am: v }; } },
+    geschwisterArt: feld('geschwisterArt', 'wahl', function (k) { return 'Wie genau ist ' + name(k) + ' mit dir verwandt?'; }, { wenn: function (k) { return wem(k).beziehung === 'geschwister'; }, wahl: [['geschwister', 'Mein Bruder oder meine Schwester'], ['neffe', 'Kind von meinem Bruder oder meiner Schwester']] }),
     beziehung: feld('beziehung', 'wahl', function (k) { return 'Wie bist du mit ' + name(k) + ' verwandt?'; }, { wahl: [['leiblich', 'Mein leibliches oder adoptiertes Kind'], ['partnerkind', 'Kind meiner Partnerin oder meines Partners'], ['geschwister', 'Mein Bruder, meine Schwester oder deren Kind'], ['sonstig', 'Anders', 'zum Beispiel Enkel oder Pflegekind']] }),
 
     kind: { art: 'liste', neu: 'Weiteres Kind', max: 12, nurNeu: true, text: 'Welche Kinder leben bei dir?', felder: { vor: { art: 'text', text: 'Vorname' }, nach: { art: 'text', text: 'Nachname' }, geb: { art: 'datum', text: 'Geburtsdatum', zufall: geb } }, lies: kinderLies, setz: kinderSetz },
@@ -68,7 +75,7 @@ var FragenGemeinsam = (function () {
     pauschal: haus('pauschal', 'wahl', 'Was steht im Mietvertrag?', { wahl: [['nein', 'Miete, Nebenkosten und Heizung einzeln'], ['ja', 'Ein Betrag für alles']] }),
     grundmiete: haus('grundmiete', 'betrag', 'Wie hoch ist die Miete im Monat ohne Nebenkosten und Heizung?', { hilfe: BETRAG }), nebenkosten: haus('nebenkosten', 'betrag', 'Wie hoch sind die Nebenkosten im Monat ohne Heizung?', { hilfe: 'Zum Beispiel Wasser, Müll und Hausreinigung.' }),
     heizkosten: haus('heizkosten', 'betrag', 'Wie viel zahlst du im Monat für die Heizung?'), pauschalmiete: haus('pauschalmiete', 'betrag', 'Wie hoch ist die Miete im Monat mit allen Kosten?', { hilfe: BETRAG }),
-    sonstigeKosten: haus('sonstigeKosten', 'jn', 'Zahlst du jeden Monat noch etwas anderes für die Wohnung?', { hilfe: 'Zum Beispiel für eine Einbauküche, wenn es im Mietvertrag steht.' }), sonstigerBetrag: haus('sonstigerBetrag', 'betrag', 'Wie viel ist das im Monat?'),
+    sonstigeKosten: haus('sonstigeKosten', 'jn', 'Zahlst du jeden Monat noch etwas anderes für die Wohnung?', { hilfe: 'Zum Beispiel für eine Einbauküche, wenn es im Mietvertrag steht.' }), sonstigerBetrag: haus('sonstigerBetrag', 'betrag', 'Wie viel zahlst du im Monat zusätzlich zur Miete?'),
     warmwasser: haus('warmwasser', 'wahl', 'Woher kommt das warme Wasser?', { wahl: [['zentral', 'Über die Heizung im Haus'], ['dezentral', 'Aus einem Gerät in der Wohnung', 'Boiler oder Durchlauferhitzer']] }),
 
     kasse: feld('kasse', 'text', satz('Bei welcher Krankenkasse bist du versichert?', 'Bei welcher Krankenkasse ist {name} versichert?'), { hilfe: 'Der Name steht auf der Gesundheitskarte.' }),
@@ -81,6 +88,22 @@ var FragenGemeinsam = (function () {
       setz: function (k, v) { var p = wem(k); p.brutto = (v || []).map(function (x) { return { art: x.art === 'anders' ? x.name : x.art, betrag: x.betrag, turnus: x.turnus }; }); if (p.brutto.length) delete p.bruttoKeine; },
       zufall: function (k, z) { var l = []; for (var n = z.zahl(1, 4); n; n--) { var o = { art: z.aus(ARTEN)[0] }; if (o.art === 'anders') o.name = 'Trinkgeld'; o.betrag = z.zahl(5, 2500) + ',50'; o.turnus = z.aus(turnus(Object.assign({}, k, { eintrag: {} })))[0]; l.push(o); } return l; } }
   };
+
+  // Baustein für Tabellen: Anschrift eines Menschen, der auch im Ausland wohnen kann. Dort gibt es Hausnummer und Postleitzahl nicht immer: Knopf „Gibt es nicht“, Wert 'weiss'
+  //   Zeile: { wo: 'de' | 'ausland', land (nur Ausland), str, nr, plz, ort }. ausweg: true = zuerst „Hat … eine feste Wohnung?“ (fest: ja | nein); fuer = Rufname oder '' für die Person selbst
+  function anschriftFelder(o) {
+    o = o || {}; var da = function (k) { return !o.ausweg || k.eintrag.fest === 'ja'; }, fern = function (k) { return k.eintrag.wo === 'ausland' ? 'Gibt es nicht' : false; }, wo = function (k) { return da(k) && !!k.eintrag.wo; }, f = {};
+    if (o.ausweg) f.fest = { art: 'jn', text: o.fuer ? 'Hat ' + o.fuer + ' eine feste Wohnung?' : 'Hast du eine feste Wohnung?' };
+    f.wo = { art: 'wahl', text: 'In welchem Land ist die Wohnung?', wahl: [['de', 'Deutschland'], ['ausland', 'Ein anderes Land']], wenn: da }; f.land = { art: 'text', text: 'Name des Landes', wenn: function (k) { return da(k) && k.eintrag.wo === 'ausland'; } };
+    f.str = { art: 'text', text: 'Straße', wenn: wo }; f.nr = { art: 'text', text: 'Hausnummer', kurz: true, weiss: fern, wenn: wo }; f.plz = { art: 'text', text: 'Postleitzahl', kurz: true, weiss: fern, zufall: plzZufall, wenn: wo }; f.ort = { art: 'text', text: 'Ort', wenn: wo }; return f;
+  }
+
+  // Datum der Trennung, Scheidung oder Aufhebung gilt nur für diesen Familienstand: Beim Wechsel (getrennt → geschieden) wird neu gefragt, das alte Datum bleibt in p.seitFrueher und kommt beim Zurückwechseln wieder
+  var ENDE = /^(getrennt|geschieden|aufgehoben)$/;
+  function standWechsel(p, neu) {
+    var alt = p.familienstand; p.familienstand = neu; if (alt === neu || !neu) return; var f = p.seitFrueher || {};
+    if (ENDE.test(alt) && txt(p.getrenntSeit)) { f[alt] = p.getrenntSeit; p.seitFrueher = f; p.getrenntSeit = ''; } if (ENDE.test(neu) && f[neu]) p.getrenntSeit = f[neu];
+  }
 
   // Kinder als Zeilen. Fällt eine Zeile weg, verschwindet genau dieses Kind mit seinen Angaben, nie die Angaben eines anderen
   function kinderVon(a) { return (a.personen || []).filter(function (p, i) { return i && p.rolle === 'kind'; }); }
@@ -105,6 +128,6 @@ var FragenGemeinsam = (function () {
     'feld:': function (rest, k) { return (k || {}).wert ? 'Für diese Angabe gibt es in deinem Formular kein eigenes Feld: ' + k.wert : 'Eine Angabe hat in deinem Formular kein eigenes Feld. Vergleiche mit dem Blatt zum Abschreiben.'; }
   };
   var GRUENDE = { widerspruch: 'Hier passt etwas nicht zusammen. Bitte prüfe diese Antwort und die anderen dazu.', veraltet: 'Diese Angaben sind schon älter. Stimmen sie noch?', sperre: 'So ist der Antrag im Moment nicht möglich.', pruefen: 'Bitte kläre das zuerst mit dem Amt.', hinweis: '', klaeren: 'Bitte kläre das mit dem Amt.' };
-  return { seiten: SEITEN, fragen: FRAGEN, hand: HAND, gruende: GRUENDE, index: index, wem: wem, name: name };
+  return { seiten: SEITEN, fragen: FRAGEN, hand: HAND, gruende: GRUENDE, anschriftFelder: anschriftFelder, index: index, wem: wem, name: name };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenGemeinsam;

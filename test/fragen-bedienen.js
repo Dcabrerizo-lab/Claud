@@ -1,14 +1,14 @@
 // Zufallsreise über den Fragen-Bildschirm: tippt wie ein Mensch, prüft nach jedem Schritt (kein kaputter Text, höchstens fünf Fragen, immer ein Weg weiter). → '' oder Fehlertext
 'use strict';
-const { zufall } = require('./fragen-lauf.js');
+const { zufall, textfunde } = require('./fragen-lauf.js');
 function bediene(o) {
   const { F, w, win, A } = o, z = zufall(o.start * 7919), klick = (e) => e.dispatchEvent(new win.MouseEvent('click', { bubbles: true })), titel = () => (w.querySelector('h2') || {}).textContent || '', spur = [];
   const p = (rolle, vor, geb) => ({ rolle, jn: {}, vor, nach: 'Beispiel', geb }), a = A.kennungen({ v: 1, zaehler: 0, autos: [], vermoegen: {}, personen: [p('ich', 'Mira', '04.05.1990')].concat(z() < 0.5 ? [p('partner', 'Ayşe', '01.02.1988')] : [], z() < 0.8 ? [p('kind', 'Leo', '14.03.2018')] : [], z() < 0.4 ? [p('kind', 'Mia', '02.11.2008')] : []) });
-  let fehler = ''; const pruefe = () => { const t = w.textContent; if (/undefined|\bnull\b|\[object|NaN/.test(t)) fehler = 'kaputter Text auf „' + titel() + '“: ' + (/.{0,60}(undefined|\bnull\b|\[object|NaN).{0,40}/.exec(t) || [''])[0]; if (w.querySelectorAll('.aw-fragen .aw-frage').length > 5) fehler = 'mehr als fünf Fragen auf „' + titel() + '“'; if (!w.querySelector('.aw-unten button, .aw-karte button')) fehler = 'kein Weg weiter auf „' + titel() + '“'; };
+  let fehler = ''; const pruefe = () => { const t = w.textContent; w.querySelectorAll('.aw-fragen legend, .aw-fragen label').forEach((x) => bediene.funde.push(...textfunde(x.textContent))); w.querySelectorAll('h2, h3, p, li, dt, dd, .aw-chip').forEach((x) => { if (!x.querySelector('p,li,button,input')) bediene.funde.push(...textfunde(x.textContent, 'hilfe')); }); if (/undefined|\bnull\b|\[object|NaN/.test(t)) fehler = 'kaputter Text auf „' + titel() + '“: ' + (/.{0,60}(undefined|\bnull\b|\[object|NaN).{0,40}/.exec(t) || [''])[0]; if (w.querySelectorAll('.aw-fragen > .aw-frage').length > 5) fehler = 'mehr als fünf Fragen auf „' + titel() + '“'; if (!w.querySelector('.aw-unten button, .aw-karte button')) fehler = 'kein Weg weiter auf „' + titel() + '“'; };
   try {
     F.oeffnen(w, { akte: a, antraege: o.T, tabellen: o.andere, tag: () => o.tag, land: () => o.land || '', vorgang: () => 'A', speichern: () => {}, privat: null, speichernPrivat: () => {}, pdf: {} }); pruefe();
     for (let i = 0; i < 160 && !fehler; i++) {
-      const t = titel(), s = F.seite(); spur.push(t); if (/^(schluss|liste)/.test(s)) break;
+      const t = titel(), s = F.seite(); spur.push(t); if (/^(schluss|liste|ende)/.test(s)) break;
       if (/^angaben|^haushalt/.test(s)) { klick(w.querySelector('.aw-weiter')); pruefe(); if (F.seite() === s && s === 'haushalt') { const sp = [...w.querySelectorAll('.aw-link')].find((b) => b.textContent === 'Später'); if (sp) klick(sp); } continue; }
       if (z() < 0.85) for (let r = 0; r < 3; r++) for (const d of [...w.querySelectorAll('.aw-fragen [data-af]')].map((x) => x.getAttribute('data-af'))) {
         const f = [...w.querySelectorAll('[data-af]')].find((x) => x.getAttribute('data-af') === d); if (!f) continue; if (f.classList.contains('aw-zeilen')) continue;
@@ -17,10 +17,11 @@ function bediene(o) {
       if (fehler) break; const vor = F.seite(); klick(w.querySelector('.aw-weiter')); pruefe(); if (F.seite() === vor && titel() === t && w.querySelector('.aw-meldung:not(:empty)')) { const sp = [...w.querySelectorAll('.aw-link')].find((b) => b.textContent === 'Später'); if (!sp) { fehler = 'Sackgasse auf „' + t + '“'; break; } klick(sp); pruefe(); }
       if (z() < 0.05) F.zurueck();
     }
-    if (!fehler && !/^(schluss|liste)/.test(F.seite())) fehler = 'kein Ende nach 160 Schritten: ' + spur.slice(-6).join(' > ');
+    if (!fehler && !/^(schluss|liste|ende)/.test(F.seite())) fehler = 'kein Ende nach 160 Schritten: ' + spur.slice(-6).join(' > ');
     if (!fehler && F.seite() === 'liste') { klick(w.querySelector('.aw-karte .aw-chip')); pruefe(); }
     if (!fehler) { const b = [...w.querySelectorAll('.aw-unten button')].find((x) => /Blatt/.test(x.textContent)); if (b) { klick(b); pruefe(); } }
   } catch (e) { fehler = e.stack.split('\n').slice(0, 4).join(' | ') + ' (auf „' + titel() + '“)'; }
   return fehler ? fehler + ' [Lauf ' + o.start + ', ' + o.T.map((t) => t.antrag).join('+') + ', ' + (o.land || '–') + ']' : '';
 }
+bediene.funde = [];
 module.exports = { bediene };

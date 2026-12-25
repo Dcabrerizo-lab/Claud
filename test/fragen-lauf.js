@@ -28,9 +28,22 @@ function antwort(q, k, z) {
   }
   return z.aus(['Muster', 'Beispiel', 'Demir', 'Kowalski']);
 }
+// Regeln für sichtbare Texte (David 25.12.2026): Jede Frage steht für sich („Wie viel Altersrente im Monat?“, nie „Wie viel ist das?“), und das Wort „Akte“ kommt nicht vor.
+// das/dies/es/dafür ohne Hauptwort davor in derselben Frage zählt als unklar; „das Kind“, „gibt es“, „geht es um“ nicht. → Liste der Fundstellen
+function textfunde(t, art) {
+  const aus = [], s = String(t || ''); if (/\bAkten?\b/.test(s)) aus.push('„Akte“: ' + s); if (art && art !== 'text') return aus;
+  const m = /(^|[^A-Za-zÄÖÜäöüß])(das|dies|es|dafür)(?=$|[^A-Za-zÄÖÜäöüß])/gi; let x;
+  while ((x = m.exec(s))) {
+    const vor = s.slice(0, x.index), nach = s.slice(x.index + x[0].length), w = x[2].toLowerCase(); if (w === 'das' && /^ (?:[a-zäöüß]{3,}(?:e|en|er|es) ){0,2}[A-ZÄÖÜ]/.test(nach)) continue; // Artikel
+    if (w === 'es' && (/(gibt|gab|geht|ging|handelt|kommt|kam|braucht)\s*$/i.test(vor) || /^ (gibt|gab|geht|ging|handelt)/.test(nach))) continue;
+    if (/^,/.test(x[1]) || /,\s?$/.test(vor) || /^ zu [a-zäöüß]+ [A-ZÄÖÜ]/.test(nach) || (w === 'es' && /^ für [A-ZÄÖÜ]/.test(nach))) continue; // „etwas, das …“, „das zu versteuernde Einkommen“
+    if (/\s[A-ZÄÖÜ][a-zäöüß]+/.test(vor.replace(/\b(Euro|Monat|Jahr|Tag|Geld)\b/g, ''))) continue; aus.push('ohne Bezug: ' + s); break; // Hauptwort steht davor
+  }
+  return aus;
+}
 function lauf(o) {
   const fehler = [], gesehen = {}, T = o.tabelle, G = o.gemeinsam || {}, schritte = o.schritte || 400;
-  const melde = (t) => { if (fehler.length < 12 && !fehler.includes(t)) fehler.push(t); }, frage = (id) => (T.fragen || {})[id] || (G.fragen || {})[id];
+  const texte = {}, melde = (t) => { if (fehler.length < 12 && !fehler.includes(t)) fehler.push(t); }, frage = (id) => (T.fragen || {})[id] || (G.fragen || {})[id];
   const kurz = (x) => x.id + (x.person == null ? '' : x.person) + (x.grund ? '!' + x.grund : '');
   for (let n = 0; n < (o.n || 400) && fehler.length < 12; n++) {
     const z = zufall((o.start || 1) * 100003 + n), a = o.akte(z), spur = []; let s = 0, l = [];
@@ -42,6 +55,7 @@ function lauf(o) {
       const k = kontext(o, a, z, x), text = wert(q.text, k), hilfe = wert(q.hilfe, k) || '';
       if (!text || /undefined|null|NaN|\[object/.test(text + hilfe)) melde(x.id + ': Text fehlt oder kaputt: ' + text);
       if (String(text).length > 160) melde(x.id + ': Frage zu lang (' + text.length + ')'); if (hilfe.length > 140) melde(x.id + ': Hilfe zu lang (' + hilfe.length + ')');
+      textfunde(text).concat(textfunde(hilfe, 'hilfe')).forEach((f) => { texte[x.id + ': ' + f] = true; });
       if (x.grund && !(T.gruende || {})[x.grund] && !(G.gruende || {})[x.grund]) melde('kein Text für Grund „' + x.grund + '“ (' + x.id + ')');
       const v = antwort(q, k, z); if (v === undefined) { melde(x.id + ': keine Antwort möglich'); break; }
       q.setz(k, v); if (q.art !== 'stand' && !q.zurueckAnders && JSON.stringify(q.lies(k)) !== JSON.stringify(v)) melde(x.id + ': gelesen ' + JSON.stringify(q.lies(k)) + ' statt ' + JSON.stringify(v));
@@ -53,6 +67,6 @@ function lauf(o) {
       if (!text || /undefined|null/.test(text)) melde('kein Text für „' + h + '“ (von Hand)');
     });
   }
-  return { fehler, gesehen: Object.keys(gesehen), nie: Object.keys(T.fragen || {}).filter((x) => !gesehen[x]) };
+  return { fehler, texte: Object.keys(texte), gesehen: Object.keys(gesehen), nie: Object.keys(T.fragen || {}).filter((x) => !gesehen[x]) };
 }
-module.exports = { lauf, zufall };
+module.exports = { lauf, zufall, textfunde };
