@@ -1489,6 +1489,25 @@
    "stufe": 1
   },
   {
+   "id": "nv-ruecksprung",
+   "bereich": "Bedienung",
+   "pruefung": "Schnell weitertippen, während der Browser noch zurückgeht (popstate verzögert, auch über 1,5 s): kein Rücksprung auf Start; echtes Zurück, Vorwärts, Android-Taste und Direktlink unverändert",
+   "herkunft": "Fund 25.12.2026 (alter Fehler)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-navigation-ruecksprung.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-ergebnis",
    "bereich": "Bedienung",
    "pruefung": "Ergebnisseite: erst das, was jetzt zählt; Infotexte erst Handlung, dann Erklärung; Bausteine einheitlich",
