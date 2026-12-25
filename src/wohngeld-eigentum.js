@@ -28,7 +28,7 @@ var WohngeldEigentum = (function () {
   function zweck(k) { return k.zweck === 'anders' ? txt(k.zweckText) : ZWECK[k.zweck] || ''; }
   function miteigentuemer(a) {
     var p0 = (a.personen || [])[0] || {}, hier = [[p0.str, p0.nr], [p0.plz, p0.ort]].map(function (x) { return txt(txt(x[0]) + ' ' + txt(x[1])); }), an = txt(p0.str) && txt(p0.nr) && A().plz(p0.plz) && txt(p0.ort) ? hier.join(', ') : '';
-    return liste((a.wg || {}).eMit).filter(function (m, i, l) { return m.wer === 'andere' || l.findIndex(function (y) { return y.wer === m.wer; }) === i; }).map(function (m) { if (m.wer === 'andere') return { nach: txt(m.nach), vor: txt(m.vor), an: txt(m.anschrift) }; var p = (a.personen || []).filter(function (x, i) { return i && x.id && x.id === m.wer; })[0]; return p ? { nach: txt(p.nach), vor: txt(p.vor), an: an } : null; });
+    return liste((a.wg || {}).eMit).filter(function (m, i, l) { return m.wer === 'andere' || l.findIndex(function (y) { return y.wer === m.wer; }) === i; }).map(function (m) { if (m.wer === 'andere') return { nach: txt(m.nach), vor: txt(m.vor), an: txt(m.anschrift) }; var p = (a.personen || []).filter(function (x, i) { return i && x.id && x.id === m.wer; })[0]; return p ? { nach: txt(p.nach), vor: txt(p.vor), an: an, haushalt: p.rolle !== 'andere' } : null; });
   }
   function kreditOk(k) { return k.zweck === 'reparatur' || (!!zweck(k) && !!txt(k.geber) && cent(k.rate) !== null && (!txt(k.ur) || cent(k.ur) !== null) && (!txt(k.rest) || cent(k.rest) !== null) && (!txt(k.ende) || !!ende(k.ende))); }
   function garageOk(g, kredit) { return !!zahl(g.anzahl) && (!kredit || !!jn(g.kredit)) && !!jn(g.vermietet) && (g.vermietet !== 'ja' || (!!zahl(g.vAnzahl) && +g.vAnzahl <= +g.anzahl && cent(g.vBetrag) !== null)); }
@@ -38,7 +38,7 @@ var WohngeldEigentum = (function () {
   function fehlende(a, tag, dazu) {
     var w = a.wg || {}, ja = function (id, seite) { if (!jn(w[id])) dazu(id, seite); return w[id] === 'ja'; };
     if (LAGE.indexOf(w.eLage) < 0) dazu('eLage', 'wgEigen'); ja('gefoerdertEigen', 'wgEigen');
-    if (!ja('eAllein', 'wgEigen') && w.eAllein === 'nein') { var m = miteigentuemer(a); if (!m.length || m.some(function (x) { return !x || !x.nach || !x.vor; })) dazu('eMit', 'wgEigen'); }
+    if (!ja('eAllein', 'wgEigen') && w.eAllein === 'nein') { var m = miteigentuemer(a); if (!m.length || m.some(function (x) { return !x || (!x.haushalt && (!x.nach || !x.vor)); })) dazu('eMit', 'wgEigen'); } // Name im eigenen Haushalt fehlt: danach fragt schon die Seite zur Person
     if (ja('eLast', 'wgKredit')) {
       if (ja('eKredit', 'wgKredit')) {
         var l = liste(w.eKredite); if (!l.length || !l.every(kreditOk)) dazu('eKredite', 'wgKredit');

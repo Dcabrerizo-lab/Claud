@@ -1,13 +1,14 @@
 // Fragen zum Wohngeldantrag (src/wohngeld-antrag.js): Bundesmuster, Bayern (BY), Sachsen-Anhalt (ST). Form der Tabelle: gemeinsamer Fragen-Bildschirm src/antragsfragen.js, geprüft mit test/fragen-lauf.js.
 // Nur Texte und Speicherorte, kein Rechnen. Bedeutung je Frage aus den Vordrucken (gelesen am 25.12.2026, docs/VORDRUCKE-LAENDER.md).
+// Weiche wohnArt: Miete oder Eigentum. Bei Eigentum (Lastenzuschuss, alle Länder) bleiben die Fragen zu Personen, Haushalt und Geld dieselben; die Fragen zum Haus stehen in src/wohngeld-eigentum-fragen.js.
 // Vereinbarungen: liste mit max: 1 = ein Satz zusammengehöriger Felder. keine: { text, ist, setz } = „Keine Einnahmen“ ausdrücklich. setz mit [] oder '' = Antwort leeren, nie „nein“. wenn(k) an einer Frage: nur dann unter „ändern“ anbieten.
 // buendel: Dasselbe Frage-Objekt steht bei mehreren Kürzeln und beantwortet alle auf einmal → nur einmal zeichnen. „Du“ = Person 1 der Akte.
 var FragenWohngeld = (function () {
   'use strict';
-  /* global WohngeldAntrag */
+  /* global WohngeldAntrag, WohngeldEigentumFragen */
   var node = typeof require === 'function', M = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('../wohngeld-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jnWert = function (v) { return v === 'ja' || v === 'nein' ? v : undefined; };
-  var wg = function (k) { return (k.a.wg = k.a.wg || {}); }, by = function (k) { return k.land === 'BY'; }, st = function (k) { return k.land === 'ST'; };
+  var wg = function (k) { return (k.a.wg = k.a.wg || {}); }, by = function (k) { return k.land === 'BY' && !eigen(k); }, st = function (k) { return k.land === 'ST' && !eigen(k); }; function eigen(k) { return M().wohnArt(k.a) === 'eigentum'; }
   var leute = function (k) { return [(k.a.personen || [])[0] || {}].concat(M().mitglieder(k.a).map(function (x) { return x.p; })); };
   var streit = function (k) { return (k.x || {}).grund === 'widerspruch'; };
   function mitName(t, n) { return t.replace(/\{n\}/g, function (m, stelle) { return n === 'Diese Person' && stelle ? 'diese Person' : n; }); }
@@ -123,9 +124,9 @@ var FragenWohngeld = (function () {
     kindergeld: jn('kindergeld', 'Bekommt jemand Kindergeld für ein Kind aus deinem Haushalt?', 'Auch, wenn der andere Elternteil es bekommt.'),
     einnahmenAendern: einfach('einnahmenAendern', { art: 'wahl', text: 'Ändern sich eure Einnahmen in den nächsten 12 Monaten?', hilfe: 'Zum Beispiel durch eine neue Arbeit, Rente oder das Ende vom Elterngeld.', wahl: [['nein', 'Nein'], ['weniger', 'Ja, es wird weniger'], ['mehr', 'Ja, es wird mehr']] }),
 
-    ichBin: einfach('ichBin', { art: 'wahl', text: 'Wie wohnst du in dieser Wohnung?', wahl: [['haupt', 'Zur Miete', 'Der Mietvertrag ist mit dem Vermieter.'], ['unter', 'Zur Untermiete', 'Du mietest von jemandem, der selbst Mieter ist.'], ['heim', 'In einem Heim oder einer besonderen Wohnform'], ['eigenesMfh', 'Im eigenen Haus mit mehr als zwei Wohnungen', 'Bei höchstens zwei Wohnungen oder einer Eigentumswohnung passt ein anderer Antrag: der Lastenzuschuss.'], ['sonst', 'Anders', 'Zum Beispiel Genossenschaftswohnung oder Dauerwohnrecht']] }),
+    ichBin: einfach('ichBin', { art: 'wahl', text: 'Wie wohnst du in dieser Wohnung?', wahl: function (k) { return [['haupt', 'Zur Miete', 'Der Mietvertrag ist mit dem Vermieter.'], ['unter', 'Zur Untermiete', 'Du mietest von jemandem, der selbst Mieter ist.'], ['heim', 'In einem Heim oder einer besonderen Wohnform'], ['eigenesMfh', 'Im eigenen Haus mit mehr als zwei Wohnungen'], ['sonst', 'Anders', 'Zum Beispiel Genossenschaftswohnung oder Dauerwohnrecht']].filter(function (x) { return x[0] !== 'eigenesMfh' || wg(k).ichBin === 'eigenesMfh'; }); } }),
     vermieterVerwandt: jn('vermieterVerwandt', 'Bist du mit deinem Vermieter oder deiner Vermieterin verwandt?'), verwandtHaus: jn('verwandtHaus', 'Ist jemand aus deinem Haushalt mit dem Vermieter oder der Vermieterin verwandt?', 'Das gilt auch für dich selbst.'),
-    flaeche: einfach('flaeche', { art: 'zahl', text: 'Wie viele Quadratmeter hat deine Wohnung?', hilfe: function (k) { return by(k) ? 'Bei Untermiete zählen nur die Räume, die du gemietet hast. Die Größe steht im Mietvertrag.' : 'Die Größe steht im Mietvertrag.'; }, zufall: m2 }),
+    flaeche: einfach('flaeche', { art: 'zahl', text: 'Wie viele Quadratmeter hat deine Wohnung?', hilfe: function (k) { return eigen(k) ? 'Die ganze Wohnfläche, auch vermietete oder beruflich genutzte Räume. Sie steht im Kaufvertrag oder im Bauplan.' : by(k) ? 'Bei Untermiete zählen nur die Räume, die du gemietet hast. Die Größe steht im Mietvertrag.' : 'Die Größe steht im Mietvertrag.'; }, zufall: m2 }),
     gesamtmiete: einfach('gesamtmiete', { art: 'betrag', text: 'Wie viel Miete zahlst du im Monat insgesamt?', aendern: ['enthalten:heizung'], zufall: function (k, z) { return z.zahl(310, 1500) + ',00'; },
       hilfe: function (k) { return streit(k) ? 'Die Beträge für Heizung und anderes sind zusammen höher als die ganze Miete. Prüfe beides.' : wg(k).ichBin === 'eigenesMfh' ? 'Im eigenen Haus zählt, was eine ähnliche Wohnung mit Nebenkosten kosten würde.' : 'Alles, was an den Vermieter geht, mit allen Nebenkosten.'; } }),
     'enthalten:anDritte': { art: 'liste', max: 1, text: 'Zahlst du Wohnkosten direkt an andere und nicht an den Vermieter?', hilfe: 'Zum Beispiel für Müll, Wasser oder den Kabelanschluss.', felder: { da: { art: 'jn', text: 'Zahlst du an andere?' }, betrag: { art: 'betrag', text: 'Wie viel Euro im Monat zusammen?', wenn: function (k) { return k.eintrag.da === 'ja'; } } },
@@ -138,6 +139,8 @@ var FragenWohngeld = (function () {
   ['werbungskosten', 'betreuungskosten', 'behinderungPflege'].forEach(function (id) { fragen[id] = ABZUG; });
   ['wohngeldVor12', 'andereWohnung', 'zweitwohnsitz', 'mitgliedAndereWohnung', 'verstorben', 'aufgefordert'].forEach(function (id) { fragen[id] = SELTEN; });
   TEILE.forEach(function (y) { fragen['enthalten:' + y[0]] = enthalten; });
+  var EF = typeof WohngeldEigentumFragen !== 'undefined' ? WohngeldEigentumFragen : node ? require('../wohngeld-eigentum-fragen.js') : null, EIGEN = EF.teil({ wg: wg, merke: merke, einfach: einfach, jn: jn, txt: txt, euro: euro, modul: M });
+  Object.keys(EIGEN.fragen).forEach(function (id) { fragen[id] = EIGEN.fragen[id]; });
 
   // ---------- „Stimmt das noch?“: alles, was nur im Monat der Bestätigung gilt, mit Beträgen. Je Zeile: [Name, Wert, Kürzel zum Ändern, Person] ----------
   function euro(v) { var m = /^(\d[\d.]*)(,(\d{1,2}))?(\s?€)?$/.exec(txt(v)); return m ? m[1].replace(/\./g, '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + ((m[3] || '') + '00').slice(0, 2) + ' Euro' : txt(v) || 'Betrag fehlt'; }
@@ -150,9 +153,10 @@ var FragenWohngeld = (function () {
       var p = x.p, n = x.i ? k.namen(x.i) : 'Du'; if (p.erwerb || p.arbeit) t(n + ': Beschäftigung', ERWERB[M().erwerb(p, k.tag, by(k) ? 'BY' : '')], 'erwerb', x.i);
       if (ein(p).length) ein(p).forEach(function (y) { t(n + ': ' + (txt(y.art) || 'Einnahme'), M().betragVon(y, by(k)) ? euro(M().betragVon(y, by(k))) + kostenText(y.art, by(k)) + ' ' + (ZEIT[M().turnusVon(y, by(k))] || '') : 'Betrag fehlt', 'brutto', x.i); }); else if (p.bruttoKeine === true) t(n + ': Einnahmen', 'Keine', 'brutto', x.i);
     });
-    var fest = function (id) { var q = fragen[id], w = q.wahl || [['ja', 'Ja'], ['nein', 'Nein']], v = o[id]; if (id === 'flaeche') return txt(v) && txt(v) + ' m²'; return (w.filter(function (x) { return x[0] === v; })[0] || [])[1]; };
-    ['ichBin', 'flaeche', 'gefoerdert', by(k) ? 'verwandtHaus' : 'vermieterVerwandt'].forEach(function (id) { t(fragen[id].text, fest(id), id); });
-    if (!heim) {
+    var fest = function (id) { var q = fragen[id], w = typeof q.wahl === 'function' ? q.wahl(k) : q.wahl || [['ja', 'Ja'], ['nein', 'Nein']], v = o[id]; if (id === 'flaeche') return txt(v) && txt(v) + ' m²'; return (w.filter(function (x) { return x[0] === v; })[0] || [])[1]; };
+    var wo = { miete: 'Zur Miete', eigentum: 'Eigenes Haus oder eigene Wohnung' }[M().wohnArt({ wg: o, personen: k.a.personen, wohnen: k.a.wohnen })]; if (wo) t('Miete oder Eigentum', o.art !== 'eigentum' && o.ichBin === 'eigenesMfh' ? 'Eigenes Haus mit mehr als zwei Wohnungen' : wo, 'wohnArt');
+    if (eigen(k)) { t('Wohnfläche', fest('flaeche'), 'flaeche'); EIGEN.zeigt(k, o, t); } else ['ichBin', 'flaeche', 'gefoerdert', by(k) ? 'verwandtHaus' : 'vermieterVerwandt'].forEach(function (id) { t(fragen[id].text, fest(id), id); });
+    if (!heim && !eigen(k)) {
       if (txt(o.gesamtmiete)) t('Miete insgesamt', euro(o.gesamtmiete) + ' im Monat', 'gesamtmiete');
       TEILE.forEach(function (y) { var e = (o.enthalten || {})[y[0]] || {}; t('In der Miete enthalten: ' + y[1], e.da === 'nein' ? 'Nein' : e.da !== 'ja' ? '' : e.ohne === true ? 'Ja, ohne eigenen Betrag' : euro(e.betrag) + ' im Monat', 'enthalten:' + y[0]); });
       // Bayern: Heizung und warmes Wasser stehen im Vordruck als Summe
@@ -162,7 +166,7 @@ var FragenWohngeld = (function () {
     M().veraenderlich(k.a, k.tag, k.land).forEach(function (y) {
       if (ab && M().WOHNUNG.indexOf(y.id) >= 0) return;
       var q = fragen[y.id], w = typeof q.wahl === 'function' ? q.wahl(k) : q.wahl || [['ja', 'Ja'], ['nein', 'Nein']], b = q.art === 'mehr', text = b ? (q.alle.filter(function (x) { return x[0] === y.id; })[0] || [])[1] : typeof q.text === 'function' ? q.text(k) : q.text;
-      if (['vermieterVerwandt', 'verwandtHaus', 'gefoerdert'].indexOf(y.id) < 0) t(text, b ? { ja: 'Ja', nein: 'Nein' }[y.wert] : (w.filter(function (x) { return x[0] === y.wert; })[0] || [])[1], y.id);
+      if (['vermieterVerwandt', 'verwandtHaus', 'gefoerdert', 'eAendert'].indexOf(y.id) < 0) t(text, b ? { ja: 'Ja', nein: 'Nein' }[y.wert] : (w.filter(function (x) { return x[0] === y.wert; })[0] || [])[1], y.id);
     });
     // Anschrift nur zusammen mit anderen Angaben, sonst wäre beim ersten Mal etwas zu bestätigen, was noch gar nicht gefragt ist
     if (z.length) { M().mitglieder(k.a).reverse().concat([{ p: (k.a.personen || [])[0] || {}, i: 0 }]).forEach(function (x) { var p = x.p, v = personText(p); if (v) z.unshift([x.i ? 'Weitere Person' : 'Du', v, 'vor', x.i]); }); }
@@ -171,11 +175,11 @@ var FragenWohngeld = (function () {
   }
   // Ändern lässt sich genau das, was gezeigt wird, bei der richtigen Person; ein Bündel nur einmal
   function aendern(k) {
-    var da = [], bald = M().ART[by(k) ? 'BY' : st(k) ? 'ST' : 'BUND'], g1 = by(k) ? 14 : 12, g2 = by(k) ? 22 : 21;
+    var da = [], bald = M().ART[eigen(k) ? 'LAST' : by(k) ? 'BY' : st(k) ? 'ST' : 'BUND'], g1 = by(k) ? 14 : 12, g2 = by(k) ? 22 : 21;
     var SEITE = { brutto: 'brutto', erwerb: 'arbeit', vor: 'person', nach: 'person', geb: 'person', familienstand: 'familie', auslandAnschrift: 'wgWohnung', imAusland: 'wgWohnung', str: 'person', nr: 'person', plz: 'person', ort: 'person', schonDa: 'wgWohnung', neuStr: 'wgWohnung', neuNr: 'wgWohnung', neuPlz: 'wgWohnung', neuOrt: 'wgWohnung', einzug: 'wgWohnung', gefoerdert: 'wgHaushalt', dritterZahlt: 'wgHaushalt' };
     var alt = wg(k).schonDa, liste = []; zeigt(k).forEach(function (y) { (y[2] === 'vor' ? ['vor', 'nach', 'geb', 'familienstand'] : y[2] === 'str' && alt === 'nein' && M().imAusland(k.a) ? ['imAusland', 'auslandAnschrift'] : y[2] === 'str' ? ['str', 'nr', 'plz', 'ort'] : y[2] === 'neuStr' ? ['neuStr', 'neuNr', 'neuPlz', 'neuOrt'] : [y[2]]).forEach(function (id) { liste.push([y[0], y[1], id, y[3]]); }); });
     return liste.map(function (y) { var q = fragen[y[2]] || y[2], i = y[3], nr = bald.haus.concat(bald.aendert).filter(function (x) { return x[0] === y[2]; })[0]; if (da.some(function (x) { return x[0] === q && x[1] === i; })) return null; da.push([q, i]);
-      return Object.assign({ id: y[2], seite: SEITE[y[2]] ? SEITE[y[2]] : !nr || nr[1] >= g2 ? 'wgMiete' : nr[1] < g1 ? 'wgHaushalt' : 'wgGeld' }, i == null ? {} : { person: i }); }).filter(Boolean);
+      return Object.assign({ id: y[2], seite: SEITE[y[2]] ? SEITE[y[2]] : (y[2] !== 'flaeche' || eigen(k)) && EIGEN.seite(y[2]) ? EIGEN.seite(y[2]) : !nr || nr[1] >= g2 ? 'wgMiete' : nr[1] < g1 ? 'wgHaushalt' : 'wgGeld' }, i == null ? {} : { person: i }); }).filter(Boolean);
   }
   // Still bestätigen nur, wenn noch gar nichts da ist: Einnahmen aus einem anderen Antrag können alt sein
   fragen.stand = { art: 'stand', ersteMalStill: function (k) { return !zeigt(k).length; }, text: 'Stimmen diese Angaben zu Wohnung, Geld und Haushalt noch?', hilfe: 'Sieh dir jeden Betrag an und ändere, was nicht mehr stimmt.', zeigt: zeigt, aendern: aendern, lies: function (k) { return wg(k).stand === k.tag; }, setz: function (k) { M().bestaetige(k.a, k.tag); } };
@@ -185,7 +189,7 @@ var FragenWohngeld = (function () {
     jetztStr: 'jetzige Straße', jetztNr: 'jetzige Hausnummer', jetztStrnr: 'jetzige Straße und Hausnummer', jetztOrt: 'jetziger Ort', jetztPlz: 'jetzige Postleitzahl', einzug: 'Tag des Einzugs', fs: 'Familienstand', zu: 'Verhältnis zu dir', er: 'Beschäftigung', flaeche: 'Wohnfläche', miete: 'Miete', iban: 'IBAN' };
   function feldName(key, k) {
     var m = /^([he])(\d)(.*)$/.exec(key), l = m ? leute(k) : [], p = m ? l[m[1] === 'h' ? +m[2] : +m[2]] : null, wer = p && txt(p.vor), was = m ? (m[1] === 'e' ? 'Einnahmen' : FELD[m[3]]) : FELD[key];
-    return (was || 'eine Angabe') + (wer ? ' von ' + wer : '');
+    return (was || EF.feldName(key) || 'eine Angabe') + (wer ? ' von ' + wer : '');
   }
   var hand = {
     antragAb: 'Oben im Antrag: ab welchem Monat du Wohngeld möchtest', umzugGeplant: 'Falls ihr in den nächsten 12 Monaten umzieht: der geplante Tag', geburtsname: 'Geburtsname, wenn er anders ist als der heutige Name', abgaben: 'Bei jeder Person mit Einnahmen: ob Steuern, Krankenversicherung und Rentenversicherung bezahlt werden',
@@ -204,9 +208,9 @@ var FragenWohngeld = (function () {
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“
   fragen.brutto.felder.art.oft = ['Lohn', 'Rente', 'Arbeitslosengeld', 'Ausbildungsvergütung', 'Unterhalt', 'Selbständige Arbeit']; fragen.mitVerwandt.oft = ['eltern', 'geschwister', 'enkel', 'grosseltern', 'nein'];
   return {
-    antrag: 'wohngeld', name: 'Wohngeld', kurz: 'Ein Zuschuss zur Miete, wenn das Einkommen niedrig ist.', modul: M, laender: null,
-    seiten: { person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Deine Familie', hilfe: '' }, wgWohnung: { titel: 'Deine Wohnung', hilfe: '' }, wgVerwandt: { titel: 'Wer gehört zum Haushalt?', hilfe: '' }, wgHaushalt: { titel: 'Dein Haushalt', hilfe: 'Zum Haushalt zählen dein Partner oder deine Partnerin, Kinder und andere Verwandte, die bei dir leben. Mitbewohner und Untermieter nicht.' }, arbeit: { titel: 'Arbeit und Ausbildung', hilfe: '' }, brutto: { titel: 'Einnahmen', hilfe: '' }, wgGeld: { titel: 'Weitere Fragen zum Geld', hilfe: 'Die Fragen gelten für alle in deinem Haushalt.' }, wgMiete: { titel: 'Deine Miete', hilfe: 'Leg am besten den Mietvertrag bereit.' }, wgStart: { titel: 'Stimmt das noch?', hilfe: '' } },
-    fragen: fragen, hand: hand, gruende: { widerspruch: 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.', veraltet: 'Es ist ein neuer Monat, oder bei euch hat sich etwas geändert. Bitte prüfe diese Angaben.' }, lauf: function (a) { M().merkeWohnung(a); }
+    antrag: 'wohngeld', name: 'Wohngeld', kurz: 'Ein Zuschuss zur Miete oder zu den Kosten für das eigene Haus, wenn das Einkommen niedrig ist.', modul: M, laender: null,
+    seiten: Object.assign({ person: { titel: 'Zur Person', hilfe: '' }, familie: { titel: 'Deine Familie', hilfe: '' }, wgWohnung: { titel: 'Deine Wohnung', hilfe: '' }, wgVerwandt: { titel: 'Wer gehört zum Haushalt?', hilfe: '' }, wgHaushalt: { titel: 'Dein Haushalt', hilfe: 'Zum Haushalt zählen dein Partner oder deine Partnerin, Kinder und andere Verwandte, die bei dir leben. Mitbewohner und Untermieter nicht.' }, arbeit: { titel: 'Arbeit und Ausbildung', hilfe: '' }, brutto: { titel: 'Einnahmen', hilfe: '' }, wgGeld: { titel: 'Weitere Fragen zum Geld', hilfe: 'Die Fragen gelten für alle in deinem Haushalt.' }, wgMiete: { titel: 'Deine Miete', hilfe: 'Leg am besten den Mietvertrag bereit.' }, wgStart: { titel: 'Stimmt das noch?', hilfe: '' } }, EIGEN.seiten),
+    fragen: fragen, hand: Object.assign(hand, EIGEN.hand), gruende: { widerspruch: 'Zwei deiner Angaben passen nicht zusammen. Bitte prüfe sie noch einmal.', veraltet: 'Es ist ein neuer Monat, oder bei euch hat sich etwas geändert. Bitte prüfe diese Angaben.' }, lauf: function (a) { M().merkeWohnung(a); }
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenWohngeld;
