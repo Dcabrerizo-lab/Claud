@@ -55,18 +55,18 @@ var AkteCheckApp = (function () {
       f.appendChild(r); return f;
     };
     if (selbst.length) {
-      if (waehlen.length) box.appendChild(el('h3', '', 'Bitte selbst ansehen')); var u = el('ul', 'ac-selbst');
-      selbst.forEach(function (e) { var li = el('li'); li.setAttribute('data-ac', e.feld); li.appendChild(el('b', '', e.titel)); li.appendChild(el('span', '', e.frage)); if (e.hinweis) li.appendChild(el('span', 'ac-klein', e.hinweis)); var b = knopf('ac-link', 'Im Check ansehen', function () { if (an() && ctx.vorgang() === v) ctx.aendern(e.imFeld); }); b.setAttribute('aria-label', 'Im Check ansehen: ' + e.titel); li.appendChild(b); u.appendChild(li); }); box.appendChild(u);
+      var k1 = el('div', 'aw-karte ac-gruppe'), u = el('ul', 'ac-selbst'); if (waehlen.length) k1.appendChild(el('h3', '', 'Bitte selbst ansehen'));
+      selbst.forEach(function (e) { var li = el('li'); li.setAttribute('data-ac', e.feld); li.appendChild(el('b', '', e.titel)); li.appendChild(el('span', '', e.frage)); if (e.hinweis) li.appendChild(el('span', 'ac-klein', e.hinweis)); var b = knopf('ac-link', 'Im Check ansehen', function () { if (an() && ctx.vorgang() === v) ctx.aendern(e.imFeld); }); b.setAttribute('aria-label', 'Im Check ansehen: ' + e.titel); li.appendChild(b); u.appendChild(li); }); k1.appendChild(u); box.appendChild(k1);
     }
     GRUPPEN.forEach(function (g) {
       var l = waehlen.filter(function (e) { return g[1].indexOf(e.feld) >= 0; }), d = el('div', 'ac-liste'); if (!l.length) return;
-      box.appendChild(el('h3', '', g[0])); l.forEach(function (e) { d.appendChild(zeilen[e.feld] = e.art === 'leer' ? haken(e) : zwei(e)); }); box.appendChild(d);
+      var kg = el('div', 'aw-karte ac-gruppe'); kg.appendChild(el('h3', '', g[0])); l.forEach(function (e) { d.appendChild(zeilen[e.feld] = e.art === 'leer' ? haken(e) : zwei(e)); }); kg.appendChild(d); box.appendChild(kg);
     });
     zeigen(); box.appendChild(m);
     // „Jetzt nicht“ und „Übernehmen“: gemerkt wird, welche Liste gezeigt war; sie kommt erst nach einer Änderung wieder
     var merken = function (entschieden, liste) { return ctx.schreiben(KEY, JSON.stringify({ v: 1, begonnen: ctx.check().begonnen, gesehen: AkteCheck.gesehenVon(liste), entschieden: entschieden })) !== false; };
     var schluss = function () { if (fertig) fertig(); ctx.neu(); if (!fertig) { var b = document.querySelector('#acKarte .ac-ansehen') || document.getElementById('ergebnis'); if (b) b.focus({ preventScroll: true }); } melden(); };
-    var los = knopf('btn ac-los', waehlen.length ? 'Übernehmen' : 'Gesehen', function () {
+    var los = knopf('aw-weiter ac-los', waehlen.length ? 'Übernehmen' : 'Gesehen', function () {
       if (!an() || ctx.vorgang() !== v) return; var y = lage();
       if (!y || y.kennung !== x.kennung) { if (!seite(box, fertig, true)) schluss(); else box.querySelector('.ac-meldung').textContent = 'Deine Angaben haben sich geändert. Bitte sieh sie dir noch einmal an.'; return; }
       var fehlt = streit.filter(function (e) { return !w[e.feld] && !zeilen[e.feld].hidden; });
@@ -79,7 +79,7 @@ var AkteCheckApp = (function () {
       var z = lage(); if (z) merken(ent, z.l); // was jetzt noch übrig ist, wurde gerade gezeigt
       schluss(); if (r.nachfragen.length) ctx.aendern(r.nachfragen[0]);
     });
-    var k = el('div', 'ac-unten'); k.appendChild(los); k.appendChild(knopf('btn ghost ac-spaeter', 'Jetzt nicht', function () { if (!an() || ctx.vorgang() !== v) return; var y = lage(); merken(x.m.entschieden, y ? y.l : []); offen = null; schluss(); })); box.appendChild(k);
+    var k = el('div', 'ac-unten'); k.appendChild(los); k.appendChild(knopf('aw-link ac-spaeter', 'Jetzt nicht', function () { if (!an() || ctx.vorgang() !== v) return; var y = lage(); merken(x.m.entschieden, y ? y.l : []); offen = null; schluss(); })); box.appendChild(k);
     if (fokus) h.focus({ preventScroll: true }); return true;
   }
   // ---------- Über dem Ergebnis ----------

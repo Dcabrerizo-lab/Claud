@@ -66,7 +66,7 @@
   .aw-spalte > .aw-folge { justify-self: stretch; }
 }
 /* „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js): Ende des Antrags, über dem Ergebnis, rechte Spalte am PC */
-.ac-karte { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 16px; margin-bottom: 16px; }
+.ac-karte { margin-bottom: 24px; }
 .ac { display: grid; gap: 14px; min-width: 0; }
 .ac p, .ac h2, .ac h3 { margin: 0; }
 .ac h2 { font-size: var(--fs-l); }
@@ -95,7 +95,8 @@
 .ac-klein-satz .ac-link { font-size: inherit; }
 .ac-meldung { color: var(--bad); font-weight: 600; }
 .ac-meldung:empty { display: none; }
-.ac-unten { display: flex; flex-wrap: wrap; gap: 12px; }
-.ac-unten .btn { flex: 1 1 10em; }
-@media (min-width: 700px) { .ac-karte .ac-liste:has(> .ac-zeile) { grid-template-columns: 1fr 1fr; column-gap: 28px; } .ac-karte .ac-liste > .ac-zeile:nth-child(2) { border-top: 0; } .ac-unten .btn { flex: 0 1 16em; } }
+.ac .ac-gruppe { display: grid; gap: 8px; }
+.ac-unten { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: center; }
+@media (min-width: 700px) { .ac-unten .aw-weiter { flex: 0 1 20em; } }
+.results:has(> .ac-karte) .erg-fest, .app:has(#acKarte.ac-karte) .erg-fest { display: none; } /* solange die Seite offen ist: nur ein Hauptknopf */
 @media print { .ac-karte, .ac-klein-satz { display: none; } }
