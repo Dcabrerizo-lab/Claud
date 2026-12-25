@@ -1,0 +1,63 @@
+# Fragen-Bildschirm für alle Anträge (Stand 25.12.2026, eingebaut in SoLo Start über src/antragsweg-app.js)
+
+| Datei | Aufgabe |
+|---|---|
+| `src/antragsfragen.js` | Bildschirm: Haushalt → offene Fragen → „Stimmt alles?“ → Schluss-Seite, Füllen, Blatt zum Abschreiben, Brief |
+| `src/fragen/gemeinsam.js` | Fragen, die mehrere Anträge gleich stellen (Person, Anschrift, Familie, Wohnung, Krankenkasse, Einkommen) |
+| `src/fragen/<antrag>.js` | Texte und Speicherorte je Antrag; ihre Frage geht der gemeinsamen vor |
+| `src/fragen/verzeichnis.js` | gleicht die verschiedenen Aufrufe der Rechenteile an |
+| `src/antragsfragen.css` | zusätzliche Stile, `scripts/build.js` setzt sie an der Marke `AFSTIL` in `src/template.html` ein |
+| `src/antrag-konto.js` | Seite „Konto und Nummern“ (IBAN, Steuer-ID, Geschlecht), gespeichert nur in `lotse.akte-privat` |
+| `src/antragsweg-app.js` | Einbau: ein Eintrag je Leistung (`mitFragen`), amtliche Dateien je Wohnort (`DATEIEN`), Vordrucke wählen und prüfen, Speicher je Vorgang |
+| `src/vendor/pdfjs/` | repariertes pdf.js für den Browser, erzeugt mit `node tools/pdfjs-web.js`; in der App liegt dieselbe Fassung im Paket |
+
+Ladereihenfolge (Liste `ANTRAGSWEG` in `scripts/build.js`, geprüft von `test/test-antraege-einbau.js`): `gleich.js`, `gehoert.js`, `personen-stand.js`, Akte und Rechenteile, dann `gemeinsam.js`, `verzeichnis.js`, die Tabellen (`unterhaltsvorschuss.js` vor `bildung.js`), zuletzt `antragsfragen.js`.
+
+## Regeln, die leicht übersehen werden
+- **Umzug:** `umgezogen` (Wohngeld, Wohnberechtigungsschein, Kinderzuschlag) und `gleich:wohnung` (Sozialhilfe) sind dieselbe Frage. Eine Antwort gilt für alle Anträge mit derselben alten Anschrift, auch für nicht geöffnete (`umzug()` in `verzeichnis.js`). Die Miete der Akte bleibt sichtbar, der Stand der Sozialhilfe fällt weg: erst bestätigen, dann eintragen.
+- **Kind lebt nicht hier:** Der Rechenteil und jede Funktion der Tabelle sehen die Akte gleich (`tabelle()` in `verzeichnis.js`), außer bei `kinderAussen`. Sonst fragt „Stimmt das noch?“ endlos.
+- **Partnerin oder Partner dazu oder weg:** Der Familienstand wird bestätigt (`familienstandPruefen`).
+- **Entwurf:** Personen stehen darin mit ihrer Kennung (`@p3`), nie mit ihrer Nummer.
+- **Schluss, Blatt, Füllen:** erst, wenn alle Angaben in „Stimmt alles?“ gezeigt wurden. Dort steht alles, was in den Antrag kommt, auch aus anderen Anträgen.
+- **Einnahmen (`brutto`):** Wohngeld und Wohnberechtigungsschein haben eigene Fassungen, weil Vordrucke den Betrag vor oder nach Abzug der Kosten meinen.
+
+- **Lange Listen (mehr als 7 Möglichkeiten):** `oft: [Werte]` an der Frage nennt die 5–6 häufigsten (ohne `oft`: die ersten fünf), der Rest steht hinter „Weitere anzeigen“. Nach der Wahl bleibt die Antwort mit „Ändern“; in einer Zeile erscheinen die übrigen Felder erst dann. Ankreuzlisten: Vor „Weiter“ werden immer erst alle Punkte gezeigt. Antworten wie „nein“ bei einer Auswahl gehören in `oft`.
+- **PC ab 900 px:** Antworten und kurze Felder zweispaltig, links „Noch offen“ und zugeklappt „Fertig“ (nur, was auf diesem Bildschirm beantwortet wurde).
+
+## Arbeitsplatz am PC (`src/arbeitsplatz.js`, `src/pc.css`)
+Nur mit gültiger Profi-Lizenz im Beratungsmodus ab 1024 px. Hülle um Vorhandenes: Reiter öffnen die bestehenden Seiten. „Angaben“ und „Anträge“ stehen anstelle von „Mein Ordner“ (`#apFlaeche`). Dieselbe Akte und dieselbe Fragen-Seite, eingebettet über `ctx.eingebettet` (`AntragswegApp.platz()`): Nach „Weiter“ oder „Später“ übernimmt der Arbeitsplatz. `Antragsfragen.zeilen()` liefert alle Angaben und offenen Fragen, `bearbeiten(key)` öffnet die passende Seite. Gewählte Anträge: `akte.fallAntraege` und „Meine Anträge“. Notiz: `lotse.fallnotiz` (nie in der Weitergabe). `#apRechenweg` ist der Platz für Rechenweg und „Was wäre, wenn“.
+Die Stile `.pc-…` sind allgemein gehalten und auch für die PC-Ansicht ohne Lizenz gedacht.
+
+## Schnittstelle
+`oeffnen(kasten, ctx, seite?)`, `zurueck()` (false auf der ersten Seite), `zuruecksetzen()`, `seite()`, `gehe(seite)` wie `src/antragsweg.js`. `ctx` steht im Kopf von `src/antragsfragen.js`.
+In der Akte zusätzlich: `gefragt` (welche Fragen beantwortet sind, ohne Antwort) und `fragenEntwurf` (noch nicht mit „Weiter“ übernommen).
+
+## Form einer Frage (Zusätze zur Bauvorschrift)
+| Feld | Bedeutung |
+|---|---|
+| `weiss: true` | Knopf „Weiß ich nicht“, `setz(k, 'weiss')` |
+| `keine: { text, ist, setz }`, `keine`/`leer`: Text | Liste ausdrücklich leer; nur Text → `setz(k, [])` |
+| `buendel: 'haushalt'` oder `'person'` | dasselbe Frage-Objekt steht bei mehreren Kürzeln, wird einmal gezeichnet |
+| `verdeckt(k)` | Kürzel derselben Person, die erst danach gefragt werden |
+| `aendern` (auch Funktion) | bei „Stimmt das noch?“ und bei einem Widerspruch: Kürzel oder `{ id, seite, person }`, `'haushalt'` = Knopf zur Haushaltsseite |
+| `ersteMalStill` (auch Funktion) | still bestätigen, nur wenn `zeigt(k)` leer ist |
+| `wenn(k)`, Unterfrage `frei: true` | nur dann anbieten; darf leer bleiben |
+| vierter Wert in `wahl` | Zwischenüberschrift |
+| `max: 1` | zusammengehörige Felder statt Liste |
+| Tabelle: `buendeln(liste, a)`, `freiwillig`, `frei(land)` | Sammelfragen; freiwillige Fragen unter „Mehr angeben (freiwillig)“ |
+
+| Tabelle: `ende: { Kürzel: Satz }`, `stelle` | Mit dieser Antwort passt der Antrag nicht (nur mit `grund`) → ruhige Seite „Dieser Antrag passt im Moment nicht“; „Frag … nach“ (Vorgaben in `verzeichnis.js`) |
+| Tabelle: `kinderAussen: true`, eigene Frage `kind` | Antrag betrifft auch Kinder, die nicht hier leben (`p.lebtWoanders` oder Kindergeld-Antwort „wohnt nicht bei dir“). In allen anderen Anträgen zählen sie nicht mit |
+| `weiss` als Text | eigener Wortlaut, zum Beispiel „Gibt es nicht“ |
+
+**Folgefragen** (Betrag, seit wann) stehen direkt unter dem Angetippten, auch wenn ihre `seite` eine andere ist: Der Bildschirm vergleicht, was vor und nach der Antwort offen ist. Mehr als vier auf einmal oder zehn auf der Seite kommen auf eigene Seiten. Darum muss jede Frage für sich stehen („Wie viel Altersrente im Monat?“); `textfunde` in `test/fragen-lauf.js` prüft das und das Wort „Akte“.
+**Kurze Themen** derselben Person kommen zusammen auf einen Bildschirm, höchstens fünf Fragen und etwa eine Handylänge.
+**Vorschläge** (`lies` gibt etwas, das noch nicht gespeichert ist): Geschriebenes übernimmt „Weiter“, Ja/Nein und Auswahl nie.
+**PC** ab 1000 px: links die offenen Themen, rechts die Seite.
+
+`ctx.andererAntrag()` (freiwillig): Knopf „Anderen Antrag wählen“, sonst `ctx.schliessen()`.
+
+Einträge mit `weiter: true` sind Hinweise. `grund` „sperre“ und „pruefen“ halten die Seite nicht auf. Solange „widerspruch“, „veraltet“ oder „sperre“ offen ist, füllt SoLo nichts. `keinKind` beendet die Fragen dieses Antrags.
+
+## Tests im Browser
+`node test/test-antraege-einbau-browser.js` spielt jeden Antrag vom Check bis zum Ende durch. `AMT_PDF=<Ordner mit KG1.pdf, WG-BY.pdf …>` füllt echte Vordrucke (nicht im Repo), `START=<Zahl>` andere Zufallsantworten, `ZUFALL=1` auch widersprüchliche, `NUR=kindergeld,ketten` nur Teile.

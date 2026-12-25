@@ -47,5 +47,9 @@
   "ant.n.nachfragen": "Das Amt antwortet lange nicht: {name}",
   "f.onlineLink": "Antrag im Internet stellen",
   "ant.bescheid": "=",
-  "ant.wid.vorbei": "So haben wir gerechnet: Der letzte Tag für einen Widerspruch war der {datum}. Vielleicht kam der Brief später. Oder im Bescheid steht nicht, wie man sich wehren kann (Rechtsbehelfsbelehrung). Dann kann die Frist noch laufen. Eine Beratungsstelle kann das prüfen. Sie prüft auch, ob man den Bescheid noch ändern kann."
+  "ant.wid.vorbei": "So haben wir gerechnet: Der letzte Tag für einen Widerspruch war der {datum}. Vielleicht kam der Brief später. Oder im Bescheid steht nicht, wie man sich wehren kann (Rechtsbehelfsbelehrung). Dann kann die Frist noch laufen. Eine Beratungsstelle kann das prüfen. Sie prüft auch, ob man den Bescheid noch ändern kann.",
+  "ant.ausfuellen": "=",
+  "ant.nurDe": "=",
+  "ant.nichtMit": "=",
+  "ant.teil": "="
 }

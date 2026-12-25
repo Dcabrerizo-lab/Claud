@@ -3267,6 +3267,29 @@
    "warumManuell": "Abruf und Tests laufen automatisch; den Pull Request mit den neuen Daten legt eine Sitzung an und sieht Stichproben an."
   },
   {
+   "id": "rr-vordrucke",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Gibt es neue Fassungen der amtlichen Vordrucke, die SoLo ausfüllt? Felder, Text je Seite und Link auf der amtlichen Seite; jede Fassung hat Adresse, Seite (oder Grund) und Feldliste (Issue „pruefung-vordrucke“)",
+   "herkunft": "Wunsch David 25.12.2026; docs/PRUEFUNGEN.md „Vordruck-Wächter“",
+   "art": "teilweise",
+   "risiko": "hoch",
+   "test": [
+    "test/test-vordruck-waechter.js",
+    "workflow:vordruck-waechter.yml#pruefen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "mittwochs, vor jeder Version, besonders Januar und Juli",
+   "label": "pruefung-vordrucke",
+   "wer": [
+    "github",
+    "claude"
+   ],
+   "stufe": 1,
+   "warumManuell": "Einige Behördenserver sperren automatische Abrufe („nicht prüfbar“): im Browser laden und örtlich prüfen. Das Online-Formular zum Rundfunkbeitrag und neue Vordrucke anderer Länder sieht Claude vor jeder Version von Hand nach."
+  },
+  {
    "id": "ts-links",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Links auf amtliche Seiten und Formulare erreichbar (Issue „pruefung-links“)",
@@ -4742,9 +4765,180 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-bildschirm",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Bildschirm aller Anträge: Person entfernt oder umsortiert → angekreuzte Person bleibt die richtige, nichts von der entfernten bleibt, kein leerer Bildschirm; Seite ohne „Weiter“ verlassen macht nie ein „nein“; Vordrucke spät geholt → nur derselbe Vorgang und Stand wird gefüllt; alles, was im Antrag steht, steht auch in „Stimmt alles?“, auch aus anderen Anträgen und einzelne „Nein“; Schluss nie ungeprüft; Kind lebt nicht hier → „Stimmt das noch?“ endet; Umzug einmal beantwortet gilt für alle Anträge, alte Miete nie unbestätigt im Antrag, Umentscheiden stellt alles wieder her; lange Listen: häufigste zuerst, verborgene Punkte einer Ankreuzliste vor „Weiter“ gezeigt; Fertiges links anspringbar",
+   "herkunft": "Prüfung e2344d7d und Nachprüfung 6ebf4805 (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsfragen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },  {
+   "id": "bw-arbeitsplatz",
+   "bereich": "Bedienung",
+   "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
+   "herkunft": "Entwurf von David freigegeben (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-arbeitsplatz.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+
+  {
+   "id": "af-antragsweg-app",
+   "bereich": "Bedienung",
+   "pruefung": "Antrag ausfüllen lassen in SoLo Start: Kette Check → Antragsmappe → Antragsweg → Vordrucke wählen → Druckdatei im echten Browser; Vorgang wechseln und zurück ohne Verlust und ohne Angaben des anderen Vorgangs; Neuladen, PIN, Löschen; Haushaltsakte, Konto und Nummern nie in der Weitergabe; benutzte, fremde und kaputte Dateien abgelehnt; Schrift 200 %, Arabisch, hell/dunkel, Handy/PC",
+   "herkunft": "Auftrag David 25.12.2026 (Antragsweg in die App)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-app-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-bekannt",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Was aus Check, Konto oder anderer Seite bekannt ist, wird nie über „Weiter“ zum Gegenteil (jeder Fakt × Haushalt × neue/alte Akte), Gegenprobe ohne Fakt; Elternteil außerhalb und Anlage UH3; IBAN und Konto; Aufenthaltstitel nur mit eigener Antwort; Check später geändert → Hinweis, nichts still ersetzt; Person entfernen und zurückholen [aw-bekannt]",
+   "herkunft": "Prüfer-Funde E2, M1, M3 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-bekannt"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-wer",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Fakt aus dem Check meint eine Person, die der Vordruck nicht oder woanders fragt (Kind unter 15 nur Anlage KI, 15 bis 24 eigene Anlage EK, ab 25 nicht im Antrag): jeder Fakt × Haushalt × Alter; nie bei der falschen Person vorausgefüllt, nie still das Gegenteil, kein erzwungener Widerspruch, jede gemeinte Person angebbar",
+   "herkunft": "Prüfer-Funde N2, N3 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-wer"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-kg-aussen",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg: Kindergeld bekommt jemand außerhalb des Haushalts (getrennte Eltern, Wechselmodell): eigene Antwort, zählt im Vordruck wie Nein, nie ein Widerspruch, auch nicht nach einer anderen Antwort oder geändertem Check",
+   "herkunft": "Prüfer-Fund K1 zu PR #452, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-kg-aussen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-seit",
+   "bereich": "Bedienung",
+   "pruefung": "Antragsweg und Anlagen: „Seit wann getrennt/geschieden/aufgehoben?“ gilt nur für den Familienstand, zu dem es eingetragen wurde; ein Datum von früher oder ohne Stand steht nur zum Bestätigen da, nie still im Formular, nichts wird gelöscht",
+   "herkunft": "Fund bei Kindergeld/Kinderzuschlag, 25.12.2026 (gleiche Fehlerart in src/akte.js)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-seit"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-umzug",
+   "bereich": "Bedienung",
+   "pruefung": "Jobcenter-Antrag und Weiterbewilligung: Miete, Heizung, Personenzahl und Eigenheim gehören zur Anschrift. Wird sie irgendwo geändert (Jobcenter-Antrag, Check, anderer Antrag, kein Wohnsitz mehr), fragt SoLo einmal „andere Wohnung oder nur anders geschrieben?“; bis zur Antwort und Bestätigung steht nichts davon in HA, KDU, VM und WBA, die Beträge bleiben sichtbar",
+   "herkunft": "Fehlerart „alte Miete nach dem Umzug“, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-bekannt.js#aw-umzug"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antragsweg-umzug-zufall",
+   "bereich": "Bedienung",
+   "pruefung": "Jobcenter-Antrag zufällig bedient, während die Anschrift wechselt (Antrag, Akte, anderer Antrag; mit und ohne Merker): nie alte Miete im Antrag, kein Speichern, immer ein Weg zum fertigen Paket; Akte ohne Merker einmal bestätigen; Lücke bestätigt die Seite nicht",
+   "herkunft": "Zufallstest des Prüfers, 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsweg-umzug-zufall.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie",
+   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor); Umzug: nichts von der alten Wohnung unter der neuen Anschrift; Verwandte im Haushalt nach § 5 WoGG; neue Person → neu bestätigen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4763,7 +4957,7 @@
   {
    "id": "af-kiz-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie",
+   "pruefung": "Haushaltsakte → Kinderzuschlag (KiZ 1, Anlage Antragsteller/Partner, je Kind Anlage Kind): jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; Einnahmen der letzten 6 Monate nicht aus „jetzt“ der Akte; ich/Partner/Kinder nicht vertauscht, Kindergeld an Partner → Name und Spalten aus dessen Sicht; keine halben oder abgeschnittenen Zeilen; Feldnamen Alg-1/Alg-2 in den Anlagen umgekehrt; Einnahmen, Ausgaben und Belege nur aus dem laufenden Kalendermonat, sonst neu bestätigen; Entbindungstermin nie vergangen; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Kindergeldnummer nie; Partner stellt den Antrag: gleiche Einträge wie direkt so erfasst, Konto nur bei eigenem Inhaber; Familienstand „seit“ nie vom falschen Stand",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4780,14 +4974,52 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-kinderzuschlag",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Kinderzuschlag: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat mit veralteten Angaben), richtiger 6-Monats-Zeitraum mit und ohne laufenden Kinderzuschlag, genaue Tage bei 1 bis 12 Tagen, Bestätigung immer mit Datum, jeder Punkt „von Hand“ mit Text; stellt die zweite Person den Antrag, landet jede Antwort bei der echten Person; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); „Stimmt das noch?“ zeigt jede Angabe aus dem Antrag; anderer Vorname auf derselben Karte: fragen statt still löschen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-kinderzuschlag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-bafoeg-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → BAföG (Formblatt 01, 03, 04) und Datenblatt BAB/Ausbildungsgeld: jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; antragstellende Person, Eltern und Ehegatte nicht vertauscht, unverheirateter Partner und Stiefelternteil nie als Elternteil oder Ehegatte; Elterneinkommen nur aus dem vorletzten Kalenderjahr vor dem Bewilligungszeitraum, eigene Einnahmen nur für diesen Zeitraum, Veränderliches nur aus dem laufenden Kalendermonat; Bewilligungszeitraum nie vor dem Antragsmonat; Werdegang ohne Lücke bis heute; Person mit unbekanntem Geburtsdatum oder Namen verschwindet nie; Vermögen und Alter am Tag des Antrags; Einkommen je Jahr (Geschwister mit verschiedenen Zeiträumen); alles Gefragte im BAB-Datenblatt; Widersprüche zur Akte; was nicht passt, aufs Beiblatt mit Kopf und Zeile; vertauschte Kreuzwerte ja/nein in Formblatt 04; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Einwilligung nie",
+   "pruefung": "Haushaltsakte → BAföG (Formblatt 01, 03, 04) und Datenblatt BAB/Ausbildungsgeld: jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; antragstellende Person, Eltern und Ehegatte nicht vertauscht, unverheirateter Partner und Stiefelternteil nie als Elternteil oder Ehegatte; Elterneinkommen nur aus dem vorletzten Kalenderjahr vor dem Bewilligungszeitraum, eigene Einnahmen nur für diesen Zeitraum, Veränderliches nur aus dem laufenden Kalendermonat; Bewilligungszeitraum nie vor dem Antragsmonat; Werdegang ohne Lücke bis heute; Person mit unbekanntem Geburtsdatum oder Namen verschwindet nie; Vermögen und Alter am Tag des Antrags; Einkommen je Jahr (Geschwister mit verschiedenen Zeiträumen); alles Gefragte im BAB-Datenblatt; Widersprüche zur Akte; was nicht passt, aufs Beiblatt mit Kopf und Zeile; vertauschte Kreuzwerte ja/nein in Formblatt 04; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Einwilligung nie; Person außerhalb der Akte nie mit Namen oder Einkommen einer Person der Akte vermischt; Post an die Person mit Sorgerecht nur, wenn es eine gibt",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-bafoeg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-bafoeg",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen zu BAföG, Berufsausbildungsbeihilfe und Ausbildungsgeld: jede offene Angabe hat eine verständliche Frage bei der richtigen Person (Stammdaten, Eltern in der Akte oder außerhalb), der Ablauf wird aus jedem Haushalt heraus fertig (720 Zufallshaushalte, auch mit alten und widersprüchlichen Angaben), Einkommen der Eltern mit Jahreszahl und je Jahr gespeichert, Vermögen am Tag des Antrags, unmöglicher Elternteil mit Ausweg „außerhalb der Akte“, anderer Mensch übernimmt keine Antworten des vorigen, „Stimmt das noch?“ zeigt alle geltenden Angaben mit Beträgen; nach Partnerwechsel, Namensänderung oder Umzug neu gefragt; Anschriften im Ausland ohne Hausnummer oder Postleitzahl",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-bafoeg.js"
    ],
    "fassungen": [
     "start"
@@ -4807,6 +5039,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-kindergeld-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-kindergeld",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Kindergeld: 600 Zufallshaushalte werden immer fertig (keine Sackgasse), jede offene Frage und jeder Punkt „von Hand“ hat einen einfachen Text, „seit“ passt zum Familienstand, ab 25 nur mit Hinweis auf Behinderung; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); anderer Vorname auf derselben Karte: fragen statt still löschen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-kindergeld.js"
    ],
    "fassungen": [
     "start"
@@ -6528,7 +6779,7 @@
   {
    "id": "af-wbs-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Wohnberechtigungsschein (Berlin BauWohn 502/504, Bayern WBS I und Stabau III a/b, Brandenburg, Baden-Württemberg, Rheinland-Pfalz) und Datenblatt für alle übrigen Länder: jeder Schlüssel genau ein Feld; jede offene Haushalts- und Personenfrage einzeln weggelassen → gemeldet und kein neues Kreuz; Personenkreise nur bei „ja“, Widerspruch zum Haushalt gemeldet; Schwerbehinderung und Einkommen bei der richtigen Person, nie halbe Zeilen; mehr Personen als Zeilen gemeldet; im Original vorgedrucktes Unterschriftsdatum (Brandenburg) und falsch vorbelegte Auswahllisten (Rheinland-Pfalz) geleert; mehrfach benannte Felder bleiben leer; zu langer Text nie abgeschnitten; unbekannte oder benutzte Datei → nichts eintragen; Angaben aus einem früheren Kalendermonat nie eingetragen (eine Frage „stand“); andere Person im Haushalt → kein „nein“ für alle; Familienstand offen → Verhältnis leer; ungeborenes Kind gemeldet, vergangener Geburtstermin nur bei „noch nicht geboren“ und höchstens 4 Wochen verwendet, „nicht schwanger“ bleibt „nein“; ohne feste Wohnung keine alten Wohnungsangaben; Kindergeldliste nur vollständig; Zeile einer Person bzw. Blatt ohne Namen ganz oder gar nicht (lange und türkische Namen am Original; „ı“ und „Ş“ als Umrisse, ohne Zeichner gemeldet); alles nicht Eingetragene steht in vonHand; nie Unterschrift, Datum, Einwilligung",
+   "pruefung": "Haushaltsakte → Wohnberechtigungsschein (Berlin BauWohn 502/504, Bayern WBS I und Stabau III a/b, Brandenburg, Baden-Württemberg, Rheinland-Pfalz) und Datenblatt für alle übrigen Länder: jeder Schlüssel genau ein Feld; jede offene Haushalts- und Personenfrage einzeln weggelassen → gemeldet und kein neues Kreuz; Personenkreise nur bei „ja“, Widerspruch zum Haushalt gemeldet; Schwerbehinderung und Einkommen bei der richtigen Person, nie halbe Zeilen; mehr Personen als Zeilen gemeldet; im Original vorgedrucktes Unterschriftsdatum (Brandenburg) und falsch vorbelegte Auswahllisten (Rheinland-Pfalz) geleert; mehrfach benannte Felder bleiben leer; zu langer Text nie abgeschnitten; unbekannte oder benutzte Datei → nichts eintragen; Angaben aus einem früheren Kalendermonat nie eingetragen (eine Frage „stand“); andere Person im Haushalt → kein „nein“ für alle; Familienstand offen → Verhältnis leer; ungeborenes Kind gemeldet, vergangener Geburtstermin nur bei „noch nicht geboren“ und höchstens 4 Wochen verwendet, „nicht schwanger“ bleibt „nein“; ohne feste Wohnung keine alten Wohnungsangaben; Kindergeldliste nur vollständig; Zeile einer Person bzw. Blatt ohne Namen ganz oder gar nicht (lange und türkische Namen am Original; „ı“ und „Ş“ als Umrisse, ohne Zeichner gemeldet); alles nicht Eingetragene steht in vonHand; nie Unterschrift, Datum, Einwilligung; Personenkreis „Kinder“ ohne Kind → Widerspruch und kein Kreuz; Umzug: nichts von der alten Wohnung unter der neuen Anschrift; neue Person → neu bestätigen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6566,7 +6817,7 @@
   {
    "id": "af-rundfunk-datenblatt",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Befreiung vom Rundfunkbeitrag (Angaben in der Reihenfolge des Online-Formulars): Grund ausdrücklich gewählt und nie aus Akte oder Check geschlossen; ohne vorliegenden Bescheid kein Datenblatt; BAföG, BAB und Ausbildungsgeld gesperrt bei Wohnen im Elternhaus; Merkzeichen RF nur als Ermäßigung; Aktenzeichen nicht als Beitragsnummer; bei mehreren Personen gefragt, wer den Bescheid hat; Härtefälle Verzicht und Studium nur als formloses Schreiben mit den nötigen Nachweisen; Hinweis, für wen die Befreiung vielleicht nicht gilt (§ 4 Abs. 3 RBStV); Minderjährige und Personen außerhalb der Wohnung bei jedem Grund gesperrt; Bestätigung gilt nur im Kalendermonat",
+   "pruefung": "Haushaltsakte → Befreiung vom Rundfunkbeitrag (Angaben in der Reihenfolge des Online-Formulars): Grund ausdrücklich gewählt und nie aus Akte oder Check geschlossen; ohne vorliegenden Bescheid kein Datenblatt; BAföG, BAB und Ausbildungsgeld gesperrt bei Wohnen im Elternhaus; Merkzeichen RF nur als Ermäßigung; Aktenzeichen nicht als Beitragsnummer; bei mehreren Personen gefragt, wer den Bescheid hat; Härtefälle Verzicht und Studium nur als formloses Schreiben mit den nötigen Nachweisen; Hinweis, für wen die Befreiung vielleicht nicht gilt (§ 4 Abs. 3 RBStV); Minderjährige und Personen außerhalb der Wohnung bei jedem Grund gesperrt; Bestätigung gilt nur im Kalendermonat; Beitragsnummer nicht bekannt → Schreiben und Datenblatt trotzdem, Nummer von Hand; andere Person oder anderer Grund → abhängige Antworten offen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6602,9 +6853,66 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-unterhaltsvorschuss",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Unterhaltsvorschuss: zu jeder Angabe, die der Rechenteil verlangt, gibt es eine verständliche Frage in Du-Form; zufällige gültige Antworten führen immer zum fertigen Antrag; der andere Elternteil wird einmal erfasst und nur über elternteilWaehlen zugeordnet, Antworten nie beim falschen Elternteil; geheimer Ort in Klartext mit dem, was leer bleibt, und Hinweis zur Bankverbindung; „Stimmen diese Angaben noch?“ zeigt alles mit Beträgen; keine Paragrafen, kein „Sie“; Wortlaut jeder Kreuz-Frage mit dem Vordruck verglichen und mit Prüfsumme bestätigt; „jemand anderes“ gilt nicht für später dazugekommene Elternteile",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-unterhaltsvorschuss.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-bildung",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Bildung und Teilhabe: zu jeder Angabe, die der Rechenteil verlangt, gibt es eine verständliche Frage in Du-Form; zufällige gültige Antworten führen immer zum fertigen Antrag; Stand je Leistung einzeln (bewilligt, beantragt, nein); bei zwei zuständigen Stellen wählt die Person, nie SoLo; Frage zum geheimen Ort wie beim Unterhaltsvorschuss; „Stimmen diese Angaben noch?“ zeigt alles mit Beträgen; keine Paragrafen, kein „Sie“; Wortlaut jeder Kreuz-Frage mit den Vordrucken verglichen und mit Prüfsumme bestätigt",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-bildung.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-sozialhilfe",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Sozialhilfe (Region Hannover, Straubing-Bogen, Datenblatt): zu jeder Angabe, die der Rechenteil verlangt, gibt es eine verständliche Frage in Du-Form und mit Namen; zufällige gültige Antworten führen in jeder Fassung zum fertigen Antrag; Sammelfragen zum Ankreuzen speichern nie „nein“, bevor die Liste beantwortet ist, und Angekreuztes wird mit Betrag nachgefragt; „weiß ich nicht“ bei Erwerbsminderung auf Dauer; Hinweis zur Stelle immer „möglicherweise“, nie „falsche Leistung“; „Stimmen diese Angaben noch?“ zeigt alles mit Beträgen; keine Paragrafen, kein „Sie“; Wortlaut jeder Kreuz-Frage mit Hannover und Straubing-Bogen verglichen und mit Prüfsumme bestätigt; Rente oder Lohn ohne Beiträge wird nachgefragt; Unbekanntes nur je Liste",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-sozialhilfe.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-but-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Bildung und Teilhabe, je Kind ein Antrag (Datenblatt bundesweit, Vordruck Landkreis Heilbronn): Art der Stelle folgt aus der bezogenen Leistung (Jobcenter, Sozialamt, Stelle für Asylbewerberleistungen, kommunale Stelle), bei mehreren Widerspruch statt Auswahl; je Leistung bewilligt/beantragt/nein, nur Bewilligtes angekreuzt; nur beantragt bei verschiedenen Stellen: Hinweis ohne Stelle; geheimer Ort (Unterhaltsvorschuss) sperrt auch hier Anschrift und Schule, ebenso solange die Frage offen ist; Ausbildungsvergütung und ab 25 sperren nur Bildungsleistungen, nicht Teilhabe; jede offene Frage gemeldet, nie „nein“; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; Schulbedarf, Schulweg und Lernförderung nur mit Schule, Teilhabe nur unter 18; Zuschuss und Schule nie halb eingetragen; Angaben nie beim falschen Kind; „ist beigefügt“, Einwilligung und Unterschrift nie; Text im Ausdruck sichtbar",
+   "pruefung": "Haushaltsakte → Bildung und Teilhabe, je Kind ein Antrag (Datenblatt bundesweit, Vordruck Landkreis Heilbronn): Art der Stelle folgt aus der bezogenen Leistung (Jobcenter, Sozialamt, Stelle für Asylbewerberleistungen, kommunale Stelle), bei mehreren wählt die Person, nie SoLo; je Leistung bewilligt/beantragt/nein, nur Bewilligtes angekreuzt; nur beantragt bei verschiedenen Stellen: Hinweis ohne Stelle; geheimer Ort (Unterhaltsvorschuss) sperrt auch hier Anschrift und Schule, ebenso solange die Frage offen ist; Ausbildungsvergütung und ab 25 sperren nur Bildungsleistungen, nicht Teilhabe; jede offene Frage gemeldet, nie „nein“; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; Schulbedarf, Schulweg und Lernförderung nur mit Schule, Teilhabe nur unter 18; Zuschuss und Schule nie halb eingetragen; Angaben nie beim falschen Kind; „ist beigefügt“, Einwilligung und Unterschrift nie; Text im Ausdruck sichtbar",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6642,7 +6950,7 @@
   {
    "id": "af-pflegegrad-antrag",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört",
+   "pruefung": "Haushaltsakte → Antrag auf Pflegegrad: kein halbes Schreiben, jede offene Frage gemeldet; Absender und versicherte Person nie vertauscht; Grund für schnelle Begutachtung nie erfunden; Gesundheitsangaben aus anderen Bereichen nie übernommen; Konto nur bei der Person, der es gehört; wer für eine andere Person unterschreibt (Vormund, Vollmacht, Betreuung), wird gefragt und nie als Person 1 angenommen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6659,9 +6967,47 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-gleich",
+   "bereich": "Bedienung",
+   "pruefung": "Gemeinsamer Vergleich von Anschriften und Namen: Schreibkorrektur ist kein Umzug und kein Wechsel, echte Änderung schon; Zahlen verschmelzen nie (1-2 ist nicht 12)",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-gleich.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-pflegegrad",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen zum Pflegegrad-Antrag: jede offene Angabe hat eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (600 Zufallshaushalte), Antworten bei der richtigen Person, Kinder nur mit Eltern oder Vormund, bei anderer Vertretung bleibt kein alter Name, „Stimmt das noch?“ zeigt alles Geltende; Anschrift der Pflegekasse gilt nur für diese Kasse",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-pflegegrad.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ausweis-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift",
+   "pruefung": "Haushaltsakte → Antrag nach § 152 SGB IX in fünf Landesfassungen und Datenblatt: jeder Wert im richtigen Feld, jede offene Frage gemeldet, Arzt und Klinik beim richtigen Leiden, zu viele oder zu lange Angaben gemeldet statt abgeschnitten, veränderliche Angaben nur im Monat ihrer Bestätigung, amtliche Vorbelegung eines Einverständnisses geleert, Vertretung nur bei Kindern oder auf Angabe, Behandlung hängt an der Krankheit statt an der Zeilennummer, Praxis ohne Anschrift mit Namen und gemeldet, Erwerbsminderungsrente erst ab 15 gefragt, nie Gesundheitsangaben aus anderen Bereichen, nie Steuer-ID, Entbindung von der Schweigepflicht oder Unterschrift",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -6678,14 +7024,204 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-fragen-ausweis",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen zum Schwerbehindertenausweis: jede offene Angabe hat in allen Ländern eine verständliche Frage, der Ablauf wird aus jedem Haushalt heraus fertig (6 × 400 Zufallshaushalte), Praxis und Krankenhaus bleiben beim richtigen Leiden, auch wenn sich die Liste ändert, bei anderer Vertretung bleibt kein alter Name, Einwilligung und Schweigepflicht nie als Frage, jedes Feld „von Hand“ mit Namen in Alltagssprache; alles aus dem Antrag steht in „Stimmt das noch?“, Schweigepflicht je Land wie im Vordruck erklärt",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-fragen-ausweis.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-elterngeld-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Antrag auf Elterngeld: jeder Wert im richtigen Feld und in der richtigen Spalte, jede offene Frage gemeldet und nie „nein“, Geschwister nur bei erfüllter Bedingung, unbekannter Elternteil ohne Sackgasse, zu lange Namen nie halb, veränderliche Angaben nur im Monat ihrer Bestätigung, nie Unterschrift, Ort, Datum oder Einwilligung in den Datenabruf",
+   "pruefung": "Haushaltsakte → Antrag auf Elterngeld: jeder Wert im richtigen Feld und in der richtigen Spalte, jede offene Frage gemeldet und nie „nein“, Geschwister nur bei erfüllter Bedingung, unbekannter Elternteil ohne Sackgasse, zu lange Namen nie halb, veränderliche Angaben nur im Monat ihrer Bestätigung, nie Unterschrift, Ort, Datum oder Einwilligung in den Datenabruf; Lebensmonate bei Geburt am 29., 30., 31. nach §§ 187, 188 BGB (Richtlinien zum BEEG, Ziffer 4.1.2, S. 203: https://www.bmbfsfj.bund.de/resource/blob/243236/6d06137220a52d1a18905493c3ab6199/richtlinien-zum-beeg-data.pdf; für die Fable-Rechtsprüfung vorgemerkt), Aufnahme vor der Geburt und Ende vor Anfang gemeldet, unmögliche Monate nie still weggelassen",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-elterngeld-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-elterngeld",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Elterngeld: 600 Zufallshaushalte werden immer fertig (auch im nächsten Monat), anderer Elternteil im Haushalt oder außerhalb richtig zugeordnet, Lebensmonate mit richtigem Datum, jeder Grund aus pruefeMonate() in einfachen Worten, „keine“ nie aus einer leeren Liste gefolgert, jeder Punkt „von Hand“ mit Text; neue Partnerin, neuer Partner, anderes Kind, Umzug erben keine Antworten, Schreibfehler löscht nichts; jede Frage mit der Vordruckzeile verglichen (fragen-wortlaut-familie.json); „Stimmt das noch?“ zeigt jede Angabe aus dem Antrag; anderer Vorname auf derselben Karte: fragen statt still löschen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-elterngeld.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-wohngeld",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Wohngeld: je Fassung 450 Zufallshaushalte ohne Sackgasse; gelesen = geschrieben; Texte ohne Platzhalter, Paragrafen und Überlänge; Bündel (mehrere Ja/Nein-Fragen auf einer Seite) schreiben „nein“ nur für die gezeigten Fragen des eigenen Vordrucks und wählen nichts vor; Widerspruch beim Unterhalt ist auflösbar; „Stimmt das noch?“ zeigt jede veränderliche Antwort mit Beträgen; ehrlicher Nutzer (feste wahre Antworten) ohne Widerspruch; jeder eingetragene Wert steht bei „Stimmt das noch?“; Wortlaut mit der Vordruckzeile verglichen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-wohngeld.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-rundfunk",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Rundfunkbeitrag: 900 Zufallshaushalte ohne Sackgasse; alle Gründe des Rechenteils genau einmal wählbar; antragstellende Person nur ab 18 wählbar; Sperren (kein Bescheid, nicht in der Wohnung, minderjährig, ohne Wohnung) mit Erklärung; „Stimmt das noch?“ zeigt nur Angaben zum gewählten Grund; ehrlicher Nutzer (feste wahre Antworten) ohne Widerspruch; jeder eingetragene Wert steht bei „Stimmt das noch?“; Wortlaut mit der Vordruckzeile verglichen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-rundfunk.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-fragen-wbs",
+   "bereich": "Bedienung",
+   "pruefung": "Fragen-Tabelle Wohnberechtigungsschein: je Land 420 Zufallshaushalte ohne Sackgasse; Bündel über mehrere Fragen oder Personen schreiben „ja“ und „nein“ nur für das Gezeigte; Beiträge eines Kindes werden nachgefragt statt geraten; Berlin mit „letzte 12 Monate“ und „dieser Monat“ in der Stand-Frage; Geburtstermin vorbei: verständliche Frage ohne Schleife; alles Veränderliche lässt sich bei der Stand-Frage ändern; ehrlicher Nutzer (feste wahre Antworten) ohne Widerspruch; jeder eingetragene Wert steht bei „Stimmt das noch?“; Wortlaut mit der Vordruckzeile verglichen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-fragen-wbs.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-auskommentiert",
+   "bereich": "Bedienung",
+   "herkunft": "Fund 25.12.2026 beim Bau der Fragen-Tabellen",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung",
+   "pruefung": "Wächter: In src/*antrag*.js, src/akte*.js und src/fragen/*.js steht hinter einem Zeilenkommentar kein weiterer Code (Fehlerart: Regel läuft nie, falsches Kreuz im Antrag)",
+   "test": [
+    "test/test-auskommentiert.js"
+   ]
+  },
+  {
+   "id": "af-einbau-ketten",
+   "bereich": "Bedienung",
+   "pruefung": "Alle zwölf Anträge im echten Browser: Check → Mappe → Fragen → Vordruck, Blatt oder Brief; höchstens fünf Hauptfragen je Seite, kein seitliches Scrollen (390 und 1280 px), kein kaputter Text, kein Skriptfehler; Angaben aus dem ersten Antrag stehen im zweiten; „Meine Anträge“ öffnet jeden Antrag auch ohne Check. Anträge und Vorgangswechsel: nichts vom vorigen Vorgang sichtbar, gespeichert oder ausgegeben, auch nicht aus einem späten Rückruf beim Füllen; Entwurf bleibt im eigenen Vorgang; Konto nur im eigenen Speicher; Löschen entfernt Angaben, Entwurf und Konto",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antraege-einbau-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-einbau-bau",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Paket der Anträge: jede benötigte Datei enthalten und in richtiger Reihenfolge, repariertes pdf.js wie im App-Paket, jeder bekannte Vordruck mit Amtsseite, Vordrucke einzelner Stellen nur dort; Postleitzahl wird nie zum Ortsnamen",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antraege-einbau.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-vordruck-abruf",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "App holt leere amtliche Vordrucke selbst: keine Anfrage vor dem Tippen, nur Kürzel mit fester https-Adresse aus dem Paket, keine Angaben der Person, keine Weiterleitung, Größe und Zeit begrenzt; unbekannte Fassung wird nicht ausgefüllt und nicht behalten; ohne Netz klarer Satz und ein Weg weiter; Vorgang gewechselt → spätes Ergebnis verworfen; „Alles löschen“ löscht auch die behaltenen Vordrucke",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/app-test-vordruck.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-antrag-wahl",
+   "bereich": "Bedienung",
+   "pruefung": "Startkachel „Antrag ausfüllen“: direkt zur Auswahl der Anträge; passende aus dem Check zuerst („Passt wahrscheinlich“ vor „Möglich“), übrige zugeklappt, je Antrag eine Zeile; Zurück aus dem Antrag führt zur Auswahl, von dort zur Startseite; Vorgangswechsel schließt die Auswahl, nichts vom vorigen Vorgang",
+   "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-antrag-wahl-browser.js"
    ],
    "fassungen": [
     "start"
