@@ -3,11 +3,13 @@
 // Grundsätze wie src/akte.js: nie raten, offene Frage nie „nein“, nie Unterschrift und ihr Datum. Angaben je Kind in p.kg:
 //   status: beantragen | beziehe | andere | nein     (für welches Kind soll Kindergeld beantragt werden; beziehe = läuft schon; andere = bekommt eine andere Person)
 //   zuMir, zuPartner: leiblich | adoptiv | pflege | stief | enkel | keins   (Punkt 2; „Kind“ in der Akte unterscheidet leiblich und adoptiert nicht → eigene Frage)
-//   anderer: { lage: angaben | unbekannt | verstorben, nach, vor, geb, anschrift, staat, zu }   vorher, oeffentlich, bund, ba, auslandGeld, arbeitAusland, stelleAusland, entsandt: ja | nein
+//   beiMir: ja | nein (Wohnt das Kind bei dir?)
+//   anderer: { lage: angaben | unbekannt | verstorben | keine (nur bei Adoption allein), nach, vor, geb, anschrift, staat, zu }   vorher, oeffentlich, bund, ba, auslandGeld, arbeitAusland, stelleAusland, entsandt: ja | nein
 var KindergeldAntrag = (function () {
   'use strict';
-  /* global Akte */
+  /* global Akte, WohngeldAntrag */
   var node = typeof require === 'function', A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; };
+  var W = function () { return typeof WohngeldAntrag !== 'undefined' ? WohngeldAntrag : node ? require('./wohngeld-antrag.js') : null; };
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, jn = function (v) { return v === 'ja' || v === 'nein' ? v : ''; };
   var ART = { leiblich: 2, adoptiv: 3, pflege: 4, stief: 5, enkel: 6 }, STATUS = ['beantragen', 'beziehe', 'andere', 'nein'];
   // [id, Kreuz-Schlüssel, nur wenn, Einzelheiten von Hand bei „ja“]
@@ -21,20 +23,26 @@ var KindergeldAntrag = (function () {
   function punkt2(a) { var p = partner(a); return p && (verbunden(a) || mit(a, 'beantragen').some(function (x) { return /^(leiblich|adoptiv|stief)$/.test(x.p.kg.zuPartner); })) ? p : null; }
   // Volljährig oder in den nächsten 6 Monaten 18 („in Kürze“): Punkt 3 der Anlage ist auszufüllen
   function ab18(p, tag) { var g = A().datum(p.geb); if (!g || !tag) return false; var t = g.split('.'), d = new Date(tag + 'T00:00:00Z'); d.setUTCMonth(d.getUTCMonth() + 6); return new Date(Date.UTC(+t[2] + 18, t[1] - 1, +t[0])) <= d; }
-  // Anderer Elternteil außerhalb: gefragt, wenn das Kind nicht zu beiden im Haushalt als leiblich oder adoptiert gehört
-  function brauchtAnderen(a, k) { var e = function (v) { return v === 'leiblich' || v === 'adoptiv'; }; return !!ART[k.zuMir] && !(k.zuMir === 'adoptiv' && !partner(a)) && !(e(k.zuMir) && partner(a) && e(k.zuPartner)); }
+  function eltern(v) { return v === 'leiblich' || v === 'adoptiv'; }
+  // Zeile 2 der Anlage meint nur Ehe- und Lebenspartner. Der unverheiratete Elternteil im Haushalt ist nach den Hinweisen zu Punkt 2 eine „andere Person“ (Zeile 3 mit Angaben)
+  function partnerIstAndere(a, k) { return !!partner(a) && !verbunden(a) && !!ART[k.zuPartner]; }
+  // Anderer Elternteil außerhalb: gefragt, wenn das Kind nicht zu beiden im Haushalt als leiblich oder adoptiert gehört. Die Zeile kann nur eine Person aufnehmen
+  function brauchtAnderen(a, k) { return !!ART[k.zuMir] && !(eltern(k.zuMir) && partner(a) && eltern(k.zuPartner)); }
+  function fragtAnderen(a, k) { return brauchtAnderen(a, k) && !partnerIstAndere(a, k); }
 
   function fehlende(a, tag) {
     var aus = [], K = A(), ich = (a.personen || [])[0] || {}, dazu = function (id, seite, i) { aus.push(i == null ? { id: id, seite: seite } : { id: id, seite: seite, person: i }); };
     var stamm = function (p, i, felder) { felder.forEach(function (f) { if (f === 'geb' ? !K.datumLage(p.geb, 'vor', tag) : f === 'plz' ? !K.plz(p.plz) : !txt(p[f])) dazu(f, 'person', i); }); };
     stamm(ich, 0, ['nach', 'vor', 'geb', 'geburtsort', 'staat', 'str', 'nr', 'plz', 'ort']); if (K.FAM.indexOf(ich.familienstand) < 0) dazu('familienstand', 'familie', 0);
+    var pa = partner(a); if (pa && K.FAM.indexOf(pa.familienstand) < 0) dazu('familienstand', 'familie', a.personen.indexOf(pa));
     if (!kinder(a).length) dazu('kind', 'haushalt');
     kinder(a).forEach(function (x) { if (STATUS.indexOf((x.p.kg || {}).status) < 0) dazu('status', 'kgKinder', x.i); });
     var p2 = punkt2(a); if (p2) stamm(p2, a.personen.indexOf(p2), ['nach', 'vor', 'geb', 'staat']);
     mit(a, 'beantragen').forEach(function (x) {
       var k = x.p.kg; stamm(x.p, x.i, ['nach', 'vor', 'geb', 'geburtsort', 'staat']);
       if (!ART[k.zuMir]) dazu('zuMir', 'kgKinder', x.i); if (partner(a) && !ART[k.zuPartner] && k.zuPartner !== 'keins') dazu('zuPartner', 'kgKinder', x.i);
-      if (brauchtAnderen(a, k)) { var o = k.anderer || {}; if (['angaben', 'unbekannt', 'verstorben'].indexOf(o.lage) < 0 || (o.lage === 'angaben' && (!txt(o.nach) || !txt(o.vor) || !ART[o.zu]))) dazu('anderer', 'kgKinder', x.i); }
+      if (!jn(k.beiMir)) dazu('beiMir', 'kgKinder', x.i);
+      if (fragtAnderen(a, k)) { var o = k.anderer || {}; if ((k.zuMir === 'adoptiv' ? ['angaben', 'unbekannt', 'verstorben', 'keine'] : ['angaben', 'unbekannt', 'verstorben']).indexOf(o.lage) < 0 || (o.lage === 'angaben' && (!txt(o.nach) || !txt(o.vor) || !ART[o.zu]))) dazu('anderer', 'kgKinder', x.i); }
       FRAGEN.forEach(function (q) { if ((!q[2] || k[q[2]] === 'ja') && !jn(k[q[0]])) dazu(q[0], 'kgFragen', x.i); });
     });
     mit(a, 'beziehe').concat(mit(a, 'andere')).forEach(function (x) { stamm(x.p, x.i, ['vor', 'geb']); });
@@ -58,7 +66,7 @@ var KindergeldAntrag = (function () {
     if (txt(ich.str) && txt(ich.nr) && K.plz(ich.plz) && txt(ich.ort)) t('anschrift', txt(ich.str) + ' ' + txt(ich.nr) + ', ' + K.plz(ich.plz) + ' ' + txt(ich.ort));
     if (K.FAM.indexOf(ich.familienstand) >= 0) w.x('fs_' + ich.familienstand); if (/^(getrennt|geschieden|aufgehoben)$/.test(ich.familienstand)) t('fsSeit', K.datumLage(ich.getrenntSeit, 'vor', tag));
     if (p2) { w.steuer('p_steuer', p2); t('p_nach', p2.nach); t('p_vor', p2.vor); t('p_geb', K.datumLage(p2.geb, 'vor', tag)); t('p_staat', p2.staat); t('p_g', w.g(p2)); }
-    if (K.iban(w.pr.iban)) { t('iban', K.iban(w.pr.iban)); var i = txt(w.pr.inhaber); if (!i || i.toLowerCase() === (txt(ich.vor) + ' ' + txt(ich.nach)).toLowerCase()) w.x('kontoIch'); else { w.x('kontoAndere'); t('kontoName', i); } }
+    if (K.iban(w.pr.iban)) { t('iban', K.iban(w.pr.iban)); if (!W().fremdesKonto(w.pr, ich)) w.x('kontoIch'); else { w.x('kontoAndere'); t('kontoName', w.pr.inhaber); } }
     var zeile = function (v, l) { if (l.length > 5) return; l.forEach(function (x, z) { t(v + (z + 1) + 'vor', txt(x.p.nach) && txt(x.p.nach) !== txt(ich.nach) && txt(x.p.vor) ? txt(x.p.vor) + ' ' + txt(x.p.nach) : x.p.vor); t(v + (z + 1) + 'geb', K.datumLage(x.p.geb, 'vor', tag)); t(v + (z + 1) + 'g', w.g(x.p)); }); };
     zeile('k', mit(a, 'beziehe')); zeile('z', mit(a, 'andere'));
     return w.aus;
@@ -68,27 +76,32 @@ var KindergeldAntrag = (function () {
     var K = A(), w = werkzeug(a, privat, 'KG1ANK'), t = w.t, ich = (a.personen || [])[0] || {}, l = mit(a, 'beantragen'), nr = l.map(function (x) { return x.i; }).indexOf(person); if (nr < 0) return w.aus;
     var p = l[nr].p, k = p.kg, reihe = function (z, v) { if (ART[v]) w.x('ks' + z + '_' + v); };
     t('antragName', w.name(ich)); t('nr', nr + 1); w.steuer('steuer', p); t('nach', p.nach); t('vor', p.vor); t('geb', K.datumLage(p.geb, 'vor', tag)); t('gebort', ortLand(p)); t('g', w.g(p)); t('staat', p.staat);
-    reihe(1, k.zuMir); if (partner(a)) reihe(2, k.zuPartner);
-    if (brauchtAnderen(a, k)) { var o = k.anderer || {}; if (o.lage === 'angaben') { reihe(3, o.zu); t('o_nach', o.nach); t('o_vor', o.vor); t('o_geb', K.datumLage(o.geb, 'vor', tag)); t('o_anschrift', o.anschrift); t('o_staat', o.staat); } else if (o.lage) t('o_zusatz', o.lage); }
+    reihe(1, k.zuMir); if (verbunden(a)) reihe(2, k.zuPartner);
+    if (partnerIstAndere(a, k)) { var q = partner(a); reihe(3, k.zuPartner); t('o_nach', q.nach); t('o_vor', q.vor); t('o_geb', K.datumLage(q.geb, 'vor', tag)); t('o_staat', q.staat); if (txt(ich.str) && txt(ich.nr) && K.plz(ich.plz) && txt(ich.ort)) t('o_anschrift', txt(ich.str) + ' ' + txt(ich.nr) + ', ' + K.plz(ich.plz) + ' ' + txt(ich.ort)); }
+    if (fragtAnderen(a, k)) { var o = k.anderer || {}; if (o.lage === 'verstorben') t('o_zusatz', 'verstorben'); if (o.lage === 'angaben' || o.lage === 'verstorben') { reihe(3, o.zu); t('o_nach', o.nach); t('o_vor', o.vor); t('o_geb', K.datumLage(o.geb, 'vor', tag)); t('o_anschrift', o.anschrift); t('o_staat', o.staat); } else if (o.lage === 'unbekannt') t('o_zusatz', 'unbekannt'); }
     FRAGEN.forEach(function (q) { if ((!q[2] || k[q[2]] === 'ja') && jn(k[q[0]])) w.x(q[1] + (k[q[0]] === 'ja' ? 'j' : 'n')); });
     return w.aus;
   }
   // [{ vordruck: 'KG1' }, { vordruck: 'KG1ANK', person }]
   function formulare(a) { return [{ vordruck: 'KG1' }].concat(mit(a, 'beantragen').map(function (x) { return { vordruck: 'KG1ANK', person: x.i }; })); }
   function eintraege(a, privat, tag, f) { return f.vordruck === 'KG1' ? hauptantrag(a, privat, tag) : anlage(a, privat, tag, f.person); }
-  function vonHand(a, privat, tag, f) {
-    var w = werkzeug(a, privat, ''), aus = ['unterschrift'], K = A(), ich = (a.personen || [])[0] || {}, dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); };
+  function vonHand(a, privat, tag, f, ergebnis) {
+    var w = werkzeug(a, privat, ''), aus = ['titel', 'kindergeldnummer', 'unterschrift'], K = A(), ich = (a.personen || [])[0] || {}, dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); };
+    // Staatsangehörigkeit nicht deutsch: EU/EWR → Anlage EU, Schweiz → nichts, sonst Aufenthaltstitel. SoLo ordnet Staaten nicht selbst zu → beides mit Bedingung nennen
+    var staat = function (p) { if (txt(p.staat) && !/^deutsch/i.test(txt(p.staat))) dazu('staatEuOderTitel'); };
+    if (ergebnis) (ergebnis.zuLang || []).forEach(function (k) { dazu('zuLang:' + k); }); if (ergebnis) (ergebnis.ohneFeld || []).forEach(function (k) { dazu('feld:' + k); });
     var ohne = function (p) { if (!K.steuer(((w.pr.personen || {})[p.id] || {}).steuer) || K.doppelt(w.pr, 'steuer', p.id)) dazu('steuer'); if (!w.g(p)) dazu('geschlecht'); };
     if (f.vordruck === 'KG1') {
-      var p2 = punkt2(a); ohne(ich); if (p2) { ohne(p2); dazu('unterschriftPartner'); } dazu('geburtsname'); if (!K.iban(w.pr.iban)) dazu('konto');
+      var p2 = punkt2(a); ohne(ich); if (p2) { ohne(p2); dazu('unterschriftPartner'); } dazu('geburtsname'); dazu('bank'); dazu('bescheidAnAndere'); if (!K.iban(w.pr.iban)) dazu('konto'); if (/^(verheiratet|eingetragen)$/.test(ich.familienstand) && !p2) dazu('ehepartner');
       if (ich.familienstand && ich.familienstand !== 'ledig' && !(/^(getrennt|geschieden|aufgehoben)$/.test(ich.familienstand) && K.datumLage(ich.getrenntSeit, 'vor', tag))) dazu('familienstandSeit');
-      if (mit(a, 'beziehe').length) dazu('kindergeldnummer'); if (mit(a, 'andere').length) dazu('werBezieht'); if (mit(a, 'beziehe').length > 5 || mit(a, 'andere').length > 5) dazu('mehrKinder');
-      if ([ich].concat(p2 || []).some(function (p) { return txt(p.staat) && !/^deutsch/i.test(txt(p.staat)); })) dazu('anlageAusland'); // EU: Anlage EU; sonst Aufenthaltstitel (Hinweise zu 1 und 2)
+      if (mit(a, 'beziehe').length) dazu('kindergeldnummerKinder'); if (mit(a, 'andere').length) dazu('werBezieht'); if (mit(a, 'beziehe').length > 5 || mit(a, 'andere').length > 5) dazu('mehrKinder');
+      [ich].concat(p2 || []).forEach(staat);
       return aus;
     }
-    var p = a.personen[f.person], k = p.kg || {}; ohne(p); if (ab18(p, tag)) dazu('ab18');
+    var p = a.personen[f.person], k = p.kg || {}; dazu('antragVom'); dazu('geburtsname'); ohne(p); staat(p); if (ab18(p, tag)) dazu('ab18'); if (K.alter(p.geb, tag) >= 25) dazu('ab25');
+    if (k.beiMir === 'nein') dazu('zu:anschriftKind'); if ((partnerIstAndere(a, k) && brauchtAnderen(a, k)) || ((k.zuMir === 'enkel' || k.zuMir === 'pflege') && ART[k.zuMir])) dazu('weiterePerson');
     FRAGEN.forEach(function (q) { if (q[3] && k[q[0]] === 'ja') dazu('zu:' + q[3]); if (k[q[0]] === 'ja' && /Ausland|entsandt/.test(q[0]) || (q[0] === 'auslandGeld' && k[q[0]] === 'ja')) dazu('anlageAusland'); });
-    if (brauchtAnderen(a, k) && (k.anderer || {}).lage === 'angaben' && !(txt(k.anderer.anschrift) && K.datum(k.anderer.geb) && txt(k.anderer.staat))) dazu('zu:anderer');
+    if (fragtAnderen(a, k) && /^(angaben|verstorben)$/.test((k.anderer || {}).lage) && !(txt(k.anderer.nach) && txt(k.anderer.vor) && ART[k.anderer.zu] && (k.anderer.lage === 'verstorben' || txt(k.anderer.anschrift)) && K.datum(k.anderer.geb) && txt(k.anderer.staat))) dazu('zu:anderer');
     if (k.zuMir === 'adoptiv' || k.zuPartner === 'adoptiv') dazu('annahmebeschluss');
     return aus;
   }
