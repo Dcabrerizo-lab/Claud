@@ -595,6 +595,9 @@ var Akte = (function () {
   function bestaetigt(a, seite, tag) { return !!a.gesehen && a.gesehen[seite] === grundlage(a, seite, tag); }
   // Haushalt geändert: Antworten, die am Haushalt hängen, neu fragen (sonst bliebe z. B. „alleinerziehend: nein“ nach dem Auszug des Partners)
   function haushaltGeaendert(a) { (a.personen || []).forEach(function (p) { if (p.jn) delete p.jn.alleinerziehend; }); delete a.personenWohnung;
+    // Weiterbewilligung: Diese Antworten gelten für alle im Haushalt. Kommt oder geht jemand, zeigt SoLo die Seiten noch einmal (Fund 25.12.2026: „Nein“ für ein Kind, nach dem niemand gefragt hatte)
+    ['haushaltStimmt', 'wohnungStimmt', 'geldStimmt', 'anspruchStimmt', 'vermoegenStimmt', 'kinderEinkommen', 'kinderSozial'].forEach(function (k) { if (a.wba) delete a.wba[k]; });
+    ['absetzung', 'vergangen'].forEach(function (k) { if (a.wba && a.wba[k] === 'nein') delete a.wba[k]; }); if (a.wba && String(a.wba.absehbar) === 'Keine') delete a.wba.absehbar; // „nichts geändert“ passt dann nicht mehr von selbst
     if (!(a.personen || []).some(function (p) { return p.rolle === 'kind' && p.kindergeld === 'ja'; })) autoWeg(a); leistungWeg(a); }
   // Maschinenlesbare Zeilen auf der Rückseite des Personalausweises oder Aufenthaltstitels (ICAO Doc 9303-5, 3 × 30 Zeichen) bzw. im Reisepass (9303-4, 2 × 44).
   // Prüfziffern (9303-3, Gewichte 7-3-1) müssen stimmen, sonst nichts übernehmen. Namen haben keine Prüfziffer und stehen ohne Umlaute da (Ä = AE):
@@ -624,6 +627,35 @@ var Akte = (function () {
   }
   var STAAT = { D: 'deutsch', TUR: 'türkisch', SYR: 'syrisch', UKR: 'ukrainisch', AFG: 'afghanisch', IRQ: 'irakisch', IRN: 'iranisch', POL: 'polnisch', ROU: 'rumänisch', BGR: 'bulgarisch', ITA: 'italienisch', GRC: 'griechisch', HRV: 'kroatisch', RUS: 'russisch', SOM: 'somalisch', ERI: 'eritreisch', AUT: 'österreichisch', ESP: 'spanisch', FRA: 'französisch', HUN: 'ungarisch' };
 
-  return { WOHNUNG: WOHNUNG, wohnort: wohnort, wohnortText: wohnortText, wohnungBisher: wohnungBisher, umzugOffen: umzugOffen, wohnungGilt: wohnungGilt, wohnungMerken: wohnungMerken, wohnungNeu: wohnungNeu, wohnungBestaetigt: wohnungBestaetigt, wohnungOhneMerker: wohnungOhneMerker, wohnungAngaben: wohnungAngaben, seit: seit, seitSetzen: seitSetzen, seitAlt: seitAlt, kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
+  // ---------- Absender aller Schreiben (src/app.js person: Widerspruch, Mappe, Sachstand …) aus der Akte ----------
+  // Nur die Person, die den Antrag stellt (personen[0]), nie Partner, Kind oder die gepflegte Person. Anschrift nur vollständig und nicht, solange die Umzugsfrage offen ist.
+  // a.absender = { name, anschrift, geb: zuletzt von SoLo eingesetzter Wert, nein: { …: abgelehnter Wert } }. Steht im Absender genau dieser Wert, ist es keine eigene Angabe und folgt der Akte;
+  // jede andere Angabe bleibt, bis die Person entscheidet. Leert sie ihn selbst, bleibt er leer.
+  function absenderWerte(a) {
+    var p = (a.personen || [])[0] || {}, o = wohnort(a), g = datum(p.geb); if (p.rolle !== 'ich') return {};
+    return { name: txt(p.vor) && txt(p.nach) ? txt(p.vor + ' ' + p.nach) : '', nameLeer: !txt(p.vor) && !txt(p.nach), geb: g || '', gebLeer: !txt(p.geb),
+      anschrift: !o.ohne && o.str && plz(o.plz) && o.ort && !umzugOffen(a) ? txt(o.str + ' ' + (o.nr === 'ohne' ? '' : o.nr)) + '\n' + txt(o.plz + ' ' + o.ort) : '', anschriftLeer: !!o.ohne || (!o.str && !o.ort) };
+  }
+  // ist = { name, strasse, ort, geb }. Ergebnis: setzen = still einzutragen, fragen = [{ feld, alt, neu }], geaendert = Merker neu (Akte speichern)
+  function absenderAbgleich(a, ist) {
+    var w = absenderWerte(a), m = a.absender || {}, vor = JSON.stringify(m), aus = { setzen: {}, fragen: [], geaendert: false }, G = gl();
+    var hat = { name: txt(ist.name), geb: datum(txt(ist.geb).replace(/^(\d{4})-(\d{2})-(\d{2})$/, '$3.$2.$1')) || txt(ist.geb), anschrift: txt(ist.strasse) ? txt(ist.strasse) + '\n' + txt(ist.ort) : '' }; // nur PLZ und Ort (aus dem Check vorbelegt) ist noch keine Anschrift
+    var gleich = function (f, x, y) { return G.text(x) === G.text(y) || (f === 'name' && /^[^,]+,[^,]+$/.test(x) && G.text(x.split(',').reverse().join(' ')) === G.text(y)); };
+    var setze1 = function (f, v) { if (f === 'anschrift') { aus.setzen.strasse = v.split('\n')[0] || ''; aus.setzen.ort = v.split('\n')[1] || ''; } else aus.setzen[f] = v; if (v) m[f] = v; else delete m[f]; };
+    // Andere Person statt Korrektur: kein Namensteil gleich, oder Name und Geburtsdatum anders (Antrag für jemand anderen, Akte umgeschrieben). Dann nie still folgen und nichts mischen: nur
+    // nach dem Namen fragen; bei „So lassen“ bleiben auch Anschrift und Geburtsdatum
+    var teileVon = function (v) { return v.split(/[\s,-]+/).map(G.text).filter(Boolean); }, nt = teileVon(w.name);
+    if (hat.name && w.name && !gleich('name', hat.name, w.name) && (!teileVon(hat.name).some(function (x) { return nt.indexOf(x) >= 0; }) || (hat.geb && w.geb && hat.geb !== w.geb))) {
+      if ((m.nein || {}).name !== w.name) aus.fragen.push({ feld: 'name', alt: hat.name, neu: w.name }); return aus;
+    }
+    ['name', 'anschrift', 'geb'].forEach(function (f) {
+      var neu = w[f], alt = hat[f]; if (!neu) { if (w[f + 'Leer'] && m[f] && alt === m[f]) setze1(f, ''); return; }
+      if (!alt) { if (m[f] !== neu) setze1(f, neu); return; } if (gleich(f, alt, neu)) return;
+      if (alt === m[f]) setze1(f, neu); else if ((m.nein || {})[f] !== neu) aus.fragen.push({ feld: f, alt: alt, neu: neu });
+    });
+    if (JSON.stringify(m) !== vor) { a.absender = m; aus.geaendert = true; } return aus;
+  }
+  function absenderAntwort(a, frage, nehmen) { var m = a.absender = a.absender || {}; if (nehmen) m[frage.feld] = frage.neu; else (m.nein = m.nein || {})[frage.feld] = frage.neu; return a; }
+  return { absenderWerte: absenderWerte, absenderAbgleich: absenderAbgleich, absenderAntwort: absenderAntwort, WOHNUNG: WOHNUNG, wohnort: wohnort, wohnortText: wohnortText, wohnungBisher: wohnungBisher, umzugOffen: umzugOffen, wohnungGilt: wohnungGilt, wohnungMerken: wohnungMerken, wohnungNeu: wohnungNeu, wohnungBestaetigt: wohnungBestaetigt, wohnungOhneMerker: wohnungOhneMerker, wohnungAngaben: wohnungAngaben, seit: seit, seitSetzen: seitSetzen, seitAlt: seitAlt, kindGeld: kindGeld, KINDERGELD: KINDERGELD, kindergeldFragen: kindergeldFragen, kindergeldAntwort: kindergeldAntwort, elternVon: elternVon, bekommtKindergeld: bekommtKindergeld, faktenAus: faktenAus, faktStand: faktStand, faktenOffen: faktenOffen, stimmtNicht: stimmtNicht, checkHinweise: checkHinweise, elternteilWoanders: elternteilWoanders, eigenesKonto: eigenesKonto, doppelt: doppelt, datumLage: datumLage, plz: plz, wer: wer, privatPassend: privatPassend, kennungen: kennungen, iban: iban, steuer: steuer, rente: rente, privatEintraege: privatEintraege, bestaetige: bestaetige, bestaetigt: bestaetigt, haushaltGeaendert: haushaltGeaendert, ausCheck: ausCheck, folgern: folgern, ausweis: ausweis, FRAGEN: FRAGEN, JN: JN, EKJN: EKJN, VMJN: VMJN, EINNAHMEN: EINNAHMEN, FAM: FAM, blatt: blatt, leer: leer, fehlende: fehlende, formulare: formulare, widersprueche: widersprueche, eintraege: eintraege, vonHand: vonHand, alter: alter, datum: datum, betrag: betrag };
 })();
 if (typeof module !== 'undefined') module.exports = Akte;
