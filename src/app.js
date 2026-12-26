@@ -1919,17 +1919,21 @@
     return '<article class="page" id="m-brief-' + esc(id) + '" tabindex="-1" lang="de" dir="ltr"><pre>' + esc(b.kopf.join('\n')) + '\n</pre>' + empfHtml(id) + '<pre>' + esc(b.rest.join('\n')) + '</pre></article>';
   }
   // Brief in drei Teilen: Absender, Empfänger, Rest. In der Mappe steht das Empfängerfeld am Bildschirm an seiner Stelle im Brief.
+  // Unterhaltsvorschuss: Muss der Wohnort vor dem anderen Elternteil geheim bleiben ('ja') oder ist das noch nicht beantwortet ('offen')? Dann nennt kein Schreiben zu
+  // Unterhaltsvorschuss und Bildung und Teilhabe Anschrift, Ort oder Telefon (Regel: src/akte.js ortGeheim, Test [ort-geheim])
+  function ortGeheim(id) { return (id === 'uvg' || id === 'but') && window.AntragswegApp && AntragswegApp.ortGeheim ? AntragswegApp.ortGeheim() : ''; }
   function letterText(id) { var b = briefTeile(id); return b.kopf.concat([''], b.empf, b.rest).join('\n'); }
   function briefTeile(id) {
-    var a = ANTRAG[id];
-    var K = [
+    var a = ANTRAG[id], og = ortGeheim(id);
+    var K = og === 'ja' ? [blank(person.name)] : og ? [blank(person.name), blank(''), blank('')] : [
       blank(person.name), blank(person.strasse), blank(person.ort)
     ];
-    if (person.tel && person.tel.trim()) K.push('Telefon: ' + person.tel.trim());
+    if (!og && person.tel && person.tel.trim()) K.push('Telefon: ' + person.tel.trim());
     var L = [];
     L.push('', 'Datum: ' + today(), '', 'Betreff: ' + a.betreff, '', 'Sehr geehrte Damen und Herren,', '',
       a.satz + ' Bitte behandeln Sie dieses Schreiben als meinen Antrag und bestätigen Sie mir den Eingang. Bitte senden Sie mir außerdem die amtlichen Antragsformulare und eine Liste der Unterlagen zu, die Sie von mir benötigen. Die Formulare reiche ich schnellstmöglich nach.',
       '', 'Zu meinem Haushalt gehören: ' + haushaltZeile() + '.', '', 'Mit freundlichen Grüßen', '', '', blank(person.name) + '   (Unterschrift)');
+    if (og === 'ja') L.splice(8, 0, '', 'Meine Anschrift soll der andere Elternteil nicht erfahren. Ich nenne sie Ihnen persönlich.');
     return { kopf: K, empf: empfZeilen(id), rest: L };
   }
 
@@ -1994,8 +1998,9 @@
   function sheetText() {
     var s = state, L = [];
     L.push('Angabenblatt zu meinem Antrag', '(Selbstauskunft aus SoLo – Sozialleistungslotse, Regeln Stand ' + Rules.RULES.stand + ')', '');
-    L.push('Name: ' + blank(person.name), 'Geburtsdatum: ' + blank(Fmt.gebDatum(person.geb)), 'Anschrift: ' + blank(person.strasse) + ', ' + blank(person.ort));
-    if (person.tel && person.tel.trim()) L.push('Telefon: ' + person.tel.trim());
+    var og = briefIds().map(function (r) { return ortGeheim(r.id); }).filter(Boolean)[0] || ''; // das Blatt liegt jedem Brief bei
+    L.push('Name: ' + blank(person.name), 'Geburtsdatum: ' + blank(Fmt.gebDatum(person.geb)), 'Anschrift: ' + (og === 'ja' ? 'nenne ich persönlich' : og ? blank('') : blank(person.strasse) + ', ' + blank(person.ort)));
+    if (!og && person.tel && person.tel.trim()) L.push('Telefon: ' + person.tel.trim());
     L.push('', 'Haushalt: ' + haushaltZeile());
     if (s.wohnform === 'heim') L.push('Wohnkosten: laut Wohn- und Betreuungsvertrag des Wohnheims (Betrag liegt dem Vertrag bei)');
     else if (s.wohnform === 'eltern' && !s.miete) L.push('Wohnt bei den Eltern, zahlt keine Miete');

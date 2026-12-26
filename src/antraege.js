@@ -250,6 +250,8 @@ var Antraege = (function () {
     var fuellen = function () {
       var ab = ctx.absender ? ctx.absender() : { zeilen: [], ort: '' }, an = [];
       try { an = ctx.empfaenger ? (ctx.empfaenger(id) || []).filter(function (z) { return z.indexOf('____') < 0; }) : []; } catch (x) { an = []; }
+      // Ort geheim oder noch nicht beantwortet (Unterhaltsvorschuss, Bildung und Teilhabe): nur der Name, sonst Lücken
+      if (/^(uvg|but)$/.test(id) && window.AntragswegApp && AntragswegApp.ortGeheim && AntragswegApp.ortGeheim()) ab = { zeilen: ab.zeilen.slice(0, 1).filter(function (z) { return !/\d/.test(z); }), ort: '' };
       ta.value = brief(id, e, { leistung: ctx.nameDe ? ctx.nameDe(id) : id, ich: ab.zeilen, ort: ab.ort, an: an, datum: datumDe(heute()), heute: h });
     };
     bd.addEventListener('toggle', function () { if (bd.open && !ta.value) fuellen(); });

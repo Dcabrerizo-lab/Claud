@@ -4939,6 +4939,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-ort-geheim",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort vor dem anderen Elternteil geheim oder noch nicht beantwortet: kein Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennt Straße, Postleitzahl oder Telefon (kurzer Brief vorab, Anschreiben, Angabenblatt, Kopiertext, Sachstandsanfrage, Vordruck, Blatt); Gegenprobe nicht geheim; Kindergeld, Kinderzuschlag, Elterngeld, Wohngeld, Sozialhilfe, Weiterbewilligung und Jobcenter-Anlagen warnen",
+   "herkunft": "Prüferfund 26.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-auszug",
    "bereich": "Bedienung",
    "pruefung": "Zieht die Person aus, für die ein Antrag läuft (Rundfunkbeitrag, Schwerbehindertenausweis, Pflegegrad, BAföG, Arbeitslosengeld, Asylbewerberleistungen; Partner, Kind ab 18, andere), bleibt keine für sie gegebene Antwort bei einer anderen Person; anderes Kind in derselben Zeile der Kinder-Liste erbt nichts; Berichtigung bleibt dasselbe Kind",
