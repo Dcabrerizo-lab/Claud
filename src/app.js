@@ -6901,7 +6901,7 @@
         if (!faelleAn() || zsAn() || !started || !edited || !lastOut || !lastOut.h || !lastOut.h.fehlt || !lastOut.h.fehlt.vermoegen) return [];
         try {
           var von = function (i) { var b = {}; i.hilfen.forEach(function (x) { if (/€/.test(x.betrag)) b[x.id] = x.betrag; }); return b; }, jetzt = von(zsDe(function () { return kbInhalt(null); }));
-          return kbMitVorgang({ 'lotse.state': { s: Object.assign({}, state, { vermoegen: 0 }), p: person } }, function () { syncEinkommen(); lastOut = varFilter(Rules.evaluate(state)); var b = von(zsDe(function () { return kbInhalt(null); })); return lastOut.results.filter(function (r) { return b[r.id] && !jetzt[r.id]; }).map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, betrag: b[r.id] }; }); });
+          return kbMitVorgang({ 'lotse.state': { s: Object.assign({}, state, { vermoegen: 0 }), p: person } }, function () { syncEinkommen(); lastOut = varFilter(Rules.evaluate(state)); var b = von(zsDe(function () { return kbInhalt(null); })); return lastOut.results.filter(function (r) { return b[r.id] && !jetzt[r.id]; }).map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, betrag: b[r.id], stufe: tDe('lvl.' + r.level) }; }); });
         } catch (e) { return []; }
       },
       // Wohngeld genauer (Prüfung PC-Ansicht 26.12.2026, Nr. 6): Die Fachkraft gibt an, was jede Person vom Lohn zahlt (je 10 %, § 16 WoGG); dann ein Betrag statt der Spanne. Nur Anzeige, nichts gespeichert.

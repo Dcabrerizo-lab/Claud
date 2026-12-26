@@ -103,8 +103,8 @@ var PcAnsicht = (function () {
     if (ber) { // Fachkraft: Texte deutsch wie im übrigen Arbeitsplatz
       if (o) { var fp = el('div', 'pc-fehlt'); fp.id = 'pcFehlt'; fp.appendChild(el('b', '', 'Fehlt noch:')); fp.lang = 'de'; o.felder.forEach(function (f) { var fk = knopf('pc-link', t('erg.f.' + f), function () { springe(f === 'unterhalt' ? 'uvg' : o.id, [f]); }, 'pcF-' + f); fk.lang = ctx.lang().replace(/-e$/, ''); fp.appendChild(fk); }); b.appendChild(fp); }
       if (vl.length) { // Vermögen offen: vorläufige Beträge, deutlich getrennt von den Karten
-        var vk = el('div', 'pc-vorl'), vu = el('ul'), hat = function (id) { return vl.some(function (x) { return x.id === id; }); }; vk.id = 'pcVorl'; vk.lang = 'de'; vk.appendChild(el('b', '', 'Vorläufig, Vermögen noch offen')); vl.forEach(function (x) { vu.appendChild(el('li', '', x.name + ': ' + String(x.betrag).replace(/^Grob geschätzt: /, '').replace(/\.$/, ''))); }); vk.appendChild(vu);
-        vk.appendChild(el('p', 'pc-klein', 'Grob geschätzt, ohne anrechenbares Vermögen. Mit Vermögen über dem Freibetrag ist es weniger oder nichts.' + (hat('ggeld') && (hat('wohngeld') || hat('kiz')) ? ' Grundsicherungsgeld gibt es nicht zusammen mit Wohngeld oder Kinderzuschlag.' : ''))); b.appendChild(vk);
+        var vk = el('div', 'pc-vorl'), vu = el('ul'), hat = function (id) { return vl.some(function (x) { return x.id === id; }); }; vk.id = 'pcVorl'; vk.lang = 'de'; vk.appendChild(el('b', '', 'Vorläufig, Vermögen noch offen')); vl.forEach(function (x) { vu.appendChild(el('li', '', x.name + ' (' + x.stufe.toLowerCase() + '): ' + String(x.betrag).replace(/^Grob geschätzt: /, '').replace(/\.$/, ''))); }); vk.appendChild(vu);
+        vk.appendChild(el('p', 'pc-klein', 'Grob geschätzt, ohne anrechenbares Vermögen. Mit Vermögen über dem jeweiligen Freibetrag ist es weniger oder nichts.' + (hat('ggeld') && (hat('wohngeld') || hat('kiz')) ? ' Grundsicherungsgeld gibt es nicht zusammen mit Wohngeld oder Kinderzuschlag.' : (hat('gsa') || hat('hlu')) && hat('wohngeld') ? ' ' + ['gsa', 'hlu'].filter(hat).map(function (id) { return vl.filter(function (x) { return x.id === id; })[0].name; }).join(' und ') + ' gibt es für dieselbe Person nicht zusammen mit Wohngeld. Nicht zusammenzählen.' : ''))); b.appendChild(vk);
       }
       wohngeldGenau(b);
       var af = knopf('pc-link', 'Alle Fragen des Checks öffnen', function () { if (window.Schritte.weg() === 'schritt') { window.Schritte.uebersicht(); return; } fragenAuf(true); if ($('pcFragenZu')) $('pcFragenZu').focus(); }, 'pcAngaben'); af.lang = 'de'; b.appendChild(af); return;
@@ -118,7 +118,8 @@ var PcAnsicht = (function () {
     var k = el('div', 'pc-vorl'), aus = el('p', 'pc-wg-betrag'); k.id = 'pcWgGenau'; k.lang = 'de'; k.appendChild(el('b', '', 'Wohngeld genauer')); aus.setAttribute('role', 'status');
     var zeige = function () {
       var f = {}, da = 0; g.personen.forEach(function (p) { var w = wgFest[p]; if (w && ABZUG.some(function (a) { return w[a[0]]; })) { da++; f[p] = (w.st + w.kv + w.rv) / 10; } }); var x = da ? ctx.wgGenau(f) : null;
-      aus.textContent = !da ? 'Noch nichts angekreuzt.' : x && x.betrag ? String(x.betrag).replace(/^Grob geschätzt: e/, 'E') + (da < g.personen.length ? ' Für die andere Person noch ankreuzen.' : '') : 'Kein Betrag.';
+      aus.textContent = !da ? 'Noch nichts angekreuzt.' : x && x.betrag ? String(x.betrag).replace(/^Grob geschätzt: e/, 'E') + (da < g.personen.length ? ' Für die andere Person noch ankreuzen.' : '') : 'Damit voraussichtlich kein Wohngeld.';
+      if (x && / bis /.test(x.betrag || '') && da === g.personen.length) aus.textContent += ' Es bleibt eine Spanne, weil andere Angaben noch offen sind oder ein Einkommen nicht als Bruttolohn vorliegt.';
     };
     g.personen.forEach(function (p) {
       var f = el('fieldset', 'pc-wg'), w = wgFest[p] = wgFest[p] || { st: 0, kv: 0, rv: 0, nix: 0 }, felder = {}; f.appendChild(el('legend', '', g.paar ? 'Person ' + p + ' zahlt vom Lohn' : 'Vom Lohn wird gezahlt'));

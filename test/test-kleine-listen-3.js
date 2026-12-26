@@ -62,7 +62,7 @@ const { ck, ende } = K.pruefer('kl3');
 
 (async () => {
   // ---------- [kl3-frist] ----------
-  const heute = new Date(), iso = (n) => new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + n, 12).toISOString().slice(0, 10), de = (i) => i.split('-').reverse().join('.');
+  const heute = new Date(), iso = (n) => new Date(heute.getFullYear(), heute.getMonth(), heute.getDate() + n, 12).toISOString().slice(0, 10), de = (i) => i.split('-').reverse().join('.'); // testguete: ok die App rechnet hier mit dem echten Datum, alle Tage sind relativ dazu
   const FEST = `Jobcenter Musterstadt\nDatum: ${de(iso(-3))}\nBitte reichen Sie die Unterlagen bis zum ${de(iso(20))} ein.`, DAUER = `Jobcenter Musterstadt\nDatum: ${de(iso(-12))}\nBitte reichen Sie die Unterlagen innerhalb von zwei Wochen ein.`;
   const mem = { 'lotse.ack': '1' }, liste = () => JSON.parse(mem['lotse.fristliste'] || '{"e":[]}').e; let s = null;
   const neu = async () => { const alt = s ? s.w : null; s = K.seite(mem, { fassung: 'start' }); if (alt) alt.close(); await K.warte(250); };
