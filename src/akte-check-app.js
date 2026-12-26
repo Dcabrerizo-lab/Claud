@@ -41,7 +41,7 @@ var AkteCheckApp = (function () {
   var alteAnzeige = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
   function sprache() { return ctx.lang ? ctx.lang() : 'de'; }
   function inSprache(k) {
-    var oben = k.closest && k.closest('[data-awt-l]'); if (oben && oben !== k) return; var l = sprache(), v = alteAnzeige && alteAnzeige.get(k); if (v && v.l === l && oben) return; if (v) { v.zu(); alteAnzeige.delete(k); } if (oben) return; k.lang = 'de'; k.dir = 'ltr';
+    var oben = k.closest && k.closest('[data-awt-l]'); if (oben && oben !== k) return; var l = sprache(), v = alteAnzeige && alteAnzeige.get(k); if (v && v.l === l && oben) return; if (v) { v.zu(); alteAnzeige.delete(k); } k.lang = 'de'; k.dir = 'ltr';
     if (l === 'de' || !alteAnzeige || typeof AntragSprache === 'undefined') return; AntragSprache.laden(l, function (ok) { if (ok && sprache() === l && !k.closest('[data-awt-l]')) alteAnzeige.set(k, { l: l, zu: AntragSprache.anzeigen(k, l) }); });
   }
   // Der Kasten steht noch, die Sprache hat gewechselt (src/aenderung-app.js): Auswahl bleibt
