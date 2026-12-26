@@ -1312,6 +1312,349 @@
    "art": "Vergleich umgekehrt (=== → !==)",
    "nr": 1,
    "grund": "Zweiter Vergleich wählt nur den deutschen Ersatztext für tA; die Schlüssel bp.art.termin.tag und bp.art.tag gibt es in allen 13 Sprachen, der Ersatz wird nie gezeigt. (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const num = (v) => (v === '' || v == null || !Number.isFinite(+v) ? 0 : +v);",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Der erste Teil fällt nur für die leere Zeichenkette weg; +'' ist ebenfalls 0. null und undefined laufen weiter in den zweiten bzw. dritten Teil und ergeben 0. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const setzeSumme = (id, erst, summe) => { const el = $(id); if (el.value === String(summe)) return true; if (el.value === '' || el.value === String(erst)) { ausCheck(id, summe); return true; } return false; };",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Steht die Summe schon im Feld, hat die Person sie selbst eingetragen (Werte aus dem Check leert checkWeg vorher). Der Aufrufer fragt dann wegen ausDemCheck in keinem Fall nach. Test [vbe-neu]. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const RR = Rules.RULES, datB = (r && isoGut(r.datum) && r.datum) || $('wg-datum').value, mj = wgMjGrenze(datB);",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "Die Minijob-Grenze an dieser Stelle ist nur die Vorbelegung: zeigeWG ruft danach immer wgMiniSetzen auf, das Kennung und Abzug jeder Lohnzeile nach dem Datum im Feld neu setzt. Test [vbe-check] Lohn 620 € mit Bescheid 2026 und 2027. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "let personNr = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "personNr wird je Person gesetzt (personNr = i + 1), bevor wgEink die erste Zeile anlegt; der Startwert wird nie gelesen. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (a === 'alg') wgZeile({ art: 'alg', brutto: b || n, abzug: 0 });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "wgZeile wählt den Abzug nur aus 0, 10, 20, 30 %. 1 trifft keine Auswahl, dann steht die erste da: 0 %. Alle späteren Rechnungen lesen die Auswahl, nicht w.abzug. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if (a === 'selbst') wgZeile({ art: 'selbst', brutto: b || '', abzug: 0, abzugOffen: true, abzugBis: 30, bruttoFehlt: ohneB, ausbezahlt: n });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "wgZeile wählt den Abzug nur aus 0, 10, 20, 30 %. 1 trifft keine Auswahl, dann steht die erste da: 0 %. Alle späteren Rechnungen lesen die Auswahl, nicht w.abzug. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if (a === 'wfbm') wgZeile({ art: 'lohn', brutto: b || '', abzug: 0, bruttoFehlt: ohneB, ausbezahlt: n });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "wgZeile wählt den Abzug nur aus 0, 10, 20, 30 %. 1 trifft keine Auswahl, dann steht die erste da: 0 %. Alle späteren Rechnungen lesen die Auswahl, nicht w.abzug. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if (b > 0 && b <= mj && azubi && RR.geringverdiener && b <= RR.geringverdiener) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, azubi: 'gv' });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "wgZeile wählt den Abzug nur aus 0, 10, 20, 30 %. 1 trifft keine Auswahl, dann steht die erste da: 0 %. Alle späteren Rechnungen lesen die Auswahl, nicht w.abzug. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, minijob: true, mjAuto: b }); // ohne Werbungskosten-Pauschale (§ 14 Abs. 1 Satz 3 WoGG)",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "wgZeile wählt den Abzug nur aus 0, 10, 20, 30 %. 1 trifft keine Auswahl, dann steht die erste da: 0 %. Alle späteren Rechnungen lesen die Auswahl, nicht w.abzug. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (erw.length && !$('wg-mitglieder').children.length && erw.every((p) => kein(p.art) || !p.art)) wgZeile({ art: 'ohne', abzug: 0 });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "wgZeile wählt den Abzug nur aus 0, 10, 20, 30 %. 1 trifft keine Auswahl, dann steht die erste da: 0 %. Alle späteren Rechnungen lesen die Auswahl, nicht w.abzug. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (num(wt.unterhaltKind) > 0) wgZeile({ art: 'ohne', abzug: 0, unterhalt: num(wt.unterhaltKind) }); // Unterhalt der Kinder: Einkommen ohne Pauschalabzug",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "wgZeile wählt den Abzug nur aus 0, 10, 20, 30 %. 1 trifft keine Auswahl, dann steht die erste da: 0 %. Alle späteren Rechnungen lesen die Auswahl, nicht w.abzug. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (num(wt.waisen) > 0) wgZeile({ art: 'waisen', brutto: num(wt.waisen), abzug: 0, abzugOffen: true });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "wgZeile wählt den Abzug nur aus 0, 10, 20, 30 %. 1 trifft keine Auswahl, dann steht die erste da: 0 %. Alle späteren Rechnungen lesen die Auswahl, nicht w.abzug. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if ((b > 0 || ohneB) && azubi) wgZeile({ art: 'lohn', brutto: b || '', abzug: 20, abzugOffen: true, azubi: '1', bruttoFehlt: ohneB, ausbezahlt: n });",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Beträge bis 1 € nimmt schon die Zeile davor (Ausbildungsvergütung bis zur Geringverdienergrenze 325 €); hier kommen nur größere Beträge oder ein fehlendes Brutto an. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, minijob: true, mjAuto: b }); // ohne Werbungskosten-Pauschale (§ 14 Abs. 1 Satz 3 WoGG)",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Lohn bis 1 €: Die Zeile entsteht zuerst als gewöhnlicher Lohn, zeigeWG macht sie im selben Schritt über wgMiniSetzen zum Minijob mit 0 % Abzug. Test [vbe-check] Lohn 1 €. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if (b > 0 && b <= mj) wgZeile({ art: 'lohn', brutto: b, abzug: 0, abzugOffen: true, minijob: true, mjAuto: b }); // ohne Werbungskosten-Pauschale (§ 14 Abs. 1 Satz 3 WoGG)",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 1,
+   "grund": "Fehlt die Minijob-Kennung, setzt sie wgMiniSetzen im selben Schritt nach dem Betrag (zeigeWG); Abzug 0 % steht schon da. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "let gr33 = false, zusatz = 0;",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "gr33 wird für jede Person vor der ersten Verwendung mit rente33(!rz) neu gesetzt; der Startwert wird nie gelesen. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "let gr33 = false, zusatz = 0;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "zusatz wird für jede Person vor der ersten Verwendung mit rente33(!rz) neu gesetzt; der Startwert wird nie gelesen. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const rente33 = (an) => { gr33 = an && !!p.grundrente33; zusatz = an ? num(p.zusatzRente) : 0; }, rz = p.art !== 'rente' && !!zw(p) && zw(p).art === 'rente'; rente33(!rz);",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "zusatz wird nur zusammen mit gr33 gelesen (gr33 && zusatz > 0); bei an = false ist gr33 falsch. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "rente33(false);",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Zurücksetzen nach jeder Person; die nächste Person setzt gr33 und zusatz vor der ersten Verwendung neu, nach der letzten liest sie niemand mehr. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "start: tl === 'wg' ? [...$('wg-mitglieder').children].reduce((s, tr) => s + num(tr.querySelectorAll('input')[1].value), 0) : 0 };",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "start wertet nur leseWG aus (checkAngaben.wg); für die anderen Prüfungen liest den Wert niemand. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const l = letzteFuelle[p] || {}; if (l.wer) haushaltMerken(p, l.wer); delete fremdWer[p]; fremdSetzen(p, false, false, true); widWeg(p);",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 1,
+   "grund": "neu wirkt in fremdSetzen nur beim Einschalten (an = true, eigenesWeg); hier wird ausgeschaltet. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "checkWeg(p); eigenesFuellen(l.art, l.r, l.hh); UNGEPR_ZEIGE()[p](); if (fristNeu[p]) fristNeu[p]();",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "fristNeu gibt es für jede der vier Prüfungen; ausgelassen wird nur ein erneutes Zeichnen derselben Frist: Datum, Bestätigung, Art des Briefs und Ankunftstag ändern sich durch „selber Haushalt“ nicht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "checkWeg(tl); eigenesFuellen(art, st ? { felder: { 'wg-stufe': st } } : null, hh); UNGEPR_ZEIGE()[tl](); if (fristNeu[tl]) fristNeu[tl]();",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "fristNeu gibt es für jede der vier Prüfungen; ausgelassen wird nur ein erneutes Zeichnen derselben Frist: Datum, Bestätigung, Art des Briefs und Ankunftstag ändern sich durch das Auffrischen aus dem Check nicht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "for (const p of Object.keys(ERK)) erkFertig(p, false);",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "neu = true zeichnet Ergebnis und Frist nur zusätzlich neu (am Ende von allesLeerenKern werden alle neu gezeichnet) und merkt am leeren Datumsfeld „bestätigt“. Das zählt nur bei einem gelesenen Datum, und dort löscht fuelle bzw. das Laden den Merker vorher. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (art && !art.checked) { art.checked = true; art.dispatchEvent(new Event('change', { bubbles: true })); }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Das Auswahlfeld „Bescheid“ gibt es immer. Ist es schon gewählt, zeichnet das zusätzliche Ereignis nur dieselbe Ansicht noch einmal. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if (el.type !== 'button' && el.type !== 'submit' && el.type !== 'file') el.value = el.defaultValue;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "In den Abschnitten gibt es keine input-Felder der Art button, submit oder file (nur Datum, Zahl, Text, Haken, Auswahl); die Bedingung ist immer wahr. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "else if (el.type !== 'button' && el.type !== 'submit' && el.type !== 'file') el.value = el.defaultValue;",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 1,
+   "grund": "In den Abschnitten gibt es keine input-Felder der Art button, submit oder file (nur Datum, Zahl, Text, Haken, Auswahl); die Bedingung ist immer wahr. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "for (const id of ['pf-msg', 'nk-info']) if ($(id)) $(id).textContent = '';",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "pf-msg und nk-info haben role=\"status\" und werden schon in der Schleife davor geleert. Test [vps-leeren]. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "for (const id of ['pf-module']) if ($(id)) for (const el of $(id).querySelectorAll('input')) { if (el.type === 'checkbox') el.checked = false; else el.value = ''; }",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "pf-module liegt im Abschnitt p-pflege; dessen Felder setzt die Schleife davor schon auf den Anfangswert, und der ist dort überall leer bzw. ohne Haken. Test [vps-leeren]. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (sel.length) { o.w = sel[sel.length - 1].value; if (sel.length === 1 && !z.querySelector('.btns')) o.fest = true; }",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Eine Karte hat entweder eine Auswahl und keinen Knopf „Entfernen“ (feste Bewertung) oder zwei Auswahlen und den Knopf (fuegeWiderspruchHinzu); beide Teile sind immer zusammen wahr oder falsch. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "pfGleich = {}; for (const [a, b] of paare(x.wer.gleich, (b) => kurzTxt(b))) { let k = b, i = 0; while (pfGleich[k] && i++ < 60) k = pfGleich[k]; if (k !== a) pfGleich[a] = b; } // nie im Kreis (sonst Endlosschleife)",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Schutz vor einer Endlosschleife: Es gibt höchstens 50 Paare, eine Kette ist also nie länger als 50; 59 oder 60 Schritte sind gleich. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "t.f[el.id] = feldX(el, ds); if (feldVoll(el, false) && !ABS_FELD.test(el.id) && !(p === 'pf' && pfAlterEigen(el))) voll = true;",
+   "art": "Wert vertauscht (false → true)",
+   "nr": 0,
+   "grund": "Greift nur bei unveränderten Feldern mit nicht leerem Anfangswert und einem Merker am Feld. Einziges Feld mit Anfangswert ist wg-sb (0), und das bekommt nie einen Merker (nicht aus Brief oder Check, nicht in der Liste der eigenen Angaben). (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const gedeckt = e.personen.filter((p) => p.rolle !== 'erw' && +p.alter < 25 && eigen(p) > 0 && ueber(p) >= -1).slice(0, 6); if (!gedeckt.length) return r;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Bei höchstens 1 € eigenem Einkommen fehlen einem Kind mit Kindergeld (259 €) und dem kleinsten Regelbedarf (357 €) immer mehr als 1 €; ueber(p) >= -1 ist dann nie erfüllt. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const eigen = (p) => (+p.sonstiges || 0) + (+p.uvgOffen || 0) + Math.max(0, (+p.netto || 0) - Rules.sgb2Freibetrag(+p.brutto || +p.netto || 0, false)), ueber = (p) => eigen(p) + kg - rb(p) - kopf;",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 4,
+   "grund": "Greift nur ohne Lohn (brutto und netto 0): Math.max(0, 0 − Freibetrag) ist 0, gleich ob der Freibetrag von 0 oder 1 € gerechnet wird. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const passt = wahl.find((x) => Math.abs(x.diff) <= 1) || wahl.filter((x) => x.diff > 0).sort((x, y) => x.diff - y.diff)[0];",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Unterschiede bis 1 € hat find davor schon genommen; für filter bleiben nur Werte über 1 € oder negative. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "auswahl = wahl.filter((x) => Math.abs(x.diff - passt.diff) <= 1).map((x) => x.l); if (auswahl.some((l) => !l.length)) return r;",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Summen verschiedener Kinder unterscheiden sich um 0 oder um mindestens 5 € (Regelbedarfe 357, 390, 471, 451 €, höchstens 6 Kinder, alle Kombinationen durchgerechnet); ein Unterschied über 0 bis 1 € kommt nicht vor. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const posten = r.posten.map((_, i) => alle.map((x) => x.posten[i]).sort((x, y) => (rang[x.wirkung] ?? 0) - (rang[y.wirkung] ?? 0) || (x.diff || 0) - (y.diff || 0))[0]);",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "wirkung ist immer passt, zuViel, pruefen oder zuWenig; alle vier stehen in rang, der Ersatzwert wird nie gebraucht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const posten = r.posten.map((_, i) => alle.map((x) => x.posten[i]).sort((x, y) => (rang[x.wirkung] ?? 0) - (rang[y.wirkung] ?? 0) || (x.diff || 0) - (y.diff || 0))[0]);",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 1,
+   "grund": "wirkung ist immer passt, zuViel, pruefen oder zuWenig; alle vier stehen in rang, der Ersatzwert wird nie gebraucht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "neu(); widPruefen(p); const n = $(id); if (n) n.focus(); else if (i >= 0 && $(p + '-mf')) $(p + '-mf').focus();",
+   "art": "Bedingung negiert",
+   "nr": 1,
+   "grund": "Der angeklickte Knopf steht nach dem Neuzeichnen immer wieder da (die beantwortete Frage bleibt sichtbar); der Ersatz-Fokus auf die Karte wird nie erreicht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "neu(); widPruefen(p); const n = $(id); if (n) n.focus(); else if (i >= 0 && $(p + '-mf')) $(p + '-mf').focus();",
+   "art": "Vergleich umgekehrt (>= → <)",
+   "nr": 0,
+   "grund": "Der angeklickte Knopf steht nach dem Neuzeichnen immer wieder da (die beantwortete Frage bleibt sichtbar); der Ersatz-Fokus auf die Karte wird nie erreicht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "neu(); widPruefen(p); const n = $(id); if (n) n.focus(); else if (i >= 0 && $(p + '-mf')) $(p + '-mf').focus();",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Der angeklickte Knopf steht nach dem Neuzeichnen immer wieder da (die beantwortete Frage bleibt sichtbar); der Ersatz-Fokus auf die Karte wird nie erreicht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "neu(); widPruefen(p); const n = $(id); if (n) n.focus(); else if (i >= 0 && $(p + '-mf')) $(p + '-mf').focus();",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Der angeklickte Knopf steht nach dem Neuzeichnen immer wieder da (die beantwortete Frage bleibt sichtbar); der Ersatz-Fokus auf die Karte wird nie erreicht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const inp = h('input', { type: 'number', id: p + '-mf-grenze', step: '0.01', min: '30', inputmode: 'decimal', value: a.grenze && a.grenze !== 'weiss' ? a.grenze : '', 'aria-labelledby': `${p}-mf-grenze-f` });",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Ohne Antwort wird undefined als Wert ausgelassen (Feld leer), bei „weiß ich nicht“ verwirft ein Zahlenfeld den Text „weiss“ (Feld leer): in beiden Fällen dasselbe leere Feld. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (zeigerUnten) document.addEventListener('pointerup', () => setTimeout(zeichne, 30), { once: true }); else if (inp.dataset.tab) setTimeout(zeichne, 0); else zeichne();",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "Nur die Verzögerung (0 statt 1 ms) bis zum Neuzeichnen nach Tab; Ergebnis gleich. Test [vbz-miete]. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const vor = (tr) => +(tr.dataset.abzugVor || (tr.dataset.abzugVor = tr.querySelectorAll('select')[1].value)), ab = l.map((tr) => (tr.querySelector('select').value === 'selbst' ? 30 : vor(tr) + (tr.dataset.abzugOffen ? 10 : 0))), lo = Math.min(...l.map(vor)), hi = Math.min(30, Math.max(...ab));",
+   "art": "Wert vertauscht (0 → 1)",
+   "nr": 0,
+   "grund": "In der Gruppe steht immer mindestens ein Einkommen mit offenem Abzug (vor + 10 ≥ 10); das Arbeitslosengeld (0 %) mit 0 oder 1 ist nie das Höchste. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (m.art === 'eg') { const a = s[2].value; if (a) m.egPlus = a === 'plus'; m.egKinder = +s[3].value || 1; }",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Die Auswahl „Kinder bei dieser Geburt“ hat nur 1, 2 oder 3; der Ersatzwert wird nie gebraucht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "return { uvgOffen: uOffen, kap: cw.kap, eigentum: !!cw.eigentum, andere: !!cw.andere, datum: isoGut($('wg-datum').value) ? $('wg-datum').value : '', personen: +$('wg-n').value || 1, stufe: +$('wg-stufe').value || 0, ...wgStufeAlt(), bruttokalt: +$('wg-kalt').value || 0, schwerbehindert: +$('wg-sb').value || 0, alleinerziehend: $('wg-ae').checked, mitglieder,",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "Ohne Personenzahl fragt die Prüfung immer zuerst danach (fehltWG liest das Feld selbst); die Rechnung setzt außerdem selbst mindestens 1 Person an (bescheid-wg.js, Math.max(1, … || 1)). 0 und 1 sind gleich. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const tag = p === 'bs' && plain(t.f) && Array.isArray(t.f['bs-art-tag']) && $('bs-art-tag'); if (tag) tag.dispatchEvent(new Event('input', { bubbles: true }));",
+   "art": "Wert vertauscht (true → false)",
+   "nr": 0,
+   "grund": "Den Tag zeichnet der Horcher am Feld selbst neu. Das Weiterreichen nach oben erreicht nur pruefMerken, und das ist während des Ladens gesperrt (pruefSperre). Test [vps-art] Einladung. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (tr.dataset.azubi && m.art === 'lohn') m.azubi = tr.dataset.azubi; // '1' (20 %) oder 'gv' (bis zur Geringverdienergrenze, 0 %)",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Bei Lohn ohne Ausbildung wird undefined gesetzt (wie ohne Eintrag); wechselt die Art, löscht der Wechsel die Kennung azubi, eine andere Art hat sie also nie. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
   }
  ]
 }
