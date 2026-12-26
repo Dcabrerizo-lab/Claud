@@ -35,7 +35,6 @@ var FragenUnterhaltsvorschuss = (function () {
     betreut: ['Kümmert sich der andere Elternteil auch um {k}?', 'Zum Beispiel an bestimmten Tagen in der Woche oder am Wochenende.'],
     ferien: ['Bei wem verbringt {k} die Ferien?'],
     geheim: ['Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?', 'Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber.'],
-    geheimGrund: ['Hat der andere Elternteil Gewalt, eine Entführung oder etwas Ähnliches angedroht oder getan?', 'Dazu zählt auch Nachstellen. Ist nichts davon passiert, wähle „Nein“. Eure Anschrift bleibt im Antrag trotzdem leer.'],
     vertretung: ['Vertritt jemand {k} rechtlich, zum Beispiel das Jugendamt?', '', { beistand: ['Beistandschaft', 'Das Jugendamt hilft dir, zum Beispiel beim Unterhalt. Dein Sorgerecht bleibt.'], vormund: ['Vormundschaft', 'Jemand anderes hat die elterliche Sorge.'], pfleger: ['Amtspflegschaft', 'Das Jugendamt entscheidet in einem Teil der Dinge.'], anwalt: ['Anwältin oder Anwalt für den Unterhalt'], keine: ['Nein, niemand'] }],
     beistandUnterhalt: ['Kümmert sich die Beistandschaft um den Unterhalt für {k}?'],
     vtStelle: ['Welches Jugendamt vertritt {k}, und wer ist dort zuständig?'], vtAnwalt: ['Wie heißt die Anwältin oder der Anwalt von {d}?'],
@@ -71,6 +70,7 @@ var FragenUnterhaltsvorschuss = (function () {
     verwitwet: ['Wart ihr verheiratet oder in einer eingetragenen Lebenspartnerschaft?', '', { ehe: 'Verheiratet', lp: 'Eingetragene Lebenspartnerschaft' }], verwitwetSeit: ['Wann ist deine Partnerin oder dein Partner gestorben?']
   };
   var ET = {
+    geheimGrund: ['Hat der andere Elternteil Gewalt, eine Entführung oder etwas Ähnliches angedroht oder getan?', 'Dazu zählt auch Nachstellen. Ist nichts davon passiert, wähle „Nein“. Eure Anschrift bleibt im Antrag trotzdem leer.'],
     lage: ['Weißt du, wer der andere Elternteil von {d} ist?', 'Es ist in Ordnung, wenn du es nicht weißt.', { bekannt: 'Ja', teilweise: 'Nur zum Teil, zum Beispiel nur den Vornamen', unbekannt: 'Nein' }],
     paar: ['Welche Beziehung hast du heute zum anderen Elternteil von {d}?', '', { beziehung: ['Wir sind ein Paar', 'Auch, wenn ihr nicht zusammen wohnt'], getrennt: 'Wir haben uns getrennt', nie: 'Wir waren nie ein Paar, oder nichts davon passt' }], trennung: ['Seit wann seid ihr getrennt?', 'Ungefähr reicht, zum Beispiel „seit Sommer 2025“.'],
     ehe: ['Bist du mit dem anderen Elternteil von {d} verheiratet oder verpartnert?', 'Auch, wenn ihr getrennt lebt, aber noch nicht geschieden seid.'], zusammen: ['Wohnst du mit dem anderen Elternteil von {d} zusammen?'],
@@ -127,8 +127,6 @@ var FragenUnterhaltsvorschuss = (function () {
   var geheim = fragen.geheim; geheim.art = 'wahl';
   geheim.wahl = [['ja', 'Ja, geheim halten', 'Das gilt für alle Kinder. Anschrift, Telefon, E-Mail und alles andere, was euren Ort verraten kann, bleiben im Antrag leer. Kläre vor dem Abgeben mit dem Jugendamt, wie es dich erreicht. Sprich dort auch über deine Bankverbindung: Der andere Elternteil kann sie erfahren.'], ['nein', 'Nein, der Ort muss nicht geheim bleiben', 'Eure Anschrift steht dann im Antrag.']];
   geheim.grund = function (k) { var n = txt((k.x || {}).name); return n ? 'Bei ' + n + ' hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.' : 'Bei einem anderen Kind hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.'; };
-  // Dieselbe Tatsache für alle Kinder mit demselben anderen Elternteil: einmal fragen, und eine geänderte Antwort gilt überall (sonst bliebe bei einem Geschwister ein falsches Kreuz)
-  fragen.geheimGrund.setz = function (k, v) { var u = ort('u', k), id = u.elternteil; mitUvg(k.a).forEach(function (p) { if (p.uvg === u || (id && id !== 'keiner' && p.uvg.elternteil === id)) p.uvg.geheimGrund = v; else if (id && ((p.uvg.alt || {})[id] || {}).geheimGrund !== undefined) p.uvg.alt[id].geheimGrund = v; }); }; // auch geparkte Antworten zu diesem Elternteil
   fragen.status = {
     art: 'wahl', text: function (k) { return k.p ? setze('Möchtest du für {k} Unterhaltsvorschuss beantragen?', k) : 'Für welches Kind möchtest du Unterhaltsvorschuss beantragen?'; }, hilfe: 'Unterhaltsvorschuss ist Geld vom Jugendamt, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt.',
     wahl: function (k) { return k.p ? [['beantragen', 'Ja, beantragen'], ['beziehe', 'Nein, wir bekommen ihn schon'], ['nein', 'Nein']] : M().auswahl(k.a, k.tag).map(function (x) { return [String(x.i), txt(x.p.vor) || 'Kind ohne Namen']; }); },

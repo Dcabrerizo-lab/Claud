@@ -48,7 +48,7 @@ var AkteAuszug = (function () {
   }
   // ---------- Altes ----------
   var FRUEHER = 'frühere Anschrift';
-  var VOM_ELTERNTEIL = ['geheim', 'geheimGrund', 'lebtSeitAnderer', 'betreut', 'std1', 'std2', 'std3', 'std4', 'std5', 'std6', 'std7', 'ferien', 'kgAn', 'verstorben', 'waise', 'waiseAntrag', 'schaden', 'ehelich', 'vaterschaft', 'vaterAntrag', 'vaterGericht', 'vaterVor', 'vaterNach', 'titel', 'titelAntrag', 'vergleich', 'vergleichArt', 'titelOrt', 'tpVor', 'tpNach', 'tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand', 'gezahlt', 'zahlungen', 'voraus', 'vorausAm', 'vorausHoehe', 'vorausVon', 'vorausBis', 'bemueht', 'bemuehtWas']; // gleich mit src/uvg-antrag.js (Test)
+  var VOM_ELTERNTEIL = ['geheim', 'lebtSeitAnderer', 'betreut', 'std1', 'std2', 'std3', 'std4', 'std5', 'std6', 'std7', 'ferien', 'kgAn', 'verstorben', 'waise', 'waiseAntrag', 'schaden', 'ehelich', 'vaterschaft', 'vaterAntrag', 'vaterGericht', 'vaterVor', 'vaterNach', 'titel', 'titelAntrag', 'vergleich', 'vergleichArt', 'titelOrt', 'tpVor', 'tpNach', 'tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand', 'gezahlt', 'zahlungen', 'voraus', 'vorausAm', 'vorausHoehe', 'vorausVon', 'vorausBis', 'bemueht', 'bemuehtWas']; // gleich mit src/uvg-antrag.js (Test)
   function norm(v) { return String(v == null ? '' : v).toLowerCase().replace(/ß/g, 'ss').replace(/strasse|str\./g, 'str').replace(/[^a-z0-9äöü]/g, ''); }
   function ohneAltes(a) {
     var leute = a.personen || [], ich = leute[0] || {}, w = a.wg || {}, ids = {}, adr = {}, dazu = function (s, n, p, o) { if (s) adr[norm([s, n, p, o].join(' '))] = true; }, jetzt = function (v) { return !v || adr[norm(v)] === true; };
