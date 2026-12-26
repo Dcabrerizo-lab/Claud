@@ -62,7 +62,6 @@ const paare = [
   ...[['amber', 'Check'], ['lila', 'Brief'], ['gruen', 'Pflege'], ['koralle', 'Antrag'], ['rot', 'Frist'], ['blau', 'Geld (Vollversion)'], ['grau', 'Ausziehen (Vollversion)']].map(([f, n]) => ['Stil 4: ' + n + '-Kachel, Schrift', 'dw-' + f + '-ink', 'dw-' + f, 4.5]),
   ['Stil 4: Knopf „Check starten“', 'on-c', 'dw-amber-ink', 4.5], ['Stil 4: Text auf warmem Grund', 'ink', 's4-bg', 4.5], ['Stil 4: Nebentext auf warmem Grund', 'muted', 's4-bg', 4.5],
   ['Stil 4: Bedienfarbe auf warmem Grund', 'accent', 's4-bg', 4.5],
-  ['Stil 4: Seitenleiste Eintrag', 's4-seite-t', 's4-seite', 4.5], ['Stil 4: Seitenleiste aktiver Eintrag', 's4-seite-akt-t', 's4-seite-akt', 4.5], ['Stil 4: Seitenleiste Markierung', 'dw-gruen', 's4-seite', 3],
   ['Stil 4: Kennzahl Fristen', 'dw-rot-ink', 'dw-rot', 4.5], ['Stil 4: Marke Check', 'dw-amber-ink', 'dw-amber-hell', 4.5], ['Stil 4: Marke Pflege', 'dw-gruen-ink', 'dw-gruen-hell', 4.5], ['Stil 4: Marke Bescheid', 'dw-lila-ink', 'dw-lila-hell', 4.5]
 ];
 

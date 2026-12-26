@@ -3,6 +3,7 @@
   "erg.f.einkommen": "Dochód",
   "erg.f.vermoegen": "Oszczędności",
   "erg.f.miete": "Czynsz",
+  "erg.f.unterhalt": "Alimenty na dzieci",
   "erg.angeben": "Uzupełnić teraz",
   "erg.siegel": "Źródło i stan",
   "erg.siegel.stand": "Stan danych: {stand}",
@@ -14,5 +15,8 @@
   "erg.next.h": "Następny krok",
   "erg.next.fehlt": "Jeszcze do uzupełnienia: {liste}. Z tymi danymi SoLo dokładniej oceni świadczenia.",
   "erg.next.antrag": "Najpierw: wniosek o {was}.",
-  "erg.weg.h": "Albo – albo: {a} lub {b}"
+  "erg.weg.h": "Albo – albo: {a} lub {b}",
+  "rfk.mit": "Z decyzją urzędu (Bescheid) możliwe jest też zwolnienie z opłaty radiowo-telewizyjnej (Rundfunkbeitrag).",
+  "rfk.knapp": "Z decyzją urzędu (Bescheid) możliwe jest też zwolnienie z opłaty radiowo-telewizyjnej (Rundfunkbeitrag). Może się to udać także po odmowie, jeśli zabrakło bardzo niewiele.",
+  "rfk.knopf": "Wniosek o zwolnienie"
 }

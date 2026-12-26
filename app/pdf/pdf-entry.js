@@ -1,7 +1,7 @@
 // PDF der Antragsmappe (nur Store-App). Wird mit esbuild zu app/www/pdf.js gebündelt und erst beim Klick auf
 // „Als PDF teilen“ nachgeladen. Schnittstelle (siehe src/app.js, sharePdf):
 //   window.LotsePdf.buildPdf({ pages, title, loadFont }) -> Promise<Uint8Array>
-//   pages:    [{ blocks: [{ t: 'pre' | 'h' | 'p' | 'li' | 'small', text }] }]
+//   pages:    [{ blocks: [{ t: 'pre' | 'h' | 'p' | 'li' | 'small' | 'balken', text, anteil }] }]
 //   loadFont: (dateiname) -> Promise<Uint8Array>, Dateien liegen in www/fonts/pdf/
 //   window.LotsePdf.pdfLib, .fontkit: für src/pdf-ausfuellen.js (amtliche PDF-Formulare ausfüllen, Plan Punkt 10)
 // Schrift: Noto Sans (Latein, Kyrillisch, Griechisch). Arabisch setzt die App nicht ins PDF (src/app.js, pdfPages).
@@ -15,6 +15,7 @@ const STYLE = {
   h: { size: 13, lead: 18, bold: true, before: 10, after: 4 },
   p: { size: 11, lead: 15.5, bold: false, before: 2, after: 4 },
   li: { size: 11, lead: 15.5, bold: false, before: 0, after: 2, indent: 14, bullet: '•' },
+  balken: { size: 11, lead: 15.5, bold: false, before: 0, after: 12, indent: 14 }, // Text, darunter ein Balken (b.anteil 0…1; Statistik)
   small: { size: 9.5, lead: 13.5, bold: false, before: 2, after: 6, gray: true }
 };
 
@@ -83,6 +84,7 @@ async function buildPdf({ pages, title, loadFont }) {
         if (st.bullet && i === 0) page.drawText(st.bullet, { x: MARGIN, y, size: st.size, font: reg });
         if (ln) page.drawText(ln, { x: MARGIN + indent, y, size: st.size, font, color: st.gray ? rgb(0.25, 0.25, 0.25) : rgb(0, 0, 0) });
       });
+      if (b.t === 'balken') { if (y - 9 < MARGIN) newPage(); page.drawRectangle({ x: MARGIN + indent, y: y - 9, width: Math.max(2, (width - indent) * Math.min(1, Math.max(0, Number(b.anteil) || 0))), height: 6, color: rgb(0.2, 0.2, 0.2) }); }
       y -= st.after;
     });
   });

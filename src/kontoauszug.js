@@ -51,6 +51,7 @@ var Kontoauszug = (function () {
     betrag: ['Betrag im Monat', 'Betrag im Monat'],
     art: ['Art', 'Was ist das?'],
     person: ['Für wen?', 'Für wen?'],
+    personFrage: ['Für wen ist dieses Geld? Bitte wähle zuerst die Person. Dann kannst du den Haken setzen.', 'Für wen ist das Geld? Wähl zuerst die Person. Dann kannst du den Haken machen.'],
     p1: ['Person 1', 'Person 1'],
     p2: ['Person 2', 'Person 2'],
     an: ['Übernehmen', 'Übernehmen'],
@@ -99,6 +100,7 @@ var Kontoauszug = (function () {
     geschuetzt: ['Buchungstext ausgeblendet (Schutz besonderer Daten).', 'SoLo zeigt den Text nicht. Er ist besonders geschützt.'],
     betragPruefen: ['Der Betrag war nicht sicher zu lesen oder es standen mehrere Beträge bei dieser Buchung. Bitte mit dem Kontoauszug vergleichen.', 'SoLo konnte den Betrag nicht sicher lesen. Vergleich ihn bitte mit dem Konto-Auszug.'],
     mieteTeile: ['Im Check zählt die Miete mit Nebenkosten und Heizung. Ist beides in diesem Betrag enthalten? Sonst trage den ganzen Betrag ein.', 'Im Check gehören Neben-Kosten und Heizung zur Miete. Ist beides in diesem Betrag drin? Sonst trag den ganzen Betrag ein.'],
+    mieteStrom: ['Im Buchungstext steht auch „Strom“. Steht im Mietvertrag ein eigener Betrag für Strom? Dann zieh ihn ab. Sonst lass die Miete so.', 'Da steht auch „Strom“. Steht im Miet-Vertrag extra Geld für Strom? Dann zieh es ab. Sonst lass die Miete so.'],
     zweiMieten: ['SoLo hat mehr als eine Zahlung als Miete erkannt. Setze nur dann bei beiden einen Haken, wenn beide zu deiner Wohnung gehören (zum Beispiel Miete und Nebenkosten getrennt). Mit beiden Haken zählt SoLo die Beträge zusammen.',
       'SoLo hat mehr als eine Miete gefunden. Mach nur bei beiden einen Haken, wenn beide für deine Wohnung sind. Dann zählt SoLo beide zusammen.'],
     rueck: ['Eine dieser Zahlungen wurde zurückgebucht. SoLo hat sie nicht mitgezählt. Bitte prüfen.', 'Eine Zahlung kam zurück. SoLo hat sie nicht mitgezählt. Bitte prüfen.'],
@@ -242,7 +244,7 @@ var Kontoauszug = (function () {
   var KEINE_HEIZUNG = /installat|wartung|reparatur|handwerk|kundendienst|montage|schornstein|kaminkehrer|sanitaer|badsanierung|ersatzteil/;
   var MONATE = ['jan', 'feb', 'mrz|maer', 'apr', 'mai', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dez'];
   // Wörter, neben denen ein Monatsname wirklich der Monat ist („Miete Januar“, nicht „August Maier“ oder „Jan Huber“)
-  var NEBEN = '(?:miete|\\w*miete|gehalt|\\w*gehalt|lohn|\\w*lohn|rente|\\w*rente|\\w*unterhalt|\\w*geld|alg|abschlag|\\w*abschlag|monat|fuer|bezuege|verguetung|besoldung|entgelt|erdgas|gas|fernwaerme|waerme|heizung|nebenkosten|abrechnung|pension|zahlung|dauerauftrag)';
+  var NEBEN = '(?:miete|\\w*miete|gehalt|\\w*gehalt|lohn|\\w*lohn|rente|\\w*rente|\\w*unterhalt|\\w*geld|alg|abschlag|\\w*abschlag|monat|fuer|bezuege|verguetung|besoldung|entgelt|erdgas|gas|fernwaerme|waerme|heizung|nebenkosten|strom|abrechnung|pension|zahlung|dauerauftrag)';
   // Gilt der Betrag sicher für genau einen Monat? 'ja' = der Text sagt es (ein Monat, Abschlag, Dauerauftrag, monatlich), 'nein' = der Text spricht
   // dagegen (mehrere Monate, Teilmonat, Rest, Quartal, Jahr), '' = offen. 'ja' nur bei klarem Text; im Zweifel bleibt die Frage auf der Seite.
   // „Abschlag“ heißt bei Heizung und Nebenkosten „jeden Monat“, beim Lohn aber Vorschuss. Fehlerart „falscher Monatsbetrag ohne Hinweis“, Test [kto-r8b]
@@ -282,6 +284,9 @@ var Kontoauszug = (function () {
   }
   // Sonderzahlung im Lohn (Weihnachtsgeld, Urlaubsgeld, Prämie): bleibt Lohn, aber immer mit Hinweis
   var SONDER = /sonder(zahlung|zuwendung|verguetung|leistung|bonus)|weihnachts|weihn\b|urlaubs(geld|abgeltung|zuwendung)|abgeltung|praemie|bonus(?!markt)|\b1[34]\.? ?(monats)?(gehalt|lohn|einkommen|bezug|bezuege)|jahres(sonder|leistung|zuwendung)|zuwendung|gratifikation|tantieme|provision|inflationsausgleich|jubilaeum|ueberstunden|mehrarbeit|erholungsbeihilfe|einmalbetrag/;
+  // „Miete inkl. Strom“: Strom für den Haushalt ist nicht Teil der Miete im Check (Wohngeld: § 9 Abs. 2 Nr. 3 WoGG, gesetze-im-internet.de/wogg/__9.html,
+  // abgerufen 25.12.2026). Nie still als ganze Miete vorschlagen, sondern mit Hinweis; „ohne Strom“, „Stromstr.“ nicht. Test [kl-konto]
+  var MIT_STROM = /(?:\binkl(?:usive)?|\bincl|\beinschl(?:iesslich)?|\bmit|\bund|\bu|\bzzgl|\bplus|\+|&|,|\/|\()[.\s]*(?:(?:nebenkosten|nk|bk|heizung|heizkosten|wasser|internet)[\s,.+&\/]*(?:und |u\. ?)?)*(?:strom|stromkosten|stromabschlag|haushaltsstrom)(?![a-z])|\bstrom(?:kosten|abschlag)?\s*(?:\bund\b|\bu\b\.?|\+|&|,|\/)\s*(?:\w*miete|nebenkosten|nk)\b/;
   var MIT_BETRAG = ['lohn', 'rente', 'alg', 'kg', 'eg', 'unt', 'unterhaltKind', 'waisen', 'miete', 'heizung', 'uz'];
   function zuordnen(text, richtung) {
     var z = zuordnenRoh(text, richtung), k = klein(text).replace(/(gehalts?|lohn|entgelt|bezuege|verdienst)-?abrechnung/g, '$1'); // die monatliche Gehaltsabrechnung ist keine Abrechnung im Sinn von EINMAL
@@ -289,6 +294,7 @@ var Kontoauszug = (function () {
     if (z && (z.art === 'miete' && (KEINE_WOHNUNG.test(k) || (VIELLEICHT_NAME.test(k) && !/\bmiete|warmmiete|kaltmiete/.test(k))) || z.art === 'heizung' && KEINE_HEIZUNG.test(k))) return { art: 'unklar', v: 'vMiete', ausgabe: true };
     if (z && MIT_BETRAG.indexOf(z.art) >= 0 && (EINMAL.test(k) || (z.art !== 'lohn' && /(reise|fahrt)kosten/.test(k)) || (AUSGANG.indexOf(z.art) >= 0 && (RECHNUNG.test(k) || (NUR_RECHNUNG.test(k) && !/abschlag/.test(k)))))) return { art: 'unklar', v: 'vEinmal', ausgabe: AUSGANG.indexOf(z.art) >= 0 };
     if (z && MIT_BETRAG.indexOf(z.art) >= 0 && SONDER.test(k)) z.sonder = true;
+    if (z && z.art === 'miete' && MIT_STROM.test(k)) z.strom = true;
     return z;
   }
   var WEG = /\bweg\b|hausgeld|eigentuemer|hausverwaltung|verwalter|\bhv\b/;
@@ -537,6 +543,7 @@ var Kontoauszug = (function () {
       g.anzahl++; g.summe = rund(g.summe + b.betrag);
       if (!b.richtung) g.richtungGeraten = true;
       if (z.sonder) g.sonder = true;
+      if (z.strom) g.strom = true;
       // Krankengeld wird nach Tagen gezahlt; nur der Name der Rentenversicherung sagt nicht, dass es die Rente ist
       var ms = z.art === 'kg' ? 'nein' : monatSicher(b.text, z.art); if (z.art === 'rente' && ms === 'ja' && !/\brente(?!nv)|rente\b|pension|versorgungsbezu|ruhegehalt/.test(klein(b.text))) ms = '';
       if (ms === 'nein') g.zeitraum = true; else if (ms !== 'ja') g.monatOffen = true;
@@ -585,6 +592,7 @@ var Kontoauszug = (function () {
       var gleichmaessig = ms.length > 1 && !g.ohneDatum && v.hinweise.indexOf('schwankt') < 0 && v.hinweise.indexOf('mehrfach') < 0 && v.hinweise.indexOf('nichtJeden') < 0;
       if (MIT_BETRAG.indexOf(g.art) >= 0 && (g.zeitraum || (g.monatOffen && !gleichmaessig)) && v.hinweise.indexOf('nichtJeden') < 0) v.hinweise.push('einMonat');
       if (g.sonder) v.hinweise.push('sonder');
+      if (g.strom && g.art === 'miete') v.hinweise.push('mieteStrom');
       if (g.pruef && !BEZUG_VON[g.art] && v.hinweise.indexOf('betragPruefen') < 0) v.hinweise.push('betragPruefen');
       if (g.rueck && g.art !== 'unklar') v.hinweise.push('rueck');
       if (g.richtungGeraten && g.art !== 'unklar') v.hinweise.push('richtung');
@@ -752,22 +760,31 @@ var Kontoauszug = (function () {
     personVorbelegen(ergebnis, ctx && ctx.state ? ctx.state() : null);
     render(true);
   }
-  // Paar: Für wen? Nur nach dem Check, nie geraten: Steht diese Art dort nur bei Person 2, gehören die Zeilen dorthin (ein zweites Einlesen trug
-  // die Rente von Person 2 sonst auch bei Person 1 ein). Steht sie bei beiden und gibt es genau zwei Zeilen ohne Sonderzahlung, entscheidet der
-  // näher liegende Betrag. Sonst bleibt es bei Person 1 (Gehalt und Minijob können von einer Person sein). Test [p4-konto]
+  // Paar: Für wen? Nur nach dem Check, nie geraten (Entscheidung 26.12.2026). Steht diese Art dort bei beiden, zählt nur deutliche Nähe zu einem ihrer Beträge (Haupt- und zweites
+  // Einkommen): höchstens 10 % daneben und bei der anderen Person mindestens dreimal so weit weg. Sonst fragt SoLo (person 0, kein Haken möglich).
+  // Sonderzahlungen und fehlende Beträge: auch fragen. Steht sie nur bei einer Person oder bei keiner: auch fragen (die Angabe der anderen kann noch fehlen),
+  // außer genau die andere hat ausdrücklich kein Einkommen. Tests [p4-konto], [kl-konto]
   function personVorbelegen(liste, s) {
     if (!s || Number(s.adults) !== 2) return;
     EINKOMMEN.forEach(function (a) {
-      var l = liste.filter(function (z) { return z.art === a; }), hat = function (p) { return s['ek' + p + 'Art'] === a || s['ek' + p + 'bArt'] === a; };
-      if (!l.length || !hat(2)) return;
-      if (!hat(1)) { l.forEach(function (z) { z.person = 2; }); return; }
-      if (l.length !== 2 || l.some(function (z) { return z.v.hinweise.indexOf('sonder') >= 0; })) return;
-      var w = function (p) { return Number(s['ek' + p + 'Art'] === a ? s['ek' + p + 'Netto'] : s['ek' + p + 'bBetrag']) || 0; }, d = function (i, p) { return Math.abs(l[i].betrag - w(p)); };
-      if (!w(1) || !w(2)) return; // Betrag fehlt im Check: kein Vergleich möglich
-      l[d(0, 2) + d(1, 1) < d(0, 1) + d(1, 2) ? 0 : 1].person = 2;
+      var l = liste.filter(function (z) { return z.art === a; });
+      var werte = function (p) { return [['Art', 'Netto'], ['bArt', 'bBetrag']].filter(function (f) { return s['ek' + p + f[0]] === a; }).map(function (f) { return Number(s['ek' + p + f[1]]) || 0; }); };
+      var w1 = werte(1), w2 = werte(2);
+      if (!l.length) return;
+      if (!w2.length) { if (s.ek2Art !== 'ohne' || s.ek1Art === 'ohne') l.forEach(function (z) { z.person = 0; }); return; } // nur bei Person 1 oder bei niemandem eingetragen: Bei Person 2 kann sie im Check fehlen → fragen (26.12.2026); nur Person 2 ausdrücklich ohne Einkommen: Person 1
+      if (!w1.length) { l.forEach(function (z) { z.person = s.ek1Art === 'ohne' ? 2 : 0; }); return; } // nur bei Person 2: ebenso fragen; Person 1 ausdrücklich ohne Einkommen: Person 2
+      var offen = w1.concat(w2).some(function (x) { return !(x > 0); });
+      l.forEach(function (z) {
+        var nah = function (w) { return Math.min.apply(null, w.map(function (x) { return Math.abs(z.betrag - x) / x; })); };
+        var d1 = offen ? 1 : nah(w1), d2 = offen ? 1 : nah(w2), klar = function (d, e) { return d <= 0.1 && e > 0.03 && e >= 3 * d; };
+        z.person = z.v.hinweise.indexOf('sonder') >= 0 ? 0 : klar(d1, d2) ? 1 : klar(d2, d1) ? 2 : 0;
+      });
     });
   }
+  // Beim Paar noch keine Person gewählt: Zeile gesperrt, bis die Person wählt
+  function personFehlt(z, s) { return Number(s.adults) === 2 && EINKOMMEN.indexOf(z.art) >= 0 && z.person === 0; }
   function bisherWert(z, s) {
+    if (personFehlt(z, s)) return '';
     var a = z.art, p = Number(s.adults) === 2 && z.person === 2 ? 2 : 1, v = '';
     if (EINKOMMEN.indexOf(a) >= 0) { if (s['ek' + p + 'Art'] === a) v = s['ek' + p + 'Netto']; else if (s['ek' + p + 'bArt'] === a) v = s['ek' + p + 'bBetrag']; }
     else if (a === 'unterhaltKind') v = s.unterhalt; else if (a === 'waisen') v = s.waisen; else if (a === 'uz') v = s.uzBetrag;
@@ -790,7 +807,7 @@ var Kontoauszug = (function () {
     var li = el('li', 'ka-zeile' + (z.art === 'unklar' ? ' ka-unklar' : '')); li.setAttribute('data-ka', String(z.id)); li.setAttribute('data-art', z.art);
     var kopfz = el('div', 'ka-kopf');
     var cb = el('input'); cb.type = 'checkbox'; cb.id = 'kaAn' + z.id; cb.checked = z.an; cb.setAttribute('data-ka-an', String(z.id));
-    var fest = z.art === 'strom', gesperrt = z.art === 'unklar' || fest;
+    var fest = z.art === 'strom', gesperrt = z.art === 'unklar' || fest || personFehlt(z, s);
     cb.disabled = gesperrt; if (gesperrt) cb.checked = z.an = false;
     var cl = el('label', 'check ka-an'); cl.setAttribute('for', cb.id); cl.appendChild(cb); cl.appendChild(el('span', '', ui('an')));
     var name = el('strong', 'ka-name', artName(z.art) + (z.art !== 'unklar' ? ': ' + euro(Number(z.betrag) || 0) : ''));
@@ -816,13 +833,15 @@ var Kontoauszug = (function () {
       if (Number(s.adults) === 2 && EINKOMMEN.indexOf(z.art) >= 0) {
         var fp = el('div', 'field'), lp = el('label', '', ui('person')); lp.setAttribute('for', 'kaPers' + z.id); fp.appendChild(lp);
         var ps = el('select'); ps.id = 'kaPers' + z.id; ps.setAttribute('data-ka-person', String(z.id));
+        if (z.person === 0) { var o0 = el('option', '', '–'); o0.value = '0'; o0.selected = true; ps.appendChild(o0); }
         [1, 2].forEach(function (p) { var o = el('option', '', ui('p' + p)); o.value = String(p); if (p === z.person) o.selected = true; ps.appendChild(o); });
-        ps.addEventListener('change', function () { z.person = Number(ps.value) === 2 ? 2 : 1; render(false); });
+        ps.addEventListener('change', function () { z.person = Number(ps.value); render(false); var n = document.getElementById('kaPers' + z.id); if (n) n.focus(); });
         fp.appendChild(ps); felder.appendChild(fp);
       }
     }
     li.appendChild(felder);
     var hw = hinweisText(z), bis = bisherWert(z, s);
+    if (personFehlt(z, s)) hw.unshift(ui('personFrage'));
     if (bis) hw.push(ui('bisher', { v: bis }));
     if (hw.length) { var ul = el('ul', 'small ka-hinweise'); hw.forEach(function (x) { ul.appendChild(el('li', '', x)); }); li.appendChild(ul); }
     cb.addEventListener('change', function () { z.an = cb.checked; });
@@ -851,7 +870,7 @@ var Kontoauszug = (function () {
   function uebernehmen() {
     if (!ergebnis || !ctx) return;
     if (fremd()) { zuruecksetzen(); return; } // anderer Vorgang geöffnet: nichts übernehmen
-    var gew = ergebnis.filter(function (z) { return z.an && z.art !== 'unklar' && z.art !== 'strom'; }).map(function (z) { return { art: z.art, betrag: z.betrag, person: z.person }; });
+    var gew = ergebnis.filter(function (z) { return z.an && !personFehlt(z, ctx.state()) && z.art !== 'unklar' && z.art !== 'strom'; }).map(function (z) { return { art: z.art, betrag: z.betrag, person: z.person }; });
     if (!gew.length) { setMeldung(ui('keinHaken')); return; }
     var r = aenderungen(gew, ctx.state());
     if (r.anzahl) ctx.uebernehmen(r.setze, r.bezug);

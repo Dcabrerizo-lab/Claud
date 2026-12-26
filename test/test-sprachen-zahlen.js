@@ -16,14 +16,15 @@ const lies = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
 // (Entwürfe in docs/entwuerfe/sprachen/senioren-wartet/). Pflege (src/lang/pflege) seit 02.12.2026 auch in so/ps vollständig (Entscheidung David).
 // sen-fragen (Zusatzfragen und Heim-Texte, nur SoLo Pflege & Rente): Die Variante bietet Somali und Paschtu seit 05.12.2026 nicht an
 // (scripts/build.js VARIANTEN.pflege.sprachenAus), deshalb gibt es dort keine so/ps-Dateien.
-const FALLBACK_DE = { senioren: ['so', 'ps'], 'sen-fragen': ['so', 'ps'] };
+const { NUR_DEUTSCH } = require('../scripts/build.js'); // Statistik der Beratungsstelle: nur Deutsch (Entscheidung David 25.12.2026)
+const FALLBACK_DE = { statistik: ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps', 'so'], senioren: ['so', 'ps'], 'sen-fragen': ['so', 'ps'] };
 let fehler = 0, geprueft = 0;
 const fail = (t) => { fehler++; console.log('FAIL ' + t); };
 
 // ordner = '' für die Hauptdateien, sonst Name des Unterordners; Ausnahmen im Unterordner als „ordner/schlüssel“
 const pruefe = (ordner, de, lang, L) => {
   for (const k of Object.keys(de)) {
-    if (typeof de[k] !== 'string') continue;
+    if (typeof de[k] !== 'string' || NUR_DEUTSCH.includes(k)) continue;
     const name = (ordner ? ordner + '/' : '') + k;
     if (ordner) {
       if (typeof L[k] !== 'string') { fail(`${lang} ${name}: fehlt in src/lang/${ordner}/${lang}.json`); continue; }

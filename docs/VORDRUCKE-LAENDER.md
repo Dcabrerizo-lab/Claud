@@ -1,23 +1,128 @@
 # Vordrucke Wohngeld, Wohnberechtigungsschein, Sozialhilfe und Rundfunkbeitrag je Land (Stand 25.12.2026)
 
-PDFs nie ins Repo. Vor dem Bau jeder Fassung die Datei neu laden und mit `tools/pdf-fingerabdruck.js` festhalten.
+PDFs nie ins Repo. Mitliefern neben der App: Abschnitt „Mitliefern“. Vor dem Bau jeder Fassung die Datei neu laden und mit `tools/pdf-fingerabdruck.js` festhalten.
+
+## Lückenliste Leistung × Land (Stand 25.12.2026, 23:30)
+**V** vorhanden: SoLo füllt den amtlichen Vordruck aus. **K** nur für genannte Kreise oder Städte, sonst Blatt. **S** die Person holt die Datei auf der Seite des Amts und wählt sie aus. **F** Vordruck gibt es, die Datei fehlt noch (bis dahin Blatt). **B** Blatt zum Abschreiben, kein landesweiter Vordruck gefunden.
+
+| Land | Wohngeld (Miete) | Wohnberechtigungsschein | Schwerbehinderung | Elterngeld | Unterhaltsvorschuss | Bildung und Teilhabe | Sozialhilfe, Grundsicherung im Alter |
+|---|---|---|---|---|---|---|---|
+| BW | V | K (Anlage 4, Datei Karlsbad) | B | B (eigener Antrag ohne Felder) | K Göppingen, Esslingen | K Heilbronn | B |
+| BY | V | V | V | B (eigener Antrag ohne Felder) | K Rosenheim | B | K Straubing-Bogen |
+| BE | V | V | V | V | B | B | F |
+| BB | V | V | V | V | B | B | B |
+| HB | V (bundesweites Muster) | F (403) | F (403) | V | F | F (403) | F (403) |
+| HH | S | B | F | V | B | B | B |
+| HE | V (bundesweites Muster, Datei Kreis Groß-Gerau) | B | V | V | B | B | B |
+| MV | V | B | B | V | B | B | B |
+| NI | V | B | V | V | V („möglich“) | B | K Region Hannover |
+| NW | S | F | F | V | B | F Recklinghausen | B |
+| RP | V | K Herrstein-Rhaunen | B | V | B | B | B |
+| SL | V | B | F | V | B | B | B |
+| SN | V (bundesweites Muster, Datei Dresden) | B | B | V | B | B | B |
+| ST | V | B | F | V | F Jerichower Land | B | B |
+| SH | B | B | F | V | B | B | B |
+| TH | V | B | B | V | B | B | B |
+
+Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (12 Formulare) **V**, Kindergeld **V**, Kinderzuschlag **V**, BAföG **V**. Ohne Vordruck: Arbeitslosengeld und Rundfunkbeitrag (nur online, SoLo gibt Blatt oder Brief), Pflegegrad (Brief), Asylbewerberleistungen (Blatt). Lastenzuschuss: eigener Zweig.
+Elterngeld „V“: bundeseinheitlicher Antrag April 2025, Datei des Landkreises Zwickau; dass jedes dieser Länder ihn annimmt, ist nicht je Land belegt.
+
+- **Schleswig-Holstein, Wohngeld:** Das Bundesportal nennt für SH nur das „Formular Ihrer zuständigen Behörde“, keinen Landesvordruck (https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99107023037001/herausgeber/SH-279169726/region/010000000000, gelesen 25.12.2026). schleswig-holstein.de war hier nicht erreichbar → Blatt und zuständige Stelle.
+- **Bayern, Wohngeld:** Es gilt der eigene Vordruck mit 8 Seiten, Stand Januar 2023. Das Ministerium verlinkt am 25.12.2026 genau diese Datei (https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php). Die Bekanntmachung vom 17.02.2022 (BayMBl. Nr. 166) macht die Vordrucke auf der Seite des Ministeriums verbindlich; Behörden dürfen Name und Wappen einfügen, inhaltlich nichts ändern, andere Vordrucke nur mit Zulassung im Einzelfall. Sie gilt bis 28.02.2027: danach prüfen (https://www.gesetze-bayern.de/Content/Document/BayVV_2330_B_12834/true). Eine Fassung 2024 mit 11 Seiten fand sich bei keiner amtlichen Stelle in Bayern; 11 Seiten hat das Bundesmuster. Neu seit Februar 2024 ist nur der Online-Antrag.
+
+## Mitliefern (Auftrag David 25.12.2026, Schalter Standard AUS)
+Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liegen neben der App und werden erst beim Ausfüllen geladen. **Nicht veröffentlichen, bis der Anwalt zustimmt.** Aus = Weg wie bisher.
+
+| Schritt | Befehl |
+|---|---|
+| 1. Holen und prüfen (Ordner außerhalb des Projekts) | `node tools/vordrucke-mitliefern.js --nach <Ordner>` |
+| 2. Größe ansehen | `node tools/vordrucke-mitliefern.js --zahlen <Ordner>` |
+| 3. Bauen | `VORDRUCKE_MITLIEFERN=daneben VORDRUCKE_ORDNER=<Ordner> npm run build:pwa` (oder `UMFANG=start node scripts/build.js`) |
+| Nur ein Bundesland | zusätzlich `VORDRUCKE_LAND=BY` |
+| In die Einzeldatei | `VORDRUCKE_MITLIEFERN=innen` (sprengt die Grenze von 8 MB, siehe Zahlen) |
+
+- **Haltbarkeit:** Jede Datei gilt höchstens 60 Tage ab Abruf, bei bekanntem Enddatum nur bis dahin (Bayern Wohngeld 28.02.2027; `ENDE` in `tools/vordrucke-mitliefern.js`). Danach nimmt die App sie nicht mehr und zeigt „Formulare vom Amt holen“. Also mindestens alle 60 Tage neu holen und bauen.
+- **Meldet der Vordruck-Wächter eine Änderung: Datei sofort vom Server nehmen.** Dateiname steht in `liste.json` (gleiche Datei kann bei mehreren Ländern stehen). Aus `vordrucke/` löschen genügt: SoLo zeigt dann den Weg mit eigenem Herunterladen. Erst nach Prüfung neu holen, bauen und hochladen.
+- **Textstand:** Seit 26.12.2026 auch für Wohngeld Saarland und Bremen (WG-SL, WG-HB) und alle sieben Lastenzuschuss-Dateien (WGL-…), übernommen aus dem Lauf des Vordruck-Wächters vom selben Tag. Das Werkzeug meldet „kein Vergleichsstand“, falls später einer fehlt.
+- **Abrufdatum:** Beim Holen steht der Tag in `liste.json`. Örtliche Dateien (`--lager`) brauchen daneben `<Kennung>.pdf.abruf` mit dem Tag des Herunterladens (jjjj-mm-tt), sonst bleiben sie draußen. Geht die Uhr des Geräts mehr als einen Tag vor dem Abrufdatum, nimmt die App die Datei nicht.
+- Aufgenommen wird nur eine Datei, deren Felder SoLo kennt und deren Text dem gespeicherten Stand entspricht. Neue Fassung oder geänderter Text: bleibt draußen, bis der Vordruck-Wächter abgearbeitet ist. Sperren werden nicht umgangen.
+- Die App prüft jede Datei beim Laden (Prüfwert) und noch einmal am Fingerabdruck der Felder. Fehlt sie oder ist sie verändert: Seite „Formulare vom Amt holen“.
+- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, HE, SN, Elterngeld): Die App nennt vor dem Ausfüllen die Herkunft („Bundesweites Muster, Datei von …“, Karlsbad: „Datei der Gemeinde Karlsbad“) und „gilt möglicherweise nicht überall“.
+- Die Apps für Android und iPhone holen die Formulare weiter selbst beim Amt; der Schalter wirkt dort nicht. Ohne Internet: Beim ersten Mal muss die Datei von der Website geladen werden, der Service Worker speichert sie nicht.
+
+**Zahlen (26.12.2026, mit Lastenzuschuss):** 69 Einträge, 56 verschiedene Dateien.
+
+| Auswahl | Dateien | Größe | gepackt |
+|---|---|---|---|
+| alle Länder | 56 | 71,8 MB | 60,3 MB |
+| ein Land, kleinste (HH, NW, SH) | 21 | 14,2 MB | 10,7 MB |
+| Bayern | 27 | 16,5 MB | 12,7 MB |
+| ein Land, größte (Berlin) | 26 | 28,2 MB | 23,0 MB |
+
+Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 8 MB, heute schon 7,0 MB: Auch ein einzelnes Land passt nicht hinein.
+
+**Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de antwortete auf GitHub mal mit einer Sperre (403), mal mit der Datei (zuletzt 26.12.2026, 69 von 69 geholt). Fehlt sie beim Holen, gilt dort der Weg mit eigenem Herunterladen.
+
+**Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde)? Reicht die Angabe der Herkunft? **Rechtsgrundlage** für das Laden der mitgelieferten Formulare von GitHub Pages: Bereitstellung der gewünschten Funktion (Art. 6 Abs. 1 lit. b DSGVO, wie bei „Leere Formulare vom Amt“) oder berechtigtes Interesse (lit. f, wie bei „Diese Website“)? Bundes- und Landesbehörden stehen in `liste.json`. Dateien von Gemeinden und Kreisen einzeln:
+
+| Datei von | Vordruck | SoLo bietet sie an in |
+|---|---|---|
+| Landkreis Zwickau | Elterngeld, bundeseinheitlich (EG-BUND) | allen Ländern außer BY und BW |
+| Stadt Dresden | Wohngeld Mietzuschuss und Lastenzuschuss, bundesweites Muster (WG-SN, WGL-SN) | Sachsen |
+| Kreis Groß-Gerau | Wohngeld Mietzuschuss, bundesweites Muster (WG-HE) | Hessen |
+| Gemeinde Karlsbad | Wohnberechtigungsschein, Anlage 4 zu § 15 LWoFG (WBS-BW) | Baden-Württemberg |
+| Verbandsgemeinde Herrstein-Rhaunen | Wohnberechtigungsschein (WBS-RP) | Landkreis Birkenfeld |
+| Landkreis Göppingen, Landkreis Esslingen, Stadt Rosenheim | Unterhaltsvorschuss (UVG) | nur dort |
+| Landkreis Heilbronn | Bildung und Teilhabe (BUT) | nur dort |
+| Region Hannover, Landkreis Straubing-Bogen | Sozialhilfe (SGB12-H, SGB12-SR) | nur dort |
+
+Dazu Bremen: Datei des Landes Baden-Württemberg (WG-HB, WGL-HB).
+
+**Entwurf für die Datenschutzerklärung (erst beim Einschalten; die öffentliche Erklärung ist unverändert):**
+1. In „Kurz gesagt“ **ergänzen**: „Nur wenn du es antippst, holt die App ein leeres Antragsformular von der Internetseite der Behörde oder, im Browser, von derselben Internetseite wie SoLo, ohne Angaben aus deinem Fall (siehe „Leere Formulare vom Amt“ und „Mitgelieferte leere Formulare“).“
+2. In „Antrag ausfüllen lassen“ den Satz „Die leeren Formulare holt die App … du kannst sie auch selbst laden und auswählen, im Browser geht nur das.“ **ersetzen** durch: „Die leeren Formulare holt die App von der Seite der Behörde, wenn du auf „Antrag erstellen“ tippst (siehe „Leere Formulare vom Amt“). Im Browser liegen die meisten leeren Formulare bei SoLo und werden beim Ausfüllen von derselben Internetseite wie SoLo geladen (siehe „Mitgelieferte leere Formulare“). Fehlt eines oder ist es zu alt, lädst du es selbst bei der Behörde und wählst es aus.“
+3. Nach „Leere Formulare vom Amt“ **neuer Absatz**: „Mitgelieferte leere Formulare (nur im Browser): Lässt du einen Antrag ausfüllen, lädt dein Browser die nötigen leeren Formulare von derselben Internetseite wie SoLo. GitHub Pages, wo diese Internetseite liegt, erfährt dabei deine IP-Adresse, den Zeitpunkt und welche Formular-Dateien geladen werden (siehe „Diese Website (GitHub Pages)“). Das kann zeigen, um welche Leistung und welches Bundesland oder welchen Kreis es geht. Angaben aus deinem Fall werden nicht gesendet; ausgefüllt wird auf deinem Gerät. Dein Browser kann die leeren Formulare zwischenspeichern; sie enthalten keine deiner Angaben. [Rechtsgrundlage: offen, klärt der Anwalt]“
+4. Alle Stellen auch in `docs/datenschutz-ios.html` (gleiche Sätze) ändern.
 
 ## Wohngeld, Mietzuschuss (Erstantrag)
 Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technisch in vier Fassungen. Dazu zwei eigene Vordrucke.
 
 | Fassung | Länder, Datei selbst geprüft | Vermutlich gleich, Datei hier nicht abrufbar | Felder |
 |---|---|---|---|
-| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL | HB, HH, NW | 434 |
+| A1 (Bundesmuster barrierefrei v2.3) | BW, BB, SL; dazu HB und HH: Datei geprüft (von David geschickt, 25.12.2026) | NW: vermutlich gleich (gleicher Dateiname wie BW), Datei nicht gesehen | 434 |
 | A2 (Bundesmuster, Namen `MZ1.3-…`) | BE, SN (Dresden) | | 434 |
 | B (Bundesmuster 01/2023, Feldnamen nur Zahlen) | HE, MV, RP (Datei bitgleich) | | 408 |
 | C (Formularservice) | NI, TH | | 404 |
 | BY (eigener Vordruck, 8 Seiten) | BY | | 385 |
 | ST (eigener Vordruck 251001, 9 Seiten) | ST | | 377 |
 
+- HB: bytegleich mit BW. Dass die Datei aus Bremen kommt, ist aus dem Dateinamen geschlossen („Antrag auf Mietzuschuss“ steht laut Suche auf bau.bremen.de; der Abruf dort wird mit 403 abgelehnt). SoLo holt deshalb das bundesweite Muster von der Adresse Baden-Württembergs und sagt das.
+- HH (GS-4090-1, 07.24): gleicher Prüfwert wie A1, alle 434 Felder an derselben Stelle. Abweichend nur der letzte Hinweis (Absätze zum Datenschutz, Link statt Text) und die Formularnummer. hamburg.de war hier nicht erreichbar → SoLo nennt nur die Seite des Amts, die Person lädt die Datei selbst herunter.
+- NW: aktuelle Datei nicht gesehen, mhkbd.nrw hier nicht erreichbar → nur die Seite des Amts, die Person wählt die Datei aus, der Prüfwert entscheidet.
+- Seiten laut Suche 25.12.2026:
+  - NW https://www.mhkbd.nrw/themenportal/wohngeld (Datei dort: mietzuschuss-nach-dem-wohngeldgesetz-bund-bf-v2.3.pdf)
+  - HB https://bau.bremen.de/bau/wohngeld-plus/antraege-anlagen-3573 (Datei: Antrag auf Mietzuschuss.pdf)
+  - HH https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982
+- Nicht aufgenommen: Vordruck NRW 2013 aus recht.nrw.de (13650-18884-mbl32-4anlage1.pdf): ohne Felder, mit Bankleitzahl, veraltet.
 - A1 und A2: 289 Felder auf den nummerierten Seiten, 288 davon an derselben Stelle.
 - Schleswig-Holstein: laut Übersicht kein Landesvordruck, Kommunen nutzen das Bundesmuster (Beispiel Kiel, Datei hier nicht abrufbar).
 - Viele Städte haben zusätzlich eigene Dateien; der Fingerabdruck entscheidet, unbekannte Datei → nichts eintragen.
-- Offen: Lastenzuschuss (Eigentum), Weiterleistungsantrag, neue Vordrucke zur Wohngeldreform 2027.
+- Offen: Weiterleistungsantrag, neue Vordrucke zur Wohngeldreform 2027.
+
+## Wohngeld, Lastenzuschuss (eigenes Haus, eigene Wohnung; Stand 25.12.2026)
+Fragen 1 bis 20 wie beim Mietzuschuss, 21 bis 33 zum Eigentum (`src/wohngeld-eigentum.js`, Texte `src/wohngeld-eigentum-fragen.js`). Weiche `a.wg.art`: mehr als zwei Wohnungen im eigenen Haus und Genossenschaft → Mietzuschuss (Hinweis im Vordruck selbst).
+
+| Fassung | Länder | Felder | Von Hand |
+|---|---|---|---|
+| LAST-1 (Bundesmuster barrierefrei) | BW, BB (geladen); HB, HH, NW (Dateien von David, gleicher Fingerabdruck): HB nutzt die Datei von BW, HH und NW verlinken die Seite des Amts | 477 | |
+| LAST-2 | BE, SN (Datei der Stadt Dresden → „möglich“) | 477 | Frage 27 „ja“, Frage 30 Garage aus Kredit „ja“, Familienstand Person 1 und 4 (Felder doppelt benannt) |
+| LAST-3 (01/2023, Feldnamen nur Zahlen) | RP, MV | 450 | |
+| Blatt zum Abschreiben | BY (Datei hat keine ausfüllbaren Felder), ST (404), SL (403), HE, NI, TH, SH (keine amtliche Adresse gefunden) | | alles |
+
+- Kredit nur für Instandhaltung oder Reparatur: laut Vordruck nicht berücksichtigungsfähig → nie eingetragen, Hinweis.
+- Nebenkosten zu Frage 28 darf man je Monat, Vierteljahr, Halbjahr oder Jahr nennen; SoLo rechnet auf den Monat um.
+- Fallen (nach Lage auf der Seite zugeordnet, nicht nach Feldnamen): Namen von „Verhältnis“ und „Erwerbsstatus“ vertauscht; „Erbbauberechtigter“ und „Landwirtschaft“ vertauscht; Geburtsdatum von Person 4 heißt „Geburtsname“; Garage und Stellplatz in LAST-2 vertauscht; Dresden druckt die Anschrift der Behörde vor.
+- Test am Original: `WG_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-lastenzuschuss.js` (L_BW, L_BB, L_HH, L_NW, L_BE, L_SN, L_RP, L_MV).
 
 ## Wohnberechtigungsschein (Stand 25.12.2026)
 Kein Bundesmuster. Landesvordruck → ausfüllen (`src/wbs-antrag.js`, Felder `src/wbs-felder.js`). Sonst `datenblatt()`: dieselben Angaben geordnet zum Abschreiben oder Beilegen.
@@ -55,12 +160,14 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 
 ## Technik (gebaut 25.12.2026: alle sechs Fassungen)
 - `src/wohngeld-antrag.js`: Fragen, `fehlende()`, `eintraege()`, `vonHand()`, `fuellen()` mit pdf.js (verschlüsselte, aber zum Ausfüllen freigegebene Dateien). `src/wohngeld-felder.js` erzeugt `tools/wohngeld-felder.js`.
+- Stand: `a.wg.stand` (`bestaetige()`) gilt nur im Kalendermonat; danach trägt SoLo nur ein, was in `FEST` steht, und die Stammdaten.
 - Test am Original: `WG_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-wohngeld-antrag.js`.
 - Fallen: A2 nennt den Familienstand von Person 1 und 4 gleich (bleibt leer). A1 nennt „männlich“ bei Person 2 `Auswahl1`. Fragen 18 und 19: Feldnamen passen nicht zur Beschriftung (nicht genutzt). Dresden druckt die Anschrift der Behörde vor.
 - Bayern und Sachsen-Anhalt: eigene Fragenlisten (`HAUS_BY`, `HAUS_ST`), weil manche Fragen etwas anderes meinen (Bayern 11, 14, 15, 17, 23, 29; Sachsen-Anhalt 18: 3 Jahre statt 12 Monate). Sachsen-Anhalt: In der Tabelle zu Frage 6 passen Feldname und Spalte nicht zusammen.
 - Noch nicht in der App: Oberfläche, Texte, Paket.
 
 ## Quellen (geladen 25.12.2026)
+- Lastenzuschuss: BW https://sbwmedia.landbw.de/documents/wm/wohngeld/Lastenzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf · BB https://mil.brandenburg.de/sixcms/media.php/9/Lastenzuschuss_nach_WoGG_BUND.pdf · BE https://www.berlin.de/sen/stadt/_assets/service/formular-center/bereich-wohnen/bauwohnwog1-2.pdf · SN https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Lastenzuschuss.pdf · RP https://mkbwk.rlp.de/fileadmin/07/Bilder/Themen/Bauen_und_Wohnen/Wohngeld/Antrag_auf_Lastenzuschuss.pdf · MV https://land-mv.de/sites/default/files/documents/Antrag%2520auf%2520Lastenzuschuss.pdf · BY https://www.bauministerium.bayern.de/assets/stmi/wohnen/wohngeld/35_lz_antrag.pdf (nicht ausfüllbar)
 - BW https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf
 - BB https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf
 - SL https://www.saarland.de/SharedDocs/Downloads/DE/mibs/tp_bauen_und_wohnen/wohngeld/Antrag_Mietzuschuss.pdf?__blob=publicationFile&v=9
@@ -98,16 +205,19 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 # Pflegegrad beantragen (Stand 25.12.2026)
 Kein Einheitsformular, ein formloser Antrag genügt. `src/pflegegrad-antrag.js`: Schreiben an die Pflegekasse (`brief()`), Datenblatt für das Formular, das die Kasse danach schickt (`datenblatt()`). Test `test/test-pflegegrad-antrag.js`.
 Quellen, gelesen am 25.12.2026: § 33 Abs. 1 SGB XI https://www.gesetze-im-internet.de/sgb_11/__33.html · § 18a Abs. 5 und 6 https://www.gesetze-im-internet.de/sgb_11/__18a.html · § 18c Abs. 2 https://www.gesetze-im-internet.de/sgb_11/__18c.html
+Wer für Kinder und Jugendliche den Antrag stellt (Abruf 23. und 24.12.2026): § 1688 Abs. 1 und 3 BGB https://www.gesetze-im-internet.de/bgb/__1688.html · § 36 SGB I https://www.gesetze-im-internet.de/sgb_1/__36.html. Für die Feststellung einer Behinderung ist die Übertragbarkeit nicht geklärt (Rechtsprüfung offen): dort „Jemand anderes“ ohne Eintrag.
 
 # Feststellung einer Behinderung, Schwerbehindertenausweis (Stand 25.12.2026)
-Kein Bundesmuster. `src/ausweis-antrag.js`, Test am Original: `SB_PDF=<Ordner mit by.pdf, be.pdf, bb.pdf, he.pdf, ni.pdf> node test/test-ausweis-antrag.js`.
+Kein Bundesmuster. `src/ausweis-antrag.js`, Test am Original: `SB_PDF=<Ordner mit by.pdf, by-bf.pdf, be.pdf, bb.pdf, he.pdf, he-alt.pdf, ni.pdf> node test/test-ausweis-antrag.js`.
 
 | Land | Vordruck | Felder | Stand in SoLo | Quelle, geladen 25.12.2026 |
 |---|---|---|---|---|
 | BY | ZBFS Nr. 1700, Juni 2026 | 187 | ausfüllbar | https://www.zbfs.bayern.de/imperia/md/content/stmas/zbfs_2022/fb_iii/schwbg-antrag_2026_barrierefrei.pdf |
+| BY | ZBFS Nr. 1700, Juni 2026, zweite Datei auf derselben Seite (`by-bf.pdf`): gleiche Fragen; Seite 5 wiederholt Name und Anschrift aus den Feldern von Seite 1 | 189 | ausfüllbar | https://www.zbfs.bayern.de/imperia/md/content/stmas/zbfs_2022/fb_iii/schwerbehinderten-antrag_barrierefrei.pdf |
 | BE | LAGeSo, Datei 20.02.2026 | 173 | ausfüllbar | https://www.berlin.de/lageso/_assets/behinderung/schwerbehinderung-versorgungsamt/publikationen/antrag-auf-feststellung-einer-behinderung.pdf |
 | BB | LASV 09/2024 | 174 | ausfüllbar | https://lasv.brandenburg.de/sixcms/media.php/9/11_09%20Antrag_SchwbR_barrierefrei.pdf |
-| HE | HAVS, April 2025 | 189 | ausfüllbar | https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2025-04/erst_aenderungsantrag_sgb_ix_002_april_2025_bf.pdf |
+| HE | HAVS, März 2026: gleiche Fragen, „Telefon“ hat jetzt ein eigenes Feld | 189 | ausfüllbar | https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2026-03/erst_neufeststellungsantrag-sgb-ix-und-anhang_2026_formular_bf.pdf |
+| HE | HAVS, April 2025 (`he-alt.pdf`), bleibt ausfüllbar | 189 | ausfüllbar, Straße und Telefon von Hand | https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2025-04/erst_aenderungsantrag_sgb_ix_002_april_2025_bf.pdf |
 | NI | SGB IX 10 LS, 01/26 | 84 + Auswahllisten | ausfüllbar | https://soziales.niedersachsen.de/download/227485 |
 | ST | 432001 | | Datei nachreichen (Verbindung abgebrochen) | https://landesverwaltungsamt.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/LVWA/LVwA/Dokumente/5_famgesjugvers/511_schwb/432001.pdf |
 | HH | Erstantrag | | Datei nachreichen (Verbindung abgebrochen) | https://www.hamburg.de/resource/blob/43364/3ef22c23eca266455113330c3c3217d0/erstantrag-nach-dem-schwerbehindertenrecht-data.pdf |
@@ -116,7 +226,7 @@ Kein Bundesmuster. `src/ausweis-antrag.js`, Test am Original: `SB_PDF=<Ordner mi
 | NW | Datei der Stadt Bielefeld nicht abrufbar | | Datei nachreichen | https://service.bielefeld.de/detail/-/vr-bis-detail/dokument/768278/download |
 | BW, MV, RP, SN, TH | keine amtliche Landesdatei gefunden | | Datenblatt | |
 
-Fallen: HE nennt Straße und Telefon gleich, BB beide Aktenzeichen (verschiedene Bedeutung), NI „beantragt am“ bei Unfall und Rente → von Hand. BB zeigt Antragsdatum, Pflegegrad und „ab“ (3.5) nur als leere Kästchen; das Feld „Rente ab“ heißt dort „Nein der Antrag wurde abgelehnt“. BE nennt „neu/verschlimmert“ auf der vierten Seite ja/nein. NI: Einverständnis zu weiteren Gesundheitsstörungen steht im Original schon auf „Ja“ → wird geleert; Geschlecht und Erwerbstätigkeit speichern den Wert nicht richtig → von Hand. Die Steuer-ID einzutragen heißt der Übermittlung an das Finanzamt zuzustimmen → nie ausfüllen.
+Fallen: HE nannte Straße und Telefon bis April 2025 gleich, BB beide Aktenzeichen (verschiedene Bedeutung), NI „beantragt am“ bei Unfall und Rente → von Hand. BB zeigt Antragsdatum, Pflegegrad und „ab“ (3.5) nur als leere Kästchen; das Feld „Rente ab“ heißt dort „Nein der Antrag wurde abgelehnt“. BE nennt „neu/verschlimmert“ auf der vierten Seite ja/nein. NI: Einverständnis zu weiteren Gesundheitsstörungen steht im Original schon auf „Ja“ → wird geleert; Geschlecht und Erwerbstätigkeit speichern den Wert nicht richtig → von Hand. Die Steuer-ID einzutragen heißt der Übermittlung an das Finanzamt zuzustimmen → nie ausfüllen.
 
 # Elterngeld (Stand 25.12.2026)
 Es gibt einen bundeseinheitlichen Antrag. `src/elterngeld-antrag.js`, Test am Original: `EG_PDF=<Ordner mit eg.pdf> node test/test-elterngeld-antrag.js`.
@@ -185,18 +295,18 @@ Zuständig: Jugendamt (Unterhaltsvorschussstelle). Kein amtlich vorgeschriebenes
 
 | Fassung | Datei selbst geprüft | Felder | Besonderheit |
 |---|---|---|---|
-| UVG-NI | Land Niedersachsen | 351 | ältere Texte: fragt nur nach Leistungen, die das Kind schon erhält |
-| UVG-BW-2026-01 | Göppingen; Esslingen gleich | 351 | Schrift der Textfelder fehlt in der Göppinger Datei → `AntragBogen.fuellen` ergänzt sie; Esslingen druckt die Stelle und ein Aktenzeichen vor → beides wird geleert und gemeldet |
+| UVG-NI | Land Niedersachsen bis 12/2026 (alte Adresse /download/153806/) | 351 | ältere Texte: fragt nur nach Leistungen, die das Kind schon erhält |
+| UVG-BW-2026-01 | Göppingen; Esslingen gleich; seit 12/2026 auch Land Niedersachsen (Felder und Text gleich) | 351 | Schrift der Textfelder fehlt in der Göppinger Datei → `AntragBogen.fuellen` ergänzt sie; Esslingen druckt die Stelle und ein Aktenzeichen vor → beides wird geleert und gemeldet |
 | UVG-BY-2026-01 | Rosenheim | 332 | kein Feld für Auslandsschuljahr von/bis und Nettolohn; ein Name für zwei Felder in 1.5 und bei der Lebensversicherung (bleibt frei); Geburtsdatum in 3.7 passt nicht in die Spalte |
 
 - Nur Datenblatt: Dresden (eigener Vordruck 51.506/1, 221 Felder, andere Fragen), Ludwigsburg und Paderborn (keine Formularfelder), Dortmund (XFA, Stand 2017, Ändern gesperrt) und alle Stellen mit eigenem Vordruck.
 - Datei nachreichen: Bremen (zwei Dateien, Abruf abgelehnt), Jerichower Land (Verbindung abgebrochen). Nicht mehr unter der gefundenen Adresse: Nordsachsen, Ahrweiler, Aurich, Tübingen. Nicht geprüft: BE, BB, HE, HH, MV, SL, SH, TH.
-- Technik: `src/uvg-antrag.js` (Fragen, `fehlende`, `eintraege`, `vonHand`, `datenblatt`), `src/uvg-felder.js` (Feldnummern), `src/antrag-bogen.js` (gemeinsamer Rechenteil). Test am Original: `UVG_PDF=<Ordner mit ni.pdf, bw.pdf, by.pdf> node test/test-uvg-antrag.js`.
+- Technik: `src/uvg-antrag.js` (Fragen, `fehlende`, `eintraege`, `vonHand`, `datenblatt`), `src/uvg-felder.js` (Feldnummern), `src/antrag-bogen.js` (gemeinsamer Rechenteil). Test am Original: `UVG_PDF=<Ordner mit ni.pdf (neu), ni-alt.pdf, bw.pdf, by.pdf, es.pdf> node test/test-uvg-antrag.js`.
 
 Quellen (geladen 25.12.2026):
-- NI https://www.ms.niedersachsen.de/download/153806/Antragsvordruck_Unterhaltsvorschuss.pdf
+- NI https://www.ms.niedersachsen.de/download/208763/Antragsvordruck_Unterhaltsvorschuss.pdf
 - BW https://www.landkreis-goeppingen.de/site/LRA-GP-Internet-2024/get/params_E-1363055254/22289546/Antrag_Unterhaltsvorschuss_UA_aktual_07-2026.pdf
-- BW https://www.landkreis-esslingen.de/site/LRA-ES-Internet-2019/get/params_E-1513760983/17137560/UVG%20Antrag%2032-101%2812.2025%29.pdf
+- BW https://www.landkreis-esslingen.de/site/LRA-ES-Internet-2019/get/params_E1505832370/17137560/UVG%20Antrag%20%2809.2026%29.pdf
 - BY https://www.rosenheim.de/fileadmin/Buergerservice/Kinder-und-Jugendliche/Unterhaltsvorschuss/UVG_Antrag_2026.pdf
 - SN (Dresden) https://www.dresden.de/media/pdf/jugend/UVG_Antrag.pdf
 
@@ -219,3 +329,29 @@ Quellen (geladen 25.12.2026):
 - Heilbronn https://www.landkreis-heilbronn.de/antrag-auf-leistungen-fuer-bildung-und-teilhabe-barrierefrei-pdf.128481.htm
 - Bielefeld https://www.bielefeld.de/sites/default/files/datei/2021/0A-Antrag-BuT-02-2021.pdf
 - Freising https://rs-fs.kreis-freising.de/images/static/Antrag_teilhabe.pdf
+
+## Arbeitslosengeld (SGB III, bundesweit, Suche 25.12.2026)
+
+Kein öffentlicher Vordruck gefunden. Der Antrag läuft online; SoLo liefert ein Blatt mit den Antworten und den Fristen (`src/alg-antrag.js`).
+
+| Quelle | Stand | Was daraus belegt ist |
+|---|---|---|
+| Agentur für Arbeit Iserlohn, Arbeitshilfe Antrag auf Arbeitslosengeld (ba262186, arbeitsagentur.de/vor-ort/datei) | August 2026 | Online-Konto; Schritt 4 „Werdegang“ mit Anforderung der Arbeitsbescheinigung beim Arbeitgeber und dessen Adresse; Punkt 11 speichern oder absenden |
+| Agentur für Arbeit Aschaffenburg, Arbeitslosengeld beantragen (ba229852) | Oktober 2024 | Punkt 4 „Werdegang“: Beschäftigungen und weitere Zeiten; Telefon 0800 4 5555 00 |
+| alg_online_anleitung_ba217874.pdf | Datei Juli 2025 | wie oben |
+| arbeitsagentur.de, „Wie Sie sich arbeitslos melden“ | Abruf 24.12.2026 | Online-Meldung nur mit Ausweis mit Online-Funktion und PIN; sonst persönlich, auch ohne Termin; frühestens 3 Monate vorher, spätestens am ersten Tag |
+| SGB III §§ 38, 136, 138, 141, 147, 149, 153, 155, 156, 159 (`docs/gesetze-stand.json`) | Abruf 03.12.2026 | Fristen und alle übrigen Fragen |
+
+Offen: Reihenfolge der übrigen Punkte des Online-Antrags (nicht öffentlich beschrieben). Das Blatt sagt das dazu.
+
+## Asylbewerberleistungen (AsylbLG, Suche 25.12.2026)
+
+Kein Landesvordruck gefunden; Städte und Landkreise haben eigene. SoLo liefert ein Blatt (`src/asylblg-antrag.js`) in der Reihenfolge des Dresdner Antrags.
+
+| Quelle | Stand | Ergebnis |
+|---|---|---|
+| Landeshauptstadt Dresden, Vdr. 50.539/1 | 10/2021 | gelesen, Grundlage des Blatts |
+| Main-Kinzig-Kreis, Druck-Nr. 400 | 01.01.2015 | gelesen, veraltet (nennt Arbeitslosengeld II), nicht verwendet |
+| Bremen, AntragAsylbLG.pdf | unbekannt | Server lehnt ab (403): Datei nachreichen, prüfen, ob sie landesweit gilt |
+| Potsdam 2024 | unbekannt | Verbindung abgebrochen: Datei nachreichen |
+| Berlin (service.berlin.de/dienstleistung/324475) | – | nicht geöffnet, offen |

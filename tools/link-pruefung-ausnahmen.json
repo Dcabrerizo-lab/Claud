@@ -4,7 +4,9 @@
   { "muster": "^https?://www\\.w3\\.org/", "grund": "XML-Namensraum (kein Link für Nutzer)" },
   { "muster": "^https://duckduckgo\\.com/\\?q=", "grund": "Suchvorlage, Suchbegriff wird in der App angehängt" },
   { "muster": "^https://www\\.teilhabeberatung\\.de/beratung/$", "grund": "Präfix in src/beratung.js (EUTB_WEB), die App hängt den Namen der Stelle an (zusammengesetzte Seiten geprüft 03.12.2026: HTTP 200)" },
-  { "muster": "^https://(irgendein-name|sozialleistungslotse)\\.netlify\\.app", "grund": "Platzhalter bzw. Beispielname in docs/PLAY-TEST.md (alte Anleitung für Netlify; die Datenschutzseiten liegen heute auf GitHub Pages), geprüft 10.12.2026" }
+  { "muster": "^https://(irgendein-name|sozialleistungslotse)\\.netlify\\.app", "grund": "Platzhalter bzw. Beispielname in docs/PLAY-TEST.md (alte Anleitung für Netlify; die Datenschutzseiten liegen heute auf GitHub Pages), geprüft 10.12.2026" },
+  { "muster": "^https://fimportal\\.de/api/v0/xzufi-services/(L100008/7292076/de/pdf|S100003/)$", "grund": "Quellenangabe (Blindengeld ST, Landespflegegeld HB) nicht mehr abrufbar (HTTP 404), im Code als „seitdem nicht mehr abrufbar“ gekennzeichnet; keine gleichwertige amtliche Seite gefunden, geprüft 25.12.2026 (Issue #368)" },
+  { "muster": "^https://ifbhh\\.de/api/services/document/754$", "grund": "Quellenangabe (Einkommensgrenzen WBS Hamburg, Stand 01.07.2022) nicht mehr abrufbar (HTTP 404), im Code als „seitdem nicht mehr abrufbar“ gekennzeichnet; keine gleichwertige amtliche Seite gefunden, geprüft 25.12.2026 (Issue #368)" }
  ],
  "nicht_pruefbar": [
   { "domain": "gesetze-im-internet.de", "nur_netzfehler": true, "grund": "von GitHub nicht prüfbar: gesetze-im-internet.de antwortet Servern von GitHub oft nicht (Zeitüberschreitung in den ersten Läufen am 03.12.2026, im Probelauf 4 erreichbar), nicht tot. Antwortet die Seite, zählen 404 usw. normal. Lokal prüfen: node tools/link-pruefung.js --nur-gii" },
