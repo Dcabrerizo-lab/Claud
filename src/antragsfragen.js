@@ -212,16 +212,20 @@ var Antragsfragen = (function () {
       liesFehlende(T, JSON.parse(text)).forEach(function (x) { vorher[kennung(x)] = true; });
       var proben = gemerkt(T), pers = [null].concat((a0.personen || []).map(function (p, i) { return i; }));
       Object.keys(G().fragen).concat(Object.keys(T.fragen || {})).filter(function (id, i, l) { return l.indexOf(id) === i; }).forEach(function (id) { pers.forEach(function (i) { proben.push(i == null ? { id: id } : { id: id, person: i }); }); });
+      // Frage gilt für den ganzen Haushalt: einmal zeigen, nicht noch einmal je Person. Dasselbe Kürzel kann aber auch je Person etwas anderes meinen (Mehrbedarf des Kindes, Geburtstage der Kinder beim Elterngeld).
+      // Deshalb zählt nur, ob das Leeren mit und ohne Person genau dieselbe Stelle der Akte ändert
+      var ganz = {}, geleert = function (q, x) { try { var a = JSON.parse(text), k = kontext(a, x); q.setz(k, Array.isArray(q.lies(k)) ? [] : ''); if (typeof q.keine === 'object' && keineVon(q)) keineVon(q).setz(k, false); return JSON.stringify(a); } catch (_) { return ''; } }, vorherText = JSON.stringify(JSON.parse(text));
+      var schonGanz = function (x, q) { var g = ganz[x.id]; if (!g || x.person == null) return false; var ohne = geleert(q, g), mit = geleert(q, x); return !!ohne && ohne === mit && ohne !== vorherText; };
       var lese = JSON.parse(text); // Kopie nur zum Nachsehen; geändert wird je Probe eine eigene
       proben.forEach(function (x0) {
         try {
           if (x0.frei) { var fq = freieFrage(T, x0.frei, x0.id), fe = fq && eintrag(T, Object.assign({}, x0), fq); if (fe && !da[fe.key] && !leer(fq.lies(kontext(c.akte, fe.x)))) { fe.frei = x0.frei; da[fe.key] = true; aus.push(fe); } return; }
-          var a = lese, x = Object.assign({}, x0), q = (T.fragen || {})[x.id] || frage(T, x); if (!q || q.art === 'stand' || q.nurNeu || (x.id === 'kind' && q.art === 'liste') || !q.lies || !q.setz || (q.buendel === 'haushalt' && x.person != null)) return;
+          var a = lese, x = Object.assign({}, x0), q = (T.fragen || {})[x.id] || frage(T, x); if (!q || q.art === 'stand' || q.nurNeu || (x.id === 'kind' && q.art === 'liste') || !q.lies || !q.setz || (q.buendel === 'haushalt' && x.person != null) || schonGanz(x, q)) return;
           if (x.person == null && x.stamm == null && !x.wer && !x.bereich && G().fragen[x.id] === q && !HAUS.test(x.id)) return;
-          var k = kontext(a, x), ke = keineVon(q); if (q.wenn && !q.wenn(k)) return; if (!beantwortet({ q: q }, k) || vorher[kennung(x)]) return; a = JSON.parse(text); k = kontext(a, x); var tief = !!q.buendel, ids = tief ? Object.keys(T.fragen).filter(function (id) { return T.fragen[id] === q; }) : [x.id === 'anschrift' ? 'str' : x.id], neu = null;
+          var k = kontext(a, x), ke = keineVon(q); if (q.wenn && !q.wenn(k)) return; if (!beantwortet({ q: q }, k)) return; if (vorher[kennung(x)]) { if (x.person == null) ganz[x.id] = Object.assign({}, x); return; } a = JSON.parse(text); k = kontext(a, x); var tief = !!q.buendel, ids = tief ? Object.keys(T.fragen).filter(function (id) { return T.fragen[id] === q; }) : [x.id === 'anschrift' ? 'str' : x.id], neu = null;
           var suche = function () { return liesFehlende(T, a).filter(function (y) { return !y.weiter && !vorher[kennung(y)] && (kennung(y) === kennung(x) || (tief && (ids.indexOf(y.id) >= 0 || !!T.buendeln) && (q.buendel === 'haushalt' || y.person === x.person)) || (T.buendeln && q.art === 'mehr' && y.person === x.person)); })[0]; };
           if (!tief) { q.setz(k, ke && ke !== q.keine ? [{}] : Array.isArray(q.lies(k)) ? [] : ''); if (ke && typeof q.keine === 'object') ke.setz(k, false); neu = suche(); } if (!neu) { a = JSON.parse(text); ids.forEach(function (id) { loesche(a, id.split(':').pop()); }); neu = suche(); } if (!neu && steht(x, q)) neu = Object.assign({ seite: seiteVon(T, x.id) }, x); if (!neu) return;
-          var sauber = Object.assign({}, neu, { id: neu.id === x.id || tief ? neu.id : x.id }); delete sauber.grund; var e = eintrag(T, sauber, q); if (da[e.key]) return; da[e.key] = true; e.fuer = [T]; aus.push(e);
+          var sauber = Object.assign({}, neu, { id: neu.id === x.id || tief ? neu.id : x.id }); delete sauber.grund; var e = eintrag(T, sauber, q); if (da[e.key]) return; da[e.key] = true; if (x.person == null) ganz[x.id] = Object.assign({}, x); e.fuer = [T]; aus.push(e);
         } catch (_) { /* Frage passt nicht zu dieser Person */ }
       });
       // Versichertennummer der Pflegekasse: beim Pflegegrad gefragt, steht aber auch im Ausweis-Antrag
@@ -456,15 +460,16 @@ var Antragsfragen = (function () {
     }); }); return g;
   }
   function themen(s) {
-    if (c.eingebettet) return; if (s.art !== 'fragen' && s.art !== 'stand') return; var l = offen().filter(function (e) { return hinweis(e) ? !gesehen[hinweisKey(e)] : !!e.q; }), rechts = el('div', 'aw-rechts'), links = el('nav', 'aw-themen'), wer = {}, da = {}; while (box.firstChild) rechts.appendChild(box.firstChild);
-    (s.liste || []).forEach(function (e) { if (!e.unter && !l.some(function (y) { return y.seite === e.seite; })) l.push(e); }); links.setAttribute('aria-label', 'Themen'); links.appendChild(el('p', 'aw-fett', 'Noch offen'));
+    if (c.eingebettet) return; var hh = haushaltOffen(), l = hh ? [] : offen().filter(function (e) { return hinweis(e) ? !gesehen[hinweisKey(e)] : !!e.q; }), rechts = el('div', 'aw-rechts'), links = el('nav', 'aw-themen'), wer = {}, da = {}; while (box.firstChild) rechts.appendChild(box.firstChild);
+    (s.liste || []).forEach(function (e) { if (!e.unter && !l.some(function (y) { return y.seite === e.seite; })) l.push(e); }); links.setAttribute('aria-label', 'Themen'); links.appendChild(el('p', 'aw-fett', antraege().length === 1 ? antraege()[0].name : 'Deine Anträge'));
+    if (s.art === 'haushalt') { var ha = el('ul'), hl = el('li'), hk = knopf('aw-thema', 'Wer bei dir lebt', function () {}); hk.setAttribute('aria-current', 'true'); hl.appendChild(hk); ha.appendChild(hl); links.appendChild(ha); } if (l.length) links.appendChild(el('p', 'aw-klein', 'Noch offen'));
     l.forEach(function (e) {
       if (da[e.seite] || kindFehlt(e)) return; da[e.seite] = true; var i = e.ziel == null ? 'alle' : String(e.ziel), g = wer[i]; if (!g) { g = wer[i] = el('div'); g.appendChild(el('p', 'aw-klein', e.ziel == null ? (antraege().length > 1 ? 'Allgemein' : e.T.name) : e.ziel < 0 ? 'Der andere Elternteil' : umschreibung(c.akte, e.ziel))); g.appendChild(el('ul')); links.appendChild(g); }
       var li = el('li'), b = knopf('aw-thema', titel(e, true), function () { if ((s.seiten || [s.schluessel]).indexOf(e.seite) >= 0) return; verlassen(s); var z = offen().filter(function (y) { return y.seite === e.seite; }); if (!z.length) { gehe(naechste()); return; } z.forEach(function (y) { delete weg[y.key]; }); gehe(fragenSeite(z)); });
       if ((s.seiten || [s.schluessel]).indexOf(e.seite) >= 0) b.setAttribute('aria-current', 'true'); li.appendChild(b); g.lastChild.appendChild(li);
     });
-    var fe = fertigeThemen(da), dz = el('details', 'aw-fertig'); dz.open = fertigAuf; dz.addEventListener('toggle', function () { fertigAuf = dz.open; }); dz.appendChild(el('summary', '', 'Fertig: ' + (fe.length + 1))); var fl = el('ul'); dz.appendChild(fl);
-    var eins = function (t, tun) { var li = el('li'); li.appendChild(knopf('aw-thema', t, function () { verlassen(s); tun(); })); fl.appendChild(li); }; eins('Wer bei dir lebt', function () { gehe({ art: 'haushalt' }); }); fe.forEach(function (x) { eins(titel(x[0]), function () { var z = fragenSeite(x); z.nochmal = true; gehe(z); }); }); links.appendChild(dz);
+    var fe = hh ? [] : fertigeThemen(da), dz = el('details', 'aw-fertig'); dz.open = fertigAuf; dz.addEventListener('toggle', function () { fertigAuf = dz.open; }); dz.hidden = s.art === 'haushalt' && !fe.length; dz.appendChild(el('summary', '', 'Fertig: ' + (fe.length + (s.art === 'haushalt' ? 0 : 1)))); var fl = el('ul'); dz.appendChild(fl);
+    var eins = function (t, tun) { var li = el('li'); li.appendChild(knopf('aw-thema', t, function () { verlassen(s); tun(); })); fl.appendChild(li); }; if (s.art !== 'haushalt') eins('Wer bei dir lebt', function () { gehe({ art: 'haushalt' }); }); fe.forEach(function (x) { eins(titel(x[0]), function () { var z = fragenSeite(x); z.nochmal = true; gehe(z); }); }); links.appendChild(dz); var pr = el('p', 'aw-pruefen' + (/^(schluss|blatt)$/.test(s.art) ? ' jetzt' : ''), 'Prüfen und fertig machen'); if (/^(schluss|blatt)$/.test(s.art)) pr.setAttribute('aria-current', 'step'); links.appendChild(pr);
     box.classList.add('aw-zwei-spalten'); box.appendChild(links); box.appendChild(rechts);
   }
 

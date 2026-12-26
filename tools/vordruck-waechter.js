@@ -36,7 +36,7 @@ function fassungen() {
 // Welche Fassungen passen zu einem Kürzel aus DATEIEN? (gleiche Regel wie kuerzel() in src/antragsweg-app.js)
 function passend(k, alle) {
   const g = gruppe(k), rest = k.replace(/^[^-]+-/, '');
-  return alle.filter((x) => !x.bogen && x.datei === RECHENTEIL[g] && (g === 'WG' ? x.f.laender.includes(rest) : g === 'WBS' || g === 'SGB12' ? x.f.art === rest : g === 'BUT' || g === 'UVG' ? true : x.f.art === k));
+  return alle.filter((x) => !x.bogen && x.datei === RECHENTEIL[g] && (g === 'WG' ? x.f.laender.includes(rest) && (x.f.art === 'LAST') === /^WGL-/.test(k) : g === 'WBS' || g === 'SGB12' ? x.f.art === rest : g === 'BUT' || g === 'UVG' ? true : x.f.art === k));
 }
 function liste() {
   const alle = fassungen(), Q = src('ausfuellhilfe-daten.js').QUELLEN, S = JSON.parse(fs.readFileSync(path.join(__dirname, 'vordruck-seiten.json'), 'utf8')), aus = [];

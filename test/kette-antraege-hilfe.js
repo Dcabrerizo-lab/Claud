@@ -29,16 +29,18 @@ async function vorbereiten(s) {
   }
 }
 const check = async (s, state) => { s.w.__solo.set(state); s.w.__solo.speichern(); await gespeichert(s); };
+// Antrag schließen; kommt danach die Seite „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js), dort „Jetzt nicht“
+const zu = (s) => { s.w.AntragswegApp.schliessen(); if (offen(s)) { const b = blatt(s).querySelector('.ac-spaeter'); if (b) klick(s, b); } };
 // Check → Ergebnis → Karte → Mappe → „Antrag ausfüllen lassen“
 async function ueberMappe(s, id) {
-  if (offen(s)) s.w.AntragswegApp.schliessen(); if (!s.$('mappe').hidden) klick(s, s.$('mappeClose'));
+  if (offen(s)) zu(s); if (!s.$('mappe').hidden) klick(s, s.$('mappeClose'));
   klick(s, s.d.querySelector('#appnav [data-ansicht="start"]')); klick(s, s.$('goLeistungen'));
   const k = s.d.querySelector('#cards [data-antrag="' + id + '"]'); if (!k) return 'keine Karte'; klick(s, k);
   const a = s.d.querySelector('#mappe [data-aw-start="' + id + '"]'); if (!a) return 'kein Knopf in der Mappe'; klick(s, a);
   return (await bis(() => offen(s) && titel(s), 5000)) ? '' : 'Blatt öffnet nicht';
 }
-const direkt = async (s, id) => { if (offen(s)) s.w.AntragswegApp.schliessen(); s.w.AntragswegApp.oeffnen(id); await bis(() => offen(s) && titel(s), 5000); };
-const FESTE = { str: 'Clarsbacher Straße', nr: '67', plz: '90419', ort: 'Nürnberg', staat: 'deutsch', geburtsort: 'Fürth', familienstand: 'ledig', zuMir: 'leiblich', beantragen: 'ja', status: 'beantragen', beiMir: 'ja', staendig: 'ja', eigen: 'ja', lebt: 'ja' };
+const direkt = async (s, id) => { if (offen(s)) zu(s); s.w.AntragswegApp.oeffnen(id); await bis(() => offen(s) && titel(s), 5000); };
+const FESTE = { str: 'Clarsbacher Straße', nr: '67', plz: '90419', ort: 'Nürnberg', staat: 'deutsch', geburtsort: 'Fürth', familienstand: 'ledig', zuMir: 'leiblich', beantragen: 'ja', status: 'beantragen', beiMir: 'ja', staendig: 'ja', eigen: 'ja', lebt: 'ja', wohnArt: 'miete' };
 const anschrift = (o) => Object.assign({ anschrift: [{ fest: 'ja', str: o.str, nr: o.nr, plz: o.plz, ort: o.ort }] }, o); // Anträge, die die Anschrift in einem Kürzel fragen
 // Fragen-Bildschirm bis zum Schluss (test/antraege-fahrer.js)
 const fragen = (s, personen, antworten, start) => s.w.eval('(' + fahre.toString() + ')(' + JSON.stringify({ start: start || 1, personen, antworten: anschrift(Object.assign({}, FESTE, antworten)) }) + ')');
@@ -67,4 +69,4 @@ async function fuellen(s, je) {
   const l = [...blatt(s).querySelectorAll('.aw-weiter')].pop(); if (!/ausfüllen und speichern|in einer Datei/.test(l.textContent)) return { knopf: l.textContent, dateien: [] };
   klick(s, l); soLassen(s); await bis(() => s.d.querySelector('#aw [data-af-teil="ergebnis"]'), 8000); await warte(20); return { knopf: l.textContent, dateien: s.dateien.slice(vor) };
 }
-module.exports = { klick, knopf, knoepfe, blatt, titel, offen, setzt, seite, gespeichert, daten, akte, vorbereiten, check, ueberMappe, direkt, fragen, jobcenter, fuellen, FESTE };
+module.exports = { zu, klick, knopf, knoepfe, blatt, titel, offen, setzt, seite, gespeichert, daten, akte, vorbereiten, check, ueberMappe, direkt, fragen, jobcenter, fuellen, FESTE };

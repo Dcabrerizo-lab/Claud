@@ -42,6 +42,12 @@ const kurz = (r) => r.eintraege.map((e) => [e.leistung, e.art, keys(e), zeit(e),
   ck('[aend-auszug] jede Angabe des Checks ist bekannt', !fremd.size, [...fremd]);
   ck('[aend-gleich] ohne Änderung meldet kein Fall etwas', !laut.length, laut);
   const rules = fs.readFileSync(path.join(__dirname, '..', 'src', 'rules.js'), 'utf8'), gelesen = new Set([...rules.matchAll(/\binp\.(\w+)/g)].map((m) => m[1]));
+  { // „Niemand in Ausbildung“ wird gemerkt; als Änderung nur genannt, wenn ein Kind ab 18 gezählt ist
+    const mit18 = Object.assign({}, B, { young: 1, ausbildung: '' }), ohne = Object.assign({}, B, { young: 0, ausbildung: '' }), nein = (x) => Object.assign({}, x, { ausbildungNein: true });
+    ck('[aend-auszug] „niemand in Ausbildung“ steht im Auszug', A.auszug(nein(mit18), 'kindergeld').ausbildungNein === true && A.auszug(nein(mit18), 'kiz').ausbildungNein === true);
+    const a = v(['kindergeld', 'kiz'], nein(mit18), { alt: mit18 }), b = v(['kindergeld', 'kiz'], nein(ohne), { alt: ohne });
+    ck('[aend-auszug] Kind ab 18, jetzt „niemand in Ausbildung“ → Änderung „Schule oder Ausbildung“', !!a.je.kindergeld && keys(a.je.kindergeld).includes('ausbildung'), kurz(a));
+    ck('[aend-auszug] Gegenprobe: ohne Kind ab 18 keine Änderung', b.nichts, kurz(b)); }
   ck('[aend-auszug] neue Angabe in src/rules.js fehlt in src/aenderung.js', ![...gelesen].some((k) => !['heute', 'bezug', 'ohneWege'].includes(k) && !A.ALLE.includes(k)), [...gelesen].filter((k) => !A.ALLE.includes(k)));
 }
 {

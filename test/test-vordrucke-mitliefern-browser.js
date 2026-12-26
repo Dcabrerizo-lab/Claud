@@ -13,7 +13,7 @@ const { chromium } = require('playwright'), B = require('../scripts/build.js'), 
 const LANDORT = { BW: ['70173', 'Stuttgart'], BB: ['14467', 'Potsdam'], HB: ['28195', 'Bremen'], SL: ['66111', 'Saarbrücken'], BE: ['10115', 'Berlin'], SN: ['01067', 'Dresden'], RP: ['55116', 'Mainz'], MV: ['19053', 'Schwerin'], HE: ['60311', 'Frankfurt'], NI: ['31134', 'Hildesheim'], TH: ['99084', 'Erfurt'], BY: ['80331', 'München'], ST: ['39104', 'Magdeburg'] };
 const ORT = { 'WBS-RP#1': ['55743', 'Idar-Oberstein'], 'UVG#1': LANDORT.NI, 'UVG#2': ['73033', 'Göppingen'], 'UVG#3': ['73728', 'Esslingen'], 'UVG#4': ['83022', 'Rosenheim'], 'BUT#1': ['74172', 'Neckarsulm'], 'SGB12-H#1': ['30159', 'Hannover'], 'SGB12-SR#1': ['94327', 'Bogen'], 'EG-BUND#2': LANDORT.SN };
 const ANTRAG = [[/^KG/, 'kindergeld'], [/^KIZ/, 'kiz'], [/^EG/, 'elterngeld'], [/^BAF/, 'bafoeg'], [/^WG/, 'wohngeld'], [/^WBS/, 'wbs'], [/^UVG/, 'uvg'], [/^BUT/, 'but'], [/^SGB12/, 'gsa'], [/^SB/, 'ausweis'], [/^JC-(HA|WEP|KI|KDU|EK|VM)$/, 'ggeld'], [/^(WBA|VM)#/, 'wba'], [/^(UH3|UH1|VE|HG|SV)#/, 'anlagen']];
-const ort = (id) => ORT[id] || LANDORT[(/^(?:WG|WBS|SB)-([A-Z]{2})/.exec(id) || [])[1]] || LANDORT.NI;
+const ort = (id) => ORT[id] || LANDORT[(/^(?:WGL?|WBS|SB)-([A-Z]{2})/.exec(id) || [])[1]] || LANDORT.NI;
 
 // Hauptantrag beim Jobcenter: Die Haushalte des Ausfüll-Nachweises enthalten absichtlich Widersprüche, bei denen die App (richtig) nichts ausfüllt. Hier ohne Widerspruch
 function jobcenter(v) {
@@ -96,6 +96,9 @@ function jobcenter(v) {
   if (!nur.length && (!teil || teil[1] === '1') || nur.includes('stoerung')) {
     const id = 'WG-BY#1'; H.wohnt(...ort(id)); const f = H.faelle('WG-BY')[0]; art = 'an';
     for (const s of ['weg', 'anders']) { stoerung = s; const p = await seite(); await bis(p, f, 'wohngeld'); const r = await fuellen(p, f, id); ck('Datei ' + (s === 'weg' ? 'fehlt' : 'verändert') + ': Formular selbst holen, nichts wird ausgefüllt', r.grund === 'holen' && zugriffe.length > 0, r); await p.context().close(); } stoerung = '';
+    // Herkunft vor dem Ausfüllen (Karlsbad) und abgelaufene Datei
+    { H.wohnt('70173', 'Stuttgart'); const p = await seite(); await bis(p, H.faelle('WBS-BW')[0], 'wbs'); ck('Herkunft steht vor dem Ausfüllen da', /Datei der Gemeinde Karlsbad, gilt möglicherweise nicht überall/.test(await p.textContent('#aw'))); await p.context().close(); H.wohnt(...ort(id)); }
+    { zugriffe.length = 0; const p = await seite(); await bis(p, f, 'wohngeld'); await p.clock.setFixedTime(new Date('2027-03-01T12:00:00')); const r = await fuellen(p, f, id); ck('Bayern nach dem 28.02.2027: Formular selbst holen, alte Datei wird nicht geladen', r.grund === 'holen' && !zugriffe.length, [r, zugriffe]); await p.context().close(); }
     // Schalter „innen“: eine einzelne Datei vom Rechner geöffnet (file:), nur Bayern
     { start = 'file://' + path.join(bau('innen', { art: 'innen', ordner: ORDNER, land: 'BY' }), 'index.html'); zugriffe.length = 0; const p = await seite(); await bis(p, f, 'wohngeld'); await vergleiche(f, id, await fuellen(p, f, id), 'Einzeldatei mit Vordrucken für Bayern'); ck('Einzeldatei: nichts vom Server', !zugriffe.length); await p.context().close(); start = ''; }
     // Kein Vordruck am Wohnort: Blatt zum Abschreiben, nie die Datei eines anderen Landes

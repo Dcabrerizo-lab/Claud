@@ -41,9 +41,12 @@ Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liege
 | Nur ein Bundesland | zusätzlich `VORDRUCKE_LAND=BY` |
 | In die Einzeldatei | `VORDRUCKE_MITLIEFERN=innen` (sprengt die Grenze von 8 MB, siehe Zahlen) |
 
-- Aufgenommen wird nur eine Datei, deren Felder und Text SoLo kennt. Neue Fassung oder geänderter Text: bleibt draußen, bis der Vordruck-Wächter abgearbeitet ist. Sperren werden nicht umgangen.
+- **Haltbarkeit:** Jede Datei gilt höchstens 60 Tage ab Abruf, bei bekanntem Enddatum nur bis dahin (Bayern Wohngeld 28.02.2027; `ENDE` in `tools/vordrucke-mitliefern.js`). Danach nimmt die App sie nicht mehr und zeigt „Formulare vom Amt holen“. Also mindestens alle 60 Tage neu holen und bauen.
+- **Meldet der Vordruck-Wächter eine Änderung: Datei sofort vom Server nehmen.** Dateiname steht in `liste.json` (gleiche Datei kann bei mehreren Ländern stehen). Aus `vordrucke/` löschen genügt: SoLo zeigt dann den Weg mit eigenem Herunterladen. Erst nach Prüfung neu holen, bauen und hochladen.
+- **Ohne Textstand:** Wohngeld Saarland und Bremen (WG-SL, WG-HB) und alle Lastenzuschuss-Dateien (WGL-…) haben noch keinen Vergleichsstand für den Text. Dort prüft das Werkzeug nur Felder und Fassung; einen geänderten Text bei gleichen Feldern merkt es nicht.
+- Aufgenommen wird nur eine Datei, deren Felder SoLo kennt und deren Text dem gespeicherten Stand entspricht (Ausnahme oben). Neue Fassung oder geänderter Text: bleibt draußen, bis der Vordruck-Wächter abgearbeitet ist. Sperren werden nicht umgangen.
 - Die App prüft jede Datei beim Laden (Prüfwert) und noch einmal am Fingerabdruck der Felder. Fehlt sie oder ist sie verändert: Seite „Formulare vom Amt holen“.
-- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, HE, SN, Elterngeld): Die App nennt die Herkunft „Bundesweites Muster, Datei von …“.
+- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, HE, SN, Elterngeld): Die App nennt vor dem Ausfüllen die Herkunft („Bundesweites Muster, Datei von …“, Karlsbad: „Datei der Gemeinde Karlsbad“) und „gilt möglicherweise nicht überall“.
 - Die Apps für Android und iPhone holen die Formulare weiter selbst beim Amt; der Schalter wirkt dort nicht. Ohne Internet: Beim ersten Mal muss die Datei von der Website geladen werden, der Service Worker speichert sie nicht.
 
 **Zahlen (25.12.2026):** 62 Einträge, 51 verschiedene Dateien.
@@ -59,8 +62,25 @@ Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 8 MB, 
 
 **Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de lehnt den Abruf auch auf GitHub ab (403); mit örtlicher Kopie geprüft, im Bau ohne sie gilt dort der Weg mit eigenem Herunterladen.
 
-**Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde; auch Dateien der Kreise)? Reicht die Angabe der Herkunft?
-**Text für die Datenschutzerklärung (erst beim Einschalten eintragen):** „Mitgelieferte leere Formulare (Web-Version): Die leeren Formulare der Behörden liegen auf derselben Internetseite wie SoLo. Lässt du einen Antrag ausfüllen, lädt dein Browser die nötigen Formulare von dort. Der Betreiber der Internetseite (GitHub Pages) sieht dabei die Internetadresse deines Geräts und welche Formular-Dateien geladen werden. Das kann zeigen, um welche Leistung und welches Bundesland es geht. Deine Angaben werden nicht gesendet; ausgefüllt wird auf deinem Gerät.“
+**Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde)? Reicht die Angabe der Herkunft? Bundes- und Landesbehörden stehen in `liste.json`. Dateien von Gemeinden und Kreisen einzeln:
+
+| Datei von | Vordruck | SoLo bietet sie an in |
+|---|---|---|
+| Landkreis Zwickau | Elterngeld, bundeseinheitlich (EG-BUND) | allen Ländern außer BY und BW |
+| Stadt Dresden | Wohngeld Mietzuschuss und Lastenzuschuss, bundesweites Muster (WG-SN, WGL-SN) | Sachsen |
+| Kreis Groß-Gerau | Wohngeld Mietzuschuss, bundesweites Muster (WG-HE) | Hessen |
+| Gemeinde Karlsbad | Wohnberechtigungsschein, Anlage 4 zu § 15 LWoFG (WBS-BW) | Baden-Württemberg |
+| Verbandsgemeinde Herrstein-Rhaunen | Wohnberechtigungsschein (WBS-RP) | Landkreis Birkenfeld |
+| Landkreis Göppingen, Landkreis Esslingen, Stadt Rosenheim | Unterhaltsvorschuss (UVG) | nur dort |
+| Landkreis Heilbronn | Bildung und Teilhabe (BUT) | nur dort |
+| Region Hannover, Landkreis Straubing-Bogen | Sozialhilfe (SGB12-H, SGB12-SR) | nur dort |
+
+Dazu Bremen: Datei des Landes Baden-Württemberg (WG-HB, WGL-HB).
+
+**Entwurf für die Datenschutzerklärung (erst beim Einschalten; die öffentliche Erklärung ist unverändert):**
+1. In „Antrag ausfüllen lassen“ den Satz „Die leeren Formulare holt die App … du kannst sie auch selbst laden und auswählen, im Browser geht nur das.“ **ersetzen** durch: „Die leeren Formulare holt die App von der Seite der Behörde, wenn du auf „Antrag erstellen“ tippst (siehe „Leere Formulare vom Amt“). Im Browser liegen die meisten leeren Formulare bei SoLo und werden beim Ausfüllen von derselben Internetseite wie SoLo geladen (siehe „Mitgelieferte leere Formulare“). Fehlt eines oder ist es zu alt, lädst du es selbst bei der Behörde und wählst es aus.“
+2. Nach „Leere Formulare vom Amt“ **neuer Absatz**: „Mitgelieferte leere Formulare (nur im Browser): Lässt du einen Antrag ausfüllen, lädt dein Browser die nötigen leeren Formulare von derselben Internetseite wie SoLo. Der Betreiber dieser Internetseite (GitHub Pages) erfährt dabei deine IP-Adresse, den Zeitpunkt und welche Formular-Dateien geladen werden. Das kann zeigen, um welche Leistung und welches Bundesland oder welchen Kreis es geht. Angaben aus deinem Fall werden nicht gesendet; ausgefüllt wird auf deinem Gerät. Dein Browser kann die leeren Formulare zwischenspeichern; sie enthalten keine deiner Angaben.“
+3. Beide Stellen auch in `docs/datenschutz-ios.html` (gleicher Satz) ändern.
 
 ## Wohngeld, Mietzuschuss (Erstantrag)
 Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technisch in vier Fassungen. Dazu zwei eigene Vordrucke.
@@ -85,7 +105,22 @@ Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technis
 - A1 und A2: 289 Felder auf den nummerierten Seiten, 288 davon an derselben Stelle.
 - Schleswig-Holstein: laut Übersicht kein Landesvordruck, Kommunen nutzen das Bundesmuster (Beispiel Kiel, Datei hier nicht abrufbar).
 - Viele Städte haben zusätzlich eigene Dateien; der Fingerabdruck entscheidet, unbekannte Datei → nichts eintragen.
-- Offen: Lastenzuschuss (Eigentum), Weiterleistungsantrag, neue Vordrucke zur Wohngeldreform 2027.
+- Offen: Weiterleistungsantrag, neue Vordrucke zur Wohngeldreform 2027.
+
+## Wohngeld, Lastenzuschuss (eigenes Haus, eigene Wohnung; Stand 25.12.2026)
+Fragen 1 bis 20 wie beim Mietzuschuss, 21 bis 33 zum Eigentum (`src/wohngeld-eigentum.js`, Texte `src/wohngeld-eigentum-fragen.js`). Weiche `a.wg.art`: mehr als zwei Wohnungen im eigenen Haus und Genossenschaft → Mietzuschuss (Hinweis im Vordruck selbst).
+
+| Fassung | Länder | Felder | Von Hand |
+|---|---|---|---|
+| LAST-1 (Bundesmuster barrierefrei) | BW, BB (geladen); HB, HH, NW (Dateien von David, gleicher Fingerabdruck): HB nutzt die Datei von BW, HH und NW verlinken die Seite des Amts | 477 | |
+| LAST-2 | BE, SN (Datei der Stadt Dresden → „möglich“) | 477 | Frage 27 „ja“, Frage 30 Garage aus Kredit „ja“, Familienstand Person 1 und 4 (Felder doppelt benannt) |
+| LAST-3 (01/2023, Feldnamen nur Zahlen) | RP, MV | 450 | |
+| Blatt zum Abschreiben | BY (Datei hat keine ausfüllbaren Felder), ST (404), SL (403), HE, NI, TH, SH (keine amtliche Adresse gefunden) | | alles |
+
+- Kredit nur für Instandhaltung oder Reparatur: laut Vordruck nicht berücksichtigungsfähig → nie eingetragen, Hinweis.
+- Nebenkosten zu Frage 28 darf man je Monat, Vierteljahr, Halbjahr oder Jahr nennen; SoLo rechnet auf den Monat um.
+- Fallen (nach Lage auf der Seite zugeordnet, nicht nach Feldnamen): Namen von „Verhältnis“ und „Erwerbsstatus“ vertauscht; „Erbbauberechtigter“ und „Landwirtschaft“ vertauscht; Geburtsdatum von Person 4 heißt „Geburtsname“; Garage und Stellplatz in LAST-2 vertauscht; Dresden druckt die Anschrift der Behörde vor.
+- Test am Original: `WG_PDF=<Ordner> PDFJS=<pdfjs-dist> node test/test-lastenzuschuss.js` (L_BW, L_BB, L_HH, L_NW, L_BE, L_SN, L_RP, L_MV).
 
 ## Wohnberechtigungsschein (Stand 25.12.2026)
 Kein Bundesmuster. Landesvordruck → ausfüllen (`src/wbs-antrag.js`, Felder `src/wbs-felder.js`). Sonst `datenblatt()`: dieselben Angaben geordnet zum Abschreiben oder Beilegen.
@@ -130,6 +165,7 @@ Quellen WBS (25.12.2026; BauWohn 502, WBS I und Stabau III a/b lagen schon vor, 
 - Noch nicht in der App: Oberfläche, Texte, Paket.
 
 ## Quellen (geladen 25.12.2026)
+- Lastenzuschuss: BW https://sbwmedia.landbw.de/documents/wm/wohngeld/Lastenzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf · BB https://mil.brandenburg.de/sixcms/media.php/9/Lastenzuschuss_nach_WoGG_BUND.pdf · BE https://www.berlin.de/sen/stadt/_assets/service/formular-center/bereich-wohnen/bauwohnwog1-2.pdf · SN https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Lastenzuschuss.pdf · RP https://mkbwk.rlp.de/fileadmin/07/Bilder/Themen/Bauen_und_Wohnen/Wohngeld/Antrag_auf_Lastenzuschuss.pdf · MV https://land-mv.de/sites/default/files/documents/Antrag%2520auf%2520Lastenzuschuss.pdf · BY https://www.bauministerium.bayern.de/assets/stmi/wohnen/wohngeld/35_lz_antrag.pdf (nicht ausfüllbar)
 - BW https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf
 - BB https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf
 - SL https://www.saarland.de/SharedDocs/Downloads/DE/mibs/tp_bauen_und_wohnen/wohngeld/Antrag_Mietzuschuss.pdf?__blob=publicationFile&v=9

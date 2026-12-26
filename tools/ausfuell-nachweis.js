@@ -86,6 +86,11 @@ function sinn(arten, quellen) {
   for (const q of quellen) { const da = Object.keys(SINN).filter((k) => SINN[k].test(q || '')); if (da.length) return da.some((k) => arten.includes(k)) ? 'ja' : 'nein'; }
   return 'unklar';
 }
+// Steht im leeren Original schon eine bestimmte Stelle (Anschrift, Telefon, Mail, Konto, Aktenzeichen)? Sie darf im ausgefüllten Antrag nur bleiben, wenn sie zum Wohnort gehört (Fund L3, 26.12.2026: Dresdner Behörde bei Leipzig)
+const STELLE = /(^|\D)\d{5} [A-ZÄÖÜ][a-zäöüß]|@\w|\bTel(efon|\.|:)|\bFax\b|\bIBAN\b|\bDE\d{2} ?\d{4}|Landeshauptstadt|Landkreis|Landratsamt|\w*(verwaltung|behörde|stelle|amt|magistrat|kasse)\b(?! auswählen)|\b(Stadt|Gemeinde|Markt|Kreis|Region|Bezirk) [A-ZÄÖÜ]|(^|[^\d.,])0[1-9]\d{1,4} ?[\/ -] ?\d{3,}|\bAz\b|Aktenzeichen/;
+// Druckvermerk des Vordrucks (Formularnummer der Vordruckstelle, z. B. Sachsen-Anhalt „vdr“): gehört zum Blatt, keine Behörde und kein Konto
+const DRUCKVERMERK = (x) => x.name === 'vdr' && /Vordruckstelle/.test(x.wert);
+const fremdeStelle = (x, liste) => x.art === 'T' && !DRUCKVERMERK(x) && x.vorher && x.wert === x.vorher && STELLE.test(x.wert) && !(liste && liste.dresden && /\bDresden\b/.test(x.wert));
 const UNTERSCHRIFT = /unterschrift|signatur|ort,? ?datum|datum,? ?ort/i;
 
 // ---------------------------------------------------------------- Ein ausgefülltes Blatt prüfen
@@ -94,7 +99,7 @@ const UNTERSCHRIFT = /unterschrift|signatur|ort,? ?datum|datum,? ?ort/i;
 const ANGESEHEN = { 'RP-2025-05': ['Name-2', 'Name-4', 'Name-6'] };
 function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
   const fehler = [], gefuellt = new Map(), weg = new Set([].concat(erg.zuLang || [], erg.ohneFeld || [])), kennung = (x) => x.name + (x.art === 'K' ? '=' + x.aus : ''), kuerzel = hand.map((h) => h[0]), melde = (t) => fehler.push(t);
-  const war = new Map(leer.felder.map((x) => [kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round), x.wert])), an = voll.felder.filter((x) => x.wert && x.wert !== war.get(kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round)));
+  const war = new Map(leer.felder.map((x) => [kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round), x.wert])); voll.felder.forEach((x) => { x.vorher = war.get(kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round)); }); const an = voll.felder.filter((x) => x.wert && x.wert !== war.get(kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round)));
   const wissen = bekannt(f), blattLeer = erg.blattLeer || erg.nameZuLang || erg.leer; let unklar = 0;
   for (const e of f.liste) {
     const k = f.schluessel(e), z = ziele(fa, e, art), raus = blattLeer || weg.has(k) || weg.has(e.feld) || [...weg].some((x) => /^zeile:/.test(x) && k.startsWith(x.slice(6)));
@@ -118,6 +123,7 @@ function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
     }
   }
   an.filter((x) => !gefuellt.has(x)).forEach((x) => melde('nicht geplant, aber eingetragen: „' + kurz(kennung(x)) + '“ = ' + kurz(x.wert, 40)));
+  voll.felder.filter((x) => fremdeStelle(x, f.liste)).forEach((x) => melde('vorgedruckte Behörde, Nummer oder Konto blieb stehen: „' + kurz(kennung(x)) + '“ = ' + kurz(x.wert, 80)));
   an.filter((x) => UNTERSCHRIFT.test(x.name + ' ' + x.tip + ' ' + (x.art === 'T' ? neben(leer, x) : ''))).forEach((x) => melde('Unterschrift oder ihr Datum ausgefüllt: „' + kurz(kennung(x)) + '“'));
   // Nicht eingetragen → der Mensch muss es erfahren
   if (blattLeer) { if (!hand.length) melde('Blatt leer, aber keine Liste „selbst eintragen“'); }
@@ -231,5 +237,5 @@ async function main(a) {
   const t = bericht(L, erg, new Date().toISOString().slice(0, 10).split('-').reverse().join('.')) + (bl.length ? blattBericht(bl) : ''), schlecht = erg.concat(bl).some((e) => e.fehler && e.fehler.length); if (wert('--bericht')) { fs.writeFileSync(wert('--bericht'), t); fs.writeFileSync(wert('--bericht') + '.status', schlecht ? 'befund' : 'ok'); } else if (nur.length !== 1) console.log('\n' + t);
   if (erg.filter((e) => e.nicht).length > erg.length / 2) { console.log('Mehr als die Hälfte war nicht prüfbar.'); return 1; } return schlecht ? 1 : 0;
 }
-module.exports = { umrisse, pruefeBlatt, koennen, einteilen, zuordnung, einer, vergleiche, standVon, bericht, zieleListe, GRUND, werkzeug, felder, woerter, neben, ziele, trifft, sinn, bekannt, pruefe, sichtbar, SINN, STAND, REGELN, kurz };
+module.exports = { umrisse, fremdeStelle, pruefeBlatt, koennen, einteilen, zuordnung, einer, vergleiche, standVon, bericht, zieleListe, GRUND, werkzeug, felder, woerter, neben, ziele, trifft, sinn, bekannt, pruefe, sichtbar, SINN, STAND, REGELN, kurz };
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e); process.exit(2); });

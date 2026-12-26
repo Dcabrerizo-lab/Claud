@@ -122,7 +122,7 @@ const Formulare = (function () {
       const by = !s.bundesland || s.bundesland === 'BY';
       const titel = eigen ? 'Antrag auf Wohngeld (Lastenzuschuss)' : 'Antrag auf Wohngeld (Mietzuschuss)';
       const wgHilfe = (eigen
-        ? ['Belastung für das Eigentum: Grundbuchauszug, Kauf- oder Übergabevertrag, Wohnflächenberechnung, Darlehensverträge und Bescheinigung der Bank über den Verwendungszweck, Grundsteuerbescheid, Nachweise über Hausnebenkosten; bei einer Eigentumswohnung die Hausgeldabrechnung oder den Wirtschaftsplan']
+        ? ['Belastung für das Eigentum: Grundbuchauszug, Kauf- oder Übergabevertrag, Wohnflächenberechnung, Darlehensverträge und Bescheinigung der Bank über den Kredit („Fremdmittelbescheinigung“, beim ersten Antrag), Grundsteuerbescheid, Nachweise über Hausnebenkosten; bei einer Eigentumswohnung die Hausgeldabrechnung oder den Wirtschaftsplan']
         : ['Mietvertrag und Mietbescheinigung bzw. Nachweis der Miete, Nebenkosten und Heizkosten'])
         .concat([by && a.indexOf('lohn') >= 0
           ? 'Einkommensnachweise aller Personen im Haushalt; bei Lohn entweder die Verdienstbescheinigung (Formular, füllt der Arbeitgeber aus) und die letzte Lohnabrechnung oder die Lohnabrechnungen der letzten 12 Monate; dazu Rentenbescheid, Bescheide über Arbeitslosengeld, Elterngeld usw.'

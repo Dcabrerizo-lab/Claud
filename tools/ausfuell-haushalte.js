@@ -70,6 +70,7 @@ function fall(k, g, art, start) {
   const { T, N } = weg(g), z = zufall(start * 7919 + ({ voll: 13, gross: 29 }[art] || 0)), a = A.kennungen(HAUSHALT[art]()), land = LAND[k] || LAND[g] || k.replace(/^[^-]+-/, '').slice(0, 2);
   const e = { a, privat: null, tag: TAG, land: LAND[k] || LAND[g] ? land : /^(WG|WBS|SB)$/.test(g) ? land : 'NI', form: g === 'SGB12' ? k.slice(6) : '' };
   if (g === 'EG' && art === 'einfach') a.personen[1].geb = '10.10.2026';
+  if (g === 'WG') { const last = /^WGL-/.test(k); a.wohnen = last ? 'eigentum' : 'miete'; a.wg = { art: a.wohnen }; } // Mietzuschuss oder Lastenzuschuss
   if (g === 'BAF') a.personen[art === 'einfach' ? 0 : 4].baf = { will: z() < 0.7 ? 'bafoeg' : z.aus(['bab', 'abg']) };
   const viele = z.aus([1, 0.8, 0.3]);
   if (g === 'KG' || g === 'KIZ' || g === 'UVG') a.personen.filter((p) => p.rolle === 'kind').forEach((p) => { if (z() < viele) p[g.toLowerCase()] = { status: 'beantragen' }; });

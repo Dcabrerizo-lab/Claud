@@ -4,6 +4,28 @@ Stand: 14.12.2026. Schlüssel, die neu dazugekommen oder geändert und noch von 
 Die Excel-Pakete für Ehrenamtliche (`node tools/sprachpakete.js`, Anleitung `docs/SPRACHPRUEFUNG.md`) enthalten sie automatisch.
 Nach der Prüfung die Zeilen hier streichen. Begriffe wurden gegen die bestehenden Übersetzungen der App abgeglichen (siehe je Abschnitt).
 
+**Nur auf Deutsch (Entscheidung David 25.12.2026):** die Statistik der Beratungsstelle (`st.*`, Knopf „Beratung abschließen“ `bw.kz.ende`, Kennzahl `bw.kpi.beratungen`,
+gesamtes `src/stat-beratung.js`). Nicht übersetzen, nichts zu prüfen. Liste: `NUR_DEUTSCH` in `scripts/build.js`; die Stellen tragen `lang="de" dir="ltr"`.
+
+## ZUERST PRÜFEN, schützt Menschen: Wohnort vor dem anderen Elternteil geheim (26.12.2026, alle 12 Sprachen)
+
+Wer vor dem anderen Elternteil geschützt werden muss, verlässt sich auf diese Sätze. Von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Bitte jeden Satz einzeln prüfen, in jeder Sprache, vor der ersten Nutzung. Die Übersetzungen stehen in `src/lang/antragsweg/<Sprache>.json` unter dem deutschen Satz.
+
+| Deutsch | Muss eindeutig sein |
+|---|---|
+| Muss euer Wohnort vor dem anderen Elternteil geheim bleiben? | Der andere Elternteil darf nicht erfahren, wo die Familie wohnt |
+| Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. | Vier Beispiele, jedes allein genügt; Mutter oder Vater |
+| Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber. | „Ja“ heißt wie der Knopf |
+| Deine Anschrift steht deshalb nicht in diesen Schreiben. / Deine Anschrift steht in allen Schreiben. | Verneinung und Gegenteil nicht verwechselbar |
+| Schreib sie nicht auf den Umschlag. | Verbot |
+| Am Absender kann er die Stadt erkennen. | Gemeint ist der Absender auf dem Brief des Amtes |
+| Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. | „darf nicht“, keine Bitte |
+| Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. | Verneinung |
+| Bewahre den Brief so auf, dass der andere Elternteil ihn nicht findet. | Verneinung |
+| Die Beratungsstelle hat eingetragen: Wohnort muss nicht geheim bleiben. | „muss nicht“ (ist nicht nötig), nicht „darf nicht“ |
+
+„Der andere Elternteil“ ist bewusst ohne Geschlecht übersetzt: ar الطرف الآخر من الوالدين, fa پدر یا مادر دیگر, ps بل والد یا والده. In älteren Texten des Antragswegs steht noch ar الوالد الآخر, fa والد دیگر, ps بل والد. Klingt das nach „Vater“?
+
 ## Design „Stil 4“, Startseite (Schlüssel `dw.*` in `src/lang/bausteine/<Sprache>.json`)
 
 Abgleich mit der App: „Check“ wie `rules.sum`, „Frist“ wie `fri.h`, „Bescheid prüfen“ wie `ant.bescheid`, „Antragsmappe“ wie `ordner.mappe`, „Ausfüllhilfe“ wie `afh.ui.h`, „Pflegegrad“ wie `pflege.n` (fa, fa-AF, ps, so: deutsches Fachwort wie in der App). Anrede: Du-Form der App bzw. neutral (Knöpfe als Befehl wie `akt.antrag`); Persisch, Dari, Paschtu höflich. Gruß „Hallo“ neutral übersetzt (ru „Здравствуйте“, pl „Dzień dobry“). Arabisch, Persisch, Dari, Paschtu: von rechts nach links.
@@ -32,13 +54,16 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 | `bw.gruss.abend` | Guten Abend | Good evening | Bonsoir | Dobry wieczór | Bună seara | Добрый вечер | Добрий вечір | İyi akşamlar | مساء الخير | عصر بخیر | شام بخیر | ماښام مو پخیر | Fiid wanaagsan |
 | `bw.kpi.faelle` | Fälle | Cases | Cas | Sprawy | Cazuri | Дела | Справи | Dosyalar | الحالات | پرونده‌ها | پرونده‌ها | دوسیې | Kiisas |
 | `bw.kpi.fristen` | Fristen in 7 Tagen | Deadlines in 7 days | Délais dans 7 jours | Terminy w ciągu 7 dni | Termene în 7 zile | Сроки в течение 7 дней | Строки протягом 7 днів | 7 gün içindeki süreler | المهل خلال 7 أيام | مهلت‌ها در ۷ روز | مهلت‌ها در ۷ روز | په ۷ ورځو کې مودې | Muddooyinka 7 maalmood gudahood |
-| `bw.kpi.beratungen` | Beratungen diesen Monat | Counselling sessions this month | Consultations ce mois-ci | Porady w tym miesiącu | Consilieri luna aceasta | Консультации в этом месяце | Консультації цього місяця | Bu ayki danışmanlıklar | الاستشارات هذا الشهر | مشاوره‌های این ماه | مشوره‌های این ماه | د دې میاشتې مشورې | La-talinta bishan |
 | `bw.m.check` | Check | Check | Vérification | Sprawdzenie | Verificare | Проверка | Перевірка | Kontrol | الفحص | بررسی | بررسی | کتنه | Hubin |
 | `bw.m.pflege` | Pflege | Care | Soins | Opieka | Îngrijire | Уход | Догляд | Bakım | الرعاية | مراقبت | مراقبت | پالنه | Daryeel |
 | `bw.m.bescheid` | Bescheid | Decision | Décision | Decyzja | Decizie | Решение | Рішення | Karar | القرار | تصمیم | تصمیم | پرېکړه | Go'aan |
 | `bw.nurFristen` | Nur Fälle mit offener Frist | Only cases with an open deadline | Uniquement les cas avec un délai en cours | Tylko sprawy z otwartym terminem | Doar cazurile cu termen deschis | Только дела с открытым сроком | Лише справи з відкритим строком | Yalnızca açık süresi olan dosyalar | الحالات ذات المهلة المفتوحة فقط | فقط پرونده‌های دارای مهلت باز | فقط پرونده‌های دارای مهلت باز | یوازې هغه دوسیې چې خلاصه موده لري | Kaliya kiisaska leh muddo furan |
 | `bw.alle` | Alle Fälle zeigen | Show all cases | Afficher tous les cas | Pokaż wszystkie sprawy | Afișați toate cazurile | Показать все дела | Показати всі справи | Tüm dosyaları göster | عرض كل الحالات | نمایش همهٔ پرونده‌ها | نمایش همهٔ پرونده‌ها | ټولې دوسیې وښایئ | Muuji dhammaan kiisaska |
 | `bw.leer2` | Legen Sie oben einen neuen Fall an oder übernehmen Sie Angaben, die Ratsuchende Ihnen geschickt haben. | Create a new case above or take over details a client sent you. | Créez un nouveau cas ci-dessus ou reprenez les données qu’une personne conseillée vous a envoyées. | Proszę utworzyć nową sprawę powyżej lub przejąć dane przesłane przez klienta. | Creați mai sus un caz nou sau preluați datele trimise de un client. | Создайте новое дело выше или примите данные, которые прислал клиент. | Створіть нову справу вище або прийміть дані, які надіслав клієнт. | Yukarıdan yeni bir dosya açın veya danışanların size gönderdiği bilgileri alın. | أنشئ حالة جديدة في الأعلى أو استلم البيانات التي أرسلها إليك طالبو المشورة. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | پورته نوې دوسیه جوړه کړئ یا هغه معلومات واخلئ چې مراجعه کوونکو تاسو ته لېږلي. | Kor ka samee kiis cusub ama qaado xogta ay kuu soo direen dadka la taliyay. |
+
+## Kleine Listen (25.12.2026)
+
+Fünf neue Texte in 12 Sprachen, von Claude übersetzt, noch von keinem Muttersprachler gelesen: `fri.ersetzt` (`src/lang/fristen/`), `t.kindergeld.jungOffen` und `t.kiz.jungOffen` (`src/lang/<Sprache>.json`), `kto.ui.mieteStrom` und `kto.ui.personFrage` (`src/lang/kontoauszug/`).
 
 ## Antragsweg, Farsi und Paschtu: unsichere Stellen (Vier-Augen-Prüfung der Risikosätze, 25.12.2026)
 
@@ -262,4 +287,31 @@ Rund 200 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine z
 | alle | Vielleicht musst du die Änderung melden | en: You may have to report the change; ps: ښايي بدلون باید خبر کړئ | Bleibt offen, ob gemeldet werden muss? |
 | ar, fa, ps | 480 € → 710 € (alt → neu) | 480 € ← 710 € | Liest man von rechts zuerst den alten, dann den neuen Betrag? |
 | ps, so | Das Geld kommt unter Vorbehalt | پیسې په شرط ورکول کېږي; Lacagta shardi ayaa lagu bixiyaa | Klar, dass ein Teil zurückgefordert werden kann? |
+| so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
+
+## „Was stimmt?“ und „Diese Angaben auch für den Check nutzen?“, alle 12 Sprachen (26.12.2026)
+
+Rund 210 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Dari aus dem Persischen abgeleitet. Zuerst prüfen:
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| alle | Check / Antrag | en: check / application; pl: sprawdzenie / wniosek; ps: چک / غوښتنلیک | Ist klar, dass „Check“ die Berechnung in der App ist und „Antrag“ das Formular für das Amt? |
+| fr | Check | test | In anderen Teilen steht „test (Check)“. Verständlich? |
+| alle | Betrag vor Abzügen / ausgezahlter Betrag | tr: kesintilerden önceki / ele geçen; ro: înainte de rețineri / încasată | Brutto und Netto klar getrennt? |
+| alle | nicht oder nur wenig arbeiten kann | en: cannot work, or can work only a little | Beide Fälle verständlich? |
+| tr, ar, fa, ps, so | Ausbildung im Betrieb | tr: işletmede meslek eğitimi; so: tababar shirkad ka socda | Klar, dass eine bezahlte Lehre gemeint ist? |
+| so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
+
+## Lastenzuschuss (Haus oder Wohnung gehört der Person), alle 12 Sprachen (26.12.2026)
+
+237 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Dari aus dem Persischen abgeleitet. Zuerst prüfen:
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| alle | Nur Reparatur oder Instandhaltung; Dieser Kredit zählt beim Wohngeld nicht. | en: Repair or maintenance only; ru: Только ремонт или содержание | Klar, dass „Modernisierung“ zählt und „Reparatur“ nicht? (ru, uk: „ремонт“ meint im Alltag beides) |
+| alle | Umschuldung. Nicht gemeint: Nach dem Bau löst der endgültige Kredit eine Zwischenfinanzierung ab. | en: refinancing; fr: rachat de crédit | Verneinung verständlich? |
+| alle | Erbbaurecht, Erbbauzins, Nießbrauch, Dauerwohnrecht, Hausgeld | Umschreibung mit deutschem Wort in Klammern | Trifft die Umschreibung? |
+| alle | Einliegerwohnung | en: separate flat in the house | Verständlich? |
+| alle | Fremdmittelbescheinigung | en: Certificate from the bank about the loan | Kann man damit zur Bank gehen? |
+| tr, fa, ps, so | Rente oder regelmäßige Zahlung (hier: Zahlung an die Person, von der das Haus kommt) | tr: irat; fa: مستمری; ps: تقاعد; so: Lacag-bixin nololeed | Wird es mit der Altersrente verwechselt? |
 | so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
