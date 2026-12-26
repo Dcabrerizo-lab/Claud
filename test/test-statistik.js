@@ -238,7 +238,7 @@ function roh() { const mem = {}; return { mem, get: (k, cb) => cb(k in mem ? mem
     for (const d of dateien) { const t = JSON.parse(fs.readFileSync(path.join(W, d), 'utf8'))['st.unter3'] || ''; ck('[stat-text-1412] ' + d + ': keine absolute Zusage', t && !ALT.test(t) && /3/.test(t), t); }
     for (const d of ['datenschutz.html', 'datenschutz-ios.html', 'site/datenschutz.html', 'site/datenschutz-ios.html']) {
       const t = fs.readFileSync(path.join(W, d), 'utf8');
-      ck('[stat-text-1412] ' + d + ': keine Zusage, dass sich nichts zurückrechnen lässt; Hinweis auf wenige Beratungen (Entscheidung David 25.12.2026)', /Bei wenigen Beratungen können Zahlen auf eine einzelne Beratung hinweisen\./.test(t) && !/zurückrechnen lässt|nie einzelne Zeilen/.test(t) && /nicht automatisch gelöscht/.test(t) && /Themenliste/.test(t));
+      ck('[stat-text-1412] ' + d + ': keine Zusage, dass sich nichts zurückrechnen lässt; Hinweis auf wenige Beratungen (Entscheidung David 25.12.2026)', /Bei wenigen Beratungen können Zahlen auf eine einzelne Beratung hinweisen\./.test(t) && !/zurückrechnen lässt|nie einzelne Zeilen/.test(t) && /nicht automatisch gelöscht/.test(t) && /Themenliste/.test(t) && /Bei abgeschlossenen Beratungen steht „mindestens 3“ nur, wenn sich sonst eine Zahl „unter 3“ in derselben Liste ausrechnen ließe\./.test(t));
     }
   }
 
