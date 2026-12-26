@@ -42,9 +42,16 @@ const UHR = new Date('2026-12-10T10:00:00').getTime(), ZEIT = '<script>(function
     ck('[vfr-erkannt] gelesenes Datum: Frage statt Frist, kein Knopf', !merkBtn() && !/Widerspruch bis/.test(txt(box())), txt(box()).slice(0, 200));
     const ja = [...box().querySelectorAll('button')].find((b) => /stimmt|Ja/i.test(b.textContent));
     ck('[vfr-erkannt] Knopf zum Bestätigen da', !!ja, [...box().querySelectorAll('button')].map((b) => b.textContent));
+    const offenVor = !!$('bs-erk-unten') && !$('bs-erk-unten').hidden;
     if (ja) { ja.click(); await K.warte(20); }
+    ck('[vfr-erkannt] nur das Datum bestätigt, anderer gelesener Wert offen: Prüf-Hinweis bleibt', offenVor && !!$('bs-erk-unten') && !$('bs-erk-unten').hidden);
     ck('[vfr-erkannt] bestätigt: Frist und Knopf erscheinen, Datum gilt als geprüft', /Widerspruch bis 05\.01\.2027/.test(txt(box())) && !!merkBtn() && feld.dataset.ok === '1', txt(box()).slice(0, 200));
   } else ck('[vfr-erkannt] Testaufbau: Datum aus dem Brief ist als erkannt markiert', false, feld.className);
+  { L.fuelle('jc', { felder: { 'bs-b-zahl': 843 }, datum: '2026-12-01' }, { erwachsene: [{ art: 'ohne', brutto: 0, netto: 0, alter: 40 }], kinder: [], weitere: {}, miete: 500, heiz: 80 }); await K.warte(20);
+    setz('bs-b-zahl', '843'); await K.warte(10);
+    const offen1 = !!$('bs-erk-unten') && !$('bs-erk-unten').hidden;
+    const ja = [...box().querySelectorAll('button')].find((b) => /stimmt|Ja/i.test(b.textContent)); if (ja) { ja.click(); await K.warte(20); }
+    ck('[vfr-erkannt] Datum als letzter gelesener Wert bestätigt: Prüf-Hinweis schließt', offen1 && (!$('bs-erk-unten') || $('bs-erk-unten').hidden), [offen1, s.d.querySelectorAll('#p-bescheid .pp-erkannt').length]); }
 
   // ---------- 2b. Private Pflegeversicherung gewählt: Fristen der anderen Stellen bleiben (Ankunftstag zählt, kein Privat-Text) [vfr-privat] ----------
   { const pv = $('pf-vers-p'); pv.checked = true; K.fire(s, pv, 'change'); await K.warte(10);
@@ -58,6 +65,30 @@ const UHR = new Date('2026-12-10T10:00:00').getTime(), ZEIT = '<script>(function
     ck('[vfr-privat] Ankunftstag zählt auch bei gewählter privater Pflegeversicherung', /Widerspruch bis 21\.12\.2026/.test(txt(box())) && !!merkBtn(), txt(box()).slice(0, 250));
     if (merkBtn()) { await merk(); ck('[vfr-privat] gemerkt mit dem Ankunftstag', fristen().length === 1 && fristen()[0].basis.zugang === '2026-11-20', fristen()); }
     const g = $('pf-vers-g'); g.checked = true; K.fire(s, g, 'change'); setz('bs-zugang', ''); await leeren(); }
+
+  // ---------- 2c. Brief nach einem Widerspruch: Frage „Widerspruchsbescheid?“ vor der Frist [vfr-wsb] ----------
+  { await leeren(); setz('bs-datum', '2026-12-01'); const knopfText = txt($('bs-wid-mach'));
+    L.datum('jc', '2026-12-01', true); await K.warte(20);
+    ck('[vfr-wsb] Frage erscheint, keine Frist und kein Knopf, Ankunftstag verborgen', !!$('bs-wsb-frage') && !merkBtn() && $('bs-zugang-box').hidden && !/Widerspruch bis|Klage bis/.test(txt(box())), txt(box()).slice(0, 200));
+    ck('[vfr-wsb] Knopf „Widerspruch“ unverändert (nicht „Frist vorbei“)', txt($('bs-wid-mach')) === knopfText, txt($('bs-wid-mach')));
+    $('bs-wsb-ja').click(); await K.warte(20);
+    ck('[vfr-wsb] „Ja“: Klage statt Widerspruch', /Klage bis 05\.01\.2027/.test(txt(box())) && !$('bs-wsb-frage'), txt(box()).slice(0, 200));
+    if (merkBtn()) { await merk(); ck('[vfr-wsb] gemerkt als Klage', fristen().length === 1 && fristen()[0].art === 'klage', fristen()); }
+    await leeren(); }
+
+  // Pflege: dieselbe Frage
+  { setz('pf-datum', '2026-12-01'); const kt = txt($('pf-wid-mach')); L.datum('pk', '2026-12-01', true); await K.warte(20);
+    ck('[vfr-wsb] Pflege: Frage erscheint, Ankunftstag verborgen, Knopf unverändert', !!$('pf-wsb-frage') && $('pf-zugang-box').hidden && txt($('pf-wid-mach')) === kt, [!!$('pf-wsb-frage'), $('pf-zugang-box').hidden, txt($('pf-wid-mach'))]);
+    $('pf-wsb-nein').click(); await K.warte(20); setz('pf-datum', ''); }
+  // Monatsfrist: Belehrung nennt nebenbei „Widerspruchsbescheid“ oder „Einspruchsentscheidung“ – bleibt ein Widerspruch [vfr-andere]
+  for (const zus of ['Über den Widerspruch entscheidet die Stelle durch Widerspruchsbescheid', 'eine Einspruchsentscheidung ergeht danach']) {
+    await leeren(); $('an-text').value = 'Deutsche Rentenversicherung\nNürnberg, 01.12.2026\nBescheid über Ihre Rente\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe Widerspruch erhoben werden, ' + zus + '.';
+    $('an-lesen').click(); await K.warte(30);
+    const ja = [...$('an-erg').querySelectorAll('button')].find((b) => /Datum stimmt/.test(b.textContent)); if (ja) { ja.click(); await K.warte(20); }
+    if (merkBtn($('an-erg'))) await merk($('an-erg'));
+    ck('[vfr-andere] Belehrung mit „' + zus.split(' ').pop() + '“: gemerkt als Widerspruch', fristen().length === 1 && fristen()[0].art === 'wid', [fristen().map((x) => x.art), txt($('an-erg')).slice(0, 150)]);
+  }
+  $('an-text').value = ''; $('an-lesen').click(); await leeren();
 
   // ---------- 3. Andere Briefart (Einladung, Anhörung, Mitwirkung): eigener Tag, richtige Art beim Merken [vfr-art] ----------
   const art = async (v) => { const r = s.d.querySelector(`input[name="bs-briefart"][value="${v}"]`); r.checked = true; K.fire(s, r, 'change'); await K.warte(10); };
@@ -84,6 +115,20 @@ const UHR = new Date('2026-12-10T10:00:00').getTime(), ZEIT = '<script>(function
   await art('bescheid');
   ck('[vfr-art] zurück zum Bescheid: Bescheid-Teil sichtbar, Überschrift wie vorher', !bescheidTeil().hidden && anders().hidden && txt(karte.querySelector('h2')) === kopf0 && !karte.closest('section').classList.contains('pp-anders'));
   { const scan = karte.querySelector('h2 + p') || karte.querySelector('h2 + .pp-frist-box + p'); ck('[vfr-art] zurück: Satz zum Scannen wieder sichtbar', !scan || !scan.hidden); }
+
+  // ---------- 3b. „Anderer Brief“ mit Monatsfrist: Datum bestätigen, Frist, Stelle „andere“, keine Kopplung an das Pflege-Datum [vfr-andere] ----------
+  { const RENTE = 'Deutsche Rentenversicherung\nNürnberg, 01.12.2026\nBescheid über Ihre Rente\nRechtsbehelfsbelehrung\nGegen diesen Bescheid kann innerhalb eines Monats nach seiner Bekanntgabe Widerspruch erhoben werden.';
+    await leeren(); const pfd = $('pf-datum'); pfd.value = '2026-12-01'; pfd.classList.add('pp-erkannt');
+    $('an-text').value = RENTE; $('an-lesen').click(); await K.warte(30);
+    const erg = () => $('an-erg'), mfFeld = () => erg().querySelector('.pp-mf input[type=date]');
+    ck('[vfr-andere] gelesenes Datum: erst „Datum stimmt“, keine Frist, kein Knopf', !!mfFeld() && mfFeld().classList.contains('pp-erkannt') && !merkBtn(erg()) && !/Widerspruch bis/.test(txt(erg())), txt(erg()).slice(0, 200));
+    const ja = [...erg().querySelectorAll('button')].find((b) => /Datum stimmt/.test(b.textContent)); if (ja) { ja.click(); await K.warte(20); }
+    ck('[vfr-andere] bestätigt: „Widerspruch bis 05.01.2027“ und Knopf', /Widerspruch bis 05\.01\.2027/.test(txt(erg())) && !!merkBtn(erg()), txt(erg()).slice(0, 250));
+    ck('[vfr-andere] Bestätigen ändert das Pflege-Datum nicht (anderer Brief)', pfd.classList.contains('pp-erkannt'), pfd.className);
+    if (merkBtn(erg())) { await merk(erg()); ck('[vfr-andere] gemerkt: Widerspruch, Stelle „andere“, Briefdatum', fristen().length === 1 && fristen()[0].art === 'wid' && fristen()[0].stelle === 'andere' && fristen()[0].basis.datum === '2026-12-01', fristen()); }
+    pfd.classList.remove('pp-erkannt'); setz('pf-datum', '2026-11-20'); await K.warte(10);
+    ck('[vfr-andere] Pflege-Datum geändert: Datum beim anderen Brief bleibt', mfFeld().value === '2026-12-01' && /Widerspruch bis 05\.01\.2027/.test(txt(erg())), [mfFeld().value, txt(erg()).slice(0, 120)]);
+    setz('pf-datum', ''); $('an-text').value = ''; $('an-lesen').click(); await leeren(); }
 
   // ---------- 4. Pflege-Widerspruch: „Frist merken“ nur bei echter Frist (nicht bei Höherstufung, nicht bei privater Versicherung) [vfr-pflege] ----------
   { (s.$('goBriefe') || s.$('goBrief')).click(); await K.warte(30); $('brief-pk').click(); await K.warte(60);

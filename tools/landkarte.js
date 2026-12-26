@@ -39,8 +39,6 @@ const AUSGELIEFERT = ['start'];
 // Begründete Ausnahmen (Schlüssel wie in der Landkarte). Nur, was keinen eigenen Nutzerablauf hat; alles andere bekommt einen Test.
 // test/test-landkarte.js prüft: Schlüssel gibt es, Grund steht da, Anteil höchstens AUSNAHMEN_MAX %, keine überflüssige Ausnahme (schon getestet).
 const AUSNAHMEN = {
-  'id:an-text': 'Nur auf der eigenständigen Vorschau-Seite (erweiterungen/vorschau.html) bedienbar: In der App blendet src/app.js den Kasten #an-eingabe beim Start immer aus, das Einlesen oben in „Brief prüfen“ liest den Brief (getestet: [ks-foto], [kette-brief]).',
-  'id:an-lesen': 'Gehört zu #an-eingabe (siehe an-text): in der App immer ausgeblendet, kein Nutzerablauf; die Fristsuche im Brief läuft über das Einlesen oben (getestet: [kette-brief], [ks-frist]).'
 };
 const AUSNAHMEN_MAX = 3;
 // Dynamische Bedienelemente in src/app.js: Bereich nach der Funktion, die sie erzeugt (src/app.js enthält auch Teile von „Geld und Schulden“:

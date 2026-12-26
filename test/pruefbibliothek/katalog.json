@@ -7268,6 +7268,25 @@
    "stufe": 1
   },
   {
+   "id": "bf-vorschau-personen",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Bescheid-Prüfung: Gespeicherte Eingaben kommen nach dem Laden unverändert wieder, Unbrauchbares fällt weg; Angaben der bisherigen und der anderen Person bleiben getrennt; nicht Lesbares wird gesichert ([vps-*])",
+   "herkunft": "Vollerhebung vorschau.js 26.12.2026, Block Personenwechsel",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-vorschau-personen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "ab-weitergabe-modul",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Weitergabe-Modul für sich: fremde Daten streng, unmögliche Werte gekappt, Leer-Erkennung, Rückfall der Fristen-Arten, Vorschau, Code-Abfrage, spätes Ergebnis, Datei direkt aus Android/iOS; Auszug „Brief prüfen“: ohne Pflege-Einschätzung nur selbst geschriebene Karten, leer = kein Auszug (wg-auszug)",
