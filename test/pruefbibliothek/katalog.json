@@ -3288,7 +3288,7 @@
   {
    "id": "rr-ausfuellen",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Wird jeder Vordruck wirklich ausgefüllt? Alle Vordrucke aus dem Code am amtlichen Original mit erfundenen Haushalten gefüllt, neu geöffnet und zurückgelesen: jeder Eintrag im richtigen Feld, ungekürzt, im Ausdruck lesbar, nichts Ungeplantes, Unterschrift leer; jedes übrige Feld in „selbst eintragen“, mit Grund leer oder als ungeklärt gezählt; Blätter und Briefe ohne Vordruck vollständig (Issue „pruefung-ausfuellen“)",
+   "pruefung": "Wird jeder Vordruck wirklich ausgefüllt? Alle Vordrucke aus dem Code am amtlichen Original mit erfundenen Haushalten gefüllt, neu geöffnet und zurückgelesen: jeder Eintrag im richtigen Feld, ungekürzt, im Ausdruck lesbar, nichts Ungeplantes, Unterschrift leer; jedes übrige Feld in „selbst eintragen“, mit Grund leer oder als ungeklärt gezählt; Blätter und Briefe ohne Vordruck vollständig (Issue „pruefung-ausfuellen“); in keinem Vordruck bleibt eine vorgedruckte Anschrift, Telefonnummer, Mail, ein Konto oder Aktenzeichen einer fremden Stelle stehen (Fund L3, 26.12.2026)",
    "herkunft": "Frage David 25.12.2026; docs/PRUEFUNGEN.md „Ausfüll-Nachweis“",
    "art": "teilweise",
    "risiko": "hoch",
@@ -4843,8 +4843,7 @@
     "github"
    ],
    "turnus": "jede Änderung"
-  },
-  {
+  },  {
    "id": "bw-arbeitsplatz",
    "bereich": "Bedienung",
    "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Reiter „Ergebnis“ als Liste mit einer Karte, Fragebogen nur auf Wunsch, „Fehlt noch“ mit Sprung, nichts klebt; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
@@ -5246,32 +5245,12 @@
   {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor); Umzug: nichts von der alten Wohnung unter der neuen Anschrift; Verwandte im Haushalt nach § 5 WoGG; neue Person → neu bestätigen",
+   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor); Umzug: nichts von der alten Wohnung unter der neuen Anschrift; Verwandte im Haushalt nach § 5 WoGG; neue Person → neu bestätigen; vorgedruckte Wohngeldstelle (Sachsen: Datei der Stadt Dresden) bleibt nur stehen, wenn Postleitzahl und Ort der Wohnung sicher Dresden sind, sonst geleert und unter „Musst du noch machen“ genannt (Fund L3, 26.12.2026)",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-wohngeld-antrag.js"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "af-vorgedruckte-stelle",
-   "bereich": "Recht",
-   "pruefung": "Datei einer einzelnen Stadt mit vorgedruckter Behörde (Sachsen: Dresden): Das Feld bleibt nur stehen, wenn Postleitzahl und Ort der Wohnung sicher Dresden sind, sonst geleert und unter „Musst du noch machen“ genannt. Ausfüll-Nachweis: In keinem amtlichen Vordruck bleibt eine vorgedruckte Anschrift, Telefonnummer, Mail, ein Konto oder Aktenzeichen einer fremden Stelle stehen",
-   "herkunft": "Prüfer-Fund L3 (26.12.2026)",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-wohngeld-antrag.js",
-    "test/test-ausfuell-nachweis.js"
    ],
    "fassungen": [
     "start"
