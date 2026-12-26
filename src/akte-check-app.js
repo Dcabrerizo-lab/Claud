@@ -9,7 +9,7 @@
 // Beide Richtungen: Bei einem Widerspruch wählt die Person den richtigen Wert. Stimmt der Antrag, ändert sich der Check. Stimmt der Check, ändert sich der Antrag oder die Frage im Antrag geht auf, wenn der Check gröber ist.
 // Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, PIN, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“) }
 // ctx (src/app.js): { an(), vorgang(), laden(key, cb), schreiben(key, text) → false wenn nicht gespeichert, check() → { state, begonnen, fragen: beantwortete Fragen }, setze(werte, fragen, plzNeu, zurueck), aendern(frage), frage(frage) öffnet die Frage im Antrag, tag(), neu() }
-/* global AkteCheck, Rahmen */
+/* global AkteCheck, AntragSprache, Rahmen */
 /* exported AkteCheckApp */
 var AkteCheckApp = (function () {
   'use strict';
@@ -37,6 +37,14 @@ var AkteCheckApp = (function () {
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  // Anzeige in der App-Sprache (src/antrag-sprache.js): gezeichnet wird deutsch. Im Antrag übersetzt schon dessen Kasten, über dem Ergebnis und in der rechten Spalte dieser hier; eine Beobachtung je Kasten
+  var alteAnzeige = typeof WeakMap !== 'undefined' ? new WeakMap() : null;
+  function sprache() { return ctx.lang ? ctx.lang() : 'de'; }
+  function inSprache(k) {
+    var oben = k.closest && k.closest('[data-awt-l]'); if (oben && oben !== k) return; var l = sprache(), v = alteAnzeige && alteAnzeige.get(k); if (v && v.l === l && oben) return; if (v) { v.zu(); alteAnzeige.delete(k); } if (oben) return; k.lang = 'de'; k.dir = 'ltr';
+    if (l === 'de' || !alteAnzeige || typeof AntragSprache === 'undefined') return; AntragSprache.laden(l, function (ok) { if (ok && sprache() === l && !k.closest('[data-awt-l]')) alteAnzeige.set(k, { l: l, zu: AntragSprache.anzeigen(k, l) }); });
+  }
+  function satz(t) { var l = sprache(); return l !== 'de' && typeof AntragSprache !== 'undefined' && AntragSprache.da(l) && AntragSprache.uebersetze(l, t) || t; } // für Texte außerhalb der Kästen (Rückgängig-Leiste)
   // ---------- Die Seite ----------
   function nurStreit(x, passt) { return x.l.filter(function (e) { return e.art === 'widerspruch' && !e.nurMit && e.feld !== 'gebJahr' && passt(e, x.a); } /* Geburtsjahr: der Antrag hat das genaue Datum */); }
   // Aufbau wie alle Seiten (docs/SEITEN-AUFBAU.md, src/seitenrahmen.js): am PC links die Themen, rechts die eine Sache; weit: im eigenen Blatt, sonst (über dem Ergebnis, rechte Spalte) nur eine Spalte
@@ -44,7 +52,7 @@ var AkteCheckApp = (function () {
   // passt: nur vor dem Erstellen der Formulare
   function seite(box, fertig, fokus, passt, weit) {
     var lese = function () { var y = lage(!!passt); if (y && passt) { y.l = nurStreit(y, passt); y.kennung = AkteCheck.abdruckVon(y.l); } return y; }, x = lese(); if (!x || !x.l.length) return false; var v = ctx.vorgang(), w = {}, id = 'ac' + (++nr), zeilen = {}, waehlen = x.l.filter(function (e) { return e.setzt; }), selbst = x.l.filter(function (e) { return !e.setzt; });
-    box.lang = 'de'; box.dir = 'ltr'; box.classList.add('ac'); box.classList.toggle('ac-weit', !!weit); var aussen = box, ra = Rahmen.bauen(box, { name: 'Themen' }); box = ra.rechts;
+    inSprache(box); box.classList.add('ac'); box.classList.toggle('ac-weit', !!weit); var aussen = box, ra = Rahmen.bauen(box, { name: 'Themen' }); box = ra.rechts;
     var h = el('h2', 'ac-h', passt ? 'Was stimmt?' : waehlen.length ? 'Diese Angaben auch für den Check nutzen?' : 'Bitte im Check ansehen'); h.tabIndex = -1; box.appendChild(h);
     if (passt) box.appendChild(el('p', '', 'Im Check steht etwas anderes als im Antrag. Wähle, was stimmt, bevor SoLo die Formulare macht.'));
     else if (waehlen.length) { box.appendChild(el('p', 'ac-frage', 'Stimmt das noch?')); box.appendChild(el('p', '', 'So steht es in deinem Antrag. Der Check rechnet damit aus, welche Hilfen möglich sind.')); }
@@ -101,14 +109,14 @@ var AkteCheckApp = (function () {
   // ---------- Über dem Ergebnis ----------
   function karte(ziel) {
     var alt = document.getElementById('acKarte'); if (alt) alt.remove(); var x = ziel ? lage() : null; if (!x || !x.l.length) { offen = null; return; } var v = ctx.vorgang(), k;
-    if (offen && offen.v === v && offen.kennung === x.kennung) { ziel.insertBefore(offen.kasten, ziel.firstChild); return; } // Auswahl bleibt beim Neuzeichnen
-    var auf = !!offen && offen.v === v; offen = null; k = el('section', 'ac-karte'); k.id = 'acKarte'; k.lang = 'de'; k.dir = 'ltr'; k.setAttribute('aria-label', 'Angaben aus dem Antrag');
-    var zeige = function (fokus) { offen = { v: v, kennung: x.kennung, kasten: k }; k.className = 'ac-karte'; seite(k, null, fokus); };
+    if (offen && offen.v === v && offen.kennung === x.kennung && offen.l === sprache()) { ziel.insertBefore(offen.kasten, ziel.firstChild); return; } // Auswahl bleibt beim Neuzeichnen
+    var auf = !!offen && offen.v === v; offen = null; k = el('section', 'ac-karte'); k.id = 'acKarte'; k.setAttribute('aria-label', 'Angaben aus dem Antrag'); inSprache(k);
+    var zeige = function (fokus) { offen = { v: v, l: sprache(), kennung: x.kennung, kasten: k }; k.className = 'ac-karte'; seite(k, null, fokus); };
     if (faellig(x) || auf) zeige(false);
     else { k.className = 'ac-klein-satz'; k.appendChild(el('span', '', 'Im Antrag stehen andere Angaben. ')); k.appendChild(knopf('ac-link ac-ansehen', 'Ansehen', function () { if (an() && ctx.vorgang() === v) zeige(true); })); }
     ziel.insertBefore(k, ziel.firstChild);
   }
-  return { init: function (c) { ctx = c; }, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, vorFormular: vorFormular, karte: karte, nachAntwort: nachAntwort, KEY: KEY,
+  return { init: function (c) { ctx = c; }, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, vorFormular: vorFormular, karte: karte, satz: satz, nachAntwort: nachAntwort, KEY: KEY,
     beiAenderung: function (fn) { hoerer.push(fn); return function () { hoerer = hoerer.filter(function (f) { return f !== fn; }); }; } };
 })();
 if (typeof module !== 'undefined') module.exports = AkteCheckApp;

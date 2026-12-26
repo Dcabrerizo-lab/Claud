@@ -6480,7 +6480,7 @@
           writeForm(); buildSelects(); if (plzNeu) plzUpdate(true);
           if (window.Schritte) Schritte.beantworten(fragen);
           touched(); if (window.Schritte) Schritte.render();
-          var nach = JSON.stringify(state); if (zurueck) undoZeigen('Die Angaben aus dem Antrag und dem Check sind übernommen.', function () { // ohne zurueck: der Antrag ist gerade offen
+          var nach = JSON.stringify(state); if (zurueck) undoZeigen(window.AkteCheckApp.satz('Die Angaben aus dem Antrag und dem Check sind übernommen.'), function () { // ohne zurueck: der Antrag ist gerade offen
             if (tresor.aktiv().id !== v) return; if (AntragswegApp.offen()) AntragswegApp.zuruecksetzen(true); // sonst überschriebe der offene Antrag den alten Stand wieder
             // Seitdem weiter geändert: nur zurücknehmen, was übernommen wurde und noch so dasteht
             if (JSON.stringify(state) !== nach) { var alt = JSON.parse(vor.s); Object.keys(werte).forEach(function (k) { if (JSON.stringify(state[k]) === JSON.stringify(werte[k])) state[k] = alt[k] === undefined ? '' : alt[k]; }); writeForm(); buildSelects(); if (plzNeu) plzUpdate(true); zurueck(); render(); save(); return; }

@@ -1290,6 +1290,7 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Haushaltsakte → Check: brutto und netto, warm und kalt, einmalig und monatlich, Kind außerhalb, Mitbewohner, alte Wohnung und nur Vorbelegtes werden nie verwechselt | ✓ | `akte-check-verwechselt` |
 | Haushaltsakte → Check: jedes Feld des Checks (aus dem Code gelesen) hat eine Entscheidung nutzen, ansehen oder nicht; nicht Vergleichbares kommt als Hinweis, wenn im Check nichts oder erkennbar etwas anderes steht | ✓ | `akte-check-felder` |
 | Haushaltsakte ↔ Check, beide Richtungen: Stimmt der Check, wird der Antrag geändert oder die Frage im Antrag geöffnet; auch vor dem Erstellen der Formulare, nie still | ✓ | `akte-check-richtung` `akte-check-app` |
+| „Was stimmt?“ und „Diese Angaben auch für den Check nutzen?“ in 12 Sprachen: Karte, Folgesätze, zusammengesetzte Werte, Meldung, Rückgängig-Leiste; Sprachwechsel mit offener Seite; gespeichert wird dasselbe | ✓ | `akte-check-app` `antrag-sprache` |
 | „Diese Angaben auch für den Check nutzen?“ in der App: am Ende des Antrags und über dem Ergebnis, nur bei Neuem; Übernehmen, Rückgängig, „Später“, Neustart, Vorgangswechsel, privat und im Beratungsmodus | ✓ | `akte-check-app` |
 | Haushaltsakte → Jobcenter-Formulare 10/2026: nur Fehlendes fragen, richtige Anlagen, jeder Wert im richtigen Feld, offene Frage nie als „nein“, schon benutzte Datei wird abgelehnt; Unterschrift und Beträge aus dem Check gesperrt (in SoLo Start) | ✓ | `akte` |
 | Haushaltsakte → Weiterbewilligungsantrag und Anlagen UH3, VE, HG, UH1, SV (10/2026): jeder Wert im richtigen Feld, offene Frage nie „nein“, WBA-Abschnitte nur nach „stimmt heute noch“, keine halben Zeilen, zu lange Werte lassen nur ihre Zeile leer; alte Antworten (früherer Monat) gelten erst nach Bestätigung und werden nie still gelöscht, Fragen zum Zeitraum kommen neu; „nein“ für alle nur bei sicherer Bedarfsgemeinschaft; Antworten hängen am Menschen, bei möglichem Wechsel wird gefragt statt gelöscht; Unterschrift gesperrt (noch in keinem Paket) | ✓ | `akte-anlagen` |
@@ -1597,7 +1598,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 
 | Regel | Status | Test |
 |---|---|---|
-| Alter 30 und 5 Jahre Arbeit zählen am Beginn der Ausbildung, nicht am Beginn des Zeitraums; Frage nach dem Startmonat nur bei diesen zwei Gründen (§ 11 Abs. 3 Satz 1 Nr. 2 und 3 BAföG) | ✓ | `bafoegantrag` |
+| Alter 30 und 5 Jahre Arbeit zählen am Beginn der Ausbildung, nicht am Beginn des Zeitraums; Frage nach dem Startmonat nur bei diesen zwei Gründen (§ 11 Abs. 3 Satz 1 Nr. 2 und 3 BAföG; Beginn: § 15b Abs. 1 BAföG) | ✓ | `bafoegantrag` |
 | Formblatt 07: voraussichtlich niedrigeres Einkommen im Zeitraum, Frist bis zu dessen Ende, Vorbehalt der Rückforderung (§ 24 Abs. 3 BAföG) | ✓ | `fragenbafoeg` |
 | Lohn ohne Steuerbescheid: Pauschale für Arbeitskosten, Aufstellung bei höheren Kosten; Betrag aus `bafoeg.wkJahr` (§ 21 Abs. 1 BAföG, § 9a Satz 1 Nr. 1 Buchst. a EStG) | ✓ | `fragenbafoeg` |
-| Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt (§ 6a Abs. 1a Nr. 3 BKGG) | ✓ | `antrag-vorab` |
+| Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt (§ 6a Abs. 1a Nr. 3 BKGG, nennt SGB II und SGB XII; § 6a Abs. 7 BKGG) | ✓ | `antrag-vorab` |
