@@ -20,7 +20,9 @@ async function werkzeug() {
   const js = process.env.PDFJS || path.join(ROOT, 'app', 'node_modules', 'pdfjs-dist'), mod = path.join(js, '..'), XF = require(path.join(ROOT, 'test', 'pdfjs-xfa-laden.js')), fk = require(path.join(mod, '@pdf-lib', 'fontkit'));
   const schrift = fs.readFileSync(path.join(ROOT, 'app', 'pdf', 'schrift', 'NotoSans-Regular.ttf')), fontkit = fk.default || fk;
   try { execFileSync('pdftotext', ['-v'], { stdio: 'ignore' }); } catch (e) { throw new Error('pdftotext fehlt (Paket poppler-utils)'); }
-  return { P: await XF.laden(js), L: require(process.env.PDFLIB_PFAD || path.join(mod, 'pdf-lib')), zeichner: src('schriftzug.js').zeichner(fontkit, schrift), schrift: { fontkit, schrift }, lesen: await import('file://' + path.join(js, 'legacy', 'build', 'pdf.mjs')) };
+  // In Node teilen sich beide pdf.js denselben Worker (globalThis.pdfjsWorker, der zuerst geladene gilt): den reparierten zuerst laden, sonst füllt P die eingebetteten Daten (XFA) wie das unreparierte (Fund 26.12.2026, test-vordrucke-mitliefern-browser.js)
+  const P = await XF.laden(js); await import(P.GlobalWorkerOptions.workerSrc);
+  return { P, L: require(process.env.PDFLIB_PFAD || path.join(mod, 'pdf-lib')), zeichner: src('schriftzug.js').zeichner(fontkit, schrift), schrift: { fontkit, schrift }, lesen: await import('file://' + path.join(js, 'legacy', 'build', 'pdf.mjs')) };
 }
 // → { seiten: [Ansicht], felder: [{ name, art: T|K|W|S, aus, wert, rect, seite, tip }], text: [[{ str, x, y, b }]] }
 async function felder(Q, bytes, mitText) {
