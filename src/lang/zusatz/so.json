@@ -381,5 +381,7 @@
   "pb.frage.netz": "Farqigu wuxuu la mid yahay lacag ku jirta go'aanka (tusaale ahaan jarid ama lacag dad kale la siiyo). Fadlan la hubi.",
   "pb.direkt": "Qayb ({wert}) ayaa si toos ah u aada dad kale, tusaale ahaan milkiilaha guriga. Akoonka waxaa soo gala wax ka yar.",
   "pb.aufr.hochSa": "Go'aanka waxaa ku qoran isu-dheellitir (Aufrechnung) dhan {wert} bishii. Taasi waa ka badan tahay caadiga (xafiiska arrimaha bulshada (Sozialamt) badanaa ugu badnaan 30 % heerka baahida aasaasiga ah 1). Fadlan la hubi la-talin. Kor ku qor lacagta ka hor isu-dheellitirka.",
-  "pb.defekt": "Xogta la kaydiyay ee warqaddan lama akhrin karin. Nuqul ayaa la kaydiyay. Fadlan qiimayaasha mar kale geli ama warqadda mar kale akhri."
+  "pb.defekt": "Xogta la kaydiyay ee warqaddan lama akhrin karin. Nuqul ayaa la kaydiyay. Fadlan qiimayaasha mar kale geli ama warqadda mar kale akhri.",
+  "pf.st.wid": "Racfaan ama heer daryeel oo sare",
+  "pf.st.schreiben": "Warqad"
 }

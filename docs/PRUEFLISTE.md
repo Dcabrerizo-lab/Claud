@@ -1581,6 +1581,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Mitten im Antrag in die Einstellungen und „Zurück“: dieselbe Seite im Antrag, derselbe Weg zurück; nie in einem anderen Vorgang (26.12.2026) | ✓ | `antrag-stelle` |
 | Kontoauszug: Beträge gefunden, aber nicht übernommen, und das Blatt soll zu (Zurück, Abbrechen, Zurück-Taste, Menü): einmal nachfragen; nichts gefunden: keine Frage (26.12.2026) | ✓ | `konto-weg` |
 | Fertiger Antrag ohne Formular: Kinder ohne Namen werden nur unter den Kindern im Antrag gezählt; neben einem Enkelkind „Kind“, nie „2. Kind“ (26.12.2026) | ✓ | `af-kind-zaehlen` |
+| Pflegegutachten prüfen: eine Sache nach der anderen (Gutachten, Ergebnis, Schreiben), je Seite genau ein Hauptknopf, Schreiben erst nach dem Ergebnis (ohne Ergebnis nur über einen Link), jedes Feld bleibt erreichbar, „Zurück“ geht eine Seite zurück, kein Wert ändert sich (Ü1, David 26.12.2026) | ✓ | `pf-stufen` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
 
 ## Hat sich etwas geändert? (25.12.2026, Rechenteil `src/aenderung.js`, Ansicht `src/aenderung-app.js`)

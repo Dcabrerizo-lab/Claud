@@ -2062,6 +2062,25 @@
    "stufe": 1
   },
   {
+   "id": "be-pflege-stufen",
+   "bereich": "Bedienung",
+   "pruefung": "Pflegegutachten prüfen Schritt für Schritt: je Seite genau ein Hauptknopf, Schreiben erst nach dem Ergebnis, jedes Feld erreichbar, Zurück Seite für Seite, kein Wert geht verloren, 13 Sprachen (390 und 1280 px)",
+   "herkunft": "Auftrag Ü1 (David 26.12.2026): Seite hatte 5,5 Bildschirme und vier Hauptknöpfe",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-pflege-stufen-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-bildvergleich",
    "bereich": "Bedienung",
    "pruefung": "Bildvergleich: 13 Sprachen, 360/412 px, kein Überlauf, nichts abgeschnitten, nichts überlappt, Schreibrichtung (Issue „pruefung-bild“)",

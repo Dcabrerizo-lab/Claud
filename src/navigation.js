@@ -46,8 +46,11 @@ var Navigation = (function () {
   function setze(art, e, i) { try { history[art](zustand(e, i), '', adresse(e)); } catch (x) { /* ohne Verlauf (z. B. file: in alten WebViews) */ } }
   // Offenes Blatt über der Ansicht (Antrag, Antragsmappe, Ausfüllhilfe: #app.pm) ist eine eigene Ebene. Sonst führte Browser-Zurück von der Startseite aus mitten im Antrag ganz aus SoLo hinaus
   // (Fund 26.12.2026, Test [zurueck-blatt]). Ein Zurück geht im Blatt eine Seite zurück (app.hoch), danach bekommt das noch offene Blatt wieder seinen Eintrag
-  var BLATT = '/blatt';
-  function ebene() { var e = app.ebene(), a = typeof document !== 'undefined' && document.getElementById('app'); var m = e.tiefe === 0 && typeof window !== 'undefined' && window.Menue && window.Menue.offen(); // Startseite: offenes Menü ebenso, sonst verließe Browser-Zurück SoLo
+  var BLATT = '/blatt', STUFE = /\/stufe\d+/;
+  // Seiten innerhalb einer Prüfung (Pflegegutachten, erweiterungen/vorschau.js window.Stufen: tiefe(), hoch()) sind eigene Ebenen: „Zurück“ geht eine Seite zurück
+  function stufen() { return typeof window !== 'undefined' && window.Stufen ? window.Stufen.tiefe() : 0; }
+  function appEbene() { var e = app.ebene(), n = stufen(); return n ? { pfad: e.pfad + '/stufe' + n, tiefe: e.tiefe + n } : e; }
+  function ebene() { var e = appEbene(), a = typeof document !== 'undefined' && document.getElementById('app'); var m = e.tiefe === 0 && typeof window !== 'undefined' && window.Menue && window.Menue.offen(); // Startseite: offenes Menü ebenso, sonst verließe Browser-Zurück SoLo
     return m || (a && a.classList.contains('pm')) ? { pfad: e.pfad + BLATT, tiefe: e.tiefe + 1 } : e; }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
@@ -103,12 +106,12 @@ var Navigation = (function () {
       abgleich(false);
     } else if (n > k) {
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
-      if (app.vor) try { app.vor(String(s.p).replace(BLATT, '')); } catch (x) { /* Ebene nicht mehr da */ }
+      if (app.vor) try { app.vor(String(s.p).replace(BLATT, '').replace(STUFE, '')); } catch (x) { /* Ebene nicht mehr da */ }
       abgleich(true);
     }
   }
   // Erst das offene Menü (src/menue.js), dann offene Blätter und Dialoge schließen, dann eine Ebene hoch (ohne Zwischenabgleich; der folgt danach)
-  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || app.hoch()); } finally { stumm = false; } }
+  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || (stufen() && window.Stufen.hoch()) || app.hoch()); } finally { stumm = false; } }
   // Die App meldet einen Wechsel der Ansicht: sofort abgleichen (Adresse stimmt gleich), außer mitten in „eine Ebene hoch“
   function melde() { abgleich(false); }
   // Zurück-Knopf, Android-Taste, Rand-Wischen: eine Ebene hoch. false: schon ganz oben (Start)
