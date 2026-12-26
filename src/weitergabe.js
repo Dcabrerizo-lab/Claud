@@ -682,7 +682,8 @@ var Weitergabe = (function () {
   function boxWeg() { var b = $('kwImpBox'); if (b) { b.textContent = ''; b.hidden = true; } code = null; inhalt = null; lauf++; }
   // App: Wechsel des Vorgangs, Löschen. Vorschau, PIN-Abfrage, Meldung und Dateiauswahl weg; laufendes Entschlüsseln zeigt danach nichts mehr an.
   function importLeeren() { boxWeg(); if (ui) meldung(''); ['kwDateiEin', 'kwFotoEin'].forEach(function (id) { var e = $(id); if (e) e.value = ''; }); }
-  function aufklappen() { var d = $('kwImport'); if (d && 'open' in d) d.open = true; }
+  // Am PC für Beratungsstellen steht der Kasten im Reiter „Ordner und Weitergabe“: dorthin wechseln, sonst verdeckt ihn der Arbeitsplatz
+  function aufklappen() { var d = $('kwImport'); if (d && 'open' in d) d.open = true; if (typeof window !== 'undefined' && window.Arbeitsplatz && window.Arbeitsplatz.ordner) window.Arbeitsplatz.ordner(); }
   // Einstieg mit einem Kode (aus Datei oder QR-Code)
   function start(c) {
     boxWeg(); aufklappen();
@@ -876,7 +877,7 @@ var Weitergabe = (function () {
     gekapptHinweis(b, gekappt, 'kwImpOkGekappt'); wegHinweis(b, d['lotse.akte'], 'kwImpOkWeg'); if (d['lotse.state'] || d['lotse.akte']) ortHinweis(b, rueck ? 'rueck' : o.og, 'kwImpOkOrt');
     if (d['lotse.akte'] && !nurMerkmal && eigene) { var ma = el('p', 'small', tt('kw.imp.altDa')); ma.id = 'kwImpOkAlt'; b.appendChild(ma); } // Rückweg: Der eigene Vorgang bleibt, mit Konto und Nummern
     if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
-    b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); }));
+    b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); if (window.Arbeitsplatz && window.Arbeitsplatz.ordner) window.Arbeitsplatz.ordner(false); }));
     code = null; inhalt = null; meldung('');
     return id;
   }
