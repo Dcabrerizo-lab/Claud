@@ -4983,6 +4983,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-antrag-fertig",
+   "bereich": "Bedienung",
+   "pruefung": "Fertiger Antrag ohne amtliches Formular (Brief, Angaben zum Antrag, Unterlagen in einer PDF): jede Leistung × Haushalte, vollständig und lückenhaft. Stufe nach docs/ANTRAGSFORM.md, Offenes heißt „wird nachgereicht“, Datum und Unterschrift leer, keine Einwilligung, nichts an die Person Gerichtetes, unbekannte Anschrift nur als Art der Stelle, Wohnort geheim oder offen ohne Anschrift und Ort, nach einem kurzen Brief steht der Antrag trotzdem ohne Bedingung noch einmal drin (Antwort gilt je Leistung und Person, drei Monate; genannt werden nur Kinder, die beim Druck im Brief standen), Frage → Stichwort nach fester Liste (test/fallbibliothek/stichworte.json), am Bildschirm nie Gesundheits- oder andere Angaben fremder Personen, jede Person mit eigenen Angaben, eigener Anschrift und richtiger Unterschrift, Kindergeld „fertig“ nur ohne Lücke; in der PDF fehlt keine Angabe, auch mit ş ł und Kyrillisch",
+   "herkunft": "Entscheidung David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-fertig.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ort-geheim",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Wohnort vor dem anderen Elternteil geheim oder noch nicht beantwortet: kein Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennt Straße, Postleitzahl oder Telefon (kurzer Brief vorab, Anschreiben, Angabenblatt, Kopiertext, Sachstandsanfrage, Vordruck, Blatt); Gegenprobe nicht geheim; Kindergeld, Kinderzuschlag, Elterngeld, Wohngeld, Sozialhilfe, Weiterbewilligung und Jobcenter-Anlagen warnen",
@@ -5086,6 +5105,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-ort-geheim.js#og-post"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ohne-vordruck-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "Antrag ohne amtliches Formular: alles um das Blatt herum ist übersetzt, auch die Frage nach dem kurzen Brief; der Antrag ans Amt bleibt deutsch",
+   "herkunft": "Auftrag 26.12.2026: neue Bildschirmtexte in 12 Sprachen; Fund: Frage ohne Namen davor hatte keine Übersetzung",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antrag-sprache-browser.js#ohne-vordruck-sprache"
    ],
    "fassungen": [
     "start"

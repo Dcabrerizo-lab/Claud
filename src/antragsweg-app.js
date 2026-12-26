@@ -6,7 +6,7 @@
 //    Vordrucke in einer bekannten Fassung (PdfAusfuellen.erkennen) werden angenommen, beim Vorgangswechsel werden sie verworfen.
 // ctx (src/app.js): { t, lang, vorgang(), laden(key, cb), schreiben(key, text|null) → false wenn nicht gespeichert, defekt(key, text), check() → { state, person } | null,
 //   beleg: { foto(art) → Promise<Text> | null, datei(file, merk) → Promise<Text> | null, nurPdf } (Papier lesen: src/belege-seite.js), unterlage: { kann(sache), ab(sache) } (Unterlagenliste der Antragsmappe), lib() → Promise<pdf-lib>, schrift() → Promise<{ schrift, fontkit }>, ausgeben(bytes, name) → Promise }
-/* global Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, BelegeSeite, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder, AntragSprache, AntragLeseblatt */
+/* global AntragFertig, Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, BelegeSeite, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder, AntragSprache, AntragLeseblatt */
 /* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen */
 /* global AkteCheck, AkteCheckApp */
 /* exported AntragswegApp */
@@ -215,10 +215,16 @@ var AntragswegApp = (function () {
   }
   var letzteSprache = '';
   function formVon(akte, a) { if (a !== 'sozialhilfe') return ''; var l = wo(akte).kreise; return l.length === 1 ? { '03241': 'H', '09278': 'SR' }[l[0]] || '' : ''; } // eigene Vordrucke nur bei diesen zwei Sozialämtern
+  // Empfänger für den Antrag ohne Formular (src/antrag-fertig.js): derselbe geprüfte Bestand wie „Heute schon Bescheid geben“. Sicher nur mit eigener Postleitzahl.
+  // Bildung und Teilhabe geht je nach Leistung an Jobcenter oder Stadt: dort nur die Art der Stelle
+  function stelleVon(akte, a) {
+    var plz = Akte.plz(((akte.personen || [])[0] || {}).plz) || '', id = Object.keys(ANTRAEGE).filter(function (x) { return ANTRAEGE[x].fragen && ANTRAEGE[x].tabelle().antrag === a; })[0], r = null; if (!id || !ctx.vorab) return null;
+    try { r = ctx.vorab(AUCH[startId] === id ? startId : id, plz); } catch (e) { r = null; } return r ? { empfaenger: r.empfaenger, sicher: !!r.sicher && !!plz && a !== 'bildung', suche: r.suche } : null;
+  }
   function fragenKontext(k, akte, ids) {
     return Object.assign(k, {
       antraege: ids.map(function (x) { return ANTRAEGE[x].tabelle(); }), tabellen: ['kindergeld', 'uvg'].filter(function (x) { return ids.indexOf(x) < 0; }).map(function (x) { return ANTRAEGE[x].tabelle(); }), land: function () { return wo(akte).land; }, konto: konto, drucken: function (e, titel) { return ctx.drucken(e, titel); },
-      form: function (a) { return formVon(akte, a); },
+      form: function (a) { return formVon(akte, a); }, stelle: function (a) { return stelleVon(akte, a); }, abgeschickt: function () { return !!(ctx.abgeschickt && ctx.abgeschickt(startId)); },
       pdf: Object.assign(k.pdf, { pdfjs: ctx.pdfjs, lib: ctx.lib, zeichner: function () { return sonderzeichen(k) ? ctx.schrift().then(function (x) { return Schriftzug.zeichner(x.fontkit.default || x.fontkit, x.schrift); }) : Promise.resolve(null); } })
     });
   }
@@ -331,14 +337,14 @@ var AntragswegApp = (function () {
     var id = vorabId(); if (!ctx.vorab || !offeneAkte || !Object.prototype.hasOwnProperty.call(VORAB, id)) return null;
     var l = laufend(); if (VORAB_LAEUFT[id].some(function (k) { return l.indexOf(k) >= 0; })) return null;
     // Unterhaltsvorschuss: nur für Kinder, für die er beantragt wird, mit Namen im Brief
-    var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen'; }).map(function (p) { return [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;
+    var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen' && p.uvg.eigen !== 'nein'; }).map(function (p) { return [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;
     var p = offeneAkte.personen[0] || {}, plz = Akte.plz(p.plz) || '', r = ctx.vorab(id, plz), s = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; if (!r) return null;
     var name = s(s(p.vor) + ' ' + s(p.nach)), str = s(s(p.str) + ' ' + s(p.nr)), ort = s(plz + ' ' + s(p.ort)), zeile = function (v, alt) { return v || alt || '______________________________'; }, ganz = s(p.str) && plz && s(p.ort);
     r.zeilen = [zeile(s(p.vor) && s(p.nach) ? name : '', r.absender[0]), zeile(ganz ? str : '', ganz ? '' : r.absender[1]), zeile(ganz ? ort : '', ganz || !/[a-zäöü]{2}/i.test(r.absender[2]) ? '' : r.absender[2])]; r.wann = VORAB[id]; if (id === 'uvg') { r.geheim = OrtGeheim.lage(offeneAkte, true); if (r.geheim) r.zeilen = r.geheim === 'ja' ? [r.zeilen[0]] : [r.zeilen[0], zeile(''), zeile('')]; } if (kinder) r.satz = 'hiermit beantrage ich Unterhaltsvorschuss für ' + (kinder.length > 1 ? kinder.slice(0, -1).join(', ') + ' und ' : '') + kinder[kinder.length - 1] + '.';
     r.warnung = id === 'ggeld' || id === 'gsa' || id === 'hlu' ? 'Bekommst du schon Wohngeld oder Kinderzuschlag? Lass dich vor diesem Antrag beraten. Er kann das Wohngeld beenden, auch wenn er später abgelehnt wird, und den nächsten Kinderzuschlag verhindern.' : ''; return r;
   }
   // Am fertigen Antrag weg: Dann geht gleich der Antrag selbst raus. Fehlt am Schluss noch etwas, bleibt der Knopf
-  function amEnde() { var h = box.querySelector('h2'); return /^(paket$|schluss:|blatt:)/.test(antrag.modul().seite() || '') && !/^(Noch nicht|Fast) fertig/.test(h ? AntragSprache.deutsch(h) : ''); }
+  function amEnde() { var h = box.querySelector('h2'); return /^(paket$|schluss:|blatt:|antrag:)/.test(antrag.modul().seite() || '') && !/^(Noch nicht|Fast) fertig/.test(h ? AntragSprache.deutsch(h) : ''); }
   function vorabKnopf(ende) {
     var k = knopf('linkbtn aw-vorab', 'Heute schon Bescheid geben', vorabZeigen); k.hidden = true; ende.appendChild(k); var w = el('p', 'aw-lauf'); w.setAttribute('role', 'note'); w.lang = 'de'; w.dir = 'ltr'; w.hidden = true; sek.insertBefore(w, box);
     var a = el('div', 'aw-lauf aw-abs'); a.lang = 'de'; a.dir = 'ltr'; a.hidden = true; sek.insertBefore(a, box);
@@ -396,6 +402,8 @@ var AntragswegApp = (function () {
   }
   // Für „Meine Anträge“ und den Arbeitsplatz am PC
   function veraltet(id) { var a = ctx && ctx.vorgang() ? lies(AKTE, akteOk) : null; return !!(((a || {}).erzeugt || {})[AUCH[id] || id] || {}).alt; }
+  // Brief gedruckt: Der Antrag ohne Formular fragt dann, ob er schon abgeschickt ist, und reicht nur die Angaben nach (der Satz nennt die Kinder aus diesem Druck)
+  function vorabMerken() { if (!offeneAkte || !antrag.fragen || !gilt()) return; AntragFertig.vorabSetzen(antrag.tabelle().antrag, offeneAkte, 0, { gedruckt: heute() }, heute()); schreibe(AKTE, offeneAkte); }
   function vorabZeigen() {
     var r = vorabDaten(), w = antrag.modul(), s = w.seite(); if (!r || !gilt() || neben || holSeite || box.querySelector('.aw-weiter:disabled')) return; // SoLo füllt gerade aus
     neben = function () { neben = null; lauf++; if (antrag.fragen && w.nochmal()) return; geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); };
@@ -416,7 +424,7 @@ var AntragswegApp = (function () {
     var k = el('div', 'aw-karte'), ul = el('ul'); k.appendChild(el('h3', '', 'So geht es weiter')); (r.geheim === 'ja' ? ['Drucken, Datum eintragen, selbst unterschreiben.', 'Am besten selbst abgeben. Nimm eine Kopie mit und lass dir darauf den Eingang mit Datum stempeln.', 'Schreibt dir das Amt eine Frist, halte sie ein.']
       : ['Drucken, Datum eintragen, selbst unterschreiben.', 'Am besten selbst abgeben. Nimm eine Kopie mit und lass dir darauf den Eingang mit Datum stempeln.', 'Oder als Einwurf-Einschreiben schicken und den Beleg aufheben.', 'Schreibt dir das Amt eine Frist, halte sie ein.']).forEach(function (x) { ul.appendChild(el('li', '', x)); }); k.appendChild(ul); box.appendChild(k);
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m);
-    var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Drucken', function () { try { ctx.drucken(p, r.betreff); } catch (e) { m.textContent = 'Drucken geht hier nicht. Du kannst den Brief abschreiben.'; } })); u.appendChild(knopf('aw-link', 'Zurück zum Antrag', function () { if (neben) neben(); })); box.appendChild(u);
+    var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Drucken', function () { try { ctx.drucken(p, r.betreff); vorabMerken(); } catch (e) { m.textContent = 'Drucken geht hier nicht. Du kannst den Brief abschreiben.'; } })); u.appendChild(knopf('aw-link', 'Zurück zum Antrag', function () { if (neben) neben(); })); box.appendChild(u);
     h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }
   }
   // Eigene Schrift (groß, im Browser aus dem Netz) nur bei Zeichen, die die eingebaute PDF-Schrift nicht kennt (z. B. ł, ğ, Kyrillisch)
@@ -548,7 +556,7 @@ var AntragswegApp = (function () {
         var neu = f.filter(function (x) { return stand1[x] === 'neu'; }).length, netz = f.some(function (x) { return stand1[x] === 'NETZ'; });
         m.textContent = ohneWerk ? 'SoLo konnte das Programm zum Ausfüllen nicht starten. Am Amt liegt es nicht. Schließe SoLo, öffne es neu und versuch es noch einmal. Deine Angaben sind gespeichert.'
           : netz ? 'Dein Gerät hat gerade keine Verbindung zum Amt. Prüfe das Internet und versuch es noch einmal. Deine Angaben sind gespeichert.'
-          : neu ? 'Das Amt hat einen neuen Vordruck. Geh zurück und nimm das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.' : 'Das Amt liefert ein Formular gerade nicht. Versuch es später noch einmal oder wähle die Datei selbst aus.';
+          : neu ? 'Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.' : 'Das Amt liefert ein Formular gerade nicht. Versuch es später noch einmal oder wähle die Datei selbst aus.';
         los.disabled = false; los.textContent = 'Noch einmal versuchen'; ohne.hidden = f.length === alle.length; selbst.hidden = ohneWerk || neu === f.length; try { m.scrollIntoView({ block: 'nearest' }); } catch (e) { /* alte WebView */ }
       });
     }

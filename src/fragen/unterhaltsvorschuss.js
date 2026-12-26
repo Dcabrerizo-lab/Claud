@@ -256,6 +256,8 @@ var FragenUnterhaltsvorschuss = (function () {
     },
     fragen: fragen, freiwillig: freiwillig, hand: hand,
     gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Unterhaltsvorschuss gibt es nur bis zum 18. Geburtstag. Darum ist dieser Antrag so nicht möglich.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },
+    // Bei keinem beantragten Kind Mutter oder Vater: Den Antrag stellt jemand anderes, also nie „Dein Antrag ist vorbereitet“
+    fremd: function (a) { var l = (a.personen || []).filter(function (p) { return p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen'; }); return l.length > 0 && l.every(function (p) { return p.uvg.eigen === 'nein'; }); },
     lauf: lauf
   };
 })();

@@ -68,6 +68,12 @@
   .aw-spalte > .aw-teil, .aw-spalte > .aw-folge, .aw-spalte > .aw-weitere { grid-column: 1 / -1; justify-self: start; } .aw-spalte > .aw-link { align-self: center; }
   .aw-spalte > .aw-folge { justify-self: stretch; }
 }
+/* Fertiger Antrag ohne Formular (src/antrag-fertig.js): Brief, Angaben und Unterlagen auf eigenen Seiten */
+.aw-fertig, .aw-angaben { display: grid; gap: 14px; min-width: 0; }
+.aw-fertig + .aw-fertig, .aw-fertig .aw-angaben { border-top: 1px solid var(--line); padding-top: 20px; }
+.aw-fertig ul { margin: 0; padding-inline-start: 1.2em; }
+.aw-unterschrift { display: grid; gap: 10px; }
+@media print { .aw-fertig { display: block; } .aw-fertig .aw-angaben, .aw-fertig + .aw-fertig { border: 0; padding: 0; break-before: page; } .aw-unterschrift { break-inside: avoid; } }
 /* „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js): Ende des Antrags, über dem Ergebnis, rechte Spalte am PC */
 .ac-karte { margin-bottom: 24px; }
 .ac .rahmen-rechts { display: grid; gap: 14px; min-width: 0; } .ac .rahmen-rechts > :is(h2, p) { margin: 0; } .ac .rahmen-fuss { margin-top: 6px; }

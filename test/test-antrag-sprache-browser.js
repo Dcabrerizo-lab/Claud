@@ -7,6 +7,7 @@
 const fs = require('fs'), path = require('path'), { fahre } = require('./antraege-fahrer.js'), AS = require('../src/antrag-sprache.js'), { alle } = require('../tools/antrag-texte.js');
 const ROOT = path.join(__dirname, '..'), DATEI = path.join(ROOT, 'dist', 'solo-start.html'), START = +(process.env.START || 1);
 let n = 0, rot = 0;
+let ohneVordruck = 0; const seiteAntrag = new Set();
 const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [antrag-sprache] ' + t + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, +process.env.LANG_AUS || 900))); } };
 const { chromium } = require('playwright');
 const KIND = [{ vor: 'Mira', nach: 'Beispiel', geb: '04.05.1990' }, { vor: 'Leo', nach: 'Beispiel', geb: '14.03.2018' }], BABY = [KIND[0], { vor: 'Mia', nach: 'Beispiel', geb: '02.11.2026' }];
@@ -65,8 +66,14 @@ const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps
       await p.selectOption('#awLeseSprache', 'en'); await p.waitForFunction(() => { const x = document.querySelector('#aw .aw-lese-uz'); return x && x.lang === 'en'; }); ck('Sprache des Blatts wechseln', /not/i.test(await p.textContent('#aw .aw-lese-uz'))); await p.setViewportSize({ width: 390, height: 844 });
     }
     await p.click('#awClose'); ck(id + ': Zurück führt zum Antrag', await p.evaluate(() => /^schluss/.test(window.Antragsfragen.seite()) && !document.querySelector('#aw .aw-lese')));
+    // [ohne-vordruck-sprache] Antrag ohne Formular: alles um das Blatt herum übersetzt (auch die Frage nach dem kurzen Brief), das Blatt fürs Amt ganz deutsch
+    const auf = await p.evaluate(() => { window.__awCtx.abgeschickt = () => true; window.__awCtx.abgleich = null; /* Klärung „Was stimmt?“ davor: eigener Test */ const b = [...document.querySelectorAll('#aw button')].find((e) => /^(Antrag ohne Formular|Antrag ansehen)$/.test(window.AntragSprache.deutsch(e).trim())); if (b) b.click(); return !!b; });
+    if (auf) { await p.waitForSelector('#aw .aw-blatt .aw-brief'); await ruhe(); ohneVordruck++;
+      const v = await p.evaluate(() => { const x = document.querySelector('#aw .aw'), l = [], w = document.createTreeWalker(x, 4); let k; while ((k = w.nextNode())) { const y = k.nodeValue.replace(/\s+/g, ' ').trim(), e = k.parentElement; if (y && !e.closest('.aw-blatt, script, style') && e.getClientRects().length) l.push(y); } return { l, blatt: document.querySelector('#aw .aw-blatt').textContent, lang: document.querySelector('#aw .aw-blatt').lang }; });
+      const de = v.l.filter((x) => !/[؀-ۿ]/.test(x) && /[a-zäöüß]{3}/.test(x) && !ist(x)); ck(id + ': Seite „Dein Antrag“ um das Blatt herum übersetzt', !de.length && v.l.length > 4, de); ck(id + ': Antrag ans Amt bleibt deutsch', !/[؀-ۿ]/.test(v.blatt) && v.lang === 'de' && /Sehr geehrte Damen und Herren/.test(v.blatt), [v.lang, v.blatt.slice(0, 200)]); v.l.forEach((x) => seiteAntrag.add(x)); await bild(id + '-antrag-ar'); ck(id + ': „Dein Antrag“ nicht seitlich scrollen', (await breit()) <= 0, await breit()); }
     const nachher = await p.evaluate(() => JSON.stringify(window.__awCtx.akte)); ck(id + ': Angaben im Antrag bleiben deutsch', !/[؀-ۿ]/.test(nachher) && nachher.length >= vorher.length * 0.95, [vorher.length, nachher.length]); await zu(); await sprache('de');
   }
+  { const AR = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'antragsweg', 'ar.json'), 'utf8')); ck('[ohne-vordruck-sprache] Antrag ohne Formular kam vor, mit der Frage nach dem kurzen Brief', ohneVordruck > 0 && seiteAntrag.has(AR['Hast du den kurzen Brief schon abgegeben oder abgeschickt?']) && seiteAntrag.has(AR['Dann schreibt SoLo dazu, dass dieser Antrag weiter gilt und du die Angaben nachreichst. Der Antrag steht trotzdem noch einmal drin.']), [ohneVordruck, [...seiteAntrag].slice(0, 20)]); }
   // Zeilenlänge und Knöpfe je Sprache: Seiten des Kindergeldantrags (Auswahl, Schluss, „Meine Angaben“, jede Frageseite) am Handy, am Handy mit Schrift 200 % und am PC
   if (!nur.length || nur.includes('kindergeld')) {
     const pruefen = () => p.evaluate(() => {

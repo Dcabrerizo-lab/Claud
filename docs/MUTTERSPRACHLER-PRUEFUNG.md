@@ -42,6 +42,20 @@ Nach der Gegenprüfung durch eine zweite Instanz (Rückübersetzung, 26.12.2026)
 
 „Der andere Elternteil“ ist bewusst ohne Geschlecht übersetzt: ar الطرف الآخر من الوالدين, fa پدر یا مادر دیگر, ps بل والد یا والده. In älteren Texten des Antragswegs steht noch ar الوالد الآخر, fa والد دیگر, ps بل والد. Klingt das nach „Vater“?
 
+## Antrag ohne amtliches Formular (26.12.2026, 42 Texte, alle 12 Sprachen, Entwurf)
+
+Von Claude übersetzt, ohne Gegenprüfung. Übersetzung in `src/lang/antragsweg/<Sprache>.json`. Zuerst:
+
+| Deutsch | Muss eindeutig sein |
+|---|---|
+| Unterschreib diesen Antrag und gib ihn gleich ab. Dann zählt der Tag, an dem er ankommt. | Der Tag der Ankunft beim Amt zählt, nicht der Tag der Unterschrift |
+| Möglicherweise schickt dir das Amt noch sein eigenes Formular. | „möglicherweise“, keine Zusage |
+| Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. | Frist: dieser Monat; „frühestens“ |
+| Melde dich … arbeitslos, spätestens am ersten Tag ohne Arbeit. | „spätestens“ |
+| Schick ihn nicht per E-Mail. Auch ein Scan oder ein Foto reicht nicht. | Verbot; Unterschrift von Hand |
+| Dann schreibt SoLo dazu, dass dieser Antrag weiter gilt und du die Angaben nachreichst. | Der frühere kurze Brief gilt weiter |
+| Dort steht „wird nachgereicht“. | bleibt deutsch, Erklärung in Klammern |
+
 ## Antragsmappe: Ausfüllhilfe, Fristen und Unterlagenliste des Jobcenters (26.12.2026, 98 Texte, alle 12 Sprachen)
 
 Von Claude übersetzt, ohne Gegenprüfung. Quelle `src/formulare.js`, Übersetzung in `src/lang/antragsweg/<Sprache>.json`. Zuerst die Sätze mit Fristen:

@@ -218,7 +218,7 @@ const Formulare = (function () {
   // Unterlagen nach dem Anforderungskatalog des Jobcenters, nur die zu den Angaben passenden
   function unterlagen(s) {
     s = s || {};
-    const u = ['Personalausweis oder Pass; bei Menschen aus anderen Ländern der Aufenthaltstitel',
+    const u = ['Personalausweis oder Pass; Aufenthaltstitel, wenn du einen hast',
       'Kontoauszüge der letzten 3 Monate von allen Konten (auch PayPal)'];
     const a = arten(s), miete = n(s.miete), eigen = s.wohnart === 'eigentum';
     if (hz(s).kids > 0) u.push('Geburtsurkunden oder Kinderausweise der Kinder bis 15 Jahre; Schulbescheinigungen ab 15 Jahren');
