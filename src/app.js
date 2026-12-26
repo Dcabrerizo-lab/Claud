@@ -6904,6 +6904,18 @@
           return kbMitVorgang({ 'lotse.state': { s: Object.assign({}, state, { vermoegen: 0 }), p: person } }, function () { syncEinkommen(); lastOut = varFilter(Rules.evaluate(state)); var b = von(zsDe(function () { return kbInhalt(null); })); return lastOut.results.filter(function (r) { return b[r.id] && !jetzt[r.id]; }).map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, betrag: b[r.id] }; }); });
         } catch (e) { return []; }
       },
+      // Wohngeld genauer (Prüfung PC-Ansicht 26.12.2026, Nr. 6): Die Fachkraft gibt an, was jede Person vom Lohn zahlt (je 10 %, § 16 WoGG); dann ein Betrag statt der Spanne. Nur Anzeige, nichts gespeichert.
+      // personen: wer Lohn mit bekanntem Brutto hat; betrag: mit fest { Person: Anteil }. null: nichts zu zeigen (kein Wohngeld mit Betrag, mehrere Einkommen je Person). Test [wg-abzug-fest]
+      wgGenau: function (fest) {
+        if (!faelleAn() || zsAn() || !started || !edited || !lastOut || Array.isArray(state.einkommen)) return null;
+        var w = lastOut.results.filter(function (r) { return r.id === 'wohngeld'; })[0], pe = [1, 2].filter(function (i) { return (i === 1 || state.adults === 2) && state['ek' + i + 'Art'] === 'lohn' && Number(state['ek' + i + 'Brutto']) > 0; });
+        if (!w || !pe.length || !w.tx.some(function (x) { return /^schaetz\./.test(x[0]); })) return null;
+        try {
+          return { personen: pe, paar: state.adults === 2, betrag: kbMitVorgang({ 'lotse.state': { s: state, p: person } }, function () {
+            syncEinkommen(); state.wgAbzugFest = fest; lastOut = varFilter(Rules.evaluate(state)); var z = zsDe(function () { return kbInhalt(null); }).hilfen.filter(function (x) { return x.id === 'wohngeld'; })[0]; return z && /€/.test(z.betrag) ? z.betrag : '';
+          }) };
+        } catch (e) { return null; }
+      },
       berater: function () { return faelleAn(); }, angeben: angeben, // Reiter „Ergebnis“ im Arbeitsplatz: Sprung zu einer fehlenden Angabe
       stand: function () { var r = ''; ['lotse.akte', 'lotse.state'].forEach(function (k) { Store.get(k, function (v) { r += v || ''; }); }); return r; }, // hat sich etwas geändert? (Zahl der offenen Fragen neu zählen)
       ergebnis: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return { id: r.id, name: pcName(r.id), stufe: r.level, stufeText: t('lvl.' + r.level) }; }) : []; },

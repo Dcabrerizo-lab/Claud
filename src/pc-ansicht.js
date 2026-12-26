@@ -96,7 +96,7 @@ var PcAnsicht = (function () {
   function frei() { klasse($('app'), 'pc-liste-an', false); gewaehlt = ''; [].forEach.call(document.querySelectorAll('.pc-aus'), function (e) { e.classList.remove('pc-aus'); }); }
   function ergebnis(ber) {
     var l = ctx.ergebnis().filter(function (x) { return !!karte(x.id); }); if (!l.length) { leeren('pcErg', 'erg'); frei(); return; } if (!l.some(function (x) { return x.id === gewaehlt; })) gewaehlt = l[0].id; klasse($('app'), 'pc-liste-an', true); anwenden(l);
-    var o = ber ? fehlend() : null, vl = ber && ctx.vorlaeufig ? ctx.vorlaeufig() : [], b = neu('pcErg', 'erg', [l, gewaehlt, !!ber, o, vl, $('cards').textContent.length]); if (!b) return; b.setAttribute('aria-label', t('pc.liste')); var ul = el('ul', 'pc-hilfen');
+    var o = ber ? fehlend() : null, vl = ber && ctx.vorlaeufig ? ctx.vorlaeufig() : [], wgS = ber && ctx.wgGenau ? ctx.wgGenau(null) : null, b = neu('pcErg', 'erg', [l, gewaehlt, !!ber, o, vl, wgS, $('cards').textContent.length]); if (!b) return; b.setAttribute('aria-label', t('pc.liste')); var ul = el('ul', 'pc-hilfen');
     l.forEach(function (x) { var li = el('li'), k = knopf('pc-hilfe', null, function () { waehlen(x.id, true); }, 'pcE-' + x.id), n = el('span', 'pc-hilfe-t'); if (x.id === gewaehlt) k.setAttribute('aria-current', 'true'); n.appendChild(el('b', '', x.name)); n.appendChild(el('span', x.stufe === 'ja' ? 'pc-gut' : 'pc-offen', x.stufeText)); k.appendChild(n); var hb = karte(x.id).querySelector('.head2'), bt = hb ? hb.textContent.split(' · ')[0].trim() : ''; if (/€/.test(bt) && bt.length < 32) k.appendChild(el('span', 'pc-hilfe-b', bt)); // Betrag wie auf der Karte
       li.appendChild(k); ul.appendChild(li); });
     ul.addEventListener('keydown', function (e) { var k = [].slice.call(ul.querySelectorAll('button')), i = k.indexOf(document.activeElement), j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1; if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return; e.preventDefault(); if (k[j]) k[j].focus(); }); b.appendChild(ul);
@@ -106,9 +106,27 @@ var PcAnsicht = (function () {
         var vk = el('div', 'pc-vorl'), vu = el('ul'), hat = function (id) { return vl.some(function (x) { return x.id === id; }); }; vk.id = 'pcVorl'; vk.lang = 'de'; vk.appendChild(el('b', '', 'Vorläufig, Vermögen noch offen')); vl.forEach(function (x) { vu.appendChild(el('li', '', x.name + ': ' + String(x.betrag).replace(/^Grob geschätzt: /, '').replace(/\.$/, ''))); }); vk.appendChild(vu);
         vk.appendChild(el('p', 'pc-klein', 'Grob geschätzt, ohne anrechenbares Vermögen. Mit Vermögen über dem Freibetrag ist es weniger oder nichts.' + (hat('ggeld') && (hat('wohngeld') || hat('kiz')) ? ' Grundsicherungsgeld gibt es nicht zusammen mit Wohngeld oder Kinderzuschlag.' : ''))); b.appendChild(vk);
       }
+      wohngeldGenau(b);
       var af = knopf('pc-link', 'Alle Fragen des Checks öffnen', function () { if (window.Schritte.weg() === 'schritt') { window.Schritte.uebersicht(); return; } fragenAuf(true); if ($('pcFragenZu')) $('pcFragenZu').focus(); }, 'pcAngaben'); af.lang = 'de'; b.appendChild(af); return;
     }
     b.appendChild(knopf('pc-link', t('sf.ueb.h') + ': ' + t('sf.aendern'), function () { window.Schritte.uebersicht(); }, 'pcAngaben'));
+  }
+  // „Wohngeld genauer“: Was zahlt jede Person vom Lohn? Je Posten 10 % (§ 16 WoGG). Solange eine Person fehlt, bleibt es eine Spanne. Gilt nur, solange der Fall offen ist
+  var wgFest = {}, wgFall = '', ABZUG = [['st', 'Steuern'], ['kv', 'Kranken- und Pflegeversicherung'], ['rv', 'Rentenversicherung'], ['nix', 'nichts davon']];
+  function wohngeldGenau(b) {
+    var g = ctx.wgGenau ? ctx.wgGenau(null) : null; if (wgFall !== ctx.vorgang()) { wgFall = ctx.vorgang(); wgFest = {}; } if (!g) return;
+    var k = el('div', 'pc-vorl'), aus = el('p', 'pc-wg-betrag'); k.id = 'pcWgGenau'; k.lang = 'de'; k.appendChild(el('b', '', 'Wohngeld genauer')); aus.setAttribute('role', 'status');
+    var zeige = function () {
+      var f = {}, da = 0; g.personen.forEach(function (p) { var w = wgFest[p]; if (w && ABZUG.some(function (a) { return w[a[0]]; })) { da++; f[p] = (w.st + w.kv + w.rv) / 10; } }); var x = da ? ctx.wgGenau(f) : null;
+      aus.textContent = !da ? 'Noch nichts angekreuzt.' : x && x.betrag ? String(x.betrag).replace(/^Grob geschätzt: e/, 'E') + (da < g.personen.length ? ' Für die andere Person noch ankreuzen.' : '') : 'Kein Betrag.';
+    };
+    g.personen.forEach(function (p) {
+      var f = el('fieldset', 'pc-wg'), w = wgFest[p] = wgFest[p] || { st: 0, kv: 0, rv: 0, nix: 0 }, felder = {}; f.appendChild(el('legend', '', g.paar ? 'Person ' + p + ' zahlt vom Lohn' : 'Vom Lohn wird gezahlt'));
+      ABZUG.forEach(function (a) { var l = el('label'), c = el('input'); c.type = 'checkbox'; c.id = 'pcWg' + p + '-' + a[0]; c.checked = !!w[a[0]]; felder[a[0]] = c; l.appendChild(c); l.appendChild(document.createTextNode(' ' + a[1])); f.appendChild(l);
+        c.addEventListener('change', function () { w[a[0]] = c.checked ? 1 : 0; if (c.checked) ABZUG.forEach(function (y) { if ((a[0] === 'nix') !== (y[0] === 'nix')) { w[y[0]] = 0; felder[y[0]].checked = false; } }); zeige(); }); });
+      k.appendChild(f);
+    });
+    k.appendChild(aus); k.appendChild(el('p', 'pc-klein', 'Je Posten 10 % Abzug (§ 16 WoGG). Die Angabe wird nicht gespeichert.')); zeige(); b.appendChild(k);
   }
   function anwenden(l) {
     l.forEach(function (x) { var c = karte(x.id); klasse(c, 'pc-aus', x.id !== gewaehlt); if (x.id === gewaehlt) { var d = c.querySelector('details.karte'); if (d && !d.open) d.open = true; var m = $('mappeKnopf'); if (m) klasse(m, 'pc-aus', !!c.querySelector('.karte-antrag .btn')); } }); // ein Knopf „Antrag vorbereiten“ reicht

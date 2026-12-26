@@ -446,7 +446,7 @@
   "t.fehlt.vermoegen": "Varlığını (birikim) gir, yoksa 0.",
   "t.fehlt.miete": "Kirayı gir, ödemiyorsan 0.",
   "t.fehlt.unterhalt": "Diğer ebeveyn nafaka ödüyor mu? Aylık tutarı gir, hiç gelmiyorsa 0 yaz. Diğer ebeveyn nafaka ödemiyorsa, yetersiz ödüyorsa ya da vefat ettiyse belki Unterhaltsvorschuss alabilirsin.",
-  "t.ohneUnterhalt": "Buradaki hesap nafaka ve Unterhaltsvorschuss olmadan yapıldı. Nafaka alıyorsan, devletten gelen tutarlar çoğunlukla daha düşük olur.",
+  "t.ohneUnterhalt": "Buradaki hesap nafaka ve Unterhaltsvorschuss olmadan yapıldı. Nafaka geliyorsa, devletten gelen tutarlar çoğunlukla daha düşük olur.",
   "first.text": "SoLo resmî bir kurumun uygulaması değildir. SoLo ilk bir yol gösterir. Hukuki danışmanlık değildir. Hakkın hakkında kurum karar verir. Kendin bir şey göndermediğin sürece bilgilerin bu cihazda kalır.",
   "first.ok": "Anladım",
   "first.kurz": "Resmî bir kurumun uygulaması değildir, hukuki danışmanlık değildir. Tüm bilgiler bu cihazda kalır.",

@@ -47,7 +47,8 @@ var Navigation = (function () {
   // Offenes Blatt über der Ansicht (Antrag, Antragsmappe, Ausfüllhilfe: #app.pm) ist eine eigene Ebene. Sonst führte Browser-Zurück von der Startseite aus mitten im Antrag ganz aus SoLo hinaus
   // (Fund 26.12.2026, Test [zurueck-blatt]). Ein Zurück geht im Blatt eine Seite zurück (app.hoch), danach bekommt das noch offene Blatt wieder seinen Eintrag
   var BLATT = '/blatt';
-  function ebene() { var e = app.ebene(), a = typeof document !== 'undefined' && document.getElementById('app'); return a && a.classList.contains('pm') ? { pfad: e.pfad + BLATT, tiefe: e.tiefe + 1 } : e; }
+  function ebene() { var e = app.ebene(), a = typeof document !== 'undefined' && document.getElementById('app'); var m = e.tiefe === 0 && typeof window !== 'undefined' && window.Menue && window.Menue.offen(); // Startseite: offenes Menü ebenso, sonst verließe Browser-Zurück SoLo
+    return m || (a && a.classList.contains('pm')) ? { pfad: e.pfad + BLATT, tiefe: e.tiefe + 1 } : e; }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.

@@ -1148,7 +1148,7 @@ const Rules = (function () {
       // Alter der Kinder bekannt: ausdrücklich angegeben (Frage „14 bis 17“ beantwortet) oder alle Kinder unter 6
       kidsAlter: !!inp.kidsAlter || (kids > 0 && kidsU6 === kids),
       kindKrank: !!inp.kindKrank, // ein Kind ist gerade krank, ein Elternteil kann deshalb nicht arbeiten
-      unterhaltFehlt, unterhaltDirekt, unterhaltOffen: adults === 1 && kids > 0 && blank(inp.unterhalt) && !unterhaltFehlt && !(uvgWechsel && kids === 1),
+      wgAbzugFest: inp.wgAbzugFest || null, unterhaltFehlt, unterhaltDirekt, unterhaltOffen: adults === 1 && kids > 0 && blank(inp.unterhalt) && !unterhaltFehlt && !(uvgWechsel && kids === 1),
       ausbildung: ['kind', 'kindBetrieb', 'ich'].indexOf(inp.ausbildung) >= 0 ? inp.ausbildung : '',
       // Widerspruch in den Angaben: Kind von 18 bis 24 „in Schule, Ausbildung oder Studium“, danach „Ist jemand in Ausbildung?“ ausdrücklich „Nein“
       jungOffen: young > 0 && !inp.ausbildung && inp.ausbildungNein === true,
@@ -1509,9 +1509,12 @@ const Rules = (function () {
     // § 16 WoGG: der Abzug (je 10 % für Steuer, KV/PV, RV) gilt je Person für ihr ganzes Einkommen (WoGVwV Nr. 16.11-16.13). Für „möglich“
     // deshalb der höchste obere Abzug der Person auf alle ihre Einkommen; für „wahrscheinlich“ bleibt der vorsichtige Wert je Einkommen.
     const persNr = (x, i) => (h.liste ? x[5] : i + 1);
-    const tab = (x) => (x[3] ? R.wgAbzugAuszahlung[x[0]] : R.wgAbzug[x[0]]) || R.wgAbzug.lohn;
+    // h.wgAbzugFest { Person: Anteil }: Die Fachkraft hat angegeben, was die Person zahlt (je 10 % für Steuern vom Einkommen, Kranken- und Pflegeversicherung,
+    // Rentenversicherung, § 16 WoGG). Dann ein fester Abzug auf das ganze Einkommen der Person statt der Spanne. Nur bei bekanntem Brutto. Test [wg-abzug-fest]
+    const fest = (x, p) => (h.wgAbzugFest && !x[3] && typeof h.wgAbzugFest[p] === 'number' ? h.wgAbzugFest[p] : null);
+    const tab = (x, p) => (fest(x, p) != null ? [fest(x, p), fest(x, p)] : (x[3] ? R.wgAbzugAuszahlung[x[0]] : R.wgAbzug[x[0]]) || R.wgAbzug.lohn);
     const abHi = {};
-    pers.forEach(function (x, i) { const p = persNr(x, i); if (x[1] > 0) abHi[p] = Math.max(abHi[p] || 0, tab(x)[1]); });
+    pers.forEach(function (x, i) { const p = persNr(x, i); if (x[1] > 0) abHi[p] = Math.max(abHi[p] || 0, tab(x, p)[1]); });
     const wkL = { 1: R.wgWerbung.lohn / 12, 2: R.wgWerbung.lohn / 12 }, wkR = { 1: R.wgWerbung.rente / 12, 2: R.wgWerbung.rente / 12 };
     const wkTeil = pers.map(function (x, i) {
       const p = persNr(x, i), topf = x[4] ? null : x[0] === 'lohn' || x[0] === 'wfbm' ? wkL : x[0] === 'rente' ? wkR : null;
@@ -1525,7 +1528,7 @@ const Rules = (function () {
     const neu = wg27(h.heute), lohnP = {};
     pers.forEach(function (x, i) { if (x[0] === 'lohn' && !x[4]) { const p = persNr(x, i); lohnP[p] = (lohnP[p] || 0) + x[1]; } });
     pers.forEach(function (x, i) {
-      const p = persNr(x, i), t = tab(x);
+      const p = persNr(x, i), t = tab(x, p);
       const mini = neu && x[0] === 'lohn' && !x[4] && lohnP[p] <= h.minijob;
       const ab = [t[0], Math.max(t[1], abHi[p] || 0)];
       const wkHier = wkTeil[i]; wkSum += wkHier; if (!mini) wkSumLo += wkHier;

@@ -446,7 +446,7 @@
   "t.fehlt.vermoegen": "Enter your assets (savings), 0 if you have none.",
   "t.fehlt.miete": "Enter your rent, 0 if you pay none.",
   "t.fehlt.unterhalt": "Does the other parent pay child support? Enter the monthly amount, 0 if you get nothing. If the other parent pays no child support or too little, or has died, you may be able to get Unterhaltsvorschuss.",
-  "t.ohneUnterhalt": "This is worked out without child support and without Unterhaltsvorschuss. If you do get child support, the amounts from the office are usually lower.",
+  "t.ohneUnterhalt": "This is worked out without child support and without Unterhaltsvorschuss. If child support is paid, the amounts from the office are usually lower.",
   "first.text": "SoLo is not an app of a public authority. SoLo gives first guidance. Not legal advice. The office decides on your entitlement. Your information stays on this device unless you send something yourself.",
   "first.ok": "Understood",
   "first.kurz": "Not a government app, not legal advice. All entries stay on this device.",
