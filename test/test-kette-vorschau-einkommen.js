@@ -115,6 +115,10 @@ const FELDER = { jc: { 'bs-b-regel': 563, 'bs-b-kdu': 580, 'bs-b-eink': 300, 'bs
     // Genauer Rand: 1 € offen → ein um 1,50 € höheres Einkommen im Bescheid kann daran liegen; nichts mehr offen → sichere Abweichung, keine Frage
     for (const [v, frage] of [['199', true], ['200', false], ['0', false]]) { tippe(feld, v); tippe($('wg-b-eink'), '10'); await K.warte(0); const m = /Gesamteinkommen im MonatIm Bescheid: 10,00 € · Allgemeine Rechnung: ([\d.,]+) €/.exec($('wg-erg').textContent), e = m ? +m[1].replace(/\./g, '').replace(',', '.') : 0;
       tippe($('wg-b-eink'), String(Math.round((e + 1.5) * 100) / 100)); await K.warte(0); ck(`[vbe-uvg] ${v} € Unterhalt eingetragen, 200 € möglich: ${frage ? 'Frage bleibt' : 'keine Frage mehr'}`, e > 0 && /Gesamteinkommen im Monat/.test($('wg-erg').textContent) && u() === frage, [e, $('wg-erg').textContent.slice(0, 600)]); } }
+
+  // ---------- 6. Hinweis zum Elterngeld-Freibetrag: nur solange das Elterngeld offen ist, im nächsten Fall weg [vbe-eg] ----------
+  for (const [art, p] of [['jc', 'bs'], ['sa', 'ga'], ['fk', 'kz']]) { const da = () => !!$(p + '-eg-hinweis') && !$(p + '-eg-hinweis').hidden, eg = (vor) => HH([P(), P({ art: 'eg', brutto: 0, netto: 300, eg: { betrag: 300, vor, plus: false } })], { kinder: [{ alter: 1, gruppe: 'u6' }] });
+    leer(); lies(art, eg('')); const a = da(); leer(); const b = da(); lies(art, eg(2000)); ck(`[vbe-eg] ${ART[art]}: Hinweis nur bei offener Angabe, nach „Alles leeren“ weg`, a && !b && !da(), [a, b, da()]); }
   ck('keine Skriptfehler', !s.errors.length, s.errors.slice(0, 2));
   ende();
 })().catch((e) => { console.log('FAIL Abbruch: ' + (e && e.stack || e)); process.exit(1); });
