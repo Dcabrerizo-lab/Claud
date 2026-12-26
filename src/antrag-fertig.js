@@ -64,8 +64,10 @@ var AntragFertig = (function () {
   function gruppe(t) { t = txt(t); SEITEN.forEach(function (x) { t = t.replace(x[0], x[1]); }); return t || 'Weitere Angaben'; }
 
   function voll(p) { return txt(txt((p || {}).vor) + ' ' + txt((p || {}).nach)); }
-  // Neue Kinder im zweiten Satz: Ein Kind ohne Namen fällt nie weg und lässt keine Lücke (Prüfung 7a71dbad, N1)
-  function neueKinder(l) { var n = l.filter(Boolean), o = l.length - n.length; return und(o ? n.concat(o === 1 ? 'ein weiteres Kind' : o + ' weitere Kinder') : n); }
+  // Kinder im Satz „für …“: Ein Kind ohne Namen fällt nie weg und lässt keine Lücke (Prüfung 7a71dbad, N1). Nur der Nachname zählt nicht als Name: „für Beispiel“ könnte jeder in der Familie sein
+  function ganz(p) { return txt((p || {}).vor) ? voll(p) : ''; }
+  function kinderText(l) { return l.some(ganz) ? neueKinder(l) : l.length === 1 ? 'mein Kind' : 'meine ' + l.length + ' Kinder'; }
+  function neueKinder(l) { var n = l.map(ganz).filter(Boolean), o = l.length - n.length; return und(o ? n.concat(o === 1 ? 'ein weiteres Kind' : o + ' weitere Kinder') : n); }
   function und(l) { return l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1] : l[0] || ''; }
   // 'ja' | 'offen' | '': gemeinsame Regel src/ort-geheim.js. Offen heißt wie geheim: keine Anschrift, kein Ort, nur ohne den Satz dazu
   function geheim(antrag, a) { return /^(unterhaltsvorschuss|bildung)$/.test(antrag) ? OG().lage(a, antrag === 'unterhaltsvorschuss') : ''; }
@@ -87,7 +89,7 @@ var AntragFertig = (function () {
   // Kinder, die im abgeschickten Brief standen. Nur, wenn es eindeutig ist: Brief nicht von SoLo, mehrere Drucke mit verschiedenen Kindern oder für ein Kind wird nicht mehr beantragt → keine Namen
   function imBrief(v, a, am, heute) {
     var iso = am ? am.split('.').reverse().join('-') : '', l = (Array.isArray(v.drucke) ? v.drucke : []).filter(function (d) { return !iso || d.am <= iso; }); if (!l.length || l.some(function (d) { return (d.kinder || []).join() !== (l[0].kinder || []).join(); })) return []; var ids = l[0].kinder || []; if (ids.some(function (id) { return heute.indexOf(id) < 0; })) return [];
-    var n = ids.map(function (id) { return { id: id, name: voll(a.personen.filter(function (p) { return p.id === id; })[0]) }; }); return n.every(function (x) { return x.name; }) ? n : [];
+    var n = ids.map(function (id) { return { id: id, name: ganz(a.personen.filter(function (p) { return p.id === id; })[0]) }; }); return n.every(function (x) { return x.name; }) ? n : [];
   }
   function monate3(iso) { var d = iso.split('-').map(Number), m = d[1] + 3, j = d[0] + (m > 12 ? 1 : 0); m = m > 12 ? m - 12 : m; return j + '-' + ('0' + m).slice(-2) + '-' + ('0' + d[2]).slice(-2); }
   function vorabSetzen(antrag, a, i, werte, tag) {
@@ -114,6 +116,21 @@ var AntragFertig = (function () {
   function anschrift(ich) { var str = txt(txt(ich.str) + ' ' + (txt(ich.nr) === 'ohne' ? '' : txt(ich.nr))), ort = txt(txt(ich.plz) + ' ' + txt(ich.ort)); return (ich.jn || {}).keinWohnsitz === 'ja' ? ['zurzeit ohne feste Wohnung'] : str && ort ? [str, ort] : []; }
   // Wo wohnt, wer unterschreibt? Ein anderer Erwachsener mit eigener Anschrift (BAföG: Wohnsitz „anders“) bekommt seine; lebt er woanders und sie fehlt, bleiben Lücken
   function wohnt(a, i, x, vonMir) { var ich = a.personen[0] || {}, p = a.personen[i] || ich, b = /^(bafoeg|bab|abg)$/.test(x) ? p.baf || {} : {}; return vonMir ? ich : b.wohnsitz === 'anders' ? b : p.lebtWoanders ? {} : ich; }
+  // Unterhaltsvorschuss und Bildung schreiben ein Blatt je Kind hintereinander. Bei mehreren Kindern steht das Kind in jeder Überschrift, sonst liefen die Angaben unter „Wo das Kind lebt“ ineinander.
+  // Ein Kind, für das jemand anderes den Antrag stellt, steht gar nicht darin. Angaben zur antragstellenden Person und zum Konto gelten für alle und stehen einmal da
+  var FUER_ALLE = /^(Antragstellende|Familienstand$|Konto$)/;
+  function jeKind(zeilen, a, feld) {
+    var alle = a.personen.filter(function (p, n) { return n && p.rolle === 'kind'; }), l = alle.filter(function (p) { return (p[feld] || {}).status === 'beantragen'; }), eigen = function (p) { return !(feld === 'uvg' && p.uvg.eigen === 'nein'); }, viele = l.filter(eigen).length > 1, nr = -1, vorher = '';
+    return zeilen.filter(function (z) { var k = /^Kind:/.test(z.gruppe); if (k && !/^Kind:/.test(vorher)) nr++; vorher = z.gruppe; z.kind = l[nr]; return !z.kind || eigen(z.kind); }).map(function (z) {
+      var t = txt(z.gruppe), p = z.kind; if (!p || NUR_PERSON.test(t)) return z; if (FUER_ALLE.test(t)) return Object.assign({}, z, { gleich: true }); var kopf = /^Kind(:|$)/.test(t), wer = ganz(p) || (alle.length > 1 ? alle.indexOf(p) + 1 + '. Kind' : 'Kind');
+      return Object.assign({}, z, { gruppe: kopf && !ganz(p) ? wer : /^Kind:/.test(t) || (kopf && viele) ? 'Kind: ' + wer : viele ? wer + ': ' + t : t });
+    });
+  }
+  // Blätter lassen eine leere Zeile weg. Fehlt bei einer Person der Name, steht das da
+  function namenZeilen(l) {
+    if (!l.some(function (q) { return q[0] === 'Geburtsdatum'; })) return; var hat = function (r) { return l.some(function (q) { return r.test(q[0]); }); };
+    if (!hat(/^Name( |,|$)|^Nachname|^Familienname|^Vor- und/)) l.unshift(['Nachname', NACH]); if (!hat(/^Name( |,|$)|^Vorname|^Vor- und/)) l.unshift(['Vorname', NACH]);
+  }
   // o: { antrag, a, tag, land, zeilen: [{ gruppe, name, wert, person? }], fragen (Zeilen sind Fragen), unterlagen: [{ h: Kürzel aus vonHand, t: Text }], stelle: { empfaenger, sicher } | null, personen: [Stelle in a.personen], zweite: 'Bezeichnung' }
   function bauen(o) {
     var L = leistung(o.antrag, o.a, (o.personen || [])[0]); if (!L) return []; var wen = L.jePerson && (o.personen || []).length ? o.personen : [0];
@@ -122,23 +139,24 @@ var AntragFertig = (function () {
   function eins(o, i, mehrere) {
     var a = o.a, x = art(o.antrag, a, i), L = leistung(o.antrag, a, i), ich = a.personen[0] || {}, p = a.personen[i] || ich, alter = K().alter(p.geb, o.tag), klein = i > 0 && alter !== null && alter < 18, vonMir = !i || klein, wer = vonMir ? ich : p, zu = geheim(o.antrag, a), nurJa = zu === 'ja'; if (!L) return null;
     var mein = o.zeilen.filter(function (z) { return z.person == null || !L.jePerson || z.person === i; }), st = stufe({ antrag: o.antrag, a: a, land: o.land, zeilen: mein, offen: o.offen, person: i }); if (st.stufe === 'C') return null;
-    var kinder = fuerKinder(L, a).map(voll).filter(Boolean), fuer = kinder.length ? ' für ' + und(kinder) : klein ? ' für ' + (p.rolle === 'kind' ? 'mein Kind ' : '') + voll(p) : '';
+    var kinder = fuerKinder(L, a), fuer = kinder.length ? ' für ' + kinderText(kinder) : klein ? ' für ' + txt(p.rolle === 'kind' ? 'mein Kind ' + ganz(p) : ganz(p) || 'eine minderjährige Person') : '';
     if (x === 'unterhaltsvorschuss' && !kinder.length) return null; // nicht der eigene Elternteil oder kein Kind: Den Antrag stellt jemand anderes
-    var namen = a.personen.slice(1).map(function (y) { return txt(y.vor); }), ortDa = mein.some(function (z) { return z.name === 'Straße' && txt(z.wert); }), g = [], unter = (o.unterlagen || []).map(function (u) { return unterlage(u.h, u.t); }), kopien = [], da = {}; if (!L.nurBrief) mein.forEach(function (z) {
+    var namen = a.personen.slice(1).map(function (y) { return txt(y.vor); }), ortDa = mein.some(function (z) { return z.name === 'Straße' && txt(z.wert); }), g = [], unter = (o.unterlagen || []).map(function (u) { return unterlage(u.h, u.t); }), kopien = [], da = {}; if (!o.fragen && /^(unterhaltsvorschuss|bildung)$/.test(x)) mein = jeKind(mein, a, L.kinder); if (!L.nurBrief) mein.forEach(function (z) {
       if (o.fragen && /^Wo wohn(st du|t ihr)\?$/.test(z.name) && ortDa) return; if (NUR_PERSON.test(z.gruppe) || NIE.test(z.name) || (x === 'ausweis' && STEUER.test(z.name))) return; if (z.gruppe === 'Zum Abschicken') { if (/^Kopie beilegen/.test(z.name) && txt(z.wert)) kopien.push(txt(z.wert) + ' (Kopie)'); if (!/^Weitere/.test(z.name)) return; }
       var t = z.gruppe === 'Zum Abschicken' ? 'Wohnung' : gruppe(z.gruppe), w = /^bleibt leer/.test(txt(z.wert)) ? txt(z.wert) : offenWert(z.wert) ? '' : neutral(txt(z.wert)), y = g.filter(function (q) { return q.titel === t; })[0]; if (/^bleibt leer/.test(w)) w = /geheim/.test(w) && nurJa ? GEHEIM : ''; if (!y) g.push(y = { titel: t, zeilen: [] });
       var alt = txt(z.name), neu = o.fragen ? stichwort(x, z, namen) : alt; if (neu !== alt && y.zeilen.some(function (q) { return q[0] === neu && q[1] !== (w || NACH); })) neu = alt; // gleiches Stichwort, andere Antwort: Frage stehen lassen
-      var kenn = t + '|' + neu + '|' + w; if (da[kenn] && w) return; da[kenn] = true; y.zeilen.push([(!o.fragen && Object.prototype.hasOwnProperty.call(NAMEN, alt) && NAMEN[alt]) || neu, w || NACH]);
+      var kenn = t + '|' + neu + '|' + w; if (da[kenn] && (w || z.gleich)) return; da[kenn] = true; y.zeilen.push([(!o.fragen && Object.prototype.hasOwnProperty.call(NAMEN, alt) && NAMEN[alt]) || neu, w || NACH]);
     });
+    if (!o.fragen) g.forEach(function (y) { namenZeilen(y.zeilen); });
     var vb = vorab(o.antrag, a, i, o.tag), kopfZ = anschrift(wohnt(a, i, x, vonMir)), LEER = '______________________________', abs = [voll(wer) || '______________________________'].concat(nurJa ? [] : zu || !kopfZ.length ? [LEER, LEER] : kopfZ);
     // Der Antrag steht immer drin, ohne Bedingung und für alle Kinder von heute, auch wenn der kurze Brief schon weg ist. Der frühere Antrag bleibt ausdrücklich stehen; neue Kinder bekommen einen eigenen Satz (Prüfungen 7b2325be E2, a13ca147 E2a, 47129b79)
     var satz = L.was.split('. '), was = satz[0], mehr = satz[1] ? ' ' + satz[1] + '.' : '', ende = L.ab ? FRUEH : '', los = 'Hiermit beantrage ich ', wen = fuer, dazu = '';
     if (vb.ab === 'ja') {
-      var im = vb.kinder.map(function (k) { return k.id; }), neue = im.length ? fuerKinder(L, a).filter(function (k) { return im.indexOf(k.id) < 0; }).map(voll) : [], alte = L.kinder ? (im.length ? ' für ' + und(vb.kinder.map(function (k) { return k.name; })) : '') : fuer;
+      var im = vb.kinder.map(function (k) { return k.id; }), neue = im.length ? fuerKinder(L, a).filter(function (k) { return im.indexOf(k.id) < 0; }) : [], alte = L.kinder ? (im.length ? ' für ' + und(vb.kinder.map(function (k) { return k.name; })) : '') : fuer;
       los = 'Meinen ' + L.betreff.replace(/ \(.*\)$/, '') + alte + (vb.am ? ' vom ' + vb.am : '') + ' halte ich aufrecht; er wird durch dieses Schreiben nicht ersetzt, und sein Eingangsdatum gilt weiter. Hier reiche ich die Angaben nach. Nur vorsorglich beantrage ich hiermit ';
       if (im.length) wen = alte; if (neue.length) dazu = ' Für ' + neueKinder(neue) + ' beantrage ich hiermit ' + was + ende + '.';
     }
-    var ab = ['Sehr geehrte Damen und Herren,', los + (L.ab ? was : was.replace(/,$/, '')) + wen + ende + '.' + mehr + dazu, 'Geburtsdatum: ' + (K().datumLage(wer.geb, 'vor', o.tag) || NACH) + (fuer && klein ? ', ' + voll(p) + ': ' + txt(p.geb) : '')];
+    var ab = ['Sehr geehrte Damen und Herren,', los + (L.ab ? was : was.replace(/,$/, '')) + wen + ende + '.' + mehr + dazu, 'Geburtsdatum: ' + (K().datumLage(wer.geb, 'vor', o.tag) || NACH) + (fuer && klein ? ', ' + (ganz(p) || (p.rolle === 'kind' ? 'mein Kind' : 'minderjährige Person')) + ': ' + txt(p.geb) : '')];
     if (nurJa) ab.push(OG().TEXT.satz);
     ab.push(L.nurBrief ? 'Die ausgefüllten Formblätter und Nachweise reiche ich nach.' : 'Meine Angaben stehen auf den folgenden Seiten. Was dort noch fehlt, reiche ich nach.');
     if (!nurJa) ab.push(L.nurBrief ? 'Bitte bestätigen Sie mir den Eingang dieses Antrags.' : SATZ_AMT); // Wohnort geheim: keine Bitte um Post
@@ -146,7 +164,7 @@ var AntragFertig = (function () {
     var sign = ['Unterschrift']; if (x === 'elterngeld') sign.push('Unterschrift des anderen Elternteils (entfällt bei Alleinerziehenden)'); else if (/^(bafoeg|bab|abg)$/.test(x) && alter !== null && alter < 18) sign.push('Unterschrift der gesetzlichen Vertretung'); else if (o.zweite) sign.push(o.zweite);
     return { name: voll(p), mehrere: mehrere, stufe: st.stufe, text: st.text, hinweis: drucken(x), nurBrief: !!L.nurBrief, betreff: L.betreff, ohneAnschrift: ohne, person: i, ortlos: !!zu, geheim: zu,
       brief: { absender: abs, empfaenger: ohne ? [L.stelle, LEER, LEER] : s, absaetze: ab, gruss: 'Mit freundlichen Grüßen' }, gruppen: g, frage: !!o.fragen && g.some(function (y) { return y.zeilen.some(function (q) { return /\?/.test(q[0]); }); }),
-      unterlagen: L.nurBrief ? [] : (kopien.length ? kopien.concat(unter.filter(function (u) { return u !== PAPIER.nachweisKopie; })) : unter).filter(function (u, n, l) { return u && l.indexOf(u) === n; }), unterschriften: sign, dateiname: L.betreff.replace(/ \(.*\)$/, '') + (mehrere ? ' ' + voll(p) : '') };
+      unterlagen: L.nurBrief ? [] : (kopien.length ? kopien.concat(unter.filter(function (u) { return u !== PAPIER.nachweisKopie; })) : unter).filter(function (u, n, l) { return u && l.indexOf(u) === n; }), unterschriften: sign, dateiname: L.betreff.replace(/ \(.*\)$/, '') + (mehrere ? ' ' + (ganz(p) || 'Person ' + (i + 1)) : '') };
   }
   // Kürzel aus vonHand() → Name des Schriftstücks für die Liste ans Amt (die Sätze der Fragen-Tabellen sind Anweisungen an die Person). beilage:* heißt dort schon wie das Schriftstück
   var PAPIER = {
@@ -185,7 +203,7 @@ var AntragFertig = (function () {
     var unterschrift = function () { platz(70 + 45 * d.unterschriften.length); luft(28); akt.push({ l: [LI, y, LI + 150] }); luft(3); text(d.ortlos ? 'Datum' : 'Ort, Datum', { g: 9 }); d.unterschriften.forEach(function (u) { luft(30); akt.push({ l: [LI, y, LI + 260] }); luft(3); text(u, { g: 9 }); }); };
     // Angaben und Unterlagen
     if (!d.nurBrief) {
-      neu(); text('Angaben zum Antrag', { g: 15, fett: true }); text(d.betreff + (d.brief.absender[0] ? ', ' + d.brief.absender[0] : ''), { g: 10 }); if (d.frage) { luft(4); text(FRAGEN_SATZ, { g: 10 }); }
+      neu(); text('Angaben zum Antrag', { g: 15, fett: true }); text(d.betreff + (d.brief.absender[0] && !/^_/.test(d.brief.absender[0]) ? ', ' + d.brief.absender[0] : ''), { g: 10 }); if (d.frage) { luft(4); text(FRAGEN_SATZ, { g: 10 }); }
       d.gruppen.forEach(function (gr) {
         var ersteH = gr.zeilen.length ? hoehe(gr.zeilen[0]) : 0; if (y - (34 + Math.min(ersteH, 200)) < UN) neu(); else luft(12); text(gr.titel, { g: 12, fett: true }); luft(3);
         gr.zeilen.forEach(function (z) {

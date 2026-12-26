@@ -2126,7 +2126,7 @@
   var genauHolt = '';
   function genauLaden(ids) {
     if (genauDa() || genauHolt === lang || !window.AntragswegApp || typeof Promise === 'undefined' || !ids.some(function (r) { return r.id === 'ggeld'; })) return;
-    var l = genauHolt = lang, los = function () { if (window.AntragSprache) window.AntragSprache.laden(l, function (ok) { if (ok && lang === l) mappeNeuBald(); }); };
+    var l = genauHolt = lang, los = function () { if (window.AntragSprache) window.AntragSprache.laden(l, function (ok) { if (!ok) frei(); else if (lang === l) mappeNeuBald(); }); else frei(); }, frei = function () { if (genauHolt === l) genauHolt = ''; }; // nicht geladen: beim nächsten Aufbau der Mappe noch einmal, auch in derselben Sprache
     Promise.resolve().then(function () { if (window.AntragSprache || !AntragswegApp.lader) los(); else AntragswegApp.laden(los); });
   }
   // Genaue Liste des Jobcenters (src/formulare.js, dort Deutsch): Punkte, die dieselbe Sache meinen, gehen in der gemeinsamen Liste auf (Text der genauen Liste gewinnt)
