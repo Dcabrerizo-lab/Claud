@@ -8,6 +8,7 @@ app/package-lock.json linguist-generated=true
 # Binärdateien
 *.zip binary
 *.png binary
+*.gz binary
 *.woff2 binary
 *.ttf binary
 # Angehängte Listen ohne Konflikt zusammenführen (beide Seiten bleiben). Reste wie doppelte Zeilen meldet

@@ -21,6 +21,7 @@
  "kto.ui.betrag": "Aylık tutar",
  "kto.ui.art": "Tür",
  "kto.ui.person": "Kimin için?",
+ "kto.ui.personFrage": "Bu para kimin için? Lütfen önce kişiyi seç. Sonra kutuyu işaretleyebilirsin.",
  "kto.ui.p1": "Kişi 1",
  "kto.ui.p2": "Kişi 2",
  "kto.ui.an": "Aktar",
@@ -88,5 +89,6 @@
  "kto.ui.rueck": "Bu ödemelerden biri geri iade edildi. SoLo onu saymadı. Lütfen kontrol et.",
  "kto.ui.art9": "SoLo bazı işlemleri bilerek göstermez, örneğin sağlık, din, sendika veya siyasi partiyle ilgili olanları. Gerekirse bu tutarları kendin gir.",
  "kto.ui.betragPruefen": "Tutar güvenilir biçimde okunamadı ya da bu işlemde birden fazla tutar vardı. Lütfen hesap özetiyle karşılaştır.",
- "kto.ui.mieteTeile": "Check'te kira, yan giderler ve ısınma ile birlikte sayılır. İkisi de bu tutara dahil mi? Değilse toplam tutarı gir."
+ "kto.ui.mieteTeile": "Check'te kira, yan giderler ve ısınma ile birlikte sayılır. İkisi de bu tutara dahil mi? Değilse toplam tutarı gir.",
+ "kto.ui.mieteStrom": "İşlem metninde “Strom” (elektrik) de yazıyor. Kira sözleşmesinde elektrik için ayrı bir tutar var mı? O zaman onu çıkar. Yoksa kirayı olduğu gibi bırak."
 }

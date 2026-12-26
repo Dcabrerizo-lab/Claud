@@ -50,7 +50,7 @@ var Ausfuellhilfe = (function () {
     if (echt) return echt.einstieg(ziel);
     if (!ziel || ziel.querySelector('[data-afh-einstieg]')) return;
     var b = document.createElement('button');
-    b.type = 'button'; b.className = 'btn primary afh-einstieg'; b.textContent = ctx && ctx.t ? ctx.t('briefe.formular') : '';
+    b.type = 'button'; b.className = 'btn ghost afh-einstieg'; b.textContent = ctx && ctx.t ? ctx.t('briefe.formular') : '';
     b.setAttribute('data-afh-einstieg', ''); b.setAttribute('data-t', 'briefe.formular');
     b.addEventListener('click', function () { oeffnen(null); });
     var box = document.createElement('div'); box.className = 'btns afh-einstieg-box'; box.appendChild(b);

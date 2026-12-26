@@ -8,7 +8,7 @@
 //   Beratungsmodus bleibt die Berater-Startseite (Stil-Regel html.ber-an blendet #dwStart aus). Alle Texte dw.* in 13 Sprachen + Einfache Sprache.
 // [design-weich-zahnrad] Zahnrad auf jeder Seite oben rechts neben „Hilfe“ (auch Antragsmappe, Ausfüllhilfe, Unterseiten): öffnet die Einstellungen,
 //   „← Zurück“ führt zur selben Stelle mit denselben Eingaben; PIN-Sperre und Ansicht für Ratsuchende werden nicht umgangen.
-// [design-weich-antrag] „Antrag ausfüllen“: ohne Check-Ergebnis Auswahl der Ausfüllhilfe, mit Ergebnis die Antragsmappe.
+// [design-weich-antrag] „Antrag ausfüllen“: direkt die Auswahl der Anträge (src/antragsweg-app.js wahlSeite); mit Check-Ergebnis passende zuerst und ein Link zur Antragsmappe.
 // [design-weich-wechsel] Fehlerart „Daten anderer sichtbar“ (Fund 14.12.2026, ansicht-rs-leck zeitweise rot): Die Frist-Kachel zeigt nach einem
 //   Vorgangswechsel sofort nichts mehr vom vorigen Vorgang (Gegenprobe: zurück zum Vorgang mit Frist zeigt sie wieder).
 // [design-weich-kontrast] Farbpaare erfüllen WCAG AA (Text mind. 4,5 : 1), auch Seitenleiste, Kennzahlen und Farbmarken der Berater-Ansicht.
@@ -81,7 +81,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 
   // ---------- Texte: 13 Sprachen + Einfache Sprache ----------
   const KEYS = ['dw.hallo', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
-  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.kpi.beratungen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
+  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
   const SPR = ['de', 'en', 'ar', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json'), 'utf8')); const fehlt = KEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich] Texte vollständig: ' + l, !fehlt.length, fehlt); });
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'faelle', l + '.json'), 'utf8')); const fehlt = BKEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich-berater] Texte vollständig: ' + l, !fehlt.length, fehlt); });
@@ -120,10 +120,10 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     A.klick(A.$('goPflege')); await warte(30);
     check('[design-weich] „Pflege einschätzen“ öffnet Pflege', /^pflege/.test(ansicht(A) || ''), ansicht(A));
     nav(A, 'start'); await warte(30);
-    A.klick(A.$('dwAntrag')); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); await warte(50);
-    check('[design-weich-antrag] „Antrag ausfüllen“ ohne Check-Ergebnis: Auswahl der Ausfüllhilfe (5 Anträge), keine leere Mappe, kein stummer Sprung zum Check', !!A.$('afh') && !A.$('afh').hidden && A.d.querySelectorAll('[data-afh-wahl]').length === 5 && A.$('mappe').hidden === true && ansicht(A) === 'start', ansicht(A));
-    A.klick(A.$('afhClose')); await warte(50);
-    check('[design-weich-antrag] Zurück aus der Ausfüllhilfe: wieder die Startseite', A.$('afh').hidden && ansicht(A) === 'start' && !A.$('app').classList.contains('pm'));
+    A.klick(A.$('dwAntrag')); await bis(() => !!A.$('aw') && !A.$('aw').hidden, 8000); await warte(50);
+    check('[design-weich-antrag] „Antrag ausfüllen“ ohne Check-Ergebnis: Auswahl aller 16 Anträge, kein Link zu einer leeren Mappe, kein stummer Sprung zum Check', !!A.$('aw') && !A.$('aw').hidden && A.d.querySelectorAll('#aw [data-aw-wahl]').length === 16 && !A.d.querySelector('#aw .aw-zur-mappe') && !!A.d.querySelector('#aw .aw-zum-check') && A.$('mappe').hidden === true && ansicht(A) === 'start', ansicht(A));
+    A.klick(A.$('awClose')); await warte(50);
+    check('[design-weich-antrag] Zurück aus der Auswahl: wieder die Startseite', A.$('aw').hidden && ansicht(A) === 'start' && !A.$('app').classList.contains('pm'));
     nav(A, 'start'); await warte(30);
     A.klick(A.$('navSuche')); await warte(30);
     check('[design-weich] Suche in der Leiste öffnet das Such-Fenster', A.$('suFenster').hidden === false);
@@ -137,12 +137,14 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich] keine Skriptfehler (Bedienung)', !A.errors.length, A.errors);
     A.w.close();
   }
-  // ---------- „Antrag ausfüllen“ mit Check-Ergebnis: Antragsmappe öffnet ----------
+  // ---------- „Antrag ausfüllen“ mit Check-Ergebnis: Auswahl mit passenden Anträgen, von dort zur Antragsmappe ----------
   {
     const HH = { adults: 1, kids: 1, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '1600', ek1Netto: '1250', miete: '750', plz: '90402', vermoegen: '500', bezug: {} };
     const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.state': JSON.stringify({ s: HH, p: {}, e: true }), 'lotse.checkWeg': 'alles' }); await bereit(A); await warte(200);
-    A.klick(A.$('dwAntrag')); await bis(() => A.$('mappe').hidden === false, 4000);
-    check('[design-weich-antrag] „Antrag ausfüllen“ mit Check-Ergebnis: Antragsmappe öffnet (wie bisher)', A.$('mappe').hidden === false, ansicht(A));
+    A.klick(A.$('dwAntrag')); await bis(() => !!A.d.querySelector('#aw .aw-zur-mappe'), 8000);
+    check('[design-weich-antrag] mit Check-Ergebnis: passende Anträge zuerst, übrige zugeklappt', !!A.d.querySelector('#aw .aw > .aw-antraege [data-aw-wahl]') && !!A.d.querySelector('#aw details.aw-mehr:not([open]) [data-aw-wahl]') && A.d.querySelectorAll('#aw [data-aw-wahl]').length === 16);
+    A.klick(A.d.querySelector('#aw .aw-zur-mappe')); await bis(() => A.$('mappe').hidden === false, 4000);
+    check('[design-weich-antrag] Link „Zur Antragsmappe“: Mappe offen, Auswahl zu', A.$('mappe').hidden === false && A.$('aw').hidden, ansicht(A));
     check('[design-weich] keine Skriptfehler (Antragsmappe)', !A.errors.length, A.errors);
     A.w.close();
   }
@@ -173,16 +175,18 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     await rundreise('Mein Ordner', async () => { await zuStart(); nav(A, 'ordner'); });
     await rundreise('Mein Ordner → Fristen', async () => { await zuStart(); nav(A, 'ordner'); await warte(50); A.klick(A.$('or-fristliste')); });
     await rundreise('Mein Ordner → Meine Anträge', async () => { await zuStart(); nav(A, 'ordner'); await warte(50); A.klick(A.$('or-antraege')); });
-    await rundreise('Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !A.$('mappe').hidden, 3000); });
+    await rundreise('Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !!A.d.querySelector('#aw .aw-zur-mappe'), 8000); A.klick(A.d.querySelector('#aw .aw-zur-mappe')); await bis(() => !A.$('mappe').hidden, 3000); });
     await rundreise('Ausfüllhilfe Auswahl', async () => { await zuStart(); A.w.Ausfuellhilfe.oeffnen(null); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); });
-    await rundreise('Ausfüllhilfe Wohngeld über der Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !A.$('mappe').hidden, 3000); A.w.Ausfuellhilfe.oeffnen('wohngeld'); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); });
+    await rundreise('Ausfüllhilfe Wohngeld über der Antragsmappe', async () => { await zuStart(); A.klick(A.$('dwAntrag')); await bis(() => !!A.d.querySelector('#aw .aw-zur-mappe'), 8000); A.klick(A.d.querySelector('#aw .aw-zur-mappe')); await bis(() => !A.$('mappe').hidden, 3000); A.w.Ausfuellhilfe.oeffnen('wohngeld'); await bis(() => !!A.$('afh') && !A.$('afh').hidden, 3000); });
     // nach der Ausfüllhilfe über der Mappe: Zurück aus dem Blatt führt wieder in die Mappe
     A.klick(A.$('afhClose')); await warte(50);
     check('[design-weich-zahnrad] nach dem Rückweg: Ausfüllhilfe schließen führt wieder in die Antragsmappe', !A.$('mappe').hidden);
     A.klick(A.$('mappeClose')); await warte(30);
     // Einstellungen anders verlassen (Leiste): Rückweg verfällt
     nav(A, 'ordner'); await warte(30); A.klick(A.$('dwZahnradW')); await warte(50); nav(A, 'start'); await warte(50); nav(A, 'einst'); await warte(30);
-    check('[design-weich-zahnrad] Einstellungen über die Leiste/anders verlassen: kein alter Rückweg', A.$('dwEinstZurueckZeile').hidden);
+    if (A.d.documentElement.classList.contains('pc-rs')) { // PC-Ansicht ab 1024 px: „Einstellungen“ steht in der Leiste, „Zurück“ führt zur Seite davor (hier Start), nie zum alten Rückweg
+      check('[design-weich-zahnrad] PC: Einstellungen über die Leiste haben „Zurück“', !A.$('dwEinstZurueckZeile').hidden); A.klick(A.$('dwEinstZurueckZeile').querySelector('button')); await warte(60); check('[design-weich-zahnrad] PC: Rückweg zur Seite davor, kein alter', ansicht(A) === 'start', ansicht(A));
+    } else check('[design-weich-zahnrad] Einstellungen über die Leiste/anders verlassen: kein alter Rückweg', A.$('dwEinstZurueckZeile').hidden);
     // PIN-Sperre: App dahinter inert → Zahnrad öffnet nichts
     nav(A, 'ordner'); await warte(30); A.$('app').inert = true; A.klick(A.$('dwZahnradW')); await warte(50);
     check('[design-weich-zahnrad] PIN-Sperre (App inert): Zahnrad öffnet nichts', ansicht(A) === 'ordner'); A.$('app').inert = false;
@@ -267,7 +271,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich-berater] Beratungsmodus: ber-an, Berater-Startseite, kein Ratsuchenden-Kopf', h.classList.contains('ber-an') && !S.$('bwStart').hidden);
     check('[design-weich-berater] Gruß nach Tageszeit und „Neuer Fall“ oben', ['Guten Morgen', 'Guten Tag', 'Guten Abend'].includes((S.d.querySelector('.bw-gruss') || {}).textContent) && S.$('bwNeu').closest('.bw-top') !== null);
     const kz = (id) => { const e = S.$(id); return e ? e.querySelector('.bw-kpi-z').textContent + '|' + e.querySelector('.bw-kpi-t').textContent : null; };
-    check('[design-weich-berater] Kennzahlen: 3 Fälle, 1 Frist in 7 Tagen (rot); ohne Statistik keine Karte „Beratungen diesen Monat“', kz('bwKpiFaelle') === '3|Fälle' && kz('bwKpiFristen') === '1|Fristen in 7 Tagen' && S.$('bwKpiFristen').classList.contains('bw-kpi-frist') && !S.$('bwKpiBeratungen'), [kz('bwKpiFaelle'), kz('bwKpiFristen'), !!S.$('bwKpiBeratungen')]);
+    check('[design-weich-berater] Kennzahlen: 3 Fälle, 1 Frist in 7 Tagen (rot); ohne Statistik keine Karte „Abgeschlossene Beratungen diesen Monat“', kz('bwKpiFaelle') === '3|Fälle' && kz('bwKpiFristen') === '1|Fristen in 7 Tagen' && S.$('bwKpiFristen').classList.contains('bw-kpi-frist') && !S.$('bwKpiBeratungen'), [kz('bwKpiFaelle'), kz('bwKpiFristen'), !!S.$('bwKpiBeratungen')]);
     check('[design-weich-berater] Farbmarken nur aus vorhandenen Angaben: Alpha Check, Beta Pflege + Bescheid, Gamma keine (Gegenprobe)', marken(S, 'Frau Alpha') === 'check' && marken(S, 'Herr Beta') === 'pflege,bescheid' && marken(S, 'Gamma') === '', [marken(S, 'Frau Alpha'), marken(S, 'Herr Beta'), marken(S, 'Gamma')]);
     check('[design-weich-berater] Frist mit Datum in der Zeile (Alpha), keine erfundene Frist bei Beta/Gamma', /\d{2}\.\d{2}\.\d{4}/.test(zeile(S, 'Frau Alpha').querySelector('.bw-c3').textContent) && /keine/.test(zeile(S, 'Gamma').querySelector('.bw-c3').textContent) && /keine/.test(zeile(S, 'Herr Beta').querySelector('.bw-c3').textContent));
     check('[design-weich-berater] Statistik aus: kein Leistenpunkt „Statistik“ (html.bw-stat-an fehlt)', !h.classList.contains('bw-stat-an'));
@@ -281,7 +285,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich-berater] „Fälle“ in der Leiste setzt den Filter zurück', namen().length === 3 && !S.$('bwFilter'));
     // Statistik einschalten: Karte und Leistenpunkt erscheinen
     K.nav(S, 'einst'); await K.warte(20); S.w.__solo.unterseite('einst', 'fach'); await K.warte(20); S.$('stAnBtn').click(); await K.warte(30); K.nav(S, 'start'); await K.warte(60);
-    check('[design-weich-berater] Statistik an: Karte „Beratungen diesen Monat“ (Zahl aus der Statistik), Leistenpunkt „Statistik“', !!S.$('bwKpiBeratungen') && /^\d+\|Beratungen diesen Monat$/.test(kz('bwKpiBeratungen')) && h.classList.contains('bw-stat-an'), kz('bwKpiBeratungen'));
+    check('[design-weich-berater] Statistik an: Karte „Abgeschlossene Beratungen diesen Monat“ (Zahl aus der Statistik), Leistenpunkt „Statistik“', !!S.$('bwKpiBeratungen') && /^\d+\|Abgeschlossene Beratungen diesen Monat$/.test(kz('bwKpiBeratungen')) && h.classList.contains('bw-stat-an'), kz('bwKpiBeratungen'));
     S.$('navStat').click(); await K.bis(() => S.$('stBereich') && S.$('stBereich').open, 3000);
     check('[design-weich-berater] Leistenpunkt „Statistik“ öffnet die Statistik', S.$('app').getAttribute('data-ansicht') === 'einst' && S.$('stBereich').open);
     check('[design-weich-berater] keine Skriptfehler', !S.errors.length, S.errors);

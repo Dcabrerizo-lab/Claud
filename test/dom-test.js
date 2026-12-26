@@ -43,7 +43,9 @@ check('Start ohne Beispielwerte: leeres Formular', d.getElementById('ek1Brutto')
 check('[hilfen-aufraeumen] Start ohne Karten und ohne Kasten „So geht\'s“', d.getElementById('cards').innerHTML === '' && cards().length === 0, d.getElementById('cards').innerHTML.slice(0, 200));
 check('Start: Beispiel-Hinweis versteckt', d.getElementById('sampleNotice').hidden === true);
 beispiel('p1');
-check(KARTEN.length + ' Ergebnis-Karten', cards().length === KARTEN.length, cards().length);
+// Rundfunk ist an eine befreiende Leistung gekoppelt (Zeile in deren Karte) oder hat eine eigene Karte, nie beides und nie keins ([rf-koppeln])
+const alleKarten = () => cards().length + (d.querySelector('#c-rundfunk') ? 0 : d.querySelector('#cards .karte-rf') ? 1 : 0) === KARTEN.length;
+check(KARTEN.length + ' Ergebnis-Karten', alleKarten(), cards().length);
 check('Beispiel 1: Wohngeld, Kinderzuschlag, Kindergeld wahrscheinlich', ['Wohngeld', 'Kinderzuschlag', 'Kindergeld'].every((n) => level(n) === 'ja'), names() + ' | ' + pills());
 check('Zusammenfassung zeigt Anzahl', /\d+ wahrscheinlich/.test(d.getElementById('count').textContent), d.getElementById('count').textContent);
 check('Unwahrscheinliche Leistungen sind eingeklappt gruppiert', d.querySelector('.neinbox') !== null && d.querySelector('.neinbox').open === false);
@@ -120,7 +122,7 @@ setChk('b-grundsicherungsgeld', true);
 check('Grundsicherungsgeld: Hinweis in der Wohngeld-Karte', /Du bekommst Grundsicherungsgeld/.test(d.getElementById('c-wohngeld').textContent));
 beispiel('p1');
 d.getElementById('adults2').checked = true; fire(d.getElementById('adults2'), 'change');
-check('Zwei Erwachsene werden übernommen', cards().length === KARTEN.length);
+check('Zwei Erwachsene werden übernommen', alleKarten());
 
 // ---------- Einkommen je Person: nur passende Felder, verständliche Beschriftung ----------
 beispiel('p1');
@@ -158,9 +160,10 @@ check('Große Schrift schaltet Klasse', d.getElementById('app').classList.contai
 
 // Leere Eingaben
 ['miete', 'ek1Brutto', 'ek1Netto', 'vermoegen'].forEach((k) => setNum(k, ''));
-check('Leere Felder erzeugen keinen Fehler', errors.length === 0 && cards().length === KARTEN.length, errors.join('; '));
+check('Leere Felder erzeugen keinen Fehler', errors.length === 0 && alleKarten(), errors.join('; '));
 
 // ---------- Sprachen ----------
+const { NUR_DEUTSCH } = require('../scripts/build.js'); // Statistik der Beratungsstelle: nur Deutsch (Entscheidung David 25.12.2026)
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
 LANGS.forEach((l) => {
   beispiel('p1');
@@ -169,7 +172,7 @@ LANGS.forEach((l) => {
   const app = d.getElementById('app');
   check(l + ': Sprache und Schreibrichtung gesetzt', app.getAttribute('lang') === l && app.getAttribute('dir') === dict['meta.dir']);
   check(l + ': Überschrift "Deine Angaben" übersetzt', d.getElementById('h-form').textContent === dict['h.form']);
-  const raw = [...d.querySelectorAll('[data-t]')].filter((el) => el.textContent !== dict[el.getAttribute('data-t')]);
+  const raw = [...d.querySelectorAll('[data-t]')].filter((el) => el.textContent !== (NUR_DEUTSCH.includes(el.getAttribute('data-t')) ? I18N.de : dict)[el.getAttribute('data-t')]);
   check(l + ': alle ' + d.querySelectorAll('[data-t]').length + ' beschrifteten Elemente stimmen mit dem Wörterbuch überein', raw.length === 0, raw.map((e) => e.getAttribute('data-t')).join(','));
   const visible = d.getElementById('app').textContent;
   check(l + ': keine unaufgelösten Platzhalter oder Schlüssel in der Oberfläche', !/\{\w+\}/.test(visible) && ![...d.querySelectorAll('#app *')].some((e) => e.children.length === 0 && /^(h|t|s|z|n|lvl|f|c|bz|cb|lg)\.[\w.]+$/.test(e.textContent.trim())));
@@ -234,6 +237,7 @@ check('[antraege] Wohngeld: Link auf die amtliche Seite, Satz unter dem Knopf, A
 check('[antraege] Wohngeld Bayern: Online-Antrag BayernPortal als Textlink (kein zweiter Knopf)', !!wgZeile && !!wgZeile.querySelector('.form-link2 a[href="https://www.bayernportal.de/dokumente/onlineservice/41887779239"]') && !wgZeile.querySelector('a.btn[href*="bayernportal"]'));
 const uvgZeile = d.querySelector('[data-ant="b-uvg"]');
 check('[antraege] Anschreiben-Zeile nennt den Empfänger, Brief zugeklappt', !!uvgZeile && /^An: Stadt Erlangen/.test(uvgZeile.querySelector('.ant-an').textContent) && !uvgZeile.querySelector('details.ant-zeigen').open);
+check('Druck: Mappe fragt nicht nach dem geheimen Wohnort, ein Angabenblatt mit Anschrift', !d.getElementById('mappeOg') && !d.getElementById('m-angaben-2') && /Hauptstraße 1/.test(d.getElementById('m-angaben').textContent) && !/Nur für:|Nicht abgeben/.test(d.getElementById('m-angaben').textContent));
 const pages = [...d.querySelectorAll('#mappeBody .page')];
 check('Druck: ein Brief (Unterhaltsvorschuss), Angabenblatt, Unterlagen- und Formularliste; alles nur im Druck', pages.length === 3 && pages.every((p) => p.classList.contains('nur-druck')), pages.length);
 const txt = pages.map((p) => p.textContent).join('\n');
@@ -391,7 +395,7 @@ setTimeout(async () => {
   const title = html.match(/<title>(.*?)<\/title>/)[1];
   check('Titel ist ein Name', title === 'SoLo – Sozialleistungslotse');
   check('Dunkelmodus doppelt definiert', (html.match(/color-scheme: dark/g) || []).length >= 2);
-  check('Kein horizontales Scrollen erzwungen', !/min-width:\s*\d{4,}px/.test(html));
+  check('Kein horizontales Scrollen erzwungen', !/[^(]min-width:\s*\d{4,}px/.test(html));
   check('Große Schrift: Kartentitel brechen lange Wörter um (kein seitliches Scrollen)', /\.card header > div \{ min-width: 0;/.test(html) && /\.card header h3 \{ overflow-wrap: anywhere; hyphens: manual;/.test(html) && /\.auf-titel \{[^}]*overflow-wrap: anywhere/.test(html) && /\.ant-zeile h4 \{[^}]*overflow-wrap: anywhere/.test(html));
   check('Logische statt physische Abstände im Formular (RTL-fähig)', !/\.money input\s*\{[^}]*padding-right/.test(html) && /inset-inline-end/.test(html));
   check('Jedes Formularfeld hat eine Beschriftung', ['miete', 'mietstufe', 'ek1Art', 'ek1Brutto', 'ek1Netto', 'ek2Art', 'ek2Brutto', 'ek2Netto', 'unterhalt', 'vermoegen', 'gebJahr', 'kindEink', 'ausbildung', 'pflegegrad', 'p-name', 'p-geb', 'p-strasse', 'p-ort', 'p-tel'].every((id) => d.querySelector('label[for="' + id + '"]')));
