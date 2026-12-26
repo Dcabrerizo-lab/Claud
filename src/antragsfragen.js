@@ -250,7 +250,7 @@ var Antragsfragen = (function () {
   function seiteVon(T, id) { return /^(vor|nach|geb|geburtsort|geburtsland|staat|geburtsname|str|nr|plz|ort|tel|anschrift|wohnland)$/.test(id) ? 'person' : /^(familienstand|getrenntSeit|familienstandSeit|beziehung|geschwisterArt)$/.test(id) ? 'familie' : { kasse: 'kasse', erwerb: 'arbeit', brutto: 'brutto', wohnen: 'wohnen', personenWohnung: 'wohnen', warmwasser: 'heizung' }[id] || (HAUS.test(id) ? 'miete' : Object.keys(T.seiten || {}).filter(function (z) { return !hatSeite(G(), z); })[0] || 'person'); }
   // Auf der Kopie überall löschen: für Sammelfragen, die sich nicht auf „offen“ zurückstellen lassen
   function loesche(o, id) { if (!o || typeof o !== 'object') return; if (!Array.isArray(o)) delete o[id]; Object.keys(o).forEach(function (f) { loesche(o[f], id); }); }
-  function beschriftung(q, k, v) { var w = (wert(q.wahl, k) || []).filter(function (y) { return String(y[0]) === String(v); })[0]; if (w) return w[1]; var i = (k.a.personen || []).map(function (p) { return p.id; }).indexOf(v); return i >= 0 ? umschreibung(k.a, i) : txt(v); }
+  function beschriftung(q, k, v) { var w = (wert(q.wahl, k) || []).filter(function (y) { return String(y[0]) === String(v); })[0]; var i = (k.a.personen || []).map(function (p) { return p.id; }).indexOf(v); if (w) return w[1] !== 'Diese Person' ? w[1] : i > 0 ? umschreibung(k.a, i) : +v > 0 && (k.a.personen || [])[+v] ? umschreibung(k.a, +v) : w[1]; return i >= 0 ? umschreibung(k.a, i) : txt(v); }
   function klartext(q, k, v) {
     if (q.lies && q.setz && q.art === 'liste' && keineVon(q) && keineVon(q).ist(k)) return keineVon(q).text; if (v === WEISS) { var ws = wert(q.weiss, k); return typeof ws === 'string' ? ws : 'Weiß ich nicht'; } if (q.art === 'jn') return v === 'ja' ? 'Ja' : v === 'nein' ? 'Nein' : txt(v); if (q.art === 'wahl' || q.art === 'person') return beschriftung(q, k, v);
     if (q.art === 'mehr') return (v || []).map(function (y) { return beschriftung(q, k, y); }).join(', '); if (q.art === 'betrag') return (A().betrag(v) || txt(v)) + ' Euro';
@@ -714,7 +714,7 @@ var Antragsfragen = (function () {
     var F = FERTIG(), N = V().fuer(T), e = umgebung(T), l = N.formulare(e), je = JE_PERSON[T.antrag], personen = je ? l.map(function (x) { return x.person || 0; }).filter(function (i, n, z) { return z.indexOf(i) === n; }) : [0], aus = { stufe: 'C', text: '', liste: [] }; if (!F || (N.brief && N.brief(e)) || !F.LEISTUNG[T.antrag]) return !F ? aus : Object.assign(aus, F.stufe({ antrag: T.antrag, a: e.a, land: e.land, zeilen: [], brief: !!(N.brief && N.brief(e)) }));
     personen.forEach(function (i) {
       var a1 = kopie(c.akte); if (je) a1.personen.forEach(function (p, n) { if (n !== i) je(p); }); var alt = c.akte, e1 = umgebung(T, a1), fragen = false, z = null, li = l.filter(function (x) { return !je || (x.person || 0) === i; }), st;
-      z = N.blatt(e1); if (!z) { fragen = true; z = leuteZeilen(T).concat(blattZeilen(T)); } z = z.map(function (y) { return { gruppe: y.gruppe, name: y.name, wert: y.wert, id: fragen ? y.id : undefined }; }); z = z.concat(kontoZeilen(T, e1, li, z));
+      z = N.blatt(e1); if (!z) { fragen = true; z = leuteZeilen(T).concat(blattZeilen(T)); } z = z.map(function (y) { return { gruppe: gezaehlt(y.gruppe, y.wer), name: y.name, wert: y.wert, id: fragen ? y.id : undefined }; }); z = z.concat(kontoZeilen(T, e1, li, z));
       var hand = []; li.forEach(function (x) { var h = []; try { h = N.vonHand(e1, x); } catch (_) { /* Angaben fehlen noch */ } h.forEach(function (k) { hand.push({ h: k, t: /^beilage:/.test(k) ? handText(T, x, k, [], T.modul() || {}) : '' }); }); });
       // Kindergeld gilt nur ohne Formular, wenn nichts fehlt, was sonst von Hand dazukäme. „Nur wenn es zutrifft“ (Titel, Geburtsname, andere Anschrift …) fehlt nicht
       var fehlt = gueltigOffen(T).length + (T.antrag === 'kindergeld' ? hand.filter(function (y) { return KG_OFFEN.test(y.h); }).length : 0), o = { antrag: T.antrag, a: alt, tag: tag(), land: e1.land, zeilen: z, fragen: fragen, unterlagen: hand, offen: fehlt, personen: [i], stelle: c.stelle ? c.stelle(T.antrag) : null, viele: personen.length > 1,
@@ -723,7 +723,11 @@ var Antragsfragen = (function () {
     });
     return aus;
   }
-  function leuteZeilen(T) { var g = uebersicht(T).filter(function (y) { return y.key === 'leute'; })[0]; return g ? g.zeilen.map(function (y) { return { gruppe: 'Personen im Haushalt', name: y[0], wert: y[1].replace('lebt nicht bei dir', 'lebt nicht im Haushalt') }; }) : []; }
+  // Mehrere Personen ohne Namen, die keine Kinder sind: im Antrag gezählt, sonst fallen ihre Angaben unter einer Überschrift zusammen
+  function gezaehlt(t, i) {
+    var l = (c.akte.personen || []).filter(function (p, n) { return n && umschreibung(c.akte, n) === 'Weitere Person'; }), n = l.indexOf((c.akte.personen || [])[i]); return n < 0 || l.length < 2 ? t : t.replace(/^Weitere Person(?=:|$)/, 'Weitere Person ' + (n + 1));
+  }
+  function leuteZeilen(T) { var g = uebersicht(T).filter(function (y) { return y.key === 'leute'; })[0]; return g ? g.zeilen.map(function (y, i) { return { gruppe: 'Personen im Haushalt', name: gezaehlt(y[0], i + 1), wert: y[1].replace('lebt nicht bei dir', 'lebt nicht im Haushalt') }; }) : []; }
   // Vorschau und Druckfassung: dieselben Inhalte wie in der PDF (src/antrag-fertig.js pdf)
   function fertigBauen(d) {
     var F = FERTIG(), k = el('div', 'aw-fertig'), b = briefBauen({ absender: d.brief.absender, empfaenger: d.brief.empfaenger, betreff: d.betreff, absaetze: d.brief.absaetze, gruss: d.brief.gruss, unterschriften: d.unterschriften, ortlos: d.ortlos, anlagen: d.nurBrief ? [] : ['Angaben zum Antrag'] }); k.appendChild(b); if (d.nurBrief) return k;
@@ -744,7 +748,7 @@ var Antragsfragen = (function () {
     if (l[0].geheim === 'ja') { b.appendChild(el('p', '', ortRegel().TEXT.weg)); b.appendChild(el('p', 'aw-klein', ortRegel().TEXT.aufbewahren)); }
     // Schon ein kurzer Brief? Je Person gefragt; nach drei Monaten oder bei einem neuen Kind noch einmal (Regel: src/antrag-fertig.js vorab)
     l.forEach(function (d) {
-      if (d.nurBrief) return; var vb = FERTIG().vorab(s.t.antrag, c.akte, d.person, tag()), wer = l.length > 1 ? d.name + ': ' : ''; if (!vb.frage && !(c.abgeschickt && c.abgeschickt())) return;
+      if (d.nurBrief) return; var vb = FERTIG().vorab(s.t.antrag, c.akte, d.person, tag()), wer = l.length > 1 ? (vorname(c.akte, d.person) && d.name || umschreibung(c.akte, d.person)) + ': ' : ''; if (!vb.frage && !(c.abgeschickt && c.abgeschickt())) return;
       var setz = function (werte) { FERTIG().vorabSetzen(s.t.antrag, c.akte, d.person, werte, tag()); }, k = feldKarte({ art: 'jn', text: wer + 'Hast du den kurzen Brief schon abgegeben oder abgeschickt?', hilfe: 'Dann schreibt SoLo dazu, dass dieser Antrag weiter gilt und du die Angaben nachreichst. Der Antrag steht trotzdem noch einmal drin.' }, vb.ab, neu(function (v) { setz({ ab: v, am: undefined }); }, 'vorab.ab.' + d.person), 'vorab.ab.' + d.person, vb.alt ? 'Der Brief ist älter als drei Monate. SoLo schreibt deshalb einen neuen Antrag.' : '');
       if (vb.ab === 'ja') k.appendChild(feldBauen({ art: 'datum', text: 'Von wann ist der Brief?' }, {}, vb.am, neu(function (v) { if (v && !A().datumLage(v, 'vor', tag())) return false; setz({ ab: 'ja', am: v }); }, 'vorab.am.' + d.person), 'vorab.am.' + d.person)); b.appendChild(k);
     });
@@ -765,8 +769,8 @@ var Antragsfragen = (function () {
   // ---------- Blatt zum Abschreiben, Beiblatt, Brief: druckbar ----------
   function blattZeilen(T) {
     var z = V().fuer(T).blatt(umgebung(T)); if (z) return z;
-var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l, g) { return l.concat(g.liste.map(function (e) { var k = kontext(c.akte, e.x); return { gruppe: g.titel, name: txt(wert(e.q.text, k)), wert: klartext(e.q, k, e.q.lies(k)), id: e.x.id }; })); }, []);
-    gueltigOffen(T).forEach(function (e) { if (!e.q) return; var t = txt(wert(e.q.text, kontext(c.akte, e.x))), g = titel(e); if (!l.some(function (y) { return y.gruppe === g && y.name === t; })) l.push({ gruppe: g, name: t, wert: '', fehlt: true, id: e.x.id }); });
+var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l, g) { return l.concat(g.liste.map(function (e) { var k = kontext(c.akte, e.x); return { gruppe: g.titel, name: txt(wert(e.q.text, k)), wert: klartext(e.q, k, e.q.lies(k)), id: e.x.id, wer: e.ziel }; })); }, []);
+    gueltigOffen(T).forEach(function (e) { if (!e.q) return; var t = txt(wert(e.q.text, kontext(c.akte, e.x))), g = titel(e); if (!l.some(function (y) { return y.gruppe === g && y.name === t; })) l.push({ gruppe: g, name: t, wert: '', fehlt: true, id: e.x.id, wer: e.ziel }); });
     N.formulare(e).forEach(function (x) { N.vonHand(e, x).forEach(function (h) { if (sorte(h) !== 'hand') return; var t = handText(T, x, h, [], T.modul() || {}); if (!l.some(function (y) { return y.name === t; })) l.push({ gruppe: bedingt(t) ? 'Nur wenn es zutrifft' : 'Musst du noch machen', name: t, wert: '' }); }); }); var folge = []; l.forEach(function (y) { if (folge.indexOf(y.gruppe) < 0) folge.push(y.gruppe); });
     return l.sort(function (a, b) { return folge.indexOf(a.gruppe) - folge.indexOf(b.gruppe); });
   }
