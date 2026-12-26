@@ -105,7 +105,7 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
   // Ausreißer durch reinen Zufall (etwa 1 von 12 000 Läufen, CI 26.12.2026: 70,2): dann einmal mit zehnmal so vielen neuen Codes nachmessen; eine echte Schieflage fällt dort noch stärker auf
   const chiVon = (liste) => { const z = {}; liste.join('').replace(/-/g, '').split('').forEach((x) => { z[x] = (z[x] || 0) + 1; }); const erw = liste.length * 12 / 32; return Object.keys(z).length === 32 ? Object.values(z).reduce((a, v) => a + (v - erw) ** 2 / erw, 0) : Infinity; };
   let chi = chiVon(codes); if (chi >= 70) chi = chiVon(Array.from({ length: 20000 }, () => W.codeVorschlag()));
-  { const schief = (n) => Array.from({ length: n }, () => { const c = W.codeVorschlag(); return Math.random() < 0.3 ? '2' + c.slice(1) : c; }); ck('Gegenprobe: schiefer Generator (ein Zeichen etwas häufiger) fällt in beiden Messungen auf', chiVon(schief(2000)) >= 70 && chiVon(schief(20000)) >= 70); }
+  { const schief = (n) => Array.from({ length: n }, (_, i) => { const c = W.codeVorschlag(); return i % 10 < 3 ? '2' + c.slice(1) : c; }); ck('Gegenprobe: schiefer Generator (ein Zeichen etwas häufiger) fällt in beiden Messungen auf', chiVon(schief(2000)) >= 70 && chiVon(schief(20000)) >= 70); }
   ck('Code: Zeichen gleichverteilt (Chi-Quadrat, 31 Freiheitsgrade, < 70)', chi < 70, chi.toFixed(1));
   ck('Code: keine Wiederholung in 2000 Vorschlägen', new Set(codes).size === codes.length);
   const code = codes[0];

@@ -74,6 +74,7 @@
   "bp.datum.zukunft": "This date is in the future. Please compare it with the letter and enter the correct date.",
   "bp.vb.zugang.falsch": "This day cannot be right. It must be between the date of the letter and today.",
   "bp.wid.alt": "Details have been changed. The letter no longer matches them. Please create it again.",
+  "bp.wid.altEigen": "Copy any sentences of your own first, otherwise they will be lost.",
   "bp.an.frist": "Deadline in the letter: {frist}",
   "bp.an.zeile": "This is what the letter says: “{zeile}”",
   "bp.an.pruefen": "Please check the deadline in the letter yourself. The text recognition can make mistakes.",
