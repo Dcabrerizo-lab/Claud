@@ -11,7 +11,7 @@
 /* exported AntragSprache */
 var AntragSprache = (function () {
   'use strict';
-  var RTL = /^(ar|fa|fa-AF|ps)$/, NUR_DE = '.aw-blatt, [data-nur-deutsch]', SCHON = '[data-schon]', ATTR = ['aria-label', 'placeholder', 'title'];
+  var RTL = /^(ar|fa|fa-AF|ps)$/, NUR_DE = '.aw-blatt, [data-nur-deutsch], .de-netz' /* .de-netz: deutsche Zusatzzeile (src/denetz.js) */, SCHON = '[data-schon]', ATTR = ['aria-label', 'placeholder', 'title'];
   var texte = {}, fertige = {}, schluessel = null; // Sprache → { deutsch: Übersetzung }, Sprache → vorbereitete Muster
   function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
 
@@ -105,14 +105,18 @@ var AntragSprache = (function () {
   // Deutscher Text eines Elements, auch wenn es gerade übersetzt angezeigt wird (Lese-Blatt)
   function deutsch(e) { var s = ''; (function geh(n) { for (var x = n.firstChild; x; x = x.nextSibling) { if (x.nodeType === 3) { var o = original && original.get(x); s += o && o.an === x.nodeValue ? o.de : x.nodeValue; } else if (x.nodeType === 1) { geh(x); if (/^(SPAN|SMALL|P|LI|DT|DD|DIV)$/.test(x.tagName)) s += ' '; } } })(e); return s; }
   function nurDeutsch(e) { return !!(e && e.closest && e.closest(NUR_DE)); }
+  // Liegt ein Kasten in einem anderen, gehört jeder Text nur dem innersten: Sonst überschreiben sich zwei Sprachen endlos und die App friert ein (Fund 26.12.2026)
+  function fremderKasten(e, z) { var k = z.kasten && e.closest('[data-awt-l]'); return !!k && k !== z.kasten; }
+  // Bremse gegen fremde Beobachter (deutsche Zusatzzeile, Zahlen, Schreibrichtung …): Wird derselbe Text in zwei Sekunden zu oft geändert, bleibt er stehen, wie er ist. Lieber ein deutscher Satz als eine eingefrorene App
+  function ruhig(alt) { if (!alt) return true; var t = Date.now(), m = alt.mal; if (!m || t - m.t > 2000) { alt.mal = { t: t, n: 1 }; return true; } return ++m.n <= 25; }
   function knoten(n, z) {
     var alt = original.get(n), s = n.nodeValue; if (alt && alt.an === s) s = alt.de; // schon übersetzt
-    if (!norm(s)) return; var pa = n.parentElement; if (!pa || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.tagName) || nurDeutsch(pa) || pa.closest(SCHON)) return;
-    var u = uebersetze(z.l, s, z.eigen()), t = u === null ? s : u; original.set(n, { de: s, an: t }); if (n.nodeValue !== t) n.nodeValue = t;
+    if (!norm(s)) return; var pa = n.parentElement; if (!pa || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.tagName) || nurDeutsch(pa) || pa.closest(SCHON) || fremderKasten(pa, z)) return;
+    var u = uebersetze(z.l, s, z.eigen()), t = u === null ? s : u; if (n.nodeValue !== t && !ruhig(alt)) return; original.set(n, { de: s, an: t, mal: alt ? alt.mal : null }); if (n.nodeValue !== t) n.nodeValue = t;
     // Deutsch Gebliebenes auszeichnen (Vorlesen, Schreibrichtung); Namen und Zahlen nicht
     if (pa.childNodes.length === 1) { var fremd = u === null && /[a-zäöüß]{2}/.test(s) && !z.eigen()[norm(s)]; if (fremd) { if (!pa.hasAttribute('lang')) { pa.lang = 'de'; pa.dir = z.rtl ? 'auto' : ''; pa.setAttribute('data-awt-de', ''); } } else if (pa.hasAttribute('data-awt-de')) { pa.removeAttribute('lang'); pa.removeAttribute('dir'); pa.removeAttribute('data-awt-de'); } }
   }
-  function attribute(e, z) { ATTR.forEach(function (a) { var s = e.getAttribute(a), m; if (!s || nurDeutsch(e)) return; m = 'data-awt-' + a; var de = e.getAttribute(m); if (de !== null && e.getAttribute(m + '-an') === s) return; var u = uebersetze(z.l, s, z.eigen()); if (u === null || u === s) return; e.setAttribute(m, s); e.setAttribute(m + '-an', u); e.setAttribute(a, u); }); }
+  function attribute(e, z) { if (fremderKasten(e, z)) return; ATTR.forEach(function (a) { var s = e.getAttribute(a), m; if (!s || nurDeutsch(e)) return; m = 'data-awt-' + a; var de = e.getAttribute(m); if (de !== null && e.getAttribute(m + '-an') === s) return; var u = uebersetze(z.l, s, z.eigen()); if (u === null || u === s) return; e.setAttribute(m, s); e.setAttribute(m + '-an', u); e.setAttribute(a, u); }); }
   function ganzer(e, z) {
     if (e.nodeType === 3) { knoten(e, z); return; } if (e.nodeType !== 1 || e.closest(SCHON)) return; if (e.matches(NUR_DE)) { if (!e.lang) { e.lang = 'de'; e.dir = 'ltr'; } return; }
     attribute(e, z); if (e.tagName === 'TEXTAREA' && z.freitext) freitext(e, z); for (var n = e.firstChild; n; n = n.nextSibling) ganzer(n, z);
@@ -123,7 +127,7 @@ var AntragSprache = (function () {
   // Kasten in Sprache l anzeigen. eigen(): Texte der Person. → Funktion zum Beenden
   function anzeigen(kasten, l, eigen) {
     if (l === 'de' || !original || typeof MutationObserver === 'undefined' || !texte[l]) return function () {};
-    var z = { l: l, rtl: RTL.test(l), freitext: true, eigen: null }, obs = null, lies = eigen || function () { return {}; }, frisch = function () { var e = null; z.eigen = function () { return e || (e = lies()); }; }, lauf = function (r) {
+    var z = { kasten: kasten, l: l, rtl: RTL.test(l), freitext: true, eigen: null }, obs = null, lies = eigen || function () { return {}; }, frisch = function () { var e = null; z.eigen = function () { return e || (e = lies()); }; }, lauf = function (r) {
       frisch(); // eigene Texte je Durchgang nur einmal lesen
       r.forEach(function (x) { if (x.type === 'characterData') { if (x.target.isConnected) knoten(x.target, z); } else if (x.type === 'attributes') attribute(x.target, z); else [].forEach.call(x.addedNodes, function (n) { if (n.isConnected) ganzer(n, z); }); });
       obs.takeRecords(); // eigene Änderungen nicht noch einmal ansehen

@@ -32,7 +32,7 @@ var AkteCheckApp = (function () {
   }
   function faellig(x) { return !!x && AkteCheck.neues(x.l.filter(function (e) { return e.art !== 'hinweis' && !AkteCheck.nurNein(e); }), x.m.gesehen); } // nur Hinweise: der kleine Satz am Ergebnis genügt
   function stand() { var x = lage(); return { liste: x ? x.l : [], faellig: faellig(x) }; }
-  function melden() { var s = stand(); hoerer.slice().forEach(function (f) { try { f(s); } catch (e) { /* Anzeige des Zuhörers */ } }); }
+  function melden() { if (window.AenderungApp) window.AenderungApp.render(); /* Karte „Das ändert sich für dich“ wartet auf die Klärung: sofort neu zeichnen */ var s = stand(); hoerer.slice().forEach(function (f) { try { f(s); } catch (e) { /* Anzeige des Zuhörers */ } }); }
   function nachAntwort() { if (!hoerer.length || !an()) return; var v = ctx.vorgang(); clearTimeout(uhr); uhr = setTimeout(function () { if (an() && ctx.vorgang() === v) melden(); }, 200); }
 
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }

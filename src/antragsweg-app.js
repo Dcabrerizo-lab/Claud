@@ -157,7 +157,7 @@ var AntragswegApp = (function () {
   function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } if (key === AKTE) OrtGeheim.abgleich(lies(AKTE, akteOk), o); var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); stand(ok); }
   // Ehrlich sagen, ob wirklich gespeichert ist (Speicher voll oder gesperrt): erst nach dem Schreiben, nur der neueste Lauf
   var standNr = 0, wartend = false; // wartend: Werte vom Papier sind gelesen, aber noch nicht übernommen
-  // Leiste am PC angetippt, während Werte vom Papier noch nicht übernommen sind: einmal stehen bleiben und es sagen, erst das zweite Tippen geht (src/pc-ansicht.js)
+  // Werte vom Papier sind noch nicht übernommen und jemand will weg: einmal stehen bleiben und es sagen, erst das zweite Mal geht. Für Zurück (Knopf, Taste, Browser), „Aufhören“, die Leiste (src/pc-ansicht.js) und den Kopf im Fall (src/arbeitsplatz.js)
   function bleibt() {
     var r = wartend && offen() && box && box.querySelector('.beleg-rahmen .rahmen-rechts'); if (!r || r.querySelector('.beleg-bleibt')) return false;
     var p = document.createElement('p'); p.className = 'beleg-tipp beleg-bleibt'; p.setAttribute('role', 'alert'); p.tabIndex = -1; p.textContent = 'Noch nicht übernommen.'; r.insertBefore(p, r.firstChild); try { p.focus({ preventScroll: true }); window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } return true;
@@ -471,7 +471,7 @@ var AntragswegApp = (function () {
   var checkSeite = false; // Ende des Antrags: „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js), nur wenn sich etwas geändert hat
   // Von der Person beendet („Aufhören“, Zurück auf der ersten Seite): vorher einmal die Seite für den Check
   function beenden() {
-    if (!offen()) return;
+    if (!offen() || bleibt()) return;
     if (!checkSeite && antrag && gilt() && AkteCheckApp.stand().faellig) {
       lauf++; oeffnung++; BelegeSeite.abbrechen(); liestGerade = false; wartend = false; antrag.modul().zuruecksetzen(); holSeite = false; neben = null; geruest(); sek.querySelector('.aw-ende').hidden = true;
       if (AkteCheckApp.seite(box, function () { schliessen(); }, true, true)) { checkSeite = true; try { window.scrollTo(0, 0); } catch (e) { /* ohne Fenster */ } return; }
@@ -490,7 +490,7 @@ var AntragswegApp = (function () {
     if (!offen()) return;
     if (checkSeite) { schliessen(); return; }
     if (!antrag) { schliessen(); return; }
-    if (neben) { neben(); return; }
+    if (bleibt()) return; if (neben) { neben(); return; }
     if (holSeite) { holSeite = false; liestGerade = false; lauf++; if (antrag.fragen && antrag.modul().nochmal()) return; geruest(); starten(); return; }
     if (antrag.modul().zurueck()) return;
     if (danach) { wechseln(danach); antrag.modul().gehe('paket'); return; }
