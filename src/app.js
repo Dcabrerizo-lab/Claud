@@ -1926,6 +1926,7 @@
   // Frage oder Antwort oben in der Mappe, immer sichtbar (Drucken geht ohne Aufklappen); nur, wenn eines der beiden Schreiben dabei ist
   function ogZeigen(fokus) {
     var box = $('mappeOg'); if (!box) return; box.textContent = '';
+    if (window.OrtGeheim) [].slice.call($('aufAntraege').querySelectorAll('.og-leer')).forEach(OrtGeheim.inSprache); // Hinweis am leeren Absender in der App-Sprache; das Schreiben bleibt deutsch
     var ids = ogIds(), k = window.OrtGeheim && ids.length ? OrtGeheim.kasten(ids, ids.map(function (id) { return Rules.NAMES[id] || id; }), { andere: pickedIds().length > ids.length, nach: function () { buildMappe(); ogZeigen(true); } }) : null;
     box.hidden = !k; if (!k) return; box.appendChild(k);
     if (fokus) { var z = k.querySelector('.og-frage, .og-aendern'); if (z) z.focus(); }

@@ -5073,6 +5073,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-ort-geheim-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "„Wohnort geheim?“ in der App-Sprache (Arabisch, Türkisch; Mappe, Hinweis am leeren Absender, Sachstandsanfrage, vor dem Senden, beim Empfänger, Rückweg): nichts bleibt deutsch, „Ja“ nimmt die Anschrift weg, „Nein“ zeigt sie, Schreiben ans Amt bleiben deutsch",
+   "herkunft": "Auftrag 26.12.2026: Die Hinweise schützen Menschen und standen außerhalb des Antragswegs nur auf Deutsch",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim-browser.js#og-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ort-geheim-absender",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Jede Stelle, die den Absender in ein Schreiben holt, ist mit Begründung eingetragen und fragt die Regel „Wohnort geheim“; eine neue Stelle macht den Test rot",
