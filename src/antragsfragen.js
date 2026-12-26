@@ -627,8 +627,10 @@ var Antragsfragen = (function () {
       l.forEach(function (x, i) { var bei = erg[i] && erg[i].name ? N.beiblatt(e, x, erg[i].erg) : []; if (bei.length) r.appendChild(knopf('aw-chip', 'Beiblatt ansehen und drucken', function () { gehe({ art: 'blatt', t: T, zeilen: bei, titel: 'Beiblatt: ' + formularName(T, x) }); })); }); b.appendChild(r);
     }
     m = meldung('status'); m.textContent = s.meldung || ''; var kann = l.filter(fuellbar), stop = function () { if (!stopp.length) return false; m.textContent = 'Kläre zuerst, was oben unter „Fehlt noch“ steht.'; return true; };
-    var zumBlatt = function () { if (stop()) return; gehe({ art: 'blatt', t: T, titel: T.name + ': Blatt zum Abschreiben' }); }, zumBrief = function () { if (!stop()) gehe({ art: 'blatt', t: T, briefe: brief, titel: T.name + ': Brief' }); };
-    unten([kann.length ? knopf('aw-weiter', kann.length > 1 ? 'Formulare ausfüllen und speichern' : 'Formular ausfüllen und speichern', function () { if (!stop()) { var g = geschuetzt(s); if (g !== s) gehe(g); else fuellen(s, kann, l); } }) : brief.length ? knopf('aw-weiter', 'Brief ansehen und drucken', zumBrief) : knopf('aw-weiter', 'Blatt zum Abschreiben ansehen', zumBlatt), kann.length || brief.length ? knopf('aw-chip aw-zwei', 'Blatt zum Abschreiben', zumBlatt) : null], true);
+    // Widerspruch zum Check zuerst klären (src/antragsweg-app.js abgleich): zeigt die App ihre Seite, ruft sie danach weiter auf
+    var erst = function (tun) { if (!c.abgleich || !c.abgleich(function () { if (S === s) tun(); })) tun(); };
+    var zumBlatt = function () { if (stop()) return; erst(function () { gehe({ art: 'blatt', t: T, titel: T.name + ': Blatt zum Abschreiben' }); }); }, zumBrief = function () { if (!stop()) erst(function () { gehe({ art: 'blatt', t: T, briefe: brief, titel: T.name + ': Brief' }); }); };
+    unten([kann.length ? knopf('aw-weiter', kann.length > 1 ? 'Formulare ausfüllen und speichern' : 'Formular ausfüllen und speichern', function () { if (!stop()) { var g = geschuetzt(s); if (g !== s) gehe(g); else erst(function () { fuellen(s, kann, l); }); } }) : brief.length ? knopf('aw-weiter', 'Brief ansehen und drucken', zumBrief) : knopf('aw-weiter', 'Blatt zum Abschreiben ansehen', zumBlatt), kann.length || brief.length ? knopf('aw-chip aw-zwei', 'Blatt zum Abschreiben', zumBlatt) : null], true);
   }
 
   // ---------- Füllen: nacheinander; Vorgang gewechselt, Seite verlassen oder etwas geändert → Rest verwerfen (docs/ASYNC-WEGE.md) ----------
