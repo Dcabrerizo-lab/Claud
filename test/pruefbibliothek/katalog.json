@@ -8331,12 +8331,12 @@
   {
    "id": "ae-naht",
    "bereich": "Bedienung",
-   "pruefung": "Naht zwischen „Das ändert sich für dich“ und der Klärung Check gegen Antrag: Solange ein Widerspruch offen ist, bleibt die Erinnerung ans Ende der Bewilligung, sonst führt eine kleine Karte zur Klärung; nie ein Vergleich mit ungeklärten Angaben; nach „Später“ oder „Übernehmen“ sofort die richtige Karte",
+   "pruefung": "Naht zwischen „Das ändert sich für dich“ und der Klärung Check gegen Antrag: Solange ein Widerspruch offen ist, bleibt die Erinnerung ans Ende der Bewilligung, sonst führt eine kleine Karte zur Klärung; nie ein Vergleich mit ungeklärten Angaben; nach „Später“ oder „Übernehmen“ sofort die richtige Karte (Ablauf im Einzelnen: Marke naht-karte in test/test-akte-check-app.js, Eintrag af-akte-check-app)",
    "herkunft": "Opus-Prüfung 26.12.2026 (einbau-2 16a082dd)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-akte-check-app.js#naht-karte"
+    "test/test-aenderung-app-browser.js#aend-naht"
    ],
    "fassungen": [
     "start"
