@@ -243,6 +243,7 @@ var FragenUnterhaltsvorschuss = (function () {
     });
     // Noch gar kein anderer Elternteil erfasst: Für das erste Kind gibt es nichts auszuwählen
     var erst = kinder.filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen === 'ja' && (!u.elternteil || u.elternteil === 'keiner'); })[0]; if (erst && !Object.keys(elternLesen(a)).length) U0.elternteilWaehlen(a, erst.i, neuerElternteil(a));
+    (typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('../ort-geheim.js')).uebernehmen(a); // „Wohnort geheim?“ schon in der Antragsmappe beantwortet: gilt hier mit
   }
 
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“

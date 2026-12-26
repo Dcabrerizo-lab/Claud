@@ -29,10 +29,11 @@
 var Weitergabe = (function () {
   'use strict';
   var PREFIX = 'SOLO:';
-  var FV = 4; // Formatversion des Inhalts (siehe oben). 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung; 4 (25.12.2026): lotse.akte (Angaben für Anträge)
+  var FV = 5; // Formatversion des Inhalts (siehe oben). 5 (26.12.2026): og = Wohnort vor dem anderen Elternteil geheim (ja, offen, nein); 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung; 4 (25.12.2026): lotse.akte (Angaben für Anträge)
   // Krypto-Bausteine aus src/krypto.js (in der App davor eingebunden, in Node per require); Parameter dort, unverändert
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
-  /* global AkteAuszug */
+  /* global AkteAuszug, OrtGeheim */
+  var OG = typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('./ort-geheim.js');
   var AZ = typeof AkteAuszug !== 'undefined' ? AkteAuszug : require('./akte-auszug.js');
   var ITER = K.ITER, SALZ = K.SALZ, IV = K.IV;
   var MAX_INHALT = 512 * 1024; // entpackter Inhalt (JSON) höchstens 512 KB
@@ -147,8 +148,9 @@ var Weitergabe = (function () {
   }
   // Nur für die Größenprüfung vor dem QR-Code (ohne Schlüsselableitung, schnell, wird nie weitergegeben): unverschlüsselter Kode
   function packenProbe(inhalt) { return packenIntern(inhalt, null, 0); }
-  // Kleinste Formatversion, die diesen Inhalt lesen kann: 4 mit Angaben für Anträge, 3 mit Eingaben aus „Brief prüfen“, 2 mit einem Antrag auf Höherstufung (Art „pfh“)
+  // Kleinste Formatversion, die diesen Inhalt lesen kann: 5 mit dem Merkmal „Wohnort geheim“ (eine ältere App würde die Anschrift ohne Warnung nutzen), 4 mit Angaben für Anträge, 3 mit Eingaben aus „Brief prüfen“, 2 mit einem Antrag auf Höherstufung (Art „pfh“)
   function fvNoetig(o) {
+    if (o && o.og) return 5;
     if (o && o.daten && o.daten['lotse.akte'] != null) return 4;
     if (o && o.daten && o.daten['lotse.pruefung'] != null) return 3;
     var s = o && o.daten && o.daten['lotse.schreiben'], j = null;
@@ -416,7 +418,7 @@ var Weitergabe = (function () {
   }
   // pruefen(o) → bereinigte Kopie (nur bekannte Felder) oder null
   function pruefen(o) {
-    if (!istObj(o) || o.s !== 1 || !nurFelder(o, ['s', 'fv', 'typ', 'name', 'datum', 'daten', 'blatt', 'fristen', 'von', 'l'])) return null;
+    if (!istObj(o) || o.s !== 1 || !nurFelder(o, ['s', 'fv', 'typ', 'name', 'datum', 'daten', 'blatt', 'fristen', 'von', 'l', 'og'])) return null;
     if (o.fv !== undefined && !(typeof o.fv === 'number' && o.fv >= 1 && o.fv <= FV && o.fv === Math.floor(o.fv))) return null; // gehört zur Hülle, steht nicht im Ergebnis
     var name = o.name == null ? '' : text(o.name, 24, false); if (name == null) return null;
     if (o.datum != null && !tagOk(o.datum)) return null;
@@ -437,9 +439,10 @@ var Weitergabe = (function () {
       if (d['lotse.akte-privat'] != null && !(o.von === 'rs' && d['lotse.akte'] != null)) return null; // Konto und Nummern nur von Ratsuchenden und nur mit den Angaben, zu denen sie gehören
       r.daten = d;
       if (o.von != null) { if (o.von !== 'rs') return null; r.von = 'rs'; }
+      if (o.og != null) { if (!/^(ja|offen|nein)$/.test(o.og)) return null; r.og = o.og; }
       if (o.l != null) { if (LANGS.indexOf(o.l) < 0) return null; r.l = o.l; }
     } else if (o.typ === 'auswahl') {
-      if (o.daten !== undefined || o.von !== undefined || o.l !== undefined) return null;
+      if (o.daten !== undefined || o.von !== undefined || o.l !== undefined || o.og !== undefined) return null;
       var b = blattOk(o.blatt); if (!b) return null;
       r.blatt = b;
       if (o.fristen != null) { if (!fristenOk(o.fristen)) return null; r.fristen = { v: 1, e: JSON.parse(JSON.stringify(o.fristen.e)) }; }
@@ -547,6 +550,7 @@ var Weitergabe = (function () {
     if (o.typ === 'auswahl' && istObj(o.fristen)) { var f = rueckfallListe(o.fristen); if (f !== o.fristen) return Object.assign({}, o, { fristen: f }); }
     return o;
   }
+  function ortMerkmal(daten) { daten = daten || {}; return OG.merkmal(jsonOder(daten['lotse.akte']), (jsonOder(daten['lotse.state']) || {}).s, jsonOder(daten['lotse.antraege'])); }
   function vorgangBauen(daten, wahl, meta) {
     meta = meta || {}; wahl = wahl || {};
     var an = function (id) { return teilAn(id, wahl); };
@@ -574,6 +578,8 @@ var Weitergabe = (function () {
     if (!n && teile.indexOf('p') >= 0) { var st = jsonOder(daten['lotse.state']); if (st) { d['lotse.state'] = JSON.stringify({ s: {}, p: st.p }); n++; } } // nur Name und Anschrift
     if (!n) return null;
     var o = { s: 1, typ: 'vorgang', name: String(meta.name || '').slice(0, 24), datum: meta.datum || null, daten: d };
+    // Geht die Anschrift mit, geht immer auch mit, ob sie vor dem anderen Elternteil geheim bleiben muss – ohne Haken und ohne „Angaben für Anträge“ (W2, 26.12.2026). Test [ort-geheim]
+    var og = !pAb && (teile.indexOf('p') >= 0 || d['lotse.akte']) ? ortMerkmal(daten) : ''; if (og) o.og = og;
     if (meta.von === 'rs') o.von = 'rs';
     if (meta.l && LANGS.indexOf(meta.l) >= 0) o.l = meta.l;
     return o;
@@ -771,6 +777,9 @@ var Weitergabe = (function () {
   // Hinweis „Einige Angaben waren so nicht möglich …“ mit den Bereichen zum Prüfen (Namen wie in der Übersicht des Checks)
   // „Mindestens eine Angabe wurde weggelassen“: nie welche. v = JSON-Text der Akte
   function wegHinweis(b, v, id) { var j = jsonOder(v); if (!j || !j.weggelassen) return; var w = el('p', 'small kw-imp-weg', tt('kw.imp.weggelassen')); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w); }
+  // Wohnort vor dem anderen Elternteil geheim: steht beim Empfänger in der Vorschau und nach dem Übernehmen; danach fragt oder schützt die Antragsmappe (src/ort-geheim.js)
+  function ortHinweis(b, og, id) { var x = { ja: ORT_JA, offen: ORT_OFFEN }[og]; if (!x) return; var w = el('p', 'warn', x); w.id = id; w.lang = 'de'; w.dir = 'ltr'; w.setAttribute('role', 'note'); b.appendChild(w); }
+  var ORT_JA = 'Wohnort ist vor dem anderen Elternteil geheim zu halten. Die Anschrift nicht weitergeben.', ORT_OFFEN = 'Noch nicht geklärt: Muss der Wohnort vor dem anderen Elternteil geheim bleiben? Bis dahin die Anschrift nicht weitergeben.';
   function gekapptHinweis(b, teile, id) {
     if (!teile.length) return;
     var w = el('p', 'warn', tt('kw.imp.gekappt', { teile: teile.map(function (x) { return tt('sf.b.' + x); }).join(', ') })); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w);
@@ -783,7 +792,7 @@ var Weitergabe = (function () {
     // Von Ratsuchenden (2-W1): Sprache, in der ausgefüllt wurde (nur Hinweis), und Stellen mit Text in anderer Schrift – nie der Text selbst
     if (o.typ === 'vorgang') fremdHinweis(b, o, fremdStellen(o), 'kwImpFremd');
     if (o.typ === 'vorgang' && o.daten['lotse.state']) gekapptHinweis(b, stateTextKappen(o.daten['lotse.state']).teile, 'kwImpGekappt');
-    if (o.typ === 'vorgang') wegHinweis(b, o.daten['lotse.akte'], 'kwImpWeg');
+    if (o.typ === 'vorgang') { wegHinweis(b, o.daten['lotse.akte'], 'kwImpWeg'); ortHinweis(b, o.og, 'kwImpOrt'); }
     // Alte Datei ohne Verschlüsselung (vor dem Weitergabe-Code): Inhalt war unterwegs lesbar und könnte verändert sein. Warnung vor dem
     // Übernehmen (Vertriebsreife-Prüfung 12.12.2026, Fund 5). Übernommen werden trotzdem nur geprüfte Datenfelder (pruefen).
     if (code && geheimArt(code) === null) { var wn = el('p', 'warn kw-offen', tt('kw.imp.offen')); wn.id = 'kwImpOffen'; wn.setAttribute('role', 'note'); b.appendChild(wn); }
@@ -840,17 +849,19 @@ var Weitergabe = (function () {
     }
     Object.keys(d).forEach(function (k) { if (d[k] == null) delete d[k]; });
     if (!Object.keys(d).length) { meldung('kw.imp.nichts'); return null; }
-    var name = ohneRichtung(String(($('kwImpName') || {}).value || o.name || '')).replace(/[\u0000-\u001f\u007f\u202a-\u202e]/g, '').trim().slice(0, 24) || tt('kw.imp.standardName');
+    var nurMerkmal = false, name = ohneRichtung(String(($('kwImpName') || {}).value || o.name || '')).replace(/[\u0000-\u001f\u007f\u202a-\u202e]/g, '').trim().slice(0, 24) || tt('kw.imp.standardName');
     // Herkunft im neuen Vorgang merken (nur Hinweis, wird nie weitergegeben): von Ratsuchenden, Sprache, Stellen mit fremder Schrift der übernommenen Teile
     var fremd = o.typ === 'vorgang' ? fremdStellen({ typ: 'vorgang', name: name, daten: d }) : [];
     if (o.typ === 'vorgang' && (o.von === 'rs' || fremd.length || (o.l && o.l !== 'de'))) d['lotse.herkunft'] = JSON.stringify({ v: 1, von: o.von || null, l: o.l || null, datum: o.datum || null, fremd: fremd });
     var eigene = o.von !== 'rs' && !!ui.akteDa && ui.akteDa(); // vor dem Speichern: gibt es schon eigene „Angaben für Anträge“?
+    // Merkmal „Wohnort geheim“ gilt hier weiter, auch ohne „Angaben für Anträge“: Es steht danach in der Akte, dem einen Ort dafür
+    if (o.og && (d['lotse.state'] || d['lotse.akte'] || d['lotse.schreiben'])) { var hatAkte = !!d['lotse.akte']; d['lotse.akte'] = JSON.stringify(OG.empfangen(jsonOder(d['lotse.akte']), o.og)); if (!hatAkte) nurMerkmal = true; }
     var id = ui.importieren(name, d, { quelle: quelleArt, l: o.l || null }); // quelle/l nur für die anonyme Statistik (src/statistik.js)
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
     var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: (ui.nameVon && ui.nameVon(id)) || name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
-    gekapptHinweis(b, gekappt, 'kwImpOkGekappt'); wegHinweis(b, d['lotse.akte'], 'kwImpOkWeg');
-    if (d['lotse.akte'] && eigene) { var ma = el('p', 'small', tt('kw.imp.altDa')); ma.id = 'kwImpOkAlt'; b.appendChild(ma); } // Rückweg: Der eigene Vorgang bleibt, mit Konto und Nummern
+    gekapptHinweis(b, gekappt, 'kwImpOkGekappt'); wegHinweis(b, d['lotse.akte'], 'kwImpOkWeg'); if (d['lotse.state'] || d['lotse.akte']) ortHinweis(b, o.og, 'kwImpOkOrt');
+    if (d['lotse.akte'] && !nurMerkmal && eigene) { var ma = el('p', 'small', tt('kw.imp.altDa')); ma.id = 'kwImpOkAlt'; b.appendChild(ma); } // Rückweg: Der eigene Vorgang bleibt, mit Konto und Nummern
     if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
     b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); }));
     code = null; inhalt = null; meldung('');
@@ -985,7 +996,7 @@ var Weitergabe = (function () {
     return start0.then(inboxAufraeumen, inboxAufraeumen);
   }
 
-  return { importModus: importModus, herkunftHinweis: herkunftHinweis, vorgangTeile: vorgangTeile, aufenthaltImCheck: aufenthaltImCheck, vorgangLeer: vorgangLeer, stateBefuellt: stateBefuellt, vorgangBauen: vorgangBauen, teilAn: teilAn, pruefungAuszug: pruefungAuszug, qrPasst: qrPasst,
+  return { ortMerkmal: ortMerkmal, importModus: importModus, herkunftHinweis: herkunftHinweis, vorgangTeile: vorgangTeile, aufenthaltImCheck: aufenthaltImCheck, vorgangLeer: vorgangLeer, stateBefuellt: stateBefuellt, vorgangBauen: vorgangBauen, teilAn: teilAn, pruefungAuszug: pruefungAuszug, qrPasst: qrPasst,
     schreibenOk: schreibenOk, SCHREIBEN_ARTEN: SCHREIBEN_ARTEN, fremdStellen: fremdStellen, fremdText: fremdText, ohneRichtung: ohneRichtung, TEIL_IDS: TEIL_IDS, LANGS: LANGS, MAX_LISTE: MAX_LISTE,
     importInit: importInit, importStart: start, importLeeren: importLeeren, ausBild: ausBild, ausDateiEin: ausDateiEin, importSpeichern: speichernImport, scanMoeglich: scanMoeglich,
     nativInit: nativInit, nativOeffnen: nativOeffnen, nativErlaubt: nativErlaubt, nativKopie: nativKopie,

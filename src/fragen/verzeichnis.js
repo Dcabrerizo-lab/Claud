@@ -117,7 +117,7 @@ var FragenVerzeichnis = (function () {
   // Anträge, die Angaben zum anderen Elternteil enthalten und trotzdem die eigene Anschrift brauchen: warnen, wenn der Ort vor ihm geheim bleiben muss (Prüferfund 26.12.2026)
   var MIT_ANSCHRIFT = /^(kindergeld|kinderzuschlag|elterngeld|wohngeld|weiterbewilligung|anlagen|sozialhilfe)$/;
   function geheimWarnen(N, T) {
-    if (!N || !MIT_ANSCHRIFT.test(T.antrag)) return N; return Object.assign({}, N, { warnung: function (e) { return K().ortGeheim(e.a) !== 'ja' ? '' : 'Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag der Stelle beim Abgeben, dass sie die Anschrift nicht weitergeben darf.' + (T.antrag === 'elterngeld' ? ' Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.' : ''); } });
+    if (!N || !MIT_ANSCHRIFT.test(T.antrag)) return N; return Object.assign({}, N, { warnung: function (e) { return (typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('../ort-geheim.js')).ja(e.a) !== true ? '' : 'Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf.' + (T.antrag === 'elterngeld' ? ' Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.' : ''); } });
   }
   function finden(T) { return geheimWarnen(findenRoh(T), T); }
   function findenRoh(T) { var M = T.modul && T.modul(), z = M ? ALLE.filter(function (x) { var y = null; try { y = x[0](); } catch (_) { /* Teil nicht geladen */ } return y === M; })[0] : null; return z ? z[1](M, T) : M && M.fehlende ? weg(M) : null; }

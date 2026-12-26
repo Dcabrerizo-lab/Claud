@@ -49,8 +49,6 @@ var AntragswegApp = (function () {
     text: function () { return ctx ? ctx.t('ant.ausfuellen') : ''; }, // Beschriftung des Einstiegsknopfs
     // Passen erzeugte Formulare nicht mehr zu den Angaben? Geprüft wird im Modul, hier nur das gespeicherte Ergebnis gelesen
     veraltet: function (id) { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } return !!(((a || {}).erzeugt || {})[{ hlu: 'gsa', bab: 'bafoeg' }[id] || id] || {}).alt; },
-    // Ort geheim (Unterhaltsvorschuss)? Gleiche Regel wie Akte.ortGeheim, hier ohne das Modul zu laden
-    ortGeheim: function () { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } var l = (Array.isArray((a || {}).personen) ? a.personen : []).filter(function (p) { return p && p.rolle === 'kind' && p.uvg; }).map(function (p) { return p.uvg; }); return l.some(function (u) { return u.geheim === 'ja'; }) ? 'ja' : l.some(function (u) { return u.status === 'beantragen' && u.eigen !== 'nein' && u.geheim !== 'nein'; }) ? 'offen' : ''; },
     laden: laden,
     offen: function () { return false; }, liest: function () { return false; }, schliessen: function () {}, sprache: function () {},
     zuruecksetzen: function () { nr++; },
