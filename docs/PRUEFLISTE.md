@@ -1550,4 +1550,4 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Regel | Status | Test |
 |---|---|---|
 | „ändern“ aus dem Ergebnis: Die Startseite bleibt im Verlauf, Browser-Zurück verlässt die App nicht; getippte Zahl geht beim Wechsel über die Leiste mit | ✓ | `zurueck` `eingabe` |
-| Jede Seite im selben Rahmen: Leiste oder Menü, linker Rand, ein Hauptknopf, Weg zurück, weißer Grund am PC, Überschrift nicht verdeckt | ✓ | `seiten-aufbau` |
+| Jede Seite im selben Rahmen: Leiste oder Menü, linker Rand, ein Hauptknopf, Weg zurück, weißer Grund am PC, Überschrift nicht verdeckt | ✓ | `seiten-aufbau` `bausteine` |
