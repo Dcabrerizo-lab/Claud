@@ -2,6 +2,7 @@
 // Eine Seite = ein Thema und höchstens eine Person, höchstens 5 Fragen. Nie raten: Offenes bleibt offen und steht am Ende in „Fehlt noch“. Vor dem Füllen sieht die Person ihre Angaben einmal ganz.
 // Aussehen und Bedienung wie src/antragsweg.js (Klassen aw-…). Kein eigener Speicher, kein Netz: alles kommt über ctx:
 //   { antraege: [Fragen-Tabelle, …], akte, speichern(akte), privat, speichernPrivat(privat), tag: () => 'jjjj-mm-tt', land: () => 'BY' | '', form(antrag) → 'H' | 'SR' | '' (nur Sozialhilfe), vorgang: () => id,
+//     beleg: { kann(art), oeffnen(art, person, ziele, weiter(tun, n)) } (Vom Papier übernehmen: src/belege-seite.js),
 //     kopf (true: Zurück-Knopf kommt von der App), schliessen(), vordrucke(namen, weiter) (holt fehlende PDFs, ruft dann weiter()), konto(brauch, weiter) (öffnet die Seite für IBAN, Steuer-ID, Geschlecht: src/antrag-konto.js; danach weiter(privat)), drucken(element, titel),
 //     pdf: { pdfjs() → Promise<repariertes pdf.js>, lib() → Promise<pdf-lib>, zeichner() → Promise<Funktion aus src/schriftzug.js | null>, schrift() (nur Jobcenter-Anlagen), vordruck(name) → Promise<Bytes | null>, ausgeben(bytes, name) } }
 // Gemerkt in der Akte: akte.gefragt = { antrag: [Kürzel einer beantworteten Frage] } (nur welche Frage, nie die Antwort), damit „Meine Angaben“ jede Antwort wiederfindet.
@@ -16,7 +17,7 @@
 //   Tabelle: buendeln(liste, akte) fasst das Ergebnis von fehlende() zusammen; freiwillig { Kürzel: Frage mit seite, bereich, id } und frei(land) → „Mehr angeben (freiwillig)“
 var Antragsfragen = (function () {
   'use strict';
-  /* global Akte, FragenGemeinsam, FragenVerzeichnis */
+  /* global Akte, FragenGemeinsam, FragenVerzeichnis, BelegeSeite */
   var node = typeof module !== 'undefined' && typeof require === 'function';
   var A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('./akte.js') : null; }, G = function () { return typeof FragenGemeinsam !== 'undefined' ? FragenGemeinsam : node ? require('./fragen/gemeinsam.js') : null; }, V = function () { return typeof FragenVerzeichnis !== 'undefined' ? FragenVerzeichnis : node ? require('./fragen/verzeichnis.js') : null; };
   var MAX = 5, WEISS = 'weiss', ALLEIN = /^(keine|keins|keiner|nichts|nein|weiss|weissnicht|unbekannt|offen)$/i; // schließt bei „mehr“ jede andere Antwort aus
@@ -473,7 +474,7 @@ var Antragsfragen = (function () {
     var fern = s.kind && !c.akte.personen.some(function (p) { return p.rolle === 'kind' && !V().woanders(p); }) ? c.akte.personen.filter(V().woanders) : [];
     kopf(fortschritt); var b = ueberschrift('Wer lebt bei dir?', fern.length ? 'Dieser Antrag geht nur für ein Kind, das bei dir lebt. Bei ' + fern.map(function (p) { return txt(p.vor) || 'deinem Kind'; }).join(' und ') + ' steht: lebt nicht bei dir.' : s.kind ? txt(s.t && s.t.kindFrage) || 'Für diesen Antrag muss mindestens ein Kind dastehen.' : 'Trage alle ein, die mit dir zusammenwohnen. SoLo fragt danach nur, was für sie gilt.'), a = c.akte, ROLLE = { partner: 'Partnerin oder Partner', kind: 'Kind', andere: 'Andere Person' };
     a.personen.forEach(function (p, i) {
-      var k = el('div', 'aw-karte'); k.appendChild(el('h3', '', i ? ROLLE[p.rolle] || ROLLE.andere : 'Du')); if (V().woanders(p)) { k.appendChild(el('p', 'aw-klein', 'Lebt nicht bei dir')); if (fern.length) k.appendChild(knopf('aw-chip', (txt(p.vor) || 'Das Kind') + ' lebt doch bei mir', function () { delete p.lebtWoanders; if ((p.kg || {}).beiMir === 'nein') p.kg.beiMir = 'ja'; A().haushaltGeaendert(a); haushaltNeu(''); sichern(); zeichnen('h'); })); } ['vor', 'nach', 'geb'].forEach(function (f) { var x = { id: f, seite: 'person', person: i }, q = G().fragen[f]; k.appendChild(feldBauen(q, kontext(a, x), p[f], function (v) { p[f] = v; sichern(); }, 'haushalt.' + i + '.' + f)); });
+      var k = el('div', 'aw-karte'); k.appendChild(el('h3', '', i ? ROLLE[p.rolle] || ROLLE.andere : 'Du')); if (V().woanders(p)) { k.appendChild(el('p', 'aw-klein', 'Lebt nicht bei dir')); if (fern.length) k.appendChild(knopf('aw-chip', (txt(p.vor) || 'Das Kind') + ' lebt doch bei mir', function () { delete p.lebtWoanders; if ((p.kg || {}).beiMir === 'nein') p.kg.beiMir = 'ja'; A().haushaltGeaendert(a); haushaltNeu(''); sichern(); zeichnen('h'); })); } belegKnopf(k, 'ausweis', i); ['vor', 'nach', 'geb'].forEach(function (f) { var x = { id: f, seite: 'person', person: i }, q = G().fragen[f]; k.appendChild(feldBauen(q, kontext(a, x), p[f], function (v) { p[f] = v; sichern(); }, 'haushalt.' + i + '.' + f)); });
       if (i) k.appendChild(knopf('aw-link', 'Entfernen', function () { if (this.textContent === 'Entfernen') { this.textContent = 'Wirklich entfernen? Alle Angaben zu dieser Person werden gelöscht.'; return; } a.personen.splice(i, 1); if (privat && privat.personen && privat.personen[p.id]) { delete privat.personen[p.id]; if (c.speichernPrivat) c.speichernPrivat(kopie(privat)); } A().haushaltGeaendert(a); haushaltNeu(p.id, p.rolle === 'partner'); sichern(); zeichnen('h'); })); b.appendChild(k);
     });
     var r = el('div', 'aw-reihe'); Object.keys(ROLLE).forEach(function (x) { if (x === 'partner' && a.personen.some(function (p) { return p.rolle === 'partner'; })) return; r.appendChild(knopf('aw-plus', '+ ' + ROLLE[x], function () { a.personen.push({ rolle: x, jn: {} }); A().kennungen(a); A().haushaltGeaendert(a); haushaltNeu('', x === 'partner'); sichern(); zeichnen('h'); var f = box.querySelectorAll('[data-af-id^="haushalt."]'); f[f.length - 3].focus(); })); });
@@ -482,6 +483,25 @@ var Antragsfragen = (function () {
       if (fern.length) { m.textContent = 'So geht es nicht weiter: Kein Kind lebt bei dir. Stimmt das nicht, tippe auf „lebt doch bei mir“. Stimmt es, tippe auf „Später“ oder nimm einen anderen Antrag.'; return; }
       if (s.kind && !a.personen.some(function (p) { return p.rolle === 'kind'; })) { m.textContent = 'Es steht noch kein Kind da. Tippe auf „+ Kind“ oder auf „Später“.'; return; } A().bestaetige(a, 'haushalt', tag()); sichern(); gehe(naechste()); }),
     s.kind ? knopf('aw-link', 'Später', function () { gueltigOffen().filter(kindFehlt).forEach(function (e) { weg[e.key] = true; }); A().bestaetige(a, 'haushalt', tag()); sichern(); gehe(naechste()); }) : null]);
+  }
+
+  // Vom Papier übernehmen: Welche Fragen beantwortet welches Papier? Die Person bestätigt auf der Beleg-Seite jeden Wert; danach steht er hier in der Frage und gilt wie jede Antwort erst mit „Weiter“ bzw. in „Stimmt alles?“
+  var BELEG = { vor: 'ausweis', nach: 'ausweis', geb: 'ausweis', staat: 'ausweis', kasse: 'karte', vnr: 'karte', brutto: 'lohn', wohnen: 'miete', pauschal: 'miete', grundmiete: 'miete', nebenkosten: 'miete', heizkosten: 'miete', flaeche: 'miete' };
+  var BS = function () { return typeof BelegeSeite !== 'undefined' ? BelegeSeite : node ? require('./belege-seite.js') : null; };
+  function belegArt(e) { var a = BELEG[e.x.id]; if (!a || !e.q || hinweis(e) || (e.ziel != null && e.ziel < 0)) return ''; if (a === 'miete' && c.akte.wohnen && c.akte.wohnen !== 'miete') return ''; return a; }
+  function belegZiele(art, i) {
+    var l = BS().ziele({ akte: c.akte, privat: function () { return privat; }, setzPrivat: function (p, f, v) { privat = privat || {}; privat.personen = privat.personen || {}; var o = privat.personen[p.id] = privat.personen[p.id] || {}; o[f] = v; o.fuer = A().wer(p); if (c.speichernPrivat) c.speichernPrivat(kopie(privat)); } }, art, i);
+    // Angaben, die nur einzelne Anträge kennen: nur, wenn die Frage hier wirklich dran ist oder gerade dasteht
+    var da = offen().concat((S && S.liste) || []).filter(function (e) { return e.q && e.q.lies && !hinweis(e) && (e.ziel == null || e.ziel === i); }), frag = function (id, ohne) { return da.filter(function (e) { return e.x.id === id && e.T.antrag !== ohne; })[0]; };
+    if (art === 'lohn') { l = l.filter(function (z) { return z.id !== 'ag'; }); var br = frag('brutto'); if (br) { var z0 = BS().zielBrutto(c.akte.personen[i]), s0 = z0.setz; z0.setz = function (v, wie) { s0(v, wie); merken(br); }; l.unshift(z0); } }
+    (art === 'miete' ? [['flaeche'], ['einzug', 'wohngeld']] : art === 'karte' ? [['vnr']] : []).forEach(function (x) { // Einzug beim Wohngeld heißt: Tag, der noch kommt
+      var e = frag(x[0], x[1]); if (e) l.push({ id: x[0], lies: function () { var v = e.q.lies(kontext(c.akte, e.x)); return v === WEISS ? '' : v; }, setz: function (v) { e.q.setz(kontext(c.akte, e.x), v); merken(e); } }); }); return l;
+  }
+  function belegKnopf(b, art, i) {
+    if (!c.beleg || !c.beleg.kann(art)) return; var s = S, k = knopf('aw-chip aw-foto', BS().knopfText(art), function () {
+      verlassen(s); // Antworten dieser Seite erst sichern: Danach sind Akte und Personen dieselben Objekte, in die übernommen wird
+      c.beleg.oeffnen(art, i, belegZiele, function (tun, n) { if (!c || S !== s) return; if (tun) { tun(); sichern(); } beginnen(s); lauf++; zeichnen('h'); if (tun) { var m = box.querySelector('.aw-meldung'); if (m) m.textContent = n ? (n === 1 ? 'Eine Angabe' : n + ' Angaben') + ' vom Papier übernommen.' : 'Es wurde nichts übernommen.'; } });
+    }); k.setAttribute('data-aw-beleg', art + ':' + (i || 0)); b.appendChild(k);
   }
 
   // Eine Seite Fragen. Folgefragen derselben Seite erscheinen gleich darunter, solange nicht mehr als fünf dastehen
@@ -500,6 +520,7 @@ var Antragsfragen = (function () {
   function fragenZeigen(s) {
     vorbereiten(); var da = sichtbare(s); kopf(fortschritt); var e0 = da[0] || s.liste[0], viele = s.seiten.length > 1, fuer = s.liste.reduce(function (l, e) { return l.concat(e.fuer || [e.T]); }, []).map(function (t) { return t.name; }).filter(function (n, i, l) { return l.indexOf(n) === i; });
     var hilfe = function (e) { var x = hatSeite(G(), e.x.seite) ? {} : (e.T.seiten || {})[e.x.seite] || {}; return txt(wert(x.hilfe, kontext(c.akte, e.x))); }, b = ueberschrift(viele ? sammeltitel(e0) : titel(e0), viele ? '' : hilfe(e0)); if (antraege().length > 1) b.appendChild(el('p', 'aw-klein aw-fuer', 'Gebraucht für: ' + fuer.join(', ')));
+    var bel = {}; da.forEach(function (e) { var a = belegArt(e), i = e.ziel || 0; if (!a || bel[a + i]) return; bel[a + i] = true; belegKnopf(b, a, i); });
     var unter = function (e) { return function (w) { var l = da.filter(function (y) { return y.unter && y.unter.key === e.key && y.unter.wert === w; }); if (!l.length) return null; var d = el('div', 'aw-folge'); l.forEach(function (y) { d.appendChild(frageBauen(y, !!s.auf[y.key], unter(y))); }); return d; }; };
     var karte = null, thema = ''; da.filter(function (e) { return !e.unter; }).forEach(function (e) {
       var f = frageBauen(e, !!s.auf[e.key], unter(e)); if (viele && e.seite !== thema) karte = null; if (f.classList.contains('aw-karte')) { b.appendChild(f); karte = null; return; }
@@ -627,8 +648,10 @@ var Antragsfragen = (function () {
       l.forEach(function (x, i) { var bei = erg[i] && erg[i].name ? N.beiblatt(e, x, erg[i].erg) : []; if (bei.length) r.appendChild(knopf('aw-chip', 'Beiblatt ansehen und drucken', function () { gehe({ art: 'blatt', t: T, zeilen: bei, titel: 'Beiblatt: ' + formularName(T, x) }); })); }); b.appendChild(r);
     }
     m = meldung('status'); m.textContent = s.meldung || ''; var kann = l.filter(fuellbar), stop = function () { if (!stopp.length) return false; m.textContent = 'Kläre zuerst, was oben unter „Fehlt noch“ steht.'; return true; };
-    var zumBlatt = function () { if (stop()) return; gehe({ art: 'blatt', t: T, titel: T.name + ': Blatt zum Abschreiben' }); }, zumBrief = function () { if (!stop()) gehe({ art: 'blatt', t: T, briefe: brief, titel: T.name + ': Brief' }); };
-    unten([kann.length ? knopf('aw-weiter', kann.length > 1 ? 'Formulare ausfüllen und speichern' : 'Formular ausfüllen und speichern', function () { if (!stop()) { var g = geschuetzt(s); if (g !== s) gehe(g); else fuellen(s, kann, l); } }) : brief.length ? knopf('aw-weiter', 'Brief ansehen und drucken', zumBrief) : knopf('aw-weiter', 'Blatt zum Abschreiben ansehen', zumBlatt), kann.length || brief.length ? knopf('aw-chip aw-zwei', 'Blatt zum Abschreiben', zumBlatt) : null], true);
+    // Widerspruch zum Check zuerst klären (src/antragsweg-app.js abgleich): zeigt die App ihre Seite, ruft sie danach weiter auf
+    var erst = function (tun) { if (!c.abgleich || !c.abgleich(function () { if (S === s) tun(); })) tun(); };
+    var zumBlatt = function () { if (stop()) return; erst(function () { gehe({ art: 'blatt', t: T, titel: T.name + ': Blatt zum Abschreiben' }); }); }, zumBrief = function () { if (!stop()) erst(function () { gehe({ art: 'blatt', t: T, briefe: brief, titel: T.name + ': Brief' }); }); };
+    unten([kann.length ? knopf('aw-weiter', kann.length > 1 ? 'Formulare ausfüllen und speichern' : 'Formular ausfüllen und speichern', function () { if (!stop()) { var g = geschuetzt(s); if (g !== s) gehe(g); else erst(function () { fuellen(s, kann, l); }); } }) : brief.length ? knopf('aw-weiter', 'Brief ansehen und drucken', zumBrief) : knopf('aw-weiter', 'Blatt zum Abschreiben ansehen', zumBlatt), kann.length || brief.length ? knopf('aw-chip aw-zwei', 'Blatt zum Abschreiben', zumBlatt) : null], true);
   }
 
   // ---------- Füllen: nacheinander; Vorgang gewechselt, Seite verlassen oder etwas geändert → Rest verwerfen (docs/ASYNC-WEGE.md) ----------

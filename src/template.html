@@ -661,6 +661,13 @@
   /* Meine Anträge (src/antraege.js): Karte je Leistung mit Fortschritt in 4 Schritten (der letzte nur bei Bedarf, gestrichelt) */
   #antListe { display: grid; gap: 12px; max-width: 60ch; }
   .ant-intro { margin: 0; }
+  /* Das ändert sich für dich (src/aenderung-app.js) */
+  .aend { display: grid; gap: 16px; } .aend > .rahmen { min-width: 0; } .aend .rahmen-rechts { display: grid; gap: 16px; max-width: 60ch; } .aend .rahmen-links:not(:empty) { display: block; } @media (max-width: 1023px) { .aend > .rahmen { display: flex; flex-direction: column; gap: 24px; } .aend .rahmen-links { margin-top: 0; } .aend .pc-schritte { list-style: none; margin: 8px 0 0; padding: 0; } .aend .pc-schritte > li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); } .aend .pc-punkt { display: none; } .aend .pc-s-t { flex: 1; min-width: 0; display: grid; } .aend .pc-schritte .pc-link { flex: none; margin: 0; } } .aend-mehr summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; } .aend p { margin: 0; } .aend-karte { text-align: start; margin: 0 0 14px; hyphens: manual; } .aend-brief textarea { font: inherit; padding: 10px 12px; width: 100%; box-sizing: border-box; min-height: 320px; }
+  .aend-grund { background: var(--warn-bg); color: var(--ink); border-radius: 18px; padding: 14px 16px; display: grid; gap: 8px; } .aend-grund ul { margin: 4px 0 0; padding-inline-start: 20px; } .aend-grund li { font-weight: 700; overflow-wrap: anywhere; }
+  .aend-status { font-weight: 700; } .aend-gut { color: var(--accent); } .aend-acht { color: var(--warn); } .aend-knopf { min-height: 48px; width: 100%; } .aend-brief { display: grid; gap: 6px; } .aend-brief label { font-weight: 700; }
+  .aend-brief-alt, .aend-brief-frage { background: var(--warn-bg); color: var(--ink); border-radius: 14px; padding: 10px 14px; } .aend-brief-alt { display: grid; gap: 8px; justify-items: start; } .aend > .aend-weg { justify-self: start; min-height: 44px; }
+  .aend-zusatz { display: grid; gap: 8px; } .aend-zusatz p { margin: 0; } .aend-antwort { font-weight: 600; } .aend-ohnebis { background: var(--warn-bg); color: var(--ink); border-radius: 14px; padding: 10px 14px; } .aend-frage input[type="date"] { font: inherit; min-height: 48px; max-width: 14em; } .aend-frage, .aend-schon { border: 1px solid var(--line); border-radius: 18px; padding: 12px 16px; display: grid; gap: 8px; background: var(--surface); } .aend-frage p, .aend-schon p { margin: 0; } .aend-frage-t { font-weight: 700; }
+  .aend-frage .btns, .aend-schon .btns { display: flex; flex-wrap: wrap; gap: 8px; } .aend-schon-l { display: grid; gap: 4px; } .aend-schon-d { margin: 0 0 14px; } #antListe .aend-karte { margin-top: 10px; } .aend-nurde { margin: 0 0 14px; }
   .ant-e { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; background: var(--surface); }
   .ant-e p, .ant-e h3 { margin: 0; } .ant-titel { font-size: 1.05em; overflow-wrap: anywhere; }
   .ant-schritte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -2810,6 +2817,12 @@
         <h2 class="ans-h" id="antH" data-t="ant.ordner"></h2>
         <p class="msg" id="antMsg" role="status"></p>
         <div id="antListe"></div>
+      </div>
+      <!-- Das ändert sich für dich (src/aenderung-app.js, nur SoLo Start): Zurück führt zu „Meine Anträge“ -->
+      <div id="ordnerAenderung" class="unterseite" data-seite="aenderung" hidden>
+        <!--ZURUECK cls=us-zurueck-->
+        <h2 class="ans-h" id="aendH"></h2>
+        <div id="aendInhalt"></div>
       </div>
     </section>
 

@@ -11,7 +11,8 @@ const FAM = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 145
     const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message)); await p.goto('file://' + DATEI); await p.waitForFunction(() => window.__solo && window.__solo.aktiv && document.getElementById('dwAntrag') && !document.getElementById('dwAntrag').hidden);
     return p;
   };
-  const auf = async (p) => { await p.click('#dwAntrag'); await p.waitForSelector('#aw [data-aw-wahl]'); }, breit = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+  // Am PC steht derselbe Weg in der PC-Ansicht (src/pc-ansicht.js), die Kachel ist dort ausgeblendet
+  const kachel = (p) => (p.viewportSize().width >= 1024 ? 'pc-dwAntrag' : 'dwAntrag'), auf = async (p) => { await p.click('#' + kachel(p)); await p.waitForSelector('#aw [data-aw-wahl]'); }, breit = (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
   const oben = (p) => p.$$eval('#aw .aw > .aw-antraege [data-aw-wahl]', (l) => l.map((x) => [x.dataset.awWahl, (x.querySelector('.aw-klein') || {}).textContent || '']));
   for (const breite of [390, 1280]) {
     const p = await seite(breite, FAM); await auf(p); const l = await oben(p), alle = await p.$$eval('#aw [data-aw-wahl]', (x) => x.map((y) => y.dataset.awWahl));
@@ -21,7 +22,7 @@ const FAM = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 145
     if (process.env.BILDER) await p.screenshot({ path: path.join(process.env.BILDER, 'wahl-' + breite + '.png'), fullPage: true });
     await p.click('#aw [data-aw-wahl="kindergeld"]'); await p.waitForFunction(() => !document.querySelector('#aw [data-aw-wahl]')); ck(breite + ': Antrag offen', /Wer lebt bei dir/.test(await p.textContent('#aw h2')), await p.textContent('#aw h2'));
     await p.click('#awClose'); await p.waitForSelector('#aw [data-aw-wahl]'); ck(breite + ': Zurück führt zur Auswahl, Fokus auf dem Antrag', await p.evaluate(() => document.activeElement.dataset.awWahl === 'kindergeld'));
-    await p.click('#awClose'); ck(breite + ': noch einmal Zurück: Startseite, Fokus auf der Kachel', !(await p.isVisible('#aw')) && await p.evaluate(() => document.activeElement.id === 'dwAntrag' && document.getElementById('app').getAttribute('data-ansicht') === 'start'));
+    await p.click('#awClose'); ck(breite + ': noch einmal Zurück: Startseite, Fokus auf der Kachel', !(await p.isVisible('#aw')) && await p.evaluate((k) => document.activeElement.id === k && document.getElementById('app').getAttribute('data-ansicht') === 'start', kachel(p)));
     await auf(p); await p.click('#aw .aw-zur-mappe'); await p.waitForSelector('#mappe:not([hidden])'); ck(breite + ': Link zur Antragsmappe', !(await p.isVisible('#aw')));
     if (breite === 390) { // anderer Vorgang: Auswahl zu, nichts Passendes vom vorigen
       await p.evaluate(() => window.__solo.ansicht && window.__solo.ansicht('start')); if (!(await p.isVisible('#dwAntrag'))) await p.evaluate(() => document.querySelector('#appnav [data-ansicht="start"]').click()); await auf(p);

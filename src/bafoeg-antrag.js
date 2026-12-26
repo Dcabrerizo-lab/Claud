@@ -21,7 +21,7 @@
 //     unterhaltDa, unterhalt: [{ nach, vor, geb, grund, einDa, einArt, einBetrag, ausb, art, ende }]
 //   Einkommen: je Jahr, bei Personen der Akte in p.bafEink['2025'] (einmal für alle Kinder), sonst in e1.eink['2025'] (Jahr: jahr()):
 //     { keine, als: [Kürzel aus ALS], bescheid, einspruch, erklaerung, amt, vl, posten: { Kürzel aus POSTEN: 'nein' | Betrag }, einkuenfte, renten, ausland, unterhalt, verordnung: 'nein' | [Zeilen] }
-//   konkurrenz: [Kürzel] | ['Keine'], bwzVon, bwzBis (MM.JJJJ), schonBeantragt: ja | nein, antragAm (TT.MM.JJJJ, auch formlos), unabhaengig: Kürzel aus UNABH (vermutlich elternunabhängig, § 11 Abs. 3 BAföG), beantragt: 'nein' | [Art], riester: 'nein' | Jahresbetrag, einnahmen: ja | nein, ein: { Kürzel aus EIN: 'nein' | Betrag }, vl
+//   konkurrenz: [Kürzel] | ['Keine'], bwzVon, bwzBis (MM.JJJJ), schonBeantragt: ja | nein, antragAm (TT.MM.JJJJ, auch formlos), unabhaengig: Kürzel aus UNABH (vermutlich elternunabhängig, § 11 Abs. 3 BAföG), abschnittAb (MM.JJJJ, Beginn dieser Ausbildung, nur bei ueber30 und erwerb5), beantragt: 'nein' | [Art], riester: 'nein' | Jahresbetrag, einnahmen: ja | nein, ein: { Kürzel aus EIN: 'nein' | Betrag }, vl
 //   wenigVermoegen: ja | nein, verm: { Kürzel aus VERM und VERMX: 'nein' | Betrag }, werdegang: [{ von, bis, laufend: ja, name, art, abschluss }] („Zwischenzeit“ als name), sorge: ja | nein, sorgeP: { name, str, nr, plz, ort, land }
 //   BAB/Ausbildungsgeld: massnahme, beruf, betrieb, beginn, ende, studium, berufsabschluss, jugendhilfe, asyl, duldung, seit15, wegGrund, einEhe, einKinder: 'nein' | Betrag, bahncard, bahncardPreis, bahncardBis, unfall, wohntBei, wohntSeit, ueber2h, wohnheim, wertmarke, fahrten: 'nein' | [{ zweck, womit, von, nach, kosten, km, tage }]
 var BafoegAntrag = (function () {
@@ -140,8 +140,11 @@ var BafoegAntrag = (function () {
   }
   // Vermutlich elternunabhängig: keine Erklärung der Eltern verlangen, bis das Amt entschieden hat
   function frei(c) { return c.bafoeg && UNABH.indexOf(c.b.unabhaengig) > 0 && !unabhStreit(c); }
-  // Grund passt nicht zum Alter bei Beginn des Zeitraums: 30 vollendet; 5 Jahre Arbeit nach dem 18. Geburtstag → frühestens mit 23
-  function unabhStreit(c) { var n = c.bwz ? A().alter(c.q.geb, c.bwz.von.iso + '-31') : null, ab0 = { ueber30: 30, erwerb5: 23 }[c.b.unabhaengig]; return !!ab0 && n !== null && n < ab0; }
+  // Grund passt nicht zum Alter bei Beginn des Ausbildungsabschnitts (§ 11 Abs. 3 Satz 1 Nr. 2 und 3 BAföG, gesetze-im-internet.de, 25.12.2026), nicht des Zeitraums: 30 vollendet; 5 Jahre Arbeit nach dem
+  // 18. Geburtstag → frühestens mit 23. Beginn unbekannt: Wer schon beim Beginn des Zeitraums zu jung ist, war es beim Start der Ausbildung auch. Alter am Ende des Monats, weil der Tag nicht gefragt wird
+  var ABALTER = { ueber30: 30, erwerb5: 23 };
+  function startSpaet(c) { var m = monat(c.b.abschnittAb); return !!(m && c.bwz && m.iso > c.bwz.bis.iso); }
+  function unabhStreit(c) { var ab0 = ABALTER[c.b.unabhaengig]; if (!ab0) return false; return [weiss(c.b, 'abschnittAb') || startSpaet(c) ? null : monat(c.b.abschnittAb), c.bwz && c.bwz.von].some(function (m) { var n = m ? A().alter(c.q.geb, m.iso + '-31') : null; return n !== null && n < ab0; }); }
   // Nicht erreichbar kann nur ein Elternteil außerhalb des Haushalts sein
   function unerreichbar(o) { return o.lage === 'aussen' && o.ausfuellen === 'unerreichbar'; }
   function gefragt(c) { return WO.filter(function (w) { return lebt(c[w]) && !(w !== 'ehe' && frei(c)); }); }
@@ -182,7 +185,7 @@ var BafoegAntrag = (function () {
     ['wohntBei', 'babWohnen', 'text', baWeg], ['wohntSeit', 'babWohnen', 'datum', baWeg], ['ueber2h', 'babWohnen', 'jn', baWeg], ['wohnheim', 'babWohnen', 'jn', baWeg], ['wegGrund', 'babWohnen', 'text', wegGrund], ['wertmarke', 'babFahrt', 'jn', nurBa], ['bahncard', 'babFahrt', 'jn', mitFahrt], ['bahncardPreis', 'babFahrt', 'betrag', mitCard], ['bahncardBis', 'babFahrt', 'ab', mitCard],
     ['bescheid', 'bafKontakt', ['wohnsitz', 'ausbildung', 'e1', 'e2', 'sorge', 'vollmacht'], nurBaf], ['konto', 'bafKontakt', ['akte', 'anderes'], function (c) { return c.i > 0; }],
     ['kv', 'bafKasse', KV, nurBaf], ['pvSelbst', 'bafKasse', 'jn', nurBaf],
-    ['bwzVon', 'bafZeitraum', 'monat'], ['bwzBis', 'bafZeitraum', 'monat'], ['schonBeantragt', 'bafZeitraum', 'jn'], ['antragAm', 'bafZeitraum', 'vor', ja('schonBeantragt')], ['unabhaengig', 'bafEltern', UNABH, function (c) { return c.bafoeg && c.alter !== null && c.alter >= 18; }],
+    ['bwzVon', 'bafZeitraum', 'monat'], ['bwzBis', 'bafZeitraum', 'monat'], ['schonBeantragt', 'bafZeitraum', 'jn'], ['antragAm', 'bafZeitraum', 'vor', ja('schonBeantragt')], ['unabhaengig', 'bafEltern', UNABH, function (c) { return c.bafoeg && c.alter !== null && c.alter >= 18; }], ['abschnittAb', 'bafEltern', 'monat', function (c) { return c.bafoeg && c.alter !== null && c.alter >= 18 && !!ABALTER[c.b.unabhaengig]; }],
     ['einEhe', 'bafEinnahmen', 'oderNein', function (c) { return !c.bafoeg && c.mitGeld && !!c.ehe; }], ['einKinder', 'bafEinnahmen', 'oderNein', function (c) { return !c.bafoeg && c.mitGeld && c.b.kinder === 'ja'; }],
     ['riester', 'bafEinnahmen', 'oderNein', function (c) { return c.mitGeld; }], ['sorge', 'bafSorge', 'jn', function (c) { return c.bafoeg && c.b.schulart === 'schule'; }]
   ];
@@ -209,6 +212,7 @@ var BafoegAntrag = (function () {
     if (!c.gilt) dazu('stand', 'bafStart', null, b.stand ? 'veraltet' : '');
     FRAGEN.forEach(function (f) { if (f[3] && !f[3](c)) return; if (PFLICHT.indexOf(f[0]) < 0) pr(b, f[0], f[2], f[1]); else if (!lies(b, f[0], f[2], tag)) dazu(f[0], f[1]); });
     FRAGEN.concat([['fahrten', 'babFahrt', '', nurBa]]).forEach(function (f) { if (c.umzug.indexOf(f[0]) >= 0 && (!f[3] || f[3](c))) dazu(f[0], f[1], null, 'veraltet'); });
+    if (c.bafoeg && c.alter >= 18 && ABALTER[b.unabhaengig] && startSpaet(c) && !weiss(b, 'abschnittAb')) dazu('abschnittAb', 'bafEltern', null, 'widerspruch');
     if (c.bafoeg && c.alter >= 18 && unabhStreit(c)) dazu('unabhaengig', 'bafEltern', null, 'widerspruch');
     if (c.i === 0 || b.wohnsitz === 'hier') akteAdresse(); else if (b.wohnsitz === 'anders') adresse(b, 'bafWohnen');
     if (b.ausbAnschrift === 'anders') adresse(b.aus || {}, 'bafWohnen', { bei: 'aus' });
@@ -474,7 +478,7 @@ var BafoegAntrag = (function () {
   // 'pruefen:nichtErreichbar:<bei>': Aufenthalt unbekannt oder Unterhalt im Inland nicht möglich → Einkommen bleibt außer Betracht (§ 11 Abs. 2a BAföG, § 67 Abs. 5 SGB III), Bemühungen nachweisen
   // 'folgeantrag': Weiterförderung spätestens 2 Monate vor Ende des Zeitraums beantragen (§ 50 Abs. 4 BAföG). 'anlage:formblatt09': Studierende können statt Formblatt 01 den kürzeren Folgeantrag nehmen
   // 'pruefen:babBeiEltern' (§ 60 Abs. 1), 'pruefen:babWeg' (§ 60 Abs. 1, 2), 'pruefen:babGestattung' und 'pruefen:babDuldung' (§ 60 Abs. 3 SGB III): Hinweis, dass die Förderung daran scheitern kann, nie als Absage
-  // 'pruefen:formblatt07': Einkommen im Bewilligungszeitraum deutlich niedriger als im vorletzten Jahr → Aktualisierungsantrag. 'beiblatt' → beiblatt() ausdrucken und beilegen
+  // 'pruefen:formblatt07': Einkommen im Bewilligungszeitraum voraussichtlich wesentlich niedriger als im vorletzten Jahr → Aktualisierungsantrag bis zum Ende des Zeitraums, Geld unter Vorbehalt der Rückforderung (§ 24 Abs. 3 BAföG). 'beiblatt' → beiblatt() ausdrucken und beilegen
   // 'bab:waisenrente': Der Vordruck fragt, ob die Waisenrente nach dem Bundesversorgungsgesetz gezahlt wird. 'bab:kinder': Die Agentur stellt zu eigenen Kindern ergänzende Fragen (Vordruck 15)
   // 'offen:<Kürzel>' = freiwillige Angabe, die SoLo eintragen kann: telefon, mail (auszubildende Person, wenn nicht Person 1), e1_tel, e1_mail, … ehe_mail (p.baf.e1.tel …)
   function hatRente(b) { return !!cent((b.ein || {}).waise); }
