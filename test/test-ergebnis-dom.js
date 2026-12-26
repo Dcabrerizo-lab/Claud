@@ -153,7 +153,12 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
     ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kids: 1, kidsU6: 0, young: 1, ek1Art: 'alg1', ek1Brutto: 1300, ek1Netto: 1000, miete: 700, heizkosten: 90, mietstufe: '', vermoegen: 0, unterhalt: '' }), e: true }) })); await warte(30);
     const g = w.__solo.eval().wege, kopf = d.getElementById('resSatz').textContent;
     check('[unterhalt-bis] Testaufbau: Weg A geht vor, Betrag unvollständig', !!g && g.lage === 'aVor' && !!g.aBetrag && g.aBetrag.mind, JSON.stringify(g));
-    check('[unterhalt-bis] Kopfsatz nennt dann keine kleinere Leistung als „Am meisten“', kopf.length > 5 && !/€/.test(kopf), kopf); }
+    check('[unterhalt-bis] Kopfsatz nennt dann keine kleinere Leistung als „Am meisten“', kopf.length > 5 && !/€/.test(kopf), kopf);
+    check('[unterhalt-bis] „Nächster Schritt“ nennt den voraussichtlichen Weg, keine Nebenleistung', /Als Erstes: (Wohngeld|Kinderzuschlag)/.test(d.getElementById('naechst').textContent), d.getElementById('naechst').textContent);
+    for (const kgLaeuft of [true, false]) {
+      ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kidsU6: 0, ek1Brutto: 1560, ek1Netto: 1200, miete: 900, vermoegen: 1000, unterhalt: '', bezug: kgLaeuft ? { kindergeld: true } : {} }), e: true }) })); await warte(30);
+      const e = w.__solo.eval().wege, n = (d.getElementById('naechst') || {}).textContent || '';
+      check('[unterhalt-bis] zwei Wege ohne Vorrang, Betrag offen: „Nächster Schritt“ nennt beide' + (kgLaeuft ? ' (Kindergeld läuft)' : ''), !!e && ['unklar', 'wahl'].includes(e.lage) && /Grundsicherungsgeld/.test(n) && !/Bildung und Teilhabe|Kindergeld beantragen|Wohnberechtigungsschein/.test(n), JSON.stringify([e && e.lage, n])); } }
 
   // ---------- 3. Fremdsprache: deutsche Zweitfassung eingeklappt ----------
   const store3 = { 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: 0 }), e: true }) };
