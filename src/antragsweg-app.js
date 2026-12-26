@@ -580,7 +580,7 @@ var AntragswegApp = (function () {
   }
   function bytes(f) { return new Promise(function (res, rej) { var r = new FileReader(); r.onload = function () { res(new Uint8Array(r.result)); }; r.onerror = function () { rej(new Error('lesen')); }; r.readAsArrayBuffer(f); }); }
 
-  function init(c) { ctx = c; AkteCheckApp.init(Object.assign({ an: function () { return !!c.akteCheck; }, vorgang: c.vorgang, laden: c.laden, schreiben: c.schreiben, tag: heute, frage: frageImAntrag }, c.akteCheck)); }
+  function init(c) { ctx = c; AkteCheckApp.init(Object.assign({ an: function () { return !!c.akteCheck; }, vorgang: c.vorgang, laden: c.laden, schreiben: c.schreiben, lang: c.lang, tag: heute, frage: frageImAntrag }, c.akteCheck)); }
   function text() { return ctx ? ctx.t('ant.ausfuellen') : ''; }
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
   function sprache() { if (!offen() || holSeite || neben || checkSeite) return; if (!gilt()) { zuruecksetzen(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
