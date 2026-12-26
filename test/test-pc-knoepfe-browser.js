@@ -51,6 +51,13 @@ const KOPF = { apZurueck: ['#bwH', false], 'apR-angaben': [FLAECHE, true], 'apR-
   { const p = await seite(['Fall Mira', 'Fall Okan']); await mira(p); await p.selectOption('#apSprache', 'tr'); await p.waitForFunction(() => document.documentElement.lang === 'tr'); await knopf(p, 'apR-ergebnis').click(); await p.waitForSelector('#app.pc-zs-erg');
     const k = p.locator('#c-uvg [data-angeben]').first(); if (!(await k.isVisible())) await p.locator('#c-uvg summary').first().click(); await k.click(); const da = await p.waitForFunction(() => document.activeElement && document.activeElement.id === 'unterhalt' && document.activeElement.offsetParent, null, { timeout: 4000 }).then(() => true, () => false);
     ck('Gespräch: „Jetzt angeben“ öffnet das Feld Unterhalt', da, await p.evaluate(() => document.activeElement.id)); ck('Gespräch: kein Skriptfehler', !p.err.length, p.err); await p.context().close(); }
+  // ---------- [zurueck-blatt] Einstellungen im Fall: „← Zurück“ und Browser-Zurück führen in denselben Fall (Fund 26.12.2026) ----------
+  for (const wie of ['Knopf', 'Browser']) {
+    const p = await seite(['Fall Mira']); await p.locator('#bwStart button', { hasText: 'Mira' }).first().click(); await p.waitForFunction(() => window.__solo.aktiv() === 'Fall Mira'); await ruhe(p);
+    await p.evaluate(() => document.querySelector('#appnav [data-ansicht="einst"]').click()); await ruhe(p); ck('Zurück (' + wie + '): Einstellungen mit „← Zurück“', await p.locator('#dwEinstZurueck').isVisible());
+    if (wie === 'Knopf') await p.click('#dwEinstZurueck'); else await p.goBack(); await ruhe(p); await p.waitForTimeout(300); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    ck('Zurück (' + wie + '): wieder im Fall, Fläche sichtbar', await p.evaluate(() => window.__solo.aktiv() === 'Fall Mira') && await p.locator(FLAECHE).first().isVisible(), await wo(p)); ck('Zurück (' + wie + '): kein Skriptfehler', !p.err.length, p.err); await p.context().close();
+  }
   // ---------- Kette: einlesen → Rückweg ----------
   const AKTE = { v: 1, zaehler: 3, autos: [], vermoegen: {}, personen: [{ id: 'p1', rolle: 'ich', jn: {}, vor: 'Maria', nach: 'Beispiel', geb: '04.05.1990', str: 'Musterweg', nr: '4', plz: '91054', ort: 'Musterstadt' }, { id: 'p2', rolle: 'kind', jn: {}, vor: 'Leo', nach: 'Beispiel', geb: '14.03.2022', uvg: { status: 'beantragen', eigen: 'ja', geheim: 'ja' } }] };
   const IBAN = 'DE89370400440532013000', daten = { 'lotse.state': JSON.stringify({ s: CHECK, p: { name: 'Maria Beispiel', strasse: 'Musterweg 4', ort: '91054 Musterstadt' } }), 'lotse.akte': JSON.stringify(AKTE), 'lotse.akte-privat': JSON.stringify({ iban: IBAN, personen: {} }) };

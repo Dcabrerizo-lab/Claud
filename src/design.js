@@ -107,7 +107,8 @@ var Design = (function () {
   function zurueck() {
     var h = herkunft; herkunft = null; zurueckZeigen();
     if (!h) return;
-    try { location.hash = '#' + h.a; } catch (e) { /* ohne Adresse */ }
+    // Browser-Zurück: Die Adresse steht schon auf der Zielseite, es kommt kein hashchange mehr. Dann selbst melden, sonst bliebe die Seite auf „Einstellungen“
+    try { if (location.hash === '#' + h.a) window.dispatchEvent(new Event('hashchange')); else location.hash = '#' + h.a; } catch (e) { /* ohne Adresse */ }
     nachAnsicht(h.a, function () {
       if (h.us) unterseiteOeffnen(h.a, h.us);
       if (h.mappe) mappeOeffnen();
@@ -117,6 +118,8 @@ var Design = (function () {
     });
   }
 
+  // Zurück-Taste und Browser-Zurück in den Einstellungen: derselbe Rückweg wie „← Zurück“ (nicht auf „Start“ statt in den angefangenen Antrag). Offene Unterseite: erst eine Ebene hoch
+  function hoch() { var v = $('v-einst'); if (!herkunft || ansicht() !== 'einst' || !v || [].some.call(v.querySelectorAll('.unterseite[data-seite]'), sichtbar)) return false; zurueck(); return true; }
   function zeigen() { ['navSuche', 'navFristen', 'navStat'].forEach(function (id) { var e = $(id); if (e) e.hidden = false; }); }
   function init() {
     zeigen();
@@ -165,6 +168,6 @@ var Design = (function () {
   document.documentElement.classList.add('design-weich');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
-  return { frist: frist, leiste: leiste, merken: function () { merken(); setTimeout(zurueckZeigen, 0); } };
+  return { frist: frist, leiste: leiste, hoch: hoch, merken: function () { merken(); setTimeout(zurueckZeigen, 0); } };
 })();
 if (typeof module !== 'undefined') module.exports = Design;

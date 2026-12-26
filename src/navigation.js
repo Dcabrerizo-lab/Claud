@@ -44,13 +44,17 @@ var Navigation = (function () {
   function zustand(e, i) { return { solo: sitzung, i: i, t: e.tiefe, p: e.pfad }; }
   function adresse(e) { return '#' + String(e.pfad).split('/')[0]; }
   function setze(art, e, i) { try { history[art](zustand(e, i), '', adresse(e)); } catch (x) { /* ohne Verlauf (z. B. file: in alten WebViews) */ } }
+  // Offenes Blatt über der Ansicht (Antrag, Antragsmappe, Ausfüllhilfe: #app.pm) ist eine eigene Ebene. Sonst führte Browser-Zurück von der Startseite aus mitten im Antrag ganz aus SoLo hinaus
+  // (Fund 26.12.2026, Test [zurueck-blatt]). Ein Zurück geht im Blatt eine Seite zurück (app.hoch), danach bekommt das noch offene Blatt wieder seinen Eintrag
+  var BLATT = '/blatt';
+  function ebene() { var e = app.ebene(), a = typeof document !== 'undefined' && document.getElementById('app'); return a && a.classList.contains('pm') ? { pfad: e.pfad + BLATT, tiefe: e.tiefe + 1 } : e; }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
   function abgleich(nachVor) {
     if (!app || stumm) return;
     if (warte) { warte.nochmal = true; return; }
-    var e = app.ebene(), cur = st[k], hs = null;
+    var e = ebene(), cur = st[k], hs = null;
     try { hs = history.state; } catch (x) { /* ohne Verlauf */ }
     // Ein Link (#ansicht) hat einen eigenen Eintrag angelegt: übernehmen statt einen weiteren anzulegen.
     // Folgt die App der neuen Adresse erst noch (hashchange kommt nach einem schon geplanten Abgleich, z. B. Klick und gleich danach
@@ -98,12 +102,12 @@ var Navigation = (function () {
       abgleich(false);
     } else if (n > k) {
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
-      if (app.vor) try { app.vor(s.p); } catch (x) { /* Ebene nicht mehr da */ }
+      if (app.vor) try { app.vor(String(s.p).replace(BLATT, '')); } catch (x) { /* Ebene nicht mehr da */ }
       abgleich(true);
     }
   }
   // Erst das offene Menü (src/menue.js), dann offene Blätter und Dialoge schließen, dann eine Ebene hoch (ohne Zwischenabgleich; der folgt danach)
-  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || app.hoch()); } finally { stumm = false; } }
+  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || app.hoch()); } finally { stumm = false; } }
   // Die App meldet einen Wechsel der Ansicht: sofort abgleichen (Adresse stimmt gleich), außer mitten in „eine Ebene hoch“
   function melde() { abgleich(false); }
   // Zurück-Knopf, Android-Taste, Rand-Wischen: eine Ebene hoch. false: schon ganz oben (Start)
@@ -139,7 +143,7 @@ var Navigation = (function () {
   function init(a) {
     app = a;
     sitzung = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    st = [app.ebene()]; k = 0; warte = null; spaet = null;
+    st = [ebene()]; k = 0; warte = null; spaet = null;
     setze('replaceState', st[0], 0);
     window.addEventListener('popstate', beiPop);
     // ein Knopf für alle Zurück-Knöpfe; andere Klicks können die Ebene ändern: danach abgleichen

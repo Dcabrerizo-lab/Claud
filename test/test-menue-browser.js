@@ -51,6 +51,17 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
     await p.click('#dwEinstZurueck'); await p.waitForFunction(() => { const e = document.getElementById('aw'); return e && !e.hidden && !e.querySelector('[data-aw-wahl]') && /Wohngeld/.test(e.textContent); }, null, { timeout: 5000 }).catch(() => {}); ck(wo + '„Zurück“ führt aus den Einstellungen wieder in denselben Antrag', await sicht(p, '#aw') && await p.evaluate(() => !document.querySelector('#aw [data-aw-wahl]') && /Wohngeld/.test(document.getElementById('aw').textContent)), await ans(p));
     ck(wo + 'keine Skriptfehler', !p.fehler.length, p.fehler); await p.context().close();
   }
+  // [zurueck-blatt] Browser-Zurück mit offenem Antrag: eine Seite zurück im Antrag, nie ganz aus SoLo hinaus; aus den Einstellungen zurück in denselben Antrag (Fund 26.12.2026)
+  for (const [w, h] of [[390, 844], [1280, 800]]) {
+    const p = await neu(w, h), wo = 'Browser-Zurück ' + w + ' px: ', offen = () => p.evaluate(() => (window.AntragswegApp && window.AntragswegApp.offen() ? window.AntragswegApp.offenId() : '')), zurueck = async () => { await p.goBack().catch(() => {}); await p.waitForTimeout(350); }; // testguete: ok kurze Pause nach echter Eingabe im Browser
+    const antrag = async () => { await p.evaluate(() => document.getElementById('dwAntrag').click()); await p.waitForSelector('#aw:not([hidden])'); await p.evaluate(() => { const m = document.querySelector('#aw .aw-mehr'); if (m) m.open = true; }); await p.locator('[data-aw-wahl="wohngeld"]').first().click(); await p.waitForFunction(() => window.AntragswegApp.offenId() === 'wohngeld', null, { timeout: 5000 }).catch(() => {}); };
+    await antrag(); ck(wo + 'Antrag offen', (await offen()) === 'wohngeld', await offen());
+    await zurueck(); ck(wo + 'aus dem Antrag zur Auswahl, SoLo bleibt offen', p.url() === URL_ + '#start' && (await offen()) === 'wahl', [p.url(), await offen().catch((e) => e.message)]);
+    await zurueck(); ck(wo + 'aus der Auswahl zur Startseite, SoLo bleibt offen', p.url() === URL_ + '#start' && (await offen()) === '' && (await ans(p)) === 'start', p.url());
+    await antrag(); await auf(p); await p.click('#navEinst'); await p.waitForTimeout(300); ck(wo + 'Einstellungen offen', (await ans(p)) === 'einst'); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    await zurueck(); await p.waitForFunction(() => window.AntragswegApp.offen(), null, { timeout: 5000 }).catch(() => {}); ck(wo + 'aus den Einstellungen zurück in denselben Antrag', (await offen()) === 'wohngeld', [await ans(p), await offen()]);
+    ck(wo + 'keine Skriptfehler', !p.fehler.length, p.fehler); await p.context().close();
+  }
   {
     const p = await neu(390, 844, true), da = () => p.evaluate(() => { const e = document.getElementById('auftakt'), c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0; });
     ck('Auftakt: fängt keine Klicks ab, nicht für Vorleseprogramme', await p.evaluate(() => getComputedStyle(document.getElementById('auftakt')).pointerEvents === 'none' && document.getElementById('auftakt').getAttribute('aria-hidden') === 'true' && getComputedStyle(document.getElementById('auftakt')).display !== 'none'));

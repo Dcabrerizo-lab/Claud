@@ -1,8 +1,8 @@
 # Landkarte aller Funktionen und Abläufe
 
-Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-25). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
+Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-26). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
 
-Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (447 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
+Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (476 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
 
 ## Kurz
 
@@ -10,9 +10,9 @@ Pflicht (Qualitätstor, Schwelle 100 %) nur für die ausgelieferte Fassung: **St
 
 | Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |
 |---|---|---|---|---|---|---|---|
-| Start-Version | ja (Pflicht) | 532 | 532 | **100 %** | 31 | 31 | **100 %** |
-| Vollversion | nicht ausgeliefert | 567 | 558 | 98.4 % | 28 | 22 | 78.6 % |
-| SoLo Pflege & Rente | nicht ausgeliefert | 496 | 495 | 99.8 % | 17 | 11 | 64.7 % |
+| Start-Version | ja (Pflicht) | 539 | 539 | **100 %** | 31 | 31 | **100 %** |
+| Vollversion | nicht ausgeliefert | 571 | 562 | 98.4 % | 28 | 22 | 78.6 % |
+| SoLo Pflege & Rente | nicht ausgeliefert | 498 | 497 | 99.8 % | 17 | 11 | 64.7 % |
 
 Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.
 
@@ -21,10 +21,10 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Art | Anzahl (alle Fassungen) | mit Test | Abdeckung |
 |---|---|---|---|
 | Ansicht | 14 | 14 | 100 % |
-| Unterseite | 7 | 7 | 100 % |
+| Unterseite | 8 | 8 | 100 % |
 | Startkachel | 9 | 9 | 100 % |
-| Bedienelement | 377 | 375 | 99.5 % |
-| Bedienelement (dynamisch) | 118 | 108 | 91.5 % |
+| Bedienelement | 378 | 378 | 100 % |
+| Bedienelement (dynamisch) | 121 | 111 | 91.7 % |
 | Briefart | 12 | 12 | 100 % |
 | Leistung (Karte) | 32 | 32 | 100 % |
 | Brief-Erweiterung | 13 | 13 | 100 % |
@@ -33,20 +33,21 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 
 | Bereich | Start-Version | Vollversion | SoLo Pflege & Rente |
 |---|---|---|---|
+| Allgemein (src/aenderung-app.js) | 100 % (2/2) | – | – |
 | Allgemein (src/app.js) | 100 % (34/34) | 100 % (34/34) | 97.3 % (36/37) |
-| Allgemein (src/arbeitsplatz.js) | 100 % (3/3) | – | – |
+| Allgemein (src/arbeitsplatz.js) | 100 % (4/4) | – | – |
 | Allgemein (src/stat-beratung.js) | 100 % (6/6) | 100 % (6/6) | – |
 | Beratung und Weitergabe | 100 % (28/28) | 100 % (28/28) | 100 % (17/17) |
-| Brief prüfen | 100 % (222/222) | 100 % (222/222) | 100 % (225/225) |
+| Brief prüfen | 100 % (224/224) | 100 % (224/224) | 100 % (227/227) |
 | Einstellungen | 100 % (41/41) | 100 % (41/41) | 100 % (41/41) |
 | Geld und Schulden | – | 73.5 % (25/34) | – |
 | Ich ziehe aus | – | 100 % (3/3) | – |
 | Leistungs-Check | 100 % (120/120) | 100 % (119/119) | 100 % (103/103) |
-| Mein Ordner | 100 % (17/17) | 100 % (17/17) | 100 % (14/14) |
+| Mein Ordner | 100 % (18/18) | 100 % (18/18) | 100 % (15/15) |
 | Pflege | 100 % (4/4) | 100 % (4/4) | 100 % (4/4) |
 | Pflege & Rente (Einstieg) | – | – | 100 % (1/1) |
-| Rahmen (Kopf, Leiste, Blätter) | 100 % (47/47) | 100 % (47/47) | 100 % (46/46) |
-| Start | 100 % (9/9) | 100 % (11/11) | 100 % (7/7) |
+| Rahmen (Kopf, Leiste, Blätter) | 100 % (50/50) | 100 % (50/50) | 100 % (47/47) |
+| Start | 100 % (7/7) | 100 % (9/9) | 100 % (5/5) |
 | Suche | 100 % (1/1) | 100 % (1/1) | 100 % (1/1) |
 
 ## Die größten Lücken
@@ -56,12 +57,8 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 
 ## Ausnahmen
 
-Funktionen ohne eigenen Nutzerablauf, begründet in `tools/landkarte.js` (AUSNAHMEN, höchstens 3 %). Sie zählen nicht mit.
+Keine.
 
-| Funktion | Grund |
-|---|---|
-| `id:an-text` | Nur auf der eigenständigen Vorschau-Seite (erweiterungen/vorschau.html) bedienbar: In der App blendet src/app.js den Kasten #an-eingabe beim Start immer aus, das Einlesen oben in „Brief prüfen“ liest den Brief (getestet: [ks-foto], [kette-brief]). |
-| `id:an-lesen` | Gehört zu #an-eingabe (siehe an-text): in der App immer ausgeblendet, kein Nutzerablauf; die Fristsuche im Brief läuft über das Einlesen oben (getestet: [kette-brief], [ks-frist]). |
 
 ## Abläufe
 

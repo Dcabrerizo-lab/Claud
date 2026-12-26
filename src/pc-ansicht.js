@@ -121,7 +121,7 @@ var PcAnsicht = (function () {
       // „Jetzt angeben“ an einer Karte im Arbeitsplatz: Das Feld steht im Fragebogen, der erst aufgehen muss
       $('cards').addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-angeben]'); if (!k || alleFragen || !(zweisprachig(app, ctx.ansicht()) || (!$('pcErg').hidden && beraterErg(app, ctx.ansicht()))) || window.Schritte.weg() !== 'alles') return; e.preventDefault(); e.stopPropagation(); springe(k.getAttribute('data-angeben'), k.getAttribute('data-felder').split(' ')); }, true); }
     // Einstellungen aus dem Menü: Rückweg merken (src/design.js)
-    $('appnav').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ansicht="einst"]') && !document.documentElement.classList.contains('ber-an') && window.Design && window.Design.merken) window.Design.merken(); }, true); // vor dem Schließen offener Blätter
+    $('appnav').addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-ansicht="einst"], #navSprache') && window.Design && window.Design.merken) window.Design.merken(); }, true); // vor dem Schließen offener Blätter
     ['ordnerKarten', 'briefKacheln', 'checkBox', 'puInhalt', 'v-einst', 'v-ordner'].forEach(function (id) { if ($(id)) new M(planen).observe($(id), { childList: true, attributes: true, subtree: /^v-/.test(id), attributeFilter: ['hidden'] }); });
     // Blatt offen (Antrag, Mappe, Ausfüllhilfe) und ein Bereich der Leiste angetippt: erst das Blatt schließen
     // Getippte Zahl im Check: beim Wechsel über die Leiste übernehmen; Ungültiges bleibt einmal mit Hinweis stehen (auch am Handy)
