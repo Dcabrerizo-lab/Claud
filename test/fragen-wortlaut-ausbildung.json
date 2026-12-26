@@ -114,6 +114,7 @@
   "eMensch": {"vordruck":"–","bedeutung":"derselbe Elternteil oder Ehepartner nach Namensänderung","frage":"Ist das derselbe Mensch wie vorher?"},
   "elternEhe": {"vordruck":"FB01 Z. 42, 43, BAB 18","bedeutung":"miteinander verheiratet oder verpartnert, dauernd getrennt","frage":"Sind die Eltern miteinander verheiratet?"},
   "unabhaengig": {"vordruck":"§ 11 Abs. 3 BAföG","bedeutung":"vermutlich elternunabhängig, nur Hinweis","frage":"Trifft etwas davon auf Leo zu?"},
+  "abschnittAb": {"vordruck":"§ 11 Abs. 3 Satz 1 Nr. 2 und 3 BAföG","bedeutung":"Beginn des Ausbildungsabschnitts, nicht des Bewilligungszeitraums; nur bei Alter 30 oder 5 Jahren Arbeit","frage":"In welchem Monat hat die Ausbildung von Leo angefangen oder fängt sie an?"},
   "sorge": {"vordruck":"FB01 Z. 81","bedeutung":"Sorge oder Aufenthaltsbestimmung durch Gericht zuerkannt","frage":"Hat ein Gericht entschieden, wer das Sorgerecht für Leo hat oder hatte?"},
   "sorgeP": {"vordruck":"FB01 Z. 82 bis 84","bedeutung":"sorgeberechtigte Person","frage":"Wer hat das Sorgerecht bekommen?"},
   "ausfuellen": {"vordruck":"FB03","bedeutung":"wer die Erklärung abgibt","frage":"Wer füllt die Erklärung zum Einkommen von Ali aus?"},

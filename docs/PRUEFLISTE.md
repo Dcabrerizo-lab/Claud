@@ -1285,6 +1285,13 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Regel | Status | Test |
 |---|---|---|
 | Ausfüllhilfe: Kette Check → Antragsmappe → „Antragsformular ausfüllen“ → zurück zur Mappe; geänderte Miete erscheint neu, ohne Miete im Check wird kein Wert erfunden, Angaben bleiben erhalten; ohne Lizenz ohne Berater-Inhalte | ✓ | `kette-ausfuellhilfe` |
+| Haushaltsakte → Check (`src/akte-check.js`): gleiche Antworten ergeben keinen Unterschied und dieselbe Rechnung, hin und zurück über die Fallbibliothek und Zufallshaushalte | ✓ | `akte-check-rund` |
+| Haushaltsakte → Check: jeder Vorschlag stimmt mit der Wahrheit überein (4.000 Haushalte, von der Akte aus gebaut), ohne Antwort wird nichts eingetragen; Wortlaut der Check-Fragen festgehalten | ✓ | `akte-check-welt` `akte-check-wortlaut` |
+| Haushaltsakte → Check: Leeres ist vorgeschlagen, bei Widerspruch beide Werte, nie still überschreiben; die Entscheidung gilt nur für genau diese Angaben, jede Änderung bringt die Seite wieder | ✓ | `akte-check-einzeln` `akte-check-zeit` |
+| Haushaltsakte → Check: brutto und netto, warm und kalt, einmalig und monatlich, Kind außerhalb, Mitbewohner, alte Wohnung und nur Vorbelegtes werden nie verwechselt | ✓ | `akte-check-verwechselt` |
+| Haushaltsakte → Check: jedes Feld des Checks (aus dem Code gelesen) hat eine Entscheidung nutzen, ansehen oder nicht; nicht Vergleichbares kommt als Hinweis, wenn im Check nichts oder erkennbar etwas anderes steht | ✓ | `akte-check-felder` |
+| Haushaltsakte ↔ Check, beide Richtungen: Stimmt der Check, wird der Antrag geändert oder die Frage im Antrag geöffnet; auch vor dem Erstellen der Formulare, nie still | ✓ | `akte-check-richtung` `akte-check-app` |
+| „Diese Angaben auch für den Check nutzen?“ in der App: am Ende des Antrags und über dem Ergebnis, nur bei Neuem; Übernehmen, Rückgängig, „Später“, Neustart, Vorgangswechsel, privat und im Beratungsmodus | ✓ | `akte-check-app` |
 | Haushaltsakte → Jobcenter-Formulare 10/2026: nur Fehlendes fragen, richtige Anlagen, jeder Wert im richtigen Feld, offene Frage nie als „nein“, schon benutzte Datei wird abgelehnt; Unterschrift und Beträge aus dem Check gesperrt (in SoLo Start) | ✓ | `akte` |
 | Haushaltsakte → Weiterbewilligungsantrag und Anlagen UH3, VE, HG, UH1, SV (10/2026): jeder Wert im richtigen Feld, offene Frage nie „nein“, WBA-Abschnitte nur nach „stimmt heute noch“, keine halben Zeilen, zu lange Werte lassen nur ihre Zeile leer; alte Antworten (früherer Monat) gelten erst nach Bestätigung und werden nie still gelöscht, Fragen zum Zeitraum kommen neu; „nein“ für alle nur bei sicherer Bedarfsgemeinschaft; Antworten hängen am Menschen, bei möglichem Wechsel wird gefragt statt gelöscht; Unterschrift gesperrt (noch in keinem Paket) | ✓ | `akte-anlagen` |
 | Vorausgefülltes gilt erst, wenn die Seite mit „Weiter“ bestätigt ist; ändert sich die Grundlage (Person, Geburtsdatum, Wohnen, Arbeit), ist die Seite wieder offen; vorher kein Speichern | ✓ | `antragsweg` |
@@ -1293,6 +1300,11 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Geführter Antragsweg: ein Thema je Seite, „Auf wen trifft das zu?“ mit Namen, „Weiter, sonst trifft nichts zu“ als ausdrückliche Antwort am Seitenende, Lücken und Widersprüche markiert, Paket nennt, was von Hand bleibt; Angaben aus Check und Ausweis vorausgefüllt, sichtbar und änderbar; alles in einer Druckdatei (in SoLo Start) | ✓ | `antragsweg` |
 | Schnell weitertippen, während der Browser noch zurückgeht: kein Rücksprung auf Start (src/navigation.js). Kleiner Punkt für später (Prüfer 25.12.2026): Kennung des Schritts in history.state statt des 5-Sekunden-Fensters `spaet` | ✓ | `nav-ruecksprung` |
 | Antragsweg: Was aus Check, Konto oder anderer Seite bekannt ist, wird nie über „Weiter“ zum Nein (alleinerziehend → Elternteil außerhalb, Kindergeld und andere Bezüge, IBAN → Konto); Aufenthaltstitel nur mit eigener Antwort; „Seit wann?“ gilt nur für den Familienstand, zu dem es eingetragen wurde; Miete und Wohnung gelten nur für ihre Anschrift, nach einem Umzug erst nach Rückfrage; Unterhalt, Waisenrente und Behinderung eines Kindes beim richtigen Kind bzw. Elternteil (Alter 15); Kindergeld je Kind unter 25 ausdrücklich gefragt (Ja, jemand außerhalb, Nein, Beantragt, Weiß ich nicht); Check geändert → „Im Check steht jetzt …“, nichts still ersetzt; Person entfernen mit „Rückgängig“; Umzug zufällig bedient: nie alte Miete im Antrag, immer ein Weg zum fertigen Paket; Miete ohne bekannte Wohnung einmal bestätigen; Lücke bestätigt „Wohnung“ nicht | ✓ | `aw-bekannt`, `aw-wer`, `aw-kg-aussen`, `aw-seit`, `aw-umzug`, `aw-umzug-zufall`, `antragsweg` |
+| Antrag ausfüllen lassen in SoLo Start: Einstieg in Mappe und „Meine Anträge“, Übernahme aus dem Check, je Vorgang gespeichert (PIN, Wechsel, Löschen), Akte, Konto und Nummern nie in der Weitergabe, nur leere Vordrucke bekannter Fassung | ✓ | `antragsweg-app`, `blaetter-vorgang` |
+| Lohnabrechnung lesen: nie Steuer- oder SV-Brutto, Auszahlung, Jahreswerte, Stunden; einmalige Zahlung im Monat → Brutto und Netto leer mit Grund; Nummern nur mit gültiger Prüfziffer | ✓ | `beleg-lohn` |
+| Mietvertrag lesen: nie Kaution, Preis je m², alte Miete, Abrechnung; Heizung und Nebenkosten in einem Betrag → leer; sicher nur, wenn die Summe die Gesamtmiete ergibt | ✓ | `beleg-miete` |
+| Gesundheitskarte und Ausweis nur mit gültiger Prüfziffer; Papier einer anderen Person im Haushalt erkannt; schlecht Gelesenes nie als sicher | ✓ | `beleg-karte` `beleg-ausweis` `beleg-person` `beleg-unsicher` |
+| Vom Papier übernehmen: jeder Wert bestätigt, andere Angabe nie ohne Frage ersetzt, Foto und Text verworfen, Vorgangswechsel beim Lesen ohne Folgen, Unterlagenliste nur mit Haken | ✓ | `beleg-app` `beleg-ziele` |
 | Antrag ausfüllen lassen in SoLo Start: Einstieg in Mappe und „Meine Anträge“, Übernahme aus dem Check, je Vorgang gespeichert (PIN, Wechsel, Löschen), Akte nur mit eigenem Haken in der Weitergabe, Konto und Nummern nur mit weiterem Haken an die Beratungsstelle, nur leere Vordrucke bekannter Fassung | ✓ | `antragsweg-app`, `blaetter-vorgang` |
 | Alle vierzehn Anträge mit dem Fragen-Bildschirm in SoLo Start: je Antrag vom Check bis zum gefüllten Vordruck, Blatt oder Brief; amtliche Dateien nur dort, wo sie gelten; einmal eingegeben gilt für den nächsten Antrag; nichts vom vorigen Vorgang; Konto nur im eigenen Speicher; repariertes pdf.js aus der Datei statt aus dem Netz | ✓ | `antraege-einbau`, `antraege-einbau-bau` |
 | App holt leere amtliche Vordrucke selbst: erst nach Hinweis und Tippen, nur feste Adressen, keine Angaben der Person, unbekannte Fassung wird nicht ausgefüllt, ohne Netz ein klarer Weg weiter, Behaltenes verschwindet mit „Alles löschen“ | ✓ | `vordruck-abruf` |
@@ -1528,6 +1540,41 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Startseite: Grußwort bleibt in 13 Sprachen ganz (320/360/412 px, Schrift 100/200 %), Issue #383 | ✓ | `begruessung` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
 
+## Hat sich etwas geändert? (25.12.2026, Rechenteil `src/aenderung.js`, Ansicht `src/aenderung-app.js`)
+
+Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = Fable-Rechtsprüfung offen.
+
+| Regel | Stand | Testmarke |
+|---|---|---|
+| Wohngeld im laufenden Zeitraum neu beantragen: mehr Personen, Miete über 10 % höher oder Einkommen über 10 % niedriger (§ 27 Abs. 1 WoGG); nahe an der Schwelle (2 Prozentpunkte) „knapp“ | ◐ | `aend-folge` |
+| Wohngeld melden: weniger Personen, Miete über 15 % niedriger oder Einnahmen über 15 % höher (§ 27 Abs. 3 WoGG); ab 2027 bei mindestens drei Monaten am Stück, bei Bewilligung bis sechs Monate gar nicht (BR-Drs. 738/26, Art. 1 Nr. 17, nicht verkündet) | ◐ | `aend-folge` |
+| Kinderzuschlag: sechs Monate fest, Änderungen dazwischen nur bei anderer Bedarfsgemeinschaft oder anderem Höchstbetrag (§ 6a Abs. 7 BKGG) | ◐ | `aend-folge` |
+| Änderungen unverzüglich mitteilen: § 60 Abs. 1 Satz 1 Nr. 2 SGB I (auch BKGG, WoGG, BAföG, Elterngeld über § 68 SGB I), § 68 Abs. 1 EStG, § 6 Abs. 4 UVG; übrige Leistungen ohne Beleg: nachfragen | ◐ | `aend-folge` |
+| Meldepflicht hängt nicht am Betrag: abgeschickt oder bewilligt und Angabe geändert (oder Kind wird 18/25) → mindestens „vielleicht melden“, bei anderen Personen ohne „vielleicht“; über die Fallbibliothek geprüft (Prüfung 25.12.2026, E1, E2) | ◐ | `aend-melden` |
+| Umzug: Bescheid über Wohngeld wird unwirksam, melden und neuer Antrag (§ 28 Abs. 1 WoGG); Wechsel zu Grundsicherungsgeld der Wohngeldstelle melden (§ 28 Abs. 4 WoGG); Asylbewerberleistungen melden (§ 9 Abs. 3 AsylbLG). Vom Opus-Prüfer genannt, Wortlaut noch nicht abgerufen (E3, E4) | ◐ | `aend-melden` `aend-folge` |
+| „Bescheid da“ ohne Ergebnis gilt wie bewilligt mit „vielleicht“; Folgeantrag getrennt, bewilligter Stand geht nie verloren (E5); ohne Momentaufnahme nie „nichts geändert“ | ✓ | `aend-melden` `aend-ablage` |
+| Ein Zustand je Leistung (Liste der Anträge, `src/antragsstand.js`): Frage, Text und Vergleich werden daraus gerechnet; Anzeige widerspricht nie der letzten Antwort (Prüfung 98fb5dba, F2) | ✓ | `stand-durchlauf` `stand-ablage` |
+| Mehrere offene Anträge: erst zuordnen, dann nach dem Ergebnis fragen, danach nicht sofort weiterfragen (N1) | ✓ | `aend-bescheid` |
+| Andere Kinder bei gleicher Zahl: melden (Kindergeld § 68 Abs. 1 EStG) und fragen „Leben noch dieselben Kinder bei dir?“ (N2) | ◐ | `aend-kinder` |
+| Ohne zwei vergleichbare Beträge: „SoLo kann den Unterschied nicht berechnen. Melde die Änderung sofort.“; offener Weg heißt „unklar“ (N3) | ✓ | `aend-unklar` |
+| Ansicht: Karte nur bei einem Ergebnis, Grund alt → neu, je Leistung genau ein Knopf, keine Zusage; nicht berechenbar: nur „Melde die Änderung sofort“; Wegklicken gilt genau für diese Änderung | ✓ | `aend-app` |
+| Widerspruch nie raten: bei mehreren Anträgen „Gegen welchen Bescheid ist der Widerspruch?“, der abgelehnte bleibt wählbar; berichtigte frühere Antworten ziehen den neuen Bescheid nicht an sich (Prüfung 64c1e7e0, G1) | ✓ | `stand-widerspruch` `aend-gegen` |
+| „Abgeschickt“ zurückgenommen: läuft nicht, Erinnerung ans Ende der Bewilligung wieder da (G2) | ✓ | `stand-zurueck` `aend-vor` |
+| Altes Datum nie für neuen Antrag oder Bescheid vorbelegt, Widerspruchsfrist hängt daran (G3) | ✓ | `stand-datum` `aend-datum` |
+| Ein Schritt vor und derselbe zurück ergibt den vorigen Zustand (alle Paare); sonst Nachfrage „Hast du wirklich Widerspruch eingelegt?“ / „… einen neuen Antrag abgeschickt?“ (Prüfung 4a3a2214, H1/H2) | ✓ | `stand-schritt` `aend-schritt` |
+| Ansicht in 12 Sprachen: jeder im Lauf gesehene Text ganz übersetzt; Arabisch von rechts nach links; Brief bleibt deutsch; Antworten und Rückgängig wirken | ✓ | `aend-sprache` |
+| Ansicht: zwei offene Anträge → Frage; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste | ✓ | `aend-app` |
+| Prüfung 10774294: Nach einem Widerspruch wird neu gefragt, bis dahin wird die Meldepflicht nicht verschwiegen (E1); jede Ja/Nein-Antwort steht am Eintrag, ist rücknehmbar und änderbar (E2) | ✓ | `aend-widerspruch` `aend-korrigieren` |
+| „Erledigt“ merkt den gezeigten Stand zusätzlich; jede Bewegung danach, auch zurück, meldet sich; der Stand des Antrags bleibt (E3) | ✓ | `aend-hin-zurueck` |
+| Vergleichstag je Leistung; rückdatierte Abgabe nur nach ausdrücklichem „Ja, dieselben Angaben“ (E4) | ✓ | `aend-damals` |
+| Brief: „neue Anschrift steht oben“ nur, wenn der Kopf sie trägt, sonst Lücke; nichts über Pflege oder Gesundheit (E5) | ✓ | `aend-brief-anschrift` |
+| „Nicht bewilligt“ steht nur nach ausdrücklichem „Nein“ da; Folgeantrag ohne früheren Stand läuft sichtbar weiter, beim Bescheid wird gefragt; „Ab jetzt vergleichen“ (Prüfung 92f12314, F1; alle erreichbaren Zustände) | ✓ | `aend-zustaende` |
+| Ende der Bewilligung, Art je Leistung: neuer Antrag, BAföG (100 Tage vorher, ab 60 Tagen „jetzt sofort“), Krankengeld (rechtzeitig wieder krankschreiben lassen), endet ohne Folgeantrag, Sozialamt prüft weiter, nachsehen, Rente auf Zeit; Unterhaltsvorschuss ohne Enddatum | ✓ | `aend-ende` |
+| Selbst geänderter Brief geht nie still verloren; bei geänderten Angaben Hinweis und „Neuen Text nehmen“ (Prüfung ec6b324c) | ✓ | `aend-brief` |
+| Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
+| Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
+| „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
+| Momentaufnahme datensparsam, liegt am Eintrag von „Meine Anträge“ (alte Einträge laden unverändert), geht bei der Weitergabe nie mit und wird beim Empfang entfernt; Anschrift nur als Prüfzahl | ✓ | `aend-auszug` `aend-ablage` `aend-weitergabe` |
 ## Rechenweg, „Was wäre, wenn“, Zeit je Fall (25.12.2026, Rechenteile ohne Ansicht)
 
 | Regel | Stand | Testmarke |
@@ -1545,3 +1592,12 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | „Was wäre, wenn“: feste Zahl nur, wenn alle gezählten Leistungen „wahrscheinlich“ sind; ist dieselbe Leistung vorher und nachher nur möglich, zwei Fälle (bewilligt oder nicht) | ✓ | `ww-moeglich` |
 | „Was wäre, wenn“: Kind ab 18 zieht ein ohne Angabe zur Ausbildung: nie sicher, Untergrenze ohne Kindergeld und Kinderzuschlag; zieht es aus: nie sicher, Kindergeld kann bleiben (§ 64 Abs. 3 EStG), unter 25 Hinweis auf die Zusage vom Jobcenter vor dem Mietvertrag (§ 22 Abs. 5 SGB II); lebt es schon im Haushalt und bleibt, zählt das Kindergeld | ✓ | `ww-ab18` |
 | Zeit je Fall (`src/fallzeit.js`): Standard aus, nur mit Lizenz, nur Minuten, Durchschnitt ab 5 Fällen; Beschäftigtendatenschutz beim Anwalt offen (E25) | ◐ | `fz-zeit` `fz-schutz` |
+
+## Prüfvermerk (25.12.2026) – BAföG und laufender Kinderzuschlag, Belege nachgezogen (Marken `bafoegantrag`, `fragenbafoeg`)
+
+| Regel | Status | Test |
+|---|---|---|
+| Alter 30 und 5 Jahre Arbeit zählen am Beginn der Ausbildung, nicht am Beginn des Zeitraums; Frage nach dem Startmonat nur bei diesen zwei Gründen (§ 11 Abs. 3 Satz 1 Nr. 2 und 3 BAföG) | ✓ | `bafoegantrag` |
+| Formblatt 07: voraussichtlich niedrigeres Einkommen im Zeitraum, Frist bis zu dessen Ende, Vorbehalt der Rückforderung (§ 24 Abs. 3 BAföG) | ✓ | `fragenbafoeg` |
+| Lohn ohne Steuerbescheid: Pauschale für Arbeitskosten, Aufstellung bei höheren Kosten; Betrag aus `bafoeg.wkJahr` (§ 21 Abs. 1 BAföG, § 9a Satz 1 Nr. 1 Buchst. a EStG) | ✓ | `fragenbafoeg` |
+| Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt (§ 6a Abs. 1a Nr. 3 BKGG) | ✓ | `antrag-vorab` |
