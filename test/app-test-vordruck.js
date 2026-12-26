@@ -26,7 +26,7 @@ async function testPdf(felder) {
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   const b = await chromium.launch(process.env.CHROME_PFAD ? { executablePath: process.env.CHROME_PFAD } : {}), ctx = await b.newContext({ viewport: { width: 390, height: 844 } }), draussen = []; await ctx.route((u) => u.hostname !== '127.0.0.1' && /^https?:$/.test(u.protocol), (r) => { draussen.push(r.request().url()); r.abort(); });
   await ctx.addInitScript(() => {
-    window.__SOLO_TEST__ = true; try { localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); } catch (e) { /* ohne Speicher */ } window.__v = { anfragen: [], behalten: [], geloescht: 0, art: 'ok', warte: null };
+    window.__SOLO_TEST__ = true; try { localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('lotse-lang', 'de'); /* der Antragsweg folgt der App-Sprache; geprüft wird der deutsche Wortlaut */ } catch (e) { /* ohne Speicher */ } window.__v = { anfragen: [], behalten: [], geloescht: 0, art: 'ok', warte: null };
     const V = { hole: (o) => { window.__v.anfragen.push(o); const a = window.__v.art; if (a === 'NETZ' || a === 'AMT') return Promise.reject(Object.assign(new Error('x'), { code: a })); return Promise.resolve(window.__v.warte).then(() => fetch('/amt/' + (a === 'neu' ? 'neu' : o.id))).then((r) => r.arrayBuffer()).then((x) => { let s = ''; new Uint8Array(x).forEach((c) => { s += String.fromCharCode(c); }); return { data: btoa(s), von: 'netz' }; }); }, behalte: (o) => { window.__v.behalten.push(o.id); return Promise.resolve(); }, loeschen: () => { window.__v.geloescht++; return Promise.resolve(); } };
     window.Capacitor = { getPlatform: () => 'android', Plugins: { Vordruck: V } };
   });

@@ -20,10 +20,10 @@ const appNamen = Object.fromEntries([
   'Krypto', // src/krypto.js (gemeinsame Verschlüsselung für Vorgänge und Weitergabe)
   'Geraet', // src/geraet.js (Geräteschlüssel: gespeicherte Angaben immer verschlüsselt)
   'Kontoauszug', // src/kontoauszug.js (Werte vom Kontoauszug übernehmen)
-  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'Ausfuellhilfe', 'AusfuellhilfeDaten', 'AntragswegApp', 'Antragsweg', 'Akte', 'PdfAusfuellen', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
+  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'Ausfuellhilfe', 'AusfuellhilfeDaten', 'AntragswegApp', 'Antragsweg', 'Belege', 'BelegeSeite', 'Akte', 'PdfAusfuellen', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
   'BriefLesen', 'PflegeAssistent', 'Pflege', 'PflegeFragen', 'PflegeImport',
   'BescheidGSA', 'BescheidKiZ', 'BescheidSGB2', 'BescheidWG', 'Fristen', 'Nebenkosten',
-  'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'BRIEF_SIE', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',
+  'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'BRIEF_SIE', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Aenderung', 'AenderungApp', 'AntragsStand', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',
   'Rechenweg', 'RechenwegApp', 'RechenwegKarten', 'Mehrarbeit', // src/rechenweg*.js, src/mehrarbeit.js
   'Bildlage', // src/bildlage.js (Fotos für die Texterkennung im Browser vorbereiten)
   'SprachLaden', 'SPRACH_QUELLE', // src/sprachladen.js (Sprachen nur bei Bedarf; SPRACH_QUELLE setzt scripts/build.js)
@@ -69,7 +69,7 @@ module.exports = [
   },
   {
     // Browsertests (Playwright): Code in page.evaluate() läuft in der Seite
-    files: ['test/a11y.js', 'test/a11y-pflege.js', 'test/a11y-pruefen.js', 'test/app-test.js', 'test/app-test-pflege.js', 'test/app-test-scanner.js', 'test/app-test-vordruck.js', 'test/test-antrag-wahl-browser.js', 'test/test-antrag-sprache-browser.js', 'test/test-antrag-vorab-browser.js', 'test/e2e-*.js', 'test/test-trennung-browser.js', 'test/test-begruessung-browser.js', 'test/test-lizenz-neustart-browser.js', 'test/test-antraege-einbau-browser.js', 'test/antraege-fahrer.js', 'test/test-antragsweg-app-browser.js', 'test/erweiterungen/e2e-*.js',
+    files: ['test/a11y.js', 'test/a11y-pflege.js', 'test/a11y-pruefen.js', 'test/app-test.js', 'test/app-test-pflege.js', 'test/app-test-scanner.js', 'test/app-test-vordruck.js', 'test/test-antrag-wahl-browser.js', 'test/test-antrag-sprache-browser.js', 'test/test-antrag-vorab-browser.js', 'test/e2e-*.js', 'test/test-trennung-browser.js', 'test/test-begruessung-browser.js', 'test/test-lizenz-neustart-browser.js', 'test/test-antraege-einbau-browser.js', 'test/antraege-fahrer.js', 'test/test-antragsweg-app-browser.js', 'test/test-aenderung-app-browser.js', 'test/test-belege-browser.js', 'test/erweiterungen/e2e-*.js',
       'tools/emulator-bedienung.js', 'tools/emulator-fotos.js', 'tools/netz-bedienung.js', 'tools/store-bilder.js'],
     languageOptions: { globals: { ...globals.browser, ...appNamen } },
   },
