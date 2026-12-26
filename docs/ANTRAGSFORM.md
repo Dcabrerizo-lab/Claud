@@ -52,10 +52,13 @@ Methode: WebFetch am 25.12.2026 (Zusammenfassungen mit Kurzzitaten, teils Zwisch
 
 ## Muss in jeden fertigen Antrag
 Klarer Satz „Hiermit beantrage ich …“, Name, Geburtsdatum, Anschrift, Datum, eigenhändige Unterschrift (Unterhaltsvorschuss, Kindergeld, Elterngeld zwingend), das Datenblatt als Anlage genannt („Anlage: Angaben zum Antrag, … Seiten“), Liste der Nachweise. Offene Felder als „wird nachgereicht“ kennzeichnen, nie „nein“. Auf dem Datenblatt nicht mehr „zum Abschreiben“. Unterschrift unter das ganze Paket, nicht nur unter den Brief.
-Kurzer Brief schon weg: Der Antrag steht trotzdem noch einmal drin („Ich habe … schon beantragt … Ist dieser Antrag nicht bei Ihnen angekommen, beantrage ich hiermit …“), mit allen Kindern. Die Antwort gilt je Leistung und Person, höchstens drei Monate und nur für die Kinder von damals; danach fragt SoLo neu. Nicht bei BAföG, dort ist der Antrag selbst der Brief.
+Kurzer Brief schon weg: „Meinen Antrag auf {Leistung} für {Kinder vom Druck} vom {Datum} halte ich aufrecht und reiche hier die Angaben nach. Vorsorglich beantrage ich hiermit {Leistung} für {alle Kinder} ab dem frühestmöglichen Zeitpunkt.“ Der zweite Satz steht ohne Bedingung immer drin. Der erste nennt nur Kinder, die beim Druck im Brief standen; ist das nicht eindeutig, nennt er keine Namen. Die Antwort gilt je Leistung und Person, höchstens drei Monate; bei einem neuen Kind fragt SoLo neu. Nicht bei BAföG, dort ist der Antrag selbst der Brief.
 Wohnort geheim oder noch nicht geklärt (Unterhaltsvorschuss, Bildung und Teilhabe): keine Anschrift, Stelle ohne Ort, nur „Datum“ (Regel `src/ort-geheim.js`).
 Wohngeld im eigenen Haus heißt „Lastenzuschuss“.
 Nicht hinein: Einwilligungen, Schweigepflicht-Entbindung, Steuer-ID beim Schwerbehinderten-Antrag. Sie stehen nur im Formular des Amts.
+
+## Für die Fable-Rechtsprüfung
+- Satz „Meinen Antrag … vom … halte ich aufrecht … Vorsorglich beantrage ich hiermit …“ (seit 26.12.2026): Bleibt der frühere Antragstag erhalten? Kann das Amt den zweiten Satz als Rücknahme oder als neuen Antrag mit späterem Beginn verstehen? Gilt je Leistung, besonders Unterhaltsvorschuss, Kinderzuschlag, Wohngeld, Leistungen nach dem SGB XII. Noch nicht rechtlich geprüft.
 
 ## Offen
 - Wohngeld-Verwaltungsvorschrift Nr. 22.12 selbst nicht gelesen, nur das Schreiben dazu.

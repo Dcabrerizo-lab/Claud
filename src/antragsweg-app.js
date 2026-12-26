@@ -332,7 +332,7 @@ var AntragswegApp = (function () {
     var id = vorabId(); if (!ctx.vorab || !offeneAkte || !Object.prototype.hasOwnProperty.call(VORAB, id)) return null;
     var l = laufend(); if (VORAB_LAEUFT[id].some(function (k) { return l.indexOf(k) >= 0; })) return null;
     // Unterhaltsvorschuss: nur für Kinder, für die er beantragt wird, mit Namen im Brief
-    var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen'; }).map(function (p) { return [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;
+    var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen' && p.uvg.eigen !== 'nein'; }).map(function (p) { return [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;
     var p = offeneAkte.personen[0] || {}, plz = Akte.plz(p.plz) || '', r = ctx.vorab(id, plz), s = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; if (!r) return null;
     var name = s(s(p.vor) + ' ' + s(p.nach)), str = s(s(p.str) + ' ' + s(p.nr)), ort = s(plz + ' ' + s(p.ort)), zeile = function (v, alt) { return v || alt || '______________________________'; }, ganz = s(p.str) && plz && s(p.ort);
     r.zeilen = [zeile(s(p.vor) && s(p.nach) ? name : '', r.absender[0]), zeile(ganz ? str : '', ganz ? '' : r.absender[1]), zeile(ganz ? ort : '', ganz || !/[a-zäöü]{2}/i.test(r.absender[2]) ? '' : r.absender[2])]; r.wann = VORAB[id]; if (id === 'uvg') { r.geheim = OrtGeheim.lage(offeneAkte, true); if (r.geheim) r.zeilen = r.geheim === 'ja' ? [r.zeilen[0]] : [r.zeilen[0], zeile(''), zeile('')]; } if (kinder) r.satz = 'hiermit beantrage ich Unterhaltsvorschuss für ' + (kinder.length > 1 ? kinder.slice(0, -1).join(', ') + ' und ' : '') + kinder[kinder.length - 1] + '.';
@@ -397,7 +397,7 @@ var AntragswegApp = (function () {
   }
   // Für „Meine Anträge“ und den Arbeitsplatz am PC
   function veraltet(id) { var a = ctx && ctx.vorgang() ? lies(AKTE, akteOk) : null; return !!(((a || {}).erzeugt || {})[AUCH[id] || id] || {}).alt; }
-  // Brief gedruckt: Der Antrag ohne Formular fragt dann, ob er schon abgeschickt ist, und reicht nur die Angaben nach (nie zwei Anträge)
+  // Brief gedruckt: Der Antrag ohne Formular fragt dann, ob er schon abgeschickt ist, und reicht nur die Angaben nach (der Satz nennt die Kinder aus diesem Druck)
   function vorabMerken() { if (!offeneAkte || !antrag.fragen || !gilt()) return; AntragFertig.vorabSetzen(antrag.tabelle().antrag, offeneAkte, 0, { gedruckt: heute() }, heute()); schreibe(AKTE, offeneAkte); }
   function vorabZeigen() {
     var r = vorabDaten(), w = antrag.modul(), s = w.seite(); if (!r || !gilt() || neben || holSeite || box.querySelector('.aw-weiter:disabled')) return; // SoLo füllt gerade aus
