@@ -1511,7 +1511,7 @@
    "id": "be-ergebnis",
    "bereich": "Bedienung",
    "pruefung": "Ergebnisseite: erst das, was jetzt zählt; Infotexte erst Handlung, dann Erklärung; Bausteine einheitlich",
-   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); Vertriebsreife SoLo 13.12.2026 (T-reife-verzicht-eink, T-reife-siegel, T-reife-gsa-em)",
+   "herkunft": "Oberflächentests bei jeder Änderung (test/listen/oberflaeche.txt); Vertriebsreife SoLo 13.12.2026 (T-reife-verzicht-eink, ohne-quelle-stand, T-reife-gsa-em)",
    "art": "automatisch",
    "risiko": "niedrig",
    "test": [

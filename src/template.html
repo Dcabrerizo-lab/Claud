@@ -441,15 +441,7 @@
   .naechst .btn { width: 100%; }
   .card.auf > .karte-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: -14px 18px 2px; }
   .karte-angeben { flex-basis: 100%; margin: 0 0 4px; }
-  /* „Quelle und Stand“ erst mit „Mehr anzeigen“; zugeklappt genügt die Zeile „Stand: … nach amtlichen Quellen“ über den Karten (Übersichtlichkeit Ü2, David 25.12.2026) */
-  .card.auf > details.karte:not([open]) + .karte-fuss > details.siegel { display: none; }
-  @media print { .card.auf > details.karte:not([open]) + .karte-fuss > details.siegel { display: block; } }
   .app.sf-erg .sf { max-width: none; } /* Ergebnis am PC: „← Zurück“ am linken Rand wie die Karten (Ü7) */
-  details.siegel { margin: 0; border-top: 0; padding-top: 0; }
-  details.siegel > summary { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
-  details.siegel > summary svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  details.siegel[open] { flex-basis: 100%; }
-  details.siegel p { margin: 0 0 6px; color: var(--muted); font-size: var(--fs-xs); }
   .de-zeigen { font-size: var(--fs-xs); }
   .wege-fuss { margin: 0; }
   /* Deutsche Zweitfassung (src/denetz.js) im Ergebnis eingeklappt: je Karte „Auf Deutsch zeigen“ (ux.md Nr. 13); Rechtshinweis bleibt sichtbar */
@@ -1717,8 +1709,6 @@
   .de-netz-v { font-style: italic; }
 
   /* --- Vertrauen: Stand und Herkunft der Zahlen ruhig, aber sichtbar am Ergebnis --- */
-  .vertrauen { display: flex; align-items: center; gap: 8px; flex-basis: 100%; margin: 0; color: var(--muted); font-size: var(--fs-xs); font-weight: 600; }
-  .vertrauen svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* --- Startkacheln (nur Startseite farbig); Kante im Dunkelmodus kommt aus der Fläche selbst (mind. 3:1 zum Hintergrund) --- */
   .sk { border-radius: var(--r-kachel); }
@@ -2780,7 +2770,6 @@
           <h2 id="h-res" data-t="res.h"></h2>
           <span class="count" id="count" aria-live="polite"></span>
           <p class="res-satz" id="resSatz" hidden></p>
-          <p class="vertrauen" id="vertrauen"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg><span id="vertrauenT"></span></p>
           <p class="kb-open"><button type="button" class="btn ghost" id="kbOpen" data-t="kb.btn" hidden></button></p>
         </div>
         <p class="legende" id="legende" data-t="legende"></p>
@@ -2959,7 +2948,7 @@
         <!--ZURUECK cls=us-zurueck-->
         <h2 class="ans-h" data-t="set.about.h"></h2>
         <div class="set-gruppe">
-          <p class="small muted"><span id="appVersion"></span><br><span class="stand"><span id="stand"></span> <span data-t="foot.3"></span></span></p>
+          <p class="small muted"><span id="appVersion"></span><br><span class="stand"><span id="stand"></span> (<a href="https://www.gesetze-im-internet.de/" target="_blank" rel="noopener" lang="de" dir="ltr">gesetze-im-internet.de</a>)<br><span data-t="foot.3"></span></span></p>
           <p><button type="button" class="linkbtn" id="legalBtn2" data-t="legal.open"></button></p>
           <p><a class="info-link" id="infoDatenschutz" href="https://dcabrerizo-lab.github.io/Claud/datenschutz.html" target="_blank" rel="noopener" data-t="info.datenschutz"></a></p>
           <p><a class="info-link" id="infoNutzung" href="https://dcabrerizo-lab.github.io/Claud/nutzungsbedingungen.html" target="_blank" rel="noopener" data-t="info.nutzung"></a></p>

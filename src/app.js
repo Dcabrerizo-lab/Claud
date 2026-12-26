@@ -906,8 +906,7 @@
     navSprache();
     if ($('zusatzRenteHint')) $('zusatzRenteHint').textContent = t('ek.zusatzRente.hint', freiMax('vorsorge')); // Höchstbetrag aus den Regeln (50 % Regelsatz), nicht fest im Text
     $('mappeDeNote').hidden = lang === 'de'; // Hinweis „Brief und Angabenblatt sind auf Deutsch“ nur bei anderer App-Sprache
-    $('stand').textContent = t('stand', { stand: standL() });
-    $('vertrauenT').textContent = t('vertrauen', { stand: standL() }); // Stand und Herkunft der Zahlen sichtbar am Ergebnis
+    $('stand').textContent = t('vertrauen', { stand: standL() }); // einzige Stelle mit Stand und Herkunft der Zahlen („Über die App“)
     $('appVersion').textContent = t('set.version', { v: APPVERSION });
     hilfeFaq(); // häufige Fragen in der Hilfe (Platzhalter aus den Texten der App)
     if (VAR_PFLEGE) hilfeBmg(); // Hilfe der Variante: Bürgertelefon Pflege (Funktion im Block „Variante Pflege“)
@@ -1503,32 +1502,13 @@
     el.focus({ preventScroll: true });
     el.addEventListener('change', function () { setTimeout(function () { karteZeigen(id); }, 0); }, { once: true });
   }
-  // Siegel: Stand der Zahlen (Regelstand) und Rechtsgrundlage der Karte (Rules.RECHT); bei Wohngeld, Kinderzuschlag und Elterngeld
-  // zusätzlich der Abgleich mit dem amtlichen Rechner (Testdaten test/amtlich-*.json, Feld „quelle“: Abfragedatum)
-  var ABGLEICH = { wohngeld: ['erg.abgl.wohngeld', '21.11.2026'], kiz: ['erg.abgl.kiz', '14.11.2026'], elterngeld: ['erg.abgl.elterngeld', '14.11.2026'] };
-  // Inhalt erst beim Aufklappen (weniger Text im Dokument; Siegel-Zeile bleibt immer sichtbar)
-  function siegelInnen(r) {
-    var ab = ABGLEICH[r.id];
-    return '<p>' + esc(t('erg.siegel.stand', { stand: standL() })) + '</p>' +
-      (r.recht ? '<p>' + esc(t('erg.siegel.quelle', { q: '@@Q@@' })).replace('@@Q@@', '<span lang="de" dir="ltr">' + esc(r.recht) + '</span>') + '</p>' : '') +
-      (ab ? '<p>' + esc(t(ab[0], { datum: ab[1] })) + '</p>' : '');
-  }
-  function siegelHtml(r) {
-    return '<details class="siegel" data-siegel="' + esc(r.id) + '"><summary><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>' + esc(t('erg.siegel')) + '</summary><div class="siegel-innen"></div></details>';
-  }
-  function siegelFuellen(d) {
-    var box = d.querySelector('.siegel-innen'), id = d.getAttribute('data-siegel');
-    var r = lastOut && lastOut.results.filter(function (x) { return x.id === id; })[0];
-    if (box && r && !box.firstChild) box.innerHTML = d.closest('.zs-rechts') ? zsDe(function () { return siegelInnen(r); }) : siegelInnen(r); // deutsche Spalte der Gesprächsansicht
-  }
-  document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('siegel') && d.open) siegelFuellen(d); }, true);
-  // Tastatur/Tippen auf „Geprüft“: sofort füllen (vor dem Aufklappen, falls das Ereignis „toggle“ fehlt)
-  document.addEventListener('click', function (e) { var sm = e.target && e.target.closest ? e.target.closest('details.siegel > summary') : null; if (sm) siegelFuellen(sm.parentNode); }, true);
+  // „Quelle und Stand“ an den Karten und die Zeile „Stand … nach amtlichen Quellen“ entfallen ganz (David 26.12.2026: unnötig unübersichtlich).
+  // Stand und Quellen stehen einmal unter „Über die App“, Paragrafen für die Beratung unter „Mehr dazu“ und im Rechenweg. Test [ohne-quelle-stand]
   function deKnopf() { return lang !== 'de' && window.DeNetz && DeNetz.an() ? '<button type="button" class="linkbtn de-zeigen" aria-pressed="false">' + esc(t('erg.de')) + '</button>' : ''; }
   function karteFuss(r) {
     var f = (r.level === 'ja' || r.level === 'vielleicht') ? fehltFelder(r) : [];
-    return '<div class="karte-fuss">' + (angebenGeht(f) ? '<button type="button" class="btn ghost karte-angeben" data-angeben="' + esc(r.id) + '" data-felder="' + esc(f.join(' ')) + '">' + esc(t('erg.angeben')) + '</button>' : '') +
-      siegelHtml(r) + deKnopf() + '</div>';
+    var h = (angebenGeht(f) ? '<button type="button" class="btn ghost karte-angeben" data-angeben="' + esc(r.id) + '" data-felder="' + esc(f.join(' ')) + '">' + esc(t('erg.angeben')) + '</button>' : '') + deKnopf();
+    return h ? '<div class="karte-fuss">' + h + '</div>' : '';
   }
 
   // Aufgeklappte Karte (Vorbild GOV.UK „Check benefits“): zuerst „Warum für dich“ (Kernsatz, bei Schätzungen der Betrag), dann der Knopf
@@ -1781,11 +1761,11 @@
     kopfErgebnis(n.ja, n.ja + n.vielleicht, out);
     $('count').textContent = summary;
     $('jumpText').textContent = summary;
-    var openIds = {}, neinOpen = false, spezOpen = false, tippOffen = {}, siegelOffen = {}, deAuf = {};
+    var openIds = {}, neinOpen = false, spezOpen = false, tippOffen = {}, deAuf = {};
     document.querySelectorAll('#cards .de-auf').forEach(function (a) { deAuf[a.id] = true; });
     document.querySelectorAll('#cards details[open]').forEach(function (d) {
       var a = d.closest('article');
-      if (a && d.classList.contains('siegel')) siegelOffen[a.id] = true; else if (a) openIds[a.id] = true; else if (d.classList.contains('tipp') && d.id) tippOffen[d.id] = true; else if (d.classList.contains('spezbox')) spezOpen = true; else if (d.classList.contains('neinbox')) neinOpen = true;
+      if (a) openIds[a.id] = true; else if (d.classList.contains('tipp') && d.id) tippOffen[d.id] = true; else if (d.classList.contains('spezbox')) spezOpen = true; else if (d.classList.contains('neinbox')) neinOpen = true;
     });
     kartenHinweise = {};
     out.zusammen.forEach(function (z) { (HINWEIS_KARTE[z[0]] || []).forEach(function (id) { (kartenHinweise[id] = kartenHinweise[id] || []).push(z); }); });
@@ -1797,7 +1777,6 @@
       tippHtml('person', t('res.beratung'), '<p>' + esc(t('foot.2')) + '</p>' + beratungHtml(), 'beratung');
     $('cards').innerHTML = kartenHtml(out.results, out.wege) + (VAR_PFLEGE ? varJcHinweis(out) + varKinderHinweis() : ''); // Pflege-Variante: Hinweis auf SoLo bei Kindern
     Object.keys(openIds).forEach(function (id) { var d = document.querySelector('#' + id + ' details'); if (d) d.open = true; });
-    Object.keys(siegelOffen).forEach(function (id) { var d = document.querySelector('#' + id + ' details.siegel'); if (d) { siegelFuellen(d); d.open = true; } });
     Object.keys(deAuf).forEach(function (id) { var a = id && $(id), b = a && a.querySelector(':scope > .karte-fuss .de-zeigen, :scope > .wege-fuss .de-zeigen'); if (b) { a.classList.add('de-auf'); b.setAttribute('aria-pressed', 'true'); } });
     Object.keys(tippOffen).forEach(function (id) { var d = $(id); if (d) d.open = true; });
     maFuellen(); // „Lohnt sich mehr Arbeit?“: Inhalt nur, wenn aufgeklappt (src/mehrarbeit.js)
@@ -7035,7 +7014,7 @@
   }
   if (window.Gespraech) {
     window.Gespraech.init({ t: t, de: tDe, lang: function () { return lang; }, rtl: function (l) { return !!(I18N[l] && I18N[l]['meta.dir'] === 'rtl'); }, an: zsAn,
-      nachOeffnen: function (d) { if (d.classList.contains('siegel')) siegelFuellen(d); } });
+      nachOeffnen: function () {} });
     if ($('zsBtn')) {
       if (VAR_PFLEGE) $('zsBtn').parentNode.hidden = $('zsT').hidden = true;
       $('zsBtn').addEventListener('click', function () {

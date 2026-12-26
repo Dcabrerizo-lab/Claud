@@ -83,5 +83,4 @@ Symbole in Mein Ordner und im Energie-Check haben weiter eigene Farben (Block �
 | Eingabefelder | überall derselbe Stil: Rand 2 px `--field`, Radius `--r-feld` (12 px), mind. 48 px hoch, im Fokus Rand `--accent` und Fokusrahmen `--focus` |
 | Knöpfe | drei Ränge: Hauptknopf `.btn` (Fläche `--accent`, im Prüfpaket `.btn.primary`), Zweitknopf `.btn.ghost` (Rand 2 px `--accent`), Textlink `.linkbtn`. Chips (`.chip`) nur für Auswahl. Symbole in Knöpfen als Linien-SVG `.knopf-sym`, keine Emoji |
 | Schrift | sechs Stufen: `--fs-xs` .875 rem (nur Zusatzangaben: Datum, Plakette, Status) · `--fs-s` 1 rem (Fließtext, alle Hinweise) · `--fs-m` 1,125 · `--fs-l` 1,25 · `--fs-xl` 1,5 · `--fs-xxl` 1,75 rem. Keine automatische Worttrennung in Überschriften, Plaketten und Knöpfen (`hyphens: none`); Kachel-Titel trennen mit Trennstrich statt ohne |
-| Vertrauen | `.vertrauen` am Ergebnis: „Stand: <Monat Jahr> · nach amtlichen Quellen“ (Schlüssel `vertrauen`) |
 | Ergebnisblatt | bis 640 px Breite je Leistung eine Karte (Spaltenname aus `data-l`), im Druck Tabelle |

@@ -4580,7 +4580,7 @@
 @@ 3 -1 +0
 -   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
 === familie 9: Gesprächsansicht ⟦karten⟧
-@@ 1 -0 +3573
+@@ 1 -0 +3295
 + div#cards.results.zs-an
 +   div.zs-kopf.zs-zeile
 +     div.zs-links.zs-zelle lang="en" dir="ltr"
@@ -4695,14 +4695,10 @@
 +                       "Please check the address before sending."
 +                     details.mehr [zu]
 +                       summary
-+                         "Source and date"
++                         "Check the address"
 +                       p
 +                         "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +               div.karte-fuss
-+                 details.siegel data-siegel="wohngeld" [zu]
-+                   summary
-+                     "Source and date"
-+                   div.siegel-innen
 +                 button.de-zeigen.linkbtn aria-pressed="false"
 +                   "Show in German"
 +             article#c-kiz.auf.card data-id="kiz"
@@ -4777,14 +4773,10 @@
 +                       "Please check the address before sending."
 +                     details.mehr [zu]
 +                       summary
-+                         "Source and date"
++                         "Check the address"
 +                       p
 +                         "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +               div.karte-fuss
-+                 details.siegel data-siegel="kiz" [zu]
-+                   summary
-+                     "Source and date"
-+                   div.siegel-innen
 +                 button.de-zeigen.linkbtn aria-pressed="false"
 +                   "Show in German"
 +           p.weg-oder
@@ -4866,14 +4858,10 @@
 +                       "Please check the address before sending."
 +                     details.mehr [zu]
 +                       summary
-+                         "Source and date"
++                         "Check the address"
 +                       p
 +                         "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +               div.karte-fuss
-+                 details.siegel data-siegel="ggeld" [zu]
-+                   summary
-+                     "Source and date"
-+                   div.siegel-innen
 +                 button.de-zeigen.linkbtn aria-pressed="false"
 +                   "Show in German"
 +           p.small.weg-nicht
@@ -4978,14 +4966,9 @@
 +                       "Bitte die Anschrift vor dem Absenden prüfen."
 +                     details.mehr [zu]
 +                       summary
-+                         "Quelle und Stand"
++                         "Anschrift prüfen"
 +                       p
 +                         "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+               div.karte-fuss
-+                 details.siegel data-siegel="wohngeld" [zu]
-+                   summary
-+                     "Quelle und Stand"
-+                   div.siegel-innen
 +             article#zsde-c-kiz.auf.card data-id="kiz"
 +               details.karte [zu]
 +                 summary
@@ -5046,14 +5029,9 @@
 +                       "Bitte die Anschrift vor dem Absenden prüfen."
 +                     details.mehr [zu]
 +                       summary
-+                         "Quelle und Stand"
++                         "Anschrift prüfen"
 +                       p
 +                         "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+               div.karte-fuss
-+                 details.siegel data-siegel="kiz" [zu]
-+                   summary
-+                     "Quelle und Stand"
-+                   div.siegel-innen
 +           p.weg-oder
 +             span
 +               "oder"
@@ -5126,14 +5104,9 @@
 +                       "Bitte die Anschrift vor dem Absenden prüfen."
 +                     details.mehr [zu]
 +                       summary
-+                         "Quelle und Stand"
++                         "Anschrift prüfen"
 +                       p
 +                         "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+               div.karte-fuss
-+                 details.siegel data-siegel="ggeld" [zu]
-+                   summary
-+                     "Quelle und Stand"
-+                   div.siegel-innen
 +           p.small.weg-nicht
 +             "Bitte die Beträge der zwei Wege nicht zusammenzählen."
 +           details.mehr [zu]
@@ -5226,14 +5199,10 @@
 +                 "Please check the address before sending."
 +               details.mehr [zu]
 +                 summary
-+                   "Source and date"
++                   "Check the address"
 +                 p
 +                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +         div.karte-fuss
-+           details.siegel data-siegel="kindergeld" [zu]
-+             summary
-+               "Source and date"
-+             div.siegel-innen
 +           button.de-zeigen.linkbtn aria-pressed="false"
 +             "Show in German"
 +     div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -5297,14 +5266,9 @@
 +                 "Bitte die Anschrift vor dem Absenden prüfen."
 +               details.mehr [zu]
 +                 summary
-+                   "Quelle und Stand"
++                   "Anschrift prüfen"
 +                 p
 +                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+         div.karte-fuss
-+           details.siegel data-siegel="kindergeld" [zu]
-+             summary
-+               "Quelle und Stand"
-+             div.siegel-innen
 +   div.zs-zeile
 +     button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +       "Show in German"
@@ -5370,14 +5334,10 @@
 +                 "Please check the address before sending."
 +               details.mehr [zu]
 +                 summary
-+                   "Source and date"
++                   "Check the address"
 +                 p
 +                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +         div.karte-fuss
-+           details.siegel data-siegel="but" [zu]
-+             summary
-+               "Source and date"
-+             div.siegel-innen
 +           button.de-zeigen.linkbtn aria-pressed="false"
 +             "Show in German"
 +     div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -5440,14 +5400,9 @@
 +                 "Bitte die Anschrift vor dem Absenden prüfen."
 +               details.mehr [zu]
 +                 summary
-+                   "Quelle und Stand"
++                   "Anschrift prüfen"
 +                 p
 +                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+         div.karte-fuss
-+           details.siegel data-siegel="but" [zu]
-+             summary
-+               "Quelle und Stand"
-+             div.siegel-innen
 +   div.zs-zeile
 +     button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +       "Show in German"
@@ -5512,14 +5467,10 @@
 +                 "Please check the address before sending."
 +               details.mehr [zu]
 +                 summary
-+                   "Source and date"
++                   "Check the address"
 +                 p
 +                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +         div.karte-fuss
-+           details.siegel data-siegel="wbs" [zu]
-+             summary
-+               "Source and date"
-+             div.siegel-innen
 +           button.de-zeigen.linkbtn aria-pressed="false"
 +             "Show in German"
 +     div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -5576,14 +5527,9 @@
 +                 "Bitte die Anschrift vor dem Absenden prüfen."
 +               details.mehr [zu]
 +                 summary
-+                   "Quelle und Stand"
++                   "Anschrift prüfen"
 +                 p
 +                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+         div.karte-fuss
-+           details.siegel data-siegel="wbs" [zu]
-+             summary
-+               "Quelle und Stand"
-+             div.siegel-innen
 +   div.zs-zeile
 +     button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +       "Show in German"
@@ -5640,16 +5586,12 @@
 +                 "Please check the address before sending."
 +               details.mehr [zu]
 +                 summary
-+                   "Source and date"
++                   "Check the address"
 +                 p
 +                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +         div.karte-fuss
 +           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
 +             "Enter now"
-+           details.siegel data-siegel="uvg" [zu]
-+             summary
-+               "Source and date"
-+             div.siegel-innen
 +           button.de-zeigen.linkbtn aria-pressed="false"
 +             "Show in German"
 +     div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -5703,16 +5645,12 @@
 +                 "Bitte die Anschrift vor dem Absenden prüfen."
 +               details.mehr [zu]
 +                 summary
-+                   "Quelle und Stand"
++                   "Anschrift prüfen"
 +                 p
 +                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
 +         div.karte-fuss
 +           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
 +             "Jetzt angeben"
-+           details.siegel data-siegel="uvg" [zu]
-+             summary
-+               "Quelle und Stand"
-+             div.siegel-innen
 +   div#ergTipps.erg-tipps
 +     details#gutWissen.mehr.tipp [zu]
 +       summary
@@ -5908,14 +5846,10 @@
 +                   "Please check the address before sending."
 +                 details.mehr [zu]
 +                   summary
-+                     "Source and date"
++                     "Check the address"
 +                   p
 +                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +           div.karte-fuss
-+             details.siegel data-siegel="gsa" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
 +             button.de-zeigen.linkbtn aria-pressed="false"
 +               "Show in German"
 +       div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -5962,14 +5896,9 @@
 +                   "Bitte die Anschrift vor dem Absenden prüfen."
 +                 details.mehr [zu]
 +                   summary
-+                     "Quelle und Stand"
++                     "Anschrift prüfen"
 +                   p
 +                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+           div.karte-fuss
-+             details.siegel data-siegel="gsa" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
@@ -6020,10 +5949,6 @@
 +                 p.zust
 +                   "Responsible office: Pflegekasse (care insurance fund)"
 +           div.karte-fuss
-+             details.siegel data-siegel="pflege" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
 +             button.de-zeigen.linkbtn aria-pressed="false"
 +               "Show in German"
 +           div.pa-karte-knopf
@@ -6058,11 +5983,6 @@
 +                     "§§ 36–38, 41, 44, 45b SGB XI"
 +                 p.zust
 +                   "Zuständig: Pflegekasse"
-+           div.karte-fuss
-+             details.siegel data-siegel="pflege" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
@@ -6111,14 +6031,10 @@
 +                   "Please check the address before sending."
 +                 details.mehr [zu]
 +                   summary
-+                     "Source and date"
++                     "Check the address"
 +                   p
 +                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +           div.karte-fuss
-+             details.siegel data-siegel="elterngeld" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
 +             button.de-zeigen.linkbtn aria-pressed="false"
 +               "Show in German"
 +       div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6164,14 +6080,9 @@
 +                   "Bitte die Anschrift vor dem Absenden prüfen."
 +                 details.mehr [zu]
 +                   summary
-+                     "Quelle und Stand"
++                     "Anschrift prüfen"
 +                   p
 +                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+           div.karte-fuss
-+             details.siegel data-siegel="elterngeld" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
@@ -6218,10 +6129,6 @@
 +                 p.zust
 +                   "Responsible office: Pflegekasse"
 +           div.karte-fuss
-+             details.siegel data-siegel="pflegeplus" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
 +             button.de-zeigen.linkbtn aria-pressed="false"
 +               "Show in German"
 +       div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6253,11 +6160,6 @@
 +                     "§§ 39, 40, 42, 42a SGB XI"
 +                 p.zust
 +                   "Zuständig: Pflegekasse"
-+           div.karte-fuss
-+             details.siegel data-siegel="pflegeplus" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
 +     details.spezbox.zs-behaelter [zu]
 +       summary
 +         "Also 20 benefits for special situations: none fits your answers"
@@ -6317,14 +6219,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="hlu" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6371,14 +6269,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="hlu" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -6414,10 +6307,6 @@
 +                   p.zust
 +                     "Responsible office: Amt für Ausbildungsförderung (student grants office)"
 +             div.karte-fuss
-+               details.siegel data-siegel="bafoeg" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6449,11 +6338,6 @@
 +                       "BAföG"
 +                   p.zust
 +                     "Zuständig: Amt für Ausbildungsförderung"
-+             div.karte-fuss
-+               details.siegel data-siegel="bafoeg" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -6489,10 +6373,6 @@
 +                   p.zust
 +                     "Responsible office: Agentur für Arbeit (employment agency)"
 +             div.karte-fuss
-+               details.siegel data-siegel="alg1" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6524,11 +6404,6 @@
 +                       "§§ 136 ff. SGB III"
 +                   p.zust
 +                     "Zuständig: Agentur für Arbeit"
-+             div.karte-fuss
-+               details.siegel data-siegel="alg1" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -6564,10 +6439,6 @@
 +                   p.zust
 +                     "Responsible office: Your health insurance fund"
 +             div.karte-fuss
-+               details.siegel data-siegel="krankengeld" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6599,11 +6470,6 @@
 +                       "§§ 44 ff. SGB V"
 +                   p.zust
 +                     "Zuständig: Deine Krankenkasse"
-+             div.karte-fuss
-+               details.siegel data-siegel="krankengeld" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -6639,10 +6505,6 @@
 +                   p.zust
 +                     "Responsible office: Krankenkasse"
 +             div.karte-fuss
-+               details.siegel data-siegel="mutter" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6674,11 +6536,6 @@
 +                       "§ 19 MuSchG, § 24i SGB V"
 +                   p.zust
 +                     "Zuständig: Krankenkasse"
-+             div.karte-fuss
-+               details.siegel data-siegel="mutter" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -6714,10 +6571,6 @@
 +                   p.zust
 +                     "Responsible office: Krankenkasse"
 +             div.karte-fuss
-+               details.siegel data-siegel="kkg" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6749,11 +6602,6 @@
 +                       "§ 45 SGB V"
 +                   p.zust
 +                     "Zuständig: Krankenkasse"
-+             div.karte-fuss
-+               details.siegel data-siegel="kkg" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -6804,14 +6652,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="hzp" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6859,14 +6703,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="hzp" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -6920,14 +6759,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 19.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="lpg" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -6978,14 +6813,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 19.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="lpg" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7035,14 +6865,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="asylblg" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7089,14 +6915,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="asylblg" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7145,14 +6966,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="kgBeh" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7198,14 +7015,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="kgBeh" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7241,10 +7053,6 @@
 +                   p.zust
 +                     "Responsible office: Deutsche Rentenversicherung (pension insurance)"
 +             div.karte-fuss
-+               details.siegel data-siegel="emrente" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7276,11 +7084,6 @@
 +                       "§ 43 SGB VI"
 +                   p.zust
 +                     "Zuständig: Deutsche Rentenversicherung"
-+             div.karte-fuss
-+               details.siegel data-siegel="emrente" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7316,10 +7119,6 @@
 +                   p.zust
 +                     "Responsible office: Deutsche Rentenversicherung (pension insurance)"
 +             div.karte-fuss
-+               details.siegel data-siegel="srente" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7351,11 +7150,6 @@
 +                       "§§ 37, 236a SGB VI"
 +                   p.zust
 +                     "Zuständig: Deutsche Rentenversicherung"
-+             div.karte-fuss
-+               details.siegel data-siegel="srente" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7408,14 +7202,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="eingl" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7465,14 +7255,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="eingl" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7508,10 +7293,6 @@
 +                   p.zust
 +                     "Responsible office: Finanzamt (tax office), in the tax return"
 +             div.karte-fuss
-+               details.siegel data-siegel="pausch" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7543,11 +7324,6 @@
 +                       "§ 33b EStG"
 +                   p.zust
 +                     "Zuständig: Finanzamt (Steuererklärung)"
-+             div.karte-fuss
-+               details.siegel data-siegel="pausch" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7596,14 +7372,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="ausweis" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7649,14 +7421,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="ausweis" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7705,14 +7472,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="blindengeld" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7758,14 +7521,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="blindengeld" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7816,14 +7574,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="blh" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7871,14 +7625,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="blh" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -7929,14 +7678,10 @@
 +                     "Please check the address before sending."
 +                   details.mehr [zu]
 +                     summary
-+                       "Source and date"
++                       "Check the address"
 +                     p
 +                       "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +             div.karte-fuss
-+               details.siegel data-siegel="arbeit" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -7984,14 +7729,9 @@
 +                     "Bitte die Anschrift vor dem Absenden prüfen."
 +                   details.mehr [zu]
 +                     summary
-+                       "Quelle und Stand"
++                       "Anschrift prüfen"
 +                     p
 +                       "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+             div.karte-fuss
-+               details.siegel data-siegel="arbeit" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -8030,10 +7770,6 @@
 +                   p.zust
 +                     "Responsible office: Krankenkasse (health insurance)"
 +             div.karte-fuss
-+               details.siegel data-siegel="zuzahl" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -8068,11 +7804,6 @@
 +                       "§ 62 SGB V"
 +                   p.zust
 +                     "Zuständig: Krankenkasse"
-+             div.karte-fuss
-+               details.siegel data-siegel="zuzahl" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +       div.zs-zeile
 +         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +           "Show in German"
@@ -8108,10 +7839,6 @@
 +                   p.zust
 +                     "Responsible office: Agentur für Arbeit (employment agency)"
 +             div.karte-fuss
-+               details.siegel data-siegel="bab" [zu]
-+                 summary
-+                   "Source and date"
-+                 div.siegel-innen
 +               button.de-zeigen.linkbtn aria-pressed="false"
 +                 "Show in German"
 +         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -8143,11 +7870,6 @@
 +                       "§§ 56 ff. SGB III"
 +                   p.zust
 +                     "Zuständig: Agentur für Arbeit"
-+             div.karte-fuss
-+               details.siegel data-siegel="bab" [zu]
-+                 summary
-+                   "Quelle und Stand"
-+                 div.siegel-innen
 +   div.btns.erg-druck.erg-knopf
 +     button#ebOpen.btn.ghost
 +       "Print or share result"
@@ -11100,7 +10822,7 @@
 -                         "German:"
 -                       span
 -                         "Wohngeld und Kinderzuschlag lassen sich kombinieren. Beantrage beides, auch wenn eins davon knapp ist."
-@@ 125 -82 +0
+@@ 121 -78 +0
 -             article#c-kiz.auf.card data-id="kiz"
 -               details.karte [zu]
 -                 summary
@@ -11173,54 +10895,50 @@
 -                       "Please check the address before sending."
 -                     details.mehr [zu]
 -                       summary
--                         "Source and date"
+-                         "Check the address"
 -                       p
 -                         "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 -               div.karte-fuss
--                 details.siegel data-siegel="kiz" [zu]
--                   summary
--                     "Source and date"
--                   div.siegel-innen
 -                 button.de-zeigen.linkbtn aria-pressed="false"
 -                   "Show in German"
-@@ 211 -1 +1
+@@ 203 -1 +1
 -             article#c-ggeld.auf.card data-id="ggeld"
 +             article#c-gsa.auf.card data-id="gsa"
-@@ 217 -1 +1
+@@ 209 -1 +1
 -                         "Grundsicherungsgeld"
 +                         "Grundsicherung im Alter und bei voller Erwerbsminderung"
-@@ 219 -2 +2
+@@ 211 -2 +2
 -                         "Basic income support (formerly Bürgergeld)"
 -                     span.ja.pill
 +                         "Basic security in old age or with reduced earning capacity"
 +                     span.pill.vielleicht
-@@ 222 -2 +2
+@@ 214 -2 +2
 -                         "✓"
 -                       "Likely"
 +                         "~"
 +                       "Possible"
-@@ 225 -1 +1
+@@ 217 -1 +1
 -                     "approx. €1,420 per month · Jobcenter"
 +                     "Sozialamt (social welfare office)"
-@@ 230 -1 +1
+@@ 222 -1 +1
 -                       "This is what your household needs to live by law, including rent: about €2,363 per month. Your income is below that."
 +                       "This is what your household needs to live by law, including rent: about €1,163 per month. Your income is just below or above. The office calculates allowances and deductions exactly."
-@@ 232 -1 +1
+@@ 224 -1 +1
 -                     button.btn data-antrag="ggeld"
 +                     button.btn data-antrag="gsa"
-@@ 237 -1 +1
+@@ 229 -1 +1
 -                       "Jobcenter Nürnberg-Stadt, 90006 Nürnberg"
 +                       "Stadt Nürnberg, 90403 Nürnberg"
-@@ 239 -1 +1
+@@ 231 -1 +1
 -                     "With the decision letter (Bescheid), an exemption from the broadcasting fee (Rundfunkbeitrag) is also possible."
 +                     "With the decision letter (Bescheid), an exemption from the broadcasting fee (Rundfunkbeitrag) is also possible. This can also work after a very narrow rejection."
-@@ 247 -1 +1
+@@ 239 -1 +1
 -                         "Rough estimate: about €1,420 per month."
 +                         "With at least 33 years of basic pension periods (work, also in a workshop, child-raising, care), part of the pension stays free: €100 and 30 % of the rest, at most €281.50 (§ 82a SGB XII). Then Grundsicherung may be possible even with a higher pension."
-@@ 249 -2 +0
+@@ 241 -2 +0
 -                         "This includes €25 Sofortzuschlag (immediate supplement) per month for each child (§ 72 SGB II)."
 -                       li
-@@ 253 -10 +1
+@@ 245 -10 +1
 -                         "Apply for separately (§ 24 Abs. 3 SGB II): initial furnishing of the flat (furniture, household appliances), initial clothing, repair or rental of therapeutic equipment. Always apply before buying."
 -                       li
 -                         "Moving: the Jobcenter only pays moving costs, deposit and cooperative shares if it agreed beforehand (§ 22 Abs. 6 SGB II). The deposit is usually a loan."
@@ -11232,16 +10950,16 @@
 -                       li
 -                         "Do the parents live apart? Then the Jobcenter can cover regular travel or overnight costs for contact with the child as additional needs (§ 21 Abs. 6 SGB II). This applies if they cannot be paid otherwise."
 +                         "Apply for separately (§ 31 SGB XII): initial furnishing of the flat (furniture, household appliances), initial clothing, repair or rental of therapeutic equipment. Always apply before buying."
-@@ 267 -1 +1
+@@ 259 -1 +1
 -                         "SGB II, §§ 7, 9, 11–12, 19–22 SGB II"
 +                         "§§ 41 ff. SGB XII"
-@@ 273 -1 +1
+@@ 265 -1 +1
 -                         "Jobcenter Nürnberg-Stadt"
 +                         "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
-@@ 275 -1 +1
+@@ 267 -1 +1
 -                         "Postfach 1757"
 +                         "Fünferplatz 2"
-@@ 277 -5 +4
+@@ 269 -5 +4
 -                         "90006 Nürnberg"
 -                       p.small
 -                         bdi
@@ -11251,16 +10969,13 @@
 +                       p
 +                         a href="https://www.nuernberg.de"
 +                           "Website of the authority"
-@@ 288 -1 +1
+@@ 280 -1 +1
 -                         "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +                         "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
-@@ 290 -1 +1
--                 details.siegel data-siegel="ggeld" [zu]
-+                 details.siegel data-siegel="gsa" [zu]
-@@ 296 -2 +0
+@@ 284 -2 +0
 -           p.small.weg-nicht
 -             "Please do not add up the amounts of the two routes."
-@@ 303 -9 +0
+@@ 291 -9 +0
 -                 "With Grundsicherungsgeld you have health insurance through the Jobcenter. With Wohngeld and Kinderzuschlag you need your own insurance, for example through your job."
 -               li
 -                 "Do you need money for food or rent right now? Then go to the Jobcenter. It pays first. Important: once you have applied there, you can no longer get Kinderzuschlag this way."
@@ -11270,33 +10985,33 @@
 -                   span
 -                     "Fehlt dir jetzt Geld für Essen oder Miete? Dann geh zum Jobcenter. Es zahlt zuerst. Wichtig: Nach dem Antrag dort gibt es den Kinderzuschlag auf diesem Weg nicht mehr."
 -               li
-@@ 318 -2 +0
+@@ 306 -2 +0
 -               li
 -                 "Bildung und Teilhabe (education and participation package) and daycare without a parental fee are available on both routes."
-@@ 328 -1 +1
+@@ 316 -1 +1
 -             "Bei dir ist es knapp. Du kannst voraussichtlich wählen. Wichtig: Wer Grundsicherungsgeld schon beantragt hat, kann den Kinderzuschlag auf diesem Weg nicht mehr bekommen. Frag vorher bei der Familienkasse nach."
 +             "Beides zusammen gibt es nicht. Für dich kommen beide Wege in Frage. Tipp: Lass beides prüfen und frage, welcher Weg dir mehr bringt."
-@@ 330 -5 +0
+@@ 318 -5 +0
 -             div.weg-kopf
 -               h4
 -                 "Wohngeld und Kinderzuschlag"
 -               p.weg-betrag
 -                 "zusammen ca. 1.270 € im Monat"
-@@ 347 -1 +1
+@@ 335 -1 +1
 -                     "ca. 680 € im Monat · Wohngeldstelle"
 +                     "ca. 180 € bis 240 € im Monat · Wohngeldstelle"
-@@ 365 -1 +1
+@@ 353 -1 +1
 -                         "Grenze (Haushaltsgröße 3, Mietenstufe III): etwa 2.937 € bis 3.749 € brutto im Monat, je nach Abzügen."
 +                         "Grenze (Haushaltsgröße 1, Mietenstufe III): etwa 1.685 € bis 1.895 € brutto im Monat, je nach Abzügen."
-@@ 367 -1 +1
+@@ 355 -1 +1
 -                         "Grob geschätzt: etwa 680 € im Monat."
 +                         "Grob geschätzt: etwa 180 € bis 240 € im Monat."
-@@ 372 -4 +0
+@@ 360 -4 +0
 -                     p.karte-hinweis
 -                       span
 -                         "ⓘ"
 -                       "Wohngeld und Kinderzuschlag lassen sich kombinieren. Beantrage beides, auch wenn eins davon knapp ist."
-@@ 406 -68 +0
+@@ 389 -63 +0
 -             article#zsde-c-kiz.auf.card data-id="kiz"
 -               details.karte [zu]
 -                 summary
@@ -11357,65 +11072,60 @@
 -                       "Bitte die Anschrift vor dem Absenden prüfen."
 -                     details.mehr [zu]
 -                       summary
--                         "Quelle und Stand"
+-                         "Anschrift prüfen"
 -                       p
 -                         "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
--               div.karte-fuss
--                 details.siegel data-siegel="kiz" [zu]
--                   summary
--                     "Quelle und Stand"
--                   div.siegel-innen
-@@ 478 -1 +1
+@@ 456 -1 +1
 -             article#zsde-c-ggeld.auf.card data-id="ggeld"
 +             article#zsde-c-gsa.auf.card data-id="gsa"
-@@ 484 -2 +2
+@@ 462 -2 +2
 -                         "Grundsicherungsgeld"
 -                     span.ja.pill
 +                         "Grundsicherung im Alter und bei voller Erwerbsminderung"
 +                     span.pill.vielleicht
-@@ 487 -2 +2
+@@ 465 -2 +2
 -                         "✓"
 -                       "Wahrscheinlich"
 +                         "~"
 +                       "Möglich"
-@@ 490 -1 +1
+@@ 468 -1 +1
 -                     "ca. 1.420 € im Monat · Jobcenter"
 +                     "Sozialamt"
-@@ 495 -1 +1
+@@ 473 -1 +1
 -                       "So viel braucht dein Haushalt laut Gesetz zum Leben, mit Miete: etwa 2.363 € im Monat. Dein Einkommen liegt darunter."
 +                       "So viel braucht dein Haushalt laut Gesetz zum Leben, mit Miete: etwa 1.163 € im Monat. Dein Einkommen liegt knapp darunter oder darüber. Die Stelle rechnet Freibeträge und Abzüge genau."
-@@ 497 -1 +1
+@@ 475 -1 +1
 -                     button.btn data-antrag="ggeld"
 +                     button.btn data-antrag="gsa"
-@@ 502 -1 +1
+@@ 480 -1 +1
 -                       "Jobcenter Nürnberg-Stadt, 90006 Nürnberg"
 +                       "Stadt Nürnberg, 90403 Nürnberg"
-@@ 504 -1 +1
+@@ 482 -1 +1
 -                     "Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich."
 +                     "Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich. Das kann auch nach einer ganz knappen Ablehnung klappen."
-@@ 512 -1 +1
+@@ 490 -1 +1
 -                         "Grob geschätzt: etwa 1.420 € im Monat."
 +                         "Wer mindestens 33 Jahre Grundrentenzeiten hat (Arbeit, auch in einer Werkstatt, Kindererziehung, Pflege), bei dem bleibt ein Teil der Rente frei: 100 € und 30 % des Rests, höchstens 281,50 € (§ 82a SGB XII). Dann kann es Grundsicherung geben, auch wenn die Rente höher ist."
-@@ 514 -2 +0
+@@ 492 -2 +0
 -                         "Darin sind 25 € Sofortzuschlag im Monat für jedes Kind enthalten (§ 72 SGB II)."
 -                       li
-@@ 518 -5 +1
+@@ 496 -5 +1
 -                         "Zusätzlich extra beantragen (§ 24 Abs. 3 SGB II): Erstausstattung für die Wohnung (Möbel, Haushaltsgeräte), Erstausstattung mit Kleidung, Reparatur oder Miete therapeutischer Geräte. Immer vor dem Kauf beantragen."
 -                       li
 -                         "Umzug: Umzugskosten, Kaution und Genossenschaftsanteile übernimmt das Jobcenter nur, wenn es vorher zugesichert hat (§ 22 Abs. 6 SGB II). Die Kaution gibt es meist als Darlehen."
 -                       li
 -                         "Leben die Eltern getrennt? Dann kann das Jobcenter regelmäßige Fahrt- oder Übernachtungskosten für den Umgang mit dem Kind als Mehrbedarf übernehmen (§ 21 Abs. 6 SGB II). Das gilt, wenn sie nicht anders bezahlt werden können."
 +                         "Zusätzlich extra beantragen (§ 31 SGB XII): Erstausstattung für die Wohnung (Möbel, Haushaltsgeräte), Erstausstattung mit Kleidung, Reparatur oder Miete therapeutischer Geräte. Immer vor dem Kauf beantragen."
-@@ 527 -1 +1
+@@ 505 -1 +1
 -                         "SGB II, §§ 7, 9, 11–12, 19–22 SGB II"
 +                         "§§ 41 ff. SGB XII"
-@@ 533 -1 +1
+@@ 511 -1 +1
 -                         "Jobcenter Nürnberg-Stadt"
 +                         "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
-@@ 535 -1 +1
+@@ 513 -1 +1
 -                         "Postfach 1757"
 +                         "Fünferplatz 2"
-@@ 537 -5 +4
+@@ 515 -5 +4
 -                         "90006 Nürnberg"
 -                       p.small
 -                         bdi
@@ -11425,24 +11135,20 @@
 +                       p
 +                         a href="https://www.nuernberg.de"
 +                           "Website der Behörde"
-@@ 548 -1 +1
+@@ 526 -3 +1
 -                         "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+                         "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-@@ 550 -1 +1
--                 details.siegel data-siegel="ggeld" [zu]
-+                 details.siegel data-siegel="gsa" [zu]
-@@ 554 -2 +0
 -           p.small.weg-nicht
 -             "Bitte die Beträge der zwei Wege nicht zusammenzählen."
-@@ 561 -4 +0
++                         "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
+@@ 534 -4 +0
 -                 "Mit Grundsicherungsgeld bist du über das Jobcenter krankenversichert. Mit Wohngeld und Kinderzuschlag brauchst du eine eigene Versicherung, zum Beispiel über deine Arbeit."
 -               li
 -                 "Fehlt dir jetzt Geld für Essen oder Miete? Dann geh zum Jobcenter. Es zahlt zuerst. Wichtig: Nach dem Antrag dort gibt es den Kinderzuschlag auf diesem Weg nicht mehr."
 -               li
-@@ 566 -2 +0
+@@ 539 -2 +0
 -               li
 -                 "Bildung und Teilhabe und die Kita ohne Elternbeitrag gibt es auf beiden Wegen."
-@@ 579 -293 +0
+@@ 552 -275 +0
 -       article#c-kindergeld.auf.card data-id="kindergeld"
 -         details.karte [zu]
 -           summary
@@ -11510,14 +11216,10 @@
 -                 "Please check the address before sending."
 -               details.mehr [zu]
 -                 summary
--                   "Source and date"
+-                   "Check the address"
 -                 p
 -                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 -         div.karte-fuss
--           details.siegel data-siegel="kindergeld" [zu]
--             summary
--               "Source and date"
--             div.siegel-innen
 -           button.de-zeigen.linkbtn aria-pressed="false"
 -             "Show in German"
 -     div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -11581,14 +11283,9 @@
 -                 "Bitte die Anschrift vor dem Absenden prüfen."
 -               details.mehr [zu]
 -                 summary
--                   "Quelle und Stand"
+-                   "Anschrift prüfen"
 -                 p
 -                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
--         div.karte-fuss
--           details.siegel data-siegel="kindergeld" [zu]
--             summary
--               "Quelle und Stand"
--             div.siegel-innen
 -   div.zs-zeile
 -     button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 -       "Show in German"
@@ -11654,14 +11351,10 @@
 -                 "Please check the address before sending."
 -               details.mehr [zu]
 -                 summary
--                   "Source and date"
+-                   "Check the address"
 -                 p
 -                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 -         div.karte-fuss
--           details.siegel data-siegel="but" [zu]
--             summary
--               "Source and date"
--             div.siegel-innen
 -           button.de-zeigen.linkbtn aria-pressed="false"
 -             "Show in German"
 -     div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -11724,52 +11417,47 @@
 -                 "Bitte die Anschrift vor dem Absenden prüfen."
 -               details.mehr [zu]
 -                 summary
--                   "Quelle und Stand"
+-                   "Anschrift prüfen"
 -                 p
 -                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
--         div.karte-fuss
--           details.siegel data-siegel="but" [zu]
--             summary
--               "Quelle und Stand"
--             div.siegel-innen
 -   div.zs-zeile
 -     button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 -       "Show in German"
 -     div.zs-links.zs-zelle lang="en" dir="ltr"
-@@ 891 -1 +1
+@@ 846 -1 +1
 -                 "Your gross income is below the limit for subsidised housing in Bavaria: €35,100 per year for your household. The Wohnungsamt calculates exactly (with deductions) and checks further conditions."
 +                 "Your gross income is below the limit for subsidised housing in Bavaria: €17,500 per year for your household. The Wohnungsamt calculates exactly (with deductions) and checks further conditions."
-@@ 960 -1 +1
+@@ 911 -1 +1
 -                 "Dein Bruttoeinkommen liegt unter der Grenze für geförderte Wohnungen in Bayern: 35.100 € im Jahr für deinen Haushalt. Das Wohnungsamt rechnet genau (mit Abzügen) und prüft weitere Voraussetzungen."
 +                 "Dein Bruttoeinkommen liegt unter der Grenze für geförderte Wohnungen in Bayern: 17.500 € im Jahr für deinen Haushalt. Das Wohnungsamt rechnet genau (mit Abzügen) und prüft weitere Voraussetzungen."
-@@ 1008 -1 +1
+@@ 954 -1 +1
 -       article#c-uvg.auf.card data-id="uvg"
 +       article#c-zuzahl.auf.card data-id="zuzahl"
-@@ 1014 -1 +1
+@@ 960 -1 +1
 -                   "Unterhaltsvorschuss"
 +                   "Befreiung von Zuzahlungen"
-@@ 1016 -1 +1
+@@ 962 -1 +1
 -                   "Advance on child support"
 +                   "Exemption from health insurance co-payments"
-@@ 1022 -1 +1
+@@ 968 -1 +1
 -               "Still missing: Child support"
 +               "Krankenkasse (health insurance)"
-@@ 1027 -1 +1
+@@ 973 -1 +1
 -                 "Does the other parent pay child support? Enter the monthly amount, 0 if you get nothing. If the other parent pays no child support or too little, or has died, you may be able to get Unterhaltsvorschuss."
 +                 "For co-payments on medicines, aids and treatments there is a limit of 2 % of the annual gross income for living expenses. Once it is reached, the Krankenkasse issues an exemption for the rest of the year. There are allowances for family members in the household."
-@@ 1029 -1 +1
+@@ 975 -1 +1
 -               button.btn data-antrag="uvg"
 +               button.btn data-antrag="zuzahl"
-@@ 1032 -3 +1
+@@ 978 -3 +1
 -               "Responsible office:"
 -               span lang="de" dir="ltr"
 -                 "Stadt Nürnberg, 90403 Nürnberg"
 +               "Responsible office: Krankenkasse (health insurance)"
-@@ 1038 -0 +3
+@@ 984 -0 +3
 +               ul.punkte
 +                 li
 +                   "Dentures and crowns (Zahnersatz): with a low income, Grundsicherungsgeld, social assistance or BAföG, the health insurance pays the standard treatment (Regelversorgung) in full (hardship case). Submit the dentist’s treatment and cost plan (Heil- und Kostenplan) to the health insurance before the treatment."
-@@ 1042 -21 +3
+@@ 988 -21 +3
 -                   "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
 -               div.behoerde.zust lang="de" dir="ltr"
 -                 p
@@ -11788,42 +11476,40 @@
 -                 "Please check the address before sending."
 -               details.mehr [zu]
 -                 summary
--                   "Source and date"
+-                   "Check the address"
 -                 p
 -                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +                   "§ 62 SGB V"
 +               p.zust
 +                 "Responsible office: Krankenkasse (health insurance)"
-@@ 1064 -3 +1
+@@ 1010 -2 +0
 -           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
 -             "Enter now"
--           details.siegel data-siegel="uvg" [zu]
-+           details.siegel data-siegel="zuzahl" [zu]
-@@ 1073 -1 +1
+@@ 1015 -1 +1
 -       article#zsde-c-uvg.auf.card data-id="uvg"
 +       article#zsde-c-zuzahl.auf.card data-id="zuzahl"
-@@ 1079 -1 +1
+@@ 1021 -1 +1
 -                   "Unterhaltsvorschuss"
 +                   "Befreiung von Zuzahlungen"
-@@ 1085 -1 +1
+@@ 1027 -1 +1
 -               "Es fehlt noch: Unterhalt für die Kinder"
 +               "Krankenkasse"
-@@ 1090 -1 +1
+@@ 1032 -1 +1
 -                 "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, bekommst du vielleicht Unterhaltsvorschuss."
 +                 "Bei den Zuzahlungen zu Medikamenten, Hilfsmitteln und Behandlungen gibt es eine Belastungsgrenze von 2 % der jährlichen Bruttoeinnahmen zum Lebensunterhalt. Ist sie erreicht, stellt die Krankenkasse eine Befreiung für den Rest des Jahres aus. Für Familienangehörige im Haushalt gibt es Freibeträge."
-@@ 1092 -1 +1
+@@ 1034 -1 +1
 -               button.btn data-antrag="uvg"
 +               button.btn data-antrag="zuzahl"
-@@ 1095 -3 +1
+@@ 1037 -3 +1
 -               "Zuständig:"
 -               span lang="de" dir="ltr"
 -                 "Stadt Nürnberg, 90403 Nürnberg"
 +               "Zuständig: Krankenkasse"
-@@ 1101 -0 +3
+@@ 1043 -0 +3
 +               ul.punkte
 +                 li
 +                   "Zahnersatz: Bei geringem Einkommen, mit Grundsicherungsgeld, Sozialhilfe oder BAföG zahlt die Krankenkasse die Regelversorgung ganz (Härtefall). Den Heil- und Kostenplan vom Zahnarzt vor der Behandlung bei der Krankenkasse einreichen."
-@@ 1105 -21 +3
+@@ 1047 -24 +3
 -                   "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
 -               div.behoerde.zust lang="de" dir="ltr"
 -                 p
@@ -11842,56 +11528,54 @@
 -                 "Bitte die Anschrift vor dem Absenden prüfen."
 -               details.mehr [zu]
 -                 summary
--                   "Quelle und Stand"
+-                   "Anschrift prüfen"
 -                 p
 -                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
+-         div.karte-fuss
+-           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
+-             "Jetzt angeben"
 +                   "§ 62 SGB V"
 +               p.zust
 +                 "Zuständig: Krankenkasse"
-@@ 1127 -3 +1
--           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
--             "Jetzt angeben"
--           details.siegel data-siegel="uvg" [zu]
-+           details.siegel data-siegel="zuzahl" [zu]
-@@ 1161 -6 +0
+@@ 1099 -6 +0
 -     details#mehrarbeit.mehr.tipp [zu]
 -       summary
 -         span.tipp-sym
 -         span.tipp-kurz
 -           "Is working more worth it? This much is left for you"
 -       div#maInhalt
-@@ 1276 -1 +1
+@@ 1214 -1 +1
 -       "Probably not a match (24)"
 +       "Probably not a match (27)"
-@@ 1278 -1 +1
+@@ 1216 -1 +1
 -         "Wahrscheinlich nicht passend (24)"
 +         "Wahrscheinlich nicht passend (27)"
-@@ 1283 -1 +1
+@@ 1221 -1 +1
 -         article#c-gsa.auf.card.dim data-id="gsa"
 +         article#c-kindergeld.auf.card.dim data-id="kindergeld"
-@@ 1289 -1 +1
+@@ 1227 -1 +1
 -                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
 +                     "Kindergeld"
-@@ 1291 -1 +1
+@@ 1229 -1 +1
 -                     "Basic security in old age or with reduced earning capacity"
 +                     "Child benefit"
-@@ 1297 -1 +1
+@@ 1235 -1 +1
 -                 "Requirement not met"
 +                 "No child in the household"
-@@ 1302 -1 +1
+@@ 1240 -1 +1
 -                   "Basic security in old age is paid from the standard retirement age or with permanent full incapacity to work. You stated neither."
 +                   "Child benefit is paid for children up to 18, and up to 25 if in training."
-@@ 1306 -0 +3
+@@ 1244 -0 +3
 +                 ul.punkte
 +                   li
 +                     "Kindergeld is also paid for children up to 21 who have no job and are registered as job seekers with the Agentur für Arbeit (employment agency), and up to 25 in voluntary service, while looking for a training place or in a break of at most 4 months between two training periods. After the first training the child may work at most 20 hours a week."
-@@ 1310 -1 +1
+@@ 1248 -1 +1
 -                     "§§ 41 ff. SGB XII"
 +                     "§§ 62 ff. EStG, Höhe § 66 EStG; Kinder ab 18: § 32 Abs. 4 EStG"
-@@ 1316 -1 +1
+@@ 1254 -1 +1
 -                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
 +                     "Familienkasse Bayern Nord"
-@@ 1318 -0 +339
+@@ 1256 -0 +312
 +                     "90316 Nürnberg"
 +                   p.small
 +                     bdi
@@ -11901,14 +11585,10 @@
 +                   "Please check the address before sending."
 +                 details.mehr [zu]
 +                   summary
-+                     "Source and date"
++                     "Check the address"
 +                   p
 +                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +           div.karte-fuss
-+             details.siegel data-siegel="kindergeld" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
 +             button.de-zeigen.linkbtn aria-pressed="false"
 +               "Show in German"
 +       div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -11957,14 +11637,9 @@
 +                   "Bitte die Anschrift vor dem Absenden prüfen."
 +                 details.mehr [zu]
 +                   summary
-+                     "Quelle und Stand"
++                     "Anschrift prüfen"
 +                   p
 +                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+           div.karte-fuss
-+             details.siegel data-siegel="kindergeld" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
@@ -12018,14 +11693,10 @@
 +                   "Please check the address before sending."
 +                 details.mehr [zu]
 +                   summary
-+                     "Source and date"
++                     "Check the address"
 +                   p
 +                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +           div.karte-fuss
-+             details.siegel data-siegel="kiz" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
 +             button.de-zeigen.linkbtn aria-pressed="false"
 +               "Show in German"
 +       div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -12071,14 +11742,9 @@
 +                   "Bitte die Anschrift vor dem Absenden prüfen."
 +                 details.mehr [zu]
 +                   summary
-+                     "Quelle und Stand"
++                     "Anschrift prüfen"
 +                   p
 +                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+           div.karte-fuss
-+             details.siegel data-siegel="kiz" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
@@ -12129,14 +11795,10 @@
 +                   "Please check the address before sending."
 +                 details.mehr [zu]
 +                   summary
-+                     "Source and date"
++                     "Check the address"
 +                   p
 +                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 6.11.2026). Please check before sending; offices sometimes move."
 +           div.karte-fuss
-+             details.siegel data-siegel="ggeld" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
 +             button.de-zeigen.linkbtn aria-pressed="false"
 +               "Show in German"
 +       div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -12184,14 +11846,9 @@
 +                   "Bitte die Anschrift vor dem Absenden prüfen."
 +                 details.mehr [zu]
 +                   summary
-+                     "Quelle und Stand"
++                     "Anschrift prüfen"
 +                   p
 +                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 6.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+           div.karte-fuss
-+             details.siegel data-siegel="ggeld" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
@@ -12231,31 +11888,25 @@
 +                   address
 +                     "Stadt Nürnberg, Bildung und Teilhabe"
 +                     br
-@@ 1332 -1 +1
--             details.siegel data-siegel="gsa" [zu]
-+             details.siegel data-siegel="but" [zu]
-@@ 1339 -1 +1
+@@ 1273 -1 +1
 -         article#zsde-c-gsa.auf.card.dim data-id="gsa"
 +         article#zsde-c-but.auf.card.dim data-id="but"
-@@ 1345 -1 +1
+@@ 1279 -1 +1
 -                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
 +                     "Bildung und Teilhabe"
-@@ 1351 -1 +1
+@@ 1285 -1 +1
 -                 "Voraussetzung nicht erfüllt"
 +                 "Kein Kind im Haushalt"
-@@ 1356 -1 +1
+@@ 1290 -1 +1
 -                   "Die Grundsicherung im Alter gibt es ab der Regelaltersgrenze oder bei dauerhafter voller Erwerbsminderung. Beides hast du nicht angegeben."
 +                   "Das Bildungspaket gilt für Kinder und für junge Erwachsene bis 25, die zur Schule gehen und keine Ausbildungsvergütung bekommen."
-@@ 1364 -1 +1
+@@ 1298 -1 +1
 -                     "§§ 41 ff. SGB XII"
 +                     "§ 28 SGB II, § 6b BKGG, § 34 SGB XII"
-@@ 1370 -1 +1
+@@ 1304 -1 +1
 -                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
 +                     "Stadt Nürnberg, Bildung und Teilhabe"
-@@ 1386 -1 +1
--             details.siegel data-siegel="gsa" [zu]
-+             details.siegel data-siegel="but" [zu]
-@@ 1394 -0 +111
+@@ 1323 -0 +102
 +         article#c-uvg.auf.card.dim data-id="uvg"
 +           details.karte [zu]
 +             summary
@@ -12301,14 +11952,10 @@
 +                   "Please check the address before sending."
 +                 details.mehr [zu]
 +                   summary
-+                     "Source and date"
++                     "Check the address"
 +                   p
 +                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
 +           div.karte-fuss
-+             details.siegel data-siegel="uvg" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
 +             button.de-zeigen.linkbtn aria-pressed="false"
 +               "Show in German"
 +       div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -12355,25 +12002,20 @@
 +                   "Bitte die Anschrift vor dem Absenden prüfen."
 +                 details.mehr [zu]
 +                   summary
-+                     "Quelle und Stand"
++                     "Anschrift prüfen"
 +                   p
 +                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+           div.karte-fuss
-+             details.siegel data-siegel="uvg" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
 +       div.zs-links.zs-zelle lang="en" dir="ltr"
-@@ 1680 -1 +1
+@@ 1582 -1 +1
 -         "Also 20 benefits for special situations: none fits your answers"
 +         "Also 19 benefits for special situations: none fits your answers"
-@@ 1682 -1 +1
+@@ 1584 -1 +1
 -           "Dazu 20 Leistungen für besondere Lagen: keine passt zu deinen Angaben"
 +           "Dazu 19 Leistungen für besondere Lagen: keine passt zu deinen Angaben"
-@@ 1706 -6 +1
+@@ 1608 -6 +1
 -                     "Hilfe zum Lebensunterhalt is only for people who cannot work or already receive an old-age pension and get no other Grundsicherung. Anyone who can work gets Grundsicherungsgeld from the Jobcenter."
 -                   small.de-netz lang="de" dir="ltr" data-de="Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 -                     span.de-netz-v lang="en" dir="ltr"
@@ -12381,22 +12023,22 @@
 -                     span
 -                       "Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 +                     "From the Regelaltersgrenze or with permanent full reduction in earning capacity, you get Grundsicherung im Alter from the same Sozialamt instead. It takes priority."
-@@ 1765 -1 +1
+@@ 1663 -1 +1
 -                     "Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 +                     "Ab der Regelaltersgrenze oder bei dauerhafter voller Erwerbsminderung gibt es stattdessen die Grundsicherung im Alter vom selben Sozialamt. Sie geht vor."
-@@ 2117 -1 +1
+@@ 1974 -1 +1
 -                   "Requirement not met"
 +                   "No child in the household"
-@@ 2122 -1 +1
+@@ 1979 -1 +1
 -                     "Child sickness benefit (Kinderkrankengeld) is paid when a sick child under 12 has to be cared for at home. If that is the case now, tick it in the questionnaire under children."
 +                     "Kinderkrankengeld is paid when a child under 12 is ill and a parent with statutory insurance cannot work because of it."
-@@ 2153 -1 +1
+@@ 2006 -1 +1
 -                   "Voraussetzung nicht erfüllt"
 +                   "Kein Kind im Haushalt"
-@@ 2158 -1 +1
+@@ 2011 -1 +1
 -                     "Kinderkrankengeld gibt es, wenn ein krankes Kind unter 12 zu Hause betreut werden muss. Ist das gerade so, kreuze es im Fragebogen bei den Kindern an."
 +                     "Kinderkrankengeld gibt es, wenn ein Kind unter 12 krank ist und ein gesetzlich versicherter Elternteil deshalb nicht arbeiten kann."
-@@ 2649 -1 +6
+@@ 2461 -1 +6
 -                     "A pension for reduced earning capacity is only paid once an adult can work fewer than 6 hours a day because of illness or disability."
 +                     "From the standard retirement age there is no pension for reduced earning capacity any more, but the old-age pension."
 +                   small.de-netz lang="de" dir="ltr" data-de="Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
@@ -12404,13 +12046,13 @@
 +                       "German:"
 +                     span
 +                       "Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
-@@ 2685 -1 +1
+@@ 2493 -1 +1
 -                     "Eine Rente wegen Erwerbsminderung gibt es erst, wenn eine erwachsene Person wegen Krankheit oder Behinderung nur noch weniger als 6 Stunden am Tag arbeiten kann."
 +                     "Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
-@@ 2719 -1 +1
+@@ 2522 -1 +1
 -                   "No matching information given"
 +                   "Requirement not met"
-@@ 2724 -1 +6
+@@ 2527 -1 +6
 -                     "This pension is for people with a degree of disability of 50 or more."
 +                     "From the statutory retirement age there is the normal old-age pension."
 +                   small.de-netz lang="de" dir="ltr" data-de="Ab der Regelaltersgrenze gibt es die normale Altersrente."
@@ -12418,13 +12060,13 @@
 +                       "German:"
 +                     span
 +                       "Ab der Regelaltersgrenze gibt es die normale Altersrente."
-@@ 2755 -1 +1
+@@ 2554 -1 +1
 -                   "Keine passende Angabe"
 +                   "Voraussetzung nicht erfüllt"
-@@ 2760 -1 +1
+@@ 2559 -1 +1
 -                     "Diese Rente gibt es für Menschen mit einem Grad der Behinderung ab 50."
 +                     "Ab der Regelaltersgrenze gibt es die normale Altersrente."
-@@ 3416 -81 +0
+@@ 3156 -72 +0
 -           article#c-zuzahl.auf.card.dim data-id="zuzahl"
 -             details.karte [zu]
 -               summary
@@ -12459,10 +12101,6 @@
 -                   p.zust
 -                     "Responsible office: Krankenkasse (health insurance)"
 -             div.karte-fuss
--               details.siegel data-siegel="zuzahl" [zu]
--                 summary
--                   "Source and date"
--                 div.siegel-innen
 -               button.de-zeigen.linkbtn aria-pressed="false"
 -                 "Show in German"
 -         div.zs-rechts.zs-zelle lang="de" dir="ltr"
@@ -12497,11 +12135,6 @@
 -                       "§ 62 SGB V"
 -                   p.zust
 -                     "Zuständig: Krankenkasse"
--             div.karte-fuss
--               details.siegel data-siegel="zuzahl" [zu]
--                 summary
--                   "Quelle und Stand"
--                 div.siegel-innen
 -       div.zs-zeile
 -         button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 -           "Show in German"

@@ -67,17 +67,11 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   check('Ergebnis drucken bleibt erreichbar', !!$('ebOpen'));
   // Siegel
   const karten = [...d.querySelectorAll('#cards article.card')];
-  check('Siegel „Geprüft“ auf jeder Karte', karten.every((a) => { const s = a.querySelector(':scope > .karte-fuss details.siegel summary'); return s && s.textContent.trim() === L['erg.siegel']; }));
-  const sg = k.querySelector('details.siegel');
-  // [erg-ruhig] zugeklappte Karte ohne „Quelle und Stand“, aufgeklappt mit; oben steht der Stand einmal (Übersichtlichkeit, David 25.12.2026)
-  const anz = () => w.getComputedStyle(sg).display, zuVorher = anz(); k.querySelector('details.karte').open = true; const aufDann = anz(); k.querySelector('details.karte').open = false;
-  check('[erg-ruhig] „Quelle und Stand“ erst nach „Mehr anzeigen“', zuVorher === 'none' && aufDann !== 'none', [zuVorher, aufDann]);
+  // [ohne-quelle-stand] David 26.12.2026: „Quelle und Stand“ ganz raus aus Ergebnis und Karten, einmal unter „Über die App“
+  { const alle = $('v-leistungen').textContent; check('[ohne-quelle-stand] weder an den Karten noch über dem Ergebnis', !/Quelle und Stand|nach amtlichen Quellen/.test(alle) && !d.querySelector('.siegel, #vertrauen'));
+    check('[ohne-quelle-stand] kein leerer Kartenfuß', karten.every((a) => { const f = a.querySelector(':scope > .karte-fuss'); return !f || !!f.firstElementChild; }));
+    check('[ohne-quelle-stand] Gegenprobe: Stand und amtliche Quellen stehen unter „Über die App“', /November 2026/.test($('stand').textContent) && $('stand').textContent === L.vertrauen.replace('{stand}', 'November 2026') && !!$('es-about').querySelector('a[href*="gesetze-im-internet.de"]'), $('stand').textContent); }
   check('[erg-ruhig] Überschrift „Dein Ergebnis“ statt „Gute Nachrichten!“', [...d.querySelectorAll('h2')].some((h) => h.textContent.trim() === L['res.h']));
-  sg.querySelector('summary').click(); await warte(10);
-  const st = sg.textContent;
-  check('Siegel aufgeklappt: Stand der Zahlen und Rechtsgrundlage (WoGG)', sg.open && st.indexOf(L['erg.siegel.stand'].replace('{stand}', 'November 2026')) >= 0 && /WoGG/.test(st), st);
-  check('Siegel Wohngeld: Abgleich mit dem amtlichen Wohngeldrechner und Datum', /Wohngeldrechner/.test(st) && /21\.11\.2026/.test(st), st);
-  check('Siegel öffnet die Karte nicht', !k.querySelector('details.karte').open);
   // Jetzt angeben -> Frage Erspartes -> zurück zum Ergebnis
   ag.click(); await warte(10);
   check('„Jetzt angeben“ springt zur Frage nach dem Ersparten', w.Schritte.pos() === 'vermoegen' && !!$('sfIn'), w.Schritte.pos());
@@ -171,10 +165,6 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   await warte(40);
   { const oben = (d.getElementById('resSatz') || {}).textContent + ' ' + [...d.querySelectorAll('.weg-kopf h4, .wege h3')].map((x) => x.textContent).join(' ');
     check('[T-reife-gsa-em] Rentnerin über der Regelaltersgrenze: weiter „Grundsicherung im Alter“', /Grundsicherung im Alter/.test(oben) && !/bei Erwerbsminderung/.test(oben), oben); }
-  // [T-reife-siegel] Siegel auf den Karten: „Quelle und Stand“ statt „Geprüft“ (klang wie „dein Anspruch ist geprüft“), alle Sprachen
-  { const ALT = ['Geprüft', 'Checked', 'Vérifié', 'Kontrol edildi', 'تم التحقق', 'بررسی‌شده', 'کتل شوی', 'La hubiyay', 'Verificat', 'Sprawdzone', 'Проверено', 'Перевірено'];
-    const ord = __dirname + '/../src/lang/ergebnis/', werte = fs.readdirSync(ord).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(fs.readFileSync(ord + f, 'utf8'))['erg.siegel']]);
-    check('[T-reife-siegel] Siegel heißt „Quelle und Stand“, in keiner Sprache „Geprüft“', L['erg.siegel'] === 'Quelle und Stand' && werte.length === 13 && werte.every(([, v]) => v && ALT.indexOf(v) < 0), werte.map((x) => x.join('=')).join(' ')); }
   // [T-reife-verzicht-eink] „Wohngeld reicht zusammen mit deinem Einkommen …“: kein „Rente“ (auch Menschen ohne Rente sehen den Satz), alle Sprachen und Sie-Fassung
   { const RENTE = /Rente|pension|retraite|emerytur|pensi[ae]|пенси|emekli|معاش|تقاعد|بازنشستگی|hawlgab/i, funde = [];
     const lauf = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const f = dir + '/' + e.name; if (e.isDirectory()) lauf(f); else if (f.endsWith('.json')) { const j = JSON.parse(fs.readFileSync(f, 'utf8')); ['t.wohngeld.verzichtGsa', 't.wohngeld.verzichtGsaEm'].forEach((k) => { if (typeof j[k] === 'string' && RENTE.test(j[k])) funde.push(f.replace(/.*src\/lang\//, '') + ':' + k); }); } });
