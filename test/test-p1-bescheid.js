@@ -326,6 +326,17 @@ async function lauf() {
     a.wid(); a.k('bs-ersetzen-ja'); await K.warte(450); ck(`[p1-ersetzen] ${n}: „Ersetzen“ → neues Schreiben gespeichert`, !a.s.$('bs-ersetzen') && !a.s.$('bs-wid-text').hidden && /99999\/\/0054321/.test(a.gespeichert()));
     ck(`[p1-ersetzen] ${n}: keine Skriptfehler`, !a.s.errors.length, a.s.errors.slice(0, 2)); a.s.w.close();
   }
+  // [vf-fremd] Zwei Bescheide mit demselben Datum: die zweite „Frist merken“ findet dieselbe Frist schon vor („da“). Wird danach das Datum
+  // des zweiten berichtigt, darf die Frist des ersten nicht gelöscht werden (Stand Nacht 26.12., vorschau.js fristOpt)
+  { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
+    const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
+    await merk(); const d1 = a.s.$('bs-datum').value;
+    a.tipp('bs-bg', '99999//0054321'); await K.warte(100); await merk();
+    ck('[vf-fremd] zweiter Bescheid, gleiches Datum: weiter eine Frist (schon vorhanden)', a.fristen().length === 1, a.fristen());
+    a.tipp('bs-datum', '2026-12-11'); await K.warte(100); await merk();
+    ck('[vf-fremd] Datum des zweiten berichtigt: Frist des ersten bleibt, neue kommt dazu', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === d1) && a.fristen().some((f) => f.basis.datum === '2026-12-11'), a.fristen().map((f) => f.basis.datum));
+    ck('[vf-fremd] kein „ersetzt“-Hinweis', !/ersetzt/.test(a.s.$('bs-fristbox').textContent));
+    ck('[vf-fremd] keine Skriptfehler', !a.s.errors.length, a.s.errors.slice(0, 2)); a.s.w.close(); }
   { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
     const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
     await merk(); ck('[p1-frist] Gegenprobe: erste Frist gemerkt', a.fristen().length === 1);
