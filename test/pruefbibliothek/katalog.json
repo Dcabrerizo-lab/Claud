@@ -4866,12 +4866,31 @@
   {
    "id": "pc-ansicht-rs",
    "bereich": "Bedienung",
-   "pruefung": "PC-Ansicht ohne Lizenz ab 1024 px: Start mit Frist zuerst, dann angefangener Antrag, dann Check, jeder Knopf führt richtig; getippte Zahl geht bei „ändern“ und „Zurück“ nie still verloren (auch Handy); „ändern“ zeigt alle Fragen des Abschnitts; Zahlen nie ohne Beschriftung; abgelaufene Frist mit der nächsten laufenden; Zahl offener Fragen wie im Antrag und nur gelesen; Leiste am PC vor dem Inhalt; leer mit kurzer Erklärung; Check mit Schritten und „ändern“; Ergebnis als Liste mit genau einer offenen Karte; nichts für Berater auf keiner Seite, über Suche oder Adresse; unter 1024 px und im Beratungsmodus unverändert; anderer Vorgang zeigt nichts vom vorigen; kein ständiges Neuzeichnen; 13 Sprachen vollständig",
+   "pruefung": "PC-Ansicht ohne Lizenz ab 1024 px: Start mit Frist zuerst, dann angefangener Antrag, dann Check, jeder Knopf führt richtig; getippte Zahl geht bei „ändern“ und „Zurück“ nie still verloren (auch Handy); „ändern“ zeigt alle Fragen des Abschnitts; Zahlen nie ohne Beschriftung; abgelaufene Frist mit der nächsten laufenden; Zahl offener Fragen wie im Antrag und nur gelesen; Leiste am PC vor dem Inhalt; Wechsel über die Leiste nimmt die getippte Zahl mit; „ändern“ aus dem Ergebnis lässt die Startseite im Verlauf; leer mit kurzer Erklärung; Check mit Schritten und „ändern“; Ergebnis als Liste mit genau einer offenen Karte; nichts für Berater auf keiner Seite, über Suche oder Adresse; unter 1024 px und im Beratungsmodus unverändert; anderer Vorgang zeigt nichts vom vorigen; kein ständiges Neuzeichnen; 13 Sprachen vollständig",
    "herkunft": "Entwurf von David freigegeben (25.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-pc-ansicht.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rs-seiten-aufbau",
+   "bereich": "Bedienung",
+   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund",
+   "herkunft": "Vorgabe David (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-seiten-aufbau.js"
    ],
    "fassungen": [
     "start"

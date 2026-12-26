@@ -715,6 +715,7 @@ var Schritte = (function () {
       return Math.max(1, l.indexOf(pos));
     },
     pos: function () { return pos; },
+    darfWeg: function () { return pos === 'uebersicht' || pos === 'ergebnis' || darfWeg(); }, // vor einem Wechsel über die Leiste: getippte Zahl übernehmen oder mit Hinweis bleiben
     offen: function () { return !!ersteOffene(); }, // noch eine Frage offen?
     // PC-Ansicht (src/pc-ansicht.js): Abschnitte mit Stand; text = gegebene Antworten ohne „Nein“, 0 und Leeres
     bereiche: function () {

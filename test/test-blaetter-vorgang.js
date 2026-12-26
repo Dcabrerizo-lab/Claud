@@ -111,6 +111,8 @@ const AUSLOESER = {
   // Quelltext: blaetterZu() kennt alle Blätter und läuft bei Sperre und Ansicht für Ratsuchende
   {
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
+    // Eine zweite Funktion mit demselben Namen überdeckt die erste ohne Fehlermeldung (Fund 26.12.2026: blaetterZu doppelt, bei Sperre blieben Blätter offen)
+    const namen = [...src.matchAll(/^ {2}function (\w+)\(/gm)].map((m) => m[1]), doppelt = [...src.matchAll(/^ {2}function (\w+)\(/gm)].filter((m) => namen.filter((x) => x === m[1]).length > 1).map((m) => m[1] + ' Zeile ' + src.slice(0, m.index).split('\n').length); check('kein Funktionsname doppelt', namen.length > 300 && !doppelt.length, doppelt);
     const f = (src.match(/function blaetterZu\(\) \{[\s\S]*?\n {2}\}/) || [''])[0];
     ['Kontoauszug.zuruecksetzen', 'Ausfuellhilfe.zuruecksetzen', 'Suche.schliessen', 'hilfeSchliessen', 'Klient.schliessen', 'ebSchliessen', 'closeMappe', 'legal', 'Schulden.zurueck', 'Faelle.zuruecksetzen'].forEach((x) => check('blaetterZu schließt ' + x, f.includes(x)));
     // Alle Blätter der App finden: jede Stelle, die #app auf „Blatt offen“ (Klasse pm) stellt. Jede bekannte Stelle braucht ihr Gegenstück

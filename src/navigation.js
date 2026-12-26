@@ -62,6 +62,8 @@ var Navigation = (function () {
     if (e.tiefe === cur.tiefe || nachVor || k === 0) { st[k] = e; setze('replaceState', e, k); return; }
     // höher: im Verlauf zurück bis zum Eintrag dieser Ebene (größter Eintrag mit Tiefe <= neue Tiefe)
     var j = k - 1; while (j > 0 && st[j].tiefe > e.tiefe) j--;
+    // Kein Eintrag dieser Ebene da (z. B. Ergebnis direkt geöffnet, dann „ändern“): den darüber behalten, nicht überschreiben. Sonst fehlt die Startseite im Verlauf und Browser-Zurück verlässt die App
+    if (st[j].tiefe < e.tiefe) j++; if (j === k) { st[k] = e; setze('replaceState', e, k); return; }
     warte = { e: e, j: j, nochmal: false };
     // Kein popstate in 1,5 s: weiter ohne ihn. Kommt er doch noch (langsames Gerät), gehört er zu diesem Schritt und ist kein „Zurück“ der Person (spaet, höchstens 5 s)
     setTimeout(function () {

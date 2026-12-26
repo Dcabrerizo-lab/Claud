@@ -1,6 +1,7 @@
 // Gemeinsamer Seitenrahmen (Vorgabe David 25.12.2026: alle Seiten nach derselben Logik; Regeln und Beispiele: docs/SEITEN-AUFBAU.md). Stile: .rahmen… in src/pc.css.
-// Am PC ab 1024 px links Schritte oder Liste, rechts eine Sache; darunter eine Spalte ohne die linke Seite. Keine Texte hier: Beschriftungen gibt die Seite mit.
-//   Rahmen.bauen(box, { name })                 → { links, rechts } (leert box). links versteckt sich selbst, solange sie leer ist
+// Am PC ab 1024 px links Schritte oder Liste, rechts eine Sache; am Handy und bei großer Schrift eine Spalte, die linke Seite steht dann darunter. Keine Texte hier: Beschriftungen gibt die Seite mit.
+//   Rahmen.bauen(box, { name, nurPc })          → { links, rechts } (leert box). links versteckt sich selbst, solange sie leer ist. nurPc: am Handy und bei großer Schrift weglassen,
+//                                                nur erlaubt, wenn dieselbe Liste dort anders erreichbar ist (z. B. über „Zurück“)
 //   Rahmen.schritte(ziel, liste, texte)         Schritte mit Stand. liste: [{ id, titel, text, stand: 'fertig' | 'jetzt' | 'offen', fn }], texte: { h, jetzt, aendern, id }
 //   Rahmen.fuss(ziel, { haupt, neben })         Knöpfe immer gleich: erst der eine Hauptknopf, dann die anderen. haupt und neben[]: { text, fn, id }
 /* exported Rahmen */
@@ -9,7 +10,7 @@ var Rahmen = (function () {
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, k) { var b = el('button', cls, k.text); b.type = 'button'; if (k.id) b.id = k.id; b.addEventListener('click', k.fn); return b; }
   function bauen(box, o) {
-    var w = el('div', 'rahmen'), l = el('nav', 'rahmen-links pc-seite'), r = el('div', 'rahmen-rechts'); l.setAttribute('aria-label', (o && o.name) || ''); box.textContent = ''; w.appendChild(l); w.appendChild(r); box.appendChild(w); return { links: l, rechts: r };
+    var w = el('div', 'rahmen' + (o && o.nurPc ? ' rahmen-nur-pc' : '')), l = el('nav', 'rahmen-links pc-seite'), r = el('div', 'rahmen-rechts'); l.setAttribute('aria-label', (o && o.name) || ''); box.textContent = ''; w.appendChild(l); w.appendChild(r); box.appendChild(w); return { links: l, rechts: r };
   }
   function schritte(ziel, liste, t) {
     ziel.textContent = ''; if (!liste.length) return; ziel.setAttribute('aria-label', t.h); ziel.appendChild(el('h3', 'pc-h3', t.h)); var ol = el('ol', 'pc-schritte');
