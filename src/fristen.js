@@ -486,7 +486,7 @@ var FristenOrdner = (function () {
     // eingetragene, sie wird nie ersetzt (Prüfung 21033502, K1). Tests [kl-frist], [kl-fremd]
     // Nach dem Neuladen gehört auch eine früher aus genau diesem Brief gemerkte Frist dazu (briefSumme, [kl3-frist]). Ersetzt wird sie nur, wenn das
     // Datum hier berichtigt wurde oder sie gerade als „steht schon“ gemeldet war; sonst bleiben im Zweifel beide stehen.
-    var hier = null, berichtigt = false, meine = function (x) { return !x.erledigt && x.quelle === 'brief' && !!x.brief && x.brief === briefSumme(x.id, text); };
+    var hier = null, berichtigt = false, meine = function (x) { return !x.erledigt && x.quelle === 'brief' && !!x.brief && x.brief === briefSumme(x.id, text) && x.art === probe.art && (x.stelle || '') === (st || ''); }; // Art und Stelle gehören dazu: Aus einem Brief können ein Termin und eine Unterlagen-Frist kommen (Prüfer 26.12.2026, ernst)
     var ersatz = function (o) { o.ersetze = function () { if (hier || !berichtigt || !bereit()) return hier; var a = daten.e.filter(meine)[0]; return a ? a.id : null; }; o.danach = function (r) { if (r && (r.s === 'neu' || r.zurueck || (r.s === 'da' && meine(findeId(r.id) || {})))) hier = r.id; }; o.ersetztText = t('fri.ersetzt'); return o; };
     if (b.fest) {
       return knopf(function (wert) {

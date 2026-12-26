@@ -473,6 +473,8 @@ var Kontoauszug = (function () {
       if (art[j] === 'A') paare.push([i, j]);
     });
     var klar = /^(SA)+$/.test(folge) && paare.length * 2 === folge.length && paare.every(function (p) { var j = p[1] + 1; while (art[j] === '') j++; return j >= art.length || art[j] === 'S' || art[j] === 'K'; });
+    // Oben und unten abgeschnittener Auszug, bei dem das Datum UNTER dem Betrag steht, sieht genauso aus: ohne Hinweis nur, wenn eine Kopf- oder Kontostand-Zeile direkt am Rand liegt (Prüfer 26.12.2026)
+    if (klar) { var a0 = paare[0][0] - 1, z0 = paare[paare.length - 1][1] + 1; while (art[a0] === '') a0--; while (art[z0] === '') z0++; klar = art[a0] === 'K' || art[z0] === 'K'; }
     paare.forEach(function (p) {
       var i = p[0], v = i - 1; while (v >= 0 && !/[ABK]/.test(art[v])) v--;
       if (!klar && v >= 0 && art[v] === 'B' && tagZahl(datumIn(zeileVon(roh[v]))) === tagZahl(datumIn(zeileVon(roh[i])))) return; // gleicher Tag: wohl Text zur Buchung darüber

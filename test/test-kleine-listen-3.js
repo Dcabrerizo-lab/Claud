@@ -23,8 +23,9 @@ const { ck, ende } = K.pruefer('kl3');
 {
   const L = (t) => Konto.lesen(t).vorschlaege, art = (t, a) => L(t).filter((v) => v.art === a);
   const gut = (v, betrag, tag) => v.length === 1 && v[0].betrag === betrag && v[0].daten.join() === tag && !v[0].hinweise.length;
-  const zwei = '01.12.2026 Gutschrift\nX GmbH Lohn Dezember 1.850,00\n02.12.2026 Dauerauftrag\nHuber Miete Dezember 650,00', drei = '01.12.2026 Gutschrift\nX GmbH\nLohn Dezember +1.850,00\n02.12.2026 Dauerauftrag\nHuber\nMiete Dezember -650,00\nKontostand am 31.12.2026 1.200,00';
+  const zwei = '01.12.2026 Gutschrift\nX GmbH Lohn Dezember 1.850,00\n02.12.2026 Dauerauftrag\nHuber Miete Dezember 650,00\nKontostand am 31.12.2026 1.200,00', ohneRand = zwei.replace(/\nKontostand.*$/, ''), drei = '01.12.2026 Gutschrift\nX GmbH\nLohn Dezember +1.850,00\n02.12.2026 Dauerauftrag\nHuber\nMiete Dezember -650,00\nKontostand am 31.12.2026 1.200,00';
   for (const [n, t] of [['zwei Zeilen ohne Vorzeichen', zwei], ['drei Zeilen, Kontostand am Ende', drei]]) { ck(`[kl3-konto] ${n}: Lohn mit eigenem Tag, ohne Hinweis`, gut(art(t, 'lohn'), 1850, '01.12.2026'), L(t)); ck(`[kl3-konto] ${n}: Miete mit eigenem Tag, ohne Hinweis`, gut(art(t, 'miete'), 650, '02.12.2026'), L(t)); }
+  ck('[kl3-konto] ohne Kopf- oder Kontostand-Zeile am Rand (Auszug abgeschnitten, Datum könnte darunter stehen): „unklar“, kein sicherer Tag', L(ohneRand).length === 2 && L(ohneRand).every((v) => v.art === 'unklar' && v.vermutung === 'betragPruefen'), L(ohneRand));
   ck('[kl3-konto] Text der nächsten Buchung steht nie bei der vorigen', !/Dauerauftrag|Huber/.test(art(zwei, 'lohn')[0].text), art(zwei, 'lohn'));
   const misch = '01.12.2026 X GmbH Lohn Dezember +1.850,00\n02.12.2026 Huber\nMiete Dezember -650,00';
   ck('[kl3-konto] gemischter Aufbau: nicht eindeutig → „unklar“ mit Bitte zu prüfen', !art(misch, 'miete').length && art(misch, 'unklar').some((v) => v.betrag === 650 && v.vermutung === 'betragPruefen') && gut(art(misch, 'lohn'), 1850, '01.12.2026'), L(misch));
@@ -84,6 +85,10 @@ const { ck, ende } = K.pruefer('kl3');
   { // Gegenprobe: im Ordner berichtigt, Brief unverändert noch einmal gemerkt → nichts still ersetzen
     delete mem['lotse.fristliste']; await neu(); await kasten(FEST).merken(); const j = JSON.parse(mem['lotse.fristliste']); j.e[0].basis.fest = j.e[0].bis = iso(15); mem['lotse.fristliste'] = JSON.stringify(j); await neu();
     await kasten(FEST).merken(); ck('[kl3-frist] Gegenprobe: früher berichtigte Frist wird vom unveränderten Brief nicht ersetzt', liste().some((x) => x.bis === iso(15)), liste());
+  }
+  { // Ein Brief, zwei Fristen: Termin gemerkt, neu geladen, Unterlagen-Frist aus demselben Brief mit geändertem Tag → der Termin bleibt (Prüfer 26.12.2026)
+    const T = `Jobcenter Musterstadt\nDatum: ${de(iso(-3))}\nBitte kommen Sie zum Termin am ${de(iso(16))} um 10 Uhr.\nBitte reichen Sie die Unterlagen bis zum ${de(iso(9))} ein.`, k2 = (art) => { const b = s.w.FristenOrdner.briefKnopf(T, art, 'jc'); s.d.body.appendChild(b); return { feld: b.querySelector('input[type=date]'), merken: async () => { b.querySelector('.fri-merken-btn').click(); await K.warte(40); } }; };
+    for (const [a, b] of [['termin', 'mit'], ['mit', 'termin']]) { delete mem['lotse.fristliste']; await neu(); await k2(a).merken(); const alt = liste(); await neu(); const k = k2(b); k.feld.value = iso(12); await k.merken(); ck(`[kl3-frist] ein Brief, zwei Fristen (${a}, dann ${b} berichtigt): beide da`, alt.length === 1 && liste().length === 2 && liste().some((x) => x.id === alt[0].id), liste()); }
   }
   s.w.close(); ende();
 })();
