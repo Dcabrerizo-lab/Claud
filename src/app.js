@@ -1327,7 +1327,7 @@
   // Rückmeldung „Ergebnis passt nicht zu meinem Bescheid“: E-Mail-Entwurf an die Kontaktadresse aus dem Impressum.
   // Enthält nur App-Version und die Einstufungen (auf Deutsch), keine Angaben aus dem Fragebogen. Gesendet wird nur, wenn die Person es selbst tut.
   var KONTAKT = 'd.cabrerizo@gmx.de', APPVERSION = '/*VERSION*/';
-  function tDe(k, p) { var l = lang, e = einfachSprache; lang = 'de'; einfachSprache = false; try { return t(k, p); } finally { lang = l; einfachSprache = e; } } // immer die Standardtexte (Rückmeldung an den Anbieter)
+  // tDe (oben): immer die deutschen Standardtexte
   function feedbackMail(results) {
     var z = results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).slice(0, 25)
       .map(function (r) { return '- ' + r.name + ': ' + tDe('lvl.' + r.level) + ' (' + tDe('h.' + r.hl) + ')'; });
