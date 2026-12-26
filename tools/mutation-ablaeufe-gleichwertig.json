@@ -1235,6 +1235,27 @@
    "art": "Wert vertauscht (1 → 0)",
    "nr": 0,
    "grund": "fvNoetig wird nur an einer Stelle gelesen (packenIntern: fvNoetig(sauber) > 1 ? mit fv : ohne fv). 0 und 1 sind beide nicht größer als 1, das Ergebnis ist gleich (Vollerhebung 22.12.2026, Lauf 51055680288, Issue #434)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (d || z) { const f = Fristen.widerspruch(z ? { zugang: z } : { datum: d }); $('fr-erg').textContent = `Bekannt gegeben am ${de(f.bekanntgabe)}. Der Widerspruch muss spätestens am ${de(f.fristende)} bei der Stelle eingegangen sein. ${f.hinweis}`; } else $('fr-erg').textContent = '';",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "zeigeFristen hängt nur an fr-datum/fr-zugang/er-ende, die es nur in der Vorschau-Seite gibt (vorschau.js: „nur in der Vorschau“); in keiner gebauten Fassung (solo-start, sozialleistungslotse, solo-pflege) ist das Feld vorhanden, die Funktion läuft dort nie (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (d || z) { const f = Fristen.widerspruch(z ? { zugang: z } : { datum: d }); $('fr-erg').textContent = `Bekannt gegeben am ${de(f.bekanntgabe)}. Der Widerspruch muss spätestens am ${de(f.fristende)} bei der Stelle eingegangen sein. ${f.hinweis}`; } else $('fr-erg').textContent = '';",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "zeigeFristen hängt nur an fr-datum/fr-zugang/er-ende, die es nur in der Vorschau-Seite gibt (vorschau.js: „nur in der Vorschau“); in keiner gebauten Fassung (solo-start, sozialleistungslotse, solo-pflege) ist das Feld vorhanden, die Funktion läuft dort nie (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (e) { const r = Fristen.erinnerung({ leistung: $('er-leistung').value, ende: e }); $('er-erg').textContent = `Erinnerung am ${de(r.erinnerungAm)}: ${r.text} (${r.stelle})`; } else $('er-erg').textContent = '';",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "zeigeFristen hängt nur an fr-datum/fr-zugang/er-ende, die es nur in der Vorschau-Seite gibt (vorschau.js: „nur in der Vorschau“); in keiner gebauten Fassung (solo-start, sozialleistungslotse, solo-pflege) ist das Feld vorhanden, die Funktion läuft dort nie (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)."
   }
  ]
 }
