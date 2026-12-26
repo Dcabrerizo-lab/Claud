@@ -286,7 +286,8 @@ var Kontoauszug = (function () {
   var SONDER = /sonder(zahlung|zuwendung|verguetung|leistung|bonus)|weihnachts|weihn\b|urlaubs(geld|abgeltung|zuwendung)|abgeltung|praemie|bonus(?!markt)|\b1[34]\.? ?(monats)?(gehalt|lohn|einkommen|bezug|bezuege)|jahres(sonder|leistung|zuwendung)|zuwendung|gratifikation|tantieme|provision|inflationsausgleich|jubilaeum|ueberstunden|mehrarbeit|erholungsbeihilfe|einmalbetrag/;
   // „Miete inkl. Strom“: Strom für den Haushalt ist nicht Teil der Miete im Check (Wohngeld: § 9 Abs. 2 Nr. 3 WoGG, gesetze-im-internet.de/wogg/__9.html,
   // abgerufen 25.12.2026). Nie still als ganze Miete vorschlagen, sondern mit Hinweis; „ohne Strom“, „Stromstr.“ nicht. Test [kl-konto]
-  var MIT_STROM = /(?:\binkl(?:usive)?|\bincl|\beinschl(?:iesslich)?|\bmit|\bund|\bu|\bzzgl|\bplus|\+|&|,|\/|\()[.\s]*(?:(?:nebenkosten|nk|bk|heizung|heizkosten|wasser|internet)[\s,.+&\/]*(?:und |u\. ?)?)*(?:strom|stromkosten|stromabschlag|haushaltsstrom)(?![a-z])|\bstrom(?:kosten|abschlag)?\s*(?:\bund\b|\bu\b\.?|\+|&|,|\/)\s*(?:\w*miete|nebenkosten|nk)\b/;
+  var MIT_STROM = /(?:\binkl(?:usive)?|\bincl|\beinschl(?:iesslich)?|\bmit|\bund|\bu|\bzzgl|\bplus|\+|&|,|\/|\()[.\s]*(?:(?:nebenkosten|nk|bk|heizung|heizkosten|wasser|internet)[\s,.+&\/]*(?:und |u\. ?)?)*(?:strom|stromkosten|stromabschlag|haushaltsstrom)(?![a-z])|\bstrom(?:kosten|abschlag)?\s*\(?(?:inkl|incl|einschl|enthalten\b|inbegriffen\b)|\bstrom(?:kosten|abschlag)?\s*(?:\bund\b|\bu\b\.?|\+|&|,|\/)\s*(?:\w*miete|nebenkosten|nk)\b/;
+  function mitStrom(k) { return MIT_STROM.test(k.replace(/\b(?:ohne|exkl(?:usive)?\.?) ?(?:haushalts)?strom\w*/g, ' ')); } // „ohne Strom inkl. Nebenkosten“ ist kein Strom
   var MIT_BETRAG = ['lohn', 'rente', 'alg', 'kg', 'eg', 'unt', 'unterhaltKind', 'waisen', 'miete', 'heizung', 'uz'];
   function zuordnen(text, richtung) {
     var z = zuordnenRoh(text, richtung), k = klein(text).replace(/(gehalts?|lohn|entgelt|bezuege|verdienst)-?abrechnung/g, '$1'); // die monatliche Gehaltsabrechnung ist keine Abrechnung im Sinn von EINMAL
@@ -294,7 +295,7 @@ var Kontoauszug = (function () {
     if (z && (z.art === 'miete' && (KEINE_WOHNUNG.test(k) || (VIELLEICHT_NAME.test(k) && !/\bmiete|warmmiete|kaltmiete/.test(k))) || z.art === 'heizung' && KEINE_HEIZUNG.test(k))) return { art: 'unklar', v: 'vMiete', ausgabe: true };
     if (z && MIT_BETRAG.indexOf(z.art) >= 0 && (EINMAL.test(k) || (z.art !== 'lohn' && /(reise|fahrt)kosten/.test(k)) || (AUSGANG.indexOf(z.art) >= 0 && (RECHNUNG.test(k) || (NUR_RECHNUNG.test(k) && !/abschlag/.test(k)))))) return { art: 'unklar', v: 'vEinmal', ausgabe: AUSGANG.indexOf(z.art) >= 0 };
     if (z && MIT_BETRAG.indexOf(z.art) >= 0 && SONDER.test(k)) z.sonder = true;
-    if (z && z.art === 'miete' && MIT_STROM.test(k)) z.strom = true;
+    if (z && z.art === 'miete' && mitStrom(k)) z.strom = true;
     return z;
   }
   var WEG = /\bweg\b|hausgeld|eigentuemer|hausverwaltung|verwalter|\bhv\b/;
@@ -310,7 +311,7 @@ var Kontoauszug = (function () {
       if (/unterhalt/.test(k) && !/unterhaltsvorschuss/.test(k) && aus) return { art: 'uz' }; // auch „Kindesunterhalt“, „Trennungsunterhalt“
       var strom = /\bstrom|stromabschlag|stromlieferung|oekostrom|\bstromkosten/.test(k);
       var heiz = /\bgas\b|gasabschlag|erdgas|fernwaerme|\bwaerme|heizoel|heizung|heizkosten|pellets|nahwaerme/.test(k);
-      if (strom && heiz) return { art: 'unklar', v: 'vStromGas', ausgabe: true };
+      if (strom && heiz && !(/\bmiete\b|warmmiete|kaltmiete/.test(k) && mitStrom(k))) return { art: 'unklar', v: 'vStromGas', ausgabe: true };
       if (/wohngeld/.test(k) && WEG.test(k)) return { art: 'unklar', v: 'vWeg', ausgabe: true }; // Hausgeld einer Eigentumswohnung
       if (/mietkaution|\bkaution|garage|stellplatz|mietwagen|autovermietung|carsharing|leihwagen/.test(k)) return { art: 'unklar', v: 'vMiete', ausgabe: true };
       if (/\bmiete\b|\bmiete[ \-/]|mietzahlung|kaltmiete|warmmiete|grundmiete|nutzungsentgelt|nebenkostenvorauszahlung|nk-vorauszahlung|betriebskostenvorauszahlung|\bnebenkosten|\bbetriebskosten|wohnungsgenossenschaft|wohnungsbau|hausverwaltung|wohnbau/.test(k)) return { art: 'miete' };
@@ -454,12 +455,38 @@ var Kontoauszug = (function () {
     });
     return liste;
   }
+  // Buchung über mehrere Zeilen mit dem Betrag erst am Ende („02.12.2026 Dauerauftrag“ / „Huber Miete Dezember -650,00“): Die Zeile mit dem Datum gehört
+  // zum Betrag darunter, nicht zur Buchung darüber (früher falsches Datum, fremder Text, ein Lohn verschwand). Ist der ganze Auszug so aufgebaut, ist das
+  // eindeutig; sonst bleibt die Buchung „unklar“ (offen). S = Datum und Text ohne Betrag, A = Betrag und Text ohne Datum, B = beides. Test [kl3-konto]
+  function zeilenVerbinden(roh) {
+    var l = roh.map(function (z) { return { z: z, offen: false }; }); if (roh.some(csvSpalte)) return l;
+    var art = roh.map(function (z) {
+      var r = zeileVon(z), b; if (!r) return ''; if (KEINE.test(klein(r))) return 'K';
+      b = betragIn(r); if (!b) return /^(\d{1,2}\.\s?\d{1,2}\.|\d{4}-\d{2}-\d{2})/.test(r) && datumIn(r) && /[a-z]{2}/i.test(r) && !/^[\d.\-\s]*(wert|valuta|wertstellung|buchungstag)\b/.test(klein(r)) ? 'S' : 'T';
+      if (datumIn(r)) return 'B'; return alleinBetrag(r) || (TEILBETRAG.test(klein(r)) && !b.richtung) ? 'X' : 'A';
+    });
+    var folge = art.filter(function (x) { return /[SABX]/.test(x); }).join(''), paare = [];
+    if (/^(AS)+$/.test(folge)) return l; // Datum steht immer unter dem Betrag
+    art.forEach(function (x, i) {
+      if (x !== 'S') return; var j = i + 1, n = 0;
+      while (j < art.length && (art[j] === '' || (art[j] === 'T' && ++n <= 3))) j++;
+      if (art[j] === 'A') paare.push([i, j]);
+    });
+    var klar = /^(SA)+$/.test(folge) && paare.length * 2 === folge.length && paare.every(function (p) { var j = p[1] + 1; while (art[j] === '') j++; return j >= art.length || art[j] === 'S' || art[j] === 'K'; });
+    paare.forEach(function (p) {
+      var i = p[0], v = i - 1; while (v >= 0 && !/[ABK]/.test(art[v])) v--;
+      if (!klar && v >= 0 && art[v] === 'B' && tagZahl(datumIn(zeileVon(roh[v]))) === tagZahl(datumIn(zeileVon(roh[i])))) return; // gleicher Tag: wohl Text zur Buchung darüber
+      l[p[1]] = { z: roh.slice(i, p[1] + 1).map(zeileVon).filter(Boolean).join(' '), offen: !klar };
+      for (var x = i; x < p[1]; x++) l[x].z = '';
+    });
+    return l;
+  }
   function buchungen(text) {
     var liste = [], akt = null, rest = 0, datumVorher = null, csv = null, csvMinus = false;
     var rohzeilen = String(text || '').split(/\r?\n/), aufbau = nurBetraege(rohzeilen.map(zeileVon).filter(Boolean));
     if (aufbau === 'darueber') liste = buchungenDarueber(rohzeilen.map(zeileVon).filter(Boolean));
-    else rohzeilen.forEach(function (z) {
-      var roh = zeileVon(z);
+    else zeilenVerbinden(rohzeilen).forEach(function (zeile) {
+      var z = zeile.z, roh = zeileVon(z);
       if (!roh) return;
       var kopf = csvSpalte(z); if (kopf) { csv = kopf; akt = null; rest = 0; return; }
       var k = klein(roh), zellen = csv ? zellenVon(z, csv.t) : [], b = null;
@@ -482,7 +509,7 @@ var Kontoauszug = (function () {
         // Zeile nur mit Betrag (auch mit Datum): Gehört der Text darunter dazu? Nie ganz sicher, auch nicht bei gleichmäßigem Aufbau: Bei einem
         // abgeschnittenen Foto rutschen alle Beträge um eine Buchung (Zusatzrunde 19.12.2026). Immer Hinweis, bei unklarem Aufbau ohne Datum offen.
         var allein = alleinBetrag(roh), unklarWo = allein && aufbau !== 'darunter';
-        akt = { datum: eigen || datumVorher, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, mehr: b.mehr, erster: b.erster, pruef: !!b.pruef || allein, offen: !!b.offen || (unklarWo && !eigen) || (!!akt && teil && !neuB) || (/brutto/.test(k) && !b.richtung), teile: [ohne] }; // vz: Richtung aus Vorzeichen/S/H (sicher)
+        akt = { datum: eigen || datumVorher, betrag: b.wert, richtung: b.richtung, vz: !!b.richtung, mehr: b.mehr, erster: b.erster, pruef: !!b.pruef || allein, offen: !!b.offen || zeile.offen || (unklarWo && !eigen) || (!!akt && teil && !neuB) || (/brutto/.test(k) && !b.richtung), teile: [ohne] }; // vz: Richtung aus Vorzeichen/S/H (sicher)
         datumVorher = null; liste.push(akt); rest = 4;
         return;
       }
