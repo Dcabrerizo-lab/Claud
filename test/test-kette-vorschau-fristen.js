@@ -85,6 +85,20 @@ const UHR = new Date('2026-12-10T10:00:00').getTime(), ZEIT = '<script>(function
   ck('[vfr-art] zurück zum Bescheid: Bescheid-Teil sichtbar, Überschrift wie vorher', !bescheidTeil().hidden && anders().hidden && txt(karte.querySelector('h2')) === kopf0 && !karte.closest('section').classList.contains('pp-anders'));
   { const scan = karte.querySelector('h2 + p') || karte.querySelector('h2 + .pp-frist-box + p'); ck('[vfr-art] zurück: Satz zum Scannen wieder sichtbar', !scan || !scan.hidden); }
 
+  // ---------- 4. Pflege-Widerspruch: „Frist merken“ nur bei echter Frist (nicht bei Höherstufung, nicht bei privater Versicherung) [vfr-pflege] ----------
+  { (s.$('goBriefe') || s.$('goBrief')).click(); await K.warte(30); $('brief-pk').click(); await K.warte(60);
+    const mach = async () => { $('pf-wid-mach').click(); await K.warte(60); if ($('pf-ersetzen-ja')) { $('pf-ersetzen-ja').click(); await K.warte(60); } };
+    await leeren(); setz('pf-datum', '2026-12-01'); await mach();
+    ck('[vfr-pflege] Widerspruch: „Frist merken“ unter dem Hinweis', !!$('pf-merken'), txt($('pf-frist')).slice(0, 200));
+    if ($('pf-merken')) { $('pf-merken').querySelector('.fri-merken-btn').click(); await K.warte(400);
+      ck('[vfr-pflege] gemerkt: Widerspruch an die Pflegekasse mit Briefdatum', fristen().length === 1 && fristen()[0].art === 'wid' && fristen()[0].stelle === 'pk' && fristen()[0].basis.datum === '2026-12-01', fristen()); }
+    await leeren(); const hh = $('pf-art-h'); hh.checked = true; K.fire(s, hh, 'change'); await mach();
+    ck('[vfr-pflege] Höherstufung: kein „Frist merken“ (keine Frist)', !$('pf-merken') && /Keine Frist/.test(txt($('pf-frist'))), txt($('pf-frist')).slice(0, 120));
+    const ww = $('pf-art-w') || [...s.d.querySelectorAll('input[name="' + hh.name + '"]')].find((x) => x !== hh); ww.checked = true; K.fire(s, ww, 'change');
+    const pv = $('pf-vers-p'); pv.checked = true; K.fire(s, pv, 'change'); await mach();
+    ck('[vfr-pflege] private Pflegeversicherung: kein „Frist merken“', !$('pf-merken'));
+    const g = $('pf-vers-g'); g.checked = true; K.fire(s, g, 'change'); await leeren(); }
+
   ck('[vfr-*] keine Skriptfehler', !s.errors.length, s.errors.slice(0, 3));
   s.w.close();
   ende();
