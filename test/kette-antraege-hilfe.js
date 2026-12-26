@@ -59,10 +59,12 @@ function jobcenter(s, personen, feste, tippen) {
   return { gefragt, spaeter, runden: k, ende: titel(s) };
 }
 // Vordrucke füllen lassen und die gefangenen Sätze liefern; je = true: Jobcenter, Formular für Formular (die gemeinsame Druckdatei braucht echte PDFs)
+// „Was stimmt?“ (Check und Antrag verschieden, src/akte-check-app.js) kommt vor dem Erstellen: hier „So lassen“, gemerkt in s.streit. Beide Richtungen prüft test/test-akte-check-app.js
+function soLassen(s) { if (!/^Was stimmt\?/.test(titel(s))) return; (s.streit = s.streit || []).push([...blatt(s).querySelectorAll('.ac-streit')].map((z) => z.dataset.ac)); klick(s, blatt(s).querySelector('.ac-spaeter')); }
 async function fuellen(s, je) {
   const vor = s.dateien.length, b = blatt(s); [...b.querySelectorAll('[data-af^="stelle."] button')].filter((x) => x.textContent === 'Ja').forEach((x) => klick(s, x));
-  if (je) { for (const f of [...b.querySelectorAll('details.aw-form')].map((x) => x.getAttribute('data-aw-form'))) { const n = s.dateien.length; klick(s, knopf(s, 'Nur dieses Formular speichern', blatt(s).querySelector('[data-aw-form="' + f + '"]'))); await bis(() => s.dateien.length > n, 4000); } return { knopf: '', dateien: s.dateien.slice(vor) }; }
+  if (je) { for (const f of [...b.querySelectorAll('details.aw-form')].map((x) => x.getAttribute('data-aw-form'))) { const n = s.dateien.length; klick(s, knopf(s, 'Nur dieses Formular speichern', blatt(s).querySelector('[data-aw-form="' + f + '"]'))); soLassen(s); await bis(() => s.dateien.length > n, 4000); } return { knopf: '', dateien: s.dateien.slice(vor) }; }
   const l = [...blatt(s).querySelectorAll('.aw-weiter')].pop(); if (!/ausfüllen und speichern|in einer Datei/.test(l.textContent)) return { knopf: l.textContent, dateien: [] };
-  klick(s, l); await bis(() => s.d.querySelector('#aw [data-af-teil="ergebnis"]'), 8000); await warte(20); return { knopf: l.textContent, dateien: s.dateien.slice(vor) };
+  klick(s, l); soLassen(s); await bis(() => s.d.querySelector('#aw [data-af-teil="ergebnis"]'), 8000); await warte(20); return { knopf: l.textContent, dateien: s.dateien.slice(vor) };
 }
 module.exports = { klick, knopf, knoepfe, blatt, titel, offen, setzt, seite, gespeichert, daten, akte, vorbereiten, check, ueberMappe, direkt, fragen, jobcenter, fuellen, FESTE };
