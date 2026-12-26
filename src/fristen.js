@@ -447,7 +447,7 @@ var FristenOrdner = (function () {
       if (r.s === 'neu' || r.s === 'da') { b.textContent = t('fri.gemerktKnopf'); b.classList.add('fri-ist-gemerkt'); }
       if (r.s === 'neu') meldung(m, t('fri.gemerkt', { titel: titelVon(r.e), datum: r.e.bis ? datumText(r.e.bis) : t('fri.wort.offen') }) + (altE && opt.ersetztText ? ' ' + opt.ersetztText : ''), function () {
         entfernen(r.id);
-        if (altE && bereit() && !daten.e.some(function (x) { return x.id === altE.id; })) { daten.e.unshift(altE); aendern(); if (opt.danach) { try { opt.danach({ s: 'da', id: altE.id }); } catch (x) { /* nichts */ } } }
+        if (altE && bereit() && !daten.e.some(function (x) { return x.id === altE.id; })) { daten.e.unshift(altE); aendern(); if (opt.danach) { try { opt.danach({ s: 'da', id: altE.id, zurueck: true }); } catch (x) { /* nichts */ } } }
         meldung(m, t('fri.entfernt')); b.textContent = t('fri.merken'); b.classList.remove('fri-ist-gemerkt');
       });
       else meldung(m, antwort(r));

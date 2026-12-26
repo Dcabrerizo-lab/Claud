@@ -1334,6 +1334,16 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Profi-Lizenz und Beratungsmodus bleiben nach Neuladen und Neustart (Start wartet auf den verschlüsselten Speicher der App; Fund 25.12.2026, ernst) | ✓ | `lizenz-neustart` |
 | Funde der Fable-Rechtsprüfung vor der Version (Paket 5, 22.12.2026): Geschwisterbonus beim Elterngeld auch mit einem Kind 6–13 mit Behinderung (§ 2a BEEG); Arbeitsförderungsgeld nur bei Werkstattlohn unter 351 € (§ 59 SGB IX); Texte: Sozialamt entscheidet neu, Aufrechnung beim Sozialamt mit 30 %-Grenze, Eigentum beim Wohngeld, Schwerbehinderung ab 2027, Stand der Datenschutzerklärung | ✓ | `p5-egbonus`, `p5-wfbm`, `p5-texte` |
 | Fristen (Reifeprüfung Paket 5, K5): „Datum ändern“ bei Widerspruchs-/Klagefrist ohne Zugangstag bietet zusätzlich „Brief bekommen am“ an; Ankunftstag ergibt dieselbe Frist wie mit Zugangstag; Ankunft vor Briefdatum wird nicht übernommen | ✓ | `p5-zugang` |
+| Fristen (26.12.2026): zwei Bescheide am selben Tag – Datum des zweiten berichtigt, Frist des ersten bleibt (fremde Frist nie als eigene ersetzen) | ✓ | `vf-fremd` |
+| Bescheid prüfen, Fristkasten (Vollerhebung vorschau.js 26.12.2026): kein Knopf ohne Datum, gelesenes Datum erst bestätigen, gemerkte Frist mit richtiger Art und Tag, Briefart wechseln | ✓ | `vfr-art` |
+| Fristkasten vorhanden, nur einmal (Jobcenter-Bescheid) | ✓ | `vfr-box` |
+| Ohne Datum kein „Frist merken“; mit Datum Widerspruchsfrist und gemerkte Frist mit Briefdatum | ✓ | `vfr-datum` |
+| Datum berichtigt ersetzt nur die Frist desselben Bescheids; anderer Bescheid behält seine | ✓ | `vfr-ersetzen` |
+| Aus dem Brief gelesenes Datum erst bestätigen, dann Frist und Knopf | ✓ | `vfr-erkannt` |
+| Private Pflegeversicherung gewählt: Jobcenter-Widerspruchsfrist und Ankunftstag bleiben richtig, kein Privat-Satz bei anderen Stellen | ✓ | `vfr-privat` |
+| Pflege-Widerspruch: „Frist merken“ nur bei echter Frist (nicht bei Höherstufung, nicht bei privater Pflegeversicherung); gemerkt an die Pflegekasse mit Briefdatum | ✓ | `vfr-pflege` |
+| „Anderer Brief“ mit Monatsfrist: gelesenes Datum erst bestätigen, dann Frist und Knopf; gemerkt mit Stelle „andere“; Pflege-Datum bleibt unberührt und koppelt nicht | ✓ | `vfr-andere` |
+| Brief nach einem Widerspruch: Frage „Widerspruchsbescheid?“ vor der Frist (Jobcenter und Pflege), Ankunftstag und Knopf bis zur Antwort verborgen bzw. unverändert; „Ja“ → Klage | ✓ | `vfr-wsb` |
 | Widerspruch Pflege ohne gelesenen Pflegegrad (Vollerhebung 22.12.2026, #425): „Festgestellt wurde Pflegegrad …“, nie „null“, kein Absturz ohne Pflege-Angaben | ✓ | `wid-pg-offen` |
 | Vollerhebung 22.12.2026 (fristen, klient, weitergabe, vorgaenge; 26 Überlebende, #427): berichtigte Frist ersetzt nur die alte, „Rückgängig“ holt sie zurück; Haken „Brief prüfen“ nur mit Name/Anschrift und Check; Auszug ohne Karten aus der abgewählten Pflege-Einschätzung; Sofort-Sperren mit App-PIN schreibt nie Klartext | ✓ | `fri-ersetzen`, `kw-pruefung-haken`, `wg-auszug`, `tresor-klartext` |
 | Weitergabe (Vollerhebung weitergabe.js 22.12.2026, #434): Auszug „Brief prüfen“ – fremde Felder, Pflege-Teil ohne Angaben, „gleich“-Paare, Check-Merker; Prüf-Eingaben nicht wegen anderer Teile abgewählt; Formatversion nur bei Höherstufung; kaputte Namensangabe beim Empfang abgewiesen | ✓ | `wg-auszug2` |
