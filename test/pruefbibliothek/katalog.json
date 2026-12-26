@@ -8271,6 +8271,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "ae-brief-eigen",
+   "bereich": "Bedienung",
+   "pruefung": "„Das ändert sich für dich“: selbst geänderte Briefe gehen nie still verloren (zwei Briefe im Wechsel, zu und wieder auf, über die Karte); haben sich die Angaben geändert, steht ein Hinweis da und „Neuen Text nehmen“; offene Frage wird im Brief genannt; Fokus und Reihenfolge am Handy",
+   "herkunft": "Opus-Prüfung 26.12.2026 (ec6b324c)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-brief"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ae-bis",
    "bereich": "Bedienung",
    "pruefung": "Ende der Bewilligung: freiwillig abgefragt, Hinweis vor dem Ende; ohne Datum immer der Satz, im Bescheid nachzusehen",
@@ -8279,6 +8298,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-aenderung-app-browser.js#aend-bis"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-sprachen",
+   "bereich": "Sprachen",
+   "pruefung": "„Das ändert sich für dich“ in 12 Sprachen: jeder gesehene Text ganz übersetzt, Fristen und „vielleicht“ unverändert, Brief bleibt deutsch, Knöpfe wirken auch übersetzt",
+   "herkunft": "Auftrag 26.12.2026 (Ansicht war nur deutsch)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-sprache"
    ],
    "fassungen": [
     "start"
