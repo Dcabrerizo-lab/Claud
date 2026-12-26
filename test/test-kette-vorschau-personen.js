@@ -114,6 +114,83 @@ const SEC = { bs: 'p-bescheid', ga: 'p-gsa', wg: 'p-wohngeld', kz: 'p-kiz', pf: 
   { const r = await rund({ v: 1, bs: { f: { 'bs-b-zahl': ['843'] } }, ga: 'kaputt' }); ck('[vps-defekt] ein Teil kaputt: gesichert, der andere bleibt', defekt.length === 1 && J(JSON.parse(defekt[0])) === J({ v: 1, ga: 'kaputt' }) && $('bs-b-zahl').value === '843' && !!$('ga-defekt') && !$('bs-defekt') && !!r.bs && !r.ga, [defekt, r]); }
   for (const x of ['{kaputt', J({ v: 2, bs: {} }), '[]', '5']) { w.PruefpaketLeeren(); /* wie die App beim Wechsel des Vorgangs */ await rund(x); ck('[vps-defekt] ganz unlesbar: ' + x.slice(0, 12), defekt.length === 1 && defekt[0] === x && !!$('bs-defekt') && $('bs-b-zahl').value === '', [defekt, $('bs-b-zahl').value]); }
   { await rund(teil('bs')); const r = await rund({ v: 1, ga: { f: { 'ga-b-zahl': ['7'] } } }); ck('[vps-leer] anderer Fall: Werte des vorigen sind weg', $('bs-b-zahl').value === '' && !r.bs && r.ga.f['ga-b-zahl'][0] === '7' && !$('bs-defekt'), r); }
+  // ---------- 6. Zu wem gehört der Brief? Tabelle mit Namen, Anrede und Nummer ----------
+  // eigen: gelernte Namen, nr: eigene Nummer, kopf: bestätigte Namen aus dem Briefkopf, war: bisherige andere Person; soll: Merker „andere Person“ nach dem Brief (null = eigener Brief)
+  const stand = async () => { K.fire(s, $(SEC.bs), 'click'); await K.warte(0); return JSON.parse(aus); };
+  const feld = (name, vor) => (vor ? vor + '\n' : '') + name + '\nLangweg 5\n91054 Erlangen\n', KOPF = 'Ihr Zeichen 12\n', OKAN = { name: 'Okan Muster', an: 'Muster', nr: '999991' }, MIRA = ['Mira Beispiel'];
+  const lies = async (o) => { await rund({ v: 1, bs: { f: { 'bs-b-zahl': ['5'], 'bs-miete': ['300'] }, st: o.war ? { fremd: true, wer: o.war, halt: { f: { 'bs-miete': ['650'] }, z: [], tab: null, stufen: null } } : {} }, n: { eigen: o.eigen || [], nr: o.nr ? { bs: [o.nr] } : {}, kopf: o.kopf || [] } });
+    w.PruefpaketLesen.fuelle('jc', { datum: '2026-12-01', felder: Object.assign({ 'bs-b-zahl': '700' }, o.neuNr ? { 'bs-bg': o.neuNr } : {}) }, null, { text: o.text }); return stand(); };
+  for (const [name, o, soll, eigen] of [
+    ['eigenes Anschriftenfeld, Anrede an jemand Unbekannten', { eigen: MIRA, text: KOPF + feld('Mira Beispiel') + 'Sehr geehrte Frau Schmidt,' }, null],
+    ['eigenes Feld und eine zweite Person mit gleichem Nachnamen: eigener Brief', { eigen: MIRA, text: KOPF + feld('Mira Beispiel') + feld('Okan Beispiel') + 'Sehr geehrte Frau Beispiel,' }, null],
+    ['Anrede nur mit eigenem Nachnamen: zurück zur eigenen Person', { eigen: MIRA, war: OKAN, text: 'Sehr geehrte Frau Beispiel,' }, null],
+    ['weder Name noch Nummer: weiter die andere Person, Angaben bleiben', { eigen: MIRA, war: OKAN, text: 'Seite 2 des Bescheids' }, OKAN],
+    ['bisherige andere Person ohne Namen, eigener Nachname: unklar, bleibt', { eigen: MIRA, war: { name: '', an: '', nr: '9' }, text: 'Sehr geehrte Frau Beispiel,' }, { name: 'Beispiel', an: 'Beispiel', nr: '9' }],
+    ['gleicher Nachname bei beiden: unklar, bleibt', { eigen: ['Mira Muster'], war: OKAN, text: 'Sehr geehrte Frau Muster,' }, { name: 'Muster', an: 'Muster', nr: '999991' }],
+    ['eigener Name unbekannt, andere Anrede: bleibt „andere Person“, aber eine dritte', { war: OKAN, text: 'Sehr geehrte Frau Beispiel,' }, { name: 'Beispiel', an: 'Beispiel', nr: '' }],
+    ['Name aus dem Briefkopf steht auch in der Anrede: andere Person', { eigen: ['Mira Muster'], kopf: ['Okan Muster'], text: KOPF + feld('Okan Muster') + 'Sehr geehrter Herr Muster,' }, { name: 'Okan Muster', an: 'Muster', nr: '' }],
+    ['Feld mit „Herrn“ geht vor Feld ohne', { eigen: MIRA, text: KOPF + feld('Uta Kopfmann') + feld('Okan Muster', 'Herrn') }, { name: 'Okan Muster', an: '', nr: '' }],
+    ['nur ein Feld ohne „Herrn“: dessen Name', { eigen: MIRA, text: KOPF + feld('Okan Muster') }, { name: 'Okan Muster', an: '', nr: '' }],
+    ['zwei Felder mit „Herrn“: das erste', { eigen: MIRA, text: KOPF + feld('Okan Muster', 'Herrn') + feld('Tarik Fremd', 'Herrn') }, { name: 'Okan Muster', an: '', nr: '' }],
+    ['zwei Felder ohne „Herrn“: das erste', { eigen: MIRA, text: KOPF + feld('Okan Muster') + feld('Tarik Fremd') }, { name: 'Okan Muster', an: '', nr: '' }],
+    ['dritte Person, ohne Nummer: nichts von der zweiten übernommen', { eigen: MIRA, war: OKAN, text: KOPF + feld('Tarik Fremd') }, { name: 'Tarik Fremd', an: '', nr: '' }],
+    ['dritte Person mit eigener Nummer', { eigen: MIRA, war: OKAN, neuNr: '888', text: KOPF + feld('Tarik Fremd') }, { name: 'Tarik Fremd', an: '', nr: '888' }],
+    ['Name erst jetzt gelesen: dieselbe andere Person, Anrede bleibt', { eigen: MIRA, war: { name: '', an: 'Fremd', nr: '' }, text: KOPF + feld('Tarik Fremd') }, { name: 'Tarik Fremd', an: 'Fremd', nr: '' }],
+    ['Nachname mit „Frau“ genügt', { eigen: MIRA, text: KOPF + feld('Frau Muster') }, { name: 'Muster', an: '', nr: '' }],
+    ['ein Wort ohne „Frau“ ist kein Name', { eigen: MIRA, text: KOPF + feld('Muster') }, null],
+    ['Name in der ersten Zeile', { eigen: MIRA, text: feld('Okan Muster') }, { name: 'Okan Muster', an: '', nr: '' }],
+    ['Ehepaar, beide Namen mit „Herrn“/„Frau“ darüber: eigener Brief', { eigen: ['Okan Muster'], text: 'Herrn\nOkan Muster\n' + feld('Mira Beispiel', 'Frau') }, null],
+    ['Name noch unbekannt, „Frau“ in Zeile 1: Name wird gelernt', { text: feld('Mira Neu', 'Frau') }, null, ['Mira Neu']],
+    ['Name noch unbekannt, Feld ohne „Frau“: nicht gelernt', { text: KOPF + feld('Mira Neu') }, null, []],
+    ['Name noch unbekannt, Anrede passt nicht zum Feld: nicht gelernt', { text: KOPF + feld('Mira Neu') + 'Sehr geehrte Frau Schmidt,' }, null, []]
+  ]) { const r = await lies(o), st = r.bs.st; ck('[vps-brief] ' + name, J(st.fremd ? st.wer : null) === J(soll) && !!$('bs-fremd') === !!soll && (!eigen || J((r.n || {}).eigen || []) === J(eigen)), [st.fremd, st.wer, r.n]);
+    const andere = soll && o.war && o.war.name && !o.war.name.includes(soll.name); // Name passt nicht zur bisherigen anderen Person: dritte Person, Felder leer
+    if (o.war) ck('[vps-brief] ' + name + ': Miete ' + (soll ? andere ? 'geleert (neue Person)' : 'der anderen Person' : 'der eigenen Person'), $('bs-miete').value === (soll ? (andere ? '' : '300') : '650'), $('bs-miete').value); }
+
+  // ---------- 7. Zurück zur eigenen Person: Auswahl, Zeilen, Wohngeld-Stufe ----------
+  const zl = (alter, br) => ({ d: { rolle: 'erw' }, f: [[alter], [br], [''], ['']] }), alterDa = () => [...$('bs-personen').children].map((tr) => tr.querySelector('input').value).join();
+  for (const [name, z, soll] of [['Zeile mit Eingabe bleibt', [zl('25', '')], '25'], ['leere Zeile: eigene Zeilen kommen zurück', [zl('', '')], '41,43']]) {
+    await rund({ v: 1, bs: { f: { 'bs-b-zahl': ['5'] }, z, st: { fremd: true, wer: OKAN, halt: { f: {}, z: [zl('41', '1500'), zl('43', '')], tab: null, stufen: null } } } }); $('bs-fremd-aus').click(); await K.warte(10); ck('[vps-zurueck] „selber Haushalt“: ' + name, alterDa() === soll, alterDa()); }
+  { await rund({ v: 1, bs: { f: { 'bs-b-zahl': ['5'] }, z: [zl('25', '900')], st: { fremd: true, wer: OKAN, halt: { f: {}, z: [zl('41', '1500')], tab: null, stufen: null } } }, n: { eigen: MIRA, nr: {}, kopf: [] } });
+    w.PruefpaketLesen.fuelle('jc', { datum: '2026-12-01', felder: {} }, null, { text: KOPF + feld('Mira Beispiel') }); ck('[vps-zurueck] eigener Brief: nur die eigenen Zeilen, keine der anderen Person', alterDa() === '41', alterDa()); }
+  { const HK = (netto) => ({ erwachsene: [{ art: 'lohn', brutto: 1500, netto, alter: 41 }], kinder: [], weitere: {}, miete: 650, heiz: 80 }), lese = (n, hh) => w.PruefpaketLesen.fuelle('jc', { datum: '2026-12-01', felder: { 'bs-b-zahl': '700' } }, hh, { text: KOPF + feld(n) });
+    await rund({ v: 1, bs: { f: { 'bs-b-zahl': ['5'] } }, n: { eigen: MIRA, nr: {}, kopf: [] } }); lese('Mira Beispiel', HK(1200)); const vor = $('bs-personen').children.length; lese('Okan Muster', HK(1200)); lese('Mira Beispiel', HK(1300));
+    const werte = [...$('bs-personen').querySelectorAll('input')].map((x) => x.value); ck('[vps-zurueck] Zeilen aus dem Check folgen dem Check auch nach dem Brief einer anderen Person', vor === 1 && $('bs-personen').children.length === 1 && werte.includes('1300') && !werte.includes('1200'), [vor, werte]); }
+  { const o = [...$('kz-zahl').options].map((x) => x.value), kz = (f) => ({ v: 1, kz: { f: Object.assign({ 'kz-b-kiz': ['5'] }, f), st: { fremd: true, wer: OKAN, halt: { f: { 'kz-zahl': [o[2]] }, z: [], tab: null, stufen: null } } } });
+    ck('[vps-zurueck] Testaufbau: Auswahl mit mindestens drei Einträgen', o.length > 2, o);
+    for (const [name, i] of [['nicht berührt: eigene Auswahl zurück', 0], ['ausgewählt: bleibt', 1]]) { await rund(kz({ 'kz-zahl': [o[i]] })); $('kz-fremd-aus').click(); await K.warte(10); ck('[vps-zurueck] Auswahl ' + name, $('kz-zahl').value === o[i ? 1 : 2], [$('kz-zahl').value, o]); } }
+  const wgStand = (st, stufen, f) => ({ v: 1, wg: { f: Object.assign({ 'wg-b-kalt': ['5'], 'wg-datum': ['2026-12-01'] }, f), st: Object.assign({ stufen }, st) } }), halt = { f: {}, z: [], tab: null, stufen: { neu: '5', alt: '4' } };
+  for (const [name, wert, hand] of [['andere Stufe gewählt', '2', true], ['dieselbe Stufe', '4', undefined], ['keine Stufe', '', undefined]]) {
+    await rund(wgStand({ fremd: true, wer: OKAN, halt }, null, { 'wg-stufe': [wert] })); $('wg-fremd-aus').click(); await K.warte(10); const t = (await stand()).wg.st.stufen; ck('[vps-zurueck] Wohngeld-Stufe, ' + name + ': ' + (hand ? 'gilt als selbst gewählt' : 'folgt weiter dem Datum'), !!t && t.neu === '5' && t.alt === '4' && t.hand === hand, [t, $('wg-stufe').value]); }
+  { await rund(Object.assign(wgStand({}, { neu: '5', alt: '4' }), { bs: { f: { 'bs-b-zahl': ['5'] }, st: { fremd: true, wer: OKAN, halt: { f: {}, z: [], tab: null, stufen: null } } } })); $('bs-fremd-aus').click(); await K.warte(10); const t = (await stand()).wg.st.stufen; ck('[vps-zurueck] Jobcenter-Brief zurück: Wohngeld-Stufe unberührt', J(t) === J({ neu: '5', alt: '4' }), t); }
+  { await rund(Object.assign(wgStand({ fremd: true, wer: OKAN, halt }, null, { 'wg-stufe': ['2'] }), { n: { eigen: MIRA, nr: {}, kopf: [] } })); w.PruefpaketLesen.fuelle('wg', { datum: '2026-12-01', felder: {} }, { erwachsene: [{ art: 'lohn', brutto: 1500, netto: 1200, alter: 41 }], kinder: [], weitere: {}, miete: 650, heiz: 80, stufe: '5', stufeAlt: '4' }, { text: KOPF + feld('Mira Beispiel') }); const t = (await stand()).wg.st.stufen; ck('[vps-zurueck] eigener Wohngeld-Brief: Stufe der anderen Person zählt nicht als selbst gewählt', !!t && t.neu === '5' && !t.hand && $('wg-stufe').value === '4', [t, $('wg-stufe').value]); }
+  // ---------- 8. Check geändert, Tabelle von Hand ergänzt: dieselbe Person bleibt eine Zeile, Nachgetragenes bleibt an der richtigen Person ----------
+  const L = (brutto, netto, x) => Object.assign({ art: 'lohn', brutto, netto, alter: 41 }, x), haus = (erw, kinder, weitere) => ({ erwachsene: erw, kinder: kinder || [], weitere: weitere || {}, miete: 650, heiz: 80, stufe: '4' });
+  const inp = (tr) => [...tr.querySelectorAll('input')], zeilenVon = (id) => [...$(id).children], neuerFall = async () => { w.PruefpaketLeeren(); ein = null; w.PruefpaketNeuLaden(); await K.warte(0); }, lesen = (art, hh) => w.PruefpaketLesen.fuelle(art, { datum: '2026-12-01', felder: {} }, hh, { text: '' });
+  const wgFall = async (hand, zweite) => { await neuerFall(); lesen('wg', haus([L(1000, 800)]));
+    for (const [brutto, unterhalt] of hand) { $('wg-plus').click(); const tr = $('wg-mitglieder').lastElementChild, wahl = tr.querySelector('select'); wahl.value = 'lohn'; K.fire(s, wahl, 'change'); inp(tr)[0].value = brutto; inp(tr)[1].value = unterhalt || ''; K.fire(s, inp(tr)[0], 'input'); }
+    w.PruefpaketLesen.auffrischen('wg', haus([L(1000, 800), zweite])); return zeilenVon('wg-mitglieder').map((tr) => inp(tr)[0].value).join(); };
+  ck('[vps-mischen] Testaufbau: Unterhalt ist das zweite Feld der Zeile', await (async () => { await neuerFall(); lesen('wg', haus([L(1000, 800)])); return /unterhalt/i.test(inp($('wg-mitglieder').lastElementChild)[1].getAttribute('aria-label') || ''); })());
+  for (const [name, hand, zweite, soll] of [
+    ['gleiches Brutto: eine Zeile', [['1500']], L(1500, 1200), '1000,1500'], ['1 Euro Unterschied: eine Zeile, Betrag aus dem Check', [['1500']], L(1501, 1200), '1000,1501'], ['2 Euro Unterschied: zwei Einkommen', [['1500']], L(1502, 1200), '1000,1502,1500'],
+    ['Unterhalt nur in der eigenen Zeile: zwei Einkommen', [['1500', '100']], L(1500, 1200), '1000,1500,1500'], ['Check kennt nur Netto, Brutto höher: eine Zeile, Brutto bleibt', [['1500']], L('', 1200), '1000,1500'],
+    ['Check ohne Beträge, eigene Zeile mit 0: eine Zeile', [['0']], L('', ''), '1000,0'],
+    ['Check kennt nur Netto, eigener Betrag kleiner: zwei Einkommen', [['1100']], L('', 1200), '1000,,1100'], ['zwei gleiche eigene Zeilen: nur eine geht im Check auf', [['1500'], ['1500']], L(1500, 1200), '1000,1500,1500']
+  ]) { const ist = await wgFall(hand, zweite); ck('[vps-mischen] Wohngeld, ' + name, ist === soll, ist); }
+  const bsWerte = () => zeilenVon('bs-personen').map((tr) => [tr.dataset.rolle, tr.dataset.gruppe || '', inp(tr)[0].value, inp(tr)[3].value].join(':')).join(' ');
+  { await neuerFall(); lesen('jc', haus([L(1500, 1200, { alter: null }), L(900, 700, { alter: null })])); inp(zeilenVon('bs-personen')[1])[0].value = '44'; w.PruefpaketLesen.auffrischen('jc', haus([L(1500, 1200, { alter: null }), L(950, 720, { alter: null })]));
+    const r = zeilenVon('bs-personen'); ck('[vps-mischen] Lohn von Person 2 im Check geändert: neuer Lohn da, nachgetragenes Alter bleibt', r.length === 2 && inp(r[1])[0].value === '44' && inp(r[1])[1].value === '950' && inp(r[0])[0].value === '', bsWerte()); }
+  { await neuerFall(); const alt = haus([L(1500, 1200)], [{ gruppe: 'u6' }, { gruppe: '6bis13' }]); lesen('jc', alt); inp(zeilenVon('bs-personen')[1])[3].value = '50'; const start = bsWerte();
+    w.PruefpaketLesen.auffrischen('jc', haus([L(1500, 1200)], [{ alter: 9, gruppe: '6bis13' }, { alter: 4, gruppe: 'u6' }])); const r = zeilenVon('bs-personen').slice(1).map((tr) => [inp(tr)[0].value, inp(tr)[3].value].join(':')).sort().join();
+    ck('[vps-mischen] Kinder in anderer Reihenfolge, Alter neu: der Betrag bleibt beim Kind unter 6', r === '4:50,9:', [start, bsWerte()]); }
+  { await neuerFall(); lesen('jc', haus([L(1500, 1200)], [{ gruppe: 'u6' }])); inp(zeilenVon('bs-personen')[1])[3].value = '50'; w.PruefpaketLesen.auffrischen('jc', haus([L(1500, 1200)], [{ gruppe: '6bis13' }]));
+    const r = zeilenVon('bs-personen'); ck('[vps-mischen] Altersgruppe im Check geändert: neue Gruppe, Betrag bleibt', r.length === 2 && r[1].dataset.gruppe === '6bis13' && inp(r[1])[3].value === '50', bsWerte()); }
+  { await neuerFall(); const P = L(1500, 1200, { zweit: { art: 'lohn', betrag: 300 } }); lesen('jc', haus([P], [{ alter: 8 }])); const v = (await stand()).bs.st.offen || []; inp(zeilenVon('bs-personen')[1])[3].value = '50'; w.PruefpaketLesen.auffrischen('jc', haus([P], [{ alter: 8 }, { alter: 3 }])); const n = (await stand()).bs.st.offen || [];
+    ck('[vps-mischen] offene Frage zum Einkommen bleibt an ihrer Zeile, wenn sich nur ein Kind ändert', v.length > 0 && J(n) === J(v), [v, n]); }
+  { // Stand ohne Herkunft je Zeile (frühere Fassung): unveränderte Zeilen aus dem Check werden nach dem Brief einer anderen Person weiter ersetzt
+    const HK = (netto) => haus([L(1500, netto)]); await neuerFall(); await rund({ v: 1, bs: { f: { 'bs-b-zahl': ['5'] } }, n: { eigen: MIRA, nr: {}, kopf: [] } }); const lese = (n, hh) => w.PruefpaketLesen.fuelle('jc', { datum: '2026-12-01', felder: { 'bs-b-zahl': '700' } }, hh, { text: KOPF + feld(n) });
+    lese('Mira Beispiel', HK(1200)); lese('Okan Muster', HK(1200)); const g = await stand(); delete g.bs.st.tabhh; await rund(g); lese('Mira Beispiel', HK(1300)); const r = zeilenVon('bs-personen');
+    ck('[vps-mischen] ältere Speicherung: Zeilen aus dem Check folgen weiter dem Check', r.length === 1 && inp(r[0])[2].value === '1300', bsWerte()); }
   for (const p of Object.keys(SEC)) ck('[vps-frei] ' + p + ' nach dem Laden bedienbar', !$(SEC[p]).inert);
   ck('kein Skriptfehler', !s.errors.length, s.errors);
   ende();
