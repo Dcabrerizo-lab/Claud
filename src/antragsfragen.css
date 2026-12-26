@@ -45,8 +45,8 @@
 .aw-weitere::before { content: "▾"; margin-inline-end: 8px; }
 .aw-spalte > .aw-link { flex: none; align-self: flex-start; }
 .aw-fertig { display: none; }
-/* PC: Platz nutzen. Lesereihenfolge bleibt zeilenweise, wie im Quelltext */
-@media (min-width: 1024px) {
+/* PC: Platz nutzen. Lesereihenfolge bleibt zeilenweise, wie im Quelltext. Nur am Bildschirm: Breites Papier ist auch über 1024 px */
+@media screen and (min-width: 1024px) {
   /* Rahmen wie überall (docs/SEITEN-AUFBAU.md): links die Schritte des Antrags bis zum Rand, rechts Zurück und eine Sache */
   #aw .aw, #aw > :not(.aw) { max-width: 820px; width: 100%; margin-inline: 0; }
   .app.pm #aw { position: relative; max-width: none; margin: 0; } #aw .aw-unten { position: static; background: none; border: 0; padding: 0; } #aw .aw-weiter { flex: 0 1 auto; min-width: 11em; padding-inline: 32px; border-radius: 10px; } #aw:has(.aw-zwei-spalten) { padding-inline-start: calc(19em + 64px); min-height: calc(100vh - 140px); }
@@ -103,7 +103,7 @@
 .results:has(> .ac-karte) .erg-fest, .app:has(#acKarte.ac-karte) .erg-fest { display: none; } /* solange die Seite offen ist: nur ein Hauptknopf */
 @media print { .ac-karte, .ac-klein-satz { display: none; } }
 /* Vom Papier übernehmen (src/belege-seite.js) */
-.aw .beleg-rahmen { display: flex; flex-direction: column-reverse; gap: 16px; } .aw .beleg-rahmen > .rahmen-links:not(:empty) { display: block; } .aw .beleg-rahmen > .rahmen-rechts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .aw .beleg-rahmen > .rahmen-rechts > * { margin: 0; }
+.aw .beleg-rahmen { display: flex; flex-direction: column; gap: 16px; } .aw .beleg-rahmen > .rahmen-links:not(:empty) { display: block; } .aw .beleg-rahmen > .rahmen-rechts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .aw .beleg-rahmen > .rahmen-rechts > * { margin: 0; }
 .beleg-papier { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-ctl); padding: 0 16px; } .beleg-papier summary { min-height: 48px; display: flex; align-items: center; font-weight: 700; cursor: pointer; } .beleg-papier[open] { padding-bottom: 16px; }
 .beleg-papier img { display: block; max-width: 100%; height: auto; } .beleg-text { max-height: 60vh; overflow: auto; } .aw .beleg-text p { margin: 0; padding: 4px 8px; font-size: var(--fs-s); overflow-wrap: anywhere; border-radius: 6px; } .aw .beleg-text .beleg-da { background: var(--warn-bg); color: var(--ink); font-weight: 700; }
 .beleg-schritt.unsicher { border-inline-start: 4px solid var(--warn); } .aw .beleg-gross { font-size: 1.6rem; font-weight: 700; overflow-wrap: anywhere; } .aw .beleg-tipp { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; }
