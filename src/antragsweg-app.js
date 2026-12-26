@@ -221,10 +221,12 @@ var AntragswegApp = (function () {
     var r = {}; if (platzAn || offen()) return r;
     ids.forEach(function (id) { var P = null, s; try { P = platz(document.createElement('div'), [id], function () {}, true); if (P && P.ids.length && !Antragsfragen.haushaltOffen()) { s = Antragsfragen.antragStand(P.tabelle(id)); if (!s.ende) r[id] = s.offen; } } catch (e) { /* keine Zahl */ } finally { platzZu(true); /* auch wenn platz() mittendrin abbricht */ } }); return r;
   }
+  // Beiwerk nach dem Speichern: Ein Fehler darin hält das Ausfüllen nicht auf, kommt aber als Skriptfehler an (window „error“, für „Fehler melden“)
+  function nebenbei(tun) { try { tun(); } catch (e) { setTimeout(function () { throw e; }, 0); } }
   function platz(kasten, ids, fertig, nurLesen) {
     if (!ctx || !ctx.vorgang() || offen()) return null; lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); platzAn = true; box = kasten;
     ids = ids.map(function (x) { return AUCH[x] || x; }).filter(function (x, i, l) { return tabelleKann(x) && l.indexOf(x) === i; }); var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); }, ch = ctx.check(); offeneAkte = akte;
-    var k = { akte: akte, speichern: function (a) { if (!meins() || nurLesen) return; schreibe(AKTE, a); AkteCheckApp.nachAntwort(); if (typeof StatBeratung !== 'undefined') ids.forEach(function (x) { StatBeratung.benutzt('antrag', x); }); }, privat: privat, speichernPrivat: function (p) { if (!meins() || nurLesen) return; k.privat = kopie(p); schreibe(PRIVAT, p); }, tag: heute, vorgang: ctx.vorgang, kopf: true, eingebettet: function () { if (meins()) fertig(); },
+    var k = { akte: akte, speichern: function (a) { if (!meins() || nurLesen) return; schreibe(AKTE, a); nebenbei(function () { AkteCheckApp.nachAntwort(); }); if (typeof StatBeratung !== 'undefined') nebenbei(function () { ids.forEach(function (x) { StatBeratung.benutzt('antrag', x); }); }); }, privat: privat, speichernPrivat: function (p) { if (!meins() || nurLesen) return; k.privat = kopie(p); schreibe(PRIVAT, p); }, tag: heute, vorgang: ctx.vorgang, kopf: true, eingebettet: function () { if (meins()) fertig(); },
       check: ch ? { state: ch.state, person: ch.person, teile: typeof Formulare !== 'undefined' ? Formulare : null } : null, pdf: {} };
     fragenKontext(k, akte, ids); Antragsfragen.oeffnen(kasten, k);
     return { akte: akte, ids: ids, meins: meins, speichern: function () { k.speichern(akte); }, tabelle: function (id) { return ANTRAEGE[AUCH[id] || id].tabelle(); },
