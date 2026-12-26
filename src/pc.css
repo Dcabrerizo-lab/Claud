@@ -64,7 +64,7 @@
 .rahmen-fuss { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 24px; } .rahmen-fuss .pc-haupt { min-height: 52px; min-width: 11em; padding-inline: 32px; }
 @media (max-width: 1023px) { .rahmen-fuss .pc-haupt { flex: 1 1 100%; } }
 @media screen and (min-width: 1024px) {
-  .rahmen { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 64px; align-items: start; } .rahmen:has(> .rahmen-links:empty) { display: block; } .rahmen-links { order: 0; margin-top: 0; } .rahmen-nur-pc > .rahmen-links:not(:empty) { display: block; }
+  .rahmen { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 64px; align-items: start; } .rahmen:has(> .rahmen-links:empty) { display: block; } .rahmen-links { order: 0; margin-top: 0; grid-column: 1; grid-row: 1; } .rahmen:has(> .rahmen-links:not(:empty)) > .rahmen-rechts { grid-column: 2; grid-row: 1; } /* Spalten fest: Das Fenster kann breiter werden, ohne dass die Seite neu zeichnet */ .rahmen-nur-pc > .rahmen-links:not(:empty) { display: block; }
   html.schrift-gross .rahmen { display: flex; } html.schrift-gross .rahmen-links { order: 2; margin-top: 24px; } html.schrift-gross .rahmen-nur-pc > .rahmen-links { display: none; }
 }
 /* ===== PC-Ansicht für Ratsuchende (html.pc-rs, src/pc-ansicht.js) ===== */
