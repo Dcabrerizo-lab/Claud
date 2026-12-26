@@ -249,7 +249,7 @@ var AntragswegApp = (function () {
       konto: function () { var alle = akte.personen.map(function (p, i) { return i; }); konto({ konto: true, steuer: alle, geschlecht: alle }, function (p) { k.privat = p; if (meins()) fertig(); }); }, kontoDa: function () { var p = lies(PRIVAT, privatOk) || {}; return !!Akte.iban(p.iban); } };
   }
   // Bildung und Teilhabe, und der andere Elternteil zahlt keinen Unterhalt: Der Antrag muss fragen, ob der Wohnort geheim bleiben muss, auch ohne Antrag auf Unterhaltsvorschuss (src/ort-geheim.js)
-  function ortFrage(a, ids, ch) { if (ids.indexOf('but') >= 0 && OrtGeheim.betrifft('but', a, ch && ch.state) && OrtGeheim.lage(a, true) === 'offen' && !OrtGeheim.lage(a, false)) a.ortGeheim = 'offen'; }
+  function ortFrage(a, ids, ch) { if (ids.indexOf('but') >= 0) OrtGeheim.vormerken(a, ch && ch.state); }
   function starten() {
     if (antragId && typeof StatBeratung !== 'undefined') StatBeratung.benutzt('antrag', antragId); // Vorschlag für die Themen (src/stat-beratung.js)
     var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = absSeite = neuSeite = null; ortFrage(akte, [antragId], ch);

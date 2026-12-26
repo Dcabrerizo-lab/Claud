@@ -23,8 +23,12 @@ var OrtGeheim = (function () {
   function fragen(a) { return kinder(a).filter(function (x) { return x.u.status === 'beantragen' && x.u.eigen !== 'nein' && x.u.geheim !== 'ja' && !klar(a, x.u); }).map(function (x) { return x.i; }); }
   // Auch geklärt, wenn „nein“ bei einem Geschwister mit demselben anderen Elternteil steht
   function geklaert(a, u) { var e = eltern(u); return klar(a, u) || (!!e && betroffen(a).some(function (x) { return x.u.geheim === 'nein' && !gewechselt(x.u) && eltern(x.u) === e; })); }
+  // Bildung und Teilhabe betrifft den anderen Elternteil: Bis alles geklärt ist, muss der Antrag fragen, auch bei einem zweiten Kind, wenn beim ersten die Frage ohnehin offen ist (Prüferfund 26.12.2026)
+  function vormerken(a, state) { if (betrifft('but', a, state) && lage(a, true) === 'offen') a.ortGeheim = 'offen'; return a; }
+  // Antwort auf die Frage bei einem Kind. Geht es bei keinem Kind um Unterhaltsvorschuss, gilt sie allgemein; sonst käme dieselbe Frage immer wieder
+  function antwortKind(a, u, v) { u.geheim = v; if (!betroffen(a).length) a.ortGeheim = v || 'offen'; }
   // Kinder, um deren anderen Elternteil es geht: Vorschuss läuft oder wird selbst beantragt. Erwachsene Kinder und Enkel (jemand anderes beantragt) zählen nur, wenn es sonst keines gibt
-  function dabei(a) { var l = betroffen(a), m = l.filter(function (x) { return x.u.status === 'beziehe' || (x.u.status === 'beantragen' && x.u.eigen !== 'nein'); }); return m.length ? m : l; }
+  function dabei(a) { var l = betroffen(a), m = l.filter(function (x) { return /^(beziehe|beantragen)$/.test(x.u.status) && x.u.eigen !== 'nein'; }); return m.length ? m : l; }
   // Alle Kinder, bei denen die Antwort für ein Schreiben zum anderen Elternteil fehlt, auch wenn der Vorschuss schon läuft. Wer die Anschrift nennt, muss für sie gefragt haben (Prüferfund 26.12.2026)
   function offene(a) { return ja(a) ? [] : dabei(a).filter(function (x) { return !geklaert(a, x.u); }).map(function (x) { return x.i; }); }
   // relevant: Es geht um ein Schreiben, das den anderen Elternteil betrifft. Dann heißt „nie gefragt“ auch „offen“. → 'ja' | 'offen' | ''
@@ -115,6 +119,6 @@ var OrtGeheim = (function () {
     b.appendChild(knopf('linkbtn og-aendern', TEXT.aendern, function () { frage().focus(); })); return b;
   }
   function init(c) { ctx = c; }
-  return { lage: lage, ja: ja, fragen: fragen, gewechselt: gewechselt, betrifft: betrifft, beantwortet: beantwortet, setzen: setzen, uebernehmen: uebernehmen, abgleich: abgleich, leer: leer, merkmal: merkmal, empfangen: empfangen, neuFragen: neuFragen, offene: offene, ganzOffen: ganzOffen, init: init, akte: akte, fuer: fuer, antworten: antworten, kasten: kasten, inSprache: inSprache, TEXT: TEXT };
+  return { lage: lage, ja: ja, fragen: fragen, gewechselt: gewechselt, betrifft: betrifft, beantwortet: beantwortet, setzen: setzen, uebernehmen: uebernehmen, abgleich: abgleich, leer: leer, merkmal: merkmal, empfangen: empfangen, neuFragen: neuFragen, vormerken: vormerken, antwortKind: antwortKind, offene: offene, ganzOffen: ganzOffen, init: init, akte: akte, fuer: fuer, antworten: antworten, kasten: kasten, inSprache: inSprache, TEXT: TEXT };
 })();
 if (typeof module !== 'undefined') module.exports = OrtGeheim;
