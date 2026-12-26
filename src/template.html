@@ -451,6 +451,7 @@
   #cards .card:not(.de-auf) .de-netz, #cards .wege:not(.de-auf) > .de-netz, #cards .wege:not(.de-auf) > details .de-netz, #cards .wege:not(.de-auf) .weg-kopf .de-netz { display: none; }
   #cards .card:not(:has(.de-netz)) .de-zeigen, #cards .wege:not(:has(> .de-netz, > details .de-netz, .weg-kopf .de-netz)) > .wege-fuss { display: none; }
   .erg-fest { position: sticky; bottom: calc(64px + env(safe-area-inset-bottom, 0px)); z-index: 4; margin: 0; padding: 10px 0 8px; background: linear-gradient(to bottom, transparent, var(--bg) 14px); }
+  #cards:has(> .naechst .btn) > .erg-fest { position: static; background: none; } /* Hauptknopf steht im Kasten oben: unten klebt kein zweiter */
   .erg-druck { margin: 0; }
   @media (min-width: 768px) { .erg-fest { bottom: 0; } }
   /* Beratungsmodus: Rechtsgrundlage; Unterlagen-Checkliste; Übersicht der Mappe; Ergebnisblatt */
@@ -477,7 +478,7 @@
   .eb-hinweis { margin: 14px 0 0; font-size: 0.9em; }
   /* Für Klient zusammenstellen (src/klient.js): zweispaltig Klient | Deutsch, auf dem Handy untereinander */
   .kb-open { margin: 8px 0 0; }
-  .kb-open:has(> [hidden]), #together:empty { display: none; } /* leere Zeilen über dem Ergebnis ohne Abstand (UX-Benchmark 1.12.2026) */
+  .kb-open:has(> [hidden]) { display: none; } /* leere Zeilen über dem Ergebnis ohne Abstand (UX-Benchmark 1.12.2026) */
   .results > .legende { margin: -10px 0 0; }
   .kw-teil-unter { margin-inline-start: 32px; } p.kw-teil-akte { margin-block: -14px 8px; padding-inline-start: 32px; } p.kw-teil-akte.kw-teil-unter { padding-inline-start: 32px; }
   .kb-wahl .kb-gruppe { border: 1px solid var(--line); border-radius: var(--r-feld); padding: 8px 12px; margin: 0 0 12px; }
@@ -2786,7 +2787,6 @@
         </div>
         <p class="legende" id="legende" data-t="legende"></p>
         <nav id="overview" class="overview" hidden></nav>
-        <div id="together"></div>
         <nav id="pcErg" class="pc-erg" hidden></nav>
         <div id="cards" class="results"></div>
         <p class="small muted rb-satz" id="resRb" data-t="rb.satz"></p>
