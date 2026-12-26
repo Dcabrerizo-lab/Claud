@@ -45,6 +45,7 @@ async function afhOffen(a) { a.w.Ausfuellhilfe.oeffnen('ggeld'); for (let i = 0;
 const BLAETTER = {
   kontoauszug: { auf: kaMitZeilen, offen: (a) => sichtbar(a.$('ka')), rest: (a) => /Geheimname|2\.345|777,00/.test(a.$('ka') ? a.$('ka').textContent : '') },
   ausfuellhilfe: { auf: afhOffen, offen: (a) => sichtbar(a.$('afh')), rest: (a) => /812,00|1\.900|1900/.test(a.$('afh') ? a.$('afh').textContent : '') },
+  antragsweg: { auf: async (a) => { a.w.AntragswegApp.oeffnen(); for (let i = 0; i < 100 && !(a.$('aw') && !a.$('aw').hidden); i++) await warte(10); const v = a.d.querySelector('#aw [data-aw="vor"]'); if (v) { v.value = 'Geheimname'; v.dispatchEvent(new a.w.Event('input', { bubbles: true })); } }, offen: (a) => sichtbar(a.$('aw')), rest: (a) => !!a.$('aw') && [...a.$('aw').querySelectorAll('input')].some((e) => e.value === 'Geheimname') },
   mappe: { auf: async (a) => { a.w.SoloMappe.oeffnenMit('ggeld'); await warte(10); }, offen: (a) => sichtbar(a.$('mappe')), rest: () => false },
   suche: { auf: async (a) => { a.w.Suche.oeffnen(); await warte(5); }, offen: (a) => !!(a.w.Suche.offen && a.w.Suche.offen()), rest: () => false },
   hilfe: { auf: async (a) => { a.w.Bausteine.hilfeOeffnen(); await warte(5); }, offen: (a) => !!(a.w.Bausteine.hilfeOffen && a.w.Bausteine.hilfeOffen()), rest: () => false }
@@ -110,6 +111,8 @@ const AUSLOESER = {
   // Quelltext: blaetterZu() kennt alle Blätter und läuft bei Sperre und Ansicht für Ratsuchende
   {
     const src = fs.readFileSync(path.join(__dirname, '..', 'src', 'app.js'), 'utf8');
+    // Eine zweite Funktion mit demselben Namen überdeckt die erste ohne Fehlermeldung (Fund 26.12.2026: blaetterZu doppelt, bei Sperre blieben Blätter offen)
+    const namen = [...src.matchAll(/^ {2}function (\w+)\(/gm)].map((m) => m[1]), doppelt = [...src.matchAll(/^ {2}function (\w+)\(/gm)].filter((m) => namen.filter((x) => x === m[1]).length > 1).map((m) => m[1] + ' Zeile ' + src.slice(0, m.index).split('\n').length); check('kein Funktionsname doppelt', namen.length > 300 && !doppelt.length, doppelt);
     const f = (src.match(/function blaetterZu\(\) \{[\s\S]*?\n {2}\}/) || [''])[0];
     ['Kontoauszug.zuruecksetzen', 'Ausfuellhilfe.zuruecksetzen', 'Suche.schliessen', 'hilfeSchliessen', 'Klient.schliessen', 'ebSchliessen', 'closeMappe', 'legal', 'Schulden.zurueck', 'Faelle.zuruecksetzen'].forEach((x) => check('blaetterZu schließt ' + x, f.includes(x)));
     // Alle Blätter der App finden: jede Stelle, die #app auf „Blatt offen“ (Klasse pm) stellt. Jede bekannte Stelle braucht ihr Gegenstück
@@ -118,6 +121,7 @@ const AUSLOESER = {
       'src/app.js': [3, ['closeMappe', 'ebSchliessen', 'legal-an']], // Antragsmappe, Ergebnisblatt, Impressum/Datenschutz
       'src/kontoauszug.js': [1, ['Kontoauszug.zuruecksetzen']],
       'src/ausfuellhilfe.js': [1, ['Ausfuellhilfe.zuruecksetzen']],
+      'src/antragsweg-app.js': [1, ['AntragswegApp.zuruecksetzen']],
       'src/schulden.js': [1, ['Schulden.zurueck']]
     };
     const ROOT = path.join(__dirname, '..');

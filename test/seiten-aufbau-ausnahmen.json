@@ -1,0 +1,9 @@
+{
+ "*|Blatt suFenster|leiste": "Such-Fenster liegt über der Seite; „Zurück“ schließt es und man bleibt, wo man war",
+ "*|Blatt hilfeFenster|leiste": "Hilfe-Fenster liegt über der Seite; „Zurück“ schließt es und man bleibt, wo man war",
+ "handy|+ Antragsmappe|leiste": "Am Handy füllt ein Blatt den ganzen Bildschirm: eine Sache, „Zurück“ oben links",
+ "handy|Antrag: Auswahl|leiste": "wie Antragsmappe",
+ "handy|Antrag: Haushalt|leiste": "wie Antragsmappe",
+ "handy|Antrag: Frage|leiste": "wie Antragsmappe",
+ "handy|+ Ergebnis mit Haushalt|hauptknopf": "„Ergebnis zeigen“ und „Antrag vorbereiten“ sind nie zugleich zu sehen: Der erste verschwindet, sobald das Ergebnis im Bild ist"
+}

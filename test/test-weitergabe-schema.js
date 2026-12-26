@@ -345,4 +345,8 @@ fall('Auswahl mit kaputten Fristen', AU(BL(), { fristen: { v: 1, e: 'x' } }), fa
 
   console.log(fehl ? fehl + ' von ' + n + ' Prüfungen [wg-schema] fehlgeschlagen' : 'OK [wg-schema]: ' + n + ' Prüfungen');
   process.exit(fehl ? 1 : 0);
-})().catch((e) => { console.log('FAIL [wg-schema] Abbruch: ' + (e && e.stack || e)); process.exit(1); });
+})().catch((e) => { { // [wg-asyl] Eintrag zu Asylbewerberleistungen in „Meine Anträge“ oder im Laufzettel geht nie mit (beide Richtungen: derselbe Weg)
+  const d = (a, h) => ({ 'lotse.state': J(STATE), 'lotse.antraege': J({ v: 1, a }), 'lotse.haken': J(h) }), bau = (x) => W.vorgangBauen(x, {}, { name: 'A', datum: '2026-12-25' });
+  const o = bau(d({ asylblg: { s: 'ab' }, wohngeld: { s: 'vor' } }, { 'asylblg|u.pass': true, 'wohngeld|u.miet': true })); check('[wg-asyl] weg, der Rest bleibt', !/asyl/i.test(J(o)) && !!JSON.parse(o.daten['lotse.antraege']).a.wohngeld && JSON.parse(o.daten['lotse.haken'])['wohngeld|u.miet'] === true, o);
+  const n1 = d({ asylblg: { s: 'ab' } }, { 'asylblg|u.pass': true }), o1 = bau(n1); check('[wg-asyl] nur dieser Eintrag: Teil gar nicht angeboten, nichts im Paket', !W.vorgangTeile(n1).some((y) => y.id === 'antraege' || y.id === 'haken') && !o1.daten['lotse.antraege'] && !o1.daten['lotse.haken']); check('[wg-asyl] eigener Vorgang bleibt', /asylblg/.test(n1['lotse.antraege'])); }
+console.log('FAIL [wg-schema] Abbruch: ' + (e && e.stack || e)); process.exit(1); });

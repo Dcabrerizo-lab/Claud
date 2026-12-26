@@ -10,6 +10,8 @@
  "bw.such.label": "Search cases: name or reference",
  "bw.such.leeren": "Clear search",
  "bw.such.nichts": "No case matches “{q}”.",
+ "bw.res.h": "Result",
+ "bw.res.meist": "Brings the most: {was}, {betrag}.",
  "bw.th.fall": "Case (name or reference)",
  "bw.th.geaendert": "Last change",
  "bw.th.frist": "Next deadline",

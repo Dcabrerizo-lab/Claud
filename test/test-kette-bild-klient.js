@@ -136,6 +136,7 @@ async function beratung(ref, lic, name, state) {
       A.klick(zk); await warte(5);
       check(`[kette-bild-klient] ${name}: Handy-Knopf wieder aus`, zk.getAttribute('aria-pressed') === 'false' && !zk.closest('.zs-zeile').classList.contains('zs-de-zeigen'));
     }
+    check(`[kette-bild-klient] ${name}: Gesprächsansicht ohne Rechenweg und „Was wäre, wenn?“ (nur für die Beratung)`, !A.d.querySelector('.rw-auf, .rw'));
     check(`[kette-bild-klient] ${name}: Gesprächsansicht zweispaltig (Englisch | Deutsch)`, A.d.querySelectorAll('#cards .zs-zelle[lang="de"]').length > 0 || A.d.querySelectorAll('.zs-an').length > 0, A.d.querySelectorAll('#cards [lang]').length);
     A.klick($('zsBtn')); await warte(10);
   }

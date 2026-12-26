@@ -430,6 +430,7 @@
   .karte-antrag { margin: 10px 0 0; }
   .karte-antrag .btn { width: 100%; }
   .karte-stelle { margin: 8px 0 0; color: var(--muted); }
+  .karte-rf .linkbtn { display: block; min-height: 48px; text-align: start; }
   details.karte-details { margin-top: 6px; }
   details.karte-details > :not(summary) { margin-bottom: 8px; }
   .karte-hinweis { background: var(--hint-bg); color: var(--hint); border-radius: 14px; padding: 8px 12px; margin: 8px 0 0; }
@@ -484,6 +485,7 @@
   .kb-open { margin: 8px 0 0; }
   .kb-open:has(> [hidden]), #together:empty { display: none; } /* leere Zeilen über dem Ergebnis ohne Abstand (UX-Benchmark 1.12.2026) */
   .results > .legende { margin: -10px 0 0; }
+  .kw-teil-unter { margin-inline-start: 32px; } p.kw-teil-akte { margin-block: -14px 8px; padding-inline-start: 32px; } p.kw-teil-akte.kw-teil-unter { padding-inline-start: 32px; }
   .kb-wahl .kb-gruppe { border: 1px solid var(--line); border-radius: var(--r-feld); padding: 8px 12px; margin: 0 0 12px; }
   .kb-wahl legend { font-weight: 700; padding: 0 4px; }
   .kb-schritt { margin: 18px 0 8px; font-size: 1.1em; }
@@ -659,6 +661,13 @@
   /* Meine Anträge (src/antraege.js): Karte je Leistung mit Fortschritt in 4 Schritten (der letzte nur bei Bedarf, gestrichelt) */
   #antListe { display: grid; gap: 12px; max-width: 60ch; }
   .ant-intro { margin: 0; }
+  /* Das ändert sich für dich (src/aenderung-app.js) */
+  .aend { display: grid; gap: 16px; } .aend > .rahmen { min-width: 0; } .aend .rahmen-rechts { display: grid; gap: 16px; max-width: 60ch; } .aend .rahmen-links:not(:empty) { display: block; } @media (max-width: 1023px) { .aend > .rahmen { display: flex; flex-direction: column; gap: 24px; } .aend .rahmen-links { margin-top: 0; } .aend .pc-schritte { list-style: none; margin: 8px 0 0; padding: 0; } .aend .pc-schritte > li { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); } .aend .pc-punkt { display: none; } .aend .pc-s-t { flex: 1; min-width: 0; display: grid; } .aend .pc-schritte .pc-link { flex: none; margin: 0; } } .aend-mehr summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; } .aend p { margin: 0; } .aend-karte { text-align: start; margin: 0 0 14px; hyphens: manual; } .aend-brief textarea { font: inherit; padding: 10px 12px; width: 100%; box-sizing: border-box; min-height: 320px; }
+  .aend-grund { background: var(--warn-bg); color: var(--ink); border-radius: 18px; padding: 14px 16px; display: grid; gap: 8px; } .aend-grund ul { margin: 4px 0 0; padding-inline-start: 20px; } .aend-grund li { font-weight: 700; overflow-wrap: anywhere; }
+  .aend-status { font-weight: 700; } .aend-gut { color: var(--accent); } .aend-acht { color: var(--warn); } .aend-knopf { min-height: 48px; width: 100%; } .aend-brief { display: grid; gap: 6px; } .aend-brief label { font-weight: 700; }
+  .aend-brief-alt, .aend-brief-frage { background: var(--warn-bg); color: var(--ink); border-radius: 14px; padding: 10px 14px; } .aend-brief-alt { display: grid; gap: 8px; justify-items: start; } .aend > .aend-weg { justify-self: start; min-height: 44px; }
+  .aend-zusatz { display: grid; gap: 8px; } .aend-zusatz p { margin: 0; } .aend-antwort { font-weight: 600; } .aend-ohnebis { background: var(--warn-bg); color: var(--ink); border-radius: 14px; padding: 10px 14px; } .aend-frage input[type="date"] { font: inherit; min-height: 48px; max-width: 14em; } .aend-frage, .aend-schon { border: 1px solid var(--line); border-radius: 18px; padding: 12px 16px; display: grid; gap: 8px; background: var(--surface); } .aend-frage p, .aend-schon p { margin: 0; } .aend-frage-t { font-weight: 700; }
+  .aend-frage .btns, .aend-schon .btns { display: flex; flex-wrap: wrap; gap: 8px; } .aend-schon-l { display: grid; gap: 4px; } .aend-schon-d { margin: 0 0 14px; } #antListe .aend-karte { margin-top: 10px; } .aend-nurde { margin: 0 0 14px; }
   .ant-e { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; display: grid; gap: 8px; background: var(--surface); }
   .ant-e p, .ant-e h3 { margin: 0; } .ant-titel { font-size: 1.05em; overflow-wrap: anywhere; }
   .ant-schritte { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
@@ -1111,6 +1120,74 @@
   .afh-wert .sc-kopiert { flex-basis: 100%; }
   .afh-passt { font-weight: 600; }
   .afh-quelle a { overflow-wrap: anywhere; }
+  /* Antrag ausfüllen lassen (src/antragsweg.js, src/antragsweg-app.js): Blatt wie die Ausfüllhilfe, ein Thema je Seite */
+  #aw { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 760px; margin-inline: auto; }
+  #aw[hidden] { display: none; }
+  .aw { display: flex; flex-direction: column; gap: 16px; min-width: 0; overflow-wrap: anywhere; }
+  .aw h2, .aw h3, .aw p, .aw-nurde, .aw-ende { margin: 0; }
+  .aw h2 { outline: none; } .aw h3 { font-size: var(--fs-l); }
+  .aw ul { margin: 0; padding-inline-start: 20px; }
+  .aw [hidden] { display: none !important; }
+  .aw-kopf { display: flex; align-items: center; gap: 12px; min-height: 28px; }
+  .aw-link, .aw-zurueck { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; min-height: 48px; padding: 0 4px; cursor: pointer; text-align: start; }
+  .aw-ablage.drueber { outline: 3px dashed var(--accent); outline-offset: -6px; background: var(--accent-soft); }
+  /* Auswahl der Anträge (Startkachel „Antrag ausfüllen“) */
+  .aw ul.aw-antraege { list-style: none; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17em), 1fr)); }
+  .aw .aw-antraege > li { display: flex; min-width: 0; margin: 0; }
+  .aw-antrag { flex: 1; min-width: 0; min-height: 64px; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 12px 16px; text-align: start; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--field); border-radius: var(--r-item, 18px); cursor: pointer; overflow-wrap: anywhere; }
+  .aw-balken { flex: 1; height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; }
+  .aw-balken span { display: block; height: 8px; background: var(--accent); }
+  .aw-klein { font-size: var(--fs-s); color: var(--muted); }
+  .aw-inhalt { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .aw-karte, .aw-wer { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card, 24px); padding: 16px; margin: 0; min-width: 0; box-shadow: var(--shadow-s); }
+  .aw-karte { display: flex; flex-wrap: wrap; gap: 12px; }
+  .aw-karte > * { flex: 1 1 100%; min-width: 0; }
+  .aw-karte > .kurz { flex: 0 1 9em; }
+  .aw-feld { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .aw-feld label { font-weight: 600; }
+  .aw-feld input { box-sizing: border-box; width: 100%; min-height: 52px; border: 2px solid var(--field); border-radius: var(--r-ctl); padding: 0 14px; background: var(--surface); color: var(--ink); font: inherit; }
+  .aw-euro { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .aw-euro input { max-width: 9em; }
+  .aw-euro span { color: var(--muted); }
+  .aw-wahl { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .aw .aw-wahl legend, .aw .aw-wer legend { border: 0; margin: 0; }
+  .aw-wahl legend { font-weight: 600; padding: 0 0 8px; }
+  .aw-wer legend { float: left; width: 100%; font-weight: 600; padding: 0 0 6px; }
+  .aw-wer .aw-klein { clear: both; padding-bottom: 6px; }
+  .aw-wer .aw-reihe { clear: both; }
+  .aw-reihe { display: flex; flex-wrap: wrap; gap: 8px; }
+  .aw-chip, .aw-plus { box-sizing: border-box; min-height: 48px; max-width: 100%; border-radius: 24px; padding: 8px 18px; border: 2px solid var(--field); background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; text-align: start; }
+  a.aw-chip { display: inline-flex; align-items: center; text-decoration: none; }
+  .aw-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .aw-chip[aria-pressed="true"]::before { content: "✓ "; }
+  .aw-plus { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+  .aw .fehlt input, .aw-wahl.fehlt .aw-chip, .aw-wer.fehlt .aw-chip { border-color: var(--bad); }
+  .aw-meldung:not(:empty) { background: var(--warn-bg); color: var(--ink); border-radius: var(--r-ctl); padding: 12px 14px; font-weight: 600; }
+  .aw-dateien { background: var(--accent-soft); border-color: var(--accent); }
+  .aw-meldung { scroll-margin-bottom: 110px; }
+  .aw-unten { position: sticky; bottom: 0; z-index: 4; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; gap: 10px; }
+  .aw-unten.ende { position: static; border: 0; padding: 0; }
+  .aw-weiter { flex: 1 1 12em; min-height: 56px; border: 0; border-radius: 28px; padding: 8px 18px; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; cursor: pointer; }
+  .aw-mehr summary, .aw-form summary, .aw-privat summary { min-height: 48px; display: flex; align-items: center; font-weight: 600; cursor: pointer; }
+  details.aw-mehr, details.aw-privat { display: block; } /* Abstand über Ränder: neue Browser legen den Inhalt von details in einen eigenen Kasten, gap wirkt dort nicht */
+  .aw-mehr > * + *, .aw-privat > * + * { margin-top: 14px; }
+  .aw .aw-privat > h3 { margin-top: 24px; }
+  .aw-form { border-top: 1px solid var(--line); }
+  .aw-offen { background: var(--warn-bg); }
+  .aw-privat:not([open]) { padding: 4px 16px; }
+  .aw-falsch:not(:empty) { color: var(--bad); font-weight: 600; }
+  .aw .aw-holen { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .aw-holen li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 8px 0; }
+  .aw-holen li:first-child { border-top: 0; }
+  .aw-holen-t { display: grid; }
+  .aw-holen .da .aw-klein { color: var(--accent); font-weight: 600; }
+  .aw-ende[hidden], .aw-vorab[hidden], .aw-lauf[hidden] { display: none; }
+  .aw-lauf { background: var(--hint-bg); color: var(--hint); border-inline-start: 4px solid var(--hint-rand); border-radius: var(--r-feld); padding: 10px 14px; margin: 0 0 12px; } .aw-abs p { margin: 0 0 8px; } .aw-abs .aw-chip { margin: 0 8px 4px 0; }
+  .aw-ende { display: grid; gap: 4px; justify-items: start; } .aw-ende .linkbtn { min-height: 48px; }
+  .aw-stand { color: var(--muted); } .aw-stand.aw-nicht { color: var(--bad); font-weight: 600; }
+  .aw-check { background: var(--hint-bg); border-color: var(--hint-rand); color: var(--ink); } .aw-check.fehlt { border: 2px solid var(--bad); }
+  @media (max-height: 480px) { .aw-unten { position: static; } } /* Querformat, große Schrift: der Knopf verdeckt nichts */
+/*AFSTIL*/
   .ant-zeile:first-child { border-top: 0; padding-top: 0; }
   .ant-zeile h4 { margin: 0; font-size: var(--fs-m); hyphens: manual; -webkit-hyphens: manual; overflow-wrap: anywhere; }
   .ant-zeile p { margin: 0; }
@@ -2058,7 +2135,7 @@
     html.design-weich.ber-an.bw-stat-an .appnav .nav-stat { display: flex; }
     html.design-weich.ber-an .appnav [data-ansicht="start"] > span:not(.nav-ber) { display: none; }
     html.design-weich.ber-an .appnav [data-ansicht="start"] > .nav-ber { display: inline !important; }
-    html.design-weich.ber-an .appnav [data-ansicht="einst"] { margin-top: auto; }
+    html.design-weich.ber-an .appnav .nav-hilfe { margin-top: auto; }
     html.design-weich.ber-an.bw-nur-fristen .app[data-ansicht="start"] ~ .appnav [data-ansicht="start"], html.design-weich.ber-an.bw-nur-fristen .appnav [data-ansicht="start"][aria-current="page"] { background: transparent; color: var(--s4-seite-t); box-shadow: none; }
     /* Kopf mit Logo: die Seitenleiste zeigt SoLo; oben steht der Gruß (h1 bleibt für Vorleseprogramme), Lupe/Hilfe in der Seitenleiste */
     html.design-weich.ber-an .app[data-ansicht="start"] .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
@@ -2083,6 +2160,7 @@
     </header>
 
     <main id="inhalt">
+    <nav id="pcSeiten" class="pc-seite" hidden></nav>
     <!-- Lupe oben auf allen Seiten außer Start (dort steht sie in der Kopfzeile neben der Sprache): öffnet das Such-Fenster (src/suche.js) -->
     <!-- Werkzeuge oben rechts (Lupe, Hilfe): stehen rechts neben dem Inhalt (float), nie über einer Überschrift -->
     <div class="werkzeuge" id="werkzeuge">
@@ -2091,6 +2169,9 @@
       <!-- Stil 4 (src/design.js): Zahnrad neben Hilfe auf jeder Seite, auch in Antragsmappe und Ausfüllhilfe; nur mit html.design-weich -->
       <button type="button" class="dw-zahnrad dw-zahnrad-w" id="dwZahnradW" data-t-aria="nav.einst" hidden><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
     </div>
+    <!-- Arbeitsplatz am PC (src/arbeitsplatz.js): Kopf mit Fall und Reitern, darunter „Angaben“ oder „Anträge“. Nur mit gültiger Lizenz im Beratungsmodus ab 1024 px, sonst leer und versteckt -->
+    <div id="apKopf" class="pc-kopf no-print" hidden></div>
+    <div id="apFlaeche" hidden></div>
     <!-- Erststart: einmal für jeden Einstieg (gleich welche Kachel), bis „Verstanden“. Nach dem ersten Wechsel der Ansicht auf Unterseiten
          nur noch eine Zeile (Klasse first-kurz, src/app.js firstKurz; Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 4) -->
     <div class="notice info first" id="firstNotice" role="note" hidden>
@@ -2102,6 +2183,8 @@
     <section id="v-start" class="ansicht" aria-labelledby="h-start" hidden>
       <!-- Berater-Startseite „Fälle“ (src/faelle.js): nur mit gültiger Lizenz im Beratungsmodus, nie in der Ansicht für Ratsuchende; sonst leer und versteckt -->
       <div id="bwStart" class="bw-start" hidden></div>
+      <!-- PC-Ansicht für Ratsuchende ab 1024 px (src/pc-ansicht.js); sonst leer und versteckt -->
+      <div id="pcStart" class="pc-start" hidden></div>
       <h2 id="h-start" class="ans-h gruss" data-t="home.gruss"></h2>
       <!-- Kopf der Startseite (Stil 4, src/design.js; nie im Beratungsmodus): „Hallo“, Hilfe und Zahnrad (Einstellungen) oben rechts -->
       <div class="dw-start" id="dwStart" hidden>
@@ -2265,6 +2348,7 @@
     </section>
 
     <div id="v-leistungen" class="ansicht">
+    <nav id="pcSchritte" class="pc-seite" hidden></nav>
     <!--ZURUECK kid=leistungenKopf-->
     <div class="notices" id="notices">
       <div class="notice" id="sampleNotice" role="note" data-t="sample"></div>
@@ -2679,6 +2763,7 @@
         <p class="legende" id="legende" data-t="legende"></p>
         <nav id="overview" class="overview" hidden></nav>
         <div id="together"></div>
+        <nav id="pcErg" class="pc-erg" hidden></nav>
         <div id="cards" class="results"></div>
         <p class="small muted rb-satz" id="resRb" data-t="rb.satz"></p>
 
@@ -2733,6 +2818,12 @@
         <h2 class="ans-h" id="antH" data-t="ant.ordner"></h2>
         <p class="msg" id="antMsg" role="status"></p>
         <div id="antListe"></div>
+      </div>
+      <!-- Das ändert sich für dich (src/aenderung-app.js, nur SoLo Start): Zurück führt zu „Meine Anträge“ -->
+      <div id="ordnerAenderung" class="unterseite" data-seite="aenderung" hidden>
+        <!--ZURUECK cls=us-zurueck-->
+        <h2 class="ans-h" id="aendH"></h2>
+        <div id="aendInhalt"></div>
       </div>
     </section>
 
@@ -2922,9 +3013,10 @@
         <li><strong>Foto des Formulars (nur App):</strong> Die Texterkennung läuft auf deinem Gerät. Das Foto wird nicht gesendet und nach dem Lesen gelöscht.</li>
         <li><strong>Löschen:</strong> „Angaben löschen“ (oben im Leistungs-Check, ebenso in den Einstellungen unter „Sicherheit und Daten“) löscht den geöffneten Vorgang; „Alles auf diesem Gerät löschen“ (Einstellungen → Sicherheit und Daten) löscht alle Vorgänge und die PIN. Beim Deinstallieren der App werden alle Daten gelöscht.</li>
         <li><strong>Antragsmappe:</strong> Wenn du die Mappe teilst oder kopierst, entscheidest du, wohin sie geht. Die App sendet sie nirgendwohin.</li>
+        <li><strong>Leere Formulare vom Amt (nur App):</strong> Erst wenn du auf „Antrag erstellen“ tippst, holt die App das leere Formular von der Internetseite der Behörde. Von deinen Angaben wird dabei nichts gesendet; die Behörde sieht die Internetadresse (IP-Adresse) deines Geräts. Das leere Formular bleibt auf deinem Gerät, bis du „Alles auf diesem Gerät löschen“ wählst.</li>
         <li><strong>Rückmeldung per E-Mail:</strong> Der Knopf unter den Ergebnissen öffnet nur einen Entwurf in deinem E-Mail-Programm, mit App-Version und Einstufungen, ohne deine Angaben aus dem Formular. Gesendet wird erst, wenn du selbst auf Senden tippst. Ich nutze die Nachricht nur zur Prüfung der Berechnung und lösche sie spätestens nach 12 Monaten.</li>
       </ul>
-      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät.<span id="legalClaudeSatz"> Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</span></p>
+      <p id="legalWeb">Nur Web-Version: Sie lädt beim Öffnen nichts aus dem Internet nach, auch keine Schriften. Die optionale Texterkennung lädt Programmteile von cdnjs und jsDelivr nach, das Lesen von PDF-Dateien das Programm pdf.js von jsDelivr, „Antrag ausfüllen lassen“ das Programm pdf-lib und bei besonderen Buchstaben fontkit und eine Schrift von jsDelivr; Foto und PDF selbst bleiben auf deinem Gerät.<span id="legalClaudeSatz"> Der optionale Scan mit Claude sendet das Bild nur nach deiner ausdrücklichen Zustimmung an Anthropic.</span></p>
       <p class="small" id="legalClaude"><strong>Auswertung mit Claude (nur Web-Version innerhalb von Claude):</strong> Wird die Web-Version als Seite in Claude (claude.ai, Anthropic PBC, USA) geöffnet, gibt es zusätzlich die Möglichkeit, ein Foto mit Claude auswerten zu lassen. Das Foto wird nur gesendet, wenn du das Häkchen zur Einwilligung setzt und auf „Mit Claude auswerten“ tippst (Art. 6 Abs. 1 Buchst. a und Art. 9 Abs. 2 Buchst. a DSGVO, weil Unterlagen Gesundheitsdaten enthalten können). Es wird dann an Anthropic in die USA übermittelt und dort nach den Datenschutzbestimmungen von Anthropic verarbeitet. Die Einwilligung ist freiwillig und gilt nur für dieses eine Foto. In der App für Android und iOS gibt es diese Funktion nicht.</p>
       <h3>Lizenzen</h3>
       <p id="rechteHinweis">© 2026 David Cabrerizo y Polo. Alle Rechte vorbehalten.</p>
@@ -3128,9 +3220,9 @@
     <button type="button" class="nav-fristen" id="navFristen" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="fri.h"></span></button>
     <button type="button" class="nav-suche" id="navSuche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span data-t="su.suchen"></span></button>
     <button type="button" class="nav-stat" id="navStat" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span data-t="bw.kz.stat"></span></button>
-    <button type="button" data-ansicht="einst"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span data-t="nav.einst"></span></button>
     <!-- Hilfe im Menü links (nur PC im Beratungsmodus, CSS html.ber-an); sonst Hilfe oben rechts -->
     <button type="button" class="nav-hilfe" id="navHilfe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.8"/><path d="M12 17.2v.1"/></svg><span data-t="hilfe.knopf"></span></button>
+    <button type="button" data-ansicht="einst"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span data-t="nav.einst"></span></button>
   </nav>
 </div>
 
