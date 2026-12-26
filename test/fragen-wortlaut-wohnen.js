@@ -5,7 +5,7 @@ const akte = (m) => Object.assign({ v: 1, wg: {}, wbs: { entbindung: '20.12.2026
 const k = (id, i, land, grund, m) => { const a = akte(m); return { a, tag: TAG, land, i, p: i == null ? null : a.personen[i], x: { id, grund }, name: i == null ? '' : a.personen[i].vor, namen: (j) => a.personen[j].vor, eintrag: {} }; };
 const alle = (laender) => (id) => laender.flatMap((land) => [0, 1, 2, 3].flatMap((i) => ['', 'widerspruch', 'veraltet'].map((g) => k(id, i, land, g))));
 const kontexte = {
-  wohngeld: alle(['NW', 'BY', 'ST']), wbs: alle(['BE', 'BY', 'BB', 'BW', 'RP', 'NW']),
+  wohngeld: (id) => alle(['NW', 'BY', 'ST'])(id).concat(alle(['NW'])(id).map((x) => { x.a.wg = { art: 'eigentum', eLage: 'wohnung', eNutzung: ['mit'], nichtHaushalt: 'nein' }; return x; }), alle(['NW'])(id).map((x) => { x.a.wg = { art: 'miete', ichBin: 'eigenesMfh', schonDa: 'nein' }; return x; })), wbs: alle(['BE', 'BY', 'BB', 'BW', 'RP', 'NW']),
   rundfunk: (id) => ['p1', 'p2'].flatMap((wer) => ['', 'sperre'].map((g) => k(id, null, '', g, { rf: { wer, grund: 'verzicht' } })))
 };
 module.exports = { liste: (antrag) => LISTE[antrag], kontexte };
