@@ -65,6 +65,10 @@ const akte = (s) => JSON.parse(s.mem['lotse.akte'] || 'null');
 
   // ---------- reiter ----------
   await K.warte(300); // „zurück“ im Verlauf meldet der Browser etwas später
+  { // Werte vom Papier noch nicht übernommen: Reiter, „Alle Fälle“ und „Mit Klient ansehen“ bleiben erst stehen (die Meldung selbst prüft test-belege-browser.js)
+    const A = s.w.AntragswegApp, alt = A.bleibt, wo = () => s.$('app').getAttribute('data-ansicht') + '|' + (s.d.querySelector('#apKopf [aria-current]') || {}).id, vor = wo(); let n = 0; A.bleibt = () => { n++; return true; };
+    for (const id of ['apR-ergebnis', 'apR-fristen', 'apZurueck', 'apKlient']) { klick(s.$(id)); await K.warte(30); } A.bleibt = alt; ck('papier: Kopf des Falls bleibt erst stehen', n === 4 && wo() === vor, [n, vor, wo()]);
+    { const S = s.w.StatBeratung, an = S.an, auf = S.oeffnen; let m = 0, q = 0; S.an = () => true; S.oeffnen = () => { m++; }; s.w.Arbeitsplatz.zeichnen(); await K.warte(30); A.bleibt = () => { q++; return true; }; const da = !!s.$('apEnde'); klick(s.$('apEnde')); await K.warte(30); const erst = [q, m]; A.bleibt = () => false; klick(s.$('apEnde')); await K.warte(30); ck('papier: „Beratung abschließen“ fragt auch erst, danach öffnet es', da && erst.join() === '1,0' && m === 1, [da, erst, m]); A.bleibt = alt; S.an = an; S.oeffnen = auf; s.w.Arbeitsplatz.zeichnen(); await K.warte(30); } }
   for (const [r, id] of [['ergebnis', 'v-leistungen'], ['pflege', 'v-pflegestart'], ['briefe', 'v-briefe'], ['fristen', 'ordnerFristen'], ['ordner', 'ordnerHaupt']]) { klick(s.$('apR-' + r)); await K.bis(() => !s.$(id).hidden); await K.warte(40); ck('reiter: ' + r + ' öffnet ' + id, !s.$(id).hidden && s.$('apR-' + r).getAttribute('aria-current') === 'page' && s.$('apFlaeche').hidden && !s.$('apKopf').hidden, [s.$('app').getAttribute('data-ansicht')]); }
 
   { // Rechenweg und „Was wäre, wenn?“ im Reiter „Ergebnis“, nur dort und nur einmal

@@ -264,7 +264,7 @@ var AenderungApp = (function () {
     return strassen.some(function (z) { return z.length > 2 && t.indexOf(z) >= 0; }) || plz.some(function (z) { return new RegExp('(^|\\D)' + z + '(\\D|$)').test(t); }) ||
       orte.some(function (z) { return z.length > 1 && l.some(function (y) { return y.indexOf(z + ',') === 0 && /^\s*(?:den |am )?\d/.test(y.slice(z.length + 1)); }); });
   }
-  // Zum Vergleich zählt der Inhalt, nicht der Tag im Briefkopf (mit Ort oder, bei geheimem Wohnort, allein): Sonst hieße es nach Mitternacht zu Unrecht „Deine Angaben haben sich geändert“
+  // Zum Vergleich zählt der Inhalt, nicht der Tag im Briefkopf: Sonst hieße es nach Mitternacht zu Unrecht „Deine Angaben haben sich geändert“. Bei geheimem Wohnort steht der Tag allein, ohne Ort davor
   function ohneTag(t) { return t.replace(/(, |\n)\d{1,2}\.\d{1,2}\.\d{4}(?=\n\nAktenzeichen: )/, '$1'); }
   function briefBox(x, frageOffen) {
     var k = x.leistung, og = ort(k), std = brief(x), mein = eigen[k];
