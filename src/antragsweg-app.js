@@ -154,7 +154,7 @@ var AntragswegApp = (function () {
     var s = salzVon(); if (s) return s; var z = new Uint8Array(16); try { window.crypto.getRandomValues(z); } catch (e) { return ''; } // ohne sicheren Zufall keine Prüfzahl
     s = [].map.call(z, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); var p = lies(PRIVAT, privatOk) || { personen: {} }; p.salz = s; schreibe(PRIVAT, p); return s;
   }
-  function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); stand(ok); }
+  function schreibe(key, o) { if (!gilt()) return; if (key === PRIVAT) { var sz = salzVon(); if (sz && (!o || o.salz !== sz)) o = Object.assign({}, o || { personen: {} }, { salz: sz }); } if (key === AKTE) OrtGeheim.abgleich(lies(AKTE, akteOk), o); var ok = ctx.schreiben(key, o == null ? null : JSON.stringify(o)); stand(ok); }
   // Ehrlich sagen, ob wirklich gespeichert ist (Speicher voll oder gesperrt): erst nach dem Schreiben, nur der neueste Lauf
   var standNr = 0, wartend = false; // wartend: Werte vom Papier sind gelesen, aber noch nicht übernommen
   // Leiste am PC angetippt, während Werte vom Papier noch nicht übernommen sind: einmal stehen bleiben und es sagen, erst das zweite Tippen geht (src/pc-ansicht.js)
@@ -228,16 +228,18 @@ var AntragswegApp = (function () {
   }
   function platz(kasten, ids, fertig, nurLesen) {
     if (!ctx || !ctx.vorgang() || offen()) return null; lauf++; holSeite = false; neben = null; vgId = ctx.vorgang(); platzAn = true; box = kasten;
-    ids = ids.map(function (x) { return AUCH[x] || x; }).filter(function (x, i, l) { return tabelleKann(x) && l.indexOf(x) === i; }); var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); }, ch = ctx.check(); offeneAkte = akte;
+    ids = ids.map(function (x) { return AUCH[x] || x; }).filter(function (x, i, l) { return tabelleKann(x) && l.indexOf(x) === i; }); var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); }, ch = ctx.check(); offeneAkte = akte; if (!nurLesen) ortFrage(akte, ids, ch);
     var k = { akte: akte, speichern: function (a) { if (!meins() || nurLesen) return; schreibe(AKTE, a); AkteCheckApp.nachAntwort(); if (typeof StatBeratung !== 'undefined') ids.forEach(function (x) { StatBeratung.benutzt('antrag', x); }); }, privat: privat, speichernPrivat: function (p) { if (!meins() || nurLesen) return; k.privat = kopie(p); schreibe(PRIVAT, p); }, tag: heute, vorgang: ctx.vorgang, kopf: true, eingebettet: function () { if (meins()) fertig(); },
       check: ch ? { state: ch.state, person: ch.person, teile: typeof Formulare !== 'undefined' ? Formulare : null } : null, pdf: {} };
     fragenKontext(k, akte, ids); Antragsfragen.oeffnen(kasten, k);
     return { akte: akte, ids: ids, meins: meins, speichern: function () { k.speichern(akte); }, tabelle: function (id) { return ANTRAEGE[AUCH[id] || id].tabelle(); },
       konto: function () { var alle = akte.personen.map(function (p, i) { return i; }); konto({ konto: true, steuer: alle, geschlecht: alle }, function (p) { k.privat = p; if (meins()) fertig(); }); }, kontoDa: function () { var p = lies(PRIVAT, privatOk) || {}; return !!Akte.iban(p.iban); } };
   }
+  // Bildung und Teilhabe, und der andere Elternteil zahlt keinen Unterhalt: Der Antrag muss fragen, ob der Wohnort geheim bleiben muss, auch ohne Antrag auf Unterhaltsvorschuss (src/ort-geheim.js)
+  function ortFrage(a, ids, ch) { if (ids.indexOf('but') >= 0 && OrtGeheim.betrifft('but', a, ch && ch.state) && OrtGeheim.lage(a, true) === 'offen' && !OrtGeheim.lage(a, false)) a.ortGeheim = 'offen'; }
   function starten() {
     if (antragId && typeof StatBeratung !== 'undefined') StatBeratung.benutzt('antrag', antragId); // Vorschlag für die Themen (src/stat-beratung.js)
-    var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = absSeite = neuSeite = null;
+    var akte = lies(AKTE, akteOk) || Akte.leer(), privat = lies(PRIVAT, privatOk), k = null, ch = ctx.check(); offeneAkte = akte; laufSeite = absSeite = neuSeite = null; ortFrage(akte, [antragId], ch);
     // Jedes Öffnen bekommt seine eigene Nummer: Ein Rückruf von vorher (Speichern, Vordruck, fertige Datei) darf nach Schließen oder Vorgangswechsel nichts mehr schreiben oder ausgeben
     var meine = ++oeffnung, v0 = vgId, meins = function () { return meine === oeffnung && v0 === vgId && gilt(); };
     k = {
@@ -325,7 +327,7 @@ var AntragswegApp = (function () {
     var kinder = id === 'uvg' ? offeneAkte.personen.filter(function (p, i) { return i && p.rolle === 'kind' && (p.uvg || {}).status === 'beantragen'; }).map(function (p) { return [p.vor, p.nach].map(function (v) { return String(v == null ? '' : v).trim(); }).filter(Boolean).join(' '); }) : null; if (kinder && (!kinder.length || !kinder.every(Boolean))) return null;
     var p = offeneAkte.personen[0] || {}, plz = Akte.plz(p.plz) || '', r = ctx.vorab(id, plz), s = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }; if (!r) return null;
     var name = s(s(p.vor) + ' ' + s(p.nach)), str = s(s(p.str) + ' ' + s(p.nr)), ort = s(plz + ' ' + s(p.ort)), zeile = function (v, alt) { return v || alt || '______________________________'; }, ganz = s(p.str) && plz && s(p.ort);
-    r.zeilen = [zeile(s(p.vor) && s(p.nach) ? name : '', r.absender[0]), zeile(ganz ? str : '', ganz ? '' : r.absender[1]), zeile(ganz ? ort : '', ganz || !/[a-zäöü]{2}/i.test(r.absender[2]) ? '' : r.absender[2])]; r.wann = VORAB[id]; if (kinder) r.satz = 'hiermit beantrage ich Unterhaltsvorschuss für ' + (kinder.length > 1 ? kinder.slice(0, -1).join(', ') + ' und ' : '') + kinder[kinder.length - 1] + '.';
+    r.zeilen = [zeile(s(p.vor) && s(p.nach) ? name : '', r.absender[0]), zeile(ganz ? str : '', ganz ? '' : r.absender[1]), zeile(ganz ? ort : '', ganz || !/[a-zäöü]{2}/i.test(r.absender[2]) ? '' : r.absender[2])]; r.wann = VORAB[id]; if (id === 'uvg') { r.geheim = OrtGeheim.lage(offeneAkte, true); if (r.geheim) r.zeilen = r.geheim === 'ja' ? [r.zeilen[0]] : [r.zeilen[0], zeile(''), zeile('')]; } if (kinder) r.satz = 'hiermit beantrage ich Unterhaltsvorschuss für ' + (kinder.length > 1 ? kinder.slice(0, -1).join(', ') + ' und ' : '') + kinder[kinder.length - 1] + '.';
     r.warnung = id === 'ggeld' || id === 'gsa' || id === 'hlu' ? 'Bekommst du schon Wohngeld oder Kinderzuschlag? Lass dich vor diesem Antrag beraten. Er kann das Wohngeld beenden, auch wenn er später abgelehnt wird, und den nächsten Kinderzuschlag verhindern.' : ''; return r;
   }
   // Am fertigen Antrag weg: Dann geht gleich der Antrag selbst raus. Fehlt am Schluss noch etwas, bleibt der Knopf
@@ -394,9 +396,16 @@ var AntragswegApp = (function () {
     var h = el('h2', '', 'Heute schon Bescheid geben'); h.tabIndex = -1; box.appendChild(h);
     box.appendChild(el('p', '', 'Kommt dieser kurze Brief beim Amt an, ist dein Antrag gestellt. ' + r.wann + ' Das ausgefüllte Formular schickst du bald hinterher.')); if (r.warnung) box.appendChild(el('p', 'aw-karte aw-offen', r.warnung));
     var p = el('div', 'aw-blatt'); p.appendChild(Antragsfragen.brief({ absender: r.zeilen, empfaenger: r.sicher ? r.empfaenger : r.empfaenger.concat(['______________________________', '______________________________']), betreff: r.betreff,
-      absaetze: ['Sehr geehrte Damen und Herren,', r.satz + ' Das ausgefüllte Formular reiche ich nach. Bitte bestätigen Sie mir den Eingang.'], gruss: 'Mit freundlichen Grüßen' })); box.appendChild(p);
+      absaetze: ['Sehr geehrte Damen und Herren,', r.satz + ' Das ausgefüllte Formular reiche ich nach.' + (r.geheim === 'ja' ? '' : ' Bitte bestätigen Sie mir den Eingang.')].concat(r.geheim === 'ja' ? OrtGeheim.TEXT.satz : []), gruss: 'Mit freundlichen Grüßen' })); box.appendChild(p);
+    if (r.geheim === 'ja') box.appendChild(el('p', 'aw-karte aw-offen', 'Euer Wohnort soll geheim bleiben. Deine Anschrift steht deshalb nicht im Brief.')); if (r.geheim === 'ja') box.appendChild(el('p', 'aw-klein', 'Bewahre den Brief so auf, dass der andere Elternteil ihn nicht findet.'));
+    if (r.geheim === 'offen') {
+      var og = el('div', 'aw-karte aw-offen aw-og'), reihe = el('div', 'aw-reihe'), antwort = function (x) { return function () { if (!gilt()) return; OrtGeheim.setzen(offeneAkte, x); OrtGeheim.uebernehmen(offeneAkte); schreibe(AKTE, offeneAkte); neben = null; vorabZeigen(); }; };
+      og.appendChild(el('h3', '', 'Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?')); og.appendChild(el('p', '', 'Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber.')); og.appendChild(el('p', '', 'Bis du antwortest, bleibt deine Anschrift im Brief leer.'));
+      reihe.appendChild(knopf('aw-chip', 'Ja, geheim halten', antwort('ja'))); reihe.appendChild(knopf('aw-chip', 'Nein', antwort('nein'))); og.appendChild(reihe); box.appendChild(og);
+    }
     if (!r.sicher) { var an = el('p', 'aw-klein', 'Die Anschrift trägst du selbst ein.'), a = el('a', 'aw-chip', 'Anschrift im Internet suchen'); a.href = r.suche; a.target = '_blank'; a.rel = 'noopener'; box.appendChild(an); box.appendChild(a); }
-    var k = el('div', 'aw-karte'), ul = el('ul'); k.appendChild(el('h3', '', 'So geht es weiter')); ['Drucken, Datum eintragen, selbst unterschreiben.', 'Am besten selbst abgeben. Nimm eine Kopie mit und lass dir darauf den Eingang mit Datum stempeln.', 'Oder als Einwurf-Einschreiben schicken und den Beleg aufheben.', 'Schreibt dir das Amt eine Frist, halte sie ein.'].forEach(function (x) { ul.appendChild(el('li', '', x)); }); k.appendChild(ul); box.appendChild(k);
+    var k = el('div', 'aw-karte'), ul = el('ul'); k.appendChild(el('h3', '', 'So geht es weiter')); (r.geheim === 'ja' ? ['Drucken, Datum eintragen, selbst unterschreiben.', 'Selbst abgeben und dort sagen, wie das Jugendamt dich erreicht. Nimm eine Kopie mit und lass dir darauf den Eingang mit Datum stempeln.', 'Kannst du nicht hingehen, ruf vorher beim Jugendamt an und frag, wie du deine Anschrift sicher mitteilst. Schreib sie nicht auf den Umschlag.', 'Schreibt dir das Amt eine Frist, halte sie ein.']
+      : ['Drucken, Datum eintragen, selbst unterschreiben.', 'Am besten selbst abgeben. Nimm eine Kopie mit und lass dir darauf den Eingang mit Datum stempeln.', 'Oder als Einwurf-Einschreiben schicken und den Beleg aufheben.', 'Schreibt dir das Amt eine Frist, halte sie ein.']).forEach(function (x) { ul.appendChild(el('li', '', x)); }); k.appendChild(ul); box.appendChild(k);
     var m = el('p', 'aw-meldung'); m.setAttribute('role', 'status'); box.appendChild(m);
     var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Drucken', function () { try { ctx.drucken(p, r.betreff); } catch (e) { m.textContent = 'Drucken geht hier nicht. Du kannst den Brief abschreiben.'; } })); u.appendChild(knopf('aw-link', 'Zurück zum Antrag', function () { if (neben) neben(); })); box.appendChild(u);
     h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }

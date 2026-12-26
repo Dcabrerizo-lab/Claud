@@ -34,7 +34,7 @@ var FragenUnterhaltsvorschuss = (function () {
     haftSeit: ['Seit wann ist {k} in Haft?'], heimBesuch: ['Besucht {k} dich regelmäßig an normalen Wochentagen?', 'Kommt das Kind nur am Wochenende, in den Ferien oder zu besonderen Anlässen, wähle Nein.'], personSeit: ['Seit wann lebt {k} bei dieser anderen Person?'],
     betreut: ['Kümmert sich der andere Elternteil auch um {k}?', 'Zum Beispiel an bestimmten Tagen in der Woche oder am Wochenende.'],
     ferien: ['Bei wem verbringt {k} die Ferien?'],
-    geheim: ['Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?', 'Gemeint ist: Der andere Elternteil hat Gewalt, Entführung oder Ähnliches angedroht, oder es gab schon Gewalt.'],
+    geheim: ['Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?', 'Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber.'],
     vertretung: ['Vertritt jemand {k} rechtlich, zum Beispiel das Jugendamt?', '', { beistand: ['Beistandschaft', 'Das Jugendamt hilft dir, zum Beispiel beim Unterhalt. Dein Sorgerecht bleibt.'], vormund: ['Vormundschaft', 'Jemand anderes hat die elterliche Sorge.'], pfleger: ['Amtspflegschaft', 'Das Jugendamt entscheidet in einem Teil der Dinge.'], anwalt: ['Anwältin oder Anwalt für den Unterhalt'], keine: ['Nein, niemand'] }],
     beistandUnterhalt: ['Kümmert sich die Beistandschaft um den Unterhalt für {k}?'],
     vtStelle: ['Welches Jugendamt vertritt {k}, und wer ist dort zuständig?'], vtAnwalt: ['Wie heißt die Anwältin oder der Anwalt von {d}?'],
@@ -243,6 +243,7 @@ var FragenUnterhaltsvorschuss = (function () {
     });
     // Noch gar kein anderer Elternteil erfasst: Für das erste Kind gibt es nichts auszuwählen
     var erst = kinder.filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen === 'ja' && (!u.elternteil || u.elternteil === 'keiner'); })[0]; if (erst && !Object.keys(elternLesen(a)).length) U0.elternteilWaehlen(a, erst.i, neuerElternteil(a));
+    (typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('../ort-geheim.js')).uebernehmen(a); // „Wohnort geheim?“ schon in der Antragsmappe beantwortet: gilt hier mit
   }
 
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“

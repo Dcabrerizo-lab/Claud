@@ -15,6 +15,7 @@ const appNamen = Object.fromEntries([
   'AkteCheckApp', // src/akte-check-app.js (Angaben aus dem Antrag auch für den Check)
   'Arbeitsplatz', 'PcAnsicht', 'Rahmen', // src/arbeitsplatz.js, src/pc-ansicht.js, src/seitenrahmen.js
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
+  'OrtGeheim', // src/ort-geheim.js (Wohnort vor dem anderen Elternteil geheim? eine Regel)
   'Fallzeit', 'StatBeratung', // src/fallzeit.js, src/stat-beratung.js (Beratung abschließen)
   'BescheidAbgleich', // src/bescheid-abgleich.js (Hinweis vor der Bescheid-Prüfung)
   'FormularStand', // src/formular-stand.js (passt ein erzeugtes Formular noch zu den Angaben?)

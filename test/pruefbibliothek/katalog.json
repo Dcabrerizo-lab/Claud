@@ -4959,6 +4959,139 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-ort-geheim",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort vor dem anderen Elternteil geheim oder noch nicht beantwortet: kein Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennt Straße, Postleitzahl oder Telefon (kurzer Brief vorab, Anschreiben, Angabenblatt, Kopiertext, Sachstandsanfrage, Vordruck, Blatt); Gegenprobe nicht geheim; Kindergeld, Kinderzuschlag, Elterngeld, Wohngeld, Sozialhilfe, Weiterbewilligung und Jobcenter-Anlagen warnen",
+   "herkunft": "Prüferfund 26.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-schreiben"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-mappe",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort geheim, nie gefragt: Drucken direkt aus der Antragsmappe und Sachstandsanfrage nennen keine Anschrift zu Unterhaltsvorschuss und Bildung und Teilhabe, bis die Frage beantwortet ist; auch wenn der Vorschuss schon läuft; eine Antwort gilt für Mappe, Sachstandsanfrage und Antrag",
+   "herkunft": "Prüferfund 26.12.2026 (W1)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-mappe"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-weitergabe",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe in beide Richtungen: Geht die Anschrift mit, geht immer das Merkmal „Wohnort geheim“ (ja, noch nicht geklärt) mit, auch ohne Haken „Angaben für Anträge“; Hinweis vor dem Senden, in der Vorschau und nach dem Übernehmen; die Schreiben beim Empfänger und nach dem Rückweg halten sich daran",
+   "herkunft": "Prüferfund 26.12.2026 (W2)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-weitergabe"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-regel",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort geheim: eine Regel für alle Stellen (src/ort-geheim.js), jede Stelle wird mit derselben Falltabelle verglichen; ein „nein“ gilt nie für einen anderen Elternteil; Kind mit „ja“ entfernt: neu fragen",
+   "herkunft": "Prüferfund 26.12.2026 (W3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-regel"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-erklaert",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Jede leere Anschrift wird erklärt, mit Knopf zur Frage; gemischte Anträge: zwei Angabenblätter, eines ohne Anschrift und Mietenstufe, eines mit Anschrift für die anderen Anträge",
+   "herkunft": "Prüferfund 26.12.2026 (W4)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-erklaert"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-post",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort geheim: keine Bitte um Post, kein Einschreiben, sondern Hinweis zum Abgeben, Anrufen und zum Umschlag",
+   "herkunft": "Prüferfund 26.12.2026 (W5)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-post"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-absender",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Jede Stelle, die den Absender in ein Schreiben holt, ist mit Begründung eingetragen und fragt die Regel „Wohnort geheim“; eine neue Stelle macht den Test rot",
+   "herkunft": "Fund 26.12.2026: Änderungsmitteilung zum Unterhaltsvorschuss nannte die Anschrift",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-absender"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-auszug",
    "bereich": "Bedienung",
    "pruefung": "Zieht die Person aus, für die ein Antrag läuft (Rundfunkbeitrag, Schwerbehindertenausweis, Pflegegrad, BAföG, Arbeitslosengeld, Asylbewerberleistungen; Partner, Kind ab 18, andere), bleibt keine für sie gegebene Antwort bei einer anderen Person; anderes Kind in derselben Zeile der Kinder-Liste erbt nichts; Berichtigung bleibt dasselbe Kind",
