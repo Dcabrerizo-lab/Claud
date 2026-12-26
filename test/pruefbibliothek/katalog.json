@@ -5135,6 +5135,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-ort-geheim-rueckweg",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Rückweg von der Beratungsstelle: Ein „nein“ zur Geheimhaltung gilt nur, wenn im offenen Vorgang selbst schon „nein“ steht; auch bei zweimal geöffneter Datei und wenn ein anderer Vorgang offen ist, bleibt die Anschrift bis zur eigenen Antwort leer",
+   "herkunft": "Prüfung dc30c235, 26.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-rueckweg"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-auszug",
    "bereich": "Bedienung",
    "pruefung": "Zieht die Person aus, für die ein Antrag läuft (Rundfunkbeitrag, Schwerbehindertenausweis, Pflegegrad, BAföG, Arbeitslosengeld, Asylbewerberleistungen; Partner, Kind ab 18, andere), bleibt keine für sie gegebene Antwort bei einer anderen Person; anderes Kind in derselben Zeile der Kinder-Liste erbt nichts; Berichtigung bleibt dasselbe Kind",
