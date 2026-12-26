@@ -13,7 +13,7 @@
 // Umgebung: CHROME_PFAD (eigener Chromium, sonst der von Playwright), SCHRIFTEN (Ordner mit @fontsource-Paketen, siehe unten).
 // Rückgabe: 0 ohne Befund, 1 mit Befund, 2 bei Fehler.
 //
-// Schriften: Die App liefert Atkinson Hyperlegible und Nunito (Latein) selbst mit (scripts/build-app.js); alles andere kommt auf dem
+// Schriften: Die App liefert Inter (Latein, Kyrillisch) selbst mit (scripts/build.js schriftCss); alles andere kommt auf dem
 // Handy aus der Systemschrift (Android: Roboto, Noto Sans Arabic). Damit das Ergebnis nicht von den Schriften des Rechners abhängt,
 // bindet das Werkzeug diese Schriften als data:-URL ein (CSP der App erlaubt font-src data:) und setzt sie als Ersatz für system-ui.
 // Ohne SCHRIFTEN-Ordner läuft die Prüfung mit den Schriften des Rechners (Hinweis im Bericht), Umbrüche können dann abweichen.
@@ -63,15 +63,12 @@ function schriftenCss() {
     if (!fs.existsSync(f)) { fehlt.push(path.basename(f)); return; }
     css += `@font-face{font-family:'${family}';font-style:normal;font-weight:${w};src:url(data:font/woff2;base64,${fs.readFileSync(f).toString('base64')}) format('woff2');unicode-range:${RANGE[sub]}}\n`;
   };
-  // Wie die App (scripts/build-app.js): Atkinson 400/700, Nunito 600–900, nur Latein
-  [400, 700].forEach((w) => ['latin', 'latin-ext'].forEach((s) => face('atkinson-hyperlegible', 'Atkinson Hyperlegible', w, s)));
-  [600, 700, 800, 900].forEach((w) => ['latin', 'latin-ext'].forEach((s) => face('nunito', 'Nunito', w, s)));
   // Ersatz für die Systemschrift des Handys: Roboto (Latein, Kyrillisch), Noto Sans Arabic (Arabisch, Persisch, Paschtu)
   let ersatz = false;
   if (fs.existsSync(path.join(dir, 'roboto'))) { [400, 500, 700, 900].forEach((w) => ['latin', 'latin-ext', 'cyrillic', 'cyrillic-ext'].forEach((s) => face('roboto', 'SoLo-System', w, s))); ersatz = true; }
   if (fs.existsSync(path.join(dir, 'noto-sans-arabic'))) { [400, 500, 600, 700, 800, 900].forEach((w) => face('noto-sans-arabic', 'SoLo-System', w, 'arabic')); ersatz = true; }
   if (ersatz) {
-    css += ":root{--font-display:'Nunito','SoLo-System',sans-serif !important;--font-body:'Atkinson Hyperlegible','SoLo-System',sans-serif !important}\n" +
+    css += ":root{--font-display:'Inter SoLo','SoLo-System',sans-serif !important;--font-body:'Inter SoLo','SoLo-System',sans-serif !important}\n" +
       ".einfach,.einfach input{font-family:'SoLo-System',sans-serif !important}\n";
   }
   return { css, hinweis: fehlt.length ? 'Schriftdateien fehlen: ' + fehlt.slice(0, 5).join(', ') : (ersatz ? '' : 'Ersatz für die Systemschrift (Roboto, Noto Sans Arabic) fehlt.') };
