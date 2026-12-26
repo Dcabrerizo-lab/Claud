@@ -5110,7 +5110,7 @@
    ],
    "turnus": "jede Änderung"
   },
-    {
+  {
    "id": "af-kette-bescheid-abgleich",
    "bereich": "Bedienung",
    "pruefung": "Antrag und Check verschieden bei Personen, Miete, Heizung oder Einkommen: Hinweis mit Knöpfen über der Bescheid-Prüfung und direkt über dem Ergebnis, nie „stimmt überein“ ohne ihn (4 Bescheidarten × privat/Beratung); Gegenprobe ohne Unterschied; nach dem Klären weg, nach neuer Änderung wieder da; jede Angabe, die die Bescheid-Prüfung aus dem Check liest, wird verglichen (Liste aus dem Code), auch „Antrag ja, Check ohne Haken“; nichts bleibt nach Vorgangswechsel oder Löschen",
@@ -5128,7 +5128,7 @@
     "github"
    ],
    "turnus": "jede Änderung"
-    },
+  },
   {
    "id": "re-rundfunk-koppeln",
    "bereich": "Rechnen/Recht",
@@ -8426,7 +8426,7 @@
   {
    "id": "ae-naht",
    "bereich": "Bedienung",
-   "pruefung": "Naht zwischen „Das ändert sich für dich“ und der Klärung Check gegen Antrag: Solange ein Widerspruch offen ist, bleibt die Erinnerung ans Ende der Bewilligung, sonst führt eine kleine Karte zur Klärung; nie ein Vergleich mit ungeklärten Angaben; nach „Später“ oder „Übernehmen“ sofort die richtige Karte (Ablauf im Einzelnen: Marke naht-karte in test/test-akte-check-app.js, Eintrag af-akte-check-app)",
+   "pruefung": "Naht zwischen „Das ändert sich für dich“ und der Klärung Check gegen Antrag: Solange ein Widerspruch offen ist, bleibt die Erinnerung ans Ende der Bewilligung, sonst führt eine kleine Karte zur Klärung; nie ein Vergleich mit ungeklärten Angaben; nach „Später“ oder „Übernehmen“ sofort die richtige Karte; nach Neustart, Entsperren und Vorgangswechsel genau eine Karte ohne Seitenwechsel; Klärung erreichbar, egal wo der Check steht (Ablauf im Einzelnen: Marke naht-karte in test/test-akte-check-app.js, Eintrag af-akte-check-app)",
    "herkunft": "Opus-Prüfung 26.12.2026 (einbau-2 16a082dd)",
    "art": "automatisch",
    "risiko": "hoch",

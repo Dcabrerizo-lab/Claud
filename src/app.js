@@ -5322,7 +5322,8 @@
   }
   // Mein Ordner: geöffneter Vorgang oben, darunter nur Bereiche mit eigenem Inhalt (Kurzstatus, Sprung); die Vorgänge darunter füllt vgRender
   function ordnerRender() {
-    if (!$('ordnerKarten') || typeof aktAnsicht === 'undefined' || aktAnsicht !== 'ordner') return;
+    if (!$('ordnerKarten') || typeof aktAnsicht === 'undefined') return;
+    if (aktAnsicht !== 'ordner') { if (window.AenderungApp) AenderungApp.render(); return; } // Karte auf der Startseite: auch nach dem Laden, Entsperren und Vorgangswechsel
     var ul = $('ordnerKarten'); ul.innerHTML = '';
     var zeile = function (id, titel, status, sym, fn) {
       var li = vgEl('li'), b = vgEl('button', 'zeile'); b.type = 'button'; b.id = 'or-' + id;
@@ -6390,7 +6391,7 @@
       anschrift: function () { return person.strasse ? { str: person.strasse, plz: state.plz, ort: String(person.ort || '').replace(/\d/g, '') } : null; },
       akte: function () { var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); return a; },
       zeigen: function () { herkunft = {}; zeigeAnsicht('ordner', false); usZeigen('ordner', 'aenderung', true); }, zurueck: function () { usZeigen('ordner', 'antraege', true); },
-      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }, warten: function () { return !!window.AntragswegApp && AntragswegApp.checkFaellig(function () { AenderungApp.render(); }); }, nurLesen: function () { return !!rsAnsicht; } // Ansicht für Ratsuchende: nur ansehen
+      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }, warten: function () { return !!window.AntragswegApp && AntragswegApp.checkFaellig(function () { AenderungApp.nachgeladen(); }); }, nurLesen: function () { return !!rsAnsicht; } // Ansicht für Ratsuchende: nur ansehen
     });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.

@@ -18,7 +18,7 @@ var AenderungApp = (function () {
   'use strict';
   // ctx = { t, lang(), datumDe(Date), angaben() → Angaben des Checks oder null, anschrift() → { str, plz, ort } oder null, akte() → Haushaltsakte oder null,
   //         zeigen() (öffnet die Seite), zurueck() (zu „Meine Anträge“), check() (öffnet den Check), startAus() → true: Karte auf der Startseite nicht zeigen, warten() → true: Check und Antrag widersprechen sich noch (oder es wird gerade geprüft), nurLesen() → Ansicht für Ratsuchende im Beratungsmodus }
-  var ctx = null, frage = {} /* je Leistung, was gerade offen ist (nur Anzeige, nie gespeichert): { nr } Ergebnis eines Antrags, { damals: nr }, { bis: true } */, offenBrief = '', eigen = {} /* selbst geänderter Brief je Leistung: { text, basis } – basis: der Text von SoLo, aus dem er entstand */, gewaehlt = '' /* Leistung, die gerade zu sehen ist (nur Anzeige) */, letzte = { k: '', r: null };
+  var ctx = null, frage = {} /* je Leistung, was gerade offen ist (nur Anzeige, nie gespeichert): { nr } Ergebnis eines Antrags, { damals: nr }, { bis: true } */, offenBrief = '', eigen = {} /* selbst geänderter Brief je Leistung: { text, basis } – basis: der Text von SoLo, aus dem er entstand */, klaer = null /* offene Klärung: { k: Angaben, e: Kasten } */, gewaehlt = '' /* Leistung, die gerade zu sehen ist (nur Anzeige) */, letzte = { k: '', r: null };
   var SCHON = ['kindergeld', 'wohngeld', 'kiz', 'ggeld', 'gsa', 'uvg', 'elterngeld', 'pflege'];
   var BEZUG = { kindergeld: 'kindergeld', wohngeld: 'wohngeld', kiz: 'kiz', ggeld: 'grundsicherungsgeld', gsa: 'sozialamt' };
   var ENDET = /^aend\.ende\./; // Hinweis zum Ende der Bewilligung, Art je Leistung: Aenderung.ENDE
@@ -67,14 +67,14 @@ var AenderungApp = (function () {
   function schluessel(a, geb) { return { u: pruefzahl(['u', a.miete, a.mietstufe, a.plz, ctx.anschrift()]), k: pruefzahl(['k', a.kids, a.kidsU6, a.kids14, a.young, geb]) }; } // Antwort gilt nur für genau diesen Stand
   // Stehen im Antrag andere Angaben als im Check (src/akte-check-app.js), wäre ein Vergleich falsch. '' = nichts zu klären, 'laedt' = wird gerade geprüft (danach zeichnet der Lader neu), 'offen' = erst klären
   function klaerung() {
-    if (!ctx.warten || !ctx.warten()) return ''; if ((window.AntragswegApp || {}).lader) return 'laedt'; return ctx.warten() ? 'offen' : ''; // zweite Frage: Das Modul kann eben erst geladen worden sein
+    if (!ctx.warten || !ctx.warten()) return ''; return (window.AntragswegApp || {}).lader ? 'laedt' : 'offen';
   }
   // Solange das offen ist, bleibt nur, was nicht vom Vergleich abhängt: das Ende der Bewilligung. Das geht nie unter
   function nurEnde(r) {
     var zeig = r.zeig.filter(function (x) { return x.hinweise.some(function (h) { return ENDET.test(h); }); }).map(function (x) {
       return Object.assign({}, x, { art: 'gleich', wegfall: false, weg: false, aenderungen: [], folge: [], hinweise: x.hinweise.filter(function (h) { return ENDET.test(h); }), zeit: x.zeit.filter(function (z) { return /endet|abgelaufen/.test(z.key); }) });
     }); zeig.forEach(function (x) { x.sig = pruefzahl(['ende', x.leistung, x.zeit, x.hinweise]); });
-    return Object.assign({}, r, { zeig: zeig, fragen: [], sigs: zeig.map(function (x) { return x.sig; }), wieder: [], damals: [], ohne: [], ruhig: [], offen: [], antw: [] });
+    zeig.sort(function (x, y) { return String((x.zeit[0] || {}).bis).localeCompare(String((y.zeit[0] || {}).bis)); }); return Object.assign({}, r, { nurEnde: true, zeig: zeig, fragen: [], sigs: zeig.map(function (x) { return x.sig; }), wieder: [], damals: [], ohne: [], ruhig: [], offen: [], antw: [] });
   }
   function ergebnis() {
     var d = ctx && Antraege.daten(), a = d && Object.keys(d.a).length ? ctx.angaben() : null; if (!a) return null;
@@ -162,7 +162,7 @@ var AenderungApp = (function () {
     f.addEventListener('submit', function (ev) { ev.preventDefault(); if (!/^\d{4}-\d{2}-\d{2}$/.test(i.value) || (ab && i.value <= ab)) { m.textContent = s('bisFalsch'); i.setAttribute('aria-invalid', 'true'); i.focus(); return; } delete frage[id]; sichere(id, AntragsStand.bis(e, nr, i.value)); });
     return f;
   }
-  function fokusSache() { var h = document.querySelector('#aendInhalt .aend-e h3, #aendInhalt .aend-frage-t'); if (h) { h.tabIndex = -1; h.focus(); } else fokus('aendInhalt'); }
+  function fokusSache() { var h = document.querySelector('#aendInhalt .aend-klaerung h2, #aendInhalt .aend-e h3, #aendInhalt .aend-frage-t'); if (h) { h.tabIndex = -1; h.focus(); } else fokus('aendInhalt'); }
   function fokus(id) { var a = $(id), h = a && (a.querySelector('h3') || a); if (h) { h.tabIndex = -1; h.focus(); } }
   // Einmal oben gefragt; danach bleibt unten ein kleiner Eintrag, falls die Antwort nicht stimmte. Freiwillig: schon laufende Leistungen, die nicht über SoLo beantragt wurden
   function schonFrage() {
@@ -180,9 +180,12 @@ var AenderungApp = (function () {
   }
 
   // ---------- Karte ----------
-  // Zur Seite „Diese Angaben auch für den Check nutzen?“ über dem Ergebnis (src/akte-check-app.js); sie wird dort gleich danach gezeichnet
-  function klaeren() {
-    ctx.check(); var n = 0, los = function () { var h = document.querySelector('#acKarte h2'); if (h && h.getClientRects().length) { h.scrollIntoView({ block: 'start' }); h.focus({ preventScroll: true }); } else if (++n < 20) setTimeout(los, 100); }; los();
+  // Klärung „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js) direkt auf dieser Seite: unabhängig davon, wo der Check gerade steht (eine offene Frage in „Schritt für Schritt“ verdeckte sie dort)
+  function klaeren() { gewaehlt = 'klaeren'; offenBrief = ''; ctx.zeigen(); if ($('ordnerAenderung') && !$('ordnerAenderung').hidden) { gewaehlt = 'klaeren'; render(); fokusSache(); } }
+  // Der Kasten bleibt beim Neuzeichnen samt Auswahl stehen, solange sich an den Angaben nichts ändert
+  function klaerKasten() {
+    var k = JSON.stringify(window.AkteCheckApp.stand().liste); if (klaer && klaer.k === k) return klaer.e;
+    var e = el('section', 'aend-klaerung'); if (!window.AkteCheckApp.seite(e, function () { klaer = null; gewaehlt = ''; Promise.resolve().then(fokusSache); }, false)) return null; klaer = { k: k, e: e }; return e;
   }
   function kleineKarte(id) {
     var r = ergebnis(); if (!r || !r.klaeren || nurLesen()) return null; var b = deutsch(knopf('or-naechst aend-karte aend-klaeren', null, klaeren)), t = el('span', 'or-naechst-txt'); b.id = id;
@@ -193,12 +196,13 @@ var AenderungApp = (function () {
     // Einmal gezeigt: Auch wenn die Angaben danach wieder so sind wie bei „Erledigt“, meldet sich SoLo (hin, zurück und wieder hin)
     if (r.wieder.some(function (x) { return !Antraege.daten().a[x].wieder; })) Antraege.aendern(function (d) { r.wieder.forEach(function (x) { d.a[x].wieder = true; }); }, true);
     var b = deutsch(knopf('or-naechst aend-karte', null, function () { offenBrief = ''; ctx.zeigen(); if (nurFrage) ctx.zurueck(); })), t = el('span', 'or-naechst-txt'), n = (nurFrage ? [] : r.zeig).map(function (x) { return x.leistung; }).filter(function (x, i, l) { return l.indexOf(x) === i; }); b.id = id;
-    t.appendChild(el('b', 'or-naechst-titel', !n.length ? s('karteF') : n.length === 1 ? s('karte1', { name: name(n[0]) }) : s('karteN', { n: n.length }))); t.appendChild(el('span', 'or-naechst-d', s('ansehen')));
+    var ende = r.nurEnde && n.length ? r.zeig[0].zeit[0] : null; if (ende) t.appendChild(el('span', 'or-naechst-k', name(n[0]))); // während der Klärung steht nur das Ende fest: genau das sagen
+    t.appendChild(el('b', 'or-naechst-titel', ende ? zeitText(ende) : !n.length ? s('karteF') : n.length === 1 ? s('karte1', { name: name(n[0]) }) : s('karteN', { n: n.length }))); t.appendChild(el('span', 'or-naechst-d', s('ansehen')));
     b.appendChild(t); b.appendChild(el('span', 'zeile-pfeil', '›')).setAttribute('aria-hidden', 'true'); return b;
   }
   function startKarte() {
     var v = $('v-start'), alt = $('aendStart'); if (alt) alt.remove(); if (!ctx || !v || v.hidden || ctx.startAus()) return;
-    var k = karte('aendStart'), r = v.querySelector('.start-raster'); if (k) v.insertBefore(k, r || null);
+    var k = karte('aendStart'), r = v.querySelector('.start-raster'); v.querySelectorAll('#aendStart').forEach(function (x) { x.remove(); }); /* nie zwei Karten, auch wenn beim Rechnen schon einmal gezeichnet wurde */ if (k) v.insertBefore(k, r || null);
   }
   function oben(box) { if (!ctx) return; var k = karte('aendAntraege'), f = ((Antraege.daten() || {}).x || {}).f ? null : schonFrage(); if (k) box.appendChild(k); if (f) box.appendChild(f); }
   // Unter der Liste: weggeklickte Änderungen noch einmal ansehen, weitere laufende Leistungen nachtragen
@@ -276,16 +280,18 @@ var AenderungApp = (function () {
     r.antw.forEach(function (x) { var p = el('p', 'aend-antwort', s(x[0] === 'u' ? 'antwU' : 'antwK') + ': ' + (x[1] ? 'ja' : 'nein')); if (!lesen) { p.appendChild(document.createTextNode(' ')); var b = knopf('linkbtn aend-aendern', s('aendern'), function () { gewaehlt = ''; merkeX(function (y) { y.q = Object.assign({}, y.q); delete y.q[x[0]]; }); fokusSache(); }); b.setAttribute('aria-label', s('aendern') + ': ' + s(x[0] === 'u' ? 'antwU' : 'antwK')); p.appendChild(b); } ziel.appendChild(p); });
   }
   function render() {
-    startKarte(); var seite = $('ordnerAenderung'), box = $('aendInhalt'); if (!seite || !box) return; box.textContent = ''; if (seite.hidden) gewaehlt = ''; if (seite.hidden || !ctx) return;
-    nurDe(box); var in1 = deutsch(el('div', 'aend')), r = ergebnis(), lesen = nurLesen(); box.appendChild(in1); $('aendH').textContent = ''; $('aendH').appendChild(deutsch(el('span', '', s('h'))));
+    startKarte(); var seite = $('ordnerAenderung'), box = $('aendInhalt'); if (!seite || !box) return; if (seite.hidden) { gewaehlt = ''; klaer = null; } var r = ctx && !seite.hidden ? ergebnis() : null; box.textContent = ''; if (seite.hidden || !ctx) return;
+    nurDe(box); var in1 = deutsch(el('div', 'aend')), lesen = nurLesen(), klJetzt = !!r && !!r.klaeren && !lesen && (gewaehlt === 'klaeren' || !r.zeig.length), kasten = klJetzt ? klaerKasten() : null; box.appendChild(in1); $('aendH').textContent = ''; $('aendH').appendChild(deutsch(el('span', '', s('h'))));
     var hinweis = function (ziel) { if (!r || !r.klaeren) return; var kb = el('div', 'aend-brief-alt aend-klaeren-box'); kb.appendChild(el('p', '', s('klaeren'))); if (!lesen) kb.appendChild(knopf('btn ghost klein', s('ansehen'), klaeren)); ziel.appendChild(kb); };
+    if (kasten && !r.zeig.length) { in1.appendChild(kasten); return; }
     if (!r || !(r.zeig.length || r.fragen.length)) { hinweis(in1); if (!r || !r.klaeren) in1.appendChild(el('p', 'muted', s('leer'))); if (r) { klein(in1, r); antworten(in1, r, lesen); enden(in1, r.ohneBis); } return; }
     // Aufbau wie überall (docs/SEITEN-AUFBAU.md): eine Sache – zuerst eine offene Frage, sonst eine Leistung; die übrigen stehen in der Liste daneben (PC) oder darunter (Handy)
-    var F = { u: 'fUmzug', k: 'fKinder' }, offen = lesen ? [] : r.fragen, da = r.zeig.filter(function (x) { return x.leistung === gewaehlt; })[0], frageJetzt = !da && offen.length ? offen[0] : '', x0 = da || (frageJetzt ? null : r.zeig[0]);
+    var F = { u: 'fUmzug', k: 'fKinder' }, offen = lesen ? [] : r.fragen, da = r.zeig.filter(function (x) { return x.leistung === gewaehlt; })[0], frageJetzt = !da && offen.length ? offen[0] : '', x0 = kasten ? null : da || (frageJetzt ? null : r.zeig[0]);
     var rahmen = Rahmen.bauen(in1, { name: s('liste') }), re = rahmen.rechts, gehe = function (id) { return function () { gewaehlt = id; render(); fokusSache(); }; };
     var l = (offen.length ? [{ id: 'frage', titel: s('kurz'), text: '', stand: frageJetzt ? 'jetzt' : 'offen', fn: gehe('') }] : []).concat(r.zeig.map(function (x) { return { id: x.leistung, titel: name(x.leistung), text: plan(x).status, stand: x === x0 ? 'jetzt' : 'offen', fn: gehe(x.leistung) }; }));
-    if (l.length > 1) { Rahmen.schritte(rahmen.links, l, { h: s('liste'), jetzt: s('hier'), aendern: s('ansehen'), id: 'aendZ-' }); l.forEach(function (y, i) { rahmen.links.querySelectorAll('.pc-schritte > li')[i].setAttribute('data-id', y.id); }); }
+    if (l.length > 1 || kasten) { Rahmen.schritte(rahmen.links, l, { h: s('liste'), jetzt: s('hier'), aendern: s('ansehen'), id: 'aendZ-' }); l.forEach(function (y, i) { rahmen.links.querySelectorAll('.pc-schritte > li')[i].setAttribute('data-id', y.id); }); }
     if (frageJetzt) re.appendChild(janein(s(F[frageJetzt]), function () { antwort(frageJetzt, true); }, function () { antwort(frageJetzt, false); }));
+    if (kasten) { re.appendChild(kasten); if (!breit()) rahmen.links.parentNode.appendChild(rahmen.links); return; }
     if (x0) { re.appendChild(eintragEl(x0, offen.length > 0)); if (r.ohneBis.indexOf(x0.leistung) >= 0) enden(re, [x0.leistung]); }
     if (!breit()) rahmen.links.parentNode.appendChild(rahmen.links); // eine Spalte: der Inhalt kommt auch für Tastatur und Vorlesen vor der Liste
     hinweis(re); klein(re, r); antworten(re, r, lesen); enden(in1, r.ohneBis.filter(function (id) { return !x0 || id !== x0.leistung; }));
@@ -317,7 +323,9 @@ var AenderungApp = (function () {
     try { window.matchMedia('(min-width: 1024px)').addEventListener('change', render); } catch (e) { /* alte WebView */ }
     render();
   }
+  // Der Antragsweg ist erst jetzt geladen: Karten und Seite neu; ein gerade offenes Formular in „Meine Anträge“ bleibt stehen
+  function nachgeladen() { render(); if (!document.querySelector('#antListe form')) Antraege.render(); }
   // Vorgangswechsel, Löschen, Sperre: offener Brief zu
-  function zuruecksetzen() { frage = {}; gewaehlt = ''; offenBrief = ''; eigen = {}; letzte = { k: '', r: null }; render(); }
-  return { init: init, render: render, oben: oben, unten: unten, zusatz: zusatz, beimSpeichern: beimSpeichern, zuruecksetzen: zuruecksetzen, brief: brief, plan: plan, TEXTE: T };
+  function zuruecksetzen() { frage = {}; gewaehlt = ''; klaer = null; offenBrief = ''; eigen = {}; letzte = { k: '', r: null }; render(); }
+  return { init: init, render: render, oben: oben, unten: unten, zusatz: zusatz, beimSpeichern: beimSpeichern, nachgeladen: nachgeladen, zuruecksetzen: zuruecksetzen, brief: brief, plan: plan, TEXTE: T };
 })();
