@@ -2150,6 +2150,7 @@
   /* Unten steht keine Leiste mehr */
   html.design-weich .jump, html.design-weich .erg-fest { bottom: 0; } html.design-weich .erg-fest { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   @media (max-width: 767px) { html.design-weich .app > .shell { padding-top: 16px; } }
+  @media (max-width: 899px) { html.design-weich.schrift-gross .app > .shell { padding-bottom: calc(var(--unten, 126px) + 64px); } } /* große Schrift: letzte Zeile bleibt frei, auch wenn die Ergebnis-Leiste noch umbricht (Layout-Wächter h390-ar-200) */
   @media (max-height: 420px) { html.design-weich { --mn-h: 52px; } .mn-kopf { padding-block: 2px; } } /* Handy quer */
   @media print { .mn-kopf, .mn-grund, .auftakt { display: none !important; } }
   /* ===== Auftakt (David 26.12.2026): das Logo füllt beim Öffnen kurz den Bildschirm und blendet dann zur Startseite über. Nur Bild: fängt keine Klicks ab, nicht für
