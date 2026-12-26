@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"Il y a une information que SoLo ne peut pas encore demander.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"Il y a {1} informations que SoLo ne peut pas encore demander.",
 "Das macht SoLo":"Ce que fait SoLo",
-"{1} (gilt möglicherweise nicht überall)":"{1} (peut-être pas valable partout)",
 "Fertiger Brief zum Ausdrucken":"Lettre prête à imprimer",
 "{1} fertige Briefe zum Ausdrucken":"{1} lettres prêtes à imprimer",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"Feuille à recopier, au cas où ton service utilise un autre formulaire",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"Logement et revenus",
 "Anlage Kind (KiZ 1-AnK)":"Annexe enfant (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"Demande d’Elterngeld",
-"bundeseinheitlicher Vordruck":"formulaire unique pour toute l’Allemagne",
 "Formblatt 1":"Formulaire 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"la demande de BAföG elle-même",
 "Formblatt 3":"Formulaire 3 (Formblatt 3)",
@@ -6838,4 +6836,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"Modèle valable dans toute l’Allemagne, fichier du district de Groß-Gerau (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"Les formulaires sont en préparation",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"Un instant, SoLo remplit les formulaires sur ton appareil. Tes données ne sont pas envoyées.",
-"gilt möglicherweise nicht überall":"peut-être pas valable partout"}
+"gilt möglicherweise nicht überall":"peut-être pas valable partout",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"Fichier du groupement de communes Herrstein-Rhaunen (Verbandsgemeinde)"}

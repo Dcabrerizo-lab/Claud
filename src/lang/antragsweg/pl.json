@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"O jedną informację SoLo jeszcze nie potrafi zapytać.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"Informacje, o które SoLo jeszcze nie potrafi zapytać: {1}.",
 "Das macht SoLo":"To robi SoLo",
-"{1} (gilt möglicherweise nicht überall)":"{1} (możliwe, że nie obowiązuje wszędzie)",
 "Fertiger Brief zum Ausdrucken":"Gotowy list do wydrukowania",
 "{1} fertige Briefe zum Ausdrucken":"Gotowe listy do wydrukowania: {1}",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"Kartka do przepisania, jeśli twój urząd używa innego formularza",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"Mieszkanie i dochód",
 "Anlage Kind (KiZ 1-AnK)":"Załącznik dziecko (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"Wniosek o Elterngeld",
-"bundeseinheitlicher Vordruck":"jednolity formularz dla całych Niemiec",
 "Formblatt 1":"Formularz 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"sam wniosek o BAföG",
 "Formblatt 3":"Formularz 3 (Formblatt 3)",
@@ -6838,4 +6836,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"Wzór ogólnokrajowy, plik z powiatu Groß-Gerau (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"Formularze są przygotowywane",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"Chwileczkę, SoLo wypełnia formularze na twoim urządzeniu. Twoje dane nie są wysyłane.",
-"gilt möglicherweise nicht überall":"możliwe, że nie obowiązuje wszędzie"}
+"gilt möglicherweise nicht überall":"możliwe, że nie obowiązuje wszędzie",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"Plik ze związku gmin Herrstein-Rhaunen (Verbandsgemeinde)"}

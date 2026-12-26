@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"SoLo bir bilgiyi henüz soramıyor.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"SoLo {1} bilgiyi henüz soramıyor.",
 "Das macht SoLo":"SoLo’nun yaptığı",
-"{1} (gilt möglicherweise nicht überall)":"{1} (her yerde geçerli olmayabilir)",
 "Fertiger Brief zum Ausdrucken":"Yazdırmaya hazır mektup",
 "{1} fertige Briefe zum Ausdrucken":"Yazdırmaya hazır {1} mektup",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"Kurumun başka bir form kullanıyorsa: forma aktarma kâğıdı",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"Konut ve gelir",
 "Anlage Kind (KiZ 1-AnK)":"Çocuk eki (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"Elterngeld başvurusu",
-"bundeseinheitlicher Vordruck":"tüm Almanya için ortak form",
 "Formblatt 1":"Form 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"BAföG başvurusunun kendisi",
 "Formblatt 3":"Form 3 (Formblatt 3)",
@@ -6838,4 +6836,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"Ülke genelinde geçerli örnek form, dosya Groß-Gerau ilçesinden (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"Formlar hazırlanıyor",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"Bir dakika, SoLo formları cihazında dolduruyor. Bilgilerin gönderilmiyor.",
-"gilt möglicherweise nicht überall":"her yerde geçerli olmayabilir"}
+"gilt möglicherweise nicht überall":"her yerde geçerli olmayabilir",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"Dosya Herrstein-Rhaunen belediyeler birliğinden (Verbandsgemeinde)"}

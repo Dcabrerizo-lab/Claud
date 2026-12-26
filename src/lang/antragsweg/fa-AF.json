@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"یک مورد هست که SoLo هنوز نمی‌تواند بپرسد.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"{1} مورد هست که SoLo هنوز نمی‌تواند بپرسد.",
 "Das macht SoLo":"کاری که SoLo انجام می‌دهد",
-"{1} (gilt möglicherweise nicht überall)":"{1} (ممکن است همه‌جا معتبر نباشد)",
 "Fertiger Brief zum Ausdrucken":"نامه آماده برای چاپ",
 "{1} fertige Briefe zum Ausdrucken":"{1} نامه آماده برای چاپ",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"برگه رونویسی، اگر اداره شما فورم دیگری دارد",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"مسکن و عاید",
 "Anlage Kind (KiZ 1-AnK)":"ضمیمه طفل (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"درخواست Elterngeld",
-"bundeseinheitlicher Vordruck":"فورم یکسان برای سراسر آلمان",
 "Formblatt 1":"فورم 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"خود درخواست BAföG",
 "Formblatt 3":"فورم 3 (Formblatt 3)",
@@ -6838,4 +6836,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"نمونه سراسری، فایل از ولسوالی گروس-گراو (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"فورم‌ها در حال آماده شدن هستند",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"یک لحظه، SoLo فورم‌ها را در دستگاه شما پر می‌کند. معلومات شما ارسال نمی‌شود.",
-"gilt möglicherweise nicht überall":"ممکن است همه‌جا معتبر نباشد"}
+"gilt möglicherweise nicht überall":"ممکن است همه‌جا معتبر نباشد",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"فایل از اتحادیه شاروالی‌های هرشتاین-راونن (Verbandsgemeinde Herrstein-Rhaunen)"}

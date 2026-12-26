@@ -13,7 +13,7 @@ const { chromium } = require('playwright'), B = require('../scripts/build.js'), 
 const LANDORT = { BW: ['70173', 'Stuttgart'], BB: ['14467', 'Potsdam'], HB: ['28195', 'Bremen'], SL: ['66111', 'Saarbrücken'], BE: ['10115', 'Berlin'], SN: ['01067', 'Dresden'], RP: ['55116', 'Mainz'], MV: ['19053', 'Schwerin'], HE: ['60311', 'Frankfurt'], NI: ['31134', 'Hildesheim'], TH: ['99084', 'Erfurt'], BY: ['80331', 'München'], ST: ['39104', 'Magdeburg'] };
 const ORT = { 'WBS-RP#1': ['55743', 'Idar-Oberstein'], 'UVG#1': LANDORT.NI, 'UVG#2': ['73033', 'Göppingen'], 'UVG#3': ['73728', 'Esslingen'], 'UVG#4': ['83022', 'Rosenheim'], 'BUT#1': ['74172', 'Neckarsulm'], 'SGB12-H#1': ['30159', 'Hannover'], 'SGB12-SR#1': ['94327', 'Bogen'], 'EG-BUND#2': LANDORT.SN };
 const ANTRAG = [[/^KG/, 'kindergeld'], [/^KIZ/, 'kiz'], [/^EG/, 'elterngeld'], [/^BAF/, 'bafoeg'], [/^WG/, 'wohngeld'], [/^WBS/, 'wbs'], [/^UVG/, 'uvg'], [/^BUT/, 'but'], [/^SGB12/, 'gsa'], [/^SB/, 'ausweis'], [/^JC-(HA|WEP|KI|KDU|EK|VM)$/, 'ggeld'], [/^(WBA|VM)#/, 'wba'], [/^(UH3|UH1|VE|HG|SV)#/, 'anlagen']];
-const ort = (id) => ORT[id] || LANDORT[(/^(?:WG|WBS|SB)-([A-Z]{2})/.exec(id) || [])[1]] || LANDORT.NI;
+const ort = (id) => ORT[id] || LANDORT[(/^(?:WGL?|WBS|SB)-([A-Z]{2})/.exec(id) || [])[1]] || LANDORT.NI;
 
 // Hauptantrag beim Jobcenter: Die Haushalte des Ausfüll-Nachweises enthalten absichtlich Widersprüche, bei denen die App (richtig) nichts ausfüllt. Hier ohne Widerspruch
 function jobcenter(v) {
@@ -29,8 +29,10 @@ function jobcenter(v) {
 }
 
 (async () => {
-  const liste = JSON.parse(fs.readFileSync(path.join(ORDNER, 'liste.json'), 'utf8')), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vm-')), bau = (name, vordrucke) => PWA.bauen('start', path.join(tmp, name), { render: B.render({ umfang: 'start', vordrucke }) }).ordner;
-  const ordner = { an: bau('an', { art: 'daneben', ordner: ORDNER }), aus: bau('aus', null) }; ck('Schalter aus: keine Vordrucke im Paket', !fs.existsSync(path.join(ordner.aus, 'vordrucke')) && /var DABEI = \/\*VORDRUCKE-DABEI\*\/ null;/.test(B.render({ umfang: 'start', vordrucke: null }).antragswegCode));
+  const liste = JSON.parse(fs.readFileSync(path.join(ORDNER, 'liste.json'), 'utf8')), tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'vm-')), bau = (name, vordrucke) => PWA.bauen('start', path.join(tmp, name), { render: B.render({ umfang: 'start', vordrucke: vordrucke && Object.assign({ heute: H.TAG }, vordrucke) }) }).ordner;
+  // Die Haushalte leben am festen Tag H.TAG: Abrufdatum darauf stellen, sonst hält die App die Uhr für falsch oder die Dateien später für abgelaufen
+  const MIT = path.join(tmp, 'mit'); fs.mkdirSync(MIT); Object.values(liste).forEach((e) => { if (!fs.existsSync(path.join(MIT, e.datei))) fs.symlinkSync(path.resolve(ORDNER, e.datei), path.join(MIT, e.datei)); e.abruf = H.TAG; }); fs.writeFileSync(path.join(MIT, 'liste.json'), JSON.stringify(liste));
+  const ordner = { an: bau('an', { art: 'daneben', ordner: MIT }), aus: bau('aus', null) }; ck('Schalter aus: keine Vordrucke im Paket', !fs.existsSync(path.join(ordner.aus, 'vordrucke')) && /var DABEI = \/\*VORDRUCKE-DABEI\*\/ null;/.test(B.render({ umfang: 'start', vordrucke: null }).antragswegCode));
   ck('Schalter an: jede Datei der Liste liegt daneben', Object.values(liste).every((e) => fs.existsSync(path.join(ordner.an, 'vordrucke', e.datei))));
   let art = 'an', stoerung = '', start = ''; const zugriffe = [], TYP = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.pdf': 'application/pdf', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
   const srv = require('http').createServer((q, r) => {
@@ -96,8 +98,16 @@ function jobcenter(v) {
   if (!nur.length && (!teil || teil[1] === '1') || nur.includes('stoerung')) {
     const id = 'WG-BY#1'; H.wohnt(...ort(id)); const f = H.faelle('WG-BY')[0]; art = 'an';
     for (const s of ['weg', 'anders']) { stoerung = s; const p = await seite(); await bis(p, f, 'wohngeld'); const r = await fuellen(p, f, id); ck('Datei ' + (s === 'weg' ? 'fehlt' : 'verändert') + ': Formular selbst holen, nichts wird ausgefüllt', r.grund === 'holen' && zugriffe.length > 0, r); await p.context().close(); } stoerung = '';
+    // Herkunft vor dem Ausfüllen (Karlsbad) und abgelaufene Datei
+    { H.wohnt('70173', 'Stuttgart'); const p = await seite(); await bis(p, H.faelle('WBS-BW')[0], 'wbs'); ck('Herkunft steht vor dem Ausfüllen da', /Datei der Gemeinde Karlsbad, gilt möglicherweise nicht überall/.test(await p.textContent('#aw'))); await p.context().close(); H.wohnt(...ort(id)); }
+    { zugriffe.length = 0; const p = await seite(); await bis(p, f, 'wohngeld'); await p.clock.setFixedTime(new Date('2027-03-01T12:00:00')); const r = await fuellen(p, f, id); ck('Bayern nach dem 28.02.2027: Formular selbst holen, alte Datei wird nicht geladen', r.grund === 'holen' && !zugriffe.length, [r, zugriffe]); await p.context().close(); }
+    // Uhr des Geräts steht auf dem Tag des Haushalts (H.TAG); Abruf zwei Tage später: Uhr falsch, selbst holen; ein Tag später ist erlaubt (Zeitzone)
+    for (const [vor, soll] of [[2, 'holen'], [1, 'da']]) {
+      const o = path.join(tmp, 'uhr' + vor), alt = ordner.an, abruf = new Date(Date.parse(H.TAG + 'T12:00:00Z') + vor * 864e5).toISOString().slice(0, 10); fs.mkdirSync(o); fs.copyFileSync(path.join(ORDNER, liste[id].datei), path.join(o, liste[id].datei)); fs.writeFileSync(path.join(o, 'liste.json'), JSON.stringify({ [id]: Object.assign({}, liste[id], { abruf }) }));
+      ordner.an = bau('uhr-' + vor, { art: 'daneben', ordner: o }); zugriffe.length = 0; const p = await seite(); await bis(p, f, 'wohngeld'); const r = await fuellen(p, f, id); ck('Gerätedatum ' + vor + ' Tag(e) vor dem Abruf: ' + soll, soll === 'da' ? !!r.dateien && zugriffe.length > 0 : r.grund === 'holen' && !zugriffe.length, [r, zugriffe]); await p.context().close(); ordner.an = alt;
+    }
     // Schalter „innen“: eine einzelne Datei vom Rechner geöffnet (file:), nur Bayern
-    { start = 'file://' + path.join(bau('innen', { art: 'innen', ordner: ORDNER, land: 'BY' }), 'index.html'); zugriffe.length = 0; const p = await seite(); await bis(p, f, 'wohngeld'); await vergleiche(f, id, await fuellen(p, f, id), 'Einzeldatei mit Vordrucken für Bayern'); ck('Einzeldatei: nichts vom Server', !zugriffe.length); await p.context().close(); start = ''; }
+    { start = 'file://' + path.join(bau('innen', { art: 'innen', ordner: MIT, land: 'BY' }), 'index.html'); zugriffe.length = 0; const p = await seite(); await bis(p, f, 'wohngeld'); await vergleiche(f, id, await fuellen(p, f, id), 'Einzeldatei mit Vordrucken für Bayern'); ck('Einzeldatei: nichts vom Server', !zugriffe.length); await p.context().close(); start = ''; }
     // Kein Vordruck am Wohnort: Blatt zum Abschreiben, nie die Datei eines anderen Landes
     zugriffe.length = 0; H.wohnt('24103', 'Kiel'); const p = await seite(); const k = H.kopie(f.a); k.personen[0].plz = '24103'; k.personen[0].ort = 'Kiel'; await bis(p, { a: k, privat: f.privat }, 'wohngeld'); ck('Schleswig-Holstein: kein fremder Vordruck, sondern Blatt zum Abschreiben', /Blatt zum Abschreiben/.test(await p.locator('#aw .aw-weiter').last().textContent()) && !zugriffe.length); await p.context().close();
   }

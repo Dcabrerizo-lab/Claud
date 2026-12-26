@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"Про один пункт SoLo ще не може запитати.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"Пункти, про які SoLo ще не може запитати: {1}.",
 "Das macht SoLo":"Що робить SoLo",
-"{1} (gilt möglicherweise nicht überall)":"{1} (можливо, діє не всюди)",
 "Fertiger Brief zum Ausdrucken":"Готовий лист для друку",
 "{1} fertige Briefe zum Ausdrucken":"Готові листи для друку: {1}",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"Аркуш для переписування, якщо твоє відомство використовує іншу форму",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"Житло й дохід",
 "Anlage Kind (KiZ 1-AnK)":"Додаток «Дитина» (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"Заява на Elterngeld",
-"bundeseinheitlicher Vordruck":"єдина форма для всієї Німеччини",
 "Formblatt 1":"Форма 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"сама заява на BAföG",
 "Formblatt 3":"Форма 3 (Formblatt 3)",
@@ -6838,4 +6836,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"Загальнофедеральний зразок, файл від району Грос-Герау (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"Форми готуються",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"Хвилинку, SoLo заповнює форми на твоєму пристрої. Твої дані не надсилаються.",
-"gilt möglicherweise nicht überall":"можливо, діє не всюди"}
+"gilt möglicherweise nicht überall":"можливо, діє не всюди",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"Файл від об’єднання громад Герштайн-Раунен (Verbandsgemeinde Herrstein-Rhaunen)"}

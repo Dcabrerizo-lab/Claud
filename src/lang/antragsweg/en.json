@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"There is one detail SoLo cannot ask for yet.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"There are {1} details SoLo cannot ask for yet.",
 "Das macht SoLo":"What SoLo does",
-"{1} (gilt möglicherweise nicht überall)":"{1} (might not be valid everywhere)",
 "Fertiger Brief zum Ausdrucken":"Finished letter to print",
 "{1} fertige Briefe zum Ausdrucken":"{1} finished letters to print",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"Sheet to copy from, in case your office uses a different form",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"Housing and income",
 "Anlage Kind (KiZ 1-AnK)":"Child annex (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"Application for Elterngeld",
-"bundeseinheitlicher Vordruck":"standard form for all of Germany",
 "Formblatt 1":"Form sheet 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"the BAföG application itself",
 "Formblatt 3":"Form sheet 3 (Formblatt 3)",
@@ -6838,4 +6836,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"Nationwide template, file from the district of Groß-Gerau (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"The forms are being prepared",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"One moment, SoLo is filling in the forms on your device. Your details are not being sent.",
-"gilt möglicherweise nicht überall":"might not be valid everywhere"}
+"gilt möglicherweise nicht überall":"might not be valid everywhere",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"File from the association of municipalities Herrstein-Rhaunen (Verbandsgemeinde)"}

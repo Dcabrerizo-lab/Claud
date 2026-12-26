@@ -41,26 +41,48 @@ Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liege
 | Nur ein Bundesland | zusätzlich `VORDRUCKE_LAND=BY` |
 | In die Einzeldatei | `VORDRUCKE_MITLIEFERN=innen` (sprengt die Grenze von 8 MB, siehe Zahlen) |
 
-- Aufgenommen wird nur eine Datei, deren Felder und Text SoLo kennt. Neue Fassung oder geänderter Text: bleibt draußen, bis der Vordruck-Wächter abgearbeitet ist. Sperren werden nicht umgangen.
+- **Haltbarkeit:** Jede Datei gilt höchstens 60 Tage ab Abruf, bei bekanntem Enddatum nur bis dahin (Bayern Wohngeld 28.02.2027; `ENDE` in `tools/vordrucke-mitliefern.js`). Danach nimmt die App sie nicht mehr und zeigt „Formulare vom Amt holen“. Also mindestens alle 60 Tage neu holen und bauen.
+- **Meldet der Vordruck-Wächter eine Änderung: Datei sofort vom Server nehmen.** Dateiname steht in `liste.json` (gleiche Datei kann bei mehreren Ländern stehen). Aus `vordrucke/` löschen genügt: SoLo zeigt dann den Weg mit eigenem Herunterladen. Erst nach Prüfung neu holen, bauen und hochladen.
+- **Textstand:** Seit 26.12.2026 auch für Wohngeld Saarland und Bremen (WG-SL, WG-HB) und alle sieben Lastenzuschuss-Dateien (WGL-…), übernommen aus dem Lauf des Vordruck-Wächters vom selben Tag. Das Werkzeug meldet „kein Vergleichsstand“, falls später einer fehlt.
+- **Abrufdatum:** Beim Holen steht der Tag in `liste.json`. Örtliche Dateien (`--lager`) brauchen daneben `<Kennung>.pdf.abruf` mit dem Tag des Herunterladens (jjjj-mm-tt), sonst bleiben sie draußen. Geht die Uhr des Geräts mehr als einen Tag vor dem Abrufdatum, nimmt die App die Datei nicht.
+- Aufgenommen wird nur eine Datei, deren Felder SoLo kennt und deren Text dem gespeicherten Stand entspricht. Neue Fassung oder geänderter Text: bleibt draußen, bis der Vordruck-Wächter abgearbeitet ist. Sperren werden nicht umgangen.
 - Die App prüft jede Datei beim Laden (Prüfwert) und noch einmal am Fingerabdruck der Felder. Fehlt sie oder ist sie verändert: Seite „Formulare vom Amt holen“.
-- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, HE, SN, Elterngeld): Die App nennt die Herkunft „Bundesweites Muster, Datei von …“.
+- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, HE, SN, Elterngeld): Die App nennt vor dem Ausfüllen die Herkunft („Bundesweites Muster, Datei von …“, Karlsbad: „Datei der Gemeinde Karlsbad“) und „gilt möglicherweise nicht überall“.
 - Die Apps für Android und iPhone holen die Formulare weiter selbst beim Amt; der Schalter wirkt dort nicht. Ohne Internet: Beim ersten Mal muss die Datei von der Website geladen werden, der Service Worker speichert sie nicht.
 
-**Zahlen (25.12.2026):** 62 Einträge, 51 verschiedene Dateien.
+**Zahlen (26.12.2026, mit Lastenzuschuss):** 69 Einträge, 56 verschiedene Dateien.
 
 | Auswahl | Dateien | Größe | gepackt |
 |---|---|---|---|
-| alle Länder | 51 | 50,1 MB | 40,1 MB |
+| alle Länder | 56 | 71,8 MB | 60,3 MB |
 | ein Land, kleinste (HH, NW, SH) | 21 | 14,2 MB | 10,7 MB |
 | Bayern | 27 | 16,5 MB | 12,7 MB |
-| ein Land, größte (Berlin) | 25 | 22,6 MB | 17,6 MB |
+| ein Land, größte (Berlin) | 26 | 28,2 MB | 23,0 MB |
 
 Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 8 MB, heute schon 7,0 MB: Auch ein einzelnes Land passt nicht hinein.
 
-**Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de lehnt den Abruf auch auf GitHub ab (403); mit örtlicher Kopie geprüft, im Bau ohne sie gilt dort der Weg mit eigenem Herunterladen.
+**Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de antwortete auf GitHub mal mit einer Sperre (403), mal mit der Datei (zuletzt 26.12.2026, 69 von 69 geholt). Fehlt sie beim Holen, gilt dort der Weg mit eigenem Herunterladen.
 
-**Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde; auch Dateien der Kreise)? Reicht die Angabe der Herkunft?
-**Text für die Datenschutzerklärung (erst beim Einschalten eintragen):** „Mitgelieferte leere Formulare (Web-Version): Die leeren Formulare der Behörden liegen auf derselben Internetseite wie SoLo. Lässt du einen Antrag ausfüllen, lädt dein Browser die nötigen Formulare von dort. Der Betreiber der Internetseite (GitHub Pages) sieht dabei die Internetadresse deines Geräts und welche Formular-Dateien geladen werden. Das kann zeigen, um welche Leistung und welches Bundesland es geht. Deine Angaben werden nicht gesendet; ausgefüllt wird auf deinem Gerät.“
+**Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde)? Reicht die Angabe der Herkunft? **Rechtsgrundlage** für das Laden der mitgelieferten Formulare von GitHub Pages: Bereitstellung der gewünschten Funktion (Art. 6 Abs. 1 lit. b DSGVO, wie bei „Leere Formulare vom Amt“) oder berechtigtes Interesse (lit. f, wie bei „Diese Website“)? Bundes- und Landesbehörden stehen in `liste.json`. Dateien von Gemeinden und Kreisen einzeln:
+
+| Datei von | Vordruck | SoLo bietet sie an in |
+|---|---|---|
+| Landkreis Zwickau | Elterngeld, bundeseinheitlich (EG-BUND) | allen Ländern außer BY und BW |
+| Stadt Dresden | Wohngeld Mietzuschuss und Lastenzuschuss, bundesweites Muster (WG-SN, WGL-SN) | Sachsen |
+| Kreis Groß-Gerau | Wohngeld Mietzuschuss, bundesweites Muster (WG-HE) | Hessen |
+| Gemeinde Karlsbad | Wohnberechtigungsschein, Anlage 4 zu § 15 LWoFG (WBS-BW) | Baden-Württemberg |
+| Verbandsgemeinde Herrstein-Rhaunen | Wohnberechtigungsschein (WBS-RP) | Landkreis Birkenfeld |
+| Landkreis Göppingen, Landkreis Esslingen, Stadt Rosenheim | Unterhaltsvorschuss (UVG) | nur dort |
+| Landkreis Heilbronn | Bildung und Teilhabe (BUT) | nur dort |
+| Region Hannover, Landkreis Straubing-Bogen | Sozialhilfe (SGB12-H, SGB12-SR) | nur dort |
+
+Dazu Bremen: Datei des Landes Baden-Württemberg (WG-HB, WGL-HB).
+
+**Entwurf für die Datenschutzerklärung (erst beim Einschalten; die öffentliche Erklärung ist unverändert):**
+1. In „Kurz gesagt“ **ergänzen**: „Nur wenn du es antippst, holt die App ein leeres Antragsformular von der Internetseite der Behörde oder, im Browser, von derselben Internetseite wie SoLo, ohne Angaben aus deinem Fall (siehe „Leere Formulare vom Amt“ und „Mitgelieferte leere Formulare“).“
+2. In „Antrag ausfüllen lassen“ den Satz „Die leeren Formulare holt die App … du kannst sie auch selbst laden und auswählen, im Browser geht nur das.“ **ersetzen** durch: „Die leeren Formulare holt die App von der Seite der Behörde, wenn du auf „Antrag erstellen“ tippst (siehe „Leere Formulare vom Amt“). Im Browser liegen die meisten leeren Formulare bei SoLo und werden beim Ausfüllen von derselben Internetseite wie SoLo geladen (siehe „Mitgelieferte leere Formulare“). Fehlt eines oder ist es zu alt, lädst du es selbst bei der Behörde und wählst es aus.“
+3. Nach „Leere Formulare vom Amt“ **neuer Absatz**: „Mitgelieferte leere Formulare (nur im Browser): Lässt du einen Antrag ausfüllen, lädt dein Browser die nötigen leeren Formulare von derselben Internetseite wie SoLo. GitHub Pages, wo diese Internetseite liegt, erfährt dabei deine IP-Adresse, den Zeitpunkt und welche Formular-Dateien geladen werden (siehe „Diese Website (GitHub Pages)“). Das kann zeigen, um welche Leistung und welches Bundesland oder welchen Kreis es geht. Angaben aus deinem Fall werden nicht gesendet; ausgefüllt wird auf deinem Gerät. Dein Browser kann die leeren Formulare zwischenspeichern; sie enthalten keine deiner Angaben. [Rechtsgrundlage: offen, klärt der Anwalt]“
+4. Alle Stellen auch in `docs/datenschutz-ios.html` (gleiche Sätze) ändern.
 
 ## Wohngeld, Mietzuschuss (Erstantrag)
 Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technisch in vier Fassungen. Dazu zwei eigene Vordrucke.

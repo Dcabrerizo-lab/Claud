@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"SoLo încă nu poate întreba despre o informație.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"SoLo încă nu poate întreba despre {1} informații.",
 "Das macht SoLo":"Ce face SoLo",
-"{1} (gilt möglicherweise nicht überall)":"{1} (posibil să nu fie valabil peste tot)",
 "Fertiger Brief zum Ausdrucken":"Scrisoare gata de tipărit",
 "{1} fertige Briefe zum Ausdrucken":"{1} scrisori gata de tipărit",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"Foaie de copiat, în caz că autoritatea ta folosește alt formular",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"Locuință și venit",
 "Anlage Kind (KiZ 1-AnK)":"Anexa copil (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"Cerere pentru Elterngeld",
-"bundeseinheitlicher Vordruck":"formular unic pentru toată Germania",
 "Formblatt 1":"Formularul 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"cererea BAföG propriu-zisă",
 "Formblatt 3":"Formularul 3 (Formblatt 3)",
@@ -6838,4 +6836,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"Model valabil în toată țara, fișier de la districtul Groß-Gerau (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"Formularele se pregătesc",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"Un moment, SoLo completează formularele pe dispozitivul tău. Datele tale nu sunt trimise.",
-"gilt möglicherweise nicht überall":"posibil să nu fie valabil peste tot"}
+"gilt möglicherweise nicht überall":"posibil să nu fie valabil peste tot",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"Fișier de la asociația de comune Herrstein-Rhaunen (Verbandsgemeinde)"}

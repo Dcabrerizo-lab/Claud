@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"Waxaa jirta hal xog oo uusan SoLo weli weydiin karin.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"Waxaa jira {1} xog oo uusan SoLo weli weydiin karin.",
 "Das macht SoLo":"Waxa SoLo qabto",
-"{1} (gilt möglicherweise nicht überall)":"{1} (waxaa suurtagal ah inaanay meel walba ka shaqayn)",
 "Fertiger Brief zum Ausdrucken":"Warqad diyaar u ah daabacaad",
 "{1} fertige Briefe zum Ausdrucken":"{1} warqadood oo diyaar u ah daabacaad",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"Warqadda laga koobiyo, haddii xafiiskaagu foom kale isticmaalo",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"Guriga iyo dakhliga",
 "Anlage Kind (KiZ 1-AnK)":"Lifaaqa ilmaha (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"Codsiga Elterngeld",
-"bundeseinheitlicher Vordruck":"foom isku mid ah oo Jarmalka oo dhan ah",
 "Formblatt 1":"Foomka 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"codsiga BAföG laftiisa",
 "Formblatt 3":"Foomka 3 (Formblatt 3)",
@@ -6836,4 +6834,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"Foom tusaale ah oo dalka oo dhan ah, faylka waxaa laga helay degmada Groß-Gerau (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"Foomamka waa la diyaarinayaa",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"Sug wax yar, SoLo wuxuu foomamka ku buuxinayaa qalabkaaga. Xogtaada lama dirayo.",
-"gilt möglicherweise nicht überall":"waxaa suurtagal ah inaanay meel walba ka shaqayn"}
+"gilt möglicherweise nicht überall":"waxaa suurtagal ah inaanay meel walba ka shaqayn",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"Faylka waxaa laga helay ururka degmooyinka Herrstein-Rhaunen (Verbandsgemeinde)"}

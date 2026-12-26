@@ -103,7 +103,6 @@
 "Eine Angabe kann SoLo noch nicht abfragen.":"توجد معلومة لا يستطيع SoLo السؤال عنها بعد.",
 "{1} Angaben kann SoLo noch nicht abfragen.":"معلومات لا يستطيع SoLo السؤال عنها بعد: {1}.",
 "Das macht SoLo":"ما يفعله SoLo",
-"{1} (gilt möglicherweise nicht überall)":"{1} (قد لا يسري في كل مكان)",
 "Fertiger Brief zum Ausdrucken":"رسالة جاهزة للطباعة",
 "{1} fertige Briefe zum Ausdrucken":"رسائل جاهزة للطباعة: {1}",
 "Blatt zum Abschreiben, falls deine Stelle ein anderes Formular nimmt":"ورقة للنقل منها، إذا كانت جهتك تستخدم استمارة أخرى",
@@ -174,7 +173,6 @@
 "Wohnung und Einkommen":"السكن والدخل",
 "Anlage Kind (KiZ 1-AnK)":"ملحق الطفل (Anlage Kind, KiZ 1-AnK)",
 "Antrag auf Elterngeld":"طلب Elterngeld",
-"bundeseinheitlicher Vordruck":"استمارة موحدة لكل ألمانيا",
 "Formblatt 1":"الاستمارة 1 (Formblatt 1)",
 "der BAföG-Antrag selbst":"طلب BAföG نفسه",
 "Formblatt 3":"الاستمارة 3 (Formblatt 3)",
@@ -6838,4 +6836,5 @@
 "Bundesweites Muster, Datei vom Kreis Groß-Gerau":"نموذج صالح في كل ألمانيا، الملف من دائرة غروس-غيراو (Kreis Groß-Gerau)",
 "Formulare werden vorbereitet":"يجري تجهيز الاستمارات",
 "Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"لحظة من فضلك، يملأ SoLo الاستمارات على جهازك. لا يتم إرسال بياناتك.",
-"gilt möglicherweise nicht überall":"قد لا يسري في كل مكان"}
+"gilt möglicherweise nicht überall":"قد لا يسري في كل مكان",
+"Datei der Verbandsgemeinde Herrstein-Rhaunen":"ملف من اتحاد بلديات هيرشتاين-راونن (Verbandsgemeinde Herrstein-Rhaunen)"}

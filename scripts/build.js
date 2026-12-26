@@ -526,7 +526,8 @@ function render(opts = {}) {
     if (!aw.includes('/*VORDRUCKE-DABEI*/ null')) throw new Error('Marke /*VORDRUCKE-DABEI*/ null fehlt in src/antragsweg-app.js');
     if (vm && vm.art && vm.art !== 'aus' && !opts.native) {
       if (!['daneben', 'innen'].includes(vm.art)) throw new Error('VORDRUCKE_MITLIEFERN: daneben, innen oder aus, nicht „' + vm.art + '“');
-      dabei = require(path.join(ROOT, 'tools', 'vordrucke-mitliefern.js')).lade(vm.ordner, vm.land, new Function(antragswegCode + '; return AntragswegApp;')().DATEIEN); dabei.art = vm.art;
+      dabei = require(path.join(ROOT, 'tools', 'vordrucke-mitliefern.js')).lade(vm.ordner, vm.land, new Function(antragswegCode + '; return AntragswegApp;')().DATEIEN, vm.heute); dabei.art = vm.art;
+      if (dabei.abgelaufen.length) console.log('Abgelaufen, nicht mitgeliefert (neu holen): ' + dabei.abgelaufen.join(', '));
       antragswegCode = antragswegCode.replace('/*VORDRUCKE-DABEI*/ null', () => JSON.stringify(dabei.tabelle));
     }
     parts.app = read('arbeitsplatz.js') + read('pc-ansicht.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
