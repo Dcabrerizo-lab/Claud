@@ -684,7 +684,7 @@ var Antragsfragen = (function () {
     var fertig = c.akte.vorab && c.akte.vorab[T.antrag], vor = fertig && fertig.ab === 'ja' ? { am: A().datumLage(fertig.am, 'vor', tag()) || '' } : null;
     personen.forEach(function (i) {
       var a1 = kopie(c.akte); if (je) a1.personen.forEach(function (p, n) { if (n !== i) je(p); }); var alt = c.akte, e1 = umgebung(T, a1), fragen = false, z = null, li = l.filter(function (x) { return !je || (x.person || 0) === i; }), st;
-      z = N.blatt(e1); if (!z) { fragen = true; z = leuteZeilen(T).concat(blattZeilen(T)); } z = z.map(function (y) { return { gruppe: y.gruppe, name: y.name, wert: y.wert }; }); z = z.concat(kontoZeilen(T, e1, li, z));
+      z = N.blatt(e1); if (!z) { fragen = true; z = leuteZeilen(T).concat(blattZeilen(T)); } z = z.map(function (y) { return { gruppe: y.gruppe, name: y.name, wert: y.wert, id: fragen ? y.id : undefined }; }); z = z.concat(kontoZeilen(T, e1, li, z));
       var hand = []; li.forEach(function (x) { var h = []; try { h = N.vonHand(e1, x); } catch (_) { /* Angaben fehlen noch */ } h.forEach(function (k) { hand.push({ h: k, t: /^beilage:/.test(k) ? handText(T, x, k, [], T.modul() || {}) : '' }); }); });
       // Kindergeld gilt nur ohne Formular, wenn nichts fehlt, was sonst von Hand dazukäme
       var fehlt = gueltigOffen(T).length + (T.antrag === 'kindergeld' ? hand.filter(function (y) { return !/^(unterschrift|unterschriftPartner|datum|titel|bank|bic|konto|steuer|geschlecht|geburtsname|kindergeldnummer)$/.test(y.h); }).length : 0), o = { antrag: T.antrag, a: alt, tag: tag(), land: e1.land, zeilen: z, fragen: fragen, unterlagen: hand, offen: fehlt, personen: [i], stelle: c.stelle ? c.stelle(T.antrag) : null, vorab: vor, viele: personen.length > 1,
@@ -723,8 +723,8 @@ var Antragsfragen = (function () {
   // ---------- Blatt zum Abschreiben, Beiblatt, Brief: druckbar ----------
   function blattZeilen(T) {
     var z = V().fuer(T).blatt(umgebung(T)); if (z) return z;
-var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l, g) { return l.concat(g.liste.map(function (e) { var k = kontext(c.akte, e.x); return { gruppe: g.titel, name: txt(wert(e.q.text, k)), wert: klartext(e.q, k, e.q.lies(k)) }; })); }, []);
-    gueltigOffen(T).forEach(function (e) { if (!e.q) return; var t = txt(wert(e.q.text, kontext(c.akte, e.x))), g = titel(e); if (!l.some(function (y) { return y.gruppe === g && y.name === t; })) l.push({ gruppe: g, name: t, wert: '', fehlt: true }); });
+var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l, g) { return l.concat(g.liste.map(function (e) { var k = kontext(c.akte, e.x); return { gruppe: g.titel, name: txt(wert(e.q.text, k)), wert: klartext(e.q, k, e.q.lies(k)), id: e.x.id }; })); }, []);
+    gueltigOffen(T).forEach(function (e) { if (!e.q) return; var t = txt(wert(e.q.text, kontext(c.akte, e.x))), g = titel(e); if (!l.some(function (y) { return y.gruppe === g && y.name === t; })) l.push({ gruppe: g, name: t, wert: '', fehlt: true, id: e.x.id }); });
     N.formulare(e).forEach(function (x) { N.vonHand(e, x).forEach(function (h) { if (sorte(h) !== 'hand') return; var t = handText(T, x, h, [], T.modul() || {}); if (!l.some(function (y) { return y.name === t; })) l.push({ gruppe: bedingt(t) ? 'Nur wenn es zutrifft' : 'Musst du noch machen', name: t, wert: '' }); }); }); var folge = []; l.forEach(function (y) { if (folge.indexOf(y.gruppe) < 0) folge.push(y.gruppe); });
     return l.sort(function (a, b) { return folge.indexOf(a.gruppe) - folge.indexOf(b.gruppe); });
   }
