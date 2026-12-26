@@ -1910,26 +1910,39 @@
       '<p class="hint empf-such-ort">' + esc(t('f.empfKurz')) + '</p></div></div>'; // ein kurzer Satz statt zwei Absätzen (UX-Nachprüfung 22.11.2026, Nr. 4)
   }
   function mappeTextNeu() {
-    $('mappeText').value = briefIds().map(function (r) { return letterText(r.id); }).concat([sheetText()]).join('\n\n----------------------------------------\n\n');
+    $('mappeText').value = briefIds().map(function (r) { return letterText(r.id); }).concat(sheetTexte()).join('\n\n----------------------------------------\n\n');
   }
   // Brief am Bildschirm (in der Zeile der Leistung hinter „Anschreiben ansehen“): Absender, Empfängerfeld an seiner Stelle, Rest.
   // Der fertige Brief für den Druck steht unsichtbar in #mappeBody (druckSeiten).
   function briefSeite(id) {
     var b = briefTeile(id);
-    return '<article class="page" id="m-brief-' + esc(id) + '" tabindex="-1" lang="de" dir="ltr"><pre>' + esc(b.kopf.join('\n')) + '\n</pre>' + empfHtml(id) + '<pre>' + esc(b.rest.join('\n')) + '</pre></article>';
+    return (ortGeheim(id) ? '<p class="small og-leer no-print" lang="de" dir="ltr">' + esc(OrtGeheim.TEXT.leerWegen) + ' <button type="button" class="linkbtn" data-og-frage="1">' + esc(OrtGeheim.TEXT.zurFrage) + '</button></p>' : '') + '<article class="page" id="m-brief-' + esc(id) + '" tabindex="-1" lang="de" dir="ltr"><pre>' + esc(b.kopf.join('\n')) + '\n</pre>' + empfHtml(id) + '<pre>' + esc(b.rest.join('\n')) + '</pre></article>';
   }
   // Brief in drei Teilen: Absender, Empfänger, Rest. In der Mappe steht das Empfängerfeld am Bildschirm an seiner Stelle im Brief.
+  // Muss der Wohnort vor dem anderen Elternteil geheim bleiben ('ja') oder ist das noch nicht beantwortet ('offen')? Dann nennt kein Schreiben zu Unterhaltsvorschuss
+  // und Bildung und Teilhabe Anschrift, Ort oder Telefon. Eine Regel und ein Speicherort (lotse.akte) für alle Stellen: src/ort-geheim.js, Test [ort-geheim]
+  function ortGeheim(id) { return window.OrtGeheim ? OrtGeheim.fuer(id) : ''; }
+  function ogIds() { return pickedIds().map(function (r) { return r.id; }).filter(function (id) { return id === 'uvg' || id === 'but'; }); }
+  // Frage oder Antwort oben in der Mappe, immer sichtbar (Drucken geht ohne Aufklappen); nur, wenn eines der beiden Schreiben dabei ist
+  function ogZeigen(fokus) {
+    var box = $('mappeOg'); if (!box) return; box.textContent = '';
+    if (window.OrtGeheim) [].slice.call($('aufAntraege').querySelectorAll('.og-leer')).forEach(OrtGeheim.inSprache); // Hinweis am leeren Absender in der App-Sprache; das Schreiben bleibt deutsch
+    var ids = ogIds(), k = window.OrtGeheim && ids.length ? OrtGeheim.kasten(ids, ids.map(function (id) { return Rules.NAMES[id] || id; }), { andere: pickedIds().length > ids.length, nach: function () { buildMappe(); ogZeigen(true); } }) : null;
+    box.hidden = !k; if (!k) return; box.appendChild(k);
+    if (fokus) { var z = k.querySelector('.og-frage, .og-aendern'); if (z) z.focus(); }
+  }
   function letterText(id) { var b = briefTeile(id); return b.kopf.concat([''], b.empf, b.rest).join('\n'); }
   function briefTeile(id) {
-    var a = ANTRAG[id];
-    var K = [
+    var a = ANTRAG[id], og = ortGeheim(id);
+    var K = og === 'ja' ? [blank(person.name)] : og ? [blank(person.name), blank(''), blank('')] : [
       blank(person.name), blank(person.strasse), blank(person.ort)
     ];
-    if (person.tel && person.tel.trim()) K.push('Telefon: ' + person.tel.trim());
+    if (!og && person.tel && person.tel.trim()) K.push('Telefon: ' + person.tel.trim());
     var L = [];
     L.push('', 'Datum: ' + today(), '', 'Betreff: ' + a.betreff, '', 'Sehr geehrte Damen und Herren,', '',
-      a.satz + ' Bitte behandeln Sie dieses Schreiben als meinen Antrag und bestätigen Sie mir den Eingang. Bitte senden Sie mir außerdem die amtlichen Antragsformulare und eine Liste der Unterlagen zu, die Sie von mir benötigen. Die Formulare reiche ich schnellstmöglich nach.',
+      a.satz + (og === 'ja' ? ' Bitte behandeln Sie dieses Schreiben als meinen Antrag. Die Formulare reiche ich schnellstmöglich nach.' : ' Bitte behandeln Sie dieses Schreiben als meinen Antrag und bestätigen Sie mir den Eingang. Bitte senden Sie mir außerdem die amtlichen Antragsformulare und eine Liste der Unterlagen zu, die Sie von mir benötigen. Die Formulare reiche ich schnellstmöglich nach.'),
       '', 'Zu meinem Haushalt gehören: ' + haushaltZeile() + '.', '', 'Mit freundlichen Grüßen', '', '', blank(person.name) + '   (Unterschrift)');
+    if (og === 'ja') L.splice(8, 0, '', OrtGeheim.TEXT.satz);
     return { kopf: K, empf: empfZeilen(id), rest: L };
   }
 
@@ -1991,15 +2004,22 @@
     return b;
   }
 
-  function sheetText() {
+  // Das Angabenblatt liegt jedem Brief bei. Bleibt die Anschrift nur in einem Teil der Schreiben leer (Wohnort geheim), gibt es zwei Blätter: eines ohne Anschrift für
+  // Unterhaltsvorschuss und Bildung und Teilhabe, eines mit Anschrift für alle anderen (Prüferfund W4, 26.12.2026). → [Text, …]
+  function sheetTexte() {
+    var name = function (r) { return r.name; }, alle = pickedIds(), zu = alle.filter(function (r) { return ortGeheim(r.id); }), frei = alle.filter(function (r) { return zu.indexOf(r) < 0; });
+    if (!zu.length) return [sheetText()];
+    var og = ortGeheim(zu[0].id), l = [sheetText(og, 'Nur für: ' + zu.map(name).join(', '))]; if (frei.length) l.unshift(sheetText('', 'Nur für: ' + frei.map(name).join(', ') + '. Nicht abgeben bei: ' + zu.map(name).join(', '))); return l;
+  }
+  function sheetText(og, nurFuer) {
     var s = state, L = [];
-    L.push('Angabenblatt zu meinem Antrag', '(Selbstauskunft aus SoLo – Sozialleistungslotse, Regeln Stand ' + Rules.RULES.stand + ')', '');
-    L.push('Name: ' + blank(person.name), 'Geburtsdatum: ' + blank(Fmt.gebDatum(person.geb)), 'Anschrift: ' + blank(person.strasse) + ', ' + blank(person.ort));
-    if (person.tel && person.tel.trim()) L.push('Telefon: ' + person.tel.trim());
+    L.push('Angabenblatt zu meinem Antrag', '(Selbstauskunft aus SoLo – Sozialleistungslotse, Regeln Stand ' + Rules.RULES.stand + ')'); if (nurFuer) L.push(nurFuer); L.push('');
+    L.push('Name: ' + blank(person.name), 'Geburtsdatum: ' + blank(Fmt.gebDatum(person.geb)), 'Anschrift: ' + (og === 'ja' ? 'teile ich gesondert mit' : og ? blank('') : blank(person.strasse) + ', ' + blank(person.ort)));
+    if (!og && person.tel && person.tel.trim()) L.push('Telefon: ' + person.tel.trim());
     L.push('', 'Haushalt: ' + haushaltZeile());
     if (s.wohnform === 'heim') L.push('Wohnkosten: laut Wohn- und Betreuungsvertrag des Wohnheims (Betrag liegt dem Vertrag bei)');
     else if (s.wohnform === 'eltern' && !s.miete) L.push('Wohnt bei den Eltern, zahlt keine Miete');
-    else L.push('Warmmiete im Monat: ' + money(s.miete) + (s.mietstufe ? ' (Mietenstufe ' + Rules.roman(Number(s.mietstufe)) + ')' : '') + (Number(String(s.heizkosten).replace(',', '.')) > 0 ? ', davon Heizkosten ' + money(s.heizkosten) : ''));
+    else L.push('Warmmiete im Monat: ' + money(s.miete) + (s.mietstufe && !og /* verrät die Gegend */ ? ' (Mietenstufe ' + Rules.roman(Number(s.mietstufe)) + ')' : '') + (Number(String(s.heizkosten).replace(',', '.')) > 0 ? ', davon Heizkosten ' + money(s.heizkosten) : ''));
     var ARTDE = { lohn: 'Lohn oder Gehalt', rente: 'Rente oder Pension', alg: 'Arbeitslosengeld I', kg: 'Krankengeld', eg: 'Elterngeld', selbst: 'Gewinn aus selbstständiger Arbeit', wfbm: 'Lohn aus der Werkstatt für behinderte Menschen', unt: 'Unterhalt für sich selbst (Zahlbetrag)', asylblg: 'Leistungen nach dem Asylbewerberleistungsgesetz', ohne: 'kein Einkommen' };
     var ekZeile = function (i, wer) {
       var art = s['ek' + i + 'Art'];
@@ -2280,7 +2300,7 @@
   function druckSeitenHtml(ids, briefe) {
     var blockHtml = function (x) { return x.t === 'h' && !x.sub ? '<h3>' + esc(x.text) + '</h3>' : x.t === 'h' ? '<h4>' + esc(x.text) + '</h4>' : x.t === 'li' ? '<p class="druck-li">' + esc(x.text) + '</p>' : '<p' + (x.t === 'small' ? ' class="small"' : '') + '>' + esc(x.text) + '</p>'; };
     return briefe.map(function (r) { return '<article class="page nur-druck" lang="de" dir="ltr"><pre id="brief-' + esc(r.id) + '">' + esc(letterText(r.id)) + '</pre></article>'; }).join('') +
-      '<article class="page nur-druck" id="m-angaben" lang="de" dir="ltr"><pre>' + esc(sheetText()) + '</pre></article>' +
+      sheetTexte().map(function (x, i) { return '<article class="page nur-druck" id="m-angaben' + (i ? '-' + (i + 1) : '') + '" lang="de" dir="ltr"><pre>' + esc(x) + '</pre></article>'; }).join('') +
       '<article class="page docs nur-druck" id="m-unterlagen">' + druckUnterlagen(ids).map(blockHtml).join('') + '</article>';
   }
 
@@ -2320,6 +2340,7 @@
     });
     $('mappeBody').innerHTML = ids.length ? druckSeitenHtml(ids, briefe) : '';
     mappeTextNeu();
+    ogZeigen();
     mappeStatus();
   }
   // Empfänger bearbeiten: Brief und Kopiertext sofort angleichen, ohne die Mappe neu aufzubauen (Fokus bleibt im Feld)
@@ -2343,6 +2364,7 @@
       if (ah && window.Ausfuellhilfe) { Ausfuellhilfe.oeffnen(ah.getAttribute('data-afh')); return; } // Ausfüllhilfe
       var aw = ev.target && ev.target.closest && ev.target.closest('[data-aw-start]'), awAuf = aw && antragswegFuer(aw.getAttribute('data-aw-start'));
       if (awAuf) { awAuf(); return; }
+      if (ev.target && ev.target.closest && ev.target.closest('[data-og-frage]')) { var og = $('mappeOg'), oz = og && og.querySelector('.og-frage, .og-aendern'); if (oz) { try { og.scrollIntoView({ behavior: smooth(), block: 'start' }); } catch (e) {} oz.focus({ preventScroll: true }); } return; } // leere Anschrift: zur Frage „Wohnort geheim?“
       var ww =ev.target && ev.target.closest && ev.target.closest('[data-weg-waehlen]');
       if (ww) { // „Weg wählen“: zur Weg-Wahl oben in der Mappe, Fokus auf die erste Möglichkeit
         var r1 = $('pick').querySelector('input[data-weg="' + ww.getAttribute('data-weg-waehlen') + '"]');
@@ -2636,7 +2658,7 @@
     // Briefe und Angabenblatt sind deutsch. Die Unterlagen- und Formularliste folgt der Sprache; Arabisch kann pdf-lib nicht setzen, dort bleibt sie deutsch.
     var pdfLang = pdfRtl() ? 'de' : lang, saved = lang;
     var pages = briefIds().map(function (r) { return { blocks: [{ t: 'pre', text: letterText(r.id) }] }; });
-    pages.push({ blocks: [{ t: 'pre', text: sheetText() }] });
+    sheetTexte().forEach(function (x) { pages.push({ blocks: [{ t: 'pre', text: x }] }); });
     lang = pdfLang;
     try { pages.push({ blocks: druckUnterlagen(pickedIds()) }); } finally { lang = saved; }
     return pages;
@@ -5327,7 +5349,8 @@
   }
   // Mein Ordner: geöffneter Vorgang oben, darunter nur Bereiche mit eigenem Inhalt (Kurzstatus, Sprung); die Vorgänge darunter füllt vgRender
   function ordnerRender() {
-    if (!$('ordnerKarten') || typeof aktAnsicht === 'undefined' || aktAnsicht !== 'ordner') return;
+    if (!$('ordnerKarten') || typeof aktAnsicht === 'undefined') return;
+    if (aktAnsicht !== 'ordner') { if (window.AenderungApp) AenderungApp.render(); return; } // Karte auf der Startseite: auch nach dem Laden, Entsperren und Vorgangswechsel
     var ul = $('ordnerKarten'); ul.innerHTML = '';
     var zeile = function (id, titel, status, sym, fn) {
       var li = vgEl('li'), b = vgEl('button', 'zeile'); b.type = 'button'; b.id = 'or-' + id;
@@ -6395,7 +6418,7 @@
       anschrift: function () { return person.strasse ? { str: person.strasse, plz: state.plz, ort: String(person.ort || '').replace(/\d/g, '') } : null; },
       akte: function () { var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); return a; },
       zeigen: function () { herkunft = {}; zeigeAnsicht('ordner', false); usZeigen('ordner', 'aenderung', true); }, zurueck: function () { usZeigen('ordner', 'antraege', true); },
-      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }, warten: function () { return !!window.AntragswegApp && AntragswegApp.checkFaellig(function () { AenderungApp.render(); }); }, nurLesen: function () { return !!rsAnsicht; } // Ansicht für Ratsuchende: nur ansehen
+      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }, warten: function () { return !!window.AntragswegApp && AntragswegApp.checkFaellig(function () { AenderungApp.nachgeladen(); }); }, nurLesen: function () { return !!rsAnsicht; } // Ansicht für Ratsuchende: nur ansehen
     });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.
@@ -6472,6 +6495,15 @@
     var hier = /^\d{5}$/.test(String(state.plz || '')) ? String(state.plz) : (String(person.ort || '').match(/\b\d{5}\b/) || [''])[0];
     var b = Behoerden.available() ? Behoerden.fuer(id, aktAgs()) : null, eigen = Object.prototype.hasOwnProperty.call(empfEdit, id), passt = !!hier && (!plz || plz === hier), sicher = passt && (eigen || !!(b && b.anschrift && b.anschrift.length && !b.weiter));
     return { betreff: a.betreff, satz: a.satz.split(/\.\s+(?=[A-ZÄÖÜ])/)[0].replace(/\.$/, '') + '.', empfaenger: sicher ? empfZeilen(id) : [Rules.zustLand(id, state.bundesland) && passt ? Rules.zustLand(id, state.bundesland) : a.stelle], sicher: sicher, suche: empfSuchUrl(id), absender: [person.name, person.strasse, person.ort].map(function (x) { return String(x || '').trim(); }) };
+  }
+  // „Wohnort geheim?“ (src/ort-geheim.js): liest und schreibt nur die Akte des geöffneten Vorgangs. Klientenblatt eines anderen Vorgangs: dessen Akte und Anträge (kbMitVorgang)
+  if (window.OrtGeheim) {
+    var ogLies = function (k) { if (ogFremd) return ogFremd[k] || null; var w = null; Store.get(k, function (v) { w = v; }); return w; };
+    OrtGeheim.init({
+      akte: function () { return ogLies('lotse.akte'); }, state: function () { return state; },
+      antraege: function () { try { return JSON.parse(ogLies('lotse.antraege') || 'null'); } catch (e) { return null; } },
+      setzen: function (antwort, text) { return !ogFremd && Store.set('lotse.akte', text) !== false; }
+    });
   }
   if (window.BescheidAbgleich && window.AntragswegApp) {
     BescheidAbgleich.init({
@@ -6552,7 +6584,7 @@
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
-      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); if (aktAnsicht === 'briefe' && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } }, // zweites: im Antrag oder auf der Seite danach wurde vielleicht etwas geändert
+      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); if (pickedIds().length) buildMappe(); /* Mappe hinter dem Antrag: Antwort „Wohnort geheim?“ gilt sofort */ if (aktAnsicht === 'briefe' && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } }, // letztes: im Antrag oder auf der Seite danach wurde vielleicht etwas geändert
       zumCheck: function () { oeffneVon('leistungen', false); },
       mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { oeffneVon('leistungen', false); mappeOeffnenMit(); } : null; },
       // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
@@ -6621,8 +6653,10 @@
   }
   // ----- „Für Klient zusammenstellen“ (src/klient.js, nur Beratungsmodus): Inhalt aus vorhandenen Ergebnissen, kein neuer Rechtsinhalt -----
   // Anderer Vorgang: dessen Angaben nur für die Dauer des Aufrufs einsetzen (Rechnen, Texte), danach den geöffneten Stand zurück. Nichts wird gespeichert.
+  var ogFremd = null;
   function kbMitVorgang(daten, fn) {
     if (!daten) return fn(null);
+    ogFremd = daten;
     var alt = { s: state, p: person, h: haken, o: lastOut };
     var lies = function (k) { var v = daten[k]; if (v == null) return null; if (typeof v !== 'string') return v; try { return JSON.parse(v); } catch (e) { return null; } };
     try {
@@ -6635,7 +6669,7 @@
       haken = hk && typeof hk === 'object' ? hk : {};
       lastOut = d && d.s ? Rules.evaluate(state) : null;
       return fn(daten);
-    } finally { state = alt.s; person = alt.p; haken = alt.h; lastOut = alt.o; }
+    } finally { ogFremd = null; state = alt.s; person = alt.p; haken = alt.h; lastOut = alt.o; }
   }
   // Widersprüche aus „Brief prüfen“ (lotse.schreiben) als Musterschreiben fürs Klientenblatt: deutsch, unverändert (2-W1, David 13.12.2026)
   function schreibenListe(roh) {

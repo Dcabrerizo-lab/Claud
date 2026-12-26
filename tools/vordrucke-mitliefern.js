@@ -11,6 +11,8 @@ const AGS = ['', 'SH', 'HH', 'NI', 'HB', 'NW', 'HE', 'RP', 'BW', 'BY', 'SL', 'BE
 // Eine mitgelieferte Datei kann veralten: höchstens TAGE nach dem Abruf benutzen, bei bekanntem Enddatum des Vordrucks nur bis dahin. Danach gilt in der App der Weg ohne sie
 const TAGE = 60, ENDE = { 'WG-BY': '2027-02-28' /* Bekanntmachung BayMBl. 2022 Nr. 166, docs/VORDRUCKE-LAENDER.md; nach Prüfung der neuen Fassung anpassen */ };
 const giltBis = (id, abruf) => { const d = new Date(abruf + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + TAGE); return [d.toISOString().slice(0, 10), ENDE[id.split('#')[0]]].filter(Boolean).sort()[0]; };
+// Tag des Herunterladens steht neben der Datei (<Kennung>.pdf.abruf); das Änderungsdatum der Datei sagt darüber nichts
+const abrufVon = (f) => { const t = fs.existsSync(f + '.abruf') ? fs.readFileSync(f + '.abruf', 'utf8').trim() : ''; return /^\d{4}-\d\d-\d\d$/.test(t) ? t : ''; };
 const ausserhalb = (o) => path.relative(ROOT, path.resolve(o)).startsWith('..');
 // Kürzel (abrufId in src/antragsweg-app.js) → Länder, in denen SoLo die Datei anbietet; null = bundesweit
 function laender(id, D) {
@@ -49,9 +51,9 @@ async function main(a) {
     const nicht = (t) => { ohne.push(id + ': ' + t); console.log('– ' + id + ': ' + t); }; if (!v) { nicht('fehlt im Vordruck-Wächter'); continue; }
     if (!roh.has(v.url)) {
       const da = lager && [v.id, n].map((x) => path.join(lager, x + '.pdf')).find((f) => fs.existsSync(f)), r = da ? { status: 200, typ: '', bytes: fs.readFileSync(da) } : lager && a.includes('--ohne-netz') ? { fehler: 'keine örtliche Datei' } : await V.hole(v.url), l = V.lage(r, 'pdf');
-      let e; if (l) e = { nicht: l.tot || l.nicht }; else try { e = await V.lesen(w, r.bytes, L.fassungen); e.bytes = r.bytes; e.abruf = (da ? fs.statSync(da).mtime : new Date()).toISOString().slice(0, 10); } catch (x) { e = { nicht: 'nicht lesbar (' + x.message + ')' }; } roh.set(v.url, e);
+      let e; if (l) e = { nicht: l.tot || l.nicht }; else try { e = await V.lesen(w, r.bytes, L.fassungen); e.bytes = r.bytes; e.abruf = da ? abrufVon(da) : new Date().toISOString().slice(0, 10); } catch (x) { e = { nicht: 'nicht lesbar (' + x.message + ')' }; } roh.set(v.url, e);
     }
-    const e = roh.get(v.url), s = stand[v.id]; if (e.nicht) { nicht(e.nicht); continue; }
+    const e = roh.get(v.url), s = stand[v.id]; if (e.nicht) { nicht(e.nicht); continue; } if (!e.abruf) { nicht('Abrufdatum unbekannt (Datei <Kennung>.pdf.abruf mit jjjj-mm-tt fehlt im Ordner von --lager)'); continue; }
     if (!v.fassungen.some((x) => x.id === e.fassung)) { nicht('unbekannte Fassung, erst der Vordruck-Wächter'); continue; }
     if (s && s.text && JSON.stringify(s.text) !== JSON.stringify(e.text)) { nicht('Text geändert, erst der Vordruck-Wächter'); continue; }
     const sha256 = crypto.createHash('sha256').update(e.bytes).digest('hex'), datei = sha256.slice(0, 16) + '.pdf'; fs.writeFileSync(path.join(nach, datei), e.bytes); liste[id] = { datei, sha256, groesse: e.bytes.length, fassung: e.fassung, url: v.url, abruf: e.abruf };
@@ -61,5 +63,5 @@ async function main(a) {
   console.log('\n' + Object.keys(liste).length + ' von ' + (Object.keys(liste).length + ohne.length) + ' Vordrucken bereit in ' + nach + '. Nicht veröffentlichen, bis der Anwalt zugestimmt hat.' + (ohne.length ? '\nIn der App weiter mit eigenem Herunterladen:\n' + ohne.join('\n') : ''));
   return 0;
 }
-module.exports = { TAGE, ENDE, giltBis, lade, laender, passt, zahlen, ausserhalb, LAENDER };
+module.exports = { abrufVon, TAGE, ENDE, giltBis, lade, laender, passt, zahlen, ausserhalb, LAENDER };
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e.message); process.exit(2); });

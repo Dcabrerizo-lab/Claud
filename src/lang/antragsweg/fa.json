@@ -6683,7 +6683,7 @@
 "Gib die Schreiben am besten selbst ab und sag dort, wie das Amt dich erreicht.":"بهتر است نامه‌ها را خودتان تحویل دهید و آنجا بگویید اداره چگونه می‌تواند با شما تماس بگیرد.",
 "Kannst du nicht hingehen, ruf vorher an und frag, wie du deine Anschrift sicher mitteilst.":"اگر نمی‌توانید بروید، از قبل زنگ بزنید و بپرسید چگونه نشانی خود را امن اطلاع دهید.",
 "Schreib sie nicht auf den Umschlag.":"نشانی خود را روی پاکت ننویسید.",
-"Frag auch, ob das Amt den anderen Elternteil anschreibt: Am Absender kann er die Stadt erkennen.":"همچنین بپرسید آیا اداره به پدر یا مادر دیگر نامه می‌فرستد: از روی فرستنده می‌توان شهر را شناخت.",
+"Frag auch, ob das Amt den anderen Elternteil anschreibt: Am Absender kann er die Stadt erkennen.":"همچنین بپرسید آیا اداره به پدر یا مادر دیگر نامه می‌فرستد: از روی نشانی فرستنده می‌توان فهمید در کدام شهر زندگی می‌کنید.",
 "In deinen anderen Schreiben steht deine Anschrift.":"در نامه‌های دیگر شما نشانی شما نوشته شده است.",
 "Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf.":"به اداره بگویید یا بنویسید که اجازه ندارد نشانی شما را به کسی بدهد.",
 "Deine Anschrift ist hier leer.":"نشانی شما اینجا خالی است.",
@@ -6720,7 +6720,7 @@
 "Euer Wohnort soll geheim bleiben. Deine Anschrift steht deshalb nicht in diesen Schreiben: {1}.":"محل زندگی شما باید محرمانه بماند. برای همین نشانی شما در این نامه‌ها نیست: {1}.",
 "Euer Wohnort soll geheim bleiben. Deine Anschrift steht deshalb nicht in diesem Schreiben.":"محل زندگی شما باید محرمانه بماند. برای همین نشانی شما در این نامه نیست.",
 "Euer Wohnort soll geheim bleiben. Deine Anschrift steht deshalb nicht im Brief.":"محل زندگی شما باید محرمانه بماند. برای همین نشانی شما در نامه نیست.",
-"Gib die Schreiben am besten selbst ab und sag dort, wie das Amt dich erreicht. Kannst du nicht hingehen, ruf vorher an und frag, wie du deine Anschrift sicher mitteilst. Schreib sie nicht auf den Umschlag. Frag auch, ob das Amt den anderen Elternteil anschreibt: Am Absender kann er die Stadt erkennen.":"بهتر است نامه‌ها را خودتان تحویل دهید و آنجا بگویید اداره چگونه می‌تواند با شما تماس بگیرد. اگر نمی‌توانید بروید، از قبل زنگ بزنید و بپرسید چگونه نشانی خود را امن اطلاع دهید. نشانی خود را روی پاکت ننویسید. همچنین بپرسید آیا اداره به پدر یا مادر دیگر نامه می‌فرستد: از روی فرستنده می‌توان شهر را شناخت.",
+"Gib die Schreiben am besten selbst ab und sag dort, wie das Amt dich erreicht. Kannst du nicht hingehen, ruf vorher an und frag, wie du deine Anschrift sicher mitteilst. Schreib sie nicht auf den Umschlag. Frag auch, ob das Amt den anderen Elternteil anschreibt: Am Absender kann er die Stadt erkennen.":"بهتر است نامه‌ها را خودتان تحویل دهید و آنجا بگویید اداره چگونه می‌تواند با شما تماس بگیرد. اگر نمی‌توانید بروید، از قبل زنگ بزنید و بپرسید چگونه نشانی خود را امن اطلاع دهید. نشانی خود را روی پاکت ننویسید. همچنین بپرسید آیا اداره به پدر یا مادر دیگر نامه می‌فرستد: از روی نشانی فرستنده می‌توان فهمید در کدام شهر زندگی می‌کنید.",
 "In deinen anderen Schreiben steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf.":"در نامه‌های دیگر شما نشانی شما نوشته شده است. به اداره بگویید یا بنویسید که اجازه ندارد نشانی شما را به کسی بدهد.",
 "Deine Anschrift ist hier leer. Den Grund und die Frage dazu findest du oben auf dieser Seite.":"نشانی شما اینجا خالی است. دلیل و پرسش مربوط به آن را در بالای این صفحه پیدا می‌کنید.",
 "Die Anschrift darf der andere Elternteil nicht erfahren. Nicht in Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennen.":"پدر یا مادر دیگر نباید نشانی را بداند. در نامه‌های مربوط به Unterhaltsvorschuss و Bildung und Teilhabe ننویسید.",
@@ -6734,4 +6734,8 @@
 "Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf.":"پدر یا مادر دیگر نباید بداند شما کجا زندگی می‌کنید. نشانی شما در این درخواست نوشته شده است. به اداره بگویید یا بنویسید که اجازه ندارد نشانی شما را به کسی بدهد.",
 "Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"پدر یا مادر دیگر نباید بداند شما کجا زندگی می‌کنید. نشانی شما در این درخواست نوشته شده است. به اداره بگویید یا بنویسید که اجازه ندارد نشانی شما را به کسی بدهد. این فرم را برای امضا به پدر یا مادر دیگر ندهید. از قبل از Elterngeldstelle (دفتر Elterngeld) بپرسید.",
 "Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"این فرم را برای امضا به پدر یا مادر دیگر ندهید. از قبل از Elterngeldstelle (دفتر Elterngeld) بپرسید.",
-"Das ließ sich nicht speichern. Deine Anschrift bleibt leer.":"ذخیره نشد. نشانی شما خالی می‌ماند."}
+"Das ließ sich nicht speichern. Deine Anschrift bleibt leer.":"ذخیره نشد. نشانی شما خالی می‌ماند.",
+"Bei {1} hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.":"برای {1} «بله» گفته‌اید. در این صورت محل باید محرمانه بماند. این برای همه فرزندان است.",
+"Bei einem anderen Kind hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.":"برای فرزند دیگری «بله» گفته‌اید. در این صورت محل باید محرمانه بماند. این برای همه فرزندان است.",
+"Anschrift in den Schreiben":"نشانی در نامه‌ها",
+"In diesem Brief steht noch deine Anschrift.":"نشانی شما هنوز در این نامه هست."}

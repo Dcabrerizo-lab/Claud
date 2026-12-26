@@ -52,7 +52,9 @@ var AntragswegApp = (function () {
     veraltet: function (id) { var v = null, a = null; if (ctx && ctx.vorgang()) ctx.laden('lotse.akte', function (x) { v = x; }); try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } return !!(((a || {}).erzeugt || {})[{ hlu: 'gsa', bab: 'bafoeg' }[id] || id] || {}).alt; },
     laden: laden,
     // „Das ändert sich für dich“ wartet, solange erst zu klären ist, ob Check oder Antrag stimmt. Ohne Antrag im Vorgang nie; sonst Modul laden und danach neu fragen (dann())
-    checkFaellig: function (dann) { var v = null; if (!ctx || !ctx.vorgang()) return false; ctx.laden('lotse.akte', function (x) { v = x; }); if (!v || geladenOhne) return false; var id = ctx.vorgang(); laden(function (a) { if (!a) geladenOhne = true; if (dann && ctx.vorgang() === id) dann(); }); return true; },
+    checkFaellig: function (dann) { var v = null; if (!ctx || !ctx.vorgang()) return false; ctx.laden('lotse.akte', function (x) { v = x; }); if (!v || geladenOhne) return false; var id = ctx.vorgang(), gleich = true;
+      laden(function (a) { if (!a) geladenOhne = true; if (!gleich && dann && ctx.vorgang() === id) dann(); }); gleich = false; // sofort geladen (Web) oder nicht ladbar: gleich die richtige Antwort, kein zweites Zeichnen mittendrin
+      return geladenOhne ? false : echt ? echt.checkFaellig() : true; },
     // Über dem Ergebnis: Angaben aus dem Antrag auch für den Check nutzen (src/akte-check-app.js). Nur laden, wenn es im Vorgang einen Antrag gibt; nach einem Vorgangswechsel zeigt das neue Ergebnis selbst
     karte: function (ziel, mal) {
       var v = null; clearTimeout(karteUhr); if (document.readyState === 'loading' || !ctx || !ctx.vorgang()) { if ((mal || 0) < 40) karteUhr = setTimeout(function () { lader.karte(ziel, (mal || 0) + 1); }, 250); return; } // beim Start ist das Ergebnis schon gezeichnet, bevor der Vorgang bereit ist und der Datenblock am Ende der Seite da ist

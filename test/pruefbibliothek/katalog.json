@@ -4983,6 +4983,177 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-ort-geheim",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort vor dem anderen Elternteil geheim oder noch nicht beantwortet: kein Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennt Straße, Postleitzahl oder Telefon (kurzer Brief vorab, Anschreiben, Angabenblatt, Kopiertext, Sachstandsanfrage, Vordruck, Blatt); Gegenprobe nicht geheim; Kindergeld, Kinderzuschlag, Elterngeld, Wohngeld, Sozialhilfe, Weiterbewilligung und Jobcenter-Anlagen warnen",
+   "herkunft": "Prüferfund 26.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-schreiben"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-mappe",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort geheim, nie gefragt: Drucken direkt aus der Antragsmappe und Sachstandsanfrage nennen keine Anschrift zu Unterhaltsvorschuss und Bildung und Teilhabe, bis die Frage beantwortet ist; auch wenn der Vorschuss schon läuft; eine Antwort gilt für Mappe, Sachstandsanfrage und Antrag",
+   "herkunft": "Prüferfund 26.12.2026 (W1)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-mappe"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-weitergabe",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Weitergabe in beide Richtungen: Geht die Anschrift mit, geht immer das Merkmal „Wohnort geheim“ (ja, noch nicht geklärt) mit, auch ohne Haken „Angaben für Anträge“; Hinweis vor dem Senden, in der Vorschau und nach dem Übernehmen; die Schreiben beim Empfänger und nach dem Rückweg halten sich daran",
+   "herkunft": "Prüferfund 26.12.2026 (W2)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-weitergabe"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-regel",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort geheim: eine Regel für alle Stellen (src/ort-geheim.js), jede Stelle wird mit derselben Falltabelle verglichen; ein „nein“ gilt nie für einen anderen Elternteil; Kind mit „ja“ entfernt: neu fragen",
+   "herkunft": "Prüferfund 26.12.2026 (W3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-regel"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-erklaert",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Jede leere Anschrift wird erklärt, mit Knopf zur Frage; gemischte Anträge: zwei Angabenblätter, eines ohne Anschrift und Mietenstufe, eines mit Anschrift für die anderen Anträge",
+   "herkunft": "Prüferfund 26.12.2026 (W4)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-erklaert"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-post",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Wohnort geheim: keine Bitte um Post, kein Einschreiben, sondern Hinweis zum Abgeben, Anrufen und zum Umschlag",
+   "herkunft": "Prüferfund 26.12.2026 (W5)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-post"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "„Wohnort geheim?“ in der App-Sprache (Arabisch, Türkisch; Mappe, Hinweis am leeren Absender, Sachstandsanfrage, vor dem Senden, beim Empfänger, Rückweg): nichts bleibt deutsch, „Ja“ nimmt die Anschrift weg, „Nein“ zeigt sie, Schreiben ans Amt bleiben deutsch",
+   "herkunft": "Auftrag 26.12.2026: Die Hinweise schützen Menschen und standen außerhalb des Antragswegs nur auf Deutsch",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim-browser.js#og-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-absender",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Jede Stelle, die den Absender in ein Schreiben holt, ist mit Begründung eingetragen und fragt die Regel „Wohnort geheim“; eine neue Stelle macht den Test rot",
+   "herkunft": "Fund 26.12.2026: Änderungsmitteilung zum Unterhaltsvorschuss nannte die Anschrift",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-absender"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-rueckweg",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Rückweg von der Beratungsstelle: Ein „nein“ zur Geheimhaltung gilt nur, wenn im offenen Vorgang selbst schon „nein“ steht; auch bei zweimal geöffneter Datei und wenn ein anderer Vorgang offen ist, bleibt die Anschrift bis zur eigenen Antwort leer",
+   "herkunft": "Prüfung dc30c235, 26.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-rueckweg"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-auszug",
    "bereich": "Bedienung",
    "pruefung": "Zieht die Person aus, für die ein Antrag läuft (Rundfunkbeitrag, Schwerbehindertenausweis, Pflegegrad, BAföG, Arbeitslosengeld, Asylbewerberleistungen; Partner, Kind ab 18, andere), bleibt keine für sie gegebene Antwort bei einer anderen Person; anderes Kind in derselben Zeile der Kinder-Liste erbt nichts; Berichtigung bleibt dasselbe Kind",
@@ -5153,7 +5324,7 @@
    ],
    "turnus": "jede Änderung"
   },
-    {
+  {
    "id": "af-kette-bescheid-abgleich",
    "bereich": "Bedienung",
    "pruefung": "Antrag und Check verschieden bei Personen, Miete, Heizung oder Einkommen: Hinweis mit Knöpfen über der Bescheid-Prüfung und direkt über dem Ergebnis, nie „stimmt überein“ ohne ihn (4 Bescheidarten × privat/Beratung); Gegenprobe ohne Unterschied; nach dem Klären weg, nach neuer Änderung wieder da; jede Angabe, die die Bescheid-Prüfung aus dem Check liest, wird verglichen (Liste aus dem Code), auch „Antrag ja, Check ohne Haken“; nichts bleibt nach Vorgangswechsel oder Löschen",
@@ -5171,7 +5342,7 @@
     "github"
    ],
    "turnus": "jede Änderung"
-    },
+  },
   {
    "id": "re-rundfunk-koppeln",
    "bereich": "Rechnen/Recht",
@@ -8181,6 +8352,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-sprachwechsel-ruhe",
+   "bereich": "Sprachen",
+   "pruefung": "Sprachwechsel bei offener Seite in allen 13 Sprachen: Die Seite kommt zur Ruhe, kein Text springt hin und her, nichts friert ein (Start mit Karte, Meine Anträge, Das ändert sich für dich mit und ohne Klärung, Ergebnis, Mappe, Anträge, Belege; geöffnet auf Türkisch und auf Deutsch)",
+   "herkunft": "Fund 26.12.2026 (2ff9dfe3: zwei Übersetzer im selben Kasten)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-sprachwechsel-ruhe-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ae-vergleich",
    "bereich": "Rechnen/Recht",
    "pruefung": "Hat sich etwas geändert? Vergleich mit dem Stand des Antrags (src/aenderung.js): Miete, Lohn, Kind geboren, 6/18/25, Partner, Umzug, mehrere kleine Änderungen zusammen, neue Werte; ohne Änderung meldet kein Fall der Fallbibliothek etwas, Rundung nie",
@@ -8497,6 +8687,25 @@
    "test": [
     "test/test-aenderung.js#aend-ende",
     "test/test-aenderung-app-browser.js#aend-ende"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-naht",
+   "bereich": "Bedienung",
+   "pruefung": "Naht zwischen „Das ändert sich für dich“ und der Klärung Check gegen Antrag: Solange ein Widerspruch offen ist, bleibt die Erinnerung ans Ende der Bewilligung, sonst führt eine kleine Karte zur Klärung; nie ein Vergleich mit ungeklärten Angaben; nach „Später“ oder „Übernehmen“ sofort die richtige Karte; nach Neustart, Entsperren und Vorgangswechsel genau eine Karte ohne Seitenwechsel; Klärung erreichbar, egal wo der Check steht (Ablauf im Einzelnen: Marke naht-karte in test/test-akte-check-app.js, Eintrag af-akte-check-app)",
+   "herkunft": "Opus-Prüfung 26.12.2026 (einbau-2 16a082dd)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-naht"
    ],
    "fassungen": [
     "start"
