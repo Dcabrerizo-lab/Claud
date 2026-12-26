@@ -7547,6 +7547,28 @@
    "stufe": 1
   },
   {
+   "id": "bf-kleine-listen-3",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Kleine Listen, dritter Teil: „Bedarf für Unterkunft“ und „Heizung“ in eigenen Zeilen gelesen; Kontoauszug mit dem Betrag am Ende der zweiten Zeile (Tag und Text bei der richtigen Buchung, nicht eindeutig → „unklar“) und Strom in der Miete; Frist aus demselben Brief nach dem Neuladen berichtigt → eine Frist, anderer Brief bleibt; Statistik: „unter 3“ bei Sprachen nicht ausrechenbar – je mit Gegenprobe",
+   "herkunft": "Auftrag 26.12.2026 (ältere kleine Funde)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kleine-listen-3.js#kl3-brief",
+    "test/test-kleine-listen-3.js#kl3-konto",
+    "test/test-kleine-listen-3.js#kl3-frist",
+    "test/test-kleine-listen-3.js#kl3-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "bf-frist-fremd",
    "bereich": "Brief/Fristen",
    "pruefung": "Zwei Briefe derselben Stelle mit demselben Tag (oder eine selbst eingetragene gleiche Frist): „steht schon in Mein Ordner“, danach Datum berichtigt → die vorhandene Frist bleibt, nur die in diesem Kasten neu gemerkte wird ersetzt, auch nach „Rückgängig“",

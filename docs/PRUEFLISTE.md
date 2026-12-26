@@ -1656,3 +1656,12 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt (§ 6a Abs. 1a Nr. 3 BKGG, nennt SGB II und SGB XII; § 6a Abs. 7 BKGG) | ✓ | `antrag-vorab` |
 | Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt (§ 6a Abs. 1a Nr. 3 BKGG) | ✓ | `antrag-vorab` |
 | „Diese Frist steht schon in Mein Ordner“: Die Frist eines anderen Briefs oder eine selbst eingetragene wird nie ersetzt oder gelöscht, auch wenn das Datum danach berichtigt wird (Datenverlust, Prüfung 26.12.2026) | ✓ | `kl-fremd` |
+
+## Kleine Listen, dritter Teil (26.12.2026)
+
+| Regel | Status | Test |
+|---|---|---|
+| Bescheid lesen (Jobcenter, Sozialamt): „Bedarf für Unterkunft“, „Kosten für Unterkunft“ und Zeilen mit Aufzählungsstrich gelten wie „Unterkunft“; Summe mit Heizung nur bei passendem Gesamtbedarf, „tatsächliche Aufwendungen“ allein nie als anerkannt | ✓ | `kl3-brief` |
+| Kontoauszug: Betrag erst am Ende einer späteren Textzeile gehört zur Zeile mit dem Datum darüber, ohne Hinweis nur bei durchgehend gleichem Aufbau, sonst „unklar“; „Strom inkl.“ und „Heizung und Strom“ in der Miete mit Hinweis | ✓ | `kl3-konto` |
+| Frist aus einem Brief: Nach dem Neuladen erkennt SoLo denselben Brief an einer Prüfsumme (kein Brieftext gespeichert); berichtigtes Datum ersetzt die alte Frist, „Rückgängig“ holt sie zurück; ein anderer Brief mit demselben Tag bleibt | ✓ | `kl3-frist` |
+| Statistik: „unter 3“ bei einer Sprache ist nicht aus der Zahl der Vorgänge ausrechenbar (zweiter Wert „mindestens 3“ oder Monat ohne Aufteilung) | ✓ | `kl3-sprache` |
