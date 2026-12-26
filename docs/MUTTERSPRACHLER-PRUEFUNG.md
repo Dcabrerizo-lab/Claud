@@ -4,6 +4,26 @@ Stand: 14.12.2026. Schlüssel, die neu dazugekommen oder geändert und noch von 
 Die Excel-Pakete für Ehrenamtliche (`node tools/sprachpakete.js`, Anleitung `docs/SPRACHPRUEFUNG.md`) enthalten sie automatisch.
 Nach der Prüfung die Zeilen hier streichen. Begriffe wurden gegen die bestehenden Übersetzungen der App abgeglichen (siehe je Abschnitt).
 
+
+## ZUERST PRÜFEN, schützt Menschen: Wohnort vor dem anderen Elternteil geheim (26.12.2026, alle 12 Sprachen)
+
+Wer vor dem anderen Elternteil geschützt werden muss, verlässt sich auf diese Sätze. Von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Bitte jeden Satz einzeln prüfen, in jeder Sprache, vor der ersten Nutzung. Die Übersetzungen stehen in `src/lang/antragsweg/<Sprache>.json` unter dem deutschen Satz.
+
+| Deutsch | Muss eindeutig sein |
+|---|---|
+| Muss euer Wohnort vor dem anderen Elternteil geheim bleiben? | Der andere Elternteil darf nicht erfahren, wo die Familie wohnt |
+| Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. | Vier Beispiele, jedes allein genügt; Mutter oder Vater |
+| Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber. | „Ja“ heißt wie der Knopf |
+| Deine Anschrift steht deshalb nicht in diesen Schreiben. / Deine Anschrift steht in allen Schreiben. | Verneinung und Gegenteil nicht verwechselbar |
+| Schreib sie nicht auf den Umschlag. | Verbot |
+| Am Absender kann er die Stadt erkennen. | Gemeint ist der Absender auf dem Brief des Amtes |
+| Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. | „darf nicht“, keine Bitte |
+| Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. | Verneinung |
+| Bewahre den Brief so auf, dass der andere Elternteil ihn nicht findet. | Verneinung |
+| Die Beratungsstelle hat eingetragen: Wohnort muss nicht geheim bleiben. | „muss nicht“ (ist nicht nötig), nicht „darf nicht“ |
+
+„Der andere Elternteil“ ist bewusst ohne Geschlecht übersetzt: ar الطرف الآخر من الوالدين, fa پدر یا مادر دیگر, ps بل والد یا والده. In älteren Texten des Antragswegs steht noch ar الوالد الآخر, fa والد دیگر, ps بل والد. Klingt das nach „Vater“?
+
 ## Design „Stil 4“, Startseite (Schlüssel `dw.*` in `src/lang/bausteine/<Sprache>.json`)
 
 Abgleich mit der App: „Check“ wie `rules.sum`, „Frist“ wie `fri.h`, „Bescheid prüfen“ wie `ant.bescheid`, „Antragsmappe“ wie `ordner.mappe`, „Ausfüllhilfe“ wie `afh.ui.h`, „Pflegegrad“ wie `pflege.n` (fa, fa-AF, ps, so: deutsches Fachwort wie in der App). Anrede: Du-Form der App bzw. neutral (Knöpfe als Befehl wie `akt.antrag`); Persisch, Dari, Paschtu höflich. Gruß „Hallo“ neutral übersetzt (ru „Здравствуйте“, pl „Dzień dobry“). Arabisch, Persisch, Dari, Paschtu: von rechts nach links.
