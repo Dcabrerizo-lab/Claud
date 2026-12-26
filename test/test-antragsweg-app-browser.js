@@ -74,7 +74,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   // Darstellung: nichts ragt heraus, Knöpfe mindestens 44 px, Fokus sichtbar
   let bildNr = 0;
   const masse = async (wo, foto) => {
-    const m = await p.evaluate(() => { const s = document.getElementById('aw'), r = [...s.querySelectorAll('button, a, input:not(.vh), summary')].filter((e) => e.getClientRects().length).map((e) => { const x = e.getBoundingClientRect(); return { t: (e.textContent || e.id).trim().slice(0, 30), h: x.height, l: x.left, r: x.right }; });
+    const m = await p.evaluate(() => { const s = document.getElementById('aw'), r = [...s.querySelectorAll('button, a, input:not(.vh):not(.ac input), .ac label, summary')].filter((e) => e.getClientRects().length).map((e) => { const x = e.getBoundingClientRect(); return { t: (e.textContent || e.id).trim().slice(0, 30), h: x.height, l: x.left, r: x.right }; });
       return { breit: document.documentElement.scrollWidth - innerWidth, klein: r.filter((x) => x.h < 43.5).map((x) => x.t), raus: r.filter((x) => x.l < -1 || x.r > innerWidth + 1).map((x) => x.t) }; });
     check('Darstellung ' + wo, m.breit <= 0 && !m.klein.length && !m.raus.length, m);
     if (process.env.BILDER && foto !== false) { fs.mkdirSync(process.env.BILDER, { recursive: true }); await p.screenshot({ path: path.join(process.env.BILDER, String(++bildNr).padStart(2, '0') + '-' + wo.replace(/[^\wäöüß]+/g, '-') + '.png') }); }
@@ -108,7 +108,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await fi('vor', 'Mira'); await fi('nach', 'Beispiel'); await fi('geb', '04.05.1990'); await fi('vor', 'Leo', 1); await fi('nach', 'Beispiel', 1); await fi('geb', '14.03.2018', 1);
   await w(); check('Weiter führt zur Adresse', /Wo wohnst/.test(await h()), await h());
   await p.click('#awClose'); check('Zurück geht erst eine Seite zurück, Fokus auf der Überschrift', /Haushalt/.test(await h()) && await p.evaluate(() => document.activeElement === document.querySelector('#aw .aw h2')));
-  await p.click('#awClose'); check('Zurück auf der ersten Seite schließt, Mappe wieder da', !(await p.isVisible('#aw')) && await p.isVisible('#mappe') && await p.evaluate(() => document.activeElement.hasAttribute('data-aw-start')));
+  await p.click('#awClose'); check('Zurück auf der ersten Seite: Angaben auch für den Check nutzen?', /für den Check nutzen/.test(await h())); await masse('Check nutzen'); await p.click('#aw .ac-spaeter'); check('danach zu, Mappe wieder da', !(await p.isVisible('#aw')) && await p.isVisible('#mappe') && await p.evaluate(() => document.activeElement.hasAttribute('data-aw-start')));
   await weg(); check('Nach dem Schließen: Angaben noch da, weiter bei der offenen Seite', /Wo wohnst/.test(await h()), await h());
   const seiten = await ausfuellen('Mira', true);
   check('Alle Seiten bis zum fertigen Antrag', /Dein Antrag ist vorbereitet/.test(await h()), seiten);
@@ -173,6 +173,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.evaluate(() => window.__solo.unterseite('ordner', '')); await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="ordner"]').click(); const k = document.getElementById('kwAus'); k.open = true; });
   await p.waitForSelector('#kwAusT-akte', { state: 'attached', timeout: 8000 }).catch(() => {});
   check('Weitergabe-Kasten: Haken „Angaben für Anträge“, nicht vorgewählt', await p.evaluate(() => { const c = document.getElementById('kwAusT-akte'); return !!c && !c.checked; }));
+  check('Weitergabe-Kasten: alter Satz „geht nicht mit“ und Rohschlüssel sind weg', await p.evaluate(() => { const t = document.getElementById('kwAus').textContent; return !/ant\.|aus dem Antrag geht nicht mit/.test(t); }));
   check('Löschfrage nennt Antrag, Konto und Nummern', /Antrag ausfüllen lassen“ mit Konto, Steuer-ID/.test(await p.evaluate(() => window.__solo.loeschWas())));
 
   // ===== Meine Anträge, Neuladen =====
@@ -181,7 +182,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.evaluate(() => window.__solo.unterseite('ordner', 'antraege'));
   await p.click('#ant-ggeld .ant-ausfuellen'); await p.waitForSelector('#aw .aw h2');
   check('Nach dem Neuladen über „Meine Anträge“: alles noch da', /Dein Antrag/.test(await h()), await h());
-  await p.click('#awClose'); check('Zurück führt zu „Meine Anträge“', await p.isVisible('#ant-ggeld') && !(await p.isVisible('#aw')));
+  await p.click('#awClose'); if (await p.isVisible('#aw .ac-spaeter')) await p.click('#aw .ac-spaeter'); check('Zurück führt zu „Meine Anträge“', await p.isVisible('#ant-ggeld') && !(await p.isVisible('#aw')));
   check('Fokus wieder auf dem Knopf in „Meine Anträge“', await p.evaluate(() => document.activeElement.classList.contains('ant-ausfuellen')));
   // Check geändert: Hinweis, nichts ersetzt
   await check1(Object.assign({}, CHECK, { kids: 2 })); await weg(); await p.waitForSelector('#aw .aw-check');

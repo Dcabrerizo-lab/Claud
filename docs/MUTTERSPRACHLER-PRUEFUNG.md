@@ -235,3 +235,17 @@ Nach der Vier-Augen-Prüfung dazugekommen, nur automatisch geprüft (Platzhalter
 - Meldefristen beim Arbeitslosengeld („Arbeitsuchend melden: …“, „Arbeitslos melden: …“). **Zuerst prüfen.**
 - Bezeichnungen des Datenblatts zum Unterhaltsvorschuss auf der Seite „Stimmt das noch?“ (rund 190, `src/uvg-antrag.js`), besonders Vormund und rechtliche Betreuung, Unterhaltstitel, Vergleich.
 - Postfach, Grund für fehlendes Konto, AZR-Nummer, Anschrift der Partnerin oder des Partners, fehlende Angaben zu weiteren Personen.
+
+## „Vom Papier übernehmen“ (Schlüssel = deutscher Text in `src/lang/antragsweg/<Sprache>.json`, 26.12.2026)
+
+161 Texte je Sprache, noch von keinem Muttersprachler gelesen. Bitte besonders ansehen:
+
+| Sprache | Stelle | Frage |
+|---|---|---|
+| alle | „Teilmonat“, „einmalige Zahlung“, „Pfändung“ (Lohnabrechnung) | Versteht man es ohne Fachwissen? |
+| tr | „Angabe {1} von {2}“ als „Bilgi {1} / {2}“; „haciz“ für Pfändung | natürlich? |
+| ru, uk | „Холодная аренда“ / „Холодна оренда“ für Kaltmiete | üblich unter Zugewanderten? |
+| ar | „فئة ضريبية“, „حجز على الأجر“ | richtige Wörter? |
+| fa, fa-AF | „مساعده“ / „پیش‌پرداخت“ (Vorschuss), „توقیف حقوق“ / „توقیف معاش“ (Pfändung), „برگه معاش“ (Dari) | richtige Wörter? |
+| ps | „ناخالص / خالص معاش“ (brutto / netto), „د معاش بندول“ (Pfändung), „پېژندپاڼه“ (Ausweis) | richtige Wörter? |
+| so | „mushaharka guud / saafiga ah“ (brutto / netto), „kirada aasaasiga ah“ (Kaltmiete), „god“ (Ziffer) | richtige Wörter? |

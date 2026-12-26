@@ -695,6 +695,7 @@ var Schritte = (function () {
     // Stand des Ablaufs (im Vorgang gespeichert, in lotse.state als Feld sf)
     // k: Haken der Sammelfrage, t: „Genauer rechnen“ gewählt (alte Stände ohne k/t: Haken folgen aus den Angaben)
     stand: function () { var o = { pos: pos, ja: Object.keys(ja).filter(function (k) { return ja[k]; }) }; if (kurz) { var kk = Object.keys(km).filter(function (k) { return km[k]; }); if (kk.length) o.k = kk; if (tief) o.t = 1; } return o; },
+    beantworten: function (ids) { ids.forEach(function (k) { if (fr(k)) ja[k] = true; }); }, // Angaben aus einem Antrag übernommen (src/akte-check-app.js): nur diese Fragen gelten als beantwortet
     laden: function (d) {
       ja = {}; pos = ''; zurUeb = false; nurB = ''; eingabe = null; warnOk = ''; km = {}; tief = false; zurErg = null;
       if (d && typeof d === 'object') {
