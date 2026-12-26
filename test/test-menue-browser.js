@@ -44,6 +44,7 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
     await auf(p); await p.click('#navSuche'); ck(wo + 'Suchen', await sicht(p, '#suFenster')); await p.click('#suZu');
     await auf(p); await p.click('#navHilfe'); await p.waitForTimeout(100); ck(wo + 'Hilfe', await sicht(p, '#hilfeFenster')); await p.keyboard.press('Escape');
     await auf(p); await p.click('#navSprache'); await p.waitForTimeout(300); ck(wo + 'Sprache öffnet die Sprachwahl', (await ans(p)) === 'einst' && await sicht(p, '#lang'), await ans(p));
+    await p.locator('#es-anzeige [data-nav-zurueck]').first().click(); await p.waitForTimeout(250); ck(wo + 'Zurück aus der Sprachwahl: Einstellungen, nie das Such-Fenster', (await ans(p)) === 'einst' && !(await sicht(p, '#suFenster')));
     await p.click('#mnLogo'); await p.waitForTimeout(200); ck(wo + 'Logo führt zu Start', (await ans(p)) === 'start');
     await p.evaluate(() => document.getElementById('dwAntrag').click()); await p.waitForSelector('#aw:not([hidden])'); await p.waitForTimeout(150);
     ck(wo + 'Kopfzeile auch über einem Antrag', await sicht(p, '#mnKnopf')); await auf(p); await p.click('#navEinst'); await p.waitForTimeout(250); ck(wo + 'Einstellungen aus einem Antrag heraus, mit Rückweg', (await ans(p)) === 'einst' && await sicht(p, '#dwEinstZurueck') && !(await p.evaluate(() => document.getElementById('app').classList.contains('pm'))), await ans(p));

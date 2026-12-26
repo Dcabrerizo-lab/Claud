@@ -37,7 +37,15 @@ var Menue = (function () {
     document.addEventListener('click', function (e) { if (offen() && e.target.closest && e.target.closest('#appnav button')) zu(); }, true);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && offen()) { e.preventDefault(); e.stopPropagation(); zu(); } }, true);
     document.addEventListener('focusin', function (e) { if (offen() && !n.contains(e.target) && !k.contains(e.target)) zu(false); });
-    $('navSprache').addEventListener('click', function () { if (typeof Suche !== 'undefined' && Suche.gehe) Suche.gehe('e-sprache'); });
+    // Sprache: Einstellungen → „Anzeige und Sprache“ (nicht über die Suche, sonst führt „Zurück“ ins Such-Fenster)
+    $('navSprache').addEventListener('click', function () {
+      $('navEinst').click(); var bis = Date.now() + 2000;
+      (function warte() {
+        var app = $('app'), z = document.querySelector('#einstListe [data-seite="anzeige"]');
+        if (app.getAttribute('data-ansicht') === 'einst' && z) { if (!z.closest('[hidden]')) z.click(); return; }
+        if (Date.now() < bis) setTimeout(warte, 30);
+      })();
+    });
     if (typeof MutationObserver === 'function') new MutationObserver(gleich).observe(n, { attributes: true, attributeFilter: ['dir', 'lang'], childList: true, characterData: true, subtree: true });
   }
   // Auftakt nur beim ersten Öffnen in dieser Sitzung (Neuladen im Beratungsalltag zeigt ihn nicht noch einmal); im Druck und in den Tests aus

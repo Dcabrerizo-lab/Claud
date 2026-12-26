@@ -25,7 +25,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Ohne Adresszusatz öffnet die Startseite', await p.isVisible('#v-start') && !(await p.isVisible('#v-leistungen')));
   // Sichtbare Knöpfe zählen: „Hilfe“ (#navHilfe) steht seit der Berater-Startseite (13.12.2026) im Menü, ist aber nur im Beratungsmodus
   // am PC sichtbar (html.ber-an); Ratsuchende sehen genau drei Bereiche.
-  await p.click('#mnKnopf'); ok('Menü: Start, Mein Ordner, Suchen, Sprache, Hilfe, Einstellungen; keine Fristen', (await p.locator('#appnav button:visible').count()) === 6 && await p.isVisible('#navHilfe') && !(await p.isVisible('#navFristen')) && (await p.locator('#v-fristen, [data-ansicht=fristen], #startFristen').count()) === 0);
+  await p.click('#mnKnopf'); ok('Menü: Start, Mein Ordner, Suchen, Sprache, Hilfe, Einstellungen; keine Fristen', (await p.locator('#appnav button:visible').count()) === 6 && await p.isVisible('#navHilfe') && !(await p.isVisible('#navFristen')) && (await p.locator('#v-fristen, [data-ansicht=fristen], #startFristen').count()) === 0); await p.keyboard.press('Escape');
   ok('Alte gespeicherte Fristen werden gelöscht', (await p.evaluate(() => localStorage.getItem('lotse.fristen'))) === null);
   await p.goto(APP + '#fristen'); await p.waitForTimeout(200);
   ok('Alter Link #fristen führt zur Startseite', await p.isVisible('#v-start'));

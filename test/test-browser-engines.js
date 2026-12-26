@@ -79,12 +79,7 @@ async function fenster(browser, f, opt) {
   return { ctx, page, fehler };
 }
 const sichtbar = (p, sel) => p.locator(sel).first().isVisible().catch(() => false);
-// Stil 4 (Standard seit 14.12.2026, SoLo): Einstellungen nur über das Zahnrad oben rechts (Leistenknopf ausgeblendet); SoLo Pflege & Rente wie bisher
-const nav = async (p, ansicht) => {
-  const sel = '#appnav [data-ansicht="' + ansicht + '"]';
-  if (ansicht === 'einst' && !(await p.locator(sel).first().isVisible().catch(() => false))) await menueKlick(p, '#navEinst'); else await p.click(sel);
-  await p.waitForTimeout(250);
-};
+const nav = async (p, ansicht) => { await menueKlick(p, '#appnav [data-ansicht="' + ansicht + '"]'); await p.waitForTimeout(250); };
 // Hidden-Knöpfe (z. B. in geschlossenen Einstellungen) wie im JSDOM-Test per Skript drücken; sichtbare echt anklicken
 const tippe = async (p, sel) => { const l = p.locator(sel).first(); if (await l.isVisible().catch(() => false)) await l.click(); else await l.evaluate((e) => e.click()); await p.waitForTimeout(200); };
 
