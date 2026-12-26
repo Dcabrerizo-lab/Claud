@@ -46,6 +46,14 @@ function jobcenter(v) {
     await ctx.route((u) => u.hostname !== '127.0.0.1' && /^https?:$/.test(u.protocol), (r) => { const u = r.request().url(), m = /cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@[^/]+\/(.+)$/.exec(u); if (!m) fremd.push(u); return m ? r.fulfill({ path: path.join(MOD, m[1], m[2]), headers: { 'access-control-allow-origin': '*' }, contentType: /\.js$/.test(u) ? 'text/javascript' : 'font/ttf' }) : r.abort(); });
     const p = await ctx.newPage(); p.on('pageerror', (e) => err.push(e.message)); p.on('console', (m) => { if (/Content Security/i.test(m.text())) err.push(m.text()); }); return p;
   }
+  // Schluss-Seite an einem Ort ohne Vordruck: Angeboten wird nur der Antrag ohne Formular. Kein Formular in der Liste „Das macht SoLo“, kein Knopf zum Ausfüllen, keine Herkunft und kein Name eines anderen Landes
+  async function ohneFremden(p) {
+    const s = await p.evaluate(() => { const k = [...document.querySelectorAll('#aw .aw-karte')].find((x) => /^Das macht SoLo$/.test((x.querySelector('h3') || {}).textContent || '')); return { macht: k ? [...k.querySelectorAll('li')].map((x) => x.textContent.trim()) : null, knoepfe: [...document.querySelectorAll('#aw button, #aw a')].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()), text: document.querySelector('#aw .aw').textContent, seite: window.Antragsfragen.seite() }; });
+    ck('Schleswig-Holstein: SoLo bietet nur den Antrag ohne Formular an', /^schluss/.test(s.seite) && JSON.stringify(s.macht) === JSON.stringify(['Fertiger Antrag ohne Formular zum Unterschreiben']), [s.seite, s.macht]);
+    ck('Schleswig-Holstein: Hauptknopf „Antrag ansehen“, keiner zum Ausfüllen eines Formulars', s.knoepfe.includes('Antrag ansehen') && !s.knoepfe.some((x) => /Formulare? ausfüllen|Formular(e)? (holen|wählen|speichern)/.test(x)), s.knoepfe);
+    ck('Schleswig-Holstein: kein fremder Vordruck genannt', !/Bundesweites Muster|Datei (von|vom|der)|Bayern|Baden-Württemberg|Hessen|Niedersachsen|Sachsen/.test(s.text), s.text.slice(0, 700));
+    await p.locator('#aw button', { hasText: /^Antrag ansehen$/ }).click(); await p.waitForSelector('#aw .aw-blatt .aw-brief'); ck('Schleswig-Holstein: der Antrag öffnet, mit dem Wohnort Kiel', /24103 Kiel/.test(await p.textContent('#aw .aw-blatt')));
+  }
   // Haushalt in den geöffneten Antrag legen und bis zum Knopf „ausfüllen“ gehen
   async function bis(p, f, antrag) {
     await p.goto('about:blank'); await p.clock.setFixedTime(new Date((f.tag || H.TAG) + 'T12:00:00')); await p.goto(start || 'http://127.0.0.1:' + srv.address().port + '/'); await p.waitForFunction(() => window.__solo && window.__solo.set && window.__solo.vgListe().length);
@@ -108,8 +116,8 @@ function jobcenter(v) {
     }
     // Schalter „innen“: eine einzelne Datei vom Rechner geöffnet (file:), nur Bayern
     { start = 'file://' + path.join(bau('innen', { art: 'innen', ordner: MIT, land: 'BY' }), 'index.html'); zugriffe.length = 0; const p = await seite(); await bis(p, f, 'wohngeld'); await vergleiche(f, id, await fuellen(p, f, id), 'Einzeldatei mit Vordrucken für Bayern'); ck('Einzeldatei: nichts vom Server', !zugriffe.length); await p.context().close(); start = ''; }
-    // Kein Vordruck am Wohnort: Blatt zum Abschreiben, nie die Datei eines anderen Landes
-    zugriffe.length = 0; H.wohnt('24103', 'Kiel'); const p = await seite(); const k = H.kopie(f.a); k.personen[0].plz = '24103'; k.personen[0].ort = 'Kiel'; await bis(p, { a: k, privat: f.privat }, 'wohngeld'); ck('Schleswig-Holstein: kein fremder Vordruck, sondern Blatt zum Abschreiben', /Blatt zum Abschreiben/.test(await p.locator('#aw .aw-weiter').last().textContent()) && !zugriffe.length); await p.context().close();
+    // Kein Vordruck am Wohnort: der Antrag ohne Formular (Hauptknopf „Antrag ansehen“), nie die Datei eines anderen Landes
+    zugriffe.length = 0; H.wohnt('24103', 'Kiel'); const p = await seite(); const k = H.kopie(f.a); k.personen[0].plz = '24103'; k.personen[0].ort = 'Kiel'; await bis(p, { a: k, privat: f.privat }, 'wohngeld'); await ohneFremden(p); ck('Schleswig-Holstein: kein Zugriff auf eine mitgelieferte Datei', !zugriffe.length, zugriffe); await p.context().close();
   }
   ck('kein Abruf bei fremden Rechnern', !fremd.length, [...new Set(fremd)]); ck('keine Skriptfehler, keine CSP-Verstöße', !err.length, err.slice(0, 5)); await b.close(); srv.close(); fs.rmSync(tmp, { recursive: true, force: true });
   console.log(rot ? rot + ' von ' + n + ' Prüfungen FEHLGESCHLAGEN (vordrucke-mit), ' + ok + ' von ' + ids.length + ' Vordrucken gut' : 'Mitgelieferte Vordrucke im Browser: ' + ok + ' von ' + ids.length + ' Vordrucken, alle ' + n + ' Prüfungen bestanden'); process.exit(rot ? 1 : 0);
