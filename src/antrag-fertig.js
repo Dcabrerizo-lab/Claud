@@ -75,22 +75,22 @@ var AntragFertig = (function () {
   // Kinder, für die beantragt wird (nie eines, bei dem jemand anderes Mutter oder Vater ist)
   function fuerKinder(L, a) { return L.kinder ? a.personen.filter(function (y, n) { return n && y.rolle === 'kind' && (y[L.kinder] || {}).status === 'beantragen' && !(L.kinder === 'uvg' && y.uvg.eigen === 'nein'); }) : []; }
   // Schon mit einem kurzen Brief beantragt? Die Antwort gilt je Leistung und Person, höchstens drei Monate und nur für die Kinder von damals; sonst wird neu gefragt.
-  // vorab[Antrag][Kennung der Person] = { gedruckt, ab, am, gefragt, kinder: [Kennungen bei der Antwort], drucke } → { frage, ab, am, kinder: [Namen im Brief] }
+  // vorab[Antrag][Kennung der Person] = { gedruckt, ab, am, gefragt, kinder: [Kennungen bei der Antwort], drucke } → { frage, ab, am, kinder: [{ id, name }] im Brief }
   // drucke: [{ am, kinder }] je Druck des kurzen Briefs; nur daraus stammen die Namen im Satz „Meinen Antrag … halte ich aufrecht“ (Prüfung a13ca147, E2a)
   function vorab(antrag, a, i, tag) {
     var p = (a.personen || [])[i || 0] || {}, v = ((a.vorab || {})[antrag] || {})[p.id], L = leistung(antrag, a, i); if (!v || typeof v !== 'object' || !L || L.nurBrief) return { frage: false, kinder: [], ab: '', am: '' };
     var am = v.ab === 'ja' ? K().datumLage(v.am, 'vor', tag) || '' : '', seit = am ? am.split('.').reverse().join('-') : v.gefragt || v.gedruckt || '', kinder = fuerKinder(L, a).map(function (k) { return k.id; }), da = v.kinder || [];
-    var gilt = !!seit && monate3(seit) >= tag && kinder.every(function (k) { return da.indexOf(k) >= 0; }); return { frage: true, kinder: v.ab === 'ja' && gilt ? imBrief(v, a, am) : [], ab: gilt ? v.ab || '' : '', am: gilt ? am : '', alt: v.ab === 'ja' && !!am && monate3(am.split('.').reverse().join('-')) < tag };
+    var gilt = !!seit && monate3(seit) >= tag && kinder.every(function (k) { return da.indexOf(k) >= 0; }); return { frage: true, kinder: v.ab === 'ja' && gilt ? imBrief(v, a, am, kinder) : [], ab: gilt ? v.ab || '' : '', am: gilt ? am : '', alt: v.ab === 'ja' && !!am && monate3(am.split('.').reverse().join('-')) < tag };
   }
-  // Kinder, die im abgeschickten Brief standen. Nur, wenn es eindeutig ist: Brief nicht von SoLo, mehrere Drucke mit verschiedenen Kindern oder Kind nicht mehr da → keine Namen
-  function imBrief(v, a, am) {
-    var iso = am ? am.split('.').reverse().join('-') : '', l = (Array.isArray(v.drucke) ? v.drucke : []).filter(function (d) { return !iso || d.am <= iso; }); if (!l.length || l.some(function (d) { return d.kinder.join() !== l[0].kinder.join(); })) return [];
-    var n = l[0].kinder.map(function (id) { return voll(a.personen.filter(function (p) { return p.id === id; })[0]); }); return n.every(Boolean) ? n : [];
+  // Kinder, die im abgeschickten Brief standen. Nur, wenn es eindeutig ist: Brief nicht von SoLo, mehrere Drucke mit verschiedenen Kindern oder für ein Kind wird nicht mehr beantragt → keine Namen
+  function imBrief(v, a, am, heute) {
+    var iso = am ? am.split('.').reverse().join('-') : '', l = (Array.isArray(v.drucke) ? v.drucke : []).filter(function (d) { return !iso || d.am <= iso; }); if (!l.length || l.some(function (d) { return (d.kinder || []).join() !== (l[0].kinder || []).join(); })) return []; var ids = l[0].kinder || []; if (ids.some(function (id) { return heute.indexOf(id) < 0; })) return [];
+    var n = ids.map(function (id) { return { id: id, name: voll(a.personen.filter(function (p) { return p.id === id; })[0]) }; }); return n.every(function (x) { return x.name; }) ? n : [];
   }
   function monate3(iso) { var d = iso.split('-').map(Number), m = d[1] + 3, j = d[0] + (m > 12 ? 1 : 0); m = m > 12 ? m - 12 : m; return j + '-' + ('0' + m).slice(-2) + '-' + ('0' + d[2]).slice(-2); }
   function vorabSetzen(antrag, a, i, werte, tag) {
     var p = a.personen[i || 0], alle = a.vorab = a.vorab || {}, v = alle[antrag] = alle[antrag] || {}, L = leistung(antrag, a, i) || {}, war = vorab(antrag, a, i, tag); if (!p.id) K().kennungen(a);
-    var ids = fuerKinder(L, a).map(function (k) { return k.id; }), dr = ((v[p.id] || {}).drucke || []).slice(); if (werte.gedruckt && !dr.some(function (d) { return d.am === tag && d.kinder.join() === ids.join(); })) dr.push({ am: tag, kinder: ids });
+    var ids = fuerKinder(L, a).map(function (k) { return k.id; }), dr = ((v[p.id] || {}).drucke || []).slice(); if (werte.gedruckt && !dr.some(function (d) { return d.am === tag && (d.kinder || []).join() === ids.join(); })) dr.push({ am: tag, kinder: ids });
     v[p.id] = Object.assign({}, v[p.id], war.ab ? {} : { ab: undefined, am: undefined }, werte, { gefragt: tag, kinder: ids, drucke: dr.slice(-12) }); return a;
   }
   function art(antrag, a, i) { return antrag === 'bafoeg' ? ((((a.personen || [])[i || 0] || {}).baf || {}).will || 'bafoeg') : antrag; }
@@ -129,9 +129,14 @@ var AntragFertig = (function () {
       var kenn = t + '|' + neu + '|' + w; if (da[kenn] && w) return; da[kenn] = true; y.zeilen.push([(!o.fragen && Object.prototype.hasOwnProperty.call(NAMEN, alt) && NAMEN[alt]) || neu, w || NACH]);
     });
     var vb = vorab(o.antrag, a, i, o.tag), kopfZ = anschrift(wohnt(a, i, x, vonMir)), LEER = '______________________________', abs = [voll(wer) || '______________________________'].concat(nurJa ? [] : zu || !kopfZ.length ? [LEER, LEER] : kopfZ);
-    // Der Antrag steht immer drin, ohne Bedingung und für alle Kinder von heute, auch wenn der kurze Brief schon weg ist. Der erste Satz nennt nur Kinder, die im Brief standen (Prüfungen 7b2325be E2, a13ca147 E2a)
-    var satz = L.was.split('. '), was = satz[0], mehr = satz[1] ? ' ' + satz[1] + '.' : '', los = vb.ab === 'ja' ? 'Meinen ' + L.betreff.replace(/ \(.*\)$/, '') + (L.kinder ? (vb.kinder.length ? ' für ' + und(vb.kinder) : '') : fuer) + (vb.am ? ' vom ' + vb.am : '') + ' halte ich aufrecht und reiche hier die Angaben nach. Vorsorglich beantrage ich hiermit ' : 'Hiermit beantrage ich ';
-    var ab = ['Sehr geehrte Damen und Herren,', los + (L.ab ? was : was.replace(/,$/, '')) + fuer + (L.ab ? FRUEH : '') + '.' + mehr, 'Geburtsdatum: ' + (K().datumLage(wer.geb, 'vor', o.tag) || NACH) + (fuer && klein ? ', ' + voll(p) + ': ' + txt(p.geb) : '')];
+    // Der Antrag steht immer drin, ohne Bedingung und für alle Kinder von heute, auch wenn der kurze Brief schon weg ist. Der frühere Antrag bleibt ausdrücklich stehen; neue Kinder bekommen einen eigenen Satz (Prüfungen 7b2325be E2, a13ca147 E2a, 47129b79)
+    var satz = L.was.split('. '), was = satz[0], mehr = satz[1] ? ' ' + satz[1] + '.' : '', ende = L.ab ? FRUEH : '', los = 'Hiermit beantrage ich ', wen = fuer, dazu = '';
+    if (vb.ab === 'ja') {
+      var im = vb.kinder.map(function (k) { return k.id; }), neue = im.length ? fuerKinder(L, a).filter(function (k) { return im.indexOf(k.id) < 0; }).map(voll) : [], alte = L.kinder ? (im.length ? ' für ' + und(vb.kinder.map(function (k) { return k.name; })) : '') : fuer;
+      los = 'Meinen ' + L.betreff.replace(/ \(.*\)$/, '') + alte + (vb.am ? ' vom ' + vb.am : '') + ' halte ich aufrecht; er wird durch dieses Schreiben nicht ersetzt, und sein Eingangsdatum gilt weiter. Hier reiche ich die Angaben nach. Nur vorsorglich beantrage ich hiermit ';
+      if (im.length) wen = alte; if (neue.length) dazu = ' Für ' + und(neue) + ' beantrage ich hiermit ' + was + ende + '.';
+    }
+    var ab = ['Sehr geehrte Damen und Herren,', los + (L.ab ? was : was.replace(/,$/, '')) + wen + ende + '.' + mehr + dazu, 'Geburtsdatum: ' + (K().datumLage(wer.geb, 'vor', o.tag) || NACH) + (fuer && klein ? ', ' + voll(p) + ': ' + txt(p.geb) : '')];
     if (nurJa) ab.push(OG().TEXT.satz);
     ab.push(L.nurBrief ? 'Die ausgefüllten Formblätter und Nachweise reiche ich nach.' : 'Meine Angaben stehen auf den folgenden Seiten. Was dort noch fehlt, reiche ich nach.');
     if (!nurJa) ab.push(L.nurBrief ? 'Bitte bestätigen Sie mir den Eingang dieses Antrags.' : SATZ_AMT); // Wohnort geheim: keine Bitte um Post
