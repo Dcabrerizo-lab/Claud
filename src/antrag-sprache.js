@@ -106,7 +106,7 @@ var AntragSprache = (function () {
   function deutsch(e) { var s = ''; (function geh(n) { for (var x = n.firstChild; x; x = x.nextSibling) { if (x.nodeType === 3) { var o = original && original.get(x); s += o && o.an === x.nodeValue ? o.de : x.nodeValue; } else if (x.nodeType === 1) { geh(x); if (/^(SPAN|SMALL|P|LI|DT|DD|DIV)$/.test(x.tagName)) s += ' '; } } })(e); return s; }
   function nurDeutsch(e) { return !!(e && e.closest && e.closest(NUR_DE)); }
   // Liegt ein Kasten in einem anderen, gehört jeder Text nur dem innersten: Sonst überschreiben sich zwei Sprachen endlos und die App friert ein (Fund 26.12.2026)
-  function fremderKasten(e, z) { var k = z.kasten && e.closest('[data-awt-l]'); return !!k && k !== z.kasten; }
+  function fremderKasten(e, z) { if (z.kasten && !z.kasten.contains(e)) return true; /* schon in einen anderen Kasten umgezogen */ var k = z.kasten && e.closest('[data-awt-l]'); return !!k && k !== z.kasten; }
   // Bremse gegen fremde Beobachter (deutsche Zusatzzeile, Zahlen, Schreibrichtung …): Wird derselbe Text zu oft geändert, ohne dass die App dazwischen einmal frei war (gezählt in Runden, nicht in Sekunden: gilt auch auf langsamen Geräten), bleibt er stehen, wie er ist. Lieber ein deutscher Satz als eine eingefrorene App
   var runde = 0, uhr = false; // Eine Schleife zwischen Beobachtern lässt keinen Zeitgeber mehr zu: Erst wenn einer läuft, war die App frei
   function ruhig(alt) { if (!uhr) { uhr = true; setTimeout(function () { uhr = false; runde++; }, 0); } if (!alt) return true; var m = alt.mal; if (!m || m.r !== runde) { alt.mal = { r: runde, n: 1 }; return true; } return ++m.n <= 25; }
