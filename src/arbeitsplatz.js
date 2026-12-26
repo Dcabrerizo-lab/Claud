@@ -15,7 +15,7 @@
 /* exported Arbeitsplatz */
 var Arbeitsplatz = (function () {
   'use strict';
-  var ctx = null, tab = 'angaben', thema = '', eigenerOrdner = false, platz = null, platzFall = '', spaeter = {}, offenKey = '', notizFall = '', breit = null, planung = null, warSicht = '', kopfStand = '', kasten = null, entfernt = null;
+  var ctx = null, tab = 'angaben', thema = '', eigenerOrdner = false, einlesen = false, platz = null, platzFall = '', spaeter = {}, offenKey = '', notizFall = '', breit = null, planung = null, warSicht = '', kopfStand = '', kasten = null, entfernt = null;
   var REITER = [['angaben', 'Angaben'], ['ergebnis', 'Ergebnis'], ['antraege', 'Anträge'], ['pflege', 'Pflege'], ['briefe', 'Briefe und Bescheide'], ['fristen', 'Fristen'], ['ordner', 'Ordner und Weitergabe']];
   var THEMEN = [['personen', 'Personen'], ['einkommen', 'Einkommen und Ausgaben'], ['wohnen', 'Wohnen'], ['vermoegen', 'Vermögen'], ['lagen', 'Gesundheit und besondere Lagen'], ['antrag', 'Zu den einzelnen Anträgen'], ['stand', 'Stimmt das noch?'], ['konto', 'Konto und Nummern']];
   // Seite einer Frage (src/fragen/*.js) → Thema. Nicht genannte Seiten stehen unter „Zu den einzelnen Anträgen“
@@ -98,7 +98,7 @@ var Arbeitsplatz = (function () {
   // Nach jedem Wechsel (Ansicht, Unterseite, Blatt, Fall, Breite) einmal neu, gesammelt
   function planen() { if (planung) return; planung = setTimeout(function () { planung = null; zeichnen(); }, 0); }
   function zeichnen() {
-    var app = $('app'); if (!ctx || !app || !$('apKopf')) return; var s = an() ? sicht() : ''; if (!s) { leeren(); return; }
+    var app = $('app'); if (!ctx || !app || !$('apKopf')) return; var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() !== 'ordner') einlesen = eigenerOrdner = false; if (!s) { leeren(); return; }
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
     klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { kopf(s, f); platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
     kopf(s, f); var neu = warSicht !== s + f.id; warSicht = s + f.id; if (!flaeche) { if (!b.hidden) { b.textContent = ''; b.hidden = true; zu(); } return; }
@@ -242,6 +242,8 @@ var Arbeitsplatz = (function () {
   }
   // Fall gewechselt, gelöscht oder gesperrt, Ansicht für Ratsuchende, Beratungsmodus aus: sofort leer, danach neu
   function neu() { if (!ctx) return; tab = 'angaben'; thema = ''; spaeter = {}; entfernt = null; eigenerOrdner = false; leeren(); planen(); }
-  return { init: init, an: an, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
+  // Reiter „Ordner und Weitergabe“ für das, was gleich in „Mein Ordner“ erscheint (Kasten „Von Ratsuchenden bekommen“, src/weitergabe.js). Gilt nur, solange man dort ist; ein: false nach dem Öffnen des eingelesenen Falls
+  function ordner(ein) { if (!ctx) return; eigenerOrdner = einlesen = ein !== false; planen(); }
+  return { init: init, an: an, ordner: ordner, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Arbeitsplatz;

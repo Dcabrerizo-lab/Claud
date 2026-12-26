@@ -1579,6 +1579,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Selbst geänderter Brief geht nie still verloren; bei geänderten Angaben Hinweis und „Neuen Text nehmen“ (Prüfung ec6b324c) | ✓ | `aend-brief` |
 | Widerspruch zwischen Check und Antrag offen: Ende der Bewilligung wird trotzdem gemeldet, sonst kleine Karte zur Klärung; danach sofort die richtige Karte (Prüfung 16a082dd) | ✓ | `naht-karte` `aend-naht` |
 | Sprachwechsel friert die App nie ein: jeder Text gehört nur dem innersten Kasten, Bremse gegen fremde Beobachter; Rundgang durch 13 Sprachen (Fund 26.12.2026) | ✓ | `sprachwechsel-ruhe` `sprache-ruhe` |
+| Beratung am PC: jeder Knopf der Startseite „Fälle“ und des Fallkopfs zeigt sichtbar das Richtige, auch „Von Ratsuchenden bekommen“ (Fund 26.12.2026) | ✓ | `pc-knoepfe` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
 | Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
 | „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |

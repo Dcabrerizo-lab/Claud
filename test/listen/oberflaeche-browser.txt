@@ -18,3 +18,4 @@ node test/test-antrag-wahl-browser.js
 node test/test-seiten-aufbau.js
 node test/test-antrag-sprache-browser.js
 node test/test-sprachwechsel-ruhe-browser.js
+node test/test-pc-knoepfe-browser.js
