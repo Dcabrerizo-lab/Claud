@@ -177,7 +177,7 @@ async function klick(s, d) {
   const imMenue = await s.page.evaluate(() => !!window.Menue && !document.querySelector('.su-fenster:not([hidden]), .hilfe-fenster:not([hidden])'));
   if (imMenue) {
     d = Object.assign({}, d, { id: { suLupeStart: 'navSuche', suLupe: 'navSuche', hilfeStart: 'navHilfe', hilfeKnopf: 'navHilfe' }[d.id] || d.id });
-    if (/^nav\./.test(d.tk || '') && !d.id) d.sel = '#appnav [data-ansicht="' + d.tk.slice(4) + '"]';
+    if (/^nav\.(start|ordner|einst)$/.test(d.tk || '') && !d.id) d.sel = '#appnav [data-ansicht="' + d.tk.slice(4) + '"]';
     if (/^nav[A-Z]/.test(d.id || '') || /#(appnav|nav[A-Z])/.test(d.sel || '')) await s.page.evaluate(() => window.Menue.auf());
   }
   if (!(await s.page.evaluate(findeSchritt, d))) return false;
