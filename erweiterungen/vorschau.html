@@ -90,12 +90,16 @@
   details.pf-bereich { border: 1px solid var(--line, #ccc); border-radius: 12px; padding: 0 12px; margin: 0 0 10px; }
   details.pf-bereich > summary { font-weight: 700; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; cursor: pointer; }
   details.pf-bereich > fieldset { border: 0; padding: 0 0 8px; margin: 0; }
+  .freq .amt { display: block; font-size: .82em; color: var(--muted); }
   /* Pflegegutachten in SoLo: eine Sache nach der anderen (vorschau.js pfAnsicht) */
   #p-pflege .pf-aus, #p-pflege .pf-aus + .de-netz { display: none !important; }
   #p-pflege:is([data-pfs="person"], [data-pfs="wer"]) details.pf-bereich > fieldset { display: none; }
+  #p-pflege:is([data-pfs="person"], [data-pfs="wer"]) details.pf-bereich[open] > summary::after { transform: rotate(45deg) !important; }
+  #p-pflege[data-pfs="b"] details.pf-bereich > summary::after { content: none !important; }
   #p-pflege[data-pfs] :is(#pf-msg, #pf-gegen):empty { margin: 0; padding: 0; min-height: 0; }
   #p-pflege[data-pfs="b"] details.pf-bereich { border: 0; padding: 0; margin: 0; }
   #p-pflege[data-pfs="b"] details.pf-bereich > summary { cursor: default; list-style: none; }
+  #p-pflege[data-pfs] .ergebnis { position: static; } /* eigene Seite: nichts klebt über dem Hauptknopf */
   #pfFuss { margin: 16px 0; }
   #pfWeiter { min-height: 52px; min-width: 11em; }
   @media (max-width: 1023px) { #pfWeiter { flex: 1 1 100%; } }

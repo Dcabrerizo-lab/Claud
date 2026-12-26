@@ -684,7 +684,7 @@
     zeig($('pf-erg'), s === 'erg' || (vorn && leer)); zeig(sec.querySelector('.rb-erg'), s === 'erg');
     zeig(sec.querySelector('.pf-leeren-zeile'), vorn || s === 'erg'); zeig($('pf-erkl'), s === 'erg' && voll);
     // Widerspruch oder Höherstufung: was passt → wo anders → Angaben → fertiges Schreiben
-    const w = $('pf-wid'), mach = $('pf-wid-mach'), zu = !!$('pf-wer').hidden, vb = $('pf-vorbei'); // zu: kein Schreiben möglich (Widerspruchsbescheid oder Frage dazu offen)
+    const w = $('pf-wid'), zu = !!$('pf-wer').hidden, vb = $('pf-vorbei'); // zu: kein Schreiben möglich (Widerspruchsbescheid oder Frage dazu offen)
     zeig(w, wid);
     const eltern = (id) => [...w.children].find((e) => e.contains($(id)));
     const auf = { art: [$('pf-vers'), eltern('pf-art-w')], abw: [$('pf-ab-h'), $('pf-art-text'), $('pf-ab-info'), $('pf-wid-liste'), eltern('pf-wid-plus')],
@@ -727,17 +727,18 @@
   function pfHaupt() {
     const sec = $('p-pflege'); if (!pfStufen() || sec.classList.contains('pp-zu')) return; // Einstieg: Scannen ist der Hauptknopf
     const l = [...sec.querySelectorAll('.btn.primary, [data-pfh], #pf-ber-mach')].filter((e) => !e.closest('.pf-aus, [hidden]'));
-    let an = null; for (const q of PF_HAUPT) { an = l.find((e) => e.matches(q)); if (an) break; }
+    const nurM5 = !erkOffen.pf && sec.querySelector('.pf-m5-offen') && !sec.querySelector('.pf-luecke, .pf-recht-offen, .pf-4K-offen'); // nur noch Bereich 5 zu bestätigen
+    let an = null; for (const q of nurM5 ? ['#elErg .btn', '#pf-m5-ok'].concat(PF_HAUPT) : PF_HAUPT) { an = l.find((e) => e.matches(q)); if (an) break; }
     for (const e of l) { if (e.dataset.pfh !== '1') e.dataset.pfh = '1'; if (e.classList.contains('primary') !== (e === an)) e.classList.toggle('primary', e === an); if (e.id === 'elScan') e.classList.toggle('ghost', e !== an); }
   }
   // Erst beim ersten Zeichnen (window.SoloMehr gibt es erst, wenn die App geladen ist)
   function pfVerbinden(sec) {
-    window.Stufen = { // Seiten innerhalb der Prüfung als Ebenen für „Zurück“ (src/navigation.js)
+    window.Stufen = { geh: pfGeh, // Seiten innerhalb der Prüfung als Ebenen für „Zurück“ (src/navigation.js)
       tiefe: () => { const a = $('app'); return !sec.hidden && !sec.classList.contains('pp-zu') && !!a && a.dataset.ansicht === 'briefe' ? pfWeg.length : 0; },
       hoch: () => { if (!window.Stufen.tiefe()) return false; pfSeite = pfWeg.pop(); pfAnsicht(); pfOben(); return true; } };
     // Bereich in der Übersicht antippen: seine Seite öffnen (nicht auf- und zuklappen)
     $('pf-module').addEventListener('click', (e) => { const z = e.target.closest('summary'), d = z && z.parentElement; if (d && d.matches('.pf-bereich')) { e.preventDefault(); if (pfSeite !== 'b' + d.dataset.m) pfGeh('b' + d.dataset.m); } });
-    sec.addEventListener('click', (e) => { if (e.target.id === 'pf-erk-ok') pfGeh('erg'); else pfAnsicht(); });
+    sec.addEventListener('click', (e) => { if (e.target.id === 'pf-erk-ok') pfGeh('erg'); else if (e.target.id === 'elZuWerten') pfGeh('wer'); else pfAnsicht(); });
     sec.addEventListener('change', () => pfAnsicht());
     new MutationObserver(() => { if (sec.hidden) { pfSeite = null; pfWeg = []; } else pfAnsicht(); }).observe(sec, { attributes: true, attributeFilter: ['hidden', 'class'] });
     new MutationObserver(pfHaupt).observe($('pf-wid'), { subtree: true, attributes: true, attributeFilter: ['hidden'] }); // „Drucken“ erscheint nach dem Schreiben

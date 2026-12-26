@@ -80,7 +80,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   // Widerspruch mit Bescheiddatum: die Frist steht beim Schreiben, eine Liste gibt es nicht
   await kachel(p, '#brief-pk');
   ok('Pflegekasse: kein zweites Textfeld „Text aus dem Gutachten“', !(await p.isVisible('#pf-text')) && !(await p.isVisible('#pf-lesen')));
-  if (await p.isVisible('#elSelbst')) await p.click('#elSelbst'); await p.fill('#pf-datum', BESCHEID); await p.click('#pf-wid-mach');
+  if (await p.isVisible('#elSelbst')) await p.click('#elSelbst'); await p.evaluate(() => window.Stufen.geh('abs')); await p.fill('#pf-datum', BESCHEID); await p.click('#pf-wid-mach');
   ok('Widerspruchsfrist steht beim Schreiben', (await p.textContent('#pf-frist')).includes(BIS), await p.textContent('#pf-frist'));
   ok('Nichts als Frist gespeichert', (await p.evaluate(() => localStorage.getItem('lotse.fristen'))) === null);
   await p.click('#briefZurueck');

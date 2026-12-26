@@ -1574,6 +1574,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | PC, Reiter „Ordner und Weitergabe“ im geöffneten Fall: nur dieser Fall, keine Namen anderer Fälle; alle Fälle unter „← Alle Fälle“ (26.12.2026) | ✓ | `ap-ordner-fall` |
 | Akte sagt „kein Unterhalt“ (0), Check ohne Antwort: Bei Alleinerziehenden zählt die 0 als Antwort, beim Paar keine Meldung (26.12.2026) | ✓ | `akte-check-unterhalt0` |
 | Menü mit drei Strichen und Auftakt: 13 Sprachen, Handy und PC, Schrift 100/200 %, Zurück-Taste (David 26.12.2026); Browser-Zurück aus Antrag und Einstellungen führt nie aus SoLo hinaus | ✓ | `menue`, `zurueck-blatt` |
+| Pflegegutachten prüfen: eine Sache nach der anderen (Gutachten, Ergebnis, Schreiben), je Seite genau ein Hauptknopf, Schreiben erst nach dem Ergebnis (ohne Ergebnis nur über einen Link), jedes Feld bleibt erreichbar, „Zurück“ geht eine Seite zurück, kein Wert ändert sich (Ü1, David 26.12.2026) | ✓ | `pf-stufen` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
 
 ## Hat sich etwas geändert? (25.12.2026, Rechenteil `src/aenderung.js`, Ansicht `src/aenderung-app.js`)
