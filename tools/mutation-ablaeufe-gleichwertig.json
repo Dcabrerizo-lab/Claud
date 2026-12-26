@@ -1284,6 +1284,34 @@
    "art": "Bedingung vertauscht (|| → &&)",
    "nr": 1,
    "grund": "Wie der erste Eintrag zu dieser Zeile: fristOben läuft einmal je Teil, Karte und Feld sind da, Kasten noch nicht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "h('p', { class: 'frist-wann', text: tA(kopf[0], kopf[1], { datum: de(f.fristende) }) }),",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "kopf[1] ist nur der deutsche Ersatztext für tA; die Schlüssel bp.wid.bis, bp.ein.bis und bp.klage.bis stehen in src/lang/zusatz/de.json und in allen 12 übrigen Sprachen, SoloMehr.t liefert sie immer, der Ersatz wird nie gezeigt (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (!eintrag || !window.FristenOrdner || !$(p + '-frist')) return;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Gedreht wird das zweite ||: !eintrag || (!FristenOrdner && !Feld). FristenOrdner ist in der App immer geladen und das Feld p-frist steht fest in der Seite; beide Fassungen kehren nur bei fehlendem Eintrag zurück. (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "fr.append(h('div', { class: 'frist', role: 'note' }, h('p', { class: 'frist-wann', text: tA(art === 'termin' ? 'bp.art.termin.am' : 'bp.art.bis', art === 'termin' ? 'Termin am {datum}' : 'Antworten bis {datum}', { datum: de(tagFeld.value) }) })));",
+   "art": "Vergleich umgekehrt (=== → !==)",
+   "nr": 1,
+   "grund": "Zweiter Vergleich wählt nur den deutschen Ersatztext für tA; die Schlüssel bp.art.termin.am und bp.art.bis gibt es in allen 13 Sprachen, der Ersatz wird nie gezeigt. (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "h('label', { for: 'bs-art-tag', text: tA(art === 'termin' ? 'bp.art.termin.tag' : 'bp.art.tag', art === 'termin' ? 'Wann ist der Termin? (steht im Brief)' : 'Bis wann? (Datum aus dem Brief)') }), tagFeld, fr].filter(Boolean)); // ohne filter stünde „null“ im Text",
+   "art": "Vergleich umgekehrt (=== → !==)",
+   "nr": 1,
+   "grund": "Zweiter Vergleich wählt nur den deutschen Ersatztext für tA; die Schlüssel bp.art.termin.tag und bp.art.tag gibt es in allen 13 Sprachen, der Ersatz wird nie gezeigt. (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)"
   }
  ]
 }
