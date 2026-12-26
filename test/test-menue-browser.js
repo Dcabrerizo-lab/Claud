@@ -60,6 +60,7 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
     await zurueck(); ck(wo + 'aus der Auswahl zur Startseite, SoLo bleibt offen', p.url() === URL_ + '#start' && (await offen()) === '' && (await ans(p)) === 'start', p.url());
     await antrag(); await auf(p); await p.click('#navEinst'); await p.waitForTimeout(300); ck(wo + 'Einstellungen offen', (await ans(p)) === 'einst'); // testguete: ok kurze Pause nach echter Eingabe im Browser
     await zurueck(); await p.waitForFunction(() => window.AntragswegApp.offen(), null, { timeout: 5000 }).catch(() => {}); ck(wo + 'aus den Einstellungen zurück in denselben Antrag', (await offen()) === 'wohngeld', [await ans(p), await offen()]);
+    await auf(p); await p.click('#navSprache'); await p.waitForFunction(() => document.getElementById('lang').getClientRects().length, null, { timeout: 5000 }).catch(() => {}); ck(wo + 'Sprache aus dem Antrag offen', await sicht(p, '#lang')); await zurueck(); await zurueck(); await p.waitForFunction(() => window.AntragswegApp.offen(), null, { timeout: 5000 }).catch(() => {}); ck(wo + 'aus der Sprachwahl über die Einstellungen zurück in denselben Antrag', (await offen()) === 'wohngeld', [await ans(p), await offen()]);
     ck(wo + 'keine Skriptfehler', !p.fehler.length, p.fehler); await p.context().close();
   }
   {

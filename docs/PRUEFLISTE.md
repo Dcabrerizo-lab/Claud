@@ -1569,6 +1569,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Hinweis am Feld „Brief bekommen am“; laufende Wartemeldung des Sperrbildschirms beim Sprachwechsel neu beschriftet | ✓ | `fri-aendern-wirkt`, `sperre-sprache` |
 | Blatt „Für Klient zusammenstellen“ für einen nicht geöffneten Vorgang: ohne Antwort zum Unterhalt dieselbe Obergrenze „bis“ wie beim geöffneten (Prüferfund 26.12.2026) | ✓ | `klient-unterhalt-bis` |
 | PC, Fall öffnen: Überschrift des Themas liegt nicht unter dem festen Fallkopf (26.12.2026) | ✓ | `ap-ueberschrift` |
+| PC, Reiter „Ergebnis“, Vermögen noch offen: vorläufige Beträge ohne anrechenbares Vermögen, nur für die Fachkraft und nur in einem eigenen Kasten; Karten, Drucke und gespeicherter Stand bleiben unverändert (26.12.2026) | ✓ | `ap-vorlaeufig` |
 | PC, Reiter „Ordner und Weitergabe“ im geöffneten Fall: nur dieser Fall, keine Namen anderer Fälle; alle Fälle unter „← Alle Fälle“ (26.12.2026) | ✓ | `ap-ordner-fall` |
 | Akte sagt „kein Unterhalt“ (0), Check ohne Antwort: Bei Alleinerziehenden zählt die 0 als Antwort, beim Paar keine Meldung (26.12.2026) | ✓ | `akte-check-unterhalt0` |
 | Menü mit drei Strichen und Auftakt: 13 Sprachen, Handy und PC, Schrift 100/200 %, Zurück-Taste (David 26.12.2026); Browser-Zurück aus Antrag und Einstellungen führt nie aus SoLo hinaus | ✓ | `menue`, `zurueck-blatt` |

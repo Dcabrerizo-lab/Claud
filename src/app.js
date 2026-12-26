@@ -6896,6 +6896,14 @@
       t: t, lang: function () { return lang + (einfachSprache ? '-e' : ''); }, ansicht: function () { return aktAnsicht; }, vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; },
       blattZu: leisteBlattZu, unterseite: function (a) { return a === 'briefe' ? ($('checkBox').hidden ? '' : briefArt || '') : a === 'pflegestart' ? (pu.schritt === 'wahl' ? '' : pu.schritt) : a === 'einst' || a === 'ordner' ? usAktiv[a] || '' : ''; }, // Seitenliste links am PC
       puGehe: function (z) { if (z === 'pg') puOeffnen('pg'); else paOeffnen(true); },
+      // Vermögen noch offen: Beträge, die sich ohne anrechenbares Vermögen ergäben (Prüfung PC-Ansicht 26.12.2026, Nr. 7). Nur Anzeige für die Fachkraft, nichts gespeichert oder gedruckt; [] = nichts zu zeigen. Test [ap-vorlaeufig]
+      vorlaeufig: function () {
+        if (!faelleAn() || zsAn() || !started || !edited || !lastOut || !lastOut.h || !lastOut.h.fehlt || !lastOut.h.fehlt.vermoegen) return [];
+        try {
+          var von = function (i) { var b = {}; i.hilfen.forEach(function (x) { if (/€/.test(x.betrag)) b[x.id] = x.betrag; }); return b; }, jetzt = von(zsDe(function () { return kbInhalt(null); }));
+          return kbMitVorgang({ 'lotse.state': { s: Object.assign({}, state, { vermoegen: 0 }), p: person } }, function () { syncEinkommen(); lastOut = varFilter(Rules.evaluate(state)); var b = von(zsDe(function () { return kbInhalt(null); })); return lastOut.results.filter(function (r) { return b[r.id] && !jetzt[r.id]; }).map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, betrag: b[r.id] }; }); });
+        } catch (e) { return []; }
+      },
       berater: function () { return faelleAn(); }, angeben: angeben, // Reiter „Ergebnis“ im Arbeitsplatz: Sprung zu einer fehlenden Angabe
       stand: function () { var r = ''; ['lotse.akte', 'lotse.state'].forEach(function (k) { Store.get(k, function (v) { r += v || ''; }); }); return r; }, // hat sich etwas geändert? (Zahl der offenen Fragen neu zählen)
       ergebnis: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return { id: r.id, name: pcName(r.id), stufe: r.level, stufeText: t('lvl.' + r.level) }; }) : []; },

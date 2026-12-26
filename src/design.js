@@ -87,8 +87,9 @@ var Design = (function () {
     })[0];
     return id || null;
   }
+  var gerade = false; // im selben Klick schon gemerkt: „Sprache“ im Menü klickt „Einstellungen“ mit, da ist der offene Antrag schon geschlossen (Prüfer 26.12.2026)
   function merken() {
-    var a = ansicht(); if (a === 'einst') return; // schon in den Einstellungen: Rückweg bleibt
+    var a = ansicht(); if (a === 'einst' || (gerade && herkunft)) return; // schon in den Einstellungen: Rückweg bleibt
     var v = $('v-' + a), u = v && v.querySelector('.unterseite[data-seite]:not([hidden])'), af = $('afh');
     var afhOffen = sichtbar(af), mappeOffen = sichtbar($('mappe'));
     herkunft = { a: a, us: u ? u.getAttribute('data-seite') : null, mappe: mappeOffen || (afhOffen && !!$('mappeMake') && mappeUnterAfh), antrag: typeof AntragswegApp !== 'undefined' && AntragswegApp && AntragswegApp.offen() ? AntragswegApp.offenId() : '', afh: afhOffen ? { id: afhAktiv() } : null, y: window.scrollY || 0 };
@@ -168,6 +169,6 @@ var Design = (function () {
   document.documentElement.classList.add('design-weich');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
-  return { frist: frist, leiste: leiste, hoch: hoch, merken: function () { merken(); setTimeout(zurueckZeigen, 0); } };
+  return { frist: frist, leiste: leiste, hoch: hoch, merken: function () { merken(); gerade = true; setTimeout(function () { gerade = false; zurueckZeigen(); }, 0); } };
 })();
 if (typeof module !== 'undefined') module.exports = Design;
