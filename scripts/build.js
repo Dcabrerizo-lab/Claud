@@ -234,6 +234,13 @@ function sprachObjekte(vari) {
   ((vari && vari.sprachOrdner) || []).forEach((o) => LANGS.forEach((l) => { const f = path.join(SRC, 'lang', o, l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); }));
   return all;
 }
+// Fachsprache für Beratungsstellen (src/lang/fach/de.json, nur Deutsch, nur SoLo): sachliche Fassung ohne Anrede; t() in src/app.js nimmt sie nur im Beratungsmodus am PC.
+// Gleiche Platzhalter, Zahlen und Paragrafen wie der Grundtext (test/test-fachsprache.js). Fehlt ein Schlüssel hier, gilt der Grundtext.
+function fachSource(de, vari) {
+  if (vari && vari.id === 'pflege') return {};
+  const o = JSON.parse(read(path.join('lang', 'fach', 'de.json')));
+  return Object.fromEntries(Object.entries(o).filter(([k]) => Object.prototype.hasOwnProperty.call(de, k)));
+}
 // Alle 13 Sprachen vollständig (dist/i18n.js für die Tests)
 function i18nSource(vari) {
   const all = sprachObjekte(vari);
@@ -254,7 +261,7 @@ function i18nGeteilt(native, vari) {
   });
   // Einfache Sprache (nur Deutsch, nur nach Einschalten): Web als gepackter Datenblock am Dateiende (src/sprachladen.js, einfach()), spart ~230 KB beim Start
   const einfach = einfachSource(all.de, vari);
-  const js = 'const I18N = ' + alsJson(JSON.stringify(start)) + ';\nconst I18N_EINFACH = ' + (native ? alsJson(JSON.stringify(einfach)) : '{}') + ';\n' +
+  const js = 'const I18N = ' + alsJson(JSON.stringify(start)) + ';\nconst I18N_EINFACH = ' + (native ? alsJson(JSON.stringify(einfach)) : '{}') + ';\nconst I18N_FACH = ' + alsJson(JSON.stringify(fachSource(all.de, vari))) + ';\n' +
     'const SPRACH_QUELLE = ' + JSON.stringify(native ? 'datei' : 'eingebettet') + ';\n' + read('sprachladen.js') + 'if (typeof module !== "undefined") module.exports = I18N;\n';
   const maske = (o) => JSON.stringify(o).replace(/</g, '\\u003c');
   // Web: komprimiert (Deflate, Base64), entpackt in src/sprachladen.js (Leistungs-Benchmark 01.12.2026: Datei 7,6 → etwa 4,5 MB)

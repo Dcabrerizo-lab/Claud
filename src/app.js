@@ -139,6 +139,7 @@
     var d = I18N[lang] || I18N.de;
     var s = Object.prototype.hasOwnProperty.call(d, key) ? d[key] : (Object.prototype.hasOwnProperty.call(I18N.de, key) ? I18N.de[key] : key);
     if (einfachSprache && lang === 'de' && typeof I18N_EINFACH !== 'undefined' && (typeof SprachLaden === 'undefined' || !SprachLaden.einfach || SprachLaden.einfach(einfachNachher)) && Object.prototype.hasOwnProperty.call(I18N_EINFACH, key)) s = I18N_EINFACH[key];
+    if (fachLauf && lang === 'de' && Object.prototype.hasOwnProperty.call(I18N_FACH, key)) s = I18N_FACH[key];
     var rtl = d['meta.dir'] === 'rtl';
     var echt = lang !== 'de' && s !== I18N.de[key] && Object.prototype.hasOwnProperty.call(d, key); // wirklich übersetzt (nicht der deutsche Text als Ersatz)
     // {eur:100000}: fester Betrag im Text; {name}: Parameter, Beträge sind Objekte { eur: Zahl }
@@ -154,11 +155,17 @@
   }
   // Deutscher Originaltext zu einem Schlüssel (Sicherheitsnetz, src/denetz.js): gleiche Parameter, ohne Einfache Sprache
   function tDe(key, p, ohne) {
-    var l = lang, es = einfachSprache, s;
-    lang = 'de'; einfachSprache = false;
-    try { s = t(key, p); } finally { lang = l; einfachSprache = es; }
+    var l = lang, es = einfachSprache, f = fachLauf, s;
+    lang = 'de'; einfachSprache = fachLauf = false;
+    try { s = t(key, p); } finally { lang = l; einfachSprache = es; fachLauf = f; }
     return ohne ? Fmt.ohnePara(s) : s;
   }
+  // Fachsprache (src/lang/fach/de.json, 26.12.2026): sachliche Texte ohne „du“ dort, wo nur die Fachkraft liest. Bewusst nur beim Zeichnen von Ergebnis und Brief-Startseite
+  // (mitFach); Ergebnisblatt, Klientenblatt, Antragsmappe, Briefe und Weitergabe bauen ihre Texte außerhalb davon und bleiben in der Sprache der Ratsuchenden. Test [fachsprache]
+  var fachLauf = false;
+  function fachAn() { return lang === 'de' && !einfachSprache && berWeit() && faelleAn(); } // gültige Lizenz, Beratungsmodus, nie in der Ansicht für Ratsuchende, nur am PC
+  function mitFach(fn) { var f = fachLauf; fachLauf = fachAn(); try { return fn(); } finally { fachLauf = f; } }
+  function ohneFach(fn) { var f = fachLauf; fachLauf = false; try { return fn(); } finally { fachLauf = f; } }
 
   // Höchster Freibetrag (§ 82a SGB XII Grundrente, § 82 Abs. 4 SGB XII Zusatzrente): 50 % der Regelbedarfsstufe 1, wandert mit dem Regelsatz
   function freiMax(art) { return { max: { eur: Rules.RULES[art].max * Rules.RULES.regelbedarf.alleinstehend } }; }
@@ -1580,6 +1587,8 @@
       : weg + (wege && dazu.length ? '<h3 class="dazu-h">' + esc(t('weg.dazu')) + '</h3>' : '') + dazu.map(card).join('')) +
       (fest ? '' : knopf) + reste + (fest ? knopf : '');
   }
+  // EIN Kasten oben (Ü3, 26.12.2026, Test [erg-kasten]): „Am meisten bringt dir …“ mit Betrag als Überschrift, darunter der nächste Schritt mit dem Hauptknopf.
+  // Ohne solchen Satz (meistSatz: Betrag offen) heißt die Überschrift „Nächster Schritt“, und kopfErgebnis nennt nur die Zahl der Hilfen.
   // „Nächster Schritt“ (≤ 60 Wörter, UX-Benchmark Nr. 3): fehlen Angaben für eine passende Karte, zuerst diese angeben; sonst der Antrag
   // für die Leistung mit dem höchsten geschätzten Betrag (oder die erste wahrscheinliche mit Antrag) und wo man ihn stellt.
   function naechsterHtml(results, wege) {
@@ -1588,8 +1597,6 @@
     var box = function (txt, knopfHtml) { return '<section class="naechst' + (meist ? ' mit-meist' : '') + '" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(meist || t('erg.next.h')) + '</h3>' + (txt ? '<p>' + txt + '</p>' : '') + knopfHtml + '</section>'; };
     var antrag = function (id) { return '<p class="btns"><button type="button" class="btn" data-antrag="' + esc(id) + '">' + esc(t('akt.antrag')) + '</button></p>'; }; // leere id: Mappe mit offener Wahl des Wegs
     if (felder.length) {
-  // EIN Kasten oben (Ü3, 26.12.2026, Test [erg-kasten]): „Am meisten bringt dir …“ mit Betrag als Überschrift, darunter der nächste Schritt mit dem Hauptknopf.
-  // Ohne solchen Satz (meistSatz: Betrag offen) heißt die Überschrift „Nächster Schritt“, und kopfErgebnis nennt nur die Zahl der Hilfen.
       felder = ['einkommen', 'miete', 'vermoegen'].filter(function (f) { return felder.indexOf(f) >= 0; });
       return box(esc(t('erg.next.fehlt', { liste: felder.map(function (f) { return t('erg.f.' + f); }).join(', ') })),
         angebenGeht(felder) ? '<p class="btns"><button type="button" class="btn" data-angeben="' + esc(ids[0]) + '" data-felder="' + esc(felder.join(' ')) + '">' + esc(t('erg.angeben')) + '</button></p>' : '');
@@ -1722,12 +1729,12 @@
   function maFuellen() {
     var d = $('mehrarbeit'), box = $('maInhalt');
     if (!d || !box || !d.open || !window.Mehrarbeit) return;
-    box.innerHTML = Mehrarbeit.inhalt(state, Rules, maCtx());
+    mitFach(function () { box.innerHTML = Mehrarbeit.inhalt(state, Rules, maCtx()); });
   }
   document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'mehrarbeit' && e.target.open && !$('maErg')) maFuellen(); }, true);
   document.addEventListener('input', function (e) {
     var el = e.target; if (!el || !window.Mehrarbeit || !Mehrarbeit.feldGeaendert(el.id, el.value)) return;
-    var erg = $('maErg'); if (erg) erg.innerHTML = Mehrarbeit.ergebnis(state, Rules, maCtx());
+    var erg = $('maErg'); if (erg) mitFach(function () { erg.innerHTML = Mehrarbeit.ergebnis(state, Rules, maCtx()); });
   });
   // Beratungsstellen per PLZ (src/beratung.js): Bayern mit geprüfter Liste je Kreis, sonst amtliche Suche. Nicht in „SoLo Pflege & Rente“ (eigene Texte in Sie-Form).
   function beratungHtml() {
@@ -1738,7 +1745,8 @@
   // App bleibt über Silvester offen (Prüfrunde 9, A6, Test [r9-silvester]): Mietenstufe des Orts umstellen, sonst neue Regeln mit alter Stufe
   var plzJahr = new Date().getFullYear();
   function jahrNeu() { var j = new Date().getFullYear(); if (j === plzJahr) return false; plzJahr = j; plzUpdate(false); return true; }
-  function render() {
+  function render() { mitFach(renderJetzt); }
+  function renderJetzt() {
     jahrNeu();
     syncEinkommen(); folgefragen(); ekFelder(); weitereWarnungen();
     if ($('clearLink') && window.Schritte && (!Schritte.weg() || Schritte.kurz())) $('clearLink').hidden = !started; // Startwahl: „Angaben löschen“ erst mit Angaben
@@ -1777,15 +1785,15 @@
     });
     kartenHinweise = {};
     out.zusammen.forEach(function (z) { (HINWEIS_KARTE[z[0]] || []).forEach(function (id) { (kartenHinweise[id] = kartenHinweise[id] || []).push(z); }); });
-    // Hinweise verteilen: zu einer Leistung gehörende in deren Karte, für alle Anträge geltende in „Gut zu wissen“, der Rest bleibt in „Beachten“ (gleich unter dem Kasten oben)
-    var ww = out.wege, rest = out.zusammen.filter(function (z) { return !(ww && z[0] === (ww.rente ? 'z.gsaWg' : 'z.ggVsWg')) && !HINWEIS_KARTE[z[0]] && HINWEIS_ALLE.indexOf(z[0]) < 0; });
-    beachten = rest;
     // Kurze Tipps unter dem grünen Knopf (Symbol + Satz, Inhalt zugeklappt): „Gut zu wissen für alle Anträge“, Beratungsstelle.
     // Die zwei Wege stehen nicht mehr als Tipp hier, sondern sichtbar als Rahmen über den Karten (wegeHtml).
     var alle = out.zusammen.filter(function (z) { return HINWEIS_ALLE.indexOf(z[0]) >= 0; });
     tippsHtml = (alle.length ? tippHtml('licht', t('gut.h'), listItems(alle.map(function (z) { return tL(z[0], z[1]); })), 'gutWissen') : '') +
       (!VAR_PFLEGE && window.Mehrarbeit && Mehrarbeit.moeglich(state, Rules, out) ? tippHtml('bank', t('ma.kurz'), '<div id="maInhalt"></div>', 'mehrarbeit') : '') +
-      tippHtml('person', t('res.beratung'), '<p>' + esc(t('foot.2')) + '</p>' + beratungHtml(), 'beratung');
+      (fachLauf ? '' : tippHtml('person', t('res.beratung'), '<p>' + esc(t('foot.2')) + '</p>' + beratungHtml(), 'beratung')); // Fachkraft: keine Beratungsstelle empfehlen
+    // Hinweise verteilen: zu einer Leistung gehörende in deren Karte, für alle Anträge geltende in „Gut zu wissen“, der Rest bleibt in „Beachten“ (gleich unter dem Kasten oben)
+    var ww = out.wege, rest = out.zusammen.filter(function (z) { return !(ww && z[0] === (ww.rente ? 'z.gsaWg' : 'z.ggVsWg')) && !HINWEIS_KARTE[z[0]] && HINWEIS_ALLE.indexOf(z[0]) < 0; });
+    beachten = rest;
     $('cards').innerHTML = kartenHtml(out.results, out.wege) + (VAR_PFLEGE ? varJcHinweis(out) + varKinderHinweis() : ''); // Pflege-Variante: Hinweis auf SoLo bei Kindern
     Object.keys(openIds).forEach(function (id) { var d = document.querySelector('#' + id + ' details'); if (d) d.open = true; });
     Object.keys(deAuf).forEach(function (id) { var a = id && $(id), b = a && a.querySelector(':scope > .karte-fuss .de-zeigen, :scope > .wege-fuss .de-zeigen'); if (b) { a.classList.add('de-auf'); b.setAttribute('aria-pressed', 'true'); } });
@@ -1798,7 +1806,7 @@
     $('overview').hidden = true; $('overview').innerHTML = ''; // keine Häkchen-Leiste mehr: die Karten selbst sind die Übersicht
     document.querySelectorAll('.cond-kids').forEach(function (el) { el.hidden = hhZ().kids === 0; }); // wie derive (Baby da)
     document.querySelectorAll('.cond-adults2').forEach(function (el) { el.hidden = state.adults !== 2; });
-    renderPick(out.results, out.zusammen);
+    ohneFach(function () { renderPick(out.results, out.zusammen); }); // Auswahl der Antragsmappe
     if (VAR_PFLEGE) varErgebnis(out); // Pflege-Variante: kürzeres Ergebnis (src/app.js, Variantenblock)
     $('feedback').hidden = false; $('feedbackMail').setAttribute('href', feedbackMail(out.results));
     if (typeof paAnzeigen === 'function') paAnzeigen();
@@ -4590,7 +4598,8 @@
     if (!firstGesehen && !n.hidden && vorA && a !== vorA && getComputedStyle(n).display !== 'none') firstGesehen = true; // war sichtbar, jetzt Wechsel
     n.classList.toggle('first-kurz', firstGesehen && a !== 'start');
   }
-  function bereicheText() {
+  function bereicheText() { mitFach(bereicheTextJetzt); }
+  function bereicheTextJetzt() {
     if (window.Faelle && aktAnsicht === 'start') Faelle.zeichnen(); // Berater-Startseite: nach Wechsel der Ansicht und der Sprache neu (Fristen, Status, Texte)
     if (!$('v-start') || !BRIEFE) return; // applyLang läuft schon vor dieser Stelle
     briefKopf();
@@ -5956,7 +5965,9 @@
   var elGesammelt = '', elBusy = false, elLaufNr = 0, elAbbruchHinweis = false; // Hinweis „Einlesen abgebrochen“ nach Vorgangswechsel (vgMsg)
   function elNurAktuell(fn) { var nr = elLaufNr; return function (x) { if (nr === elLaufNr) return fn(x); }; }
   // Überschrift oben: ohne Kachel „Von wem ist der Brief?“, in einer Kachel das, was gewählt wurde
-  function briefKopf() {
+  function briefKopf() { mitFach(briefKopfJetzt); }
+  function briefKopfJetzt() {
+    document.querySelectorAll('#briefWahlBtn [data-t], #abWahl [data-t]').forEach(function (e) { e.textContent = t(e.getAttribute('data-t')); }); // in Fachsprache auch die festen Texte der Startseite
     var x = null; BRIEFE.concat(BRIEFE_UNTER).forEach(function (b) { if (b[0] === briefArt) x = b; });
     $('h-briefe').textContent = briefTitel || (!x ? t('home.brief') : briefArt === 'af' || briefArt === 'an' || briefArt === 'ab' ? t(x[1]) : t('briefe.von', { name: t(x[1]) }));
     // Eine sichtbare Überschrift (UX-Audit B): Hat die Prüfung eine eigene (z. B. „Bescheid Grundsicherungsgeld prüfen“), bleibt „Brief von: …“ nur für Screenreader
@@ -6665,7 +6676,8 @@
     if (!j || !window.Weitergabe || !Weitergabe.schreibenOk(j)) return [];
     return j.e.map(function (x) { return { id: 'wid-' + x.art, name: t('kw.schreiben.' + x.art) + (x.datum ? ' (' + Fmt.datum(new Date(x.datum + 'T12:00:00'), lang) + ')' : ''), text: x.text }; });
   }
-  function kbInhalt(daten) {
+  function kbInhalt(daten) { return ohneFach(function () { return kbInhaltJetzt(daten); }); }
+  function kbInhaltJetzt(daten) {
     return kbMitVorgang(daten, function (d) {
       var ohne = Fmt.ohnePara, out = { hilfen: [], unterlagen: [], fristen: [], briefe: [] };
       var sr = null; if (d) sr = d['lotse.schreiben'] || null; else Store.get('lotse.schreiben', function (v) { sr = v; });
@@ -6896,7 +6908,7 @@
   if (window.PcAnsicht) {
     var pcName = function (id) { return lang === 'de' ? Rules.NAMES[id] || id : t('n.' + id); }, PC_ANTRAG = { kinderzuschlag: 'kiz', pflegegrad: 'pflege', sozialhilfe: 'gsa', unterhaltsvorschuss: 'uvg', bildung: 'but' }; // Fragen-Tabelle → Leistung
     PcAnsicht.init({
-      t: t, lang: function () { return lang + (einfachSprache ? '-e' : ''); }, ansicht: function () { return aktAnsicht; }, vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; },
+      t: function (k, p) { return mitFach(function () { return t(k, p); }); }, lang: function () { return lang + (einfachSprache ? '-e' : ''); }, ansicht: function () { return aktAnsicht; }, vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; },
       blattZu: leisteBlattZu, unterseite: function (a) { return a === 'briefe' ? ($('checkBox').hidden ? '' : briefArt || '') : a === 'pflegestart' ? (pu.schritt === 'wahl' ? '' : pu.schritt) : a === 'einst' || a === 'ordner' ? usAktiv[a] || '' : ''; }, // Seitenliste links am PC
       puGehe: function (z) { if (z === 'pg') puOeffnen('pg'); else paOeffnen(true); },
       // Vermögen noch offen: Beträge, die sich ohne anrechenbares Vermögen ergäben (Prüfung PC-Ansicht 26.12.2026, Nr. 7). Nur Anzeige für die Fachkraft, nichts gespeichert oder gedruckt; [] = nichts zu zeigen. Test [ap-vorlaeufig]

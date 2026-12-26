@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-26",
- "testdateien": 476,
+ "testdateien": 477,
  "ausgeliefert": [
   "start"
  ],
@@ -12,8 +12,8 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 539,
-    "getestet": 539,
+    "gesamt": 540,
+    "getestet": 540,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 0
@@ -79,6 +79,11 @@
      "getestet": 28,
      "prozent": 100
     },
+    "Allgemein (src/pc-ansicht.js)": {
+     "gesamt": 1,
+     "getestet": 1,
+     "prozent": 100
+    },
     "Allgemein (src/stat-beratung.js)": {
      "gesamt": 6,
      "getestet": 6,
@@ -94,7 +99,7 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
+   "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
     "gesamt": 571,
     "getestet": 562,
@@ -178,7 +183,7 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
+   "quelle": "dist/solo-pflege.html",
    "funktionen": {
     "gesamt": 498,
     "getestet": 497,
@@ -268,8 +273,8 @@
    "getestet": 378
   },
   "Bedienelement (dynamisch)": {
-   "gesamt": 121,
-   "getestet": 111
+   "gesamt": 122,
+   "getestet": 112
   },
   "Briefart": {
    "gesamt": 12,
@@ -1825,7 +1830,8 @@
    "getestet": true,
    "tests": [
     "test/test-ansicht-ratsuchende.js",
-    "test/test-berater-faelle.js"
+    "test/test-berater-faelle.js",
+    "test/test-fachsprache.js"
    ]
   },
   {
@@ -2129,7 +2135,7 @@
     "test/e2e-briefe.js",
     "test/pflege-seiten.js",
     "test/pruefbibliothek/seiten.js",
-    "test/test-infotexte-dom.js"
+    "test/test-fachsprache.js"
    ]
   },
   {
@@ -7001,7 +7007,8 @@
    "getestet": true,
    "tests": [
     "test/test-design-weich.js",
-    "test/test-menue-browser.js"
+    "test/test-menue-browser.js",
+    "test/test-pc-knoepfe-browser.js"
    ]
   },
   {
@@ -8831,6 +8838,7 @@
    "tests": [
     "test/test-beratung.js",
     "test/test-ergebnis-dom.js",
+    "test/test-fachsprache.js",
     "test/test-klient-dom.js",
     "test/test-vorgang-wechsel-dom.js"
    ]
@@ -9045,6 +9053,7 @@
    "getestet": true,
    "tests": [
     "test/test-arbeitsplatz.js",
+    "test/test-fachsprache.js",
     "test/test-pc-knoepfe-browser.js"
    ]
   },
@@ -9560,6 +9569,19 @@
    "tests": [
     "test/test-kette-klient-modul.js",
     "test/test-kette-start.js"
+   ]
+  },
+  {
+   "schluessel": "id:pcWg*",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/pc-ansicht.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-arbeitsplatz.js"
    ]
   },
   {
