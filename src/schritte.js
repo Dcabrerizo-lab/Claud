@@ -281,7 +281,7 @@ var Schritte = (function () {
 
   // ---------- Werte setzen (wie die Bedienelemente des Formulars in app.js bind()) ----------
   function setze(f, v) {
-    var s = S();
+    var s = S(), jungAlt = s.young;
     if (f.id === 'adults') {
       s.adults = Number(v);
       while (s.adults + s.kids + s.young > 12) { if (s.young > 0) s.young--; else s.kids--; }
@@ -304,6 +304,8 @@ var Schritte = (function () {
       var c = (opts(f, s).filter(function (o) { return o[0] === v; })[0] || [])[2];
       if (c && c.stufe) s.mietstufe = String(c.stufe);
     } else s[f.id] = v;
+    // „Nein“ ausdrücklich gewählt (leer heißt sonst auch „nicht gefragt“); danach neue Zahl der Kinder ab 18: gilt nicht mehr
+    if (f.id === 'ausbildung') s.ausbildungNein = v === ''; else if (f.id === 'young' && s.young !== jungAlt) s.ausbildungNein = false;
     ja[f.id] = true;
     ctx.geaendert(f.id);
   }
@@ -715,6 +717,7 @@ var Schritte = (function () {
       return Math.max(1, l.indexOf(pos));
     },
     pos: function () { return pos; },
+    darfWeg: function () { return pos === 'uebersicht' || pos === 'ergebnis' || darfWeg(); }, // vor einem Wechsel über die Leiste: getippte Zahl übernehmen oder mit Hinweis bleiben
     offen: function () { return !!ersteOffene(); }, // noch eine Frage offen?
     // PC-Ansicht (src/pc-ansicht.js): Abschnitte mit Stand; text = gegebene Antworten ohne „Nein“, 0 und Leeres
     bereiche: function () {

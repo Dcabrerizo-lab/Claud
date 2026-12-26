@@ -4866,12 +4866,31 @@
   {
    "id": "pc-ansicht-rs",
    "bereich": "Bedienung",
-   "pruefung": "PC-Ansicht ohne Lizenz ab 1024 px: Start mit Frist zuerst, dann angefangener Antrag, dann Check, jeder Knopf führt richtig; getippte Zahl geht bei „ändern“ und „Zurück“ nie still verloren (auch Handy); „ändern“ zeigt alle Fragen des Abschnitts; Zahlen nie ohne Beschriftung; abgelaufene Frist mit der nächsten laufenden; Zahl offener Fragen wie im Antrag und nur gelesen; Leiste am PC vor dem Inhalt; leer mit kurzer Erklärung; Check mit Schritten und „ändern“; Ergebnis als Liste mit genau einer offenen Karte; nichts für Berater auf keiner Seite, über Suche oder Adresse; unter 1024 px und im Beratungsmodus unverändert; anderer Vorgang zeigt nichts vom vorigen; kein ständiges Neuzeichnen; 13 Sprachen vollständig",
+   "pruefung": "PC-Ansicht ohne Lizenz ab 1024 px: Start mit Frist zuerst, dann angefangener Antrag, dann Check, jeder Knopf führt richtig; getippte Zahl geht bei „ändern“ und „Zurück“ nie still verloren (auch Handy); „ändern“ zeigt alle Fragen des Abschnitts; Zahlen nie ohne Beschriftung; abgelaufene Frist mit der nächsten laufenden; Zahl offener Fragen wie im Antrag und nur gelesen; Leiste am PC vor dem Inhalt; Wechsel über die Leiste nimmt die getippte Zahl mit; „ändern“ aus dem Ergebnis lässt die Startseite im Verlauf; leer mit kurzer Erklärung; Check mit Schritten und „ändern“; Ergebnis als Liste mit genau einer offenen Karte; nichts für Berater auf keiner Seite, über Suche oder Adresse; unter 1024 px und im Beratungsmodus unverändert; anderer Vorgang zeigt nichts vom vorigen; kein ständiges Neuzeichnen; 13 Sprachen vollständig",
    "herkunft": "Entwurf von David freigegeben (25.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-pc-ansicht.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "rs-seiten-aufbau",
+   "bereich": "Bedienung",
+   "pruefung": "Alle Seiten nach derselben Logik (docs/SEITEN-AUFBAU.md): Leiste oder Menü da, gleicher linker Rand und gleiche rechte Spalte, höchstens ein Hauptknopf, Weg zurück, am PC weißer Grund, Listen der PC-Ansicht nie auf dem Papier; jede Seite der Seitenkarte und die Seiten des Antrags, PC und Handy; Ausnahmen nur mit Grund",
+   "herkunft": "Vorgabe David (25.12.2026)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-seiten-aufbau.js"
    ],
    "fassungen": [
     "start"
@@ -7167,6 +7186,47 @@
    "risiko": "hoch",
    "test": [
     "test/test-p1-bescheid.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-kleine-listen-2",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Kleine Listen aus der Übergabe: Frist aus einem Brief nach berichtigtem Datum ersetzt die vorher gemerkte, „Rückgängig“ holt sie zurück, zwei Briefe bleiben zwei Fristen; Briefdatum und Ankunftstag bleiben beide änderbar; Aufrechnung beim Sozialamt mit Grenze 30 % der Regelbedarfsstufe 1 je Person (§ 26 Abs. 2 SGB XII), Jobcenter unverändert; „Miete inkl. Strom“ mit Hinweis; Paar mit gleicher Einkommensart: Person nur bei deutlicher Nähe vorgewählt (auch Zweitjob), sonst fragt SoLo; Kind ab 18 gezählt, aber „niemand in Ausbildung“: Kindergeld, Kinderzuschlag, Bildung und Teilhabe nicht „wahrscheinlich“, mit Begründung (13 Sprachen) – je mit Gegenprobe",
+   "herkunft": "Auftrag David 25.12.2026 (offene kleine Punkte abarbeiten)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kleine-listen-2.js#kl-frist",
+    "test/test-kleine-listen-2.js#kl-aufr",
+    "test/test-kleine-listen-2.js#kl-konto",
+    "test/test-kleine-listen-2.js#kl-jung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-frist-fremd",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Zwei Briefe derselben Stelle mit demselben Tag (oder eine selbst eingetragene gleiche Frist): „steht schon in Mein Ordner“, danach Datum berichtigt → die vorhandene Frist bleibt, nur die in diesem Kasten neu gemerkte wird ersetzt, auch nach „Rückgängig“",
+   "herkunft": "Opus-Prüfung 26.12.2026, Fund K1 (ernst, Datenverlust)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kleine-listen-2.js#kl-fremd"
    ],
    "fassungen": [
     "start"

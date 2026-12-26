@@ -61,7 +61,7 @@ function neu(o) {
   ck('[fz-tresor] nur Minuten vorhandener Vorgänge, kein eigener Schlüssel', JSON.stringify(T.zeit().f) === JSON.stringify({ [A]: 12, [B]: 30 }) && !('lotse.fallzeit' in mem), T.zeit());
   const sich = T.sicherung(); T.loeschen(B); await T.fertig(); ck('[fz-tresor] Vorgang gelöscht: Minuten weg', !(B in T.zeit().f) && T.zeit().f[A] === 12);
   T.zurueck(sich); await T.fertig(); ck('[fz-tresor] Rückgängig holt den Vorgang, nicht die Minuten', T.liste().some((v) => v.id === B) && !(B in T.zeit().f));
-  ck('[fz-tresor] Weitergabe-Daten ohne Minuten', !JSON.stringify(T.ueberall('lotse.state')).includes('12') && V.DATEN.every((k) => !/zeit/.test(k)));
+  ck('[fz-tresor] Weitergabe-Daten ohne Minuten', !JSON.stringify(T.ueberall('lotse.state')).split(A).join('').split(B).join('').includes('12') /* ohne die zufälligen Kennungen, die selbst „12“ enthalten können */ && V.DATEN.every((k) => !/zeit/.test(k)));
   await T.pinSetzen('204816'); await T.fertig(); ck('[fz-tresor] mit PIN verschlüsselt', !JSON.stringify(mem).includes('"zeit"') && !JSON.stringify(mem).includes(A));
   const T2 = V.tresor(R, { iter: 1000, jetzt: () => zeit }); ck('[fz-tresor] gesperrt: nicht lesbar, nicht schreibbar', T2.zeit() === null && T2.zeitSetzen({ v: 1, an: true, f: {} }) === false);
   await T2.entsperren('204816'); T2.oeffnen(B); T2.tage(30); await T2.fertig(); zeit += 20 * 864e5; T2.set('lotse.state', '{"s":{"adults":2}}'); await T2.fertig(); T2.zeitSetzen({ v: 1, an: true, f: { [A]: 12, [B]: 5 } }); await T2.fertig(); zeit += 15 * 864e5; T2.tage(30); await T2.fertig();

@@ -10,6 +10,8 @@
  "bw.such.label": "Caută caz: nume sau cod",
  "bw.such.leeren": "Șterge căutarea",
  "bw.such.nichts": "Niciun caz nu corespunde cu „{q}”.",
+ "bw.res.h": "Rezultat",
+ "bw.res.meist": "Aduce cel mai mult: {was}, {betrag}.",
  "bw.th.fall": "Caz (nume sau cod)",
  "bw.th.geaendert": "Ultima modificare",
  "bw.th.frist": "Următorul termen",
