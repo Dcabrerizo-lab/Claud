@@ -188,6 +188,18 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     check('„Alles löschen“ löscht die Statistik (und schaltet sie aus)', A.w.__solo.statRoh() === null && !JSON.stringify(A.mem).includes('beratung|'), ja ? null : 'kein loeschJa');
   }
 
+  // ---------- [stat-speicher] Fehlerschutz beim Speichern: Speicher voll oder gesperrt (schreiben wirft oder meldet false) ----------
+  {
+    const A = starte(html, { 'lotse.beratung': '1', 'lotse.profi': T.gueltig }); await bis(() => A.w.SoloProfi && A.w.SoloProfi.geladen()); await warte(80);
+    let roh = { v: 1, an: true, g: '12345678', m: {} }, art = 'wirft', versucht = 0, vorgang = 'A'; const S1 = A.w.Statistik, start = JSON.stringify(roh);
+    S1.verbinden({ darf: () => true, lesen: () => JSON.parse(JSON.stringify(roh)), schreiben: (x) => { versucht++; if (art === 'wirft') throw new Error('QuotaExceededError'); if (art === 'nein') return false; roh = x; return true; }, vorgang: () => vorgang });
+    const still = (tun) => { try { return [tun()]; } catch (e) { return 'geworfen: ' + e.message; } }, L1 = (id) => ({ id, level: 'ja' }), code = (JSON.stringify(S1.zaehle('brief', 'jc', { einmal: true })), 'jc');
+    for (art of ['wirft', 'nein']) { versucht = 0; const r = still(() => S1.zaehle('brief', code, { einmal: true })); check('[stat-speicher] Zählen (' + art + '): versucht, nichts geworfen, meldet „nicht gezählt“', Array.isArray(r) && r[0] === false && versucht === 1, [r, versucht]); }
+    art = 'wirft'; vorgang = 'B'; let r = still(() => { S1.ergebnis([]); S1.ergebnis([L1('wohngeld')]); vorgang = 'C'; S1.ergebnis([]); }); check('[stat-speicher] Vorgang wechseln: Abschluss wirft nicht', Array.isArray(r), r);
+    r = still(() => A.klick(A.$('stAnBtn'))); await warte(20); check('[stat-speicher] Schalter: Meldung statt Absturz, Stand unverändert', Array.isArray(r) && !!A.$('stMsg').textContent && JSON.stringify(roh) === start && !A.errors.length, [r, A.errors]);
+    art = 'gut'; check('[stat-speicher] Speicher wieder frei: dasselbe Ereignis zählt jetzt, danach nicht doppelt', S1.zaehle('brief', code, { einmal: true }) === true && S1.zaehle('brief', code, { einmal: true }) === false && Object.values(roh.m)[0]['brief|jc'] === 1, roh.m);
+  }
+
   // ---------- Daten da, aber nicht lesbar (Prüfrunde 8): der Schalter überschreibt nie ----------
   {
     const A = starte(html, { 'lotse.beratung': '1', 'lotse.profi': T.gueltig });

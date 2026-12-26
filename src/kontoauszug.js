@@ -763,14 +763,15 @@ var Kontoauszug = (function () {
   // Paar: Für wen? Nur nach dem Check, nie geraten. Steht diese Art dort nur bei Person 2, gehören die Zeilen dorthin (ein zweites Einlesen trug die
   // Rente von Person 2 sonst auch bei Person 1 ein). Steht sie bei beiden, zählt nur deutliche Nähe zu einem ihrer Beträge (Haupt- und zweites
   // Einkommen): höchstens 10 % daneben und bei der anderen Person mindestens dreimal so weit weg. Sonst fragt SoLo (person 0, kein Haken möglich).
-  // Sonderzahlungen und fehlende Beträge: auch fragen. Steht sie nur bei Person 1 oder nirgends, bleibt es bei Person 1. Tests [p4-konto], [kl-konto]
+  // Sonderzahlungen und fehlende Beträge: auch fragen. Steht sie nur bei Person 1: auch fragen (die Angabe von Person 2 kann noch fehlen). Steht sie nirgends, bleibt es bei Person 1. Tests [p4-konto], [kl-konto]
   function personVorbelegen(liste, s) {
     if (!s || Number(s.adults) !== 2) return;
     EINKOMMEN.forEach(function (a) {
       var l = liste.filter(function (z) { return z.art === a; });
       var werte = function (p) { return [['Art', 'Netto'], ['bArt', 'bBetrag']].filter(function (f) { return s['ek' + p + f[0]] === a; }).map(function (f) { return Number(s['ek' + p + f[1]]) || 0; }); };
       var w1 = werte(1), w2 = werte(2);
-      if (!l.length || !w2.length) return;
+      if (!l.length || (!w1.length && !w2.length)) return;
+      if (!w2.length) { if (s.ek2Art !== 'ohne') l.forEach(function (z) { z.person = 0; }); return; } // nur bei Person 1 eingetragen: Bei Person 2 kann sie im Check fehlen → fragen (26.12.2026); Person 2 ausdrücklich ohne Einkommen: Person 1
       if (!w1.length) { l.forEach(function (z) { z.person = 2; }); return; }
       var offen = w1.concat(w2).some(function (x) { return !(x > 0); });
       l.forEach(function (z) {

@@ -227,13 +227,15 @@ var Statistik = (function () {
   }
   function aktiv() { try { if (!(ctx && ctx.darf && ctx.darf())) return false; var s = lesen(); return !!(s && s.an); } catch (e) { return false; } }
   function vg() { try { return ctx && ctx.vorgang ? String(ctx.vorgang() || '') : ''; } catch (e) { return ''; } }
+  // Speicher voll oder gesperrt: nicht gezählt, aber nie ein Fehler in dem, was gerade geschieht (Brief öffnen, Vorgang wechseln)
+  function sichern(d) { try { return ctx.schreiben(d) !== false; } catch (e) { return false; } }
   // Ein Ereignis zählen. opt.einmal: je geöffnetem Vorgang, Kategorie und Code nur einmal je App-Sitzung (z. B. dieselbe Briefart mehrmals geöffnet)
   function zaehle(kat, code, opt) {
     if (!aktiv() || !erlaubt(kat, code)) return false;
     if ((kat === 'brief' || kat === 'antrag' || kat === 'widerspruch') && SB()) SB().benutzt(kat, code); // Vorschlag für die Themen beim Abschließen
     if (opt && opt.einmal) { var k = (opt.vg || vg()) + '|' + kat + '|' + code; if (einmalSchon[k]) return false; einmalSchon[k] = 1; }
-    var d = zaehlen(lesen(), kat, code, monat(ctx.jetzt ? ctx.jetzt() : new Date()));
-    return ctx.schreiben(d) !== false;
+    var d = zaehlen(lesen(), kat, code, monat(ctx.jetzt ? ctx.jetzt() : new Date())), gut = sichern(d); if (!gut && k) delete einmalSchon[k]; // beim nächsten Mal noch einmal versuchen
+    return gut;
   }
   // Ergebnis des Leistungs-Checks (bei jedem Neuzeichnen): gezählt wird erst beim Abschluss (anderer Vorgang, App im Hintergrund, Statistik
   // ansehen), und nur Leistungen, deren Ergebnis dann „wahrscheinlich“ oder „möglich“ ist – nicht „möglich, weil Angaben fehlen“. So zählen
@@ -258,7 +260,7 @@ var Statistik = (function () {
     if (alt.indexOf(h) >= 0) return false;
     d = zaehlen(d, 'leistung', code, mo);
     d.z = {}; d.z[mo] = alt.concat([h]).slice(-MAX_MERK); // ältere Monate fallen weg
-    return ctx.schreiben(d) !== false;
+    return sichern(d);
   }
   function abschluss() {
     if (!sitzung.vg || !aktiv()) return 0;
@@ -337,7 +339,7 @@ var Statistik = (function () {
     var s = lesen() || leer(false);
     if (s.an) { abschluss(); s = lesen() || s; } // vor dem Ausschalten: laufenden Check noch zählen (Prüfer-Fund 6, 13.12.2026)
     s.an = !s.an;
-    if (ctx.schreiben(s) === false) { msg('st.f.technik'); return; }
+    if (sichern(s) === false) { msg('st.f.technik'); return; }
     if (!s.an && SB()) SB().vergessen();
     msg(''); zeichnen(); if (ui.geaendert) ui.geaendert();
   }
@@ -356,7 +358,7 @@ var Statistik = (function () {
   }
   var letzteAusgabe = null; // nur für Tests: { name, text }
   function csvAus() { abschluss(); var j = jahrWahl(), n = 'SoLo-Statistik-' + j + '.csv', zt = zeitWahl(), x; if (zt && !zt.ganz) n = 'SoLo-Statistik-' + zt.kurz.replace(' ', '-') + '.csv'; x = csv(anzeigeDaten(), j, zt, beratungen(zt), anpassungJetzt()); return dateiAus(n, x, 'text/csv;charset=utf-8'); }
-  function leitungAus() { if (unlesbar()) { msg('st.f.technik'); return Promise.resolve(''); } abschluss(); var d = lesen() || leer(false); if (d.b || d.nr) { d.nr = (d.nr || 0) + 1; d.v = 2; if (ctx.schreiben(d) === false) { msg('st.f.technik'); return Promise.resolve(''); } } var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(d); return dateiAus(n, x, 'application/json'); }
+  function leitungAus() { if (unlesbar()) { msg('st.f.technik'); return Promise.resolve(''); } abschluss(); var d = lesen() || leer(false); if (d.b || d.nr) { d.nr = (d.nr || 0) + 1; d.v = 2; if (sichern(d) === false) { msg('st.f.technik'); return Promise.resolve(''); } } var n = 'SoLo-Statistik-Geraet-' + monat() + '.json', x = datei(d); return dateiAus(n, x, 'application/json'); }
   function drucken() {
     abschluss();
     var j = jahrWahl(), m = anzeigeDaten(), g = 1 + fremdeDateien.length, art = ui.druckArt(), zt = zeitWahl(), e = beratungen(zt), t = anpassungJetzt(), nm = zt ? zt.kurz.replace(' ', '-') : j;
@@ -402,7 +404,7 @@ var Statistik = (function () {
     if (!ui.frage(ui.t('st.reset.frage'))) return false;
     var s = lesen() || leer(false), neu = Object.assign({ v: s.t ? 2 : 1, an: s.an, g: zufallG(), m: {} }, s.t ? { t: s.t } : null); // Themen der Stelle bleiben. Neue Gerätekennung: Zählung danach ist eigenständig, sonst nähme die Leitung je Monat nur den höheren Wert ([p4-stat])
     sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; einmalSchon = {};
-    if (ctx.schreiben(neu) === false) { msg('st.f.technik'); return false; }
+    if (sichern(neu) === false) { msg('st.f.technik'); return false; }
     zeichnen(); msg('st.reset.ok'); if (ui.geaendert) ui.geaendert(); return true;
   }
   function init(u) {

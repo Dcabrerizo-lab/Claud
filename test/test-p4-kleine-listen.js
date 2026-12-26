@@ -99,6 +99,9 @@ for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa
   const lohn2 = '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Dezember +300,00';
   await paar('Check leer, nichts geraten', {}, lohn2, '1,1');
   await paar('Person 2 ohne Einkommen, Gehalt und Minijob bleiben bei Person 1', { ek1Art: 'lohn', ek1Netto: 2150, ek2Art: 'ohne' }, lohn2, '1,1');
+  await paar('Lohn nur bei Person 1, Person 2 mit Rente: fragen', { ek1Art: 'lohn', ek1Netto: 1850, ek2Art: 'rente', ek2Netto: 900 }, lohn2, '0,0');
+  await paar('Lohn nur bei Person 1, Person 2 noch ohne Angabe: fragen', { ek1Art: 'lohn', ek1Netto: 1850 }, lohn2, '0,0');
+  await paar('Lohn nirgends: Person 1; Rente nur als zweites Einkommen von Person 1: fragen', { ek1Art: 'selbst', ek1Netto: 500, ek1bArt: 'rente', ek1bBetrag: 900, ek2Art: 'elterngeld', ek2Netto: 300 }, '30.12.2026 Rente Deutsche Rentenversicherung Dezember +900,00\n30.12.2026 Y AG Lohn Dezember +300,00', '1,0');
   await paar('Lohn nur bei Person 2: beide dorthin', { ek1Art: 'rente', ek1Netto: 900, ek2Art: 'lohn', ek2Netto: 2150 }, lohn2, '2,2');
   await paar('Lohn bei beiden: nach dem Betrag', { ek1Art: 'lohn', ek1Netto: 300, ek2Art: 'lohn', ek2Netto: 1850 }, lohn2, '2,1');
   await paar('Weihnachtsgeld wird nicht auf Person 2 verteilt', { ek1Art: 'lohn', ek1Netto: 1850, ek2Art: 'lohn', ek2Netto: 900 }, '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Weihnachtsgeld +900,00', '1,0'); // 0 = SoLo fragt nach der Person
