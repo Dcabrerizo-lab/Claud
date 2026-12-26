@@ -287,11 +287,12 @@ const deKeys = Object.keys(I18N.de);
 // Keine gewollt fehlenden Schlüssel mehr in SoLo: Pflege in Somali und Paschtu übersetzt (Entscheidung David 02.12.2026, hebt die Entscheidung
 // vom 21.11.2026 „Pflege bleibt Deutsch bis Muttersprachler“ für SoLo auf). SoLo Pflege & Rente: test/test-umfang-start-dom.js, test/test-sprachen-zahlen.js.
 const PFLEGE_KEYS = Object.keys(require('../src/lang/pflege/de.json'));
-const FALLBACK_DE = {};
+const FALLBACK_DE = {}, NUR_DEUTSCH = require('../scripts/build.js').NUR_DEUTSCH;
+check('Nur auf Deutsch: genau die Statistik der Beratungsstelle, in keiner anderen Sprache übersetzt', NUR_DEUTSCH.every((k) => /^st\.|^bw\.(kz\.ende|kpi\.beratungen)$/.test(k) && k in I18N.de && LANGS.every((l) => l === 'de' || !(k in I18N[l]))));
 LANGS.forEach((l) => {
   const ks = Object.keys(I18N[l]);
   if (l !== 'de') check(l + ': alle ' + PFLEGE_KEYS.length + ' Pflege-Texte vorhanden und übersetzt (nicht deutsch)', PFLEGE_KEYS.every((k) => k in I18N[l]) && PFLEGE_KEYS.filter((k) => I18N[l][k] === I18N.de[k] && /[a-zäöüß]{4} [a-zäöüß]{4}/.test(I18N.de[k])).length === 0, PFLEGE_KEYS.filter((k) => !(k in I18N[l]) || I18N[l][k] === I18N.de[k]).slice(0, 5).join(','));
-  const missing = deKeys.filter((k) => !(k in I18N[l]) && !(FALLBACK_DE[l] || []).includes(k));
+  const missing = deKeys.filter((k) => !(k in I18N[l]) && !(FALLBACK_DE[l] || []).includes(k) && !NUR_DEUTSCH.includes(k));
   // afh.*: Übersetzungen der Ausfüllhilfe (src/lang/ausfuellhilfe/); Deutsch steht im Modul selbst, Prüfung test/test-ausfuellhilfe-sprachen.js
   // kto.*: Übersetzungen „Werte vom Kontoauszug übernehmen“ (src/lang/kontoauszug/), Deutsch im Modul, Prüfung test/test-kontoauszug-sprachen.js
   const extra = ks.filter((k) => !(k in I18N.de) && !(l !== 'de' && (k.startsWith('afh.') || k.startsWith('kto.'))));
@@ -299,7 +300,7 @@ LANGS.forEach((l) => {
   const empty = ks.filter((k) => !String(I18N[l][k]).trim() && !(l === 'de' && k.startsWith('n.')));
   check(l + ': keine leeren Texte', empty.length === 0, empty.join(','));
   const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join('');
-  const bad = deKeys.filter((k) => (k in I18N[l] || !(FALLBACK_DE[l] || []).includes(k)) && ph(I18N.de[k]) !== ph(I18N[l][k]));
+  const bad = deKeys.filter((k) => (k in I18N[l] || !((FALLBACK_DE[l] || []).includes(k) || NUR_DEUTSCH.includes(k))) && ph(I18N.de[k]) !== ph(I18N[l][k]));
   check(l + ': Platzhalter stimmen mit Deutsch überein', bad.length === 0, bad.map((k) => k + ' de=' + ph(I18N.de[k]) + ' ' + l + '=' + ph(I18N[l][k])).join(' | '));
 });
 { const F = require('../src/fmt.js'); const d = new Date(2026, 10, 19);

@@ -31,7 +31,7 @@
 +     "Die App erinnert dich am Di., 15.12.2026 wieder."
 + [["f2",null],["k2",null],["a2",null],["g1","2026-12-15"],["s1","2026-12-16"],["z1",null],["w1",null],["w2",null],["k1",null],["m1",null],["a1",null],["o1",null],["e1",null],["f1",null],["x1",null]]
 === rs 3: Mein Ordner
-@@ 1 -4 +68
+@@ 1 -4 +69
 - div#friStart.fri-start.vorbei role="status" data-art="meldung"
 -   p
 -     "Die App erinnert dich am Di., 15.12.2026 wieder."
@@ -104,6 +104,7 @@
 +       div#kwImpBox [versteckt]
 +   div#ordnerFristen.unterseite data-seite="fristen" [versteckt]
 +   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 === rs 4: Liste aller Fristen
 @@ 2 -13 +17
 -   div#ordnerHaupt
@@ -568,7 +569,7 @@
 +             button.linkbtn
 +               "Rückgängig"
 === rs 4b: offene Fristen für das Klient-Blatt
-@@ 1 -398 +26
+@@ 1 -399 +26
 - section#v-ordner.ansicht
 -   div#ordnerHaupt [versteckt]
 -   div#ordnerFristen.unterseite data-seite="fristen"
@@ -967,6 +968,7 @@
 -             button.linkbtn
 -               "Rückgängig"
 -   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+-   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 + [
 +  {
 +   "id": "b1",
@@ -994,7 +996,7 @@
 +  }
 + ]
 === rs 5: Zahlung erledigt
-@@ 1 -26 +382
+@@ 1 -26 +383
 - [
 -  {
 -   "id": "b1",
@@ -1403,6 +1405,7 @@
 +             button.linkbtn
 +               "Rückgängig"
 +   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 === rs 6: Rückgängig
 @@ 13 -3 +0
 -       "Als erledigt markiert."
@@ -1460,7 +1463,7 @@
 +             "Speichern"
 +           p.msg role="status"
 === rs 7b: Felder
-@@ 1 -410 +1
+@@ 1 -411 +1
 - section#v-ordner.ansicht
 -   div#ordnerHaupt [versteckt]
 -   div#ordnerFristen.unterseite data-seite="fristen"
@@ -1871,9 +1874,10 @@
 -             button.linkbtn
 -               "Rückgängig"
 -   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+-   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 + friAendern-k1=2026-10-01 | friAendern-k1-z=
 === rs 8: geändert
-@@ 1 -1 +398
+@@ 1 -1 +399
 - friAendern-k1=2026-10-01 | friAendern-k1-z=
 + section#v-ordner.ansicht
 +   div#ordnerHaupt [versteckt]
@@ -2273,6 +2277,7 @@
 +             button.linkbtn
 +               "Rückgängig"
 +   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 === rs 9: eigene Frist gelöscht
 @@ 13 -0 +3
 +       "Entfernt."
@@ -2469,7 +2474,7 @@
 -             button.linkbtn
 -               "Rückgängig"
 === rs 13b: gespeicherte Fristen
-@@ 1 -424 +309
+@@ 1 -425 +309
 - section#v-ordner.ansicht
 -   div#ordnerHaupt [versteckt]
 -   div#ordnerFristen.unterseite data-seite="fristen"
@@ -2894,6 +2899,7 @@
 -       p.fri-push-webhinweis.muted.small
 -         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
 -   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+-   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 + [
 +  {
 +   "id": "f23dc739",
@@ -3204,7 +3210,7 @@
 +  }
 + ]
 === rs 14: Englisch
-@@ 1 -309 +604
+@@ 1 -309 +605
 - [
 -  {
 -   "id": "f23dc739",
@@ -4118,8 +4124,9 @@
 +         span
 +           "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
 +   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 === rs 15: neu geladen (Hinweis heute schon gezeigt)
-@@ 1 -604 +1
+@@ 1 -605 +1
 - section#v-ordner.ansicht
 -   div#ordnerHaupt [versteckt]
 -   div#ordnerFristen.unterseite data-seite="fristen"
@@ -4724,6 +4731,7 @@
 -         span
 -           "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
 -   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+-   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 + (fehlt)
 === rs 16: Hinweis am nächsten Öffnen
 @@ 1 -1 +12
@@ -4763,7 +4771,7 @@
 +   button#vgNochmal.btn.klein
 +     "Erneut versuchen"
 === ber 1: Mein Ordner als Beratung
-@@ 1 -9 +63
+@@ 1 -9 +64
 - p#friMsg.fri-rueck-box.msg role="status"
 -   "Als erledigt markiert."
 -   button.linkbtn
@@ -4836,6 +4844,7 @@
 +       div#kwImpBox [versteckt]
 +   div#ordnerFristen.unterseite data-seite="fristen" [versteckt]
 +   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 === ber 2: Vorgang Familie A
 @@ 39 -0 +2
 +           button#vgGSperrenEins.chip aria-expanded="false"
@@ -4960,7 +4969,7 @@
 -             button#vgAngebotNein.btn.ghost
 -               "Nein, behalten"
 === ber 4: Hinweis beim Öffnen über alle Vorgänge
-@@ 1 -114 +12
+@@ 1 -115 +12
 - section#v-ordner.ansicht
 -   div#ordnerHaupt
 -     h2#h-ordner.ans-h tabindex="-1" data-t="nav.ordner"
@@ -5075,6 +5084,7 @@
 -       div#kwImpBox [versteckt]
 -   div#ordnerFristen.unterseite data-seite="fristen" [versteckt]
 -   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+-   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 + div#friStart.bald.fri-start role="status" data-art="hinweis"
 +   p.fri-start-t
 +     "Frist: Zahlen bis (Vermieter) – bis Mi., 16.12.2026 (noch 2 Tage)."
@@ -5088,7 +5098,7 @@
 +     button.btn.ghost.klein
 +       "Ansehen"
 === ber 5: Ansehen öffnet den Vorgang mit der Liste
-@@ 1 -12 +53
+@@ 1 -12 +54
 - div#friStart.bald.fri-start role="status" data-art="hinweis"
 -   p.fri-start-t
 -     "Frist: Zahlen bis (Vermieter) – bis Mi., 16.12.2026 (noch 2 Tage)."
@@ -5154,6 +5164,7 @@
 +       p.fri-push-webhinweis.muted.small
 +         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
 +   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
++   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 === ber 6: Vorgangsliste
 @@ 1 -17 +12
 - section#v-ordner.ansicht
@@ -5185,7 +5196,7 @@
 +         span.vg-kreis
 +           "FA"
 +         span.vg-txt
-@@ 19 -35 +37
+@@ 19 -36 +37
 -             "Bis Mi., 16.12.2026 (noch 2 Tage)"
 -           span.ja.pill
 -             "Fest"
@@ -5221,6 +5232,7 @@
 -       p.fri-push-webhinweis.muted.small
 -         "Erinnerungen auf dem Handy gibt es nur in der App. Im Browser erinnert SoLo beim Öffnen."
 -   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
+-   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 +             "Familie A"
 +           span.vg-st
 +             "Zuletzt geändert am 14.12.2026"

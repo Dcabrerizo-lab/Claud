@@ -94,6 +94,7 @@ const Vorgaenge = (function () {
   }
   function loeschen(c, id, jetzt) {
     var v = finde(c, id); if (!v) return false;
+    if (c.zeit && c.zeit.f) delete c.zeit.f[id]; // gemessene Minuten (src/fallzeit.js) gehen mit dem Vorgang, auch beim automatischen Löschen [fz-tresor]
     c.liste.splice(c.liste.indexOf(v), 1);
     if (!c.liste.length) { var l = leer(jetzt); c.liste = l.liste; c.aktiv = l.aktiv; } else if (c.aktiv === id) c.aktiv = c.liste[0].id;
     return true;
@@ -562,6 +563,14 @@ const Vorgaenge = (function () {
         if (s == null) delete c.stat; else c.stat = kopieVon(s);
         speichern(); return true;
       },
+      // Gemessene Minuten je Vorgang (src/fallzeit.js): wie die Statistik verschlüsselt neben den Vorgängen; gehen beim Löschen des Vorgangs mit, nie bei der Weitergabe
+      zeit: function () { return bereit && c && c.zeit ? kopieVon(c.zeit) : null; },
+      zeitSetzen: function (s) {
+        if (!bereit || sperrtGerade) return false;
+        if (s == null) delete c.zeit; else c.zeit = kopieVon(s);
+        if (c.zeit && c.zeit.f) Object.keys(c.zeit.f).forEach(function (k) { if (!finde(c, k)) delete c.zeit.f[k]; }); // nie Minuten eines gelöschten Vorgangs
+        speichern(); return true;
+      },
       // PIN prüfen, ohne zu entsperren (z. B. Rückweg aus der Ansicht für Ratsuchende): derselbe Fehlversuchszähler und dieselbe Wartezeit wie
       // beim Entsperren, auch über einen Neustart (meta.fehl/sperreBis; Prüfer-Fund 13.12.2026, Test [pin-pruefen-zaehler]). Während der Wartezeit: false.
       pinPruefen: function (pin) {
@@ -597,6 +606,7 @@ const Vorgaenge = (function () {
         if (!bereit || !gueltig(alt)) return false;
         var vor = c; c = kopieVon(alt);
         if (vor.stat) c.stat = vor.stat; else delete c.stat; // Statistik bleibt beim Stand von jetzt (Rückgängig holt keine alten Zähler zurück)
+        if (vor.zeit) c.zeit = vor.zeit; else delete c.zeit; // gelöschte Minuten kommen nicht zurück
         // Rückgängig ändert nie eine Sperre: was jetzt gesperrt ist, bleibt gesperrt (nicht der Klartext von vorher), was inzwischen
         // entsperrt wurde, bleibt offen, und der Fehlversuchszähler wird nicht zurückgesetzt. Sonst gilt der Stand von jetzt.
         c.liste = c.liste.map(function (v) { return finde(vor, v.id) || v; }); // nur Gelöschtes kommt aus dem Abbild (Prüfer-Fund #394: Umbenennen kurz vor „Rückgängig“ ging verloren)

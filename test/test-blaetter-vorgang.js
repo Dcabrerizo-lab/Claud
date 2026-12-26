@@ -122,6 +122,7 @@ const AUSLOESER = {
       'src/kontoauszug.js': [1, ['Kontoauszug.zuruecksetzen']],
       'src/ausfuellhilfe.js': [1, ['Ausfuellhilfe.zuruecksetzen']],
       'src/antragsweg-app.js': [1, ['AntragswegApp.zuruecksetzen']],
+      'src/stat-beratung.js': [1, ['StatBeratung.zuruecksetzen']],
       'src/schulden.js': [1, ['Schulden.zurueck']]
     };
     const ROOT = path.join(__dirname, '..');

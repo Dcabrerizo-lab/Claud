@@ -62,6 +62,9 @@ function einheit() {
     ck('[leer-einheitlich-einheit] ' + a + ' mit Angabe → nicht leer', W.vorgangLeer({ [schl(a)]: voll }) === false, voll);
     if (leer != null) ck('[leer-einheitlich-einheit] ' + a + ' nur Standardwerte → leer', W.vorgangLeer({ [schl(a)]: leer }) === true, leer);
   }
+  const salz = 'a1'.repeat(16); // Zufallswert für die Prüfzahlen der Formulare (src/antragsweg-app.js salzNeu)
+  ck('[leer-einheitlich-einheit] Nummern-Ablage nur mit Zufallswert → leer', W.vorgangLeer({ 'lotse.akte-privat': J({ personen: {}, salz }) }) === true);
+  ck('[leer-einheitlich-einheit] Nummern-Ablage mit Konto und Zufallswert → nicht leer', W.vorgangLeer({ 'lotse.akte-privat': J({ iban: 'DE89370400440532013000', personen: {}, salz }) }) === false);
   ck('[leer-einheitlich-einheit] ganz ohne Angaben → leer', W.vorgangLeer({}) === true && W.vorgangLeer(null) === true);
   ck('[leer-einheitlich-einheit] Check-Marke: Standard-Check (1 Erwachsener) ist keine Angabe, Miete schon', !W.stateBefuellt(JSON.parse(ARTEN['lotse.state'][1])) && W.stateBefuellt(JSON.parse(ARTEN['lotse.state'][0])));
 }

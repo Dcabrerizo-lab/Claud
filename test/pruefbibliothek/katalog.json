@@ -7752,12 +7752,50 @@
   {
    "id": "fz-zeit",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Zeit je Fall: Standard aus, nur mit Lizenz im Beratungsmodus, nur aktive Minuten je Vorgang, Durchschnitt erst ab 5 Fällen, keine Auswertung einzelner Fachkräfte, geht bei der Weitergabe nie mit",
+   "pruefung": "Zeit im Fall: Standard aus, nur mit Lizenz im Beratungsmodus, nur aktive Minuten je Vorgang, verschlüsselt im Tresor; weg beim Löschen des Vorgangs (auch nach 30/90 Tagen), beim Ausschalten und bei „Alles löschen“; keine Auswertung einzelner Fachkräfte, geht bei der Weitergabe nie mit",
    "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-fallzeit.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-stat-beratung",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "„Beratung abschließen“: je Beratung nur Monat, Themen, Dauer auf 5 Minuten, Altersgruppe, Art; an die Leitung nur Summen, kleine Monate nur als Zahl; „unter 3“ nie aus der Gesamtzahl ableitbar (4000 Zufallsfälle); jede Leistung und Briefart hat ein Thema; kaputte Dateien abgelehnt; Daten der Version 1 bleiben lesbar",
+   "herkunft": "Auftrag David 25.12.2026 (Themen, Dauer, Alter, anpassbar)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-stat-beratung.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-stat-beratung",
+   "bereich": "Bedienung",
+   "pruefung": "„Beratung abschließen“ als Kette in der App: vorausgefüllt, ändern, zählen, rückgängig, nicht zählen, mehrere je Fall, Auswertung, Korrektur, Themen der Stelle auf zweitem Gerät, Zeitmessung samt Sperre; bei Arabisch bleibt die Statistik deutsch und von links nach rechts; ohne Lizenz und in der Ansicht für Ratsuchende unsichtbar",
+   "herkunft": "Auftrag David 25.12.2026 (Themen, Dauer, Alter, anpassbar)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-stat-beratung-dom.js"
    ],
    "fassungen": [
     "start"
