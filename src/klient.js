@@ -263,12 +263,6 @@ var Klient = (function () {
       cbW.parentNode.classList.add('kw-teil-unter'); var hw = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltT')); hw.id = idVor + 'AW'; cbW.parentNode.insertAdjacentElement('afterend', hw); cbW.setAttribute('aria-describedby', hw.id);
       if (cbC && W().aufenthaltImCheck(daten)) { var hc = el('p', 'small kw-teil-akte kw-teil-unter', t('kw.teil.aufenthaltCheck')); hc.id = idVor + 'AC'; hw.insertAdjacentElement('afterend', hc); }
     }
-    // Wohnort vor dem anderen Elternteil geheim (oder noch nicht geklärt): vor dem Senden sagen, dass die Anschrift mitgeht und der Hinweis dazu (src/ort-geheim.js, Test [ort-geheim])
-    var ogM = W().ortMerkmal ? W().ortMerkmal(daten) : '', ogCb = cbP || cbA, ho = null;
-    if (ogCb && (ogM === 'ja' || ogM === 'offen')) {
-      ho = el('p', 'warn kw-teil-ort', ogM === 'ja' ? 'Deine Anschrift geht mit. Sie soll vor dem anderen Elternteil geheim bleiben. Dieser Hinweis geht immer mit.' : 'Deine Anschrift geht mit. Ob sie vor dem anderen Elternteil geheim bleiben muss, ist noch nicht geklärt. Dieser Hinweis geht immer mit.');
-      ho.id = idVor + 'OG'; OrtGeheim.inSprache(ho); ho.setAttribute('role', 'note'); ho.hidden = !ogCb.checked; ogCb.parentNode.insertAdjacentElement('afterend', ho);
-    }
     // Kurzer Satz direkt am Check: Der Aufenthalt geht mit dem Check immer mit, sonst rechnete die Beratung falsch
     if (cbC && W().aufenthaltImCheck(daten)) { var hs = el('p', 'small kw-teil-akte', t('kw.teil.aufenthaltHier')); hs.id = idVor + 'AS'; cbC.parentNode.insertAdjacentElement('afterend', hs); cbC.setAttribute('aria-describedby', hs.id); }
     function pKoppeln(id) {
@@ -279,7 +273,6 @@ var Klient = (function () {
         if (cbW && !cbA.checked) { cbW.checked = false; wahlObj.aufenthalt = false; }
         if (cbN) { cbN.disabled = !cbA.checked; if (!cbA.checked) { cbN.checked = false; wahlObj.nummern = false; } }
       }
-      if (ho) ho.hidden = !ogCb.checked;
       if (cbQ && (id === 'p' || id === 'state') && ((cbP && !cbP.checked) || (cbC && !cbC.checked))) { cbQ.checked = false; wahlObj.pruefung = false; }
       if (cbQ && id === 'pruefung' && cbQ.checked) { if (cbP) { cbP.checked = true; wahlObj.p = true; } if (cbC) { cbC.checked = true; wahlObj.state = true; } }
       if (!cbP || !cbS) return;

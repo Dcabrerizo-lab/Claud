@@ -16,24 +16,19 @@ Wer vor dem anderen Elternteil geschützt werden muss, verlässt sich auf diese 
 | Muss euer Wohnort vor dem anderen Elternteil geheim bleiben? | Der andere Elternteil darf nicht erfahren, wo die Familie wohnt |
 | Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. | Vier Beispiele, jedes allein genügt; Mutter oder Vater |
 | Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber. | „Ja“ heißt wie der Knopf |
-| Deine Anschrift steht deshalb nicht in diesen Schreiben. / Deine Anschrift steht in allen Schreiben. | Verneinung und Gegenteil nicht verwechselbar |
+| Deine Anschrift steht deshalb nicht im Brief. | Verneinung |
 | Schreib sie nicht auf den Umschlag. | Verbot |
 | In diesem Brief steht noch deine Anschrift. | Warnung: Die Anschrift ist noch da, nicht „ist nicht da“ |
 | Am Absender kann er die Stadt erkennen. | Gemeint ist der Absender auf dem Brief des Amtes |
-| Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. | „darf nicht“, keine Bitte |
-| Gib dem anderen Elternteil dieses Formular (beim Antrag ohne Formular: diesen Antrag) nicht zum Unterschreiben. | Verneinung |
 | Bewahre den Brief so auf, dass der andere Elternteil ihn nicht findet. | Verneinung |
-| Die Beratungsstelle hat eingetragen: Wohnort muss nicht geheim bleiben. | „muss nicht“ (ist nicht nötig), nicht „darf nicht“ |
 
 Nach der Gegenprüfung durch eine zweite Instanz (Rückübersetzung, 26.12.2026) sind 64 Sätze ersetzt. Auch die Ersatzsätze hat noch kein Mensch geprüft. Offene Fragen:
 
 | Sprache | Stelle | Frage |
 |---|---|---|
 | so | Frag auch, ob das Amt den anderen Elternteil anschreibt … | **Zuerst.** Klingt es sicher nicht wie „Bitte das Amt, dem anderen Elternteil zu schreiben“? |
-| so | … dass sie die Anschrift nicht weitergeben darf | **Zuerst.** Klares Verbot? |
 | so | dir nachstellt: wuu ku daba socdaa | Versteht man Nachstellen oder nur „läuft hinter dir“? |
 | ps | deshalb: له همدې امله | **Zuerst.** „Deshalb“, nicht „weil“? |
-| ps | Die Anschrift darf der andere Elternteil nicht erfahren | **Zuerst.** Klares Verbot? |
 | ps | Bis du antwortest: تر هغو چې ځواب ورکړئ | „Bis“ oder „solange du antwortest“? |
 | fa, fa-AF | پدر یا مادر دیگر | Der andere Elternteil dieses Kindes, nicht „irgendein anderer Vater“? Oder besser والد دیگر کودک? |
 | fa-AF | alle Sätze | Klingt es für Menschen aus Afghanistan natürlich? |

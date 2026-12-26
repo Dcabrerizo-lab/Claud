@@ -1,12 +1,11 @@
 // Fragen-Tabelle Bildung und Teilhabe: Texte und Speicherorte zu allem, was ButAntrag.fehlende() nennt. Auftrag David 25.12.2026. Test: test/test-fragen-bildung.js
-// Auswahl und Art jeder Frage kommen aus ButAntrag.FRAGEN (nicht doppelt pflegen); hier stehen nur Wortlaut und Ablage. src/but-antrag.js und src/fragen/unterhaltsvorschuss.js müssen vorher geladen sein.
+// Auswahl und Art jeder Frage kommen aus ButAntrag.FRAGEN (nicht doppelt pflegen); hier stehen nur Wortlaut und Ablage. src/but-antrag.js muss vorher geladen sein.
 // Antworten: p.but = je Kind. Platzhalter: {k} = Rufname des Kindes (sonst „dein Kind“), {d} = nach „von“, „bei“, „mit“ (sonst „deinem Kind“). Zusätze (freiwillig, grund) wie in src/fragen/unterhaltsvorschuss.js.
 var FragenBildung = (function () {
   'use strict';
-  /* global ButAntrag, Akte, FragenUnterhaltsvorschuss, Gehoert */
+  /* global ButAntrag, Akte, Gehoert */
   var node = typeof require === 'function', M = function () { return typeof ButAntrag !== 'undefined' ? ButAntrag : node ? require('../but-antrag.js') : null; }, A = function () { return typeof Akte !== 'undefined' ? Akte : node ? require('../akte.js') : null; };
   var GE = function () { return typeof Gehoert !== 'undefined' ? Gehoert : node ? require('../gehoert.js') : null; };
-  var UV = typeof FragenUnterhaltsvorschuss !== 'undefined' ? FragenUnterhaltsvorschuss : node ? require('./unterhaltsvorschuss.js') : null;
   var txt = function (v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }, ART = { jn: 'jn', w: 'wahl', l: 'mehr', t: 'text', da: 'datum', b: 'betrag' };
   function setze(t, k) { var n = k.p ? txt(k.p.vor) : ''; return String(t || '').replace(/\{k\}/g, n || 'dein Kind').replace(/\{d\}/g, n || 'deinem Kind').replace(/^d/, 'D'); }
 
@@ -61,8 +60,6 @@ var FragenBildung = (function () {
   var STELLE = { jobcenter: ['Beim Jobcenter', 'Für Bürgergeld oder Grundsicherungsgeld'], sozialamt: ['Beim Sozialamt', 'Für Sozialhilfe oder Grundsicherung'], asyl: ['Bei der Stelle, die die Leistungen für Asylbewerber zahlt'], kommune: ['Bei der Stadt, der Gemeinde oder dem Landkreis', 'Für Wohngeld oder Kinderzuschlag'] };
   fragen.stelleWahl = { art: 'wahl', text: function (k) { return setze('Wo möchtest du den Antrag für {k} stellen?', k); }, hilfe: 'Für die bewilligten Leistungen sind verschiedene Stellen zuständig. Frag im Zweifel dort nach.', wahl: function (k) { return M().stellen(ort(k)).map(function (x) { return [x].concat(STELLE[x]); }); }, lies: function (k) { return ort(k).stelleWahl; }, setz: function (k, v) { ort(k).stelleWahl = v; } };
   fragen.keinKind = { text: 'In deinem Haushalt ist kein Kind eingetragen, für das diese Leistungen infrage kommen.', hilfe: 'Fehlt ein Kind, oder stimmt ein Geburtsdatum nicht? Dann ändere es bei „Wer lebt bei dir?“.' }; // keine Antwort nötig: nur Erklärung
-  // Offene Frage aus dem Unterhaltsvorschuss: solange sie offen ist, bleiben auch hier alle Ortsangaben leer
-  fragen.geheim = UV.fragen.geheim;
 
   // ---------- „Stimmt das noch?“ ----------
   function zeigt(k) {
@@ -90,10 +87,10 @@ var FragenBildung = (function () {
   var hand = {
     unterschrift: 'Datum und Unterschrift', bankname: 'Name der Bank', konto: 'Bankverbindung', stand: 'Bestätige zuerst in SoLo, dass deine Angaben noch stimmen. Bis dahin bleiben sie leer.', datenblatt: 'Lege das Datenblatt aus SoLo dazu.', beigefuegt: 'Kreuze bei „ist beigefügt“ an, welche Unterlagen du wirklich dazulegst.',
     stelle: function (r, k) { var i = (k || {}).i, p = i != null ? k.a.personen[i] : null, st = p ? M().stelle(p.but) : []; return st.length === 1 ? 'Name und Anschrift der Stelle. Zuständig ist möglicherweise: ' + M().STELLENTEXT[st[0]] : 'Name und Anschrift der Stelle, die für den Antrag zuständig ist'; },
-    keinWohnsitz: 'Du hast zurzeit keine feste Wohnung. Kläre mit der Stelle, wie sie dich erreicht.', geheim: 'Euer Ort ist geheim: Die Angaben zu eurem Ort bleiben leer.', geheimOffen: 'Beantworte zuerst, ob euer Ort geheim bleiben muss. Bis dahin bleiben die Angaben zum Ort leer.',
+    keinWohnsitz: 'Du hast zurzeit keine feste Wohnung. Kläre mit der Stelle, wie sie dich erreicht.',
     keinBezug: 'Diese Leistungen gibt es möglicherweise nur zusammen mit Bürgergeld, Sozialhilfe, Leistungen für Asylbewerber, Wohngeld oder Kinderzuschlag. Lass dich vorher beraten.', bescheidNachreichen: 'Reiche den Bescheid nach, sobald du ihn hast.', 'zu:einrichtung': 'Tagespflege: Der Vordruck hat dafür kein Kreuz. Schreibe es dazu.',
     geleert: 'In dieser Datei stand schon etwas. SoLo hat es entfernt. Prüfe diese Stelle.', druckPruefen: 'Prüfe im Ausdruck, ob alle Texte zu sehen sind.',
-    'hinweis:': function (r) { return HINWEIS[r]; }, 'beilage:': function (r) { return BEILAGE[r]; }, 'offen:': function (r) { return heisst(r); }, 'geheimLeer:': function (r) { return heisst(r) + ' (bleibt leer, weil euer Ort geheim ist)'; }, 'zuLang:': function (r) { return heisst(r) + ' (zu lang für das Feld)'; }, 'feld:': function (r) { return heisst(r) + ' (dieser Vordruck hat dafür kein Feld)'; }
+    'hinweis:': function (r) { return HINWEIS[r]; }, 'beilage:': function (r) { return BEILAGE[r]; }, 'offen:': function (r) { return heisst(r); }, 'zuLang:': function (r) { return heisst(r) + ' (zu lang für das Feld)'; }, 'feld:': function (r) { return heisst(r) + ' (dieser Vordruck hat dafür kein Feld)'; }
   };
 
   // „Etwas anderes oder nur anders geschrieben?“ (src/gehoert.js): eine Frage je Bezug, beide Schreibweisen stehen in der Hilfe
@@ -105,14 +102,14 @@ var FragenBildung = (function () {
   }
   gleichFrage('gleich:schule', 'Hat das Kind die Schule, Kita oder andere Einrichtung gewechselt?', 'Ja, eine andere Einrichtung', 'Nein, der Name ist nur anders geschrieben');
   function lauf(a) {
-    if (!Array.isArray(a.personen) || !a.personen.length) return; UV.lauf(a); // Zuordnung des anderen Elternteils in Ordnung bringen: davon hängt ab, ob der Ort geheim ist
+    if (!Array.isArray(a.personen) || !a.personen.length) return;
     M().bezuege(a).forEach(GE().nachfuehren);
   }
 
   return {
     antrag: 'bildung', name: 'Bildung und Teilhabe', kurz: 'Geld für Schulsachen, Ausflüge, Nachhilfe, Mittagessen oder den Verein deines Kindes.', modul: M, laender: null,
     seiten: {
-      butStart: { titel: 'Deine Angaben', hilfe: '' }, butKind: { titel: 'Zu diesem Kind', hilfe: '' }, uvgWohnen: UV.seiten.uvgWohnen, butBezug: { titel: 'Was das Kind schon bekommt', hilfe: 'Davon hängt ab, welche Stelle zuständig ist.' }, butLeistungen: { titel: 'Wofür du Geld brauchst', hilfe: '' }, butSchule: { titel: 'Schule oder Kita', hilfe: '' },
+      butStart: { titel: 'Deine Angaben', hilfe: '' }, butKind: { titel: 'Zu diesem Kind', hilfe: '' }, butBezug: { titel: 'Was das Kind schon bekommt', hilfe: 'Davon hängt ab, welche Stelle zuständig ist.' }, butLeistungen: { titel: 'Wofür du Geld brauchst', hilfe: '' }, butSchule: { titel: 'Schule oder Kita', hilfe: '' },
       butAusflug: { titel: 'Ausflug und Klassenfahrt', hilfe: '' }, butWeg: { titel: 'Schulweg', hilfe: '' }, butLernen: { titel: 'Nachhilfe', hilfe: '' }, butMittag: { titel: 'Mittagessen', hilfe: '' }, butTeilhabe: { titel: 'Sport, Musik und Freizeit', hilfe: '' }
     },
     fragen: fragen, freiwillig: freiwillig, hand: hand, gruende: { widerspruch: function (k) { var q = fragen[(k.x || {}).id] || {}, g = typeof q.grund === 'function' ? q.grund(k) : q.grund; return g || 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; }, sperre: 'Bildung und Teilhabe gibt es möglicherweise nicht für erwachsene Kinder ohne Schule und ab 25 Jahren. Lass dich beraten, wenn du unsicher bist.', veraltet: 'Die Angaben sind aus einem früheren Monat. Bitte prüfe sie kurz.' },

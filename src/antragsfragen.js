@@ -637,7 +637,7 @@ var Antragsfragen = (function () {
     b.appendChild(f);
 
     // Was die Person selbst tut; nach dem Füllen mit dem Ergebnis noch einmal
-    var teile = { lesen: [], hand: [], falls: [], beilegen: [] }, viele = l.length > 1, warn = N.warnung ? N.warnung(e) : ''; if (warn) teile.lesen.push({ t: warn, wo: [] }); if (!(T.hand || {}).stellePruefen) N.hinweise(e).forEach(function (t) { teile.lesen.push({ t: t, wo: [] }); }); alle.filter(hinweis).forEach(function (y) { var t = [grundtext(y), y.q ? txt(wert(y.q.text, kontext(c.akte, y.x))) : ''].filter(Boolean).join(' '); if (t) teile.lesen.push({ t: t, wo: [] }); });
+    var teile = { lesen: [], hand: [], falls: [], beilegen: [] }, viele = l.length > 1; if (!(T.hand || {}).stellePruefen) N.hinweise(e).forEach(function (t) { teile.lesen.push({ t: t, wo: [] }); }); alle.filter(hinweis).forEach(function (y) { var t = [grundtext(y), y.q ? txt(wert(y.q.text, kontext(c.akte, y.x))) : ''].filter(Boolean).join(' '); if (t) teile.lesen.push({ t: t, wo: [] }); });
     l.forEach(function (x, i) { var li = [], r = erg[i] && erg[i].erg; try { li = x.vordruck ? N.eintraege(e, x) : []; } catch (_) { /* nur für den Wortlaut nötig */ } N.vonHand(e, x, r || undefined).forEach(function (h) { var t = handText(T, x, h, li, T.modul() || {}), so = sorte(h), z = teile[so === 'hand' && bedingt(t) ? 'falls' : so], w = z.filter(function (y) { return y.t === t; })[0]; if (!w) z.push(w = { t: t, wo: [] }); w.wo.push(i); }); });
     teile.hand = teile.hand.filter(function (y) { return /unterschr/i.test(y.t); }).concat(teile.hand.filter(function (y) { return !/unterschr/i.test(y.t); })); // Unterschrift zuerst
     [['lesen', N.onlineText ? 'Bitte zuerst lesen' : 'Bitte vor dem Drucken lesen'], ['hand', 'Musst du noch machen'], ['beilegen', 'Das legst du bei'], ['falls', 'Nur wenn es zutrifft']].forEach(function (z) {
@@ -713,7 +713,7 @@ var Antragsfragen = (function () {
   function ohneFormular(T) {
     var F = FERTIG(), N = V().fuer(T), e = umgebung(T), l = N.formulare(e), je = JE_PERSON[T.antrag], personen = je ? l.map(function (x) { return x.person || 0; }).filter(function (i, n, z) { return z.indexOf(i) === n; }) : [0], aus = { stufe: 'C', text: '', liste: [] }; if (!F || (N.brief && N.brief(e)) || !F.LEISTUNG[T.antrag]) return !F ? aus : Object.assign(aus, F.stufe({ antrag: T.antrag, a: e.a, land: e.land, zeilen: [], brief: !!(N.brief && N.brief(e)) }));
     personen.forEach(function (i) {
-      var a1 = kopie(c.akte); if (je) a1.personen.forEach(function (p, n) { if (n !== i) je(p); }); if (F.geheim(T.antrag, a1) === 'offen') ortRegel().ganzOffen(a1); var alt = c.akte, e1 = umgebung(T, a1), fragen = false, z = null, li = l.filter(function (x) { return !je || (x.person || 0) === i; }), st;
+      var a1 = kopie(c.akte); if (je) a1.personen.forEach(function (p, n) { if (n !== i) je(p); }); var alt = c.akte, e1 = umgebung(T, a1), fragen = false, z = null, li = l.filter(function (x) { return !je || (x.person || 0) === i; }), st;
       z = N.blatt(e1); if (!z) { fragen = true; z = leuteZeilen(T).concat(blattZeilen(T)); } z = z.map(function (y) { return { gruppe: gezaehlt(y.gruppe, y.wer), name: y.name, wert: y.wert, id: fragen ? y.id : undefined, wer: y.wer, andererElternteil: y.andererElternteil }; }); z = z.concat(kontoZeilen(T, e1, li, z));
       var hand = []; li.forEach(function (x) { var h = []; try { h = N.vonHand(e1, x); } catch (_) { /* Angaben fehlen noch */ } h.forEach(function (k) { hand.push({ h: k, t: /^beilage:/.test(k) ? handText(T, x, k, [], T.modul() || {}) : '' }); }); });
       // Kindergeld gilt nur ohne Formular, wenn nichts fehlt, was sonst von Hand dazukäme. „Nur wenn es zutrifft“ (Titel, Geburtsname, andere Anschrift …) fehlt nicht
@@ -742,10 +742,8 @@ var Antragsfragen = (function () {
   function antragZeigen(s) {
     var o = ohneFormular(s.t), l = o.liste; if (!l.length) { S = { art: 'schluss', t: s.t }; schlussZeigen(S); return; }
     kopf(); var b = ueberschrift(s.titel, ''); b.appendChild(el('p', 'aw-fertig-text', o.text)); b.appendChild(el('p', '', l[0].hinweis));
-    // Vor dem Drucken: Wohnort geheim, aber dieser Antrag nennt die Anschrift (beim Elterngeld unterschreibt der andere Elternteil mit)
-    var N = V().fuer(s.t), warn = N.warnung ? N.warnung(umgebung(s.t), true) : ''; if (warn) b.appendChild(el('p', 'aw-karte aw-offen', warn));
     var neu = function (fn, id) { return function (v) { if (fn(v) === false) return; sichern(); lauf++; zeichnen('#' + id + (/am/.test(id) ? '' : ':' + v)); }; };
-    if (l[0].geheim === 'offen') b.appendChild(feldKarte({ art: 'jn', text: 'Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?', hilfe: ORT_HILFE }, '', neu(function (v) { if (!v) return false; ortRegel().setzen(c.akte, v); ortRegel().uebernehmen(c.akte); }, 'ort.geheim'), 'ort.geheim', 'Bis du antwortest, bleibt deine Anschrift in diesem Schreiben leer.'));
+    if (l[0].geheim === 'offen') b.appendChild(feldKarte({ art: 'jn', text: 'Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?', hilfe: ORT_HILFE }, '', neu(function (v) { if (!v) return false; ortRegel().setzen(c.akte, v); }, 'ort.geheim'), 'ort.geheim', 'Bis du antwortest, bleibt deine Anschrift in diesem Schreiben leer.'));
     if (l[0].geheim === 'ja') { b.appendChild(el('p', '', ortRegel().TEXT.weg)); b.appendChild(el('p', 'aw-klein', ortRegel().TEXT.aufbewahren)); }
     // Schon ein kurzer Brief? Je Person gefragt; nach drei Monaten oder bei einem neuen Kind noch einmal (Regel: src/antrag-fertig.js vorab)
     l.forEach(function (d) {

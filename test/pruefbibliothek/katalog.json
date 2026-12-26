@@ -4985,7 +4985,7 @@
   {
    "id": "af-antrag-fertig",
    "bereich": "Bedienung",
-   "pruefung": "Fertiger Antrag ohne amtliches Formular (Brief, Angaben zum Antrag, Unterlagen in einer PDF): jede Leistung × Haushalte, vollständig und lückenhaft. Stufe nach docs/ANTRAGSFORM.md, Offenes heißt „wird nachgereicht“, Datum und Unterschrift leer, keine Einwilligung, nichts an die Person Gerichtetes, unbekannte Anschrift nur als Art der Stelle, Wohnort geheim oder offen ohne Anschrift und Ort, nach einem kurzen Brief steht der Antrag trotzdem ohne Bedingung noch einmal drin (Antwort gilt je Leistung und Person, drei Monate; genannt werden nur Kinder, die beim Druck im Brief standen), Frage → Stichwort nach fester Liste (test/fallbibliothek/stichworte.json), am Bildschirm nie Gesundheits- oder andere Angaben fremder Personen, jede Person mit eigenen Angaben, eigener Anschrift und richtiger Unterschrift, Kindergeld „fertig“ nur ohne Lücke; in der PDF fehlt keine Angabe, auch mit ş ł und Kyrillisch",
+   "pruefung": "Fertiger Antrag ohne amtliches Formular (Brief, Angaben zum Antrag, Unterlagen in einer PDF): jede Leistung × Haushalte, vollständig und lückenhaft. Stufe nach docs/ANTRAGSFORM.md, Offenes heißt „wird nachgereicht“, Datum und Unterschrift leer, keine Einwilligung, nichts an die Person Gerichtetes, unbekannte Anschrift nur als Art der Stelle, Wohnort geheim oder offen (nur Unterhaltsvorschuss) ohne Anschrift und Ort, nach einem kurzen Brief steht der Antrag trotzdem ohne Bedingung noch einmal drin (Antwort gilt je Leistung und Person, drei Monate; genannt werden nur Kinder, die beim Druck im Brief standen), Frage → Stichwort nach fester Liste (test/fallbibliothek/stichworte.json), am Bildschirm nie Gesundheits- oder andere Angaben fremder Personen, jede Person mit eigenen Angaben, eigener Anschrift und richtiger Unterschrift, Kindergeld „fertig“ nur ohne Lücke; in der PDF fehlt keine Angabe, auch mit ş ł und Kyrillisch",
    "herkunft": "Entscheidung David 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5023,7 +5023,7 @@
   {
    "id": "af-ort-geheim",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Wohnort vor dem anderen Elternteil geheim oder noch nicht beantwortet: kein Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennt Straße, Postleitzahl oder Telefon (kurzer Brief vorab, Anschreiben, Angabenblatt, Kopiertext, Sachstandsanfrage, Vordruck, Blatt); Gegenprobe nicht geheim; Kindergeld, Kinderzuschlag, Elterngeld, Wohngeld, Sozialhilfe, Weiterbewilligung und Jobcenter-Anlagen warnen",
+   "pruefung": "Wohnort vor dem anderen Elternteil geheim, nur Unterhaltsvorschuss (David 26.12.2026): Bei „ja“ nennt kein Schreiben dazu Straße, Postleitzahl oder Telefon (kurzer Brief, Antrag ohne Formular, Vordruck, Datenblatt, Anschreiben, Sachstandsanfrage, Angabenblatt, Kopiertext); noch nicht beantwortet: im Antrag ebenso, in Mappe und Sachstandsanfrage steht die Anschrift normal da und niemand fragt; Gegenprobe „nein“; ein Angabenblatt, das den Unterhaltsvorschuss bei „ja“ ausdrücklich ausnimmt",
    "herkunft": "Prüferfund 26.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5040,28 +5040,9 @@
    "turnus": "jede Änderung"
   },
   {
-   "id": "af-ort-geheim-mappe",
-   "bereich": "Technik/Sicherheit",
-   "pruefung": "Wohnort geheim, nie gefragt: Drucken direkt aus der Antragsmappe und Sachstandsanfrage nennen keine Anschrift zu Unterhaltsvorschuss und Bildung und Teilhabe, bis die Frage beantwortet ist; auch wenn der Vorschuss schon läuft; eine Antwort gilt für Mappe, Sachstandsanfrage und Antrag",
-   "herkunft": "Prüferfund 26.12.2026 (W1)",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-ort-geheim.js#og-mappe"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
    "id": "af-ort-geheim-weitergabe",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Weitergabe in beide Richtungen: Geht die Anschrift mit, geht immer das Merkmal „Wohnort geheim“ (ja, noch nicht geklärt) mit, auch ohne Haken „Angaben für Anträge“; Hinweis vor dem Senden, in der Vorschau und nach dem Übernehmen; die Schreiben beim Empfänger und nach dem Rückweg halten sich daran",
+   "pruefung": "Weitergabe: Kein eigenes Merkmal und kein Hinweis zum geheimen Wohnort; die Antwort reist nur in „Angaben für Anträge“; alte Dateien mit dem Feld og (Formatversion 5) bleiben lesbar, das Feld wird still ignoriert",
    "herkunft": "Prüferfund 26.12.2026 (W2)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5080,7 +5061,7 @@
   {
    "id": "af-ort-geheim-regel",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Wohnort geheim: eine Regel für alle Stellen (src/ort-geheim.js), jede Stelle wird mit derselben Falltabelle verglichen; ein „nein“ gilt nie für einen anderen Elternteil; Kind mit „ja“ entfernt: neu fragen; Geschwister, für das der Vorschuss schon läuft: gefragt und bis dahin ohne Anschrift, derselbe Elternteil nur einmal, Enkel nie",
+   "pruefung": "Wohnort geheim: eine Regel (src/ort-geheim.js) mit Falltabelle; gefragt wird je Kind, für das beantragt wird, nie bei laufendem Vorschuss oder Enkelkindern; ein „nein“ gilt nie für einen anderen Elternteil; der Ablauf der Fragen endet immer, und die Anschrift steht erst da, wenn alle gefragt sind",
    "herkunft": "Prüferfund 26.12.2026 (W3)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5097,14 +5078,33 @@
    "turnus": "jede Änderung"
   },
   {
-   "id": "af-ort-geheim-erklaert",
+   "id": "af-ort-geheim-andere",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Jede leere Anschrift wird erklärt, mit Knopf zur Frage; gemischte Anträge: zwei Angabenblätter, eines ohne Anschrift und Mietenstufe, eines mit Anschrift für die anderen Anträge",
-   "herkunft": "Prüferfund 26.12.2026 (W4)",
+   "pruefung": "Alle anderen Anträge (Bildung und Teilhabe, Kindergeld, Kinderzuschlag, Elterngeld, Wohngeld, Weiterbewilligung, Jobcenter-Anlagen, Sozialhilfe): gleiche Ausgabe bei jeder Antwort zum geheimen Wohnort, keine Frage, kein Hinweis, Anschrift immer da",
+   "herkunft": "Entscheidung David 26.12.2026: nur noch beim Unterhaltsvorschuss",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js#og-erklaert"
+    "test/test-ort-geheim.js#og-rechenteile"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-ort-geheim-alt",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Alte Akte mit dem Merker ortGeheim: „ja“ wirkt beim Unterhaltsvorschuss weiter und wandert zu den Kindern, alles andere fällt weg; alte Weitergabe-Datei mit og lässt sich öffnen und übernehmen",
+   "herkunft": "Entscheidung David 26.12.2026: nur noch beim Unterhaltsvorschuss",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-alt", "test/test-ort-geheim.js#og-alte-datei"
    ],
    "fassungen": [
     "start"
@@ -5175,7 +5175,7 @@
   {
    "id": "af-ort-geheim-sprache",
    "bereich": "Sprachen",
-   "pruefung": "„Wohnort geheim?“ in der App-Sprache (Arabisch, Türkisch; Mappe, Hinweis am leeren Absender, Sachstandsanfrage, vor dem Senden, beim Empfänger, Rückweg): nichts bleibt deutsch, „Ja“ nimmt die Anschrift weg, „Nein“ zeigt sie, Schreiben ans Amt bleiben deutsch",
+   "pruefung": "„Wohnort geheim?“ im kurzen Brief zum Unterhaltsvorschuss in der App-Sprache (Arabisch, Türkisch): Frage und Antwort-Karte übersetzt, „Ja“ nimmt die Anschrift weg, „Nein“ zeigt sie, der Brief bleibt deutsch; die Mappe fragt nicht",
    "herkunft": "Auftrag 26.12.2026: Die Hinweise schützen Menschen und standen außerhalb des Antragswegs nur auf Deutsch",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5194,31 +5194,12 @@
   {
    "id": "af-ort-geheim-absender",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Jede Stelle, die den Absender in ein Schreiben holt, ist mit Begründung eingetragen und fragt die Regel „Wohnort geheim“; eine neue Stelle macht den Test rot",
+   "pruefung": "Jede Stelle, die den Absender in ein Schreiben holt, ist mit Begründung eingetragen; kann es den Unterhaltsvorschuss betreffen, fragt sie die Regel „Wohnort geheim“; eine neue Stelle macht den Test rot",
    "herkunft": "Fund 26.12.2026: Änderungsmitteilung zum Unterhaltsvorschuss nannte die Anschrift",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-ort-geheim.js#og-absender"
-   ],
-   "fassungen": [
-    "start"
-   ],
-   "stufe": 1,
-   "wer": [
-    "github"
-   ],
-   "turnus": "jede Änderung"
-  },
-  {
-   "id": "af-ort-geheim-rueckweg",
-   "bereich": "Technik/Sicherheit",
-   "pruefung": "Rückweg von der Beratungsstelle: Ein „nein“ zur Geheimhaltung gilt nur, wenn im offenen Vorgang selbst schon „nein“ steht; auch bei zweimal geöffneter Datei und wenn ein anderer Vorgang offen ist, bleibt die Anschrift bis zur eigenen Antwort leer",
-   "herkunft": "Prüfung dc30c235, 26.12.2026",
-   "art": "automatisch",
-   "risiko": "hoch",
-   "test": [
-    "test/test-ort-geheim.js#og-rueckweg"
    ],
    "fassungen": [
     "start"
@@ -7722,7 +7703,7 @@
   {
    "id": "af-fragen-bildung",
    "bereich": "Bedienung",
-   "pruefung": "Fragen-Tabelle Bildung und Teilhabe: zu jeder Angabe, die der Rechenteil verlangt, gibt es eine verständliche Frage in Du-Form; zufällige gültige Antworten führen immer zum fertigen Antrag; Stand je Leistung einzeln (bewilligt, beantragt, nein); bei zwei zuständigen Stellen wählt die Person, nie SoLo; Frage zum geheimen Ort wie beim Unterhaltsvorschuss; „Stimmen diese Angaben noch?“ zeigt alles mit Beträgen; keine Paragrafen, kein „Sie“; Wortlaut jeder Kreuz-Frage mit den Vordrucken verglichen und mit Prüfsumme bestätigt",
+   "pruefung": "Fragen-Tabelle Bildung und Teilhabe: zu jeder Angabe, die der Rechenteil verlangt, gibt es eine verständliche Frage in Du-Form; zufällige gültige Antworten führen immer zum fertigen Antrag; Stand je Leistung einzeln (bewilligt, beantragt, nein); bei zwei zuständigen Stellen wählt die Person, nie SoLo; keine Frage zum geheimen Ort; „Stimmen diese Angaben noch?“ zeigt alles mit Beträgen; keine Paragrafen, kein „Sie“; Wortlaut jeder Kreuz-Frage mit den Vordrucken verglichen und mit Prüfsumme bestätigt",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7760,7 +7741,7 @@
   {
    "id": "af-but-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Bildung und Teilhabe, je Kind ein Antrag (Datenblatt bundesweit, Vordruck Landkreis Heilbronn): Art der Stelle folgt aus der bezogenen Leistung (Jobcenter, Sozialamt, Stelle für Asylbewerberleistungen, kommunale Stelle), bei mehreren wählt die Person, nie SoLo; je Leistung bewilligt/beantragt/nein, nur Bewilligtes angekreuzt; nur beantragt bei verschiedenen Stellen: Hinweis ohne Stelle; geheimer Ort (Unterhaltsvorschuss) sperrt auch hier Anschrift und Schule, ebenso solange die Frage offen ist; Ausbildungsvergütung und ab 25 sperren nur Bildungsleistungen, nicht Teilhabe; jede offene Frage gemeldet, nie „nein“; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; Schulbedarf, Schulweg und Lernförderung nur mit Schule, Teilhabe nur unter 18; Zuschuss und Schule nie halb eingetragen; Angaben nie beim falschen Kind; „ist beigefügt“, Einwilligung und Unterschrift nie; Text im Ausdruck sichtbar",
+   "pruefung": "Haushaltsakte → Bildung und Teilhabe, je Kind ein Antrag (Datenblatt bundesweit, Vordruck Landkreis Heilbronn): Art der Stelle folgt aus der bezogenen Leistung (Jobcenter, Sozialamt, Stelle für Asylbewerberleistungen, kommunale Stelle), bei mehreren wählt die Person, nie SoLo; je Leistung bewilligt/beantragt/nein, nur Bewilligtes angekreuzt; nur beantragt bei verschiedenen Stellen: Hinweis ohne Stelle; Anschrift und Schule stehen immer da, auch wenn der Wohnort beim Unterhaltsvorschuss geheim ist (David 26.12.2026); Ausbildungsvergütung und ab 25 sperren nur Bildungsleistungen, nicht Teilhabe; jede offene Frage gemeldet, nie „nein“; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; Schulbedarf, Schulweg und Lernförderung nur mit Schule, Teilhabe nur unter 18; Zuschuss und Schule nie halb eingetragen; Angaben nie beim falschen Kind; „ist beigefügt“, Einwilligung und Unterschrift nie; Text im Ausdruck sichtbar",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",

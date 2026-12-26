@@ -354,7 +354,6 @@
   .summary { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
   .summary .count { color: var(--muted); font-size: 0.95em; font-variant-numeric: tabular-nums; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px; min-width: 0; }
-  .og-kasten { display: grid; gap: 10px; margin: 0 0 16px; } .og-kasten p { margin: 0; } /* „Wohnort geheim?“ (src/ort-geheim.js): weiße Karte, unauffällig */
   .card header { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; }
   .card .desc { font-size: 0.88em; color: var(--muted); margin-top: 2px; }
   .card .zust { font-size: 0.85em; color: var(--muted); }
@@ -3090,8 +3089,6 @@
         <div class="checks" id="pick"></div>
         <p class="msg" id="pickMsg" role="status"></p>
       </section>
-      <!-- Wohnort vor dem anderen Elternteil geheim? Frage oder Antwort (src/ort-geheim.js), nur bei Unterhaltsvorschuss und Bildung und Teilhabe; immer sichtbar, weil direkt gedruckt werden kann -->
-      <div class="no-print" id="mappeOg" hidden></div>
       <ol class="aufgaben no-print" id="mappeAufgaben">
         <!-- 1 Absender: einmal eintragen, gilt für alle Briefe der App (person in lotse.state, Vorgaenge.DATEN) -->
         <li class="aufgabe" id="auf-angaben"><details id="aufAngaben">

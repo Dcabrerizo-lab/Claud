@@ -69,8 +69,8 @@ var AntragFertig = (function () {
   function kinderText(l) { return l.some(ganz) ? neueKinder(l) : l.length === 1 ? 'mein Kind' : 'meine ' + l.length + ' Kinder'; }
   function neueKinder(l) { var n = l.map(ganz).filter(Boolean), o = l.length - n.length; return und(o ? n.concat(o === 1 ? 'ein weiteres Kind' : o + ' weitere Kinder') : n); }
   function und(l) { return l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1] : l[0] || ''; }
-  // 'ja' | 'offen' | '': gemeinsame Regel src/ort-geheim.js. Offen heißt wie geheim: keine Anschrift, kein Ort, nur ohne den Satz dazu
-  function geheim(antrag, a) { return /^(unterhaltsvorschuss|bildung)$/.test(antrag) ? OG().lage(a, antrag === 'unterhaltsvorschuss') : ''; }
+  // 'ja' | 'offen' | '', nur beim Unterhaltsvorschuss: gemeinsame Regel src/ort-geheim.js. Offen heißt wie geheim: keine Anschrift, kein Ort, nur ohne den Satz dazu
+  function geheim(antrag, a) { return antrag === 'unterhaltsvorschuss' ? OG().lage(a) : ''; }
   // Wohngeld im eigenen Haus heißt Lastenzuschuss; solange das offen ist, nur „Wohngeld“
   function leistung(antrag, a, i) {
     var x = art(antrag, a, i), L = Object.prototype.hasOwnProperty.call(LEISTUNG, x) ? LEISTUNG[x] : null; if (x !== 'wohngeld' || !L || !WG()) return L; var w = WG().wohnArt(a), z = w === 'eigentum' ? ' (Lastenzuschuss)' : w === 'miete' || (a.wg || {}).ichBin ? ' (Mietzuschuss)' : '';

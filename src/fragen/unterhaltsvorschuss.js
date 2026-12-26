@@ -126,7 +126,6 @@ var FragenUnterhaltsvorschuss = (function () {
   // ---------- Besondere Fragen ----------
   var geheim = fragen.geheim; geheim.art = 'wahl';
   geheim.wahl = [['ja', 'Ja, geheim halten', 'Das gilt für alle Kinder. Anschrift, Telefon, E-Mail und alles andere, was euren Ort verraten kann, bleiben im Antrag leer. Kläre vor dem Abgeben mit dem Jugendamt, wie es dich erreicht. Sprich dort auch über deine Bankverbindung: Der andere Elternteil kann sie erfahren.'], ['nein', 'Nein, der Ort muss nicht geheim bleiben', 'Eure Anschrift steht dann im Antrag.']];
-  geheim.setz = function (k, v) { var u = ort('u', k); (typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('../ort-geheim.js')).antwortKind(k.a, u, v); GE().neu(u, 'geheim'); };
   geheim.grund = function (k) { var n = txt((k.x || {}).name); return n ? 'Bei ' + n + ' hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.' : 'Bei einem anderen Kind hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.'; };
   fragen.status = {
     art: 'wahl', text: function (k) { return k.p ? setze('Möchtest du für {k} Unterhaltsvorschuss beantragen?', k) : 'Für welches Kind möchtest du Unterhaltsvorschuss beantragen?'; }, hilfe: 'Unterhaltsvorschuss ist Geld vom Jugendamt, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt.',
@@ -245,7 +244,7 @@ var FragenUnterhaltsvorschuss = (function () {
     });
     // Noch gar kein anderer Elternteil erfasst: Für das erste Kind gibt es nichts auszuwählen
     var erst = kinder.filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen === 'ja' && (!u.elternteil || u.elternteil === 'keiner'); })[0]; if (erst && !Object.keys(elternLesen(a)).length) U0.elternteilWaehlen(a, erst.i, neuerElternteil(a));
-    (typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('../ort-geheim.js')).uebernehmen(a); // „Wohnort geheim?“ schon in der Antragsmappe beantwortet: gilt hier mit
+    (typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('../ort-geheim.js')).uebernehmen(a); // altes „ja“ aus Fassungen vor dem 26.12.2026
   }
 
   // Lange Auswahllisten: Das zeigt der Bildschirm zuerst, der Rest steht hinter „Weitere anzeigen“

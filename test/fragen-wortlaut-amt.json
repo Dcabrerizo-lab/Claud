@@ -224,7 +224,6 @@
   "teilhabeTurnus": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Freising","sinn":"Zeitraum, für den die Kosten gelten","geprueft":"2026-12-25","summe":"abd0e7d36f"},
   "status": {"vordruck":"SoLo","zeile":"SoLo, Auswahl der Kinder","sinn":"je Kind ein Antrag","geprueft":"2026-12-25","summe":"7674ffcbe7"},
   "stelleWahl": {"vordruck":"SoLo","zeile":"SoLo, Wahl der Stelle","sinn":"bei welcher Stelle der Antrag gestellt wird","geprueft":"2026-12-25","summe":"74bcda395b"},
-  "geheim": {"vordruck":"SoLo","zeile":"SoLo, aus dem Unterhaltsvorschuss 1.4","sinn":"Ort muss geheim bleiben, dann keine Ortsangaben","geprueft":"2026-12-26","summe":"3a7c0f3106"},
   "gleich:schule": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"d95874d9cb"}
  }
 }
