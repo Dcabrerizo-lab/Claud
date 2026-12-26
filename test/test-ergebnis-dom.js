@@ -123,6 +123,9 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
     check(name + 'offen = möglich, nie „Eher nicht“', uvg().level === 'vielleicht' && uvg().hl === 'angabeFehlt', uvg().level + ' ' + uvg().hl);
     check(name + 'Karte nennt „Unterhalt für die Kinder“ als fehlend', !!karte && karte.querySelector('.head2').textContent.indexOf(L['erg.fehlt'].replace('{liste}', L['erg.f.unterhalt'])) >= 0, karte && karte.querySelector('.head2').textContent);
     check(name + '„Nächster Schritt“ ohne leere Liste und ohne „Unterhaltsvorschuss beantragen“, solange die Angabe fehlt', !/offen: \./.test(d.getElementById('naechst').textContent) && !/Als Erstes: Unterhaltsvorschuss/.test(d.getElementById('naechst').textContent), d.getElementById('naechst').textContent);
+    // [unterhalt-bis] sichtbar überall „bis“, nach der Antwort ein fester Betrag; die Zeile unter dem Namen zählt
+    const zeilen = () => ['wohngeld', 'kiz', 'ggeld'].map((i) => d.querySelector('#c-' + i + ' .head2')).filter((x) => x && /€/.test(x.textContent)).map((x) => x.textContent), kopf = () => d.getElementById('resSatz').textContent;
+    check('[unterhalt-bis] ' + name + 'Karten und Kopfsatz nur „bis ca.“', zeilen().length > 0 && zeilen().every((x) => /bis ca\./.test(x)) && (!/€/.test(kopf()) || /bis ca\./.test(kopf())), JSON.stringify([zeilen(), kopf()]));
     const kn = karte && karte.querySelector('[data-angeben]');
     check(name + 'Knopf „Jetzt angeben“ da', !!kn); if (!kn) continue;
     Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { get() { return this.parentNode; }, configurable: true });
@@ -132,8 +135,30 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
       f.value = wert; f.dispatchEvent(new w.Event('input', { bubbles: true })); f.dispatchEvent(new w.Event('change', { bubbles: true })); }
     await warte(30);
     check(name + 'danach eingeschätzt: ' + soll, uvg().hl !== 'angabeFehlt' && (soll === 'nein' ? uvg().level === 'nein' : uvg().level !== 'nein'), uvg().level + ' ' + uvg().hl);
+    check('[unterhalt-bis] ' + name + 'nach der Antwort wieder feste Beträge („bis“ nur, wo die Regel selbst nur eine Obergrenze kennt)', zeilen().length > 0 && zeilen().some((x) => !/bis ca\./.test(x)) && zeilen().filter((x) => /bis ca\./.test(x)).length === w.__solo.eval().results.filter((r) => ['wohngeld', 'kiz', 'ggeld'].indexOf(r.id) >= 0 && r.tx.some((x) => x[0] === 'schaetz.bis') && d.querySelector('#c-' + r.id + ' .head2') && /€/.test(d.querySelector('#c-' + r.id + ' .head2').textContent)).length, JSON.stringify(zeilen()));
     check(name + 'keine Skriptfehler', errors.length === 0, errors.join(' | '));
   }
+
+  { // [unterhalt-bis] Kinderzuschlag ohne Betrag: keine Summe „bis …“, kein „Am meisten bringt dir“ mit einer kleineren Leistung; „Lohnt sich mehr Arbeit?“ nennt die offene Angabe
+    for (const u of ['', 0]) {
+      ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kids: 2, kidsU6: 0, ek1Brutto: 1040, ek1Netto: 800, miete: 700, heizkosten: 0, vermoegen: 1000, unterhalt: u }), e: true }) })); await warte(30);
+      const e = w.__solo.eval(), roh = e.wege, tx = d.getElementById('cards').textContent, kopf = d.getElementById('resSatz').textContent, ma = d.getElementById('mehrarbeit'); if (ma) { ma.open = true; await warte(20); }
+      const maT = d.getElementById('maInhalt') ? d.getElementById('maInhalt').textContent : '', frage = L['t.fehlt.unterhalt'];
+      if (u === '') { check('[unterhalt-bis] Weg mit offenem Betrag: keine Summe, Kopfsatz höchstens mit dem anderen, vollständigen Weg', !!roh && !/zusammen (bis|mindestens)/.test(tx) && (!/€/.test(kopf) || /Grundsicherungsgeld, bis ca\./.test(kopf)) && kopf.length > 5, JSON.stringify([kopf, (tx.match(/zusammen .{0,40}/g) || [])])); check('[unterhalt-bis] „Lohnt sich mehr Arbeit?“ nennt den offenen Unterhalt', maT.includes(frage), maT.slice(0, 300)); }
+      else check('[unterhalt-bis] Gegenprobe beantwortet: Summe da, kein Hinweis bei „Lohnt sich mehr Arbeit?“', /zusammen /.test(tx) && !!maT && !maT.includes(frage), JSON.stringify([(tx.match(/zusammen .{0,40}/g) || []), maT.slice(0, 80)]));
+      check('[unterhalt-bis] keine Skriptfehler (Wege)', errors.length === 0, errors.join(' | '));
+    } }
+
+  { // [unterhalt-bis] voraussichtlicher Weg ohne vollständigen Betrag (Mietenstufe fehlt): Kopfsatz ohne Betrag, nicht mit Kindergeld als „am meisten“
+    ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kids: 1, kidsU6: 0, young: 1, ek1Art: 'alg1', ek1Brutto: 1300, ek1Netto: 1000, miete: 700, heizkosten: 90, mietstufe: '', vermoegen: 0, unterhalt: '' }), e: true }) })); await warte(30);
+    const g = w.__solo.eval().wege, kopf = d.getElementById('resSatz').textContent;
+    check('[unterhalt-bis] Testaufbau: Weg A geht vor, Betrag unvollständig', !!g && g.lage === 'aVor' && !!g.aBetrag && g.aBetrag.mind, JSON.stringify(g));
+    check('[unterhalt-bis] Kopfsatz nennt dann keine kleinere Leistung als „Am meisten“', kopf.length > 5 && !/€/.test(kopf), kopf);
+    check('[unterhalt-bis] „Nächster Schritt“ nennt den voraussichtlichen Weg, keine Nebenleistung', /Als Erstes: (Wohngeld|Kinderzuschlag)/.test(d.getElementById('naechst').textContent), d.getElementById('naechst').textContent);
+    for (const kgLaeuft of [true, false]) {
+      ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kidsU6: 0, ek1Brutto: 1560, ek1Netto: 1200, miete: 900, vermoegen: 1000, unterhalt: '', bezug: kgLaeuft ? { kindergeld: true } : {} }), e: true }) })); await warte(30);
+      const e = w.__solo.eval().wege, n = (d.getElementById('naechst') || {}).textContent || '';
+      check('[unterhalt-bis] zwei Wege ohne Vorrang, Betrag offen: „Nächster Schritt“ nennt beide' + (kgLaeuft ? ' (Kindergeld läuft)' : ''), !!e && ['unklar', 'wahl'].includes(e.lage) && /Grundsicherungsgeld/.test(n) && !/Bildung und Teilhabe|Kindergeld beantragen|Wohnberechtigungsschein/.test(n), JSON.stringify([e && e.lage, n])); } }
 
   // ---------- 3. Fremdsprache: deutsche Zweitfassung eingeklappt ----------
   const store3 = { 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: 0 }), e: true }) };
