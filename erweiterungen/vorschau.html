@@ -103,6 +103,14 @@
     .tablewrap table:not(.modtab) .pill { white-space: normal; }
     .tablewrap table:not(.modtab) td:first-child { grid-column: 1 / -1; font-weight: 600; }
     .tablewrap table:not(.modtab) td[data-l]:not(:first-child)::before { content: attr(data-l); display: block; font-size: .8em; font-weight: 400; color: var(--muted); }
+    /* Personen (Jobcenter, Wohngeld, Kinderzuschlag): Beschriftung so groß wie bei den übrigen Feldern, dafür zwei Spalten, bei großer Schrift eine */
+    .tablewrap table.personen:not(.modtab) tr { grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); gap: 8px 12px; align-items: end; }
+    .tablewrap table.personen:not(.modtab) td[data-l]:not(:first-child)::before { font-size: 1em; color: inherit; }
+    /* Haken und „Entfernen“: Wort und Feld nebeneinander, spart je Person eine halbe Zeile */
+    .tablewrap table.personen #bs-personen td:nth-child(6) { display: flex; align-items: center; gap: 10px; }
+    .tablewrap table.personen:not(.modtab) td:last-child { display: flex; align-items: center; gap: 10px; }
+    .tablewrap table.personen #kz-kinder td:first-child { font-weight: 400; }
+    .tablewrap table.personen #kz-kinder td:first-child::before { content: attr(data-l); display: block; }
   }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
@@ -236,7 +244,7 @@
     <form id="bs-form" onsubmit="return false">
       <fieldset><legend>Personen</legend>
         <details class="mehr"><summary>Wer gehört dazu?</summary><p>Einzutragen sind alle Personen der Bedarfsgemeinschaft: du, dein Ehe- oder Lebenspartner und eure unverheirateten Kinder unter 25 im Haushalt (§ 7 Abs. 3 SGB II).</p></details>
-        <div class="tablewrap" tabindex="0" role="region" aria-label="Personen der Bedarfsgemeinschaft"><table><thead><tr><th>Person</th><th>Alter</th><th>Lohn brutto</th><th>Lohn netto</th><th>anderes Einkommen</th><th>schwanger</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="bs-personen"></tbody></table></div>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Personen der Bedarfsgemeinschaft"><table class="personen"><thead><tr><th>Person</th><th>Alter</th><th>Lohn brutto</th><th>Lohn netto</th><th>anderes Einkommen</th><th>schwanger</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="bs-personen"></tbody></table></div>
         <p class="small muted" id="bs-alter-info" hidden>Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung.</p>
         <div class="btns"><button type="button" class="btn" id="bs-erw">Erwachsene Person hinzufügen</button><button type="button" class="btn" id="bs-kind">Kind hinzufügen</button></div>
         <label class="check"><input type="checkbox" id="bs-ww"> Warmwasser wird in der Wohnung erzeugt (Durchlauferhitzer, Boiler)</label>
@@ -405,7 +413,7 @@
         <label class="check"><input type="checkbox" id="wg-ae"> Alleinerziehend mit Kind unter 18</label>
       </fieldset>
       <fieldset><legend>Einkommen im Monat</legend>
-        <div class="tablewrap" tabindex="0" role="region" aria-label="Einkommen der Haushaltsmitglieder"><table><thead><tr><th>Art</th><th>brutto</th><th>Pauschalabzug bzw. Art des Elterngelds</th><th>Unterhalt</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="wg-mitglieder"></tbody></table></div>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Einkommen der Haushaltsmitglieder"><table class="personen"><thead><tr><th>Art</th><th>brutto</th><th>Pauschalabzug bzw. Art des Elterngelds</th><th>Unterhalt</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="wg-mitglieder"></tbody></table></div>
         <div class="btns"><button type="button" class="btn" id="wg-plus">Einkommen hinzufügen</button></div>
         <p class="small muted">Pauschalabzug: je 10 % für Steuern, Kranken- und Pflegeversicherung, Rentenversicherung. Bei normalem Lohn meist 30 %, bei Rente meist 10 oder 20 %. Minijob: 0 %, wenn du keine eigenen Rentenbeiträge zahlst (von der Rentenversicherung befreit). Zahlst du eigene Rentenbeiträge: 10 %. Lohn ohne Lohnsteuer 20 %. Werkstatt für behinderte Menschen: meist 0 %, weil die Werkstatt die Beiträge zahlt. Bitte mit dem Bescheid vergleichen.</p>
         <p class="small pp-fehlt-hinweis" id="wg-kg-hinweis" hidden>Krankengeld: Pauschalabzug 10 % (nur Rentenversicherung; Krankengeld ist steuerfrei, die Krankenversicherung beitragsfrei). Bitte mit dem Bescheid vergleichen.</p>
@@ -479,7 +487,7 @@
         </div>
       </fieldset>
       <fieldset><legend>Kinder</legend>
-        <div class="tablewrap" tabindex="0" role="region" aria-label="Kinder"><table><thead><tr><th>Alter</th><th>Unterhalt oder Unterhaltsvorschuss</th><th>eigenes Einkommen</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="kz-kinder"></tbody></table></div>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Kinder"><table class="personen"><thead><tr><th>Alter</th><th>Unterhalt oder Unterhaltsvorschuss</th><th>eigenes Einkommen</th><th><span class="vh">Entfernen</span></th></tr></thead><tbody id="kz-kinder"></tbody></table></div>
         <p class="small muted" id="kz-alter-info" hidden>Für Kinder ohne genaues Alter rechnet SoLo mit der Altersgruppe aus dem Leistungs-Check. Das reicht für diese Rechnung.</p>
         <div class="btns"><button type="button" class="btn" id="kz-plus">Kind hinzufügen</button></div>
       </fieldset>
