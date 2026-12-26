@@ -94,7 +94,7 @@ var Arbeitsplatz = (function () {
   function zu() { if (gespraechZu) gespraechZu(); platz = null; platzFall = ''; offenKey = ''; var a = window.AntragswegApp; if (a && a.platzZu) a.platzZu(); }
   // Nur bei echter Änderung setzen: Auch gleiches Setzen meldet der Beobachter, das ergäbe eine Endlosschleife
   function klasse(n, ein) { var l = $('app').classList; if (l.contains(n) !== ein) l[ein ? 'add' : 'remove'](n); }
-  function leeren() { ['apKopf', 'apFlaeche'].forEach(function (id) { var b = $(id); if (b && (b.firstChild || !b.hidden)) { b.textContent = ''; b.hidden = true; } }); klasse('ap-an', false); klasse('ap-flaeche', false); if (warSicht) zu(); warSicht = ''; kopfStand = ''; }
+  function leeren() { ['apKopf', 'apFlaeche'].forEach(function (id) { var b = $(id); if (b && (b.firstChild || !b.hidden)) { b.textContent = ''; b.hidden = true; } }); klasse('ap-an', false); klasse('ap-spricht', false); klasse('ap-flaeche', false); if (warSicht) zu(); warSicht = ''; kopfStand = ''; }
   // Nach jedem Wechsel (Ansicht, Unterseite, Blatt, Fall, Breite) einmal neu, gesammelt
   function planen() { if (planung) return; planung = setTimeout(function () { planung = null; zeichnen(); }, 0); }
   function zeichnen() {
@@ -102,7 +102,7 @@ var Arbeitsplatz = (function () {
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
     if (sprachFall && sprachFall !== f.id && spricht() && ctx.gespraech.lang() !== 'de') { sprachFall = f.id; ctx.gespraech.setze('de'); planen(); return; } sprachFall = f.id; // Gesprächssprache gehört zum Fall: Der nächste beginnt deutsch
     var gl = spricht() + ctx.gespraech.lang(); if (warLang !== gl) { warLang = gl; if (warSicht) { zu(); warSicht = ''; } } // Gesprächssprache gewechselt: Fläche neu, Angefangenes bleibt als Entwurf
-    klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { kopf(s, f); platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
+    klasse('ap-spricht', spricht()); klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { kopf(s, f); platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
     kopf(s, f); var neu = warSicht !== s + f.id; warSicht = s + f.id; if (!flaeche) { if (!b.hidden) { b.textContent = ''; b.hidden = true; zu(); } return; }
     if (!neu && platz && platz.meins()) return; // steht schon: angefangene Eingaben nicht überschreiben
     b.hidden = false; aufbauen(s, true);
