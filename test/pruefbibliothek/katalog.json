@@ -8159,7 +8159,7 @@
   {
    "id": "af-sprachwechsel-ruhe",
    "bereich": "Sprachen",
-   "pruefung": "Sprachwechsel bei offener Seite in allen 13 Sprachen: Die Seite kommt zur Ruhe, kein Text springt hin und her, nichts friert ein (Start mit Karte, Meine Anträge, Das ändert sich für dich mit und ohne Klärung, Ergebnis, Mappe, Anträge, Belege; geöffnet auf Türkisch und auf Deutsch)",
+   "pruefung": "Sprachwechsel bei offener Seite in allen 13 Sprachen: Die Seite kommt zur Ruhe, kein Text springt hin und her, nichts friert ein (Start mit Karte, Meine Anträge, Das ändert sich für dich mit und ohne Klärung, Ergebnis, Mappe, Anträge, Belege; geöffnet auf Türkisch und auf Deutsch); bei offener Klärung am Ende des Antrags und beim Bestätigen von Belegen wechselt die ganze Seite, Auswahl und Eingaben bleiben",
    "herkunft": "Fund 26.12.2026 (2ff9dfe3: zwei Übersetzer im selben Kasten)",
    "art": "automatisch",
    "risiko": "hoch",

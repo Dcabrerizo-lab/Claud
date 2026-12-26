@@ -184,8 +184,8 @@ var AenderungApp = (function () {
   function klaeren() { gewaehlt = 'klaeren'; offenBrief = ''; ctx.zeigen(); if ($('ordnerAenderung') && !$('ordnerAenderung').hidden) { gewaehlt = 'klaeren'; render(); fokusSache(); } }
   // Der Kasten bleibt beim Neuzeichnen samt Auswahl stehen, solange sich an den Angaben nichts ändert
   function klaerKasten() {
-    var k = JSON.stringify([ctx.lang(), window.AkteCheckApp.stand().liste]); if (klaer && klaer.k === k) return klaer.e;
-    var e = el('section', 'aend-klaerung'); if (!window.AkteCheckApp.seite(e, function () { klaer = null; gewaehlt = ''; Promise.resolve().then(fokusSache); }, false)) return null; klaer = { k: k, e: e }; return e;
+    var k = JSON.stringify(window.AkteCheckApp.stand().liste), l = ctx.lang(); if (klaer && klaer.k === k) { if (klaer.l !== l) { klaer.l = l; window.AkteCheckApp.neueSprache(klaer.e); } return klaer.e; }
+    var e = el('section', 'aend-klaerung'); if (!window.AkteCheckApp.seite(e, function () { klaer = null; gewaehlt = ''; Promise.resolve().then(fokusSache); }, false)) return null; klaer = { k: k, e: e, l: l }; return e;
   }
   function kleineKarte(id) {
     var r = ergebnis(); if (!r || !r.klaeren || nurLesen()) return null; var b = deutsch(knopf('or-naechst aend-karte aend-klaeren', null, klaeren)), t = el('span', 'or-naechst-txt'); b.id = id;

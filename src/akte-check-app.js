@@ -44,6 +44,8 @@ var AkteCheckApp = (function () {
     var oben = k.closest && k.closest('[data-awt-l]'); if (oben && oben !== k) return; var l = sprache(), v = alteAnzeige && alteAnzeige.get(k); if (v && v.l === l && oben) return; if (v) { v.zu(); alteAnzeige.delete(k); } if (oben) return; k.lang = 'de'; k.dir = 'ltr';
     if (l === 'de' || !alteAnzeige || typeof AntragSprache === 'undefined') return; AntragSprache.laden(l, function (ok) { if (ok && sprache() === l && !k.closest('[data-awt-l]')) alteAnzeige.set(k, { l: l, zu: AntragSprache.anzeigen(k, l) }); });
   }
+  // Der Kasten steht noch, die Sprache hat gewechselt (src/aenderung-app.js): Auswahl bleibt
+  function neueSprache(k) { if (k.parentNode) k.parentNode.removeChild(k); if (typeof AntragSprache !== 'undefined' && sprache() === 'de') AntragSprache.anzeigen(k, 'de'); inSprache(k); }
   function satz(t) { var l = sprache(); return l !== 'de' && typeof AntragSprache !== 'undefined' && AntragSprache.da(l) && AntragSprache.uebersetze(l, t) || t; } // für Texte außerhalb der Kästen (Rückgängig-Leiste)
   // ---------- Die Seite ----------
   function nurStreit(x, passt) { return x.l.filter(function (e) { return e.art === 'widerspruch' && !e.nurMit && e.feld !== 'gebJahr' && passt(e, x.a); } /* Geburtsjahr: der Antrag hat das genaue Datum */); }
@@ -116,7 +118,7 @@ var AkteCheckApp = (function () {
     else { k.className = 'ac-klein-satz'; k.appendChild(el('span', '', 'Im Antrag stehen andere Angaben. ')); k.appendChild(knopf('ac-link ac-ansehen', 'Ansehen', function () { if (an() && ctx.vorgang() === v) zeige(true); })); }
     ziel.insertBefore(k, ziel.firstChild);
   }
-  return { init: function (c) { ctx = c; }, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, vorFormular: vorFormular, karte: karte, satz: satz, nachAntwort: nachAntwort, KEY: KEY,
+  return { init: function (c) { ctx = c; }, stand: stand, seite: function (box, fertig, fokus, weit) { return seite(box, fertig, fokus, null, weit); }, neueSprache: neueSprache, vorFormular: vorFormular, karte: karte, satz: satz, nachAntwort: nachAntwort, KEY: KEY,
     beiAenderung: function (fn) { hoerer.push(fn); return function () { hoerer = hoerer.filter(function (f) { return f !== fn; }); }; } };
 })();
 if (typeof module !== 'undefined') module.exports = AkteCheckApp;

@@ -178,13 +178,18 @@ var AntragswegApp = (function () {
     return sek;
   }
   // Sprache des Blatts (src/antrag-sprache.js): gezeichnet wird deutsch, angezeigt in der App-Sprache. Gibt es keine Übersetzung, bleiben die Seiten deutsch mit Hinweis
-  var anzeige = [];
+  var anzeige = [], kaestenJetzt = [];
   function eigeneTexte() { return AntragSprache.eigene([offeneAkte, lesePrivat()]); }
   function lesePrivat() { var v = null; if (gilt()) ctx.laden(PRIVAT, function (x) { v = x; }); try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
   function uebersetzen(kaesten, hinweis) {
-    anzeige.forEach(function (f) { f(); }); anzeige = []; var l = ctx.lang(), b = box; if (l === 'de') return;
+    anzeige.forEach(function (f) { f(); }); anzeige = []; kaestenJetzt = kaesten; var l = ctx.lang(), b = box; if (l === 'de') { kaesten.forEach(function (k) { k.style.visibility = ''; AntragSprache.anzeigen(k, l); }); return; }
     var los = function (ok) { if (b !== box || l !== ctx.lang()) return; kaesten.forEach(function (k) { k.style.visibility = ''; if (ok) anzeige.push(AntragSprache.anzeigen(k, l, eigeneTexte)); }); if (ok && hinweis) { hinweis.textContent = AntragSprache.uebersetze(l, 'Du liest die Fragen in deiner Sprache. In das amtliche Formular schreibt SoLo alles auf Deutsch.') || ctx.t('ant.nurDe'); } };
     if (!AntragSprache.da(l)) kaesten.forEach(function (k) { k.style.visibility = 'hidden'; }); AntragSprache.laden(l, los); // kurz unsichtbar statt erst deutsch
+  }
+  // Sprachwechsel, während eine Seite mit Eingaben offen ist (Belege, Konto, Klärung): nichts neu zeichnen, nur die Sprache tauschen
+  function nurSprache() {
+    var s = sek, hin = s.querySelector('.aw-nurde'), de = ctx.lang() === 'de'; if (de && hin) { hin.remove(); hin = null; } if (!de) { if (!hin) { hin = el('p', 'small aw-nurde'); s.insertBefore(hin, box); } hin.textContent = ctx.t('ant.nurDe'); }
+    uebersetzen(kaestenJetzt.filter(function (k) { return k.isConnected; }), hin);
   }
   function geruest() {
     var s = blatt(); s.textContent = '';
@@ -602,7 +607,7 @@ var AntragswegApp = (function () {
   function init(c) { ctx = c; AkteCheckApp.init(Object.assign({ an: function () { return !!c.akteCheck; }, vorgang: c.vorgang, laden: c.laden, schreiben: c.schreiben, lang: c.lang, tag: heute, frage: frageImAntrag }, c.akteCheck)); }
   function text() { return ctx ? ctx.t('ant.ausfuellen') : ''; }
   // Sprachwechsel: Kopf und Hinweis neu, die Seite bleibt dieselbe (alles ist gespeichert)
-  function sprache() { if (!offen() || holSeite || neben || checkSeite) return; if (!gilt()) { zuruecksetzen(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
+  function sprache() { if (!offen()) return; if (!gilt()) { zuruecksetzen(); return; } if (holSeite || neben || checkSeite) { nurSprache(); return; } if (!antrag) { wahlSeite(); return; } var w = antrag.modul(), s = w.seite(); geruest(); starten(); if (s && s !== w.seite()) w.gehe(s); }
   function platzZu(nurLesen) { if (!platzAn || offen()) return; if (nurLesen !== true) formularPruefen(); platzAn = false; oeffnung++; vgId = null; offeneAkte = null; box = null; Antragsfragen.zuruecksetzen(); } // Arbeitsplatz verlassen: Angefangenes bleibt als Entwurf
   return { checkFaellig: function () { return !!ctx && !!ctx.vorgang() && AkteCheckApp.stand().faellig; }, veraltet: veraltet, platz: platz, offeneFragen: offeneFragen, platzZu: platzZu, tabelleKann: tabelleKann, init: init, text: text, oeffnen: oeffnen, schliessen: schliessen, zurueck: zurueck, zuruecksetzen: zuruecksetzen, offen: offen, liest: function () { return liestGerade; }, bleibt: bleibt, kann: function (id) { return Object.prototype.hasOwnProperty.call(ANTRAEGE, id) || Object.prototype.hasOwnProperty.call(AUCH, id); }, alle: function () { return Object.keys(ANTRAEGE).filter(function (id) { return !zusatz(id); }); }, ANTRAEGE: ANTRAEGE, DATEIEN: DATEIEN, abrufListe: abrufListe, rechner: rechner, sprache: sprache, karte: function (ziel) { AkteCheckApp.karte(ziel); } };
 })();

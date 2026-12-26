@@ -107,8 +107,9 @@ var AntragSprache = (function () {
   function nurDeutsch(e) { return !!(e && e.closest && e.closest(NUR_DE)); }
   // Liegt ein Kasten in einem anderen, gehört jeder Text nur dem innersten: Sonst überschreiben sich zwei Sprachen endlos und die App friert ein (Fund 26.12.2026)
   function fremderKasten(e, z) { var k = z.kasten && e.closest('[data-awt-l]'); return !!k && k !== z.kasten; }
-  // Bremse gegen fremde Beobachter (deutsche Zusatzzeile, Zahlen, Schreibrichtung …): Wird derselbe Text in zwei Sekunden zu oft geändert, bleibt er stehen, wie er ist. Lieber ein deutscher Satz als eine eingefrorene App
-  function ruhig(alt) { if (!alt) return true; var t = Date.now(), m = alt.mal; if (!m || t - m.t > 2000) { alt.mal = { t: t, n: 1 }; return true; } return ++m.n <= 25; }
+  // Bremse gegen fremde Beobachter (deutsche Zusatzzeile, Zahlen, Schreibrichtung …): Wird derselbe Text zu oft geändert, ohne dass die App dazwischen einmal frei war (gezählt in Runden, nicht in Sekunden: gilt auch auf langsamen Geräten), bleibt er stehen, wie er ist. Lieber ein deutscher Satz als eine eingefrorene App
+  var runde = 0, uhr = false; // Eine Schleife zwischen Beobachtern lässt keinen Zeitgeber mehr zu: Erst wenn einer läuft, war die App frei
+  function ruhig(alt) { if (!uhr) { uhr = true; setTimeout(function () { uhr = false; runde++; }, 0); } if (!alt) return true; var m = alt.mal; if (!m || m.r !== runde) { alt.mal = { r: runde, n: 1 }; return true; } return ++m.n <= 25; }
   function knoten(n, z) {
     var alt = original.get(n), s = n.nodeValue; if (alt && alt.an === s) s = alt.de; // schon übersetzt
     if (!norm(s)) return; var pa = n.parentElement; if (!pa || /^(SCRIPT|STYLE|TEXTAREA)$/.test(pa.tagName) || nurDeutsch(pa) || pa.closest(SCHON) || fremderKasten(pa, z)) return;
@@ -117,6 +118,14 @@ var AntragSprache = (function () {
     if (pa.childNodes.length === 1) { var fremd = u === null && /[a-zäöüß]{2}/.test(s) && !z.eigen()[norm(s)]; if (fremd) { if (!pa.hasAttribute('lang')) { pa.lang = 'de'; pa.dir = z.rtl ? 'auto' : ''; pa.setAttribute('data-awt-de', ''); } } else if (pa.hasAttribute('data-awt-de')) { pa.removeAttribute('lang'); pa.removeAttribute('dir'); pa.removeAttribute('data-awt-de'); } }
   }
   function attribute(e, z) { if (fremderKasten(e, z)) return; ATTR.forEach(function (a) { var s = e.getAttribute(a), m; if (!s || nurDeutsch(e)) return; m = 'data-awt-' + a; var de = e.getAttribute(m); if (de !== null && e.getAttribute(m + '-an') === s) return; var u = uebersetze(z.l, s, z.eigen()); if (u === null || u === s) return; e.setAttribute(m, s); e.setAttribute(m + '-an', u); e.setAttribute(a, u); }); }
+  // Alles in diesem Kasten wieder deutsch, an Ort und Stelle: Eingaben und Auswahl bleiben. Vor jedem Wechsel in eine andere Sprache
+  function zuDeutsch(k) {
+    if (!original) return; [].forEach.call(k.querySelectorAll('.aw-auf-deutsch'), function (x) { var t = x.nextElementSibling; if (t) t.removeAttribute('data-awt-frei'); x.remove(); }); (function geh(e) {
+      if (e.nodeType === 3) { var o = original.get(e); if (o && o.an === e.nodeValue && o.de !== e.nodeValue) e.nodeValue = o.de; original.delete(e); return; } if (e.nodeType !== 1) return;
+      ATTR.forEach(function (a) { var m = 'data-awt-' + a, de = e.getAttribute(m); if (de === null) return; if (e.getAttribute(a) === e.getAttribute(m + '-an')) e.setAttribute(a, de); e.removeAttribute(m); e.removeAttribute(m + '-an'); });
+      if (e.hasAttribute('data-awt-de')) { e.removeAttribute('lang'); e.removeAttribute('dir'); e.removeAttribute('data-awt-de'); } for (var n = e.firstChild; n; n = n.nextSibling) geh(n);
+    })(k); k.lang = 'de'; k.dir = 'ltr';
+  }
   function ganzer(e, z) {
     if (e.nodeType === 3) { knoten(e, z); return; } if (e.nodeType !== 1 || e.closest(SCHON)) return; if (e.matches(NUR_DE)) { if (!e.lang) { e.lang = 'de'; e.dir = 'ltr'; } return; }
     attribute(e, z); if (e.tagName === 'TEXTAREA' && z.freitext) freitext(e, z); for (var n = e.firstChild; n; n = n.nextSibling) ganzer(n, z);
@@ -126,13 +135,14 @@ var AntragSprache = (function () {
   function freitext(e, z) { if (e.hasAttribute('data-awt-frei')) return; e.setAttribute('data-awt-frei', ''); e.lang = 'de'; e.dir = 'auto'; var p = document.createElement('p'); p.className = 'aw-klein aw-auf-deutsch'; p.textContent = FREI; if (e.parentNode) e.parentNode.insertBefore(p, e); knoten(p.firstChild, z); }
   // Kasten in Sprache l anzeigen. eigen(): Texte der Person. → Funktion zum Beenden
   function anzeigen(kasten, l, eigen) {
-    if (l === 'de' || !original || typeof MutationObserver === 'undefined' || !texte[l]) return function () {};
+    if (kasten.hasAttribute('data-awt-war') && kasten.getAttribute('data-awt-war') !== l) zuDeutsch(kasten); if (l === 'de') { kasten.removeAttribute('data-awt-war'); return function () {}; }
+    if (!original || typeof MutationObserver === 'undefined' || !texte[l]) return function () {};
     var z = { kasten: kasten, l: l, rtl: RTL.test(l), freitext: true, eigen: null }, obs = null, lies = eigen || function () { return {}; }, frisch = function () { var e = null; z.eigen = function () { return e || (e = lies()); }; }, lauf = function (r) {
       frisch(); // eigene Texte je Durchgang nur einmal lesen
       r.forEach(function (x) { if (x.type === 'characterData') { if (x.target.isConnected) knoten(x.target, z); } else if (x.type === 'attributes') attribute(x.target, z); else [].forEach.call(x.addedNodes, function (n) { if (n.isConnected) ganzer(n, z); }); });
       obs.takeRecords(); // eigene Änderungen nicht noch einmal ansehen
     };
-    frisch(); kasten.setAttribute('data-awt-l', l); kasten.lang = l; kasten.dir = z.rtl ? 'rtl' : 'ltr'; ganzer(kasten, z); obs = new MutationObserver(lauf); obs.observe(kasten, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
+    frisch(); kasten.setAttribute('data-awt-l', l); kasten.setAttribute('data-awt-war', l); kasten.lang = l; kasten.dir = z.rtl ? 'rtl' : 'ltr'; ganzer(kasten, z); obs = new MutationObserver(lauf); obs.observe(kasten, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
     var zurueck = function (ev) { // Knopf zeigt kurz wieder Deutsch, damit sein Klick-Code den eigenen Text vergleichen kann; der Beobachter übersetzt danach neu
       var b = ev.target && ev.target.closest && ev.target.closest('button'); if (!b || !kasten.contains(b)) return; (function geh(n) { for (var x = n.firstChild; x; x = x.nextSibling) { if (x.nodeType === 3) { var o = original.get(x); if (o && o.an === x.nodeValue && o.de !== x.nodeValue) x.nodeValue = o.de; } else geh(x); } })(b);
     };
