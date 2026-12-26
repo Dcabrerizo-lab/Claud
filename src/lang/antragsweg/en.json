@@ -6737,4 +6737,5 @@
 "Das ließ sich nicht speichern. Deine Anschrift bleibt leer.":"This could not be saved. Your address stays empty.",
 "Bei {1} hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.":"For {1} you said “Yes”. The place must then stay secret. This applies to all children.",
 "Bei einem anderen Kind hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.":"For another child you said “Yes”. The place must then stay secret. This applies to all children.",
-"Anschrift in den Schreiben":"Address in the letters"}
+"Anschrift in den Schreiben":"Address in the letters",
+"In diesem Brief steht noch deine Anschrift.":"Your address is still in this letter."}

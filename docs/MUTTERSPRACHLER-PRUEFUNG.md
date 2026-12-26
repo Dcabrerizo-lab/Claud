@@ -16,6 +16,7 @@ Wer vor dem anderen Elternteil geschützt werden muss, verlässt sich auf diese 
 | Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber. | „Ja“ heißt wie der Knopf |
 | Deine Anschrift steht deshalb nicht in diesen Schreiben. / Deine Anschrift steht in allen Schreiben. | Verneinung und Gegenteil nicht verwechselbar |
 | Schreib sie nicht auf den Umschlag. | Verbot |
+| In diesem Brief steht noch deine Anschrift. | Warnung: Die Anschrift ist noch da, nicht „ist nicht da“ |
 | Am Absender kann er die Stadt erkennen. | Gemeint ist der Absender auf dem Brief des Amtes |
 | Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. | „darf nicht“, keine Bitte |
 | Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. | Verneinung |
