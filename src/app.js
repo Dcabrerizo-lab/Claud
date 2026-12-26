@@ -6652,7 +6652,7 @@
       var um = Plz.available() ? Plz.umstellen27(String(state.plz || ''), state.plzPick, state.mietstufe) : null; if (um) { state.mietstufe = um.stufe; state.plzPick = um.pick; }
       person = Object.assign({ name: '', geb: '', strasse: '', ort: '', tel: '' }, d && d.p || {});
       haken = hk && typeof hk === 'object' ? hk : {};
-      lastOut = d && d.s ? Rules.evaluate(state) : null;
+      lastOut = d && d.s ? varFilter(Rules.evaluate(state)) : null; // gleiche Anzeige wie beim geöffneten Vorgang („bis etwa“ ohne Antwort zum Unterhalt; Test [klient-unterhalt-bis])
       return fn(daten);
     } finally { ogFremd = null; state = alt.s; person = alt.p; haken = alt.h; lastOut = alt.o; }
   }

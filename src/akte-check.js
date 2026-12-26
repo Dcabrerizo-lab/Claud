@@ -239,7 +239,7 @@ var AkteCheck = (function () {
       if (f === 'andere' && x.grund === 'mitbewohner' && c) return; // der Check weiß schon, dass noch jemand da wohnt
       if (da && x.wert !== null && gleich(f, c, x.wert) && !(f === 'kinder' && c.alterOffen)) return;
       if (x.grund === 'zusammen' && s.adults === 2) return;
-      if (f === 'unterhalt' && !da && x.sicher && x.wert === 0) return; // leer = kein Unterhalt, im Check derselbe Sinn
+      if (f === 'unterhalt' && !da && x.sicher && x.wert === 0 && (s.adults === 2 || !(Number(s.kids) > 0))) return; // Leer heißt nur beim Paar oder ohne Kinder „kein Unterhalt“; bei Alleinerziehenden ist die Frage offen, die 0 aus dem Antrag beantwortet sie
       // Im Check steht nur das Netto (oder nur die Art), im Antrag das Brutto derselben Einnahme: ergänzen, das Netto bleibt
       var setzt = x.setzt; if (ek && x.sicher && da && c.art === x.wert.art && c.betrag === null && !c.zweit && (c.netto === null || nettoPasst(s, c.art, x.wert.betrag, c.netto))) { art = 'leer'; setzt = {}; Object.keys(x.setzt).forEach(function (k) { if (!leer(x.setzt[k])) setzt[k] = x.setzt[k]; }); }
       if (ek && x.sicher && da && c.zweit) { art = 'unklar'; setzt = null; }

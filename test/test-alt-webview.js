@@ -368,6 +368,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       if (chrome69) h = h.replace(/(<style[^>]*>)([\s\S]*?)(<\/style>)/g, (m, a, css, z) => a + CA.wieChrome69(css) + z).replace('<html lang="de">', '<html lang="de" class="' + KLASSEN + '">');
       seiteHtml = h; wwwAktiv = ordner;
       const p = await browser.newPage({ viewport: { width: 360, height: 640 }, locale: sprache });
+      await p.addInitScript(() => { try { sessionStorage.setItem('lotse.auftakt', '1'); } catch (e) { /* ohne Speicher */ } }); // Auftakt mit Logo blendet über: Bilder wären nicht vergleichbar
       await p.addInitScript(() => { const store = {}; const leer = () => Promise.resolve({}); window.Capacitor = { getPlatform: () => 'android', isNativePlatform: () => true, Plugins: { Preferences: { get: (o) => Promise.resolve({ value: o.key in store ? store[o.key] : null }), set: (o) => { store[o.key] = o.value; return Promise.resolve(); }, remove: (o) => { delete store[o.key]; return Promise.resolve(); } }, Share: { share: leer }, Clipboard: { write: leer }, Browser: { open: leer }, Filesystem: { writeFile: () => Promise.resolve({ uri: 'x' }), deleteFile: leer } } }; });
       await p.goto('http://127.0.0.1:' + server.address().port + '/index.html');
       await p.waitForSelector('#appnav', { state: 'attached', timeout: 30000 });
