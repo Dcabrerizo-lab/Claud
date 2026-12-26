@@ -2022,14 +2022,14 @@
    "stufe": 1
   },
   {
-   "id": "be-begruessung",
+   "id": "be-menue",
    "bereich": "Bedienung",
-   "pruefung": "Begrüßung auf der Startseite bleibt in allen 13 Sprachen ganz (320/360/412 px, Schrift 100/200 %): kein Umbruch im Wort, nichts ragt hinaus, Hilfe und Zahnrad groß genug und nicht überdeckt",
-   "herkunft": "Bildvergleich 16.12.2026, Issue #383 (ru „Здравствуйте“ bei 360 px); Layout-Wächter prüft nur Deutsch und Arabisch, Bildvergleich nur mittwochs",
+   "pruefung": "Menü mit drei Strichen: Kopfzeile und Menü passen in allen 13 Sprachen (320/390/1280 px, Schrift 100/200 %), öffnen und schließen mit Knopf, Esc, Klick daneben und Zurück-Taste, alle Ziele erreichbar, auch über einem Antrag; Auftakt mit Logo verschwindet von selbst und stört nicht",
+   "herkunft": "Entscheidung David 26.12.2026 (Menü statt Leiste, Auftakt); ersetzt die Prüfung der Begrüßung (Issue #383)",
    "art": "automatisch",
    "risiko": "niedrig",
    "test": [
-    "test/test-begruessung-browser.js"
+    "test/test-menue-browser.js"
    ],
    "fassungen": [
     "start"

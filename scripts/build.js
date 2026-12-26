@@ -471,7 +471,7 @@ function render(opts = {}) {
   const sprachTeile = i18nGeteilt(!!opts.native, vari);
   const parts = { rules: read('rules.js'), i18n: sprachTeile.js, fmt: read('fmt.js'), plz: read('plz.js'), behoerden: read('behoerden.js'), formulare: read('formulare.js'), ausfuellhilfe: read('ausfuellhilfe-daten.js') + read('ausfuellhilfe.js'), vorgaenge: read('vorgaenge.js'), haushalt: read('haushalt.js'), ausziehen: read('ausziehen.js'), fristen: read('fristen.js'), antraege: read('antraege.js'), schulden: read('schulden.js'), geld: read('geld.js'), schritte: read('schritte.js'), klient: read('klient.js'), suche: sucheJs(vari), denetz: denetzJs(vari), mehrarbeit: read('mehrarbeit.js'), beratung: read('beratung.js'), navigation: read('navigation.js'), bausteine: read('bausteine.js'), app: read('app.js') };
   // Design „Stil 4“ (src/design.js, Standard seit 14.12.2026) hinter den Bausteinen; nur SoLo (SoLo Pflege & Rente bleibt im bisherigen Aussehen)
-  if (vari.id === 'solo') parts.bausteine += read('design.js');
+  if (vari.id === 'solo') parts.bausteine += read('design.js') + read('menue.js'); // Menü mit drei Strichen und Auftakt
   if (opts.native) {
     if (!parts.app.includes('/*NATIVE*/ false')) throw new Error('Marker /*NATIVE*/ fehlt in src/app.js');
     parts.app = parts.app.replace('/*NATIVE*/ false', 'true');
@@ -557,6 +557,8 @@ function render(opts = {}) {
     .replace('/*AUSFUELLHILFE*/\n', () => parts.ausfuellhilfe)
     .replace('/*KONTOAUSZUG*/\n', () => parts.kontoauszug)
     .replace('/*QRCODE*/\n', () => parts.qrcode)
+    .replace('/*SCHRIFT*/\n', () => schriftCss(opts.native))
+    .replace(/<!--AUFTAKT-->[\s\S]*?<!--\/AUFTAKT-->\n/, (m) => (vari.id === 'solo' ? m : ''))
     .replace('/*WEITERGABE*/\n', () => parts.weitergabe)
     .replace('/*VORGAENGE*/\n', () => parts.vorgaenge)
     .replace('/*HAUSHALT*/\n', () => parts.haushalt)
@@ -635,9 +637,14 @@ function ohneInline(html) {
   return { html, hashes };
 }
 
+// Oberflächen-Schrift Inter (SIL OFL 1.1; Lateinisch und Kyrillisch, alle Strichstärken in einer Datei; tools/schrift-inter.sh). Web: in der Datei, damit nichts nachgeladen wird; App: www/fonts
+// Arabische Schriften zeigt das Gerät mit seiner eigenen Schrift.
+const SCHRIFT = path.join(SRC, 'schrift', 'inter-solo.woff2');
+function schriftCss(nativ) { return "@font-face { font-family: 'Inter SoLo'; font-style: normal; font-weight: 100 900; font-display: swap; src: url(" + (nativ ? 'fonts/inter-solo.woff2' : 'data:font/woff2;base64,' + fs.readFileSync(SCHRIFT).toString('base64')) + ") format('woff2'); }\n"; }
+
 // Rahmen der eigenständigen Web-Datei. kopf: zusätzliche Zeilen im <head> (installierbare Web-App, scripts/build-pwa.js: Manifest und Symbole statt „data:,“)
 function webDokument(html, csp, kopf) {
-  return '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n' + (kopf || '<link rel="icon" href="data:,">\n') + '</head>\n<body>\n' + html + '\n</body>\n</html>\n';
+  return '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#12261f" media="(prefers-color-scheme: dark)">\n' + (kopf || '<link rel="icon" href="data:,">\n') + '</head>\n<body>\n' + html + '\n</body>\n</html>\n';
 }
 
 // Mitgelieferte Vordrucke neben die App legen; ohne Schalter verschwinden auch die eines früheren Baus

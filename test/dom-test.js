@@ -578,9 +578,8 @@ setTimeout(async () => {
   if (w.Bausteine) w.Bausteine.messen(); // sonst erst im nächsten Bild (requestAnimationFrame)
   const gross = d.documentElement.classList.contains('schrift-gross');
   check('Große Schrift: html.schrift-gross gesetzt (App-Schalter an)', gross === d.getElementById('app').classList.contains('big'), d.documentElement.className);
-  // Stil 4 (Standard seit 14.12.2026, src/design.js): auf der Startseite ersetzt der Kopf „Hallo“ mit Hilfe und Zahnrad (#dwStart) die Kopfzeile mit Logo
-  // (Logo am PC im Menü oben); die Kopfzeile bleibt sichtbar versteckt im Dokument (h1 für Vorleseprogramme). Ohne Stil 4 (SoLo Pflege & Rente) wie bisher.
-  if (d.documentElement.classList.contains('design-weich')) check('Stil 4: Startseite mit Kopf „Hallo“, Hilfe und Zahnrad; Kopfzeile mit Logo sichtbar versteckt, h1 im Dokument', kopfVersteckt() && !!d.querySelector('#dwStart .dw-hallo') && !!d.getElementById('dwZahnrad') && !!d.querySelector('.top .kopf-titel h1'));
+  // Kopfzeile mit Menü und Logo (src/menue.js, David 26.12.2026) ersetzt den alten Kopf; dieser bleibt sichtbar versteckt im Dokument (h1 für Vorleseprogramme). SoLo Pflege & Rente wie bisher.
+  if (d.documentElement.classList.contains('design-weich')) check('Startseite: Kopfzeile mit Menü und Logo; alter Kopf sichtbar versteckt, h1 im Dokument', kopfVersteckt() && !!d.querySelector('#mnKopf:not([hidden]) #mnKnopf') && !!d.getElementById('mnLogo') && !!d.querySelector('.top .kopf-titel h1'));
   else check('Kopfzeile mit Logo, Name und Satz „Prüfe in etwa 5 Minuten“ auf der Startseite sichtbar (bei großer Schrift ohne Satz)', !kopfVersteckt() && (w.getComputedStyle(d.querySelector('.top .lead')).display !== 'none') === !gross && !!d.querySelector('.top .kopf-titel h1'));
   for (const a of ['leistungen', 'ordner', 'einst']) {
     if (a === 'leistungen') d.getElementById('goLeistungen').click(); else d.querySelector('#appnav button[data-ansicht="' + a + '"]').click();

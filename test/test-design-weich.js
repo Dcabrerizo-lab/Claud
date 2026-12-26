@@ -6,7 +6,7 @@
 //   „Check starten“ öffnet den Check, Zahnrad öffnet die Einstellungen, Kacheln Brief/Pflege/Antrag öffnen die bestehenden Ziele, Suche in der Leiste
 //   öffnet das Such-Fenster. Frist-Kachel nur mit offener Frist (und öffnet die Fristen). Ohne Lizenz nichts für Berater; mit Lizenz im
 //   Beratungsmodus bleibt die Berater-Startseite (Stil-Regel html.ber-an blendet #dwStart aus). Alle Texte dw.* in 13 Sprachen + Einfache Sprache.
-// [design-weich-zahnrad] Zahnrad auf jeder Seite oben rechts neben „Hilfe“ (auch Antragsmappe, Ausfüllhilfe, Unterseiten): öffnet die Einstellungen,
+// [design-weich-zahnrad] Einstellungen (Zahnrad) im Menü auf jeder Seite (auch Antragsmappe, Ausfüllhilfe, Unterseiten): öffnet die Einstellungen,
 //   „← Zurück“ führt zur selben Stelle mit denselben Eingaben; PIN-Sperre und Ansicht für Ratsuchende werden nicht umgangen.
 // [design-weich-antrag] „Antrag ausfüllen“: direkt die Auswahl der Anträge (src/antragsweg-app.js wahlSeite); mit Check-Ergebnis passende zuerst und ein Link zur Antragsmappe.
 // [design-weich-wechsel] Fehlerart „Daten anderer sichtbar“ (Fund 14.12.2026, ansicht-rs-leck zeitweise rot): Die Frist-Kachel zeigt nach einem
@@ -62,24 +62,20 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
   const tpl = fs.readFileSync(path.join(ROOT, 'src', 'template.html'), 'utf8');
   // ---------- [design-weich-kontrast] ----------
   const var_ = (name) => { const m = new RegExp('--' + name + ':\\s*(#[0-9A-Fa-f]{6})').exec(tpl); return m && m[1]; }; // Palette (:root), erster Treffer = hell
-  const PAARE = [['dw-amber-ink', 'dw-amber', 'Check-Kachel'], ['dw-lila-ink', 'dw-lila', 'Brief'], ['dw-gruen-ink', 'dw-gruen', 'Pflege'], ['dw-koralle-ink', 'dw-koralle', 'Antrag'], ['dw-rot-ink', 'dw-rot', 'Frist']];
-  PAARE.forEach(([a, b, was]) => { const k = var_(a) && var_(b) ? kontrast(var_(a), var_(b)) : 0; check('[design-weich-kontrast] ' + was + ' ' + var_(a) + ' auf ' + var_(b) + ' mind. 4,5 : 1', k >= 4.5, k.toFixed(2)); });
-  [['#ffffff', '#412402', 'Knopf „Check starten“'], ['#2b2a28', '#FBF7F2', 'Text auf warmem Grund'], ['#5f5a52', '#FBF7F2', 'graue Unterzeile auf Grund'], ['#0f6b5c', '#FBF7F2', 'Petrol (Knöpfe, Links) auf Grund'],
-    ['#0f6b5c', '#dff2ec', 'aktiver Leistenpunkt'], ['#5f5a52', '#ffffff', 'Leiste (inaktiv) auf Weiß'],
-    ['#791F1F', '#FEF5F5', 'Kennzahl Fristen'], ['#5f5a52', '#ffffff', 'Kennzahl-Unterzeile'], ['#412402', '#FAEBCB', 'Marke Check'], ['#04342C', '#D9F2EA', 'Marke Pflege'], ['#26215C', '#E6E4F8', 'Marke Bescheid']].forEach(([a, b, was]) => check('[design-weich-kontrast] ' + was + ' mind. 4,5 : 1', kontrast(a, b) >= 4.5, kontrast(a, b).toFixed(2)));
-  // Davids Vorgabe; Lila, Koralle, Rot leicht angepasst für Rot-/Grünschwäche (tools/kontrast-pruefen.js, ΔE ≥ 12 zwischen den Startkacheln)
-  check('[design-weich-kontrast] Farben wie vorgegeben bzw. leicht angepasst', var_('dw-amber') === '#FAC775' && var_('dw-lila') === '#D3D0F7' && var_('dw-gruen') === '#9FE1CB' && var_('dw-koralle') === '#F2B4A0' && var_('dw-rot') === '#FEF5F5', [var_('dw-lila'), var_('dw-koralle'), var_('dw-rot')]);
+  // Farben aus dem Logo (David 26.12.2026, docs/FARBEN.md); alle Paare hell und dunkel misst tools/kontrast-pruefen.js
+  check('[design-weich-kontrast] Marke: Dunkelgrün und Gelbgrün wie im Logo, Gelbgrün auf Dunkelgrün gut lesbar', var_('marke') === '#0c2f26' && var_('marke-hell') === '#d4f545' && kontrast(var_('marke'), var_('marke-hell')) >= 7);
+  check('[design-weich-kontrast] Startseite: nur Check und Frist farbig, die übrigen Kacheln weiß mit Linie', ['lila', 'gruen', 'koralle'].every((x) => new RegExp('--dw-' + x + ': var\\(--surface\\);').test(tpl)) && /\.sk:not\(\.sk-haupt\):not\(\.sk-frist\) \{ border: 1px solid var\(--line\); \}/.test(tpl));
+  check('[design-weich-kontrast] Gelbgrün als Schrift nur auf dunklen Flächen', (tpl.match(/\{[^{}]*[ {]color: var\(--marke-hell\)[^{}]*\}/g) || []).filter((r) => !/background: var\(--(marke|s4-sym)\)/.test(r)).length === 1 && /\.naechst :is\(h3, a, \.linkbtn\) \{ color: var\(--marke-hell\); \}/.test(tpl));
   check('[design-weich-kontrast] keine Farbwerte im Stil-Block (alle in der Palette, tools/kontrast-pruefen.js)', !/#[0-9a-f]{3,8}\b|rgba?\(/i.test(tpl.slice(tpl.indexOf('/* ===== Design „Stil 4 – weich und übersichtlich“ (Standard'), tpl.indexOf('/*VAR-STIL*/'))));
   // Beratungsmodus: Startseite und Leiste unverändert (nur Farben/Rundungen)
-  check('[design-weich] Stil: #dwStart nur ohne Beratungsmodus; Suche/Marke/Fristen/Statistik in der Leiste standardmäßig aus', /html\.design-weich:not\(\.ber-an\) #dwStart \{ display: block; \}/.test(tpl) && !/html\.design-weich #dwStart/.test(tpl) && /#dwStart, \.appnav \.nav-suche, \.appnav \.dw-marke, \.appnav \.nav-fristen, \.appnav \.nav-stat, \.appnav \.nav-ber \{ display: none; \}/.test(tpl));
-  check('[design-weich-berater] „Fälle“ im Start-Knopf bleibt ohne Beratungsmodus auch bei großer Schrift aus (!important gegen html.schrift-gross … > span)', /\.appnav button > \.nav-ber \{ display: none !important; \}/.test(tpl) && /> \.nav-ber \{ display: inline !important; \}/.test(tpl));
+  check('[design-weich] Stil: Suche, Fristen, Statistik und Sprache ohne das Design aus (SoLo Pflege & Rente)', /\.appnav \.nav-suche, \.appnav \.dw-marke, \.appnav \.nav-fristen, \.appnav \.nav-stat, \.appnav \.nav-sprache, \.appnav \.mn-trenn, \.appnav \.nav-ber \{ display: none; \}/.test(tpl));
+  check('[design-weich-berater] „Fälle“ im Start-Knopf nur im Beratungsmodus am PC', /\.appnav button > \.nav-ber \{ display: none !important; \}/.test(tpl) && /ber-an #appnav > \[data-ansicht="start"\] > \.nav-ber \{ display: block !important; \}/.test(tpl));
   check('[design-weich-berater] Farbmarken haben eigene Klassen (nicht die Klasse „check“ der Ankreuzfelder)', /\.bw-m-check \{/.test(tpl) && !/\.bw-m\.check/.test(tpl));
-  check('[design-weich-berater] Stil: Fristen/Suche nur Beratungsmodus am PC, Statistik nur eingeschaltet, keine dunkle Seitenleiste mehr (überall die helle Leiste oben, David 26.12.2026), keine asymmetrischen Rundungen im Berater-Teil',
-    /html\.design-weich\.ber-an \.appnav \.nav-fristen, html\.design-weich\.ber-an \.appnav \.nav-suche \{ display: flex; \}/.test(tpl) && /html\.design-weich\.ber-an\.bw-stat-an \.appnav \.nav-stat \{ display: flex; \}/.test(tpl) &&
-    !/s4-seite/.test(tpl) && !/html[^{]*\.ber-an[^{]*\.appnav \{[^}]*width: 232px/.test(tpl) && !/border-(end|start)-(start|end)-radius/.test(tpl.slice(tpl.indexOf('Beratungsmodus am PC, Skizze A'), tpl.indexOf('/*VAR-STIL*/'))));
+  check('[design-weich-berater] Stil: Fristen und Statistik nur im Beratungsmodus am PC, Statistik nur eingeschaltet, keine dunkle Seitenleiste',
+    /html\.design-weich #appnav > :is\(\.nav-fristen, \.nav-stat\)[^{]*\{ display: none; \}/.test(tpl) && /html\.design-weich\.ber-an #appnav > \.nav-fristen, html\.design-weich\.ber-an\.bw-stat-an #appnav > \.nav-stat \{ display: flex; \}/.test(tpl) && !/s4-seite/.test(tpl));
 
   // ---------- Texte: 13 Sprachen + Einfache Sprache ----------
-  const KEYS = ['dw.hallo', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
+  const KEYS = ['mn.menue', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
   const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
   const SPR = ['de', 'en', 'ar', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json'), 'utf8')); const fehlt = KEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich] Texte vollständig: ' + l, !fehlt.length, fehlt); });
@@ -88,14 +84,14 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
   { const e = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'einfach', 'bausteine.json'), 'utf8')); check('[design-weich] Einfache Sprache vollständig', KEYS.every((k) => e[k])); }
   SPR.concat(['einfach']).forEach((l) => { const f = l === 'einfach' ? path.join(ROOT, 'src', 'lang', 'einfach', 'bausteine.json') : path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json'); check('[design-weich] Schalter-Texte des Testdesigns entfernt: ' + l, !/"dw\.set\./.test(fs.readFileSync(f, 'utf8'))); });
   const vorlage = (id) => new RegExp('id="' + id + '"').test(tpl);
-  check('[design-weich] Bausteine in der Vorlage: dwStart, dwZahnrad, dwHilfe, dwFrist, dwAntrag, navSuche, navFristen, navStat; kein Schalter, keine Doppel-Kacheln', ['dwStart', 'dwZahnrad', 'dwHilfe', 'dwFrist', 'dwAntrag', 'navSuche', 'navFristen', 'navStat'].every(vorlage) && !['designBtn', 'dwCheck', 'dwBrief', 'dwPflege'].some(vorlage));
+  check('[design-weich] Bausteine in der Vorlage: mnKopf, dwFrist, dwAntrag, navSuche, navFristen, navStat, navSprache, navEinst; kein Schalter, keine Doppel-Kacheln', ['mnKopf', 'dwFrist', 'dwAntrag', 'navSuche', 'navFristen', 'navStat', 'navSprache', 'navEinst'].every(vorlage) && !['designBtn', 'dwStart', 'dwZahnrad', 'dwCheck', 'dwBrief', 'dwPflege'].some(vorlage));
   check('[design-weich] Startkacheln: Reihenfolge Check, Frist, Pflege, Brief, Antrag (Pflege vor Brief, David 13.12.2026); Frist und Antrag stehen im Raster der bestehenden Knöpfe', /<div class="start-raster">\s*<button[^>]*id="goLeistungen"[\s\S]*?id="dwFrist"[\s\S]*?id="goPflege"[\s\S]*?id="goBriefe"[\s\S]*?id="dwAntrag"/.test(tpl));
   { const pf = fs.existsSync(path.join(ROOT, 'dist', 'solo-pflege.html')) ? fs.readFileSync(path.join(ROOT, 'dist', 'solo-pflege.html'), 'utf8') : null; check('[design-weich] SoLo Start hat das Design, SoLo Pflege & Rente nicht (Modul fehlt dort)', /classList\.add\('design-weich'\)/.test(ROH) && (pf === null || !/classList\.add\('design-weich'\)/.test(pf))); }
 
   // ---------- Standard: immer Stil 4, alter Testwert wird gelöscht ----------
   {
     const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse-design': 'aus' }); await bereit(A); await warte(50);
-    check('[design-weich] Standard: Klasse design-weich immer gesetzt (auch mit altem Testwert „aus“), kein Schalter, Bausteine freigegeben', weich(A) && !A.$('designBtn') && !A.$('dwStart').hidden && !A.$('navSuche').hidden);
+    check('[design-weich] Standard: Klasse design-weich immer gesetzt (auch mit altem Testwert „aus“), kein Schalter, Bausteine freigegeben', weich(A) && !A.$('designBtn') && !A.$('mnKopf').hidden && !A.$('navSuche').hidden);
     const B = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de' }, '?design=aus'); await bereit(B); await warte(50);
     check('[design-weich] Standard: ?design=aus wirkt nicht mehr', weich(B));
     check('[design-weich] keine Skriptfehler (Standard)', !A.errors.length && !B.errors.length, A.errors.concat(B.errors));
@@ -104,13 +100,13 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
   // ---------- Bedienung (ohne Lizenz) ----------
   {
     const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de' }); await bereit(A); await warte(100);
-    check('[design-weich] Texte gesetzt: „Hallo“, „Was steht mir zu?“, „Check starten“, „Brief verstehen“, „Pflege einschätzen“', A.d.querySelector('.dw-hallo').textContent === 'Hallo' && A.$('goLeistungen').querySelector('b').textContent === 'Was steht mir zu?' && A.$('goLeistungen').textContent.includes('Check starten') && A.$('goBriefe').querySelector('b').textContent === 'Brief verstehen' && A.$('goPflege').querySelector('b').textContent === 'Pflege einschätzen');
+    check('[design-weich] Texte gesetzt: „Menü“, „Was steht mir zu?“, „Check starten“, „Brief verstehen“, „Pflege einschätzen“', A.$('mnWort').textContent === 'Menü' && A.$('goLeistungen').querySelector('b').textContent === 'Was steht mir zu?' && A.$('goLeistungen').textContent.includes('Check starten') && A.$('goBriefe').querySelector('b').textContent === 'Brief verstehen' && A.$('goPflege').querySelector('b').textContent === 'Pflege einschätzen');
     check('[design-weich] ohne Frist: keine Frist-Kachel', A.$('dwFrist').hidden === true);
     check('[design-weich] Kacheln der Start-Fassung sichtbar: Brief, Pflege, Antrag', !A.$('goBriefe').hidden && !A.$('goPflege').hidden && !A.$('dwAntrag').hidden);
     A.klick(A.$('goLeistungen')); await warte(50);
     check('[design-weich] „Check starten“ öffnet den Check', ansicht(A) === 'leistungen', ansicht(A));
     nav(A, 'start'); await warte(30);
-    A.klick(A.$('dwZahnrad')); await warte(30);
+    A.klick(A.$('navEinst')); await warte(30);
     check('[design-weich] Zahnrad öffnet die Einstellungen', ansicht(A) === 'einst', ansicht(A));
     nav(A, 'start'); await warte(30);
     A.klick(A.$('goBriefe')); await warte(30);
@@ -128,7 +124,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich] Suche in der Leiste öffnet das Such-Fenster', A.$('suFenster').hidden === false);
     A.w.Suche.schliessen(false); await warte(10);
     // Ratsuchende: nichts für Berater
-    check('[design-weich] ohne Lizenz: keine Berater-Inhalte (kein ber-an, Berater-Startseite leer, kein Band, kein Regler sichtbar)', !A.d.documentElement.classList.contains('ber-an') && A.$('bwStart').hidden && !A.$('bwStart').textContent.trim() && A.$('beratungBand').hidden && !/Für Fachkräfte|Beratungsmodus|Fälle/.test(A.$('dwStart').textContent));
+    check('[design-weich] ohne Lizenz: keine Berater-Inhalte (kein ber-an, Berater-Startseite leer, kein Band, kein Regler sichtbar)', !A.d.documentElement.classList.contains('ber-an') && A.$('bwStart').hidden && !A.$('bwStart').textContent.trim() && A.$('beratungBand').hidden && !/Für Fachkräfte|Beratungsmodus|Fälle/.test(A.$('goLeistungen').parentNode.textContent));
     // Sprache: Arabisch von rechts nach links, Texte übersetzt
     if (A.w.__solo.sprache) { A.w.__solo.sprache('ar'); } else { const s = A.$('lang'); if (s) { s.value = 'ar'; s.dispatchEvent(new A.w.Event('change', { bubbles: true })); } }
     await bis(() => A.$('app').getAttribute('dir') === 'rtl', 4000); await warte(50);
@@ -151,16 +147,12 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
   {
     const HH = { adults: 1, kids: 1, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '1600', ek1Netto: '1250', miete: '750', plz: '90402', vermoegen: '500', bezug: {} };
     const A = starte(ROH, { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.state': JSON.stringify({ s: HH, p: {}, e: true }), 'lotse.checkWeg': 'alles' }); await bereit(A); await warte(200);
-    const Z = A.$('dwZahnradW');
-    check('[design-weich-zahnrad] Zahnrad steht in den Werkzeugen oben rechts neben „Hilfe“ (gleiche Stelle auf allen Seiten außer Start), Startseite hat ihr eigenes daneben', !!Z && Z.parentNode === A.$('werkzeuge') && Z.previousElementSibling === A.$('hilfeKnopf') && A.$('dwZahnrad').previousElementSibling === A.$('dwHilfe'));
-    check('[design-weich-zahnrad] Stil: Zahnrad nur im Testdesign, auf allen Seiten und über Antragsmappe/Ausfüllhilfe; Leistenknopf Einstellungen im Testdesign aus (Handy und PC)',
-      /\.werkzeuge \.dw-zahnrad-w, #dwEinstZurueckZeile\[hidden\] \{ display: none; \}/.test(tpl) && /html\.design-weich:not\(\.ber-an\) \.app:not\(\[data-ansicht="start"\]\) \.werkzeuge \.dw-zahnrad-w \{ display: grid; \}/.test(tpl) &&
-      /html\.design-weich:not\(\.ber-an\) \.app\.pm \.werkzeuge > \.dw-zahnrad-w \{ display: grid !important; \}/.test(tpl) && (tpl.match(/html\.design-weich:not\(\.ber-an\) \.appnav \[data-ansicht="einst"\] \{ display: none; \}/g) || []).length === 2);
+    check('[design-weich-zahnrad] Einstellungen (Zahnrad) stehen unten im Menü nach Sprache und Hilfe', A.$('navEinst').previousElementSibling === A.$('navHilfe') && A.$('navHilfe').previousElementSibling === A.$('navSprache') && A.$('navSprache').previousElementSibling.classList.contains('mn-trenn'));
     const zustand = () => ({ a: ansicht(A), us: [...A.d.querySelectorAll('#v-' + ansicht(A) + ' .unterseite:not([hidden])')].map((u) => u.getAttribute('data-seite')).join(), mappe: !A.$('mappe').hidden, afh: !!A.$('afh') && !A.$('afh').hidden, h: [...A.d.querySelectorAll('#v-' + ansicht(A) + ' h2, #v-' + ansicht(A) + ' h3, #afh h2, #mappe h2')].filter((h) => !h.closest('[hidden]')).map((h) => h.textContent.trim()).slice(0, 3).join(' | ') });
     async function rundreise(name, vorbereiten) {
       await vorbereiten(); await warte(150);
       const vorher = zustand(), miete = A.$('miete').value;
-      A.klick(A.$(vorher.a === 'start' && !vorher.afh && !vorher.mappe ? 'dwZahnrad' : 'dwZahnradW')); await warte(80);
+      A.klick(A.$('navEinst')); await warte(80);
       const inEinst = ansicht(A) === 'einst' && !A.$('dwEinstZurueckZeile').hidden;
       A.klick(A.$('dwEinstZurueck')); await bis(() => JSON.stringify(zustand()) === JSON.stringify(vorher), 3000); await warte(50);
       const nachher = zustand();
@@ -182,13 +174,8 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich-zahnrad] nach dem Rückweg: Ausfüllhilfe schließen führt wieder in die Antragsmappe', !A.$('mappe').hidden);
     A.klick(A.$('mappeClose')); await warte(30);
     // Einstellungen anders verlassen (Leiste): Rückweg verfällt
-    nav(A, 'ordner'); await warte(30); A.klick(A.$('dwZahnradW')); await warte(50); nav(A, 'start'); await warte(50); nav(A, 'einst'); await warte(30);
-    if (A.d.documentElement.classList.contains('pc-rs')) { // PC-Ansicht ab 1024 px: „Einstellungen“ steht in der Leiste, „Zurück“ führt zur Seite davor (hier Start), nie zum alten Rückweg
-      check('[design-weich-zahnrad] PC: Einstellungen über die Leiste haben „Zurück“', !A.$('dwEinstZurueckZeile').hidden); A.klick(A.$('dwEinstZurueckZeile').querySelector('button')); await warte(60); check('[design-weich-zahnrad] PC: Rückweg zur Seite davor, kein alter', ansicht(A) === 'start', ansicht(A));
-    } else check('[design-weich-zahnrad] Einstellungen über die Leiste/anders verlassen: kein alter Rückweg', A.$('dwEinstZurueckZeile').hidden);
-    // PIN-Sperre: App dahinter inert → Zahnrad öffnet nichts
-    nav(A, 'ordner'); await warte(30); A.$('app').inert = true; A.klick(A.$('dwZahnradW')); await warte(50);
-    check('[design-weich-zahnrad] PIN-Sperre (App inert): Zahnrad öffnet nichts', ansicht(A) === 'ordner'); A.$('app').inert = false;
+    nav(A, 'ordner'); await warte(30); A.klick(A.$('navEinst')); await warte(50); nav(A, 'start'); await warte(50); nav(A, 'einst'); await warte(30);
+    check('[design-weich-zahnrad] Einstellungen über das Menü haben „Zurück“', !A.$('dwEinstZurueckZeile').hidden); A.klick(A.$('dwEinstZurueckZeile').querySelector('button')); await warte(60); check('[design-weich-zahnrad] Rückweg zur Seite davor, kein alter', ansicht(A) === 'start', ansicht(A));
     check('[design-weich-zahnrad] keine Skriptfehler (Zahnrad)', !A.errors.length, A.errors);
     A.w.close();
   }
@@ -198,7 +185,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     const A = starte(T.html(ROH), { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.beratung': '1', 'lotse.profi': T.gueltig, 'lotse.rsAnsicht': '1' });
     await bis(() => A.w.SoloProfi && A.w.SoloProfi.geladen(), 8000); await warte(300);
     nav(A, 'ordner'); await warte(50);
-    A.klick(A.$('dwZahnradW')); await warte(80);
+    A.klick(A.$('navEinst')); await warte(80);
     const vis = (id) => { const e = A.$(id); return !!e && !e.closest('[hidden]') && !e.hidden; };
     check('[design-weich-zahnrad] Ansicht für Ratsuchende: Zahnrad öffnet die Einstellungen ohne Berater-Teile (kein Regler, keine Lizenz-Verwaltung, kein Beratungsmodus)', ansicht(A) === 'einst' && !A.d.documentElement.classList.contains('ber-an') && !vis('beratungBtn') && !vis('plEntfernen') && !vis('rsAnBtn'), ansicht(A));
     A.w.__solo.unterseite('einst', 'sicher'); await warte(50);

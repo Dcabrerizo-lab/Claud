@@ -3,6 +3,7 @@
 //  - Seiten: Start mit Karte, „Meine Anträge“, „Das ändert sich für dich“ mit Klärung und mit Vergleich, Antrag (Jobcenter und Wohngeld), Belege, Antragsmappe
 // Aufruf: node test/test-sprachwechsel-ruhe-browser.js (vorher npm run build:web:start); SOLO_HTML=<Datei> prüft eine andere Fassung
 'use strict';
+const menueKlick = require('./menue-klick.js');
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), DATEI = process.env.SOLO_HTML || path.join(__dirname, '..', 'dist', 'solo-start.html');
 let n = 0, rot = 0; const ck = (t, ok, x) => { n++; if (!ok) { rot++; console.log('FAIL [sprachwechsel-ruhe] ' + t + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 900))); } };
 const CHECK = { adults: 1, kids: 1, kidsU6: 0, kids14: 0, kidsAlter: true, young: 0, ek1Art: 'lohn', art1: 'lohn', brutto: 2000, netto: 1500, ek1Brutto: 2000, ek1Netto: 1500, miete: 480, vermoegen: 1000, unterhalt: 300, gebJahr: 1990, bezug: {}, plz: '80331', bundesland: 'BY', mietstufe: 6 };
@@ -31,7 +32,7 @@ const AKTE = { v: 1, zaehler: 1, personen: [{ id: 'p1', rolle: 'ich', vor: 'Mira
   const zu = () => p.evaluate(() => { if (window.AntragswegApp.offen()) window.AntragswegApp.schliessen(); if (window.AntragswegApp.offen()) window.AntragswegApp.schliessen(); });
   const antrag = async (id) => { await p.evaluate((x) => window.AntragswegApp.oeffnen(x), id); await p.waitForSelector('#aw .aw h2'); };
   const SEITEN = [
-    ['Startseite mit Karte', async () => { await p.click('#appnav [data-ansicht="start"]'); await p.waitForSelector('#aendStart'); }, '#aendStart'],
+    ['Startseite mit Karte', async () => { await menueKlick(p, '#appnav [data-ansicht="start"]'); await p.waitForSelector('#aendStart'); }, '#aendStart'],
     ['Meine Anträge', () => p.evaluate(() => window.__solo.unterseite('ordner', 'antraege')), '#antListe'],
     ['Das ändert sich für dich, erste Ansicht', () => p.evaluate(() => window.__solo.unterseite('ordner', 'aenderung')), '#aendInhalt'],
     ['Ergebnis mit Klärung', async () => { await p.evaluate(() => { location.hash = '#leistungen'; }); await p.waitForSelector('#acKarte'); }, '#acKarte'],

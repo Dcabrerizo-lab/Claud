@@ -121,6 +121,7 @@ async function sitzung(browser, f, opt) {
     } catch (e) { /* about:blank */ }
     // Grundzustand nur, wenn der Speicher leer ist (vor jeder Seite leert geheZu den Speicher und setzt ihn neu)
     try { if (!localStorage.getItem('pb.gesetzt')) { Object.keys(basis).forEach((k) => localStorage.setItem(k, basis[k])); localStorage.setItem('pb.gesetzt', '1'); } } catch (e) { /* about:blank */ }
+    try { sessionStorage.setItem('lotse.auftakt', '1'); } catch (e) { /* about:blank */ } // Auftakt mit Logo (src/menue.js) hat seinen eigenen Test
     window.__fvZurueck = null;
     window.Capacitor = { Plugins: { App: { addListener: (n, fn) => { if (n === 'backButton') window.__fvZurueck = fn; return { remove() {} }; }, exitApp: () => {} } } };
     window.print = () => {}; window.open = () => null;
@@ -172,6 +173,13 @@ async function klick(s, d) {
   if (/^brief-/.test(d.id || '')) await s.page.evaluate(() => { const b = document.getElementById('briefWahlBtn'); if (b && b.getClientRects().length && b.getAttribute('aria-expanded') !== 'true') b.click(); });
   // PC-Ansicht ab 1024 px (src/pc-ansicht.js): Die Knöpfe der Startseite heißen dort anders und lösen dieselben Knöpfe aus; die alten sind versteckt
   if (AM_PC[d.id] && await s.page.evaluate(() => document.documentElement.classList.contains('pc-rs'))) d = Object.assign({}, d, { id: AM_PC[d.id] });
+  // Menü mit drei Strichen (src/menue.js): Punkte des Menüs wie eine Person erst über „☰ Menü“ erreichen; Lupe und Hilfe stehen dort statt oben rechts
+  const imMenue = await s.page.evaluate(() => !!window.Menue && !document.querySelector('.su-fenster:not([hidden]), .hilfe-fenster:not([hidden])'));
+  if (imMenue) {
+    d = Object.assign({}, d, { id: { suLupeStart: 'navSuche', suLupe: 'navSuche', hilfeStart: 'navHilfe', hilfeKnopf: 'navHilfe' }[d.id] || d.id });
+    if (/^nav\./.test(d.tk || '') && !d.id) d.sel = '#appnav [data-ansicht="' + d.tk.slice(4) + '"]';
+    if (/^nav[A-Z]/.test(d.id || '') || /#(appnav|nav[A-Z])/.test(d.sel || '')) await s.page.evaluate(() => window.Menue.auf());
+  }
   if (!(await s.page.evaluate(findeSchritt, d))) return false;
   const loc = s.page.locator('[data-pb="1"]').first();
   await loc.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {});

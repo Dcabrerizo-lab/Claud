@@ -60,9 +60,9 @@ const paare = [
   ['Pflege: Einheit (Monat)', 'c-pflege-t', { mix: ['c-pflege', 0.14, 'surface'] }, 4.5],
   // Design „Stil 4“ (Standard seit 14.12.2026): Pastellkacheln, warmer Grund, Berater-Seitenleiste (Skizze A), Kennzahl und Farbmarken
   ...[['amber', 'Check'], ['lila', 'Brief'], ['gruen', 'Pflege'], ['koralle', 'Antrag'], ['rot', 'Frist'], ['blau', 'Geld (Vollversion)'], ['grau', 'Ausziehen (Vollversion)']].map(([f, n]) => ['Stil 4: ' + n + '-Kachel, Schrift', 'dw-' + f + '-ink', 'dw-' + f, 4.5]),
-  ['Stil 4: Knopf „Check starten“', 'on-c', 'dw-amber-ink', 4.5], ['Stil 4: Text auf warmem Grund', 'ink', 's4-bg', 4.5], ['Stil 4: Nebentext auf warmem Grund', 'muted', 's4-bg', 4.5],
+  ['Stil 4: Knopf „Check starten“', 'marke-ink', 'marke-hell', 4.5], ['Marke: Zeichen auf Symbolfeld', 'marke-hell', 'marke', 3], ['Marke: weiße Schrift auf Dunkelgrün', 'on-c', 'marke', 4.5], ['Marke: große dunkle Fläche', 'on-c', 'marke-tief', 4.5], ['Menü: aktueller Punkt', 'ink', 'marke-zart', 4.5], ['Stil 4: Text auf warmem Grund', 'ink', 's4-bg', 4.5], ['Stil 4: Nebentext auf warmem Grund', 'muted', 's4-bg', 4.5],
   ['Stil 4: Bedienfarbe auf warmem Grund', 'accent', 's4-bg', 4.5],
-  ['Stil 4: Kennzahl Fristen', 'dw-rot-ink', 'dw-rot', 4.5], ['Stil 4: Marke Check', 'dw-amber-ink', 'dw-amber-hell', 4.5], ['Stil 4: Marke Pflege', 'dw-gruen-ink', 'dw-gruen-hell', 4.5], ['Stil 4: Marke Bescheid', 'dw-lila-ink', 'dw-lila-hell', 4.5]
+  ['Stil 4: Kennzahl Fristen', 'dw-rot-ink', 'dw-rot', 4.5], ['Stil 4: Marke Check', 'ink', 'dw-amber-hell', 4.5], ['Stil 4: Marke Pflege', 'dw-gruen-ink', 'dw-gruen-hell', 4.5], ['Stil 4: Marke Bescheid', 'dw-lila-ink', 'dw-lila-hell', 4.5]
 ];
 
 let fehler = 0;
@@ -101,7 +101,8 @@ const startFarben = (() => {
   // UMFAENGE.start.aus: Geld und Schulden, Ich ziehe aus) zählen dort nicht mit (für alle sieben Pastellkacheln gibt es keine Farbwahl mit ΔE ≥ 12).
   const stil4 = /html\.design-weich \.sk-[a-z]+ \{ --dw-bg:/.test(css);
   const aus = stil4 ? require('../scripts/build.js').UMFAENGE.start.aus : [];
-  return namen.filter((n) => !aus.includes(n)).map((n) => [n, farbe(n)]);
+  // Weiße Kacheln (David 26.12.2026: nur die Check-Kachel und eine Frist sind farbig) unterscheiden sich über Symbol und Text, nicht über Farbe
+  return namen.filter((n) => !aus.includes(n)).map((n) => [n, farbe(n)]).filter(([, v]) => hex('var(--' + v + ')', hell).join() !== hex('var(--surface)', hell).join());
 })();
 {
   const farben = startFarben.map(([, v]) => hex('var(--' + v + ')', hell).join());

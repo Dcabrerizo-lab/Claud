@@ -42,8 +42,8 @@ function manifest(ziel, vari) {
     start_url: './',
     scope: './',
     display: 'standalone',
-    background_color: '#fffaf3', // --bg der App (src/template.html)
-    theme_color: '#fffaf3',
+    background_color: '#0c2f26', // Startbild wie der Auftakt der App
+    theme_color: '#ffffff',
     icons: SYMBOLE(ziel.symbol)
   };
 }

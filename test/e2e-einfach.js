@@ -1,4 +1,5 @@
 // Browsertest der einfachen Version (Leichte Sprache): Durchlauf, Ergebnisse, Sprachen, Speichern, Zurück, Antragsmappe
+const menueKlick = require('./menue-klick.js');
 const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=firefox oder webkit für andere Browser
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
 const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { localStorage.setItem('lotse.checkWeg', 'alles'); localStorage.setItem('CapacitorStorage.lotse.checkWeg', 'alles'); } } catch (e) {} };
@@ -34,7 +35,7 @@ const ergebnis = (p) => p.evaluate(() => {
   p.on('pageerror', (e) => errs.push(e.message));
   await vorbelegen(p, 'file://' + file + '#leistungen', SF_ALLES);
 
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen'); ok('Link „Kurzer Check“ am Anfang des Leistungs-Checks sichtbar, nicht in den Einstellungen', await p.isVisible('#einfachBtn') && (await p.locator('#v-einst #einfachBtn').count()) === 0);
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen'); ok('Link „Kurzer Check“ am Anfang des Leistungs-Checks sichtbar, nicht in den Einstellungen', await p.isVisible('#einfachBtn') && (await p.locator('#v-einst #einfachBtn').count()) === 0);
   await p.evaluate(() => document.getElementById('einfachBtn').click());
   ok('Einfache Version zeigt eine Frage, ausführliches Formular ausgeblendet', await p.isVisible('#es-q') && !(await p.isVisible('#form')));
   ok('Erste Frage: Geburtsjahr', /geboren/.test(await p.textContent('#es-q')));

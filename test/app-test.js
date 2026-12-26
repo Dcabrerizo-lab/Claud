@@ -2,6 +2,7 @@
 // Prüft: kein Netz, keine CSP-Verstöße, Schriften lokal, Sprachen, Antragsmappe (Teilen, PDF), Foto-Scan, Speichern.
 // Aufruf: npm run test:app (baut vorher app/www)
 'use strict';
+const menueKlick = require('./menue-klick.js');
 const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
@@ -79,10 +80,10 @@ const MOCK = () => {
   await p.goto(origin + '/index.html');
   await warte(() => !!document.getElementById('v-start') && document.getElementById('v-start').offsetParent !== null && (window.__calls || []).some((c) => c[0] === 'Preferences.remove' && c[1] && c[1].key === 'lotse.fristen'));
   ok('Keine Skriptfehler beim Start', errs.length === 0, errs.join('|'));
-  ok('Start: Startseite mit den drei Reitern', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 3 && !(await p.isVisible('#navHilfe'))); // „Hilfe“ nur im Beratungsmodus am PC sichtbar
+  await p.click('#mnKnopf'); ok('Start: Startseite, Menü mit sechs Punkten', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 6); await p.keyboard.press('Escape');
   ok('Alte Fristen werden über Preferences gelöscht', (await calls('Preferences.remove')).some((c) => c.key === 'lotse.fristen'));
   // Prüfpaket läuft unter der CSP der App
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
   ok('Brief prüfen rechnet in der App', ((await p.textContent('#p-bescheid')) || '').includes('€'));
   // Widerspruch als PDF teilen (wie die Antragsmappe), mit Hinweis zur Abgabe
   await p.click('#bs-wid-mach'); await p.waitForSelector('#p-bescheid .schreiben-aus:not([hidden]) [data-aus="teilen"]', { state: 'visible', timeout: 5000 }).catch(() => {});
@@ -90,7 +91,7 @@ const MOCK = () => {
   await p.click('#p-bescheid .schreiben-aus:not([hidden]) [data-aus="teilen"]'); await warte(() => (window.__calls || []).some((c) => c[0] === 'Filesystem.writeFile' && c[1].path === 'Widerspruch-Jobcenter.pdf') && (window.__calls || []).some((c) => c[0] === 'Share.share'), null, 15000);
   ok('Widerspruch: PDF geschrieben und geteilt', (await calls('Filesystem.writeFile')).some((o) => o.path === 'Widerspruch-Jobcenter.pdf') && (await calls('Share.share')).length >= 1);
   ok('Keine Fristen über Preferences gespeichert', !(await calls('Preferences.set')).some((c) => c.key === 'lotse.fristen'));
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
   ok('Gespeicherte Daten werden über Preferences gelesen', (await calls('Preferences.get')).length > 0);
   ok('Erster Start: keine Karten, kein Kasten „So geht\'s“, keine Beispielwerte', (await p.locator('#cards > *').count()) === 0 && (await p.inputValue('#ek1Brutto')) === '');
   if (await p.isVisible('#schritte .sf-w2')) await p.click('#schritte .sf-w2'); // Leistungs-Check: Weg „Alles auf einer Seite“ wählen (src/schritte.js)
@@ -162,7 +163,7 @@ const MOCK = () => {
   // Foto-Scan: Kamera -> Texterkennung -> Felder, Foto wird danach gelöscht
   await p.evaluate(() => document.getElementById('p1').click()); await setzeFeld(p, 'p-name', 'Maria Muster');
   // „Brief prüfen“: die Übersicht beginnt mit dem Scan (Entscheidung David 02.12.2026); in der Kachel Antragsformular: Kamera → Texterkennung → Felder erklärt
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
   ok('Übersicht „Brief prüfen“: Scan zuerst (Foto-Knopf oben)', await p.isVisible('#einlesen') && await p.isVisible('#elScan'));
   if (FASSUNG_START) {
     // [app-start] Foto vom Brief über die Kamera des Geräts; ein Antragsformular führt zur Karte „Das ist ein Antragsformular“ (kein Formular-Scan)
@@ -231,7 +232,7 @@ const MOCK = () => {
     const vorher = (await calls('Camera.getPhoto')).length;
     await p.click('#sc-take'); await warte((v) => (window.__calls || []).filter((c) => c[0] === 'Camera.getPhoto').length > v, vorher);
     ok('Kachel Antragsformular: eigener Kamera-Knopf', (await calls('Camera.getPhoto')).length === vorher + 1);
-    await p.click('#briefZurueck'); await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
+    await p.click('#briefZurueck'); await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
     ok('Leistungsseite: keine Kamera und kein Formular-Hinweis', !(await p.isVisible('#sc-take')) && (await p.locator('#scanVerweis').count()) === 0);
 
   }

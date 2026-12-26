@@ -207,7 +207,7 @@ var Suche = (function () {
   // solange die App offen ist (nur im Feld, nie gespeichert).
   var vorFokus = null;
   function offen() { var f = $('suFenster'); return !!f && !f.hidden; }
-  function sperre(an) { ['inhalt', 'appnav'].forEach(function (id) { var e = $(id); if (e) { e.inert = an; if (an) e.setAttribute('aria-hidden', 'true'); else e.removeAttribute('aria-hidden'); } }); }
+  function sperre(an) { ['inhalt', 'mnKopf', 'appnav'].forEach(function (id) { var e = $(id); if (e) { e.inert = an; if (an) e.setAttribute('aria-hidden', 'true'); else e.removeAttribute('aria-hidden'); } }); }
   function oeffnen() {
     var f = $('suFenster'); if (!f || offen()) return;
     vorFokus = document.activeElement;

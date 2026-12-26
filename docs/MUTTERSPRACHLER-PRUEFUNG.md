@@ -72,7 +72,7 @@ Abgleich mit der App: „Check“ wie `rules.sum`, „Frist“ wie `fri.h`, „B
 
 | Schlüssel | Deutsch | Einfache Sprache | en | fr | pl | ro | ru | uk | tr | ar | fa | fa-AF | ps | so |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `dw.hallo` | Hallo | (wie Deutsch) | Hello | Bonjour | Dzień dobry | Bună ziua | Здравствуйте | Вітаємо | Merhaba | مرحبًا | سلام | سلام | سلام | Salaan |
+| `mn.menue` | Menü | (wie Deutsch) | Menu | Menu | Menu | Meniu | Меню | Меню | Menü | القائمة | منو | منو | مینو | Liiska |
 | `dw.check.h` | Was steht mir zu? | (wie Deutsch) | What am I entitled to? | À quoi ai-je droit ? | Co mi przysługuje? | La ce am dreptul? | Что мне положено? | Що мені належить? | Neye hakkım var? | ما الذي يحق لي؟ | چه چیزی به من تعلق می‌گیرد؟ | چه چیزی به من تعلق می‌گیرد؟ | ما ته څه رسېږي؟ | Maxaan xaq u leeyahay? |
 | `dw.check.los` | Check starten | (wie Deutsch) | Start check | Lancer le test | Rozpocznij sprawdzenie | Pornește verificarea | Начать проверку | Почати перевірку | Kontrolü başlat | ابدأ الفحص | شروع بررسی | شروع بررسی | چک پیل کړئ | Bilow hubinta |
 | `dw.brief` | Brief verstehen | (wie Deutsch) | Understand a letter | Comprendre une lettre | Zrozumieć pismo | Înțelege o scrisoare | Понять письмо | Зрозуміти лист | Mektubu anlamak | فهم رسالة | فهمیدن نامه | فهمیدن نامه | لیک پوهېدل | Faham warqad |

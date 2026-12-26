@@ -17,6 +17,7 @@
 // Rückgabe 0 = alles grün, 1 = Fund, 2 = Werkzeugfehler.
 /* global window, document, localStorage, navigator, Event */
 'use strict';
+const menueKlick = require('./menue-klick.js');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -81,7 +82,7 @@ const sichtbar = (p, sel) => p.locator(sel).first().isVisible().catch(() => fals
 // Stil 4 (Standard seit 14.12.2026, SoLo): Einstellungen nur über das Zahnrad oben rechts (Leistenknopf ausgeblendet); SoLo Pflege & Rente wie bisher
 const nav = async (p, ansicht) => {
   const sel = '#appnav [data-ansicht="' + ansicht + '"]';
-  if (ansicht === 'einst' && !(await p.locator(sel).first().isVisible().catch(() => false))) await p.click('#dwZahnrad:visible, #dwZahnradW:visible'); else await p.click(sel);
+  if (ansicht === 'einst' && !(await p.locator(sel).first().isVisible().catch(() => false))) await menueKlick(p, '#navEinst'); else await p.click(sel);
   await p.waitForTimeout(250);
 };
 // Hidden-Knöpfe (z. B. in geschlossenen Einstellungen) wie im JSDOM-Test per Skript drücken; sichtbare echt anklicken

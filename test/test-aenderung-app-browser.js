@@ -9,6 +9,7 @@
 //  - [aend-sprache] jeder deutsche Text, der in diesem Lauf in der Ansicht stand, hat in allen 12 Sprachen eine ganze Übersetzung; Arabisch: Karte, Seite, Eintrag und Meldung übersetzt, Brief deutsch, Antworten wirken
 //  - Darstellung 360/390/1280 px, Schrift 200 %, Arabisch; mit BILDER=<Ordner> Bildschirmfotos
 'use strict';
+const menueKlick = require('./menue-klick.js');
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright');
 const DATEI = path.join(__dirname, '..', 'dist', 'solo-start.html'), W = require('../src/weitergabe.js');
 let n = 0, fehler = 0;
@@ -37,7 +38,7 @@ const mit = (o) => Object.assign({}, CHECK, o);
   const anlegen = (x) => p.evaluate((y) => window.__solo.vgAnlegen(y), x).then(() => da(x));
   const oeffne = (x) => p.evaluate((y) => window.__solo.vgOeffnen(window.__solo.vgListe().find((v) => v.name === y).id), x).then(() => da(x));
   const check = (s) => p.evaluate((x) => { window.__solo.set(x); window.__solo.speichern(); }, s).then(ruhe);
-  const nav = async (a) => { await p.click('#appnav [data-ansicht="' + a + '"]'); };
+  const nav = async (a) => { await menueKlick(p, '#appnav [data-ansicht="' + a + '"]'); };
   const antraege = () => p.evaluate(() => window.__solo.unterseite('ordner', 'antraege'));
   const seite = async () => { await antraege(); await p.click('#aendAntraege'); };
   const daten = () => p.evaluate(() => JSON.parse(JSON.stringify(window.Antraege.daten())));
