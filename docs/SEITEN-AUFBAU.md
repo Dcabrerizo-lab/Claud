@@ -7,7 +7,7 @@ Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Tes
 | Nr. | Regel | Heißt konkret |
 |---|---|---|
 | 1 | Handy: eine Sache pro Seite | Ein Hauptknopf. „Weiter“ unten links zuerst, „Zurück“ oben links |
-| 2 | PC ab 1024 px: links Liste oder Schritte, rechts eine Sache | Ohne Lizenz Leiste oben. Mit Lizenz Menü links und im Fall die Reiter |
+| 2 | PC ab 1024 px: links Liste oder Schritte, rechts eine Sache | Leiste oben, mit und ohne Lizenz (David 26.12.2026). Mit Lizenz immer deutsch, im Fall dazu die Reiter |
 | 3 | Nur fragen, was fehlt | Bekanntes zeigen und änderbar machen, nie neu abfragen |
 | 4 | Der nächste Schritt steht oben | Fristen zuerst |
 | 5 | Details zum Aufklappen | Erst das, was jetzt zählt |

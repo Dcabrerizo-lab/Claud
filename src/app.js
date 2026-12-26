@@ -882,8 +882,10 @@
   function navSprache() {
     var n = $('appnav'), de = document.documentElement.classList.contains('ber-an'); if (!n) return;
     n.querySelectorAll('[data-t]').forEach(function (e) { var k = e.getAttribute('data-t'); e.textContent = de ? tDe(k) : t(k); });
-    if (de) { n.lang = 'de'; n.dir = 'ltr'; } else { n.removeAttribute('lang'); n.removeAttribute('dir'); }
+    var band = $('beratungBand'), rb = $('rsAnBand'); if (rb) rb.textContent = de ? tDe('rs.an') : t('rs.an');
+    [n, band, $('bwStart')].forEach(function (e) { if (!e) return; if (de && (e !== $('bwStart') || berWeit())) { e.lang = 'de'; e.dir = 'ltr'; } else { e.removeAttribute('lang'); e.removeAttribute('dir'); } });
   }
+  function berWeit() { return !!window.matchMedia && window.matchMedia('(min-width: 1024px)').matches; } // PC wie src/arbeitsplatz.js; am Handy bleibt die Fallliste in der App-Sprache
   function applyLang(teilweise) {
     var rest = teilweise ? [] : null;
     langRest = null; // Ältere ausstehende Arbeit ist hiermit erledigt oder wird neu geplant
@@ -1618,7 +1620,7 @@
     // Unterhaltsvorschuss zuerst oder gleichzeitig mit dem Kinderzuschlag (Hinweis z.uvgZuerst, § 6a Abs. 3 Satz 4 BKGG): der nächste Schritt
     // darf dem Hinweis darüber nicht widersprechen (Reifeprüfung 13.12.2026)
     var uvg = g('uvg'), mitKiz = r.id === 'kiz' || !!(top && top.seite && (top.seite === 'a' ? wege.a : wege.b).indexOf('kiz') >= 0 && r.id === (top.seite === 'a' ? wege.a : wege.b)[0]);
-    if (mitKiz && uvg && (uvg.level === 'ja' || uvg.level === 'vielleicht') && antragMoeglich(uvg)) return box(esc(t('erg.next.antrag', { was: uvg.name })) + ' ' + esc(tL(uvg.steps.wo)), '');
+    if (mitKiz && uvg && uvg.hl !== 'angabeFehlt' && (uvg.level === 'ja' || uvg.level === 'vielleicht') && antragMoeglich(uvg)) return box(esc(t('erg.next.antrag', { was: uvg.name })) + ' ' + esc(tL(uvg.steps.wo)), '');
     var zwei = !!(top && top.seite && r.id === (top.seite === 'a' ? wege.a : wege.b)[0] && (top.seite === 'a' ? wege.a : wege.b).length > 1), was = zwei ? top.was : r.name;
     // ohne eigenen Knopf: „Antrag vorbereiten“ steht fest unten (ein Knopf mit diesem Namen genügt)
     return box(esc(t('erg.next.antrag', { was: was })) + (zwei ? '' : ' ' + esc(tL(r.steps.wo))), '');
@@ -6869,8 +6871,8 @@
   function bwZuOrdner(fokus) { herkunft = {}; usZeigen('ordner', '', false); zeigeAnsicht('ordner', fokus); }
   if (window.Faelle) {
     Faelle.init({
-      t: t, an: faelleAn, heute: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
-      datum: function (d) { return Fmt.datum(d, lang); }, nameMax: function () { return Vorgaenge.NAME_MAX; }, nurKuerzel: function () { return bwKuerzel; },
+      t: function (k, p) { return berWeit() ? tDe(k, p) : t(k, p); }, /* Fallliste am PC immer deutsch: Die Gesprächssprache gilt für die Ratsuchenden (26.12.2026) */ an: faelleAn, heute: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+      datum: function (d) { return Fmt.datum(d, berWeit() ? 'de' : lang); }, nameMax: function () { return Vorgaenge.NAME_MAX; }, nurKuerzel: function () { return bwKuerzel; },
       liste: function () { return faelleAn() ? tresor.liste() : []; },
       werte: function (k) { return faelleAn() ? tresor.ueberall(k) : []; },
       aktivId: function () { var a = faelleAn() ? tresor.aktiv() : null; return a ? a.id : ''; },

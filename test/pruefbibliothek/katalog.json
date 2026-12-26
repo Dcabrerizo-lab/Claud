@@ -721,7 +721,7 @@
   {
    "id": "rr-vr-funde",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Rechenfunde der Verkaufsreife 02.12.2026 bleiben behoben (Angabe „Nichts“, leere Miete → „Angaben fehlen“, ALG-I-Spanne, unpassende Karten)",
+   "pruefung": "Rechenfunde der Verkaufsreife 02.12.2026 bleiben behoben (Angabe „Nichts“, leere Miete → „Angaben fehlen“, ALG-I-Spanne, unpassende Karten); Unterhaltsvorschuss: Alleinerziehende ohne Antwort zum Unterhalt „möglich, Angabe fehlt“, nie „unwahrscheinlich“ [uvg-offen] (Prüfung PC-Ansicht 26.12.2026)",
    "herkunft": "Verkaufsreife SoLo Start 02.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -4871,7 +4871,7 @@
   {
    "id": "bw-arbeitsplatz",
    "bereich": "Bedienung",
-   "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Reiter „Ergebnis“ als Liste mit einer Karte, Fragebogen nur auf Wunsch, „Fehlt noch“ mit Sprung, nichts klebt; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
+   "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Reiter „Ergebnis“ als Liste mit einer Karte, Fragebogen nur auf Wunsch, „Fehlt noch“ mit Sprung, nichts klebt; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten; Gespräch in zwei Sprachen: links Ratsuchende, rechts Deutsch, ohne Notiz und Einschätzung, Menü deutsch; „Was möglich ist“ rechnet mit den Angaben des Falls (Prüfung PC-Ansicht 26.12.2026)",
    "herkunft": "Entwurf von David freigegeben (25.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",

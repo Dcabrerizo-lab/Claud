@@ -238,7 +238,7 @@ var Arbeitsplatz = (function () {
       if (!A.tabelleKann(id)) { zeile(id, st || 'eigener Ablauf', 'pc-grau', 'Die Fragen stehen im Antrag selbst', 'Ausfüllen', false, function () { A.oeffnen(id); }); return; }
       var s = hh ? { offen: 1, ende: '' } : Antragsfragen.antragStand(platz.tabelle(id)), n = hh ? 'Personen noch offen' : s.offen === 1 ? '1 Frage offen' : s.offen + ' Fragen offen';
       if (s.ende) zeile(id, 'passt zurzeit nicht', 'pc-grau', s.ende, 'Ansehen', false, function () { A.oeffnen(id); });
-      else if (s.offen) zeile(id, (st === 'Vorbereitet' ? 'Begonnen, ' : st ? st + ', ' : '') + n, 'pc-offen', 'Fragen unter „Angaben“', 'Beantworten', false, function () { waehlen('angaben'); });
+      else if (s.offen) zeile(id, (st && st !== 'Vorbereitet' ? st + ', ' : '') + n, 'pc-offen', 'Fragen unter „Angaben“', 'Beantworten', false, function () { waehlen('angaben'); });
       else if (A.veraltet(id) && (!st || st === 'Vorbereitet')) zeile(id, 'Angaben geändert', 'pc-offen', 'Formulare neu erstellen', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
       else zeile(id, (st ? st + ', ' : '') + 'Angaben vollständig', 'pc-gut', 'Prüfen, ausfüllen, unterschreiben', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
     });

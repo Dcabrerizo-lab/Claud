@@ -118,7 +118,7 @@
   /* Arbeitsplatz, Reiter „Ergebnis“: Fragebogen nur auf Wunsch, nichts klebt über den Karten */
   .app.ap-an.pc-liste-an #cols > section:not(#ergebnis), .app.ap-an.pc-liste-an #schritte, .app.ap-an.pc-liste-an #naechst:has([data-felder]) { display: none; } .app.ap-an .erg-fest { position: static; background: none; }
   .app.ap-an.pc-liste-an .kb-open { margin: 10px 0 0; } .pc-fehlt { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; margin: 8px 0 0; padding: 4px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--ink); } .pc-fehlt .pc-link { padding: 0; text-decoration: underline; color: var(--ink); }
-  .app.pc-fragen #pcSchritte { margin: 0 0 16px; padding: 0; min-height: 0; background: none; }
+  .app.pc-fragen #pcSchritte, .app.pc-zs-erg #pcSchritte { margin: 0 0 16px; padding: 0; min-height: 0; background: none; }
   /* Seitenliste links neben Unterseiten (#pcSeiten) */
   .app.pc-mit-liste:not(.pm) #inhalt { display: grid; grid-template-columns: minmax(0, 19em) minmax(0, 1fr); gap: 0 64px; align-items: start; } .app.pc-mit-liste:not(.pm) #inhalt > * { grid-column: 2; min-width: 0; } .app.pc-mit-liste:not(.pm) #inhalt > #pcSeiten { grid-column: 1; grid-row: 1 / span 60; align-self: stretch; }
   html.pc-rs #pcSeiten { border-radius: 0; min-height: var(--pc-hoch); margin: -24px 0 -48px; margin-inline-start: calc(0px - var(--pc-rand)); padding: 40px 20px 48px calc(var(--pc-rand) - 14px); } #pcSeiten .pc-h3 { padding-inline: 14px; } #pcSeiten .pc-hilfe { min-height: 48px; font-weight: 600; } #pcSeiten .pc-hilfe[aria-current] { background: var(--surface); color: var(--accent); }
@@ -138,7 +138,7 @@
 @media print { #pcStart, #pcSchritte, #pcErg, #pcSeiten { display: none !important; } } /* Im Druck wie bisher: alle Karten, keine Auswahlliste */
 
 /* ===== Gespräch in zwei Sprachen am PC (src/arbeitsplatz.js): links Ratsuchende, rechts Deutsch; schmaler untereinander ===== */
-.pc-sprache { display: flex; align-items: center; gap: 8px; } .pc-sprache label { color: var(--muted); font-size: var(--fs-s); } .pc-sprache select { min-height: 44px; border: 1px solid var(--field); border-radius: 8px; padding: 4px 10px; background: var(--surface); color: var(--ink); font: inherit; }
+.pc-sprache { display: flex; flex: none; align-items: center; gap: 8px; } .pc-sprache label { white-space: nowrap; hyphens: none; color: var(--muted); font-size: var(--fs-s); } .pc-sprache select { min-height: 44px; border: 1px solid var(--field); border-radius: 8px; padding: 4px 10px; background: var(--surface); color: var(--ink); font: inherit; }
 .pc-zs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 32px; direction: ltr; align-items: start; min-width: 0; overflow-wrap: anywhere; } .pc-zs-kopf { margin: 0; padding: 6px 0; font-weight: 800; color: var(--muted); border-bottom: 2px solid var(--line); }
 .pc-zs-r { min-width: 0; } .pc-zs-r .aw-unten, .pc-zs-r .aw-weiter, .pc-zs-r .aw-link { display: none; } .pc-zs-r :disabled { opacity: 1; color: var(--ink); -webkit-text-fill-color: currentColor; cursor: default; }
 .pc-zs-ohne { grid-template-columns: minmax(0, 1fr); } .pc-zs-ohne > .pc-zs-kopf, .pc-zs-ohne > .pc-zs-r { display: none; } .pc-zs-listen { border-top: 1px solid var(--line); padding-top: 20px; } .pc-zs-listen p, .pc-zs-listen h3 { margin: 0; } .pc-zs-listen ul { margin: 4px 0 0; padding-inline-start: 20px; }
@@ -149,3 +149,7 @@
 }
 @media (min-width: 64em) and (max-height: 640px) { html.ber-an #apKopf:not([hidden]) { position: static; } } /* starke Vergrößerung: nichts verdecken (WCAG 2.4.11) */
 @media (min-width: 64em) { html:has(#apKopf:not([hidden])) { scroll-padding-top: 130px; } }
+@media (min-width: 64em) {
+  html.ber-an .app > .appnav, html.ber-an .app[data-ansicht="start"] > .appnav { max-width: 1640px; }
+  html.ber-an .app.ap-an #rsAnBand { display: none; } /* im Fall gibt es dafür „Mit Klient ansehen“ */
+}

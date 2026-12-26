@@ -3602,7 +3602,7 @@ const Rules = (function () {
     if (g('kindergeld').level === 'ja' && ok(g('kiz'))) out.push(['z.kgZuerst']);
     // § 6a Abs. 3 Satz 4 BKGG (https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 24.11.2026): kein Kinderzuschlag, wenn zumutbare
     // Anstrengungen unterlassen wurden, Einkommen des Kindes (Unterhalt, Unterhaltsvorschuss) geltend zu machen (Vollprüfung familie B16)
-    if (ok(g('uvg')) && ok(g('kiz'))) out.push(['z.uvgZuerst']);
+    if (ok(g('uvg')) && g('uvg').hl !== 'angabeFehlt' && ok(g('kiz'))) out.push(['z.uvgZuerst']); // nur mit Antwort zum Unterhalt, sonst wäre der Rat erfunden ([uvg-offen])
     // Was SoLo nicht einrechnet (bei den Leistungen mit Einkommens- und Vermögensprüfung), und wie es nach dem Antrag weitergeht
     if (['ggeld', 'gsa', 'hlu', 'wohngeld', 'kiz'].some((id) => ok(g(id)))) out.push(['z.grenzen']);
     if (r.some(ok)) out.push(['z.verfahren']);

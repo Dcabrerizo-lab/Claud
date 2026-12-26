@@ -63,6 +63,16 @@ const akte = (s) => JSON.parse(s.mem['lotse.akte'] || 'null');
     ck('abgleich: Kopf zeigt 2 Kinder, „Was möglich ist“ ist mit 2 Kindern neu gerechnet, der Check bleibt unverändert', akte(s).personen.length === 3 && /2 Kinder/.test(s.$('apKopf').textContent) && !s.$('apAbweichung') && /Neu gerechnet mit den Angaben dieses Falls/.test(s.$('apMoeglich').textContent) && JSON.parse(s.mem['lotse.state']).s.kids === 1, [akte(s).personen.length, (s.$('apMoeglich') || {}).textContent]);
     klick(s.$('apR-ergebnis')); await K.bis(() => !s.$('v-leistungen').hidden); ck('abgleich: Reiter öffnet den Check', !s.$('v-leistungen').hidden); klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-kiz')); ck('abgleich: auch unter „Anträge“ neu gerechnet', /Neu gerechnet/.test(s.$('apMoeglich').textContent) && !s.$('apAbweichung')); }
 
+  // ---------- gespraech ---------- (Prüfung PC-Ansicht 26.12.2026)
+  { klick(s.$('apR-ergebnis')); await K.bis(() => s.$('pcFehlt')); ck('ergebnis: „Fehlt noch“ nennt den Unterhalt, Unterhaltsvorschuss steht unter „möglich“', !!s.$('pcF-unterhalt') && !!s.$('pcE-uvg'), (s.$('pcErg') || {}).textContent);
+    const sp = (l) => { const e = s.$('apSprache'); e.value = l; e.dispatchEvent(new s.w.Event('change', { bubbles: true })); }; sp('tr'); await K.bis(() => s.d.documentElement.lang === 'tr'); await K.warte(60);
+    klick(s.$('apR-angaben')); await K.bis(() => s.$('apT-einkommen')); klick(s.$('apT-einkommen')); await K.bis(() => flaeche(s).querySelector('.pc-zs-r .aw h2'));
+    const li = () => flaeche(s).querySelector('.pc-zs > .aw'), re = () => flaeche(s).querySelector('.pc-zs-r > .aw'); ck('gespraech: links Türkisch, rechts dieselbe Seite auf Deutsch', li().lang === 'tr' && re().lang === 'de' && li().querySelector('h2').textContent !== re().querySelector('h2').textContent && li().querySelectorAll('input, button').length === re().querySelectorAll('input, button').length, [li().textContent.slice(0, 80), re().textContent.slice(0, 80)]);
+    ck('gespraech: rechts nicht bedienbar, keine doppelten IDs oder Gruppennamen', [...re().querySelectorAll('input, button, select, textarea')].every((e) => e.disabled) && !re().querySelector('[id], [name]'));
+    ck('gespraech: Notiz und Einschätzung nicht zu sehen, Menü und Reiter deutsch', !s.$('apNotiz') && !s.$('apMoeglich') && s.$('appnav').lang === 'de' && /Einstellungen/.test(s.$('appnav').textContent) && /Anträge/.test(s.$('apKopf').textContent));
+    klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-wohngeld')); ck('gespraech: Anträge: Unterlagen in beiden Sprachen, keine Notiz', !!flaeche(s).querySelector('.pc-zs-listen [lang="tr"]') && !s.$('apNotiz'));
+    sp('de'); await K.bis(() => s.d.documentElement.lang === 'de'); await K.warte(60); klick(s.$('apR-angaben')); await K.bis(() => s.$('apNotiz')); ck('gespraech: zurück auf Deutsch: einspaltig, Notiz wieder da', !flaeche(s).querySelector('.pc-zs') && !!s.$('apMoeglich')); klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-kiz')); }
+
   // ---------- reiter ----------
   await K.warte(300); // „zurück“ im Verlauf meldet der Browser etwas später
   { // Werte vom Papier noch nicht übernommen: Reiter, „Alle Fälle“ und „Mit Klient ansehen“ bleiben erst stehen (die Meldung selbst prüft test-belege-browser.js)
