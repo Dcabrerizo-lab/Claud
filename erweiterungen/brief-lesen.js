@@ -481,8 +481,8 @@ const BriefLesen = (function () {
       'bs-b-mehr': [[/Mehrbedarf/i], { ohne: [/Alleinerzieh|schwanger|Warmwasser|Summe|Regelbedarf/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
       // auch die Zeile „Unterkunft 475,00“ allein neben „Heizung 85,00“ (Paket 1, Punkt 2, Test [p1-zeilen]), nur mit genau einem Betrag in der Zeile
       // („Unterkunft 475,00 Nebenkosten 60,00“ ist nie die Unterkunft; Prüfung PR #420, N-E1): zeilenSummen() behandelt sie wie
-      // „Kosten der Unterkunft“ ohne Heizung (Teilbetrag Miete, Summe nur mit bestätigtem Gesamtbedarf)
-      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b|^Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
+      // „Kosten der Unterkunft“ ohne Heizung (Teilbetrag Miete, Summe nur mit bestätigtem Gesamtbedarf). Auch „Bedarf für Unterkunft“ und mit Aufzählungsstrich [kl3-brief]
+      'bs-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^KdU\b|^(?:[-–•*·]\s*)?(?:(?:Bedarf|Kosten|Leistungen|Aufwendungen) für (?:die )?)?Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'bs-b-eink': [[/(?:anzurechnende|zu berücksichtigende)[sn]? (Gesamt)?einkommen|Einkommen (gesamt|insgesamt)\b/i], { ohne: [/Kindergeld/i] }],
       'bs-b-kg': [[/Kindergeld/i]],
       'bs-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Auszahlung an Sie|Gesamtanspruch|Leistungsanspruch|monatliche[rn]? Gesamtbetrag/i]],
@@ -493,7 +493,7 @@ const BriefLesen = (function () {
       'ga-b-g': [[/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung/i]],
       'ga-b-ww': [[/Warmwasser/i]],
       'ga-b-mehr': [[/Mehrbedarf/i], { ohne: [/Merkzeichen G|Mehrbedarf.{0,20}\bG\b|Gehbehinderung|Warmwasser|Summe|Regelbedarf|Regelsatz/i, /Ernährung|Schul|Eingliederung|Teilhabe|unabweisbar|Hygiene/i] }],
-      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
+      'ga-b-kdu': [[/Unterkunft und Heizung|Kosten der Unterkunft|Bedarfe für Unterkunft|^(?:[-–•*·]\s*)?(?:(?:Bedarf|Kosten|Leistungen|Aufwendungen) für (?:die )?)?Unterkunft(?:skosten)?\b(?![^\n]*\d,\d\d[^\n]*\d,\d\d)/i], { vor: [/^(?:anerkannte|berücksichtigte)\S* .*(?:KdU\b|Unterkunft)|^Gesamt-?KdU\b/i], ohne: [/zuzüglich|zzgl|Ihre tatsächlichen (?:Aufwendungen|Kosten)/i, GRENZE, ANDERS] }],
       'ga-b-eink': [[/anzurechnende[sn]? Einkommen|einzusetzende[sn]? Einkommen|Einkommen (gesamt|insgesamt)\b|Summe anrechenb(?:\.|are[sn]?) Einkommen/i]],
       // nicht „Altersrente (Zahlbetrag)“: Das ist Einkommen, nicht die Grundsicherung (Prüfung Musterbriefe 03.12.2026)
       'ga-b-zahl': [[/Zahlbetrag|Auszahlungsbetrag|Gesamtanspruch|monatliche[rn]? Leistung|^Lfd\.? Anspruch|laufende[rn]? Anspruch/i], { ohne: [/Rente|Pension|Einkommen/i] }],
