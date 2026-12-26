@@ -147,7 +147,7 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
   await p.click('#briefZurueck'); await kachel(p, '#brief-jc'); await p.check('input[value=mit]');
   await p.fill('#bs-art-tag', datum(12).toISOString().slice(0, 10)); await p.press('#bs-art-tag', 'Tab');
   await p.click('.fri-merken button:has-text("Frist merken")');
-  await p.click('#briefZurueck'); await kachel(p, '#brief-jc'); await p.check('input[value=bescheid]'); await p.click('#elPaste');
+  await p.click('#briefZurueck'); await kachel(p, '#brief-jc'); await p.check('input[value=bescheid]'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); await p.click('#elPaste');
   await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: ' + tt(datum(-3)) + '\nBescheid über Leistungen zur Sicherung des Lebensunterhalts\nRechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.');
   await p.click('#elLesen'); await p.waitForTimeout(300);
   await p.click('.fri-merken button:has-text("Frist merken")');

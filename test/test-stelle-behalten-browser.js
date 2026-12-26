@@ -3,7 +3,7 @@
 //                  nichts gelesen: Knöpfe bleiben offen; Beschriftungen bei den Personen so groß wie die übrigen; nichts ragt hinaus (320/390/1280 px, 100/200 %, Arabisch).
 //  [antrag-stelle] Mitten im Antrag in die Einstellungen und „Zurück“: dieselbe Seite, derselbe Weg zurück; nie in einem anderen Vorgang.
 //  [konto-weg]     Kontoauszug: Beträge gefunden, nicht übernommen, Blatt soll zu → einmal nachfragen; nichts gefunden → keine Frage.
-/* global document, window, getComputedStyle, innerWidth, localStorage */
+/* global document, window, getComputedStyle, localStorage */
 'use strict';
 const path = require('path'), { chromium } = require('playwright');
 const URL_ = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');

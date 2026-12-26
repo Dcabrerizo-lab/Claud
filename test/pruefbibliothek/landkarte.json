@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-26",
- "testdateien": 476,
+ "testdateien": 477,
  "ausgeliefert": [
   "start"
  ],
@@ -12,8 +12,8 @@
    "ausgeliefert": true,
    "quelle": "dist/solo-start.html",
    "funktionen": {
-    "gesamt": 539,
-    "getestet": 539,
+    "gesamt": 541,
+    "getestet": 541,
     "prozent": 100,
     "ausgeblendet": 14,
     "ausnahmen": 0
@@ -35,8 +35,8 @@
      "prozent": 100
     },
     "Brief prüfen": {
-     "gesamt": 224,
-     "getestet": 224,
+     "gesamt": 225,
+     "getestet": 225,
      "prozent": 100
     },
     "Pflege": {
@@ -79,6 +79,11 @@
      "getestet": 28,
      "prozent": 100
     },
+    "Allgemein (src/pc-ansicht.js)": {
+     "gesamt": 1,
+     "getestet": 1,
+     "prozent": 100
+    },
     "Allgemein (src/stat-beratung.js)": {
      "gesamt": 6,
      "getestet": 6,
@@ -94,10 +99,10 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
+   "quelle": "dist/sozialleistungslotse.html",
    "funktionen": {
-    "gesamt": 571,
-    "getestet": 562,
+    "gesamt": 572,
+    "getestet": 563,
     "prozent": 98.4,
     "ausgeblendet": 0,
     "ausnahmen": 0
@@ -119,8 +124,8 @@
      "prozent": 100
     },
     "Brief prüfen": {
-     "gesamt": 224,
-     "getestet": 224,
+     "gesamt": 225,
+     "getestet": 225,
      "prozent": 100
     },
     "Pflege": {
@@ -178,10 +183,10 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
+   "quelle": "dist/solo-pflege.html",
    "funktionen": {
-    "gesamt": 498,
-    "getestet": 497,
+    "gesamt": 499,
+    "getestet": 498,
     "prozent": 99.8,
     "ausgeblendet": 34,
     "ausnahmen": 0
@@ -203,8 +208,8 @@
      "prozent": 100
     },
     "Brief prüfen": {
-     "gesamt": 227,
-     "getestet": 227,
+     "gesamt": 228,
+     "getestet": 228,
      "prozent": 100
     },
     "Pflege": {
@@ -264,12 +269,12 @@
    "getestet": 9
   },
   "Bedienelement": {
-   "gesamt": 378,
-   "getestet": 378
+   "gesamt": 379,
+   "getestet": 379
   },
   "Bedienelement (dynamisch)": {
-   "gesamt": 121,
-   "getestet": 111
+   "gesamt": 122,
+   "getestet": 112
   },
   "Briefart": {
    "gesamt": 12,
@@ -1735,7 +1740,7 @@
     "test/test-design-weich.js",
     "test/test-menue-browser.js",
     "test/test-seiten-aufbau.js",
-    "test/test-umfang-start-dom.js"
+    "test/test-stelle-behalten-browser.js"
    ]
   },
   {
@@ -1809,7 +1814,8 @@
    "tests": [
     "test/dom-test.js",
     "test/test-menue-browser.js",
-    "test/test-seiten-aufbau.js"
+    "test/test-seiten-aufbau.js",
+    "test/test-stelle-behalten-browser.js"
    ]
   },
   {
@@ -1949,6 +1955,21 @@
    ]
   },
   {
+   "schluessel": "id:elAnders",
+   "art": "Bedienelement",
+   "bereich": "Brief prüfen",
+   "fassungen": [
+    "start",
+    "voll",
+    "pflege"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-stelle-behalten-browser.js"
+   ]
+  },
+  {
    "schluessel": "id:elScan",
    "art": "Bedienelement",
    "bereich": "Brief prüfen",
@@ -1982,6 +2003,7 @@
     "test/e2e-pdf.js",
     "test/test-gruen-bedienung.js",
     "test/test-kette-async-wechsel.js",
+    "test/test-stelle-behalten-browser.js",
     "tools/freigabe/design.js"
    ]
   },
@@ -7001,7 +7023,9 @@
    "getestet": true,
    "tests": [
     "test/test-design-weich.js",
-    "test/test-menue-browser.js"
+    "test/test-menue-browser.js",
+    "test/test-pc-knoepfe-browser.js",
+    "test/test-stelle-behalten-browser.js"
    ]
   },
   {
@@ -8296,7 +8320,8 @@
    "tests": [
     "test/a11y.js",
     "test/test-design-weich.js",
-    "test/test-menue-browser.js"
+    "test/test-menue-browser.js",
+    "test/test-stelle-behalten-browser.js"
    ]
   },
   {
@@ -9560,6 +9585,19 @@
    "tests": [
     "test/test-kette-klient-modul.js",
     "test/test-kette-start.js"
+   ]
+  },
+  {
+   "schluessel": "id:pcWg*",
+   "art": "Bedienelement (dynamisch)",
+   "bereich": "Allgemein (src/pc-ansicht.js)",
+   "fassungen": [
+    "start"
+   ],
+   "ausgeblendet": [],
+   "getestet": true,
+   "tests": [
+    "test/test-arbeitsplatz.js"
    ]
   },
   {

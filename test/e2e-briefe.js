@@ -96,7 +96,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.check('input[name="elVsArt"][value="anh"]'); await p.click('#elWeiter');
   ok('[brief-r1] Eigene Wahl gilt: Anhörung mit Frist aus dem Brief, keine Widerspruchsfrist', /Anhörung/.test(await p.textContent('#h-briefe')) && /15\.12\.2026/.test(await p.textContent('#elErg')), await p.textContent('#h-briefe'));
   await p.click('#briefZurueck'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
-  await kachel(p, '#brief-jc'); await p.click('#elPaste');
+  await kachel(p, '#brief-jc'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); await p.click('#elPaste');
   await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: 12.03.2026\nGrundsicherungsgeld nach dem SGB II\nRegelbedarf 563,00 357,00 920,00\nKosten der Unterkunft und Heizung 755,00\nZahlbetrag 1.501,33');
   await p.click('#elLesen');
   ok('Auch in der Kachel: erst „Stimmt das?“', /Brief von: Jobcenter – Bescheid/.test(await p.textContent('#elVsWas')));
@@ -113,17 +113,17 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Einlesen sitzt in der geöffneten Prüfung', await p.evaluate(() => document.getElementById('checkBox').contains(document.getElementById('einlesen'))) && /Foto vom Brief wählen/.test(await p.textContent('#elScan')));
   await p.click('#briefZurueck');
   // Wohngeld
-  await kachel(p, '#brief-wg'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
+  await kachel(p, '#brief-wg'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
   await p.fill('#elText', 'Wohngeldbehörde\nWohngeld in Höhe von 214,00 EUR monatlich\nzu berücksichtigende Miete 702,00 €\nmonatliches Gesamteinkommen 1.845,20 €'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Wohngeld in der Kachel gelesen', (await p.inputValue('#wg-b-wg')) === '214' && (await p.inputValue('#wg-b-eink')) === '1845.2');
   await p.click('#briefZurueck');
   // Nebenkosten: Posten als Zeilen
-  await kachel(p, '#brief-vm'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
+  await kachel(p, '#brief-vm'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
   await p.fill('#elText', 'Betriebskostenabrechnung 2025\nAbrechnungszeitraum: 01.01.2025 bis 31.12.2025\nGrundsteuer 2.400,00 Wohnfläche 240,00\nHausmeister 3.000,00 Wohnfläche 300,00\nIhre Vorauszahlungen gesamt 1.800,00'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Nebenkosten: zwei Posten, Zeitraum', (await p.locator('#nk-posten tr').count()) === 2 && (await p.inputValue('#nk-von')) === '2025-01-01');
   await p.click('#briefZurueck');
   // Aufforderung zur Mitwirkung in der Kachel Jobcenter: Erklärung mit Frist statt Rechnung
-  await kachel(p, '#brief-jc'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
+  await kachel(p, '#brief-jc'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
   await p.fill('#elText', 'Mitwirkungspflichten nach § 60 SGB I\nBitte reichen Sie folgende Unterlagen bis zum 15.05.2026 ein.'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Mitwirkung in der Kachel: Erklärung mit Frist', /Unterlagen/.test(await p.textContent('#elErg')) && /15\.05\.2026/.test(await p.textContent('#elErg')));
   await p.click('#briefZurueck');

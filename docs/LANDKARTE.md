@@ -2,7 +2,7 @@
 
 Automatisch erzeugt von `node tools/landkarte.js --schreiben` (Stand 2026-12-26). Nicht von Hand ändern. Abläufe von Hand in `docs/ABLAEUFE.md`.
 
-Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (476 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
+Ziel (Qualitätstor Punkt 1, Vorgabe David 13.12.2026): **jede Funktion und jeder Ablauf mit Test, 100 %**. Eine Funktion gilt als getestet, wenn ihre id bzw. ihr Schlüssel in einer Testdatei steht, die wirklich läuft (477 Dateien: Testlisten, npm-Skripte, Workflows, Prüfbibliothek und ihre Hilfsdateien). Das heißt: Ein Test spricht die Funktion gezielt an. Ob er sie richtig prüft, misst die Mutationsquote (`fallbibliothek-mutation.yml`).
 
 ## Kurz
 
@@ -10,9 +10,9 @@ Pflicht (Qualitätstor, Schwelle 100 %) nur für die ausgelieferte Fassung: **St
 
 | Fassung | ausgeliefert | Funktionen | davon mit Test | Abdeckung Funktionen | Abläufe | davon mit Test am Stück | Abdeckung Abläufe |
 |---|---|---|---|---|---|---|---|
-| Start-Version | ja (Pflicht) | 539 | 539 | **100 %** | 31 | 31 | **100 %** |
-| Vollversion | nicht ausgeliefert | 571 | 562 | 98.4 % | 28 | 22 | 78.6 % |
-| SoLo Pflege & Rente | nicht ausgeliefert | 498 | 497 | 99.8 % | 17 | 11 | 64.7 % |
+| Start-Version | ja (Pflicht) | 541 | 541 | **100 %** | 31 | 31 | **100 %** |
+| Vollversion | nicht ausgeliefert | 572 | 563 | 98.4 % | 28 | 22 | 78.6 % |
+| SoLo Pflege & Rente | nicht ausgeliefert | 499 | 498 | 99.8 % | 17 | 11 | 64.7 % |
 
 Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pflege & Rente: dieselben und die ausgeblendeten Startkacheln) zählen dort nicht.
 
@@ -23,8 +23,8 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Ansicht | 14 | 14 | 100 % |
 | Unterseite | 8 | 8 | 100 % |
 | Startkachel | 9 | 9 | 100 % |
-| Bedienelement | 378 | 378 | 100 % |
-| Bedienelement (dynamisch) | 121 | 111 | 91.7 % |
+| Bedienelement | 379 | 379 | 100 % |
+| Bedienelement (dynamisch) | 122 | 112 | 91.8 % |
 | Briefart | 12 | 12 | 100 % |
 | Leistung (Karte) | 32 | 32 | 100 % |
 | Brief-Erweiterung | 13 | 13 | 100 % |
@@ -36,9 +36,10 @@ Ausgeblendete Teile einer Fassung (Start: Geld und Schulden, Ich ziehe aus; Pfle
 | Allgemein (src/aenderung-app.js) | 100 % (2/2) | – | – |
 | Allgemein (src/app.js) | 100 % (34/34) | 100 % (34/34) | 97.3 % (36/37) |
 | Allgemein (src/arbeitsplatz.js) | 100 % (4/4) | – | – |
+| Allgemein (src/pc-ansicht.js) | 100 % (1/1) | – | – |
 | Allgemein (src/stat-beratung.js) | 100 % (6/6) | 100 % (6/6) | – |
 | Beratung und Weitergabe | 100 % (28/28) | 100 % (28/28) | 100 % (17/17) |
-| Brief prüfen | 100 % (224/224) | 100 % (224/224) | 100 % (227/227) |
+| Brief prüfen | 100 % (225/225) | 100 % (225/225) | 100 % (228/228) |
 | Einstellungen | 100 % (41/41) | 100 % (41/41) | 100 % (41/41) |
 | Geld und Schulden | – | 73.5 % (25/34) | – |
 | Ich ziehe aus | – | 100 % (3/3) | – |
