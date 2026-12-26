@@ -1,0 +1,46 @@
+// Seite „Konto und Nummern“ für alle Anträge mit dem Fragen-Bildschirm (src/antragsfragen.js, ctx.konto): fragt nur, was der geöffnete Antrag braucht oder schon gespeichert ist.
+// Derselbe Speicher wie beim Jobcenter-Antrag (lotse.akte-privat: { inhaber, iban, fuer, personen: { <id>: { steuer, rv, geschlecht, fuer } } }), nie in der Akte. Prüfziffern: src/akte.js.
+// Gespeichert wird bei jeder Eingabe; falsche Nummern bleiben sichtbar markiert und kommen nie in ein Formular.
+var AntragKonto = (function () {
+  'use strict';
+  /* global Akte */
+  var A = function () { return typeof Akte !== 'undefined' ? Akte : typeof require === 'function' ? require('./akte.js') : null; }, nr = 0;
+  var GESCHLECHT = [['m', 'männlich'], ['w', 'weiblich'], ['d', 'divers'], ['k', 'keine Angabe']];
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function txt(v) { return String(v == null ? '' : v).trim(); }
+  // o: { akte, privat (oder null), brauch: { konto, steuer: [Personen-Nummern], geschlecht: [Personen-Nummern] }, speichern(privat oder null), fertig(privat oder null) }
+  function zeigen(box, o) {
+    var p = o.privat ? JSON.parse(JSON.stringify(o.privat)) : {}; p.personen = p.personen || {}; A().privatPassend(o.akte, p);
+    var ich = o.akte.personen[0], merken = function () { o.speichern(JSON.parse(JSON.stringify(p))); }, nochmal = function () { zeigen(box, Object.assign({}, o, { privat: p })); };
+    box.textContent = ''; box.className = 'aw af'; var h = el('h2', '', 'Konto und Nummern'); h.tabIndex = -1; box.appendChild(h);
+    box.appendChild(el('p', 'aw-klein', 'SoLo merkt sie sich verschlüsselt auf diesem Gerät. So musst du sie beim nächsten Antrag nicht neu eingeben. Was du nicht zur Hand hast, lässt du leer.'));
+    var feld = function (karte, z, id, text, pruef, falsch, wem) {
+      var w = el('div', 'aw-feld'), l = el('label', '', text), n = el('input'), m = el('p', 'aw-klein aw-falsch'); n.id = 'ak' + (++nr); l.htmlFor = n.id; m.id = n.id + 'm'; n.type = 'text'; n.setAttribute('autocomplete', 'off'); n.setAttribute('data-ak', id); n.value = z[id] || '';
+      var zeig = function () { var schlecht = !!txt(n.value) && !!pruef && !pruef(n.value); w.classList.toggle('fehlt', schlecht); m.textContent = schlecht ? falsch : ''; if (schlecht) { n.setAttribute('aria-invalid', 'true'); n.setAttribute('aria-describedby', m.id); } else { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby'); } };
+      n.addEventListener('input', function () { z[id] = n.value; z.fuer = z.fuer || A().wer(wem); merken(); if (w.classList.contains('fehlt')) zeig(); }); n.addEventListener('change', zeig); w.appendChild(l); w.appendChild(n); w.appendChild(m); if (n.value) zeig(); karte.appendChild(w);
+    };
+    // Name oder Geburtsdatum seit dem Eintippen geändert: nachfragen, ob die Nummern noch zu dieser Person gehören
+    var geaendert = function (karte, z, wem) { if (!z.fuer || JSON.stringify(z.fuer) === JSON.stringify(A().wer(wem))) return; karte.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (txt(wem.vor) || 'dieser Person') + ' gehört.')); karte.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { z.fuer = A().wer(wem); merken(); nochmal(); })); };
+    var b = o.brauch || {}, k;
+    if (b.konto || txt(p.iban)) {
+      k = el('div', 'aw-karte'); k.appendChild(el('h3', '', 'Konto')); geaendert(k, p, ich); feld(k, p, 'iban', 'IBAN', A().iban, 'Diese IBAN stimmt nicht. Vergleiche sie mit deiner Bankkarte.', ich);
+      feld(k, p, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)', null, '', ich); box.appendChild(k);
+    }
+    o.akte.personen.forEach(function (q, i) {
+      var z = p.personen[q.id] || {}, st = (b.steuer || []).indexOf(i) >= 0 || !!txt(z.steuer), ge = (b.geschlecht || []).indexOf(i) >= 0 || !!z.geschlecht; if (!st && !ge) return; p.personen[q.id] = z;
+      k = el('div', 'aw-karte'); k.appendChild(el('h3', '', txt(q.vor) || (i ? 'Weitere Person' : 'Du'))); geaendert(k, z, q);
+      if (st) feld(k, z, 'steuer', 'Steuer-ID (11 Ziffern)', function (v) { return A().steuer(v) && !A().doppelt(p, 'steuer', q.id); }, 'Diese Steuer-ID stimmt nicht oder steht schon bei einer anderen Person. Du findest sie zum Beispiel auf der Lohnabrechnung.', q);
+      if (ge) {
+        var w = el('fieldset', 'aw-wahl'), r = el('div', 'aw-reihe'); w.setAttribute('data-ak-geschlecht', i); w.appendChild(el('legend', '', 'Geschlecht'));
+        GESCHLECHT.forEach(function (x) { var c = knopf('aw-chip', x[1], function () { z.geschlecht = z.geschlecht === x[0] ? '' : x[0]; z.fuer = z.fuer || A().wer(q); merken(); [].slice.call(r.children).forEach(function (y) { y.setAttribute('aria-pressed', 'false'); }); c.setAttribute('aria-pressed', String(z.geschlecht === x[0])); }); c.setAttribute('aria-pressed', String(z.geschlecht === x[0])); r.appendChild(c); }); w.appendChild(r); k.appendChild(w);
+      }
+      box.appendChild(k);
+    });
+    box.appendChild(knopf('aw-link', 'Konto und Nummern löschen', function () { if (this.textContent !== 'Wirklich löschen?') { this.textContent = 'Wirklich löschen?'; return; } o.speichern(null); o.fertig(null); }));
+    var u = el('div', 'aw-unten'); u.appendChild(knopf('aw-weiter', 'Fertig', function () { o.fertig(JSON.parse(JSON.stringify(p))); })); box.appendChild(u);
+    try { h.focus({ preventScroll: true }); window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }
+  }
+  return { zeigen: zeigen };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = AntragKonto;

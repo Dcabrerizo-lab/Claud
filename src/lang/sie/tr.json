@@ -259,7 +259,7 @@
   "kw.imp.offen": "Dikkat: Bu dosya şifreli değil. Sadece dosyayı doğrudan danışmanınızdan aldıysanız açın.",
   "kw.intro": "Danışanınız içeriği kendi SoLo uygulamasında “Klasörüm” altında açar. Orada yeni bir dosya olarak kaydedilir.",
   "kw.modus": "Ne aktarıyorsunuz?",
-  "kw.modus.vorgang.t": "Danışanınız bu dosyada kayıtlı her şeyi alır: bilgiler, hane bütçesi, süreler, belge listesi ve form girişleri. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir.",
+  "kw.modus.vorgang.t": "Danışanınız aşağıda işaretlediklerinizi alır. Kendi SoLo uygulamasında bunlarla çalışmaya devam edebilir. Başvuru bilgilerinde hesap ve numaralar sizden asla gönderilmez. İtirazlar, mektuplar ve notlar dosya numarası veya başka numaralar içerebilir; onları kendiniz kontrol edin. Danışanınızdan hesap ve numaraları yalnızca ayrıca işaretlerse alırsınız.",
   "kw.ordner": "Danışmanlığınızdan",
   "kw.pin.hinweis": "PIN'i danışanınıza sözlü olarak söyleyin. Kod veya dosya ile birlikte göndermeyin.",
   "kw.pin.sagen": "Danışanınız için PIN: {pin}",
@@ -449,6 +449,7 @@
   "t.emrente.wfbm20": "Bir atölyede 20 yıl çalıştıktan sonra tam çalışma gücü kaybı aylığı alabilirsiniz. Rentenversicherung'dan danışmanlık alın.",
   "t.fehlt.einkommen": "Hanenin aylık brüt gelirini girin (yoksa 0). Ancak bundan sonra bu yardım değerlendirilebilir.",
   "t.fehlt.miete": "Kirayı girin, ödemiyorsanız 0.",
+  "t.fehlt.unterhalt": "Diğer ebeveyn nafaka ödüyor mu? Aylık tutarı girin, hiç gelmiyorsa 0 yazın. Diğer ebeveyn nafaka ödemiyorsa, yetersiz ödüyorsa ya da vefat ettiyse belki Unterhaltsvorschuss alabilirsiniz.",
   "t.fehlt.vermoegen": "Varlığınızı (birikim) girin, yoksa 0.",
   "t.gsa.eu": "Diğer AB ülkelerinden gelenler ilk 5 yılda sosyal yardımı çoğunlukla yalnızca çalışarak veya oturma hakkıyla alır (§ 23 SGB XII), aksi halde yalnızca kısa köprü yardımları. Durumunuz için danışmanlık alın.",
   "t.gsa.ggBezug": "Jobcenter’den Grundsicherungsgeld alıyorsunuz. Yaş sınırında veya kalıcı çalışamama durumunda yetki Sozialamt’a geçer.",
@@ -717,5 +718,12 @@
   "pb.f.einkWg": "Hanedeki gelir (kimsenin geliri yoksa „sadece nafaka / gelir yok“ seçin)",
   "pb.wg.lohn.h": "Ücret: SoLo ücret vergisi ödeyip ödemediğinizi bilmiyor. Konut yardımı dairesi (Wohngeldstelle) vergiler için %10’u yalnızca muhtemelen vergi ödüyorsanız düşer (§ 16 WoGG). SoLo %20 ile hesaplar (sağlık, bakım ve emeklilik sigortası) ve %30’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
   "pb.wg.waisen.h": "Yetim aylığı: Belirli bir yaş sınırına kadar bundan sağlık ve bakım sigortası primi ödenmez (§ 237 SGB V, yaş sınırı § 10 Abs. 2 SGB V). SoLo %0 ile hesaplar ve %10’u da uygun kabul eder. Lütfen kararla karşılaştırın.",
-  "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğinizi bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştırın."
+  "pb.wg.rente.h": "Emekli aylığı: SoLo vergi ödeyip ödemediğinizi bilmiyor. SoLo %10 ile hesaplar (sağlık ve bakım sigortası) ve %20’yi de uygun kabul eder. Lütfen kararla karşılaştırın.",
+  "kw.imp.weggelassen": "Başvuru bilgilerinden en az bir bilgi çıkarıldı. Gerekirse sorun.",
+  "kw.imp.altDa": "Kendi bilgileriniz eski kayıtta hâlâ duruyor.",
+  "kw.teil.aufenthaltCheck": "Oturum durumunuz “Bilgiler ve form girişleri” içinde de var. Gönderilmesini istemiyorsanız oradaki işareti kaldırın.",
+  "kw.teil.aufenthaltHier": "Oturum durumunuz da bunun içinde.",
+  "kw.teil.aufenthaltT": "Bu işaret olmadan bunlar başvuru bilgilerinde yer almaz. Kendi yazdığınız notları ve mektupları lütfen kendiniz kontrol edin.",
+  "kw.teil.nummernT": "Hesap sahibi, cinsiyet, dosya numaraları ve plakalar da dahil. O zaman danışmanlık merkezi bunları yeniden yazmak zorunda kalmaz. Bunları yalnızca güvendiğiniz yerlere verin. Kendi notlarınızda ve mektuplarınızda bu işaret olmadan da numaralar bulunabilir. Onları kendiniz kontrol edin.",
+  "kw.teil.nummern": "Hesap numarasını, vergi kimlik numarasını ve sigorta numaralarını da verin"
 }

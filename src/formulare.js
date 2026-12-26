@@ -122,7 +122,7 @@ const Formulare = (function () {
       const by = !s.bundesland || s.bundesland === 'BY';
       const titel = eigen ? 'Antrag auf Wohngeld (Lastenzuschuss)' : 'Antrag auf Wohngeld (Mietzuschuss)';
       const wgHilfe = (eigen
-        ? ['Belastung für das Eigentum: Grundbuchauszug, Kauf- oder Übergabevertrag, Wohnflächenberechnung, Darlehensverträge und Bescheinigung der Bank über den Verwendungszweck, Grundsteuerbescheid, Nachweise über Hausnebenkosten; bei einer Eigentumswohnung die Hausgeldabrechnung oder den Wirtschaftsplan']
+        ? ['Belastung für das Eigentum: Grundbuchauszug, Kauf- oder Übergabevertrag, Wohnflächenberechnung, Darlehensverträge und Bescheinigung der Bank über den Kredit („Fremdmittelbescheinigung“, beim ersten Antrag), Grundsteuerbescheid, Nachweise über Hausnebenkosten; bei einer Eigentumswohnung die Hausgeldabrechnung oder den Wirtschaftsplan']
         : ['Mietvertrag und Mietbescheinigung bzw. Nachweis der Miete, Nebenkosten und Heizkosten'])
         .concat([by && a.indexOf('lohn') >= 0
           ? 'Einkommensnachweise aller Personen im Haushalt; bei Lohn entweder die Verdienstbescheinigung (Formular, füllt der Arbeitgeber aus) und die letzte Lohnabrechnung oder die Lohnabrechnungen der letzten 12 Monate; dazu Rentenbescheid, Bescheide über Arbeitslosengeld, Elterngeld usw.'
@@ -218,7 +218,7 @@ const Formulare = (function () {
   // Unterlagen nach dem Anforderungskatalog des Jobcenters, nur die zu den Angaben passenden
   function unterlagen(s) {
     s = s || {};
-    const u = ['Personalausweis oder Pass; bei Menschen aus anderen Ländern der Aufenthaltstitel',
+    const u = ['Personalausweis oder Pass; Aufenthaltstitel, wenn du einen hast',
       'Kontoauszüge der letzten 3 Monate von allen Konten (auch PayPal)'];
     const a = arten(s), miete = n(s.miete), eigen = s.wohnart === 'eigentum';
     if (hz(s).kids > 0) u.push('Geburtsurkunden oder Kinderausweise der Kinder bis 15 Jahre; Schulbescheinigungen ab 15 Jahren');

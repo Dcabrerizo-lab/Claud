@@ -115,6 +115,26 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   }
   check('Keine Skriptfehler (Alles auf einer Seite)', errors.length === 0, errors.join(' | '));
 
+  // ---------- 2b. [uvg-offen] Alleinerziehend, Unterhalt nicht beantwortet: Karte „möglich“ mit „Jetzt angeben“, beide Wege, beide Antworten ----------
+  for (const weg of ['schritt', 'alles']) for (const [wert, soll] of [['0', 'ja'], ['600', 'nein']]) {
+    ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': weg, 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: 0, unterhalt: '' }), e: true, sf: { pos: 'ergebnis', ja: [] } }) }));
+    await warte(30);
+    const name = '[uvg-offen] ' + weg + ', Antwort ' + wert + ': ', uvg = () => w.__solo.eval().results.find((r) => r.id === 'uvg'), karte = d.getElementById('c-uvg');
+    check(name + 'offen = möglich, nie „Eher nicht“', uvg().level === 'vielleicht' && uvg().hl === 'angabeFehlt', uvg().level + ' ' + uvg().hl);
+    check(name + 'Karte nennt „Unterhalt für die Kinder“ als fehlend', !!karte && karte.querySelector('.head2').textContent.indexOf(L['erg.fehlt'].replace('{liste}', L['erg.f.unterhalt'])) >= 0, karte && karte.querySelector('.head2').textContent);
+    check(name + '„Nächster Schritt“ ohne leere Liste und ohne „Unterhaltsvorschuss beantragen“, solange die Angabe fehlt', !/offen: \./.test(d.getElementById('naechst').textContent) && !/Als Erstes: Unterhaltsvorschuss/.test(d.getElementById('naechst').textContent), d.getElementById('naechst').textContent);
+    const kn = karte && karte.querySelector('[data-angeben]');
+    check(name + 'Knopf „Jetzt angeben“ da', !!kn); if (!kn) continue;
+    Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { get() { return this.parentNode; }, configurable: true });
+    kn.click(); await warte(10);
+    if (weg === 'schritt') { check(name + 'springt zur Frage nach dem Unterhalt', w.Schritte.pos() === 'unterhalt', w.Schritte.pos()); d.getElementById('sfIn').value = wert; d.getElementById('sfWeiter').click(); } else {
+      const f = d.getElementById('unterhalt'); check(name + 'Fokus im Feld „Unterhalt“', d.activeElement === f, d.activeElement && d.activeElement.id);
+      f.value = wert; f.dispatchEvent(new w.Event('input', { bubbles: true })); f.dispatchEvent(new w.Event('change', { bubbles: true })); }
+    await warte(30);
+    check(name + 'danach eingeschätzt: ' + soll, uvg().hl !== 'angabeFehlt' && (soll === 'nein' ? uvg().level === 'nein' : uvg().level !== 'nein'), uvg().level + ' ' + uvg().hl);
+    check(name + 'keine Skriptfehler', errors.length === 0, errors.join(' | '));
+  }
+
   // ---------- 3. Fremdsprache: deutsche Zweitfassung eingeklappt ----------
   const store3 = { 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: 0 }), e: true }) };
   ({ w, d, errors } = app(store3));

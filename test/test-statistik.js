@@ -126,7 +126,7 @@ const TEST_PERS = ['Erika', 'Mustermann', '91054', '1.234,56', '1234', '1980-05-
 let m = { '2026-12': { 'beratung|neu': 5, 'leistung|wohngeld': 2, 'leistung|kiz': 3, 'brief|jc': 1 }, '2026-11': { 'beratung|neu': 4 } };
 const c = S.csv(m, '2026');
 ck('CSV: BOM, Kopfzeile, Semikolon, CRLF', c.charCodeAt(0) === 0xfeff && c.slice(1).startsWith('Monat;Kategorie;Merkmal;Wert\r\n') && c.endsWith('\r\n'));
-ck('CSV: Monatswerte und Jahressumme', c.includes('2026-12;Beratungen;Neuer Vorgang angelegt;5') && c.includes('2026 gesamt;Beratungen;Neuer Vorgang angelegt;9'));
+ck('CSV: Monatswerte und Jahressumme', c.includes('2026-12;Angelegte Vorgänge;Neuer Vorgang angelegt;5') && c.includes('2026 gesamt;Angelegte Vorgänge;Neuer Vorgang angelegt;9'));
 ck('CSV: unter 3 statt 1 und 2, 3 bleibt 3', c.includes(';Wohngeld;unter 3') && c.includes(';Jobcenter;unter 3') && c.includes(';Kinderzuschlag;3') && !/;[12]\r\n/.test(c), c);
 ck('anzeige: 1, 2 → unter 3; 3 → 3', S.anzeige(1) === 'unter 3' && S.anzeige(2) === 'unter 3' && S.anzeige(3) === '3' && S.anzeige(17) === '17');
 ck('Zelle: Formel-Injektion entschärft', ['=1+1', '+1', '-1', '@SUM(A1)', '\tx', '\rx'].every((x) => S.zelle(x)[0] === "'" || S.zelle(x)[1] === "'") && S.zelle('a;b') === '"a;b"' && S.zelle('a"b') === '"a""b"');
@@ -165,7 +165,7 @@ ck('Datei hin und zurück (auch mit BOM)', da.g === a.g && db.m['2026-10']['brie
 ck('Datei: nur format, v, g, stand, m', Object.keys(JSON.parse(S.datei(a))).sort().join() === 'format,g,m,stand,v');
 const sum = S.summe([a.m, da.m === a.m ? {} : {}, db.m]);
 ck('Zusammenzählen mehrerer Geräte', sum['2026-12']['beratung|neu'] === 3 && sum['2026-12']['sprache|ar'] === 1 && sum['2026-10']['brief|pk'] === 4);
-ck('zusammengezählt: aus 2+1 wird 3 (nicht mehr „unter 3“)', S.csv(sum, '2026').includes('2026-12;Beratungen;Neuer Vorgang angelegt;3'));
+ck('zusammengezählt: aus 2+1 wird 3 (nicht mehr „unter 3“)', S.csv(sum, '2026').includes('2026-12;Angelegte Vorgänge;Neuer Vorgang angelegt;3'));
 const gut = JSON.parse(S.datei(a));
 const boese = {
   'kein JSON': 'hallo', 'leer': '', 'Zahl': '42', 'Liste': '[]', 'null': 'null',
@@ -227,18 +227,18 @@ function roh() { const mem = {}; return { mem, get: (k, cb) => cb(k in mem ? mem
   ck('„Alles löschen“ löscht die Statistik', T3.stat() === null && !JSON.stringify(R.mem).includes('beratung'));
 
   // [stat-text-1412] Fable-Rechtsprüfung 14.12.2026 (F6): keine absolute Zusage „niemand erkennbar“ / „nichts zurückrechnen“ (Unterdrückung kleiner
-  // Werte senkt das Risiko, schließt Rückschlüsse über Summen anderer Merkmale aber nicht aus); alle Sprachen, Einfache Sprache, Datenschutzseiten.
+  // Werte senkt das Risiko, schließt Rückschlüsse über Summen anderer Merkmale aber nicht aus); Deutsch, Einfache Sprache, Datenschutzseiten.
   {
     const fs = require('fs'), path = require('path'), W = path.join(__dirname, '..');
     const de = JSON.parse(fs.readFileSync(path.join(W, 'src/lang/statistik/de.json'), 'utf8'));
     ck('[stat-text-1412] Deutsch: „damit einzelne Personen möglichst nicht erkennbar sind“', de['st.unter3'] === 'Werte unter 3 stehen als „unter 3“, damit einzelne Personen möglichst nicht erkennbar sind.', de['st.unter3']);
-    const ALT = /niemand erkennbar|no one can be identified|kimse tanınmasın|لا يمكن التعرف على أحد|никого нельзя|нікого не можна|nikogo nie|nimeni să nu|personne ne soit|کسی قابل شناسایی|کسی شناخته نشود|هېڅوک|aan qofna|erkennt man niemanden/;
+    const ALT = /niemand erkennbar|erkennt man niemanden/;
     const dateien = fs.readdirSync(path.join(W, 'src/lang/statistik')).map((d) => 'src/lang/statistik/' + d).concat(['src/lang/einfach/statistik.json']);
-    ck('[stat-text-1412] 13 Sprachen + Einfache Sprache vorhanden', dateien.length >= 14, dateien.length);
+    ck('[stat-text-1412] nur Deutsch und Einfache Sprache (Entscheidung David 25.12.2026)', dateien.length === 2, dateien);
     for (const d of dateien) { const t = JSON.parse(fs.readFileSync(path.join(W, d), 'utf8'))['st.unter3'] || ''; ck('[stat-text-1412] ' + d + ': keine absolute Zusage', t && !ALT.test(t) && /3/.test(t), t); }
     for (const d of ['datenschutz.html', 'datenschutz-ios.html', 'site/datenschutz.html', 'site/datenschutz-ios.html']) {
       const t = fs.readFileSync(path.join(W, d), 'utf8');
-      ck('[stat-text-1412] ' + d + ': „damit sich die Jahressumme nicht zurückrechnen lässt“', /damit sich die Jahressumme nicht zurückrechnen lässt/.test(t) && !/damit sich nichts zurückrechnen lässt/.test(t));
+      ck('[stat-text-1412] ' + d + ': keine Zusage, dass sich nichts zurückrechnen lässt; Hinweis auf wenige Beratungen (Entscheidung David 25.12.2026)', /Bei wenigen Beratungen können Zahlen auf eine einzelne Beratung hinweisen\./.test(t) && !/zurückrechnen lässt|nie einzelne Zeilen/.test(t) && /nicht automatisch gelöscht/.test(t) && /Themenliste/.test(t) && /Bei abgeschlossenen Beratungen steht „mindestens 3“ nur, wenn sich sonst eine Zahl „unter 3“ in derselben Liste ausrechnen ließe\./.test(t));
     }
   }
 
