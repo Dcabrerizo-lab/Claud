@@ -3288,7 +3288,7 @@
   {
    "id": "rr-ausfuellen",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Wird jeder Vordruck wirklich ausgefüllt? Alle Vordrucke aus dem Code am amtlichen Original mit erfundenen Haushalten gefüllt, neu geöffnet und zurückgelesen: jeder Eintrag im richtigen Feld, ungekürzt, im Ausdruck lesbar, nichts Ungeplantes, Unterschrift leer; jedes übrige Feld in „selbst eintragen“, mit Grund leer oder als ungeklärt gezählt; Blätter und Briefe ohne Vordruck vollständig (Issue „pruefung-ausfuellen“)",
+   "pruefung": "Wird jeder Vordruck wirklich ausgefüllt? Alle Vordrucke aus dem Code am amtlichen Original mit erfundenen Haushalten gefüllt, neu geöffnet und zurückgelesen: jeder Eintrag im richtigen Feld, ungekürzt, im Ausdruck lesbar, nichts Ungeplantes, Unterschrift leer; jedes übrige Feld in „selbst eintragen“, mit Grund leer oder als ungeklärt gezählt; Blätter und Briefe ohne Vordruck vollständig (Issue „pruefung-ausfuellen“); in keinem Vordruck bleibt eine vorgedruckte Anschrift, Telefonnummer, Mail, ein Konto oder Aktenzeichen einer fremden Stelle stehen (Fund L3, 26.12.2026)",
    "herkunft": "Frage David 25.12.2026; docs/PRUEFUNGEN.md „Ausfüll-Nachweis“",
    "art": "teilweise",
    "risiko": "hoch",
@@ -5246,7 +5246,7 @@
   {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor); Umzug: nichts von der alten Wohnung unter der neuen Anschrift; Verwandte im Haushalt nach § 5 WoGG; neue Person → neu bestätigen",
+   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor); Umzug: nichts von der alten Wohnung unter der neuen Anschrift; Verwandte im Haushalt nach § 5 WoGG; neue Person → neu bestätigen; vorgedruckte Wohngeldstelle (Sachsen: Datei der Stadt Dresden) bleibt nur stehen, wenn Postleitzahl und Ort der Wohnung sicher Dresden sind, sonst geleert und unter „Musst du noch machen“ genannt (Fund L3, 26.12.2026)",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",

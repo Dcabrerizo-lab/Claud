@@ -263,3 +263,16 @@ Rund 200 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine z
 | ar, fa, ps | 480 € → 710 € (alt → neu) | 480 € ← 710 € | Liest man von rechts zuerst den alten, dann den neuen Betrag? |
 | ps, so | Das Geld kommt unter Vorbehalt | پیسې په شرط ورکول کېږي; Lacagta shardi ayaa lagu bixiyaa | Klar, dass ein Teil zurückgefordert werden kann? |
 | so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
+
+## „Was stimmt?“ und „Diese Angaben auch für den Check nutzen?“, alle 12 Sprachen (26.12.2026)
+
+Rund 210 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Dari aus dem Persischen abgeleitet. Zuerst prüfen:
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| alle | Check / Antrag | en: check / application; pl: sprawdzenie / wniosek; ps: چک / غوښتنلیک | Ist klar, dass „Check“ die Berechnung in der App ist und „Antrag“ das Formular für das Amt? |
+| fr | Check | test | In anderen Teilen steht „test (Check)“. Verständlich? |
+| alle | Betrag vor Abzügen / ausgezahlter Betrag | tr: kesintilerden önceki / ele geçen; ro: înainte de rețineri / încasată | Brutto und Netto klar getrennt? |
+| alle | nicht oder nur wenig arbeiten kann | en: cannot work, or can work only a little | Beide Fälle verständlich? |
+| tr, ar, fa, ps, so | Ausbildung im Betrieb | tr: işletmede meslek eğitimi; so: tababar shirkad ka socda | Klar, dass eine bezahlte Lehre gemeint ist? |
+| so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
