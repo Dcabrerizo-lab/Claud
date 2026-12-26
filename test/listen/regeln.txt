@@ -78,6 +78,8 @@ node test/test-was-waere-wenn.js
 node test/test-fallzeit.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
+node test/test-aenderung.js
+node test/test-antragsstand.js
 node test/test-behoerden-pvog.js
 node test/test-link-pruefung.js
 node test/test-gesetze-waechter.js
@@ -123,7 +125,10 @@ node test/test-ausfuellhilfe-recht.js
 node test/test-pdf-ausfuellen.js
 node test/test-akte.js
 node test/test-akte-anlagen.js
+node test/test-akte-check.js
 node test/test-antragsweg.js
+node test/test-belege.js
+node test/test-antragsfragen.js
 node test/test-antragsfragen.js 1/5
 node test/test-antragsfragen.js 2/5
 node test/test-antragsfragen.js 3/5

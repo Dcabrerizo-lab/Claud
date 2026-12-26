@@ -11,12 +11,13 @@ const Vorgaenge = (function () {
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   var zuletzt = null; // zuletzt angelegter Tresor (die App hat genau einen): für Vorgaenge.oeffneGesperrt
   var SCHLUESSEL = 'lotse.vorgaenge';
-  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben', 'lotse.pruefung', 'lotse.fallnotiz', 'lotse.akte', 'lotse.akte-privat',
+  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben', 'lotse.pruefung', 'lotse.fallnotiz', 'lotse.akte', 'lotse.akte-privat', 'lotse.akte-check',
     'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt', 'lotse.akte.defekt', 'lotse.akte-privat.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
   // lotse.pruefung: Eingaben aus „Brief prüfen“: Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag, Pflege-Gutachten, Nebenkosten (erweiterungen/vorschau.js pruefStand; Entscheidung
   // David 20.12.2026, F7), ohne Brieftext und ohne Schreiben; weitergegeben nur mit eigenem Haken und als Auszug (src/weitergabe.js pruefungAuszug). Test [pruefung-fall]
   // lotse.akte: Haushaltsakte für „Antrag ausfüllen lassen“ (src/akte.js); lotse.akte-privat: Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht (eigener
-  // Schlüssel). Beide werden nie weitergegeben (src/weitergabe.js FELDER, src/app.js kwTeilSichtbar). Test [antragsweg-app]
+  // Schlüssel). Weitergabe: lotse.akte nur mit eigenem Haken und als Auszug (src/akte-auszug.js, Test [wg-akte]), lotse.akte-privat nur Ratsuchende → Beratung mit weiterem Haken (Test [wg-nummern])
+  // lotse.akte-check: was auf der Seite „auch für den Check nutzen?“ schon gezeigt und entschieden ist (src/akte-check-app.js); nie weitergegeben. Test [akte-check-app]
   // lotse.fallnotiz: kurze Notiz der Fachkraft zum Fall (src/arbeitsplatz.js), nur Text; wird nie weitergegeben. Test [arbeitsplatz]
   // lotse.herkunft: Hinweis zu einem Vorgang von Ratsuchenden (Sprache, Stellen mit fremder Schrift; src/weitergabe.js), wird nie weitergegeben
   // lotse.klient-blatt: Blatt, das die Beratung per QR-Code/SoLo-Datei weitergegeben hat (src/weitergabe.js), nur Daten, kein HTML

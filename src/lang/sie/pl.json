@@ -251,7 +251,7 @@
   "kw.imp.offen": "Uwaga: ten plik nie jest zaszyfrowany. Prosimy otwierać go tylko wtedy, gdy pochodzi bezpośrednio z poradni.",
   "kw.intro": "Klient otwiera zawartość w swojej aplikacji SoLo w „Mój folder”. Tam zostaje zapisana jako nowa sprawa.",
   "kw.modus": "Co przekazać?",
-  "kw.modus.vorgang.t": "Klient dostaje wszystko, co jest zapisane w tej sprawie: dane, budżet domowy, terminy, listę dokumentów i wpisy w formularzach. Może dalej z tym pracować w swojej aplikacji SoLo.",
+  "kw.modus.vorgang.t": "Państwa klient dostaje to, co Państwo zaznaczą poniżej. Może dalej z tym pracować w swojej aplikacji SoLo. W danych do wniosków konto i numery nigdy nie są przekazywane od Państwa. Odwołania, pisma i notatki mogą zawierać sygnatury lub numery; prosimy je sprawdzić. Konto i numery od klienta dostają Państwo tylko, jeśli zaznaczy je osobno.",
   "kw.ordner": "Z poradni",
   "kw.pin.hinweis": "Proszę podać klientowi PIN ustnie. Proszę nie wysyłać go razem z kodem ani plikiem.",
   "kw.pin.sagen": "PIN dla klienta: {pin}",
@@ -693,5 +693,11 @@
   "pb.wg.lohn.h": "Wynagrodzenie: SoLo nie wie, czy płaci Pan/Pani podatek od wynagrodzenia. Urząd dodatku mieszkaniowego (Wohngeldstelle) odlicza 10 % na podatki tylko wtedy, gdy prawdopodobnie płaci Pan/Pani podatki (§ 16 WoGG). SoLo liczy z 20 % (ubezpieczenie zdrowotne, pielęgnacyjne i emerytalne) i uznaje również 30 % za pasujące. Proszę porównać z decyzją.",
   "pb.wg.rente.h": "Emerytura: SoLo nie wie, czy płaci Pan/Pani podatki. SoLo liczy z 10 % (ubezpieczenie zdrowotne i pielęgnacyjne) i uznaje również 20 % za pasujące. Proszę porównać z decyzją.",
   "vg.fehler.speicher": "Nie udało się zapisać zmian (pamięć pełna lub zablokowana). Proszę nie zamykać aplikacji i nacisnąć „Spróbuj ponownie”. Do tego czasu dane są otwarte tylko tutaj.",
-  "fri.feld.bekommen.h": "Proszę wpisać tylko wtedy, gdy list dotarł później, niż liczy aplikacja. Proszę zachować dowód (na przykład kopertę z datą)."
+  "fri.feld.bekommen.h": "Proszę wpisać tylko wtedy, gdy list dotarł później, niż liczy aplikacja. Proszę zachować dowód (na przykład kopertę z datą).",
+  "kw.imp.altDa": "Pana/Pani własne dane są nadal w starym wpisie.",
+  "kw.teil.aufenthaltCheck": "Pana/Pani status pobytu jest też w „Dane i wpisy w formularzach”. Jeśli nie ma być przekazany, proszę odznaczyć to pole.",
+  "kw.teil.aufenthaltHier": "Jest tu też Pana/Pani status pobytu.",
+  "kw.teil.aufenthaltT": "Bez tego zaznaczenia nie będzie ich w danych do wniosków. Notatki i pisma napisane samodzielnie proszę sprawdzić samemu.",
+  "kw.teil.nummernT": "Także właściciel konta, płeć, sygnatury i numery rejestracyjne. Wtedy poradnia nie musi wpisywać ich jeszcze raz. Proszę dawać je tylko zaufanym miejscom. W Pana/Pani notatkach i pismach numery mogą być także bez tego zaznaczenia. Proszę je sprawdzić.",
+  "kw.imp.weggelassen": "W danych do wniosków pominięto co najmniej jedną informację. W razie potrzeby proszę zapytać."
 }

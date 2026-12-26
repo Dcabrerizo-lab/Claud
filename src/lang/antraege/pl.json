@@ -51,6 +51,5 @@
   "ant.ausfuellen": "Wypełnij wniosek z SoLo",
   "ant.nurDe": "Formularze są po niemiecku. Te strony na razie też są tylko po niemiecku.",
   "ant.neuForm": "Formularze nie zgadzają się już z twoimi danymi. Utwórz je jeszcze raz.",
-  "ant.nichtMit": "Imię i nazwisko, adres i data urodzenia z wniosku są w twoich listach jako dane nadawcy; przy przekazywaniu możesz je odznaczyć. Nic innego z wniosku nie jest przekazywane. Weź ze sobą wydrukowane formularze.",
   "ant.teil": "dane z „Wypełnij wniosek z SoLo”, w tym konto, numer podatkowy i numer ubezpieczenia emerytalnego"
 }

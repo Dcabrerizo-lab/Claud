@@ -74,7 +74,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   // Darstellung: nichts ragt heraus, Knöpfe mindestens 44 px, Fokus sichtbar
   let bildNr = 0;
   const masse = async (wo, foto) => {
-    const m = await p.evaluate(() => { const s = document.getElementById('aw'), r = [...s.querySelectorAll('button, a, input:not(.vh), summary')].filter((e) => e.getClientRects().length).map((e) => { const x = e.getBoundingClientRect(); return { t: (e.textContent || e.id).trim().slice(0, 30), h: x.height, l: x.left, r: x.right }; });
+    const m = await p.evaluate(() => { const s = document.getElementById('aw'), r = [...s.querySelectorAll('button, a, input:not(.vh):not(.ac input), .ac label, summary')].filter((e) => e.getClientRects().length).map((e) => { const x = e.getBoundingClientRect(); return { t: (e.textContent || e.id).trim().slice(0, 30), h: x.height, l: x.left, r: x.right }; });
       return { breit: document.documentElement.scrollWidth - innerWidth, klein: r.filter((x) => x.h < 43.5).map((x) => x.t), raus: r.filter((x) => x.l < -1 || x.r > innerWidth + 1).map((x) => x.t) }; });
     check('Darstellung ' + wo, m.breit <= 0 && !m.klein.length && !m.raus.length, m);
     if (process.env.BILDER && foto !== false) { fs.mkdirSync(process.env.BILDER, { recursive: true }); await p.screenshot({ path: path.join(process.env.BILDER, String(++bildNr).padStart(2, '0') + '-' + wo.replace(/[^\wäöüß]+/g, '-') + '.png') }); }
@@ -108,7 +108,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await fi('vor', 'Mira'); await fi('nach', 'Beispiel'); await fi('geb', '04.05.1990'); await fi('vor', 'Leo', 1); await fi('nach', 'Beispiel', 1); await fi('geb', '14.03.2018', 1);
   await w(); check('Weiter führt zur Adresse', /Wo wohnst/.test(await h()), await h());
   await p.click('#awClose'); check('Zurück geht erst eine Seite zurück, Fokus auf der Überschrift', /Haushalt/.test(await h()) && await p.evaluate(() => document.activeElement === document.querySelector('#aw .aw h2')));
-  await p.click('#awClose'); check('Zurück auf der ersten Seite schließt, Mappe wieder da', !(await p.isVisible('#aw')) && await p.isVisible('#mappe') && await p.evaluate(() => document.activeElement.hasAttribute('data-aw-start')));
+  await p.click('#awClose'); check('Zurück auf der ersten Seite: Angaben auch für den Check nutzen?', /für den Check nutzen/.test(await h())); await masse('Check nutzen'); await p.click('#aw .ac-spaeter'); check('danach zu, Mappe wieder da', !(await p.isVisible('#aw')) && await p.isVisible('#mappe') && await p.evaluate(() => document.activeElement.hasAttribute('data-aw-start')));
   await weg(); check('Nach dem Schließen: Angaben noch da, weiter bei der offenen Seite', /Wo wohnst/.test(await h()), await h());
   const seiten = await ausfuellen('Mira', true);
   check('Alle Seiten bis zum fertigen Antrag', /Dein Antrag ist vorbereitet/.test(await h()), seiten);
@@ -162,16 +162,18 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
 
   // ===== Weitergabe =====
   d = await daten('Fall A');
-  check('Schlüssel stehen in Vorgaenge.DATEN, aber nicht in Weitergabe.FELDER', ['lotse.akte', 'lotse.akte-privat'].every((k) => V.DATEN.includes(k) && !W.FELDER.includes(k)));
-  const teile = W.vorgangTeile(d), alles = Object.fromEntries(teile.map((x) => [x.id, true]));
-  check('Weitergabe: kein Haken und kein Inhalt aus Akte oder Konto', !/akte/.test(JSON.stringify(teile.map((x) => x.id))) && !/DE89|86095742719|Musterkasse|lotse\.akte/.test(JSON.stringify(W.vorgangBauen({ daten: d, wahl: alles, name: 'Fall A', von: 'be', l: 'de' }) || {})), teile.map((x) => x.id));
-  check('Weitergabe/Klient bekommt die Schlüssel von der App gar nicht erst', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); return !Object.keys(o).some((k) => /akte/.test(k)) && !!o['lotse.state']; }));
+  check('Schlüssel stehen in Vorgaenge.DATEN', ['lotse.akte', 'lotse.akte-privat'].every((k) => V.DATEN.includes(k)));
+  const teile = W.vorgangTeile(d), alles = Object.fromEntries(teile.map((x) => [x.id, true])), wgMeta = { name: 'Fall A', datum: '2026-12-25' };
+  check('Weitergabe: „Angaben für Anträge“ hat einen Haken, ohne ihn geht nichts aus der Akte mit', teile.some((x) => x.id === 'akte') && !/lotse\.akte/.test(JSON.stringify(W.vorgangBauen(d, {}, wgMeta))), teile.map((x) => x.id));
+  check('Weitergabe ohne Haken für Nummern (und auf dem Rückweg): Akte dabei, Konto und Nummern nie', (() => { const x = JSON.stringify(W.vorgangBauen(d, alles, wgMeta)); return /"lotse\.akte"/.test(x) && !/DE89|86095742719|lotse\.akte-privat/.test(x); })());
+  check('Ratsuchende: Konto und Nummern stehen für den eigenen Haken bereit (Beratungsmodus: nie, test-weitergabe-akte.js)', await p.evaluate(() => { const o = window.__solo.weitergabeDaten(); return !!o['lotse.akte'] && !!o['lotse.akte-privat'] && !!o['lotse.state']; }));
   check('Vorgang mit Akte gilt nicht als leer', W.vorgangLeer({ 'lotse.akte': d['lotse.akte'] }) === false && W.vorgangLeer({ 'lotse.akte-privat': d['lotse.akte-privat'] }) === false);
 
   // Kasten „An meine Beratungsstelle geben“ sagt es; Löschfrage nennt Antrag und Nummern
   await p.evaluate(() => window.__solo.unterseite('ordner', '')); await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="ordner"]').click(); const k = document.getElementById('kwAus'); k.open = true; });
-  await p.waitForSelector('#kwAus .kw-ohne-antrag', { state: 'attached', timeout: 8000 }).catch(() => {});
-  check('Weitergabe-Kasten: Der ausgefüllte Antrag geht nicht mit', /geht nicht mit|gehen nicht mit/.test(await p.evaluate(() => (document.querySelector('#kwAus .kw-ohne-antrag') || {}).textContent || '')));
+  await p.waitForSelector('#kwAusT-akte', { state: 'attached', timeout: 8000 }).catch(() => {});
+  check('Weitergabe-Kasten: Haken „Angaben für Anträge“, nicht vorgewählt', await p.evaluate(() => { const c = document.getElementById('kwAusT-akte'); return !!c && !c.checked; }));
+  check('Weitergabe-Kasten: alter Satz „geht nicht mit“ und Rohschlüssel sind weg', await p.evaluate(() => { const t = document.getElementById('kwAus').textContent; return !/ant\.|aus dem Antrag geht nicht mit/.test(t); }));
   check('Löschfrage nennt Antrag, Konto und Nummern', /Antrag ausfüllen lassen“ mit Konto, Steuer-ID/.test(await p.evaluate(() => window.__solo.loeschWas())));
 
   // ===== Meine Anträge, Neuladen =====
@@ -180,7 +182,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.evaluate(() => window.__solo.unterseite('ordner', 'antraege'));
   await p.click('#ant-ggeld .ant-ausfuellen'); await p.waitForSelector('#aw .aw h2');
   check('Nach dem Neuladen über „Meine Anträge“: alles noch da', /Dein Antrag/.test(await h()), await h());
-  await p.click('#awClose'); check('Zurück führt zu „Meine Anträge“', await p.isVisible('#ant-ggeld') && !(await p.isVisible('#aw')));
+  await p.click('#awClose'); if (await p.isVisible('#aw .ac-spaeter')) await p.click('#aw .ac-spaeter'); check('Zurück führt zu „Meine Anträge“', await p.isVisible('#ant-ggeld') && !(await p.isVisible('#aw')));
   check('Fokus wieder auf dem Knopf in „Meine Anträge“', await p.evaluate(() => document.activeElement.classList.contains('ant-ausfuellen')));
   // Check geändert: Hinweis, nichts ersetzt
   await check1(Object.assign({}, CHECK, { kids: 2 })); await weg(); await p.waitForSelector('#aw .aw-check');

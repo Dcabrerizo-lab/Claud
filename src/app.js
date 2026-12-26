@@ -1809,6 +1809,7 @@
     if (VAR_PFLEGE) varErgebnis(out); // Pflege-Variante: kürzeres Ergebnis (src/app.js, Variantenblock)
     $('feedback').hidden = false; $('feedbackMail').setAttribute('href', feedbackMail(out.results));
     if (typeof paAnzeigen === 'function') paAnzeigen();
+    if (window.AntragswegApp && AntragswegApp.karte) AntragswegApp.karte($('cards')); // Angaben aus einem Antrag auch für den Check nutzen (src/akte-check-app.js)
   }
 
   // ----- Ausfüllhilfe: Antragsmappe (Brief und Angabenblatt auf Deutsch) -----
@@ -5279,6 +5280,7 @@
   function usOffen(a) { return !!usAktiv[a]; }
   function usZeigen(a, seite, fokus) {
     if (a === 'ordner' && seite && !ordnerTeil(seite)) seite = ''; // Umfang: ausgeblendete Unterseite (alte Adresse, Suche) → Übersicht
+    if (a === 'ordner' && !seite && fokus && usAktiv.ordner === 'aenderung') seite = 'antraege'; // „Das ändert sich für dich“: eine Ebene hoch ist „Meine Anträge“ (src/aenderung-app.js)
     var war = usAktiv[a]; usAktiv[a] = seite || '';
     var liste = a === 'einst' ? $('einstListe') : $('ordnerHaupt');
     liste.hidden = !!seite;
@@ -5319,9 +5321,9 @@
     // „Als Nächstes“ ganz oben: die nächste offene Frist (src/fristen.js) als auffällige weiße Karte; Tippen öffnet die Fristen-Unterseite.
     // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
     var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand() : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
-    if (window.Antraege) Antraege.render();
+    if (window.Antraege) { Antraege.render(); if (window.AenderungApp) AenderungApp.render(); }
     // Vorgang von Ratsuchenden: Hinweis oben (Sprache, Text in anderer Schrift), bis er ausgeblendet wird (2-W1)
-    if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { Store.remove('lotse.herkunft'); }); });
+    if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { if (/"von":"rs"/.test(v || '')) Store.set('lotse.herkunft', '{"v":1,"von":"rs","weg":true}'); else Store.remove('lotse.herkunft'); }); }); // ausgeblendet; dass der Vorgang von Ratsuchenden kam, bleibt gemerkt (kwNrErlaubt)
     if (window.Klient && Klient.rsNeu) Klient.rsNeu();
     // Ohne offene Frist: nächster Schritt eines Antrags (src/antraege.js: lange keine Antwort, sonst noch abschicken), Tippen öffnet „Meine Anträge“
     var an = null; if (!fo && window.Antraege && ordnerTeil('antraege')) { try { an = Antraege.naechstes(); } catch (e) {} }
@@ -6368,6 +6370,14 @@
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
       bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
     });
+    // „Das ändert sich für dich“ (src/aenderung-app.js, nur SoLo Start): Vergleich mit dem Stand der Anträge
+    if (window.AenderungApp) AenderungApp.init({
+      t: t, lang: function () { return lang; }, angaben: function () { return started && edited ? state : null; },
+      anschrift: function () { return person.strasse ? { str: person.strasse, plz: state.plz, ort: String(person.ort || '').replace(/\d/g, '') } : null; },
+      akte: function () { var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); return a; },
+      zeigen: function () { herkunft = {}; zeigeAnsicht('ordner', false); usZeigen('ordner', 'aenderung', true); }, zurueck: function () { usZeigen('ordner', 'antraege', true); },
+      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }, warten: function () { return !!window.AntragswegApp && AntragswegApp.checkFaellig(function () { AenderungApp.render(); }); }, nurLesen: function () { return !!rsAnsicht; } // Ansicht für Ratsuchende: nur ansehen
+    });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.
   // Einstieg: Knopf je Antrag in der Antragsmappe (data-afh) und Knopf „Antragsformular ausfüllen“ in der Brief-Karte „Antragsformular“ (#afStart in SoLo Start).
@@ -6459,6 +6469,33 @@
         var liste = [1, 2].filter(function (i) { return i === 1 || state.adults === 2; }).map(function (i) { return { art: state['ek' + i + 'Art'], b: state['ek' + i + 'Brutto'] || state['ek' + i + 'Netto'], p: i }; });
         return { state: state.einkommen ? state : Object.assign({}, state, { einkommen: liste }), person: person };
       },
+      // „Diese Angaben auch für den Check nutzen?“ (src/akte-check-app.js): nach „Übernehmen“ in den Check, mit Rückgängig-Leiste
+      akteCheck: {
+        check: function () { return { state: started && edited ? state : blankState(), begonnen: started && edited, fragen: started && edited && window.Schritte ? Schritte.stand().ja : [] }; },
+        neu: function () { render(); if (window.Schritte) Schritte.render(); },
+        setze: function (werte, fragen, plzNeu, zurueck) {
+          var vor = { s: JSON.stringify(state), st: started, ed: edited, sf: window.Schritte ? Schritte.stand() : null }, v = tresor.aktiv().id;
+          if (!started || !edited) state = blankState();
+          Object.assign(state, werte); if (plzNeu) { state.plzPick = ''; state.plzOrt = ''; }
+          writeForm(); buildSelects(); if (plzNeu) plzUpdate(true);
+          if (window.Schritte) Schritte.beantworten(fragen);
+          touched(); if (window.Schritte) Schritte.render();
+          var nach = JSON.stringify(state); if (zurueck) undoZeigen('Die Angaben aus dem Antrag und dem Check sind übernommen.', function () { // ohne zurueck: der Antrag ist gerade offen
+            if (tresor.aktiv().id !== v) return; if (AntragswegApp.offen()) AntragswegApp.zuruecksetzen(true); // sonst überschriebe der offene Antrag den alten Stand wieder
+            // Seitdem weiter geändert: nur zurücknehmen, was übernommen wurde und noch so dasteht
+            if (JSON.stringify(state) !== nach) { var alt = JSON.parse(vor.s); Object.keys(werte).forEach(function (k) { if (JSON.stringify(state[k]) === JSON.stringify(werte[k])) state[k] = alt[k] === undefined ? '' : alt[k]; }); writeForm(); buildSelects(); if (plzNeu) plzUpdate(true); zurueck(); render(); save(); return; }
+            state = JSON.parse(vor.s); started = vor.st; edited = vor.ed; writeForm(); buildSelects(); if (plzNeu) plzUpdate(false); zurueck();
+            if (window.Schritte) Schritte.laden(vor.sf); render(); save();
+          });
+        },
+        // Zur Frage im Check: Frage für Frage direkt dorthin, sonst im Formular zum Feld
+        aendern: function (f) {
+          oeffneVon('leistungen', false);
+          if (window.Schritte && Schritte.weg() === 'schritt') { if (!Schritte.kannAngeben([f])) f = 'kurzLage'; if (Schritte.kannAngeben([f]) && Schritte.angeben([f])) return; }
+          var e = $({ adults: 'adults1', kinderMehr: 'unterhaltFehlt', bhMehr: 'mzG', babMehr: 'babBetrieb', bezug: 'b-kindergeld' }[f] || f); if (f === 'kids') e = document.querySelector('[data-step="kids"]'); if (!e) return;
+          try { e.scrollIntoView({ block: 'center' }); } catch (x) { e.scrollIntoView(); } e.focus({ preventScroll: true });
+        }
+      },
       lib: function () { return NATIVE ? loadPdfLib().then(function (L) { return L.pdfLib; }) : awSkript(AW_CDN.pdflib); },
       schrift: function () {
         var datei = function (r) { if (!r.ok) throw new Error('laden'); return r.arrayBuffer(); };
@@ -6480,7 +6517,17 @@
         hole: function (id) { return plug('Vordruck').hole({ id: id }).then(function (r) { var bin = atob(r.data), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i); return { bytes: z, von: r.von }; }); },
         behalte: function (id) { return plug('Vordruck').behalte({ id: id }).catch(function () {}); }
       } : null,
-      scan: NATIVE && plug('Camera') && plug('TextRecognition') ? kameraText : null // Ausweis: Foto wird auf dem Gerät gelesen und gelöscht; im Browser liest Tesseract die Zeilen mit <<< nicht zuverlässig
+      // Vom Papier übernehmen (src/belege-seite.js): App = Dokument-Scanner bzw. Kamera (Karten: Kamera), Foto danach gelöscht; dazu PDF vom Gerät. Browser = Foto oder PDF, gelesen im Browser. Ausweis nur in der App:
+      // Tesseract liest die Zeilen mit <<< nicht zuverlässig. unsicher: Wörter, die die Texterkennung selbst für unsicher hält
+      beleg: {
+        foto: NATIVE && plug('Camera') && plug('TextRecognition') ? function (art) { return art === 'ausweis' || art === 'karte' ? kameraText() : fotoText(); } : null, nurPdf: NATIVE,
+        datei: function (f, merk) { return istPdf(f) ? pdfLesen(f, null, merk) : NATIVE ? Promise.reject(new Error('nur PDF')) : ocr(f, merk); }
+      },
+      // Unterlagenliste der Antragsmappe: nur ein Punkt, der genau diese eine Sache meint
+      unterlage: {
+        kann: function (sache) { return !!(started && edited && lastOut) && unterlagenPlan(pickedIds()).liste.some(function (p) { return p.sachen.length === 1 && p.sachen[0] === sache && !p.ab; }); },
+        ab: function (sache) { haken['u|' + sache] = true; Store.set('lotse.haken', JSON.stringify(haken)); if (lastOut) buildMappe(); }
+      }
     });
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.
@@ -6638,17 +6685,26 @@
       erlaubt: function (id) { return (id !== 'e-fach' || fachFrei()) && (id !== 'o-ausfuellen' || !!window.AntragswegApp) &&(!sucheErlaubt || sucheErlaubt(id)); } }); // „Für Fachkräfte“ nur mit gültiger Profi-Lizenz
     Suche.sprache();
   }
-  // Für Weitergabe und Klient: gespeicherte Eingaben des geöffneten Vorgangs, ohne Haushaltsakte, Konto und Nummern (kwTeilSichtbar)
+  // Für Weitergabe und Klient: gespeicherte Eingaben des geöffneten Vorgangs (Konto und Nummern nur für Ratsuchende)
   function vorgangDatenGeben(nurLesen) { // nurLesen: zum Anzeigen (Mein Ordner), nichts schreiben; vor dem Weitergeben erst speichern
     var o = {}; if (!tresor || !tresor.bereit()) return o;
     if (!nurLesen) flush(); var a = tresor.aktiv(); if (!a) return o;
     // Teile, die diese Fassung nicht zeigt (Start: Haushalt, Schulden, Pfändung, Ausziehen aus alten Daten), gehen nie mit und erscheinen nie als
     // Haken (beide Richtungen; Prüfer-Fund 13.12.2026, Test [wg-unsichtbar])
-    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
+    var nr = kwNrErlaubt(); // Konto und Nummern sonst gar nicht erst herausgeben
+    Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k) || (k === 'lotse.akte-privat' && !nr)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === a.id && v.wert != null) o[k] = v.wert; }); });
     return o;
+  }
+  // Dürfen Konto und Nummern (lotse.akte-privat und Nummernfelder der Akte) weitergegeben werden? Nur vom eigenen Gerät der Ratsuchenden (Entscheidung David 25.12.2026): nie im Beratungsmodus,
+  // nie in der Ansicht für Ratsuchende auf dem Beratungsgerät und nie bei einem Vorgang, der von Ratsuchenden gekommen ist (auch bei ausgeschaltetem Beratungsmodus). Test [wg-nummern]
+  function kwNrErlaubt() {
+    var a = tresor && tresor.bereit() ? tresor.aktiv() : null; if (!a || beratung || rsAnsicht) return false;
+    return !tresor.ueberall('lotse.herkunft').some(function (v) { if (v.id !== a.id || !v.wert) return false; try { return JSON.parse(v.wert).von === 'rs'; } catch (e) { return true; } });
   }
   if (window.Klient) {
     Klient.init({
+      nummernErlaubt: kwNrErlaubt,
+      kontoDa: function (id) { var a = tresor && tresor.bereit() ? id || (tresor.aktiv() || {}).id : ''; return !!a && tresor.ueberall('lotse.akte-privat').some(function (v) { return v.id === a && !!v.wert && /"(iban|inhaber|steuer|rv|geschlecht)":"[^"]/.test(v.wert); }); }, // nur ob, nie was
       t: t, lang: function () { return lang; }, beratung: function () { return beratung; },
       sprachen: function () { return Array.prototype.map.call($('lang').options, function (o) { return { code: o.value, name: o.textContent }; }); },
       inSprache: function (l, ein, fn) { var a = lang, e = einfachSprache; lang = I18N[l] && (typeof SprachLaden === 'undefined' || SprachLaden.da(l) || (SprachLaden.laden(l, function (ok) { if (ok) Klient.sprache(); }), false)) ? l : 'de'; einfachSprache = !!ein; try { return fn(); } finally { lang = a; einfachSprache = e; } },
@@ -6659,7 +6715,7 @@
       },
       daten: function (id) { // offener anderer Vorgang: Werte nur lesen
         var o = {}; if (!tresor || !tresor.bereit()) return o;
-        Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k)) return; tresor.ueberall(k).forEach(function (v) { if (v.id === id && v.wert != null) o[k] = v.wert; }); });
+        Vorgaenge.DATEN.forEach(function (k) { if (!kwTeilSichtbar(k) || k === 'lotse.akte-privat') return; tresor.ueberall(k).forEach(function (v) { if (v.id === id && v.wert != null) o[k] = v.wert; }); });
         return o;
       },
       // Gesperrter Vorgang: nur im Speicher entschlüsseln (Schnittstelle aus dem PIN-Zweig: tresor.oeffneGesperrt bzw. Vorgaenge.oeffneGesperrt), nie zurückschreiben
@@ -6870,7 +6926,9 @@
   function kwTeilSichtbar(k) {
     if (VAR_PFLEGE && (VAR_IMPORT_AUS || []).indexOf(k) >= 0) return false; // kann vor der Festlegung von VAR_IMPORT_AUS laufen (Mein Ordner beim Start)
     if (umfangDatenSchluessel().indexOf(k) >= 0) return false;
-    if (/^lotse\.(akte|fallnotiz)/.test(k)) return false; // Notiz der Fachkraft zum Fall (src/arbeitsplatz.js) ebenso; Haushaltsakte, Konto und Nummern gehen nie mit (auch nicht in FELDER, src/weitergabe.js). Test [antragsweg-app]
+    if (/^lotse\.fallnotiz/.test(k)) return false; // Notiz der Fachkraft zum Fall (src/arbeitsplatz.js) geht nie mit (auch nicht in FELDER, src/weitergabe.js). Test [arbeitsplatz]
+    if (k === 'lotse.akte') return !VAR_PFLEGE && !!window.AntragswegApp; // „Angaben für Anträge“: nur mit eigenem Haken und als Auszug (src/akte-auszug.js). Test [wg-akte]
+    if (/^lotse\.akte/.test(k)) return k === 'lotse.akte-privat' && !VAR_PFLEGE && !!window.AntragswegApp; // Konto und Nummern: nur Ratsuchende → Beratung mit eigenem Haken (vorgangDatenGeben, src/weitergabe.js); nicht lesbare Stände nie. Test [wg-nummern]
     if (k === 'lotse.fristliste') return ordnerTeil('fristen');
     if (k === 'lotse.antraege') return ordnerTeil('antraege') && !VAR_PFLEGE;
     return true;
@@ -6938,6 +6996,7 @@
       nameVon: function (id) { var v = tresor.liste().filter(function (x) { return x.id === id; })[0]; return v ? v.name : ''; }, // gespeicherter Name, z. B. „Name (2)“
       beratung: function () { return !!beratung; }, // Beratungsmodus: Kasten heißt „Von Ratsuchenden bekommen“ (2-W1)
       teilSichtbar: kwTeilSichtbar,
+      akteDa: function () { return !!(tresor && tresor.bereit()) && tresor.ueberall('lotse.akte').some(function (v) { return !!v.wert; }); }, // eigene „Angaben für Anträge“ schon gespeichert (Satz nach dem Rückweg)
       importAus: function () { return !!rsAnsicht; }, // Ansicht für Ratsuchende: kein Empfang („Öffnen mit“ meldet es kurz)
       hinweis: function (text) { try { window.alert(text); } catch (e) {} },
       fotoWeg: function () { if (androidApp() && window.Klient) Klient.fotosAufraeumen(plug('Filesystem')); }, // Foto vom QR-Code (Android) nach dem Lesen löschen
