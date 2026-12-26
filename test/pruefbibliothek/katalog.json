@@ -7449,7 +7449,7 @@
   {
    "id": "bf-p4-kleine-listen",
    "bereich": "Brief/Fristen",
-   "pruefung": "Kleine Listen der Prüfrunden 8 und 9: heutiger Tag nach der Uhr des Geräts statt Weltzeit; Name des Ordners in Hinweisen wie in der Navigation (13 Sprachen); keine alte Meldung nach dem Löschen eines Vorgangs; kein doppelter Name beim Empfangen; Antrag auf Höherstufung nie als Widerspruch oder Bescheid bezeichnet; Kontoauszug (Frage nach dem Monat bleibt im Zweifel, Verdienstausfall kein Lohn, Rücklastschrift mit Grundtext, Miete inkl. Nebenkosten, Betrag neben negativem Saldo, Person beim Paar, kein Haken ohne Zutun); Alter des Kindes nach „Alles leeren“; fertiges Schreiben weg beim Wechsel der Art; Statistik mit neuer Gerätekennung nach dem Zurücksetzen – je mit Gegenprobe; Kontoauszug beim Paar: Einkommensart im Check nur bei Person 1 oder bei niemandem → nach der Person fragen statt Person 1 vorzubelegen (26.12.2026)",
+   "pruefung": "Kleine Listen der Prüfrunden 8 und 9: heutiger Tag nach der Uhr des Geräts statt Weltzeit; Name des Ordners in Hinweisen wie in der Navigation (13 Sprachen); keine alte Meldung nach dem Löschen eines Vorgangs; kein doppelter Name beim Empfangen; Antrag auf Höherstufung nie als Widerspruch oder Bescheid bezeichnet; Kontoauszug (Frage nach dem Monat bleibt im Zweifel, Verdienstausfall kein Lohn, Rücklastschrift mit Grundtext, Miete inkl. Nebenkosten, Betrag neben negativem Saldo, Person beim Paar, kein Haken ohne Zutun); Alter des Kindes nach „Alles leeren“; fertiges Schreiben weg beim Wechsel der Art; Statistik mit neuer Gerätekennung nach dem Zurücksetzen – je mit Gegenprobe; Kontoauszug beim Paar: Einkommensart im Check nur bei einer Person oder bei niemandem → nach der Person fragen statt vorzubelegen, außer die andere hat ausdrücklich kein Einkommen (26.12.2026)",
    "herkunft": "Auftrag David 21.12.2026 (App fertig für den Vertrieb), Paket 4",
    "art": "automatisch",
    "risiko": "mittel",
@@ -8752,7 +8752,7 @@
   {
    "id": "ae-anschrift-im-brief",
    "bereich": "Bedienung",
-   "pruefung": "Wohnort geheim, eigener Brieftext: Die Warnung vor der eigenen Anschrift erkennt Straße, eigene Postleitzahl und „Ort, Datum“; kein Fehlalarm bei der Stelle im selben Ort oder bei Wörtern wie „essen“ und „Hof“",
+   "pruefung": "Wohnort geheim, eigener Brieftext: Die Warnung vor der eigenen Anschrift erkennt Straße, eigene Postleitzahl und „Ort, Datum“ in jeder üblichen Schreibweise (ae, ss, Str., Bindestrich, ohne Nummer); kein Fehlalarm bei der Stelle im selben Ort oder bei Wörtern wie „essen“ und „Hof“",
    "herkunft": "Prüfer-Fund 26.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

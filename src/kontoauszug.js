@@ -760,10 +760,10 @@ var Kontoauszug = (function () {
     personVorbelegen(ergebnis, ctx && ctx.state ? ctx.state() : null);
     render(true);
   }
-  // Paar: Für wen? Nur nach dem Check, nie geraten. Steht diese Art dort nur bei Person 2, gehören die Zeilen dorthin (ein zweites Einlesen trug die
-  // Rente von Person 2 sonst auch bei Person 1 ein). Steht sie bei beiden, zählt nur deutliche Nähe zu einem ihrer Beträge (Haupt- und zweites
+  // Paar: Für wen? Nur nach dem Check, nie geraten (Entscheidung 26.12.2026). Steht diese Art dort bei beiden, zählt nur deutliche Nähe zu einem ihrer Beträge (Haupt- und zweites
   // Einkommen): höchstens 10 % daneben und bei der anderen Person mindestens dreimal so weit weg. Sonst fragt SoLo (person 0, kein Haken möglich).
-  // Sonderzahlungen und fehlende Beträge: auch fragen. Steht sie nur bei Person 1 oder nirgends: auch fragen (die Angabe von Person 2 kann noch fehlen). Tests [p4-konto], [kl-konto]
+  // Sonderzahlungen und fehlende Beträge: auch fragen. Steht sie nur bei einer Person oder bei keiner: auch fragen (die Angabe der anderen kann noch fehlen),
+  // außer genau die andere hat ausdrücklich kein Einkommen. Tests [p4-konto], [kl-konto]
   function personVorbelegen(liste, s) {
     if (!s || Number(s.adults) !== 2) return;
     EINKOMMEN.forEach(function (a) {
@@ -772,7 +772,7 @@ var Kontoauszug = (function () {
       var w1 = werte(1), w2 = werte(2);
       if (!l.length) return;
       if (!w2.length) { if (s.ek2Art !== 'ohne' || s.ek1Art === 'ohne') l.forEach(function (z) { z.person = 0; }); return; } // nur bei Person 1 oder bei niemandem eingetragen: Bei Person 2 kann sie im Check fehlen → fragen (26.12.2026); nur Person 2 ausdrücklich ohne Einkommen: Person 1
-      if (!w1.length) { l.forEach(function (z) { z.person = 2; }); return; }
+      if (!w1.length) { l.forEach(function (z) { z.person = s.ek1Art === 'ohne' ? 2 : 0; }); return; } // nur bei Person 2: ebenso fragen; Person 1 ausdrücklich ohne Einkommen: Person 2
       var offen = w1.concat(w2).some(function (x) { return !(x > 0); });
       l.forEach(function (z) {
         var nah = function (w) { return Math.min.apply(null, w.map(function (x) { return Math.abs(z.betrag - x) / x; })); };

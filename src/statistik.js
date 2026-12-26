@@ -215,7 +215,7 @@ var Statistik = (function () {
   // ---------- Zählen in der App ----------
   // c = { darf() (Beratungsmodus mit gültiger Lizenz, Speicher offen, nicht Ansicht für Ratsuchende), lesen() → Statistik oder null,
   //       schreiben(d) → false, wenn nicht gespeichert, vorgang() → id des geöffneten Vorgangs, jetzt() (Tests) }
-  var ctx = null, einmalSchon = {}, sitzung = { vg: null, gezaehlt: {}, aktuell: [] };
+  var ctx = null, einmalSchon = {}, nachholen = {}, sitzung = { vg: null, gezaehlt: {}, aktuell: [] };
   function verbinden(c) { ctx = c; }
   function lesen() { try { return ctx && ctx.lesen ? gueltig(ctx.lesen()) : null; } catch (e) { return null; } }
   // Summe einer Kategorie im laufenden Monat (z. B. 'beratung' für die Kennzahl der Berater-Startseite, src/faelle.js); nur wenn eingeschaltet, sonst null
@@ -247,12 +247,12 @@ var Statistik = (function () {
     if (sitzung.vg !== id) {
       abschluss();
       sitzung = { vg: id, gezaehlt: {}, aktuell: set };
-      set.forEach(function (x) { sitzung.gezaehlt[x] = 1; });
+      set.forEach(function (x) { if (!nachholen[id + '|' + x]) sitzung.gezaehlt[x] = 1; }); // beim letzten Abschluss nicht gespeichert: noch offen
       return;
     }
     sitzung.aktuell = set;
   }
-  // Leistung zählen, höchstens einmal je Vorgang und Monat (auch über Vorgangswechsel und Neustart: Merker z im Tresor)
+  // Leistung zählen, höchstens einmal je Vorgang und Monat (auch über Vorgangswechsel und Neustart: Merker z im Tresor). → true gezählt, false schon gezählt, null nicht gespeichert (noch offen)
   function zaehleLeistung(vgId, code) {
     if (!aktiv() || !erlaubt('leistung', code)) return false;
     var mo = monat(ctx.jetzt ? ctx.jetzt() : new Date()), d = lesen(), h = merkHash(d.g, vgId, code);
@@ -260,12 +260,12 @@ var Statistik = (function () {
     if (alt.indexOf(h) >= 0) return false;
     d = zaehlen(d, 'leistung', code, mo);
     d.z = {}; d.z[mo] = alt.concat([h]).slice(-MAX_MERK); // ältere Monate fallen weg
-    return sichern(d);
+    return sichern(d) ? true : null;
   }
   function abschluss() {
     if (!sitzung.vg || !aktiv()) return 0;
     var n = 0;
-    sitzung.aktuell.forEach(function (x) { if (!sitzung.gezaehlt[x]) { sitzung.gezaehlt[x] = 1; if (zaehleLeistung(sitzung.vg, x)) n++; } });
+    sitzung.aktuell.forEach(function (x) { if (sitzung.gezaehlt[x]) return; var r = zaehleLeistung(sitzung.vg, x), k = sitzung.vg + '|' + x; if (r === null) { nachholen[k] = 1; return; } delete nachholen[k]; sitzung.gezaehlt[x] = 1; if (r) n++; });
     return n;
   }
   if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') abschluss(); });
@@ -403,7 +403,7 @@ var Statistik = (function () {
   function zuruecksetzen() {
     if (!ui.frage(ui.t('st.reset.frage'))) return false;
     var s = lesen() || leer(false), neu = Object.assign({ v: s.t ? 2 : 1, an: s.an, g: zufallG(), m: {} }, s.t ? { t: s.t } : null); // Themen der Stelle bleiben. Neue Gerätekennung: Zählung danach ist eigenständig, sonst nähme die Leitung je Monat nur den höheren Wert ([p4-stat])
-    sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; einmalSchon = {};
+    sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; einmalSchon = {}; nachholen = {};
     if (sichern(neu) === false) { msg('st.f.technik'); return false; }
     zeichnen(); msg('st.reset.ok'); if (ui.geaendert) ui.geaendert(); return true;
   }
@@ -426,7 +426,7 @@ var Statistik = (function () {
     zeichnen();
   }
   // Nach „Alles löschen“, Wechsel der Lizenz oder der Ansicht: eingelesene fremde Dateien und Sitzungsmerker vergessen
-  function vergessen() { fremdeDateien = []; einmalSchon = {}; sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; if (ui) { msg(''); zeichnen(); } }
+  function vergessen() { fremdeDateien = []; einmalSchon = {}; nachholen = {}; sitzung = { vg: null, gezaehlt: {}, aktuell: [] }; if (ui) { msg(''); zeichnen(); } }
 
   return {
     FORMAT: FORMAT, KAT: KAT, KAT_DE: KAT_DE, FEST: FEST, namen: namen, erlaubt: erlaubt, leer: leer, gueltig: gueltig, zaehlen: zaehlen, summe: summe, jahre: jahre,
