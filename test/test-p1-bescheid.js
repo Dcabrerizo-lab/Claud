@@ -176,8 +176,8 @@ async function lauf() {
   { const bb = (z, regel) => `Regelbedarf ${eu(regel || RB)}\nKosten der Unterkunft und Heizung 600,00\nGesamtbedarf ${eu((regel || RB) + 600)}\n` + z;
     const p8 = lj(bb(`Aufrechnung 200,00\nAuszahlungsbetrag ${eu(RB + 400)}`));
     ck('[p1-aufr] Aufrechnung über 30 % (200 €) → Zahlbetrag nie die Auszahlung: leer, nachfragen, Hinweis', p8.felder['bs-b-zahl'] == null && p8.unsicher.includes('bs-b-zahl') && p8.aufrHoch === 200, [p8.felder['bs-b-zahl'], p8.aufrHoch]);
-    const s4 = L.lies(SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Bedarfe Person 1 Person 2\nRegelbedarf 506,00 506,00\nKosten der Unterkunft und Heizung 300,00 300,00\nGesamtbedarf 1.612,00\nanzurechnendes Einkommen 600,00 400,00\nAufrechnung -320,00\nAuszahlungsbetrag 292,00', 'sa');
-    ck('[p1-aufr] Sozialamt, Ehepaar, Aufrechnung 320 € über der Grenze → Zahlbetrag leer', s4.felder['ga-b-zahl'] == null && s4.unsicher.includes('ga-b-zahl'), s4.felder['ga-b-zahl']);
+    const s4 = L.lies(SA_KOPF('Grundsicherung im Alter und bei Erwerbsminderung') + 'Bedarfe Person 1 Person 2\nRegelbedarf 506,00 506,00\nKosten der Unterkunft und Heizung 300,00 300,00\nGesamtbedarf 1.612,00\nanzurechnendes Einkommen 600,00 400,00\nAufrechnung -345,00\nAuszahlungsbetrag 267,00', 'sa');
+    ck('[p1-aufr] Sozialamt, Ehepaar, Aufrechnung 345 € über der Grenze (2 × 30 % der Stufe 1) → Zahlbetrag leer', s4.felder['ga-b-zahl'] == null && s4.unsicher.includes('ga-b-zahl'), s4.felder['ga-b-zahl']);
     const vorHoch = lj(bb(`Zahlbetrag ${eu(RB + 570)}\nAufrechnung 200,00\nverbleibend ${eu(RB + 370)}`));
     ck('[p1-aufr] Gegenprobe: Zahlbetrag über der hohen Aufrechnung ist der Anspruch → bleibt (Fehlbetrag sichtbar)', vorHoch.felder['bs-b-zahl'] === RB + 570, vorHoch.felder['bs-b-zahl']);
     for (const profi of [false, true]) {

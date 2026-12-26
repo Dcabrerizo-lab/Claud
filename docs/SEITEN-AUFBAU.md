@@ -1,0 +1,54 @@
+# Seiten-Aufbau: alle Seiten nach derselben Logik
+
+Vorgabe David, 25.12.2026. Gilt für jede Seite von SoLo, neue und alte. Der Test `test/test-seiten-aufbau.js` meldet Abweichungen.
+
+## Regeln
+
+| Nr. | Regel | Heißt konkret |
+|---|---|---|
+| 1 | Handy: eine Sache pro Seite | Ein Hauptknopf. „Weiter“ unten links zuerst, „Zurück“ oben links |
+| 2 | PC ab 1024 px: links Liste oder Schritte, rechts eine Sache | Ohne Lizenz Leiste oben. Mit Lizenz Menü links und im Fall die Reiter |
+| 3 | Nur fragen, was fehlt | Bekanntes zeigen und änderbar machen, nie neu abfragen |
+| 4 | Der nächste Schritt steht oben | Fristen zuerst |
+| 5 | Details zum Aufklappen | Erst das, was jetzt zählt |
+| 6 | Gleiche Wörter | siehe unten |
+| 7 | Weißer Hintergrund, gleicher linker Rand | Farben, Abstände und Schriftgrößen nur aus den Variablen der App |
+| 8 | Beraterteile nur mit Lizenz | Sonst stehen sie nicht einmal im DOM (`[ansicht-rs]`) |
+| 9 | Kein Rücksprung zur Startseite | „Zurück“ führt eine Ebene hoch, nie weiter |
+
+**Gleiche Wörter:** Weiter · Zurück · ändern · Später · Antrag ausfüllen · Mein Ordner · Fristen · Meine Anträge · wahrscheinlich / möglich.
+
+## Bausteine
+
+`src/seitenrahmen.js` (`Rahmen`), Stile `.rahmen…` und `.pc-…` in `src/pc.css`. Farben hell und dunkel, Arabisch und große Schrift sind schon dabei.
+
+```js
+var r = Rahmen.bauen(box, { name: 'Antrag Wohngeld' });      // { links, rechts }
+Rahmen.schritte(r.links, [
+  { id: 'haus',   titel: 'Haushalt', text: '1 Kind', stand: 'fertig', fn: aendern },
+  { id: 'wohnen', titel: 'Wohnen', stand: 'jetzt' },
+  { id: 'geld',   titel: 'Geld', stand: 'offen' }
+], { h: 'Dein Antrag', jetzt: 'Du bist hier', aendern: 'ändern' });
+// rechts: eine Überschrift, eine Sache
+Rahmen.fuss(r.rechts, { haupt: { text: 'Weiter', fn: weiter }, neben: [{ text: 'Später', fn: spaeter }] });
+```
+
+| Klasse | Wofür |
+|---|---|
+| `.rahmen`, `.rahmen-links`, `.rahmen-rechts` | Zwei Spalten ab 1024 px. Am Handy und bei großer Schrift eine Spalte, die Liste steht unter dem Inhalt. Mit `nurPc: true` entfällt sie dort: nur erlaubt, wenn dieselbe Liste anders erreichbar ist |
+| `.rahmen-fuss` | Knöpfe: erst der Hauptknopf, dann die anderen als Link |
+| `.pc-knopf`, `.pc-haupt`, `.pc-link` | Knopf, Hauptknopf (höchstens einer je Seite), Link |
+| `.pc-liste`, `.pc-tabelle`, `.pc-mehr` | Liste, Tabelle, Aufklappen |
+
+- Texte kommen aus den Sprachdateien (13 Sprachen), nie aus dem Baustein.
+- Die Seite setzt keinen eigenen Rand und keinen eigenen Hintergrund.
+- Klassen nur bei echter Änderung setzen (Beobachter, sonst Endlosschleife).
+- **Druck:** Listen und Schritte der PC-Ansicht stehen nicht auf dem Papier. Regeln für den PC deshalb mit `@media screen and (min-width: 1024px)`, sonst gelten sie auch für breites Papier.
+- **Noch nicht übernommene Werte:** Wer dabei auf die Leiste tippt, bleibt einmal stehen und liest es; erst das zweite Tippen geht weiter.
+
+## Neue Seite: so geht es
+
+1. Mit `Rahmen.bauen` anfangen, eine Überschrift (`h2`), eine Sache.
+2. Zurück-Knopf mit `data-nav-zurueck` oder `Navigation.kopfHtml`.
+3. Seite in die Seitenkarte aufnehmen, dann `node test/test-seiten-aufbau.js`.
+4. Geht es wirklich nicht anders: Ausnahme mit Grund in `test/seiten-aufbau-ausnahmen.json`.

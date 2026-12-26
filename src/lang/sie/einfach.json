@@ -185,7 +185,7 @@
   "kw.imp.pinT": "Das ist mit einer PIN geschützt. Die PIN hat Ihnen Ihre Beratung gesagt.",
   "kw.imp.t": "Haben Sie von Ihrer Beratung eine Datei aus der App SoLo oder einen QR-Code bekommen? Hier können Sie das öffnen. Es wird ein neuer Eintrag gemacht. Ihre anderen Angaben bleiben gleich.",
   "kw.intro": "Ihr Klient öffnet das in seiner SoLo-App unter „Mein Ordner“. Dort wird es als neuer Vorgang gespeichert.",
-  "kw.modus.vorgang.t": "Ihr Klient bekommt alles aus diesem Vorgang: Angaben, Haushalt, Fristen, Laufzettel und Formulare. Er kann damit in seiner SoLo-App weiter machen.",
+  "kw.modus.vorgang.t": "Ihr Klient bekommt, was Sie unten ankreuzen. Er kann damit in seiner SoLo-App weiter machen. Bei den Angaben für Anträge gehen Konto und Nummern von Ihnen nie mit. In Widersprüchen, Briefen und Notizen können Aktenzeichen oder Nummern stehen. Prüfen Sie sie selbst. Von Ihrem Klienten bekommen Sie Konto und Nummern nur, wenn er sie extra ankreuzt.",
   "kw.pin.hinweis": "Sagen Sie die PIN Ihrem Klienten. Schicken Sie die PIN nicht mit dem Code oder mit der Datei.",
   "kw.qr.hilfe": "Ihr Klient macht SoLo auf. Dann: „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“.",
   "kw.qr.zuViel": "Das ist zu viel für einen QR-Code. Teilen Sie es als SoLo-Datei. Oder machen Sie weniger Haken.",
@@ -713,5 +713,9 @@
   "pb.wg.waisen.h": "Waisen-Rente: Bis zu einem bestimmten Alter zahlt man davon keine Beiträge. Das gilt für Kranken- und Pflege-Versicherung (§ 237 SGB V, § 10 Abs. 2 SGB V). SoLo rechnet mit 0 %. 10 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
   "pb.wg.rente.h": "Rente: SoLo weiß nicht, ob Sie Steuern zahlen. SoLo rechnet mit 10 % (Kranken- und Pflege-Versicherung). 20 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
   "fri.art.ein.t": "Sie haben 1 Monat Zeit. Die Zeit beginnt, wenn der Brief als zugestellt gilt. Ihr Einspruch muss bis dahin beim Amt sein.",
-  "fri.feld.bekommen.h": "Nur ausfüllen, wenn der Brief später kam, als die App denkt. Heben Sie einen Beweis auf. Zum Beispiel den Umschlag mit dem Datum."
+  "fri.feld.bekommen.h": "Nur ausfüllen, wenn der Brief später kam, als die App denkt. Heben Sie einen Beweis auf. Zum Beispiel den Umschlag mit dem Datum.",
+  "kw.imp.weggelassen": "Bei den Angaben für Anträge fehlt mindestens eine Angabe. Fragen Sie nach, wenn Sie sie brauchen.",
+  "kw.teil.aufenthaltCheck": "Ihr Aufenthalt steht auch hier: „Angaben und Formular-Eingaben“. Soll das nicht mitgehen? Dann nehmen Sie dort den Haken weg.",
+  "kw.teil.aufenthaltT": "Ohne diesen Haken fehlen diese Angaben bei den Angaben für Anträge. Haben Sie Notizen oder Briefe selbst geschrieben? Dann prüfen Sie sie bitte selbst.",
+  "kw.teil.nummernT": "Auch dabei: Wem das Konto gehört, Geschlecht, Aktenzeichen und Autokennzeichen. Die Beratung muss sie dann nicht noch einmal eintippen. Geben Sie sie nur Stellen, denen Sie vertrauen. In Ihren Notizen und Briefen können auch ohne diesen Haken Nummern stehen. Prüfen Sie sie selbst."
 }

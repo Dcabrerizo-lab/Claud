@@ -12,15 +12,22 @@ const regeln = {
 // (im Browser werden die Dateien zu einer Seite zusammengefügt, in Node per require geladen)
 const appNamen = Object.fromEntries([
   'Weitergabe', // src/weitergabe.js (QR-Code und SoLo-Datei)
+  'AkteCheckApp', // src/akte-check-app.js (Angaben aus dem Antrag auch für den Check)
+  'Arbeitsplatz', 'PcAnsicht', 'Rahmen', // src/arbeitsplatz.js, src/pc-ansicht.js, src/seitenrahmen.js
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
+  'OrtGeheim', // src/ort-geheim.js (Wohnort vor dem anderen Elternteil geheim? eine Regel)
+  'Fallzeit', 'StatBeratung', // src/fallzeit.js, src/stat-beratung.js (Beratung abschließen)
+  'BescheidAbgleich', // src/bescheid-abgleich.js (Hinweis vor der Bescheid-Prüfung)
+  'FormularStand', // src/formular-stand.js (passt ein erzeugtes Formular noch zu den Angaben?)
   'Statistik', // src/statistik.js (anonyme Statistik für Beratungsstellen)
   'Krypto', // src/krypto.js (gemeinsame Verschlüsselung für Vorgänge und Weitergabe)
   'Geraet', // src/geraet.js (Geräteschlüssel: gespeicherte Angaben immer verschlüsselt)
   'Kontoauszug', // src/kontoauszug.js (Werte vom Kontoauszug übernehmen)
-  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'Ausfuellhilfe', 'AusfuellhilfeDaten', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
+  'Rules', 'Fmt', 'Plz', 'Behoerden', 'Formulare', 'Ausfuellhilfe', 'AusfuellhilfeDaten', 'AntragswegApp', 'Antragsweg', 'Belege', 'BelegeSeite', 'Akte', 'PdfAusfuellen', 'I18N', 'I18N_EINFACH', 'PFLEGE_EINFACH',
   'BriefLesen', 'PflegeAssistent', 'Pflege', 'PflegeFragen', 'PflegeImport',
   'BescheidGSA', 'BescheidKiZ', 'BescheidSGB2', 'BescheidWG', 'Fristen', 'Nebenkosten',
-  'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'BRIEF_SIE', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',
+  'Widerspruch', 'Lizenz', 'Profi', 'BRIEF_EINFACH', 'BRIEF_SIE', 'Haushalt', 'Ausziehen', 'Schulden', 'Geld', 'Navigation', 'Schritte', 'FristenOrdner', 'Antraege', 'Aenderung', 'AenderungApp', 'AntragsStand', 'Klient', 'Suche', 'Bausteine', 'DeNetz', 'Mehrarbeit', 'Beratung', 'LIZENZ_SCHLUESSEL', 'DEMO_LIZENZ', 'Vorgaenge',
+  'Rechenweg', 'RechenwegApp', 'RechenwegKarten', 'Mehrarbeit', // src/rechenweg*.js, src/mehrarbeit.js
   'Bildlage', // src/bildlage.js (Fotos für die Texterkennung im Browser vorbereiten)
   'SprachLaden', 'SPRACH_QUELLE', // src/sprachladen.js (Sprachen nur bei Bedarf; SPRACH_QUELLE setzt scripts/build.js)
 ].map((n) => [n, 'readonly']));
@@ -29,7 +36,7 @@ module.exports = [
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   {
     // App und Erweiterungen: Browser/WebView und Node (Tests)
-    files: ['src/*.js', 'erweiterungen/*.js'],
+    files: ['src/*.js', 'src/fragen/*.js', 'erweiterungen/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'script',
@@ -65,7 +72,7 @@ module.exports = [
   },
   {
     // Browsertests (Playwright): Code in page.evaluate() läuft in der Seite
-    files: ['test/a11y.js', 'test/a11y-pflege.js', 'test/a11y-pruefen.js', 'test/app-test.js', 'test/app-test-pflege.js', 'test/app-test-scanner.js', 'test/e2e-*.js', 'test/test-trennung-browser.js', 'test/test-begruessung-browser.js', 'test/test-lizenz-neustart-browser.js', 'test/erweiterungen/e2e-*.js',
+    files: ['test/a11y.js', 'test/a11y-pflege.js', 'test/a11y-pruefen.js', 'test/app-test.js', 'test/app-test-pflege.js', 'test/app-test-scanner.js', 'test/app-test-vordruck.js', 'test/test-antrag-wahl-browser.js', 'test/test-antrag-sprache-browser.js', 'test/test-antrag-vorab-browser.js', 'test/e2e-*.js', 'test/test-trennung-browser.js', 'test/test-begruessung-browser.js', 'test/test-lizenz-neustart-browser.js', 'test/test-antraege-einbau-browser.js', 'test/antraege-fahrer.js', 'test/test-antragsweg-app-browser.js', 'test/test-aenderung-app-browser.js', 'test/test-ort-geheim-browser.js', 'test/test-sprachwechsel-ruhe-browser.js', 'test/test-pc-knoepfe-browser.js', 'test/test-belege-browser.js', 'test/erweiterungen/e2e-*.js',
       'tools/emulator-bedienung.js', 'tools/emulator-fotos.js', 'tools/netz-bedienung.js', 'tools/store-bilder.js'],
     languageOptions: { globals: { ...globals.browser, ...appNamen } },
   },
