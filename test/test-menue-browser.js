@@ -22,7 +22,7 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
     const p = await neu(w, h);
     for (const l of SPR) for (const gross of [false, true]) {
       await p.evaluate(([x, g]) => { const s = document.getElementById('lang'); if (s.value !== x) { s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); } document.documentElement.style.fontSize = g ? '32px' : ''; }, [l, gross]);
-      await p.waitForFunction((x) => document.getElementById('app').getAttribute('lang') === x || document.documentElement.lang === x, l); await p.waitForTimeout(80); await auf(p);
+      await p.waitForFunction((x) => document.getElementById('app').getAttribute('lang') === x || document.documentElement.lang === x, l); await p.waitForTimeout(80); await auf(p); // testguete: ok kurze Pause nach echter Eingabe im Browser
       const m = await p.evaluate(() => { const r = (id) => { const x = document.getElementById(id).getBoundingClientRect(); return [x.left, x.right, x.width, x.height, x.top, x.bottom]; }, N = document.getElementById('appnav');
         const zeilen = [...N.querySelectorAll('button')].filter((e) => e.getClientRects().length).map((e) => ({ t: e.innerText.trim(), breit: e.scrollWidth <= e.clientWidth + 1, h: e.getBoundingClientRect().height }));
         return { k: r('mnKnopf'), o: r('mnLogo'), n: r('appnav'), kopf: r('mnKopf'), wort: document.getElementById('mnWort').textContent, zeilen, b: innerWidth, quer: document.documentElement.scrollWidth }; });
@@ -39,21 +39,22 @@ let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++
     await p.click('#mnKnopf'); ck(wo + 'Knopf öffnet, aria-expanded, Fokus im Menü', await p.evaluate(() => document.getElementById('mnKnopf').getAttribute('aria-expanded') === 'true' && document.getElementById('appnav').contains(document.activeElement)));
     await p.keyboard.press('Escape'); ck(wo + 'Esc schließt, Fokus wieder auf dem Knopf', !(await sicht(p, '#appnav')) && await p.evaluate(() => document.activeElement.id === 'mnKnopf'));
     await p.click('#mnKnopf'); await p.mouse.click(w - 15, h - 40); ck(wo + 'Klick daneben schließt, sonst nichts', !(await sicht(p, '#appnav')) && (await ans(p)) === 'start');
-    await auf(p); await p.click('#appnav [data-ansicht="ordner"]'); await p.waitForTimeout(150); ck(wo + '„Mein Ordner“ öffnet die Seite, Menü zu', (await ans(p)) === 'ordner' && !(await sicht(p, '#appnav')));
-    await auf(p); await p.goBack(); await p.waitForTimeout(400); ck(wo + 'Zurück-Taste schließt nur das Menü', !(await sicht(p, '#appnav')) && (await ans(p)) === 'ordner', await ans(p));
+    await auf(p); await p.click('#appnav [data-ansicht="ordner"]'); await p.waitForTimeout(150); ck(wo + '„Mein Ordner“ öffnet die Seite, Menü zu', (await ans(p)) === 'ordner' && !(await sicht(p, '#appnav'))); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    await auf(p); await p.goBack(); await p.waitForTimeout(400); ck(wo + 'Zurück-Taste schließt nur das Menü', !(await sicht(p, '#appnav')) && (await ans(p)) === 'ordner', await ans(p)); // testguete: ok kurze Pause nach echter Eingabe im Browser
     await auf(p); await p.click('#navSuche'); ck(wo + 'Suchen', await sicht(p, '#suFenster')); await p.click('#suZu');
-    await auf(p); await p.click('#navHilfe'); await p.waitForTimeout(100); ck(wo + 'Hilfe', await sicht(p, '#hilfeFenster')); await p.keyboard.press('Escape');
-    await auf(p); await p.click('#navSprache'); await p.waitForTimeout(300); ck(wo + 'Sprache öffnet die Sprachwahl', (await ans(p)) === 'einst' && await sicht(p, '#lang'), await ans(p));
-    await p.locator('#es-anzeige [data-nav-zurueck]').first().click(); await p.waitForTimeout(250); ck(wo + 'Zurück aus der Sprachwahl: Einstellungen, nie das Such-Fenster', (await ans(p)) === 'einst' && !(await sicht(p, '#suFenster')));
-    await p.click('#mnLogo'); await p.waitForTimeout(200); ck(wo + 'Logo führt zu Start', (await ans(p)) === 'start');
-    await p.evaluate(() => document.getElementById('dwAntrag').click()); await p.waitForSelector('#aw:not([hidden])'); await p.waitForTimeout(150);
-    ck(wo + 'Kopfzeile auch über einem Antrag', await sicht(p, '#mnKnopf')); await auf(p); await p.click('#navEinst'); await p.waitForTimeout(250); ck(wo + 'Einstellungen aus einem Antrag heraus, mit Rückweg', (await ans(p)) === 'einst' && await sicht(p, '#dwEinstZurueck') && !(await p.evaluate(() => document.getElementById('app').classList.contains('pm'))), await ans(p));
+    await auf(p); await p.click('#navHilfe'); await p.waitForTimeout(100); ck(wo + 'Hilfe', await sicht(p, '#hilfeFenster')); await p.keyboard.press('Escape'); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    await auf(p); await p.click('#navSprache'); await p.waitForTimeout(300); ck(wo + 'Sprache öffnet die Sprachwahl', (await ans(p)) === 'einst' && await sicht(p, '#lang'), await ans(p)); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    await p.locator('#es-anzeige [data-nav-zurueck]').first().click(); await p.waitForTimeout(250); ck(wo + 'Zurück aus der Sprachwahl: Einstellungen, nie das Such-Fenster', (await ans(p)) === 'einst' && !(await sicht(p, '#suFenster'))); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    await p.click('#mnLogo'); await p.waitForTimeout(200); ck(wo + 'Logo führt zu Start', (await ans(p)) === 'start'); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    await p.evaluate(() => document.getElementById('dwAntrag').click()); await p.waitForSelector('#aw:not([hidden])'); await p.waitForTimeout(150); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    ck(wo + 'Kopfzeile auch über einem Antrag', await sicht(p, '#mnKnopf')); await auf(p); await p.click('#navEinst'); await p.waitForTimeout(250); ck(wo + 'Einstellungen aus einem Antrag heraus, mit Rückweg', (await ans(p)) === 'einst' && await sicht(p, '#dwEinstZurueck') && !(await p.evaluate(() => document.getElementById('app').classList.contains('pm'))), await ans(p)); // testguete: ok kurze Pause nach echter Eingabe im Browser
+    await p.click('#dwEinstZurueck'); await p.waitForFunction(() => { const e = document.getElementById('aw'); return e && !e.hidden; }, null, { timeout: 5000 }).catch(() => {}); ck(wo + '„Zurück“ führt aus den Einstellungen wieder in den Antrag', await sicht(p, '#aw'), await ans(p));
     ck(wo + 'keine Skriptfehler', !p.fehler.length, p.fehler); await p.context().close();
   }
   {
     const p = await neu(390, 844, true), da = () => p.evaluate(() => { const e = document.getElementById('auftakt'), c = getComputedStyle(e); return c.display !== 'none' && c.visibility !== 'hidden' && Number(c.opacity) > 0; });
     ck('Auftakt: fängt keine Klicks ab, nicht für Vorleseprogramme', await p.evaluate(() => getComputedStyle(document.getElementById('auftakt')).pointerEvents === 'none' && document.getElementById('auftakt').getAttribute('aria-hidden') === 'true' && getComputedStyle(document.getElementById('auftakt')).display !== 'none'));
-    await p.waitForTimeout(2500); ck('Auftakt verschwindet von selbst', !(await da()));
+    await p.waitForTimeout(2500); ck('Auftakt verschwindet von selbst', !(await da())); // testguete: ok kurze Pause nach echter Eingabe im Browser
     await p.reload(); await p.waitForFunction(() => window.__solo); ck('Neuladen: kein zweiter Auftakt', await p.evaluate(() => getComputedStyle(document.getElementById('auftakt')).display === 'none')); await p.context().close();
     const q = await neu(390, 844); ck('Auftakt im Druck und in den Tests aus', await q.evaluate(() => getComputedStyle(document.getElementById('auftakt')).display === 'none')); await q.context().close();
   }

@@ -113,8 +113,8 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   const lab = d.querySelector('label[for="suFeld"]');
   const fen = d.getElementById('suFenster'), lupeS = d.getElementById('suLupeStart');
   const sichtbar = (el) => w.getComputedStyle(el).display !== 'none';
-  check('Startseite: kein sichtbares Suchfeld, nur die Lupe in der Kopfzeile', fen.hidden && fen.contains(feld) && !d.getElementById('v-start').contains(feld) && lupeS.closest('header.top') && sichtbar(lupeS) && lupeS.getAttribute('aria-label') === 'Suchen');
-  lupeS.focus(); lupeS.click(); await warte(30);
+  check('Startseite: kein sichtbares Suchfeld und keine Lupe, „Suchen“ steht im Menü', fen.hidden && fen.contains(feld) && !d.getElementById('v-start').contains(feld) && !sichtbar(lupeS) && d.getElementById('navSuche').textContent.trim() === 'Suchen');
+  const menue = d.getElementById('mnKnopf'); menue.focus(); menue.click(); d.getElementById('navSuche').click(); await warte(30);
   check('Startseite: Lupe öffnet das Such-Fenster, Fokus im Feld', !fen.hidden && d.activeElement === feld);
   check('DOM: Beschriftung „Was suchst du?“ (label) und Platzhalter', lab && lab.textContent === 'Was suchst du?' && feld.placeholder === 'Was suchst du?');
   check('DOM: Suchbereich role=search, Trefferzahl aria-live', d.getElementById('suSuche').getAttribute('role') === 'search' && status.getAttribute('aria-live') === 'polite');
@@ -171,7 +171,7 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
     check('DOM: Zurück von ' + id + ' → Startseite mit Suche', n2.ansicht === 'start' && !fen.hidden && feld.value === q && box.querySelector('button[data-ziel="' + id + '"]') && d.activeElement === feld, n2);
   }
   feld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte(30);
-  check('DOM: Esc schließt das Fenster auf der Startseite, Fokus auf die Lupe', fen.hidden && d.activeElement === lupeS);
+  check('DOM: Esc schließt das Fenster auf der Startseite, Fokus auf den Menü-Knopf', fen.hidden && d.activeElement === menue);
   // Danach öffnet die Startkachel „Geld und Schulden“ wieder die Übersicht (kein alter Unterstand)
   if (FASSUNG_START) check('[suche-start] Start: keine Startkachel Geld', !d.getElementById('goGeld') || d.getElementById('goGeld').hidden || !!d.getElementById('goGeld').closest('[hidden]'));
   else {
@@ -181,7 +181,7 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   }
   // Lupe auf allen anderen Seiten: Such-Fenster mit demselben Feld
   const lupe = d.getElementById('suLupe');
-  check('Lupe: auf der Startseite nur eine Lupe (die in der Kopfzeile)', w.__solo.nav().ansicht === 'start' && !sichtbar(lupe) && sichtbar(lupeS));
+  check('Lupe: auf der Startseite keine (Suchen steht im Menü)', w.__solo.nav().ansicht === 'start' && !sichtbar(lupe) && !sichtbar(lupeS));
   check('Lupe: aria-label „Suchen“', lupe.getAttribute('aria-label') === 'Suchen' && fen.getAttribute('role') === 'dialog' && fen.getAttribute('aria-modal') === 'true');
   if (FASSUNG_START) { d.querySelector('#appnav button[data-ansicht="einst"]').click(); await warte(60); d.querySelector('#einstListe .zeile[data-seite="anzeige"]').click(); await warte(60); } else {
     d.getElementById('goGeld').click(); await warte(60);
@@ -191,10 +191,10 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   const such = d.documentElement.classList.contains('design-weich') ? d.getElementById('navSuche') : lupe;
   const vorher = w.__solo.nav().ebene.pfad;
   check('Lupe: sichtbar auf Unterseite', sichtbar(such) && vorher === (FASSUNG_START ? 'einst/anzeige' : 'sparen/inkasso'), vorher);
-  such.focus(); such.click(); await warte(30);
+  menue.focus(); menue.click(); such.click(); await warte(30);
   check('Lupe: Fenster offen, Fokus im Feld, Feld im Fenster', !fen.hidden && d.activeElement === feld && fen.contains(feld) && d.getElementById('inhalt').inert);
   feld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte(30);
-  check('Lupe: Esc schließt, Seite bleibt, Fokus zurück auf Lupe, Feld wieder auf der Startseite', fen.hidden && w.__solo.nav().ebene.pfad === vorher && d.activeElement === such && fen.contains(feld) && !d.getElementById('inhalt').inert, [w.__solo.nav().ebene.pfad, d.activeElement && d.activeElement.id]);
+  check('Lupe: Esc schließt, Seite bleibt, Fokus zurück auf den Menü-Knopf, Feld wieder auf der Startseite', fen.hidden && w.__solo.nav().ebene.pfad === vorher && d.activeElement === menue && fen.contains(feld) && !d.getElementById('inhalt').inert, [w.__solo.nav().ebene.pfad, d.activeElement && d.activeElement.id]);
   such.click(); await warte(30);
   cap.listener.backButton(); await warte(60);
   check('Lupe: Android-Zurück schließt nur das Fenster', fen.hidden && w.__solo.nav().ebene.pfad === vorher, w.__solo.nav().ebene.pfad);

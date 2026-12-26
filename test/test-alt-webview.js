@@ -341,7 +341,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
     page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_FILE_NOT_FOUND|404/.test(m.text())) fehler.push('Konsole: ' + m.text()); });
     await page.addInitScript(ENTFERNEN);
     await page.goto('http://127.0.0.1:' + server.address().port + '/index.html');
-    await page.waitForSelector('#appnav', { timeout: 30000 });
+    await page.waitForSelector('#appnav', { state: 'attached', timeout: 30000 });
     const umgebung = await page.evaluate(() => ({ gt: typeof globalThis !== 'undefined', fe: typeof Object.fromEntries, rc: typeof Element.prototype.replaceChildren, nf: (() => { try { return new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', currencyDisplay: 'narrowSymbol' }).format(5); } catch (e) { return e.message; } })() }));
     ok('Browser: Ergänzung aktiv trotz entfernter Funktionen', umgebung.gt && umgebung.fe === 'function' && umgebung.rc === 'function' && /5,00\s€/.test(umgebung.nf), umgebung);
     await page.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.offsetParent !== null) b.click(); });
@@ -370,7 +370,7 @@ const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
       const p = await browser.newPage({ viewport: { width: 360, height: 640 }, locale: sprache });
       await p.addInitScript(() => { const store = {}; const leer = () => Promise.resolve({}); window.Capacitor = { getPlatform: () => 'android', isNativePlatform: () => true, Plugins: { Preferences: { get: (o) => Promise.resolve({ value: o.key in store ? store[o.key] : null }), set: (o) => { store[o.key] = o.value; return Promise.resolve(); }, remove: (o) => { delete store[o.key]; return Promise.resolve(); } }, Share: { share: leer }, Clipboard: { write: leer }, Browser: { open: leer }, Filesystem: { writeFile: () => Promise.resolve({ uri: 'x' }), deleteFile: leer } } }; });
       await p.goto('http://127.0.0.1:' + server.address().port + '/index.html');
-      await p.waitForSelector('#appnav', { timeout: 30000 });
+      await p.waitForSelector('#appnav', { state: 'attached', timeout: 30000 });
       await p.evaluate(() => { const b = document.getElementById('firstOk'); if (b && b.offsetParent !== null) b.click(); });
       await p.waitForTimeout(600);
       const erg = {};

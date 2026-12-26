@@ -269,7 +269,7 @@ async function werkzeuge() {
   if (s.w.Bausteine) s.w.Bausteine.hilfeSchliessen(false);
   ck('[bw-faelle-nav] Hinweis im Kopf: „Beratungsmodus · Test-Beratungsstelle“ mit „Ansicht für Ratsuchende zeigen“, vor dem Kopf der Seite', text(s.$('beratungBandT')) === 'Beratungsmodus · Test-Beratungsstelle' && sicht(s.$('rsAnBand')) && s.$('beratungBand').nextElementSibling === s.d.querySelector('header.top'));
   // Skizze A (14.12.2026): Seitenleiste am PC zeigt Fälle (start), Fristen, Suche, Statistik (nur eingeschaltet), Einstellungen, Hilfe; „Mein Ordner“ nur Handy/Tablet (CSS)
-  ck('[bw-faelle-nav] Menü: Start/Fälle, Mein Ordner, Fristen, Suche, Statistik, Hilfe, Einstellungen', [...s.d.querySelectorAll('#appnav button')].map((b) => b.getAttribute('data-ansicht') || b.id).join() === 'start,ordner,navFristen,navSuche,navStat,navHilfe,einst');
+  ck('[bw-faelle-nav] Menü: Start/Fälle, Mein Ordner, Fristen, Suche, Statistik, Sprache, Hilfe, Einstellungen', [...s.d.querySelectorAll('#appnav button')].map((b) => b.getAttribute('data-ansicht') || b.id).join() === 'start,ordner,navFristen,navSuche,navStat,navSprache,navHilfe,einst');
   ck('[bw-faelle-werkzeuge] keine Skriptfehler', s.errors.length === 0, s.errors);
 }
 

@@ -208,7 +208,7 @@
   .pa-weiter { margin: 18px 0 8px; }
   .pa-links { list-style: none; padding: 0; margin: 4px 0 16px; display: grid; }
   .pa-links li .linkbtn { text-decoration: none; font-weight: 530; padding: 10px 0; }
-  #leistungenKopf.pa-fest { position: sticky; top: 0; z-index: 5; background: var(--bg); } /* Rückweg zur Pflege-Ergebnisseite bleibt beim Scrollen sichtbar */
+  #leistungenKopf.pa-fest { position: sticky; top: calc(var(--mn-h, 0px) + env(safe-area-inset-top, 0px)); z-index: 5; background: var(--bg); } /* Rückweg zur Pflege-Ergebnisseite bleibt beim Scrollen sichtbar */
   .pa-grad { font-size: 1.9em; }
   /* Ergebnisseite der Einschätzung: Kacheln in der Form der Startseite (höchstens 3) */
   .pa-kacheln { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr)); gap: 12px; margin: 18px 0 8px; }
@@ -533,7 +533,7 @@
     .zs-zeile > .zs-zelle, .zs-zeile.zs-de-zeigen > .zs-links, .zs-zeile > .zs-rechts { display: flex; flex-direction: column; }
     .zs-zelle > * { flex: 1 1 auto; }
     .zs-zelle > :not(article):not(section):not(.weg-gruppe):not(details) { flex: 0 0 auto; }
-    .zs-kopf { display: grid; position: sticky; top: 0; z-index: 2; background: var(--bg); padding: 6px 0; border-bottom: 2px solid var(--line); }
+    .zs-kopf { display: grid; position: sticky; top: calc(var(--mn-h, 0px) + env(safe-area-inset-top, 0px)); z-index: 2; background: var(--bg); padding: 6px 0; border-bottom: 2px solid var(--line); }
     .zs-knopf { display: none; }
     .zs-sum-de { display: block; font-size: var(--fs-xs); font-weight: 400; color: var(--muted); }
     .cols:has(#cards.zs-an) { grid-template-columns: minmax(0, 1fr); } /* Ergebnis zweispaltig: volle Breite statt Spalte neben dem Fragebogen */
@@ -2125,7 +2125,7 @@
   html.mn-auf .mn-grund { display: block; position: fixed; inset: 0; z-index: 28; background: var(--overlay); }
   html.design-weich #appnav { display: none; }
   html.design-weich.mn-auf #appnav { position: fixed; top: calc(var(--mn-h) + env(safe-area-inset-top, 0px)); bottom: 0; left: auto; right: auto; inset-inline-start: 0; z-index: 29; order: 0; box-sizing: border-box; display: flex; flex-flow: column nowrap; align-items: stretch; justify-content: flex-start; gap: 4px;
-    width: 320px; width: min(20rem, 88vw); max-width: none; margin: 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); overflow-y: auto; background: var(--surface); border: 0; border-inline-end: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+    width: 320px; width: min(20rem, 88vw); max-width: none; margin: 0; padding: 12px max(12px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); overflow-y: auto; background: var(--surface); border: 0; border-inline-end: 1px solid var(--line); border-radius: 0; box-shadow: none; }
   html.design-weich #appnav > button { display: flex; flex: none; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; width: 100%; min-height: 52px; margin: 0; padding: 8px 14px; border: 0; border-radius: 10px; background: none; color: var(--ink); font-size: 1.0625rem; font-weight: 430; line-height: 1.25; text-align: start; }
   html.design-weich #appnav > button > span { display: block; min-width: 0; max-width: none; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
   html.design-weich #appnav > button svg { flex: none; width: 24px; height: 24px; stroke-width: 1.6; }
@@ -2141,13 +2141,16 @@
     html.design-weich.ber-an #appnav > [data-ansicht="start"] > .nav-ber { display: block !important; }
     html.design-weich.ber-an.bw-nur-fristen #appnav > [data-ansicht="start"], html.design-weich.ber-an.st-seite #appnav > [data-ansicht="einst"] { background: none; font-weight: 430; }
   }
+  /* Fokusrahmen auf dunklen Flächen gelbgrün statt dunkelgrün */
+  html.design-weich :is(.naechst, .sk-haupt, .pc-start > .pc-seite) :focus-visible, html.design-weich .sk-haupt:focus-visible { outline-color: var(--marke-hell); }
+  html.design-weich .undo { bottom: calc(16px + var(--unten, 0px) + env(safe-area-inset-bottom, 0px)); }
   /* Hilfe, Einstellungen und Suchen stehen im Menü: die Knöpfe oben rechts entfallen */
   html.design-weich .werkzeuge, html.design-weich .top :is(.hilfe-knopf, .su-lupe-knopf) { display: none !important; }
   html.design-weich .app { --wz: 0px; --wzh: 0px; }
   /* Unten steht keine Leiste mehr */
   html.design-weich .jump, html.design-weich .erg-fest { bottom: 0; } html.design-weich .erg-fest { padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
   @media (max-width: 767px) { html.design-weich .app > .shell { padding-top: 16px; } }
-  @media (max-height: 420px) { html.design-weich { --mn-h: 52px; } .mn-kopf { position: relative; top: 0; } html.design-weich.mn-auf #appnav { top: 0; padding-top: 64px; } html.mn-auf .mn-kopf { position: sticky; } }
+  @media (max-height: 420px) { html.design-weich { --mn-h: 52px; } .mn-kopf { padding-block: 2px; } } /* Handy quer */
   @media print { .mn-kopf, .mn-grund, .auftakt { display: none !important; } }
   /* ===== Auftakt (David 26.12.2026): das Logo füllt beim Öffnen kurz den Bildschirm und blendet dann zur Startseite über. Nur Bild: fängt keine Klicks ab, nicht für
      Vorleseprogramme; einmal je Sitzung (src/menue.js). */

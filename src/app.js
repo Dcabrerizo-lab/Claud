@@ -4491,7 +4491,7 @@
   // Am PC bleibt die Leiste auch über Antrag, Mappe und Ausfüllhilfe stehen (docs/SEITEN-AUFBAU.md): Wer dort wechselt, schließt das Blatt. Angefangenes ist gespeichert
   function leisteBlattZu() {
     if (!$('ergBlatt').hidden) ebSchliessen(); if (window.Klient && Klient.offen()) Klient.schliessen(); if (!$('legal').hidden) closeLegal(); if (window.Kontoauszug && Kontoauszug.offen()) Kontoauszug.schliessen();
-    if (window.AntragswegApp && AntragswegApp.offen()) AntragswegApp.schliessen(); if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) Ausfuellhilfe.schliessen(); if (!$('mappe').hidden) closeMappe();
+    if (window.AntragswegApp && AntragswegApp.offen()) AntragswegApp.schliessen(); if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) Ausfuellhilfe.schliessen(); if (window.StatBeratung && StatBeratung.offen()) StatBeratung.zuruecksetzen(); if (!$('mappe').hidden) closeMappe();
   }
   // Vorwärts (Browser, Wischen vom rechten Rand): die Ebene wieder öffnen, soweit sie sich aus dem Pfad ergibt
   function navVor(pfad) {

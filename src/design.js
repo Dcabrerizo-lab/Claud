@@ -91,7 +91,7 @@ var Design = (function () {
     var a = ansicht(); if (a === 'einst') return; // schon in den Einstellungen: Rückweg bleibt
     var v = $('v-' + a), u = v && v.querySelector('.unterseite[data-seite]:not([hidden])'), af = $('afh');
     var afhOffen = sichtbar(af), mappeOffen = sichtbar($('mappe'));
-    herkunft = { a: a, us: u ? u.getAttribute('data-seite') : null, mappe: mappeOffen || (afhOffen && !!$('mappeMake') && mappeUnterAfh), afh: afhOffen ? { id: afhAktiv() } : null, y: window.scrollY || 0 };
+    herkunft = { a: a, us: u ? u.getAttribute('data-seite') : null, mappe: mappeOffen || (afhOffen && !!$('mappeMake') && mappeUnterAfh), antrag: typeof AntragswegApp !== 'undefined' && AntragswegApp && AntragswegApp.offen() ? AntragswegApp.offenId() : '', afh: afhOffen ? { id: afhAktiv() } : null, y: window.scrollY || 0 };
   }
   var mappeUnterAfh = false;
   function zurueckZeigen() {
@@ -111,6 +111,7 @@ var Design = (function () {
     nachAnsicht(h.a, function () {
       if (h.us) unterseiteOeffnen(h.a, h.us);
       if (h.mappe) mappeOeffnen();
+      if (h.antrag) AntragswegApp.oeffnen(h.antrag); // mitten im Antrag in die Einstellungen (z. B. Sprache): wieder dorthin
       if (h.afh && afh()) afh().oeffnen(h.afh.id);
       setTimeout(function () { try { window.scrollTo(0, h.y); } catch (e) { /* ohne Bildlauf */ } }, 60);
     });
