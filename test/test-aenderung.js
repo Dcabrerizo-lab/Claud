@@ -48,7 +48,7 @@ const kurz = (r) => r.eintraege.map((e) => [e.leistung, e.art, keys(e), zeit(e),
     const a = v(['kindergeld', 'kiz'], nein(mit18), { alt: mit18 }), b = v(['kindergeld', 'kiz'], nein(ohne), { alt: ohne });
     ck('[aend-auszug] Kind ab 18, jetzt „niemand in Ausbildung“ → Änderung „Schule oder Ausbildung“', !!a.je.kindergeld && keys(a.je.kindergeld).includes('ausbildung'), kurz(a));
     ck('[aend-auszug] Gegenprobe: ohne Kind ab 18 keine Änderung', b.nichts, kurz(b)); }
-  ck('[aend-auszug] neue Angabe in src/rules.js fehlt in src/aenderung.js', ![...gelesen].some((k) => !['heute', 'bezug', 'ohneWege'].includes(k) && !A.ALLE.includes(k)), [...gelesen].filter((k) => !A.ALLE.includes(k)));
+  ck('[aend-auszug] neue Angabe in src/rules.js fehlt in src/aenderung.js', ![...gelesen].some((k) => !['heute', 'bezug', 'ohneWege', 'wgAbzugFest' /* nur Anzeige „Wohngeld genauer“, nie gespeichert */].includes(k) && !A.ALLE.includes(k)), [...gelesen].filter((k) => !A.ALLE.includes(k)));
 }
 {
   const m = A.merken(mit({ gdb: '50', name: 'Maria', geb: '1990-01-01' }), 'kindergeld', T0, 'abgeschickt');

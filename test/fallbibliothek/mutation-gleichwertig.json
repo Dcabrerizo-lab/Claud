@@ -788,7 +788,7 @@
   },
   {
    "quelle": "eigen",
-   "mutation": "wgEinkommen: > → >= in „pers.forEach(function (x, i) { const p = persNr(x, i); if (x[1] > 0) abHi[p] = Math.max(abHi[p] || 0, tab(x)[1“",
+   "mutation": "wgEinkommen: > → >= in „pers.forEach(function (x, i) { const p = persNr(x, i); if (x[1] > 0) abHi[p] = Math.max(abHi[p] || 0, tab(x, p“",
    "art": "Gleichstand ohne Wirkung",
    "grund": "Gleichstand in 200+ Eingaben aller Tests, Ergebnis von evaluate (Karten, Stufen, Texte, Wege) dabei mit und ohne Änderung gleich (nachgerechnet 12.12.2026)"
   },
