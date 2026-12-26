@@ -344,6 +344,10 @@ async function lauf() {
     ck('[p1-frist] Datum berichtigt, noch einmal gemerkt → nur die neue Frist im Ordner', a.fristen().length === 1 && a.fristen()[0].basis.datum === '2026-12-11' && /ersetzt/.test(a.s.$('bs-fristbox').textContent), a.fristen());
     const rk = [...a.s.$('bs-fristbox').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent)); if (rk) rk.click(); await K.warte(100);
     ck('[p1-frist] „Rückgängig“ → die alte Frist ist wieder da', a.fristen().length === 1 && a.fristen()[0].basis.datum === B.DATUM.iso, a.fristen());
+    // [vf-fremd] Nach „Rückgängig“ ist die zurückgeholte Frist wieder die eigene (zurueck): erneutes Berichtigen mit gleicher Nummer ersetzt sie
+    a.tipp('bs-datum', '2026-12-10'); await K.warte(100); await merk();
+    ck('[vf-fremd] nach „Rückgängig“ gleiche Nummer berichtigt → genau eine Frist, „ersetzt“', a.fristen().length === 1 && a.fristen()[0].basis.datum === '2026-12-10' && /ersetzt/.test(a.s.$('bs-fristbox').textContent), a.fristen().map((f) => f.basis.datum));
+    { const rk3 = [...a.s.$('bs-fristbox').querySelectorAll('button')].find((b) => /Rückgängig/.test(b.textContent)); if (rk3) rk3.click(); await K.warte(100); }
     a.tipp('bs-datum', '2026-12-08'); a.tipp('bs-bg', '99999//0054321'); await K.warte(100); await merk();
     ck('[p1-frist] von Hand anderer Bescheid (andere Nummer) → eigene Frist, die erste bleibt', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === B.DATUM.iso), [a.fristen().map((f) => f.basis.datum), a.s.$('bs-datum').value]);
     a.lies(A.replace(/Datum: [\d.]+/, 'Datum: 15.12.2026')); await K.warte(100); await merk();
