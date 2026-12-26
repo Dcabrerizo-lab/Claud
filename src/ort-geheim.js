@@ -92,7 +92,7 @@ var OrtGeheim = (function () {
   function kasten(ids, namen, o) {
     o = o || {}; if (!ctx || !ids.length) return null; var a = akte(), l = ids.map(fuer), g = l.indexOf('ja') >= 0 ? 'ja' : l.indexOf('offen') >= 0 ? 'offen' : '';
     if (!g && !(beantwortet(a) && ids.some(function (id) { return betrifft(id, a, ctx.state(), ctx.antraege()); }))) return null;
-    var b = el('div', 'og-kasten' + (g === 'offen' ? ' notice warn' : '')), m = el('p', 'msg'); inSprache(b); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Anschrift in den Schreiben'); b.setAttribute('data-og', g || 'nein'); m.setAttribute('role', 'status');
+    var b = el('div', 'og-kasten' + (g === 'offen' ? ' card' : '')), m = el('p', 'msg'); inSprache(b); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Anschrift in den Schreiben'); b.setAttribute('data-og', g || 'nein'); m.setAttribute('role', 'status');
     var knopf = function (cls, t, fn) { var k = el('button', cls, t); k.type = 'button'; k.addEventListener('click', fn); return k; };
     var los = function (x) { return function () { if (!antworten(x)) { m.textContent = TEXT.fehler; return; } if (o.nach) o.nach(); }; };
     var frage = function () {
