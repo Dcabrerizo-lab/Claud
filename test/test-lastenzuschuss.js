@@ -87,6 +87,7 @@ L.forEach((f) => { const ziele = []; Object.keys(f.felder).forEach((x) => { if (
       const f = F.FASSUNGEN.find((x) => x.id === id), neu = await W.widgets(await P.getDocument({ data: r.bytes.slice(), verbosity: 0 }).promise), such = (z) => neu.filter((w) => (Array.isArray(z) ? w.name === z[0] && w.aus === z[1] : w.name === z))[0];
       const falsch = l.filter((x) => { const z = f.felder[x.k]; if (!z || r.zuLang.includes(x.k)) return false; return x.k === 'iban' ? z.map((q) => such(q).wert).join('') !== x.wert : x.wert == null ? such(z).wert !== 'x' : such(z).wert !== x.wert; });
       ck(datei + ': Fassung erkannt, alles wieder lesbar', r.fassung === id && !falsch.length && !r.zuLang.length, r.fassung + ' ' + JSON.stringify(falsch.slice(0, 5)) + ' zu lang ' + r.zuLang + ' ohne Feld ' + r.ohneFeld);
+      if (datei === 'L_SN') for (const [plz, ort, da] of [['01067', 'Dresden', true], ['04109', 'Leipzig', false]]) { const c = voll(); Object.assign(c.personen[0], { plz, ort }); c.wg.wohnung = W.wohnungJetzt(c); const q = await W.fuellen(P, b, W.eintraege(c, PRIV(), TAG, 'SN')), amt = (await W.widgets(await P.getDocument({ data: q.bytes.slice(), verbosity: 0 }).promise)).find((w) => w.name === 'LZ1.0-MTF_AllgAnschWoGB').wert; ck('sächsische Datei, Wohnort ' + ort + ': Stelle ' + (da ? 'bleibt' : 'geleert'), /Dresden/.test(amt) === da && q.behoerdeLeer === !da, amt); }
       if (process.env.WG_AUS) fs.writeFileSync(path.join(process.env.WG_AUS, datei + '.pdf'), r.bytes);
     }
   }

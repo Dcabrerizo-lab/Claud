@@ -1,4 +1,4 @@
-// „Meine Angaben“ und „Stimmt alles?“ (src/antragsfragen.js, angaben): alle Fragen-Tabellen, zufällige Haushalte. Marke [angaben-voll]. Aufruf: node test/test-angaben-vollstaendig.js [Zahl der Haushalte]
+// „Meine Angaben“ und „Stimmt alles?“ (src/antragsfragen.js, angaben): alle Fragen-Tabellen, zufällige Haushalte.  Aufruf: node test/test-angaben-vollstaendig.js [Zahl der Haushalte]
 //  1. Nichts fehlt: Jede beantwortete Pflichtfrage, die ohne ihre Antwort wieder offen wäre, steht in der Liste, bei Fragen je Person mit dieser Person (Prüfer-Fund L5, 26.12.2026: Mehrbedarf des Kindes, Geburtstage der Kinder verschwunden)
 //     Fragen zu einer dritten Person (Elternteil, Vertretung) merkt sich erst der Bildschirm beim Antworten: prüft test/test-antragsfragen.js
 //  2. Nichts doppelt: Zwei Zeilen mit demselben Kürzel ändern nie dieselbe Stelle der Akte (Fund 25.12.2026: Haushaltsfragen je Person noch einmal)

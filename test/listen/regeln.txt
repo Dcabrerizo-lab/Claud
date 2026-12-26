@@ -140,6 +140,7 @@ node test/test-antragsweg-bekannt.js
 node test/test-antragsweg-umzug-zufall.js
 node test/test-wohngeld-antrag.js
 node test/test-lastenzuschuss.js
+node test/test-angaben-vollstaendig.js
 node test/test-wbs-antrag.js
 node test/test-kinderzuschlag-antrag.js
 node test/test-fragen-kinderzuschlag.js
