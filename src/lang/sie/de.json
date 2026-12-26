@@ -378,7 +378,7 @@
   "t.emrente.wfbm20": "Wer seit 20 Jahren in einer Werkstatt arbeitet, kann eine Rente wegen voller Erwerbsminderung bekommen. Lassen Sie sich bei der Rentenversicherung beraten.",
   "t.fehlt.einkommen": "Tragen Sie das monatliche Bruttoeinkommen des Haushalts ein (0, wenn es keins gibt). Erst dann kann die Leistung eingeschätzt werden.",
   "t.fehlt.miete": "Tragen Sie die Miete ein, 0 wenn Sie keine zahlen.",
-  "t.fehlt.unterhalt": "Zahlt der andere Elternteil Unterhalt? Tragen Sie den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, können Sie Unterhaltsvorschuss bekommen.",
+  "t.fehlt.unterhalt": "Zahlt der andere Elternteil Unterhalt? Tragen Sie den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, bekommen Sie vielleicht Unterhaltsvorschuss.",
   "t.fehlt.vermoegen": "Tragen Sie das Vermögen (Erspartes) ein, 0 wenn Sie keins haben.",
   "t.gsa.eu": "Für Menschen aus anderen EU-Ländern gibt es Sozialhilfe in den ersten 5 Jahren meist nur mit Arbeit oder einem Aufenthaltsrecht (§ 23 SGB XII), sonst nur kurze Überbrückungsleistungen. Lassen Sie Ihren Fall beraten.",
   "t.gsa.ggBezug": "Sie bekommen Grundsicherungsgeld vom Jobcenter. Mit der Altersgrenze oder bei dauerhafter Erwerbsminderung wechselt die Zuständigkeit zum Sozialamt.",
