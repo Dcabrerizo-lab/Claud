@@ -576,7 +576,7 @@
     box.append(d);
   }
   function pfWidAuf() { const d = $('pf-wid-mehr'); if (d && !d.open && ($('pf-wid-liste').children.length || !$('pf-wid-text').hidden)) d.open = true; }
-  function zeigePflege() { pflegeZeichnen(); pfAnsicht(); }
+  function zeigePflege() { pflegeZeichnen(); pfWidPruefen(); pfAnsicht(); }
   function pflegeZeichnen() {
     pruefMerken(); // Eingaben im Fall speichern (nach dieser Aufgabe, pruefStand)
     moduleBereit(); pfWidKompakt(); pfFremdZeigen(); pfAlterAbw(); // Hinweis Alter Einschätzung ↔ Gutachten (F5), auch nach Sprachwechsel
@@ -641,7 +641,26 @@
   const PF_WID = ['art', 'abw', 'abs', 'fertig'];
   function pfAnfang(s) { pfSeite = s || 'person'; pfWeg = pfSeite === 'person' ? [] : ['person']; }
   const pfWerSeite = () => (pfImport ? 'wer' : 'person');
-  const pfFertig = () => !$('pf-wid-text').hidden;
+  // Schreiben und Frist gehören zu dem Stand, aus dem sie entstanden (Prüfer-Fund Ü1, ernst: Datum geändert, altes Schreiben mit zu später Frist blieb „fertig“;
+  // Fehlerart wie [r9-alt], Test [pf-alt]). Ändert sich eine Angabe, ist das Schreiben weg und muss neu erstellt werden; von Hand geänderter Text bleibt
+  // zum Abschreiben stehen (pfVeraltet), aber ohne Frist, Drucken und „Frist merken“. pfBerMerk: dasselbe für die Liste für die Beratung.
+  let pfMerk = null, pfVeraltet = false, pfBerMerk = null;
+  function pfWidStand() {
+    const karten = [...$('pf-wid-liste').children].map((z) => [z.dataset.id, z.dataset.ist, z.dataset.soll, z.dataset.gilt, [...z.querySelectorAll('input, select, textarea')].map((e) => (e.type === 'checkbox' ? e.checked : e.value))]);
+    return JSON.stringify([profi(), pfArt(), pfVersPrivat(), pfPrivatBrief, pfVertretung(), unterartStand.pf || null, wsbFrage.pf || null, pfM5Ok, pf16Offen, lesePflege(), pfNurAntworten(eigen), karten,
+      ['pf-gepflegt', 'pf-name', 'pf-anschrift', 'pf-ort', 'pf-kasse', 'pf-vnr', 'pf-datum', 'pf-zugang'].map((id) => ($(id) ? $(id).value : ''))]);
+  }
+  function pfWidPruefen() {
+    if (!pfMerk && pfBerMerk === null) return;
+    const jetzt = pfWidStand(), ta = $('pf-wid-text');
+    if (pfBerMerk !== null && pfBerMerk !== jetzt) { pfBerMerk = null; berWeg('pf'); }
+    if (!pfMerk || pfMerk.stand === jetzt) return;
+    const text = ta.value, eigenText = text !== pfMerk.text;
+    pfSchreibenWeg();
+    if (eigenText) { ta.value = text; ta.hidden = false; $('pf-wid-copy').hidden = false; pfVeraltet = true; }
+    $('pf-frist').textContent = tA('bp.wid.alt', 'Du hast Angaben geändert. Das Schreiben passt nicht mehr dazu. Bitte erstelle es neu.');
+  }
+  const pfFertig = () => !$('pf-wid-text').hidden && !pfVeraltet;
   // Was fehlt vor dem Ergebnis, und auf welcher Seite steht es? null = nichts
   function pfFehltAuf() {
     const g = lesePflege(), r = P.rechne(g);
@@ -675,6 +694,7 @@
     for (const e of karte.children) zeig(e, s === 'person' || ((b || s === 'wer') && e.tagName === 'H2') || (s === 'erg' && e === ein));
     if (einHier) for (const e of ein.children) zeig(e, s !== 'erg' || e.id === 'elErg');
     const wer = s === pfWerSeite(); // Angaben zur Person und zum Bescheid, dazu die Bereiche als Übersicht
+    pfFristOben(s, frist);
     zeig($('pf-fremd'), !b); zeig($('pf-erk'), wer || b);
     zeig($('pf-form'), wer); zeig($('pf-eigen-oben'), wer);
     zeig($('pf-form2'), wer || b); zeig($('pf-form2').querySelector('fieldset'), !b); zeig($('pf-module'), b || voll || erkOffen.pf);
@@ -693,6 +713,7 @@
       if (e.tagName === 'H2' || e.classList.contains('de-netz')) continue;
       if (e === vb) zeig(e, s === 'abs' || (s === 'art' && !$('pf-vorbei-box')));
       else if (e.id === 'pf-ersetzen' || e.id === 'pf-frist' || e.id === 'pf-ber' || e === eltern('pf-ber-mach')) zeig(e, s === 'abs' || s === 'fertig');
+      else if (pfVeraltet && s === 'abs' && (e === $('pf-wid-text') || e === eltern('pf-wid-copy') || e.id === 'pf-copy-msg')) zeig(e, true); // eigener Text bleibt lesbar
       else zeig(e, alle.includes(e) ? (auf[s] || []).includes(e) : s === 'fertig');
     }
     // Ein Hauptknopf unten; andere Wege als Link
@@ -712,6 +733,19 @@
     f.hidden = !haupt && !neben;
     pfSchritte(sec, s, fehlt === null); pfHaupt();
   }
+  // Ergebnis ohne Frist-Karte vom Einlesen (Fall geladen, Datum von Hand): Frist aus dem Datum des Bescheids, dieselbe Karte und Rechnung (monatsFrist);
+  // mit eingetragenem Ankunftstag derselbe Satz wie beim Schreiben (fristText). Nicht bei Höherstufung (dort Datum der Begutachtung) und privat.
+  function pfFristOben(s, ausBrief) {
+    let k = $('pf-frist-oben'); const d = $('pf-datum').value;
+    if (k && k.contains(document.activeElement) && s === 'erg') return; // gerade beim Eintippen
+    const an = s === 'erg' && !ausBrief && isoGut(d) && pfArt() !== 'hoeher' && !pfPrivatBrief && wsbFrage.pf !== true, wsb = unterartStand.pf === 'wsb', z = an && !wsb && (widFrist('pf', d) || {}).zugang;
+    const art = an ? JSON.stringify([z ? [d, z] : 'karte', wsb, document.documentElement.lang]) : '';
+    if (k && k.dataset.art === art) return;
+    if (k) k.remove(); if (!an) return;
+    k = h('div', { class: 'pp-frist-box', id: 'pf-frist-oben', 'data-art': art }); $('pf-erg').insertAdjacentElement('beforebegin', k);
+    if (z) k.append(h('p', { class: 'frist', role: 'note', text: fristText(d, 'pf') }));
+    else monatsFrist(k, { datum: d, stelle: 'pk', wsb, bestaetigt: !$('pf-datum').classList.contains('pp-erkannt') });
+  }
   // Schritte Gutachten → Ergebnis → Schreiben (src/seitenrahmen.js): am Handy unter dem Inhalt, am PC darüber. Fertiges lässt sich dort öffnen.
   function pfSchritte(sec, s, erg) {
     if (typeof Rahmen === 'undefined') return;
@@ -723,12 +757,12 @@
     pfListe = neu; Rahmen.schritte(n, liste, t);
   }
   // Genau ein gefüllter Knopf: der wichtigste sichtbare in dieser Reihenfolge, die anderen als Umriss
-  const PF_HAUPT = ['#elErg .btn', '#elPasteBox .btn', '#pf-ue-mach', '#pf-werte-eingeben', '#pf-erk-ok', '#pfWeiter', '#pf-m5-ok', '#pf-wid-mach', '#pf-wid > .schreiben-aus .btn', '#pf-ber-mach'];
+  const PF_HAUPT = ['#elErg .btn', '#pf-frist-oben .btn', '#elPasteBox .btn', '#pf-ue-mach', '#pf-werte-eingeben', '#pf-erk-ok', '#pfWeiter', '#pf-m5-ok', '#pf-wid-mach', '#pf-wid > .schreiben-aus .btn', '#pf-ber-mach'];
   function pfHaupt() {
     const sec = $('p-pflege'); if (!pfStufen() || sec.classList.contains('pp-zu')) return; // Einstieg: Scannen ist der Hauptknopf
     const l = [...sec.querySelectorAll('.btn.primary, [data-pfh], #pf-ber-mach')].filter((e) => !e.closest('.pf-aus, [hidden]'));
     const nurM5 = !erkOffen.pf && sec.querySelector('.pf-m5-offen') && !sec.querySelector('.pf-luecke, .pf-recht-offen, .pf-4K-offen'); // nur noch Bereich 5 zu bestätigen
-    let an = null; for (const q of nurM5 ? ['#elErg .btn', '#pf-m5-ok'].concat(PF_HAUPT) : PF_HAUPT) { an = l.find((e) => e.matches(q)); if (an) break; }
+    let an = null; for (const q of nurM5 ? ['#elErg .btn', '#pf-frist-oben .btn', '#pf-m5-ok'].concat(PF_HAUPT) : PF_HAUPT) { an = l.find((e) => e.matches(q)); if (an) break; }
     for (const e of l) { if (e.dataset.pfh !== '1') e.dataset.pfh = '1'; if (e.classList.contains('primary') !== (e === an)) e.classList.toggle('primary', e === an); if (e.id === 'elScan') e.classList.toggle('ghost', e !== an); }
   }
   // Erst beim ersten Zeichnen (window.SoloMehr gibt es erst, wenn die App geladen ist)
@@ -1099,7 +1133,7 @@
     // Private Pflegeversicherung (Medicproof): keine Widerspruchsfrist, kein Überprüfungsantrag nach § 44 SGB X (kein Verwaltungsakt)
     if (pfPrivatBrief && pfArt() !== 'hoeher') {
       $('pf-zugang-box').hidden = true; widKnopf('pf', false);
-      $('pf-wid-mach').hidden = true; $('pf-wid-text').hidden = true; $('pf-wid-copy').hidden = true; // kein Widerspruch an eine Pflegekasse (Fund 2, 13.12.2026)
+      $('pf-wid-mach').hidden = true; // ein Schreiben von vorher nimmt pfWidPruefen weg; kein Widerspruch an eine Pflegekasse (Fund 2, 13.12.2026)
       box.append(h('div', { class: 'note pp-pv', role: 'note' }, h('p', { text: tA('bp.pv.t', PV_TEXT) })));
       return;
     }
@@ -1130,7 +1164,7 @@
     if (!privat) berWeg('pf');
     for (const e of document.querySelectorAll('#pf-wid-liste .pw-mit-t')) e.textContent = pfAufnehmen();
     $('pf-datum-label').textContent = hoch ? 'Datum der letzten Begutachtung' : 'Datum des Bescheids';
-    pfAnsicht();
+    pfWidPruefen(); pfAnsicht();
   }
   // Gesamtpunkte, die im Gutachten stehen (gelesen), weichen von der Rechnung mit den eingetragenen Einzelbewertungen ab: für das Profi-Schreiben
   // Nur wenn alle Einzelbewertungen eingetragen und bestätigt sind (Fable-Rechtsprüfung 13.12.2026, Fehlerart „erfundener Grund“): keine gelb
@@ -1248,7 +1282,7 @@
       : Widerspruch.text(Object.assign({ art: 'pflege', absender, vertreten, stelle, bescheidDatum: $('pf-datum').value, zeichen: $('pf-vnr').value.trim(), heute: heute(), pflege: Object.assign({ pgBescheid: ist, pgZiel: !unvollstaendig && ist != null && ziel > ist ? ziel : null }, mod || {}, pfGesamtAnders(r)), punkte: Widerspruch.punktePflege(auswahl, P).concat(zusatz), akteneinsicht: true }, widArt('pf', $('pf-datum').value, opt)));
     if (!(opt && opt.ersetzen === true) && pfErsetztAnderen(t, hoch ? 'pfh' : 'pf')) { pfErsetzenFragen(opt && opt.ue === true); return; }
     pfErsetzenWeg();
-    $('pf-wid-text').value = t; $('pf-wid-text').dataset.art = hoch ? 'hoeher' : 'widerspruch'; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false;
+    $('pf-wid-text').value = t; $('pf-wid-text').dataset.art = hoch ? 'hoeher' : 'widerspruch'; $('pf-wid-text').hidden = false; $('pf-wid-copy').hidden = false; pfVeraltet = false; pfMerk = { stand: pfWidStand(), text: t };
     let info = hoch ? 'Keine Frist. Mehr Geld gibt es ab dem Monat, in dem der Antrag bei der Pflegekasse eingeht. Deshalb bald abschicken.' : $('pf-datum').value ? fristText($('pf-datum').value, 'pf') : 'Tipp: Datum des Bescheids eintragen, dann zeigt SoLo die Frist.';
     if (privat) {
       const d = $('pf-datum').value;
@@ -1282,7 +1316,7 @@
       return { name: `${k.id} ${k.name}`, gutachten: gu == null ? null : `„${sk[gu]}“`, eigen: `„${sk[+sel[sel.length - 1].value]}“`, alltag };
     });
     ta.value = Widerspruch.beratungslistePflege({ app: pfVariante() ? 'pflege' : 'solo', hoeher: hoch, datum: $('pf-datum').value, heute: heute(), pg: r.bescheid ? r.bescheid.pg : null, posten });
-    $('pf-ber').hidden = false; ta.hidden = false; $('pf-ber-copy').hidden = false;
+    pfBerMerk = pfWidStand(); $('pf-ber').hidden = false; ta.hidden = false; $('pf-ber-copy').hidden = false;
     ta.scrollIntoView({ block: 'center' });
   }
   // Knopf „Frist merken“ unter der Frist (nur in der App mit src/fristen.js; erst der Tipp speichert, nie automatisch)
@@ -1394,7 +1428,7 @@
     const inp = h('input', { type: 'date', id: p + '-zugang' });
     const box = h('div', { class: 'pp-zugang', id: p + '-zugang-box', hidden: true }, h('label', { for: p + '-zugang', 'data-t': 'bp.vb.zugang', text: tA('bp.vb.zugang', 'Tag, an dem der Brief wirklich ankam (falls später)') }), inp,
       h('p', { class: 'warn', role: 'note', id: p + '-zugang-falsch', hidden: true, 'data-t': 'bp.vb.zugang.falsch', text: tA('bp.vb.zugang.falsch', 'Dieser Tag kann nicht stimmen. Er muss zwischen dem Datum des Briefs und heute liegen.') }));
-    const neuZ = () => { widWeg(p); neu(); }; // anderer Ankunftstag = andere Frist: altes Schreiben und alter Fristtext weg (Prüfrunde 9, B4)
+    const neuZ = () => { if (p === 'pf') { neu(); pfWidPruefen(); return; } widWeg(p); neu(); }; // anderer Ankunftstag = andere Frist: altes Schreiben und alter Fristtext weg (Prüfrunde 9, B4)
     inp.addEventListener('input', neuZ); inp.addEventListener('change', neuZ);
     nachher.insertAdjacentElement('afterend', box);
     return box;
@@ -2219,7 +2253,7 @@ Ergebnis: Pflegegrad 2`;
   let pfAusBrief = {}; // Kopfwerte des zuletzt gelesenen Briefs (nur im Speicher)
   // Fertiges Schreiben, Frist und Liste gehören zum vorigen Brief bzw. zu alten Werten: bei jedem Einlesen weg
   function pfSchreibenWeg() {
-    pfErsetzenWeg();
+    pfErsetzenWeg(); pfMerk = null; pfVeraltet = false; pfBerMerk = null;
     $('pf-wid-text').value = ''; $('pf-wid-text').hidden = true; $('pf-wid-copy').hidden = true; if ($('pf-copy-msg')) $('pf-copy-msg').textContent = '';
     $('pf-frist').textContent = ''; $('pf-frist').classList.remove('frist'); berWeg('pf'); merkKnopf('pf', null);
   }
@@ -2319,11 +2353,12 @@ Ergebnis: Pflegegrad 2`;
     for (const id of ['pf-alter', 'pf-monate']) $(id).value = '';
     if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && Number(eigen.alterJahre) < 18) pfAlterEigenes(); // Einschätzung für ein Kind bleibt, also auch sein Alter: sonst rechnete SoLo wie bei Erwachsenen ([p4-pflege])
     pfAnfang(); zeigePfArt(); zeigePflege(); if (pfStufen()) pfOben(); });
+  for (const ev of ['input', 'change', 'click']) $('p-pflege').addEventListener(ev, () => { const da = pfMerk; pfWidPruefen(); if (da && !pfMerk) pfAnsicht(); }); // jede Angabe, auch Karten und das Datum beim Einlesen
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
   if ($('pf-ber-copy')) $('pf-ber-copy').addEventListener('click', () => kopiere($('pf-ber-text'), $('pf-ber-msg')));
-  for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', () => { pfSchreibenWeg(); zeigePfArt(); zeigePflege(); }); // fertiges Schreiben und Fristtext gehören zur vorigen Art ([p4-pflege])
+  for (const id of ['pf-art-w', 'pf-art-h']) $(id).addEventListener('change', () => { zeigePfArt(); zeigePflege(); }); // pfWidPruefen: fertiges Schreiben und Fristtext gehören zur vorigen Art ([p4-pflege])
   for (const id of ['pf-vers-g', 'pf-vers-p']) $(id).addEventListener('change', () => { pfVersScan = false; pfPrivatBrief = pfVersPrivat(); zeigePfArt(); });
   for (const id of ['pf-wer-s', 'pf-wer-v']) $(id).addEventListener('change', zeigePfWer);
   for (const id of ['pf-kasse', 'pf-vnr', 'pf-name', 'pf-gepflegt', 'pf-wer-s', 'pf-wer-v']) for (const ev of ['input', 'change']) $(id).addEventListener(ev, pfErsetzenWeg);
@@ -3828,10 +3863,10 @@ Ergebnis: Pflegegrad 2`;
     const ohneWid = /Widerspruch (ist )?nicht (zulässig|statthaft)|kein(en)? Widerspruch|Widerspruch findet nicht statt|ohne (ein )?Vorverfahren/i.test(rb);
     const wort = wsb || esb ? 'klage' : bkgg ? 'wid' : opt.einspruch || /Einspruch(?!sentscheidung)/i.test(rb) ? 'ein'
       : /Klage/i.test(rb) && (ohneWid || !/Widerspruch(?!s?bescheid)/i.test(rb)) ? 'klage' : 'wid';
-    const feld = h('input', { type: 'date', id, class: opt.datum ? 'pp-erkannt' : null });
+    const feld = h('input', { type: 'date', id, class: opt.datum && !opt.bestaetigt ? 'pp-erkannt' : null });
     if (opt.datum) feld.value = opt.datum;
     const aus = h('div', { 'aria-live': 'polite' });
-    let ok = !opt.datum;
+    let ok = !opt.datum || opt.bestaetigt === true;
     // Pflegekasse: Datum oben und Datum im Schreiben (pf-datum) gleich halten (Prozesstest 13.12.2026, Fund 2)
     const syncPf = () => { const z = opt.stelle === 'pk' && $('pf-datum'); if (!z || z.value === feld.value) return; z.value = feld.value; if (ok) z.classList.remove('pp-erkannt'); pfVorbei(); };
     const zeigen = () => {

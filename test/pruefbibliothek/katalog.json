@@ -2081,6 +2081,25 @@
    "stufe": 1
   },
   {
+   "id": "be-pflege-schreiben-alt",
+   "bereich": "Bedienung",
+   "pruefung": "Pflegegutachten: Jede Angabe einzeln nach dem Erstellen geändert → altes Schreiben mit alter Frist, Drucken und „Frist merken“ weg, Hinweis; ohne Änderung bleibt es; eigener Text geht nicht verloren; auch Höherstufung und nach dem Laden; Frist auf der Ergebnis-Seite nach dem Laden",
+   "herkunft": "Opus-Prüfer zu Ü1 (26.12.2026, ernst): Datum geändert, altes Schreiben mit zu später Frist blieb fertig; Fehlerart altes Schreiben nach Änderung (wie r9-alt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pflege-schreiben-alt.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "be-bildvergleich",
    "bereich": "Bedienung",
    "pruefung": "Bildvergleich: 13 Sprachen, 360/412 px, kein Überlauf, nichts abgeschnitten, nichts überlappt, Schreibrichtung (Issue „pruefung-bild“)",
