@@ -228,12 +228,14 @@ var AenderungApp = (function () {
     return (ab.zeilen && ab.zeilen.length ? ab.zeilen : ['[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', (ortGut && ab.ort || '[Ort]') + ', ' + heute, '', 'Aktenzeichen: [falls bekannt]', '', 'Änderung mitteilen (' + name(x.leistung) + ')', '', 'Sehr geehrte Damen und Herren,', '', 'seit [Datum] hat sich bei mir Folgendes geändert:', ''],
       z.map(function (y) { return '- ' + y; }), ['', 'Bitte prüfen Sie, ob sich dadurch meine Leistung ändert, und teilen Sie mir mit, welche Nachweise Sie brauchen.', '', 'Mit freundlichen Grüßen', '', '[Unterschrift]']).join('\n');
   }
+  // Zum Vergleich zählt der Inhalt, nicht der Tag im Briefkopf: Sonst hieße es nach Mitternacht zu Unrecht „Deine Angaben haben sich geändert“
+  function ohneTag(t) { return t.replace(/, \d{1,2}\.\d{1,2}\.\d{4}(?=\n\nAktenzeichen: )/, ','); }
   function briefBox(x, frageOffen) {
     var k = x.leistung, std = brief(x), mein = eigen[k];
-    var d = el('div', 'aend-brief'), ta = el('textarea', 'ms-text ant-brief-text'), l = el('label', '', s('bLabel')), m = el('p', 'small'); ta.id = 'aendBrief'; ta.rows = 16; l.htmlFor = ta.id; ta.value = mein ? mein.text : std; ta.addEventListener('input', function () { if (ta.value === std) delete eigen[k]; else eigen[k] = { text: ta.value, basis: (eigen[k] || { basis: std }).basis }; }); // eigene Änderungen am Text überstehen jedes Neuzeichnen
+    var d = el('div', 'aend-brief'), ta = el('textarea', 'ms-text ant-brief-text'), l = el('label', '', s('bLabel')), m = el('p', 'small'); ta.id = 'aendBrief'; ta.rows = 16; l.htmlFor = ta.id; ta.value = mein ? mein.text : std; ta.addEventListener('input', function () { if (ta.value === std) delete eigen[k]; else eigen[k] = { text: ta.value, basis: (eigen[k] || { basis: ohneTag(std) }).basis }; }); // eigene Änderungen am Text überstehen jedes Neuzeichnen
     m.setAttribute('role', 'status');
     ta.lang = 'de'; ta.dir = 'ltr'; ta.setAttribute('data-awt-frei', ''); d.appendChild(l); d.appendChild(el('p', 'small', s('bT') + (ctx.lang() !== 'de' ? ' ' + s('bDe') : ''))); if (frageOffen) d.appendChild(el('p', 'aend-brief-frage', s('bFrage')));
-    if (mein && mein.basis !== std) { var alt = el('div', 'aend-brief-alt'); alt.appendChild(el('p', '', s('bAlt'))); alt.appendChild(knopf('btn ghost klein aend-brief-neu', s('bNeu'), function () { delete eigen[k]; render(); var t = $('aendBrief'); if (t) t.focus(); })); d.appendChild(alt); } // eigenen Text nie still ersetzen, alte Beträge nie still stehen lassen
+    if (mein && mein.basis !== ohneTag(std)) { var alt = el('div', 'aend-brief-alt'); alt.appendChild(el('p', '', s('bAlt'))); alt.appendChild(knopf('btn ghost klein aend-brief-neu', s('bNeu'), function () { delete eigen[k]; render(); var t = $('aendBrief'); if (t) t.focus(); })); d.appendChild(alt); } // eigenen Text nie still ersetzen, alte Beträge nie still stehen lassen
     d.appendChild(ta); var b = el('div', 'btns'); b.appendChild(knopf('btn klein', s('drucken'), function () { Antraege.ausgeben(ta.value, 'Aenderung-mitteilen', m); })); d.appendChild(b); d.appendChild(m); return d;
   }
   function eintragEl(x, frageOffen) {
