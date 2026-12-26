@@ -100,6 +100,7 @@ var Arbeitsplatz = (function () {
   function zeichnen() {
     var app = $('app'); if (!ctx || !app || !$('apKopf')) return; var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() !== 'ordner') einlesen = eigenerOrdner = false; if (!s) { leeren(); return; }
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
+    if (sprachFall && sprachFall !== f.id && spricht() && ctx.gespraech.lang() !== 'de') { sprachFall = f.id; ctx.gespraech.setze('de'); planen(); return; } sprachFall = f.id; // Gesprächssprache gehört zum Fall: Der nächste beginnt deutsch
     var gl = spricht() + ctx.gespraech.lang(); if (warLang !== gl) { warLang = gl; if (warSicht) { zu(); warSicht = ''; } } // Gesprächssprache gewechselt: Fläche neu, Angefangenes bleibt als Entwurf
     klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { kopf(s, f); platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
     kopf(s, f); var neu = warSicht !== s + f.id; warSicht = s + f.id; if (!flaeche) { if (!b.hidden) { b.textContent = ''; b.hidden = true; zu(); } return; }
@@ -115,10 +116,12 @@ var Arbeitsplatz = (function () {
     n.addEventListener('keydown', function (e) { pfeile(e, [].slice.call(n.children), 'ArrowLeft', 'ArrowRight'); }); k.appendChild(n); if (fokus) fokusAuf($(fokus));
   }
   // ---------- Gespräch in zwei Sprachen (Prüfung PC-Ansicht 26.12.2026): links die Sprache der Ratsuchenden, rechts Deutsch ----------
+  var sprachFall = '';
   function spricht() { return !!ctx.gespraech && ctx.gespraech.an(); }
   function sprachwahl() {
-    var w = el('div', 'pc-sprache'), l = el('label', '', 'Gespräch auf'), s = el('select'); s.id = 'apSprache'; l.htmlFor = s.id; ctx.gespraech.liste().forEach(function (x) { var o = new Option(x[1], x[0]); o.lang = x[0]; s.appendChild(o); }); s.value = spricht() ? ctx.gespraech.lang() : 'de';
-    if (!spricht() && ctx.gespraech.lang() !== 'de') s.value = ctx.gespraech.lang(); s.addEventListener('change', function () { if (bleibt()) { s.value = ctx.gespraech.lang(); return; } ctx.gespraech.setze(s.value); planen(); }); w.appendChild(l); w.appendChild(s); return w;
+    var w = el('div', 'pc-sprache'), l = el('label', '', 'Gespräch auf'), s = el('select'); s.id = 'apSprache'; l.htmlFor = s.id; ctx.gespraech.liste().forEach(function (x) { var o = new Option(x[1], x[0]); o.lang = x[0]; s.appendChild(o); }); 
+    var fremd = !spricht() && ctx.gespraech.lang() !== 'de', ist = fremd ? '' : ctx.gespraech.lang(); // App fremdsprachig, aber einspaltig: noch keine Gesprächssprache gewählt
+    if (fremd) s.insertBefore(new Option('Bitte wählen', ''), s.firstChild); s.value = ist; s.addEventListener('change', function () { if (!s.value) return; if (bleibt()) { s.value = ist; return; } ctx.gespraech.setze(s.value); planen(); }); w.appendChild(l); w.appendChild(s); return w;
   }
   function zweiKoepfe(w) { var a = el('p', 'pc-zs-kopf', ctx.gespraech.t('kb.gs.links')), b = el('p', 'pc-zs-kopf', 'Deutsch'); a.lang = ctx.gespraech.lang(); a.dir = ctx.gespraech.rtl() ? 'rtl' : 'ltr'; w.appendChild(a); w.appendChild(b); }
   // Links wird geantwortet, rechts steht dasselbe auf Deutsch zum Mitlesen. Gibt es keine Übersetzung, bleibt die Seite einspaltig deutsch
@@ -196,8 +199,9 @@ var Arbeitsplatz = (function () {
   }
 
   // ---------- Rechte Spalte ----------
+  function nachgerechnet() { return ctx.nachgerechnet ? ctx.nachgerechnet(akteLesen()) : null; }
   function moeglich() {
-    var r = el('aside', 'pc-rechts'), live = ctx.nachgerechnet ? ctx.nachgerechnet(akteLesen()) : null, e = live || ctx.ergebnis(), weg = e && !live ? abweichungen() : [], ul = el('ul', 'pc-liste'), nein = []; r.id = 'apMoeglich'; r.setAttribute('aria-label', 'Was möglich ist'); r.appendChild(el('h3', 'pc-h3', 'Was möglich ist'));
+    var r = el('aside', 'pc-rechts'), live = nachgerechnet(), e = live || ctx.ergebnis(), weg = e && !live ? abweichungen() : [], ul = el('ul', 'pc-liste'), nein = []; r.id = 'apMoeglich'; r.setAttribute('aria-label', 'Was möglich ist'); r.appendChild(el('h3', 'pc-h3', 'Was möglich ist'));
     if (weg.length) {
       var wa = el('div', 'pc-warn'), wl = el('ul'); wa.id = 'apAbweichung'; wa.appendChild(el('p', 'pc-fett', 'Der Check passt nicht mehr zu den Angaben.')); weg.forEach(function (x) { wl.appendChild(el('li', '', x.was + ': dort ' + x.check + ', hier ' + x.akte)); }); wa.appendChild(wl);
       wa.appendChild(el('p', '', 'Die Liste unten gilt für die alten Angaben.')); wa.appendChild(knopf('pc-knopf', 'Check anpassen', function () { waehlen('ergebnis'); }, 'apCheckNeu')); r.appendChild(wa);
@@ -243,7 +247,7 @@ var Arbeitsplatz = (function () {
       else zeile(id, (st ? st + ', ' : '') + 'Angaben vollständig', 'pc-gut', 'Prüfen, ausfüllen, unterschreiben', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
     });
     if (entfernt && entfernt.fall === ctx.fall().id) { var mz = el('div', 'pc-zeile pc-meldung'), alt = entfernt; entfernt = null; mz.appendChild(el('p', '', ctx.name(alt.id) + ' ist entfernt. Die Antworten bleiben im Fall.')); mz.firstChild.setAttribute('role', 'status'); mz.appendChild(knopf('pc-link', 'Rückgängig', function () { platz.akte.fallAntraege = alt.vor; platz.speichern(); aufbauen('antraege', true); }, 'apZurueckholen')); m.appendChild(mz); }
-    m.appendChild(t.kb.firstChild ? t.w : el('p', '', 'Noch kein Antrag für diesen Fall gewählt.')); var auch = (ctx.ergebnis() || []).filter(function (x) { return (x.stufe === 'ja' || x.stufe === 'vielleicht') && A.kann(x.id) && hier.indexOf(x.id) < 0 && !doppelt(x.id, hier); });
+    m.appendChild(t.kb.firstChild ? t.w : el('p', '', 'Noch kein Antrag für diesen Fall gewählt.')); var auch = spricht() ? [] : (nachgerechnet() || ctx.ergebnis() || []).filter(function (x) { return (x.stufe === 'ja' || x.stufe === 'vielleicht') && A.kann(x.id) && hier.indexOf(x.id) < 0 && !doppelt(x.id, hier); });
     var aufnehmen = function (id) { platz.akte.fallAntraege = (platz.akte.fallAntraege || []).filter(function (x) { return x !== id; }).concat(id); platz.speichern(); aufbauen('antraege', true); };
     if (auch.length) {
       m.appendChild(el('h3', 'pc-h3', 'Nach dem Check auch möglich')); var u = el('ul', 'pc-liste');
@@ -268,6 +272,6 @@ var Arbeitsplatz = (function () {
   function neu() { if (!ctx) return; tab = 'angaben'; thema = ''; spaeter = {}; entfernt = null; eigenerOrdner = false; leeren(); planen(); }
   // Reiter „Ordner und Weitergabe“ für das, was gleich in „Mein Ordner“ erscheint (Kasten „Von Ratsuchenden bekommen“, src/weitergabe.js). Gilt nur, solange man dort ist; ein: false nach dem Öffnen des eingelesenen Falls
   function ordner(ein) { if (!ctx) return; eigenerOrdner = einlesen = ein !== false; planen(); }
-  return { init: init, an: an, ordner: ordner, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
+  return { init: init, an: an, kopfNeu: function () { kopfStand = ''; planen(); }, ordner: ordner, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Arbeitsplatz;

@@ -445,7 +445,7 @@
   "t.fehlt.einkommen": "Trage das monatliche Bruttoeinkommen des Haushalts ein (0, wenn es keins gibt). Erst dann kann die Leistung eingeschätzt werden.",
   "t.fehlt.vermoegen": "Trage das Vermögen (Erspartes) ein, 0 wenn du keins hast.",
   "t.fehlt.miete": "Trage die Miete ein, 0 wenn du keine zahlst.",
-  "t.fehlt.unterhalt": "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, kannst du Unterhaltsvorschuss bekommen.",
+  "t.fehlt.unterhalt": "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, bekommst du vielleicht Unterhaltsvorschuss.",
   "first.text": "SoLo ist keine App einer Behörde. SoLo gibt eine erste Orientierung. Keine Rechtsberatung. Über deinen Anspruch entscheidet das Amt. Deine Angaben bleiben auf diesem Gerät, solange du nichts selbst sendest.",
   "first.ok": "Verstanden",
   "first.kurz": "Keine App einer Behörde, keine Rechtsberatung. Alle Angaben bleiben auf diesem Gerät.",

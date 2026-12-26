@@ -445,7 +445,7 @@
   "t.fehlt.einkommen": "Saisis le revenu brut mensuel du foyer (0 s'il n'y en a pas). C'est seulement ensuite que la prestation peut être estimée.",
   "t.fehlt.vermoegen": "Saisis ton patrimoine (épargne), 0 si tu n'en as pas.",
   "t.fehlt.miete": "Saisis ton loyer, 0 si tu n'en paies pas.",
-  "t.fehlt.unterhalt": "L'autre parent paie-t-il une pension alimentaire ? Saisis le montant par mois, 0 si tu ne reçois rien. S'il ne paie pas, paie trop peu ou est décédé, tu peux recevoir l'avance sur pension alimentaire (Unterhaltsvorschuss).",
+  "t.fehlt.unterhalt": "L'autre parent paie-t-il une pension alimentaire ? Saisis le montant par mois, 0 si tu ne reçois rien. S'il ne paie pas, paie trop peu ou est décédé, tu pourrais peut-être recevoir l'avance sur pension alimentaire (Unterhaltsvorschuss).",
   "first.text": "SoLo n’est pas une application d’une administration. SoLo donne une première orientation. Ce n’est pas un conseil juridique. C’est l’administration qui décide de tes droits. Tes données restent sur cet appareil, tant que tu n’envoies rien toi-même.",
   "first.ok": "J'ai compris",
   "first.kurz": "Pas une application d’une administration, pas un conseil juridique. Toutes les données restent sur cet appareil.",

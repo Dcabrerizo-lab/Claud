@@ -73,6 +73,18 @@ const akte = (s) => JSON.parse(s.mem['lotse.akte'] || 'null');
     klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-wohngeld')); ck('gespraech: Anträge: Unterlagen in beiden Sprachen, keine Notiz', !!flaeche(s).querySelector('.pc-zs-listen [lang="tr"]') && !s.$('apNotiz'));
     sp('de'); await K.bis(() => s.d.documentElement.lang === 'de'); await K.warte(60); klick(s.$('apR-angaben')); await K.bis(() => s.$('apNotiz')); ck('gespraech: zurück auf Deutsch: einspaltig, Notiz wieder da', !flaeche(s).querySelector('.pc-zs') && !!s.$('apMoeglich')); klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-kiz')); }
 
+  // ---------- offen ---------- (Prüfer 26.12.2026) Ist in den Angaben etwas offen, das der Check nicht übernimmt, steht nie „Neu gerechnet“ da. Gegenprobe zuerst
+  { const basis = JSON.stringify(akte(s)), partner = (x) => { a2 = JSON.parse(JSON.stringify(x.personen[0])); a2.id = 'pp'; a2.rolle = 'partner'; a2.vor = 'Jo'; delete a2.brutto; delete a2.bruttoKeine; x.personen.push(a2); }; let a2 = null;
+    const FAELLE = [['Gegenprobe: nur zweites Kind', () => {}, true], ['Partner ohne Angabe zum Einkommen', partner, false], ['Partner arbeitet, Betrag unbekannt', (x) => { partner(x); a2.arbeit = 'ja'; }, false], ['Vermögen über der Grenze', (x) => { x.wg = Object.assign({}, x.wg, { vermoegenHoch: 'ja' }); }, false], ['laufende Leistung', (x) => { x.wg = Object.assign({}, x.wg, { kindergeld: 'ja' }); }, false], ['schwanger', (x) => { x.personen[0].jn = Object.assign({}, x.personen[0].jn, { schwanger: 'ja' }); const g = x.gefragt = x.gefragt || {}; g.wohngeld = (g.wohngeld || []).concat({ id: 'schwanger', person: x.personen[0].id }); }, false], ['Behinderung', (x) => { x.personen[0].jn = Object.assign({}, x.personen[0].jn, { behinderung: 'ja' }); }, false]];
+    for (const [was, tu, neu] of FAELLE) {
+      const x = JSON.parse(basis); tu(x); const mem = faelle(), v = JSON.parse(mem['lotse.vorgaenge']); v.klar.liste[0].daten['lotse.akte'] = JSON.stringify(x); mem['lotse.vorgaenge'] = JSON.stringify(v); mem['lotse.akte'] = JSON.stringify(x);
+      const q = await berater(mem); await fall(q, 'Mira'); await K.bis(() => q.$('apMoeglich')); const tx = (q.$('apMoeglich') || {}).textContent || ''; ck('offen: ' + was, !!tx && /Neu gerechnet/.test(tx) === neu && (neu || !!q.$('apAbweichung')), tx.slice(0, 300));
+      if (neu) { // Gespräch: „Jetzt angeben“ führt ins Feld, der nächste Fall beginnt deutsch
+        const e = q.$('apSprache'); e.value = 'tr'; e.dispatchEvent(new q.w.Event('change', { bubbles: true })); await K.bis(() => q.d.documentElement.lang === 'tr'); await K.warte(60); klick(q.$('apR-ergebnis')); await K.bis(() => q.$('app').classList.contains('pc-zs-erg')); const j = q.d.querySelector('#c-uvg [data-angeben]'); ck('gespraech: Karte Unterhaltsvorschuss hat „Jetzt angeben“', !!j);
+        if (j) { klick(j); await K.warte(60); ck('gespraech: „Jetzt angeben“ öffnet den Fragebogen (das Feld selbst prüft test-pc-knoepfe-browser.js)', q.$('app').classList.contains('pc-fragen') && !q.$('app').classList.contains('pc-zs-erg')); }
+        await fall(q, 'Okan'); await K.bis(() => q.d.documentElement.lang === 'de'); ck('gespraech: nächster Fall beginnt deutsch', q.d.documentElement.lang === 'de' && q.$('apSprache').value === 'de', q.d.documentElement.lang); }
+      ck('offen: kein Skriptfehler: ' + was, !q.errors.length, q.errors); q.w.close(); } }
+
   // ---------- reiter ----------
   await K.warte(300); // „zurück“ im Verlauf meldet der Browser etwas später
   { // Werte vom Papier noch nicht übernommen: Reiter, „Alle Fälle“ und „Mit Klient ansehen“ bleiben erst stehen (die Meldung selbst prüft test-belege-browser.js)

@@ -2152,7 +2152,7 @@ const Rules = (function () {
     const r = uvgKarte(h, gg);
     // § 1 Abs. 2a UVG: Voraussetzung erfüllt das Kind ODER der Elternteil (deutsches Kind, eigener Titel des Kindes,
     // Beschäftigungsduldung). Im Asylverfahren oder mit Duldung daher höchstens „möglich“.
-    if (h.asyl && (r.level === 'ja' || r.level === 'vielleicht')) return mk(r.id, 'vielleicht', 'vielleicht', [['uvg.asyl']].concat(r.tx));
+    if (h.asyl && (r.level === 'ja' || r.level === 'vielleicht')) return mk(r.id, 'vielleicht', r.hl === 'angabeFehlt' ? r.hl : 'vielleicht', [['uvg.asyl']].concat(r.tx)); // offene Frage zum Unterhalt bleibt sichtbar
     return r;
   }
   function uvgKarte(h, gg) {
