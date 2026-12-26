@@ -2,6 +2,7 @@
 // Prüft: kein Netz, keine CSP-Verstöße, Schriften lokal, Sprachen, Antragsmappe (Teilen, PDF), Foto-Scan, Speichern.
 // Aufruf: npm run test:app (baut vorher app/www)
 'use strict';
+const menueKlick = require('./menue-klick.js');
 const { kachel } = require('./brief-wahl.js');
 const { chromium } = require('playwright');
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
@@ -79,10 +80,10 @@ const MOCK = () => {
   await p.goto(origin + '/index.html');
   await warte(() => !!document.getElementById('v-start') && document.getElementById('v-start').offsetParent !== null && (window.__calls || []).some((c) => c[0] === 'Preferences.remove' && c[1] && c[1].key === 'lotse.fristen'));
   ok('Keine Skriptfehler beim Start', errs.length === 0, errs.join('|'));
-  ok('Start: Startseite mit den drei Reitern', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 3 && !(await p.isVisible('#navHilfe'))); // „Hilfe“ nur im Beratungsmodus am PC sichtbar
+  await p.click('#mnKnopf'); ok('Start: Startseite, Menü mit sechs Punkten', await p.isVisible('#v-start') && (await p.locator('#appnav button:visible').count()) === 6); await p.keyboard.press('Escape');
   ok('Alte Fristen werden über Preferences gelöscht', (await calls('Preferences.remove')).some((c) => c.key === 'lotse.fristen'));
   // Prüfpaket läuft unter der CSP der App
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-jc'); await p.click('#elMehr summary'); await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click());
   ok('Brief prüfen rechnet in der App', ((await p.textContent('#p-bescheid')) || '').includes('€'));
   // Widerspruch als PDF teilen (wie die Antragsmappe), mit Hinweis zur Abgabe
   await p.click('#bs-wid-mach'); await p.waitForSelector('#p-bescheid .schreiben-aus:not([hidden]) [data-aus="teilen"]', { state: 'visible', timeout: 5000 }).catch(() => {});
@@ -90,16 +91,18 @@ const MOCK = () => {
   await p.click('#p-bescheid .schreiben-aus:not([hidden]) [data-aus="teilen"]'); await warte(() => (window.__calls || []).some((c) => c[0] === 'Filesystem.writeFile' && c[1].path === 'Widerspruch-Jobcenter.pdf') && (window.__calls || []).some((c) => c[0] === 'Share.share'), null, 15000);
   ok('Widerspruch: PDF geschrieben und geteilt', (await calls('Filesystem.writeFile')).some((o) => o.path === 'Widerspruch-Jobcenter.pdf') && (await calls('Share.share')).length >= 1);
   ok('Keine Fristen über Preferences gespeichert', !(await calls('Preferences.set')).some((c) => c.key === 'lotse.fristen'));
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
   ok('Gespeicherte Daten werden über Preferences gelesen', (await calls('Preferences.get')).length > 0);
   ok('Erster Start: keine Karten, kein Kasten „So geht\'s“, keine Beispielwerte', (await p.locator('#cards > *').count()) === 0 && (await p.inputValue('#ek1Brutto')) === '');
   if (await p.isVisible('#schritte .sf-w2')) await p.click('#schritte .sf-w2'); // Leistungs-Check: Weg „Alles auf einer Seite“ wählen (src/schritte.js)
   await p.evaluate(() => document.getElementById('p1').click());
-  ok(KARTEN.length + ' Karten', (await p.locator('#cards .card').count()) === KARTEN.length);
+  // Rundfunkbeitrag: eigene Karte oder Zeile bei der Hauptleistung, nie beides und nie keins ([rf-koppeln], wie test/dom-test.js)
+  const alleKarten = async () => { const n = await p.locator('#cards .card').count(), eigen = await p.locator('#c-rundfunk').count(), zeile = await p.locator('#cards .karte-rf').count(); return n + (zeile && !eigen ? 1 : 0) === KARTEN.length && !(zeile && eigen); };
+  ok(KARTEN.length + ' Karten', await alleKarten());
   ok('Schrift lokal geladen', await p.evaluate(async () => { await document.fonts.ready; return [...document.fonts].some((f) => f.status === 'loaded'); }));
   ok('Hinweis zur Web-Version im Impressum ausgeblendet', await p.evaluate(() => { document.getElementById('legalBtn').click(); const h = document.getElementById('legalWeb').hidden; document.getElementById('legalClose').click(); return h; }));
   ok('Web-Scan (Tesseract/Claude, Dateifeld) nicht enthalten; Kamera-Scan und Text einfügen vorhanden', (await p.locator('#sc-file').count()) === 0 && (await p.locator('#sc-claudeBox').count()) === 0 && (await p.locator('#sc-take').count()) === 1 && (await p.locator('#sc-text').count()) === 1 && (await p.locator('#sc-local').count()) === 1);
-  for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so']) { await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, l); ok('Sprache ' + l, (await p.locator('#cards .card').count()) === KARTEN.length); }
+  for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so']) { await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, l); ok('Sprache ' + l, await alleKarten()); }
   await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'de');
 
   // Sprachen nur bei Bedarf (src/sprachladen.js, Entscheidung David 21.11.2026): Startgröße, Dateien im Paket, Wechsel ohne Netz, Fehlerfall
@@ -116,6 +119,7 @@ const MOCK = () => {
     if (/name="solo-kontoauszug"/.test(idxHtml)) ok('Kontoauszug: Modul als eigene Datei im Paket (module/kontoauszug.js), nicht beim Start', fs.existsSync(path.join(WWW, 'module', 'kontoauszug.js')) && !/function zuordnen/.test(idxHtml) && !fs.readdirSync(path.join(WWW, 'js')).some((f) => /function zuordnen\(/.test(fs.readFileSync(path.join(WWW, 'js', f), 'utf8'))));
     if (/name="solo-ausfuellhilfe"/.test(idxHtml)) ok('Ausfüllhilfe: Modul als eigene Datei im Paket (module/ausfuellhilfe.js), nicht beim Start', fs.existsSync(path.join(WWW, 'module', 'ausfuellhilfe.js')) && !/var AusfuellhilfeDaten = /.test(idxHtml));
     if (process.argv[2] === 'start') ok('SoLo Start: Kontoauszug und Ausfüllhilfe im App-Paket', /name="solo-kontoauszug"/.test(idxHtml) && /name="solo-ausfuellhilfe"/.test(idxHtml));
+    if (process.argv[2] === 'start') ok('SoLo Start: Antrag ausfüllen lassen als Modul im App-Paket, nicht beim Start', /name="solo-antragsweg"/.test(idxHtml) && fs.existsSync(path.join(WWW, 'module', 'antragsweg.js')));
     ok('[sprachladen] 12 Sprachdateien im App-Paket (alle außer Deutsch)', langDateien.length === 12 && !langDateien.includes('de.js') && Object.keys(T).filter((l) => l !== 'de').every((l) => langDateien.includes(l + '.js')), langDateien.join());
     ok('[sprachladen] Sprachen nur aus dem App-Paket nachgeladen', reqs.some((u) => u === origin + '/lang/ar.js') && reqs.filter((u) => /\/lang\//.test(u)).every((u) => u.startsWith(origin + '/lang/')));
     // Ohne Netz (Flugmodus): jede Anfrage außerhalb des App-Pakets wird abgebrochen; gespeicherte Sprache Ukrainisch, App neu starten
@@ -159,7 +163,7 @@ const MOCK = () => {
   // Foto-Scan: Kamera -> Texterkennung -> Felder, Foto wird danach gelöscht
   await p.evaluate(() => document.getElementById('p1').click()); await setzeFeld(p, 'p-name', 'Maria Muster');
   // „Brief prüfen“: die Übersicht beginnt mit dem Scan (Entscheidung David 02.12.2026); in der Kachel Antragsformular: Kamera → Texterkennung → Felder erklärt
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
   ok('Übersicht „Brief prüfen“: Scan zuerst (Foto-Knopf oben)', await p.isVisible('#einlesen') && await p.isVisible('#elScan'));
   if (FASSUNG_START) {
     // [app-start] Foto vom Brief über die Kamera des Geräts; ein Antragsformular führt zur Karte „Das ist ein Antragsformular“ (kein Formular-Scan)
@@ -228,7 +232,7 @@ const MOCK = () => {
     const vorher = (await calls('Camera.getPhoto')).length;
     await p.click('#sc-take'); await warte((v) => (window.__calls || []).filter((c) => c[0] === 'Camera.getPhoto').length > v, vorher);
     ok('Kachel Antragsformular: eigener Kamera-Knopf', (await calls('Camera.getPhoto')).length === vorher + 1);
-    await p.click('#briefZurueck'); await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
+    await p.click('#briefZurueck'); await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
     ok('Leistungsseite: keine Kamera und kein Formular-Hinweis', !(await p.isVisible('#sc-take')) && (await p.locator('#scanVerweis').count()) === 0);
 
   }
@@ -251,7 +255,8 @@ const MOCK = () => {
   ok('Formular-Links für Wohngeld (Bayern) und Kindergeld in der Mappe', links.some((u) => /stmb\.bayern\.de/.test(u)) && links.some((u) => /formulare-kindergeld/.test(u)), links.join(' '));
   await p.evaluate(() => { document.getElementById('aufAbschickenD').open = true; }); // Ausgabe im letzten Schritt der Aufgabenliste
   ok('Ein Ausgabe-Knopf „Drucken oder teilen“ (gleicher Name wie in der Ergebnisliste), kein doppelter Teilen-Knopf', (await p.textContent('#mappePrint')) === 'Drucken oder teilen' && !(await p.isVisible('#mappeShare')));
-  ok('Nur ein Hauptknopf in der Mappe', (await p.evaluate(() => [...document.querySelectorAll('#mappe button.btn:not(.ghost)')].filter((b) => !b.hidden).length)) === 1);
+  // „Antrag ausfüllen lassen“ (SoLo Start) ist die Hauptaktion der einzelnen Zeile: höchstens eine je Antrag, der Link zum Amt daneben zurückgenommen
+  ok('Nur ein Hauptknopf in der Mappe, dazu höchstens einer je Antrag', (await p.evaluate(() => { const l = [...document.querySelectorAll('#mappe button.btn:not(.ghost)')].filter((b) => !b.hidden), aw = l.filter((b) => b.hasAttribute('data-aw-start')); return l.length - aw.length === 1 && [...document.querySelectorAll('#mappe .ant-zeile')].every((z) => z.querySelectorAll('button.btn:not(.ghost), a.btn:not(.ghost)').length <= 1); })));
   await p.click('#mappePrint');
   await p.waitForFunction(() => window.__calls.some((c) => c[0] === 'Share.share' && c[1].files && /Antragsmappe/.test(c[1].files[0])), null, { timeout: 15000 }).catch(() => {});
   const shared = (await calls('Share.share')).find((o) => o.files && /Antragsmappe/.test(o.files[0]));

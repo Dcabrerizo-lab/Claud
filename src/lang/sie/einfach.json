@@ -185,7 +185,7 @@
   "kw.imp.pinT": "Das ist mit einer PIN geschützt. Die PIN hat Ihnen Ihre Beratung gesagt.",
   "kw.imp.t": "Haben Sie von Ihrer Beratung eine Datei aus der App SoLo oder einen QR-Code bekommen? Hier können Sie das öffnen. Es wird ein neuer Eintrag gemacht. Ihre anderen Angaben bleiben gleich.",
   "kw.intro": "Ihr Klient öffnet das in seiner SoLo-App unter „Mein Ordner“. Dort wird es als neuer Vorgang gespeichert.",
-  "kw.modus.vorgang.t": "Ihr Klient bekommt alles aus diesem Vorgang: Angaben, Haushalt, Fristen, Laufzettel und Formulare. Er kann damit in seiner SoLo-App weiter machen.",
+  "kw.modus.vorgang.t": "Ihr Klient bekommt, was Sie unten ankreuzen. Er kann damit in seiner SoLo-App weiter machen. Bei den Angaben für Anträge gehen Konto und Nummern von Ihnen nie mit. In Widersprüchen, Briefen und Notizen können Aktenzeichen oder Nummern stehen. Prüfen Sie sie selbst. Von Ihrem Klienten bekommen Sie Konto und Nummern nur, wenn er sie extra ankreuzt.",
   "kw.pin.hinweis": "Sagen Sie die PIN Ihrem Klienten. Schicken Sie die PIN nicht mit dem Code oder mit der Datei.",
   "kw.qr.hilfe": "Ihr Klient macht SoLo auf. Dann: „Mein Ordner“ → „Von der Beratung bekommen“ → „QR-Code scannen“.",
   "kw.qr.zuViel": "Das ist zu viel für einen QR-Code. Teilen Sie es als SoLo-Datei. Oder machen Sie weniger Haken.",
@@ -376,6 +376,7 @@
   "t.emrente.wfbm20": "Sie arbeiten seit 20 Jahren in einer Werkstatt? Dann können Sie eine Rente wegen voller Erwerbsminderung bekommen. Lassen Sie sich bei der Rentenversicherung beraten.",
   "t.fehlt.einkommen": "Tragen Sie das monatliche Bruttoeinkommen des Haushalts ein (0, wenn es keins gibt). Erst dann können wir die Leistung einschätzen.",
   "t.fehlt.miete": "Tragen Sie Ihre Miete ein. Schreiben Sie 0, wenn Sie keine zahlen.",
+  "t.fehlt.unterhalt": "Zahlt der andere Elternteil Unterhalt? Tragen Sie den Betrag im Monat ein. Schreiben Sie 0, wenn nichts kommt. Zahlt er nichts oder zu wenig? Oder ist er gestorben? Vielleicht bekommen Sie dann Unterhaltsvorschuss.",
   "t.fehlt.vermoegen": "Tragen Sie Ihr Vermögen (Erspartes) ein. Schreiben Sie 0, wenn Sie keins haben.",
   "t.gsa.eltern": "Sie wohnen bei Ihren Eltern? Dann können Sie die Grundsicherung für sich allein bekommen. Sie bekommen auch Geld für einen Teil der Wohnkosten. Das Einkommen Ihrer Eltern zählt nicht. Hat ein Elternteil mehr als {eur:100000} Einkommen im Jahr? Dabei zählen alle Einkünfte zusammen. Dann kann das Sozialamt von diesem Elternteil Unterhalt verlangen. Die Grundsicherung kann es trotzdem geben. Haben Sie Anspruch auf Eingliederungshilfe oder einen Pflegegrad? Dann zahlen Ihre Eltern höchstens einen kleinen festen Betrag im Monat. Das alles gilt, wenn die volle Erwerbsminderung für immer ist. Ist sie nur für eine bestimmte Zeit? Dann gibt es Hilfe zum Lebensunterhalt oder Grundsicherungsgeld. Dann kann das Einkommen der Eltern zählen.",
   "t.gsa.eu": "Sie kommen aus einem anderen EU-Land? Dann gibt es Sozialhilfe in den ersten 5 Jahren meist nur mit Arbeit oder einem Aufenthaltsrecht (§ 23 SGB XII). Sonst gibt es nur kurze Überbrückungsleistungen. Lassen Sie Ihren Fall beraten.",
@@ -713,5 +714,9 @@
   "pb.wg.waisen.h": "Waisen-Rente: Bis zu einem bestimmten Alter zahlt man davon keine Beiträge. Das gilt für Kranken- und Pflege-Versicherung (§ 237 SGB V, § 10 Abs. 2 SGB V). SoLo rechnet mit 0 %. 10 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
   "pb.wg.rente.h": "Rente: SoLo weiß nicht, ob Sie Steuern zahlen. SoLo rechnet mit 10 % (Kranken- und Pflege-Versicherung). 20 % passt auch. Vergleichen Sie das bitte mit dem Bescheid.",
   "fri.art.ein.t": "Sie haben 1 Monat Zeit. Die Zeit beginnt, wenn der Brief als zugestellt gilt. Ihr Einspruch muss bis dahin beim Amt sein.",
-  "fri.feld.bekommen.h": "Nur ausfüllen, wenn der Brief später kam, als die App denkt. Heben Sie einen Beweis auf. Zum Beispiel den Umschlag mit dem Datum."
+  "fri.feld.bekommen.h": "Nur ausfüllen, wenn der Brief später kam, als die App denkt. Heben Sie einen Beweis auf. Zum Beispiel den Umschlag mit dem Datum.",
+  "kw.imp.weggelassen": "Bei den Angaben für Anträge fehlt mindestens eine Angabe. Fragen Sie nach, wenn Sie sie brauchen.",
+  "kw.teil.aufenthaltCheck": "Ihr Aufenthalt steht auch hier: „Angaben und Formular-Eingaben“. Soll das nicht mitgehen? Dann nehmen Sie dort den Haken weg.",
+  "kw.teil.aufenthaltT": "Ohne diesen Haken fehlen diese Angaben bei den Angaben für Anträge. Haben Sie Notizen oder Briefe selbst geschrieben? Dann prüfen Sie sie bitte selbst.",
+  "kw.teil.nummernT": "Auch dabei: Wem das Konto gehört, Geschlecht, Aktenzeichen und Autokennzeichen. Die Beratung muss sie dann nicht noch einmal eintippen. Geben Sie sie nur Stellen, denen Sie vertrauen. In Ihren Notizen und Briefen können auch ohne diesen Haken Nummern stehen. Prüfen Sie sie selbst."
 }

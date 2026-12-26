@@ -67,21 +67,8 @@ if (ext) throw new Error('App-Build: externe Ressource eingebunden: ' + ext[0]);
 fs.rmSync(WWW, { recursive: true, force: true });
 fs.mkdirSync(path.join(WWW, 'fonts', 'pdf'), { recursive: true });
 
-// Oberflächen-Schriften (Fontsource, SIL OFL 1.1)
-const FONTS = [
-  ['atkinson-hyperlegible', 'Atkinson Hyperlegible', [[400, 'latin'], [400, 'latin-ext'], [700, 'latin'], [700, 'latin-ext']]],
-  ['nunito', 'Nunito', [600, 700, 800, 900].flatMap((w) => [[w, 'latin'], [w, 'latin-ext']])]
-];
-const RANGE = {
-  latin: 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD',
-  'latin-ext': 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF'
-};
-let faces = '';
-FONTS.forEach(([pkg, family, list]) => list.forEach(([w, sub]) => {
-  const f = `${pkg}-${sub}-${w}-normal.woff2`;
-  fs.copyFileSync(need(path.join(MODS, '@fontsource', pkg, 'files', f)), path.join(WWW, 'fonts', f));
-  faces += `@font-face{font-family:'${family}';font-style:normal;font-weight:${w};font-display:swap;src:url(fonts/${f}) format('woff2');unicode-range:${RANGE[sub]}}\n`;
-}));
+// Oberflächen-Schrift Inter (SIL OFL 1.1): @font-face setzt scripts/build.js schriftCss()
+fs.copyFileSync(path.join(__dirname, '..', 'src', 'schrift', 'inter-solo.woff2'), path.join(WWW, 'fonts', 'inter-solo.woff2'));
 
 // PDF-Schrift (Noto Sans, SIL OFL 1.1) als Teilmenge (Latein, Kyrillisch, Griechisch, Zeichen; ohne Hinting): app/pdf/schrift/, erzeugt mit
 // tools/pdf-schrift.sh aus @expo-google-fonts/noto-sans (2 × 0,62 MB → 2 × 0,26 MB; Leistungs-Benchmark 01.12.2026)
@@ -172,10 +159,10 @@ sprachDateien.forEach(([f, code]) => fs.writeFileSync(path.join(WWW, 'lang', f),
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; " +
   "img-src 'self' data: blob:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'";
 const safeArea = 'body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}\n';
-html = replaceOnce(html, '<style>', '<style>\n' + faces + safeArea, 'erstes <style>');
+html = replaceOnce(html, '<style>', '<style>\n' + safeArea, 'erstes <style>');
 const head = '<!doctype html>\n<html lang="de"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">\n' +
-  '<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n' +
+  '<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#12261f" media="(prefers-color-scheme: dark)">\n' +
   '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">\n' +
   '<script src="js/s0.js"></script>\n' + // Ergänzung für ältere WebViews zuerst, auch die Erkennungsklassen für das Rückfall-CSS
   '<link rel="icon" href="data:,">\n'; // leeres Symbol: sonst fragt die WebView /favicon.ico an (404 im Log); <title>, Links und <style> folgen aus der Vorlage

@@ -1,0 +1,73 @@
+{
+ "hinweis": "Amtliche Seiten, auf denen die Vordrucke verlinkt sind (Vordruck-Wächter, tools/vordruck-waechter.js). Adressen der Dateien stehen NICHT hier, sondern dort, wo die App sie liest (src/antragsweg-app.js DATEIEN, src/pdf-ausfuellen.js, src/ausfuellhilfe-daten.js). wort: welche neuen Dateien auf der Seite gemeldet werden. ohneSeite: Grund, warum keine Seite bekannt ist. Seiten geprüft am 25.12.2026.",
+ "seiten": {
+  "ba-jobcenter": { "url": "https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/downloads-arbeitslos-arbeit-finden", "wort": "sgb2|anlage" },
+  "fk-kindergeld": { "url": "https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder/formulare-kindergeld", "wort": "kg1-(antrag|anlagekind)" },
+  "fk-kiz": { "url": "https://www.arbeitsagentur.de/familie-und-kinder/downloads-familie-und-kinder/formulare-kinderzuschlag", "wort": "kiz1-(antrag|ana|ank)" },
+  "bafoeg": { "url": "https://www.xn--bafg-7qa.de/bafoeg/de/bafoeg-foerderung/antrag-stellen/bafoeg-formblaetter-und-unterlagen/bafoeg-formblaetter-und-unterlagen_node.html", "wort": "formblatt" },
+  "eg-zwickau": { "url": "https://www.landkreis-zwickau.de/antrage-und-formulare", "wort": "elterngeld" },
+  "wg-bb": { "url": "https://mil.brandenburg.de/mil/de/themen/wohnen/wohn-und-mietrecht/wohngeld/", "wort": "mietzuschuss" },
+  "be-wohnen": { "url": "https://www.berlin.de/sen/stadt/service/formularcenter/bereich-wohnen/", "wort": "wohnwog1-1|mietzuschuss" },
+  "wgl-be": { "url": "https://www.berlin.de/sen/stadt/service/formularcenter/bereich-wohnen/", "wort": "wohnwog1-2|lastenzuschuss" },
+  "be-wbs": { "url": "https://www.berlin.de/sen/stadt/service/formularcenter/bereich-wohnen/wohnungswirtschaftliche-bescheinigungen/", "wort": "bauwohn-?50[24]" },
+  "wg-dresden": { "url": "https://www.dresden.de/de/rathaus/dienstleistungen/wohngeld_d115.php", "wort": "mietzuschuss" },
+  "wg-rp": { "url": "https://mkbwk.rlp.de/themen/bauen-und-wohnen/wohngeld", "wort": "mietzuschuss" },
+  "wg-gg": { "url": "https://www.kreisgg.de/gesellschaft/soziales/soziale-hilfen/wohngeldbehoerde", "wort": "mzantrag|mietzuschuss" },
+  "wg-by": { "url": "https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php", "wort": "mz_antrag|mietzuschuss" },
+  "wg-st": { "url": "https://mid.sachsen-anhalt.de/bauen-und-wohnen/wohnen/page/wohngeld", "wort": "25100\\d|mietzuschuss" },
+  "wbs-by": { "url": "https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/gefoerderte_wohnung_mieten/index.php", "wort": "wbs|antrag_stabau" },
+  "wbs-bb": { "url": "https://bravors.brandenburg.de/verwaltungsvorschriften/wbs_2020", "wort": "wbs" },
+  "wbs-hr": { "url": "https://www.vg-hr.de/wir-fuer-sie/verwaltung/downloads-formulare/", "wort": "wohnberechtigung" },
+  "uvg-ni": { "url": "https://www.ms.niedersachsen.de/startseite/jugend_familie/familien_kinder_und_jugendliche/familien/unterhaltsvorschuss/unterhaltsvorschuss-eine-hilfe-fur-allein-erziehende-14301.html", "wort": "antragsvordruck" },
+  "uvg-es": { "url": "https://www.landkreis-esslingen.de/start/soziales/unterhaltsvorschuss.html", "wort": "antrag" },
+  "uvg-ro": { "url": "https://www.rosenheim.de/buergerservice/kinder-jugendliche/unterhaltsvorschuss/", "wort": "antrag" },
+  "sgb12-hannover": { "url": "https://www.hannover.de/Leben-in-der-Region-Hannover/Soziales/Sozialleistungen-weitere-Hilfen/Grundsicherung/Grundsicherung-im-Alter-und-bei-Erwerbsminderung", "wort": "sgb.?xii" },
+  "sgb12-straubing": { "url": "https://www.landkreis-straubing-bogen.de/buergerservice/formulare-und-merkblaetter/", "wort": "erstantrag|sozialhilfe|grundsicherung" },
+  "sb-by": { "url": "https://www.zbfs.bayern.de/menschen_mit_behinderung/antrag_und_feststellungsverfahren/", "wort": "antrag" },
+  "sb-be": { "url": "https://www.berlin.de/lageso/behinderung/schwerbehinderung-versorgungsamt/antragstellung/", "wort": "antrag-auf" },
+  "sb-bb": { "url": "https://lasv.brandenburg.de/lasv/de/publikationen/themen/schwerbehinderung/", "wort": "antrag" },
+  "sb-he": { "url": "https://rp-giessen.hessen.de/antragsformulare-und-onlineantraege", "wort": "antrag" },
+  "sb-ni": { "url": "https://soziales.niedersachsen.de/startseite/menschen_mit_behinderung/behinderung_und_ausweis/antrage_informationen/antragsformulare-und-merkblatter-109.html", "wort": "antrag.*(sgb ix|feststellung)" }
+ },
+ "zuordnung": {
+  "ggeld-HA": "ba-jobcenter", "ggeld-KDU": "ba-jobcenter", "ggeld-EK": "ba-jobcenter", "ggeld-VM": "ba-jobcenter", "ggeld-KI": "ba-jobcenter", "ggeld-WEP": "ba-jobcenter",
+  "ggeld-WBA": "ba-jobcenter", "ggeld-UH3": "ba-jobcenter", "ggeld-VE": "ba-jobcenter", "ggeld-HG": "ba-jobcenter", "ggeld-UH1": "ba-jobcenter", "ggeld-SV": "ba-jobcenter",
+  "KG1": "fk-kindergeld", "KG1ANK": "fk-kindergeld", "KIZ1": "fk-kiz", "KIZ1ANA": "fk-kiz", "KIZ1ANK": "fk-kiz", "EG-BUND": "eg-zwickau",
+  "BAF1": "bafoeg", "BAF3": "bafoeg", "BAF4": "bafoeg",
+  "WG-BB": "wg-bb", "WG-BE": "be-wohnen", "WGL-BE": "wgl-be", "WG-SN": "wg-dresden", "WG-RP": "wg-rp", "WG-HE": "wg-gg", "WG-BY": "wg-by", "WG-ST": "wg-st",
+  "WBS-BE": "be-wbs", "WBS-BE_EK": "be-wbs", "WBS-BY": "wbs-by", "WBS-BY_3A": "wbs-by", "WBS-BY_3B": "wbs-by", "WBS-BB": "wbs-bb", "WBS-RP": "wbs-hr",
+  "UVG-NI": "uvg-ni", "UVG-08116": "uvg-es", "UVG-09163": "uvg-ro", "SGB12-H": "sgb12-hannover", "SGB12-SR": "sgb12-straubing",
+  "SB-BY": "sb-by", "SB-BE": "sb-be", "SB-BB": "sb-bb", "SB-HE": "sb-he", "SB-NI": "sb-ni"
+ },
+ "ohneSeite": {
+  "WG-BW": "keine Landesseite mit diesem Link gefunden",
+  "WG-SL": "saarland.de lehnt automatische Abrufe ab",
+  "WG-NW": "mhkbd.nrw war am 25.12.2026 von hier nicht erreichbar",
+  "WG-HB": "nutzt die Datei von Baden-Württemberg; bau.bremen.de lehnt automatische Abrufe ab (403)",
+  "WG-HH": "hamburg.de war am 25.12.2026 von hier nicht erreichbar",
+  "WG-MV": "die frühere Formularseite leitet auf die Seite des Ministeriums um",
+  "WG-NI": "Datei kommt aus dem Formularservice, keine feste Übersichtsseite gefunden",
+  "WG-TH": "Datei kommt aus dem Formularservice, die Übersicht verlinkt nur Online-Formulare",
+  "WGL-BW": "keine Landesseite mit diesem Link gefunden",
+  "WGL-HB": "nutzt die Datei von Baden-Württemberg; bau.bremen.de lehnt automatische Abrufe ab (403)",
+  "WGL-NW": "mhkbd.nrw war am 25.12.2026 von hier nicht erreichbar",
+  "WGL-HH": "hamburg.de war am 25.12.2026 von hier nicht erreichbar",
+  "WGL-BB": "noch nicht geprüft, ob eine Seite diese Datei verlinkt",
+  "WGL-SN": "noch nicht geprüft, ob eine Seite diese Datei verlinkt",
+  "WGL-RP": "noch nicht geprüft, ob eine Seite diese Datei verlinkt",
+  "WGL-MV": "noch nicht geprüft, ob eine Seite diese Datei verlinkt",
+  "WBS-BW": "keine Seite der Gemeinde Karlsbad mit diesem Link gefunden",
+  "UVG-08117": "keine Seite des Landkreises Göppingen mit diesem Link gefunden",
+  "BUT": "keine Seite des Landkreises Heilbronn mit diesem Link gefunden"
+ },
+ "weitereHinweis": "Weitere amtliche Adressen für den Ausfüll-Nachweis (tools/ausfuell-nachweis.js): Fassungen, die SoLo auch ausfüllt, zu denen die App aber nicht verlinkt. Fassung: [Vordruck, Adresse]",
+ "weitere": {
+  "SB-BY-2026-06-BF": ["SB-BY", "https://www.zbfs.bayern.de/imperia/md/content/stmas/zbfs_2022/fb_iii/schwerbehinderten-antrag_barrierefrei.pdf"],
+  "SB-HE-2025-04": ["SB-HE", "https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2025-04/erst_aenderungsantrag_sgb_ix_002_april_2025_bf.pdf"],
+  "UVG-NI": ["UVG-NI", "https://www.ms.niedersachsen.de/download/153806/Antragsvordruck_Unterhaltsvorschuss.pdf"]
+ },
+ "nurOnline": {
+  "Rundfunkbeitrag": "kein Vordruck als Datei, nur Online-Formular des Beitragsservice: https://www.rundfunkbeitrag.de/buergerinnen-und-buerger/formulare/befreiung-oder-ermaessigung-beantragen",
+  "Pflegegrad": "formloser Antrag, kein amtlicher Vordruck"
+ }
+}

@@ -167,6 +167,7 @@ var PdfAusfuellen = (function () {
     return form.getFields().map(function (f) {
       var a = art(f, L), x = { name: f.getName(), art: a };
       if (a === 'T') { x.wert = f.getText() || ''; x.maxLen = f.getMaxLength() || 0; }
+      x.voll = a === 'T' ? !!x.wert : a === 'C' ? f.isChecked() : a === 'R' ? !!f.getSelected() : false; // schon benutzt? (src/antragsweg-app.js nimmt nur leere Vordrucke)
       return x;
     });
   }

@@ -38,7 +38,7 @@ var Suche = (function () {
     ['mappe', 'M', 'ordner.mappe'],
     ['einst', 'E', 'nav.einst'], ['e-sprache', 'E', 'lang.label'], ['e-anzeige', 'E', 'set.anzeige.h'], ['e-erinnern', 'E', 'set.erinnern.h'], ['e-sicher', 'E', 'set.sicher.h'],
     ['e-fach', 'E', 'set.fach.h'], ['e-about', 'E', 'set.about.h'],
-    ['ordner', 'O', 'nav.ordner'], ['o-fristen', 'O', 'fri.h'], ['o-ergebnis', 'O', 'ordner.ergebnis'], ['o-import', 'O', 'kw.imp.h']
+    ['ordner', 'O', 'nav.ordner'], ['o-fristen', 'O', 'fri.h'], ['o-ergebnis', 'O', 'ordner.ergebnis'], ['o-ausfuellen', 'O', 'ant.ausfuellen'], ['o-import', 'O', 'kw.imp.h']
   ]);
 
   // Sprache wechseln (Entscheidung David 13.12.2026: nur noch unter Einstellungen → Anzeige, kein Knopf oben): Wort „Sprache“ und alle
@@ -207,7 +207,7 @@ var Suche = (function () {
   // solange die App offen ist (nur im Feld, nie gespeichert).
   var vorFokus = null;
   function offen() { var f = $('suFenster'); return !!f && !f.hidden; }
-  function sperre(an) { ['inhalt', 'appnav'].forEach(function (id) { var e = $(id); if (e) { e.inert = an; if (an) e.setAttribute('aria-hidden', 'true'); else e.removeAttribute('aria-hidden'); } }); }
+  function sperre(an) { ['inhalt', 'mnKopf', 'appnav'].forEach(function (id) { var e = $(id); if (e) { e.inert = an; if (an) e.setAttribute('aria-hidden', 'true'); else e.removeAttribute('aria-hidden'); } }); }
   function oeffnen() {
     var f = $('suFenster'); if (!f || offen()) return;
     vorFokus = document.activeElement;
@@ -219,6 +219,7 @@ var Suche = (function () {
     var f = $('suFenster'); if (!offen()) return false;
     f.hidden = true; sperre(false);
     if (fokusZurueck !== false && vorFokus && document.body.contains(vorFokus) && vorFokus.focus) { try { vorFokus.focus({ preventScroll: true }); } catch (e) { vorFokus.focus(); } }
+    if (fokusZurueck !== false && window.Menue && $('mnKnopf') && (document.activeElement !== vorFokus || vorFokus === document.body)) $('mnKnopf').focus({ preventScroll: true }); // Auslöser nicht mehr zu sehen: Fokus auf „☰ Menü“
     vorFokus = null;
     return true;
   }

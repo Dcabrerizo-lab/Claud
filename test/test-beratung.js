@@ -55,7 +55,7 @@ const navB = () => [...d.querySelectorAll('#appnav button[data-ansicht]')]; // d
 const navAkt = () => (d.querySelector('#appnav button[aria-current="page"]') || {}).getAttribute?.('data-ansicht');
 // Stil 4 (Standard seit 14.12.2026): dazu „Fristen“, „Suchen“, „Statistik“ (#navFristen, #navSuche, #navStat; per CSS nur Stil 4 bzw. Beratungsmodus am PC)
 // und im Start-Knopf die Beschriftung „Fälle“ (.nav-ber, nur Beratungsmodus am PC); sichtbare Beschriftung = erste Zeile
-check('[navigation] Leiste: drei Punkte Start | Mein Ordner | Einstellungen, beschriftet', navB().map((x) => x.getAttribute('data-ansicht')).join() === 'start,ordner,einst' && navB().map((x) => x.querySelector('span:not(.nav-ber)').textContent).join('|') === 'Start|Mein Ordner|Einstellungen' && [...d.querySelectorAll('#appnav button:not([data-ansicht])')].map((b) => b.id).join() === 'navFristen,navSuche,navStat,navHilfe');
+check('[navigation] Leiste: drei Punkte Start | Mein Ordner | Einstellungen, beschriftet', navB().map((x) => x.getAttribute('data-ansicht')).join() === 'start,ordner,einst' && navB().map((x) => x.querySelector('span:not(.nav-ber)').textContent).join('|') === 'Start|Mein Ordner|Einstellungen' && [...d.querySelectorAll('#appnav button:not([data-ansicht])')].map((b) => b.id).join() === 'navFristen,navSuche,navStat,navSprache,navHilfe');
 d.querySelector('#appnav [data-ansicht="einst"]').click();
 const zeilenE = [...d.querySelectorAll('#einstListe .zeile')];
 check('Einstellungen ohne Profi-Lizenz: vier sichtbare Zeilen, „Für Fachkräfte“ ausgeblendet ([ansicht-rs])', zeilenE.filter((z) => !z.closest('[hidden]')).map((z) => z.getAttribute('data-seite')).join() === 'anzeige,erinnern,sicher,about');

@@ -38,10 +38,12 @@ const nach = seite('2027-01-01T08:00:00');
 const alt = nach.d.getElementById('altNotice');
 ck('1.1.2027: deutlicher Hinweis auf veraltete Regeln, neutral (nur ein Teil eingearbeitet, Beträge bei der Stelle prüfen, keine Einzelwerte)', alt.hidden === false && /2026/.test(alt.textContent) && /nur ein Teil/.test(alt.textContent) && /zuständigen Stelle/.test(alt.textContent) && !/633|Minijob/.test(alt.textContent), alt.textContent);
 ck('1.1.2027: App startet weiter ohne Skriptfehler', nach.d.getElementById('cards').innerHTML === '' && nach.errors.length === 0, nach.errors.join('; '));
+// Rundfunkbeitrag: eigene Karte oder Zeile bei der Hauptleistung, nie beides und nie keins ([rf-koppeln], wie test/dom-test.js)
+const alleKarten = (d) => { const eigen = !!d.getElementById('c-rundfunk'), zeile = !!d.querySelector('#cards .karte-rf'); return eigen !== zeile && d.querySelectorAll('#cards .card:not(.startcard)').length + (zeile ? 1 : 0) === KARTEN.length; };
 // Eingabe nach dem Jahreswechsel: Karten erscheinen, keine Fehler
 const kinder = nach.d.querySelector('[data-step="kids"][data-d="1"]');
 if (kinder) kinder.click();
-ck('1.1.2027: nach einer Eingabe alle Karten, keine Skriptfehler', nach.d.querySelectorAll('#cards .card:not(.startcard)').length === KARTEN.length && nach.errors.length === 0, nach.d.querySelectorAll('#cards .card').length + ' ' + nach.errors.join('; '));
+ck('1.1.2027: nach einer Eingabe alle Karten, keine Skriptfehler', alleKarten(nach.d) && nach.errors.length === 0, nach.d.querySelectorAll('#cards .card').length + ' ' + nach.errors.join('; '));
 nach.schliessen();
 
 const spaet = seite('2029-06-15T12:00:00');
@@ -78,7 +80,7 @@ for (const iso of ['2026-12-31T22:00:00', '2027-01-01T08:00:00']) {
       await new Promise((r) => setTimeout(r, 0)); // Startsprache gilt, sobald die Seite fertig gelesen ist (src/sprachladen.js)
       const txt = pg.d.getElementById('cards').textContent;
       const m = txt.replace(/\b[a-z0-9-]+(\.[a-z0-9-]+)*\.(de|eu|org|com|net)\b/g, '').match(kaputt); // Internetadressen (servicesuche.bund.de) sind keine Rohschlüssel
-      ck(`${iso.slice(0, 10)} ${lang} ${name}: Karten ohne Skriptfehler und ohne kaputte Texte`, pg.errors.length === 0 && pg.d.querySelectorAll('#cards .card:not(.startcard)').length === KARTEN.length && !m, (pg.errors.join('; ') || '') + (m ? ' Text: …' + txt.slice(Math.max(0, m.index - 60), m.index + 60) + '…' : ''));
+      ck(`${iso.slice(0, 10)} ${lang} ${name}: Karten ohne Skriptfehler und ohne kaputte Texte`, pg.errors.length === 0 && alleKarten(pg.d) && !m, (pg.errors.join('; ') || '') + (m ? ' Text: …' + txt.slice(Math.max(0, m.index - 60), m.index + 60) + '…' : ''));
       if (lang === 'de' && name === 'allein620') {
         const kkg = pg.d.getElementById('c-kkg'), k = kkg ? kkg.textContent : '';
         if (iso.startsWith('2026')) ck('31.12.2026: 620 € Lohn ist kein Minijob, Kinderkrankengeld möglich mit 30 Tagen (alleinerziehend)', /Möglich/.test(k) && /30 Arbeitstage/.test(k) && /höchstens 70/.test(k), k.slice(0, 200));

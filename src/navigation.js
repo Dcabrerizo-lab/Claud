@@ -40,17 +40,22 @@ var Navigation = (function () {
   }
 
   // ---------- Ebenen und Verlauf ----------
-  var app = null, st = [], k = 0, sitzung = '', warte = null, geplant = false, stumm = false;
+  var app = null, st = [], k = 0, sitzung = '', warte = null, spaet = null, geplant = false, stumm = false;
   function zustand(e, i) { return { solo: sitzung, i: i, t: e.tiefe, p: e.pfad }; }
   function adresse(e) { return '#' + String(e.pfad).split('/')[0]; }
   function setze(art, e, i) { try { history[art](zustand(e, i), '', adresse(e)); } catch (x) { /* ohne Verlauf (z. B. file: in alten WebViews) */ } }
+  // Offenes Blatt über der Ansicht (Antrag, Antragsmappe, Ausfüllhilfe: #app.pm) ist eine eigene Ebene. Sonst führte Browser-Zurück von der Startseite aus mitten im Antrag ganz aus SoLo hinaus
+  // (Fund 26.12.2026, Test [zurueck-blatt]). Ein Zurück geht im Blatt eine Seite zurück (app.hoch), danach bekommt das noch offene Blatt wieder seinen Eintrag
+  var BLATT = '/blatt';
+  function ebene() { var e = app.ebene(), a = typeof document !== 'undefined' && document.getElementById('app'); var m = e.tiefe === 0 && typeof window !== 'undefined' && window.Menue && window.Menue.offen(); // Startseite: offenes Menü ebenso, sonst verließe Browser-Zurück SoLo
+    return m || (a && a.classList.contains('pm')) ? { pfad: e.pfad + BLATT, tiefe: e.tiefe + 1 } : e; }
   function gleich(a, b) { return a && b && a.pfad === b.pfad && a.tiefe === b.tiefe; }
 
   // Stand der App mit dem Verlauf abgleichen. nachVor: nach Vorwärts nicht zurückspringen, nur ersetzen.
   function abgleich(nachVor) {
     if (!app || stumm) return;
     if (warte) { warte.nochmal = true; return; }
-    var e = app.ebene(), cur = st[k], hs = null;
+    var e = ebene(), cur = st[k], hs = null;
     try { hs = history.state; } catch (x) { /* ohne Verlauf */ }
     // Ein Link (#ansicht) hat einen eigenen Eintrag angelegt: übernehmen statt einen weiteren anzulegen.
     // Folgt die App der neuen Adresse erst noch (hashchange kommt nach einem schon geplanten Abgleich, z. B. Klick und gleich danach
@@ -62,8 +67,14 @@ var Navigation = (function () {
     if (e.tiefe === cur.tiefe || nachVor || k === 0) { st[k] = e; setze('replaceState', e, k); return; }
     // höher: im Verlauf zurück bis zum Eintrag dieser Ebene (größter Eintrag mit Tiefe <= neue Tiefe)
     var j = k - 1; while (j > 0 && st[j].tiefe > e.tiefe) j--;
+    // Kein Eintrag dieser Ebene da (z. B. Ergebnis direkt geöffnet, dann „ändern“): den darüber behalten, nicht überschreiben. Sonst fehlt die Startseite im Verlauf und Browser-Zurück verlässt die App
+    if (st[j].tiefe < e.tiefe) j++; if (j === k) { st[k] = e; setze('replaceState', e, k); return; }
     warte = { e: e, j: j, nochmal: false };
-    setTimeout(function () { if (warte && warte.e === e) { warte = null; k = j; st[k] = e; st.length = k + 1; setze('replaceState', e, k); } }, 1500); // falls kein popstate kommt
+    // Kein popstate in 1,5 s: weiter ohne ihn. Kommt er doch noch (langsames Gerät), gehört er zu diesem Schritt und ist kein „Zurück“ der Person (spaet, höchstens 5 s)
+    setTimeout(function () {
+      if (!warte || warte.e !== e) return; var w = warte; warte = null; k = j; st[k] = e; st.length = k + 1; setze('replaceState', e, k);
+      spaet = w; setTimeout(function () { if (spaet === w) spaet = null; }, 5000); abgleich(false);
+    }, 1500);
     try { history.go(j - k); } catch (x) { warte = null; st[k] = e; setze('replaceState', e, k); }
   }
   function planen() {
@@ -78,23 +89,26 @@ var Navigation = (function () {
       var w = warte; warte = null;
       k = unser ? s.i : w.j; // fremder Eintrag (z. B. von einem Link #…): übernehmen
       st[k] = w.e; st.length = Math.max(st.length, k + 1); setze('replaceState', w.e, k);
-      if (w.nochmal) planen();
+      // Hat die Person inzwischen weitergetippt, gilt, was sie jetzt sieht: sofort abgleichen, nicht erst danach. Gleich nach dem popstate kommt das hashchange dazu; stünde
+      // dann noch die alte Adresse (#start) da, folgte die App ihr und würfe die Person zurück (Fund 25.12.2026, Test [nav-ruecksprung])
+      abgleich(false);
       return;
     }
     if (!unser) return; // fremder Eintrag (vor dem Start der App): die App folgt dann der Adresse (hashchange)
-    var n = s.i;
+    var n = s.i, sp = spaet; spaet = null;
+    if (sp && n === sp.j && n < k) { k = n; st[k] = sp.e; setze('replaceState', sp.e, k); abgleich(false); return; }
     if (n < k) {
       var schritte = k - n; k = n; st[n] = { pfad: s.p, tiefe: s.t };
       for (var i = 0; i < schritte; i++) if (!eineEbeneHoch()) break;
       abgleich(false);
     } else if (n > k) {
       k = n; st[n] = { pfad: s.p, tiefe: s.t };
-      if (app.vor) try { app.vor(s.p); } catch (x) { /* Ebene nicht mehr da */ }
+      if (app.vor) try { app.vor(String(s.p).replace(BLATT, '')); } catch (x) { /* Ebene nicht mehr da */ }
       abgleich(true);
     }
   }
-  // Erst offene Blätter und Dialoge schließen, dann eine Ebene hoch (ohne Zwischenabgleich; der folgt danach)
-  function eineEbeneHoch() { stumm = true; try { return !!((app.schliessen && app.schliessen()) || app.hoch()); } finally { stumm = false; } }
+  // Erst das offene Menü (src/menue.js), dann offene Blätter und Dialoge schließen, dann eine Ebene hoch (ohne Zwischenabgleich; der folgt danach)
+  function eineEbeneHoch() { if (typeof window !== 'undefined' && window.Menue && window.Menue.zu()) return true; stumm = true; try { return !!((app.schliessen && app.schliessen()) || (typeof window !== 'undefined' && window.Design && window.Design.hoch && window.Design.hoch()) || app.hoch()); } finally { stumm = false; } }
   // Die App meldet einen Wechsel der Ansicht: sofort abgleichen (Adresse stimmt gleich), außer mitten in „eine Ebene hoch“
   function melde() { abgleich(false); }
   // Zurück-Knopf, Android-Taste, Rand-Wischen: eine Ebene hoch. false: schon ganz oben (Start)
@@ -130,7 +144,7 @@ var Navigation = (function () {
   function init(a) {
     app = a;
     sitzung = 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-    st = [app.ebene()]; k = 0; warte = null;
+    st = [ebene()]; k = 0; warte = null; spaet = null;
     setze('replaceState', st[0], 0);
     window.addEventListener('popstate', beiPop);
     // ein Knopf für alle Zurück-Knöpfe; andere Klicks können die Ebene ändern: danach abgleichen
