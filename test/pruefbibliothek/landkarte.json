@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-26",
- "testdateien": 482,
+ "testdateien": 483,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "dist/solo-start.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
    "funktionen": {
     "gesamt": 541,
     "getestet": 541,
@@ -99,7 +99,7 @@
   "voll": {
    "name": "Vollversion",
    "ausgeliefert": false,
-   "quelle": "dist/sozialleistungslotse.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/sozialleistungslotse.html)",
    "funktionen": {
     "gesamt": 572,
     "getestet": 563,
@@ -183,7 +183,7 @@
   "pflege": {
    "name": "SoLo Pflege & Rente",
    "ausgeliefert": false,
-   "quelle": "dist/solo-pflege.html",
+   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-pflege.html)",
    "funktionen": {
     "gesamt": 499,
     "getestet": 498,
@@ -2297,7 +2297,8 @@
    "tests": [
     "test/test-kette-pflege.js",
     "test/test-kette-pruefung-fall2.js",
-    "test/test-kette-vorschau-personen.js"
+    "test/test-kette-vorschau-personen.js",
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2346,7 +2347,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-pflege-r8.js"
+    "test/test-pflege-r8.js",
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2403,7 +2405,7 @@
     "test/test-kette-pflege.js",
     "test/test-kette-vorschau-fristen.js",
     "test/test-pflege-r8.js",
-    "test/test-pflege-stufen-browser.js"
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2459,8 +2461,8 @@
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pruefung-fall2.js",
     "test/test-pflege-r8.js",
-    "test/test-pflege-stufen-browser.js",
-    "test/test-variante-gruen.js"
+    "test/test-pflege-schreiben-alt.js",
+    "test/test-pflege-stufen-browser.js"
    ]
   },
   {
@@ -2478,6 +2480,7 @@
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-pflege-r8.js",
+    "test/test-pflege-schreiben-alt.js",
     "test/test-reife-pflege-1213.js"
    ]
   },
@@ -2497,7 +2500,7 @@
     "test/test-kette-pflege.js",
     "test/test-kette-pruefung-fall2.js",
     "test/test-pflege-r8.js",
-    "test/test-pflege-stufen-browser.js"
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2535,7 +2538,7 @@
     "test/test-kette-pflege.js",
     "test/test-pflege-27.js",
     "test/test-pflege-r8.js",
-    "test/test-pflege-stufen-browser.js"
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2550,7 +2553,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-pflege.js"
+    "test/test-kette-pflege.js",
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2565,7 +2569,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-pflege.js"
+    "test/test-kette-pflege.js",
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2603,7 +2608,7 @@
     "test/test-kette-pflege.js",
     "test/test-kette-pruefung-fall2.js",
     "test/test-pflege-r8.js",
-    "test/test-pflege-stufen-browser.js"
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2675,7 +2680,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-pflege.js"
+    "test/test-kette-pflege.js",
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
@@ -2694,7 +2700,7 @@
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-pflege-r8.js",
-    "test/test-pflege-stufen-browser.js"
+    "test/test-pflege-schreiben-alt.js"
    ]
   },
   {
