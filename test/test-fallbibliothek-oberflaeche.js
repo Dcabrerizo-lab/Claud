@@ -239,7 +239,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   const verworfen = Object.keys(z.s).filter((k) => k !== 'bezug' && k !== 'heute' && String(st[k] == null ? '' : st[k]) !== String(z.s[k] == null ? '' : z.s[k]));
   if (!einfach && verworfen.length) hinweise.push(f.id + ' ' + fassung + ': Oberfläche verwirft ' + verworfen.map((k) => k + '=' + JSON.stringify(z.s[k])).join(', '));
   const outApp = w.__solo.eval();
-  const out = w.__soloVariante ? w.__soloVariante.filter(outApp) : outApp;
+  const out = w.__soloVariante ? w.__soloVariante.filter(outApp) : R.hoechstens(outApp); // Anzeige: Unterhalt nicht beantwortet → „bis etwa“ (eigene Prüfung: [unterhalt-bis])
   const res = {}; out.results.forEach((r) => { res[r.id] = r; });
   pruefe(f.id, fassung, T + 'skriptfehler', a.errors.length === vorher, a.errors.slice(vorher).join(' | ').slice(0, 400));
   // Rechnet die App mit den eingetippten Feldern wie die Rechenregeln mit den Eingaben des Falls? (Hinweis: dann prüft der Fall die Oberfläche
