@@ -56,7 +56,7 @@ function jobcenter(v) {
     // Der Haushalt ist vollständig beantwortet; nur noch bestätigen, was die App vor dem Ausfüllen ansehen lässt
     if (antrag === 'ggeld') await p.evaluate((tag) => { const W = window.Antragsweg, A = window.Akte, a = window.__c.akte; for (let i = 0; i < 2; i++) W.SEITEN.forEach((s) => { if (s[0] === 'wohnen') A.wohnungBestaetigt(a); A.bestaetige(a, s[0], tag); }); W.gehe('paket'); }, f.tag || H.TAG);
     else for (let i = 0; i < 12; i++) {
-      await p.evaluate((id) => window.Antragsfragen.gehe('schluss:' + window.AntragswegApp.ANTRAEGE[id].tabelle().antrag), antrag); if (await p.locator('#aw h3:has-text("Das macht SoLo")').count()) break; await p.locator('#aw .aw-weiter').last().click();
+      await p.evaluate((id) => window.Antragsfragen.gehe('schluss:' + window.AntragswegApp.ANTRAEGE[id].tabelle().antrag), antrag); if (await p.locator('#aw h3:has-text("Das macht SoLo")').count()) break; await p.locator('#aw .aw-weiter').last().evaluate((k) => k.click()); // nur Zwischenseiten; der Knopf zum Ausfüllen wird unten wirklich angeklickt
     }
     for (const q of await p.locator('#aw [data-af^="stelle."] button:has-text("Ja")').all()) await q.click(); // „Ist diese Stelle für dich zuständig?“
   }
@@ -89,7 +89,7 @@ function jobcenter(v) {
       const f = l[i], t = id + ' (' + f.name + ')'; try {
         art = 'an'; zugriffe.length = 0; let p = await seite(); await bis(p, f, antrag); await vergleiche(f, id, await fuellen(p, f, id), t); ck(t + ': richtige Datei geladen', zugriffe.includes('/vordrucke/' + liste[id].datei), zugriffe); await p.context().close();
         if (i) continue; art = 'aus'; zugriffe.length = 0; p = await seite(); await bis(p, f, antrag); await vergleiche(f, id, await fuellen(p, f, id, true), t + ' Schalter aus'); ck(t + ' Schalter aus: kein Zugriff auf vordrucke/', !zugriffe.length, zugriffe); await p.context().close();
-      } catch (e) { ck(t + ': läuft durch', false, e.message); }
+      } catch (e) { ck(t + ': läuft durch', false, e.message.replace(/\u001b\[\d+m/g, '').slice(-600)); }
     }
     if (rot === vorher) ok++; console.log((rot === vorher ? '✓ ' : '✗ ') + id + ' ' + liste[id].fassung + ' (' + l.length + ' Haushalte)');
   }
