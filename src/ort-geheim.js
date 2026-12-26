@@ -29,6 +29,8 @@ var OrtGeheim = (function () {
     if (!istObj(a) || !Array.isArray(a.personen)) a = { v: 1, zaehler: 1, personen: [{ id: 'p1', rolle: 'ich', jn: {} }], autos: [], vermoegen: {} }; // wie Akte.leer (Test vergleicht)
     if (!ja(a)) a.ortGeheim = 'ja'; return JSON.stringify(a);
   }
+  // Absender [Name, Straße, PLZ und Ort] → nur der Name. Fehlt der Name, rückt die Straße nach vorn („Haus Sonnenhof“ hat keine Ziffer): dann nichts, das Schreiben zeigt eine Lücke
+  function nurName(zeilen) { var z = Array.isArray(zeilen) ? zeilen.map(String) : [], i = z.findIndex(function (x) { return /^\s*(?:D-)?\d{5}(?!\d)/.test(x); }); return i >= 2 && !/\d/.test(z[0]) ? [z[0]] : []; }
   // Schreiben außerhalb des Antrags. id: Leistung → 'ja' | ''
   function fuer(id) { var a = null; if (!ctx || id !== 'uvg') return ''; try { a = JSON.parse(ctx.akte() || 'null'); } catch (e) { /* nicht lesbar */ } return ja(a) ? 'ja' : ''; }
   var TEXT = {
@@ -36,6 +38,6 @@ var OrtGeheim = (function () {
     satz: 'Meine Anschrift soll der andere Elternteil nicht erfahren. Ich teile sie Ihnen gesondert mit. Bitte geben Sie meine Anschrift nicht weiter.' // steht im Schreiben ans Amt, bleibt deutsch
   };
   function init(c) { ctx = c; }
-  return { ja: ja, lage: lage, gewechselt: gewechselt, setzen: setzen, uebernehmen: uebernehmen, empfangen: empfangen, fuer: fuer, init: init, TEXT: TEXT };
+  return { ja: ja, lage: lage, gewechselt: gewechselt, setzen: setzen, uebernehmen: uebernehmen, empfangen: empfangen, nurName: nurName, fuer: fuer, init: init, TEXT: TEXT };
 })();
 if (typeof module !== 'undefined') module.exports = OrtGeheim;

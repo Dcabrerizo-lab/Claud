@@ -280,7 +280,7 @@ var Antraege = (function () {
       try { an = ctx.empfaenger ? (ctx.empfaenger(id) || []).filter(function (z) { return z.indexOf('____') < 0; }) : []; } catch (x) { an = []; }
       // Unterhaltsvorschuss, und der Wohnort soll vor dem anderen Elternteil geheim bleiben: nur der Name (src/ort-geheim.js)
       var og = window.OrtGeheim ? OrtGeheim.fuer(id) : '';
-      if (og) ab = { zeilen: ab.zeilen.slice(0, 1).filter(function (z) { return !/\d/.test(z); }), ort: '' };
+      if (og) ab = { zeilen: OrtGeheim.nurName(ab.zeilen), ort: '' };
       ta.value = brief(id, e, { leistung: ctx.nameDe ? ctx.nameDe(id) : id, ich: ab.zeilen, ort: ab.ort, an: an, datum: datumDe(heute()), heute: h, geheim: og });
     };
     bd.addEventListener('toggle', function () { if (bd.open && !ta.value) fuellen(); });
