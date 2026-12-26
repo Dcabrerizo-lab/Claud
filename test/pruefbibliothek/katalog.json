@@ -6210,6 +6210,25 @@
    "stufe": 1
   },
   {
+   "id": "fr-vorschau-fristen",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Bescheid prüfen, Fristkasten: ohne Datum kein Knopf; gelesenes Datum erst bestätigen; gemerkte Frist mit richtiger Art (Widerspruch, Termin, Anhörung, Mitwirkung) und Tag; berichtigtes Datum ersetzt nur die Frist desselben Bescheids; Briefart wechseln zeigt den passenden Teil.",
+   "herkunft": "Vollerhebung vorschau.js, Lauf 51169536328 (26.12.2026), Block Fristen",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-vorschau-fristen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "ab-weitergabe-modul",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Weitergabe-Modul für sich: fremde Daten streng, unmögliche Werte gekappt, Leer-Erkennung, Rückfall der Fristen-Arten, Vorschau, Code-Abfrage, spätes Ergebnis, Datei direkt aus Android/iOS; Auszug „Brief prüfen“: ohne Pflege-Einschätzung nur selbst geschriebene Karten, leer = kein Auszug (wg-auszug)",
