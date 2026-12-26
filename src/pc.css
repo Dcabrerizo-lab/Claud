@@ -149,5 +149,6 @@
 /* Arbeitsplatz: Beim Öffnen und Weiterblättern rollt die Seite zum Fragen-Kasten; die Themen-Überschrift darüber („Personen“) bleibt dabei unter dem festen Fallkopf ganz zu sehen [ap-ueberschrift] */
 #apFlaeche .aw { scroll-margin-top: 60px; }
 @media (min-width: 64em) {
+  html.ber-an .app.ap-an #setHaushalte:has(.vg-offen) .vg-liste > li:not(.vg-offen) { display: none; } html.ber-an .app.ap-an #setHaushalte:has(.vg-offen) #vgH { visibility: hidden; } /* Reiter „Ordner und Weitergabe“: nur der geöffnete Fall, nie Namen anderer; alle Fälle unter „← Alle Fälle“ (Test [ap-ordner-fall]) */
   html.ber-an .app.ap-an #rsAnBand { display: none; } /* im Fall gibt es dafür „Mit Klient ansehen“ */
 }

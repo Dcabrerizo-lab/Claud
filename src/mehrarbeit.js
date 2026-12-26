@@ -417,7 +417,7 @@ var Mehrarbeit = (function () {
     var t = ctx.t, esc = ctx.esc;
     var feld = function (id, key, wert, step) { return '<div class="ma-feld"><label for="' + id + '">' + esc(t(key)) + '</label><input id="' + id + '" type="number" inputmode="decimal" min="0" step="' + step + '" value="' + esc(wert) + '"></div>'; };
     // Unterhalt nicht beantwortet: gerechnet ist ohne; die offene Frage steht vor den Beträgen (Prüfer #470, Test [unterhalt-bis])
-    var offen = R.derive(inp).unterhaltOffen ? '<p class="note">' + esc(t('t.fehlt.unterhalt')) + '</p>' : '';
+    var offen = R.derive(inp).unterhaltOffen ? '<p class="note">' + esc(t('t.ohneUnterhalt') + ' ' + t('t.fehlt.unterhalt')) + '</p>' : '';
     return '<p>' + esc(t('ma.intro')) + '</p>' + offen + '<div id="maErg" aria-live="polite">' + ergebnis(inp, R, ctx) + '</div>' +
       '<details class="ma-eigen"' + (eigeneStufe() > 0 ? ' open' : '') + '><summary>' + esc(t('ma.eigen')) + '</summary>' +
       feld('maBetrag', 'ma.betrag', eigen.betrag, '10') + '<p class="small">' + esc(t('ma.oder')) + '</p>' + feld('maStd', 'ma.std', eigen.std, '0.5') + feld('maLohn', 'ma.lohn', eigen.lohn, '0.01') + '</details>' +

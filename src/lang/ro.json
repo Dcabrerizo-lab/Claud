@@ -446,6 +446,7 @@
   "t.fehlt.vermoegen": "Introdu averea (economiile), 0 dacă nu ai.",
   "t.fehlt.miete": "Introdu chiria, 0 dacă nu plătești.",
   "t.fehlt.unterhalt": "Celălalt părinte plătește pensie alimentară? Introdu suma lunară, 0 dacă nu primești nimic. Dacă celălalt părinte nu plătește, plătește prea puțin sau a decedat, poate că poți primi Unterhaltsvorschuss.",
+  "t.ohneUnterhalt": "Calculul de aici este fără pensie alimentară și fără Unterhaltsvorschuss. Dacă primești pensie alimentară, sumele de la autoritate sunt de obicei mai mici.",
   "first.text": "SoLo nu este o aplicație a unei autorități. SoLo oferă o primă orientare. Nu este consultanță juridică. Despre dreptul tău decide autoritatea. Datele tale rămân pe acest dispozitiv, cât timp nu trimiți tu însuți nimic.",
   "first.ok": "Am înțeles",
   "first.kurz": "Nu este o aplicație a unei autorități și nu este consultanță juridică. Toate datele rămân pe acest dispozitiv.",
