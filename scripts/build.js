@@ -514,13 +514,21 @@ function render(opts = {}) {
   const kontoauszugCode = parts.kontoauszug;
   if (kontoauszugCode) parts.kontoauszug = read('kontoauszug-lader.js');
   // Antrag ausfüllen lassen (src/antragsweg.js): nur mit umfang.antragsweg (SoLo Start); beim Start nur der Lader, Code erst bei Bedarf (src/antragsweg-lader.js)
-  let antragswegCode = '';
+  let antragswegCode = '', dabei = null;
   if (vari.id === 'solo' && vari.umfang.antragsweg === true) {
     const Q = require(path.join(SRC, 'ausfuellhilfe-daten.js')).QUELLEN, FA = require(path.join(SRC, 'pdf-ausfuellen.js')).FASSUNGEN, seiten = {};
     FA.filter((f) => f.antrag === 'ggeld').forEach((f) => { const u = f.url || (Q[f.q] || {}).url; if (!u) throw new Error('Amtsseite fehlt für Vordruck ' + f.id); if (!seiten[f.vordruck]) seiten[f.vordruck] = u; });
     const aw = read('antragsweg-app.js');
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
+    // Vordrucke mitliefern (Auftrag David 25.12.2026): Schalter VORDRUCKE_MITLIEFERN, Standard aus. Die PDFs liegen nie im Repo (tools/vordrucke-mitliefern.js); veröffentlichen erst nach Zustimmung des Anwalts
+    const vm = 'vordrucke' in opts ? opts.vordrucke : { art: process.env.VORDRUCKE_MITLIEFERN || '', ordner: process.env.VORDRUCKE_ORDNER, land: process.env.VORDRUCKE_LAND || '' };
+    if (!aw.includes('/*VORDRUCKE-DABEI*/ null')) throw new Error('Marke /*VORDRUCKE-DABEI*/ null fehlt in src/antragsweg-app.js');
+    if (vm && vm.art && vm.art !== 'aus' && !opts.native) {
+      if (!['daneben', 'innen'].includes(vm.art)) throw new Error('VORDRUCKE_MITLIEFERN: daneben, innen oder aus, nicht „' + vm.art + '“');
+      dabei = require(path.join(ROOT, 'tools', 'vordrucke-mitliefern.js')).lade(vm.ordner, vm.land, new Function(antragswegCode + '; return AntragswegApp;')().DATEIEN); dabei.art = vm.art;
+      antragswegCode = antragswegCode.replace('/*VORDRUCKE-DABEI*/ null', () => JSON.stringify(dabei.tabelle));
+    }
     parts.app = read('arbeitsplatz.js') + read('pc-ansicht.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
     parts.ausfuellhilfe += read('antragsweg-lader.js') + read('rechenweg-lader.js') + read('bescheid-abgleich.js'); // Rechenweg und „Was wäre, wenn?“ (nur Beratungsmodus mit Lizenz): Code im selben Modul; Bescheid-Prüfung: Hinweis, wenn Antrag und Check auseinanderliegen
     parts.antraege += read('gleich.js') + read('aenderung.js') + read('antragsstand.js') + read('aenderung-app.js'); // „Das ändert sich für dich“ (nur SoLo Start; src/mehrarbeit.js steht im selben Skript dahinter)
@@ -590,8 +598,8 @@ function render(opts = {}) {
   const awtTeile = opts.native ? (antragswegCode ? '<meta name="solo-awt" content="module">\n' : '') : Object.keys(awt).map((l) => spaeter('awt-' + l, JSON.stringify(awt[l]))).join('');
   // Repariertes pdf.js (tools/pdfjs-web.js) im Browser selbst ausliefern: gepackte Datenblöcke, src/app.js ladePdfjs() startet sie als blob-Adressen. In der App liegt es in www/pdfjs
   const pdfjsWeb = antragswegCode && !opts.native ? ['pdf.min', 'pdf.worker.min'].map((d) => spaeter(d === 'pdf.min' ? 'pdfjs' : 'pdfjs-worker', require('zlib').gunzipSync(fs.readFileSync(path.join(SRC, 'vendor', 'pdfjs', d + '.js.gz'))).toString('utf8'))).join('') : '';
-  const bloecke = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode) + spaeter('antragsweg', antragswegCode) + awtTeile + pdfjsWeb + (sprachTeile.bloecke || '');
-  return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, kontoauszugCode, antragswegCode, variante: vari };
+  const bloecke = spaeter('ausfuellhilfe', ausfuellhilfeCode) + spaeter('kontoauszug', kontoauszugCode) + spaeter('antragsweg', antragswegCode) + awtTeile + pdfjsWeb + (dabei && dabei.art === 'innen' ? Object.keys(dabei.dateien).map((d) => '<script type="application/json" id="solo-vordruck-' + d + '">"' + dabei.dateien[d].toString('base64') + '"</script>\n').join('') : '') + (sprachTeile.bloecke || '');
+  return { html: ohneKommentare(html) + (bloecke ? '\n' + bloecke : ''), i18n: i18nSource(vari), sprachDateien: sprachTeile.dateien, datenDateien, codeDateien, ausfuellhilfeCode, kontoauszugCode, antragswegCode, vordruckDateien: dabei && dabei.art === 'daneben' ? dabei.dateien : null, variante: vari };
 }
 
 // Sicherheitsrichtlinie der Web-Version (Sicherheitsprüfung 21.11.2026, S9; ohne 'unsafe-inline' seit Dezember 2026, Benchmark Sicherheit Punkt 11).
@@ -631,11 +639,18 @@ function webDokument(html, csp, kopf) {
   return '<!doctype html>\n<html lang="de">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n<meta http-equiv="Content-Security-Policy" content="' + csp + '">\n<meta name="theme-color" content="#fffaf3" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#1b1815" media="(prefers-color-scheme: dark)">\n' + (kopf || '<link rel="icon" href="data:,">\n') + '</head>\n<body>\n' + html + '\n</body>\n</html>\n';
 }
 
+// Mitgelieferte Vordrucke neben die App legen; ohne Schalter verschwinden auch die eines früheren Baus
+function legeVordrucke(ordner, dateien) {
+  fs.rmSync(ordner, { recursive: true, force: true }); if (!dateien) return; fs.mkdirSync(ordner, { recursive: true });
+  Object.keys(dateien).forEach((d) => fs.writeFileSync(path.join(ordner, d), dateien[d]));
+  console.log(Object.keys(dateien).length + ' amtliche Vordrucke daneben: ' + ordner + ' – NICHT veröffentlichen, bis der Anwalt zugestimmt hat');
+}
 function build() {
   const r = render(), { i18n, variante: vari } = r;
   const { html, hashes } = ohneInline(r.html);
   const WEB_CSP = webCsp(hashes);
   fs.mkdirSync(DIST, { recursive: true });
+  if (vari.umfang.antragsweg) legeVordrucke(path.join(DIST, 'vordrucke'), r.vordruckDateien);
   fs.writeFileSync(path.join(DIST, vari.i18n), i18n);
   // Eigenständige Datei (zum Öffnen im Browser, für die Webseite): mit Zeichensatz und Viewport. Ohne <meta charset> zeigt
   // Safari (WebKit) die Umlaute falsch; ohne Viewport ist die Seite auf dem Handy winzig. Die App setzt ihren Kopf selbst (build-app.js).
@@ -648,5 +663,5 @@ function build() {
 // Texte, die es bewusst nur auf Deutsch gibt (Entscheidung David 25.12.2026): Statistik der Beratungsstelle samt Knopf „Beratung abschließen“ und
 // Kennzahl. t() nimmt in anderen Sprachen den deutschen Text; die Stellen tragen lang="de" dir="ltr". Tests auf Vollständigkeit nehmen genau diese aus.
 const NUR_DEUTSCH = Object.keys(JSON.parse(fs.readFileSync(path.join(SRC, 'lang', 'statistik', 'de.json'), 'utf8'))).concat(['bw.kz.ende', 'bw.kpi.beratungen']);
-module.exports = { NUR_DEUTSCH, ANTRAGSWEG, render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
+module.exports = { NUR_DEUTSCH, ANTRAGSWEG, legeVordrucke, render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
 if (require.main === module) build();

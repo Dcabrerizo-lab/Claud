@@ -1,6 +1,66 @@
 # Vordrucke Wohngeld, Wohnberechtigungsschein, Sozialhilfe und Rundfunkbeitrag je Land (Stand 25.12.2026)
 
-PDFs nie ins Repo. Vor dem Bau jeder Fassung die Datei neu laden und mit `tools/pdf-fingerabdruck.js` festhalten.
+PDFs nie ins Repo. Mitliefern neben der App: Abschnitt „Mitliefern“. Vor dem Bau jeder Fassung die Datei neu laden und mit `tools/pdf-fingerabdruck.js` festhalten.
+
+## Lückenliste Leistung × Land (Stand 25.12.2026, 23:30)
+**V** vorhanden: SoLo füllt den amtlichen Vordruck aus. **K** nur für genannte Kreise oder Städte, sonst Blatt. **S** die Person holt die Datei auf der Seite des Amts und wählt sie aus. **F** Vordruck gibt es, die Datei fehlt noch (bis dahin Blatt). **B** Blatt zum Abschreiben, kein landesweiter Vordruck gefunden.
+
+| Land | Wohngeld (Miete) | Wohnberechtigungsschein | Schwerbehinderung | Elterngeld | Unterhaltsvorschuss | Bildung und Teilhabe | Sozialhilfe, Grundsicherung im Alter |
+|---|---|---|---|---|---|---|---|
+| BW | V | K (Anlage 4, Datei Karlsbad) | B | B (eigener Antrag ohne Felder) | K Göppingen, Esslingen | K Heilbronn | B |
+| BY | V | V | V | B (eigener Antrag ohne Felder) | K Rosenheim | B | K Straubing-Bogen |
+| BE | V | V | V | V | B | B | F |
+| BB | V | V | V | V | B | B | B |
+| HB | V (bundesweites Muster) | F (403) | F (403) | V | F | F (403) | F (403) |
+| HH | S | B | F | V | B | B | B |
+| HE | V (bundesweites Muster, Datei Kreis Groß-Gerau) | B | V | V | B | B | B |
+| MV | V | B | B | V | B | B | B |
+| NI | V | B | V | V | V („möglich“) | B | K Region Hannover |
+| NW | S | F | F | V | B | F Recklinghausen | B |
+| RP | V | K Herrstein-Rhaunen | B | V | B | B | B |
+| SL | V | B | F | V | B | B | B |
+| SN | V (bundesweites Muster, Datei Dresden) | B | B | V | B | B | B |
+| ST | V | B | F | V | F Jerichower Land | B | B |
+| SH | B | B | F | V | B | B | B |
+| TH | V | B | B | V | B | B | B |
+
+Bundesweit gleich in allen 16 Ländern: Grundsicherungsgeld (12 Formulare) **V**, Kindergeld **V**, Kinderzuschlag **V**, BAföG **V**. Ohne Vordruck: Arbeitslosengeld und Rundfunkbeitrag (nur online, SoLo gibt Blatt oder Brief), Pflegegrad (Brief), Asylbewerberleistungen (Blatt). Lastenzuschuss: eigener Zweig.
+Elterngeld „V“: bundeseinheitlicher Antrag April 2025, Datei des Landkreises Zwickau; dass jedes dieser Länder ihn annimmt, ist nicht je Land belegt.
+
+- **Schleswig-Holstein, Wohngeld:** Das Bundesportal nennt für SH nur das „Formular Ihrer zuständigen Behörde“, keinen Landesvordruck (https://verwaltung.bund.de/leistungsverzeichnis/de/leistung/99107023037001/herausgeber/SH-279169726/region/010000000000, gelesen 25.12.2026). schleswig-holstein.de war hier nicht erreichbar → Blatt und zuständige Stelle.
+- **Bayern, Wohngeld:** Es gilt der eigene Vordruck mit 8 Seiten, Stand Januar 2023. Das Ministerium verlinkt am 25.12.2026 genau diese Datei (https://www.stmb.bayern.de/wohnen/wohnraum_nutzen/wohngeld/index.php). Die Bekanntmachung vom 17.02.2022 (BayMBl. Nr. 166) macht die Vordrucke auf der Seite des Ministeriums verbindlich; Behörden dürfen Name und Wappen einfügen, inhaltlich nichts ändern, andere Vordrucke nur mit Zulassung im Einzelfall. Sie gilt bis 28.02.2027: danach prüfen (https://www.gesetze-bayern.de/Content/Document/BayVV_2330_B_12834/true). Eine Fassung 2024 mit 11 Seiten fand sich bei keiner amtlichen Stelle in Bayern; 11 Seiten hat das Bundesmuster. Neu seit Februar 2024 ist nur der Online-Antrag.
+
+## Mitliefern (Auftrag David 25.12.2026, Schalter Standard AUS)
+Am PC füllt SoLo die Formulare ohne Herunterladen aus: Die leeren Dateien liegen neben der App und werden erst beim Ausfüllen geladen. **Nicht veröffentlichen, bis der Anwalt zustimmt.** Aus = Weg wie bisher.
+
+| Schritt | Befehl |
+|---|---|
+| 1. Holen und prüfen (Ordner außerhalb des Projekts) | `node tools/vordrucke-mitliefern.js --nach <Ordner>` |
+| 2. Größe ansehen | `node tools/vordrucke-mitliefern.js --zahlen <Ordner>` |
+| 3. Bauen | `VORDRUCKE_MITLIEFERN=daneben VORDRUCKE_ORDNER=<Ordner> npm run build:pwa` (oder `UMFANG=start node scripts/build.js`) |
+| Nur ein Bundesland | zusätzlich `VORDRUCKE_LAND=BY` |
+| In die Einzeldatei | `VORDRUCKE_MITLIEFERN=innen` (sprengt die Grenze von 8 MB, siehe Zahlen) |
+
+- Aufgenommen wird nur eine Datei, deren Felder und Text SoLo kennt. Neue Fassung oder geänderter Text: bleibt draußen, bis der Vordruck-Wächter abgearbeitet ist. Sperren werden nicht umgangen.
+- Die App prüft jede Datei beim Laden (Prüfwert) und noch einmal am Fingerabdruck der Felder. Fehlt sie oder ist sie verändert: Seite „Formulare vom Amt holen“.
+- Kein Vordruck am Wohnort: Blatt zum Abschreiben und zuständige Stelle, nie der Vordruck eines anderen Landes oder Kreises. Ausnahme bundesweites Muster (HB, HE, SN, Elterngeld): Die App nennt die Herkunft „Bundesweites Muster, Datei von …“.
+- Die Apps für Android und iPhone holen die Formulare weiter selbst beim Amt; der Schalter wirkt dort nicht. Ohne Internet: Beim ersten Mal muss die Datei von der Website geladen werden, der Service Worker speichert sie nicht.
+
+**Zahlen (25.12.2026):** 62 Einträge, 51 verschiedene Dateien.
+
+| Auswahl | Dateien | Größe | gepackt |
+|---|---|---|---|
+| alle Länder | 51 | 50,1 MB | 40,1 MB |
+| ein Land, kleinste (HH, NW, SH) | 21 | 14,2 MB | 10,7 MB |
+| Bayern | 27 | 16,5 MB | 12,7 MB |
+| ein Land, größte (Berlin) | 25 | 22,6 MB | 17,6 MB |
+
+Startgrenze 4 MB: daneben gelegt nicht berührt. Browser-Datei höchstens 8 MB, heute schon 7,0 MB: Auch ein einzelnes Land passt nicht hinein.
+
+**Nachweis (26.12.2026):** Jeder Eintrag „vorhanden“ mit Datei-Adresse entsteht am PC im echten Browser ohne eigene Datei, Feld für Feld wie im Ausfüll-Nachweis; bei der Familienkasse stimmen auch die eingebetteten Daten (XFA), die Acrobat zeigt. Die Sperre `nurApp` in `src/wohngeld-antrag.js` greift nur noch mit unrepariertem pdf.js und bleibt als Schutz. Saarland: saarland.de lehnt den Abruf auch auf GitHub ab (403); mit örtlicher Kopie geprüft, im Bau ohne sie gilt dort der Weg mit eigenem Herunterladen.
+
+**Für den Anwalt:** Dürfen wir die leeren amtlichen Vordrucke unverändert auf unserer Website bereitstellen (§ 5 UrhG, je Behörde; auch Dateien der Kreise)? Reicht die Angabe der Herkunft?
+**Text für die Datenschutzerklärung (erst beim Einschalten eintragen):** „Mitgelieferte leere Formulare (Web-Version): Die leeren Formulare der Behörden liegen auf derselben Internetseite wie SoLo. Lässt du einen Antrag ausfüllen, lädt dein Browser die nötigen Formulare von dort. Der Betreiber der Internetseite (GitHub Pages) sieht dabei die Internetadresse deines Geräts und welche Formular-Dateien geladen werden. Das kann zeigen, um welche Leistung und welches Bundesland es geht. Deine Angaben werden nicht gesendet; ausgefüllt wird auf deinem Gerät.“
 
 ## Wohngeld, Mietzuschuss (Erstantrag)
 Fast überall das „Bundesmuster“ mit 11 Seiten und denselben Fragen, technisch in vier Fassungen. Dazu zwei eigene Vordrucke.

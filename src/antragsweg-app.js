@@ -41,19 +41,19 @@ var AntragswegApp = (function () {
   var DATEIEN = {
     KG1: [['Antrag auf Kindergeld (KG 1)', 'der Antrag selbst'], { url: BA + 'kg1-antrag-kindergeld_ba036550.pdf' }], KG1ANK: [['Anlage Kind (KG 1 AnK)', 'für jedes Kind'], { url: BA + 'kg1-anlagekind_ba033765.pdf' }],
     KIZ1: [['Antrag auf Kinderzuschlag (KiZ 1)', 'der Antrag selbst'], { url: BA + 'kiz1-antrag_ba036540.pdf' }], KIZ1ANA: [['Anlage Antragsteller (KiZ 1-AnA)', 'Wohnung und Einkommen'], { url: BA + 'kiz1-ana_ba034980.pdf' }], KIZ1ANK: [['Anlage Kind (KiZ 1-AnK)', 'für jedes Kind'], { url: BA + 'kiz1-ank_ba035005.pdf' }],
-    'EG-BUND': [['Antrag auf Elterngeld', 'bundeseinheitlicher Vordruck'], { url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf', ohne: ['SN'], vielleicht: true }, { land: ['SN'], url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf' }],
+    'EG-BUND': [['Antrag auf Elterngeld', 'Bundeseinheitlicher Vordruck, Datei vom Landkreis Zwickau'], { url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf', ohne: ['SN'], vielleicht: true }, { land: ['SN'], url: 'https://www.landkreis-zwickau.de/uploads/formulare/BundeseinheitlicherElterngeldantragab01042025_851.pdf' }],
     BAF1: [['Formblatt 1', 'der BAföG-Antrag selbst'], { url: BAF + '1.pdf?__blob=publicationFile' }], BAF3: [['Formblatt 3', 'Einkommen der Eltern oder des Ehepartners'], { url: BAF + '3.pdf?__blob=publicationFile' }], BAF4: [['Formblatt 4', 'eigene Kinder'], { url: BAF + '4.pdf?__blob=publicationFile' }],
     'WG-BW': [[MZ, 'Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WG-BB': [[MZ, 'Brandenburg'], { url: 'https://mil.brandenburg.de/sixcms/media.php/9/Mietzuschuss_nach_WoGG_BUND.pdf' }],
     // seite statt url: Die Adresse der Datei ließ sich hier nicht prüfen (Sperre oder keine Verbindung, 25.12.2026). Die Person lädt die Datei auf der Seite des Amts und wählt sie aus; der Prüfwert entscheidet
     // HB: gleiche Datei wie Baden-Württemberg (docs/VORDRUCKE-LAENDER.md), bau.bremen.de lehnt den Abruf ab. NW: Datei nicht gesehen → nur die Seite des Amts
-    'WG-NW': [[MZ, 'Nordrhein-Westfalen'], { seite: 'https://www.mhkbd.nrw/themenportal/wohngeld' }], 'WG-HB': [[MZ, 'Bundesweites Muster, von sbwmedia.landbw.de (Baden-Württemberg)'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }],
+    'WG-NW': [[MZ, 'Nordrhein-Westfalen'], { seite: 'https://www.mhkbd.nrw/themenportal/wohngeld' }], 'WG-HB': [[MZ, 'Bundesweites Muster, Datei von Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Mietzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }],
     'WG-HH': [[MZ, 'Hamburg'], { seite: 'https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982' }],
-    'WG-SL': [[MZ, 'Saarland'], { url: 'https://www.saarland.de/SharedDocs/Downloads/DE/mibs/tp_bauen_und_wohnen/wohngeld/Antrag_Mietzuschuss.pdf?__blob=publicationFile&v=9' }], 'WG-BE': [[MZ, 'Berlin'], { url: BE + 'bauwohnwog1-1.pdf' }], 'WG-SN': [[MZ, 'Sachsen, Datei der Stadt Dresden'], { vielleicht: true, url: 'https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Mietzuschuss.pdf' }],
+    'WG-SL': [[MZ, 'Saarland'], { url: 'https://www.saarland.de/SharedDocs/Downloads/DE/mibs/tp_bauen_und_wohnen/wohngeld/Antrag_Mietzuschuss.pdf?__blob=publicationFile&v=9' }], 'WG-BE': [[MZ, 'Berlin'], { url: BE + 'bauwohnwog1-1.pdf' }], 'WG-SN': [[MZ, 'Bundesweites Muster, Datei von der Stadt Dresden'], { vielleicht: true, url: 'https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Mietzuschuss.pdf' }],
     'WG-RP': [[MZ, 'Rheinland-Pfalz'], { url: 'https://mkbwk.rlp.de/fileadmin/07/Bilder/Themen/Bauen_und_Wohnen/Wohngeld/Antrag_auf_Mietzuschuss.pdf' }], 'WG-MV': [[MZ, 'Mecklenburg-Vorpommern'], { url: 'https://land-mv.de/sites/default/files/documents/Antrag%2520auf%2520Mietzuschuss.pdf' }],
-    'WG-HE': [[MZ, 'Hessen, Datei des Kreises Groß-Gerau'], { vielleicht: true, url: 'https://www.kreisgg.de/fileadmin/Soziale_Sicherung_Chancengleichheit/Wohngeldstelle/Formulare/MZAntrag2023Hessen.pdf' }], 'WG-NI': [[MZ, 'Niedersachsen'], { url: 'https://www.bus.formularservice.niedersachsen.de/cpa/cfs/eject/pdf?MANDANTID=4&FORMID=3692&INFODIENSTE_OE_ID=347453745' }],
+    'WG-HE': [[MZ, 'Bundesweites Muster, Datei vom Kreis Groß-Gerau'], { vielleicht: true, url: 'https://www.kreisgg.de/fileadmin/Soziale_Sicherung_Chancengleichheit/Wohngeldstelle/Formulare/MZAntrag2023Hessen.pdf' }], 'WG-NI': [[MZ, 'Niedersachsen'], { url: 'https://www.bus.formularservice.niedersachsen.de/cpa/cfs/eject/pdf?MANDANTID=4&FORMID=3692&INFODIENSTE_OE_ID=347453745' }],
     'WG-TH': [[MZ, 'Thüringen'], { url: 'https://thformular.thueringen.de/thueform/cfs/eject/pdf/4366.pdf?MANDANTID=18&FORMUID=WOHNG-113-DE-FL' }], 'WG-BY': [[MZ, 'Bayern'], { url: 'https://www.stmb.bayern.de/assets/stmi/wohnen/wohngeld/35_mz_antrag_bildschirm.pdf' }], 'WG-ST': [[MZ, 'Sachsen-Anhalt'], { url: 'https://mid.sachsen-anhalt.de/api/media/251001.pdf?collection=document' }],
     // Lastenzuschuss (eigenes Haus, eigene Wohnung): geladen und am Fingerabdruck erkannt am 25.12.2026; Bremen, Hamburg, NRW: gleiche Fassung als Datei von David, Adresse wie beim Mietzuschuss. Andere Länder: Blatt zum Abschreiben
-    'WGL-BW': [[LZ, 'Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Lastenzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WGL-BB': [[LZ, 'Brandenburg'], { url: 'https://mil.brandenburg.de/sixcms/media.php/9/Lastenzuschuss_nach_WoGG_BUND.pdf' }], 'WGL-HB': [[LZ, 'Bundesweites Muster, von sbwmedia.landbw.de (Baden-Württemberg)'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Lastenzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WGL-NW': [[LZ, 'Nordrhein-Westfalen'], { seite: 'https://www.mhkbd.nrw/themenportal/wohngeld' }], 'WGL-HH': [[LZ, 'Hamburg'], { seite: 'https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982' }],
+    'WGL-BW': [[LZ, 'Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Lastenzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WGL-BB': [[LZ, 'Brandenburg'], { url: 'https://mil.brandenburg.de/sixcms/media.php/9/Lastenzuschuss_nach_WoGG_BUND.pdf' }], 'WGL-HB': [[LZ, 'Bundesweites Muster, Datei von Baden-Württemberg'], { url: 'https://sbwmedia.landbw.de/documents/wm/wohngeld/Lastenzuschuss%20nach%20dem%20Wohngeldgesetz%20BUND%20bf%20v2.3.pdf' }], 'WGL-NW': [[LZ, 'Nordrhein-Westfalen'], { seite: 'https://www.mhkbd.nrw/themenportal/wohngeld' }], 'WGL-HH': [[LZ, 'Hamburg'], { seite: 'https://www.hamburg.de/politik-und-verwaltung/behoerden/behoerde-fuer-stadtentwicklung-und-wohnen/themen/wohnen/wohnfoerderung/wohngeld/wohngeld-neu-189982' }],
     'WGL-BE': [[LZ, 'Berlin'], { url: BE + 'bauwohnwog1-2.pdf' }], 'WGL-SN': [[LZ, 'Sachsen, Datei der Stadt Dresden'], { vielleicht: true, url: 'https://www.dresden.de/media/pdf/sozialamt/formulare/Wohngeldantrag_Lastenzuschuss.pdf' }],
     'WGL-RP': [[LZ, 'Rheinland-Pfalz'], { url: 'https://mkbwk.rlp.de/fileadmin/07/Bilder/Themen/Bauen_und_Wohnen/Wohngeld/Antrag_auf_Lastenzuschuss.pdf' }], 'WGL-MV': [[LZ, 'Mecklenburg-Vorpommern'], { url: 'https://land-mv.de/sites/default/files/documents/Antrag%2520auf%2520Lastenzuschuss.pdf' }],
     'WBS-BE': [['Antrag auf einen Wohnberechtigungsschein', 'Berlin'], { url: BE + 'bauwohn502.pdf' }], 'WBS-BE_EK': [['Einkommenserklärung', 'für jede Person'], { url: BE + 'bauwohn-504---einkommenserklaerung.pdf' }],
@@ -84,7 +84,7 @@ var AntragswegApp = (function () {
     var T = null, akteNun = function () { return offeneAkte; }, liste = function () { var M = tabelle().modul(); return fassungen ? fassungen() : M.FASSUNGEN || []; };
     var tab = function () { // Tabelle mit den Vordrucken, die es am Wohnort wirklich gibt
       if (T) return T; var t = tabelle(), N = FragenVerzeichnis.fuer(t), weg = Object.assign({}, N, { formulare: function (e) { var o = wo(e.a); return N.formulare(e).map(function (x) {
-        if (!x.vordruck) return x; var d = datei(x.vordruck, o); if (!d) return Object.assign({}, x, { vordruck: '', name: '', nurFuer: '' }); return Object.assign({}, x, d.nurFuer ? { nurFuer: d.nurFuer } : null, d.vielleicht ? { vielleicht: true } : null); }); } });
+        if (!x.vordruck) return x; var d = datei(x.vordruck, o); if (!d) return Object.assign({}, x, { vordruck: '', name: '', nurFuer: '' }); return Object.assign({}, x, /^Bundes.*, Datei/.test(DATEIEN[x.vordruck][0][1]) ? { herkunft: DATEIEN[x.vordruck][0][1] } : null, d.nurFuer ? { nurFuer: d.nurFuer } : null, d.vielleicht ? { vielleicht: true } : null); }); } });
       T = Object.assign({}, t, { weg: weg }); return T; };
     return {
       fragen: true, modul: function () { return Antragsfragen; }, tabelle: tab, stelle: stelle,
@@ -505,7 +505,7 @@ var AntragswegApp = (function () {
   function fehlend(namen) { return namen.filter(function (n, i) { return namen.indexOf(n) === i && !(daVon === vgId && da[n]); }); }
   // ---------- App: SoLo holt die leeren Formulare selbst beim Amt (Entscheidung David 25.12.2026) ----------
   // Quelle austauschbar: ctx.abruf = { hole(id) → Promise<{ bytes, von: 'netz' | 'geraet' }>, Fehler mit code NETZ | AMT; behalte(id) } (App: Plugin Vordruck, src/app.js). Browser: null → selbst laden und auswählen.
-  // Später möglich: dieselbe Form für mitgelieferte Vordrucke. id ist nur ein Kürzel; die Adressen kennt das Paket (abrufListe → scripts/build.js, vordruck-adressen.json).
+  // Mitgelieferte Vordrucke: DABEI (unten). id ist nur ein Kürzel; die Adressen kennt das Paket (abrufListe → scripts/build.js, vordruck-adressen.json).
   // Nie von selbst: erst Hinweis, dann Tippen. Unbekannte Fassung → nichts eintragen, auch nicht mit einer alten Datei vom Gerät.
   function abrufId(n) { if (!antrag.fragen) return AMT[n] ? 'JC-' + n : ''; var d = datei(n, wo(offeneAkte)); return d ? n + '#' + DATEIEN[n].indexOf(d) : ''; }
   function abrufListe() { var l = {}; Object.keys(AMT).forEach(function (n) { l['JC-' + n] = AMT[n]; }); Object.keys(DATEIEN).forEach(function (n) { DATEIEN[n].forEach(function (x, i) { if (i && x.url) l[n + '#' + i] = x.url; }); }); return l; }
@@ -554,8 +554,34 @@ var AntragswegApp = (function () {
     }
     liste(); h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ } return null;
   }
-  function holen(namen, weiter, selbst) {
+  // ---------- Mitgelieferte Vordrucke (Bauschalter VORDRUCKE_MITLIEFERN in scripts/build.js, Standard aus; Auftrag David 25.12.2026) ----------
+  // DABEI: Kürzel wie abrufId → [Datei, Prüfwert sha256-…]; null = aus, dann ist alles wie ohne diesen Abschnitt. Datei liegt neben der App in vordrucke/ und wird erst jetzt geladen,
+  // oder steckt als Datenblock solo-vordruck-<Datei> in der Seite. Fehlt sie, ist sie verändert oder unbekannt: der Weg ohne mitgelieferte Dateien.
+  var DABEI = /*VORDRUCKE-DABEI*/ null;
+  function mitgeliefert(id) {
+    var d = DABEI[id], el1 = d && document.getElementById('solo-vordruck-' + d[0]); if (!d) return Promise.resolve(null);
+    if (el1) return Promise.resolve().then(function () { var s = atob(JSON.parse(el1.textContent)), z = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) z[i] = s.charCodeAt(i); return z; });
+    return fetch('vordrucke/' + d[0], { integrity: d[1] }).then(function (r) { if (!r.ok) throw new Error('vordruck'); return r.arrayBuffer(); }).then(function (b) { return new Uint8Array(b); });
+  }
+  function ausPaket(namen, weiter) {
+    var liste = fehlend(namen).filter(function (n) { return DABEI[abrufId(n)]; }), nummer = oeffnung;
+    if (!liste.length) return holen(namen, weiter, false, true);
+    holSeite = true; liestGerade = true; var n = ++lauf, ok = function () { return n === lauf && nummer === oeffnung && holSeite && gilt(); };
+    box.textContent = ''; box.className = 'aw'; var h = el('h2', '', 'Formulare werden vorbereitet'); h.tabIndex = -1; box.appendChild(h);
+    var m = el('p', 'aw-meldung', 'Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.'); m.setAttribute('role', 'status'); box.appendChild(m);
+    h.focus({ preventScroll: true }); try { window.scrollTo(0, 0); } catch (e) { /* alte WebView */ }
+    var weg = function () { if (ok()) { holSeite = false; liestGerade = false; lauf++; holen(namen, weiter, false, true); } };
+    Promise.resolve().then(function () { return antrag.werkzeug(); }).then(function (L) {
+      return liste.reduce(function (vor, name) { return vor.then(function () {
+        if (!ok()) return null;
+        return mitgeliefert(abrufId(name)).then(function (b) { return b && antrag.pruefen(L, b).then(function (f) { if (ok() && f.vordruck === name) { da[name] = b; daVon = vgId; } }); }).catch(function () { /* dieses Formular holt die Person selbst */ });
+      }); }, Promise.resolve());
+    }).then(weg, weg);
+    return null;
+  }
+  function holen(namen, weiter, selbst, ohnePaket) {
     if (!fehlend(namen).length) return weiter();
+    if (DABEI && !selbst && !ohnePaket) return ausPaket(namen, weiter);
     if (ctx.abruf && !selbst && !(antrag.nurSeite && namen.some(antrag.nurSeite))) return abrufSeite(namen.filter(function (n, i) { return namen.indexOf(n) === i; }), weiter);
     var alle = namen.filter(function (n, i) { return namen.indexOf(n) === i; });
     var name = vordruckName;
@@ -573,7 +599,7 @@ var AntragswegApp = (function () {
       ul.textContent = '';
       alle.forEach(function (n) {
         var li = el('li', da[n] ? 'da' : ''), t = el('span', 'aw-holen-t'); li.setAttribute('data-aw-vordruck', n);
-        t.appendChild(el('b', '', name(n)[0])); t.appendChild(el('span', 'aw-klein', da[n] ? '✓ ausgewählt' : name(n)[1])); li.appendChild(t);
+        t.appendChild(el('b', '', name(n)[0])); t.appendChild(el('span', 'aw-klein', da[n] ? (DABEI ? '✓ ist da' : '✓ ausgewählt') : name(n)[1])); li.appendChild(t);
         if (!da[n]) { var ns = antrag.nurSeite && antrag.nurSeite(n), a = el('a', 'aw-chip', ns ? 'Zur Seite des Amts' : 'Herunterladen'); a.href = antrag.amt ? antrag.amt(n) : AMT[n]; a.target = '_blank'; a.rel = 'noopener'; a.setAttribute('aria-label', name(n)[0] + (ns ? ': zur Seite des Amts' : ' herunterladen')); if (ns) t.appendChild(el('span', 'aw-klein', 'Such dort „Wohngeldantrag für den Mietzuschuss“ und lade ihn herunter.')); li.appendChild(a); }
         ul.appendChild(li);
       });
