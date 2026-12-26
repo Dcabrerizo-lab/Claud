@@ -2121,12 +2121,20 @@
   var U_EINK_ALT = { 's.wohngeld.u2': 1, 's.kiz.u2': 1 }; // früher eigene Punkte: alte Haken („u|<Schlüssel>“) gelten weiter
   var U_RANG = ['s.ggeld.u1', 's.wohngeld.u3', 'u.ausweis', 'u.haushalt', 's.ggeld.u2', 's.gsa.u2', 's.wohngeld.u1', 'u.mietvertrag', 's.kiz.u3',
     'u.geburtsurkunde', 's.kindergeld.u2', 's.uvg.u1', 'u.steuerid', 's.kindergeld.u1', 'u.einkommen', 's.uvg.u3', 'u.arzt', 's.pflege.u3', 'u.versichertenkarte', 's.pflege.u1'];
-  // Genaue Liste des Jobcenters (src/formulare.js, nur Deutsch): Punkte, die dieselbe Sache meinen, gehen in der gemeinsamen Liste auf (Text der genauen Liste gewinnt)
+  // Genaue Liste des Jobcenters in jeder Sprache (Auftrag 26.12.2026): Übersetzung in src/lang/antragsweg, geladen beim ersten Aufbau der Mappe. Bis dahin, und in Fassungen ohne diese Texte, gilt die allgemeine Liste (s.ggeld.u*): nie deutsche Punkte in einer anderen Sprache. Test [mappe-unterlagen]
+  function genauDa() { return typeof Formulare !== 'undefined' && (lang === 'de' || !!(window.AntragSprache && AntragSprache.da(lang))); }
+  var genauHolt = '';
+  function genauLaden(ids) {
+    if (genauDa() || genauHolt === lang || !window.AntragswegApp || typeof Promise === 'undefined' || !ids.some(function (r) { return r.id === 'ggeld'; })) return;
+    var l = genauHolt = lang, los = function () { if (window.AntragSprache) AntragSprache.laden(l, function (ok) { if (ok && lang === l) mappeNeuBald(); }); };
+    Promise.resolve().then(function () { if (window.AntragSprache || !AntragswegApp.lader) los(); else AntragswegApp.laden(los); });
+  }
+  // Genaue Liste des Jobcenters (src/formulare.js, dort Deutsch): Punkte, die dieselbe Sache meinen, gehen in der gemeinsamen Liste auf (Text der genauen Liste gewinnt)
   var U_GENAU = [[/^Personalausweis oder Pass/, 'ausweis'], [/^Mietvertrag oder Mietbescheinigung/, 'miete'], [/^Geburtsurkunden/, 'geburt'], [/^Arbeitsvertrag und Lohnabrechnungen/, 'lohn'], [/^Kindergeldbescheid/, 'kgbescheid']];
   function unterlagenPlan(ids) {
     var quellen = [];
     ids.forEach(function (r) {
-      if (r.id === 'ggeld' && lang === 'de' && typeof Formulare !== 'undefined') Formulare.unterlagen(state).forEach(function (text) {
+      if (r.id === 'ggeld' && genauDa()) Formulare.unterlagen(state).forEach(function (text) {
         var g = U_GENAU.filter(function (x) { return x[0].test(text); })[0], f = 'f:' + text.slice(0, 60);
         quellen.push({ rid: r.id, text: text, sachen: [g ? g[1] : f], alt: [r.id + '|' + f], rang: -1 });
       });
@@ -2181,7 +2189,7 @@
   }
   function punktText(p) {
     if (p.eink) return t('u.eink.mit', { basis: tL(p.eink.basis), teile: p.eink.teile.map(function (k) { return t(k); }).join('; ') });
-    return p.key ? tL(p.key) : p.text;
+    return p.key ? tL(p.key) : (lang !== 'de' && window.AntragSprache && AntragSprache.uebersetze(lang, p.text)) || p.text;
   }
   // Am Bildschirm: Einkommen als Hauptzeile, die Zeiträume je Leistung als Unterzeilen (keine Klammer in der Klammer, UX-Rest 22.11.2026)
   function punktHtml(p) {
@@ -2192,7 +2200,7 @@
     var u = unterlagenPlan(ids);
     var nameLang = function (r) { return r.name + (lang === 'de' ? '' : ' (' + t('n.' + r.id) + ')'); };
     var li = function (p) {
-      return '<li><label class="haken"><input type="checkbox" data-haken="' + esc(p.hk) + '" data-haken-alt="' + esc(JSON.stringify(p.alt)) + '"' + (p.ab ? ' checked' : '') + '><span' + (p.key || lang === 'de' ? '' : ' lang="de"') + '>' + punktHtml(p) + '</span></label></li>';
+      return '<li><label class="haken"><input type="checkbox" data-haken="' + esc(p.hk) + '" data-haken-alt="' + esc(JSON.stringify(p.alt)) + '"' + (p.ab ? ' checked' : '') + '><span' + (p.key || lang === 'de' || punktText(p) !== p.text ? '' : ' lang="de"') + '>' + punktHtml(p) + '</span></label></li>';
     };
     var h = '';
     if (u.gemeinsam.length) h += '<h4>' + esc(t(u.alle ? 'f.unt.alle' : 'f.unt.mehrere')) + '</h4><p class="small">' + esc(t('f.unt.kopie')) + '</p><ul class="haken-liste">' + u.gemeinsam.map(li).join('') + '</ul>';
@@ -2323,7 +2331,7 @@
     ['auf-antraege', 'auf-unterlagen', 'auf-abschicken'].forEach(function (x) { $(x).hidden = !n; });
   }
   function buildMappe() {
-    var ids = pickedIds(), briefe = briefIds();
+    var ids = pickedIds(), briefe = briefIds(); genauLaden(ids);
     // Nichts gewählt: Hinweis unter der Auswahl, keine leeren Briefe
     $('pickMsg').textContent = ids.length || !$('pick').querySelector('[data-pick]') ? '' : t('f.pick0');
     var offen = {}; [].slice.call($('aufAntraege').querySelectorAll('details[open]')).forEach(function (d) { var z = d.closest('[data-ant]'); if (z) offen[z.getAttribute('data-ant') + (d.classList.contains('ant-zeigen') ? '' : '|m')] = true; });

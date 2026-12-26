@@ -5099,7 +5099,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-mappe-sprache-browser.js#mappe-sprache"
+    "test/test-mappe-sprache-browser.js#mappe-sprache", "test/test-mappe-sprache-browser.js#mappe-unterlagen"
    ],
    "fassungen": [
     "start"
@@ -5512,7 +5512,7 @@
   {
    "id": "af-angaben-vollstaendig",
    "bereich": "Bedienung",
-   "pruefung": "„Meine Angaben“ und „Stimmt alles?“ in allen Fragen-Tabellen mit zufälligen Haushalten: Keine beantwortete Frage fehlt (auch dieselbe Frage je Person mit anderer Bedeutung, Fund L5: Mehrbedarf des Kindes, Geburtstage der Kinder), keine Angabe steht zweimal da",
+   "pruefung": "„Meine Angaben“ und „Stimmt alles?“ in allen Fragen-Tabellen mit zufälligen Haushalten: Keine beantwortete Frage fehlt (auch dieselbe Frage je Person mit anderer Bedeutung, Fund L5: Mehrbedarf des Kindes, Geburtstage der Kinder), keine Angabe steht zweimal da; jede Angabe steht bei der richtigen Person (Elterngeld: Geburtsdatum des neuen Kindes stand bei „du“, das eigene fehlte; 26.12.2026)",
    "herkunft": "Prüfer-Fund L5 (26.12.2026)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5531,7 +5531,7 @@
   {
    "id": "af-lastenzuschuss",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Wohngeldantrag Lastenzuschuss: Weiche Miete/Eigentum zuerst (mehr als zwei Wohnungen, Genossenschaft → Mietzuschuss); Fragen 21 bis 33 am richtigen Feld (3 Fassungen, vertauschte Feldnamen); Kosten auf den Monat umgerechnet; Kredit nur für Instandhaltung nie eingetragen; offene Frage gemeldet und nie „nein“; keine Mietangaben im Lastenzuschuss und umgekehrt; Umzug und neuer Monat: nichts Altes im Antrag; mehr als Platz → von Hand; Fremdmittelbescheinigung in den Unterlagen; Eigentumswohnung im großen Haus → Lastenzuschuss, nur das ganze Haus mit mehr als zwei Wohnungen → Mietzuschuss (Fund L1); überlassene Räume und „niemand außerhalb des Haushalts“ → nachfragen, nie selbst „ja“ (L2); berichtigte Weiche ändert die gemeinsame Wohnangabe für Jobcenter und Kinderzuschlag mit, eigene Angabe dort → nachfragen, beide Richtungen (L4)",
+   "pruefung": "Haushaltsakte → Wohngeldantrag Lastenzuschuss: Weiche Miete/Eigentum zuerst (mehr als zwei Wohnungen, Genossenschaft → Mietzuschuss); Fragen 21 bis 33 am richtigen Feld (3 Fassungen, vertauschte Feldnamen); Kosten auf den Monat umgerechnet; Kredit nur für Instandhaltung nie eingetragen; offene Frage gemeldet und nie „nein“; keine Mietangaben im Lastenzuschuss und umgekehrt; Umzug und neuer Monat: nichts Altes im Antrag; mehr als Platz → von Hand; Fremdmittelbescheinigung in den Unterlagen; Eigentumswohnung im großen Haus → Lastenzuschuss, nur das ganze Haus mit mehr als zwei Wohnungen → Mietzuschuss (Fund L1); überlassene Räume und „niemand außerhalb des Haushalts“ → nachfragen, nie selbst „ja“ (L2); berichtigte Weiche ändert die gemeinsame Wohnangabe für Jobcenter und Kinderzuschlag mit, eigene Angabe dort → nachfragen, beide Richtungen (L4); „Ändern sich deine Kosten?“ kommt nach Krediten und Kosten, „Später“ hält keine Frage zurück",
    "herkunft": "Auftrag David 25.12.2026 (Lastenzuschuss)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5824,6 +5824,25 @@
    "test": [
     "test/test-kontoauszug.js#kto-r8",
     "test/test-kontoauszug-dom.js#kto-r8"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "st-speicher-voll",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Statistik, Speicher voll oder gesperrt: Zählen, Vorgangswechsel und Schalter werfen nie einen Fehler, der Stand bleibt; was nicht gespeichert wurde, zählt beim nächsten Mal genau einmal",
+   "herkunft": "Auftrag 26.12.2026 (Fehlerschutz ohne eigenen Test)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-statistik-dom.js#stat-speicher"
    ],
    "fassungen": [
     "start"
@@ -6987,6 +7006,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "tq-doppelte-namen",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Quelltext: keine Funktion zweimal im selben Bereich, kein Schlüssel zweimal in einem Objekt, kein Name auf oberster Ebene in zwei Dateien der App (JavaScript ersetzt die erste still)",
+   "herkunft": "Auftrag 26.12.2026",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-doppelte-namen.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "tg-testguete",
    "bereich": "Technik/Sicherheit",
    "pruefung": "Testgüte: kein Test nutzt unkontrollierten Zufall; keine neuen Tests mit echtem Datum oder fester Wartezeit (Sperrklinke, Basis wird nur gesenkt)",
@@ -7449,7 +7487,7 @@
   {
    "id": "bf-p4-kleine-listen",
    "bereich": "Brief/Fristen",
-   "pruefung": "Kleine Listen der Prüfrunden 8 und 9: heutiger Tag nach der Uhr des Geräts statt Weltzeit; Name des Ordners in Hinweisen wie in der Navigation (13 Sprachen); keine alte Meldung nach dem Löschen eines Vorgangs; kein doppelter Name beim Empfangen; Antrag auf Höherstufung nie als Widerspruch oder Bescheid bezeichnet; Kontoauszug (Frage nach dem Monat bleibt im Zweifel, Verdienstausfall kein Lohn, Rücklastschrift mit Grundtext, Miete inkl. Nebenkosten, Betrag neben negativem Saldo, Person beim Paar, kein Haken ohne Zutun); Alter des Kindes nach „Alles leeren“; fertiges Schreiben weg beim Wechsel der Art; Statistik mit neuer Gerätekennung nach dem Zurücksetzen – je mit Gegenprobe",
+   "pruefung": "Kleine Listen der Prüfrunden 8 und 9: heutiger Tag nach der Uhr des Geräts statt Weltzeit; Name des Ordners in Hinweisen wie in der Navigation (13 Sprachen); keine alte Meldung nach dem Löschen eines Vorgangs; kein doppelter Name beim Empfangen; Antrag auf Höherstufung nie als Widerspruch oder Bescheid bezeichnet; Kontoauszug (Frage nach dem Monat bleibt im Zweifel, Verdienstausfall kein Lohn, Rücklastschrift mit Grundtext, Miete inkl. Nebenkosten, Betrag neben negativem Saldo, Person beim Paar, kein Haken ohne Zutun); Alter des Kindes nach „Alles leeren“; fertiges Schreiben weg beim Wechsel der Art; Statistik mit neuer Gerätekennung nach dem Zurücksetzen – je mit Gegenprobe; Kontoauszug beim Paar: Einkommensart im Check nur bei einer Person oder bei niemandem → nach der Person fragen statt vorzubelegen, außer die andere hat ausdrücklich kein Einkommen (26.12.2026)",
    "herkunft": "Auftrag David 21.12.2026 (App fertig für den Vertrieb), Paket 4",
    "art": "automatisch",
    "risiko": "mittel",
@@ -8758,6 +8796,25 @@
    "risiko": "hoch",
    "test": [
     "test/test-aenderung-rs.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-anschrift-im-brief",
+   "bereich": "Bedienung",
+   "pruefung": "Wohnort geheim, eigener Brieftext: Die Warnung vor der eigenen Anschrift erkennt Straße, eigene Postleitzahl und „Ort, Datum“ in jeder üblichen Schreibweise (ae, ss, Str., Bindestrich, ohne Nummer); kein Fehlalarm bei der Stelle im selben Ort oder bei Wörtern wie „essen“ und „Hof“",
+   "herkunft": "Prüfer-Fund 26.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-anschrift.js"
    ],
    "fassungen": [
     "start"

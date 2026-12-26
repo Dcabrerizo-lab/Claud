@@ -10,12 +10,14 @@ const ALLE = ['ggeld', 'kiz', 'wohngeld', 'kindergeld', 'kgBeh', 'gsa', 'hlu', '
 const WAHL = { adults: [1, 2], kids: [0, 1, 2], young: [0, 1], miete: ['', 800], wohnart: ['', 'eigentum'], aufenthalt: ['', 'eu', 'human'] };
 const DAZU = [{}, { schwanger: true, ernaehrung: true, hhAndere: 'verwandte', pflegegrad: '2', gdb: '50', uzBetrag: 200, ek1Art: 'lohn', ek1Brutto: 2000, ek2Art: 'selbst', ek2Brutto: 1500, kids14: 1 }, { ek1Art: 'selbst', ek1Brutto: 900 }, { ek1Art: 'rente', ek1Brutto: 1100 }];
 const texte = new Set(); let titel = 0;
+// [mappe-unterlagen] genaue Liste des Jobcenters: jede Verzweigung in unterlagen()
+for (const kids of [0, 1]) for (const wohnart of ['', 'eigentum']) for (const miete of ['', 800]) for (const kiz of [0, 1]) for (const ek1Art of ['lohn', 'selbst', 'rente', 'alg', 'kg', 'eg']) for (const v of [0, 1]) F.unterlagen(Object.assign({ adults: 1, kids, miete, wohnart, ek1Art, bezug: { kiz, wohngeld: v, kindergeld: 1 } }, v ? { unterhalt: 100, uzBetrag: 5, autoWert: 9, vermoegen: 9, gdb: '50', ausbildung: 'ich', schwanger: 1 } : {})).forEach((x) => texte.add(x));
 (function geh(s, k) { if (k.length) { WAHL[k[0]].forEach((v) => geh(Object.assign({}, s, { [k[0]]: v }), k.slice(1))); return; }
   LAENDER.forEach((bundesland) => DAZU.forEach((z) => F.plan(Object.assign({ bundesland }, s, z), {}, ALLE).forEach((f) => {
     (f.hilfe || []).forEach((x) => texte.add(x)); if (f.id === 'kg18') { texte.add(f.titel); titel++; } // die übrigen Titel sind amtliche Namen, dahinter steht die Leistung in der App-Sprache
     if (f.id === 'wbs' && !Object.values(DE).includes(f.warum)) texte.add(f.warum); // Sätze ohne eigenen Schlüssel fw.*
   }))); })({}, Object.keys(WAHL));
-ck('viele verschiedene Sätze gefunden, auch die mit Fristen', texte.size > 80 && titel > 0 && ['nur für 6 Monate', 'ab dem Ersten des Monats', 'erst ab dem Monat des Antrags', 'ab dem Monat des Antrags'].every((x) => [...texte].some((s) => s.includes(x))), texte.size);
+ck('viele verschiedene Sätze gefunden, auch die mit Fristen', texte.size > 100 && titel > 0 && ['nur für 6 Monate', 'ab dem Ersten des Monats', 'erst ab dem Monat des Antrags', 'ab dem Monat des Antrags'].every((x) => [...texte].some((s) => s.includes(x))), texte.size);
 const zahlen = (s) => [...new Set(s.match(/\d+/g) || [])].sort().join(), NAMEN = /\bK(?:G|iZ) ?\d+\w*(?:-\w+)?|\bAnlage [A-Z]{2,}\d?\b|§ \d+[^)]*|Merkzeichen [A-Z]\b/g;
 const STELLEN = /„[^“”]*[“”]|«[^»]*»|“[^”]*”|Bundeszentralamt für Steuern|Ministerium für [\p{L}, ]+|Senatorin für [\p{L}, ]+/gu, DEUTSCH = /(^|[\s(])(und|oder|für|mit|der|die|das|nicht|wenn|bei|ab|jede|jedes|Kind|Kinder|Person|Personen|Einkommen|Antrag|Monat|Monate)(?=[\s,;:.)]|$)/;
 SPRACHEN.forEach((l) => {

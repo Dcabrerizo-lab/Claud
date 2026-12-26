@@ -94,12 +94,17 @@ for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa
   await K.bis(() => s.w.Kontoauszug, 1000);
   if (!s.w.Kontoauszug) { const e = s.d.createElement('script'); e.textContent = lies('src/kontoauszug.js') + ';window.Kontoauszug = Kontoauszug;'; s.d.body.appendChild(e); }
   await kto({ adults: 2, ek1Art: 'lohn', ek1Netto: 1800, ek2Art: 'rente', ek2Netto: 900 }, '30.12.2026 Rente Deutsche Rentenversicherung Dezember +900,00');
-  ck('[p4-konto] Rente von Person 2 beim zweiten Einlesen wieder bei Person 2', pers() === '2', pers()); s.w.Kontoauszug.zuruecksetzen();
+  ck('[p4-konto] Rente steht im Check nur bei Person 2: beim zweiten Einlesen fragen, nie still bei Person 1 (bis 26.12.2026 stand hier Person 2; Entscheidung: nichts vorbelegen)', pers() === '0', pers()); s.w.Kontoauszug.zuruecksetzen();
   const paar = async (name, state, text, soll) => { await kto(Object.assign({ adults: 2 }, state), text); ck('[p4-konto] Paar: ' + name, pers() === soll && ![...s.d.querySelectorAll('#ka [data-ka-an]')].some((e) => e.checked), pers()); s.w.Kontoauszug.zuruecksetzen(); };
   const lohn2 = '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Dezember +300,00';
-  await paar('Check leer, nichts geraten', {}, lohn2, '1,1');
+  await paar('Check leer: fragen, nichts raten (bis 26.12.2026 stand hier Person 1; Entscheidung: nicht mehr vorbelegen)', {}, lohn2, '0,0');
+  await paar('beide „ohne Einkommen“, aber Lohn auf dem Auszug: fragen', { ek1Art: 'ohne', ek2Art: 'ohne' }, lohn2, '0,0');
   await paar('Person 2 ohne Einkommen, Gehalt und Minijob bleiben bei Person 1', { ek1Art: 'lohn', ek1Netto: 2150, ek2Art: 'ohne' }, lohn2, '1,1');
-  await paar('Lohn nur bei Person 2: beide dorthin', { ek1Art: 'rente', ek1Netto: 900, ek2Art: 'lohn', ek2Netto: 2150 }, lohn2, '2,2');
+  await paar('Lohn nur bei Person 1, Person 2 mit Rente: fragen', { ek1Art: 'lohn', ek1Netto: 1850, ek2Art: 'rente', ek2Netto: 900 }, lohn2, '0,0');
+  await paar('Lohn nur bei Person 1, Person 2 noch ohne Angabe: fragen', { ek1Art: 'lohn', ek1Netto: 1850 }, lohn2, '0,0');
+  await paar('Lohn nirgends, Rente nur als zweites Einkommen von Person 1: fragen', { ek1Art: 'selbst', ek1Netto: 500, ek1bArt: 'rente', ek1bBetrag: 900, ek2Art: 'elterngeld', ek2Netto: 300 }, '30.12.2026 Rente Deutsche Rentenversicherung Dezember +900,00\n30.12.2026 Y AG Lohn Dezember +300,00', '0,0');
+  await paar('Lohn nur bei Person 2, Person 1 mit Rente: fragen', { ek1Art: 'rente', ek1Netto: 900, ek2Art: 'lohn', ek2Netto: 2150 }, lohn2, '0,0');
+  await paar('Lohn nur bei Person 2, Person 1 ohne Einkommen: Person 2', { ek1Art: 'ohne', ek2Art: 'lohn', ek2Netto: 2150 }, lohn2, '2,2');
   await paar('Lohn bei beiden: nach dem Betrag', { ek1Art: 'lohn', ek1Netto: 300, ek2Art: 'lohn', ek2Netto: 1850 }, lohn2, '2,1');
   await paar('Weihnachtsgeld wird nicht auf Person 2 verteilt', { ek1Art: 'lohn', ek1Netto: 1850, ek2Art: 'lohn', ek2Netto: 900 }, '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Weihnachtsgeld +900,00', '1,0'); // 0 = SoLo fragt nach der Person
   await kto({ adults: 2 }, lohn2);

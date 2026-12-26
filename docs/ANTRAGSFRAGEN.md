@@ -44,6 +44,7 @@ In der Akte zusätzlich: `gefragt` (welche Fragen beantwortet sind, ohne Antwort
 |---|---|
 | `weiss: true` | Knopf „Weiß ich nicht“, `setz(k, 'weiss')` |
 | `keine: { text, ist, setz }`, `keine`/`leer`: Text | Liste ausdrücklich leer; nur Text → `setz(k, [])` |
+| `spaet: true` | steht nie auf einer Seite vor ihrem Platz: Der Bildschirm legt sie nicht mit früheren kurzen Seiten zusammen (zum Beispiel „Ändern sich deine Kosten?“ erst nach den Kosten) |
 | `buendel: 'haushalt'` oder `'person'` | dasselbe Frage-Objekt steht bei mehreren Kürzeln, wird einmal gezeichnet |
 | `verdeckt(k)` | Kürzel derselben Person, die erst danach gefragt werden |
 | `aendern` (auch Funktion) | bei „Stimmt das noch?“ und bei einem Widerspruch: Kürzel oder `{ id, seite, person }`, `'haushalt'` = Knopf zur Haushaltsseite |

@@ -145,7 +145,7 @@
   "lebt": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.2","sinn":"wo das Kind ganz oder überwiegend lebt","geprueft":"2026-12-25","summe":"033127e514"},
   "heimBesuch": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.2","sinn":"Besuche an normalen Wochentagen; nur Wochenende, Ferien oder Anlässe gelten als nein","geprueft":"2026-12-25","summe":"c04d683ac3"},
   "betreut": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.3","sinn":"der andere Elternteil beteiligt sich an der Betreuung","geprueft":"2026-12-25","summe":"04e922e433"},
-  "geheim": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.4","sinn":"Gewalt, Entführung oder Ähnliches angedroht und Ort des Kindes deshalb geheim; schon verübte Gewalt zählt SoLo mit","geprueft":"2026-12-26","summe":"b8d92b41cd"},
+  "geheim": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.4","sinn":"Gewalt, Entführung oder Ähnliches angedroht und Ort des Kindes deshalb geheim; schon verübte Gewalt zählt SoLo mit","geprueft":"2026-12-26","summe":"3a7c0f3106"},
   "vertretung": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.5","sinn":"Beistandschaft, Vormundschaft, Pflegschaft oder anwaltliche Vertretung","geprueft":"2026-12-25","summe":"923adf171c"},
   "beistandUnterhalt": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.5","sinn":"die Beistandschaft gilt für den Unterhalt","geprueft":"2026-12-25","summe":"392cf44fb3"},
   "sozial": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.6","sinn":"Kind erhält Leistungen vom Jobcenter oder Sozialamt","geprueft":"2026-12-25","summe":"7d3ed2091a"},
@@ -223,7 +223,7 @@
   "teilhabeTurnus": {"vordruck":"Landkreis Heilbronn 07-2025, Stadt Bielefeld 02-2021, Landkreis Freising","zeile":"Freising","sinn":"Zeitraum, für den die Kosten gelten","geprueft":"2026-12-25","summe":"abd0e7d36f"},
   "status": {"vordruck":"SoLo","zeile":"SoLo, Auswahl der Kinder","sinn":"je Kind ein Antrag","geprueft":"2026-12-25","summe":"7674ffcbe7"},
   "stelleWahl": {"vordruck":"SoLo","zeile":"SoLo, Wahl der Stelle","sinn":"bei welcher Stelle der Antrag gestellt wird","geprueft":"2026-12-25","summe":"74bcda395b"},
-  "geheim": {"vordruck":"SoLo","zeile":"SoLo, aus dem Unterhaltsvorschuss 1.4","sinn":"Ort muss geheim bleiben, dann keine Ortsangaben","geprueft":"2026-12-26","summe":"b8d92b41cd"},
+  "geheim": {"vordruck":"SoLo","zeile":"SoLo, aus dem Unterhaltsvorschuss 1.4","sinn":"Ort muss geheim bleiben, dann keine Ortsangaben","geprueft":"2026-12-26","summe":"3a7c0f3106"},
   "gleich:schule": {"vordruck":"SoLo","zeile":"SoLo, Nachfrage bei geändertem Namen oder geänderter Anschrift","sinn":"wirklich ein Wechsel oder nur eine andere Schreibweise","geprueft":"2026-12-25","summe":"d95874d9cb"}
  }
 }

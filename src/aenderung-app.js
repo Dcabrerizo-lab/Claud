@@ -255,10 +255,25 @@ var AenderungApp = (function () {
     return (ab.zeilen && ab.zeilen.length ? ab.zeilen : [og ? '[Name]' : '[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', og ? heute : (ortGut && ab.ort || '[Ort]') + ', ' + heute, '', 'Aktenzeichen: [falls bekannt]', '', 'Änderung mitteilen (' + name(x.leistung) + ')', '', 'Sehr geehrte Damen und Herren,', '', 'seit [Datum] hat sich bei mir Folgendes geändert:', ''],
       z.map(function (y) { return '- ' + y; }), ['', 'Bitte prüfen Sie, ob sich dadurch meine Leistung ändert, und teilen Sie mir mit, welche Nachweise Sie brauchen.', ''].concat(og === 'ja' ? [umzug ? OrtGeheim.TEXT.satz.replace(' Ich teile sie Ihnen gesondert mit.', '') : OrtGeheim.TEXT.satz, ''] : [], [ 'Mit freundlichen Grüßen', '', '[Unterschrift]'])).join('\n');
   }
-  // Stehen eigene Straße oder eigener Ort im Text? Die Anschrift der Stelle zählt nicht mit (oft derselbe Ort)
-  function anschriftDrin(text, id) {
-    var glatt = function (t) { return String(t || '').toLowerCase().replace(/str(asse|aße|\.)/g, 'str').replace(/\s+/g, ' ').trim(); }, ab = Antraege.absender() || {}, stelle = (Antraege.empfaenger(id) || []).map(glatt), t = String(text || '').split('\n').map(glatt).filter(function (z) { return stelle.indexOf(z) < 0; }).join(' ');
-    return (ab.zeilen || []).slice(1).concat(ab.ort || []).some(function (z) { z = glatt(z); return z.length > 2 && t.indexOf(z) >= 0; });
+  // Steht die eigene Anschrift im Text? Beide Seiten werden vorher gleich gemacht (ä = ae, ß = ss, Straße = Str., Punkte, Bindestriche und Leerzeichen zählen nicht). Die Anschrift der Stelle zählt nicht mit.
+  // Straße: immer; ohne Hausnummer nur ein eindeutiger Straßenname (…straße, …weg, …platz, …allee, …ring, …gasse), nicht „Ring“ oder „Am Platz“. Postleitzahl: auch „904 19“.
+  // Ort: Der Name allein beweist nichts (oft derselbe Ort wie die Stelle; „Hof“ oder „Essen“ sind auch Wörter), nur „Ort, Datum“ am Anfang einer Zeile; ohne Komma muss die Zeile mit dem Datum enden.
+  // Im Zweifel lieber warnen: Es geht um einen geheimen Wohnort. Rein, Test: test/test-aenderung-anschrift.js
+  var DATUM = '(?:(?:den|am|im) +)?(?:\\d{1,2}(?:\\.? *(?:jan|feb|maer|mrz|apr|mai|jun|jul|aug|sep|okt|nov|dez)[a-z]*|[./-] *\\d{1,2}(?!\\d))[./-]?(?: *\\d{2,4})?|\\d{4}-\\d{1,2}(?:-\\d{1,2})?|(?:jan|feb|maer|mrz|apr|mai|jun|jul|aug|sep|okt|nov|dez)[a-z]*\\.?(?: *\\d{2,4})?)';
+  function anschriftDrin(text, ab, stelle) {
+    var glatt = function (t) { t = String(t || '').toLowerCase().replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/a\u0308/g, 'ae').replace(/o\u0308/g, 'oe').replace(/u\u0308/g, 'ue').replace(/ß/g, 'ss'); return (t.normalize ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t).replace(/strasse/g, 'str').replace(/[ \t\u00a0]+/g, ' ').trim(); };
+    var nur = function (t) { return glatt(t).replace(/[^a-z0-9]/g, ''); }, muster = function (t) { return nur(t).split('').join('[^a-z0-9]*'); }; // Buchstaben und Ziffern in dieser Folge, dazwischen darf anderes stehen
+    var weg = (stelle || []).map(nur), l = String(text || '').split('\n').filter(function (z) { return !nur(z) || weg.indexOf(nur(z)) < 0; }).map(glatt), t = l.join('\n'), ort = (ab || {}).ort, orte = ort ? [ort] : [], plz = [], strassen = [];
+    var teile = [].concat.apply([], ((ab || {}).zeilen || []).slice(1).map(function (z) { return String(z || '').split(','); })).concat(ort ? [ort] : []).filter(nur);
+    teile.forEach(function (z, i) { var m = /^\s*(?:D\s*-?\s*)?(\d{5})(?!\d)\s*(.*)$/i.exec(z); if (m) { plz.push(m[1]); orte.push(m[2]); } else if (nur(z) === nur(ort) || (!ort && !plz.length && i && i === teile.length - 1 && !/\d/.test(z) && !/(str|weg|platz|allee|ring|gasse)$/.test(nur(z)))) orte.push(z); else strassen.push(z); });
+    var strasse = strassen.some(function (z) {
+      if (nur(z).length < 3) return false; if (new RegExp('(^|[^a-z0-9])' + muster(z) + (/\d$/.test(nur(z)) ? '(?!\\d)' : '')).test(t)) return true;
+      var name = nur(glatt(z).replace(/[\s.]*\d.*$/, '')); return /.{3}(?:str|weg|platz|allee|ring|gasse)$/.test(name) && new RegExp('(^|[^a-z0-9])' + muster(name) + '(?![a-z])').test(t);
+    });
+    var zahl = plz.some(function (p) { return new RegExp('(^|\\D)' + p + '(?!\\d)').test(t) || [1, 2, 3, 4].some(function (n) { return new RegExp('(^|[^\\d ./,+-] ?)' + p.slice(0, n) + ' ' + p.slice(n) + '(?! ?[\\d.,/€%-]| ?eur)').test(t); }); });
+    return strasse || zahl || orte.some(function (z) {
+      return [z, String(z).replace(/\s*(?:[(\/]| (?:im|am|an|in|ob|bei|a\.|i\.) ).*$/, '')].some(function (o) { return nur(o).length > 1 && l.some(function (y) { var m = new RegExp('^' + muster(o) + '(?![a-z0-9])\\W*?( *, *| +)(?=' + DATUM + ')').exec(y); return !!m && (/,/.test(m[1]) || new RegExp('^' + DATUM + '\\.?$').test(y.slice(m[0].length))); }); });
+    });
   }
   // Zum Vergleich zählt der Inhalt, nicht der Tag im Briefkopf: Sonst hieße es nach Mitternacht zu Unrecht „Deine Angaben haben sich geändert“. Bei geheimem Wohnort steht der Tag allein, ohne Ort davor
   function ohneTag(t) { return t.replace(/(, |\n)\d{1,2}\.\d{1,2}\.\d{4}(?=\n\nAktenzeichen: )/, '$1'); }
@@ -269,7 +284,7 @@ var AenderungApp = (function () {
     ta.lang = 'de'; ta.dir = 'ltr'; ta.setAttribute('data-awt-frei', ''); d.appendChild(l); d.appendChild(el('p', 'small', s('bT') + (ctx.lang() !== 'de' ? ' ' + s('bDe') : ''))); if (frageOffen) d.appendChild(el('p', 'aend-brief-frage', s('bFrage')));
     if (mein && mein.basis !== ohneTag(std)) { var alt = el('div', 'aend-brief-alt'); alt.appendChild(el('p', '', s('bAlt'))); alt.appendChild(knopf('btn ghost klein aend-brief-neu', s('bNeu'), function () { delete eigen[k]; render(); var t = $('aendBrief'); if (t) t.focus(); })); d.appendChild(alt); } // eigenen Text nie still ersetzen, alte Beträge nie still stehen lassen
     var kasten = typeof OrtGeheim !== 'undefined' ? OrtGeheim.kasten([k], [], { brief: true, nach: function () { render(); var z = document.querySelector('.aend-brief .og-aendern'); if (z) z.focus(); } }) : null; if (kasten) d.insertBefore(kasten, l);
-    if (og && mein) { var pr = el('p', 'warn aend-brief-ort'), stand = function () { var t = anschriftDrin(ta.value, k) ? 'In diesem Brief steht noch deine Anschrift.' : 'Du hast den Brief selbst geändert. Prüfe, ob deine Anschrift darin steht.'; if (pr.textContent !== t) pr.textContent = t; }; stand(); ta.addEventListener('input', stand); pr.setAttribute('role', 'note'); d.appendChild(pr); }
+    if (og && mein) { var pr = el('p', 'warn aend-brief-ort'), stand = function () { var t = anschriftDrin(ta.value, Antraege.absender(), Antraege.empfaenger(k)) ? 'In diesem Brief steht noch deine Anschrift.' : 'Du hast den Brief selbst geändert. Prüfe, ob deine Anschrift darin steht.'; if (pr.textContent !== t) pr.textContent = t; }; stand(); ta.addEventListener('input', stand); pr.setAttribute('role', 'note'); d.appendChild(pr); }
     d.appendChild(ta); var b = el('div', 'btns'); b.appendChild(knopf('btn klein', s('drucken'), function () { Antraege.ausgeben(ta.value, 'Aenderung-mitteilen', m); })); d.appendChild(b); d.appendChild(m); return d;
   }
   function eintragEl(x, frageOffen) {
@@ -337,5 +352,5 @@ var AenderungApp = (function () {
   function nachgeladen() { render(); if (!document.querySelector('#antListe form')) Antraege.render(); }
   // Vorgangswechsel, Löschen, Sperre: offener Brief zu
   function zuruecksetzen() { frage = {}; gewaehlt = ''; klaer = null; offenBrief = ''; eigen = {}; letzte = { k: '', r: null }; render(); }
-  return { init: init, render: render, oben: oben, unten: unten, zusatz: zusatz, beimSpeichern: beimSpeichern, nachgeladen: nachgeladen, zuruecksetzen: zuruecksetzen, brief: brief, plan: plan, TEXTE: T };
+  return { init: init, render: render, oben: oben, unten: unten, zusatz: zusatz, beimSpeichern: beimSpeichern, nachgeladen: nachgeladen, zuruecksetzen: zuruecksetzen, brief: brief, plan: plan, anschriftDrin: anschriftDrin, ohneTag: ohneTag, TEXTE: T };
 })();

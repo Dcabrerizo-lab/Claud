@@ -216,6 +216,8 @@ var Antragsfragen = (function () {
       // Deshalb zählt nur, ob das Leeren mit und ohne Person genau dieselbe Stelle der Akte ändert
       var ganz = {}, geleert = function (q, x) { try { var a = JSON.parse(text), k = kontext(a, x); q.setz(k, Array.isArray(q.lies(k)) ? [] : ''); if (typeof q.keine === 'object' && keineVon(q)) keineVon(q).setz(k, false); return JSON.stringify(a); } catch (_) { return ''; } }, vorherText = JSON.stringify(JSON.parse(text));
       var schonGanz = function (x, q) { var g = ganz[x.id]; if (!g || x.person == null) return false; var ohne = geleert(q, g), mit = geleert(q, x); return !!ohne && ohne === mit && ohne !== vorherText; };
+      // Eine Frage ohne Person kann eine bestimmte Person meinen (Elterngeld „geb“ = das Kind, um das es geht). Auf den gemeinsamen Seiten stünde sie sonst bei „du“ und verdrängte dort die eigene Angabe
+      var gehoert = function (q, x) { var ohne = geleert(q, x); if (!ohne || ohne === vorherText) return null; var l = (a0.personen || []).map(function (p, i) { return i; }).filter(function (i) { return geleert(q, Object.assign({}, x, { person: i })) === ohne; }); return l.length === 1 ? l[0] : null; };
       var lese = JSON.parse(text); // Kopie nur zum Nachsehen; geändert wird je Probe eine eigene
       proben.forEach(function (x0) {
         try {
@@ -224,7 +226,7 @@ var Antragsfragen = (function () {
           if (x.person == null && x.stamm == null && !x.wer && !x.bereich && G().fragen[x.id] === q && !HAUS.test(x.id)) return;
           var k = kontext(a, x), ke = keineVon(q); if (q.wenn && !q.wenn(k)) return; if (!beantwortet({ q: q }, k)) return; if (vorher[kennung(x)]) { if (x.person == null) ganz[x.id] = Object.assign({}, x); return; } a = JSON.parse(text); k = kontext(a, x); var tief = !!q.buendel, ids = tief ? Object.keys(T.fragen).filter(function (id) { return T.fragen[id] === q; }) : [x.id === 'anschrift' ? 'str' : x.id], neu = null;
           var suche = function () { return liesFehlende(T, a).filter(function (y) { return !y.weiter && !vorher[kennung(y)] && (kennung(y) === kennung(x) || (tief && (ids.indexOf(y.id) >= 0 || !!T.buendeln) && (q.buendel === 'haushalt' || y.person === x.person)) || (T.buendeln && q.art === 'mehr' && y.person === x.person)); })[0]; };
-          if (!tief) { q.setz(k, ke && ke !== q.keine ? [{}] : Array.isArray(q.lies(k)) ? [] : ''); if (ke && typeof q.keine === 'object') ke.setz(k, false); neu = suche(); } if (!neu) { a = JSON.parse(text); ids.forEach(function (id) { loesche(a, id.split(':').pop()); }); neu = suche(); } if (!neu && steht(x, q)) neu = Object.assign({ seite: seiteVon(T, x.id) }, x); if (!neu) return;
+          if (!tief) { q.setz(k, ke && ke !== q.keine ? [{}] : Array.isArray(q.lies(k)) ? [] : ''); if (ke && typeof q.keine === 'object') ke.setz(k, false); neu = suche(); } if (!neu) { a = JSON.parse(text); ids.forEach(function (id) { loesche(a, id.split(':').pop()); }); neu = suche(); } if (!neu && steht(x, q)) neu = Object.assign({ seite: seiteVon(T, x.id) }, x); if (!neu) return; if (neu.person == null && hatSeite(G(), neu.seite)) { var j = gehoert(q, x); if (j != null) neu = Object.assign({}, neu, { person: j }); }
           var sauber = Object.assign({}, neu, { id: neu.id === x.id || tief ? neu.id : x.id }); delete sauber.grund; var e = eintrag(T, sauber, q); if (da[e.key]) return; da[e.key] = true; if (x.person == null) ganz[x.id] = Object.assign({}, x); e.fuer = [T]; aus.push(e);
         } catch (_) { /* Frage passt nicht zu dieser Person */ }
       });
@@ -395,7 +397,7 @@ var Antragsfragen = (function () {
     var g = [], da = {}, aus = []; l.forEach(function (e) { if (!da[e.seite]) g.push(da[e.seite] = []); da[e.seite].push(e); });
     while (g.length) {
       var p = g.shift(), n = p.length, w = p.reduce(function (x, e) { return x + laenge(e); }, 0), e0 = p[0], rest = []; if (allein(p) || n > MAX) { aus.push(p); continue; }
-      g.forEach(function (x) { var e = x[0], y = x.reduce(function (z, f) { return z + laenge(f); }, 0); if (!allein(x) && e.ziel === e0.ziel && (e.T === e0.T || (hatSeite(G(), e.x.seite) && hatSeite(G(), e0.x.seite))) && n + x.length <= MAX && w + y <= LANG) { p = p.concat(x); n += x.length; w += y; } else rest.push(x); }); g = rest; aus.push(p);
+      g.forEach(function (x) { var e = x[0], y = x.reduce(function (z, f) { return z + laenge(f); }, 0); if (!allein(x) && !x.every(function (y) { return (y.q || {}).spaet; }) && e.ziel === e0.ziel && (e.T === e0.T || (hatSeite(G(), e.x.seite) && hatSeite(G(), e0.x.seite))) && n + x.length <= MAX && w + y <= LANG) { p = p.concat(x); n += x.length; w += y; } else rest.push(x); }); g = rest; aus.push(p);
     }
     return aus;
   }

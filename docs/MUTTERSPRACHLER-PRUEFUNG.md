@@ -42,7 +42,7 @@ Nach der Gegenprüfung durch eine zweite Instanz (Rückübersetzung, 26.12.2026)
 
 „Der andere Elternteil“ ist bewusst ohne Geschlecht übersetzt: ar الطرف الآخر من الوالدين, fa پدر یا مادر دیگر, ps بل والد یا والده. In älteren Texten des Antragswegs steht noch ar الوالد الآخر, fa والد دیگر, ps بل والد. Klingt das nach „Vater“?
 
-## Antragsmappe: Ausfüllhilfe und Fristen (26.12.2026, 77 Texte, alle 12 Sprachen)
+## Antragsmappe: Ausfüllhilfe, Fristen und Unterlagenliste des Jobcenters (26.12.2026, 98 Texte, alle 12 Sprachen)
 
 Von Claude übersetzt, ohne Gegenprüfung. Quelle `src/formulare.js`, Übersetzung in `src/lang/antragsweg/<Sprache>.json`. Zuerst die Sätze mit Fristen:
 
