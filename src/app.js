@@ -925,7 +925,7 @@
     if (!$('mappe').hidden) buildMappe();
     if (!$('ergBlatt').hidden) ebBauen();
     renderScan();
-    if (window.AntragswegApp) AntragswegApp.sprache();
+    if (window.AntragswegApp) AntragswegApp.sprache(); if (briefArt && aktAnsicht === 'briefe') briefAbgleich();
     if (window.Ausfuellhilfe) Ausfuellhilfe.sprache(); // offene Ausfüllhilfe neu zeichnen
     if (window.Kontoauszug) Kontoauszug.sprache(); // Knopf und offenes Blatt „Werte vom Kontoauszug“
     if (esModus) esRender();
@@ -4550,7 +4550,7 @@
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
     if (a === 'briefe' && a !== vorA) wahlSetzen(beratung);
-    if (a === 'briefe' && a !== vorA && briefArt) briefAuffrischen(briefArt);
+    if (a === 'briefe' && a !== vorA && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); }
     if (VAR_PFLEGE) varAnsicht(a);
     document.querySelectorAll('#appnav button').forEach(function (b) { if (b.getAttribute('data-ansicht') === navA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (navBereit) Navigation.melde(); else { try { if (location.hash !== '#' + a) history.replaceState(null, '', '#' + a); } catch (e) {} }
@@ -5880,6 +5880,8 @@
   var briefArt = null, briefTitel = null; // briefTitel: Überschrift nach dem Bestätigungsschritt (z. B. „Unterlagen nachreichen“)
   // Check inzwischen geändert: eigene Angaben der geöffneten Bescheid-Prüfung auffrischen (Prüfrunde 9, dritte Runde, Fund 2, Test [r9-check])
   function briefAuffrischen(art) { var P = window.PruefpaketLesen; if (P && P.auffrischen) P.auffrischen(art, haushalt()); }
+  // Antrag und Check verschieden: Hinweis über der Bescheid-Prüfung und über dem Ergebnis (src/bescheid-abgleich.js, Test [kette-bescheid-abgleich])
+  function briefAbgleich() { if (window.BescheidAbgleich) BescheidAbgleich.zeigen(briefArt); }
   function briefOeffnen(art) {
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
@@ -5890,7 +5892,7 @@
     $('ppNurDe').hidden = lang === 'de';
     if (briefArt !== (teil ? art : null)) { $('elMsg').textContent = ''; $('elErg').textContent = ''; }
     if (!teil) scanBilderSetzen([]);
-    briefArt = teil ? art : null; briefKopf();
+    briefArt = teil ? art : null; briefKopf(); briefAbgleich();
     if (teil && art !== 'ab') statZaehle('brief', art, { einmal: true }); // Statistik: Briefart, je Vorgang und Sitzung einmal
     // Pflege-Variante, Kacheln Rentenversicherung und Versorgungsamt: die Erklärung steht nicht mehr in der Kachel, sondern hier oben
     // (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 5). Nur Schlüssel, die es gibt (sux.briefe.rv.erkl, sux.briefe.va.erkl).
@@ -6454,6 +6456,30 @@
     var b = Behoerden.available() ? Behoerden.fuer(id, aktAgs()) : null, eigen = Object.prototype.hasOwnProperty.call(empfEdit, id), passt = !!hier && (!plz || plz === hier), sicher = passt && (eigen || !!(b && b.anschrift && b.anschrift.length && !b.weiter));
     return { betreff: a.betreff, satz: a.satz.split(/\.\s+(?=[A-ZÄÖÜ])/)[0].replace(/\.$/, '') + '.', empfaenger: sicher ? empfZeilen(id) : [Rules.zustLand(id, state.bundesland) && passt ? Rules.zustLand(id, state.bundesland) : a.stelle], sicher: sicher, suche: empfSuchUrl(id), absender: [person.name, person.strasse, person.ort].map(function (x) { return String(x || '').trim(); }) };
   }
+  if (window.BescheidAbgleich && window.AntragswegApp) {
+    BescheidAbgleich.init({
+      vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
+      check: function () { return started && edited ? state : null; },
+      akte: function () { var r = null; Store.get('lotse.akte', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && Array.isArray(r.personen) && r.personen.length ? r : null; },
+      // „Verglichen, der Check stimmt“ je Angabe: Teil „bescheid“ im Merker von src/akte-check-app.js
+      merker: function () { var r = null; Store.get('lotse.akte-check', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && r.v === 1 ? r : { v: 1, begonnen: started && edited, gesehen: {}, entschieden: {} }; },
+      verglichen: function () { return this.merker().bescheid || {}; },
+      merken: function (m) { return Store.set('lotse.akte-check', JSON.stringify(Object.assign(this.merker(), { bescheid: m }))) !== false; },
+      lang: function () { return lang; },
+      antragVom: function (id) { var x = window.Antraege ? Antraege.liste().filter(function (y) { return y.id === id && y.s !== 'vor' && /^\d{4}-\d{2}-\d{2}$/.test(y.ab); })[0] : null; return x ? Fmt.datum(new Date(x.ab + 'T12:00:00'), 'de') : ''; },
+      geklaert: function () { if (briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } },
+      heute: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+      laden: function (fn) { if (window.AntragswegApp.laden) AntragswegApp.laden(fn); else fn(); },
+      antrag: function (id) { AntragswegApp.oeffnen(id); },
+      // Zu den Fragen im Check; nach der letzten zurück zur geöffneten Bescheid-Prüfung. „Alles auf einer Seite“: zum ersten der Felder
+      imCheck: function (ids) {
+        oeffneVon('leistungen', true);
+        if (window.Schritte && Schritte.kannAngeben(ids) && Schritte.angeben(ids, null, function () { if (briefArt) zeigeAnsicht('briefe', true); })) return;
+        var e = ids.map($).filter(function (x) { return x && x.offsetParent !== null; })[0]; if (!e) return;
+        try { e.scrollIntoView({ block: 'center' }); } catch (x) { /* ältere Browser */ } e.focus({ preventScroll: true });
+      }
+    });
+  }
   if (window.AntragswegApp) {
     AntragswegApp.init({
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
@@ -6509,7 +6535,7 @@
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
-      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); },
+      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); if (aktAnsicht === 'briefe' && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } }, // zweites: im Antrag oder auf der Seite danach wurde vielleicht etwas geändert
       zumCheck: function () { oeffneVon('leistungen', false); },
       mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { oeffneVon('leistungen', false); mappeOeffnenMit(); } : null; },
       // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
