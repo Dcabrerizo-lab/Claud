@@ -4946,7 +4946,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js"
+    "test/test-ort-geheim.js#og-schreiben"
    ],
    "fassungen": [
     "start"
@@ -4965,7 +4965,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js"
+    "test/test-ort-geheim.js#og-mappe"
    ],
    "fassungen": [
     "start"
@@ -4984,7 +4984,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js"
+    "test/test-ort-geheim.js#og-weitergabe"
    ],
    "fassungen": [
     "start"
@@ -5003,7 +5003,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js"
+    "test/test-ort-geheim.js#og-regel"
    ],
    "fassungen": [
     "start"
@@ -5022,7 +5022,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js"
+    "test/test-ort-geheim.js#og-erklaert"
    ],
    "fassungen": [
     "start"
@@ -5041,7 +5041,7 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-ort-geheim.js"
+    "test/test-ort-geheim.js#og-post"
    ],
    "fassungen": [
     "start"
