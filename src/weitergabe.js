@@ -513,7 +513,7 @@ var Weitergabe = (function () {
     daten = daten || {};
     var teile = vorgangTeile(daten).filter(function (x) { return x.id === 'state' || x.id === 'p' || tiefVoll(jsonOder(daten['lotse.' + x.id])); });
     if (teile.length) return false;
-    return !LEER_EXTRA.some(function (k) { var j = jsonOder(daten[k]); return j == null ? typeof daten[k] === 'string' && !!daten[k].trim() : tiefVoll(j); });
+    return !LEER_EXTRA.some(function (k) { var j = jsonOder(daten[k]); if (k === 'lotse.akte-privat' && istObj(j)) j = Object.assign({}, j, { salz: '' }); return j == null ? typeof daten[k] === 'string' && !!daten[k].trim() : tiefVoll(j); }); // salz: Zufallswert für die Prüfzahlen, keine Angabe
   }
   // Ist der Teil gewählt? Eingaben aus „Brief prüfen“ nur, wenn der Haken ausdrücklich gesetzt ist (Datensparsamkeit: Aktenzeichen, Gutachten);
   // alle anderen Teile sind vorgewählt

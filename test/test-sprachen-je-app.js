@@ -56,7 +56,7 @@ for (const [name, vari] of [['SoLo', build.variante('solo', 'voll')], ['SoLo Sta
   ok(T('Deutsch mit mehr als 3000 Texten'), Object.keys(de).length > 3000, Object.keys(de).length);
   for (const l of Object.keys(bloecke)) {
     const L = bloecke[l];
-    const fehlt = Object.keys(de).filter((k) => typeof L[k] !== 'string');
+    const fehlt = Object.keys(de).filter((k) => typeof L[k] !== 'string' && !build.NUR_DEUTSCH.includes(k));
     const leer = Object.keys(de).filter((k) => typeof L[k] === 'string' && !L[k].trim() && String(de[k]).trim());
     const platz = Object.keys(de).filter((k) => typeof L[k] === 'string' && ph(L[k]) !== ph(de[k]));
     ok(T(`${l}: alle ${Object.keys(de).length} Texte der App vorhanden`), fehlt.length === 0, fehlt.slice(0, 10));

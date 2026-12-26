@@ -235,7 +235,7 @@
   var tresorRoh = null, rsFrueh = false;
   function rsSicht(tz) {
     var roh = {}; tresorRoh = roh;
-    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'stat', 'statSetzen'].forEach(function (k) { roh[k] = tz[k]; });
+    ['liste', 'ueberall', 'oeffnen', 'neu', 'kopie', 'loeschen', 'umbenennen', 'tage', 'gSperren', 'gOeffnen', 'oeffneGesperrt', 'gAufheben', 'pinSetzen', 'pinAus', 'allesLoeschen', 'stat', 'statSetzen', 'zeit', 'zeitSetzen'].forEach(function (k) { roh[k] = tz[k]; });
     // Solange lotse.rsAnsicht noch nicht gelesen ist (App: Speicher antwortet asynchron, Tresor zeichnet vorher), vorsichtshalber auch nur der
     // geöffnete Vorgang: kein kurzes Aufblitzen fremder Vorgänge (Prüfer-Fund 13.12.2026). Test [ansicht-rs-zustand].
     var nurAktiv = function (l) {
@@ -250,7 +250,7 @@
     ['oeffnen', 'umbenennen'].forEach(function (k) { nein(k, false); });
     ['neu', 'kopie'].forEach(function (k) { nein(k, null); });
     nein('loeschen', false); nein('allesLoeschen', function () { return Promise.resolve(false); });
-    nein('stat', null); nein('statSetzen', false); // Statistik ohne Namen (Monatssummen) (src/statistik.js): in der Ansicht für Ratsuchende weder sichtbar noch gezählt [statistik-dom]
+    nein('stat', null); nein('statSetzen', false); nein('zeit', null); nein('zeitSetzen', false); // Statistik ohne Namen (Monatssummen) (src/statistik.js): in der Ansicht für Ratsuchende weder sichtbar noch gezählt [statistik-dom]
     ['pinSetzen', 'pinAus', 'gSperren'].forEach(function (k) { nein(k, function () { return Promise.resolve(false); }); });
     ['gOeffnen', 'gAufheben'].forEach(function (k) { nein(k, function () { return Promise.resolve({ ok: false }); }); });
     nein('oeffneGesperrt', function () { return Promise.reject(new Error('rsAnsicht')); });
@@ -925,7 +925,7 @@
     if (!$('mappe').hidden) buildMappe();
     if (!$('ergBlatt').hidden) ebBauen();
     renderScan();
-    if (window.AntragswegApp) AntragswegApp.sprache();
+    if (window.AntragswegApp) AntragswegApp.sprache(); if (briefArt && aktAnsicht === 'briefe') briefAbgleich();
     if (window.Ausfuellhilfe) Ausfuellhilfe.sprache(); // offene Ausfüllhilfe neu zeichnen
     if (window.Kontoauszug) Kontoauszug.sprache(); // Knopf und offenes Blatt „Werte vom Kontoauszug“
     if (esModus) esRender();
@@ -1016,8 +1016,7 @@
     ['vgMsg', 'vgMsgS'].forEach(function (id) { var m = $(id); if (m) m.textContent = ''; });
     var teilweise = !!nutzer && typeof window.requestIdleCallback === 'function';
     applyLang(teilweise);
-    if (window.Statistik) Statistik.zeichnen(); // Spaltenköpfe der Statistik in der neuen Sprache
-    if (ohneFokus) return;
+    if (window.Statistik) Statistik.zeichnen();    if (ohneFokus) return;
     var h = document.querySelector('h1'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
   }
 
@@ -3643,6 +3642,7 @@
   }
   function rsSetzen(an) {
     if (an && !lizenzFrei()) return;
+    if (window.Fallzeit) Fallzeit.sperre();
     rsBekannt = true; rsAnsicht = !!an; Store.set('lotse.rsAnsicht', rsAnsicht ? '1' : '0');
     if (rsAnsicht && beratung) { beratungGemerkt = true; beratungSetzen(false, false); }
     if (!rsAnsicht) Store.get('lotse.beratung', function (v) { if (v === '1') beratungGemerkt = true; });
@@ -4492,6 +4492,7 @@
     if (!$('legal').hidden) { closeLegal(); return true; }
     if (window.Kontoauszug && Kontoauszug.offen()) { Kontoauszug.schliessen(); return true; } // Werte vom Kontoauszug (Blatt über dem Check)
     if (window.AntragswegApp && AntragswegApp.offen()) { AntragswegApp.zurueck(); return true; } // Antrag ausfüllen: eine Seite zurück, auf der ersten zu
+    if (window.StatBeratung && StatBeratung.offen()) { StatBeratung.schliessen(); return true; } // Beratung abschließen
     if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) { Ausfuellhilfe.schliessen(); return true; } // Ausfüllhilfe (Blatt über der Mappe)
     if (!$('mappe').hidden) { closeMappe(); return true; }
     return false;
@@ -4552,7 +4553,7 @@
     if (a === 'start') sucheRueck = '';
     if (window.Suche && Suche.offen()) Suche.schliessen(false); // Such-Fenster zu, wenn die App die Ansicht wechselt (z. B. Leiste, Link)
     if (window.Bausteine) Bausteine.hilfeSchliessen(false);
-    if (a !== vorA) { if (window.Kontoauszug && Kontoauszug.zuruecksetzen) Kontoauszug.zuruecksetzen(); if (window.Ausfuellhilfe && Ausfuellhilfe.zuruecksetzen) Ausfuellhilfe.zuruecksetzen(); if (window.AntragswegApp) AntragswegApp.zuruecksetzen(true); if (!$('mappe').hidden) closeMappe(); } // Blätter gehören zur Ansicht (z. B. „Mein Ordner“ aus der Ausfüllhilfe)
+    if (a !== vorA) { if (window.Kontoauszug && Kontoauszug.zuruecksetzen) Kontoauszug.zuruecksetzen(); if (window.Ausfuellhilfe && Ausfuellhilfe.zuruecksetzen) Ausfuellhilfe.zuruecksetzen(); if (window.AntragswegApp) AntragswegApp.zuruecksetzen(true); if (window.StatBeratung) StatBeratung.zuruecksetzen(); if (!$('mappe').hidden) closeMappe(); } // Blätter gehören zur Ansicht (z. B. „Mein Ordner“ aus der Ausfüllhilfe)
     if (a === 'pflegeinfo' && !herkunft.pflegeinfo) herkunft.pflegeinfo = piZurueckZu; // z. B. über die Adresse #pflegeinfo geöffnet
     if (a !== vorA && herkunft[a] === vorA) herkunftT[a] = { von: vorA, t: vorT };
     $('app').setAttribute('data-ansicht', a);
@@ -4571,7 +4572,7 @@
     if (a === 'ordner') ordnerRender();
     if (a === 'einst') einstStatus();
     if (a === 'briefe' && a !== vorA) wahlSetzen(beratung);
-    if (a === 'briefe' && a !== vorA && briefArt) briefAuffrischen(briefArt);
+    if (a === 'briefe' && a !== vorA && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); }
     if (VAR_PFLEGE) varAnsicht(a);
     document.querySelectorAll('#appnav button').forEach(function (b) { if (b.getAttribute('data-ansicht') === navA) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
     if (navBereit) Navigation.melde(); else { try { if (location.hash !== '#' + a) history.replaceState(null, '', '#' + a); } catch (e) {} }
@@ -4662,6 +4663,7 @@
   // Nicht gesicherte Änderungen (Speichern gescheitert): nicht neu laden – das würde sie wegwerfen. Stattdessen die Meldung mit „Erneut
   // versuchen“ zeigen; gesperrt wird nach dem gelungenen Speichern (Fehlerart „stiller Datenverlust beim Speichern“, Test [vorgang-speichern])
   function vgSperrenJetzt() {
+    if (window.Fallzeit) Fallzeit.sperre(); // Minuten vor dem Verriegeln speichern
     flush(); blaetterZu();
     tresor.fertig().then(function () {
       if (!(tresor.ungesichert && tresor.ungesichert())) { vgNeuStart(); return; }
@@ -4697,7 +4699,8 @@
   // Automatisch sperren: nach etwa 2 Minuten im Hintergrund (nur mit PIN). Vorher speichern, dann neu laden (Sperrbildschirm).
   var VG_SPERRE_MS = 120000, vgHinterAb = 0;
   function vgHintergrund(weg) {
-    if (weg) { vgHinterAb = Date.now(); return; }
+    if (weg) { vgHinterAb = Date.now(); if (window.Fallzeit) Fallzeit.hintergrund(); return; }
+    setTimeout(fzOeffnen, 0); // zurück im Vordergrund: Zeit im Fall zählt weiter (nicht, wenn gleich gesperrt wird)
     var war = vgHinterAb; vgHinterAb = 0;
     if (war && tresor && tresor.bereit() && (tresor.pinAn() || tresor.aktiv().gesperrt) && Date.now() - war >= VG_SPERRE_MS) vgSperrenJetzt(); // auch ein einzeln gesperrter Vorgang ist danach wieder zu
     else if (war && Date.now() - war >= VG_SPERRE_MS && window.FristenOrdner) FristenOrdner.startHinweis(); // „Öffnen“ nach 2 Minuten im Hintergrund (höchstens einmal am Tag)
@@ -4812,6 +4815,7 @@
     if (window.Kontoauszug && Kontoauszug.zuruecksetzen) Kontoauszug.zuruecksetzen();
     if (window.Ausfuellhilfe && Ausfuellhilfe.zuruecksetzen) Ausfuellhilfe.zuruecksetzen();
     if (window.AntragswegApp) AntragswegApp.zuruecksetzen(); // Haushaltsakte, Konto und Nummern, gewählte Vordrucke des vorigen Vorgangs
+    if (window.StatBeratung) StatBeratung.zuruecksetzen(); // Seite „Beratung abschließen“
     if (window.Suche && Suche.offen && Suche.offen()) Suche.schliessen(false);
     if (window.Bausteine && Bausteine.hilfeSchliessen) Bausteine.hilfeSchliessen(false);
     if (window.Klient && Klient.offen && Klient.offen()) Klient.schliessen();
@@ -4844,6 +4848,8 @@
     clearTimeout(saveTimer); saveTimer = null;
     if (undoFn) undoWeg(); // „Rückgängig“ eines vorher gelöschten Vorgangs holte sonst alles zurück, ohne PIN unverschlüsselt (Prüfkette Ordner 13.12.2026)
     if (alle) tresor.allesLoeschen(); else Vorgaenge.DATEN.forEach(function (k) { Store.remove(k); });
+    if (window.Fallzeit && !alle) Fallzeit.loeschen(tresor.aktiv() ? tresor.aktiv().id : ''); // geleerter Vorgang: auch seine Minuten weg (bei „Alles löschen“ mit dem Tresor)
+    if (window.StatBeratung) { if (alle) StatBeratung.vergessen(); else StatBeratung.fallVergessen(tresor.aktiv() ? tresor.aktiv().id : ''); }
     if (alle && NATIVE && plug('Vordruck')) plug('Vordruck').loeschen().catch(function () {}); // behaltene leere Formulare: verrieten sonst, welche Anträge es gab
     if (alle && window.Statistik) Statistik.vergessen(); // „Alles löschen“ löscht die Statistik mit (Tresor) und vergisst eingelesene Dateien
     // „Alles auf diesem Gerät löschen“ hält, was es sagt (l.alleWas: „Sprache, Anzeige und Automatisch löschen bleiben“, l.alleWasProfi außer Pflege: Lizenz weg; Prüfbibliothek
@@ -4962,16 +4968,22 @@
     var main = $('inhalt'); if (!main) return;
     var k = $('vgAktiv');
     var a = tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv() : null;
-    var zeigen = !!(beratung && a && tresor.liste().length > 1 && !(a.gesperrt && !a.offen));
+    var ende = !!(a && window.StatBeratung && StatBeratung.an()), zeigen = !!(beratung && a && (tresor.liste().length > 1 || (ende && a.name)) && !(a.gesperrt && !a.offen));
     if (!zeigen) { if (k) { k.hidden = true; k.textContent = ''; } return; }
     if (!k) { k = document.createElement('p'); k.id = 'vgAktiv'; k.className = 'vg-aktiv'; main.insertBefore(k, main.firstChild); }
     k.textContent = ''; k.hidden = false;
     k.appendChild(vgEl('span', 'vg-kreis', vgKuerzel(a))).setAttribute('aria-hidden', 'true');
     k.appendChild(vgEl('span', 'vg-aktiv-t', t('vg.kopf', { name: vgName(a) })));
+    if (ende) { var eb = vgEl('button', 'linkbtn stb-ende', t('bw.kz.ende')); eb.type = 'button'; eb.id = 'sbEnde'; eb.lang = 'de'; eb.dir = 'ltr'; eb.addEventListener('click', function () { StatBeratung.oeffnen('sbEnde'); }); k.appendChild(eb); } // Statistik eingeschaltet: Beratung abschließen
+  }
+  // Zeit im Fall (src/fallzeit.js): beginnt mit dem geöffneten Vorgang; zählt nur im Beratungsmodus mit Lizenz und nach dem Einschalten
+  function fzOeffnen() {
+    if (!window.Fallzeit || document.visibilityState === 'hidden' || !tresor || !tresor.bereit || !tresor.bereit()) return;
+    var a = tresor.aktiv(); if (a && !Fallzeit.laeuft(a.id)) Fallzeit.oeffnen(a.id);
   }
   function vgRender() {
     schutzAnwenden();
-    vgKopf();
+    vgKopf(); fzOeffnen();
     if (window.Statistik) Statistik.zeichnen(); // Schalter und Übersicht der Statistik (Für Fachkräfte) nach Laden, Löschen, Entsperren
     if (window.Faelle) Faelle.zeichnen(); // Berater-Startseite „Fälle“ nach Anlegen, Öffnen, Löschen, Sperren
     if (!tresor || !$('setHaushalte')) return;
@@ -5783,7 +5795,7 @@
     return o;
   }
   function puOeffnen(schritt, pg, vonErgebnis) {
-    pu.schritt = schritt || 'wahl';
+    pu.schritt = schritt || 'wahl'; if (window.StatBeratung) StatBeratung.benutzt('pflege', ''); // Vorschlag „Pflege“ beim Abschließen
     if (!vonErgebnis && paRueck === 'pflegestart') paRueck = ''; // aus der Pflege-Ergebnisseite: „Zurück“ führt dorthin
     if (pg != null) pu.pg = pg;
     if (aktAnsicht === 'pflegestart') puRender(true); else zeigeAnsicht('pflegestart', true);
@@ -5901,6 +5913,8 @@
   var briefArt = null, briefTitel = null; // briefTitel: Überschrift nach dem Bestätigungsschritt (z. B. „Unterlagen nachreichen“)
   // Check inzwischen geändert: eigene Angaben der geöffneten Bescheid-Prüfung auffrischen (Prüfrunde 9, dritte Runde, Fund 2, Test [r9-check])
   function briefAuffrischen(art) { var P = window.PruefpaketLesen; if (P && P.auffrischen) P.auffrischen(art, haushalt()); }
+  // Antrag und Check verschieden: Hinweis über der Bescheid-Prüfung und über dem Ergebnis (src/bescheid-abgleich.js, Test [kette-bescheid-abgleich])
+  function briefAbgleich() { if (window.BescheidAbgleich) BescheidAbgleich.zeigen(briefArt); }
   function briefOeffnen(art) {
     var teil = BRIEF_TEIL[art];
     document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { s.hidden = s.id !== teil; });
@@ -5911,7 +5925,7 @@
     $('ppNurDe').hidden = lang === 'de';
     if (briefArt !== (teil ? art : null)) { $('elMsg').textContent = ''; $('elErg').textContent = ''; }
     if (!teil) scanBilderSetzen([]);
-    briefArt = teil ? art : null; briefKopf();
+    briefArt = teil ? art : null; briefKopf(); briefAbgleich();
     if (teil && art !== 'ab') statZaehle('brief', art, { einmal: true }); // Statistik: Briefart, je Vorgang und Sitzung einmal
     // Pflege-Variante, Kacheln Rentenversicherung und Versorgungsamt: die Erklärung steht nicht mehr in der Kachel, sondern hier oben
     // (Vertriebsreife-Prüfung Pflege 13.12.2026, Fund 5). Nur Schlüssel, die es gibt (sux.briefe.rv.erkl, sux.briefe.va.erkl).
@@ -6484,6 +6498,30 @@
       setzen: function (antwort, text) { return !ogFremd && Store.set('lotse.akte', text) !== false; }
     });
   }
+  if (window.BescheidAbgleich && window.AntragswegApp) {
+    BescheidAbgleich.init({
+      vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
+      check: function () { return started && edited ? state : null; },
+      akte: function () { var r = null; Store.get('lotse.akte', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && Array.isArray(r.personen) && r.personen.length ? r : null; },
+      // „Verglichen, der Check stimmt“ je Angabe: Teil „bescheid“ im Merker von src/akte-check-app.js
+      merker: function () { var r = null; Store.get('lotse.akte-check', function (v) { r = v; }); try { r = r ? JSON.parse(r) : null; } catch (e) { r = null; } return r && r.v === 1 ? r : { v: 1, begonnen: started && edited, gesehen: {}, entschieden: {} }; },
+      verglichen: function () { return this.merker().bescheid || {}; },
+      merken: function (m) { return Store.set('lotse.akte-check', JSON.stringify(Object.assign(this.merker(), { bescheid: m }))) !== false; },
+      lang: function () { return lang; },
+      antragVom: function (id) { var x = window.Antraege ? Antraege.liste().filter(function (y) { return y.id === id && y.s !== 'vor' && /^\d{4}-\d{2}-\d{2}$/.test(y.ab); })[0] : null; return x ? Fmt.datum(new Date(x.ab + 'T12:00:00'), 'de') : ''; },
+      geklaert: function () { if (briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } },
+      heute: function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+      laden: function (fn) { if (window.AntragswegApp.laden) AntragswegApp.laden(fn); else fn(); },
+      antrag: function (id) { AntragswegApp.oeffnen(id); },
+      // Zu den Fragen im Check; nach der letzten zurück zur geöffneten Bescheid-Prüfung. „Alles auf einer Seite“: zum ersten der Felder
+      imCheck: function (ids) {
+        oeffneVon('leistungen', true);
+        if (window.Schritte && Schritte.kannAngeben(ids) && Schritte.angeben(ids, null, function () { if (briefArt) zeigeAnsicht('briefe', true); })) return;
+        var e = ids.map($).filter(function (x) { return x && x.offsetParent !== null; })[0]; if (!e) return;
+        try { e.scrollIntoView({ block: 'center' }); } catch (x) { /* ältere Browser */ } e.focus({ preventScroll: true });
+      }
+    });
+  }
   if (window.AntragswegApp) {
     AntragswegApp.init({
       vorgang: function () { return tresor && tresor.bereit && tresor.bereit() ? tresor.aktiv().id : ''; },
@@ -6510,7 +6548,7 @@
           writeForm(); buildSelects(); if (plzNeu) plzUpdate(true);
           if (window.Schritte) Schritte.beantworten(fragen);
           touched(); if (window.Schritte) Schritte.render();
-          var nach = JSON.stringify(state); if (zurueck) undoZeigen('Die Angaben aus dem Antrag und dem Check sind übernommen.', function () { // ohne zurueck: der Antrag ist gerade offen
+          var nach = JSON.stringify(state); if (zurueck) undoZeigen(window.AkteCheckApp.satz('Die Angaben aus dem Antrag und dem Check sind übernommen.'), function () { // ohne zurueck: der Antrag ist gerade offen
             if (tresor.aktiv().id !== v) return; if (AntragswegApp.offen()) AntragswegApp.zuruecksetzen(true); // sonst überschriebe der offene Antrag den alten Stand wieder
             // Seitdem weiter geändert: nur zurücknehmen, was übernommen wurde und noch so dasteht
             if (JSON.stringify(state) !== nach) { var alt = JSON.parse(vor.s); Object.keys(werte).forEach(function (k) { if (JSON.stringify(state[k]) === JSON.stringify(werte[k])) state[k] = alt[k] === undefined ? '' : alt[k]; }); writeForm(); buildSelects(); if (plzNeu) plzUpdate(true); zurueck(); render(); save(); return; }
@@ -6539,7 +6577,7 @@
       // Auswahl der Anträge (Startkachel „Antrag ausfüllen“): Ergebnis des Checks, Wege zum Check und zur Antragsmappe
       name: function (id) { return Rules.NAMES[id] || id; },
       passend: function () { return started && edited && lastOut ? lastOut.results.filter(function (r) { return (r.level === 'ja' || r.level === 'vielleicht') && !gekoppelt(r); }).map(function (r) { return { id: r.id, level: r.level }; }) : []; },
-      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); if (pickedIds().length) buildMappe(); /* Mappe hinter dem Antrag: Antwort „Wohnort geheim?“ gilt sofort */ },
+      abgeschickt: function (id) { return !!window.Antraege && Antraege.liste().some(function (x) { return x.id === id && x.s !== 'vor'; }); }, geschlossen: function () { if (window.Antraege) Antraege.render(); if (pickedIds().length) buildMappe(); /* Mappe hinter dem Antrag: Antwort „Wohnort geheim?“ gilt sofort */ if (aktAnsicht === 'briefe' && briefArt) { briefAuffrischen(briefArt); briefAbgleich(); } }, // letztes: im Antrag oder auf der Seite danach wurde vielleicht etwas geändert
       zumCheck: function () { oeffneVon('leistungen', false); },
       mappe: function () { return started && edited && lastOut && $('mappeMake') ? function () { oeffneVon('leistungen', false); mappeOeffnenMit(); } : null; },
       // Leere amtliche Vordrucke beim Amt holen (nur App, Plugin Vordruck: feste Adressen im Paket, keine Angaben in der Anfrage). Browser: null → selbst laden
@@ -6782,11 +6820,32 @@
   function statDarf() { return !VAR_PFLEGE && !!beratung && fachFrei() && !!(tresor && tresor.bereit && tresor.bereit()); }
   function statZaehle(kat, code, opt) { if (window.Statistik) Statistik.zaehle(kat, code, opt); }
   function statAntraege() { pickedIds().forEach(function (r) { statZaehle('antrag', r.id, { einmal: true }); }); } // Antragsmappe ausgegeben: je Leistung einmal
+  function statGeaendert() { vgKopf(); if (window.Faelle) Faelle.zeichnen(); if (window.Design && window.Design.leiste) window.Design.leiste(); } // Statistik an/aus, Beratung gezählt: Knopf „Beratung abschließen“ und Kennzahl neu
+  // Zeit im Fall: im Tresor wie die Statistik (tresor.zeit/zeitSetzen), Uhr ohne Sprünge (performance.now); Eingaben höchstens alle 5 Sekunden gemeldet
+  if (window.Fallzeit) {
+    Fallzeit.verbinden({ darf: statDarf, lesen: function () { return tresor && tresor.bereit() ? tresor.zeit() : null; }, schreiben: function (d) { return tresor ? tresor.zeitSetzen(d) : false; }, jetzt: function () { return performance.now(); } });
+    var fzZuletzt = -1e9;
+    ['pointerdown', 'keydown', 'input', 'scroll'].forEach(function (n) { document.addEventListener(n, function () { var j = performance.now(); if (j - fzZuletzt < 5000) return; fzZuletzt = j; Fallzeit.eingabe(); }, { capture: true, passive: true }); });
+  }
+  if (window.StatBeratung && window.Statistik) {
+    var sbWert = function (k) { var a = tresor.aktiv(), w = null; tresor.ueberall(k).forEach(function (x) { if (a && x.id === a.id) w = x.wert; }); try { return w ? JSON.parse(w) : null; } catch (e) { return null; } };
+    StatBeratung.init({ t: t, an: Statistik.aktiv, lesen: Statistik.lesen, schreiben: function (d) { return tresor.statSetzen(d); }, monat: function () { return Statistik.monat(); }, frage: function (x) { return window.confirm(x); },
+      vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; }, vorgangName: function () { var a = tresor.aktiv(); return !a ? '' : bwKuerzel ? vgKuerzel(a) : vgName(a); },
+      // Alter der ersten Person: Geburtsdatum aus Check oder Antrag, sonst Geburtsjahr nur, wenn beide möglichen Alter in derselben Gruppe liegen
+      alter: function () {
+        var x = alterP1(), G = StatBeratung.gruppe; if (x.geb) return G(x.alter);
+        var ak = sbWert('lotse.akte'), g = ak && ak.personen && ak.personen[0] && /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(String(ak.personen[0].geb || ''));
+        if (g) { var h = new Date(); return G(h.getFullYear() - g[3] - (h.getMonth() + 1 < +g[2] || (h.getMonth() + 1 === +g[2] && h.getDate() < +g[1]) ? 1 : 0)); }
+        return x.alter !== '' && G(x.alter) === G(x.alter - 1) ? G(x.alter) : '';
+      },
+      gespeichert: function () { var an = sbWert('lotse.antraege'), pc = sbWert('lotse.pflegecheck'), sw = sbWert('lotse.schreiben'); return { antraege: an && an.a ? Object.keys(an.a) : [], pflege: !!(pc && (pc.antworten || pc.schaetzung)), wid: !!(sw && sw.e && sw.e.length) }; },
+      geaendert: statGeaendert, datei: function (name, text) { Statistik.dateiAus(name, text, 'application/json'); } });
+  }
   if (window.Statistik) {
     Statistik.verbinden({ darf: statDarf, lesen: function () { return tresor && tresor.bereit() ? tresor.stat() : null; },
       schreiben: function (d) { return tresor ? tresor.statSetzen(d) : false; },
       vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; } });
-    Statistik.init({ t: t, native: function () { return NATIVE; }, nativDatei: nativDateiTeilen, frage: function (x) { return window.confirm(x); },
+    Statistik.init({ t: t, geaendert: statGeaendert, native: function () { return NATIVE; }, nativDatei: nativDateiTeilen, frage: function (x) { return window.confirm(x); },
       druckArt: function () { return NATIVE ? (plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen') : 'web'; },
       pdf: function (seiten, titel, name, msg, art) { pdfAusgeben(seiten, titel, name, msg, art, false); } });
   }
@@ -6826,6 +6885,7 @@
           { id: 'brief', t: 'bw.kz.brief', fn: function () { herkunft = {}; if (briefArt) briefOeffnen(null); oeffneVon('briefe', true); } }];
         if (BEREICHE_AUS.indexOf('pflege') < 0) w.push({ id: 'pflege', t: 'bw.kz.pflege', fn: function () { herkunft = {}; puOeffnen('wahl'); } });
         if (AUSFUELLHILFE && FORMULAR_AUS && $('afStart') && window.Ausfuellhilfe) w.push({ id: 'afh', t: 'bw.kz.afh', fn: function () { herkunft = {}; oeffneVon('briefe', false); briefOeffnen('af'); } });
+        if (window.StatBeratung && StatBeratung.an()) w.push({ id: 'ende', t: 'bw.kz.ende', fn: function () { StatBeratung.oeffnen('bwWz-ende'); } });
         return w;
       },
       stelle: function () {

@@ -132,7 +132,7 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     check('Vorgang löschen ändert die Zähler nicht', JSON.stringify(A.w.__solo.statRoh().m) === vorher && !A.w.__solo.vgListe().some((v) => v.name === 'Vorher'));
     // Übersicht und Export
     await fach(A); A.$('stBereich').open = true; fire(A, A.$('stBereich'), 'toggle'); await warte(20);
-    check('Übersicht: Tabelle mit Beratungen, kleine Werte nicht genau (unter 3 / mindestens)', /Beratungen/.test(A.$('stTabelle').textContent) && /unter 3|mindestens/.test(A.$('stTabelle').textContent));
+    check('Übersicht: Tabelle mit Beratungen, kleine Werte nicht genau (unter 3 / mindestens)', /Angelegte Vorgänge/.test(A.$('stTabelle').textContent) && /unter 3|mindestens/.test(A.$('stTabelle').textContent));
     check('Übersicht: Jahreswahl #stJahr steht auf dem laufenden Jahr', A.$('stJahr').value === String(new Date().getFullYear()));
     A.klick(A.$('stCsv')); const csv = A.w.Statistik.letzteAusgabe();
     check('CSV: Name, BOM, Kopfzeile', /^SoLo-Statistik-\d{4}\.csv$/.test(csv.name) && csv.text.charCodeAt(0) === 0xfeff && csv.text.includes('Monat;Kategorie;Merkmal;Wert'));
@@ -147,7 +147,7 @@ const fach = async (A) => { A.w.__solo.unterseite('einst', 'fach'); await warte(
     dateien(A, A.$('stEinDatei'), [[S.datei(anderes), 'b.json'], [leit.text, 'eigen.json'], ['{kaputt', 'kaputt.json'], [datei, 'x.solo'], [S.datei(anderes), 'b2.json']]);
     await bis(() => !A.$('stZusammen').hidden);
     const meld = A.$('stMsg').textContent;
-    check('Einlesen: anderes Gerät zusammengezählt (1 + 2 = 3)', !A.$('stZusammen').hidden && /Beratungen/.test(A.$('stTabelle').textContent) && sichtbar(A.$('stNurGeraet')) && [...A.$('stTabelle').querySelectorAll('tr')].some((tr) => tr.cells.length === 2 && tr.cells[0].textContent === 'Neuer Vorgang angelegt' && tr.cells[1].textContent === '3'), A.$('stTabelle').textContent);
+    check('Einlesen: anderes Gerät zusammengezählt (1 + 2 = 3)', !A.$('stZusammen').hidden && /Angelegte Vorgänge/.test(A.$('stTabelle').textContent) && sichtbar(A.$('stNurGeraet')) && [...A.$('stTabelle').querySelectorAll('tr')].some((tr) => tr.cells.length === 2 && tr.cells[0].textContent === 'Neuer Vorgang angelegt' && tr.cells[1].textContent === '3'), A.$('stTabelle').textContent);
     check('Einlesen: eigene, kaputte, fremde und doppelte Datei abgelehnt (mit Meldung)', /eigen\.json/.test(meld) && /kaputt\.json/.test(meld) && /x\.solo/.test(meld) && /b2\.json/.test(meld), meld);
     check('Einlesen ändert die eigenen Zähler nicht', zahl(A, 'beratung|neu') === 1);
     // Neuere Datei desselben Geräts ersetzt die ältere, in jeder Reihenfolge und auch im selben Monat; nie doppelt (Prüfrunde 8, Zusatzrunde) [stat-neuer]

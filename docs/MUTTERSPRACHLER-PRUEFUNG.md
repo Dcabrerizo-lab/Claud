@@ -4,6 +4,9 @@ Stand: 14.12.2026. Schlüssel, die neu dazugekommen oder geändert und noch von 
 Die Excel-Pakete für Ehrenamtliche (`node tools/sprachpakete.js`, Anleitung `docs/SPRACHPRUEFUNG.md`) enthalten sie automatisch.
 Nach der Prüfung die Zeilen hier streichen. Begriffe wurden gegen die bestehenden Übersetzungen der App abgeglichen (siehe je Abschnitt).
 
+**Nur auf Deutsch (Entscheidung David 25.12.2026):** die Statistik der Beratungsstelle (`st.*`, Knopf „Beratung abschließen“ `bw.kz.ende`, Kennzahl `bw.kpi.beratungen`,
+gesamtes `src/stat-beratung.js`). Nicht übersetzen, nichts zu prüfen. Liste: `NUR_DEUTSCH` in `scripts/build.js`; die Stellen tragen `lang="de" dir="ltr"`.
+
 ## Design „Stil 4“, Startseite (Schlüssel `dw.*` in `src/lang/bausteine/<Sprache>.json`)
 
 Abgleich mit der App: „Check“ wie `rules.sum`, „Frist“ wie `fri.h`, „Bescheid prüfen“ wie `ant.bescheid`, „Antragsmappe“ wie `ordner.mappe`, „Ausfüllhilfe“ wie `afh.ui.h`, „Pflegegrad“ wie `pflege.n` (fa, fa-AF, ps, so: deutsches Fachwort wie in der App). Anrede: Du-Form der App bzw. neutral (Knöpfe als Befehl wie `akt.antrag`); Persisch, Dari, Paschtu höflich. Gruß „Hallo“ neutral übersetzt (ru „Здравствуйте“, pl „Dzień dobry“). Arabisch, Persisch, Dari, Paschtu: von rechts nach links.
@@ -32,7 +35,6 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 | `bw.gruss.abend` | Guten Abend | Good evening | Bonsoir | Dobry wieczór | Bună seara | Добрый вечер | Добрий вечір | İyi akşamlar | مساء الخير | عصر بخیر | شام بخیر | ماښام مو پخیر | Fiid wanaagsan |
 | `bw.kpi.faelle` | Fälle | Cases | Cas | Sprawy | Cazuri | Дела | Справи | Dosyalar | الحالات | پرونده‌ها | پرونده‌ها | دوسیې | Kiisas |
 | `bw.kpi.fristen` | Fristen in 7 Tagen | Deadlines in 7 days | Délais dans 7 jours | Terminy w ciągu 7 dni | Termene în 7 zile | Сроки в течение 7 дней | Строки протягом 7 днів | 7 gün içindeki süreler | المهل خلال 7 أيام | مهلت‌ها در ۷ روز | مهلت‌ها در ۷ روز | په ۷ ورځو کې مودې | Muddooyinka 7 maalmood gudahood |
-| `bw.kpi.beratungen` | Beratungen diesen Monat | Counselling sessions this month | Consultations ce mois-ci | Porady w tym miesiącu | Consilieri luna aceasta | Консультации в этом месяце | Консультації цього місяця | Bu ayki danışmanlıklar | الاستشارات هذا الشهر | مشاوره‌های این ماه | مشوره‌های این ماه | د دې میاشتې مشورې | La-talinta bishan |
 | `bw.m.check` | Check | Check | Vérification | Sprawdzenie | Verificare | Проверка | Перевірка | Kontrol | الفحص | بررسی | بررسی | کتنه | Hubin |
 | `bw.m.pflege` | Pflege | Care | Soins | Opieka | Îngrijire | Уход | Догляд | Bakım | الرعاية | مراقبت | مراقبت | پالنه | Daryeel |
 | `bw.m.bescheid` | Bescheid | Decision | Décision | Decyzja | Decizie | Решение | Рішення | Karar | القرار | تصمیم | تصمیم | پرېکړه | Go'aan |
@@ -262,4 +264,17 @@ Rund 200 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine z
 | alle | Vielleicht musst du die Änderung melden | en: You may have to report the change; ps: ښايي بدلون باید خبر کړئ | Bleibt offen, ob gemeldet werden muss? |
 | ar, fa, ps | 480 € → 710 € (alt → neu) | 480 € ← 710 € | Liest man von rechts zuerst den alten, dann den neuen Betrag? |
 | ps, so | Das Geld kommt unter Vorbehalt | پیسې په شرط ورکول کېږي; Lacagta shardi ayaa lagu bixiyaa | Klar, dass ein Teil zurückgefordert werden kann? |
+| so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
+
+## „Was stimmt?“ und „Diese Angaben auch für den Check nutzen?“, alle 12 Sprachen (26.12.2026)
+
+Rund 210 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Dari aus dem Persischen abgeleitet. Zuerst prüfen:
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| alle | Check / Antrag | en: check / application; pl: sprawdzenie / wniosek; ps: چک / غوښتنلیک | Ist klar, dass „Check“ die Berechnung in der App ist und „Antrag“ das Formular für das Amt? |
+| fr | Check | test | In anderen Teilen steht „test (Check)“. Verständlich? |
+| alle | Betrag vor Abzügen / ausgezahlter Betrag | tr: kesintilerden önceki / ele geçen; ro: înainte de rețineri / încasată | Brutto und Netto klar getrennt? |
+| alle | nicht oder nur wenig arbeiten kann | en: cannot work, or can work only a little | Beide Fälle verständlich? |
+| tr, ar, fa, ps, so | Ausbildung im Betrieb | tr: işletmede meslek eğitimi; so: tababar shirkad ka socda | Klar, dass eine bezahlte Lehre gemeint ist? |
 | so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |

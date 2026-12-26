@@ -3288,7 +3288,7 @@
   {
    "id": "rr-ausfuellen",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Wird jeder Vordruck wirklich ausgefüllt? Alle Vordrucke aus dem Code am amtlichen Original mit erfundenen Haushalten gefüllt, neu geöffnet und zurückgelesen: jeder Eintrag im richtigen Feld, ungekürzt, im Ausdruck lesbar, nichts Ungeplantes, Unterschrift leer; jedes übrige Feld in „selbst eintragen“, mit Grund leer oder als ungeklärt gezählt; Blätter und Briefe ohne Vordruck vollständig (Issue „pruefung-ausfuellen“)",
+   "pruefung": "Wird jeder Vordruck wirklich ausgefüllt? Alle Vordrucke aus dem Code am amtlichen Original mit erfundenen Haushalten gefüllt, neu geöffnet und zurückgelesen: jeder Eintrag im richtigen Feld, ungekürzt, im Ausdruck lesbar, nichts Ungeplantes, Unterschrift leer; jedes übrige Feld in „selbst eintragen“, mit Grund leer oder als ungeklärt gezählt; Blätter und Briefe ohne Vordruck vollständig (Issue „pruefung-ausfuellen“); in keinem Vordruck bleibt eine vorgedruckte Anschrift, Telefonnummer, Mail, ein Konto oder Aktenzeichen einer fremden Stelle stehen (Fund L3, 26.12.2026)",
    "herkunft": "Frage David 25.12.2026; docs/PRUEFUNGEN.md „Ausfüll-Nachweis“",
    "art": "teilweise",
    "risiko": "hoch",
@@ -5243,6 +5243,25 @@
    ],
    "turnus": "jede Änderung"
   },
+    {
+   "id": "af-kette-bescheid-abgleich",
+   "bereich": "Bedienung",
+   "pruefung": "Antrag und Check verschieden bei Personen, Miete, Heizung oder Einkommen: Hinweis mit Knöpfen über der Bescheid-Prüfung und direkt über dem Ergebnis, nie „stimmt überein“ ohne ihn (4 Bescheidarten × privat/Beratung); Gegenprobe ohne Unterschied; nach dem Klären weg, nach neuer Änderung wieder da; jede Angabe, die die Bescheid-Prüfung aus dem Check liest, wird verglichen (Liste aus dem Code), auch „Antrag ja, Check ohne Haken“; nichts bleibt nach Vorgangswechsel oder Löschen",
+   "herkunft": "Fund der Prozesskette [kette-antraege], 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kette-bescheid-abgleich.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+    },
   {
    "id": "re-rundfunk-koppeln",
    "bereich": "Rechnen/Recht",
@@ -5379,12 +5398,50 @@
   {
    "id": "af-wohngeld-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor); Umzug: nichts von der alten Wohnung unter der neuen Anschrift; Verwandte im Haushalt nach § 5 WoGG; neue Person → neu bestätigen",
+   "pruefung": "Haushaltsakte → Wohngeldantrag Mietzuschuss (Bundesmuster in 4 technischen Fassungen, Bayern, Sachsen-Anhalt; eigene Fragen, wo der Landesvordruck etwas anderes meint): jeder Schlüssel genau ein Feld; offene Frage gemeldet und nie „nein“; Umzug: neue und jetzige Anschrift nicht vertauscht; Einnahmen nie halb oder abgeschnitten; Miete: Betrag oder „nicht gesondert vereinbart“, Teil nie höher als das Ganze; doppelt benannte Felder im amtlichen PDF (Berlin, Dresden) bleiben leer; unbekannte oder schon benutzte Datei → nichts eintragen; fremdes Konto, andere Personen, Unterschrift und Einwilligung nie; Angaben aus einem früheren Kalendermonat nie eingetragen (genau eine Frage „stand“, gespeicherte Angaben bleiben, danach alles wie zuvor); Umzug: nichts von der alten Wohnung unter der neuen Anschrift; Verwandte im Haushalt nach § 5 WoGG; neue Person → neu bestätigen; vorgedruckte Wohngeldstelle (Sachsen: Datei der Stadt Dresden) bleibt nur stehen, wenn Postleitzahl und Ort der Wohnung sicher Dresden sind, sonst geleert und unter „Musst du noch machen“ genannt (Fund L3, 26.12.2026)",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-wohngeld-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-angaben-vollstaendig",
+   "bereich": "Bedienung",
+   "pruefung": "„Meine Angaben“ und „Stimmt alles?“ in allen Fragen-Tabellen mit zufälligen Haushalten: Keine beantwortete Frage fehlt (auch dieselbe Frage je Person mit anderer Bedeutung, Fund L5: Mehrbedarf des Kindes, Geburtstage der Kinder), keine Angabe steht zweimal da",
+   "herkunft": "Prüfer-Fund L5 (26.12.2026)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-angaben-vollstaendig.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-lastenzuschuss",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Wohngeldantrag Lastenzuschuss: Weiche Miete/Eigentum zuerst (mehr als zwei Wohnungen, Genossenschaft → Mietzuschuss); Fragen 21 bis 33 am richtigen Feld (3 Fassungen, vertauschte Feldnamen); Kosten auf den Monat umgerechnet; Kredit nur für Instandhaltung nie eingetragen; offene Frage gemeldet und nie „nein“; keine Mietangaben im Lastenzuschuss und umgekehrt; Umzug und neuer Monat: nichts Altes im Antrag; mehr als Platz → von Hand; Fremdmittelbescheinigung in den Unterlagen; Eigentumswohnung im großen Haus → Lastenzuschuss, nur das ganze Haus mit mehr als zwei Wohnungen → Mietzuschuss (Fund L1); überlassene Räume und „niemand außerhalb des Haushalts“ → nachfragen, nie selbst „ja“ (L2); berichtigte Weiche ändert die gemeinsame Wohnangabe für Jobcenter und Kinderzuschlag mit, eigene Angabe dort → nachfragen, beide Richtungen (L4)",
+   "herkunft": "Auftrag David 25.12.2026 (Lastenzuschuss)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-lastenzuschuss.js"
    ],
    "fassungen": [
     "start"
@@ -7809,12 +7866,50 @@
   {
    "id": "fz-zeit",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Zeit je Fall: Standard aus, nur mit Lizenz im Beratungsmodus, nur aktive Minuten je Vorgang, Durchschnitt erst ab 5 Fällen, keine Auswertung einzelner Fachkräfte, geht bei der Weitergabe nie mit",
+   "pruefung": "Zeit im Fall: Standard aus, nur mit Lizenz im Beratungsmodus, nur aktive Minuten je Vorgang, verschlüsselt im Tresor; weg beim Löschen des Vorgangs (auch nach 30/90 Tagen), beim Ausschalten und bei „Alles löschen“; keine Auswertung einzelner Fachkräfte, geht bei der Weitergabe nie mit",
    "herkunft": "Vergleich mit der Konkurrenz, von David übernommen 25.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
     "test/test-fallzeit.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ds-stat-beratung",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "„Beratung abschließen“: je Beratung nur Monat, Themen, Dauer auf 5 Minuten, Altersgruppe, Art; an die Leitung nur Summen, kleine Monate nur als Zahl; „unter 3“ nie aus der Gesamtzahl ableitbar (4000 Zufallsfälle); jede Leistung und Briefart hat ein Thema; kaputte Dateien abgelehnt; Daten der Version 1 bleiben lesbar",
+   "herkunft": "Auftrag David 25.12.2026 (Themen, Dauer, Alter, anpassbar)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-stat-beratung.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-stat-beratung",
+   "bereich": "Bedienung",
+   "pruefung": "„Beratung abschließen“ als Kette in der App: vorausgefüllt, ändern, zählen, rückgängig, nicht zählen, mehrere je Fall, Auswertung, Korrektur, Themen der Stelle auf zweitem Gerät, Zeitmessung samt Sperre; bei Arabisch bleibt die Statistik deutsch und von links nach rechts; ohne Lizenz und in der Ansicht für Ratsuchende unsichtbar",
+   "herkunft": "Auftrag David 25.12.2026 (Themen, Dauer, Alter, anpassbar)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-stat-beratung-dom.js"
    ],
    "fassungen": [
     "start"

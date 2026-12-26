@@ -76,6 +76,7 @@ node test/test-rechtsmatrix-mehrarbeit.js
 node test/test-rechenweg.js
 node test/test-was-waere-wenn.js
 node test/test-fallzeit.js
+node test/test-stat-beratung.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
 node test/test-aenderung.js
@@ -144,6 +145,8 @@ node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js
 node test/test-antragsweg-umzug-zufall.js
 node test/test-wohngeld-antrag.js
+node test/test-lastenzuschuss.js
+node test/test-angaben-vollstaendig.js
 node test/test-wbs-antrag.js
 node test/test-kinderzuschlag-antrag.js
 node test/test-fragen-kinderzuschlag.js

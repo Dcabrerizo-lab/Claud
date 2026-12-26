@@ -128,12 +128,12 @@ var AntragSprache = (function () {
       r.forEach(function (x) { if (x.type === 'characterData') { if (x.target.isConnected) knoten(x.target, z); } else if (x.type === 'attributes') attribute(x.target, z); else [].forEach.call(x.addedNodes, function (n) { if (n.isConnected) ganzer(n, z); }); });
       obs.takeRecords(); // eigene Änderungen nicht noch einmal ansehen
     };
-    frisch(); kasten.lang = l; kasten.dir = z.rtl ? 'rtl' : 'ltr'; ganzer(kasten, z); obs = new MutationObserver(lauf); obs.observe(kasten, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
+    frisch(); kasten.setAttribute('data-awt-l', l); kasten.lang = l; kasten.dir = z.rtl ? 'rtl' : 'ltr'; ganzer(kasten, z); obs = new MutationObserver(lauf); obs.observe(kasten, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTR });
     var zurueck = function (ev) { // Knopf zeigt kurz wieder Deutsch, damit sein Klick-Code den eigenen Text vergleichen kann; der Beobachter übersetzt danach neu
       var b = ev.target && ev.target.closest && ev.target.closest('button'); if (!b || !kasten.contains(b)) return; (function geh(n) { for (var x = n.firstChild; x; x = x.nextSibling) { if (x.nodeType === 3) { var o = original.get(x); if (o && o.an === x.nodeValue && o.de !== x.nodeValue) x.nodeValue = o.de; } else geh(x); } })(b);
     };
     kasten.addEventListener('click', zurueck, true);
-    return function () { obs.disconnect(); kasten.removeEventListener('click', zurueck, true); };
+    return function () { obs.disconnect(); kasten.removeEventListener('click', zurueck, true); kasten.removeAttribute('data-awt-l'); };
   }
   // Alle Texte aus der Akte (Namen, Orte, Freitext) als Menge: nie übersetzen
   function eigene(o) { var m = Object.create(null); (function geh(x) { if (typeof x === 'string') { var t = norm(x); if (t && /[^a-z0-9_:.-]/.test(t)) m[t] = true; } else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { geh(x[k]); }); })(o); return m; }

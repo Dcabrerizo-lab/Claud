@@ -78,9 +78,9 @@ const UMFAENGE = {
 };
 const BEREICHE = ['geld', 'ausziehen'];
 // Antrag ausfüllen lassen: Reihenfolge im Modul (docs/ANTRAGSFRAGEN.md): Akte und Rechenteile, Fragen-Tabellen (unterhaltsvorschuss vor bildung), Bildschirme; zuletzt src/antragsweg-app.js
-const ANTRAGSWEG = ['gleich.js', 'gehoert.js', 'formular-stand.js', 'personen-stand.js', 'pdf-ausfuellen.js', 'akte.js', 'akte-anlagen.js', 'wohngeld-felder.js', 'wohngeld-antrag.js', 'antrag-bogen.js', 'wbs-felder.js', 'wbs-antrag.js', 'uvg-felder.js', 'uvg-antrag.js', 'but-antrag.js', 'kindergeld-antrag.js', 'kinderzuschlag-antrag.js',
+const ANTRAGSWEG = ['gleich.js', 'gehoert.js', 'formular-stand.js', 'personen-stand.js', 'pdf-ausfuellen.js', 'akte.js', 'akte-anlagen.js', 'wohngeld-felder.js', 'wohngeld-eigentum.js', 'wohngeld-antrag.js', 'antrag-bogen.js', 'wbs-felder.js', 'wbs-antrag.js', 'uvg-felder.js', 'uvg-antrag.js', 'but-antrag.js', 'kindergeld-antrag.js', 'kinderzuschlag-antrag.js',
   'elterngeld-antrag.js', 'bafoeg-antrag.js', 'ausweis-antrag.js', 'pflegegrad-antrag.js', 'sozialhilfe-antrag.js', 'rundfunk-antrag.js', 'alg-antrag.js', 'asylblg-antrag.js', 'schriftzug.js', 'fragen/gemeinsam.js', 'fragen/jobcenter.js', 'fragen/weiterbewilligung.js', 'fragen/anlagen.js', 'fragen/verzeichnis.js', 'fragen/kindergeld.js', 'fragen/kinderzuschlag.js', 'fragen/elterngeld.js',
-  'fragen/wohngeld.js', 'fragen/wbs.js', 'fragen/rundfunk.js', 'fragen/sozialhilfe.js', 'fragen/unterhaltsvorschuss.js', 'fragen/bildung.js', 'fragen/bafoeg.js', 'fragen/ausweis.js', 'fragen/pflegegrad.js', 'fragen/arbeitslosengeld.js', 'fragen/asylbewerberleistungen.js', 'antrag-sprache.js', 'antrag-leseblatt.js', 'antragsfragen.js', 'belege.js', 'belege-seite.js', 'antragsweg.js', 'antrag-konto.js', 'akte-check.js', 'akte-check-app.js', 'rechenweg.js', 'rechenweg-app.js'];
+  'wohngeld-eigentum-fragen.js', 'fragen/wohngeld.js', 'fragen/wbs.js', 'fragen/rundfunk.js', 'fragen/sozialhilfe.js', 'fragen/unterhaltsvorschuss.js', 'fragen/bildung.js', 'fragen/bafoeg.js', 'fragen/ausweis.js', 'fragen/pflegegrad.js', 'fragen/arbeitslosengeld.js', 'fragen/asylbewerberleistungen.js', 'antrag-sprache.js', 'antrag-leseblatt.js', 'antragsfragen.js', 'belege.js', 'belege-seite.js', 'antragsweg.js', 'antrag-konto.js', 'akte-check.js', 'akte-check-app.js', 'rechenweg.js', 'rechenweg-app.js'];
 // Dokument-Scanner (docs/DOKUMENT-SCANNER.md; Auftrag David 07.12.2026, in Start AN: Entscheidung David 13.12.2026): „Brief fotografieren“ öffnet in der App
 // zuerst den Dokument-Scanner (Android: Google ML Kit Document Scanner über die Play-Dienste, iOS: VisionKit), danach Texterkennung wie bisher. Web unverändert.
 // dokumentScanner: false = aus (bisherige Kamera, Hinweis- und Datenschutz-Absatz verborgen). Fehlt = an. SoLo Pflege & Rente: aus (VARIANTEN.pflege.dokumentScanner),
@@ -210,7 +210,7 @@ function sprachObjekte(vari) {
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'ergebnis', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Sicherheitsnetz für Übersetzungen (src/denetz.js): Texte src/lang/denetz/<Sprache>.json, Schlüssel „dn.*“
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'denetz', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
-  // Anonyme Statistik für Beratungsstellen (src/statistik.js): src/lang/statistik/<Sprache>.json, Schlüssel „st.*“
+  // Anonyme Statistik für Beratungsstellen (src/statistik.js): src/lang/statistik/de.json, Schlüssel „st.*“; nur Deutsch (NUR_DEUTSCH)
   LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'statistik', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
   // Berater-Startseite „Fälle“ (src/faelle.js, 13.12.2026): src/lang/faelle/<Sprache>.json, Schlüssel „bw.*“ (nur Berater, keine Einfache Sprache; nicht in SoLo Pflege & Rente: dort kein Beratungsmodus, keine Sie-Fassung nötig)
   if (!(vari && vari.id === 'pflege')) LANGS.forEach((l) => { const f = path.join(SRC, 'lang', 'faelle', l + '.json'); if (fs.existsSync(f)) Object.assign(all[l], JSON.parse(fs.readFileSync(f, 'utf8'))); });
@@ -479,7 +479,7 @@ function render(opts = {}) {
   // Weitergabe an den Klienten (src/weitergabe.js) mit QR-Code-Erzeugung (src/vendor/qrcode.js: qrcode-generator 2.0.4, MIT, Kazuhiko Arase), offline gebündelt
   parts.weitergabe = read('akte-auszug.js') + read('ort-geheim.js') + read('weitergabe.js'); parts.qrcode = read(path.join('vendor', 'qrcode.js'));
   // Gemeinsame Verschlüsselung (src/krypto.js) für Weitergabe und Vorgänge: steht vor beiden, im selben Skript wie die Weitergabe
-  parts.app = trennungJs(vari, [pp.js, briefEinfachJs()]) + read('bildlage.js') + read('statistik.js') + (vari && vari.id === 'pflege' ? '' : read('faelle.js')) + parts.app; // faelle.js (Berater-Startseite) nicht in SoLo Pflege & Rente: dort kein Beratungsmodus und keine bw.*-Texte (Zeile 211, test-sprachen-je-app)
+  parts.app = trennungJs(vari, [pp.js, briefEinfachJs()]) + read('bildlage.js') + (vari && vari.id === 'pflege' ? '' : read('seitenrahmen.js') + read('fallzeit.js') + read('stat-beratung.js')) + read('statistik.js') + (vari && vari.id === 'pflege' ? '' : read('faelle.js')) + parts.app; // faelle.js (Berater-Startseite) nicht in SoLo Pflege & Rente: dort kein Beratungsmodus und keine bw.*-Texte (Zeile 211, test-sprachen-je-app)
   // Statistik für Beratungsstellen (src/statistik.js); Trennstellen (src/trennung.js) vor der App; Fotos für die Texterkennung im Browser vorbereiten (src/bildlage.js, von ocr() in src/app.js genutzt)
   parts.weitergabe = read('krypto.js') + read('geraet.js') + parts.weitergabe; // Geräteschlüssel (src/geraet.js): Speicher in src/app.js verschlüsselt
   vari.ohne.forEach((m) => { if (!(m in parts)) throw new Error('Variante: unbekanntes Modul ' + m); parts[m] = ''; });
@@ -521,8 +521,8 @@ function render(opts = {}) {
     const aw = read('antragsweg-app.js');
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
-    parts.app = read('seitenrahmen.js') + read('arbeitsplatz.js') + read('pc-ansicht.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
-    parts.ausfuellhilfe += read('antragsweg-lader.js') + read('rechenweg-lader.js'); // Rechenweg und „Was wäre, wenn?“ (nur Beratungsmodus mit Lizenz): Code im selben Modul
+    parts.app = read('arbeitsplatz.js') + read('pc-ansicht.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
+    parts.ausfuellhilfe += read('antragsweg-lader.js') + read('rechenweg-lader.js') + read('bescheid-abgleich.js'); // Rechenweg und „Was wäre, wenn?“ (nur Beratungsmodus mit Lizenz): Code im selben Modul; Bescheid-Prüfung: Hinweis, wenn Antrag und Check auseinanderliegen
     parts.antraege += read('gleich.js') + read('aenderung.js') + read('antragsstand.js') + read('aenderung-app.js'); // „Das ändert sich für dich“ (nur SoLo Start; src/mehrarbeit.js steht im selben Skript dahinter)
   }
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“
@@ -645,5 +645,8 @@ function build() {
   console.log('Web-Build (' + vari.name + (vari.umfang.id !== 'voll' ? ', Umfang ' + vari.umfang.id : '') + '): dist/' + vari.datei, (Buffer.byteLength(doc) / 1024).toFixed(1), 'KB, davon beim Start geparst', (Buffer.byteLength(startTeil) / 1024).toFixed(1), 'KB (übrige Sprachen erst beim Wechsel)');
 }
 
-module.exports = { ANTRAGSWEG, render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
+// Texte, die es bewusst nur auf Deutsch gibt (Entscheidung David 25.12.2026): Statistik der Beratungsstelle samt Knopf „Beratung abschließen“ und
+// Kennzahl. t() nimmt in anderen Sprachen den deutschen Text; die Stellen tragen lang="de" dir="ltr". Tests auf Vollständigkeit nehmen genau diese aus.
+const NUR_DEUTSCH = Object.keys(JSON.parse(fs.readFileSync(path.join(SRC, 'lang', 'statistik', 'de.json'), 'utf8'))).concat(['bw.kz.ende', 'bw.kpi.beratungen']);
+module.exports = { NUR_DEUTSCH, ANTRAGSWEG, render, i18nSource, i18nGeteilt, LANGS, ROOT, webCsp, ohneInline, webDokument, VARIANTEN, variante, UMFAENGE, umfang, ORDNER_TEILE_ALLE };
 if (require.main === module) build();

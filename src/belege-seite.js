@@ -171,7 +171,7 @@ var BelegeSeite = (function () {
     if (art === 'ausweis') return ['vor', 'nach', 'geb', 'staat'].map(function (x) { return f(p, x); });
     if (art === 'karte') return [f(p, 'kasse')];
     if (art === 'miete') return a.wohnen && a.wohnen !== 'miete' ? [] : ['grundmiete', 'nebenkosten', 'heizkosten'].map(function (x) {
-      var z = f(a, x); z.gleich = zahl; z.umstellen = function () { if (a.pauschal === 'ja') ['grundmiete', 'nebenkosten', 'heizkosten'].forEach(function (y) { a[y] = ''; }); a.wohnen = 'miete'; a.pauschal = 'nein'; }; z.setz = function (v) { z.umstellen(); a[x] = v; };
+      var z = f(a, x); z.gleich = zahl; z.umstellen = function () { if (a.pauschal === 'ja') ['grundmiete', 'nebenkosten', 'heizkosten'].forEach(function (y) { a[y] = ''; }); a.wohnen = 'miete'; delete a.wohnenVon; a.pauschal = 'nein'; }; z.setz = function (v) { z.umstellen(); a[x] = v; };
       if (a.pauschal === 'ja') { z.pauschal = txt(a.pauschalmiete); z.einer = true; z.lies = function () { return a.pauschal === 'ja' ? '' : a[x]; }; } // verborgene alte Einzelbeträge gelten nicht: nie als „steht jetzt im Antrag“ zeigen, beim Umstellen leeren
       return z; }); // „ein Betrag für alles“ steht schon da: einmal vorab fragen statt still umstellen
     var nummer = function (x) { return { id: x, gleich: function (y, z) { return y.replace(/\s/g, '').toUpperCase() === z; }, lies: function () { return (((h.privat() || {}).personen || {})[p.id] || {})[x]; }, setz: function (v) { h.setzPrivat(p, x, v); } }; };
