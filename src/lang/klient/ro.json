@@ -198,6 +198,6 @@
   "kw.teil.defekt": "Nu poate fi transmis, rămâne aici: {teile}",
   "kw.imp.altDa": "Datele tale sunt în continuare în dosarul vechi.",
   "kw.teil.nummern": "Trimite și numărul de cont, codul fiscal și numerele de asigurare",
-  "kw.teil.nummernT": "Și titularul contului, sexul, numerele de dosar și numerele de înmatriculare. Atunci centrul de consiliere nu trebuie să le scrie din nou. Dă-le doar celor în care ai încredere. Notițele și scrisorile tale pot conține numere și fără această bifă. Verifică-le.",
+  "kw.teil.nummernT": "Și titularul contului, sexul, numerele de dosar și numerele de înmatriculare. Atunci centrul de consiliere nu mai este nevoit să le scrie din nou. Dă-le doar celor în care ai încredere. Notițele și scrisorile tale pot conține numere și fără această bifă. Verifică-le.",
   "kw.imp.nummern": "Numărul de cont, codul fiscal și numerele de asigurare, și titularul contului, sexul, numerele de dosar și de înmatriculare"
 }
