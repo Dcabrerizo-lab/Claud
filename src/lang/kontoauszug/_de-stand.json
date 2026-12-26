@@ -29,6 +29,7 @@
  "kto.ui.bisher": "Jetzt im Check eingetragen: {v}",
  "kto.ui.ok": "Ausgewählte übernehmen",
  "kto.ui.abbrechen": "Abbrechen",
+ "kto.ui.wegFrage": "Die gefundenen Beträge sind noch nicht übernommen. Trotzdem schließen?",
  "kto.ui.neu": "Anderen Kontoauszug lesen",
  "kto.ui.keinHaken": "Bitte setze mindestens einen Haken.",
  "kto.ui.fertig": "{n} Werte übernommen. Bitte prüfe sie im Check.",

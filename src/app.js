@@ -4494,7 +4494,7 @@
     if (window.Klient && Klient.offen()) { Klient.schliessen(); return true; }
     if (window.Schulden && Schulden.blattOffen && Schulden.blattOffen() && aktAnsicht !== 'schulden') { Schulden.zurueck(); return true; }
     if (!$('legal').hidden) { closeLegal(); return true; }
-    if (window.Kontoauszug && Kontoauszug.offen()) { Kontoauszug.schliessen(); return true; } // Werte vom Kontoauszug (Blatt über dem Check)
+    if (window.Kontoauszug && Kontoauszug.offen()) { if (!Kontoauszug.bleibt()) Kontoauszug.schliessen(); return true; } // Werte vom Kontoauszug (Blatt über dem Check)
     if (window.AntragswegApp && AntragswegApp.offen()) { AntragswegApp.zurueck(); return true; } // Antrag ausfüllen: eine Seite zurück, auf der ersten zu
     if (window.StatBeratung && StatBeratung.offen()) { StatBeratung.schliessen(); return true; } // Beratung abschließen
     if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) { Ausfuellhilfe.schliessen(); return true; } // Ausfüllhilfe (Blatt über der Mappe)
@@ -5935,6 +5935,7 @@
     if (teil) briefAuffrischen(art);
     if (teil && window.PruefpaketTeil) window.PruefpaketTeil(teil); // Ergebnis erst jetzt zeichnen (erweiterungen/vorschau.js, erstBeimZeigen)
     $('briefKacheln').hidden = !!teil; $('briefWahlH').hidden = !!teil; $('checkBox').hidden = !teil; $('briefeKopf').hidden = !!teil; $('briefKachelKopf').hidden = !teil; // Zurück oben: zur Absender-Auswahl bzw. eine Ebene hoch
+    if (briefArt !== (teil ? art : null)) elAuf = false;
     vsZu(); briefTitel = null; if ($('p-andere')) $('p-andere').classList.remove('an-erkl', 'pp-anders');
     $('ppNurDe').hidden = lang === 'de';
     if (briefArt !== (teil ? art : null)) { $('elMsg').textContent = ''; $('elErg').textContent = ''; }
@@ -5978,15 +5979,24 @@
     $('h-briefe').classList.toggle('vh', !briefTitel && !!(sec && sec.querySelector('.card h2')));
   }
   // In einer Kachel: Formular der Prüfung zeigen (nach der Wahl „selbst eingeben“ oder nach dem Einlesen)
-  function briefFormular(fokus) {
+  function briefFormular(fokus, ohneWerte) {
     var sec = briefArt && $(BRIEF_TEIL[briefArt]); if (!sec) return;
-    sec.classList.remove('pp-zu'); sec.dataset.offen = '1'; $('elSelbst').hidden = true;
+    sec.classList.remove('pp-zu'); sec.dataset.offen = '1'; $('elSelbst').hidden = true; elAuf = !!ohneWerte; elKlein();
     if (fokus) { var f = sec.querySelector('.card:nth-of-type(2) input, form input, form select'); if (f) f.focus(); }
   }
   // Das Einlesen gibt es nur in einer Kachel, direkt unter der Erklärung des Abschnitts. Auf der Übersicht stehen nur die Kacheln.
+  // Ist das Formular offen (eingelesen, selbst eingetragen oder gespeichert), schrumpfen die Einlese-Knöpfe zu einer Zeile zum Aufklappen
+  // (Ü6, 26.12.2026, Test [einlese-zeile]). Nichts gelesen: Die Knöpfe bleiben offen. Pflege und Vermieter: wie bisher.
+  var elAuf = false;
+  function elKlein() {
+    var sec = ['jc', 'sa', 'wg', 'fk'].indexOf(briefArt) >= 0 && $(BRIEF_TEIL[briefArt]), kann = !!sec && !sec.classList.contains('pp-zu');
+    $('elAnders').hidden = !kann; $('elAnders').setAttribute('aria-expanded', String(kann && elAuf)); $('einlesen').classList.toggle('el-klein', kann && !elAuf);
+  }
+  $('elAnders').addEventListener('click', function () { elAuf = !elAuf; elKlein(); });
   function elT(e, k) { e.setAttribute('data-t', k); e.textContent = t(k); } // Text samt data-t (Sprachwechsel, Einfache Sprache)
   function elPlatz() {
     var box = $('einlesen'); if (!box || !BRIEF_TEIL) return;
+    elKlein();
     // Brief-Startseite: Scan zuerst (Entscheidung David 02.12.2026). Großer Knopf, darunter klein „oder Text einfügen“, darunter die Absender.
     if (!briefArt) {
       var wh = $('briefWahlH'); if (wh) wh.parentNode.insertBefore(box, wh);
@@ -6196,7 +6206,7 @@
         return;
       }
       var n = window.PruefpaketLesen ? window.PruefpaketLesen.fuelle(abs, r, haushalt(), Object.assign({}, elQuelle, { text: text })) : 0; // text: Name im Anschriftenfeld (andere Person?)
-      briefFormular();
+      briefFormular(false, !n);
       elNachricht(n ? t('el.erkannt', { titel: ppEin(r.titel), n: String(n) }) : t('el.keineWerte', { titel: ppEin(r.titel) }), true);
       return;
     }

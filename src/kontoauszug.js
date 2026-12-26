@@ -59,6 +59,7 @@ var Kontoauszug = (function () {
     bisher: ['Jetzt im Check eingetragen: {v}', 'Jetzt steht da: {v}'],
     ok: ['Ausgewählte übernehmen', 'Übernehmen'],
     abbrechen: ['Abbrechen', 'Abbrechen'],
+    wegFrage: ['Die gefundenen Beträge sind noch nicht übernommen. Trotzdem schließen?', 'SoLo hat die Beträge noch nicht übernommen. Trotzdem schließen?'],
     neu: ['Anderen Kontoauszug lesen', 'Anderen Auszug lesen'],
     keinHaken: ['Bitte setze mindestens einen Haken.', 'Mach mindestens einen Haken.'],
     fertig: ['{n} Werte übernommen. Bitte prüfe sie im Check.', 'SoLo hat {n} Werte übernommen. Prüf sie bitte.'],
@@ -722,9 +723,8 @@ var Kontoauszug = (function () {
   function render(fokus) {
     if (fremd()) { zuruecksetzen(); return; }
     var s = blatt(); s.textContent = '';
-    var kopf = typeof Navigation !== 'undefined' && Navigation.kopf ? Navigation.kopf(document, t, { id: 'kaClose' }) : knopf('linkbtn', '← ' + t('nav.zurueck'), schliessen);
+    var kopf = typeof Navigation !== 'undefined' && Navigation.kopf ? Navigation.kopf(document, t, { id: 'kaClose' }) : knopf('linkbtn', '← ' + t('nav.zurueck'), zumachen); // Klick auf Navigation.kopf: src/navigation.js geht eine Ebene hoch und schließt damit genau dieses Blatt (ein eigener Klick-Helfer ginge zwei)
     kopf.classList.add('no-print'); s.appendChild(kopf);
-    var zu = kopf.querySelector ? kopf.querySelector('button') : null; if (zu) zu.addEventListener('click', function (e) { e.preventDefault(); schliessen(); });
     var nurDe = !uebersetzt();
     if (nurDe) s.appendChild(el('p', 'small ka-nurde', t('pu.nurDe')));
     var box = el('div', 'ka-inhalt'); if (nurDe) { box.setAttribute('lang', 'de'); box.setAttribute('dir', 'ltr'); } s.appendChild(box);
@@ -892,7 +892,7 @@ var Kontoauszug = (function () {
     var msg = el('p', 'ka-msg', meldung); msg.id = 'kaMsg'; msg.setAttribute('role', 'status'); msg.setAttribute('aria-live', 'polite'); box.appendChild(msg);
     var b = el('p', 'btns');
     var ok = knopf('btn primary', ui('ok'), uebernehmen); ok.id = 'kaOk'; b.appendChild(ok);
-    var ab = knopf('btn ghost', ui('abbrechen'), schliessen); ab.id = 'kaAbbrechen'; b.appendChild(ab);
+    var ab = knopf('btn ghost', ui('abbrechen'), zumachen); ab.id = 'kaAbbrechen'; b.appendChild(ab);
     box.appendChild(b);
     var neu = el('p'); neu.appendChild(knopf('linkbtn', ui('neu'), function () { ergebnis = null; meldung = ''; render(true); })); box.appendChild(neu);
   }
@@ -925,6 +925,13 @@ var Kontoauszug = (function () {
     render(true);
     try { window.scrollTo(0, 0); } catch (e) {}
   }
+  // Beträge gefunden, aber noch nicht übernommen, und jemand will weg (Zurück, Abbrechen, Zurück-Taste, Menü): einmal nachfragen. true: bleiben. Test [konto-weg]
+  function bleibt() {
+    if (!offen() || !ergebnis || !ergebnis.length || fremd()) return false;
+    if (typeof window.confirm === 'function' && !window.confirm(ui('wegFrage'))) return true;
+    ergebnis = null; return false; // „Ja“: verworfen, im selben Zug nicht noch einmal fragen
+  }
+  function zumachen() { if (!bleibt()) schliessen(); }
   function schliessen(nachUebernahme) {
     if (!sek || sek.hidden) return;
     sek.hidden = true; sek.textContent = ''; // Inhalt (auch erkannte Zeilen) verwerfen
@@ -975,7 +982,7 @@ var Kontoauszug = (function () {
   // Läuft gerade ein Einlesen oder liegt ein gelesenes, noch nicht übernommenes Ergebnis vor? Für die Leer-Prüfung des Vorgangs (App vgLeer):
   // dann zählt der Vorgang nicht als leer, sonst landete das Ergebnis nach „Neuer Fall“ im umbenannten Fall (Nachprüfung Fable PR #375, A2)
   function beschaeftigt() { return !!busy || !!ergebnis; }
-  return { beschaeftigt: beschaeftigt, init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, liest: liest, sprache: neuZeichnen, einstieg: einstieg,
+  return { beschaeftigt: beschaeftigt, bleibt: bleibt, init: init, oeffnen: oeffnen, schliessen: schliessen, zuruecksetzen: zuruecksetzen, offen: offen, liest: liest, sprache: neuZeichnen, einstieg: einstieg,
     lesen: lesen, buchungen: buchungen, zuordnen: zuordnen, monatSicher: monatSicher, maskieren: maskieren, art9: art9, betragIn: betragIn, zahl: zahl, datumIn: datumIn, aenderungen: aenderungen,
     texte: texte, UI: UI, ARTEN: ARTEN };
 })();

@@ -1356,6 +1356,12 @@
   .el-beta { margin: 6px 0 0; color: var(--muted); }
   .el-beta-pill { background: var(--accent-soft); color: var(--accent); font-weight: 530; padding: 1px 8px; border-radius: 999px; font-size: .85em; }
   .el-mehr { margin-top: 6px; }
+  .el-anders { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; max-width: 100%; text-decoration: none; }
+  .el-anders > [data-t] { text-decoration: underline; text-underline-offset: 3px; min-width: 0; }
+  .el-anders[hidden], #v-briefe.vs-offen .el-anders { display: none; }
+  .el-anders-pfeil { flex: none; width: 1em; text-align: center; font-size: 1.3em; line-height: 1; transform: rotate(90deg); }
+  .el-anders[aria-expanded="true"] .el-anders-pfeil { transform: rotate(-90deg); }
+  #einlesen.el-klein > :not(#elMsg):not(#elAnders):not(#elErg) { display: none !important; }
   .brief-wahl-h { font-size: 1em; margin: 14px 0 8px; color: var(--muted); font-weight: 470; }
   .brief-wahl-btn { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; color: var(--ink); text-align: start; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-item); cursor: pointer; }
   .brief-wahl-pfeil { flex: none; font-size: 1.3em; line-height: 1; color: var(--muted); transform: rotate(90deg); }
@@ -2241,6 +2247,8 @@
       <h2 id="h-briefe" class="ans-h"></h2>
       <div class="einlesen" id="einlesen" hidden>
         <p class="msg" id="elMsg" role="status" aria-live="polite"></p>
+        <!-- Formular offen (eingelesen oder selbst eingetragen): die Einlese-Knöpfe stehen in dieser einen Zeile (App: elKlein) -->
+        <button type="button" class="linkbtn el-anders" id="elAnders" aria-expanded="false" aria-controls="einlesen" hidden><span data-t="el.anders"></span><span class="el-anders-pfeil" aria-hidden="true">›</span></button>
         <div class="btns">
           <button type="button" class="btn primary" id="elScan"><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="elScanT" data-t="el.scan"></span></button>
           <button type="button" class="btn ghost" id="elPdf"><svg class="knopf-sym" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg><span data-t="el.pdf"></span></button>

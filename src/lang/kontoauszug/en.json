@@ -29,6 +29,7 @@
  "kto.ui.bisher": "Currently entered in the check: {v}",
  "kto.ui.ok": "Add selected",
  "kto.ui.abbrechen": "Cancel",
+ "kto.ui.wegFrage": "The amounts found have not been added yet. Close anyway?",
  "kto.ui.neu": "Read another bank statement",
  "kto.ui.keinHaken": "Please tick at least one box.",
  "kto.ui.fertig": "{n} values added. Please check them in the check.",

@@ -29,6 +29,7 @@
  "kto.ui.bisher": "Obecnie wpisane w sprawdzeniu: {v}",
  "kto.ui.ok": "Przejmij zaznaczone",
  "kto.ui.abbrechen": "Anuluj",
+ "kto.ui.wegFrage": "Znalezione kwoty nie zostały jeszcze przejęte. Mimo to zamknąć?",
  "kto.ui.neu": "Odczytaj inny wyciąg",
  "kto.ui.keinHaken": "Zaznacz co najmniej jedno pole.",
  "kto.ui.fertig": "Przejęto wartości: {n}. Sprawdź je w sprawdzeniu.",

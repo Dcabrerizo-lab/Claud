@@ -29,6 +29,7 @@
  "kto.ui.bisher": "Actuellement indiqué dans le check : {v}",
  "kto.ui.ok": "Reprendre la sélection",
  "kto.ui.abbrechen": "Annuler",
+ "kto.ui.wegFrage": "Les montants trouvés ne sont pas encore repris. Fermer quand même ?",
  "kto.ui.neu": "Lire un autre relevé de compte",
  "kto.ui.keinHaken": "Coche au moins une case.",
  "kto.ui.fertig": "{n} valeurs reprises. Vérifie-les dans le check.",

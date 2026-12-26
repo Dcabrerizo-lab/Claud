@@ -1255,6 +1255,7 @@
   "el.fotoWeb": "Choose a photo of the letter",
   "el.scanHier": "Scan this letter",
   "el.mehr": "Scan another page",
+  "el.anders": "Read in a letter or another page",
   "el.paste": "Paste text",
   "el.oderText": "or paste text",
   "el.textLabel": "Text from the letter, e.g. copied from a PDF",

@@ -29,6 +29,7 @@
  "kto.ui.bisher": "Şu anda check'te kayıtlı: {v}",
  "kto.ui.ok": "Seçilenleri aktar",
  "kto.ui.abbrechen": "İptal",
+ "kto.ui.wegFrage": "Bulunan tutarlar henüz aktarılmadı. Yine de kapatılsın mı?",
  "kto.ui.neu": "Başka bir hesap özeti oku",
  "kto.ui.keinHaken": "Lütfen en az bir işaret koy.",
  "kto.ui.fertig": "{n} değer aktarıldı. Lütfen check'te kontrol et.",

@@ -29,6 +29,7 @@
  "kto.ui.bisher": "Acum trecut în verificare: {v}",
  "kto.ui.ok": "Preia selecția",
  "kto.ui.abbrechen": "Anulează",
+ "kto.ui.wegFrage": "Sumele găsite nu au fost încă preluate. Închizi totuși?",
  "kto.ui.neu": "Citește alt extras de cont",
  "kto.ui.keinHaken": "Te rog bifează cel puțin o căsuță.",
  "kto.ui.fertig": "{n} valori preluate. Te rog verifică-le în verificare.",
