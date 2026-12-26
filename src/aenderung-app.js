@@ -184,7 +184,7 @@ var AenderungApp = (function () {
   function klaeren() { gewaehlt = 'klaeren'; offenBrief = ''; ctx.zeigen(); if ($('ordnerAenderung') && !$('ordnerAenderung').hidden) { gewaehlt = 'klaeren'; render(); fokusSache(); } }
   // Der Kasten bleibt beim Neuzeichnen samt Auswahl stehen, solange sich an den Angaben nichts ändert
   function klaerKasten() {
-    var k = JSON.stringify(window.AkteCheckApp.stand().liste); if (klaer && klaer.k === k) return klaer.e;
+    var k = JSON.stringify([ctx.lang(), window.AkteCheckApp.stand().liste]); if (klaer && klaer.k === k) return klaer.e;
     var e = el('section', 'aend-klaerung'); if (!window.AkteCheckApp.seite(e, function () { klaer = null; gewaehlt = ''; Promise.resolve().then(fokusSache); }, false)) return null; klaer = { k: k, e: e }; return e;
   }
   function kleineKarte(id) {
