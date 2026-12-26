@@ -6013,7 +6013,6 @@
 "Melde die Änderung sofort.":"أبلغ عن التغيير فورًا.",
 "ja":"نعم",
 "nein":"لا",
-"Bundesweites Muster, von sbwmedia.landbw.de (Baden-Württemberg)":"نموذج صالح في كل ألمانيا، من sbwmedia.landbw.de (Baden-Württemberg)",
 "Du bekommst Wohngeld. Schon ein Antrag beim Jobcenter oder Sozialamt kann das Wohngeld beenden, auch wenn er später abgelehnt wird. Dann musst du Wohngeld neu beantragen, spätestens bis zum Ende des nächsten Monats. Du bekommst auch Kinderzuschlag. Er läuft bis zum Ende der Bewilligung meist weiter. Ein Antrag beim Jobcenter kann aber den nächsten Kinderzuschlag verhindern. Reicht dein Geld nicht, kannst du trotzdem dort einen Antrag stellen. Lass dich vorher beraten.":"أنت تحصل على Wohngeld. مجرد طلب لدى Jobcenter أو Sozialamt قد ينهي Wohngeld، حتى إذا رُفض الطلب لاحقاً. عندئذ يجب عليك طلب Wohngeld من جديد، في موعد أقصاه نهاية الشهر التالي. وتحصل أيضاً على Kinderzuschlag. يستمر غالبًا حتى نهاية فترة الموافقة. لكن طلبًا لدى Jobcenter قد يمنع Kinderzuschlag التالي. إذا لم يكفِك المال، يمكنك رغم ذلك تقديم طلب هناك. اطلب المشورة قبل ذلك.",
 "Du bekommst Wohngeld. Schon ein Antrag beim Jobcenter oder Sozialamt kann das Wohngeld beenden, auch wenn er später abgelehnt wird. Dann musst du Wohngeld neu beantragen, spätestens bis zum Ende des nächsten Monats. Du bekommst auch Kinderzuschlag. Er läuft bis zum Ende der Bewilligung meist weiter. Ein Antrag beim Sozialamt kann aber den nächsten Kinderzuschlag verhindern. Reicht dein Geld nicht, kannst du trotzdem dort einen Antrag stellen. Lass dich vorher beraten.":"أنت تحصل على Wohngeld. مجرد طلب لدى Jobcenter أو Sozialamt قد ينهي Wohngeld، حتى إذا رُفض الطلب لاحقاً. عندئذ يجب عليك طلب Wohngeld من جديد، في موعد أقصاه نهاية الشهر التالي. وتحصل أيضاً على Kinderzuschlag. يستمر غالبًا حتى نهاية فترة الموافقة. لكن طلبًا لدى Sozialamt قد يمنع Kinderzuschlag التالي. إذا لم يكفِك المال، يمكنك رغم ذلك تقديم طلب هناك. اطلب المشورة قبل ذلك.",
 "Du bekommst Wohngeld. Schon ein Antrag beim Jobcenter oder Sozialamt kann das Wohngeld beenden, auch wenn er später abgelehnt wird. Dann musst du Wohngeld neu beantragen, spätestens bis zum Ende des nächsten Monats. Du bekommst Kinderzuschlag. Er läuft bis zum Ende der Bewilligung meist weiter. Ein Antrag beim Jobcenter kann aber den nächsten Kinderzuschlag verhindern. Reicht dein Geld nicht, kannst du trotzdem dort einen Antrag stellen. Lass dich vorher beraten.":"أنت تحصل على Wohngeld. مجرد طلب لدى Jobcenter أو Sozialamt قد ينهي Wohngeld، حتى إذا رُفض الطلب لاحقاً. عندئذ يجب عليك طلب Wohngeld من جديد، في موعد أقصاه نهاية الشهر التالي. وتحصل على Kinderzuschlag. يستمر غالبًا حتى نهاية فترة الموافقة. لكن طلبًا لدى Jobcenter قد يمنع Kinderzuschlag التالي. إذا لم يكفِك المال، يمكنك رغم ذلك تقديم طلب هناك. اطلب المشورة قبل ذلك.",
@@ -6738,4 +6737,11 @@
 "Bei {1} hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.":"لدى {1} أجبت «نعم». يجب عندئذ أن يبقى المكان سرّيًا. وهذا ينطبق على كل الأطفال.",
 "Bei einem anderen Kind hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.":"لدى طفل آخر أجبت «نعم». يجب عندئذ أن يبقى المكان سرّيًا. وهذا ينطبق على كل الأطفال.",
 "Anschrift in den Schreiben":"العنوان في الرسائل",
-"In diesem Brief steht noch deine Anschrift.":"عنوانك ما زال مكتوبًا في هذه الرسالة."}
+"In diesem Brief steht noch deine Anschrift.":"عنوانك ما زال مكتوبًا في هذه الرسالة.",
+"Bundeseinheitlicher Vordruck, Datei vom Landkreis Zwickau":"استمارة موحّدة في كل ألمانيا، الملف من دائرة تسفيكاو (Landkreis Zwickau)",
+"Bundesweites Muster, Datei von Baden-Württemberg":"نموذج صالح في كل ألمانيا، الملف من بادن-فورتمبيرغ (Baden-Württemberg)",
+"Bundesweites Muster, Datei von der Stadt Dresden":"نموذج صالح في كل ألمانيا، الملف من مدينة دريسدن (Dresden)",
+"Bundesweites Muster, Datei vom Kreis Groß-Gerau":"نموذج صالح في كل ألمانيا، الملف من دائرة غروس-غيراو (Kreis Groß-Gerau)",
+"Formulare werden vorbereitet":"يجري تجهيز الاستمارات",
+"Einen Moment, SoLo füllt die Formulare auf deinem Gerät aus. Deine Angaben werden nicht gesendet.":"لحظة من فضلك، يملأ SoLo الاستمارات على جهازك. لا يتم إرسال بياناتك.",
+"gilt möglicherweise nicht überall":"قد لا يسري في كل مكان"}

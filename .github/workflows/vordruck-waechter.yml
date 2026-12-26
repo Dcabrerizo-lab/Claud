@@ -12,7 +12,7 @@ on:
   # Auf Arbeitszweigen: Änderung am Werkzeug startet einen Probelauf ohne Issue
   push:
     branches-ignore: ['main']
-    paths: ['tools/vordruck-waechter.js', 'tools/vordruck-seiten.json', 'tools/ausfuell-*', '.github/workflows/vordruck-waechter.yml', 'src/*-antrag.js', 'src/*-felder.js', 'src/akte.js', 'src/akte-anlagen.js', 'src/antrag-bogen.js', 'src/pdf-ausfuellen.js', 'src/schriftzug.js', 'src/fragen/**', 'scripts/pdfjs-xfa.js']
+    paths: ['tools/vordruck-waechter.js', 'tools/vordruck-seiten.json', 'tools/ausfuell-*', 'tools/vordrucke-mitliefern.js', 'test/test-vordrucke-mitliefern-browser.js', 'src/antragsweg-app.js', '.github/workflows/vordruck-waechter.yml', 'src/*-antrag.js', 'src/*-felder.js', 'src/akte.js', 'src/akte-anlagen.js', 'src/antrag-bogen.js', 'src/pdf-ausfuellen.js', 'src/schriftzug.js', 'src/fragen/**', 'scripts/pdfjs-xfa.js']
 
 permissions:
   contents: read
@@ -111,3 +111,31 @@ jobs:
           nr=$(gh issue list --label pruefung-ausfuellen --state open --json number --jq '.[0].number // empty')
           titel="Ausfüll-Nachweis: Vordruck nicht richtig ausgefüllt ($(date -u +%d.%m.%Y))"
           if [ -n "$nr" ]; then gh issue edit "$nr" --title "$titel" --body-file /tmp/issue.md; else gh issue create --title "$titel" --label pruefung-ausfuellen --body-file /tmp/issue.md; fi
+
+  # Vordrucke mitliefern (Schalter VORDRUCKE_MITLIEFERN, Standard aus): holen, prüfen, im echten Browser am PC ausfüllen, Schalter an und aus.
+  # Die PDFs bleiben im temporären Ordner des Laufs: kein Artefakt, kein Cache, keine Veröffentlichung.
+  mitliefern:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # Rücksicht auf die Server der Ämter
+      matrix: { teil: [1, 2] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Programmteile und Browser
+        run: |
+          npm ci --no-audit --no-fund
+          cd app && npm ci --ignore-scripts --no-audit --no-fund && cd ..
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq poppler-utils && sudo pip3 install --quiet --break-system-packages pikepdf lxml # sudo: der Test startet python3 -I (ohne Nutzer-Ordner)
+      - name: Leere Vordrucke holen und prüfen
+        run: |
+          node tools/vordrucke-mitliefern.js --nach "$RUNNER_TEMP/vordrucke"
+          node tools/vordrucke-mitliefern.js --zahlen "$RUNNER_TEMP/vordrucke" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Jeden Vordruck am PC ausfüllen, Schalter an und aus
+        env: { VORDRUCKE_PFLICHT: '1', TEIL: '${{ matrix.teil }}/2' }
+        run: VORDRUCKE_ORDNER="$RUNNER_TEMP/vordrucke" node test/test-vordrucke-mitliefern-browser.js

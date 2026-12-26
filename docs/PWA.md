@@ -55,6 +55,7 @@ Die PWA ist erst öffentlich, wenn ihr Ordner auf GitHub Pages liegt. Vorher nö
    „Installierbare Web-App: Wenn du SoLo im Browser installierst, speichert der Browser die Programmdateien von SoLo, damit SoLo ohne Internet startet. Beim Start und, solange SoLo offen ist, etwa einmal pro Stunde fragt der Browser bei GitHub Pages nach, ob es eine neue Version gibt. Dabei verarbeitet GitHub die oben genannten technischen Daten (insbesondere die IP-Adresse). Deine Angaben werden dabei nicht übertragen und nicht im Programmspeicher abgelegt.“
 2. Bauen vom gemergten Stand auf `main`: `npm run build:pwa`.
 3. Ordner nach GitHub Pages legen, z. B. `dist/pwa/solo` → `docs/app/` (Pages veröffentlicht den Ordner, siehe `docs/STORE.md`). Die Adresse ist dann der Unterordner `app/` der GitHub-Pages-Seite von SoLo. Den Ordner später nicht umbenennen (sonst eine zweite App).
+   Nie mit mitgelieferten amtlichen Vordrucken (Ordner `vordrucke/`), solange der Anwalt nicht zugestimmt hat und die Datenschutzerklärung nicht ergänzt ist (docs/VORDRUCKE-LAENDER.md, „Mitliefern“).
 4. Startseite (`site/index.html`, `docs/index.html`) um einen Link „Am PC installieren“ ergänzen.
 5. Jede neue Version: neu bauen und den Ordner ersetzen. Installierte Apps zeigen dann den Hinweis „Neue Version – neu laden“.
 

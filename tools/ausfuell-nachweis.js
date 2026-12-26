@@ -20,7 +20,9 @@ async function werkzeug() {
   const js = process.env.PDFJS || path.join(ROOT, 'app', 'node_modules', 'pdfjs-dist'), mod = path.join(js, '..'), XF = require(path.join(ROOT, 'test', 'pdfjs-xfa-laden.js')), fk = require(path.join(mod, '@pdf-lib', 'fontkit'));
   const schrift = fs.readFileSync(path.join(ROOT, 'app', 'pdf', 'schrift', 'NotoSans-Regular.ttf')), fontkit = fk.default || fk;
   try { execFileSync('pdftotext', ['-v'], { stdio: 'ignore' }); } catch (e) { throw new Error('pdftotext fehlt (Paket poppler-utils)'); }
-  return { P: await XF.laden(js), L: require(process.env.PDFLIB_PFAD || path.join(mod, 'pdf-lib')), zeichner: src('schriftzug.js').zeichner(fontkit, schrift), schrift: { fontkit, schrift }, lesen: await import('file://' + path.join(js, 'legacy', 'build', 'pdf.mjs')) };
+  // In Node teilen sich beide pdf.js denselben Worker (globalThis.pdfjsWorker, der zuerst geladene gilt): den reparierten zuerst laden, sonst füllt P die eingebetteten Daten (XFA) wie das unreparierte (Fund 26.12.2026, test-vordrucke-mitliefern-browser.js)
+  const P = await XF.laden(js); await import(P.GlobalWorkerOptions.workerSrc);
+  return { P, L: require(process.env.PDFLIB_PFAD || path.join(mod, 'pdf-lib')), zeichner: src('schriftzug.js').zeichner(fontkit, schrift), schrift: { fontkit, schrift }, lesen: await import('file://' + path.join(js, 'legacy', 'build', 'pdf.mjs')) };
 }
 // → { seiten: [Ansicht], felder: [{ name, art: T|K|W|S, aus, wert, rect, seite, tip }], text: [[{ str, x, y, b }]] }
 async function felder(Q, bytes, mitText) {
@@ -32,6 +34,16 @@ async function felder(Q, bytes, mitText) {
       aus.felder.push({ name: w.fieldName, art, aus: k ? an : '', wert: k ? (w.fieldValue && w.fieldValue !== 'Off' && String(w.fieldValue) === an ? 'x' : '') : String([].concat(w.fieldValue || '')[0] || '').replace(/\s+/g, ' ').trim(), rect: w.rect, seite: s, tip: w.alternativeText || '', versteckt: !!w.hidden });
     }
     if (mitText) aus.text.push((await g.getTextContent()).items.filter((i) => i.str && i.str.trim()).map((i) => ({ str: i.str, x: i.transform[4], y: i.transform[5], b: i.width })));
+  }
+  await doc.destroy(); return aus;
+}
+// Werte mit Umlaut oder fremden Buchstaben zeichnet SoLo in manchen Vordrucken als Umrisse (src/schriftzug.js): kein Text in der Datei, aber auf dem Papier. → Map „Seite@Rechteck“ → { zahl: Linienzüge, box im Feld }
+const ORTVON = (seite, rect) => seite + '@' + rect.map(Math.round);
+async function umrisse(Q, bytes) {
+  const doc = await Q.getDocument({ data: new Uint8Array(bytes).slice(), isEvalSupported: false, verbosity: 0 }).promise, aus = new Map(), O = Q.OPS;
+  for (let s = 1; s <= doc.numPages; s++) {
+    const o = await (await doc.getPage(s)).getOperatorList(); let k = '';
+    o.fnArray.forEach((f, i) => { const a = o.argsArray[i]; if (f === O.beginAnnotation) k = ORTVON(s, a[1]); else if (f === O.endAnnotation) k = ''; else if (k && f === O.constructPath) { const n = a[0].filter((x) => x === O.moveTo).length; if (n && (!aus.has(k) || aus.get(k).zahl < n)) aus.set(k, { zahl: n, box: Array.from(a[2]) }); } });
   }
   await doc.destroy(); return aus;
 }
@@ -106,7 +118,7 @@ function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
       const jn = !y.werte && /(?:_|^)(ja|j|nein|n)$/.exec(k); if (jn) l.forEach((x) => { const t = neben(leer, x); if ((jn[1][0] === 'j' ? /^nein\b/i : /^ja\b/i).test(t)) melde('Kreuz „' + k + '“ steht neben „' + kurz(t, 40) + '“'); });
       if (y.werte) for (const x of l) {
         const arten = wissen.get(eng(x.wert)); if (arten && z.length === 1 && !(ANGESEHEN[fa.id] || []).includes(x.name)) { const s = sinn(arten, [x.tip, x.name.replace(/_/g, ' '), neben(leer, x)]); if (s === 'nein') melde('„' + kurz(x.wert, 30) + '“ (' + arten[0] + ') steht in einem Feld, das etwas anderes fragt: ' + kurz([x.tip, x.name, neben(leer, x)].filter(Boolean).join(' / '), 140)); if (s === 'unklar') unklar++; }
-        sichtbar(x, wLeer, wVoll, voll.seiten, melde, k);
+        sichtbar(x, wLeer, wVoll, voll.seiten, melde, k, voll.umriss);
       }
     }
   }
@@ -122,10 +134,12 @@ function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
   return { fehler, gefuellt: new Set([...gefuellt.keys()].filter((x) => x.wert).map(kennung)), unklar, zahl: gefuellt.size };
 }
 const LATEIN = /^[\u0020-\u007e\u00a0-\u00ff\u20ac\u2013\u201e\u201c]*$/;
-function sichtbar(x, wLeer, wVoll, seiten, melde, k) {
+function sichtbar(x, wLeer, wVoll, seiten, melde, k, umriss) {
   if (x.art !== 'T' || !LATEIN.test(x.wert) || (seiten[x.seite - 1] || {}).dreh) return; const [x0, y0, x1, y1] = x.rect; // fremde Buchstaben zeichnet SoLo als Umrisse: kein lesbarer Text im PDF, Test test-schriftzug.js
   const alt = new Set((wLeer[x.seite - 1] || []).map((w) => w.str + '@' + Math.round(w.x0) + '/' + Math.round(w.y0))), da = (wVoll[x.seite - 1] || []).filter((w) => !alt.has(w.str + '@' + Math.round(w.x0) + '/' + Math.round(w.y0)) && (w.y0 + w.y1) / 2 > y0 - 1 && (w.y0 + w.y1) / 2 < y1 + 1 && w.x1 > x0 - 1 && w.x0 < x1 + 1);
   da.sort((a, b) => (Math.abs(a.y1 - b.y1) < 4 ? a.x0 - b.x0 : b.y1 - a.y1)); // Kästchenfelder liefert pdftotext nicht immer in Leserichtung
+  const um = umriss && /[^\u0020-\u007e]/.test(x.wert) && umriss.get(ORTVON(x.seite, x.rect)); // jeder Buchstabe hat mindestens einen Linienzug
+  if (um && um.zahl >= x.wert.replace(/\s/g, '').length) { const [a, b, c, d] = um.box; if (a < -1 || b < -1 || c > x1 - x0 + 1 || d > y1 - y0 + 1) melde('„' + k + '“ ragt gezeichnet aus dem Feld „' + kurz(x.name) + '“: „' + kurz(x.wert) + '“'); if (d - b < 3.5) melde('„' + k + '“ ist zu klein gezeichnet: „' + kurz(x.wert) + '“'); return; }
   if (!eng(da.map((w) => w.str).join('')).includes(eng(x.wert))) { melde('„' + k + '“ ist im Ausdruck nicht vollständig zu lesen: „' + kurz(da.map((w) => w.str).join(' ')) + '“ statt „' + kurz(x.wert) + '“ (' + kurz(x.name) + ')'); return; }
   const eigen = da.filter((w) => eng(x.wert).includes(eng(w.str))), rechts = Math.max(...eigen.map((w) => w.x1), 0), klein = Math.min(...eigen.map((w) => w.y1 - w.y0), 99);
   if (rechts > x1 + 2) melde('„' + k + '“ ragt ' + Math.round(rechts - x1) + ' Punkt aus dem Feld „' + kurz(x.name) + '“: „' + kurz(x.wert) + '“'); if (klein < 5) melde('„' + k + '“ ist zu klein gedruckt (' + klein.toFixed(1) + ' Punkt): „' + kurz(x.wert) + '“');
@@ -163,7 +177,7 @@ async function einer(w, v, fassung, bytes, faelle, regeln) {
   const gefuellt = new Set(), hand = new Map(faelle.hand || []), art = erkannt.art || (erkannt.vordruck ? '' : 'BUND'), melde = (n, t) => { if (e.fehler.length < 30 && !e.fehler.some((x) => x.endsWith(t))) e.fehler.push('Haushalt ' + n + ': ' + t); };
   for (const f of faelle) {
     let erg; try { erg = await f.fuellen(w, bytes); if (!erg.bytes) throw new Error('nichts ausgefüllt'); } catch (x) { melde(f.name, 'Füllen klappt nicht: ' + (x.code || '') + ' ' + x.message + (x.feld ? ' ' + x.feld : '')); continue; }
-    const voll = await felder(w.lesen, erg.bytes), liste = f.hand(erg), r = pruefe(erkannt, art, leer, voll, wl, woerter(erg.bytes, leer.seiten), f, erg, liste); liste.forEach((h) => { if (h[1]) hand.set(h[0], h[1]); }); e.haushalte++; e.unklar += r.unklar; r.fehler.forEach((t) => melde(f.name, t)); r.gefuellt.forEach((k) => gefuellt.add(k));
+    const voll = await felder(w.lesen, erg.bytes); if (voll.felder.some((x) => x.art === 'T' && /[^\u0020-\u007e]/.test(x.wert))) voll.umriss = await umrisse(w.lesen, erg.bytes); const liste = f.hand(erg), r = pruefe(erkannt, art, leer, voll, wl, woerter(erg.bytes, leer.seiten), f, erg, liste); liste.forEach((h) => { if (h[1]) hand.set(h[0], h[1]); }); e.haushalte++; e.unklar += r.unklar; r.fehler.forEach((t) => melde(f.name, t)); r.gefuellt.forEach((k) => gefuellt.add(k));
   }
   if (e.haushalte < 2 && faelle.length >= 2) e.fehler.push('weniger als zwei Haushalte geprüft'); if (faelle.length < 2) e.fehler.push('kein zweiter Haushalt für diesen Vordruck');
   e.kommtVor = faelle.kommtVor || []; e.oft = faelle.oft || []; e.hinweise = [];
@@ -223,5 +237,5 @@ async function main(a) {
   const t = bericht(L, erg, new Date().toISOString().slice(0, 10).split('-').reverse().join('.')) + (bl.length ? blattBericht(bl) : ''), schlecht = erg.concat(bl).some((e) => e.fehler && e.fehler.length); if (wert('--bericht')) { fs.writeFileSync(wert('--bericht'), t); fs.writeFileSync(wert('--bericht') + '.status', schlecht ? 'befund' : 'ok'); } else if (nur.length !== 1) console.log('\n' + t);
   if (erg.filter((e) => e.nicht).length > erg.length / 2) { console.log('Mehr als die Hälfte war nicht prüfbar.'); return 1; } return schlecht ? 1 : 0;
 }
-module.exports = { fremdeStelle, pruefeBlatt, koennen, einteilen, zuordnung, einer, vergleiche, standVon, bericht, zieleListe, GRUND, werkzeug, felder, woerter, neben, ziele, trifft, sinn, bekannt, pruefe, sichtbar, SINN, STAND, REGELN, kurz };
+module.exports = { umrisse, fremdeStelle, pruefeBlatt, koennen, einteilen, zuordnung, einer, vergleiche, standVon, bericht, zieleListe, GRUND, werkzeug, felder, woerter, neben, ziele, trifft, sinn, bekannt, pruefe, sichtbar, SINN, STAND, REGELN, kurz };
 if (require.main === module) main(process.argv.slice(2)).then((c) => process.exit(c), (e) => { console.error(e); process.exit(2); });
