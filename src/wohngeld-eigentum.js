@@ -14,7 +14,7 @@ var WohngeldEigentum = (function () {
   var LAGE = ['wohnung', 'haus', 'landwirt', 'dauer', 'erbbau'], ZEIT = { monat: 1, viertel: 3, halb: 6, jahr: 12 };
   var ZWECK = { kauf: 'Kauf', bau: 'Bau', modern: 'Modernisierung', anschluss: 'Erschließung oder Anschluss', kaufpreis: 'Gestundeter Kaufpreis', anders: '', reparatur: '' };
   var AUFWAND = ['grund', 'verw', 'erbb', 'buerg', 'nutz', 'waerme', 'rente'], NUTZUNG = ['beruf', 'ueber', 'mit'], GARAGE = ['gg', 'gs'], DRIN = ['hz', 'st', 'ga'];
-  var KEYS = ['gefoerdertEigen', 'eLage', 'eAllein', 'eMit', 'eLast', 'eKredit', 'eKredite', 'eErsetzt', 'eErsatz', 'eVers', 'eVersicherung', 'eAufwand', 'eAufwandB', 'eZuschuss', 'eZuschuesse', 'eGarage', 'eGaragen', 'eAendert', 'eAenderungen', 'eNutzung', 'eFlaechen', 'eEntgelt'], FEST = ['gefoerdertEigen', 'eLage', 'eAllein', 'eMit'];
+  var KEYS = ['gefoerdertEigen', 'eLage', 'eAllein', 'eMit', 'eLast', 'eKredit', 'eKredite', 'eErsetzt', 'eErsatz', 'eVers', 'eVersicherung', 'eAufwand', 'eAufwandB', 'eZuschuss', 'eZuschuesse', 'eGarage', 'eGaragen', 'eAendert', 'eAenderungen', 'eNutzung', 'eFlaechen', 'eEntgelt', 'eUeberWohnt'], FEST = ['gefoerdertEigen', 'eLage', 'eAllein', 'eMit'];
   var cent = function (v) { var b = A().betrag(v); return b ? Math.round(+b.replace(/\./g, '').replace(',', '.') * 100) : null; }, euro = function (c) { return A().betrag((c / 100).toFixed(2).replace('.', ',')); }, zahl = function (v) { return /^[1-9]\d?$/.test(txt(v)) ? txt(v) : ''; };
   function flaeche(v) { var t = txt(v).replace(/\s*(m²|qm)$/i, ''); return /^\d{1,3}(,\d{1,2})?$/.test(t) && parseFloat(t.replace(',', '.')) > 0 ? t : ''; }
   var qm = function (v) { return parseFloat(flaeche(v).replace(',', '.')) || 0; };
@@ -36,6 +36,8 @@ var WohngeldEigentum = (function () {
   function garageOk(g, kredit) { return !!zahl(g.anzahl) && (!kredit || !!jn(g.kredit)) && !!jn(g.vermietet) && (g.vermietet !== 'ja' || (!!zahl(g.vAnzahl) && +g.vAnzahl <= +g.anzahl && cent(g.vBetrag) !== null)); }
   function entgeltOk(e) { return e.da === 'nein' || (e.da === 'ja' && cent(e.betrag) !== null && DRIN.every(function (k) { return jn(e[k]) && (e[k] !== 'ja' || !txt(e[k + 'B']) || cent(e[k + 'B']) !== null); })); }
 
+  // Frage 7 und 32 passen nicht zusammen: „niemand außerhalb des Haushalts“, aber Räume überlassen oder mitbewohnt. Überlassene Räume können leer oder ein Büro sein → fragen (eUeberWohnt), nie selbst „ja“ daraus machen
+  function fremdOffen(w) { var nu = wahl(w.eNutzung, NUTZUNG) || []; return w.nichtHaushalt === 'nein' && (nu.indexOf('mit') >= 0 || (nu.indexOf('ueber') >= 0 && w.eUeberWohnt !== 'nein')); }
   // ---------- Was noch fehlt; dazu(id, seite, grund) ----------
   // Immer alles Offene melden, auch wenn vorher etwas fehlt: Wer eine Frage auf „Später“ stellt, muss die übrigen trotzdem bekommen
   function fehlende(a, tag, dazu) {
@@ -56,6 +58,7 @@ var WohngeldEigentum = (function () {
     var nu = wahl(w.eNutzung, NUTZUNG); if (!nu) { dazu('eNutzung', 'wgNutzung'); return; }
     var alleDa = !nu.filter(function (k) { if (flaeche(ob(w.eFlaechen)[k])) return false; dazu('eFlaechen:' + k, 'wgNutzung'); return true; }).length;
     if ((nu.length && alleDa && flaeche(w.flaeche) && nu.reduce(function (s, k) { return s + qm(w.eFlaechen[k]); }, 0) > qm(w.flaeche)) || (nu.indexOf('mit') >= 0 && w.nichtHaushalt === 'nein')) dazu('eNutzung', 'wgNutzung', 'widerspruch');
+    if (nu.indexOf('ueber') >= 0 && nu.indexOf('mit') < 0 && fremdOffen(w)) dazu('eUeberWohnt', 'wgNutzung');
     if (nu.indexOf('ueber') >= 0 || nu.indexOf('mit') >= 0) { var e = ob(w.eEntgelt); if (!entgeltOk(e)) dazu('eEntgelt', 'wgNutzung'); else if (e.da === 'ja' && DRIN.reduce(function (s, k) { return s + (e[k] === 'ja' ? cent(e[k + 'B']) || 0 : 0); }, 0) > cent(e.betrag)) dazu('eEntgelt', 'wgNutzung', 'widerspruch'); }
   }
 
@@ -84,7 +87,7 @@ var WohngeldEigentum = (function () {
     var w = a.wg || {}, aus = [], k = kredite(w), last = w.eLast === 'ja', nu = wahl(w.eNutzung, NUTZUNG) || [], au = last ? aufwand(w) || [] : [];
     if (last) {
       if (k.length > 3) aus.push('weitereKredite'); if (k.some(function (y) { return !txt(y.ur) || !txt(y.rest) || !txt(y.ende); })) aus.push('kreditLuecke');
-      if (w.eKredit === 'ja' && liste(w.eKredite).some(function (y) { return y.zweck === 'reparatur'; })) aus.push('hinweis:reparatur');
+      if (w.eKredit === 'ja' && liste(w.eKredite).some(function (y) { return y.zweck === 'reparatur'; })) aus.push(k.length ? 'hinweis:reparatur' : 'hinweis:nurReparatur');
       if (w.eZuschuss === 'ja' && !txt(ob(w.eZuschuesse).betrag)) aus.push('zuschussOffen');
     }
     if (w.eAllein === 'nein') { var m = miteigentuemer(a); if (m.length > 2) aus.push('weitereMiteigentuemer'); if (m.some(function (y) { return y && !y.an; })) aus.push('mitAnschrift'); }
@@ -94,6 +97,6 @@ var WohngeldEigentum = (function () {
     if (w.eAendert === 'weniger' || w.eAendert === 'mehr') aus.push('beilage:aenderung'); if (nu.indexOf('ueber') >= 0 || nu.indexOf('mit') >= 0 || (last && GARAGE.some(function (g) { return liste(w.eGarage).indexOf(g) >= 0 && ob(ob(w.eGaragen)[g]).vermietet === 'ja'; }))) aus.push('beilage:vermietung');
     return aus;
   }
-  return { zaehlt: zaehlt, KEYS: KEYS, FEST: FEST, LAGE: LAGE, ZWECK: ZWECK, ZEIT: ZEIT, AUFWAND: AUFWAND, NUTZUNG: NUTZUNG, GARAGE: GARAGE, DRIN: DRIN, wahl: wahl, aufwand: aufwand, imMonat: imMonat, kredite: kredite, zweck: zweck, miteigentuemer: miteigentuemer, ende: ende, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand };
+  return { fremdOffen: fremdOffen, zaehlt: zaehlt, KEYS: KEYS, FEST: FEST, LAGE: LAGE, ZWECK: ZWECK, ZEIT: ZEIT, AUFWAND: AUFWAND, NUTZUNG: NUTZUNG, GARAGE: GARAGE, DRIN: DRIN, wahl: wahl, aufwand: aufwand, imMonat: imMonat, kredite: kredite, zweck: zweck, miteigentuemer: miteigentuemer, ende: ende, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = WohngeldEigentum;
