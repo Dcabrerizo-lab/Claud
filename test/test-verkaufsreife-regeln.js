@@ -23,7 +23,7 @@ ck('[uvg-offen] Gegenproben: Paar leer, Wechselmodell mit einem Kind, kein Kind:
 // [unterhalt-bis] Anzeige: ohne Antwort zum Unterhalt höchstens-Beträge („bis etwa“); die Regeln selbst bleiben unverändert (Rechenweg, Mehrarbeit, amtliche Beispiele)
 {
   const BETR = ['ggeld', 'kiz', 'wohngeld'], sch = (r) => r && r.tx.filter((t) => /^schaetz\.(eins|spanne|bis|mind)$/.test(t[0]))[0], ob = (r) => { const s = sch(r); return s ? (s[1].b || s[1].a).eur : null; };
-  let faelle = 0, wegF = 0, fest = [], hoeher = [], regel = [], wege = [], gegen = [];
+  let faelle = 0, wegF = 0, fest = [], hoeher = [], regel = [], wege = [], gegen = [], mehrWeg = [], ohne = 0;
   for (const kids of [1, 2, 3]) for (const u6 of [0, 1]) for (const netto of [0, 600, 900, 1300, 1700, 2200, 2800]) for (const miete of [450, 700, 1000]) {
     const f = { heute: 2026.92, bezug: {}, mietstufe: '4', vermoegen: 1000, gebJahr: 1990, adults: 1, kids, kidsU6: u6, art1: netto ? 'lohn' : 'keins', brutto: Math.round(netto * 1.3), netto, miete, unterhalt: '' };
     const roh = R.evaluate(f), vor = JSON.stringify(roh), a = R.hoechstens(roh), id = JSON.stringify([kids, u6, netto, miete]);
@@ -33,12 +33,17 @@ ck('[uvg-offen] Gegenproben: Paar leer, Wechselmodell mit einem Kind, kein Kind:
       faelle++; if (s[0] !== 'schaetz.bis' || ob(r) !== ob(alt)) fest.push(id + b);
       for (const u of [0, 150, 300, 500, 900]) { const x = ob(R.evaluate(Object.assign({}, f, { unterhalt: u })).results.find((y) => y.id === b)); if (x != null && x > ob(r)) hoeher.push([id, b, u, ob(r), x]); }
     }
-    if (a.wege) for (const k of ['aBetrag', 'bBetrag']) if (a.wege[k]) { wegF++; if (!(a.wege[k].mind && a.wege[k].lo.eur === 0 && a.wege[k].hi.eur === roh.wege[k].hi.eur)) wege.push([id, k, a.wege[k], roh.wege[k]]); }
+    if (a.wege) for (const k of ['aBetrag', 'bBetrag']) if (a.wege[k]) { wegF++; if (!(a.wege[k].mind && a.wege[k].lo.eur === 0 && a.wege[k].hi.eur === roh.wege[k].hi.eur)) wege.push([id, k, a.wege[k], roh.wege[k]]);
+      for (const u of [0, 150, 300, 500, 900]) { const y = R.evaluate(Object.assign({}, f, { unterhalt: u })).wege; if (y && y[k] && y[k].hi.eur > a.wege[k].hi.eur) mehrWeg.push([id, k, u, a.wege[k].hi.eur, y[k].hi.eur]); } }
+    if (a.wege && ((roh.wege.aBetrag && !a.wege.aBetrag) || (roh.wege.bBetrag && !a.wege.bBetrag))) ohne++;
     for (const o of [{ unterhalt: 0 }, { unterhalt: 300 }, { adults: 2 }]) { const x = R.evaluate(Object.assign({}, f, o)); if (R.hoechstens(x) !== x) gegen.push([id, o]); }
   }
   ck('[unterhalt-bis] jeder Betrag bei offenem Unterhalt ist „bis etwa“ mit derselben Obergrenze (' + faelle + ' Beträge)', faelle > 100 && !fest.length, fest.slice(0, 5));
   ck('[unterhalt-bis] mit Antwort (0 bis 900 €) nie mehr als „bis etwa“', !hoeher.length, hoeher.slice(0, 8));
   ck('[unterhalt-bis] Summen der zwei Wege ebenso (' + wegF + ')', wegF > 20 && !wege.length, wege.slice(0, 4));
+  ck('[unterhalt-bis] Summe eines Wegs mit Antwort nie höher; ohne Betrag einer Karte keine Summe (' + ohne + ' Fälle)', !mehrWeg.length && ohne > 5, mehrWeg.slice(0, 6));
+  const WW = require('../src/mehrarbeit.js'), ww = (u) => (WW.wasWaereWenn({ heute: 2026.92, bezug: {}, mietstufe: '4', vermoegen: 1000, gebJahr: 1990, adults: 1, kids: 2, art1: 'lohn', brutto: 1700, netto: 1300, miete: 900, unterhalt: u }, { lohn: 100 }, R) || {}).hinweise || [];
+  ck('[unterhalt-bis] „Was wäre, wenn?“: Hinweis nur bei offener Angabe', ww('').includes('ww.unterhaltOffen') && !ww(0).includes('ww.unterhaltOffen') && !!WW.WW_TEXTE['ww.unterhaltOffen'], [ww(''), ww(0)]);
   ck('[unterhalt-bis] Ergebnis der Regeln wird nicht verändert', !regel.length, regel.slice(0, 5));
   ck('[unterhalt-bis] Gegenprobe: beantwortet oder Paar = unverändert', !gegen.length, gegen.slice(0, 5));
 }

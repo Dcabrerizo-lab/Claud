@@ -1697,6 +1697,7 @@
   }
   function meistTop(out) {
     var w = out.wege, inWeg = {}, kand = [];
+    if (w && w.ohneSumme) return null; // Betrag des Wegs offen (Rules.hoechstens): keine kleinere Leistung als „am meisten“ nennen
     if (w) w.a.concat(w.b).forEach(function (id) { inWeg[id] = true; });
     out.results.forEach(function (r) {
       if ((r.level !== 'ja' && r.level !== 'vielleicht') || inWeg[r.id]) return;

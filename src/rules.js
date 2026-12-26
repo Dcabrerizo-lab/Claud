@@ -4012,7 +4012,11 @@ const Rules = (function () {
       return Object.assign({}, r, { tx: r.tx.map((t) => (t[0] === 'schaetz.eins' ? ['schaetz.bis', { b: t[1].a }] : t[0] === 'schaetz.spanne' ? ['schaetz.bis', { b: t[1].b }] : t)) });
     });
     const karte = (id) => results.find((r) => r.id === id), w = out.wege, b = w && karte(w.b[0]);
-    const wege = w && Object.assign({}, w, { aBetrag: wegSpanne(w.a.map(karte)), bBetrag: !b || b.hl === 'vorrang' ? null : wegSpanne([b]) });
+    // Summe eines Wegs nur, wenn jede Karte einen Betrag hat: sonst ist sie keine Obergrenze (Prüfer #470: „mindestens 550 €“ wurde „bis 550 €“, mit Antwort 790 €).
+    // ohneSumme: Kopfsatz „Am meisten bringt dir …“ dann weglassen, sonst stünde dort eine kleinere Leistung
+    const summe = (alt, rs) => (alt && rs.every((r) => r && r.tx.some((t) => /^schaetz\.(eins|spanne|bis)$/.test(t[0]))) ? wegSpanne(rs) : null);
+    const wege = w && Object.assign({}, w, { aBetrag: summe(w.aBetrag, w.a.map(karte)), bBetrag: summe(w.bBetrag, [b]) });
+    if (wege) wege.ohneSumme = (w.lage !== 'bUeblich' && !!w.aBetrag && !wege.aBetrag) || (w.lage !== 'aVor' && !!w.bBetrag && !wege.bBetrag);
     return Object.assign({}, out, { results, wege });
   }
   function evaluateKern(inp) {

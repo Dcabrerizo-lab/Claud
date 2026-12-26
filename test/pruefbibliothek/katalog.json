@@ -721,7 +721,7 @@
   {
    "id": "rr-vr-funde",
    "bereich": "Rechnen/Recht",
-   "pruefung": "Rechenfunde der Verkaufsreife 02.12.2026 bleiben behoben (Angabe „Nichts“, leere Miete → „Angaben fehlen“, ALG-I-Spanne, unpassende Karten); Unterhaltsvorschuss: Alleinerziehende ohne Antwort zum Unterhalt „möglich, Angabe fehlt“, nie „unwahrscheinlich“ [uvg-offen] (Prüfung PC-Ansicht 26.12.2026); solange die Antwort fehlt, zeigen Grundsicherungsgeld, Wohngeld und Kinderzuschlag nur „bis etwa“, nie einen festen Betrag [unterhalt-bis] (26.12.2026)",
+   "pruefung": "Rechenfunde der Verkaufsreife 02.12.2026 bleiben behoben (Angabe „Nichts“, leere Miete → „Angaben fehlen“, ALG-I-Spanne, unpassende Karten); Unterhaltsvorschuss: Alleinerziehende ohne Antwort zum Unterhalt „möglich, Angabe fehlt“, nie „unwahrscheinlich“ [uvg-offen] (Prüfung PC-Ansicht 26.12.2026); solange die Antwort fehlt, zeigen Grundsicherungsgeld, Wohngeld und Kinderzuschlag nur „bis etwa“, nie einen festen Betrag und nie eine Wegsumme, die mit der Antwort höher ausfällt [unterhalt-bis] (26.12.2026)",
    "herkunft": "Verkaufsreife SoLo Start 02.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
