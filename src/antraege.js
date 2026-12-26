@@ -172,7 +172,7 @@ var Antraege = (function () {
     var wid = e.s === 'wid', leist = f.leistung || '[Leistung]';
     var basis = wid ? e.wid : e.ab, dat = basis ? datumDe(basis) : '[Datum]';
     var ich = (f.ich || []).filter(Boolean).slice(0, 4), an = (f.an || []).filter(Boolean).slice(0, 6);
-    var b = (ich.length ? ich : ['[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', (f.ort || '[Ort]') + ', ' + (f.datum || '[Datum]'), '',
+    var b = (ich.length ? ich : [f.geheim ? '[Name]' : '[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', (f.ort || '[Ort]') + ', ' + (f.datum || '[Datum]'), '',
       'Aktenzeichen: [falls bekannt]', '',
       wid ? 'Sachstandsanfrage zu meinem Widerspruch vom ' + dat + ' (' + leist + ')' : 'Sachstandsanfrage zu meinem Antrag auf ' + leist + ' vom ' + dat, '',
       'Sehr geehrte Damen und Herren,', '',
@@ -182,6 +182,7 @@ var Antraege = (function () {
     var u = untaetigAb(id, e), h = f.heute || heute();
     if (u && h >= u.tag) b.push('Seit ' + (wid ? 'meinem Widerspruch' : 'meinem Antrag') + ' sind mehr als ' + (u.monate === 6 ? 'sechs' : 'drei') + ' Monate vergangen. Ich bitte Sie, innerhalb von zwei Wochen zu entscheiden. Andernfalls behalte ich mir vor, Untätigkeitsklage zu erheben (' + (u.weg === 'sgg' ? '§ 88 SGG' : '§ 75 VwGO') + ').');
     else b.push('Für eine Antwort innerhalb von zwei Wochen danke ich Ihnen.');
+    if (f.geheim === 'ja') b.push('', OrtGeheim.TEXT.satz);
     return b.concat(['', 'Mit freundlichen Grüßen', '', '[Unterschrift]']).join('\n');
   }
 
@@ -274,10 +275,14 @@ var Antraege = (function () {
     bd.appendChild(el('p', 'small', t('ant.brief.t')));
     var ta = el('textarea', 'ms-text ant-brief-text'); ta.rows = 14; ta.lang = 'de'; ta.dir = 'ltr'; ta.id = 'antBrief-' + id;
     var l = el('label', 'vh', t('ant.brief')); l.htmlFor = ta.id; bd.appendChild(l);
+    var ogBox = el('div', 'ant-og'); bd.insertBefore(ogBox, l);
     var fuellen = function () {
       var ab = ctx.absender ? ctx.absender() : { zeilen: [], ort: '' }, an = [];
       try { an = ctx.empfaenger ? (ctx.empfaenger(id) || []).filter(function (z) { return z.indexOf('____') < 0; }) : []; } catch (x) { an = []; }
-      ta.value = brief(id, e, { leistung: ctx.nameDe ? ctx.nameDe(id) : id, ich: ab.zeilen, ort: ab.ort, an: an, datum: datumDe(heute()), heute: h });
+      // Wohnort geheim oder noch nicht beantwortet (Unterhaltsvorschuss, Bildung und Teilhabe): nur der Name; die Frage dazu steht darüber (src/ort-geheim.js)
+      var og = window.OrtGeheim ? OrtGeheim.fuer(id) : ''; ogBox.textContent = ''; var kasten = window.OrtGeheim ? OrtGeheim.kasten([id], [], { brief: true, nach: function () { fuellen(); var f = ogBox.querySelector('.og-aendern'); if (f) f.focus(); } }) : null; if (kasten) ogBox.appendChild(kasten);
+      if (og) ab = { zeilen: ab.zeilen.slice(0, 1).filter(function (z) { return !/\d/.test(z); }), ort: '' };
+      ta.value = brief(id, e, { leistung: ctx.nameDe ? ctx.nameDe(id) : id, ich: ab.zeilen, ort: ab.ort, an: an, datum: datumDe(heute()), heute: h, geheim: og });
     };
     bd.addEventListener('toggle', function () { if (bd.open && !ta.value) fuellen(); });
     bd.appendChild(ta);

@@ -66,11 +66,12 @@ var ButAntrag = (function () {
   function kontext(a, i, tag) { var p = a.personen[i], alt = tag !== undefined && !B.frisch((a.but || {}).stand, tag), v = alt ? B.nur(p.but, ['status']) : Object.assign({}, p.but), wartet = []; bezuege(a).forEach(function (r) { if (r.person !== i) return; var w = GE().wartet(r); w.concat(GE().gewechselt(r)).forEach(function (f) { delete v[f]; }); wartet = wartet.concat(w); }); if (!txt(v.bezugNr) && txt(a.bgNr) && stelle(v).join() === 'jobcenter') v.bezugNr = a.bgNr; return { a: a, alt: alt, wartet: wartet, p: p, b: v, ich: a.personen[0] || {} }; }
 
   // Ort geheim (Antwort beim Unterhaltsvorschuss, gilt für den ganzen Haushalt): auch hier nichts, was die Gegend verrät
-  function geheim(a) { return kinder(a).some(function (x) { return (x.p.uvg || {}).geheim === 'ja'; }); }
+  function OG() { return typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('./ort-geheim.js'); } // eine Regel für alle Stellen
+  function geheim(a) { return OG().ja(a); }
   var ORT = /^(str|ort|tel|kindAnschrift|schule|klasse|wegSchule|anschrift|bezugNr|einrName|einrAnschrift|ausflugWas|fahrtWas|lernAnbieter|teilhabeWas|teilhabeAnbieter)$/;
-  // Frage beim Unterhaltsvorschuss noch offen (auch nach einem Wechsel des Elternteils): bis zur Antwort ebenfalls keine Ortsangaben
-  function geheimFrage(a) { return kinder(a).filter(function (x) { var u = x.p.uvg || {}; return u.status === 'beantragen' && u.eigen !== 'nein' && (!/^(ja|nein)$/.test(u.geheim) || (u.geheim === 'nein' && !!u.fuer && u.fuer !== u.elternteil)); }).map(function (x) { return x.i; }); }
-  function gesperrt(a) { return geheim(a) || geheimFrage(a).length > 0; }
+  // Frage noch offen (auch nach einem Wechsel des Elternteils): bis zur Antwort ebenfalls keine Ortsangaben. Ohne Unterhaltsvorschuss wird sie beim ersten Kind gestellt
+  function geheimFrage(a) { var l = OG().fragen(a), k = kinder(a); return l.length || !k.length || OG().lage(a, false) !== 'offen' ? l : [k[0].i]; }
+  function gesperrt(a) { return !!OG().lage(a, false); }
   var OFFEN = 'bleibt leer, bis die Frage zum geheimen Ort beim Unterhaltsvorschuss beantwortet ist';
   function geheimLeer(c, tag) { return ['str', 'ort', 'tel'].filter(function (k) { return txt(c.ich[k]); }).concat(B.sammeln(FRAGEN, c, tag).filter(function (z) { return ORT.test(z.f.id) && z.lage === 'ok'; }).map(function (z) { return z.f.id; })); }
   function fehlende(a, tag) {

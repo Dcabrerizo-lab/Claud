@@ -9,7 +9,7 @@ gesamtes `src/stat-beratung.js`). Nicht übersetzen, nichts zu prüfen. Liste: `
 
 ## ZUERST PRÜFEN, schützt Menschen: Wohnort vor dem anderen Elternteil geheim (26.12.2026, alle 12 Sprachen)
 
-Wer vor dem anderen Elternteil geschützt werden muss, verlässt sich auf diese Sätze. Von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Bitte jeden Satz einzeln prüfen, in jeder Sprache, vor der ersten Nutzung. Die Übersetzungen stehen in `src/lang/antragsweg/<Sprache>.json` unter dem deutschen Satz.
+Wer vor dem anderen Elternteil geschützt werden muss, verlässt sich auf diese Sätze. Von Claude übersetzt und durch eine zweite Instanz rückübersetzt, aber von keinem Menschen geprüft. Bitte jeden Satz einzeln prüfen, in jeder Sprache, vor der ersten Nutzung. Die Übersetzungen stehen in `src/lang/antragsweg/<Sprache>.json` unter dem deutschen Satz.
 
 | Deutsch | Muss eindeutig sein |
 |---|---|
@@ -18,11 +18,27 @@ Wer vor dem anderen Elternteil geschützt werden muss, verlässt sich auf diese 
 | Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber. | „Ja“ heißt wie der Knopf |
 | Deine Anschrift steht deshalb nicht in diesen Schreiben. / Deine Anschrift steht in allen Schreiben. | Verneinung und Gegenteil nicht verwechselbar |
 | Schreib sie nicht auf den Umschlag. | Verbot |
+| In diesem Brief steht noch deine Anschrift. | Warnung: Die Anschrift ist noch da, nicht „ist nicht da“ |
 | Am Absender kann er die Stadt erkennen. | Gemeint ist der Absender auf dem Brief des Amtes |
 | Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. | „darf nicht“, keine Bitte |
 | Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. | Verneinung |
 | Bewahre den Brief so auf, dass der andere Elternteil ihn nicht findet. | Verneinung |
 | Die Beratungsstelle hat eingetragen: Wohnort muss nicht geheim bleiben. | „muss nicht“ (ist nicht nötig), nicht „darf nicht“ |
+
+Nach der Gegenprüfung durch eine zweite Instanz (Rückübersetzung, 26.12.2026) sind 64 Sätze ersetzt. Auch die Ersatzsätze hat noch kein Mensch geprüft. Offene Fragen:
+
+| Sprache | Stelle | Frage |
+|---|---|---|
+| so | Frag auch, ob das Amt den anderen Elternteil anschreibt … | **Zuerst.** Klingt es sicher nicht wie „Bitte das Amt, dem anderen Elternteil zu schreiben“? |
+| so | … dass sie die Anschrift nicht weitergeben darf | **Zuerst.** Klares Verbot? |
+| so | dir nachstellt: wuu ku daba socdaa | Versteht man Nachstellen oder nur „läuft hinter dir“? |
+| ps | deshalb: له همدې امله | **Zuerst.** „Deshalb“, nicht „weil“? |
+| ps | Die Anschrift darf der andere Elternteil nicht erfahren | **Zuerst.** Klares Verbot? |
+| ps | Bis du antwortest: تر هغو چې ځواب ورکړئ | „Bis“ oder „solange du antwortest“? |
+| fa, fa-AF | پدر یا مادر دیگر | Der andere Elternteil dieses Kindes, nicht „irgendein anderer Vater“? Oder besser والد دیگر کودک? |
+| fa-AF | alle Sätze | Klingt es für Menschen aus Afghanistan natürlich? |
+| ro, ar | „muss nicht“: nu este nevoie / لا يلزم | Überall „nicht nötig“ statt „verboten“? Am 26.12.2026 in allen Texten der App berichtigt |
+| alle | Knöpfe „Ja, geheim halten“ und „Nein, der Ort muss nicht geheim bleiben“ | Verwechslung ausgeschlossen? |
 
 „Der andere Elternteil“ ist bewusst ohne Geschlecht übersetzt: ar الطرف الآخر من الوالدين, fa پدر یا مادر دیگر, ps بل والد یا والده. In älteren Texten des Antragswegs steht noch ar الوالد الآخر, fa والد دیگر, ps بل والد. Klingt das nach „Vater“?
 
