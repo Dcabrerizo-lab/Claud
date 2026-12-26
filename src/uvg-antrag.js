@@ -133,7 +133,8 @@ var UvgAntrag = (function () {
   var VOM_ELTERNTEIL = ['geheim', 'lebtSeitAnderer', 'betreut', 'std1', 'std2', 'std3', 'std4', 'std5', 'std6', 'std7', 'ferien', 'kgAn', 'verstorben', 'waise', 'waiseAntrag', 'schaden', 'ehelich', 'vaterschaft', 'vaterAntrag', 'vaterGericht', 'vaterVor', 'vaterNach', 'titel', 'titelAntrag', 'vergleich', 'vergleichArt', 'titelOrt', 'tpVor', 'tpNach', 'tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand', 'gezahlt', 'zahlungen', 'voraus', 'vorausAm', 'vorausHoehe', 'vorausVon', 'vorausBis', 'bemueht', 'bemuehtWas'];
   // Beim Wechsel wird nichts gelöscht: Die Antworten zu jedem Elternteil liegen geparkt in u.alt[id] und kommen beim Zurückwechseln wieder.
   // geheim: Ein „ja“ bleibt in jedem Fall stehen, bis die Person es selbst ändert; nur ein „nein“ gilt für den neuen Elternteil nicht
-  function gewechselt(u) { return !!u.fuer && u.fuer !== u.elternteil; }
+  function OG() { return typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('./ort-geheim.js'); } // eine Regel für alle Stellen
+  function gewechselt(u) { return OG().gewechselt(u); }
   function umstellen(u, von, nach) {
     var park = {}, da = (u.alt || {})[nach] || {}, ja = u.geheim === 'ja'; u.alt = Object.assign({}, u.alt);
     VOM_ELTERNTEIL.forEach(function (k) { if (u[k] !== undefined) park[k] = u[k]; delete u[k]; if (da[k] !== undefined) u[k] = da[k]; }); if (ja) u.geheim = 'ja';
@@ -186,8 +187,7 @@ var UvgAntrag = (function () {
   // Geheimhaltung gilt für den ganzen Haushalt und auch bei veralteten Angaben. Offen oder ein „ja“ → keine Anschrift
   // Widerspruch nur zwischen Kindern, für die du selbst den Antrag stellst
   function eigeneKinder(a) { return mit(a, 'beantragen').filter(function (x) { return x.p.uvg.eigen !== 'nein'; }); }
-  function geheimAntworten(a) { return kinder(a).map(function (x) { return (x.p.uvg || {}).geheim; }).filter(function (v) { return v === 'ja' || v === 'nein'; }); }
-  function geheim(a) { return geheimAntworten(a).indexOf('ja') >= 0; }
+  function geheim(a) { return OG().ja(a); }
   function ohneOrt(c) { return geheim(c.a) || c.u.geheim !== 'nein'; }
   // Alles, was die Gegend verraten kann, auch Aktenzeichen und freie Texte (David/Koordination 25.12.2026: sichere Seite). Nicht dabei: Anschrift und Aufenthalt des anderen Elternteils (kennt er selbst, das Jugendamt braucht sie)
   var ORT = /^(m_(lpGetrenntSeit|str|ort|festnetz|mobil|mail|zusatz|post.*|bv.*)|vt(Stelle|Anwalt|Str|Ort|Az|Tel|Mail)|(jobcenter|bg|amt|amtAz)B?|fuvAmt|ferien|tp(Vor|Nach|Str|Ort|Zusatz|Land)|vaterGericht|bemuehtWas|et_(einsatz|ag|agSitz|selbstOrt|algVon|bgVon|bgNr|sozialVon|renteVon|trennung|hinweise|bv.*))$/;
