@@ -127,7 +127,7 @@ var PcAnsicht = (function () {
     // Blatt offen (Antrag, Mappe, Ausfüllhilfe) und ein Bereich der Leiste angetippt: erst das Blatt schließen
     // Getippte Zahl im Check: beim Wechsel über die Leiste übernehmen; Ungültiges bleibt einmal mit Hinweis stehen (auch am Handy)
     $('appnav').addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('[data-ansicht]') || ctx.ansicht() !== 'leistungen' || app.classList.contains('pm') || !window.Schritte || !window.Schritte.darfWeg || window.Schritte.weg() !== 'schritt') return; if (!window.Schritte.darfWeg()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
-    $('appnav').addEventListener('click', function (e) { if (weit() && app.classList.contains('pm') && e.target.closest && e.target.closest('[data-ansicht]')) ctx.blattZu(); }, true);
+    $('appnav').addEventListener('click', function (e) { if (weit() && app.classList.contains('pm') && e.target.closest && e.target.closest('[data-ansicht]')) { if (window.AntragswegApp && window.AntragswegApp.bleibt && window.AntragswegApp.bleibt()) { e.preventDefault(); e.stopImmediatePropagation(); return; } ctx.blattZu(); } }, true);
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
   return { init: init, zeichnen: planen, waehlen: waehlen };

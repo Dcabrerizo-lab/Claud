@@ -135,4 +135,4 @@
   html.pc-rs.schrift-gross .app.sf-frage:not(.pm) #v-leistungen { display: flex; flex-direction: column; align-items: stretch; } html.pc-rs.schrift-gross .app.sf-frage #pcSchritte { order: 9; } html.schrift-gross .app.pc-liste-an.pc-liste-an:not(.pm) #ergebnis { display: block; } html.schrift-gross .app.pc-liste-an.pc-liste-an #ergebnis > #cards { border: 0; padding: 24px 0 0; }
   html.pc-rs.schrift-gross .app.sf-frage #pcSchritte, html.pc-rs.schrift-gross .app .pc-start > .pc-seite { margin: 0 0 24px; padding: 24px; border-radius: 16px; min-height: 0; } html.pc-rs.schrift-gross .pc-start-m, html.pc-rs.schrift-gross .pc-start > .pc-seite { flex: 1 1 100%; }
 }
-@media print { #pcStart, #pcSchritte, #pcErg { display: none !important; } } /* Im Druck wie bisher: alle Karten, keine Auswahlliste */
+@media print { #pcStart, #pcSchritte, #pcErg, #pcSeiten { display: none !important; } } /* Im Druck wie bisher: alle Karten, keine Auswahlliste */
