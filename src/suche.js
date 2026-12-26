@@ -218,8 +218,8 @@ var Suche = (function () {
   function schliessen(fokusZurueck) {
     var f = $('suFenster'); if (!offen()) return false;
     f.hidden = true; sperre(false);
-    if (window.Menue && $('mnKnopf') && (!vorFokus || vorFokus === document.body || vorFokus.closest('.su-lupe-knopf, #appnav'))) vorFokus = $('mnKnopf'); // Lupe und Menüpunkt sind nicht zu sehen: Fokus auf „☰ Menü“
     if (fokusZurueck !== false && vorFokus && document.body.contains(vorFokus) && vorFokus.focus) { try { vorFokus.focus({ preventScroll: true }); } catch (e) { vorFokus.focus(); } }
+    if (fokusZurueck !== false && window.Menue && $('mnKnopf') && (document.activeElement !== vorFokus || vorFokus === document.body)) $('mnKnopf').focus({ preventScroll: true }); // Auslöser nicht mehr zu sehen: Fokus auf „☰ Menü“
     vorFokus = null;
     return true;
   }

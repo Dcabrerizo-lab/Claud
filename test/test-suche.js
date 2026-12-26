@@ -171,7 +171,7 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
     check('DOM: Zurück von ' + id + ' → Startseite mit Suche', n2.ansicht === 'start' && !fen.hidden && feld.value === q && box.querySelector('button[data-ziel="' + id + '"]') && d.activeElement === feld, n2);
   }
   feld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte(30);
-  check('DOM: Esc schließt das Fenster auf der Startseite, Fokus auf den Menü-Knopf', fen.hidden && d.activeElement === menue);
+  check('DOM: Esc schließt das Fenster auf der Startseite, Fokus auf den Menü-Knopf', fen.hidden && d.activeElement === menue, d.activeElement && (d.activeElement.id || d.activeElement.outerHTML.slice(0, 120)));
   // Danach öffnet die Startkachel „Geld und Schulden“ wieder die Übersicht (kein alter Unterstand)
   if (FASSUNG_START) check('[suche-start] Start: keine Startkachel Geld', !d.getElementById('goGeld') || d.getElementById('goGeld').hidden || !!d.getElementById('goGeld').closest('[hidden]'));
   else {
