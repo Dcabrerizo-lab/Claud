@@ -43,6 +43,8 @@ Rahmen.fuss(r.rechts, { haupt: { text: 'Weiter', fn: weiter }, neben: [{ text: '
 - Texte kommen aus den Sprachdateien (13 Sprachen), nie aus dem Baustein.
 - Die Seite setzt keinen eigenen Rand und keinen eigenen Hintergrund.
 - Klassen nur bei echter Änderung setzen (Beobachter, sonst Endlosschleife).
+- **Druck:** Listen und Schritte der PC-Ansicht stehen nicht auf dem Papier. Regeln für den PC deshalb mit `@media screen and (min-width: 1024px)`, sonst gelten sie auch für breites Papier.
+- **Noch nicht übernommene Werte:** Wer dabei auf die Leiste tippt, bleibt einmal stehen und liest es; erst das zweite Tippen geht weiter.
 
 ## Neue Seite: so geht es
 
