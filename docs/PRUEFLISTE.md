@@ -1335,6 +1335,7 @@ Tests: test/test-ausfuellhilfe*.js, test/test-kontoauszug*.js, test/test-kette-k
 | Funde der Fable-Rechtsprüfung vor der Version (Paket 5, 22.12.2026): Geschwisterbonus beim Elterngeld auch mit einem Kind 6–13 mit Behinderung (§ 2a BEEG); Arbeitsförderungsgeld nur bei Werkstattlohn unter 351 € (§ 59 SGB IX); Texte: Sozialamt entscheidet neu, Aufrechnung beim Sozialamt mit 30 %-Grenze, Eigentum beim Wohngeld, Schwerbehinderung ab 2027, Stand der Datenschutzerklärung | ✓ | `p5-egbonus`, `p5-wfbm`, `p5-texte` |
 | Fristen (Reifeprüfung Paket 5, K5): „Datum ändern“ bei Widerspruchs-/Klagefrist ohne Zugangstag bietet zusätzlich „Brief bekommen am“ an; Ankunftstag ergibt dieselbe Frist wie mit Zugangstag; Ankunft vor Briefdatum wird nicht übernommen | ✓ | `p5-zugang` |
 | Fristen (26.12.2026): zwei Bescheide am selben Tag – Datum des zweiten berichtigt, Frist des ersten bleibt (fremde Frist nie als eigene ersetzen) | ✓ | `vf-fremd` |
+| Fristen (26.12.2026): zwei Bescheide derselben Stelle vom selben Tag mit verschiedenen Nummern – je eine eigene Frist (eigener Schlüssel mit Bescheid-Nummer), damit „erledigt“ beim einen die andere nicht schließt | ✓ | `vf-zwei` |
 | Bescheid prüfen, Fristkasten (Vollerhebung vorschau.js 26.12.2026): kein Knopf ohne Datum, gelesenes Datum erst bestätigen, gemerkte Frist mit richtiger Art und Tag, Briefart wechseln | ✓ | `vfr-art` |
 | Fristkasten vorhanden, nur einmal (Jobcenter-Bescheid) | ✓ | `vfr-box` |
 | Ohne Datum kein „Frist merken“; mit Datum Widerspruchsfrist und gemerkte Frist mit Briefdatum | ✓ | `vfr-datum` |

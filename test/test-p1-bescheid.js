@@ -332,11 +332,21 @@ async function lauf() {
     const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
     await merk(); const d1 = a.s.$('bs-datum').value;
     a.tipp('bs-bg', '99999//0054321'); await K.warte(100); await merk();
-    ck('[vf-fremd] zweiter Bescheid, gleiches Datum: weiter eine Frist (schon vorhanden)', a.fristen().length === 1, a.fristen());
+    ck('[vf-zwei] zweiter Bescheid (andere Nummer), gleiches Datum: eigene Frist', a.fristen().length === 2 && a.fristen().every((f) => f.basis.datum === d1) && new Set(a.fristen().map((f) => f.schluessel)).size === 2, a.fristen());
+    { const l = JSON.parse(a.s.mem['lotse.fristliste']); const erst = l.e.find((f) => /0012345/.test(f.schluessel || '')) || l.e[l.e.length - 1];
+      ck('[vf-zwei] Frist des ersten Bescheids gehört zur ersten Nummer', !!erst && /0012345$/.test(erst.schluessel || ''), l.e.map((f) => f.schluessel)); }
     a.tipp('bs-datum', '2026-12-11'); await K.warte(100); await merk();
-    ck('[vf-fremd] Datum des zweiten berichtigt: Frist des ersten bleibt, neue kommt dazu', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === d1) && a.fristen().some((f) => f.basis.datum === '2026-12-11'), a.fristen().map((f) => f.basis.datum));
-    ck('[vf-fremd] kein „ersetzt“-Hinweis', !/ersetzt/.test(a.s.$('bs-fristbox').textContent));
+    ck('[vf-fremd] Datum des zweiten berichtigt: nur dessen Frist ersetzt, die des ersten bleibt', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === d1) && a.fristen().some((f) => f.basis.datum === '2026-12-11'), a.fristen().map((f) => f.basis.datum));
     ck('[vf-fremd] keine Skriptfehler', !a.s.errors.length, a.s.errors.slice(0, 2)); a.s.w.close(); }
+  // [vf-fremd] Ohne Bescheid-Nummer: dieselbe Frist steht schon (z. B. von Hand angelegt) → „da“; beim Berichtigen des Datums bleibt sie
+  { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
+    const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
+    a.tipp('bs-bg', ''); await K.warte(100); const d1 = a.s.$('bs-datum').value;
+    a.s.w.FristenOrdner.hinzu({ art: 'wid', stelle: 'jc', basis: { datum: d1 }, quelle: 'hand' }); await K.warte(400);
+    await merk(); ck('[vf-fremd] ohne Nummer, Frist schon da: keine zweite', a.fristen().length === 1, a.fristen());
+    a.tipp('bs-datum', '2026-12-11'); await K.warte(100); await merk();
+    ck('[vf-fremd] ohne Nummer, Datum berichtigt: vorhandene Frist bleibt, neue kommt dazu', a.fristen().length === 2 && a.fristen().some((f) => f.basis.datum === d1 && f.quelle === 'hand'), a.fristen().map((f) => [f.basis.datum, f.quelle]));
+    ck('[vf-fremd] ohne Nummer: keine Skriptfehler', !a.s.errors.length, a.s.errors.slice(0, 2)); a.s.w.close(); }
   { const A = B.jc({ regel: RB, gm: 500, heiz: 100, eink: 0, kg: 0 }), a = await app({ miete: 500, heizkosten: 100, ek1Art: 'ohne' }, 'bs', A, {});
     const merk = async () => { a.s.$('bs-fristbox').querySelector('.fri-merken-btn').click(); await K.warte(200); };
     await merk(); ck('[p1-frist] Gegenprobe: erste Frist gemerkt', a.fristen().length === 1);
