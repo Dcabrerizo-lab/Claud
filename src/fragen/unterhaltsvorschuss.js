@@ -124,7 +124,7 @@ var FragenUnterhaltsvorschuss = (function () {
 
   // ---------- Besondere Fragen ----------
   var geheim = fragen.geheim; geheim.art = 'wahl';
-  geheim.wahl = [['ja', 'Ja, geheim halten', 'Das gilt für alle im Haushalt. Anschrift, Telefon, E-Mail und alles andere, was euren Ort verraten kann, bleiben im Antrag leer. Kläre vor dem Abgeben mit dem Jugendamt, wie es dich erreicht. Sprich dort auch über deine Bankverbindung: Der andere Elternteil kann sie erfahren.'], ['nein', 'Nein, der Ort muss nicht geheim bleiben', 'Eure Anschrift steht dann im Antrag.']];
+  geheim.wahl = [['ja', 'Ja, geheim halten', 'Das gilt für alle Kinder. Anschrift, Telefon, E-Mail und alles andere, was euren Ort verraten kann, bleiben im Antrag leer. Kläre vor dem Abgeben mit dem Jugendamt, wie es dich erreicht. Sprich dort auch über deine Bankverbindung: Der andere Elternteil kann sie erfahren.'], ['nein', 'Nein, der Ort muss nicht geheim bleiben', 'Eure Anschrift steht dann im Antrag.']];
   geheim.grund = function (k) { var n = txt((k.x || {}).name); return n ? 'Bei ' + n + ' hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.' : 'Bei einem anderen Kind hast du „Ja“ gesagt. Der Ort muss dann für alle Kinder geheim bleiben.'; };
   fragen.status = {
     art: 'wahl', text: function (k) { return k.p ? setze('Möchtest du für {k} Unterhaltsvorschuss beantragen?', k) : 'Für welches Kind möchtest du Unterhaltsvorschuss beantragen?'; }, hilfe: 'Unterhaltsvorschuss ist Geld vom Jugendamt, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt.',

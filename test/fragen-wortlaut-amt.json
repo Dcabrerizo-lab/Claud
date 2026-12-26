@@ -145,7 +145,7 @@
   "lebt": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.2","sinn":"wo das Kind ganz oder überwiegend lebt","geprueft":"2026-12-25","summe":"033127e514"},
   "heimBesuch": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.2","sinn":"Besuche an normalen Wochentagen; nur Wochenende, Ferien oder Anlässe gelten als nein","geprueft":"2026-12-25","summe":"c04d683ac3"},
   "betreut": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.3","sinn":"der andere Elternteil beteiligt sich an der Betreuung","geprueft":"2026-12-25","summe":"04e922e433"},
-  "geheim": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.4","sinn":"Gewalt, Entführung oder Ähnliches angedroht und Ort des Kindes deshalb geheim; schon verübte Gewalt zählt SoLo mit","geprueft":"2026-12-25","summe":"ff53cfb61e"},
+  "geheim": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.4","sinn":"Gewalt, Entführung oder Ähnliches angedroht und Ort des Kindes deshalb geheim; schon verübte Gewalt zählt SoLo mit","geprueft":"2026-12-26","summe":"3a7c0f3106"},
   "vertretung": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.5","sinn":"Beistandschaft, Vormundschaft, Pflegschaft oder anwaltliche Vertretung","geprueft":"2026-12-25","summe":"923adf171c"},
   "beistandUnterhalt": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.5","sinn":"die Beistandschaft gilt für den Unterhalt","geprueft":"2026-12-25","summe":"392cf44fb3"},
   "sozial": {"vordruck":"Unterhaltsvorschuss, Göppingen Januar 2026","zeile":"1.6","sinn":"Kind erhält Leistungen vom Jobcenter oder Sozialamt","geprueft":"2026-12-25","summe":"7d3ed2091a"},

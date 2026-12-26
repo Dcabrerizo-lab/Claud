@@ -231,10 +231,14 @@ var AenderungApp = (function () {
     return (ab.zeilen && ab.zeilen.length ? ab.zeilen : [og ? '[Name]' : '[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', og ? heute : (ortGut && ab.ort || '[Ort]') + ', ' + heute, '', 'Aktenzeichen: [falls bekannt]', '', 'Änderung mitteilen (' + name(x.leistung) + ')', '', 'Sehr geehrte Damen und Herren,', '', 'seit [Datum] hat sich bei mir Folgendes geändert:', ''],
       z.map(function (y) { return '- ' + y; }), ['', 'Bitte prüfen Sie, ob sich dadurch meine Leistung ändert, und teilen Sie mir mit, welche Nachweise Sie brauchen.', ''].concat(og === 'ja' ? [umzug ? OrtGeheim.TEXT.satz.replace(' Ich teile sie Ihnen gesondert mit.', '') : OrtGeheim.TEXT.satz, ''] : [], [ 'Mit freundlichen Grüßen', '', '[Unterschrift]'])).join('\n');
   }
-  // Stehen eigene Straße oder eigener Ort im Text? Die Anschrift der Stelle zählt nicht mit (oft derselbe Ort)
-  function anschriftDrin(text, id) {
-    var glatt = function (t) { return String(t || '').toLowerCase().replace(/str(asse|aße|\.)/g, 'str').replace(/\s+/g, ' ').trim(); }, ab = Antraege.absender() || {}, stelle = (Antraege.empfaenger(id) || []).map(glatt), t = String(text || '').split('\n').map(glatt).filter(function (z) { return stelle.indexOf(z) < 0; }).join(' ');
-    return (ab.zeilen || []).slice(1).concat(ab.ort || []).some(function (z) { z = glatt(z); return z.length > 2 && t.indexOf(z) >= 0; });
+  // Steht die eigene Anschrift im Text? Die Anschrift der Stelle zählt nicht mit. Der Ort allein beweist nichts (oft derselbe Ort wie die Stelle; „Hof“ oder „Essen“ sind auch Wörter):
+  // Er zählt nur mit der eigenen Postleitzahl oder als „Ort, Datum“ am Anfang einer Zeile. Die Straße zählt immer. Rein, Test: test/test-aenderung-anschrift.js
+  function anschriftDrin(text, ab, stelle) {
+    var glatt = function (t) { return String(t || '').toLowerCase().replace(/str(asse|aße|\.)/g, 'str').replace(/\s+/g, ' ').trim(); }, weg = (stelle || []).map(glatt), PLZ = /^(?:d[- ])?(\d{5})\b\s*(.*)$/, wohnort = glatt((ab || {}).ort);
+    var l = String(text || '').split('\n').map(glatt).filter(function (z) { return weg.indexOf(z) < 0; }), t = l.join(' '), orte = [], plz = [], strassen = [];
+    [].concat.apply([], ((ab || {}).zeilen || []).slice(1).map(function (z) { return String(z || '').split(','); })).map(glatt).concat(wohnort).filter(Boolean).forEach(function (z) { var m = PLZ.exec(z); if (m) { plz.push(m[1]); orte.push(m[2]); } else if (z === wohnort) orte.push(z); else strassen.push(z); });
+    return strassen.some(function (z) { return z.length > 2 && t.indexOf(z) >= 0; }) || plz.some(function (z) { return new RegExp('(^|\\D)' + z + '(\\D|$)').test(t); }) ||
+      orte.some(function (z) { return z.length > 1 && l.some(function (y) { return y.indexOf(z + ',') === 0 && /^\s*(?:den |am )?\d/.test(y.slice(z.length + 1)); }); });
   }
   function briefBox(x, frageOffen) {
     var k = x.leistung, og = ort(k), std = brief(x), mein = eigen[k];
@@ -243,7 +247,7 @@ var AenderungApp = (function () {
     ta.lang = 'de'; ta.dir = 'ltr'; ta.setAttribute('data-awt-frei', ''); d.appendChild(l); d.appendChild(el('p', 'small', s('bT') + (ctx.lang() !== 'de' ? ' ' + s('bDe') : ''))); if (frageOffen) d.appendChild(el('p', 'aend-brief-frage', s('bFrage')));
     if (mein && mein.basis !== std) { var alt = el('div', 'aend-brief-alt'); alt.appendChild(el('p', '', s('bAlt'))); alt.appendChild(knopf('btn ghost klein aend-brief-neu', s('bNeu'), function () { delete eigen[k]; render(); var t = $('aendBrief'); if (t) t.focus(); })); d.appendChild(alt); } // eigenen Text nie still ersetzen, alte Beträge nie still stehen lassen
     var kasten = typeof OrtGeheim !== 'undefined' ? OrtGeheim.kasten([k], [], { brief: true, nach: function () { render(); var z = document.querySelector('.aend-brief .og-aendern'); if (z) z.focus(); } }) : null; if (kasten) d.insertBefore(kasten, l);
-    if (og && mein) { var pr = el('p', 'warn aend-brief-ort'), stand = function () { var t = anschriftDrin(ta.value, k) ? 'In diesem Brief steht noch deine Anschrift.' : 'Du hast den Brief selbst geändert. Prüfe, ob deine Anschrift darin steht.'; if (pr.textContent !== t) pr.textContent = t; }; stand(); ta.addEventListener('input', stand); pr.setAttribute('role', 'note'); d.appendChild(pr); }
+    if (og && mein) { var pr = el('p', 'warn aend-brief-ort'), stand = function () { var t = anschriftDrin(ta.value, Antraege.absender(), Antraege.empfaenger(k)) ? 'In diesem Brief steht noch deine Anschrift.' : 'Du hast den Brief selbst geändert. Prüfe, ob deine Anschrift darin steht.'; if (pr.textContent !== t) pr.textContent = t; }; stand(); ta.addEventListener('input', stand); pr.setAttribute('role', 'note'); d.appendChild(pr); }
     d.appendChild(ta); var b = el('div', 'btns'); b.appendChild(knopf('btn klein', s('drucken'), function () { Antraege.ausgeben(ta.value, 'Aenderung-mitteilen', m); })); d.appendChild(b); d.appendChild(m); return d;
   }
   function eintragEl(x, frageOffen) {
@@ -306,5 +310,5 @@ var AenderungApp = (function () {
   }
   // Vorgangswechsel, Löschen, Sperre: offener Brief zu
   function zuruecksetzen() { frage = {}; gewaehlt = ''; offenBrief = ''; eigen = {}; letzte = { k: '', r: null }; render(); }
-  return { init: init, render: render, oben: oben, unten: unten, zusatz: zusatz, beimSpeichern: beimSpeichern, zuruecksetzen: zuruecksetzen, brief: brief, plan: plan, TEXTE: T };
+  return { init: init, render: render, oben: oben, unten: unten, zusatz: zusatz, beimSpeichern: beimSpeichern, zuruecksetzen: zuruecksetzen, brief: brief, plan: plan, anschriftDrin: anschriftDrin, TEXTE: T };
 })();

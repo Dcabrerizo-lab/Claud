@@ -185,6 +185,7 @@ node test/test-pflege-naechster.js
 node test/test-fri-wort-alt.js
 node test/test-testguete.js
 node test/test-doppelte-namen.js
+node test/test-aenderung-anschrift.js
 node test/test-folgekarte.js
 # Rechendatum 2027 und Kopierliste des Mutationstests: vorher nur in den schweren Tests, dort seit 14.12.2026 rot
 HEUTE=2027.05 node test/test-abhaengigkeiten.js

@@ -75,7 +75,7 @@ function lauf(o) {
       gesehen[x.id] = true; if (!(T.seiten || {})[x.seite] && !(G.seiten || {})[x.seite]) melde('kein Titel für Seite „' + x.seite + '“');
       const k = kontext(o, a, z, x), text = wert(q.text, k), hilfe = wert(q.hilfe, k) || '';
       if (!text || /undefined|null|NaN|\[object|=>|function ?\(/.test(text + hilfe + JSON.stringify(wert(q.wahl, k) || '', (_, y) => (typeof y === 'function' ? String(y) : y)))) melde(x.id + ': Text fehlt oder kaputt: ' + text);
-      if (String(text).length > 160) melde(x.id + ': Frage zu lang (' + text.length + ')'); if (hilfe.length > 140) melde(x.id + ': Hilfe zu lang (' + hilfe.length + ')');
+      if (String(text).length > 160) melde(x.id + ': Frage zu lang (' + text.length + ')'); if (hilfe.length > ((o.laenger || {})[x.id] || 140)) melde(x.id + ': Hilfe zu lang (' + hilfe.length + ')');
       textfunde(text).concat(textfunde(hilfe, 'hilfe')).forEach((f) => { texte[x.id + ': ' + f] = true; });
       if (x.grund && !(T.gruende || {})[x.grund] && !(G.gruende || {})[x.grund]) melde('kein Text für Grund „' + x.grund + '“ (' + x.id + ')');
       const v = antwort(q, k, z); if (v === undefined) { melde(x.id + ': keine Antwort möglich'); break; }
