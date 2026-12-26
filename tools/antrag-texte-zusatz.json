@@ -178,6 +178,8 @@
 "unbekannt",
 "zurzeit ohne feste Wohnung",
 "Anschrift, Telefon, Einrichtung und Postanschrift",
+"{1} und {2}",
+"Du kannst es noch einmal versuchen oder die Angaben selbst eintippen.",
 "ändern",
 "Dein Antrag",
 "Dein neuer Antrag",
@@ -208,7 +210,6 @@
 "bewilligt bis {1}.",
 "bewilligt bis {1}, Widerspruch läuft.",
 "{1} vom {2}",
-"{1} und {2}",
 "seit {1}",
 "Waren deine Angaben am {1} dieselben wie jetzt im Check?",
 "Waren deine Angaben damals dieselben wie jetzt im Check?",
@@ -322,4 +323,5 @@
 "kein Einkommen und ein zweites Einkommen",
 "{1} × {2}",
 "Die Angaben aus dem Antrag und dem Check sind übernommen.",
-"nichts"]
+"nichts",
+"Im Antrag stehen andere Angaben als im Check. Bitte erst klären."]

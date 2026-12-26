@@ -173,6 +173,7 @@ const PDF = (name, buffer) => ({ name, mimeType: 'application/pdf', buffer });
   await p.evaluate(() => window.__solo.unterseite('ordner', '')); await p.evaluate(() => { document.querySelector('#appnav [data-ansicht="ordner"]').click(); const k = document.getElementById('kwAus'); k.open = true; });
   await p.waitForSelector('#kwAusT-akte', { state: 'attached', timeout: 8000 }).catch(() => {});
   check('Weitergabe-Kasten: Haken „Angaben für Anträge“, nicht vorgewählt', await p.evaluate(() => { const c = document.getElementById('kwAusT-akte'); return !!c && !c.checked; }));
+  check('Weitergabe-Kasten: alter Satz „geht nicht mit“ und Rohschlüssel sind weg', await p.evaluate(() => { const t = document.getElementById('kwAus').textContent; return !/ant\.|aus dem Antrag geht nicht mit/.test(t); }));
   check('Löschfrage nennt Antrag, Konto und Nummern', /Antrag ausfüllen lassen“ mit Konto, Steuer-ID/.test(await p.evaluate(() => window.__solo.loeschWas())));
 
   // ===== Meine Anträge, Neuladen =====
