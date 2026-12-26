@@ -6009,7 +6009,7 @@
 "Melde Änderungen dort selbst.":"تغییرات را خودتان به آنجا اطلاع دهید.",
 "Für {1} ist kein früherer Stand gespeichert. SoLo kann nicht sagen, ob sich etwas geändert hat.":"برای {1} اطلاعات قبلی ذخیره نشده است. SoLo نمی‌تواند بگوید که آیا چیزی تغییر کرده است.",
 "Entscheiden muss das Amt.":"تصمیم با اداره است.",
-"Erledigt, nicht mehr zeigen":"انجام شد، دیگر نشان نده",
+"Erledigt, nicht mehr zeigen":"انجام شد، دیگر نشان ندهید",
 "Der Hinweis ist weg. Ändert sich noch etwas, meldet sich SoLo wieder.":"این یادآوری برداشته شد. اگر چیز دیگری تغییر کند، SoLo دوباره خبر می‌دهد.",
 "Das ließ sich nicht speichern.":"ذخیره نشد.",
 "Bist du umgezogen?":"آیا اسباب‌کشی کرده‌اید؟",
@@ -6040,4 +6040,9 @@
 "wegen 5 Jahren Arbeit nach dem 18. Geburtstag und vor dieser Ausbildung":"به دلیل 5 سال کار پس از تولد 18 سالگی و پیش از این آموزش",
 "Ist das Einkommen im Zeitraum der Förderung voraussichtlich deutlich niedriger als damals? Dann kann die Person in Ausbildung Formblatt 07 abgeben, spätestens bis zum Ende dieses Zeitraums. Das Geld kommt unter Vorbehalt: Ist das Einkommen später höher, muss sie möglicherweise etwas zurückzahlen. Lass dich vorher beim Amt beraten.":"آیا درآمد در دوره کمک احتمالاً به‌طور چشمگیری کمتر از آن زمان است؟ پس شخص در حال آموزش می‌تواند Formblatt 07 را بدهد، حداکثر تا پایان این دوره. پول به‌طور مشروط پرداخت می‌شود: اگر درآمد بعداً بیشتر باشد، شاید لازم باشد بخشی از آن را پس بدهد. از قبل از اداره مشاوره بگیرید.",
 "Zuerst beim Amt klären: Das Einkommen der Eltern zählt möglicherweise nicht, {1}. Bestätigt das Amt das, brauchst du meist keine Erklärung der Eltern.":"اول با اداره روشن کنید: درآمد والدین شاید حساب نشود، {1}. اگر اداره این را تأیید کند، معمولاً به اظهارنامه والدین نیاز ندارید.",
-"Zuerst beim Amt klären: Das Einkommen der Eltern zählt möglicherweise nicht, weil ein besonderer Grund vorliegt. Bestätigt das Amt das, brauchst du meist keine Erklärung der Eltern.":"اول با اداره روشن کنید: درآمد والدین شاید حساب نشود، چون دلیل خاصی وجود دارد. اگر اداره این را تأیید کند، معمولاً به اظهارنامه والدین نیاز ندارید."}
+"Zuerst beim Amt klären: Das Einkommen der Eltern zählt möglicherweise nicht, weil ein besonderer Grund vorliegt. Bestätigt das Amt das, brauchst du meist keine Erklärung der Eltern.":"اول با اداره روشن کنید: درآمد والدین شاید حساب نشود، چون دلیل خاصی وجود دارد. اگر اداره این را تأیید کند، معمولاً به اظهارنامه والدین نیاز ندارید.",
+"Alles erledigt, nicht mehr zeigen":"همه انجام شد، دیگر نشان ندهید",
+"Was sich ändern könnte":"چه چیزی شاید تغییر کند",
+"Das siehst du gerade":"اکنون این را می‌بینید",
+"Eine kurze Frage":"یک پرسش کوتاه",
+"Weitere Hinweise":"نکته‌های دیگر"}
