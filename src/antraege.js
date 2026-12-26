@@ -240,10 +240,10 @@ var Antraege = (function () {
     if (e.s === 'ab' || e.s === 'wid') art.appendChild(untaetigEl(id, e, h));
     if (e.s === 'vor' && ctx.veraltet && ctx.veraltet(id)) art.appendChild(el('p', 'warn ant-neu', t('ant.neuForm'))); // Angaben nach dem Erzeugen der Formulare geändert
     var btns = el('div', 'btns');
-    if (e.s === 'vor' && ctx.ausfuellen && ctx.ausfuellen(id)) { var af = knopfEl('btn primary klein ant-ausfuellen', t('ant.ausfuellen'), function () { ctx.ausfuellen(id)(); }); btns.appendChild(af); }
-    if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn klein', t('ant.mappe'), function () { ctx.mappe(id); }));
+    if (e.s === 'vor' && ctx.ausfuellen && ctx.ausfuellen(id)) { var af = knopfEl('btn ' + haupt() + ' klein ant-ausfuellen', t('ant.ausfuellen'), function () { ctx.ausfuellen(id)(); }); btns.appendChild(af); }
+    if (e.s === 'vor' && ctx.mappe) btns.appendChild(knopfEl('btn ghost klein', t('ant.mappe'), function () { ctx.mappe(id); }));
     // Bescheid da: direkt zur Bescheid-Prüfung („Brief prüfen“ mit der passenden Stelle, Datum des Bescheids übernommen; Prozesstest 13.12.2026)
-    if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn primary klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null, nachWid); }); btns.appendChild(bp); }
+    if (e.s === 'bescheid' && PRUEF[id] && ctx.bescheid) { var bp = knopfEl('btn ' + haupt() + ' klein ant-bescheid', t('ant.bescheid'), function () { ctx.bescheid(PRUEF[id], e.bescheid || null, nachWid); }); btns.appendChild(bp); }
     var ab = knopfEl('btn ghost klein', t('ant.aendern'), function () { formEl(art, x, ab); });
     ab.setAttribute('aria-expanded', 'false'); ab.className += ' ant-aendern-btn';
     btns.appendChild(ab);
@@ -337,7 +337,11 @@ var Antraege = (function () {
     art.insertBefore(f, kz && kz.parentNode === art ? kz.nextSibling : null);
     var erste = fs.querySelector('input:checked') || fs.querySelector('input'); if (erste) erste.focus();
   }
+  // Ein gefüllter Hauptknopf je Seite (docs/SEITEN-AUFBAU.md): der erste nächste Schritt, die übrigen als Nebenknopf
+  var hauptDa = false;
+  function haupt() { if (hauptDa) return 'ghost'; hauptDa = true; return 'primary'; }
   function render() {
+    hauptDa = false;
     var box = $('antListe'); if (!box || !ctx) return;
     var seite = $('ordnerAntraege'); if (seite && seite.hidden) return;
     box.textContent = '';

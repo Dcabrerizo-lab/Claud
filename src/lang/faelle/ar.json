@@ -10,6 +10,8 @@
  "bw.such.label": "البحث عن حالة: الاسم أو الرمز",
  "bw.such.leeren": "مسح البحث",
  "bw.such.nichts": "لا توجد حالة تطابق «{q}».",
+ "bw.res.h": "النتيجة",
+ "bw.res.meist": "الأكثر فائدة: {was}، {betrag}.",
  "bw.th.fall": "الحالة (الاسم أو الرمز)",
  "bw.th.geaendert": "آخر تعديل",
  "bw.th.frist": "الموعد النهائي التالي",

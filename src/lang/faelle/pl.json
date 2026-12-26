@@ -10,6 +10,8 @@
  "bw.such.label": "Szukaj sprawy: nazwa lub sygnatura",
  "bw.such.leeren": "Wyczyść wyszukiwanie",
  "bw.such.nichts": "Brak sprawy pasującej do „{q}”.",
+ "bw.res.h": "Wynik",
+ "bw.res.meist": "Najwięcej daje: {was}, {betrag}.",
  "bw.th.fall": "Sprawa (nazwa lub sygnatura)",
  "bw.th.geaendert": "Ostatnia zmiana",
  "bw.th.frist": "Najbliższy termin",

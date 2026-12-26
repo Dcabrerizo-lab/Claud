@@ -789,7 +789,7 @@ var Weitergabe = (function () {
   // „Mindestens eine Angabe wurde weggelassen“: nie welche. v = JSON-Text der Akte
   function wegHinweis(b, v, id) { var j = jsonOder(v); if (!j || !j.weggelassen) return; var w = el('p', 'small kw-imp-weg', tt('kw.imp.weggelassen')); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w); }
   // Wohnort vor dem anderen Elternteil geheim: steht beim Empfänger in der Vorschau und nach dem Übernehmen; danach fragt oder schützt die Antragsmappe (src/ort-geheim.js)
-  function ortHinweis(b, og, id) { var x = { ja: ORT_JA, offen: ORT_OFFEN, rueck: ORT_RUECK }[og]; if (!x) return; var w = el('p', 'warn', x); w.id = id; w.lang = 'de'; w.dir = 'ltr'; w.setAttribute('role', 'note'); b.appendChild(w); }
+  function ortHinweis(b, og, id) { var x = { ja: ORT_JA, offen: ORT_OFFEN, rueck: ORT_RUECK }[og]; if (!x) return; var w = el('p', 'warn', x); w.id = id; OG.inSprache(w); w.setAttribute('role', 'note'); b.appendChild(w); }
   var ORT_JA = 'Die Anschrift darf der andere Elternteil nicht erfahren. Nicht in Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennen.', ORT_RUECK = 'Die Beratungsstelle hat eingetragen: Wohnort muss nicht geheim bleiben. Stimmt das?', ORT_OFFEN = 'Noch nicht geklärt: Muss der Wohnort vor dem anderen Elternteil geheim bleiben? Bis dahin nicht in Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennen.';
   function gekapptHinweis(b, teile, id) {
     if (!teile.length) return;

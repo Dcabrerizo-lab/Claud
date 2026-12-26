@@ -21,6 +21,7 @@
  "kto.ui.betrag": "Montant par mois",
  "kto.ui.art": "Type",
  "kto.ui.person": "Pour qui ?",
+ "kto.ui.personFrage": "Pour qui est cet argent ? Choisis d'abord la personne. Ensuite, tu peux cocher la case.",
  "kto.ui.p1": "Personne 1",
  "kto.ui.p2": "Personne 2",
  "kto.ui.an": "Reprendre",
@@ -88,5 +89,6 @@
  "kto.ui.rueck": "Un de ces paiements a été rejeté et remboursé. SoLo ne l’a pas compté. Vérifie, s’il te plaît.",
  "kto.ui.art9": "SoLo ne montre volontairement pas certaines opérations, par exemple liées à la santé, à la religion, à un syndicat ou à un parti. Saisis toi-même ces montants si besoin.",
  "kto.ui.betragPruefen": "Le montant n’a pas pu être lu de façon sûre, ou cette opération comportait plusieurs montants. Compare-le avec ton relevé de compte.",
- "kto.ui.mieteTeile": "Dans la vérification, le loyer compte avec les charges et le chauffage. Les deux sont-ils compris dans ce montant ? Sinon, saisis le montant total."
+ "kto.ui.mieteTeile": "Dans la vérification, le loyer compte avec les charges et le chauffage. Les deux sont-ils compris dans ce montant ? Sinon, saisis le montant total.",
+ "kto.ui.mieteStrom": "Le texte de l'opération mentionne aussi « Strom » (électricité). Le contrat de location indique-t-il un montant séparé pour l'électricité ? Alors déduis-le. Sinon, laisse le loyer tel quel."
 }

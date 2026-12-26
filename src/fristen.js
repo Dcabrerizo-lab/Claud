@@ -447,7 +447,7 @@ var FristenOrdner = (function () {
       if (r.s === 'neu' || r.s === 'da') { b.textContent = t('fri.gemerktKnopf'); b.classList.add('fri-ist-gemerkt'); }
       if (r.s === 'neu') meldung(m, t('fri.gemerkt', { titel: titelVon(r.e), datum: r.e.bis ? datumText(r.e.bis) : t('fri.wort.offen') }) + (altE && opt.ersetztText ? ' ' + opt.ersetztText : ''), function () {
         entfernen(r.id);
-        if (altE && bereit() && !daten.e.some(function (x) { return x.id === altE.id; })) { daten.e.unshift(altE); aendern(); if (opt.danach) { try { opt.danach({ s: 'da', id: altE.id }); } catch (x) { /* nichts */ } } }
+        if (altE && bereit() && !daten.e.some(function (x) { return x.id === altE.id; })) { daten.e.unshift(altE); aendern(); if (opt.danach) { try { opt.danach({ s: 'da', id: altE.id, zurueck: true }); } catch (x) { /* nichts */ } } }
         meldung(m, t('fri.entfernt')); b.textContent = t('fri.merken'); b.classList.remove('fri-ist-gemerkt');
       });
       else meldung(m, antwort(r));
@@ -472,14 +472,19 @@ var FristenOrdner = (function () {
     if (!probe) return null;
     var b = probe.basis, st = STELLEN.indexOf(stelle) >= 0 && stelle !== 'andere' ? stelle : null;
     var fertig = function (e) { if (e) { e.quelle = 'brief'; delete e.zeile; if (st) e.stelle = st; } return e; };
+    // Datum im selben Kasten berichtigt und noch einmal gemerkt: Die neue Frist ersetzt die vorher hier gemerkte (wie beim Bescheid, [p1-frist];
+    // sonst standen beide in „Mein Ordner“). „Rückgängig“ holt die alte zurück (Kennzeichen zurueck).
+    // Nur eine hier NEU gemerkte Frist gehört diesem Kasten: „steht schon in Mein Ordner“ meint die Frist eines anderen Briefs oder eine selbst
+    // eingetragene, sie wird nie ersetzt (Prüfung 21033502, K1). Tests [kl-frist], [kl-fremd]
+    var hier = null, ersatz = function (o) { o.ersetze = function () { return hier; }; o.danach = function (r) { if (r && (r.s === 'neu' || r.zurueck)) hier = r.id; }; o.ersetztText = t('fri.ersetzt'); return o; };
     if (b.fest) {
       return knopf(function (wert) {
         return fertig(ausBrief(text, art, null, { fest: wert }));
-      }, { feld: 'fest', wert: b.fest, zeile: probe.zeile });
+      }, ersatz({ feld: 'fest', wert: b.fest, zeile: probe.zeile }));
     }
     return knopf(function (wert, datum) {
       return fertig(ausBrief(text, art, b.abBrief ? null : wert, { datumFest: datum }));
-    }, { feld: b.abBrief ? null : 'erhalten', datumFeld: true, datumWert: b.datum, zeile: probe.zeile });
+    }, ersatz({ feld: b.abBrief ? null : 'erhalten', datumFeld: true, datumWert: b.datum, zeile: probe.zeile }));
   }
 
   // ---------- Liste (Unterseite „Fristen“ in „Mein Ordner“) ----------
@@ -550,7 +555,8 @@ var FristenOrdner = (function () {
     ausloeser.setAttribute('aria-expanded', 'true');
     // Prüfrunde 6 F3 (Fehlerart „stiller Nicht-Effekt“): angeboten wird genau das Datum, aus dem gerechnet wird. Bei Bescheiden mit Zugangstag
     // (bekanntgabe nimmt zugang vor datum) ist das der Tag, an dem der Brief kam – vorher wurde „Datum des Briefs“ geändert und nicht verwendet.
-    var b = e.basis, feld = e.wort === 'fest' || ['zahl', 'termin', 'frist', 'eigen'].indexOf(e.art) >= 0 ? 'fest' : wieWid(e.art) ? (b.zugang ? 'zugang' : 'datum') : b.abBrief ? 'datum' : (e.art === 'mb' || e.art === 'vb') ? 'zugang' : 'erhalten';
+    // Sind beide Tage gespeichert, stehen beide im Formular und beide sind änderbar (Paket 5, kleine Liste; Test [kl-frist]).
+    var b = e.basis, feld = e.wort === 'fest' || ['zahl', 'termin', 'frist', 'eigen'].indexOf(e.art) >= 0 ? 'fest' : wieWid(e.art) ? (b.zugang && !b.datum ? 'zugang' : 'datum') : b.abBrief ? 'datum' : (e.art === 'mb' || e.art === 'vb') ? 'zugang' : 'erhalten';
     var f = el('form', 'fri-form'); f.setAttribute('novalidate', '');
     var id = 'friAendern-' + e.id, l = el('label', null, t(feld === 'fest' ? 'fri.eigen.bis' : wieWid(e.art) && feld === 'zugang' ? 'fri.feld.bekommen' : 'fri.feld.' + feld)); l.htmlFor = id;
     var i = el('input'); i.type = 'date'; i.id = id; i.value = b[feld] || (feld === 'fest' ? e.bis || '' : '');
@@ -566,7 +572,7 @@ var FristenOrdner = (function () {
     if (wieWid(e.art) && feld === 'datum') {
       var lz = el('label', null, t('fri.feld.bekommen')); lz.htmlFor = id + '-z';
       var hz2 = el('p', 'small hint fri-bekommen-h', t('fri.feld.bekommen.h')); hz2.id = id + '-zh';
-      iz = el('input'); iz.type = 'date'; iz.id = id + '-z'; iz.setAttribute('aria-describedby', hz2.id);
+      iz = el('input'); iz.type = 'date'; iz.id = id + '-z'; iz.value = b.zugang || ''; iz.setAttribute('aria-describedby', hz2.id);
       f.appendChild(lz); f.appendChild(hz2); f.appendChild(iz);
     }
     f.appendChild(s); f.appendChild(m);
@@ -579,7 +585,9 @@ var FristenOrdner = (function () {
       var vorher = x.bis;
       // Früher angekommen als die Bekanntgabe-Fiktion (§ 37 Abs. 2 SGB X: 4. Tag; Landesbehörden vorsichtig 3. Tag): die Fiktion gilt weiter,
       // der Ankunftstag wird nicht gespeichert (sonst Frist zu kurz; Opus-Prüfer PR #424, Test [p5-zugang])
-      x.basis[feld] = i.value; if (iz && iz.value && iz.value > plusTage(i.value, x.basis.post === 3 ? 3 : 4)) x.basis.zugang = iz.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
+      // Beide Felder unverändert: nichts neu bewerten. Feld „bekommen am“ geleert oder früh: es zählt wieder das Briefdatum
+      if (iz && !(iz.value === (b.zugang || '') && i.value === b.datum)) x.basis.zugang = iz.value && iz.value > plusTage(i.value, x.basis.post === 3 ? 3 : 4) ? iz.value : null;
+      x.basis[feld] = i.value; var r = rechne(x); x.bis = r.bis; x.wort = r.wort;
       // Ändert sich das Ende nicht (z. B. derselbe Tag), sagt die App es, statt still zu schließen (Prüfrunde 6 F3, Test [fri-aendern-wirkt])
       if (vorher && r.bis === vorher) { aendern(); var nf = $('fri-' + e.id); if (nf) { var mm = el('p', 'msg fri-gleich', t('fri.aendern.gleich', { datum: datumText(r.bis) })); mm.setAttribute('role', 'status'); nf.appendChild(mm); } return; }
       aendern(); var neu = $('fri-' + e.id); var h3 = neu && neu.querySelector('h3'); if (h3) { h3.setAttribute('tabindex', '-1'); h3.focus(); }

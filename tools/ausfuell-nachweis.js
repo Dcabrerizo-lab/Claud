@@ -76,7 +76,9 @@ function sinn(arten, quellen) {
 }
 // Steht im leeren Original schon eine bestimmte Stelle (Anschrift, Telefon, Mail, Konto, Aktenzeichen)? Sie darf im ausgefüllten Antrag nur bleiben, wenn sie zum Wohnort gehört (Fund L3, 26.12.2026: Dresdner Behörde bei Leipzig)
 const STELLE = /(^|\D)\d{5} [A-ZÄÖÜ][a-zäöüß]|@\w|\bTel(efon|\.|:)|\bFax\b|\bIBAN\b|\bDE\d{2} ?\d{4}|Landeshauptstadt|Landkreis|Landratsamt|\w*(verwaltung|behörde|stelle|amt|magistrat|kasse)\b(?! auswählen)|\b(Stadt|Gemeinde|Markt|Kreis|Region|Bezirk) [A-ZÄÖÜ]|(^|[^\d.,])0[1-9]\d{1,4} ?[\/ -] ?\d{3,}|\bAz\b|Aktenzeichen/;
-const fremdeStelle = (x, liste) => x.art === 'T' && x.vorher && x.wert === x.vorher && STELLE.test(x.wert) && !(liste && liste.dresden && /\bDresden\b/.test(x.wert));
+// Druckvermerk des Vordrucks (Formularnummer der Vordruckstelle, z. B. Sachsen-Anhalt „vdr“): gehört zum Blatt, keine Behörde und kein Konto
+const DRUCKVERMERK = (x) => x.name === 'vdr' && /Vordruckstelle/.test(x.wert);
+const fremdeStelle = (x, liste) => x.art === 'T' && !DRUCKVERMERK(x) && x.vorher && x.wert === x.vorher && STELLE.test(x.wert) && !(liste && liste.dresden && /\bDresden\b/.test(x.wert));
 const UNTERSCHRIFT = /unterschrift|signatur|ort,? ?datum|datum,? ?ort/i;
 
 // ---------------------------------------------------------------- Ein ausgefülltes Blatt prüfen

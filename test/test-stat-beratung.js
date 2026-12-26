@@ -19,6 +19,11 @@ ck('gespeicherte Reihenfolge verrät nichts: gleich, egal in welcher Folge gezä
 // ---------- Vorschläge ----------
 const ids = R.evaluate({ adults: 1 }).results.map((r) => r.id);
 ck('jede Leistung hat ein Thema', ids.every((i) => B.THEMEN[B.LEISTUNG[i]]), ids.filter((i) => !B.THEMEN[B.LEISTUNG[i]]));
+// Alle Antragsarten des Antragswegs: Einträge in ANTRAEGE und Zweitnamen in AUCH (src/antragsweg-app.js)
+const aw = require('fs').readFileSync(require('path').join(__dirname, '../src/antragsweg-app.js'), 'utf8'), arten = [...new Set([...aw.matchAll(/\bANTRAEGE\.(\w+) = /g)].map((m) => m[1]).concat([...((aw.match(/var ANTRAEGE = \{([\s\S]*?)\n  \};/) || [])[1] || '').matchAll(/^    (\w+): \{/gm)].map((m) => m[1]), [...((aw.match(/var AUCH = \{([^}]*)\}/) || [])[1] || '').matchAll(/(\w+):/g)].map((m) => m[1])))];
+ck('alle Antragsarten gefunden (auch ggeld, wba, anlagen, hlu)', arten.length >= 17 && ['ggeld', 'wba', 'anlagen', 'hlu', 'alg1', 'asylblg'].every((i) => arten.includes(i)), arten);
+ck('jede Antragsart hat ein Thema', arten.every((i) => B.THEMEN[B.LEISTUNG[i]]), arten.filter((i) => !B.THEMEN[B.LEISTUNG[i]]));
+ck('Weiterbewilligung und Anlagen zählen zum Jobcenter', gleich(B.vorschlag([['antrag', 'wba']], null, {}), ['jc', 'an']) && gleich(B.vorschlag([['antrag', 'anlagen']], null, {}), ['jc', 'an']));
 ck('jede Briefart und jeder Widerspruch hat ein Thema', Object.keys(S.FEST.brief).every((k) => B.BRIEF[k] && B.BRIEF[k].every((c) => B.THEMEN[c])) && Object.keys(S.FEST.widerspruch).every((k) => B.WIDER[k] && B.WIDER[k].every((c) => B.THEMEN[c])));
 ck('Vorschlag aus dem Benutzten', gleich(B.vorschlag([['brief', 'jc'], ['widerspruch', 'bs'], ['antrag', 'wohngeld'], ['pflege', '']], null, {}), ['jc', 'br', 'wi', 'wo', 'an', 'pf']));
 ck('Gespeichertes nur, wenn sonst nichts auffiel', gleich(B.vorschlag([], { antraege: ['kiz'], pflege: true, wid: false }, {}), ['fa', 'an', 'pf']) && gleich(B.vorschlag([['brief', 'wg']], { antraege: ['kiz'], pflege: true }, {}), ['wo', 'br']));

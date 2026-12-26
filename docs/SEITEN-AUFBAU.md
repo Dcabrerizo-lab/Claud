@@ -35,7 +35,7 @@ Rahmen.fuss(r.rechts, { haupt: { text: 'Weiter', fn: weiter }, neben: [{ text: '
 
 | Klasse | Wofür |
 |---|---|
-| `.rahmen`, `.rahmen-links`, `.rahmen-rechts` | Zwei Spalten ab 1024 px; darunter und bei großer Schrift eine Spalte, links versteckt |
+| `.rahmen`, `.rahmen-links`, `.rahmen-rechts` | Zwei Spalten ab 1024 px. Am Handy und bei großer Schrift eine Spalte, die Liste steht unter dem Inhalt. Mit `nurPc: true` entfällt sie dort: nur erlaubt, wenn dieselbe Liste anders erreichbar ist |
 | `.rahmen-fuss` | Knöpfe: erst der Hauptknopf, dann die anderen als Link |
 | `.pc-knopf`, `.pc-haupt`, `.pc-link` | Knopf, Hauptknopf (höchstens einer je Seite), Link |
 | `.pc-liste`, `.pc-tabelle`, `.pc-mehr` | Liste, Tabelle, Aufklappen |
@@ -43,6 +43,8 @@ Rahmen.fuss(r.rechts, { haupt: { text: 'Weiter', fn: weiter }, neben: [{ text: '
 - Texte kommen aus den Sprachdateien (13 Sprachen), nie aus dem Baustein.
 - Die Seite setzt keinen eigenen Rand und keinen eigenen Hintergrund.
 - Klassen nur bei echter Änderung setzen (Beobachter, sonst Endlosschleife).
+- **Druck:** Listen und Schritte der PC-Ansicht stehen nicht auf dem Papier. Regeln für den PC deshalb mit `@media screen and (min-width: 1024px)`, sonst gelten sie auch für breites Papier.
+- **Noch nicht übernommene Werte:** Wer dabei auf die Leiste tippt, bleibt einmal stehen und liest es; erst das zweite Tippen geht weiter.
 
 ## Neue Seite: so geht es
 

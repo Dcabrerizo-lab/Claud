@@ -40,7 +40,7 @@ async function ueberMappe(s, id) {
   return (await bis(() => offen(s) && titel(s), 5000)) ? '' : 'Blatt öffnet nicht';
 }
 const direkt = async (s, id) => { if (offen(s)) zu(s); s.w.AntragswegApp.oeffnen(id); await bis(() => offen(s) && titel(s), 5000); };
-const FESTE = { str: 'Clarsbacher Straße', nr: '67', plz: '90419', ort: 'Nürnberg', staat: 'deutsch', geburtsort: 'Fürth', familienstand: 'ledig', zuMir: 'leiblich', beantragen: 'ja', status: 'beantragen', beiMir: 'ja', staendig: 'ja', eigen: 'ja', lebt: 'ja' };
+const FESTE = { str: 'Clarsbacher Straße', nr: '67', plz: '90419', ort: 'Nürnberg', staat: 'deutsch', geburtsort: 'Fürth', familienstand: 'ledig', zuMir: 'leiblich', beantragen: 'ja', status: 'beantragen', beiMir: 'ja', staendig: 'ja', eigen: 'ja', lebt: 'ja', wohnArt: 'miete' };
 const anschrift = (o) => Object.assign({ anschrift: [{ fest: 'ja', str: o.str, nr: o.nr, plz: o.plz, ort: o.ort }] }, o); // Anträge, die die Anschrift in einem Kürzel fragen
 // Fragen-Bildschirm bis zum Schluss (test/antraege-fahrer.js)
 const fragen = (s, personen, antworten, start) => s.w.eval('(' + fahre.toString() + ')(' + JSON.stringify({ start: start || 1, personen, antworten: anschrift(Object.assign({}, FESTE, antworten)) }) + ')');
