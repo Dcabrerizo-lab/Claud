@@ -63,7 +63,7 @@ const akte = (s) => JSON.parse(s.mem['lotse.akte'] || 'null');
     ck('abgleich: Kopf zeigt 2 Kinder, „Was möglich ist“ ist mit 2 Kindern neu gerechnet, der Check bleibt unverändert', akte(s).personen.length === 3 && /2 Kinder/.test(s.$('apKopf').textContent) && !s.$('apAbweichung') && /Neu gerechnet mit den Angaben dieses Falls/.test(s.$('apMoeglich').textContent) && JSON.parse(s.mem['lotse.state']).s.kids === 1, [akte(s).personen.length, (s.$('apMoeglich') || {}).textContent]);
     klick(s.$('apR-ergebnis')); await K.bis(() => !s.$('v-leistungen').hidden); ck('abgleich: Reiter öffnet den Check', !s.$('v-leistungen').hidden); klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-kiz')); ck('abgleich: auch unter „Anträge“ neu gerechnet', /Neu gerechnet/.test(s.$('apMoeglich').textContent) && !s.$('apAbweichung')); }
 
-  // ---------- nachgerechnet: die Akte weiß etwas, das der Check anders fragt → keine neue Rechnung ohne diese Angabe (Prüfer-Fund PR #467) ----------
+  // ---------- [nachgerechnet] die Akte weiß etwas, das der Check anders fragt → keine neue Rechnung ohne diese Angabe (Prüfer-Fund PR #467) ----------
   for (const [name, setz] of [['Gegenprobe', null], ['hohes Erspartes', (a) => { a.wg = Object.assign({}, a.wg, { vermoegenHoch: 'ja' }); }], ['Erspartes laut Antrag', (a) => { a.vermoegen = Object.assign({}, a.vermoegen, { sparen: 'ja' }); }]]) {
     const a = JSON.parse(JSON.stringify(akte(s))); if (setz) setz(a); const m = faelle(), v = JSON.parse(m['lotse.vorgaenge']); m['lotse.akte'] = v.klar.liste[0].daten['lotse.akte'] = JSON.stringify(a); m['lotse.vorgaenge'] = JSON.stringify(v);
     const n = await berater(m); await fall(n, 'Mira'); await K.bis(() => n.$('apMoeglich')); await K.warte(60);
