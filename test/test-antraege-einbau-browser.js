@@ -77,7 +77,7 @@ const FAELLE = [
     const m = await p.evaluate(() => ({ breit: document.documentElement.scrollWidth - innerWidth, klein: [...document.querySelectorAll('#aw button, #aw a, #aw summary')].filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim().slice(0, 30)) }));
     ck('Darstellung: ' + t, m.breit <= 0 && !m.klein.length, m);
   };
-  const holSeite = async () => { await p.locator('#aw .aw-weiter').last().click(); await p.waitForSelector('#aw .aw-holen'); return p.$$eval('#aw .aw-holen li', (l) => l.map((x) => [x.getAttribute('data-aw-vordruck'), (x.querySelector('a') || {}).href || ''])); };
+  const holSeite = async () => { await p.locator('#aw .aw-weiter').last().click(); await p.waitForSelector('#aw .aw-holen, #aw .ac-spaeter'); if (await p.isVisible('#aw .ac-spaeter')) await p.click('#aw .ac-spaeter'); /* „Was stimmt?“: Zufallsantworten widersprechen dem Check, hier „So lassen“ */ await p.waitForSelector('#aw .aw-holen'); return p.$$eval('#aw .aw-holen li', (l) => l.map((x) => [x.getAttribute('data-aw-vordruck'), (x.querySelector('a') || {}).href || ''])); };
   // Vordrucke wählen und füllen
   async function fuellen(f, name) {
     const noetig = await holSeite(); ck(name + ': je Vordruck ein Link zum Amt', noetig.length > 0 && noetig.every((x) => /^https:\/\//.test(x[1])), noetig); ck(name + ': Link heißt, wie er wirkt', (await p.textContent('#aw .aw-holen a')) === (f.seite ? 'Zur Seite des Amts' : 'Herunterladen')); await masse(name + ' Formulare holen'); await bild(name + ' Formulare holen');

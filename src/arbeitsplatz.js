@@ -71,7 +71,7 @@ var Arbeitsplatz = (function () {
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn, id) { var b = el('button', cls, text); b.type = 'button'; if (id) b.id = id; b.addEventListener('click', fn); return b; }
-  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return breit ? breit.matches : window.innerWidth >= 1024; }
+  function weit() { if (!breit && window.matchMedia) breit = window.matchMedia('(min-width: 1024px)'); return !!breit && breit.matches; } // ohne matchMedia: einfache Ansicht
   function mitModul(fn) { var a = window.AntragswegApp; if (!a) return; if (a.lader) a.laden(function (x) { if (x) fn(x); }); else fn(a); }
   function fokusAuf(e) { if (!e) return; try { e.focus({ preventScroll: true }); } catch (x) { e.focus(); } }
   // Pfeiltasten in Reitern, Themen und Tabellen; Pos1 und Ende springen an den Rand
@@ -82,8 +82,10 @@ var Arbeitsplatz = (function () {
 
   // ---------- Hülle ----------
   // Welcher Reiter gehört zu dem, was gerade zu sehen ist? '' = kein Arbeitsplatz (Start, Einstellungen)
+  // „Beratung abschließen“ (src/stat-beratung.js) steht im selben Rahmen: Kopf und Reiter des Falls bleiben, gleich aus welcher Ansicht
+  function abschluss() { return !!(window.StatBeratung && StatBeratung.imRahmen && StatBeratung.imRahmen()); }
   function sicht() {
-    var a = ctx.ansicht(); if (a === 'leistungen') return 'ergebnis'; if (/^pflege/.test(a)) return 'pflege'; if (a === 'briefe') return 'briefe'; if (a !== 'ordner') return '';
+    if (abschluss()) return 'abschluss'; var a = ctx.ansicht(); if (a === 'leistungen') return 'ergebnis'; if (/^pflege/.test(a)) return 'pflege'; if (a === 'briefe') return 'briefe'; if (a !== 'ordner') return '';
     var sub = ctx.unterseite(); if (sub === 'fristen') return 'fristen'; if (sub === 'antraege') return 'antragsliste'; return sub || eigenerOrdner ? 'ordner' : tab;
   }
   function an() { return !!ctx && ctx.an() && weit() && !!ctx.fall(); }
@@ -102,9 +104,9 @@ var Arbeitsplatz = (function () {
     b.hidden = false; aufbauen(s, true);
   }
   function kopf(s, f) {
-    var k = $('apKopf'), fokus = document.activeElement && k.contains(document.activeElement) ? document.activeElement.id : '', z = el('div', 'pc-kopfzeile'), ha = haushaltAkte(akteLesen(), ctx.heute()), hc = ctx.haushalt(), h = ha ? haushaltText(ha) + (ctx.ort() ? ' · ' + ctx.ort() : '') : hc ? hc + (ctx.ort() ? ' · ' + ctx.ort() : '') + ' (laut Check)' : '', fr = fristText(ctx.fristen(), ctx.heute(), ctx.datum), neu; neu = [s, f.id, f.name, h, fr.alt, fr.neu].join('|'); if (neu === kopfStand && k.firstChild) return; kopfStand = neu; k.hidden = false; k.textContent = ''; k.lang = 'de'; k.dir = 'ltr';
+    var k = $('apKopf'), fokus = document.activeElement && k.contains(document.activeElement) ? document.activeElement.id : '', z = el('div', 'pc-kopfzeile'), ha = haushaltAkte(akteLesen(), ctx.heute()), hc = ctx.haushalt(), h = ha ? haushaltText(ha) + (ctx.ort() ? ' · ' + ctx.ort() : '') : hc ? hc + (ctx.ort() ? ' · ' + ctx.ort() : '') + ' (laut Check)' : '', fr = fristText(ctx.fristen(), ctx.heute(), ctx.datum), neu, ende; ende = !!(window.StatBeratung && StatBeratung.an()); neu = [s, f.id, f.name, h, fr.alt, fr.neu, ende].join('|'); if (neu === kopfStand && k.firstChild) return; kopfStand = neu; k.hidden = false; k.textContent = ''; k.lang = 'de'; k.dir = 'ltr';
     z.appendChild(knopf('pc-link', '← Alle Fälle', function () { ctx.gehe('start'); }, 'apZurueck')); z.appendChild(el('h2', 'pc-titel', (/^fall\b/i.test(f.name) ? '' : 'Fall ') + f.name)); var inf = el('p', 'pc-info', h ? h + ' · ' : ''); if (fr.alt) { inf.appendChild(el('span', 'pc-abgelaufen', fr.alt)); inf.appendChild(document.createTextNode(' · ')); } inf.appendChild(document.createTextNode(fr.neu)); z.appendChild(inf);
-    z.appendChild(knopf('pc-knopf', 'Mit Klient ansehen', function () { ctx.gehe('klient'); }, 'apKlient')); k.appendChild(z);
+    z.appendChild(knopf('pc-knopf', 'Mit Klient ansehen', function () { ctx.gehe('klient'); }, 'apKlient')); if (ende) { var eb = knopf('pc-knopf', 'Beratung abschließen', function () { StatBeratung.oeffnen('apEnde'); }, 'apEnde'); if (s === 'abschluss') eb.setAttribute('aria-current', 'page'); z.appendChild(eb); } k.appendChild(z);
     var n = el('nav', 'pc-reiter'); n.setAttribute('aria-label', 'Bereiche des Falls');
     REITER.forEach(function (r) { var b = knopf('pc-reiter-k', r[1], function () { waehlen(r[0]); }, 'apR-' + r[0]); if (r[0] === s || (s === 'antragsliste' && r[0] === 'antraege')) b.setAttribute('aria-current', 'page'); n.appendChild(b); });
     n.addEventListener('keydown', function (e) { pfeile(e, [].slice.call(n.children), 'ArrowLeft', 'ArrowRight'); }); k.appendChild(n); if (fokus) fokusAuf($(fokus));
@@ -238,6 +240,6 @@ var Arbeitsplatz = (function () {
   }
   // Fall gewechselt, gelöscht oder gesperrt, Ansicht für Ratsuchende, Beratungsmodus aus: sofort leer, danach neu
   function neu() { if (!ctx) return; tab = 'angaben'; thema = ''; spaeter = {}; entfernt = null; eigenerOrdner = false; leeren(); planen(); }
-  return { init: init, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
+  return { init: init, an: an, jetzt: zeichnen, zeichnen: planen, neu: neu, THEMEN: THEMEN, ZU: ZU, themaVon: themaVon, abgleich: abgleich, haushaltAkte: haushaltAkte, haushaltText: haushaltText, mieteAkte: mieteAkte, fristText: fristText };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = Arbeitsplatz;

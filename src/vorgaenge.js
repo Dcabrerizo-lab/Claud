@@ -11,12 +11,13 @@ const Vorgaenge = (function () {
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   var zuletzt = null; // zuletzt angelegter Tresor (die App hat genau einen): für Vorgaenge.oeffneGesperrt
   var SCHLUESSEL = 'lotse.vorgaenge';
-  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben', 'lotse.pruefung', 'lotse.fallnotiz', 'lotse.akte', 'lotse.akte-privat',
+  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben', 'lotse.pruefung', 'lotse.fallnotiz', 'lotse.akte', 'lotse.akte-privat', 'lotse.akte-check',
     'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt', 'lotse.akte.defekt', 'lotse.akte-privat.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
   // lotse.pruefung: Eingaben aus „Brief prüfen“: Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag, Pflege-Gutachten, Nebenkosten (erweiterungen/vorschau.js pruefStand; Entscheidung
   // David 20.12.2026, F7), ohne Brieftext und ohne Schreiben; weitergegeben nur mit eigenem Haken und als Auszug (src/weitergabe.js pruefungAuszug). Test [pruefung-fall]
   // lotse.akte: Haushaltsakte für „Antrag ausfüllen lassen“ (src/akte.js); lotse.akte-privat: Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht (eigener
   // Schlüssel). Weitergabe: lotse.akte nur mit eigenem Haken und als Auszug (src/akte-auszug.js, Test [wg-akte]), lotse.akte-privat nur Ratsuchende → Beratung mit weiterem Haken (Test [wg-nummern])
+  // lotse.akte-check: was auf der Seite „auch für den Check nutzen?“ schon gezeigt und entschieden ist (src/akte-check-app.js); nie weitergegeben. Test [akte-check-app]
   // lotse.fallnotiz: kurze Notiz der Fachkraft zum Fall (src/arbeitsplatz.js), nur Text; wird nie weitergegeben. Test [arbeitsplatz]
   // lotse.herkunft: Hinweis zu einem Vorgang von Ratsuchenden (Sprache, Stellen mit fremder Schrift; src/weitergabe.js), wird nie weitergegeben
   // lotse.klient-blatt: Blatt, das die Beratung per QR-Code/SoLo-Datei weitergegeben hat (src/weitergabe.js), nur Daten, kein HTML
@@ -93,6 +94,7 @@ const Vorgaenge = (function () {
   }
   function loeschen(c, id, jetzt) {
     var v = finde(c, id); if (!v) return false;
+    if (c.zeit && c.zeit.f) delete c.zeit.f[id]; // gemessene Minuten (src/fallzeit.js) gehen mit dem Vorgang, auch beim automatischen Löschen [fz-tresor]
     c.liste.splice(c.liste.indexOf(v), 1);
     if (!c.liste.length) { var l = leer(jetzt); c.liste = l.liste; c.aktiv = l.aktiv; } else if (c.aktiv === id) c.aktiv = c.liste[0].id;
     return true;
@@ -561,6 +563,14 @@ const Vorgaenge = (function () {
         if (s == null) delete c.stat; else c.stat = kopieVon(s);
         speichern(); return true;
       },
+      // Gemessene Minuten je Vorgang (src/fallzeit.js): wie die Statistik verschlüsselt neben den Vorgängen; gehen beim Löschen des Vorgangs mit, nie bei der Weitergabe
+      zeit: function () { return bereit && c && c.zeit ? kopieVon(c.zeit) : null; },
+      zeitSetzen: function (s) {
+        if (!bereit || sperrtGerade) return false;
+        if (s == null) delete c.zeit; else c.zeit = kopieVon(s);
+        if (c.zeit && c.zeit.f) Object.keys(c.zeit.f).forEach(function (k) { if (!finde(c, k)) delete c.zeit.f[k]; }); // nie Minuten eines gelöschten Vorgangs
+        speichern(); return true;
+      },
       // PIN prüfen, ohne zu entsperren (z. B. Rückweg aus der Ansicht für Ratsuchende): derselbe Fehlversuchszähler und dieselbe Wartezeit wie
       // beim Entsperren, auch über einen Neustart (meta.fehl/sperreBis; Prüfer-Fund 13.12.2026, Test [pin-pruefen-zaehler]). Während der Wartezeit: false.
       pinPruefen: function (pin) {
@@ -596,6 +606,7 @@ const Vorgaenge = (function () {
         if (!bereit || !gueltig(alt)) return false;
         var vor = c; c = kopieVon(alt);
         if (vor.stat) c.stat = vor.stat; else delete c.stat; // Statistik bleibt beim Stand von jetzt (Rückgängig holt keine alten Zähler zurück)
+        if (vor.zeit) c.zeit = vor.zeit; else delete c.zeit; // gelöschte Minuten kommen nicht zurück
         // Rückgängig ändert nie eine Sperre: was jetzt gesperrt ist, bleibt gesperrt (nicht der Klartext von vorher), was inzwischen
         // entsperrt wurde, bleibt offen, und der Fehlversuchszähler wird nicht zurückgesetzt. Sonst gilt der Stand von jetzt.
         c.liste = c.liste.map(function (v) { return finde(vor, v.id) || v; }); // nur Gelöschtes kommt aus dem Abbild (Prüfer-Fund #394: Umbenennen kurz vor „Rückgängig“ ging verloren)

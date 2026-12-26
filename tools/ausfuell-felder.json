@@ -67,6 +67,48 @@
   ["Leistungsträger|Zeitraum","zu:betreuungDritte"],
   ["^Kontroll|^Datum|Betrag|von \\(|bis \\(|Name|Grund|Geburtsd","~"]
 ],
+"LAST": [
+  ["AN_IBAN3[34]","=auslandskonto"],
+  ["Weiterleistungsantrag|Erhöhungsantrag|Wohngeldn(ummer)?|^WoGNr|AKZ","=weiterantrag"],
+  ["Anschrift der Wohngeldbeh|AnschWoGB","=behoerde"],
+  ["E-?Mail","=freiwillig"],
+  ["Geburtsname","geburtsname"],
+  ["DrittStaat|verpflichtet","zu:drittstaat"],
+  ["WeiterePerson|Mitbewohner|nicht zu Ihrem Haushalt","zu:mitbewohner"],
+  ["VerändHHMTod|Verstorben|verstorben|Sterbedatum|nach dem Tod","zu:verstorben"],
+  ["VerändHHMWer|DA_VerändHHMWann","zu:verstorben"],
+  ["VerändHHMAnzahl","zu:anzahl"],
+  ["_Transf|Welche Leistung|Datum (der Beantragung|der Bewilligung|des Wegfalls|der Ablehnung)","zu:transfer"],
+  ["EinnahmeHHM|Steuern|Beiträge zur (Renten|Kranken)","abgaben"],
+  ["FreiBWerb","zu:werbung"],
+  ["FreiKinderbetreu","zu:betreuung"],
+  ["FreiBSchwerBe|Schwerbe|Pflegegrad|pflegebed|nationals","zu:behinderung"],
+  ["FreiBUnterh|DA_Unterh|Unterhalt gezahlt|Unterhalt zahlt|Höhe des Unterhalts","zu:unterhalt"],
+  ["SonstEinUnterh|Anspruch","zu:unterhaltOffen"],
+  ["SonstEinEinm|einmaligen|Datum der Zahlung","zu:einmalig"],
+  ["SonstEinErh|Einnahmeart|Veränderung|zukünftige Brutto","zu:einnahmenAendern"],
+  ["Vermögen|Wertangabe|Immobilien|Forderungen|Wertgegenst","zu:vermoegen"],
+  ["RB_Zahlung|Auszahlung(Fam|Vor|Ansch)|anderes Haushaltsmitglied","=anderesKonto"],
+  ["ANIBAN|ausländische? ?IBAN|IBAN \\(ausl|Zusatzfeld","=auslandskonto"],
+  ["Bank","bank"],
+  ["Kontoauszüge|Konto… |damit einverstanden","einwilligung"],
+  ["DatumUnterschrift|zur Kenntnis genommen","unterschrift"],
+  ["Monat/Jahr","antragAb"],
+  ["^(SYSTEMP.*DUMMY|Hinweis|vdr)","=technik"],
+  ["^Eingangsst| Eingangsst","=amt"],
+  ["Belast2Belastung|Fremdmittels|Restbetrag|Ursprünglich|Kapitaldienst","kreditLuecke"],
+  ["Familienname|Vorname|Name, V|^\\d+ \\||TEXTFIELD|TEXTAREA|=(Ja|Yes|nein|ja|j|n|off) |janein|Datum|Betrag|Anschrift|Angabe in E|Wann|VornameRow|Geburtsdatum|m²|m\\d|Höhe in","~"]
+],
+"LAST-2": [
+  ["FremdmittelVersicherungenJa","feld:f27j"]
+],
+"LAST-3": [
+  ["^12[2-6]( |=)","zu:verstorben"],
+  ["^(129|130) ","zu:anzahl"],
+  ["^131 ","umzugGeplant"],
+  ["^24[4-9] ","zu:werbung"],
+  ["^25[2-7] ","zu:betreuung"]
+],
 "BUND": [
   ["Weiterleistungsantrag|Erhöhungsantrag|Wohngeldn(ummer)?|^WoGNr|AKZ","=weiterantrag"],
   ["Anschrift der Wohngeldbeh|AnschWoGB","=behoerde"],

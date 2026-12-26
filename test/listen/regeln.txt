@@ -76,8 +76,11 @@ node test/test-rechtsmatrix-mehrarbeit.js
 node test/test-rechenweg.js
 node test/test-was-waere-wenn.js
 node test/test-fallzeit.js
+node test/test-stat-beratung.js
 node test/test-beratung-plz.js
 node test/test-antraege.js
+node test/test-aenderung.js
+node test/test-antragsstand.js
 node test/test-behoerden-pvog.js
 node test/test-link-pruefung.js
 node test/test-gesetze-waechter.js
@@ -123,7 +126,10 @@ node test/test-ausfuellhilfe-recht.js
 node test/test-pdf-ausfuellen.js
 node test/test-akte.js
 node test/test-akte-anlagen.js
+node test/test-akte-check.js
 node test/test-antragsweg.js
+node test/test-belege.js
+node test/test-antragsfragen.js
 node test/test-antragsfragen.js 1/5
 node test/test-antragsfragen.js 2/5
 node test/test-antragsfragen.js 3/5
@@ -139,6 +145,8 @@ node test/test-antraege-einbau.js
 node test/test-antragsweg-bekannt.js
 node test/test-antragsweg-umzug-zufall.js
 node test/test-wohngeld-antrag.js
+node test/test-lastenzuschuss.js
+node test/test-angaben-vollstaendig.js
 node test/test-wbs-antrag.js
 node test/test-kinderzuschlag-antrag.js
 node test/test-fragen-kinderzuschlag.js

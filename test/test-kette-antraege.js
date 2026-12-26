@@ -51,10 +51,10 @@ async function lauf(id, rolle, lic) {
   const ergebnis = await A.fuellen(s, id === 'ggeld');
   if (f.vordruck) ck(tag + ': Vordruck gefüllt', ergebnis.dateien.some((x) => x.vordruck === f.vordruck), [ergebnis.knopf, ergebnis.dateien.map((x) => x.vordruck), A.blatt(s).textContent.slice(0, 300)]);
   const w = f.vordruck ? werte(ergebnis.dateien) : (klick(s, knopf(s, /^Antrag ansehen|Blatt zum Abschreiben|Brief ansehen/, A.blatt(s))), A.blatt(s).textContent); f.im.forEach((x) => ck(tag + ': „' + x + '“ steht im Antrag', w.includes(x), w.slice(0, 600))); ck(tag + ': nichts Kaputtes im Antrag', !/undefined|\[object|NaN/.test(w));
-  s.w.AntragswegApp.schliessen(); ck(tag + ': Schließen führt zur Mappe', !s.$('mappe').hidden); klick(s, s.$('mappeClose'));
+  A.zu(s); ck(tag + ': Schließen führt zur Mappe', !s.$('mappe').hidden); klick(s, s.$('mappeClose'));
   // abgeschickt → kein „Heute schon Bescheid geben“ mehr; Bescheid da → prüfen
   let z = stand(s, id, 'ab', isoVor(40)); ck(tag + ': steht in „Meine Anträge“', !!z); if (!z) return; ck(tag + ': abgeschickt: noch kein „Bescheid prüfen“', !z.querySelector('.ant-bescheid') && /Abgeschickt/i.test(z.textContent), z.textContent.slice(0, 200));
-  await A.direkt(s, id); await warte(5); { const k = s.d.querySelector('#aw .aw-vorab'); ck(tag + ': nach dem Abschicken kein „Heute schon Bescheid geben“', !k || k.hidden); } s.w.AntragswegApp.schliessen();
+  await A.direkt(s, id); await warte(5); { const k = s.d.querySelector('#aw .aw-vorab'); ck(tag + ': nach dem Abschicken kein „Heute schon Bescheid geben“', !k || k.hidden); } A.zu(s);
   z = stand(s, id, 'bescheid', B.DATUM.iso); const bp = z && z.querySelector('.ant-bescheid'); ck(tag + ': Knopf „Bescheid prüfen“', !!bp); if (!bp) return; klick(s, bp); ck(tag + ': richtige Prüfung mit Datum', s.$(f.p + '-datum').value === B.DATUM.iso && s.$(f.p + '-datum').getClientRects, s.$(f.p + '-datum').value);
   if (id === 'pflege') await pflege(s, tag, rolle); else {
     const pr = async (name, brief, stelle, grund) => {
@@ -78,9 +78,8 @@ async function pflege(s, tag, rolle) {
 // Miete im Antrag anders als im Check (800 + 120 + 90 statt 750 + 100): Der Bescheid mit der alten, niedrigeren Miete darf nicht als „stimmt überein“ gelten.
 // Gemeldeter, noch nicht behobener Fund (ernst): wird bei jedem Lauf genannt; behoben → Test rot, dann hier als normale Prüfung eintragen
 async function mieteAnders() {
-  const f = FAELLE.ggeld, s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start' }); await A.vorbereiten(s); await A.check(s, f.state); await A.ueberMappe(s, 'ggeld'); A.jobcenter(s, f.personen, { grundmiete: '800', nebenkosten: '120', heizkosten: '90' }); ck('Miete anders: steht so im Antrag', /800,00/.test(werte((await A.fuellen(s, true)).dateien))); s.w.AntragswegApp.schliessen(); klick(s, s.$('mappeClose'));
-  K.nav(s, 'start'); klick(s, s.$('goBriefe')); lies(s, f.richtig); werteOk(s, 'bs'); await warte(10); const e = txt(s, 'bs-erg'), ok = !/stimmt mit der allgemeinen Rechnung überein/.test(e);
-  if (ok) ck('OFFEN ist behoben, bitte als normale Prüfung eintragen: Bescheid-Prüfung kennt die Miete aus dem Antrag', false, e.slice(0, 300)); else console.log('OFFEN (gemeldet 25.12.2026, ernst) Bescheid-Prüfung rechnet mit der Miete aus dem Check (' + s.$('bs-miete').value + ' + ' + s.$('bs-heiz').value + '), obwohl der Antrag 920 + 90 nennt, und sagt „stimmt überein“'); s.w.close();
+  const f = FAELLE.ggeld, s = K.seite({ 'lotse.ack': '1' }, { fassung: 'start' }); await A.vorbereiten(s); await A.check(s, f.state); await A.ueberMappe(s, 'ggeld'); A.jobcenter(s, f.personen, { grundmiete: '800', nebenkosten: '120', heizkosten: '90' }); ck('Miete anders: steht so im Antrag', /800,00/.test(werte((await A.fuellen(s, true)).dateien))); A.zu(s); klick(s, s.$('mappeClose'));
+  K.nav(s, 'start'); klick(s, s.$('goBriefe')); lies(s, f.richtig); werteOk(s, 'bs'); await warte(10); ck('Miete im Antrag anders als im Check: Hinweis über Prüfung und Ergebnis, keine Entwarnung ohne ihn', !!s.$('baHinweis') && !!s.$('baErgebnis') && /Miete mit Nebenkosten und Heizung: im Antrag/.test(s.$('baHinweis').textContent) && s.$('baErgebnis').nextElementSibling === s.$('bs-erg'), txt(s, 'bs-erg').slice(0, 300)); s.w.close();
 }
 (async () => {
   const lic = await T.testLizenzen(), nur = (process.argv[2] || Object.keys(FAELLE).join()).split(','), rollen = (process.argv[3] || 'privat,profi').split(',');

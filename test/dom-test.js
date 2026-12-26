@@ -163,6 +163,7 @@ check('Große Schrift schaltet Klasse', d.getElementById('app').classList.contai
 check('Leere Felder erzeugen keinen Fehler', errors.length === 0 && alleKarten(), errors.join('; '));
 
 // ---------- Sprachen ----------
+const { NUR_DEUTSCH } = require('../scripts/build.js'); // Statistik der Beratungsstelle: nur Deutsch (Entscheidung David 25.12.2026)
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
 LANGS.forEach((l) => {
   beispiel('p1');
@@ -171,7 +172,7 @@ LANGS.forEach((l) => {
   const app = d.getElementById('app');
   check(l + ': Sprache und Schreibrichtung gesetzt', app.getAttribute('lang') === l && app.getAttribute('dir') === dict['meta.dir']);
   check(l + ': Überschrift "Deine Angaben" übersetzt', d.getElementById('h-form').textContent === dict['h.form']);
-  const raw = [...d.querySelectorAll('[data-t]')].filter((el) => el.textContent !== dict[el.getAttribute('data-t')]);
+  const raw = [...d.querySelectorAll('[data-t]')].filter((el) => el.textContent !== (NUR_DEUTSCH.includes(el.getAttribute('data-t')) ? I18N.de : dict)[el.getAttribute('data-t')]);
   check(l + ': alle ' + d.querySelectorAll('[data-t]').length + ' beschrifteten Elemente stimmen mit dem Wörterbuch überein', raw.length === 0, raw.map((e) => e.getAttribute('data-t')).join(','));
   const visible = d.getElementById('app').textContent;
   check(l + ': keine unaufgelösten Platzhalter oder Schlüssel in der Oberfläche', !/\{\w+\}/.test(visible) && ![...d.querySelectorAll('#app *')].some((e) => e.children.length === 0 && /^(h|t|s|z|n|lvl|f|c|bz|cb|lg)\.[\w.]+$/.test(e.textContent.trim())));
@@ -393,7 +394,7 @@ setTimeout(async () => {
   const title = html.match(/<title>(.*?)<\/title>/)[1];
   check('Titel ist ein Name', title === 'SoLo – Sozialleistungslotse');
   check('Dunkelmodus doppelt definiert', (html.match(/color-scheme: dark/g) || []).length >= 2);
-  check('Kein horizontales Scrollen erzwungen', !/min-width:\s*\d{4,}px/.test(html));
+  check('Kein horizontales Scrollen erzwungen', !/[^(]min-width:\s*\d{4,}px/.test(html));
   check('Große Schrift: Kartentitel brechen lange Wörter um (kein seitliches Scrollen)', /\.card header > div \{ min-width: 0;/.test(html) && /\.card header h3 \{ overflow-wrap: anywhere; hyphens: manual;/.test(html) && /\.auf-titel \{[^}]*overflow-wrap: anywhere/.test(html) && /\.ant-zeile h4 \{[^}]*overflow-wrap: anywhere/.test(html));
   check('Logische statt physische Abstände im Formular (RTL-fähig)', !/\.money input\s*\{[^}]*padding-right/.test(html) && /inset-inline-end/.test(html));
   check('Jedes Formularfeld hat eine Beschriftung', ['miete', 'mietstufe', 'ek1Art', 'ek1Brutto', 'ek1Netto', 'ek2Art', 'ek2Brutto', 'ek2Netto', 'unterhalt', 'vermoegen', 'gebJahr', 'kindEink', 'ausbildung', 'pflegegrad', 'p-name', 'p-geb', 'p-strasse', 'p-ort', 'p-tel'].every((id) => d.querySelector('label[for="' + id + '"]')));

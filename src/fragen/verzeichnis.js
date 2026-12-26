@@ -12,6 +12,7 @@
 //   stelle               → „Frag … nach“, wenn der Antrag nicht passt;  ende → { Kürzel: Satz }: Mit dieser Antwort passt der Antrag nicht (nur mit grund). Die Tabelle kann beides selbst nennen
 //   beiblatt(e, x, erg)  → Zeilen wie blatt; was im Vordruck keinen Platz hatte
 //   onlineText           → eigener Satz auf der Schluss-Seite, wenn der Online-Antrag eine andere Reihenfolge haben kann als das Blatt
+//   warnung(e)           → Satz, der auf der Schluss-Seite immer zuerst steht (Ort vor dem anderen Elternteil geheim), sonst '' oder nicht vorhanden
 //   hinweise(e)          → Sätze, die vor dem Drucken zu lesen sind;  online: Adresse, wenn der Antrag im Netz gestellt wird
 var FragenVerzeichnis = (function () {
   'use strict';
@@ -38,7 +39,7 @@ var FragenVerzeichnis = (function () {
   var ALLE = [
     [function () { return typeof KindergeldAntrag !== 'undefined' ? KindergeldAntrag : node ? require('../kindergeld-antrag.js') : null; }, function (M) { return weg(M, { kinderAussen: true, stelle: 'bei der Familienkasse', ende: { status: 'Du hast bei keinem Kind angegeben, dass du für das Kind Kindergeld beantragen möchtest oder kannst.' } }); }],
     [function () { return typeof KinderzuschlagAntrag !== 'undefined' ? KinderzuschlagAntrag : node ? require('../kinderzuschlag-antrag.js') : null; }, function (M) { return weg(M, { kinderAussen: true, stelle: 'bei der Familienkasse', ende: { status: 'Du hast bei keinem Kind angegeben, dass du für das Kind Kinderzuschlag beantragen möchtest oder kannst.', kgAn: 'Den Kinderzuschlag beantragt, wer das Kindergeld bekommt. Das ist bei euch die andere Person.' } }); }],
-    [W, function (M) { return weg(M, { stelle: 'bei der Wohngeldstelle', fehlende: function (e) { return M.fehlende(e.a, e.tag, e.land); }, formulare: function (e) { return [{ vordruck: e.land ? 'WG-' + e.land : '', name: 'Antrag auf Wohngeld (Mietzuschuss)', f: {} }]; }, eintraege: function (e) { return M.eintraege(e.a, e.privat, e.tag, e.land); },
+    [W, function (M) { return weg(M, { stelle: 'bei der Wohngeldstelle', fehlende: function (e) { return M.fehlende(e.a, e.tag, e.land); }, formulare: function (e) { var last = M.wohnArt(e.a) === 'eigentum'; return [{ vordruck: e.land ? (last ? 'WGL-' : 'WG-') + e.land : '', name: last ? 'Antrag auf Wohngeld (Lastenzuschuss)' : 'Antrag auf Wohngeld (Mietzuschuss)', f: {} }]; }, eintraege: function (e) { return M.eintraege(e.a, e.privat, e.tag, e.land); },
       vonHand: function (e, x, erg) { return M.vonHand(e.a, e.privat, e.tag, e.land, erg); }, fuellen: function (w, bytes, liste) { return M.fuellen(w.P, bytes, liste, null, w.zeichner); } }); }],
     [function () { return typeof WbsAntrag !== 'undefined' ? WbsAntrag : node ? require('../wbs-antrag.js') : null; }, function (M) { return weg(M, { stelle: 'beim Wohnungsamt', fehlende: function (e) { return M.fehlende(e.a, e.tag, e.land); }, fuellen: eigenesFuellen(M),
       formulare: function (e) { var l = M.formulare(e.a, e.land); return l.length ? l.map(function (f) { return { vordruck: 'WBS-' + f.vordruck, name: name(WF().FASSUNGEN, f.vordruck), person: f.person, f: f, nurFuer: (WF().FASSUNGEN.filter(function (x) { return x.art === f.vordruck; })[0] || {}).behoerde || '', vielleicht: !!f.vielleicht }; }) : [ohneVordruck()]; },
@@ -113,7 +114,13 @@ var FragenVerzeichnis = (function () {
     // Sozialhilfe nutzt die Miete der Akte. Ist dort nicht vermerkt, für welche Wohnung Angaben gelten, bleibt die Miete sichtbar, aber der Stand fällt weg: erst bestätigen, dann eintragen. Quadratmeter, Heizung usw. fragt SoLo neu
     var s = andere && !(ist(M, W) && (a.wg || {}).schonDa === 'nein') ? sozial(a) : null; if (!s) return; var zu = s.r.o.zu || {}, unklar = s.r.felder.filter(function (f) { return s.r.da(f) && !zu[f]; }); unklar.forEach(function (f) { s.r.weg(f); }); if (unklar.length) delete a.gs.stand;
   }
-  function finden(T) { var M = T.modul && T.modul(), z = M ? ALLE.filter(function (x) { var y = null; try { y = x[0](); } catch (_) { /* Teil nicht geladen */ } return y === M; })[0] : null; return z ? z[1](M, T) : M && M.fehlende ? weg(M) : null; }
+  // Anträge, die Angaben zum anderen Elternteil enthalten und trotzdem die eigene Anschrift brauchen: warnen, wenn der Ort vor ihm geheim bleiben muss (Prüferfund 26.12.2026)
+  var MIT_ANSCHRIFT = /^(kindergeld|kinderzuschlag|elterngeld|wohngeld|weiterbewilligung|anlagen|sozialhilfe)$/;
+  function geheimWarnen(N, T) {
+    if (!N || !MIT_ANSCHRIFT.test(T.antrag)) return N; return Object.assign({}, N, { warnung: function (e) { return (typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('../ort-geheim.js')).ja(e.a) !== true ? '' : 'Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf.' + (T.antrag === 'elterngeld' ? ' Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.' : ''); } });
+  }
+  function finden(T) { return geheimWarnen(findenRoh(T), T); }
+  function findenRoh(T) { var M = T.modul && T.modul(), z = M ? ALLE.filter(function (x) { var y = null; try { y = x[0](); } catch (_) { /* Teil nicht geladen */ } return y === M; })[0] : null; return z ? z[1](M, T) : M && M.fehlende ? weg(M) : null; }
   return { fuer: function (T) { var N = T.weg || finden(T); return N ? mitBlick(N, T) : null; }, woanders: woanders, tabelle: tabelle, umzugsfrage: umzugsfrage, umzug: umzug, weg: weg, akte: K };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenVerzeichnis;
