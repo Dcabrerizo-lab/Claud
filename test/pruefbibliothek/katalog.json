@@ -8157,6 +8157,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-sprachwechsel-ruhe",
+   "bereich": "Sprachen",
+   "pruefung": "Sprachwechsel bei offener Seite in allen 13 Sprachen: Die Seite kommt zur Ruhe, kein Text springt hin und her, nichts friert ein (Start mit Karte, Meine Anträge, Das ändert sich für dich mit und ohne Klärung, Ergebnis, Mappe, Anträge, Belege; geöffnet auf Türkisch und auf Deutsch)",
+   "herkunft": "Fund 26.12.2026 (2ff9dfe3: zwei Übersetzer im selben Kasten)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-sprachwechsel-ruhe-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ae-vergleich",
    "bereich": "Rechnen/Recht",
    "pruefung": "Hat sich etwas geändert? Vergleich mit dem Stand des Antrags (src/aenderung.js): Miete, Lohn, Kind geboren, 6/18/25, Partner, Umzug, mehrere kleine Änderungen zusammen, neue Werte; ohne Änderung meldet kein Fall der Fallbibliothek etwas, Rundung nie",
