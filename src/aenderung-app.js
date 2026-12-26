@@ -212,28 +212,33 @@ var AenderungApp = (function () {
     ['kind18', 'kind25', 'angabeFehlt', 'wegUnklar', 'umzug', 'alterPruefen'].forEach(function (h) { if (x.hinweise.indexOf('aend.h.' + h) >= 0) p.saetze.push(s('aend.h.' + h)); });
     return p;
   }
+  function ort(id) { return typeof OrtGeheim !== 'undefined' ? OrtGeheim.fuer(id) : ''; }
   function brief(x) {
     var a0 = ctx && ctx.angaben ? ctx.angaben() : null, plz = String((a0 || {}).plz || ''), kopfPlz = (/(?:^|\D)(\d{5})(?!\d)/.exec(((Antraege.absender() || {}).zeilen || []).join('\n')) || [])[1] || '', umzug = x.aenderungen.some(function (y) { return /umzug$/.test(y.key); });
     // „steht oben“ nur, wenn der Briefkopf wirklich die neue Anschrift trägt: Postleitzahl wie im Check und eine andere Anschrift als beim Antrag (Prüfung 10774294, E5)
     var neuOben = !!x.ortAnders && !!plz && kopfPlz === plz, ortGut = (!umzug || neuOben) && (!plz || kopfPlz === plz);
-    var ab = Antraege.absender(), an = Antraege.empfaenger(x.leistung), heute = tagDe(Antraege.heute());
+    // Wohnort vor dem anderen Elternteil geheim oder noch nicht geklärt (src/ort-geheim.js): nur der Name, auch kein Ort im Datum
+    var og = ort(x.leistung), ab = Antraege.absender(), an = Antraege.empfaenger(x.leistung), heute = tagDe(Antraege.heute());
+    if (og) { ab = { zeilen: (ab.zeilen || []).slice(0, 1).filter(function (t) { return !/\d/.test(t); }), ort: '' }; neuOben = false; }
     var z = eindeutig(x.aenderungen.map(function (y) {
       var g = /^aend\.f\.(miete|heizkosten|vermoegen|unterhalt|einkommen|einkommenNetto)$/.exec(y.key), W = { miete: 'Warmmiete', heizkosten: 'Heizkosten', vermoegen: 'Vermögen', unterhalt: 'Unterhalt für die Kinder', einkommen: 'Einkommen brutto im Monat (alle zusammen)', einkommenNetto: 'Ausgezahltes Einkommen im Monat (alle zusammen)' };
       if (g) return W[g[1]] + ': bisher ' + (y.alt == null || y.alt === '' ? '[Betrag]' : euro(y.alt)) + ', jetzt ' + (y.neu == null || y.neu === '' ? '[Betrag]' : euro(y.neu));
-      if (/umzug$/.test(y.key)) return neuOben ? 'Ich bin umgezogen. Meine neue Anschrift steht oben.' : 'Ich bin umgezogen. Meine neue Anschrift: [Straße, Hausnummer, Postleitzahl, Ort]'; if (/kindAlter$/.test(y.key)) return 'Kinder im Haushalt: [Namen und Geburtsdaten]'; if (/kindDazu$/.test(y.key)) return 'Ein Kind ist dazugekommen: [Name und Geburtsdatum]'; if (/kindWeniger$/.test(y.key)) return 'Ein Kind lebt nicht mehr bei mir: [Name]';
+      if (/umzug$/.test(y.key)) return og === 'ja' ? 'Ich bin umgezogen.' : neuOben ? 'Ich bin umgezogen. Meine neue Anschrift steht oben.' : 'Ich bin umgezogen. Meine neue Anschrift: [Straße, Hausnummer, Postleitzahl, Ort]'; if (/kindAlter$/.test(y.key)) return 'Kinder im Haushalt: [Namen und Geburtsdaten]'; if (/kindDazu$/.test(y.key)) return 'Ein Kind ist dazugekommen: [Name und Geburtsdatum]'; if (/kindWeniger$/.test(y.key)) return 'Ein Kind lebt nicht mehr bei mir: [Name]';
       if (/partnerDazu$/.test(y.key)) return 'Eine erwachsene Person ist eingezogen: [Name]'; if (/partnerWeg$/.test(y.key)) return 'Eine erwachsene Person ist ausgezogen: [Name]'; if (/einkommenArt$/.test(y.key)) return 'Mein Einkommen hat sich geändert: [neues Einkommen]'; if (/mietstufe$/.test(y.key)) return '';
       return '[Was hat sich geändert?]'; // nichts über Gesundheit, Pflege oder Behinderung nennen: Das entscheidet die Person selbst
     }).concat(x.zeit.filter(function (y) { return /kind(18|25)$/.test(y.key); }).map(function (y) { return s(y.key) + ': [Name]'; })).filter(Boolean));
     if (!z.length) z = ['[Was hat sich geändert?]'];
-    return (ab.zeilen && ab.zeilen.length ? ab.zeilen : ['[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', (ortGut && ab.ort || '[Ort]') + ', ' + heute, '', 'Aktenzeichen: [falls bekannt]', '', 'Änderung mitteilen (' + name(x.leistung) + ')', '', 'Sehr geehrte Damen und Herren,', '', 'seit [Datum] hat sich bei mir Folgendes geändert:', ''],
-      z.map(function (y) { return '- ' + y; }), ['', 'Bitte prüfen Sie, ob sich dadurch meine Leistung ändert, und teilen Sie mir mit, welche Nachweise Sie brauchen.', '', 'Mit freundlichen Grüßen', '', '[Unterschrift]']).join('\n');
+    return (ab.zeilen && ab.zeilen.length ? ab.zeilen : [og ? '[Name]' : '[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', og ? heute : (ortGut && ab.ort || '[Ort]') + ', ' + heute, '', 'Aktenzeichen: [falls bekannt]', '', 'Änderung mitteilen (' + name(x.leistung) + ')', '', 'Sehr geehrte Damen und Herren,', '', 'seit [Datum] hat sich bei mir Folgendes geändert:', ''],
+      z.map(function (y) { return '- ' + y; }), ['', 'Bitte prüfen Sie, ob sich dadurch meine Leistung ändert, und teilen Sie mir mit, welche Nachweise Sie brauchen.', ''].concat(og === 'ja' ? [OrtGeheim.TEXT.satz, ''] : [], [ 'Mit freundlichen Grüßen', '', '[Unterschrift]'])).join('\n');
   }
   function briefBox(x, frageOffen) {
-    var k = x.leistung, std = brief(x), mein = eigen[k];
-    var d = el('div', 'aend-brief'), ta = el('textarea', 'ms-text ant-brief-text'), l = el('label', '', s('bLabel')), m = el('p', 'small'); ta.id = 'aendBrief'; ta.rows = 16; l.htmlFor = ta.id; ta.value = mein ? mein.text : std; ta.addEventListener('input', function () { if (ta.value === std) delete eigen[k]; else eigen[k] = { text: ta.value, basis: (eigen[k] || { basis: std }).basis }; }); // eigene Änderungen am Text überstehen jedes Neuzeichnen
+    var k = x.leistung, og = ort(k); if (og && eigen[k] && eigen[k].og !== og) delete eigen[k]; // Text von vor der Antwort: Darin kann die Anschrift stehen
+    var std = brief(x), mein = eigen[k];
+    var d = el('div', 'aend-brief'), ta = el('textarea', 'ms-text ant-brief-text'), l = el('label', '', s('bLabel')), m = el('p', 'small'); ta.id = 'aendBrief'; ta.rows = 16; l.htmlFor = ta.id; ta.value = mein ? mein.text : std; ta.addEventListener('input', function () { if (ta.value === std) delete eigen[k]; else eigen[k] = { text: ta.value, og: og, basis: (eigen[k] || { basis: std }).basis }; }); // eigene Änderungen am Text überstehen jedes Neuzeichnen
     m.setAttribute('role', 'status');
     ta.lang = 'de'; ta.dir = 'ltr'; ta.setAttribute('data-awt-frei', ''); d.appendChild(l); d.appendChild(el('p', 'small', s('bT') + (ctx.lang() !== 'de' ? ' ' + s('bDe') : ''))); if (frageOffen) d.appendChild(el('p', 'aend-brief-frage', s('bFrage')));
     if (mein && mein.basis !== std) { var alt = el('div', 'aend-brief-alt'); alt.appendChild(el('p', '', s('bAlt'))); alt.appendChild(knopf('btn ghost klein aend-brief-neu', s('bNeu'), function () { delete eigen[k]; render(); var t = $('aendBrief'); if (t) t.focus(); })); d.appendChild(alt); } // eigenen Text nie still ersetzen, alte Beträge nie still stehen lassen
+    var kasten = typeof OrtGeheim !== 'undefined' ? OrtGeheim.kasten([k], [], { brief: true, nach: function () { delete eigen[k]; render(); var z = document.querySelector('.aend-brief .og-aendern'); if (z) z.focus(); } }) : null; if (kasten) d.insertBefore(kasten, l);
     d.appendChild(ta); var b = el('div', 'btns'); b.appendChild(knopf('btn klein', s('drucken'), function () { Antraege.ausgeben(ta.value, 'Aenderung-mitteilen', m); })); d.appendChild(b); d.appendChild(m); return d;
   }
   function eintragEl(x, frageOffen) {

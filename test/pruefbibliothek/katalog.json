@@ -5054,6 +5054,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-ort-geheim-absender",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Jede Stelle, die den Absender in ein Schreiben holt, ist mit Begründung eingetragen und fragt die Regel „Wohnort geheim“; eine neue Stelle macht den Test rot",
+   "herkunft": "Fund 26.12.2026: Änderungsmitteilung zum Unterhaltsvorschuss nannte die Anschrift",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-ort-geheim.js#og-absender"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-fragen-auszug",
    "bereich": "Bedienung",
    "pruefung": "Zieht die Person aus, für die ein Antrag läuft (Rundfunkbeitrag, Schwerbehindertenausweis, Pflegegrad, BAföG, Arbeitslosengeld, Asylbewerberleistungen; Partner, Kind ab 18, andere), bleibt keine für sie gegebene Antwort bei einer anderen Person; anderes Kind in derselben Zeile der Kinder-Liste erbt nichts; Berichtigung bleibt dasselbe Kind",
