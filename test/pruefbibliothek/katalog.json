@@ -8410,7 +8410,7 @@
   {
    "id": "be-uebernehmen",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Vom Papier übernehmen in der App: jeder Wert bestätigt, andere Angabe nie still ersetzt, Vorgangswechsel und Zurück beim Lesen ohne Folgen, vom Papier bleibt nichts gespeichert, Nummern nie in der Haushaltsakte, Unterlagenliste nur mit Haken; zweite Firma im Jobcenter-Antrag; während der Bestätigung „Noch nicht übernommen“ statt „Alles ist gespeichert“; am PC Knöpfe gleich breit, ein linker Rand",
+   "pruefung": "Vom Papier übernehmen in der App: jeder Wert bestätigt, andere Angabe nie still ersetzt, Vorgangswechsel und Zurück beim Lesen ohne Folgen, vom Papier bleibt nichts gespeichert, Nummern nie in der Haushaltsakte, Unterlagenliste nur mit Haken; zweite Firma im Jobcenter-Antrag; während der Bestätigung „Noch nicht übernommen“ statt „Alles ist gespeichert“ (nur einmal sichtbar); am PC Knöpfe gleich breit, ein linker Rand",
    "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
    "art": "automatisch",
    "risiko": "hoch",
