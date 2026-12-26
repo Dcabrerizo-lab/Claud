@@ -41,32 +41,86 @@ var BescheidAbgleich = (function () {
     }
     return x.art === 'unklar' && x.feld !== 'gebJahr'; // „vielleicht älter“: Die Prüfung nimmt nur dein Alter
   }
+  function hierVon(a) { return (a.personen || []).filter(function (p) { return p.rolle !== 'andere' && !weg0(p); }); }
+  function weg0(p) { return p.rolle === 'kindAussen' || p.lebtWoanders === true || (p.rolle === 'kind' && ((p.kg || {}).beiMir === 'nein' || p.kindergeld === 'aussen' || (p.kiz || {}).status === 'nein')); }
+  function gross(p) { return p.rolle !== 'kind'; }
+  function betrag(v) { return zahl(typeof v === 'string' ? v.replace(/\./g, '').replace(',', '.') : v); }
+  // ---------- Umgekehrt: Im Check steht etwas, im Antrag ausdrücklich „nein“ ----------
+  // Selbst beantwortet, keine Vorbelegung. Offen bleibt still: Jede Person, um die es gehen kann, muss „nein“ gesagt haben
+  function sagt(p, orte, wert) { return orte.some(function (o) { var t = o.split('.'); return (p[t[0]] || {})[t[1]] === wert && !(t[0] === 'jn' && (p._auto || {})[t[1]] === wert); }); }
+  function keinGeld(p) { var l = (Array.isArray(p.brutto) ? p.brutto : []).filter(function (x) { return x && (x.art || x.betrag); }); return l.length ? l.every(function (x) { return x.art; }) : p.bruttoKeine === true || (p.einnahmen || []).indexOf('Keine') >= 0; }
+  var BEH = ['jn.behinderung', 'gs.behindert'];
+  // feld: [steht im Check?, Personen, sagt diese Person „nein“?]
+  var GEGEN = {
+    kindEink: [function (s) { return zahl(s.kindEink) > 0; }, 'kinder', keinGeld], waisen: [function (s) { return zahl(s.waisen) > 0; }, 'kinder', keinGeld],
+    uzBetrag: [function (s) { return zahl(s.uzBetrag) > 0; }, 'grosse', function (p, a) { return sagt(p, ['jn.zahltUnterhalt'], 'nein') || (a.wg || {}).unterhaltZahlen === 'nein'; }],
+    pflegegrad: [function (s) { return Number(s.pflegegrad) > 0; }, 'alle', function (p) { return sagt(p, ['gs.pflegebeduerftig'], 'nein'); }],
+    bhPerson: [function (s) { return !!s.bhPerson; }, 'behinderte', function (p) { return sagt(p, BEH, 'nein'); }],
+    mzG: [function (s) { return !!s.mzG; }, 'behinderte', function (p) { return sagt(p, ['jn.merkzeichenG', 'gs.merkG', 'gs.ausweis'].concat(BEH), 'nein'); }], // ohne Behinderung oder Ausweis fragt der Antrag nicht danach
+    teilhabe: [function (s) { return !!s.teilhabe; }, 'behinderte', function (p) { return sagt(p, ['jn.teilhabe'].concat(BEH), 'nein'); }],
+    ernaehrung: [function (s) { return !!s.ernaehrung; }, 'alle', function (p) { return sagt(p, ['jn.ernaehrung', 'gs.ernaehrung'], 'nein'); }],
+    emStd: [function (s) { return !!s.emStd; }, 'grosse', function (p, a, s) { return sagt(p, ['gs.erwerbsgemindert'], 'nein') || (s.emStd === 'unter3' && sagt(p, ['jn.erwerbsfaehig'], 'ja')); }], // der Jobcenter-Antrag fragt nur nach weniger als 3 Stunden
+    uvgWechsel: [function (s) { return !!s.uvgWechsel; }, 'kinder', function (p) { return sagt(p, ['jn.wechselmodell'], 'nein') || (p.kiz || {}).staendig === 'ja'; }]
+  };
+  function gegen(modul, s, akte, tag) {
+    var hier = hierVon(akte), ab = modul.ableiten ? modul.ableiten(akte, tag) : {}; if (!hier.length || !modul.THEMEN) return [];
+    return Object.keys(GEGEN).filter(function (f) {
+      var g = GEGEN[f], um = g[1] === 'behinderte' ? s.bhPerson === 'minder' ? 'alle' : 'grosse' : g[1], l = hier.filter(function (p) { return um === 'alle' || gross(p) === (um === 'grosse'); });
+      return g[0](s) && l.length && l.every(function (p) { return g[2](p, akte, s); }) && !(modul.THEMEN[f][3](akte, tag, ab) || []).length; // irgendwo „ja“: vergleicht unterschiede()
+    }).map(function (f) { return { feld: f, titel: modul.THEMEN[f][0], art: 'gegen', imFeld: modul.THEMEN[f][4], setzt: null, kennung: '' }; });
+  }
+  // Werte aus dem Antrag für Angaben, die unterschiede() nur als Hinweis nennt; [] = kein Betrag
+  function werte(x, akte) {
+    if (x.feld === 'pflegegrad') return hierVon(akte).map(function (p) { return [(p.gs || {}).pflegegrad, (p.wbs || {}).pflegegrad]; }).reduce(function (l, y) { return l.concat(y); }, []).filter(function (y, i, l) { return /^[1-5]$/.test(y) && l.indexOf(y) === i; });
+    if (x.feld !== 'heizkosten') return []; var h = akte.pauschal === 'nein' ? betrag(akte.heizkosten) : null; if (!(h > 0)) h = betrag((((akte.wg || {}).enthalten || {}).heizung || {}).betrag); return h > 0 ? [h] : [];
+  }
   // Gleiche Summe, aber im Antrag ohne Heizung oder mit Garage, Strom …: unterschiede() sieht hier keinen Unterschied
   function gleicheSumme(modul, s, akte, tag) {
     var x = modul.ableiten ? modul.ableiten(akte, tag).miete : null, c = zahl(s.miete);
     if (!x || x.sicher || !/^(heizung|dabei)$/.test(x.grund) || x.wert === null || c === null || Math.abs(c - x.wert) >= 1) return [];
     return [{ feld: 'miete', titel: modul.TITEL.miete, art: 'unklar', imCheck: c, inAkte: x.wert, grund: modul.GRUND[x.grund], frage: modul.GRUND[x.grund] + ' Im Check steht: ' + modul.wort('miete', c) + '.', kennung: JSON.stringify([c, x.wert, x.grund, x.abdruck]), setzt: null }];
   }
-  function satz(x, s, wort) {
+  function satz(x, s, wort, w) {
+    var nein = { kindEink: 'keine Einnahmen', waisen: 'keine Einnahmen' };
     if (x.art === 'widerspruch') return x.titel + ': im Antrag ' + wort(x.feld, x.inAkte) + ', im Check ' + wort(x.feld, x.imCheck) + '.';
-    if (x.art === 'leer') return x.titel + ': im Antrag ' + wort(x.feld, x.inAkte) + ', im Check steht dazu nichts.';
-    if (x.feld === 'heizkosten') return x.titel + ': im Antrag ein anderer Betrag, im Check ' + wort('miete', zahl(s.heizkosten)) + '.';
+    if (x.art === 'gegen') return x.feld === 'emStd' ? x.titel + ': Im Check steht eine Einschränkung, im Antrag nicht.' : x.titel + ': im Antrag ' + (nein[x.feld] || 'nein') + ', im Check ' + (/^(kindEink|waisen|uzBetrag)$/.test(x.feld) ? wort('miete', zahl(s[x.feld])) : x.feld === 'pflegegrad' ? s.pflegegrad : 'ja') + '.';
+    if (x.art === 'leer') return x.titel + ': im Antrag ' + wort(x.feld, x.inAkte) + ', im Check steht dazu nichts.' + (offen(x) ? ' ' + x.hinweis : '');
+    if (x.feld === 'heizkosten') return x.titel + ': im Antrag ' + (w.length ? wort('miete', w[0]) : 'ein anderer Betrag') + ', im Check ' + wort('miete', zahl(s.heizkosten)) + '.';
+    if (zweiWerte(x, s, w)) return x.titel + ': im Antrag ' + w.join(' und ') + ', im Check ' + s.pflegegrad + '.';
     return x.titel + ': ' + x.frage;
   }
-  // Kennung einer Angabe: was im Antrag steht und was im Check steht
-  function kennung(x, s) { return JSON.stringify([x.kennung, FELDER[x.feld].map(function (f) { return leer(s[f]) ? '' : s[f]; })]); }
+  // Der Check meint es enger (Schule ab Klasse 10, Schwangerschaft ab der 13. Woche): Er kann mit „nein“ recht haben
+  function offen(x) { return x.art === 'leer' && x.vorgewaehlt === false && !!x.hinweis; }
+  // Auf beiden Seiten steht ein Wert, und sie sind verschieden
+  function zweiWerte(x, s, w) { return w.length > 0 && (x.feld === 'heizkosten' ? !leer(s.heizkosten) : Number(s.pflegegrad) > 0); }
+
+  // ---------- Kennung zum Abhaken ----------
+  // Alles, was der Vergleich zu dieser Angabe auf beiden Seiten liest (mit Beträgen und Zeitraum), dazu immer: wer in der Wohnung lebt. Ändert sich davon etwas, kommt der Hinweis wieder.
+  // „jn.x“ = Feld x in p.jn; „*“ am Anfang = Angabe zum ganzen Haushalt
+  var GELD = ['brutto', 'bruttoKeine', 'einnahmen', 'arbeit', 'erwerb', 'jn.selbstJetzt', 'gs.geld', 'wbs.einnahmen'], WOHNEN = ['*wohnen', '*pauschal', '*pauschalmiete', '*grundmiete', '*nebenkosten', '*heizkosten', '*sonstigeKosten', '*sonstigerBetrag', '*wohnungFuer', '*wg.gesamtmiete', '*wg.enthalten', '*wg.schonDa', '*wg.wohnung'], KIND = ['elternteilTot', 'kiz.elternteil', 'kiz.wenigUnterhalt', 'uvg.verstorben', 'uvg.status'];
+  var LIEST = { kindEink: GELD, waisen: GELD, einkommen: GELD, einkommen1: GELD, einkommen2: GELD, unterhalt: GELD, arbeit1: GELD, arbeit2: GELD, ausbildung: GELD.concat('jn.schueler'), uzBetrag: ['jn.zahltUnterhalt', '*wg.unterhaltZahlen'], miete: WOHNEN, heizkosten: WOHNEN, wohnart: WOHNEN, warmwasser: ['*warmwasser'].concat(WOHNEN), schwanger: ['jn.schwanger'],
+    pflegegrad: ['gs.pflegegrad', 'wbs.pflegegrad', 'gs.pflegebeduerftig'], bhPerson: BEH.concat('gs.ausweis', 'wbs.schwerbehindert'), mzG: ['jn.merkzeichenG', 'gs.merkG'], teilhabe: ['jn.teilhabe'], ernaehrung: ['jn.ernaehrung', 'gs.ernaehrung'], emStd: ['jn.erwerbsfaehig', 'gs.erwerbsgemindert'], unterhaltFehlt: KIND.concat(GELD), uvgPartner: KIND.concat(GELD) };
+  var WER = ['id', 'rolle', 'geb', 'lebtWoanders', 'kindergeld', 'wgVerwandt', 'kg.beiMir', 'kiz.status', 'kiz.staendig', 'jn.wechselmodell', '*personenWohnung', '*andereDa', '*wg.nichtHaushalt'], HAUSHALT = ['adults', 'kids', 'kidsU6', 'kids14', 'young', 'hhAndere', 'wohnart'];
+  function hole(o, weg) { var t = weg.split('.'), x = (o || {})[t[0]]; return t[1] ? (x || {})[t[1]] : x; }
+  function kennung(x, s, akte) {
+    var orte = WER.concat(LIEST[x.feld] || []), a = akte || {}; var da = function (v) { return leer(v) ? '' : v; };
+    return kurz(JSON.stringify([x.kennung, HAUSHALT.concat(FELDER[x.feld]).map(function (f) { return da(s[f]); }), orte.filter(function (o) { return o.charAt(0) === '*'; }).map(function (o) { return da(hole(a, o.slice(1))); }), (a.personen || []).map(function (p) { return orte.filter(function (o) { return o.charAt(0) !== '*'; }).map(function (o) { return da(hole(p, o)); }); })]));
+  }
+  function kurz(t) { var a = 5381, b = 52711; for (var i = 0; i < t.length; i++) { a = (a * 33 ^ t.charCodeAt(i)) >>> 0; b = (b * 31 + t.charCodeAt(i)) >>> 0; } return a.toString(36) + '.' + b.toString(36); } // Prüfzahl: im Merker stehen keine Beträge
   // gemerkt: { feld: kennung } aus „Verglichen, der Check stimmt“; a: Bescheidart
   // → { zeilen: [{ feld, titel, text, kennung, haken: darf abgehakt werden }], klar: mindestens ein echter Unterschied, ids: Fragen im Check, wahl: die gemeinsame Seite kann etwas klären } oder null
   function vergleich(modul, s, akte, tag, gemerkt, a) {
     if (!s || !akte) return null;
     var l = modul.unterschiede(s, akte, tag, { alle: true }), wg = !!s.hhAndere || l.some(function (x) { return x.feld === 'andere' || x.grund === modul.GRUND.wg; }), ids = [], m = gemerkt || {};
-    if (!l.some(function (x) { return x.feld === 'miete'; })) l = l.concat(gleicheSumme(modul, s, akte, tag));
-    l = l.filter(function (x) { return zaehlt(x, s, modul) && (NICHT[a] || []).indexOf(x.feld) < 0 && (x.art === 'widerspruch' || m[x.feld] !== kennung(x, s)); });
+    if (!l.some(function (x) { return x.feld === 'miete'; })) l = l.concat(gleicheSumme(modul, s, akte, tag)); l = l.concat(gegen(modul, s, akte, tag));
+    // fest: auf beiden Seiten steht etwas Eindeutiges und Verschiedenes; das lässt sich nur ändern, nicht abhaken. In einer Wohnung mit anderen zählt im Check nur der eigene Anteil der Heizkosten
+    var fest = function (x) { return x.art === 'widerspruch' || x.art === 'gegen' || (!(wg && x.feld === 'heizkosten') && zweiWerte(x, s, werte(x, akte))); };
+    l = l.filter(function (x) { return (x.art === 'gegen' || zaehlt(x, s, modul)) && (NICHT[a] || []).indexOf(x.feld) < 0 && (fest(x) || m[x.feld] !== kennung(x, s, akte)); });
     l = l.filter(function (x) { return !/^arbeit/.test(x.feld) || !l.some(function (y) { return y.feld === 'einkommen' + x.feld.slice(-1); }); }); // steht schon beim Einkommen
     if (!l.length) return null;
     l.forEach(function (x) { [x.imFeld].concat(FELDER[x.feld]).forEach(function (id) { if (id && ids.indexOf(id) < 0) ids.push(id); }); });
-    return { zeilen: l.map(function (x) { return { feld: x.feld, titel: x.titel, text: satz(x, s, modul.wort), kennung: kennung(x, s), haken: x.art !== 'widerspruch' }; }), ids: ids, wahl: l.some(function (x) { return !!x.setzt; }),
-      klar: l.some(function (x) { return x.art === 'widerspruch' || x.art === 'leer' || (x.feld === 'heizkosten' && !wg); }) }; // in einer Wohnung mit anderen zählt im Check nur der eigene Anteil
+    return { zeilen: l.map(function (x) { return { feld: x.feld, titel: x.titel, text: satz(x, s, modul.wort, werte(x, akte)), kennung: kennung(x, s, akte), haken: !fest(x) }; }), ids: ids, wahl: l.some(function (x) { return !!x.setzt; }),
+      klar: l.some(function (x) { return fest(x) || (x.art === 'leer' && !offen(x)); }) };
   }
 
   // ---------- Zeigen ----------
@@ -123,6 +177,6 @@ var BescheidAbgleich = (function () {
       zeichnen(); if (!fokus) return; var z = $('checkBox').querySelector('#baHinweis h3, .pp-teil:not([hidden]) h2'); if (z) { z.tabIndex = -1; z.focus({ preventScroll: true }); }
     });
   }
-  return { init: function (c) { ctx = c; }, zeigen: zeigen, vergleich: vergleich, kennung: kennung, FELDER: FELDER, OHNE: OHNE, NICHT: NICHT, ART: ART };
+  return { init: function (c) { ctx = c; }, zeigen: zeigen, vergleich: vergleich, kennung: kennung, FELDER: FELDER, GEGEN: GEGEN, OHNE: OHNE, NICHT: NICHT, ART: ART };
 })();
 if (typeof module !== 'undefined') module.exports = BescheidAbgleich;
