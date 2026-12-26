@@ -48,8 +48,10 @@ var OrtGeheim = (function () {
   // Wurde das Kind entfernt, bei dem „ja“ stand, und steht es sonst nirgends? Dann neu fragen, statt still wieder die Anschrift zu nennen
   function abgleich(alt, neu) {
     if (!istObj(neu) || !ja(alt) || ja(neu)) return neu; var da = leute(neu).map(function (p) { return (p || {}).id; });
-    if (kinder(alt).some(function (x) { return x.u.geheim === 'ja' && da.indexOf(x.p.id) < 0; })) { kinder(neu).forEach(function (x) { delete x.u.geheim; }); neu.ortGeheim = 'offen'; } return neu;
+    if (kinder(alt).some(function (x) { return x.u.geheim === 'ja' && da.indexOf(x.p.id) < 0; })) neuFragen(neu); return neu;
   }
+  // Alle Antworten zurücknehmen und neu fragen
+  function neuFragen(a) { kinder(a).forEach(function (x) { delete x.u.geheim; }); a.ortGeheim = 'offen'; return a; }
   function leer() { return { v: 1, zaehler: 1, personen: [{ id: 'p1', rolle: 'ich', jn: {} }], autos: [], vermoegen: {} }; } // wie Akte.leer (Test vergleicht)
 
   // ---------- Weitergabe: eigenes Merkmal neben der Anschrift, auch ohne „Angaben für Anträge“ ----------
@@ -68,20 +70,20 @@ var OrtGeheim = (function () {
   }
   var TEXT = {
     frage: 'Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?', frageMehr: 'Muss euer Wohnort vor einem der anderen Elternteile geheim bleiben?',
-    was: 'Gemeint ist: Der andere Elternteil hat Gewalt, Entführung oder Ähnliches angedroht, oder es gab schon Gewalt.',
+    was: 'Zum Beispiel, weil er oder sie Gewalt oder eine Entführung angedroht hat, dir nachstellt oder schon gewalttätig war. Hast du Angst davor, wähle „Ja“ und sprich mit dem Jugendamt darüber.',
     offen: 'Bis du antwortest, bleibt deine Anschrift in diesen Schreiben leer: ', offenBrief: 'Bis du antwortest, bleibt deine Anschrift in diesem Schreiben leer.',
     ja: 'Euer Wohnort soll geheim bleiben. Deine Anschrift steht deshalb nicht in diesen Schreiben: ', jaBrief: 'Euer Wohnort soll geheim bleiben. Deine Anschrift steht deshalb nicht in diesem Schreiben.',
-    weg: 'Gib es am besten selbst ab und sag dort, wie das Amt dich erreicht. Kannst du nicht hingehen, ruf vorher beim Amt an und frag, wie du deine Anschrift sicher mitteilst. Schreib sie nicht auf den Umschlag.',
+    weg: 'Gib die Schreiben am besten selbst ab und sag dort, wie das Amt dich erreicht. Kannst du nicht hingehen, ruf vorher an und frag, wie du deine Anschrift sicher mitteilst. Schreib sie nicht auf den Umschlag. Frag auch, ob das Amt den anderen Elternteil anschreibt: Am Absender kann er die Stadt erkennen.', aufbewahren: 'Bewahre den Brief so auf, dass der andere Elternteil ihn nicht findet.',
     andere: 'In deinen anderen Schreiben steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf.',
-    nein: 'Wohnort geheim halten: nein.', knopfJa: 'Ja, geheim halten', knopfNein: 'Nein', aendern: 'Antwort ändern', leerWegen: 'Deine Anschrift ist hier leer. Den Grund und die Frage dazu findest du oben auf dieser Seite.', zurFrage: 'Zur Frage', fehler: 'Das ließ sich nicht speichern. Deine Anschrift bleibt leer.',
-    satz: 'Meine Anschrift soll der andere Elternteil nicht erfahren. Ich teile sie Ihnen gesondert mit. Bitte geben Sie sie nicht weiter.'
+    kurzJa: 'In einigen Schreiben bleibt deine Anschrift leer.', kurzNein: 'Deine Anschrift steht in allen Schreiben.', mehr: 'Mehr dazu', knopfJa: 'Ja, geheim halten', knopfNein: 'Nein', aendern: 'Antwort ändern', leerWegen: 'Deine Anschrift ist hier leer. Den Grund und die Frage dazu findest du oben auf dieser Seite.', zurFrage: 'Zur Frage', fehler: 'Das ließ sich nicht speichern. Deine Anschrift bleibt leer.',
+    satz: 'Meine Anschrift soll der andere Elternteil nicht erfahren. Ich teile sie Ihnen gesondert mit. Bitte geben Sie meine Anschrift nicht weiter.'
   };
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   // Kasten mit Frage oder Antwort. ids: Leistungen; namen: ihre Namen; o.brief: steht direkt an einem einzelnen Schreiben; o.andere: es gibt weitere Schreiben mit Anschrift; o.nach(): danach neu zeichnen
   function kasten(ids, namen, o) {
     o = o || {}; if (!ctx || !ids.length) return null; var a = akte(), l = ids.map(fuer), g = l.indexOf('ja') >= 0 ? 'ja' : l.indexOf('offen') >= 0 ? 'offen' : '';
     if (!g && !(beantwortet(a) && ids.some(function (id) { return betrifft(id, a, ctx.state(), ctx.antraege()); }))) return null;
-    var b = el('div', 'og-kasten' + (g ? ' notice' + (g === 'offen' ? ' warn' : '') : '')), m = el('p', 'msg'); b.lang = 'de'; b.dir = 'ltr'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Wohnort geheim halten'); b.setAttribute('data-og', g || 'nein'); m.setAttribute('role', 'status');
+    var b = el('div', 'og-kasten' + (g === 'offen' ? ' notice warn' : '')), m = el('p', 'msg'); b.lang = 'de'; b.dir = 'ltr'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Anschrift in den Schreiben'); b.setAttribute('data-og', g || 'nein'); m.setAttribute('role', 'status');
     var knopf = function (cls, t, fn) { var k = el('button', cls, t); k.type = 'button'; k.addEventListener('click', fn); return k; };
     var los = function (x) { return function () { if (!antworten(x)) { m.textContent = TEXT.fehler; return; } if (o.nach) o.nach(); }; };
     var frage = function () {
@@ -90,10 +92,12 @@ var OrtGeheim = (function () {
       r.appendChild(knopf('btn ghost og-ja', TEXT.knopfJa, los('ja'))); r.appendChild(knopf('btn ghost og-nein', TEXT.knopfNein, los('nein'))); b.appendChild(r); b.appendChild(m); return p;
     };
     if (g === 'offen') { frage(); return b; }
-    b.appendChild(el('p', g ? '' : 'small', g ? (o.brief ? TEXT.jaBrief : TEXT.ja + namen.join(', ') + '.') : TEXT.nein)); if (g) b.appendChild(el('p', 'small', TEXT.weg)); if (g && o.andere) b.appendChild(el('p', 'small', TEXT.andere));
+    // Nach der Antwort nur eine neutrale Zeile, falls jemand mitliest; der Rest ist zugeklappt (Prüfung 159ce8f5, T3)
+    b.appendChild(el('p', 'small', g ? TEXT.kurzJa : TEXT.kurzNein));
+    if (g) { var d = el('details', 'mehr og-mehr'); d.appendChild(el('summary', '', TEXT.mehr)); [o.brief ? TEXT.jaBrief : TEXT.ja + namen.join(', ') + '.', TEXT.weg, TEXT.aufbewahren].concat(o.andere ? TEXT.andere : []).forEach(function (x) { d.appendChild(el('p', 'small', x)); }); b.appendChild(d); }
     b.appendChild(knopf('linkbtn og-aendern', TEXT.aendern, function () { frage().focus(); })); return b;
   }
   function init(c) { ctx = c; }
-  return { lage: lage, ja: ja, fragen: fragen, gewechselt: gewechselt, betrifft: betrifft, beantwortet: beantwortet, setzen: setzen, uebernehmen: uebernehmen, abgleich: abgleich, leer: leer, merkmal: merkmal, empfangen: empfangen, init: init, akte: akte, fuer: fuer, antworten: antworten, kasten: kasten, TEXT: TEXT };
+  return { lage: lage, ja: ja, fragen: fragen, gewechselt: gewechselt, betrifft: betrifft, beantwortet: beantwortet, setzen: setzen, uebernehmen: uebernehmen, abgleich: abgleich, leer: leer, merkmal: merkmal, empfangen: empfangen, neuFragen: neuFragen, init: init, akte: akte, fuer: fuer, antworten: antworten, kasten: kasten, TEXT: TEXT };
 })();
 if (typeof module !== 'undefined') module.exports = OrtGeheim;

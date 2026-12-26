@@ -789,8 +789,8 @@ var Weitergabe = (function () {
   // „Mindestens eine Angabe wurde weggelassen“: nie welche. v = JSON-Text der Akte
   function wegHinweis(b, v, id) { var j = jsonOder(v); if (!j || !j.weggelassen) return; var w = el('p', 'small kw-imp-weg', tt('kw.imp.weggelassen')); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w); }
   // Wohnort vor dem anderen Elternteil geheim: steht beim Empfänger in der Vorschau und nach dem Übernehmen; danach fragt oder schützt die Antragsmappe (src/ort-geheim.js)
-  function ortHinweis(b, og, id) { var x = { ja: ORT_JA, offen: ORT_OFFEN }[og]; if (!x) return; var w = el('p', 'warn', x); w.id = id; w.lang = 'de'; w.dir = 'ltr'; w.setAttribute('role', 'note'); b.appendChild(w); }
-  var ORT_JA = 'Wohnort ist vor dem anderen Elternteil geheim zu halten. Die Anschrift nicht weitergeben.', ORT_OFFEN = 'Noch nicht geklärt: Muss der Wohnort vor dem anderen Elternteil geheim bleiben? Bis dahin die Anschrift nicht weitergeben.';
+  function ortHinweis(b, og, id) { var x = { ja: ORT_JA, offen: ORT_OFFEN, rueck: ORT_RUECK }[og]; if (!x) return; var w = el('p', 'warn', x); w.id = id; w.lang = 'de'; w.dir = 'ltr'; w.setAttribute('role', 'note'); b.appendChild(w); }
+  var ORT_JA = 'Die Anschrift darf der andere Elternteil nicht erfahren. Nicht in Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennen.', ORT_RUECK = 'Die Beratungsstelle hat eingetragen: Wohnort muss nicht geheim bleiben. Stimmt das?', ORT_OFFEN = 'Noch nicht geklärt: Muss der Wohnort vor dem anderen Elternteil geheim bleiben? Bis dahin nicht in Schreiben zu Unterhaltsvorschuss und Bildung und Teilhabe nennen.';
   function gekapptHinweis(b, teile, id) {
     if (!teile.length) return;
     var w = el('p', 'warn', tt('kw.imp.gekappt', { teile: teile.map(function (x) { return tt('sf.b.' + x); }).join(', ') })); w.id = id; w.setAttribute('role', 'note'); b.appendChild(w);
@@ -866,12 +866,14 @@ var Weitergabe = (function () {
     if (o.typ === 'vorgang' && (o.von === 'rs' || fremd.length || (o.l && o.l !== 'de'))) d['lotse.herkunft'] = JSON.stringify({ v: 1, von: o.von || null, l: o.l || null, datum: o.datum || null, fremd: fremd });
     var eigene = o.von !== 'rs' && !!ui.akteDa && ui.akteDa(); // vor dem Speichern: gibt es schon eigene „Angaben für Anträge“?
     // Merkmal „Wohnort geheim“ gilt hier weiter, auch ohne „Angaben für Anträge“: Es steht danach in der Akte, dem einen Ort dafür
-    if (o.og && (d['lotse.state'] || d['lotse.akte'] || d['lotse.schreiben'])) { var hatAkte = !!d['lotse.akte']; d['lotse.akte'] = JSON.stringify(OG.empfangen(jsonOder(d['lotse.akte']), o.og)); if (!hatAkte) nurMerkmal = true; }
+    // Rückweg: Hier stand „ja“, die Beratungsstelle hat „nein“ eingetragen → erst selbst antworten, bis dahin bleibt die Anschrift leer
+    var rueck = o.og === 'nein' && o.von !== 'rs' && OG.ja(OG.akte());
+    if (o.og && (d['lotse.state'] || d['lotse.akte'] || d['lotse.schreiben'])) { var hatAkte = !!d['lotse.akte']; d['lotse.akte'] = JSON.stringify(rueck ? OG.neuFragen(jsonOder(d['lotse.akte']) || OG.leer()) : OG.empfangen(jsonOder(d['lotse.akte']), o.og)); if (!hatAkte) nurMerkmal = true; }
     var id = ui.importieren(name, d, { quelle: quelleArt, l: o.l || null }); // quelle/l nur für die anonyme Statistik (src/statistik.js)
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
     var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: (ui.nameVon && ui.nameVon(id)) || name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
-    gekapptHinweis(b, gekappt, 'kwImpOkGekappt'); wegHinweis(b, d['lotse.akte'], 'kwImpOkWeg'); if (d['lotse.state'] || d['lotse.akte']) ortHinweis(b, o.og, 'kwImpOkOrt');
+    gekapptHinweis(b, gekappt, 'kwImpOkGekappt'); wegHinweis(b, d['lotse.akte'], 'kwImpOkWeg'); if (d['lotse.state'] || d['lotse.akte']) ortHinweis(b, rueck ? 'rueck' : o.og, 'kwImpOkOrt');
     if (d['lotse.akte'] && !nurMerkmal && eigene) { var ma = el('p', 'small', tt('kw.imp.altDa')); ma.id = 'kwImpOkAlt'; b.appendChild(ma); } // Rückweg: Der eigene Vorgang bleibt, mit Konto und Nummern
     if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
     b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); }));
