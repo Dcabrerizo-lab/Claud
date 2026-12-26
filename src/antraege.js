@@ -378,7 +378,7 @@ var Antraege = (function () {
     rechtsweg: rechtsweg, untaetigAb: untaetigAb, normiere: normiere, ausFormular: ausFormular, brief: brief, STATUS: STATUS, RECHTSWEG: RECHTSWEG,
     // Oberfläche
     speicherOrt: speicherOrt, init: init, neuLaden: neuLaden, render: render, stand: stand, naechstes: naechstes,
-    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s }; }); },
+    liste: function () { return liste().map(function (x) { return { id: x.id, s: x.e.s, ab: x.e.ab || '' }; }); },
     sprache: function () { if (bereit()) { render(); if (A()) A().render(); } },
     daten: function () { return bereit() ? daten : null; }, aendern: aendern, heute: heute, melde: function (text, rueck) { meldung($('antMsg'), text, rueck); },
     fuelltAus: function (id) { return !!(ctx.ausfuellen && ctx.ausfuellen(id)); },

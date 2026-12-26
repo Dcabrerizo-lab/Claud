@@ -16,6 +16,7 @@ const appNamen = Object.fromEntries([
   'Arbeitsplatz', 'PcAnsicht', 'Rahmen', // src/arbeitsplatz.js, src/pc-ansicht.js, src/seitenrahmen.js
   'Faelle', // src/faelle.js (Berater-Startseite „Fälle“)
   'Fallzeit', 'StatBeratung', // src/fallzeit.js, src/stat-beratung.js (Beratung abschließen)
+  'BescheidAbgleich', // src/bescheid-abgleich.js (Hinweis vor der Bescheid-Prüfung)
   'FormularStand', // src/formular-stand.js (passt ein erzeugtes Formular noch zu den Angaben?)
   'Statistik', // src/statistik.js (anonyme Statistik für Beratungsstellen)
   'Krypto', // src/krypto.js (gemeinsame Verschlüsselung für Vorgänge und Weitergabe)

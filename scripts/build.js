@@ -522,7 +522,7 @@ function render(opts = {}) {
     if (!aw.includes('/*AMTSSEITEN*/{}')) throw new Error('Marke /*AMTSSEITEN*/{} fehlt in src/antragsweg-app.js');
     antragswegCode = ANTRAGSWEG.map(read).join('') + aw.replace('/*AMTSSEITEN*/{}', () => JSON.stringify(seiten));
     parts.app = read('arbeitsplatz.js') + read('pc-ansicht.js') + parts.app; // Arbeitsplatz am PC für Beratungsstellen: nur zusammen mit dem Antragsweg
-    parts.ausfuellhilfe += read('antragsweg-lader.js') + read('rechenweg-lader.js'); // Rechenweg und „Was wäre, wenn?“ (nur Beratungsmodus mit Lizenz): Code im selben Modul
+    parts.ausfuellhilfe += read('antragsweg-lader.js') + read('rechenweg-lader.js') + read('bescheid-abgleich.js'); // Rechenweg und „Was wäre, wenn?“ (nur Beratungsmodus mit Lizenz): Code im selben Modul; Bescheid-Prüfung: Hinweis, wenn Antrag und Check auseinanderliegen
     parts.antraege += read('gleich.js') + read('aenderung.js') + read('antragsstand.js') + read('aenderung-app.js'); // „Das ändert sich für dich“ (nur SoLo Start; src/mehrarbeit.js steht im selben Skript dahinter)
   }
   // Variante mit ausgeblendeten Sprachen (SoLo Pflege & Rente: Paschtu, Somali), Umfang „voll“

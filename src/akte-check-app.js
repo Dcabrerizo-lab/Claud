@@ -7,7 +7,7 @@
 //  karte(ziel)             über dem Ergebnis: die Seite, wenn fällig, sonst klein „Im Antrag stehen andere Angaben – ansehen“
 //  nachAntwort()           der Antrag hat gespeichert
 // Beide Richtungen: Bei einem Widerspruch wählt die Person den richtigen Wert. Stimmt der Antrag, ändert sich der Check. Stimmt der Check, ändert sich der Antrag oder die Frage im Antrag geht auf, wenn der Check gröber ist.
-// Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, PIN, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“) }
+// Merker je Vorgang: lotse.akte-check (src/vorgaenge.js DATEN: verschlüsselt, PIN, mit dem Vorgang kopiert und gelöscht; nie in der Weitergabe) = { v, begonnen (war der Check da schon begonnen?), gesehen: { feld: kennung } der zuletzt gezeigten Liste, entschieden: { feld: kennung }, formular: { feld: kennung } (vor dem Erstellen „So lassen“), bescheid: { feld: kennung } (Bescheid-Prüfung: „Verglichen, der Check stimmt“, src/bescheid-abgleich.js) }
 // ctx (src/app.js): { an(), vorgang(), laden(key, cb), schreiben(key, text) → false wenn nicht gespeichert, check() → { state, begonnen, fragen: beantwortete Fragen }, setze(werte, fragen, plzNeu, zurueck), aendern(frage), frage(frage) öffnet die Frage im Antrag, tag(), neu() }
 /* global AkteCheck, AntragSprache, Rahmen */
 /* exported AkteCheckApp */
@@ -84,7 +84,7 @@ var AkteCheckApp = (function () {
     zeigen(); box.appendChild(m);
     // „Später“ und „Übernehmen“: gemerkt wird, welche Liste gezeigt war; sie kommt erst nach einer Änderung wieder
     // liste: ohne Ungelöstes. „Check stimmt“ gilt erst als erledigt, wenn der Antrag passt (Prüfer-Fund 26.12.2026)
-    var merken = function (entschieden, liste) { var alt = merker(); return ctx.schreiben(KEY, JSON.stringify({ v: 1, begonnen: ctx.check().begonnen, gesehen: passt ? alt.gesehen : AkteCheck.gesehenVon(liste), entschieden: entschieden, formular: passt ? Object.assign({}, alt.formular, AkteCheck.gesehenVon(liste)) : alt.formular || {} })) !== false; };
+    var merken = function (entschieden, liste) { var alt = merker(); return ctx.schreiben(KEY, JSON.stringify({ v: 1, begonnen: ctx.check().begonnen, gesehen: passt ? alt.gesehen : AkteCheck.gesehenVon(liste), entschieden: entschieden, formular: passt ? Object.assign({}, alt.formular, AkteCheck.gesehenVon(liste)) : alt.formular || {}, bescheid: alt.bescheid || {} })) !== false; };
     var schluss = function (erg) { if (fertig) { aussen.classList.remove('ac', 'ac-weit'); fertig(erg || {}); } /* das Blatt gehört danach wieder dem Antrag */ ctx.neu(); if (!fertig) { var b = document.querySelector('#acKarte .ac-ansehen') || document.getElementById('ergebnis'); if (b) b.focus({ preventScroll: true }); } melden(); };
     var uebernehmen = function () {
       if (!an() || ctx.vorgang() !== v) return; var y = lese();

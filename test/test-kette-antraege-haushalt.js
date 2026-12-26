@@ -23,18 +23,18 @@ async function lauf(rolle, lic) {
     const l = id === 'ggeld' ? r.gefragt.map((k) => k.split(':')).filter((k) => /^(haushalt|adresse|herkunft)$/.test(k[0]) && JC[k[1]]).map((k) => 'person/' + k[2] + '#' + JC[k[1]]) : r.gefragt.filter((k) => GEMEINSAM.test(k)).map((k) => k.replace('/wohnt#', '#'));
     const doppelt = l.filter((k) => gefragt[k]); ck(t + ': keine gemeinsame Frage zweimal', !doppelt.length, doppelt.map((k) => k + ' (schon in ' + gefragt[k] + ')')); l.forEach((k) => { gefragt[k] = gefragt[k] || id; });
     const w = alt[id] = await inhalt(s, id); ck(t + ': Name, Geburtsdatum, Anschrift', /Maria/.test(w) && /Beispiel/.test(w) && /04\.05\.1990/.test(w) && /Clarsbacher Straße/.test(w) && /67/.test(w) && /90419/.test(w), w.slice(0, 500)); if (id !== 'uvg') ck(t + ': Kinder', /Leo/.test(w) || /Mia/.test(w), w.slice(0, 400));
-    ck(t + ': nichts Kaputtes', !/undefined|\[object|NaN/.test(w)); s.w.AntragswegApp.schliessen();
+    ck(t + ': nichts Kaputtes', !/undefined|\[object|NaN/.test(w)); A.zu(s);
   }
   // Einmal ändern: neuer Nachname (Heirat) und neue Straße, beides im Jobcenter-Antrag; die Wohnung ist eine andere
   await A.direkt(s, 'ggeld'); s.w.Antragsweg.gehe('haushalt'); A.setzt(s, s.d.querySelectorAll('#aw [data-aw="nach"]')[0], 'Neumann'); klick(s, A.blatt(s).querySelector('.aw-weiter')); s.w.Antragsweg.gehe('adresse'); A.setzt(s, s.d.querySelector('#aw [data-aw="str"]'), 'Neuallee'); A.setzt(s, s.d.querySelector('#aw [data-aw="nr"]'), '9'); klick(s, A.blatt(s).querySelector('.aw-weiter'));
-  s.w.AntragswegApp.schliessen(); await A.gespeichert(s); ck(rolle + ': geändert gespeichert', /Neumann/.test(JSON.stringify(A.akte(s))) && /Neuallee/.test(JSON.stringify(A.akte(s))));
+  A.zu(s); await A.gespeichert(s); ck(rolle + ': geändert gespeichert', /Neumann/.test(JSON.stringify(A.akte(s))) && /Neuallee/.test(JSON.stringify(A.akte(s))));
   ck(rolle + ': Absender: neuer Name, alte Anschrift bis zur Umzugsfrage', s.$('bs-name').value === 'Maria Neumann' && s.$('bs-anschrift').value === 'Clarsbacher Straße 67', [s.$('bs-name').value, s.$('bs-anschrift').value]);
-  { await A.direkt(s, 'ggeld'); s.w.Antragsweg.gehe('wohnen'); const u = knopf(s, 'Ja, andere Wohnung', A.blatt(s)); ck(rolle + ': SoLo fragt, ob es eine andere Wohnung ist', !!u, A.blatt(s).textContent.slice(0, 200)); if (u) klick(s, u); await warte(5); s.w.AntragswegApp.schliessen(); ck(rolle + ': danach neue Anschrift im Absender', s.$('bs-anschrift').value === 'Neuallee 9', s.$('bs-anschrift').value); }
+  { await A.direkt(s, 'ggeld'); s.w.Antragsweg.gehe('wohnen'); const u = knopf(s, 'Ja, andere Wohnung', A.blatt(s)); ck(rolle + ': SoLo fragt, ob es eine andere Wohnung ist', !!u, A.blatt(s).textContent.slice(0, 200)); if (u) klick(s, u); await warte(5); A.zu(s); ck(rolle + ': danach neue Anschrift im Absender', s.$('bs-anschrift').value === 'Neuallee 9', s.$('bs-anschrift').value); }
   for (const id of ANTRAEGE) {
     const t = rolle + '/' + id + ' nach der Änderung'; await A.direkt(s, id); await K.warte(10); const hin = s.d.querySelector('#aw .aw-neu');
     ck(t + ': Hinweis, dass die gespeicherten Formulare neu nötig sind', !!hin && !hin.hidden && /Erstelle sie neu/.test(hin.textContent), hin && hin.textContent);
     if (id === 'ggeld') A.jobcenter(s, P, { grundmiete: '700' }); else { const r = A.fragen(s, P, Object.assign({}, ANTW, { str: 'Neuallee', nr: '9' }), 3); ck(t + ': wieder bis zum Schluss', !!r.ende && !r.fehler.length, [r.ende, r.fehler]); }
-    const w = await inhalt(s, id); ck(t + ': neuer Name und neue Straße', /Neumann/.test(w) && /Neuallee/.test(w), w.slice(0, 600)); ck(t + ': alter Name der Person und alte Straße nirgends', !/Beispiel, Maria|Maria Beispiel|Clarsbacher/.test(w), (w.match(/.{60}(Beispiel, Maria|Maria Beispiel|Clarsbacher).{40}/) || [])[0]); ck(t + ': Kinder behalten ihren Namen', !/Neumann, Leo|Leo Neumann|Neumann, Mia|Mia Neumann/.test(w)); s.w.AntragswegApp.schliessen();
+    const w = await inhalt(s, id); ck(t + ': neuer Name und neue Straße', /Neumann/.test(w) && /Neuallee/.test(w), w.slice(0, 600)); ck(t + ': alter Name der Person und alte Straße nirgends', !/Beispiel, Maria|Maria Beispiel|Clarsbacher/.test(w), (w.match(/.{60}(Beispiel, Maria|Maria Beispiel|Clarsbacher).{40}/) || [])[0]); ck(t + ': Kinder behalten ihren Namen', !/Neumann, Leo|Leo Neumann|Neumann, Mia|Mia Neumann/.test(w)); A.zu(s);
   }
   ck(rolle + ': keine Skriptfehler', !s.errors.length, s.errors.slice(0, 2)); s.w.close();
 }
