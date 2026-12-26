@@ -4843,7 +4843,8 @@
     "github"
    ],
    "turnus": "jede Änderung"
-  },  {
+  },
+  {
    "id": "bw-arbeitsplatz",
    "bereich": "Bedienung",
    "pruefung": "Arbeitsplatz am PC für Beratungsstellen: nur mit gültiger Lizenz, im Beratungsmodus, ab 1024 px, nie in der Ansicht für Ratsuchende (nichts im DOM, auch direkt aufgerufen); jeder Reiter öffnet die vorhandene Seite; Angaben aus derselben Akte und denselben Fragen, vor „Weiter“ nur Entwurf, nie still „nein“, „Später“ ohne Schleife; Anträge aufnehmen und zählen; Notiz nie in Akte oder Weitergabe; Fallwechsel zeigt nichts vom vorigen Fall; Reiter „Ergebnis“ als Liste mit einer Karte, Fragebogen nur auf Wunsch, „Fehlt noch“ mit Sprung, nichts klebt; Haushalt (auch weitere Personen), Miete oder Eigentum, Miethöhe und Arbeit der Akte gegen den Check, mit den echten Werten des Checks: bei Abweichung deutlicher Hinweis, ohne Unterschied keiner (P1); abgelaufene Frist heißt nie „nächste“ (M2); gleiche Kürzel in Kopf und Fallliste unterscheidbar (M3); aufgenommener Antrag wieder entfernbar, Antworten bleiben (M4); Kopf, Fläche und Notiz nie im Druck (M1); IBAN gilt nur mit richtiger Prüfziffer als „da“; Lizenz läuft bei offener Seite oder vor dem Neustart ab: leer, kein Skriptfehler, mit Gegenprobe; kein ständiges Neuzeichnen; Pfeiltasten",
@@ -5321,7 +5322,7 @@
   {
    "id": "af-bafoeg-pdf",
    "bereich": "Bedienung",
-   "pruefung": "Haushaltsakte → BAföG (Formblatt 01, 03, 04) und Datenblatt BAB/Ausbildungsgeld: jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; antragstellende Person, Eltern und Ehegatte nicht vertauscht, unverheirateter Partner und Stiefelternteil nie als Elternteil oder Ehegatte; Elterneinkommen nur aus dem vorletzten Kalenderjahr vor dem Bewilligungszeitraum, eigene Einnahmen nur für diesen Zeitraum, Veränderliches nur aus dem laufenden Kalendermonat; Bewilligungszeitraum nie vor dem Antragsmonat; Werdegang ohne Lücke bis heute; Person mit unbekanntem Geburtsdatum oder Namen verschwindet nie; Vermögen und Alter am Tag des Antrags; Einkommen je Jahr (Geschwister mit verschiedenen Zeiträumen); alles Gefragte im BAB-Datenblatt; Widersprüche zur Akte; was nicht passt, aufs Beiblatt mit Kopf und Zeile; vertauschte Kreuzwerte ja/nein in Formblatt 04; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Einwilligung nie; Person außerhalb der Akte nie mit Namen oder Einkommen einer Person der Akte vermischt; Post an die Person mit Sorgerecht nur, wenn es eine gibt",
+   "pruefung": "Haushaltsakte → BAföG (Formblatt 01, 03, 04) und Datenblatt BAB/Ausbildungsgeld: Altersgründe nach § 11 Abs. 3 am Beginn der Ausbildung geprüft, nicht am Beginn des Zeitraums (mit 29 begonnen, jetzt 30); jeder Schlüssel genau ein Feld; jede offene Angabe gemeldet und nichts dafür eingetragen; antragstellende Person, Eltern und Ehegatte nicht vertauscht, unverheirateter Partner und Stiefelternteil nie als Elternteil oder Ehegatte; Elterneinkommen nur aus dem vorletzten Kalenderjahr vor dem Bewilligungszeitraum, eigene Einnahmen nur für diesen Zeitraum, Veränderliches nur aus dem laufenden Kalendermonat; Bewilligungszeitraum nie vor dem Antragsmonat; Werdegang ohne Lücke bis heute; Person mit unbekanntem Geburtsdatum oder Namen verschwindet nie; Vermögen und Alter am Tag des Antrags; Einkommen je Jahr (Geschwister mit verschiedenen Zeiträumen); alles Gefragte im BAB-Datenblatt; Widersprüche zur Akte; was nicht passt, aufs Beiblatt mit Kopf und Zeile; vertauschte Kreuzwerte ja/nein in Formblatt 04; unbekannte, falsche oder benutzte Datei → nichts eintragen; Unterschrift, Datum, Einwilligung nie; Person außerhalb der Akte nie mit Namen oder Einkommen einer Person der Akte vermischt; Post an die Person mit Sorgerecht nur, wenn es eine gibt",
    "herkunft": "Entscheidung David 25.12.2026 (Automatisierung vor dem Pilot)",
    "art": "automatisch",
    "risiko": "hoch",
@@ -7806,6 +7807,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-lohn",
+   "bereich": "Bedienung",
+   "pruefung": "Lohnabrechnung vom Foto: viele Layouts, jede Verwechslungsart (Steuer-Brutto, Auszahlung, Jahreswert, Stunden, Einmalzahlung, mehrere Firmen) ergibt nie einen falschen Wert, sondern leer mit Grund",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-lohn"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antrag-sprache",
    "bereich": "Sprachen",
    "pruefung": "Antragsweg in 12 Sprachen: gleiche Platzhalter, Zahlen, Fragezeichen und Amtsbegriffe je Übersetzung, richtige Anrede, Namen und Eingaben nie übersetzt, Fehlendes bleibt deutsch und wird gezählt, Aufzählungen nur ganz oder gar nicht übersetzt; Klick-Code vergleicht weiter den deutschen Text",
@@ -7825,6 +7845,163 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-zweite-arbeit",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Papier ersetzt still eine andere Angabe derselben Art“: Lohnabrechnung einer zweiten Firma → drei gleich starke Knöpfe (statt des alten, beides, so lassen), bei mehreren Löhnen Frage welcher, abweichender Arbeitgeber genannt; Übersicht = Akte; andere Löhne, Einnahmen und die Anschrift der ersten Arbeit bleiben; Gegenproben gleicher Lohn, gleiche Firma, kein Lohn",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-zweite"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-einmalzahlung",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „einmalige Zahlung steckt im Monatslohn“: elf weitere Bezeichnungen (Zuwendung, Einmalbezug, Sonstige Bezüge, JSZ, Jahresleistung …), Betrag in der Folgezeile, Wort ohne lesbaren Betrag → nur unsicher; Teilmonat, Wochenlohn, Jahreswerte → unsicher mit Grund; Überstunden und Zuschläge → Betrag bleibt, unsicher mit Hinweis; Abrechnung älter als 12 Monate → unsicher; Gegenproben 0,00, Abzug, kumuliert, SV-Tage 30, Wochenstunden",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-einmal"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-pauschal",
+   "bereich": "Bedienung",
+   "pruefung": "„Ein Betrag für alles“ und Papier mit einzelnen Beträgen: einmal vorab gefragt, umgestellt erst beim Übernehmen und nur, wenn ein einzelner Betrag gilt; verborgene alte Einzelbeträge nie als „steht jetzt im Antrag“ und beim Umstellen geleert; Übersicht stimmt in jedem Weg (bleibt, einzeln, teilweise, alle weggelassen, ändern hin und zurück) mit der Akte überein",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-pauschal"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-beleg-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "„Vom Papier übernehmen“: jeder gezeigte Text, jeder Grund und Hinweis in allen 12 Sprachen übersetzt; Werte und Text vom Papier bleiben unverändert",
+   "herkunft": "Auftrag 25.12.2026 (Antragsweg in allen Sprachen)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-belege.js#beleg-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-fremdes-papier",
+   "bereich": "Bedienung",
+   "pruefung": "Papier mit anderem Namen wird auch bei nur einer Person im Haushalt gemeldet; Mietvertrag auf den Partner ohne Sperrfrage; „Kaltmiete und Nebenkosten“ in einem Betrag bleibt leer; Mieterhöhung: derzeitige, aktuelle, zurzeit gezahlte Miete ist die alte, neue Miete nur unsicher",
+   "herkunft": "Opus-Prüfung 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-fremd",
+    "test/test-belege.js#beleg-mietbetrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-miete",
+   "bereich": "Bedienung",
+   "pruefung": "Mietvertrag vom Foto: Kaltmiete, Nebenkosten, Heizung mit Probe gegen die Gesamtmiete; Kaution, Preis je m², alte Miete, Abrechnung und Heizung in den Nebenkosten nie verwechselt",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-miete"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-karte-ausweis",
+   "bereich": "Bedienung",
+   "pruefung": "Gesundheitskarte und Ausweis vom Foto: Nummern und Ausweis nur mit gültiger Prüfziffer, Papier einer anderen Person erkannt, unsicher Gelesenes nie vorausgewählt",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-karte",
+    "test/test-belege.js#beleg-ausweis",
+    "test/test-belege.js#beleg-person",
+    "test/test-belege.js#beleg-unsicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-uebernehmen",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Vom Papier übernehmen in der App: jeder Wert bestätigt, andere Angabe nie still ersetzt, Vorgangswechsel und Zurück beim Lesen ohne Folgen, vom Papier bleibt nichts gespeichert, Nummern nie in der Haushaltsakte, Unterlagenliste nur mit Haken; zweite Firma im Jobcenter-Antrag; während der Bestätigung „Noch nicht übernommen“ statt „Alles ist gespeichert“; am PC Knöpfe gleich breit, ein linker Rand",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-ziele",
+    "test/test-belege-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antrag-sprache-browser",
    "bereich": "Sprachen",
    "pruefung": "Alle 15 Anträge im Browser: jeder sichtbare Text findet in jeder vollständigen Sprache eine Übersetzung, nichts halb übersetzt; Arabisch von rechts nach links; Lese-Blatt zweisprachig ohne Lücke, „nicht abgeben“, Unterschrift und Stelle, Konto und Nummern nie; Angaben im Antrag bleiben deutsch; kein seitliches Scrollen",
@@ -7833,6 +8010,433 @@
    "risiko": "mittel",
    "test": [
     "test/test-antrag-sprache-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-vergleich",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Hat sich etwas geändert? Vergleich mit dem Stand des Antrags (src/aenderung.js): Miete, Lohn, Kind geboren, 6/18/25, Partner, Umzug, mehrere kleine Änderungen zusammen, neue Werte; ohne Änderung meldet kein Fall der Fallbibliothek etwas, Rundung nie",
+   "herkunft": "Ideen von David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-gleich",
+    "test/test-aenderung.js#aend-faelle"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-folge",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Was nach einer Änderung zu tun ist: Schwellen § 27 WoGG (10 % und 15 %, ab 2027 drei Monate), Kinderzuschlag für sechs Monate fest (§ 6a Abs. 7 BKGG), Mitteilung nach § 60 SGB I, § 68 EStG, § 6 UVG; ohne amtlichen Beleg nur nachfragen",
+   "herkunft": "Ideen von David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-folge"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-datenschutz",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Momentaufnahme je Antrag: nur nötige Felder, keine Namen und Geburtsdaten, fremde Daten geprüft, geht bei der Weitergabe nie mit",
+   "herkunft": "Ideen von David 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-auszug",
+    "test/test-aenderung.js#aend-ablage",
+    "test/test-aenderung.js#aend-weitergabe"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-melden",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Meldepflicht nie verschwiegen: bei abgeschicktem oder bewilligtem Antrag und geänderter Angabe steht in jedem Fall der Fallbibliothek mindestens „vielleicht melden“; Personen, Umzug, Wechsel des Wegs, Kind 18/25, Bescheid ohne Ergebnis, Folgeantrag neben laufender Bewilligung",
+   "herkunft": "Opus-Prüfung 25.12.2026 (eef4532a, E1–E5)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-melden"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-bescheid",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Bescheid gehört zum richtigen Antrag: bei mehreren offenen Anträgen erst zuordnen, Widerspruch und seine Antwort bleiben beim selben Antrag, Enddatum am bewilligten Antrag",
+   "herkunft": "Opus-Nachprüfung 25.12.2026 (6485c98b, N1–N3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#aend-bescheid"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-kinder",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Andere Kinder im Haushalt werden nie als Älterwerden verschluckt: melden und fragen, ob noch dieselben Kinder da sind; echtes Älterwerden fragt nicht",
+   "herkunft": "Opus-Nachprüfung 25.12.2026 (6485c98b, N1–N3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-kinder"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-unklar",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "„Kein großer Unterschied“ nur bei zwei vergleichbaren Beträgen, sonst „kann den Unterschied nicht berechnen“; unklarer Weg heißt unklar, nicht unverändert",
+   "herkunft": "Opus-Nachprüfung 25.12.2026 (6485c98b, N1–N3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-unklar"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-ansicht",
+   "bereich": "Bedienung",
+   "pruefung": "„Das ändert sich für dich“ im echten Browser: Merken bei „abgeschickt“/„Bescheid da“, Karte nur bei einem Ergebnis, je Leistung ein Knopf, Brief, Rückfragen, Wegklicken genau für diese Änderung, nicht berechenbar nie „unverändert“; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste; Zurück, Arabisch, Schrift 200 %, Handy/PC",
+   "herkunft": "Auftrag David 25.12.2026 (Hinweis bei geänderten Angaben)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-app"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-widerspruch",
+   "bereich": "Bedienung",
+   "pruefung": "Neuer Bescheid nach Widerspruch: SoLo fragt neu, ob bewilligt wurde; bis zur Antwort wird die Meldepflicht nicht verschwiegen (vorher ja/nein × danach ja/nein)",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-widerspruch"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-korrigieren",
+   "bereich": "Bedienung",
+   "pruefung": "Jede Ja/Nein-Antwort zu einem Antrag steht am Eintrag, lässt sich sofort zurücknehmen und nach einem Neustart ändern, auch bei zwei Anträgen und „Nichts davon“",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-korrigieren"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-hin-zurueck",
+   "bereich": "Bedienung",
+   "pruefung": "Nach „Erledigt“ meldet sich jede weitere Änderung, auch zurück auf den alten Wert und wieder hin; der Stand des Antrags wird nie überschrieben",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-hin-zurueck"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-damals",
+   "bereich": "Bedienung",
+   "pruefung": "Vergleichstag je Leistung; rückdatiert abgeschickt: Vergleich nur, wenn die Angaben damals dieselben waren",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-damals"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-brief-anschrift",
+   "bereich": "Bedienung",
+   "pruefung": "Brief „Änderung mitteilen“ nennt nie die alte Anschrift als neue und nichts über Pflege oder Gesundheit",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-brief-anschrift"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-bis",
+   "bereich": "Bedienung",
+   "pruefung": "Ende der Bewilligung: freiwillig abgefragt, Hinweis vor dem Ende; ohne Datum immer der Satz, im Bescheid nachzusehen",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-app-browser.js#aend-bis"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-ende",
+   "bereich": "Rechnen/Recht",
+   "pruefung": "Ende der Bewilligung: je Leistung die richtige Art (neuer Antrag, BAföG 100 Tage vorher, Krankengeld: rechtzeitig wieder krankschreiben lassen, endet ohne Folgeantrag, Sozialamt prüft weiter, nachsehen, Rente auf Zeit); nie „neuer Antrag“, wo es keinen gibt; Unterhaltsvorschuss ohne Enddatum",
+   "herkunft": "Amtliche Prüfung 25.12.2026 (WoGG § 25, BKGG § 6a, SGB II § 41, SGB III § 69, BAföG § 50, SGB VI § 102 u. a.)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung.js#aend-ende",
+    "test/test-aenderung-app-browser.js#aend-ende"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-rs",
+   "bereich": "Bedienung",
+   "pruefung": "Ansicht für Ratsuchende im Beratungsmodus: Änderungs-Hinweis ansehen ja, beantworten, ändern und wegklicken nein",
+   "herkunft": "Opus-Prüfung 25.12.2026 (10774294)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-rs.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-zustaende",
+   "bereich": "Bedienung",
+   "pruefung": "Jeder erreichbare Zustand Antrag × Folgeantrag × Antwort × Bescheid: nie „nicht bewilligt“ ohne ausdrückliches Nein, nach „Bescheid da“ immer eine Frage, ohne früheren Stand offen gesagt, Speichern und Laden ändert nichts",
+   "herkunft": "Opus-Prüfung 25.12.2026 (92f12314, F1)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-aenderung-zustaende.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-stand",
+   "bereich": "Bedienung",
+   "pruefung": "Zustand der Anträge je Leistung: jede Folge von Schritten bis Tiefe 7 gegen ein eigenes Modell – Anzeige widerspricht nie der letzten Antwort, nie abgelehnt oder bewilligt ohne Antwort, Vergleich immer mit dem letzten bewilligten, sonst laufenden Antrag; Speichern und Laden, fremde Daten",
+   "herkunft": "Opus-Prüfung 25.12.2026 (98fb5dba, F2)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-durchlauf",
+    "test/test-antragsstand.js#stand-ablage"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-gegen",
+   "bereich": "Bedienung",
+   "pruefung": "Widerspruch wird nie ohne Grundlage einem Bescheid zugeordnet: bei mehreren Anträgen fragt SoLo „Gegen welchen Bescheid ist der Widerspruch?“; ein abgelehnter Antrag bleibt dafür wählbar; eine berichtigte frühere Antwort zieht den neuen Bescheid nicht an sich",
+   "herkunft": "Opus-Prüfung 25.12.2026 (64c1e7e0, G1–G3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-widerspruch",
+    "test/test-aenderung-app-browser.js#aend-gegen"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-zurueck",
+   "bereich": "Bedienung",
+   "pruefung": "„Abgeschickt“ zurück auf „Vorbereitet“: der Antrag läuft nicht mehr, die Erinnerung ans Ende der Bewilligung ist wieder da",
+   "herkunft": "Opus-Prüfung 25.12.2026 (64c1e7e0, G1–G3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-zurueck",
+    "test/test-aenderung-app-browser.js#aend-vor"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-datum",
+   "bereich": "Bedienung",
+   "pruefung": "Datumsfelder: ein altes „Abgeschickt am“ oder „Bescheid vom“ wird nie für einen neuen Antrag oder Bescheid vorbelegt (daran hängen Fristen); beim Berichtigen bleibt es stehen",
+   "herkunft": "Opus-Prüfung 25.12.2026 (64c1e7e0, G1–G3)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-datum",
+    "test/test-aenderung-app-browser.js#aend-datum"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "ae-schritt",
+   "bereich": "Bedienung",
+   "pruefung": "„Stand ändern“: ein Schritt vor und derselbe Schritt zurück ergibt für alle Paare genau den vorigen Zustand, direkt oder nach „Nein“ auf „Hast du wirklich …?“; ein Widerspruch oder neuer Antrag verschwindet nie still; nach „Vorbereitet“ kein altes Datum",
+   "herkunft": "Opus-Prüfung 25.12.2026 (4a3a2214, H1/H2)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-antragsstand.js#stand-schritt",
+    "test/test-aenderung-app-browser.js#aend-schritt"
    ],
    "fassungen": [
     "start"

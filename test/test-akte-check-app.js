@@ -9,7 +9,7 @@
 'use strict';
 const K = require('./kette-hilfe.js'), H = require('./kette-antraege-hilfe.js'), TL = require('./profi-testlizenz.js'), A = require('../src/akte.js'), V = require('../src/vorgaenge.js'), WE = require('../src/weitergabe.js');
 const { ck, ende } = K.pruefer('akte-check-app');
-const J = JSON.stringify, d = new Date(), JAHR = d.getFullYear(), TAG = JAHR + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); // testguete: ok die App rechnet hier mit dem echten Tag (Alter der Kinder, Bestätigung des Haushalts)
+const J = JSON.stringify, d = new Date(), JAHR = d.getFullYear(), TAG = JAHR + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); // testguete: ok Merker „gesehen“ gilt nur für heute, die App rechnet mit dem echten Datum
 const tx = (e) => (e ? e.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim() : '');
 function akte(tu) {
   const lohn = (b) => [{ art: 'Lohn', betrag: b, turnus: 'monat' }];
@@ -35,6 +35,9 @@ const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(
   ck('ergebnis: ohne Auswahl wird nichts übernommen, es steht da, was fehlt', J(st(s)) === vor && /Bitte wähle noch aus: .*Miete/.test(tx(karte(s).querySelector('.ac-meldung'))) && zeile(s, 'miete').classList.contains('fehlt'), tx(karte(s).querySelector('.ac-meldung')));
   waehle(s, 'erwachsene', 'akte'); ck('ergebnis: „zwei Personen“ gewählt: zweites Einkommen erscheint', !zeile(s, 'einkommen2').hidden);
   s.w.__solo.set(Object.assign({}, st(s))); await K.warte(60); ck('ergebnis: neu gezeichnet: Auswahl bleibt', !!karte(s) && zeile(s, 'erwachsene').querySelector('input[value="akte"]').checked);
+  { // „Das ändert sich für dich“ wartet, solange Check und Antrag sich widersprechen; danach kommt sie
+    const kam = async (a) => { const x = await neu(a); x.w.__solo.set(Object.assign({}, CHECK)); x.w.__solo.speichern(); const an = x.w.Antraege; an.aendern((d) => { d.a.wohngeld = x.w.AntragsStand.laeuftSchon(x.w.Aenderung.merken({ angaben: Object.assign({}, CHECK, { miete: 300 }) }, 'wohngeld', an.heute(), 'abgeschickt')); }); await K.warte(300); K.nav(x, 'start'); await K.warte(900); K.nav(x, 'ordner'); K.nav(x, 'start'); await K.warte(200); const r = { faellig: x.w.AntragswegApp.checkFaellig(), karte: !!x.$('aendStart') }; x.w.close(); return r; };
+    const mit = await kam(akte()), ohne = await kam(null); ck('ergebnis: „Das ändert sich für dich“ wartet auf die Klärung', mit.faellig === true && !mit.karte, mit); ck('ergebnis: Gegenprobe: ohne Antrag im Vorgang wartet nichts, die Karte kommt', ohne.faellig === false && ohne.karte, ohne); }
   // ---------- uebernehmen ----------
   waehle(s, 'miete', 'akte'); if (zeile(s, 'gebJahr')) waehle(s, 'gebJahr', 'akte'); los(s).click(); await K.warte(500);
   ck('uebernehmen: nur Bestätigtes ist im Check', st(s).adults === 2 && st(s).miete === 680 && st(s).ek2Brutto === 520 && st(s).ek2Art === 'lohn' && st(s).gebJahr === 1988, st(s)); ck('uebernehmen: danach keine Seite und kein Satz mehr', !karte(s), tx(karte(s)));
@@ -42,7 +45,7 @@ const blatt = async (s) => { s.w.AntragswegApp.oeffnen('wohngeld'); await K.bis(
   s.$('undoBtn').click(); await K.warte(500); ck('uebernehmen: Rückgängig stellt den Check wieder her, die Seite springt nicht wieder auf', J(st(s)) === vor && !!karte(s) && karte(s).className === 'ac-klein-satz', [vor, J(st(s)), karte(s) && karte(s).className]);
   ck('uebernehmen: keine Skriptfehler', !s.errors.length, s.errors); s.w.close();
   // Leerer Check: nur die übernommenen Fragen gelten als beantwortet
-  s = await neu(akte((a) => { a.pauschal = 'ja'; a.pauschalmiete = '680'; a.personen[2].jn.wechselmodell = 'ja'; })); await new Promise((r) => s.w.AntragswegApp.laden(r)); const kb = s.d.createElement('div'); s.d.body.appendChild(kb); let fertig = 0;
+  s = await neu(akte((a) => { a.pauschal = 'ja'; a.pauschalmiete = '680'; a.personen[2].jn.wechselmodell = 'ja'; })); await new Promise((r) => (s.w.AntragswegApp.laden ? s.w.AntragswegApp.laden(r) : r())); const kb = s.d.createElement('div'); s.d.body.appendChild(kb); let fertig = 0;
   ck('uebernehmen: leerer Check: Eindeutiges ist vorgewählt', s.w.AkteCheckApp.seite(kb, () => { fertig++; }, false) === true && zeile(s, 'erwachsene', kb).querySelector('input').checked, tx(kb));
   ck('uebernehmen: Miete in einem Betrag ist nicht vorgewählt und fragt nach Strom', !zeile(s, 'miete', kb).querySelector('input').checked && /Ist der Betrag ohne Strom\?/.test(tx(zeile(s, 'miete', kb)))); los(s, kb).click(); await K.warte(500);
   ck('uebernehmen: leerer Check: Bestätigtes drin, der Rest bleibt eine offene Frage', fertig === 1 && st(s).adults === 2 && st(s).gebJahr === 1988 && !st(s).miete && ['adults', 'plz', 'gebJahr', 'ek1Art'].every((k) => sf(s).ja.includes(k)) && !['kids', 'miete', 'vermoegen', 'bezug'].some((k) => sf(s).ja.includes(k)), [st(s), sf(s)]);

@@ -5280,6 +5280,7 @@
   function usOffen(a) { return !!usAktiv[a]; }
   function usZeigen(a, seite, fokus) {
     if (a === 'ordner' && seite && !ordnerTeil(seite)) seite = ''; // Umfang: ausgeblendete Unterseite (alte Adresse, Suche) → Übersicht
+    if (a === 'ordner' && !seite && fokus && usAktiv.ordner === 'aenderung') seite = 'antraege'; // „Das ändert sich für dich“: eine Ebene hoch ist „Meine Anträge“ (src/aenderung-app.js)
     var war = usAktiv[a]; usAktiv[a] = seite || '';
     var liste = a === 'einst' ? $('einstListe') : $('ordnerHaupt');
     liste.hidden = !!seite;
@@ -5320,7 +5321,7 @@
     // „Als Nächstes“ ganz oben: die nächste offene Frist (src/fristen.js) als auffällige weiße Karte; Tippen öffnet die Fristen-Unterseite.
     // Ohne offene Frist kein Kasten. Bei mehreren Vorgängen steht dabei, zu welchem Vorgang die Frist gehört.
     var fo = null; if (window.FristenOrdner) { try { fo = ordnerTeil('fristen') ? FristenOrdner.stand() : null; } catch (e) {} FristenOrdner.render(); zsFristen(); }
-    if (window.Antraege) Antraege.render();
+    if (window.Antraege) { Antraege.render(); if (window.AenderungApp) AenderungApp.render(); }
     // Vorgang von Ratsuchenden: Hinweis oben (Sprache, Text in anderer Schrift), bis er ausgeblendet wird (2-W1)
     if (window.Weitergabe && Weitergabe.herkunftHinweis && $('kwHerkunft')) Store.get('lotse.herkunft', function (v) { Weitergabe.herkunftHinweis($('kwHerkunft'), v, function () { if (/"von":"rs"/.test(v || '')) Store.set('lotse.herkunft', '{"v":1,"von":"rs","weg":true}'); else Store.remove('lotse.herkunft'); }); }); // ausgeblendet; dass der Vorgang von Ratsuchenden kam, bleibt gemerkt (kwNrErlaubt)
     if (window.Klient && Klient.rsNeu) Klient.rsNeu();
@@ -6371,6 +6372,14 @@
       // „Bescheid prüfen“ (Stand „Bescheid da“): Prüfung der Stelle öffnen, Datum aus „Meine Anträge“ nur in ein leeres Feld
       bescheid: function (art, datum, nachWid) { oeffneVon('briefe', false); briefOeffnen(art); if ((datum || nachWid) && window.PruefpaketLesen && window.PruefpaketLesen.datum) window.PruefpaketLesen.datum(art, datum, nachWid); }
     });
+    // „Das ändert sich für dich“ (src/aenderung-app.js, nur SoLo Start): Vergleich mit dem Stand der Anträge
+    if (window.AenderungApp) AenderungApp.init({
+      t: t, lang: function () { return lang; }, angaben: function () { return started && edited ? state : null; },
+      anschrift: function () { return person.strasse ? { str: person.strasse, plz: state.plz, ort: String(person.ort || '').replace(/\d/g, '') } : null; },
+      akte: function () { var a = null; Store.get('lotse.akte', function (v) { try { a = v ? JSON.parse(v) : null; } catch (e) { a = null; } }); return a; },
+      zeigen: function () { herkunft = {}; zeigeAnsicht('ordner', false); usZeigen('ordner', 'aenderung', true); }, zurueck: function () { usZeigen('ordner', 'antraege', true); },
+      check: function () { oeffneVon('leistungen', true); }, startAus: function () { return document.documentElement.classList.contains('ber-an'); }, warten: function () { return !!window.AntragswegApp && AntragswegApp.checkFaellig(function () { AenderungApp.render(); }); }, nurLesen: function () { return !!rsAnsicht; } // Ansicht für Ratsuchende: nur ansehen
+    });
   }
   // Ausfüllhilfe für die 5 häufigsten Anträge (src/ausfuellhilfe.js, docs/AUSFUELLHILFE.md): nur mit Schalter AUSFUELLHILFE.
   // Einstieg: Knopf je Antrag in der Antragsmappe (data-afh) und Knopf „Antragsformular ausfüllen“ in der Brief-Karte „Antragsformular“ (#afStart in SoLo Start).
@@ -6534,7 +6543,17 @@
         hole: function (id) { return plug('Vordruck').hole({ id: id }).then(function (r) { var bin = atob(r.data), z = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) z[i] = bin.charCodeAt(i); return { bytes: z, von: r.von }; }); },
         behalte: function (id) { return plug('Vordruck').behalte({ id: id }).catch(function () {}); }
       } : null,
-      scan: NATIVE && plug('Camera') && plug('TextRecognition') ? kameraText : null // Ausweis: Foto wird auf dem Gerät gelesen und gelöscht; im Browser liest Tesseract die Zeilen mit <<< nicht zuverlässig
+      // Vom Papier übernehmen (src/belege-seite.js): App = Dokument-Scanner bzw. Kamera (Karten: Kamera), Foto danach gelöscht; dazu PDF vom Gerät. Browser = Foto oder PDF, gelesen im Browser. Ausweis nur in der App:
+      // Tesseract liest die Zeilen mit <<< nicht zuverlässig. unsicher: Wörter, die die Texterkennung selbst für unsicher hält
+      beleg: {
+        foto: NATIVE && plug('Camera') && plug('TextRecognition') ? function (art) { return art === 'ausweis' || art === 'karte' ? kameraText() : fotoText(); } : null, nurPdf: NATIVE,
+        datei: function (f, merk) { return istPdf(f) ? pdfLesen(f, null, merk) : NATIVE ? Promise.reject(new Error('nur PDF')) : ocr(f, merk); }
+      },
+      // Unterlagenliste der Antragsmappe: nur ein Punkt, der genau diese eine Sache meint
+      unterlage: {
+        kann: function (sache) { return !!(started && edited && lastOut) && unterlagenPlan(pickedIds()).liste.some(function (p) { return p.sachen.length === 1 && p.sachen[0] === sache && !p.ab; }); },
+        ab: function (sache) { haken['u|' + sache] = true; Store.set('lotse.haken', JSON.stringify(haken)); if (lastOut) buildMappe(); }
+      }
     });
   }
   // Schulden-Liste (src/schulden.js): je Vorgang (lotse.schulden in Vorgaenge.DATEN), mit PIN verschlüsselt, kopiert und gelöscht.
