@@ -33,7 +33,7 @@ function starte(html, mem, beobachte, asyncSpeicher) {
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
     beforeParse(w) {
-      w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+      w.__SOLO_TEST__ = true; w.__SOLO_EINZELPIN__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
       w.confirm = () => true;
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });
       Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });

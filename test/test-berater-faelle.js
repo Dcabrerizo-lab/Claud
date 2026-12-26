@@ -17,6 +17,7 @@
 // Aufruf: node test/test-berater-faelle.js
 'use strict';
 const K = require('./kette-hilfe.js');
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
 const TL = require('./profi-testlizenz.js');
 const W = require('../src/weitergabe.js');
 const I18N = require('../dist/i18n.js');

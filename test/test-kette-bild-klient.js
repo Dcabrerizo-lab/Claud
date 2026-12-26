@@ -5,6 +5,7 @@
 // Herunterladen ohne Teilen-Funktion, Schließen vergisst den Inhalt; Gesprächsansicht zweispaltig. Qualitätstor Punkt 3, Issue #357.
 // Aufruf: node test/test-kette-bild-klient.js (Referenz neu: BILD_NEU=1)
 'use strict';
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge (seit 26.12.2026 nicht mehr neu sperren)
 const H = require('./kette-bild/hilfe.js');
 const TL = require('./profi-testlizenz.js');
 const B = require('./kette-bescheid/briefe.js');

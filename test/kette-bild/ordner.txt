@@ -4846,9 +4846,6 @@
 +   div#ordnerAntraege.unterseite data-seite="antraege" [versteckt]
 +   div#ordnerAenderung.unterseite data-seite="aenderung" [versteckt]
 === ber 2: Vorgang Familie A
-@@ 39 -0 +2
-+           button#vgGSperrenEins.chip aria-expanded="false"
-+             "Mit PIN sperren"
 @@ 48 -0 +14
 +           "„Familie A“ ist geöffnet."
 +         div#vgAngebot.karte-hinweis.vg-angebot role="group"
@@ -4938,13 +4935,11 @@
 @@ 18 -1 +1
 -               "Keine offene Frist"
 +               "Alle Fristen (1)"
-@@ 35 -29 +0
+@@ 35 -27 +0
 -       div#setHaushalte.vg-gruppe.vg-unten
 -         div.vg-kopf
 -           h3#vgH.vh tabindex="-1"
 -             "Gespeicherte Vorgänge"
--           button#vgGSperrenEins.chip aria-expanded="false"
--             "Mit PIN sperren"
 -         ul.vg-liste
 -           li.vg-plus-li
 -             button#vgPlus.vg-plus.vg-zeile aria-expanded="false"
@@ -5276,24 +5271,20 @@
 -       "Bearbeiten"
 +     button#vgBearb.chip aria-pressed="true"
 +       "Fertig"
-@@ 19 -0 +9
+@@ 19 -0 +7
 +       div.btns
 +         button.chip aria-label="Umbenennen: Familie A"
 +           "Umbenennen"
 +         button.chip aria-label="Kopie zum Ausprobieren: Familie A"
 +           "Kopie zum Ausprobieren"
-+         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A"
-+           "Mit PIN sperren"
 +         button.chip.vg-weg aria-label="Löschen: Familie A"
 +           "Löschen"
-@@ 30 -0 +9
+@@ 30 -0 +7
 +       div.btns
 +         button.chip aria-label="Umbenennen: Familie B"
 +           "Umbenennen"
 +         button.chip aria-label="Kopie zum Ausprobieren: Familie B"
 +           "Kopie zum Ausprobieren"
-+         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie B"
-+           "Mit PIN sperren"
 +         button.chip.vg-weg aria-label="Löschen: Familie B"
 +           "Löschen"
 === ber 8: Vorgang gelöscht
@@ -5303,12 +5294,10 @@
 @@ 3 -1 +1
 -     h3#vgH tabindex="-1"
 +     h3#vgH.vh tabindex="-1"
-@@ 5 -2 +2
+@@ 5 -2 +0
 -     button#vgBearb.chip aria-pressed="true"
 -       "Fertig"
-+     button#vgGSperrenEins.chip aria-expanded="false"
-+       "Mit PIN sperren"
-@@ 8 -40 +0
+@@ 8 -36 +0
 -     li
 -       button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
 -         span.vg-kreis
@@ -5325,8 +5314,6 @@
 -           "Umbenennen"
 -         button.chip aria-label="Kopie zum Ausprobieren: Familie A"
 -           "Kopie zum Ausprobieren"
--         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A"
--           "Mit PIN sperren"
 -         button.chip.vg-weg aria-label="Löschen: Familie A"
 -           "Löschen"
 -     li.vg-offen
@@ -5345,11 +5332,9 @@
 -           "Umbenennen"
 -         button.chip aria-label="Kopie zum Ausprobieren: Familie B"
 -           "Kopie zum Ausprobieren"
--         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie B"
--           "Mit PIN sperren"
 -         button.chip.vg-weg aria-label="Löschen: Familie B"
 -           "Löschen"
-@@ 69 -0 +5
+@@ 65 -0 +5
 + div#undoBar.undo
 +   span#undoText
 +     "„Familie A“ ist gelöscht."
@@ -5362,12 +5347,10 @@
 @@ 3 -1 +1
 -     h3#vgH.vh tabindex="-1"
 +     h3#vgH tabindex="-1"
-@@ 5 -2 +2
--     button#vgGSperrenEins.chip aria-expanded="false"
--       "Mit PIN sperren"
+@@ 5 -0 +2
 +     button#vgBearb.chip aria-pressed="false"
 +       "Bearbeiten"
-@@ 8 -0 +22
+@@ 6 -0 +22
 +     li
 +       button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
 +         span.vg-kreis
@@ -5390,7 +5373,7 @@
 +             "geöffnet"
 +         span.vg-haken
 +           "✓"
-@@ 29 -5 +0
+@@ 27 -5 +0
 - div#undoBar.undo
 -   span#undoText
 -     "„Familie A“ ist gelöscht."
@@ -5407,7 +5390,7 @@
 -       button.vg-zeile data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
 +     li.vg-offen
 +       div.vg-zeile aria-current="true" data-vg-name="Familie A" data-vg-id="637aa07ee1ea"
-@@ 16 -3 +12
+@@ 16 -3 +10
 -             "Zuletzt geändert am 14.12.2026"
 -         span.zeile-pfeil
 -           "›"
@@ -5419,8 +5402,6 @@
 +           "Umbenennen"
 +         button.chip aria-label="Kopie zum Ausprobieren: Familie A"
 +           "Kopie zum Ausprobieren"
-+         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A"
-+           "Mit PIN sperren"
 +         button.chip.vg-weg aria-label="Löschen: Familie A"
 +           "Löschen"
 @@ 20 -1 +1
@@ -5432,14 +5413,12 @@
 @@ 25 -1 +1
 -             "Familie B"
 +             "Familie A (Kopie)"
-@@ 30 -0 +29
+@@ 30 -0 +25
 +       div.btns
 +         button.chip aria-label="Umbenennen: Familie A (Kopie)"
 +           "Umbenennen"
 +         button.chip aria-label="Kopie zum Ausprobieren: Familie A (Kopie)"
 +           "Kopie zum Ausprobieren"
-+         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A (Kopie)"
-+           "Mit PIN sperren"
 +         button.chip.vg-weg aria-label="Löschen: Familie A (Kopie)"
 +           "Löschen"
 +     li
@@ -5458,8 +5437,6 @@
 +           "Umbenennen"
 +         button.chip aria-label="Kopie zum Ausprobieren: Familie B"
 +           "Kopie zum Ausprobieren"
-+         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie B"
-+           "Mit PIN sperren"
 +         button.chip.vg-weg aria-label="Löschen: Familie B"
 +           "Löschen"
 @@ 38 -0 +1
@@ -5468,13 +5445,13 @@
 @@ 17 -0 +2
 +           span.vg-ablauf.vg-st
 +             "Wird am 14.03.2027 gelöscht"
-@@ 37 -0 +2
+@@ 35 -0 +2
 +           span.vg-ablauf.vg-st
 +             "Wird am 14.03.2027 gelöscht"
-@@ 57 -0 +2
+@@ 53 -0 +2
 +           span.vg-ablauf.vg-st
 +             "Wird am 14.03.2027 gelöscht"
-@@ 76 -14 +1
+@@ 70 -14 +1
 -     "„Familie A“ ist geöffnet."
 -   div#vgAngebot.karte-hinweis.vg-angebot role="group"
 -     p
@@ -5491,7 +5468,7 @@
 -         "Nein, behalten"
 +     "Gespeichert."
 === ber 12: Frist nach dem Löschdatum
-@@ 1 -82 +19
+@@ 1 -76 +19
 - div#setHaushalte.vg-gruppe
 -   div.vg-kopf
 -     h3#vgH tabindex="-1"
@@ -5517,8 +5494,6 @@
 -           "Umbenennen"
 -         button.chip aria-label="Kopie zum Ausprobieren: Familie A"
 -           "Kopie zum Ausprobieren"
--         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A"
--           "Mit PIN sperren"
 -         button.chip.vg-weg aria-label="Löschen: Familie A"
 -           "Löschen"
 -     li.vg-offen
@@ -5539,8 +5514,6 @@
 -           "Umbenennen"
 -         button.chip aria-label="Kopie zum Ausprobieren: Familie A (Kopie)"
 -           "Kopie zum Ausprobieren"
--         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie A (Kopie)"
--           "Mit PIN sperren"
 -         button.chip.vg-weg aria-label="Löschen: Familie A (Kopie)"
 -           "Löschen"
 -     li
@@ -5561,8 +5534,6 @@
 -           "Umbenennen"
 -         button.chip aria-label="Kopie zum Ausprobieren: Familie B"
 -           "Kopie zum Ausprobieren"
--         button.chip aria-expanded="false" aria-label="Mit PIN sperren: Familie B"
--           "Mit PIN sperren"
 -         button.chip.vg-weg aria-label="Löschen: Familie B"
 -           "Löschen"
 -     li.vg-plus-li

@@ -5004,7 +5004,10 @@
       bb.addEventListener('click', function () { vgBearb = !vgBearb; vgRender(); var x = $('vgBearb'); if (x) x.focus(); });
       kopfZ.appendChild(bb);
     }
-    if (!mehrere && Vorgaenge.webCrypto() && a.name && !a.gesperrt) { // ein Vorgang mit Namen: Sperren ohne „Bearbeiten“
+    // Einzelne Vorgänge neu sperren entfällt (Entscheidung David 26.12.2026): Die PIN-Sperre der ganzen App genügt. Schon gesperrte Vorgänge lassen sich weiter öffnen und entsperren.
+    // Tests des alten Wegs schalten ihn mit __SOLO_EINZELPIN__ wieder ein (nur zusammen mit __SOLO_TEST__). Test [ohne-einzelpin]
+    var einzelPin = !!(window.__SOLO_TEST__ && window.__SOLO_EINZELPIN__) && Vorgaenge.webCrypto();
+    if (!mehrere && einzelPin && a.name && !a.gesperrt) { // ein Vorgang mit Namen: Sperren ohne „Bearbeiten“
       var se = vgEl('button', 'chip', t('vgp.sperren')); se.type = 'button'; se.id = 'vgGSperrenEins'; se.setAttribute('aria-expanded', 'false');
       se.addEventListener('click', function () { vgGForm(kopfZ, se, liste[0], 'sperren'); });
       kopfZ.appendChild(se);
@@ -5051,7 +5054,7 @@
           flush();
           if (tresor.kopie(v.id, vgEindeutig(vgKopieName(vgName(v)), null))) { vgNeuLaden(); vgMsg(t('vg.geoeffnet', { name: vgName(tresor.aktiv()) })); var h = $('vgH'); if (h) h.focus(); }
         });
-        if (Vorgaenge.webCrypto()) { var sk = knopf('vgp.sperren', function () { vgGForm(li, sk, v, 'sperren'); }); sk.setAttribute('aria-expanded', 'false'); }
+        if (einzelPin) { var sk = knopf('vgp.sperren', function () { vgGForm(li, sk, v, 'sperren'); }); sk.setAttribute('aria-expanded', 'false'); }
         var lk = knopf('vg.loeschen', function () {
           loeschFragen(li, lk, loeschEinsTitel(v), loeschWas(), function () { vgMsgLeer(); vgLoeschen(v.id, $('vgMsg')); var h = $('vgH'); if (h) h.focus(); }, true);
         }, 'chip vg-weg');
