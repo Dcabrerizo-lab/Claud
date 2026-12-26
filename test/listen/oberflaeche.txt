@@ -98,6 +98,9 @@ node test/test-kette-brief-foto.js
 node test/test-kette-bescheid-luecken.js
 node test/test-kette-vorschau-betraege.js
 node test/test-kette-vorschau-fristen.js
+node test/test-kette-vorschau-personen.js
+node test/test-kette-vorschau-einkommen.js
+node test/test-kette-vorschau-zeilen.js
 node test/test-kette-tresor.js
 node test/test-kette-leeren.js
 node test/test-kette-start.js
