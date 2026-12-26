@@ -101,7 +101,7 @@ for (const l of ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa
   await paar('Person 2 ohne Einkommen, Gehalt und Minijob bleiben bei Person 1', { ek1Art: 'lohn', ek1Netto: 2150, ek2Art: 'ohne' }, lohn2, '1,1');
   await paar('Lohn nur bei Person 2: beide dorthin', { ek1Art: 'rente', ek1Netto: 900, ek2Art: 'lohn', ek2Netto: 2150 }, lohn2, '2,2');
   await paar('Lohn bei beiden: nach dem Betrag', { ek1Art: 'lohn', ek1Netto: 300, ek2Art: 'lohn', ek2Netto: 1850 }, lohn2, '2,1');
-  await paar('Weihnachtsgeld wird nicht auf Person 2 verteilt', { ek1Art: 'lohn', ek1Netto: 1850, ek2Art: 'lohn', ek2Netto: 900 }, '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Weihnachtsgeld +900,00', '1,1');
+  await paar('Weihnachtsgeld wird nicht auf Person 2 verteilt', { ek1Art: 'lohn', ek1Netto: 1850, ek2Art: 'lohn', ek2Netto: 900 }, '30.12.2026 X GmbH Gehalt Dezember +1.850,00\n30.12.2026 Y AG Lohn Weihnachtsgeld +900,00', '1,0'); // 0 = SoLo fragt nach der Person
   await kto({ adults: 2 }, lohn2);
   const sel = s.d.querySelector('#ka [data-ka-art]'); sel.value = 'rente'; sel.dispatchEvent(new s.w.Event('change')); await K.warte(10);
   ck('[p4-konto] andere Art gewählt: kein Haken ohne Zutun', !s.d.querySelector('#ka [data-ka-an="0"]').checked); s.w.Kontoauszug.zuruecksetzen();

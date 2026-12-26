@@ -42,6 +42,10 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 | `bw.alle` | Alle Fälle zeigen | Show all cases | Afficher tous les cas | Pokaż wszystkie sprawy | Afișați toate cazurile | Показать все дела | Показати всі справи | Tüm dosyaları göster | عرض كل الحالات | نمایش همهٔ پرونده‌ها | نمایش همهٔ پرونده‌ها | ټولې دوسیې وښایئ | Muuji dhammaan kiisaska |
 | `bw.leer2` | Legen Sie oben einen neuen Fall an oder übernehmen Sie Angaben, die Ratsuchende Ihnen geschickt haben. | Create a new case above or take over details a client sent you. | Créez un nouveau cas ci-dessus ou reprenez les données qu’une personne conseillée vous a envoyées. | Proszę utworzyć nową sprawę powyżej lub przejąć dane przesłane przez klienta. | Creați mai sus un caz nou sau preluați datele trimise de un client. | Создайте новое дело выше или примите данные, которые прислал клиент. | Створіть нову справу вище або прийміть дані, які надіслав клієнт. | Yukarıdan yeni bir dosya açın veya danışanların size gönderdiği bilgileri alın. | أنشئ حالة جديدة في الأعلى أو استلم البيانات التي أرسلها إليك طالبو المشورة. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | پورته نوې دوسیه جوړه کړئ یا هغه معلومات واخلئ چې مراجعه کوونکو تاسو ته لېږلي. | Kor ka samee kiis cusub ama qaado xogta ay kuu soo direen dadka la taliyay. |
 
+## Kleine Listen (25.12.2026)
+
+Fünf neue Texte in 12 Sprachen, von Claude übersetzt, noch von keinem Muttersprachler gelesen: `fri.ersetzt` (`src/lang/fristen/`), `t.kindergeld.jungOffen` und `t.kiz.jungOffen` (`src/lang/<Sprache>.json`), `kto.ui.mieteStrom` und `kto.ui.personFrage` (`src/lang/kontoauszug/`).
+
 ## Antragsweg, Farsi und Paschtu: unsichere Stellen (Vier-Augen-Prüfung der Risikosätze, 25.12.2026)
 
 Kennung = Kennung aus `node tools/antrag-risiko.js --vergleich fa` (bzw. `ps`). Farsi-Fragen gelten meist auch für Dari. Nicht aufgeführte Sätze waren in der Rückübersetzung ohne Sinnfehler; ein Muttersprachler hat sie noch nicht gelesen.

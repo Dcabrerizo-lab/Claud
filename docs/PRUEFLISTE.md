@@ -1597,6 +1597,9 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | „Was wäre, wenn“: feste Zahl nur, wenn alle gezählten Leistungen „wahrscheinlich“ sind; ist dieselbe Leistung vorher und nachher nur möglich, zwei Fälle (bewilligt oder nicht) | ✓ | `ww-moeglich` |
 | „Was wäre, wenn“: Kind ab 18 zieht ein ohne Angabe zur Ausbildung: nie sicher, Untergrenze ohne Kindergeld und Kinderzuschlag; zieht es aus: nie sicher, Kindergeld kann bleiben (§ 64 Abs. 3 EStG); lebt es schon im Haushalt und bleibt, zählt das Kindergeld | ✓ | `ww-ab18` |
 | „Was wäre, wenn“: Kind ab 18 zieht ein ohne Angabe zur Ausbildung: nie sicher, Untergrenze ohne Kindergeld und Kinderzuschlag; zieht es aus: nie sicher, Kindergeld kann bleiben (§ 64 Abs. 3 EStG), unter 25 Hinweis auf die Zusage vom Jobcenter vor dem Mietvertrag (§ 22 Abs. 5 SGB II); lebt es schon im Haushalt und bleibt, zählt das Kindergeld | ✓ | `ww-ab18` |
+| Zeit je Fall (`src/fallzeit.js`): Standard aus, nur mit Lizenz, nur Minuten, Durchschnitt ab 5 Fällen; Beschäftigtendatenschutz beim Anwalt offen (E25) | ◐ | `fz-zeit` `fz-schutz` |
+| Kleine Listen (25.12.2026): Aufrechnung beim Sozialamt bis 30 % der Regelbedarfsstufe 1 je leistungsberechtigter Person (§ 26 Abs. 2 SGB XII, gesetze-im-internet.de/sgb_12/__26.html, abgerufen 25.12.2026), Zahl der Personen unklar → kein „mehr als üblich“; Kind ab 18 und „niemand in Ausbildung“: Kindergeld nur möglich (§ 32 Abs. 4 EStG), Kinderzuschlag und Bildung und Teilhabe mit Begründung; Strom in der Miete nur abziehen, wenn der Mietvertrag einen eigenen Betrag nennt (§ 9 Abs. 2 Nr. 3 WoGG) | ◐ Fable-Rechtsprüfung offen | `kl-aufr` `kl-jung` `kl-konto` |
+| Frist aus einem Brief: Datum berichtigt und noch einmal gemerkt ersetzt die alte Frist, „Rückgängig“ holt sie zurück; nach gespeichertem Ankunftstag bleiben Briefdatum und Ankunftstag änderbar (25.12.2026) | ✓ | `kl-frist` |
 
 ## Prüfvermerk (25.12.2026) – BAföG und laufender Kinderzuschlag, Belege nachgezogen (Marken `bafoegantrag`, `fragenbafoeg`)
 
@@ -1606,3 +1609,5 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Formblatt 07: voraussichtlich niedrigeres Einkommen im Zeitraum, Frist bis zu dessen Ende, Vorbehalt der Rückforderung (§ 24 Abs. 3 BAföG) | ✓ | `fragenbafoeg` |
 | Lohn ohne Steuerbescheid: Pauschale für Arbeitskosten, Aufstellung bei höheren Kosten; Betrag aus `bafoeg.wkJahr` (§ 21 Abs. 1 BAföG, § 9a Satz 1 Nr. 1 Buchst. a EStG) | ✓ | `fragenbafoeg` |
 | Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt (§ 6a Abs. 1a Nr. 3 BKGG, nennt SGB II und SGB XII; § 6a Abs. 7 BKGG) | ✓ | `antrag-vorab` |
+| Hinweis „Du bekommst Kinderzuschlag“: läuft meist weiter, der nächste kann scheitern; mit dem Satz für den Notfall, beim Jobcenter und beim Sozialamt (§ 6a Abs. 1a Nr. 3 BKGG) | ✓ | `antrag-vorab` |
+| „Diese Frist steht schon in Mein Ordner“: Die Frist eines anderen Briefs oder eine selbst eingetragene wird nie ersetzt oder gelöscht, auch wenn das Datum danach berichtigt wird (Datenverlust, Prüfung 26.12.2026) | ✓ | `kl-fremd` |
