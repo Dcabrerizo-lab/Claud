@@ -139,6 +139,7 @@ node test/test-antragsfragen.js 5/5
 node test/test-antragsfragen-schleife.js
 node test/test-antrag-sprache.js
 node test/test-mappe-sprache.js
+node test/test-antrag-fertig.js
 node test/test-fragen-jobcenter.js
 node test/test-fragen-klartext.js
 node test/test-fragen-auszug.js
