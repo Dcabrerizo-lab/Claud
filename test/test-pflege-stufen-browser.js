@@ -7,7 +7,7 @@
 'use strict';
 const path = require('path'), { chromium } = require('playwright'), P = require('../erweiterungen/pflege.js'), DE = require('../src/lang/zusatz/de.json');
 const URL_ = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html'), SPR = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
-const tag = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
+const tag = (n) => { const d = new Date(); d.setDate(d.getDate() - n); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); }; // testguete: ok die App rechnet hier mit dem echten Datum, der Tag ist relativ dazu
 const KOPF = 'AOK Testland Pflegekasse\nVersichertennummer: A123456789\nDatum: ' + tag(10) + '\nBescheid über Leistungen der Pflegeversicherung\nRechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden.\n';
 const GUTACHTEN = KOPF + P.KRITERIEN.filter((k) => k.s !== 'sonde' && !k.ink).map((k, i) => k.id + ' ' + k.name + ' ' + P.SKALA[k.s].stufen[i % 3 === 0 ? 1 : 0]).join('\n');
 let n = 0, fehler = 0; const ck = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL [pf-stufen] ' + name + (info === undefined ? '' : ' -> ' + JSON.stringify(info).slice(0, 500))); } };

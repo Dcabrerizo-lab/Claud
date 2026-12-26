@@ -109,7 +109,7 @@
     #p-pflege[data-pfs]:not(.pp-zu)[hidden] { display: none; }
     #pfSchritte { order: -1; margin: 0 0 20px; padding: 14px 20px; }
     #pfSchritte .pc-h3 { display: none; }
-    #pfSchritte .pc-schritte { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; gap: 0 32px; }
+    #pfSchritte .pc-schritte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; gap: 0 32px; }
     #pfSchritte .pc-s-t { flex: 0 1 auto; }
   }
   @media print { #pfSchritte, #pfFuss { display: none; } }
@@ -127,7 +127,7 @@
     .tablewrap table:not(.modtab) td:first-child { grid-column: 1 / -1; font-weight: 600; }
     .tablewrap table:not(.modtab) td[data-l]:not(:first-child)::before { content: attr(data-l); display: block; font-size: .8em; font-weight: 400; color: var(--muted); }
     /* Personen (Jobcenter, Wohngeld, Kinderzuschlag): Beschriftung so groß wie bei den übrigen Feldern, dafür zwei Spalten, bei großer Schrift eine */
-    .tablewrap table.personen:not(.modtab) tr { grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); gap: 8px 12px; align-items: end; }
+    .tablewrap table.personen:not(.modtab) tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); gap: 8px 12px; align-items: end; }
     .tablewrap table.personen:not(.modtab) td[data-l]:not(:first-child)::before { font-size: 1em; color: inherit; }
     /* Haken und „Entfernen“: Wort und Feld nebeneinander, spart je Person eine halbe Zeile */
     .tablewrap table.personen #bs-personen td:nth-child(6) { display: flex; align-items: center; gap: 10px; }
