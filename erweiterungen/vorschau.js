@@ -576,7 +576,8 @@
     box.append(d);
   }
   function pfWidAuf() { const d = $('pf-wid-mehr'); if (d && !d.open && ($('pf-wid-liste').children.length || !$('pf-wid-text').hidden)) d.open = true; }
-  function zeigePflege() {
+  function zeigePflege() { pflegeZeichnen(); pfAnsicht(); }
+  function pflegeZeichnen() {
     pruefMerken(); // Eingaben im Fall speichern (nach dieser Aufgabe, pruefStand)
     moduleBereit(); pfWidKompakt(); pfFremdZeigen(); pfAlterAbw(); // Hinweis Alter Einschätzung ↔ Gutachten (F5), auch nach Sprachwechsel
     const g = lesePflege(), r = P.rechne(g), box = $('pf-erg');
@@ -589,6 +590,7 @@
     $('pf-zeile-5K').hidden = !r.kind;
     if (war5K && r.kind && $('pf-bereich-5')) $('pf-bereich-5').open = true; // neue Frage (Kind unter 18 Monaten): Bereich 5 aufklappen, damit man sie sieht
     pfZaehlen(); zeigeEigenOben();
+    const hebelOffen = !!box.querySelector('.pf-hebel[open]');
     box.replaceChildren();
     const luecken = pfLuecken(r, g);
     for (const k of P.KRITERIEN) $('pf-' + k.id).classList.toggle('pp-fehlt', luecken.some((x) => x.id === k.id));
@@ -615,18 +617,131 @@
     box.append(h('details', {}, h('summary', { text: 'Punkte je Bereich' }), h('div', { class: 'tablewrap', tabindex: '0', role: 'region', 'aria-label': 'Punkte je Bereich' }, h('table', { class: 'modtab' }, h('thead', {}, h('tr', {}, h('th', { text: 'Bereich' }), h('th', { text: 'Einstufung' }), h('th', { class: 'z', text: 'Punkte' }))), tb))));
     if (r.fehltBisNaechster != null && !r.besonders && r.hebel.moeglich) {
       const jetzt = P.geld(r.pg, Rules), naechst = P.geld(r.naechsterPg, Rules);
-      box.append(h('h3', { text: `Was für Pflegegrad ${r.naechsterPg} fehlt` }));
-      if (naechst.pflegegeld > jetzt.pflegegeld) box.append(h('p', { text: `Pflegegrad ${r.naechsterPg} brächte ${eur(naechst.pflegegeld - jetzt.pflegegeld)} mehr Pflegegeld im Monat.` }));
-      box.append(h('p', { text: r.grenzfall ? 'Es ist knapp. Schon diese Änderungen würden reichen, wenn sie im Alltag wirklich so sind:' : 'Dafür müsste sich einiges ändern, zum Beispiel:' }));
+      const titel = `Was für Pflegegrad ${r.naechsterPg} fehlt`, heb = pfStufen() ? h('details', { class: 'mehr pf-hebel', open: hebelOffen }, h('summary', { text: titel })) : h('div', {}, h('h3', { text: titel }));
+      box.append(heb);
+      if (naechst.pflegegeld > jetzt.pflegegeld) heb.append(h('p', { text: `Pflegegrad ${r.naechsterPg} brächte ${eur(naechst.pflegegeld - jetzt.pflegegeld)} mehr Pflegegeld im Monat.` }));
+      heb.append(h('p', { text: r.grenzfall ? 'Es ist knapp. Schon diese Änderungen würden reichen, wenn sie im Alltag wirklich so sind:' : 'Dafür müsste sich einiges ändern, zum Beispiel:' }));
       r.hebel.optionen.slice(0, 3).forEach((o, i) => {
-        const btn = o.wege.every((w) => !w.id.startsWith('M5')) ? h('button', { type: 'button', class: 'btn', onclick: () => { o.wege.forEach((w) => fuegeWiderspruchHinzu(w.id, w.nach, false)); $('pf-wid').scrollIntoView({ block: 'start' }); } }, 'Für den Widerspruch übernehmen') : null;
-        box.append(h('div', { class: 'opt' }, h('strong', { text: `Möglichkeit ${i + 1}: ${o.schritte === 1 ? 'eine Bewertung' : o.schritte + ' Bewertungen'} anders` }), h('ul', {}, o.wege.map((w) => h('li', { text: weg(w) }))), btn));
+        const btn = o.wege.every((w) => !w.id.startsWith('M5')) ? h('button', { type: 'button', class: 'btn', onclick: () => { o.wege.forEach((w) => fuegeWiderspruchHinzu(w.id, w.nach, false)); if (pfStufen()) pfGeh('abw'); else $('pf-wid').scrollIntoView({ block: 'start' }); } }, 'Für den Widerspruch übernehmen') : null;
+        heb.append(h('div', { class: 'opt' }, h('strong', { text: `Möglichkeit ${i + 1}: ${o.schritte === 1 ? 'eine Bewertung' : o.schritte + ' Bewertungen'} anders` }), h('ul', {}, o.wege.map((w) => h('li', { text: weg(w) }))), btn));
       });
-      box.append(h('p', { class: 'small muted', text: 'Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person.' }));
+      heb.append(h('p', { class: 'small muted', text: 'Nur übernehmen, was im Alltag wirklich so ist. Ob eine Bewertung stimmt, wissen nur du und die gepflegte Person.' }));
     }
     box.append(h('details', {}, h('summary', { text: 'So rechnet die Pflegekasse' }), h('ul', {}, P.soGehts(r.saeugling, r.recht27).map((t) => h('li', { text: t })))));
     zeigeErklaerung(g, r);
     zeigeVergleich(g, r);
+  }
+  // ---------------- Eine Sache nach der anderen (Ü1, David 26.12.2026; docs/SEITEN-AUFBAU.md, Tests [pf-stufen], [pf-stufen-bild]) ----------------
+  // Nur SoLo, nicht SoLo Pflege & Rente und nicht die Vorschau-Seite. Reine Ansicht: Alle Felder bleiben im Dokument, die Klasse pf-aus blendet aus,
+  // was gerade nicht dran ist. Rechnen, Fristen, Schreiben, Speichern und Lesen hängen nicht daran.
+  // Seiten: person (Brief lesen, wer, Bescheid; nach dem Lesen nur der Brief, dann eigene Seite wer) → b1 … b6 (je ein Bereich) → erg → art (was passt) → abw (wo anders) → abs (Angaben) → fertig (Schreiben).
+  // pfWeg: Seiten davor. „Zurück“ oben, Browser und Android gehen sie einzeln zurück (src/navigation.js, window.Stufen). null = aus den Angaben ableiten.
+  function pfStufen() { return !!window.SoloMehr && !pfVariante(); }
+  let pfSeite = null, pfWeg = [], pfListe = '';
+  const PF_WID = ['art', 'abw', 'abs', 'fertig'];
+  function pfAnfang(s) { pfSeite = s || 'person'; pfWeg = pfSeite === 'person' ? [] : ['person']; }
+  const pfWerSeite = () => (pfImport ? 'wer' : 'person');
+  const pfFertig = () => !$('pf-wid-text').hidden;
+  // Was fehlt vor dem Ergebnis, und auf welcher Seite steht es? null = nichts
+  function pfFehltAuf() {
+    const g = lesePflege(), r = P.rechne(g);
+    if (erkOffen.pf) { const d = document.querySelector('#pf-module .pp-erkannt'); return d ? 'b' + d.closest('details').dataset.m : pfWerSeite(); }
+    if (!pfEingetragen(g)) return 'b1';
+    if (pfRechtOffen(g) || pf4KFehlt(r, g)) return pfWerSeite();
+    const l = pfLuecken(r, g); if (l.length) return 'b' + l[0].m;
+    return pfImport && !pfM5Ok ? 'b5' : null;
+  }
+  function pfOben() {
+    const d = /^b\d$/.test(pfSeite) && $('pf-bereich-' + pfSeite[1]), z = d ? d.querySelector('summary') : [...$('p-pflege').querySelectorAll('h2')].find((e) => !e.closest('.pf-aus, [hidden]'));
+    window.scrollTo(0, 0); if (z) { if (!d) z.setAttribute('tabindex', '-1'); z.focus({ preventScroll: true }); }
+  }
+  function pfGeh(s) {
+    if (s !== pfSeite) { const i = pfWeg.indexOf(s); if (i >= 0) pfWeg.length = i; else pfWeg.push(pfSeite || 'person'); pfSeite = s; }
+    pfAnsicht(); pfOben(); if (typeof Navigation !== 'undefined') Navigation.planen();
+  }
+  function pfAnsicht() {
+    const sec = $('p-pflege'); if (!sec || !pfStufen() || !$('pf-zugang-box')) return;
+    if (!window.Stufen) pfVerbinden(sec);
+    if (pfSeite === 'fertig' && !pfFertig()) { pfSeite = 'abs'; pfWeg = pfWeg.filter((x) => x !== 'abs'); }
+    if (pfSeite === 'wer' && !pfImport) { pfSeite = 'person'; pfWeg = []; }
+    const g = lesePflege(), voll = pfEingetragen(g), fehlt = pfFehltAuf();
+    if (pfSeite === null) pfAnfang(pfFertig() ? 'fertig' : fehlt === null ? 'erg' : 'person');
+    const s = pfSeite, b = /^b\d$/.test(s) ? s[1] : '', wid = PF_WID.includes(s);
+    sec.dataset.pfs = b ? 'b' : s;
+    const zeig = (el, an) => { if (el && el.classList.contains('pf-aus') === !!an) el.classList.toggle('pf-aus', !an); };
+    // Kopf der Seite: beim Ergebnis nur Datum und Frist (Fristen zuerst), im Schreiben gar nicht (es hat eine eigene Überschrift)
+    const karte = sec.querySelector('.card'), ein = $('einlesen'), einHier = !!ein && karte.contains(ein), frist = einHier && $('elErg') && $('elErg').children.length > 0;
+    zeig(karte, s === 'person' || s === 'wer' || b || (s === 'erg' && frist));
+    for (const e of karte.children) zeig(e, s === 'person' || ((b || s === 'wer') && e.tagName === 'H2') || (s === 'erg' && e === ein));
+    if (einHier) for (const e of ein.children) zeig(e, s !== 'erg' || e.id === 'elErg');
+    const wer = s === pfWerSeite(); // Angaben zur Person und zum Bescheid, dazu die Bereiche als Übersicht
+    zeig($('pf-fremd'), !b); zeig($('pf-erk'), wer || b);
+    zeig($('pf-form'), wer); zeig($('pf-eigen-oben'), wer);
+    zeig($('pf-form2'), wer || b); zeig($('pf-form2').querySelector('fieldset'), !b); zeig($('pf-module'), b || voll || erkOffen.pf);
+    for (const d of document.querySelectorAll('#pf-module details.pf-bereich')) { zeig(d, !b || d.dataset.m === b); if (d.dataset.m === b && !d.open) d.open = true; }
+    zeig($('pf-erk-unten'), b === '6');
+    const leer = !voll && !erkOffen.pf, vorn = s === 'person' || s === 'wer';
+    zeig($('pf-erg'), s === 'erg' || (vorn && leer)); zeig(sec.querySelector('.rb-erg'), s === 'erg');
+    zeig(sec.querySelector('.pf-leeren-zeile'), vorn || s === 'erg'); zeig($('pf-erkl'), s === 'erg' && voll);
+    // Widerspruch oder Höherstufung: was passt → wo anders → Angaben → fertiges Schreiben
+    const w = $('pf-wid'), mach = $('pf-wid-mach'), zu = !!$('pf-wer').hidden, vb = $('pf-vorbei'); // zu: kein Schreiben möglich (Widerspruchsbescheid oder Frage dazu offen)
+    zeig(w, wid);
+    const eltern = (id) => [...w.children].find((e) => e.contains($(id)));
+    const auf = { art: [$('pf-vers'), eltern('pf-art-w')], abw: [$('pf-ab-h'), $('pf-art-text'), $('pf-ab-info'), $('pf-wid-liste'), eltern('pf-wid-plus')],
+      abs: [$('pf-wer').previousElementSibling, $('pf-wer'), eltern('pf-datum'), eltern('pf-wid-mach')] }, alle = auf.art.concat(auf.abw, auf.abs);
+    for (const e of w.children) {
+      if (e.tagName === 'H2' || e.classList.contains('de-netz')) continue;
+      if (e === vb) zeig(e, s === 'abs' || (s === 'art' && !$('pf-vorbei-box')));
+      else if (e.id === 'pf-ersetzen' || e.id === 'pf-frist' || e.id === 'pf-ber' || e === eltern('pf-ber-mach')) zeig(e, s === 'abs' || s === 'fertig');
+      else zeig(e, alle.includes(e) ? (auf[s] || []).includes(e) : s === 'fertig');
+    }
+    // Ein Hauptknopf unten; andere Wege als Link
+    const T = { weiter: tA('sf.weiter', 'Weiter'), wid: tA('pf.st.wid', 'Widerspruch oder Höherstufung'), zu: tA('bp.erk.zu', 'Zu den Angaben') };
+    let haupt = null, neben = null;
+    if (vorn) { if (!leer) haupt = [T.weiter, !wer ? 'wer' : fehlt && fehlt !== s ? fehlt : 'erg']; if (fehlt) neben = [T.wid, 'art']; }
+    else if (b) { if (b !== '6') haupt = [T.weiter, 'b' + (+b + 1)]; else if (!erkOffen.pf) haupt = [T.weiter, 'erg']; }
+    else if (s === 'erg') { if (!fehlt) haupt = [T.wid, 'art']; else { if (!leer) haupt = [T.zu, fehlt]; neben = [T.wid, 'art']; } }
+    else if (s === 'art') { if (!zu) haupt = [T.weiter, 'abw']; }
+    else if (s === 'abw') haupt = [T.weiter, 'abs'];
+    else if (s === 'fertig') neben = [tA('sf.aendern', 'ändern'), 'abs'];
+    let f = $('pfFuss');
+    if (!f) { f = h('div', { class: 'rahmen-fuss', id: 'pfFuss' }, h('button', { type: 'button', class: 'btn primary', id: 'pfWeiter', onclick: () => pfGeh(f.dataset.haupt) }), h('button', { type: 'button', class: 'pc-link', id: 'pfNeben', onclick: () => pfGeh(f.dataset.neben) })); sec.append(f); }
+    const platz = wid ? w : $('pf-erg').nextElementSibling && sec.querySelector('.rb-erg'); // hinter dem, was gerade zu sehen ist
+    if (f.previousElementSibling !== platz && !(platz.nextElementSibling && platz.nextElementSibling.classList.contains('de-netz') && platz.nextElementSibling.nextElementSibling === f)) platz.insertAdjacentElement('afterend', f);
+    for (const [id, x, k] of [['pfWeiter', haupt, 'haupt'], ['pfNeben', neben, 'neben']]) { const e = $(id); e.hidden = !x; if (x) { if (e.textContent !== x[0]) e.textContent = x[0]; f.dataset[k] = x[1]; } }
+    f.hidden = !haupt && !neben;
+    pfSchritte(sec, s, fehlt === null); pfHaupt();
+  }
+  // Schritte Gutachten → Ergebnis → Schreiben (src/seitenrahmen.js): am Handy unter dem Inhalt, am PC darüber. Fertiges lässt sich dort öffnen.
+  function pfSchritte(sec, s, erg) {
+    if (typeof Rahmen === 'undefined') return;
+    const jetzt = PF_WID.includes(s) ? 2 : s === 'erg' ? 1 : 0, da = [jetzt > 0, erg, pfFertig()];
+    const liste = [['gutachten', tA('bp.vgl.gutachten', 'Gutachten'), pfWerSeite()], ['ergebnis', tA('pf.erg.h', 'Ergebnis'), 'erg'], ['schreiben', tA('pf.st.schreiben', 'Schreiben'), 'fertig']]
+      .map(([id, titel, ziel], i) => ({ id, titel, stand: i === jetzt ? 'jetzt' : da[i] ? 'fertig' : 'offen', fn: da[i] ? () => pfGeh(ziel) : null }));
+    const t = { h: tA('bp.pf.h', 'Pflegegutachten prüfen'), jetzt: tA('pc.jetzt', 'Du bist hier'), aendern: tA('sf.aendern', 'ändern'), id: 'pfS-' }, neu = JSON.stringify([liste, t]);
+    let n = $('pfSchritte'); if (!n) { n = h('nav', { class: 'pc-seite', id: 'pfSchritte' }); sec.append(n); } else if (neu === pfListe) return;
+    pfListe = neu; Rahmen.schritte(n, liste, t);
+  }
+  // Genau ein gefüllter Knopf: der wichtigste sichtbare in dieser Reihenfolge, die anderen als Umriss
+  const PF_HAUPT = ['#elErg .btn', '#elPasteBox .btn', '#pf-ue-mach', '#pf-werte-eingeben', '#pf-erk-ok', '#pfWeiter', '#pf-m5-ok', '#pf-wid-mach', '#pf-wid > .schreiben-aus .btn', '#pf-ber-mach'];
+  function pfHaupt() {
+    const sec = $('p-pflege'); if (!pfStufen() || sec.classList.contains('pp-zu')) return; // Einstieg: Scannen ist der Hauptknopf
+    const l = [...sec.querySelectorAll('.btn.primary, [data-pfh], #pf-ber-mach')].filter((e) => !e.closest('.pf-aus, [hidden]'));
+    let an = null; for (const q of PF_HAUPT) { an = l.find((e) => e.matches(q)); if (an) break; }
+    for (const e of l) { if (e.dataset.pfh !== '1') e.dataset.pfh = '1'; if (e.classList.contains('primary') !== (e === an)) e.classList.toggle('primary', e === an); if (e.id === 'elScan') e.classList.toggle('ghost', e !== an); }
+  }
+  // Erst beim ersten Zeichnen (window.SoloMehr gibt es erst, wenn die App geladen ist)
+  function pfVerbinden(sec) {
+    window.Stufen = { // Seiten innerhalb der Prüfung als Ebenen für „Zurück“ (src/navigation.js)
+      tiefe: () => { const a = $('app'); return !sec.hidden && !sec.classList.contains('pp-zu') && !!a && a.dataset.ansicht === 'briefe' ? pfWeg.length : 0; },
+      hoch: () => { if (!window.Stufen.tiefe()) return false; pfSeite = pfWeg.pop(); pfAnsicht(); pfOben(); return true; } };
+    // Bereich in der Übersicht antippen: seine Seite öffnen (nicht auf- und zuklappen)
+    $('pf-module').addEventListener('click', (e) => { const z = e.target.closest('summary'), d = z && z.parentElement; if (d && d.matches('.pf-bereich')) { e.preventDefault(); if (pfSeite !== 'b' + d.dataset.m) pfGeh('b' + d.dataset.m); } });
+    sec.addEventListener('click', (e) => { if (e.target.id === 'pf-erk-ok') pfGeh('erg'); else pfAnsicht(); });
+    sec.addEventListener('change', () => pfAnsicht());
+    new MutationObserver(() => { if (sec.hidden) { pfSeite = null; pfWeg = []; } else pfAnsicht(); }).observe(sec, { attributes: true, attributeFilter: ['hidden', 'class'] });
+    new MutationObserver(pfHaupt).observe($('pf-wid'), { subtree: true, attributes: true, attributeFilter: ['hidden'] }); // „Drucken“ erscheint nach dem Schreiben
+    if ($('einlesen')) new MutationObserver(() => { if (sec.contains($('einlesen'))) pfAnsicht(); }).observe($('einlesen'), { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] });
   }
   // ---------------- Kein Ergebnis mit Lücke (Verkaufsprüfung Pflege 05.12.2026, Funde 2 und 3) ----------------
   // pfImport: Ergebnis des letzten Einlesens (PflegeImport.lies) oder null (Werte von Hand, Beispiel, eigene Einschätzung).
@@ -727,8 +842,8 @@
     box.append(...[h('h2', { text: 'Noch kein Ergebnis' }),
       h('p', { class: 'pf-leer', text: brief ? 'In diesem Brief stehen keine Bewertungen aus dem Gutachten. Deshalb gibt es hier kein Ergebnis.' : 'Hier steht das Ergebnis, sobald die Bewertungen aus dem Gutachten eingetragen sind.' }),
       brief && pfImport.gesamt != null ? h('p', { text: `Im Brief steht als Gesamtpunktzahl: ${zahl(pfImport.gesamt)}. Wie diese Zahl entsteht, zeigt nur das Gutachten.` }) : null,
-      pfVariante() ? h('details', { class: 'mehr pf-leer-wo' }, h('summary', { text: 'Wo stehen die Bewertungen?' }), wo) : wo,
-      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-werte-eingeben', text: 'Werte aus dem Gutachten eingeben', onclick: () => { const b = $('pf-bereich-1'); if (b) b.open = true; $('pf-form2').scrollIntoView({ block: 'start' }); const f = $('pf-form2').querySelector('select, input'); if (f) f.focus({ preventScroll: true }); } }))].filter(Boolean));
+      pfVariante() || pfStufen() ? h('details', { class: 'mehr pf-leer-wo' }, h('summary', { text: 'Wo stehen die Bewertungen?' }), wo) : wo,
+      h('div', { class: 'btns' }, h('button', { type: 'button', class: 'btn primary', id: 'pf-werte-eingeben', text: 'Werte aus dem Gutachten eingeben', onclick: () => { if (pfStufen()) { pfGeh('b1'); return; } const b = $('pf-bereich-1'); if (b) b.open = true; $('pf-form2').scrollIntoView({ block: 'start' }); const f = $('pf-form2').querySelector('select, input'); if (f) f.focus({ preventScroll: true }); } }))].filter(Boolean));
   }
   // Gesamtpunkte, die das Gutachten selbst nennt, neben das eigene Ergebnis stellen. Keine Aussage, wer recht hat.
   function pfGesamtHinweis(r) {
@@ -1014,6 +1129,7 @@
     if (!privat) berWeg('pf');
     for (const e of document.querySelectorAll('#pf-wid-liste .pw-mit-t')) e.textContent = pfAufnehmen();
     $('pf-datum-label').textContent = hoch ? 'Datum der letzten Begutachtung' : 'Datum des Bescheids';
+    pfAnsicht();
   }
   // Gesamtpunkte, die im Gutachten stehen (gelesen), weichen von der Rechnung mit den eingetragenen Einzelbewertungen ab: für das Profi-Schreiben
   // Nur wenn alle Einzelbewertungen eingetragen und bestätigt sind (Fable-Rechtsprüfung 13.12.2026, Fehlerart „erfundener Grund“): keine gelb
@@ -1146,7 +1262,7 @@
     $('pf-frist').classList.toggle('frist', !hoch && !!$('pf-datum').value && !pfPrivatBrief); // Frist-Muster nur bei echter Frist
     $('pf-frist').textContent = info;
     merkKnopf('pf', hoch ? null : widEintrag('pk', $('pf-datum').value)); // Höherstufung: keine Frist
-    if (opt && opt.ue === true) $('pf-wid-text').scrollIntoView({ block: 'center' });
+    if (pfStufen()) pfGeh('fertig'); else if (opt && opt.ue === true) $('pf-wid-text').scrollIntoView({ block: 'center' });
   }
   // Privatansicht der Pflege-Variante: Liste „Das sollte eine Beratung prüfen“ aus den gewählten Karten (Gutachten und eigene Angabe nebeneinander,
   // dazu die Beschreibung aus dem Alltag). Keine Punkte, kein Ziel-Pflegegrad, keine Aussage, ob das Gutachten falsch ist.
@@ -2184,7 +2300,7 @@ Ergebnis: Pflegegrad 2`;
     if ((im.pgUnklar || []).length) gegen.push(tA('pf.r8.pgUnklar', 'Der Pflegegrad im Text ist nicht eindeutig (genannt: {grade}). Bitte den festgestellten Pflegegrad selbst aus dem Bescheid eintragen.', { grade: im.pgUnklar.join(', ') }));
     for (const a of im.abweichungen || []) gegen.push(`Bitte nachsehen bei Modul ${a.modul}: Gelesen wurden ${a.summe} Einzelpunkte und ${zahl(a.gutachten)} gewichtete Punkte. Nach der gesetzlichen Tabelle (Anlage 2 zu § 15 SGB XI) wären es ${zahl(a.anlage2)} gewichtete Punkte. Bitte zuerst beide Zahlen mit dem Gutachten vergleichen. Beim Lesen können Fehler passieren. Stimmen die Zahlen, das Gutachten prüfen lassen, zum Beispiel bei einer Pflegeberatung. Ob sich der Pflegegrad dadurch ändert, steht nicht fest. Gegen den Bescheid der Pflegekasse ist Widerspruch möglich. Die Frist steht im Bescheid, meist 1 Monat.`);
     $('pf-gegen').replaceChildren(...gegen.map((x) => { const el = document.createElement('p'); el.textContent = x; return el; }));
-    zeigePflege();
+    pfAnfang(); zeigePflege();
   });
   // Beispiel: kein Brief, nichts zu prüfen. Das Beispiel nennt nur Bewertungen über „selbständig“; die übrigen trägt es als 0 ein, sonst sperrte
   // die Prüfung auf stille Lücken (pfLuecken, 13.12.2026) das Beispiel mit „Es fehlen noch Bewertungen“ (test/test-brief-rot.js)
@@ -2201,7 +2317,7 @@ Ergebnis: Pflegegrad 2`;
     if (pfFremd()) { if (pfEigenKey !== '?') pfWechsel(pfEigenKey); else { pfWechsel('leer'); delete pfPers.leer; } }
     for (const id of ['pf-alter', 'pf-monate']) $(id).value = '';
     if (eigen && eigen.alterJahre != null && eigen.alterJahre !== '' && Number(eigen.alterJahre) < 18) pfAlterEigenes(); // Einschätzung für ein Kind bleibt, also auch sein Alter: sonst rechnete SoLo wie bei Erwachsenen ([p4-pflege])
-    zeigePfArt(); zeigePflege(); });
+    pfAnfang(); zeigePfArt(); zeigePflege(); if (pfStufen()) pfOben(); });
   $('pf-wid-plus').addEventListener('click', () => fuegeWiderspruchHinzu(null, null, false));
   $('pf-wid-mach').addEventListener('click', machePflegeWiderspruch);
   if ($('pf-ber-mach')) $('pf-ber-mach').addEventListener('click', pfBerListe);
@@ -2316,6 +2432,7 @@ Ergebnis: Pflegegrad 2`;
         if (g.alterMonate != null) $('pf-monate').dataset.ausCheck = $('pf-monate').value = String(g.alterMonate);
         $('pf-art-h').checked = true; zeigePfArt(); zeigePflege();
         if ($('pf-wid-mehr')) $('pf-wid-mehr').open = true;
+        pfAnfang('art'); pfAnsicht();
         return;
       }
       erkFertig('pf', false); // Antworten der eigenen Einschätzung, nicht aus dem Brief
@@ -2325,6 +2442,7 @@ Ergebnis: Pflegegrad 2`;
       if (g.alterMonate != null) $('pf-monate').value = g.alterMonate;
       if (art === 'widerspruch') $('pf-art-w').checked = true;
       zeigePfArt(); zeigePflege();
+      pfAnfang(art ? 'art' : null); pfAnsicht();
       if (art && $('pf-wid-mehr')) $('pf-wid-mehr').open = true; // aus der Einschätzung mit gewählter Art: Schreiben gleich offen
     },
     eigene(g) {
@@ -3420,6 +3538,7 @@ Ergebnis: Pflegegrad 2`;
   const pfVoll = (x) => !!x.im || (x.karten || []).some((k) => !k.auto || k.t.trim());
   const pfAlterEigen = (el) => /^pf-(alter|monate)$/.test(el.id) && el.dataset.ausCheck === el.value; // übernommen und nicht geändert
   function pfLaden(x) {
+    pfSeite = null; pfWeg = []; // anderer Fall: die Seite ergibt sich aus seinen Angaben (pfAnsicht)
     if (!plain(x)) return;
     const liste = (l, max) => (Array.isArray(l) ? l.filter((y) => kurzTxt(y, 40)).slice(0, max || 80) : []), zahlOk = (v) => (Number.isFinite(v) ? v : null);
     if (x.hoch === true) $('pf-art-h').checked = true;

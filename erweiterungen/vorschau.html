@@ -90,6 +90,25 @@
   details.pf-bereich { border: 1px solid var(--line, #ccc); border-radius: 12px; padding: 0 12px; margin: 0 0 10px; }
   details.pf-bereich > summary { font-weight: 700; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; cursor: pointer; }
   details.pf-bereich > fieldset { border: 0; padding: 0 0 8px; margin: 0; }
+  /* Pflegegutachten in SoLo: eine Sache nach der anderen (vorschau.js pfAnsicht) */
+  #p-pflege .pf-aus, #p-pflege .pf-aus + .de-netz { display: none !important; }
+  #p-pflege:is([data-pfs="person"], [data-pfs="wer"]) details.pf-bereich > fieldset { display: none; }
+  #p-pflege[data-pfs] :is(#pf-msg, #pf-gegen):empty { margin: 0; padding: 0; min-height: 0; }
+  #p-pflege[data-pfs="b"] details.pf-bereich { border: 0; padding: 0; margin: 0; }
+  #p-pflege[data-pfs="b"] details.pf-bereich > summary { cursor: default; list-style: none; }
+  #pfFuss { margin: 16px 0; }
+  #pfWeiter { min-height: 52px; min-width: 11em; }
+  @media (max-width: 1023px) { #pfWeiter { flex: 1 1 100%; } }
+  #pfSchritte { margin: 24px 0 0; padding: 20px; }
+  @media screen and (min-width: 1024px) {
+    #p-pflege[data-pfs]:not(.pp-zu) { display: flex; flex-direction: column; }
+    #p-pflege[data-pfs]:not(.pp-zu)[hidden] { display: none; }
+    #pfSchritte { order: -1; margin: 0 0 20px; padding: 14px 20px; }
+    #pfSchritte .pc-h3 { display: none; }
+    #pfSchritte .pc-schritte { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; gap: 0 32px; }
+    #pfSchritte .pc-s-t { flex: 0 1 auto; }
+  }
+  @media print { #pfSchritte, #pfFuss { display: none; } }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   @media (max-width: 640px) { .row { grid-template-columns: 1fr; } .freq { grid-template-columns: minmax(0, 1fr) repeat(3, 64px); } .ergebnis { position: static; } }
   .tablewrap th, .tablewrap td { overflow-wrap: normal; word-break: normal; hyphens: manual; }

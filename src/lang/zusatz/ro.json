@@ -381,5 +381,7 @@
   "pb.frage.netz": "Diferența corespunde unei sume din decizie (de exemplu o reținere sau o plată către alții). Trebuie verificat.",
   "pb.direkt": "O parte ({wert}) merge direct la alții, de exemplu la proprietar. În cont ajunge mai puțin.",
   "pb.aufr.hochSa": "În decizie apare o compensare (Aufrechnung) de {wert} pe lună. Este mai mult decât de obicei (la oficiul de asistență socială (Sozialamt) de regulă cel mult 30 % din nivelul de necesar standard 1). Trebuie verificat cu un serviciu de consiliere. Mai sus trebuie introdusă suma dinainte de compensare.",
-  "pb.defekt": "Datele salvate pentru această scrisoare nu au putut fi citite. O copie a fost păstrată. Valorile trebuie introduse din nou sau scrisoarea trebuie citită încă o dată."
+  "pb.defekt": "Datele salvate pentru această scrisoare nu au putut fi citite. O copie a fost păstrată. Valorile trebuie introduse din nou sau scrisoarea trebuie citită încă o dată.",
+  "pf.st.wid": "Contestație sau grad de îngrijire mai mare",
+  "pf.st.schreiben": "Scrisoare"
 }
