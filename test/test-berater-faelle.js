@@ -160,11 +160,11 @@ async function mengen() {
   K.nav(g, 'einst'); g.w.__solo.unterseite('einst', 'fach'); await K.warte(10);
   g.$('bwKzBtn').click(); await K.warte(10);
   K.nav(g, 'start'); await K.warte(20);
-  const kz = zeilenNamen(g);
-  ck('[bw-faelle-kuerzel] nur Kürzel: keine vollen Namen auf der Startseite, Kürzel „FI“, „HP“', kz.includes('FI') && kz.includes('HP') && !K.sichtbar(bw(g)).includes('Petrov') && !K.sichtbar(bw(g)).includes('Ionescu'), kz.slice(0, 5));
+  const kz = zeilenNamen(g), kzDa = (l, x) => l.some((n) => n === x || n.startsWith(x + ' · ')); // gleiche Kürzel tragen den Tag des Anlegens
+  ck('[bw-faelle-kuerzel] nur Kürzel: keine vollen Namen auf der Startseite, Kürzel „FI“, „HP“', kzDa(kz, 'FI') && kzDa(kz, 'HP') && new Set(kz).size === kz.length && !K.sichtbar(bw(g)).includes('Petrov') && !K.sichtbar(bw(g)).includes('Ionescu'), kz.slice(0, 5));
   ck('[bw-faelle-kuerzel] gespeichert (lotse.faelleKuerzel = 1)', m50['lotse.faelleKuerzel'] === '1');
   const g2 = await berater(m50);
-  ck('[bw-faelle-kuerzel] bleibt nach Neustart', zeilenNamen(g2).includes('FI') && !K.sichtbar(bw(g2)).includes('Ionescu'));
+  ck('[bw-faelle-kuerzel] bleibt nach Neustart', kzDa(zeilenNamen(g2), 'FI') && !K.sichtbar(bw(g2)).includes('Ionescu'));
   K.nav(g2, 'einst'); g2.d.querySelector('#einstListe .zeile[data-seite="sicher"]').click(); await K.warte(20);
   g2.$('vgAlle').click(); g2.$('loeschJa').click(); await K.warte(150);
   ck('[bw-faelle-kuerzel] „Alles löschen“: Einstellung weg', !('lotse.faelleKuerzel' in m50) && g2.$('bwKzBtn').getAttribute('aria-checked') === 'false');
@@ -269,7 +269,7 @@ async function werkzeuge() {
   if (s.w.Bausteine) s.w.Bausteine.hilfeSchliessen(false);
   ck('[bw-faelle-nav] Hinweis im Kopf: „Beratungsmodus · Test-Beratungsstelle“ mit „Ansicht für Ratsuchende zeigen“, vor dem Kopf der Seite', text(s.$('beratungBandT')) === 'Beratungsmodus · Test-Beratungsstelle' && sicht(s.$('rsAnBand')) && s.$('beratungBand').nextElementSibling === s.d.querySelector('header.top'));
   // Skizze A (14.12.2026): Seitenleiste am PC zeigt Fälle (start), Fristen, Suche, Statistik (nur eingeschaltet), Einstellungen, Hilfe; „Mein Ordner“ nur Handy/Tablet (CSS)
-  ck('[bw-faelle-nav] Menü: Start/Fälle, Mein Ordner, Fristen, Suche, Statistik, Einstellungen, Hilfe', [...s.d.querySelectorAll('#appnav button')].map((b) => b.getAttribute('data-ansicht') || b.id).join() === 'start,ordner,navFristen,navSuche,navStat,einst,navHilfe');
+  ck('[bw-faelle-nav] Menü: Start/Fälle, Mein Ordner, Fristen, Suche, Statistik, Sprache, Hilfe, Einstellungen', [...s.d.querySelectorAll('#appnav button')].map((b) => b.getAttribute('data-ansicht') || b.id).join() === 'start,ordner,navFristen,navSuche,navStat,navSprache,navHilfe,einst');
   ck('[bw-faelle-werkzeuge] keine Skriptfehler', s.errors.length === 0, s.errors);
 }
 

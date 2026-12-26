@@ -11,6 +11,7 @@
 		B1B2C3D4E5F6071800000002 /* MainViewController.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000004 /* MainViewController.swift */; };
 		B1B2C3D4E5F6071800000003 /* TextRecognitionPlugin.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000002 /* TextRecognitionPlugin.swift */; };
 		B1B2C3D4E5F6071800000004 /* SoloSpeicherPlugin.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000006 /* SoloSpeicherPlugin.swift */; };
+		B1B2C3D4E5F6071900000004 /* VordruckPlugin.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071900000006 /* VordruckPlugin.swift */; };
 		B1B2C3D4E5F6071800000005 /* SceneDelegate.swift in Sources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		B1B2C3D4E5F6071800000007 /* public in Resources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		B1B2C3D4E5F6071800000008 /* Assets.xcassets in Resources (App Pflege) */ = {isa = PBXBuildFile; fileRef = 504EC30E1FED79650016851F /* Assets.xcassets */; };
@@ -31,6 +32,7 @@
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
 		A1B2C3D4E5F6071800000001 /* TextRecognitionPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000002 /* TextRecognitionPlugin.swift */; };
 		A1B2C3D4E5F6071800000005 /* SoloSpeicherPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000006 /* SoloSpeicherPlugin.swift */; };
+		A1B2C3D4E5F6071900000005 /* VordruckPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071900000006 /* VordruckPlugin.swift */; };
 		A1B2C3D4E5F6071800000003 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F6071800000004 /* MainViewController.swift */; };
 /* End PBXBuildFile section */
 
@@ -53,6 +55,7 @@
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
 		A1B2C3D4E5F6071800000002 /* TextRecognitionPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TextRecognitionPlugin.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6071800000006 /* SoloSpeicherPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoloSpeicherPlugin.swift; sourceTree = "<group>"; };
+		A1B2C3D4E5F6071900000006 /* VordruckPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VordruckPlugin.swift; sourceTree = "<group>"; };
 		A1B2C3D4E5F6071800000004 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -105,6 +108,7 @@
 				A1B2C3D4E5F6071800000004 /* MainViewController.swift */,
 				A1B2C3D4E5F6071800000002 /* TextRecognitionPlugin.swift */,
 				A1B2C3D4E5F6071800000006 /* SoloSpeicherPlugin.swift */,
+				A1B2C3D4E5F6071900000006 /* VordruckPlugin.swift */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -242,6 +246,7 @@
 				A1B2C3D4E5F6071800000003 /* MainViewController.swift in Sources */,
 				A1B2C3D4E5F6071800000001 /* TextRecognitionPlugin.swift in Sources */,
 				A1B2C3D4E5F6071800000005 /* SoloSpeicherPlugin.swift in Sources */,
+				A1B2C3D4E5F6071900000005 /* VordruckPlugin.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -254,6 +259,7 @@
 				B1B2C3D4E5F6071800000002 /* MainViewController.swift in Sources (App Pflege) */,
 				B1B2C3D4E5F6071800000003 /* TextRecognitionPlugin.swift in Sources (App Pflege) */,
 				B1B2C3D4E5F6071800000004 /* SoloSpeicherPlugin.swift in Sources (App Pflege) */,
+				B1B2C3D4E5F6071900000004 /* VordruckPlugin.swift in Sources (App Pflege) */,
 				B1B2C3D4E5F6071800000005 /* SceneDelegate.swift in Sources (App Pflege) */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

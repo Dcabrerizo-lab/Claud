@@ -3,16 +3,14 @@
   "erg.f.einkommen": "Income",
   "erg.f.vermoegen": "Savings",
   "erg.f.miete": "Rent",
+  "erg.f.unterhalt": "Child support",
   "erg.angeben": "Enter now",
-  "erg.siegel": "Source and date",
-  "erg.siegel.stand": "Figures as of: {stand}",
-  "erg.siegel.quelle": "Source: {q}",
-  "erg.abgl.wohngeld": "Compared with the official housing benefit calculator (Wohngeldrechner, BMWSB) on {datum}.",
-  "erg.abgl.kiz": "Compared with the KiZ-Lotse of the Familienkasse on {datum}.",
-  "erg.abgl.elterngeld": "Compared with the parental allowance calculator of the Familienportal on {datum}.",
   "erg.de": "Show in German",
   "erg.next.h": "Next step",
   "erg.next.fehlt": "Still open: {liste}. With this information, SoLo can assess the benefits more precisely.",
   "erg.next.antrag": "First: apply for {was}.",
-  "erg.weg.h": "Either – or: {a} or {b}"
+  "erg.weg.h": "Either – or: {a} or {b}",
+  "rfk.mit": "With the decision letter (Bescheid), an exemption from the broadcasting fee (Rundfunkbeitrag) is also possible.",
+  "rfk.knapp": "With the decision letter (Bescheid), an exemption from the broadcasting fee (Rundfunkbeitrag) is also possible. This can also work after a very narrow rejection.",
+  "rfk.knopf": "Application for exemption"
 }

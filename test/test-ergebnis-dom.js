@@ -67,17 +67,11 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   check('Ergebnis drucken bleibt erreichbar', !!$('ebOpen'));
   // Siegel
   const karten = [...d.querySelectorAll('#cards article.card')];
-  check('Siegel „Geprüft“ auf jeder Karte', karten.every((a) => { const s = a.querySelector(':scope > .karte-fuss details.siegel summary'); return s && s.textContent.trim() === L['erg.siegel']; }));
-  const sg = k.querySelector('details.siegel');
-  // [erg-ruhig] zugeklappte Karte ohne „Quelle und Stand“, aufgeklappt mit; oben steht der Stand einmal (Übersichtlichkeit, David 25.12.2026)
-  const anz = () => w.getComputedStyle(sg).display, zuVorher = anz(); k.querySelector('details.karte').open = true; const aufDann = anz(); k.querySelector('details.karte').open = false;
-  check('[erg-ruhig] „Quelle und Stand“ erst nach „Mehr anzeigen“', zuVorher === 'none' && aufDann !== 'none', [zuVorher, aufDann]);
+  // [ohne-quelle-stand] David 26.12.2026: „Quelle und Stand“ ganz raus aus Ergebnis und Karten, einmal unter „Über die App“
+  { const alle = $('v-leistungen').textContent; check('[ohne-quelle-stand] weder an den Karten noch über dem Ergebnis', !/Quelle und Stand|nach amtlichen Quellen/.test(alle) && !d.querySelector('.siegel, #vertrauen'));
+    check('[ohne-quelle-stand] kein leerer Kartenfuß', karten.every((a) => { const f = a.querySelector(':scope > .karte-fuss'); return !f || !!f.firstElementChild; }));
+    check('[ohne-quelle-stand] Gegenprobe: Stand und amtliche Quellen stehen unter „Über die App“', /November 2026/.test($('stand').textContent) && $('stand').textContent === L.vertrauen.replace('{stand}', 'November 2026') && !!$('es-about').querySelector('a[href*="gesetze-im-internet.de"]'), $('stand').textContent); }
   check('[erg-ruhig] Überschrift „Dein Ergebnis“ statt „Gute Nachrichten!“', [...d.querySelectorAll('h2')].some((h) => h.textContent.trim() === L['res.h']));
-  sg.querySelector('summary').click(); await warte(10);
-  const st = sg.textContent;
-  check('Siegel aufgeklappt: Stand der Zahlen und Rechtsgrundlage (WoGG)', sg.open && st.indexOf(L['erg.siegel.stand'].replace('{stand}', 'November 2026')) >= 0 && /WoGG/.test(st), st);
-  check('Siegel Wohngeld: Abgleich mit dem amtlichen Wohngeldrechner und Datum', /Wohngeldrechner/.test(st) && /21\.11\.2026/.test(st), st);
-  check('Siegel öffnet die Karte nicht', !k.querySelector('details.karte').open);
   // Jetzt angeben -> Frage Erspartes -> zurück zum Ergebnis
   ag.click(); await warte(10);
   check('„Jetzt angeben“ springt zur Frage nach dem Ersparten', w.Schritte.pos() === 'vermoegen' && !!$('sfIn'), w.Schritte.pos());
@@ -114,6 +108,51 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
     check('Nach der Eingabe: Fokus zurück auf der Wohngeld-Karte', d.activeElement && !!d.activeElement.closest('#c-wohngeld'), d.activeElement && d.activeElement.outerHTML.slice(0, 80));
   }
   check('Keine Skriptfehler (Alles auf einer Seite)', errors.length === 0, errors.join(' | '));
+
+  // ---------- 2b. [uvg-offen] Alleinerziehend, Unterhalt nicht beantwortet: Karte „möglich“ mit „Jetzt angeben“, beide Wege, beide Antworten ----------
+  for (const weg of ['schritt', 'alles']) for (const [wert, soll] of [['0', 'ja'], ['600', 'nein']]) {
+    ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': weg, 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: 0, unterhalt: '' }), e: true, sf: { pos: 'ergebnis', ja: [] } }) }));
+    await warte(30);
+    const name = '[uvg-offen] ' + weg + ', Antwort ' + wert + ': ', uvg = () => w.__solo.eval().results.find((r) => r.id === 'uvg'), karte = d.getElementById('c-uvg');
+    check(name + 'offen = möglich, nie „Eher nicht“', uvg().level === 'vielleicht' && uvg().hl === 'angabeFehlt', uvg().level + ' ' + uvg().hl);
+    check(name + 'Karte nennt „Unterhalt für die Kinder“ als fehlend', !!karte && karte.querySelector('.head2').textContent.indexOf(L['erg.fehlt'].replace('{liste}', L['erg.f.unterhalt'])) >= 0, karte && karte.querySelector('.head2').textContent);
+    check(name + '„Nächster Schritt“ ohne leere Liste und ohne „Unterhaltsvorschuss beantragen“, solange die Angabe fehlt', !/offen: \./.test(d.getElementById('naechst').textContent) && !/Als Erstes: Unterhaltsvorschuss/.test(d.getElementById('naechst').textContent), d.getElementById('naechst').textContent);
+    // [unterhalt-bis] sichtbar überall „bis“, nach der Antwort ein fester Betrag; die Zeile unter dem Namen zählt
+    const zeilen = () => ['wohngeld', 'kiz', 'ggeld'].map((i) => d.querySelector('#c-' + i + ' .head2')).filter((x) => x && /€/.test(x.textContent)).map((x) => x.textContent), kopf = () => d.getElementById('resSatz').textContent;
+    check('[unterhalt-bis] ' + name + 'Karten und Kopfsatz nur „bis ca.“', zeilen().length > 0 && zeilen().every((x) => /bis ca\./.test(x)) && (!/€/.test(kopf()) || /bis ca\./.test(kopf())), JSON.stringify([zeilen(), kopf()]));
+    const kn = karte && karte.querySelector('[data-angeben]');
+    check(name + 'Knopf „Jetzt angeben“ da', !!kn); if (!kn) continue;
+    Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { get() { return this.parentNode; }, configurable: true });
+    kn.click(); await warte(10);
+    if (weg === 'schritt') { check(name + 'springt zur Frage nach dem Unterhalt', w.Schritte.pos() === 'unterhalt', w.Schritte.pos()); d.getElementById('sfIn').value = wert; d.getElementById('sfWeiter').click(); } else {
+      const f = d.getElementById('unterhalt'); check(name + 'Fokus im Feld „Unterhalt“', d.activeElement === f, d.activeElement && d.activeElement.id);
+      f.value = wert; f.dispatchEvent(new w.Event('input', { bubbles: true })); f.dispatchEvent(new w.Event('change', { bubbles: true })); }
+    await warte(30);
+    check(name + 'danach eingeschätzt: ' + soll, uvg().hl !== 'angabeFehlt' && (soll === 'nein' ? uvg().level === 'nein' : uvg().level !== 'nein'), uvg().level + ' ' + uvg().hl);
+    check('[unterhalt-bis] ' + name + 'nach der Antwort wieder feste Beträge („bis“ nur, wo die Regel selbst nur eine Obergrenze kennt)', zeilen().length > 0 && zeilen().some((x) => !/bis ca\./.test(x)) && zeilen().filter((x) => /bis ca\./.test(x)).length === w.__solo.eval().results.filter((r) => ['wohngeld', 'kiz', 'ggeld'].indexOf(r.id) >= 0 && r.tx.some((x) => x[0] === 'schaetz.bis') && d.querySelector('#c-' + r.id + ' .head2') && /€/.test(d.querySelector('#c-' + r.id + ' .head2').textContent)).length, JSON.stringify(zeilen()));
+    check(name + 'keine Skriptfehler', errors.length === 0, errors.join(' | '));
+  }
+
+  { // [unterhalt-bis] Kinderzuschlag ohne Betrag: keine Summe „bis …“, kein „Am meisten bringt dir“ mit einer kleineren Leistung; „Lohnt sich mehr Arbeit?“ nennt die offene Angabe
+    for (const u of ['', 0]) {
+      ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kids: 2, kidsU6: 0, ek1Brutto: 1040, ek1Netto: 800, miete: 700, heizkosten: 0, vermoegen: 1000, unterhalt: u }), e: true }) })); await warte(30);
+      const e = w.__solo.eval(), roh = e.wege, tx = d.getElementById('cards').textContent, kopf = d.getElementById('resSatz').textContent, ma = d.getElementById('mehrarbeit'); if (ma) { ma.open = true; await warte(20); }
+      const maT = d.getElementById('maInhalt') ? d.getElementById('maInhalt').textContent : '', frage = L['t.fehlt.unterhalt'];
+      if (u === '') { check('[unterhalt-bis] Weg mit offenem Betrag: keine Summe, Kopfsatz höchstens mit dem anderen, vollständigen Weg', !!roh && !/zusammen (bis|mindestens)/.test(tx) && (!/€/.test(kopf) || /Grundsicherungsgeld, bis ca\./.test(kopf)) && kopf.length > 5, JSON.stringify([kopf, (tx.match(/zusammen .{0,40}/g) || [])])); check('[unterhalt-bis] „Lohnt sich mehr Arbeit?“ nennt den offenen Unterhalt', maT.includes(frage), maT.slice(0, 300)); }
+      else check('[unterhalt-bis] Gegenprobe beantwortet: Summe da, kein Hinweis bei „Lohnt sich mehr Arbeit?“', /zusammen /.test(tx) && !!maT && !maT.includes(frage), JSON.stringify([(tx.match(/zusammen .{0,40}/g) || []), maT.slice(0, 80)]));
+      check('[unterhalt-bis] keine Skriptfehler (Wege)', errors.length === 0, errors.join(' | '));
+    } }
+
+  { // [unterhalt-bis] voraussichtlicher Weg ohne vollständigen Betrag (Mietenstufe fehlt): Kopfsatz ohne Betrag, nicht mit Kindergeld als „am meisten“
+    ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kids: 1, kidsU6: 0, young: 1, ek1Art: 'alg1', ek1Brutto: 1300, ek1Netto: 1000, miete: 700, heizkosten: 90, mietstufe: '', vermoegen: 0, unterhalt: '' }), e: true }) })); await warte(30);
+    const g = w.__solo.eval().wege, kopf = d.getElementById('resSatz').textContent;
+    check('[unterhalt-bis] Testaufbau: Weg A geht vor, Betrag unvollständig', !!g && g.lage === 'aVor' && !!g.aBetrag && g.aBetrag.mind, JSON.stringify(g));
+    check('[unterhalt-bis] Kopfsatz nennt dann keine kleinere Leistung als „Am meisten“', kopf.length > 5 && !/€/.test(kopf), kopf);
+    check('[unterhalt-bis] „Nächster Schritt“ nennt den voraussichtlichen Weg, keine Nebenleistung', /Als Erstes: (Wohngeld|Kinderzuschlag)/.test(d.getElementById('naechst').textContent), d.getElementById('naechst').textContent);
+    for (const kgLaeuft of [true, false]) {
+      ({ w, d, errors } = app({ 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { kidsU6: 0, ek1Brutto: 1560, ek1Netto: 1200, miete: 900, vermoegen: 1000, unterhalt: '', bezug: kgLaeuft ? { kindergeld: true } : {} }), e: true }) })); await warte(30);
+      const e = w.__solo.eval().wege, n = (d.getElementById('naechst') || {}).textContent || '';
+      check('[unterhalt-bis] zwei Wege ohne Vorrang, Betrag offen: „Nächster Schritt“ nennt beide' + (kgLaeuft ? ' (Kindergeld läuft)' : ''), !!e && ['unklar', 'wahl'].includes(e.lage) && /Grundsicherungsgeld/.test(n) && !/Bildung und Teilhabe|Kindergeld beantragen|Wohnberechtigungsschein/.test(n), JSON.stringify([e && e.lage, n])); } }
 
   // ---------- 3. Fremdsprache: deutsche Zweitfassung eingeklappt ----------
   const store3 = { 'lotse.ack': '1', 'lotse.checkWeg': 'alles', 'lotse.state': JSON.stringify({ s: Object.assign({}, FALL, { vermoegen: 0 }), e: true }) };
@@ -171,10 +210,6 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
   await warte(40);
   { const oben = (d.getElementById('resSatz') || {}).textContent + ' ' + [...d.querySelectorAll('.weg-kopf h4, .wege h3')].map((x) => x.textContent).join(' ');
     check('[T-reife-gsa-em] Rentnerin über der Regelaltersgrenze: weiter „Grundsicherung im Alter“', /Grundsicherung im Alter/.test(oben) && !/bei Erwerbsminderung/.test(oben), oben); }
-  // [T-reife-siegel] Siegel auf den Karten: „Quelle und Stand“ statt „Geprüft“ (klang wie „dein Anspruch ist geprüft“), alle Sprachen
-  { const ALT = ['Geprüft', 'Checked', 'Vérifié', 'Kontrol edildi', 'تم التحقق', 'بررسی‌شده', 'کتل شوی', 'La hubiyay', 'Verificat', 'Sprawdzone', 'Проверено', 'Перевірено'];
-    const ord = __dirname + '/../src/lang/ergebnis/', werte = fs.readdirSync(ord).filter((f) => f.endsWith('.json')).map((f) => [f, JSON.parse(fs.readFileSync(ord + f, 'utf8'))['erg.siegel']]);
-    check('[T-reife-siegel] Siegel heißt „Quelle und Stand“, in keiner Sprache „Geprüft“', L['erg.siegel'] === 'Quelle und Stand' && werte.length === 13 && werte.every(([, v]) => v && ALT.indexOf(v) < 0), werte.map((x) => x.join('=')).join(' ')); }
   // [T-reife-verzicht-eink] „Wohngeld reicht zusammen mit deinem Einkommen …“: kein „Rente“ (auch Menschen ohne Rente sehen den Satz), alle Sprachen und Sie-Fassung
   { const RENTE = /Rente|pension|retraite|emerytur|pensi[ae]|пенси|emekli|معاش|تقاعد|بازنشستگی|hawlgab/i, funde = [];
     const lauf = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const f = dir + '/' + e.name; if (e.isDirectory()) lauf(f); else if (f.endsWith('.json')) { const j = JSON.parse(fs.readFileSync(f, 'utf8')); ['t.wohngeld.verzichtGsa', 't.wohngeld.verzichtGsaEm'].forEach((k) => { if (typeof j[k] === 'string' && RENTE.test(j[k])) funde.push(f.replace(/.*src\/lang\//, '') + ':' + k); }); } });

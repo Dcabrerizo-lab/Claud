@@ -139,7 +139,7 @@ var Bausteine = (function () {
   var vorFokus = null;
   function hilfeOffen() { var f = $('hilfeFenster'); return !!f && !f.hidden; }
   function sperre(an) {
-    ['inhalt', 'appnav', 'jump'].forEach(function (id) { var e = $(id); if (!e) return; e.inert = an; if (an) e.setAttribute('aria-hidden', 'true'); else e.removeAttribute('aria-hidden'); });
+    ['inhalt', 'mnKopf', 'appnav', 'jump'].forEach(function (id) { var e = $(id); if (!e) return; e.inert = an; if (an) e.setAttribute('aria-hidden', 'true'); else e.removeAttribute('aria-hidden'); });
     var kopf = document.querySelector('.top'); if (kopf) { kopf.inert = an; if (an) kopf.setAttribute('aria-hidden', 'true'); else kopf.removeAttribute('aria-hidden'); }
   }
   function hilfeOeffnen() {

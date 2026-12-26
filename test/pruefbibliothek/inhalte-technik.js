@@ -32,6 +32,7 @@ const BLEIBT = {
   'lotse.deNetz': 'Anzeige: wichtige Sätze auch auf Deutsch',
   'lotse.checkWeg': 'Anzeige: Fragebogen Schritt für Schritt oder auf einer Seite',
   'lotse.beratung': 'Anzeige: Beratungsmodus (Paragrafen zeigen); die Profi-Lizenz wird gelöscht',
+  'lotse.auftakt': 'Merker nur bis zum Schließen (sessionStorage): Startbild mit Logo schon gezeigt; keine Angaben',
   'lotse.autoGefragt': '„Automatisch löschen“: Merker, dass die App danach gefragt hat (gehört zur Einstellung, die bleibt)',
   'lotse.vorgaenge': '„Automatisch löschen“ (tage) und der neue leere Vorgang ohne Namen und Daten (wird unten geprüft)'
 };

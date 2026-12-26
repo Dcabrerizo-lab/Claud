@@ -4,14 +4,12 @@
 // Die Stil-4-Bausteine stehen in der Vorlage mit „hidden“ (so bleiben sie in SoLo Pflege & Rente ohne dieses Modul aus); zeigen() gibt sie frei,
 // die Stilregeln entscheiden dann, wo sie erscheinen.
 // SoLo Pflege & Rente (nicht ausgeliefert) bekommt dieses Modul nicht (scripts/build.js) und bleibt im bisherigen Aussehen.
-// Startseite: Kopf „Hallo“ mit Hilfe und Zahnrad (#dwStart), Kacheln = bestehende Startknöpfe (#goLeistungen, #goBriefe, #goPflege) plus
+// Startseite: Kacheln = bestehende Startknöpfe (#goLeistungen, #goBriefe, #goPflege) plus
 // „Nächste Frist“ (#dwFrist, nur mit offener Frist) und „Antrag ausfüllen“ (#dwAntrag). Keine Regeln, keine Daten, nichts wird gespeichert.
-// Ohne Profi-Lizenz zeigt dieser Teil nichts für Berater (im Beratungsmodus blendet html.ber-an #dwStart aus).
-// Beratungsmodus am PC (Skizze A, 14.12.2026): Seitenleiste mit „Fälle“ (Start), „Fristen“ (#navFristen: Fallliste nur mit Frist, src/faelle.js),
+// Ohne Profi-Lizenz zeigt dieser Teil nichts für Berater.
+// Beratungsmodus am PC: Menü mit „Fälle“ (Start), „Fristen“ (#navFristen: Fallliste nur mit Frist, src/faelle.js),
 // „Suche“, „Statistik“ (#navStat, nur wenn eingeschaltet: html.bw-stat-an) und Einstellungen unten. Nur sichtbar mit html.ber-an.
-// Zahnrad (Wunsch David 13.12.2026): auf jeder Seite oben rechts neben „Hilfe“ (#dwZahnrad auf der Startseite, sonst #dwZahnradW in #werkzeuge,
-// auch über Antragsmappe und Ausfüllhilfe). Es öffnet dieselben Einstellungen wie bisher der Knopf in der Leiste – in der Ansicht für Ratsuchende
-// also nur das, was dort heute schon erlaubt ist; bei PIN-Sperre ist die App dahinter inert (kein Klick möglich, zusätzlich hier abgefragt).
+// Einstellungen stehen im Menü (src/menue.js, David 26.12.2026).
 // „← Zurück“ oben in den Einstellungen (#dwEinstZurueck) führt genau zur vorigen Stelle: Ansicht über die Adresse (die Seiten behalten ihren
 // Zustand und die Eingaben), offene Unterseite, Antragsmappe, Ausfüllhilfe (gleicher Antrag) und Bildlauf. Nichts wird dafür gespeichert.
 // Texte: src/lang/bausteine/<Sprache>.json (Schlüssel „dw.*“), Einfache Sprache src/lang/einfach/bausteine.json. Test: test/test-design-weich.js.
@@ -54,7 +52,9 @@ var Design = (function () {
     // „Antrag ausfüllen“ (Wunsch David 13.12.2026): Mit Check-Ergebnis (Knopf „Antrag vorbereiten“ #mappeMake ist dann gebaut) wie bisher die
     // Antragsmappe (über das Suche-Ziel zum Check, dann der Knopf). Ohne Ergebnis direkt die Auswahl der Ausfüllhilfe (5 Anträge; Werte aus dem
     // Check fehlen dann, die Ausfüllhilfe erklärt das Formular trotzdem – wie der Einstieg „Brief → Antragsformular“). Zurück führt zur Startseite.
+    // SoLo Start (Entscheidung David 25.12.2026): direkt zur Auswahl der Anträge, passende aus dem Check zuerst (src/antragsweg-app.js wahlSeite); Mappe dort als Link
     if (id === 'dwAntrag') {
+      if (typeof AntragswegApp !== 'undefined' && AntragswegApp) { AntragswegApp.oeffnen('wahl'); return; }
       if (!$('mappeMake') && afh()) { afh().oeffnen(null); return; }
       if (typeof Suche !== 'undefined' && Suche.gehe) { Suche.gehe(ZIEL[id]); nachAnsicht('leistungen', mappeOeffnen); }
     }
@@ -72,7 +72,7 @@ var Design = (function () {
     var ns = $('navStat'); if (ns) { var es = $('es-fach'); if (ber && ansicht() === 'einst' && sichtbar(es) && $('stBereich') && $('stBereich').open) ns.setAttribute('aria-current', 'page'); else ns.removeAttribute('aria-current'); }
   }
   function startNav() { var b = document.querySelector('#appnav [data-ansicht="start"]'); if (b) b.click(); }
-  // ---------- Zahnrad und Rückweg ----------
+  // ---------- Rückweg aus den Einstellungen ----------
   var herkunft = null;
   function sichtbar(el) { return !!el && !el.hidden && !el.closest('[hidden]'); }
   function ansicht() { var app = $('app'); return app ? app.getAttribute('data-ansicht') : ''; }
@@ -91,15 +91,9 @@ var Design = (function () {
     var a = ansicht(); if (a === 'einst') return; // schon in den Einstellungen: Rückweg bleibt
     var v = $('v-' + a), u = v && v.querySelector('.unterseite[data-seite]:not([hidden])'), af = $('afh');
     var afhOffen = sichtbar(af), mappeOffen = sichtbar($('mappe'));
-    herkunft = { a: a, us: u ? u.getAttribute('data-seite') : null, mappe: mappeOffen || (afhOffen && !!$('mappeMake') && mappeUnterAfh), afh: afhOffen ? { id: afhAktiv() } : null, y: window.scrollY || 0 };
+    herkunft = { a: a, us: u ? u.getAttribute('data-seite') : null, mappe: mappeOffen || (afhOffen && !!$('mappeMake') && mappeUnterAfh), antrag: typeof AntragswegApp !== 'undefined' && AntragswegApp && AntragswegApp.offen() ? AntragswegApp.offenId() : '', afh: afhOffen ? { id: afhAktiv() } : null, y: window.scrollY || 0 };
   }
   var mappeUnterAfh = false;
-  function einst() {
-    var app = $('app'); if (app && app.inert) return; // PIN-Sperre: nichts öffnen
-    merken();
-    var b = document.querySelector('#appnav [data-ansicht="einst"]'); if (b) b.click();
-    zurueckZeigen();
-  }
   function zurueckZeigen() {
     var z = $('dwEinstZurueckZeile'); if (!z) return;
     z.hidden = !(herkunft && ansicht() === 'einst' && document.documentElement.classList.contains('design-weich'));
@@ -117,18 +111,18 @@ var Design = (function () {
     nachAnsicht(h.a, function () {
       if (h.us) unterseiteOeffnen(h.a, h.us);
       if (h.mappe) mappeOeffnen();
+      if (h.antrag) AntragswegApp.oeffnen(h.antrag); // mitten im Antrag in die Einstellungen (z. B. Sprache): wieder dorthin
       if (h.afh && afh()) afh().oeffnen(h.afh.id);
       setTimeout(function () { try { window.scrollTo(0, h.y); } catch (e) { /* ohne Bildlauf */ } }, 60);
     });
   }
 
-  function zeigen() { ['dwStart', 'dwZahnradW', 'navSuche', 'navFristen', 'navStat', 'dwMarke'].forEach(function (id) { var e = $(id); if (e) e.hidden = false; }); }
+  function zeigen() { ['navSuche', 'navFristen', 'navStat'].forEach(function (id) { var e = $(id); if (e) e.hidden = false; }); }
   function init() {
     zeigen();
     frist();
     // Frist-Kachel bei jeder Änderung der Fristen und sofort beim Vorgangswechsel neu (nie eine Frist des vorigen Vorgangs zeigen)
     if (typeof FristenOrdner !== 'undefined' && FristenOrdner.beobachten) FristenOrdner.beobachten(frist);
-    ['dwZahnrad', 'dwZahnradW'].forEach(function (id) { var z = $(id); if (z) z.addEventListener('click', einst); });
     var zb = $('dwEinstZurueck'); if (zb) zb.addEventListener('click', zurueck);
     // Ausfüllhilfe über der Antragsmappe geöffnet? (für den Rückweg): Beim Öffnen blendet sie die Mappe im selben Schritt aus.
     var appEl = $('app');
@@ -171,6 +165,6 @@ var Design = (function () {
   document.documentElement.classList.add('design-weich');
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else setTimeout(init, 0);
 
-  return { frist: frist, leiste: leiste };
+  return { frist: frist, leiste: leiste, merken: function () { merken(); setTimeout(zurueckZeigen, 0); } };
 })();
 if (typeof module !== 'undefined') module.exports = Design;
