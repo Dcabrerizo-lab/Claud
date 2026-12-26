@@ -6846,7 +6846,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"Başvurun hazır. İmzala ve teslim et. Resmî daire yine de belge isteyebilir.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Bu mektubu imzala ve daha bu ay içinde teslim et. BAföG en erken mektubun resmî daireye ulaştığı aydan itibaren ödenir. Formblätter (resmî formlar) ayrıca teslim edilmelidir.",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"Burada mektup işe yaramaz. Agentur für Arbeit’a çevrimiçi veya şahsen işsiz olarak kaydol, en geç işsiz kaldığın ilk gün.",
-"Dafür gibt es ein festes Formular.":"Bunun için belirli bir form vardır.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"Formsuz başvuru için Elterngeld istediğiniz yaşam ayları (Lebensmonate) henüz eksik.",
 "Diesen Antrag stellt jemand anderes":"Bu başvuruyu başka biri yapar",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"Kurumun başka bir form kullanıyorsa: mektup biçiminde kısa başvuru",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"Bilgilerinde SoLo’nun dosyaya yazamadığı bir karakter var. „Yazdır“ düğmesine dokun.",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"Olmadı. İnternet bağlantını kontrol et veya „Yazdır“ düğmesine dokun.",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"Resmî dairenin yeni bir formu var. SoLo yeni formu tanıyana kadar geri dön ve formsuz başvuruyu veya forma aktarma kâğıdını kullan.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Kısa mektubu daha önce teslim ettin mi veya gönderdin mi?"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Kısa mektubu daha önce teslim ettin mi veya gönderdin mi?",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"Bunun için belirli bir form vardır. Burada mektup yetmez.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"Bu başvuruyu imzalaması için diğer ebeveyne verme.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Yaşadığınız yer diğer ebeveynden gizli kalmalı. Bu başvuruda adresin yazıyor. Daireye, adresini kimseye vermesinin yasak olduğunu söyle veya yaz. Bu başvuruyu imzalaması için diğer ebeveyne verme. Önceden Elterngeldstelle’ye (Elterngeld bürosu) sor.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Bu başvuruyu imzalaması için diğer ebeveyne verme. Önceden Elterngeldstelle’ye (Elterngeld bürosu) sor."}

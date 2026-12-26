@@ -6844,9 +6844,8 @@
 "Die leeren Formulare ließen sich nicht holen. Prüfe deine Internetverbindung und versuch es noch einmal. {1}":"The empty forms could not be fetched. Check your internet connection and try again. {1}",
 "Das hat nicht geklappt. Versuch es noch einmal. {1}":"That did not work. Try again. {1}",
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"Your application is ready. Sign it and hand it in. The office may still ask for documents.",
-"Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Sign this letter and hand it in this month. BAföG is paid from the month in which it arrives at the office at the earliest. You still have to hand in the Formblätter (official forms).",
+"Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Sign this letter and hand it in before this month ends. BAföG is paid from the month in which it arrives at the office at the earliest. You still have to hand in the Formblätter (official forms).",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"A letter does not help here. Register as unemployed online or in person with the Agentur für Arbeit, at the latest on your first day without work.",
-"Dafür gibt es ein festes Formular.":"There is a fixed form for this.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"For an application without a form, the life months (Lebensmonate) for which you want Elterngeld are still missing.",
 "Diesen Antrag stellt jemand anderes":"Someone else makes this application",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"Short application as a letter, in case your office uses a different form",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"Your details contain a character that SoLo cannot write into the file. Tap “Print”.",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"That did not work. Check your internet connection or tap “Print”.",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"The office has a new form. Go back and use the application without a form or the sheet to copy from until SoLo knows the new form.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Have you already handed in or sent off the short letter?"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Have you already handed in or sent off the short letter?",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"There is a fixed form for this. A letter is not enough here.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"Do not give this application to the other parent to sign.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"The place where you live must be kept secret from the other parent. Your address is in this application. Tell the office, in person or in writing, that it must not pass on your address. Do not give this application to the other parent to sign. Ask the Elterngeldstelle (Elterngeld office) beforehand.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Do not give this application to the other parent to sign. Ask the Elterngeldstelle (Elterngeld office) beforehand."}

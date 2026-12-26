@@ -6846,7 +6846,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"Твоя заява готова. Підпиши її та подай. Відомство ще може вимагати документи.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Підпиши цей лист і подай його ще цього місяця. BAföG виплачують щонайраніше з місяця, у якому лист надійде до відомства. Офіційні бланки (Formblätter) потрібно подати додатково.",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"Лист тут не допоможе. Зареєструйся безробітним онлайн або особисто в Agentur für Arbeit, найпізніше в перший день без роботи.",
-"Dafür gibt es ein festes Formular.":"Для цього є встановлена форма.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"Для заяви без форми ще бракує місяців життя дитини (Lebensmonate), за які потрібен Elterngeld.",
 "Diesen Antrag stellt jemand anderes":"Цю заяву подає хтось інший",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"Коротка заява у вигляді листа, якщо твоє відомство використовує іншу форму",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"У твоїх даних є знак, який SoLo не може записати у файл. Натисни «Друк».",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"Не вийшло. Перевір з’єднання з інтернетом або натисни «Друк».",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"Відомство має нову форму. Повернися назад і використай заяву без форми або аркуш для переписування, доки SoLo не знатиме нову форму.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Короткий лист уже подано або надіслано?"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Короткий лист уже подано або надіслано?",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"Для цього є встановлена форма. Листа тут недостатньо.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"Не давай цю заяву іншому з батьків на підпис.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Інший із батьків не повинен дізнатися, де ви живете. У цій заяві вказано твою адресу. Скажи або напиши установі, що твою адресу не можна нікому передавати. Не давай цю заяву іншому з батьків на підпис. Спочатку запитай в Elterngeldstelle (відділ Elterngeld).",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Не давай цю заяву іншому з батьків на підпис. Спочатку запитай в Elterngeldstelle (відділ Elterngeld)."}

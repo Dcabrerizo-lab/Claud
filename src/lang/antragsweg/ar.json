@@ -6846,7 +6846,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"طلبك جاهز. وقّعه وسلّمه. قد يطلب المكتب مستندات أخرى.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"وقّع هذه الرسالة وسلّمها خلال هذا الشهر. يُدفع BAföG ابتداءً من الشهر الذي تصل فيه إلى المكتب على أقرب تقدير. ولا يزال عليك تسليم الاستمارات الرسمية (Formblätter).",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"هنا لا تفيد الرسالة. سجّل نفسك عاطلًا عن العمل لدى Agentur für Arbeit عبر الإنترنت أو شخصيًا، على أبعد تقدير في أول يوم بلا عمل.",
-"Dafür gibt es ein festes Formular.":"توجد لذلك استمارة محددة.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"للطلب من دون استمارة ما زالت تنقص أشهر عمر الطفل (Lebensmonate) التي تريدان Elterngeld عنها.",
 "Diesen Antrag stellt jemand anderes":"يقدّم هذا الطلب شخص آخر",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"طلب قصير على شكل رسالة، إذا كانت جهتك تستخدم استمارة أخرى",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"في بياناتك رمز لا يستطيع SoLo كتابته في الملف. اضغط على „طباعة“.",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"لم ينجح ذلك. تحقق من اتصالك بالإنترنت أو اضغط على „طباعة“.",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"لدى المكتب استمارة جديدة. ارجع واستخدم الطلب من دون استمارة أو ورقة النقل إلى أن يعرف SoLo الاستمارة الجديدة.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"هل سبق أن سلّمت الرسالة القصيرة أو أرسلتها؟"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"هل سبق أن سلّمت الرسالة القصيرة أو أرسلتها؟",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"توجد لذلك استمارة محددة. لا تكفي الرسالة هنا.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"لا تعطِ هذا الطلب للطرف الآخر من الوالدين ليوقّعه.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"يجب أن يبقى مكان سكنكم سرّيًا عن الطرف الآخر من الوالدين. عنوانك مكتوب في هذا الطلب. قل للجهة أو اكتب لها أنه لا يجوز لها إعطاء عنوانك لأي أحد. لا تعطِ هذا الطلب للطرف الآخر من الوالدين ليوقّعه. اسأل قبل ذلك لدى Elterngeldstelle (مكتب Elterngeld).",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"لا تعطِ هذا الطلب للطرف الآخر من الوالدين ليوقّعه. اسأل قبل ذلك لدى Elterngeldstelle (مكتب Elterngeld)."}

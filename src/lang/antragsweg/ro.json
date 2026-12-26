@@ -6846,7 +6846,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"Cererea ta este gata. Semneaz-o și depune-o. Autoritatea mai poate cere acte.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Semnează această scrisoare și depune-o încă în această lună. BAföG se acordă cel mai devreme din luna în care scrisoarea ajunge la autoritate. Formularele oficiale (Formblätter) mai trebuie depuse.",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"Aici nu ajută o scrisoare. Înregistrează-te ca șomer online sau personal la Agentur für Arbeit, cel târziu în prima zi fără loc de muncă.",
-"Dafür gibt es ein festes Formular.":"Pentru asta există un formular fix.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"Pentru o cerere fără formular mai lipsesc lunile de viață ale copilului (Lebensmonate) pentru care doriți Elterngeld.",
 "Diesen Antrag stellt jemand anderes":"Această cerere o depune altcineva",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"Cerere scurtă sub formă de scrisoare, în caz că autoritatea ta folosește alt formular",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"În datele tale este un semn pe care SoLo nu îl poate scrie în fișier. Apasă pe „Tipărește”.",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"Nu a funcționat. Verifică conexiunea la internet sau apasă pe „Tipărește”.",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"Autoritatea are un formular nou. Întoarce-te și folosește cererea fără formular sau foaia de copiat, până când SoLo cunoaște formularul nou.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Ai depus sau ai trimis deja scrisoarea scurtă?"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Ai depus sau ai trimis deja scrisoarea scurtă?",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"Pentru asta există un formular fix. O scrisoare nu este suficientă aici.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"Nu îi da celuilalt părinte această cerere la semnat.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Celălalt părinte nu are voie să afle unde locuiți. În această cerere apare adresa ta. Spune sau scrie autorității că nu are voie să dea adresa ta mai departe. Nu îi da celuilalt părinte această cerere la semnat. Întreabă înainte la Elterngeldstelle (biroul Elterngeld).",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Nu îi da celuilalt părinte această cerere la semnat. Întreabă înainte la Elterngeldstelle (biroul Elterngeld)."}

@@ -738,7 +738,7 @@ var Antragsfragen = (function () {
     var o = ohneFormular(s.t), l = o.liste; if (!l.length) { S = { art: 'schluss', t: s.t }; schlussZeigen(S); return; }
     kopf(); var b = ueberschrift(s.titel, ''); b.appendChild(el('p', 'aw-fertig-text', o.text)); b.appendChild(el('p', '', l[0].hinweis));
     // Vor dem Drucken: Wohnort geheim, aber dieser Antrag nennt die Anschrift (beim Elterngeld unterschreibt der andere Elternteil mit)
-    var N = V().fuer(s.t), warn = N.warnung ? N.warnung(umgebung(s.t)) : ''; if (warn) b.appendChild(el('p', 'aw-karte aw-offen', warn));
+    var N = V().fuer(s.t), warn = N.warnung ? N.warnung(umgebung(s.t), true) : ''; if (warn) b.appendChild(el('p', 'aw-karte aw-offen', warn));
     var neu = function (fn, id) { return function (v) { if (fn(v) === false) return; sichern(); lauf++; zeichnen('#' + id + (/am/.test(id) ? '' : ':' + v)); }; };
     if (l[0].geheim === 'offen') b.appendChild(feldKarte({ art: 'jn', text: 'Muss euer Wohnort vor dem anderen Elternteil geheim bleiben?', hilfe: ORT_HILFE }, '', neu(function (v) { if (!v) return false; ortRegel().setzen(c.akte, v); ortRegel().uebernehmen(c.akte); }, 'ort.geheim'), 'ort.geheim', 'Bis du antwortest, bleibt deine Anschrift in diesem Schreiben leer.'));
     if (l[0].geheim === 'ja') { b.appendChild(el('p', '', ortRegel().TEXT.weg)); b.appendChild(el('p', 'aw-klein', ortRegel().TEXT.aufbewahren)); }

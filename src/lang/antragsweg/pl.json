@@ -6846,7 +6846,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"Twój wniosek jest gotowy. Podpisz go i złóż. Urząd może jeszcze zażądać dokumentów.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Podpisz ten list i złóż go jeszcze w tym miesiącu. BAföG przysługuje najwcześniej od miesiąca, w którym list wpłynie do urzędu. Urzędowe formularze (Formblätter) trzeba jeszcze złożyć.",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"Tutaj list nie pomoże. Zarejestruj się jako osoba bezrobotna online lub osobiście w Agentur für Arbeit, najpóźniej w pierwszym dniu bez pracy.",
-"Dafür gibt es ein festes Formular.":"Jest do tego ustalony formularz.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"Do wniosku bez formularza brakuje jeszcze miesięcy życia dziecka (Lebensmonate), za które chcecie Elterngeld.",
 "Diesen Antrag stellt jemand anderes":"Ten wniosek składa ktoś inny",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"Krótki wniosek w formie listu, jeśli twój urząd używa innego formularza",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"W twoich danych jest znak, którego SoLo nie może zapisać w pliku. Dotknij „Drukuj”.",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"Nie udało się. Sprawdź połączenie z internetem albo dotknij „Drukuj”.",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"Urząd ma nowy formularz. Wróć i użyj wniosku bez formularza albo kartki do przepisania, dopóki SoLo nie zna nowego formularza.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Czy krótki list został już złożony lub wysłany?"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Czy krótki list został już złożony lub wysłany?",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"Jest do tego ustalony formularz. List tutaj nie wystarczy.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"Nie dawaj tego wniosku drugiemu rodzicowi do podpisu.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Drugi rodzic nie może się dowiedzieć, gdzie mieszkacie. W tym wniosku jest twój adres. Powiedz lub napisz urzędowi, że nie wolno nikomu przekazywać twojego adresu. Nie dawaj tego wniosku drugiemu rodzicowi do podpisu. Najpierw zapytaj w Elterngeldstelle (biuro Elterngeld).",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Nie dawaj tego wniosku drugiemu rodzicowi do podpisu. Najpierw zapytaj w Elterngeldstelle (biuro Elterngeld)."}

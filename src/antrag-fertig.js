@@ -15,7 +15,7 @@ var AntragFertig = (function () {
   // Was SoLo der Person sagt (Wortlaut aus docs/ANTRAGSFORM.md)
   var ZAEHLT = ' Dann zählt der Tag, an dem er ankommt.', B1 = 'Unterschreib diesen Antrag und gib ihn gleich ab.', B2 = ' Möglicherweise schickt dir das Amt noch sein eigenes Formular. Füll es dann schnell aus, deine Angaben hast du hier schon. Heb einen Nachweis über die Abgabe auf.';
   var TEXT = { A: 'Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.', B: B1 + ZAEHLT + B2, OHNETAG: B1 + B2,
-    BAFOEG: 'Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.', ALG: 'Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.', WBSBB: 'Dafür gibt es ein festes Formular.', MONATE: 'Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.' };
+    BAFOEG: 'Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.', ALG: 'Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.', WBSBB: 'Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.', MONATE: 'Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.' };
   // Je Fragen-Tabelle: betreff, was („Hiermit beantrage ich …“), stelle (Art der Stelle, wenn die Anschrift nicht sicher ist)
   var LEISTUNG = {
     kindergeld: { betreff: 'Antrag auf Kindergeld', was: 'Kindergeld', kinder: 'kg', ab: true, stelle: 'Familienkasse der Bundesagentur für Arbeit' },
@@ -64,6 +64,8 @@ var AntragFertig = (function () {
   function gruppe(t) { t = txt(t); SEITEN.forEach(function (x) { t = t.replace(x[0], x[1]); }); return t || 'Weitere Angaben'; }
 
   function voll(p) { return txt(txt((p || {}).vor) + ' ' + txt((p || {}).nach)); }
+  // Neue Kinder im zweiten Satz: Ein Kind ohne Namen fällt nie weg und lässt keine Lücke (Prüfung 7a71dbad, N1)
+  function neueKinder(l) { var n = l.filter(Boolean), o = l.length - n.length; return und(o ? n.concat(o === 1 ? 'ein weiteres Kind' : o + ' weitere Kinder') : n); }
   function und(l) { return l.length > 1 ? l.slice(0, -1).join(', ') + ' und ' + l[l.length - 1] : l[0] || ''; }
   // 'ja' | 'offen' | '': gemeinsame Regel src/ort-geheim.js. Offen heißt wie geheim: keine Anschrift, kein Ort, nur ohne den Satz dazu
   function geheim(antrag, a) { return /^(unterhaltsvorschuss|bildung)$/.test(antrag) ? OG().lage(a, antrag === 'unterhaltsvorschuss') : ''; }
@@ -134,7 +136,7 @@ var AntragFertig = (function () {
     if (vb.ab === 'ja') {
       var im = vb.kinder.map(function (k) { return k.id; }), neue = im.length ? fuerKinder(L, a).filter(function (k) { return im.indexOf(k.id) < 0; }).map(voll) : [], alte = L.kinder ? (im.length ? ' für ' + und(vb.kinder.map(function (k) { return k.name; })) : '') : fuer;
       los = 'Meinen ' + L.betreff.replace(/ \(.*\)$/, '') + alte + (vb.am ? ' vom ' + vb.am : '') + ' halte ich aufrecht; er wird durch dieses Schreiben nicht ersetzt, und sein Eingangsdatum gilt weiter. Hier reiche ich die Angaben nach. Nur vorsorglich beantrage ich hiermit ';
-      if (im.length) wen = alte; if (neue.length) dazu = ' Für ' + und(neue) + ' beantrage ich hiermit ' + was + ende + '.';
+      if (im.length) wen = alte; if (neue.length) dazu = ' Für ' + neueKinder(neue) + ' beantrage ich hiermit ' + was + ende + '.';
     }
     var ab = ['Sehr geehrte Damen und Herren,', los + (L.ab ? was : was.replace(/,$/, '')) + wen + ende + '.' + mehr + dazu, 'Geburtsdatum: ' + (K().datumLage(wer.geb, 'vor', o.tag) || NACH) + (fuer && klein ? ', ' + voll(p) + ': ' + txt(p.geb) : '')];
     if (nurJa) ab.push(OG().TEXT.satz);

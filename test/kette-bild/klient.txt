@@ -1182,7 +1182,7 @@
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
-+         "Wohnberechtigungsschein (Housing entitlement certificate (Bavaria))"
++         "Wohnberechtigungsschein (Housing entitlement certificate)"
 +       h4.kb-de lang="de" dir="ltr"
 @@ 72 -2 +4
 -     div.kb-li.kb-zeile
@@ -1371,7 +1371,7 @@
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
-+         "Wohnberechtigungsschein (Housing entitlement certificate (Bavaria))"
++         "Wohnberechtigungsschein (Housing entitlement certificate)"
 +       h4.kb-de lang="de" dir="ltr"
 @@ 154 -2 +4
 -     div.kb-li.kb-zeile
@@ -1897,7 +1897,7 @@
 -         "• Next step: At the Kommune (district or city). People who get Grundsicherungsgeld often apply at the Jobcenter at the same time."
 -     div.kb-h3.kb-zeile
 -       h4 lang="en" dir="ltr"
--         "Wohnberechtigungsschein (Housing entitlement certificate (Bavaria))"
+-         "Wohnberechtigungsschein (Housing entitlement certificate)"
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Assessment: Likely"
@@ -2027,7 +2027,7 @@
 +         "• Nächster Schritt: Bei der Kommune (Landkreis oder Stadt). Wer Grundsicherungsgeld bekommt, stellt den Antrag oft beim Jobcenter mit."
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="ar" dir="rtl"
-+         "Wohnberechtigungsschein (شهادة أهلية السكن (بافاريا))"
++         "Wohnberechtigungsschein (شهادة أهلية السكن)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Wohnberechtigungsschein"
 +     div.kb-li.kb-paar.kb-zeile
@@ -2129,7 +2129,7 @@
 -         "• Invoice or confirmation, for example for club fees or lunch"
 -     div.kb-h3.kb-zeile
 -       h4 lang="en" dir="ltr"
--         "Wohnberechtigungsschein (Housing entitlement certificate (Bavaria))"
+-         "Wohnberechtigungsschein (Housing entitlement certificate)"
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Proof of income and assets"
@@ -2250,7 +2250,7 @@
 +         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="ar" dir="rtl"
-+         "Wohnberechtigungsschein (شهادة أهلية السكن (بافاريا))"
++         "Wohnberechtigungsschein (شهادة أهلية السكن)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Wohnberechtigungsschein"
 +     div.kb-li.kb-paar.kb-zeile
@@ -2760,7 +2760,7 @@
 -         "• الخطوة التالية: لدى Kommune (المنطقة أو المدينة). من يحصل على Grundsicherungsgeld يقدم الطلب غالباً مع Jobcenter."
 -     div.kb-h3.kb-zeile
 -       h4 lang="ar" dir="rtl"
--         "Wohnberechtigungsschein (شهادة أهلية السكن (بافاريا))"
+-         "Wohnberechtigungsschein (شهادة أهلية السكن)"
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• التقييم: محتمل"
@@ -2890,7 +2890,7 @@
 +         "• Nächster Schritt: Bei der Kommune (Landkreis oder Stadt). Wer Grundsicherungsgeld bekommt, stellt den Antrag oft beim Jobcenter mit."
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="tr" dir="ltr"
-+         "Wohnberechtigungsschein (Konut hak belgesi (Bavyera))"
++         "Wohnberechtigungsschein (Konut hak belgesi)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Wohnberechtigungsschein"
 +     div.kb-li.kb-paar.kb-zeile
@@ -2992,7 +2992,7 @@
 -         "• فاتورة أو تأكيد، مثلاً لاشتراك النادي أو وجبة الغداء"
 -     div.kb-h3.kb-zeile
 -       h4 lang="ar" dir="rtl"
--         "Wohnberechtigungsschein (شهادة أهلية السكن (بافاريا))"
+-         "Wohnberechtigungsschein (شهادة أهلية السكن)"
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• إثباتات الدخل والأصول"
@@ -3113,7 +3113,7 @@
 +         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="tr" dir="ltr"
-+         "Wohnberechtigungsschein (Konut hak belgesi (Bavyera))"
++         "Wohnberechtigungsschein (Konut hak belgesi)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Wohnberechtigungsschein"
 +     div.kb-li.kb-paar.kb-zeile
@@ -3377,7 +3377,7 @@
 -         "• Nächster Schritt: Bei der Kommune (Landkreis oder Stadt). Wer Grundsicherungsgeld bekommt, stellt den Antrag oft beim Jobcenter mit."
 -     div.kb-h3.kb-paar.kb-zeile
 -       h4 lang="tr" dir="ltr"
--         "Wohnberechtigungsschein (Konut hak belgesi (Bavyera))"
+-         "Wohnberechtigungsschein (Konut hak belgesi)"
 -       h4.kb-de lang="de" dir="ltr"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
@@ -3585,7 +3585,7 @@
 -         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
 -     div.kb-h3.kb-paar.kb-zeile
 -       h4 lang="tr" dir="ltr"
--         "Wohnberechtigungsschein (Konut hak belgesi (Bavyera))"
+-         "Wohnberechtigungsschein (Konut hak belgesi)"
 -       h4.kb-de lang="de" dir="ltr"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
@@ -4991,7 +4991,7 @@
 +                 h3 lang="de"
 +                   "Wohnberechtigungsschein"
 +                 div.desc
-+                   "Housing entitlement certificate (Bavaria)"
++                   "Housing entitlement certificate"
 +               span.ja.pill
 +                 span
 +                   "✓"
@@ -8468,7 +8468,7 @@
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
-+         "Wohnberechtigungsschein (Housing entitlement certificate (Bavaria))"
++         "Wohnberechtigungsschein (Housing entitlement certificate)"
 +       h4.kb-de lang="de" dir="ltr"
 @@ 30 -2 +4
 -     div.kb-li.kb-zeile
@@ -8594,7 +8594,7 @@
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
-+         "Wohnberechtigungsschein (Housing entitlement certificate (Bavaria))"
++         "Wohnberechtigungsschein (Housing entitlement certificate)"
 +       h4.kb-de lang="de" dir="ltr"
 @@ 85 -2 +4
 -     div.kb-li.kb-zeile
@@ -8995,7 +8995,7 @@
 -         "• Next step: At the Wohngeldstelle of your municipality, city or district. Applying online is often possible."
 -     div.kb-h3.kb-zeile
 -       h4 lang="en" dir="ltr"
--         "Wohnberechtigungsschein (Housing entitlement certificate (Bavaria))"
+-         "Wohnberechtigungsschein (Housing entitlement certificate)"
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Assessment: Likely"
@@ -9064,7 +9064,7 @@
 +         "• Nächster Schritt: Bei der Wohngeldstelle deiner Gemeinde, Stadt oder deines Landkreises. Oft geht der Antrag online."
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="ar" dir="rtl"
-+         "Wohnberechtigungsschein (شهادة أهلية السكن (بافاريا))"
++         "Wohnberechtigungsschein (شهادة أهلية السكن)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Wohnberechtigungsschein"
 +     div.kb-li.kb-paar.kb-zeile
@@ -9145,7 +9145,7 @@
 -         "• ID documents and details of everyone in the household"
 -     div.kb-h3.kb-zeile
 -       h4 lang="en" dir="ltr"
--         "Wohnberechtigungsschein (Housing entitlement certificate (Bavaria))"
+-         "Wohnberechtigungsschein (Housing entitlement certificate)"
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Proof of income and assets"
@@ -9218,7 +9218,7 @@
 +         "• Ausweise und Angaben zu allen Personen im Haushalt"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="ar" dir="rtl"
-+         "Wohnberechtigungsschein (شهادة أهلية السكن (بافاريا))"
++         "Wohnberechtigungsschein (شهادة أهلية السكن)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Wohnberechtigungsschein"
 +     div.kb-li.kb-paar.kb-zeile
@@ -9593,7 +9593,7 @@
 -         "• الخطوة التالية: لدى Wohngeldstelle في بلديتك أو مدينتك أو منطقتك. التقديم عبر الإنترنت ممكن غالباً."
 -     div.kb-h3.kb-zeile
 -       h4 lang="ar" dir="rtl"
--         "Wohnberechtigungsschein (شهادة أهلية السكن (بافاريا))"
+-         "Wohnberechtigungsschein (شهادة أهلية السكن)"
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• التقييم: محتمل"
@@ -9662,7 +9662,7 @@
 +         "• Nächster Schritt: Bei der Wohngeldstelle deiner Gemeinde, Stadt oder deines Landkreises. Oft geht der Antrag online."
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="tr" dir="ltr"
-+         "Wohnberechtigungsschein (Konut hak belgesi (Bavyera))"
++         "Wohnberechtigungsschein (Konut hak belgesi)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Wohnberechtigungsschein"
 +     div.kb-li.kb-paar.kb-zeile
@@ -9743,7 +9743,7 @@
 -         "• وثائق الهوية وبيانات جميع أفراد الأسرة"
 -     div.kb-h3.kb-zeile
 -       h4 lang="ar" dir="rtl"
--         "Wohnberechtigungsschein (شهادة أهلية السكن (بافاريا))"
+-         "Wohnberechtigungsschein (شهادة أهلية السكن)"
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• إثباتات الدخل والأصول"
@@ -9816,7 +9816,7 @@
 +         "• Ausweise und Angaben zu allen Personen im Haushalt"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="tr" dir="ltr"
-+         "Wohnberechtigungsschein (Konut hak belgesi (Bavyera))"
++         "Wohnberechtigungsschein (Konut hak belgesi)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Wohnberechtigungsschein"
 +     div.kb-li.kb-paar.kb-zeile
@@ -9976,7 +9976,7 @@
 -         "• Nächster Schritt: Bei der Wohngeldstelle deiner Gemeinde, Stadt oder deines Landkreises. Oft geht der Antrag online."
 -     div.kb-h3.kb-paar.kb-zeile
 -       h4 lang="tr" dir="ltr"
--         "Wohnberechtigungsschein (Konut hak belgesi (Bavyera))"
+-         "Wohnberechtigungsschein (Konut hak belgesi)"
 -       h4.kb-de lang="de" dir="ltr"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
@@ -10119,7 +10119,7 @@
 -         "• Ausweise und Angaben zu allen Personen im Haushalt"
 -     div.kb-h3.kb-paar.kb-zeile
 -       h4 lang="tr" dir="ltr"
--         "Wohnberechtigungsschein (Konut hak belgesi (Bavyera))"
+-         "Wohnberechtigungsschein (Konut hak belgesi)"
 -       h4.kb-de lang="de" dir="ltr"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
@@ -10936,7 +10936,7 @@
 +                   "Wohnberechtigungsschein"
 @@ 587 -1 +1
 -                   "Child benefit"
-+                   "Housing entitlement certificate (Bavaria)"
++                   "Housing entitlement certificate"
 @@ 593 -1 +1
 -               "€518 per month · Familienkasse (family benefits office)"
 +               "Wohnungsamt (housing office) of the municipality"
@@ -11160,7 +11160,7 @@
 -                   "Wohnberechtigungsschein"
 +                   "Befreiung von Zuzahlungen"
 @@ 880 -2 +2
--                   "Housing entitlement certificate (Bavaria)"
+-                   "Housing entitlement certificate"
 -               span.ja.pill
 +                   "Exemption from health insurance co-payments"
 +               span.pill.vielleicht

@@ -6844,7 +6844,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"Codsigaagu waa diyaar. Saxiix oo gudbi. Xafiisku weli wuu weydiisan karaa dukumentiyo.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Saxiix warqaddan oo gudbi bishan gudaheeda. BAföG waxaa la bixiyaa ugu horrayn laga bilaabo bisha ay warqaddu xafiiska gaarto. Weli waa inaad gudbisaa foomamka rasmiga ah (Formblätter).",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"Halkan warqad waxba kama tarayso. Isaga diiwaangeli shaqo la'aan online ama adigoo u tagaya Agentur für Arbeit, ugu dambayn maalinta koowaad ee shaqo la'aanta.",
-"Dafür gibt es ein festes Formular.":"Tan waxaa u jira foom go'an.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"Codsi aan foom lahayn waxaa weli ka maqan bilaha nolosha ilmaha (Lebensmonate) ee aad Elterngeld u rabtaan.",
 "Diesen Antrag stellt jemand anderes":"Codsigan qof kale ayaa sameeya",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"Codsi gaaban oo warqad ah, haddii xafiiskaagu foom kale isticmaalo",
@@ -6871,4 +6870,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"Xogtaada waxaa ku jira calaamad SoLo aanu faylka ku qori karin. Taabo „Daabac“.",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"Way suurtoobi weyday. Hubi internetkaaga ama taabo „Daabac“.",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"Xafiisku wuxuu leeyahay foom cusub. Dib u noqo oo isticmaal codsiga aan foomka lahayn ama warqadda laga koobiyo ilaa SoLo ogaado foomka cusub.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Horey ma u gudbisay ama ma u dirtay warqadda gaaban?"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Horey ma u gudbisay ama ma u dirtay warqadda gaaban?",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"Tan waxaa u jira foom go'an. Warqad halkan kuma filna.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"Codsigan ha siin waalidka kale si uu u saxiixo.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Waalidka kale waa inaanu ogaan meesha aad ku nooshihiin. Cinwaankaagu wuxuu ku qoran yahay codsigan. Xafiiska u sheeg ama u qor in aan loo oggolayn inuu cinwaankaaga cid kale siiyo. Codsigan ha siin waalidka kale si uu u saxiixo. Ka hor weydii Elterngeldstelle (xafiiska Elterngeld).",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Codsigan ha siin waalidka kale si uu u saxiixo. Ka hor weydii Elterngeldstelle (xafiiska Elterngeld)."}

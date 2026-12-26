@@ -6846,7 +6846,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"Ta demande est prête. Signe-la et dépose-la. L’administration peut encore demander des documents.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Signe cette lettre et dépose-la encore ce mois-ci. Le BAföG est versé au plus tôt à partir du mois où elle arrive à l’administration. Tu dois encore déposer les formulaires officiels (Formblätter).",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"Ici, une lettre ne sert à rien. Inscris-toi au chômage en ligne ou sur place à l’Agentur für Arbeit, au plus tard le premier jour sans travail.",
-"Dafür gibt es ein festes Formular.":"Il existe un formulaire fixe pour cela.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"Pour une demande sans formulaire, il manque encore les mois de vie (Lebensmonate) pour lesquels l’Elterngeld est souhaité.",
 "Diesen Antrag stellt jemand anderes":"Cette demande est faite par quelqu’un d’autre",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"Demande courte sous forme de lettre, au cas où ton service utilise un autre formulaire",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"Tes informations contiennent un caractère que SoLo ne peut pas écrire dans le fichier. Touche « Imprimer ».",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"Cela n’a pas marché. Vérifie ta connexion Internet ou touche « Imprimer ».",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"L’administration a un nouveau formulaire. Reviens en arrière et utilise la demande sans formulaire ou la feuille à recopier, jusqu’à ce que SoLo connaisse le nouveau formulaire.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"As-tu déjà déposé ou envoyé la lettre courte ?"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"As-tu déjà déposé ou envoyé la lettre courte ?",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"Il existe un formulaire fixe pour cela. Une lettre ne suffit pas ici.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"Ne donne pas cette demande à signer à l’autre parent.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"L’autre parent ne doit pas savoir où tu vis avec ton enfant. Ton adresse figure dans cette demande. Dis ou écris au service qu’il n’a pas le droit de transmettre ton adresse. Ne donne pas cette demande à signer à l’autre parent. Renseigne-toi avant auprès de l’Elterngeldstelle (service de l’Elterngeld).",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Ne donne pas cette demande à signer à l’autre parent. Renseigne-toi avant auprès de l’Elterngeldstelle (service de l’Elterngeld)."}

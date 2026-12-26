@@ -47,7 +47,7 @@ Methode: WebFetch am 25.12.2026 (Zusammenfassungen mit Kurzzitaten, teils Zwisch
 - **B, Wohnberechtigungsschein und Schwerbehinderung:** ersten Satz lassen, zweiten weglassen.
 - **B, BAföG:** „Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.“ (§ 15 Abs. 1, § 46 BAföG, § 16 Abs. 2 SGB I)
 - **C, Arbeitslosengeld:** „Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.“
-- **C, Wohnberechtigungsschein Brandenburg:** „Dafür gibt es ein festes Formular.“ (SoLo füllt es aus.)
+- **C, Wohnberechtigungsschein Brandenburg:** „Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.“ (SoLo füllt es aus.)
 - **Satz im Antrag selbst (alle B):** „Brauchen Sie die Angaben auf Ihrem Formular, schicken Sie es mir bitte zu. Bitte bestätigen Sie mir den Eingang dieses Antrags.“
 
 ## Muss in jeden fertigen Antrag

@@ -6846,7 +6846,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"Твоё заявление готово. Подпиши его и подай. Ведомство ещё может потребовать документы.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"Подпиши это письмо и подай его ещё в этом месяце. BAföG выплачивается самое раннее с месяца, в котором письмо поступит в ведомство. Официальные бланки (Formblätter) нужно подать дополнительно.",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"Письмо здесь не поможет. Зарегистрируйся безработным онлайн или лично в Agentur für Arbeit, самое позднее в первый день без работы.",
-"Dafür gibt es ein festes Formular.":"Для этого есть установленная форма.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"Для заявления без формы ещё не хватает месяцев жизни ребёнка (Lebensmonate), за которые нужен Elterngeld.",
 "Diesen Antrag stellt jemand anderes":"Это заявление подаёт кто-то другой",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"Короткое заявление в виде письма, если твоё ведомство использует другую форму",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"В твоих данных есть знак, который SoLo не может записать в файл. Нажми «Печать».",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"Не получилось. Проверь подключение к интернету или нажми «Печать».",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"У ведомства новая форма. Вернись назад и используй заявление без формы или лист для переписывания, пока SoLo не узнает новую форму.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Короткое письмо уже подано или отправлено?"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"Короткое письмо уже подано или отправлено?",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"Для этого есть установленная форма. Письма здесь недостаточно.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"Не давай это заявление другому родителю на подпись.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Другой родитель не должен узнать, где вы живёте. В этом заявлении указан твой адрес. Скажи или напиши учреждению, что твой адрес нельзя никому передавать. Не давай это заявление другому родителю на подпись. Сначала спроси в Elterngeldstelle (отдел Elterngeld).",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"Не давай это заявление другому родителю на подпись. Сначала спроси в Elterngeldstelle (отдел Elterngeld)."}

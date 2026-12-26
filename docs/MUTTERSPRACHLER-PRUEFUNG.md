@@ -21,7 +21,7 @@ Wer vor dem anderen Elternteil geschützt werden muss, verlässt sich auf diese 
 | In diesem Brief steht noch deine Anschrift. | Warnung: Die Anschrift ist noch da, nicht „ist nicht da“ |
 | Am Absender kann er die Stadt erkennen. | Gemeint ist der Absender auf dem Brief des Amtes |
 | Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. | „darf nicht“, keine Bitte |
-| Gib dem anderen Elternteil dieses Formular nicht zum Unterschreiben. | Verneinung |
+| Gib dem anderen Elternteil dieses Formular (beim Antrag ohne Formular: diesen Antrag) nicht zum Unterschreiben. | Verneinung |
 | Bewahre den Brief so auf, dass der andere Elternteil ihn nicht findet. | Verneinung |
 | Die Beratungsstelle hat eingetragen: Wohnort muss nicht geheim bleiben. | „muss nicht“ (ist nicht nötig), nicht „darf nicht“ |
 

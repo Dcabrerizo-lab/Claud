@@ -6846,7 +6846,6 @@
 "Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.":"درخواست شما آماده است. آن را امضا کنید و تحویل دهید. اداره هنوز ممکن است مدارک بخواهد.",
 "Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.":"این نامه را امضا کنید و همین ماه تحویل دهید. BAföG زودتر از ماهی که نامه به اداره می‌رسد پرداخت نمی‌شود. فرم‌های رسمی (Formblätter) را هنوز باید تحویل دهید.",
 "Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.":"اینجا نامه کمکی نمی‌کند. آنلاین یا حضوری در Agentur für Arbeit به‌عنوان بیکار ثبت‌نام کنید، حداکثر در اولین روز بدون کار.",
-"Dafür gibt es ein festes Formular.":"برای این کار فرم مشخصی وجود دارد.",
 "Für einen Antrag ohne Formular fehlen noch die Lebensmonate, für die ihr Elterngeld möchtet.":"برای درخواست بدون فرم هنوز ماه‌های زندگی کودک (Lebensmonate) که برای آن‌ها Elterngeld می‌خواهید کم است.",
 "Diesen Antrag stellt jemand anderes":"این درخواست را شخص دیگری می‌دهد",
 "Kurzer Antrag als Brief, falls deine Stelle ein anderes Formular nimmt":"درخواست کوتاه به شکل نامه، اگر اداره شما فرم دیگری دارد",
@@ -6873,4 +6872,8 @@
 "In deinen Angaben steht ein Zeichen, das SoLo nicht in die Datei schreiben kann. Tippe auf „Drucken“.":"در اطلاعات شما نشانه‌ای هست که SoLo نمی‌تواند در فایل بنویسد. روی «چاپ» بزنید.",
 "Das hat nicht geklappt. Prüfe deine Internetverbindung oder tippe auf „Drucken“.":"نشد. اتصال اینترنت خود را بررسی کنید یا روی «چاپ» بزنید.",
 "Das Amt hat einen neuen Vordruck. Geh zurück und nimm den Antrag ohne Formular oder das Blatt zum Abschreiben, bis SoLo den neuen Vordruck kennt.":"اداره فرم جدیدی دارد. برگردید و تا وقتی SoLo فرم جدید را بشناسد، از درخواست بدون فرم یا برگه رونویسی استفاده کنید.",
-"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"آیا نامه کوتاه را قبلاً تحویل داده یا فرستاده‌اید؟"}
+"Hast du den kurzen Brief schon abgegeben oder abgeschickt?":"آیا نامه کوتاه را قبلاً تحویل داده یا فرستاده‌اید؟",
+"Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.":"برای این کار فرم مشخصی وجود دارد. نامه اینجا کافی نیست.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben.":"این درخواست را برای امضا به پدر یا مادر دیگر ندهید.",
+"Euer Ort soll vor dem anderen Elternteil geheim bleiben. In diesem Antrag steht deine Anschrift. Sag oder schreib der Stelle, dass sie die Anschrift nicht weitergeben darf. Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"پدر یا مادر دیگر نباید بداند شما کجا زندگی می‌کنید. نشانی شما در این درخواست نوشته شده است. به اداره بگویید یا بنویسید که اجازه ندارد نشانی شما را به کسی بدهد. این درخواست را برای امضا به پدر یا مادر دیگر ندهید. از قبل از Elterngeldstelle (دفتر Elterngeld) بپرسید.",
+"Gib dem anderen Elternteil diesen Antrag nicht zum Unterschreiben. Frag vorher bei der Elterngeldstelle nach.":"این درخواست را برای امضا به پدر یا مادر دیگر ندهید. از قبل از Elterngeldstelle (دفتر Elterngeld) بپرسید."}

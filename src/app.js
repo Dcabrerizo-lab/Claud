@@ -2122,11 +2122,11 @@
   var U_RANG = ['s.ggeld.u1', 's.wohngeld.u3', 'u.ausweis', 'u.haushalt', 's.ggeld.u2', 's.gsa.u2', 's.wohngeld.u1', 'u.mietvertrag', 's.kiz.u3',
     'u.geburtsurkunde', 's.kindergeld.u2', 's.uvg.u1', 'u.steuerid', 's.kindergeld.u1', 'u.einkommen', 's.uvg.u3', 'u.arzt', 's.pflege.u3', 'u.versichertenkarte', 's.pflege.u1'];
   // Genaue Liste des Jobcenters in jeder Sprache (Auftrag 26.12.2026): Übersetzung in src/lang/antragsweg, geladen beim ersten Aufbau der Mappe. Bis dahin, und in Fassungen ohne diese Texte, gilt die allgemeine Liste (s.ggeld.u*): nie deutsche Punkte in einer anderen Sprache. Test [mappe-unterlagen]
-  function genauDa() { return typeof Formulare !== 'undefined' && (lang === 'de' || !!(window.AntragSprache && AntragSprache.da(lang))); }
+  function genauDa() { return typeof Formulare !== 'undefined' && (lang === 'de' || !!(window.AntragSprache && window.AntragSprache.da(lang))); }
   var genauHolt = '';
   function genauLaden(ids) {
     if (genauDa() || genauHolt === lang || !window.AntragswegApp || typeof Promise === 'undefined' || !ids.some(function (r) { return r.id === 'ggeld'; })) return;
-    var l = genauHolt = lang, los = function () { if (window.AntragSprache) AntragSprache.laden(l, function (ok) { if (ok && lang === l) mappeNeuBald(); }); };
+    var l = genauHolt = lang, los = function () { if (window.AntragSprache) window.AntragSprache.laden(l, function (ok) { if (ok && lang === l) mappeNeuBald(); }); };
     Promise.resolve().then(function () { if (window.AntragSprache || !AntragswegApp.lader) los(); else AntragswegApp.laden(los); });
   }
   // Genaue Liste des Jobcenters (src/formulare.js, dort Deutsch): Punkte, die dieselbe Sache meinen, gehen in der gemeinsamen Liste auf (Text der genauen Liste gewinnt)
@@ -2189,7 +2189,7 @@
   }
   function punktText(p) {
     if (p.eink) return t('u.eink.mit', { basis: tL(p.eink.basis), teile: p.eink.teile.map(function (k) { return t(k); }).join('; ') });
-    return p.key ? tL(p.key) : (lang !== 'de' && window.AntragSprache && AntragSprache.uebersetze(lang, p.text)) || p.text;
+    return p.key ? tL(p.key) : (lang !== 'de' && window.AntragSprache && window.AntragSprache.uebersetze(lang, p.text)) || p.text;
   }
   // Am Bildschirm: Einkommen als Hauptzeile, die Zeiträume je Leistung als Unterzeilen (keine Klammer in der Klammer, UX-Rest 22.11.2026)
   function punktHtml(p) {
