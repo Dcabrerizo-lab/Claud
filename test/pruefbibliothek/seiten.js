@@ -321,8 +321,8 @@ function pruefeSeite(opt) {
 
   // 4. Weg hinaus: jede Unterseite hat „Zurück“/Schließen oder die Leiste unten (wie Freigabe-Prüfung 10, hier für jede Seite jeder Fassung)
   if (!opt.startseite) {
-    const aus = bed.some((e) => e.matches('[data-nav-zurueck], .pa-zur, .us-zurueck') || !!e.closest('#appnav') || /^(←|‹|zurück|schließen|fertig|abbrechen|ok|verstanden|✕|×)/i.test((e.getAttribute('aria-label') || e.innerText || '').trim()) || /close|zu$|Zu$|schliessen|zurueck|Zurueck/i.test(e.id || ''));
-    if (!aus) funde.push({ art: 'sackgasse', text: 'kein Weg hinaus (kein „← Zurück“, kein Schließen, keine Leiste unten)' });
+    const aus = bed.some((e) => e.matches('[data-nav-zurueck], .pa-zur, .us-zurueck') || !!e.closest('#appnav') || e.id === 'mnKnopf' /* Menü mit drei Strichen: führt von jeder Seite weg */ || /^(←|‹|zurück|schließen|fertig|abbrechen|ok|verstanden|✕|×)/i.test((e.getAttribute('aria-label') || e.innerText || '').trim()) || /close|zu$|Zu$|schliessen|zurueck|Zurueck/i.test(e.id || ''));
+    if (!aus) funde.push({ art: 'sackgasse', text: 'kein Weg hinaus (kein „← Zurück“, kein Schließen, kein Menü)' });
   }
 
   // 5. Anrede: Pflege siezt (kein Du), Start/Voll duzen (kein Sie mitten im Satz). Nur Deutsch und Einfache Sprache (Fremdsprachen: schwere Prüfung).
@@ -438,6 +438,9 @@ const AXE = require.resolve('axe-core/axe.min.js');
 async function axe(s) {
   await s.page.addScriptTag({ path: AXE });
   return s.page.evaluate(async () => {
+    // Immer ganz oben messen: Vorherige Schritte (Tabulatortaste) können die Seite versetzt haben, dann verdeckt die feste Kopfzeile halb den Zurück-Knopf (nur hier, nicht beim Öffnen einer Seite)
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    for (let i = 0; i < 20; i++) { window.scrollTo({ top: 0, behavior: 'instant' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (scrollY === 0) break; }
     const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
     return res.violations.map((v) => ({ art: 'axe', text: 'axe ' + v.id + ' (' + v.impact + '): ' + v.nodes.slice(0, 2).map((x) => x.target.join(' ')).join(' ; ') }));
   });

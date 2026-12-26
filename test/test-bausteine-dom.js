@@ -83,18 +83,18 @@ const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   // 3) Hilfe an fester Stelle: auf jeder Seite ein Knopf, Fenster als Dialog
   for (const a of ['start', 'ordner', 'einst']) {
     klick(w, d.querySelector('#appnav [data-ansicht=' + a + ']')); await warte();
-    const k = a === 'start' ? $('hilfeStart') : $('hilfeKnopf');
+    klick(w, $('mnKnopf')); await warte(); const k = $('navHilfe'); // seit 26.12.2026 im Menü mit drei Strichen, auf jeder Seite an derselben Stelle
     const css = w.getComputedStyle(k), elt = w.getComputedStyle(k.parentElement);
-    check('Hilfe: Knopf sichtbar (' + a + ')', css.display !== 'none' && elt.display !== 'none' && k.textContent.trim() === 'Hilfe', [css.display, elt.display]);
+    check('Hilfe: Knopf sichtbar (' + a + ')', css.display !== 'none' && elt.display !== 'none' && k.textContent.trim() === 'Hilfe', [css.display, elt.display]); klick(w, $('mnKnopf')); await warte();
   }
-  const hk = $('hilfeKnopf'); hk.focus(); klick(w, hk); await warte();
+  const hk = $('navHilfe'); klick(w, $('mnKnopf')); await warte(); hk.focus(); klick(w, hk); await warte();
   const hf = $('hilfeFenster');
   check('Hilfe: Fenster offen, Dialog mit Überschrift', !hf.hidden && hf.getAttribute('role') === 'dialog' && hf.getAttribute('aria-modal') === 'true' && $('hilfeH').textContent === 'Hilfe');
   check('Hilfe: Beratungsstellen genannt', /Caritas/.test(hf.textContent) && /Schuldnerberatung/.test(hf.textContent) && /Pflegestützpunkt/.test(hf.textContent));
   check('Hilfe: Rest der App gesperrt (inert)', $('inhalt').inert === true && $('appnav').inert === true);
   check('Hilfe: Fokus auf der Überschrift', d.activeElement === $('hilfeH'));
   hf.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte();
-  check('Hilfe: Esc schließt, Fokus zurück auf den Knopf', hf.hidden && d.activeElement === hk && !$('inhalt').inert);
+  check('Hilfe: Esc schließt, Fokus zurück auf den Menü-Knopf', hf.hidden && d.activeElement === $('mnKnopf') && !$('inhalt').inert);
   klick(w, hk); await warte(); klick(w, $('hilfeZu')); await warte();
   check('Hilfe: Zurück schließt', hf.hidden);
   klick(w, hk); await warte(); klick(w, d.querySelector('#appnav [data-ansicht=start]')); await warte();

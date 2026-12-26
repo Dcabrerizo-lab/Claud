@@ -33,6 +33,7 @@ const KOPF = { apZurueck: ['#bwH', false], 'apR-angaben': [FLAECHE, true], 'apR-
   const wo = (p) => p.evaluate(() => [document.getElementById('app').getAttribute('data-ansicht'), document.getElementById('app').className, [...document.querySelectorAll('h1,h2,h3')].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim().slice(0, 40)).slice(0, 6)]);
   const knopf = (p, id) => p.locator(id === 'einst' ? '#appnav [data-ansicht="einst"]' : '#' + id).first();
   const druecke = async (p, wie, id, [ziel, flaeche]) => {
+    if ((id === 'einst' || /^nav/.test(id)) && await p.locator('#mnKnopf').isVisible()) await p.click('#mnKnopf'); // Punkte im Menü mit drei Strichen: erst öffnen
     if (!(await knopf(p, id).isVisible().catch(() => false))) { ck(wie + id + ': Knopf ist da', false, await wo(p)); return; } const vor = await zahl(p); await knopf(p, id).click();
     ck(wie + id + ': richtiger Inhalt liegt oben (' + ziel + ')', await warteOben(p, ziel), await wo(p)); if (flaeche !== null) { let i = 0; while ((await oben(p, FLAECHE)) !== flaeche && ++i < 60) await p.waitForTimeout(50); /* testguete: ok (fragt wiederholt ab) */ } /* der Arbeitsplatz zeichnet kurz nach dem Wechsel */ if (flaeche !== null) ck(wie + id + ': ' + (flaeche ? 'Fläche des Falls zu sehen' : OHNE_FLAECHE), (await oben(p, FLAECHE)) === flaeche, await wo(p)); ck(wie + id + ': kein zusätzlicher Fall', (await zahl(p)) === vor, [vor, await zahl(p)]);
   };

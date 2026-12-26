@@ -62,7 +62,7 @@ Nicht im Wechsel-Test, weil der Weg in SoLo Start (Web) nicht erreichbar ist, ab
 | Speichern nach Eingabe (300 ms) | src/app.js `save`/`flush` | `flush` vor jedem Wechsel |
 | Schreiben für die Weitergabe merken (300 ms) | src/app.js `schreibenMerken` | liest die Felder beim Auslösen; der Wechsel leert sie vorher (PruefpaketLeeren) |
 | Schrittweise Fragen: nach Antwort weiter (kurze Pause) | src/schritte.js | nur Weiterblättern; die Antwort ist vorher gespeichert; `Schritte.laden` beim Wechsel |
-| Lizenz einlesen, Sprachpakete, Statistik, Design, Navigation | erweiterungen/lizenz.js, erweiterungen/profi.js, src/sprachladen.js, src/statistik.js, src/stat-beratung.js (Themenliste einlesen), src/design.js, src/navigation.js | gerätweit, kein Vorgangsinhalt |
+| Lizenz einlesen, Sprachpakete, Statistik, Design, Navigation | erweiterungen/lizenz.js, erweiterungen/profi.js, src/sprachladen.js, src/statistik.js, src/stat-beratung.js (Themenliste einlesen), src/design.js, src/navigation.js, src/menue.js (Sprache im Menü: wartet auf die Einstellungen) | gerätweit, kein Vorgangsinhalt |
 | Haushaltsbuch: Kassenzettel-Scan | src/haushalt.js | nicht in SoLo Start; gleiche Fehlerart offen für die Vollversion |
 | Web-App-Update (neue Fassung) | src/pwa/registrierung.js, src/pwa/sw.js | sofort neu laden nur beim Start, solange nichts eingegeben ist; sonst nur ein Hinweis (Neuladen auf Knopfdruck); Zwischenspeicher der Dateien, kein Vorgangsinhalt |
 | Deutsche Fachwörter auszeichnen (Zeitgeber 30 ms nach Änderungen der Seite) | src/denetz.js | setzt nur Sprach-Attribute an der gerade sichtbaren Seite, kein Inhalt |
