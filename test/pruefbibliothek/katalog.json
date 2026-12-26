@@ -5073,6 +5073,44 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-mappe-texte",
+   "bereich": "Sprachen",
+   "pruefung": "Jeder Satz der Ausfüllhilfe in der Antragsmappe (src/formulare.js) hat in 12 Sprachen eine ganze Übersetzung mit gleichen Zahlen, Paragrafen und Formularnamen; ein neuer Satz ohne Übersetzung macht den Test rot",
+   "herkunft": "Auftrag 26.12.2026: Hinweise mit Fristen standen nur auf Deutsch da",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-mappe-sprache.js#mappe-texte"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "af-mappe-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "In keiner Antragsmappe bleibt auf dem Bildschirm ein deutscher Hinweissatz übrig (Arabisch, Türkisch, 14 Haushalte, Sprachwechsel bei offener Mappe); Schreiben ans Amt bleiben deutsch; kein Knopf mit unsichtbarer Schrift",
+   "herkunft": "Auftrag 26.12.2026; Fund: „Amtliches Formular öffnen“ weiß auf hellem Grund",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-mappe-sprache-browser.js#mappe-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ort-geheim-sprache",
    "bereich": "Sprachen",
    "pruefung": "„Wohnort geheim?“ in der App-Sprache (Arabisch, Türkisch; Mappe, Hinweis am leeren Absender, Sachstandsanfrage, vor dem Senden, beim Empfänger, Rückweg): nichts bleibt deutsch, „Ja“ nimmt die Anschrift weg, „Nein“ zeigt sie, Schreiben ans Amt bleiben deutsch",

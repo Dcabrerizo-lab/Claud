@@ -1926,7 +1926,7 @@
   // Frage oder Antwort oben in der Mappe, immer sichtbar (Drucken geht ohne Aufklappen); nur, wenn eines der beiden Schreiben dabei ist
   function ogZeigen(fokus) {
     var box = $('mappeOg'); if (!box) return; box.textContent = '';
-    if (window.OrtGeheim) [].slice.call($('aufAntraege').querySelectorAll('.og-leer')).forEach(OrtGeheim.inSprache); // Hinweis am leeren Absender in der App-Sprache; das Schreiben bleibt deutsch
+    if (window.OrtGeheim) [].slice.call($('aufAntraege').querySelectorAll('.og-leer, .mappe-spr')).forEach(OrtGeheim.inSprache); // Hinweis am leeren Absender und Ausfüllhilfe aus src/formulare.js in der App-Sprache; Schreiben bleiben deutsch
     var ids = ogIds(), k = window.OrtGeheim && ids.length ? OrtGeheim.kasten(ids, ids.map(function (id) { return Rules.NAMES[id] || id; }), { andere: pickedIds().length > ids.length, nach: function () { buildMappe(); ogZeigen(true); } }) : null;
     box.hidden = !k; if (!k) return; box.appendChild(k);
     if (fokus) { var z = k.querySelector('.og-frage, .og-aendern'); if (z) z.focus(); }
@@ -2210,7 +2210,7 @@
   }
   // Satz unter dem Formular-Knopf in der App-Sprache (Nr. 10): Schlüssel fw.<Formular>[.<Land>]; ohne Übersetzung der deutsche Satz aus formulare.js
   function formSatz(f) {
-    // WBS: Bayern, ohne Bundesland und Länder ohne eigenen Hinweis übersetzt; die Sätze für HH, BW, BE, BB, HB, RP, SL bleiben deutsch (Amtswege mit Ortsnamen)
+    // WBS: Die Sätze für HH, BW, BE, BB, HB, RP, SL haben keinen Schlüssel; sie stehen wie die Ausfüllhilfe in src/lang/antragsweg (.mappe-spr)
     var bl = state.bundesland || '', WBS_DE = { HH: 1, BW: 1, BE: 1, BB: 1, HB: 1, RP: 1, SL: 1 };
     var k = 'fw.' + f.id + (f.id === 'wbs' ? '.' + (!bl ? 'leer' : bl === 'BY' ? 'BY' : WBS_DE[bl] ? 'de' : 'sonst') : f.id === 'wg' ? (f.art === 'link' ? '.by' : '.land') : '');
     return Object.prototype.hasOwnProperty.call(I18N.de, k) ? { text: t(k), de: false } : { text: f.warum, de: lang !== 'de' };
@@ -2220,9 +2220,9 @@
   function antragswegFuer(id) { return window.AntragswegApp && AntragswegApp.kann(id) ? function () { AntragswegApp.oeffnen(id); } : null; }
   function antraegeHtml(ids, briefe, ohneOrt) {
     var nameLang = function (r) { return '<span' + (lang === 'de' ? '' : ' lang="de"') + '>' + esc(r.name) + '</span>' + (lang === 'de' ? '' : ' <span class="small">(' + esc(t('n.' + r.id)) + ')</span>'); };
-    var satzP = function (s) { return '<p class="small"' + (s.de ? ' lang="de" dir="ltr"' : '') + '>' + esc(s.text) + '</p>'; };
+    var satzP = function (s) { return '<p class="small' + (s.de ? ' mappe-spr" lang="de" dir="ltr"' : '"') + '>' + esc(s.text) + '</p>'; }; // .mappe-spr: deutsch gezeichnet, buildMappe zeigt es in der App-Sprache (Test [mappe-sprache])
     // Zweiter Weg (Wohngeld Bayern: Online-Antrag BayernPortal) als Textlink vor der Ausfüllhilfe, kein zweiter Knopf: je Leistung genau eine Aktion (UX-Prüfung Nr. 5)
-    var hilfe = function (f) { return (f.url2 ? '<p class="small form-link2"><a href="' + esc(f.url2) + '" target="_blank" rel="noopener">' + esc(t('f.onlineLink')) + '</a></p>' : '') + (f.hilfe ? '<details class="mehr"><summary>' + esc(t('mehr.ausfuellen')) + '</summary><div lang="de" dir="ltr">' + listItems(f.hilfe) + '</div></details>' : ''); };
+    var hilfe = function (f) { return (f.url2 ? '<p class="small form-link2"><a href="' + esc(f.url2) + '" target="_blank" rel="noopener">' + esc(t('f.onlineLink')) + '</a></p>' : '') + (f.hilfe ? '<details class="mehr"><summary>' + esc(t('mehr.ausfuellen')) + '</summary><div class="mappe-spr" lang="de" dir="ltr">' + listItems(f.hilfe) + '</div></details>' : ''); };
     var tipp = function (r) { return r ? '<p class="small ant-tipp">' + esc(tL(r.steps.tip)) + '</p>' : ''; };
     var afhDa = {}, afh = function (id) { var a = AUSFUELLHILFE && window.Ausfuellhilfe ? Ausfuellhilfe.fuer(id) : null; if (!a || afhDa[a]) return ''; afhDa[a] = true; return '<p class="btns"><button type="button" class="btn ghost" data-afh="' + esc(a) + '">' + esc(t('briefe.formular')) + '</button></p>'; }; // Ausfüllhilfe
     var g = function (id) { return ids.filter(function (r) { return r.id === id; })[0]; };
@@ -2231,7 +2231,7 @@
     fp.forEach(function (f) {
       if (f.art !== 'link') { if (HINWEIS_FUER[f.id]) hinweise[HINWEIS_FUER[f.id]] = f; return; }
       var r = g(LINK_FUER[f.id]);
-      h += '<section class="ant-zeile ant-form" data-ant="f-' + esc(f.id) + '" data-leistung="' + esc(LINK_FUER[f.id] || f.id) + '"><h4 lang="de" dir="ltr">' + esc(f.titel) + '</h4>' +
+      h += '<section class="ant-zeile ant-form" data-ant="f-' + esc(f.id) + '" data-leistung="' + esc(LINK_FUER[f.id] || f.id) + '"><h4' + (r || lang === 'de' ? '' : ' class="mappe-spr"') + '>' + (r && lang !== 'de' ? '<span lang="de" dir="ltr">' + esc(f.titel) + '</span> <span class="small">(' + esc(t('n.' + r.id)) + ')</span>' : esc(f.titel)) + '</h4>' + // amtlicher Name bleibt deutsch, Erklärung in Klammern
         aw(LINK_FUER[f.id]) +
         '<p class="form-link"><a class="btn' + (antragswegFuer(LINK_FUER[f.id]) ? ' ghost' : '') + '" href="' + esc(f.url) + '" target="_blank" rel="noopener">' + esc(t('f.formsLink')) + '</a></p>' + satzP(formSatz(f)) + afh(f.id) + hilfe(f) + tipp(r) + '</section>';
     });

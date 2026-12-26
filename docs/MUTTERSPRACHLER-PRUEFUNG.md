@@ -42,6 +42,21 @@ Nach der Gegenprüfung durch eine zweite Instanz (Rückübersetzung, 26.12.2026)
 
 „Der andere Elternteil“ ist bewusst ohne Geschlecht übersetzt: ar الطرف الآخر من الوالدين, fa پدر یا مادر دیگر, ps بل والد یا والده. In älteren Texten des Antragswegs steht noch ar الوالد الآخر, fa والد دیگر, ps بل والد. Klingt das nach „Vater“?
 
+## Antragsmappe: Ausfüllhilfe und Fristen (26.12.2026, 77 Texte, alle 12 Sprachen)
+
+Von Claude übersetzt, ohne Gegenprüfung. Quelle `src/formulare.js`, Übersetzung in `src/lang/antragsweg/<Sprache>.json`. Zuerst die Sätze mit Fristen:
+
+| Deutsch | Muss eindeutig sein |
+|---|---|
+| Kindergeld gibt es rückwirkend nur für 6 Monate: Antrag bald stellen | Rückwirkend, höchstens 6 Monate |
+| Kinderzuschlag gibt es erst ab dem Monat des Antrags und jeweils für 6 Monate: früh stellen | Nicht für die Zeit davor; jedes Mal 6 Monate |
+| Wohngeld gibt es ab dem Monat des Antrags … | Früh stellen; nur Unterlagen dürfen später kommen, nicht der Antrag |
+| Das Geld gibt es ab dem Ersten des Monats, in dem der Antrag eingeht | Tag des Eingangs zählt, Geld für den ganzen Monat |
+| Auf Kontoauszügen darfst du … schwärzen …; die Beträge nicht | „darf nicht“ bei den Beträgen |
+| bei Kindern unter 18 gilt diese Grenze nicht | Verneinung |
+
+Unsicher: Somali und Paschtu insgesamt; „Abzweigung“, „Hausgeld“, „Wirtschaftsplan“, „Merkzeichen G“ sind deutsch gelassen; Freibetrag als „Befreiung“ (tr muafiyet, ar إعفاء, fa معافیت, ps معافیت) oder „Vergünstigung“ (ru льгота, uk пільга).
+
 ## Design „Stil 4“, Startseite (Schlüssel `dw.*` in `src/lang/bausteine/<Sprache>.json`)
 
 Abgleich mit der App: „Check“ wie `rules.sum`, „Frist“ wie `fri.h`, „Bescheid prüfen“ wie `ant.bescheid`, „Antragsmappe“ wie `ordner.mappe`, „Ausfüllhilfe“ wie `afh.ui.h`, „Pflegegrad“ wie `pflege.n` (fa, fa-AF, ps, so: deutsches Fachwort wie in der App). Anrede: Du-Form der App bzw. neutral (Knöpfe als Befehl wie `akt.antrag`); Persisch, Dari, Paschtu höflich. Gruß „Hallo“ neutral übersetzt (ru „Здравствуйте“, pl „Dzień dobry“). Arabisch, Persisch, Dari, Paschtu: von rechts nach links.
