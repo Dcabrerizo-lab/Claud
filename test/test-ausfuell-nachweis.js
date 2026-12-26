@@ -15,6 +15,9 @@ ck('PDFs nie im Projekt: Lager im Projektordner wird abgelehnt', (() => { try { 
 // ---------- Haushalte ----------
 { const a = H.faelle('KG1', 6), b = H.faelle('KG1', 6), t = (l) => JSON.stringify(l.map((f) => f.liste)); ck('Haushalte: einfach und voll, jedes Mal dieselben', /^einfach/.test(a[0].name) && a.some((f) => /^voll/.test(f.name)) && t(a) === t(b), a.map((f) => f.name)); ck('voller Haushalt: Paar, Kinder, Miete', a.find((f) => /^voll/.test(f.name)).a.personen.length === 6 && !!a.find((f) => /^voll/.test(f.name)).a.grundmiete); ck('jedes Kürzel „selbst eintragen“ mit Text', a.hand.size > 2 && [...a.hand.values()].every(Boolean)); }
 
+// ---------- Vorgedruckte Stelle ----------
+{ const f = (wert, vorher, liste) => N.fremdeStelle({ art: 'T', wert, vorher }, liste), D = 'Landeshauptstadt Dresden Sozialamt 01277 Dresden'; ck('vorgedruckte Behörde, Telefon, Mail, Konto, Aktenzeichen fallen auf, Technik und Listen nicht', [D, 'Tel. 0351 1', 'amt@stadt.de', 'DE02 1234', 'Aktenzeichen 50.3', 'Landratsamt X'].every((x) => f(x, x)) && ['251 001 PDF 01.2023', '0', ', 21.01.2020', 'bitte auswählen'].every((x) => !f(x, x)) && !f(D, '') && !f(D, D, { dresden: true }) && f('Stadtverwaltung Leipzig', 'Stadtverwaltung Leipzig', { dresden: true })); }
+
 // ---------- Bedeutung ----------
 ck('Beschriftung: Feldhilfe geht vor, Unbekanntes bleibt unklar', N.sinn(['vor'], ['', 'Vorname']) === 'ja' && N.sinn(['vor'], ['Familienname', 'Vorname']) === 'nein' && N.sinn(['nach'], ['Vorname des Kindes']) === 'nein' && N.sinn(['geb'], ['Geburtsort']) === 'nein' && N.sinn(['iban'], ['Feld 7']) === 'unklar');
 
