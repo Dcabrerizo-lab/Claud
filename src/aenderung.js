@@ -326,7 +326,7 @@ var Aenderung = (function () {
     // Abs. 1 Satz 1: Änderungen beim Kindergeld unverzüglich der Familienkasse mitteilen
     estg68: { norm: '§ 68 Abs. 1 EStG', url: GII + 'estg/__68.html', abruf: ABRUF, kopie: '2026-12-25', belegt: true },
     uvg6: { norm: '§ 6 Abs. 4 UVG', url: GII + 'uhvorschg/__6.html', abruf: ABRUF, kopie: '2026-12-23', belegt: true },
-    // Vom Opus-Prüfer am 25.12.2026 genannt (E3, E4, Klein), hier NICHT selbst abgerufen → belegt: false bis zur Fable-Rechtsprüfung.
+    // Vom Opus-Prüfer am 25.12.2026 genannt (E3, E4, Klein). § 28 WoGG in der Rechtsprüfung am 26.12.2026 gelesen; § 9 AsylbLG hier noch nicht selbst abgerufen → belegt: false.
     // § 28 Abs. 1: Der Bescheid wird mit dem Auszug aus der Wohnung unwirksam; Abs. 4: Antrag auf eine Leistung, die Wohngeld ausschließt, mitteilen. § 9 Abs. 3 AsylbLG: Mitwirkung wie im SGB I.
     wogg28: { norm: '§ 28 WoGG', url: GII + 'wogg/__28.html', abruf: '2026-12-26', belegt: true },
     asylblg9: { norm: '§ 9 Abs. 3 AsylbLG', url: GII + 'asylblg/__9.html', abruf: '', belegt: false },

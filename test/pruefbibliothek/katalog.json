@@ -5004,7 +5004,7 @@
   {
    "id": "af-ohne-namen",
    "bereich": "Bedienung",
-   "pruefung": "Antrag ohne Formular: Ein Kind oder eine andere Person ohne Namen fällt nie still weg. Satz „Hiermit beantrage ich … für“, vorsorglicher Satz, Überschriften, Angaben und Dateiname bei 0, 1, 2 Personen ohne Namen, über den Bildschirm für jede Leistung; Angaben zweier Kinder laufen nie unter einer Überschrift zusammen",
+   "pruefung": "Antrag ohne Formular: Ein Kind oder eine andere Person ohne Namen fällt nie still weg. Satz „Hiermit beantrage ich … für“, vorsorglicher Satz, Überschriften, Angaben und Dateiname bei 0, 1, 2 Personen ohne Namen, über den Bildschirm für jede Leistung; Angaben zweier Kinder laufen nie unter einer Überschrift zusammen, auch bei gleichem Namen und zwei Elternteilen; Enkelkind an jeder Stelle verdrängt keine Angabe des eigenen Kindes; „Wohnort geheim?“ bei einem Geschwister offen: im ganzen Antrag keine Anschrift",
    "herkunft": "Prüfung 7a71dbad, N1; Auftrag 26.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

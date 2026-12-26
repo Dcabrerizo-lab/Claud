@@ -118,13 +118,19 @@ var AntragFertig = (function () {
   function wohnt(a, i, x, vonMir) { var ich = a.personen[0] || {}, p = a.personen[i] || ich, b = /^(bafoeg|bab|abg)$/.test(x) ? p.baf || {} : {}; return vonMir ? ich : b.wohnsitz === 'anders' ? b : p.lebtWoanders ? {} : ich; }
   // Unterhaltsvorschuss und Bildung schreiben ein Blatt je Kind hintereinander. Bei mehreren Kindern steht das Kind in jeder Überschrift, sonst liefen die Angaben unter „Wo das Kind lebt“ ineinander.
   // Ein Kind, für das jemand anderes den Antrag stellt, steht gar nicht darin. Angaben zur antragstellenden Person und zum Konto gelten für alle und stehen einmal da
+  // Zu welchem Kind eine Zeile gehört, sagt das Blatt selbst (wer = Stelle in personen); nie aus den Überschriften raten (Prüferfund 26.12.2026: Nach einem Enkelkind fielen alle Angaben des eigenen Kindes weg)
   var FUER_ALLE = /^(Antragstellende|Familienstand$|Konto$)/;
   function jeKind(zeilen, a, feld) {
-    var alle = a.personen.filter(function (p, n) { return n && p.rolle === 'kind'; }), l = alle.filter(function (p) { return (p[feld] || {}).status === 'beantragen'; }), eigen = function (p) { return !(feld === 'uvg' && p.uvg.eigen === 'nein'); }, viele = l.filter(eigen).length > 1, nr = -1, vorher = '';
-    return zeilen.filter(function (z) { var k = /^Kind:/.test(z.gruppe); if (k && !/^Kind:/.test(vorher)) nr++; vorher = z.gruppe; z.kind = l[nr]; return !z.kind || eigen(z.kind); }).map(function (z) {
-      var t = txt(z.gruppe), p = z.kind; if (!p || NUR_PERSON.test(t)) return z; if (FUER_ALLE.test(t)) return Object.assign({}, z, { gleich: true }); var kopf = /^Kind(:|$)/.test(t), wer = ganz(p) || (alle.length > 1 ? alle.indexOf(p) + 1 + '. Kind' : 'Kind');
+    var alle = a.personen.filter(function (p, n) { return n && p.rolle === 'kind'; }), eigen = function (p) { return !(feld === 'uvg' && (p.uvg || {}).eigen === 'nein'); }, l = alle.filter(function (p) { return (p[feld] || {}).status === 'beantragen' && eigen(p); }), viele = l.length > 1;
+    return zeilen.map(function (z) { return { z: z, p: z.wer ? a.personen[z.wer] : null }; }).filter(function (x) { return !x.p || eigen(x.p); }).map(function (x) {
+      var z = x.z, p = x.p, t = txt(z.gruppe); if (!p || NUR_PERSON.test(t)) return z; if (FUER_ALLE.test(t) && !(viele && z.andererElternteil)) return Object.assign({}, z, { gleich: true }); var kopf = /^Kind(:|$)/.test(t), wer = kindName(p, alle);
       return Object.assign({}, z, { gruppe: kopf && !ganz(p) ? wer : /^Kind:/.test(t) || (kopf && viele) ? 'Kind: ' + wer : viele ? wer + ': ' + t : t });
     });
+  }
+  // Ohne Namen gezählt; gleicher Name: Geburtsdatum dazu, sonst liefen zwei Kinder unter einer Überschrift zusammen
+  function kindName(p, alle) {
+    var n = ganz(p), nr = alle.indexOf(p) + 1 + '. Kind'; if (!n) return alle.length > 1 ? nr : 'Kind'; var gleich = alle.filter(function (q) { return ganz(q) === n; }); if (gleich.length < 2) return n;
+    var g = K().datum(p.geb); return n + ' (' + (g && gleich.filter(function (q) { return K().datum(q.geb) === g; }).length === 1 ? 'geboren ' + g : nr) + ')';
   }
   // Blätter lassen eine leere Zeile weg. Fehlt bei einer Person der Name, steht das da
   function namenZeilen(l) {

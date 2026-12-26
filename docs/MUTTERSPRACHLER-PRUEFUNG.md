@@ -367,7 +367,7 @@ Von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Zuerst prü
 
 | Sprache | Deutsch | Frage |
 |---|---|---|
-| alle | Hat der andere Elternteil so etwas angedroht oder getan? | Ruhig und klar, ohne Vorwurf? |
-| alle | Zum Beispiel Gewalt, Entführung oder Nachstellen. Ist nichts davon passiert, wähle „Nein“. Eure Anschrift bleibt trotzdem geheim. | Klar, dass „Nein“ den Schutz nicht aufhebt? |
+| alle | Hat der andere Elternteil Gewalt, eine Entführung oder etwas Ähnliches angedroht oder getan? | Ruhig und klar, ohne Vorwurf? |
+| alle | Dazu zählt auch Nachstellen. Ist nichts davon passiert, wähle „Nein“. Eure Anschrift bleibt im Antrag trotzdem leer. | Klar, dass „Nein“ den Schutz nicht aufhebt? |
 | alle | Bei der Frage, ob der andere Elternteil etwas angedroht hat, bleibt das Kreuz frei. … | Klar, was beim Jugendamt zu tun ist? |
 | so, ps, fa-AF | alle 8 Texte | Vor Nutzung unbedingt prüfen |

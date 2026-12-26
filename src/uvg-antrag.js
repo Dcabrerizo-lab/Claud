@@ -190,7 +190,8 @@ var UvgAntrag = (function () {
   // Widerspruch nur zwischen Kindern, für die du selbst den Antrag stellst
   function eigeneKinder(a) { return mit(a, 'beantragen').filter(function (x) { return x.p.uvg.eigen !== 'nein'; }); }
   function geheim(a) { return OG().ja(a); }
-  function ohneOrt(c) { return geheim(c.a) || c.u.geheim !== 'nein'; }
+  // Auch wenn die Frage nur bei einem Geschwister noch offen ist: Alle Blätter gehen zusammen ab, sonst verrät das eine, was das andere verschweigt (Prüferfund 26.12.2026)
+  function ohneOrt(c) { return c.u.geheim !== 'nein' || !!OG().lage(c.a, false); }
   // Alles, was die Gegend verraten kann, auch Aktenzeichen und freie Texte (David/Koordination 25.12.2026: sichere Seite). Nicht dabei: Anschrift und Aufenthalt des anderen Elternteils (kennt er selbst, das Jugendamt braucht sie)
   var ORT = /^(m_(lpGetrenntSeit|str|ort|festnetz|mobil|mail|zusatz|post.*|bv.*)|vt(Stelle|Anwalt|Str|Ort|Az|Tel|Mail)|(jobcenter|bg|amt|amtAz)B?|fuvAmt|ferien|tp(Vor|Nach|Str|Ort|Zusatz|Land)|vaterGericht|bemuehtWas|et_(einsatz|ag|agSitz|selbstOrt|algVon|bgVon|bgNr|sozialVon|renteVon|trennung|hinweise|bv.*))$/;
   // Beantwortet, aber wegen Geheimhaltung nicht eingetragen → einzeln melden
@@ -329,11 +330,11 @@ var UvgAntrag = (function () {
 
   // Alles zum Abschreiben oder Beilegen: [{ gruppe, name, wert, fehlt?, offen? }]. Ohne person: alle beantragten Kinder nacheinander
   function datenblatt(a, privat, tag, person) {
-    if (person == null) return mit(a, 'beantragen').reduce(function (l, x) { return l.concat(datenblatt(a, privat, tag, x.i)); }, []);
+    if (person == null) return mit(a, 'beantragen').reduce(function (l, x) { return l.concat(datenblatt(a, privat, tag, x.i).map(function (z) { z.wer = x.i; return z; })); }, []); // wer: zu welchem Kind die Zeile gehört (src/antrag-fertig.js jeKind)
     var c = kontext(a, person, tag || ''), K = A(), aus = [], ko = B.konto(a, privat0(a, privat)), wer = txt(txt(c.p.vor) + ' ' + txt(c.p.nach)), z = function (g, name, v, frei) { var x = { gruppe: g, name: name, wert: txt(v) }; if (!x.wert) x[frei ? 'offen' : 'fehlt'] = true; aus.push(x); }; if ((c.p.uvg || {}).status !== 'beantragen') return aus;
     var zu = ohneOrt(c);
     var leute = function (g, p, ich) { z(g, 'Vorname', p.vor); z(g, 'Familienname', p.nach); z(g, 'Geburtsdatum', K.datumLage(p.geb, 'vor', tag)); z(g, 'Geburtsort', ortLand(p), ich); z(g, 'Staatsangehörigkeit', p.staat); };
-    var alle = B.sammeln(FRAGEN, c, tag), teil = function (g) { alle.filter(function (x) { return x.f.gruppe === g && x.f.k !== 'et_lage' && !(zu && ORT.test(x.f.k) && (x.lage !== 'ok' || !geheim(a))); }).forEach(function (x) { aus.push(zu && ORT.test(x.f.k) ? { gruppe: GRUPPEN[x.f.gruppe], name: x.f.name, wert: B.GEHEIM } : B.zeilen([x], GRUPPEN)[0]); }); };
+    var alle = B.sammeln(FRAGEN, c, tag), teil = function (g) { alle.filter(function (x) { return x.f.gruppe === g && x.f.k !== 'et_lage' && !(zu && ORT.test(x.f.k) && (x.lage !== 'ok' || !geheim(a))); }).forEach(function (x) { aus.push(zu && ORT.test(x.f.k) ? { gruppe: GRUPPEN[x.f.gruppe], name: x.f.name, wert: B.GEHEIM } : B.zeilen([x], GRUPPEN)[0]); if (x.f.o === 'e') aus[aus.length - 1].andererElternteil = true; }); };
     hinweise(c, tag).forEach(function (h) { z(GRUPPEN.hinweis, 'Hinweis', HINWEISE[h]); });
     if (c.u.eigen === 'nein') { leute(GRUPPEN.uvgKind + ': ' + wer, c.p); return aus; }
     if (c.alt) aus.push({ gruppe: GRUPPEN.uvgKind + ': ' + wer, name: 'Sind die Angaben noch aktuell? Bitte in SoLo bestätigen', wert: '', fehlt: true });

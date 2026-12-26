@@ -146,7 +146,7 @@ var ButAntrag = (function () {
 
   // Alles zum Abschreiben oder Beilegen: [{ gruppe, name, wert, fehlt?, offen? }]. Ohne person: alle beantragten Kinder nacheinander
   function datenblatt(a, privat, tag, person) {
-    if (person == null) return mit(a, 'beantragen').reduce(function (l, x) { return l.concat(datenblatt(a, privat, tag, x.i)); }, []);
+    if (person == null) return mit(a, 'beantragen').reduce(function (l, x) { return l.concat(datenblatt(a, privat, tag, x.i).map(function (z) { z.wer = x.i; return z; })); }, []); // wer: zu welchem Kind die Zeile gehört (src/antrag-fertig.js jeKind)
     var c = kontext(a, person, tag || ''), K = A(), aus = [], ko = B.konto(a, privat0(a, privat)), st = stelle(c.b), z = function (g, name, w, frei) { var x = { gruppe: g, name: name, wert: txt(w) }; if (!x.wert) x[frei ? 'offen' : 'fehlt'] = true; aus.push(x); }; if (c.b.status !== 'beantragen') return aus;
     var zu = gesperrt(a), leer = geheim(a) ? B.GEHEIM : OFFEN, ich = 'Antragstellende Person', an = B.anschrift(c.ich), kind = GRUPPEN.butKind + ': ' + txt(txt(c.p.vor) + ' ' + txt(c.p.nach)), alle = B.sammeln(FRAGEN, c, tag), teil = function (g) { alle.filter(function (x) { return x.f.gruppe === g && !(zu && ORT.test(x.f.id) && x.lage !== 'ok'); }).forEach(function (x) { aus.push(zu && ORT.test(x.f.id) ? { gruppe: GRUPPEN[g], name: x.f.name, wert: leer } : B.zeilen([x], GRUPPEN)[0]); }); };
     if (c.alt) aus.push({ gruppe: kind, name: 'Sind die Angaben noch aktuell? Bitte in SoLo bestätigen', wert: '', fehlt: true });
