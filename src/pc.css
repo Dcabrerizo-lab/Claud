@@ -146,6 +146,8 @@
 }
 @media (min-width: 64em) and (max-height: 640px) { html.ber-an #apKopf:not([hidden]) { position: static; } } /* starke Vergrößerung: nichts verdecken (WCAG 2.4.11) */
 @media (min-width: 64em) { html:has(#apKopf:not([hidden])) { scroll-padding-top: 190px; } }
+/* Arbeitsplatz: Beim Öffnen und Weiterblättern rollt die Seite zum Fragen-Kasten; die Themen-Überschrift darüber („Personen“) bleibt dabei unter dem festen Fallkopf ganz zu sehen [ap-ueberschrift] */
+#apFlaeche .aw { scroll-margin-top: 60px; }
 @media (min-width: 64em) {
   html.ber-an .app.ap-an #rsAnBand { display: none; } /* im Fall gibt es dafür „Mit Klient ansehen“ */
 }

@@ -1568,6 +1568,7 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | Prüfrunde 7 F3: Formatversion `fv`; Weitergabe aus einer neueren Fassung → „Bitte SoLo aktualisieren“ | ✓ | `wg-fv` |
 | Hinweis am Feld „Brief bekommen am“; laufende Wartemeldung des Sperrbildschirms beim Sprachwechsel neu beschriftet | ✓ | `fri-aendern-wirkt`, `sperre-sprache` |
 | Blatt „Für Klient zusammenstellen“ für einen nicht geöffneten Vorgang: ohne Antwort zum Unterhalt dieselbe Obergrenze „bis“ wie beim geöffneten (Prüferfund 26.12.2026) | ✓ | `klient-unterhalt-bis` |
+| PC, Fall öffnen: Überschrift des Themas liegt nicht unter dem festen Fallkopf (26.12.2026) | ✓ | `ap-ueberschrift` |
 | Akte sagt „kein Unterhalt“ (0), Check ohne Antwort: Bei Alleinerziehenden zählt die 0 als Antwort, beim Paar keine Meldung (26.12.2026) | ✓ | `akte-check-unterhalt0` |
 | Menü mit drei Strichen und Auftakt: 13 Sprachen, Handy und PC, Schrift 100/200 %, Zurück-Taste (David 26.12.2026) | ✓ | `menue` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
