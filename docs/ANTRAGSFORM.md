@@ -39,19 +39,22 @@ Methode: WebFetch am 25.12.2026 (Zusammenfassungen mit Kurzzitaten, teils Zwisch
 | Wohnberechtigungsschein | auf Antrag: § 27 WoFG bzw. Landesrecht; Form je Land | keine Zahlung, daher kein Leistungsbeginn. Der Schein gilt nicht rückwirkend (Schluss, nicht belegt) | Brandenburg: amtlicher Vordruck „zu verwenden“ (Erlass WBS 2020); NRW: Muster, Abweichungen erlaubt (WNB); Bayern: Art. 14 BayWoFG nennt keine Form | B; **Brandenburg C** |
 | Pflegegrad | formlos, auch mündlich: gesund.bund.de (Kopie 21.10.2026) | ja, ab Beginn des Antragsmonats: § 33 Abs. 1 SGB XI | Kasse schickt danach ihr Formular | B |
 | Rundfunkbeitrag, Befreiung mit Bescheid | schriftlich mit Kopie des Bescheids; volljährige Mitbewohner nennen: § 4 Abs. 7 RBeitrStV | ja, bis 3 Jahre zurück: § 4 Abs. 4 | Beitragsservice verweist auf Online-Formular zum Ausdrucken und Unterschreiben; Papierformular bei der Gemeinde | B |
-| Rundfunkbeitrag, Härtefall | „gesonderter Antrag“: § 4 Abs. 6; schriftlich: Abs. 7 | ja | kein Formular für zwei Fälle (docs/VORDRUCKE-LAENDER.md) | A |
+| Rundfunkbeitrag, Härtefall | „gesonderter Antrag“: § 4 Abs. 6; schriftlich: Abs. 7 | ja | kein Formular für zwei Fälle (docs/VORDRUCKE-LAENDER.md) | B (SoLo sagt nicht „fertig“: Dass der Beitragsservice ohne Formular entscheidet, ist nicht belegt) |
 
 ## Was SoLo dann sagt
 - **A:** „Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.“
 - **B:** „Unterschreib diesen Antrag und gib ihn gleich ab. Dann zählt der Tag, an dem er ankommt. Möglicherweise schickt dir das Amt noch sein eigenes Formular. Füll es dann schnell aus, deine Angaben hast du hier schon. Heb einen Nachweis über die Abgabe auf.“
 - **B, Wohnberechtigungsschein und Schwerbehinderung:** ersten Satz lassen, zweiten weglassen.
-- **B, BAföG:** „Mit diesem Brief ist BAföG beantragt. Das Geld gibt es frühestens ab diesem Monat. Die Formblätter musst du noch abgeben.“
+- **B, BAföG:** „Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.“ (§ 15 Abs. 1, § 46 BAföG, § 16 Abs. 2 SGB I)
 - **C, Arbeitslosengeld:** „Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.“
 - **C, Wohnberechtigungsschein Brandenburg:** „Dafür gibt es ein festes Formular.“ (SoLo füllt es aus.)
 - **Satz im Antrag selbst (alle B):** „Brauchen Sie die Angaben auf Ihrem Formular, schicken Sie es mir bitte zu. Bitte bestätigen Sie mir den Eingang dieses Antrags.“
 
 ## Muss in jeden fertigen Antrag
 Klarer Satz „Hiermit beantrage ich …“, Name, Geburtsdatum, Anschrift, Datum, eigenhändige Unterschrift (Unterhaltsvorschuss, Kindergeld, Elterngeld zwingend), das Datenblatt als Anlage genannt („Anlage: Angaben zum Antrag, … Seiten“), Liste der Nachweise. Offene Felder als „wird nachgereicht“ kennzeichnen, nie „nein“. Auf dem Datenblatt nicht mehr „zum Abschreiben“. Unterschrift unter das ganze Paket, nicht nur unter den Brief.
+Kurzer Brief schon weg: Der Antrag steht trotzdem noch einmal drin („Ich habe … schon beantragt … Ist dieser Antrag nicht bei Ihnen angekommen, beantrage ich hiermit …“), mit allen Kindern. Die Antwort gilt je Leistung und Person, höchstens drei Monate und nur für die Kinder von damals; danach fragt SoLo neu. Nicht bei BAföG, dort ist der Antrag selbst der Brief.
+Wohnort geheim oder noch nicht geklärt (Unterhaltsvorschuss, Bildung und Teilhabe): keine Anschrift, Stelle ohne Ort, nur „Datum“ (Regel `src/ort-geheim.js`).
+Wohngeld im eigenen Haus heißt „Lastenzuschuss“.
 Nicht hinein: Einwilligungen, Schweigepflicht-Entbindung, Steuer-ID beim Schwerbehinderten-Antrag. Sie stehen nur im Formular des Amts.
 
 ## Offen
