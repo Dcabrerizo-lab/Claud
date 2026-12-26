@@ -109,7 +109,7 @@ check('BAföG: Kind in Ausbildung, niedriges Einkommen wahrscheinlich', level('B
 setSel('pflegegrad', '3');
 check('Pflegegrad 3: Pflegegeld wahrscheinlich mit Betrag', level('Pflegegeld und Entlastungsbetrag') === 'ja' && /599/.test(card('Pflegegeld und Entlastungsbetrag').textContent));
 setChk('unterhaltFehlt', false);
-check('Unterhalt nicht fehlend: Unterhaltsvorschuss unwahrscheinlich', level('Unterhaltsvorschuss') === 'nein');
+check('Unterhalt nicht beantwortet: Unterhaltsvorschuss möglich, nicht unwahrscheinlich', level('Unterhaltsvorschuss') === 'vielleicht', level('Unterhaltsvorschuss'));
 { const g = d.getElementById('gebJahr'); g.value = '2000'; fire(g, 'input'); fire(g, 'change'); } setNum('vermoegen', 16000);
 check('Grundsicherungsgeld: Vermögen über Schonbetrag (5.000 € + 2 Kinder × 5.000 €)', level('Grundsicherungsgeld') === 'nein');
 setNum('vermoegen', 9000);

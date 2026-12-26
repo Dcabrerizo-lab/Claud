@@ -141,7 +141,7 @@ for (let i = 0; i < N; i++) {
         if (zl) teile.push(zl); else if (Object.prototype.hasOwnProperty.call(I18N.de, 'zu.' + r.id)) teile.push(text(lang, 'zu.' + r.id));
         if (teile.length) h2 = teile.join(' · ');
         // „Möglich · Angaben fehlen noch“: die Karte nennt die fehlenden Angaben (UX-Benchmark 1.12.2026)
-        const fehlt = r.hl === 'angabeFehlt' ? r.tx.map((x) => x[0]).filter((k) => /^fehlt\.(einkommen|vermoegen|miete)$/.test(k)).map((k) => text(lang, 'erg.f.' + k.slice(6))) : [];
+        const fehlt = r.hl === 'angabeFehlt' ? r.tx.map((x) => x[0]).filter((k) => /^fehlt\.(einkommen|vermoegen|miete|unterhalt)$/.test(k)).map((k) => text(lang, 'erg.f.' + k.slice(6))) : [];
         if (fehlt.length) h2 = text(lang, 'erg.fehlt', { liste: fehlt.join(', ') });
       }
       if (h2 == null) melde('Überschrift fehlt in der Sprachdatei', { ...fall, key: 'h.' + r.hl });

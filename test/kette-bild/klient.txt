@@ -3,7 +3,7 @@
 + button#kbOpen.btn.ghost data-t="kb.btn"
 +   "Für Klient zusammenstellen"
 === familie 2: Blatt geöffnet (alles gewählt) ⟦blatt⟧
-@@ 1 -0 +364
+@@ 1 -0 +396
 + section#klientBlatt
 +   div.no-print
 +     div.nav-kopf.pa-zeile
@@ -38,7 +38,7 @@
 +       label.check.kb-daneben [versteckt]
 +       details#kbHilfenAuf.kb-auf data-titel="Ergebnis des Leistungs-Checks" [zu]
 +         summary
-+           "Ergebnis des Leistungs-Checks (6 von 6)"
++           "Ergebnis des Leistungs-Checks (7 von 7)"
 +         fieldset#kbHilfen.kb-gruppe
 +           legend.vh
 +             "Ergebnis des Leistungs-Checks"
@@ -66,9 +66,13 @@
 +             input data-kb="h|kiz" [x]
 +             span
 +               "Kinderzuschlag – Möglich"
++           label.check
++             input data-kb="h|uvg" [x]
++             span
++               "Unterhaltsvorschuss – Möglich"
 +       details#kbUnterlagenAuf.kb-auf data-titel="Unterlagen-Liste" [zu]
 +         summary
-+           "Unterlagen-Liste (7 von 7)"
++           "Unterlagen-Liste (8 von 8)"
 +         fieldset#kbUnterlagen.kb-gruppe
 +           legend.vh
 +             "Unterlagen-Liste"
@@ -96,6 +100,10 @@
 +             input data-kb="u|kiz" [x]
 +             span
 +               "Kinderzuschlag (3)"
++           label.check
++             input data-kb="u|uvg" [x]
++             span
++               "Unterhaltsvorschuss (3)"
 +           label.check
 +             input data-kb="u|rundfunk" [x]
 +             span
@@ -267,6 +275,18 @@
 +       div.kb-li.kb-zeile
 +         p lang="de" dir="ltr"
 +           "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
++       div.kb-h3.kb-zeile
++         h4 lang="de" dir="ltr"
++           "Unterhaltsvorschuss"
++       div.kb-li.kb-zeile
++         p lang="de" dir="ltr"
++           "• Einstufung: Möglich"
++       div.kb-li.kb-zeile
++         p lang="de" dir="ltr"
++           "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++       div.kb-li.kb-zeile
++         p lang="de" dir="ltr"
++           "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 +       div.kb-small.kb-zeile
 +         p.small lang="de" dir="ltr"
 +           "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -348,6 +368,18 @@
 +           "• Angaben zu Miete und Heizkosten"
 +       div.kb-h3.kb-zeile
 +         h4 lang="de" dir="ltr"
++           "Unterhaltsvorschuss"
++       div.kb-li.kb-zeile
++         p lang="de" dir="ltr"
++           "• Geburtsurkunde des Kindes"
++       div.kb-li.kb-zeile
++         p lang="de" dir="ltr"
++           "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
++       div.kb-li.kb-zeile
++         p lang="de" dir="ltr"
++           "• Nachweise über dein Einkommen"
++       div.kb-h3.kb-zeile
++         h4 lang="de" dir="ltr"
 +           "Befreiung vom Rundfunkbeitrag"
 +       div.kb-li.kb-zeile
 +         p lang="de" dir="ltr"
@@ -369,7 +401,7 @@
 +         p lang="de" dir="ltr"
 +           "• Kontoauszüge kopieren: Mi., 20.01.2027"
 === familie 3.0: ohne h|kindergeld ⟦seite⟧
-@@ 1 -0 +181
+@@ 1 -0 +205
 + article#kbSeite.kb-blatt.kb-zu.page
 +   div.kb-h.kb-titel.kb-zeile
 +     h3 lang="de" dir="ltr"
@@ -450,6 +482,18 @@
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
++     div.kb-h3.kb-zeile
++       h4 lang="de" dir="ltr"
++         "Unterhaltsvorschuss"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Einstufung: Möglich"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 +     div.kb-small.kb-zeile
 +       p.small lang="de" dir="ltr"
 +         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -529,6 +573,18 @@
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Angaben zu Miete und Heizkosten"
++     div.kb-h3.kb-zeile
++       h4 lang="de" dir="ltr"
++         "Unterhaltsvorschuss"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Geburtsurkunde des Kindes"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Nachweise über dein Einkommen"
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
 +         "Befreiung vom Rundfunkbeitrag"
@@ -616,8 +672,21 @@
 -       p lang="de" dir="ltr"
 -         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
 +         "• Nächster Schritt: Beim Wohnungsamt deiner Gemeinde oder Stadt."
-=== familie 3.6: ohne u|kindergeld ⟦seite⟧
-@@ 81 -7 +0
+=== familie 3.6: ohne h|uvg ⟦seite⟧
+@@ 83 -1 +1
+-         "Unterhaltsvorschuss"
++         "Kinderzuschlag"
+@@ 89 -1 +1
+-         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
+@@ 92 -1 +4
+-         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
++         "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
+=== familie 3.7: ohne u|kindergeld ⟦seite⟧
+@@ 96 -7 +0
 -     div.kb-small.kb-zeile
 -       p.small lang="de" dir="ltr"
 -         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -625,21 +694,18 @@
 -     div.kb-h.kb-zeile
 -       h3 lang="de" dir="ltr"
 -         "Das bringst du mit"
-@@ 90 -1 +1
+@@ 105 -1 +1
 -         "Kindergeld"
-+         "Kinderzuschlag"
-@@ 93 -1 +1
++         "Unterhaltsvorschuss"
+@@ 108 -1 +1
 -         "• Steuer-Identifikationsnummern von Eltern und Kind"
 +         "• Einstufung: Möglich"
-@@ 96 -1 +1
+@@ 111 -1 +1
 -         "• Geburtsurkunde des Kindes"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
-@@ 99 -1 +11
++         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+@@ 114 -1 +8
 -         "• Bei Kindern über 18: Bescheinigung über Ausbildung oder Studium"
-+         "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
-+     div.kb-li.kb-zeile
-+       p lang="de" dir="ltr"
-+         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
++         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 +     div.kb-small.kb-zeile
 +       p.small lang="de" dir="ltr"
 +         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -647,86 +713,99 @@
 +     div.kb-h.kb-zeile
 +       h3 lang="de" dir="ltr"
 +         "Das bringst du mit"
-=== familie 3.7: ohne u|wohngeld ⟦seite⟧
-@@ 105 -1 +1
+=== familie 3.8: ohne u|wohngeld ⟦seite⟧
+@@ 117 -1 +1
 -         "Wohngeld"
 +         "Kindergeld"
-@@ 108 -1 +1
+@@ 120 -1 +1
 -         "• Mietvertrag oder Mietbescheinigung"
 +         "• Steuer-Identifikationsnummern von Eltern und Kind"
-@@ 111 -1 +1
+@@ 123 -1 +1
 -         "• Einkommensnachweise aller Haushaltsmitglieder, meist der letzten 12 Monate"
 +         "• Geburtsurkunde des Kindes"
-@@ 114 -1 +1
+@@ 126 -1 +1
 -         "• Ausweise und Angaben zu allen Personen im Haushalt"
 +         "• Bei Kindern über 18: Bescheinigung über Ausbildung oder Studium"
-=== familie 3.8: ohne u|ggeld ⟦seite⟧
-@@ 117 -1 +1
+=== familie 3.9: ohne u|ggeld ⟦seite⟧
+@@ 129 -1 +1
 -         "Grundsicherungsgeld"
 +         "Wohngeld"
-@@ 120 -1 +1
+@@ 132 -1 +1
 -         "• Ausweis und Meldebescheinigung"
 +         "• Mietvertrag oder Mietbescheinigung"
-@@ 123 -1 +1
+@@ 135 -1 +1
 -         "• Mietvertrag und Nebenkostenabrechnung"
 +         "• Einkommensnachweise aller Haushaltsmitglieder, meist der letzten 12 Monate"
-@@ 126 -1 +1
+@@ 138 -1 +1
 -         "• Kontoauszüge der letzten Monate und Einkommensnachweise"
 +         "• Ausweise und Angaben zu allen Personen im Haushalt"
-=== familie 3.9: ohne u|but ⟦seite⟧
-@@ 129 -1 +1
+=== familie 3.10: ohne u|but ⟦seite⟧
+@@ 141 -1 +1
 -         "Bildung und Teilhabe"
 +         "Grundsicherungsgeld"
-@@ 132 -1 +1
+@@ 144 -1 +1
 -         "• Bescheid über Wohngeld, Kinderzuschlag oder Grundsicherung"
 +         "• Ausweis und Meldebescheinigung"
-@@ 135 -1 +1
+@@ 147 -1 +1
 -         "• Schulbescheinigung oder Kita-Vertrag"
 +         "• Mietvertrag und Nebenkostenabrechnung"
-@@ 138 -1 +1
+@@ 150 -1 +1
 -         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
 +         "• Kontoauszüge der letzten Monate und Einkommensnachweise"
-=== familie 3.10: ohne u|wbs ⟦seite⟧
-@@ 141 -1 +1
+=== familie 3.11: ohne u|wbs ⟦seite⟧
+@@ 153 -1 +1
 -         "Wohnberechtigungsschein"
 +         "Bildung und Teilhabe"
-@@ 144 -1 +1
+@@ 156 -1 +1
 -         "• Nachweise über Einkommen und Vermögen"
 +         "• Bescheid über Wohngeld, Kinderzuschlag oder Grundsicherung"
-@@ 147 -1 +1
+@@ 159 -1 +1
 -         "• Personalausweis oder Reisepass"
 +         "• Schulbescheinigung oder Kita-Vertrag"
-@@ 150 -1 +1
+@@ 162 -1 +1
 -         "• Angaben zu allen Personen im Haushalt"
 +         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
-=== familie 3.11: ohne u|kiz ⟦seite⟧
-@@ 153 -1 +1
+=== familie 3.12: ohne u|kiz ⟦seite⟧
+@@ 165 -1 +1
 -         "Kinderzuschlag"
 +         "Wohnberechtigungsschein"
-@@ 156 -1 +1
+@@ 168 -1 +1
 -         "• Nachweis über das Kindergeld"
 +         "• Nachweise über Einkommen und Vermögen"
-@@ 159 -1 +1
+@@ 171 -1 +1
 -         "• Einkommensnachweise der Eltern, meist der letzten 6 Monate"
 +         "• Personalausweis oder Reisepass"
-@@ 162 -1 +1
+@@ 174 -1 +1
 -         "• Angaben zu Miete und Heizkosten"
 +         "• Angaben zu allen Personen im Haushalt"
-=== familie 3.12: ohne u|rundfunk ⟦seite⟧
-@@ 165 -1 +1
--         "Befreiung vom Rundfunkbeitrag"
+=== familie 3.13: ohne u|uvg ⟦seite⟧
+@@ 177 -1 +1
+-         "Unterhaltsvorschuss"
 +         "Kinderzuschlag"
-@@ 168 -1 +1
--         "• Beitragsnummer des Rundfunkbeitrags"
+@@ 180 -1 +1
+-         "• Geburtsurkunde des Kindes"
 +         "• Nachweis über das Kindergeld"
-@@ 171 -1 +1
--         "• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
+@@ 183 -1 +1
+-         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
 +         "• Einkommensnachweise der Eltern, meist der letzten 6 Monate"
-@@ 174 -1 +1
--         "• Personalausweis oder Reisepass"
+@@ 186 -1 +1
+-         "• Nachweise über dein Einkommen"
 +         "• Angaben zu Miete und Heizkosten"
-=== familie 3.13: ohne f|w1 ⟦seite⟧
-@@ 175 -0 +12
+=== familie 3.14: ohne u|rundfunk ⟦seite⟧
+@@ 189 -1 +1
+-         "Befreiung vom Rundfunkbeitrag"
++         "Unterhaltsvorschuss"
+@@ 192 -1 +1
+-         "• Beitragsnummer des Rundfunkbeitrags"
++         "• Geburtsurkunde des Kindes"
+@@ 195 -1 +1
+-         "• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
++         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
+@@ 198 -1 +1
+-         "• Personalausweis oder Reisepass"
++         "• Nachweise über dein Einkommen"
+=== familie 3.15: ohne f|w1 ⟦seite⟧
+@@ 199 -0 +12
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
 +         "Befreiung vom Rundfunkbeitrag"
@@ -739,23 +818,23 @@
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Personalausweis oder Reisepass"
-@@ 181 -3 +0
+@@ 205 -3 +0
 -         "• Widerspruch gegen den Bescheid (Jobcenter): Di., 05.01.2027"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
-=== familie 3.14: ohne f|e1 ⟦seite⟧
-@@ 193 -1 +1
+=== familie 3.16: ohne f|e1 ⟦seite⟧
+@@ 217 -1 +1
 -         "• Kontoauszüge kopieren: Mi., 20.01.2027"
 +         "• Widerspruch gegen den Bescheid (Jobcenter): Di., 05.01.2027"
-=== familie 3.15: ohne b|but ⟦seite⟧
-@@ 194 -0 +3
+=== familie 3.17: ohne b|but ⟦seite⟧
+@@ 218 -0 +3
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Kontoauszüge kopieren: Mi., 20.01.2027"
 === familie 4: nichts gewählt ⟦blatt⟧
 @@ 35 -1 +1
--           "Ergebnis des Leistungs-Checks (6 von 6)"
-+           "Ergebnis des Leistungs-Checks (0 von 6)"
+-           "Ergebnis des Leistungs-Checks (7 von 7)"
++           "Ergebnis des Leistungs-Checks (0 von 7)"
 @@ 40 -1 +1
 -             input data-kb="h|kindergeld" [x]
 +             input data-kb="h|kindergeld" [ ]
@@ -774,46 +853,52 @@
 @@ 60 -1 +1
 -             input data-kb="h|kiz" [x]
 +             input data-kb="h|kiz" [ ]
-@@ 65 -1 +1
--           "Unterlagen-Liste (7 von 7)"
-+           "Unterlagen-Liste (0 von 7)"
-@@ 70 -1 +1
+@@ 64 -1 +1
+-             input data-kb="h|uvg" [x]
++             input data-kb="h|uvg" [ ]
+@@ 69 -1 +1
+-           "Unterlagen-Liste (8 von 8)"
++           "Unterlagen-Liste (0 von 8)"
+@@ 74 -1 +1
 -             input data-kb="u|kindergeld" [x]
 +             input data-kb="u|kindergeld" [ ]
-@@ 74 -1 +1
+@@ 78 -1 +1
 -             input data-kb="u|wohngeld" [x]
 +             input data-kb="u|wohngeld" [ ]
-@@ 78 -1 +1
+@@ 82 -1 +1
 -             input data-kb="u|ggeld" [x]
 +             input data-kb="u|ggeld" [ ]
-@@ 82 -1 +1
+@@ 86 -1 +1
 -             input data-kb="u|but" [x]
 +             input data-kb="u|but" [ ]
-@@ 86 -1 +1
+@@ 90 -1 +1
 -             input data-kb="u|wbs" [x]
 +             input data-kb="u|wbs" [ ]
-@@ 90 -1 +1
+@@ 94 -1 +1
 -             input data-kb="u|kiz" [x]
 +             input data-kb="u|kiz" [ ]
-@@ 94 -1 +1
+@@ 98 -1 +1
+-             input data-kb="u|uvg" [x]
++             input data-kb="u|uvg" [ ]
+@@ 102 -1 +1
 -             input data-kb="u|rundfunk" [x]
 +             input data-kb="u|rundfunk" [ ]
-@@ 103 -1 +1
+@@ 111 -1 +1
 -           "Fristen (2 von 2)"
 +           "Fristen (0 von 2)"
-@@ 108 -1 +1
+@@ 116 -1 +1
 -             input data-kb="f|w1" [x]
 +             input data-kb="f|w1" [ ]
-@@ 112 -1 +1
+@@ 120 -1 +1
 -             input data-kb="f|e1" [x]
 +             input data-kb="f|e1" [ ]
-@@ 131 -1 +1
+@@ 139 -1 +1
 -       button#kbDruck.btn data-t="f.print"
 +       button#kbDruck.btn disabled data-t="f.print"
-@@ 133 -1 +1
+@@ 141 -1 +1
 -       button#kbTeilen.btn.ghost data-t="kb.teilen"
 +       button#kbTeilen.btn.ghost disabled data-t="kb.teilen"
-@@ 176 -189 +2
+@@ 184 -213 +2
 -     section.kb-abschnitt data-teil="hilfen"
 -       div.kb-h.kb-zeile
 -         h3 lang="de" dir="ltr"
@@ -902,6 +987,18 @@
 -       div.kb-li.kb-zeile
 -         p lang="de" dir="ltr"
 -           "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
+-       div.kb-h3.kb-zeile
+-         h4 lang="de" dir="ltr"
+-           "Unterhaltsvorschuss"
+-       div.kb-li.kb-zeile
+-         p lang="de" dir="ltr"
+-           "• Einstufung: Möglich"
+-       div.kb-li.kb-zeile
+-         p lang="de" dir="ltr"
+-           "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+-       div.kb-li.kb-zeile
+-         p lang="de" dir="ltr"
+-           "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 -       div.kb-small.kb-zeile
 -         p.small lang="de" dir="ltr"
 -           "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
@@ -983,6 +1080,18 @@
 -           "• Angaben zu Miete und Heizkosten"
 -       div.kb-h3.kb-zeile
 -         h4 lang="de" dir="ltr"
+-           "Unterhaltsvorschuss"
+-       div.kb-li.kb-zeile
+-         p lang="de" dir="ltr"
+-           "• Geburtsurkunde des Kindes"
+-       div.kb-li.kb-zeile
+-         p lang="de" dir="ltr"
+-           "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
+-       div.kb-li.kb-zeile
+-         p lang="de" dir="ltr"
+-           "• Nachweise über dein Einkommen"
+-       div.kb-h3.kb-zeile
+-         h4 lang="de" dir="ltr"
 -           "Befreiung vom Rundfunkbeitrag"
 -       div.kb-li.kb-zeile
 -         p lang="de" dir="ltr"
@@ -1006,10 +1115,10 @@
 +     p.kb-leer.muted
 +       "Nichts ausgewählt."
 === familie 5: bis 08.01.2027 ⟦seite⟧
-@@ 102 -1 +1
+@@ 114 -1 +1
 -         "Das bringst du mit"
 +         "Das bringst du mit – bis 08.01.2027"
-@@ 197 -0 +10
+@@ 221 -0 +10
 +   section.kb-abschnitt data-teil="briefe"
 +     div.kb-h.kb-zeile
 +       h3 lang="de" dir="ltr"
@@ -1241,244 +1350,300 @@
 +         "• Next step: At the Familienkasse, online. There is an official pre-check, the KiZ-Lotse."
 +       p.kb-de lang="de" dir="ltr"
 @@ 96 -2 +4
+-     div.kb-h3.kb-zeile
+-       h4 lang="de" dir="ltr"
++     div.kb-h3.kb-paar.kb-zeile
++       h4 lang="en" dir="ltr"
++         "Unterhaltsvorschuss (Advance on child support)"
++       h4.kb-de lang="de" dir="ltr"
+@@ 99 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
++         "• Assessment: Possible"
++       p.kb-de lang="de" dir="ltr"
+@@ 102 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
++         "• Office: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++       p.kb-de lang="de" dir="ltr"
+@@ 105 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
++         "• Next step: At the Unterhaltsvorschussstelle, usually in the Jugendamt of your town or district."
++       p.kb-de lang="de" dir="ltr"
+@@ 108 -2 +4
 -     div.kb-small.kb-zeile
 -       p.small lang="de" dir="ltr"
 +     div.kb-paar.kb-small.kb-zeile
 +       p.small lang="en" dir="ltr"
 +         "First assessment, not legal advice. The office decides; in a dispute, the court."
 +       p.kb-de.small lang="de" dir="ltr"
-@@ 100 -2 +4
+@@ 112 -2 +4
 -     div.kb-h.kb-zeile
 -       h3 lang="de" dir="ltr"
 +     div.kb-h.kb-paar.kb-zeile
 +       h3 lang="en" dir="ltr"
 +         "Please bring – by 08/01/2027"
 +       h3.kb-de lang="de" dir="ltr"
-@@ 103 -2 +4
+@@ 115 -2 +4
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
 +         "Kindergeld (Child benefit)"
 +       h4.kb-de lang="de" dir="ltr"
-@@ 106 -2 +4
+@@ 118 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Tax identification numbers of parents and child"
 +       p.kb-de lang="de" dir="ltr"
-@@ 109 -2 +4
+@@ 121 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Birth certificate of the child"
 +       p.kb-de lang="de" dir="ltr"
-@@ 112 -2 +4
+@@ 124 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• For children over 18: certificate of training or studies"
 +       p.kb-de lang="de" dir="ltr"
-@@ 115 -2 +4
+@@ 127 -2 +4
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
 +         "Wohngeld (Housing benefit)"
 +       h4.kb-de lang="de" dir="ltr"
-@@ 118 -2 +4
+@@ 130 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Rental contract or confirmation of rent"
 +       p.kb-de lang="de" dir="ltr"
-@@ 121 -2 +4
+@@ 133 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Proof of income for all household members, usually for the last 12 months"
 +       p.kb-de lang="de" dir="ltr"
-@@ 124 -2 +4
+@@ 136 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• ID documents and details of everyone in the household"
 +       p.kb-de lang="de" dir="ltr"
-@@ 127 -2 +4
+@@ 139 -2 +4
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
 +         "Grundsicherungsgeld (Basic income support (formerly Bürgergeld))"
 +       h4.kb-de lang="de" dir="ltr"
-@@ 130 -2 +4
+@@ 142 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• ID and registration certificate"
 +       p.kb-de lang="de" dir="ltr"
-@@ 133 -2 +4
+@@ 145 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Rental contract and utility bill statement"
 +       p.kb-de lang="de" dir="ltr"
-@@ 136 -2 +4
+@@ 148 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Bank statements of the last months and proof of income"
 +       p.kb-de lang="de" dir="ltr"
-@@ 139 -2 +4
+@@ 151 -2 +4
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
 +         "Bildung und Teilhabe (Education and participation package for children)"
 +       h4.kb-de lang="de" dir="ltr"
-@@ 142 -2 +4
+@@ 154 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Decision (Bescheid) about Wohngeld, Kinderzuschlag or basic security"
 +       p.kb-de lang="de" dir="ltr"
-@@ 145 -2 +4
+@@ 157 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• School certificate or daycare contract"
 +       p.kb-de lang="de" dir="ltr"
-@@ 148 -2 +4
+@@ 160 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Invoice or confirmation, for example for club fees or lunch"
 +       p.kb-de lang="de" dir="ltr"
-@@ 151 -2 +4
+@@ 163 -2 +4
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
 +         "Wohnberechtigungsschein (Housing entitlement certificate)"
 +       h4.kb-de lang="de" dir="ltr"
-@@ 154 -2 +4
+@@ 166 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Proof of income and assets"
 +       p.kb-de lang="de" dir="ltr"
-@@ 157 -2 +4
--     div.kb-li.kb-zeile
--       p lang="de" dir="ltr"
-+     div.kb-li.kb-paar.kb-zeile
-+       p lang="en" dir="ltr"
-+         "• ID card or passport"
-+       p.kb-de lang="de" dir="ltr"
-@@ 160 -2 +4
--     div.kb-li.kb-zeile
--       p lang="de" dir="ltr"
-+     div.kb-li.kb-paar.kb-zeile
-+       p lang="en" dir="ltr"
-+         "• Details of all people in the household"
-+       p.kb-de lang="de" dir="ltr"
-@@ 163 -2 +4
--     div.kb-h3.kb-zeile
--       h4 lang="de" dir="ltr"
-+     div.kb-h3.kb-paar.kb-zeile
-+       h4 lang="en" dir="ltr"
-+         "Kinderzuschlag (Child supplement for low incomes)"
-+       h4.kb-de lang="de" dir="ltr"
-@@ 166 -2 +4
--     div.kb-li.kb-zeile
--       p lang="de" dir="ltr"
-+     div.kb-li.kb-paar.kb-zeile
-+       p lang="en" dir="ltr"
-+         "• Proof of Kindergeld"
-+       p.kb-de lang="de" dir="ltr"
 @@ 169 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
-+         "• Proof of the parents' income, usually for the last 6 months"
++         "• ID card or passport"
 +       p.kb-de lang="de" dir="ltr"
 @@ 172 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
-+         "• Details of rent and heating costs"
++         "• Details of all people in the household"
 +       p.kb-de lang="de" dir="ltr"
 @@ 175 -2 +4
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="en" dir="ltr"
-+         "Befreiung vom Rundfunkbeitrag (Exemption from the broadcasting fee)"
++         "Kinderzuschlag (Child supplement for low incomes)"
 +       h4.kb-de lang="de" dir="ltr"
 @@ 178 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
-+         "• Contribution number of the broadcasting fee"
++         "• Proof of Kindergeld"
 +       p.kb-de lang="de" dir="ltr"
 @@ 181 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
-+         "• Decision about your benefit, for example Grundsicherungsgeld, social assistance (Sozialhilfe) or BAföG"
++         "• Proof of the parents' income, usually for the last 6 months"
 +       p.kb-de lang="de" dir="ltr"
 @@ 184 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
++         "• Details of rent and heating costs"
++       p.kb-de lang="de" dir="ltr"
+@@ 187 -2 +4
+-     div.kb-h3.kb-zeile
+-       h4 lang="de" dir="ltr"
++     div.kb-h3.kb-paar.kb-zeile
++       h4 lang="en" dir="ltr"
++         "Unterhaltsvorschuss (Advance on child support)"
++       h4.kb-de lang="de" dir="ltr"
+@@ 190 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
++         "• Birth certificate of the child"
++       p.kb-de lang="de" dir="ltr"
+@@ 193 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
++         "• Details of the other parent and proof that he or she pays nothing or too little"
++       p.kb-de lang="de" dir="ltr"
+@@ 196 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
++         "• Proof of your income"
++       p.kb-de lang="de" dir="ltr"
+@@ 199 -2 +4
+-     div.kb-h3.kb-zeile
+-       h4 lang="de" dir="ltr"
++     div.kb-h3.kb-paar.kb-zeile
++       h4 lang="en" dir="ltr"
++         "Befreiung vom Rundfunkbeitrag (Exemption from the broadcasting fee)"
++       h4.kb-de lang="de" dir="ltr"
+@@ 202 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
++         "• Contribution number of the broadcasting fee"
++       p.kb-de lang="de" dir="ltr"
+@@ 205 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
++         "• Decision about your benefit, for example Grundsicherungsgeld, social assistance (Sozialhilfe) or BAföG"
++       p.kb-de lang="de" dir="ltr"
+@@ 208 -2 +4
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="en" dir="ltr"
 +         "• ID card or passport"
 +       p.kb-de lang="de" dir="ltr"
-@@ 188 -2 +4
+@@ 212 -2 +4
 -     div.kb-h.kb-zeile
 -       h3 lang="de" dir="ltr"
 +     div.kb-h.kb-paar.kb-zeile
 +       h3 lang="en" dir="ltr"
 +         "Your deadlines"
 +       h3.kb-de lang="de" dir="ltr"
-@@ 191 -2 +4
+@@ 215 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Objection to the decision (Jobcenter): 05/01/2027"
 +       p.kb-de lang="de" dir="ltr"
-@@ 194 -2 +4
+@@ 218 -2 +4
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
 +         "• Kontoauszüge kopieren: 20/01/2027"
 +       p.kb-de lang="de" dir="ltr"
-@@ 198 -2 +4
+@@ 222 -2 +4
 -     div.kb-h.kb-zeile
 -       h3 lang="de" dir="ltr"
 +     div.kb-h.kb-paar.kb-zeile
 +       h3 lang="en" dir="ltr"
 +         "Template letters (in German)"
 +       h3.kb-de lang="de" dir="ltr"
-@@ 202 -1 +1
+@@ 226 -1 +1
 -       h4 lang="de" dir="ltr"
 +       h4 lang="en" dir="ltr"
 === familie 6: Sprache en ohne Deutsch daneben ⟦seite⟧
@@ -1641,177 +1806,217 @@
 @@ 156 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
+-     div.kb-h3.kb-paar.kb-zeile
++     div.kb-h3.kb-zeile
+@@ 161 -3 +1
+-       h4.kb-de lang="de" dir="ltr"
+-         "Unterhaltsvorschuss"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 166 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Einstufung: Möglich"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 171 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 176 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 -     div.kb-paar.kb-small.kb-zeile
 +     div.kb-small.kb-zeile
-@@ 161 -2 +0
+@@ 181 -2 +0
 -       p.kb-de.small lang="de" dir="ltr"
 -         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
-@@ 164 -1 +1
+@@ 184 -1 +1
 -     div.kb-h.kb-paar.kb-zeile
 +     div.kb-h.kb-zeile
-@@ 167 -3 +1
+@@ 187 -3 +1
 -       h3.kb-de lang="de" dir="ltr"
 -         "Das bringst du mit – bis 08.01.2027"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 172 -3 +1
+@@ 192 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Kindergeld"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 177 -3 +1
+@@ 197 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Steuer-Identifikationsnummern von Eltern und Kind"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 182 -3 +1
+@@ 202 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Geburtsurkunde des Kindes"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 187 -3 +1
+@@ 207 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Bei Kindern über 18: Bescheinigung über Ausbildung oder Studium"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 192 -3 +1
+@@ 212 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Wohngeld"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 197 -3 +1
+@@ 217 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Mietvertrag oder Mietbescheinigung"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 202 -3 +1
+@@ 222 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Einkommensnachweise aller Haushaltsmitglieder, meist der letzten 12 Monate"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 207 -3 +1
+@@ 227 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Ausweise und Angaben zu allen Personen im Haushalt"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 212 -3 +1
+@@ 232 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Grundsicherungsgeld"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 217 -3 +1
+@@ 237 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Ausweis und Meldebescheinigung"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 222 -3 +1
+@@ 242 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Mietvertrag und Nebenkostenabrechnung"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 227 -3 +1
+@@ 247 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Kontoauszüge der letzten Monate und Einkommensnachweise"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 232 -3 +1
+@@ 252 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Bildung und Teilhabe"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 237 -3 +1
+@@ 257 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Bescheid über Wohngeld, Kinderzuschlag oder Grundsicherung"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 242 -3 +1
+@@ 262 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Schulbescheinigung oder Kita-Vertrag"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 247 -3 +1
+@@ 267 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 252 -3 +1
+@@ 272 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Wohnberechtigungsschein"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 257 -3 +1
+@@ 277 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Nachweise über Einkommen und Vermögen"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 262 -3 +1
--       p.kb-de lang="de" dir="ltr"
--         "• Personalausweis oder Reisepass"
--     div.kb-li.kb-paar.kb-zeile
-+     div.kb-li.kb-zeile
-@@ 267 -3 +1
--       p.kb-de lang="de" dir="ltr"
--         "• Angaben zu allen Personen im Haushalt"
--     div.kb-h3.kb-paar.kb-zeile
-+     div.kb-h3.kb-zeile
-@@ 272 -3 +1
--       h4.kb-de lang="de" dir="ltr"
--         "Kinderzuschlag"
--     div.kb-li.kb-paar.kb-zeile
-+     div.kb-li.kb-zeile
-@@ 277 -3 +1
--       p.kb-de lang="de" dir="ltr"
--         "• Nachweis über das Kindergeld"
--     div.kb-li.kb-paar.kb-zeile
-+     div.kb-li.kb-zeile
 @@ 282 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Einkommensnachweise der Eltern, meist der letzten 6 Monate"
+-         "• Personalausweis oder Reisepass"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 287 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Angaben zu Miete und Heizkosten"
+-         "• Angaben zu allen Personen im Haushalt"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
 @@ 292 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
--         "Befreiung vom Rundfunkbeitrag"
+-         "Kinderzuschlag"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 297 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Beitragsnummer des Rundfunkbeitrags"
+-         "• Nachweis über das Kindergeld"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 302 -3 +1
 -       p.kb-de lang="de" dir="ltr"
+-         "• Einkommensnachweise der Eltern, meist der letzten 6 Monate"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 307 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Angaben zu Miete und Heizkosten"
+-     div.kb-h3.kb-paar.kb-zeile
++     div.kb-h3.kb-zeile
+@@ 312 -3 +1
+-       h4.kb-de lang="de" dir="ltr"
+-         "Unterhaltsvorschuss"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 317 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Geburtsurkunde des Kindes"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 322 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 327 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Nachweise über dein Einkommen"
+-     div.kb-h3.kb-paar.kb-zeile
++     div.kb-h3.kb-zeile
+@@ 332 -3 +1
+-       h4.kb-de lang="de" dir="ltr"
+-         "Befreiung vom Rundfunkbeitrag"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 337 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Beitragsnummer des Rundfunkbeitrags"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 342 -3 +1
+-       p.kb-de lang="de" dir="ltr"
 -         "• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 307 -2 +0
+@@ 347 -2 +0
 -       p.kb-de lang="de" dir="ltr"
 -         "• Personalausweis oder Reisepass"
-@@ 310 -1 +1
+@@ 350 -1 +1
 -     div.kb-h.kb-paar.kb-zeile
 +     div.kb-h.kb-zeile
-@@ 313 -3 +1
+@@ 353 -3 +1
 -       h3.kb-de lang="de" dir="ltr"
 -         "Deine Fristen"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 318 -3 +1
+@@ 358 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Widerspruch gegen den Bescheid (Jobcenter): Di., 05.01.2027"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 323 -2 +0
+@@ 363 -2 +0
 -       p.kb-de lang="de" dir="ltr"
 -         "• Kontoauszüge kopieren: Mi., 20.01.2027"
-@@ 326 -1 +1
+@@ 366 -1 +1
 -     div.kb-h.kb-paar.kb-zeile
 +     div.kb-h.kb-zeile
-@@ 329 -2 +0
+@@ 369 -2 +0
 -       h3.kb-de lang="de" dir="ltr"
 -         "Musterschreiben (auf Deutsch)"
 === familie 6: Sprache ar ⟦seite⟧
@@ -1834,7 +2039,7 @@
 +       "تاريخ الإنشاء: 14/12/2026 · رقم الترخيص المهني: TEST-1"
 +     p.kb-de lang="de" dir="ltr"
 +       "Erstellt am 14.12.2026 · Profi-Lizenz Nr. TEST-1"
-@@ 9 -90 +150
+@@ 9 -102 +170
 -     div.kb-h.kb-zeile
 -       h3 lang="en" dir="ltr"
 -         "These kinds of help may apply to you"
@@ -1922,6 +2127,18 @@
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Next step: At the Familienkasse, online. There is an official pre-check, the KiZ-Lotse."
+-     div.kb-h3.kb-zeile
+-       h4 lang="en" dir="ltr"
+-         "Unterhaltsvorschuss (Advance on child support)"
+-     div.kb-li.kb-zeile
+-       p lang="en" dir="ltr"
+-         "• Assessment: Possible"
+-     div.kb-li.kb-zeile
+-       p lang="en" dir="ltr"
+-         "• Office: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+-     div.kb-li.kb-zeile
+-       p lang="en" dir="ltr"
+-         "• Next step: At the Unterhaltsvorschussstelle, usually in the Jugendamt of your town or district."
 -     div.kb-small.kb-zeile
 -       p.small lang="en" dir="ltr"
 -         "First assessment, not legal advice. The office decides; in a dispute, the court."
@@ -2070,12 +2287,32 @@
 +         "• الخطوة التالية: لدى Familienkasse عبر الإنترنت. يوجد فحص مسبق رسمي اسمه KiZ-Lotse."
 +       p.kb-de lang="de" dir="ltr"
 +         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
++     div.kb-h3.kb-paar.kb-zeile
++       h4 lang="ar" dir="rtl"
++         "Unterhaltsvorschuss (سلفة النفقة)"
++       h4.kb-de lang="de" dir="ltr"
++         "Unterhaltsvorschuss"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="ar" dir="rtl"
++         "• التقييم: ممكن"
++       p.kb-de lang="de" dir="ltr"
++         "• Einstufung: Möglich"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="ar" dir="rtl"
++         "• الجهة: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++       p.kb-de lang="de" dir="ltr"
++         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="ar" dir="rtl"
++         "• الخطوة التالية: لدى Unterhaltsvorschussstelle، وغالباً في Jugendamt في مدينتك أو منطقتك."
++       p.kb-de lang="de" dir="ltr"
++         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 +     div.kb-paar.kb-small.kb-zeile
 +       p.small lang="ar" dir="rtl"
 +         "تقييم أولي، وليس استشارة قانونية. القرار للجهة المختصة، وعند النزاع للمحكمة."
 +       p.kb-de.small lang="de" dir="ltr"
 +         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
-@@ 100 -87 +145
+@@ 112 -99 +165
 -     div.kb-h.kb-zeile
 -       h3 lang="en" dir="ltr"
 -         "Please bring – by 08/01/2027"
@@ -2151,6 +2388,18 @@
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Details of rent and heating costs"
+-     div.kb-h3.kb-zeile
+-       h4 lang="en" dir="ltr"
+-         "Unterhaltsvorschuss (Advance on child support)"
+-     div.kb-li.kb-zeile
+-       p lang="en" dir="ltr"
+-         "• Birth certificate of the child"
+-     div.kb-li.kb-zeile
+-       p lang="en" dir="ltr"
+-         "• Details of the other parent and proof that he or she pays nothing or too little"
+-     div.kb-li.kb-zeile
+-       p lang="en" dir="ltr"
+-         "• Proof of your income"
 -     div.kb-h3.kb-zeile
 -       h4 lang="en" dir="ltr"
 -         "Befreiung vom Rundfunkbeitrag (Exemption from the broadcasting fee)"
@@ -2290,6 +2539,26 @@
 +         "• Angaben zu Miete und Heizkosten"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="ar" dir="rtl"
++         "Unterhaltsvorschuss (سلفة النفقة)"
++       h4.kb-de lang="de" dir="ltr"
++         "Unterhaltsvorschuss"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="ar" dir="rtl"
++         "• شهادة ميلاد الطفل"
++       p.kb-de lang="de" dir="ltr"
++         "• Geburtsurkunde des Kindes"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="ar" dir="rtl"
++         "• بيانات الوالد الآخر وإثباتات أنه لا يدفع أو يدفع أقل من اللازم"
++       p.kb-de lang="de" dir="ltr"
++         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="ar" dir="rtl"
++         "• إثباتات دخلك"
++       p.kb-de lang="de" dir="ltr"
++         "• Nachweise über dein Einkommen"
++     div.kb-h3.kb-paar.kb-zeile
++       h4 lang="ar" dir="rtl"
 +         "Befreiung vom Rundfunkbeitrag (الإعفاء من رسوم البث)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Befreiung vom Rundfunkbeitrag"
@@ -2308,7 +2577,7 @@
 +         "• بطاقة الهوية أو جواز السفر"
 +       p.kb-de lang="de" dir="ltr"
 +         "• Personalausweis oder Reisepass"
-@@ 188 -8 +12
+@@ 212 -8 +12
 -     div.kb-h.kb-zeile
 -       h3 lang="en" dir="ltr"
 -         "Your deadlines"
@@ -2329,10 +2598,10 @@
 +         "• Widerspruch gegen den Bescheid (Jobcenter): Di., 05.01.2027"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="ar" dir="rtl"
-@@ 197 -0 +2
+@@ 221 -0 +2
 +       p.kb-de lang="de" dir="ltr"
 +         "• Kontoauszüge kopieren: Mi., 20.01.2027"
-@@ 198 -3 +5
+@@ 222 -3 +5
 -     div.kb-h.kb-zeile
 -       h3 lang="en" dir="ltr"
 -         "Template letters (in German)"
@@ -2341,7 +2610,7 @@
 +         "رسائل نموذجية (بالألمانية)"
 +       h3.kb-de lang="de" dir="ltr"
 +         "Musterschreiben (auf Deutsch)"
-@@ 202 -1 +1
+@@ 226 -1 +1
 -       h4 lang="en" dir="ltr"
 +       h4 lang="ar" dir="rtl"
 === familie 6: Sprache ar ohne Deutsch daneben ⟦seite⟧
@@ -2504,177 +2773,217 @@
 @@ 156 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
+-     div.kb-h3.kb-paar.kb-zeile
++     div.kb-h3.kb-zeile
+@@ 161 -3 +1
+-       h4.kb-de lang="de" dir="ltr"
+-         "Unterhaltsvorschuss"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 166 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Einstufung: Möglich"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 171 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 176 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 -     div.kb-paar.kb-small.kb-zeile
 +     div.kb-small.kb-zeile
-@@ 161 -2 +0
+@@ 181 -2 +0
 -       p.kb-de.small lang="de" dir="ltr"
 -         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
-@@ 164 -1 +1
+@@ 184 -1 +1
 -     div.kb-h.kb-paar.kb-zeile
 +     div.kb-h.kb-zeile
-@@ 167 -3 +1
+@@ 187 -3 +1
 -       h3.kb-de lang="de" dir="ltr"
 -         "Das bringst du mit – bis 08.01.2027"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 172 -3 +1
+@@ 192 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Kindergeld"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 177 -3 +1
+@@ 197 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Steuer-Identifikationsnummern von Eltern und Kind"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 182 -3 +1
+@@ 202 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Geburtsurkunde des Kindes"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 187 -3 +1
+@@ 207 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Bei Kindern über 18: Bescheinigung über Ausbildung oder Studium"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 192 -3 +1
+@@ 212 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Wohngeld"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 197 -3 +1
+@@ 217 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Mietvertrag oder Mietbescheinigung"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 202 -3 +1
+@@ 222 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Einkommensnachweise aller Haushaltsmitglieder, meist der letzten 12 Monate"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 207 -3 +1
+@@ 227 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Ausweise und Angaben zu allen Personen im Haushalt"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 212 -3 +1
+@@ 232 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Grundsicherungsgeld"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 217 -3 +1
+@@ 237 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Ausweis und Meldebescheinigung"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 222 -3 +1
+@@ 242 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Mietvertrag und Nebenkostenabrechnung"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 227 -3 +1
+@@ 247 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Kontoauszüge der letzten Monate und Einkommensnachweise"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 232 -3 +1
+@@ 252 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Bildung und Teilhabe"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 237 -3 +1
+@@ 257 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Bescheid über Wohngeld, Kinderzuschlag oder Grundsicherung"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 242 -3 +1
+@@ 262 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Schulbescheinigung oder Kita-Vertrag"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 247 -3 +1
+@@ 267 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
-@@ 252 -3 +1
+@@ 272 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
 -         "Wohnberechtigungsschein"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 257 -3 +1
+@@ 277 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Nachweise über Einkommen und Vermögen"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 262 -3 +1
--       p.kb-de lang="de" dir="ltr"
--         "• Personalausweis oder Reisepass"
--     div.kb-li.kb-paar.kb-zeile
-+     div.kb-li.kb-zeile
-@@ 267 -3 +1
--       p.kb-de lang="de" dir="ltr"
--         "• Angaben zu allen Personen im Haushalt"
--     div.kb-h3.kb-paar.kb-zeile
-+     div.kb-h3.kb-zeile
-@@ 272 -3 +1
--       h4.kb-de lang="de" dir="ltr"
--         "Kinderzuschlag"
--     div.kb-li.kb-paar.kb-zeile
-+     div.kb-li.kb-zeile
-@@ 277 -3 +1
--       p.kb-de lang="de" dir="ltr"
--         "• Nachweis über das Kindergeld"
--     div.kb-li.kb-paar.kb-zeile
-+     div.kb-li.kb-zeile
 @@ 282 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Einkommensnachweise der Eltern, meist der letzten 6 Monate"
+-         "• Personalausweis oder Reisepass"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 287 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Angaben zu Miete und Heizkosten"
+-         "• Angaben zu allen Personen im Haushalt"
 -     div.kb-h3.kb-paar.kb-zeile
 +     div.kb-h3.kb-zeile
 @@ 292 -3 +1
 -       h4.kb-de lang="de" dir="ltr"
--         "Befreiung vom Rundfunkbeitrag"
+-         "Kinderzuschlag"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 297 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Beitragsnummer des Rundfunkbeitrags"
+-         "• Nachweis über das Kindergeld"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 302 -3 +1
 -       p.kb-de lang="de" dir="ltr"
+-         "• Einkommensnachweise der Eltern, meist der letzten 6 Monate"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 307 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Angaben zu Miete und Heizkosten"
+-     div.kb-h3.kb-paar.kb-zeile
++     div.kb-h3.kb-zeile
+@@ 312 -3 +1
+-       h4.kb-de lang="de" dir="ltr"
+-         "Unterhaltsvorschuss"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 317 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Geburtsurkunde des Kindes"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 322 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 327 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Nachweise über dein Einkommen"
+-     div.kb-h3.kb-paar.kb-zeile
++     div.kb-h3.kb-zeile
+@@ 332 -3 +1
+-       h4.kb-de lang="de" dir="ltr"
+-         "Befreiung vom Rundfunkbeitrag"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 337 -3 +1
+-       p.kb-de lang="de" dir="ltr"
+-         "• Beitragsnummer des Rundfunkbeitrags"
+-     div.kb-li.kb-paar.kb-zeile
++     div.kb-li.kb-zeile
+@@ 342 -3 +1
+-       p.kb-de lang="de" dir="ltr"
 -         "• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 307 -2 +0
+@@ 347 -2 +0
 -       p.kb-de lang="de" dir="ltr"
 -         "• Personalausweis oder Reisepass"
-@@ 310 -1 +1
+@@ 350 -1 +1
 -     div.kb-h.kb-paar.kb-zeile
 +     div.kb-h.kb-zeile
-@@ 313 -3 +1
+@@ 353 -3 +1
 -       h3.kb-de lang="de" dir="ltr"
 -         "Deine Fristen"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 318 -3 +1
+@@ 358 -3 +1
 -       p.kb-de lang="de" dir="ltr"
 -         "• Widerspruch gegen den Bescheid (Jobcenter): Di., 05.01.2027"
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
-@@ 323 -2 +0
+@@ 363 -2 +0
 -       p.kb-de lang="de" dir="ltr"
 -         "• Kontoauszüge kopieren: Mi., 20.01.2027"
-@@ 326 -1 +1
+@@ 366 -1 +1
 -     div.kb-h.kb-paar.kb-zeile
 +     div.kb-h.kb-zeile
-@@ 329 -2 +0
+@@ 369 -2 +0
 -       h3.kb-de lang="de" dir="ltr"
 -         "Musterschreiben (auf Deutsch)"
 === familie 6: Sprache tr ⟦seite⟧
@@ -2697,7 +3006,7 @@
 +       "Oluşturulma tarihi: 14.12.2026 · Profesyonel lisans no. TEST-1"
 +     p.kb-de lang="de" dir="ltr"
 +       "Erstellt am 14.12.2026 · Profi-Lizenz Nr. TEST-1"
-@@ 9 -90 +150
+@@ 9 -102 +170
 -     div.kb-h.kb-zeile
 -       h3 lang="ar" dir="rtl"
 -         "هذه المساعدات قد تناسبك"
@@ -2785,6 +3094,18 @@
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• الخطوة التالية: لدى Familienkasse عبر الإنترنت. يوجد فحص مسبق رسمي اسمه KiZ-Lotse."
+-     div.kb-h3.kb-zeile
+-       h4 lang="ar" dir="rtl"
+-         "Unterhaltsvorschuss (سلفة النفقة)"
+-     div.kb-li.kb-zeile
+-       p lang="ar" dir="rtl"
+-         "• التقييم: ممكن"
+-     div.kb-li.kb-zeile
+-       p lang="ar" dir="rtl"
+-         "• الجهة: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+-     div.kb-li.kb-zeile
+-       p lang="ar" dir="rtl"
+-         "• الخطوة التالية: لدى Unterhaltsvorschussstelle، وغالباً في Jugendamt في مدينتك أو منطقتك."
 -     div.kb-small.kb-zeile
 -       p.small lang="ar" dir="rtl"
 -         "تقييم أولي، وليس استشارة قانونية. القرار للجهة المختصة، وعند النزاع للمحكمة."
@@ -2933,12 +3254,32 @@
 +         "• Sonraki adım: Familienkasse’de, çevrimiçi. Resmi bir ön kontrol var: KiZ-Lotse."
 +       p.kb-de lang="de" dir="ltr"
 +         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
++     div.kb-h3.kb-paar.kb-zeile
++       h4 lang="tr" dir="ltr"
++         "Unterhaltsvorschuss (Nafaka avansı)"
++       h4.kb-de lang="de" dir="ltr"
++         "Unterhaltsvorschuss"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="tr" dir="ltr"
++         "• Değerlendirme: Mümkün"
++       p.kb-de lang="de" dir="ltr"
++         "• Einstufung: Möglich"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="tr" dir="ltr"
++         "• Kurum: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++       p.kb-de lang="de" dir="ltr"
++         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="tr" dir="ltr"
++         "• Sonraki adım: Unterhaltsvorschussstelle’de, genelde şehrinin veya ilçenin Jugendamt’ında."
++       p.kb-de lang="de" dir="ltr"
++         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 +     div.kb-paar.kb-small.kb-zeile
 +       p.small lang="tr" dir="ltr"
 +         "İlk değerlendirme, hukuki danışmanlık değildir. Kararı kurum verir, anlaşmazlıkta mahkeme."
 +       p.kb-de.small lang="de" dir="ltr"
 +         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
-@@ 100 -87 +145
+@@ 112 -99 +165
 -     div.kb-h.kb-zeile
 -       h3 lang="ar" dir="rtl"
 -         "أحضر معك – حتى 08/01/2027"
@@ -3014,6 +3355,18 @@
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• بيانات الإيجار وتكاليف التدفئة"
+-     div.kb-h3.kb-zeile
+-       h4 lang="ar" dir="rtl"
+-         "Unterhaltsvorschuss (سلفة النفقة)"
+-     div.kb-li.kb-zeile
+-       p lang="ar" dir="rtl"
+-         "• شهادة ميلاد الطفل"
+-     div.kb-li.kb-zeile
+-       p lang="ar" dir="rtl"
+-         "• بيانات الوالد الآخر وإثباتات أنه لا يدفع أو يدفع أقل من اللازم"
+-     div.kb-li.kb-zeile
+-       p lang="ar" dir="rtl"
+-         "• إثباتات دخلك"
 -     div.kb-h3.kb-zeile
 -       h4 lang="ar" dir="rtl"
 -         "Befreiung vom Rundfunkbeitrag (الإعفاء من رسوم البث)"
@@ -3153,6 +3506,26 @@
 +         "• Angaben zu Miete und Heizkosten"
 +     div.kb-h3.kb-paar.kb-zeile
 +       h4 lang="tr" dir="ltr"
++         "Unterhaltsvorschuss (Nafaka avansı)"
++       h4.kb-de lang="de" dir="ltr"
++         "Unterhaltsvorschuss"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="tr" dir="ltr"
++         "• Çocuğun doğum belgesi"
++       p.kb-de lang="de" dir="ltr"
++         "• Geburtsurkunde des Kindes"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="tr" dir="ltr"
++         "• Diğer ebeveyn hakkında bilgiler ve ödemediğine veya yetersiz ödediğine dair belgeler"
++       p.kb-de lang="de" dir="ltr"
++         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
++     div.kb-li.kb-paar.kb-zeile
++       p lang="tr" dir="ltr"
++         "• Gelir belgelerin"
++       p.kb-de lang="de" dir="ltr"
++         "• Nachweise über dein Einkommen"
++     div.kb-h3.kb-paar.kb-zeile
++       h4 lang="tr" dir="ltr"
 +         "Befreiung vom Rundfunkbeitrag (Yayın ücretinden muafiyet)"
 +       h4.kb-de lang="de" dir="ltr"
 +         "Befreiung vom Rundfunkbeitrag"
@@ -3171,7 +3544,7 @@
 +         "• Kimlik veya pasaport"
 +       p.kb-de lang="de" dir="ltr"
 +         "• Personalausweis oder Reisepass"
-@@ 188 -9 +15
+@@ 212 -9 +15
 -     div.kb-h.kb-zeile
 -       h3 lang="ar" dir="rtl"
 -         "المهل الخاصة بك"
@@ -3196,7 +3569,7 @@
 +         "• Kontoauszüge kopieren: 20.01.2027"
 +       p.kb-de lang="de" dir="ltr"
 +         "• Kontoauszüge kopieren: Mi., 20.01.2027"
-@@ 198 -3 +5
+@@ 222 -3 +5
 -     div.kb-h.kb-zeile
 -       h3 lang="ar" dir="rtl"
 -         "رسائل نموذجية (بالألمانية)"
@@ -3205,7 +3578,7 @@
 +         "Örnek yazılar (Almanca)"
 +       h3.kb-de lang="de" dir="ltr"
 +         "Musterschreiben (auf Deutsch)"
-@@ 202 -1 +1
+@@ 226 -1 +1
 -       h4 lang="ar" dir="rtl"
 +       h4 lang="tr" dir="ltr"
 === familie 6: Sprache de-einfach ⟦seite⟧
@@ -3421,7 +3794,7 @@
 +         "• Das machst du als Nächstes: Beim Wohnungsamt von deiner Gemeinde oder Stadt."
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
-@@ 138 -25 +15
+@@ 138 -24 +14
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Değerlendirme: Mümkün"
@@ -3442,11 +3815,10 @@
 -         "• Sonraki adım: Familienkasse’de, çevrimiçi. Resmi bir ön kontrol var: KiZ-Lotse."
 -       p.kb-de lang="de" dir="ltr"
 -         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
--     div.kb-paar.kb-small.kb-zeile
--       p.small lang="tr" dir="ltr"
--         "İlk değerlendirme, hukuki danışmanlık değildir. Kararı kurum verir, anlaşmazlıkta mahkeme."
--       p.kb-de.small lang="de" dir="ltr"
--         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
+-     div.kb-h3.kb-paar.kb-zeile
+-       h4 lang="tr" dir="ltr"
+-         "Unterhaltsvorschuss (Nafaka avansı)"
+-       h4.kb-de lang="de" dir="ltr"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Wie wahrscheinlich?: Möglich"
@@ -3459,24 +3831,56 @@
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Das machst du als Nächstes: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check. Er heißt KiZ-Lotse."
++     div.kb-h3.kb-zeile
++       h4 lang="de" dir="ltr"
+@@ 163 -20 +12
+-     div.kb-li.kb-paar.kb-zeile
+-       p lang="tr" dir="ltr"
+-         "• Değerlendirme: Mümkün"
+-       p.kb-de lang="de" dir="ltr"
+-         "• Einstufung: Möglich"
+-     div.kb-li.kb-paar.kb-zeile
+-       p lang="tr" dir="ltr"
+-         "• Kurum: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+-       p.kb-de lang="de" dir="ltr"
+-         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+-     div.kb-li.kb-paar.kb-zeile
+-       p lang="tr" dir="ltr"
+-         "• Sonraki adım: Unterhaltsvorschussstelle’de, genelde şehrinin veya ilçenin Jugendamt’ında."
+-       p.kb-de lang="de" dir="ltr"
+-         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
+-     div.kb-paar.kb-small.kb-zeile
+-       p.small lang="tr" dir="ltr"
+-         "İlk değerlendirme, hukuki danışmanlık değildir. Kararı kurum verir, anlaşmazlıkta mahkeme."
+-       p.kb-de.small lang="de" dir="ltr"
+-         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Wie wahrscheinlich?: Möglich"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Amt: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Das machst du als Nächstes: Bei der Unterhaltsvorschussstelle. Sie ist meist im Jugendamt deiner Stadt oder deines Landkreises."
 +     div.kb-small.kb-zeile
 +       p.small lang="de" dir="ltr"
 +         "Das ist eine erste Einschätzung. Das ist keine Rechts-Beratung. Das Amt entscheidet. Gibt es Streit, entscheidet das Gericht."
-@@ 164 -4 +2
+@@ 184 -4 +2
 -     div.kb-h.kb-paar.kb-zeile
 -       h3 lang="tr" dir="ltr"
 -         "Yanında getir – 08.01.2027 tarihine kadar"
 -       h3.kb-de lang="de" dir="ltr"
 +     div.kb-h.kb-zeile
 +       h3 lang="de" dir="ltr"
-@@ 169 -4 +2
+@@ 189 -4 +2
 -     div.kb-h3.kb-paar.kb-zeile
 -       h4 lang="tr" dir="ltr"
 -         "Kindergeld (Çocuk parası)"
 -       h4.kb-de lang="de" dir="ltr"
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
-@@ 174 -9 +5
+@@ 194 -9 +5
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Ebeveynlerin ve çocuğun vergi kimlik numaraları"
@@ -3491,7 +3895,7 @@
 +         "• Steuer-Identifikationsnummer von den Eltern und vom Kind"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-@@ 184 -9 +5
+@@ 204 -9 +5
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• 18 yaşından büyük çocuklar için: meslek eğitimi veya öğrenim belgesi"
@@ -3506,7 +3910,7 @@
 +         "• Bei Kindern über 18: Bescheinigung über die Ausbildung oder das Studium"
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
-@@ 194 -19 +11
+@@ 214 -19 +11
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Kira sözleşmesi veya kira belgesi"
@@ -3537,7 +3941,7 @@
 +         "• Ausweise und Angaben zu allen Personen, die bei dir wohnen"
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
-@@ 214 -9 +5
+@@ 234 -9 +5
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Kimlik ve ikametgah belgesi"
@@ -3552,7 +3956,7 @@
 +         "• Ausweis und Meldebescheinigung (zeigt, wo du wohnst)"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-@@ 224 -9 +5
+@@ 244 -9 +5
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Son aylara ait hesap ekstreleri ve gelir belgeleri"
@@ -3567,7 +3971,7 @@
 +         "• Kontoauszüge der letzten Monate und Nachweise über dein Einkommen"
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
-@@ 234 -19 +11
+@@ 254 -19 +11
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Wohngeld, Kinderzuschlag veya temel güvence kararı"
@@ -3598,7 +4002,7 @@
 +         "• Rechnung oder Bestätigung, zum Beispiel für den Vereinsbeitrag oder das Mittagessen"
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
-@@ 254 -9 +5
+@@ 274 -9 +5
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Gelir ve mal varlığı belgeleri"
@@ -3613,7 +4017,7 @@
 +         "• Nachweise über dein Einkommen und Vermögen"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-@@ 264 -9 +5
+@@ 284 -9 +5
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Hanedeki tüm kişilere ait bilgiler"
@@ -3628,7 +4032,7 @@
 +         "• Angaben zu allen Personen, die im Haushalt wohnen"
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
-@@ 274 -19 +11
+@@ 294 -19 +11
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Kindergeld belgesi"
@@ -3646,7 +4050,7 @@
 -         "• Angaben zu Miete und Heizkosten"
 -     div.kb-h3.kb-paar.kb-zeile
 -       h4 lang="tr" dir="ltr"
--         "Befreiung vom Rundfunkbeitrag (Yayın ücretinden muafiyet)"
+-         "Unterhaltsvorschuss (Nafaka avansı)"
 -       h4.kb-de lang="de" dir="ltr"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
@@ -3659,7 +4063,36 @@
 +         "• Angaben zur Miete und zu den Heizkosten"
 +     div.kb-h3.kb-zeile
 +       h4 lang="de" dir="ltr"
-@@ 294 -14 +8
+@@ 314 -4 +2
+-     div.kb-li.kb-paar.kb-zeile
+-       p lang="tr" dir="ltr"
+-         "• Çocuğun doğum belgesi"
+-       p.kb-de lang="de" dir="ltr"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
+@@ 319 -9 +5
+-     div.kb-li.kb-paar.kb-zeile
+-       p lang="tr" dir="ltr"
+-         "• Diğer ebeveyn hakkında bilgiler ve ödemediğine veya yetersiz ödediğine dair belgeler"
+-       p.kb-de lang="de" dir="ltr"
+-         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
+-     div.kb-li.kb-paar.kb-zeile
+-       p lang="tr" dir="ltr"
+-         "• Gelir belgelerin"
+-       p.kb-de lang="de" dir="ltr"
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
++         "• Angaben zum anderen Elternteil. Nachweise, dass er nichts oder zu wenig zahlt."
++     div.kb-li.kb-zeile
++       p lang="de" dir="ltr"
+@@ 329 -4 +2
+-     div.kb-h3.kb-paar.kb-zeile
+-       h4 lang="tr" dir="ltr"
+-         "Befreiung vom Rundfunkbeitrag (Yayın ücretinden muafiyet)"
+-       h4.kb-de lang="de" dir="ltr"
++     div.kb-h3.kb-zeile
++       h4 lang="de" dir="ltr"
+@@ 334 -14 +8
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Yayın ücreti (Rundfunkbeitrag) katkı numarası (Beitragsnummer)"
@@ -3682,14 +4115,14 @@
 +         "• Bescheid (Antwort vom Amt) über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-@@ 310 -4 +2
+@@ 350 -4 +2
 -     div.kb-h.kb-paar.kb-zeile
 -       h3 lang="tr" dir="ltr"
 -         "Sürelerin"
 -       h3.kb-de lang="de" dir="ltr"
 +     div.kb-h.kb-zeile
 +       h3 lang="de" dir="ltr"
-@@ 315 -9 +5
+@@ 355 -9 +5
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Karara itiraz (Jobcenter): 05.01.2027"
@@ -3704,14 +4137,14 @@
 +         "• Widerspruch gegen den Brief vom Amt (Jobcenter): Di., 05.01.2027"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-@@ 326 -4 +2
+@@ 366 -4 +2
 -     div.kb-h.kb-paar.kb-zeile
 -       h3 lang="tr" dir="ltr"
 -         "Örnek yazılar (Almanca)"
 -       h3.kb-de lang="de" dir="ltr"
 +     div.kb-h.kb-zeile
 +       h3 lang="de" dir="ltr"
-@@ 332 -1 +1
+@@ 372 -1 +1
 -       h4 lang="tr" dir="ltr"
 +       h4 lang="de" dir="ltr"
 === familie 6: Sprache de ⟦seite⟧
@@ -3787,65 +4220,77 @@
 @@ 95 -1 +1
 -         "• Das machst du als Nächstes: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check. Er heißt KiZ-Lotse."
 +         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
-@@ 98 -1 +1
+@@ 101 -1 +1
+-         "• Wie wahrscheinlich?: Möglich"
++         "• Einstufung: Möglich"
+@@ 104 -1 +1
+-         "• Amt: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+@@ 107 -1 +1
+-         "• Das machst du als Nächstes: Bei der Unterhaltsvorschussstelle. Sie ist meist im Jugendamt deiner Stadt oder deines Landkreises."
++         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
+@@ 110 -1 +1
 -         "Das ist eine erste Einschätzung. Das ist keine Rechts-Beratung. Das Amt entscheidet. Gibt es Streit, entscheidet das Gericht."
 +         "Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht."
-@@ 108 -1 +1
+@@ 120 -1 +1
 -         "• Steuer-Identifikationsnummer von den Eltern und vom Kind"
 +         "• Steuer-Identifikationsnummern von Eltern und Kind"
-@@ 114 -1 +1
+@@ 126 -1 +1
 -         "• Bei Kindern über 18: Bescheinigung über die Ausbildung oder das Studium"
 +         "• Bei Kindern über 18: Bescheinigung über Ausbildung oder Studium"
-@@ 120 -1 +1
+@@ 132 -1 +1
 -         "• Mietvertrag oder Bescheinigung vom Vermieter über die Miete"
 +         "• Mietvertrag oder Mietbescheinigung"
-@@ 123 -1 +1
+@@ 135 -1 +1
 -         "• Einkommensnachweise von allen Personen im Haushalt, meist von den letzten 12 Monaten"
 +         "• Einkommensnachweise aller Haushaltsmitglieder, meist der letzten 12 Monate"
-@@ 126 -1 +1
+@@ 138 -1 +1
 -         "• Ausweise und Angaben zu allen Personen, die bei dir wohnen"
 +         "• Ausweise und Angaben zu allen Personen im Haushalt"
-@@ 132 -1 +1
+@@ 144 -1 +1
 -         "• Ausweis und Meldebescheinigung (zeigt, wo du wohnst)"
 +         "• Ausweis und Meldebescheinigung"
-@@ 138 -1 +1
+@@ 150 -1 +1
 -         "• Kontoauszüge der letzten Monate und Nachweise über dein Einkommen"
 +         "• Kontoauszüge der letzten Monate und Einkommensnachweise"
-@@ 144 -1 +1
+@@ 156 -1 +1
 -         "• Bescheid (das ist die Antwort vom Amt) über Wohngeld, Kinderzuschlag oder Grundsicherung"
 +         "• Bescheid über Wohngeld, Kinderzuschlag oder Grundsicherung"
-@@ 147 -1 +1
+@@ 159 -1 +1
 -         "• Bescheinigung von der Schule oder Vertrag mit der Kita"
 +         "• Schulbescheinigung oder Kita-Vertrag"
-@@ 150 -1 +1
+@@ 162 -1 +1
 -         "• Rechnung oder Bestätigung, zum Beispiel für den Vereinsbeitrag oder das Mittagessen"
 +         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
-@@ 156 -1 +1
+@@ 168 -1 +1
 -         "• Nachweise über dein Einkommen und Vermögen"
 +         "• Nachweise über Einkommen und Vermögen"
-@@ 162 -1 +1
+@@ 174 -1 +1
 -         "• Angaben zu allen Personen, die im Haushalt wohnen"
 +         "• Angaben zu allen Personen im Haushalt"
-@@ 168 -1 +1
+@@ 180 -1 +1
 -         "• Nachweis, dass du Kindergeld bekommst"
 +         "• Nachweis über das Kindergeld"
-@@ 171 -1 +1
+@@ 183 -1 +1
 -         "• Einkommensnachweise der Eltern, meist von den letzten 6 Monaten"
 +         "• Einkommensnachweise der Eltern, meist der letzten 6 Monate"
-@@ 174 -1 +1
+@@ 186 -1 +1
 -         "• Angaben zur Miete und zu den Heizkosten"
 +         "• Angaben zu Miete und Heizkosten"
-@@ 180 -1 +1
+@@ 195 -1 +1
+-         "• Angaben zum anderen Elternteil. Nachweise, dass er nichts oder zu wenig zahlt."
++         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
+@@ 204 -1 +1
 -         "• Beitragsnummer vom Rundfunkbeitrag"
 +         "• Beitragsnummer des Rundfunkbeitrags"
-@@ 183 -1 +1
+@@ 207 -1 +1
 -         "• Bescheid (Antwort vom Amt) über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
 +         "• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
-@@ 193 -1 +1
+@@ 217 -1 +1
 -         "• Widerspruch gegen den Brief vom Amt (Jobcenter): Di., 05.01.2027"
 +         "• Widerspruch gegen den Bescheid (Jobcenter): Di., 05.01.2027"
 === familie 7: geteilte Datei ⟦datei⟧
-@@ 1 -0 +245
+@@ 1 -0 +269
 + Für dich zusammengestellt | SoLo-Klient.html
 + <!doctype html>
 + <html lang="de">
@@ -3951,6 +4396,18 @@
 + <div class="kb-zeile kb-li">
 + <p lang="de" dir="ltr">• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen.</p>
 + </div>
++ <div class="kb-zeile kb-h3">
++ <h4 lang="de" dir="ltr">Unterhaltsvorschuss</h4>
++ </div>
++ <div class="kb-zeile kb-li">
++ <p lang="de" dir="ltr">• Einstufung: Möglich</p>
++ </div>
++ <div class="kb-zeile kb-li">
++ <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle</p>
++ </div>
++ <div class="kb-zeile kb-li">
++ <p lang="de" dir="ltr">• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises.</p>
++ </div>
 + <div class="kb-zeile kb-small">
 + <p lang="de" dir="ltr" class="small">Erste Einschätzung, keine Rechtsberatung. Es entscheidet das Amt, im Streit das Gericht.</p>
 + </div>
@@ -4032,6 +4489,18 @@
 + <p lang="de" dir="ltr">• Angaben zu Miete und Heizkosten</p>
 + </div>
 + <div class="kb-zeile kb-h3">
++ <h4 lang="de" dir="ltr">Unterhaltsvorschuss</h4>
++ </div>
++ <div class="kb-zeile kb-li">
++ <p lang="de" dir="ltr">• Geburtsurkunde des Kindes</p>
++ </div>
++ <div class="kb-zeile kb-li">
++ <p lang="de" dir="ltr">• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt</p>
++ </div>
++ <div class="kb-zeile kb-li">
++ <p lang="de" dir="ltr">• Nachweise über dein Einkommen</p>
++ </div>
++ <div class="kb-zeile kb-h3">
 + <h4 lang="de" dir="ltr">Befreiung vom Rundfunkbeitrag</h4>
 + </div>
 + <div class="kb-zeile kb-li">
@@ -4111,7 +4580,7 @@
 @@ 3 -1 +0
 -   "Zu groß für einen QR-Code – bitte als SoLo-Datei teilen."
 === familie 9: Gesprächsansicht ⟦karten⟧
-@@ 1 -0 +3555
+@@ 1 -0 +3573
 + div#cards.results.zs-an
 +   div.zs-kopf.zs-zeile
 +     div.zs-links.zs-zelle lang="en" dir="ltr"
@@ -5115,6 +5584,135 @@
 +             summary
 +               "Quelle und Stand"
 +             div.siegel-innen
++   div.zs-zeile
++     button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
++       "Show in German"
++     div.zs-links.zs-zelle lang="en" dir="ltr"
++       article#c-uvg.auf.card data-id="uvg"
++         details.karte [zu]
++           summary
++             header
++               div
++                 h3 lang="de"
++                   "Unterhaltsvorschuss"
++                 div.desc
++                   "Advance on child support"
++               span.pill.vielleicht
++                 span
++                   "~"
++                 "Possible"
++             p.head2
++               "Still missing: Child support"
++             span.karte-mehr data-mehr="Show more" data-weniger="Show less"
++           div.body
++             div.txt
++               p.kern
++                 "Does the other parent pay child support? Enter the monthly amount, 0 if you get nothing. If the other parent pays no child support or too little, or has died, you may be able to get Unterhaltsvorschuss."
++             p.btns.karte-antrag
++               button.btn data-antrag="uvg"
++                 "Prepare application"
++             p.karte-stelle
++               "Responsible office:"
++               span lang="de" dir="ltr"
++                 "Stadt Nürnberg, 90403 Nürnberg"
++             details.karte-details.mehr [zu]
++               summary
++                 "More details"
++               p.recht
++                 strong
++                   "Legal basis:"
++                 span lang="de" dir="ltr"
++                   "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
++               div.behoerde.zust lang="de" dir="ltr"
++                 p
++                   strong
++                     "Responsible office for where you live:"
++                 address
++                   "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++                   br
++                   "Fünferplatz 2"
++                   br
++                   "90403 Nürnberg"
++                 p
++                   a href="https://www.nuernberg.de"
++                     "Website of the authority"
++               p.small
++                 "Please check the address before sending."
++               details.mehr [zu]
++                 summary
++                   "Source and date"
++                 p
++                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
++         div.karte-fuss
++           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
++             "Enter now"
++           details.siegel data-siegel="uvg" [zu]
++             summary
++               "Source and date"
++             div.siegel-innen
++           button.de-zeigen.linkbtn aria-pressed="false"
++             "Show in German"
++     div.zs-rechts.zs-zelle lang="de" dir="ltr"
++       article#zsde-c-uvg.auf.card data-id="uvg"
++         details.karte [zu]
++           summary
++             header
++               div
++                 h3
++                   "Unterhaltsvorschuss"
++               span.pill.vielleicht
++                 span
++                   "~"
++                 "Möglich"
++             p.head2
++               "Es fehlt noch: Unterhalt für die Kinder"
++             span.karte-mehr data-mehr="Mehr anzeigen" data-weniger="Weniger anzeigen"
++           div.body
++             div.txt
++               p.kern
++                 "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, kannst du Unterhaltsvorschuss bekommen."
++             p.btns.karte-antrag
++               button.btn data-antrag="uvg"
++                 "Antrag vorbereiten"
++             p.karte-stelle
++               "Zuständig:"
++               span lang="de" dir="ltr"
++                 "Stadt Nürnberg, 90403 Nürnberg"
++             details.karte-details.mehr [zu]
++               summary
++                 "Mehr dazu"
++               p.recht
++                 strong
++                   "Rechtsgrundlage:"
++                 span lang="de" dir="ltr"
++                   "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
++               div.behoerde.zust lang="de" dir="ltr"
++                 p
++                   strong
++                     "Zuständige Stelle für deinen Wohnort:"
++                 address
++                   "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++                   br
++                   "Fünferplatz 2"
++                   br
++                   "90403 Nürnberg"
++                 p
++                   a href="https://www.nuernberg.de"
++                     "Website der Behörde"
++               p.small
++                 "Bitte die Anschrift vor dem Absenden prüfen."
++               details.mehr [zu]
++                 summary
++                   "Quelle und Stand"
++                 p
++                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
++         div.karte-fuss
++           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
++             "Jetzt angeben"
++           details.siegel data-siegel="uvg" [zu]
++             summary
++               "Quelle und Stand"
++             div.siegel-innen
 +   div#ergTipps.erg-tipps
 +     details#gutWissen.mehr.tipp [zu]
 +       summary
@@ -5258,120 +5856,9 @@
 +             "Search for advice centres (internet)"
 +   details.neinbox.zs-behaelter [zu]
 +     summary
-+       "Probably not a match (25)"
++       "Probably not a match (24)"
 +       span.zs-sum-de lang="de" dir="ltr"
-+         "Wahrscheinlich nicht passend (25)"
-+     div.zs-zeile
-+       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
-+         "Show in German"
-+       div.zs-links.zs-zelle lang="en" dir="ltr"
-+         article#c-uvg.auf.card.dim data-id="uvg"
-+           details.karte [zu]
-+             summary
-+               header
-+                 div
-+                   h3 lang="de"
-+                     "Unterhaltsvorschuss"
-+                   div.desc
-+                     "Advance on child support"
-+                 span.nein.pill
-+                   span
-+                     "✕"
-+                   "Unlikely"
-+               p.head2
-+                 "Requirement not met"
-+               span.karte-mehr data-mehr="Show more" data-weniger="Show less"
-+             div.body
-+               div.txt
-+                 p.kern
-+                   "Unterhaltsvorschuss is paid when the other parent pays no child support or too little, or has died. You did not state this."
-+               details.karte-details.mehr [zu]
-+                 summary
-+                   "More details"
-+                 p.recht
-+                   strong
-+                     "Legal basis:"
-+                   span lang="de" dir="ltr"
-+                     "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
-+                 div.behoerde.zust lang="de" dir="ltr"
-+                   p
-+                     strong
-+                       "Responsible office for where you live:"
-+                   address
-+                     "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
-+                     br
-+                     "Fünferplatz 2"
-+                     br
-+                     "90403 Nürnberg"
-+                   p
-+                     a href="https://www.nuernberg.de"
-+                       "Website of the authority"
-+                 p.small
-+                   "Please check the address before sending."
-+                 details.mehr [zu]
-+                   summary
-+                     "Source and date"
-+                   p
-+                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
-+           div.karte-fuss
-+             details.siegel data-siegel="uvg" [zu]
-+               summary
-+                 "Source and date"
-+               div.siegel-innen
-+             button.de-zeigen.linkbtn aria-pressed="false"
-+               "Show in German"
-+       div.zs-rechts.zs-zelle lang="de" dir="ltr"
-+         article#zsde-c-uvg.auf.card.dim data-id="uvg"
-+           details.karte [zu]
-+             summary
-+               header
-+                 div
-+                   h3
-+                     "Unterhaltsvorschuss"
-+                 span.nein.pill
-+                   span
-+                     "✕"
-+                   "Unwahrscheinlich"
-+               p.head2
-+                 "Voraussetzung nicht erfüllt"
-+               span.karte-mehr data-mehr="Mehr anzeigen" data-weniger="Weniger anzeigen"
-+             div.body
-+               div.txt
-+                 p.kern
-+                   "Unterhaltsvorschuss gibt es, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt oder gestorben ist. Das hast du nicht angegeben."
-+               details.karte-details.mehr [zu]
-+                 summary
-+                   "Mehr dazu"
-+                 p.recht
-+                   strong
-+                     "Rechtsgrundlage:"
-+                   span lang="de" dir="ltr"
-+                     "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
-+                 div.behoerde.zust lang="de" dir="ltr"
-+                   p
-+                     strong
-+                       "Zuständige Stelle für deinen Wohnort:"
-+                   address
-+                     "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
-+                     br
-+                     "Fünferplatz 2"
-+                     br
-+                     "90403 Nürnberg"
-+                   p
-+                     a href="https://www.nuernberg.de"
-+                       "Website der Behörde"
-+                 p.small
-+                   "Bitte die Anschrift vor dem Absenden prüfen."
-+                 details.mehr [zu]
-+                   summary
-+                     "Quelle und Stand"
-+                   p
-+                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
-+           div.karte-fuss
-+             details.siegel data-siegel="uvg" [zu]
-+               summary
-+                 "Quelle und Stand"
-+               div.siegel-innen
++         "Wahrscheinlich nicht passend (24)"
 +     div.zs-zeile
 +       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
 +         "Show in German"
@@ -7687,7 +8174,7 @@
 === rente 1: Ergebnis mit Knopf ⟦knopf⟧
 === rente 2: Blatt geöffnet (alles gewählt) ⟦blatt⟧
 @@ 35 -1 +1
--           "Ergebnis des Leistungs-Checks (0 von 6)"
+-           "Ergebnis des Leistungs-Checks (0 von 7)"
 +           "Ergebnis des Leistungs-Checks (4 von 4)"
 @@ 40 -1 +1
 -             input data-kb="h|kindergeld" [ ]
@@ -7700,40 +8187,42 @@
 @@ 48 -1 +1
 -             input data-kb="h|ggeld" [ ]
 +             input data-kb="h|wbs" [x]
-@@ 50 -1 +1
+@@ 50 -8 +0
 -               "Grundsicherungsgeld – Wahrscheinlich"
-+               "Wohnberechtigungsschein – Wahrscheinlich"
-@@ 52 -1 +1
--             input data-kb="h|but" [ ]
-+             input data-kb="h|gsa" [x]
-@@ 54 -1 +1
--               "Bildung und Teilhabe – Wahrscheinlich"
-+               "Grundsicherung im Alter und bei voller Erwerbsminderung – Möglich"
-@@ 56 -1 +1
--             input data-kb="h|wbs" [ ]
-+             input data-kb="h|zuzahl" [x]
-@@ 58 -5 +1
--               "Wohnberechtigungsschein – Wahrscheinlich"
 -           label.check
--             input data-kb="h|kiz" [ ]
+-             input data-kb="h|but" [ ]
 -             span
+-               "Bildung und Teilhabe – Wahrscheinlich"
+-           label.check
+-             input data-kb="h|wbs" [ ]
+-             span
+@@ 60 -1 +1
+-             input data-kb="h|kiz" [ ]
++             input data-kb="h|gsa" [x]
+@@ 62 -1 +1
 -               "Kinderzuschlag – Möglich"
++               "Grundsicherung im Alter und bei voller Erwerbsminderung – Möglich"
+@@ 64 -1 +1
+-             input data-kb="h|uvg" [ ]
++             input data-kb="h|zuzahl" [x]
+@@ 66 -1 +1
+-               "Unterhaltsvorschuss – Möglich"
 +               "Befreiung von Zuzahlungen – Möglich"
-@@ 65 -1 +1
--           "Unterlagen-Liste (0 von 7)"
+@@ 69 -1 +1
+-           "Unterlagen-Liste (0 von 8)"
 +           "Unterlagen-Liste (5 von 5)"
-@@ 70 -1 +1
+@@ 74 -1 +1
 -             input data-kb="u|kindergeld" [ ]
 +             input data-kb="u|wohngeld" [x]
-@@ 72 -4 +0
+@@ 76 -4 +0
 -               "Kindergeld (3)"
 -           label.check
 -             input data-kb="u|wohngeld" [ ]
 -             span
-@@ 78 -1 +1
+@@ 82 -1 +1
 -             input data-kb="u|ggeld" [ ]
 +             input data-kb="u|wbs" [x]
-@@ 80 -8 +0
+@@ 84 -8 +0
 -               "Grundsicherungsgeld (3)"
 -           label.check
 -             input data-kb="u|but" [ ]
@@ -7742,30 +8231,34 @@
 -           label.check
 -             input data-kb="u|wbs" [ ]
 -             span
-@@ 90 -1 +1
+@@ 94 -1 +1
 -             input data-kb="u|kiz" [ ]
 +             input data-kb="u|gsa" [x]
-@@ 92 -1 +1
+@@ 96 -1 +1
 -               "Kinderzuschlag (3)"
 +               "Grundsicherung im Alter und bei voller Erwerbsminderung (3)"
-@@ 94 -1 +1
--             input data-kb="u|rundfunk" [ ]
+@@ 98 -1 +1
+-             input data-kb="u|uvg" [ ]
 +             input data-kb="u|rundfunk" [x]
-@@ 97 -0 +4
-+           label.check
+@@ 100 -1 +1
+-               "Unterhaltsvorschuss (3)"
++               "Befreiung vom Rundfunkbeitrag (3)"
+@@ 102 -1 +1
+-             input data-kb="u|rundfunk" [ ]
 +             input data-kb="u|zuzahl" [x]
-+             span
+@@ 104 -1 +1
+-               "Befreiung vom Rundfunkbeitrag (3)"
 +               "Befreiung von Zuzahlungen (3)"
-@@ 103 -1 +1
+@@ 111 -1 +1
 -           "Fristen (0 von 2)"
 +           "Fristen (2 von 2)"
-@@ 108 -1 +1
+@@ 116 -1 +1
 -             input data-kb="f|w1" [ ]
 +             input data-kb="f|w1" [x]
-@@ 112 -1 +1
+@@ 120 -1 +1
 -             input data-kb="f|e1" [ ]
 +             input data-kb="f|e1" [x]
-@@ 115 -10 +0
+@@ 123 -10 +0
 -       details#kbBriefeAuf.kb-auf data-titel="Musterschreiben (Antragsmappe)" [zu]
 -         summary
 -           "Musterschreiben (Antragsmappe) (0 von 1)"
@@ -7776,13 +8269,13 @@
 -             input data-kb="b|but" [ ]
 -             span
 -               "Bildung und Teilhabe"
-@@ 131 -1 +1
+@@ 139 -1 +1
 -       button#kbDruck.btn disabled data-t="f.print"
 +       button#kbDruck.btn data-t="f.print"
-@@ 133 -1 +1
+@@ 141 -1 +1
 -       button#kbTeilen.btn.ghost disabled data-t="kb.teilen"
 +       button#kbTeilen.btn.ghost data-t="kb.teilen"
-@@ 176 -2 +132
+@@ 184 -2 +132
 -     p.kb-leer.muted
 -       "Nichts ausgewählt."
 +     section.kb-abschnitt data-teil="hilfen"
@@ -7918,37 +8411,40 @@
 +         p lang="de" dir="ltr"
 +           "• Kontoauszüge kopieren: Mi., 20.01.2027"
 === rente 3.0: ohne h|wohngeld ⟦seite⟧
-@@ 14 -1 +1
+@@ 14 -57 +0
 -         "Kindergeld"
-+         "Wohnberechtigungsschein"
-@@ 20 -1 +1
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
+-         "• Einstufung: Wahrscheinlich"
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
 -         "• Ungefährer Betrag: Für jedes Kind gibt es 259 € im Monat, bis das Kind 18 ist, in Ausbildung oder Studium bis 25."
-+         "• Stelle: Stadt Nürnberg, Wohnungsamt"
-@@ 23 -4 +1
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
 -         "• Stelle: Familienkasse Bayern Nord"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 -         "• Nächster Schritt: Bei der Familienkasse der Bundesagentur für Arbeit, meist online."
-+         "• Nächster Schritt: Beim Wohnungsamt deiner Gemeinde oder Stadt."
-@@ 29 -1 +1
+-     div.kb-h3.kb-zeile
+-       h4 lang="de" dir="ltr"
 -         "Wohngeld"
-+         "Grundsicherung im Alter und bei voller Erwerbsminderung"
-@@ 32 -1 +1
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
 -         "• Einstufung: Wahrscheinlich"
-+         "• Einstufung: Möglich"
-@@ 35 -1 +1
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
 -         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
-+         "• Stelle: Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
-@@ 38 -4 +1
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
 -         "• Stelle: Stadt Nürnberg, Wohngeldstelle"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 -         "• Nächster Schritt: Bei der Wohngeldstelle deiner Gemeinde, Stadt oder deines Landkreises. Oft geht der Antrag online."
-+         "• Nächster Schritt: Beim Sozialamt deiner Stadt oder deines Landkreises. Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich. Das kann auch nach einer ganz knappen Ablehnung klappen."
-@@ 44 -1 +1
+-     div.kb-h3.kb-zeile
+-       h4 lang="de" dir="ltr"
 -         "Grundsicherungsgeld"
-+         "Befreiung von Zuzahlungen"
-@@ 47 -39 +0
+-     div.kb-li.kb-zeile
+-       p lang="de" dir="ltr"
 -         "• Einstufung: Wahrscheinlich"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
@@ -7973,34 +8469,31 @@
 -         "• Nächster Schritt: Bei der Kommune (Landkreis oder Stadt). Wer Grundsicherungsgeld bekommt, stellt den Antrag oft beim Jobcenter mit."
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
--         "Wohnberechtigungsschein"
--     div.kb-li.kb-zeile
--       p lang="de" dir="ltr"
--         "• Einstufung: Wahrscheinlich"
--     div.kb-li.kb-zeile
--       p lang="de" dir="ltr"
--         "• Stelle: Stadt Nürnberg, Wohnungsamt"
--     div.kb-li.kb-zeile
--       p lang="de" dir="ltr"
--         "• Nächster Schritt: Beim Wohnungsamt deiner Gemeinde oder Stadt."
--     div.kb-h3.kb-zeile
--       h4 lang="de" dir="ltr"
+@@ 83 -1 +1
 -         "Kinderzuschlag"
--     div.kb-li.kb-zeile
--       p lang="de" dir="ltr"
++         "Grundsicherung im Alter und bei voller Erwerbsminderung"
 @@ 89 -1 +1
 -         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
-+         "• Stelle: Krankenkasse"
++         "• Stelle: Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
 @@ 92 -4 +1
 -         "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 -         "• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen."
++         "• Nächster Schritt: Beim Sozialamt deiner Stadt oder deines Landkreises. Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich. Das kann auch nach einer ganz knappen Ablehnung klappen."
+@@ 98 -1 +1
+-         "Unterhaltsvorschuss"
++         "Befreiung von Zuzahlungen"
+@@ 104 -1 +1
+-         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++         "• Stelle: Krankenkasse"
+@@ 107 -1 +1
+-         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 +         "• Nächster Schritt: Bei deiner Krankenkasse."
-@@ 102 -1 +1
+@@ 114 -1 +1
 -         "Das bringst du mit – bis 08.01.2027"
 +         "Das bringst du mit"
-@@ 105 -12 +0
+@@ 117 -12 +0
 -         "Kindergeld"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
@@ -8013,7 +8506,7 @@
 -         "• Bei Kindern über 18: Bescheinigung über Ausbildung oder Studium"
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
-@@ 129 -24 +0
+@@ 141 -24 +0
 -         "Grundsicherungsgeld"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
@@ -8038,32 +8531,43 @@
 -         "• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen"
 -     div.kb-h3.kb-zeile
 -       h4 lang="de" dir="ltr"
-@@ 165 -1 +1
+@@ 177 -1 +1
 -         "Kinderzuschlag"
 +         "Grundsicherung im Alter und bei voller Erwerbsminderung"
-@@ 168 -1 +1
+@@ 180 -1 +1
 -         "• Nachweis über das Kindergeld"
 +         "• Rentenbescheid oder Nachweis über andere Einkünfte"
-@@ 171 -1 +1
+@@ 183 -1 +1
 -         "• Einkommensnachweise der Eltern, meist der letzten 6 Monate"
 +         "• Mietvertrag und Nebenkostenabrechnung"
-@@ 174 -1 +1
+@@ 186 -1 +1
 -         "• Angaben zu Miete und Heizkosten"
 +         "• Kontoauszüge und Nachweise über Vermögen"
-@@ 187 -0 +12
-+     div.kb-h3.kb-zeile
-+       h4 lang="de" dir="ltr"
+@@ 189 -1 +1
+-         "Unterhaltsvorschuss"
++         "Befreiung vom Rundfunkbeitrag"
+@@ 192 -1 +1
+-         "• Geburtsurkunde des Kindes"
++         "• Beitragsnummer des Rundfunkbeitrags"
+@@ 195 -1 +1
+-         "• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt"
++         "• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
+@@ 198 -1 +1
+-         "• Nachweise über dein Einkommen"
++         "• Personalausweis oder Reisepass"
+@@ 201 -1 +1
+-         "Befreiung vom Rundfunkbeitrag"
 +         "Befreiung von Zuzahlungen"
-+     div.kb-li.kb-zeile
-+       p lang="de" dir="ltr"
+@@ 204 -1 +1
+-         "• Beitragsnummer des Rundfunkbeitrags"
 +         "• Versichertenkarte"
-+     div.kb-li.kb-zeile
-+       p lang="de" dir="ltr"
+@@ 207 -1 +1
+-         "• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG"
 +         "• Quittungen über bezahlte Zuzahlungen"
-+     div.kb-li.kb-zeile
-+       p lang="de" dir="ltr"
+@@ 210 -1 +1
+-         "• Personalausweis oder Reisepass"
 +         "• Nachweise über Einkommen und Vermögen"
-@@ 197 -10 +0
+@@ 221 -10 +0
 -   section.kb-abschnitt data-teil="briefe"
 -     div.kb-h.kb-zeile
 -       h3 lang="de" dir="ltr"
@@ -10377,58 +10881,57 @@
 @@ 44 -1 +1
 - <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat.</p>
 + <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 180 € bis 240 € im Monat.</p>
-@@ 53 -1 +1
+@@ 53 -27 +0
 - <h4 lang="de" dir="ltr">Grundsicherungsgeld</h4>
-+ <h4 lang="de" dir="ltr">Wohnberechtigungsschein</h4>
-@@ 59 -1 +1
+- </div>
+- <div class="kb-zeile kb-li">
+- <p lang="de" dir="ltr">• Einstufung: Wahrscheinlich</p>
+- </div>
+- <div class="kb-zeile kb-li">
 - <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat.</p>
-+ <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Wohnungsamt</p>
-@@ 62 -1 +1
+- </div>
+- <div class="kb-zeile kb-li">
 - <p lang="de" dir="ltr">• Stelle: Jobcenter Nürnberg-Stadt</p>
-+ <p lang="de" dir="ltr">• Nächster Schritt: Beim Wohnungsamt deiner Gemeinde oder Stadt.</p>
-@@ 64 -3 +0
+- </div>
 - <div class="kb-zeile kb-li">
 - <p lang="de" dir="ltr">• Nächster Schritt: Beim Jobcenter deiner Stadt oder deines Landkreises, persönlich oder online. Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich.</p>
 - </div>
-@@ 68 -1 +1
+- <div class="kb-zeile kb-h3">
 - <h4 lang="de" dir="ltr">Bildung und Teilhabe</h4>
-+ <h4 lang="de" dir="ltr">Grundsicherung im Alter und bei voller Erwerbsminderung</h4>
-@@ 71 -1 +1
+- </div>
+- <div class="kb-zeile kb-li">
 - <p lang="de" dir="ltr">• Einstufung: Wahrscheinlich</p>
-+ <p lang="de" dir="ltr">• Einstufung: Möglich</p>
-@@ 74 -1 +1
+- </div>
+- <div class="kb-zeile kb-li">
 - <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Bildung und Teilhabe</p>
-+ <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung</p>
-@@ 77 -1 +1
+- </div>
+- <div class="kb-zeile kb-li">
 - <p lang="de" dir="ltr">• Nächster Schritt: Bei der Kommune (Landkreis oder Stadt). Wer Grundsicherungsgeld bekommt, stellt den Antrag oft beim Jobcenter mit.</p>
-+ <p lang="de" dir="ltr">• Nächster Schritt: Beim Sozialamt deiner Stadt oder deines Landkreises. Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich. Das kann auch nach einer ganz knappen Ablehnung klappen.</p>
-@@ 80 -1 +1
-- <h4 lang="de" dir="ltr">Wohnberechtigungsschein</h4>
-+ <h4 lang="de" dir="ltr">Befreiung von Zuzahlungen</h4>
-@@ 83 -12 +0
-- <p lang="de" dir="ltr">• Einstufung: Wahrscheinlich</p>
-- </div>
-- <div class="kb-zeile kb-li">
-- <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Wohnungsamt</p>
-- </div>
-- <div class="kb-zeile kb-li">
-- <p lang="de" dir="ltr">• Nächster Schritt: Beim Wohnungsamt deiner Gemeinde oder Stadt.</p>
 - </div>
 - <div class="kb-zeile kb-h3">
+@@ 92 -1 +1
 - <h4 lang="de" dir="ltr">Kinderzuschlag</h4>
-- </div>
-- <div class="kb-zeile kb-li">
++ <h4 lang="de" dir="ltr">Grundsicherung im Alter und bei voller Erwerbsminderung</h4>
 @@ 98 -1 +1
 - <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat.</p>
-+ <p lang="de" dir="ltr">• Stelle: Krankenkasse</p>
++ <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung</p>
 @@ 101 -1 +1
 - <p lang="de" dir="ltr">• Stelle: Familienkasse Bayern Nord, Kinderzuschlag</p>
-+ <p lang="de" dir="ltr">• Nächster Schritt: Bei deiner Krankenkasse.</p>
++ <p lang="de" dir="ltr">• Nächster Schritt: Beim Sozialamt deiner Stadt oder deines Landkreises. Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich. Das kann auch nach einer ganz knappen Ablehnung klappen.</p>
 @@ 103 -3 +0
 - <div class="kb-zeile kb-li">
 - <p lang="de" dir="ltr">• Nächster Schritt: Bei der Familienkasse, online. Es gibt einen offiziellen Vorab-Check, den KiZ-Lotsen.</p>
 - </div>
-@@ 115 -12 +0
+@@ 107 -1 +1
+- <h4 lang="de" dir="ltr">Unterhaltsvorschuss</h4>
++ <h4 lang="de" dir="ltr">Befreiung von Zuzahlungen</h4>
+@@ 113 -1 +1
+- <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle</p>
++ <p lang="de" dir="ltr">• Stelle: Krankenkasse</p>
+@@ 116 -1 +1
+- <p lang="de" dir="ltr">• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises.</p>
++ <p lang="de" dir="ltr">• Nächster Schritt: Bei deiner Krankenkasse.</p>
+@@ 127 -12 +0
 - <h4 lang="de" dir="ltr">Kindergeld</h4>
 - </div>
 - <div class="kb-zeile kb-li">
@@ -10441,7 +10944,7 @@
 - <p lang="de" dir="ltr">• Bei Kindern über 18: Bescheinigung über Ausbildung oder Studium</p>
 - </div>
 - <div class="kb-zeile kb-h3">
-@@ 139 -24 +0
+@@ 151 -24 +0
 - <h4 lang="de" dir="ltr">Grundsicherungsgeld</h4>
 - </div>
 - <div class="kb-zeile kb-li">
@@ -10466,32 +10969,43 @@
 - <p lang="de" dir="ltr">• Rechnung oder Bestätigung, zum Beispiel für Vereinsbeitrag oder Mittagessen</p>
 - </div>
 - <div class="kb-zeile kb-h3">
-@@ 175 -1 +1
+@@ 187 -1 +1
 - <h4 lang="de" dir="ltr">Kinderzuschlag</h4>
 + <h4 lang="de" dir="ltr">Grundsicherung im Alter und bei voller Erwerbsminderung</h4>
-@@ 178 -1 +1
+@@ 190 -1 +1
 - <p lang="de" dir="ltr">• Nachweis über das Kindergeld</p>
 + <p lang="de" dir="ltr">• Rentenbescheid oder Nachweis über andere Einkünfte</p>
-@@ 181 -1 +1
+@@ 193 -1 +1
 - <p lang="de" dir="ltr">• Einkommensnachweise der Eltern, meist der letzten 6 Monate</p>
 + <p lang="de" dir="ltr">• Mietvertrag und Nebenkostenabrechnung</p>
-@@ 184 -1 +1
+@@ 196 -1 +1
 - <p lang="de" dir="ltr">• Angaben zu Miete und Heizkosten</p>
 + <p lang="de" dir="ltr">• Kontoauszüge und Nachweise über Vermögen</p>
-@@ 198 -0 +12
-+ <div class="kb-zeile kb-h3">
+@@ 199 -1 +1
+- <h4 lang="de" dir="ltr">Unterhaltsvorschuss</h4>
++ <h4 lang="de" dir="ltr">Befreiung vom Rundfunkbeitrag</h4>
+@@ 202 -1 +1
+- <p lang="de" dir="ltr">• Geburtsurkunde des Kindes</p>
++ <p lang="de" dir="ltr">• Beitragsnummer des Rundfunkbeitrags</p>
+@@ 205 -1 +1
+- <p lang="de" dir="ltr">• Angaben zum anderen Elternteil und Nachweise, dass er nicht oder zu wenig zahlt</p>
++ <p lang="de" dir="ltr">• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG</p>
+@@ 208 -1 +1
+- <p lang="de" dir="ltr">• Nachweise über dein Einkommen</p>
++ <p lang="de" dir="ltr">• Personalausweis oder Reisepass</p>
+@@ 211 -1 +1
+- <h4 lang="de" dir="ltr">Befreiung vom Rundfunkbeitrag</h4>
 + <h4 lang="de" dir="ltr">Befreiung von Zuzahlungen</h4>
-+ </div>
-+ <div class="kb-zeile kb-li">
+@@ 214 -1 +1
+- <p lang="de" dir="ltr">• Beitragsnummer des Rundfunkbeitrags</p>
 + <p lang="de" dir="ltr">• Versichertenkarte</p>
-+ </div>
-+ <div class="kb-zeile kb-li">
+@@ 217 -1 +1
+- <p lang="de" dir="ltr">• Bescheid über deine Leistung, zum Beispiel Grundsicherungsgeld, Sozialhilfe oder BAföG</p>
 + <p lang="de" dir="ltr">• Quittungen über bezahlte Zuzahlungen</p>
-+ </div>
-+ <div class="kb-zeile kb-li">
+@@ 220 -1 +1
+- <p lang="de" dir="ltr">• Personalausweis oder Reisepass</p>
 + <p lang="de" dir="ltr">• Nachweise über Einkommen und Vermögen</p>
-+ </div>
-@@ 210 -33 +0
+@@ 234 -33 +0
 - <section class="kb-abschnitt" data-teil="briefe">
 - <div class="kb-zeile kb-h">
 - <h3 lang="de" dir="ltr">Musterschreiben (auf Deutsch)</h3>
@@ -10928,25 +11442,33 @@
 @@ 566 -2 +0
 -               li
 -                 "Bildung und Teilhabe und die Kita ohne Elternbeitrag gibt es auf beiden Wegen."
-@@ 579 -1 +1
+@@ 579 -293 +0
 -       article#c-kindergeld.auf.card data-id="kindergeld"
-+       article#c-wbs.auf.card data-id="wbs"
-@@ 585 -1 +1
+-         details.karte [zu]
+-           summary
+-             header
+-               div
+-                 h3 lang="de"
 -                   "Kindergeld"
-+                   "Wohnberechtigungsschein"
-@@ 587 -1 +1
+-                 div.desc
 -                   "Child benefit"
-+                   "Housing entitlement certificate"
-@@ 593 -1 +1
+-               span.ja.pill
+-                 span
+-                   "✓"
+-                 "Likely"
+-             p.head2
 -               "€518 per month · Familienkasse (family benefits office)"
-+               "Wohnungsamt (housing office) of the municipality"
-@@ 598 -1 +1
+-             span.karte-mehr data-mehr="Show more" data-weniger="Show less"
+-           div.body
+-             div.txt
+-               p.kern
 -                 "You get €259 per month for each child until the child is 18, or up to 25 if in training or studies."
-+                 "Your gross income is below the limit for subsidised housing in Bavaria: €17,500 per year for your household. The Wohnungsamt calculates exactly (with deductions) and checks further conditions."
-@@ 600 -1 +1
+-             p.btns.karte-antrag
 -               button.btn data-antrag="kindergeld"
-+               button.btn data-antrag="wbs"
-@@ 605 -150 +0
+-                 "Prepare application"
+-             p.karte-stelle
+-               "Responsible office:"
+-               span lang="de" dir="ltr"
 -                 "Familienkasse Bayern Nord, 90316 Nürnberg"
 -             details.karte-details.mehr [zu]
 -               summary
@@ -11097,7 +11619,12 @@
 -             p.karte-stelle
 -               "Responsible office:"
 -               span lang="de" dir="ltr"
-@@ 761 -7 +6
+-                 "Stadt Nürnberg, 90403 Nürnberg"
+-             details.karte-details.mehr [zu]
+-               summary
+-                 "More details"
+-               ul.punkte
+-                 li
 -                   "It includes €195 school supplies per year, €15 per month for sport, music or culture, lunch at daycare and school, and school trips."
 -                 li
 -                   "Tutoring (Lernförderung) is also possible if it is needed to reach the learning goals of the school. It must be applied for separately. Travel costs to the nearest school are paid if the child depends on them and nobody else pays them."
@@ -11105,37 +11632,69 @@
 -                   "Kita and childminding are free of charge if you receive Grundsicherungsgeld, Wohngeld, Kinderzuschlag or asylum seeker benefits. Show the decision to the youth office (Jugendamt) or the Kita."
 -                 li
 -                   "If a school child goes to a Hort (after-school care centre), no fee has to be paid for that either – apply at the youth office (Jugendamt). This usually does not apply to Mittagsbetreuung or Offener Ganztag at the school; there, Bildung und Teilhabe pays for lunch."
-+                   "The calculation is simplified. Depending on the case, flat-rate deductions are taken from income (up to 30 %, but each only if you actually pay taxes, health/care insurance or retirement provision), plus allowances, for example €4,000 for each severely disabled household member, and a maintenance deduction. The housing authority of your city or municipality makes the exact check."
-+                   small.de-netz lang="de" dir="ltr" data-de="Die Berechnung ist vereinfacht. Vom Einkommen werden je nach Fall Pauschalen abgezogen (bis zu 30 %, aber jeweils nur, wenn du Steuern, Kranken-/Pflegeversicherung beziehungsweise Altersvorsorge wirklich zahlst), dazu Freibeträge, zum Beispiel 4.000 € für jedes schwerbehinderte Haushaltsmitglied, und ein Unterhaltsabzug. Die genaue Prüfung macht die Wohnungsbehörde deiner Stadt oder Gemeinde."
-+                     span.de-netz-v lang="en" dir="ltr"
-+                       "German:"
-+                     span
-+                       "Die Berechnung ist vereinfacht. Vom Einkommen werden je nach Fall Pauschalen abgezogen (bis zu 30 %, aber jeweils nur, wenn du Steuern, Kranken-/Pflegeversicherung beziehungsweise Altersvorsorge wirklich zahlst), dazu Freibeträge, zum Beispiel 4.000 € für jedes schwerbehinderte Haushaltsmitglied, und ein Unterhaltsabzug. Die genaue Prüfung macht die Wohnungsbehörde deiner Stadt oder Gemeinde."
-@@ 772 -1 +1
+-               p.recht
+-                 strong
+-                   "Legal basis:"
+-                 span lang="de" dir="ltr"
 -                   "§ 28 SGB II, § 6b BKGG, § 34 SGB XII"
-+                   "§ 27 WoFG, Einkommensgrenze § 9 Abs. 2 WoFG; in Ländern mit eigenem Gesetz Landesrecht"
-@@ 778 -1 +1
+-               div.behoerde.zust lang="de" dir="ltr"
+-                 p
+-                   strong
+-                     "Responsible office for where you live:"
+-                 address
 -                   "Stadt Nürnberg, Bildung und Teilhabe"
-+                   "Stadt Nürnberg, Wohnungsamt"
-@@ 794 -1 +1
+-                   br
+-                   "Fünferplatz 2"
+-                   br
+-                   "90403 Nürnberg"
+-                 p
+-                   a href="https://www.nuernberg.de"
+-                     "Website of the authority"
+-               p.small
+-                 "Please check the address before sending."
+-               details.mehr [zu]
+-                 summary
+-                   "Source and date"
+-                 p
+-                   "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
+-         div.karte-fuss
 -           details.siegel data-siegel="but" [zu]
-+           details.siegel data-siegel="wbs" [zu]
-@@ 801 -1 +1
+-             summary
+-               "Source and date"
+-             div.siegel-innen
+-           button.de-zeigen.linkbtn aria-pressed="false"
+-             "Show in German"
+-     div.zs-rechts.zs-zelle lang="de" dir="ltr"
 -       article#zsde-c-but.auf.card data-id="but"
-+       article#zsde-c-wbs.auf.card data-id="wbs"
-@@ 807 -1 +1
+-         details.karte [zu]
+-           summary
+-             header
+-               div
+-                 h3
 -                   "Bildung und Teilhabe"
-+                   "Wohnberechtigungsschein"
-@@ 813 -1 +1
+-               span.ja.pill
+-                 span
+-                   "✓"
+-                 "Wahrscheinlich"
+-             p.head2
 -               "Folgt aus einer anderen Leistung · Kommune oder Jobcenter"
-+               "Wohnungsamt der Gemeinde"
-@@ 818 -1 +1
+-             span.karte-mehr data-mehr="Mehr anzeigen" data-weniger="Weniger anzeigen"
+-           div.body
+-             div.txt
+-               p.kern
 -                 "Wer Wohngeld, Kinderzuschlag oder Grundsicherung bekommt, hat auch Anspruch auf das Bildungspaket."
-+                 "Dein Bruttoeinkommen liegt unter der Grenze für geförderte Wohnungen in Bayern: 17.500 € im Jahr für deinen Haushalt. Das Wohnungsamt rechnet genau (mit Abzügen) und prüft weitere Voraussetzungen."
-@@ 820 -1 +1
+-             p.btns.karte-antrag
 -               button.btn data-antrag="but"
-+               button.btn data-antrag="wbs"
-@@ 831 -7 +1
+-                 "Antrag vorbereiten"
+-             p.karte-stelle
+-               "Zuständig:"
+-               span lang="de" dir="ltr"
+-                 "Stadt Nürnberg, 90403 Nürnberg"
+-             details.karte-details.mehr [zu]
+-               summary
+-                 "Mehr dazu"
+-               ul.punkte
+-                 li
 -                   "Dazu gehören 195 € Schulbedarf im Jahr, 15 € im Monat für Sport, Musik oder Kultur, Mittagessen in Kita und Schule und Klassenfahrten."
 -                 li
 -                   "Auch Nachhilfe (Lernförderung) ist möglich, wenn sie nötig ist, um die Lernziele der Schule zu erreichen. Sie muss extra beantragt werden. Fahrtkosten zur nächsten Schule gibt es, wenn das Kind darauf angewiesen ist und niemand anders sie zahlt."
@@ -11143,62 +11702,81 @@
 -                   "Kita und Tagespflege sind beitragsfrei, wenn du Grundsicherungsgeld, Wohngeld, Kinderzuschlag oder Asylbewerberleistungen bekommst. Den Bescheid beim Jugendamt oder bei der Kita vorlegen."
 -                 li
 -                   "Geht ein Schulkind in den Hort, muss auch dafür kein Beitrag gezahlt werden – auf Antrag beim Jugendamt. Für Mittagsbetreuung oder Offenen Ganztag der Schule gilt das meist nicht; das Mittagessen zahlt dort Bildung und Teilhabe."
-+                   "Die Berechnung ist vereinfacht. Vom Einkommen werden je nach Fall Pauschalen abgezogen (bis zu 30 %, aber jeweils nur, wenn du Steuern, Kranken-/Pflegeversicherung beziehungsweise Altersvorsorge wirklich zahlst), dazu Freibeträge, zum Beispiel 4.000 € für jedes schwerbehinderte Haushaltsmitglied, und ein Unterhaltsabzug. Die genaue Prüfung macht die Wohnungsbehörde deiner Stadt oder Gemeinde."
-@@ 842 -1 +1
+-               p.recht
+-                 strong
+-                   "Rechtsgrundlage:"
+-                 span lang="de" dir="ltr"
 -                   "§ 28 SGB II, § 6b BKGG, § 34 SGB XII"
-+                   "§ 27 WoFG, Einkommensgrenze § 9 Abs. 2 WoFG; in Ländern mit eigenem Gesetz Landesrecht"
-@@ 848 -1 +1
+-               div.behoerde.zust lang="de" dir="ltr"
+-                 p
+-                   strong
+-                     "Zuständige Stelle für deinen Wohnort:"
+-                 address
 -                   "Stadt Nürnberg, Bildung und Teilhabe"
-+                   "Stadt Nürnberg, Wohnungsamt"
-@@ 864 -1 +1
+-                   br
+-                   "Fünferplatz 2"
+-                   br
+-                   "90403 Nürnberg"
+-                 p
+-                   a href="https://www.nuernberg.de"
+-                     "Website der Behörde"
+-               p.small
+-                 "Bitte die Anschrift vor dem Absenden prüfen."
+-               details.mehr [zu]
+-                 summary
+-                   "Quelle und Stand"
+-                 p
+-                   "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
+-         div.karte-fuss
 -           details.siegel data-siegel="but" [zu]
-+           details.siegel data-siegel="wbs" [zu]
-@@ 872 -1 +1
--       article#c-wbs.auf.card data-id="wbs"
-+       article#c-zuzahl.auf.card data-id="zuzahl"
-@@ 878 -1 +1
--                   "Wohnberechtigungsschein"
-+                   "Befreiung von Zuzahlungen"
-@@ 880 -2 +2
--                   "Housing entitlement certificate"
--               span.ja.pill
-+                   "Exemption from health insurance co-payments"
-+               span.pill.vielleicht
-@@ 883 -2 +2
--                   "✓"
--                 "Likely"
-+                   "~"
-+                 "Possible"
-@@ 886 -1 +1
--               "Wohnungsamt (housing office) of the municipality"
-+               "Krankenkasse (health insurance)"
+-             summary
+-               "Quelle und Stand"
+-             div.siegel-innen
+-   div.zs-zeile
+-     button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
+-       "Show in German"
+-     div.zs-links.zs-zelle lang="en" dir="ltr"
 @@ 891 -1 +1
 -                 "Your gross income is below the limit for subsidised housing in Bavaria: €35,100 per year for your household. The Wohnungsamt calculates exactly (with deductions) and checks further conditions."
++                 "Your gross income is below the limit for subsidised housing in Bavaria: €17,500 per year for your household. The Wohnungsamt calculates exactly (with deductions) and checks further conditions."
+@@ 960 -1 +1
+-                 "Dein Bruttoeinkommen liegt unter der Grenze für geförderte Wohnungen in Bayern: 35.100 € im Jahr für deinen Haushalt. Das Wohnungsamt rechnet genau (mit Abzügen) und prüft weitere Voraussetzungen."
++                 "Dein Bruttoeinkommen liegt unter der Grenze für geförderte Wohnungen in Bayern: 17.500 € im Jahr für deinen Haushalt. Das Wohnungsamt rechnet genau (mit Abzügen) und prüft weitere Voraussetzungen."
+@@ 1008 -1 +1
+-       article#c-uvg.auf.card data-id="uvg"
++       article#c-zuzahl.auf.card data-id="zuzahl"
+@@ 1014 -1 +1
+-                   "Unterhaltsvorschuss"
++                   "Befreiung von Zuzahlungen"
+@@ 1016 -1 +1
+-                   "Advance on child support"
++                   "Exemption from health insurance co-payments"
+@@ 1022 -1 +1
+-               "Still missing: Child support"
++               "Krankenkasse (health insurance)"
+@@ 1027 -1 +1
+-                 "Does the other parent pay child support? Enter the monthly amount, 0 if you get nothing. If the other parent pays no child support or too little, or has died, you may be able to get Unterhaltsvorschuss."
 +                 "For co-payments on medicines, aids and treatments there is a limit of 2 % of the annual gross income for living expenses. Once it is reached, the Krankenkasse issues an exemption for the rest of the year. There are allowances for family members in the household."
-@@ 893 -1 +1
--               button.btn data-antrag="wbs"
+@@ 1029 -1 +1
+-               button.btn data-antrag="uvg"
 +               button.btn data-antrag="zuzahl"
-@@ 896 -3 +1
+@@ 1032 -3 +1
 -               "Responsible office:"
 -               span lang="de" dir="ltr"
 -                 "Stadt Nürnberg, 90403 Nürnberg"
 +               "Responsible office: Krankenkasse (health insurance)"
-@@ 904 -6 +1
--                   "The calculation is simplified. Depending on the case, flat-rate deductions are taken from income (up to 30 %, but each only if you actually pay taxes, health/care insurance or retirement provision), plus allowances, for example €4,000 for each severely disabled household member, and a maintenance deduction. The housing authority of your city or municipality makes the exact check."
--                   small.de-netz lang="de" dir="ltr" data-de="Die Berechnung ist vereinfacht. Vom Einkommen werden je nach Fall Pauschalen abgezogen (bis zu 30 %, aber jeweils nur, wenn du Steuern, Kranken-/Pflegeversicherung beziehungsweise Altersvorsorge wirklich zahlst), dazu Freibeträge, zum Beispiel 4.000 € für jedes schwerbehinderte Haushaltsmitglied, und ein Unterhaltsabzug. Die genaue Prüfung macht die Wohnungsbehörde deiner Stadt oder Gemeinde."
--                     span.de-netz-v lang="en" dir="ltr"
--                       "German:"
--                     span
--                       "Die Berechnung ist vereinfacht. Vom Einkommen werden je nach Fall Pauschalen abgezogen (bis zu 30 %, aber jeweils nur, wenn du Steuern, Kranken-/Pflegeversicherung beziehungsweise Altersvorsorge wirklich zahlst), dazu Freibeträge, zum Beispiel 4.000 € für jedes schwerbehinderte Haushaltsmitglied, und ein Unterhaltsabzug. Die genaue Prüfung macht die Wohnungsbehörde deiner Stadt oder Gemeinde."
+@@ 1038 -0 +3
++               ul.punkte
++                 li
 +                   "Dentures and crowns (Zahnersatz): with a low income, Grundsicherungsgeld, social assistance or BAföG, the health insurance pays the standard treatment (Regelversorgung) in full (hardship case). Submit the dentist’s treatment and cost plan (Heil- und Kostenplan) to the health insurance before the treatment."
-@@ 914 -21 +3
--                   "§ 27 WoFG, Einkommensgrenze § 9 Abs. 2 WoFG; in Ländern mit eigenem Gesetz Landesrecht"
+@@ 1042 -21 +3
+-                   "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
 -               div.behoerde.zust lang="de" dir="ltr"
 -                 p
 -                   strong
 -                     "Responsible office for where you live:"
 -                 address
--                   "Stadt Nürnberg, Wohnungsamt"
+-                   "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
 -                   br
 -                   "Fünferplatz 2"
 -                   br
@@ -11216,47 +11794,43 @@
 +                   "§ 62 SGB V"
 +               p.zust
 +                 "Responsible office: Krankenkasse (health insurance)"
-@@ 936 -1 +1
--           details.siegel data-siegel="wbs" [zu]
+@@ 1064 -3 +1
+-           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
+-             "Enter now"
+-           details.siegel data-siegel="uvg" [zu]
 +           details.siegel data-siegel="zuzahl" [zu]
-@@ 943 -1 +1
--       article#zsde-c-wbs.auf.card data-id="wbs"
+@@ 1073 -1 +1
+-       article#zsde-c-uvg.auf.card data-id="uvg"
 +       article#zsde-c-zuzahl.auf.card data-id="zuzahl"
-@@ 949 -2 +2
--                   "Wohnberechtigungsschein"
--               span.ja.pill
+@@ 1079 -1 +1
+-                   "Unterhaltsvorschuss"
 +                   "Befreiung von Zuzahlungen"
-+               span.pill.vielleicht
-@@ 952 -2 +2
--                   "✓"
--                 "Wahrscheinlich"
-+                   "~"
-+                 "Möglich"
-@@ 955 -1 +1
--               "Wohnungsamt der Gemeinde"
+@@ 1085 -1 +1
+-               "Es fehlt noch: Unterhalt für die Kinder"
 +               "Krankenkasse"
-@@ 960 -1 +1
--                 "Dein Bruttoeinkommen liegt unter der Grenze für geförderte Wohnungen in Bayern: 35.100 € im Jahr für deinen Haushalt. Das Wohnungsamt rechnet genau (mit Abzügen) und prüft weitere Voraussetzungen."
+@@ 1090 -1 +1
+-                 "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, kannst du Unterhaltsvorschuss bekommen."
 +                 "Bei den Zuzahlungen zu Medikamenten, Hilfsmitteln und Behandlungen gibt es eine Belastungsgrenze von 2 % der jährlichen Bruttoeinnahmen zum Lebensunterhalt. Ist sie erreicht, stellt die Krankenkasse eine Befreiung für den Rest des Jahres aus. Für Familienangehörige im Haushalt gibt es Freibeträge."
-@@ 962 -1 +1
--               button.btn data-antrag="wbs"
+@@ 1092 -1 +1
+-               button.btn data-antrag="uvg"
 +               button.btn data-antrag="zuzahl"
-@@ 965 -3 +1
+@@ 1095 -3 +1
 -               "Zuständig:"
 -               span lang="de" dir="ltr"
 -                 "Stadt Nürnberg, 90403 Nürnberg"
 +               "Zuständig: Krankenkasse"
-@@ 973 -1 +1
--                   "Die Berechnung ist vereinfacht. Vom Einkommen werden je nach Fall Pauschalen abgezogen (bis zu 30 %, aber jeweils nur, wenn du Steuern, Kranken-/Pflegeversicherung beziehungsweise Altersvorsorge wirklich zahlst), dazu Freibeträge, zum Beispiel 4.000 € für jedes schwerbehinderte Haushaltsmitglied, und ein Unterhaltsabzug. Die genaue Prüfung macht die Wohnungsbehörde deiner Stadt oder Gemeinde."
+@@ 1101 -0 +3
++               ul.punkte
++                 li
 +                   "Zahnersatz: Bei geringem Einkommen, mit Grundsicherungsgeld, Sozialhilfe oder BAföG zahlt die Krankenkasse die Regelversorgung ganz (Härtefall). Den Heil- und Kostenplan vom Zahnarzt vor der Behandlung bei der Krankenkasse einreichen."
-@@ 978 -21 +3
--                   "§ 27 WoFG, Einkommensgrenze § 9 Abs. 2 WoFG; in Ländern mit eigenem Gesetz Landesrecht"
+@@ 1105 -21 +3
+-                   "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
 -               div.behoerde.zust lang="de" dir="ltr"
 -                 p
 -                   strong
 -                     "Zuständige Stelle für deinen Wohnort:"
 -                 address
--                   "Stadt Nürnberg, Wohnungsamt"
+-                   "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
 -                   br
 -                   "Fünferplatz 2"
 -                   br
@@ -11274,48 +11848,50 @@
 +                   "§ 62 SGB V"
 +               p.zust
 +                 "Zuständig: Krankenkasse"
-@@ 1000 -1 +1
--           details.siegel data-siegel="wbs" [zu]
+@@ 1127 -3 +1
+-           button.btn.ghost.karte-angeben data-angeben="uvg" data-felder="unterhalt"
+-             "Jetzt angeben"
+-           details.siegel data-siegel="uvg" [zu]
 +           details.siegel data-siegel="zuzahl" [zu]
-@@ 1032 -6 +0
+@@ 1161 -6 +0
 -     details#mehrarbeit.mehr.tipp [zu]
 -       summary
 -         span.tipp-sym
 -         span.tipp-kurz
 -           "Is working more worth it? This much is left for you"
 -       div#maInhalt
-@@ 1147 -1 +1
--       "Probably not a match (25)"
+@@ 1276 -1 +1
+-       "Probably not a match (24)"
 +       "Probably not a match (27)"
-@@ 1149 -1 +1
--         "Wahrscheinlich nicht passend (25)"
+@@ 1278 -1 +1
+-         "Wahrscheinlich nicht passend (24)"
 +         "Wahrscheinlich nicht passend (27)"
-@@ 1154 -1 +1
--         article#c-uvg.auf.card.dim data-id="uvg"
+@@ 1283 -1 +1
+-         article#c-gsa.auf.card.dim data-id="gsa"
 +         article#c-kindergeld.auf.card.dim data-id="kindergeld"
-@@ 1160 -1 +1
--                     "Unterhaltsvorschuss"
+@@ 1289 -1 +1
+-                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
 +                     "Kindergeld"
-@@ 1162 -1 +1
--                     "Advance on child support"
+@@ 1291 -1 +1
+-                     "Basic security in old age or with reduced earning capacity"
 +                     "Child benefit"
-@@ 1168 -1 +1
+@@ 1297 -1 +1
 -                 "Requirement not met"
 +                 "No child in the household"
-@@ 1173 -1 +1
--                   "Unterhaltsvorschuss is paid when the other parent pays no child support or too little, or has died. You did not state this."
+@@ 1302 -1 +1
+-                   "Basic security in old age is paid from the standard retirement age or with permanent full incapacity to work. You stated neither."
 +                   "Child benefit is paid for children up to 18, and up to 25 if in training."
-@@ 1177 -0 +3
+@@ 1306 -0 +3
 +                 ul.punkte
 +                   li
 +                     "Kindergeld is also paid for children up to 21 who have no job and are registered as job seekers with the Agentur für Arbeit (employment agency), and up to 25 in voluntary service, while looking for a training place or in a break of at most 4 months between two training periods. After the first training the child may work at most 20 hours a week."
-@@ 1181 -1 +1
--                     "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
+@@ 1310 -1 +1
+-                     "§§ 41 ff. SGB XII"
 +                     "§§ 62 ff. EStG, Höhe § 66 EStG; Kinder ab 18: § 32 Abs. 4 EStG"
-@@ 1187 -1 +1
--                     "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
+@@ 1316 -1 +1
+-                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
 +                     "Familienkasse Bayern Nord"
-@@ 1189 -0 +339
+@@ 1318 -0 +339
 +                     "90316 Nürnberg"
 +                   p.small
 +                     bdi
@@ -11655,82 +12231,149 @@
 +                   address
 +                     "Stadt Nürnberg, Bildung und Teilhabe"
 +                     br
-@@ 1203 -1 +1
--             details.siegel data-siegel="uvg" [zu]
-+             details.siegel data-siegel="but" [zu]
-@@ 1210 -1 +1
--         article#zsde-c-uvg.auf.card.dim data-id="uvg"
-+         article#zsde-c-but.auf.card.dim data-id="but"
-@@ 1216 -1 +1
--                     "Unterhaltsvorschuss"
-+                     "Bildung und Teilhabe"
-@@ 1222 -1 +1
--                 "Voraussetzung nicht erfüllt"
-+                 "Kein Kind im Haushalt"
-@@ 1227 -1 +1
--                   "Unterhaltsvorschuss gibt es, wenn der andere Elternteil keinen oder zu wenig Unterhalt zahlt oder gestorben ist. Das hast du nicht angegeben."
-+                   "Das Bildungspaket gilt für Kinder und für junge Erwachsene bis 25, die zur Schule gehen und keine Ausbildungsvergütung bekommen."
-@@ 1235 -1 +1
--                     "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
-+                     "§ 28 SGB II, § 6b BKGG, § 34 SGB XII"
-@@ 1241 -1 +1
--                     "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
-+                     "Stadt Nürnberg, Bildung und Teilhabe"
-@@ 1257 -1 +1
--             details.siegel data-siegel="uvg" [zu]
-+             details.siegel data-siegel="but" [zu]
-@@ 1265 -1 +1
--         article#c-gsa.auf.card.dim data-id="gsa"
-+         article#c-uvg.auf.card.dim data-id="uvg"
-@@ 1271 -1 +1
--                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
-+                     "Unterhaltsvorschuss"
-@@ 1273 -1 +1
--                     "Basic security in old age or with reduced earning capacity"
-+                     "Advance on child support"
-@@ 1279 -1 +1
--                 "Requirement not met"
-+                 "No child in the household"
-@@ 1284 -1 +1
--                   "Basic security in old age is paid from the standard retirement age or with permanent full incapacity to work. You stated neither."
-+                   "Unterhaltsvorschuss is paid for children under 18 who live with you. If the child lives in a children's home or a foster family, there is usually none."
-@@ 1292 -1 +1
--                     "§§ 41 ff. SGB XII"
-+                     "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
-@@ 1298 -1 +1
--                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
-+                     "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
-@@ 1314 -1 +1
+@@ 1332 -1 +1
 -             details.siegel data-siegel="gsa" [zu]
-+             details.siegel data-siegel="uvg" [zu]
-@@ 1321 -1 +1
++             details.siegel data-siegel="but" [zu]
+@@ 1339 -1 +1
 -         article#zsde-c-gsa.auf.card.dim data-id="gsa"
-+         article#zsde-c-uvg.auf.card.dim data-id="uvg"
-@@ 1327 -1 +1
++         article#zsde-c-but.auf.card.dim data-id="but"
+@@ 1345 -1 +1
 -                     "Grundsicherung im Alter und bei voller Erwerbsminderung"
-+                     "Unterhaltsvorschuss"
-@@ 1333 -1 +1
++                     "Bildung und Teilhabe"
+@@ 1351 -1 +1
 -                 "Voraussetzung nicht erfüllt"
 +                 "Kein Kind im Haushalt"
-@@ 1338 -1 +1
+@@ 1356 -1 +1
 -                   "Die Grundsicherung im Alter gibt es ab der Regelaltersgrenze oder bei dauerhafter voller Erwerbsminderung. Beides hast du nicht angegeben."
-+                   "Unterhaltsvorschuss gibt es für Kinder unter 18, die bei dir wohnen. Lebt das Kind im Heim oder in einer Pflegefamilie, gibt es ihn in der Regel nicht."
-@@ 1346 -1 +1
++                   "Das Bildungspaket gilt für Kinder und für junge Erwachsene bis 25, die zur Schule gehen und keine Ausbildungsvergütung bekommen."
+@@ 1364 -1 +1
 -                     "§§ 41 ff. SGB XII"
-+                     "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
-@@ 1352 -1 +1
++                     "§ 28 SGB II, § 6b BKGG, § 34 SGB XII"
+@@ 1370 -1 +1
 -                     "Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
-+                     "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
-@@ 1368 -1 +1
++                     "Stadt Nürnberg, Bildung und Teilhabe"
+@@ 1386 -1 +1
 -             details.siegel data-siegel="gsa" [zu]
++             details.siegel data-siegel="but" [zu]
+@@ 1394 -0 +111
++         article#c-uvg.auf.card.dim data-id="uvg"
++           details.karte [zu]
++             summary
++               header
++                 div
++                   h3 lang="de"
++                     "Unterhaltsvorschuss"
++                   div.desc
++                     "Advance on child support"
++                 span.nein.pill
++                   span
++                     "✕"
++                   "Unlikely"
++               p.head2
++                 "No child in the household"
++               span.karte-mehr data-mehr="Show more" data-weniger="Show less"
++             div.body
++               div.txt
++                 p.kern
++                   "Unterhaltsvorschuss is paid for children under 18 who live with you. If the child lives in a children's home or a foster family, there is usually none."
++               details.karte-details.mehr [zu]
++                 summary
++                   "More details"
++                 p.recht
++                   strong
++                     "Legal basis:"
++                   span lang="de" dir="ltr"
++                     "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
++                 div.behoerde.zust lang="de" dir="ltr"
++                   p
++                     strong
++                       "Responsible office for where you live:"
++                   address
++                     "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++                     br
++                     "Fünferplatz 2"
++                     br
++                     "90403 Nürnberg"
++                   p
++                     a href="https://www.nuernberg.de"
++                       "Website of the authority"
++                 p.small
++                   "Please check the address before sending."
++                 details.mehr [zu]
++                   summary
++                     "Source and date"
++                   p
++                     "Address from official information (the authority's legal notice or BayernPortal, retrieved 5.11.2026). Please check before sending; offices sometimes move."
++           div.karte-fuss
 +             details.siegel data-siegel="uvg" [zu]
-@@ 1662 -1 +1
++               summary
++                 "Source and date"
++               div.siegel-innen
++             button.de-zeigen.linkbtn aria-pressed="false"
++               "Show in German"
++       div.zs-rechts.zs-zelle lang="de" dir="ltr"
++         article#zsde-c-uvg.auf.card.dim data-id="uvg"
++           details.karte [zu]
++             summary
++               header
++                 div
++                   h3
++                     "Unterhaltsvorschuss"
++                 span.nein.pill
++                   span
++                     "✕"
++                   "Unwahrscheinlich"
++               p.head2
++                 "Kein Kind im Haushalt"
++               span.karte-mehr data-mehr="Mehr anzeigen" data-weniger="Weniger anzeigen"
++             div.body
++               div.txt
++                 p.kern
++                   "Unterhaltsvorschuss gibt es für Kinder unter 18, die bei dir wohnen. Lebt das Kind im Heim oder in einer Pflegefamilie, gibt es ihn in der Regel nicht."
++               details.karte-details.mehr [zu]
++                 summary
++                   "Mehr dazu"
++                 p.recht
++                   strong
++                     "Rechtsgrundlage:"
++                   span lang="de" dir="ltr"
++                     "Unterhaltsvorschussgesetz, §§ 1–4 UVG"
++                 div.behoerde.zust lang="de" dir="ltr"
++                   p
++                     strong
++                       "Zuständige Stelle für deinen Wohnort:"
++                   address
++                     "Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
++                     br
++                     "Fünferplatz 2"
++                     br
++                     "90403 Nürnberg"
++                   p
++                     a href="https://www.nuernberg.de"
++                       "Website der Behörde"
++                 p.small
++                   "Bitte die Anschrift vor dem Absenden prüfen."
++                 details.mehr [zu]
++                   summary
++                     "Quelle und Stand"
++                   p
++                     "Anschrift aus amtlichen Angaben (Impressum der Behörde oder BayernPortal, abgerufen 5.11.2026). Bitte vor dem Absenden prüfen, Behörden ziehen manchmal um."
++           div.karte-fuss
++             details.siegel data-siegel="uvg" [zu]
++               summary
++                 "Quelle und Stand"
++               div.siegel-innen
++     div.zs-zeile
++       button.btn.ghost.klein.zs-knopf aria-pressed="false" lang="en" dir="ltr"
++         "Show in German"
++       div.zs-links.zs-zelle lang="en" dir="ltr"
+@@ 1680 -1 +1
 -         "Also 20 benefits for special situations: none fits your answers"
 +         "Also 19 benefits for special situations: none fits your answers"
-@@ 1664 -1 +1
+@@ 1682 -1 +1
 -           "Dazu 20 Leistungen für besondere Lagen: keine passt zu deinen Angaben"
 +           "Dazu 19 Leistungen für besondere Lagen: keine passt zu deinen Angaben"
-@@ 1688 -6 +1
+@@ 1706 -6 +1
 -                     "Hilfe zum Lebensunterhalt is only for people who cannot work or already receive an old-age pension and get no other Grundsicherung. Anyone who can work gets Grundsicherungsgeld from the Jobcenter."
 -                   small.de-netz lang="de" dir="ltr" data-de="Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 -                     span.de-netz-v lang="en" dir="ltr"
@@ -11738,22 +12381,22 @@
 -                     span
 -                       "Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 +                     "From the Regelaltersgrenze or with permanent full reduction in earning capacity, you get Grundsicherung im Alter from the same Sozialamt instead. It takes priority."
-@@ 1747 -1 +1
+@@ 1765 -1 +1
 -                     "Hilfe zum Lebensunterhalt gibt es nur für Menschen, die nicht arbeiten können oder schon Altersrente beziehen und keine andere Grundsicherung bekommen. Wer arbeiten kann, bekommt Grundsicherungsgeld vom Jobcenter."
 +                     "Ab der Regelaltersgrenze oder bei dauerhafter voller Erwerbsminderung gibt es stattdessen die Grundsicherung im Alter vom selben Sozialamt. Sie geht vor."
-@@ 2099 -1 +1
+@@ 2117 -1 +1
 -                   "Requirement not met"
 +                   "No child in the household"
-@@ 2104 -1 +1
+@@ 2122 -1 +1
 -                     "Child sickness benefit (Kinderkrankengeld) is paid when a sick child under 12 has to be cared for at home. If that is the case now, tick it in the questionnaire under children."
 +                     "Kinderkrankengeld is paid when a child under 12 is ill and a parent with statutory insurance cannot work because of it."
-@@ 2135 -1 +1
+@@ 2153 -1 +1
 -                   "Voraussetzung nicht erfüllt"
 +                   "Kein Kind im Haushalt"
-@@ 2140 -1 +1
+@@ 2158 -1 +1
 -                     "Kinderkrankengeld gibt es, wenn ein krankes Kind unter 12 zu Hause betreut werden muss. Ist das gerade so, kreuze es im Fragebogen bei den Kindern an."
 +                     "Kinderkrankengeld gibt es, wenn ein Kind unter 12 krank ist und ein gesetzlich versicherter Elternteil deshalb nicht arbeiten kann."
-@@ 2631 -1 +6
+@@ 2649 -1 +6
 -                     "A pension for reduced earning capacity is only paid once an adult can work fewer than 6 hours a day because of illness or disability."
 +                     "From the standard retirement age there is no pension for reduced earning capacity any more, but the old-age pension."
 +                   small.de-netz lang="de" dir="ltr" data-de="Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
@@ -11761,13 +12404,13 @@
 +                       "German:"
 +                     span
 +                       "Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
-@@ 2667 -1 +1
+@@ 2685 -1 +1
 -                     "Eine Rente wegen Erwerbsminderung gibt es erst, wenn eine erwachsene Person wegen Krankheit oder Behinderung nur noch weniger als 6 Stunden am Tag arbeiten kann."
 +                     "Ab der Regelaltersgrenze gibt es keine Erwerbsminderungsrente mehr, sondern die Altersrente."
-@@ 2701 -1 +1
+@@ 2719 -1 +1
 -                   "No matching information given"
 +                   "Requirement not met"
-@@ 2706 -1 +6
+@@ 2724 -1 +6
 -                     "This pension is for people with a degree of disability of 50 or more."
 +                     "From the statutory retirement age there is the normal old-age pension."
 +                   small.de-netz lang="de" dir="ltr" data-de="Ab der Regelaltersgrenze gibt es die normale Altersrente."
@@ -11775,13 +12418,13 @@
 +                       "German:"
 +                     span
 +                       "Ab der Regelaltersgrenze gibt es die normale Altersrente."
-@@ 2737 -1 +1
+@@ 2755 -1 +1
 -                   "Keine passende Angabe"
 +                   "Voraussetzung nicht erfüllt"
-@@ 2742 -1 +1
+@@ 2760 -1 +1
 -                     "Diese Rente gibt es für Menschen mit einem Grad der Behinderung ab 50."
 +                     "Ab der Regelaltersgrenze gibt es die normale Altersrente."
-@@ 3398 -81 +0
+@@ 3416 -81 +0
 -           article#c-zuzahl.auf.card.dim data-id="zuzahl"
 -             details.karte [zu]
 -               summary

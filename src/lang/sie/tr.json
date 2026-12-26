@@ -449,6 +449,7 @@
   "t.emrente.wfbm20": "Bir atölyede 20 yıl çalıştıktan sonra tam çalışma gücü kaybı aylığı alabilirsiniz. Rentenversicherung'dan danışmanlık alın.",
   "t.fehlt.einkommen": "Hanenin aylık brüt gelirini girin (yoksa 0). Ancak bundan sonra bu yardım değerlendirilebilir.",
   "t.fehlt.miete": "Kirayı girin, ödemiyorsanız 0.",
+  "t.fehlt.unterhalt": "Diğer ebeveyn nafaka ödüyor mu? Aylık tutarı girin, hiç gelmiyorsa 0 yazın. Diğer ebeveyn nafaka ödemiyorsa, yetersiz ödüyorsa ya da vefat ettiyse Unterhaltsvorschuss alabilirsiniz.",
   "t.fehlt.vermoegen": "Varlığınızı (birikim) girin, yoksa 0.",
   "t.gsa.eu": "Diğer AB ülkelerinden gelenler ilk 5 yılda sosyal yardımı çoğunlukla yalnızca çalışarak veya oturma hakkıyla alır (§ 23 SGB XII), aksi halde yalnızca kısa köprü yardımları. Durumunuz için danışmanlık alın.",
   "t.gsa.ggBezug": "Jobcenter’den Grundsicherungsgeld alıyorsunuz. Yaş sınırında veya kalıcı çalışamama durumunda yetki Sozialamt’a geçer.",

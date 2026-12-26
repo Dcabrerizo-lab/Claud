@@ -878,14 +878,15 @@
   var langRest = null;
   function langNachholen() { var r = langRest; langRest = null; if (r) r.forEach(function (f) { f(); }); }
   function langVerborgen(el) { var a = el.closest('.ansicht'); return !!a && a.hidden; }
-  // Menü im Beratungsmodus: Die Fachkraft bedient es, also immer deutsch und links, auch wenn das Gespräch arabisch ist (David 26.12.2026). Sonst in der App-Sprache
+  // Menü im Beratungsmodus am PC: Die Fachkraft bedient es, also immer deutsch und links, auch wenn das Gespräch arabisch ist (David 26.12.2026). Sonst in der App-Sprache
   function navSprache() {
-    var n = $('appnav'), de = document.documentElement.classList.contains('ber-an'); if (!n) return;
+    var n = $('appnav'), de = document.documentElement.classList.contains('ber-an') && berWeit(); if (!n) return;
     n.querySelectorAll('[data-t]').forEach(function (e) { var k = e.getAttribute('data-t'); e.textContent = de ? tDe(k) : t(k); });
     var band = $('beratungBand'), rb = $('rsAnBand'); if (rb) rb.textContent = de ? tDe('rs.an') : t('rs.an');
-    [n, band, $('bwStart')].forEach(function (e) { if (!e) return; if (de && (e !== $('bwStart') || berWeit())) { e.lang = 'de'; e.dir = 'ltr'; } else { e.removeAttribute('lang'); e.removeAttribute('dir'); } });
+    [n, band, $('bwStart')].forEach(function (e) { if (!e) return; if (de) { e.lang = 'de'; e.dir = 'ltr'; } else { e.removeAttribute('lang'); e.removeAttribute('dir'); } });
   }
-  function berWeit() { return !!window.matchMedia && window.matchMedia('(min-width: 1024px)').matches; } // PC wie src/arbeitsplatz.js; am Handy bleibt die Fallliste in der App-Sprache
+  function berWeit() { return !!window.matchMedia && window.matchMedia('(min-width: 1024px)').matches; } // PC wie src/arbeitsplatz.js; am Handy bleiben Menü und Fallliste in der App-Sprache
+  if (window.matchMedia) { var berMq = window.matchMedia('(min-width: 1024px)'); if (berMq.addEventListener) berMq.addEventListener('change', navSprache); } // Fenster schmaler oder breiter gezogen
   function applyLang(teilweise) {
     var rest = teilweise ? [] : null;
     langRest = null; // Ältere ausstehende Arbeit ist hiermit erledigt oder wird neu geplant

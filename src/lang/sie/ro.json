@@ -432,6 +432,7 @@
   "t.emrente.wfbm20": "După 20 de ani într-un atelier puteți primi o pensie pentru incapacitate totală de muncă. Cereți sfat la Rentenversicherung.",
   "t.fehlt.einkommen": "Introduceți venitul brut lunar al gospodăriei (0 dacă nu există). Abia atunci se poate evalua această prestație.",
   "t.fehlt.miete": "Introduceți chiria, 0 dacă nu plătiți.",
+  "t.fehlt.unterhalt": "Celălalt părinte plătește pensie alimentară? Introduceți suma lunară, 0 dacă nu primiți nimic. Dacă celălalt părinte nu plătește, plătește prea puțin sau a decedat, puteți primi Unterhaltsvorschuss.",
   "t.fehlt.vermoegen": "Introduceți averea (economiile), 0 dacă nu aveți.",
   "t.gsa.eu": "Persoanele din alte țări UE primesc ajutor social în primii 5 ani de obicei doar cu muncă sau drept de ședere (§ 23 SGB XII), altfel doar prestații scurte de tranziție. Cereți sfatul pentru cazul dumneavoastră.",
   "t.gsa.ggBezug": "Primiți Grundsicherungsgeld de la Jobcenter. La vârsta de pensionare sau în caz de incapacitate permanentă de muncă competența trece la Sozialamt.",

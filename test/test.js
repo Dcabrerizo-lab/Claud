@@ -149,7 +149,7 @@ check('Grundsicherungsgeld: Aufstocker mit Erwerbsfreibetrag', lv(ev({ brutto: 1
 
 // 8) Unterhaltsvorschuss
 check('UVG: ohne Kind nein', lv(ev({ unterhaltFehlt: true }), 'uvg') === 'nein');
-check('UVG: ohne fehlenden Unterhalt nein', lv(ev({ kids: 1, brutto: 1500 }), 'uvg') === 'nein');
+check('UVG: ohne fehlenden Unterhalt nein', lv(ev({ kids: 1, brutto: 1500, unterhalt: 500 }), 'uvg') === 'nein');
 check('UVG: Alleinerziehend mit fehlendem Unterhalt ja', lv(ev({ kids: 1, brutto: 1500, unterhaltFehlt: true }), 'uvg') === 'ja');
 check('UVG: Paar im Haushalt nur möglich', lv(ev({ adults: 2, kids: 1, unterhaltFehlt: true }), 'uvg') === 'vielleicht');
 check('UVG: Kind ab 12 mit 400 € brutto nur möglich', lv(ev({ kids: 1, brutto: 400, unterhaltFehlt: true, kinder12: true }), 'uvg') === 'vielleicht');
