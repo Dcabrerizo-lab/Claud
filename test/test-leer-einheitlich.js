@@ -44,7 +44,13 @@ const ARTEN = {
   'lotse.ausziehen.defekt': ['{kaputt', null],
   // Eingaben der Bescheid-Prüfung im Fall (F7, 20.12.2026; Test [pruefung-fall]): wird nur mit Angaben gespeichert, sonst entfernt
   'lotse.pruefung': [J({ v: 1, wg: { f: { 'wg-b-kalt': ['512'] }, z: [], st: {} } }), null],
-  'lotse.pruefung.defekt': ['{kaputt', null]
+  'lotse.pruefung.defekt': ['{kaputt', null],
+  // Antrag ausfüllen lassen (src/antragsweg-app.js, 25.12.2026): wird erst bei der ersten Eingabe gespeichert; ein angefangener Antrag allein zählt als Angabe
+  'lotse.akte': [J({ v: 1, zaehler: 1, personen: [{ id: 'p1', rolle: 'ich', vor: 'Mira', jn: {} }], autos: [], vermoegen: {} }), null],
+  'lotse.akte-privat': [J({ iban: 'DE89370400440532013000', personen: {} }), J({ personen: {} })],
+  'lotse.fallnotiz': ['Rückruf am Montag', null],
+  'lotse.akte.defekt': ['{kaputt', null],
+  'lotse.akte-privat.defekt': ['{kaputt', null]
 };
 const schl = (k) => k.split('#')[0];
 

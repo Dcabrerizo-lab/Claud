@@ -40,7 +40,7 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
   const opts = (id) => p.evaluate((i) => [...document.getElementById(i).options].map((o) => o.value + '|' + o.textContent), id);
   ok('GdB-Auswahl hat 12 Einträge (mit „beantragt“)', (await opts('gdb')).length === 12);
   ok('Person-Auswahl hat 4 Einträge', (await opts('bhPerson')).length === 4);
-  ok('Alle Karten (' + KARTEN.length + ') da', (await p.locator('#cards .card').count()) === KARTEN.length);
+  ok('Alle Karten (' + KARTEN.length + ') da', await p.evaluate((soll) => { const n = document.querySelectorAll('#cards .card').length, eigen = !!document.getElementById('c-rundfunk'), zeile = !!document.querySelector('#cards .karte-rf'); return eigen !== zeile && n + (zeile ? 1 : 0) === soll; }, KARTEN.length)); // Rundfunkbeitrag: eigene Karte oder Zeile bei der Hauptleistung ([rf-koppeln])
 
   // Fall 1: volljähriges Kind, Behinderung vor 25, GdB 100
   await sel('bhPerson', 'erwVor25'); await p.check('#bhSelbst'); await sel('gdb', '100');

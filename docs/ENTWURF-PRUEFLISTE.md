@@ -25,6 +25,7 @@ davon gleich im ersten Durchgang gezeigt.
 | 14 | Halbfertiges | Zeigt der Entwurf Dinge, die es noch nicht gibt? Weglassen statt ausgrauen | – |
 | 15 | Herkunft der Werte | Woher kommt jeder Vergleichs- oder Eingabewert? Darf eine andere Quelle (Bescheid, Foto, Weitergabe) ihn überschreiben? Eigene Angaben nie still ersetzen | Bescheid überschrieb Miete/Heizung aus dem Check (13.12.2026) |
 | 16 | Ganze Kette | Läuft der Ablauf am Stück über alle Bereiche (z. B. Antrag → Bescheid → Widerspruch → Weitergabe), in jeder Rolle und Fassung? Wo bricht er ab oder muss man doppelt eingeben? | Widerspruch kam bei der Weitergabe nicht mit (13.12.2026) |
+| 17 | Seitenaufbau nach `docs/SEITEN-AUFBAU.md` | Gleicher Rahmen, ein Hauptknopf, Zurück an derselben Stelle, gleicher linker Rand? | Antragsfragen als eigenes Blatt ohne Leiste |
 
 ## So wird es gemacht
 

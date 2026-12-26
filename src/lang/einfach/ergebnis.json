@@ -14,5 +14,8 @@
   "erg.next.h": "=",
   "erg.next.fehlt": "Es fehlt noch: {liste}. Dann kann SoLo besser rechnen.",
   "erg.next.antrag": "Zuerst: {was} beantragen.",
-  "erg.weg.h": "Entweder {a} oder {b}"
+  "erg.weg.h": "Entweder {a} oder {b}",
+  "rfk.mit": "Mit dem Bescheid geht vielleicht auch das: Keinen Rundfunkbeitrag mehr zahlen.",
+  "rfk.knapp": "Mit dem Bescheid geht vielleicht auch das: Keinen Rundfunkbeitrag mehr zahlen. Manchmal geht das auch nach einer Ablehnung. Zum Beispiel, wenn das Einkommen nur ganz wenig zu hoch ist.",
+  "rfk.knopf": "="
 }

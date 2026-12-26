@@ -14,5 +14,8 @@
   "erg.next.h": "Pasul următor",
   "erg.next.fehlt": "Încă lipsesc: {liste}. Cu aceste date, SoLo poate estima ajutoarele mai exact.",
   "erg.next.antrag": "Mai întâi: cererea pentru {was}.",
-  "erg.weg.h": "Ori – ori: {a} sau {b}"
+  "erg.weg.h": "Ori – ori: {a} sau {b}",
+  "rfk.mit": "Cu decizia (Bescheid) este posibilă și scutirea de taxa radio-TV (Rundfunkbeitrag).",
+  "rfk.knapp": "Cu decizia (Bescheid) este posibilă și scutirea de taxa radio-TV (Rundfunkbeitrag). Poate merge și după un refuz la limită.",
+  "rfk.knopf": "Cerere de scutire"
 }
