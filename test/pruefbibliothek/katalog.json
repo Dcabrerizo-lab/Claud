@@ -5042,7 +5042,7 @@
   {
    "id": "af-ort-geheim-weitergabe",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Weitergabe: Kein eigenes Merkmal und kein Hinweis zum geheimen Wohnort; die Antwort reist nur in „Angaben für Anträge“; alte Dateien mit dem Feld og (Formatversion 5) bleiben lesbar, das Feld wird still ignoriert",
+   "pruefung": "Weitergabe: Ein „ja“ zum geheimen Wohnort geht immer still mit, auch ohne „Angaben für Anträge“ und auf dem Rückweg; die andere Seite nennt dann in Schreiben zum Unterhaltsvorschuss keine Anschrift; „offen“ und „nein“ gehen nur mit den Angaben für Anträge mit; kein Hinweis, alte Dateien bleiben lesbar",
    "herkunft": "Prüferfund 26.12.2026 (W2)",
    "art": "automatisch",
    "risiko": "hoch",

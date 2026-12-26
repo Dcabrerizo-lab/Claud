@@ -29,11 +29,13 @@
 var Weitergabe = (function () {
   'use strict';
   var PREFIX = 'SOLO:';
-  var FV = 5; // Formatversion des Inhalts (siehe oben). 5 (26.12.2026): Feld og, wieder entfallen (Entscheidung David 26.12.2026): wird nie mehr geschrieben, beim Einlesen still ignoriert, FV bleibt 5, damit solche Dateien lesbar bleiben; 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung; 4 (25.12.2026): lotse.akte (Angaben für Anträge)
+  var FV = 5; // Formatversion des Inhalts (siehe oben). 5 (26.12.2026): Feld og = 'ja' (Wohnort vor dem anderen Elternteil geheim), geht immer still mit (Entscheidung David 26.12.2026), jeder andere Wert wird beim Einlesen ignoriert; 2 (19.12.2026): neue Schreiben-Art „pfh“ (Höherstufung); 3 (21.12.2026): lotse.pruefung; 4 (25.12.2026): lotse.akte (Angaben für Anträge)
   // Krypto-Bausteine aus src/krypto.js (in der App davor eingebunden, in Node per require); Parameter dort, unverändert
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   /* global AkteAuszug */
   var AZ = typeof AkteAuszug !== 'undefined' ? AkteAuszug : require('./akte-auszug.js');
+  /* global OrtGeheim */
+  var OG = typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('./ort-geheim.js');
   var ITER = K.ITER, SALZ = K.SALZ, IV = K.IV;
   var MAX_INHALT = 512 * 1024; // entpackter Inhalt (JSON) höchstens 512 KB
   var MAX_CODE = 1024 * 1024; // Kode höchstens 1 MB Text
@@ -148,8 +150,9 @@ var Weitergabe = (function () {
   }
   // Nur für die Größenprüfung vor dem QR-Code (ohne Schlüsselableitung, schnell, wird nie weitergegeben): unverschlüsselter Kode
   function packenProbe(inhalt) { return packenIntern(inhalt, null, 0); }
-  // Kleinste Formatversion, die diesen Inhalt lesen kann: 4 mit Angaben für Anträge, 3 mit Eingaben aus „Brief prüfen“, 2 mit einem Antrag auf Höherstufung (Art „pfh“)
+  // Kleinste Formatversion, die diesen Inhalt lesen kann: 5 mit geheimem Wohnort (ältere Fassungen würden die Anschrift nennen), 4 mit Angaben für Anträge, 3 mit Eingaben aus „Brief prüfen“, 2 mit einem Antrag auf Höherstufung (Art „pfh“)
   function fvNoetig(o) {
+    if (o && o.og === 'ja') return 5;
     if (o && o.daten && o.daten['lotse.akte'] != null) return 4;
     if (o && o.daten && o.daten['lotse.pruefung'] != null) return 3;
     var s = o && o.daten && o.daten['lotse.schreiben'], j = null;
@@ -417,7 +420,7 @@ var Weitergabe = (function () {
   }
   // pruefen(o) → bereinigte Kopie (nur bekannte Felder) oder null
   function pruefen(o) {
-    if (!istObj(o) || o.s !== 1 || !nurFelder(o, ['s', 'fv', 'typ', 'name', 'datum', 'daten', 'blatt', 'fristen', 'von', 'l', 'og'])) return null; // og: altes Feld aus Formatversion 5, bedeutungslos
+    if (!istObj(o) || o.s !== 1 || !nurFelder(o, ['s', 'fv', 'typ', 'name', 'datum', 'daten', 'blatt', 'fristen', 'von', 'l', 'og'])) return null; // og: nur 'ja' zählt (unten), alles andere fällt weg
     if (o.fv !== undefined && !(typeof o.fv === 'number' && o.fv >= 1 && o.fv <= FV && o.fv === Math.floor(o.fv))) return null; // gehört zur Hülle, steht nicht im Ergebnis
     var name = o.name == null ? '' : text(o.name, 24, false); if (name == null) return null;
     if (o.datum != null && !tagOk(o.datum)) return null;
@@ -439,6 +442,7 @@ var Weitergabe = (function () {
       r.daten = d;
       if (o.von != null) { if (o.von !== 'rs') return null; r.von = 'rs'; }
       if (o.l != null) { if (LANGS.indexOf(o.l) < 0) return null; r.l = o.l; }
+      if (o.og === 'ja') r.og = 'ja';
     } else if (o.typ === 'auswahl') {
       if (o.daten !== undefined || o.von !== undefined || o.l !== undefined) return null;
       var b = blattOk(o.blatt); if (!b) return null;
@@ -587,6 +591,7 @@ var Weitergabe = (function () {
     var o = { s: 1, typ: 'vorgang', name: String(meta.name || '').slice(0, 24), datum: meta.datum || null, daten: d };
     if (meta.von === 'rs') o.von = 'rs';
     if (meta.l && LANGS.indexOf(meta.l) >= 0) o.l = meta.l;
+    if (OG.ja(jsonOder(daten['lotse.akte']))) o.og = 'ja'; // auch ohne „Angaben für Anträge“ und in beide Richtungen: Sonst nennt die andere Seite die Anschrift in Schreiben zum Unterhaltsvorschuss. Test [og-weitergabe]
     return o;
   }
   // Passt der Inhalt verschlüsselt in einen QR-Code (Version ≤ QR_MAX)? Unverschlüsselt zur Probe gepackt + Platz für Salz, IV, Prüfsumme (≈ 60 Zeichen).
@@ -857,12 +862,13 @@ var Weitergabe = (function () {
     var fremd = o.typ === 'vorgang' ? fremdStellen({ typ: 'vorgang', name: name, daten: d }) : [];
     if (o.typ === 'vorgang' && (o.von === 'rs' || fremd.length || (o.l && o.l !== 'de'))) d['lotse.herkunft'] = JSON.stringify({ v: 1, von: o.von || null, l: o.l || null, datum: o.datum || null, fremd: fremd });
     var eigene = o.von !== 'rs' && !!ui.akteDa && ui.akteDa(); // vor dem Speichern: gibt es schon eigene „Angaben für Anträge“?
+    var mitAkte = !!d['lotse.akte']; if (o.og === 'ja') d['lotse.akte'] = OG.empfangen(d['lotse.akte']); // gilt auch, wenn die Angaben hier abgewählt sind
     var id = ui.importieren(name, d, { quelle: quelleArt, l: o.l || null }); // quelle/l nur für die anonyme Statistik (src/statistik.js)
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
     var b = box();
     var m = el('p', 'kw-ok', tt('kw.imp.ok', { name: (ui.nameVon && ui.nameVon(id)) || name })); m.id = 'kwImpOk'; m.setAttribute('role', 'status'); b.appendChild(m);
     gekapptHinweis(b, gekappt, 'kwImpOkGekappt'); wegHinweis(b, d['lotse.akte'], 'kwImpOkWeg');
-    if (d['lotse.akte'] && eigene) { var ma = el('p', 'small', tt('kw.imp.altDa')); ma.id = 'kwImpOkAlt'; b.appendChild(ma); } // Rückweg: Der eigene Vorgang bleibt, mit Konto und Nummern
+    if (mitAkte && eigene) { var ma = el('p', 'small', tt('kw.imp.altDa')); ma.id = 'kwImpOkAlt'; b.appendChild(ma); } // Rückweg: Der eigene Vorgang bleibt, mit Konto und Nummern
     if (fremd.length) { var mf = el('p', 'warn', tt('kw.imp.ok.fremd')); mf.id = 'kwImpOkFremd'; b.appendChild(mf); }
     b.appendChild(knopf('btn', tt('kw.imp.oeffnen'), 'kwImpOeffnen', function () { boxWeg(); meldung(''); ui.oeffnen(id); if (window.Arbeitsplatz && window.Arbeitsplatz.ordner) window.Arbeitsplatz.ordner(false); }));
     code = null; inhalt = null; meldung('');
