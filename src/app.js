@@ -6951,8 +6951,8 @@
       nachgerechnet: function (akte) {
         if (!faelleAn() || !akte || !started || !edited || !window.AkteCheck) return null;
         try {
-          var l = AkteCheck.unterschiede(state, akte, Faelle._intern.tagStr(new Date()), { alle: true }), ant = {}, r;
-          l.forEach(function (x) { if (x.setzt && (x.art === 'widerspruch' || x.vorgewaehlt)) ant[x.feld] = 'akte'; }); r = AkteCheck.anwenden(state, l, ant);
+          var AC = window.AkteCheck, l = AC.unterschiede(state, akte, Faelle._intern.tagStr(new Date()), { alle: true }), ant = {}, r;
+          l.forEach(function (x) { if (x.setzt && (x.art === 'widerspruch' || x.vorgewaehlt)) ant[x.feld] = 'akte'; }); r = AC.anwenden(state, l, ant);
           if (!r.uebernommen.length || r.plzNeu || r.nachfragen.length || r.offen.some(function (x) { return x.art === 'widerspruch' || x.art === 'unklar'; })) return null;
           return kbMitVorgang({ 'lotse.state': { s: r.check, p: person } }, function () { syncEinkommen(); lastOut = varFilter(Rules.evaluate(state)); return apErgebnis(); });
         } catch (e) { return null; }
