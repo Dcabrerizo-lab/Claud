@@ -81,7 +81,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
 
   // ---------- Texte: 13 Sprachen + Einfache Sprache ----------
   const KEYS = ['dw.hallo', 'dw.check.h', 'dw.check.los', 'dw.brief', 'dw.brief.t', 'dw.pflege', 'dw.pflege.t', 'dw.antrag', 'dw.antrag.t', 'dw.frist.h'];
-  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.kpi.beratungen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
+  const BKEYS = ['bw.gruss.morgen', 'bw.gruss.tag', 'bw.gruss.abend', 'bw.kpi.faelle', 'bw.kpi.fristen', 'bw.m.check', 'bw.m.pflege', 'bw.m.bescheid', 'bw.nurFristen', 'bw.alle'];
   const SPR = ['de', 'en', 'ar', 'fa', 'fa-AF', 'fr', 'pl', 'ps', 'ro', 'ru', 'so', 'tr', 'uk'];
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'bausteine', l + '.json'), 'utf8')); const fehlt = KEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich] Texte vollständig: ' + l, !fehlt.length, fehlt); });
   SPR.forEach((l) => { const o = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'faelle', l + '.json'), 'utf8')); const fehlt = BKEYS.filter((k) => !o[k] || !String(o[k]).trim()); check('[design-weich-berater] Texte vollständig: ' + l, !fehlt.length, fehlt); });
@@ -271,7 +271,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich-berater] Beratungsmodus: ber-an, Berater-Startseite, kein Ratsuchenden-Kopf', h.classList.contains('ber-an') && !S.$('bwStart').hidden);
     check('[design-weich-berater] Gruß nach Tageszeit und „Neuer Fall“ oben', ['Guten Morgen', 'Guten Tag', 'Guten Abend'].includes((S.d.querySelector('.bw-gruss') || {}).textContent) && S.$('bwNeu').closest('.bw-top') !== null);
     const kz = (id) => { const e = S.$(id); return e ? e.querySelector('.bw-kpi-z').textContent + '|' + e.querySelector('.bw-kpi-t').textContent : null; };
-    check('[design-weich-berater] Kennzahlen: 3 Fälle, 1 Frist in 7 Tagen (rot); ohne Statistik keine Karte „Beratungen diesen Monat“', kz('bwKpiFaelle') === '3|Fälle' && kz('bwKpiFristen') === '1|Fristen in 7 Tagen' && S.$('bwKpiFristen').classList.contains('bw-kpi-frist') && !S.$('bwKpiBeratungen'), [kz('bwKpiFaelle'), kz('bwKpiFristen'), !!S.$('bwKpiBeratungen')]);
+    check('[design-weich-berater] Kennzahlen: 3 Fälle, 1 Frist in 7 Tagen (rot); ohne Statistik keine Karte „Abgeschlossene Beratungen diesen Monat“', kz('bwKpiFaelle') === '3|Fälle' && kz('bwKpiFristen') === '1|Fristen in 7 Tagen' && S.$('bwKpiFristen').classList.contains('bw-kpi-frist') && !S.$('bwKpiBeratungen'), [kz('bwKpiFaelle'), kz('bwKpiFristen'), !!S.$('bwKpiBeratungen')]);
     check('[design-weich-berater] Farbmarken nur aus vorhandenen Angaben: Alpha Check, Beta Pflege + Bescheid, Gamma keine (Gegenprobe)', marken(S, 'Frau Alpha') === 'check' && marken(S, 'Herr Beta') === 'pflege,bescheid' && marken(S, 'Gamma') === '', [marken(S, 'Frau Alpha'), marken(S, 'Herr Beta'), marken(S, 'Gamma')]);
     check('[design-weich-berater] Frist mit Datum in der Zeile (Alpha), keine erfundene Frist bei Beta/Gamma', /\d{2}\.\d{2}\.\d{4}/.test(zeile(S, 'Frau Alpha').querySelector('.bw-c3').textContent) && /keine/.test(zeile(S, 'Gamma').querySelector('.bw-c3').textContent) && /keine/.test(zeile(S, 'Herr Beta').querySelector('.bw-c3').textContent));
     check('[design-weich-berater] Statistik aus: kein Leistenpunkt „Statistik“ (html.bw-stat-an fehlt)', !h.classList.contains('bw-stat-an'));
@@ -285,7 +285,7 @@ const kontrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y
     check('[design-weich-berater] „Fälle“ in der Leiste setzt den Filter zurück', namen().length === 3 && !S.$('bwFilter'));
     // Statistik einschalten: Karte und Leistenpunkt erscheinen
     K.nav(S, 'einst'); await K.warte(20); S.w.__solo.unterseite('einst', 'fach'); await K.warte(20); S.$('stAnBtn').click(); await K.warte(30); K.nav(S, 'start'); await K.warte(60);
-    check('[design-weich-berater] Statistik an: Karte „Beratungen diesen Monat“ (Zahl aus der Statistik), Leistenpunkt „Statistik“', !!S.$('bwKpiBeratungen') && /^\d+\|Beratungen diesen Monat$/.test(kz('bwKpiBeratungen')) && h.classList.contains('bw-stat-an'), kz('bwKpiBeratungen'));
+    check('[design-weich-berater] Statistik an: Karte „Abgeschlossene Beratungen diesen Monat“ (Zahl aus der Statistik), Leistenpunkt „Statistik“', !!S.$('bwKpiBeratungen') && /^\d+\|Abgeschlossene Beratungen diesen Monat$/.test(kz('bwKpiBeratungen')) && h.classList.contains('bw-stat-an'), kz('bwKpiBeratungen'));
     S.$('navStat').click(); await K.bis(() => S.$('stBereich') && S.$('stBereich').open, 3000);
     check('[design-weich-berater] Leistenpunkt „Statistik“ öffnet die Statistik', S.$('app').getAttribute('data-ansicht') === 'einst' && S.$('stBereich').open);
     check('[design-weich-berater] keine Skriptfehler', !S.errors.length, S.errors);
