@@ -90,7 +90,7 @@ var Arbeitsplatz = (function () {
   }
   function an() { return !!ctx && ctx.an() && weit() && !!ctx.fall(); }
   // Werte vom Papier noch nicht übernommen: erst einmal stehen bleiben (AntragswegApp.bleibt)
-  function bleibt() { var a = window.AntragswegApp; return !!(a && a.bleibt && a.bleibt()); }
+  function bleibt() { var a = window.AntragswegApp; var k = window.Kontoauszug; return !!((a && a.bleibt && a.bleibt()) || (k && k.bleibt && k.bleibt())); } // Kontoauszug: gefundene, nicht übernommene Beträge (Prüfer 26.12.2026)
   function zu() { if (gespraechZu) gespraechZu(); platz = null; platzFall = ''; offenKey = ''; var a = window.AntragswegApp; if (a && a.platzZu) a.platzZu(); }
   // Nur bei echter Änderung setzen: Auch gleiches Setzen meldet der Beobachter, das ergäbe eine Endlosschleife
   function klasse(n, ein) { var l = $('app').classList; if (l.contains(n) !== ein) l[ein ? 'add' : 'remove'](n); }

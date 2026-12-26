@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-26",
- "testdateien": 479,
+ "testdateien": 482,
  "ausgeliefert": [
   "start"
  ],
@@ -10,7 +10,7 @@
   "start": {
    "name": "Start-Version",
    "ausgeliefert": true,
-   "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
+   "quelle": "dist/solo-start.html",
    "funktionen": {
     "gesamt": 541,
     "getestet": 541,
@@ -2364,7 +2364,8 @@
     "test/test-kette-bild-pflege.js",
     "test/test-p4-kleine-listen.js",
     "test/test-pflege-r8.js",
-    "test/test-pflege-start.js"
+    "test/test-pflege-start.js",
+    "test/test-pflege-stufen-browser.js"
    ]
   },
   {
@@ -2402,7 +2403,7 @@
     "test/test-kette-pflege.js",
     "test/test-kette-vorschau-fristen.js",
     "test/test-pflege-r8.js",
-    "test/test-reife-pflege-1213.js"
+    "test/test-pflege-stufen-browser.js"
    ]
   },
   {
@@ -2458,8 +2459,8 @@
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pruefung-fall2.js",
     "test/test-pflege-r8.js",
-    "test/test-variante-gruen.js",
-    "test/test-vertriebsreife-app.js"
+    "test/test-pflege-stufen-browser.js",
+    "test/test-variante-gruen.js"
    ]
   },
   {
@@ -2496,7 +2497,7 @@
     "test/test-kette-pflege.js",
     "test/test-kette-pruefung-fall2.js",
     "test/test-pflege-r8.js",
-    "test/test-reife-pflege-1213.js"
+    "test/test-pflege-stufen-browser.js"
    ]
   },
   {
@@ -2534,7 +2535,7 @@
     "test/test-kette-pflege.js",
     "test/test-pflege-27.js",
     "test/test-pflege-r8.js",
-    "test/test-reife-pflege-1213.js"
+    "test/test-pflege-stufen-browser.js"
    ]
   },
   {
@@ -2602,7 +2603,7 @@
     "test/test-kette-pflege.js",
     "test/test-kette-pruefung-fall2.js",
     "test/test-pflege-r8.js",
-    "tools/brief-generator.js"
+    "test/test-pflege-stufen-browser.js"
    ]
   },
   {
@@ -2693,7 +2694,7 @@
     "test/test-kette-bild-pflege.js",
     "test/test-kette-pflege.js",
     "test/test-pflege-r8.js",
-    "test/test-variante-gruen.js"
+    "test/test-pflege-stufen-browser.js"
    ]
   },
   {
@@ -3254,6 +3255,7 @@
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-vorschau-betraege.js",
+    "test/test-kette-vorschau-einkommen.js",
     "test/test-kette-weitergabe-modul.js"
    ]
   },
@@ -3381,6 +3383,7 @@
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-einkommen.js",
+    "test/test-kette-vorschau-einkommen.js",
     "test/test-runde9-bescheid.js"
    ]
   },
@@ -3554,7 +3557,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "test/test-kette-vorschau-einkommen.js"
    ]
   },
   {
@@ -3980,7 +3984,7 @@
     "test/test-kette-brief-felder.js",
     "test/test-kette-einkommen.js",
     "test/test-kette-vorschau-betraege.js",
-    "test/test-kette-vorschau-personen.js"
+    "test/test-kette-vorschau-einkommen.js"
    ]
   },
   {
@@ -4273,9 +4277,9 @@
    "tests": [
     "test/erweiterungen/e2e-vorschau.js",
     "test/test-fehlerarten-bescheid.js",
+    "test/test-kette-vorschau-einkommen.js",
     "test/test-kette-vorschau-personen.js",
-    "test/test-recht-27.js",
-    "test/test-runde9.js"
+    "test/test-kette-vorschau-zeilen.js"
    ]
   },
   {
@@ -4362,7 +4366,7 @@
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-vorschau-betraege.js",
-    "test/test-kette-vorschau-personen.js"
+    "test/test-kette-vorschau-einkommen.js"
    ]
   },
   {
@@ -4417,6 +4421,7 @@
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-einkommen.js",
+    "test/test-kette-vorschau-einkommen.js",
     "test/test-runde9-bescheid.js"
    ]
   },
@@ -4486,7 +4491,8 @@
    "tests": [
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-einkommen.js",
-    "test/test-kette-vorschau-betraege.js"
+    "test/test-kette-vorschau-betraege.js",
+    "test/test-kette-vorschau-einkommen.js"
    ]
   },
   {
@@ -4503,6 +4509,7 @@
    "tests": [
     "test/test-fehlerarten-bescheid.js",
     "test/test-kette-brief-felder.js",
+    "test/test-kette-vorschau-einkommen.js",
     "test/test-runde9-bescheid.js",
     "test/test-runde9.js"
    ]
@@ -4851,7 +4858,7 @@
     "test/test-brief-generator.js",
     "test/test-fotos-ocr.js",
     "test/test-kette-brief-felder.js",
-    "tools/brief-generator.js"
+    "test/test-kette-vorschau-zeilen.js"
    ]
   },
   {
@@ -4870,7 +4877,7 @@
     "test/test-brief-generator.js",
     "test/test-fotos-ocr.js",
     "test/test-kette-brief-felder.js",
-    "tools/brief-generator.js"
+    "test/test-kette-vorschau-zeilen.js"
    ]
   },
   {
@@ -4904,6 +4911,7 @@
     "test/test-fotos-ocr.js",
     "test/test-kette-brief-felder.js",
     "test/test-kette-brief-foto.js",
+    "test/test-kette-vorschau-zeilen.js",
     "tools/brief-generator.js"
    ]
   },
@@ -4919,7 +4927,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "test/test-kette-vorschau-zeilen.js"
    ]
   },
   {
@@ -4949,7 +4958,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "test/test-kette-vorschau-zeilen.js"
    ]
   },
   {
@@ -4994,7 +5004,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-brief-felder.js"
+    "test/test-kette-brief-felder.js",
+    "test/test-kette-vorschau-zeilen.js"
    ]
   },
   {
@@ -8841,7 +8852,8 @@
    "ausgeblendet": [],
    "getestet": true,
    "tests": [
-    "test/test-kette-start.js"
+    "test/test-kette-start.js",
+    "test/test-pflege-stufen-browser.js"
    ]
   },
   {

@@ -256,6 +256,12 @@ const SEC = { bs: 'p-bescheid', ga: 'p-gsa', wg: 'p-wohngeld', kz: 'p-kiz', pf: 
     ck('[vps-leeren] Jobcenter-Brief wieder „Bescheid“, Teile dazu sichtbar', s.d.querySelector('input[name="bs-briefart"][value="bescheid"]').checked && teilZu() !== vorTeil, vorTeil);
     await rund(null); $('pf-pgb').value = '2'; const n = await stand(); ck('[vps-leeren] neuer Fall: keine Merker aus dem vorigen Gutachten', J((n.pf.st || {}).pf || {}) === '{}', n.pf); }
 
+  // ---------- [vps-rueckforderung] Fallwechsel: Rückforderung des vorigen Falls ganz weg, in allen vier Prüfungen (Fund 26.12.2026, ernst: Daten eines anderen Falls sichtbar) ----------
+  for (const [p, art] of [['bs', 'jc'], ['ga', 'sa'], ['wg', 'wg'], ['kz', 'fk']]) { const sec = $(SEC[p]), kopf = () => sec.querySelector('.card h2').textContent, platz = () => { const b = $(p + '-fristbox'); return b && b.previousElementSibling ? b.previousElementSibling.tagName + '|' + b.previousElementSibling.textContent.slice(0, 40) : ''; };
+    w.PruefpaketLeeren(); await K.warte(0); const h0 = kopf(), p0 = platz(); w.PruefpaketLesen.fuelle(art, { felder: {}, unterart: 'aufhebung', erstattung: 312.5, datum: null }, null); await K.warte(0);
+    ck('[vps-rueckforderung] ' + p + ' Vorbedingung: Rückforderung mit Betrag zu sehen', sec.classList.contains('pp-rf') && /312,50/.test(($(p + '-rf') || {}).textContent || ''), [sec.className, kopf()]);
+    w.PruefpaketLeeren(); await K.warte(0); ck('[vps-rueckforderung] ' + p + ': nach dem Fallwechsel kein Kasten, kein Betrag, alte Überschrift und alter Platz', !sec.classList.contains('pp-rf') && !$(p + '-rf') && !$(p + '-rf-rechner') && !/312,50/.test(sec.textContent) && kopf() === h0 && platz() === p0, [kopf(), h0, platz(), p0]); }
+
   // ---------- 13. Zweiter Pflege-Bescheid: anderer Fall oder derselbe? ----------
   { const pkBrief = (kasse, datum, nr) => kasse + '\nMusterweg 1\n91054 Erlangen\n\n' + (nr ? 'Versichertennummer: ' + nr + '\n' : '') + 'Datum: ' + datum + '\n\nBescheid über Leistungen der Pflegeversicherung\n\nSehr geehrte Damen und Herren,\nSie erhalten Leistungen nach Pflegegrad 2.\n\nRechtsbehelfsbelehrung: Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben.\n';
     for (const [name, kopf, text, karten, haken, hinweis] of [

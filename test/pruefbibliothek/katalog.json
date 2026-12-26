@@ -7315,7 +7315,9 @@
    "art": "automatisch",
    "risiko": "hoch",
    "test": [
-    "test/test-kette-vorschau-personen.js"
+    "test/test-kette-vorschau-personen.js",
+    "test/test-kette-vorschau-einkommen.js",
+    "test/test-kette-vorschau-zeilen.js"
    ],
    "fassungen": [
     "start"

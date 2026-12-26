@@ -3449,6 +3449,8 @@ Ergebnis: Pflegegrad 2`;
     for (const k of Object.keys(ohneRbbStand)) delete ohneRbbStand[k];
     // Art des vorigen Briefs (Widerspruchsbescheid → Klage, Aufhebung/Rückforderung) darf nicht am nächsten Brief hängen bleiben (Prüfer #364,
     // Fehlerart „Rest des vorigen Briefs“ → falscher Rechtsbehelf)
+    // Rückforderung: Kasten, Betrag und Überschrift sofort zurück (vor rfSatz, das den alten Platz des Frist-Kastens kennt). Sonst stand die Rückforderung des vorigen Falls im neuen (ernst, 26.12.2026, Test [vps-rueckforderung])
+    for (const p of Object.keys(PT_ART)) { delete unterartStand[p]; delete erstattungStand[p]; rfAnsicht(p); }
     for (const st of [unterartStand, erstattungStand, rfSatz, mehrStand, mietStand, tabHh, briefStand, fristGemerkt]) for (const k of Object.keys(st)) delete st[k];
     zeigePfArt(); zeigePflege(); zeigeBescheid(); zeigeGSA(); zeigeWG(); zeigeKiZ(); zeigeNK();
     for (const f of Object.values(fristNeu)) f();
