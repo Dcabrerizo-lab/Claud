@@ -1574,6 +1574,10 @@ Betrifft SoLo Start (gemeinsamer Code). Je Fund ein Test für die ganze Fehlerar
 | PC, Reiter „Ordner und Weitergabe“ im geöffneten Fall: nur dieser Fall, keine Namen anderer Fälle; alle Fälle unter „← Alle Fälle“ (26.12.2026) | ✓ | `ap-ordner-fall` |
 | Akte sagt „kein Unterhalt“ (0), Check ohne Antwort: Bei Alleinerziehenden zählt die 0 als Antwort, beim Paar keine Meldung (26.12.2026) | ✓ | `akte-check-unterhalt0` |
 | Menü mit drei Strichen und Auftakt: 13 Sprachen, Handy und PC, Schrift 100/200 %, Zurück-Taste (David 26.12.2026); Browser-Zurück aus Antrag und Einstellungen führt nie aus SoLo hinaus | ✓ | `menue`, `zurueck-blatt` |
+| Bescheid prüfen (Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag): Ist das Formular offen, stehen die Einlese-Knöpfe in einer Zeile zum Aufklappen; nichts gelesen: Knöpfe bleiben offen; Beschriftungen bei den Personen so groß wie die übrigen (Ü6, 26.12.2026) | ✓ | `einlese-zeile` |
+| Mitten im Antrag in die Einstellungen und „Zurück“: dieselbe Seite im Antrag, derselbe Weg zurück; nie in einem anderen Vorgang (26.12.2026) | ✓ | `antrag-stelle` |
+| Kontoauszug: Beträge gefunden, aber nicht übernommen, und das Blatt soll zu (Zurück, Abbrechen, Zurück-Taste, Menü): einmal nachfragen; nichts gefunden: keine Frage (26.12.2026) | ✓ | `konto-weg` |
+| Fertiger Antrag ohne Formular: Kinder ohne Namen werden nur unter den Kindern im Antrag gezählt; neben einem Enkelkind „Kind“, nie „2. Kind“ (26.12.2026) | ✓ | `af-kind-zaehlen` |
 | Links der Stellen (Link-Prüfung 14.12.2026, Issue #368, abgearbeitet 19.12.2026): Alb-Donau-Kreis (Impressum), Jobcenter Alb-Donau Standort Ulm, Niefern-Öschelbronn, Zwickau Wohngeldbehörde, Bitburg Sozialamt, Bad Homburg (Wohnungsamt, Unterhaltsvorschuss) auf die heutige amtliche Seite derselben Stelle umgestellt; Anschriften dort abgeglichen, keine geändert | ✓ | `link-korrekturen` |
 
 ## Hat sich etwas geändert? (25.12.2026, Rechenteil `src/aenderung.js`, Ansicht `src/aenderung-app.js`)

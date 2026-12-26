@@ -123,11 +123,11 @@ var AntragFertig = (function () {
   function jeKind(zeilen, a, feld) {
     var alle = a.personen.filter(function (p, n) { return n && p.rolle === 'kind'; }), eigen = function (p) { return !(feld === 'uvg' && (p.uvg || {}).eigen === 'nein'); }, l = alle.filter(function (p) { return (p[feld] || {}).status === 'beantragen' && eigen(p); }), viele = l.length > 1;
     return zeilen.map(function (z) { return { z: z, p: z.wer ? a.personen[z.wer] : null }; }).filter(function (x) { return !x.p || eigen(x.p); }).map(function (x) {
-      var z = x.z, p = x.p, t = txt(z.gruppe); if (!p || NUR_PERSON.test(t)) return z; if (FUER_ALLE.test(t) && !(viele && z.andererElternteil)) return Object.assign({}, z, { gleich: true }); var kopf = /^Kind(:|$)/.test(t), wer = kindName(p, alle);
+      var z = x.z, p = x.p, t = txt(z.gruppe); if (!p || NUR_PERSON.test(t)) return z; if (FUER_ALLE.test(t) && !(viele && z.andererElternteil)) return Object.assign({}, z, { gleich: true }); var kopf = /^Kind(:|$)/.test(t), wer = kindName(p, l.indexOf(p) >= 0 ? l : alle);
       return Object.assign({}, z, { gruppe: kopf && !ganz(p) ? wer : /^Kind:/.test(t) || (kopf && viele) ? 'Kind: ' + wer : viele ? wer + ': ' + t : t });
     });
   }
-  // Ohne Namen gezählt; gleicher Name: Geburtsdatum dazu, sonst liefen zwei Kinder unter einer Überschrift zusammen
+  // Ohne Namen gezählt, nur unter den Kindern im Antrag (neben einem Enkelkind ist das eigene „Kind“, nicht „2. Kind“); gleicher Name: Geburtsdatum dazu, sonst liefen zwei Kinder unter einer Überschrift zusammen
   function kindName(p, alle) {
     var n = ganz(p), nr = alle.indexOf(p) + 1 + '. Kind'; if (!n) return alle.length > 1 ? nr : 'Kind'; var gleich = alle.filter(function (q) { return ganz(q) === n; }); if (gleich.length < 2) return n;
     var g = K().datum(p.geb); return n + ' (' + (g && gleich.filter(function (q) { return K().datum(q.geb) === g; }).length === 1 ? 'geboren ' + g : nr) + ')';
