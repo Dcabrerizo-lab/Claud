@@ -8329,6 +8329,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "ae-naht",
+   "bereich": "Bedienung",
+   "pruefung": "Naht zwischen „Das ändert sich für dich“ und der Klärung Check gegen Antrag: Solange ein Widerspruch offen ist, bleibt die Erinnerung ans Ende der Bewilligung, sonst führt eine kleine Karte zur Klärung; nie ein Vergleich mit ungeklärten Angaben; nach „Später“ oder „Übernehmen“ sofort die richtige Karte",
+   "herkunft": "Opus-Prüfung 26.12.2026 (einbau-2 16a082dd)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-akte-check-app.js#naht-karte"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ae-rs",
    "bereich": "Bedienung",
    "pruefung": "Ansicht für Ratsuchende im Beratungsmodus: Änderungs-Hinweis ansehen ja, beantworten, ändern und wegklicken nein",
