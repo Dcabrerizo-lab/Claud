@@ -1326,7 +1326,7 @@
   // Rückmeldung „Ergebnis passt nicht zu meinem Bescheid“: E-Mail-Entwurf an die Kontaktadresse aus dem Impressum.
   // Enthält nur App-Version und die Einstufungen (auf Deutsch), keine Angaben aus dem Fragebogen. Gesendet wird nur, wenn die Person es selbst tut.
   var KONTAKT = 'd.cabrerizo@gmx.de', APPVERSION = '/*VERSION*/';
-  function tDe(k, p) { var l = lang, e = einfachSprache; lang = 'de'; einfachSprache = false; try { return t(k, p); } finally { lang = l; einfachSprache = e; } } // immer die Standardtexte (Rückmeldung an den Anbieter)
+  // tDe (oben): immer die deutschen Standardtexte
   function feedbackMail(results) {
     var z = results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).slice(0, 25)
       .map(function (r) { return '- ' + r.name + ': ' + tDe('lvl.' + r.level) + ' (' + tDe('h.' + r.hl) + ')'; });
@@ -1704,10 +1704,10 @@
   }
   function meistSatz(out) {
     var top = meistTop(out);
-    return top ? t('res.meist', { was: top.was, betrag: wegBetrag(top.b) }) : '';
+    return top ? t(faelleAn() ? 'bw.res.meist' : 'res.meist', { was: top.was, betrag: wegBetrag(top.b) }) : '';
   }
   function kopfErgebnis(ja, passend, out) {
-    var h = $('h-res'), key = ja > 0 ? 'res.h' : 'res.h';
+    var h = $('h-res'), key = faelleAn() ? 'bw.res.h' : 'res.h';
     h.setAttribute('data-t', key); h.textContent = t(key);
     var satz = $('resSatz'), meist = out ? meistSatz(out) : '';
     satz.hidden = !(passend > 0);
@@ -4476,6 +4476,11 @@
     if (!$('mappe').hidden) { closeMappe(); return true; }
     return false;
   }
+  // Am PC bleibt die Leiste auch über Antrag, Mappe und Ausfüllhilfe stehen (docs/SEITEN-AUFBAU.md): Wer dort wechselt, schließt das Blatt. Angefangenes ist gespeichert
+  function leisteBlattZu() {
+    if (!$('ergBlatt').hidden) ebSchliessen(); if (window.Klient && Klient.offen()) Klient.schliessen(); if (!$('legal').hidden) closeLegal(); if (window.Kontoauszug && Kontoauszug.offen()) Kontoauszug.schliessen();
+    if (window.AntragswegApp && AntragswegApp.offen()) AntragswegApp.schliessen(); if (window.Ausfuellhilfe && Ausfuellhilfe.offen()) Ausfuellhilfe.schliessen(); if (!$('mappe').hidden) closeMappe();
+  }
   // Vorwärts (Browser, Wischen vom rechten Rand): die Ebene wieder öffnen, soweit sie sich aus dem Pfad ergibt
   function navVor(pfad) {
     var t2 = String(pfad || '').split('/'), a = t2[0], sub = t2[1] || '';
@@ -6870,6 +6875,8 @@
     var pcName = function (id) { return lang === 'de' ? Rules.NAMES[id] || id : t('n.' + id); }, PC_ANTRAG = { kinderzuschlag: 'kiz', pflegegrad: 'pflege', sozialhilfe: 'gsa', unterhaltsvorschuss: 'uvg', bildung: 'but' }; // Fragen-Tabelle → Leistung
     PcAnsicht.init({
       t: t, lang: function () { return lang + (einfachSprache ? '-e' : ''); }, ansicht: function () { return aktAnsicht; }, vorgang: function () { var a = tresor && tresor.bereit() ? tresor.aktiv() : null; return a ? a.id : ''; },
+      blattZu: leisteBlattZu, unterseite: function (a) { return a === 'briefe' ? ($('checkBox').hidden ? '' : briefArt || '') : a === 'pflegestart' ? (pu.schritt === 'wahl' ? '' : pu.schritt) : a === 'einst' || a === 'ordner' ? usAktiv[a] || '' : ''; }, // Seitenliste links am PC
+      puGehe: function (z) { if (z === 'pg') puOeffnen('pg'); else paOeffnen(true); },
       berater: function () { return faelleAn(); }, angeben: angeben, // Reiter „Ergebnis“ im Arbeitsplatz: Sprung zu einer fehlenden Angabe
       stand: function () { var r = ''; ['lotse.akte', 'lotse.state'].forEach(function (k) { Store.get(k, function (v) { r += v || ''; }); }); return r; }, // hat sich etwas geändert? (Zahl der offenen Fragen neu zählen)
       ergebnis: function () { return started && lastOut ? lastOut.results.filter(function (r) { return r.level === 'ja' || r.level === 'vielleicht'; }).map(function (r) { return { id: r.id, name: pcName(r.id), stufe: r.level, stufeText: t('lvl.' + r.level) }; }) : []; },
@@ -6894,6 +6901,7 @@
   if (window.Arbeitsplatz) {
     var apInhalt = function () { return started && edited && lastOut ? zsDe(function () { return kbInhalt(null); }) : null; };
     Arbeitsplatz.init({
+      blattZu: leisteBlattZu,
       an: faelleAn, ansicht: function () { return aktAnsicht; }, unterseite: function () { return usAktiv.ordner || ''; },
       fall: function () { var a = faelleAn() ? tresor.aktiv() : null; return a ? { id: a.id, name: (window.Faelle && a.name ? Faelle.anzeige(a.id) : '') || a.name || 'ohne Namen' } : null; }, // wie in der Fallliste: Kürzel und Unterscheidung bei gleichen Namen
       haushalt: function () { if (!started || !edited) return ''; var k = kinderZahl(); return (state.adults === 2 ? '2 Erwachsene' : '1 erwachsene Person') + (k ? ', ' + (k === 1 ? '1 Kind' : k + ' Kinder') : ''); },

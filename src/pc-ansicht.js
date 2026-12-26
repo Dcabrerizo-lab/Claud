@@ -10,7 +10,7 @@
 /* exported PcAnsicht */
 var PcAnsicht = (function () {
   'use strict';
-  var ctx = null, breit = null, planung = null, gewaehlt = '', letzter = { start: '', schritte: '', erg: '' }, alleFragen = false, vorher = '', fall = '', zahlen = { stand: '', n: {} };
+  var ctx = null, breit = null, planung = null, gewaehlt = '', letzter = { start: '', schritte: '', erg: '', seiten: '' }, alleFragen = false, vorher = '', fall = '', zahlen = { stand: '', n: {} };
   function $(id) { return document.getElementById(id); }
   function t(k, p) { return ctx.t(k, p); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -23,7 +23,7 @@ var PcAnsicht = (function () {
   function zeichnen() {
     if (!ctx || !$('pcStart')) return; var ein = an(), a = ctx.ansicht(), app = $('app'), b = false; leiste(); if (a !== 'leistungen' || fall !== ctx.vorgang()) { alleFragen = false; fall = ctx.vorgang(); } klasse(document.documentElement, 'pc-rs', ein);
     if (ein && a === 'start') start(); else leeren('pcStart', 'start');
-    b = beraterErg(app, a); klasse(app, 'pc-fragen', b && alleFragen);
+    seitenliste(app, a); b = beraterErg(app, a); klasse(app, 'pc-fragen', b && alleFragen);
     if (ein && a === 'leistungen' && app.classList.contains('sf-frage')) schritte(); else if (b && alleFragen) zurueckLeiste(); else leeren('pcSchritte', 'schritte');
     if ((ein && a === 'leistungen' && app.classList.contains('sf-erg')) || (b && !alleFragen)) ergebnis(b); else { leeren('pcErg', 'erg'); frei(); }
   }
@@ -31,6 +31,21 @@ var PcAnsicht = (function () {
   function leiste() {
     var n = $('appnav'), app = $('app'), s = app.querySelector(':scope > .shell'), vorn = weit(), f; if (!n || !s || n.parentNode !== app || !!(n.compareDocumentPosition(s) & 4) === vorn) return;
     f = n.contains(document.activeElement) ? document.activeElement : null; app.insertBefore(n, vorn ? s : s.nextSibling); if (f) f.focus({ preventScroll: true });
+  }
+  // Links die Geschwister der offenen Unterseite (Einstellungen, Mein Ordner, Briefe, Pflege): dieselben Knöpfe wie auf der Übersicht, rechts eine Sache. Auf der Übersicht selbst steht nichts doppelt
+  function zeilenAus(sel, aktiv) { return [].filter.call(document.querySelectorAll(sel), function (b) { return !b.disabled && !(b.closest('li') && b.closest('li').hidden); }).map(function (b) { var x = b.querySelector('b'), k = b.getAttribute('data-seite') || b.id; return { id: k, titel: (x || b).textContent.trim(), an: k === aktiv, fn: function () { b.click(); } }; }); }
+  function geschwister(a) {
+    var u = ctx.unterseite(a); if (a === 'pflege') return { h: t('home.pflege'), l: [{ id: 'pg', titel: t('pu.hilfe'), fn: function () { ctx.puGehe('pg'); } }, { id: 'pa', titel: t('pu.schaetzen'), an: true }] }; if (!u) return null;
+    if (a === 'einst') return { h: t('nav.einst'), l: zeilenAus('#einstListe .zeile[data-seite]', u) };
+    if (a === 'ordner') return ctx.berater() ? null : { h: t('nav.ordner'), l: zeilenAus('#ordnerKarten .zeile', u === 'fristen' ? 'or-fristliste' : 'or-' + u) };
+    if (a === 'briefe') return { h: t('briefe.h'), l: zeilenAus('#briefKacheln .zeile', u === 'an' || u === 'af' ? 'brief-ab' : 'brief-' + u) };
+    if (a === 'pflegestart') return { h: t('home.pflege'), l: [{ id: 'pg', titel: t('pu.hilfe'), an: true }, { id: 'pa', titel: t('pu.schaetzen'), fn: function () { ctx.puGehe('pa'); } }] };
+    return null;
+  }
+  function seitenliste(app, a) {
+    var g = weit() && !app.classList.contains('pm') ? geschwister(a) : null; if (g && g.l.length < 2) g = null; klasse(app, 'pc-mit-liste', !!g); if (!g) { leeren('pcSeiten', 'seiten'); return; }
+    var b = neu('pcSeiten', 'seiten', [a, g.h, g.l]); if (!b) return; b.setAttribute('aria-label', g.h); b.appendChild(el('h3', 'pc-h3', g.h)); var ul = el('ul', 'pc-hilfen');
+    g.l.forEach(function (x) { var li = el('li'), k = knopf('pc-hilfe', x.titel, function () { if (!x.an && x.fn) { x.fn(); planen(); } }, 'pcL-' + x.id); if (x.an) k.setAttribute('aria-current', 'page'); li.appendChild(k); ul.appendChild(li); }); b.appendChild(ul);
   }
   // Reiter „Ergebnis“ im Arbeitsplatz der Beratungsstelle: dieselbe Aufteilung (Liste, eine Karte). Der ganze Fragebogen kommt nur auf Wunsch dazu: Die Angaben stehen im Reiter „Angaben“.
   // Nicht in der zweisprachigen Ansicht (dort stehen beide Sprachen nebeneinander) und nicht, solange der Check Schritt für Schritt läuft.
@@ -108,6 +123,11 @@ var PcAnsicht = (function () {
       $('cards').addEventListener('click', function (e) { var k = e.target.closest && e.target.closest('[data-angeben]'); if (!k || alleFragen || $('pcErg').hidden || !beraterErg(app, ctx.ansicht()) || window.Schritte.weg() !== 'alles') return; e.preventDefault(); e.stopPropagation(); springe(k.getAttribute('data-angeben'), k.getAttribute('data-felder').split(' ')); }, true); }
     // Einstellungen aus der Leiste: Rückweg merken wie beim Zahnrad (src/design.js)
     var e = document.querySelector('#appnav [data-ansicht="einst"]'); if (e) e.addEventListener('click', function () { if (document.documentElement.classList.contains('pc-rs') && window.Design && window.Design.merken) window.Design.merken(); }, true);
+    ['ordnerKarten', 'briefKacheln', 'checkBox', 'puInhalt', 'v-einst', 'v-ordner'].forEach(function (id) { if ($(id)) new M(planen).observe($(id), { childList: true, attributes: true, subtree: /^v-/.test(id), attributeFilter: ['hidden'] }); });
+    // Blatt offen (Antrag, Mappe, Ausfüllhilfe) und ein Bereich der Leiste angetippt: erst das Blatt schließen
+    // Getippte Zahl im Check: beim Wechsel über die Leiste übernehmen; Ungültiges bleibt einmal mit Hinweis stehen (auch am Handy)
+    $('appnav').addEventListener('click', function (e) { if (!e.target.closest || !e.target.closest('[data-ansicht]') || ctx.ansicht() !== 'leistungen' || app.classList.contains('pm') || !window.Schritte || !window.Schritte.darfWeg || window.Schritte.weg() !== 'schritt') return; if (!window.Schritte.darfWeg()) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
+    $('appnav').addEventListener('click', function (e) { if (weit() && app.classList.contains('pm') && e.target.closest && e.target.closest('[data-ansicht]')) ctx.blattZu(); }, true);
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
   return { init: init, zeichnen: planen, waehlen: waehlen };

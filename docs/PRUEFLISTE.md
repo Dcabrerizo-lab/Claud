@@ -1601,6 +1601,12 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Kleine Listen (25.12.2026): Aufrechnung beim Sozialamt bis 30 % der Regelbedarfsstufe 1 je leistungsberechtigter Person (§ 26 Abs. 2 SGB XII, gesetze-im-internet.de/sgb_12/__26.html, abgerufen 25.12.2026), Zahl der Personen unklar → kein „mehr als üblich“; Kind ab 18 und „niemand in Ausbildung“: Kindergeld nur möglich (§ 32 Abs. 4 EStG), Kinderzuschlag und Bildung und Teilhabe mit Begründung; Strom in der Miete nur abziehen, wenn der Mietvertrag einen eigenen Betrag nennt (§ 9 Abs. 2 Nr. 3 WoGG) | ◐ Fable-Rechtsprüfung offen | `kl-aufr` `kl-jung` `kl-konto` |
 | Frist aus einem Brief: Datum berichtigt und noch einmal gemerkt ersetzt die alte Frist, „Rückgängig“ holt sie zurück; nach gespeichertem Ankunftstag bleiben Briefdatum und Ankunftstag änderbar (25.12.2026) | ✓ | `kl-frist` |
 
+## Seitenaufbau und PC-Ansicht (25.12.2026, Regeln: `docs/SEITEN-AUFBAU.md`)
+
+| Regel | Status | Test |
+|---|---|---|
+| „ändern“ aus dem Ergebnis: Die Startseite bleibt im Verlauf, Browser-Zurück verlässt die App nicht; getippte Zahl geht beim Wechsel über die Leiste mit | ✓ | `zurueck` `eingabe` |
+| Jede Seite im selben Rahmen: Leiste oder Menü, linker Rand, ein Hauptknopf, Weg zurück, weißer Grund am PC, Überschrift nicht verdeckt | ✓ | `seiten-aufbau` `bausteine` |
 ## Prüfvermerk (25.12.2026) – BAföG und laufender Kinderzuschlag, Belege nachgezogen (Marken `bafoegantrag`, `fragenbafoeg`)
 
 | Regel | Status | Test |

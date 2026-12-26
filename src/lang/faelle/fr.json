@@ -10,6 +10,8 @@
  "bw.such.label": "Chercher un cas : nom ou référence",
  "bw.such.leeren": "Effacer la recherche",
  "bw.such.nichts": "Aucun cas ne correspond à « {q} ».",
+ "bw.res.h": "Résultat",
+ "bw.res.meist": "Apporte le plus : {was}, {betrag}.",
  "bw.th.fall": "Cas (nom ou référence)",
  "bw.th.geaendert": "Dernière modification",
  "bw.th.frist": "Prochain délai",

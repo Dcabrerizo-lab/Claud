@@ -35,7 +35,7 @@ Rahmen.fuss(r.rechts, { haupt: { text: 'Weiter', fn: weiter }, neben: [{ text: '
 
 | Klasse | Wofür |
 |---|---|
-| `.rahmen`, `.rahmen-links`, `.rahmen-rechts` | Zwei Spalten ab 1024 px; darunter und bei großer Schrift eine Spalte, links versteckt |
+| `.rahmen`, `.rahmen-links`, `.rahmen-rechts` | Zwei Spalten ab 1024 px. Am Handy und bei großer Schrift eine Spalte, die Liste steht unter dem Inhalt. Mit `nurPc: true` entfällt sie dort: nur erlaubt, wenn dieselbe Liste anders erreichbar ist |
 | `.rahmen-fuss` | Knöpfe: erst der Hauptknopf, dann die anderen als Link |
 | `.pc-knopf`, `.pc-haupt`, `.pc-link` | Knopf, Hauptknopf (höchstens einer je Seite), Link |
 | `.pc-liste`, `.pc-tabelle`, `.pc-mehr` | Liste, Tabelle, Aufklappen |
