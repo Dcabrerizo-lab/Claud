@@ -121,12 +121,28 @@ var Statistik = (function () {
   // unterdrücktem Monat) – diese Zahl ergibt sich ohnehin aus den sichtbaren Werten, verrät also nichts. Andere Summen (je Kategorie, über
   // alles) gibt es in Übersicht, CSV und Jahresübersicht nicht. Test [stat-rueckrechnung].
   function jahrAnzeige(r) {
-    var klein = r.monate.filter(function (x) { return x > 0 && x < 3; }).length;
-    if (!klein) return anzeige(r.jahr); // auch bei kleiner Summe nur die Untergrenze: sonst verriete „unter 3“ gegenüber „mindestens …“ die Werte
-    var bekannt = r.monate.reduce(function (a, x) { return x >= 3 ? a + x : a; }, 0);
+    var mind = r.mind || {}, klein = r.monate.filter(function (x) { return x > 0 && x < 3; }).length;
+    if (!klein && !r.offen && !Object.keys(mind).length) return anzeige(r.jahr); // auch bei kleiner Summe nur die Untergrenze: sonst verriete „unter 3“ gegenüber „mindestens …“ die Werte
+    var bekannt = r.monate.reduce(function (a, x, i) { return x >= 3 ? a + (mind[i] ? 3 : x) : a; }, 0);
     return 'mindestens ' + (bekannt + klein);
   }
   function anzeige(n) { return n > 0 && n < 3 ? 'unter 3' : String(n); }
+  function anzeigeMonat(r, i) { return r.mind && r.mind[i] ? 'mindestens 3' : anzeige(r.monate[i]); }
+  // Sprachen: Jeder neue Vorgang zählt einmal bei „Angelegte Vorgänge“ und einmal bei seiner Sprache. Steht nur eine Sprache auf „unter 3“, ließe sich ihr Wert
+  // aus der Zahl der Vorgänge ausrechnen. Gleicher Schutz wie bei den Beratungen (StatBeratung.schutz): Ein zweiter Wert steht nur als „mindestens 3“ da;
+  // gibt es keinen passenden, steht der Monat ohne Aufteilung in einer eigenen Zeile. Test [kl3-sprache]
+  function sprachenSchuetzen(zeilen) {
+    var sp = zeilen.filter(function (r) { return r.kat === 'sprache'; }); if (!sp.length || !SB()) return zeilen;
+    var zu = { kat: 'sprache', code: 'zusammen', name: 'Alle Sprachen zusammen (zu wenige Vorgänge, um sie aufzuteilen)', monate: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], jahr: 0 };
+    zu.monate.forEach(function (x, i) {
+      var w = sp.map(function (r) { return r.monate[i]; }), s = SB().schutz(w);
+      if (s.summeZu) sp.forEach(function (r) { zu.monate[i] += r.monate[i]; zu.jahr += r.monate[i]; r.jahr -= r.monate[i]; r.monate[i] = 0; });
+      else s.texte.forEach(function (t, k) { if (t === 'mindestens 3') (sp[k].mind = sp[k].mind || {})[i] = true; });
+    });
+    if (!zu.jahr) return zeilen;
+    sp.forEach(function (r) { r.offen = true; }); // Jahreswert nur noch als Untergrenze
+    return zeilen.filter(function (r) { return r.kat !== 'sprache' || r.jahr > 0; }).concat([zu]);
+  }
   // Zeilen eines Jahres: [{ kat, code, name, monate: [12 Zahlen], jahr }] in fester Reihenfolge (Kategorie, dann Name)
   // zeit: Zeitraum aus StatBeratung.zeitraum (Quartal, Monat); ohne: ganzes Jahr
   function tabelle(m, jahr, zeit) {
@@ -136,10 +152,10 @@ var Statistik = (function () {
       var mo = jahr + '-' + zwei(i), w = (m || {})[mo]; if (!w) continue;
       Object.keys(w).forEach(function (k) { var e = z[k] || (z[k] = { monate: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }); e.monate[i - 1] += w[k]; });
     }
-    return Object.keys(z).map(function (k) {
+    return sprachenSchuetzen(Object.keys(z).map(function (k) {
       var p = k.split('|'), e = z[k];
       return { kat: p[0], code: p[1], name: (eigen(namen(p[0]), p[1]) && namen(p[0])[p[1]]) || (frueher(p[0], p[1]) && FRUEHER[p[1]]) || 'Früherer Eintrag (' + p[1] + ')', monate: e.monate, jahr: e.monate.reduce(function (a, b) { return a + b; }, 0) };
-    }).sort(function (a, b) { return KAT.indexOf(a.kat) - KAT.indexOf(b.kat) || a.name.localeCompare(b.name, 'de'); });
+    })).sort(function (a, b) { return KAT.indexOf(a.kat) - KAT.indexOf(b.kat) || a.name.localeCompare(b.name, 'de'); });
   }
   // CSV für Excel: UTF-8 mit BOM, Semikolon, CRLF; Spalten Monat;Kategorie;Merkmal;Wert (Wert „unter 3“ bei 1 und 2). Je Merkmal eine Zeile
   // je Monat mit Wert und eine Zeile „JJJJ gesamt“. Zellen, die mit = + - @ Tab oder Wagenrücklauf beginnen, bekommen ein ' davor.
@@ -148,7 +164,7 @@ var Statistik = (function () {
     var z = ['Monat;Kategorie;Merkmal;Wert'];
     if (e) SB().csvZeilen(e, zeit, t).forEach(function (x) { z.push(x.map(csvFeld).join(';')); });
     tabelle(m, jahr, zeit).forEach(function (r) {
-      r.monate.forEach(function (n, i) { if (n) z.push([jahr + '-' + zwei(i + 1), KAT_DE[r.kat], r.name, anzeige(n)].map(csvFeld).join(';')); });
+      r.monate.forEach(function (n, i) { if (n) z.push([jahr + '-' + zwei(i + 1), KAT_DE[r.kat], r.name, anzeigeMonat(r, i)].map(csvFeld).join(';')); });
       z.push([(zeit ? zeit.kurz : jahr) + ' gesamt', KAT_DE[r.kat], r.name, jahrAnzeige(r)].map(csvFeld).join(';'));
     });
     if (z.length > 1 && SB()) z.push([zeit ? zeit.kurz : jahr, 'Hinweis', SB().PRUEFEN, ''].map(csvFeld).join(';'));
@@ -184,7 +200,7 @@ var Statistik = (function () {
     if (!rows.length && !mehr.length) b.push({ t: 'p', text: 'Für ' + (zeit ? zeit.text : jahr) + ' ist nichts gezählt.' });
     rows.forEach(function (r) {
       if (r.kat !== kat) { kat = r.kat; b.push({ t: 'h', text: KAT_DE[kat] }); }
-      var mo = r.monate.map(function (n, i) { return n ? MONATE[i] + ' ' + anzeige(n) : ''; }).filter(Boolean).join(', ');
+      var mo = r.monate.map(function (n, i) { return n ? MONATE[i] + ' ' + anzeigeMonat(r, i) : ''; }).filter(Boolean).join(', ');
       b.push({ t: 'li', text: r.name + ': ' + jahrAnzeige(r) + (zeit && !zeit.ganz ? ' (' : ' im Jahr (') + mo + ')' });
     });
     return [{ blocks: b }];
@@ -206,7 +222,7 @@ var Statistik = (function () {
         var t = el('table'), kopf = el('tr'); kopf.appendChild(el('th', 'Merkmal')); MONATE.forEach(function (x) { kopf.appendChild(el('th', x)); }); kopf.appendChild(el('th', zeit && !zeit.ganz ? 'Zusammen' : 'Jahr'));
         var th = el('thead'); th.appendChild(kopf); t.appendChild(th); tb = el('tbody'); t.appendChild(tb); w.appendChild(t);
       }
-      var tr = el('tr'); tr.appendChild(el('th', r.name)); r.monate.forEach(function (n) { tr.appendChild(el('td', n ? anzeige(n) : '–')); }); tr.appendChild(el('td', jahrAnzeige(r)));
+      var tr = el('tr'); tr.appendChild(el('th', r.name)); r.monate.forEach(function (n, i) { tr.appendChild(el('td', n ? anzeigeMonat(r, i) : '–')); }); tr.appendChild(el('td', jahrAnzeige(r)));
       tb.appendChild(tr);
     });
     return w;
