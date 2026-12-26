@@ -2007,7 +2007,7 @@
   // dass es nicht zum Unterhaltsvorschuss gehört; der braucht es nicht, sein Antrag hat ein eigenes Blatt. Ist nur der Unterhaltsvorschuss gewählt, bleibt die Anschrift weg
   function sheetText() {
     var s = state, L = [], alle = pickedIds(), zu = alle.filter(function (r) { return ortGeheim(r.id); }), frei = alle.filter(function (r) { return zu.indexOf(r) < 0; }), og = zu.length > 0 && !frei.length, name = function (r) { return r.name; };
-    L.push('Angabenblatt zu meinem Antrag', '(Selbstauskunft aus SoLo – Sozialleistungslotse, Regeln Stand ' + Rules.RULES.stand + ')'); if (zu.length && frei.length) L.push('Nur für: ' + frei.map(name).join(', ') + '. Nicht abgeben bei: ' + zu.map(name).join(', ')); L.push('');
+    L.push('Angabenblatt zu meinem Antrag', '(Selbstauskunft aus SoLo – Sozialleistungslotse, Regeln Stand ' + Rules.RULES.stand + ')'); if (zu.length && frei.length) L.push('Nur für: ' + frei.map(name).join(', ') + '.', 'Dieses Blatt nicht beim Jugendamt (Unterhaltsvorschuss) abgeben.'); L.push('');
     L.push('Name: ' + blank(person.name), 'Geburtsdatum: ' + blank(Fmt.gebDatum(person.geb)), 'Anschrift: ' + (og ? 'teile ich gesondert mit' : blank(person.strasse) + ', ' + blank(person.ort)));
     if (!og && person.tel && person.tel.trim()) L.push('Telefon: ' + person.tel.trim());
     L.push('', 'Haushalt: ' + haushaltZeile());

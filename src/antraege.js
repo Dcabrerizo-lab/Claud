@@ -172,7 +172,7 @@ var Antraege = (function () {
     var wid = e.s === 'wid', leist = f.leistung || '[Leistung]';
     var basis = wid ? e.wid : e.ab, dat = basis ? datumDe(basis) : '[Datum]';
     var ich = (f.ich || []).filter(Boolean).slice(0, 4), an = (f.an || []).filter(Boolean).slice(0, 6);
-    var b = (ich.length ? ich : [f.geheim ? '[Name]' : '[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', (f.ort || '[Ort]') + ', ' + (f.datum || '[Datum]'), '',
+    var b = (ich.length ? ich : [f.geheim ? '[Name]' : '[Name, Anschrift]']).concat(['', ''], an.length ? an : ['[Name und Anschrift der Stelle]'], ['', (f.geheim ? '' : (f.ort || '[Ort]') + ', ') + (f.datum || '[Datum]'), '',
       'Aktenzeichen: [falls bekannt]', '',
       wid ? 'Sachstandsanfrage zu meinem Widerspruch vom ' + dat + ' (' + leist + ')' : 'Sachstandsanfrage zu meinem Antrag auf ' + leist + ' vom ' + dat, '',
       'Sehr geehrte Damen und Herren,', '',
