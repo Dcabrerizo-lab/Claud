@@ -5670,7 +5670,7 @@
 +           div.body
 +             div.txt
 +               p.kern
-+                 "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, kannst du Unterhaltsvorschuss bekommen."
++                 "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, bekommst du vielleicht Unterhaltsvorschuss."
 +             p.btns.karte-antrag
 +               button.btn data-antrag="uvg"
 +                 "Antrag vorbereiten"
@@ -11809,7 +11809,7 @@
 -               "Es fehlt noch: Unterhalt für die Kinder"
 +               "Krankenkasse"
 @@ 1090 -1 +1
--                 "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, kannst du Unterhaltsvorschuss bekommen."
+-                 "Zahlt der andere Elternteil Unterhalt? Trage den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, bekommst du vielleicht Unterhaltsvorschuss."
 +                 "Bei den Zuzahlungen zu Medikamenten, Hilfsmitteln und Behandlungen gibt es eine Belastungsgrenze von 2 % der jährlichen Bruttoeinnahmen zum Lebensunterhalt. Ist sie erreicht, stellt die Krankenkasse eine Befreiung für den Rest des Jahres aus. Für Familienangehörige im Haushalt gibt es Freibeträge."
 @@ 1092 -1 +1
 -               button.btn data-antrag="uvg"
