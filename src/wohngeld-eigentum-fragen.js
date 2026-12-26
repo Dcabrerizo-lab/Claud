@@ -25,7 +25,7 @@ var WohngeldEigentumFragen = (function () {
     var F = {
       wohnArt: { art: 'wahl', text: 'Mietest du die Wohnung, oder gehört sie dir?', hilfe: function (k) { return streit(k) ? 'Bei einem anderen Antrag steht: ' + (k.a.wohnen === 'miete' ? 'zur Miete' : 'eigenes Haus oder eigene Wohnung') + '. Was stimmt? Deine Antwort gilt dann für alle Anträge.' : 'Es geht um die Wohnung, für die du Wohngeld willst. Gekauft, aber noch nicht im Grundbuch? Dann gehört sie hier schon dir.'; }, wahl: ART,
         lies: function (k) { var w = wg(k); return streit(k) ? undefined : w.art === 'eigentum' ? w.eLage : w.ichBin === 'eigenesMfh' ? 'mfh' : w.art; }, setz: function (k, v) { wg(k); h.merke(k, 'art'); h.modul().wohnArtSetzen(k.a, v, streit(k)); } },
-      eLage: h.einfach('eLage', { art: 'wahl', text: 'Was trifft auf dein Zuhause zu?', wahl: LAGE, wenn: function (k) { return E().LAGE.indexOf(wg(k).eLage) < 0; } }), // steckt sonst schon in der Weiche
+      eLage: h.einfach('eLage', { art: 'wahl', text: 'Was trifft auf dein Zuhause zu?', wahl: LAGE, nurNeu: true }), // steckt sonst schon in der Weiche
       gefoerdertEigen: h.jn('gefoerdertEigen', 'Wurde dein Haus oder deine Wohnung mit öffentlichem Geld gefördert?', 'Zum Beispiel mit einem günstigen Darlehen vom Land. Darüber gibt es einen Bescheid.'),
       eAllein: h.einfach('eAllein', { art: 'wahl', text: 'Gehört dir das Haus oder die Wohnung allein?', wahl: [['ja', 'Ja, nur mir'], ['nein', 'Nein, auch anderen', 'Zum Beispiel deiner Partnerin oder deinem Partner']] }),
       eMit: zeilen('eMit', { text: 'Wem gehört das Haus oder die Wohnung außer dir?', hilfe: 'So wie im Grundbuch. Dich selbst trägst du nicht ein.', neu: 'Weitere Person', max: 6, felder: {
