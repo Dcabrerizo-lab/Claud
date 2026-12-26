@@ -33,7 +33,7 @@ var OrtGeheim = (function () {
   function setzen(a, antwort) {
     if (antwort === 'ja') { var l = betroffen(a); l.forEach(function (x) { x.u.geheim = 'ja'; }); if (l.length) delete a.ortGeheim; else a.ortGeheim = 'ja'; return a; }
     var n = kennungen(a);
-    kinder(a).forEach(function (x) { if (x.u.geheim === 'ja' || (x.u.status !== 'nein' && !gewechselt(x.u))) x.u.geheim = 'nein'; });
+    kinder(a).forEach(function (x) { if (x.u.geheim === 'ja' || (x.u.status !== 'nein' && !gewechselt(x.u))) { x.u.geheim = 'nein'; delete x.u.geheimGrund; } });
     a.ortGeheim = 'nein' + (n.length ? ':' + n.join(',') : ''); return a;
   }
   // Der Antrag nutzt die Antwort mit: Sie wandert zu den Kindern, für die beantragt wird. Ein „nein“ nie zu einem Kind, dessen anderer Elternteil noch offen ist, außer es ist das einzige
@@ -51,7 +51,7 @@ var OrtGeheim = (function () {
     if (kinder(alt).some(function (x) { return x.u.geheim === 'ja' && da.indexOf(x.p.id) < 0; })) neuFragen(neu); return neu;
   }
   // Alle Antworten zurücknehmen und neu fragen
-  function neuFragen(a) { kinder(a).forEach(function (x) { delete x.u.geheim; }); a.ortGeheim = 'offen'; return a; }
+  function neuFragen(a) { kinder(a).forEach(function (x) { delete x.u.geheim; delete x.u.geheimGrund; }); a.ortGeheim = 'offen'; return a; }
   function leer() { return { v: 1, zaehler: 1, personen: [{ id: 'p1', rolle: 'ich', jn: {} }], autos: [], vermoegen: {} }; } // wie Akte.leer (Test vergleicht)
 
   // ---------- Weitergabe: eigenes Merkmal neben der Anschrift, auch ohne „Angaben für Anträge“ ----------

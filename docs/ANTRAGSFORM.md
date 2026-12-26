@@ -36,18 +36,18 @@ Methode: WebFetch am 25.12.2026 (Zusammenfassungen mit Kurzzitaten, teils Zwisch
 | Berufsausbildungsbeihilfe, Ausbildungsgeld | auf Antrag: § 323 Abs. 1 SGB III, keine Form gefunden; BA nennt den Online-Antrag | ja, vom Beginn des Antragsmonats: § 325 Abs. 1; auch nachträglich: § 324 Abs. 2 | ja | B |
 | Arbeitslosengeld | gilt mit der Arbeitslosmeldung als beantragt: § 323 Abs. 1 SGB III. Meldung nur online im Fachportal oder persönlich: § 141 Abs. 1 | **nein, ein Brief ersetzt die Meldung nicht**; nicht rückwirkend: § 325 Abs. 2 | – | **C** |
 | Schwerbehinderung | auf Antrag, § 152 Abs. 1 SGB IX nennt keine Form | GdB wird zum Zeitpunkt der Antragstellung festgestellt; Berlin: Verfahren beginnt mit Eingang | ja; Berlin: „Bitte nutzen Sie das Formular“ (service.berlin.de) | B |
-| Wohnberechtigungsschein | auf Antrag: § 27 WoFG bzw. Landesrecht; Form je Land | keine Zahlung, daher kein Leistungsbeginn. Der Schein gilt nicht rückwirkend (Schluss, nicht belegt) | Brandenburg: amtlicher Vordruck „zu verwenden“ (Erlass WBS 2020); NRW: Muster, Abweichungen erlaubt (WNB); Bayern: Art. 14 BayWoFG nennt keine Form | B; **Brandenburg C** |
+| Wohnberechtigungsschein | auf Antrag: § 27 WoFG bzw. Landesrecht; Form je Land | keine Zahlung, daher kein Leistungsbeginn. Der Schein gilt nicht rückwirkend (Schluss, nicht belegt) | Brandenburg: amtlicher Vordruck „zu verwenden“ (Erlass WBS 2020); NRW: Muster, Abweichungen erlaubt (WNB); Bayern: Art. 14 BayWoFG nennt keine Form | B; **Brandenburg C** (Vordruck vorgeschrieben, ein Brief bringt keinen Vorteil; dass er unwirksam wäre, steht dort nicht) |
 | Pflegegrad | formlos, auch mündlich: gesund.bund.de (Kopie 21.10.2026) | ja, ab Beginn des Antragsmonats: § 33 Abs. 1 SGB XI | Kasse schickt danach ihr Formular | B |
 | Rundfunkbeitrag, Befreiung mit Bescheid | schriftlich mit Kopie des Bescheids; volljährige Mitbewohner nennen: § 4 Abs. 7 RBeitrStV | ja, bis 3 Jahre zurück: § 4 Abs. 4 | Beitragsservice verweist auf Online-Formular zum Ausdrucken und Unterschreiben; Papierformular bei der Gemeinde | B |
 | Rundfunkbeitrag, Härtefall | „gesonderter Antrag“: § 4 Abs. 6; schriftlich: Abs. 7 | ja | kein Formular für zwei Fälle (docs/VORDRUCKE-LAENDER.md) | B (SoLo sagt nicht „fertig“: Dass der Beitragsservice ohne Formular entscheidet, ist nicht belegt) |
 
 ## Was SoLo dann sagt
-- **A:** „Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Das Amt kann noch Unterlagen verlangen.“
+- **A:** „Dein Antrag ist fertig. Unterschreib ihn und gib ihn ab. Die Familienkasse kann noch Unterlagen verlangen oder dich bitten, den Antrag online oder auf ihrem Formular zu stellen.“
 - **B:** „Unterschreib diesen Antrag und gib ihn gleich ab. Dann zählt der Tag, an dem er ankommt. Möglicherweise schickt dir das Amt noch sein eigenes Formular. Füll es dann schnell aus, deine Angaben hast du hier schon. Heb einen Nachweis über die Abgabe auf.“
 - **B, Wohnberechtigungsschein und Schwerbehinderung:** ersten Satz lassen, zweiten weglassen.
 - **B, BAföG:** „Unterschreib diesen Brief und gib ihn noch in diesem Monat ab. BAföG gibt es frühestens ab dem Monat, in dem er beim Amt ankommt. Die Formblätter musst du noch abgeben.“ (§ 15 Abs. 1, § 46 BAföG, § 16 Abs. 2 SGB I)
 - **C, Arbeitslosengeld:** „Hier hilft kein Brief. Melde dich online oder persönlich bei der Agentur für Arbeit arbeitslos, spätestens am ersten Tag ohne Arbeit.“
-- **C, Wohnberechtigungsschein Brandenburg:** „Dafür gibt es ein festes Formular. Ein Brief reicht hier nicht.“ (SoLo füllt es aus.)
+- **C, Wohnberechtigungsschein Brandenburg:** „Dafür gibt es ein festes Formular. Das Amt verlangt es.“ (SoLo füllt es aus.)
 - **Satz im Antrag selbst (alle B):** „Brauchen Sie die Angaben auf Ihrem Formular, schicken Sie es mir bitte zu. Bitte bestätigen Sie mir den Eingang dieses Antrags.“
 
 ## Muss in jeden fertigen Antrag

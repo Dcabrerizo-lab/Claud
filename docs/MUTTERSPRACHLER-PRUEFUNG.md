@@ -360,3 +360,14 @@ Rund 210 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine z
 | alle | Fremdmittelbescheinigung | en: Certificate from the bank about the loan | Kann man damit zur Bank gehen? |
 | tr, fa, ps, so | Rente oder regelmäßige Zahlung (hier: Zahlung an die Person, von der das Haus kommt) | tr: irat; fa: مستمری; ps: تقاعد; so: Lacag-bixin nololeed | Wird es mit der Altersrente verwechselt? |
 | so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
+
+## Rechtsprüfung 26.12.2026: 8 neue Texte je Sprache
+
+Von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Zuerst prüfen, weil es um Schutz vor Gewalt geht:
+
+| Sprache | Deutsch | Frage |
+|---|---|---|
+| alle | Hat der andere Elternteil so etwas angedroht oder getan? | Ruhig und klar, ohne Vorwurf? |
+| alle | Zum Beispiel Gewalt, Entführung oder Nachstellen. Ist nichts davon passiert, wähle „Nein“. Eure Anschrift bleibt trotzdem geheim. | Klar, dass „Nein“ den Schutz nicht aufhebt? |
+| alle | Bei der Frage, ob der andere Elternteil etwas angedroht hat, bleibt das Kreuz frei. … | Klar, was beim Jugendamt zu tun ist? |
+| so, ps, fa-AF | alle 8 Texte | Vor Nutzung unbedingt prüfen |

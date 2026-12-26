@@ -42,7 +42,9 @@ var UvgAntrag = (function () {
     u('betreut', 'uvgWohnen', 'jn', 'Beteiligt sich der andere Elternteil an der Betreuung?', { wenn: lebtNoch })
   ].concat(tag7.map(function (t, i) { return u('std' + (i + 1), 'uvgWohnen', 't', 'Betreuung durch den anderen Elternteil am ' + t + ' (Stunden)', { wenn: und(lebtNoch, ist('u', 'betreut', 'ja')) }); }), [
     u('ferien', 'uvgWohnen', 't', 'Bei wem verbringt das Kind die Ferien? Weitere Infos', { frei: true, wenn: und(lebtNoch, ist('u', 'betreut', 'ja')) }),
-    u('geheim', 'uvgWohnen', 'jn', 'Hat der andere Elternteil Entführung, Gewalt oder Ähnliches angedroht und muss der Aufenthaltsort des Kindes deshalb geheim bleiben?'),
+    // Der Vordruck stellt zwei Fragen mit einem Kreuz: „angedroht?“ und „deswegen geheim?“. geheim „ja“ hält die Anschrift immer leer; das Ja-Kreuz setzt SoLo nur, wenn auch geheimGrund „ja“ ist (Rechtsprüfung 26.12.2026, Nr. 1), sonst bleibt es offen → vonHand „geheimKreuz“
+    u('geheim', 'uvgWohnen', 'jn', 'Muss der Aufenthaltsort des Kindes vor dem anderen Elternteil geheim bleiben?', { ohneKreuz: ['ja'] }),
+    u('geheimGrund', 'uvgWohnen', 'jn', 'Hat der andere Elternteil Gewalt, eine Entführung oder etwas Ähnliches angedroht oder getan?', { ohneKreuz: ['ja', 'nein'], wenn: ist('u', 'geheim', 'ja') }),
     u('vertretung', 'uvgKind', 'l', 'Rechtliche Vertretung des Kindes', { wahl: { beistand: 'Beistandschaft', vormund: 'Vormundschaft', pfleger: 'Amtspflegschaft', anwalt: 'anwaltliche Vertretung für Kindesunterhalt', keine: 'keine davon' }, ohneKreuz: ['keine'] }),
     u('beistandUnterhalt', 'uvgKind', 'jn', 'Beistandschaft für die Geltendmachung von Unterhalt?', { wenn: hat('u', 'vertretung', 'beistand') }),
     u('vtStelle', 'uvgKind', 't', 'Jugendamt und Ansprechperson', F(function (c) { return (c.u.vertretung || []).some(function (x) { return /^(beistand|vormund|pfleger)$/.test(x); }); })), u('vtAnwalt', 'uvgKind', 't', 'Name der anwaltlichen Vertretung', { wenn: hat('u', 'vertretung', 'anwalt') }),
@@ -130,7 +132,7 @@ var UvgAntrag = (function () {
   // Gilt ohne neue Bestätigung weiter; alles andere ist veränderlich
   var FEST = { u: ['status', 'eigen', 'elternteil', 'fuer', 'frueher', 'ehelich', 'frueherUV', 'fuvAmt', 'fuvBis'], m: ['stand', 'frueher', 'anrede', 'eltern'], e: ['lage', 'vor', 'nach', 'geb', 'staat', 'frueher', 'gebort'] };
   // u.fuer: für welchen anderen Elternteil die Antworten in VOM_ELTERNTEIL gelten. Gewechselt → sie werden neu gefragt
-  var VOM_ELTERNTEIL = ['geheim', 'lebtSeitAnderer', 'betreut', 'std1', 'std2', 'std3', 'std4', 'std5', 'std6', 'std7', 'ferien', 'kgAn', 'verstorben', 'waise', 'waiseAntrag', 'schaden', 'ehelich', 'vaterschaft', 'vaterAntrag', 'vaterGericht', 'vaterVor', 'vaterNach', 'titel', 'titelAntrag', 'vergleich', 'vergleichArt', 'titelOrt', 'tpVor', 'tpNach', 'tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand', 'gezahlt', 'zahlungen', 'voraus', 'vorausAm', 'vorausHoehe', 'vorausVon', 'vorausBis', 'bemueht', 'bemuehtWas'];
+  var VOM_ELTERNTEIL = ['geheim', 'geheimGrund', 'lebtSeitAnderer', 'betreut', 'std1', 'std2', 'std3', 'std4', 'std5', 'std6', 'std7', 'ferien', 'kgAn', 'verstorben', 'waise', 'waiseAntrag', 'schaden', 'ehelich', 'vaterschaft', 'vaterAntrag', 'vaterGericht', 'vaterVor', 'vaterNach', 'titel', 'titelAntrag', 'vergleich', 'vergleichArt', 'titelOrt', 'tpVor', 'tpNach', 'tpStr', 'tpOrt', 'tpZusatz', 'tpAusland', 'tpLand', 'gezahlt', 'zahlungen', 'voraus', 'vorausAm', 'vorausHoehe', 'vorausVon', 'vorausBis', 'bemueht', 'bemuehtWas'];
   // Beim Wechsel wird nichts gelöscht: Die Antworten zu jedem Elternteil liegen geparkt in u.alt[id] und kommen beim Zurückwechseln wieder.
   // geheim: Ein „ja“ bleibt in jedem Fall stehen, bis die Person es selbst ändert; nur ein „nein“ gilt für den neuen Elternteil nicht
   function OG() { return typeof OrtGeheim !== 'undefined' ? OrtGeheim : require('./ort-geheim.js'); } // eine Regel für alle Stellen
@@ -288,6 +290,7 @@ var UvgAntrag = (function () {
       if (/^(jobcenter|bg)$/.test(z.k) && !erhaelt('sgb2') || /^(amt|amtAz)$/.test(z.k) && !erhaelt('sgb12')) z = { k: z.k + 'B', wert: z.wert }; // nur beantragt: diese Frage gibt es erst im Vordruck von 2026
       aus.push(z); if (/^kgAntrag_(abgelehnt|offen)$/.test(z.k)) x('kgAntrag_ja');
     });
+    if (c.u.geheim === 'ja' && c.u.geheimGrund === 'ja') x('geheim_ja');
     familie(c, tag).forEach(function (z) { aus.push(z); });
     // Zeilen: Schlüssel e<Zeile>a1…, damit WohngeldAntrag.fuellen eine Zeile ganz oder gar nicht einträgt
     var zeile = function (z, k, kreuz) { var v = 'e' + z; t(v + 'a1', k.vor); t(v + 'a2', k.nach); t(v + 'a3', k.frueher); t(v + 'b1', K.datumLage(k.geb, 'vor', tag)); if (kreuz >= 0) x(v + 't' + (kreuz + 1)); };
@@ -310,7 +313,7 @@ var UvgAntrag = (function () {
   }
   function vonHand(a, privat, tag, fo, ergebnis) {
     var c = kontext(a, fo.person), aus = c.u.eigen === 'nein' ? ['hinweis:andererAntrag', 'datenblatt'] : ['unterschrift', 'stelle'], dazu = function (x) { if (aus.indexOf(x) < 0) aus.push(x); }, ko = B.konto(a, privat0(a, privat)), fs = c.ich.familienstand; if (c.u.eigen === 'nein') return aus;
-    hinweise(c, tag).forEach(function (h) { dazu('hinweis:' + h); }); if (geheim(a)) { dazu('geheim'); geheimLeer(c, tag).forEach(function (k) { dazu('geheimLeer:' + k); }); } else if (ohneOrt(c)) dazu('geheimOffen');
+    hinweise(c, tag).forEach(function (h) { dazu('hinweis:' + h); }); if (geheim(a)) { dazu('geheim'); if (c.u.geheim === 'ja' && c.u.geheimGrund !== 'ja') dazu('geheimKreuz'); geheimLeer(c, tag).forEach(function (k) { dazu('geheimLeer:' + k); }); } else if (ohneOrt(c)) dazu('geheimOffen');
     if (geschwisterOffen(a, c.i)) dazu('offen:geschwister');
     if (!ko || (!ko.eigen && !ko.inhaber)) dazu('konto'); dazu('bic'); if (!B.frisch(c.m.stand, tag)) dazu('stand'); if (ohneWohnung(c)) dazu('keinWohnsitz'); if (!txt(c.ich.tel) && !geheim(a)) dazu('offen:tel'); if (!txt(c.ich.geburtsort)) dazu('offen:m_gebort');
     if (c.e.lage === 'unbekannt') dazu('andererUnbekannt'); if (hat('e', 'einkuenfte', 'rente')(c) && bekannt(c)) dazu('offen:et_renteNr');
