@@ -237,6 +237,11 @@ check('[antraege] Wohngeld: Link auf die amtliche Seite, Satz unter dem Knopf, A
 check('[antraege] Wohngeld Bayern: Online-Antrag BayernPortal als Textlink (kein zweiter Knopf)', !!wgZeile && !!wgZeile.querySelector('.form-link2 a[href="https://www.bayernportal.de/dokumente/onlineservice/41887779239"]') && !wgZeile.querySelector('a.btn[href*="bayernportal"]'));
 const uvgZeile = d.querySelector('[data-ant="b-uvg"]');
 check('[antraege] Anschreiben-Zeile nennt den Empfänger, Brief zugeklappt', !!uvgZeile && /^An: Stadt Erlangen/.test(uvgZeile.querySelector('.ant-an').textContent) && !uvgZeile.querySelector('details.ant-zeigen').open);
+{ // „Wohnort geheim?“ noch offen (src/ort-geheim.js): zwei Angabenblätter, das für den Unterhaltsvorschuss ohne Anschrift; nach „Nein“ wieder nur eines
+  const blatt = (id) => (d.getElementById(id) || {}).textContent || '';
+  check('Druck: Wohnort-Frage offen: eigenes Angabenblatt für den Unterhaltsvorschuss ohne Anschrift, das für die anderen Anträge mit Anschrift', d.querySelectorAll('#mappeBody .page').length === 4 && /Nicht abgeben bei: Unterhaltsvorschuss/.test(blatt('m-angaben')) && /Hauptstraße 1/.test(blatt('m-angaben')) && /Nur für: Unterhaltsvorschuss/.test(blatt('m-angaben-2')) && !/Hauptstraße/.test(blatt('m-angaben-2')));
+  d.querySelector('#mappeOg .og-nein').click(); check('Druck: nach „Nein“ kein zweites Angabenblatt', !d.getElementById('m-angaben-2'));
+}
 const pages = [...d.querySelectorAll('#mappeBody .page')];
 check('Druck: ein Brief (Unterhaltsvorschuss), Angabenblatt, Unterlagen- und Formularliste; alles nur im Druck', pages.length === 3 && pages.every((p) => p.classList.contains('nur-druck')), pages.length);
 const txt = pages.map((p) => p.textContent).join('\n');
