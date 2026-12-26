@@ -282,3 +282,17 @@ Rund 210 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine z
 | alle | nicht oder nur wenig arbeiten kann | en: cannot work, or can work only a little | Beide Fälle verständlich? |
 | tr, ar, fa, ps, so | Ausbildung im Betrieb | tr: işletmede meslek eğitimi; so: tababar shirkad ka socda | Klar, dass eine bezahlte Lehre gemeint ist? |
 | so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
+
+## Lastenzuschuss (Haus oder Wohnung gehört der Person), alle 12 Sprachen (26.12.2026)
+
+237 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Dari aus dem Persischen abgeleitet. Zuerst prüfen:
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| alle | Nur Reparatur oder Instandhaltung; Dieser Kredit zählt beim Wohngeld nicht. | en: Repair or maintenance only; ru: Только ремонт или содержание | Klar, dass „Modernisierung“ zählt und „Reparatur“ nicht? (ru, uk: „ремонт“ meint im Alltag beides) |
+| alle | Umschuldung. Nicht gemeint: Nach dem Bau löst der endgültige Kredit eine Zwischenfinanzierung ab. | en: refinancing; fr: rachat de crédit | Verneinung verständlich? |
+| alle | Erbbaurecht, Erbbauzins, Nießbrauch, Dauerwohnrecht, Hausgeld | Umschreibung mit deutschem Wort in Klammern | Trifft die Umschreibung? |
+| alle | Einliegerwohnung | en: separate flat in the house | Verständlich? |
+| alle | Fremdmittelbescheinigung | en: Certificate from the bank about the loan | Kann man damit zur Bank gehen? |
+| tr, fa, ps, so | Rente oder regelmäßige Zahlung (hier: Zahlung an die Person, von der das Haus kommt) | tr: irat; fa: مستمری; ps: تقاعد; so: Lacag-bixin nololeed | Wird es mit der Altersrente verwechselt? |
+| so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |

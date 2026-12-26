@@ -11,7 +11,7 @@ const ck = (t, ok, info) => { n++; if (!ok) { rot++; console.log('FAIL [antrag-s
 const { chromium } = require('playwright');
 const KIND = [{ vor: 'Mira', nach: 'Beispiel', geb: '04.05.1990' }, { vor: 'Leo', nach: 'Beispiel', geb: '14.03.2018' }], BABY = [KIND[0], { vor: 'Mia', nach: 'Beispiel', geb: '02.11.2026' }];
 const ALT = [{ vor: 'Gerda', nach: 'Beispiel', geb: '04.05.1950' }], JUNG = [{ vor: 'Ali', nach: 'Beispiel', geb: '04.05.2004' }];
-const FAELLE = [['kindergeld', KIND, { beantragen: 'ja' }], ['kiz', KIND], ['wohngeld', KIND], ['elterngeld', BABY], ['wbs', KIND], ['rundfunk', KIND], ['gsa', ALT], ['uvg', BABY, { beantragen: 'ja' }], ['but', KIND, { beantragen: 'ja' }], ['wba', KIND],
+const FAELLE = [['kindergeld', KIND, { beantragen: 'ja' }], ['kiz', KIND], ['wohngeld', KIND], ['wohngeld', KIND, { wohnArt: 'haus' }], ['elterngeld', BABY], ['wbs', KIND], ['rundfunk', KIND], ['gsa', ALT], ['uvg', BABY, { beantragen: 'ja' }], ['but', KIND, { beantragen: 'ja' }], ['wba', KIND],
   ['bafoeg', JUNG, { will: 'bafoeg' }], ['ausweis', ALT, { antrag: 'ja' }], ['pflege', ALT, { antrag: 'ja' }], ['alg1', JUNG], ['asylblg', JUNG, { staat: 'syrisch' }]];
 // Check wie in test-antraege-einbau-browser.js: Kind laut Check, damit der Haushalt weitergeht
 const CHECK = { adults: 1, kids: 1, ek1Art: 'lohn', ek1Brutto: 1900, ek1Netto: 1450, miete: 620, plz: '91054', bundesland: 'BY', mietstufe: '3', gebJahr: '1990', bezug: {} };
@@ -37,7 +37,7 @@ const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps
   const bild = async (t) => { if (process.env.BILDER) { fs.mkdirSync(process.env.BILDER, { recursive: true }); await p.screenshot({ path: path.join(process.env.BILDER, t + '.png'), fullPage: true }); } };
   const breit = () => p.evaluate(() => document.documentElement.scrollWidth - innerWidth), nur = (process.env.NUR || '').split(',').filter(Boolean);
   for (const [id, personen, antworten] of FAELLE.filter((f) => !nur.length || nur.includes(f[0]))) {
-    await p.evaluate((x) => window.__solo.vgAnlegen(x), id); await p.waitForFunction((x) => window.__solo.aktiv() === x, id); await p.evaluate((x) => { window.__solo.set(x); window.__solo.speichern(); }, personen === KIND ? CHECK : personen === BABY ? Object.assign({}, CHECK, { kidsU6: 1, baby: 'da', unterhaltFehlt: true }) : Object.assign({}, CHECK, { kids: 0 })); await ruhe(); await oeffne(id);
+    const vg = (antworten || {}).wohnArt ? id + ' ' + antworten.wohnArt : id; await p.evaluate((x) => window.__solo.vgAnlegen(x), vg); await p.waitForFunction((x) => window.__solo.aktiv() === x, vg); await p.evaluate((x) => { window.__solo.set(x); window.__solo.speichern(); }, (antworten || {}).wohnArt ? Object.assign({}, CHECK, { wohnart: 'eigentum', miete: '', heizkosten: '' }) : personen === KIND ? CHECK : personen === BABY ? Object.assign({}, CHECK, { kidsU6: 1, baby: 'da', unterhaltFehlt: true }) : Object.assign({}, CHECK, { kids: 0 })); await ruhe(); await oeffne(id);
     const fest = Object.assign({ str: 'Musterweg', nr: '4', plz: '91054', ort: 'Erlangen', staat: 'deutsch', geburtsort: 'Fürth', familienstand: 'ledig', zuMir: 'leiblich' }, antworten);
     const r = await p.evaluate('(' + fahre.toString() + ')(' + JSON.stringify({ start: START, personen, antworten: fest, texte: true }) + ')'); ck(id + ': bis zum Schluss', !r.fehler.length && !!r.ende, r.fehler);
     const { e: eigen, ist } = eigenerText(await p.evaluate(() => window.__awCtx.akte)), fehlt = {};
@@ -45,7 +45,8 @@ const VOLL = ['en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF', 'ps
     // Halb Übersetztes: In einem arabischen Satz stehen keine drei deutschen Wörter mit kleinem Anfang nebeneinander (außer in Klammern und Anführungszeichen)
     const halb = (r.texte || []).map((t) => [t, String(AS.uebersetze('ar', t, eigen) || '').replace(/\([^)]*\)|«[^»]*»|: Bitte beraten Sie mich\s?\.?/g, '')]).filter((x) => /[؀-ۿ]/.test(x[1]) && /(^|\s)[a-zäöüß]{2,} [A-Za-zÄÖÜäöüß]{2,} [a-zäöüß]{2,}/.test(x[1])); ck(id + ': nichts halb übersetzt', !halb.length, halb.slice(0, 5));
     ck(id + ': jeder sichtbare Text übersetzt', (r.texte || []).length > 30 && !Object.keys(fehlt).length, Object.keys(fehlt).slice(0, 2).map((l) => [l, fehlt[l].length, fehlt[l].slice(0, 12)]));
-    console.log('  ' + id + ': ' + (r.texte || []).length + ' Texte, ' + r.ende);
+    if ((antworten || {}).wohnArt) ck(vg + ': Fragen zum Eigentum kamen vor', (r.texte || []).some((x) => /Zahlst du zurzeit einen Kredit|laufende Kosten für das Haus/.test(x)), (r.texte || []).slice(0, 40));
+    console.log('  ' + vg + ': ' + (r.texte || []).length + ' Texte, ' + r.ende);
     await ruhe(); if (!r.ende) { await zu(); continue; }
     const vorher = await p.evaluate(() => JSON.stringify(window.__awCtx.akte)); await zu(); await sprache('ar'); await oeffne(id);
     // Der Antrag öffnet auf der Zusammenfassung oder der ersten offenen Seite; weiter bis zum Schluss, nichts mehr beantworten
