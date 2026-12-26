@@ -820,7 +820,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
   function seite() { return !S ? '' : S.art === 'fragen' || S.art === 'stand' ? S.schluessel : S.art !== 'haushalt' && S.t ? S.art + ':' + S.t.antrag : S.art; }
   // Sprachwechsel: Die App baut den Kasten neu und öffnet dieselbe Akte wieder. Was schon bestätigt, übersprungen oder gelesen ist, gilt weiter (geprueft hängt am Wortlaut der Angaben), sonst käme „Stimmt alles?“ noch einmal
   function seitenStand() { return c ? { seite: seite(), geprueft: geprueft, weg: weg, gesehen: gesehen, stelle: stelle, beendet: beendet, verlauf: verlauf, s: S } : null; }
-  function wieder(m) { if (!c || !m) return; geprueft = m.geprueft; weg = m.weg; gesehen = m.gesehen; stelle = m.stelle; beendet = m.beendet; S = null; if (!frageWieder(m.s) && (!m.seite || !geheZu(m.seite))) { S = null; gehe(naechste()); } verlauf = m.verlauf; }
+  function wieder(m) { if (!c || !m) return; geprueft = m.geprueft; weg = m.weg; gesehen = m.gesehen; stelle = m.stelle; beendet = m.beendet; verlauf = m.verlauf; S = null; if (!frageWieder(m.s) && (!m.seite || !geheZu(m.seite))) { S = null; gehe(naechste()); } verlauf = m.verlauf; }
   // Eine Seite mit Fragen aus mehreren Themen („Fragen zu dir“) hat keine eigene Kennung: dieselbe Seite wie beim Zurückgehen neu zeichnen
   function frageWieder(s) {
     if (!s || s.art !== 'fragen' || !s.wer || kennungen().indexOf(s.wer) !== 0 || haushaltOffen()) return false;
