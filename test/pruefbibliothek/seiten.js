@@ -321,8 +321,8 @@ function pruefeSeite(opt) {
 
   // 4. Weg hinaus: jede Unterseite hat „Zurück“/Schließen oder die Leiste unten (wie Freigabe-Prüfung 10, hier für jede Seite jeder Fassung)
   if (!opt.startseite) {
-    const aus = bed.some((e) => e.matches('[data-nav-zurueck], .pa-zur, .us-zurueck') || !!e.closest('#appnav') || /^(←|‹|zurück|schließen|fertig|abbrechen|ok|verstanden|✕|×)/i.test((e.getAttribute('aria-label') || e.innerText || '').trim()) || /close|zu$|Zu$|schliessen|zurueck|Zurueck/i.test(e.id || ''));
-    if (!aus) funde.push({ art: 'sackgasse', text: 'kein Weg hinaus (kein „← Zurück“, kein Schließen, keine Leiste unten)' });
+    const aus = bed.some((e) => e.matches('[data-nav-zurueck], .pa-zur, .us-zurueck') || !!e.closest('#appnav') || e.id === 'mnKnopf' /* Menü mit drei Strichen: führt von jeder Seite weg */ || /^(←|‹|zurück|schließen|fertig|abbrechen|ok|verstanden|✕|×)/i.test((e.getAttribute('aria-label') || e.innerText || '').trim()) || /close|zu$|Zu$|schliessen|zurueck|Zurueck/i.test(e.id || ''));
+    if (!aus) funde.push({ art: 'sackgasse', text: 'kein Weg hinaus (kein „← Zurück“, kein Schließen, kein Menü)' });
   }
 
   // 5. Anrede: Pflege siezt (kein Du), Start/Voll duzen (kein Sie mitten im Satz). Nur Deutsch und Einfache Sprache (Fremdsprachen: schwere Prüfung).
