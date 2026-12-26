@@ -660,7 +660,7 @@
     pfAnsicht(); pfOben(); if (typeof Navigation !== 'undefined') Navigation.planen();
   }
   function pfAnsicht() {
-    const sec = $('p-pflege'); if (!sec || !pfStufen() || !$('pf-zugang-box')) return;
+    const sec = $('p-pflege'); if (!sec || !pfStufen() || !$('pf-zugang-box') || !$('pf-bereich-1')) return; // Fragen noch nicht gebaut (moduleBereit): zeigePflege holt es nach
     if (!window.Stufen) pfVerbinden(sec);
     if (pfSeite === 'fertig' && !pfFertig()) { pfSeite = 'abs'; pfWeg = pfWeg.filter((x) => x !== 'abs'); }
     if (pfSeite === 'wer' && !pfImport) { pfSeite = 'person'; pfWeg = []; }
