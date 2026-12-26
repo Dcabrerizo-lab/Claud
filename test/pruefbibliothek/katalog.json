@@ -5080,7 +5080,7 @@
   {
    "id": "af-ort-geheim-regel",
    "bereich": "Technik/Sicherheit",
-   "pruefung": "Wohnort geheim: eine Regel für alle Stellen (src/ort-geheim.js), jede Stelle wird mit derselben Falltabelle verglichen; ein „nein“ gilt nie für einen anderen Elternteil; Kind mit „ja“ entfernt: neu fragen",
+   "pruefung": "Wohnort geheim: eine Regel für alle Stellen (src/ort-geheim.js), jede Stelle wird mit derselben Falltabelle verglichen; ein „nein“ gilt nie für einen anderen Elternteil; Kind mit „ja“ entfernt: neu fragen; Geschwister, für das der Vorschuss schon läuft: gefragt und bis dahin ohne Anschrift, derselbe Elternteil nur einmal, Enkel nie",
    "herkunft": "Prüferfund 26.12.2026 (W3)",
    "art": "automatisch",
    "risiko": "hoch",

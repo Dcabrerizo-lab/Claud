@@ -192,7 +192,7 @@ var UvgAntrag = (function () {
   function eigeneKinder(a) { return mit(a, 'beantragen').filter(function (x) { return x.p.uvg.eigen !== 'nein'; }); }
   function geheim(a) { return OG().ja(a); }
   // Auch wenn die Frage nur bei einem Geschwister noch offen ist: Alle Blätter gehen zusammen ab, sonst verrät das eine, was das andere verschweigt (Prüferfund 26.12.2026)
-  function ohneOrt(c) { return c.u.geheim !== 'nein' || !!OG().lage(c.a, false); }
+  function ohneOrt(c) { return c.u.geheim !== 'nein' || !!OG().lage(c.a, true); }
   // Alles, was die Gegend verraten kann, auch Aktenzeichen und freie Texte (David/Koordination 25.12.2026: sichere Seite). Nicht dabei: Anschrift und Aufenthalt des anderen Elternteils (kennt er selbst, das Jugendamt braucht sie)
   var ORT = /^(m_(lpGetrenntSeit|str|ort|festnetz|mobil|mail|zusatz|post.*|bv.*)|vt(Stelle|Anwalt|Str|Ort|Az|Tel|Mail)|(jobcenter|bg|amt|amtAz)B?|fuvAmt|ferien|tp(Vor|Nach|Str|Ort|Zusatz|Land)|vaterGericht|bemuehtWas|et_(einsatz|ag|agSitz|selbstOrt|algVon|bgVon|bgNr|sozialVon|renteVon|trennung|hinweise|bv.*))$/;
   // Beantwortet, aber wegen Geheimhaltung nicht eingetragen → einzeln melden
@@ -259,6 +259,8 @@ var UvgAntrag = (function () {
       if (c.e.lage === 'bekannt' && c.e.tot === 'ja' && c.u.verstorben === 'nein') wider('verstorben', 'uvgLeistungen');
       if (c.u.vorausVon && c.u.vorausBis && K.datum(c.u.vorausVon) && K.datum(c.u.vorausBis) && K.datum(c.u.vorausVon).split('.').reverse().join('') > K.datum(c.u.vorausBis).split('.').reverse().join('')) wider('vorausBis', 'uvgZahlung');
     });
+    // „Wohnort geheim?“ auch bei Kindern, für die der Vorschuss schon läuft: sonst bliebe die Anschrift leer, ohne dass jemand fragt. Erst, wenn der andere Elternteil feststeht: Bei demselben reicht eine Antwort
+    if (eigeneKinder(a).length) OG().offene(a).forEach(function (i) { var v = a.personen[i].uvg; if (v.elternteil || v.status === 'beantragen') dazu({ id: 'geheim', seite: 'uvgWohnen', person: i }); });
     if (kinder(a).length && kinder(a).every(function (x) { return STATUS.indexOf((x.p.uvg || {}).status) >= 0 || voll18(x.p, tag); }) && !mit(a, 'beantragen').length) dazu(auswahl(a, tag).length ? { id: 'status', seite: 'uvgKind', grund: 'widerspruch' } : { id: 'keinKind', seite: 'uvgKind', grund: 'sperre' }); // kein Kind unter 18: erklären statt immer wieder fragen
     return aus;
   }

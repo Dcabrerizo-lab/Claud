@@ -21,10 +21,16 @@ var OrtGeheim = (function () {
   function ja(a) { return merk(a) === 'ja' || kinder(a).some(function (x) { return x.u.geheim === 'ja'; }); }
   // Kinder, bei denen der Antrag die Frage noch stellen muss (Stelle in personen)
   function fragen(a) { return kinder(a).filter(function (x) { return x.u.status === 'beantragen' && x.u.eigen !== 'nein' && x.u.geheim !== 'ja' && !klar(a, x.u); }).map(function (x) { return x.i; }); }
+  // Auch geklärt, wenn „nein“ bei einem Geschwister mit demselben anderen Elternteil steht
+  function geklaert(a, u) { var e = eltern(u); return klar(a, u) || (!!e && betroffen(a).some(function (x) { return x.u.geheim === 'nein' && !gewechselt(x.u) && eltern(x.u) === e; })); }
+  // Kinder, um deren anderen Elternteil es geht: Vorschuss läuft oder wird selbst beantragt. Erwachsene Kinder und Enkel (jemand anderes beantragt) zählen nur, wenn es sonst keines gibt
+  function dabei(a) { var l = betroffen(a), m = l.filter(function (x) { return x.u.status === 'beziehe' || (x.u.status === 'beantragen' && x.u.eigen !== 'nein'); }); return m.length ? m : l; }
+  // Alle Kinder, bei denen die Antwort für ein Schreiben zum anderen Elternteil fehlt, auch wenn der Vorschuss schon läuft. Wer die Anschrift nennt, muss für sie gefragt haben (Prüferfund 26.12.2026)
+  function offene(a) { return ja(a) ? [] : dabei(a).filter(function (x) { return !geklaert(a, x.u); }).map(function (x) { return x.i; }); }
   // relevant: Es geht um ein Schreiben, das den anderen Elternteil betrifft. Dann heißt „nie gefragt“ auch „offen“. → 'ja' | 'offen' | ''
   function lage(a, relevant) {
     if (ja(a)) return 'ja'; if (merk(a) === 'offen' || fragen(a).length) return 'offen'; if (!relevant) return '';
-    var l = betroffen(a); return (l.length ? l.every(function (x) { return klar(a, x.u); }) : /^nein/.test(merk(a))) ? '' : 'offen';
+    var l = dabei(a); return (l.length ? l.every(function (x) { return geklaert(a, x.u); }) : /^nein/.test(merk(a))) ? '' : 'offen';
   }
   // Betrifft ein Schreiben den anderen Elternteil? Unterhaltsvorschuss immer; Bildung und Teilhabe, wenn er keinen Unterhalt zahlt (Check) oder Unterhaltsvorschuss im Spiel ist
   function betrifft(id, a, state, antraege) { return id === 'uvg' || (id === 'but' && (!!(state || {}).unterhaltFehlt || !!((antraege || {}).a || {}).uvg || betroffen(a).length > 0)); }
@@ -39,7 +45,7 @@ var OrtGeheim = (function () {
   // Der Antrag nutzt die Antwort mit: Sie wandert zu den Kindern, für die beantragt wird. Ein „nein“ nie zu einem Kind, dessen anderer Elternteil noch offen ist, außer es ist das einzige
   function uebernehmen(a) {
     var m = merk(a), l = kinder(a).filter(function (x) { return x.u.status === 'beantragen' && x.u.eigen !== 'nein'; }); if (!m) return a;
-    if (m === 'offen') { if (!fragen(a).length && betroffen(a).some(function (x) { return x.u.geheim === 'ja' || klar(a, x.u); })) delete a.ortGeheim; return a; }
+    if (m === 'offen') { if (!fragen(a).length && !offene(a).length && betroffen(a).some(function (x) { return x.u.geheim === 'ja' || klar(a, x.u); })) delete a.ortGeheim; return a; }
     if (!l.length) return a;
     if (m === 'ja') { l.forEach(function (x) { x.u.geheim = 'ja'; }); delete a.ortGeheim; return a; }
     l.forEach(function (x) { if (!x.u.geheim && !gewechselt(x.u) && gedeckt(a, x.u) && (eltern(x.u) || (l.length === 1 && m === 'nein'))) x.u.geheim = 'nein'; });
@@ -109,6 +115,6 @@ var OrtGeheim = (function () {
     b.appendChild(knopf('linkbtn og-aendern', TEXT.aendern, function () { frage().focus(); })); return b;
   }
   function init(c) { ctx = c; }
-  return { lage: lage, ja: ja, fragen: fragen, gewechselt: gewechselt, betrifft: betrifft, beantwortet: beantwortet, setzen: setzen, uebernehmen: uebernehmen, abgleich: abgleich, leer: leer, merkmal: merkmal, empfangen: empfangen, neuFragen: neuFragen, ganzOffen: ganzOffen, init: init, akte: akte, fuer: fuer, antworten: antworten, kasten: kasten, inSprache: inSprache, TEXT: TEXT };
+  return { lage: lage, ja: ja, fragen: fragen, gewechselt: gewechselt, betrifft: betrifft, beantwortet: beantwortet, setzen: setzen, uebernehmen: uebernehmen, abgleich: abgleich, leer: leer, merkmal: merkmal, empfangen: empfangen, neuFragen: neuFragen, offene: offene, ganzOffen: ganzOffen, init: init, akte: akte, fuer: fuer, antworten: antworten, kasten: kasten, inSprache: inSprache, TEXT: TEXT };
 })();
 if (typeof module !== 'undefined') module.exports = OrtGeheim;

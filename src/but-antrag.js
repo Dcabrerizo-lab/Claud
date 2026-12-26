@@ -70,7 +70,7 @@ var ButAntrag = (function () {
   function geheim(a) { return OG().ja(a); }
   var ORT = /^(str|ort|tel|kindAnschrift|schule|klasse|wegSchule|anschrift|bezugNr|einrName|einrAnschrift|ausflugWas|fahrtWas|lernAnbieter|teilhabeWas|teilhabeAnbieter)$/;
   // Frage noch offen (auch nach einem Wechsel des Elternteils): bis zur Antwort ebenfalls keine Ortsangaben. Ohne Unterhaltsvorschuss wird sie beim ersten Kind gestellt
-  function geheimFrage(a) { var l = OG().fragen(a), k = kinder(a); return l.length || !k.length || OG().lage(a, false) !== 'offen' ? l : [k[0].i]; }
+  function geheimFrage(a) { var l = OG().fragen(a), k = kinder(a); if (OG().lage(a, false) === 'offen') l = l.concat(OG().offene(a).filter(function (i) { return l.indexOf(i) < 0; })); return l.length || !k.length || OG().lage(a, false) !== 'offen' ? l : [k[0].i]; }
   function gesperrt(a) { return !!OG().lage(a, false); }
   var OFFEN = 'bleibt leer, bis die Frage zum geheimen Ort beim Unterhaltsvorschuss beantwortet ist';
   function geheimLeer(c, tag) { return ['str', 'ort', 'tel'].filter(function (k) { return txt(c.ich[k]); }).concat(B.sammeln(FRAGEN, c, tag).filter(function (z) { return ORT.test(z.f.id) && z.lage === 'ok'; }).map(function (z) { return z.f.id; })); }
