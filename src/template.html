@@ -986,10 +986,38 @@
   .st-tab td:last-child { text-align: end; white-space: nowrap; }
   .st-tab .st-kat { padding-top: 12px; }
   #stBlatt { display: none; }
+  /* Beratungen (src/stat-beratung.js): Seite „Beratung abschließen“, Auswertung mit Balken, Themen */
+  #sbBlatt { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 760px; margin-inline: auto; } #sbBlatt[hidden] { display: none; }
+  .stb, .stb-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; overflow-wrap: anywhere; } .stb h2, .stb > p { margin: 0; } .stb h2 { outline: none; } .stb-fall { font-weight: 700; }
+  .stb-feld { display: block; border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin: 0; min-width: 0; background: var(--surface); } .stb-feld legend { float: left; width: 100%; font-weight: 700; padding: 0; margin: 0 0 8px; border: 0; } .stb-feld legend + * { clear: both; } .stb-meld { min-height: 0; margin: 0; } .stb-meld:empty { display: none; } .stb-feld p { margin: 0 0 8px; }
+  .stb-wahl { display: flex; flex-wrap: wrap; gap: 8px; } .stb-w { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  .stb-w input, .stb-schalter input, .stb-themen input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 0; flex: none; accent-color: var(--accent); } .stb-w:has(input:checked) { border-color: var(--accent); font-weight: 600; } .stb-w:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .stb-zahl { display: flex; align-items: center; gap: 8px; margin-top: 12px; } .stb-zahl[hidden] { display: none; } .stb-zahl input { width: 7em; }
+  .stb-teil { margin: 16px 0; max-width: 640px; } .stb-teil h4 { margin: 0 0 8px; } .stb-werte { margin: 0; display: grid; gap: 6px; } .stb-zeile { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 4px 12px; align-items: center; } .stb-zeile dt { overflow-wrap: anywhere; } .stb-zeile dd { margin: 0; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .stb-bahn { flex: 1; min-width: 0; } .stb-balken { display: block; height: 14px; border-radius: 0 4px 4px 0; background: var(--accent); } .stb-text { flex: none; min-width: 6.5em; text-align: start; } .stb-kopf .stb-text { font-weight: 700; }
+  .stb-liste, .stb-themen { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .stb-liste li { border-top: 1px solid var(--line); padding-top: 8px; display: grid; gap: 4px; overflow-wrap: anywhere; } .stb-tun { display: flex; flex-wrap: wrap; gap: 4px 16px; } .stb-tun .linkbtn { min-height: 44px; }
+  .stb .stb-schalter, #stBer p:has(.stb-schalter) { margin: 0; } .stb-schalter { display: flex; align-items: center; gap: 10px; min-height: 44px; } .stb-themen li { display: flex; align-items: center; gap: 12px; } .stb-themen input[type="checkbox"] { margin: 12px; } .stb-themen input[type="text"] { flex: 1; min-width: 0; } .stb-neu { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 12px 0; } .stb-neu label { flex: 1 1 200px; display: grid; gap: 4px; }
+  .stb-fuss { position: sticky; bottom: 0; z-index: 1; margin: 0; padding: 12px 0 calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); } .stb-fuss .pc-haupt.pc-haupt { flex: 0 1 auto; }
+  .stb-gezaehlt { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 4px 16px; margin-bottom: 12px; border: 1px solid var(--accent); border-radius: 8px; background: var(--surface); } .stb-gezaehlt .linkbtn { min-height: 44px; }
+  .vg-aktiv .stb-ende { margin-inline-start: auto; }
+  @media (max-width: 480px) { .stb-zeile { grid-template-columns: minmax(0, 1fr); } }
+  /* Statistik und „Beratung abschließen“ am PC im selben Rahmen wie der Arbeitsplatz (Vorgabe David 25.12.2026: alle Seiten gleiche Logik; Stile .pc-… in src/pc.css) */
+  html.st-seite #es-fach > :not(#setFach), html.st-seite #setFach > :not(#stBereich), html.st-seite #stBereich > summary, html.st-seite #stBer details > summary { display: none !important; }
+  html.st-seite .app { background: var(--surface); min-height: 100vh; } html.st-seite #setFach, html.st-seite #stBereich, html.st-seite #stBer details { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; } html.st-seite #stBereich > .inner, html.st-seite #stBer .inner { padding: 0; margin: 0; border: 0; }
+  html.st-seite #inhalt > .werkzeuge { display: none !important; } html.st-seite .st-zeitraum { display: grid; gap: 6px; padding: 0 12px 16px; } html.st-seite .st-zeitraum label { font-weight: 700; } html.st-seite .st-zeitraum select { width: 100%; margin-bottom: 8px; }
+  html.st-seite :is(#v-einstellungen, #v-einst, #es-fach, #setFach, #stBereich, #stBereich > .inner) { max-width: none; width: 100%; } html.st-seite #vgAktiv { display: none !important; } @media (min-width: 64em) { html.ber-an.st-seite .app > .shell { max-width: 1640px; } }
+  html.design-weich.ber-an.st-seite .appnav [data-ansicht="einst"][aria-current="page"] { background: transparent; color: var(--s4-seite-t); box-shadow: none; }
+  html.st-seite #stBereich .btn { border-radius: 8px; }
+  html.st-seite #stNav { display: grid; gap: 4px; } html.st-seite #stBer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr)); gap: 32px 56px; align-items: start; } html.st-seite #stBer > h3, html.st-seite #stBer > p, html.st-seite #stBer > details, html.st-seite #stBer > .stb-kurz { grid-column: 1 / -1; } html.st-seite .stb-teil { margin: 0; max-width: none; } html.st-seite .stb-teil > .small { margin-top: 8px; }
+  html.st-seite #stBereich[data-teil="aus"] [data-st]:not([data-st~="aus"]), html.st-seite #stBereich[data-teil="mehr"] [data-st]:not([data-st~="mehr"]), html.st-seite #stBereich[data-teil="liste"] [data-st]:not([data-st~="liste"]), html.st-seite #stBereich[data-teil="anpassen"] [data-st]:not([data-st~="anpassen"]), html.st-seite #stBereich[data-teil="geraete"] [data-st]:not([data-st~="geraete"]) { display: none; }
+  html.st-seite .stb-kurz .stb-werte { display: flex; flex-wrap: wrap; gap: 16px 56px; } html.st-seite .stb-kurz .stb-zeile { display: flex; flex-direction: column-reverse; align-items: flex-start; gap: 0; } html.st-seite .stb-kurz .stb-text { font-size: var(--fs-xl); font-weight: 800; }
+  .ap-abschluss #inhalt > .ansicht, .ap-abschluss #apFlaeche { display: none !important; } .ap-abschluss #sbBlatt { max-width: none; margin: 0; } .ap-abschluss .stb-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26em), 1fr)); gap: 24px 48px; } .ap-abschluss .stb-form > .stb-breit { grid-column: 1 / -1; }
+  .ap-abschluss .stb-feld { border: 0; padding: 0; border-radius: 0; } .ap-abschluss .stb-fuss { background: var(--surface); }
   @media print {
     html.st-druck body > *:not(#stBlatt) { display: none !important; }
     html.st-druck #stBlatt { display: block; color: #000; background: #fff; font-size: 10pt; }
     #stBlatt table { border-collapse: collapse; width: 100%; margin-bottom: 12pt; }
+    #stBlatt .stb-druck th { width: 32%; font-weight: 400; } #stBlatt .stb-druck td, #stBlatt .stb-druck th { border: 0; padding: 1.5pt 4pt; } .stb-dwert { width: 24%; } .stb-dbalken { border-top: 9pt solid #333; } .stb-druck h2 { font-size: 12pt; margin: 10pt 0 3pt; break-after: avoid; } .stb-druck table { break-inside: avoid; }
     #stBlatt th, #stBlatt td { border: 1px solid #999; padding: 2pt 4pt; text-align: start; }
   }
   .rs-zurueck-zeile { list-style: none; padding: var(--sp-2, 8px) 0; }
@@ -2898,23 +2926,31 @@
           <p><button type="button" class="schalter" id="zsBtn" role="switch" aria-checked="false" aria-disabled="true" aria-describedby="zsT"><span class="schalter-t" data-t="kb.gs.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
           <p class="small muted" id="zsT"></p>
           <!-- Statistik ohne Namen (Monatssummen) für die Beratungsstelle (src/statistik.js, Entscheidung David 13.12.2026): nur mit Profi-Lizenz, aus bis zum Einschalten -->
-          <p><button type="button" class="schalter" id="stAnBtn" role="switch" aria-checked="false" aria-describedby="stAnT"><span class="schalter-t" data-t="st.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
-          <p class="small muted" id="stAnT" data-t="st.schalter.t"></p>
-          <details class="mehr mehr-block" id="stBereich" hidden>
+          <p><button type="button" class="schalter" id="stAnBtn" role="switch" aria-checked="false" aria-describedby="stAnT"><span class="schalter-t" lang="de" dir="ltr" data-t="st.schalter"></span><span class="schalter-zst"></span><span class="schalter-bahn" aria-hidden="true"></span></button></p>
+          <p class="small muted" id="stAnT" lang="de" dir="ltr" data-t="st.schalter.t"></p>
+          <details class="mehr mehr-block" id="stBereich" lang="de" dir="ltr" hidden>
             <summary data-t="st.h"></summary>
             <div class="inner">
-              <p><label for="stJahr" data-t="st.jahr"></label> <select id="stJahr"></select></p>
-              <div class="scroll" id="stTabelle"></div>
-              <p class="small muted"><span data-t="st.unter3"></span> <span data-t="st.nurDe"></span></p>
-              <div class="btns"><button type="button" class="btn" id="stDruck" data-t="st.druck"></button><button type="button" class="btn ghost" id="stCsv" data-t="st.csv"></button></div>
-              <h4 data-t="st.geraete.h"></h4>
-              <p class="small" data-t="st.geraete.t"></p>
-              <div class="btns"><button type="button" class="btn ghost" id="stDatei" data-t="st.datei"></button><button type="button" class="btn ghost" id="stEinlesen" data-t="st.einlesen"></button></div>
+              <!-- Am PC im Beratungsmodus eine eigene Seite mit Menüpunkt „Statistik“ (html.st-seite, src/statistik.js seite()): links Zeitraum und Auswahl, rechts ein Teil (data-st) -->
+              <div class="st-kopf" id="stKopf" hidden></div>
+              <div class="st-spalten" id="stSpalten"><div class="st-links" id="stLinks">
+              <p class="st-zeitraum" data-st="aus mehr liste"><label for="stJahr" data-t="st.jahr"></label> <select id="stJahr"></select> <label for="stZeit" data-t="st.zeit"></label> <select id="stZeit"><option value="j">Ganzes Jahr</option><option value="q1">1. Quartal</option><option value="q2">2. Quartal</option><option value="q3">3. Quartal</option><option value="q4">4. Quartal</option><option value="01">Januar</option><option value="02">Februar</option><option value="03">März</option><option value="04">April</option><option value="05">Mai</option><option value="06">Juni</option><option value="07">Juli</option><option value="08">August</option><option value="09">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Dezember</option></select></p>
+              <nav id="stNav" aria-label="Teile der Statistik" hidden></nav></div>
+              <div class="st-rechts" id="stRechts"><h2 class="pc-h2" id="stTeilH" tabindex="-1" hidden></h2>
+              <div id="stBer"></div>
+              <div class="scroll" id="stTabelle" data-st="mehr"></div>
+              <p class="small muted" data-st="aus mehr"><span data-t="st.unter3"></span></p>
+              <div class="btns" data-st="aus"><button type="button" class="btn" id="stDruck" data-t="st.druck"></button><button type="button" class="btn ghost" id="stCsv" data-t="st.csv"></button></div>
+              <p class="small" data-st="aus geraete">Kleine Zahlen vor der Weitergabe nach außen prüfen. Das gilt für Druck, CSV und die Datei für die Leitung.</p>
+              <h4 data-st="-" data-t="st.geraete.h"></h4>
+              <p class="small" data-st="geraete" data-t="st.geraete.t"></p>
+              <div class="btns" data-st="geraete"><button type="button" class="btn ghost" id="stDatei" data-t="st.datei"></button><button type="button" class="btn ghost" id="stEinlesen" data-t="st.einlesen"></button></div>
               <input type="file" id="stEinDatei" accept=".json,application/json,text/plain" multiple hidden>
-              <p class="small" id="stZusammen" hidden></p>
-              <p><button type="button" class="linkbtn" id="stNurGeraet" data-t="st.nurGeraet" hidden></button></p>
-              <p><button type="button" class="linkbtn" id="stReset" data-t="st.reset"></button></p>
+              <p class="small" id="stZusammen" data-st="aus mehr geraete" hidden></p>
+              <p data-st="geraete"><button type="button" class="linkbtn" id="stNurGeraet" data-t="st.nurGeraet" hidden></button></p>
+              <p data-st="anpassen"><button type="button" class="linkbtn" id="stReset" data-t="st.reset"></button></p>
               <p class="small" id="stMsg" role="status" aria-live="polite"></p>
+              </div></div>
             </div>
           </details>
           <!-- Ansicht für Ratsuchende (Entscheidung David 13.12.2026): blendet alles für Berater aus, Rückweg unten in den Einstellungen -->

@@ -11,7 +11,7 @@
 //    7 Tagen“ nicht mit. Die Angaben sind ohne PIN nicht lesbar (tresor.ueberall liefert dafür null).
 //  - Der leere, unbenannte Standard-Vorgang zählt nicht als Fall („Noch keine Fälle“).
 // Skizze A (Entscheidung David 14.12.2026, Design „Stil 4“): oben Gruß nach Tageszeit und „+ Neuer Fall“; Kennzahlen „Fälle“, „Fristen in 7 Tagen“
-// (rot) und „Beratungen diesen Monat“ (NUR wenn die Statistik ohne Namen eingeschaltet ist: Monatssumme „beratung“ aus src/statistik.js, sonst
+// (rot) und „Abgeschlossene Beratungen diesen Monat“ (NUR wenn die Statistik ohne Namen eingeschaltet ist: src/stat-beratung.js imMonat, sonst
 // weggelassen); Farbmarken je Fall aus vorhandenen Angaben: Check (lotse.state mit Angaben), Pflege (lotse.pflegecheck mit Angaben), Bescheid
 // (Schritt „Bescheid da“/„Widerspruch“ in „Meine Anträge“ oder ein erstellter Widerspruch lotse.schreiben); Frist rot mit Datum. Gesperrte Fälle:
 // keine Marken. „Fristen“ in der Seitenleiste: nurFristen(true) zeigt nur Fälle mit offener Frist (gleiche Sortierung).
@@ -24,6 +24,7 @@ var Faelle = (function () {
   function t(k, p) { return ctx.t(k, p); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  function nurDe(e) { e.lang = 'de'; e.dir = 'ltr'; } // Statistik gibt es nur auf Deutsch (scripts/build.js NUR_DEUTSCH)
   function ico(d) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); s.innerHTML = d; return s; }
   var ICO = { plus: '<path d="M12 5v14M5 12h14"/>', ein: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', such: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', schloss: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' };
   function zwei(n) { return (n < 10 ? '0' : '') + n; }
@@ -136,10 +137,10 @@ var Faelle = (function () {
     nb.id = 'bwNeu'; nb.setAttribute('aria-expanded', String(formAuf)); nb.appendChild(ico(ICO.plus)); nb.appendChild(el('span', null, t('bw.neu'))); top.appendChild(nb);
     box.appendChild(top);
     var kpi = el('ul', 'bw-kpi'); kpi.id = 'bwKpi';
-    var kz1 = function (cls, z, txt, id) { var li = el('li', cls); li.id = id; li.appendChild(el('span', 'bw-kpi-z', String(z))); li.appendChild(el('span', 'bw-kpi-t', txt)); kpi.appendChild(li); };
+    var kz1 = function (cls, z, txt, id, de) { var li = el('li', cls); li.id = id; if (de) nurDe(li); li.appendChild(el('span', 'bw-kpi-z', String(z))); li.appendChild(el('span', 'bw-kpi-t', txt)); kpi.appendChild(li); };
     kz1('', alle.length, t('bw.kpi.faelle'), 'bwKpiFaelle');
     kz1(bald > 0 ? 'bw-kpi-frist' : '', bald, t('bw.kpi.fristen'), 'bwKpiFristen'); // rot nur, wenn es wirklich Fristen in 7 Tagen gibt (Prüfrunde 5 F4)
-    var bm = beratungenMonat(); if (bm != null) kz1('', bm, t('bw.kpi.beratungen'), 'bwKpiBeratungen');
+    var bm = beratungenMonat(); if (bm != null) kz1('', bm, t('bw.kpi.beratungen'), 'bwKpiBeratungen', true);
     box.appendChild(kpi);
     if (formAuf) box.appendChild(neuForm());
     var kopf = el('div', 'bw-kopf');
@@ -192,7 +193,7 @@ var Faelle = (function () {
     var h1 = el('h3', null, offen ? t('bw.kz.fall', { name: sichtName(offen) }) : t('bw.kz.los')); h1.id = 'bwKzFallH'; g1.appendChild(h1);
     if (offen) {
       var l1 = el('div', 'bw-kl');
-      ctx.werkzeuge().forEach(function (w) { var b = knopf('bw-btn bw-wz', t(w.t), w.fn); b.id = 'bwWz-' + w.id; l1.appendChild(b); });
+      ctx.werkzeuge().forEach(function (w) { var b = knopf('bw-btn bw-wz', t(w.t), w.fn); b.id = 'bwWz-' + w.id; if (w.id === 'ende') nurDe(b); l1.appendChild(b); });
       g1.appendChild(l1);
     } else g1.appendChild(el('p', 'bw-anz', t('bw.kz.losT')));
     kz.appendChild(g1);
@@ -276,9 +277,7 @@ var Faelle = (function () {
     return tab;
   }
   // „Beratungen diesen Monat“: nur aus der Statistik ohne Namen (eingeschaltet), sonst null (Karte entfällt)
-  function beratungenMonat() {
-    try { if (typeof Statistik === 'undefined' || !Statistik.aktiv || !Statistik.aktiv() || !Statistik.monatSumme) return null; var n = Statistik.monatSumme('beratung'); return typeof n === 'number' ? n : null; } catch (x) { return null; }
-  }
+  function beratungenMonat() { try { return typeof StatBeratung !== 'undefined' ? StatBeratung.imMonat() : null; } catch (x) { return null; } }
   function nurFristen(x) { if (x === undefined) return nurFr; nurFr = !!x; zeigeAlle = false; if (ctx) zeichnen(); return nurFr; }
   function init(c) { ctx = c; }
   // Beim Verlassen der App-Sitzung (Sperren, Ansicht für Ratsuchende): Suche und Formular vergessen
