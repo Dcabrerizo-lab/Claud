@@ -242,7 +242,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   const out = w.__soloVariante ? w.__soloVariante.filter(outApp) : outApp;
   // Unterhalt nicht beantwortet: Die Anzeige nennt nur die Obergrenze („bis etwa“, Rules.hoechstens [unterhalt-bis]); die Rechnung selbst bleibt unverändert (roh)
   const roh0 = {}; out.results.forEach((r) => { roh0[r.id] = r; });
-  const res = {}; R.hoechstens(out).results.forEach((r) => { res[r.id] = r; });
+  const res = {}; (fassung === 'pflege' ? out : R.hoechstens(out)).results.forEach((r) => { res[r.id] = r; }); // SoLo Pflege & Rente (nicht ausgeliefert) zeigt weiter die Spanne
   pruefe(f.id, fassung, T + 'skriptfehler', a.errors.length === vorher, a.errors.slice(vorher).join(' | ').slice(0, 400));
   // Rechnet die App mit den eingetippten Feldern wie die Rechenregeln mit den Eingaben des Falls? (Hinweis: dann prüft der Fall die Oberfläche
   // mit anderen Zahlen als test/test-fallbibliothek.js; der Sollwert-Vergleich unten zählt trotzdem)
