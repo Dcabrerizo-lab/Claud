@@ -1235,6 +1235,83 @@
    "art": "Wert vertauscht (1 → 0)",
    "nr": 0,
    "grund": "fvNoetig wird nur an einer Stelle gelesen (packenIntern: fvNoetig(sauber) > 1 ? mit fv : ohne fv). 0 und 1 sind beide nicht größer als 1, das Ergebnis ist gleich (Vollerhebung 22.12.2026, Lauf 51055680288, Issue #434)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (d || z) { const f = Fristen.widerspruch(z ? { zugang: z } : { datum: d }); $('fr-erg').textContent = `Bekannt gegeben am ${de(f.bekanntgabe)}. Der Widerspruch muss spätestens am ${de(f.fristende)} bei der Stelle eingegangen sein. ${f.hinweis}`; } else $('fr-erg').textContent = '';",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "zeigeFristen hängt nur an fr-datum/fr-zugang/er-ende, die es nur in der Vorschau-Seite gibt (vorschau.js: „nur in der Vorschau“); in keiner gebauten Fassung (solo-start, sozialleistungslotse, solo-pflege) ist das Feld vorhanden, die Funktion läuft dort nie (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (d || z) { const f = Fristen.widerspruch(z ? { zugang: z } : { datum: d }); $('fr-erg').textContent = `Bekannt gegeben am ${de(f.bekanntgabe)}. Der Widerspruch muss spätestens am ${de(f.fristende)} bei der Stelle eingegangen sein. ${f.hinweis}`; } else $('fr-erg').textContent = '';",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "zeigeFristen hängt nur an fr-datum/fr-zugang/er-ende, die es nur in der Vorschau-Seite gibt (vorschau.js: „nur in der Vorschau“); in keiner gebauten Fassung (solo-start, sozialleistungslotse, solo-pflege) ist das Feld vorhanden, die Funktion läuft dort nie (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (e) { const r = Fristen.erinnerung({ leistung: $('er-leistung').value, ende: e }); $('er-erg').textContent = `Erinnerung am ${de(r.erinnerungAm)}: ${r.text} (${r.stelle})`; } else $('er-erg').textContent = '';",
+   "art": "Bedingung negiert",
+   "nr": 0,
+   "grund": "zeigeFristen hängt nur an fr-datum/fr-zugang/er-ende, die es nur in der Vorschau-Seite gibt (vorschau.js: „nur in der Vorschau“); in keiner gebauten Fassung (solo-start, sozialleistungslotse, solo-pflege) ist das Feld vorhanden, die Funktion läuft dort nie (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const box = $('pf-vorbei'); if (!box || !$('pf-zugang-box')) return;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "pf-vorbei steht fest in der Seite und pf-zugang-box legt zugangFeld beim Start an; beide sind immer da, also ist !box || !zug wie !box && !zug immer falsch. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "const fristNr = (p) => { const id = { bs: 'bs-bg', ga: 'ga-az', wg: 'wg-az', kz: 'kz-kgnr' }[p]; return id && $(id) ? $(id).value.replace(/\\s+/g, '').toLowerCase() : ''; };",
+   "art": "Bedingung vertauscht (&& → ||)",
+   "nr": 0,
+   "grund": "Für bs/ga/wg/kz ist id gesetzt und das Feld steht fest in der Seite (beide Fassungen gleich); für andere Teile ist id undefined und $(undefined) findet kein Element (kein id=\"undefined\"), Ergebnis in beiden Fällen gleich. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (!karte || !feld || $(p + '-fristbox')) return;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 0,
+   "grund": "fristOben läuft genau einmal je Teil beim Start (FRIST_OBEN.forEach); Karte und Datumsfeld sind da, der Fristkasten noch nicht. Alle Bedingungen sind dann falsch, die gedrehte Fassung ebenso. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (!karte || !feld || $(p + '-fristbox')) return;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Wie der erste Eintrag zu dieser Zeile: fristOben läuft einmal je Teil, Karte und Feld sind da, Kasten noch nicht. (Vollerhebung Lauf 51169536328, geprüft 26.12.2026)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "h('p', { class: 'frist-wann', text: tA(kopf[0], kopf[1], { datum: de(f.fristende) }) }),",
+   "art": "Wert vertauscht (1 → 0)",
+   "nr": 0,
+   "grund": "kopf[1] ist nur der deutsche Ersatztext für tA; die Schlüssel bp.wid.bis, bp.ein.bis und bp.klage.bis stehen in src/lang/zusatz/de.json und in allen 12 übrigen Sprachen, SoloMehr.t liefert sie immer, der Ersatz wird nie gezeigt (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)."
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "if (!eintrag || !window.FristenOrdner || !$(p + '-frist')) return;",
+   "art": "Bedingung vertauscht (|| → &&)",
+   "nr": 1,
+   "grund": "Gedreht wird das zweite ||: !eintrag || (!FristenOrdner && !Feld). FristenOrdner ist in der App immer geladen und das Feld p-frist steht fest in der Seite; beide Fassungen kehren nur bei fehlendem Eintrag zurück. (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "fr.append(h('div', { class: 'frist', role: 'note' }, h('p', { class: 'frist-wann', text: tA(art === 'termin' ? 'bp.art.termin.am' : 'bp.art.bis', art === 'termin' ? 'Termin am {datum}' : 'Antworten bis {datum}', { datum: de(tagFeld.value) }) })));",
+   "art": "Vergleich umgekehrt (=== → !==)",
+   "nr": 1,
+   "grund": "Zweiter Vergleich wählt nur den deutschen Ersatztext für tA; die Schlüssel bp.art.termin.am und bp.art.bis gibt es in allen 13 Sprachen, der Ersatz wird nie gezeigt. (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)"
+  },
+  {
+   "datei": "erweiterungen/vorschau.js",
+   "zeile": "h('label', { for: 'bs-art-tag', text: tA(art === 'termin' ? 'bp.art.termin.tag' : 'bp.art.tag', art === 'termin' ? 'Wann ist der Termin? (steht im Brief)' : 'Bis wann? (Datum aus dem Brief)') }), tagFeld, fr].filter(Boolean)); // ohne filter stünde „null“ im Text",
+   "art": "Vergleich umgekehrt (=== → !==)",
+   "nr": 1,
+   "grund": "Zweiter Vergleich wählt nur den deutschen Ersatztext für tA; die Schlüssel bp.art.termin.tag und bp.art.tag gibt es in allen 13 Sprachen, der Ersatz wird nie gezeigt. (geprüft 26.12.2026, Vollerhebung Lauf 51169536328)"
   }
  ]
 }

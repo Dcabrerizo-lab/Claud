@@ -8,6 +8,7 @@
 // Aufruf: node test/test-kette-ordner.js
 'use strict';
 const K = require('./kette-hilfe.js');
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
 const I18N = require('../dist/i18n.js');
 const { ck, ende } = K.pruefer('kette-ordner');
 const ck0 = ck;

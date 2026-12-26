@@ -35,7 +35,7 @@ const path = require('path'), fs = require('fs');
 // immer verborgenen Absatz (src/app.js: elSeiten.hidden = !(NATIVE && DOKUMENT_SCANNER)). Vorher galt nur für schulden/haushalt/ausziehen (13.12.2026).
 // Berater-Startseite (src/lang/faelle, bw.*) nicht in Pflege (scripts/build.js, 13.12.2026: kein Beratungsmodus, faelle.js nicht eingebaut); die übrigen bw.*-Stellen
 // in src/app.js/template.html sind dort nur mit Beratungsmodus bzw. !VAR_PFLEGE erreichbar.
-const ohneTexte = (vari) => new Set(['schulden', 'haushalt', 'ausziehen'].filter((m) => vari.ohne.includes(m)).concat(vari.umfang.dokumentScanner === false ? ['scanner'] : []).concat(vari.id === 'pflege' ? ['faelle'] : []).flatMap((m) => Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', m, 'de.json'), 'utf8')))));
+const ohneTexte = (vari) => new Set(['schulden', 'haushalt', 'ausziehen'].filter((m) => vari.ohne.includes(m)).concat(vari.umfang.dokumentScanner === false ? ['scanner'] : []).concat(vari.id === 'pflege' ? ['faelle', 'pc'] : [] /* pc: PC-Ansicht nur in SoLo (src/pc-ansicht.js) */).flatMap((m) => Object.keys(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', m, 'de.json'), 'utf8')))));
 const entpacke = (block) => { const [art, laenge, b64] = JSON.parse(block); if (art !== 'deflate-raw') throw new Error('Format ' + art); const roh = zlib.inflateRawSync(Buffer.from(b64, 'base64')); if (roh.length !== laenge) throw new Error('Länge'); return JSON.parse(roh.toString('utf8')); };
 
 for (const [name, vari] of [['SoLo', build.variante('solo', 'voll')], ['SoLo Start', build.variante('solo', 'start')], ['SoLo Pflege & Rente', build.variante('pflege')]]) {
@@ -56,7 +56,7 @@ for (const [name, vari] of [['SoLo', build.variante('solo', 'voll')], ['SoLo Sta
   ok(T('Deutsch mit mehr als 3000 Texten'), Object.keys(de).length > 3000, Object.keys(de).length);
   for (const l of Object.keys(bloecke)) {
     const L = bloecke[l];
-    const fehlt = Object.keys(de).filter((k) => typeof L[k] !== 'string');
+    const fehlt = Object.keys(de).filter((k) => typeof L[k] !== 'string' && !build.NUR_DEUTSCH.includes(k));
     const leer = Object.keys(de).filter((k) => typeof L[k] === 'string' && !L[k].trim() && String(de[k]).trim());
     const platz = Object.keys(de).filter((k) => typeof L[k] === 'string' && ph(L[k]) !== ph(de[k]));
     ok(T(`${l}: alle ${Object.keys(de).length} Texte der App vorhanden`), fehlt.length === 0, fehlt.slice(0, 10));

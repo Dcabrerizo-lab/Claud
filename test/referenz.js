@@ -716,7 +716,8 @@ function uvgOhneAufenthalt(e, ggStufe) {
   if (h.kinder === 0) return NEIN;
   // Waisenrente ohne Haken „Unterhalt fehlt/gestorben“: wie mit Haken, aber höchstens offen
   if (!h.unterhaltFehlt) {
-    if (!(h.waisen > 0)) return NEIN;
+    // Allein, kein Haken und Unterhalt leer: nicht beantwortet, also offen (leer heißt nicht „wird gezahlt“; 26.12.2026). Ein Kind im Wechselmodell bleibt nein
+    if (!(h.waisen > 0)) return h.erwachsene === 1 && (e.unterhalt === '' || e.unterhalt == null) && !(e.uvgWechsel && h.kinder === 1) ? OFFEN : NEIN;
     const r = uvgOhneAufenthalt(Object.assign({}, e, { unterhaltFehlt: true }), ggStufe);
     return r.level === 'nein' ? r : OFFEN;
   }

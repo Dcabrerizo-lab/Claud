@@ -2,6 +2,7 @@
 // Prüft: drei Bereiche (keine Fristen mehr), jede Kachel öffnet den richtigen Teil, Zurück führt zur Auswahl, Widerspruchsfrist steht im Schreiben,
 // alte gespeicherte Fristen werden gelöscht, kein seitliches Scrollen, keine Skriptfehler, Hinweis bei fremder Sprache.
 'use strict';
+const menueKlick = require('./menue-klick.js');
 const { kachel, wahlAuf } = require('./brief-wahl.js');
 const chromium = require('playwright')[process.env.BROWSER || 'chromium']; // BROWSER=firefox oder webkit (test/test-browser-engines.js)
 // Leistungs-Check: Weg „Alles auf einer Seite“ vorwählen (sonst erscheint zuerst die Auswahl Schritt für Schritt / Alles auf einer Seite)
@@ -24,13 +25,13 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Ohne Adresszusatz öffnet die Startseite', await p.isVisible('#v-start') && !(await p.isVisible('#v-leistungen')));
   // Sichtbare Knöpfe zählen: „Hilfe“ (#navHilfe) steht seit der Berater-Startseite (13.12.2026) im Menü, ist aber nur im Beratungsmodus
   // am PC sichtbar (html.ber-an); Ratsuchende sehen genau drei Bereiche.
-  ok('Drei Bereiche (Start, Mein Ordner, Einstellungen), keine Fristen', (await p.locator('#appnav button:visible').count()) === 3 && !(await p.isVisible('#navHilfe')) && (await p.locator('#v-fristen, [data-ansicht=fristen], #startFristen').count()) === 0);
+  await p.click('#mnKnopf'); ok('Menü: Start, Mein Ordner, Suchen, Sprache, Hilfe, Einstellungen; keine Fristen', (await p.locator('#appnav button:visible').count()) === 6 && await p.isVisible('#navHilfe') && !(await p.isVisible('#navFristen')) && (await p.locator('#v-fristen, [data-ansicht=fristen], #startFristen').count()) === 0); await p.keyboard.press('Escape');
   ok('Alte gespeicherte Fristen werden gelöscht', (await p.evaluate(() => localStorage.getItem('lotse.fristen'))) === null);
   await p.goto(APP + '#fristen'); await p.waitForTimeout(200);
   ok('Alter Link #fristen führt zur Startseite', await p.isVisible('#v-start'));
   await p.click('#goLeistungen');
   ok('Weg „Welche Hilfen“ öffnet den Leistungscheck', await p.isVisible('#form') && (await p.evaluate(() => location.hash)) === '#leistungen');
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe');
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe');
   // [brief-wahl-zu] Foto zuerst, Absender-Liste zugeklappt (Entscheidung David 25.12.2026)
   ok('[brief-wahl-zu] Brief-Startseite: Absender-Liste zugeklappt, Knopf „Ohne Foto weiter“ sichtbar', !(await p.isVisible('#briefKacheln')) && /Ohne Foto weiter/.test(await p.textContent('#briefWahlBtn')) && (await p.getAttribute('#briefWahlBtn', 'aria-expanded')) === 'false');
   await wahlAuf(p);
@@ -42,7 +43,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   if (await p.isVisible('#firstOk')) await p.click('#firstOk'); // einmaliger Hinweis beim ersten Start
   // Zugeklappt passt die Seite auf einen Bildschirm; aufgeklappt darf man scrollen (seit 25.12.2026 ist die Liste der zweite Weg)
   await p.click('#briefWahlBtn'); await p.setViewportSize({ width: 390, height: 844 }); await p.evaluate(() => window.scrollTo(0, 0)); await p.waitForTimeout(100);
-  ok('[brief-wahl-zu] zugeklappt passt die Brief-Startseite auf einen Handy-Bildschirm (390×844)', await p.evaluate(() => { const l = document.getElementById('briefWahlBtn').getBoundingClientRect(), n = document.getElementById('appnav').getBoundingClientRect(); return l.bottom <= n.top + 1 && window.scrollY === 0; }));
+  ok('[brief-wahl-zu] zugeklappt passt die Brief-Startseite auf einen Handy-Bildschirm (390×844)', await p.evaluate(() => { const l = document.getElementById('briefWahlBtn').getBoundingClientRect(), n = window.innerHeight; return l.bottom <= n + 1 && window.scrollY === 0; }));
   await p.setViewportSize({ width: 360, height: 760 });
   const ERWARTET = { jc: 'p-bescheid', sa: 'p-gsa', wg: 'p-wg', fk: 'p-kiz', pk: 'p-pflege', vm: 'p-nk' };
   for (const [k, teil] of Object.entries(ERWARTET)) {
@@ -68,7 +69,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   if (await p.isVisible('#elSelbst')) await p.click('#elSelbst'); await p.evaluate(() => document.querySelector('#p-bescheid [id$="-beispiel"]').click()); await p.waitForTimeout(100);
   ok('Bescheid-Check rechnet in der App', ((await p.textContent('#p-bescheid')) || '').includes('€'));
   // Über Start wieder zu „Brief bekommen“: „Zurück“ führt zur Auswahl
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
   ok('Start → Brief bekommen → Zurück: Auswahl, wieder zugeklappt', await p.isVisible('#briefWahlBtn') && !(await p.isVisible('#briefKacheln')));
   const vorPdf = fehler.length;
   await p.setInputFiles('#elPdfFile', { name: 'kaputt.pdf', mimeType: 'application/pdf', buffer: Buffer.from('kein PDF') });
@@ -79,12 +80,12 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   // Widerspruch mit Bescheiddatum: die Frist steht beim Schreiben, eine Liste gibt es nicht
   await kachel(p, '#brief-pk');
   ok('Pflegekasse: kein zweites Textfeld „Text aus dem Gutachten“', !(await p.isVisible('#pf-text')) && !(await p.isVisible('#pf-lesen')));
-  if (await p.isVisible('#elSelbst')) await p.click('#elSelbst'); await p.fill('#pf-datum', BESCHEID); await p.click('#pf-wid-mach');
+  if (await p.isVisible('#elSelbst')) await p.click('#elSelbst'); await p.evaluate(() => window.Stufen.geh('abs')); await p.fill('#pf-datum', BESCHEID); await p.click('#pf-wid-mach');
   ok('Widerspruchsfrist steht beim Schreiben', (await p.textContent('#pf-frist')).includes(BIS), await p.textContent('#pf-frist'));
   ok('Nichts als Frist gespeichert', (await p.evaluate(() => localStorage.getItem('lotse.fristen'))) === null);
   await p.click('#briefZurueck');
   // Brief einlesen gibt es nur in den Kacheln: Text einfügen → Werte gelb markiert, Personen aus „Leistungen“
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen'); await p.evaluate(() => document.getElementById('p1').click()); await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe');
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen'); await p.evaluate(() => document.getElementById('p1').click()); await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe');
   ok('Übersicht: Scannen und Einfügen oben, darunter die Absender', await p.isVisible('#briefWahlBtn') && await p.isVisible('#einlesen') && await p.isVisible('#elScan') && await p.isVisible('#elPaste'));
   // Text auf der Startseite: Bestätigungsschritt, dann „Nein, ändern“ → Auswahl von Absender und Art
   await p.click('#elPaste'); await p.fill('#elText', 'Jobcenter Bamberg Stadt\nDatum: 01.12.2026\nAufforderung zur Mitwirkung\nBitte reichen Sie diese Unterlagen bis spätestens 15. Dezember 2026 ein.\n§§ 60, 66 SGB I'); await p.click('#elLesen');
@@ -95,7 +96,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.check('input[name="elVsArt"][value="anh"]'); await p.click('#elWeiter');
   ok('[brief-r1] Eigene Wahl gilt: Anhörung mit Frist aus dem Brief, keine Widerspruchsfrist', /Anhörung/.test(await p.textContent('#h-briefe')) && /15\.12\.2026/.test(await p.textContent('#elErg')), await p.textContent('#h-briefe'));
   await p.click('#briefZurueck'); if (await p.isVisible('#briefZurueck')) await p.click('#briefZurueck');
-  await kachel(p, '#brief-jc'); await p.click('#elPaste');
+  await kachel(p, '#brief-jc'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); await p.click('#elPaste');
   await p.fill('#elText', 'Jobcenter Musterstadt\nDatum: 12.03.2026\nGrundsicherungsgeld nach dem SGB II\nRegelbedarf 563,00 357,00 920,00\nKosten der Unterkunft und Heizung 755,00\nZahlbetrag 1.501,33');
   await p.click('#elLesen');
   ok('Auch in der Kachel: erst „Stimmt das?“', /Brief von: Jobcenter – Bescheid/.test(await p.textContent('#elVsWas')));
@@ -112,17 +113,17 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   ok('Einlesen sitzt in der geöffneten Prüfung', await p.evaluate(() => document.getElementById('checkBox').contains(document.getElementById('einlesen'))) && /Foto vom Brief wählen/.test(await p.textContent('#elScan')));
   await p.click('#briefZurueck');
   // Wohngeld
-  await kachel(p, '#brief-wg'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
+  await kachel(p, '#brief-wg'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
   await p.fill('#elText', 'Wohngeldbehörde\nWohngeld in Höhe von 214,00 EUR monatlich\nzu berücksichtigende Miete 702,00 €\nmonatliches Gesamteinkommen 1.845,20 €'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Wohngeld in der Kachel gelesen', (await p.inputValue('#wg-b-wg')) === '214' && (await p.inputValue('#wg-b-eink')) === '1845.2');
   await p.click('#briefZurueck');
   // Nebenkosten: Posten als Zeilen
-  await kachel(p, '#brief-vm'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
+  await kachel(p, '#brief-vm'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
   await p.fill('#elText', 'Betriebskostenabrechnung 2025\nAbrechnungszeitraum: 01.01.2025 bis 31.12.2025\nGrundsteuer 2.400,00 Wohnfläche 240,00\nHausmeister 3.000,00 Wohnfläche 300,00\nIhre Vorauszahlungen gesamt 1.800,00'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Nebenkosten: zwei Posten, Zeitraum', (await p.locator('#nk-posten tr').count()) === 2 && (await p.inputValue('#nk-von')) === '2025-01-01');
   await p.click('#briefZurueck');
   // Aufforderung zur Mitwirkung in der Kachel Jobcenter: Erklärung mit Frist statt Rechnung
-  await kachel(p, '#brief-jc'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
+  await kachel(p, '#brief-jc'); if (await p.isVisible('#elAnders')) await p.click('#elAnders'); if (!(await p.isVisible('#elText'))) await p.click('#elPaste');
   await p.fill('#elText', 'Mitwirkungspflichten nach § 60 SGB I\nBitte reichen Sie folgende Unterlagen bis zum 15.05.2026 ein.'); await p.click('#elLesen'); await p.click('#elJa');
   ok('Mitwirkung in der Kachel: Erklärung mit Frist', /Unterlagen/.test(await p.textContent('#elErg')) && /15\.05\.2026/.test(await p.textContent('#elErg')));
   await p.click('#briefZurueck');
@@ -148,16 +149,16 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
   await p.click('#briefZurueck');
   ok('Zurück aus dem Antragsformular: eine Ebene hoch zur Kachel „Anderer Brief oder Formular“', await p.isVisible('#brief-af') && !(await p.isVisible('#briefKacheln')));
   await p.click('#briefZurueck'); // noch eine Ebene hoch: Übersicht „Von wem ist der Brief?“ (sonst bleibt die Unterebene beim nächsten Öffnen stehen)
-  await p.click('#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
+  await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goLeistungen');
   ok('Leistungsseite: kein Formular-Scannen und kein Verweis darauf', !(await p.isVisible('#scan')) && (await p.locator('#v-leistungen #scanVerweis, #v-leistungen #scan, #v-leistungen [data-t^="sc."]').count()) === 0);
   // Fremde Sprache: Hinweis „nur auf Deutsch“, Bereiche übersetzt
-  await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'tr'); await p.click('#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-wg');
+  await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'tr'); await menueKlick(p, '#appnav [data-ansicht=start]'); await p.click('#goBriefe'); await kachel(p, '#brief-wg');
   ok('Türkisch: Hinweis, dass Schreiben an Ämter auf Deutsch sind', await p.isVisible('#ppNurDe'));
   ok('Türkisch: Leiste übersetzt', (await p.textContent('#appnav')).includes('Klasörüm'));
   await p.click('#briefZurueck'); await p.evaluate((x) => { const s = document.getElementById('lang'); s.value = x; s.dispatchEvent(new Event('change', { bubbles: true })); }, 'de');
   // Auf dem Computer: Reiter oben, ohne seitliches Scrollen
   await p.setViewportSize({ width: 1280, height: 900 });
-  ok('Computer: Leiste sichtbar und nicht unten fixiert', await p.isVisible('#appnav') && (await p.evaluate(() => getComputedStyle(document.getElementById('appnav')).position)) !== 'fixed');
+  ok('Computer: Kopfzeile mit Menü oben', await p.isVisible('#mnKnopf') && (await p.evaluate(() => document.getElementById('mnKopf').getBoundingClientRect().top)) === 0);
   ok('Computer: kein seitliches Scrollen', await breit());
   // Ganz ohne Leistungscheck (neues Gerät): keine erfundenen Werte, sondern ein Tipp
   const ctx2 = await b.newContext({ viewport: { width: 360, height: 760 }, locale: 'de-DE' }); const q = await ctx2.newPage(); await q.addInitScript(SF_ALLES);

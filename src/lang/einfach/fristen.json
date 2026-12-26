@@ -26,6 +26,7 @@
   "fri.rueck": "Zurück",
   "fri.loeschen": "Löschen",
   "fri.entfernt": "Gelöscht.",
+  "fri.ersetzt": "Die alte Frist ist weg. Jetzt gilt die neue Frist.",
   "fri.eigen": "Eigenen Termin dazuschreiben",
   "fri.eigen.titel": "Was ist das?",
   "fri.eigen.fehlt": "Schreib auf, was es ist. Und schreib ein Datum dazu.",

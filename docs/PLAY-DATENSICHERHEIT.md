@@ -53,6 +53,7 @@ Play Console → SoLo → **Richtlinien und Programme** → **App-Inhalte** → 
 | Frage im Formular | Antwort ab Build 155 | Begründung |
 |---|---|---|
 | Erhebt oder teilt deine App erforderliche Nutzerdatentypen? | **Nein** | Kein Datum verlässt das Gerät durch SoLo. Was Nutzer selbst teilen (PDF, SoLo-Datei, QR-Code über den Teilen-Dialog), gilt nach der Play-Hilfe nicht als Erhebung. Quelle: Play Console-Hilfe „Provide information for Google Play's Data safety section“, support.google.com/googleplay/android-developer/answer/10787469 (abgerufen 21.11.2026). |
+| Abruf leerer Formulare beim Amt (seit 25.12.2026, noch in keinem Paket) | ändert die Antwort voraussichtlich **nicht** | SoLo ruft nach Hinweis und Tippen ein leeres PDF von der Seite der Behörde ab (`VordruckPlugin`). Die Anfrage enthält keine Angaben der Person und keine Gerätekennung; die Behörde sieht wie bei jedem Seitenaufruf die IP-Adresse. SoLo selbst erhält und speichert sie nicht. Ob Google das genauso sieht, vor dem nächsten Paket in der Play-Hilfe (answer/10787469) nachlesen; offen in `docs/PRUEFUNG-ANWALT.md`, E24. |
 | (Folgefragen zu Datentypen) | entfallen | – |
 | Werden alle Nutzerdaten bei der Übertragung verschlüsselt? | entfällt bzw. „Es werden keine Daten übertragen“ | – |
 | Können Nutzer das Löschen ihrer Daten beantragen? | entfällt bei „Nein“; sonst: Angaben löschen in der App bzw. Deinstallation | – |
@@ -114,6 +115,8 @@ im Job „Android-Emulator API 35“ ein Netzmitschnitt der echten Debug-APK. Nu
 | Sockets der App nach außen | keine (oder nur die IPv6-Prüfung der WebView: UDP, kein Paket, mit Hinweis) | Keine offene Verbindung zu einer Adresse im Internet. |
 | Datatransport verworfen | ≥ 1 Mal | Logcat der App: ML Kit wollte Diagnose melden, das Ereignis wurde verworfen, weil der Sendeweg „cct“ entfernt ist (Abschnitt 3). |
 | Alle Ziele im Mitschnitt | beliebig | Verkehr des **Systems** (Netzprüfung `connectivitycheck.gstatic.com`, Google Play-Dienste, Uhrzeit). Er läuft unter anderen UIDs; hätte SoLo ihn ausgelöst, stünden die Zähler oben nicht bei 0. Ziele der Firebase-Diagnose sind markiert (Hinweis): Andere Apps im Emulator-Abbild nutzen Firebase selbst. |
+
+**Abruf leerer Formulare (25.12.2026):** Die feste Bedienung öffnet „Formulare vom Amt holen“ nicht. Die Zähler müssen darum weiter 0 sein; das belegt zugleich, dass SoLo von selbst nichts holt.
 
 **Grenze:** Emulator (Android 15, Abbild „google_apis“), Debug-APK: gleicher Quelltext, gleiche Bibliotheken und gleiches Manifest wie die Store-Version; die Store-Version ist zusätzlich verkleinert (minify) und hat eine andere Paket-Kennung (ohne „.test“).
 Eine Verbindung, die nur in der Release-Version, nur auf bestimmten Handys (andere WebView-Version, WebView oder Autofill-Dienst des Herstellers) entstünde, sähe der Emulator nicht; dafür bleibt Abschnitt 5.

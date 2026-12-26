@@ -11,7 +11,7 @@ Eigene App für Menschen in Rente, dauerhaft Erwerbsgeminderte und pflegende Ang
 | Android Paket-ID (Store) | `com.Sozialleistungslotse` | `com.Sozialleistungslotse.pflege` |
 | Android Test-App | `com.Sozialleistungslotse.test` („SoLo Test“) | `com.Sozialleistungslotse.pflege.test` („SoLo Pflege Test“) |
 | iOS Bundle-ID | `com.Sozialleistungslotse` | `com.Sozialleistungslotse.pflege` |
-| Symbol | Petrol, Sprechblase mit Haken | Pflege-Blau, Sprechblase mit Haken und Herz (`tools/mkicon-pflege.js`) |
+| Symbol | § aus Bahnen, Gelbgrün auf Dunkelgrün | Pflege-Blau, Sprechblase mit Haken und Herz (`tools/mkicon-pflege.js`) |
 | Startbild (Splash) | Petrol-Logo | Pflege-Symbol auf hellem bzw. dunklem Grund (`tools/mksplash-pflege.js`) |
 | Mitteilungsfarbe (Android) | Petrol `#0f6b5c` | Pflege-Blau `#3d67a3` |
 | iOS-Target / Schema | `App` | `App Pflege` |
