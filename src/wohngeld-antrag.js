@@ -98,7 +98,7 @@ var WohngeldAntrag = (function () {
   function neueWohnung(a) { var w = a.wg || {}; return anschriftText(w.neuStr, w.neuNr, w.neuPlz, w.neuOrt); }
   function gleich(x, y) { return GL().anschrift(x, y); } // src/gleich.js: „1-2“ ist nicht „12“
   // Die Datei für Sachsen kommt von der Stadt Dresden, ihre Wohngeldstelle steht schon darin. Sie bleibt nur stehen, wenn Postleitzahl und Ort der Wohnung sicher Dresden sind (Postleitzahlen: content/plz-data.json, nur Dresden)
-  function inDresden(a) { var m = /, 01(?:054|057|067|069|095|097|099|108|109|127|129|139|156|157|159|169|187|189|217|219|237|239|257|259|277|279|304|307|309|324|326|328|465) (.+)$/.exec(wohnungJetzt(a)); return !!m && /^Dresden(?![a-zäöüß])/i.test(m[1]); }
+  function inDresden(a) { if (einzugOffen(a)) return false; var m = /, 01(?:054|057|067|069|095|097|099|108|109|127|129|139|156|157|159|169|187|189|217|219|237|239|257|259|277|279|304|307|309|324|326|328|465) (.+)$/.exec(wohnungJetzt(a)); return !!m && /^Dresden(?![a-zäöüß])/i.test(m[1]); }
   function wohnungJetzt(a) { var d = (a.wg || {}).schonDa; return d === 'nein' ? neueWohnung(a) : d === 'ja' ? inland(a) : ''; } // schon eingezogen: Die Wohnung liegt in Deutschland, imAusland gilt nicht
   function einzugOffen(a) { return (a.wg || {}).schonDa === 'ja' && !!neueWohnung(a) && !gleich(neueWohnung(a), inland(a)); }
   // '' = beim Beantworten war die Anschrift noch nicht vollständig: wird nachgetragen. Fehlt der Eintrag ganz, ist unbekannt, für welche Wohnung die Angaben gelten → wie abweichend
