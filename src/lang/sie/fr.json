@@ -713,9 +713,10 @@
   "pb.ug.kap": "Revenus de capitaux issus de votre check ({wert} par an) : SoLo ne calcule pas ici comment la décision les prend en compte",
   "pb.wg.lohn.h": "Salaire : SoLo ne sait pas si vous payez l'impôt sur le salaire. Le service de l'allocation logement (Wohngeldstelle) ne déduit 10 % pour les impôts que si vous devez probablement payer des impôts (§ 16 WoGG). SoLo calcule avec 20 % (assurance maladie, dépendance et retraite) et considère aussi 30 % comme correct. Merci de comparer avec la décision.",
   "pb.wg.rente.h": "Pension : SoLo ne sait pas si vous payez des impôts. SoLo calcule avec 10 % (assurance maladie et dépendance) et considère aussi 20 % comme correct. Merci de comparer avec la décision.",
-  "kw.imp.altDa": "Vos propres données sont toujours dans l’ancien dossier.",
+  "kw.imp.altDa": "Vos propres données sont toujours dans l’ancienne entrée.",
   "kw.teil.aufenthaltCheck": "Votre statut de séjour figure aussi dans « Données et saisies des formulaires ». S’il ne doit pas être transmis, décochez cette case.",
   "kw.teil.aufenthaltHier": "Votre statut de séjour y figure aussi.",
   "kw.teil.aufenthaltT": "Sans cette coche, elles manquent dans les données pour les demandes. Vérifiez vous-même les notes et les lettres que vous avez écrites.",
-  "kw.teil.nummernT": "Aussi le titulaire du compte, le genre, les références de dossier et les plaques d’immatriculation. Le service de conseil n’a alors pas besoin de les saisir à nouveau. Donnez-les seulement à des services en qui vous avez confiance. Vos notes et vos lettres peuvent contenir des numéros même sans cette coche. Vérifiez-les."
+  "kw.teil.nummernT": "Aussi le titulaire du compte, le genre, les références de dossier et les plaques d’immatriculation. Le service de conseil n’a alors pas besoin de les saisir à nouveau. Donnez-les seulement à des services en qui vous avez confiance. Vos notes et vos lettres peuvent contenir des numéros même sans cette coche. Vérifiez-les.",
+  "kw.imp.weggelassen": "Au moins une donnée a été omise dans les données pour les demandes. Demandez si besoin."
 }

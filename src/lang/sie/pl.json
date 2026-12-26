@@ -694,9 +694,10 @@
   "pb.wg.rente.h": "Emerytura: SoLo nie wie, czy płaci Pan/Pani podatki. SoLo liczy z 10 % (ubezpieczenie zdrowotne i pielęgnacyjne) i uznaje również 20 % za pasujące. Proszę porównać z decyzją.",
   "vg.fehler.speicher": "Nie udało się zapisać zmian (pamięć pełna lub zablokowana). Proszę nie zamykać aplikacji i nacisnąć „Spróbuj ponownie”. Do tego czasu dane są otwarte tylko tutaj.",
   "fri.feld.bekommen.h": "Proszę wpisać tylko wtedy, gdy list dotarł później, niż liczy aplikacja. Proszę zachować dowód (na przykład kopertę z datą).",
-  "kw.imp.altDa": "Państwa własne dane są nadal w starej sprawie.",
-  "kw.teil.aufenthaltCheck": "Państwa status pobytu jest też w „Dane i wpisy w formularzach”. Jeśli nie ma być przekazany, proszę odznaczyć to pole.",
-  "kw.teil.aufenthaltHier": "Jest tu też Państwa status pobytu.",
-  "kw.teil.aufenthaltT": "Bez tego zaznaczenia nie będzie ich w danych do wniosków. Własne notatki i pisma proszę sprawdzić samodzielnie.",
-  "kw.teil.nummernT": "Także właściciel konta, płeć, sygnatury i numery rejestracyjne. Wtedy poradnia nie musi wpisywać ich jeszcze raz. Proszę dawać je tylko zaufanym miejscom. We własnych notatkach i pismach numery mogą być także bez tego zaznaczenia. Proszę je sprawdzić."
+  "kw.imp.altDa": "Pana/Pani własne dane są nadal w starym wpisie.",
+  "kw.teil.aufenthaltCheck": "Pana/Pani status pobytu jest też w „Dane i wpisy w formularzach”. Jeśli nie ma być przekazany, proszę odznaczyć to pole.",
+  "kw.teil.aufenthaltHier": "Jest tu też Pana/Pani status pobytu.",
+  "kw.teil.aufenthaltT": "Bez tego zaznaczenia nie będzie ich w danych do wniosków. Notatki i pisma napisane samodzielnie proszę sprawdzić samemu.",
+  "kw.teil.nummernT": "Także właściciel konta, płeć, sygnatury i numery rejestracyjne. Wtedy poradnia nie musi wpisywać ich jeszcze raz. Proszę dawać je tylko zaufanym miejscom. W Pana/Pani notatkach i pismach numery mogą być także bez tego zaznaczenia. Proszę je sprawdzić.",
+  "kw.imp.weggelassen": "W danych do wniosków pominięto co najmniej jedną informację. W razie potrzeby proszę zapytać."
 }

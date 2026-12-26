@@ -9,7 +9,7 @@
 'use strict';
 const K = require('./kette-hilfe.js'), H = require('./kette-antraege-hilfe.js'), TL = require('./profi-testlizenz.js'), A = require('../src/akte.js'), V = require('../src/vorgaenge.js'), WE = require('../src/weitergabe.js');
 const { ck, ende } = K.pruefer('akte-check-app');
-const J = JSON.stringify, d = new Date(), JAHR = d.getFullYear(), TAG = JAHR + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2);
+const J = JSON.stringify, d = new Date(), JAHR = d.getFullYear(), TAG = JAHR + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); // testguete: ok Merker „gesehen“ gilt nur für heute, die App rechnet mit dem echten Datum
 const tx = (e) => (e ? e.textContent.replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim() : '');
 function akte(tu) {
   const lohn = (b) => [{ art: 'Lohn', betrag: b, turnus: 'monat' }];

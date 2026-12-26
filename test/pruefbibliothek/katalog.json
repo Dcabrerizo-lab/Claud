@@ -7788,6 +7788,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "be-lohn",
+   "bereich": "Bedienung",
+   "pruefung": "Lohnabrechnung vom Foto: viele Layouts, jede Verwechslungsart (Steuer-Brutto, Auszahlung, Jahreswert, Stunden, Einmalzahlung, mehrere Firmen) ergibt nie einen falschen Wert, sondern leer mit Grund",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-lohn"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-antrag-sprache",
    "bereich": "Sprachen",
    "pruefung": "Antragsweg in 12 Sprachen: gleiche Platzhalter, Zahlen, Fragezeichen und Amtsbegriffe je Übersetzung, richtige Anrede, Namen und Eingaben nie übersetzt, Fehlendes bleibt deutsch und wird gezählt, Aufzählungen nur ganz oder gar nicht übersetzt; Klick-Code vergleicht weiter den deutschen Text",
@@ -7796,6 +7815,163 @@
    "risiko": "mittel",
    "test": [
     "test/test-antrag-sprache.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-zweite-arbeit",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „Papier ersetzt still eine andere Angabe derselben Art“: Lohnabrechnung einer zweiten Firma → drei gleich starke Knöpfe (statt des alten, beides, so lassen), bei mehreren Löhnen Frage welcher, abweichender Arbeitgeber genannt; Übersicht = Akte; andere Löhne, Einnahmen und die Anschrift der ersten Arbeit bleiben; Gegenproben gleicher Lohn, gleiche Firma, kein Lohn",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-zweite"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-einmalzahlung",
+   "bereich": "Bedienung",
+   "pruefung": "Fehlerart „einmalige Zahlung steckt im Monatslohn“: elf weitere Bezeichnungen (Zuwendung, Einmalbezug, Sonstige Bezüge, JSZ, Jahresleistung …), Betrag in der Folgezeile, Wort ohne lesbaren Betrag → nur unsicher; Teilmonat, Wochenlohn, Jahreswerte → unsicher mit Grund; Überstunden und Zuschläge → Betrag bleibt, unsicher mit Hinweis; Abrechnung älter als 12 Monate → unsicher; Gegenproben 0,00, Abzug, kumuliert, SV-Tage 30, Wochenstunden",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-einmal"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-pauschal",
+   "bereich": "Bedienung",
+   "pruefung": "„Ein Betrag für alles“ und Papier mit einzelnen Beträgen: einmal vorab gefragt, umgestellt erst beim Übernehmen und nur, wenn ein einzelner Betrag gilt; verborgene alte Einzelbeträge nie als „steht jetzt im Antrag“ und beim Umstellen geleert; Übersicht stimmt in jedem Weg (bleibt, einzeln, teilweise, alle weggelassen, ändern hin und zurück) mit der Akte überein",
+   "herkunft": "Opus-Prüfung 25.12.2026 (ernst)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-pauschal"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-beleg-sprache",
+   "bereich": "Sprachen",
+   "pruefung": "„Vom Papier übernehmen“: jeder gezeigte Text, jeder Grund und Hinweis in allen 12 Sprachen übersetzt; Werte und Text vom Papier bleiben unverändert",
+   "herkunft": "Auftrag 25.12.2026 (Antragsweg in allen Sprachen)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-belege.js#beleg-sprache"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-fremdes-papier",
+   "bereich": "Bedienung",
+   "pruefung": "Papier mit anderem Namen wird auch bei nur einer Person im Haushalt gemeldet; Mietvertrag auf den Partner ohne Sperrfrage; „Kaltmiete und Nebenkosten“ in einem Betrag bleibt leer; Mieterhöhung: derzeitige, aktuelle, zurzeit gezahlte Miete ist die alte, neue Miete nur unsicher",
+   "herkunft": "Opus-Prüfung 25.12.2026",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-fremd",
+    "test/test-belege.js#beleg-mietbetrag"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-miete",
+   "bereich": "Bedienung",
+   "pruefung": "Mietvertrag vom Foto: Kaltmiete, Nebenkosten, Heizung mit Probe gegen die Gesamtmiete; Kaution, Preis je m², alte Miete, Abrechnung und Heizung in den Nebenkosten nie verwechselt",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-miete"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-karte-ausweis",
+   "bereich": "Bedienung",
+   "pruefung": "Gesundheitskarte und Ausweis vom Foto: Nummern und Ausweis nur mit gültiger Prüfziffer, Papier einer anderen Person erkannt, unsicher Gelesenes nie vorausgewählt",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-karte",
+    "test/test-belege.js#beleg-ausweis",
+    "test/test-belege.js#beleg-person",
+    "test/test-belege.js#beleg-unsicher"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
+   "id": "be-uebernehmen",
+   "bereich": "Technik/Sicherheit",
+   "pruefung": "Vom Papier übernehmen in der App: jeder Wert bestätigt, andere Angabe nie still ersetzt, Vorgangswechsel und Zurück beim Lesen ohne Folgen, vom Papier bleibt nichts gespeichert, Nummern nie in der Haushaltsakte, Unterlagenliste nur mit Haken; zweite Firma im Jobcenter-Antrag; während der Bestätigung „Noch nicht übernommen“ statt „Alles ist gespeichert“; am PC Knöpfe gleich breit, ein linker Rand",
+   "herkunft": "Auftrag David 25.12.2026 (Belege fotografieren statt tippen)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-belege.js#beleg-ziele",
+    "test/test-belege-browser.js"
    ],
    "fassungen": [
     "start"

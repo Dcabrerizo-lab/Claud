@@ -127,6 +127,8 @@ node test/test-akte.js
 node test/test-akte-anlagen.js
 node test/test-akte-check.js
 node test/test-antragsweg.js
+node test/test-belege.js
+node test/test-antragsfragen.js
 node test/test-antragsfragen.js 1/5
 node test/test-antragsfragen.js 2/5
 node test/test-antragsfragen.js 3/5

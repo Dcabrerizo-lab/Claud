@@ -732,11 +732,11 @@
   "pb.wg.rente.h": "Pensie: SoLo nu știe dacă plătiți impozite. SoLo calculează cu 10 % (asigurare de sănătate și de îngrijire) și consideră și 20 % ca potrivit. Vă rugăm să comparați cu decizia.",
   "pb.jahr.h": "Pentru această decizie SoLo nu cunoaște sigur toate sumele: le cunoaște doar pentru deciziile din februarie 2026 până în decembrie 2027. De aceea diferențele înseamnă doar „vă rugăm verificați”.",
   "fri.feld.bekommen.h": "Completați doar dacă scrisoarea a sosit mai târziu decât calculează aplicația. Păstrați o dovadă (de exemplu plicul cu data).",
-  "kw.imp.altDa": "Datele dumneavoastră sunt în continuare în dosarul vechi.",
+  "kw.imp.altDa": "Datele dumneavoastră sunt în continuare în înregistrarea veche.",
   "kw.imp.weggelassen": "Din datele pentru cereri lipsește cel puțin o informație. Întrebați dacă este nevoie.",
   "kw.teil.aufenthaltCheck": "Situația șederii dumneavoastră apare și în „Date și completări din formulare”. Dacă nu vreți să fie trimisă, debifați acolo.",
   "kw.teil.aufenthaltHier": "Aici apare și situația șederii dumneavoastră.",
-  "kw.teil.aufenthaltT": "Fără această bifă, ele lipsesc din datele pentru cereri. Verificați singuri notițele și scrisorile pe care le-ați scris.",
+  "kw.teil.aufenthaltT": "Fără această bifă, ele lipsesc din datele pentru cereri. Notițele și scrisorile scrise de dumneavoastră vă rugăm să le verificați personal.",
   "kw.teil.nummernT": "Și titularul contului, sexul, numerele de dosar și numerele de înmatriculare. Atunci centrul de consiliere nu trebuie să le scrie din nou. Dați-le doar celor în care aveți încredere. Notițele și scrisorile dumneavoastră pot conține numere și fără această bifă. Verificați-le.",
   "kw.teil.nummern": "Trimiteți și numărul de cont, codul fiscal și numerele de asigurare"
 }
