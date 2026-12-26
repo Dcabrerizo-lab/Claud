@@ -866,8 +866,8 @@ var Weitergabe = (function () {
     if (o.typ === 'vorgang' && (o.von === 'rs' || fremd.length || (o.l && o.l !== 'de'))) d['lotse.herkunft'] = JSON.stringify({ v: 1, von: o.von || null, l: o.l || null, datum: o.datum || null, fremd: fremd });
     var eigene = o.von !== 'rs' && !!ui.akteDa && ui.akteDa(); // vor dem Speichern: gibt es schon eigene „Angaben für Anträge“?
     // Merkmal „Wohnort geheim“ gilt hier weiter, auch ohne „Angaben für Anträge“: Es steht danach in der Akte, dem einen Ort dafür
-    // Rückweg: Hier stand „ja“, die Beratungsstelle hat „nein“ eingetragen → erst selbst antworten, bis dahin bleibt die Anschrift leer
-    var rueck = o.og === 'nein' && o.von !== 'rs' && OG.ja(OG.akte());
+    // Rückweg: Ein „nein“ der Beratungsstelle gilt nur, wenn hier selbst schon „nein“ steht; sonst erst selbst antworten, bis dahin bleibt die Anschrift leer
+    var hier = OG.akte(), rueck = o.og === 'nein' && o.von !== 'rs' && !(OG.beantwortet(hier) && !OG.lage(hier, true));
     if (o.og && (d['lotse.state'] || d['lotse.akte'] || d['lotse.schreiben'])) { var hatAkte = !!d['lotse.akte']; d['lotse.akte'] = JSON.stringify(rueck ? OG.neuFragen(jsonOder(d['lotse.akte']) || OG.leer()) : OG.empfangen(jsonOder(d['lotse.akte']), o.og)); if (!hatAkte) nurMerkmal = true; }
     var id = ui.importieren(name, d, { quelle: quelleArt, l: o.l || null }); // quelle/l nur für die anonyme Statistik (src/statistik.js)
     if (!id) { meldung('kw.imp.f.speicher'); return null; }
