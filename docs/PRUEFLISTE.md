@@ -1562,6 +1562,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | „Abgeschickt“ zurückgenommen: läuft nicht, Erinnerung ans Ende der Bewilligung wieder da (G2) | ✓ | `stand-zurueck` `aend-vor` |
 | Altes Datum nie für neuen Antrag oder Bescheid vorbelegt, Widerspruchsfrist hängt daran (G3) | ✓ | `stand-datum` `aend-datum` |
 | Ein Schritt vor und derselbe zurück ergibt den vorigen Zustand (alle Paare); sonst Nachfrage „Hast du wirklich Widerspruch eingelegt?“ / „… einen neuen Antrag abgeschickt?“ (Prüfung 4a3a2214, H1/H2) | ✓ | `stand-schritt` `aend-schritt` |
+| Ansicht in 12 Sprachen: jeder im Lauf gesehene Text ganz übersetzt; Arabisch von rechts nach links; Brief bleibt deutsch; Antworten und Rückgängig wirken | ✓ | `aend-sprache` |
 | Ansicht: zwei offene Anträge → Frage; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste | ✓ | `aend-app` |
 | Prüfung 10774294: Nach einem Widerspruch wird neu gefragt, bis dahin wird die Meldepflicht nicht verschwiegen (E1); jede Ja/Nein-Antwort steht am Eintrag, ist rücknehmbar und änderbar (E2) | ✓ | `aend-widerspruch` `aend-korrigieren` |
 | „Erledigt“ merkt den gezeigten Stand zusätzlich; jede Bewegung danach, auch zurück, meldet sich; der Stand des Antrags bleibt (E3) | ✓ | `aend-hin-zurueck` |
@@ -1569,6 +1570,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | Brief: „neue Anschrift steht oben“ nur, wenn der Kopf sie trägt, sonst Lücke; nichts über Pflege oder Gesundheit (E5) | ✓ | `aend-brief-anschrift` |
 | „Nicht bewilligt“ steht nur nach ausdrücklichem „Nein“ da; Folgeantrag ohne früheren Stand läuft sichtbar weiter, beim Bescheid wird gefragt; „Ab jetzt vergleichen“ (Prüfung 92f12314, F1; alle erreichbaren Zustände) | ✓ | `aend-zustaende` |
 | Ende der Bewilligung, Art je Leistung: neuer Antrag, BAföG (100 Tage vorher, ab 60 Tagen „jetzt sofort“), Krankengeld (rechtzeitig wieder krankschreiben lassen), endet ohne Folgeantrag, Sozialamt prüft weiter, nachsehen, Rente auf Zeit; Unterhaltsvorschuss ohne Enddatum | ✓ | `aend-ende` |
+| Selbst geänderter Brief geht nie still verloren; bei geänderten Angaben Hinweis und „Neuen Text nehmen“ (Prüfung ec6b324c) | ✓ | `aend-brief` |
 | Ende der Bewilligung freiwillig; ohne Datum immer der Hinweis, im Bescheid nachzusehen | ✓ | `aend-bis` |
 | Ansicht für Ratsuchende im Beratungsmodus: ansehen ja, beantworten und wegklicken nein | ✓ | `aend-rs` |
 | „Könnte höher sein/sinken“ erst ab 20 € im Monat (Mitte der Schätzung), Hinweis 60 Tage vor dem Ende der Bewilligung (Produktentscheidungen) | ✓ | `aend-gleich` `aend-faelle` |
