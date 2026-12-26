@@ -1210,12 +1210,7 @@
     const p = STELLE_TEIL[stelle], f = p ? widFrist(p, datum) : null;
     if (!datum || (f && f.fristende < heute())) return null; // vergangene Frist nie merken
     // Widerspruchsbescheid: gemerkt wird die Klage (§ 87 SGG, § 74 VwGO), nicht ein Widerspruch
-    const e = { art: p && unterartStand[p] === 'wsb' ? 'klage' : 'wid', stelle, basis: f && f.zugang ? { zugang: f.zugang } : { datum }, quelle: 'bescheid' };
-    // Mit Bescheid-Nummer: eigener Dublettenschlüssel, damit zwei Bescheide derselben Stelle vom selben Tag je eine eigene Frist haben
-    // (sonst teilten sie sich eine; nach „erledigt“ beim ersten stand der zweite ohne offene Frist da. Opus-Prüfer PR #466, Test [vf-zwei])
-    const nr = p ? fristNr(p).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(-16) : '';
-    if (nr) e.schluessel = ['w', e.art, stelle, e.basis.zugang || datum, nr].join('-').slice(0, 40);
-    return e;
+    return { art: p && unterartStand[p] === 'wsb' ? 'klage' : 'wid', stelle, basis: f && f.zugang ? { zugang: f.zugang } : { datum }, quelle: 'bescheid' };
   };
   function fristText(datum, p) {
     if (p === 'pf' && pfPrivatBrief) return tA('bp.pv.t', PV_TEXT);

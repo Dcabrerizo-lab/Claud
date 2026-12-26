@@ -46,6 +46,19 @@ const UHR = new Date('2026-12-10T10:00:00').getTime(), ZEIT = '<script>(function
     ck('[vfr-erkannt] bestätigt: Frist und Knopf erscheinen, Datum gilt als geprüft', /Widerspruch bis 05\.01\.2027/.test(txt(box())) && !!merkBtn() && feld.dataset.ok === '1', txt(box()).slice(0, 200));
   } else ck('[vfr-erkannt] Testaufbau: Datum aus dem Brief ist als erkannt markiert', false, feld.className);
 
+  // ---------- 2b. Private Pflegeversicherung gewählt: Fristen der anderen Stellen bleiben (Ankunftstag zählt, kein Privat-Text) [vfr-privat] ----------
+  { const pv = $('pf-vers-p'); pv.checked = true; K.fire(s, pv, 'change'); await K.warte(10);
+    L.fuelle('jc', { felder: { 'bs-b-regel': 563, 'bs-b-kdu': 580, 'bs-b-zahl': 1143 }, datum: '2026-12-01' }, { erwachsene: [{ art: 'ohne', brutto: 0, netto: 0, alter: 40 }], kinder: [], weitere: {}, miete: 500, heiz: 80 }); await K.warte(20);
+    { const u = $('bs-erk-unten'); if (u && !u.hidden) $('bs-erk-ok').click(); await K.warte(20); }
+    const ja = [...box().querySelectorAll('button')].find((b) => /stimmt|Ja/i.test(b.textContent)); if (ja) { ja.click(); await K.warte(20); }
+    $('bs-wid-mach').click(); await K.warte(30); { const ja2 = $('bs-ersetzen-ja'); if (ja2) { ja2.click(); await K.warte(30); } }
+    ck('[vfr-privat] Jobcenter-Hinweis nennt die Widerspruchsfrist, nicht den Satz zur privaten Pflegeversicherung', /Widerspruch bis 05\.01\.2027/.test(txt($('bs-frist'))) && !/private|Versicherungsunternehmen/i.test(txt($('bs-frist'))), txt($('bs-frist')).slice(0, 250));
+    // Frist nach Briefdatum vorbei, Brief kam später an: Frist ab dem Ankunftstag
+    await leeren(); setz('bs-datum', '2026-10-01'); setz('bs-zugang', '2026-11-20'); await K.warte(10);
+    ck('[vfr-privat] Ankunftstag zählt auch bei gewählter privater Pflegeversicherung', /Widerspruch bis 21\.12\.2026/.test(txt(box())) && !!merkBtn(), txt(box()).slice(0, 250));
+    if (merkBtn()) { await merk(); ck('[vfr-privat] gemerkt mit dem Ankunftstag', fristen().length === 1 && fristen()[0].basis.zugang === '2026-11-20', fristen()); }
+    const g = $('pf-vers-g'); g.checked = true; K.fire(s, g, 'change'); setz('bs-zugang', ''); await leeren(); }
+
   // ---------- 3. Andere Briefart (Einladung, Anhörung, Mitwirkung): eigener Tag, richtige Art beim Merken [vfr-art] ----------
   const art = async (v) => { const r = s.d.querySelector(`input[name="bs-briefart"][value="${v}"]`); r.checked = true; K.fire(s, r, 'change'); await K.warte(10); };
   const anders = () => box().querySelector('.pp-art-anders'), bescheidTeil = () => box().querySelector('.pp-art-bescheid');
