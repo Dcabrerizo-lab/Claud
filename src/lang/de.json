@@ -167,6 +167,7 @@
   "t.kiz.zuHoch": "Dein Einkommen ist so hoch, dass vom Kinderzuschlag voraussichtlich nichts übrig bleibt.",
   "t.kiz.zuNiedrig": "Der Kinderzuschlag soll Grundsicherung vermeiden. Ist das Einkommen dafür zu niedrig, passt Grundsicherungsgeld besser. Ein Antrag ist trotzdem möglich.",
   "t.kiz.ja": "Dein Einkommen liegt im passenden Bereich. Höchstbetrag: {max} je Kind und Monat.",
+  "t.kiz.jungOffen": "Du hast ein Kind von 18 bis 24 in Schule, Ausbildung oder Studium angegeben. Bei „Ist jemand in Ausbildung oder Studium?“ steht aber „Nein“. Vielleicht gibt es für dieses Kind kein Kindergeld. Davon hängt auch diese Leistung ab, darum zeigt SoLo sie nur als möglich. Bitte kläre beide Angaben.",
   "t.kiz.rand": "Du liegst am oberen Rand, es kann ein kleiner Betrag übrig bleiben. Höchstbetrag: {max} je Kind und Monat.",
   "t.ggeld.sozialamtZustaendig": "Ab der Regelaltersgrenze oder bei dauerhafter voller Erwerbsminderung ist das Sozialamt zuständig, nicht das Jobcenter. Siehe Grundsicherung im Alter.",
   "t.ggeld.na": "Melde Änderungen dem Jobcenter und beantrage die Weiterbewilligung rechtzeitig.",

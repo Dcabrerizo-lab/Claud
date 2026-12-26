@@ -1826,7 +1826,7 @@ const Rules = (function () {
     // den Kinderzuschlag. „Wahrscheinlich“ deshalb nur, wenn es auch mit diesem UVG reicht; sonst „möglich“ (Befund K1).
     const estU = h.uvgOffen > 0 ? estMit(bemessung, kindAnr + h.uvgOffen) : est;
     // Zählt ein Kind ab 18 mit, für das vielleicht kein Kindergeld gezahlt wird (h.jungOffen): nie „wahrscheinlich“ (§ 6a Abs. 1 Nr. 1 BKGG: Kindergeld nötig)
-    if (h.jungOffen && est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('vielleicht', 'vielleicht', [['kindergeld.jungOffen'], ['kiz.ja', { max: eur(R.kiz.max) }], sch]);
+    if (h.jungOffen && est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('vielleicht', 'vielleicht', [['kiz.jungOffen'], ['kiz.ja', { max: eur(R.kiz.max) }], sch]);
     if (est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('ja', 'ja', [['kiz.ja', { max: eur(R.kiz.max) }], sch]);
     return mkE('vielleicht', 'vielleicht', [['kiz.rand', { max: eur(R.kiz.max) }], sch]);
   }
@@ -2111,6 +2111,8 @@ const Rules = (function () {
     // (gesetze-im-internet.de/sgb_2/__28.html, __37.html, Abruf 03.12.2026): Hinweis bei Schulkindern bzw. jungen Erwachsenen
     if (inhalt[0] !== 'but.inhaltKlein') betreuung = [['but.lern']].concat(betreuung);
     const r = bildungTeilhabe0(h, wg, kz, gg, inhalt, betreuung, hlu);
+    // Nur „möglich“, weil der Kinderzuschlag wegen der widersprüchlichen Angaben nur möglich ist (h.jungOffen): sagen, warum (Test [kl-jung])
+    if (r.level === 'vielleicht' && kz.tx.some((t) => t[0] === 'kiz.jungOffen')) r.tx.unshift(['kiz.jungOffen']);
     return nurJung ? hoechstensMoeglich(r, 'but.azubi') : r;
   }
   function bildungTeilhabe0(h, wg, kz, gg, inhalt, betreuung, hlu) {

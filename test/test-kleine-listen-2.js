@@ -1,6 +1,7 @@
 // Kleine Listen aus der Übergabe (25.12.2026), je Fehlerart mit Gegenprobe:
 // [kl-frist] Frist aus einem Brief: Datum berichtigt und noch einmal gemerkt → nur die neue Frist; Briefdatum bleibt nach gespeichertem Ankunftstag änderbar ·
-// [kl-aufr] Aufrechnung beim Sozialamt: Grenze 30 % der Regelbedarfsstufe 1 (§ 26 Abs. 2 SGB XII), nicht der eigenen Stufe ·
+// [kl-fremd] vorhandene Frist eines anderen Briefs oder selbst eingetragene wird dabei nie ersetzt ·
+// [kl-aufr] Aufrechnung beim Sozialamt: Grenze 30 % der Regelbedarfsstufe 1 je Person (§ 26 Abs. 2 SGB XII), nicht der eigenen Stufe ·
 // [kl-konto] „Miete inkl. Strom“ mit Hinweis; Paar mit gleicher Einkommensart: einzelne Zeile zur Person mit dem näheren Betrag ·
 // [kl-jung] Kind ab 18 „in Ausbildung“, danach „niemand in Ausbildung“: Kindergeld nicht „wahrscheinlich“
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-kleine-listen-2.js
@@ -21,6 +22,9 @@ const SPR = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF'
   const x = sa(st2, mitte);
   ck('[kl-aufr] Sozialamt, Stufe 2: Aufrechnung bis 30 % der Stufe 1 ist nicht „mehr als üblich“', x.art === 'sa' && x.aufrechnung === mitte && !x.aufrHoch, [x.aufrechnung, x.aufrHoch]);
   const y = sa(st2, Math.ceil(0.3 * st1) + 1);
+  const paar = sa(2 * st2, Math.floor(0.6 * st1 * 100) / 100), paarHoch = sa(2 * st2, Math.ceil(0.6 * st1) + 1), kind = sa(2 * st2 + RB.kind, Math.floor(0.6 * st1 * 100) / 100 + 20);
+  ck('[kl-aufr] Sozialamt, Paar: bis 2 × 30 % der Stufe 1 nicht „mehr als üblich“, darüber schon', paar.aufrechnung > 0 && !paar.aufrHoch && paarHoch.aufrHoch > 0 && paarHoch.aufrechnung == null, [paar.aufrechnung, paar.aufrHoch, paarHoch.aufrHoch]);
+  ck('[kl-aufr] Sozialamt, Paar mit Kind (Zahl der Personen unklar): kein „mehr als üblich“', kind.aufrechnung > 0 && !kind.aufrHoch, [kind.aufrechnung, kind.aufrHoch]);
   ck('[kl-aufr] Gegenprobe: über 30 % der Stufe 1 bleibt „mehr als üblich“', y.aufrechnung == null && y.aufrHoch > 0, [y.aufrechnung, y.aufrHoch]);
   const z = jc(st2, mitte);
   ck('[kl-aufr] Gegenprobe Jobcenter: 30 % des eigenen Regelbedarfs (§ 43 Abs. 2 SGB II)', z.art === 'jc' && z.aufrechnung == null && z.aufrHoch === mitte, [z.aufrechnung, z.aufrHoch]);
@@ -28,8 +32,8 @@ const SPR = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF'
 // ---------- [kl-konto] ----------
 {
   const L = (t) => Konto.lesen(t, {}).vorschlaege;
-  for (const t of ['Miete Dezember inkl. Strom Huber', 'Miete inkl Strom Dezember', 'Miete + Strom Dezember 2026', 'Miete und Strom', 'Miete inkl. Nebenkosten und Strom', 'Miete einschl. Strom']) { const v = L(`02.12.2026 ${t} -650,00`)[0]; ck('[kl-konto] Hinweis auf Strom: ' + t, v.art === 'miete' && v.hinweise.includes('mieteStrom'), v); }
-  for (const t of ['Miete Dezember Huber', 'Miete Dezember ohne Strom', 'Miete Stromstr. 5 Dezember', 'Miete Dezember Stromberg GmbH', 'Miete und Stromberg']) { const v = L(`02.12.2026 ${t} -650,00`)[0]; ck('[kl-konto] Gegenprobe, kein Hinweis: ' + t, v.art === 'miete' && !v.hinweise.includes('mieteStrom'), v); }
+  for (const t of ['Miete Dezember inkl. Strom Huber', 'Miete inkl Strom Dezember', 'Miete + Strom Dezember 2026', 'Miete und Strom', 'Miete inkl. Nebenkosten und Strom', 'Miete einschl. Strom', 'Strom und Miete Dezember', 'Miete (inkl. Strom)', 'Miete, Strom, Internet']) { const v = L(`02.12.2026 ${t} -650,00`)[0]; ck('[kl-konto] Hinweis auf Strom: ' + t, v.art === 'miete' && v.hinweise.includes('mieteStrom'), v); }
+  for (const t of ['Miete Dezember Huber', 'Miete Dezember ohne Strom', 'Miete Stromstr. 5 Dezember', 'Miete Dezember Stromberg GmbH', 'Miete und Stromberg', 'Miete inkl. Heizstrom', 'Miete inkl. Allgemeinstrom', 'Stromberg und Miete']) { const v = L(`02.12.2026 ${t} -650,00`)[0]; ck('[kl-konto] Gegenprobe, kein Hinweis: ' + t, v.art === 'miete' && !v.hinweise.includes('mieteStrom'), v); }
   ck('[kl-konto] „Miete inkl. Strom Dezember“ nennt den Monat', !L('02.12.2026 Miete inkl. Strom Dezember -650,00')[0].hinweise.includes('einMonat'));
   ck('[kl-konto] Gegenprobe: „2 Wo.“ fragt weiter nach dem Monat', L('02.12.2026 Miete inkl. Strom Dezember 2 Wo. -650,00')[0].hinweise.includes('einMonat'));
 }
@@ -41,8 +45,15 @@ const SPR = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF'
   for (const x of [{}, { ausbildung: 'kind', ausbildungNein: true }, { ausbildung: 'kindBetrieb' }]) { k = e(x)('kindergeld'); ck('[kl-jung] Gegenprobe: bleibt wahrscheinlich ' + JSON.stringify(x), k.level === 'ja' && !jung(k), k); }
   k = e({ young: 0, kids: 1, ausbildungNein: true })('kindergeld'); ck('[kl-jung] Gegenprobe: Kind unter 18 → wahrscheinlich ohne Hinweis', k.level === 'ja' && !jung(k), k);
   const f = e({ kids: 1, ausbildungNein: true }); ck('[kl-jung] Kind unter 18 und Kind ab 18 → Kindergeld wahrscheinlich, mit Hinweis', f('kindergeld').level === 'ja' && jung(f('kindergeld')));
-  ck('[kl-jung] Kinderzuschlag dann nur möglich', e({ kids: 1 })('kiz').level === 'ja' && f('kiz').level === 'vielleicht' && jung(f('kiz')), f('kiz'));
-  for (const l of SPR) { const z = JSON.parse(lies(`src/lang/${l}.json`)), n = (s) => s.replace(/\s/g, ' '); ck(`[kl-jung] ${l}: Text nennt die Frage wie im Check`, n(z['t.kindergeld.jungOffen']).includes(n(z['ausb.label'])) && z['t.kindergeld.jungOffen'].includes(z['ausb.0']), z['t.kindergeld.jungOffen']); }
+  const warum = (r) => r.tx.some((t) => t[0] === 'kiz.jungOffen');
+  ck('[kl-jung] Kinderzuschlag dann nur möglich, mit Begründung', e({ kids: 1 })('kiz').level === 'ja' && f('kiz').level === 'vielleicht' && warum(f('kiz')), f('kiz'));
+  // Bildung und Teilhabe hängt am Kinderzuschlag: Wird sie dadurch nur möglich, steht auch dort, warum
+  let ab = 0; for (const adults of [1, 2]) for (const kids of [1, 2]) for (const netto of [900, 1500, 1900, 2200, 2600, 3000]) for (const miete of [500, 800, 1200]) {
+    const x = { adults, kids, netto, brutto: Math.round(netto * 1.35), miete }, v = e(x), n = e(Object.assign({ ausbildungNein: true }, x));
+    for (const id of ['kiz', 'but']) { const abgestuft = v(id).level === 'ja' && n(id).level !== 'ja'; if (abgestuft) ab++; if (abgestuft && !(n(id).level === 'vielleicht' && warum(n(id))) || warum(v(id))) ck(`[kl-jung] ${id} abgestuft → mit Begründung ${JSON.stringify(x)}`, false, n(id)); }
+  }
+  ck('[kl-jung] Abstufungen kommen vor und sind alle begründet (Kinderzuschlag, Bildung und Teilhabe)', ab > 5, ab);
+  for (const l of SPR) { const z = JSON.parse(lies(`src/lang/${l}.json`)), n = (s) => s.replace(/\s/g, ' '); ck(`[kl-jung] ${l}: Text nennt die Frage wie im Check`, n(z['t.kindergeld.jungOffen']).includes(n(z['ausb.label'])) && z['t.kindergeld.jungOffen'].includes(z['ausb.0']) && n(z['t.kiz.jungOffen']).includes(n(z['ausb.label'])) && z['t.kiz.jungOffen'].includes(z['ausb.0']), [z['t.kindergeld.jungOffen'], z['t.kiz.jungOffen']]); }
 }
 
 (async () => {
@@ -70,6 +81,24 @@ const SPR = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF'
     for (const t of [30, 40]) { const b = F.briefKnopf(`Jobcenter Musterstadt\nDatum: ${de(iso(-3))}\nBitte reichen Sie die Unterlagen bis zum ${de(iso(t))} ein.`, 'mit', 'jc'); s.d.body.appendChild(b); b.querySelector('.fri-merken-btn').click(); await K.warte(40); }
     ck('[kl-frist] Gegenprobe: zwei verschiedene Briefe → beide Fristen bleiben', liste().length === vor + 2, liste());
     ck('[kl-frist] keine Skriptfehler', !s.errors.length, s.errors.slice(0, 2)); s.w.close();
+  }
+  // ---------- [kl-fremd] „steht schon in Mein Ordner“: Die vorhandene Frist gehört einem anderen Brief oder ist selbst eingetragen, nie ersetzen ----------
+  for (const [name, vorher] of [
+    ['zweiter Brief, gleicher Tag', (F, s) => { const b = F.briefKnopf(`Jobcenter Musterstadt\nDatum: ${de(iso(-3))}\nBitte reichen Sie die Unterlagen bis zum ${de(iso(20))} ein.`, 'mit', 'jc'); s.d.body.appendChild(b); b.querySelector('.fri-merken-btn').click(); }],
+    ['selbst eingetragene gleiche Frist', (F) => { F.hinzu({ art: 'mit', stelle: 'jc', basis: { fest: iso(20) }, quelle: 'hand' }); }]]) {
+    const mem = { 'lotse.ack': '1' }, s = K.seite(mem, { fassung: 'start' }); await K.warte(250);
+    const F = s.w.FristenOrdner, liste = () => JSON.parse(mem['lotse.fristliste'] || '{"e":[]}').e;
+    vorher(F, s); await K.warte(40); const erste = liste();
+    const box = F.briefKnopf(`Jobcenter Musterstadt\nDatum: ${de(iso(-3))}\nBitte reichen Sie den Mietvertrag bis zum ${de(iso(20))} ein.`, 'mit', 'jc'); s.d.body.appendChild(box);
+    const b = box.querySelector('.fri-merken-btn'), i = box.querySelector('input[type=date]'), hat = () => liste().some((x) => x.id === erste[0].id && x.bis === erste[0].bis);
+    b.click(); await K.warte(40); ck(`[kl-fremd] ${name}: Vorbedingung „steht schon“`, erste.length === 1 && liste().length === 1, liste());
+    i.value = iso(24); b.click(); await K.warte(40);
+    ck(`[kl-fremd] ${name}: Datum hier berichtigt → die vorhandene Frist bleibt, die neue kommt dazu`, liste().length === 2 && hat() && !box.textContent.includes(DE['fri.ersetzt']), liste());
+    i.value = iso(28); b.click(); await K.warte(40);
+    ck(`[kl-fremd] ${name}: noch einmal berichtigt → nur die eigene wird ersetzt`, liste().length === 2 && hat() && box.textContent.includes(DE['fri.ersetzt']), liste());
+    box.querySelector('.msg button').click(); await K.warte(40); i.value = iso(32); b.click(); await K.warte(40);
+    ck(`[kl-fremd] ${name}: nach „Rückgängig“ ersetzt die nächste die zurückgeholte`, liste().length === 2 && hat(), liste());
+    s.w.close();
   }
   // ---------- [kl-frist] Briefdatum nach gespeichertem Ankunftstag ----------
   {
@@ -101,8 +130,20 @@ const SPR = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa', 'fa-AF'
     const P = { adults: 2, ek1Art: 'lohn', ek1Netto: 1800, ek2Art: 'lohn', ek2Netto: 900 };
     ck('[kl-konto] beide mit Lohn, Auszug von Person 2 → Person 2, ohne Haken', await pers(P, '30.12.2026 Y AG Lohn Dezember +910,00') === '2');
     ck('[kl-konto] Gegenprobe: Auszug von Person 1 → Person 1', await pers(P, '30.12.2026 X GmbH Lohn Dezember +1.790,00') === '1');
-    ck('[kl-konto] Gegenprobe: gleicher Betrag bei beiden → Person 1', await pers(Object.assign({}, P, { ek2Netto: 1800 }), '30.12.2026 X GmbH Lohn Dezember +1.800,00') === '1');
-    ck('[kl-konto] Gegenprobe: Betrag von Person 2 fehlt im Check → nichts geraten', await pers(Object.assign({}, P, { ek2Netto: '' }), '30.12.2026 Y AG Lohn Dezember +910,00') === '1');
+    ck('[kl-konto] Gegenprobe: gleicher Betrag bei beiden → fragen', await pers(Object.assign({}, P, { ek2Netto: 1800 }), '30.12.2026 X GmbH Lohn Dezember +1.800,00') === '0');
+    ck('[kl-konto] Gegenprobe: Betrag von Person 2 fehlt im Check → nichts geraten', await pers(Object.assign({}, P, { ek2Netto: '' }), '30.12.2026 Y AG Lohn Dezember +910,00') === '0');
+    ck('[kl-konto] Betrag liegt zwischen beiden → fragen', await pers(P, '30.12.2026 X GmbH Lohn Dezember +1.340,00') === '0');
+    const Z = Object.assign({}, P, { ek1bArt: 'lohn', ek1bBetrag: 556, ek2Netto: 620 });
+    ck('[kl-konto] Zweitjob von Person 1 zählt beim Vergleich mit', await pers(Z, '30.12.2026 Mini GmbH Lohn Dezember +556,00') === '1');
+    ck('[kl-konto] Zweitjob und Lohn von Person 2 fast gleich → fragen', await pers(Object.assign({}, Z, { ek2Netto: 570 }), '30.12.2026 Mini GmbH Lohn Dezember +563,00') === '0');
+    // Noch keine Person: Haken gesperrt mit Erklärung, nach der Wahl frei; übernommen wird bei der gewählten Person
+    let raus = null; s.w.Kontoauszug.init({ t: (k) => k, lang: () => 'de', einfach: () => false, state: () => P, vorgang: () => 'x', uebernehmen: (w) => { raus = w; } });
+    s.w.Kontoauszug.oeffnen(); await K.warte(20); s.$('kaTextBtn').click(); s.$('kaText').value = '30.12.2026 X GmbH Lohn Dezember +1.340,00'; s.$('kaSuchen').click(); await K.warte(20);
+    const cb = () => s.d.querySelector('#ka [data-ka-an]');
+    ck('[kl-konto] ohne Person: Haken gesperrt, Hinweis da', cb().disabled && s.$('ka').textContent.includes(Konto.UI.personFrage[0]));
+    const ps = s.d.querySelector('#ka [data-ka-person]'); ps.value = '2'; ps.dispatchEvent(new s.w.Event('change')); await K.warte(10);
+    ck('[kl-konto] Person gewählt: Haken frei, noch nicht gesetzt, Hinweis weg', !cb().disabled && !cb().checked && !s.$('ka').textContent.includes(Konto.UI.personFrage[0]));
+    cb().click(); s.$('kaOk').click(); await K.warte(20); ck('[kl-konto] Übernahme bei der gewählten Person', !!raus && raus.ek2Netto === 1340 && !('ek1Netto' in raus), raus);
     ck('[kl-konto] keine Skriptfehler', !s.errors.length, s.errors.slice(0, 2)); s.w.close();
   }
   // ---------- [kl-jung] ganze Kette im Check „Schritt für Schritt“, danach App neu geöffnet ----------

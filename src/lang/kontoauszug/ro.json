@@ -21,6 +21,7 @@
  "kto.ui.betrag": "Suma pe lună",
  "kto.ui.art": "Tip",
  "kto.ui.person": "Pentru cine?",
+ "kto.ui.personFrage": "Pentru cine sunt acești bani? Alege mai întâi persoana. Apoi poți bifa căsuța.",
  "kto.ui.p1": "Persoana 1",
  "kto.ui.p2": "Persoana 2",
  "kto.ui.an": "Preia",
@@ -89,5 +90,5 @@
  "kto.ui.art9": "Unele tranzacții SoLo nu le arată intenționat, de exemplu cele legate de sănătate, religie, sindicat sau partid. Dacă e nevoie, introdu singur aceste sume.",
  "kto.ui.betragPruefen": "Suma nu a putut fi citită sigur sau la această tranzacție erau mai multe sume. Te rugăm să o compari cu extrasul de cont.",
  "kto.ui.mieteTeile": "În verificare, chiria se socotește cu cheltuielile suplimentare și încălzirea. Sunt ambele incluse în această sumă? Dacă nu, introdu suma întreagă.",
- "kto.ui.mieteStrom": "În textul plății apare și „Strom” (curent). Curentul pentru locuință nu face parte din chirie în verificare. Dacă știi partea lui (de exemplu din contractul de închiriere), scade-o."
+ "kto.ui.mieteStrom": "În textul plății apare și „Strom” (curent). Contractul de închiriere prevede o sumă separată pentru curent? Atunci scade-o. Altfel lasă chiria așa cum este."
 }

@@ -167,6 +167,7 @@
   "t.kiz.zuHoch": "Gelirin o kadar yüksek ki Kinderzuschlag’dan büyük olasılıkla bir şey kalmaz.",
   "t.kiz.zuNiedrig": "Kinderzuschlag temel güvence ihtiyacını önlemek içindir. Gelir bunun için çok düşükse Grundsicherungsgeld daha uygundur. Yine de başvurabilirsin.",
   "t.kiz.ja": "Gelirin uygun aralıkta. En yüksek tutar: çocuk başına ayda {max}.",
+  "t.kiz.jungOffen": "Okulda, meslek eğitiminde veya öğrenimde olan 18 ile 24 yaş arası bir çocuk belirttin. Ama “Meslek eğitimi gören veya okuyan biri var mı?” sorusunun cevabı “Hayır”. Bu çocuk için belki çocuk parası (Kindergeld) yoktur. Bu yardım da buna bağlıdır, bu yüzden SoLo onu yalnızca mümkün olarak gösterir. Lütfen iki bilgiyi de netleştir.",
   "t.kiz.rand": "Üst sınıra yakınsın, küçük bir tutar kalabilir. En yüksek tutar: çocuk başına ayda {max}.",
   "t.ggeld.sozialamtZustaendig": "Yasal emeklilik yaşından sonra veya kalıcı tam çalışamama durumunda Jobcenter değil Sozialamt yetkilidir. Grundsicherung im Alter’e bak.",
   "t.ggeld.na": "Değişiklikleri Jobcenter’e bildir ve uzatma başvurusunu zamanında yap.",

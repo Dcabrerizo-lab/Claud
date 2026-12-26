@@ -447,7 +447,7 @@ var FristenOrdner = (function () {
       if (r.s === 'neu' || r.s === 'da') { b.textContent = t('fri.gemerktKnopf'); b.classList.add('fri-ist-gemerkt'); }
       if (r.s === 'neu') meldung(m, t('fri.gemerkt', { titel: titelVon(r.e), datum: r.e.bis ? datumText(r.e.bis) : t('fri.wort.offen') }) + (altE && opt.ersetztText ? ' ' + opt.ersetztText : ''), function () {
         entfernen(r.id);
-        if (altE && bereit() && !daten.e.some(function (x) { return x.id === altE.id; })) { daten.e.unshift(altE); aendern(); if (opt.danach) { try { opt.danach({ s: 'da', id: altE.id }); } catch (x) { /* nichts */ } } }
+        if (altE && bereit() && !daten.e.some(function (x) { return x.id === altE.id; })) { daten.e.unshift(altE); aendern(); if (opt.danach) { try { opt.danach({ s: 'da', id: altE.id, zurueck: true }); } catch (x) { /* nichts */ } } }
         meldung(m, t('fri.entfernt')); b.textContent = t('fri.merken'); b.classList.remove('fri-ist-gemerkt');
       });
       else meldung(m, antwort(r));
@@ -473,8 +473,10 @@ var FristenOrdner = (function () {
     var b = probe.basis, st = STELLEN.indexOf(stelle) >= 0 && stelle !== 'andere' ? stelle : null;
     var fertig = function (e) { if (e) { e.quelle = 'brief'; delete e.zeile; if (st) e.stelle = st; } return e; };
     // Datum im selben Kasten berichtigt und noch einmal gemerkt: Die neue Frist ersetzt die vorher hier gemerkte (wie beim Bescheid, [p1-frist];
-    // sonst standen beide in „Mein Ordner“). „Rückgängig“ holt die alte zurück. Test [kl-frist]
-    var hier = null, ersatz = function (o) { o.ersetze = function () { return hier; }; o.danach = function (r) { if (r && (r.s === 'neu' || r.s === 'da')) hier = r.id; }; o.ersetztText = t('fri.ersetzt'); return o; };
+    // sonst standen beide in „Mein Ordner“). „Rückgängig“ holt die alte zurück (Kennzeichen zurueck).
+    // Nur eine hier NEU gemerkte Frist gehört diesem Kasten: „steht schon in Mein Ordner“ meint die Frist eines anderen Briefs oder eine selbst
+    // eingetragene, sie wird nie ersetzt (Prüfung 21033502, K1). Tests [kl-frist], [kl-fremd]
+    var hier = null, ersatz = function (o) { o.ersetze = function () { return hier; }; o.danach = function (r) { if (r && (r.s === 'neu' || r.zurueck)) hier = r.id; }; o.ersetztText = t('fri.ersetzt'); return o; };
     if (b.fest) {
       return knopf(function (wert) {
         return fertig(ausBrief(text, art, null, { fest: wert }));

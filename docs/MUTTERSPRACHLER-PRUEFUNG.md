@@ -42,7 +42,7 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 
 ## Kleine Listen (25.12.2026)
 
-Drei neue Texte in 12 Sprachen, von Claude übersetzt, noch von keinem Muttersprachler gelesen: `fri.ersetzt` (`src/lang/fristen/`), `t.kindergeld.jungOffen` (`src/lang/<Sprache>.json`), `kto.ui.mieteStrom` (`src/lang/kontoauszug/`).
+Fünf neue Texte in 12 Sprachen, von Claude übersetzt, noch von keinem Muttersprachler gelesen: `fri.ersetzt` (`src/lang/fristen/`), `t.kindergeld.jungOffen` und `t.kiz.jungOffen` (`src/lang/<Sprache>.json`), `kto.ui.mieteStrom` und `kto.ui.personFrage` (`src/lang/kontoauszug/`).
 
 ## Antragsweg, Farsi und Paschtu: unsichere Stellen (Vier-Augen-Prüfung der Risikosätze, 25.12.2026)
 

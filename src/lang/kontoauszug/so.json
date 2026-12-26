@@ -21,6 +21,7 @@
  "kto.ui.betrag": "Qadarka bishii",
  "kto.ui.art": "Nooca",
  "kto.ui.person": "Yaa loogu talagalay?",
+ "kto.ui.personFrage": "Lacagtan yaa iska leh? Fadlan marka hore dooro qofka. Kadib waxaad saari kartaa calaamadda.",
  "kto.ui.p1": "Qofka 1",
  "kto.ui.p2": "Qofka 2",
  "kto.ui.an": "Qaado",
@@ -89,5 +90,5 @@
  "kto.ui.art9": "SoLo si ula kac ah uma muujiyo dhaqdhaqaaqyada qaar, tusaale ahaan kuwa ku saabsan caafimaadka, diinta, ururka shaqaalaha ama xisbiga. Haddii loo baahdo, adigu geli lacagahaas.",
  "kto.ui.betragPruefen": "Qadarka si hubaal ah looma akhriyi karin, ama dhaqdhaqaaqan waxaa ku jiray qadarro badan. Fadlan la barbar dhig warbixinta bangiga.",
  "kto.ui.mieteTeile": "Hubinta gudaheeda kirada waxaa lagu xisaabiyaa kharashyada dheeraadka ah iyo kuleylka. Labaduba ma ku jiraan qadarkan? Haddii kale, geli qadarka oo dhan.",
- "kto.ui.mieteStrom": "Qoraalka lacag bixinta waxaa sidoo kale ku qoran “Strom” (koronto). Korontada guriga kirada kuma jirto hubinta. Haddii aad taqaan qaybteeda (tusaale ahaan heshiiska kirada), ka jar."
+ "kto.ui.mieteStrom": "Qoraalka lacag bixinta waxaa sidoo kale ku qoran “Strom” (koronto). Heshiiska kirada ma ku qoran tahay lacag gooni ah oo korontada ah? Markaas ka jar. Haddii kale kirada sidaas u daa."
 }

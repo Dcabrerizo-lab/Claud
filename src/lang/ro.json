@@ -167,6 +167,7 @@
   "t.kiz.zuHoch": "Venitul tău este atât de mare încât probabil nu rămâne nimic din Kinderzuschlag.",
   "t.kiz.zuNiedrig": "Kinderzuschlag trebuie să evite nevoia de asigurare de bază. Dacă venitul este prea mic pentru asta, se potrivește mai bine Grundsicherungsgeld. Poți totuși depune cerere.",
   "t.kiz.ja": "Venitul tău este în intervalul potrivit. Maximum: {max} pe copil și lună.",
+  "t.kiz.jungOffen": "Ai indicat un copil între 18 și 24 de ani la școală, în formare profesională sau la studii. Dar la întrebarea „Este cineva în formare profesională sau la studii?” răspunsul este „Nu”. Poate că pentru acest copil nu există alocație pentru copii (Kindergeld). De ea depinde și acest ajutor, de aceea SoLo îl arată doar ca posibil. Clarifică ambele răspunsuri.",
   "t.kiz.rand": "Ești aproape de limita de sus, poate rămâne o sumă mică. Maximum: {max} pe copil și lună.",
   "t.ggeld.sozialamtZustaendig": "De la vârsta standard de pensionare sau în caz de incapacitate permanentă totală de muncă este competent Sozialamt, nu Jobcenter. Vezi Grundsicherung im Alter.",
   "t.ggeld.na": "Anunță Jobcenter despre schimbări și depune la timp cererea de prelungire.",

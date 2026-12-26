@@ -21,6 +21,7 @@
  "kto.ui.betrag": "Kwota miesięcznie",
  "kto.ui.art": "Rodzaj",
  "kto.ui.person": "Dla kogo?",
+ "kto.ui.personFrage": "Dla kogo są te pieniądze? Najpierw wybierz osobę. Potem możesz zaznaczyć pole.",
  "kto.ui.p1": "Osoba 1",
  "kto.ui.p2": "Osoba 2",
  "kto.ui.an": "Przejmij",
@@ -89,5 +90,5 @@
  "kto.ui.art9": "Niektórych operacji SoLo celowo nie pokazuje, na przykład dotyczących zdrowia, religii, związku zawodowego lub partii. W razie potrzeby wpisz takie kwoty sam.",
  "kto.ui.betragPruefen": "Nie udało się pewnie odczytać kwoty albo przy tej operacji było kilka kwot. Porównaj ją z wyciągiem z konta.",
  "kto.ui.mieteTeile": "W sprawdzeniu czynsz liczy się z kosztami dodatkowymi i ogrzewaniem. Czy oba są zawarte w tej kwocie? Jeśli nie, wpisz pełną kwotę.",
- "kto.ui.mieteStrom": "W tekście płatności jest też „Strom” (prąd). Prąd na potrzeby domu nie wlicza się w sprawdzeniu do czynszu. Jeśli znasz tę część (na przykład z umowy najmu), odejmij ją."
+ "kto.ui.mieteStrom": "W tekście płatności jest też „Strom” (prąd). Czy w umowie najmu jest osobna kwota za prąd? Wtedy ją odejmij. W przeciwnym razie zostaw czynsz bez zmian."
 }
