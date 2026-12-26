@@ -2749,7 +2749,9 @@ Ergebnis: Pflegegrad 2`;
     if (art === 'wg') {
       if (hh.check !== false) fuellen('wg-n', erw.length + kin.length + ((hh.weitere && hh.weitere.junge) || 0) || ''); fuellen('wg-kalt', hh.miete);
       wgStufen = hh.stufe ? { neu: String(hh.stufe), alt: String(hh.stufeAlt || '') } : null; if (wgStufen && $('wg-stufe').dataset.eigen) wgStufen.hand = true; wgStufeSetzen(); // selbst gewählte Stufe bleibt
-      if (r && r.felder && r.felder['wg-stufe'] != null && wgStufen) wgStufen.hand = true; // Stufe steht im Brief
+      // Stufe steht im Brief: sie bleibt auch, wenn die Angaben aus dem Check neu eingetragen werden (26.12.2026: sprang nach einer Änderung im Check still auf
+      // die Stufe aus dem Check, die Marke „aus dem Brief“ blieb; Test [vps-stufebrief])
+      if (r && r.felder && r.felder['wg-stufe'] != null && wgStufen) { if (!$('wg-stufe').dataset.eigen) $('wg-stufe').value = r.felder['wg-stufe']; wgStufen.hand = true; }
       if (hh.alleinerziehend && !(hh.weitere || {}).andere && !$('wg-ae').checked) ausCheck('wg-ae', true);
       if (nurLeer('wg-mitglieder')) $('wg-mitglieder').replaceChildren();
       // Elterngeld aus dem Check: ausgezahlter Betrag, Basiselterngeld/ElterngeldPlus und Kinder dieser Geburt (p.eg); sonst wie bisher Lohn mit Brutto
