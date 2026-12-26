@@ -1,9 +1,13 @@
-// Minimal-Lint mit nur zwei Regeln: nicht deklarierte Namen (Tippfehler) und unbenutzte Variablen.
+// Minimal-Lint mit nur drei Regeln: nicht deklarierte Namen (Tippfehler), unbenutzte Variablen und doppelte Funktionsnamen.
 // Bewusst keine Stilregeln, keine Umformatierung. Aufruf: npm run lint
 'use strict';
 const globals = require('globals');
 
+// Zwei Funktionen mit demselben Namen im selben Bereich: Die spätere ersetzt die frühere still (Fund 26.12.2026: „merken“ in src/antragsfragen.js, SoLo vergaß beantwortete Fragen)
+const doppelteFunktion = { create(kontext) { const pruefe = (bereich) => { bereich.variables.forEach((v) => { if (v.defs.length > 1 && v.defs.some((d) => d.type === 'FunctionName')) kontext.report({ node: v.defs[1].name, message: 'Funktionsname „' + v.name + '“ ist im selben Bereich schon vergeben.' }); }); bereich.childScopes.forEach(pruefe); }; return { 'Program:exit'(k) { pruefe(kontext.sourceCode.getScope(k)); } }; } };
+
 const regeln = {
+  'solo/doppelte-funktion': 'error',
   'no-undef': 'error',
   'no-unused-vars': ['error', { args: 'none', caughtErrors: 'none' }],
 };
@@ -34,6 +38,7 @@ const appNamen = Object.fromEntries([
 ].map((n) => [n, 'readonly']));
 
 module.exports = [
+  { plugins: { solo: { rules: { 'doppelte-funktion': doppelteFunktion } } } },
   { linterOptions: { reportUnusedDisableDirectives: 'off' } },
   {
     // App und Erweiterungen: Browser/WebView und Node (Tests)
