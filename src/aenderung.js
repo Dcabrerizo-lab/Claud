@@ -39,7 +39,7 @@ var Aenderung = (function () {
     geld: 'einkommen brutto brutto2 netto art1 art2 aus1 nichtArbeit nichtArbeit2 stkl1 stkl2 kirche1 kirche2 egArt1 egArt2 egVor egNach kapErtrag kindEink waisen unterhalt unterhaltFehlt uvgPartner uvgWechsel uzBetrag uzAn uzTitel zusatzRente arbeitSit algZeit algMonate krankWochen lohnVorher',
     wohnen: 'miete heizkosten mietstufe wohnart wohnform warmwasser bundesland plz',
     vermoegen: 'vermoegen vermLV vermAV autoWert autoBraucht',
-    person: 'gebJahr alter alterGruppe aufenthalt euArbeit euJahre ausbildung babBetrieb babWohnt',
+    person: 'gebJahr alter alterGruppe aufenthalt euArbeit euJahre ausbildung ausbildungNein babBetrieb babWohnt',
     gesund: 'gdb behinderung gdbAntrag pflegegrad pflegeAntrag pflegeOrt pflegeHeim emStd emDauer em5 erwerbsgemindert emEltern wfbm wfbmSelbst wfbmEssen wfbmJahre blind bhPerson bhSelbst bhWeitere bhEinkHoch schwanger ernaehrung mz mzG mzGl teilhabe grundrente33 kindKrank'
   };
   var liste = function () { return Array.prototype.join.call(arguments, ' ').split(' '); };
@@ -48,7 +48,7 @@ var Aenderung = (function () {
   // Dass die Auszüge reichen, prüft test/test-aenderung.js an jedem Fall der Fallbibliothek ([aend-auszug]).
   var WER = 'adults kids kidsU6 kids14 kidsAlter kinder12 young baby egKinder', EINK = 'einkommen brutto brutto2 art1 art2', AUFENTHALT = 'aufenthalt euArbeit euJahre';
   var FELDER = {
-    kindergeld: liste(WER, EINK, AUFENTHALT, 'bhPerson ausbildung plz'),
+    kindergeld: liste(WER, EINK, AUFENTHALT, 'bhPerson ausbildung ausbildungNein plz'),
     kgBeh: liste(WER, EINK, AUFENTHALT, 'bhPerson bhSelbst bhEinkHoch gdb emStd erwerbsgemindert wfbm plz'),
     uvg: liste(G.haushalt, G.geld, G.vermoegen, G.person, 'miete heizkosten mietstufe wohnart wohnform bundesland plz'),
     elterngeld: liste(WER, EINK, AUFENTHALT, 'aus1 stkl1 stkl2 kirche1 kirche2 bundesland egVor egNach egArt1 egArt2 gebJahr plz'),
@@ -180,7 +180,7 @@ var Aenderung = (function () {
   }
 
   // Geänderte Angaben in Worten-Schlüsseln (TEXTE): [{ key, feld, alt, neu }]. Einkommen immer als Summe, egal ob Liste oder Summenfelder.
-  var ZUSAMMEN = { einkommen: 1, brutto: 1, brutto2: 1, netto: 1, art1: 1, art2: 1, aus1: 1, nichtArbeit: 1, nichtArbeit2: 1, adults: 1, kids: 1, young: 1, kidsU6: 1, kids14: 1, kidsAlter: 1, kinder12: 1, mietstufe: 1, bundesland: 1, plz: 1 };
+  var ZUSAMMEN = { einkommen: 1, brutto: 1, brutto2: 1, netto: 1, art1: 1, art2: 1, aus1: 1, nichtArbeit: 1, nichtArbeit2: 1, adults: 1, kids: 1, young: 1, kidsU6: 1, kids14: 1, kidsAlter: 1, kinder12: 1, ausbildungNein: 1, mietstufe: 1, bundesland: 1, plz: 1 };
   function unterschiede(alt, neu, id, hA, hN) {
     var l = felder(id), hat = function (k) { return l.indexOf(k) >= 0; }, aus = [], dazu = function (key, feld, x, y) { aus.push({ key: 'aend.f.' + key, feld: feld, alt: x, neu: y }); };
     var anders = function (k) { return JSON.stringify(wert(k, alt[k])) !== JSON.stringify(wert(k, neu[k])) && !(typeof alt[k] !== 'object' && typeof neu[k] !== 'object' && !leer(alt[k]) && !leer(neu[k]) && String(alt[k]) === String(neu[k])); };
@@ -198,6 +198,8 @@ var Aenderung = (function () {
       // andere Mietenstufe bei gleicher Postleitzahl: neue Stufe des Orts (Verordnung), kein Umzug
       if (ort && !anders('plz')) dazu('mietstufe', 'mietstufe', alt.mietstufe, neu.mietstufe); else if (ort) dazu('umzug', 'plz', alt.plz, neu.plz); else dazu(anders('bundesland') ? 'umzug' : 'mietstufe', anders('bundesland') ? 'bundesland' : 'mietstufe', anders('bundesland') ? alt.bundesland : alt.mietstufe, anders('bundesland') ? neu.bundesland : neu.mietstufe);
     }
+    // „Niemand in Ausbildung“ ausdrücklich gesagt: zählt nur, wenn ein Kind ab 18 da ist (h.jungOffen, src/rules.js), sonst ist es keine Änderung
+    if (hat('ausbildungNein') && !anders('ausbildung') && !!hA.jungOffen !== !!hN.jungOffen) dazu('ausbildung', 'ausbildung', null, null);
     l.forEach(function (k) { if (!ZUSAMMEN[k] && anders(k)) dazu(TEXTE['aend.f.' + k] ? k : G.gesund.split(' ').indexOf(k) >= 0 ? 'gesundheit' : 'sonst', k, leer(alt[k]) ? null : alt[k], leer(neu[k]) ? null : neu[k]); });
     return aus;
   }

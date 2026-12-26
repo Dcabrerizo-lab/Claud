@@ -78,12 +78,21 @@ var OrtGeheim = (function () {
     kurzJa: 'In einigen Schreiben bleibt deine Anschrift leer.', kurzNein: 'Deine Anschrift steht in allen Schreiben.', mehr: 'Mehr dazu', knopfJa: 'Ja, geheim halten', knopfNein: 'Nein', aendern: 'Antwort ändern', leerWegen: 'Deine Anschrift ist hier leer. Den Grund und die Frage dazu findest du oben auf dieser Seite.', zurFrage: 'Zur Frage', fehler: 'Das ließ sich nicht speichern. Deine Anschrift bleibt leer.',
     satz: 'Meine Anschrift soll der andere Elternteil nicht erfahren. Ich teile sie Ihnen gesondert mit. Bitte geben Sie meine Anschrift nicht weiter.'
   };
+  // Anzeige in der App-Sprache wie im Antragsweg (src/antrag-sprache.js, Texte erst bei Bedarf): gezeichnet wird deutsch, ohne Übersetzung bleibt Deutsch stehen. Auch für die Hinweise bei der Weitergabe. TEXT.satz steht nur in Schreiben ans Amt und bleibt deutsch
+  function inSprache(e) {
+    e.lang = 'de'; e.dir = 'ltr'; var W = typeof window !== 'undefined' ? window : {}, l = W.document ? W.document.documentElement.lang : 'de'; if (!l || l === 'de' || !W.AntragswegApp || typeof Promise === 'undefined') return e;
+    var los = function () { var S = W.AntragSprache; if (S) S.laden(l, function (ok) {
+      if (!ok || W.document.documentElement.lang !== l || e.hasAttribute('data-awt-l')) return; var aussen = e.parentElement && e.parentElement.closest('[data-awt-l]');
+      if (aussen) { e.lang = l; e.dir = S.rtl(l) ? 'rtl' : 'ltr'; } else S.anzeigen(e, l); // im Antragsweg und auf der Änderungsseite übersetzt schon die Seite selbst
+    }); };
+    Promise.resolve().then(function () { if (W.AntragSprache || !W.AntragswegApp.lader) los(); else W.AntragswegApp.laden(los); }); return e;
+  }
   function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; }
   // Kasten mit Frage oder Antwort. ids: Leistungen; namen: ihre Namen; o.brief: steht direkt an einem einzelnen Schreiben; o.andere: es gibt weitere Schreiben mit Anschrift; o.nach(): danach neu zeichnen
   function kasten(ids, namen, o) {
     o = o || {}; if (!ctx || !ids.length) return null; var a = akte(), l = ids.map(fuer), g = l.indexOf('ja') >= 0 ? 'ja' : l.indexOf('offen') >= 0 ? 'offen' : '';
     if (!g && !(beantwortet(a) && ids.some(function (id) { return betrifft(id, a, ctx.state(), ctx.antraege()); }))) return null;
-    var b = el('div', 'og-kasten' + (g === 'offen' ? ' notice warn' : '')), m = el('p', 'msg'); b.lang = 'de'; b.dir = 'ltr'; b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Anschrift in den Schreiben'); b.setAttribute('data-og', g || 'nein'); m.setAttribute('role', 'status');
+    var b = el('div', 'og-kasten' + (g === 'offen' ? ' card' : '')), m = el('p', 'msg'); inSprache(b); b.setAttribute('role', 'group'); b.setAttribute('aria-label', 'Anschrift in den Schreiben'); b.setAttribute('data-og', g || 'nein'); m.setAttribute('role', 'status');
     var knopf = function (cls, t, fn) { var k = el('button', cls, t); k.type = 'button'; k.addEventListener('click', fn); return k; };
     var los = function (x) { return function () { if (!antworten(x)) { m.textContent = TEXT.fehler; return; } if (o.nach) o.nach(); }; };
     var frage = function () {
@@ -98,6 +107,6 @@ var OrtGeheim = (function () {
     b.appendChild(knopf('linkbtn og-aendern', TEXT.aendern, function () { frage().focus(); })); return b;
   }
   function init(c) { ctx = c; }
-  return { lage: lage, ja: ja, fragen: fragen, gewechselt: gewechselt, betrifft: betrifft, beantwortet: beantwortet, setzen: setzen, uebernehmen: uebernehmen, abgleich: abgleich, leer: leer, merkmal: merkmal, empfangen: empfangen, neuFragen: neuFragen, init: init, akte: akte, fuer: fuer, antworten: antworten, kasten: kasten, TEXT: TEXT };
+  return { lage: lage, ja: ja, fragen: fragen, gewechselt: gewechselt, betrifft: betrifft, beantwortet: beantwortet, setzen: setzen, uebernehmen: uebernehmen, abgleich: abgleich, leer: leer, merkmal: merkmal, empfangen: empfangen, neuFragen: neuFragen, init: init, akte: akte, fuer: fuer, antworten: antworten, kasten: kasten, inSprache: inSprache, TEXT: TEXT };
 })();
 if (typeof module !== 'undefined') module.exports = OrtGeheim;

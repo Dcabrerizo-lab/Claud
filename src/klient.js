@@ -267,7 +267,7 @@ var Klient = (function () {
     var ogM = W().ortMerkmal ? W().ortMerkmal(daten) : '', ogCb = cbP || cbA, ho = null;
     if (ogCb && (ogM === 'ja' || ogM === 'offen')) {
       ho = el('p', 'warn kw-teil-ort', ogM === 'ja' ? 'Deine Anschrift geht mit. Sie soll vor dem anderen Elternteil geheim bleiben. Dieser Hinweis geht immer mit.' : 'Deine Anschrift geht mit. Ob sie vor dem anderen Elternteil geheim bleiben muss, ist noch nicht geklärt. Dieser Hinweis geht immer mit.');
-      ho.id = idVor + 'OG'; ho.lang = 'de'; ho.dir = 'ltr'; ho.setAttribute('role', 'note'); ho.hidden = !ogCb.checked; ogCb.parentNode.insertAdjacentElement('afterend', ho);
+      ho.id = idVor + 'OG'; OrtGeheim.inSprache(ho); ho.setAttribute('role', 'note'); ho.hidden = !ogCb.checked; ogCb.parentNode.insertAdjacentElement('afterend', ho);
     }
     // Kurzer Satz direkt am Check: Der Aufenthalt geht mit dem Check immer mit, sonst rechnete die Beratung falsch
     if (cbC && W().aufenthaltImCheck(daten)) { var hs = el('p', 'small kw-teil-akte', t('kw.teil.aufenthaltHier')); hs.id = idVor + 'AS'; cbC.parentNode.insertAdjacentElement('afterend', hs); cbC.setAttribute('aria-describedby', hs.id); }

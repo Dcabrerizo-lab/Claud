@@ -264,10 +264,10 @@ const Rules = (function () {
     //  BB: § 3 Abs. 1 LTeilhGG (https://bravors.brandenburg.de/gesetze/lteilhgg, Abruf 12.12.2026): 425 € / unter 18 212,50 €, jährlich zum 1.7.
     //      wie der aktuelle Rentenwert angepasst, erstmals 1.7.2026 -> 443,03 € / 221,51 € (Faktor 1,0424; Betrag selbst nur DBSV/betanet).
     //  HB: FIM-Leistung Bremen „Landespflegegeld für blinde und schwerstbehinderte Menschen“ (https://fimportal.de/api/v0/xzufi-services/S100003/
-    //      S1000030000242380/de/pdf, freigegeben 29.06.2024, Abruf 12.12.2026): 517,61 € / unter 18 258,81 € (Stand 2024); mit den Rentenanpassungen
+    //      S1000030000242380/de/pdf, freigegeben 29.06.2024, Abruf 12.12.2026, seitdem nicht mehr abrufbar, geprüft 25.12.2026): 517,61 € / unter 18 258,81 € (Stand 2024); mit den Rentenanpassungen
     //      2025 und 2026 ergeben sich die 559,73 € / 279,87 € von DBSV/betanet (Abweichung höchstens 1 Cent). 279,87 € nennt auch https://www.service.bremen.de/landespflegegeld-fuer-blinde-und-schwerstbehinderte-menschen-11443 (Auszug, Abruf 21.12.2026).
     //  ST: FIM-Leistung Sachsen-Anhalt „Blindengeld beantragen“ (https://fimportal.de/api/v0/xzufi-services/L100008/7292076/de/pdf, freigegeben
-    //      30.05.2025, Abruf 12.12.2026): bis 460,44 € / unter 18 bis 319,76 € ab 1.7.2025. Für 1.7.2026 nennen DBSV/betanet 479,96 € / 333,32 €;
+    //      30.05.2025, Abruf 12.12.2026, seitdem nicht mehr abrufbar, geprüft 25.12.2026; keine gleichwertige amtliche Seite gefunden): bis 460,44 € / unter 18 bis 319,76 € ab 1.7.2025. Für 1.7.2026 nennen DBSV/betanet 479,96 € / 333,32 €;
     //      eine bloße Hochrechnung 460,44 € × Faktor 1,0424 ergäbe gerundet 479,97 € (1 Cent mehr; Rundungsweise des Landes unbekannt). Kein amtlicher
     //      Beleg für 2026 gefunden, daher bleibt 479,96 € (Fachseiten, Vorgabe David 26.11.2026); Abweichung höchstens 1 Cent.
     //  HH, SL, SH: KEIN amtlicher Beleg des Betrags gefunden (hamburg.de „Blindengeld beantragen“ nennt nur das HmbBlinGG, Stand 11.12.2026;
@@ -316,7 +316,7 @@ const Rules = (function () {
     //  HB: Bundeswerte +10 % (uneingeschränkter Schein), eingeschränkt bis +60 % (Senatorin für Bau, Erläuterungen zum Antrag)
     //  HH: § 8 Abs. 2 HmbWoFG 12.000 / 18.000 €, + 4.100 € je weitere Person, + 1.000 € je Kind (nicht 500 € wie im Bund); +60 % im
     //      1. Förderweg = 19.200 / 28.800 / 6.560 / 1.600 €, 2. Förderweg +100 %, 3. Förderweg +140 %. Quellen (Abruf 12.12.2026):
-    //      IFB Hamburg, Einkommensvoraussetzungen (Stand 01.07.2022, https://ifbhh.de/api/services/document/754): Basiswert 2 Erw. + 1 Ki.
+    //      IFB Hamburg, Einkommensvoraussetzungen (Stand 01.07.2022, https://ifbhh.de/api/services/document/754, seitdem nicht mehr abrufbar, geprüft 25.12.2026): Basiswert 2 Erw. + 1 Ki.
     //      23.100 €; hamburg.de, BSW „Sozialwohnungen“: 1. Förderweg 19.200 / 28.800 €, „je weitere Person rund 8.100 €“ (= 6.560 + 1.600,
     //      weitere Person als Kind). Bis 12.12.2026 stand hier kind: 800 (Bundeswert 500 × 1,6; Fallbibliothek F628/F629).
     //  SL: § 9 Abs. 2 Nr. 1 WoFG SL (Saarländisches Wohnraumförderungsgesetz) 19.600 / 30.000 €, + 7.900 € je weitere Person, + 1.400 € je Kind
@@ -1150,6 +1150,8 @@ const Rules = (function () {
       kindKrank: !!inp.kindKrank, // ein Kind ist gerade krank, ein Elternteil kann deshalb nicht arbeiten
       unterhaltFehlt, unterhaltDirekt,
       ausbildung: ['kind', 'kindBetrieb', 'ich'].indexOf(inp.ausbildung) >= 0 ? inp.ausbildung : '',
+      // Widerspruch in den Angaben: Kind von 18 bis 24 „in Schule, Ausbildung oder Studium“, danach „Ist jemand in Ausbildung?“ ausdrücklich „Nein“
+      jungOffen: young > 0 && !inp.ausbildung && inp.ausbildungNein === true,
       gruppe, gruppeAlt,
       // § 11b Abs. 2b SGB II: unter 25 in Schule, Studium, Ausbildung oder Freiwilligendienst (Person 1, Angabe „Ich bin in Ausbildung“)
       // statt 100 € die Minijob-Grenze frei. 'ja' = Alter bekannt unter 25; 'evtl' = Alter unbekannt oder Gruppe unter 30 (nur gegen
@@ -1430,6 +1432,10 @@ const Rules = (function () {
     // nicht, danach nur mit Freizügigkeitsrecht nach § 2 Abs. 2 oder 3 FreizügG/EU, nicht allein zur Arbeitsuche: höchstens „möglich“
     // (Vollprüfung familie B8; bis 24.11.2026 „wahrscheinlich“).
     if (euAusschluss(h)) return mk(id, 'vielleicht', 'vielleicht', [['kindergeld.euOhne']].concat(tx));
+    // Kind ab 18 und „niemand in Ausbildung“: Kindergeld nur unter Bedingungen (§ 32 Abs. 4 EStG) → höchstens „möglich“, wenn es kein Kind unter 18 gibt;
+    // immer mit der Bitte, beide Angaben zu prüfen (Test [kl-jung])
+    if (h.jungOffen && h.kids === 0) return mk(id, 'vielleicht', 'vielleicht', [['kindergeld.jungOffen']].concat(tx, !h.eu ? [['familie.titel']] : []));
+    if (h.jungOffen) tx.unshift(['kindergeld.jungOffen']);
     // § 62 Abs. 2 EStG: Drittstaatsangehörige nur mit bestimmten Titeln (Hinweis wie beim UVG, Vollprüfung familie B9)
     return mk(id, 'ja', 'ja', tx.concat(!h.eu ? [['familie.titel']] : []));
   }
@@ -1819,6 +1825,8 @@ const Rules = (function () {
     // und 3 BKGG, https://www.gesetze-im-internet.de/bkgg_1996/__6a.html, Abruf 21.11.2026); wer UVG nicht beantragt, riskiert nach Satz 4
     // den Kinderzuschlag. „Wahrscheinlich“ deshalb nur, wenn es auch mit diesem UVG reicht; sonst „möglich“ (Befund K1).
     const estU = h.uvgOffen > 0 ? estMit(bemessung, kindAnr + h.uvgOffen) : est;
+    // Zählt ein Kind ab 18 mit, für das vielleicht kein Kindergeld gezahlt wird (h.jungOffen): nie „wahrscheinlich“ (§ 6a Abs. 1 Nr. 1 BKGG: Kindergeld nötig)
+    if (h.jungOffen && est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('vielleicht', 'vielleicht', [['kiz.jungOffen'], ['kiz.ja', { max: eur(R.kiz.max) }], sch]);
     if (est >= R.kiz.ampelGruenAb && estU >= R.kiz.ampelGruenAb) return mkE('ja', 'ja', [['kiz.ja', { max: eur(R.kiz.max) }], sch]);
     return mkE('vielleicht', 'vielleicht', [['kiz.rand', { max: eur(R.kiz.max) }], sch]);
   }
@@ -2103,6 +2111,8 @@ const Rules = (function () {
     // (gesetze-im-internet.de/sgb_2/__28.html, __37.html, Abruf 03.12.2026): Hinweis bei Schulkindern bzw. jungen Erwachsenen
     if (inhalt[0] !== 'but.inhaltKlein') betreuung = [['but.lern']].concat(betreuung);
     const r = bildungTeilhabe0(h, wg, kz, gg, inhalt, betreuung, hlu);
+    // Nur „möglich“, weil der Kinderzuschlag wegen der widersprüchlichen Angaben nur möglich ist (h.jungOffen): sagen, warum (Test [kl-jung])
+    if (r.level === 'vielleicht' && kz.tx.some((t) => t[0] === 'kiz.jungOffen')) r.tx.unshift(['kiz.jungOffen']);
     return nurJung ? hoechstensMoeglich(r, 'but.azubi') : r;
   }
   function bildungTeilhabe0(h, wg, kz, gg, inhalt, betreuung, hlu) {
