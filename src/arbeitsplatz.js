@@ -210,7 +210,7 @@ var Arbeitsplatz = (function () {
     e.forEach(function (x) { if (!STUFE[x.stufe]) return; if (x.stufe === 'nein') { nein.push(x); return; } var li = el('li'), z = el('div', 'pc-zeile'); z.appendChild(el('b', '', x.name)); z.appendChild(el('span', STUFE[x.stufe][1], STUFE[x.stufe][0])); li.appendChild(z); if (/\d/.test(x.betrag)) li.appendChild(el('span', 'pc-klein', x.betrag)); ul.appendChild(li); });
     r.appendChild(ul.firstChild ? ul : el('p', '', 'Nach dem Check zurzeit nichts wahrscheinlich oder möglich.'));
     if (nein.length) { var d = el('details', 'pc-mehr'), u2 = el('ul', 'pc-liste'); d.appendChild(el('summary', '', 'Eher nicht: ' + nein.length)); nein.forEach(function (x) { u2.appendChild(el('li', '', x.name)); }); d.appendChild(u2); r.appendChild(d); }
-    r.appendChild(el('p', 'pc-klein', live ? 'Neu gerechnet mit den Angaben dieses Falls. Unter „Ergebnis“ kannst du sie übernehmen.' : 'Aus dem Leistungs-Check. Was du hier unter „Angaben“ änderst, ändert den Check nicht von selbst.')); r.appendChild(knopf('pc-link', 'Check und Einzelheiten öffnen', function () { waehlen('ergebnis'); })); r.appendChild(notiz()); return r;
+    r.appendChild(el('p', 'pc-klein', live ? 'Neu gerechnet mit den Angaben dieses Falls. Was dort noch fehlt, kommt aus dem Check. Unter „Ergebnis“ kannst du sie übernehmen.' : 'Aus dem Leistungs-Check. Was du hier unter „Angaben“ änderst, ändert den Check nicht von selbst.')); r.appendChild(knopf('pc-link', 'Check und Einzelheiten öffnen', function () { waehlen('ergebnis'); })); r.appendChild(notiz()); return r;
   }
   // Kurze Notiz: bleibt auf dem Gerät, steht in keinem Antrag, keinem Blatt und keiner Weitergabe
   function notiz() {
