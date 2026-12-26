@@ -1595,7 +1595,8 @@
     else if (top && top.id) r = g(top.id);
     // Zwei gleichwertige Wege ohne Vorrang: beide nennen, statt auf eine Nebenleistung (z. B. Wohnberechtigungsschein) auszuweichen
     // (Reifeprüfung 13.12.2026: Rentnerpaar mit Wohngeld oder Grundsicherung im Alter bekam „Als Erstes: Wohnberechtigungsschein beantragen.“)
-    if (top && top.beide) return box(esc(t('erg.next.antrag', { was: wegName(wege, 'a') + ' ' + t('weg.oder') + ' ' + wegName(wege, 'b') })), '');
+    if (wege && wege.ohneSumme && vor) r = g(wege[vor][0]); // Betrag des Wegs offen (Rules.hoechstens): der Weg bleibt der nächste Schritt, Test [unterhalt-bis]
+    if ((top && top.beide) || (wege && wege.ohneSumme && !vor)) return box(esc(t('erg.next.antrag', { was: wegName(wege, 'a') + ' ' + t('weg.oder') + ' ' + wegName(wege, 'b') })), '');
     if (!r || !antragMoeglich(r)) r = k.passt.filter(function (x) { return x.level === 'ja' && antragMoeglich(x) && !(wege && !vor && wege.a.concat(wege.b).indexOf(x.id) >= 0); })[0] || null;
     if (!r) return '';
     // Unterhaltsvorschuss zuerst oder gleichzeitig mit dem Kinderzuschlag (Hinweis z.uvgZuerst, § 6a Abs. 3 Satz 4 BKGG): der nächste Schritt
@@ -1677,6 +1678,7 @@
   }
   function meistTop(out) {
     var w = out.wege, inWeg = {}, kand = [];
+    if (w && w.ohneSumme) return null; // Betrag des Wegs offen (Rules.hoechstens): keine kleinere Leistung als „am meisten“ nennen
     if (w) w.a.concat(w.b).forEach(function (id) { inWeg[id] = true; });
     out.results.forEach(function (r) {
       if ((r.level !== 'ja' && r.level !== 'vielleicht') || inWeg[r.id]) return;

@@ -214,7 +214,7 @@
 +           "• Einstufung: Wahrscheinlich"
 +       div.kb-li.kb-zeile
 +         p lang="de" dir="ltr"
-+           "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
++           "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 +       div.kb-li.kb-zeile
 +         p lang="de" dir="ltr"
 +           "• Stelle: Stadt Nürnberg, Wohngeldstelle"
@@ -229,7 +229,7 @@
 +           "• Einstufung: Wahrscheinlich"
 +       div.kb-li.kb-zeile
 +         p lang="de" dir="ltr"
-+           "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
++           "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 +       div.kb-li.kb-zeile
 +         p lang="de" dir="ltr"
 +           "• Stelle: Jobcenter Nürnberg-Stadt"
@@ -268,7 +268,7 @@
 +           "• Einstufung: Möglich"
 +       div.kb-li.kb-zeile
 +         p lang="de" dir="ltr"
-+           "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
++           "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 +       div.kb-li.kb-zeile
 +         p lang="de" dir="ltr"
 +           "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -421,7 +421,7 @@
 +         "• Einstufung: Wahrscheinlich"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Stelle: Stadt Nürnberg, Wohngeldstelle"
@@ -436,7 +436,7 @@
 +         "• Einstufung: Wahrscheinlich"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Stelle: Jobcenter Nürnberg-Stadt"
@@ -475,7 +475,7 @@
 +         "• Einstufung: Möglich"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -612,7 +612,7 @@
 -         "Wohngeld"
 +         "Kindergeld"
 @@ 20 -1 +1
--         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 +         "• Ungefährer Betrag: Für jedes Kind gibt es 259 € im Monat, bis das Kind 18 ist, in Ausbildung oder Studium bis 25."
 @@ 23 -1 +1
 -         "• Stelle: Stadt Nürnberg, Wohngeldstelle"
@@ -625,8 +625,8 @@
 -         "Grundsicherungsgeld"
 +         "Wohngeld"
 @@ 35 -1 +1
--         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 @@ 38 -1 +1
 -         "• Stelle: Jobcenter Nürnberg-Stadt"
 +         "• Stelle: Stadt Nürnberg, Wohngeldstelle"
@@ -639,7 +639,7 @@
 +         "Grundsicherungsgeld"
 @@ 50 -1 +1
 -         "• Stelle: Stadt Nürnberg, Bildung und Teilhabe"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 @@ 53 -1 +4
 -         "• Nächster Schritt: Bei der Kommune (Landkreis oder Stadt). Wer Grundsicherungsgeld bekommt, stellt den Antrag oft beim Jobcenter mit."
 +         "• Stelle: Jobcenter Nürnberg-Stadt"
@@ -664,7 +664,7 @@
 -         "• Einstufung: Möglich"
 +         "• Einstufung: Wahrscheinlich"
 @@ 77 -1 +1
--         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 +         "• Stelle: Stadt Nürnberg, Wohnungsamt"
 @@ 80 -4 +1
 -         "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -678,7 +678,7 @@
 +         "Kinderzuschlag"
 @@ 89 -1 +1
 -         "• Stelle: Stadt Nürnberg, Jugendamt, Unterhaltsvorschussstelle"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 @@ 92 -1 +4
 -         "• Nächster Schritt: Bei der Unterhaltsvorschussstelle, meist im Jugendamt deiner Stadt oder deines Landkreises."
 +         "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -926,7 +926,7 @@
 -           "• Einstufung: Wahrscheinlich"
 -       div.kb-li.kb-zeile
 -         p lang="de" dir="ltr"
--           "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
+-           "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 -       div.kb-li.kb-zeile
 -         p lang="de" dir="ltr"
 -           "• Stelle: Stadt Nürnberg, Wohngeldstelle"
@@ -941,7 +941,7 @@
 -           "• Einstufung: Wahrscheinlich"
 -       div.kb-li.kb-zeile
 -         p lang="de" dir="ltr"
--           "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
+-           "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 -       div.kb-li.kb-zeile
 -         p lang="de" dir="ltr"
 -           "• Stelle: Jobcenter Nürnberg-Stadt"
@@ -980,7 +980,7 @@
 -           "• Einstufung: Möglich"
 -       div.kb-li.kb-zeile
 -         p lang="de" dir="ltr"
--           "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
+-           "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 -       div.kb-li.kb-zeile
 -         p lang="de" dir="ltr"
 -           "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -1207,7 +1207,7 @@
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
-+         "• Approximate amount: Rough estimate: about €680 per month."
++         "• Approximate amount: Rough estimate: up to about €680 per month."
 +       p.kb-de lang="de" dir="ltr"
 @@ 36 -2 +4
 -     div.kb-li.kb-zeile
@@ -1242,7 +1242,7 @@
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
-+         "• Approximate amount: Rough estimate: about €1,420 per month."
++         "• Approximate amount: Rough estimate: up to about €1,420 per month."
 +       p.kb-de lang="de" dir="ltr"
 @@ 51 -2 +4
 -     div.kb-li.kb-zeile
@@ -1333,7 +1333,7 @@
 -       p lang="de" dir="ltr"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="en" dir="ltr"
-+         "• Approximate amount: Rough estimate: about €590 per month."
++         "• Approximate amount: Rough estimate: up to about €590 per month."
 +       p.kb-de lang="de" dir="ltr"
 @@ 90 -2 +4
 -     div.kb-li.kb-zeile
@@ -1705,7 +1705,7 @@
 +     div.kb-li.kb-zeile
 @@ 56 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 61 -3 +1
@@ -1730,7 +1730,7 @@
 +     div.kb-li.kb-zeile
 @@ 81 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 86 -3 +1
@@ -1795,7 +1795,7 @@
 +     div.kb-li.kb-zeile
 @@ 146 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 151 -3 +1
@@ -2066,7 +2066,7 @@
 -         "• Assessment: Likely"
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
--         "• Approximate amount: Rough estimate: about €680 per month."
+-         "• Approximate amount: Rough estimate: up to about €680 per month."
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Office: Stadt Nürnberg, Wohngeldstelle"
@@ -2081,7 +2081,7 @@
 -         "• Assessment: Likely"
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
--         "• Approximate amount: Rough estimate: about €1,420 per month."
+-         "• Approximate amount: Rough estimate: up to about €1,420 per month."
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Office: Jobcenter Nürnberg-Stadt"
@@ -2120,7 +2120,7 @@
 -         "• Assessment: Possible"
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
--         "• Approximate amount: Rough estimate: about €590 per month."
+-         "• Approximate amount: Rough estimate: up to about €590 per month."
 -     div.kb-li.kb-zeile
 -       p lang="en" dir="ltr"
 -         "• Office: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -2184,9 +2184,9 @@
 +         "• Einstufung: Wahrscheinlich"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="ar" dir="rtl"
-+         "• المبلغ التقريبي: تقدير تقريبي: حوالي ⁦680 €⁩ شهريًا."
++         "• المبلغ التقريبي: تقدير تقريبي: حتى حوالي ⁦680 €⁩ شهريًا."
 +       p.kb-de lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="ar" dir="rtl"
 +         "• الجهة: Stadt Nürnberg, Wohngeldstelle"
@@ -2209,9 +2209,9 @@
 +         "• Einstufung: Wahrscheinlich"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="ar" dir="rtl"
-+         "• المبلغ التقريبي: تقدير تقريبي: حوالي ⁦1,420 €⁩ شهريًا."
++         "• المبلغ التقريبي: تقدير تقريبي: حتى حوالي ⁦1,420 €⁩ شهريًا."
 +       p.kb-de lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="ar" dir="rtl"
 +         "• الجهة: Jobcenter Nürnberg-Stadt"
@@ -2274,9 +2274,9 @@
 +         "• Einstufung: Möglich"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="ar" dir="rtl"
-+         "• المبلغ التقريبي: تقدير تقريبي: حوالي ⁦590 €⁩ شهريًا."
++         "• المبلغ التقريبي: تقدير تقريبي: حتى حوالي ⁦590 €⁩ شهريًا."
 +       p.kb-de lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="ar" dir="rtl"
 +         "• الجهة: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -2672,7 +2672,7 @@
 +     div.kb-li.kb-zeile
 @@ 56 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 61 -3 +1
@@ -2697,7 +2697,7 @@
 +     div.kb-li.kb-zeile
 @@ 81 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 86 -3 +1
@@ -2762,7 +2762,7 @@
 +     div.kb-li.kb-zeile
 @@ 146 -3 +1
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 +     div.kb-li.kb-zeile
 @@ 151 -3 +1
@@ -3033,7 +3033,7 @@
 -         "• التقييم: محتمل"
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
--         "• المبلغ التقريبي: تقدير تقريبي: حوالي ⁦680 €⁩ شهريًا."
+-         "• المبلغ التقريبي: تقدير تقريبي: حتى حوالي ⁦680 €⁩ شهريًا."
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• الجهة: Stadt Nürnberg, Wohngeldstelle"
@@ -3048,7 +3048,7 @@
 -         "• التقييم: محتمل"
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
--         "• المبلغ التقريبي: تقدير تقريبي: حوالي ⁦1,420 €⁩ شهريًا."
+-         "• المبلغ التقريبي: تقدير تقريبي: حتى حوالي ⁦1,420 €⁩ شهريًا."
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• الجهة: Jobcenter Nürnberg-Stadt"
@@ -3087,7 +3087,7 @@
 -         "• التقييم: ممكن"
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
--         "• المبلغ التقريبي: تقدير تقريبي: حوالي ⁦590 €⁩ شهريًا."
+-         "• المبلغ التقريبي: تقدير تقريبي: حتى حوالي ⁦590 €⁩ شهريًا."
 -     div.kb-li.kb-zeile
 -       p lang="ar" dir="rtl"
 -         "• الجهة: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -3151,9 +3151,9 @@
 +         "• Einstufung: Wahrscheinlich"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="tr" dir="ltr"
-+         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €680."
++         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €680'ye kadar."
 +       p.kb-de lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="tr" dir="ltr"
 +         "• Kurum: Stadt Nürnberg, Wohngeldstelle"
@@ -3176,9 +3176,9 @@
 +         "• Einstufung: Wahrscheinlich"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="tr" dir="ltr"
-+         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €1.420."
++         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €1.420'ye kadar."
 +       p.kb-de lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="tr" dir="ltr"
 +         "• Kurum: Jobcenter Nürnberg-Stadt"
@@ -3241,9 +3241,9 @@
 +         "• Einstufung: Möglich"
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="tr" dir="ltr"
-+         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €590."
++         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €590'ye kadar."
 +       p.kb-de lang="de" dir="ltr"
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 +     div.kb-li.kb-paar.kb-zeile
 +       p lang="tr" dir="ltr"
 +         "• Kurum: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -3662,9 +3662,9 @@
 -         "• Einstufung: Wahrscheinlich"
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
--         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €680."
+-         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €680'ye kadar."
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Kurum: Stadt Nürnberg, Wohngeldstelle"
@@ -3684,7 +3684,7 @@
 +         "• Wie wahrscheinlich?: Wahrscheinlich"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-+         "• Betrag (ungefähr): Grob geschätzt: etwa 680 € im Monat."
++         "• Betrag (ungefähr): Grob geschätzt: bis etwa 680 € im Monat."
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Amt: Stadt Nürnberg, Wohngeldstelle"
@@ -3701,9 +3701,9 @@
 -         "• Einstufung: Wahrscheinlich"
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
--         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €1.420."
+-         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €1.420'ye kadar."
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Kurum: Jobcenter Nürnberg-Stadt"
@@ -3723,7 +3723,7 @@
 +         "• Wie wahrscheinlich?: Wahrscheinlich"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-+         "• Betrag (ungefähr): Grob geschätzt: etwa 1.420 € im Monat."
++         "• Betrag (ungefähr): Grob geschätzt: bis etwa 1.420 € im Monat."
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Amt: Jobcenter Nürnberg-Stadt"
@@ -3802,9 +3802,9 @@
 -         "• Einstufung: Möglich"
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
--         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €590."
+-         "• Yaklaşık tutar: Kaba tahmin: ayda yaklaşık €590'ye kadar."
 -       p.kb-de lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 -     div.kb-li.kb-paar.kb-zeile
 -       p lang="tr" dir="ltr"
 -         "• Kurum: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -3824,7 +3824,7 @@
 +         "• Wie wahrscheinlich?: Möglich"
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
-+         "• Betrag (ungefähr): Grob geschätzt: etwa 590 € im Monat."
++         "• Betrag (ungefähr): Grob geschätzt: bis etwa 590 € im Monat."
 +     div.kb-li.kb-zeile
 +       p lang="de" dir="ltr"
 +         "• Amt: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -4170,8 +4170,8 @@
 -         "• Wie wahrscheinlich?: Wahrscheinlich"
 +         "• Einstufung: Wahrscheinlich"
 @@ 35 -1 +1
--         "• Betrag (ungefähr): Grob geschätzt: etwa 680 € im Monat."
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
+-         "• Betrag (ungefähr): Grob geschätzt: bis etwa 680 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 @@ 38 -1 +1
 -         "• Amt: Stadt Nürnberg, Wohngeldstelle"
 +         "• Stelle: Stadt Nürnberg, Wohngeldstelle"
@@ -4182,8 +4182,8 @@
 -         "• Wie wahrscheinlich?: Wahrscheinlich"
 +         "• Einstufung: Wahrscheinlich"
 @@ 50 -1 +1
--         "• Betrag (ungefähr): Grob geschätzt: etwa 1.420 € im Monat."
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
+-         "• Betrag (ungefähr): Grob geschätzt: bis etwa 1.420 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 @@ 53 -1 +1
 -         "• Amt: Jobcenter Nürnberg-Stadt"
 +         "• Stelle: Jobcenter Nürnberg-Stadt"
@@ -4212,8 +4212,8 @@
 -         "• Wie wahrscheinlich?: Möglich"
 +         "• Einstufung: Möglich"
 @@ 89 -1 +1
--         "• Betrag (ungefähr): Grob geschätzt: etwa 590 € im Monat."
-+         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
+-         "• Betrag (ungefähr): Grob geschätzt: bis etwa 590 € im Monat."
++         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 @@ 92 -1 +1
 -         "• Amt: Familienkasse Bayern Nord, Kinderzuschlag"
 +         "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -4334,7 +4334,7 @@
 + <p lang="de" dir="ltr">• Einstufung: Wahrscheinlich</p>
 + </div>
 + <div class="kb-zeile kb-li">
-+ <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat.</p>
++ <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat.</p>
 + </div>
 + <div class="kb-zeile kb-li">
 + <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Wohngeldstelle</p>
@@ -4349,7 +4349,7 @@
 + <p lang="de" dir="ltr">• Einstufung: Wahrscheinlich</p>
 + </div>
 + <div class="kb-zeile kb-li">
-+ <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat.</p>
++ <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat.</p>
 + </div>
 + <div class="kb-zeile kb-li">
 + <p lang="de" dir="ltr">• Stelle: Jobcenter Nürnberg-Stadt</p>
@@ -4388,7 +4388,7 @@
 + <p lang="de" dir="ltr">• Einstufung: Möglich</p>
 + </div>
 + <div class="kb-zeile kb-li">
-+ <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat.</p>
++ <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat.</p>
 + </div>
 + <div class="kb-zeile kb-li">
 + <p lang="de" dir="ltr">• Stelle: Familienkasse Bayern Nord, Kinderzuschlag</p>
@@ -4624,7 +4624,7 @@
 +               h4
 +                 "Wohngeld and Kinderzuschlag"
 +               p.weg-betrag
-+                 "together approx. €1,270 per month"
++                 "together up to approx. €1,270 per month"
 +             article#c-wohngeld.auf.card data-id="wohngeld"
 +               details.karte [auf]
 +                 summary
@@ -4639,7 +4639,7 @@
 +                         "✓"
 +                       "Likely"
 +                   p.head2
-+                     "approx. €680 per month · Wohngeldstelle (housing benefit office)"
++                     "up to approx. €680 per month · Wohngeldstelle (housing benefit office)"
 +                   span.karte-mehr data-mehr="Show more" data-weniger="Show less"
 +                 div.body
 +                   div.txt
@@ -4659,7 +4659,7 @@
 +                       li
 +                         "Limit (household size 3, rent level III): about €2,937 to €3,749 gross per month, depending on deductions."
 +                       li
-+                         "Rough estimate: about €680 per month."
++                         "Rough estimate: up to about €680 per month."
 +                       li
 +                         "If an application is only decided in 2027, new values apply from January 2027 (housing benefit (Wohngeld) reform)."
 +                       li
@@ -4715,7 +4715,7 @@
 +                         "~"
 +                       "Possible"
 +                   p.head2
-+                     "approx. €590 per month · Familienkasse (family benefits office)"
++                     "up to approx. €590 per month · Familienkasse (family benefits office)"
 +                   span.karte-mehr data-mehr="Show more" data-weniger="Show less"
 +                 div.body
 +                   div.txt
@@ -4733,7 +4733,7 @@
 +                       "More details"
 +                     ul.punkte
 +                       li
-+                         "Rough estimate: about €590 per month."
++                         "Rough estimate: up to about €590 per month."
 +                     p.karte-hinweis
 +                       span
 +                         "ⓘ"
@@ -4797,7 +4797,7 @@
 +                         "✓"
 +                       "Likely"
 +                   p.head2
-+                     "approx. €1,420 per month · Jobcenter"
++                     "up to approx. €1,420 per month · Jobcenter"
 +                   span.karte-mehr data-mehr="Show more" data-weniger="Show less"
 +                 div.body
 +                   div.txt
@@ -4819,7 +4819,7 @@
 +                       "More details"
 +                     ul.punkte
 +                       li
-+                         "Rough estimate: about €1,420 per month."
++                         "Rough estimate: up to about €1,420 per month."
 +                       li
 +                         "This includes €25 Sofortzuschlag (immediate supplement) per month for each child (§ 72 SGB II)."
 +                       li
@@ -4902,7 +4902,7 @@
 +               h4
 +                 "Wohngeld und Kinderzuschlag"
 +               p.weg-betrag
-+                 "zusammen ca. 1.270 € im Monat"
++                 "zusammen bis ca. 1.270 € im Monat"
 +             article#zsde-c-wohngeld.auf.card data-id="wohngeld"
 +               details.karte [auf]
 +                 summary
@@ -4915,7 +4915,7 @@
 +                         "✓"
 +                       "Wahrscheinlich"
 +                   p.head2
-+                     "ca. 680 € im Monat · Wohngeldstelle"
++                     "bis ca. 680 € im Monat · Wohngeldstelle"
 +                   span.karte-mehr data-mehr="Mehr anzeigen" data-weniger="Weniger anzeigen"
 +                 div.body
 +                   div.txt
@@ -4935,7 +4935,7 @@
 +                       li
 +                         "Grenze (Haushaltsgröße 3, Mietenstufe III): etwa 2.937 € bis 3.749 € brutto im Monat, je nach Abzügen."
 +                       li
-+                         "Grob geschätzt: etwa 680 € im Monat."
++                         "Grob geschätzt: bis etwa 680 € im Monat."
 +                       li
 +                         "Wird ein Antrag erst 2027 entschieden, gelten ab Januar 2027 neue Werte (Wohngeldreform)."
 +                       li
@@ -4981,7 +4981,7 @@
 +                         "~"
 +                       "Möglich"
 +                   p.head2
-+                     "ca. 590 € im Monat · Familienkasse"
++                     "bis ca. 590 € im Monat · Familienkasse"
 +                   span.karte-mehr data-mehr="Mehr anzeigen" data-weniger="Weniger anzeigen"
 +                 div.body
 +                   div.txt
@@ -4999,7 +4999,7 @@
 +                       "Mehr dazu"
 +                     ul.punkte
 +                       li
-+                         "Grob geschätzt: etwa 590 € im Monat."
++                         "Grob geschätzt: bis etwa 590 € im Monat."
 +                     p.karte-hinweis
 +                       span
 +                         "ⓘ"
@@ -5048,7 +5048,7 @@
 +                         "✓"
 +                       "Wahrscheinlich"
 +                   p.head2
-+                     "ca. 1.420 € im Monat · Jobcenter"
++                     "bis ca. 1.420 € im Monat · Jobcenter"
 +                   span.karte-mehr data-mehr="Mehr anzeigen" data-weniger="Weniger anzeigen"
 +                 div.body
 +                   div.txt
@@ -5070,7 +5070,7 @@
 +                       "Mehr dazu"
 +                     ul.punkte
 +                       li
-+                         "Grob geschätzt: etwa 1.420 € im Monat."
++                         "Grob geschätzt: bis etwa 1.420 € im Monat."
 +                       li
 +                         "Darin sind 25 € Sofortzuschlag im Monat für jedes Kind enthalten (§ 72 SGB II)."
 +                       li
@@ -8155,7 +8155,7 @@
 -         "• Einstufung: Wahrscheinlich"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat."
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 -         "• Stelle: Stadt Nürnberg, Wohngeldstelle"
@@ -8170,7 +8170,7 @@
 -         "• Einstufung: Wahrscheinlich"
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
--         "• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat."
 -     div.kb-li.kb-zeile
 -       p lang="de" dir="ltr"
 -         "• Stelle: Jobcenter Nürnberg-Stadt"
@@ -8195,7 +8195,7 @@
 -         "Kinderzuschlag"
 +         "Grundsicherung im Alter und bei voller Erwerbsminderung"
 @@ 89 -1 +1
--         "• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat."
+-         "• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat."
 +         "• Stelle: Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung"
 @@ 92 -4 +1
 -         "• Stelle: Familienkasse Bayern Nord, Kinderzuschlag"
@@ -10601,7 +10601,7 @@
 - </div>
 - <div class="kb-zeile kb-h3">
 @@ 44 -1 +1
-- <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 680 € im Monat.</p>
+- <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: bis etwa 680 € im Monat.</p>
 + <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 180 € bis 240 € im Monat.</p>
 @@ 53 -27 +0
 - <h4 lang="de" dir="ltr">Grundsicherungsgeld</h4>
@@ -10610,7 +10610,7 @@
 - <p lang="de" dir="ltr">• Einstufung: Wahrscheinlich</p>
 - </div>
 - <div class="kb-zeile kb-li">
-- <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 1.420 € im Monat.</p>
+- <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: bis etwa 1.420 € im Monat.</p>
 - </div>
 - <div class="kb-zeile kb-li">
 - <p lang="de" dir="ltr">• Stelle: Jobcenter Nürnberg-Stadt</p>
@@ -10635,7 +10635,7 @@
 - <h4 lang="de" dir="ltr">Kinderzuschlag</h4>
 + <h4 lang="de" dir="ltr">Grundsicherung im Alter und bei voller Erwerbsminderung</h4>
 @@ 98 -1 +1
-- <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: etwa 590 € im Monat.</p>
+- <p lang="de" dir="ltr">• Ungefährer Betrag: Grob geschätzt: bis etwa 590 € im Monat.</p>
 + <p lang="de" dir="ltr">• Stelle: Stadt Nürnberg, Sozialamt, Grundsicherung im Alter und bei Erwerbsminderung</p>
 @@ 101 -1 +1
 - <p lang="de" dir="ltr">• Stelle: Familienkasse Bayern Nord, Kinderzuschlag</p>
@@ -10802,15 +10802,15 @@
 -               h4
 -                 "Wohngeld and Kinderzuschlag"
 -               p.weg-betrag
--                 "together approx. €1,270 per month"
+-                 "together up to approx. €1,270 per month"
 @@ 59 -1 +1
--                     "approx. €680 per month · Wohngeldstelle (housing benefit office)"
+-                     "up to approx. €680 per month · Wohngeldstelle (housing benefit office)"
 +                     "approx. €180 to €240 per month · Wohngeldstelle (housing benefit office)"
 @@ 77 -1 +1
 -                         "Limit (household size 3, rent level III): about €2,937 to €3,749 gross per month, depending on deductions."
 +                         "Limit (household size 1, rent level III): about €1,685 to €1,895 gross per month, depending on deductions."
 @@ 79 -1 +1
--                         "Rough estimate: about €680 per month."
+-                         "Rough estimate: up to about €680 per month."
 +                         "Rough estimate: about €180 to €240 per month."
 @@ 84 -9 +0
 -                     p.karte-hinweis
@@ -10837,7 +10837,7 @@
 -                         "~"
 -                       "Possible"
 -                   p.head2
--                     "approx. €590 per month · Familienkasse (family benefits office)"
+-                     "up to approx. €590 per month · Familienkasse (family benefits office)"
 -                   span.karte-mehr data-mehr="Show more" data-weniger="Show less"
 -                 div.body
 -                   div.txt
@@ -10855,7 +10855,7 @@
 -                       "More details"
 -                     ul.punkte
 -                       li
--                         "Rough estimate: about €590 per month."
+-                         "Rough estimate: up to about €590 per month."
 -                     p.karte-hinweis
 -                       span
 -                         "ⓘ"
@@ -10918,7 +10918,7 @@
 +                         "~"
 +                       "Possible"
 @@ 217 -1 +1
--                     "approx. €1,420 per month · Jobcenter"
+-                     "up to approx. €1,420 per month · Jobcenter"
 +                     "Sozialamt (social welfare office)"
 @@ 222 -1 +1
 -                       "This is what your household needs to live by law, including rent: about €2,363 per month. Your income is below that."
@@ -10933,7 +10933,7 @@
 -                     "With the decision letter (Bescheid), an exemption from the broadcasting fee (Rundfunkbeitrag) is also possible."
 +                     "With the decision letter (Bescheid), an exemption from the broadcasting fee (Rundfunkbeitrag) is also possible. This can also work after a very narrow rejection."
 @@ 239 -1 +1
--                         "Rough estimate: about €1,420 per month."
+-                         "Rough estimate: up to about €1,420 per month."
 +                         "With at least 33 years of basic pension periods (work, also in a workshop, child-raising, care), part of the pension stays free: €100 and 30 % of the rest, at most €281.50 (§ 82a SGB XII). Then Grundsicherung may be possible even with a higher pension."
 @@ 241 -2 +0
 -                         "This includes €25 Sofortzuschlag (immediate supplement) per month for each child (§ 72 SGB II)."
@@ -10996,15 +10996,15 @@
 -               h4
 -                 "Wohngeld und Kinderzuschlag"
 -               p.weg-betrag
--                 "zusammen ca. 1.270 € im Monat"
+-                 "zusammen bis ca. 1.270 € im Monat"
 @@ 335 -1 +1
--                     "ca. 680 € im Monat · Wohngeldstelle"
+-                     "bis ca. 680 € im Monat · Wohngeldstelle"
 +                     "ca. 180 € bis 240 € im Monat · Wohngeldstelle"
 @@ 353 -1 +1
 -                         "Grenze (Haushaltsgröße 3, Mietenstufe III): etwa 2.937 € bis 3.749 € brutto im Monat, je nach Abzügen."
 +                         "Grenze (Haushaltsgröße 1, Mietenstufe III): etwa 1.685 € bis 1.895 € brutto im Monat, je nach Abzügen."
 @@ 355 -1 +1
--                         "Grob geschätzt: etwa 680 € im Monat."
+-                         "Grob geschätzt: bis etwa 680 € im Monat."
 +                         "Grob geschätzt: etwa 180 € bis 240 € im Monat."
 @@ 360 -4 +0
 -                     p.karte-hinweis
@@ -11024,7 +11024,7 @@
 -                         "~"
 -                       "Möglich"
 -                   p.head2
--                     "ca. 590 € im Monat · Familienkasse"
+-                     "bis ca. 590 € im Monat · Familienkasse"
 -                   span.karte-mehr data-mehr="Mehr anzeigen" data-weniger="Weniger anzeigen"
 -                 div.body
 -                   div.txt
@@ -11042,7 +11042,7 @@
 -                       "Mehr dazu"
 -                     ul.punkte
 -                       li
--                         "Grob geschätzt: etwa 590 € im Monat."
+-                         "Grob geschätzt: bis etwa 590 € im Monat."
 -                     p.karte-hinweis
 -                       span
 -                         "ⓘ"
@@ -11089,7 +11089,7 @@
 +                         "~"
 +                       "Möglich"
 @@ 468 -1 +1
--                     "ca. 1.420 € im Monat · Jobcenter"
+-                     "bis ca. 1.420 € im Monat · Jobcenter"
 +                     "Sozialamt"
 @@ 473 -1 +1
 -                       "So viel braucht dein Haushalt laut Gesetz zum Leben, mit Miete: etwa 2.363 € im Monat. Dein Einkommen liegt darunter."
@@ -11104,7 +11104,7 @@
 -                     "Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich."
 +                     "Mit dem Bescheid ist auch eine Befreiung vom Rundfunkbeitrag möglich. Das kann auch nach einer ganz knappen Ablehnung klappen."
 @@ 490 -1 +1
--                         "Grob geschätzt: etwa 1.420 € im Monat."
+-                         "Grob geschätzt: bis etwa 1.420 € im Monat."
 +                         "Wer mindestens 33 Jahre Grundrentenzeiten hat (Arbeit, auch in einer Werkstatt, Kindererziehung, Pflege), bei dem bleibt ein Teil der Rente frei: 100 € und 30 % des Rests, höchstens 281,50 € (§ 82a SGB XII). Dann kann es Grundsicherung geben, auch wenn die Rente höher ist."
 @@ 492 -2 +0
 -                         "Darin sind 25 € Sofortzuschlag im Monat für jedes Kind enthalten (§ 72 SGB II)."

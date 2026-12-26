@@ -104,7 +104,7 @@ for (let i = 0; i < N; i++) {
     beratung = i % 2 === 1; w.__solo.beratung(beratung);
     w.__solo.set(e);
     geprueft++;
-    const out = w.__solo.eval();
+    const out = Rules.hoechstens(w.__solo.eval()); // Unterhalt nicht beantwortet: Die Anzeige nennt nur die Obergrenze [unterhalt-bis]
     const dl = I18N[lang];
     const fall = { lang, e: JSON.stringify(e).slice(0, 400) };
     // Reihenfolge und Vollständigkeit: erst alles Zutreffende, dann die „nein“ im aufklappbaren Bereich (unpassende Leistungen für besondere Lagen zuletzt); Landesleistungen außerhalb des Landes gar nicht
@@ -210,7 +210,7 @@ for (let i = 0; i < N; i++) {
       if (!gesp || !gesp.s) melde('Speichern: kein Speicherstand', fall);
       else {
         w.__solo.set(gesp.s);
-        const nachher = JSON.stringify(w.__solo.eval().results.map((r) => [r.id, r.level, r.tx]));
+        const nachher = JSON.stringify(Rules.hoechstens(w.__solo.eval()).results.map((r) => [r.id, r.level, r.tx]));
         if (nachher !== vorher) melde('Speichern und Laden ändert das Ergebnis', { ...fall, vorher: vorher.slice(0, 200), nachher: nachher.slice(0, 200) });
       }
     }

@@ -240,7 +240,9 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   if (!einfach && verworfen.length) hinweise.push(f.id + ' ' + fassung + ': Oberfläche verwirft ' + verworfen.map((k) => k + '=' + JSON.stringify(z.s[k])).join(', '));
   const outApp = w.__solo.eval();
   const out = w.__soloVariante ? w.__soloVariante.filter(outApp) : outApp;
-  const res = {}; out.results.forEach((r) => { res[r.id] = r; });
+  // Unterhalt nicht beantwortet: Die Anzeige nennt nur die Obergrenze („bis etwa“, Rules.hoechstens [unterhalt-bis]); die Rechnung selbst bleibt unverändert (roh)
+  const roh0 = {}; out.results.forEach((r) => { roh0[r.id] = r; });
+  const res = {}; R.hoechstens(out).results.forEach((r) => { res[r.id] = r; });
   pruefe(f.id, fassung, T + 'skriptfehler', a.errors.length === vorher, a.errors.slice(vorher).join(' | ').slice(0, 400));
   // Rechnet die App mit den eingetippten Feldern wie die Rechenregeln mit den Eingaben des Falls? (Hinweis: dann prüft der Fall die Oberfläche
   // mit anderen Zahlen als test/test-fallbibliothek.js; der Sollwert-Vergleich unten zählt trotzdem)
@@ -289,7 +291,12 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   }
   pruefe(f.id, fassung, T + 'schluessel-da', fehltSchl.length === 0, 'Texte ohne Schlüssel in de: ' + [...new Set(fehltSchl)].join(', '));
   // 3. Sollwerte mit den angezeigten Stufen und Beträgen (Vergleichslogik der Fallbibliothek)
-  const angezeigt = ids.filter((id) => karten[id] && res[id]).map((id) => alsErgebnis(res[id], karten[id]));
+  const angezeigt = ids.filter((id) => karten[id] && res[id]).map((id) => {
+    const e = alsErgebnis(res[id], karten[id]); if (roh0[id].tx === res[id].tx) return e;
+    // „bis etwa X“: X muss die Obergrenze des Sollwerts sein; die Untergrenze steht bewusst nicht da und kommt für den Vergleich aus der Rechnung
+    const b = e.tx.find((x) => x[0] === 'schaetz.bis'); if (!b) return e;
+    return Object.assign({}, e, { tx: roh0[id].tx.map((x) => (x[0] === 'schaetz.eins' ? [x[0], Object.assign({}, x[1], { a: b[1].b })] : x[0] === 'schaetz.spanne' ? [x[0], Object.assign({}, x[1], { b: b[1].b })] : x)) });
+  });
   const je = sollVergleich(f, angezeigt, rechentag);
   for (const id of ids) {
     if (!karten[id] || !res[id]) continue;

@@ -320,6 +320,7 @@ var Mehrarbeit = (function () {
     if (!leer(a.unterhalt)) { if (zahl(a.unterhalt) < 0) return null; neu = Object.assign({}, neu, { unterhalt: zahl(a.unterhalt) }); }
     var o0 = R.evaluate(alt), o1 = R.evaluate(neu), ab18 = /^kind/.test(a.person || '') && Number(a.alter) >= 18, auszug = ab18 && a.person === 'kindAus', j0 = alt.ausbildungNein === true ? o0.h.young : 0,
       j1 = Math.min(j0, o1.h.young) + (ab18 && !auszug && a.ausbildung !== true ? 1 : 0), z0 = zustand(o0, R, j0), z1 = zustand(o1, R, j1), mb = mieteBeimAmt(o0, z0, o1, z1, R), l0 = summeWW(o0, z0), l1 = summeWW(o1, z1);
+    if (o0.h.unterhaltOffen || o1.h.unterhaltOffen) hin.push('ww.unterhaltOffen');
     if (baby) { if ((o1.h.pers || []).some(function (x) { return x[0] === 'lohn' && x[1] > 0; })) hin.push('ww.baby'); else hin.push('ww.babyOhneLohn'); }
     if (mb.offen) { if (mb.steigt) hin.push('ww.mieteAngemessen'); else hin.push('ww.mieteGrenze'); }
     if (auszug) { hin.push('ww.kindAuszug18'); hin.push('ww.auszugU25'); } else if (j0 || j1) hin.push('ww.kindAb18');
@@ -372,7 +373,8 @@ var Mehrarbeit = (function () {
     'ww.auszugU25': 'Ist dein Kind unter 25 und zieht aus? Ohne Zusage vom Jobcenter vor dem Mietvertrag zahlt es dem Kind in der Regel keine Miete.',
     'ww.etwa': 'Voraussichtlich etwa {von}.', 'ww.etwaMiete': 'Voraussichtlich etwa {von}, je nachdem, wie viel Miete das Amt anerkennt.',
     'ww.spanne': 'Voraussichtlich zwischen {von} und {bis}.', 'ww.wennBewilligt': 'Wenn du die mögliche Leistung bekommst: voraussichtlich zwischen {von} und {bis}.', 'ww.wennNicht': 'Wenn du sie nicht bekommst: voraussichtlich zwischen {von} und {bis}.',
-    'ww.partnerWer': 'Ist die Person der andere Elternteil oder seid ihr verheiratet? Davon hängt der Unterhaltsvorschuss ab.', 'ww.mietePruefen': 'Ändert sich auch die Miete? Bitte trag sie dann neu ein.'
+    'ww.partnerWer': 'Ist die Person der andere Elternteil oder seid ihr verheiratet? Davon hängt der Unterhaltsvorschuss ab.', 'ww.mietePruefen': 'Ändert sich auch die Miete? Bitte trag sie dann neu ein.',
+    'ww.unterhaltOffen': 'Der Unterhalt für die Kinder ist nicht angegeben. Gerechnet ist ohne Unterhalt und ohne Unterhaltsvorschuss, die Beträge können deshalb zu hoch sein.'
   };
 
   // ---------- Oberfläche (nur im Browser; ctx von src/app.js: t, esc, name(id), eur(x)) ----------
@@ -414,7 +416,9 @@ var Mehrarbeit = (function () {
   function inhalt(inp, R, ctx) {
     var t = ctx.t, esc = ctx.esc;
     var feld = function (id, key, wert, step) { return '<div class="ma-feld"><label for="' + id + '">' + esc(t(key)) + '</label><input id="' + id + '" type="number" inputmode="decimal" min="0" step="' + step + '" value="' + esc(wert) + '"></div>'; };
-    return '<p>' + esc(t('ma.intro')) + '</p><div id="maErg" aria-live="polite">' + ergebnis(inp, R, ctx) + '</div>' +
+    // Unterhalt nicht beantwortet: gerechnet ist ohne; die offene Frage steht vor den Beträgen (Prüfer #470, Test [unterhalt-bis])
+    var offen = R.derive(inp).unterhaltOffen ? '<p class="note">' + esc(t('t.fehlt.unterhalt')) + '</p>' : '';
+    return '<p>' + esc(t('ma.intro')) + '</p>' + offen + '<div id="maErg" aria-live="polite">' + ergebnis(inp, R, ctx) + '</div>' +
       '<details class="ma-eigen"' + (eigeneStufe() > 0 ? ' open' : '') + '><summary>' + esc(t('ma.eigen')) + '</summary>' +
       feld('maBetrag', 'ma.betrag', eigen.betrag, '10') + '<p class="small">' + esc(t('ma.oder')) + '</p>' + feld('maStd', 'ma.std', eigen.std, '0.5') + feld('maLohn', 'ma.lohn', eigen.lohn, '0.01') + '</details>' +
       '<details class="mehr"><summary>' + esc(t('ma.so')) + '</summary><ul>' + ['ma.so1', 'ma.so2', 'ma.so3'].map(function (k) { return '<li>' + esc(t(k)) + '</li>'; }).join('') + '</ul></details>' +
