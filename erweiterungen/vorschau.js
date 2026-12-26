@@ -1251,6 +1251,7 @@
   const widFrage = (p, t, opt) => { if (!(opt && opt.ersetzen === true) && widErsetztAnderen(p, t)) { widErsetzenFragen(p, opt); return true; } widErsetzenWeg(p); return false; };
   function machePflegeWiderspruch(opt) {
     if (erkOffen.pf) { $('pf-frist').textContent = erkWarte(); return; }
+    pfWidPruefen(); // vor der Frage zum Ersetzen, sonst nähme die Prüfung danach die neue Frage oder das neue Schreiben weg
     const g = lesePflege(), r = P.rechne(g), hoch = pfArt() === 'hoeher';
     // Gutachten unvollständig (Lücke beim Einlesen oder von Hand, Bereich 5 ungeprüft): keine Begründung aus Punkten, nur fristwahrend (Fund C)
     // Ganz ohne Gutachten-Werte: selbst hinzugefügte Punkte bleiben, aber ohne „im Gutachten …“ und ohne berechneten Pflegegrad (Prüfrunde 8 F3)
@@ -1303,6 +1304,7 @@
   // dazu die Beschreibung aus dem Alltag). Keine Punkte, kein Ziel-Pflegegrad, keine Aussage, ob das Gutachten falsch ist.
   function pfBerListe() {
     const ta = $('pf-ber-text'); if (!ta) return;
+    pfWidPruefen();
     const g = lesePflege(), r = P.rechne(g), hoch = pfArt() === 'hoeher';
     const gewaehlt = [...$('pf-wid-liste').children].filter((z) => {
       if (!z.querySelector('.pw-mit').checked || !z.dataset.id || z.dataset.gilt === '0') return false;

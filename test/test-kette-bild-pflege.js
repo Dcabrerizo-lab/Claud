@@ -121,6 +121,7 @@ async function privat(ref, lic) {
   A.klick($('pf-wid-mach')); await warte(20);
   ref.schritt('privat 8: Widerspruch im Namen der gepflegten Person', pflegeBild(A));
   check('[kette-bild-pflege] privat: Vertretung → Hinweis Vollmacht und Name im Schreiben', /Vollmacht/.test(A.txt('pf-frist')) && /Erna Beispiel/.test($('pf-wid-text').value), A.txt('pf-frist'));
+  await warte(400); // das Schreiben liegt nach 300 ms im Vorgang; danach nimmt jede Änderung es von der Seite [pf-alt]
   A.klick($('pf-vers-p')); fire(A, $('pf-vers-p'), 'change'); await warte(20);
   ref.schritt('privat 9: privat versichert gewählt', pflegeBild(A));
   A.klick($('pf-vers-g')); fire(A, $('pf-vers-g'), 'change'); A.klick($('pf-wer-s')); fire(A, $('pf-wer-s'), 'change');
