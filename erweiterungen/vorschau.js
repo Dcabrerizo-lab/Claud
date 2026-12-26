@@ -1181,7 +1181,9 @@
   const fristGemerkt = {};
   // Nur ersetzen, wenn Nummer bzw. Zeichen des Bescheids gleich geblieben sind (Datum berichtigt); andere Nummer = anderer Bescheid → eigene Frist (Prüfung PR #420)
   const fristNr = (p) => { const id = { bs: 'bs-bg', ga: 'ga-az', wg: 'wg-az', kz: 'kz-kgnr' }[p]; return id && $(id) ? $(id).value.replace(/\s+/g, '').toLowerCase() : ''; };
-  const fristOpt = (p) => ({ ersetze: () => (fristGemerkt[p] && fristGemerkt[p].nr === fristNr(p) ? fristGemerkt[p].id : null), danach: (r) => { if (r && (r.s === 'neu' || r.s === 'da')) fristGemerkt[p] = { id: r.id, nr: fristNr(p) }; }, ersetztText: tA('pb.fri.ersetzt', 'Die vorher gemerkte Frist zu diesem Bescheid ist ersetzt.') });
+  // Nur eine selbst angelegte (neu) oder per „Rückgängig“ zurückgeholte Frist gilt als die dieses Bescheids. „da“ heißt: dieselbe Frist
+  // stand schon im Ordner, z. B. von einem anderen Bescheid am selben Tag – sie darf beim Berichtigen des Datums nicht gelöscht werden (Test [vf-fremd])
+  const fristOpt = (p) => ({ ersetze: () => (fristGemerkt[p] && fristGemerkt[p].nr === fristNr(p) ? fristGemerkt[p].id : null), danach: (r) => { if (r && (r.s === 'neu' || r.zurueck)) fristGemerkt[p] = { id: r.id, nr: fristNr(p) }; }, ersetztText: tA('pb.fri.ersetzt', 'Die vorher gemerkte Frist zu diesem Bescheid ist ersetzt.') });
   // ---------------- Widerspruchsfrist nach SoLos Rechnung vorbei ----------------
   // Rechtsprüfung docs/entwuerfe/rechtsfragen-rot.md, Frage 1 (21.11.2026; gesetze-im-internet.de, abgerufen 21.11.2026):
   // § 84 Abs. 1, §§ 66, 67 SGG; § 37 Abs. 2 SGB X; Wohngeld §§ 58, 60, 70 VwGO; § 44 SGB X; § 40 Abs. 1 SGB II; § 116a SGB XII.
@@ -2747,7 +2749,9 @@ Ergebnis: Pflegegrad 2`;
     if (art === 'wg') {
       if (hh.check !== false) fuellen('wg-n', erw.length + kin.length + ((hh.weitere && hh.weitere.junge) || 0) || ''); fuellen('wg-kalt', hh.miete);
       wgStufen = hh.stufe ? { neu: String(hh.stufe), alt: String(hh.stufeAlt || '') } : null; if (wgStufen && $('wg-stufe').dataset.eigen) wgStufen.hand = true; wgStufeSetzen(); // selbst gewählte Stufe bleibt
-      if (r && r.felder && r.felder['wg-stufe'] != null && wgStufen) wgStufen.hand = true; // Stufe steht im Brief
+      // Stufe steht im Brief: sie bleibt auch, wenn die Angaben aus dem Check neu eingetragen werden (Absicherung 26.12.2026, Test [vps-stufebrief]).
+      // Heute liest erweiterungen/brief-lesen.js die Stufe nicht aus. Vor dem Auslesen noch nötig: nur 1 bis 7 annehmen; fuelle ohne Brief behält die Stufe ebenfalls
+      if (r && r.felder && r.felder['wg-stufe'] != null && wgStufen) { if (!$('wg-stufe').dataset.eigen) $('wg-stufe').value = r.felder['wg-stufe']; wgStufen.hand = true; }
       if (hh.alleinerziehend && !(hh.weitere || {}).andere && !$('wg-ae').checked) ausCheck('wg-ae', true);
       if (nurLeer('wg-mitglieder')) $('wg-mitglieder').replaceChildren();
       // Elterngeld aus dem Check: ausgezahlter Betrag, Basiselterngeld/ElterngeldPlus und Kinder dieser Geburt (p.eg); sonst wie bisher Lohn mit Brutto

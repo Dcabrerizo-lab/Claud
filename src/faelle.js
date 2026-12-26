@@ -11,7 +11,7 @@
 //    7 Tagen“ nicht mit. Die Angaben sind ohne PIN nicht lesbar (tresor.ueberall liefert dafür null).
 //  - Der leere, unbenannte Standard-Vorgang zählt nicht als Fall („Noch keine Fälle“).
 // Skizze A (Entscheidung David 14.12.2026, Design „Stil 4“): oben Gruß nach Tageszeit und „+ Neuer Fall“; Kennzahlen „Fälle“, „Fristen in 7 Tagen“
-// (rot) und „Beratungen diesen Monat“ (NUR wenn die Statistik ohne Namen eingeschaltet ist: Monatssumme „beratung“ aus src/statistik.js, sonst
+// (rot) und „Abgeschlossene Beratungen diesen Monat“ (NUR wenn die Statistik ohne Namen eingeschaltet ist: src/stat-beratung.js imMonat, sonst
 // weggelassen); Farbmarken je Fall aus vorhandenen Angaben: Check (lotse.state mit Angaben), Pflege (lotse.pflegecheck mit Angaben), Bescheid
 // (Schritt „Bescheid da“/„Widerspruch“ in „Meine Anträge“ oder ein erstellter Widerspruch lotse.schreiben); Frist rot mit Datum. Gesperrte Fälle:
 // keine Marken. „Fristen“ in der Seitenleiste: nurFristen(true) zeigt nur Fälle mit offener Frist (gleiche Sortierung).
@@ -24,6 +24,7 @@ var Faelle = (function () {
   function t(k, p) { return ctx.t(k, p); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function knopf(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
+  function nurDe(e) { e.lang = 'de'; e.dir = 'ltr'; } // Statistik gibt es nur auf Deutsch (scripts/build.js NUR_DEUTSCH)
   function ico(d) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('focusable', 'false'); s.innerHTML = d; return s; }
   var ICO = { plus: '<path d="M12 5v14M5 12h14"/>', ein: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', such: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>', schloss: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>' };
   function zwei(n) { return (n < 10 ? '0' : '') + n; }
@@ -97,7 +98,18 @@ var Faelle = (function () {
     if (z.zu) return z.v.name || t('bw.gespName');
     return z.v.name || t('bw.ohneName');
   }
-  function sichtName(z) { return ctx.nurKuerzel() && !(z.zu && !z.v.name) ? kuerzel(nameVon(z)) : nameVon(z); }
+  function grundName(z) { return ctx.nurKuerzel() && !(z.zu && !z.v.name) ? kuerzel(nameVon(z)) : nameVon(z); }
+  // Zwei Fälle sehen gleich aus (Mira Bauer und Max Berg sind beide „MB“): Tag des Anlegens dazu, am selben Tag auch die Uhrzeit, zur Not eine Nummer
+  // (Prüfer-Fund M3, 25.12.2026). Der Tag bleibt gleich, auch wenn andere Fälle gelöscht werden.
+  function unterscheidung(z, alle) {
+    var g = alle.filter(function (x) { return x.v.id !== z.v.id && grundName(x) === grundName(z); }), e = z.v.erstellt; if (!g.length) return ''; var d = new Date(e || 0), tag = tagStr(d), uhr = function (y) { return zwei(y.getHours()) + ':' + zwei(y.getMinutes()); };
+    var amTag = g.filter(function (x) { return tagStr(new Date(x.v.erstellt || 0)) === tag; }), gleich = amTag.filter(function (x) { return uhr(new Date(x.v.erstellt || 0)) === uhr(d); }), nr = 1 + alle.filter(function (x) { return gleich.indexOf(x) >= 0 && ((x.v.erstellt || 0) < (e || 0) || ((x.v.erstellt || 0) === (e || 0) && x.v.id < z.v.id)); }).length;
+    return ctx.datum(d) + (amTag.length ? ' ' + uhr(d) : '') + (gleich.length ? ' (' + nr + ')' : '');
+  }
+  function eintraege() { return ctx.liste().map(function (v) { return { v: v, zu: v.gesperrt && !v.offen }; }); }
+  function sichtName(z) { var u = unterscheidung(z, eintraege()); return grundName(z) + (u ? ' · ' + u : ''); }
+  // Name des Falls wie in der Liste, auch für den Kopf am PC
+  function anzeige(id) { var z = eintraege().filter(function (x) { return x.v.id === id; })[0]; return z ? sichtName(z) : ''; }
   function geaendertText(ms) {
     var d = new Date(ms), h = new Date(); h.setHours(0, 0, 0, 0);
     if (ms >= h.getTime()) return t('bw.heuteUm', { zeit: zwei(d.getHours()) + ':' + zwei(d.getMinutes()) });
@@ -125,10 +137,10 @@ var Faelle = (function () {
     nb.id = 'bwNeu'; nb.setAttribute('aria-expanded', String(formAuf)); nb.appendChild(ico(ICO.plus)); nb.appendChild(el('span', null, t('bw.neu'))); top.appendChild(nb);
     box.appendChild(top);
     var kpi = el('ul', 'bw-kpi'); kpi.id = 'bwKpi';
-    var kz1 = function (cls, z, txt, id) { var li = el('li', cls); li.id = id; li.appendChild(el('span', 'bw-kpi-z', String(z))); li.appendChild(el('span', 'bw-kpi-t', txt)); kpi.appendChild(li); };
+    var kz1 = function (cls, z, txt, id, de) { var li = el('li', cls); li.id = id; if (de) nurDe(li); li.appendChild(el('span', 'bw-kpi-z', String(z))); li.appendChild(el('span', 'bw-kpi-t', txt)); kpi.appendChild(li); };
     kz1('', alle.length, t('bw.kpi.faelle'), 'bwKpiFaelle');
     kz1(bald > 0 ? 'bw-kpi-frist' : '', bald, t('bw.kpi.fristen'), 'bwKpiFristen'); // rot nur, wenn es wirklich Fristen in 7 Tagen gibt (Prüfrunde 5 F4)
-    var bm = beratungenMonat(); if (bm != null) kz1('', bm, t('bw.kpi.beratungen'), 'bwKpiBeratungen');
+    var bm = beratungenMonat(); if (bm != null) kz1('', bm, t('bw.kpi.beratungen'), 'bwKpiBeratungen', true);
     box.appendChild(kpi);
     if (formAuf) box.appendChild(neuForm());
     var kopf = el('div', 'bw-kopf');
@@ -137,7 +149,7 @@ var Faelle = (function () {
     box.appendChild(kopf);
     // Aktionen: Von Ratsuchenden bekommen, Fall suchen (ab 1 Fall)
     var akt = el('div', 'bw-akt');
-    var rb = knopf('bw-btn', null, function () { ctx.empfangen(); }); rb.id = 'bwRs'; rb.appendChild(ico(ICO.ein)); rb.appendChild(el('span', null, t('bw.rs'))); akt.appendChild(rb);
+    var rb = knopf('bw-btn', null, function () { ctx.empfangen(); if (window.Arbeitsplatz) window.Arbeitsplatz.ordner(); }); rb.id = 'bwRs'; rb.appendChild(ico(ICO.ein)); rb.appendChild(el('span', null, t('bw.rs'))); akt.appendChild(rb);
     if (alle.length) {
       var lab = el('label', 'bw-such'); lab.appendChild(ico(ICO.such));
       var inp = el('input'); inp.type = 'search'; inp.id = 'bwSuche'; inp.value = suche; inp.setAttribute('placeholder', t('bw.such')); inp.setAttribute('aria-label', t('bw.such.label')); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('enterkeyhint', 'search');
@@ -181,7 +193,7 @@ var Faelle = (function () {
     var h1 = el('h3', null, offen ? t('bw.kz.fall', { name: sichtName(offen) }) : t('bw.kz.los')); h1.id = 'bwKzFallH'; g1.appendChild(h1);
     if (offen) {
       var l1 = el('div', 'bw-kl');
-      ctx.werkzeuge().forEach(function (w) { var b = knopf('bw-btn bw-wz', t(w.t), w.fn); b.id = 'bwWz-' + w.id; l1.appendChild(b); });
+      ctx.werkzeuge().forEach(function (w) { var b = knopf('bw-btn bw-wz', t(w.t), w.fn); b.id = 'bwWz-' + w.id; if (w.id === 'ende') nurDe(b); l1.appendChild(b); });
       g1.appendChild(l1);
     } else g1.appendChild(el('p', 'bw-anz', t('bw.kz.losT')));
     kz.appendChild(g1);
@@ -265,13 +277,11 @@ var Faelle = (function () {
     return tab;
   }
   // „Beratungen diesen Monat“: nur aus der Statistik ohne Namen (eingeschaltet), sonst null (Karte entfällt)
-  function beratungenMonat() {
-    try { if (typeof Statistik === 'undefined' || !Statistik.aktiv || !Statistik.aktiv() || !Statistik.monatSumme) return null; var n = Statistik.monatSumme('beratung'); return typeof n === 'number' ? n : null; } catch (x) { return null; }
-  }
+  function beratungenMonat() { try { return typeof StatBeratung !== 'undefined' ? StatBeratung.imMonat() : null; } catch (x) { return null; } }
   function nurFristen(x) { if (x === undefined) return nurFr; nurFr = !!x; zeigeAlle = false; if (ctx) zeichnen(); return nurFr; }
   function init(c) { ctx = c; }
   // Beim Verlassen der App-Sitzung (Sperren, Ansicht für Ratsuchende): Suche und Formular vergessen
   function zuruecksetzen() { suche = ''; formAuf = false; zeigeAlle = false; meldung = ''; nurFr = false; }
-  return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, nurFristen: nurFristen, kuerzel: kuerzel, MAX: MAX, _intern: { widerspruchDa: widerspruchDa, naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr, mitAngaben: mitAngaben } };
+  return { init: init, zeichnen: zeichnen, zuruecksetzen: zuruecksetzen, nurFristen: nurFristen, kuerzel: kuerzel, anzeige: anzeige, MAX: MAX, _intern: { widerspruchDa: widerspruchDa, naechsteFrist: naechsteFrist, status: status, tageBis: tageBis, tagStr: tagStr, mitAngaben: mitAngaben } };
 })();
 if (typeof module !== 'undefined') module.exports = Faelle;

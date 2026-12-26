@@ -214,7 +214,7 @@
   "kw.imp.offen": "Achtung: Diese Datei ist nicht verschlüsselt. Nur öffnen, wenn Sie die Datei direkt von Ihrer Beratung haben.",
   "kw.intro": "Ihr Klient öffnet den Inhalt in seiner SoLo-App unter „Mein Ordner“. Dort wird er als neuer Vorgang gespeichert.",
   "kw.modus": "Was geben Sie weiter?",
-  "kw.modus.vorgang.t": "Ihr Klient bekommt alles, was in diesem Vorgang gespeichert ist: Angaben, Haushalt, Fristen, Laufzettel und Formular-Eingaben. Er kann in seiner SoLo-App damit weiterarbeiten.",
+  "kw.modus.vorgang.t": "Ihr Klient bekommt, was Sie unten anhaken. Er kann in seiner SoLo-App damit weiterarbeiten. In den Angaben für Anträge gehen Konto und Nummern von Ihnen nie mit. Widersprüche, Briefe und Notizen können Aktenzeichen oder Nummern enthalten; prüfen Sie sie selbst. Von Ihrem Klienten bekommen Sie Konto und Nummern nur, wenn er sie extra anhakt.",
   "kw.ordner": "Von Ihrer Beratung",
   "kw.pin.hinweis": "Sagen Sie die PIN Ihrem Klienten mündlich. Schicken Sie sie nicht zusammen mit dem Code oder der Datei.",
   "kw.pin.sagen": "PIN für Ihren Klienten: {pin}",
@@ -378,6 +378,7 @@
   "t.emrente.wfbm20": "Wer seit 20 Jahren in einer Werkstatt arbeitet, kann eine Rente wegen voller Erwerbsminderung bekommen. Lassen Sie sich bei der Rentenversicherung beraten.",
   "t.fehlt.einkommen": "Tragen Sie das monatliche Bruttoeinkommen des Haushalts ein (0, wenn es keins gibt). Erst dann kann die Leistung eingeschätzt werden.",
   "t.fehlt.miete": "Tragen Sie die Miete ein, 0 wenn Sie keine zahlen.",
+  "t.fehlt.unterhalt": "Zahlt der andere Elternteil Unterhalt? Tragen Sie den Betrag im Monat ein, 0 wenn nichts kommt. Zahlt er keinen oder zu wenig Unterhalt oder ist er gestorben, bekommen Sie vielleicht Unterhaltsvorschuss.",
   "t.fehlt.vermoegen": "Tragen Sie das Vermögen (Erspartes) ein, 0 wenn Sie keins haben.",
   "t.gsa.eu": "Für Menschen aus anderen EU-Ländern gibt es Sozialhilfe in den ersten 5 Jahren meist nur mit Arbeit oder einem Aufenthaltsrecht (§ 23 SGB XII), sonst nur kurze Überbrückungsleistungen. Lassen Sie Ihren Fall beraten.",
   "t.gsa.ggBezug": "Sie bekommen Grundsicherungsgeld vom Jobcenter. Mit der Altersgrenze oder bei dauerhafter Erwerbsminderung wechselt die Zuständigkeit zum Sozialamt.",
@@ -630,5 +631,11 @@
   "pb.ug.uz": "Unterhalt, den Sie zahlen ({wert} im Monat): Ob er abgezogen wird, rechnet SoLo hier nicht",
   "pb.ug.kap": "Kapitalerträge aus Ihrem Check ({wert} im Jahr): Wie der Bescheid sie anrechnet, rechnet SoLo hier nicht",
   "pb.wg.lohn.h": "Lohn: Ob Sie Lohnsteuer zahlen, weiß SoLo nicht. 10 % für Steuern zieht die Wohngeldstelle nur ab, wenn Sie voraussichtlich Steuern zahlen (§ 16 WoGG). SoLo rechnet mit 20 % (Kranken-, Pflege- und Rentenversicherung) und sieht 30 % ebenfalls als passend an. Bitte mit dem Bescheid vergleichen.",
-  "pb.wg.rente.h": "Rente: Ob Sie Steuern zahlen, weiß SoLo nicht. SoLo rechnet mit 10 % (Kranken- und Pflegeversicherung) und sieht 20 % ebenfalls als passend an. Bitte mit dem Bescheid vergleichen."
+  "pb.wg.rente.h": "Rente: Ob Sie Steuern zahlen, weiß SoLo nicht. SoLo rechnet mit 10 % (Kranken- und Pflegeversicherung) und sieht 20 % ebenfalls als passend an. Bitte mit dem Bescheid vergleichen.",
+  "kw.imp.altDa": "Ihre eigenen Angaben sind im alten Eintrag noch da.",
+  "kw.imp.weggelassen": "Bei den Angaben für Anträge wurde mindestens eine Angabe weggelassen. Fragen Sie bei Bedarf nach.",
+  "kw.teil.aufenthaltCheck": "Ihr Aufenthalt steht auch hier: „Angaben und Formular-Eingaben“. Soll er nicht mitgehen, nehmen Sie dort den Haken weg.",
+  "kw.teil.aufenthaltHier": "Darin steht auch Ihr Aufenthalt.",
+  "kw.teil.aufenthaltT": "Ohne diesen Haken fehlen sie in den Angaben für Anträge. Notizen und Briefe, die Sie selbst geschrieben haben, prüfen Sie bitte selbst.",
+  "kw.teil.nummernT": "Auch Kontoinhaber, Geschlecht, Aktenzeichen und Kennzeichen. Die Beratungsstelle muss sie dann nicht noch einmal eintippen. Geben Sie sie nur Stellen, denen Sie vertrauen. In eigenen Notizen und Briefen können auch ohne diesen Haken Nummern stehen. Prüfen Sie sie selbst."
 }

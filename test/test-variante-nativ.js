@@ -84,7 +84,7 @@ check('Version der Variante: 1.0.0, eigener versionCode-Bereich ab 10001 (nie So
 check('Android: versionName aus variante.json, Abbruch bei versionCode unter dem Bereich (signierter Bau)', /soloVariante == 'pflege' && soloVarianteJson\.version\) versionName soloVarianteJson\.version/.test(gradle) && /versionCodeAb/.test(gradle) && /ANDROID_KEYSTORE_FILE/.test(gradle));
 const blau = (lies('tools/mkicon-pflege.js').match(/const BLAU = '(#[0-9a-f]{6})'/) || [])[1];
 check('Mitteilungsfarbe der Variante = Pflege-Blau des Symbols', !!blau && lies('scripts/variante-nach-sync.js').includes("pflege: '" + blau + "'") && /variante-nach-sync\.js/.test(require(path.join(R, 'package.json')).scripts['build:app']));
-check('SoLo-Mitteilungsfarbe unverändert (capacitor.config.json)', JSON.parse(lies('app/capacitor.config.json')).plugins.LocalNotifications.iconColor === '#0f6b5c');
+check('SoLo-Mitteilungsfarbe = Dunkelgrün des Logos (capacitor.config.json)', JSON.parse(lies('app/capacitor.config.json')).plugins.LocalNotifications.iconColor === '#0c2f26');
 const pb = lies('tools/paket-bauen.sh');
 check('tools/paket-bauen.sh kennt VARIANTE=pflege (eigene Paket-ID, Bereichsprüfung, Trockenlauf)', /pflege\)/.test(pb) && /PKG=com\.Sozialleistungslotse\.pflege/.test(pb) && /VCAB/.test(pb) && /TROCKEN/.test(pb));
 

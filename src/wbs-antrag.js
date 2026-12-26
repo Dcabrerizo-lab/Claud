@@ -13,14 +13,14 @@ var WbsAntrag = (function () {
   var LAENDER = ['BE', 'BY', 'BB', 'BW', 'RP'], land = function (l) { return LAENDER.indexOf(l) >= 0 ? l : 'DB'; };
   // STAND: a.wbs.stand (bestaetige()) gilt nur im Kalendermonat; danach sind Einkommen und andere Veränderliche (WECHSELND) nicht eintragbar → fehlende 'stand', grund 'veraltet'
   // Ohne feste Wohnung: Fragen zur Wohnung und Anschrift entfallen
-  var ohne = function (a, l) { var w = a.wbs || {}; return l === 'BE' ? w.statusBE === 'ohne' : w.ohneWohnung === 'ja'; };
+  var ohne = function (a, l) { var w = a.wbs || {}; return l === 'BE' ? w.statusBE === 'ohne' : w.ohneWohnung === 'ja' || (l === 'DB' && w.ohneWohnung == null && w.statusBE === 'ohne'); }; // Blatt für Berlin: Dort heißt die Frage statusBE
   var ist = function (id, w) { return function (a) { return (a.wbs || {})[id] === w; }; };
   var mieter = function (a) { return /^(haupt|unter|eltern)$/.test((a.wbs || {}).statusBE); };
   // [id, Seite, Vordrucke, Art, wenn, Zusätze]. Art: jn, text, vorDatum, nachDatum, betrag, menge oder Liste. frei: Vordruck nennt die Angabe freiwillig → vonHand statt fehlende.
   // hand: bei „ja“ fragt der Vordruck Einzelheiten → vonHand 'zu:<id>'. name: Zeile im Datenblatt
   var HAUS = [
-    ['ohneWohnung', 'wbsWohnung', 'BY BB BW RP DB', 'jn', null, { name: 'Ohne feste Wohnung' }], ['alleHier', 'wbsWohnung', 'BE BB', 'jn', function (a) { return (a.personen || []).length > 1; }], ['statusBE', 'wbsWohnung', 'BE', ['haupt', 'unter', 'eltern', 'eigentum', 'ohne']], ['hauptmieter', 'wbsWohnung', 'BE', 'text', mieter],
-    ['statusBB', 'wbsWohnung', 'BB', ['haupt', 'unter', 'elternBB', 'mitwohnend', 'heim']], ['vermieterArt', 'wbsWohnung', 'BB', ['privat', 'kommunal', 'gesellschaft', 'genossenschaft']],
+    ['ohneWohnung', 'wbsWohnung', 'BY BB BW RP DB', 'jn', null, { name: 'Ohne feste Wohnung' }], ['alleHier', 'wbsWohnung', 'BE BB', 'jn', function (a) { return W().hier(a).length > 1; }], ['statusBE', 'wbsWohnung', 'BE', ['haupt', 'unter', 'eltern', 'eigentum', 'ohne']], ['hauptmieter', 'wbsWohnung', 'BE', 'text', mieter],
+    ['statusBB', 'wbsWohnung', 'BB', ['haupt', 'unter', 'elternBB', 'mitwohnend', 'heim', 'keins']], ['vermieterArt', 'wbsWohnung', 'BB', ['privat', 'kommunal', 'gesellschaft', 'genossenschaft']],
     ['sozialwohnung', 'wbsWohnung', 'BE BY BW DB', 'jn', null, { name: 'Jetzige Wohnung ist eine Sozialwohnung' }], ['gefoerdertBB', 'wbsWohnung', 'BB', 'jn'], ['wohntSeit', 'wbsWohnung', 'BE', 'vorDatum', null, { frei: 'BE' }], ['angemeldetSeit', 'wbsWohnung', 'BY DB', 'vorDatum', null, { name: 'Dort angemeldet seit' }],
     ['zimmer', 'wbsWohnung', 'BE BY BB BW DB', 'menge', function (a, l) { return l !== 'BW' || (a.wbs || {}).sozialwohnung === 'ja'; }, { frei: 'BE', name: 'Wohnräume' }], ['flaeche', 'wbsWohnung', 'BE BY BB BW DB', 'menge', function (a, l) { return l !== 'BW' || (a.wbs || {}).sozialwohnung === 'ja'; }, { frei: 'BE', name: 'Wohnfläche in m²' }],
     ['kaltmiete', 'wbsWohnung', 'BB DB', 'betrag', null, { name: 'Kaltmiete im Monat (Euro)' }], ['warmmiete', 'wbsWohnung', 'BB DB', 'betrag', null, { name: 'Warmmiete im Monat (Euro)' }], ['mieteBW', 'wbsWohnung', 'BW', 'betrag', ist('sozialwohnung', 'ja')],
@@ -52,7 +52,9 @@ var WbsAntrag = (function () {
     ['selbst', 'BE', 'jn', null, 1], ['einmalig', 'BE', 'jn', null, 1], ['aendern', 'BE', 'jn', null, 1], ['eigentum', 'BE', 'jn'], ['vermoegen', 'BE', 'jn', null, 1], ['werbung', 'BE', 'jn', null, 1], ['betreuung', 'BE', 'jn', null, 1], ['betreuungDritte', 'BE', 'jn', null, 1], ['uhEx', 'BE', 'jn', null, 1], ['uhAussen', 'BE', 'jn', null, 1], ['uhAndere', 'BE', 'jn', null, 1], ['kindergeld', 'BE', 'jn']
   ];
   // Kann sich bis zu einem späteren Antrag ändern. Dazu alle Haushaltsfragen der Seite wbsGeld und p.brutto
-  var WECHSELND = { haushalt: ['wbs12', 'schwanger', 'entbindung', 'nochNichtGeboren'], person: ['taetigkeit', 'einkuenfte', 'einnahmen', 'keineEinnahmen', 'steuern', 'rv', 'kv', 'selbst', 'einmalig', 'aendern', 'vermoegen', 'werbung', 'betreuung', 'betreuungDritte', 'uhEx', 'uhAussen', 'uhAndere', 'kindergeld'] };
+  // Alles zur jetzigen Wohnung hängt außerdem an der Anschrift: a.wbs.wohnung = Anschrift beim Beantworten (merkeWohnung()). Weicht sie ab: nichts davon eintragen, fehlende 'umgezogen' → wohnungNeu(a, andere) wie beim Wohngeld
+  var WOHNUNG = HAUS.filter(function (q) { return q[1] === 'wbsWohnung' && q[0] !== 'ohneWohnung'; }).map(function (q) { return q[0]; }).concat('ausstattung');
+  var WECHSELND = { haushalt: ['wbs12', 'schwanger', 'entbindung', 'nochNichtGeboren', 'kreis', 'rollstuhlBE', 'rollstuhlRP', 'alleinKind'].concat(WOHNUNG), person: ['taetigkeit', 'einkuenfte', 'einnahmen', 'keineEinnahmen', 'steuern', 'rv', 'kv', 'selbst', 'einmalig', 'aendern', 'vermoegen', 'werbung', 'betreuung', 'betreuungDritte', 'uhEx', 'uhAussen', 'uhAndere', 'kindergeld'] };
   var EKBE = ['steuern', 'rv', 'kv', 'selbst', 'einmalig', 'aendern', 'eigentum', 'vermoegen', 'werbung', 'betreuung', 'betreuungDritte', 'uhEx', 'uhAussen', 'uhAndere', 'kindergeld']; // stehen in der Einkommenserklärung (BauWohn 504)
   var ARTEN = ['Ausbildungsvergütung', 'Ausländische Einkünfte', 'BAföG/BAB/Stipendium', 'Gewerbe/selbstständige Arbeit', 'Kapitalvermögen', 'Land- und Forstwirtschaft', 'Elterngeld/Mutterschaftsgeld', 'Gehalt/Lohn (brutto)', 'Geld von anderen Personen', 'Krankengeld', 'Kurzarbeitergeld', 'Rente/Pension (brutto)', 'Sachleistungen', 'Sozialleistungen', 'Unterhalt/Unterhaltsvorschuss', 'Vermietung/Verpachtung', 'Weihnachts-/Urlaubsgeld', 'Sonstiges'];
   var FS = { ledig: 'ledig', verheiratet: 'verheiratet', getrennt: 'getrennt lebend', eingetragen: 'eingetr. Lebenspartnerschaft', geschieden: 'geschieden', verwitwet: 'verwitwet', gemeinschaft: 'nichteheliche Lebensgemeinschaft' };
@@ -67,18 +69,20 @@ var WbsAntrag = (function () {
     if (art === 'gdb') return /^([5-9]0|100)$/.test(t) ? t : ''; if (art === 'grad') return /^[1-5]$/.test(t) ? t : ''; return t;
   }
   function gilt(q, a, l) { return q[2].split(' ').indexOf(l) >= 0 && (!q[4] || q[4](a, l)) && !(q[1] === 'wbsWohnung' && ohne(a, l) && !/^(ohneWohnung|alleHier|statusBE)$/.test(q[0])); }
-  function hw(a, id, tag) { var q = HAUS.filter(function (x) { return x[0] === id; })[0], w = a.wbs || {}, v = lies(q[3], w[id], tag); if (!v && id === 'flaeche' && (a.wg || {}).schonDa === 'ja') v = lies('menge', a.wg.flaeche); return v; } // Wohngeld „schon da“ = dieselbe Wohnung
+  function hw(a, id, tag) { var q = HAUS.filter(function (x) { return x[0] === id; })[0], w = a.wbs || {}, v = lies(q[3], w[id], tag); if (id === 'vermoegen60' && w.vermoegenN && w.vermoegenN !== alle(a).length) return ''; if (!v && id === 'flaeche' && (a.wg || {}).schonDa === 'ja' && !W().wohnungAb(a)) v = lies('menge', a.wg.flaeche); return v; } // Wohngeld „schon da“ = dieselbe Wohnung
+  // Hochzeitstag gehört zu einer bestimmten Ehe: eheMit = Kennung der Partnerin/des Partners beim Beantworten
+  function eheAlt(a, p) { var m = (p.wbs || {}).eheMit, pa = (a.personen || []).filter(function (y) { return y !== p && (y.rolle === 'partner' || y.rolle === 'ich'); })[0]; return !!m && (!pa || pa.id !== m); }
   function pw(p, id, l, tag) { var q = PERSON.filter(function (x) { return x[0] === id; })[0]; return !q[3] || q[3](p, l) ? lies(q[2], (p.wbs || {})[id], tag) : ''; }
   function mitglieder(a) { return (a.personen || []).filter(function (p, i) { return i && (p.rolle === 'partner' || p.rolle === 'kind'); }); }
   function alle(a) { return [(a.personen || [])[0] || {}].concat(mitglieder(a)); }
   function fs(p, tag) { if (FS[p.familienstand]) return p.familienstand; var x = p.rolle === 'kind' ? A().alter(p.geb, tag) : null; return x !== null && x < 15 ? 'ledig' : ''; }
   function zu(p, ich) {
     if (p.rolle === 'partner') return paarOffen(ich) || paarOffen(p) ? '' : ich.familienstand === 'verheiratet' && p.familienstand === 'verheiratet' ? 'Ehepartner' : ich.familienstand === 'eingetragen' && p.familienstand === 'eingetragen' ? 'eingetr. Partner' : 'Partner/in';
-    return { leiblich: 'Kind', partnerkind: 'Kind Partner/in', geschwister: 'Geschwister' }[p.beziehung] || '';
+    if (p.beziehung === 'geschwister') return { geschwister: 'Geschwister', neffe: 'Nichte/Neffe' }[p.geschwisterArt] || ''; return { leiblich: 'Kind', partnerkind: 'Kind Partner/in' }[p.beziehung] || '';
   }
   var nachVor = function (p) { return txt(p.nach) && txt(p.vor) ? txt(p.nach) + ', ' + txt(p.vor) : ''; };
-  function anschrift(p) { return txt(p.str) && txt(p.nr) && A().plz(p.plz) && txt(p.ort) ? [txt(p.str) + ' ' + txt(p.nr), A().plz(p.plz) + ' ' + txt(p.ort)] : null; }
-  function bruttoOk(p) { return ein(p) && p.brutto.every(function (x) { return txt(x.art) && A().betrag(x.betrag) && W().TURNUS[x.turnus]; }); }
+  function anschrift(p) { return p.imAusland === 'ja' ? (txt(p.auslandAnschrift) ? [txt(p.auslandAnschrift), ''] : null) : txt(p.str) && txt(p.nr) && A().plz(p.plz) && txt(p.ort) ? [txt(p.str) + ' ' + txt(p.nr), A().plz(p.plz) + ' ' + txt(p.ort)] : null; }
+  function bruttoOk(p) { return ein(p) && p.brutto.every(function (x) { return txt(x.art) && A().betrag(W().betragVon(x, true)) && W().TURNUS[W().turnusVon(x, true)]; }); }
   function ekBE(p) { var l = (p.wbs || {}).einnahmen; return Array.isArray(l) ? l : []; }
   function ekOk(x) { return !!ARTEN[x.b - 1] && !!A().betrag(x.jahr) && !!A().betrag(x.monat); }
   var deutsch = function (p) { return /^deutsch/i.test(txt(p.staat)); };
@@ -89,7 +93,8 @@ var WbsAntrag = (function () {
   function streit(a, k, tag) {
     var pp = a.personen || [], alt = function (p) { return A().alter(p.geb, tag); }, kinder = pp.filter(function (p) { return p.rolle === 'kind'; }), partner = pp.filter(function (p) { return p.rolle === 'partner'; }), bald = (a.wbs || {}).schwanger === 'ja', jung = kinder.filter(function (p) { var x = alt(p); return x === null || x <= 18; }).length;
     if (/_allein$|^alleinKind$|^alleinErwerb$/.test(k)) return partner.length > 0 || !(kinder.length || bald || andere(a));
-    if (/_kinder3$/.test(k)) return !andere(a) && (k === 'BW_kinder3' ? jung : kinder.length) + (bald ? 2 : 0) < 3; // Zwillinge möglich if (/_kinder$/.test(k)) return !kinder.length && !bald && !andere(a);
+    if (/_kinder3$/.test(k)) return !andere(a) && (k === 'BW_kinder3' ? jung : kinder.length) + (bald ? 2 : 0) < 3; // Zwillinge möglich
+    if (/_kinder$/.test(k)) return !kinder.length && !bald && !andere(a);
     if (k === 'BW_jung') return [pp[0] || {}].concat(partner).some(function (p) { var x = alt(p); return x !== null && x >= 40; }) || !jung;
     if (/_alt$/.test(k)) return !andere(a) && alle(a).every(function (p) { var x = alt(p); return x !== null && x < 60; }); if (/_schwanger$/.test(k)) return (a.wbs || {}).schwanger === 'nein'; return false;
   }
@@ -103,14 +108,16 @@ var WbsAntrag = (function () {
   var STATUS = /^(beantragen|beziehe|andere|nein)$/, kinderListe = function (a) { return (a.personen || []).filter(function (p, i) { return i && p.rolle === 'kind'; }); };
 
   // ---------- Stand (Muster src/kinderzuschlag-antrag.js) ----------
-  function frisch(stand, tag) { var x = String(stand || ''), t = String(tag || ''); return /^\d{4}-\d{2}-\d{2}$/.test(x) && /^\d{4}-\d{2}-\d{2}$/.test(t) && x <= t && x.slice(0, 7) === t.slice(0, 7); }
-  function bestaetige(a, tag) { (a.wbs = a.wbs || {}).stand = tag; } // Oberfläche: „Sind deine Angaben zu Einkommen und Haushalt noch aktuell?“ → ja
+  function bestaetige(a, tag) { var w = a.wbs = a.wbs || {}; w.stand = tag; w.standFuer = W().haushaltKennung(a); } // Oberfläche: „Sind deine Angaben zu Einkommen und Haushalt noch aktuell?“ → ja
   // Kopie ohne Veraltetes: Was nicht da ist, kann nirgends eingetragen werden. Geburtstermin vorbei und nicht bestätigt, dass das Kind noch kommt → auch „schwanger“ gilt nicht mehr
   function aktuell(a, tag) {
-    var w = a.wbs || {}, gut = frisch(w.stand, tag), vorbei = /^(vorbei|frage)$/.test(bauch(a, tag)); if (gut && !vorbei) return a;
-    var b = JSON.parse(JSON.stringify(a)), weg = function (o, l) { if (o) l.forEach(function (k) { delete o[k]; }); }; weg(b.wbs, ['schwanger', 'entbindung']); weg((b.wbs || {}).kreis, ['BY_schwanger', 'BB_schwanger']); if (gut) return b;
+    var w = a.wbs || {}, gut = W().standGut(w, a, tag), vorbei = /^(vorbei|frage)$/.test(bauch(a, tag)), ab = wohnungAb(a) || (W().auslandStreit(a) && !ohne(a, 'BE') && !ohne(a, 'DB')), obdach = w.statusBE === 'ohne'; if (gut && !vorbei && !ab) return a;
+    var b = JSON.parse(JSON.stringify(a)), weg = function (o, l) { if (o) l.forEach(function (k) { if (k !== 'statusBE' || !obdach) delete o[k]; }); }; if (ab) { weg(b.wbs, WOHNUNG); delete b.personenWohnung; } if (!gut || vorbei) { weg(b.wbs, ['schwanger', 'entbindung']); weg((b.wbs || {}).kreis, ['BY_schwanger', 'BB_schwanger']); } if (gut) return b; delete b.wg; delete b.personenWohnung;
     weg(b.wbs, WECHSELND.haushalt.concat(HAUS.filter(function (q) { return q[1] === 'wbsGeld'; }).map(function (q) { return q[0]; }))); (b.personen || []).forEach(function (p) { weg(p, ['brutto', 'bruttoKeine', 'erwerb']); weg(p.wbs, WECHSELND.person); }); return b;
   }
+  function wohnungAb(a) { var w = a.wbs || {}; return w.wohnung === '' || ohne(a, 'BE') || ohne(a, 'DB') ? false : w.wohnung ? !W().gleich(w.wohnung, W().akteAnschrift(a)) : WOHNUNG.some(function (k) { return w[k] !== undefined; }); }
+  function merkeWohnung(a, neu) { var w = a.wbs || {}; if (w.wohnung === '' || (neu && w.wohnung === undefined && !wohnungAb(a))) w.wohnung = W().akteAnschrift(a); }
+  function wohnungNeu(a, andere) { if (andere) { WOHNUNG.forEach(function (k) { delete a.wbs[k]; }); W().bewohnerWeg(a); delete a.wbs.wohnung; } else a.wbs.wohnung = W().akteAnschrift(a); }
   // Text auf n Zeilen verteilen; null = passt nicht (dann von Hand, nie halb eintragen)
   function zeilen(v, n, je) { var aus = [''], w = txt(v).split(' '); for (var i = 0; i < w.length; i++) { var z = aus[aus.length - 1]; if ((z ? z + ' ' : '').length + w[i].length <= je) aus[aus.length - 1] = z ? z + ' ' + w[i] : w[i]; else if (w[i].length <= je && aus.length < n) aus.push(w[i]); else return null; } return aus; }
 
@@ -120,25 +127,26 @@ var WbsAntrag = (function () {
     alle(a).forEach(function (p) {
       var i = Math.max(0, pp.indexOf(p)); ['vor', 'nach'].forEach(function (k) { if (!txt(p[k])) dazu(k, 'person', i); }); if (!K.datumLage(p.geb, 'vor', tag)) dazu('geb', 'person', i);
       if ((l !== 'BY' || !i) && !txt(p.staat)) dazu('staat', 'person', i); if (l === 'BB' && i && !txt(p.geburtsort)) dazu('geburtsort', 'person', i);
-      if (/BE|BB|DB/.test(l) && !fs(p, tag) && p.familienstand !== 'aufgehoben') dazu('familienstand', 'familie', i); else if (/BY|BW/.test(l) && (!i || p.rolle === 'partner') && pp.some(function (y) { return y.rolle === 'partner'; }) && paarOffen(p)) dazu('familienstand', 'familie', i); if (/BE|BY|BW|DB/.test(l) && p.rolle === 'kind' && !p.beziehung) dazu('beziehung', 'familie', i);
+      if (/BE|BB|DB/.test(l) && !fs(p, tag) && p.familienstand !== 'aufgehoben') dazu('familienstand', 'familie', i); else if (/BY|BW/.test(l) && (!i || p.rolle === 'partner') && pp.some(function (y) { return y.rolle === 'partner'; }) && paarOffen(p)) dazu('familienstand', 'familie', i); if (/BE|BY|BW|DB/.test(l) && p.rolle === 'kind' && !p.beziehung) dazu('beziehung', 'familie', i); else if (/BE|BY|BW|DB/.test(l) && p.rolle === 'kind' && p.beziehung === 'geschwister' && !zu(p, pp[0] || {})) dazu('geschwisterArt', 'familie', i);
       if (l === 'BB' && !W().erwerb(p, tag, 'BY')) dazu('erwerb', 'arbeit', i);
       if (/BB|DB/.test(l)) { if (ein(p) ? !bruttoOk(p) : p.bruttoKeine !== true) dazu('brutto', 'brutto', i); else if (ein(p) && p.bruttoKeine === true) dazu('brutto', 'brutto', i, 'widerspruch'); }
       if (l === 'BE') { var e = ekBE(p), kein = (p.wbs || {}).keineEinnahmen === true; if (e.length ? !e.every(ekOk) : !kein) dazu('einnahmen', 'wbsEinkommen', i); if (einkStreit(p)) dazu('einnahmen', 'wbsEinkommen', i, 'widerspruch');
-        var bez = kinderListe(a), kg = (p.wbs || {}).kindergeld; if (!i && kg === 'nein' && bez.some(function (y) { return (y.kg || {}).status === 'beziehe'; })) dazu('kindergeld', 'wbsEinkommen', i, 'widerspruch'); if (!i && kg === 'ja') bez.forEach(function (y) { if (!STATUS.test((y.kg || {}).status)) dazu('status', 'kgKinder', pp.indexOf(y)); }); }
-      PERSON.forEach(function (q) { if (q[1].split(' ').indexOf(l) >= 0 && (q[0] !== 'einkuenfte' || i || l !== 'BY') && (!q[3] || q[3](p, l)) && !pw(p, q[0], l, tag)) dazu(q[0], EKBE.indexOf(q[0]) >= 0 ? 'wbsEinkommen' : 'wbsPerson', i, q[0] === 'gdb' && /^[1-4]?\d$/.test(txt(p.wbs.gdb)) ? 'widerspruch' : ''); }); // schwerbehindert = ab 50 (§ 2 Abs. 2 SGB IX)
+        var bez = kinderListe(a), kg = (p.wbs || {}).kindergeld; if (!i && kg === 'nein' && bez.some(function (y) { return (y.kg || {}).status === 'beziehe'; })) { dazu('kindergeld', 'wbsEinkommen', i, 'widerspruch'); bez.forEach(function (y) { if ((y.kg || {}).status === 'beziehe') dazu('status', 'kgKinder', pp.indexOf(y), 'widerspruch'); }); } if (!i && kg === 'ja') bez.forEach(function (y) { if (!STATUS.test((y.kg || {}).status)) dazu('status', 'kgKinder', pp.indexOf(y)); }); }
+      PERSON.forEach(function (q) { if (q[1].split(' ').indexOf(l) >= 0 && (q[0] !== 'einkuenfte' || i || l !== 'BY') && (!q[3] || q[3](p, l)) && (!pw(p, q[0], l, tag) || (q[0] === 'eheSeit' && eheAlt(a, p)))) dazu(q[0], EKBE.indexOf(q[0]) >= 0 ? 'wbsEinkommen' : 'wbsPerson', i, q[0] === 'gdb' && /^[1-4]?\d$/.test(txt(p.wbs.gdb)) ? 'widerspruch' : ''); }); // schwerbehindert = ab 50 (§ 2 Abs. 2 SGB IX)
     });
-    var ich = pp[0] || {}; ['str', 'nr', 'plz', 'ort'].forEach(function (k) { if (!ohne(a, l) && (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k]))) dazu(k, 'person', 0); });
+    var ich = pp[0] || {}; if (!ohne(a, l) && W().auslandStreit(a)) dazu('imAusland', 'wbsWohnung', 0, 'widerspruch'); else if (!ohne(a, l) && W().imAusland(a)) { if (!txt(ich.auslandAnschrift)) dazu('auslandAnschrift', 'wbsWohnung', 0); } else { var teile = ['str', 'nr', 'plz', 'ort'].filter(function (k) { return !ohne(a, l) && (k === 'plz' ? !K.plz(ich.plz) : !txt(ich[k])); }); teile.forEach(function (k) { dazu(k, 'person', 0); }); if (teile.length && !jn(ich.imAusland)) dazu('imAusland', 'wbsWohnung', 0); }
     HAUS.forEach(function (q) { if (gilt(q, a, l) && ((q[5] || {}).frei !== l) && !hw(a, q[0], tag)) dazu(q[0], q[1], null, q[0] === 'entbindung' && K.datum((a.wbs || {}).entbindung) ? 'veraltet' : ''); });
     if (bauch(a, tag) === 'frage') dazu('nochNichtGeboren', 'wbsHaushalt'); if (bauch(a, tag) === 'vorbei' && lies('termin', (a.wbs || {}).entbindung, tag)) dazu('schwanger', 'wbsHaushalt', null, 'veraltet'); // geboren: Kind im Haushalt eintragen
     ['alleinKind', 'alleinErwerb'].forEach(function (k) { if (HAUS.some(function (q) { return q[0] === k && gilt(q, a, l); }) && (a.wbs || {})[k] === 'ja' && streit(a, k, tag)) dazu(k, 'wbsHaushalt', null, 'widerspruch'); });
-    if (!frisch((a.wbs || {}).stand, tag)) dazu('stand', 'wbsStart', null, (a.wbs || {}).stand ? 'veraltet' : '');
+    if (wohnungAb(a) && W().akteAnschrift(a) && !W().auslandStreit(a)) dazu('umgezogen', 'wbsWohnung');
+    if (!W().standGut(a.wbs, a, tag)) dazu('stand', 'wbsStart', null, (a.wbs || {}).stand ? 'veraltet' : '');
     if (l === 'BB' && !ohne(a, l)) { if (!personen(a)) dazu('personenWohnung', 'wohnen'); if (!Array.isArray((a.wbs || {}).ausstattung)) dazu('ausstattung', 'wbsWohnung'); }
     var kr = (a.wbs || {}).kreis || {};
     KREISE[l].forEach(function (k) { if (!jn(kr[k])) { if (l !== 'BW') dazu('kreis:' + k, 'wbsKreis'); } else if (kr[k] === 'ja' && streit(a, k, tag)) dazu('kreis:' + k, 'wbsKreis', null, 'widerspruch'); });
     return aus;
   }
   // Kleiner als der Haushalt nur, wenn jemand erst einzieht
-  function personen(a) { var t = txt(a.personenWohnung); return /^\d{1,2}$/.test(t) && +t >= ((a.wbs || {}).alleHier === 'nein' ? 1 : (a.personen || []).length) ? String(+t) : ''; }
+  function personen(a) { var t = txt(a.personenWohnung); return /^\d{1,2}$/.test(t) && +t >= ((a.wbs || {}).alleHier === 'nein' ? 1 : W().hier(a).length) ? String(+t) : ''; }
 
   // ---------- Formulare und Einträge ----------
   // [{ land, vordruck, person? }]; leer = kein Vordruck, Datenblatt nutzen. BY: III b nur für Angehörige mit eigenen Einkünften, BE: Einkommenserklärung für jede Person
@@ -153,7 +161,7 @@ var WbsAntrag = (function () {
   var ZEILEN = { BE: 5, BY: 8, BY_3A: 5, BB: 5, BW: 7, RP: 3 }; // weitere Personen neben der antragstellenden. BB: Tabelle 4 hat 6, die Einkommenstabelle nur 5
   function eintraege(a, privat, tag, f) { return liste(aktuell(a, tag), privat, tag, f); }
   function liste(a, privat, tag, f) {
-    var aus = [], hand = [], K = A(), v = f.vordruck, l = f.land || v.slice(0, 2), w = a.wbs || {}, ich = (a.personen || [])[0] || {}, m = mitglieder(a).slice(0, ZEILEN[v] || 0), an = ohne(a, l) ? null : anschrift(ich); aus.art = v; aus.hand = hand;
+    var aus = [], hand = [], K = A(), v = f.vordruck, l = f.land || v.slice(0, 2), w = a.wbs || {}, ich = (a.personen || [])[0] || {}, m = mitglieder(a).slice(0, ZEILEN[v] || 0), an = ohne(a, l) || W().auslandStreit(a) ? null : anschrift(ich); aus.art = v; aus.hand = hand;
     var pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} };
     var t = function (k, x, oder) { x = txt(x); if (x) aus.push({ k: k, wert: x, oder: (oder || []).filter(function (y) { return y && y !== x; }) }); }, x = function (k) { aus.push({ k: k }); }, ja = function (k, y) { if (jn(y)) x(k + (y === 'ja' ? 'j' : 'n')); }, geb = function (p) { return K.datumLage(p.geb, 'vor', tag); };
     var h = function (id) { var q = HAUS.filter(function (y) { return y[0] === id; })[0]; return gilt(q, a, l) ? hw(a, id, tag) : ''; }, g = function (k, p) { var y = ((pr.personen || {})[p.id] || {}).geschlecht; if (/^[wmd]$/.test(y)) x(k + 'g_' + y); else if (hand.indexOf('geschlecht') < 0) hand.push('geschlecht'); };
@@ -161,7 +169,7 @@ var WbsAntrag = (function () {
     var staat = function (k, p, um) { var y = txt(p.staat); t(k, y, [um ? y.replace(/^(.{3,}?)((?:ch|[b-df-hj-np-tv-z])?isch)$/i, '$1- $2') : '', y.replace(/isch$/i, '.')]); }; // passt es nicht: im mehrzeiligen Feld trennen, sonst kürzen („ukrain.“)
     var kreise = function () { KREISE[v].forEach(function (k) { if (kreis(a, k, tag) === 'ja') x('k_' + k); }); }, kurz = function (p) { return txt(p.nach) && txt(p.nach) !== txt(ich.nach) ? nachVor(p) : txt(p.vor); };
     if (v === 'BE') {
-      alle(a).slice(0, 6).forEach(function (p, i) { var q = 'p' + i, s = fs(p, tag); t(q + 'name', nachVor(p), [nachVor(p).replace(/-(?=\S)/g, '- ')]); t(q + 'geb', geb(p)); t(q + 'fs', s === 'eingetragen' ? 'verpartnert' : s === 'gemeinschaft' ? 'Lebensgem.' : FS[s]); if (s === 'verheiratet') x(q + 'verh'); if (s === 'eingetragen') x(q + 'eing'); t(q + 'seit', pw(p, 'eheSeit', l, tag)); if (i) t(q + 'zu', zu(p, ich)); staat(q + 'staat', p, true); ja(q + 'ek', einkStreit(p) ? '' : pw(p, 'einkuenfte', l, tag)); });
+      alle(a).slice(0, 6).forEach(function (p, i) { var q = 'p' + i, s = fs(p, tag); t(q + 'name', nachVor(p), [nachVor(p).replace(/-(?=\S)/g, '- ')]); t(q + 'geb', geb(p)); t(q + 'fs', s === 'eingetragen' ? 'verpartnert' : s === 'gemeinschaft' ? 'Lebensgem.' : FS[s]); if (s === 'verheiratet') x(q + 'verh'); if (s === 'eingetragen') x(q + 'eing'); if (!eheAlt(a, p)) t(q + 'seit', pw(p, 'eheSeit', l, tag)); if (i) t(q + 'zu', zu(p, ich)); staat(q + 'staat', p, true); ja(q + 'ek', einkStreit(p) ? '' : pw(p, 'einkuenfte', l, tag)); });
       if (h('alleHier') === 'ja' && m.length) t('mit', m.map(function (p, i) { return i + 2; }).join(', '));
       if (h('statusBE') !== 'ohne' && an) { t('str', an[0]); t('plzort', an[1]); } if (h('statusBE')) x('st_' + h('statusBE')); t('hauptmieter', h('hauptmieter'));
       ja('sozial', h('sozialwohnung')); t('seit', h('wohntSeit')); if (h('heizung')) x('hz_' + h('heizung')); t('zimmer', h('zimmer')); t('flaeche', h('flaeche')); t('etage', h('etage')); ja('aufzug', h('aufzug')); t('tel', ich.tel); ja('wbs12', h('wbs12')); if (h('rollstuhlBE') === 'ja') x('rollstuhl');
@@ -174,27 +182,27 @@ var WbsAntrag = (function () {
       ['selbst', 'eigentum', 'vermoegen', 'steuern', 'werbung', 'betreuung', 'betreuungDritte', 'uhEx', 'uhAussen', 'uhAndere'].forEach(function (k) { ja(k, d(k)); }); ['kv', 'rv'].forEach(function (k) { if (d(k)) x(k + '_' + d(k)); }); if (d('einmalig') === 'nein') x('einmaligKeine'); ja('aendern', d('aendern'));
       if (d('kindergeld') === 'ja') { var kl = f.person ? [] : kinderListe(a), kg = kl.filter(function (y) { return (y.kg || {}).status === 'beziehe'; }); if (!kg.length || kg.length > 4 || !kl.every(function (y) { return STATUS.test((y.kg || {}).status); }) || !kg.every(nachVor)) hand.push('zu:kindergeld'); else kg.forEach(function (y, i) { t('kind' + (i + 1), txt(y.vor) + ' ' + txt(y.nach)); }); }
     } else if (v === 'BY') {
-      if (/^(erteilung|benennung)$/.test(h('zweckBY'))) x(h('zweckBY')); t('name', nachVor(ich)); t('geb', geb(ich)); t('staat', ich.staat); t('tel', ich.tel); if (an) t('anschrift', an.join(', ')); t('seit', h('angemeldetSeit')); t('zimmer', h('zimmer')); t('flaeche', h('flaeche')); ja('sozial', h('sozialwohnung')); ja('aussicht', h('aussicht')); t('wunsch', h('wunschAnschrift')); t('wVermieter', h('wunschVermieter')); t('wZimmer', h('wunschZimmer')); t('wFlaeche', h('wunschFlaeche'));
+      if (/^(erteilung|benennung)$/.test(h('zweckBY'))) x(h('zweckBY')); t('name', nachVor(ich)); t('geb', geb(ich)); t('staat', ich.staat); t('tel', ich.tel); if (an) t('anschrift', an.filter(Boolean).join(', ')); t('seit', h('angemeldetSeit')); t('zimmer', h('zimmer')); t('flaeche', h('flaeche')); ja('sozial', h('sozialwohnung')); ja('aussicht', h('aussicht')); t('wunsch', h('wunschAnschrift')); t('wVermieter', h('wunschVermieter')); t('wZimmer', h('wunschZimmer')); t('wFlaeche', h('wunschFlaeche'));
       m.forEach(function (p, i) { var q = 'h' + (i + 1); t(q + 'name', kurz(p)); t(q + 'geb', geb(p)); t(q + 'zu', zu(p, ich)); }); kreise(); if (h('raumbedarf') === 'ja') t('raum', h('raumGrund')); t('behindertengerecht', h('behindertengerechtGrund')); t('dringend', h('dringendGrund'));
       t('nebenSeit', h('nebenSeit')); t('nebenOrt', h('nebenOrt')); t('eigentumSeit', h('eigentumSeit')); t('eigentumOrt', h('eigentumOrt')); ja('dauerhaft', h('dauerhaft'));
     } else if (v === 'BY_3A') {
-      t('name', nachVor(ich)); t('geb', geb(ich)); if (an) t('anschrift', an.join(', ')); m.forEach(function (p, i) { var q = 'h' + (i + 1); t(q + 'name', kurz(p)); t(q + 'geb', geb(p)); t(q + 'zu', zu(p, ich)); ja(q + 'ek', pw(p, 'einkuenfte', l, tag)); });
+      t('name', nachVor(ich)); t('geb', geb(ich)); if (an) t('anschrift', an.filter(Boolean).join(', ')); m.forEach(function (p, i) { var q = 'h' + (i + 1); t(q + 'name', kurz(p)); t(q + 'geb', geb(p)); t(q + 'zu', zu(p, ich)); ja(q + 'ek', pw(p, 'einkuenfte', l, tag)); });
     } else if (v === 'BY_3B') { var o = a.personen[f.person]; t('antragName', nachVor(ich)); t('name', nachVor(o)); t('geb', geb(o)); // Anschrift: kann vor dem gemeinsamen Umzug eine andere sein → von Hand
     } else if (v === 'BB') {
       var wer = function (p) { var y = W().erwerb(p, tag, 'BY'); return pw(p, 'taetigkeit', l, tag) || (/^(an|be|se)$/.test(y) ? '' : ERWERB[y]); };
       t('name', nachVor(ich)); g('', ich); t('geb', geb(ich)); t('staat', ich.staat); if (an) { t('str', an[0]); t('plzort', an[1]); } t('tel', ich.tel); if (fs(ich, tag)) x('fs_' + fs(ich, tag)); if (W().erwerb(ich, tag, 'BY')) x('er_' + W().erwerb(ich, tag, 'BY')); t('taetigkeit', pw(ich, 'taetigkeit', l, tag));
-      if (h('statusBB')) x('st_' + h('statusBB')); if (!ohne(a, l)) t('personen', personen(a)); if (h('vermieterArt')) x('vm_' + h('vermieterArt')); ja('gefoerdertBB', h('gefoerdertBB')); t('flaeche', h('flaeche')); t('zimmer', h('zimmer')); t('warm', h('warmmiete')); t('kalt', h('kaltmiete'));
+      if (h('statusBB') && h('statusBB') !== 'keins') x('st_' + h('statusBB')); if (!ohne(a, l)) t('personen', personen(a)); if (h('vermieterArt')) x('vm_' + h('vermieterArt')); ja('gefoerdertBB', h('gefoerdertBB')); t('flaeche', h('flaeche')); t('zimmer', h('zimmer')); t('warm', h('warmmiete')); t('kalt', h('kaltmiete'));
       ['bad', 'dusche', 'zentral'].forEach(function (k) { if ((Array.isArray(w.ausstattung) && !ohne(a, l) ? w.ausstattung : []).indexOf(k) >= 0) x('au_' + k); }); ja('aussicht', h('aussicht')); t('ab', h('wunschAb')); t('wunsch', h('wunschAnschrift')); t('wVermieter', h('wunschVermieter')); t('wFlaeche', h('wunschFlaeche')); t('wZimmer', h('wunschZimmer'));
       m.forEach(function (p, i) { var q = 'h' + (i + 1); t(q + 'name', nachVor(p)); t(q + 'geb', geb(p) && txt(p.geburtsort) ? geb(p) + ', ' + txt(p.geburtsort) : geb(p)); t(q + 'fs', FS[fs(p, tag)]); g(q, p); t(q + 'staat', p.staat); t(q + 'er', wer(p)); });
       kreise(); ['raumbedarf', 'raumSpaeter', 'barrierefrei'].forEach(function (k) { ja(k, h(k)); }); text(['grund1', 'grund2'], 'raumGrund', 140); text(['dringend1'], 'dringendGrund', 140);
       alle(a).slice(0, 6).forEach(function (p, i) { var q = 'e' + i; if (ein(p) ? !bruttoOk(p) || p.bruttoKeine === true : p.bruttoKeine !== true) return; if (ein(p) && p.brutto.length > 4) { hand.push('mehrEinnahmen'); return; } t(q + 'name', nachVor(p)); if (!ein(p)) { t(q + 'a1', 'keine Einnahmen'); return; }
-        p.brutto.forEach(function (y, z) { t(q + 'a' + (z + 1), txt(y.art) + ' (' + W().TURNUS[y.turnus] + ')'); t(q + 'b' + (z + 1), K.betrag(y.betrag)); }); ja(q + 'steuern', pw(p, 'steuern', l, tag)); ['rv', 'kv'].forEach(function (k) { var y = pw(p, k, l, tag); if (y) ja(q + k, y === 'nein' ? 'nein' : 'ja'); }); });
+        p.brutto.forEach(function (y, z) { t(q + 'a' + (z + 1), txt(y.art) + ' (' + W().TURNUS[W().turnusVon(y, true)] + ')'); t(q + 'b' + (z + 1), K.betrag(W().betragVon(y, true))); }); ja(q + 'steuern', pw(p, 'steuern', l, tag)); ['rv', 'kv'].forEach(function (k) { var y = pw(p, k, l, tag); if (y) ja(q + k, y === 'nein' ? 'nein' : 'ja'); }); });
       HAUS.forEach(function (q) { if (q[1] === 'wbsGeld' && gilt(q, a, l)) ja(q[0], hw(a, q[0], tag) === 'ja' && streit(a, q[0], tag) ? '' : hw(a, q[0], tag)); }); ja('gdb50', sb50(a, l, tag)); if (!sb50(a, l, tag)) hand.push('zu:gdb50');
       var s50 = alle(a).filter(function (p) { return +pw(p, 'gdb', l, tag) >= 50 && !!pw(p, 'ausweisSeit', l, tag); }); if (s50.length > 3) hand.push('zu:schwerbehindert'); else s50.forEach(function (p, i) { t('b' + i + 'name', nachVor(p)); t('b' + i + 'datum', pw(p, 'ausweisSeit', l, tag)); t('b' + i + 'gdb', pw(p, 'gdb', l, tag)); });
     } else if (v === 'BW') {
-      t('nach', ich.nach); t('vor', ich.vor); t('geb', geb(ich)); if (an) t('anschrift', an.join(', ')); t('tel', ich.tel); staat('staat', ich); m.forEach(function (p, i) { var q = 'h' + (i + 1); t(q + 'name', nachVor(p)); t(q + 'geb', geb(p)); t(q + 'zu', zu(p, ich)); staat(q + 'staat', p); }); kreise(); t('miete', h('mieteBW')); t('flaeche', h('flaeche')); t('zimmer', h('zimmer'));
+      t('nach', ich.nach); t('vor', ich.vor); t('geb', geb(ich)); if (an) t('anschrift', an.filter(Boolean).join(', ')); t('tel', ich.tel); staat('staat', ich); m.forEach(function (p, i) { var q = 'h' + (i + 1); t(q + 'name', nachVor(p)); t(q + 'geb', geb(p)); t(q + 'zu', zu(p, ich)); staat(q + 'staat', p); }); kreise(); t('miete', h('mieteBW')); t('flaeche', h('flaeche')); t('zimmer', h('zimmer'));
     } else if (v === 'RP') {
-      t('nach', ich.nach); t('vor', ich.vor); g('', ich); t('geb', geb(ich)); t('staat', ich.staat); t('tel', ich.tel); if (an) t('anschrift', an.join(', ')); m.forEach(function (p, i) { var q = 'h' + (i + 1); t(q + 'nach', p.nach); t(q + 'vor', p.vor); t(q + 'geb', geb(p)); t(q + 'staat', p.staat); });
+      t('nach', ich.nach); t('vor', ich.vor); g('', ich); t('geb', geb(ich)); t('staat', ich.staat); t('tel', ich.tel); if (an) t('anschrift', an.filter(Boolean).join(', ')); m.forEach(function (p, i) { var q = 'h' + (i + 1); t(q + 'nach', p.nach); t(q + 'vor', p.vor); t(q + 'geb', geb(p)); t(q + 'staat', p.staat); });
       alle(a).slice(0, 4).forEach(function (p, i) { var q = 'b' + i; t(q + 'name', nachVor(p)); ja(q + 'sb', pw(p, 'schwerbehindert', l, tag) === 'ja' && !pw(p, 'gdb', l, tag) ? '' : pw(p, 'schwerbehindert', l, tag)); t(q + 'gdb', pw(p, 'gdb', l, tag)); ja(q + 'pf', pw(p, 'pflege', l, tag) === 'ja' && !pw(p, 'pflegegrad', l, tag) ? '' : pw(p, 'pflege', l, tag)); t(q + 'pg', pw(p, 'pflegegrad', l, tag)); }); ['schwanger', 'alleLeistung', 'vermoegenRP', 'alleinKind', 'rollstuhlRP'].forEach(function (k) { ja(k, h(k) === 'ja' && streit(a, k, tag) ? '' : h(k)); });
     }
     return aus;
@@ -212,6 +220,7 @@ var WbsAntrag = (function () {
     if (haupt && w.schwanger === 'ja') dazu('ungeborenesKind'); if (haupt && ohne(a, l)) dazu('ohneWohnung'); if (v === 'BY_3A' && ohne(a, l)) dazu('anschrift'); if (v === 'BY' && w.zweckBY === 'unklar') dazu('zu:zweckBY');
     if (haupt && KREISE[l].length) KREISE[l].forEach(function (k) { var y = kreis(a, k, tag); if (l === 'BW' && !jn(y)) dazu('frei:kreis:' + k); if (y === 'ja' && l === 'BB') dazu('kreisNr'); if (y === 'ja' && k === 'BY_ehe') dazu('zu:kreis:BY_ehe'); });
     if (v === 'BE') { if (w.alleHier === 'nein' && mitglieder(a).length) dazu('andereAnschrift'); if (/^(bevollmaechtigt|postanschrift)$/.test(w.bescheidAn)) dazu('zu:bescheidAn'); }
+    if (v === 'BB' && w.statusBB === 'keins') dazu('zu:statusBB'); if (haupt && mitglieder(a).some(function (p) { return p.beziehung === 'geschwister' && p.geschwisterArt === 'neffe'; })) dazu('neffe'); // § 18 WoFG: Seitenlinie nur bis zum 2. Grad
     if (v === 'BB' && [w.raumbedarf, w.raumSpaeter].indexOf('ja') >= 0) dazu('zu:raumbedarf'); if (v === 'BB' && w.aussicht === 'ja') { dazu('wunschMiete'); dazu('wunschAusstattung'); } if (v === 'BY' && w.aussicht === 'ja') dazu('wunschMiete');
     if (v === 'RP' && w.alleLeistung === 'nein') dazu('anlageEinkommen'); if (v === 'BW') { if (w.raumbedarf === 'ja') dazu('zu:raumbedarf'); dazu('frei:schwerbehindert'); } if (/BW|RP/.test(v) && leute.some(function (p) { return txt(p.staat) && !deutsch(p); })) dazu('aufenthalt');
     if (v === 'BE_EK') { var p = leute[0] || {}; PERSON.forEach(function (q) { if (q[4] && pw(p, q[0], l, tag) === 'ja') dazu('zu:' + q[0]); }); if ((p.wbs || {}).keineEinnahmen === true) dazu('zu:keineEinnahmen'); }
@@ -223,14 +232,14 @@ var WbsAntrag = (function () {
   // ---------- Datenblatt für alle übrigen Länder, Städte und Kreise ----------
   // → { zeilen: [{ gruppe, name, wert }], fehlt: wie fehlende() }. Offenes steht nur in fehlt, nie als „nein“ im Blatt
   function datenblatt(alt, privat, tag) {
-    var a = aktuell(alt, tag), z = [], K = A(), ich = (a.personen || [])[0] || {}, pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, an = ohne(a, 'DB') ? null : anschrift(ich), gruppe = '', t = function (n, v) { v = txt(v); if (v) z.push({ gruppe: gruppe, name: n, wert: v }); }, l = 'DB';
+    var a = aktuell(alt, tag), z = [], K = A(), ich = (a.personen || [])[0] || {}, pr = K.privatPassend(a, privat ? JSON.parse(JSON.stringify(privat)) : null) || { personen: {} }, an = ohne(a, 'DB') || W().auslandStreit(a) ? null : anschrift(ich), gruppe = '', t = function (n, v) { v = txt(v); if (v) z.push({ gruppe: gruppe, name: n, wert: v }); }, l = 'DB';
     alle(a).forEach(function (p, i) {
       gruppe = i ? 'Weitere Person ' + i : 'Antragstellende Person'; t('Nachname', p.nach); t('Vorname', p.vor); t('Geburtsdatum', K.datumLage(p.geb, 'vor', tag)); t('Geburtsort', p.geburtsort); t('Geschlecht', { w: 'weiblich', m: 'männlich', d: 'divers' }[((pr.personen || {})[p.id] || {}).geschlecht]); t('Staatsangehörigkeit', p.staat); t('Familienstand', p.familienstand === 'aufgehoben' ? 'Lebenspartnerschaft aufgehoben' : FS[fs(p, tag)]);
-      if (i) t('Verhältnis zur antragstellenden Person', zu(p, ich)); else { if (an) t('Anschrift', an.join(', ')); t('Telefon', p.tel); } var s = pw(p, 'schwerbehindert', l, tag); if (s !== 'ja') t('Schwerbehinderung', s); else if (pw(p, 'gdb', l, tag)) t('Schwerbehinderung', 'ja, Grad der Behinderung ' + p.wbs.gdb); var g = pw(p, 'pflege', l, tag); if (g !== 'ja') t('Pflegebedürftig', g); else if (pw(p, 'pflegegrad', l, tag)) t('Pflegebedürftig', 'ja, Pflegegrad ' + p.wbs.pflegegrad);
+      if (i) t('Verhältnis zur antragstellenden Person', zu(p, ich)); else { if (an) t('Anschrift', an.filter(Boolean).join(', ')); t('Telefon', p.tel); } var s = pw(p, 'schwerbehindert', l, tag); if (s !== 'ja') t('Schwerbehinderung', s); else if (pw(p, 'gdb', l, tag)) t('Schwerbehinderung', 'ja, Grad der Behinderung ' + p.wbs.gdb); var g = pw(p, 'pflege', l, tag); if (g !== 'ja') t('Pflegebedürftig', g); else if (pw(p, 'pflegegrad', l, tag)) t('Pflegebedürftig', 'ja, Pflegegrad ' + p.wbs.pflegegrad);
     });
     var block = function (titel, seite) { gruppe = titel; HAUS.forEach(function (q) { if (q[1] === seite && gilt(q, a, l)) t(q[5].name, hw(a, q[0], tag)); }); }; block('Jetzige Wohnung', 'wbsWohnung'); block('Gesuchte Wohnung', 'wbsNeu'); block('Haushalt', 'wbsHaushalt'); KREISE.DB.forEach(function (k) { t(KREISNAME[k], kreis(a, k, tag)); });
-    alle(a).forEach(function (p) { gruppe = 'Einkommen ' + txt(txt(p.vor) + ' ' + txt(p.nach)); if (!ein(p)) { if (p.bruttoKeine === true) t('Einnahmen', 'keine'); return; } if (!bruttoOk(p) || p.bruttoKeine === true) return;
-      p.brutto.forEach(function (y) { t(txt(y.art), K.betrag(y.betrag) + ' Euro brutto, ' + W().TURNUS[y.turnus]); }); t('Zahlt Steuern vom Einkommen', pw(p, 'steuern', l, tag)); [['rv', 'Beiträge zur Rentenversicherung'], ['kv', 'Beiträge zur Kranken- und Pflegeversicherung']].forEach(function (q) { var y = pw(p, q[0], l, tag); t(q[1], { pflicht: 'Pflichtbeiträge', freiwillig: 'freiwillige Beiträge', nein: 'nein' }[y]); }); });
+    alle(a).forEach(function (p, i) { gruppe = 'Einkommen ' + (txt(p.vor) ? txt(txt(p.vor) + ' ' + txt(p.nach)) : i ? 'Weitere Person ' + i : 'Antragstellende Person'); if (!ein(p)) { if (p.bruttoKeine === true) t('Einnahmen', 'keine'); return; } if (!bruttoOk(p) || p.bruttoKeine === true) return;
+      p.brutto.forEach(function (y) { t(txt(y.art), K.betrag(W().betragVon(y, true)) + (W().kostenSoll(y.art, true) ? ' Euro nach Abzug der Kosten, ' : ' Euro brutto, ') + W().TURNUS[W().turnusVon(y, true)]); }); t('Zahlt Steuern vom Einkommen', pw(p, 'steuern', l, tag)); [['rv', 'Beiträge zur Rentenversicherung'], ['kv', 'Beiträge zur Kranken- und Pflegeversicherung']].forEach(function (q) { var y = pw(p, q[0], l, tag); t(q[1], { pflicht: 'Pflichtbeiträge', freiwillig: 'freiwillige Beiträge', nein: 'nein' }[y]); }); });
     var fehlt = fehlende(alt, tag, l), dazu = function (id, i) { if (!fehlt.some(function (x) { return x.id === id && x.person === i; })) fehlt.push({ id: id, seite: 'person', person: i }); };
     alle(a).forEach(function (p) { var i = Math.max(0, (a.personen || []).indexOf(p)); if (!txt(p.geburtsort)) dazu('geburtsort', i); if (!/^[wmd]$/.test(((pr.personen || {})[p.id] || {}).geschlecht)) dazu('geschlecht', i); if (i && !zu(p, ich)) dazu('verhaeltnis', i); if (!i && !txt(p.tel)) dazu('tel', i); });
     if ((a.wbs || {}).schwanger === 'ja') fehlt.push({ id: 'ungeborenesKind', seite: 'haushalt' }); if (andere(a)) fehlt.push({ id: 'anderePerson', seite: 'haushalt' }); return { zeilen: z, fehlt: fehlt };
@@ -272,6 +281,6 @@ var WbsAntrag = (function () {
     return W().lesen(P, bytes, F().FASSUNGEN).then(function (r) { fassung = r.fassung; return lauf(liste.slice()); }).then(function (y) { y.behoerde = fassung.behoerde || ''; return y; }, // behoerde: Datei gehört zu dieser Stelle, bei anderen nicht verwenden
       function (x) { if (x && x.code === 'fassung') x.datenblatt = true; throw x; }); // unbekannte Datei: Datenblatt anbieten
   }
-  return { LAENDER: LAENDER, HAUS: HAUS, KREISE: KREISE, PERSON: PERSON, ARTEN: ARTEN, WECHSELND: WECHSELND, bestaetige: bestaetige, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, fuellen: fuellen };
+  return { LAENDER: LAENDER, HAUS: HAUS, KREISE: KREISE, PERSON: PERSON, ARTEN: ARTEN, WECHSELND: WECHSELND, WOHNUNG: WOHNUNG, wohnungAb: wohnungAb, merkeWohnung: merkeWohnung, wohnungNeu: wohnungNeu, bestaetige: bestaetige, formulare: formulare, fehlende: fehlende, eintraege: eintraege, vonHand: vonHand, datenblatt: datenblatt, fuellen: fuellen };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = WbsAntrag;

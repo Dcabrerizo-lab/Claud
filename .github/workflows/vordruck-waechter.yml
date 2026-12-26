@@ -1,0 +1,141 @@
+# Vordruck-Wächter: prüft wöchentlich, ob es neue Fassungen der amtlichen Vordrucke gibt, die SoLo ausfüllt (Wunsch David 25.12.2026).
+# Danach der Ausfüll-Nachweis (tools/ausfuell-nachweis.js): Jeder Vordruck wird mit erfundenen Haushalten ausgefüllt und zurückgelesen; auch bei Änderungen an den Rechenteilen.
+# Mittwochs 04:47 UTC und von Hand. Werkzeug tools/vordruck-waechter.js, Ablauf docs/PRUEFUNGEN.md, Abschnitt „Vordruck-Wächter“.
+# Befund: ein offenes Issue mit Label „pruefung-vordrucke“ wird angelegt bzw. aktualisiert. Die PDFs werden nie gespeichert.
+# docs/vordruck-stand.json ändert der Workflow nie selbst: Artefakt „vordruck-pruefung“, Datei vordruck-stand.json, nach dem Abarbeiten übernehmen.
+name: Vordruck-Wächter
+
+on:
+  schedule:
+    - cron: '47 4 * * 3'
+  workflow_dispatch:
+  # Auf Arbeitszweigen: Änderung am Werkzeug startet einen Probelauf ohne Issue
+  push:
+    branches-ignore: ['main']
+    paths: ['tools/vordruck-waechter.js', 'tools/vordruck-seiten.json', 'tools/ausfuell-*', 'tools/vordrucke-mitliefern.js', 'test/test-vordrucke-mitliefern-browser.js', 'src/antragsweg-app.js', '.github/workflows/vordruck-waechter.yml', 'src/*-antrag.js', 'src/*-felder.js', 'src/akte.js', 'src/akte-anlagen.js', 'src/antrag-bogen.js', 'src/pdf-ausfuellen.js', 'src/schriftzug.js', 'src/fragen/**', 'scripts/pdfjs-xfa.js']
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: vordruck-waechter-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pruefen:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      # Nach einem Push die Seiten der Ämter nur neu prüfen, wenn sich der Wächter selbst geändert hat (Rücksicht auf die Server)
+      - name: Nötig?
+        id: noetig
+        env: { VOR: '${{ github.event.before }}', ART: '${{ github.event_name }}' }
+        run: |
+          if [ "$ART" != push ] || ! git cat-file -e "$VOR" 2>/dev/null || git diff --name-only "$VOR" HEAD | grep -qE '^(tools/vordruck-|\.github/workflows/vordruck-waechter)'; then echo "ja=ja" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: pdf.js und pdf-lib
+        run: cd app && npm ci --ignore-scripts --no-audit --no-fund
+      - name: Offline-Test
+        run: node test/test-vordruck-waechter.js
+      - name: Vordrucke prüfen
+        if: steps.noetig.outputs.ja == 'ja'
+        run: |
+          mkdir -p ergebnis
+          node tools/vordruck-waechter.js --bericht ergebnis/bericht.md --json ergebnis/ergebnis.json --stand-neu ergebnis/vordruck-stand.json
+      - name: Bericht in die Zusammenfassung
+        if: always()
+        run: '[ -f ergebnis/bericht.md ] && cat ergebnis/bericht.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: vordruck-pruefung, path: ergebnis/, if-no-files-found: ignore, retention-days: 90 }
+      - name: Issue anlegen oder aktualisieren
+        if: always() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ "$(cat ergebnis/bericht.md.status 2>/dev/null)" = befund ] || { echo "Kein Befund."; exit 0; }
+          gh label create pruefung-vordrucke --color B60205 --description "Vordruck-Wächter: neuer oder verschobener amtlicher Vordruck" 2>/dev/null || true
+          { head -c 60000 ergebnis/bericht.md | iconv -c -f utf-8 -t utf-8; echo; echo; echo "Lauf: $LAUF"; } > /tmp/issue.md
+          nr=$(gh issue list --label pruefung-vordrucke --state open --json number --jq '.[0].number // empty')
+          titel="Vordruck-Wächter: neue oder verschobene Vordrucke ($(date -u +%d.%m.%Y))"
+          if [ -n "$nr" ]; then
+            gh issue edit "$nr" --title "$titel" --body-file /tmp/issue.md
+            gh issue comment "$nr" --body "Neuer Lauf am $(date -u +%d.%m.%Y): Befund aktualisiert (siehe Beschreibung). $LAUF"
+          else
+            gh issue create --title "$titel" --label pruefung-vordrucke --body-file /tmp/issue.md
+          fi
+
+  ausfuellen:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: pdf.js, pdf-lib, pdftotext
+        run: |
+          cd app && npm ci --ignore-scripts --no-audit --no-fund
+          sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Offline-Test
+        env: { AUSFUELL_PFLICHT: '1' } # ohne pdf.js oder pdftotext rot statt übersprungen
+        run: node test/test-ausfuell-nachweis.js
+      - name: Jeden Vordruck ausfüllen und zurücklesen
+        run: |
+          mkdir -p ergebnis
+          node tools/ausfuell-nachweis.js --bericht ergebnis/ausfuellen.md --vorschlag ergebnis/ausfuell-stand.json
+      - name: Bericht in die Zusammenfassung
+        if: always()
+        run: '[ -f ergebnis/ausfuellen.md ] && cat ergebnis/ausfuellen.md >> "$GITHUB_STEP_SUMMARY" || true'
+      # Nur Bericht und Vorschlag für tools/ausfuell-stand.json, nie die PDFs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: ausfuell-nachweis, path: ergebnis/, if-no-files-found: ignore, retention-days: 90 }
+      - name: Issue anlegen oder aktualisieren
+        if: always() && github.event_name != 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          LAUF: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ "$(cat ergebnis/ausfuellen.md.status 2>/dev/null)" = befund ] || { echo "Kein Befund."; exit 0; }
+          gh label create pruefung-ausfuellen --color B60205 --description "Ausfüll-Nachweis: ein Vordruck wird nicht richtig ausgefüllt" 2>/dev/null || true
+          { head -c 60000 ergebnis/ausfuellen.md | iconv -c -f utf-8 -t utf-8; echo; echo; echo "Lauf: $LAUF"; } > /tmp/issue.md
+          nr=$(gh issue list --label pruefung-ausfuellen --state open --json number --jq '.[0].number // empty')
+          titel="Ausfüll-Nachweis: Vordruck nicht richtig ausgefüllt ($(date -u +%d.%m.%Y))"
+          if [ -n "$nr" ]; then gh issue edit "$nr" --title "$titel" --body-file /tmp/issue.md; else gh issue create --title "$titel" --label pruefung-ausfuellen --body-file /tmp/issue.md; fi
+
+  # Vordrucke mitliefern (Schalter VORDRUCKE_MITLIEFERN, Standard aus): holen, prüfen, im echten Browser am PC ausfüllen, Schalter an und aus.
+  # Die PDFs bleiben im temporären Ordner des Laufs: kein Artefakt, kein Cache, keine Veröffentlichung.
+  mitliefern:
+    if: github.event_name != 'push' || !startsWith(github.event.head_commit.message, 'Merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 1 # Rücksicht auf die Server der Ämter
+      matrix: { teil: [1, 2] }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - name: Programmteile und Browser
+        run: |
+          npm ci --no-audit --no-fund
+          cd app && npm ci --ignore-scripts --no-audit --no-fund && cd ..
+          npx playwright install --with-deps chromium
+          sudo apt-get install -y -qq poppler-utils && sudo pip3 install --quiet --break-system-packages pikepdf lxml # sudo: der Test startet python3 -I (ohne Nutzer-Ordner)
+      - name: Leere Vordrucke holen und prüfen
+        run: |
+          node tools/vordrucke-mitliefern.js --nach "$RUNNER_TEMP/vordrucke"
+          node tools/vordrucke-mitliefern.js --zahlen "$RUNNER_TEMP/vordrucke" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Jeden Vordruck am PC ausfüllen, Schalter an und aus
+        env: { VORDRUCKE_PFLICHT: '1', TEIL: '${{ matrix.teil }}/2' }
+        run: VORDRUCKE_ORDNER="$RUNNER_TEMP/vordrucke" node test/test-vordrucke-mitliefern-browser.js

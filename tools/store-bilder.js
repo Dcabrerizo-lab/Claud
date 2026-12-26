@@ -11,6 +11,7 @@
 // Daten, nur iOS: Arabisch), Bildtexte in Sie-Form, Pflege-Blau, Symbol mit Herz (wie tools/mkicon-pflege.js). Musterdaten: allein lebend, Jahrgang 1948,
 // Pflegegrad 2, Rente 850 €, Miete 480 €, Muster-PLZ 04109 Leipzig; kein Name, keine echte Person. Formate wie SoLo: play 8 Bilder, ios je 9.
 // CHROME_PFAD=<Datei> nimmt einen eigenen Chromium statt den von Playwright.
+const menueKlick = require('../test/menue-klick.js');
 const { kachel } = require('../test/brief-wahl.js');
 const { chromium } = require('playwright');
 const fs = require('fs');
@@ -74,7 +75,7 @@ async function pflegeAufnahmen({ p, roh, zu, oben, start, sprache }) {
   await start(); await p.click('#goSelbst');
   await roh('7-brief', async () => { await p.click('#sen-selbst-brief'); await p.waitForTimeout(300); await oben(); });
   // Daten bleiben bei Ihnen
-  await roh('8-daten', async () => { await p.click('#appnav [data-ansicht=einst]'); await p.click('#einstListe [data-seite=sicher]'); await oben(); });
+  await roh('8-daten', async () => { await menueKlick(p, '#appnav [data-ansicht=einst]'); await p.click('#einstListe [data-seite=sicher]'); await oben(); });
   // Arabisch: Startseite (rechts nach links)
   await start(); await sprache('ar'); await p.waitForTimeout(600);
   await roh('9-sprachen', oben);
@@ -122,7 +123,7 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
   const roh = async (name, fn) => { await fn(); await p.waitForTimeout(400); await p.screenshot({ path: D + 'roh-' + name + '.png' }); };
   const zu = async (sel, off = 0) => p.evaluate(([s, o]) => { const e = document.querySelector(s); window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - o); }, [sel, off]);
   const oben = () => p.evaluate(() => window.scrollTo(0, 0));
-  const start = async () => { await p.click('#appnav [data-ansicht=start]'); await oben(); };
+  const start = async () => { await menueKlick(p, '#appnav [data-ansicht=start]'); await oben(); };
   const sprache = (x) => p.evaluate((l) => { const s = document.getElementById('lang'); s.value = l; s.dispatchEvent(new Event('change', { bubbles: true })); }, x);
   const datum = (n) => new Date(Date.now() + n * 864e5); // Fristen relativ zu heute, damit sie offen sind
   const tt = (d) => d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -176,9 +177,9 @@ const VERLAUF = PFLEGE ? 'linear-gradient(160deg,#3d67a3,#23507f)' : 'linear-gra
   // Pflege: Leistungen bei Pflegegrad 3
   await roh('5-pflege', async () => { await start(); await p.click('#goPflege'); await p.click('#pu-hilfe'); await p.locator('button:visible', { hasText: /^3$/ }).first().click(); await oben(); });
   // Mein Ordner (seit 13.12.2026 in allen Fassungen) → Fristen
-  await roh('7-fristen', async () => { await p.click('#appnav [data-ansicht=ordner]'); await p.click('#or-fristen'); await oben(); });
+  await roh('7-fristen', async () => { await menueKlick(p, '#appnav [data-ansicht=ordner]'); await p.click('#or-fristen'); await oben(); });
   // Daten bleiben bei dir: Einstellungen → Sicherheit und Daten (Stil 4: über das Zahnrad oben rechts)
-  await roh('8-daten', async () => { await p.click('#dwZahnrad:visible, #dwZahnradW:visible'); await p.click('#einstListe [data-seite=sicher]'); await oben(); });
+  await roh('8-daten', async () => { await menueKlick(p, '#navEinst'); await p.click('#einstListe [data-seite=sicher]'); await oben(); });
   // Arabisch: Ergebnis
   await start(); await p.click('#goLeistungen'); await sprache('ar');
   await roh('9-sprachen', async () => { await zu('#ergebnis', 10); });
