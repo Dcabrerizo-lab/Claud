@@ -94,14 +94,14 @@ var Arbeitsplatz = (function () {
   function zu() { if (gespraechZu) gespraechZu(); platz = null; platzFall = ''; offenKey = ''; var a = window.AntragswegApp; if (a && a.platzZu) a.platzZu(); }
   // Nur bei echter Änderung setzen: Auch gleiches Setzen meldet der Beobachter, das ergäbe eine Endlosschleife
   function klasse(n, ein) { var l = $('app').classList; if (l.contains(n) !== ein) l[ein ? 'add' : 'remove'](n); }
-  function leeren() { ['apKopf', 'apFlaeche'].forEach(function (id) { var b = $(id); if (b && (b.firstChild || !b.hidden)) { b.textContent = ''; b.hidden = true; } }); klasse('ap-an', false); klasse('ap-flaeche', false); if (warSicht) zu(); warSicht = ''; kopfStand = ''; }
+  function leeren() { ['apKopf', 'apFlaeche'].forEach(function (id) { var b = $(id); if (b && (b.firstChild || !b.hidden)) { b.textContent = ''; b.hidden = true; } }); klasse('ap-an', false); klasse('ap-spricht', false); klasse('ap-flaeche', false); if (warSicht) zu(); warSicht = ''; kopfStand = ''; }
   // Nach jedem Wechsel (Ansicht, Unterseite, Blatt, Fall, Breite) einmal neu, gesammelt
   function planen() { if (planung) return; planung = setTimeout(function () { planung = null; zeichnen(); }, 0); }
   function zeichnen() {
     var app = $('app'); if (!ctx || !app || !$('apKopf')) return; var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() !== 'ordner') einlesen = eigenerOrdner = false; if (!s) { leeren(); return; }
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
     var gl = spricht() + ctx.gespraech.lang(); if (warLang !== gl) { warLang = gl; if (warSicht) { zu(); warSicht = ''; } } // Gesprächssprache gewechselt: Fläche neu, Angefangenes bleibt als Entwurf
-    klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { kopf(s, f); platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
+    klasse('ap-spricht', spricht()); klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { kopf(s, f); platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
     kopf(s, f); var neu = warSicht !== s + f.id; warSicht = s + f.id; if (!flaeche) { if (!b.hidden) { b.textContent = ''; b.hidden = true; zu(); } return; }
     if (!neu && platz && platz.meins()) return; // steht schon: angefangene Eingaben nicht überschreiben
     b.hidden = false; aufbauen(s, true);
@@ -243,7 +243,7 @@ var Arbeitsplatz = (function () {
       else zeile(id, (st ? st + ', ' : '') + 'Angaben vollständig', 'pc-gut', 'Prüfen, ausfüllen, unterschreiben', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
     });
     if (entfernt && entfernt.fall === ctx.fall().id) { var mz = el('div', 'pc-zeile pc-meldung'), alt = entfernt; entfernt = null; mz.appendChild(el('p', '', ctx.name(alt.id) + ' ist entfernt. Die Antworten bleiben im Fall.')); mz.firstChild.setAttribute('role', 'status'); mz.appendChild(knopf('pc-link', 'Rückgängig', function () { platz.akte.fallAntraege = alt.vor; platz.speichern(); aufbauen('antraege', true); }, 'apZurueckholen')); m.appendChild(mz); }
-    m.appendChild(t.kb.firstChild ? t.w : el('p', '', 'Noch kein Antrag für diesen Fall gewählt.')); var auch = (ctx.ergebnis() || []).filter(function (x) { return (x.stufe === 'ja' || x.stufe === 'vielleicht') && A.kann(x.id) && hier.indexOf(x.id) < 0 && !doppelt(x.id, hier); });
+    m.appendChild(t.kb.firstChild ? t.w : el('p', '', 'Noch kein Antrag für diesen Fall gewählt.')); var auch = ((ctx.nachgerechnet && ctx.nachgerechnet(platz.akte)) || ctx.ergebnis() || []).filter(function (x) { return (x.stufe === 'ja' || x.stufe === 'vielleicht') && A.kann(x.id) && hier.indexOf(x.id) < 0 && !doppelt(x.id, hier); });
     var aufnehmen = function (id) { platz.akte.fallAntraege = (platz.akte.fallAntraege || []).filter(function (x) { return x !== id; }).concat(id); platz.speichern(); aufbauen('antraege', true); };
     if (auch.length) {
       m.appendChild(el('h3', 'pc-h3', 'Nach dem Check auch möglich')); var u = el('ul', 'pc-liste');

@@ -44,6 +44,8 @@
 .pc-links { flex: 1 1 14em; min-width: 0; } .pc-mitte { flex: 100 1 min(100%, 30em); } .pc-rechts { flex: 1 1 min(100%, 18em); }
 /* Arbeitsplatz: volle Breite, vorhandene Seite „Mein Ordner“ weicht „Angaben“ und „Anträge“; bei offenem Blatt ruht alles */
 .app.ap-an { background: var(--surface); min-height: 100vh; } .ap-an #vgAktiv { display: none !important; }
+/* Zweisprachiges Gespräch: Die Klientin liest mit, die Liste aller Fälle im Ordner bleibt weg (Prüfer-Fund PR #467, Test [gespraech-namen]) */
+.app.ap-spricht #setHaushalte { display: none !important; }
 .ap-an #inhalt > .werkzeuge { display: none !important; }
 .ap-flaeche:not(.pm) #v-ordner { display: none !important; }
 .app.pm #apKopf, .app.pm #apFlaeche { display: none; }

@@ -63,6 +63,15 @@ const akte = (s) => JSON.parse(s.mem['lotse.akte'] || 'null');
     ck('abgleich: Kopf zeigt 2 Kinder, „Was möglich ist“ ist mit 2 Kindern neu gerechnet, der Check bleibt unverändert', akte(s).personen.length === 3 && /2 Kinder/.test(s.$('apKopf').textContent) && !s.$('apAbweichung') && /Neu gerechnet mit den Angaben dieses Falls/.test(s.$('apMoeglich').textContent) && JSON.parse(s.mem['lotse.state']).s.kids === 1, [akte(s).personen.length, (s.$('apMoeglich') || {}).textContent]);
     klick(s.$('apR-ergebnis')); await K.bis(() => !s.$('v-leistungen').hidden); ck('abgleich: Reiter öffnet den Check', !s.$('v-leistungen').hidden); klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-kiz')); ck('abgleich: auch unter „Anträge“ neu gerechnet', /Neu gerechnet/.test(s.$('apMoeglich').textContent) && !s.$('apAbweichung')); }
 
+  // ---------- nachgerechnet: die Akte weiß etwas, das der Check anders fragt → keine neue Rechnung ohne diese Angabe (Prüfer-Fund PR #467) ----------
+  for (const [name, setz] of [['Gegenprobe', null], ['hohes Erspartes', (a) => { a.wg = Object.assign({}, a.wg, { vermoegenHoch: 'ja' }); }], ['Erspartes laut Antrag', (a) => { a.vermoegen = Object.assign({}, a.vermoegen, { sparen: 'ja' }); }]]) {
+    const a = JSON.parse(JSON.stringify(akte(s))); if (setz) setz(a); const m = faelle(), v = JSON.parse(m['lotse.vorgaenge']); m['lotse.akte'] = v.klar.liste[0].daten['lotse.akte'] = JSON.stringify(a); m['lotse.vorgaenge'] = JSON.stringify(v);
+    const n = await berater(m); await fall(n, 'Mira'); await K.bis(() => n.$('apMoeglich')); await K.warte(60);
+    const hin = n.w.AkteCheck.unterschiede(JSON.parse(n.mem['lotse.state']).s, akte(n), '2026-12-26', { alle: true }).some((x) => x.art === 'hinweis'), text = n.$('apMoeglich').textContent, neu = /Neu gerechnet/.test(text);
+    if (setz) ck('nachgerechnet: ' + name + ': nicht „Neu gerechnet“, sondern Warnung und alter Check', hin && !neu && !!n.$('apAbweichung') && /Aus dem Leistungs-Check/.test(text), [hin, neu, text.slice(0, 200)]); else ck('nachgerechnet: Gegenprobe ohne Erspartes: neu gerechnet', !hin && neu && !n.$('apAbweichung'), [hin, neu, text.slice(0, 200)]);
+    ck('nachgerechnet: ' + name + ': kein Skriptfehler', !n.errors.length, n.errors); n.w.close();
+  }
+
   // ---------- gespraech ---------- (Prüfung PC-Ansicht 26.12.2026)
   { klick(s.$('apR-ergebnis')); await K.bis(() => s.$('pcFehlt')); ck('ergebnis: „Fehlt noch“ nennt den Unterhalt, Unterhaltsvorschuss steht unter „möglich“', !!s.$('pcF-unterhalt') && !!s.$('pcE-uvg'), (s.$('pcErg') || {}).textContent);
     const sp = (l) => { const e = s.$('apSprache'); e.value = l; e.dispatchEvent(new s.w.Event('change', { bubbles: true })); }; sp('tr'); await K.bis(() => s.d.documentElement.lang === 'tr'); await K.warte(60);
@@ -71,6 +80,10 @@ const akte = (s) => JSON.parse(s.mem['lotse.akte'] || 'null');
     ck('gespraech: rechts nicht bedienbar, keine doppelten IDs oder Gruppennamen', [...re().querySelectorAll('input, button, select, textarea')].every((e) => e.disabled) && !re().querySelector('[id], [name]'));
     ck('gespraech: Notiz und Einschätzung nicht zu sehen, Menü und Reiter deutsch', !s.$('apNotiz') && !s.$('apMoeglich') && s.$('appnav').lang === 'de' && /Einstellungen/.test(s.$('appnav').textContent) && /Anträge/.test(s.$('apKopf').textContent));
     klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-wohngeld')); ck('gespraech: Anträge: Unterlagen in beiden Sprachen, keine Notiz', !!flaeche(s).querySelector('.pc-zs-listen [lang="tr"]') && !s.$('apNotiz'));
+    { // [gespraech-namen] Kein Reiter zeigt im Gespräch den Namen eines anderen Falls; auf Deutsch ist die Liste im Ordner wieder da
+      const sicht = () => { const w = s.d.createTreeWalker(s.d.body, 4), l = []; let k; while ((k = w.nextNode())) { if (!/Okan/.test(k.data) || k.parentNode.closest('script, style')) continue; let e = k.parentNode, weg = false; for (; e && e.nodeType === 1; e = e.parentNode) if (e.hidden || s.w.getComputedStyle(e).display === 'none') weg = true; if (!weg) l.push(k.parentNode.outerHTML.slice(0, 80)); } return l; };
+      for (const x of ['angaben', 'ergebnis', 'pflege', 'briefe', 'fristen', 'antraege', 'ordner']) { klick(s.$('apR-' + x)); await K.warte(80); ck('gespraech-namen: ' + x + ': kein anderer Fall zu lesen', !sicht().length, sicht()); }
+      sp('de'); await K.bis(() => s.d.documentElement.lang === 'de'); await K.warte(80); ck('gespraech-namen: Gegenprobe Deutsch: Liste der Fälle wieder da', s.$('app').getAttribute('data-ansicht') === 'ordner' && sicht().length > 0, sicht()); sp('tr'); await K.bis(() => s.d.documentElement.lang === 'tr'); await K.warte(60); }
     sp('de'); await K.bis(() => s.d.documentElement.lang === 'de'); await K.warte(60); klick(s.$('apR-angaben')); await K.bis(() => s.$('apNotiz')); ck('gespraech: zurück auf Deutsch: einspaltig, Notiz wieder da', !flaeche(s).querySelector('.pc-zs') && !!s.$('apMoeglich')); klick(s.$('apR-antraege')); await K.bis(() => s.$('apA-kiz')); }
 
   // ---------- reiter ----------
