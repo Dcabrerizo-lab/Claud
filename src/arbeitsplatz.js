@@ -89,6 +89,8 @@ var Arbeitsplatz = (function () {
     var sub = ctx.unterseite(); if (sub === 'fristen') return 'fristen'; if (sub === 'antraege') return 'antragsliste'; return sub || eigenerOrdner ? 'ordner' : tab;
   }
   function an() { return !!ctx && ctx.an() && weit() && !!ctx.fall(); }
+  // Werte vom Papier noch nicht übernommen: erst einmal stehen bleiben (AntragswegApp.bleibt)
+  function bleibt() { var a = window.AntragswegApp; return !!(a && a.bleibt && a.bleibt()); }
   function zu() { platz = null; platzFall = ''; offenKey = ''; var a = window.AntragswegApp; if (a && a.platzZu) a.platzZu(); }
   // Nur bei echter Änderung setzen: Auch gleiches Setzen meldet der Beobachter, das ergäbe eine Endlosschleife
   function klasse(n, ein) { var l = $('app').classList; if (l.contains(n) !== ein) l[ein ? 'add' : 'remove'](n); }
@@ -105,10 +107,10 @@ var Arbeitsplatz = (function () {
   }
   function kopf(s, f) {
     var k = $('apKopf'), fokus = document.activeElement && k.contains(document.activeElement) ? document.activeElement.id : '', z = el('div', 'pc-kopfzeile'), ha = haushaltAkte(akteLesen(), ctx.heute()), hc = ctx.haushalt(), h = ha ? haushaltText(ha) + (ctx.ort() ? ' · ' + ctx.ort() : '') : hc ? hc + (ctx.ort() ? ' · ' + ctx.ort() : '') + ' (laut Check)' : '', fr = fristText(ctx.fristen(), ctx.heute(), ctx.datum), neu, ende; ende = !!(window.StatBeratung && StatBeratung.an()); neu = [s, f.id, f.name, h, fr.alt, fr.neu, ende].join('|'); if (neu === kopfStand && k.firstChild) return; kopfStand = neu; k.hidden = false; k.textContent = ''; k.lang = 'de'; k.dir = 'ltr';
-    z.appendChild(knopf('pc-link', '← Alle Fälle', function () { if (ctx.blattZu) ctx.blattZu(); ctx.gehe('start'); }, 'apZurueck')); z.appendChild(el('h2', 'pc-titel', (/^fall\b/i.test(f.name) ? '' : 'Fall ') + f.name)); var inf = el('p', 'pc-info', h ? h + ' · ' : ''); if (fr.alt) { inf.appendChild(el('span', 'pc-abgelaufen', fr.alt)); inf.appendChild(document.createTextNode(' · ')); } inf.appendChild(document.createTextNode(fr.neu)); z.appendChild(inf);
-    z.appendChild(knopf('pc-knopf', 'Mit Klient ansehen', function () { if (ctx.blattZu) ctx.blattZu(); ctx.gehe('klient'); }, 'apKlient')); if (ende) { var eb = knopf('pc-knopf', 'Beratung abschließen', function () { if (ctx.blattZu && s !== 'abschluss') ctx.blattZu(); StatBeratung.oeffnen('apEnde'); }, 'apEnde'); if (s === 'abschluss') eb.setAttribute('aria-current', 'page'); z.appendChild(eb); } k.appendChild(z);
+    z.appendChild(knopf('pc-link', '← Alle Fälle', function () { if (bleibt()) return; if (ctx.blattZu) ctx.blattZu(); ctx.gehe('start'); }, 'apZurueck')); z.appendChild(el('h2', 'pc-titel', (/^fall\b/i.test(f.name) ? '' : 'Fall ') + f.name)); var inf = el('p', 'pc-info', h ? h + ' · ' : ''); if (fr.alt) { inf.appendChild(el('span', 'pc-abgelaufen', fr.alt)); inf.appendChild(document.createTextNode(' · ')); } inf.appendChild(document.createTextNode(fr.neu)); z.appendChild(inf);
+    z.appendChild(knopf('pc-knopf', 'Mit Klient ansehen', function () { if (bleibt()) return; if (ctx.blattZu) ctx.blattZu(); ctx.gehe('klient'); }, 'apKlient')); if (ende) { var eb = knopf('pc-knopf', 'Beratung abschließen', function () { if (bleibt()) return; if (ctx.blattZu && s !== 'abschluss') ctx.blattZu(); StatBeratung.oeffnen('apEnde'); }, 'apEnde'); if (s === 'abschluss') eb.setAttribute('aria-current', 'page'); z.appendChild(eb); } k.appendChild(z);
     var n = el('nav', 'pc-reiter'); n.setAttribute('aria-label', 'Bereiche des Falls');
-    REITER.forEach(function (r) { var b = knopf('pc-reiter-k', r[1], function () { waehlen(r[0]); }, 'apR-' + r[0]); if (r[0] === s || (s === 'antragsliste' && r[0] === 'antraege')) b.setAttribute('aria-current', 'page'); n.appendChild(b); });
+    REITER.forEach(function (r) { var b = knopf('pc-reiter-k', r[1], function () { if (!bleibt()) waehlen(r[0]); }, 'apR-' + r[0]); if (r[0] === s || (s === 'antragsliste' && r[0] === 'antraege')) b.setAttribute('aria-current', 'page'); n.appendChild(b); });
     n.addEventListener('keydown', function (e) { pfeile(e, [].slice.call(n.children), 'ArrowLeft', 'ArrowRight'); }); k.appendChild(n); if (fokus) fokusAuf($(fokus));
   }
   function waehlen(r) {
