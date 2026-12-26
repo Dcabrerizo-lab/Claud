@@ -8347,6 +8347,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "bw-pc-knoepfe",
+   "bereich": "Bedienung",
+   "pruefung": "PC für Beratungsstellen (1280 px, echter Browser): Jeder Knopf der Fälle-Startseite, des Menüs und des Fallkopfs öffnet sichtbar den richtigen Inhalt (das Ziel liegt an seiner Stelle wirklich oben), ohne Fall, mit Fällen und im offenen Fall; Datei von Ratsuchenden einlesen bis zum offenen Fall, kein zusätzlicher leerer Fall",
+   "herkunft": "Fund 26.12.2026 (Test-App: „Von Ratsuchenden bekommen“ lag unsichtbar hinter „Angaben“)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-pc-knoepfe-browser.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "ae-vergleich",
    "bereich": "Rechnen/Recht",
    "pruefung": "Hat sich etwas geändert? Vergleich mit dem Stand des Antrags (src/aenderung.js): Miete, Lohn, Kind geboren, 6/18/25, Partner, Umzug, mehrere kleine Änderungen zusammen, neue Werte; ohne Änderung meldet kein Fall der Fallbibliothek etwas, Rundung nie",

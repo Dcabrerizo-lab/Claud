@@ -149,7 +149,7 @@ var Faelle = (function () {
     box.appendChild(kopf);
     // Aktionen: Von Ratsuchenden bekommen, Fall suchen (ab 1 Fall)
     var akt = el('div', 'bw-akt');
-    var rb = knopf('bw-btn', null, function () { ctx.empfangen(); }); rb.id = 'bwRs'; rb.appendChild(ico(ICO.ein)); rb.appendChild(el('span', null, t('bw.rs'))); akt.appendChild(rb);
+    var rb = knopf('bw-btn', null, function () { ctx.empfangen(); if (window.Arbeitsplatz) window.Arbeitsplatz.ordner(); }); rb.id = 'bwRs'; rb.appendChild(ico(ICO.ein)); rb.appendChild(el('span', null, t('bw.rs'))); akt.appendChild(rb);
     if (alle.length) {
       var lab = el('label', 'bw-such'); lab.appendChild(ico(ICO.such));
       var inp = el('input'); inp.type = 'search'; inp.id = 'bwSuche'; inp.value = suche; inp.setAttribute('placeholder', t('bw.such')); inp.setAttribute('aria-label', t('bw.such.label')); inp.setAttribute('autocomplete', 'off'); inp.setAttribute('enterkeyhint', 'search');
