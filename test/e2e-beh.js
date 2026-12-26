@@ -34,7 +34,7 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
   ok('Ausgeblendete Angaben werden zurückgesetzt', (await p.inputValue('#gdb')) === '');
   const ov = await p.evaluate(() => { const o = document.getElementById('overview'); const links = [...o.querySelectorAll('a')]; return { hidden: o.hidden, n: links.length, ziele: links.every((a) => document.querySelector(a.getAttribute('href'))) }; });
   ok('Keine Häkchen-Leiste über dem Ergebnis, nur die Karten', ov.hidden && ov.n === 0, JSON.stringify(ov));
-  const ordnung = await p.evaluate(() => { const t = document.getElementById('together'); const c = document.getElementById('cards'); return !t.innerHTML || (t.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
+  const ordnung = await p.evaluate(() => { const t = document.getElementById('together'); const c = document.querySelector('#cards article.card'); return !t || (t.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
   ok('Hinweise ("Beachten") stehen vor den Karten', ordnung);
   // neue Felder vorhanden und befüllt
   const opts = (id) => p.evaluate((i) => [...document.getElementById(i).options].map((o) => o.value + '|' + o.textContent), id);

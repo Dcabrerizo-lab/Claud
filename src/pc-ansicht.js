@@ -55,9 +55,9 @@ var PcAnsicht = (function () {
   function zurueckLeiste() {
     var b = neu('pcSchritte', 'schritte', 'zurueck'); if (!b) return; b.lang = 'de'; b.dir = 'ltr'; b.appendChild(knopf('pc-knopf', '← Zurück zum Ergebnis', function () { fragenAuf(false); var z = $('pcAngaben') || $('pcFragen'); if (z) z.focus(); }, 'pcFragenZu'));
   }
-  // Fehlende Angaben des Checks: kurze Liste, jede mit Sprung zur Frage. Danach kommt das Ergebnis von selbst wieder
-  // Dazu Fragen, die nur eine Karte braucht (Unterhalt beim Unterhaltsvorschuss): Sie stehen nicht im „Nächsten Schritt“, die Fachkraft soll sie aber sehen (Prüfung 26.12.2026)
-  function fehlend() { var k = document.querySelector('#naechst [data-felder]'), u = document.querySelector('#c-uvg [data-felder~="unterhalt"]'), f = k ? k.getAttribute('data-felder').split(' ').filter(Boolean) : []; if (u) f.push('unterhalt'); return f.length ? { id: k ? k.getAttribute('data-angeben') : 'uvg', felder: f } : null; }
+  // Was für den nächsten Schritt fehlt, steht mit Knopf im Kasten über den Karten (#naechst, Ü3 26.12.2026). Links nur Fragen, die allein eine Karte braucht
+  // (Unterhalt beim Unterhaltsvorschuss): Sie stehen nicht im „Nächsten Schritt“, die Fachkraft soll sie aber sehen (Prüfung 26.12.2026)
+  function fehlend() { return document.querySelector('#c-uvg [data-felder~="unterhalt"]') ? { id: 'uvg', felder: ['unterhalt'] } : null; }
   function springe(id, felder) {
     if (window.Schritte.weg() === 'alles') { fragenAuf(true); setTimeout(function () { var f = document.activeElement; if (f && f.closest && f.closest('#form')) f.addEventListener('change', function () { setTimeout(function () { if (alleFragen) { gewaehlt = id; fragenAuf(false); } }, 0); }, { once: true }); }, 0); }
     ctx.angeben(id, felder);
@@ -101,7 +101,7 @@ var PcAnsicht = (function () {
       li.appendChild(k); ul.appendChild(li); });
     ul.addEventListener('keydown', function (e) { var k = [].slice.call(ul.querySelectorAll('button')), i = k.indexOf(document.activeElement), j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1; if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return; e.preventDefault(); if (k[j]) k[j].focus(); }); b.appendChild(ul);
     if (ber) { // Fachkraft: Texte deutsch wie im übrigen Arbeitsplatz
-      if (o) { var fp = el('div', 'pc-fehlt'); fp.id = 'pcFehlt'; fp.appendChild(el('b', '', 'Fehlt noch:')); fp.lang = 'de'; o.felder.forEach(function (f) { var fk = knopf('pc-link', t('erg.f.' + f), function () { springe(f === 'unterhalt' ? 'uvg' : o.id, [f]); }, 'pcF-' + f); fk.lang = ctx.lang().replace(/-e$/, ''); fp.appendChild(fk); }); b.appendChild(fp); }
+      if (o) { var fp = el('div', 'pc-fehlt'); fp.id = 'pcFehlt'; fp.appendChild(el('b', '', 'Fehlt noch:')); fp.lang = 'de'; o.felder.forEach(function (f) { var fk = knopf('pc-link', t('erg.f.' + f), function () { springe(o.id, [f]); }, 'pcF-' + f); fk.lang = ctx.lang().replace(/-e$/, ''); fp.appendChild(fk); }); b.appendChild(fp); }
       if (vl.length) { // Vermögen offen: vorläufige Beträge, deutlich getrennt von den Karten
         var vk = el('div', 'pc-vorl'), vu = el('ul'), hat = function (id) { return vl.some(function (x) { return x.id === id; }); }; vk.id = 'pcVorl'; vk.lang = 'de'; vk.appendChild(el('b', '', 'Vorläufig, Vermögen noch offen')); vl.forEach(function (x) { vu.appendChild(el('li', '', x.name + ' (' + x.stufe.toLowerCase() + '): ' + String(x.betrag).replace(/^Grob geschätzt: /, '').replace(/\.$/, ''))); }); vk.appendChild(vu);
         vk.appendChild(el('p', 'pc-klein', 'Grob geschätzt, ohne anrechenbares Vermögen. Mit Vermögen über dem jeweiligen Freibetrag ist es weniger oder nichts.' + (hat('ggeld') && (hat('wohngeld') || hat('kiz')) ? ' Grundsicherungsgeld gibt es nicht zusammen mit Wohngeld oder Kinderzuschlag.' : (hat('gsa') || hat('hlu')) && hat('wohngeld') ? ' ' + ['gsa', 'hlu'].filter(hat).map(function (id) { return vl.filter(function (x) { return x.id === id; })[0].name; }).join(' und ') + ' gibt es für dieselbe Person nicht zusammen mit Wohngeld. Nicht zusammenzählen.' : ''))); b.appendChild(vk);

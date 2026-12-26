@@ -226,7 +226,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   const nurPflege = NUR_PFLEGE.filter((k) => z.s[k] !== undefined && z.s[k] !== '');
   if (fassung !== 'pflege' && nurPflege.length) {
     w.__solo.set(Object.assign({ heute: rechentag }, z.s));
-    const t2 = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards'), d.getElementById('together')]);
+    const t2 = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards')]);
     const r2 = [...new Set(t2.flatMap(roh))];
     pruefe(f.id, fassung, T + 'fremdzustand:rohschluessel', r2.length === 0, 'Zustand mit ' + nurPflege.join(', ') + ' (nur in SoLo Pflege & Rente gefragt): ' + r2.slice(0, 6).join(', '));
     // Der Fall gilt in Start/Voll nicht (pruefe.js sichtbar: "fassungen" dort leer) – sonst nichts weiter zu prüfen
@@ -318,7 +318,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
     }
   }
   // 4. Ganzes Ergebnis: keine Rohschlüssel, nichts Kaputtes; Pflege: Sie-Form
-  const texte = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards'), d.getElementById('together')]);
+  const texte = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards')]);
   const rohe = [...new Set(texte.flatMap(roh))];
   pruefe(f.id, fassung, T + 'rohschluessel', rohe.length === 0, rohe.slice(0, 6).join(', '));
   const kaputt = texte.filter((x) => KAPUTT.test(x));
@@ -326,7 +326,7 @@ function fallPruefen(a, fassung, f, rechentagStandard, roh, einfach) {
   if (fassung === 'pflege') {
     // kürzeste Blöcke mit Du zuerst (der Satz selbst, nicht die ganze Karte)
     // nur Sätze und kleine Blöcke: die Erkennung von Imperativen am Satzanfang (hatImperativ) ist für zusammengeklebte Karten nicht gedacht
-    const klein = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards'), d.getElementById('together')], true);
+    const klein = bloecke([d.getElementById('h-res'), d.getElementById('resSatz'), d.getElementById('cards')], true);
     const duAlle = [...new Set(klein.filter((x) => S.hatDu(x)))].sort((x, y) => x.length - y.length);
     // bekannte Du-Texte gelb (Fundstelle oben in BEKANNT_DU); ein Block ist bekannt, wenn er einen bekannten Satz enthält und sonst kein Du
     const bekanntIn = (x) => BEKANNT_DU.find((b) => b.muster.test(x) || x.split(/(?<=[.!?])\s+/).some((satz) => b.muster.test(satz)));
