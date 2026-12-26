@@ -212,16 +212,20 @@ var Antragsfragen = (function () {
       liesFehlende(T, JSON.parse(text)).forEach(function (x) { vorher[kennung(x)] = true; });
       var proben = gemerkt(T), pers = [null].concat((a0.personen || []).map(function (p, i) { return i; }));
       Object.keys(G().fragen).concat(Object.keys(T.fragen || {})).filter(function (id, i, l) { return l.indexOf(id) === i; }).forEach(function (id) { pers.forEach(function (i) { proben.push(i == null ? { id: id } : { id: id, person: i }); }); });
+      // Frage gilt für den ganzen Haushalt: einmal zeigen, nicht noch einmal je Person. Dasselbe Kürzel kann aber auch je Person etwas anderes meinen (Mehrbedarf des Kindes, Geburtstage der Kinder beim Elterngeld).
+      // Deshalb zählt nur, ob das Leeren mit und ohne Person genau dieselbe Stelle der Akte ändert
+      var ganz = {}, geleert = function (q, x) { try { var a = JSON.parse(text), k = kontext(a, x); q.setz(k, Array.isArray(q.lies(k)) ? [] : ''); if (typeof q.keine === 'object' && keineVon(q)) keineVon(q).setz(k, false); return JSON.stringify(a); } catch (_) { return ''; } }, vorherText = JSON.stringify(JSON.parse(text));
+      var schonGanz = function (x, q) { var g = ganz[x.id]; if (!g || x.person == null) return false; var ohne = geleert(q, g), mit = geleert(q, x); return !!ohne && ohne === mit && ohne !== vorherText; };
       var lese = JSON.parse(text); // Kopie nur zum Nachsehen; geändert wird je Probe eine eigene
       proben.forEach(function (x0) {
         try {
           if (x0.frei) { var fq = freieFrage(T, x0.frei, x0.id), fe = fq && eintrag(T, Object.assign({}, x0), fq); if (fe && !da[fe.key] && !leer(fq.lies(kontext(c.akte, fe.x)))) { fe.frei = x0.frei; da[fe.key] = true; aus.push(fe); } return; }
-          var a = lese, x = Object.assign({}, x0), q = (T.fragen || {})[x.id] || frage(T, x); if (!q || q.art === 'stand' || q.nurNeu || (x.id === 'kind' && q.art === 'liste') || !q.lies || !q.setz || (q.buendel === 'haushalt' && x.person != null)) return;
+          var a = lese, x = Object.assign({}, x0), q = (T.fragen || {})[x.id] || frage(T, x); if (!q || q.art === 'stand' || q.nurNeu || (x.id === 'kind' && q.art === 'liste') || !q.lies || !q.setz || (q.buendel === 'haushalt' && x.person != null) || schonGanz(x, q)) return;
           if (x.person == null && x.stamm == null && !x.wer && !x.bereich && G().fragen[x.id] === q && !HAUS.test(x.id)) return;
-          var k = kontext(a, x), ke = keineVon(q); if (q.wenn && !q.wenn(k)) return; if (!beantwortet({ q: q }, k) || vorher[kennung(x)]) return; a = JSON.parse(text); k = kontext(a, x); var tief = !!q.buendel, ids = tief ? Object.keys(T.fragen).filter(function (id) { return T.fragen[id] === q; }) : [x.id === 'anschrift' ? 'str' : x.id], neu = null;
+          var k = kontext(a, x), ke = keineVon(q); if (q.wenn && !q.wenn(k)) return; if (!beantwortet({ q: q }, k)) return; if (vorher[kennung(x)]) { if (x.person == null) ganz[x.id] = Object.assign({}, x); return; } a = JSON.parse(text); k = kontext(a, x); var tief = !!q.buendel, ids = tief ? Object.keys(T.fragen).filter(function (id) { return T.fragen[id] === q; }) : [x.id === 'anschrift' ? 'str' : x.id], neu = null;
           var suche = function () { return liesFehlende(T, a).filter(function (y) { return !y.weiter && !vorher[kennung(y)] && (kennung(y) === kennung(x) || (tief && (ids.indexOf(y.id) >= 0 || !!T.buendeln) && (q.buendel === 'haushalt' || y.person === x.person)) || (T.buendeln && q.art === 'mehr' && y.person === x.person)); })[0]; };
           if (!tief) { q.setz(k, ke && ke !== q.keine ? [{}] : Array.isArray(q.lies(k)) ? [] : ''); if (ke && typeof q.keine === 'object') ke.setz(k, false); neu = suche(); } if (!neu) { a = JSON.parse(text); ids.forEach(function (id) { loesche(a, id.split(':').pop()); }); neu = suche(); } if (!neu && steht(x, q)) neu = Object.assign({ seite: seiteVon(T, x.id) }, x); if (!neu) return;
-          var sauber = Object.assign({}, neu, { id: neu.id === x.id || tief ? neu.id : x.id }); delete sauber.grund; var e = eintrag(T, sauber, q); if (da[e.key]) return; da[e.key] = true; e.fuer = [T]; aus.push(e);
+          var sauber = Object.assign({}, neu, { id: neu.id === x.id || tief ? neu.id : x.id }); delete sauber.grund; var e = eintrag(T, sauber, q); if (da[e.key]) return; da[e.key] = true; if (x.person == null) ganz[x.id] = Object.assign({}, x); e.fuer = [T]; aus.push(e);
         } catch (_) { /* Frage passt nicht zu dieser Person */ }
       });
       // Versichertennummer der Pflegekasse: beim Pflegegrad gefragt, steht aber auch im Ausweis-Antrag
