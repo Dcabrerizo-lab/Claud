@@ -3,6 +3,7 @@
   "erg.f.einkommen": "Income",
   "erg.f.vermoegen": "Savings",
   "erg.f.miete": "Rent",
+  "erg.f.unterhalt": "Child support",
   "erg.angeben": "Enter now",
   "erg.siegel": "Source and date",
   "erg.siegel.stand": "Figures as of: {stand}",

@@ -445,6 +445,7 @@
   "t.fehlt.einkommen": "Wpisz miesięczny dochód brutto gospodarstwa (0, jeśli go nie ma). Dopiero wtedy można ocenić to świadczenie.",
   "t.fehlt.vermoegen": "Wpisz majątek (oszczędności), 0 jeśli go nie masz.",
   "t.fehlt.miete": "Wpisz czynsz, 0 jeśli go nie płacisz.",
+  "t.fehlt.unterhalt": "Czy drugi rodzic płaci alimenty? Wpisz kwotę miesięczną, 0 jeśli nic nie wpływa. Jeśli drugi rodzic nie płaci alimentów, płaci za mało albo zmarł, możesz dostać Unterhaltsvorschuss.",
   "first.text": "SoLo nie jest aplikacją urzędu. SoLo daje wstępną orientację. To nie jest porada prawna. O twoim prawie decyduje urząd. Twoje dane zostają na tym urządzeniu, dopóki sam(a) niczego nie wyślesz.",
   "first.ok": "Rozumiem",
   "first.kurz": "To nie jest aplikacja urzędu ani porada prawna. Wszystkie dane zostają na tym urządzeniu.",

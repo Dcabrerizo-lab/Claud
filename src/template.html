@@ -1006,7 +1006,7 @@
   html.st-seite .app { background: var(--surface); min-height: 100vh; } html.st-seite #setFach, html.st-seite #stBereich, html.st-seite #stBer details { border: 0; padding: 0; margin: 0; background: none; box-shadow: none; } html.st-seite #stBereich > .inner, html.st-seite #stBer .inner { padding: 0; margin: 0; border: 0; }
   html.st-seite #inhalt > .werkzeuge { display: none !important; } html.st-seite .st-zeitraum { display: grid; gap: 6px; padding: 0 12px 16px; } html.st-seite .st-zeitraum label { font-weight: 700; } html.st-seite .st-zeitraum select { width: 100%; margin-bottom: 8px; }
   html.st-seite :is(#v-einstellungen, #v-einst, #es-fach, #setFach, #stBereich, #stBereich > .inner) { max-width: none; width: 100%; } html.st-seite #vgAktiv { display: none !important; } @media (min-width: 64em) { html.ber-an.st-seite .app > .shell { max-width: 1640px; } }
-  html.design-weich.ber-an.st-seite .appnav [data-ansicht="einst"][aria-current="page"] { background: transparent; color: var(--s4-seite-t); box-shadow: none; }
+  html.design-weich.ber-an.st-seite .appnav [data-ansicht="einst"][aria-current="page"] { background: transparent; color: var(--ink); box-shadow: none; }
   html.st-seite #stBereich .btn { border-radius: 8px; }
   html.st-seite #stNav { display: grid; gap: 4px; } html.st-seite #stBer { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24em), 1fr)); gap: 32px 56px; align-items: start; } html.st-seite #stBer > h3, html.st-seite #stBer > p, html.st-seite #stBer > details, html.st-seite #stBer > .stb-kurz { grid-column: 1 / -1; } html.st-seite .stb-teil { margin: 0; max-width: none; } html.st-seite .stb-teil > .small { margin-top: 8px; }
   html.st-seite #stBereich[data-teil="aus"] [data-st]:not([data-st~="aus"]), html.st-seite #stBereich[data-teil="mehr"] [data-st]:not([data-st~="mehr"]), html.st-seite #stBereich[data-teil="liste"] [data-st]:not([data-st~="liste"]), html.st-seite #stBereich[data-teil="anpassen"] [data-st]:not([data-st~="anpassen"]), html.st-seite #stBereich[data-teil="geraete"] [data-st]:not([data-st~="geraete"]) { display: none; }
@@ -2034,15 +2034,13 @@
     html.schrift-gross .appnav button { font-size: 1rem; padding: 6px 12px; min-height: 44px; }
     html.schrift-gross .appnav button > span { white-space: normal; overflow: visible; text-overflow: clip; }
   }
-  /* Beratungsmodus am PC (ab 1024 px): Menü links wie in einem PC-Programm (in Arabisch rechts), mit „Hilfe“; Inhalt zentriert daneben */
+  /* Beratungsmodus am PC (ab 1024 px): eine helle Leiste oben, auf allen Seiten gleich, immer deutsch und von links (Entwurf „Arbeitsplatz“, David 26.12.2026; ersetzt das dunkle Menü links vom 14.12.2026) */
   @media (min-width: 64em) { /* 1024 px */
-    html.ber-an { --seite: clamp(208px, 13em, 300px); }
-    html.ber-an .appnav { position: fixed; inset-block: 0; inset-inline-start: 0; inset-inline-end: auto; width: var(--seite); max-width: none; margin: 0; flex-direction: column; flex-wrap: nowrap;
-      justify-content: flex-start; gap: 4px; padding: 24px 12px; background: var(--surface); border: 0; border-inline-end: 1px solid var(--line); z-index: 6; overflow-y: auto; }
-    html.ber-an .appnav button { justify-content: flex-start; width: 100%; border-radius: 8px; padding: 8px 12px; gap: 10px; text-align: start; min-height: 44px; font-size: 1rem; }
+    html.ber-an .appnav { position: static; inset: auto; width: 100%; max-width: 1640px; box-sizing: border-box; margin: 0 auto; flex-direction: row; flex-wrap: wrap;
+      justify-content: flex-start; align-items: center; gap: 4px; padding: 8px 24px; background: var(--surface); border: 0; border-bottom: 1px solid var(--line); border-radius: 0; box-shadow: none; }
+    html.ber-an .appnav button { flex: 0 0 auto; flex-direction: row; justify-content: flex-start; width: auto; border-radius: 8px; padding: 8px 12px; gap: 8px; text-align: start; min-height: 44px; font-size: 1rem; color: var(--ink); }
     html.ber-an .appnav button > span { white-space: normal; overflow: visible; text-overflow: clip; max-width: none; }
     html.ber-an .appnav .nav-hilfe { display: flex; }
-    html.ber-an .app { padding-inline-start: var(--seite); }
     html.ber-an .app > .shell, html.ber-an .app[data-ansicht="start"] > .shell { max-width: 1168px; padding-inline: 24px; }
   }
   /* ===== Design „Stil 4 – weich und übersichtlich“ (Standard seit 14.12.2026, Entscheidung David; src/design.js setzt html.design-weich in SoLo) =====
@@ -2152,20 +2150,17 @@
   html.design-weich .bw-f:not(.keine) { display: inline-block; padding: 1px 8px; border-radius: 6px; background: var(--dw-rot); color: var(--dw-rot-ink); }
   html.design-weich .bw-f.rot { box-shadow: inset 0 0 0 1px var(--dw-rot-rand2); }
   @media (min-width: 64em) { /* 1024 px */
-    html.design-weich.ber-an .appnav { background: var(--s4-seite); border-inline-end: 0; padding: 20px 12px; }
-    html.design-weich.ber-an .appnav .dw-marke { display: flex; align-items: center; gap: 10px; padding: 0 12px 16px; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--s4-seite-akt-t); }
+    html.design-weich.ber-an .appnav .dw-marke { display: flex; align-items: center; gap: 10px; padding: 0 16px 0 0; font-family: var(--font-display); font-size: 1.25rem; font-weight: 800; color: var(--ink); }
     html.design-weich.ber-an .appnav .dw-marke svg { width: 32px; height: 32px; border-radius: 10px; }
-    html.design-weich.ber-an .appnav button { color: var(--s4-seite-t); }
-    html.design-weich.ber-an .appnav button:hover { background: var(--s4-seite-hover); }
-    html.design-weich.ber-an .appnav button[aria-current="page"] { background: var(--s4-seite-akt); color: var(--s4-seite-akt-t); box-shadow: inset 3px 0 0 var(--dw-gruen); }
-    [dir="rtl"] html.design-weich.ber-an .appnav button[aria-current="page"], html.design-weich.ber-an[dir="rtl"] .appnav button[aria-current="page"] { box-shadow: inset -3px 0 0 var(--dw-gruen); }
+    html.design-weich.ber-an .appnav button:hover { background: var(--accent-soft); }
+    html.design-weich.ber-an .appnav button[aria-current="page"] { background: var(--accent-soft); color: var(--ink); font-weight: 700; box-shadow: none; }
     html.design-weich.ber-an .appnav [data-ansicht="ordner"] { display: none; }
     html.design-weich.ber-an .appnav .nav-fristen, html.design-weich.ber-an .appnav .nav-suche { display: flex; }
     html.design-weich.ber-an.bw-stat-an .appnav .nav-stat { display: flex; }
     html.design-weich.ber-an .appnav [data-ansicht="start"] > span:not(.nav-ber) { display: none; }
     html.design-weich.ber-an .appnav [data-ansicht="start"] > .nav-ber { display: inline !important; }
-    html.design-weich.ber-an .appnav .nav-hilfe { margin-top: auto; }
-    html.design-weich.ber-an.bw-nur-fristen .app[data-ansicht="start"] ~ .appnav [data-ansicht="start"], html.design-weich.ber-an.bw-nur-fristen .appnav [data-ansicht="start"][aria-current="page"] { background: transparent; color: var(--s4-seite-t); box-shadow: none; }
+    html.design-weich.ber-an .appnav .nav-hilfe { margin-inline-start: auto; }
+    html.design-weich.ber-an.bw-nur-fristen .app[data-ansicht="start"] ~ .appnav [data-ansicht="start"], html.design-weich.ber-an.bw-nur-fristen .appnav [data-ansicht="start"][aria-current="page"] { background: transparent; color: var(--ink); box-shadow: none; }
     /* Kopf mit Logo: die Seitenleiste zeigt SoLo; oben steht der Gruß (h1 bleibt für Vorleseprogramme), Lupe/Hilfe in der Seitenleiste */
     html.design-weich.ber-an .app[data-ansicht="start"] .top { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; margin: 0; padding: 0; }
     html.design-weich.ber-an .bw-kopf .bw-anz { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }

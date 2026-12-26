@@ -3,6 +3,7 @@
   "erg.f.einkommen": "=",
   "erg.f.vermoegen": "=",
   "erg.f.miete": "=",
+  "erg.f.unterhalt": "=",
   "erg.angeben": "=",
   "erg.siegel": "=",
   "erg.siegel.stand": "So aktuell sind die Zahlen: {stand}",

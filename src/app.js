@@ -878,6 +878,12 @@
   var langRest = null;
   function langNachholen() { var r = langRest; langRest = null; if (r) r.forEach(function (f) { f(); }); }
   function langVerborgen(el) { var a = el.closest('.ansicht'); return !!a && a.hidden; }
+  // Menü im Beratungsmodus: Die Fachkraft bedient es, also immer deutsch und links, auch wenn das Gespräch arabisch ist (David 26.12.2026). Sonst in der App-Sprache
+  function navSprache() {
+    var n = $('appnav'), de = document.documentElement.classList.contains('ber-an'); if (!n) return;
+    n.querySelectorAll('[data-t]').forEach(function (e) { var k = e.getAttribute('data-t'); e.textContent = de ? tDe(k) : t(k); });
+    if (de) { n.lang = 'de'; n.dir = 'ltr'; } else { n.removeAttribute('lang'); n.removeAttribute('dir'); }
+  }
   function applyLang(teilweise) {
     var rest = teilweise ? [] : null;
     langRest = null; // Ältere ausstehende Arbeit ist hiermit erledigt oder wird neu geplant
@@ -894,6 +900,7 @@
     texte('[data-t]', function (el) { el.textContent = t(el.getAttribute('data-t')); });
     texte('[data-t-aria]', function (el) { el.setAttribute('aria-label', t(el.getAttribute('data-t-aria'))); });
     texte('[data-t-ph]', function (el) { el.setAttribute('placeholder', t(el.getAttribute('data-t-ph'))); });
+    navSprache();
     if ($('zusatzRenteHint')) $('zusatzRenteHint').textContent = t('ek.zusatzRente.hint', freiMax('vorsorge')); // Höchstbetrag aus den Regeln (50 % Regelsatz), nicht fest im Text
     $('mappeDeNote').hidden = lang === 'de'; // Hinweis „Brief und Angabenblatt sind auf Deutsch“ nur bei anderer App-Sprache
     $('stand').textContent = t('stand', { stand: standL() });
@@ -1412,7 +1419,7 @@
     return p && p.kg && n > 0 ? { eur: p.kg.eur * n } : null;
   }
   // Karte „Möglich · Angaben fehlen noch“ (angabeFehlt in src/rules.js): welche Angaben fehlen (fehlt.einkommen, fehlt.vermoegen, fehlt.miete)
-  function fehltFelder(r) { return r.hl === 'angabeFehlt' ? r.tx.map(function (x) { return x[0]; }).filter(function (k) { return /^fehlt\.(einkommen|vermoegen|miete)$/.test(k); }).map(function (k) { return k.slice(6); }) : []; }
+  function fehltFelder(r) { return r.hl === 'angabeFehlt' ? r.tx.map(function (x) { return x[0]; }).filter(function (k) { return /^fehlt\.(einkommen|vermoegen|miete|unterhalt)$/.test(k); }).map(function (k) { return k.slice(6); }) : []; }
   function fehltText(felder) { return t('erg.fehlt', { liste: felder.map(function (f) { return t('erg.f.' + f); }).join(', ') }); }
   function zeile2(r) {
     if (r.level !== 'ja' && r.level !== 'vielleicht') return t('h.' + r.hl);
@@ -1461,7 +1468,7 @@
   }
   // ----- Fuß jeder Karte (UX-Benchmark 1.12.2026): „Jetzt angeben“, „Geprüft“-Siegel, deutsche Zweitfassung zum Einblenden -----
   // „Jetzt angeben“: Fragen je fehlender Angabe (Schritt für Schritt, src/schritte.js) bzw. Feld im Formular (Alles auf einer Seite)
-  var ANGEBEN_FRAGEN = { einkommen: ['ek1Art', 'ek1Brutto', 'ek1Netto', 'ek2Art', 'ek2Brutto', 'ek2Netto'], vermoegen: ['vermoegen'], miete: ['miete'] };
+  var ANGEBEN_FRAGEN = { einkommen: ['ek1Art', 'ek1Brutto', 'ek1Netto', 'ek2Art', 'ek2Brutto', 'ek2Netto'], vermoegen: ['vermoegen'], miete: ['miete'], unterhalt: ['unterhalt'] };
   function angebenFragen(felder) { var l = []; felder.forEach(function (f) { (ANGEBEN_FRAGEN[f] || []).forEach(function (id) { if (l.indexOf(id) < 0) l.push(id); }); }); return l; }
   // Frage noch offen? Netto nur, wenn es kein Brutto gibt (Lohn, Rente, Selbstständig: das Brutto genügt für die Einschätzung)
   function angebenOffen(id, s) {
@@ -1592,7 +1599,7 @@
   // für die Leistung mit dem höchsten geschätzten Betrag (oder die erste wahrscheinliche mit Antrag) und wo man ihn stellt.
   function naechsterHtml(results, wege) {
     var k = kartenReihe(results), felder = [], ids = [];
-    k.passt.forEach(function (r) { if (r.level !== 'ja' && r.level !== 'vielleicht') return; fehltFelder(r).forEach(function (f) { if (felder.indexOf(f) < 0) felder.push(f); }); if (fehltFelder(r).length) ids.push(r.id); });
+    k.passt.forEach(function (r) { if (r.level !== 'ja' && r.level !== 'vielleicht') return; var ff = fehltFelder(r).filter(function (f) { return f !== 'unterhalt'; }); /* nur für den Unterhaltsvorschuss nötig: steht an seiner Karte, hält den nächsten Schritt nicht auf */ ff.forEach(function (f) { if (felder.indexOf(f) < 0) felder.push(f); }); if (ff.length) ids.push(r.id); });
     var box = function (txt, knopfHtml) { return '<section class="naechst" id="naechst" aria-labelledby="h-naechst"><h3 id="h-naechst">' + esc(t('erg.next.h')) + '</h3><p>' + txt + '</p>' + knopfHtml + '</section>'; };
     if (felder.length) {
       felder = ['einkommen', 'miete', 'vermoegen'].filter(function (f) { return felder.indexOf(f) >= 0; });
@@ -3637,7 +3644,7 @@
     }
     if ($('hilfeBerTeil')) $('hilfeBerTeil').hidden = !an;
     // Berater-Arbeitsplatz (Startseite „Fälle“, Menü links am PC, src/faelle.js): nur mit gültiger Lizenz im Beratungsmodus, nie für Ratsuchende
-    document.documentElement.classList.toggle('ber-an', an && !VAR_PFLEGE);
+    document.documentElement.classList.toggle('ber-an', an && !VAR_PFLEGE); navSprache();
     if ($('v-start')) $('v-start').setAttribute('aria-labelledby', an && !VAR_PFLEGE ? 'bwH' : 'h-start');
     var lu = $('suLupeStart'); if (lu) { if (an && !VAR_PFLEGE) lu.title = t('bw.lupe'); else lu.removeAttribute('title'); } // zwei Suchen auf Start: Lupe = ganze App, Feld = Fälle
     if (window.Faelle) Faelle.zeichnen();
@@ -6928,6 +6935,7 @@
   // Dieselbe Sperre wie „Fälle“ (faelleAn): ohne gültige Lizenz, ohne Beratungsmodus und in der Ansicht für Ratsuchende steht nichts davon im DOM. Test [arbeitsplatz]
   if (window.Arbeitsplatz) {
     var apInhalt = function () { return started && edited && lastOut ? zsDe(function () { return kbInhalt(null); }) : null; };
+    var apErgebnis = function () { var i = apInhalt(), b = {}; if (!i) return null; i.hilfen.forEach(function (x) { b[x.id] = x.betrag; }); return lastOut.results.map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, stufe: r.level, betrag: b[r.id] || '' }; }); };
     Arbeitsplatz.init({
       blattZu: leisteBlattZu,
       an: faelleAn, ansicht: function () { return aktAnsicht; }, unterseite: function () { return usAktiv.ordner || ''; },
@@ -6936,7 +6944,22 @@
       ort: function () { return started && edited && person.ort ? String(person.ort).replace(/^\s*\d{5}\s*/, '') : ''; }, check: function () { return faelleAn() && started && edited ? state : null; },
       heute: function () { return Faelle._intern.tagStr(new Date()); }, datum: function (d) { return Fmt.datum(new Date(d + 'T12:00:00'), 'de'); },
       fristen: function () { var r = null; if (faelleAn()) Store.get('lotse.fristliste', function (v) { r = v; }); if (r == null || !window.FristenOrdner) return []; try { return FristenOrdner.normiere(r, Faelle._intern.tagStr(new Date())).e.filter(function (x) { return !x.erledigt; }); } catch (e) { return []; } },
-      ergebnis: function () { var i = apInhalt(), b = {}; if (!i) return null; i.hilfen.forEach(function (x) { b[x.id] = x.betrag; }); return lastOut.results.map(function (r) { return { id: r.id, name: Rules.NAMES[r.id] || r.name, stufe: r.level, betrag: b[r.id] || '' }; }); },
+      ergebnis: apErgebnis,
+      // Ergebnis mit den Angaben aus dem Reiter „Angaben“, ohne etwas zu speichern (Prüfung PC-Ansicht 26.12.2026). null: kein Unterschied, oder etwas ist erst zu klären (dann warnt der Arbeitsplatz wie bisher)
+      nachgerechnet: function (akte) {
+        if (!faelleAn() || !akte || !started || !edited || !window.AkteCheck) return null;
+        try {
+          var l = AkteCheck.unterschiede(state, akte, Faelle._intern.tagStr(new Date()), { alle: true }), ant = {}, r;
+          l.forEach(function (x) { if (x.setzt && (x.art === 'widerspruch' || x.vorgewaehlt)) ant[x.feld] = 'akte'; }); r = AkteCheck.anwenden(state, l, ant);
+          if (!r.uebernommen.length || r.plzNeu || r.nachfragen.length || r.offen.some(function (x) { return x.art === 'widerspruch' || x.art === 'unklar'; })) return null;
+          return kbMitVorgang({ 'lotse.state': { s: r.check, p: person } }, function () { syncEinkommen(); lastOut = varFilter(Rules.evaluate(state)); return apErgebnis(); });
+        } catch (e) { return null; }
+      },
+      // Gesprächssprache direkt im Fall wählen (zweisprachig: links Ratsuchende, rechts Deutsch); derselbe Schalter wie in den Einstellungen
+      gespraech: { an: function () { return faelleAn() && zsAn(); }, lang: function () { return lang; }, rtl: function () { return I18N[lang]['meta.dir'] === 'rtl'; }, t: t,
+        liste: function () { return [].map.call($('lang').options, function (o) { return [o.value, o.textContent]; }); },
+        setze: function (l) { if (!faelleAn()) return; if (l !== 'de' && !zsGesetzt) { zsGesetzt = true; Store.set('lotse.zweisprachig', '1'); } setLang(l, true, true); zsSchalter(); } },
+      unterlagenUe: function () { var i = started && edited && lastOut ? kbInhalt(null) : null; return i ? i.unterlagen.filter(function (x) { return x.items.length; }) : []; }, schritteUe: function () { var i = started && edited && lastOut ? kbInhalt(null) : null; return i ? i.hilfen.filter(function (x) { return x.schritt; }).map(function (x) { return { id: x.id, text: x.name + ': ' + x.schritt }; }) : []; },
       unterlagen: function () { var i = apInhalt(); return i ? i.unterlagen.filter(function (x) { return x.items.length; }) : []; },
       schritte: function () { var i = apInhalt(); return i ? i.hilfen.filter(function (x) { return x.schritt; }).map(function (x) { return { id: x.id, text: x.name + ': ' + x.schritt }; }) : []; },
       antraege: function () { return window.Antraege ? Antraege.liste().map(function (x) { return { id: x.id, text: I18N.de['ant.s.' + x.s] || '' }; }) : []; },

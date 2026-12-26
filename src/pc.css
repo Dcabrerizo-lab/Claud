@@ -136,3 +136,16 @@
   html.pc-rs.schrift-gross .app.sf-frage #pcSchritte, html.pc-rs.schrift-gross .app .pc-start > .pc-seite { margin: 0 0 24px; padding: 24px; border-radius: 16px; min-height: 0; } html.pc-rs.schrift-gross .pc-start-m, html.pc-rs.schrift-gross .pc-start > .pc-seite { flex: 1 1 100%; }
 }
 @media print { #pcStart, #pcSchritte, #pcErg, #pcSeiten { display: none !important; } } /* Im Druck wie bisher: alle Karten, keine Auswahlliste */
+
+/* ===== Gespräch in zwei Sprachen am PC (src/arbeitsplatz.js): links Ratsuchende, rechts Deutsch; schmaler untereinander ===== */
+.pc-sprache { display: flex; align-items: center; gap: 8px; } .pc-sprache label { color: var(--muted); font-size: var(--fs-s); } .pc-sprache select { min-height: 44px; border: 1px solid var(--field); border-radius: 8px; padding: 4px 10px; background: var(--surface); color: var(--ink); font: inherit; }
+.pc-zs { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px 32px; direction: ltr; align-items: start; min-width: 0; overflow-wrap: anywhere; } .pc-zs-kopf { margin: 0; padding: 6px 0; font-weight: 800; color: var(--muted); border-bottom: 2px solid var(--line); }
+.pc-zs-r { min-width: 0; } .pc-zs-r .aw-unten, .pc-zs-r .aw-weiter, .pc-zs-r .aw-link { display: none; } .pc-zs-r :disabled { opacity: 1; color: var(--ink); -webkit-text-fill-color: currentColor; cursor: default; }
+.pc-zs-ohne { grid-template-columns: minmax(0, 1fr); } .pc-zs-ohne > .pc-zs-kopf, .pc-zs-ohne > .pc-zs-r { display: none; } .pc-zs-listen { border-top: 1px solid var(--line); padding-top: 20px; } .pc-zs-listen p, .pc-zs-listen h3 { margin: 0; } .pc-zs-listen ul { margin: 4px 0 0; padding-inline-start: 20px; }
+@media (min-width: 64em) {
+  .app.ap-an.pc-zs-erg #cols > section:not(#ergebnis), .app.ap-an.pc-zs-erg #schritte { display: none !important; }
+  .app.ap-an.pc-mit-liste:not(.pm) #inhalt > #apKopf { grid-column: 1 / -1; grid-row: 1; } .app.ap-an.pc-mit-liste:not(.pm) #inhalt > #pcSeiten { grid-row: 2 / span 60; }
+  html.ber-an #apKopf:not([hidden]) { position: sticky; top: 0; z-index: 5; background: var(--surface); }
+}
+@media (min-width: 64em) and (max-height: 640px) { html.ber-an #apKopf:not([hidden]) { position: static; } } /* starke Vergrößerung: nichts verdecken (WCAG 2.4.11) */
+@media (min-width: 64em) { html:has(#apKopf:not([hidden])) { scroll-padding-top: 130px; } }

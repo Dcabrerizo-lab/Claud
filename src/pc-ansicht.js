@@ -23,8 +23,8 @@ var PcAnsicht = (function () {
   function zeichnen() {
     if (!ctx || !$('pcStart')) return; var ein = an(), a = ctx.ansicht(), app = $('app'), b = false; leiste(); if (a !== 'leistungen' || fall !== ctx.vorgang()) { alleFragen = false; fall = ctx.vorgang(); } klasse(document.documentElement, 'pc-rs', ein);
     if (ein && a === 'start') start(); else leeren('pcStart', 'start');
-    seitenliste(app, a); b = beraterErg(app, a); klasse(app, 'pc-fragen', b && alleFragen);
-    if (ein && a === 'leistungen' && app.classList.contains('sf-frage')) schritte(); else if (b && alleFragen) zurueckLeiste(); else leeren('pcSchritte', 'schritte');
+    seitenliste(app, a); b = beraterErg(app, a); var zs = !b && zweisprachig(app, a); klasse(app, 'pc-fragen', (b || zs) && alleFragen); klasse(app, 'pc-zs-erg', zs && !alleFragen);
+    if (ein && a === 'leistungen' && app.classList.contains('sf-frage')) schritte(); else if ((b || zs) && alleFragen) zurueckLeiste(); else if (zs) fragenLeiste(); else leeren('pcSchritte', 'schritte');
     if ((ein && a === 'leistungen' && app.classList.contains('sf-erg')) || (b && !alleFragen)) ergebnis(b); else { leeren('pcErg', 'erg'); frei(); }
   }
   // Leiste oben (bzw. links) steht am PC auch für Tab-Taste und Vorleseprogramme vor dem Inhalt; am Handy steht sie unten und bleibt dahinter
@@ -53,12 +53,16 @@ var PcAnsicht = (function () {
     if (a !== 'leistungen' || !weit() || !ctx.berater() || !app.classList.contains('ap-an') || app.classList.contains('pm') || document.querySelector('#cards .zs-rechts')) return false;
     var w = window.Schritte ? window.Schritte.weg() : ''; return (w === 'alles' || (w === 'schritt' && app.classList.contains('sf-erg'))) && ctx.ergebnis().some(function (x) { return !!karte(x.id); });
   }
+  // Zweisprachig: beide Sprachen über die ganze Breite, der Fragebogen kommt nur auf Wunsch dazu. Sonst stand das Ergebnis erst weit unten (Prüfung 26.12.2026)
+  function zweisprachig(app, a) { return a === 'leistungen' && weit() && ctx.berater() && app.classList.contains('ap-an') && !app.classList.contains('pm') && !!document.querySelector('#cards .zs-rechts') && !!window.Schritte && (window.Schritte.weg() === 'alles' || app.classList.contains('sf-erg')); }
+  function fragenLeiste() { var b = neu('pcSchritte', 'schritte', 'fragen'); if (!b) return; b.lang = 'de'; b.dir = 'ltr'; b.appendChild(knopf('pc-link', 'Alle Fragen des Checks öffnen', function () { if (window.Schritte.weg() === 'schritt') { window.Schritte.uebersicht(); return; } fragenAuf(true); if ($('pcFragenZu')) $('pcFragenZu').focus(); }, 'pcFragen')); }
   function fragenAuf(ein) { if (ein && !alleFragen) vorher = gewaehlt; if (!ein && !gewaehlt) gewaehlt = vorher; alleFragen = ein; if (!ein) letzter.schritte = ''; zeichnen(); } // danach wieder dieselbe Karte
   function zurueckLeiste() {
-    var b = neu('pcSchritte', 'schritte', 'zurueck'); if (!b) return; b.lang = 'de'; b.dir = 'ltr'; b.appendChild(knopf('pc-knopf', '← Zurück zum Ergebnis', function () { fragenAuf(false); if ($('pcAngaben')) $('pcAngaben').focus(); }, 'pcFragenZu'));
+    var b = neu('pcSchritte', 'schritte', 'zurueck'); if (!b) return; b.lang = 'de'; b.dir = 'ltr'; b.appendChild(knopf('pc-knopf', '← Zurück zum Ergebnis', function () { fragenAuf(false); var z = $('pcAngaben') || $('pcFragen'); if (z) z.focus(); }, 'pcFragenZu'));
   }
   // Fehlende Angaben des Checks: kurze Liste, jede mit Sprung zur Frage. Danach kommt das Ergebnis von selbst wieder
-  function fehlend() { var k = document.querySelector('#naechst [data-felder]'); return k ? { id: k.getAttribute('data-angeben'), felder: k.getAttribute('data-felder').split(' ').filter(Boolean) } : null; }
+  // Dazu Fragen, die nur eine Karte braucht (Unterhalt beim Unterhaltsvorschuss): Sie stehen nicht im „Nächsten Schritt“, die Fachkraft soll sie aber sehen (Prüfung 26.12.2026)
+  function fehlend() { var k = document.querySelector('#naechst [data-felder]'), u = document.querySelector('#c-uvg [data-felder~="unterhalt"]'), f = k ? k.getAttribute('data-felder').split(' ').filter(Boolean) : []; if (u) f.push('unterhalt'); return f.length ? { id: k ? k.getAttribute('data-angeben') : 'uvg', felder: f } : null; }
   function springe(id, felder) {
     if (window.Schritte.weg() === 'alles') { fragenAuf(true); setTimeout(function () { var f = document.activeElement; if (f && f.closest && f.closest('#form')) f.addEventListener('change', function () { setTimeout(function () { if (alleFragen) { gewaehlt = id; fragenAuf(false); } }, 0); }, { once: true }); }, 0); }
     ctx.angeben(id, felder);
@@ -102,7 +106,7 @@ var PcAnsicht = (function () {
       li.appendChild(k); ul.appendChild(li); });
     ul.addEventListener('keydown', function (e) { var k = [].slice.call(ul.querySelectorAll('button')), i = k.indexOf(document.activeElement), j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1; if (i < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return; e.preventDefault(); if (k[j]) k[j].focus(); }); b.appendChild(ul);
     if (ber) { // Fachkraft: Texte deutsch wie im übrigen Arbeitsplatz
-      if (o) { var fp = el('div', 'pc-fehlt'); fp.id = 'pcFehlt'; fp.appendChild(el('b', '', 'Fehlt noch:')); fp.lang = 'de'; o.felder.forEach(function (f) { var fk = knopf('pc-link', t('erg.f.' + f), function () { springe(o.id, [f]); }, 'pcF-' + f); fk.lang = ctx.lang().replace(/-e$/, ''); fp.appendChild(fk); }); b.appendChild(fp); }
+      if (o) { var fp = el('div', 'pc-fehlt'); fp.id = 'pcFehlt'; fp.appendChild(el('b', '', 'Fehlt noch:')); fp.lang = 'de'; o.felder.forEach(function (f) { var fk = knopf('pc-link', t('erg.f.' + f), function () { springe(f === 'unterhalt' ? 'uvg' : o.id, [f]); }, 'pcF-' + f); fk.lang = ctx.lang().replace(/-e$/, ''); fp.appendChild(fk); }); b.appendChild(fp); }
       var af = knopf('pc-link', 'Alle Fragen des Checks öffnen', function () { if (window.Schritte.weg() === 'schritt') { window.Schritte.uebersicht(); return; } fragenAuf(true); if ($('pcFragenZu')) $('pcFragenZu').focus(); }, 'pcAngaben'); af.lang = 'de'; b.appendChild(af); return;
     }
     b.appendChild(knopf('pc-link', t('sf.ueb.h') + ': ' + t('sf.aendern'), function () { window.Schritte.uebersicht(); }, 'pcAngaben'));

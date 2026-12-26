@@ -150,7 +150,16 @@ var AntragSprache = (function () {
     return function () { obs.disconnect(); kasten.removeEventListener('click', zurueck, true); kasten.removeAttribute('data-awt-l'); };
   }
   // Alle Texte aus der Akte (Namen, Orte, Freitext) als Menge: nie übersetzen
+  // Deutsche Kopie eines übersetzt angezeigten Kastens zum Mitlesen (Gespräch am PC, src/arbeitsplatz.js): dieselben Fragen und Antworten, nicht bedienbar, ohne eigene IDs und Gruppennamen
+  function kopie(k) {
+    var c = k.cloneNode(true); (function geh(a, b) {
+      if (a.nodeType === 3) { var o = original && original.get(a); if (o && o.an === a.nodeValue) b.nodeValue = o.de; return; } if (a.nodeType !== 1) return;
+      ATTR.forEach(function (n) { var de = a.getAttribute('data-awt-' + n); if (de !== null) b.setAttribute(n, de); }); ['id', 'for', 'name', 'lang', 'dir', 'aria-labelledby', 'aria-describedby', 'aria-controls', 'role', 'aria-live', 'tabindex'].forEach(function (n) { b.removeAttribute(n); });
+      [].slice.call(b.attributes).forEach(function (x) { if (x.name.indexOf('data-awt') === 0) b.removeAttribute(x.name); }); if (/^(INPUT|SELECT|TEXTAREA|BUTTON)$/.test(a.tagName)) { b.disabled = true; if ('value' in a) b.value = a.value; if ('checked' in a) b.checked = a.checked; }
+      if (a.tagName === 'DETAILS') b.open = a.open; for (var x = a.firstChild, y = b.firstChild; x && y; x = x.nextSibling, y = y.nextSibling) geh(x, y);
+    })(k, c); [].forEach.call(c.querySelectorAll('.aw-auf-deutsch'), function (x) { x.remove(); }); c.lang = 'de'; c.dir = 'ltr'; return c;
+  }
   function eigene(o) { var m = Object.create(null); (function geh(x) { if (typeof x === 'string') { var t = norm(x); if (t && /[^a-z0-9_:.-]/.test(t)) m[t] = true; } else if (x && typeof x === 'object') Object.keys(x).forEach(function (k) { geh(x[k]); }); })(o); return m; }
-  return { laden: laden, da: da, dazu: dazu, uebersetze: uebersetze, anzeigen: anzeigen, eigene: eigene, deutsch: deutsch, rtl: function (l) { return RTL.test(l); }, bereite: bereite, finde: function (f, s, e) { return finde(f, norm(s), e || {}, 0); } };
+  return { laden: laden, da: da, dazu: dazu, uebersetze: uebersetze, anzeigen: anzeigen, eigene: eigene, deutsch: deutsch, kopie: kopie, rtl: function (l) { return RTL.test(l); }, bereite: bereite, finde: function (f, s, e) { return finde(f, norm(s), e || {}, 0); } };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = AntragSprache;

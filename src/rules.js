@@ -1148,7 +1148,7 @@ const Rules = (function () {
       // Alter der Kinder bekannt: ausdrücklich angegeben (Frage „14 bis 17“ beantwortet) oder alle Kinder unter 6
       kidsAlter: !!inp.kidsAlter || (kids > 0 && kidsU6 === kids),
       kindKrank: !!inp.kindKrank, // ein Kind ist gerade krank, ein Elternteil kann deshalb nicht arbeiten
-      unterhaltFehlt, unterhaltDirekt,
+      unterhaltFehlt, unterhaltDirekt, unterhaltOffen: adults === 1 && kids > 0 && blank(inp.unterhalt) && !unterhaltFehlt && !(uvgWechsel && kids === 1),
       ausbildung: ['kind', 'kindBetrieb', 'ich'].indexOf(inp.ausbildung) >= 0 ? inp.ausbildung : '',
       // Widerspruch in den Angaben: Kind von 18 bis 24 „in Schule, Ausbildung oder Studium“, danach „Ist jemand in Ausbildung?“ ausdrücklich „Nein“
       jungOffen: young > 0 && !inp.ausbildung && inp.ausbildungNein === true,
@@ -2162,7 +2162,9 @@ const Rules = (function () {
     if (!h.unterhaltFehlt) {
       // Waisenrente eingetragen, Haken fehlt: Ein Elternteil ist wohl gestorben (§ 1 Abs. 1 Nr. 3 b UVG) -> wie mit Haken prüfen,
       // höchstens „möglich“, mit Hinweis auf den Haken
-      if (!(h.waisen > 0)) return mk(id, 'nein', 'vorausFehlt', [['uvg.unterhalt']]);
+      // Alleinerziehend und Unterhalt nicht beantwortet: keine Aussage statt „unwahrscheinlich“ (Prüfung PC-Ansicht 26.12.2026, Test [uvg-offen]). Leer ist nicht „zahlt genug“.
+      // Nicht bei Paaren (die zweite Person kann der andere Elternteil sein, § 1 Abs. 3 UVG) und nicht bei einem Kind im Wechselmodell
+      if (!(h.waisen > 0)) return h.unterhaltOffen ? mk(id, 'vielleicht', 'angabeFehlt', [['fehlt.unterhalt']]) : mk(id, 'nein', 'vorausFehlt', [['uvg.unterhalt']]);
       const r = uvgKarte(Object.assign({}, h, { unterhaltFehlt: true }), gg);
       return r.level === 'nein' ? r : mk(id, 'vielleicht', 'vielleicht', [['uvg.waisenHaken']].concat(r.tx));
     }

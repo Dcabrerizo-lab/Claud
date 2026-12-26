@@ -15,7 +15,7 @@
 /* exported Arbeitsplatz */
 var Arbeitsplatz = (function () {
   'use strict';
-  var ctx = null, tab = 'angaben', thema = '', eigenerOrdner = false, einlesen = false, platz = null, platzFall = '', spaeter = {}, offenKey = '', notizFall = '', breit = null, planung = null, warSicht = '', kopfStand = '', kasten = null, entfernt = null;
+  var ctx = null, tab = 'angaben', thema = '', eigenerOrdner = false, einlesen = false, platz = null, platzFall = '', spaeter = {}, offenKey = '', notizFall = '', breit = null, planung = null, warSicht = '', kopfStand = '', kasten = null, entfernt = null, gespraechZu = null, warLang = '';
   var REITER = [['angaben', 'Angaben'], ['ergebnis', 'Ergebnis'], ['antraege', 'Anträge'], ['pflege', 'Pflege'], ['briefe', 'Briefe und Bescheide'], ['fristen', 'Fristen'], ['ordner', 'Ordner und Weitergabe']];
   var THEMEN = [['personen', 'Personen'], ['einkommen', 'Einkommen und Ausgaben'], ['wohnen', 'Wohnen'], ['vermoegen', 'Vermögen'], ['lagen', 'Gesundheit und besondere Lagen'], ['antrag', 'Zu den einzelnen Anträgen'], ['stand', 'Stimmt das noch?'], ['konto', 'Konto und Nummern']];
   // Seite einer Frage (src/fragen/*.js) → Thema. Nicht genannte Seiten stehen unter „Zu den einzelnen Anträgen“
@@ -91,7 +91,7 @@ var Arbeitsplatz = (function () {
   function an() { return !!ctx && ctx.an() && weit() && !!ctx.fall(); }
   // Werte vom Papier noch nicht übernommen: erst einmal stehen bleiben (AntragswegApp.bleibt)
   function bleibt() { var a = window.AntragswegApp; return !!(a && a.bleibt && a.bleibt()); }
-  function zu() { platz = null; platzFall = ''; offenKey = ''; var a = window.AntragswegApp; if (a && a.platzZu) a.platzZu(); }
+  function zu() { if (gespraechZu) gespraechZu(); platz = null; platzFall = ''; offenKey = ''; var a = window.AntragswegApp; if (a && a.platzZu) a.platzZu(); }
   // Nur bei echter Änderung setzen: Auch gleiches Setzen meldet der Beobachter, das ergäbe eine Endlosschleife
   function klasse(n, ein) { var l = $('app').classList; if (l.contains(n) !== ein) l[ein ? 'add' : 'remove'](n); }
   function leeren() { ['apKopf', 'apFlaeche'].forEach(function (id) { var b = $(id); if (b && (b.firstChild || !b.hidden)) { b.textContent = ''; b.hidden = true; } }); klasse('ap-an', false); klasse('ap-flaeche', false); if (warSicht) zu(); warSicht = ''; kopfStand = ''; }
@@ -100,18 +100,34 @@ var Arbeitsplatz = (function () {
   function zeichnen() {
     var app = $('app'); if (!ctx || !app || !$('apKopf')) return; var s = an() ? sicht() : ''; if (einlesen && ctx.ansicht() !== 'ordner') einlesen = eigenerOrdner = false; if (!s) { leeren(); return; }
     var f = ctx.fall(), flaeche = s === 'angaben' || s === 'antraege', b = $('apFlaeche'); if (platzFall && platzFall !== f.id) { zu(); thema = ''; spaeter = {}; }
+    var gl = spricht() + ctx.gespraech.lang(); if (warLang !== gl) { warLang = gl; if (warSicht) { zu(); warSicht = ''; } } // Gesprächssprache gewechselt: Fläche neu, Angefangenes bleibt als Entwurf
     klasse('ap-an', true); klasse('ap-flaeche', flaeche); if (app.classList.contains('pm')) { kopf(s, f); platz = null; platzFall = ''; warSicht = 'blatt'; return; } // Blatt offen (Antrag, Mappe): Kopf und Fläche ruhen
     kopf(s, f); var neu = warSicht !== s + f.id; warSicht = s + f.id; if (!flaeche) { if (!b.hidden) { b.textContent = ''; b.hidden = true; zu(); } return; }
     if (!neu && platz && platz.meins()) return; // steht schon: angefangene Eingaben nicht überschreiben
     b.hidden = false; aufbauen(s, true);
   }
   function kopf(s, f) {
-    var k = $('apKopf'), fokus = document.activeElement && k.contains(document.activeElement) ? document.activeElement.id : '', z = el('div', 'pc-kopfzeile'), ha = haushaltAkte(akteLesen(), ctx.heute()), hc = ctx.haushalt(), h = ha ? haushaltText(ha) + (ctx.ort() ? ' · ' + ctx.ort() : '') : hc ? hc + (ctx.ort() ? ' · ' + ctx.ort() : '') + ' (laut Check)' : '', fr = fristText(ctx.fristen(), ctx.heute(), ctx.datum), neu, ende; ende = !!(window.StatBeratung && StatBeratung.an()); neu = [s, f.id, f.name, h, fr.alt, fr.neu, ende].join('|'); if (neu === kopfStand && k.firstChild) return; kopfStand = neu; k.hidden = false; k.textContent = ''; k.lang = 'de'; k.dir = 'ltr';
+    var k = $('apKopf'), fokus = document.activeElement && k.contains(document.activeElement) ? document.activeElement.id : '', z = el('div', 'pc-kopfzeile'), ha = haushaltAkte(akteLesen(), ctx.heute()), hc = ctx.haushalt(), h = ha ? haushaltText(ha) + (ctx.ort() ? ' · ' + ctx.ort() : '') : hc ? hc + (ctx.ort() ? ' · ' + ctx.ort() : '') + ' (laut Check)' : '', fr = fristText(ctx.fristen(), ctx.heute(), ctx.datum), neu, ende; ende = !!(window.StatBeratung && StatBeratung.an()); neu = [s, f.id, f.name, h, fr.alt, fr.neu, ende, ctx.gespraech.lang()].join('|'); if (neu === kopfStand && k.firstChild) return; kopfStand = neu; k.hidden = false; k.textContent = ''; k.lang = 'de'; k.dir = 'ltr';
     z.appendChild(knopf('pc-link', '← Alle Fälle', function () { if (bleibt()) return; if (ctx.blattZu) ctx.blattZu(); ctx.gehe('start'); }, 'apZurueck')); z.appendChild(el('h2', 'pc-titel', (/^fall\b/i.test(f.name) ? '' : 'Fall ') + f.name)); var inf = el('p', 'pc-info', h ? h + ' · ' : ''); if (fr.alt) { inf.appendChild(el('span', 'pc-abgelaufen', fr.alt)); inf.appendChild(document.createTextNode(' · ')); } inf.appendChild(document.createTextNode(fr.neu)); z.appendChild(inf);
-    z.appendChild(knopf('pc-knopf', 'Mit Klient ansehen', function () { if (bleibt()) return; if (ctx.blattZu) ctx.blattZu(); ctx.gehe('klient'); }, 'apKlient')); if (ende) { var eb = knopf('pc-knopf', 'Beratung abschließen', function () { if (bleibt()) return; if (ctx.blattZu && s !== 'abschluss') ctx.blattZu(); StatBeratung.oeffnen('apEnde'); }, 'apEnde'); if (s === 'abschluss') eb.setAttribute('aria-current', 'page'); z.appendChild(eb); } k.appendChild(z);
+    z.appendChild(sprachwahl()); z.appendChild(knopf('pc-knopf', 'Mit Klient ansehen', function () { if (bleibt()) return; if (ctx.blattZu) ctx.blattZu(); ctx.gehe('klient'); }, 'apKlient')); if (ende) { var eb = knopf('pc-knopf', 'Beratung abschließen', function () { if (bleibt()) return; if (ctx.blattZu && s !== 'abschluss') ctx.blattZu(); StatBeratung.oeffnen('apEnde'); }, 'apEnde'); if (s === 'abschluss') eb.setAttribute('aria-current', 'page'); z.appendChild(eb); } k.appendChild(z);
     var n = el('nav', 'pc-reiter'); n.setAttribute('aria-label', 'Bereiche des Falls');
     REITER.forEach(function (r) { var b = knopf('pc-reiter-k', r[1], function () { if (!bleibt()) waehlen(r[0]); }, 'apR-' + r[0]); if (r[0] === s || (s === 'antragsliste' && r[0] === 'antraege')) b.setAttribute('aria-current', 'page'); n.appendChild(b); });
     n.addEventListener('keydown', function (e) { pfeile(e, [].slice.call(n.children), 'ArrowLeft', 'ArrowRight'); }); k.appendChild(n); if (fokus) fokusAuf($(fokus));
+  }
+  // ---------- Gespräch in zwei Sprachen (Prüfung PC-Ansicht 26.12.2026): links die Sprache der Ratsuchenden, rechts Deutsch ----------
+  function spricht() { return !!ctx.gespraech && ctx.gespraech.an(); }
+  function sprachwahl() {
+    var w = el('div', 'pc-sprache'), l = el('label', '', 'Gespräch auf'), s = el('select'); s.id = 'apSprache'; l.htmlFor = s.id; ctx.gespraech.liste().forEach(function (x) { var o = new Option(x[1], x[0]); o.lang = x[0]; s.appendChild(o); }); s.value = spricht() ? ctx.gespraech.lang() : 'de';
+    if (!spricht() && ctx.gespraech.lang() !== 'de') s.value = ctx.gespraech.lang(); s.addEventListener('change', function () { if (bleibt()) { s.value = ctx.gespraech.lang(); return; } ctx.gespraech.setze(s.value); planen(); }); w.appendChild(l); w.appendChild(s); return w;
+  }
+  function zweiKoepfe(w) { var a = el('p', 'pc-zs-kopf', ctx.gespraech.t('kb.gs.links')), b = el('p', 'pc-zs-kopf', 'Deutsch'); a.lang = ctx.gespraech.lang(); a.dir = ctx.gespraech.rtl() ? 'rtl' : 'ltr'; w.appendChild(a); w.appendChild(b); }
+  // Links wird geantwortet, rechts steht dasselbe auf Deutsch zum Mitlesen. Gibt es keine Übersetzung, bleibt die Seite einspaltig deutsch
+  function nebeneinander(m) {
+    var w = el('div', 'pc-zs'), re = el('div', 'pc-zs-r'), S = window.AntragSprache, l = ctx.gespraech.lang(), k = kasten, ende = null, uhr = null, obs = null, aus = false; m.appendChild(w); if (!S) { w.appendChild(k); return; }
+    zweiKoepfe(w); w.appendChild(k); w.appendChild(re); if (gespraechZu) gespraechZu();
+    var male = function () { uhr = null; if (aus || !k.isConnected) return; re.textContent = ''; re.appendChild(S.kopie(k)); }, bald = function () { if (!uhr) uhr = setTimeout(male, 30); };
+    gespraechZu = function () { aus = true; gespraechZu = null; clearTimeout(uhr); if (obs) obs.disconnect(); if (ende) ende(); k.removeEventListener('input', bald); k.removeEventListener('change', bald); };
+    S.laden(l, function (ok) { if (aus) return; if (!ok) { w.classList.add('pc-zs-ohne'); return; } ende = S.anzeigen(k, l, function () { return S.eigene([(platz || {}).akte || {}]); }); obs = new MutationObserver(bald); obs.observe(k, { childList: true, subtree: true, characterData: true, attributes: true }); k.addEventListener('input', bald); k.addEventListener('change', bald); male(); });
   }
   function waehlen(r) {
     if (ctx.blattZu && $('app').classList.contains('pm')) ctx.blattZu(); zu(); warSicht = ''; if (r === 'angaben' || r === 'antraege') { tab = r; eigenerOrdner = false; ctx.gehe('flaeche'); } else { eigenerOrdner = r === 'ordner'; ctx.gehe(r); } planen();
@@ -141,7 +157,7 @@ var Arbeitsplatz = (function () {
     if (thema === 'personen' && !hh) kz.appendChild(knopf('pc-knopf', 'Personen ändern', function () { offenKey = ''; Antragsfragen.gehe('haushalt'); hin(); }, 'apPersonen'));
     var mein = l.filter(function (z) { return themaVon(z) === thema; }); var offen = !hh && thema !== 'konto' ? mein.filter(function (z) { return z.offen && !z.hinweis && !spaeter[z.key]; })[0] : null, tb = thema !== 'konto' && mein.length ? tabelle(mein) : null; if (tb && !offen) m.appendChild(tb);
     if (!platz.ids.length && !hh) { var p = el('div', 'pc-hinweis'); p.appendChild(el('p', '', 'Noch kein Antrag für diesen Fall gewählt. Danach stehen hier die passenden Fragen.')); p.appendChild(knopf('pc-knopf', 'Antrag wählen', function () { waehlen('antraege'); })); m.appendChild(p); }
-    kasten.textContent = ''; m.appendChild(kasten); if (tb && offen) { m.appendChild(tb); } b.appendChild(m); b.appendChild(moeglich());
+    kasten.textContent = ''; if (gespraechZu) gespraechZu(); if (spricht()) { b.className = 'pc-spalten pc-zwei'; nebeneinander(m); } else m.appendChild(kasten); if (tb && offen) { m.appendChild(tb); } b.appendChild(m); if (!spricht()) b.appendChild(moeglich()); // Im Gespräch liest die Klientin mit: Notiz und Einschätzung bleiben weg
     if (thema === 'konto') { platz.konto(); if (fokus) hin(); return; } if (hh) { Antragsfragen.gehe('haushalt'); if (fokus) hin(); return; }
     if (offen) { offenKey = offen.key; Antragsfragen.bearbeiten(offen.key); } else fertigZeile(zahl, da); if (fokus) fokusAuf(h);
   }
@@ -190,7 +206,7 @@ var Arbeitsplatz = (function () {
     e.forEach(function (x) { if (!STUFE[x.stufe]) return; if (x.stufe === 'nein') { nein.push(x); return; } var li = el('li'), z = el('div', 'pc-zeile'); z.appendChild(el('b', '', x.name)); z.appendChild(el('span', STUFE[x.stufe][1], STUFE[x.stufe][0])); li.appendChild(z); if (/\d/.test(x.betrag)) li.appendChild(el('span', 'pc-klein', x.betrag)); ul.appendChild(li); });
     r.appendChild(ul.firstChild ? ul : el('p', '', 'Nach dem Check zurzeit nichts wahrscheinlich oder möglich.'));
     if (nein.length) { var d = el('details', 'pc-mehr'), u2 = el('ul', 'pc-liste'); d.appendChild(el('summary', '', 'Eher nicht: ' + nein.length)); nein.forEach(function (x) { u2.appendChild(el('li', '', x.name)); }); d.appendChild(u2); r.appendChild(d); }
-    r.appendChild(el('p', 'pc-klein', live ? 'Gerechnet mit den Angaben dieses Falls.' : 'Aus dem Leistungs-Check. Was du hier unter „Angaben“ änderst, ändert den Check nicht von selbst.')); r.appendChild(knopf('pc-link', 'Check und Einzelheiten öffnen', function () { waehlen('ergebnis'); })); r.appendChild(notiz()); return r;
+    r.appendChild(el('p', 'pc-klein', live ? 'Neu gerechnet mit den Angaben dieses Falls. Unter „Ergebnis“ kannst du sie übernehmen.' : 'Aus dem Leistungs-Check. Was du hier unter „Angaben“ änderst, ändert den Check nicht von selbst.')); r.appendChild(knopf('pc-link', 'Check und Einzelheiten öffnen', function () { waehlen('ergebnis'); })); r.appendChild(notiz()); return r;
   }
   // Kurze Notiz: bleibt auf dem Gerät, steht in keinem Antrag, keinem Blatt und keiner Weitergabe
   function notiz() {
@@ -201,6 +217,13 @@ var Arbeitsplatz = (function () {
   }
 
   // ---------- Anträge ----------
+  // Unterlagen und nächste Schritte, je Zeile in beiden Sprachen
+  function zweisprachigeListen(sp, un, sch, nur) {
+    var l = ctx.gespraech.lang(), r = ctx.gespraech.rtl() ? 'rtl' : 'ltr', uu = ctx.unterlagenUe().filter(nur), su = ctx.schritteUe().filter(nur); sp.className = 'pc-zs pc-zs-listen'; if (!un.length && !sch.length) return; zweiKoepfe(sp);
+    var zelle = function (e, ue) { if (ue) { e.lang = l; e.dir = r; } sp.appendChild(e); }, bau = function (x) { var d = el('div'); d.appendChild(el('p', 'pc-fett', x.name)); var u = el('ul'); x.items.forEach(function (i) { u.appendChild(el('li', '', i)); }); d.appendChild(u); return d; }, da = function (liste, id) { return liste.filter(function (y) { return y.id === id; })[0]; };
+    if (un.length) { zelle(el('h3', 'pc-h3', ctx.gespraech.t('kb.teil.unterlagen')), true); zelle(el('h3', 'pc-h3', 'Unterlagen, die noch fehlen')); } un.forEach(function (x) { zelle(bau(da(uu, x.id) || x), !!da(uu, x.id)); zelle(bau(x)); });
+    if (sch.length) { zelle(el('h3', 'pc-h3', ctx.gespraech.t('eb.col.schritt')), true); zelle(el('h3', 'pc-h3', 'Nächste Schritte')); } sch.forEach(function (x) { var y = da(su, x.id); zelle(el('p', '', (y || x).text), !!y); zelle(el('p', '', x.text)); });
+  }
   function doppelt(id, hier) { return (id === 'hlu' && hier.indexOf('gsa') >= 0) || (id === 'bab' && hier.indexOf('bafoeg') >= 0); } // derselbe Antrag
   function antraege(A, fokus) {
     if (!an() || !platz || !platz.meins()) { leeren(); planen(); return; }
@@ -215,7 +238,7 @@ var Arbeitsplatz = (function () {
       if (!A.tabelleKann(id)) { zeile(id, st || 'eigener Ablauf', 'pc-grau', 'Die Fragen stehen im Antrag selbst', 'Ausfüllen', false, function () { A.oeffnen(id); }); return; }
       var s = hh ? { offen: 1, ende: '' } : Antragsfragen.antragStand(platz.tabelle(id)), n = hh ? 'Personen noch offen' : s.offen === 1 ? '1 Frage offen' : s.offen + ' Fragen offen';
       if (s.ende) zeile(id, 'passt zurzeit nicht', 'pc-grau', s.ende, 'Ansehen', false, function () { A.oeffnen(id); });
-      else if (s.offen) zeile(id, (st ? st + ', ' : '') + n, 'pc-offen', 'Fragen unter „Angaben“', 'Beantworten', false, function () { waehlen('angaben'); });
+      else if (s.offen) zeile(id, (st === 'Vorbereitet' ? 'Begonnen, ' : st ? st + ', ' : '') + n, 'pc-offen', 'Fragen unter „Angaben“', 'Beantworten', false, function () { waehlen('angaben'); });
       else if (A.veraltet(id) && (!st || st === 'Vorbereitet')) zeile(id, 'Angaben geändert', 'pc-offen', 'Formulare neu erstellen', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
       else zeile(id, (st ? st + ', ' : '') + 'Angaben vollständig', 'pc-gut', 'Prüfen, ausfüllen, unterschreiben', 'Prüfen und ausfüllen', true, function () { A.oeffnen(id); });
     });
@@ -229,15 +252,16 @@ var Arbeitsplatz = (function () {
     var rest = A.alle().filter(function (id) { return A.tabelleKann(id) && hier.indexOf(id) < 0 && !auch.some(function (x) { return x.id === id; }); });
     if (rest.length) { var f = el('div', 'pc-zeile pc-wahl'), lb = el('label', '', 'Anderen Antrag wählen'), se = el('select'); se.id = 'apAnderer'; lb.htmlFor = se.id; se.appendChild(new Option('Bitte wählen', '')); rest.forEach(function (id) { se.appendChild(new Option(ctx.name(id), id)); }); f.appendChild(lb); f.appendChild(se); f.appendChild(knopf('pc-knopf', 'Aufnehmen', function () { if (se.value) aufnehmen(se.value); else se.focus(); }, 'apAndererOk')); m.appendChild(f); }
     var nur = function (x) { return hier.indexOf(x.id) >= 0; }, un = ctx.unterlagen().filter(nur), sch = ctx.schritte().filter(nur), sp = el('div', 'pc-halb');
+    if (spricht()) { zweisprachigeListen(sp, un, sch, nur); un = sch = []; }
     if (un.length) { var d1 = el('section'); d1.appendChild(el('h3', 'pc-h3', 'Unterlagen, die noch fehlen')); un.forEach(function (x) { d1.appendChild(el('p', 'pc-fett', x.name)); var ul = el('ul'); x.items.forEach(function (i) { ul.appendChild(el('li', '', i)); }); d1.appendChild(ul); }); sp.appendChild(d1); }
     if (sch.length) { var d2 = el('section'), ol = el('ol'); d2.appendChild(el('h3', 'pc-h3', 'Nächste Schritte')); sch.forEach(function (x) { ol.appendChild(el('li', '', x.text)); }); d2.appendChild(ol); sp.appendChild(d2); }
-    if (sp.firstChild) m.appendChild(sp); b.appendChild(m); b.appendChild(moeglich()); // Rechenweg und „Was wäre, wenn?“ stehen im Reiter „Ergebnis“ an den Karten (src/rechenweg-lader.js), nicht doppelt hier
+    if (sp.firstChild) m.appendChild(sp); b.appendChild(m); if (!spricht()) b.appendChild(moeglich()); // Rechenweg und „Was wäre, wenn?“ stehen im Reiter „Ergebnis“ an den Karten (src/rechenweg-lader.js), nicht doppelt hier
     if (fokus) fokusAuf(h);
   }
 
   function init(c) {
     ctx = c; var app = $('app'), o = $('v-ordner'); if (!app || !window.MutationObserver) return; var M = window.MutationObserver;
-    new M(planen).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] }); new M(planen).observe(app, { attributes: true, attributeFilter: ['data-ansicht', 'class'] }); if (o) new M(planen).observe(o, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
+    new M(planen).observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'lang'] }); new M(planen).observe(app, { attributes: true, attributeFilter: ['data-ansicht', 'class'] }); if (o) new M(planen).observe(o, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
     weit(); if (breit && breit.addEventListener) breit.addEventListener('change', planen); planen();
   }
   // Fall gewechselt, gelöscht oder gesperrt, Ansicht für Ratsuchende, Beratungsmodus aus: sofort leer, danach neu
