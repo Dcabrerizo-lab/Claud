@@ -7349,6 +7349,47 @@
    "stufe": 1
   },
   {
+   "id": "bf-kleine-listen-2",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Kleine Listen aus der Übergabe: Frist aus einem Brief nach berichtigtem Datum ersetzt die vorher gemerkte, „Rückgängig“ holt sie zurück, zwei Briefe bleiben zwei Fristen; Briefdatum und Ankunftstag bleiben beide änderbar; Aufrechnung beim Sozialamt mit Grenze 30 % der Regelbedarfsstufe 1 je Person (§ 26 Abs. 2 SGB XII), Jobcenter unverändert; „Miete inkl. Strom“ mit Hinweis; Paar mit gleicher Einkommensart: Person nur bei deutlicher Nähe vorgewählt (auch Zweitjob), sonst fragt SoLo; Kind ab 18 gezählt, aber „niemand in Ausbildung“: Kindergeld, Kinderzuschlag, Bildung und Teilhabe nicht „wahrscheinlich“, mit Begründung (13 Sprachen) – je mit Gegenprobe",
+   "herkunft": "Auftrag David 25.12.2026 (offene kleine Punkte abarbeiten)",
+   "art": "automatisch",
+   "risiko": "mittel",
+   "test": [
+    "test/test-kleine-listen-2.js#kl-frist",
+    "test/test-kleine-listen-2.js#kl-aufr",
+    "test/test-kleine-listen-2.js#kl-konto",
+    "test/test-kleine-listen-2.js#kl-jung"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
+   "id": "bf-frist-fremd",
+   "bereich": "Brief/Fristen",
+   "pruefung": "Zwei Briefe derselben Stelle mit demselben Tag (oder eine selbst eingetragene gleiche Frist): „steht schon in Mein Ordner“, danach Datum berichtigt → die vorhandene Frist bleibt, nur die in diesem Kasten neu gemerkte wird ersetzt, auch nach „Rückgängig“",
+   "herkunft": "Opus-Prüfung 26.12.2026, Fund K1 (ernst, Datenverlust)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-kleine-listen-2.js#kl-fremd"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "turnus": "jede Änderung",
+   "wer": [
+    "github"
+   ],
+   "stufe": 1
+  },
+  {
    "id": "bf-p4-kleine-listen",
    "bereich": "Brief/Fristen",
    "pruefung": "Kleine Listen der Prüfrunden 8 und 9: heutiger Tag nach der Uhr des Geräts statt Weltzeit; Name des Ordners in Hinweisen wie in der Navigation (13 Sprachen); keine alte Meldung nach dem Löschen eines Vorgangs; kein doppelter Name beim Empfangen; Antrag auf Höherstufung nie als Widerspruch oder Bescheid bezeichnet; Kontoauszug (Frage nach dem Monat bleibt im Zweifel, Verdienstausfall kein Lohn, Rücklastschrift mit Grundtext, Miete inkl. Nebenkosten, Betrag neben negativem Saldo, Person beim Paar, kein Haken ohne Zutun); Alter des Kindes nach „Alles leeren“; fertiges Schreiben weg beim Wechsel der Art; Statistik mit neuer Gerätekennung nach dem Zurücksetzen – je mit Gegenprobe",

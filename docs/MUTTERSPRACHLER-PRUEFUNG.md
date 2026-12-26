@@ -4,6 +4,8 @@ Stand: 14.12.2026. Schlüssel, die neu dazugekommen oder geändert und noch von 
 Die Excel-Pakete für Ehrenamtliche (`node tools/sprachpakete.js`, Anleitung `docs/SPRACHPRUEFUNG.md`) enthalten sie automatisch.
 Nach der Prüfung die Zeilen hier streichen. Begriffe wurden gegen die bestehenden Übersetzungen der App abgeglichen (siehe je Abschnitt).
 
+**Nur auf Deutsch (Entscheidung David 25.12.2026):** die Statistik der Beratungsstelle (`st.*`, Knopf „Beratung abschließen“ `bw.kz.ende`, Kennzahl `bw.kpi.beratungen`,
+gesamtes `src/stat-beratung.js`). Nicht übersetzen, nichts zu prüfen. Liste: `NUR_DEUTSCH` in `scripts/build.js`; die Stellen tragen `lang="de" dir="ltr"`.
 
 ## ZUERST PRÜFEN, schützt Menschen: Wohnort vor dem anderen Elternteil geheim (26.12.2026, alle 12 Sprachen)
 
@@ -40,9 +42,6 @@ Nach der Gegenprüfung durch eine zweite Instanz (Rückübersetzung, 26.12.2026)
 
 „Der andere Elternteil“ ist bewusst ohne Geschlecht übersetzt: ar الطرف الآخر من الوالدين, fa پدر یا مادر دیگر, ps بل والد یا والده. In älteren Texten des Antragswegs steht noch ar الوالد الآخر, fa والد دیگر, ps بل والد. Klingt das nach „Vater“?
 
-**Nur auf Deutsch (Entscheidung David 25.12.2026):** die Statistik der Beratungsstelle (`st.*`, Knopf „Beratung abschließen“ `bw.kz.ende`, Kennzahl `bw.kpi.beratungen`,
-gesamtes `src/stat-beratung.js`). Nicht übersetzen, nichts zu prüfen. Liste: `NUR_DEUTSCH` in `scripts/build.js`; die Stellen tragen `lang="de" dir="ltr"`.
-
 ## Design „Stil 4“, Startseite (Schlüssel `dw.*` in `src/lang/bausteine/<Sprache>.json`)
 
 Abgleich mit der App: „Check“ wie `rules.sum`, „Frist“ wie `fri.h`, „Bescheid prüfen“ wie `ant.bescheid`, „Antragsmappe“ wie `ordner.mappe`, „Ausfüllhilfe“ wie `afh.ui.h`, „Pflegegrad“ wie `pflege.n` (fa, fa-AF, ps, so: deutsches Fachwort wie in der App). Anrede: Du-Form der App bzw. neutral (Knöpfe als Befehl wie `akt.antrag`); Persisch, Dari, Paschtu höflich. Gruß „Hallo“ neutral übersetzt (ru „Здравствуйте“, pl „Dzień dobry“). Arabisch, Persisch, Dari, Paschtu: von rechts nach links.
@@ -77,6 +76,10 @@ Sie-Form bzw. höfliche Form, sachlich. Begriffe wie in der Berater-Startseite: 
 | `bw.nurFristen` | Nur Fälle mit offener Frist | Only cases with an open deadline | Uniquement les cas avec un délai en cours | Tylko sprawy z otwartym terminem | Doar cazurile cu termen deschis | Только дела с открытым сроком | Лише справи з відкритим строком | Yalnızca açık süresi olan dosyalar | الحالات ذات المهلة المفتوحة فقط | فقط پرونده‌های دارای مهلت باز | فقط پرونده‌های دارای مهلت باز | یوازې هغه دوسیې چې خلاصه موده لري | Kaliya kiisaska leh muddo furan |
 | `bw.alle` | Alle Fälle zeigen | Show all cases | Afficher tous les cas | Pokaż wszystkie sprawy | Afișați toate cazurile | Показать все дела | Показати всі справи | Tüm dosyaları göster | عرض كل الحالات | نمایش همهٔ پرونده‌ها | نمایش همهٔ پرونده‌ها | ټولې دوسیې وښایئ | Muuji dhammaan kiisaska |
 | `bw.leer2` | Legen Sie oben einen neuen Fall an oder übernehmen Sie Angaben, die Ratsuchende Ihnen geschickt haben. | Create a new case above or take over details a client sent you. | Créez un nouveau cas ci-dessus ou reprenez les données qu’une personne conseillée vous a envoyées. | Proszę utworzyć nową sprawę powyżej lub przejąć dane przesłane przez klienta. | Creați mai sus un caz nou sau preluați datele trimise de un client. | Создайте новое дело выше или примите данные, которые прислал клиент. | Створіть нову справу вище або прийміть дані, які надіслав клієнт. | Yukarıdan yeni bir dosya açın veya danışanların size gönderdiği bilgileri alın. | أنشئ حالة جديدة في الأعلى أو استلم البيانات التي أرسلها إليك طالبو المشورة. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | در بالا پرونده جدیدی بسازید یا اطلاعاتی را که مراجعان فرستاده‌اند دریافت کنید. | پورته نوې دوسیه جوړه کړئ یا هغه معلومات واخلئ چې مراجعه کوونکو تاسو ته لېږلي. | Kor ka samee kiis cusub ama qaado xogta ay kuu soo direen dadka la taliyay. |
+
+## Kleine Listen (25.12.2026)
+
+Fünf neue Texte in 12 Sprachen, von Claude übersetzt, noch von keinem Muttersprachler gelesen: `fri.ersetzt` (`src/lang/fristen/`), `t.kindergeld.jungOffen` und `t.kiz.jungOffen` (`src/lang/<Sprache>.json`), `kto.ui.mieteStrom` und `kto.ui.personFrage` (`src/lang/kontoauszug/`).
 
 ## Antragsweg, Farsi und Paschtu: unsichere Stellen (Vier-Augen-Prüfung der Risikosätze, 25.12.2026)
 
