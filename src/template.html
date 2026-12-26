@@ -61,7 +61,7 @@
       --bad: #ffb3a3; --bad-bg: #45201a; --na: #aebdb5; --na-bg: #1d3029; --hint: #d6ebdd; --hint-bg: #1a3a30; --hint-rand: #7fb39f; --focus: #ffffff;
       --c-leistungen-t: #c8e3ce; --c-briefe-t: #c8e3ce; --c-pfaendung-t: #c8e3ce; --c-sparen-t: #c8e3ce; --c-pflege-t: #c8e3ce; --c-ausziehen-t: #c8e3ce;
       --bad-on: #12261f; --kante: #07110e;
-      --marke: #35796a; --marke-zart: #2b4a2f; --dw-rot-rand: #6b3329; --dw-rot-rand2: #8a4a3e;
+      --marke: #35796a; --naechst-bg: #1f4a40; --marke-zart: #2b4a2f; --dw-rot-rand: #6b3329; --dw-rot-rand2: #8a4a3e;
       color-scheme: dark;
     }
   }
@@ -73,7 +73,7 @@
     --bad: #ffb3a3; --bad-bg: #45201a; --na: #aebdb5; --na-bg: #1d3029; --hint: #d6ebdd; --hint-bg: #1a3a30; --hint-rand: #7fb39f; --focus: #ffffff;
     --c-leistungen-t: #c8e3ce; --c-briefe-t: #c8e3ce; --c-pfaendung-t: #c8e3ce; --c-sparen-t: #c8e3ce; --c-pflege-t: #c8e3ce; --c-ausziehen-t: #c8e3ce;
     --bad-on: #12261f; --kante: #07110e;
-    --marke: #35796a; --marke-zart: #2b4a2f; --dw-rot-rand: #6b3329; --dw-rot-rand2: #8a4a3e;
+    --marke: #35796a; --naechst-bg: #1f4a40; --marke-zart: #2b4a2f; --dw-rot-rand: #6b3329; --dw-rot-rand2: #8a4a3e;
     color-scheme: dark;
   }
 
@@ -2174,7 +2174,7 @@
   html.design-weich .app .zeile-sym, html.design-weich .app :is(.weg-sym, .kachel-sym, .sk:not(.sk-haupt) .sk-sym), html.design-weich .pc-weg-s { background: var(--marke); color: var(--marke-hell); } html.design-weich .app .su-zeile .zeile-sym { background: none; color: var(--accent); } html.design-weich .app .loesch-zeile .zeile-sym { background: var(--bad-bg); color: var(--bad); } html.design-weich .app :is(.weg-sym, .kachel-sym) { border-radius: 12px; }
   html.design-weich :is(.card, .together, .zeile, .box) { box-shadow: none; } html.design-weich :is(.card, .together) { border: 1px solid var(--line); }
   html.design-weich .wege { background: var(--surface); border: 1px solid var(--line); }
-  html.design-weich .naechst { border: 0; background: var(--marke); color: var(--on-c); } html.design-weich .naechst :is(p, .muted, .small) { color: var(--on-c); } html.design-weich .naechst :is(h3, a, .linkbtn) { color: var(--marke-hell); }
+  html.design-weich .naechst { border: 0; background: var(--marke); background: var(--naechst-bg, var(--marke)); color: var(--on-c); } html.design-weich .naechst :is(p, .muted, .small) { color: var(--on-c); } html.design-weich .naechst :is(h3, a, .linkbtn) { color: var(--marke-hell); }
   html.design-weich .naechst .btn { background: var(--marke-hell); color: var(--marke-ink); border-color: var(--marke-hell); }
 /*VAR-STIL*/
 </style>
