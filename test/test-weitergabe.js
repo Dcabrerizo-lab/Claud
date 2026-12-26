@@ -102,9 +102,11 @@ const vorgang = { s: 1, typ: 'vorgang', name: 'Haushalt B', datum: '2026-11-21',
   const codes = Array.from({ length: 2000 }, () => W.codeVorschlag());
   ck('[weitergabe-code] Code: Form XXXX-XXXX-XXXX aus 32 gut unterscheidbaren Zeichen (ohne 0, O, 1, I)', codes.every((c) => /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}-[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{4}$/.test(c)), codes.slice(0, 3));
   ck('Code: mindestens 60 Bit (12 Zeichen × 5 Bit)', W.CODE_ZEICHEN.length === 32 && new Set(W.CODE_ZEICHEN).size === 32 && W.CODE_LAENGE * Math.log2(W.CODE_ZEICHEN.length) >= 60);
-  const zaehl = {}; codes.join('').replace(/-/g, '').split('').forEach((z) => { zaehl[z] = (zaehl[z] || 0) + 1; });
-  const erw = codes.length * 12 / 32, chi = Object.values(zaehl).reduce((a, v) => a + (v - erw) ** 2 / erw, 0);
-  ck('Code: Zeichen gleichverteilt (Chi-Quadrat, 31 Freiheitsgrade, < 70)', Object.keys(zaehl).length === 32 && chi < 70, chi.toFixed(1));
+  // Ausreißer durch reinen Zufall (etwa 1 von 12 000 Läufen, CI 26.12.2026: 70,2): dann einmal mit zehnmal so vielen neuen Codes nachmessen; eine echte Schieflage fällt dort noch stärker auf
+  const chiVon = (liste) => { const z = {}; liste.join('').replace(/-/g, '').split('').forEach((x) => { z[x] = (z[x] || 0) + 1; }); const erw = liste.length * 12 / 32; return Object.keys(z).length === 32 ? Object.values(z).reduce((a, v) => a + (v - erw) ** 2 / erw, 0) : Infinity; };
+  let chi = chiVon(codes); if (chi >= 70) chi = chiVon(Array.from({ length: 20000 }, () => W.codeVorschlag()));
+  { const schief = (n) => Array.from({ length: n }, () => { const c = W.codeVorschlag(); return Math.random() < 0.3 ? '2' + c.slice(1) : c; }); ck('Gegenprobe: schiefer Generator (ein Zeichen etwas häufiger) fällt in beiden Messungen auf', chiVon(schief(2000)) >= 70 && chiVon(schief(20000)) >= 70); }
+  ck('Code: Zeichen gleichverteilt (Chi-Quadrat, 31 Freiheitsgrade, < 70)', chi < 70, chi.toFixed(1));
   ck('Code: keine Wiederholung in 2000 Vorschlägen', new Set(codes).size === codes.length);
   const code = codes[0];
   ck('Code-Eingabe: Kleinschreibung, Leerzeichen, ohne Striche, I/1 statt L', W.codeNorm(code.toLowerCase()) === code.replace(/-/g, '') && W.codeNorm(' ' + code.replace(/-/g, ' ') + ' ') === code.replace(/-/g, '') && W.codeNorm('LLLL-2222-3333'.replace(/L/g, 'i')) === 'LLLL22223333' && W.codeNorm('1111-2222-3333') === 'LLLL22223333');

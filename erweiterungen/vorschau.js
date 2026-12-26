@@ -658,7 +658,7 @@
     const text = ta.value, eigenText = text !== pfMerk.text;
     pfSchreibenWeg();
     if (eigenText) { ta.value = text; ta.hidden = false; $('pf-wid-copy').hidden = false; pfVeraltet = true; }
-    $('pf-frist').textContent = tA('bp.wid.alt', 'Du hast Angaben geändert. Das Schreiben passt nicht mehr dazu. Bitte erstelle es neu.');
+    $('pf-frist').textContent = tA('bp.wid.alt', 'Du hast Angaben geändert. Das Schreiben passt nicht mehr dazu. Bitte erstelle es neu.') + (eigenText ? ' ' + tA('bp.wid.altEigen', 'Eigene Sätze vorher kopieren, sonst gehen sie verloren.') : '');
   }
   const pfFertig = () => !$('pf-wid-text').hidden && !pfVeraltet;
   // Was fehlt vor dem Ergebnis, und auf welcher Seite steht es? null = nichts
@@ -3440,6 +3440,7 @@ Ergebnis: Pflegegrad 2`;
     try { allesLeerenKern(); } finally { pruefSperre--; }
   }
   function allesLeerenKern() {
+    pfSchreibenWeg(); // Merker des Pflege-Schreibens, Feld und Hinweis: sonst stand „Das Schreiben passt nicht mehr“ im leeren neuen Fall (Prüfer 27.12.2026, Test [pf-alt])
     for (const el of document.querySelectorAll('.pp-defekt')) el.remove();
     // Markierungen und Herkunftszeilen des vorigen Briefs zuerst weg (sonst stand unter einem leeren Feld weiter „Im Brief gelesen: …“ aus dem Brief
     // eines anderen Vorgangs und „Schwer zu lesen“; Mutationstest Abläufe 15.12.2026, Fehlerart „Rest des vorigen Briefs“)
