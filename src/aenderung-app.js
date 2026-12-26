@@ -11,7 +11,7 @@
 //  - „Ansicht für Ratsuchende“ im Beratungsmodus (nurLesen): Karte, Seite und Brief sind zu sehen, Fragen, „ändern“ und „Erledigt“ nicht. Den Stand eines Antrags kann man dort wie bisher setzen; gemerkt wird dann auch.
 //  - Speicher: keine eigene Ablage. Antworten, Weggeklicktes und „schon gefragt“ stehen als Feld x in lotse.antraege (src/antraege.js), je Vorgang, mit PIN verschlüsselt, mit dem Vorgang
 //    kopiert und gelöscht. Geht bei der Weitergabe nie mit (src/weitergabe.js ohneMerk).
-// Texte zurzeit nur Deutsch (lang="de"), in anderen Sprachen mit dem übersetzten Hinweis ant.nurDe. Der Brief ist immer Deutsch.
+// Texte deutsch gezeichnet, Anzeige in der App-Sprache über src/antrag-sprache.js (inSprache; Texte: tools/antrag-texte.js, zusammengesetzte in tools/antrag-texte-zusatz.json). Der Brief ist immer Deutsch.
 /* global Aenderung, Antraege, AntragsStand, Rules */
 /* exported AenderungApp */
 var AenderungApp = (function () {
@@ -32,7 +32,7 @@ var AenderungApp = (function () {
     ruhig: 'Verglichen mit deinen früheren Angaben ändert sich nichts bei {namen}.', ohneSelbst: 'Melde Änderungen dort selbst.', ohne: 'Für {namen} ist kein früherer Stand gespeichert. SoLo kann nicht sagen, ob sich etwas geändert hat.', stand: 'Entscheiden muss das Amt.',
     weg: 'Erledigt, nicht mehr zeigen', wegOk: 'Der Hinweis ist weg. Ändert sich noch etwas, meldet sich SoLo wieder.', fehler: 'Das ließ sich nicht speichern.', ja: 'Ja', nein: 'Nein',
     fUmzug: 'Bist du umgezogen?', fKinder: 'Leben noch dieselben Kinder bei dir?', fBew: 'Hat das Amt {antrag} bewilligt?', fWelcher: 'Zu welchem Antrag gehört der Bescheid?', fSchon: 'Bekommst du schon etwas davon?', fSchonT: 'Dann sagt dir SoLo später, ob sich etwas ändert. Die Antwort ist freiwillig.', merken: 'Merken', nichts: 'Nichts davon', gemerkt: 'Gemerkt.',
-    bLabel: 'Brief an die Stelle', bT: 'Prüfe den Text. Lücken [ … ] füllst du selbst aus.', drucken: 'Drucken oder teilen'
+    bLabel: 'Brief an die Stelle', bT: 'Prüfe den Text. Lücken [ … ] füllst du selbst aus.', bDe: 'Der Brief ist auf Deutsch, damit die Stelle ihn lesen kann. Schreib auch deine Ergänzungen auf Deutsch.', drucken: 'Drucken oder teilen'
   };
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -44,7 +44,16 @@ var AenderungApp = (function () {
   function tagDe(iso) { return +iso.slice(8, 10) + '.' + +iso.slice(5, 7) + '.' + iso.slice(0, 4); }
   function euro(x) { var n = Number(String(x == null ? '' : x).replace(',', '.')); return isFinite(n) ? n.toLocaleString('de-DE', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €' : String(x); }
   function pruefzahl(o) { var t = JSON.stringify(o), h = 2166136261; for (var i = 0; i < t.length; i++) h = Math.imul(h ^ t.charCodeAt(i), 16777619); return ('0000000' + (h >>> 0).toString(16)).slice(-8); }
-  function deutsch(e) { e.lang = 'de'; e.dir = 'ltr'; return e; }
+  function deutsch(e) { e.lang = 'de'; e.dir = 'ltr'; inSprache(e); return e; }
+  // Anzeige in der App-Sprache wie im Antragsweg (src/antrag-sprache.js, Code und Texte erst bei Bedarf): gezeichnet, verglichen und gespeichert wird deutsch. Ohne Übersetzung bleiben Deutsch und der Hinweis ant.nurDe
+  function inSprache(e) {
+    var l = ctx ? ctx.lang() : 'de', W = window, los = function () { if (W.AntragSprache) W.AntragSprache.laden(l, function (ok) {
+      if (!ok || ctx.lang() !== l || (e.parentElement && e.parentElement.closest('[data-aend-l]'))) return; e.setAttribute('data-aend-l', l); W.AntragSprache.anzeigen(e, l); [].forEach.call(document.querySelectorAll('.aend-nurde'), function (x) { x.remove(); });
+    }); };
+    if (l === 'de' || typeof Promise === 'undefined' || !W.AntragswegApp) return;
+    Promise.resolve().then(function () { if (W.AntragSprache || !W.AntragswegApp.lader) los(); else W.AntragswegApp.laden(los); }); // Der Lader ist weg, sobald das Modul da ist
+  }
+  function meldung(k, rueck) { var l = ctx.lang(), A = window.AntragSprache; Antraege.melde(l !== 'de' && A && A.da(l) && A.uebersetze(l, s(k)) || s(k), rueck); }
   function nurDe(box) { if (ctx.lang() !== 'de') box.appendChild(el('p', 'small muted aend-nurde', ctx.t('ant.nurDe'))); }
 
   // ---------- Vergleich ----------
@@ -95,7 +104,7 @@ var AenderungApp = (function () {
     b.appendChild(knopf('btn ghost klein aend-ja', s('ja'), ja)); b.appendChild(knopf('btn ghost klein aend-nein', s('nein'), nein)); if (weiss) b.appendChild(knopf('btn ghost klein aend-weiss', s('weissNicht'), weiss)); f.appendChild(p); f.appendChild(b); return f;
   }
   // Eintrag ändern: sofort gespeichert, mit Rückgängig
-  function sichere(id, neu, text) { var vor = JSON.stringify(Antraege.daten().a[id] || null), ok = Antraege.aendern(function (d) { d.a[id] = neu; }); Antraege.melde(s(ok ? text || 'gemerkt' : 'fehler'), ok ? function () { delete frage[id]; Antraege.aendern(function (d) { d.a[id] = JSON.parse(vor); }); } : null); fokus('ant-' + id); return ok; }
+  function sichere(id, neu, text) { var vor = JSON.stringify(Antraege.daten().a[id] || null), ok = Antraege.aendern(function (d) { d.a[id] = neu; }); meldung(ok ? text || 'gemerkt' : 'fehler', ok ? function () { delete frage[id]; Antraege.aendern(function (d) { d.a[id] = JSON.parse(vor); }); } : null); fokus('ant-' + id); return ok; }
   // In „Meine Anträge“ unter dem Stand: höchstens eine offene Frage, sonst je Antrag eine Zeile mit „ändern“. Alles gerechnet aus AntragsStand.lage()
   function zusatz(id, e) {
     if (!ctx || !e.antr) return null; var x = AntragsStand.lage(e), l = x.antr, box = deutsch(el('div', 'aend-zusatz')), lesen = nurLesen(), auf = frage[id] || {}; if (!l.length) return null;
@@ -148,7 +157,7 @@ var AenderungApp = (function () {
     l.forEach(function (id) { var w = el('label', 'ant-wahl'), i = el('input'); i.type = 'checkbox'; i.value = id; i.checked = !!(a.bezug && a.bezug[BEZUG[id]]); w.appendChild(i); w.appendChild(document.createTextNode(' ' + name(id))); fs.appendChild(w); });
     var fertig = function (ids) {
       var vor = JSON.stringify(Antraege.daten()), ok = Antraege.aendern(function (x) { x.x = Object.assign({}, x.x, { f: 1 }); ids.forEach(function (id) { var st = stand(id); if (st) x.a[id] = AntragsStand.laeuftSchon(st); }); });
-      Antraege.melde(s(ok ? 'gemerkt' : 'fehler'), ok ? function () { zurueckAuf(vor); } : null); var h = $('antH'); if (h) { h.tabIndex = -1; h.focus(); }
+      meldung(ok ? 'gemerkt' : 'fehler', ok ? function () { zurueckAuf(vor); } : null); var h = $('antH'); if (h) { h.tabIndex = -1; h.focus(); }
     };
     var b = el('div', 'btns'), ok = el('button', 'btn klein', s('merken')); ok.type = 'submit'; b.appendChild(ok); b.appendChild(knopf('btn ghost klein aend-nichts', s('nichts'), function () { fertig([]); }));
     f.appendChild(fs); f.appendChild(b); f.addEventListener('submit', function (ev) { ev.preventDefault(); fertig([].filter.call(f.querySelectorAll('input'), function (i) { return i.checked; }).map(function (i) { return i.value; })); });
@@ -219,7 +228,7 @@ var AenderungApp = (function () {
   function briefBox(x) {
     var d = el('div', 'aend-brief'), ta = el('textarea', 'ms-text ant-brief-text'), l = el('label', '', s('bLabel')), m = el('p', 'small'); ta.id = 'aendBrief'; ta.rows = 16; l.htmlFor = ta.id; ta.value = eigen || brief(x); ta.addEventListener('input', function () { eigen = ta.value; }); // eigene Änderungen am Text überstehen jedes Neuzeichnen
     m.setAttribute('role', 'status');
-    d.appendChild(l); d.appendChild(el('p', 'small', s('bT'))); d.appendChild(ta); var b = el('div', 'btns'); b.appendChild(knopf('btn klein', s('drucken'), function () { Antraege.ausgeben(ta.value, 'Aenderung-mitteilen', m); })); d.appendChild(b); d.appendChild(m); return d;
+    ta.lang = 'de'; ta.dir = 'ltr'; ta.setAttribute('data-awt-frei', ''); d.appendChild(l); d.appendChild(el('p', 'small', s('bT') + (ctx.lang() !== 'de' ? ' ' + s('bDe') : ''))); d.appendChild(ta); var b = el('div', 'btns'); b.appendChild(knopf('btn klein', s('drucken'), function () { Antraege.ausgeben(ta.value, 'Aenderung-mitteilen', m); })); d.appendChild(b); d.appendChild(m); return d;
   }
   function eintragEl(x) {
     var p = plan(x), k = x.leistung, a = el('article', 'ant-e aend-e'), melden = function () { offenBrief = offenBrief === k ? '' : k; eigen = ''; render(); var t = offenBrief ? $('aendBrief') : null, w = $('aend-' + k); if (t) t.focus(); else if (w) w.querySelector('.aend-knopf').focus(); }, antrag = function () { Antraege.vorbereiten(x.leistung); };
@@ -232,7 +241,7 @@ var AenderungApp = (function () {
   function antwort(f, ja) { var r = ergebnis(); if (!r) return; merkeX(function (x) { x.q = Object.assign({}, x.q); x.q[f] = [r.sk[f], ja]; }); fokus('aendInhalt'); }
   function render() {
     startKarte(); var seite = $('ordnerAenderung'), box = $('aendInhalt'); if (!seite || !box) return; box.textContent = ''; if (seite.hidden || !ctx) return;
-    nurDe(box); var in1 = deutsch(el('div', 'aend')), r = ergebnis(); box.appendChild(in1); $('aendH').textContent = s('h'); deutsch($('aendH'));
+    nurDe(box); var in1 = deutsch(el('div', 'aend')), r = ergebnis(); box.appendChild(in1); $('aendH').textContent = ''; $('aendH').appendChild(deutsch(el('span', '', s('h'))));
     if (!r || !(r.zeig.length || r.fragen.length)) { in1.appendChild(el('p', 'muted', s('leer'))); if (r) klein(in1, r); return; }
     var g = eindeutig([].concat.apply([], r.zeig.map(function (x) { return x.aenderungen.map(grundText); }))), z = eindeutig([].concat.apply([], r.zeig.map(function (x) { return x.zeit.map(zeitText); })));
     if (g.length || z.length) { var k = el('div', 'aend-grund'); eindeutig(r.zeig.map(function (x) { return x.beantragt && x.aenderungen.length ? x.seit : ''; })).sort().forEach(function (tag) { var l = eindeutig([].concat.apply([], r.zeig.filter(function (x) { return (x.beantragt ? x.seit : '') === tag; }).map(function (x) { return x.aenderungen.map(grundText); }))); if (l.length && (tag || !r.zeig.some(function (x) { return x.beantragt && x.aenderungen.length; }))) k.appendChild(liste(tag ? s('grund', { datum: tagDe(tag) }) : s('grundZeit'), l)); }); if (z.length) k.appendChild(liste(s('grundZeit'), z)); in1.appendChild(k); }
@@ -246,7 +255,7 @@ var AenderungApp = (function () {
         Object.keys(d.a).forEach(function (id) { var e = d.a[id], m = (e.antr || []).length && AntragsStand.lage(e).damals < 0 && jetzt ? stand(id) : null; if (m) d.a[id] = Object.assign({}, e, { merkGez: m }); if (m) delete d.a[id].wieder; });
       });
       if (!ok) { in1.appendChild(el('p', 'msg', s('fehler'))).setAttribute('role', 'alert'); return; }
-      ctx.zurueck(); Antraege.melde(s('wegOk'), function () { zurueckAuf(vor); });
+      ctx.zurueck(); meldung('wegOk', function () { zurueckAuf(vor); });
     }));
   }
   function liste(titel, l) { var d = el('div'), u = el('ul'); d.appendChild(el('p', '', titel)); l.forEach(function (t) { u.appendChild(el('li', '', t)); }); d.appendChild(u); return d; }

@@ -1549,6 +1549,7 @@ Quellen: gesetze-im-internet.de und BR-Drs. 738/26, abgerufen 25.12.2026. ◐ = 
 | „Abgeschickt“ zurückgenommen: läuft nicht, Erinnerung ans Ende der Bewilligung wieder da (G2) | ✓ | `stand-zurueck` `aend-vor` |
 | Altes Datum nie für neuen Antrag oder Bescheid vorbelegt, Widerspruchsfrist hängt daran (G3) | ✓ | `stand-datum` `aend-datum` |
 | Ein Schritt vor und derselbe zurück ergibt den vorigen Zustand (alle Paare); sonst Nachfrage „Hast du wirklich Widerspruch eingelegt?“ / „… einen neuen Antrag abgeschickt?“ (Prüfung 4a3a2214, H1/H2) | ✓ | `stand-schritt` `aend-schritt` |
+| Ansicht in 12 Sprachen: jeder im Lauf gesehene Text ganz übersetzt; Arabisch von rechts nach links; Brief bleibt deutsch; Antworten und Rückgängig wirken | ✓ | `aend-sprache` |
 | Ansicht: zwei offene Anträge → Frage; Vorgangswechsel, Löschen, PIN, Weitergabe ohne Reste | ✓ | `aend-app` |
 | Prüfung 10774294: Nach einem Widerspruch wird neu gefragt, bis dahin wird die Meldepflicht nicht verschwiegen (E1); jede Ja/Nein-Antwort steht am Eintrag, ist rücknehmbar und änderbar (E2) | ✓ | `aend-widerspruch` `aend-korrigieren` |
 | „Erledigt“ merkt den gezeigten Stand zusätzlich; jede Bewegung danach, auch zurück, meldet sich; der Stand des Antrags bleibt (E3) | ✓ | `aend-hin-zurueck` |

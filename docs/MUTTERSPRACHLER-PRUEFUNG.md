@@ -235,3 +235,17 @@ Nach der Vier-Augen-Prüfung dazugekommen, nur automatisch geprüft (Platzhalter
 - Meldefristen beim Arbeitslosengeld („Arbeitsuchend melden: …“, „Arbeitslos melden: …“). **Zuerst prüfen.**
 - Bezeichnungen des Datenblatts zum Unterhaltsvorschuss auf der Seite „Stimmt das noch?“ (rund 190, `src/uvg-antrag.js`), besonders Vormund und rechtliche Betreuung, Unterhaltstitel, Vergleich.
 - Postfach, Grund für fehlendes Konto, AZR-Nummer, Anschrift der Partnerin oder des Partners, fehlende Angaben zu weiteren Personen.
+
+## „Das ändert sich für dich“ und neue BAföG-Texte, alle 12 Sprachen (26.12.2026)
+
+Rund 200 Texte je Sprache von Claude übersetzt, ohne Gegenprüfung durch eine zweite Instanz. Dari aus dem Persischen abgeleitet. Zuerst prüfen:
+
+| Sprache | Deutsch | Übersetzung | Frage |
+|---|---|---|---|
+| alle | Dann lass dich spätestens am nächsten Werktag nach dem Ende der Krankschreibung wieder krankschreiben. Samstag zählt dabei nicht. | en: no later than the next working day after your sick note ends; fr: au plus tard le jour ouvrable qui suit la fin de l’arrêt; tr: en geç … bitiminden sonraki ilk iş gününde | Klar, dass der Arztbesuch am ersten Arbeitstag nach dem letzten Tag der Krankschreibung sein muss, bei Ende am Freitag also am Montag? |
+| alle | mindestens 2 Monate, bevor die Bewilligung endet | ru: не позднее чем за 2 месяца до окончания; ar: قبل … بشهرين (2) على الأقل | Klar, dass früher besser ist und später zu spät? |
+| alle | Bewilligung endet / abgelaufen | en: approval; ru: срок одобрения; pl: okres przyznania; fr: période accordée | Üblicher Ausdruck für die bewilligte Zeit? |
+| alle | Vielleicht musst du die Änderung melden | en: You may have to report the change; ps: ښايي بدلون باید خبر کړئ | Bleibt offen, ob gemeldet werden muss? |
+| ar, fa, ps | 480 € → 710 € (alt → neu) | 480 € ← 710 € | Liest man von rechts zuerst den alten, dann den neuen Betrag? |
+| ps, so | Das Geld kommt unter Vorbehalt | پیسې په شرط ورکول کېږي; Lacagta shardi ayaa lagu bixiyaa | Klar, dass ein Teil zurückgefordert werden kann? |
+| so | alle Texte dieses Abschnitts | – | Vor Nutzung unbedingt prüfen |
