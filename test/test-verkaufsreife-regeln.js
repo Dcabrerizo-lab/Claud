@@ -20,6 +20,28 @@ const zus = (o) => R.evaluate(Object.assign({}, ae, { vermoegen: 0 }, o)).zusamm
 ck('[uvg-offen] „Zuerst Unterhaltsvorschuss beantragen“ nur mit Antwort zum Unterhalt', !zus({ unterhalt: '' }).includes('z.uvgZuerst') && zus({ unterhalt: 0 }).includes('z.uvgZuerst'), [zus({ unterhalt: '' }), zus({ unterhalt: 0 })]);
 ck('[uvg-offen] Asylverfahren oder Duldung: die offene Frage bleibt sichtbar', uvg({ aufenthalt: 'asyl', unterhalt: '' }).level === 'vielleicht' && uvg({ aufenthalt: 'asyl', unterhalt: '' }).hl === 'angabeFehlt' && uvg({ aufenthalt: 'asyl', unterhalt: 0 }).hl === 'vielleicht', uvg({ aufenthalt: 'asyl', unterhalt: '' }));
 ck('[uvg-offen] Gegenproben: Paar leer, Wechselmodell mit einem Kind, kein Kind: weiter nein', uvg({ adults: 2, unterhalt: '' }).level === 'nein' && uvg({ kids: 1, uvgWechsel: true, unterhalt: '' }).level === 'nein' && uvg({ kids: 0, unterhalt: '' }).level === 'nein');
+// [unterhalt-bis] Anzeige: ohne Antwort zum Unterhalt höchstens-Beträge („bis etwa“); die Regeln selbst bleiben unverändert (Rechenweg, Mehrarbeit, amtliche Beispiele)
+{
+  const BETR = ['ggeld', 'kiz', 'wohngeld'], sch = (r) => r && r.tx.filter((t) => /^schaetz\.(eins|spanne|bis|mind)$/.test(t[0]))[0], ob = (r) => { const s = sch(r); return s ? (s[1].b || s[1].a).eur : null; };
+  let faelle = 0, wegF = 0, fest = [], hoeher = [], regel = [], wege = [], gegen = [];
+  for (const kids of [1, 2, 3]) for (const u6 of [0, 1]) for (const netto of [0, 600, 900, 1300, 1700, 2200, 2800]) for (const miete of [450, 700, 1000]) {
+    const f = { heute: 2026.92, bezug: {}, mietstufe: '4', vermoegen: 1000, gebJahr: 1990, adults: 1, kids, kidsU6: u6, art1: netto ? 'lohn' : 'keins', brutto: Math.round(netto * 1.3), netto, miete, unterhalt: '' };
+    const roh = R.evaluate(f), vor = JSON.stringify(roh), a = R.hoechstens(roh), id = JSON.stringify([kids, u6, netto, miete]);
+    if (JSON.stringify(roh) !== vor) regel.push(id);
+    for (const b of BETR) {
+      const r = a.results.find((x) => x.id === b), alt = roh.results.find((x) => x.id === b), s = sch(r); if (!s) continue;
+      faelle++; if (s[0] !== 'schaetz.bis' || ob(r) !== ob(alt)) fest.push(id + b);
+      for (const u of [0, 150, 300, 500, 900]) { const x = ob(R.evaluate(Object.assign({}, f, { unterhalt: u })).results.find((y) => y.id === b)); if (x != null && x > ob(r)) hoeher.push([id, b, u, ob(r), x]); }
+    }
+    if (a.wege) for (const k of ['aBetrag', 'bBetrag']) if (a.wege[k]) { wegF++; if (!(a.wege[k].mind && a.wege[k].lo.eur === 0 && a.wege[k].hi.eur === roh.wege[k].hi.eur)) wege.push([id, k, a.wege[k], roh.wege[k]]); }
+    for (const o of [{ unterhalt: 0 }, { unterhalt: 300 }, { adults: 2 }]) { const x = R.evaluate(Object.assign({}, f, o)); if (R.hoechstens(x) !== x) gegen.push([id, o]); }
+  }
+  ck('[unterhalt-bis] jeder Betrag bei offenem Unterhalt ist „bis etwa“ mit derselben Obergrenze (' + faelle + ' Beträge)', faelle > 100 && !fest.length, fest.slice(0, 5));
+  ck('[unterhalt-bis] mit Antwort (0 bis 900 €) nie mehr als „bis etwa“', !hoeher.length, hoeher.slice(0, 8));
+  ck('[unterhalt-bis] Summen der zwei Wege ebenso (' + wegF + ')', wegF > 20 && !wege.length, wege.slice(0, 4));
+  ck('[unterhalt-bis] Ergebnis der Regeln wird nicht verändert', !regel.length, regel.slice(0, 5));
+  ck('[unterhalt-bis] Gegenprobe: beantwortet oder Paar = unverändert', !gegen.length, gegen.slice(0, 5));
+}
 ck('[r2] 300 € für 2 Kinder (unter 2 × 299 €): möglich mit Anrechnung', uvg({ unterhalt: 300 }).level === 'vielleicht' && keys(uvg({ unterhalt: 300 })).includes('uvg.teil'));
 ck('[r2] 700 € für 2 Kinder (mehr als jeder mögliche Unterhaltsvorschuss): nein', uvg({ unterhalt: 700 }).level === 'nein');
 ck('[r2] Paar mit 0 €: nur mit Haken (zweite Person kann der andere Elternteil sein, § 1 Abs. 3 UVG)', uvg({ adults: 2, unterhalt: 0 }).level === 'nein');

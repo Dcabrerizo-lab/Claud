@@ -483,12 +483,12 @@ function render(opts = {}) {
   // Statistik für Beratungsstellen (src/statistik.js); Trennstellen (src/trennung.js) vor der App; Fotos für die Texterkennung im Browser vorbereiten (src/bildlage.js, von ocr() in src/app.js genutzt)
   parts.weitergabe = read('krypto.js') + read('geraet.js') + parts.weitergabe; // Geräteschlüssel (src/geraet.js): Speicher in src/app.js verschlüsselt
   vari.ohne.forEach((m) => { if (!(m in parts)) throw new Error('Variante: unbekanntes Modul ' + m); parts[m] = ''; });
-  // Block „Variante Pflege“ in src/app.js nur in dieser Variante (Startgröße der Grundfassung); ohne ihn bleibt varFilter als Durchreiche
+  // Block „Variante Pflege“ in src/app.js nur in dieser Variante (Startgröße der Grundfassung); ohne ihn ruft varFilter nur Rules.hoechstens auf (Anzeige „bis etwa“ ohne Antwort zum Unterhalt)
   const vpA = parts.app.indexOf('  /*VAR-PFLEGE-ANFANG*/'), vpE = parts.app.indexOf('  /*VAR-PFLEGE-ENDE*/\n');
   const voA = parts.app.indexOf('  /*VAR-PFLEGE-ANFANG oben*/'), voE = parts.app.indexOf('  /*VAR-PFLEGE-ENDE oben*/\n');
   if (vpA < 0 || vpE < vpA || voA < 0 || voE < voA) throw new Error('Marken /*VAR-PFLEGE-ANFANG/ENDE*/ fehlen in src/app.js');
   if (vari.id !== 'pflege') {
-    parts.app = parts.app.slice(0, vpA) + '  function varFilter(o) { return o; }\n' + parts.app.slice(vpE + '  /*VAR-PFLEGE-ENDE*/\n'.length);
+    parts.app = parts.app.slice(0, vpA) + '  function varFilter(o) { return Rules.hoechstens(o); }\n' + parts.app.slice(vpE + '  /*VAR-PFLEGE-ENDE*/\n'.length);
     parts.app = parts.app.slice(0, voA) + parts.app.slice(voE + '  /*VAR-PFLEGE-ENDE oben*/\n'.length);
   }
   if (!parts.app.includes("/*VARIANTE*/ 'solo'")) throw new Error('Marker /*VARIANTE*/ fehlt in src/app.js');

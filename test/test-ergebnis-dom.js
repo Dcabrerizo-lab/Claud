@@ -123,6 +123,9 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
     check(name + 'offen = möglich, nie „Eher nicht“', uvg().level === 'vielleicht' && uvg().hl === 'angabeFehlt', uvg().level + ' ' + uvg().hl);
     check(name + 'Karte nennt „Unterhalt für die Kinder“ als fehlend', !!karte && karte.querySelector('.head2').textContent.indexOf(L['erg.fehlt'].replace('{liste}', L['erg.f.unterhalt'])) >= 0, karte && karte.querySelector('.head2').textContent);
     check(name + '„Nächster Schritt“ ohne leere Liste und ohne „Unterhaltsvorschuss beantragen“, solange die Angabe fehlt', !/offen: \./.test(d.getElementById('naechst').textContent) && !/Als Erstes: Unterhaltsvorschuss/.test(d.getElementById('naechst').textContent), d.getElementById('naechst').textContent);
+    // [unterhalt-bis] sichtbar überall „bis“, nach der Antwort ein fester Betrag; die Zeile unter dem Namen zählt
+    const zeilen = () => ['wohngeld', 'kiz', 'ggeld'].map((i) => d.querySelector('#c-' + i + ' .head2')).filter((x) => x && /€/.test(x.textContent)).map((x) => x.textContent), kopf = () => d.getElementById('resSatz').textContent;
+    check('[unterhalt-bis] ' + name + 'Karten und Kopfsatz nur „bis ca.“', zeilen().length > 0 && zeilen().every((x) => /bis ca\./.test(x)) && (!/€/.test(kopf()) || /bis ca\./.test(kopf())), JSON.stringify([zeilen(), kopf()]));
     const kn = karte && karte.querySelector('[data-angeben]');
     check(name + 'Knopf „Jetzt angeben“ da', !!kn); if (!kn) continue;
     Object.defineProperty(w.HTMLElement.prototype, 'offsetParent', { get() { return this.parentNode; }, configurable: true });
@@ -132,6 +135,7 @@ const FALL = { adults: 1, kids: 1, kidsU6: 1, ek1Art: 'lohn', ek1Brutto: 2000, e
       f.value = wert; f.dispatchEvent(new w.Event('input', { bubbles: true })); f.dispatchEvent(new w.Event('change', { bubbles: true })); }
     await warte(30);
     check(name + 'danach eingeschätzt: ' + soll, uvg().hl !== 'angabeFehlt' && (soll === 'nein' ? uvg().level === 'nein' : uvg().level !== 'nein'), uvg().level + ' ' + uvg().hl);
+    check('[unterhalt-bis] ' + name + 'nach der Antwort wieder feste Beträge („bis“ nur, wo die Regel selbst nur eine Obergrenze kennt)', zeilen().length > 0 && zeilen().some((x) => !/bis ca\./.test(x)) && zeilen().filter((x) => /bis ca\./.test(x)).length === w.__solo.eval().results.filter((r) => ['wohngeld', 'kiz', 'ggeld'].indexOf(r.id) >= 0 && r.tx.some((x) => x[0] === 'schaetz.bis') && d.querySelector('#c-' + r.id + ' .head2') && /€/.test(d.querySelector('#c-' + r.id + ' .head2').textContent)).length, JSON.stringify(zeilen()));
     check(name + 'keine Skriptfehler', errors.length === 0, errors.join(' | '));
   }
 

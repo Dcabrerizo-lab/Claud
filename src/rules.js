@@ -4002,6 +4002,19 @@ const Rules = (function () {
     });
     return irgend ? { lo: eur(lo), hi: eur(hi), mind } : null;
   }
+  // Nur für die ANZEIGE des Checks (varFilter in scripts/build.js), nie für Rechenweg-Vergleiche, Mehrarbeit oder Tests der Regeln: Alleinerziehend und Unterhalt nicht
+  // beantwortet. Unterhalt und Unterhaltsvorschuss sind Einkommen (§ 11 Abs. 1 Satz 1 SGB II, § 6a Abs. 3 BKGG, § 14 Abs. 2 Nr. 19 und 21 WoGG) und senken den Betrag;
+  // gerechnet ist ohne. Also höchstens: „bis etwa“ statt eines festen Betrags (die offene Frage steht auf der Karte Unterhaltsvorschuss). Test [unterhalt-bis]
+  function hoechstens(out) {
+    if (!out || !out.h || !out.h.unterhaltOffen) return out;
+    const results = out.results.map((r) => {
+      if (['ggeld', 'kiz', 'wohngeld'].indexOf(r.id) < 0 || !r.tx.some((t) => /^schaetz\.(eins|spanne)$/.test(t[0]))) return r;
+      return Object.assign({}, r, { tx: r.tx.map((t) => (t[0] === 'schaetz.eins' ? ['schaetz.bis', { b: t[1].a }] : t[0] === 'schaetz.spanne' ? ['schaetz.bis', { b: t[1].b }] : t)) });
+    });
+    const karte = (id) => results.find((r) => r.id === id), w = out.wege, b = w && karte(w.b[0]);
+    const wege = w && Object.assign({}, w, { aBetrag: wegSpanne(w.a.map(karte)), bBetrag: !b || b.hl === 'vorrang' ? null : wegSpanne([b]) });
+    return Object.assign({}, out, { results, wege });
+  }
   function evaluateKern(inp) {
     const h = derive(inp);
     const kg = kindergeld(h);
@@ -4083,7 +4096,7 @@ const Rules = (function () {
     const h = derive(inp || {});
     return { erw: h.adults, kids: h.kids, kidsU6: h.kidsU6, kids14: h.kids14, young: h.young, personen: h.persons, babyDa: h.babyDa || 0 };
   }
-  return { haushaltZahlen, rechenwerte, wgFormel, evaluate, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, uvgSatz, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
+  return { haushaltZahlen, rechenwerte, wgFormel, evaluate, hoechstens, egNettoAmtlich, famversGrenze, gilt, pf27, pflegeWerte, kindergeldFuer, uvgSatz, gfbFuer, pflegeLeistungen, pflegeFuer, pflegeKombi, nettoLohn, lohnsteuerMonat, bruttoAusNetto, nettoRente, bruttoAusNettoRente, lohnAnnahmen, pfaendung, pfaendFreibetrag, pkonto, RULES: R, WG, limits, wgYmax, wgUeber12, wgEnde, wg27, wgMin, wgVermGrenze, wgMiete, wgCap, wgHeiz, wgHoechst, wgBetrag, roman, sgb2Freibetrag, sgb2Freibetrag2b, kizWohnanteil, haushaltsFreibetrag, derive, NAMES, STEPS, RECHT, ZUST_LAND, zustLand };
 })();
 
 if (typeof module !== 'undefined') module.exports = Rules;
