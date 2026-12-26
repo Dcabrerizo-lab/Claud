@@ -6396,7 +6396,7 @@
       name: function (id) { return (Rules.NAMES[id] || id) + (lang === 'de' ? '' : ' (' + t('n.' + id) + ')'); },
       nameDe: function (id) { return Rules.NAMES[id] || id; },
       empfaenger: function (id) { return ANTRAG[id] ? empfZeilen(id) : []; },
-      absender: absender,
+      absender: function () { return Object.assign({}, absender(), { name: absenderWert('name') }); }, // name eigens: Fehlt die Straße, ist er aus den Zeilen nicht sicher zu erkennen (geheimer Wohnort, Test [og-nur-name])
       textAusgeben: function (text, titel, msg) { if (!NATIVE) { schreibenDrucken(text); return; } schreibenAusgeben({ value: text }, titel, plug('PdfAusgabe') && !(window.Capacitor.getPlatform && window.Capacitor.getPlatform() === 'ios') ? 'drucken' : 'teilen', msg); },
       mappe: function (id) { herkunft = {}; oeffneVon('leistungen', false); mappeOeffnenMit(id); },
       veraltet: function (id) { return !!window.AntragswegApp && AntragswegApp.veraltet(id); }, // Angaben nach dem Erzeugen der Formulare geändert (src/formular-stand.js)
@@ -7102,7 +7102,7 @@
       nameVon: function (id) { var v = tresor.liste().filter(function (x) { return x.id === id; })[0]; return v ? v.name : ''; }, // gespeicherter Name, z. B. „Name (2)“
       beratung: function () { return !!beratung; }, // Beratungsmodus: Kasten heißt „Von Ratsuchenden bekommen“ (2-W1)
       teilSichtbar: kwTeilSichtbar,
-      akteDa: function () { return !!(tresor && tresor.bereit()) && tresor.ueberall('lotse.akte').some(function (v) { return !!v.wert; }); }, // eigene „Angaben für Anträge“ schon gespeichert (Satz nach dem Rückweg)
+      akteDa: function () { return !!(tresor && tresor.bereit()) && tresor.ueberall('lotse.akte').some(function (v) { try { return AkteAuszug.voll(typeof v.wert === 'string' ? JSON.parse(v.wert) : v.wert); } catch (e) { return !!v.wert; } }); }, // eigene „Angaben für Anträge“ schon gespeichert (Satz nach dem Rückweg). Eine leere Akte, die nur das mitgereiste „ja“ zum Wohnort trägt, zählt nicht (Test [og-akte-da])
       importAus: function () { return !!rsAnsicht; }, // Ansicht für Ratsuchende: kein Empfang („Öffnen mit“ meldet es kurz)
       hinweis: function (text) { try { window.alert(text); } catch (e) {} },
       fotoWeg: function () { if (androidApp() && window.Klient) Klient.fotosAufraeumen(plug('Filesystem')); }, // Foto vom QR-Code (Android) nach dem Lesen löschen

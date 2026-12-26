@@ -17,10 +17,10 @@ var OrtGeheim = (function () {
   function lage(a) { return ja(a) ? 'ja' : imAntrag(a).some(function (u) { return u.geheim !== 'nein' || gewechselt(u); }) ? 'offen' : ''; }
   // Eine Antwort für alle Kinder im Antrag (kurzer Brief, Antrag ohne Formular)
   function setzen(a, antwort) { imAntrag(a).forEach(function (u) { u.geheim = antwort; }); return a; }
-  // Alte Akte: „ja“ wandert zu den Kindern im Antrag; gibt es dort noch keines, bleibt es stehen. Alles andere entfällt
+  // Merker „ja“ wandert zu den Kindern im Antrag, bei denen „Bist du Mutter oder Vater?“ mit „ja“ beantwortet ist; gibt es noch keines, bleibt er stehen und gilt weiter. Sonst hinge er an einem Enkelkind, dort wird nicht gefragt, und niemand könnte ihn ändern. Alles andere entfällt
   function uebernehmen(a) {
     if (!istObj(a) || a.ortGeheim === undefined) return a;
-    if (a.ortGeheim === 'ja') { if (!imAntrag(a).length) return a; setzen(a, 'ja'); }
+    if (a.ortGeheim === 'ja') { var l = imAntrag(a).filter(function (u) { return u.eigen === 'ja'; }); if (!l.length) return a; l.forEach(function (u) { u.geheim = 'ja'; }); }
     delete a.ortGeheim; return a;
   }
   // Weitergabe (Entscheidung David 26.12.2026): Ein „ja“ geht immer still mit, auch ohne den Haken „Angaben für Anträge“. Empfang: Text der Akte oder null → Text der Akte mit „ja“
@@ -30,7 +30,8 @@ var OrtGeheim = (function () {
     if (!ja(a)) a.ortGeheim = 'ja'; return JSON.stringify(a);
   }
   // Absender [Name, Straße, PLZ und Ort] → nur der Name. Fehlt der Name, rückt die Straße nach vorn („Haus Sonnenhof“ hat keine Ziffer): dann nichts, das Schreiben zeigt eine Lücke
-  function nurName(zeilen) { var z = Array.isArray(zeilen) ? zeilen.map(String) : [], i = z.findIndex(function (x) { return /^\s*(?:D-)?\d{5}(?!\d)/.test(x); }); return i >= 2 && !/\d/.test(z[0]) ? [z[0]] : []; }
+  // name: der Name eigens, wenn der Aufrufer ihn kennt; dann wird nichts aus den Zeilen geraten
+  function nurName(zeilen, name) { if (String(name || '').trim()) return [String(name).trim()]; var z = Array.isArray(zeilen) ? zeilen.map(String) : [], i = z.findIndex(function (x) { return /^\s*(?:D-)?\d{5}(?!\d)/.test(x); }); return i >= 2 && !/\d/.test(z[0]) ? [z[0]] : []; }
   // Schreiben außerhalb des Antrags. id: Leistung → 'ja' | ''
   function fuer(id) { var a = null; if (!ctx || id !== 'uvg') return ''; try { a = JSON.parse(ctx.akte() || 'null'); } catch (e) { /* nicht lesbar */ } return ja(a) ? 'ja' : ''; }
   var TEXT = {

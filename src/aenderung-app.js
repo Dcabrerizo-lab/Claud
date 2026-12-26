@@ -243,7 +243,7 @@ var AenderungApp = (function () {
     var neuOben = !!x.ortAnders && !!plz && kopfPlz === plz, ortGut = (!umzug || neuOben) && (!plz || kopfPlz === plz);
     // Unterhaltsvorschuss, und der Wohnort soll vor dem anderen Elternteil geheim bleiben (src/ort-geheim.js): nur der Name, auch kein Ort im Datum
     var og = ort(x.leistung), ab = Antraege.absender(), an = Antraege.empfaenger(x.leistung), heute = tagDe(Antraege.heute());
-    if (og) { ab = { zeilen: OrtGeheim.nurName(ab.zeilen), ort: '' }; neuOben = false; }
+    if (og) { ab = { zeilen: OrtGeheim.nurName(ab.zeilen, ab.name), ort: '' }; neuOben = false; }
     var z = eindeutig(x.aenderungen.map(function (y) {
       var g = /^aend\.f\.(miete|heizkosten|vermoegen|unterhalt|einkommen|einkommenNetto)$/.exec(y.key), W = { miete: 'Warmmiete', heizkosten: 'Heizkosten', vermoegen: 'Vermögen', unterhalt: 'Unterhalt für die Kinder', einkommen: 'Einkommen brutto im Monat (alle zusammen)', einkommenNetto: 'Ausgezahltes Einkommen im Monat (alle zusammen)' };
       if (g) return W[g[1]] + ': bisher ' + (y.alt == null || y.alt === '' ? '[Betrag]' : euro(y.alt)) + ', jetzt ' + (y.neu == null || y.neu === '' ? '[Betrag]' : euro(y.neu));
