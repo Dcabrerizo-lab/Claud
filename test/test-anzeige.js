@@ -210,7 +210,7 @@ for (let i = 0; i < N; i++) {
       if (!gesp || !gesp.s) melde('Speichern: kein Speicherstand', fall);
       else {
         w.__solo.set(gesp.s);
-        const nachher = JSON.stringify(Rules.hoechstens(w.__solo.eval()).results.map((r) => [r.id, r.level, r.tx]));
+        const nachher = JSON.stringify(w.__solo.eval().results.map((r) => [r.id, r.level, r.tx]));
         if (nachher !== vorher) melde('Speichern und Laden ändert das Ergebnis', { ...fall, vorher: vorher.slice(0, 200), nachher: nachher.slice(0, 200) });
       }
     }
