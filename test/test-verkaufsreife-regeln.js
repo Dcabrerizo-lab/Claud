@@ -15,7 +15,11 @@ const spanne = (r) => { const t = r.tx.find((x) => x[0] === 'schaetz.spanne' || 
 const ae = { adults: 1, kids: 2, art1: 'lohn', brutto: 1700, netto: 1300, miete: 900, gebJahr: 1990 };
 const uvg = (o) => karte(Object.assign({}, ae, o), 'uvg');
 ck('[r2] „Nichts“ (0) bei Alleinerziehenden: Unterhaltsvorschuss wahrscheinlich wie mit Haken', uvg({ unterhalt: 0 }).level === 'ja' && uvg({ unterhaltFehlt: true }).level === 'ja', uvg({ unterhalt: 0 }));
-ck('[r2] Leer (nicht beantwortet) und ohne Haken: weiter „Voraussetzung nicht angegeben“', uvg({ unterhalt: '' }).level === 'nein' && keys(uvg({ unterhalt: '' }))[0] === 'uvg.unterhalt');
+ck('[uvg-offen] Alleinerziehend, Unterhalt leer und ohne Haken: möglich, Angabe fehlt (nie „unwahrscheinlich“)', uvg({ unterhalt: '' }).level === 'vielleicht' && uvg({ unterhalt: '' }).hl === 'angabeFehlt' && keys(uvg({ unterhalt: '' })).join() === 'fehlt.unterhalt', uvg({ unterhalt: '' }));
+const zus = (o) => R.evaluate(Object.assign({}, ae, { vermoegen: 0 }, o)).zusammen.map((z) => z[0]);
+ck('[uvg-offen] „Zuerst Unterhaltsvorschuss beantragen“ nur mit Antwort zum Unterhalt', !zus({ unterhalt: '' }).includes('z.uvgZuerst') && zus({ unterhalt: 0 }).includes('z.uvgZuerst'), [zus({ unterhalt: '' }), zus({ unterhalt: 0 })]);
+ck('[uvg-offen] Asylverfahren oder Duldung: die offene Frage bleibt sichtbar', uvg({ aufenthalt: 'asyl', unterhalt: '' }).level === 'vielleicht' && uvg({ aufenthalt: 'asyl', unterhalt: '' }).hl === 'angabeFehlt' && uvg({ aufenthalt: 'asyl', unterhalt: 0 }).hl === 'vielleicht', uvg({ aufenthalt: 'asyl', unterhalt: '' }));
+ck('[uvg-offen] Gegenproben: Paar leer, Wechselmodell mit einem Kind, kein Kind: weiter nein', uvg({ adults: 2, unterhalt: '' }).level === 'nein' && uvg({ kids: 1, uvgWechsel: true, unterhalt: '' }).level === 'nein' && uvg({ kids: 0, unterhalt: '' }).level === 'nein');
 ck('[r2] 300 € für 2 Kinder (unter 2 × 299 €): möglich mit Anrechnung', uvg({ unterhalt: 300 }).level === 'vielleicht' && keys(uvg({ unterhalt: 300 })).includes('uvg.teil'));
 ck('[r2] 700 € für 2 Kinder (mehr als jeder mögliche Unterhaltsvorschuss): nein', uvg({ unterhalt: 700 }).level === 'nein');
 ck('[r2] Paar mit 0 €: nur mit Haken (zweite Person kann der andere Elternteil sein, § 1 Abs. 3 UVG)', uvg({ adults: 2, unterhalt: 0 }).level === 'nein');

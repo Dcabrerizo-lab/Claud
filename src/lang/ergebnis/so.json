@@ -3,6 +3,7 @@
   "erg.f.einkommen": "Dakhli",
   "erg.f.vermoegen": "Kayd",
   "erg.f.miete": "Kiro",
+  "erg.f.unterhalt": "Masruufka ilmaha",
   "erg.angeben": "Hadda geli",
   "erg.siegel": "Isha iyo taariikhda",
   "erg.siegel.stand": "Taariikhda tirooyinka: {stand}",
@@ -14,5 +15,8 @@
   "erg.next.h": "Tallaabada xigta",
   "erg.next.fehlt": "Weli waa maqan: {liste}. Macluumaadkan, SoLo wuxuu si sax ah u qiyaasi karaa caawimaadyada.",
   "erg.next.antrag": "Marka hore: codso {was}.",
-  "erg.weg.h": "Midkood: {a} ama {b}"
+  "erg.weg.h": "Midkood: {a} ama {b}",
+  "rfk.mit": "Warqadda go'aanka (Bescheid) waxaa sidoo kale suurtogal ah ka-dhaafista Rundfunkbeitrag.",
+  "rfk.knapp": "Warqadda go'aanka (Bescheid) waxaa sidoo kale suurtogal ah ka-dhaafista Rundfunkbeitrag. Tani waxay sidoo kale suurtogal noqon kartaa haddii codsiga lagu diido farqi aad u yar.",
+  "rfk.knopf": "Codsiga ka-dhaafista"
 }

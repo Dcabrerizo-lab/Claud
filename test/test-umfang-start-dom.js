@@ -21,7 +21,7 @@ const { JSDOM } = require('jsdom');
 const { testLizenzen, webcrypto } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
-const { render, UMFAENGE, LANGS, ORDNER_TEILE_ALLE } = require(path.join(ROOT, 'scripts', 'build.js'));
+const { render, UMFAENGE, LANGS, ORDNER_TEILE_ALLE, NUR_DEUTSCH } = require(path.join(ROOT, 'scripts', 'build.js'));
 
 let fails = 0, n = 0;
 const check = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL [umfang-start] ' + name + (x === undefined ? '' : ' -> ' + JSON.stringify(x).slice(0, 400))); } };
@@ -36,8 +36,8 @@ const EINFACH_START = new Function(start.i18n.replace('if (typeof module !== "un
 check('Bau: Liste der ausgeblendeten Bereiche an einer Stelle (scripts/build.js)', JSON.stringify(UMFAENGE.start.aus) === '["geld","ausziehen"]' && UMFAENGE.voll.aus.length === 0);
 check('Bau: Start-Datei mit UMFANG "start" und Bereichen', /var UMFANG = "start";/.test(start.html) && /var BEREICHE_AUS = \["geld","ausziehen"\];/.test(start.html) && start.variante.datei === 'solo-start.html');
 check('Bau: volle Fassung mit UMFANG voll, Datei unverändert', /var UMFANG = +'voll';/.test(voll.html) && /var BEREICHE_AUS = +\[\];/.test(voll.html) && voll.variante.datei === 'sozialleistungslotse.html');
-check('Bau: Ordner-Teile der Start-Version an einer Stelle (Fristen, Meine Anträge, Ergebnis, Pflege)', JSON.stringify(UMFAENGE.start.ordner) === '["fristen","antraege","ergebnis","pflege"]' && !UMFAENGE.voll.ordner && ORDNER_TEILE_ALLE.length > 2);
-check('Bau: Start-Datei mit ORDNER_TEILE, volle Fassung ohne Auswahl', /var ORDNER_TEILE = \["fristen","antraege","ergebnis","pflege"\];/.test(start.html) && /var ORDNER_TEILE = +null;/.test(voll.html));
+check('Bau: Ordner-Teile der Start-Version an einer Stelle (Fristen, Meine Anträge, Änderung, Ergebnis, Pflege)', JSON.stringify(UMFAENGE.start.ordner) === '["fristen","antraege","aenderung","ergebnis","pflege"]' && !UMFAENGE.voll.ordner && ORDNER_TEILE_ALLE.length > 2);
+check('Bau: Start-Datei mit ORDNER_TEILE, volle Fassung ohne Auswahl', /var ORDNER_TEILE = \["fristen","antraege","aenderung","ergebnis","pflege"\];/.test(start.html) && /var ORDNER_TEILE = +null;/.test(voll.html));
 { let fehler = ''; try { require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); UMFAENGE.start.ordner.push('quatsch'); require(path.join(ROOT, 'scripts', 'build.js')).umfang('start'); } catch (e) { fehler = String(e.message); } UMFAENGE.start.ordner = UMFAENGE.start.ordner.filter((x) => x !== 'quatsch'); check('Bau: unbekannter Ordner-Teil bricht den Bau ab', /unbekannter Ordner-Teil quatsch/.test(fehler), fehler); }
 check('Bau: Module Geld, Schulden, Haushalt, Ausziehen fehlen in der Start-Datei (David 13.12.2026), volle Fassung hat sie', ['Haushalt', 'Ausziehen', 'Schulden', 'Geld'].every((m) => !new RegExp('var ' + m + ' = ').test(start.html) && new RegExp('var ' + m + ' = ').test(voll.html)));
 check('Bau: Texte der Schulden-Liste, des Haushaltsplans und von „Ich ziehe aus“ fehlen in der Start-Fassung', !('sl.h' in I18N.de) && !('hb.h' in I18N.de) && !('az.h' in I18N.de) && 'sl.h' in I18N_VOLL.de && 'hb.h' in I18N_VOLL.de && 'az.h' in I18N_VOLL.de);
@@ -50,7 +50,7 @@ check('Bau: keine Sprache ausgeblendet (Start und voll)', Array.isArray(UMFAENGE
 check('Bau: Start-Datei und volle Fassung mit leerem SPRACHEN_AUS', /var SPRACHEN_AUS = \[\];/.test(start.html) && /var SPRACHEN_AUS = +\[\];/.test(voll.html));
 // SoLo Pflege & Rente bietet Paschtu und Somali seit 05.12.2026 nicht an (VARIANTEN.pflege.sprachenAus, test/test-variante-gruen.js): dort 10 Sprachdaten
 check('Bau: Start-Datei und volle Fassung mit allen 12 Sprachdaten, SoLo Pflege & Rente mit 10 (ohne Paschtu und Somali)', LANGS.filter((l) => l !== 'de').every((l) => start.html.includes('id="solo-sprache-' + l + '"') && voll.html.includes('id="solo-sprache-' + l + '"')) && (() => { const p = render({ variante: 'pflege', umfang: 'start' }); return LANGS.filter((l) => l !== 'de').every((l) => p.html.includes('id="solo-sprache-' + l + '"') === !['ps', 'so'].includes(l)) && /var SPRACHEN_AUS = \["ps","so"\];/.test(p.html); })());
-for (const l of SPR_NEU) { const fehlt = Object.keys(I18N.de).filter((k) => typeof I18N[l][k] !== 'string' || (!I18N[l][k].trim() && I18N.de[k].trim())); check('Texte ' + l + ' (Start): kein Schlüssel fehlt oder ist leer, auch Pflege (pfl.*)', fehlt.length === 0 && Object.keys(I18N.de).filter((k) => k.startsWith('pfl.')).length > 400, fehlt.slice(0, 8)); }
+for (const l of SPR_NEU) { const fehlt = Object.keys(I18N.de).filter((k) => !NUR_DEUTSCH.includes(k)).filter((k) => typeof I18N[l][k] !== 'string' || (!I18N[l][k].trim() && I18N.de[k].trim())); check('Texte ' + l + ' (Start): kein Schlüssel fehlt oder ist leer, auch Pflege (pfl.*)', fehlt.length === 0 && Object.keys(I18N.de).filter((k) => k.startsWith('pfl.')).length > 400, fehlt.slice(0, 8)); }
 { // Dari: ein Wort für „Bescheid“ (Amt): تصمیم رسمی; kein فیصله/حکم für Bescheide des Amts, kein Iran-Persisch دادگاه/فیش حقوقی (Entwurf 02.12.2026)
   const amt = Object.keys(I18N.de).filter((k) => /[Bb]escheid/.test(I18N.de[k]) && !/Mahnbescheid|Vollstreckungsbescheid|Mahn- und/.test(I18N.de[k]));
   const fs1 = amt.filter((k) => /فیصله(?! محکمه)/.test(I18N['fa-AF'][k])) // „فیصله محکمه“ = Beschluss des Gerichts, erlaubt;
@@ -179,7 +179,7 @@ const PFLEGE = { 'lotse.pflegecheck': JSON.stringify({ antworten: {}, schaetzung
   // Leiste: drei Bereiche; dazu nur der Eintrag „Hilfe“ (#navHilfe), den das CSS allein im Menü links (PC, Beratungsmodus) zeigt
   const nav = [...d.querySelectorAll('#appnav button')].filter(sichtbar).map((b) => b.getAttribute('data-ansicht') || b.id);
   // Stil 4: dazu „Fristen“, „Suchen“, „Statistik“ (CSS: Suchen in der Leiste, Fristen/Statistik nur Beratungsmodus am PC; Einstellungen über das Zahnrad)
-  check('Start: Leiste Start, Mein Ordner, Einstellungen (+ Hilfe nur fürs Menü links, Stil-4-Punkte)', JSON.stringify(nav) === '["start","ordner","navFristen","navSuche","navStat","einst","navHilfe"]' && d.querySelectorAll('#appnav button[data-ansicht]').length === 3 && /\.appnav \.nav-hilfe \{ display: none; \}/.test(start.html) && /\.appnav \.nav-fristen, \.appnav \.nav-stat/.test(start.html), nav);
+  check('Start: Leiste Start, Mein Ordner, Einstellungen (+ Hilfe nur fürs Menü links, Stil-4-Punkte)', JSON.stringify(nav) === '["start","ordner","navFristen","navSuche","navStat","navHilfe","einst"]' && d.querySelectorAll('#appnav button[data-ansicht]').length === 3 && /\.appnav \.nav-hilfe \{ display: none; \}/.test(start.html) && /\.appnav \.nav-fristen, \.appnav \.nav-stat/.test(start.html), nav);
   check('Start: keine Wege auf der Startseite', wege(d, $('v-start')).length === 0, wege(d, $('v-start')));
   check('Start: kein alter Name „Fristen & Anträge“ auf Startseite und Leiste', ordnerReste(d, d.getElementById('app')).length === 0 && ordnerReste(d, d.getElementById('appnav')).length === 0, ordnerReste(d, d.body));
   const startKnoepfe = [...$('v-start').querySelectorAll('button, a')].filter((b) => sichtbar(b) && !b.closest('#firstNotice')).map((b) => b.id);
