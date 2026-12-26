@@ -6954,7 +6954,10 @@
         try {
           var AC = window.AkteCheck, l = AC.unterschiede(state, akte, Faelle._intern.tagStr(new Date()), { alle: true }), ant = {}, r;
           l.forEach(function (x) { if (x.setzt && (x.art === 'widerspruch' || x.vorgewaehlt)) ant[x.feld] = 'akte'; }); r = AC.anwenden(state, l, ant);
-          if (!r.uebernommen.length || r.plzNeu || r.nachfragen.length || r.offen.some(function (x) { return !AC.nurNein(x); }) || (r.check.adults === 2 && !r.check.ek2Art)) return null; // Irgendetwas offen (auch Hinweise: Vermögen, laufender Bezug) oder zweite Person ohne Einkommensangabe: nie so tun, als wäre alles eingerechnet (Prüfer 26.12.2026)
+          if (!r.uebernommen.length || r.plzNeu || r.nachfragen.length || r.offen.some(function (x) { return !AC.nurNein(x); }) || (r.check.adults === 2 && !r.check.ek2Art)) return null;
+          // Haushalt in der Akte nicht bestätigt (dann vergleicht AkteCheck keine Personen), neue zweite Person ohne übernommenes Einkommen (sonst zählt ein alter Lohn aus dem Check mit) oder danach noch ein Unterschied: nicht neu rechnen
+          if (!window.Akte || !Akte.bestaetigt(akte, 'haushalt', Faelle._intern.tagStr(new Date())) || (r.check.adults === 2 && state.adults !== 2 && r.uebernommen.indexOf('einkommen2') < 0)) return null;
+          if (AC.unterschiede(r.check, akte, Faelle._intern.tagStr(new Date()), { alle: true }).some(function (x) { return !AC.nurNein(x); })) return null; // Irgendetwas offen (auch Hinweise: Vermögen, laufender Bezug) oder zweite Person ohne Einkommensangabe: nie so tun, als wäre alles eingerechnet (Prüfer 26.12.2026)
           return kbMitVorgang({ 'lotse.state': { s: r.check, p: person } }, function () { syncEinkommen(); lastOut = varFilter(Rules.evaluate(state)); return apErgebnis(); });
         } catch (e) { return null; }
       },
