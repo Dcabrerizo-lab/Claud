@@ -196,6 +196,13 @@ var FristenOrdner = (function () {
   function neueId() {
     try { var a = new Uint8Array(4); globalThis.crypto.getRandomValues(a); return Array.prototype.map.call(a, function (b) { return (b + 256).toString(16).slice(1); }).join(''); } catch (e) { return Math.random().toString(16).slice(2, 10); }
   }
+  // Prüfsumme (FNV-1a) aus der zufälligen Kennung des Eintrags und dem Brieftext: erkennt nach dem Neuladen denselben Brief wieder, ohne etwas aus dem
+  // Brief zu speichern. Ein anderer Brief derselben Stelle mit demselben Tag hat eine andere. Test [kl3-frist]
+  function briefSumme(id, text) {
+    var s = id + '|' + String(text || '').toLowerCase().replace(/[^a-z0-9äöüß]+/g, ' ').trim(), h = 0x811c9dc5;
+    for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return (h + 0x100000000).toString(16).slice(-8);
+  }
   // Ein Eintrag gegen feste Listen prüfen (aus art, stelle, wort werden Textschlüssel gebildet); Ende neu rechnen
   function eintragSauber(x) {
     if (!x || typeof x !== 'object') return null;
@@ -226,6 +233,7 @@ var FristenOrdner = (function () {
     var nk = NK_ERLAUBT.indexOf(x.nk) >= 0 ? x.nk : altSchluessel(e.notiz, NK_ERLAUBT);
     if (nk) { e.nk = nk; delete e.notiz; }
     if (typeof x.schluessel === 'string' && /^[a-z0-9-]{1,40}$/.test(x.schluessel)) e.schluessel = x.schluessel;
+    if (/^[0-9a-f]{8}$/.test(x.brief || '')) e.brief = x.brief; // Prüfsumme des Briefs (briefSumme), nie der Text
     if (e.art === 'eigen' && !e.titel) return null;
     var r = rechne(e); e.bis = r.bis; e.wort = r.wort;
     return e;
@@ -471,19 +479,22 @@ var FristenOrdner = (function () {
     var probe = ausBrief(text, art, null);
     if (!probe) return null;
     var b = probe.basis, st = STELLEN.indexOf(stelle) >= 0 && stelle !== 'andere' ? stelle : null;
-    var fertig = function (e) { if (e) { e.quelle = 'brief'; delete e.zeile; if (st) e.stelle = st; } return e; };
+    var fertig = function (e) { if (e) { e.quelle = 'brief'; delete e.zeile; if (st) e.stelle = st; e.id = neueId(); e.brief = briefSumme(e.id, text); } return e; };
     // Datum im selben Kasten berichtigt und noch einmal gemerkt: Die neue Frist ersetzt die vorher hier gemerkte (wie beim Bescheid, [p1-frist];
     // sonst standen beide in „Mein Ordner“). „Rückgängig“ holt die alte zurück (Kennzeichen zurueck).
     // Nur eine hier NEU gemerkte Frist gehört diesem Kasten: „steht schon in Mein Ordner“ meint die Frist eines anderen Briefs oder eine selbst
     // eingetragene, sie wird nie ersetzt (Prüfung 21033502, K1). Tests [kl-frist], [kl-fremd]
-    var hier = null, ersatz = function (o) { o.ersetze = function () { return hier; }; o.danach = function (r) { if (r && (r.s === 'neu' || r.zurueck)) hier = r.id; }; o.ersetztText = t('fri.ersetzt'); return o; };
+    // Nach dem Neuladen gehört auch eine früher aus genau diesem Brief gemerkte Frist dazu (briefSumme, [kl3-frist]). Ersetzt wird sie nur, wenn das
+    // Datum hier berichtigt wurde oder sie gerade als „steht schon“ gemeldet war; sonst bleiben im Zweifel beide stehen.
+    var hier = null, berichtigt = false, meine = function (x) { return !x.erledigt && x.quelle === 'brief' && !!x.brief && x.brief === briefSumme(x.id, text); };
+    var ersatz = function (o) { o.ersetze = function () { if (hier || !berichtigt || !bereit()) return hier; var a = daten.e.filter(meine)[0]; return a ? a.id : null; }; o.danach = function (r) { if (r && (r.s === 'neu' || r.zurueck || (r.s === 'da' && meine(findeId(r.id) || {})))) hier = r.id; }; o.ersetztText = t('fri.ersetzt'); return o; };
     if (b.fest) {
       return knopf(function (wert) {
-        return fertig(ausBrief(text, art, null, { fest: wert }));
+        berichtigt = wert !== b.fest; return fertig(ausBrief(text, art, null, { fest: wert }));
       }, ersatz({ feld: 'fest', wert: b.fest, zeile: probe.zeile }));
     }
     return knopf(function (wert, datum) {
-      return fertig(ausBrief(text, art, b.abBrief ? null : wert, { datumFest: datum }));
+      berichtigt = !!wert || datum !== b.datum; return fertig(ausBrief(text, art, b.abBrief ? null : wert, { datumFest: datum }));
     }, ersatz({ feld: b.abBrief ? null : 'erhalten', datumFeld: true, datumWert: b.datum, zeile: probe.zeile }));
   }
 
