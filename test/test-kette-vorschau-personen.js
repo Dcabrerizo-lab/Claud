@@ -165,7 +165,7 @@ const SEC = { bs: 'p-bescheid', ga: 'p-gsa', wg: 'p-wohngeld', kz: 'p-kiz', pf: 
   { await rund(Object.assign(wgStand({}, { neu: '5', alt: '4' }), { bs: { f: { 'bs-b-zahl': ['5'] }, st: { fremd: true, wer: OKAN, halt: { f: {}, z: [], tab: null, stufen: null } } } })); $('bs-fremd-aus').click(); await K.warte(10); const t = (await stand()).wg.st.stufen; ck('[vps-zurueck] Jobcenter-Brief zurück: Wohngeld-Stufe unberührt', J(t) === J({ neu: '5', alt: '4' }), t); }
   { await rund(Object.assign(wgStand({ fremd: true, wer: OKAN, halt }, null, { 'wg-stufe': ['2'] }), { n: { eigen: MIRA, nr: {}, kopf: [] } })); w.PruefpaketLesen.fuelle('wg', { datum: '2026-12-01', felder: {} }, { erwachsene: [{ art: 'lohn', brutto: 1500, netto: 1200, alter: 41 }], kinder: [], weitere: {}, miete: 650, heiz: 80, stufe: '5', stufeAlt: '4' }, { text: KOPF + feld('Mira Beispiel') }); const t = (await stand()).wg.st.stufen; ck('[vps-zurueck] eigener Wohngeld-Brief: Stufe der anderen Person zählt nicht als selbst gewählt', !!t && t.neu === '5' && !t.hand && $('wg-stufe').value === '4', [t, $('wg-stufe').value]); }
   // ---------- 8. Check geändert, Tabelle von Hand ergänzt: dieselbe Person bleibt eine Zeile, Nachgetragenes bleibt an der richtigen Person ----------
-  const L = (brutto, netto, x) => Object.assign({ art: 'lohn', brutto, netto, alter: 41 }, x), haus = (erw, kinder, weitere) => ({ erwachsene: erw, kinder: kinder || [], weitere: weitere || {}, miete: 650, heiz: 80, stufe: '4' });
+  const L = (brutto, netto, x) => Object.assign({ art: 'lohn', brutto, netto, alter: 41 }, x), haus = (erw, kinder, weitere) => ({ erwachsene: erw, kinder: kinder || [], weitere: weitere || {}, miete: 650, heiz: 80, stufe: '4', stufeAlt: '4' });
   const inp = (tr) => [...tr.querySelectorAll('input')], zeilenVon = (id) => [...$(id).children], neuerFall = async () => { w.PruefpaketLeeren(); ein = null; w.PruefpaketNeuLaden(); await K.warte(0); }, lesen = (art, hh) => w.PruefpaketLesen.fuelle(art, { datum: '2026-12-01', felder: {} }, hh, { text: '' });
   const wgFall = async (hand, zweite) => { await neuerFall(); lesen('wg', haus([L(1000, 800)]));
     for (const [brutto, unterhalt] of hand) { $('wg-plus').click(); const tr = $('wg-mitglieder').lastElementChild, wahl = tr.querySelector('select'); wahl.value = 'lohn'; K.fire(s, wahl, 'change'); inp(tr)[0].value = brutto; inp(tr)[1].value = unterhalt || ''; K.fire(s, inp(tr)[0], 'input'); }
@@ -191,6 +191,79 @@ const SEC = { bs: 'p-bescheid', ga: 'p-gsa', wg: 'p-wohngeld', kz: 'p-kiz', pf: 
     const HK = (netto) => haus([L(1500, netto)]); await neuerFall(); await rund({ v: 1, bs: { f: { 'bs-b-zahl': ['5'] } }, n: { eigen: MIRA, nr: {}, kopf: [] } }); const lese = (n, hh) => w.PruefpaketLesen.fuelle('jc', { datum: '2026-12-01', felder: { 'bs-b-zahl': '700' } }, hh, { text: KOPF + feld(n) });
     lese('Mira Beispiel', HK(1200)); lese('Okan Muster', HK(1200)); const g = await stand(); delete g.bs.st.tabhh; await rund(g); lese('Mira Beispiel', HK(1300)); const r = zeilenVon('bs-personen');
     ck('[vps-mischen] ältere Speicherung: Zeilen aus dem Check folgen weiter dem Check', r.length === 1 && inp(r[0])[2].value === '1300', bsWerte()); }
+  // ---------- 9. Rente mit 33 Jahren und Betriebsrente: zur Person mit der Rente (Sozialamt) ----------
+  { const R = (x) => Object.assign({ art: 'rente', brutto: 700, netto: 620, alter: 70 }, x), LO = (x) => L(400, 400, x), gaFall = async (erw) => { await neuerFall(); lesen('sa', haus(erw)); $('ga-b-zahl').value = '500'; K.fire(s, $('ga-b-zahl'), 'input'); await K.warte(0); return [1, 2].map((k) => [$('ga-gr' + k).checked, $('ga-zus' + k).value, $('ga-brutto' + k).value].join(':')).join(' ') + (/Mindestens 33 Jahre Grundrentenzeiten \(laut Check\)/.test($('p-gsa').textContent) ? ' offen' : ''); };
+    for (const [name, erw, soll] of [
+      ['Person 1 hat die Rente, Betriebsrente 1 € (Brutto nur der gesetzlichen Rente ist unbekannt, Feld leer)', [R({ grundrente33: true, zusatzRente: 1 }), LO()], 'true:1: false::'],
+      ['Haken und Betriebsrente bei Person 1, Rente hat Person 2', [LO({ grundrente33: true, zusatzRente: 100 }), R()], 'false:: true:100:'],
+      ['Rente nur als zweites Einkommen von Person 2, 1 €', [LO({ grundrente33: true }), LO({ zweit: { art: 'rente', betrag: 1 } })], 'false:: true::'],
+      ['zweites Einkommen ist keine Rente: zählt nicht', [R({ grundrente33: true }), LO({ zweit: { art: 'mini', betrag: 100 } })], 'true::700 false::'],
+      ['beide haben eine Rente: keine Person angekreuzt, Brutto bleibt offen', [R({ grundrente33: true, zusatzRente: 1 }), R()], 'false:: false:: offen'],
+      ['beide haben eine Rente, keine Betriebsrente: Brutto übernommen', [R({ grundrente33: true }), R()], 'false::700 false::700 offen'],
+      ['niemand hat eine Rente: nichts offen', [LO({ grundrente33: true })], 'false:: false::']
+    ]) { const ist = await gaFall(erw); ck('[vps-rente] ' + name, ist === soll, ist); } }
+
+  // ---------- 10. Zurück aus dem Check (auffrischen) ----------
+  { const auf = (art, hh) => w.PruefpaketLesen.auffrischen(art, hh), lohn = () => inp(zeilenVon('bs-personen')[0])[2].value, eins = haus([L(1500, 1200)]), zwei = haus([L(1500, 1300)]), mitBrief = (n, hh) => w.PruefpaketLesen.fuelle('jc', { datum: '2026-12-01', felder: { 'bs-b-zahl': '700' } }, hh, { text: KOPF + feld(n) });
+    await rund({ v: 1, bs: { f: { 'bs-b-zahl': ['5'] } }, n: { eigen: MIRA, nr: {}, kopf: [] } }); mitBrief('Mira Beispiel', eins);
+    ck('[vps-auffrischen] nichts geändert: nichts zu tun', auf('jc', eins) === false && lohn() === '1200');
+    ck('[vps-auffrischen] Check ohne Personen: Angaben bleiben', auf('jc', haus([])) === false && lohn() === '1200', lohn());
+    ck('[vps-auffrischen] Teil noch nie gefüllt: nichts zu tun', auf('fk', zwei) === false);
+    ck('[vps-auffrischen] Check geändert: neuer Betrag', auf('jc', zwei) === true && lohn() === '1300', lohn());
+    mitBrief('Okan Muster', zwei); const vor = zeilenVon('bs-personen').map((tr) => inp(tr).map((x) => x.value).join()).join('|'), drei = haus([L(1500, 1350)]);
+    ck('[vps-auffrischen] Brief einer anderen Person offen: eigene Angaben kommen nicht hinein', auf('jc', drei) === false && zeilenVon('bs-personen').map((tr) => inp(tr).map((x) => x.value).join()).join('|') === vor, vor);
+    $('bs-fremd-aus').click(); await K.warte(10); ck('[vps-auffrischen] danach „selber Haushalt“: der neueste Stand aus dem Check', lohn() === '1350', lohn());
+    // [vps-stufebrief] Absicherung: eine Stufe aus dem Brief bleibt nach einer Änderung im Check (SoLo liest sie heute nicht aus)
+    for (const [name, datum, x] of [['2026', '2026-12-01', {}], ['2027', '2027-01-20', {}], ['alte Stufe unbekannt', '2026-12-01', { stufeAlt: '' }], ['Check ohne Stufe', '2026-12-01', { stufe: '', stufeAlt: '' }]]) {
+      const hw = (netto) => Object.assign(haus([L(1500, netto)]), x), wgBrief = (n, st, netto) => w.PruefpaketLesen.fuelle('wg', { datum, felder: { 'wg-stufe': st } }, hw(netto), { text: KOPF + feld(n) });
+      await rund({ v: 1, wg: { f: { 'wg-b-zahl': ['5'] } }, n: { eigen: MIRA, nr: {}, kopf: [] } }); wgBrief('Mira Beispiel', '6', 1200); const v = $('wg-stufe').value; auf('wg', hw(1300)); const n = $('wg-stufe').value; auf('wg', hw(1400)); ck('[vps-stufebrief] ' + name + ': Mietenstufe aus dem Bescheid bleibt nach Änderungen im Check', J([v, n, $('wg-stufe').value]) === J(['6', '6', '6']), [v, n, $('wg-stufe').value]);
+      $('wg-stufe').value = '2'; K.fire(s, $('wg-stufe'), 'change'); auf('wg', hw(1500)); ck('[vps-stufebrief] ' + name + ': von Hand berichtigte Stufe bleibt', $('wg-stufe').value === '2', $('wg-stufe').value);
+      await rund({ v: 1, wg: { f: { 'wg-b-zahl': ['5'] } }, n: { eigen: MIRA, nr: {}, kopf: [] } }); wgBrief('Okan Muster', '6', 1200); const a = $('wg-stufe').value; $('wg-fremd-aus').click(); await K.warte(10); ck('[vps-stufebrief] ' + name + ': nach „selber Haushalt“ gilt weiter die Stufe aus dem Bescheid', a === '6' && $('wg-stufe').value === '6', [a, $('wg-stufe').value]); }
+    await neuerFall(); lesen('wg', haus([L(1500, 1200)])); const v4 = $('wg-stufe').value; auf('wg', Object.assign(haus([L(1500, 1200)]), { stufe: '3', stufeAlt: '3' })); ck('[vps-auffrischen] Mietenstufe aus dem Check folgt dem Check', v4 === '4' && $('wg-stufe').value === '3', [v4, $('wg-stufe').value]); }
+
+  // ---------- 11. Pflege-Gutachten: gespeicherter Stand ----------
+  const pf = async (x, f) => { for (const d of s.d.querySelectorAll('#pf-module details')) d.open = false; const r = await rund({ v: 1, pf: { f: Object.assign({ 'pf-pgb': ['2'] }, f), st: { pf: x } } }); return r && r.pf && r.pf.st ? r.pf.st.pf : null; }, offen = () => [...s.d.querySelectorAll('#pf-module details.pf-bereich')].filter((d) => d.open).map((d) => d.id).join();
+  const IM = { gefunden: ['4.1'], fehlend: ['4.2'], m5: ['5.1'], m5Unklar: ['5.2'], a5: { summe: 3, gewichtet: 5 }, gesamt: 40 }, KEIN = {}, hundert = [...Array(100)].map((_, i) => 'k' + i);
+  const karte = (o) => Object.assign({ id: '1.1', w: '1', t: 'Mein Text', mit: true }, o), KT = (r) => ((r || {}).karten || []).map((k) => [k.id, k.typ || '', k.w == null ? '' : k.w, k.t, k.mit].join(':')).join(' ');
+  for (const [name, x, soll] of [
+    ['Höherstufung', { hoch: true }, { hoch: true }], ['Höherstufung, unbrauchbarer Merker', { hoch: 1 }, KEIN], ['privat versichert', { pv: true }, { pv: true, pvBrief: true }], ['privat, unbrauchbar', { pv: 1 }, KEIN],
+    ['privat aus dem Brief erkannt', { pvScan: true }, { pvScan: true }], ['erkannt, unbrauchbar', { pvScan: 1 }, KEIN], ['Brief der privaten Versicherung', { pvBrief: true }, { pvBrief: true }], ['Brief privat, unbrauchbar', { pvBrief: 1 }, KEIN],
+    ['Schreiben als Vertretung', { vertr: true }, { vertr: true }], ['Gutachten vollständig', { im: IM }, { im: IM }], ['Gutachten ohne Werte', { im: {} }, { im: { gefunden: [], fehlend: [], m5: [], m5Unklar: [], a5: null, gesamt: null } }],
+    ['Gutachten, viele Einträge: begrenzt', { im: Object.assign({}, IM, { gefunden: hundert }) }, { im: Object.assign({}, IM, { gefunden: hundert.slice(0, 80) }) }],
+    ['Bereich 5 noch zu prüfen', { im: IM, m5Offen: true }, { im: IM, m5Offen: true }], ['Bereich 5, unbrauchbarer Merker', { im: IM, m5Offen: 1 }, { im: IM }], ['Frage 5.16 offen', { im: IM, o16: true }, { im: IM, o16: true }], ['Frage 5.16, unbrauchbar', { im: IM, o16: 1 }, { im: IM }],
+    ['erkannte Häkchen; Felder ohne Häkchen und Unbekanntes nicht', { im: IM, lab: ['pf-harn', 'pf-1.1', 'gibt-es-nicht', 'bs-ww'] }, { im: IM, lab: ['pf-harn'] }],
+    ['Personen: nur vollständige Einträge', { im: IM, wer: { akt: 'n:2', eig: 'n:1', pers: [['n:2', ['Okan', '', 'x']], ['n:1', ['A', 'B', 'C']], ['z', ['a', 'b']], ['s', 'abc'], ['q', ['a', 5, 'c']], 'x', [5, ['a', 'b', 'c']], ['__proto__', ['a', 'b', 'c']]], gleich: [] } }, { im: IM, wer: { akt: 'n:2', eig: 'n:1', pers: [['n:2', ['Okan', '', 'x']], ['n:1', ['A', 'B', 'C']]], gleich: [] } }],
+    ['Personen gleichgesetzt: nie im Kreis', { im: IM, wer: { akt: 'n:2', eig: null, pers: [], gleich: [['a', 'b'], ['b', 'a'], ['c', 'a'], ['d', 5]] } }, { im: IM, wer: { akt: 'n:2', eig: null, pers: [], gleich: [['a', 'b'], ['c', 'a']] } }]
+  ]) { const r = await pf(x); ck('[vps-pflege] ' + name, J(r) === J(soll), r); }
+  for (const [name, k, soll] of [
+    ['mit Haken', karte(), '1.1::1:Mein Text:true'], ['ohne Haken', karte({ mit: false }), '1.1::1:Mein Text:false'], ['Haken unbrauchbar', karte({ mit: 1 }), '1.1::1:Mein Text:false'], ['ohne Bewertung', karte({ w: '' }), ''], ['Bewertung gibt es nicht', karte({ w: '9' }), ''],
+    ['Frage gibt es nicht', karte({ id: '9.9' }), ''], ['Sonde kennt nur drei Stufen', karte({ id: '4.13', w: '3' }), ''], ['Sonde, höchste Stufe', karte({ id: '4.13', w: '2' }), '4.13::2:Mein Text:true'], ['unbekannte Kartenart', karte({ typ: 'boese' }), ''], ['Textkarte', { typ: 'm5', id: '5.1', titel: 'Titel', soll: 'Soll', t: 'Text 5', mit: true }, '5.1:m5::Text 5:true'], ['Textkarte ohne Kennung', { typ: 'ink', id: '', t: 'x', mit: true }, ''], ['Textkarte, ein Zeichen als Kennung', { typ: 'ink', id: 'h', t: 'x', mit: true }, 'h:ink::x:true'], ['Textkarte, Kennung zu lang', { typ: 'ink', id: 'x'.repeat(21), t: 'x', mit: true }, '']
+  ]) { const r = await pf({ im: IM, karten: [k] }); ck('[vps-pflege] Karte ' + name, KT(r) === soll, KT(r)); }
+  { const r = await pf({ im: IM, karten: [karte({ fest: true, gilt: '2', ohne: 'x', wer: 'n:1' }), karte({ id: '1.2' })] }), [a1, a2] = r.karten || []; ck('[vps-pflege] Karte: feste Bewertung, Ziffern und Person bleiben; Unbrauchbares nicht', !!a1 && a1.fest === true && a1.gilt === '2' && a1.ohne === undefined && a1.wer === 'n:1' && !!a2 && a2.fest === undefined && a2.titel === undefined, r.karten); }
+  { await pf({ im: IM }); const zu = offen(); await pf({ im: IM, m5Offen: true }); const fuenf = offen(); await pf({ m5Offen: true }); const ohne = offen();
+    ck('[vps-pflege] Bereich 5 geht nur auf, wenn dort noch etwas zu prüfen ist', zu === '' && fuenf === 'pf-bereich-5' && ohne === '', [zu, fuenf, ohne]);
+    await pf({ im: IM }, { 'pf-1.1': ['2'] }); $('pf-1.1').classList.add('pp-erkannt'); const g = await stand(); for (const d of s.d.querySelectorAll('#pf-module details')) d.open = false; await rund(g); ck('[vps-pflege] Bereich mit erkanntem, noch nicht bestätigtem Wert geht auf', offen() === $('pf-1.1').closest('details').id, [offen(), g.pf.f['pf-1.1']]); }
+
+  // ---------- 12. Alles leeren: nichts vom vorigen Fall ----------
+  { await pf({ im: IM, m5Offen: true, o16: true, karten: [karte()] }); const f2 = await stand(); ck('[vps-leeren] Testaufbau: Merker stehen im Stand', f2.pf.st.pf.m5Offen && f2.pf.st.pf.o16);
+    const ein2 = $('pf-harn'), zahl = $('pf-5.12-taeglich'), einl = s.d.querySelector('input[name="bs-briefart"]:not([value="bescheid"])'); einl.checked = true; K.fire(s, einl, 'change'); const teilZu = () => [...$('p-bescheid').querySelectorAll('[id]')].length + ':' + $('p-bescheid').querySelectorAll('[hidden]').length; const vorTeil = teilZu();
+    ein2.checked = true; if (zahl) zahl.checked = true; $('pf-1.1').value = '2'; $('pf-msg').textContent = 'Rest'; $('nk-info') && ($('nk-info').textContent = 'Rest'); for (const p of ['bs', 'ga', 'wg', 'kz']) if ($(p + '-eg-hinweis')) $(p + '-eg-hinweis').hidden = false; for (const p of ['bs', 'ga', 'wg', 'kz', 'pf']) if ($(p + '-ber')) $(p + '-ber').hidden = false;
+    const hin = s.d.createElement('p'); hin.className = 'pp-fehlt-hinweis'; $('p-bescheid').append(hin); w.PruefpaketLeeren(); await K.warte(0);
+    ck('[vps-leeren] Häkchen und Bewertungen des Gutachtens leer', !ein2.checked && (!zahl || !zahl.checked) && $('pf-1.1').value === '', [ein2.checked, $('pf-1.1').value]);
+    ck('[vps-leeren] Häkchen behalten ihren Wert', !zahl || zahl.value === 'on', zahl && zahl.value);
+    ck('[vps-leeren] Hinweise, Berichte und Meldungen weg', hin.hidden && $('pf-msg').textContent === '' && (!$('nk-info') || $('nk-info').textContent !== 'Rest') && ['bs', 'ga', 'wg', 'kz'].every((p) => !$(p + '-eg-hinweis') || $(p + '-eg-hinweis').hidden) && ['bs', 'ga', 'wg', 'kz', 'pf'].every((p) => !$(p + '-ber') || $(p + '-ber').hidden)); hin.remove();
+    ck('[vps-leeren] Jobcenter-Brief wieder „Bescheid“, Teile dazu sichtbar', s.d.querySelector('input[name="bs-briefart"][value="bescheid"]').checked && teilZu() !== vorTeil, vorTeil);
+    await rund(null); $('pf-pgb').value = '2'; const n = await stand(); ck('[vps-leeren] neuer Fall: keine Merker aus dem vorigen Gutachten', J((n.pf.st || {}).pf || {}) === '{}', n.pf); }
+
+  // ---------- 13. Zweiter Pflege-Bescheid: anderer Fall oder derselbe? ----------
+  { const pkBrief = (kasse, datum, nr) => kasse + '\nMusterweg 1\n91054 Erlangen\n\n' + (nr ? 'Versichertennummer: ' + nr + '\n' : '') + 'Datum: ' + datum + '\n\nBescheid über Leistungen der Pflegeversicherung\n\nSehr geehrte Damen und Herren,\nSie erhalten Leistungen nach Pflegegrad 2.\n\nRechtsbehelfsbelehrung: Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe Widerspruch erheben.\n';
+    for (const [name, kopf, text, karten, haken, hinweis] of [
+      ['andere Kasse und anderes Datum: anderer Fall, Text ohne Haken, Hinweis', ['AOK Testland Pflegekasse', '2026-11-02'], ['BARMER Pflegekasse', '01.12.2026'], [karte()], false, true],
+      ['gleiche Kasse, anderes Datum: derselbe Fall, Haken bleibt', ['AOK Testland Pflegekasse', '2026-11-02'], ['AOK Testland Pflegekasse', '01.12.2026'], [karte()], true, false],
+      ['andere Kasse, kein eigener Text: kein Hinweis', ['AOK Testland Pflegekasse', '2026-11-02'], ['BARMER Pflegekasse', '01.12.2026'], [], null, false]
+    ]) { await pf({ karten }, { 'pf-kasse': [kopf[0]], 'pf-datum': [kopf[1]], 'pf-zugang': ['2026-11-05'] }); $('pf-text').value = pkBrief(...text); $('pf-lesen').click(); await K.warte(10); const z = $('pf-wid-liste').querySelector('.pw-mit');
+      ck('[vps-pfbrief] ' + name, (z ? z.checked : null) === haken && /eigenen Texte unten stehen noch da/.test($('p-pflege').textContent) === hinweis, [z && z.checked, $('pf-gegen') && $('pf-gegen').textContent.slice(0, 200)]);
+      ck('[vps-pfbrief] ' + name + ': alter Zugangstag weg', !$('pf-zugang') || $('pf-zugang').value === '', $('pf-zugang') && $('pf-zugang').value); } }
   for (const p of Object.keys(SEC)) ck('[vps-frei] ' + p + ' nach dem Laden bedienbar', !$(SEC[p]).inert);
   ck('kein Skriptfehler', !s.errors.length, s.errors);
   ende();
