@@ -179,6 +179,7 @@ node test/test-but-antrag.js
 node test/test-lpg-antrag.js
 node test/test-recht-antrag.js
 node test/test-gericht-schalter.js
+node test/test-jcmeldung-antrag.js
 node test/test-auskommentiert.js
 node test/test-fragen-wohngeld.js
 node test/test-fragen-rundfunk.js

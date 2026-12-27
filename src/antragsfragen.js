@@ -779,7 +779,7 @@ var e = umgebung(T), N = V().fuer(T), l = gruppen(angaben(T)).reduce(function (l
     (r.absaetze || []).forEach(function (x) { d.appendChild(el('p', '', x)); }); if (r.gruss) d.appendChild(el('p', '', r.gruss)); if (r.unterschriften) d.appendChild(unterschriftBauen(r.unterschriften, r.ortlos)); else { d.appendChild(el('p', 'aw-luft', '______________________________')); d.appendChild(el('p', '', 'Unterschrift')); } if ((r.anlagen || []).length) d.appendChild(el('p', '', 'Anlagen: ' + r.anlagen.join(', '))); return d;
   }
   function blattZeigen(s) {
-    kopf(); var b = ueberschrift(s.titel, s.briefe ? 'Ausdrucken, unterschreiben und abschicken.' : 'Zum Abschreiben oder Beilegen.'), p = el('div', 'aw-blatt'); if (s.briefe && FERTIG()) b.appendChild(el('p', 'aw-fertig-text', FERTIG().TEXT.B)); b.appendChild(p);
+    kopf(); var b = ueberschrift(s.titel, s.briefe ? 'Ausdrucken, unterschreiben und abschicken.' : 'Zum Abschreiben oder Beilegen.'), p = el('div', 'aw-blatt'); if (s.briefe && FERTIG()) b.appendChild(el('p', 'aw-fertig-text', s.t && s.t.briefText || FERTIG().TEXT.B)); b.appendChild(p);
     if (s.briefe) s.briefe.forEach(function (r) { p.appendChild(briefBauen(r)); }); else {
       p.appendChild(el('p', 'aw-fett', s.titel)); var g = null, d = null; (s.zeilen || blattZeilen(s.t)).forEach(function (z) { if (z.gruppe !== g) { g = z.gruppe; p.appendChild(el('h3', '', g)); d = el('dl', 'aw-werte'); p.appendChild(d); } var w = el('div'); w.appendChild(el('dt', '', (z.zeile ? 'Zeile ' + z.zeile + ': ' : '') + z.name)); w.appendChild(el('dd', z.wert ? '' : 'aw-leer', z.wert || (z.fehlt ? 'fehlt noch' : 'bitte selbst eintragen'))); d.appendChild(w); });
     }

@@ -7881,6 +7881,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-jcmeldung",
+   "bereich": "Bedienung",
+   "pruefung": "Änderung beim Jobcenter mitteilen: Vordruck nur für die Jobcenter Köln und Stuttgart und nur, wenn die Person ihr Jobcenter selbst nennt, für alle anderen ein Brief mit denselben Angaben; nur Gewähltes angekreuzt; richtige Person bei jeder Änderung; altes Konto nie als neues eingetragen; Mitteilung aus einem früheren Monat fängt leer an; Anlagen je Änderung genannt; Unterschrift und ihr Datum nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Formulare)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-jcmeldung-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-gericht-schalter",
    "bereich": "Bedienung",
    "pruefung": "Ein Schalter (GERICHT in src/antragsweg-app.js) nimmt Beratungshilfe und Prozess- oder Verfahrenskostenhilfe ganz aus der App: Auswahl, Fragen, Adressen; alle anderen Anträge bleiben gleich. Beide Stellungen geprüft, solange die Anwaltsprüfung aussteht",

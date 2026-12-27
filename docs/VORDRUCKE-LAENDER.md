@@ -386,3 +386,22 @@ Beratungshilfe, andere Dateien (geladen 27.12.2026), bewusst nicht aufgenommen �
 - Offen für den Anwalt: Darf die Datei aus Bayern bundesweit angeboten werden? Das Formular ist nach § 1 Nr. 1 BerHFV überall dasselbe.
 - Fallen: Die Schrift der Felder ist nach MacRoman kodiert, Umlaute stünden falsch im Ausdruck; zwei Felder der Beratungshilfe sind niedriger als ihre Schrift, der Eintrag wäre unsichtbar. `FrageBau.fuellen` behebt beides vor dem Füllen. Feldnamen der Erklärung sind nach 100 Zeichen abgeschnitten. „Raten laufen bis“ fasst zwei Zeichen, „Ich zahle davon“ (D) höchstens zwei Ziffern → von Hand.
 - Recht (gelesen 27.12.2026, gesetze-im-internet.de): §§ 1, 2 BerHFV, §§ 6, 12 BerHG, §§ 114, 117 ZPO, § 1 PKHFV, § 113 FamFG. Nicht abrufbar: § 2 PKHFV (die Regel zur Sozialhilfe steht im Vordruck selbst).
+
+# Änderung beim Jobcenter mitteilen (Stand 27.12.2026)
+`src/jcmeldung-antrag.js`, Fragen `src/fragen/jcmeldung.js`, Test am Original: `VAEM_PDF=<Ordner mit VAEM-K.pdf, VAEM-S.pdf> node test/test-jcmeldung-antrag.js`. Einstieg: Auswahl der Anträge und Seite „Hat sich etwas geändert?“ beim Grundsicherungsgeld.
+
+| Jobcenter | Vordruck | Felder | SoLo füllt | selbst | Quelle, geladen 27.12.2026 |
+|---|---|---|---|---|---|
+| Köln | Jobcenter-VÄM - 04/2026 | 105 | 103 | 2 (Datum der Unterschriften) | https://www.jobcenterkoeln.de/wp-content/uploads/2026/06/veraenderungsmitteilung-sgb2.pdf |
+| Stuttgart | Jobcenter VÄM 07/26 | 89 | 86 | 3 (dazu das Aktenzeichen) | https://www.stuttgart.de/medien/ibs/antrag_vaem.pdf |
+| alle anderen | Brief mit denselben Angaben | | | Anschrift des Jobcenters | § 60 Abs. 1 Satz 1 Nr. 2 und Abs. 2 SGB I |
+
+- Welches Jobcenter zahlt, wählt die Person selbst. Aus dem Wohnort wird nichts abgeleitet: Nach einem Umzug wäre das neue Jobcenter falsch.
+- Der Kölner Vordruck sieht aus wie ein bundesweites Muster der Bundesagentur für Arbeit. Die Bundesagentur veröffentlicht ihn aber nicht: „Das PDF-Formular … erhalten Sie bei Bedarf bei Ihrem Jobcenter“ (https://www.arbeitsagentur.de/arbeitslos-arbeit-finden/downloads-arbeitslos-arbeit-finden, gelesen 27.12.2026). Deshalb gilt er in SoLo nur für Köln.
+- Falle Stuttgart: Spalten der Tabelle „Einzug“ heißen `TextField`, `TextField_1` …, die letzte Spalte der ersten Zeile heißt `Person`. Kein Kreuz für „Anspruch gegenüber Dritten“ und „Unfall“ → Hinweis.
+
+# Zuzahlungsbefreiung der Krankenkasse: nicht gebaut (geprüft 27.12.2026)
+§ 62 SGB V (docs/gesetze-stand.json, Abruf 03.12.2026) nennt keine Form. Trotzdem kein eigenes Schreiben:
+- Abs. 1 und 2: Die Kasse rechnet mit den Bruttoeinnahmen des ganzen Jahres aller Angehörigen im Haushalt, Freibeträgen und den gezahlten Zuzahlungen. SoLo kennt diese Jahreswerte und Quittungen nicht, sie müssten ganz neu gefragt werden. Bei schwerer chronischer Krankheit braucht die Kasse zusätzlich den Nachweis der Dauerbehandlung (Abs. 1 Satz 6).
+- § 60 Abs. 2 SGB I: Vorgesehene Vordrucke sollen benutzt werden, jede Kasse hat ihren eigenen.
+- Die Karte „Zuzahlungen“ nennt Grenze, Stelle und Quittungen schon; ein Brief ohne diese Angaben brächte nur den Vordruck der Kasse ins Haus.

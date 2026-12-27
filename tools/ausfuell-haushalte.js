@@ -8,7 +8,7 @@ const A = src('akte.js'), P = src('pdf-ausfuellen.js'), AN = src('akte-anlagen.j
 const { zufall, antwort } = require(path.join(ROOT, 'test', 'fragen-lauf.js'));
 global.Akte = A; global.Gleich = src('gleich.js'); // wie in der App: beide sind da (spart das ständige Nachladen)
 const TAG = '2026-12-25', VERSUCHE = 40, MEHR = 8;
-const TABELLE = { KG: 'kindergeld', KIZ: 'kinderzuschlag', EG: 'elterngeld', BAF: 'bafoeg', WG: 'wohngeld', WBS: 'wbs', UVG: 'unterhaltsvorschuss', BUT: 'bildung', SGB12: 'sozialhilfe', SB: 'ausweis', WBA: 'weiterbewilligung', ANL: 'anlagen', LPG: 'landespflegegeld', BH: 'beratungshilfe', PKH: 'prozesskostenhilfe' };
+const TABELLE = { KG: 'kindergeld', KIZ: 'kinderzuschlag', EG: 'elterngeld', BAF: 'bafoeg', WG: 'wohngeld', WBS: 'wbs', UVG: 'unterhaltsvorschuss', BUT: 'bildung', SGB12: 'sozialhilfe', SB: 'ausweis', WBA: 'weiterbewilligung', ANL: 'anlagen', LPG: 'landespflegegeld', BH: 'beratungshilfe', PKH: 'prozesskostenhilfe', VAEM: 'jcmeldung' };
 const LAND = { UVG: 'NI', BUT: 'BW', 'SGB12-H': 'NI', 'SGB12-SR': 'BY', LPG: 'BY', BH: 'BY' };
 const kopie = (o) => JSON.parse(JSON.stringify(o)), zwei = (n) => String(n).padStart(2, '0');
 
@@ -72,6 +72,7 @@ function fall(k, g, art, start) {
   if (g === 'EG' && art === 'einfach') a.personen[1].geb = '10.10.2026';
   if (g === 'WG') { const last = /^WGL-/.test(k); a.wohnen = last ? 'eigentum' : 'miete'; a.wg = { art: a.wohnen }; } // Mietzuschuss oder Lastenzuschuss
   if (g === 'BAF') a.personen[art === 'einfach' ? 0 : 4].baf = { will: z() < 0.7 ? 'bafoeg' : z.aus(['bab', 'abg']) };
+  if (g === 'VAEM') a.vaem = { stand: TAG, jc: k === 'VAEM-K' ? 'koeln' : 'stuttgart' };
   if (/^(BH|PKH)$/.test(g) && start % 4 === 0) a.wohnen = 'eigentum'; // eigene Zeile im Vordruck
   const viele = z.aus([1, 0.8, 0.3]);
   if (g === 'KG' || g === 'KIZ' || g === 'UVG') a.personen.filter((p) => p.rolle === 'kind').forEach((p) => { if (z() < viele) p[g.toLowerCase()] = { status: 'beantragen' }; });

@@ -629,5 +629,12 @@
   ["^(Steuern|Sozialversicherungsb)","abzugArt"],
   ["^Genaue Einzel|^Restschuld in Euro [12]|^Zinsen und Tilgung mtl","kreditHaus"],
   ["^Ort, Datum","unterschrift"]
+],
+"VAEM-K": [
+  ["^dateUnterschrift","unterschrift"]
+],
+"VAEM-S": [
+  ["^4 Aktenzeichen","aktenzeichen"],
+  ["^(TextField_17|52 Datum)","unterschrift"]
 ]
 }

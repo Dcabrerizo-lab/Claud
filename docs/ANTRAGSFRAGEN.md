@@ -6,6 +6,7 @@
 | `src/fragen/gemeinsam.js` | Fragen, die mehrere Anträge gleich stellen (Person, Anschrift, Familie, Wohnung, Krankenkasse, Einkommen) |
 | `src/fragen/<antrag>.js` | Texte und Speicherorte je Antrag; ihre Frage geht der gemeinsamen vor |
 | `src/fragen/verzeichnis.js` | gleicht die verschiedenen Aufrufe der Rechenteile an |
+| `src/frage-bau.js` | Baukasten für Tabellen, deren Rechenteil eine Liste `FRAGEN` hat (Landespflegegeld, Beratungs- und Prozesskostenhilfe, Änderung beim Jobcenter); `FrageBau.fuellen` behebt falsche Umlaute (`kodierung: true`) und zu große feste Schrift (`kleiner`) in amtlichen Dateien |
 | `src/antragsfragen.css` | zusätzliche Stile, `scripts/build.js` setzt sie an der Marke `AFSTIL` in `src/template.html` ein |
 | `src/antrag-konto.js` | Seite „Konto und Nummern“ (IBAN, Steuer-ID, Geschlecht), gespeichert nur in `lotse.akte-privat` |
 | `src/antragsweg-app.js` | Einbau: ein Eintrag je Leistung (`mitFragen`), amtliche Dateien je Wohnort (`DATEIEN`), Vordrucke wählen und prüfen, Speicher je Vorgang |
