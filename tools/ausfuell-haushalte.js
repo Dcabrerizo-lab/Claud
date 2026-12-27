@@ -8,8 +8,8 @@ const A = src('akte.js'), P = src('pdf-ausfuellen.js'), AN = src('akte-anlagen.j
 const { zufall, antwort } = require(path.join(ROOT, 'test', 'fragen-lauf.js'));
 global.Akte = A; global.Gleich = src('gleich.js'); // wie in der App: beide sind da (spart das ständige Nachladen)
 const TAG = '2026-12-25', VERSUCHE = 40, MEHR = 8;
-const TABELLE = { KG: 'kindergeld', KIZ: 'kinderzuschlag', EG: 'elterngeld', BAF: 'bafoeg', WG: 'wohngeld', WBS: 'wbs', UVG: 'unterhaltsvorschuss', BUT: 'bildung', SGB12: 'sozialhilfe', SB: 'ausweis', WBA: 'weiterbewilligung', ANL: 'anlagen' };
-const LAND = { UVG: 'NI', BUT: 'BW', 'SGB12-H': 'NI', 'SGB12-SR': 'BY' };
+const TABELLE = { KG: 'kindergeld', KIZ: 'kinderzuschlag', EG: 'elterngeld', BAF: 'bafoeg', WG: 'wohngeld', WBS: 'wbs', UVG: 'unterhaltsvorschuss', BUT: 'bildung', SGB12: 'sozialhilfe', SB: 'ausweis', WBA: 'weiterbewilligung', ANL: 'anlagen', LPG: 'landespflegegeld' };
+const LAND = { UVG: 'NI', BUT: 'BW', 'SGB12-H': 'NI', 'SGB12-SR': 'BY', LPG: 'BY' };
 const kopie = (o) => JSON.parse(JSON.stringify(o)), zwei = (n) => String(n).padStart(2, '0');
 
 // ---------- Haushalte ----------

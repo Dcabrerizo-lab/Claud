@@ -96,7 +96,7 @@ const UNTERSCHRIFT = /unterschrift|signatur|ort,? ?datum|datum,? ?ort/i;
 // ---------------------------------------------------------------- Ein ausgefülltes Blatt prüfen
 // leer, voll: felder(); blatt: Wörter; f: Haushalt; erg: Rückgabe von fuellen(); hand: [[Kürzel, Text]] → { fehler: [], gefuellt: Set('Name=Kreuz'), sicher, unklar }
 // Felder ohne eigene Beschriftung, deren Name täuscht: am Bild angesehen (RP: Tabelle, unter „Name“ steht „Vorname“; 25.12.2026)
-const ANGESEHEN = { 'RP-2025-05': ['Name-2', 'Name-4', 'Name-6'] };
+const ANGESEHEN = { 'RP-2025-05': ['Name-2', 'Name-4', 'Name-6'], 'LPG-2026-09': ['Straße', 'Straße_2'] }; // LPG: Die Feldhilfe sagt „Wohnort“, davor steht „Straße“ (am Bild geprüft 27.12.2026)
 function pruefe(fa, art, leer, voll, wLeer, wVoll, f, erg, hand) {
   const fehler = [], gefuellt = new Map(), weg = new Set([].concat(erg.zuLang || [], erg.ohneFeld || [])), kennung = (x) => x.name + (x.art === 'K' ? '=' + x.aus : ''), kuerzel = hand.map((h) => h[0]), melde = (t) => fehler.push(t);
   const war = new Map(leer.felder.map((x) => [kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round), x.wert])); voll.felder.forEach((x) => { x.vorher = war.get(kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round)); }); const an = voll.felder.filter((x) => x.wert && x.wert !== war.get(kennung(x) + '@' + x.seite + '/' + x.rect.map(Math.round)));

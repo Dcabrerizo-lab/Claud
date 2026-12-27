@@ -7862,6 +7862,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-lpg-pdf",
+   "bereich": "Bedienung",
+   "pruefung": "Haushaltsakte → Bayerisches Landespflegegeld, je Person ein Antrag (Vordruck des Landesamts für Pflege, 46 Felder): kein Vordruck bei Meldung außerhalb Bayerns, schon bewilligtem Landespflegegeld oder Pflegegrad 1 und keinem; Anschrift außerhalb Bayerns ist ein Widerspruch; wer unterschreibt, passt zum Alter, bei Vertretung wird gefragt, wer es ist; Konto nur, wenn der gespeicherte Inhaber zur Antwort passt; Angaben nie bei der falschen Person; Pflegegrad und Konto nur mit Bestätigung aus diesem Kalendermonat; Unterschrift, Datum, Einwilligung und „Anlage liegt bei“ nie",
+   "herkunft": "Auftrag David 27.12.2026 (weitere Formulare)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-lpg-antrag.js"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-but-pdf",
    "bereich": "Bedienung",
    "pruefung": "Haushaltsakte → Bildung und Teilhabe, je Kind ein Antrag (Datenblatt bundesweit, Vordruck Landkreis Heilbronn): Art der Stelle folgt aus der bezogenen Leistung (Jobcenter, Sozialamt, Stelle für Asylbewerberleistungen, kommunale Stelle), bei mehreren wählt die Person, nie SoLo; je Leistung bewilligt/beantragt/nein, nur Bewilligtes angekreuzt; nur beantragt bei verschiedenen Stellen: Hinweis ohne Stelle; Anschrift und Schule stehen immer da, auch wenn der Wohnort beim Unterhaltsvorschuss geheim ist (David 26.12.2026); Ausbildungsvergütung und ab 25 sperren nur Bildungsleistungen, nicht Teilhabe; jede offene Frage gemeldet, nie „nein“; veränderliche Angaben nur mit Bestätigung aus diesem Kalendermonat; Schulbedarf, Schulweg und Lernförderung nur mit Schule, Teilhabe nur unter 18; Zuschuss und Schule nie halb eingetragen; Angaben nie beim falschen Kind; „ist beigefügt“, Einwilligung und Unterschrift nie; Text im Ausdruck sichtbar",

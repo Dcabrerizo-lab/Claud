@@ -7,7 +7,7 @@
 // ctx (src/app.js): { t, lang, vorgang(), laden(key, cb), schreiben(key, text|null) → false wenn nicht gespeichert, defekt(key, text), check() → { state, person } | null,
 //   beleg: { foto(art) → Promise<Text> | null, datei(file, merk) → Promise<Text> | null, nurPdf } (Papier lesen: src/belege-seite.js), unterlage: { kann(sache), ab(sache) } (Unterlagenliste der Antragsmappe), lib() → Promise<pdf-lib>, schrift() → Promise<{ schrift, fontkit }>, ausgeben(bytes, name) → Promise }
 /* global AntragFertig, Akte, Antragsweg, PdfAusfuellen, Formulare, Navigation, Plz, Antragsfragen, AntragKonto, BelegeSeite, FragenVerzeichnis, Schriftzug, WohngeldAntrag, WbsFelder, AntragSprache, AntragLeseblatt */
-/* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen */
+/* global AkteAnlagen, FragenWeiterbewilligung, FragenAnlagen, FragenKindergeld, FragenKinderzuschlag, FragenElterngeld, FragenWohngeld, FragenWbs, FragenRundfunk, FragenSozialhilfe, FragenUnterhaltsvorschuss, FragenBildung, FragenBafoeg, FragenAusweis, FragenPflegegrad, FragenArbeitslosengeld, FragenAsylbewerberleistungen, FragenLandespflegegeld */
 /* global AkteCheck, AkteCheckApp */
 /* exported AntragswegApp */
 var AntragswegApp = (function () {
@@ -65,7 +65,8 @@ var AntragswegApp = (function () {
     BUT: [['Antrag auf Bildung und Teilhabe', 'Landkreis Heilbronn'], { kreis: ['08125'], url: 'https://www.landkreis-heilbronn.de/antrag-auf-leistungen-fuer-bildung-und-teilhabe-barrierefrei-pdf.128481.htm' }],
     'SGB12-H': [['Antrag auf Leistungen nach SGB XII', 'Region Hannover'], { url: 'https://www.hannover.de/Leichte-Sprache/content/download/753293/file/Antrag-auf-Leistungen-nach-SGB-XII_Stand-2026-10.pdf' }], 'SGB12-SR': [['Antrag auf Leistungen nach dem SGB XII', 'Landkreis Straubing-Bogen'], { url: 'https://www.landkreis-straubing-bogen.de/media/8579/erstantrag.pdf' }],
     'SB-BY': [['Antrag auf Feststellung einer Behinderung', 'Bayern'], { url: 'https://www.zbfs.bayern.de/imperia/md/content/stmas/zbfs_2022/fb_iii/schwbg-antrag_2026_barrierefrei.pdf' }], 'SB-BE': [['Antrag auf Feststellung einer Behinderung', 'Berlin'], { url: 'https://www.berlin.de/lageso/_assets/behinderung/schwerbehinderung-versorgungsamt/publikationen/antrag-auf-feststellung-einer-behinderung.pdf' }],
-    'SB-BB': [['Antrag nach § 152 SGB IX', 'Brandenburg'], { url: 'https://lasv.brandenburg.de/sixcms/media.php/9/11_09%20Antrag_SchwbR_barrierefrei.pdf' }], 'SB-HE': [['Antrag auf Feststellung einer Behinderung', 'Hessen'], { url: 'https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2026-03/erst_neufeststellungsantrag-sgb-ix-und-anhang_2026_formular_bf.pdf' }], 'SB-NI': [['Antrag nach dem SGB IX', 'Niedersachsen'], { url: 'https://soziales.niedersachsen.de/download/227485' }]
+    'SB-BB': [['Antrag nach § 152 SGB IX', 'Brandenburg'], { url: 'https://lasv.brandenburg.de/sixcms/media.php/9/11_09%20Antrag_SchwbR_barrierefrei.pdf' }], 'SB-HE': [['Antrag auf Feststellung einer Behinderung', 'Hessen'], { url: 'https://rp-giessen.hessen.de/sites/rp-giessen.hessen.de/files/2026-03/erst_neufeststellungsantrag-sgb-ix-und-anhang_2026_formular_bf.pdf' }], 'SB-NI': [['Antrag nach dem SGB IX', 'Niedersachsen'], { url: 'https://soziales.niedersachsen.de/download/227485' }],
+    LPG: [['Antrag auf Landespflegegeld', 'Bayern'], { url: 'https://www.lfp.bayern.de/wp-content/uploads/2024/01/Antrag_Landespflegegeld.pdf' }] // geladen 27.12.2026; dieselbe Datei verlinkt lfp.bayern.de über bestellen.bayern.de. Ohne land: Ob jemand in Bayern gemeldet ist, fragt die Tabelle, eine Anschrift anderswo ist ein Widerspruch
   };
   // Wo wohnt die Person? Postleitzahl aus dem Ordner, sonst aus dem Check. Mehrere Kreise oder Länder zu einer Postleitzahl: offen lassen statt raten
   function wo(akte) {
@@ -107,6 +108,10 @@ var AntragswegApp = (function () {
   ANTRAEGE.gsa = mitFragen('gsa', function () { return FragenSozialhilfe; }, 'des Sozialamts'); ANTRAEGE.uvg = mitFragen('uvg', function () { return FragenUnterhaltsvorschuss; }, JA); ANTRAEGE.but = mitFragen('but', function () { return FragenBildung; }, 'der Behörde');
   ANTRAEGE.bafoeg = mitFragen('bafoeg', function () { return FragenBafoeg; }, 'des BAföG-Amts'); ANTRAEGE.ausweis = mitFragen('ausweis', function () { return FragenAusweis; }, 'des Versorgungsamts'); ANTRAEGE.pflege = mitFragen('pflege', function () { return FragenPflegegrad; }, 'der Pflegekasse');
   ANTRAEGE.alg1 = mitFragen('alg1', function () { return FragenArbeitslosengeld; }, 'der Agentur für Arbeit'); ANTRAEGE.asylblg = mitFragen('asylblg', function () { return FragenAsylbewerberleistungen; }, 'des Amts'); // beide ohne Vordruck: Blatt
+  ANTRAEGE.lpg = mitFragen('lpg', function () { return FragenLandespflegegeld; }, 'des Landesamts für Pflege');
+  // Anträge, die es nur in einem Land gibt: Wohnt die Person sicher woanders, stehen sie nicht in der Auswahl
+  var NUR_LAND = { lpg: 'BY' };
+  function hierMoeglich(id, akte) { var l = NUR_LAND[id]; if (!l) return true; var w = wo(akte).land; return !w || w === l; }
   // ---------- Jobcenter: Weiterbewilligung und weitere Anlagen ----------
   // Keine eigene Leistung im Check: nicht in alle(), nur in der Auswahl der Anträge und am Ende des Hauptantrags. Gefüllt wird mit src/akte-anlagen.js und pdf-lib (wie der Hauptantrag)
   var ZUSATZ = { wba: ['Grundsicherungsgeld: Weiterbewilligung', 'Dein Bescheid läuft bald ab'], anlagen: ['Grundsicherungsgeld: Weitere Anlagen', 'Zum Beispiel zu Unterhalt oder Verwandten im Haushalt'] };
@@ -469,7 +474,7 @@ var AntragswegApp = (function () {
     if ((ctx.laeuft ? ctx.laeuft() : []).indexOf('grundsicherungsgeld') >= 0) { da1.wba = true; passt.unshift({ id: 'wba', level: 'ja', text: 'Damit du das Geld weiter bekommst' }); }
     if (anlagenDa(lies(AKTE, akteOk))) { da1.anlagen = true; passt.push({ id: 'anlagen', level: 'ja', text: 'Gehört zu deinem Antrag beim Jobcenter' }); }
     passt = passt.filter(function (x) { return x.level === 'ja'; }).concat(passt.filter(function (x) { return x.level !== 'ja'; }));
-    var rest = Object.keys(ANTRAEGE).filter(function (id) { return !da1[id] && id !== 'anlagen'; }).map(function (id) { return { id: id }; });
+    var ak = lies(AKTE, akteOk), rest = Object.keys(ANTRAEGE).filter(function (id) { return !da1[id] && id !== 'anlagen' && hierMoeglich(id, ak); }).map(function (id) { return { id: id }; });
     if (passt.length) {
       box.appendChild(el('p', 'aw-klein', 'Das passt zu deinen Angaben im Check:')); liste(passt, box);
       if (rest.length) { var d = el('details', 'aw-mehr'); d.appendChild(el('summary', '', 'Andere Anträge (' + rest.length + ')')); liste(rest, d); box.appendChild(d); if (ziel && d.contains(ziel)) d.open = true; }

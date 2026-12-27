@@ -604,5 +604,14 @@
   ["^txtareaLebensunterhalt","lebensunterhalt"],
   ["^txtf\\w*GebName","geburtsname"],
   ["RVKeine|RVBeantr","=rvnr"]
+],
+"LPG": [
+  ["^Hiermit willige","email"],
+  ["Einwilligung Verarbeitung","einwilligung"],
+  ["^E-Mail","email"],
+  ["^(Herr|Frau|Keine Angabe|Titel)","anrede"],
+  ["^BIC","=auslandskonto"],
+  ["^Land \\|","landVertreter"],
+  ["^(Nachweis der Pflegekasse|Ggf Betreuer)","=nachweis"]
 ]
 }

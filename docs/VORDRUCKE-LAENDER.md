@@ -355,3 +355,11 @@ Kein Landesvordruck gefunden; Städte und Landkreise haben eigene. SoLo liefert 
 | Bremen, AntragAsylbLG.pdf | unbekannt | Server lehnt ab (403): Datei nachreichen, prüfen, ob sie landesweit gilt |
 | Potsdam 2024 | unbekannt | Verbindung abgebrochen: Datei nachreichen |
 | Berlin (service.berlin.de/dienstleistung/324475) | – | nicht geöffnet, offen |
+
+# Bayerisches Landespflegegeld (Stand 27.12.2026)
+Ein Vordruck für ganz Bayern: „Antrag auf Landespflegegeld“, Landesamt für Pflege, 46 Felder, Datei vom 03.09.2026. `src/lpg-antrag.js`, Fragen `src/fragen/landespflegegeld.js`, Test am Original: `LPG_PDF=<Datei> node test/test-lpg-antrag.js`.
+
+- Quellen (geladen 27.12.2026): Datei https://www.lfp.bayern.de/wp-content/uploads/2024/01/Antrag_Landespflegegeld.pdf (verlinkt im BayernPortal, https://www.bayernportal.de/dokumente/leistung/012516151850); lfp.bayern.de/landespflegegeld führt über bestellen.bayern.de zur bytegleichen Datei. Gesetz: https://www.gesetze-bayern.de/Content/Document/BayLPflGG/true (Fassung ab 01.01.2026).
+- Angeboten nur bei Meldung in Bayern (Frage), ab Pflegegrad 2 und wenn es noch nicht bewilligt ist (der Antrag wirkt fort, Art. 3 Abs. 1 Satz 3).
+- 31 Felder füllt SoLo, 12 stehen in „selbst eintragen“, 3 haben einen Grund (BIC nur Ausland, Kreuze zu den Anlagen).
+- Fallen: Das Feld für die E-Mail der vertretenden Person heißt wie die Einwilligung zum KI-Training. Feldhilfe „Wohnort“ steht am Feld Straße. Felder in Kästchen: Nachname, Vorname höchstens 30, Straße und Ort höchstens 21 Zeichen; längeres steht in „selbst eintragen“.
