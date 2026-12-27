@@ -110,10 +110,12 @@ var Antragsweg = (function () {
   // Weg zur Arbeit (Anlage EK Nr. 25 bis 32)
   var FAHRT = [['kfz', 'Mit dem Auto oder Motorrad'], ['oeffis', 'Mit Bus oder Bahn'], ['sonst', 'Anders, zum Beispiel mit dem Fahrrad']], VERS = [['kfz', 'Haftpflicht für ein Auto oder Motorrad'], ['altersvorsorge', 'Geförderte Altersvorsorge, zum Beispiel Riester-Rente'], ['kinder', 'Private Versicherung für Kinder unter 18'], ['gesetzlich', 'Versicherung, die für den Beruf vorgeschrieben ist']];
   function namen(liste, l) { return l.map(function (z) { return liste.filter(function (q) { return q[0] === z; })[0][1]; }).join(', '); }
+  // Die Antwort gilt überall: Arbeitsweg, Besitz, Konto und Nummern und die Fragen der anderen Anträge
+  function menschAntwort(p, gleich) { var S1 = typeof PersonenStand !== 'undefined' ? PersonenStand : typeof require === 'function' ? require('./personen-stand.js') : null; if (S1 && p.id) S1.antworte(c.akte, p.id, !gleich); else if (gleich) A().menschGleich(p); else A().menschNeu(c.akte, p); p.ekFuer = A().wer(p); }
   // Name und Geburtsdatum passen nicht mehr sicher zu dem Menschen, für den Arbeitsweg und Versicherungen eingetragen sind: fragen, nichts still löschen
   function ekFrage(b, i) {
     var p = c.akte.personen[i], k = karte(i, 'Weg zur Arbeit und Versicherungen von ' + rufname(i)); k.setAttribute('data-aw-ek', i); k.appendChild(el('p', '', 'Diese Angaben hast du eingetragen, als hier ein anderer Name oder ein anderes Geburtsdatum stand. Geht es um dieselbe Person?'));
-    var r = el('div', 'aw-reihe'); [['Ja, dieselbe Person', true], ['Nein, eine andere Person', false]].forEach(function (x) { r.appendChild(knopf('aw-chip', x[0], function () { A().ekAntwort(p, x[1]); sichern(); zeichnen('h'); })); }); k.appendChild(r); b.appendChild(k);
+    var r = el('div', 'aw-reihe'); [['Ja, dieselbe Person', true], ['Nein, eine andere Person', false]].forEach(function (x) { r.appendChild(knopf('aw-chip', x[0], function () { menschAntwort(p, x[1]); sichern(); zeichnen('h'); })); }); k.appendChild(r); b.appendChild(k);
   }
   function fahrtKarte(b, i) {
     var p = c.akte.personen[i], f = p.fahrt = p.fahrt || {}, k; p.ekFuer = p.ekFuer || A().wer(p); k = karte(i, 'Weg zur Arbeit von ' + rufname(i));
@@ -303,7 +305,7 @@ var Antragsweg = (function () {
     } },
     vermoegen: { rest: true, zeigen: function (b) {
       var v = c.akte.vermoegen = c.akte.vermoegen || {}; b.appendChild(el('p', 'aw-klein', 'Alles zählt, auch kleine Beträge und Vermögen im Ausland. Ob es angerechnet wird, prüft das Jobcenter.'));
-      if (privat && A().iban(privat.iban)) { // IBAN eingetragen: gehört das Konto jemand anderem? Hier lösbar, nicht erst am Ende (Prüfer-Fund N1)
+      if (privat && A().iban(privat.iban) && A().passung(privat.fuer, c.akte.personen[0]) === 'gleich') { // IBAN eingetragen: gehört das Konto jemand anderem? Hier lösbar, nicht erst am Ende (Prüfer-Fund N1)
         var kk = el('div', 'aw-karte aw-konto'), fd = feld({ inhaber: privat.inhaber || '' }, 'inhaber', 'Das Konto gehört jemand anderem? Dann trage den Namen ein.'), ein = fd.querySelector('input'); kk.appendChild(el('p', '', 'Du hast eine IBAN eingetragen.')); kk.appendChild(fd); b.appendChild(kk);
         ein.addEventListener('input', function () { privat.inhaber = ein.value; privat.fuer = privat.fuer || A().wer(c.akte.personen[0]); if (c.speichernPrivat) c.speichernPrivat(ablage()); A().folgern(c.akte, tag(), privat); var kb = b.querySelector('[data-aw-frage="konto"] button'); if (kb) kb.setAttribute('aria-pressed', String(ja(v, 'konto'))); });
       }
@@ -323,7 +325,7 @@ var Antragsweg = (function () {
       c.beleg.oeffnen(art, i, function (x, n) { return BS().ziele({ akte: c.akte, privat: function () { return privat; }, setzPrivat: setzPrivat }, x, n); }, function (tun, n) { if (!c) return; if (tun) tun(); sichern(); zeichnen('h'); if (tun) { var m = box.querySelector('.aw-meldung'); if (m) m.textContent = n ? (n === 1 ? 'Eine Angabe' : n + ' Angaben') + ' vom Papier übernommen.' : 'Es wurde nichts übernommen.'; } });
     }); k.setAttribute('data-aw-beleg', art + ':' + (i || 0)); b.appendChild(k);
   }
-  function setzPrivat(p, feld1, wert1) { privat = privat || { personen: {} }; privat.personen = privat.personen || {}; var o = privat.personen[p.id] = privat.personen[p.id] || {}; o[feld1] = wert1; o.fuer = A().wer(p); if (c.speichernPrivat) c.speichernPrivat(ablage()); }
+  function setzPrivat(p, feld1, wert1) { privat = privat || { personen: {} }; privat.personen = privat.personen || {}; if (A().passung((privat.personen[p.id] || {}).fuer, p) !== 'gleich') delete privat.personen[p.id]; var o = privat.personen[p.id] = privat.personen[p.id] || {}; o[feld1] = wert1; o.fuer = A().wer(p); if (c.speichernPrivat) c.speichernPrivat(ablage()); }
   // Seite für eine offene Angabe aus Akte.fehlende()
   function seiteVon(x) {
     if (x.seite === 'person') return /^(vor|nach|geb)$/.test(x.id) ? 'haushalt' : /^geburts|^staat$/.test(x.id) ? 'herkunft' : 'adresse';
@@ -390,9 +392,9 @@ var Antragsweg = (function () {
     var merken = function () { if (c.speichernPrivat) c.speichernPrivat(ablage()); };
     var vorher = JSON.stringify(ablage()); A().privatPassend(c.akte, privat, true); if (JSON.stringify(ablage()) !== vorher) merken();
     // → true: Es ist offen, ob die Nummern noch zu diesem Menschen gehören. Dann erst fragen, nichts zeigen
-    var geaendert = function (o, p, weg1) { if (o.fuer && JSON.stringify(o.fuer) !== JSON.stringify(A().wer(p))) k.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (String(p.vor || '').trim() || 'dieser Person') + ' gehört.')); else return false;
-      k.open = true; k.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { o.fuer = A().wer(p); merken(); zeichnen('h'); }));
-      if (A().passung(o.fuer, p) !== 'unklar') return false; k.appendChild(knopf('aw-chip', 'Nein, eine andere Person', function () { weg1(); merken(); zeichnen('h'); })); return true; };
+    var geaendert = function (o, p, weg1) { if (o.fuer && !A().menschBestaetigt(p) && JSON.stringify(o.fuer) !== JSON.stringify(A().wer(p))) k.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (String(p.vor || '').trim() || 'dieser Person') + ' gehört.')); else return false;
+      k.open = true; k.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { o.fuer = A().wer(p); menschAntwort(p, true); sichern(); merken(); zeichnen('h'); }));
+      if (A().passung(o.fuer, p) !== 'unklar') return false; k.appendChild(knopf('aw-chip', 'Nein, eine andere Person', function () { weg1(); menschAntwort(p, false); sichern(); merken(); zeichnen('h'); })); return true; };
     var ktoOffen = geaendert(privat, c.akte.personen[0], function () { delete privat.iban; delete privat.inhaber; delete privat.fuer; });
     var f = function (o, id, text, pruef, falsch, p) {
       var w = el('div', 'aw-feld'), l = el('label', '', text), n = el('input'), m = el('p', 'aw-klein aw-falsch'); n.id = 'aw' + (++nr); l.htmlFor = n.id; m.id = n.id + 'm'; n.type = 'text'; n.setAttribute('autocomplete', 'off'); n.setAttribute('data-aw-privat', id); n.value = o[id] || '';

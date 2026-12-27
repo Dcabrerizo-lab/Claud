@@ -160,7 +160,7 @@ var AkteAnlagen = (function () {
   }
   function gesperrt(a, i) { var p = a.personen[i]; return !!p && fremd((a.anlagenWer || {})[p.id], K().wer(p)); }
   // Antwort auf „Ist das noch dieselbe Person?“: ja = neuer Stand, Antworten bleiben; nein = Antworten zu ihr löschen
-  function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (!ja) putzen(a, p.id); a.anlagenWer[p.id] = K().wer(p); return a; }
+  function dieselbePerson(a, person, ja) { var p = K().kennungen(a).personen[person || 0]; a.anlagenWer = a.anlagenWer || {}; if (ja) K().menschGleich(p); else { putzen(a, p.id); K().menschNeu(a, p); } a.anlagenWer[p.id] = K().wer(p); return a; }
   // Personen, deren offene Frage ein Blatt sperrt: antragstellende Person, die Person selbst und alle, auf die das Blatt verweist
   function sperren(a, v, i) {
     if (v === 'WBA') return a.personen.map(function (p, j) { return j; }).filter(function (j) { return gesperrt(a, j); });

@@ -296,7 +296,7 @@ var AntragswegApp = (function () {
   function konto(brauch, weiter) {
     var p = lies(PRIVAT, privatOk); holSeite = false; lauf++;
     neben = function (neu) { neben = null; lauf++; if (gilt()) weiter(neu === undefined ? lies(PRIVAT, privatOk) : neu); };
-    AntragKonto.zeigen(box, { akte: offeneAkte, privat: p, brauch: brauch, speichern: function (x) { schreibe(PRIVAT, x); }, fertig: function (x) { if (neben) neben(x); } });
+    AntragKonto.zeigen(box, { akte: offeneAkte, privat: p, brauch: brauch, speichern: function (x) { schreibe(PRIVAT, x); }, antwort: function (p, gleich) { PersonenStand.antworte(offeneAkte, p.id, !gleich); schreibe(AKTE, offeneAkte); }, fertig: function (x) { if (neben) neben(x); } });
   }
   // Seite „Vom Papier übernehmen“ (src/belege-seite.js) im selben Blatt; weiter(tun, n): tun() schreibt die bestätigten Werte, null = nichts übernommen. Spätes Lesen nach Schließen oder Vorgangswechsel gilt nicht mehr
   function beleg(art, person, ziele, weiter) {

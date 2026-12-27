@@ -9324,6 +9324,25 @@
    "turnus": "jede Änderung"
   },
   {
+   "id": "af-andere-person",
+   "bereich": "Bedienung",
+   "pruefung": "Die ausdrückliche Antwort „andere Person“ gilt immer, auch bei gleichem oder leerem Geburtsdatum und auf jedem Weg, auf dem SoLo fragt: Konto, Steuer-ID, Rentennummer, Kindergeldnummer, Arbeitsweg und Besitz der vorigen Person stehen nirgends mehr; bei „dieselbe Person“ bleibt alles",
+   "herkunft": "Nachprüfung 27.12.2026 (Zweig form-doppelt)",
+   "art": "automatisch",
+   "risiko": "hoch",
+   "test": [
+    "test/test-andere-person.js#andere-person"
+   ],
+   "fassungen": [
+    "start"
+   ],
+   "stufe": 1,
+   "wer": [
+    "github"
+   ],
+   "turnus": "jede Änderung"
+  },
+  {
    "id": "af-ergaenzt-oder-wechsel",
    "bereich": "Bedienung",
    "pruefung": "Name oder Geburtsdatum ergänzen und berichtigen verliert keine Angabe; steht ein anderer Mensch auf der Karte, erbt er nichts; ist es unklar, fragt SoLo. Gilt für Arbeitsweg, Versicherungen, Besitz, Konto und Nummern, im Vordruck, auf dem Bildschirm und in der Weitergabe",

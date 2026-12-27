@@ -11,7 +11,7 @@ var AntragKonto = (function () {
   function txt(v) { return String(v == null ? '' : v).trim(); }
   // o: { akte, privat (oder null), brauch: { konto, steuer: [Personen-Nummern], geschlecht: [Personen-Nummern], kgnr: [Personen-Nummern] }, speichern(privat oder null), fertig(privat oder null) }
   function zeigen(box, o) {
-    var p = o.privat ? JSON.parse(JSON.stringify(o.privat)) : {}; p.personen = p.personen || {}; A().privatPassend(o.akte, p);
+    var p = o.privat ? JSON.parse(JSON.stringify(o.privat)) : {}; p.personen = p.personen || {}; A().privatPassend(o.akte, p, true);
     var ich = o.akte.personen[0], merken = function () { o.speichern(JSON.parse(JSON.stringify(p))); }, nochmal = function () { zeigen(box, Object.assign({}, o, { privat: p })); };
     box.textContent = ''; box.className = 'aw af'; var h = el('h2', '', 'Konto und Nummern'); h.tabIndex = -1; box.appendChild(h);
     box.appendChild(el('p', 'aw-klein', 'SoLo merkt sie sich verschlüsselt auf diesem Gerät. So musst du sie beim nächsten Antrag nicht neu eingeben. Was du nicht zur Hand hast, lässt du leer.'));
@@ -21,15 +21,17 @@ var AntragKonto = (function () {
       n.addEventListener('input', function () { z[id] = n.value; z.fuer = z.fuer || A().wer(wem); merken(); if (w.classList.contains('fehlt')) zeig(); }); n.addEventListener('change', zeig); w.appendChild(l); w.appendChild(n); w.appendChild(m); if (n.value) zeig(); karte.appendChild(w);
     };
     // Name oder Geburtsdatum seit dem Eintippen geändert: nachfragen, ob die Nummern noch zu dieser Person gehören
-    var geaendert = function (karte, z, wem) { if (!z.fuer || JSON.stringify(z.fuer) === JSON.stringify(A().wer(wem))) return; karte.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (txt(wem.vor) || 'dieser Person') + ' gehört.')); karte.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { z.fuer = A().wer(wem); merken(); nochmal(); })); };
+    // Ist es ganz offen (Zwillinge, Vater und Sohn, anderer Name ohne Datum), zeigt die Karte erst nach der Antwort etwas: → true. Die Antwort gilt für alle Anträge (o.antwort)
+    var geaendert = function (karte, z, wem, weg) { if (!z.fuer || A().menschBestaetigt(wem) || JSON.stringify(z.fuer) === JSON.stringify(A().wer(wem))) return false; karte.appendChild(el('p', 'aw-klein aw-pruefen', 'Name oder Geburtsdatum wurde geändert. Prüfe, ob das hier noch zu ' + (txt(wem.vor) || 'dieser Person') + ' gehört.')); karte.appendChild(knopf('aw-chip', 'Ja, gehört noch dazu', function () { z.fuer = A().wer(wem); merken(); if (o.antwort) o.antwort(wem, true); nochmal(); }));
+      if (A().passung(z.fuer, wem) !== 'unklar') return false; karte.appendChild(knopf('aw-chip', 'Nein, eine andere Person', function () { weg(); merken(); if (o.antwort) o.antwort(wem, false); nochmal(); })); return true; };
     var b = o.brauch || {}, k;
     if (b.konto || txt(p.iban)) {
-      k = el('div', 'aw-karte'); k.appendChild(el('h3', '', 'Konto')); geaendert(k, p, ich); feld(k, p, 'iban', 'IBAN', A().iban, 'Diese IBAN stimmt nicht. Vergleiche sie mit deiner Bankkarte.', ich);
-      feld(k, p, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)', null, '', ich); box.appendChild(k);
+      k = el('div', 'aw-karte'); k.appendChild(el('h3', '', 'Konto')); var ktoOffen = geaendert(k, p, ich, function () { delete p.iban; delete p.inhaber; delete p.fuer; }); if (!ktoOffen) feld(k, p, 'iban', 'IBAN', A().iban, 'Diese IBAN stimmt nicht. Vergleiche sie mit deiner Bankkarte.', ich);
+      if (!ktoOffen) feld(k, p, 'inhaber', 'Konto gehört (leer lassen, wenn es dein eigenes ist)', null, '', ich); box.appendChild(k);
     }
     o.akte.personen.forEach(function (q, i) {
       var z = p.personen[q.id] || {}, st = (b.steuer || []).indexOf(i) >= 0 || !!txt(z.steuer), ge = (b.geschlecht || []).indexOf(i) >= 0 || !!z.geschlecht, kn = (b.kgnr || []).indexOf(i) >= 0 || !!txt(z.kgnr); if (!st && !ge && !kn) return; p.personen[q.id] = z;
-      k = el('div', 'aw-karte'); k.appendChild(el('h3', '', txt(q.vor) || (i ? 'Weitere Person' : 'Du'))); geaendert(k, z, q);
+      k = el('div', 'aw-karte'); k.appendChild(el('h3', '', txt(q.vor) || (i ? 'Weitere Person' : 'Du'))); if (geaendert(k, z, q, function () { delete p.personen[q.id]; })) { box.appendChild(k); return; }
       if (st) feld(k, z, 'steuer', 'Steuer-ID (11 Ziffern)', function (v) { return A().steuer(v) && !A().doppelt(p, 'steuer', q.id); }, 'Diese Steuer-ID stimmt nicht oder steht schon bei einer anderen Person. Du findest sie zum Beispiel auf der Lohnabrechnung.', q);
       if (kn) feld(k, z, 'kgnr', 'Kindergeldnummer, wenn es schon eine gibt', function (v) { return A().kgnr(v) && !A().doppelt(p, 'kgnr', q.id); }, 'So sieht sie aus: 3 Ziffern, dann FK, dann 6 Ziffern. Sie steht im Kindergeldbescheid und auf dem Kontoauszug.', q);
       if (ge) {

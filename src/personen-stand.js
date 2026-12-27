@@ -42,7 +42,8 @@ var PersonenStand = (function () {
     return aus.map(function (id) { var i = (a.personen || []).map(function (p) { return p.id; }).indexOf(id), e = { id: 'personGewechselt', seite: 'person' }; if (i >= 0) e.person = i; else e.wer = 'B'; e.grund = 'widerspruch'; return e; });
   }
   // Eine Antwort gilt für alle Anträge, in denen dieselbe Karte fraglich ist. Bei „Ja“ räumt jeder Antrag selbst auf
-  function antworte(a, id, ja, zusatz) { Object.keys(a.personenStand || {}).forEach(function (b) { if (fraglich(a, b, zusatz).indexOf(id) < 0) return; var s = a.personenStand[b]; if (ja) (s.anders = s.anders || {})[id] = true; else s.karten[id] = teile(alle(a, zusatz)[id]); }); }
+  function antworte(a, id, ja, zusatz) { Object.keys(a.personenStand || {}).forEach(function (b) { if (fraglich(a, b, zusatz).indexOf(id) < 0) return; var s = a.personenStand[b]; if (ja) (s.anders = s.anders || {})[id] = true; else s.karten[id] = teile(alle(a, zusatz)[id]); });
+    var p = (a.personen || []).filter(function (x) { return x.id === id; })[0]; if (p) { if (ja) A().menschNeu(a, p); else A().menschGleich(p); } } // gilt auch für Konto, Nummern, Arbeitsweg und Besitz
   // Die Frage dazu, gleich in allen Fragen-Tabellen
   function frage() {
     var karte = function (k) { var x = k.x || {}, aussen = x.wer === 'B' && x.person == null; return { id: aussen ? 'aussen' : (k.p || {}).id, p: (aussen ? (k.a.eg || {}).aussen : k.p) || {}, z: aussen ? { aussen: (k.a.eg || {}).aussen } : null }; };
