@@ -334,8 +334,8 @@ var FragenBekannt = (function () {
     var s = QUELLE.check, p = k.p || {}, n = k.i === 0 ? '1' : p.rolle === 'partner' && s && s.adults === 2 ? '2' : ''; if (!s || !n || personUnklar(k.a, k.i) || s['ek' + n + 'Art'] !== { Lohn: 'lohn', Rente: 'rente' }[art]) return ''; var c = checkCent(s['ek' + n + 'Brutto']); return c ? euro(c) : '';
   }
   var AUS_CHECK = {
-    // Postleitzahl: steht im leeren Feld und gilt erst mit „Weiter“; nur für dich, nie ohne feste Wohnung und nie, wenn schon eine Straße da ist (dann vielleicht umgezogen)
-    '*:plz': function (k) { var s = QUELLE.check, ich = pp(k.a)[0] || {}, v = s && !k.i && !personUnklar(k.a, 0) && (ich.jn || {}).keinWohnsitz !== 'ja' && !txt(ich.str) && !txt(ich.ort) && !txt(ich.wohnland) ? A().plz(s.plz) : ''; return v ? [Object.assign(w1(v, 'check'), { feld: true })] : []; },
+    // Postleitzahl: steht im leeren Feld und gilt erst mit „Weiter“; nur für dich, nie ohne feste Wohnung oder im Ausland. Wer sie leert, sieht sie nicht wieder
+    '*:plz': function (k) { var s = QUELLE.check, ich = pp(k.a)[0] || {}, v = s && !k.i && !personUnklar(k.a, 0) && (ich.jn || {}).keinWohnsitz !== 'ja' && !txt(ich.wohnland) ? A().plz(s.plz) : ''; return v ? [Object.assign(w1(v, 'check'), { feld: true })] : []; },
     'wohngeld:gesamtmiete': function (k) { var w = wohnZiel('wohngeld', k.a) ? checkWohnung(k) : null; if (!w) return []; var an = heizungAn(k.a), l = []; if (an !== 'versorger') l.push(w1(euro(w.warm), 'check', MITH)); if (w.heiz && an !== 'vermieter') l.push(w1(euro(w.warm - w.heiz), 'check', OHNER)); return l; },
     'wbs:warmmiete': function (k) { var w = wohnZiel('wbs', k.a) ? checkWohnung(k) : null; return w ? [w1(euro(w.warm), 'check', MITH)] : []; },
     '*:pauschalmiete': function (k) { var w = checkWohnung(k); return w ? [w1(euro(w.warm), 'check', MITH)] : []; }, '*:heizkosten': function (k) { var w = checkWohnung(k); return w && w.heiz ? [w1(euro(w.heiz), 'check', 'im Monat')] : []; }
