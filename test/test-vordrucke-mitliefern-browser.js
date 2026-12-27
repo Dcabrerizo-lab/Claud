@@ -11,9 +11,9 @@ if (!ORDNER || !fs.existsSync(path.join(ORDNER, 'liste.json'))) { if (process.en
 const { chromium } = require('playwright'), B = require('../scripts/build.js'), PWA = require('../scripts/build-pwa.js'), H = require('../tools/ausfuell-haushalte.js'), N = require('../tools/ausfuell-nachweis.js'), XFA = require('./pdfjs-xfa-laden.js');
 // Wohnort je Vordruck: Dort muss SoLo genau diese Datei nehmen
 const LANDORT = { BW: ['70173', 'Stuttgart'], BB: ['14467', 'Potsdam'], HB: ['28195', 'Bremen'], SL: ['66111', 'Saarbrücken'], BE: ['10115', 'Berlin'], SN: ['01067', 'Dresden'], RP: ['55116', 'Mainz'], MV: ['19053', 'Schwerin'], HE: ['60311', 'Frankfurt'], NI: ['31134', 'Hildesheim'], TH: ['99084', 'Erfurt'], BY: ['80331', 'München'], ST: ['39104', 'Magdeburg'] };
-const ORT = { 'WBS-RP#1': ['55743', 'Idar-Oberstein'], 'UVG#1': LANDORT.NI, 'UVG#2': ['73033', 'Göppingen'], 'UVG#3': ['73728', 'Esslingen'], 'UVG#4': ['83022', 'Rosenheim'], 'BUT#1': ['74172', 'Neckarsulm'], 'SGB12-H#1': ['30159', 'Hannover'], 'SGB12-SR#1': ['94327', 'Bogen'], 'EG-BUND#2': LANDORT.SN };
+const ORT = { 'WBS-RP#1': ['55743', 'Idar-Oberstein'], 'UVG#1': LANDORT.NI, 'UVG#2': ['73033', 'Göppingen'], 'UVG#3': ['73728', 'Esslingen'], 'UVG#4': ['83022', 'Rosenheim'], 'BUT#1': ['74172', 'Neckarsulm'], 'SGB12-H#1': ['30159', 'Hannover'], 'SGB12-SR#1': ['94327', 'Bogen'], 'EG-BUND#2': LANDORT.SN, 'LPG#1': LANDORT.BY };
 const ANTRAG = [[/^KG/, 'kindergeld'], [/^KIZ/, 'kiz'], [/^EG/, 'elterngeld'], [/^BAF/, 'bafoeg'], [/^WG/, 'wohngeld'], [/^WBS/, 'wbs'], [/^UVG/, 'uvg'], [/^BUT/, 'but'], [/^SGB12/, 'gsa'], [/^SB/, 'ausweis'], [/^LPG/, 'lpg'], [/^BH-/, 'beratungshilfe'], [/^PKH/, 'pkh'], [/^VAEM-/, 'vaem'], [/^JC-(HA|WEP|KI|KDU|EK|VM)$/, 'ggeld'], [/^(WBA|VM)#/, 'wba'], [/^(UH3|UH1|VE|HG|SV)#/, 'anlagen']];
-const ort = (id) => ORT[id] || LANDORT[(/^(?:WGL?|WBS|SB)-([A-Z]{2})/.exec(id) || [])[1]] || LANDORT.NI;
+const ort = (id) => ORT[id] || LANDORT[(/^(?:WGL?|WBS|SB|BH)-([A-Z]{2})/.exec(id) || [])[1]] || LANDORT.NI;
 
 // Hauptantrag beim Jobcenter: Die Haushalte des Ausfüll-Nachweises enthalten absichtlich Widersprüche, bei denen die App (richtig) nichts ausfüllt. Hier ohne Widerspruch
 function jobcenter(v) {
