@@ -6348,7 +6348,7 @@
 
   function briefZurueckTun() {
     elGesammelt = ''; var war = null, k, art = null; document.querySelectorAll('#checkBox .pp-teil').forEach(function (s) { if (!s.hidden) war = s.id; });
-    for (k in BRIEF_TEIL) if (BRIEF_TEIL[k] === war) art = k;
+    for (k in BRIEF_TEIL) if (BRIEF_TEIL[k] === war && (art === null || k === briefArt)) art = k; // „Anderer Brief“ teilt sich den Abschnitt mit Kacheln der Pflege-Variante: ohne briefArt galt die letzte, und „Zurück“ übersprang eine Ebene (Fund 27.12.2026, Test [klick-ziele])
     if (abVon && (art === 'an' || art === 'af')) { briefOeffnen('ab'); var u = $('brief-' + art); if (u) u.focus(); return; } // eine Ebene hoch: zur gemeinsamen Kachel
     briefOeffnen(null);
     var z = wahlAuf ? $('brief-' + (art === 'an' || art === 'af' ? 'ab' : art)) : $('briefWahlBtn'); if (z) z.focus(); // Liste zugeklappt (Brief kam per Foto): Fokus auf dem Knopf darüber
@@ -6745,7 +6745,7 @@
     window.scrollTo(0, 0);
     Suche.fokus();
   }
-  function sucheGehe(id) {
+  function sucheGehe(id, ohneSuche) { // ohneSuche: Kachel der Startseite benutzt denselben Weg, „Zurück“ öffnet dann nicht die Suche
     var k = id.split('-'), x = k.slice(1).join('-'), DR = ['konto', 'strom', 'mahn', 'miete', 'check'];
     // Aus dem Such-Fenster (Lupe) direkt von der aktuellen Seite aus öffnen, ohne Umweg über die Startseite (der Verlauf würde sonst zurückspringen);
     // „Zurück“ führt trotzdem zur Startseite mit Suche (sucheRueck)
@@ -6783,7 +6783,7 @@
     else if (id === 'o-ausfuellen') { zeigeAnsicht('ordner', false); usZeigen('ordner', 'antraege', true); var aa = $('antAlle'); if (aa) { aa.open = true; try { aa.scrollIntoView({ block: 'start' }); } catch (x5) {} var as = aa.querySelector('summary'); if (as) as.focus({ preventScroll: true }); } } // „Antrag ausfüllen lassen“: Liste aller Anträge
     else if (id === 'o-ergebnis') { oeffneVon('leistungen', false); var e = $('ergebnis'); if (e) { try { e.scrollIntoView({ block: 'start' }); } catch (x2) {} e.focus({ preventScroll: true }); } }
     if ((id === 'ordner' || id === 'o-import') && window.Arbeitsplatz) Arbeitsplatz.ordner(true); // Beratung am PC mit offenem Fall: sonst stand dort der Reiter „Angaben“ (Fund 27.12.2026, Test [klick-ziele])
-    if (aktAnsicht !== 'start') { sucheRueck = navEbene().pfad; if (navBereit) Navigation.melde(); }
+    if (aktAnsicht !== 'start') { sucheRueck = ohneSuche ? '' : navEbene().pfad; if (navBereit) Navigation.melde(); }
   }
   var ORDNER_SUCHE = { 'o-fristen': 'fristen', 'o-ergebnis': 'ergebnis' }; // Suchziele (src/suche.js), die zu einem Ordner-Teil gehören
   if (window.Bausteine) Bausteine.init({ t: t }); // Fehler-Muster, große Schrift, Hilfe an fester Stelle (src/bausteine.js)

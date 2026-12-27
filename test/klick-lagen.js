@@ -25,8 +25,8 @@ const bisSchluss = (id) => (s) => s.page.evaluate(async (id) => {
 const ANTRAEGE = ['wohngeld', 'ggeld', 'kindergeld', 'kiz', 'elterngeld', 'wbs', 'rundfunk', 'gsa', 'uvg', 'but', 'bafoeg', 'ausweis', 'pflege', 'alg1', 'asylblg', 'lpg', 'wba', 'vaem', 'anlagen', 'kizkurz'];
 module.exports = {
   // Ratsuchende
-  leer: { bauen: (s, S) => auf(s, S) },
-  check: { bauen: (s, S) => auf(s, S, { speicher: daten() }) },
+  leer: { voll: true, bauen: (s, S) => auf(s, S) },
+  check: { voll: true, bauen: (s, S) => auf(s, S, { speicher: daten() }) },
   antrag: { bauen: async (s, S) => { // Wohngeld angefangen: Haushalt bestätigt, erste Frage beantwortet, dann „Später weitermachen“
     const z = await auf(s, S, { speicher: daten({ 'lotse.akte': JSON.stringify(AKTE) }) }), p = s.page; await los(s, '#dwAntrag, #pc-dwAntrag'); await los(s, '[data-aw-wahl="wohngeld"]'); await los(s, '#aw .aw-weiter'); await p.waitForTimeout(400);
     await los(s, '#aw .aw-chip'); await los(s, '#aw .spaeter-k'); await los(s, '#aw .ac-spaeter', 800).catch(() => {}); await p.waitForFunction(() => !document.getElementById('app').classList.contains('pm')); await p.evaluate(() => window.__solo.fertig()); return z; } },
