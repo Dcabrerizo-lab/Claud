@@ -63,7 +63,7 @@ var KindergeldWeitere = (function () {
     if (!monat(u.einreise, tag)) g('euEinreise'); if (!jn(u.aufenthaltDauer)) g('euDauer'); if (!jn(u.angestellt)) g('euAngestellt'); else if (u.angestellt === 'ja') { if (!arbeitGut(u, tag)) g('euArbeit'); else if (!jn(u.arbeitMehr)) g('euArbeitMehr'); } if (!jn(u.selbst)) g('euSelbst'); else if (u.selbst === 'ja') { if (!betriebGut(u, tag)) g('euBetrieb'); else if (!jn(u.betriebMehr)) g('euBetriebMehr'); }
     if (!jn(u.kv)) g('euKv'); if (!jn(u.rv)) g('euRv'); if ((u.kv === 'nein' || u.rv === 'nein') && !txt(u.svGrund)) g('euSvGrund');
     if (!jn(u.suche)) g('euSuche'); else if (u.suche === 'ja') { if (!sucheGut(u, tag)) g('euSuchZeit'); else if (!jn(u.suchMehr)) g('euSuchMehr'); if (!jn(u.gemeldet)) g('euGemeldet'); }
-    if (taetig(u) && !jn(u.ohne)) g('euOhne'); else if (ohneStreit(u, tag)) g('euOhne', 'widerspruch'); if (ohneArbeit(u, tag) === 'ja' && !txt(u.leben)) g('euLeben');
+    if (taetig(u) && !jn(u.ohne)) g('euOhne'); else if (ohneStreit(u, tag, ich(a).geb)) g('euOhne', 'widerspruch'); if (ohneArbeit(u, tag, ich(a).geb) === 'ja' && !txt(u.leben)) g('euLeben');
     if (!wahl(u.pause, PAUSE, true)) g('euPause'); else if (wahl(u.pause, PAUSE, true).length) { if (!jn(u.geld)) g('euGeld'); else if (u.geld === 'ja') { if (!geldGut(u, tag)) g('euGeldWas'); else if (!jn(u.geldMehr)) g('euGeldMehr'); } }
     return aus;
   }
@@ -74,17 +74,23 @@ var KindergeldWeitere = (function () {
   // Punkt 2.1 d „derzeit oder … seit dem Zeitpunkt der Einreise … weder nichtselbständig noch selbständig“: folgt nur aus zweimal „nein“. Mit einer Arbeit, früher oder jetzt, kann es trotzdem Zeiten ohne geben → eigene Frage
   function taetig(u) { return !!jn(u.angestellt) && !!jn(u.selbst) && (u.angestellt === 'ja' || u.selbst === 'ja'); }
   // Alles Genannte ist zu Ende, weitere Arbeitgeber oder Betriebe gibt es nicht: „nie ohne Arbeit“ kann nicht stimmen
-  function ohneStreit(u, tag) {
+  // geb: Wer als Kind einreiste oder hier geboren ist, hatte vor der ersten Arbeit immer eine Zeit ohne. Ob der Vordruck sie meint, sagt er nicht → kein Widerspruch, kein Kreuz, selbst eintragen (kindheit)
+  function ohneStreit(u, tag, geb) {
     if (!taetig(u) || u.ohne !== 'nein') return false; var zu = function (an, gut, z, mehr) { return u[an] !== 'ja' || (gut(u, tag) && !laeuft(satz(u[z]), tag) && u[mehr] === 'nein'); };
-    return (zu('angestellt', arbeitGut, 'arbeit', 'arbeitMehr') && zu('selbst', betriebGut, 'betrieb', 'betriebMehr')) || luecke(u, tag);
+    return (zu('angestellt', arbeitGut, 'arbeit', 'arbeitMehr') && zu('selbst', betriebGut, 'betrieb', 'betriebMehr')) || luecke(u, tag, geb) === 'ja';
   }
   // Mindestens ein ganzer Kalendermonat ohne genannte Tätigkeit zwischen Einreise und heute (die Einreise steht nur als Monat da), und weitere gibt es nicht
-  function luecke(u, tag) {
-    var nr = function (d) { var x = d.split('.'); return +x[x.length - 1] * 12 + +x[x.length - 2]; }, von = monat(u.einreise, tag), l = [], ende = +tag.slice(0, 4) * 12 + +tag.slice(5, 7); if (!von) return false;
-    if (![['angestellt', arbeitGut, 'arbeit', 'arbeitMehr'], ['selbst', betriebGut, 'betrieb', 'betriebMehr']].every(function (q) { if (u[q[0]] !== 'ja') return true; if (!q[1](u, tag) || u[q[3]] !== 'nein') return false; var z = satz(u[q[2]]); l.push([nr(vor(z.seit, tag)), laeuft(z, tag) ? ende : nr(A().datum(z.bis))]); return true; })) return false;
-    var bis = nr(von), offen1 = false; l.sort(function (x, y) { return x[0] - y[0]; }).forEach(function (x) { if (x[0] - bis > 1) offen1 = true; bis = Math.max(bis, x[1]); }); return offen1 || ende - bis > 1;
+  function minderjaehrig(u, tag, geb) { var g = A().datum(geb), e = monat(u.einreise, tag); if (!g || !e) return false; g = g.split('.'); return +e.slice(3) * 12 + +e.slice(0, 2) < (+g[2] + 18) * 12 + +g[1]; }
+  function kindheit(u, tag, geb) { return taetig(u) && u.ohne === 'nein' && minderjaehrig(u, tag, geb) && spaet(u, tag) && !ohneStreit(u, tag, geb); }
+  // Zwischen Einreise und der ersten genannten Tätigkeit liegt mindestens ein ganzer Monat
+  function spaet(u, tag) { var l = [['angestellt', arbeitGut, 'arbeit'], ['selbst', betriebGut, 'betrieb']].filter(function (q) { return u[q[0]] === 'ja' && q[1](u, tag); }).map(function (q) { var d = vor(satz(u[q[2]]).seit, tag).split('.'); return +d[2] * 12 + +d[1]; }), e = monat(u.einreise, tag); return !!l.length && Math.min.apply(null, l) - (+e.slice(3) * 12 + +e.slice(0, 2)) > 1; }
+  // 'ja' | '' ; die Zeit vor der ersten Tätigkeit zählt nicht, wenn die Person bei der Einreise minderjährig war
+  function luecke(u, tag, geb) {
+    var nr = function (d) { var x = d.split('.'); return +x[x.length - 1] * 12 + +x[x.length - 2]; }, von = monat(u.einreise, tag), l = [], ende = +tag.slice(0, 4) * 12 + +tag.slice(5, 7); if (!von) return '';
+    if (![['angestellt', arbeitGut, 'arbeit', 'arbeitMehr'], ['selbst', betriebGut, 'betrieb', 'betriebMehr']].every(function (q) { if (u[q[0]] !== 'ja') return true; if (!q[1](u, tag) || u[q[3]] !== 'nein') return false; var z = satz(u[q[2]]); l.push([nr(vor(z.seit, tag)), laeuft(z, tag) ? ende : nr(A().datum(z.bis))]); return true; })) return '';
+    var bis = nr(von), offen1 = false; l.sort(function (x, y) { return x[0] - y[0]; }); if (l.length && minderjaehrig(u, tag, geb)) bis = Math.max(bis, l[0][0]); l.forEach(function (x) { if (x[0] - bis > 1) offen1 = true; bis = Math.max(bis, x[1]); }); return offen1 || ende - bis > 1 ? 'ja' : '';
   }
-  function ohneArbeit(u, tag) { return u.angestellt === 'nein' && u.selbst === 'nein' ? 'ja' : taetig(u) && !ohneStreit(u, tag) ? jn(u.ohne) : ''; }
+  function ohneArbeit(u, tag, geb) { return u.angestellt === 'nein' && u.selbst === 'nein' ? 'ja' : taetig(u) && !ohneStreit(u, tag, geb) && !kindheit(u, tag, geb) ? jn(u.ohne) : ''; }
 
   // ---------- Einträge ----------
   function eintraege(H, a, privat, tag, f) {
@@ -105,7 +111,7 @@ var KindergeldWeitere = (function () {
     k('b', u.selbst); if (u.selbst === 'ja' && betriebGut(u, tag)) { var y = satz(u.betrieb); t('b_firma', y.firma); t('b_seit', vor(y.seit, tag)); bis('b_bis', y.bis, y.seit); t('b_std', stunden(y.stunden) + ' Std.'); t('b_ort', y.ort); }
     k('kv', u.kv); k('rv', u.rv); if (u.kv === 'nein' || u.rv === 'nein') t('svGrund', u.svGrund);
     k('c', u.suche); if (u.suche === 'ja') { if (sucheGut(u, tag)) { t('c_von', vor(satz(u.suchZeit).von, tag)); bis('c_bis', satz(u.suchZeit).bis, satz(u.suchZeit).von); } k('aa', u.gemeldet); }
-    k('d', ohneArbeit(u, tag)); if (ohneArbeit(u, tag) === 'ja') t('leben', u.leben);
+    k('d', ohneArbeit(u, tag, i0.geb)); if (ohneArbeit(u, tag, i0.geb) === 'ja') t('leben', u.leben);
     if (pa) { PAUSE.forEach(function (m) { k('p_' + m, pa.indexOf(m) >= 0 ? 'ja' : 'nein'); }); if (pa.length) { k('geld', u.geld); if (u.geld === 'ja' && geldGut(u, tag)) { var m = satz(u.geldWas); t('g_art', m.art); t('g_stelle', m.stelle); t('g_von', vor(m.von, tag)); bis('g_bis', m.bis, m.von); } } }
     return w.aus;
   }
@@ -117,7 +123,7 @@ var KindergeldWeitere = (function () {
       var o = pkAngaben((a.personen || [])[f.person], tag); if (!txt(ich(a).tel)) dazu('telefon'); if (o.erlaubnisAm === 'weiss' && o.erlaubnis === 'ja') dazu('pkErlaubnisAm'); if (o.wo === 'weiss' && (o.eltern || []).indexOf('bekannt') >= 0) dazu('pkWo');
       if (o.bisher === 'weiss') dazu('pkBisher'); if (/^(vater|mutter|andere)$/.test(o.bisher)) { dazu('pkNummer'); if (o.bisherKasse === 'weiss') dazu('pkKasse'); } if (o.dauer === 'kurz' || o.umfang === 'teil') dazu('pkMoeglich'); /* § 32 Abs. 1 Nr. 2 EStG: auf längere Dauer berechnetes Band, in den Haushalt aufgenommen */ dazu('pkSonst'); return aus;
     }
-    var u = angaben(a, tag), voll = function (an, mehr) { if (u[an] === 'ja' && u[mehr] === 'ja') dazu('eu' + mehr.charAt(0).toUpperCase() + mehr.slice(1)); }; dazu('antragVomEu'); dazu('nachweis:wohnung'); if (u.aufenthaltDauer === 'ja') dazu('nachweis:dauer'); if (u.angestellt === 'ja') { if (arbeitGut(u, tag) && laeuft(satz(u.arbeit), tag)) { dazu('kg54'); dazu('nachweis:lohn'); } }
+    var u = angaben(a, tag), voll = function (an, mehr) { if (u[an] === 'ja' && u[mehr] === 'ja') dazu('eu' + mehr.charAt(0).toUpperCase() + mehr.slice(1)); }; dazu('antragVomEu'); dazu('nachweis:wohnung'); if (kindheit(u, tag, ich(a).geb)) dazu('euOhneSelbst'); if (u.aufenthaltDauer === 'ja') dazu('nachweis:dauer'); if (u.angestellt === 'ja') { if (arbeitGut(u, tag) && laeuft(satz(u.arbeit), tag)) { dazu('kg54'); dazu('nachweis:lohn'); } }
     voll('angestellt', 'arbeitMehr'); voll('selbst', 'betriebMehr'); voll('suche', 'suchMehr'); if ((wahl(u.pause, PAUSE, true) || []).length) voll('geld', 'geldMehr');
     if (u.selbst === 'ja') dazu('nachweis:selbst'); if (u.kv === 'ja' || u.rv === 'ja') dazu('nachweis:sv'); if (u.suche === 'ja' && u.gemeldet === 'ja') dazu('nachweis:suche'); return aus;
   }

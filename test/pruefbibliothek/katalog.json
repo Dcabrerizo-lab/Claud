@@ -5827,7 +5827,7 @@
   {
    "id": "af-taetigkeit-beendet",
    "bereich": "Bedienung",
-   "pruefung": "Fehlerart „Vergangenes als Gegenwart“ (Prüfung 27.12.2026): Anlage EU Punkt 2.1 d mit jeder Lage der Tätigkeiten (beendet, endet heute, später, dauert an; angestellt, selbständig; weitere ja/nein). SoLo rät das Kreuz nie, fragt nach Zeiten ohne Arbeit und dem Lebensunterhalt; „nie ohne Arbeit“ bei lauter beendeten Tätigkeiten ist ein Widerspruch; ebenso bei einer Lücke von mindestens einem ganzen Monat seit der Einreise; KG 54 nur bei laufender Arbeit; Tage ohne führende Null richtig verglichen",
+   "pruefung": "Fehlerart „Vergangenes als Gegenwart“ (Prüfung 27.12.2026): Anlage EU Punkt 2.1 d mit jeder Lage der Tätigkeiten (beendet, endet heute, später, dauert an; angestellt, selbständig; weitere ja/nein). SoLo rät das Kreuz nie, fragt nach Zeiten ohne Arbeit und dem Lebensunterhalt; „nie ohne Arbeit“ bei lauter beendeten Tätigkeiten ist ein Widerspruch; ebenso bei einer Lücke von mindestens einem ganzen Monat seit der Einreise; hier geboren oder als Kind eingereist: kein Widerspruch und kein geratenes Kreuz, sondern „selbst eintragen“; KG 54 nur bei laufender Arbeit; Tage ohne führende Null richtig verglichen",
    "herkunft": "Unabhängige Prüfung der neuen Vordrucke, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",
@@ -5865,7 +5865,7 @@
   {
    "id": "af-antwort-bindung",
    "bereich": "Bedienung",
-   "pruefung": "Fehlerart „Antwort überlebt den Wechsel“, ganze Art (Nachprüfung 27.12.2026): Für jede Frage der Vordrucke KiZ 1-K, KiZ 5c, KiZ 6, UH2, BB, KG 12a, KG 1-AnEU steht fest, woran die Antwort hängt (Person, Partner, Kind, Haushalt, Anschrift, Staatsangehörigkeit, Monat). Nach jeder solchen Änderung gilt sie nicht mehr, sonst bleibt sie. Neue Frage ohne Eintrag macht den Test rot. Dazu alles „zu mir“ in Kindergeld und Kinderzuschlag (Verwandtschaft, Geschwister) und keine Beträge des alten Kindes",
+   "pruefung": "Fehlerart „Antwort überlebt den Wechsel“, ganze Art (Nachprüfungen 27.12.2026): Für jede Frage der Vordrucke KiZ 1-K, KiZ 5c, KiZ 6, KG 12a, KG 1-AnEU, der Jobcenter-Anlagen UH1, UH2, UH3, VE, HG, SV, BB und der Weiterbewilligung steht fest, woran die Antwort hängt (Person, Partner, Kind, weiteres Kind, Auszug, andere Person, Anschrift, Staatsangehörigkeit, Monat). Nach jeder solchen Änderung gilt sie nicht mehr, sonst bleibt sie. Neue Frage ohne Eintrag macht den Test rot. Dazu: „Mutter“ und Geld in der Anlage HG nur beim richtigen Menschen, Eltern in der UH3 nach Wechsel der ersten Person erst bestätigen, keine Zeilen von Ausgezogenen, „andere Person“ einmal beantwortet gilt überall. Weitere Anträge: Anleitung oben in der Testdatei",
    "herkunft": "Nachprüfung der neuen Vordrucke, 27.12.2026",
    "art": "automatisch",
    "risiko": "hoch",

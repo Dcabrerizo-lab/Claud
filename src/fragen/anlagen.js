@@ -101,7 +101,7 @@ var FragenAnlagen = (function () {
     antrag: 'anlagen', name: 'Grundsicherungsgeld: Weitere Anlagen', kurz: 'Zum Hauptantrag gehören je nach Haushalt weitere Blätter, zum Beispiel zu Unterhalt oder Verwandten.', modul: M, laender: null, stelle: 'beim Jobcenter',
     seiten: seiten, fragen: fragen, buendeln: buendeln, hand: Object.assign({}, M() ? M().HAND : {}, { 'ganz:': J.ganz }),
     gruende: { personenwechsel: 'Name oder Geburtsdatum passen nicht mehr zu den alten Antworten.', veraltet: 'Diese Angaben sind aus einem früheren Monat.', umzug: 'Die Angaben zur Wohnung gehören vielleicht zu einer anderen Anschrift.', widerspruch: function (k) { var id = (k.x || {}).id; return id === 'VE_partner' ? 'Dann trage diese Person im Haushalt als Partnerin oder Partner ein.' : id === 'UH3_e2Stand' ? 'Beide Elternteile haben denselben Namen und dasselbe Geburtsdatum. Bitte prüfe die Angaben.' : id === 'UH2_unterhalt' ? 'Du hast weder Geld noch Sachen ausgewählt. Was bekommst du vom Vater?' : id === 'UH3_vaterschaft' ? 'Die Vaterschaft ist festgestellt, aber ein Elternteil steht als „nicht bekannt“ da.' : 'Das passt nicht zu einer anderen Antwort. Bitte prüfe es noch einmal.'; } },
-    lauf: function (a) { J.A().kennungen(a); }
+    lauf: function (a) { J.A().kennungen(a); M().aufraeumen(a); } // Ausgezogene, andere Menschen, Umzug: alte Antworten weg
   };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = FragenAnlagen;
