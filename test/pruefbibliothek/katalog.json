@@ -293,7 +293,8 @@
     "test/test.js",
     "test/test-wohngeld-grenz10.js",
     "test/test-mietgrenze.js",
-    "test/test-mietgrenze-dom.js"
+    "test/test-mietgrenze-dom.js",
+    "test/test-zusatzangaben.js"
    ],
    "fassungen": [
     "start"

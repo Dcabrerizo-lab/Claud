@@ -1,7 +1,7 @@
 // Abdeckung der Fallbibliothek darf nicht sinken (Auftrag David 12.12.2026). Schnell, ohne Mutationen (die laufen in
 // .github/workflows/fallbibliothek-mutation.yml). Prüft gegen test/fallbibliothek/abdeckung-mindest.json:
 //  - Grenzen-Inventar (Felder "grenze"/"seite" der Fälle): Zahl der Grenzen mit Fall und mit Fällen auf beiden Seiten,
-//  - Karten-Abdeckung: Leistungskarte × Einstufung (ja/vielleicht/nein) je Fassung (start/voll/pflege),
+//  - Karten-Abdeckung: Leistungskarte × Einstufung (ja/vielleicht/nein) in der Auslieferfassung,
 //  - dass die Mutationsmessung ihre Fehler findet (Liste M aus tools/mutationstest.js, eigene Fehler aus src/rules.js).
 // Steigt ein Wert, meldet der Test, dass der Mindestwert erhöht werden kann (nie senken).
 // Aufruf: node test/test-fallbibliothek-abdeckung.js
@@ -33,7 +33,6 @@ for (const fa of f.P.FASSUNGEN) {
   check('[fb-abdeckung] Karten × Einstufung abgedeckt (' + fa + ') nicht weniger als ' + M.karten[fa], k.gedeckt >= M.karten[fa], k.gedeckt + ' von ' + k.moeglich);
   if (k.gedeckt > M.karten[fa]) hoeher.push('karten.' + fa + ' ' + k.gedeckt);
 }
-check('[fb-abdeckung] Start-Version und Vollversion gleich abgedeckt (gleiche Karten)', f.karten.je.start.gedeckt === f.karten.je.voll.gedeckt, f.karten.je);
 
 // Grenzen-Inventar rechnet richtig (feste Mini-Fälle)
 const inv = A.grenzenInventar([

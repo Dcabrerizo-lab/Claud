@@ -1,7 +1,7 @@
 {
  "hinweis": "Automatisch erzeugt von node tools/landkarte.js --schreiben. Anleitung docs/PRUEFBIBLIOTHEK.md „Landkarte“.",
  "stand": "2026-12-27",
- "testdateien": 461,
+ "testdateien": 462,
  "ausgeliefert": [
   "start"
  ],
@@ -12,11 +12,11 @@
    "ausgeliefert": true,
    "quelle": "im Speicher gebaut (scripts/build.js render, wie dist/solo-start.html)",
    "funktionen": {
-    "gesamt": 541,
-    "getestet": 541,
+    "gesamt": 540,
+    "getestet": 540,
     "prozent": 100,
     "ausgeblendet": 14,
-    "ausnahmen": 0
+    "ausnahmen": 1
    },
    "ablaeufe": {
     "gesamt": 31,
@@ -35,8 +35,8 @@
      "prozent": 100
     },
     "Brief prüfen": {
-     "gesamt": 225,
-     "getestet": 225,
+     "gesamt": 224,
+     "getestet": 224,
      "prozent": 100
     },
     "Pflege": {
@@ -112,7 +112,7 @@
   },
   "Bedienelement": {
    "gesamt": 379,
-   "getestet": 376
+   "getestet": 375
   },
   "Bedienelement (dynamisch)": {
    "gesamt": 94,
@@ -131,7 +131,12 @@
    "getestet": 13
   }
  },
- "ausnahmen": [],
+ "ausnahmen": [
+  {
+   "schluessel": "id:sc-pasteBtn",
+   "grund": "Gehört zu „Formular erklären lassen“, in der Auslieferfassung seit 02.12.2026 ausgeblendet; e2e-briefe prüft, dass der Bereich nie sichtbar wird"
+  }
+ ],
  "luecken": [],
  "ablaeufe": [
   {
@@ -1029,9 +1034,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-kette-weitergabe-modul.js",
-    "test/test-navigation.js",
     "test/test-ohne-geld.js",
-    "test/test-rechtsmatrix-schulden.js"
+    "test/test-rechtsmatrix-schulden.js",
+    "test/test-suche.js"
    ]
   },
   {
@@ -1046,9 +1051,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-antragsweg-bekannt.js",
-    "test/test-navigation.js",
     "test/test-ohne-geld.js",
-    "test/test-suche.js"
+    "test/test-suche.js",
+    "test/test-umfang-start-dom.js"
    ]
   },
   {
@@ -1331,10 +1336,10 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-navigation.js",
     "test/test-ohne-geld.js",
     "test/test-suche.js",
-    "test/test-umfang-start-dom.js"
+    "test/test-umfang-start-dom.js",
+    "test/test-weitergabe-boese.js"
    ]
   },
   {
@@ -1348,7 +1353,6 @@
    "getestet": true,
    "tests": [
     "test/dom-test.js",
-    "test/test-navigation.js",
     "test/test-ohne-geld.js",
     "test/test-umfang-start-dom.js"
    ]
@@ -4447,9 +4451,9 @@
    "tests": [
     "test/app-test.js",
     "test/dom-test.js",
-    "test/e2e-briefe.js",
     "test/e2e-zufall.js",
-    "test/test-kette-async-wechsel.js"
+    "test/test-kette-async-wechsel.js",
+    "test/test-leer-einheitlich.js"
    ]
   },
   {
@@ -4463,7 +4467,6 @@
    "getestet": true,
    "tests": [
     "test/app-test.js",
-    "test/e2e-pdf.js",
     "test/test-kette-async-wechsel.js"
    ]
   },
@@ -4475,10 +4478,9 @@
     "start"
    ],
    "ausgeblendet": [],
-   "getestet": true,
-   "tests": [
-    "test/e2e-briefe.js"
-   ]
+   "getestet": false,
+   "tests": [],
+   "ausnahme": "Gehört zu „Formular erklären lassen“, in der Auslieferfassung seit 02.12.2026 ausgeblendet; e2e-briefe prüft, dass der Bereich nie sichtbar wird"
   },
   {
    "schluessel": "id:sc-text",
@@ -4492,9 +4494,9 @@
    "tests": [
     "test/app-test.js",
     "test/dom-test.js",
-    "test/e2e-briefe.js",
     "test/test-leer-einheitlich.js",
-    "test/test-pc-knoepfe-browser.js"
+    "test/test-pc-knoepfe-browser.js",
+    "test/test-vorgang-wechsel-dom.js"
    ]
   },
   {
@@ -4509,9 +4511,9 @@
    "tests": [
     "test/app-test.js",
     "test/dom-test.js",
-    "test/e2e-briefe.js",
     "test/e2e-zufall.js",
-    "test/test-kette-async-wechsel.js"
+    "test/test-kette-async-wechsel.js",
+    "test/test-vorgang-wechsel-dom.js"
    ]
   },
   {
@@ -8595,9 +8597,9 @@
    "tests": [
     "test/app-test.js",
     "test/e2e-briefe.js",
-    "test/e2e-pdf.js",
     "test/erweiterungen/muster/briefe-pruefung.js",
-    "test/erweiterungen/test-brief-briefe.js"
+    "test/erweiterungen/test-brief-briefe.js",
+    "test/test-aenderung-app-browser.js"
    ]
   },
   {
@@ -8629,9 +8631,9 @@
    "tests": [
     "test/app-test.js",
     "test/e2e-briefe.js",
-    "test/e2e-pdf.js",
     "test/erweiterungen/test-brief-briefe.js",
-    "test/test-ausfuellhilfe-dom.js"
+    "test/test-ausfuellhilfe-dom.js",
+    "test/test-infotexte-dom.js"
    ]
   },
   {

@@ -414,7 +414,9 @@ const ui = new Set();
 for (const m of tpl.matchAll(/data-t(?:-aria)?="([\w.]+)"/g)) ui.add(m[1]);
 for (const m of tpl.matchAll(/\bt\('([\w.]+)'/g)) ui.add(m[1]);
 for (const m of tpl.matchAll(/key: '([\w.]+)'/g)) ui.add(m[1]);
-const uiMissing = [...ui].filter((k) => !k.endsWith('.') && !(k in I18N.de)); // Präfixe wie 't.' werden zur Laufzeit ergänzt und oben über die Logik geprüft
+// Texte von „Geld und Schulden“ und „Ich ziehe aus“ fehlen in der Auslieferfassung absichtlich (scripts/build.js OHNE_GELD); der Code liegt bis nach dem Pilot noch da
+const AUS = ['geld', 'schulden', 'haushalt', 'ausziehen'].flatMap((o) => { const f = __dirname + '/../src/lang/' + o + '/de.json'; return fs.existsSync(f) ? Object.keys(JSON.parse(fs.readFileSync(f, 'utf8'))) : []; });
+const uiMissing = [...ui].filter((k) => !k.endsWith('.') && !(k in I18N.de) && !AUS.includes(k)); // Präfixe wie 't.' werden zur Laufzeit ergänzt und oben über die Logik geprüft
 check('Alle Schlüssel der Oberfläche (' + ui.size + ') existieren', uiMissing.length === 0, uiMissing.join(','));
 const unused = deKeys.filter((k) => !used.has(k) && !ui.has(k) && !k.startsWith('meta.') && !/^(pflege\.n|stufe\.n|gruppe\.\d|ausb\.|adults\.|n\.|lvl\.|c\.)/.test(k));
 console.log('Hinweis, nicht verwendete Schlüssel:', unused.length ? unused.join(', ') : 'keine');

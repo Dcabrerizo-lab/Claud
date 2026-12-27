@@ -34,7 +34,7 @@ function erzeuge(erg) {
   for (const x of erg) {
     const f = x.fall;
     const fa = P.FASSUNGEN.filter((k) => x.fassungen[k].leistungen.length).map((k) => k[0].toUpperCase());
-    const pNur = x.fassungen.pflege.leistungen.length && x.fassungen.pflege.leistungen.length < Object.keys(f.erwartet).length
+    const pNur = x.fassungen.pflege && x.fassungen.pflege.leistungen.length && x.fassungen.pflege.leistungen.length < Object.keys(f.erwartet).length
       ? ' (P nur ' + x.fassungen.pflege.leistungen.map((i) => P.LEISTUNG[i]).join(', ') + ')' : '';
     const kurz = '**' + f.titel + '**' + (f.grenzfall ? ' (Grenzfall)' : '') + '<br>' + f.beschreibung + '<br>_' + f.kategorie + ' · Fassungen ' + fa.join(', ') + pNur + '_';
     const ids = Object.keys(f.erwartet);

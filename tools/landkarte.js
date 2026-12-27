@@ -39,6 +39,7 @@ const AUSGELIEFERT = ['start'];
 // Begründete Ausnahmen (Schlüssel wie in der Landkarte). Nur, was keinen eigenen Nutzerablauf hat; alles andere bekommt einen Test.
 // test/test-landkarte.js prüft: Schlüssel gibt es, Grund steht da, Anteil höchstens AUSNAHMEN_MAX %, keine überflüssige Ausnahme (schon getestet).
 const AUSNAHMEN = {
+  'id:sc-pasteBtn': 'Gehört zu „Formular erklären lassen“, in der Auslieferfassung seit 02.12.2026 ausgeblendet; e2e-briefe prüft, dass der Bereich nie sichtbar wird'
 };
 const AUSNAHMEN_MAX = 3;
 // Dynamische Bedienelemente in src/app.js: Bereich nach der Funktion, die sie erzeugt (src/app.js enthält auch Teile von „Geld und Schulden“:

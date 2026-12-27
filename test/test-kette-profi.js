@@ -102,6 +102,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   await K.bis(() => !s.$('vgGForm'), 15000);
   ck('Sperre bei offenem Blatt: Blatt zu und leer', s.$('klientBlatt').hidden && s.$('kbSeite').textContent === '');
   ck('Sperre: Kopf zeigt einen anderen Vorgang', !!s.$('vgAktiv') && !s.$('vgAktiv').hidden && !s.$('vgAktiv').textContent.includes('Fall M'), s.$('vgAktiv').textContent);
+  await K.warte(30); // Kopf des PC-Arbeitsplatzes wird gesammelt neu gezeichnet (setTimeout 0, vor dem nächsten Bild)
   { const sb = K.sichtbar(s.d.body); ck('Sperre: gesperrter Name nirgends sichtbar', !sb.includes('Fall M'), sb.slice(Math.max(0, sb.indexOf('Fall M') - 200), sb.indexOf('Fall M') + 50)); }
   // Blatt danach: gesperrter Vorgang ohne Namen in der Auswahl
   await ergebnis(s);
@@ -248,13 +249,5 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
     st.$('kbClose').click();
   }
   ck('Start: keine Skriptfehler', st.errors.length === 0, st.errors.join(' | '));
-  const pf = K.seite({ 'lotse.ack': '1' }, { html: fassung('pflege'), breite: 390 });
-  await K.warte(50);
-  K.nav(pf, 'einst');
-  // „Für Fachkräfte“ kann (paralleler Umbau: Beratungsmodus nur mit Lizenz) ganz fehlen; gibt es die Seite, dann ohne Lizenz-Einlesen und ohne Gesprächsansicht
-  const fachZ = pf.d.querySelector('#einstListe .zeile[data-seite="fach"]');
-  if (fachZ) { fachZ.click(); await K.warte(30); }
-  ck('Pflege: keine Gesprächsansicht (bewusst)', !pf.$('zsBtn') || !!pf.$('zsBtn').closest('[hidden]') || !!pf.$('zsBtn').closest('.var-aus'));
-  ck('Pflege: keine Skriptfehler', pf.errors.length === 0, pf.errors.join(' | '));
   ende();
 })().catch((e) => { console.log('FAIL [kette-profi] Abbruch: ' + (e && e.stack || e)); process.exit(1); });
