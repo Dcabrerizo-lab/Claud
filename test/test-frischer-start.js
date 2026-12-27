@@ -49,6 +49,9 @@ async function tresorTeil() {
     t = auf(mem, {}, { voll: (k) => k === 'lotse.vorgaenge' }); t[tu](tu === 'neu' ? 'Neu' : tu === 'loeschen' ? t.aktiv().id : x7, 'K'); await t.fertig(); neueSitzung(); t = auf(mem);
     ck('Speicher voll bei „' + tu + '“: voriger Vorgang noch da', alle(t).includes(ST(620)) && alle(t).includes(ST(7)), alle(t));
   }
+  // Geöffneten Vorgang löschen: danach ist ein leerer offen, nie von selbst ein anderer alter; Rückgängig holt ihn ohne leere Zeile zurück
+  mem = {}; neueSitzung(); t = auf(mem); t.neu('X'); t.set('lotse.state', ST(7)); await t.fertig(); t.neu('Y'); t.set('lotse.state', ST(620)); await t.fertig(); const bild = t.sicherung(), yId = t.aktiv().id; t.loeschen(yId); await t.fertig();
+  ck('gelöscht: leer geöffnet, der andere bleibt', lies(t) == null && !t.aktiv().name && alle(t).join() === ST(7), [lies(t), alle(t)]); t.zurueck(bild); await t.fertig(); ck('Rückgängig: wieder da und offen, keine leere Zeile dazu', t.aktiv().id === yId && lies(t) === ST(620) && t.liste().filter((v) => v.name).length === 2 && t.liste().filter((v) => !v.name).length <= 1, t.liste());
   // Nicht lesbarer Stand ist keine Leere; Browser holt sessionStorage beim Neustart zurück (Navigation nicht „reload“)
   mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.pflegecheck', '{kaputt'); await t.fertig(); neueSitzung(); t = auf(mem); ck('nicht lesbarer Stand bleibt als Vorgang erhalten', t.liste().length === 2 && !!t.vorher(), t.liste());
   mem = {}; neueSitzung(); t = auf(mem); t.set('lotse.state', ST(620)); await t.fertig(); const perf = globalThis.performance.getEntriesByType; globalThis.performance.getEntriesByType = () => [{ type: 'back_forward' }]; t = auf(mem); ck('Browser stellt die Sitzung wieder her: trotzdem leer', lies(t) == null && !!t.vorher(), lies(t)); globalThis.performance.getEntriesByType = perf;
@@ -97,6 +100,13 @@ async function browserTeil() {
         const q = await c.newPage(); await q.goto(url); await q.waitForFunction(() => window.__solo && document.getElementById('miete')); await p.waitForTimeout(2500); /* testguete: ok das erste Fenster zieht den neuen Stand nach */ await bereit(); await setze(777); await p.waitForTimeout(2500); // testguete: ok das zweite Fenster lädt sich selbst neu
         await bereit(); ck(wo + 'zwei Fenster: Eingabe geht nicht verloren', await p.evaluate(() => window.__solo.vgListe().some((v) => /777/.test(JSON.stringify(window.__solo.vgDaten(v.id))))));
         await p.evaluate(() => { location.hash = '#leistungen'; }); await p.evaluate(() => { location.hash = '#start'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'start'); ck(wo + 'nach neuen Eingaben kein toter Knopf', !(await knopf()));
+        // Karte nennt den Vorgang der Frist, nicht den geöffneten; „Nur den geöffneten Vorgang löschen“ gibt es nicht, solange nichts eingegeben ist
+        await q.close(); await p.waitForTimeout(2500); /* testguete: ok lädt sich nach dem Schließen des anderen Fensters neu */ await bereit(); await zu(); await auf();
+        const kl = async () => { await p.evaluate(() => { location.hash = '#einst'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'einst'); return p.evaluate(() => [!!document.getElementById('clear2'), !!document.getElementById('vgAlle')]); };
+        ck(wo + 'leer geöffnet: keine Zeile „Nur den geöffneten Vorgang löschen“, „Alles löschen“ bleibt', String(await kl()) === 'false,true', await kl());
+        await setze(888); await p.evaluate(() => { location.hash = '#start'; }); await p.waitForFunction(() => document.getElementById('app').getAttribute('data-ansicht') === 'start'); ck(wo + 'mit Angaben: Löschzeile wieder da', String(await kl()) === 'true,true', await kl());
+        await p.evaluate(() => { location.hash = '#ordner'; }); await p.waitForSelector('#vgBearb'); await p.click('#vgBearb'); const zeile = p.locator('#setHaushalte li.vg-offen'); await zeile.locator('.chip').first().click(); await zeile.locator('input').fill('Mama'); await zeile.locator('form button').click();
+        await p.waitForFunction(() => /Mama/.test(document.getElementById('setHaushalte').innerText)); const kt = await p.innerText('#or-fristen'); ck(wo + 'Karte „Als Nächstes“ ordnet die Frist nicht dem geöffneten Vorgang zu', /Unterlagen Jobcenter/.test(kt) && !/Mama/.test(kt), kt);
         await c.close(); ck(wo + 'keine Skriptfehler', !err.length, err); continue;
       }
       await p.evaluate(() => document.getElementById('startWeiter').click()); ck(wo + 'Weitermachen: alles wieder da, ein Vorgang', await miete() === '620' && await p.evaluate(() => window.__solo.vgListe().length) === 1, await miete()); }

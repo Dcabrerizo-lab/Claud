@@ -4996,7 +4996,10 @@
   // den letzten wieder; nicht für die Beratung (dort die Fallliste) und nie in der Ansicht für Ratsuchende. Test [frischer-start]
   function vgWeiterZeigen() { var b = $('startWeiter'); if (b) b.hidden = !!rsAnsicht || faelleAn() || !(tresor && tresor.bereit && tresor.bereit() && tresor.vorher()); }
   if ($('startWeiter')) $('startWeiter').addEventListener('click', function () { flush(); var id = tresor.vorher(); if (!id) { vgWeiterZeigen(); return; } vgOeffnen(id); bwZuOrdner(true); });
-  if (window.MutationObserver) new MutationObserver(vgWeiterZeigen).observe($('app'), { attributes: true, attributeFilter: ['data-ansicht'] }); // zurück auf der Startseite: Knopf weg, sobald neue Angaben da sind
+  if (window.MutationObserver) new MutationObserver(function () {
+    if (aktAnsicht === 'einst' && !rsAnsicht && tresor && tresor.bereit() && !$('vgPinForm')) { flush(); if (!!$('clear2') !== !tresor.vorher()) vgRender(); } // Löschzeile passend zum Stand
+    vgWeiterZeigen();
+  }).observe($('app'), { attributes: true, attributeFilter: ['data-ansicht'] }); // zurück auf der Startseite: Knopf weg, sobald neue Angaben da sind
   function vgRender() {
     schutzAnwenden(); vgWeiterZeigen();
     vgKopf(); fzOeffnen();
@@ -5191,7 +5194,9 @@
     if (rsAnsicht) return;
     // Rückfrage nennt die Lizenz, wenn eine gespeichert ist (auch abgelaufen; Prüfer-Fund 13.12.2026), nicht nur in der Zeile
     var alleWas = function () { return t('l.alleWas') + (lizenzGespeichert() ? ' ' + t('l.alleWasProfi') : ''); };
-    lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgMsgLeer(); vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
+    // Leerer Vorgang nach dem Öffnen: hier gibt es nichts zu löschen, und „gelöscht“ klänge, als wären die letzten Angaben weg (Prüfer-Fund 27.12.2026).
+    // Der vorige Vorgang lässt sich in „Mein Ordner“ löschen, alles zusammen mit der Zeile darunter.
+    if (!tresor.vorher()) lz('clear2', loeschEinsTitel(a), t('l.einsKurz'), function () { vgMsgLeer(); vgLoeschen(a.id, $('loeschMsg')); }, loeschWas());
     lz('vgAlle', t('l.alle'), alleWas(), function () { angabenLoeschen(true); vgFormAuf = false; vgBearb = false; $('loeschMsg').textContent = t('l.okAlle'); var h = $('h-sicher'); if (h) h.focus(); }, alleWas);
     if (alt && $(alt) && alt !== 'vgMsg' && alt !== 'vgMsgS') { try { $(alt).focus({ preventScroll: true }); } catch (e) {} }
     else if (!$('es-sicher').hidden && (!document.activeElement || document.activeElement === document.body)) { var hs = $('h-sicher'); hs.tabIndex = -1; hs.focus({ preventScroll: true }); } // Knopf neu gezeichnet: Fokus auf die Überschrift
@@ -5390,7 +5395,7 @@
       nt.appendChild(vgEl('span', 'or-naechst-k', t('or.naechst')));
       nt.appendChild(vgEl('b', 'or-naechst-titel', fo.titel || fo.text));
       if (fo.datum) nt.appendChild(vgEl('span', 'or-naechst-d', fo.datum));
-      if (vgAkt) nt.appendChild(vgEl('span', 'zeile-st', t('fri.start.vorgang', { name: vgAkt.name || t('fri.start.ohneName') })));
+      if (vgAkt) nt.appendChild(vgEl('span', 'zeile-st', t('fri.start.vorgang', { name: (fo.vorgang || vgAkt).name || t('fri.start.ohneName') })));
       if (fo.n > 1) nt.appendChild(vgEl('span', 'zeile-st or-naechst-alle', t('or.alleFristen', { n: fo.n })));
       nb.appendChild(nt); nb.appendChild(vgEl('span', 'zeile-pfeil', '›')).setAttribute('aria-hidden', 'true');
       nb.addEventListener('click', function () { usZeigen('ordner', 'fristen', true); });

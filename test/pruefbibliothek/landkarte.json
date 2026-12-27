@@ -8614,8 +8614,8 @@
     "test/kette-hilfe.js",
     "test/test-ansicht-ratsuchende.js",
     "test/test-beratung.js",
-    "test/test-kette-bild-klient.js",
-    "test/test-kette-bild-ordner.js"
+    "test/test-frischer-start.js",
+    "test/test-kette-bild-klient.js"
    ]
   },
   {

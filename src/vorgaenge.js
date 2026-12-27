@@ -201,9 +201,9 @@ const Vorgaenge = (function () {
     function speichernRoh() {
       if (!bereit) return Promise.resolve(false);
       if (!key) {
-        var um = umgeschaltet;
+        var um = umgeschaltet, fuer = c.aktiv;
         return setzen(SCHLUESSEL, JSON.stringify(klarMeta())).then(function (ok) {
-          if (ok && um && bereit && !key) { umgeschaltet = false; klarDatenSchreiben(); } // jetzt stehen alle anderen Vorgänge sicher in lotse.vorgaenge
+          if (ok && um && bereit && !key && c.aktiv === fuer) { umgeschaltet = false; klarDatenSchreiben(); } // jetzt stehen alle anderen Vorgänge sicher in lotse.vorgaenge
           return ok;
         });
       }
@@ -594,7 +594,11 @@ const Vorgaenge = (function () {
         var a = c.aktiv;
         if (!loeschen(c, id, jetzt())) return false; // auch gesperrte Vorgänge: ohne PIN (die App fragt vorher nach)
         gAusWeg(id); // ausstehender Klartext des gelöschten Vorgangs sofort weg (Prüfer-Fund #379)
-        offenWaehlen();
+        if (a === id && sitzung()) { // nach dem Löschen nie von selbst einen anderen alten Vorgang zeigen (David 27.12.2026): ein leerer ist offen
+          var l = c.liste.filter(function (v) { return !v.name && ohneAngaben(v); })[0];
+          if (!l) { l = neu('', {}, jetzt()); c.liste.push(l); }
+          c.aktiv = l.id; sitzungMerken();
+        } else offenWaehlen();
         if (a === id) wechsel();
         speichern(); return true;
       },
@@ -664,7 +668,7 @@ const Vorgaenge = (function () {
         // Inzwischen gelöschte gesperrte Vorgänge: neuesten Stand aus dem Abbild wieder zum Verschlüsseln vormerken (Prüfer-Fund #394, ernst)
         (alt.wartend || []).forEach(function (x) { if (!finde(vor, x.id) && gesp(finde(c, x.id))) { gAusWeg(x.id); gAus.push({ id: x.id, key: x.key, name: x.name, daten: kopieVon(x.daten) }); } });
         // Nach der Sicherung angelegte Vorgänge mit Inhalt bleiben: Rückgängig holt nur zurück, es löscht nichts (Prüfer-Fund #394)
-        vor.liste.forEach(function (v) { if (!finde(c, v.id) && (gesp(v) || v.name || Object.keys(v.daten || {}).length)) c.liste.push(v); });
+        vor.liste.forEach(function (v) { if (!finde(c, v.id) && (gesp(v) || v.name || (sitzung() ? !ohneAngaben(v) : Object.keys(v.daten || {}).length))) c.liste.push(v); });
         if (!finde(c, c.aktiv)) c.aktiv = c.liste[0].id;
         c.liste.forEach(function (v) { if (gesp(v) && !gOffen(v)) v.daten = null; }); // Angaben gesperrter Vorgänge nur, solange geöffnet
         // Geöffneter gesperrter Vorgang wird dabei geschlossen: letzte, noch nicht verschlüsselte Änderung in gAus sichern wie in gSchliessen

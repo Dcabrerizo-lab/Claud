@@ -683,12 +683,14 @@ var FristenOrdner = (function () {
   // Für die Karte in „Mein Ordner“: nächste offene Frist (oder null, wenn keine offen ist)
   function stand() {
     if (!bereit()) return null;
-    var h = heute(), offen = offeneSortiert(aktivListe().concat(andereOffene(h).map(function (x) { return x.e; })));
+    var h = heute(), andere = andereOffene(h), offen = offeneSortiert(aktivListe().concat(andere.map(function (x) { return x.e; })));
     if (!offen.length) return null;
     var e = offen[0], lf = e.bis && e.bis < h ? offen.filter(function (x) { return x.bis && x.bis >= h; })[0] : null; // laufend: nächste Frist, wenn die erste schon vorbei ist
     var text = e.bis ? t('fri.karte.naechste', { titel: titelVon(e), datum: datumText(e.bis), rest: restText(e.bis, h) }) : titelVon(e) + ': ' + t('fri.wort.offen');
     // titel/datum/vorbei: für die Karte „Als Nächstes“ in „Mein Ordner“ (datum: „Bis … (noch … Tage)“ oder „Datum fehlt“)
-    return { text: text, n: offen.length, bald: !!(e.bis && diff(h, e.bis) <= BALD), vorbei: !!(e.bis && e.bis < h), titel: titelVon(e), datum: e.bis ? t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) }) : t('fri.wort.offen'),
+    // vorgang: gesetzt, wenn die Frist zu einem anderen als dem geöffneten Vorgang gehört (die Karte nennt sonst den falschen; Prüfer-Fund 27.12.2026)
+    var fremd = andere.filter(function (x) { return x.e === e; })[0];
+    return { vorgang: fremd ? { name: fremd.vg.name || '' } : null, text: text, n: offen.length, bald: !!(e.bis && diff(h, e.bis) <= BALD), vorbei: !!(e.bis && e.bis < h), titel: titelVon(e), datum: e.bis ? t('fri.bis', { datum: datumText(e.bis), rest: restText(e.bis, h) }) : t('fri.wort.offen'),
       laufend: lf ? { titel: titelVon(lf), datum: t('fri.bis', { datum: datumText(lf.bis), rest: restText(lf.bis, h) }) } : null };
   }
 
