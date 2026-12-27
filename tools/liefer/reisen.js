@@ -29,7 +29,26 @@ const REISEN = {
   } },
   // Jemand anderes auf derselben Karte: Nichts von der vorigen Person bleibt (David 27.12.2026)
   person: { name: 'Andere Person auf derselben Karte', async lauf(m) {
-    const p = P.ALLEIN; await start(m); await check(m, p); await antrag(m, /^Kindergeld/); await runde(m, p.antrag, { bis: FERTIG });
+    // [Name der Reise, Karte, neue Angaben, kommt eine Rückfrage?]
+    const p = P.ALLEIN, IBAN = 'DE89 3704 0044 0532 0130 00', ST = ['86095742719', '57549285017'], SPUR = /3704\s?0044|86\s?095\s?742|57\s?549\s?285/, WECHSEL = [['anderes Kind, gleicher Geburtstag', /^Kind/, { Vorname: 'Lea' }], ['andere Person, gleicher Geburtstag', /^Du$/, { Vorname: 'Vera', Nachname: 'Kraus' }], ['andere Person, anderer Geburtstag', /^Du$/, { Vorname: 'Vera', Nachname: 'Kraus', Geburtsdatum: '03.03.1985' }]];
+    const ANTWORT = [[/andere Person als vorher|anderes Kind als vorher/, /^Ja, /], [/dieselbe Person/, /^Nein/]];
+    for (const [fall, karte, neu] of WECHSEL) {
+      if (fall !== WECHSEL[0][0]) await m.frisch(); await start(m); await check(m, p); await antrag(m, /^Kindergeld/); await runde(m, p.antrag, { bis: FERTIG });
+      const konto = async () => { await m.klick(/^Konto.*eintragen lassen/); return m.lies(); }; await konto(); await m.tippe('IBAN', IBAN); await m.tippe(/^Steuer-ID/, ST[0], { kopf: /^Mira/ }); await m.tippe(/^Steuer-ID/, ST[1], { kopf: /^Leo/ }); await m.klick('Fertig');
+      { const s = await konto(); m.soll(SPUR.test(JSON.stringify(s.felder)), fall + ': Konto und Nummern stehen nach „Fertig“ nicht mehr da'); await m.klick('Fertig'); }
+      await m.klick('Meine Angaben ansehen und ändern'); await m.klick('Ändern: Wer zu dir gehört'); for (const f of Object.keys(neu)) await m.tippe(f, neu[f], { kopf: karte }); await m.klick(/^Weiter/);
+      // Rückfrage beantworten, danach darf keine Antwort zur vorigen Person mehr da sein
+      const kind = karte.test('Kind'); let ohneAlt = false; await runde(m, ANTWORT.concat(p.antrag.map(([r, a]) => [r.source.includes('Leo') ? new RegExp(r.source.replace(/Leo/g, kind ? 'Lea' : 'Leo')) : r, a])), { bis: (s) => { const g = s.knoepfe.filter((k) => /gilt beim Kindergeld für/.test(k.gruppe)); if (g.length && !ohneAlt) { ohneAlt = true; m.soll(!g.some((k) => k.an === 'true'), fall + ': Die Antwort „' + (g.find((k) => k.an === 'true') || {}).name + '“ gehörte zur vorigen Person und steht noch da'); } return FERTIG(s); } });
+      m.soll(ohneAlt, fall + ': Nach dem Wechsel fragt SoLo nicht neu, was beim Kindergeld gilt'); await m.klick('Aus dem Antrag nehmen', { wennDa: true }); m.soll(!/Mira/.test(kind ? '' : m.s.text), fall + ': alter Name steht noch da'); // zuerst fragt SoLo, ob der neue Name auch für die Briefe gilt
+      const s = await konto(), rest = s.felder.filter((f) => SPUR.test(f.wert)).map((f) => f.kopf + ': ' + f.name); m.soll(!rest.some((r) => (kind ? /Lea/ : /Vera|Konto/).test(r)), fall + ': Nummern der vorigen Person stehen bei der neuen: ' + rest.join(', ')); if (kind) m.soll(/3704/.test(JSON.stringify(s.felder)), fall + ': Konto von Mira ist weg, obwohl nur das Kind ein anderes ist');
+    }
+  } },
+  // Angaben aus der zuletzt gelieferten Datei: neue Datei öffnen, alles noch da, nichts Beantwortetes noch einmal gefragt (nur mit --vorher)
+  update: { name: 'Neue Datei mit den Angaben aus der vorigen', vorher: true, async lauf(m) {
+    const p = P.ALLEIN; await start(m); await check(m, p); const erg = m.s; await antrag(m, /^Kindergeld/); const spur = await runde(m, p.antrag, { bis: FERTIG }); await m.klick('Meine Angaben ansehen und ändern'); const alt = m.s.zeilen; await m.neuOeffnen(m.o.neu); await start(m);
+    const k = m.s.knoepfe.find((x) => /eitermachen/.test(x.name)); if (!m.soll(k, 'Neue Datei: kein „Weitermachen“, die Angaben aus der vorigen Datei sind nicht zu finden')) return; await m.klick(k.name);
+    if (!ERGEBNIS(m.s) && !FERTIG(m.s) && !/Stimmt alles/.test(m.s.titel.join())) m.fund('klein', 'Neue Datei: „Weitermachen“ führt zu „' + m.s.titel.slice(0, 2).join(' / ') + '“'); await antrag(m, /^Kindergeld/); const neu = await runde(m, p.antrag, { bis: FERTIG }), doppelt = neu.filter((f) => spur.includes(f)); m.soll(!doppelt.length, 'Neue Datei fragt schon Beantwortetes noch einmal: ' + doppelt.slice(0, 5).join(' / '));
+    await m.klick('Meine Angaben ansehen und ändern'); const weg = alt.filter((z) => z.length > 2 && !m.s.zeilen.includes(z)); m.soll(!weg.length, 'Neue Datei: In „Meine Angaben“ fehlt oder steht anders: ' + weg.slice(0, 6).join(' / ')); await m.klick('SoLo Start'); await menue(m, /^Mein Ordner/); m.soll(zahl(m.s) === zahl(erg), 'Neue Datei: Ergebnis im Ordner „' + zahl(m.s) + '“, vorher „' + zahl(erg) + '“', 'klein');
   } }
 };
 module.exports = { REISEN, start, check, antrag, menue, zahl, ERGEBNIS, FERTIG };

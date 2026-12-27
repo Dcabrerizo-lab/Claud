@@ -3,7 +3,7 @@
 // Kennt die Person keine Antwort, ist das ein Fund des Tests selbst („UNKLAR“): Der Lauf ist dann nicht bestanden, die Frage muss ergänzt werden.
 'use strict';
 const { glatt, gleichWert } = require('./mensch.js');
-const WEITER = /^(Weiter|Weiter →|Weiter, das sind alle|Ja, stimmt noch|Ja, so stimmt alles|Ja, das stimmt so|Alles richtig, weiter|Zum Ergebnis|Ergebnis ansehen|Ergebnis anzeigen|Fertig)$/;
+const WEITER = /^(Weiter|Weiter →|Weiter, das sind alle|Verstanden, weiter|Ja, stimmt noch|Ja, so stimmt alles|Ja, das stimmt so|Alles richtig, weiter|Zum Ergebnis|Ergebnis ansehen|Ergebnis anzeigen|Fertig)$/;
 const kern = (s) => JSON.stringify([s.titel, s.zeilen.length > 60 ? s.zeilen.slice(0, 60) : s.zeilen, s.felder.map((f) => [f.name, f.wert]), s.knoepfe.map((k) => [k.name, k.an])]);
 // Die Fragen, die gerade zu sehen sind: Zeilen mit Fragezeichen, Überschriften, Namen der Felder
 function fragen(s) { return [...new Set(s.zeilen.filter((z) => /\?$/.test(z)).concat(s.titel, s.felder.map((f) => (f.gruppe ? f.gruppe + ' ' : '') + f.name)))].map(glatt); }

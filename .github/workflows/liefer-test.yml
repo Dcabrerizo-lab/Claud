@@ -1,0 +1,66 @@
+# Liefer-Tor (docs/ABGABE-PRUEFUNG.md, L3 bis L5; Vorgabe David 27.12.2026): Die fertige Datei wird benutzt wie von einem Menschen, bevor sie jemand bekommt.
+# Von Hand (mit Commit der zuletzt gelieferten Datei) und bei jeder Änderung auf den Arbeitszweigen. Rot bei jedem ernsten Fund und bei jeder Frage, die der Test nicht kennt.
+# Selbstprobe: An der Datei vom 27.12.2026 (bf7266ee1) muss der Test die damals gefundenen Fehler sehen.
+name: Liefer-Test
+
+on:
+  workflow_dispatch:
+    inputs:
+      vorher:
+        description: 'Commit der zuletzt gelieferten Datei'
+        default: 'bf7266ee1'
+  push:
+    branches: ['claude/liefer-tor', 'claude/sammel-formulare']
+    paths: ['src/**', 'erweiterungen/**', 'scripts/**', 'tools/liefer*', 'tools/liefer/**', 'test/daten/liefer-*', '.github/workflows/liefer-test.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: liefer-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reisen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf:
+          - { name: handy, browser: chromium, breite: '390' }
+          - { name: pc, browser: chromium, breite: '1366' }
+          - { name: pc-gross, browser: chromium, breite: '1920,1366@125' }
+          - { name: webkit, browser: webkit, breite: '390,1366' }
+          - { name: firefox, browser: firefox, breite: '1366' }
+          - { name: selbstprobe, browser: chromium, breite: '390', selbst: ja }
+    name: Liefer-Test ${{ matrix.lauf.name }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci && (cd app && npm ci --ignore-scripts --no-audit --no-fund)
+      - name: Browser
+        run: echo 'DPkg::Lock::Timeout "600";' | sudo tee /etc/apt/apt.conf.d/99lock >/dev/null; for i in 1 2 3; do timeout 600 npx playwright install --with-deps ${{ matrix.lauf.browser }} && exit 0; echo "Versuch $i fehlgeschlagen"; sleep 20; done; exit 1
+      - name: Zuletzt gelieferte Datei bauen
+        env: { VORHER: "${{ inputs.vorher || 'bf7266ee1' }}" }
+        run: |
+          git cat-file -e "$VORHER^{commit}"
+          mkdir -p "$RUNNER_TEMP/alt" && git archive "$VORHER" | tar -x -C "$RUNNER_TEMP/alt"
+          ln -s "$PWD/node_modules" "$RUNNER_TEMP/alt/node_modules"; [ -e "$RUNNER_TEMP/alt/app/node_modules" ] || ln -s "$PWD/app/node_modules" "$RUNNER_TEMP/alt/app/node_modules"
+          (cd "$RUNNER_TEMP/alt" && UMFANG=start node scripts/build.js) && cp "$RUNNER_TEMP/alt/dist/solo-start.html" "$RUNNER_TEMP/vorher.html"
+      - name: Fertige Datei bauen
+        run: node scripts/build.js && cp dist/solo-start.html "$RUNNER_TEMP/SoLo.html"
+      - name: Selbstprobe
+        if: matrix.lauf.selbst == 'ja'
+        run: node tools/liefer-test.js "$RUNNER_TEMP/vorher.html" --erwarte test/daten/liefer-selbstprobe.json --breite 390 --ordner liefer
+      - name: Reisen
+        if: matrix.lauf.selbst != 'ja'
+        run: node tools/liefer-test.js "$RUNNER_TEMP/SoLo.html" --vorher "$RUNNER_TEMP/vorher.html" --browser ${{ matrix.lauf.browser }} --breite ${{ matrix.lauf.breite }} --ordner liefer
+      - name: Bericht
+        if: always()
+        run: '[ -f liefer/bericht.md ] && cat liefer/bericht.md >> "$GITHUB_STEP_SUMMARY" || true'
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: 'liefer-test-${{ matrix.lauf.name }}', path: liefer/, if-no-files-found: ignore, retention-days: 14 }
