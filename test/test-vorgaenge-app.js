@@ -76,17 +76,9 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   wechsel(s, 'Familie M.');
   ck('[vorgaenge] Wechsel lädt Angaben und Antragsdaten', d.getElementById('miete').value === '640' && d.getElementById('p-name').value === 'Erika Muster' && offenName(s) === 'Familie M.');
 
-  // Haushaltsplan (src/haushalt.js) je Vorgang
-  const H = s.w.Haushalt, essen = () => (H.daten().plan.aus || {}).essen;
-  H.laden({ plan: { aus: { essen: 30000 } } });
-  if (s.w.Ausziehen) s.w.Ausziehen.laden({ ab: { vertrag: true } });
-  ck('[vorgaenge] Haushaltsplan im geöffneten Vorgang gespeichert', /30000/.test(mem['lotse.haushalt'] || ''));
   wechsel(s, 'Ohne Namen');
-  ck('[vorgaenge] anderer Vorgang: eigener (leerer) Haushaltsplan', essen() === undefined);
-  ck('[vorgaenge] anderer Vorgang: eigene (leere) Haken bei „Ich ziehe aus“', !s.w.Ausziehen || !s.w.Ausziehen.daten().ab.vertrag);
+  ck('[vorgaenge] anderer Vorgang: eigene (leere) Miete und kein Name', d.getElementById('miete').value !== '640' && d.getElementById('p-name').value === '');
   wechsel(s, 'Familie M.');
-  ck('[vorgaenge] zurück: Haushaltsplan des Vorgangs wieder da', essen() === 30000);
-  ck('[vorgaenge] zurück: Haken bei „Ich ziehe aus“ wieder da', !s.w.Ausziehen || s.w.Ausziehen.daten().ab.vertrag === true);
   // Löschen: zwei klare Zeilen in Einstellungen → Sicherheit und Daten, jede sagt, was weg ist
   const c2 = d.getElementById('clear2'), va = d.getElementById('vgAlle');
   ck('[vorgaenge] Löschen: „Nur „Familie M.“ löschen“ nennt, was weg ist', /Nur „Familie M\.“ löschen/.test(c2.textContent) && /Fristen/.test(c2.textContent) && /Andere Vorgänge bleiben/.test(c2.textContent), c2.textContent);
@@ -100,12 +92,11 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   d.querySelector('#appnav [data-ansicht="einst"]').click(); d.querySelector('#einstListe .zeile[data-seite="sicher"]').click();
   d.getElementById('clear2').click();
   const fr = d.getElementById('loeschFrage');
-  ck('[vorgaenge] Rückfrage nennt, was weg ist, Knöpfe „Behalten“ und „Löschen“ (rot), keiner vorgewählt, Hinweis auf Rückgängig', fr && /Nur „Familie M\.“ löschen\?/.test(fr.textContent) && /Haushaltsplan und Haushaltsbuch/.test(fr.textContent) && /10 Sekunden/.test(fr.textContent) && d.activeElement === d.getElementById('loeschFrageT') && d.getElementById('loeschNein').textContent === 'Behalten' && d.getElementById('loeschJa').classList.contains('loesch-ja') && d.getElementById('loeschJa').textContent === 'Löschen', [fr && fr.textContent, d.activeElement && d.activeElement.id]);
+  ck('[vorgaenge] Rückfrage nennt, was weg ist, Knöpfe „Behalten“ und „Löschen“ (rot), keiner vorgewählt, Hinweis auf Rückgängig', fr && /Nur „Familie M\.“ löschen\?/.test(fr.textContent) && /Fristen/.test(fr.textContent) && /10 Sekunden/.test(fr.textContent) && d.activeElement === d.getElementById('loeschFrageT') && d.getElementById('loeschNein').textContent === 'Behalten' && d.getElementById('loeschJa').classList.contains('loesch-ja') && d.getElementById('loeschJa').textContent === 'Löschen', [fr && fr.textContent, d.activeElement && d.activeElement.id]);
   d.getElementById('loeschNein').click();
   ck('[vorgaenge] „Behalten“ löscht nichts', !d.getElementById('loeschFrage') && !!mem['lotse.haken'] && d.getElementById('miete').value === '640');
   d.getElementById('miete').value = '640'; d.getElementById('miete').dispatchEvent(new s.w.Event('change'));
   d.getElementById('p-name').value = 'Erika Muster'; d.getElementById('p-name').dispatchEvent(new s.w.Event('input'));
-  H.laden({ plan: { aus: { essen: 30000 } } });
   await warte(400);
 
   // Kopie zum Ausprobieren
@@ -115,7 +106,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   await warte(400);
   wechsel(s, 'Familie M.');
   ck('[vorgaenge] Kopie: Original unverändert', d.getElementById('miete').value === '640');
-  ck('[vorgaenge] Kopie übernimmt den Haushaltsplan', JSON.parse(mem['lotse.vorgaenge']).klar.liste.filter((v) => v.daten && /30000/.test(v.daten['lotse.haushalt'] || '')).length === 1 && essen() === 30000);
+  ck('[vorgaenge] Kopie übernimmt den Namen im Antrag', JSON.parse(mem['lotse.vorgaenge']).klar.liste.filter((v) => /Erika Muster/.test(JSON.stringify(v.daten || {}))).length >= 1 && d.getElementById('p-name').value === 'Erika Muster');
   ck('[vorgaenge] drei Vorgänge in der Liste', d.querySelectorAll('#setHaushalte .vg-zeile[data-vg-name]').length === 3);
   ck('[vorgaenge] Wort „Profil“ nie in der Oberfläche', !/Profil/i.test(d.getElementById('setHaushalte').textContent));
 
@@ -201,7 +192,6 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   submit(s2, s2.d.getElementById('vgPinEin').form);
   for (let i = 0; i < 100 && !sp.hidden; i++) await warte(50);
   ck('[vorgaenge] richtige PIN: entsperrt, Angaben des Vorgangs geladen', sp.hidden && s2.d.getElementById('miete').value === '640' && s2.d.getElementById('p-name').value === 'Erika Muster');
-  ck('[vorgaenge] nach dem Entsperren: Haushaltsplan entschlüsselt geladen', s2.w.Haushalt.daten().plan.aus.essen === 30000);
   ck('[vorgaenge] nach dem Entsperren: App wieder bedienbar', s2.d.getElementById('app').inert === false);
   ck('[vorgaenge] nach dem Entsperren: „Familie M.“ in „Mein Ordner“ geöffnet', offenName(s2) === 'Familie M.');
   // Ausschalten nach dem Neustart (wie in der installierten App): falsche PIN -> bleibt an; Abbrechen -> bleibt an; richtige PIN -> aus
