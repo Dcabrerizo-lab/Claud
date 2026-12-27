@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "“Mektup kontrol” girişleri ({n})",
   "kw.teil.pruefungT": "“Ad ve adres” ile “Bilgiler ve form girişleri” buna dahildir. İkisi de birlikte gönderilir. Başka bir kişiye ait mektuplar gönderilmez.",
   "kw.teil.akte": "Başvurular için bilgiler",
-  "kw.teil.akteT": "Örneğin herkesin adı, doğum tarihi, doğum yeri, vatandaşlığı, medeni durumu, telefonu, işvereni, geliri, malvarlığı, kirası ve sağlığı, diğer ebeveyn hakkındaki bilgiler de. Hesap numarası, vergi kimlik numarası, sigorta numaraları ve Kindergeld numarası buna dahil değildir.",
+  "kw.teil.akteT": "Örneğin herkesin adı, doğum tarihi, doğum yeri, vatandaşlığı, medeni durumu ve telefonu. Ayrıca iş, gelir, malvarlığı, kira ve sağlık hakkında söylediklerin, diğer ebeveyn hakkındakiler de. Hesap numarası, vergi kimlik numarası, sigorta numaraları ve Kindergeld numarası buna dahil değildir.",
   "kw.teil.akteThemen": "Konular: {themen}.",
   "kw.th.person": "Kişiler ({n})",
   "kw.th.geld": "İş ve para",

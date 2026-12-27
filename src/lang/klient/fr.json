@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "Saisies de « Vérifier une lettre » ({n})",
   "kw.teil.pruefungT": "« Nom et adresse » et « Données et saisies des formulaires » en font partie. Les deux sont alors transmis aussi. Les lettres d’une autre personne ne sont pas transmises.",
   "kw.teil.akte": "Données pour les demandes",
-  "kw.teil.akteT": "Par exemple noms, date et lieu de naissance, nationalité, situation familiale, téléphone, employeur, revenus, patrimoine, loyer et santé de toutes les personnes, aussi sur l’autre parent. Le compte bancaire, le numéro fiscal, les numéros d’assurance et le numéro de Kindergeld n’en font pas partie.",
+  "kw.teil.akteT": "Par exemple noms, date et lieu de naissance, nationalité, situation familiale et téléphone de toutes les personnes. S’y ajoute ce que tu as indiqué sur le travail, les revenus, les biens, le loyer et la santé, aussi sur l’autre parent. Le compte bancaire, le numéro fiscal, les numéros d’assurance et le numéro de Kindergeld n’en font pas partie.",
   "kw.teil.akteThemen": "Thèmes : {themen}.",
   "kw.th.person": "Personnes ({n})",
   "kw.th.geld": "Travail et argent",

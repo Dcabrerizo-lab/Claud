@@ -183,7 +183,7 @@
   "kw.ft.pruefung": "Wpisy z „Sprawdź pismo” ({n})",
   "kw.teil.pruefungT": "Należą do tego „Imię i adres” oraz „Dane i wpisy w formularzach”. Jedno i drugie też zostanie przekazane. Pisma innej osoby nie są przekazywane.",
   "kw.teil.akte": "Dane do wniosków",
-  "kw.teil.akteT": "Na przykład imiona, data i miejsce urodzenia, obywatelstwo, stan cywilny, telefon, pracodawca, dochód, majątek, czynsz i zdrowie wszystkich osób, także dane o drugim rodzicu. Numer konta, numer podatkowy, numery ubezpieczeń i numer Kindergeld nie są tu zawarte.",
+  "kw.teil.akteT": "Na przykład imiona, data i miejsce urodzenia, obywatelstwo, stan cywilny i telefon wszystkich osób. Do tego to, co podano o pracy, dochodach, majątku, czynszu i zdrowiu, także o drugim rodzicu. Numer konta, numer podatkowy, numery ubezpieczeń i numer Kindergeld nie są tu zawarte.",
   "kw.teil.akteThemen": "Tematy: {themen}.",
   "kw.th.person": "Osoby ({n})",
   "kw.th.geld": "Praca i pieniądze",
