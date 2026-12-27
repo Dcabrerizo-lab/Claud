@@ -26,10 +26,14 @@
   "{ id: 'kids14', b: 'haus', art: 'zaehler', q: 'sf.q.kids14', h: 'sf.h.kids14', wenn: function (s) { return s.kids - (s.kidsU6 || 0) > 0; }, max: function (s) { return s.kids - (s.kidsU6 || 0); } },",
   "{ id: 'young', b: 'haus', art: 'zaehler', q: 'sf.q.young', max: function (s) { return Math.min(8, 12 - s.adults - s.kids); } },",
   "out.push(Object.assign({ id: 'kinder12', b: 'haus', art: 'wahl', q: 'sf.q.kinder12', opts: JN, wenn: function (s) { return s.kids - (s.kidsU6 || 0) - (s.kids14 || 0) > 0; } }, { pruefen: true }));",
+  "function kidsMerken() { var s = S(), v = { kids: s.kids, werte: {}, ja: {} }; KINDALTER.forEach(function (k) { v.werte[k] = s[k]; v.ja[k] = ja[k]; }); kidsVor = v; }",
+  "var alt = kidsVor && kidsVor.kids === s.kids ? kidsVor : null;",
   "while (s.adults + s.kids + s.young > 12) { if (s.young > 0) s.young--; else s.kids--; }",
   "s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6);",
+  "var kidsAlt = s.kids;",
   "if (kurz && f.id === 'kids' && !(s.kids > 0) && Number(v) > 0) delete ja.kurzLage;",
-  "if (f.id === 'kids' || f.id === 'kidsU6') { s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6); }"
+  "if (f.id === 'kids' || f.id === 'kidsU6') { s.kidsU6 = Math.min(s.kidsU6 || 0, s.kids); s.kids14 = Math.min(s.kids14 || 0, s.kids - s.kidsU6); }",
+  "if (f.id === 'kids' && s.kids !== kidsAlt) alterNeu(s);"
  ],
  "src/ausfuellhilfe.js": [
   "function hz(s) { var R = RR(); return R && R.haushaltZahlen ? R.haushaltZahlen(s) : { erw: s.adults === 2 ? 2 : 1, kids: Math.max(0, s.kids | 0), young: Math.max(0, s.young | 0), personen: (s.adults === 2 ? 2 : 1) + Math.max(0, s.kids | 0) + Math.max(0, s.young | 0) }; }",

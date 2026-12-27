@@ -13,7 +13,7 @@ const path = require('path');
 const SHARD = require('./shard.js');
 const GESAMT = Number(process.argv[2]) || 1200;
 const SCHRITTE = Math.ceil(GESAMT / SHARD.anzahl);
-const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
+const APP = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');
 const START = (Number(process.env.ZUFALL_SEED) || 20261114) + (SHARD.teil - 1) * 1000003;
 let seed = START;
 const rnd = () => { seed = lcg(seed); return seed / 2147483648; };

@@ -7,7 +7,8 @@
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-kette-pruefung-fall.js
 'use strict';
 const K = require('./kette-hilfe.js'), T = require('./profi-testlizenz.js'), R = require('../src/rules.js'), W = require('../src/weitergabe.js');
-const I18N = require('../dist/i18n.js'), DE = I18N.de;
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
+const I18N = require('../dist/i18n-start.js'), DE = I18N.de;
 const { ck, ende } = K.pruefer('pruefung-fall');
 const J = JSON.stringify;
 const rb = R.RULES.regelbedarf.alleinstehend, eu = (x) => x.toFixed(2).replace('.', ',').replace(/(\d)(\d{3},)/, '$1.$2');

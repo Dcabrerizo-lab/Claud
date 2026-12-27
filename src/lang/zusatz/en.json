@@ -74,6 +74,7 @@
   "bp.datum.zukunft": "This date is in the future. Please compare it with the letter and enter the correct date.",
   "bp.vb.zugang.falsch": "This day cannot be right. It must be between the date of the letter and today.",
   "bp.wid.alt": "Details have been changed. The letter no longer matches them. Please create it again.",
+  "bp.wid.altEigen": "Copy any sentences of your own first, otherwise they will be lost.",
   "bp.an.frist": "Deadline in the letter: {frist}",
   "bp.an.zeile": "This is what the letter says: “{zeile}”",
   "bp.an.pruefen": "Please check the deadline in the letter yourself. The text recognition can make mistakes.",
@@ -381,5 +382,7 @@
   "pb.frage.netz": "The difference matches an amount in the decision (for example a deduction or a payment to others). Please check.",
   "pb.direkt": "Part of it ({wert}) goes directly to others, for example to the landlord. Less arrives in the account.",
   "pb.aufr.hochSa": "The decision lists an offset (Aufrechnung) of {wert} per month. That is more than usual (at the social welfare office (Sozialamt) usually at most 30 % of standard needs level 1). Please check this with a counselling service. Enter the payment amount before the offset above.",
-  "pb.defekt": "The saved entries for this letter could not be read. A copy has been kept. Please enter the values again or read the letter in once more."
+  "pb.defekt": "The saved entries for this letter could not be read. A copy has been kept. Please enter the values again or read the letter in once more.",
+  "pf.st.wid": "Objection or higher care level",
+  "pf.st.schreiben": "Letter"
 }

@@ -26,19 +26,19 @@ check('keine Sprache zu viel', Object.keys(abschnitte).every((l) => SPRACHEN.inc
 
 // Ausgeblendete Bereiche und überholte Aussagen (Deutsch wörtlich; andere Sprachen über ihre Schlüsselwörter)
 const VERBOTEN = {
-  de: [/Geld planen|plane dein Geld|Schulden|Pfändung|Haushaltsplan|Haushaltsbuch|Ich ziehe aus|Mein Ordner|Vorgänge? speicher|Speichere/, /Bayern nennt|nur (in |für )?Bayern|Für Bayern/, /hilft beim Widerspruch|zu deinen Lasten|Fehler im Bescheid/],
-  en: [/budget|debt|seizure|My folder|Save cases/i, /In Bavaria SoLo names/, /helps with an objection/],
-  tr: [/bütçe|borç|haciz|Klasörüm/i, /Bavyera'da SoLo yetkili/, /itirazda yardım/],
-  ar: [/الميزانية|الديون|حجز|ملفي/, /في بافاريا يذكر/, /يساعدك في الاعتراض/],
-  ru: [/бюджет|долг|арест|Моя папка/i, /В Баварии SoLo называет/, /поможет с возражением/],
-  uk: [/бюджет|борг|арешт|Моя папка/i, /У Баварії SoLo називає/, /допоможе із запереченням/],
-  pl: [/budżet|\bdług|zadłuż|zajęci|Mój folder/i, /W Bawarii SoLo podaje/, /pomaga w odwołaniu/],
-  ro: [/buget|datori|poprir|Dosarul meu/i, /În Bavaria, SoLo/, /ajută la contestație/],
-  fr: [/budget|dette|saisie|Mon dossier|opposition/i, /En Bavière, SoLo/, /aide pour le recours/],
-  fa: [/بودجه|بدهی|توقیف|پوشهٔ من/, /در بایرن SoLo/, /در اعتراض کمک/],
-  'fa-AF': [/بودجه|بدهی|توقیف|پوشهٔ من/, /در بایرن SoLo/, /در اعتراض کمک/],
-  ps: [/بودجه|پورونه|بندیز|زما فولډر/, /په بایرن کې SoLo/, /په اعتراض کې مرسته/],
-  so: [/miisaaniyad|\bdeyn|qabto|Galkayga/i, /Bavaria SoLo wuxuu magacaabaa/, /kaa caawiyaa racfaanka/]
+  de: [/Geld planen|plane dein Geld|Schulden|Pfändung|Haushaltsplan|Haushaltsbuch|Ich ziehe aus|Vorgänge? speicher|Speichere/, /Bayern nennt|nur (in |für )?Bayern|Für Bayern/, /hilft beim Widerspruch|zu deinen Lasten|Fehler im Bescheid/],
+  en: [/budget|debt|seizure|Save cases/i, /In Bavaria SoLo names/, /helps with an objection/],
+  tr: [/bütçe|borç|haciz/i, /Bavyera'da SoLo yetkili/, /itirazda yardım/],
+  ar: [/الميزانية|الديون|حجز/, /في بافاريا يذكر/, /يساعدك في الاعتراض/],
+  ru: [/бюджет|долг|арест/i, /В Баварии SoLo называет/, /поможет с возражением/],
+  uk: [/бюджет|борг|арешт/i, /У Баварії SoLo називає/, /допоможе із запереченням/],
+  pl: [/budżet|\bdług|zadłuż|zajęci/i, /W Bawarii SoLo podaje/, /pomaga w odwołaniu/],
+  ro: [/buget|datori|poprir/i, /În Bavaria, SoLo/, /ajută la contestație/],
+  fr: [/budget|dette|saisie|opposition/i, /En Bavière, SoLo/, /aide pour le recours/],
+  fa: [/بودجه|بدهی|توقیف/, /در بایرن SoLo/, /در اعتراض کمک/],
+  'fa-AF': [/بودجه|بدهی|توقیف/, /در بایرن SoLo/, /در اعتراض کمک/],
+  ps: [/بودجه|پورونه|بندیز/, /په بایرن کې SoLo/, /په اعتراض کې مرسته/],
+  so: [/miisaaniyad|\bdeyn|qabto/i, /Bavaria SoLo wuxuu magacaabaa/, /kaa caawiyaa racfaanka/]
 };
 // „keine Rechtsberatung“ je Sprache
 const RECHT = { de: 'keine Rechtsberatung', en: 'not legal advice', tr: 'hukuki danışmanlık değildir', ar: 'وليس استشارة قانونية', ru: 'не юридическую консультацию', uk: 'не юридичну консультацію', pl: 'nie poradę prawną', ro: 'nu consultanță juridică', fr: 'pas un conseil juridique', fa: 'نه مشاوره حقوقی', 'fa-AF': 'نه مشاوره حقوقی', ps: 'حقوقي مشوره نه ده', so: 'ma aha talo sharci' };
@@ -83,7 +83,9 @@ check('de: keine Profi-Funktion beworben (Beratungsmodus, Lizenz, Widerspruchsbe
 check('de: Grundsicherungsgeld korrekt benannt, Bürgergeld nur als früherer Name', /Grundsicherungsgeld \(früher Bürgergeld\)/.test(de));
 check('de: Anschriften ehrlich („Für viele Leistungen“ und „Art der Stelle“)', /Für viele Leistungen nennt SoLo die zuständige Stelle mit Anschrift/.test(de) && /nennt SoLo die Art der Stelle/.test(de));
 check('de: keine Formular-Hilfe versprochen (in der Start-Version ausgeblendet, PR #226)', !/Formulare erklärt|erklärt Formulare|Formular erklären/.test(de));
-check('de: Hauptbotschaft in der Kurzbeschreibung', /zuständige Stelle per PLZ – bundesweit, offline, ohne Konto/.test(de));
+check('de: Hauptbotschaft in der Kurzbeschreibung', /Hilfen prüfen, Anträge ausfüllen, Briefe verstehen\. Ohne Konto/.test(de));
+check('de: Anträge ehrlich (nichts wird eingereicht, leeres Formular nur auf Antippen, ohne Angaben)', /SoLo schickt nichts ans Amt/.test(de) && /Nur wenn du es antippst, holt SoLo ein leeres Formular/.test(de) && /Deine Angaben werden dabei nicht mitgeschickt/.test(de));
+SPRACHEN.forEach((l) => { const a = abschnitte[l] || ''; check(l + ': nennt nur „offline“ nicht mehr, weil SoLo leere Formulare beim Amt holt (27.12.2026)', !/\boffline\b|офлайн|آفلاین|hors ligne|çevrimdışı/i.test(a.slice(a.indexOf('### Google Play: App-Name')))); check(l + ': amtliche Namen der ausfüllbaren Leistungen', ['Grundsicherungsgeld', 'Kindergeld', 'Kinderzuschlag', 'Wohngeld'].every((x) => a.includes(x))); });
 
 // Alter Verweis in STORE-SPRACHEN.md zeigt auf die fertigen Start-Texte
 check('STORE-SPRACHEN.md verweist auf STORE-START-SPRACHEN.md', /STORE-START-SPRACHEN\.md/.test(R('docs/STORE-SPRACHEN.md')));

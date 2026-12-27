@@ -8,7 +8,7 @@ name: Prüfbibliothek
 #    laufen nach eigenem Plan; der Bericht liest ihren letzten Lauf auf main (veraltet = gelb) und offene Issues mit Label pruefung-*.
 # Ergebnis: Laien-Bericht (Ampel je Bereich, rote Prüfungen) als Zusammenfassung und Artefakt; bei Rot ein Issue mit Label pruefung-bibliothek
 # (angelegt bzw. aktualisiert, ohne Befund geschlossen), das tools/sitzung-start.sh zu Beginn jeder Sitzung zeigt.
-# Vor jeder Reife-/Verkaufsreife-Prüfung von Hand starten (CLAUDE.md, Pflicht-Schritt 1): Actions → Prüfbibliothek → Run workflow, ci_erzwingen = true.
+# Vor einer Abgabe nicht nötig: Die CI läuft in Tor 1 ohnehin (docs/ABGABE-PRUEFUNG.md, seit 27.12.2026). Von Hand nur für den Wochenbericht.
 on:
   schedule:
     - cron: '43 5 * * 0'   # sonntags 05:43 UTC: nach schwer.yml (02:37) und fallbibliothek-mutation.yml (03:17), damit deren Ergebnisse frisch sind
@@ -68,7 +68,7 @@ jobs:
     secrets: inherit
 
   fassungen:
-    name: Drei Fassungen bauen, Katalog prüfen
+    name: Auslieferfassung bauen, Katalog prüfen
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -76,11 +76,9 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm }
       - run: npm ci
-      - name: Vollversion, Start-Version, SoLo Pflege & Rente bauen
+      - name: Auslieferfassung bauen
         run: |
           node scripts/build.js
-          UMFANG=start node scripts/build.js
-          VARIANTE=pflege node scripts/build.js
           ls -l dist/*.html
       - name: Katalog prüfen
         run: node test/test-pruefbibliothek-katalog.js

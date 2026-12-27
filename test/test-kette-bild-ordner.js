@@ -210,7 +210,7 @@ async function beratung(ref, lic) {
     const namen = () => [...A.d.querySelectorAll('#setHaushalte .vg-zeile[data-vg-name]')].map((z) => z.getAttribute('data-vg-name'));
     check('[kette-bild-ordner] nach Rückgängig wieder zwei Vorgänge', namen().length === 2, A.txt('setHaushalte'));
     // Kopie steht direkt hinter dem Original (nicht davor, nicht am Ende)
-    const DEU = require('../dist/i18n.js').de;
+    const DEU = require('../dist/i18n-start.js').de;
     // ersten Vorgang öffnen (dahinter steht noch einer: eine Kopie darf ihn nicht ersetzen)
     const erste = A.d.querySelector('#setHaushalte .vg-zeile[data-vg-name]');
     if (A.$('vgBearb') && A.$('vgBearb').getAttribute('aria-pressed') === 'true') { A.klick(A.$('vgBearb')); await warte(10); }

@@ -43,7 +43,7 @@ const VERBOTEN_SAE = [/ab 12,5 Punkten gibt es Pflegegrad 1/i, /ab 90 Pflegegrad
     && JSON.stringify(SOLL(false)) === JSON.stringify(['PG 1@12.5%', 'PG 2@27%', 'PG 3@47.5%', 'PG 4@70%', 'PG 5@90%']), [SOLL(true), SOLL(false)]);
   ok('[pflege-naechster-ui] „So rechnet die Pflegekasse“ für Säuglinge ohne Grenzen für Erwachsene', P.soGehts(true).every((t) => !VERBOTEN_SAE.some((re) => re.test(t))) && P.soGehts(true).some((t) => /ab 70 Pflegegrad 5/.test(t)) && P.soGehts(false) === P.SO_GEHTS);
 
-  const datei = path.join(__dirname, '..', 'dist', process.env.SOLO_DATEI || 'solo-start.html');
+  const datei = path.join(__dirname, '..', 'dist', 'solo-start.html');
   if (!fs.existsSync(datei)) { console.log('FEHLER dist fehlt: ' + datei + ' (UMFANG=start node scripts/build.js)'); process.exit(1); }
   const html = fs.readFileSync(datei, 'utf8');
 

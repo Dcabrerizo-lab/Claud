@@ -9,7 +9,8 @@
 // mit Hinweis „leer“, wieder gewählt → an; „ganzer Vorgang“ → ausgeblendet und aus; zurück → sichtbar und an). Aufruf: node test/test-kette-profi.js
 'use strict';
 const K = require('./kette-hilfe.js');
-const I18N = require('../dist/i18n.js');
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
+const I18N = require('../dist/i18n-start.js');
 const { testLizenzen, alsCode } = require('./profi-testlizenz.js');
 const ZUSATZ = require('../src/lang/zusatz/de.json');
 const KL = require('../src/lang/klient/de.json');
@@ -35,7 +36,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
 
   // ---------- Lizenz einlesen/entfernen (Voll, PC) ----------
   const mem = { 'lotse.ack': '1' };
-  const s = K.seite(mem, { html: fassung('voll'), breite: 1280 });
+  const s = K.seite(mem, { html: fassung('start'), breite: 1280 });
   await K.warte(50);
   K.nav(s, 'einst');
   ck('ohne Lizenz: Status „keine“, kein Entfernen-Knopf', s.$('plStatus').textContent === pl('pl.keine') && s.$('plEntfernen').hidden);
@@ -101,6 +102,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   await K.bis(() => !s.$('vgGForm'), 15000);
   ck('Sperre bei offenem Blatt: Blatt zu und leer', s.$('klientBlatt').hidden && s.$('kbSeite').textContent === '');
   ck('Sperre: Kopf zeigt einen anderen Vorgang', !!s.$('vgAktiv') && !s.$('vgAktiv').hidden && !s.$('vgAktiv').textContent.includes('Fall M'), s.$('vgAktiv').textContent);
+  await K.warte(30); // Kopf des PC-Arbeitsplatzes wird gesammelt neu gezeichnet (setTimeout 0, vor dem nächsten Bild)
   { const sb = K.sichtbar(s.d.body); ck('Sperre: gesperrter Name nirgends sichtbar', !sb.includes('Fall M'), sb.slice(Math.max(0, sb.indexOf('Fall M') - 200), sb.indexOf('Fall M') + 50)); }
   // Blatt danach: gesperrter Vorgang ohne Namen in der Auswahl
   await ergebnis(s);
@@ -121,7 +123,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
   // ---------- Gesprächsansicht zweisprachig ----------
   for (const [l, breite] of [['ar', 390], ['fr', 1280], ['ar', 1280]]) {
     const m2 = { 'lotse.ack': '1', 'lotse.profi': mem['lotse.profi'] };
-    const g = K.seite(m2, { html: fassung('voll'), breite });
+    const g = K.seite(m2, { html: fassung('start'), breite });
     await K.warte(80);
     await K.bis(() => g.w.SoloProfi && g.w.SoloProfi.frei(), 3000); // Beratungsmodus erst, wenn die gespeicherte Lizenz geprüft ist (13.12.2026)
     K.nav(g, 'einst'); beratung(g, true);
@@ -153,7 +155,7 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
 
   // ---------- Gespeicherte, inzwischen abgelaufene Lizenz beim Start ----------
   const m3 = { 'lotse.ack': '1', 'lotse.profi': JSON.parse(JSON.stringify(T.abgelaufen)) };
-  const a = K.seite(m3, { html: fassung('voll'), breite: 390 });
+  const a = K.seite(m3, { html: fassung('start'), breite: 390 });
   K.nav(a, 'einst');
   await K.bis(() => a.$('plStatus') && a.$('plStatus').textContent === pl('pl.abgelaufen', { bis: '31.12.2021' }), 5000);
   ck('gespeicherte abgelaufene Lizenz: Meldung „abgelaufen“, Profi nicht aktiv', a.$('plStatus').textContent === pl('pl.abgelaufen', { bis: '31.12.2021' }) && !a.w.SoloProfi.aktiv());
@@ -247,13 +249,5 @@ async function ergebnis(s) { K.nav(s, 'start'); s.$('goLeistungen').click(); s.$
     st.$('kbClose').click();
   }
   ck('Start: keine Skriptfehler', st.errors.length === 0, st.errors.join(' | '));
-  const pf = K.seite({ 'lotse.ack': '1' }, { html: fassung('pflege'), breite: 390 });
-  await K.warte(50);
-  K.nav(pf, 'einst');
-  // „Für Fachkräfte“ kann (paralleler Umbau: Beratungsmodus nur mit Lizenz) ganz fehlen; gibt es die Seite, dann ohne Lizenz-Einlesen und ohne Gesprächsansicht
-  const fachZ = pf.d.querySelector('#einstListe .zeile[data-seite="fach"]');
-  if (fachZ) { fachZ.click(); await K.warte(30); }
-  ck('Pflege: keine Gesprächsansicht (bewusst)', !pf.$('zsBtn') || !!pf.$('zsBtn').closest('[hidden]') || !!pf.$('zsBtn').closest('.var-aus'));
-  ck('Pflege: keine Skriptfehler', pf.errors.length === 0, pf.errors.join(' | '));
   ende();
 })().catch((e) => { console.log('FAIL [kette-profi] Abbruch: ' + (e && e.stack || e)); process.exit(1); });

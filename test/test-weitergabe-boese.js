@@ -7,8 +7,8 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const zlib = require('zlib');
 const nodeCrypto = require('crypto');
-const I18N = require('../dist/i18n.js');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const I18N = require('../dist/i18n-start.js');
+const html = fs.readFileSync(__dirname + '/../dist/solo-start.html', 'utf8');
 const W = require('../src/weitergabe.js');
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x === undefined ? '' : x); } else console.log('ok  ', n); };
@@ -172,7 +172,6 @@ const modulVarianten = typVarianten.map((v, i) => ({ s: 1, typ: 'vorgang', name:
       b.click(); await warte(40);
       [...d.querySelectorAll('.unterseite:not([hidden]) button.tab, .hb-tabs button, [role="tab"]')].slice(0, 8).forEach((x) => { try { x.click(); } catch (e) {} });
       const ps = $('paStart'); if (b.id === 'or-pflege' && ps) { ps.click(); await warte(40); besucht.pflege = true; [...d.querySelectorAll('#pflegeAssist button')].slice(0, 3).forEach((x) => { try { x.click(); } catch (e) {} }); }
-      if (b.id === 'or-pfaendung') besucht.pfaendung = true;
       const kb = $('kbClose'); if (kb && !$('klientBlatt').hidden) kb.click();
     }
     for (const id of ['goLeistungen', 'goBriefe', 'goGeld', 'goPflege', 'goDringend', 'goFristen']) { d.querySelector('#appnav [data-ansicht="start"]').click(); const b = $(id); if (b && !b.hidden) { b.click(); await warte(30); } }
@@ -186,7 +185,7 @@ const modulVarianten = typVarianten.map((v, i) => ({ s: 1, typ: 'vorgang', name:
   pruefe('Vorschau/Speichern');
   $('kwImpOeffnen').click(); await warte(80);
   const nKarten = await rundgang();
-  check('Bösartiger Vorgang geöffnet: Bereiche in „Mein Ordner“ besucht (auch Pflege und Pfändung)', nKarten >= 3 && besucht.pflege && besucht.pfaendung, nKarten + ' ' + JSON.stringify(besucht));
+  check('Bösartiger Vorgang geöffnet: Bereiche in „Mein Ordner“ besucht (auch Pflege)', nKarten >= 3 && besucht.pflege, nKarten + ' ' + JSON.stringify(besucht));
   pruefe('Rundgang mit Schadcode in allen gespeicherten Eingaben');
   check('Rundgang mit Schadcode: keine Skriptfehler', A.errors.length === 0, A.errors.slice(0, 3).join(' | '));
   check('Schadcode steht nur als Text da (Antragsmappe)', !$('mappeBody') || !$('mappeBody').querySelector('img[src="x"]'));

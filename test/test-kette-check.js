@@ -67,7 +67,7 @@ async function beantworte(A, protokoll) {
 }
 
 (async () => {
-  const FASSUNGEN = [['Voll', {}, false, true], ['Start', { variante: 'solo', umfang: 'start' }, false, true], ['Pflege & Rente', { variante: 'pflege' }, true, false]];
+  const FASSUNGEN = [['Start', { variante: 'solo', umfang: 'start' }, false, true]];
   for (const [name, opt, sie, antraege] of FASSUNGEN) {
     const T = (x) => `[kette-check] ${name}: ${x}`;
     const mem = { 'lotse.ack': '1' }, html = render(opt).html;

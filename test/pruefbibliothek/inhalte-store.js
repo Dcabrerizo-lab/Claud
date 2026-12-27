@@ -33,9 +33,7 @@ const ohneTags = (s) => s.replace(/<!--[\s\S]*?-->/g, ' ').replace(/<(script|sty
 {
   const MIN = /(?:etwa|ca\.|rund|in)\s+(\d+)\s*(?:–\s*\d+\s*)?Minuten/gi;
   const paare = [
-    ['voll', ['docs/STORE.md', 'docs/index.html', 'site/index.html']],
-    ['start', ['docs/STORE-START.md']],
-    ['pflege', ['docs/STORE-PFLEGE.md', 'docs/pflege.html', 'site/pflege.html']]
+    ['start', ['docs/STORE-START.md', 'docs/index.html', 'site/index.html']]
   ];
   for (const [id, dateien] of paare) {
     const app = G.APPS.find((a) => a.id === id), T = G.texte(app);

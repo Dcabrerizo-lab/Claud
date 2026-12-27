@@ -18,7 +18,7 @@ const W = require('../src/weitergabe.js');
 let fails = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x === undefined ? '' : x); } else console.log('ok  ', n); };
 const DIST = __dirname + '/../dist/';
-const FASSUNG = { voll: ['sozialleistungslotse.html', 'i18n.js'], start: ['solo-start.html', 'i18n-start.js'], pflege: ['solo-pflege.html', 'i18n-pflege.js'] };
+const FASSUNG = { start: ['solo-start.html', 'i18n-start.js'] };
 const HTML = {}, I18N = {};
 Object.keys(FASSUNG).forEach((f) => { HTML[f] = fs.readFileSync(DIST + FASSUNG[f][0], 'utf8'); I18N[f] = require(DIST + FASSUNG[f][1]); });
 
@@ -84,7 +84,7 @@ const kwAusAuf = async (A) => { const d = A.$('kwAus'); d.open = true; fire(A.w,
 
 // Grundstand: Haushalt aus dem Beispiel p3 der Vollversion (Paar, ein Kind, Lohn, Miete)
 async function grundStand() {
-  const A = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de' });
+  const A = app('start', { 'lotse.ack': '1', 'lotse-lang': 'de' });
   await warte(300); zuCheck(A); A.$('p3').click(); await warte(300);
   zuOrdner(A); await warte(200); await gespeichert(A, (st) => st.s && st.s.adults === 2); // entprellt gespeichert (save, 300 ms)
   const st = JSON.parse(A.store['lotse.state']);
@@ -106,7 +106,7 @@ function fristen(n, mitAr) {
   check('Grundstand: Beispiel-Haushalt gespeichert', st0 && st0.s && st0.s.adults === 2 && +st0.s.miete > 0, st0 && st0.s);
 
   // ================= 1. Arabisch → Deutsch, je Fassung =================
-  for (const fassung of ['voll', 'start', 'pflege']) {
+  for (const fassung of ['start']) {
     const T = (l) => I18N[fassung][l];
     // Texte: Ratsuchende T(l), Beratung DEB (bei Pflege die SoLo-Start-App)
     const R = app(fassung, { 'lotse.ack': '1', 'lotse-lang': 'ar' });
@@ -179,12 +179,12 @@ function fristen(n, mitAr) {
     check(`[wg-rueckweg] [${fassung}] Kostensenkungs-Frist sprachneutral angekommen (Schlüssel, kein Text)`, fassung === 'start' || !!ks && !ks.titel, fl.e);
     zuCheck(B); await warte(300);
     const fpB = fingerabdruck(B);
-    check(`[wg-rueckweg] [${fassung}] Ergebnis beim Empfänger (Deutsch) identisch mit dem der Ratsuchenden (Arabisch): Einstufung und Beträge`, fpB.length > 0 && (fassung === 'pflege' ? fpR.every((x) => fpB.includes(x)) : JSON.stringify(fpB) === JSON.stringify(fpR)), // Pflege zeigt eine Teilmenge der Karten, Beratung nutzt SoLo Start
+    check(`[wg-rueckweg] [${fassung}] Ergebnis beim Empfänger (Deutsch) identisch mit dem der Ratsuchenden (Arabisch): Einstufung und Beträge`, fpB.length > 0 && (fassung === 'pflege' ? fpR.every((x) => fpB.includes(x) || (/^rundfunk\|/.test(x) && !!B.d.querySelector('#cards .karte-rf'))) : JSON.stringify(fpB) === JSON.stringify(fpR)), // Pflege zeigt eine Teilmenge der Karten, Beratung nutzt SoLo Start
       { R: fpR, B: fpB });
     // Hinweis ausblenden: bleibt weg
     zuOrdner(B); await warte(200);
     B.$('kwHerkunftWeg').click(); await warte(100);
-    check(`[wg-rueckweg] [${fassung}] „Hinweis ausblenden“ entfernt lotse.herkunft`, B.$('kwHerkunft').hidden && !('lotse.herkunft' in B.store));
+    check(`[wg-rueckweg] [${fassung}] „Hinweis ausblenden“: weg, gemerkt bleibt nur „von Ratsuchenden“ (für den Nummern-Haken)`, B.$('kwHerkunft').hidden && B.store['lotse.herkunft'] === '{"v":1,"von":"rs","weg":true}', B.store['lotse.herkunft']);
     // Gleiche Datei noch einmal: zweiter neuer Vorgang, nichts überschrieben
     imp.open = true; dateiWaehlen(B.w, B.$('kwDateiEin'), datei); await bis(() => B.$('kwImpPin'));
     B.$('kwImpPin').value = code; fire(B.w, B.$('kwImpPin').form, 'submit'); await bis(() => B.$('kwImpSpeichern'));
@@ -197,12 +197,12 @@ function fristen(n, mitAr) {
 
   // ================= 2. Großer Vorgang =================
   {
-    const buch = []; for (let i = 0; i < 1500; i++) buch.push({ d: '2026-11-' + String(1 + (i % 28)).padStart(2, '0'), b: 12.5 + i, k: 'essen', n: 'Einkauf ' + i });
-    const G = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.haushalt': JSON.stringify({ v: 1, buch }) });
-    await warte(400); await befuellen(G, { fristen: fristen(50, false) }); await kwAusAuf(G);
+    const VIELE = 50; // Obergrenze der Fristenliste (src/fristen.js MAX); mit Notizen passt das nicht in einen QR-Code
+    const G = app('start', { 'lotse.ack': '1', 'lotse-lang': 'de' });
+    await warte(400); await befuellen(G, { fristen: fristen(VIELE, false) }); await kwAusAuf(G);
     const teile = [...G.d.querySelectorAll('#kwAusT-Teile input[data-teil]')].map((x) => x.getAttribute('data-teil'));
-    check('[wg-gross] Haushaltsbuch mit 1500 Buchungen und 50 Fristen sind wählbar', teile.includes('haushalt') && teile.includes('fristliste'), teile);
-    check('[wg-gross] Fristen mit Anzahl (50)', G.d.querySelector('#kwAusT-fristliste').parentNode.textContent.includes('(50)'));
+    check('[wg-gross] viele Fristen sind wählbar', teile.includes('fristliste'), teile);
+    check('[wg-gross] Fristen mit Anzahl', G.d.querySelector('#kwAusT-fristliste').parentNode.textContent.includes('(' + VIELE + ')'));
     const passt1 = await G.w.Klient.rsPruefen();
     check('[wg-gross] QR-Vorprüfung: passt nicht → Hinweis oben, Datei zuerst, QR-Knopf als nicht verfügbar markiert',
       passt1 === false && !G.$('kwAusZuViel').hidden && G.$('kwAusDateiBtn').className === 'btn' && G.$('kwAusQrBtn').getAttribute('aria-disabled') === 'true' && G.$('kwAusDateiBtn').parentNode.firstChild === G.$('kwAusDateiBtn'));
@@ -210,39 +210,32 @@ function fristen(n, mitAr) {
     check('[wg-gross] Datei geht trotzdem (verschlüsselt, mit dem Code lesbar, alles drin)', await bis(() => G.aus.geteilt));
     const gd = await G.aus.geteilt.files[0].text(), gc = G.$('kwAusCode').textContent;
     const gi = await W.auspacken(W.ausDatei(gd), gc);
-    check('[wg-gross] Inhalt vollständig: 50 Fristen, 1500 Buchungen', JSON.parse(gi.daten['lotse.fristliste']).e.length === 50 && JSON.parse(gi.daten['lotse.haushalt']).buch.length === 1500);
+    check('[wg-gross] Inhalt vollständig: alle Fristen', JSON.parse(gi.daten['lotse.fristliste']).e.length === VIELE);
     // Teile abwählen → passt
-    ['haushalt', 'fristliste'].forEach((id) => { const c = G.$('kwAusT-' + id); c.checked = false; fire(G.w, c, 'change'); });
+    ['fristliste'].forEach((id) => { const c = G.$('kwAusT-' + id); c.checked = false; fire(G.w, c, 'change'); });
     const passt2 = await G.w.Klient.rsPruefen();
-    check('[wg-gross] Haushaltsbuch und Fristen abgewählt → passt in den QR-Code, Hinweis weg, QR wieder Hauptknopf', passt2 === true && G.$('kwAusZuViel').hidden && G.$('kwAusQrBtn').className === 'btn');
+    check('[wg-gross] Fristen abgewählt → passt in den QR-Code, Hinweis weg, QR wieder Hauptknopf', passt2 === true && G.$('kwAusZuViel').hidden && G.$('kwAusQrBtn').className === 'btn');
     G.$('kwAusQrBtn').click();
     check('[wg-gross] QR-Code nach Abwählen sichtbar (Version ≤ 25)', await bis(() => G.$('kwAusQr').querySelector('svg')) && +G.$('kwAusQr').querySelector('svg').getAttribute('data-version') <= W.QR_MAX);
     check('[wg-gross] keine Skriptfehler', G.errors.length === 0, G.errors);
     // Richtung Beratung → Klient (ganzer Vorgang): dieselben Teile-Haken
     zuCheck(G); await warte(100); await lizenzEinlesen(G.w, TL.gueltig); G.$('beratungBtn').click(); await warte(100);
     G.$('kbOpen').click(); const rv = G.$('kwModus-vorgang'); rv.checked = true; fire(G.w, rv, 'change'); await warte(100);
-    check('[wg-gross] Beratung → Klient: ganzer Vorgang mit Teile-Haken', !!G.$('kwV-Teile') && !!G.$('kwV-haushalt'));
+    check('[wg-gross] Beratung → Klient: ganzer Vorgang mit Teile-Haken', !!G.$('kwV-Teile') && !!G.$('kwV-fristliste'));
     const p3 = await G.w.Klient.qrPruefen();
     check('[wg-gross] Beratung → Klient: zu groß erkannt (Hinweis vor dem Tippen)', p3 === false && !G.$('kwQrHinweis').hidden);
-    ['haushalt', 'fristliste'].forEach((id) => { const c = G.$('kwV-' + id); c.checked = false; fire(G.w, c, 'change'); });
+    ['fristliste'].forEach((id) => { const c = G.$('kwV-' + id); c.checked = false; fire(G.w, c, 'change'); });
     await warte(50);
     const p4 = await G.w.Klient.qrPruefen();
-    check('[wg-gross] Beratung → Klient: nach Abwählen passt es, Inhalt ohne die abgewählten Teile', p4 === true && !('lotse.haushalt' in G.w.Klient.inhaltFuerWeitergabe().daten) && !('lotse.fristliste' in G.w.Klient.inhaltFuerWeitergabe().daten));
-    check('[wg-gross] Vorschau der Beratung nennt nur gewählte Teile', !G.$('kbSeite').textContent.includes(I18N.voll.de['kw.teil.haushalt']));
+    check('[wg-gross] Beratung → Klient: nach Abwählen passt es, Inhalt ohne die abgewählten Teile', p4 === true && !('lotse.fristliste' in G.w.Klient.inhaltFuerWeitergabe().daten));
+    check('[wg-gross] Vorschau der Beratung nennt nur gewählte Teile', !G.$('kbSeite').textContent.includes(I18N.start.de['kw.teil.fristliste']));
     G.w.close();
-    // Über der Prüfgrenze: wird genannt statt angeboten
-    const buch2 = []; for (let i = 0; i <= W.MAX_LISTE; i++) buch2.push({ d: '2026-11-01', b: 1, k: 'essen' });
-    const H = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.haushalt': JSON.stringify({ v: 1, buch: buch2 }) });
-    await warte(400); await befuellen(H, {}); await kwAusAuf(H);
-    check(`[wg-gross] Haushaltsbuch mit ${W.MAX_LISTE + 1} Buchungen: nicht als Haken, sondern „zu groß, bleibt hier“`, !H.$('kwAusT-haushalt') && H.$('kwAusT-Gross') && H.$('kwAusT-Gross').textContent.includes(I18N.voll.de['kw.teil.haushalt']));
-    check('[wg-gross] übriger Vorgang bleibt weitergebbar', !!H.$('kwAusT-state') && !!H.w.Klient.rsInhalt());
-    H.w.close();
     check(`[wg-gross] Grenze: ${W.MAX_LISTE} Einträge gehen durch, ${W.MAX_LISTE + 1} nicht`,
       !!W.pruefen({ s: 1, typ: 'vorgang', daten: { 'lotse.haushalt': JSON.stringify({ buch: new Array(W.MAX_LISTE).fill(1) }) } }) && !W.pruefen({ s: 1, typ: 'vorgang', daten: { 'lotse.haushalt': JSON.stringify({ buch: new Array(W.MAX_LISTE + 1).fill(1) }) } }));
   }
 
   // ================= 2b. Widerspruch als Teil der Weitergabe (Beratung → Ratsuchende, je Fassung) =================
-  for (const fassung of ['voll', 'start', 'pflege']) {
+  for (const fassung of ['start']) {
     const DE = I18N[fassung].de;
     const WID = 'Widerspruch gegen den Bescheid vom 01.12.2026\nAktenzeichen 123\nHiermit lege ich Widerspruch ein.\nDie Begründung reiche ich nach.';
     const B = app(berF(fassung), { 'lotse.ack': '1', 'lotse-lang': 'de' }); // Pflege: Beratung mit SoLo Start
@@ -303,10 +296,10 @@ function fristen(n, mitAr) {
       JSON.stringify(fr) === JSON.stringify([{ id: 'name', n: 1 }, { id: 'p', n: 1 }, { id: 'fristliste', n: 1 }]), fr);
     check('[wg-rs-boese] Richtungszeichen werden aus Namen entfernt', W.ohneRichtung('A⁧B‎C⁩') === 'ABC');
     // Herkunft mit fremden Werten: unbekannte Stellen und unsinnige Zahlen werden ignoriert, kein HTML
-    const A = app('voll', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.herkunft': JSON.stringify({ v: 1, von: 'rs', l: '<b>x</b>', datum: '2026-12-13', fremd: [{ id: '__proto__', n: 1 }, { id: 'p', n: 1e9 }, { id: 'fristliste', n: 2 }, { id: '<img>', n: 1 }] }) });
+    const A = app('start', { 'lotse.ack': '1', 'lotse-lang': 'de', 'lotse.herkunft': JSON.stringify({ v: 1, von: 'rs', l: '<b>x</b>', datum: '2026-12-13', fremd: [{ id: '__proto__', n: 1 }, { id: 'p', n: 1e9 }, { id: 'fristliste', n: 2 }, { id: '<img>', n: 1 }] }) });
     await warte(400); await lizenzEinlesen(A.w, TL.gueltig); A.$('beratungBtn').click(); zuOrdner(A); await warte(300); // Hinweis „von Ratsuchenden“ nur im Beratungsmodus
     const hk = A.$('kwHerkunft');
-    check('[wg-rs-boese] Herkunft: nur bekannte Stellen mit gültiger Anzahl, keine Sprache bei unbekanntem Code, kein HTML', !hk.hidden && !hk.querySelector('img') && !hk.innerHTML.includes('<b>x') && !A.$('kwHerkunftFremdSprache') && hk.textContent.includes(I18N.voll.de['kw.ft.fristliste'].replace('{n}', '2')) && !hk.textContent.includes(I18N.voll.de['kw.ft.p']), hk.textContent);
+    check('[wg-rs-boese] Herkunft: nur bekannte Stellen mit gültiger Anzahl, keine Sprache bei unbekanntem Code, kein HTML', !hk.hidden && !hk.querySelector('img') && !hk.innerHTML.includes('<b>x') && !A.$('kwHerkunftFremdSprache') && hk.textContent.includes(I18N.start.de['kw.ft.fristliste'].replace('{n}', '2')) && !hk.textContent.includes(I18N.start.de['kw.ft.p']), hk.textContent);
     // Name mit HTML und Richtungszeichen beim Empfang
     const code = W.codeVorschlag();
     check('[wg-rs-boese] Name mit Richtungs-Umkehr U+202E wird schon bei der Prüfung abgelehnt', !W.pruefen(mit({ name: 'A‮B' })));

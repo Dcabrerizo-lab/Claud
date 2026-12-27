@@ -114,7 +114,7 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
   }
 
   // ---------- 3. Brief → Pflegekasse → Werte eingeben: kurz, kein „null“ ----------
-  for (const [name, v, u] of [['SoLo Start', 'solo', 'start'], ['SoLo Pflege & Rente', 'pflege']]) {
+  for (const [name, v, u] of [['SoLo Start', 'solo', 'start']]) {
     const a = app(html(v, u)); await warte(60);
     const { $ } = a, T = (x) => '[d-pk-seite] ' + name + ': ' + x;
     a.klick($('goBriefe')); await warte(); a.klick($('brief-pk')); await warte(); a.klick($('elSelbst')); await warte(30);
@@ -129,7 +129,7 @@ const woerter = (s) => s.split(/\s+/).filter((x) => /[\p{L}\p{N}]/u.test(x)).len
   }
 
   // ---------- 4. Brief: Telefon, Medicproof, Einspruchsentscheidung, 4.5.16 ----------
-  for (const [name, v, u] of [['SoLo Start', 'solo', 'start'], ['SoLo Pflege & Rente', 'pflege']]) {
+  for (const [name, v, u] of [['SoLo Start', 'solo', 'start']]) {
     const sie = v === 'pflege', T = (x) => '[d-brief] ' + name + ': ' + x;
     {
       const a = app(html(v, u)); await warte(60);

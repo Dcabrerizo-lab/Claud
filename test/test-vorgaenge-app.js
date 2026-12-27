@@ -5,7 +5,7 @@ const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 const { webcrypto } = require('crypto');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : x); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -76,17 +76,10 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   wechsel(s, 'Familie M.');
   ck('[vorgaenge] Wechsel lädt Angaben und Antragsdaten', d.getElementById('miete').value === '640' && d.getElementById('p-name').value === 'Erika Muster' && offenName(s) === 'Familie M.');
 
-  // Haushaltsplan (src/haushalt.js) je Vorgang
-  const H = s.w.Haushalt, essen = () => (H.daten().plan.aus || {}).essen;
-  H.laden({ plan: { aus: { essen: 30000 } } });
-  if (s.w.Ausziehen) s.w.Ausziehen.laden({ ab: { vertrag: true } });
-  ck('[vorgaenge] Haushaltsplan im geöffneten Vorgang gespeichert', /30000/.test(mem['lotse.haushalt'] || ''));
+  await new Promise((r) => setTimeout(r, 50)); // testguete: ok nach dem Wechsel folgen die bisherigen Schlüssel erst nach lotse.vorgaenge
   wechsel(s, 'Ohne Namen');
-  ck('[vorgaenge] anderer Vorgang: eigener (leerer) Haushaltsplan', essen() === undefined);
-  ck('[vorgaenge] anderer Vorgang: eigene (leere) Haken bei „Ich ziehe aus“', !s.w.Ausziehen || !s.w.Ausziehen.daten().ab.vertrag);
-  wechsel(s, 'Familie M.');
-  ck('[vorgaenge] zurück: Haushaltsplan des Vorgangs wieder da', essen() === 30000);
-  ck('[vorgaenge] zurück: Haken bei „Ich ziehe aus“ wieder da', !s.w.Ausziehen || s.w.Ausziehen.daten().ab.vertrag === true);
+  ck('[vorgaenge] anderer Vorgang: eigene (leere) Miete und kein Name', d.getElementById('miete').value !== '640' && d.getElementById('p-name').value === '');
+  wechsel(s, 'Familie M.'); await new Promise((r) => setTimeout(r, 50)); // testguete: ok wie oben
   // Löschen: zwei klare Zeilen in Einstellungen → Sicherheit und Daten, jede sagt, was weg ist
   const c2 = d.getElementById('clear2'), va = d.getElementById('vgAlle');
   ck('[vorgaenge] Löschen: „Nur „Familie M.“ löschen“ nennt, was weg ist', /Nur „Familie M\.“ löschen/.test(c2.textContent) && /Fristen/.test(c2.textContent) && /Andere Vorgänge bleiben/.test(c2.textContent), c2.textContent);
@@ -100,12 +93,11 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   d.querySelector('#appnav [data-ansicht="einst"]').click(); d.querySelector('#einstListe .zeile[data-seite="sicher"]').click();
   d.getElementById('clear2').click();
   const fr = d.getElementById('loeschFrage');
-  ck('[vorgaenge] Rückfrage nennt, was weg ist, Knöpfe „Behalten“ und „Löschen“ (rot), keiner vorgewählt, Hinweis auf Rückgängig', fr && /Nur „Familie M\.“ löschen\?/.test(fr.textContent) && /Haushaltsplan und Haushaltsbuch/.test(fr.textContent) && /10 Sekunden/.test(fr.textContent) && d.activeElement === d.getElementById('loeschFrageT') && d.getElementById('loeschNein').textContent === 'Behalten' && d.getElementById('loeschJa').classList.contains('loesch-ja') && d.getElementById('loeschJa').textContent === 'Löschen', [fr && fr.textContent, d.activeElement && d.activeElement.id]);
+  ck('[vorgaenge] Rückfrage nennt, was weg ist, Knöpfe „Behalten“ und „Löschen“ (rot), keiner vorgewählt, Hinweis auf Rückgängig', fr && /Nur „Familie M\.“ löschen\?/.test(fr.textContent) && /Fristen/.test(fr.textContent) && /10 Sekunden/.test(fr.textContent) && d.activeElement === d.getElementById('loeschFrageT') && d.getElementById('loeschNein').textContent === 'Behalten' && d.getElementById('loeschJa').classList.contains('loesch-ja') && d.getElementById('loeschJa').textContent === 'Löschen', [fr && fr.textContent, d.activeElement && d.activeElement.id]);
   d.getElementById('loeschNein').click();
   ck('[vorgaenge] „Behalten“ löscht nichts', !d.getElementById('loeschFrage') && !!mem['lotse.haken'] && d.getElementById('miete').value === '640');
   d.getElementById('miete').value = '640'; d.getElementById('miete').dispatchEvent(new s.w.Event('change'));
   d.getElementById('p-name').value = 'Erika Muster'; d.getElementById('p-name').dispatchEvent(new s.w.Event('input'));
-  H.laden({ plan: { aus: { essen: 30000 } } });
   await warte(400);
 
   // Kopie zum Ausprobieren
@@ -115,7 +107,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   await warte(400);
   wechsel(s, 'Familie M.');
   ck('[vorgaenge] Kopie: Original unverändert', d.getElementById('miete').value === '640');
-  ck('[vorgaenge] Kopie übernimmt den Haushaltsplan', JSON.parse(mem['lotse.vorgaenge']).klar.liste.filter((v) => v.daten && /30000/.test(v.daten['lotse.haushalt'] || '')).length === 1 && essen() === 30000);
+  ck('[vorgaenge] Kopie übernimmt den Namen im Antrag', JSON.parse(mem['lotse.vorgaenge']).klar.liste.filter((v) => /Erika Muster/.test(JSON.stringify(v.daten || {}))).length >= 1 && d.getElementById('p-name').value === 'Erika Muster');
   ck('[vorgaenge] drei Vorgänge in der Liste', d.querySelectorAll('#setHaushalte .vg-zeile[data-vg-name]').length === 3);
   ck('[vorgaenge] Wort „Profil“ nie in der Oberfläche', !/Profil/i.test(d.getElementById('setHaushalte').textContent));
 
@@ -141,7 +133,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
     ck('[vorgaenge] PIN festlegen: Erklärung direkt unter dem Feld (Hinweiszeile, kein Kasten)', hw && p1.nextElementSibling === hw && hw.className === 'hint' && p1.getAttribute('aria-describedby') === 'vgPinHinweis');
     ck('[vorgaenge] PIN-Erklärung: ganze App gesperrt, Verschlüsselung, vergessen = kein Zugang, Sichtschutz (kein Versprechen „auch wir nicht“)', hw && /sperrt die ganze App/.test(hw.textContent) && /verschlüsselt/.test(hw.textContent) && /Vergisst du sie, kommst du nicht mehr an deine Angaben/.test(hw.textContent) && /Sichtschutz, kein Schutz gegen Fachleute/.test(hw.textContent) && !/auch wir nicht|niemand/.test(hw.textContent));
     ck('[vorgaenge] PIN-Erklärung nicht dauerhaft in Sicherheit sichtbar', !/Vergisst du sie, kommst du/.test(d.getElementById('setSicher').textContent.replace(d.getElementById('vgPinForm').textContent, '')));
-    const I = require('../dist/i18n.js'), texte = Object.keys(I).map((l) => [l, I[l]['vg.pin.erkl']]);
+    const I = require('../dist/i18n-start.js'), texte = Object.keys(I).map((l) => [l, I[l]['vg.pin.erkl']]);
     texte.push(['einfach', JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'lang', 'einfach', 'e.json'), 'utf8'))['vg.pin.erkl']]);
     texte.forEach(([l, tx]) => {
       const sae = String(tx || '').split(/(?<=[.!?])\s+/);
@@ -165,7 +157,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   ck('[vorgaenge] mit PIN: nichts Lesbares im Speicher, PIN nicht gespeichert', !/Erika|Muster|Familie|(?<![A-Za-z0-9+/=])640(?![A-Za-z0-9+/=])|miete/.test(roh) && !roh.includes('258013') && !mem['lotse.state'] && !mem['lotse.haushalt'] && !mem['lotse.haken'] && !mem['lotse.ausziehen'], roh.slice(0, 300));
   { const V = require('../src/vorgaenge.js'); ck('[vorgaenge] Korrektur 6: Haken, Haushalt und Ausziehen gehören zum Vorgang (DATEN), Beratungsmodus nicht', ['lotse.haken', 'lotse.haushalt', 'lotse.ausziehen'].every((k) => V.DATEN.includes(k)) && !V.DATEN.includes('lotse.beratung')); }
   ck('[vorgaenge] PIN-Sperre als „an“ angezeigt', /PIN-Sperre ist an/.test(d.getElementById('setSicher').textContent));
-  ck('[vorgaenge] PIN: mindestens 6 Ziffern, Selbstsperre ehrlich im Text', /6 bis 12 Ziffern/.test(require('../dist/i18n.js').de['vg.pin.label']) && /2 Minuten im Hintergrund/.test(d.getElementById('setSicher').textContent));
+  ck('[vorgaenge] PIN: mindestens 6 Ziffern, Selbstsperre ehrlich im Text', /6 bis 12 Ziffern/.test(require('../dist/i18n-start.js').de['vg.pin.label']) && /2 Minuten im Hintergrund/.test(d.getElementById('setSicher').textContent));
   // PIN ändern und ausschalten fragen die bisherige PIN ab
   knopf(s, d.getElementById('setSicher'), 'PIN ändern').click();
   ck('[vorgaenge] PIN ändern: Feld „Bisherige PIN“', !!d.getElementById('vgPin0'));
@@ -201,7 +193,6 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   submit(s2, s2.d.getElementById('vgPinEin').form);
   for (let i = 0; i < 100 && !sp.hidden; i++) await warte(50);
   ck('[vorgaenge] richtige PIN: entsperrt, Angaben des Vorgangs geladen', sp.hidden && s2.d.getElementById('miete').value === '640' && s2.d.getElementById('p-name').value === 'Erika Muster');
-  ck('[vorgaenge] nach dem Entsperren: Haushaltsplan entschlüsselt geladen', s2.w.Haushalt.daten().plan.aus.essen === 30000);
   ck('[vorgaenge] nach dem Entsperren: App wieder bedienbar', s2.d.getElementById('app').inert === false);
   ck('[vorgaenge] nach dem Entsperren: „Familie M.“ in „Mein Ordner“ geöffnet', offenName(s2) === 'Familie M.');
   // Ausschalten nach dem Neustart (wie in der installierten App): falsche PIN -> bleibt an; Abbrechen -> bleibt an; richtige PIN -> aus
@@ -292,7 +283,7 @@ const offenName = (s) => { const z = s.d.querySelector('#setHaushalte .vg-offen 
   ck('[vorgaenge] Speicherfehler: sichtbare Meldung, kein Skriptfehler', f && !f.hidden && /Speicher voll oder gesperrt/.test(f.textContent) && s4.errors.length === 0, s4.errors.join(' | '));
 
   // Alle Sprachen: Texte vorhanden, kein „Profil“
-  const I18N = require('../dist/i18n.js');
+  const I18N = require('../dist/i18n-start.js');
   const keys = Object.keys(I18N.de).filter((k) => k.startsWith('vg.'));
   Object.keys(I18N).forEach((l) => ck('[vorgaenge] alle Texte übersetzt: ' + l, keys.every((k) => typeof I18N[l][k] === 'string' && I18N[l][k]), keys.filter((k) => !I18N[l][k])));
   ck('[vorgaenge] deutsche Texte ohne „Profil“', keys.every((k) => !/Profil/i.test(I18N.de[k])));

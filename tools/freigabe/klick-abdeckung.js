@@ -11,7 +11,7 @@
 // Hilfe, Suche …). Zu jeder neuen Seite merkt sich das Werkzeug den Klickweg; um eine Seite wieder zu erreichen, startet es die App neu
 // (frischer Speicher) und klickt den Weg nach. Externe Links (http, mailto, tel, target=_blank) und Dateiauswahl werden nicht geklickt,
 // aber in der Abdeckungsliste genannt.
-// Aufruf: node tools/freigabe/klick-abdeckung.js [--datei sozialleistungslotse.html|solo-pflege.html] [--aus <Ordner>] [--zeit Sekunden, Standard 2400]
+// Aufruf: node tools/freigabe/klick-abdeckung.js [--datei solo-start.html|solo-pflege.html] [--aus <Ordner>] [--zeit Sekunden, Standard 2400]
 //         [--tiefe 6] [--seiten 400] [--breite 390] [--name SoLo]
 // Umgebung: CHROME_PFAD (eigener Chromium). Rückgabe: 0 grün, 1 rot (Befund), 3 gelb (nur Hinweise, z. B. Zeit reichte nicht für alles), 2 Fehler.
 /* global window, document, getComputedStyle, history, localStorage, navigator, location, CSS */
@@ -20,7 +20,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const WURZEL = path.join(__dirname, '..', '..');
-const DATEI = arg('datei', 'sozialleistungslotse.html');
+const DATEI = arg('datei', 'solo-start.html');
 const APP = 'file://' + path.join(WURZEL, 'dist', DATEI);
 const NAME = arg('name', DATEI.includes('pflege') ? 'SoLo Pflege & Rente' : 'SoLo');
 const AUS = path.resolve(arg('aus', path.join(WURZEL, 'freigabe-aus')));
@@ -39,7 +39,7 @@ function lage() {
   const kand = [...document.querySelectorAll('body *')].filter((e) => { const c = getComputedStyle(e); return c.position === 'fixed' && sichtbar(e); });
   for (const e of kand) {
     const r = e.getBoundingClientRect();
-    if (r.width >= window.innerWidth * 0.8 && r.height >= window.innerHeight * 0.6 && e.id !== 'app' && !e.closest('#appnav')) {
+    if (r.width >= window.innerWidth * 0.8 && r.height >= window.innerHeight * 0.6 && !/^(app|auftakt|mnGrund)$/.test(e.id) && !e.closest('#appnav')) {
       if (!blatt || (+getComputedStyle(e).zIndex || 0) >= (+getComputedStyle(blatt).zIndex || 0)) blatt = e;
     }
   }
@@ -51,6 +51,10 @@ function lage() {
 }
 // Bedienbare Elemente der aktuellen Seite mit Beschreibung (zum Wiederfinden)
 function elemente() {
+  // Menü mit drei Strichen (src/menue.js): seine Punkte gehören zu jeder Seite; zum Einsammeln kurz aufklappen
+  const menue = !window.__fvLage().blatt && window.Menue && !window.Menue.offen(); if (menue) window.Menue.auf();
+  try { return einsammeln(); } finally { if (menue) window.Menue.zu(false); }
+  function einsammeln() {
   const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
   const L = window.__fvLage();
   let wurzel = document;
@@ -72,8 +76,12 @@ function elemente() {
     const tk = e.getAttribute('data-t') || (e.querySelector('[data-t]') ? e.querySelector('[data-t]').getAttribute('data-t') : '');
     return { id: idEindeutig ? e.id : '', tag, text: t, tk, nr: zaehl[k] - 1, global, extern: extern || datei, href: extern ? href.slice(0, 80) : '', ausgang: e.matches('[data-nav-zurueck], .pa-zur') || !!e.closest('#appnav') || /^(←|zurück|schließen|fertig|abbrechen|ok|verstanden|weiter|schließen ✕|✕|×)/i.test(t) || /close|zu$|Zu$|schliessen/i.test(e.id || '') };
   });
+  }
 }
 function finde(d) {
+  const erst = suche(); if (erst || !window.Menue || window.Menue.offen() || window.__fvLage().blatt) return erst;
+  window.Menue.auf(); const dann = suche(); if (!dann) window.Menue.zu(false); return dann;
+  function suche() {
   // gleiche Sichtbarkeitsregeln wie elemente()
   const sichtbar = (e) => { if (!e || e.closest('[hidden], [inert]') || e.disabled) return false; const r = e.getClientRects(); if (!r.length || r[0].width < 1 || r[0].height < 1) return false; for (let x = e; x && x !== document.body; x = x.parentElement) { const c = getComputedStyle(x); if (c.visibility === 'hidden' || c.display === 'none' || +c.opacity === 0) return false; } return true; };
   document.querySelectorAll('[data-fv]').forEach((e) => e.removeAttribute('data-fv'));
@@ -91,6 +99,7 @@ function finde(d) {
   if (!el) return false;
   el.setAttribute('data-fv', '1');
   return true;
+  }
 }
 function zustand() {
   const text = document.body.innerText || '';

@@ -4,7 +4,7 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : x); } };
 
@@ -56,7 +56,7 @@ FAELLE.forEach((f) => {
 {
   const blank = seite({ 'lotse.ack': '1' }).w.__solo.state();
   const z = seite({ 'lotse.state': JSON.stringify({ s: blank, p: { name: '', geb: '', strasse: '', ort: '', tel: '' }, e: true, big: false }), 'lotse.ack': '1', 'lotse-lang': 'de' });
-  const I = require('../dist/i18n.js');
+  const I = require('../dist/i18n-start.js');
   ck('[altstaende] leer gespeicherter Stand: Check zeigt „noch keine Angaben“, keine Einstufungen', z.d.getElementById('count').textContent === I.de['c.leer'] && z.d.querySelectorAll('#cards .pill').length === 0, z.d.getElementById('count').textContent);
   const bsp = seite({ 'lotse.state': JSON.stringify({ s: Object.assign({}, blank, { ek1Art: 'lohn', ek1Brutto: 2200, ek1Netto: 1750, miete: 950 }), p: {}, e: false }), 'lotse.ack': '1', 'lotse-lang': 'de' });
   ck('[altstaende] gespeichertes Beispiel (e: false) bleibt Beispiel: Hinweis sichtbar, nicht als eigene Angabe', !bsp.d.getElementById('sampleNotice').hidden && bsp.w.__solo.state().ek1Netto === 1750);
@@ -90,33 +90,17 @@ FAELLE.forEach((f) => {
   const geburt = d.querySelector('#aufUnterlagen input[data-haken="u|geburt"]');
   ck('[altstaende-mappe] Alter Haken „uvg|s.uvg.u1“ (Geburtsurkunde) zählt in der neuen Liste als abgehakt', !!geburt && geburt.checked, geburt && geburt.outerHTML.slice(0, 120));
   ck('[altstaende-mappe] Alte Schritte „Anschreiben“ und „Formular“ erledigt: Schritt „Anträge stellen“ erledigt; „Abschicken“ erledigt', d.querySelector('#aufAntraege input[data-haken="mappe|antraege"]').checked && /^✓/.test(d.getElementById('statAntraege').textContent) && /^✓/.test(d.getElementById('statAbschicken').textContent));
-  ck('[altstaende-mappe] Absender aus dem alten Stand: Status „eingetragen“, im Brief', /^✓/.test(d.getElementById('statAngaben').textContent) && /Erika Alt\nAltweg 2\n91054 Erlangen/.test(d.getElementById('mappeBody').textContent));
   geburt.checked = false; geburt.dispatchEvent(new alt.w.Event('change', { bubbles: true }));
   ck('[altstaende-mappe] Abwählen entfernt auch den alten Schlüssel', !d.querySelector('#aufUnterlagen input[data-haken="u|geburt"]').checked && !/uvg\|s\.uvg\.u1/.test(alt.w.localStorage.getItem('lotse.haken') || ''));
+  ck('[altstaende-mappe] Absender aus dem alten Stand: Status „eingetragen“, im Brief', /^✓/.test(d.getElementById('statAngaben').textContent) && /Erika Alt\nAltweg 2\n91054 Erlangen/.test(d.getElementById('mappeBody').textContent));
   d.getElementById('mappeClose').click();
   // Widerspruch Jobcenter (Brief prüfen): Absender eingesetzt
   klick(d.querySelector('#appnav [data-ansicht="start"]')); klick(d.getElementById('goBriefe')); klick(d.getElementById('brief-jc'));
   ck('[absender] Widerspruch an das Jobcenter: gespeicherter Absender eingesetzt', d.getElementById('bs-name').value === 'Erika Alt' && d.getElementById('bs-anschrift').value === 'Altweg 2' && d.getElementById('bs-ort').value === '91054 Erlangen', d.getElementById('bs-name').value);
   d.getElementById('bs-name').value = 'Erika Neu'; d.getElementById('bs-name').dispatchEvent(new alt.w.Event('input', { bubbles: true }));
   ck('[absender] Änderung im Widerspruch gilt für alle Briefe (Mappe)', d.getElementById('p-name').value === 'Erika Neu');
-  // Musterschreiben „Ratenzahlung anbieten“ (Geld und Schulden): Absender statt Lücke, änderbar im Kasten
-  klick(d.querySelector('#appnav [data-ansicht="start"]')); klick(d.getElementById('goGeld')); klick(d.querySelector('#spInhalt .gs-inkasso')); klick(d.querySelector('#spInhalt .gs-i-rate'));
-  const ms = d.getElementById('ms-text');
-  ck('[absender] Musterschreiben an die Inkassofirma: Name und Anschrift oben, Ort beim Datum', !!ms && /^Erika Neu\nAltweg 2\n91054 Erlangen\n/.test(ms.value) && /\nErlangen, /.test(ms.value) && !/\[Dein Name/.test(ms.value), ms && ms.value.slice(0, 120));
-  const kasten = d.querySelector('.abs-kasten');
-  ck('[absender] Kompakter Absender-Kasten beim Musterschreiben', !!kasten && /Erika Neu, Altweg 2, 91054 Erlangen/.test(kasten.textContent));
-  const f = kasten.querySelector('input[data-abs="name"]'); f.value = 'Erika Drei'; f.dispatchEvent(new alt.w.Event('input', { bubbles: true }));
-  ck('[absender] Änderung im Kasten schreibt das Schreiben neu und gilt überall', /^Erika Drei\n/.test(d.getElementById('ms-text').value) && d.getElementById('p-name').value === 'Erika Drei' && d.getElementById('bs-name').value === 'Erika Drei');
   ck('[altstaende-mappe] Keine Skriptfehler', alt.errors.length === 0, alt.errors.join(' | '));
 }
-// Ohne Absender: Lücken zum Ausfüllen von Hand
-{
-  const o = seite({ 'lotse.ack': '1' });
-  const klick = (el) => el.dispatchEvent(new o.w.MouseEvent('click', { bubbles: true }));
-  klick(o.d.getElementById('goGeld')); klick(o.d.querySelector('#spInhalt .gs-inkasso')); klick(o.d.querySelector('#spInhalt .gs-i-rate'));
-  ck('[absender] Ohne Angaben: Lücke „[Dein Name, deine Anschrift]“ und „[Ort]“', /^\[Dein Name, deine Anschrift\]/.test(o.d.getElementById('ms-text').value) && /\[Ort\], /.test(o.d.getElementById('ms-text').value));
-}
-
 // Einfache Version: älterer Speicherstand (ohne die später ergänzten Fragen zu Werkstattjahren und PLZ) öffnet direkt die einfache Version
 const esAlt = { schritt: 99, geb: '1985', wohnen: 'allein', mieteJa: '', miete: '450', arbeit: 'werkstatt', lohn: '280', essen: 'ja', em: '', renteJa: 'nein', rente: '', ausweis: 'ja', gdb: '100', mz: { G: true }, kind: 'ja', pflege: 'nein', schon: {}, erspart: 'wenig' };
 const e = seite({ 'lotse.einfach': JSON.stringify({ es: esAlt, an: true }), 'lotse.ack': '1' });

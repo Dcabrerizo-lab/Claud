@@ -5,15 +5,13 @@
 //    neue Eingaben landen nur verschlüsselt im Speicher; nach dem Neustart sind sie wieder da
 // Aufruf: node test/test-sicherheit-dom.js
 'use strict';
-// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
-const FASSUNG_START = process.argv.includes('start');
-const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
+const FASSUNG_DATEI = 'solo-start.html';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
 const path = require('path');
 const { webcrypto } = require('crypto');
 const html = fs.readFileSync(path.join(__dirname, '..', 'dist', FASSUNG_DATEI), 'utf8');
-const DE = require('../dist/i18n.js').de;
+const DE = require('../dist/i18n-start.js').de;
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : String(JSON.stringify(x)).slice(0, 400)); } else console.log('ok  ', name); };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -129,6 +127,8 @@ const anlegen = (A, name) => {
   ck('Keine Skriptfehler (mit Schlüsselablage)', D.errors.length === 0, D.errors);
   D.w.close();
   const E = app(mem3, fakeIdb(ablage));
+  // Neu geöffnet ist SoLo leer (frischer Start); „Mit den letzten Angaben weitermachen“ holt die Eingabe zurück
+  await bis(() => { const k = E.d.getElementById('startWeiter'); return !k || !k.hidden || E.d.getElementById('miete').value === '812'; }); if (E.d.getElementById('startWeiter') && !E.d.getElementById('startWeiter').hidden) E.d.getElementById('startWeiter').click();
   ck('[geraet] Neustart mit demselben Schlüssel: Eingabe wieder da', await bis(() => E.d.getElementById('miete').value === '812'));
   E.w.close();
   const F = app(Object.assign({}, mem3), fakeIdb({ stores: [], daten: {} }));

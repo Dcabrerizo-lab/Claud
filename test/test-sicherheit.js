@@ -4,7 +4,7 @@
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const html = fs.readFileSync(__dirname + '/../dist/solo-start.html', 'utf8');
 
 let n = 0, fails = 0;
 const ck = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : x); } };
@@ -106,7 +106,13 @@ async function weitere() {
   ck('[pdfjs] auch das Werkzeug scan-muster.js öffnet PDFs nur mit isEvalSupported: false', (muster.match(/getDocument\(/g) || []).length === (muster.match(/getDocument\(\{[^}]*isEvalSupported: false/g) || []).length);
   ck('[pdfjs] kein eval für JavaScript in der CSP von App und Web (zweite Sicherung)', !/unsafe-eval'/.test(csp.replace(/'wasm-unsafe-eval'/g, '')) && !/unsafe-eval/.test((buildApp.match(/const CSP = "([^"]+)" \+\s*"([^"]+)"/) || []).slice(1).join('') || 'unsafe-eval'));
   ck('[pdfjs] Web lädt dieselbe Version (legacy) von jsDelivr', app.includes("'https://cdn.jsdelivr.net/npm/pdfjs-dist@' + PDFJS_VER + '/legacy/build/'"));
-  const tess = [...app.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/npm\/[^']+)', '(sha384-[A-Za-z0-9+/]{64})'\]/g)].map((m) => m[1]);
+  const tess = [...app.matchAll(/\['(https:\/\/cdn\.jsdelivr\.net\/npm\/[^']+)', '(sha384-[A-Za-z0-9+/]{64})'\]/g)].map((m) => m[1]).filter((u) => /tesseract/.test(u));
+  {
+    // Hier: feste Version wie im App-Paket (app/package-lock.json). Die Prüfsummen vergleicht test-pdf-ausfuellen.js mit den Dateien selbst (dort ist app/node_modules da)
+    const schloss = JSON.parse(fs.readFileSync(path.join(ROOT, 'app', 'package-lock.json'), 'utf8')).packages, block = (app.match(/var AW_CDN = \{[\s\S]*?\n {2}\};/) || [''])[0];
+    const teile = [...block.matchAll(/'https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/]+\/)?[^/@]+)@(\d+\.\d+\.\d+)\/([^']+)', '(sha384-[A-Za-z0-9+/]{64})'/g)];
+    ck('[sri] Antrag ausfüllen lassen: pdf-lib, fontkit und Schrift mit Prüfsumme und fester Version wie im App-Paket', teile.length === 3 && (block.match(/https:/g) || []).length === 3 && teile.every(([, paket, ver2]) => (schloss['node_modules/' + paket] || {}).version === ver2) && /s\.integrity = d\[1\]; s\.crossOrigin = 'anonymous'; s\.src = d\[0\]/.test(app), teile.map((x) => x[1] + '@' + x[2]));
+  }
   ck('[sri] Texterkennung: Worker, Kern (mit/ohne SIMD) und Sprachdaten mit fester Version und Prüfsumme', tess.length === 4 && tess.every((u) => /@\d+\.\d+\.\d+\//.test(u)) && /fetch\(d\[0\], \{ integrity: d\[1\]/.test(app) && /workerBlobURL: false, cacheMethod: 'none'/.test(app), tess);
   ck('[csp-web] blob: bei den Skripten (pdf.js-Worker aus der geprüften blob-Adresse, Rückfall ohne Worker)', teil(csp, 'script-src').includes('blob:') && teil(csp, 'worker-src').includes('blob:'));
   const pdfjsDir = path.join(ROOT, 'app', 'node_modules', 'pdfjs-dist');
@@ -135,7 +141,7 @@ async function weitere() {
   const such = [...d.querySelectorAll('a[href*="duckduckgo"]')].map((a) => decodeURIComponent(a.getAttribute('href')));
   ck('[suchlink] keine Postleitzahl und kein Ort aus den Angaben in der Suchadresse', such.length > 0 && such.every((u) => !/80331|img|__xss/.test(u)), such.slice(0, 3));
 
-  const T = require('../dist/i18n.js');
+  const T = require('../dist/i18n-start.js');
   const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
   ck('[texte] neue Texte in allen 13 Sprachen, alte Angabe „4 bis …“ entfernt', LANGS.every((l) => ['vg.pin.einfach', 'vg.lesefehler', 'f.empfSucheOrt'].every((k) => typeof T[l][k] === 'string' && T[l][k].length > 20) && ['vg.pin.label', 'vg.pin.kurz', 'vgp.pinNeu', 'vgp.format'].every((k) => /6/.test(T[l][k]) && !/\b4\b/.test(T[l][k]))));
   const E = Object.assign({}, ...fs.readdirSync(path.join(ROOT, 'src', 'lang', 'einfach')).filter((x) => x.endsWith('.json')).map((x) => require(path.join(ROOT, 'src', 'lang', 'einfach', x))));
@@ -200,9 +206,9 @@ async function weitere() {
       }
     });
     await warte(400);
-    const d3 = dom3.window.document, T3 = require('../dist/i18n.js').de;
+    const d3 = dom3.window.document, T3 = require('../dist/i18n-start.js').de;
     const hinweis = () => d3.getElementById('vgFehler');
-    ck('[lesefehler] Hinweis „gerade nicht lesbar“ statt leerer App', !!hinweis() && !hinweis().hidden && Object.values(require('../dist/i18n.js')).some((l) => l['vg.lesefehler'] === hinweis().textContent) && T3['vg.lesefehler'].length > 20, hinweis() && hinweis().textContent);
+    ck('[lesefehler] Hinweis „gerade nicht lesbar“ statt leerer App', !!hinweis() && !hinweis().hidden && Object.values(require('../dist/i18n-start.js')).some((l) => l['vg.lesefehler'] === hinweis().textContent) && T3['vg.lesefehler'].length > 20, hinweis() && hinweis().textContent);
     ck('[lesefehler] nichts überschrieben, keine Angaben gelöscht', JSON.stringify(mem) === vorher && !geschrieben.some((k) => /lotse\.(vorgaenge|state)/.test(k)), geschrieben);
     kaputt = false;
     d3.dispatchEvent(new dom3.window.Event('visibilitychange'));

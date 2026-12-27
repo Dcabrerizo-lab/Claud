@@ -1,7 +1,7 @@
 require('./stichtag-2026.js'); // Sollwerte 2026
 // Strenge Tests: Handrechnungen (Golden Cases), Eigenschaften über Zufallshaushalte, Müll-Eingaben, Texte
 const R = require('./rules-de.js');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const KARTEN = require('./karten.js');
 let fails = 0, passes = 0;
 const check = (n, c, x) => { if (!c) { fails++; console.log('FAIL', n, x === undefined ? '' : x); } else passes++; };
@@ -134,7 +134,8 @@ G('UVG: Kind ab 12, 500 brutto → vielleicht', { kids: 1, unterhaltFehlt: true,
 G('UVG: Kind ab 12, 600 brutto → ja', { kids: 1, unterhaltFehlt: true, kinder12: true, brutto: 600 }, 'uvg', 'ja');
 G('UVG: Paar → vielleicht', { adults: 2, kids: 1, unterhaltFehlt: true }, 'uvg', 'vielleicht');
 G('UVG: ohne Kind → nein', { unterhaltFehlt: true }, 'uvg', 'nein');
-G('UVG: Unterhalt wird gezahlt → nein', { kids: 1 }, 'uvg', 'nein');
+G('UVG: Unterhalt wird gezahlt → nein', { kids: 1, unterhalt: 500 }, 'uvg', 'nein');
+G('UVG: allein, Unterhalt nicht beantwortet → vielleicht', { kids: 1 }, 'uvg', 'vielleicht');
 G('UVG: nur junger Erwachsener (18+) → nein', { young: 1, unterhaltFehlt: true }, 'uvg', 'nein');
 // Kindergeld
 G('KG: ohne Kind → nein', {}, 'kindergeld', 'nein');

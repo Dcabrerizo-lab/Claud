@@ -11,7 +11,7 @@
 //   - Abstände: Innenabstände von Knöpfen und Karten, die nicht auf dem 2-px-Raster liegen und selten sind → Hinweis.
 // Bewusste Ausnahmen stehen begründet in AUSNAHMEN (unten): eigene Knopf-/Kartenart, nur Form vergleichen oder gar nicht vergleichen.
 //   Erst CSS angleichen; eine Ausnahme nur, wenn der Unterschied gewollt ist (Hauptaktion, Textlink, kompakte Liste …).
-// Aufruf: node tools/freigabe/design.js [--datei sozialleistungslotse.html|solo-pflege.html] [--aus <Ordner>]
+// Aufruf: node tools/freigabe/design.js [--datei solo-start.html|solo-pflege.html] [--aus <Ordner>]
 // Rückgabe: 0 grün, 1 rot, 3 gelb, 2 Fehler. Bericht: <aus>/design-<app>.md und .json
 /* global window, document, getComputedStyle */
 'use strict';
@@ -19,7 +19,7 @@ const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const arg = (n, d) => { const i = process.argv.indexOf('--' + n); return i > 0 ? process.argv[i + 1] : d; };
 const WURZEL = path.join(__dirname, '..', '..');
-const DATEI = arg('datei', 'sozialleistungslotse.html');
+const DATEI = arg('datei', 'solo-start.html');
 const APP = 'file://' + path.join(WURZEL, 'dist', DATEI);
 const KURZ = DATEI.includes('pflege') ? 'pflege' : 'solo';
 const NAME = KURZ === 'pflege' ? 'SoLo Pflege & Rente' : 'SoLo';

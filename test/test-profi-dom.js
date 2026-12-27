@@ -8,8 +8,8 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const { testLizenzen, alsCode, webcrypto } = require('./profi-testlizenz.js');
-const I18N = require('../dist/i18n.js');
-const ROH = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const I18N = require('../dist/i18n-start.js');
+const ROH = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info).slice(0, 400) : '')); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 0));

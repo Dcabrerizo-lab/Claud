@@ -1,6 +1,6 @@
 # Freigabe-Checkliste vor jedem Release
 
-Für SoLo und SoLo Pflege & Rente. Erst die automatische Prüfung, dann die drei Punkte von Hand.
+Für SoLo (nur diese App wird ausgeliefert). Gehört zu Tor 3 und 4 der Abgabe-Prüfung (`docs/ABGABE-PRUEFUNG.md`): erst die automatische Prüfung, dann die drei Punkte von Hand.
 
 ## Pflichtpunkt zuerst: Nur verkündete Gesetze nach außen geben (David, 19.12.2026)
 
@@ -8,9 +8,15 @@ Für SoLo und SoLo Pflege & Rente. Erst die automatische Prüfung, dann die drei
 abgeglichen (`verkuendet: true` mit `fundstelle`). Steht irgendwo noch `beschlossen: true` ohne `verkuendet: true`, den Schalter vorher ausschalten.
 Abgleich-Liste: `docs/GESETZES-WAECHTER.md`.
 
+## Pflichtpunkt: Amtliche Vordrucke aktuell (David, 25.12.2026)
+
+☐ Vor jeder Version, besonders im **Januar und Juli** (dann ändern die Ämter ihre Vordrucke am häufigsten): GitHub → Actions → „Vordruck-Wächter“ → „Run workflow“.
+Alle Befunde (Issue `pruefung-vordrucke`) abgearbeitet; die im Bericht als „Datei nicht prüfbar“ genannten Vordrucke von Hand im Browser geladen und örtlich
+geprüft; Online-Formular zum Rundfunkbeitrag angesehen. Ablauf: `docs/PRUEFUNGEN.md`, Abschnitt „Vordruck-Wächter“.
+
 ## Schritt 1: Automatische Prüfung (Punkte 10–15)
 
-GitHub → Actions → „Freigabe-Prüfung“ → „Run workflow“ → App wählen (beide) → Start. Dauer etwa 45 Minuten.
+Läuft in Tor 1 mit (Actions → „Abgabe-Prüfung Tor 1“). Einzeln: GitHub → Actions → „Freigabe-Prüfung“ → „Run workflow“ → Start. Dauer etwa 45 Minuten.
 
 | Punkt | Was wird geprüft? | Ampel |
 |---|---|---|
@@ -27,14 +33,14 @@ Rot = Claude behebt es vor dem Bau. Gelb = Claude sieht es an und sagt, ob es so
 
 Test-App installieren (APK aus dem CI-Lauf bzw. TestFlight). Je Gerät 10 Minuten.
 
-| Gerät | SoLo | Pflege & Rente | Auffälligkeiten |
-|---|---|---|---|
-| Kleines Android-Handy (z. B. 5,5 Zoll) | ☐ | ☐ | |
-| Großes Android-Handy | ☐ | ☐ | |
-| Altes Android (Version 9 oder 10) | ☐ | ☐ | |
-| iPhone (klein, z. B. SE) | ☐ | ☐ | |
-| iPhone (groß) | ☐ | ☐ | |
-| Tablet (Android oder iPad) | ☐ | ☐ | |
+| Gerät | SoLo | Auffälligkeiten |
+|---|---|---|
+| Kleines Android-Handy (z. B. 5,5 Zoll) | ☐ | |
+| Großes Android-Handy | ☐ | |
+| Altes Android (Version 9 oder 10) | ☐ | |
+| iPhone (klein, z. B. SE) | ☐ | |
+| iPhone (groß) | ☐ | |
+| Tablet (Android oder iPad) | ☐ | |
 
 Auf jedem Gerät abhaken:
 
@@ -45,6 +51,7 @@ Auf jedem Gerät abhaken:
 | Dunkles Design des Handys: alles gut lesbar | ☐ |
 | Zurück-Taste (Android) bzw. Wischen vom Rand (iPhone) führt immer eine Seite zurück | ☐ |
 | Brief fotografieren: Kamera öffnet, Text wird erkannt | ☐ |
+| „Antrag ausfüllen lassen“: Vordruck wird vom Amt geholt, das fertige PDF öffnet, alle Einträge lesbar, Drucken geht | ☐ |
 | Kein Knopf „Vorlesen“ mehr (entfernt in 1.11.1) | ☐ |
 | Brief fotografieren: Dokument-Scanner öffnet (Android ohne Play-Dienste: Kamera), 2 Seiten in einem Durchgang, Text wird erkannt, Abbruch ohne Fehlermeldung, kein Bild in der Galerie (Gerätetest durch David, `docs/DOKUMENT-SCANNER.md`) | ☐ |
 | Erinnerung an eine Frist kommt als Mitteilung | ☐ |
@@ -53,7 +60,7 @@ Auf jedem Gerät abhaken:
 
 ## Schritt 3: Test mit 3–5 Nutzern (Punkt 17)
 
-Menschen aus der Zielgruppe (bei Pflege & Rente: über 60 oder pflegende Angehörige). Nicht helfen, nur zusehen und notieren.
+Menschen aus der Zielgruppe, mindestens eine Person über 60 und eine mit wenig Deutsch. Nicht helfen, nur zusehen und notieren.
 
 | Aufgabe für die Testperson | Person 1 | Person 2 | Person 3 | Person 4 | Person 5 |
 |---|---|---|---|---|---|
@@ -61,23 +68,23 @@ Menschen aus der Zielgruppe (bei Pflege & Rente: über 60 oder pflegende Angehö
 | „Sie haben diesen Brief bekommen. Was müssen Sie tun?“ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | „Tragen Sie eine Frist ein.“ | ☐ | ☐ | ☐ | ☐ | ☐ |
 | „Stellen Sie die Schrift größer.“ | ☐ | ☐ | ☐ | ☐ | ☐ |
-| Pflege & Rente: „Schätzen Sie den Pflegegrad ein.“ | ☐ | ☐ | ☐ | ☐ | ☐ |
+| „Füllen Sie einen Antrag aus und zeigen Sie mir, was Sie abgeben würden.“ | ☐ | ☐ | ☐ | ☐ | ☐ |
 
 Notieren: Wo hat die Person gezögert, falsch getippt oder gefragt? Welche Wörter waren unklar? Ergebnis an Claude geben.
 
 ## Schritt 4: Store-Vorprüfung (Punkt 18)
 
-| Prüfen | SoLo | Pflege & Rente |
-|---|---|---|
-| Versionsnummer und VersionCode richtig (SoLo: nächster Code laut CLAUDE.md, derzeit 156; Pflege: nächster Code laut CLAUDE.md, derzeit 10002) | ☐ | ☐ |
-| **Stand-Angaben vor Bau prüfen:** Stimmen „Rechtsstand 2026“ bzw. Stand-Monate noch mit dem Stand der Regeln und Werte in der App überein (Stand der Zahlen in der App, z. B. Siegel „Stand“ im Ergebnis)? Stellen: Store-Texte (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`, `docs/STORE-PFLEGE.md`, `docs/STORE.md`), Website (`docs/index.html`, `docs/pflege.html`, Kommentar „Prüfpunkt“), App-Doku (`docs/APPLE-REVIEW-ANTWORT.md`, `docs/PLAY-DATENSICHERHEIT.md`). Ab Werte 2027 überall anpassen; kein Stand versprechen, den die gebaute App nicht hat. | ☐ | ☐ |
-| Store-Texte aktuell (docs/STORE-START.md bzw. docs/STORE-PFLEGE.md), „Neuigkeiten“ geschrieben | ☐ | ☐ |
-| Bildschirmfotos zeigen die aktuelle Version | ☐ | ☐ |
-| Datenschutzerklärung online und gleich wie in der App | ☐ | ☐ |
-| Play Console: Angaben zur Datensicherheit stimmen (docs/PLAY-DATENSICHERHEIT.md) | ☐ | ☐ |
-| Apple: Datenschutz-Angaben („Nutzungsdaten“) und Altersfreigabe stimmen | ☐ | ☐ |
-| Kontakt-E-Mail und Impressum im Store eingetragen | ☐ | ☐ |
-| Pre-Launch-Bericht in der Play Console ohne Abstürze | ☐ | ☐ |
-| Signatur des Bundles beginnt mit C8:E4:5D:61 | ☐ | ☐ |
+| Prüfen | SoLo |
+|---|---|
+| Versionsnummer und VersionCode richtig (nächster Code laut CLAUDE.md, derzeit 156) | ☐ |
+| **Stand-Angaben vor Bau prüfen:** Stimmen „Rechtsstand 2026“ bzw. Stand-Monate noch mit dem Stand der Regeln und Werte in der App überein (Stand der Zahlen in der App, z. B. Siegel „Stand“ im Ergebnis)? Stellen: Store-Texte (`docs/STORE-START.md`, `docs/STORE-START-SPRACHEN.md`, `docs/STORE.md`), Website (`docs/index.html`, Kommentar „Prüfpunkt“), App-Doku (`docs/APPLE-REVIEW-ANTWORT.md`, `docs/PLAY-DATENSICHERHEIT.md`). Ab Werte 2027 überall anpassen; kein Stand versprechen, den die gebaute App nicht hat. | ☐ |
+| Store-Texte aktuell (docs/STORE-START.md), „Neuigkeiten“ geschrieben | ☐ |
+| Bildschirmfotos zeigen die aktuelle Version | ☐ |
+| Datenschutzerklärung online und gleich wie in der App | ☐ |
+| Play Console: Angaben zur Datensicherheit stimmen (docs/PLAY-DATENSICHERHEIT.md) | ☐ |
+| Apple: Datenschutz-Angaben („Nutzungsdaten“) und Altersfreigabe stimmen | ☐ |
+| Kontakt-E-Mail und Impressum im Store eingetragen | ☐ |
+| Pre-Launch-Bericht in der Play Console ohne Abstürze | ☐ |
+| Signatur des Bundles beginnt mit C8:E4:5D:61 | ☐ |
 
 Alles abgehakt: Freigabe für den Upload geben.

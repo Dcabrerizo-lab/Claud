@@ -8,7 +8,8 @@
 // Aufruf: node test/test-kette-ordner.js
 'use strict';
 const K = require('./kette-hilfe.js');
-const I18N = require('../dist/i18n.js');
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge lassen sich weiter öffnen (seit 26.12.2026 nicht mehr neu sperren)
+const I18N = require('../dist/i18n-start.js');
 const { ck, ende } = K.pruefer('kette-ordner');
 const ck0 = ck;
 const DE = I18N.de;
@@ -24,7 +25,6 @@ let LIZ = null;
 async function oeffne(mem, opt) {
   opt = opt || {};
   if (opt.fassung === 'start-privat') return K.seite(mem, Object.assign({}, opt, { fassung: 'start' }));
-  if (opt.fassung !== 'start') return K.seite(mem, opt);
   LIZ = LIZ || await TL.testLizenzen();
   const s = K.seite(mem, Object.assign({}, opt, { html: LIZ.html(K.roh('start')) }));
   await K.warte(60);
@@ -330,8 +330,8 @@ async function sprachen() {
 // (Fund Zufallsreise 14.12.2026, Startwert 47516: „Der Vorgang ist gelöscht.“ blieb nach dem Wechsel auf Dari/Arabisch deutsch).
 // Vorgang löschen, „Rückgängig“-Leiste offen, Sprache zweimal wechseln: Leiste in der neuen Sprache; „Rückgängig“ wirkt weiter.
 async function undoSprache() {
-  for (const fassung of [undefined, 'start']) {
-    const F = ' (' + (fassung || 'voll') + ')';
+  for (const fassung of ['start']) {
+    const F = ' (' + fassung + ')';
     const mem = { 'lotse.ack': '1' };
     const s = await oeffne(mem, { fassung, lizenz: true });
     K.nav(s, 'ordner');
@@ -364,28 +364,13 @@ async function fassungen() {
   K.nav(s, 'einst');
   ck('Start: „Sicherheit und Daten“ mit PIN und Löschen', !!s.$('vgPinSchalter') && !!s.$('vgAlle'));
   ck('Start: keine Skriptfehler', s.errors.length === 0, s.errors.join(' | '));
-  // Pflege: Sie-Form in Ordner und Einstellungen, Vorgänge gehen
-  const mp = { 'lotse.ack': '1' };
-  const p = K.seite(mp, { fassung: 'pflege' });
-  K.nav(p, 'ordner');
-  K.anlegen(p, 'Mutter');
-  K.anlegen(p, 'Vater');
-  await K.warte(30);
-  ck('Pflege: zwei Einträge in der Liste', K.zeilen(p).join('|') === 'Mutter|Vater', K.zeilen(p));
-  const du = /\b(du|dein\w*|dich|dir)\b/i;
-  K.nav(p, 'einst');
-  const einst = [...p.$('v-einst').querySelectorAll('*')].filter((e) => !e.children.length && du.test(e.textContent)).map((e) => e.textContent.trim().slice(0, 80));
-  ck('Pflege: keine Du-Form in den Einstellungen (auch „So rechnet SoLo“)', einst.length === 0, einst);
-  K.nav(p, 'ordner');
-  ck('Pflege: keine Du-Form in „Mein Ordner“', !du.test(K.sichtbar(p.$('v-ordner'))), (K.sichtbar(p.$('v-ordner')).match(du) || [])[0]);
-  ck('Pflege: keine Skriptfehler', p.errors.length === 0, p.errors.join(' | '));
 }
 
 // Einstellungen: jede Unterseite öffnen und mit „← Zurück“ und Browser-/Android-Zurück verlassen, Anzeige-Schalter, Erinnerung, Rechtliches
 async function einstellungen(fassung) {
   const F = ' (' + fassung + ')';
   const mem = { 'lotse.ack': '1' };
-  const s = K.seite(mem, { fassung, breite: fassung === 'pflege' ? 390 : 1280 });
+  const s = K.seite(mem, { fassung, breite: 1280 });
   await K.warte(60);
   K.nav(s, 'einst'); await K.warte(30);
   const seiten = [...s.d.querySelectorAll('#einstListe li:not([hidden]) > .zeile[data-seite]')].map((z) => z.getAttribute('data-seite')); // ohne Lizenz ist „Für Fachkräfte“ ausgeblendet ([ansicht-rs])
@@ -432,8 +417,8 @@ async function einstellungen(fassung) {
   s2.d.querySelector('#v-einst .unterseite[data-seite="erinnern"] [data-nav-zurueck]').click(); await K.warte(30);
   s2.d.querySelector('#einstListe .zeile[data-seite="about"]').click(); await K.warte(30);
   const ds = s2.$('infoDatenschutz');
-  ck('Datenschutz-Link führt auf die passende Datenschutzerklärung (https)' + F, !!ds && /^https:\/\/.+\/datenschutz(-pflege)?\.html$/.test(ds.getAttribute('href')) && (fassung === 'pflege') === /pflege/.test(ds.getAttribute('href')), ds && ds.getAttribute('href'));
-  if (fassung !== 'pflege') ck('Nutzungsbedingungen-Link (https)' + F, !!s2.$('infoNutzung') && /^https:\/\/.+\/nutzungsbedingungen\.html$/.test(s2.$('infoNutzung').getAttribute('href')));
+  ck('Datenschutz-Link führt auf die passende Datenschutzerklärung (https)' + F, !!ds && /^https:\/\/.+\/datenschutz\.html$/.test(ds.getAttribute('href')), ds && ds.getAttribute('href'));
+  ck('Nutzungsbedingungen-Link (https)' + F, !!s2.$('infoNutzung') && /^https:\/\/.+\/nutzungsbedingungen\.html$/.test(s2.$('infoNutzung').getAttribute('href')));
   s2.$('legalBtn2').click(); await K.warte(30);
   ck('Impressum/Datenschutz in der App geöffnet' + F, !s2.$('legal').hidden);
   s2.w.history.back(); await K.bis(() => s2.$('legal').hidden, 3000);
@@ -443,14 +428,10 @@ async function einstellungen(fassung) {
 const akt2 = (s) => (s.d.querySelector('.ansicht:not([hidden])') || {}).id;
 
 (async () => {
-  await einstellungen('voll');
   await einstellungen('start');
-  await einstellungen('pflege');
-  await ablaufVoll(390);
-  await ablaufVoll(1280);
   await ablaufVoll(390, 'start');
+  await ablaufVoll(1280, 'start');
   await fuenfzig();
-  await pinKette();
   await pinKette('start');
   await pinKette('start-privat');
   await einzelSperre();

@@ -12,31 +12,24 @@ node test/test-weitergabe-boese.js
 node test/test-weitergabe-rueckweg.js
 node test/test-beratung.js
 node test/test-pflege-start.js
-node test/test-haushalt-dom.js
-node test/test-ausziehen-dom.js
 node test/test-mietgrenze-dom.js
-node test/test-energie-dom.js
 node test/test-kostensenkung-dom.js
 node test/test-fristen-dom.js
-node test/test-schulden-dom.js
-node test/test-haushalt-geld-dom.js
 node test/test-schritte.js
 node test/test-infotexte-dom.js
 node test/test-brief-einfach.js
 node test/test-brief-sg.js
 node test/test-brief-rot.js
 node test/test-navigation.js
+node test/test-navigation-ruecksprung.js
 node test/test-frisch-dom.js
 node test/test-profi-dom.js
-node test/test-rate-dom.js
 node test/test-klient-dom.js
 node test/test-suche.js
 node test/test-vorgang-pin-dom.js
 node test/test-vorgang-wechsel-dom.js
 node test/test-denetz-dom.js
 node test/test-cache-reste.js
-node test/test-variante-pflege.js
-node test/test-variante-pfad.js
 node test/test-elterngeld-art-dom.js
 node test/test-sicherheit-dom.js
 node test/test-ergebnis-dom.js
@@ -48,13 +41,9 @@ node test/test-plz-block-dom.js
 node test/test-umfang-start-dom.js
 node test/test-oberflaeche-vr.js
 node test/test-pflege-einfach-dom.js
-node test/test-gruen-bedienung.js
-node test/test-variante-recht.js
-node test/test-variante-gruen.js
 node test/test-verkaufsreife-d.js
 node test/test-rechtsbehelf-matrix.js
 node test/test-gutachten-vollstaendig.js
-node test/test-sie-dom.js
 node test/test-gespraech-dom.js
 node test/test-ohne-vorlesen.js
 # Fallbibliothek durch die Oberfläche: 497 Fälle × 3 Fassungen in einem Prozess. Ohne Heap-Grenze räumte V8 alte JSDOM-Fenster zu spät auf
@@ -67,7 +56,6 @@ node test/test-reife-pflege-1213.js
 node test/test-kette-ordner.js
 node test/test-kette-bild-ordner.js
 node test/test-kette-profi.js
-node test/test-kette-geld.js
 node test/test-ohne-geld.js
 node test/test-kette-check.js
 node test/test-kette-brief.js
@@ -83,6 +71,8 @@ node test/test-kette-einkommen.js
 node test/test-fehlerarten-bescheid.js
 node test/test-ansicht-ratsuchende.js
 node test/test-ansicht-rs-leck.js
+node test/test-aenderung-rs.js
+node test/test-aenderung-zustaende.js
 node test/test-weitergabe-teile.js
 # Mutationstest Abläufe (Issue #357, 14.12.2026): Schreiben, Fristen, Weitergabe-Prüfung, Klient, Frist-Kasten, Speicher der Vorgänge
 node test/test-kette-widerspruch.js
@@ -97,25 +87,34 @@ node test/test-kette-andere-brief.js
 node test/test-kette-brief-foto.js
 node test/test-kette-bescheid-luecken.js
 node test/test-kette-vorschau-betraege.js
+node test/test-kette-vorschau-fristen.js
+node test/test-kette-vorschau-personen.js
+node test/test-kette-vorschau-einkommen.js
+node test/test-kette-vorschau-zeilen.js
 node test/test-kette-tresor.js
 node test/test-kette-leeren.js
 node test/test-kette-start.js
+node test/test-kette-antraege.js
+node test/test-kette-absender.js
+node test/test-kette-bescheid-abgleich.js
+node test/test-formular-stand.js
+node test/test-ort-geheim.js
+node test/test-kette-antraege-haushalt.js
+node test/test-kette-antraege-stoerung.js
 node test/test-kette-brief-felder.js
-node test/test-pflege-start.js start
-node test/test-suche.js start
-node test/test-klient-dom.js start
-node test/test-gespraech-dom.js start
-node test/test-weitergabe-dom.js start
-node test/test-sicherheit-dom.js start
-node test/test-fristen-dom.js start
 node test/test-herkunft-dom.js
 node test/test-lizenz-verwaltung.js
 node test/test-statistik-dom.js
+node test/test-stat-beratung-dom.js
 node test/test-berater-faelle.js
+node test/test-arbeitsplatz.js
+node test/test-fachsprache.js
+node test/test-pc-ansicht.js
+node test/test-kinderzahl.js
 node test/test-ausfuellhilfe-dom.js
 node test/test-kontoauszug-dom.js
-SOLO_DATEI=solo-start.html node test/test-kette-kontoauszug.js
-SOLO_DATEI=solo-start.html node test/test-blaetter-vorgang.js
+node test/test-kette-kontoauszug.js
+node test/test-blaetter-vorgang.js
 node test/test-pflege-alter.js
 node test/test-pflege-grenzen-dom.js
 node test/test-design-weich.js
@@ -138,3 +137,11 @@ node test/test-kette-pruefung-fall.js
 node test/test-kette-pruefung-fall2.js
 node test/test-p1-bescheid.js
 node test/test-p4-kleine-listen.js
+node test/test-kleine-listen-2.js
+node test/test-kleine-listen-3.js
+node test/test-akte-check-app.js
+node test/test-rechenweg-dom.js
+node test/test-weitergabe-akte.js
+node test/test-pflege-schreiben-alt.js
+node test/test-rechtslinks.js
+node test/test-zusatzangaben.js

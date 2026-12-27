@@ -3,9 +3,7 @@
 // - DOM (dist, JSDOM): Feld mit Beschriftung, Treffer als Zeilen mit Bereich, Trefferzahl in aria-live, Tastatur, kein Treffer,
 //   Treffer öffnet die Seite, „Zurück“ führt zur Startseite mit Suche, RTL, nichts wird gespeichert
 'use strict';
-// Fassung: ohne Argument die Vollversion, mit Argument „start“ die ausgelieferte Start-Version (test/listen/oberflaeche.txt: „… start“, Landkarte A-Abläufe)
-const FASSUNG_START = process.argv.includes('start');
-const FASSUNG_DATEI = FASSUNG_START ? 'solo-start.html' : 'sozialleistungslotse.html';
+const FASSUNG_DATEI = 'solo-start.html';
 const fs = require('fs'), path = require('path');
 const { JSDOM } = require('jsdom');
 const ROOT = path.join(__dirname, '..');
@@ -113,8 +111,8 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   const lab = d.querySelector('label[for="suFeld"]');
   const fen = d.getElementById('suFenster'), lupeS = d.getElementById('suLupeStart');
   const sichtbar = (el) => w.getComputedStyle(el).display !== 'none';
-  check('Startseite: kein sichtbares Suchfeld, nur die Lupe in der Kopfzeile', fen.hidden && fen.contains(feld) && !d.getElementById('v-start').contains(feld) && lupeS.closest('header.top') && sichtbar(lupeS) && lupeS.getAttribute('aria-label') === 'Suchen');
-  lupeS.focus(); lupeS.click(); await warte(30);
+  check('Startseite: kein sichtbares Suchfeld und keine Lupe, „Suchen“ steht im Menü', fen.hidden && fen.contains(feld) && !d.getElementById('v-start').contains(feld) && !sichtbar(lupeS) && d.getElementById('navSuche').textContent.trim() === 'Suchen');
+  const menue = d.getElementById('mnKnopf'); menue.focus(); menue.click(); d.getElementById('navSuche').click(); await warte(30);
   check('Startseite: Lupe öffnet das Such-Fenster, Fokus im Feld', !fen.hidden && d.activeElement === feld);
   check('DOM: Beschriftung „Was suchst du?“ (label) und Platzhalter', lab && lab.textContent === 'Was suchst du?' && feld.placeholder === 'Was suchst du?');
   check('DOM: Suchbereich role=search, Trefferzahl aria-live', d.getElementById('suSuche').getAttribute('role') === 'search' && status.getAttribute('aria-live') === 'polite');
@@ -151,7 +149,7 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   const AUS_START = ['sparen', 'haushalt', 'ausziehen', 'pfaendung', 'schulden'];
   for (const [q, id, ansicht] of ziele) {
     tippe(w, d, q);
-    if (FASSUNG_START && AUS_START.includes(ansicht)) {
+    if (AUS_START.includes(ansicht)) {
       const zs = [...box.querySelectorAll('button[data-ziel]')].map((b) => b.getAttribute('data-ziel'));
       check('[suche-start] Start: „' + q + '“ führt nicht in einen ausgeblendeten Bereich (' + id + ')', !zs.some((x) => /^(g-|a-|geld|schulden|haushalt|pfaendung|ausziehen)/.test(x)), zs);
       continue;
@@ -162,39 +160,29 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
     z.click(); await warte(80);
     const nav = w.__solo.nav();
     check('DOM: ' + id + ' öffnet ' + ansicht, nav.ansicht === ansicht && nav.ebene.tiefe >= 1, nav);
-    if (id === 'g-mahn') check('DOM: Mahnbescheid-Seite offen', /dringend-mahn|dringend.*mahn/.test(nav.ebene.pfad) && d.getElementById('spInhalt').textContent.includes('Mahnbescheid'), nav.ebene.pfad);
     if (id === 'b-jc') check('DOM: Jobcenter-Brief offen', nav.ebene.pfad === 'briefe/jc', nav.ebene.pfad);
     if (id === 'e-sicher') check('DOM: Unterseite Sicherheit offen', nav.ebene.pfad === 'einst/sicher' && !d.getElementById('es-sicher').hidden, nav.ebene.pfad);
-    if (id === 'a-vorher') check('DOM: Ich ziehe aus → Bevor du ausziehst offen', nav.ebene.pfad === 'ausziehen/offen', nav.ebene.pfad);
     await zurueck(d);
     const n2 = w.__solo.nav();
     check('DOM: Zurück von ' + id + ' → Startseite mit Suche', n2.ansicht === 'start' && !fen.hidden && feld.value === q && box.querySelector('button[data-ziel="' + id + '"]') && d.activeElement === feld, n2);
   }
   feld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte(30);
-  check('DOM: Esc schließt das Fenster auf der Startseite, Fokus auf die Lupe', fen.hidden && d.activeElement === lupeS);
+  check('DOM: Esc schließt das Fenster auf der Startseite, Fokus auf den Menü-Knopf', fen.hidden && d.activeElement === menue, d.activeElement && (d.activeElement.id || d.activeElement.outerHTML.slice(0, 120)));
   // Danach öffnet die Startkachel „Geld und Schulden“ wieder die Übersicht (kein alter Unterstand)
-  if (FASSUNG_START) check('[suche-start] Start: keine Startkachel Geld', !d.getElementById('goGeld') || d.getElementById('goGeld').hidden || !!d.getElementById('goGeld').closest('[hidden]'));
-  else {
-    d.getElementById('goGeld').click(); await warte(60);
-    check('DOM: Startkachel Geld danach auf der obersten Ebene', w.__solo.nav().ebene.pfad === 'sparen', w.__solo.nav().ebene.pfad);
-    await zurueck(d);
-  }
+  check('[suche-start] Start: keine Startkachel Geld', !d.getElementById('goGeld') || d.getElementById('goGeld').hidden || !!d.getElementById('goGeld').closest('[hidden]'));
   // Lupe auf allen anderen Seiten: Such-Fenster mit demselben Feld
   const lupe = d.getElementById('suLupe');
-  check('Lupe: auf der Startseite nur eine Lupe (die in der Kopfzeile)', w.__solo.nav().ansicht === 'start' && !sichtbar(lupe) && sichtbar(lupeS));
+  check('Lupe: auf der Startseite keine (Suchen steht im Menü)', w.__solo.nav().ansicht === 'start' && !sichtbar(lupe) && !sichtbar(lupeS));
   check('Lupe: aria-label „Suchen“', lupe.getAttribute('aria-label') === 'Suchen' && fen.getAttribute('role') === 'dialog' && fen.getAttribute('aria-modal') === 'true');
-  if (FASSUNG_START) { d.querySelector('#appnav button[data-ansicht="einst"]').click(); await warte(60); d.querySelector('#einstListe .zeile[data-seite="anzeige"]').click(); await warte(60); } else {
-    d.getElementById('goGeld').click(); await warte(60);
-    d.querySelector('#spInhalt .gs-inkasso').click(); await warte(60);
-  }
+  d.querySelector('#appnav button[data-ansicht="einst"]').click(); await warte(60); d.querySelector('#einstListe .zeile[data-seite="anzeige"]').click(); await warte(60);
   // Stil 4 (Standard seit 14.12.2026, src/design.js): Suchen steht in der Leiste (#navSuche), die Lupe oben entfällt; derselbe Ablauf mit diesem Knopf
   const such = d.documentElement.classList.contains('design-weich') ? d.getElementById('navSuche') : lupe;
   const vorher = w.__solo.nav().ebene.pfad;
-  check('Lupe: sichtbar auf Unterseite', sichtbar(such) && vorher === (FASSUNG_START ? 'einst/anzeige' : 'sparen/inkasso'), vorher);
-  such.focus(); such.click(); await warte(30);
+  check('Lupe: sichtbar auf Unterseite', sichtbar(such) && vorher === 'einst/anzeige', vorher);
+  menue.focus(); menue.click(); such.click(); await warte(30);
   check('Lupe: Fenster offen, Fokus im Feld, Feld im Fenster', !fen.hidden && d.activeElement === feld && fen.contains(feld) && d.getElementById('inhalt').inert);
   feld.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte(30);
-  check('Lupe: Esc schließt, Seite bleibt, Fokus zurück auf Lupe, Feld wieder auf der Startseite', fen.hidden && w.__solo.nav().ebene.pfad === vorher && d.activeElement === such && fen.contains(feld) && !d.getElementById('inhalt').inert, [w.__solo.nav().ebene.pfad, d.activeElement && d.activeElement.id]);
+  check('Lupe: Esc schließt, Seite bleibt, Fokus zurück auf den Menü-Knopf, Feld wieder auf der Startseite', fen.hidden && w.__solo.nav().ebene.pfad === vorher && d.activeElement === menue && fen.contains(feld) && !d.getElementById('inhalt').inert, [w.__solo.nav().ebene.pfad, d.activeElement && d.activeElement.id]);
   such.click(); await warte(30);
   cap.listener.backButton(); await warte(60);
   check('Lupe: Android-Zurück schließt nur das Fenster', fen.hidden && w.__solo.nav().ebene.pfad === vorher, w.__solo.nav().ebene.pfad);
@@ -216,8 +204,8 @@ async function zurueck(d) { const v = d.getElementById('v-' + d.defaultView.__so
   check('Lupe: in Einstellungen → Sicherheit sichtbar', sichtbar(such) && w.__solo.nav().ebene.pfad === 'einst/sicher');
   such.click(); await warte(30); tippe(w, d, 'Mahnbescheid');
   // Start: Mahnbescheid führt zu „Brief prüfen“ (Brief mit Frist oder Mahnung), nicht in den ausgeblendeten Bereich
-  fen.querySelector('button[data-ziel="' + (FASSUNG_START ? 'b-an' : 'g-mahn') + '"]').click(); await warte(100);
-  check('Lupe: aus Einstellungen zum Mahnbescheid', w.__solo.nav().ebene.pfad.indexOf(FASSUNG_START ? 'briefe' : 'sparen/dringend') === 0, w.__solo.nav().ebene.pfad);
+  fen.querySelector('button[data-ziel="' + 'b-an' + '"]').click(); await warte(100);
+  check('Lupe: aus Einstellungen zum Mahnbescheid', w.__solo.nav().ebene.pfad.indexOf('briefe') === 0, w.__solo.nav().ebene.pfad);
   await zurueck(d);
   check('Lupe: danach Zurück → Start', w.__solo.nav().ansicht === 'start');
   d.getElementById('suZu').click(); await warte(30);

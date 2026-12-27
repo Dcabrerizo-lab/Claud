@@ -3,7 +3,7 @@
 // Spielt den Weg „Frage für Frage“ in der fertigen Web-Version (JSDOM) durch und zählt Fragen, Zusatzbildschirme und die
 // geschätzte Dauer (gleiche Sekunden je Fragetyp wie die Restzeit in src/schritte.js). Funktioniert auch mit älteren Ständen
 // (dann mit Wegwahl und Übersicht vor dem Ergebnis), damit sich vorher und nachher vergleichen lassen.
-// Aufruf: node tools/fragen-zaehlen.js [dist/sozialleistungslotse.html] [dist/i18n.js] [--json]
+// Aufruf: node tools/fragen-zaehlen.js [dist/solo-start.html] [dist/i18n-start.js] [--json]
 // Als Modul: require('./tools/fragen-zaehlen.js').laufen(html, I18N, haushalt, { genau }) → { fragen, extra, sek, state, ids, genauFragen }
 'use strict';
 const fs = require('fs');
@@ -104,7 +104,7 @@ module.exports = { HAUSHALTE, DAUER, laufen };
 
 if (require.main === module) {
   const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-  const htmlPfad = args[0] || path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
+  const htmlPfad = args[0] || path.join(__dirname, '..', 'dist', 'solo-start.html');
   const i18nPfad = path.resolve(args[1] || path.join(path.dirname(htmlPfad), 'i18n.js'));
   const html = fs.readFileSync(htmlPfad, 'utf8'), I18N = require(i18nPfad);
   (async () => {

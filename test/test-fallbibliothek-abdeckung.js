@@ -1,7 +1,7 @@
 // Abdeckung der Fallbibliothek darf nicht sinken (Auftrag David 12.12.2026). Schnell, ohne Mutationen (die laufen in
 // .github/workflows/fallbibliothek-mutation.yml). Prüft gegen test/fallbibliothek/abdeckung-mindest.json:
 //  - Grenzen-Inventar (Felder "grenze"/"seite" der Fälle): Zahl der Grenzen mit Fall und mit Fällen auf beiden Seiten,
-//  - Karten-Abdeckung: Leistungskarte × Einstufung (ja/vielleicht/nein) je Fassung (start/voll/pflege),
+//  - Karten-Abdeckung: Leistungskarte × Einstufung (ja/vielleicht/nein) in der Auslieferfassung,
 //  - dass die Mutationsmessung ihre Fehler findet (Liste M aus tools/mutationstest.js, eigene Fehler aus src/rules.js).
 // Steigt ein Wert, meldet der Test, dass der Mindestwert erhöht werden kann (nie senken).
 // Aufruf: node test/test-fallbibliothek-abdeckung.js
@@ -18,7 +18,7 @@ const zahl = (x) => typeof x === 'number' && x >= 0;
 check('[fb-abdeckung] Mindestwerte vollständig (mutation, grenzen, karten je Fassung)',
   zahl(M.mutation.altQuoteMin) && M.mutation.altQuoteMin <= 100 && zahl(M.mutation.eigenQuoteMin) && M.mutation.eigenQuoteMin <= 100 &&
   (M.mutation.altEchtMin == null || (zahl(M.mutation.altEchtMin) && M.mutation.altEchtMin <= 100)) && (M.mutation.eigenEchtMin == null || (zahl(M.mutation.eigenEchtMin) && M.mutation.eigenEchtMin <= 100)) &&
-  zahl(M.grenzen.mitFall) && zahl(M.grenzen.beideSeiten) && ['start', 'voll', 'pflege'].every((f) => zahl(M.karten[f])), M);
+  zahl(M.grenzen.mitFall) && zahl(M.grenzen.beideSeiten) && ['start'].every((f) => zahl(M.karten[f])), M);
 
 const f = A.messeFaelle();
 const g = f.grenzen;
@@ -33,7 +33,6 @@ for (const fa of f.P.FASSUNGEN) {
   check('[fb-abdeckung] Karten × Einstufung abgedeckt (' + fa + ') nicht weniger als ' + M.karten[fa], k.gedeckt >= M.karten[fa], k.gedeckt + ' von ' + k.moeglich);
   if (k.gedeckt > M.karten[fa]) hoeher.push('karten.' + fa + ' ' + k.gedeckt);
 }
-check('[fb-abdeckung] Start-Version und Vollversion gleich abgedeckt (gleiche Karten)', f.karten.je.start.gedeckt === f.karten.je.voll.gedeckt, f.karten.je);
 
 // Grenzen-Inventar rechnet richtig (feste Mini-Fälle)
 const inv = A.grenzenInventar([

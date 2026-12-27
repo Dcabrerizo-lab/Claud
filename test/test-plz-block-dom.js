@@ -18,7 +18,7 @@ const ok = (name, c, info) => { n++; if (!c) { f++; console.log('FEHLER', name, 
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 5));
 
 (async () => {
-  for (const [name, opt] of [['SoLo', { variante: 'solo' }], ['SoLo Pflege & Rente', { variante: 'pflege' }]]) {
+  for (const [name, opt] of [['SoLo', { variante: 'solo' }]]) {
     const T = (x) => `[plz-block] ${name}: ${x}`;
     const html = render(opt).html;
     const start = html.replace(/<script type="application\/json" id="solo-(sprache|daten)-[^"]+">[^<]*<\/script>\n/g, '');

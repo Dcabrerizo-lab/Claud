@@ -11,10 +11,15 @@ const Vorgaenge = (function () {
   var K = typeof Krypto !== 'undefined' ? Krypto : require('./krypto.js');
   var zuletzt = null; // zuletzt angelegter Tresor (die App hat genau einen): für Vorgaenge.oeffneGesperrt
   var SCHLUESSEL = 'lotse.vorgaenge';
-  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben', 'lotse.pruefung',
-    'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
+  var DATEN = ['lotse.state', 'lotse.einfach', 'lotse.pflegecheck', 'lotse.pfaendung', 'lotse.haushalt', 'lotse.haken', 'lotse.ausziehen', 'lotse.fristliste', 'lotse.schulden', 'lotse.beratung-haken', 'lotse.klient-blatt', 'lotse.antraege', 'lotse.herkunft', 'lotse.schreiben', 'lotse.pruefung', 'lotse.fallnotiz', 'lotse.akte', 'lotse.akte-privat', 'lotse.akte-check', 'lotse.ort',
+    'lotse.haushalt.defekt', 'lotse.schulden.defekt', 'lotse.ausziehen.defekt', 'lotse.pruefung.defekt', 'lotse.akte.defekt', 'lotse.akte-privat.defekt']; // .defekt: nicht lesbarer alter Stand (gesichert statt überschrieben)
   // lotse.pruefung: Eingaben aus „Brief prüfen“: Jobcenter, Sozialamt, Wohngeld, Kinderzuschlag, Pflege-Gutachten, Nebenkosten (erweiterungen/vorschau.js pruefStand; Entscheidung
   // David 20.12.2026, F7), ohne Brieftext und ohne Schreiben; weitergegeben nur mit eigenem Haken und als Auszug (src/weitergabe.js pruefungAuszug). Test [pruefung-fall]
+  // lotse.akte: Haushaltsakte für „Antrag ausfüllen lassen“ (src/akte.js); lotse.akte-privat: Konto, Steuer-ID, Rentenversicherungsnummer, Geschlecht (eigener
+  // Schlüssel). Weitergabe: lotse.akte nur mit eigenem Haken und als Auszug (src/akte-auszug.js, Test [wg-akte]), lotse.akte-privat nur Ratsuchende → Beratung mit weiterem Haken (Test [wg-nummern])
+  // lotse.akte-check: was auf der Seite „auch für den Check nutzen?“ schon gezeigt und entschieden ist (src/akte-check-app.js); nie weitergegeben. Test [akte-check-app]
+  // lotse.ort: letzte Seite mit Fragen (nur der Pfad, src/spaeter.js), damit „weitermachen“ dorthin zurückführt; keine Angabe, zählt nicht für „leer“, nie weitergegeben. Test [spaeter]
+  // lotse.fallnotiz: kurze Notiz der Fachkraft zum Fall (src/arbeitsplatz.js), nur Text; wird nie weitergegeben. Test [arbeitsplatz]
   // lotse.herkunft: Hinweis zu einem Vorgang von Ratsuchenden (Sprache, Stellen mit fremder Schrift; src/weitergabe.js), wird nie weitergegeben
   // lotse.klient-blatt: Blatt, das die Beratung per QR-Code/SoLo-Datei weitergegeben hat (src/weitergabe.js), nur Daten, kein HTML
   var ITER = K.ITER; // PBKDF2-HMAC-SHA-256, 600 000 Durchläufe (src/krypto.js)
@@ -90,6 +95,7 @@ const Vorgaenge = (function () {
   }
   function loeschen(c, id, jetzt) {
     var v = finde(c, id); if (!v) return false;
+    if (c.zeit && c.zeit.f) delete c.zeit.f[id]; // gemessene Minuten (src/fallzeit.js) gehen mit dem Vorgang, auch beim automatischen Löschen [fz-tresor]
     c.liste.splice(c.liste.indexOf(v), 1);
     if (!c.liste.length) { var l = leer(jetzt); c.liste = l.liste; c.aktiv = l.aktiv; } else if (c.aktiv === id) c.aktiv = c.liste[0].id;
     return true;
@@ -195,7 +201,13 @@ const Vorgaenge = (function () {
     function gAusWeg(id) { gAus = gAus.filter(function (x) { return x.id !== id; }); }
     function speichernRoh() {
       if (!bereit) return Promise.resolve(false);
-      if (!key) return setzen(SCHLUESSEL, JSON.stringify(klarMeta()));
+      if (!key) {
+        var um = umgeschaltet, fuer = c.aktiv;
+        return setzen(SCHLUESSEL, JSON.stringify(klarMeta())).then(function (ok) {
+          if (ok && um && bereit && !key && c.aktiv === fuer) { umgeschaltet = false; klarDatenSchreiben(); } // jetzt stehen alle anderen Vorgänge sicher in lotse.vorgaenge
+          return ok;
+        });
+      }
       var pin = meta.pin, tage = meta.tage || 0, bis = spaetestens(c, tage);
       return verschluesseln(key, fuerSpeicher(c)).then(function (e) {
         var m = { v: 1, tage: tage, zuletzt: meta.zuletzt || 0, pin: { salt: pin.salt, iter: pin.iter, iv: e.iv, ct: e.ct }, bis: bis };
@@ -207,7 +219,7 @@ const Vorgaenge = (function () {
     // Schreiben nacheinander; mehrere Änderungen kurz hintereinander werden zu einem Schreibvorgang mit dem neuesten Stand
     function speichern() {
       if (!bereit) return kette;
-      gSchliessen();
+      gSchliessen(); sitzungMerken();
       if (geplant) return kette;
       geplant = true;
       // .catch: ein unerwarteter Fehler in einem Schritt darf die Kette nicht dauerhaft abweisen (sonst würde nie wieder gespeichert)
@@ -247,7 +259,48 @@ const Vorgaenge = (function () {
       DATEN.forEach(function (k) { if (d[k] != null) roh.set(k, d[k], fehler); else roh.remove(k); });
     }
     function klarDatenEntfernen() { DATEN.forEach(function (k) { roh.remove(k); }); }
+    // ----- Frischer Start (Vorgabe David 27.12.2026): Wer SoLo neu öffnet, sieht nie alte Angaben oder ein altes Ergebnis -----
+    // Der bisher geöffnete Vorgang bleibt gespeichert (Mein Ordner, „Mit den letzten Angaben weitermachen“); geöffnet ist ein leerer. Beim Neuladen
+    // derselben Sitzung (Sprache, Sperre, F5) bleibt der Vorgang offen, den dieses Fenster zuletzt hatte. Merker: sessionStorage, nur die Zufallskennung.
+    // Umgeschaltet wird zuerst nur im Arbeitsspeicher (umgeschaltet = true). Unter den bisherigen Schlüsseln stehen dann noch die Angaben des alten
+    // Vorgangs: set() überschreibt sie erst, wenn lotse.vorgaenge samt diesen Angaben gespeichert ist (speichernJetzt). Test [frischer-start].
+    var umgeschaltet = false, begonnen = false; // begonnen: vorher nichts merken (beim Entsperren wird schon vor fertig() gespeichert)
+    function sitzung() {
+      try {
+        if (globalThis.__SOLO_TEST__ && !globalThis.__SOLO_FRISCH__) return null; // ältere Tests laden den Stand nach dem Öffnen
+        return globalThis.document && globalThis.sessionStorage || null;
+      } catch (e) { return null; } // ohne Speicher (gesperrte Cookies): dort bleibt ohnehin nichts erhalten
+    }
+    // Anderer Vorgang geöffnet: lotse.vorgaenge zuerst, die bisherigen Schlüssel zieht speichernRoh erst nach gelungenem Schreiben nach
+    function wechsel() { umgeschaltet = !key; }
+    function sitzungMerken() { var s = sitzung(); if (s && c && begonnen) try { s.setItem('lotse.offen', c.aktiv); } catch (e) { /* voll */ } }
+    // „Zuletzt geöffnete Seiten fortsetzen“ bringt beim Neustart des Browsers auch sessionStorage zurück (Prüfer-Fund 27.12.2026). Darum gilt der Merker nur
+    // beim Neuladen derselben Seite (auch wenn der Browser sie im Hintergrund verworfen hatte). Sonst beginnt SoLo leer, „Weitermachen“ holt alles zurück.
+    function neuGeladen() {
+      try { var e = globalThis.performance.getEntriesByType('navigation')[0]; return !e || !e.type || e.type === 'reload' || !!globalThis.document.wasDiscarded; } catch (e) { return true; }
+    }
+    function ohneAngaben(v) {
+      if (gesp(v)) return false;
+      var d = v.daten || {}, w = globalThis.Weitergabe;
+      // Beantwortete Fragen im Check sind Angaben, auch wenn die Antwort der Voreinstellung entspricht („Allein“): sonst löschte „Weitermachen“ sie (Prüfer-Fund 27.12.2026)
+      try { var sf = (JSON.parse(d['lotse.state'] || 'null') || {}).sf; if (sf && Array.isArray(sf.ja) && sf.ja.length) return false; } catch (e) { /* unten */ }
+      // Nicht lesbarer Stand zählt als Angabe: nie als „leer“ weglegen
+      if (Object.keys(d).some(function (k) { if (typeof d[k] !== 'string' || !/^\s*[[{]/.test(d[k])) return false; try { JSON.parse(d[k]); return false; } catch (e) { return true; } })) return false;
+      try { return w && w.vorgangLeer ? w.vorgangLeer(d) : !Object.keys(d).length; } catch (e) { return !Object.keys(d).length; }
+    }
+    function sitzungBeginnen() {
+      begonnen = true; var s = sitzung(); if (!s) return;
+      var alt = aktiv(c), id = neuGeladen() ? s.getItem('lotse.offen') : null, ziel = id ? finde(c, id) : null;
+      if (ziel && (!gesp(ziel) || gOffen(ziel))) { if (ziel !== alt) { c.aktiv = ziel.id; umgeschaltet = true; } return; }
+      if (!alt.name && ohneAngaben(alt)) { sitzungMerken(); return; }
+      var leerer = c.liste.filter(function (v) { return v !== alt && !v.name && ohneAngaben(v); })[0];
+      if (!leerer) { leerer = neu('', {}, jetzt()); c.liste.push(leerer); }
+      // Große Schrift ist eine Einstellung, steht aber beim Vorgang: mitnehmen
+      try { if (JSON.parse((alt.daten || {})['lotse.state'] || 'null').big) leerer.daten = { 'lotse.state': JSON.stringify({ s: {}, big: true }) }; } catch (e) { /* kein Stand */ }
+      c.aktiv = leerer.id; umgeschaltet = true; sitzungMerken();
+    }
     function fertig() {
+      sitzungBeginnen();
       bereit = true;
       var w = warte; warte = [];
       w.forEach(function (x) { x[1](wert(x[0])); });
@@ -375,7 +428,7 @@ const Vorgaenge = (function () {
       return kette.then(speichernJetzt);
     }
     function allesLoeschen() {
-      key = null; offenG = null; gAus = []; ungesichert = false; klarDatenEntfernen(); roh.remove(SCHLUESSEL);
+      key = null; offenG = null; gAus = []; ungesichert = false; umgeschaltet = false; klarDatenEntfernen(); roh.remove(SCHLUESSEL);
       meta = { v: 1, tage: meta && meta.tage || 0 }; c = leer(jetzt());
       if (!bereit) fertig();
       if (meta.tage) speichern(); // nur die Einstellung „automatisch löschen“ bleibt
@@ -487,7 +540,7 @@ const Vorgaenge = (function () {
         if (!bereit) return false; // vor dem Laden oder gesperrt: nichts überschreiben
         if (sperrtGerade) return false; // der geöffnete Vorgang wird gerade gesperrt: Angaben aus der alten Oberfläche nicht übernehmen
         if (!wertSetzen(c, k, val == null ? null : String(val), jetzt())) return true; // unverändert
-        if (klarAktiv()) { if (val == null) roh.remove(k); else roh.set(k, String(val), fehler); }
+        if (klarAktiv() && !umgeschaltet) { if (val == null) roh.remove(k); else roh.set(k, String(val), fehler); }
         speichern(); return true;
       },
       remove: function (k) { api.set(k, null); },
@@ -501,15 +554,24 @@ const Vorgaenge = (function () {
       // Wert eines Datenschlüssels in allen Vorgängen (nur lesen), z. B. für den Fristen-Hinweis beim Öffnen
       ueberall: function (k) { if (!bereit) return []; return c.liste.map(function (v) { return { id: v.id, name: gName(v), aktiv: v.id === c.aktiv, wert: v.daten && v.daten[k] != null ? v.daten[k] : null }; }); }, // gesperrt und nicht geöffnet: keine Angaben
       aktiv: function () { if (!bereit) return null; var v = aktiv(c); return { id: v.id, name: gName(v), geaendert: v.geaendert, ablauf: ablauf(v, meta.tage || 0), gesperrt: gesp(v) }; },
+      // Knopf „Mit den letzten Angaben weitermachen“: solange der geöffnete Vorgang leer ist, die Kennung des zuletzt geänderten mit Angaben (nie eines gesperrten)
+      // Hat der geöffnete Vorgang keine Angaben?
+      leer: function () { return !bereit || ohneAngaben(aktiv(c)); },
+      vorher: function () {
+        if (!bereit || !sitzung() || aktiv(c).name || !ohneAngaben(aktiv(c))) return '';
+        var v = c.liste.filter(function (x) { return x !== aktiv(c) && !gesp(x) && !ohneAngaben(x); }).sort(function (a, b) { return b.geaendert - a.geaendert; })[0];
+        return v ? v.id : '';
+      },
       // Vorgang wechseln: vorher müssen die Angaben im Speicher stehen (App: flush())
       oeffnen: function (id) {
         if (!bereit || !finde(c, id) || id === c.aktiv || gesp(finde(c, id))) return false; // gesperrt: nur mit PIN (gOeffnen)
-        c.aktiv = id; var k = speichern(); if (!key) k.then(klarDatenSchreiben); return true; // erst lotse.vorgaenge, dann die Klartext-Schlüssel
+        var vor = aktiv(c); c.aktiv = id;
+        if (sitzung() && !vor.name && ohneAngaben(vor)) loeschen(c, vor.id, jetzt()); // der leere Vorgang vom frischen Start bleibt nicht als „Ohne Namen“ in der Liste stehen
+        wechsel(); speichern(); return true;
       },
       neu: function (name) {
         if (!bereit) return null;
-        var v = neu(name, {}, jetzt()); c.liste.push(v); c.aktiv = v.id;
-        if (!key) klarDatenEntfernen();
+        var v = neu(name, {}, jetzt()); c.liste.push(v); c.aktiv = v.id; wechsel();
         speichern(); return v.id;
       },
       // Neuer Vorgang aus einer Weitergabe (QR-Code/SoLo-Datei, src/weitergabe.js): nur bekannte Datenschlüssel (Texte), der geöffnete Vorgang
@@ -530,16 +592,20 @@ const Vorgaenge = (function () {
       kopie: function (id, name) {
         if (!bereit || gesp(finde(c, id))) return null; // gesperrte Vorgänge nicht kopieren (sonst lägen die Angaben ungeschützt daneben)
         var v = kopie(c, id, name, jetzt()); if (!v) return null;
-        if (!key) klarDatenSchreiben();
-        speichern(); return v.id;
+        wechsel(); speichern(); return v.id;
       },
       loeschen: function (id) {
         if (!bereit) return false;
         var a = c.aktiv;
         if (!loeschen(c, id, jetzt())) return false; // auch gesperrte Vorgänge: ohne PIN (die App fragt vorher nach)
+        if (a === id && !key && !umgeschaltet) klarDatenEntfernen(); // Gelöschtes sofort weg, nicht erst nach dem Speichern (umgeschaltet: dort stehen noch die Angaben des vorigen Vorgangs)
         gAusWeg(id); // ausstehender Klartext des gelöschten Vorgangs sofort weg (Prüfer-Fund #379)
-        offenWaehlen();
-        if (!key && a === id) klarDatenSchreiben();
+        if (a === id && sitzung()) { // nach dem Löschen nie von selbst einen anderen alten Vorgang zeigen (David 27.12.2026): ein leerer ist offen
+          var l = c.liste.filter(function (v) { return !v.name && ohneAngaben(v); })[0];
+          if (!l) { l = neu('', {}, jetzt()); c.liste.push(l); }
+          c.aktiv = l.id; sitzungMerken();
+        } else offenWaehlen();
+        if (a === id) wechsel();
         speichern(); return true;
       },
       tage: function (n) {
@@ -556,6 +622,14 @@ const Vorgaenge = (function () {
       statSetzen: function (s) {
         if (!bereit || sperrtGerade) return false;
         if (s == null) delete c.stat; else c.stat = kopieVon(s);
+        speichern(); return true;
+      },
+      // Gemessene Minuten je Vorgang (src/fallzeit.js): wie die Statistik verschlüsselt neben den Vorgängen; gehen beim Löschen des Vorgangs mit, nie bei der Weitergabe
+      zeit: function () { return bereit && c && c.zeit ? kopieVon(c.zeit) : null; },
+      zeitSetzen: function (s) {
+        if (!bereit || sperrtGerade) return false;
+        if (s == null) delete c.zeit; else c.zeit = kopieVon(s);
+        if (c.zeit && c.zeit.f) Object.keys(c.zeit.f).forEach(function (k) { if (!finde(c, k)) delete c.zeit.f[k]; }); // nie Minuten eines gelöschten Vorgangs
         speichern(); return true;
       },
       // PIN prüfen, ohne zu entsperren (z. B. Rückweg aus der Ansicht für Ratsuchende): derselbe Fehlversuchszähler und dieselbe Wartezeit wie
@@ -593,13 +667,14 @@ const Vorgaenge = (function () {
         if (!bereit || !gueltig(alt)) return false;
         var vor = c; c = kopieVon(alt);
         if (vor.stat) c.stat = vor.stat; else delete c.stat; // Statistik bleibt beim Stand von jetzt (Rückgängig holt keine alten Zähler zurück)
+        if (vor.zeit) c.zeit = vor.zeit; else delete c.zeit; // gelöschte Minuten kommen nicht zurück
         // Rückgängig ändert nie eine Sperre: was jetzt gesperrt ist, bleibt gesperrt (nicht der Klartext von vorher), was inzwischen
         // entsperrt wurde, bleibt offen, und der Fehlversuchszähler wird nicht zurückgesetzt. Sonst gilt der Stand von jetzt.
         c.liste = c.liste.map(function (v) { return finde(vor, v.id) || v; }); // nur Gelöschtes kommt aus dem Abbild (Prüfer-Fund #394: Umbenennen kurz vor „Rückgängig“ ging verloren)
         // Inzwischen gelöschte gesperrte Vorgänge: neuesten Stand aus dem Abbild wieder zum Verschlüsseln vormerken (Prüfer-Fund #394, ernst)
         (alt.wartend || []).forEach(function (x) { if (!finde(vor, x.id) && gesp(finde(c, x.id))) { gAusWeg(x.id); gAus.push({ id: x.id, key: x.key, name: x.name, daten: kopieVon(x.daten) }); } });
         // Nach der Sicherung angelegte Vorgänge mit Inhalt bleiben: Rückgängig holt nur zurück, es löscht nichts (Prüfer-Fund #394)
-        vor.liste.forEach(function (v) { if (!finde(c, v.id) && (gesp(v) || v.name || Object.keys(v.daten || {}).length)) c.liste.push(v); });
+        vor.liste.forEach(function (v) { if (!finde(c, v.id) && (gesp(v) || v.name || (sitzung() ? !ohneAngaben(v) : Object.keys(v.daten || {}).length))) c.liste.push(v); });
         if (!finde(c, c.aktiv)) c.aktiv = c.liste[0].id;
         c.liste.forEach(function (v) { if (gesp(v) && !gOffen(v)) v.daten = null; }); // Angaben gesperrter Vorgänge nur, solange geöffnet
         // Geöffneter gesperrter Vorgang wird dabei geschlossen: letzte, noch nicht verschlüsselte Änderung in gAus sichern wie in gSchliessen
@@ -609,13 +684,14 @@ const Vorgaenge = (function () {
           if (vo && gesp(vo) && vo.daten) { gAusWeg(og.id); gAus.push({ id: og.id, key: og.key, name: og.name, daten: vo.daten }); }
           if (vo) vo.daten = null;
         }
-        offenWaehlen();
-        if (!key) klarDatenSchreiben();
+        offenWaehlen(); wechsel();
         speichern(); return true;
       },
       gSperren: gSperren, gOeffnen: gOeffnen, oeffneGesperrt: oeffneGesperrt, gAufheben: gAufheben, gWarten: function (id) { var v = bereit && finde(c, id); return v && gesp(v) ? gRest(v) : 0; },
       entsperren: entsperren, pinSetzen: pinSetzen, pinAus: pinAus, allesLoeschen: allesLoeschen,
       fertig: function () { return kette; },
+      // Ein anderes Fenster hat gespeichert, dieses lädt gleich neu: nichts Veraltetes mehr schreiben (auch nicht beim Verlassen der Seite)
+      stilllegen: function () { bereit = false; },
       // Sofort sperren ohne Neuladen, solange ungesichert (Prüfer-Fund #379, ernst, Datenschutz): den mit PIN geöffneten, einzeln gesperrten Vorgang
       // schließen. Sein Klartext bleibt nur in gAus (Arbeitsspeicher) bis zum gelungenen Verschlüsseln; geöffnet wird ein offener bzw. neuer Vorgang.
       // leer: einen neuen leeren Vorgang öffnen statt eines anderen (Ansicht für Ratsuchende: nie die Angaben eines fremden Vorgangs zeigen)

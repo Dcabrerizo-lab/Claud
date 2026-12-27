@@ -96,6 +96,7 @@
   "bp.datum.zukunft": "Dieses Datum liegt in der Zukunft. Das kann nicht stimmen. Schau im Brief nach und trag das richtige Datum ein.",
   "bp.vb.zugang.falsch": "Dieser Tag kann nicht stimmen. Er muss nach dem Datum vom Brief liegen. Und nicht nach heute.",
   "bp.wid.alt": "Du hast Angaben geändert. Das Schreiben passt nicht mehr. Bitte erstelle es neu.",
+  "bp.wid.altEigen": "Kopiere vorher deine eigenen Sätze. Sonst sind sie weg.",
   "bp.pf.h": "=",
   "bp.pf.p": "=",
   "bp.sa.h": "=",
@@ -295,5 +296,7 @@
   "pb.frage.netz": "Der Unterschied ist so groß wie ein Betrag im Bescheid. Das kann ein Abzug sein. Oder Geld, das an andere geht. Bitte prüfen.",
   "pb.direkt": "Ein Teil ({wert}) geht direkt an andere. Zum Beispiel an den Vermieter. Auf dem Konto kommt weniger an.",
   "pb.aufr.hochSa": "Im Bescheid steht: Das Amt zieht {wert} im Monat ab (Aufrechnung). Das ist mehr als üblich. Beim Sozialamt sind es meist höchstens 30 % vom Regelsatz für eine Person. Bitte bei einer Beratung fragen. Oben den Betrag vor dem Abzug eintragen.",
-  "pb.defekt": "Die App konnte die Eingaben zu diesem Brief nicht lesen. Eine Kopie ist gesichert. Bitte die Werte neu eintragen. Oder den Brief noch einmal einlesen."
+  "pb.defekt": "Die App konnte die Eingaben zu diesem Brief nicht lesen. Eine Kopie ist gesichert. Bitte die Werte neu eintragen. Oder den Brief noch einmal einlesen.",
+  "pf.st.wid": "Widerspruch oder höherer Pflegegrad",
+  "pf.st.schreiben": "="
 }

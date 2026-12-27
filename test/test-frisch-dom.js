@@ -5,11 +5,11 @@
 'use strict';
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 // Profiansicht für S1 (Zahlen-Begründung nur mit Profi-Lizenz, Entscheidung David 02.12.2026): Testschlüssel nur im Test (test/profi-testlizenz.js)
 const { testLizenzen, webcrypto } = require('./profi-testlizenz.js');
 let HTML = html, TL = null;
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const RB1 = require('../src/rules.js').RULES.regelbedarf.alleinstehend;
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info) : '')); } };
@@ -170,9 +170,6 @@ setTimeout(async () => {
     check('S6: „Einfache Sprache“ in den Einstellungen wählbar', d.documentElement.getAttribute('lang') === 'de' && $('einfacheSpracheBtn').getAttribute('aria-checked') === 'true');
     klick(w, $('einfacheSpracheBtn'));
     check('S6: Einfache Sprache wieder aus', $('einfacheSpracheBtn').getAttribute('aria-checked') === 'false');
-
-    // ---------- Mein Ordner: Haushaltsplan nur, wenn ausgefüllt ----------
-    check('ordner: ohne eigene Ausgaben gilt der Plan als nicht ausgefüllt', w.Haushalt && w.Haushalt.rest().ausgefuellt === false);
 
     // ---------- Sicherheit: Untertitel nennt Löschen ----------
     check('sicher: Kachel nennt „Daten löschen“', $('stSicher').textContent.indexOf(I18N.de['set.sicher.loeschen']) >= 0, $('stSicher').textContent);

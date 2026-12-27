@@ -1,5 +1,9 @@
 # Prüfbibliothek
 
+> **Seit 27.12.2026 (David): Alle Prüfungen laufen nur noch auf der Auslieferfassung** (`node scripts/build.js` → `dist/solo-start.html`). Wo unten „drei Fassungen“, „Vollversion“ oder „SoLo Pflege & Rente“ steht, gilt das nur für ältere Stände. Ausnahme: Der Update-Test baut die veröffentlichte 1.10.0 als Vollversion.
+
+> „Qualitätstor Punkt n“ ist die alte Nummerierung vom 13.12.2026. Verbindlich sind seit 27.12.2026 die fünf Tore in `docs/ABGABE-PRUEFUNG.md`.
+
 Stand 12.12.2026 (Auftrag David: „Übernehme alles in eine Prüfbibliothek, was es besser und günstiger macht“).
 Die Prüfbibliothek sammelt **jede wiederkehrende Prüfung genau einmal** – aus Tests, Workflows, Freigabe-Checkliste,
 Entwurfs-Prüfliste, Nutzertest und den Funden der Verkaufsreife-Prüfungen. Sie zeigt, was der Rechner von selbst prüft und was
@@ -14,16 +18,9 @@ noch ein Mensch oder Prüf-Agent tun muss. Grundlage ist die **Prüfpyramide nac
 | Befund | Issue mit Label `pruefung-bibliothek` (zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung) |
 | Landkarte (Funktionen und Abläufe mit Test) | `tools/landkarte.js`, Abläufe `docs/ABLAEUFE.md`, Bericht `docs/LANDKARTE.md` + `test/pruefbibliothek/landkarte.json`, Test `test/test-landkarte.js` (Marke `landkarte`) |
 
-## Der Katalog in Zahlen (12.12.2026)
+## Der Katalog in Zahlen (27.12.2026)
 
-| Art | Anzahl | Bedeutung |
-|---|---|---|
-| automatisch | 105 | läuft auf GitHub ohne Zutun (2 davon „im Bau“: Prüfbibliothek Oberfläche und Inhalte) |
-| teilweise | 9 | Rechner prüft einen Teil, Rest macht Claude, ein Prüf-Agent oder David |
-| manuell | 35 | nur ein Mensch oder Prüf-Agent kann es beurteilen (16 davon: Entwurfs-Prüfliste) |
-| Lücke | 3 | sollte geprüft werden, es gibt aber noch keinen Weg (main-Schutz, Startzeit auf schwachem Gerät, Store-Bilder) |
-
-Geschätzt **etwa drei Viertel** aller Prüfungen laufen automatisch. Anzahl je Bereich: `node tools/pruefbibliothek.js --zaehlen`.
+455 Prüfungen: 402 automatisch, 12 teilweise, 37 manuell, 4 Lücken (main-Schutz, Startzeit auf schwachem Gerät, Store-Bilder, Verlust von Gerät oder Browser). Immer aktuell: `node tools/pruefbibliothek.js --zaehlen`.
 
 Jeder Eintrag hat: Bereich (Rechnen/Recht, Brief/Fristen, Pflege, Bedienung, Sprachen, Technik/Sicherheit, Store, Rechtstexte/Vertrieb),
 Prüfung in Laiensprache, Herkunft, Art, Risiko (Beträge/Recht/Datenschutz = hoch, Text/Optik = niedrig), Tests, Fassungen (Start, Voll,
@@ -44,14 +41,9 @@ Pflege), wer prüft, Stufe der Prüfpyramide, wann, und bei Handarbeit: warum ni
 - **Jeder Fund wird ein Test und ein Katalogeintrag** (oder ergänzt einen vorhandenen). Der Katalog-Test wird rot, wenn eine laufende Testdatei in keinem Eintrag steht.
 - **Wöchentliche Prüf-Sitzung:** montags eine geplante Sitzung liest den Wochenbericht und die offenen `pruefung-*`-Issues; ohne Funde endet sie sofort.
 
-## Reihenfolge vor jeder Reife-, Verkaufsreife- oder Vertriebsreife-Prüfung (Pflicht, Vorgabe David 12.12.2026)
+## Reihenfolge vor jeder Abgabe
 
-1. **Stufe 1 komplett:** Prüfbibliothek von Hand starten (Actions → „Prüfbibliothek“ → Run workflow, `ci_erzwingen` an; baut alle drei Fassungen, CI neu),
-   dazu der Abgleich mit den amtlichen Rechnern (`gross-abgleich.yml`, `gross-schwer.yml`) und die schweren Tests (`schwer.yml`), die Freigabe-Prüfung (`freigabe.yml`).
-2. **Stufe 3:** Fable-Rechtsprüfung (nur Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen; Rest-Prüfauftrag Stufe 3).
-3. **Alle roten Funde beheben** (jeder Fund wird Test + Katalogeintrag), Stufe 1 danach wieder grün.
-4. **Erst dann die Reifeprüfung (Stufe 4):** Opus nur für Urteilsfragen und Neues seit der letzten Prüfung (Rest-Prüfauftrag Stufe 4 + `git log`).
-5. Davids Teil (Stufe 5): Geräte, Nutzer, Store-Vorprüfung (`docs/FREIGABE-CHECKLISTE.md` Schritte 2–4).
+Verbindlich: `docs/ABGABE-PRUEFUNG.md` (fünf Tore, David 27.12.2026). Stufe 1 = Tor 1, Stufe 3 und Runde 10 = Tor 2, Stufe 5 = Tor 3, Stufe 4 = Tor 4.
 
 ## Was automatisch läuft und wann
 
@@ -65,7 +57,8 @@ Pflege), wer prüft, Stufe der Prüfpyramide, wann, und bei Handarbeit: warum ni
 | montags | Sicherheit der Abhängigkeiten (02:41), Link-Prüfung (03:41), Gesetzes-Wächter (04:23) | je eigener Workflow |
 | mittwochs 03:17 | Bildvergleich 13 Sprachen | `bildvergleich.yml` |
 | monatlich (3.) | amtliche Rechner unverändert? Zuständige Stellen neu abrufen | `amtliche-rechner.yml`, `behoerden-pvog.yml` |
-| vor jeder Version (Claude startet) | Freigabe-Prüfung 10–15, großer Abgleich amtliche Rechner | `freigabe.yml`, `gross-*.yml` |
+| mittwochs 04:47 (sobald auf main) | Vordruck-Wächter und Ausfüll-Nachweis | `vordruck-waechter.yml` |
+| vor jeder Abgabe (ein Knopfdruck) | Tor 1: alle Prüfläufe auf genau einem Stand | `abgabe.yml` |
 
 Der Wochenlauf **wiederholt keine Tests**: Hat der letzte vollständige CI-Lauf auf main denselben Code geprüft, ist grün und höchstens 7 Tage alt, zählt
 sein Ergebnis. Sonst ruft er `ci.yml` auf. Ergebnisse der anderen Workflows liest er aus deren letztem Lauf auf main (zu alt = gelb).
@@ -102,14 +95,14 @@ Auftrag David: Qualitätstor Punkte 3 und 9 (CLAUDE.md). Alles läuft auf GitHub
 
 | Was | Wie | Wann |
 |---|---|---|
-| Zufallsreisen (Punkt 9) | `test/test-zufallsreisen.js` [`zufallsreisen`]: bedient die App (JSDOM, alle drei Fassungen) zufällig, aber nachstellbar; nach **jedem** Schritt Prüfregeln R1–R6 (Skriptfehler, Daten verloren, fremder Vorgang sichtbar, Sprachreste, Weg zurück, leere Seite). Fund nachstellen: `node test/test-zufallsreisen.js <fassung> <startwert> [schritte]` (steht in der Fehlermeldung) | jede Änderung 3 × 3 × 200 Schritte (`test/listen/oberflaeche.txt`); sonntags 8 × 1.000 je Fassung |
+| Zufallsreisen (Punkt 9) | `test/test-zufallsreisen.js` [`zufallsreisen`]: bedient die App (JSDOM, alle drei Fassungen) zufällig, aber nachstellbar; nach **jedem** Schritt Prüfregeln R1–R6 (Skriptfehler, Daten verloren, fremder Vorgang sichtbar, Sprachreste, Weg zurück, leere Seite). Fund nachstellen: `node test/test-zufallsreisen.js <fassung> <startwert> [schritte]` (steht in der Fehlermeldung) | jede Änderung 3 × 3 × 200 Schritte (`test/listen/oberflaeche.txt`); sonntags 8 × 1.000 (nur Start) |
 | Grundregeln | `test/test-grundregeln.js` [`grundregeln`]: Regeln, die für jeden Zufallsfall gelten (Sprache egal, Weitergabe hin und zurück, Bescheid = eigene Rechnung, Widerspruch vollständig) | jede Änderung 30 Fälle je Teil (`test/listen/regeln.txt`); sonntags 300 |
 | Mutationstest Abläufe (Punkt 3) | `tools/mutation-ablaeufe.js`: baut Fehler in `src/weitergabe.js`, `src/klient.js`, `erweiterungen/vorschau.js`, `erweiterungen/widerspruch.js`, `src/fristen.js`, `src/vorgaenge.js` (Vergleiche umkehren, Bedingungen negieren, `&&`/`\|\|`, Werte vertauschen), baut neu, lässt die Ablauf-Tests laufen (`test-kette-*`, `test-weitergabe-*`, Zufallsreisen, Grundregeln). Quote = entdeckt / geprüft, Überlebende mit Datei:Zeile | sonntags und auf Knopfdruck (`mutation-ablaeufe.yml`, 4 Teile, 64 Fehler, Startwert = Laufnummer); Issue `pruefung-mutation-ablaeufe` bei Quote unter 90 % |
 
 **Teil (c) Bescheid-Prüfung** ist scharf (`WARTET_AUF_KETTE_BESCHEID = false`, seit `claude/kette-bescheid` zusammengeführt ist): ein Fund ist rot.
 **Überlebende Mutation abarbeiten:** Ablauf-Test ergänzen, der genau diesen Fehler merkt (oder als gleichwertig begründen, z. B. reine Ausgabe in der Konsole); jeder Fund wird Test + Katalogeintrag.
 
-**Bewertung seit 14.12.2026 (Entscheidung David):** Gemessen wird die **Gesamtquote eines Laufs über alle Teile (mindestens 90 %)**, nicht jeder Teil einzeln; dafür größere Probe: **128 Fehler je Lauf** (4 Teile × 32, vorher 64). Die Teile schreiben `mutation-ablaeufe-<n>.json` (`MUT_JSON`, Teilquote ohne Bewertung, `MUT_MINDEST=0`); der Job „Gesamtquote“ fasst sie mit `MUT_GESAMT=<ordner>` zusammen (rot, wenn ein Teil fehlt oder die Gesamtquote unter 90 % liegt) und liefert den Bericht fürs Issue.
+**Bewertung seit 14.12.2026 (Entscheidung David):** Gemessen wird die **Gesamtquote eines Laufs über alle Teile (mindestens 90 %)**, nicht jeder Teil einzeln; dafür größere Probe: **128 Fehler je Lauf** (4 Teile × 32, vorher 64; seit 27.12.2026 dazu der Satz „Anträge“ mit 200 Fehlern und eigener Quote). Die Teile schreiben `mutation-ablaeufe-<n>.json` (`MUT_JSON`, Teilquote ohne Bewertung, `MUT_MINDEST=0`); der Job „Gesamtquote“ fasst sie mit `MUT_GESAMT=<ordner>` zusammen (rot, wenn ein Teil fehlt oder die Gesamtquote unter 90 % liegt) und liefert den Bericht fürs Issue.
 
 **Seit 14.12.2026 (Issue #357):**
 - Testsatz: neben `test-kette-*`, `test-weitergabe-*`, Zufallsreisen und Grundregeln auch die Oberflächen-Tests genau dieser Module (`test-fristen-dom`, `test-vorgaenge-app`, `test-vorgang-pin-dom`, `test-vorgang-wechsel-dom`, `test-klient-dom`, `test-gespraech-dom`, `test-profi-dom`, `test-statistik-dom`, `test-ansicht-ratsuchende`, `test-ansicht-rs-leck`) und die schnellen Modultests `test-fristen`, `test-fristen-sprachneutral`, `test-vorgaenge`, `test-vorgang-pin`.
@@ -124,8 +117,8 @@ Qualitätstor Punkte 7, 8 und 13 (CLAUDE.md). Alle drei laufen kostenlos auf Git
 | Punkt | Test (Marke) | Workflow / Liste | Prüft | Issue |
 |---|---|---|---|---|
 | 7 | `test/test-browser-engines.js` (`[engines]`) | `browser-engines.yml` (Matrix webkit, firefox), `test/listen/browser-engines.txt` | jede Seite der Seitenkarte aller drei Fassungen + Haupt-Abläufe am Stück (Check, Ergebnis, Antragsmappe, Brief „Text einfügen“, Frist, Mein Ordner, Weitergabe senden/empfangen, Beratungsmodus) + e2e-rundgang/-briefe/-pflege/-variante-kinder mit `BROWSER=…` | `pruefung-engines` |
-| 8 | `test/test-layout-waechter.js` (`[layout]`) | `layout-waechter.yml` (6 Teile), `test/listen/layout.txt` | jede Seite × 360/768/1280 px × Schrift 100/200 % × Deutsch/Arabisch: Überlappung (Knöpfe und Text), abgeschnitten/auslaufender Text, Tippziele, seitliches Scrollen, verdeckt, Schrift unter `--fs-xs`; Zwischenstufen und Abstände Warnliste. Ergänzt `pb-seiten` (390 px) und `pb-schwer` (320 px, 390 px 200 %/Arabisch) | `pruefung-layout` |
-| 13 | `tools/emulator-alt.js` + `.sh` (`[android-alt]`) | `android-alt.yml` (API 24 und 28 × Start- und Pflege-App, 720×1280, 2 GB; sonntags, von Hand vor jeder Version) | Start, Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; Absturz, „reagiert nicht“, Speichermangel, JS-Fehler (WebView-Debugging per CDP, geht auch mit alten WebViews), seitliches Scrollen; Fotos je Schritt | `pruefung-android-alt` |
+| 8 | `test/test-layout-waechter.js` (`[layout]`) | `layout-waechter.yml` (2 Teile, nur Start), `test/listen/layout.txt` | jede Seite × 360/768/1280 px × Schrift 100/200 % × Deutsch/Arabisch: Überlappung (Knöpfe und Text), abgeschnitten/auslaufender Text, Tippziele, seitliches Scrollen, verdeckt, Schrift unter `--fs-xs`; Zwischenstufen und Abstände Warnliste. Ergänzt `pb-seiten` (390 px) und `pb-schwer` (320 px, 390 px 200 %/Arabisch) | `pruefung-layout` |
+| 13 | `tools/emulator-alt.js` + `.sh` (`[android-alt]`) | `android-alt.yml` (API 24 und 28, Start-App, 720×1280, 2 GB; sonntags, von Hand vor jeder Version) | Start, Check mit Beispiel, Ergebnis, Mein Ordner, Weitergabe als Datei; Absturz, „reagiert nicht“, Speichermangel, JS-Fehler (WebView-Debugging per CDP, geht auch mit alten WebViews), seitliches Scrollen; Fotos je Schritt | `pruefung-android-alt` |
 
 Lokal: Fassungen bauen, dann `BROWSER=webkit node test/test-browser-engines.js --teil seiten` bzw. `LW_EINSTELLUNGEN=h360 PB_MAX=10 node test/test-layout-waechter.js pflege`. Browser: `npx playwright install webkit firefox`.
 Auch die Seiten-Prüfungen der Prüfbibliothek (`seiten.js`) und `e2e-pflege`, `e2e-briefe`, `e2e-variante-kinder` laufen jetzt mit `BROWSER=webkit|firefox`.

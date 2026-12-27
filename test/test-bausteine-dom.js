@@ -23,7 +23,7 @@ const ein = JSON.parse(fs.readFileSync(path.join(ROOT, 'src', 'lang', 'einfach',
 KEYS.forEach((k) => check('Einfache Sprache: ' + k, typeof ein[k] === 'string' && ein[k].trim()));
 
 // ---------- DOM ----------
-const dist = fs.readFileSync(path.join(ROOT, 'dist', 'sozialleistungslotse.html'), 'utf8');
+const dist = fs.readFileSync(path.join(ROOT, 'dist', 'solo-start.html'), 'utf8');
 function starte() {
   const errors = [], mem = {};
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + dist + '</body></html>', {
@@ -83,21 +83,22 @@ const klick = (w, el) => el.dispatchEvent(new w.MouseEvent('click', { bubbles: t
   // 3) Hilfe an fester Stelle: auf jeder Seite ein Knopf, Fenster als Dialog
   for (const a of ['start', 'ordner', 'einst']) {
     klick(w, d.querySelector('#appnav [data-ansicht=' + a + ']')); await warte();
-    const k = a === 'start' ? $('hilfeStart') : $('hilfeKnopf');
-    const css = w.getComputedStyle(k), elt = w.getComputedStyle(k.parentElement);
-    check('Hilfe: Knopf sichtbar (' + a + ')', css.display !== 'none' && elt.display !== 'none' && k.textContent.trim() === 'Hilfe', [css.display, elt.display]);
+    // Menü mit drei Strichen (David 26.12.2026): Hilfe steht auf jeder Seite darin, der Menü-Knopf ist immer zu sehen
+    const m = $('mnKnopf'), k = $('navHilfe'); check('Hilfe: Menü-Knopf sichtbar (' + a + ')', w.getComputedStyle(m).display !== 'none' && !m.closest('[hidden]'));
+    klick(w, m); await warte(); check('Hilfe: Punkt im geöffneten Menü sichtbar (' + a + ')', w.getComputedStyle(k).display !== 'none' && w.getComputedStyle(k.parentElement).display !== 'none' && k.textContent.trim() === 'Hilfe', [w.getComputedStyle(k).display, w.getComputedStyle(k.parentElement).display]);
+    klick(w, m); await warte();
   }
-  const hk = $('hilfeKnopf'); hk.focus(); klick(w, hk); await warte();
+  klick(w, $('mnKnopf')); await warte(); $('navHilfe').focus(); klick(w, $('navHilfe')); await warte();
   const hf = $('hilfeFenster');
   check('Hilfe: Fenster offen, Dialog mit Überschrift', !hf.hidden && hf.getAttribute('role') === 'dialog' && hf.getAttribute('aria-modal') === 'true' && $('hilfeH').textContent === 'Hilfe');
   check('Hilfe: Beratungsstellen genannt', /Caritas/.test(hf.textContent) && /Schuldnerberatung/.test(hf.textContent) && /Pflegestützpunkt/.test(hf.textContent));
   check('Hilfe: Rest der App gesperrt (inert)', $('inhalt').inert === true && $('appnav').inert === true);
   check('Hilfe: Fokus auf der Überschrift', d.activeElement === $('hilfeH'));
   hf.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await warte();
-  check('Hilfe: Esc schließt, Fokus zurück auf den Knopf', hf.hidden && d.activeElement === hk && !$('inhalt').inert);
-  klick(w, hk); await warte(); klick(w, $('hilfeZu')); await warte();
+  check('Hilfe: Esc schließt, Fokus zurück auf den Menü-Knopf', hf.hidden && d.activeElement === $('mnKnopf') && !$('inhalt').inert);
+  klick(w, $('navHilfe')); await warte(); klick(w, $('hilfeZu')); await warte();
   check('Hilfe: Zurück schließt', hf.hidden);
-  klick(w, hk); await warte(); klick(w, d.querySelector('#appnav [data-ansicht=start]')); await warte();
+  klick(w, $('navHilfe')); await warte(); klick(w, d.querySelector('#appnav [data-ansicht=start]')); await warte();
   check('Hilfe: Wechsel der Seite schließt das Fenster', hf.hidden && !$('inhalt').inert);
 
   // 4) Große Schrift und Ergebnis-Leiste

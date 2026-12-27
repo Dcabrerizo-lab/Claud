@@ -9,7 +9,7 @@ const SF_ALLES = () => { try { if (!localStorage.getItem('lotse.checkWeg')) { lo
 const fs = require('fs'), path = require('path');
 const { warteRuhig } = require('./warten.js');
 const SHARD = require('./shard.js'); // SHARD=k/n: nur jede n-te Kombination aus Modus und Sprache
-const APP = 'file://' + path.join(__dirname, '..', 'dist', process.env.SOLO_DATEI || 'sozialleistungslotse.html'); // SOLO_DATEI=solo-start.html: Start-Version (UMFANG=start)
+const APP = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');
 const SPRACHEN = fs.readdirSync(path.join(__dirname, '..', 'src', 'lang')).filter((f) => f.endsWith('.json')).map((f) => f.replace('.json', ''));
 const HH = { adults: 2, kids: 2, kidsU6: 1, kids14: 0, young: 0, ek1Art: 'lohn', ek1Brutto: '2400', ek1Netto: '1750', ek2Art: 'rente', ek2Brutto: '700', ek2Netto: '640', miete: '850', plz: '90402', vermoegen: '2000', gebJahr: '1962', pflegegrad: '2', gdb: '60', baby: 'bald', bezug: {} };
 let n = 0, fails = 0;
@@ -63,7 +63,7 @@ const pruefen = () => {
     for (const lang of SPRACHEN) {
       if (!SHARD.nimm(++fall)) continue;
       const ctx = await b.newContext({ viewport: { width: 320, height: 640 }, locale: 'de-DE', deviceScaleFactor: 1 });
-      await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
+      await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; window.__SOLO_TEST__ = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js); __SOLO_TEST__: vorgegebener Stand gilt als geöffnet (frischer Start: test-frischer-start.js)
       await ctx.addInitScript(([lang, hh, gross]) => {
         try {
           localStorage.setItem('lotse-lang', lang); localStorage.setItem('lotse.ack', '1');
@@ -110,7 +110,7 @@ const pruefen = () => {
   for (const [name, hh] of Object.entries(FAELLE)) {
     if (!SHARD.nimm(++fall)) continue;
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', deviceScaleFactor: 1 });
-    await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
+    await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; window.__SOLO_TEST__ = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js); __SOLO_TEST__: vorgegebener Stand gilt als geöffnet (frischer Start: test-frischer-start.js)
     await ctx.addInitScript((hh) => { try { localStorage.setItem('lotse-lang', 'de'); localStorage.setItem('lotse.ack', '1'); localStorage.setItem('lotse.state', JSON.stringify({ s: hh, p: {}, e: true })); } catch (e) {} }, hh);
     const p = await ctx.newPage(); await p.addInitScript(SF_ALLES);
     const err = []; p.on('pageerror', (e) => err.push(e.message));

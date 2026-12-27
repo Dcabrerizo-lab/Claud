@@ -38,6 +38,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TextRecognitionPlugin.class);
         registerPlugin(DokumentScannerPlugin.class); // Dokument-Scanner der Google Play-Dienste vor der Texterkennung (docs/DOKUMENT-SCANNER.md)
         registerPlugin(PdfAusgabePlugin.class);
+        registerPlugin(VordruckPlugin.class); // leeren amtlichen Vordruck beim Amt holen, nur feste Adressen aus dem Paket
         registerPlugin(SoloSchutzPlugin.class); // Bildschirmfoto-Schutz (FLAG_SECURE), gesteuert aus src/app.js
         registerPlugin(SoloSchluesselPlugin.class); // Geräteschlüssel aus dem Android-Keystore für die verschlüsselte Ablage (src/geraet.js)
         boolean aufSperreWarten = webViewNetzSperren(); // vor super.onCreate (vor dem Anlegen der WebView)

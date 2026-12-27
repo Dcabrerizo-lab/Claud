@@ -141,7 +141,7 @@ ck('Inhalt SoLo Start: Ausfüllhilfe und Kontoauszug als Datenblock dabei', html
   }
 
   // Normale Web-Datei und Store-App: kein Service Worker, kein Manifest (Start-Version und Apps unverändert)
-  for (const [wo, opts] of [['Web (SoLo)', {}], ['Web (Start-Version)', { umfang: 'start' }], ['App (Capacitor)', { native: true }], ['App SoLo Pflege & Rente', { native: true, variante: 'pflege' }]]) {
+  for (const [wo, opts] of [['Web (Start-Version)', { umfang: 'start' }], ['App (Capacitor)', { native: true }]]) {
     const h = render(opts).html;
     ck(wo + ': kein Service Worker', !/serviceWorker|solo-pwa-neu/.test(h));
     ck(wo + ': kein Manifest', !/rel="manifest"/.test(h));

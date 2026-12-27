@@ -74,6 +74,7 @@
   "bp.datum.zukunft": "Bu tarih gelecekte. Lütfen mektupla karşılaştır ve doğru tarihi gir.",
   "bp.vb.zugang.falsch": "Bu gün doğru olamaz. Mektubun tarihi ile bugün arasında olmalı.",
   "bp.wid.alt": "Bilgiler değiştirildi. Yazı artık bunlara uymuyor. Yeniden oluşturulması gerekiyor.",
+  "bp.wid.altEigen": "Önce kendi eklenen cümleler kopyalanmalı, yoksa silinir.",
   "bp.an.frist": "Mektuptaki süre: {frist}",
   "bp.an.zeile": "Mektupta şöyle yazıyor: „{zeile}“",
   "bp.an.pruefen": "Lütfen süreyi mektuptan kendin kontrol et. Metin tanıma yanılabilir.",
@@ -381,5 +382,7 @@
   "pb.frage.netz": "Fark, karardaki bir tutara eşit (örneğin bir kesinti veya başkalarına yapılan bir ödeme). Kontrol edilmeli.",
   "pb.direkt": "Bir kısmı ({wert}) doğrudan başkalarına, örneğin ev sahibine gidiyor. Hesaba daha az geliyor.",
   "pb.aufr.hochSa": "Kararda ayda {wert} tutarında bir mahsup (Aufrechnung) var. Bu olağandan fazla (sosyal yardım dairesinde (Sozialamt) genellikle en fazla 1. ihtiyaç kademesinin %30'u). Bir danışma merkeziyle kontrol edilmeli. Yukarıya mahsuptan önceki tutar yazılmalı.",
-  "pb.defekt": "Bu mektup için kaydedilen girişler okunamadı. Bir kopyası saklandı. Değerlerin yeniden girilmesi veya mektubun bir kez daha okutulması gerekiyor."
+  "pb.defekt": "Bu mektup için kaydedilen girişler okunamadı. Bir kopyası saklandı. Değerlerin yeniden girilmesi veya mektubun bir kez daha okutulması gerekiyor.",
+  "pf.st.wid": "İtiraz veya derece yükseltme",
+  "pf.st.schreiben": "Mektup"
 }

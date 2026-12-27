@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), cp = require('child_process');
 const { chromium } = require('playwright');
 const axePfad = require.resolve('axe-core/axe.min.js');
 const ROOT = path.join(__dirname, '..', '..');
-const APP = path.join(ROOT, 'dist', 'sozialleistungslotse.html');
+const APP = path.join(ROOT, 'dist', 'solo-start.html');
 let n = 0, f = 0;
 // Feste Daten kippen mit der Zeit (Frist vorbei): Bescheid immer vor 5 Tagen, erwartetes Fristende aus erweiterungen/fristen.js
 const FR = require('../../erweiterungen/fristen.js');

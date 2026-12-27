@@ -1,9 +1,8 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const KARTEN = require('./karten.js');
-const FmtN = require('../src/fmt.js');
-const html = fs.readFileSync(__dirname + '/../dist/sozialleistungslotse.html', 'utf8');
+const html = fs.readFileSync(__dirname + '/../dist/solo-start.html', 'utf8');
 const errors = [];
 const store = {};
 const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
@@ -43,7 +42,9 @@ check('Start ohne Beispielwerte: leeres Formular', d.getElementById('ek1Brutto')
 check('[hilfen-aufraeumen] Start ohne Karten und ohne Kasten „So geht\'s“', d.getElementById('cards').innerHTML === '' && cards().length === 0, d.getElementById('cards').innerHTML.slice(0, 200));
 check('Start: Beispiel-Hinweis versteckt', d.getElementById('sampleNotice').hidden === true);
 beispiel('p1');
-check(KARTEN.length + ' Ergebnis-Karten', cards().length === KARTEN.length, cards().length);
+// Rundfunk ist an eine befreiende Leistung gekoppelt (Zeile in deren Karte) oder hat eine eigene Karte, nie beides und nie keins ([rf-koppeln])
+const alleKarten = () => cards().length + (d.querySelector('#c-rundfunk') ? 0 : d.querySelector('#cards .karte-rf') ? 1 : 0) === KARTEN.length;
+check(KARTEN.length + ' Ergebnis-Karten', alleKarten(), cards().length);
 check('Beispiel 1: Wohngeld, Kinderzuschlag, Kindergeld wahrscheinlich', ['Wohngeld', 'Kinderzuschlag', 'Kindergeld'].every((n) => level(n) === 'ja'), names() + ' | ' + pills());
 check('Zusammenfassung zeigt Anzahl', /\d+ wahrscheinlich/.test(d.getElementById('count').textContent), d.getElementById('count').textContent);
 check('Unwahrscheinliche Leistungen sind eingeklappt gruppiert', d.querySelector('.neinbox') !== null && d.querySelector('.neinbox').open === false);
@@ -107,7 +108,7 @@ check('BAföG: Kind in Ausbildung, niedriges Einkommen wahrscheinlich', level('B
 setSel('pflegegrad', '3');
 check('Pflegegrad 3: Pflegegeld wahrscheinlich mit Betrag', level('Pflegegeld und Entlastungsbetrag') === 'ja' && /599/.test(card('Pflegegeld und Entlastungsbetrag').textContent));
 setChk('unterhaltFehlt', false);
-check('Unterhalt nicht fehlend: Unterhaltsvorschuss unwahrscheinlich', level('Unterhaltsvorschuss') === 'nein');
+check('Unterhalt nicht beantwortet: Unterhaltsvorschuss möglich, nicht unwahrscheinlich', level('Unterhaltsvorschuss') === 'vielleicht', level('Unterhaltsvorschuss'));
 { const g = d.getElementById('gebJahr'); g.value = '2000'; fire(g, 'input'); fire(g, 'change'); } setNum('vermoegen', 16000);
 check('Grundsicherungsgeld: Vermögen über Schonbetrag (5.000 € + 2 Kinder × 5.000 €)', level('Grundsicherungsgeld') === 'nein');
 setNum('vermoegen', 9000);
@@ -120,7 +121,7 @@ setChk('b-grundsicherungsgeld', true);
 check('Grundsicherungsgeld: Hinweis in der Wohngeld-Karte', /Du bekommst Grundsicherungsgeld/.test(d.getElementById('c-wohngeld').textContent));
 beispiel('p1');
 d.getElementById('adults2').checked = true; fire(d.getElementById('adults2'), 'change');
-check('Zwei Erwachsene werden übernommen', cards().length === KARTEN.length);
+check('Zwei Erwachsene werden übernommen', alleKarten());
 
 // ---------- Einkommen je Person: nur passende Felder, verständliche Beschriftung ----------
 beispiel('p1');
@@ -158,9 +159,10 @@ check('Große Schrift schaltet Klasse', d.getElementById('app').classList.contai
 
 // Leere Eingaben
 ['miete', 'ek1Brutto', 'ek1Netto', 'vermoegen'].forEach((k) => setNum(k, ''));
-check('Leere Felder erzeugen keinen Fehler', errors.length === 0 && cards().length === KARTEN.length, errors.join('; '));
+check('Leere Felder erzeugen keinen Fehler', errors.length === 0 && alleKarten(), errors.join('; '));
 
 // ---------- Sprachen ----------
+const { NUR_DEUTSCH } = require('../scripts/build.js'); // Statistik der Beratungsstelle: nur Deutsch (Entscheidung David 25.12.2026)
 const LANGS = ['de', 'en', 'tr', 'ar', 'ru', 'uk', 'pl', 'ro', 'fr', 'fa-AF', 'fa', 'ps', 'so'];
 LANGS.forEach((l) => {
   beispiel('p1');
@@ -169,7 +171,8 @@ LANGS.forEach((l) => {
   const app = d.getElementById('app');
   check(l + ': Sprache und Schreibrichtung gesetzt', app.getAttribute('lang') === l && app.getAttribute('dir') === dict['meta.dir']);
   check(l + ': Überschrift "Deine Angaben" übersetzt', d.getElementById('h-form').textContent === dict['h.form']);
-  const raw = [...d.querySelectorAll('[data-t]')].filter((el) => el.textContent !== dict[el.getAttribute('data-t')]);
+  // Überschriften ausgeblendeter Bereiche (Ausziehen, Schulden) haben in der Auslieferfassung keinen Text und bleiben unsichtbar
+  const raw = [...d.querySelectorAll('[data-t]')].filter((el) => !(I18N.de[el.getAttribute('data-t')] === undefined && el.closest('[hidden]'))).filter((el) => el.textContent !== (NUR_DEUTSCH.includes(el.getAttribute('data-t')) ? I18N.de : dict)[el.getAttribute('data-t')]);
   check(l + ': alle ' + d.querySelectorAll('[data-t]').length + ' beschrifteten Elemente stimmen mit dem Wörterbuch überein', raw.length === 0, raw.map((e) => e.getAttribute('data-t')).join(','));
   const visible = d.getElementById('app').textContent;
   check(l + ': keine unaufgelösten Platzhalter oder Schlüssel in der Oberfläche', !/\{\w+\}/.test(visible) && ![...d.querySelectorAll('#app *')].some((e) => e.children.length === 0 && /^(h|t|s|z|n|lvl|f|c|bz|cb|lg)\.[\w.]+$/.test(e.textContent.trim())));
@@ -234,6 +237,7 @@ check('[antraege] Wohngeld: Link auf die amtliche Seite, Satz unter dem Knopf, A
 check('[antraege] Wohngeld Bayern: Online-Antrag BayernPortal als Textlink (kein zweiter Knopf)', !!wgZeile && !!wgZeile.querySelector('.form-link2 a[href="https://www.bayernportal.de/dokumente/onlineservice/41887779239"]') && !wgZeile.querySelector('a.btn[href*="bayernportal"]'));
 const uvgZeile = d.querySelector('[data-ant="b-uvg"]');
 check('[antraege] Anschreiben-Zeile nennt den Empfänger, Brief zugeklappt', !!uvgZeile && /^An: Stadt Erlangen/.test(uvgZeile.querySelector('.ant-an').textContent) && !uvgZeile.querySelector('details.ant-zeigen').open);
+check('Druck: Mappe fragt nicht nach dem geheimen Wohnort, ein Angabenblatt mit Anschrift', !d.getElementById('mappeOg') && !d.getElementById('m-angaben-2') && /Hauptstraße 1/.test(d.getElementById('m-angaben').textContent) && !/Nur für:|Nicht abgeben/.test(d.getElementById('m-angaben').textContent));
 const pages = [...d.querySelectorAll('#mappeBody .page')];
 check('Druck: ein Brief (Unterhaltsvorschuss), Angabenblatt, Unterlagen- und Formularliste; alles nur im Druck', pages.length === 3 && pages.every((p) => p.classList.contains('nur-druck')), pages.length);
 const txt = pages.map((p) => p.textContent).join('\n');
@@ -252,10 +256,11 @@ check('Kopiertext enthält Briefe und Angabenblatt', /Betreff: Antrag auf Unterh
   check('[unterlagen] Keine Doppelungen', new Set(li).size === li.length, li.join(' | '));
   check('[unterlagen] „Für alle/mehrere Anträge“ zuerst, dann „Zusätzlich für …“', /^(Für alle Anträge|Für mehrere Anträge)$/.test(d.querySelector('#aufUnterlagen h4').textContent) && [...d.querySelectorAll('#aufUnterlagen h4')].slice(1).every((h) => /^Zusätzlich für /.test(h.textContent)), [...d.querySelectorAll('#aufUnterlagen h4')].map((h) => h.textContent).join(' | '));
   const cb = d.querySelector('#aufUnterlagen input[data-haken^="u|"]'); cb.checked = true; fire(cb, 'change');
-  check('[unterlagen] Haken zählt im Status („1 von n“) und wird gespeichert', /^1 von \d+$/.test(d.getElementById('statUnterlagen').textContent) && JSON.parse(store['lotse.haken'] || '{}')[cb.getAttribute('data-haken')] === true, d.getElementById('statUnterlagen').textContent);
+  check('[unterlagen] Haken zählt im Status („1 von n“)', /^1 von \d+$/.test(d.getElementById('statUnterlagen').textContent), d.getElementById('statUnterlagen').textContent);
+  check('[unterlagen] Haken gehört zum geöffneten Vorgang', JSON.stringify(w.SoloMehr ? (() => { let x = null; w.SoloMehr.speicher.get('lotse.haken', (v) => { x = v; }); return JSON.parse(x || '{}')[cb.getAttribute('data-haken')]; })() : null) === 'true'); // auf dem Gerät folgt er nach einem neuen Vorgang (Beispiel) erst nach lotse.vorgaenge
   cb.checked = false; fire(cb, 'change');
 }
-check('[drucken] Ein Knopf „Drucken oder teilen“ im Schritt „Abschicken“, nicht oben', d.getElementById('mappePrint').textContent === I18N.de['akt.drucken'] && !!d.getElementById('mappePrint').closest('#auf-abschicken') && d.querySelectorAll('#mappe button.btn:not(.ghost)').length === 1);
+check('[drucken] Ein Knopf „Drucken oder teilen“ im Schritt „Abschicken“, nicht oben', d.getElementById('mappePrint').textContent === I18N.de['akt.drucken'] && !!d.getElementById('mappePrint').closest('#auf-abschicken') && [...d.querySelectorAll('#mappe button.btn:not(.ghost)')].filter((b) => b.textContent !== 'Antrag ausfüllen lassen').length === 1); // je Antrag kommt in der Auslieferfassung „Antrag ausfüllen lassen“ dazu
 // Weg wechseln: andere Anträge, andere Unterlagen
 {
   const b = wegRadios().find((r) => r.value === 'b'); b.checked = true; fire(b, 'change');
@@ -391,7 +396,7 @@ setTimeout(async () => {
   const title = html.match(/<title>(.*?)<\/title>/)[1];
   check('Titel ist ein Name', title === 'SoLo – Sozialleistungslotse');
   check('Dunkelmodus doppelt definiert', (html.match(/color-scheme: dark/g) || []).length >= 2);
-  check('Kein horizontales Scrollen erzwungen', !/min-width:\s*\d{4,}px/.test(html));
+  check('Kein horizontales Scrollen erzwungen', !/[^(]min-width:\s*\d{4,}px/.test(html));
   check('Große Schrift: Kartentitel brechen lange Wörter um (kein seitliches Scrollen)', /\.card header > div \{ min-width: 0;/.test(html) && /\.card header h3 \{ overflow-wrap: anywhere; hyphens: manual;/.test(html) && /\.auf-titel \{[^}]*overflow-wrap: anywhere/.test(html) && /\.ant-zeile h4 \{[^}]*overflow-wrap: anywhere/.test(html));
   check('Logische statt physische Abstände im Formular (RTL-fähig)', !/\.money input\s*\{[^}]*padding-right/.test(html) && /inset-inline-end/.test(html));
   check('Jedes Formularfeld hat eine Beschriftung', ['miete', 'mietstufe', 'ek1Art', 'ek1Brutto', 'ek1Netto', 'ek2Art', 'ek2Brutto', 'ek2Netto', 'unterhalt', 'vermoegen', 'gebJahr', 'kindEink', 'ausbildung', 'pflegegrad', 'p-name', 'p-geb', 'p-strasse', 'p-ort', 'p-tel'].every((id) => d.querySelector('label[for="' + id + '"]')));
@@ -404,7 +409,9 @@ setTimeout(async () => {
   // 21.11.2026 (Sprachen nur bei Bedarf, Entscheidung David „A“): Die Web-Datei enthält weiter alle 13 Sprachen (offline, eine Datei),
   // aber die 12 Fremdsprachen als JSON-Datenblöcke, die erst beim Wechsel geparst werden. Ehrliche Grenzen: ganze Datei < 8 MB,
   // beim Start geparster Teil (ohne Datenblöcke) < 4 MB (David 20.12.2026) (gemessen 2,8 MB; davon PLZ-Daten, Behörden, Deutsch, Programm).
-  check('Dateigröße unter 8 MB (Bytes, alle Sprachen offline in der Datei)', Buffer.byteLength(html, 'utf8') < 8 * 1024 * 1024, (Buffer.byteLength(html, 'utf8') / 1024).toFixed(0) + ' KB');
+  // 27.12.2026: gemessen wird jetzt die Auslieferfassung statt der Vollversion. Sie enthält das Ausfüllen der Anträge (13 Sprachen, PDF-Bausteine)
+  // und war mit 9,3 MB schon vor der Umstellung größer als 8 MB, ohne dass ein Test es zeigte. Neue Grenze 12 MB (Entscheidung David 27.12.2026); der beim Start gelesene Teil bleibt unter 4 MB.
+  check('Dateigröße unter 12 MB (Bytes, alle Sprachen offline in der Datei)', Buffer.byteLength(html, 'utf8') < 12 * 1024 * 1024, (Buffer.byteLength(html, 'utf8') / 1024).toFixed(0) + ' KB');
   const sprachBloecke = html.match(/<script type="application\/json" id="solo-sprache-[^"]+">[^<]*<\/script>\n/g) || [];
   const startTeil = sprachBloecke.reduce((a, b) => a.replace(b, ''), html).replace(/<script type="application\/json" id="solo-daten-[^"]+">[^<]*<\/script>\n/g, ''); // auch Einfache Sprache (gepackt, erst bei Gebrauch)
   require('../tools/startgroesse.js').warnung(Buffer.byteLength(startTeil, 'utf8'), 'SoLo Web (beim Start geparster Teil)'); // ab 98 %: gelbe Warnung, nicht rot
@@ -574,24 +581,19 @@ setTimeout(async () => {
   if (w.Bausteine) w.Bausteine.messen(); // sonst erst im nächsten Bild (requestAnimationFrame)
   const gross = d.documentElement.classList.contains('schrift-gross');
   check('Große Schrift: html.schrift-gross gesetzt (App-Schalter an)', gross === d.getElementById('app').classList.contains('big'), d.documentElement.className);
-  // Stil 4 (Standard seit 14.12.2026, src/design.js): auf der Startseite ersetzt der Kopf „Hallo“ mit Hilfe und Zahnrad (#dwStart) die Kopfzeile mit Logo
-  // (Logo am PC im Menü oben); die Kopfzeile bleibt sichtbar versteckt im Dokument (h1 für Vorleseprogramme). Ohne Stil 4 (SoLo Pflege & Rente) wie bisher.
-  if (d.documentElement.classList.contains('design-weich')) check('Stil 4: Startseite mit Kopf „Hallo“, Hilfe und Zahnrad; Kopfzeile mit Logo sichtbar versteckt, h1 im Dokument', kopfVersteckt() && !!d.querySelector('#dwStart .dw-hallo') && !!d.getElementById('dwZahnrad') && !!d.querySelector('.top .kopf-titel h1'));
+  // Kopfzeile mit Menü und Logo (src/menue.js, David 26.12.2026) ersetzt den alten Kopf; dieser bleibt sichtbar versteckt im Dokument (h1 für Vorleseprogramme). SoLo Pflege & Rente wie bisher.
+  if (d.documentElement.classList.contains('design-weich')) check('Startseite: Kopfzeile mit Menü und Logo; alter Kopf sichtbar versteckt, h1 im Dokument', kopfVersteckt() && !!d.querySelector('#mnKopf:not([hidden]) #mnKnopf') && !!d.getElementById('mnLogo') && !!d.querySelector('.top .kopf-titel h1'));
   else check('Kopfzeile mit Logo, Name und Satz „Prüfe in etwa 5 Minuten“ auf der Startseite sichtbar (bei großer Schrift ohne Satz)', !kopfVersteckt() && (w.getComputedStyle(d.querySelector('.top .lead')).display !== 'none') === !gross && !!d.querySelector('.top .kopf-titel h1'));
   for (const a of ['leistungen', 'ordner', 'einst']) {
     if (a === 'leistungen') d.getElementById('goLeistungen').click(); else d.querySelector('#appnav button[data-ansicht="' + a + '"]').click();
     check('Kopfzeile auf „' + a + '“ ausgeblendet, h1 im Dokument, eigene Überschrift sichtbar', kopfVersteckt() && d.querySelectorAll('header.top h1').length === 1 && !!d.querySelector('#v-' + a + ' h2:not([hidden])'));
   }
   d.querySelector('#appnav button[data-ansicht="start"]').click();
-  d.getElementById('goGeld').click();
-  check('Start → Geld und Schulden: Leiste markiert Start, oben „← Zurück“ als Textknopf', sicht() === 'sparen' && navAkt() === 'start' && /← /.test(d.querySelector('#v-sparen [data-nav-zurueck]').textContent) && d.querySelector('#v-sparen [data-nav-zurueck]').classList.contains('pa-zur'));
-  d.querySelector('#v-sparen [data-nav-zurueck]').click();
-  check('Geld und Schulden „← Zurück“ führt zur Startseite', sicht() === 'start');
-  check('Startseite: eine Kachel „Geld und Schulden“, keine eigenen Kacheln für Sparen und Pfändung', !!d.getElementById('goGeld') && !d.getElementById('goSparen') && !d.getElementById('goPfaendung') && d.getElementById('goGeld').classList.contains('sk'));
+  check('Startseite: keine Kachel für Geld und Schulden, Sparen, Pfändung oder Ausziehen', !['goGeld', 'goSparen', 'goPfaendung', 'goAusziehen'].some((id) => { const k = d.getElementById(id); return k && !k.closest('[hidden]'); }), ['goGeld', 'goSparen', 'goPfaendung', 'goAusziehen'].filter((id) => d.getElementById(id)).map((id) => d.getElementById(id).outerHTML.slice(0, 160)).join());
   { // Reihenfolge der Startkacheln im DOM (= Tastatur- und Vorlese-Reihenfolge), Wunsch David 21.11.2026: Pflege direkt unter „Welche Hilfen stehen mir zu?“
     const ids = [...d.querySelectorAll('.start-raster > .sk')].map((e) => e.id).join(',');
-    // Stil 4: Check, Nächste Frist (nur mit Frist), Pflege, Brief (Pflege vor Brief: Vorgabe David 21.11./13.12.2026), Antrag ausfüllen; dann Geld, Ausziehen (nur Vollversion)
-    check('Startseite: Kachel-Reihenfolge Check, Frist, Pflege, Brief, Antrag, Geld, Ausziehen (DOM)', ids === 'goLeistungen,dwFrist,goPflege,goBriefe,dwAntrag,goGeld,goAusziehen', ids);
+    // Stil 4: Check, Nächste Frist (nur mit Frist), Pflege, Brief (Pflege vor Brief: Vorgabe David 21.11./13.12.2026), Antrag ausfüllen
+    check('Startseite: Kachel-Reihenfolge Check, Frist, Pflege, Brief, Antrag (DOM)', ids === 'goLeistungen,dwFrist,goPflege,goBriefe,dwAntrag', ids);
     check('Startseite: Pflege-Kachel behält ihre Farbe (sk-pflege)', d.getElementById('goPflege').classList.contains('sk-pflege'));
   }
   d.getElementById('goPflege').click();
@@ -599,177 +601,6 @@ setTimeout(async () => {
     check('Start → Pflege: Leiste markiert Start', navAkt() === 'start');
     d.querySelector('#pflegeAssist .pa-zur').click();
     check('Start → Pflege → „Zurück“ führt zur Startseite', sicht() === 'start');
-  }
-  // Geld und Schulden: 6 Kacheln (Form der Startseite) nach dem Ablauf der Schuldnerberatung (Konzept, Entscheidung David 20.11.2026):
-  // Es ist dringend (Krisen-Check + 5 Fälle), Was bleibt mir?, Schulden-Liste, Post vom Inkasso, Mein Geld planen (mit Sparen), Schuldnerberatung
-  {
-    setLang('de');
-    d.querySelector('#appnav button[data-ansicht="start"]').click();
-    d.getElementById('goGeld').click();
-    const box = d.getElementById('spInhalt');
-    const kacheln = () => [...box.querySelectorAll('.uk-raster > button.uk-karte')];
-    const zur = () => d.querySelector('#v-sparen [data-nav-zurueck]').click();
-    const titel = kacheln().map((b) => b.querySelector('b').textContent);
-    check('[geld] 6 Kacheln in fester Reihenfolge', titel.join('|') === ['gs.dringend', 'gs.bleibt', 'sl.h', 'gs.inkasso', 'gs.planen', 'sb.h'].map((k) => I18N.de[k]).join('|'), titel.join('|'));
-    check('[geld] Kacheln in der Form der Startseite (Symbol, Titel, Text)', kacheln().every((b) => b.querySelector('.sk-sym svg') && b.querySelector('.sk-txt b') && b.querySelector('.sk-txt span')));
-    check('[geld] weiße Unterkacheln (uk-karte im uk-raster, Design #68)', kacheln().length === 6 && kacheln().every((b) => b.classList.contains('uk-karte') && !b.classList.contains('sk')));
-    check('[geld] keine Zeile für Fachkräfte im Privatmodus', !box.querySelector('.ber-nur'));
-    check('[ux-c] Startebene „Geld und Schulden“: großer Bereichstitel, kein Aufgaben-Titel', !d.getElementById('v-sparen').classList.contains('gs-unter') && !box.querySelector('.gs-titel'));
-    // 1 Es ist dringend: Krisen-Check zuerst, dann Fälle
-    kacheln()[0].click();
-    const faelle = kacheln().map((b) => b.className.match(/gs-d-([a-z]+)/)[1]);
-    check('[geld] Es ist dringend: Krisen-Check als erste Karte, dann Konto, Strom/Gas, Mahnbescheid, Wohnung, Geldstrafe', faelle.join() === 'check,konto,strom,mahn,miete,geld', faelle.join());
-    kacheln()[3].click();
-    check('[geld] Mahnbescheid: Frist offen (kurz fett, Einzelheiten ohne Paragrafen), erster Schritt oben, Einzelheiten zugeklappt', box.querySelector('.gs-frist .gs-frist-kurz b').textContent === I18N.de['gs.d.mahn.frist.kurz'] && box.querySelector('.gs-frist .gs-frist-lang').textContent === FmtN.ohnePara(I18N.de['gs.d.mahn.frist']) && !box.querySelector('.gs-frist details') && box.querySelector('.gs-schritt p').textContent === I18N.de['gs.d.mahn.schritt'] && !box.querySelector('details[data-fall="mahn"]').open);
-    const fall = (f) => box.querySelector('[data-fall="' + f + '"] p').textContent;
-    check('[schulden-korr] Vollstreckungsbescheid: darf sofort gepfändet werden, Einspruch 2 Wochen (Notfrist), stoppt nicht von selbst; Widerspruch bis zum Vollstreckungsbescheid', /solange das Gericht noch keinen Vollstreckungsbescheid erlassen hat \(§ 694 ZPO\)/.test(fall('mahn')) && /darf sofort gepfändet werden \(§ 700 ZPO\)\. Dagegen hilft nur noch ein Einspruch\. Er muss innerhalb von 2 Wochen/.test(fall('mahn')) && /Notfrist, §§ 700, 339 ZPO/.test(fall('mahn')) && /nicht von selbst.*§ 719 ZPO/.test(fall('mahn')));
-    check('[ux-c] Seitentitel = Aufgabe: „Mahnbescheid“ als Überschrift, „Geld und Schulden“ als kleine Zeile', d.getElementById('v-sparen').classList.contains('gs-unter') && box.querySelector('.gs-titel').getAttribute('role') === 'heading' && box.querySelector('.gs-titel').textContent === I18N.de['gs.d.mahn']);
-    check('[geld] Mahnbescheid nennt die 2-Wochen-Frist mit Quelle (Paragraf in „Quellen“, UX-Audit C Nr. 18)', /2 Wochen/.test(box.querySelector('.gs-frist-lang').textContent) && !/§/.test(box.querySelector('.gs-frist').textContent) && /Gesetze auf dieser Seite: § 692 ZPO; §§ 700, 339 ZPO/.test(box.querySelector('.quellen').textContent));
-    check('[geld] Mahnbescheid: Knopf „In die Schulden-Liste eintragen“ als Hauptknopf (UX-Audit C)', !!box.querySelector('.gs-in-liste') && !box.querySelector('.gs-in-liste').classList.contains('ghost'));
-    // Aufräumen 21.11.2026: alle Fälle gleich aufgebaut – Frist, „Das tust du jetzt“, Knöpfe (Beratungsstelle zuletzt), Quellen
-    const aufbau = () => [...box.children].map((e) => (e.className.match(/pf-frage|gs-frist|gs-schritt|gs-tipps|gs-freibetrag|gs-knoepfe|quellen/) || ['?'])[0]).join();
-    check('[aufraeumen] Mahnbescheid: Reihenfolge Titel, Frist, Schritte, Knöpfe, Quellen; Beratungsstelle als letzter Knopf', aufbau() === 'pf-frage,gs-frist,gs-schritt,gs-knoepfe,quellen' && box.querySelector('.gs-knoepfe').lastChild.classList.contains('gs-zur-hilfe') && box.querySelectorAll('.gs-schritt li').length === 2 && box.querySelector('.gs-schritt h3').textContent === I18N.de['pf.jetzt.h'], aufbau());
-    zur(); kacheln()[1].click();
-    check('[aufraeumen] Konto: Schritte Umwandeln und Bescheinigung (§ 903 ZPO), Grundfreibetrag aus Rules, kein doppelter P-Konto-Tipp', aufbau() === 'pf-frage,gs-frist,gs-schritt,gs-freibetrag,gs-knoepfe,quellen' && [...box.querySelectorAll('.gs-schritt details')].map((x) => x.getAttribute('data-tipp')).join() === 'gs.d.konto.schritt,pf.tipp.bescheinigung' && /§ 903 ZPO/.test(box.querySelector('.gs-schritt li:nth-child(2) p').textContent) && box.querySelector('.gs-freibetrag td:last-child').textContent.replace(/\s/g, '') === '1.590€' && !box.querySelector('[data-tipp="sp.schulden.konto"]'), aufbau());
-    check('[aufr-geld] Konto: „Jeder darf nur ein P-Konto haben“ aufklappbar beim Schritt Umwandeln (§ 850k Abs. 3 ZPO)', /nur ein P-Konto haben \(§ 850k Abs\. 3 ZPO\)/.test(box.querySelector('.gs-schritt [data-tipp="gs.d.konto.schritt"] p').textContent) && !/nur ein P-Konto/.test(box.querySelector('.gs-schritt [data-tipp="gs.d.konto.schritt"] summary').textContent));
-    [2, 4, 5].forEach((i) => { zur(); kacheln()[i].click(); check('[aufraeumen] Fall ' + i + ': gleicher Aufbau', aufbau() === (i === 2 ? 'pf-frage,gs-frist,gs-schritt,gs-tipps,gs-knoepfe,quellen' : 'pf-frage,gs-frist,gs-schritt,gs-knoepfe,quellen'), aufbau()); });
-    zur();
-    check('[geld] „← Zurück“ aus einem Fall führt zur Auswahl „Es ist dringend“', kacheln().length === 6 && !!box.querySelector('.gs-d-check'));
-    kacheln()[2].click();
-    { const sx = [...box.querySelectorAll('details.tipp > p, .gs-frist-lang')].map((e) => e.textContent).join(' '); // Frist offen (UX-Audit C Nr. 6)
-      check('[schulden-korr] Strom/Gas: 2 Abschläge und 100 €, 4 Wochen Androhung, 8 Werktage, zinsfreie Raten (§§ 41f, 41g EnWG)', /2 Monatsabschlägen und mindestens 100 € .*§ 41f EnWG/.test(fall('strom')) && /4 Wochen vorher angedroht und 8 Werktage/.test(sx) && /zinsfrei anbieten \(§ 41g EnWG\)/.test(sx) && /Strom und Gas/.test(fall('strom')) && !/StromGVV/.test(sx));
-      check('[aufraeumen] Strom/Gas: 3 Schritte (Raten, Härte, Darlehen), Tipp „Sperre erst ab …“ darunter, ohne Wiederholung von sp.schulden.strom', [...box.querySelectorAll('.gs-schritt details')].map((x) => x.getAttribute('data-tipp')).join() === 'gs.d.strom.schritt,gs.d.strom.haerte,gs.d.strom.darlehen' && box.querySelector('.gs-tipps [data-tipp="gs.d.strom.grenze"]') && !box.querySelector('[data-tipp="sp.schulden.strom"]') && /Darlehen/.test(sx)); }
-    check('[geld] Strom/Gas: Knopf „Abschlag prüfen“', !!box.querySelector('.gs-abschlag'));
-    box.querySelector('.gs-brief').click();
-    { const tx = d.getElementById('ms-text').value; check('[ux-c] Strom/Gas: Muster mit beiden Fällen (Grundversorgung § 41g EnWG / anderer Tarif ohne Anspruch)', /Abwendungsvereinbarung mit zinsfreien Raten \(§ 41g EnWG\)/.test(tx) && /Anderer Tarif: Ich bitte um eine Ratenzahlung\./.test(tx) && box.querySelector('.gs-brief-lead').textContent === I18N.de['gs.d.strom.brief.lead']); }
-    zur();
-    zur(); kacheln()[4].click();
-    check('[schulden-korr] Mietschulden: ordentliche Kündigung kann trotz Schonfrist bestehen bleiben', /ordentlich \(mit Frist\) gekündigt.*trotz Zahlung bestehen bleiben/.test(fall('miete')) && /§ 569 BGB/.test(box.querySelector('.quellen').textContent));
-    check('[ux-c] Mietschulden: Frist-Kurztext verleitet nicht zum Abwarten, alle offenen Mieten (Rechtsprüfung 21.11.2026)', box.querySelector('.gs-frist-kurz').textContent === 'Sofort handeln. Warte nicht auf die Klage.' && /Alle offenen Mieten.*2 Monate/.test(box.querySelector('.gs-frist-lang').textContent));
-    box.querySelector('.gs-brief').click();
-    check('[ux-c] Mietschulden: Hauptknopf öffnet Muster „Antrag auf Übernahme der Mietschulden“ (Wortlaut Rechtsprüfung, Empfänger nur als Art der Stelle)', box.querySelector('.pf-frage').textContent === I18N.de['gs.d.miete.brief'] && /ich beantrage die Übernahme meiner Mietschulden, um die Wohnung zu sichern \(Jobcenter: § 22 Abs\. 8 SGB II · Sozialamt: § 36 SGB XII\)\. Mir droht der Verlust der Wohnung\./.test(d.getElementById('ms-text').value) && /\[Name der Firma oder Stelle\]/.test(d.getElementById('ms-text').value) && !d.getElementById('ms-von') && /Darlehen/.test(box.querySelector('.gs-brief-lead').textContent));
-    zur(); check('[ux-c] Zurück aus dem Muster: wieder die Seite Mietschulden', box.querySelector('.pf-frage').textContent === I18N.de['gs.d.miete'] && !!box.querySelector('.gs-frist'));
-    zur(); kacheln()[5].click();
-    check('[geld] Geldstrafe: Frist mit § 43 StGB (1 Tag für 2 Tagessätze), Schritt mit § 459a StPO und Art. 293 EGStGB', /1 Tag Haft für 2 Tagessätze/.test(box.querySelector('.gs-frist-lang').textContent) && /§ 43 StGB/.test(box.querySelector('.quellen').textContent) && /§ 459a StPO/.test(box.querySelector('.gs-schritt p').textContent) && /Art\. 293 EGStGB/.test(box.querySelector('.gs-schritt p').textContent));
-    zur();
-    // Krisen-Check: eine Frage je Bildschirm, Ergebnis höchstens 3 „zuerst“, immer „Beratungsstelle finden“ am Ende
-    kacheln()[0].click();
-    check('[krisencheck] Frage 1 von 7 mit Ja/Nein und „Weiß nicht – weiter“', /1 von 7/.test(box.querySelector('.kc-nr').textContent) && d.getElementById('kc-q').textContent === I18N.de['kc.q1'] && !!d.getElementById('kc-ja') && !!d.getElementById('kc-nein') && !!d.getElementById('kc-weiter'));
-    ['kc-ja', 'kc-nein', 'kc-ja', 'kc-ja', 'kc-ja', 'kc-weiter', 'kc-nein'].forEach((id) => d.getElementById(id).click());
-    const zuerst = [...box.querySelectorAll('ol.kc-liste:not(.kc-weiter) .uk-karte')].map((b) => b.className.match(/kc-z-([a-z]+)/)[1]);
-    const danach = [...box.querySelectorAll('ol.kc-weiter li:not(.kc-ende) .uk-karte')].map((b) => b.className.match(/kc-z-([a-z]+)/)[1]);
-    check('[krisencheck] Ergebnis: Mahnbescheid, Miete, Strom zuerst; Konto danach; am Ende Beratungsstelle finden', zuerst.join() === 'mahn,miete,strom' && danach.join() === 'konto' && !!box.querySelector('.kc-ende .kc-z-finden'), zuerst.join() + '|' + danach.join());
-    check('[ux-c] Krisen-Check-Ergebnis: eine Überschrift, Beratung als 5. Schritt', !box.textContent.includes(I18N.de['kc.h']) && box.querySelectorAll('.pf-frage').length === 1 && box.querySelector('ol.kc-weiter').lastChild.querySelector('.kc-z-finden') && box.querySelector('ol.kc-weiter').start === 4);
-    check('[ux-c] Krisen-Check-Ergebnis: je Karte Frist oder Grund', box.querySelector('.kc-z-mahn').textContent.includes(I18N.de['gs.d.mahn.frist.kurz']) && box.querySelector('.kc-z-miete').textContent.includes(I18N.de['gs.d.miete.frist.kurz']) && box.querySelector('.kc-z-konto').textContent.includes(I18N.de['gs.d.konto.frist.kurz']));
-    box.querySelector('.kc-z-miete').click();
-    check('[krisencheck] Ergebniskarte springt in den Fall', box.querySelector('.pf-frage').textContent === I18N.de['gs.d.miete']);
-    zur(); zur();
-    check('[geld] zweimal „← Zurück“: wieder bei den 6 Kacheln', kacheln().length === 6 && !!box.querySelector('.gs-inkasso'));
-    // 4 Post vom Inkasso
-    kacheln()[3].click();
-    check('[inkasso] Unterkarten: Stimmt der Brief?, Schreiben, Raten anbieten, Gelber Umschlag', kacheln().map((b) => b.className.match(/gs-i-([a-z]+)/)[1]).join() === 'pruef,schreiben,rate,gelb');
-    kacheln()[0].click();
-    const ipH = [...box.querySelectorAll('.ip-liste input[type=checkbox]')];
-    check('[inkasso] Prüfliste: 6 Haken nach § 13a RDG, ohne Fundstelle im Privatmodus, 3 Warnungen', ipH.length === 6 && !box.querySelector('.ber-nur') && box.querySelectorAll('.ip-warn').length === 3);
-    check('[inkasso] Prüfliste: Hinweis „Erste Einschätzung, keine Rechtsberatung“ immer sichtbar (Prüfung 20.11.2026)', !!box.querySelector('.ip-hinweis') && /keine Rechtsberatung/.test(box.querySelector('.ip-hinweis').textContent));
-    check('[inkasso] Prüfliste: Tipps zusammen, Hinweis „keine Rechtsberatung“ erst nach dem letzten Tipp (Aufräumen 21.11.2026)', box.querySelector('.ip-hinweis').previousElementSibling.getAttribute('data-fall') === 'inkasso' && box.querySelector('.ip-hinweis').nextElementSibling.classList.contains('quellen'));
-    check('[ux-c] Prüfliste ohne Haken: keine zweite Liste derselben 6 Punkte', box.querySelectorAll('#ip-erg li').length === 0 && d.getElementById('ip-erg').textContent === '' && box.textContent.split(I18N.de['ip.1']).length === 2);
-    ipH[0].checked = true; ipH[0].dispatchEvent(new w.Event('change', { bubbles: true }));
-    check('[ux-c] Prüfliste mit 1 Haken: „Nicht angehakt: 5 von 6“, Knopf zur Forderungsaufstellung, keine Liste', /^Nicht angehakt: 5 von 6 Punkten\./.test(d.getElementById('ip-erg').textContent) && !!d.getElementById('ip-zum-schreiben') && box.querySelectorAll('#ip-erg li').length === 0);
-    ipH.forEach((c) => { c.checked = true; c.dispatchEvent(new w.Event('change', { bubbles: true })); });
-    check('[inkasso] alle Haken: kein Urteil über die Forderung', d.getElementById('ip-erg').textContent === I18N.de['ip.erg.alle'] && !d.getElementById('ip-zum-schreiben'));
-    zur(); box.querySelector('.gs-i-gelb').click();
-    check('[aufr-geld] Gelber Umschlag: öffnet direkt die Seite Mahnbescheid (keine zweite Fassung)', box.querySelector('.pf-frage').textContent === I18N.de['gs.d.mahn'] && !!box.querySelector('.gs-frist') && box.querySelectorAll('.gs-i-gelb').length === 0);
-    zur();
-    check('[aufr-geld] Gelber Umschlag: „Zurück“ führt zu „Post vom Inkasso“', !!box.querySelector('.gs-i-pruef') && !!box.querySelector('.gs-i-gelb'));
-    kacheln()[1].click();
-    check('[aufr-geld] Schreiben an Gläubiger: 3 Muster, keine P-Konto-Bescheinigung (steht unter „Was bleibt mir?“)', kacheln().map((b) => b.className.match(/ms-([a-z]+)/)[1]).join() === 'geduld,aufst,wider' && !box.querySelector('.ms-pkonto'));
-    kacheln()[1].click();
-    const ta = d.getElementById('ms-text');
-    check('[schreiben] Forderungsaufstellung: deutscher Text mit Lücken, Hinweis „keine Rechtsberatung“', ta && ta.lang === 'de' && /§ 13a Abs\. 1 und 2/.test(ta.value) && /\[Anschrift aus dem Brief\]/.test(ta.value) && /keine Rechtsberatung/.test(box.querySelector('.ms-hinweis').textContent));
-    check('[aufr-geld] „Die Anschrift fehlt noch“ nicht schon vor der Eingabe', !(() => { const o = d.getElementById('ms-ohne-adr'); return !o.hidden && !o.closest('.ms-ohne-box').hidden; })());
-    w.print = () => {}; d.getElementById('ms-aus').click();
-    check('[aufr-geld] „Die Anschrift fehlt noch“ erst beim Drucken/Teilen, wenn die Anschrift leer ist', (() => { const o = d.getElementById('ms-ohne-adr'); return !o.hidden && !o.closest('.ms-ohne-box').hidden; })() && d.getElementById('ms-ohne-adr').textContent === I18N.de['ms.ohneAdr']);
-    { const aIn = d.getElementById('ms-adr'); aIn.value = 'Musterstraße 1'; aIn.dispatchEvent(new w.Event('input', { bubbles: true })); }
-    check('[aufr-geld] Anschrift eingetragen: Hinweis verschwindet', !(() => { const o = d.getElementById('ms-ohne-adr'); return !o.hidden && !o.closest('.ms-ohne-box').hidden; })());
-    d.documentElement.classList.remove('druckt-brief');
-    const gIn = d.getElementById('ms-g'); gIn.value = 'Muster <b>Inkasso</b> GmbH'; gIn.dispatchEvent(new w.Event('input', { bubbles: true }));
-    check('[schreiben] Eingabe nur als Text eingesetzt', /Muster <b>Inkasso<\/b> GmbH/.test(ta.value) && !box.querySelector('b b'));
-    zur();
-    check('[schreiben] „← Zurück“ führt zur Wahl des Musters', !!box.querySelector('.ms-geduld'));
-    zur(); zur();
-    // 5 Mein Geld planen: Haushaltsplan, darunter Sparen im Alltag („Abschlag prüfen“ steht seit 1.9 auf den Seiten „Strom“ und „Heizen“)
-    kacheln()[4].click();
-    check('[geld] Mein Geld planen: Haushaltsplan, dann Überschrift „Geld sparen im Alltag“ (kein Abschlag hier)', !!box.querySelector('.gs-p-hh') && !box.querySelector('.gs-p-abschlag') && box.querySelector('.gs-sparen-h').textContent === I18N.de['sp.h']);
-    const th = [...box.querySelectorAll('[class*="gs-t-"]')].map((b) => b.className.match(/gs-t-([a-z]+)/)[1]);
-    check('[geld] Sparen im Alltag: Strom, Heizen, Essen, Verträge (Kacheln)', th.join() === 'strom,heizen,essen,vertraege', th.join());
-    box.querySelector('.gs-t-vertraege').click();
-    check('[geld] Verträge ohne Schulden-Text (Sperre steht nur unter „Es ist dringend“)', !/41g/.test(box.textContent) && box.querySelectorAll('.sp-tipps li').length === 4);
-    { const tp = [...box.querySelectorAll('details.tipp')]; check('[geld-tipp] Jeder Tipp: Symbol + kurzer Satz (höchstens 12 Wörter), ausführlicher Text zugeklappt', tp.length === 4 && tp.every((x) => x.querySelector('summary .tipp-sym svg') && x.querySelector('.tipp-kurz').textContent.split(/\s+/).length <= 12 && !x.open && x.querySelector('p').textContent.length > x.querySelector('.tipp-kurz').textContent.length), tp.map((x) => x.querySelector('.tipp-kurz').textContent)); }
-    zur(); box.querySelector('.gs-t-essen').click();
-    { const vz = d.getElementById('sp-vz'); check('[geld] Essen: keine eigenen Rezepte, Linkkarte zur Verbraucherzentrale (öffnet extern)', !!vz && vz.href === 'https://www.verbraucherzentrale.de/lebensmittel/so-geht-gesunde-ernaehrung-mit-wenig-geld-96404' && vz.target === '_blank' && /Verbraucherzentrale/.test(vz.textContent) && !box.querySelector('.rezept') && !/Rezept/.test(box.textContent)); }
-    zur(); zur();
-    // 6 Schuldnerberatung
-    kacheln()[5].click();
-    check('[aufr-geld] Unterkarten: finden, Bis zum Termin, Mappe, Ablauf (keine eigene Kachel „unseriöse Anbieter“)', kacheln().map((b) => b.className.match(/gs-h-([a-z]+)/)[1]).join() === 'finden,termin,mappe,ablauf');
-    kacheln()[0].click();
-    check('[beratung-kachel] Beratungsstelle finden: ein Text (sl.hilfe.*) und Warnung vor unseriösen Anbietern', box.querySelector('.gs-beratung p').textContent === I18N.de['sl.hilfe.4'] && ['sl.hilfe.1', 'sl.hilfe.2', 'sl.hilfe.3', 'sl.hilfe.4', 'sl.hilfe.5'].every((k) => box.textContent.includes(I18N.de[k])) && !!box.querySelector('details[data-fall="unserioes"]'));
-    { const su = d.getElementById('sb-suche'), offen = [...box.querySelectorAll('.gs-beratung > p')].map((x) => x.textContent);
-      check('[ux-c] Beratungsstelle finden: Link zur Stellensuche (extern), nur 2 kurze Absätze offen, Suche und Jobcenter/Sozialamt zugeklappt', !!su && su.href === 'https://www.meine-schulden.de/hilfe-finden/stellensuche' && su.target === '_blank' && su.textContent.includes(I18N.de['sb.finden.link']) && su.closest('.gs-beratung') && offen.join('|') === I18N.de['sl.hilfe.4'] + '|' + I18N.de['sl.hilfe.5'] && box.querySelectorAll('details.gs-finden-mehr').length === 2 && [...box.querySelectorAll('details.gs-finden-mehr')].every((x) => !x.open) && box.querySelector('details.gs-finden-mehr').textContent.includes(I18N.de['sl.hilfe.1'])); }
-    check('[schulden] Quellenzeile nennt Verbraucherzentralen, BAG-SB, Caritas/Diakonie und AG SBV', /Verbraucherzentralen.*BAG-SB.*Caritas.*Diakonie.*AG SBV/.test(box.textContent));
-    zur(); kacheln()[1].click();
-    check('[beratung-kachel] Bis zum Termin: 6 Haken, Sprünge zu Geduld-Brief, P-Konto, Liste, Haushaltsplan', box.querySelectorAll('.sb-haken input').length === 6 && box.querySelectorAll('.sb-zeile button').length === 4);
-    check('[ux-c] Bis zum Termin: Knopftexte nennen das Ziel (kein „Öffnen“)', [...box.querySelectorAll('.sb-zeile button')].map((b) => b.textContent).join('|') === [I18N.de['ms.geduld'], I18N.de['sp.schulden.pf'], I18N.de['sl.h'], I18N.de['hb.kachel']].join('|'));
-    d.getElementById('sb-w-3').click();
-    check('[beratung-kachel] Haken wird je Vorgang gespeichert (lotse.beratung-haken)', /"3":true/.test(store['lotse.beratung-haken'] || ''), store['lotse.beratung-haken']);
-    zur(); kacheln()[2].click();
-    check('[beratung-kachel] Beratungsmappe: 8 Unterlagen zum Abhaken, Ordner-Anleitung, Knopf „Mappe drucken“', box.querySelectorAll('.sb-haken input').length === 8 && !!box.querySelector('[data-tipp="sb.ordner"]') && !!d.getElementById('sb-druck'));
-    zur(); zur();
-    check('[geld] Zurück aus Schuldnerberatung → Kacheln', kacheln().length === 6);
-    // Alle Ebenen in allen Sprachen ohne Rohschlüssel
-    const roh = [];
-    const ebenen = [[], [0], [0, 0], [0, 5], [3], [3, 0], [3, 1], [3, 1, 2], [3, 3], [4], [5], [5, 1], [5, 2], [5, 3]];
-    Object.keys(I18N).forEach((l) => {
-      setLang(l);
-      ebenen.forEach((weg) => {
-        let n = 0; while ((!box.querySelector('.gs-inkasso')) && n++ < 6) zur();
-        weg.forEach((i) => kacheln()[i].click());
-        if (/\b(gs|sp|pf|home|kc|ip|ms|sb|pl)\.[a-z]|undefined/.test(box.textContent)) roh.push(l + ':' + weg.join('-'));
-      });
-    });
-    check('[geld] In allen 13 Sprachen ohne Rohschlüssel', roh.length === 0, roh.join());
-    setLang('de');
-    { let n = 0; while (!box.querySelector('.gs-inkasso') && n++ < 6) zur(); }
-    // Konto gepfändet → Pfändungsrechner (Konto) → nach dem Ergebnis „Schuldnerberatung“ → Zurück eine Ebene hoch
-    kacheln()[0].click(); kacheln()[1].click();
-    check('[geld] Konto gepfändet: Knopf „Bescheinigung für das P-Konto“', !!box.querySelector('.gs-besch'));
-    box.querySelector('.sp-rechner').click();
-    check('[geld] Konto gepfändet führt zum Pfändungsrechner (Konto)', d.getElementById('app').getAttribute('data-ansicht') === 'pfaendung');
-    const pfB = () => [...d.querySelectorAll('#pfInhalt button')];
-    check('[geld] Pfändungsrechner: vor dem Rechnen kein Knopf „Schuldnerberatung“', !d.querySelector('#pfInhalt .pf-zur-hilfe'));
-    pfB().find((b) => b.textContent === '0').click();
-    pfB().find((b) => b.textContent === '0').click();
-    const jetztK = [...d.querySelectorAll('#pfInhalt .pf-jetzt li p')].map((x) => x.textContent);
-    check('[schulden-korr] Konto: Umwandeln innerhalb eines Monats schützt auch gesperrtes Guthaben (§ 899 Abs. 1 ZPO)', jetztK[0] === I18N.de['pf.tipp.umwandeln'] && /innerhalb eines Monats.*schon gesperrte Guthaben geschützt \(§ 899 Abs\. 1 ZPO\)/.test(jetztK[0]), jetztK[0]);
-    const erg = d.querySelector('#pfInhalt .pf-zahl'), tk = d.querySelector('#pfInhalt .pf-zur-hilfe');
-    check('[geld] Nach dem Rechnen: Knopf „Schuldnerberatung“ unter dem Ergebnis', !!erg && !!tk && tk.textContent === I18N.de['sb.finden'] && !d.querySelector('#pfInhalt .pf-tab') && (erg.compareDocumentPosition(tk) & w.Node.DOCUMENT_POSITION_FOLLOWING));
-    tk.click();
-    check('[geld] Knopf öffnet „Beratungsstelle finden“ (ein Name je Ziel, UX-Audit C)', d.getElementById('app').getAttribute('data-ansicht') === 'sparen' && !!d.getElementById('sb-suche'));
-    zur(); check('[ux-c] Zurück aus „Beratungsstelle finden“: Kacheln der Schuldnerberatung', !!box.querySelector('.gs-h-termin'));
-    zur();
-    check('[geld] Zurück aus „Schuldnerberatung“: 6 Kacheln (kein Kreis zum Rechner)', sicht() === 'sparen' && kacheln().length === 6);
-    zur();
-    check('[geld] Zurück von den 6 Kacheln: Startseite', sicht() === 'start');
-    // Pfändung: dritte Karte „Bescheinigung für das P-Konto“ (Musterschreiben § 903 ZPO)
-    d.getElementById('goGeld').click(); kacheln()[1].click();
-    { let n = 0; while (!d.querySelector('#pfInhalt .pf-w-lohn') && n++ < 5) d.querySelector('#v-pfaendung [data-nav-zurueck]').click(); } // Rechner merkt sich den letzten Schritt
-    const pfW = d.querySelector('#pfInhalt .pf-w-besch');
-    check('[pfaendung] Dritte Karte „Bescheinigung für das P-Konto“', !!pfW && pfW.querySelector('b').textContent === I18N.de['ms.pkonto']);
-    pfW.click();
-    check('[pfaendung] Bescheinigung: Schreiben nach § 903 ZPO, Laienansicht ohne Paragraf im Hinweis', /§ 903 ZPO/.test(d.getElementById('ms-text').value) && !/§/.test(d.querySelector('#pfInhalt p.hint').textContent));
-    d.querySelector('#v-pfaendung [data-nav-zurueck]').click();
-    check('[pfaendung] Zurück: wieder die Wahl', !!d.querySelector('#pfInhalt .pf-w-lohn'));
-    d.querySelector('#appnav button[data-ansicht="start"]').click();
   }
   // Leistungs-Check: Weg wählen (src/schritte.js, ausführlich in test/test-schritte.js)
   {

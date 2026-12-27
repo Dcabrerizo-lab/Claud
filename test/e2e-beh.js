@@ -5,7 +5,7 @@ const KARTEN = require('./karten.js');
 const { warteAppBereit } = require('./warten.js');
 const SHARD = require('./shard.js'); // SHARD=k/n: nur jede n-te Sprache (Fälle davor laufen in jedem Teil)
 const out = []; const ok = (n, c, x) => out.push((c ? 'ok   ' : 'FAIL ') + n + (c ? '' : ' ' + (x || '')));
-const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html');
+const file = process.argv[2] || (__dirname + '/../dist/solo-start.html');
 (async () => {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 390, height: 900 }, locale: 'de-DE', deviceScaleFactor: 1 });
@@ -34,13 +34,13 @@ const file = process.argv[2] || (__dirname + '/../dist/sozialleistungslotse.html
   ok('Ausgeblendete Angaben werden zurückgesetzt', (await p.inputValue('#gdb')) === '');
   const ov = await p.evaluate(() => { const o = document.getElementById('overview'); const links = [...o.querySelectorAll('a')]; return { hidden: o.hidden, n: links.length, ziele: links.every((a) => document.querySelector(a.getAttribute('href'))) }; });
   ok('Keine Häkchen-Leiste über dem Ergebnis, nur die Karten', ov.hidden && ov.n === 0, JSON.stringify(ov));
-  const ordnung = await p.evaluate(() => { const t = document.getElementById('together'); const c = document.getElementById('cards'); return !t.innerHTML || (t.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
+  const ordnung = await p.evaluate(() => { const t = document.getElementById('together'); const c = document.querySelector('#cards article.card'); return !t || (t.compareDocumentPosition(c) & Node.DOCUMENT_POSITION_FOLLOWING) > 0; });
   ok('Hinweise ("Beachten") stehen vor den Karten', ordnung);
   // neue Felder vorhanden und befüllt
   const opts = (id) => p.evaluate((i) => [...document.getElementById(i).options].map((o) => o.value + '|' + o.textContent), id);
   ok('GdB-Auswahl hat 12 Einträge (mit „beantragt“)', (await opts('gdb')).length === 12);
   ok('Person-Auswahl hat 4 Einträge', (await opts('bhPerson')).length === 4);
-  ok('Alle Karten (' + KARTEN.length + ') da', (await p.locator('#cards .card').count()) === KARTEN.length);
+  ok('Alle Karten (' + KARTEN.length + ') da', await p.evaluate((soll) => { const n = document.querySelectorAll('#cards .card').length, eigen = !!document.getElementById('c-rundfunk'), zeile = !!document.querySelector('#cards .karte-rf'); return eigen !== zeile && n + (zeile ? 1 : 0) === soll; }, KARTEN.length)); // Rundfunkbeitrag: eigene Karte oder Zeile bei der Hauptleistung ([rf-koppeln])
 
   // Fall 1: volljähriges Kind, Behinderung vor 25, GdB 100
   await sel('bhPerson', 'erwVor25'); await p.check('#bhSelbst'); await sel('gdb', '100');

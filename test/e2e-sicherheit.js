@@ -7,7 +7,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 const { warteGespeichert, leereSeite } = require('./warten.js');
-const APP = 'file://' + path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html');
+const APP = 'file://' + path.join(__dirname, '..', 'dist', 'solo-start.html');
 let n = 0, fails = 0;
 const ok = (name, c, x) => { n++; if (!c) { fails++; console.log('FAIL', name, x === undefined ? '' : String(JSON.stringify(x)).slice(0, 600)); } else console.log('ok  ', name); };
 const warte = (p, fn, arg, ms) => p.waitForFunction(fn, arg, { timeout: ms || 15000 });
@@ -32,6 +32,9 @@ const warte = (p, fn, arg, ms) => p.waitForFunction(fn, arg, { timeout: ms || 15
   ok('[geraet-web] Umstellung: alle lotse.*-Werte in localStorage verschlüsselt (SOLOG1:)', Object.keys(roh).filter((k) => k.startsWith('lotse.')).length >= 3 && Object.entries(roh).filter(([k]) => k.startsWith('lotse.')).every(([, v]) => v.startsWith('SOLOG1:')), roh);
   ok('Umstellung: kein Klartext mehr im Speicher', !JSON.stringify(roh).includes('Erika') && !JSON.stringify(roh).includes('90542'));
   ok('Sprache bleibt lesbar vor dem Start (lotse-lang im Klartext, nichts Persönliches)', roh['lotse-lang'] === 'de');
+  // Nach dem Update öffnet SoLo leer (frischer Start, 27.12.2026); „Mit den letzten Angaben weitermachen“ holt die alten Angaben zurück
+  await warte(p, () => document.getElementById('startWeiter') && !document.getElementById('startWeiter').hidden);
+  await p.evaluate(() => document.getElementById('startWeiter').click());
   await warte(p, () => document.getElementById('miete') && document.getElementById('miete').value === '640');
   ok('Umstellung: alte Angaben sind nach dem Update da (Miete 640)', true);
   // Schlüssel: in IndexedDB, nicht exportierbar

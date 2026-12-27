@@ -121,6 +121,7 @@ async function privat(ref, lic) {
   A.klick($('pf-wid-mach')); await warte(20);
   ref.schritt('privat 8: Widerspruch im Namen der gepflegten Person', pflegeBild(A));
   check('[kette-bild-pflege] privat: Vertretung → Hinweis Vollmacht und Name im Schreiben', /Vollmacht/.test(A.txt('pf-frist')) && /Erna Beispiel/.test($('pf-wid-text').value), A.txt('pf-frist'));
+  await warte(400); // gespeichert wird 300 ms nach dem Erstellen; danach nimmt jede Änderung das Schreiben nur von der Seite, im Vorgang bleibt es [pf-alt]
   A.klick($('pf-vers-p')); fire(A, $('pf-vers-p'), 'change'); await warte(20);
   ref.schritt('privat 9: privat versichert gewählt', pflegeBild(A));
   A.klick($('pf-vers-g')); fire(A, $('pf-vers-g'), 'change'); A.klick($('pf-wer-s')); fire(A, $('pf-wer-s'), 'change');
@@ -165,10 +166,14 @@ async function privat(ref, lic) {
   check('[kette-bild-pflege-rest] „Alles leeren“: „Wer schreibt?“ und gepflegte Person bleiben, Art zurück auf Widerspruch', $('pf-wer-v').checked && $('pf-gepflegt').value === 'Erna Beispiel' && $('pf-art-w').checked && A.txt('pf-copy-msg') === '', [$('pf-wer-v').checked, $('pf-gepflegt').value, $('pf-art-w').checked]);
   check('[kette-bild-pflege-rest] privat: „Alles leeren“ entfernt Werte, Karten, Schreiben, Frist und die Angaben des Briefs (Kasse, Datum, Nummer)', $('pf-wid-liste').children.length === 0 && $('pf-wid-text').hidden && $('pf-wid-text').value === '' && $('pf-1.1').value === '' && $('pf-datum').value === '' && $('pf-kasse').value === '' && $('pf-vnr').value === '' && A.txt('pf-frist') === '' && $('pf-ber').hidden, [$('pf-wid-liste').children.length, $('pf-datum').value, $('pf-kasse').value, A.txt('pf-frist')]);
   // Fehlerart „Rest des vorigen Briefs“: nach dem Leeren von Hand eintragen → das Schreiben enthält nichts vom vorigen Brief
-  A.setze('pf-datum', '2026-12-01', 'change'); A.klick($('pf-wid-mach')); await warte(10);
-  // anderer Bescheid ohne Nummer: Das gespeicherte erste Schreiben könnte einer anderen Person gehören → erst nach „Ersetzen“ (Entscheidung David 20.12.2026)
-  check('[kette-bild-pflege-rest] privat: anderer Bescheid von Hand → Nachfrage vor dem Ersetzen, noch kein neues Schreiben', !!$('pf-ersetzen-ja') && $('pf-wid-text').hidden);
-  if ($('pf-ersetzen-ja')) A.klick($('pf-ersetzen-ja')); await warte(10);
+  A.setze('pf-datum', '2026-12-01', 'change');
+  // Gespeichert ist das Schreiben für Erna Beispiel (Schritt 8). Es ist längst von der Seite verschwunden (Angaben geändert, [pf-alt]), liegt aber noch im Vorgang.
+  // Andere Person → Nachfrage, das gespeicherte bleibt; dieselbe Person → keine Frage (Entscheidung David 20.12.2026)
+  const gespeichert = () => A.w.SoloMehr.schreibenText('pf');
+  A.setze('pf-gepflegt', 'Otto Anders'); A.klick($('pf-wid-mach')); await warte(10);
+  check('[kette-bild-pflege-rest] privat: anderer Bescheid von Hand für eine andere Person → Nachfrage vor dem Ersetzen, noch kein neues Schreiben, das gespeicherte bleibt', !!$('pf-ersetzen-ja') && $('pf-wid-text').hidden && /Erna Beispiel/.test(gespeichert()) && !/Otto/.test(gespeichert()), gespeichert().slice(0, 300));
+  if ($('pf-ersetzen-nein')) A.klick($('pf-ersetzen-nein')); A.setze('pf-gepflegt', 'Erna Beispiel'); A.klick($('pf-wid-mach')); await warte(10);
+  check('[kette-bild-pflege-rest] privat Gegenprobe: dieselbe Person → keine Nachfrage, neues Schreiben da', !$('pf-ersetzen-ja') && !$('pf-wid-text').hidden);
   check('[kette-bild-pflege-rest] privat: nach dem Leeren kein Rest im Schreiben (keine Kasse, keine Nummer, Frist aus dem neuen Datum)', !/Muster-Pflegekasse|X999999999/.test($('pf-wid-text').value) && /Widerspruch bis 05\.01\.2027/.test(A.txt('pf-frist')), [A.txt('pf-frist'), $('pf-wid-text').value.slice(0, 300)]);
   ref.schritt('privat 13b: nach dem Leeren von Hand Datum 01.12.2026', pflegeBild(A));
   check('[kette-bild-pflege-rest] zweiter Brief der Angehörigen: im Namen der gepflegten Person (nicht Ich-Form der gepflegten Person), Vollmacht-Hinweis', /Erna Beispiel/.test($('pf-wid-text').value) && /Vollmacht/.test(A.txt('pf-frist')), [$('pf-wid-text').value.slice(0, 400), A.txt('pf-frist')]);
@@ -182,6 +187,8 @@ async function privat(ref, lic) {
   ref.schritt('privat 14: Bescheid vor 70 Tagen (Frist vorbei)', pflegeBild(A));
   check('[kette-bild-pflege] privat: Frist vorbei → Kasten mit „Überprüfung beantragen“', !!$('pf-ue-mach') && !$('pf-zugang-box').hidden, A.txt('pf-vorbei').slice(0, 200));
   A.klick($('pf-ue-mach')); await warte(20);
+  check('[kette-bild-pflege-rest] privat: Überprüfung für sich, gespeichert ist das Schreiben für Erna Beispiel → Nachfrage', !!$('pf-ersetzen-ja') && $('pf-wid-text').hidden && /Erna Beispiel/.test(gespeichert()), gespeichert().slice(0, 300));
+  if ($('pf-ersetzen-ja')) A.klick($('pf-ersetzen-ja')); await warte(20);
   ref.schritt('privat 15: Überprüfungsantrag', pflegeBild(A));
   check('[kette-bild-pflege] privat: Überprüfungsantrag (§ 44 SGB X), kein „hilfsweise“', /44 SGB X/.test($('pf-wid-text').value) && !/hilfsweise/i.test($('pf-wid-text').value), $('pf-wid-text').value.slice(0, 600));
   A.klick($('pf-wid-mach')); await warte(20);

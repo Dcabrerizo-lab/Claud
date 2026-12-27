@@ -25,7 +25,7 @@ const KATALOG = path.join(ROOT, 'test', 'pruefbibliothek', 'katalog.json');
 const BEREICHE = ['Rechnen/Recht', 'Brief/Fristen', 'Pflege', 'Bedienung', 'Sprachen', 'Technik/Sicherheit', 'Store', 'Rechtstexte/Vertrieb'];
 const ARTEN = ['automatisch', 'teilweise', 'manuell', 'luecke'];
 const RISIKEN = ['hoch', 'mittel', 'niedrig'];
-const FASSUNGEN = ['start', 'voll', 'pflege'];
+const FASSUNGEN = ['start']; // nur die Auslieferfassung (David 27.12.2026)
 const WER = ['github', 'claude', 'opus', 'fable', 'david'];
 const PFLICHT = ['id', 'bereich', 'pruefung', 'herkunft', 'art', 'risiko', 'test', 'fassungen', 'wer', 'stufe', 'turnus'];
 const ERLAUBT = new Set([...PFLICHT, 'warumManuell', 'status', 'label', 'hinweis', 'nurPR']);
@@ -45,7 +45,7 @@ const NPM_LAUF = { 'test:erweiterungen': { job: 'regeln', schritt: 'Erweiterunge
   'test:app': { job: 'browser', schritt: 'Test test:app', befehl: 'skript: test:app' } };
 // Höchstalter (Tage) des letzten Laufs auf main bei Workflows mit Zeitplan; älter = gelb („veraltet“). Ohne Zeitplan: nur auf Anstoß (vor Version).
 const MAX_TAGE = { 'ci.yml': 8, 'schwer.yml': 8, 'fallbibliothek-mutation.yml': 8, 'bildvergleich.yml': 8, 'sicherheit-abhaengigkeiten.yml': 8,
-  'link-pruefung.yml': 8, 'gesetze-waechter.yml': 8, 'pruefbibliothek.yml': 8, 'browser-engines.yml': 8, 'layout-waechter.yml': 8, 'android-alt.yml': 8, 'amtliche-rechner.yml': 35, 'behoerden-pvog.yml': 35 };
+  'link-pruefung.yml': 8, 'gesetze-waechter.yml': 8, 'vordruck-waechter.yml': 8, 'pruefbibliothek.yml': 8, 'browser-engines.yml': 8, 'layout-waechter.yml': 8, 'android-alt.yml': 8, 'amtliche-rechner.yml': 35, 'behoerden-pvog.yml': 35 };
 const ZEICHEN = { gruen: '🟢', gelb: '🟡', rot: '🔴', neutral: '⚪', hand: '✋' };
 
 const lies = (f) => fs.readFileSync(f, 'utf8');

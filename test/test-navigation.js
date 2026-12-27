@@ -7,7 +7,7 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const Navigation = require('../src/navigation.js');
-const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 let fehler = 0, n = 0;
 const check = (name, ok, info) => { n++; if (!ok) { fehler++; console.log('FAIL [nav] ' + name + (info !== undefined ? ' -> ' + JSON.stringify(info) : '')); } };
 const warte = (ms) => new Promise((r) => setTimeout(r, ms || 30));
@@ -91,18 +91,6 @@ const start = (s) => klick(s, s.d.querySelector('#appnav [data-ansicht=start]'))
       ['Leistungs-Check Schritt für Schritt: Frage 2', () => { klick(s, $('goLeistungen')); const w1 = d.querySelector('#schritte .sf-w1'); if (w1) klick(s, w1); const o = d.querySelector('#schritte .es-wahl button'); if (o) klick(s, o); }, 'leistungen', 'leistungen'],
       ['Brief: Absender-Auswahl', () => klick(s, $('goBriefe')), 'briefe', 'start'],
       ['Brief: Kachel Jobcenter', () => { klick(s, $('goBriefe')); klick(s, $('brief-jc')); }, 'briefe', 'briefe'],
-      ['Geld und Schulden', () => klick(s, $('goGeld')), 'sparen', 'start'],
-      ['Geld: Es ist dringend', () => { klick(s, $('goGeld')); klick(s, d.querySelector('#spInhalt .gs-dringend')); }, 'sparen', 'sparen'],
-      ['Geld: Dringend – Konto gepfändet', () => { klick(s, $('goGeld')); klick(s, d.querySelector('#spInhalt .gs-dringend')); klick(s, d.querySelector('#spInhalt .gs-d-konto')); }, 'sparen', 'sparen'],
-      ['Geld: Sparen im Alltag', () => { klick(s, $('goGeld')); klick(s, d.querySelector('#spInhalt .gs-sparen')); }, 'sparen', 'sparen'],
-      ['Geld: Sparen – Thema', () => { klick(s, $('goGeld')); klick(s, d.querySelector('#spInhalt .gs-sparen')); klick(s, d.querySelector('#spInhalt .gs-t-strom')); }, 'sparen', 'sparen'],
-      ['Geld: Kostenlose Hilfe', () => { klick(s, $('goGeld')); klick(s, d.querySelector('#spInhalt .gs-hilfe')); }, 'sparen', 'sparen'],
-      ['Geld: Was bleibt mir? (Pfändung)', () => { klick(s, $('goGeld')); klick(s, d.querySelector('#spInhalt .gs-bleibt')); }, 'pfaendung', 'sparen'],
-      ['Pfändung (direkt)', () => hash(s, 'pfaendung'), 'pfaendung', 'start'],
-      ['Haushaltsplan', () => hash(s, 'haushalt'), 'haushalt', 'start'],
-      ['Schulden-Liste', () => hash(s, 'schulden'), 'schulden', 'start'],
-      ['Ich ziehe aus', () => klick(s, $('goAusziehen')), 'ausziehen', 'start'],
-      ['Ich ziehe aus: Unterseite', () => { klick(s, $('goAusziehen')); klick(s, d.querySelector('[data-az-geh]')); }, 'ausziehen', 'ausziehen'],
       ['Pflege-Auswahl', () => klick(s, $('goPflege')), 'pflegestart', 'start'],
       ['Pflege: Pflegegrad wählen', () => { klick(s, $('goPflege')); klick(s, $('pu-hilfe')); }, 'pflegestart', 'pflegestart'],
       ['Pflegegrad selbst einschätzen', () => { klick(s, $('goPflege')); klick(s, $('pu-schaetzen')); }, 'pflege', 'pflegestart'],
@@ -121,7 +109,7 @@ const start = (s) => klick(s, s.d.querySelector('#appnav [data-ansicht=start]'))
       const e0 = nav();
       check(name + ': Ansicht ' + ansicht, e0.ansicht === ansicht, e0);
       const b = pruefeKnopf(name, s); if (!b) continue;
-      klick(s, b); await warte(60);
+      klick(s, b); await warte(60); for (let i = 0; i < 40 && w.Navigation.stand().warte; i++) await warte(25); // Verlauf folgt über popstate, unter Last später
       const e1 = nav();
       check(name + ': „← Zurück“ führt eine Ebene hoch', e1.ebene.tiefe === e0.ebene.tiefe - 1 && (danach == null || e1.ansicht === danach), [e0, e1]);
       check(name + ': Verlauf folgt (Tiefe ' + e1.ebene.tiefe + ')', w.Navigation.tiefe() === e1.ebene.tiefe, w.Navigation.stand());
@@ -130,13 +118,12 @@ const start = (s) => klick(s, s.d.querySelector('#appnav [data-ansicht=start]'))
 
     // Browser-Zurück und Vorwärts über die History API
     start(s); await warte(80);
-    klick(s, $('goGeld')); await warte();
-    const thema = d.querySelector('#spInhalt button.sk, #spInhalt button');
-    klick(s, thema); await warte();
+    klick(s, $('goBriefe')); await warte();
+    klick(s, $('brief-jc')); await warte();
     const tief = nav();
-    check('Geld und Schulden → Bereich: zwei Ebenen tief, zwei Verlaufseinträge', tief.ebene.tiefe === 2 && w.Navigation.stand().k === 2, [tief, w.Navigation.stand()]);
+    check('Brief → Jobcenter: zwei Ebenen tief, zwei Verlaufseinträge', tief.ebene.tiefe === 2 && w.Navigation.stand().k === 2, [tief, w.Navigation.stand()]);
     w.history.back(); await warte(80);
-    check('Browser-Zurück: eine Ebene hoch (Kacheln)', nav().ansicht === 'sparen' && nav().ebene.tiefe === 1, nav());
+    check('Browser-Zurück: eine Ebene hoch (Kacheln)', nav().ansicht === 'briefe' && nav().ebene.tiefe === 1, nav());
     w.history.forward(); await warte(80);
     check('Browser-Vorwärts: Bereich wieder offen', nav().ebene.pfad === tief.ebene.pfad, [nav(), tief]);
     w.history.back(); await warte(80); w.history.back(); await warte(80);

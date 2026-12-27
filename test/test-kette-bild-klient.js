@@ -5,6 +5,7 @@
 // Herunterladen ohne Teilen-Funktion, Schließen vergisst den Inhalt; Gesprächsansicht zweispaltig. Qualitätstor Punkt 3, Issue #357.
 // Aufruf: node test/test-kette-bild-klient.js (Referenz neu: BILD_NEU=1)
 'use strict';
+process.env.SOLO_EINZELPIN = '1'; // alter Weg: einzeln gesperrte Vorgänge (seit 26.12.2026 nicht mehr neu sperren)
 const H = require('./kette-bild/hilfe.js');
 const TL = require('./profi-testlizenz.js');
 const B = require('./kette-bescheid/briefe.js');
@@ -76,7 +77,7 @@ async function beratung(ref, lic, name, state) {
   ref.schritt(`${name} 8: heruntergeladen`, bild($('kbMsg')), 'msg');
   // Weitergeben an Ratsuchende (QR-Code, Datei): mit Inhalt klappt es, ohne Auswahl Meldung „nichts gewählt“
   if (A.w.Klient && A.w.Klient.qrZeigen && $('kwQr')) {
-    const DEU = require('../dist/i18n.js').de;
+    const DEU = require('../dist/i18n-start.js').de;
     A.aus.geteilt = null; A.w.navigator.share = (o) => { A.aus.geteilt = o; return Promise.resolve(); };
     const gross = await A.w.Klient.qrZeigen(); await warte(10);
     ref.schritt(`${name} 8a: alles gewählt → zu groß für QR`, bild($('kwQr')) + '\n' + bild($('kwMsg')), 'kw');
@@ -136,6 +137,7 @@ async function beratung(ref, lic, name, state) {
       A.klick(zk); await warte(5);
       check(`[kette-bild-klient] ${name}: Handy-Knopf wieder aus`, zk.getAttribute('aria-pressed') === 'false' && !zk.closest('.zs-zeile').classList.contains('zs-de-zeigen'));
     }
+    check(`[kette-bild-klient] ${name}: Gesprächsansicht ohne Rechenweg und „Was wäre, wenn?“ (nur für die Beratung)`, !A.d.querySelector('.rw-auf, .rw'));
     check(`[kette-bild-klient] ${name}: Gesprächsansicht zweispaltig (Englisch | Deutsch)`, A.d.querySelectorAll('#cards .zs-zelle[lang="de"]').length > 0 || A.d.querySelectorAll('.zs-an').length > 0, A.d.querySelectorAll('#cards [lang]').length);
     A.klick($('zsBtn')); await warte(10);
   }
@@ -145,7 +147,7 @@ async function beratung(ref, lic, name, state) {
 
 // Klient-Blatt aus einem anderen, per PIN gesperrten Vorgang: falsche PIN → Meldung, Auswahl zurück; richtige PIN → Inhalt dieses Vorgangs
 async function gesperrt(ref, lic) {
-  const DEU = require('../dist/i18n.js').de;
+  const DEU = require('../dist/i18n-start.js').de;
   const mem = { 'lotse.ack': '1' };
   const A = H.starte('solo-start.html', { mem, lizenz: lic, crypto: TL.webcrypto }); await warte(80);
   const { $ } = A;
@@ -197,7 +199,7 @@ async function ratsuchende(ref) {
   const d = $('kwAus');
   check('[kette-bild-klient] Ratsuchende: Kasten „An meine Beratungsstelle geben“ sichtbar', d && !d.hidden);
   d.open = true; d.dispatchEvent(new A.w.Event('toggle')); await H.bis(() => !!$('kwAusCode'), 3000);
-  const DEU = require('../dist/i18n.js').de;
+  const DEU = require('../dist/i18n-start.js').de;
   const gross = await A.w.Klient.rsQr(); await warte(10);
   check('[kette-bild-klient] Ratsuchende: alles gewählt → „zu groß für einen QR-Code“', gross === false && A.txt('kwAusMsg') === DEU['kw.f.qrGross'], [gross, A.txt('kwAusMsg')]);
   A.w.navigator.canShare = (o) => !!(o && o.files && o.files.length);

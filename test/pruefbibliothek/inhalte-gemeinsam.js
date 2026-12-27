@@ -11,9 +11,7 @@ const WURZEL = path.join(__dirname, '..', '..');
 const build = require(path.join(WURZEL, 'scripts', 'build.js'));
 
 const APPS = [
-  { id: 'voll', name: 'SoLo', variante: 'solo', umfang: 'voll', anrede: 'du' },
-  { id: 'start', name: 'SoLo Start-Version', variante: 'solo', umfang: 'start', anrede: 'du' },
-  { id: 'pflege', name: 'SoLo Pflege & Rente', variante: 'pflege', umfang: 'voll', anrede: 'sie' }
+  { id: 'start', name: 'SoLo Start-Version', variante: 'solo', umfang: 'start', anrede: 'du' }
 ];
 const vari = (app) => build.variante(app.variante, app.umfang);
 

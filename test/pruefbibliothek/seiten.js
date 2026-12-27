@@ -26,9 +26,7 @@ const KARTE_DATEI = path.join(__dirname, 'oberflaeche-karte.json');
 const FUNDE_DATEI = path.join(__dirname, 'oberflaeche-bekannte-funde.json');
 
 const FASSUNGEN = {
-  start: { id: 'start', name: 'SoLo Start-Version', datei: 'solo-start.html', bau: 'UMFANG=start node scripts/build.js', anrede: 'du', tipp: 44, woerter: 400, wortStreng: false },
-  voll: { id: 'voll', name: 'SoLo (Vollversion)', datei: 'sozialleistungslotse.html', bau: 'node scripts/build.js', anrede: 'du', tipp: 44, woerter: 400, wortStreng: false },
-  pflege: { id: 'pflege', name: 'SoLo Pflege & Rente', datei: 'solo-pflege.html', bau: 'VARIANTE=pflege node scripts/build.js', anrede: 'sie', tipp: 48, woerter: 250, wortStreng: true }
+  start: { id: 'start', name: 'SoLo Start-Version', datei: 'solo-start.html', bau: 'UMFANG=start node scripts/build.js', anrede: 'du', tipp: 44, woerter: 400, wortStreng: false }
 };
 const RTL = ['ar', 'fa', 'fa-AF', 'ps'];
 // Haushalt für Zusatzseiten (wie tools/bildvergleich.js, tools/freigabe/design.js)
@@ -87,7 +85,7 @@ function seiten(f) {
 }
 const fassungenAusArgs = (argv) => {
   const a = argv.find((x) => /^(start|voll|pflege)(,(start|voll|pflege))*$/.test(x));
-  return a ? a.split(',') : ['start', 'voll', 'pflege'];
+  return a ? a.split(',') : ['start'];
 };
 const appDatei = (f) => path.join(WURZEL, 'dist', FASSUNGEN[f].datei);
 function pruefeDist(fs_) {
@@ -108,6 +106,8 @@ async function sitzung(browser, f, opt) {
   if (opt.einfach) basis['lotse.einfachSprache'] = '1';
   await ctx.addInitScript(() => { window.SOLO_TRENNUNG = true; }); // weiche Trennstellen wie beim Nutzer (src/trennung.js)
   await ctx.addInitScript(([lage, basis]) => {
+    // Jede Seite wird mit vorgegebenem Speicher neu geöffnet; der frische Start (leerer Vorgang nach dem Schließen) hat seinen eigenen Test (test-frischer-start.js)
+    window.__SOLO_TEST__ = true;
     window.__fvLage = new Function('return (' + lage + ')()');
     // Speicher für die nächste Seite (geheZu): im selben Dokument vor dem App-Code setzen, übergeben über window.name. Setzt man ihn auf
     // einer anderen Seite (eigener Renderer), sieht die App unter Last manchmal noch den alten Stand (localStorage wird zwischen Prozessen
@@ -121,6 +121,7 @@ async function sitzung(browser, f, opt) {
     } catch (e) { /* about:blank */ }
     // Grundzustand nur, wenn der Speicher leer ist (vor jeder Seite leert geheZu den Speicher und setzt ihn neu)
     try { if (!localStorage.getItem('pb.gesetzt')) { Object.keys(basis).forEach((k) => localStorage.setItem(k, basis[k])); localStorage.setItem('pb.gesetzt', '1'); } } catch (e) { /* about:blank */ }
+    try { sessionStorage.setItem('lotse.auftakt', '1'); } catch (e) { /* about:blank */ } // Auftakt mit Logo (src/menue.js) hat seinen eigenen Test
     window.__fvZurueck = null;
     window.Capacitor = { Plugins: { App: { addListener: (n, fn) => { if (n === 'backButton') window.__fvZurueck = fn; return { remove() {} }; }, exitApp: () => {} } } };
     window.print = () => {}; window.open = () => null;
@@ -166,9 +167,19 @@ function findeSchritt(d) {
   return true;
 }
 
+const AM_PC = { goLeistungen: 'pcLos', goBriefe: 'pc-goBriefe', goPflege: 'pc-goPflege', dwAntrag: 'pc-dwAntrag', startSicher: 'pc-startSicher', hilfeStart: 'navHilfe' };
 async function klick(s, d) {
   // Absender-Liste auf der Brief-Startseite ist zugeklappt [brief-wahl-zu]: wie ein Nutzer erst aufklappen
   if (/^brief-/.test(d.id || '')) await s.page.evaluate(() => { const b = document.getElementById('briefWahlBtn'); if (b && b.getClientRects().length && b.getAttribute('aria-expanded') !== 'true') b.click(); });
+  // PC-Ansicht ab 1024 px (src/pc-ansicht.js): Die Knöpfe der Startseite heißen dort anders und lösen dieselben Knöpfe aus; die alten sind versteckt
+  if (AM_PC[d.id] && await s.page.evaluate(() => document.documentElement.classList.contains('pc-rs'))) d = Object.assign({}, d, { id: AM_PC[d.id] });
+  // Menü mit drei Strichen (src/menue.js): Punkte des Menüs wie eine Person erst über „☰ Menü“ erreichen; Lupe und Hilfe stehen dort statt oben rechts
+  const imMenue = await s.page.evaluate(() => !!window.Menue && !document.querySelector('.su-fenster:not([hidden]), .hilfe-fenster:not([hidden])'));
+  if (imMenue) {
+    d = Object.assign({}, d, { id: { suLupeStart: 'navSuche', suLupe: 'navSuche', hilfeStart: 'navHilfe', hilfeKnopf: 'navHilfe' }[d.id] || d.id });
+    if (/^nav\.(start|ordner|einst)$/.test(d.tk || '') && !d.id) d.sel = '#appnav [data-ansicht="' + d.tk.slice(4) + '"]';
+    if (/^nav[A-Z]/.test(d.id || '') || /#(appnav|nav[A-Z])/.test(d.sel || '')) await s.page.evaluate(() => window.Menue.auf());
+  }
   if (!(await s.page.evaluate(findeSchritt, d))) return false;
   const loc = s.page.locator('[data-pb="1"]').first();
   await loc.scrollIntoViewIfNeeded({ timeout: 800 }).catch(() => {});
@@ -310,8 +321,8 @@ function pruefeSeite(opt) {
 
   // 4. Weg hinaus: jede Unterseite hat „Zurück“/Schließen oder die Leiste unten (wie Freigabe-Prüfung 10, hier für jede Seite jeder Fassung)
   if (!opt.startseite) {
-    const aus = bed.some((e) => e.matches('[data-nav-zurueck], .pa-zur, .us-zurueck') || !!e.closest('#appnav') || /^(←|‹|zurück|schließen|fertig|abbrechen|ok|verstanden|✕|×)/i.test((e.getAttribute('aria-label') || e.innerText || '').trim()) || /close|zu$|Zu$|schliessen|zurueck|Zurueck/i.test(e.id || ''));
-    if (!aus) funde.push({ art: 'sackgasse', text: 'kein Weg hinaus (kein „← Zurück“, kein Schließen, keine Leiste unten)' });
+    const aus = bed.some((e) => e.matches('[data-nav-zurueck], .pa-zur, .us-zurueck') || !!e.closest('#appnav') || e.id === 'mnKnopf' /* Menü mit drei Strichen: führt von jeder Seite weg */ || /^(←|‹|zurück|schließen|fertig|abbrechen|ok|verstanden|✕|×)/i.test((e.getAttribute('aria-label') || e.innerText || '').trim()) || /close|zu$|Zu$|schliessen|zurueck|Zurueck/i.test(e.id || ''));
+    if (!aus) funde.push({ art: 'sackgasse', text: 'kein Weg hinaus (kein „← Zurück“, kein Schließen, kein Menü)' });
   }
 
   // 5. Anrede: Pflege siezt (kein Du), Start/Voll duzen (kein Sie mitten im Satz). Nur Deutsch und Einfache Sprache (Fremdsprachen: schwere Prüfung).
@@ -427,6 +438,9 @@ const AXE = require.resolve('axe-core/axe.min.js');
 async function axe(s) {
   await s.page.addScriptTag({ path: AXE });
   return s.page.evaluate(async () => {
+    // Immer ganz oben messen: Vorherige Schritte (Tabulatortaste) können die Seite versetzt haben, dann verdeckt die feste Kopfzeile halb den Zurück-Knopf (nur hier, nicht beim Öffnen einer Seite)
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    for (let i = 0; i < 20; i++) { window.scrollTo({ top: 0, behavior: 'instant' }); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); if (scrollY === 0) break; }
     const res = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } });
     return res.violations.map((v) => ({ art: 'axe', text: 'axe ' + v.id + ' (' + v.impact + '): ' + v.nodes.slice(0, 2).map((x) => x.target.join(' ')).join(' ; ') }));
   });

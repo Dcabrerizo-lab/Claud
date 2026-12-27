@@ -44,7 +44,8 @@ const REGELN = {
 // Förmliche Schreiben an Behörden bleiben förmlich (CLAUDE.md, agent-regeln): nicht messen.
 const BRIEF_FORMEL = /Sehr geehrte|Mit freundlichen Grüßen|^Hiermit\b|^Ich beantrage\b|^Ich widerspreche\b|^Gegen den Bescheid/;
 // Dateien, die keine Lesetexte enthalten
-const OHNE_DATEI = [/^suche\/woerter\//];
+const OHNE_DATEI = [/^suche\/woerter\//,
+  /^fach\//]; // Fachsprache nur für Beratungsstellen, kein Text für Laien; Satzlänge im Vergleich zum Grundtext prüft test/test-fachsprache.js
 
 function walk(d) {
   return fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));

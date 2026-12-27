@@ -6,7 +6,7 @@
 const { JSDOM } = require('jsdom');
 const fs = require('fs'), path = require('path');
 const { webcrypto } = require('crypto');
-let html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'sozialleistungslotse.html'), 'utf8');
+let html = fs.readFileSync(path.join(__dirname, '..', 'dist', 'solo-start.html'), 'utf8');
 const { testLizenzen } = require('./profi-testlizenz.js'); // Beratungsmodus nur mit gültiger Profi-Lizenz (13.12.2026)
 const BRIEF = fs.readFileSync(path.join(__dirname, 'erweiterungen', 'muster', 'jc-buergergeld-nuernberg.txt'), 'utf8');
 let n = 0, fails = 0;
@@ -18,7 +18,7 @@ function seite(mem, schutz) {
   const dom = new JSDOM('<!doctype html><html><head><meta charset="utf-8"></head><body>' + html + '</body></html>', {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'https://solo.test/#start',
     beforeParse(w) {
-      w.__SOLO_TEST__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
+      w.__SOLO_TEST__ = true; w.__SOLO_EINZELPIN__ = true; w.HTMLElement.prototype.scrollIntoView = function () {}; w.scrollTo = function () {};
       w.confirm = () => true;
       Object.defineProperty(w, 'crypto', { value: webcrypto, configurable: true });
       Object.defineProperty(w, 'localStorage', { value: { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => { mem[k] = String(v); }, removeItem: (k) => { delete mem[k]; } }, configurable: true });

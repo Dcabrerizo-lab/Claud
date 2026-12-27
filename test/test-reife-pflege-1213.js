@@ -104,7 +104,7 @@ const aendern = (a, id) => { a.$(id).checked = true; a.$(id).dispatchEvent(new a
 const anzeige = (a, el) => { for (let e = el; e && e.nodeType === 1; e = e.parentElement) { if (e.hidden || a.w.getComputedStyle(e).display === 'none') return false; } return true; };
 
 (async () => {
-  for (const [name, opt, sie] of [['SoLo', {}, false], ['SoLo Start', { umfang: 'start' }, false], ['SoLo Pflege & Rente', { variante: 'pflege' }, true]]) {
+  for (const [name, opt, sie] of [['SoLo Start', { umfang: 'start' }, false]]) {
     const a = lade(opt), T = (x) => x + ' (' + name + ')';
     await warte(60);
     check(T('keine Skriptfehler beim Laden'), a.errors.length === 0, a.errors);

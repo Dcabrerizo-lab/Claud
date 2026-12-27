@@ -5,7 +5,7 @@
 // Aufruf: UMFANG=start node scripts/build.js && node test/test-sperre-sprache.js
 'use strict';
 const K = require('./kette-hilfe.js');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const { ck, ende } = K.pruefer('sperre-sprache');
 const PIN = '482915';
 const RTL = ['ar', 'fa', 'fa-AF', 'ps'];

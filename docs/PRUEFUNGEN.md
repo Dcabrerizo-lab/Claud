@@ -1,29 +1,17 @@
 # Automatische Prüfungen
 
+> **Seit 27.12.2026 (David): Alle Prüfungen laufen nur noch auf der Auslieferfassung** (`node scripts/build.js` → `dist/solo-start.html`). Wo unten „drei Fassungen“, „Vollversion“ oder „SoLo Pflege & Rente“ steht, gilt das nur für ältere Stände. Ausnahme: Der Update-Test baut die veröffentlichte 1.10.0 als Vollversion.
+
+> „Qualitätstor Punkt n“ in dieser Datei und in Testkommentaren ist die alte Nummerierung vom 13.12.2026. Verbindlich sind seit 27.12.2026 die fünf Tore in `docs/ABGABE-PRUEFUNG.md`.
+
 > **Prüfpyramide nach Risiko (verbindlich seit 12.12.2026, ersetzt „Fable pausiert“ vom 12.12.2026 und „Fable sparsam“ vom 06.12.2026):** (1) GitHub: Tests, Fall- und Prüfbibliothek, amtliche Rechner bei jeder Änderung; (2) je PR ein Opus-Prüfer nur für die Änderung (Diff + betroffene Regeln/Fälle, keine Testwiederholung); (3) Fable nur für die Rechtsprüfung (Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen) bei Gesetzesänderung und einmal vor jeder Version; (4) Urteilsfragen Opus nur vor einer Version mit Rest-Prüfauftrag; (5) Geräte, Nutzer, Muttersprachler: David. Risiko niedrig = nur Tests. Wo unten „Fable“ für andere Prüfungen steht, gilt Opus. Einzelheiten, Katalog aller Prüfungen und Wochenlauf: Abschnitt „Prüfbibliothek“ und `docs/PRUEFBIBLIOTHEK.md`.
 
 Übersicht der wiederkehrenden Prüfungen. Je Prüfung ein eigener Abschnitt (mehrere Sitzungen ergänzen diese Datei; nur den eigenen Abschnitt ändern). Ergebnisse zeigt `tools/sitzung-start.sh` zu Beginn jeder Sitzung.
 
-## Verkaufsreife-Prüfung vor jeder Version
+## Abgabe-Prüfung in fünf Toren
 
-Fest verankert (Wunsch des Nutzers 05.12.2026), für SoLo und SoLo Pflege & Rente, vor jedem Bau einer neuen Version.
-
-**Pflicht-Reihenfolge (Vorgabe des Nutzers 12.12.2026, „immer“, auch für Reife- und Vertriebsreife-Prüfungen):**
-
-1. Stufe 1 komplett: `pruefbibliothek.yml` von Hand (`ci_erzwingen` an; alle drei Fassungen), großer Abgleich amtliche Rechner (`gross-abgleich.yml`, `gross-schwer.yml`), schwere Tests (`schwer.yml`), Freigabe-Prüfung (`freigabe.yml`).
-2. Stufe 3: Fable-Rechtsprüfung (Rest-Prüfauftrag Stufe 3: Regeln, Beträge, Grenzen, Fristen, Rechtsaussagen).
-3. Alle roten Funde beheben (jeder Fund Test + Katalogeintrag); Stufe 1 wieder grün.
-4. Erst dann die Reifeprüfung (Stufe 4): Opus nur für Urteilsfragen und Neues seit der letzten Prüfung (`node tools/pruefbibliothek.js --rest --seit <Commit>`).
-5. Davids Teil: `docs/FREIGABE-CHECKLISTE.md` Schritte 2–4.
-
-| Punkt | Inhalt |
-|---|---|
-| Bereiche | Rechnen und Brief/Pflege (Rechtsteil: Fable, Stufe 3; Rest Opus), Bedienung, Sprachen, Technik/Store, Recht/Markt (Opus, Stufe 4); Ampel 🟢/🟡/🔴 je Bereich |
-| Neues prüfen | Jedes Mal Dinge und Details, die bis dahin noch nicht getestet wurden: frühere Berichte (Projekt-Doku `claude/verkaufsreife-*.md`) lesen, dann neue Haushalte, Briefe, Wege, Geräte, Texte und Grenzfälle wählen |
-| Abgleich amtliche Rechner | **Pflicht vor jeder Version und nach jeder Werte-Umstellung** (Vorgabe des Nutzers 12.12.2026): `gross-abgleich.yml` (3.000 Wohngeld-Haushalte gegen den Wohngeldrechner, 300 Familien gegen den KiZ-Lotsen) und `gross-schwer.yml` (Grenz- und Sonderfälle) auf main starten; Ergebnis in den Verkaufsreife-Bericht. Läuft auf GitHub, kostet kein Claude-Guthaben. Nach Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind |
-| Bedienung | Bereich „Bedienung“ prüft alle Bildschirme zusätzlich gegen die Entwurfs-Prüfliste `docs/ENTWURF-PRUEFLISTE.md` (16 Blickwinkel, seit 11.12.2026, Nr. 15–16 seit 13.12.2026); neue Entwürfe werden schon vor dem Bauen damit geprüft |
-| Ergebnis | `claude/verkaufsreife-<app>-<datum>.md` im Projekt; rote Funde vor dem Bau beheben; neue Fehlerarten als dauerhaften Test verankern |
-| Bisher | SoLo Start-Version 02.12.2026; SoLo Pflege & Rente 05.12.2026 |
+Seit 27.12.2026 (David) fest verankert, ersetzt die frühere Verkaufsreife-Prüfung: **`docs/ABGABE-PRUEFUNG.md`**. Tor 1 startet mit einem Knopfdruck: Actions → „Abgabe-Prüfung Tor 1“ (`.github/workflows/abgabe.yml`, `tools/abgabe.js`, Test `test/test-abgabe.js`).
+Der Abgleich mit den amtlichen Rechnern bleibt Pflicht vor jeder Version und nach jeder Werte-Umstellung (nach den Werten 2027 erst, wenn die amtlichen Rechner umgestellt sind). Neue Fehlerarten werden ein dauerhafter Test mit Katalogeintrag.
 
 ## Prüfbibliothek Inhalte (Stufe 1, kostenlos auf GitHub, seit 12.12.2026)
 
@@ -312,6 +300,61 @@ Workflow: `.github/workflows/schwer.yml`, Job „Android-Emulator API 35“ (son
 
 **Erste Läufe (03.12.2026, Läufe 47159635851 und 47173461669): Befund**, Issue #256. Die App (WebView im App-Prozess) hat Abfragen an `content-autofill.googleapis.com` geschickt (Autofill-Vorhersagen von Chromium zu Formularfeldern), ca. 8–10 s nach dem Start; Autofill-Dienst im Emulator: „Autofill mit Google“. ML Kit/Datatransport hat nichts gesendet (6 Ereignisse verworfen). Abhilfe (PR #258): Netzsperre für die WebView der App (androidx.webkit `ProxyController`); die Autofill-Ausnahme allein reichte nicht (Lauf 47176659015). Danach **kein Befund** (Lauf 47182100355, Testlauf auf dem Branch). Siehe `docs/PLAY-DATENSICHERHEIT.md`, Abschnitt 7.
 
+## Vordruck-Wächter
+
+Stand 25.12.2026 (Wunsch David: „man muss überprüfen, ob es neue Anträge gibt“). Merkt jede Woche, ob ein Amt einen Vordruck geändert, verschoben oder ersetzt hat, den SoLo ausfüllt.
+
+| Was | Wo |
+|---|---|
+| Werkzeug | `tools/vordruck-waechter.js` (`--liste`, `--nur ID,ID`, `--bericht`, `--json`, `--stand-neu`, `--dateien <Ordner>`) |
+| Adressen und Fassungen | dort, wo die App sie liest: `src/antragsweg-app.js` (DATEIEN), `src/pdf-ausfuellen.js`, `src/ausfuellhilfe-daten.js`, Listen `FASSUNGEN` der Rechenteile |
+| Amtliche Seite je Vordruck | `tools/vordruck-seiten.json` (nur Seite und Suchwort, keine Datei-Adressen) |
+| Vergleichsstand (Felder, Text je Seite, Dateien auf der Amtsseite) | `docs/vordruck-stand.json`, vom Werkzeug erzeugt |
+| Workflow | `.github/workflows/vordruck-waechter.yml`: mittwochs 04:47 UTC und von Hand |
+| Meldung | ein offenes Issue mit Label `pruefung-vordrucke` (wird aktualisiert, nie doppelt; schließt sich nicht von selbst) |
+| Offline-Test | `test/test-vordruck-waechter.js`: Jede Fassung braucht Adresse, amtliche Seite (oder Grund) und Feldliste |
+
+| Befund | Bedeutung | Was tun |
+|---|---|---|
+| neue Fassung | SoLo erkennt die Datei nicht mehr und nimmt sie nicht an; der Bericht nennt neue, weggefallene und umbenannte Felder | Felder neu zuordnen, Fassung **zusätzlich** eintragen (alte Datei kann noch im Umlauf sein) |
+| Seite verlinkt unsere Datei nicht mehr | meist gibt es einen Nachfolger; der Wächter prüft die dort verlinkte Datei gleich mit | Adresse ändern, bei unbekannter Fassung vorher zuordnen |
+| neue Datei auf der Seite | zusätzlicher Vordruck, z. B. für das neue Jahr | ansehen, wenn nötig aufnehmen |
+| Felder gleich, Text geändert | Eine Frage, ein Betrag oder nur der Stand kann sich geändert haben | genannte Seiten lesen |
+| Adresse tot | 404 oder keine PDF mehr | neue Datei suchen |
+| nicht prüfbar | 403, Zeitlimit, Serverfehler (nach zweitem Versuch): kein Befund | im Browser laden, dann `node tools/vordruck-waechter.js --dateien <Ordner>` |
+
+**Vergleichsstand erneuern:** erst die Befunde abarbeiten, dann aus dem Artefakt `vordruck-pruefung` die Datei `vordruck-stand.json` nach `docs/` kopieren und per PR einreichen. Eine unbekannte Fassung überschreibt den alten Stand nie.
+**Neuer Vordruck in SoLo:** Der Test verlangt einen Eintrag in `tools/vordruck-seiten.json` und die Feldliste (`--dateien <Ordner> --stand-neu docs/vordruck-stand.json`).
+**Höflich:** nacheinander, 2 s Pause je Rechner, Kennung „SoLo-Vordruck-Waechter“, ein zweiter Versuch nach einer Minute. Sperren werden nicht umgangen. PDFs bleiben im Arbeitsspeicher.
+**Grenzen:** Der Wächter kennt nur Vordrucke, die SoLo schon ausfüllt. Neue Landesvordrucke für Länder ohne Eintrag, das Online-Formular zum Rundfunkbeitrag und reine Auswahllisten im Feldvergleich sieht er nicht.
+
+## Ausfüll-Nachweis
+
+Stand 25.12.2026 (Frage David: „Wie können wir sicherstellen, dass die angegebenen Formulare auch ausgefüllt werden?“). Füllt jede Woche und nach jeder Änderung an den Rechenteilen **jeden** Vordruck am amtlichen Original mit erfundenen Haushalten aus, öffnet die Datei neu und liest alles zurück.
+
+| Was | Wo |
+|---|---|
+| Werkzeug | `tools/ausfuell-nachweis.js` (`--nur ID`, `--teil 1/4`, `--bericht`, `--lager <Ordner außerhalb>`, `--dateien`, `--offen`, `--vorschlag`, `--stand-neu`) |
+| Liste der Vordrucke | aus dem Code, dieselbe wie beim Vordruck-Wächter; dazu ältere Fassungen (`weitere` in `tools/vordruck-seiten.json`) |
+| Haushalte | `tools/ausfuell-haushalte.js`: „einfach“ (eine Person, ein Kind) und „voll“ (Paar, drei Kinder, Großmutter, Lohn, Miete) und „groß“ (dazu zwei Kinder und ein Erwachsener); die Fragen von SoLo werden dafür wirklich beantwortet. Jobcenter: `test/haushalt-jobcenter.js` |
+| Was mit jedem Feld ist | `tools/ausfuell-felder.json`: Muster → Punkt aus „selbst eintragen“ oder Grund |
+| Vergleichsstand | `tools/ausfuell-stand.json`: Prüfwert der Zuordnung, ungeklärte, nie gefüllte Felder und übliche Einträge je Fassung |
+| Workflow | `vordruck-waechter.yml`, Job `ausfuellen`; Bericht als Tabelle in der Zusammenfassung und als Artefakt `ausfuell-nachweis` |
+| Meldung | ein offenes Issue mit Label `pruefung-ausfuellen` |
+| Offline-Test | `test/test-ausfuell-nachweis.js` mit eingebauten Fehlern (Feld vertauscht, Eintrag weggelassen, gekürzt, Unterschrift ausgefüllt …) |
+
+| Rot, wenn | Was tun |
+|---|---|
+| ein geplanter Eintrag fehlt, im falschen Feld steht, gekürzt oder im Ausdruck nicht zu lesen ist; etwas Ungeplantes oder die Unterschrift ausgefüllt ist | Rechenteil berichtigen |
+| etwas nicht passte und nicht in „selbst eintragen“ steht | `vonHand()` oder Text ergänzen |
+| Zuordnung der Felder geändert | am Original ansehen (gefüllte Seite als Bild), dann Stand erneuern |
+| neue ungeklärte Felder, oder ein sonst üblicher Eintrag (mindestens jeder fünfte Haushalt) kommt gar nicht mehr vor. Seltene Felder sind nur ein Hinweis | Feld zuordnen, Regel ergänzen oder den weggefallenen Eintrag zurückholen |
+
+**Stand erneuern:** Abweichungen ansehen, dann `ausfuell-stand.json` aus dem Artefakt nach `tools/` kopieren (oder örtlich `--nur ID --stand-neu`). **Nicht geprüft** (403, Zeitlimit, Datei holt die Person selbst) steht immer in der Tabelle, nie als grün; solche Dateien im Browser laden und mit `--dateien <Ordner>` prüfen.
+**Grenzen:** Ob ein Feld dasselbe fragt wie SoLo, sieht das Werkzeug nur bei Namen, Geburtsdatum, Anschrift, Telefon, IBAN und Ja/Nein an der Beschriftung. Alles andere sichert der Prüfwert der Zuordnung: Sie wurde einmal am Bild geprüft und darf sich nicht unbemerkt ändern. Umrisse für fremde Buchstaben sind kein lesbarer Text (`test/test-schriftzug.js`).
+
+**Mitgelieferte Vordrucke** (Schalter, Standard aus; docs/VORDRUCKE-LAENDER.md „Mitliefern“): Job `mitliefern` in `vordruck-waechter.yml` holt die Dateien in einen temporären Ordner und lässt `test/test-vordrucke-mitliefern-browser.js` jeden Vordruck im echten Browser am PC ausfüllen, Schalter an und aus, Feld für Feld gleich wie der Ausfüll-Nachweis. Bei der Familienkasse vergleicht er auch die eingebetteten Daten (XFA). Rot: gleiche Datei zuerst mit `tools/ausfuell-nachweis.js --nur ID` prüfen; ist sie dort grün, liegt es am Weg in der App. Örtlich: `VORDRUCKE_ORDNER=<Ordner> NUR=WG-BY node test/test-vordrucke-mitliefern-browser.js`. Ohne Dateien prüft `test/test-vordrucke-mitliefern.js` den Bau.
+
 ## Gesetzes-Wächter
 
 Stand 03.12.2026. Erkennt jede Woche, ob sich der Wortlaut einer Vorschrift geändert hat, auf die SoLo sich stützt.
@@ -599,22 +642,22 @@ Stand 12.12.2026 (Fahrplan 1e). Zentrale Sammlung fester Referenzfälle, deren S
 
 ## Freigabe-Prüfung vor jedem Release
 
-Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, Eingabe `app` = solo, pflege oder beide; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
+Auftrag David 05.12.2026. Workflow: `.github/workflows/freigabe.yml` (von Hand: Actions → „Freigabe-Prüfung“ → Run workflow, nur SoLo in der ausgelieferten Fassung `dist/solo-start.html`; bis 27.12.2026 lief hier die Vollversion; Probelauf bei Pull Requests, die die Prüfung selbst ändern). Werkzeuge: `tools/freigabe/`. Ergebnis: Ampel je Punkt und App in der Zusammenfassung des Laufs, Berichte im Artefakt `freigabe-<app>-klick` / `freigabe-<app>-berichte`, Bilder in `freigabe-<app>-bilder` (Referenz für den nächsten Lauf). Danach die Handprüfung `docs/FREIGABE-CHECKLISTE.md` (Punkte 16–18).
 
 | Punkt | Werkzeug | Rot, wenn | Gelb, wenn |
 |---|---|---|---|
 | 10 Klick-Vollabdeckung | `tools/freigabe/klick-abdeckung.js` | Skript-/Konsolenfehler, Sackgasse (Seite ohne Weg hinaus), Android-Zurück schließt ein Blatt nicht oder führt nicht genau eine Ebene hoch, seitliches Scrollen, NaN/undefined, App verlassen, App hängt (25 s), Anfrage ins Netz | Zeit (40 min) reichte nicht für jeden Knopf, Seite über den Klickweg nicht wieder erreichbar |
-| 11 Bildvergleich | `tools/bildvergleich.js --variante pflege` bzw. `--datei sozialleistungslotse.html`, `--konsole`, 390 und 360 px, de + ar | Befund wie in „Bildvergleich“ (Überlauf, abgeschnitten, Wortumbruch, Überlappung, Richtung) oder Skript-/Konsolenfehler | – (Pixelvergleich mit dem letzten Lauf auf main nur als Hinweis) |
+| 11 Bildvergleich | `tools/bildvergleich.js --variante pflege` bzw. `--datei solo-start.html`, `--konsole`, 390 und 360 px, de + ar | Befund wie in „Bildvergleich“ (Überlauf, abgeschnitten, Wortumbruch, Überlappung, Richtung) oder Skript-/Konsolenfehler | – (Pixelvergleich mit dem letzten Lauf auf main nur als Hinweis) |
 | 12 Design-Einheitlichkeit | `tools/freigabe/design.js` (15/16 Hauptseiten, hell und dunkel) | Farbe außerhalb der Palette in `:root` (auch keine Mischung zweier Palettenfarben) | Knopf- oder Kartenart in mehreren Fassungen, seltene Schriftgröße, Abstand außerhalb des 2-px-Rasters |
 | 13 Rechtschreibung | `tools/freigabe/rechtschreibung.js` (nspell + dictionary-de, Zerlegung zusammengesetzter Wörter) | unbekanntes Wort in den deutschen Texten (`src/lang/de.json`, `einfach.json`, alle Modul-Ordner, Pflege-Ordner) | – |
 | 14 Update-Test | `tools/freigabe/update-test.js`, alte Version aus `tools/freigabe/versionen.json` | Daten der alten Version (Vorgang, Angaben, Name, Frist, große Schrift, dunkles Design) fehlen nach dem Update oder nach erneutem Start, Klartext im Speicher, Skriptfehler | – |
 | 15 Daten-Test | `tools/freigabe/daten-test.js` + `test-krypto`, `test-sicherheit*`, `test-weitergabe*`, `test-vorgaenge-app`, `e2e-sicherheit` | nicht verschlüsselt, Export/Import `.solo` scheitert oder enthält Klartext, „Alles löschen“ lässt Reste, Anfrage ins Netz, ein Test rot | – |
 
-**Lokal nachstellen** (lange Läufe auf GitHub, lokal nur einzelne Punkte): `node scripts/build.js` bzw. `VARIANTE=pflege node scripts/build.js`, dann z. B. `node tools/freigabe/klick-abdeckung.js --datei solo-pflege.html --zeit 300` (Abdeckungsliste: `freigabe-aus/klick-pflege-abdeckung.txt`, jeder Knopf mit Ergebnis), `node tools/freigabe/rechtschreibung.js`, `node tools/freigabe/design.js`. Mit `CHROME_PFAD` ein eigener Chromium.
+**Lokal nachstellen** (lange Läufe auf GitHub, lokal nur einzelne Punkte): `UMFANG=start node scripts/build.js` bzw. `VARIANTE=pflege node scripts/build.js`, dann z. B. `node tools/freigabe/klick-abdeckung.js --datei solo-pflege.html --zeit 300` (Abdeckungsliste: `freigabe-aus/klick-pflege-abdeckung.txt`, jeder Knopf mit Ergebnis), `node tools/freigabe/rechtschreibung.js`, `node tools/freigabe/design.js`. Mit `CHROME_PFAD` ein eigener Chromium.
 
 **Befund abarbeiten:** Zeile in der Zusammenfassung lesen (Seite › Knopf). Klick-Befund: Klickweg steht in der Abdeckungsliste, lokal mit `FV_LOG=1` nachklicken. Rechtschreibung: Tippfehler im Text beheben; echte Fachwörter, Namen und Abkürzungen in `test/listen/rechtschreibung-ausnahmen.txt`. Design: Farbe aus der Palette nehmen (`docs/FARBEN.md`), Hinweise (gelb) ansehen und gewollte Abweichungen so lassen. Nach jeder Veröffentlichung `tools/freigabe/versionen.json` nachtragen (Version, Commit auf main).
 
-**390-px-Test bei Pull Requests (B1):** Job „Oberfläche 390 px (beide Apps)“ in `ci.yml`, nur wenn ein PR Oberflächendateien ändert (Vorlage, CSS, `src/app.js` und Module mit Anzeige, `src/lang/*`, `src/variante/*`, `erweiterungen/*`, Bauskripte). Beide Apps bei 390 px, de + ar: Hauptseiten mit den Prüfungen aus `tools/bildvergleich.js` und eine kurze Klick-Runde (zwei Ebenen, 100 s je App); Ziel unter 5 Minuten.
+**390-px-Test bei Pull Requests (B1):** Job „Oberfläche 390 px“ (ausgelieferte Fassung) in `ci.yml`, nur wenn ein PR Oberflächendateien ändert (Vorlage, CSS, `src/app.js` und Module mit Anzeige, `src/lang/*`, `src/variante/*`, `erweiterungen/*`, Bauskripte). 390 px, de + ar: Hauptseiten mit den Prüfungen aus `tools/bildvergleich.js` und eine kurze Klick-Runde (zwei Ebenen, 100 s); Ziel unter 5 Minuten.
 
 **Erster Lauf (05.12.2026):** behoben: SoLo Pflege & Rente, „Was steht mir zu?“ → Thema → Leistung → Zurück landete auf der Startseite mit offenem Such-Fenster statt auf dem Thema (Leistungskarten nutzten den Sprung der Suche; `src/app.js` senCtx, Test in `test/test-variante-pflege.js`). SoLo: Pflege → „Welche Unterstützung gibt es?“ → Pflegegrad X → „Höherstufung prüfen“ bzw. „Pflegegrad selbst einschätzen“ → Zurück führte zur Pflege-Auswahl statt zurück zur Liste des Pflegegrads (`src/app.js` paStartSeite, Test in `test/test-navigation.js`).
 ## Dauerhafte Tests aus Block B (05.12.2026)
@@ -676,9 +719,11 @@ Auftrag David 12.12.2026 (Prüfpyramide Stufe 1: automatische, kostenlose Prüfu
 
 Qualitätstor Punkt 3 (13.12.2026, Bewertung geändert durch David am 14.12.2026). `tools/mutation-ablaeufe.js` baut Fehler in die Abläufe (Weitergabe, Klient-Blatt, Vorschau/Bescheid- und Pflege-Prüfung, Widerspruch, Fristen, Vorgänge) und prüft, ob die Ablauf-Tests sie finden. Workflow `mutation-ablaeufe.yml` (sonntags und auf Knopfdruck): **128 Fehler je Lauf** (Stichprobe, 4 Teile × 32), **bewertet wird die Gesamtquote des Laufs über alle Teile: mindestens 90 %** (Job „Gesamtquote“, Bericht `mutation-ablaeufe-gesamt.md`). Ein einzelner Teil entscheidet nicht (mit 32 Fehlern schwankt seine Quote stark); Teile liefern ihr Ergebnis als `mutation-ablaeufe-<n>.json`. Issue `pruefung-mutation-ablaeufe` bei Gesamtquote unter 90 % (oder rotem Zufallsreisen-/Grundregeln-Lauf), mit allen Überlebenden (Datei:Zeile). Abarbeiten: Ablauf-Tests für ganze Module (`test/test-kette-bild-*.js`, Bild je Schritt gegen geprüfte Referenz, `test/kette-bild/hilfe.js`) statt einzelner Nachzügler; gleichwertige Fehler mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json`. Lokal: `tools/mutation-schnell.js` (Fehler direkt in dist, `MUT_STELLEN` = Liste von Überlebenden), `tools/abdeckung-ablaeufe.js` (nie ausgeführte Zeilen). Gesamtquote aus vorhandenen Teil-Ergebnissen: `MUT_GESAMT=<ordner> node tools/mutation-ablaeufe.js`. Katalog `qt-mutation-ablaeufe`; Einzelheiten `docs/PRUEFBIBLIOTHEK.md`.
 
+**Zweiter Satz „Anträge“ (27.12.2026):** `MUT_SATZ=antraege` baut Fehler in die Teile, die Anträge ausfüllen (Haushaltsakte, Fragen, Rechenteil je Antrag, PDF, Antrag ohne Vordruck). Eigene Jobs im selben Workflow, 200 Fehler je Lauf (8 Teile), eigene Gesamtquote mindestens 90 %. Je Datei laufen zuerst die schnellen Modultests, dann die Ketten des Antragswegs in der gebauten Start-Fassung. Die PDF-Tests brauchen `cd app && npm ci`, sonst überspringen sie. Auf einem Zweig startet eine Änderung an `tools/mutation-ablaeufe-auftrag.txt` den Lauf. Katalog `qt-mutation-antraege`.
+
 **Vollerhebung je Datei (Freigabe 15.12.2026):** Workflow `mutation-voll.yml` (nur auf Knopfdruck; Eingaben Datei und Zahl der Teile) prüft ALLE eingebauten Fehler einer Datei mit demselben Werkzeug (`MUT_DATEI`, gleiche Fehlerarten, Ablauf-Tests und Ausnahmeliste). Ergebnis: Quote der Datei und `ueberlebende.txt` (Artefakt `mutation-voll-<datei>`, je Zeile `datei:zeile:spalte`, nutzbar für `tools/mutation-schnell.js` mit `MUT_STELLEN`). Grund: Die Stichprobe von 128 Fehlern zieht jeden Lauf neue Stellen; gezielt erledigte Überlebende kommen selten wieder vor, die Quote zeigt so nur die Gesamtabdeckung (Läufe 14./15.12.2026: 76,6–86,7 %). Abarbeiten blockweise nach Funktion (Tests der ganzen Funktion, App-Code nur bei echten Fehlern).
 
-**Fest verankert (David 15.12.2026, nach Bedarf seit 19.12.2026):** Vollerhebung einmal im Monat automatisch (`mutation-voll-monat.yml`, am 1. bis 6. jedes Monats, je Tag eine Datei, höchstens 12 Teile gleichzeitig; seit 35 Tagen unveränderte Dateien werden übersprungen), vor jeder Version von Hand für alle Dateien, nach großen Umbauten einer Datei nur für diese. Überlebende werden Issue `pruefung-mutation-voll` (je Datei eins, Folgeläufe kommentieren) und werden blockweise nach Funktion abgearbeitet.
+**Nur bei Bedarf (seit 27.12.2026):** Der Monatslauf und die Vollerhebung vor jeder Version sind entfallen; sie dauerte Tage. Gestartet wird sie von Hand für eine Datei, in der die Stichprobe schwach ist. Überlebende werden Issue `pruefung-mutation-voll` und blockweise nach Funktion abgearbeitet.
 
 **Abarbeitung der Vollerhebung 18./19.12.2026 (Issues #390–#393):** vier Modultests laden je eine Quelldatei allein (Sekunden statt Minuten): `test-kette-tresor-schutz.js` (vorgaenge.js), `test-kette-klient-modul.js`, `test-kette-fristen-modul.js`, `test-kette-weitergabe-modul.js`. Neue Überlebende dieser Dateien zuerst dort ergänzen, nicht über die ganze App. Gleichwertige Fehler mit Begründung in `tools/mutation-ablaeufe-gleichwertig.json`.
 

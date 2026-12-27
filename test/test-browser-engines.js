@@ -8,7 +8,7 @@
 //                 → Frist eintragen → Mein Ordner → „An meine Beratungsstelle geben“ (SoLo-Datei) → Beratungsmodus (Start/Voll; bei Pflege
 //                 nimmt die Vollversion entgegen) → Datei mit Code empfangen → neuer Vorgang. Echte Technik der Engine: Web Crypto,
 //                 CompressionStream, Datei-Auswahl, Teilen-Menü (abgefangen).
-//   3. e2e      – vorhandene Browsertests mit BROWSER=…: e2e-rundgang (voll), e2e-briefe, e2e-pflege, e2e-variante-kinder (Pflege).
+//   3. e2e      – vorhandene Browsertests mit BROWSER=…: e2e-rundgang, e2e-briefe, e2e-pflege.
 //                 e2e-beh, e2e-einfach, e2e-klein und der Zufallstest laufen schon sonntags in schwer.yml (Job „Browsertests“).
 // Aufruf: node test/test-browser-engines.js [webkit|firefox|chromium[,…]] [--teil seiten,ablaeufe,e2e]  (ohne Engine: $BROWSER, sonst webkit,firefox)
 // Liste test/listen/browser-engines.txt (zwei Teile, laufen mit -j 2 parallel)
@@ -17,6 +17,7 @@
 // Rückgabe 0 = alles grün, 1 = Fund, 2 = Werkzeugfehler.
 /* global window, document, localStorage, navigator, Event */
 'use strict';
+const menueKlick = require('./menue-klick.js');
 const fs = require('fs');
 const path = require('path');
 const { spawnSync } = require('child_process');
@@ -28,12 +29,12 @@ const ENGINES = (argv.find((a) => /^(webkit|firefox|chromium)(,(webkit|firefox|c
 const ti = argv.indexOf('--teil');
 const TEILE = ti >= 0 ? argv[ti + 1].split(',') : ['seiten', 'ablaeufe', 'e2e'];
 const WURZEL = path.join(__dirname, '..');
-const DATEI = { start: 'solo-start.html', voll: 'sozialleistungslotse.html', pflege: 'solo-pflege.html' };
+const DATEI = { start: 'solo-start.html' };
 let fails = 0;
 const funde = [];
 const check = (name, c, x) => { if (!c) { fails++; funde.push(name); console.log('FAIL [engines] ' + name + (x === undefined ? '' : ' -> ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 300))); } else console.log('ok   [engines] ' + name); };
 
-for (const f of Object.keys(DATEI)) if (!fs.existsSync(path.join(WURZEL, 'dist', DATEI[f]))) { console.log('FEHLER: dist/' + DATEI[f] + ' fehlt (zuerst alle drei Fassungen bauen)'); process.exit(2); }
+for (const f of Object.keys(DATEI)) if (!fs.existsSync(path.join(WURZEL, 'dist', DATEI[f]))) { console.log('FEHLER: dist/' + DATEI[f] + ' fehlt (zuerst node scripts/build.js)'); process.exit(2); }
 
 // Datum in n Tagen als TT.MM.JJJJ (Brief) bzw. JJJJ-MM-TT (Datumsfeld)
 const tag = (n) => new Date(Date.now() + n * 864e5);
@@ -78,19 +79,14 @@ async function fenster(browser, f, opt) {
   return { ctx, page, fehler };
 }
 const sichtbar = (p, sel) => p.locator(sel).first().isVisible().catch(() => false);
-// Stil 4 (Standard seit 14.12.2026, SoLo): Einstellungen nur über das Zahnrad oben rechts (Leistenknopf ausgeblendet); SoLo Pflege & Rente wie bisher
-const nav = async (p, ansicht) => {
-  const sel = '#appnav [data-ansicht="' + ansicht + '"]';
-  if (ansicht === 'einst' && !(await p.locator(sel).first().isVisible().catch(() => false))) await p.click('#dwZahnrad:visible, #dwZahnradW:visible'); else await p.click(sel);
-  await p.waitForTimeout(250);
-};
+const nav = async (p, ansicht) => { await menueKlick(p, '#appnav [data-ansicht="' + ansicht + '"]'); await p.waitForTimeout(250); };
 // Hidden-Knöpfe (z. B. in geschlossenen Einstellungen) wie im JSDOM-Test per Skript drücken; sichtbare echt anklicken
 const tippe = async (p, sel) => { const l = p.locator(sel).first(); if (await l.isVisible().catch(() => false)) await l.click(); else await l.evaluate((e) => e.click()); await p.waitForTimeout(200); };
 
 async function ablaeufe(engine) {
   const browser = await PW[engine].launch();
   const dateien = {};
-  for (const f of ['start', 'voll', 'pflege']) {
+  for (const f of ['start']) {
     const T = '[' + engine + '][' + f + '] ';
     const { ctx, page: p, fehler } = await fenster(browser, f);
     try {
@@ -152,7 +148,7 @@ async function ablaeufe(engine) {
     await ctx.close();
   }
   // 6. Beratungsmodus und Empfang: Start/Voll nehmen ihre eigene Datei an, die Pflege-Datei nimmt die Vollversion an (Beratungsstellen nutzen SoLo)
-  for (const [von, bei] of [['start', 'start'], ['voll', 'voll'], ['pflege', 'voll']]) {
+  for (const [von, bei] of [['start', 'start']]) {
     const T = '[' + engine + '][' + von + ' → Beratung ' + bei + '] ';
     if (!dateien[von]) { check(T + 'Datei zum Empfangen vorhanden', false); continue; }
     const { ctx, page: p, fehler } = await fenster(browser, bei, { lizenz: true });
@@ -201,7 +197,7 @@ async function seiten(engine) {
   delete require.cache[require.resolve('./pruefbibliothek/seiten.js')];
   const P = require('./pruefbibliothek/seiten.js');
   const browser = await P.starte();
-  for (const f of ['start', 'voll', 'pflege']) {
+  for (const f of ['start']) {
     const s = await P.sitzung(browser, f, { breite: 390, sprache: 'de' });
     const liste = P.seiten(f);
     let n = 0;
@@ -230,7 +226,7 @@ async function seiten(engine) {
 }
 
 function e2e(engine) {
-  for (const t of ['e2e-rundgang.js', 'e2e-briefe.js', 'e2e-pflege.js', 'e2e-variante-kinder.js']) {
+  for (const t of ['e2e-rundgang.js', 'e2e-briefe.js', 'e2e-pflege.js']) {
     const r = spawnSync('node', [path.join(__dirname, t)], { env: Object.assign({}, process.env, { BROWSER: engine }), encoding: 'utf8', timeout: 15 * 60 * 1000 });
     const aus = (r.stdout || '') + (r.stderr || '');
     check('[' + engine + '] ' + t + ' grün', r.status === 0, aus.split('\n').filter((z) => /FAIL|FEHLER|Error/.test(z)).slice(0, 6).join(' | ') || aus.slice(-300));

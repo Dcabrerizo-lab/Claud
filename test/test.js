@@ -2,7 +2,7 @@ require('./stichtag-2026.js'); // Sollwerte 2026
 const { lcg } = require('./zufall.js'); // exakter 32-Bit-Zufall (01.12.2026), vorher Gleitkomma mit Periode 10.466
 const fs = require('fs');
 const Rules = require('./rules-de.js');
-const I18N = require('../dist/i18n.js');
+const I18N = require('../dist/i18n-start.js');
 const KARTEN = require('./karten.js');
 let fails = 0;
 function check(name, cond, extra) {
@@ -149,7 +149,7 @@ check('Grundsicherungsgeld: Aufstocker mit Erwerbsfreibetrag', lv(ev({ brutto: 1
 
 // 8) Unterhaltsvorschuss
 check('UVG: ohne Kind nein', lv(ev({ unterhaltFehlt: true }), 'uvg') === 'nein');
-check('UVG: ohne fehlenden Unterhalt nein', lv(ev({ kids: 1, brutto: 1500 }), 'uvg') === 'nein');
+check('UVG: ohne fehlenden Unterhalt nein', lv(ev({ kids: 1, brutto: 1500, unterhalt: 500 }), 'uvg') === 'nein');
 check('UVG: Alleinerziehend mit fehlendem Unterhalt ja', lv(ev({ kids: 1, brutto: 1500, unterhaltFehlt: true }), 'uvg') === 'ja');
 check('UVG: Paar im Haushalt nur möglich', lv(ev({ adults: 2, kids: 1, unterhaltFehlt: true }), 'uvg') === 'vielleicht');
 check('UVG: Kind ab 12 mit 400 € brutto nur möglich', lv(ev({ kids: 1, brutto: 400, unterhaltFehlt: true, kinder12: true }), 'uvg') === 'vielleicht');
@@ -287,11 +287,12 @@ const deKeys = Object.keys(I18N.de);
 // Keine gewollt fehlenden Schlüssel mehr in SoLo: Pflege in Somali und Paschtu übersetzt (Entscheidung David 02.12.2026, hebt die Entscheidung
 // vom 21.11.2026 „Pflege bleibt Deutsch bis Muttersprachler“ für SoLo auf). SoLo Pflege & Rente: test/test-umfang-start-dom.js, test/test-sprachen-zahlen.js.
 const PFLEGE_KEYS = Object.keys(require('../src/lang/pflege/de.json'));
-const FALLBACK_DE = {};
+const FALLBACK_DE = {}, NUR_DEUTSCH = require('../scripts/build.js').NUR_DEUTSCH;
+check('Nur auf Deutsch: genau die Statistik der Beratungsstelle, in keiner anderen Sprache übersetzt', NUR_DEUTSCH.every((k) => /^st\.|^bw\.(kz\.ende|kpi\.beratungen)$/.test(k) && k in I18N.de && LANGS.every((l) => l === 'de' || !(k in I18N[l]))));
 LANGS.forEach((l) => {
   const ks = Object.keys(I18N[l]);
   if (l !== 'de') check(l + ': alle ' + PFLEGE_KEYS.length + ' Pflege-Texte vorhanden und übersetzt (nicht deutsch)', PFLEGE_KEYS.every((k) => k in I18N[l]) && PFLEGE_KEYS.filter((k) => I18N[l][k] === I18N.de[k] && /[a-zäöüß]{4} [a-zäöüß]{4}/.test(I18N.de[k])).length === 0, PFLEGE_KEYS.filter((k) => !(k in I18N[l]) || I18N[l][k] === I18N.de[k]).slice(0, 5).join(','));
-  const missing = deKeys.filter((k) => !(k in I18N[l]) && !(FALLBACK_DE[l] || []).includes(k));
+  const missing = deKeys.filter((k) => !(k in I18N[l]) && !(FALLBACK_DE[l] || []).includes(k) && !NUR_DEUTSCH.includes(k));
   // afh.*: Übersetzungen der Ausfüllhilfe (src/lang/ausfuellhilfe/); Deutsch steht im Modul selbst, Prüfung test/test-ausfuellhilfe-sprachen.js
   // kto.*: Übersetzungen „Werte vom Kontoauszug übernehmen“ (src/lang/kontoauszug/), Deutsch im Modul, Prüfung test/test-kontoauszug-sprachen.js
   const extra = ks.filter((k) => !(k in I18N.de) && !(l !== 'de' && (k.startsWith('afh.') || k.startsWith('kto.'))));
@@ -299,7 +300,7 @@ LANGS.forEach((l) => {
   const empty = ks.filter((k) => !String(I18N[l][k]).trim() && !(l === 'de' && k.startsWith('n.')));
   check(l + ': keine leeren Texte', empty.length === 0, empty.join(','));
   const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join('');
-  const bad = deKeys.filter((k) => (k in I18N[l] || !(FALLBACK_DE[l] || []).includes(k)) && ph(I18N.de[k]) !== ph(I18N[l][k]));
+  const bad = deKeys.filter((k) => (k in I18N[l] || !((FALLBACK_DE[l] || []).includes(k) || NUR_DEUTSCH.includes(k))) && ph(I18N.de[k]) !== ph(I18N[l][k]));
   check(l + ': Platzhalter stimmen mit Deutsch überein', bad.length === 0, bad.map((k) => k + ' de=' + ph(I18N.de[k]) + ' ' + l + '=' + ph(I18N[l][k])).join(' | '));
 });
 { const F = require('../src/fmt.js'); const d = new Date(2026, 10, 19);
@@ -413,7 +414,9 @@ const ui = new Set();
 for (const m of tpl.matchAll(/data-t(?:-aria)?="([\w.]+)"/g)) ui.add(m[1]);
 for (const m of tpl.matchAll(/\bt\('([\w.]+)'/g)) ui.add(m[1]);
 for (const m of tpl.matchAll(/key: '([\w.]+)'/g)) ui.add(m[1]);
-const uiMissing = [...ui].filter((k) => !k.endsWith('.') && !(k in I18N.de)); // Präfixe wie 't.' werden zur Laufzeit ergänzt und oben über die Logik geprüft
+// Texte von „Geld und Schulden“ und „Ich ziehe aus“ fehlen in der Auslieferfassung absichtlich (scripts/build.js OHNE_GELD); der Code liegt bis nach dem Pilot noch da
+const AUS = ['geld', 'schulden', 'haushalt', 'ausziehen'].flatMap((o) => { const f = __dirname + '/../src/lang/' + o + '/de.json'; return fs.existsSync(f) ? Object.keys(JSON.parse(fs.readFileSync(f, 'utf8'))) : []; });
+const uiMissing = [...ui].filter((k) => !k.endsWith('.') && !(k in I18N.de) && !AUS.includes(k)); // Präfixe wie 't.' werden zur Laufzeit ergänzt und oben über die Logik geprüft
 check('Alle Schlüssel der Oberfläche (' + ui.size + ') existieren', uiMissing.length === 0, uiMissing.join(','));
 const unused = deKeys.filter((k) => !used.has(k) && !ui.has(k) && !k.startsWith('meta.') && !/^(pflege\.n|stufe\.n|gruppe\.\d|ausb\.|adults\.|n\.|lvl\.|c\.)/.test(k));
 console.log('Hinweis, nicht verwendete Schlüssel:', unused.length ? unused.join(', ') : 'keine');

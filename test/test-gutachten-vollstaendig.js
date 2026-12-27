@@ -78,7 +78,7 @@ function app(html) {
 const gesperrt = (erg) => !erg.querySelector('.big') && !/von 100 Punkten|fehlen [\d,]+ Punkte|Was für Pflegegrad/.test(erg.textContent);
 
 (async () => {
-  for (const [name, opt] of [['SoLo Start', { variante: 'solo', umfang: 'start' }], ['SoLo Pflege & Rente', { variante: 'pflege' }]]) {
+  for (const [name, opt] of [['SoLo Start', { variante: 'solo', umfang: 'start' }]]) {
     const a = app(render(opt).html); await warte(60);
     const T = (s) => `[${name}] ${s}`;
     let erg = await a.gutachten(VOLL);

@@ -52,7 +52,7 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
     if (await sichtbar('#firstOk')) await p.evaluate(() => document.getElementById('firstOk').click());
     await p.evaluate(() => document.getElementById('p2').click()); await warte(800);
     await p.evaluate(() => { const b = document.getElementById('goLeistungen'); if (b) b.click(); }); await warte(500);
-    ok('Beispiel-Haushalt: alle ' + KARTEN.length + ' Karten', (await p.locator('#cards .card:not(.startcard)').count()) === KARTEN.length);
+    ok('Beispiel-Haushalt: alle ' + KARTEN.length + ' Karten', (await p.locator('#cards .card:not(.startcard)').count()) + (await p.locator('#c-rundfunk').count() ? 0 : Math.min(1, await p.locator('#cards .karte-rf').count())) === KARTEN.length); // Rundfunkbeitrag kann als Zeile in einer anderen Karte stehen (wie test/dom-test.js)
     await tippe('#ek1Brutto', '2100'); await warte(500);
     await tippe('#p-name', 'Maria Muster'); await tippe('#p-strasse', 'Hauptstr. 1'); await tippe('#p-ort', '91054 Erlangen');
     await warte(1500); // Speichern ist verzögert
@@ -105,9 +105,14 @@ const warte = (ms) => new Promise((r) => setTimeout(r, ms));
     await p.evaluate(() => document.getElementById('mappeClose').click());
   } else {
     await warte(1000);
+    // SoLo startet immer leer (David 27.12.2026); die alten Angaben holt „Mit den letzten Angaben weitermachen“ zurück
+    ok('Nach dem Update: leerer Start, nichts vom letzten Mal sichtbar', (await p.inputValue('#p-name')) === '' && (await p.inputValue('#ek1Brutto')) === '', await p.inputValue('#p-name'));
+    await p.evaluate(() => { location.hash = '#start'; }); await warte(1000);
+    ok('Nach dem Update: Knopf „Mit den letzten Angaben weitermachen“ ist da', await sichtbar('#startWeiter'));
+    await p.evaluate(() => { const b = document.getElementById('startWeiter'); if (b) b.click(); }); await warte(2500);
     ok('Nach dem Update: Name in der Antragsmappe noch da', (await p.inputValue('#p-name')) === 'Maria Muster', await p.inputValue('#p-name'));
     ok('Nach dem Update: Einkommen noch da', (await p.inputValue('#ek1Brutto')) === '2100', await p.inputValue('#ek1Brutto'));
-    ok('Nach dem Update: Karten erscheinen sofort (kein leerer Start)', (await p.locator('#cards .card:not(.startcard)').count()) === KARTEN.length);
+    ok('Nach dem Update: nach dem Weitermachen sind alle Karten da', (await p.locator('#cards .card:not(.startcard)').count()) + (await p.locator('#c-rundfunk').count() ? 0 : Math.min(1, await p.locator('#cards .karte-rf').count())) === KARTEN.length); // Rundfunkbeitrag kann als Zeile in einer anderen Karte stehen (wie test/dom-test.js)
   }
   ok('Keine Skriptfehler in der App', fehler.length === 0, fehler.join(' | '));
   await device.close();

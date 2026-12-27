@@ -98,7 +98,8 @@
     <!--
       INTERNET: Die Android-WebView lädt die App-Dateien über https://localhost (von Capacitor lokal ausgeliefert).
       Ohne diese Berechtigung kann die WebView auf manchen Geräten mit "net::ERR_CACHE_MISS" einen weißen Bildschirm zeigen.
-      Die App selbst baut keine Verbindungen ins Internet auf: Die Content-Security-Policy in index.html erlaubt nur
+      Einzige eigene Verbindung: Das Plugin „Vordruck“ holt leere amtliche Formulare von festen Behörden-Adressen, erst nach Hinweis
+      und Tippen, ohne Angaben der Person (VordruckPlugin.java). Die Oberfläche selbst kann nichts abrufen: Die Content-Security-Policy in index.html erlaubt nur
       eigene Dateien (connect-src 'self'), es gibt keine Server, Tracker oder Werbung (siehe test/app-test.js: "Nur lokale Anfragen").
       Kamera: Das Camera-Plugin nutzt die System-Kamera-App; eine CAMERA-Berechtigung ist dafür nicht nötig.
     -->

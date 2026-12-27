@@ -39,7 +39,7 @@ jobs:
       - run: npm ci
       - run: npm ci
         working-directory: app
-      - run: npm run build:app
+      - run: npm run build:app:start
       - name: Für den Simulator bauen (ohne Signatur)
         working-directory: app/ios/App
         run: |

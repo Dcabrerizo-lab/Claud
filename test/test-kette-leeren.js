@@ -10,7 +10,7 @@ const TL = require('./profi-testlizenz.js');
 const { ck, ende } = K.pruefer('kette-leeren');
 
 (async () => {
-  for (const fassung of ['voll', 'start']) {
+  for (const fassung of ['start']) {
     const F = ' (' + fassung + ')';
     const mem = { 'lotse.ack': '1' };
     const s = K.seite(mem, { fassung });

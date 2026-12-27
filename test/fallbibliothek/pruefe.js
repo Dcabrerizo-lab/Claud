@@ -44,7 +44,7 @@ const ERLAUBT = {
 // nicht eingebbar und gilt dort nicht (Markierung "fassungen" leer für start/voll).
 const NUR_PFLEGE = ['pflegeOrt', 'emDauer', 'paarAlter'];
 const nurPflegeAngaben = (e) => NUR_PFLEGE.filter((k) => e && e[k] !== undefined && e[k] !== '' && e[k] !== null);
-const FASSUNGEN = ['start', 'voll', 'pflege'];
+const FASSUNGEN = ['start'];
 const NAME = { start: 'Start-Version', voll: 'Vollversion', pflege: 'SoLo Pflege & Rente' };
 const LEISTUNG = {
   wohngeld: 'Wohngeld', kiz: 'Kinderzuschlag', but: 'Bildung und Teilhabe', ggeld: 'Grundsicherungsgeld', uvg: 'Unterhaltsvorschuss',
