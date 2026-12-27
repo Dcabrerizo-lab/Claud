@@ -5065,9 +5065,9 @@
    "tests": [
     "test/dom-test.js",
     "test/test-akte.js",
+    "test/test-antrag-genau.js",
     "test/test-antrag-referenz.js",
-    "test/test-but-antrag.js",
-    "test/test-fallbibliothek-oberflaeche.js"
+    "test/test-but-antrag.js"
    ]
   },
   {
